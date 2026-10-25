@@ -20,14 +20,14 @@
    "labels": 1352,
    "ok": true,
    "output": " | CAP.COM written |  | A>",
-   "seconds": 62.35
+   "seconds": 62.351
   },
   {
    "assembler": "TAS",
    "labels": 1353,
    "ok": false,
    "output": " | CAP.ASM:1354:1: out of memory: too many symbols |  | A>",
-   "seconds": 60.474
+   "seconds": 60.475
   }
  ]
 }

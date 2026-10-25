@@ -73,7 +73,7 @@ export function parseDbg(file) {
     hints: w(7),
     comments: w(8),
   };
-  const out = { header, regions: [], hints: [], comments: [], groups: [], parts: [], globals: [], entries: 0 };
+  const out = { header, regions: [], hints: [], comments: [], groups: [], parts: [], partLengths: [], globals: [], entries: 0 };
   let p = 0;
   let last = 0;
   const end = header.globalsRecord * 128;
@@ -98,6 +98,9 @@ export function parseDbg(file) {
           out.parts.push({ name, type, file: type ? `${name}.${type}` : name });
         }
         p += 11 * count;
+      } else if (tag === 0x60) {
+        out.partLengths.push({ part: bytes[p], length: word(bytes, p + 1) });
+        p += 3;
       } else if (tag === 0xff) {
         ended = true;
         break;

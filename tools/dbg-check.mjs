@@ -61,6 +61,14 @@ for (const p of MANIFEST.programs) {
     if (text && text[cm.offset] === "%") directives += 1;
     else if (!text || text[cm.offset] !== ";") badComments += 1;
   }
+  // Every part's recorded length is its file's, to the first ^Z.
+  let badLengths = 0;
+  for (const L of d.partLengths) {
+    const t = sources[d.parts[L.part]?.file];
+    const n = t === undefined ? -1 : t.indexOf("\x1a") < 0 ? t.length : t.indexOf("\x1a");
+    if (n !== L.length) badLengths += 1;
+  }
+  if (badLengths || d.partLengths.length !== d.parts.length) problems.push(`${badLengths} part lengths wrong, ${d.partLengths.length} for ${d.parts.length} parts`);
   if (badComments) problems.push(`${badComments} of ${d.comments.length} comments neither at a semicolon nor a directive`);
   // Regions and the image.
   if (!d.regions.length || d.regions[0].address < d.header.origin) problems.push(`first region at ${d.regions[0]?.address}`);
@@ -93,6 +101,7 @@ for (const p of MANIFEST.programs) {
     hints: d.hints.length,
     comments: d.comments.length,
     directivePointers: directives,
+    partLengths: d.partLengths.length,
     collisions,
     problems,
   };

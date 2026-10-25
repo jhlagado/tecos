@@ -9,7 +9,7 @@
    "problems": [],
    "seconds": {
     "atom": 491.471445,
-    "tas": 519.92041825
+    "tas": 519.99770325
    },
    "rejected": false,
    "COM": {
@@ -17,7 +17,7 @@
     "sha256": "be3ae4f4a34efeb18fd166f8c3de21efb28787eb80977d853196b29f5cc7a456"
    },
    "dbg": {
-    "bytes": 106240,
+    "bytes": 106496,
     "regions": 435,
     "hints": 4485,
     "comments": 13965,
@@ -35,7 +35,7 @@
    "problems": [],
    "seconds": {
     "atom": 494.30081875,
-    "tas": 498.99360625
+    "tas": 498.9946645
    },
    "rejected": false,
    "BIN": {
@@ -55,7 +55,7 @@
    "problems": [],
    "seconds": {
     "atom": 497.269736,
-    "tas": 501.86245975
+    "tas": 501.988975
    },
    "rejected": false,
    "HEX": {
@@ -71,7 +71,7 @@
    "problems": [],
    "seconds": {
     "atom": 494.30081875,
-    "tas": 519.92761625
+    "tas": 520.00549025
    },
    "rejected": false,
    "BIN": {
@@ -79,7 +79,7 @@
     "sha256": "be3ae4f4a34efeb18fd166f8c3de21efb28787eb80977d853196b29f5cc7a456"
    },
    "dbg": {
-    "bytes": 106240,
+    "bytes": 106496,
     "regions": 435,
     "hints": 4485,
     "comments": 13965,
@@ -97,7 +97,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.817,
-    "tas": 10.035
+    "tas": 10.036
    },
    "rejected": false,
    "COM": {
@@ -123,7 +123,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.449,
-    "tas": 9.737
+    "tas": 9.739
    },
    "rejected": false,
    "BIN": {
@@ -143,7 +143,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.063,
-    "tas": 9.35
+    "tas": 9.352
    },
    "rejected": false,
    "HEX": {
@@ -159,7 +159,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.449,
-    "tas": 10.175
+    "tas": 10.177
    },
    "rejected": false,
    "BIN": {
@@ -185,7 +185,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.509,
-    "tas": 8.435
+    "tas": 8.436
    },
    "rejected": false,
    "COM": {
@@ -211,7 +211,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.128,
-    "tas": 8.409
+    "tas": 8.41
    },
    "rejected": false,
    "BIN": {
@@ -231,7 +231,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.583,
-    "tas": 7.863
+    "tas": 7.865
    },
    "rejected": false,
    "HEX": {
@@ -247,7 +247,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.128,
-    "tas": 8.564
+    "tas": 8.566
    },
    "rejected": false,
    "BIN": {
@@ -273,7 +273,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.675,
-    "tas": 8.6
+    "tas": 8.601
    },
    "rejected": false,
    "COM": {
@@ -299,7 +299,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.272,
-    "tas": 8.552
+    "tas": 8.554
    },
    "rejected": false,
    "BIN": {
@@ -319,7 +319,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.737,
-    "tas": 8.017
+    "tas": 8.019
    },
    "rejected": false,
    "HEX": {
@@ -335,7 +335,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.272,
-    "tas": 8.708
+    "tas": 8.709
    },
    "rejected": false,
    "BIN": {
@@ -361,7 +361,7 @@
    "problems": [],
    "seconds": {
     "atom": 10.055,
-    "tas": 11.537
+    "tas": 11.539
    },
    "rejected": false,
    "COM": {
@@ -387,7 +387,7 @@
    "problems": [],
    "seconds": {
     "atom": 10.73,
-    "tas": 11.045
+    "tas": 11.047
    },
    "rejected": false,
    "BIN": {
@@ -407,7 +407,7 @@
    "problems": [],
    "seconds": {
     "atom": 10.536,
-    "tas": 10.85
+    "tas": 10.852
    },
    "rejected": false,
    "HEX": {
@@ -423,7 +423,7 @@
    "problems": [],
    "seconds": {
     "atom": 10.73,
-    "tas": 11.634
+    "tas": 11.636
    },
    "rejected": false,
    "BIN": {
@@ -449,7 +449,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.545,
-    "tas": 8.476
+    "tas": 8.477
    },
    "rejected": false,
    "COM": {
@@ -475,7 +475,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.13,
-    "tas": 8.414
+    "tas": 8.415
    },
    "rejected": false,
    "BIN": {
@@ -495,7 +495,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.68,
-    "tas": 7.962
+    "tas": 7.964
    },
    "rejected": false,
    "HEX": {
@@ -511,7 +511,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.13,
-    "tas": 8.573
+    "tas": 8.574
    },
    "rejected": false,
    "BIN": {
@@ -537,7 +537,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.878,
-    "tas": 8.82
+    "tas": 8.822
    },
    "rejected": false,
    "COM": {
@@ -563,7 +563,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.485,
-    "tas": 8.771
+    "tas": 8.772
    },
    "rejected": false,
    "BIN": {
@@ -583,7 +583,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.105,
-    "tas": 8.39
+    "tas": 8.391
    },
    "rejected": false,
    "HEX": {
@@ -599,7 +599,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.485,
-    "tas": 8.939
+    "tas": 8.941
    },
    "rejected": false,
    "BIN": {
@@ -625,7 +625,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.878,
-    "tas": 8.829
+    "tas": 8.831
    },
    "rejected": false,
    "COM": {
@@ -651,7 +651,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.465,
-    "tas": 8.753
+    "tas": 8.754
    },
    "rejected": false,
    "BIN": {
@@ -671,7 +671,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.014,
-    "tas": 8.3
+    "tas": 8.302
    },
    "rejected": false,
    "HEX": {
@@ -687,7 +687,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.465,
-    "tas": 8.926
+    "tas": 8.928
    },
    "rejected": false,
    "BIN": {
@@ -713,7 +713,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.465,
-    "tas": 9.45
+    "tas": 9.451
    },
    "rejected": false,
    "COM": {
@@ -739,7 +739,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.089,
-    "tas": 9.383
+    "tas": 9.385
    },
    "rejected": false,
    "BIN": {
@@ -759,7 +759,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.697,
-    "tas": 8.991
+    "tas": 8.993
    },
    "rejected": false,
    "HEX": {
@@ -775,7 +775,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.089,
-    "tas": 9.579
+    "tas": 9.581
    },
    "rejected": false,
    "BIN": {
@@ -801,7 +801,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.494,
-    "tas": 8.417
+    "tas": 8.419
    },
    "rejected": false,
    "COM": {
@@ -827,7 +827,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.08,
-    "tas": 8.361
+    "tas": 8.363
    },
    "rejected": false,
    "BIN": {
@@ -847,7 +847,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.55,
-    "tas": 7.83
+    "tas": 7.832
    },
    "rejected": false,
    "HEX": {
@@ -863,7 +863,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.08,
-    "tas": 8.514
+    "tas": 8.516
    },
    "rejected": false,
    "BIN": {
@@ -889,7 +889,7 @@
    "problems": [],
    "seconds": {
     "atom": 20.49,
-    "tas": 24.34
+    "tas": 24.342
    },
    "rejected": false,
    "COM": {
@@ -915,7 +915,7 @@
    "problems": [],
    "seconds": {
     "atom": 21.351,
-    "tas": 21.779
+    "tas": 21.781
    },
    "rejected": false,
    "BIN": {
@@ -935,7 +935,7 @@
    "problems": [],
    "seconds": {
     "atom": 22.006,
-    "tas": 22.434
+    "tas": 22.436
    },
    "rejected": false,
    "HEX": {
@@ -951,7 +951,7 @@
    "problems": [],
    "seconds": {
     "atom": 21.351,
-    "tas": 24.448
+    "tas": 24.45
    },
    "rejected": false,
    "BIN": {
@@ -977,7 +977,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.045,
-    "tas": 9.009
+    "tas": 9.011
    },
    "rejected": false,
    "COM": {
@@ -1003,7 +1003,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.656,
-    "tas": 8.946
+    "tas": 8.948
    },
    "rejected": false,
    "BIN": {
@@ -1023,7 +1023,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.193,
-    "tas": 8.482
+    "tas": 8.484
    },
    "rejected": false,
    "HEX": {
@@ -1039,7 +1039,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.656,
-    "tas": 9.128
+    "tas": 9.13
    },
    "rejected": false,
    "BIN": {
@@ -1065,7 +1065,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.587,
-    "tas": 8.522
+    "tas": 8.523
    },
    "rejected": false,
    "COM": {
@@ -1091,7 +1091,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.194,
-    "tas": 8.478
+    "tas": 8.48
    },
    "rejected": false,
    "BIN": {
@@ -1111,7 +1111,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.734,
-    "tas": 8.017
+    "tas": 8.019
    },
    "rejected": false,
    "HEX": {
@@ -1127,7 +1127,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.194,
-    "tas": 8.641
+    "tas": 8.642
    },
    "rejected": false,
    "BIN": {
@@ -1153,7 +1153,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.195,
-    "tas": 9.156
+    "tas": 9.158
    },
    "rejected": false,
    "COM": {
@@ -1179,7 +1179,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.782,
-    "tas": 9.073
+    "tas": 9.075
    },
    "rejected": false,
    "BIN": {
@@ -1199,7 +1199,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.41,
-    "tas": 8.7
+    "tas": 8.702
    },
    "rejected": false,
    "HEX": {
@@ -1215,7 +1215,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.782,
-    "tas": 9.254
+    "tas": 9.255
    },
    "rejected": false,
    "BIN": {
@@ -1241,7 +1241,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.228,
-    "tas": 9.19
+    "tas": 9.192
    },
    "rejected": false,
    "COM": {
@@ -1267,7 +1267,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.851,
-    "tas": 9.141
+    "tas": 9.143
    },
    "rejected": false,
    "BIN": {
@@ -1287,7 +1287,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.38,
-    "tas": 8.671
+    "tas": 8.672
    },
    "rejected": false,
    "HEX": {
@@ -1303,7 +1303,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.851,
-    "tas": 9.32
+    "tas": 9.322
    },
    "rejected": false,
    "BIN": {
@@ -1329,7 +1329,7 @@
    "problems": [],
    "seconds": {
     "atom": 181.046,
-    "tas": 217.889
+    "tas": 218.233
    },
    "rejected": false,
    "COM": {
@@ -1337,7 +1337,7 @@
     "sha256": "b85c67663779cd8daf8c0878f6b9268eeb5d1f57fa8c71e80c686ae083f5f7bf"
    },
    "dbg": {
-    "bytes": 18816,
+    "bytes": 18944,
     "regions": 58,
     "hints": 1675,
     "comments": 1185,
@@ -1355,7 +1355,7 @@
    "problems": [],
    "seconds": {
     "atom": 191.017,
-    "tas": 192.858
+    "tas": 192.86
    },
    "rejected": false,
    "BIN": {
@@ -1375,7 +1375,7 @@
    "problems": [],
    "seconds": {
     "atom": 193.98,
-    "tas": 195.82
+    "tas": 195.822
    },
    "rejected": false,
    "HEX": {
@@ -1391,7 +1391,7 @@
    "problems": [],
    "seconds": {
     "atom": 191.017,
-    "tas": 218.008
+    "tas": 218.352
    },
    "rejected": false,
    "BIN": {
@@ -1399,7 +1399,7 @@
     "sha256": "b85c67663779cd8daf8c0878f6b9268eeb5d1f57fa8c71e80c686ae083f5f7bf"
    },
    "dbg": {
-    "bytes": 18816,
+    "bytes": 18944,
     "regions": 58,
     "hints": 1675,
     "comments": 1185,
@@ -1419,7 +1419,7 @@
    ],
    "seconds": {
     "atom": 236.183,
-    "tas": 234.184
+    "tas": 234.186
    },
    "rejected": " | BDOS.ASM:1822:9: out of memory: too many forward references |  | A>"
   },
@@ -1431,7 +1431,7 @@
    "problems": [],
    "seconds": {
     "atom": 236.183,
-    "tas": 259.153
+    "tas": 259.159
    },
    "rejected": " | BDOS.ASM:1822:9: out of memory: too many forward references |  | A>"
   },
@@ -1445,7 +1445,7 @@
    ],
    "seconds": {
     "atom": 224.89967225,
-    "tas": 227.2925575
+    "tas": 227.28431325
    },
    "rejected": false,
    "HEX": {
@@ -1467,7 +1467,7 @@
    ],
    "seconds": {
     "atom": 224.89967225,
-    "tas": 237.463528
+    "tas": 237.46585675
    },
    "rejected": false,
    "HEX": {
@@ -1475,7 +1475,7 @@
     "sha256": "ccbf32a46142e892981659481660be4ced2fb1d9f7d8e35041c47f128812a5d7"
    },
    "dbg": {
-    "bytes": 22784,
+    "bytes": 22912,
     "regions": 140,
     "hints": 2065,
     "comments": 965,
@@ -1493,7 +1493,7 @@
    "problems": [],
    "seconds": {
     "atom": 6.874,
-    "tas": 7.312
+    "tas": 7.313
    },
    "rejected": " | BYTE.ASM:3:19: value of BIG (4660) is out of range for this operand |  | A>"
   },
@@ -1505,7 +1505,7 @@
    "problems": [],
    "seconds": {
     "atom": 6.974,
-    "tas": 7.254
+    "tas": 7.255
    },
    "rejected": " | BYTE.ASM:3:19: value of BIG (4660) is out of range for this operand |  | A>"
   },
@@ -1517,7 +1517,7 @@
    "problems": [],
    "seconds": {
     "atom": 6.742,
-    "tas": 7.177
+    "tas": 7.178
    },
    "rejected": " | DUP.ASM:4:1: symbol is already defined |  | A>"
   },
@@ -1529,7 +1529,7 @@
    "problems": [],
    "seconds": {
     "atom": 6.831,
-    "tas": 7.109
+    "tas": 7.111
    },
    "rejected": " | DUP.ASM:4:1: symbol is already defined |  | A>"
   },
@@ -1541,7 +1541,7 @@
    "problems": [],
    "seconds": {
     "atom": 6.9,
-    "tas": 7.338
+    "tas": 7.339
    },
    "rejected": " | PRIV.ASM:5:1: private label .MISSING is not defined before this global label |  | A>"
   },
@@ -1553,7 +1553,7 @@
    "problems": [],
    "seconds": {
     "atom": 7,
-    "tas": 7.28
+    "tas": 7.281
    },
    "rejected": " | PRIV.ASM:5:1: private label .MISSING is not defined before this global label |  | A>"
   },
@@ -1565,7 +1565,7 @@
    "problems": [],
    "seconds": {
     "atom": 6.925,
-    "tas": 7.361
+    "tas": 7.363
    },
    "rejected": " | RANGE.ASM:3:17: relative jump to FAR is out of range (offset 200); FAR is on line 5 |  | A>"
   },
@@ -1577,7 +1577,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.036,
-    "tas": 7.315
+    "tas": 7.316
    },
    "rejected": " | RANGE.ASM:3:17: relative jump to FAR is out of range (offset 200); FAR is on line 5 |  | A>"
   },
@@ -1589,7 +1589,7 @@
    "problems": [],
    "seconds": {
     "atom": 6.834,
-    "tas": 7.268
+    "tas": 7.27
    },
    "rejected": " | SYNTAX.ASM:3:9: operands are not valid for this instruction |  | A>"
   },
@@ -1601,7 +1601,7 @@
    "problems": [],
    "seconds": {
     "atom": 6.955,
-    "tas": 7.234
+    "tas": 7.236
    },
    "rejected": " | SYNTAX.ASM:3:9: operands are not valid for this instruction |  | A>"
   },
@@ -1613,7 +1613,7 @@
    "problems": [],
    "seconds": {
     "atom": 6.772,
-    "tas": 7.208
+    "tas": 7.21
    },
    "rejected": " | UNDEF.ASM:3:20: undefined symbol BUFFER |  | A>"
   },
@@ -1625,7 +1625,7 @@
    "problems": [],
    "seconds": {
     "atom": 6.882,
-    "tas": 7.161
+    "tas": 7.163
    },
    "rejected": " | UNDEF.ASM:3:20: undefined symbol BUFFER |  | A>"
   },
@@ -1637,7 +1637,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.581,
-    "tas": 9.719
+    "tas": 9.721
    },
    "rejected": false,
    "COM": {
@@ -1663,7 +1663,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.159,
-    "tas": 9.452
+    "tas": 9.453
    },
    "rejected": false,
    "BIN": {
@@ -1683,7 +1683,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.79,
-    "tas": 9.083
+    "tas": 9.085
    },
    "rejected": false,
    "HEX": {
@@ -1699,7 +1699,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.159,
-    "tas": 9.806
+    "tas": 9.808
    },
    "rejected": false,
    "BIN": {
@@ -1725,7 +1725,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.597,
-    "tas": 8.531
+    "tas": 8.533
    },
    "rejected": false,
    "COM": {
@@ -1751,7 +1751,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.196,
-    "tas": 8.479
+    "tas": 8.48
    },
    "rejected": false,
    "BIN": {
@@ -1771,7 +1771,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.659,
-    "tas": 7.942
+    "tas": 7.943
    },
    "rejected": false,
    "HEX": {
@@ -1787,7 +1787,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.196,
-    "tas": 8.639
+    "tas": 8.641
    },
    "rejected": false,
    "BIN": {
@@ -1813,7 +1813,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.553,
-    "tas": 9.778
+    "tas": 9.78
    },
    "rejected": false,
    "COM": {
@@ -1839,7 +1839,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.142,
-    "tas": 9.436
+    "tas": 9.437
    },
    "rejected": false,
    "BIN": {
@@ -1859,7 +1859,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.768,
-    "tas": 9.061
+    "tas": 9.063
    },
    "rejected": false,
    "HEX": {
@@ -1875,7 +1875,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.142,
-    "tas": 9.876
+    "tas": 9.877
    },
    "rejected": false,
    "BIN": {
@@ -1901,7 +1901,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.486,
-    "tas": 9.623
+    "tas": 9.625
    },
    "rejected": false,
    "COM": {
@@ -1927,7 +1927,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.087,
-    "tas": 9.379
+    "tas": 9.381
    },
    "rejected": false,
    "BIN": {
@@ -1947,7 +1947,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.706,
-    "tas": 8.998
+    "tas": 9
    },
    "rejected": false,
    "HEX": {
@@ -1963,7 +1963,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.087,
-    "tas": 9.731
+    "tas": 9.733
    },
    "rejected": false,
    "BIN": {
@@ -1989,7 +1989,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.19,
-    "tas": 9.148
+    "tas": 9.15
    },
    "rejected": false,
    "COM": {
@@ -2015,7 +2015,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.781,
-    "tas": 9.069
+    "tas": 9.07
    },
    "rejected": false,
    "BIN": {
@@ -2035,7 +2035,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.327,
-    "tas": 8.614
+    "tas": 8.616
    },
    "rejected": false,
    "HEX": {
@@ -2051,7 +2051,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.781,
-    "tas": 9.246
+    "tas": 9.247
    },
    "rejected": false,
    "BIN": {
@@ -2077,7 +2077,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.925,
-    "tas": 8.873
+    "tas": 8.874
    },
    "rejected": false,
    "COM": {
@@ -2103,7 +2103,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.523,
-    "tas": 8.81
+    "tas": 8.812
    },
    "rejected": false,
    "BIN": {
@@ -2123,7 +2123,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.066,
-    "tas": 8.353
+    "tas": 8.355
    },
    "rejected": false,
    "HEX": {
@@ -2139,7 +2139,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.523,
-    "tas": 8.981
+    "tas": 8.982
    },
    "rejected": false,
    "BIN": {
@@ -2165,7 +2165,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.532,
-    "tas": 8.459
+    "tas": 8.461
    },
    "rejected": false,
    "COM": {
@@ -2191,7 +2191,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.119,
-    "tas": 8.401
+    "tas": 8.402
    },
    "rejected": false,
    "BIN": {
@@ -2211,7 +2211,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.588,
-    "tas": 7.869
+    "tas": 7.871
    },
    "rejected": false,
    "HEX": {
@@ -2227,7 +2227,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.119,
-    "tas": 8.557
+    "tas": 8.558
    },
    "rejected": false,
    "BIN": {
@@ -2253,7 +2253,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.738,
-    "tas": 8.673
+    "tas": 8.674
    },
    "rejected": false,
    "COM": {
@@ -2279,7 +2279,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.369,
-    "tas": 8.653
+    "tas": 8.655
    },
    "rejected": false,
    "BIN": {
@@ -2299,7 +2299,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.817,
-    "tas": 8.1
+    "tas": 8.101
    },
    "rejected": false,
    "HEX": {
@@ -2315,7 +2315,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.369,
-    "tas": 8.813
+    "tas": 8.815
    },
    "rejected": false,
    "BIN": {
@@ -2341,7 +2341,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.497,
-    "tas": 8.421
+    "tas": 8.423
    },
    "rejected": false,
    "COM": {
@@ -2367,7 +2367,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.094,
-    "tas": 8.375
+    "tas": 8.377
    },
    "rejected": false,
    "BIN": {
@@ -2387,7 +2387,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.559,
-    "tas": 7.839
+    "tas": 7.841
    },
    "rejected": false,
    "HEX": {
@@ -2403,7 +2403,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.094,
-    "tas": 8.529
+    "tas": 8.531
    },
    "rejected": false,
    "BIN": {
@@ -2429,7 +2429,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.504,
-    "tas": 8.429
+    "tas": 8.431
    },
    "rejected": false,
    "COM": {
@@ -2455,7 +2455,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.101,
-    "tas": 8.382
+    "tas": 8.384
    },
    "rejected": false,
    "BIN": {
@@ -2475,7 +2475,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.566,
-    "tas": 7.847
+    "tas": 7.848
    },
    "rejected": false,
    "HEX": {
@@ -2491,7 +2491,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.101,
-    "tas": 8.537
+    "tas": 8.539
    },
    "rejected": false,
    "BIN": {
@@ -2517,7 +2517,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.54,
-    "tas": 8.468
+    "tas": 8.47
    },
    "rejected": false,
    "COM": {
@@ -2543,7 +2543,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.138,
-    "tas": 8.419
+    "tas": 8.421
    },
    "rejected": false,
    "BIN": {
@@ -2563,7 +2563,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.603,
-    "tas": 7.884
+    "tas": 7.886
    },
    "rejected": false,
    "HEX": {
@@ -2579,7 +2579,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.138,
-    "tas": 8.576
+    "tas": 8.578
    },
    "rejected": false,
    "BIN": {
@@ -2605,7 +2605,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.777,
-    "tas": 8.718
+    "tas": 8.72
    },
    "rejected": false,
    "COM": {
@@ -2631,7 +2631,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.387,
-    "tas": 8.672
+    "tas": 8.674
    },
    "rejected": false,
    "BIN": {
@@ -2651,7 +2651,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.924,
-    "tas": 8.209
+    "tas": 8.21
    },
    "rejected": false,
    "HEX": {
@@ -2667,7 +2667,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.387,
-    "tas": 8.837
+    "tas": 8.838
    },
    "rejected": false,
    "BIN": {
@@ -2693,7 +2693,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.945,
-    "tas": 8.895
+    "tas": 8.897
    },
    "rejected": false,
    "COM": {
@@ -2719,7 +2719,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.554,
-    "tas": 8.842
+    "tas": 8.843
    },
    "rejected": false,
    "BIN": {
@@ -2739,7 +2739,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.173,
-    "tas": 8.459
+    "tas": 8.461
    },
    "rejected": false,
    "HEX": {
@@ -2755,7 +2755,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.554,
-    "tas": 9.014
+    "tas": 9.016
    },
    "rejected": false,
    "BIN": {
@@ -2781,7 +2781,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.579,
-    "tas": 8.511
+    "tas": 8.512
    },
    "rejected": false,
    "COM": {
@@ -2807,7 +2807,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.144,
-    "tas": 8.427
+    "tas": 8.429
    },
    "rejected": false,
    "BIN": {
@@ -2827,7 +2827,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.625,
-    "tas": 7.907
+    "tas": 7.909
    },
    "rejected": false,
    "HEX": {
@@ -2843,7 +2843,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.144,
-    "tas": 8.586
+    "tas": 8.588
    },
    "rejected": false,
    "BIN": {
@@ -2869,7 +2869,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.814,
-    "tas": 8.755
+    "tas": 8.756
    },
    "rejected": false,
    "COM": {
@@ -2895,7 +2895,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.435,
-    "tas": 8.719
+    "tas": 8.721
    },
    "rejected": false,
    "BIN": {
@@ -2915,7 +2915,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.965,
-    "tas": 8.249
+    "tas": 8.251
    },
    "rejected": false,
    "HEX": {
@@ -2931,7 +2931,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.435,
-    "tas": 8.884
+    "tas": 8.886
    },
    "rejected": false,
    "BIN": {
@@ -2957,7 +2957,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.299,
-    "tas": 9.342
+    "tas": 9.432
    },
    "rejected": false,
    "COM": {
@@ -2983,7 +2983,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.912,
-    "tas": 9.203
+    "tas": 9.204
    },
    "rejected": false,
    "BIN": {
@@ -3003,7 +3003,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.526,
-    "tas": 8.816
+    "tas": 8.817
    },
    "rejected": false,
    "HEX": {
@@ -3019,7 +3019,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.912,
-    "tas": 9.461
+    "tas": 9.551
    },
    "rejected": false,
    "BIN": {
@@ -3045,7 +3045,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.09,
-    "tas": 9.052
+    "tas": 9.053
    },
    "rejected": false,
    "COM": {
@@ -3071,7 +3071,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.69,
-    "tas": 8.979
+    "tas": 8.981
    },
    "rejected": false,
    "BIN": {
@@ -3091,7 +3091,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.31,
-    "tas": 8.599
+    "tas": 8.601
    },
    "rejected": false,
    "HEX": {
@@ -3107,7 +3107,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.69,
-    "tas": 9.16
+    "tas": 9.161
    },
    "rejected": false,
    "BIN": {
@@ -3133,7 +3133,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.14,
-    "tas": 9.175
+    "tas": 9.176
    },
    "rejected": false,
    "COM": {
@@ -3159,7 +3159,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.76,
-    "tas": 9.051
+    "tas": 9.052
    },
    "rejected": false,
    "BIN": {
@@ -3179,7 +3179,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.292,
-    "tas": 8.583
+    "tas": 8.584
    },
    "rejected": false,
    "HEX": {
@@ -3195,7 +3195,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.76,
-    "tas": 9.304
+    "tas": 9.306
    },
    "rejected": false,
    "BIN": {
@@ -3221,7 +3221,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.702,
-    "tas": 8.632
+    "tas": 8.634
    },
    "rejected": false,
    "COM": {
@@ -3247,7 +3247,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.299,
-    "tas": 8.581
+    "tas": 8.583
    },
    "rejected": false,
    "BIN": {
@@ -3267,7 +3267,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.764,
-    "tas": 8.046
+    "tas": 8.048
    },
    "rejected": false,
    "HEX": {
@@ -3283,7 +3283,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.299,
-    "tas": 8.74
+    "tas": 8.742
    },
    "rejected": false,
    "BIN": {

@@ -3,7 +3,7 @@
  "rows": [
   {
    "program": "atom",
-   "bytes": 106240,
+   "bytes": 106496,
    "imageBytes": 22680,
    "sourceBytes": 1041478,
    "symbols": 2038,
@@ -14,6 +14,7 @@
    "hints": 4485,
    "comments": 13965,
    "directivePointers": 68,
+   "partLengths": 69,
    "collisions": 0,
    "problems": []
   },
@@ -30,6 +31,7 @@
    "hints": 7,
    "comments": 33,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -46,6 +48,7 @@
    "hints": 2,
    "comments": 2,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -62,6 +65,7 @@
    "hints": 2,
    "comments": 9,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -78,6 +82,7 @@
    "hints": 43,
    "comments": 3,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -94,6 +99,7 @@
    "hints": 3,
    "comments": 2,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -110,6 +116,7 @@
    "hints": 2,
    "comments": 5,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -126,6 +133,7 @@
    "hints": 5,
    "comments": 1,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -142,6 +150,7 @@
    "hints": 16,
    "comments": 4,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -158,6 +167,7 @@
    "hints": 1,
    "comments": 2,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -174,6 +184,7 @@
    "hints": 188,
    "comments": 35,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -190,6 +201,7 @@
    "hints": 8,
    "comments": 2,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -206,6 +218,7 @@
    "hints": 2,
    "comments": 2,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -222,6 +235,7 @@
    "hints": 8,
    "comments": 6,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -238,12 +252,13 @@
    "hints": 12,
    "comments": 10,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
   {
    "program": "edit83",
-   "bytes": 18816,
+   "bytes": 18944,
    "imageBytes": 7924,
    "sourceBytes": 147779,
    "symbols": 717,
@@ -254,12 +269,13 @@
    "hints": 1675,
    "comments": 1185,
    "directivePointers": 16,
+   "partLengths": 17,
    "collisions": 0,
    "problems": []
   },
   {
    "program": "tecos83",
-   "bytes": 22784,
+   "bytes": 22912,
    "imageBytes": 65035,
    "sourceBytes": 198661,
    "symbols": 1123,
@@ -270,6 +286,7 @@
    "hints": 2065,
    "comments": 965,
    "directivePointers": 36,
+   "partLengths": 24,
    "collisions": 0,
    "problems": []
   },
@@ -286,6 +303,7 @@
    "hints": 12,
    "comments": 13,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -302,6 +320,7 @@
    "hints": 4,
    "comments": 4,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -318,6 +337,7 @@
    "hints": 16,
    "comments": 15,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -334,6 +354,7 @@
    "hints": 16,
    "comments": 8,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -350,6 +371,7 @@
    "hints": 8,
    "comments": 5,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -366,6 +388,7 @@
    "hints": 10,
    "comments": 2,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -382,6 +405,7 @@
    "hints": 2,
    "comments": 3,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -398,6 +422,7 @@
    "hints": 2,
    "comments": 4,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -414,6 +439,7 @@
    "hints": 2,
    "comments": 1,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -430,6 +456,7 @@
    "hints": 3,
    "comments": 1,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -446,6 +473,7 @@
    "hints": 3,
    "comments": 2,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -462,6 +490,7 @@
    "hints": 6,
    "comments": 3,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -478,6 +507,7 @@
    "hints": 9,
    "comments": 4,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -494,6 +524,7 @@
    "hints": 3,
    "comments": 3,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -510,6 +541,7 @@
    "hints": 5,
    "comments": 5,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -526,6 +558,7 @@
    "hints": 11,
    "comments": 7,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -542,6 +575,7 @@
    "hints": 13,
    "comments": 3,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -558,6 +592,7 @@
    "hints": 13,
    "comments": 5,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   },
@@ -574,6 +609,7 @@
    "hints": 4,
    "comments": 3,
    "directivePointers": 0,
+   "partLengths": 1,
    "collisions": 0,
    "problems": []
   }

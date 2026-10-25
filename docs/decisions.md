@@ -233,6 +233,29 @@ format, came to 2,657 bytes. These decisions bring it to 1,503 bytes with
   the image, which now ends at `5F77h`. With the writer's 233 bytes of
   state the arenas lose 745 bytes, within T0's 770.
 
+## Decisions after T1 (2026-10-26)
+
+- **H1's reference where stock Atom differs.** Decided 2026-10-26: where stock
+  `ATOM.COM` on the machine already differs from desktop Atom, as with the
+  ROM's HEX written from `0100h` and rejections for want of capacity, H1's
+  reference is stock `ATOM.COM` on the same machine, and the difference is
+  recorded as Atom's own. Under that reading the ROM's rejection at line
+  1698 instead of 1822 is a capacity loss, not an output fault.
+- **Pending references are a known loss.** `TAS` has 327 pending references
+  at TEC-OS's BDOS to `ATOM`'s 344, which the gate did not protect: a
+  program needing 328 to 344 builds with `ATOM` and fails with `TAS`.
+  Decided 2026-10-26: no landing, T5's included, may reduce symbol or
+  pending-reference capacity further. Symbols stand at 1,352 against 1,350
+  and the code at 1,531 against 1,536, so T5's bodies must be no larger than
+  the ones they replace.
+- **Part lengths for staleness.** Decided 2026-10-26: as each source file is
+  assembled to its end the writer records its length, and a reader refuses
+  comments from a part whose file length differs, beside the `;` check. An
+  edit that keeps a file's length exactly is not seen. 28 bytes; `TAS` is
+  1,531 bytes larger than `ATOM`.
+- **Measured at T3**: `TDB`'s load time now that it builds the indexes, and
+  the build time with debug output on.
+
 ## Working rules
 
 - Atom and Edit are changed only in Thorium's own clones under `upstream/`.

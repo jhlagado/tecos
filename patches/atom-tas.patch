@@ -1,7 +1,7 @@
 From 4a2550ce68756d051943f29b0dc8ce52f876869e Mon Sep 17 00:00:00 2001
 From: John Hardy <jh@lagado.com>
 Date: Mon, 26 Oct 2026 02:34:23 +1100
-Subject: [PATCH] TAS: write NAME.DBG for TDB as the pass runs
+Subject: [PATCH 1/2] TAS: write NAME.DBG for TDB as the pass runs
 
 ---
  src/z80/aso.asm      |    2 +-
@@ -1518,6 +1518,58 @@ index a962ac1..8515932 100644
      JR   .nextLoop                                              ; Let line-ending or EOF logic run next.
  .dollar: ; Classify '$' using one-byte lookahead.
  
+-- 
+2.39.1
+
+
+From b281d3690ed7ad95da2cfd3578f4736545cd68d8 Mon Sep 17 00:00:00 2001
+From: John Hardy <jh@lagado.com>
+Date: Mon, 26 Oct 2026 02:53:57 +1100
+Subject: [PATCH 2/2] TAS: record each source part's length in NAME.DBG
+
+---
+ src/z80/cpmdbg.asm | 15 +++++++++++++++
+ src/z80/frinc.asm  |  1 +
+ 2 files changed, 16 insertions(+)
+
+diff --git a/src/z80/cpmdbg.asm b/src/z80/cpmdbg.asm
+index 2e9e8ac..7349b35 100644
+--- a/src/z80/cpmdbg.asm
++++ b/src/z80/cpmdbg.asm
+@@ -402,6 +402,21 @@ dbgInc: ; Count.
+     INC  (HL)                           ; Carry into it.
+     RET                                 ; Return.
+ 
++;@ROUTINE CLOBBERS CARRY,ZERO,SIGN,PARITY,HALFCARRY
++; A source file is assembled to its end: write $FE, $60, its part and its
++; length, so that a reader can refuse comments from a file since changed.
++
++dbgPEnd: ; Record a part's length.
++    CALL dbgSave                        ; Only while writing.
++    LD   A,$FE                          ; A record without an address.
++    CALL dbgPut                         ; Write it.
++    LD   A,$60                          ; A part's length.
++    CALL dbgPut                         ; Write it.
++    LD   A,(srcPart)                    ; The part.
++    CALL dbgPut                         ; Write it.
++    LD   HL,(tkTokPos)                  ; Its end is its length.
++    JP   dbgWord                        ; Write it.
++
+ ; Hooks in the symbol table.
+ 
+ ;@ROUTINE IN IX CLOBBERS CARRY,ZERO,SIGN,PARITY,HALFCARRY
+diff --git a/src/z80/frinc.asm b/src/z80/frinc.asm
+index c957667..1d43b4c 100644
+--- a/src/z80/frinc.asm
++++ b/src/z80/frinc.asm
+@@ -417,6 +417,7 @@ incStat: ; Address one file's include state.
+ ; Mark the current part's file assembled.
+ 
+ incDone: ; Record that a file has been assembled.
++    CALL dbgPEnd                        ; Record its length in the debug file.
+     LD   A,(srcPart)                    ; Select the current file.
+     CALL incStat                        ; Address its state.
+     LD   (HL),2                         ; It is finished.
 -- 
 2.39.1
 
