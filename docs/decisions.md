@@ -186,7 +186,9 @@ on, and can be revisited.
     4-byte index fallback proposed with this decision cannot be built: a
     hint is written during the pass, before the collision can be seen, and
     after A2's sort no position identifies the symbol the hint meant without
-    the slot map this decision avoids.
+    the slot map this decision avoids. A collision on any corpus program
+    counts against H2 at T2; if one appears, T2's second round tries a
+    24-bit hash rather than accepting the hex output.
 
 ## Working rules
 
