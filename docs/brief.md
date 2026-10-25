@@ -17,11 +17,11 @@ Assemble, run and debug Z80 programs on the TEC-1G under TEC-OS, from the
 command line, with no desktop involved:
 
 ```
-A>EDIT HELLO.ASM
-A>THORIUM HELLO
+A>TED HELLO.ASM
+A>TAS HELLO
 HELLO.ASM:12:9: undefined symbol BUFER
-A>EDIT HELLO.ASM 12
-A>THORIUM HELLO
+A>TED HELLO.ASM 12
+A>TAS HELLO
 HELLO.COM written
 A>TDB HELLO
 ```
@@ -30,8 +30,8 @@ Three programs:
 
 | Program | What it is |
 | --- | --- |
-| `EDIT.COM` | Edit, as it is, with one addition: open at a line |
-| `THORIUM.COM` | Atom's CP/M assembler, whole, with a writer for debug files |
+| `TED.COM` | Edit, built as it is with one addition: open at a line |
+| `TAS.COM` | Atom's CP/M assembler, whole, with a writer for debug files |
 | `TDB.COM` | A debugger that loads a `.COM` and its debug files and shows a listing rebuilt from the bytes |
 
 The study's objective is a debugger worth using, built from a compact debug
@@ -52,7 +52,7 @@ output unchanged.
 - **What it costs.** Each step loads a program from the card, and saving and
   assembling write to it. In the Debug80 TEC-1G model a 512-byte block read
   takes about 330,000 T-states (82 ms), and TEC-OS writes a whole block for
-  every 128-byte record. Loading `THORIUM.COM` takes about 3.7 seconds.
+  every 128-byte record. Loading `TAS.COM` takes about 3.7 seconds.
 - **Atom's own time dominates.** Stock `ATOM.COM` in TEC-OS's test machine
   (measured during review, 2026-10-26):
 
@@ -72,22 +72,22 @@ output unchanged.
   with Atom's own routines as incumbents and the whole corpus as the
   oracle.
 
-## `THORIUM.COM`
+## `TAS.COM`
 
 Atom's `cpm22` build with one addition: it writes the debug files described
 below as it assembles, when asked. Every part of Atom's language, output and
 behaviour is otherwise unchanged:
 
 ```
-A>THORIUM HELLO                     HELLO.COM, HELLO.DBG, HELLO.DBC
-A>THORIUM HELLO HELLO.COM           HELLO.COM only
-A>THORIUM HELLO HELLO.HEX HELLO.SYM as Atom
+A>TAS HELLO                 HELLO.COM, HELLO.DBG, HELLO.DBC
+A>TAS HELLO HELLO.COM       HELLO.COM only
+A>TAS HELLO HELLO.HEX HELLO.SYM  as Atom
 ```
 
-With no output names, `THORIUM` writes the `.COM` and the debug files.
+With no output names, `TAS` writes the `.COM` and the debug files.
 Given output names, it behaves exactly as `ATOM` does, and writes the debug
 files only when a name with type `.DBG` is among them. Whether the writer
-lands in Atom itself, making `THORIUM.COM` simply Atom's build with debug
+lands in Atom itself, making `TAS.COM` simply Atom's build with debug
 output on by default, is open decision TH-4.
 
 Its size is `ATOM.COM`'s 22,680 bytes plus the writer. Atom's image has
@@ -322,12 +322,12 @@ The disassembler and the successor decoder share one decoding table.
 ## Edit
 
 One addition, in Edit's own repository: an optional line number after the
-file name, `EDIT HELLO.ASM 12`, opening with the cursor on that line. Edit
+file name, `TED HELLO.ASM 12`, opening with the cursor on that line. Edit
 today rejects any argument after the name. Nothing else in Edit changes.
 
-It is not free. `EDIT.COM` must end below its fixed workspace at `2000h`,
-and 7,924 of its 7,936 bytes there are used, so the argument needs Edit's
-workspace moved. How is Edit's decision, in Edit's repository.
+It is not free. `TED.COM`, like `EDIT.COM`, must end below Edit's fixed
+workspace at `2000h`, and 7,924 of the 7,936 bytes there are used, so the
+argument needs Edit's workspace moved. How is Edit's decision, in Edit's repository.
 
 ## Gates
 
@@ -337,7 +337,7 @@ rescue a result. A row closes the study when its close column is reached.
 
 | | Hypothesis | Gate | Close |
 | --- | --- | --- | --- |
-| H1 | The writer leaves Atom's output exactly as it was | Every output format byte for byte the same as desktop Atom on the whole corpus, with debug files on and off; `THORIUM.COM` at most 1,536 bytes larger than `ATOM.COM`; symbol capacity at TEC-OS's BDOS at least 1,350 | Any output difference that cannot be fixed |
+| H1 | The writer leaves Atom's output exactly as it was | Every output format byte for byte the same as desktop Atom on the whole corpus, with debug files on and off; `TAS.COM` at most 1,536 bytes larger than `ATOM.COM`; symbol capacity at TEC-OS's BDOS at least 1,350 | Any output difference that cannot be fixed |
 | H2 | The resident part of a debug file is compact, and the file loses nothing that matters | Symbols and regions at most 9 bytes a symbol plus 3 a region, on every corpus program; the byte and text oracles pass on every corpus program; hint bytes against image bytes reported, not gated | Either oracle fails after T2's second round |
 | H3 | The debugger is small | At most 8,192 bytes resident, bitmap excluded | Above 10,240 |
 | H4 | The program keeps most of the TPA | At least 32,768 bytes from `0100h` with `TDB` and its default arena loaded | Below 28,672 |
@@ -374,7 +374,7 @@ Every pin is recorded at T0 by commit, artifact and SHA-256:
 
 | Component | Pin | Role |
 | --- | --- | --- |
-| Atom | atom `505cee1` | The base of `THORIUM.COM`; the reassembly oracle on Node |
+| Atom | atom `505cee1` | The base of `TAS.COM`; the reassembly oracle on Node |
 | Edit | edit `8414b18a`, with `EDIT.COM` rebuilt and hashed (the checked-out binary is a gitignored 0.2.0-dev build by an older Atom) | The editor |
 | TEC-OS | tec-os `7029f57`, its ROM built by the npm `atom-z80` 0.3.7 it names | The operating system |
 | The TEC-1G model | `debug80-runtime` 0.2.0, as tec-os's `package.json` names | The machine the gates are measured on |
@@ -441,11 +441,11 @@ after their gates. When the study starts is open decision TH-7.
 | Stage | Work | Exit |
 | --- | --- | --- |
 | T0 | The binding and its failing case; the pins, hashed; the census; the corpus and the debugger suite, pinned; load, save and assembly times in the model; Atom's profile by routine | Baseline report; gate figures confirmed or moved once |
-| T1 | `THORIUM.COM`: the debug-file writer in a clone of Atom; the format drafted | H1 |
+| T1 | `TAS.COM`: the debug-file writer in a clone of Atom; the format drafted | H1 |
 | T2 | The format fixed; the host-side rebuilder; the oracles | H2 |
 | T3 | `TDB.COM`, with its decoding table, successor decoder and relocator as holes | H3, H4, H5, H6; the suite passes |
 | T4 | Edit's line argument, in a clone of Edit | Edit's own tests pass; opens at the line on the corpus files |
-| T5 | Atom's speed: profile `THORIUM.COM` by routine on the corpus in the model; regenerate the hottest routines as holes, Atom's bodies as incumbents | H7 |
+| T5 | Atom's speed: profile `TAS.COM` by routine on the corpus in the model; regenerate the hottest routines as holes, Atom's bodies as incumbents | H7 |
 
 T0 includes the profile, so T5's holes are chosen by measurement. T4 and T5
 are independent of T1–T3 and can run at any point after T0. T2 can begin as
@@ -488,8 +488,8 @@ which pin, the gate, the result and the decision.
 - **TH-1.** Whether `TDB` installs the keypad NMI break by default.
 - **TH-2.** The default restart vector, and how a program declares its own
   use of one.
-- **TH-3.** The debugger's name and the debug files' types. The assembler is
-  `THORIUM.COM`, decided 2026-10-26.
+- **TH-3.** The debug files' types. The tools are `TED.COM`, `TAS.COM` and
+  `TDB.COM`, decided 2026-10-26.
 - **TH-4.** Whether the debug-file writer lands in Atom itself.
 - **TH-5.** TEC-OS's disk speed: a faster SD read path, and a write path
   that honours the CP/M write type instead of writing each record through.

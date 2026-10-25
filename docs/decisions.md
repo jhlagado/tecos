@@ -69,6 +69,42 @@ included.
 A12. **Explicit outputs.** Naming `.DBG` among the outputs writes both debug
 files; naming `.DBC` alone is refused.
 
+A13. **Comments are not copied** (2026-10-26). `NAME.DBC` holds pointers
+(address to source part, offset and length), and `TDB` reads the comment text
+from the `.ASM` files. The header records each part's size and checksum, so a
+changed source is detected. Reason: a copy in `NAME.DBC` is about 0.6 times
+the source, written through at about 1.5 KB/s, so roughly 5 seconds more per
+300-line build.
+
+A14. **A two-level index for large `NAME.DBC` and hint parts** (2026-10-26).
+A resident top level holds one key per 512-byte block of the on-disk index,
+so a listing window costs at most one index block plus its data blocks.
+
+A15. **H5 is measured on the PICO9918 80 × 24 console and on the GLCD, with
+console output included** (2026-10-26). On the serial console at 4,800 baud,
+20 lines of about 50 characters take about 2.3 seconds of transmission, so
+serial is reported, not gated.
+
+A16. **T5 needs an Atom hole driver of its own** (2026-10-26): Atom's
+`;@ROUTINE` contracts extended with regions and budgets, cases recorded from
+the incumbent's own calls on the corpus and replayed, and a driver shown to
+fail on a mutated body before it scores. It also needs at least two
+generators, labelled A and B. The system gate is output identity on the
+corpus plus Atom's own test suite and a corpus of rejected sources, with
+diagnostics identical.
+
+A17. **H7's figure is set after T0's profile, not before** (2026-10-26). Its
+baseline is `TAS` with debug files on, and the profile separates CPU, BDOS
+and disk time per routine. Time in the BDOS or the disk path, or in a
+structure such as the linear symbol scan, is out of reach of local
+regeneration: it is modelled first and reported, not gated. A regenerated
+body that grows pays Origo's byte price, and H1's symbol capacity of at least
+1,350 still binds.
+
+A18. **H2's size clause is a format statement** (2026-10-26). It holds by the
+format's definition, so it is recorded as a statement of the format. H2's
+hypothesis rests on the two oracles.
+
 ## Open decisions settled by default (2026-10-26)
 
 These were open in the brief. Each is settled here so that the work can go
@@ -78,8 +114,9 @@ on, and can be revisited.
   installs it for the session.
 - **TH-2.** The default restart vector is `RST 30h`. A `TDB` option chooses
   another of `08h`–`30h`.
-- **TH-3.** The debugger is `TDB.COM`. The debug files are `NAME.DBG` and
-  `NAME.DBC`.
+- **TH-3.** The debug files are `NAME.DBG` and `NAME.DBC`. The tools are
+  `TED.COM` (Edit's build with the line argument), `TAS.COM` (the assembler,
+  formerly `THORIUM.COM`) and `TDB.COM`, decided 2026-10-26.
 - **TH-4.** The writer stays in Thorium's clone of Atom. Offering it to Atom's
   repository is a later decision.
 - **TH-5, TH-6.** TEC-OS changes are not made by this project. The disk speed

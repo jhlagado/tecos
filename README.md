@@ -5,9 +5,9 @@ programs on the machine itself, from the CCP.
 
 | Program | What it is |
 | --- | --- |
-| `THORIUM.COM` | Atom's CP/M assembler, whole, with a writer for debug files |
+| `TED.COM` | Edit, built as it is with one addition: open at a line |
+| `TAS.COM` | Atom's CP/M assembler, whole, with a writer for debug files |
 | `TDB.COM` | A debugger that loads a `.COM` and its debug files and shows a listing rebuilt from the bytes |
-| `EDIT.COM` | Edit, with one addition: open at a line |
 
 - **Specification:** [docs/brief.md](docs/brief.md). Its amendments and the
   decisions taken since are in [docs/decisions.md](docs/decisions.md), and
