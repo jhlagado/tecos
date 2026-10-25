@@ -1,8 +1,10 @@
 # The debug file, format version 1
 
-Drafted at T1, 26 October 2026; fixed at T2 with the rebuilding rules. This is
-the contract between the writer in `TAS.COM`, the host reader
-([tools/dbg.mjs](../tools/dbg.mjs)), the host rebuilder and `TDB`.
+Drafted at T1 and fixed at T2, 26 October 2026, with the rebuilding rules
+below. This is the contract between the writer in `TAS.COM`, the host reader
+([tools/dbg.mjs](../tools/dbg.mjs)), the host rebuilder
+([tools/rebuild.mjs](../tools/rebuild.mjs)) and `TDB`. A change to either is a
+new version.
 
 `TAS` writes one file, `NAME.DBG`, beside `NAME.COM`. It is a CP/M file of
 whole 128-byte records: a stream of entries in the order the pass produces
@@ -22,9 +24,9 @@ in the last record. Little-endian throughout.
 | 12 | 2 | The record the sorted globals start in |
 | 14 | 2 | Number of globals |
 | 16 | 2 | Reserved, 0 |
-| 18 | 2 | Regions written |
-| 20 | 2 | Hints written |
-| 22 | 2 | Comments written |
+| 18 | 2 | Reserved, 0 |
+| 20 | 2 | Reserved, 0 |
+| 22 | 2 | Reserved, 0 |
 | 24 | 2 | Reserved, 0 |
 | 26 | 102 | Undefined |
 
@@ -167,7 +169,7 @@ Eight bytes, Atom's own: six bytes of packed name and the value.
 | 6 | Defined (always set in the file) |
 | 5 | A negative equate |
 | 4 | A label; clear for an equate |
-| 3 | An alias: a label declared directly after another with the same value |
+| 3 | An alias: a label declared when another label already had its value: the label declared just before it, or any global label |
 | 2–0 | The name's high bits |
 
 The name is three RADIX-40 words over ` ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_`:
@@ -187,6 +189,52 @@ sorted globals the value at the start of each block of them. Those are the
 sparse indexes of A3 and A14: built at load, not written. Two globals with one
 value and one hash are a collision, found by comparing the hashes in each
 run of equal values; a hint naming one prints as its value in hex.
+
+## Rebuilding rules, version 1
+
+The rebuilder and `TDB` print a program from its image and this file. These
+rules replace the brief's draft; the oracles of T2 hold the rebuilder to
+them.
+
+1. **Regions decide code or data.** A region runs to the next or to the
+   image's end. Image bytes before the first region are bytes. Code decodes
+   instruction by instruction; a byte that decodes to no form Atom emits, or
+   to one that would run past the next label, the next region or the image,
+   prints as `DB`. Bytes print as `DB` and words as `DW`, at most 16 items a
+   line; text as `DB` with printable characters other than `"` and `\` in
+   quotes and every other byte as a number, at most 48 bytes a line. A word
+   region with one byte left prints it as `DB`. A data line ends before a
+   label.
+2. **Labels print at their address**, each on a line of its own before the
+   line that starts there. Equates never print as labels. A label whose
+   address starts no line, inside an instruction or outside the image,
+   prints as an `EQU` when an operand names it.
+3. **Private symbols.** A group's owner is the global label with the
+   greatest value not above the group's lowest label. Among labels at one
+   address the owner of a group prints last, so that its scope is the one
+   in force after it. A private prints as `.name` where its owner's scope is
+   in force: from the owner's line to the next global label's. Elsewhere a
+   listing prints `Owner.name`.
+4. **An operand with a hint prints as its hint says**: the symbol whose value,
+   less the hint's addend, is the operand's and whose name hashes to the
+   hint's hash; `name+n` or `name-n` with the addend. A byte field matches the
+   symbol's low byte. With no such symbol, or one of a colliding pair, the
+   operand prints as its value.
+5. **An operand without a hint**: a 16-bit immediate, an address or a jump,
+   call or relative target equal to a label's value prints as that label.
+   Everything else prints as a value: `$xx` for a byte, `$xxxx` for a word,
+   a signed decimal displacement in `(IX±d)`, a decimal `RST`, `IM` or bit
+   number.
+6. **Several labels with one value, and no hint**: a label that is not an
+   alias, then an alias; a label wins over an equate.
+7. **For reassembly** (A9), a name prints only where it reassembles: a global
+   anywhere, a private only in its owner's scope, and otherwise the operand
+   prints as its value. Every equate a hint names, and every label without a
+   line that an operand names, gets an `EQU` line: globals before the first
+   line, privates directly after their owner's label. A negative equate's
+   value is written signed. An `ORG` starts the text and every jump in the
+   addresses.
+8. **One file and one image give one text.**
 
 ## Sizes
 
