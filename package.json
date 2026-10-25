@@ -1,0 +1,14 @@
+{
+  "name": "thorium",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Assembly tools for TEC-OS on the TEC-1G",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@jhlagado/debug80-runtime": "0.2.0",
+    "atom-z80": "0.3.7"
+  }
+}

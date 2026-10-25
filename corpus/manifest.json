@@ -1,0 +1,1285 @@
+{
+ "format": "thorium-corpus-v1",
+ "assembler": {
+  "pin": "atom",
+  "commit": "505cee164816845e78f3549ad16a138eeb596f0e"
+ },
+ "programs": [
+  {
+   "name": "atom",
+   "what": "Atom's own source, the cpm22 build (69 parts)",
+   "origin": {
+    "pin": "atom",
+    "commit": "505cee164816845e78f3549ad16a138eeb596f0e",
+    "path": "src/z80/*.asm"
+   },
+   "entry": "cpm22.asm",
+   "target": "cpm22",
+   "onMachine": false,
+   "desktopOnly": "2,038 symbols against Atom's 1,422 at TEC-OS's BDOS",
+   "sourceBytes": 1041478,
+   "files": {
+    "aso.asm": "480a35994069b1622d2d8cb8520cacdbb8b490c81154de8754425258790b1abb",
+    "core.asm": "f0ec3abcc462d6c3a51a2d5d24a02f1df3fd69f4bb8d1e17fd22f70cbf8c24e3",
+    "cpm22.asm": "fb099a768a9ba3f49352c454513191e2940c0b2e693ff7b85eec9076ce0a7d74",
+    "cpmbin.asm": "fc26897026d85599871771a25e3c8f0f34fb81078693201a4d73da9b3ed14d92",
+    "cpmcmd.asm": "17bcd22bf54de0a5613782170d38bc90fb97bd15ffd6a7ea326ee6c6270a3482",
+    "cpmcon.asm": "90bdc2140e275a6ff470ec78cd95c7d83c73b3218264a947d63bbec1b1762ef5",
+    "cpmdata.asm": "a50c7196122dab47b412b6571dfca9fc948b879bd9f1cfe2270d22cced59518f",
+    "cpmentry.asm": "1ee73fa5e01d110509aa156a2effedec2fbd0c3ffff9569c558b4ba475d28f95",
+    "cpmerr.asm": "dc03f76438316dcae23c28cd738af16f1c49b3b62598f751b0c319c81a435ce7",
+    "cpmhex.asm": "3e2274b45773be03520a71e42df01474e765784a9cb70972f55f24c8edb613ad",
+    "cpminc.asm": "df0436517e00f7eef44c91c3069212e2c1c4b320629287b15082c8011d41ed3e",
+    "cpmmap.asm": "21b90c62f3dce53ff34a20347d27a76339d19063f07209b2b4d5245858aa2ba6",
+    "cpmorg.asm": "f06d9371f1a16cb9c6f042bf6f760b4466685b06f68d5e0d275fcda7908f52b7",
+    "cpmpub.asm": "96ffdd3a8883378c94dec5310d6a5284e84f5e16bf0e53617e8f43ba49041261",
+    "cpmsg.asm": "39755d6e8aadf774ed94766dfb28e0f22c295ccf36e518afaf5fc9e2529c96d3",
+    "cpmsrc.asm": "7d86d89a0abb010bb0666cfb68465680c3aebe5c1ec490245549d5a99a1007ef",
+    "cpmstate.asm": "e0b53242f66cf989d58a206093a434a70f7f0ea3be72079ab83abdf4335a0c6f",
+    "cpmsym.asm": "54b28e76322863e130e2691523e0b339fa3033abc671cc03bd15e4d7d884e028",
+    "drbuild.asm": "bd101a4e94baa5fa5485a265a2c678f3cc51fba4813700fd6163690079007a06",
+    "drfinish.asm": "ee0ee85e86b9467c0f558ce18ccbc1692a38e468afa984333a2022b6e775cf17",
+    "driver.asm": "501acb16f337feec899bedcefb07d0650db5fedeee78f65daf571fff7d4e515d",
+    "enbasic.asm": "59dc2f2a63e8a7443021f9ab43fc1fe09af52ede63ce26fbe2316631b3254b99",
+    "encoder.asm": "ef9d59da961636c3625d0dd263d09a57fe111642b968d3a5490f0423cd31bf41",
+    "endisp.asm": "e1f392db518216b1e382ffc6c604b3adeb1dd4fb7a3b44320517bbeed88f95c9",
+    "enload.asm": "12ff0c42ec568254186bb2a8267d075a9d45637458f09cb8cd7bb26e0f32d16e",
+    "enops.asm": "b3c40025afe9d24572b819312bcf8cb5547a9a3f8dec1eaa1aa27d04aa02820a",
+    "entables.asm": "001f720fd74c817d70353bf39fea66df498d7f50fe1d845a1c1794dace5a8015",
+    "envbasic.asm": "9ced5dc60f5b2343a6cf4ab9fb23bdcd727b305bb0de722a48511c5b00cb1fc8",
+    "envload.asm": "f8ef0c6bfa1f723959eab3d3e374374f571ca28bb4997188aca856270ba38afc",
+    "envother.asm": "c0e67f79e502c7585293464186dc7d09430968d31f7757f4b7c5cd7ed352fde9",
+    "exarith.asm": "859f79a0aceb3911c36046c8410708e3215c1507786c26f25bbd16dc82f994ea",
+    "exdata.asm": "1455fc599ffa59eaa79a9203809011e01eadeec4680f15e7ff74b57f46f5b5e1",
+    "exnum.asm": "5941bc39443e40594de2c0d0b7dd30265ccd107d2ef5507f21544a7a70bc1324",
+    "exparse.asm": "6dc43c8f6c8e26baf988a25b797bf63258b5871846e4f2dc139d9b688bb74125",
+    "expr.asm": "bcb94b78e2b0b77d686880408186ca5aeadd12ecf4306f83f258fcce7c4b7be5",
+    "exreduce.asm": "6247203aa8561bd0596e08c3d0e9dd6e6421740d96a2868ed1775a8b6a500ae6",
+    "fixfield.asm": "7ab91bc265f139aa9dc15dcfa4adaeb525343c4c7770fd89e139beb48eed99fd",
+    "frinc.asm": "8cc01ebbf906f7a9aef18e286a836472f50b1adf2814cad566bae6fcb1b2d594",
+    "front.asm": "dab37e3a3d04f6dbba6c8c8a6a40a705fa0af405198c0c5fad8fa326ad2e4aec",
+    "insrec.asm": "8d17dbaab06587eecebe4c31a04efb2206d4e2432cf548f0cae9859361433540",
+    "mat.asm": "6d54922b1e995caeb5ea1573a105dc7f68e626b5543c22ab3264fbecbc9232a1",
+    "mnemonic.asm": "26ddc6420c40e1ea91e01c47c88caf68eaf4f291d2c934051b55aa614b80ca48",
+    "names.asm": "92b92029c7f2eeecce6aea49e6153fb447183a6ac609bba6db0c51d0ecae3e76",
+    "output.asm": "ba627f5b3274964101548cfaf7ca95d5c95e024ca3e962b0150248db68353ab0",
+    "parser.asm": "105fe27b32d9bfaf5d3a326d9715cf6b8b01202625ee798691cac29519d44c40",
+    "ppctrl.asm": "71fe49b8478ca1b87e0f914c214a677be9f3b7dcd1ab0728059684ba1c492148",
+    "ppvalue.asm": "3e363bd633779a00bb511b15fa97aa9f38c85b4ebff7d8c533bf1e64214b06f8",
+    "prdata.asm": "b1e5818ea13a3eb5aecd3efab0e69e22f3429b6954c29a04385b2760f01d3b27",
+    "prdone.asm": "e512e562cad41a4bd95f1871901558ed53c8b5d116557f83042aa6cb59b51bdd",
+    "prforms.asm": "1681db70fb8457ea93debe9133699734202bc23e2d21bcdcfa50de176f2640a6",
+    "proper.asm": "47a747f3dcdb96e723a610f783f34650b20ef09268d85e61d591629e32f02268",
+    "prscan.asm": "0a2309e14b6e3b7f6eddf335caf5f1dd297395f23f6f472b84e5205ce14ab41c",
+    "radix40.asm": "e90e2df9b72c3e041c497ba8608cb7f1036bfdf3da4b7bea3f1140904710aee5",
+    "refbind.asm": "2ac95cf0d2595634084e1dfa505c6763f840aa9bfd647f3724b2c19f5d6c4a79",
+    "refpend.asm": "0c7e2e90acc67a4b6302c1c1a6ac19a803ea48559261cde22d901a6603d943e2",
+    "refs.asm": "8745869a9c8b40968c877a0f5c97d80769aa94eb50c46269899dfadd3bf11ff3",
+    "spool.asm": "345bd85c3afc012c9684da8a77e718c9e4033396e2e631521c030ee3605a3bdd",
+    "stdata.asm": "00f5649bf19d5b8f8883dd55b021817d142971eb1977338ccb8a0ea02ee80d62",
+    "stmts.asm": "01e3a8e04211cc7fc41350c12c32437389b9dbdfaa12ade720ba23c59a1b7ed0",
+    "stparse.asm": "97a70b757ae520439b98a2ecc998dfb28048849d5d1aded390fca93bb68d8663",
+    "ststring.asm": "4c635fe88b2e380efbcdc8412e85d1f31099e51d5cd99c9263ea3608fb2c05fb",
+    "symbols.asm": "71dd8b4b068a20d5de1172e6e4346895ec7219573c8229d5294adee89879cbd9",
+    "symdefs.asm": "ac882f4518c6e8518a5265270106874e1b0eac8319137f48a8555f58e3aa99a8",
+    "sympend.asm": "910ec84ebac93e803dce382333bd2c5961ae54dad7e0284b3620c37b4f3672ad",
+    "tokcore.asm": "54ae4d6496d96767f0dcdf9c10869a2eb890093cb62b1f4e0f284e001192afab",
+    "tokdisp.asm": "9a119098a8707d40ac83fbc4e51fbf822b224adbc9b479dd8d2f60d6a60fe06a",
+    "token.asm": "29ffb43f0556cbc7bbe08aa8c56fde441281fef3216c75e3aaf3572067099e3d",
+    "toknum.asm": "34fb6edc78a511037807ac0ce552a2164738464d64e152985bb343c62d2b8c98",
+    "tokstr.asm": "1b9df4acd3f55b2e1eb20a66eb71e74588c237215d3b79128dd305c49c897306"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 22680,
+     "sha256": "c99135936bcccfaffb29c98679ed4dbb5d2d6a76c62080de15a1831da2403be7"
+    },
+    "BIN": {
+     "bytes": 22680,
+     "sha256": "c99135936bcccfaffb29c98679ed4dbb5d2d6a76c62080de15a1831da2403be7"
+    },
+    "HEX": {
+     "bytes": 62388,
+     "sha256": "2b235348012dece8a47d5629598cb03dc71eed19603a4746c390bf3009448505"
+    },
+    "SYM": {
+     "bytes": 16318,
+     "sha256": "0add012eab0458a3b01a95a69c55f1e6f4cb6aad4e36baf47f4e0f7fbc0fae9b"
+    }
+   }
+  },
+  {
+   "name": "edit",
+   "what": "Edit's source (17 parts)",
+   "origin": {
+    "pin": "edit",
+    "commit": "8414b18ab5417494d5e3adfecf56508f96d5450b",
+    "path": "src/*.asm"
+   },
+   "entry": "editor.asm",
+   "onMachine": false,
+   "desktopOnly": "its part names (editor-buffer.asm and the rest) are not CP/M file names",
+   "sourceBytes": 147893,
+   "files": {
+    "editor-bdos.asm": "8856a61bca7062d6e3a3bc8aba81fa27b7340bb514a18ecdaf561b6d73639bb0",
+    "editor-buffer.asm": "6e22329a51aeb384e2417a254517cb1ec046ef602e03067af75e2d75a1b2c158",
+    "editor-command.asm": "c5c912a58497dfb803361ed54f085d23efa09b4af79d91fe226a382c0b27887f",
+    "editor-document.asm": "a43738188331680c3249283e6e23827867e43b989cb8e72bbdf6db5d8178d4ab",
+    "editor-layout.asm": "4aa4e1949e076fae4b8158626a7a400e982a24a3230fbf7e1d149d4b02509a60",
+    "editor-load.asm": "896c5f52e60f7d0646fe0f1dd5440e3806f16d7e3bd65ce51a0f65d6cbb2c50c",
+    "editor-main.asm": "9f1767d14d6a7d5d305e9aac951631e922b7ba43349356800c0b3e0ae3f6dbc8",
+    "editor-memory.asm": "212906388570d0990677a4ea1c785dc1f6628ef1b106be8e367f2d31c9ceffcb",
+    "editor-navigation.asm": "14a952caa3931fdc978ac1b2d453075a7bf7f8119996c563289b7a3b883163c2",
+    "editor-prologue.asm": "ebcef2da3f41588af5a1cb9fe64f5b869cb9bcf1bdbda78c3acd564ccea9569f",
+    "editor-replace.asm": "c3392b7dcfdabac1c0836222a16ee3c985aef5e64ad0264cf66669c05be7e7b8",
+    "editor-save.asm": "7dc168a175dcb9f2402884b42bde84cddbdebd2993223a1f6953fadcd4f115cf",
+    "editor-screen.asm": "93806288b04782adc9e15c25f5cefd09c8134b80fb5c13ae6993c2a8ca17eae8",
+    "editor-search.asm": "fbe426facd7070ab9f1e4cccbdf458c61b74c59a1c5d87c2b6f172a75bc0f8ef",
+    "editor-session.asm": "e64383f9b8a531721fe16141d2e80b370f12d4e77d54370587755e0c293a7e63",
+    "editor-terminal.asm": "f4f390bacadc473ae564bee6642464b3914c9352e75a683e98211b415e159167",
+    "editor.asm": "fc8237c16a3417ed4a116f26bdcc1c15a74ae7803b4124a13a121f7ecf6680ac"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 7924,
+     "sha256": "599eba0d79c06c0ff85a8d048489e0ba7d689caebce08b498cc041a2d78a1d9b"
+    },
+    "BIN": {
+     "bytes": 7924,
+     "sha256": "599eba0d79c06c0ff85a8d048489e0ba7d689caebce08b498cc041a2d78a1d9b"
+    },
+    "HEX": {
+     "bytes": 21812,
+     "sha256": "74259291b03c52c49bbb01b75c257da4ed074f6b1c701dbacc23265fcd900c7c"
+    },
+    "SYM": {
+     "bytes": 10171,
+     "sha256": "cc4e42ac908d58e566027580bd7ba3164319cc142d7474a0fd7efecccd3cec98"
+    }
+   }
+  },
+  {
+   "name": "tecos",
+   "what": "the TEC-OS ROM, debug80 profile, with the generated parts and the host definitions its build passes",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "src/**/*.asm"
+   },
+   "entry": "rom.asm",
+   "defines": {
+    "TMS32": 0,
+    "TMS80": 1
+   },
+   "onMachine": false,
+   "desktopOnly": "host definitions on the command line, parts in a subfolder, and a ROM origin",
+   "sourceBytes": 198653,
+   "files": {
+    "abi.asm": "d97496c723730185c53c23597512f03b1bc4253afdbddff25c800dce4f16e1cc",
+    "bios.asm": "1b2df37c6b197bdeb578ccd7c64ceebeb967b0a329c79756bde6df8bc1945b67",
+    "boot.asm": "758669dceb5c32b753614b78a1f36fe7aeedb092eeaf24d0f5b50191419bf89b",
+    "console.asm": "0ba7d0839ab830d9e6c01342372fe07e4e0b8c1102c25d838f2722f5f80ffdfe",
+    "cpm/bdos.asm": "97bd7c194885acbeb20e1ffe5196673781fefdce66eb79c2332b1b4d0a68e962",
+    "cpm/ccp.asm": "e4f5959b216a43da4eae3669c1ca5288b3387db9f7aa9c0d3ec1dc115634be55",
+    "cpmlink.asm": "8d89313f8925267bc64eae9c9c73c641879d189b27f01e6b8966da9aa92669d4",
+    "diag.asm": "4add8d94723cce215e20a840d4265f51598f56487deac686107b93e7a01a0d70",
+    "end.asm": "2d60fdd33ce3601fd359e7b515f64115344f713c35d2bb187ab9de8881b1f04e",
+    "gen/config.asm": "c7d9c4b737960168d7556a2e511487655f6448b59d4d7552a1ec815da21c707b",
+    "gen/font.asm": "08faea8df8c4035ec99e46e7b2b3a939abdb72e51c812a43ab99a711d15b1a56",
+    "gen/format.asm": "7670913bbdef9c6bb11da78637efc5d26f933cfb2341ad96fe499885a8f17b7b",
+    "gen/geom.asm": "90a6b0a8ef2bc6de2a65c5ea06d705a4110f901a59dc47103aaec14096587218",
+    "glcd.asm": "0e7f708ef673fd58a6071a1b20ed6836af64ef8140bc3e14c397452cf37df4dd",
+    "layout.asm": "d3e7ee4badfe784b7967eec6f44709ce9ec1e73c983edfbb3581f4fe741ed7d2",
+    "lcd.asm": "10593c1c524428369ccaa764a5953cbab2402b2e945d66a5a3f05a7bb0e641e8",
+    "native.asm": "21d2cb40aa7bb2e7fc963e3c7078eafdc94c9600bfc247ff319487dbb3979c2e",
+    "ram.asm": "b8a448531b43334800f287514457fb6d758c2b73a6923e718ce98fa8f44ddb88",
+    "rom.asm": "85e8d63231b9b9227a9dfd7720a53f20d931d8bc6c42396ac9015ed6ba33c385",
+    "sd.asm": "60e8e7483f3050222cf3c7e37218c3be0121918deb8d8f60b4e8df3b84b33c28",
+    "term.asm": "15062e96d584aa342f59a2176b6427232fe29cfe353045a24e22c9f9c3231a85",
+    "tms.asm": "37c16d69acc4ff39f6f8c66236625995c6fc736f42f92af25a97afc354caee5a",
+    "video.asm": "6335381ff9f0066f9b2888692c5f9404a4fd8f27b6d2485910eb9cb5aa61e1a8",
+    "vol.asm": "d9ac93624170f3212ba5f9d952cda88aa1066a59a7a1d98f7fa900ee5c7b9b63"
+   },
+   "outputs": {
+    "HEX": {
+     "bytes": 52004,
+     "sha256": "a448acc9b45fa78f9dd8b6820ec76ee45afb1647b887c004dfbdf0d7260bc65f"
+    },
+    "SYM": {
+     "bytes": 14607,
+     "sha256": "5b4f84f4737067e0afaabb6a0c9d25f1b406383850f2f05e0fb1bfb5c49d347d"
+    }
+   }
+  },
+  {
+   "name": "atomdemo",
+   "what": "cpm-recipes ATOMDEMO.ASM",
+   "origin": {
+    "pin": "cpmRecipes",
+    "commit": "7bdb807326c619eb42e92005f08392af13d50490",
+    "path": "assets/ATOMDEMO.ASM"
+   },
+   "entry": "ATOMDEMO.ASM",
+   "onMachine": true,
+   "sourceBytes": 2361,
+   "files": {
+    "ATOMDEMO.ASM": "0b17217fe7fc7c39317ba1184784f71745a258d5476ce922d97dceb27ccb737d"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 130,
+     "sha256": "e5c137959ef96844974798848dd620f765c0dbaeba13986afbab4139c4dbdbfc"
+    },
+    "BIN": {
+     "bytes": 130,
+     "sha256": "e5c137959ef96844974798848dd620f765c0dbaeba13986afbab4139c4dbdbfc"
+    },
+    "HEX": {
+     "bytes": 380,
+     "sha256": "972e44914b4698f39fb6a5b030c82aaec6143e6c9356b79e520894aafe36b034"
+    },
+    "SYM": {
+     "bytes": 50,
+     "sha256": "af6a05625662d7229ff099528d86f357594cbba64e14b11082423a00d24e6342"
+    }
+   }
+  },
+  {
+   "name": "example",
+   "what": "cpm-recipes EXAMPLE.ASM",
+   "origin": {
+    "pin": "cpmRecipes",
+    "commit": "7bdb807326c619eb42e92005f08392af13d50490",
+    "path": "assets/EXAMPLE.ASM"
+   },
+   "entry": "EXAMPLE.ASM",
+   "onMachine": true,
+   "sourceBytes": 236,
+   "files": {
+    "EXAMPLE.ASM": "ec0736b7af5fcb2bf4f28b91402cad21a4ebca7945007adf772bf3ab30808f95"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 38,
+     "sha256": "5c40003c0162a796a9260a9bfd713603df085d43649f90b980414de9f39dd19b"
+    },
+    "BIN": {
+     "bytes": 38,
+     "sha256": "5c40003c0162a796a9260a9bfd713603df085d43649f90b980414de9f39dd19b"
+    },
+    "HEX": {
+     "bytes": 124,
+     "sha256": "a43dbb03b4d880720452bdded02faf6778347fc770c0d91caa5740b6845dcad9"
+    },
+    "SYM": {
+     "bytes": 27,
+     "sha256": "e1486f0a5a11d739619714f0cc1246b99d458fe082c8c7363fea84ca6599b9d5"
+    }
+   }
+  },
+  {
+   "name": "hello",
+   "what": "Atom's CP/M example",
+   "origin": {
+    "pin": "atom",
+    "commit": "505cee164816845e78f3549ad16a138eeb596f0e",
+    "path": "examples/cpm/hello.asm"
+   },
+   "entry": "HELLO.ASM",
+   "onMachine": true,
+   "sourceBytes": 624,
+   "files": {
+    "HELLO.ASM": "5381b56653847679126569d90368318f2a5cd67b5397271a79aa842fd2bc49ed"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 27,
+     "sha256": "55627adc5e7fc6700b1d639bea60af6b6c078c5983702a37f8b75ecf21c4cd58"
+    },
+    "BIN": {
+     "bytes": 27,
+     "sha256": "55627adc5e7fc6700b1d639bea60af6b6c078c5983702a37f8b75ecf21c4cd58"
+    },
+    "HEX": {
+     "bytes": 90,
+     "sha256": "d2262044752c62d7389ee00b46472619b538a2b1a4fdbdf0184b5cf22195a29f"
+    },
+    "SYM": {
+     "bytes": 27,
+     "sha256": "e1486f0a5a11d739619714f0cc1246b99d458fe082c8c7363fea84ca6599b9d5"
+    }
+   }
+  },
+  {
+   "name": "copy",
+   "what": "TEC-OS test program copy.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/copy.asm"
+   },
+   "entry": "COPY.ASM",
+   "onMachine": true,
+   "sourceBytes": 2118,
+   "files": {
+    "COPY.ASM": "62bb29e41c65ddf7b947b5a30c5b9a7ed15454b37708a22148ae484671853ef0"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 275,
+     "sha256": "4b8a8e0ff7848b2e088d79fd86ddae077a9a081f0936c18d0cb4fd0fc3486864"
+    },
+    "BIN": {
+     "bytes": 275,
+     "sha256": "4b8a8e0ff7848b2e088d79fd86ddae077a9a081f0936c18d0cb4fd0fc3486864"
+    },
+    "HEX": {
+     "bytes": 778,
+     "sha256": "c6896d1e8ab667a2624986f9921b4fb4ab9f9b93001b6d529800a08d7358a596"
+    },
+    "SYM": {
+     "bytes": 210,
+     "sha256": "3eb8f0399d0df27c8ef6901527a77767024bff23b4d79d5bede95287052906ee"
+    }
+   }
+  },
+  {
+   "name": "flip",
+   "what": "TEC-OS test program flip.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/flip.asm"
+   },
+   "entry": "FLIP.ASM",
+   "onMachine": true,
+   "sourceBytes": 363,
+   "files": {
+    "FLIP.ASM": "0d8efe5095f4a5f1e77ffe200c72dd98880951a9450c21f1d26b17940ba711a2"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 40,
+     "sha256": "db1c545ad0dd8ebfc62a6149495544be426687f681dd91501a008964efe29f2f"
+    },
+    "BIN": {
+     "bytes": 40,
+     "sha256": "db1c545ad0dd8ebfc62a6149495544be426687f681dd91501a008964efe29f2f"
+    },
+    "HEX": {
+     "bytes": 128,
+     "sha256": "f2804e20fb26533359ae37d4865593f8e84749c37356aab7d9c5a5621007c9ca"
+    },
+    "SYM": {
+     "bytes": 23,
+     "sha256": "57634054c7b68b32447cd9d6f39aec090e4eefdede51428cb9d30a2a6496e123"
+    }
+   }
+  },
+  {
+   "name": "insdel",
+   "what": "TEC-OS test program insdel.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/insdel.asm"
+   },
+   "entry": "INSDEL.ASM",
+   "onMachine": true,
+   "sourceBytes": 717,
+   "files": {
+    "INSDEL.ASM": "163a0fe73713f8cf0a9345a34aee1e53afde3f2ee762937eae4c68763d3f7b8c"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 101,
+     "sha256": "6c8f10ba6ef13c8126f97ab4bd0dfaa125f31eafb31c3e064581e71d08cb4fe4"
+    },
+    "BIN": {
+     "bytes": 101,
+     "sha256": "6c8f10ba6ef13c8126f97ab4bd0dfaa125f31eafb31c3e064581e71d08cb4fe4"
+    },
+    "HEX": {
+     "bytes": 298,
+     "sha256": "88feeafab9b069e7353f6e41712a19166b2a32f4cf1346136f900311960057c4"
+    },
+    "SYM": {
+     "bytes": 23,
+     "sha256": "7202095229228f058d027e82ae5f4891f68f933fe338d53314352f87b84133e8"
+    }
+   }
+  },
+  {
+   "name": "keys",
+   "what": "TEC-OS test program keys.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/keys.asm"
+   },
+   "entry": "KEYS.ASM",
+   "onMachine": true,
+   "sourceBytes": 663,
+   "files": {
+    "KEYS.ASM": "dada6c50a1498a0d87f1567bcab5b07ca742eabf7339ee24eb638395798b0e0c"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 50,
+     "sha256": "822d27b79a9e2aa5f1777ccd31b16c4fc89ddccd6c4d392b9b286ceaa03f45e6"
+    },
+    "BIN": {
+     "bytes": 50,
+     "sha256": "822d27b79a9e2aa5f1777ccd31b16c4fc89ddccd6c4d392b9b286ceaa03f45e6"
+    },
+    "HEX": {
+     "bytes": 160,
+     "sha256": "e684e22b81cc32154db68466f9eca159e2c9535c52b7d1010144dc26737da068"
+    },
+    "SYM": {
+     "bytes": 54,
+     "sha256": "0873a48b44705591859ae25b706491d89dd7e91c3c18574a595c82e6be59c351"
+    }
+   }
+  },
+  {
+   "name": "natcall",
+   "what": "TEC-OS test program natcall.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/natcall.asm"
+   },
+   "entry": "NATCALL.ASM",
+   "onMachine": true,
+   "sourceBytes": 1325,
+   "files": {
+    "NATCALL.ASM": "99146c6087be4a184dfc5175670d98c5968b66e234fd02f06235e1c7758e8ddb"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 95,
+     "sha256": "7561208086423ae3debb954e30f74af254fb827fe3f6c3a49cc5f6bff3de1bd0"
+    },
+    "BIN": {
+     "bytes": 95,
+     "sha256": "7561208086423ae3debb954e30f74af254fb827fe3f6c3a49cc5f6bff3de1bd0"
+    },
+    "HEX": {
+     "bytes": 274,
+     "sha256": "b2395b67393de75a02b238133828faef968cf2318892c6e3340241d8cd5fe904"
+    },
+    "SYM": {
+     "bytes": 124,
+     "sha256": "1ae32c3c8be18bc1d07eee7c1ae831e50c0576b860904ce6ddeb2ae21baffd4f"
+    }
+   }
+  },
+  {
+   "name": "poll",
+   "what": "TEC-OS test program poll.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/poll.asm"
+   },
+   "entry": "POLL.ASM",
+   "onMachine": true,
+   "sourceBytes": 262,
+   "files": {
+    "POLL.ASM": "61b3d8d12b6a7aa13dd756bf654fd4758946ef358c0c4222de75faa181098998"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 11,
+     "sha256": "62e087932a7196603960dd63e442aaaff0b213fbe9ad44e24fa9bddc56963ff5"
+    },
+    "BIN": {
+     "bytes": 11,
+     "sha256": "62e087932a7196603960dd63e442aaaff0b213fbe9ad44e24fa9bddc56963ff5"
+    },
+    "HEX": {
+     "bytes": 46,
+     "sha256": "89766fb91caa1641d60c4cd540c68e3c8308757af53fbabfc62f5331519bd4d4"
+    },
+    "SYM": {
+     "bytes": 23,
+     "sha256": "f6e78d4b5de4c842a0181e080658ad63197562397a6e9f18bc1f67d9b1bd66c6"
+    }
+   }
+  },
+  {
+   "name": "probe",
+   "what": "TEC-OS test program probe.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/probe.asm"
+   },
+   "entry": "PROBE.ASM",
+   "onMachine": true,
+   "sourceBytes": 9944,
+   "files": {
+    "PROBE.ASM": "c175867d5732c86641a656fbb5509f0b8e4f6276f95651c5ca72aca861576e2d"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 923,
+     "sha256": "8586ae2e8c0673773522a7e1ac7739f82c027440a06108dd1a4967f921c28bb7"
+    },
+    "BIN": {
+     "bytes": 923,
+     "sha256": "8586ae2e8c0673773522a7e1ac7739f82c027440a06108dd1a4967f921c28bb7"
+    },
+    "HEX": {
+     "bytes": 2554,
+     "sha256": "bd65784797e3703e9dde980e278085371300354924da8646265a48142188285e"
+    },
+    "SYM": {
+     "bytes": 465,
+     "sha256": "98f1e602e136c03e3514b2deead1ae2438037b5a8b2999259b6104fec7acb312"
+    }
+   }
+  },
+  {
+   "name": "punrdr",
+   "what": "TEC-OS test program punrdr.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/punrdr.asm"
+   },
+   "entry": "PUNRDR.ASM",
+   "onMachine": true,
+   "sourceBytes": 902,
+   "files": {
+    "PUNRDR.ASM": "bd6e508566cb4821fcf615bb0e5004b8d1c040bcb5932e585918e9f6e518ca9e"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 67,
+     "sha256": "0b5609290561adfef3346a04316fe2a76ab7d0c7e28373549223d0580aa8c9c6"
+    },
+    "BIN": {
+     "bytes": 67,
+     "sha256": "0b5609290561adfef3346a04316fe2a76ab7d0c7e28373549223d0580aa8c9c6"
+    },
+    "HEX": {
+     "bytes": 206,
+     "sha256": "88ed47bb8af4a9dd2aeea41c30c63da3e9a64dfe9ff62fac46df77b5aa8c2a9d"
+    },
+    "SYM": {
+     "bytes": 78,
+     "sha256": "2dd6fa92cf67761b16f6b79fbe212b7387649f733f2932b84e557ee6144f0cf6"
+    }
+   }
+  },
+  {
+   "name": "region",
+   "what": "TEC-OS test program region.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/region.asm"
+   },
+   "entry": "REGION.ASM",
+   "onMachine": true,
+   "sourceBytes": 414,
+   "files": {
+    "REGION.ASM": "eec07e6b9e042bc8fe72128f7d30a80c7f4f673e00fb3fbf7c217f6a0aae7f78"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 63,
+     "sha256": "cc36abee7e649cbe6270e0b850761d0876da8254b256145f47b1c0107d18475e"
+    },
+    "BIN": {
+     "bytes": 63,
+     "sha256": "cc36abee7e649cbe6270e0b850761d0876da8254b256145f47b1c0107d18475e"
+    },
+    "HEX": {
+     "bytes": 186,
+     "sha256": "e41abb736badec4a4b7c5fb16624ea6c9561a5356e92d5588e1cdbb85073b2e6"
+    },
+    "SYM": {
+     "bytes": 23,
+     "sha256": "7202095229228f058d027e82ae5f4891f68f933fe338d53314352f87b84133e8"
+    }
+   }
+  },
+  {
+   "name": "term",
+   "what": "TEC-OS test program term.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/term.asm"
+   },
+   "entry": "TERM.ASM",
+   "onMachine": true,
+   "sourceBytes": 1018,
+   "files": {
+    "TERM.ASM": "ed9c6d38abfebe03a985c886c8bf721bf5a4ebe0ed9065d0df44ae3cf5ec9c05"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 95,
+     "sha256": "fc34fcd4cbc4b7c300b36936486f3d2e98deb01341c21f6aa32d6a90261726b9"
+    },
+    "BIN": {
+     "bytes": 95,
+     "sha256": "fc34fcd4cbc4b7c300b36936486f3d2e98deb01341c21f6aa32d6a90261726b9"
+    },
+    "HEX": {
+     "bytes": 274,
+     "sha256": "12ba01e989e4fc81fa1eaf6cf8a8fec9902b30d6ffa934ef4c3239f2b3a53a2c"
+    },
+    "SYM": {
+     "bytes": 56,
+     "sha256": "dc79352f6a92dde256faf80c9459ce9b27065ac83510678364a6c2f445b4b16b"
+    }
+   }
+  },
+  {
+   "name": "vidmode",
+   "what": "TEC-OS test program vidmode.asm",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "test/programs/vidmode.asm"
+   },
+   "entry": "VIDMODE.ASM",
+   "onMachine": true,
+   "sourceBytes": 1303,
+   "files": {
+    "VIDMODE.ASM": "aa6f2d3eeb42db9fe3b83efa1ef83e859795479173790558fcf3ebac4f140801"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 61,
+     "sha256": "db1ea487e5cd573149bdfa61853366efefc19e450b0920094ab111dc2ba665df"
+    },
+    "BIN": {
+     "bytes": 61,
+     "sha256": "db1ea487e5cd573149bdfa61853366efefc19e450b0920094ab111dc2ba665df"
+    },
+    "HEX": {
+     "bytes": 182,
+     "sha256": "288e4d3bf96b526f90e7c8ffec20774fb1e107c79624fd0e6edd6e6b56bbe6a1"
+    },
+    "SYM": {
+     "bytes": 86,
+     "sha256": "a7fca67ad898e96a8a39b7dbd5f1e4c784b491ef1bc9de2892e40ebf6ede9657"
+    }
+   }
+  },
+  {
+   "name": "suite/SEQ",
+   "what": "debugger suite: sequential, every prefix group",
+   "origin": {
+    "path": "corpus/suite/SEQ.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "SEQ.ASM",
+   "onMachine": true,
+   "sourceBytes": 1388,
+   "files": {
+    "SEQ.ASM": "f5c2c58e46cbee75a7be615d1988ad4b2ce233983ac14ce880cdbb18e74a4618"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 93,
+     "sha256": "662f29a98c1a8acaef10868838dfcfb1563a7581852d0eee7bb4d886aedc3b66"
+    },
+    "BIN": {
+     "bytes": 93,
+     "sha256": "662f29a98c1a8acaef10868838dfcfb1563a7581852d0eee7bb4d886aedc3b66"
+    },
+    "HEX": {
+     "bytes": 270,
+     "sha256": "f754353c8438793a2d1e73e867c6607f2b4d56299769be061160a3a4c917ae33"
+    },
+    "SYM": {
+     "bytes": 70,
+     "sha256": "b0e58476489949bea0217e1b92ace8bd5a6d805117911f2b101bb2a1840a8ae8"
+    }
+   }
+  },
+  {
+   "name": "suite/JUMPS",
+   "what": "debugger suite: JP nn, JR e; tail jump to 0005h",
+   "origin": {
+    "path": "corpus/suite/JUMPS.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "JUMPS.ASM",
+   "onMachine": true,
+   "sourceBytes": 417,
+   "files": {
+    "JUMPS.ASM": "45d380e1301905b4cf6b1b4758918854dd0499806e592da0a6271080b2bd4f88"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 27,
+     "sha256": "d72be2a2f03c8c4aaf92ec694b0f8e82fefa08e1f2bcb08d18e25669678ccfb9"
+    },
+    "BIN": {
+     "bytes": 27,
+     "sha256": "d72be2a2f03c8c4aaf92ec694b0f8e82fefa08e1f2bcb08d18e25669678ccfb9"
+    },
+    "HEX": {
+     "bytes": 90,
+     "sha256": "f4d901986a7acc4d5aee9724cf96ef3d7ba87091724fcb4aa439429e322e3058"
+    },
+    "SYM": {
+     "bytes": 66,
+     "sha256": "408b5e8154015b9e1a360ebf8a59273c2082681ecd4ea4d1b6b84ef6d339efee"
+    }
+   }
+  },
+  {
+   "name": "suite/COND",
+   "what": "debugger suite: JP cc, JR cc, DJNZ, CALL cc",
+   "origin": {
+    "path": "corpus/suite/COND.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "COND.ASM",
+   "onMachine": true,
+   "sourceBytes": 1353,
+   "files": {
+    "COND.ASM": "c1d2964fd1ddd7f285dc9838be764d6e538b9b60e5b846a8de64b1070abed395"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 90,
+     "sha256": "84b47f76dbe74ae24428c814f7d0ca6f9707e9141dcfc1f13bce2bb54fcc1909"
+    },
+    "BIN": {
+     "bytes": 90,
+     "sha256": "84b47f76dbe74ae24428c814f7d0ca6f9707e9141dcfc1f13bce2bb54fcc1909"
+    },
+    "HEX": {
+     "bytes": 264,
+     "sha256": "13bcffd60814fab6a1570845a7d55ffadd17f35ff89fdf9222eee692be72f389"
+    },
+    "SYM": {
+     "bytes": 79,
+     "sha256": "ad3b315e1fc440b07758d3de189bfde216b51d178e80089565cb0f79adcf9419"
+    }
+   }
+  },
+  {
+   "name": "suite/CALLS",
+   "what": "debugger suite: CALL nn, RST n (28h, the program's own)",
+   "origin": {
+    "path": "corpus/suite/CALLS.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "CALLS.ASM",
+   "onMachine": true,
+   "sourceBytes": 1159,
+   "files": {
+    "CALLS.ASM": "8df7d6dfef7a57d15fc9f3a80bc51e3ba08ed1ee10f55a3e427144317c42fb94"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 94,
+     "sha256": "aa165e406ef76456fa65101a5d7bcdbdfbf77b7da5a02c1c2c5788693d5c26b1"
+    },
+    "BIN": {
+     "bytes": 94,
+     "sha256": "aa165e406ef76456fa65101a5d7bcdbdfbf77b7da5a02c1c2c5788693d5c26b1"
+    },
+    "HEX": {
+     "bytes": 272,
+     "sha256": "a4cfb17489a4059a1ba8a4cf42c09b55a95ef9b215921607c45638a9c403a4f3"
+    },
+    "SYM": {
+     "bytes": 103,
+     "sha256": "15627a9c4d551db3c1c12ce158d067c5cab79e7eaf4dc7c4e8075f95d8e52027"
+    }
+   }
+  },
+  {
+   "name": "suite/RETS",
+   "what": "debugger suite: RET, RET cc, RETI, RETN",
+   "origin": {
+    "path": "corpus/suite/RETS.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "RETS.ASM",
+   "onMachine": true,
+   "sourceBytes": 764,
+   "files": {
+    "RETS.ASM": "6218982c1d42cd0770afc0c6534dc956c695287eaf565759eef2f8a7e996461d"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 65,
+     "sha256": "05baaa4e01c18d1a3e6310655a3b97559bf236bed8500621a72a47eff7370f4e"
+    },
+    "BIN": {
+     "bytes": 65,
+     "sha256": "05baaa4e01c18d1a3e6310655a3b97559bf236bed8500621a72a47eff7370f4e"
+    },
+    "HEX": {
+     "bytes": 202,
+     "sha256": "c7f7b718be9b102ae1df9dd094ce49982c7cf16ddaef7b96a29753e34232a06e"
+    },
+    "SYM": {
+     "bytes": 81,
+     "sha256": "6c33dc8e51254b041ec2327603ae5950e74952d37a4e06ffeee7ca3c3d89221e"
+    }
+   }
+  },
+  {
+   "name": "suite/JPIND",
+   "what": "debugger suite: JP (HL), JP (IX), JP (IY)",
+   "origin": {
+    "path": "corpus/suite/JPIND.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "JPIND.ASM",
+   "onMachine": true,
+   "sourceBytes": 572,
+   "files": {
+    "JPIND.ASM": "b1251a4d6feb1f69ff8cb1d09c1dab2168da2fd4617d58ce3cb93fb9b0f1ce80"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 63,
+     "sha256": "e6f77d35138b39c6f1ab8ee56b699c56114314f609bc8aca6928549f3b913c8e"
+    },
+    "BIN": {
+     "bytes": 63,
+     "sha256": "e6f77d35138b39c6f1ab8ee56b699c56114314f609bc8aca6928549f3b913c8e"
+    },
+    "HEX": {
+     "bytes": 186,
+     "sha256": "53d83fd1af8825b2846074edd3be2ceeb81b5b96b283af56ac2876bb0139cbf0"
+    },
+    "SYM": {
+     "bytes": 55,
+     "sha256": "5f71a943c1229800b5432ba981cb251a65b170ac9cbe3ee3d2865b3411031f15"
+    }
+   }
+  },
+  {
+   "name": "suite/HALT",
+   "what": "debugger suite: HALT",
+   "origin": {
+    "path": "corpus/suite/HALT.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "HALT.ASM",
+   "onMachine": true,
+   "sourceBytes": 347,
+   "files": {
+    "HALT.ASM": "544100bd031b03a7beb065b2613a69255ef7677346306d59909caf41d1caaa6b"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 21,
+     "sha256": "e3476d2f3ba5c2fb3b366061aafcb6cacdaaf2bf7a826f3dfcddc1b8434da672"
+    },
+    "BIN": {
+     "bytes": 21,
+     "sha256": "e3476d2f3ba5c2fb3b366061aafcb6cacdaaf2bf7a826f3dfcddc1b8434da672"
+    },
+    "HEX": {
+     "bytes": 78,
+     "sha256": "1210f96c29632dc8da58065d71daf60d8e01654831cb0645679fef42bfd36c25"
+    },
+    "SYM": {
+     "bytes": 45,
+     "sha256": "87c329b97ba5b2ff301abcfb64e60b67af5708ebbc592a5940cce7e53014f648"
+    }
+   }
+  },
+  {
+   "name": "suite/SELFLOOP",
+   "what": "debugger suite: DJNZ $",
+   "origin": {
+    "path": "corpus/suite/SELFLOOP.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "SELFLOOP.ASM",
+   "onMachine": true,
+   "sourceBytes": 501,
+   "files": {
+    "SELFLOOP.ASM": "168cf0a72a87fab44ad11e3a4c51edcc5168dbcdf2c2397d6f6a760ec345c876"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 32,
+     "sha256": "1347891a6df3fba25e2941cff05296d2b86b32ec3dc484f803f0fbc6163f0352"
+    },
+    "BIN": {
+     "bytes": 32,
+     "sha256": "1347891a6df3fba25e2941cff05296d2b86b32ec3dc484f803f0fbc6163f0352"
+    },
+    "HEX": {
+     "bytes": 100,
+     "sha256": "f2548d765b8d3d7f71996c6e0bf1fa153dc5dfdb3ce64dab83ca2557015c1fbe"
+    },
+    "SYM": {
+     "bytes": 56,
+     "sha256": "6080d38dbe025521ed76753c56345c6a637ff0dbcc5d49564a6da905f908b1f7"
+    }
+   }
+  },
+  {
+   "name": "suite/EXRET",
+   "what": "debugger suite: exit: RET",
+   "origin": {
+    "path": "corpus/suite/EXRET.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "EXRET.ASM",
+   "onMachine": true,
+   "sourceBytes": 224,
+   "files": {
+    "EXRET.ASM": "15f512fe1e4abb0c49ddab62e676092a67c39bd25e195b0e018a73087efeac7a"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 23,
+     "sha256": "192c25ce4faab5f0f5a59b179978e94c9e745126a896cdefb3f66add5ea66351"
+    },
+    "BIN": {
+     "bytes": 23,
+     "sha256": "192c25ce4faab5f0f5a59b179978e94c9e745126a896cdefb3f66add5ea66351"
+    },
+    "HEX": {
+     "bytes": 82,
+     "sha256": "48fb125d0602db64325c7fadbe644a0f96332ad8caa0a6460b91fe29aa6e20b2"
+    },
+    "SYM": {
+     "bytes": 34,
+     "sha256": "6c2ade1532534c39dc92468fa627f00ba5c7b3c735a788182c213eb31880d3cd"
+    }
+   }
+  },
+  {
+   "name": "suite/EXJP0",
+   "what": "debugger suite: exit: JP 0",
+   "origin": {
+    "path": "corpus/suite/EXJP0.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "EXJP0.ASM",
+   "onMachine": true,
+   "sourceBytes": 241,
+   "files": {
+    "EXJP0.ASM": "225a772b0c90bcea84970645ec97331bf497a7f02ae969de19c97f6bb10dbfaf"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 26,
+     "sha256": "e41e4b8b59443b1234749562122c1adfb70d62cbd9548c74b5f9d1cae4d00136"
+    },
+    "BIN": {
+     "bytes": 26,
+     "sha256": "e41e4b8b59443b1234749562122c1adfb70d62cbd9548c74b5f9d1cae4d00136"
+    },
+    "HEX": {
+     "bytes": 88,
+     "sha256": "6b203fdfee8d14e38327198907a7043a78dcef67f28a72875e17da3bd074dc29"
+    },
+    "SYM": {
+     "bytes": 34,
+     "sha256": "a65c1b3f2d640ee306b50dc103a592e438daa8c29e6bb8d3c35d6abca6950ede"
+    }
+   }
+  },
+  {
+   "name": "suite/EXFN0",
+   "what": "debugger suite: exit: BDOS function 0",
+   "origin": {
+    "path": "corpus/suite/EXFN0.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "EXFN0.ASM",
+   "onMachine": true,
+   "sourceBytes": 301,
+   "files": {
+    "EXFN0.ASM": "8b1d62cf55b24a3fb94710076e995822131149c1ee7f415e3019dfeb64c5f8e4"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 35,
+     "sha256": "a20b9a821e7a06b25dc84cfd7b58839f1c7e0c2b9a5d2ec243578ea0933ab4e2"
+    },
+    "BIN": {
+     "bytes": 35,
+     "sha256": "a20b9a821e7a06b25dc84cfd7b58839f1c7e0c2b9a5d2ec243578ea0933ab4e2"
+    },
+    "HEX": {
+     "bytes": 118,
+     "sha256": "f4a4cd80eb2ee85115b3fef1992297e568a2bb7fa2742bac87a9795f7d932228"
+    },
+    "SYM": {
+     "bytes": 34,
+     "sha256": "53be199c199a733c03264af3e48e7ca51bbf9be3a9a2edd57562ca425cd92387"
+    }
+   }
+  },
+  {
+   "name": "suite/EXCTLC",
+   "what": "debugger suite: exit: ^C",
+   "origin": {
+    "path": "corpus/suite/EXCTLC.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "EXCTLC.ASM",
+   "onMachine": true,
+   "sourceBytes": 562,
+   "files": {
+    "EXCTLC.ASM": "7b991214a892102c0c124c5ff68e62ce6699ae86697d2bb522ff4a2fff92e0f5"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 63,
+     "sha256": "ae8f27e849e9db10239a18432430ef798f737cf72f37a5e46a11b2033ac414c6"
+    },
+    "BIN": {
+     "bytes": 63,
+     "sha256": "ae8f27e849e9db10239a18432430ef798f737cf72f37a5e46a11b2033ac414c6"
+    },
+    "HEX": {
+     "bytes": 186,
+     "sha256": "7dfa642b4c2f6e56fcb62941937116c040299f24372f0dc581c5edc01a47e76f"
+    },
+    "SYM": {
+     "bytes": 58,
+     "sha256": "2f3301787b64ffd29ab18b06c35cf984f06aaa267307a5dd1e1ab9d29f7333a0"
+    }
+   }
+  },
+  {
+   "name": "suite/EXDISK",
+   "what": "debugger suite: exit: BDOS disk error",
+   "origin": {
+    "path": "corpus/suite/EXDISK.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "EXDISK.ASM",
+   "onMachine": true,
+   "sourceBytes": 697,
+   "files": {
+    "EXDISK.ASM": "b3bf1ab35fb9bf81f4990d96e9f637df5c5692183e440844ce7838287b36560a"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 107,
+     "sha256": "cdff43676de96c963040bc08044d04577af5614276afb63c01de071205589969"
+    },
+    "BIN": {
+     "bytes": 107,
+     "sha256": "cdff43676de96c963040bc08044d04577af5614276afb63c01de071205589969"
+    },
+    "HEX": {
+     "bytes": 310,
+     "sha256": "86f8051c1dae84506246e3ae3fdfdb37c5f70af35d533a347db0958c758288fc"
+    },
+    "SYM": {
+     "bytes": 55,
+     "sha256": "060bb124e2574d5f2a1f73960bb5732e016b7419916076e1c817e551f6e56b0a"
+    }
+   }
+  },
+  {
+   "name": "suite/EI",
+   "what": "debugger suite: enables interrupts",
+   "origin": {
+    "path": "corpus/suite/EI.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "EI.ASM",
+   "onMachine": true,
+   "sourceBytes": 452,
+   "files": {
+    "EI.ASM": "0a03223d5e35f15d8b0e809f7cae540291a7abad553b29debd45b07fc12a2812"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 27,
+     "sha256": "07891d06931983e7ea08a3496a6bea0b429bc46bf7e1b57c56559c83d979f11d"
+    },
+    "BIN": {
+     "bytes": 27,
+     "sha256": "07891d06931983e7ea08a3496a6bea0b429bc46bf7e1b57c56559c83d979f11d"
+    },
+    "HEX": {
+     "bytes": 90,
+     "sha256": "273bfd9f53ec5c4cdd3162e5e8a100e4c58ac981e6059497985e39d552de675a"
+    },
+    "SYM": {
+     "bytes": 34,
+     "sha256": "54b3556bb00eaff08c8412ef8639c8faf2827346e45dd6d8eaf0fba5dfd0aefe"
+    }
+   }
+  },
+  {
+   "name": "suite/SELFMOD",
+   "what": "debugger suite: modifies its own code",
+   "origin": {
+    "path": "corpus/suite/SELFMOD.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "SELFMOD.ASM",
+   "onMachine": true,
+   "sourceBytes": 639,
+   "files": {
+    "SELFMOD.ASM": "6cae35f4f2e064a3f028245f034e0130b3f8fbad6fedeeb898df903f824aa4e1"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 40,
+     "sha256": "2903316daa753169290a52daffc0d70880fbfd526bb1791085db9fe26ff38e69"
+    },
+    "BIN": {
+     "bytes": 40,
+     "sha256": "2903316daa753169290a52daffc0d70880fbfd526bb1791085db9fe26ff38e69"
+    },
+    "HEX": {
+     "bytes": 128,
+     "sha256": "3a25c1a8c1360c3718cb382b31423c8264b17bd1d159fd3d82b402ca429f1b31"
+    },
+    "SYM": {
+     "bytes": 69,
+     "sha256": "e8505f6494c3b38a841165b3aed59ba1242a881669acf557bc90dc0743d775b1"
+    }
+   }
+  },
+  {
+   "name": "suite/STACK2",
+   "what": "debugger suite: stack two bytes from full",
+   "origin": {
+    "path": "corpus/suite/STACK2.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "STACK2.ASM",
+   "onMachine": true,
+   "sourceBytes": 1022,
+   "files": {
+    "STACK2.ASM": "0d2c19ddea3c96da109d429d186b189771cccd6b5a30fbb44665a75c4d6bd1f9"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 84,
+     "sha256": "ef43647c8c4b2962d0c8272b349fca4aa55d64b436b4c66fcd0fbeb0e857f351"
+    },
+    "BIN": {
+     "bytes": 84,
+     "sha256": "ef43647c8c4b2962d0c8272b349fca4aa55d64b436b4c66fcd0fbeb0e857f351"
+    },
+    "HEX": {
+     "bytes": 252,
+     "sha256": "9fd548198695ebedbe475f1f1cbf9bc446f6ea50c1cbb967267751222ca8658d"
+    },
+    "SYM": {
+     "bytes": 102,
+     "sha256": "1190debb8ad0e5509654fcbf457c8a25251f3947b0d1515a580b246d0a9fbe43"
+    }
+   }
+  },
+  {
+   "name": "suite/RST30",
+   "what": "debugger suite: uses RST 30h",
+   "origin": {
+    "path": "corpus/suite/RST30.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "RST30.ASM",
+   "onMachine": true,
+   "sourceBytes": 873,
+   "files": {
+    "RST30.ASM": "7fdf63064835ba0e745853568a49d5cb5e95cacb8fe61a4efc67eba013c9c7d4"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 83,
+     "sha256": "1470b0b35da5f21a017e4bf14d5d92ca5a865e90ea739853a2574e8074421969"
+    },
+    "BIN": {
+     "bytes": 83,
+     "sha256": "1470b0b35da5f21a017e4bf14d5d92ca5a865e90ea739853a2574e8074421969"
+    },
+    "HEX": {
+     "bytes": 250,
+     "sha256": "7970758253e06ba4896c6ae1906db4cebb50e0a0b0ff6757314c69ae671c40c7"
+    },
+    "SYM": {
+     "bytes": 81,
+     "sha256": "a2247a337f70716d9cdb96f2776c8af9f35a5dcd07ced8934e083c46639a1004"
+    }
+   }
+  },
+  {
+   "name": "suite/OPENARG",
+   "what": "debugger suite: opens the file named on its command line",
+   "origin": {
+    "path": "corpus/suite/OPENARG.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "OPENARG.ASM",
+   "onMachine": true,
+   "sourceBytes": 1007,
+   "files": {
+    "OPENARG.ASM": "6530f2303b309736614fb4a665774b073946bbb2c84832f0a92e300491db9357"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 68,
+     "sha256": "5fa1bd34c3ca034222abafee94bbc9000115a5e0707924626ccc1a97e3b5b035"
+    },
+    "BIN": {
+     "bytes": 68,
+     "sha256": "5fa1bd34c3ca034222abafee94bbc9000115a5e0707924626ccc1a97e3b5b035"
+    },
+    "HEX": {
+     "bytes": 208,
+     "sha256": "5f54016c0892b53ebd35349873a4e211f2e02492ebaf2e356deb06521c16e678"
+    },
+    "SYM": {
+     "bytes": 68,
+     "sha256": "73d9b3bc80be561f54c06a115a428e6c17312e0b253c35a67e6b2059d291666f"
+    }
+   }
+  },
+  {
+   "name": "suite/NOVEC",
+   "what": "debugger suite: ignores 0006h",
+   "origin": {
+    "path": "corpus/suite/NOVEC.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "NOVEC.ASM",
+   "onMachine": true,
+   "sourceBytes": 494,
+   "files": {
+    "NOVEC.ASM": "c3e5d63c28ac91adc0d1e59bf4392b96dfc9f9b6acae573960625771addc8585"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 35,
+     "sha256": "14671b527f32177e8c9e6c20d872c0485535095aad4ec6fccd6abc4d3a7c59d4"
+    },
+    "BIN": {
+     "bytes": 35,
+     "sha256": "14671b527f32177e8c9e6c20d872c0485535095aad4ec6fccd6abc4d3a7c59d4"
+    },
+    "HEX": {
+     "bytes": 118,
+     "sha256": "c4b6ae16dea6aac78f33f6d38ce6b923bfe488d935a0d5bee11076af451e867b"
+    },
+    "SYM": {
+     "bytes": 34,
+     "sha256": "17d537156efb9ba7db1aedabe36c26fa3c1a810bf0eb2c32a72cfac919848ba5"
+    }
+   }
+  }
+ ]
+}

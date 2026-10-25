@@ -1,0 +1,173 @@
+[
+ {
+  "name": "SEQ",
+  "class": "sequential, every prefix group",
+  "ok": true,
+  "output": "SEQ\n0E\n\nA>",
+  "error": null,
+  "cycles": 6984838,
+  "bytes": 93
+ },
+ {
+  "name": "JUMPS",
+  "class": "JP nn, JR e; tail jump to 0005h",
+  "ok": true,
+  "output": "JUMPS\nJUMPS OK\n\nA>",
+  "error": null,
+  "cycles": 7103831,
+  "bytes": 27
+ },
+ {
+  "name": "COND",
+  "class": "JP cc, JR cc, DJNZ, CALL cc",
+  "ok": true,
+  "output": "COND\nCOND OK 3\n\nA>",
+  "error": null,
+  "cycles": 7097303,
+  "bytes": 90
+ },
+ {
+  "name": "CALLS",
+  "class": "CALL nn, RST n (28h, the program's own)",
+  "ok": true,
+  "output": "CALLS\nCALLS OK\n\nA>",
+  "error": null,
+  "cycles": 7104217,
+  "bytes": 94
+ },
+ {
+  "name": "RETS",
+  "class": "RET, RET cc, RETI, RETN",
+  "ok": true,
+  "output": "RETS\nRETS OK\n\nA>",
+  "error": null,
+  "cycles": 7071619,
+  "bytes": 65
+ },
+ {
+  "name": "JPIND",
+  "class": "JP (HL), JP (IX), JP (IY)",
+  "ok": true,
+  "output": "JPIND\nJPIND OK\n\nA>",
+  "error": null,
+  "cycles": 7103872,
+  "bytes": 63
+ },
+ {
+  "name": "HALT",
+  "class": "HALT",
+  "ok": true,
+  "output": null,
+  "error": "CPU halted at 10a before output /\\r\\n[A-P]>$/",
+  "cycles": null,
+  "bytes": 21
+ },
+ {
+  "name": "SELFLOOP",
+  "class": "DJNZ $",
+  "ok": true,
+  "output": "SELFLOOP\nSELFLOOP OK\n\nA>",
+  "error": null,
+  "cycles": 7209134,
+  "bytes": 32
+ },
+ {
+  "name": "EXRET",
+  "class": "exit: RET",
+  "ok": true,
+  "output": "EXRET\nEXIT BY RET\n\nA>",
+  "error": null,
+  "cycles": 7142214,
+  "bytes": 23
+ },
+ {
+  "name": "EXJP0",
+  "class": "exit: JP 0",
+  "ok": true,
+  "output": "EXJP0\nEXIT BY JP 0\n\nA>",
+  "error": null,
+  "cycles": 7154996,
+  "bytes": 26
+ },
+ {
+  "name": "EXFN0",
+  "class": "exit: BDOS function 0",
+  "ok": true,
+  "output": "EXFN0\nEXIT BY FUNCTION 0\n\nA>",
+  "error": null,
+  "cycles": 7231919,
+  "bytes": 35
+ },
+ {
+  "name": "EXCTLC",
+  "class": "exit: ^C",
+  "ok": true,
+  "output": "EXCTLC\nTYPE ^C: ^C\nA>",
+  "error": null,
+  "cycles": 7114578,
+  "bytes": 63
+ },
+ {
+  "name": "EXDISK",
+  "class": "exit: BDOS disk error",
+  "ok": true,
+  "output": "EXDISK\nOPENING P:NOFILE\n\nBdos Err On P: Select\nA>",
+  "error": null,
+  "cycles": 7404752,
+  "bytes": 107
+ },
+ {
+  "name": "EI",
+  "class": "enables interrupts",
+  "ok": true,
+  "output": "EI\nEI OK\n\nA>",
+  "error": null,
+  "cycles": 7054615,
+  "bytes": 27
+ },
+ {
+  "name": "SELFMOD",
+  "class": "modifies its own code",
+  "ok": true,
+  "output": "SELFMOD\nSELFMOD 7\n\nA>",
+  "error": null,
+  "cycles": 7159947,
+  "bytes": 40
+ },
+ {
+  "name": "STACK2",
+  "class": "stack two bytes from full",
+  "ok": true,
+  "output": "STACK2\nSTACK2 OK\n\nA>",
+  "error": null,
+  "cycles": 7140630,
+  "bytes": 84
+ },
+ {
+  "name": "RST30",
+  "class": "uses RST 30h",
+  "ok": true,
+  "output": "RST30\nRST30 OK\n\nA>",
+  "error": null,
+  "cycles": 7104178,
+  "bytes": 83
+ },
+ {
+  "name": "OPENARG",
+  "class": "opens the file named on its command line",
+  "ok": true,
+  "output": "OPENARG NOTE.TXT\nFIRST LINE OF NOTE\n\nA>",
+  "error": null,
+  "cycles": 8196586,
+  "bytes": 68
+ },
+ {
+  "name": "NOVEC",
+  "class": "ignores 0006h",
+  "ok": true,
+  "output": "NOVEC\nNOVEC DONE\n\nA>",
+  "error": null,
+  "cycles": 7408944,
+  "bytes": 35
+ }
+]
