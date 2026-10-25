@@ -151,6 +151,43 @@ on, and can be revisited.
   0.52 seconds of the 1.5 for `TDB`'s reads and decoding. The GLCD's speed is
   reported as a finding for TEC-OS.
 
+## Decisions after T0 (2026-10-26)
+
+- **H7 is on Atom's CPU time.** Decided 2026-10-26, settling A17: T5's
+  landings cut Atom's own CPU T-states, TEC-OS and SD time excluded, by at
+  least 15 percent, summed over the corpus builds that assemble on the
+  machine. Every landing passes H1, and the byte price applies to bodies that
+  grow. T5 closes if no landing comes after two rounds. The whole-build
+  percentage is reported beside it, ungated. Reason: 15 percent is about
+  where Origo's local regeneration has landed before (9.5 to 15.4 percent of
+  compile CPU), and the disk, 62 percent of the build at T0, belongs to
+  TEC-OS.
+- **The symbol scan is a structural experiment, not a hole.** Decided
+  2026-10-26: `syFind`'s 25 percent of Atom's CPU comes from a linear scan.
+  A different structure, a hash or a sorted index over the arena, is
+  modelled first with its capacity cost under H1, and built only if the
+  model clears. The tokenizer and the other hot routines are T5's holes.
+- **Hints name a symbol by value and name hash.** Decided 2026-10-26,
+  replacing A5's index scheme. A hint gives the operand's kind and form, a
+  16-bit hash of the symbol's packed name and, when flagged, an addend. The
+  symbol's value is recovered from the image bytes, less the addend, and the
+  symbol is the one with that value and hash. Hints live in `NAME.DBC` beside
+  the comment pointers, under one index. Reason: A2's in-place sort loses the
+  global slots A5's indexes name, and a slot map would cost 10 bytes a
+  symbol against H2's 9. Two rules go with it:
+  - When no symbol matches the value and hash, as when a program has
+    modified its own operand at run time, `TDB` prints the value in hex.
+    That is correct, not an error, and the debugger suite has such a case.
+  - Two symbols with the same value and hash are refused. The writer checks
+    every run of equal values as it writes the sorted symbols and records
+    each colliding value and hash in a collision record, and the rebuilder
+    and `TDB` print an operand whose hint names a recorded collision as its
+    value in hex, never as either name. The text oracle counts these. The
+    4-byte index fallback proposed with this decision cannot be built: a
+    hint is written during the pass, before the collision can be seen, and
+    after A2's sort no position identifies the symbol the hint meant without
+    the slot map this decision avoids.
+
 ## Working rules
 
 - Atom and Edit are changed only in Thorium's own clones under `upstream/`.
