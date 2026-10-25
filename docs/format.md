@@ -126,8 +126,10 @@ parts record.
 | 1 | After a statement that emits | That statement's |
 | 2 | After a statement that emits nothing: a label alone, `EQU`, `ORG` | That statement's |
 
-A reader checks that the byte at the offset is `;`; any other byte means the
-source has changed since the build, and the comment is not shown.
+A reader shows a comment only when its part's file has the length the parts
+record gives and the byte at the offset is `;`. A `%` directive line reaches
+the tokenizer as a comment, so its pointer lands on the `%`, and is skipped
+by the same rule. An edit that keeps a part's length exactly is not seen.
 
 ### Private symbols: tagged record `FEh 20h`
 
@@ -141,6 +143,12 @@ above the group's lowest.
 
 `FEh`, `50h`, a 1-byte count and that many 11-byte CP/M names, 8 of name and
 3 of type, space-padded: the source parts in Atom's order, part 0 the root.
+
+### Part lengths: tagged record `FEh 60h`
+
+`FEh`, `60h`, the part (1 byte) and its length in bytes (2), written as each
+source file is assembled to its end. A reader refuses every comment from a
+part whose file is not that length now, up to its first `^Z`.
 
 ### End: tagged record `FEh FFh`
 
