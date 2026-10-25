@@ -6,7 +6,24 @@
     "commit": "505cee164816845e78f3549ad16a138eeb596f0e",
     "clone": "upstream/atom, branch thorium",
     "artifacts": {
-      "ATOM.COM": { "built": "desktop Atom at the pinned commit (build/atom-pinned), -t cpm22 src/z80/cpm22.asm", "bytes": 22680, "sha256": "c99135936bcccfaffb29c98679ed4dbb5d2d6a76c62080de15a1831da2403be7", "matches": "assets/atom-cpm22.com at the same commit" }
+      "ATOM.COM": {
+        "built": "desktop Atom at the pinned commit (build/atom-pinned), -t cpm22 src/z80/cpm22.asm",
+        "bytes": 22680,
+        "sha256": "c99135936bcccfaffb29c98679ed4dbb5d2d6a76c62080de15a1831da2403be7",
+        "matches": "assets/atom-cpm22.com at the same commit"
+      }
+    },
+    "thorium": {
+      "branch": "thorium",
+      "commit": "4a2550ce68756d051943f29b0dc8ce52f876869e",
+      "patch": "patches/atom-tas.patch",
+      "artifacts": {
+        "TAS.COM": {
+          "built": "tools/build-tas.sh: desktop Atom at the pinned commit on the clone's src/z80/cpm22.asm",
+          "bytes": 24183,
+          "sha256": "8e8854015c5e931cccc5cf41f4bc0402d6695657fb373f11d32a161dc2ca73f0"
+        }
+      }
     }
   },
   "edit": {
@@ -14,19 +31,42 @@
     "commit": "8414b18ab5417494d5e3adfecf56508f96d5450b",
     "clone": "upstream/edit, branch thorium",
     "artifacts": {
-      "EDIT.COM": { "built": "Edit's tools/build.mjs with its pinned atom-z80 802b5c2, and desktop Atom 505cee1 on src/editor.asm: the same bytes", "bytes": 7924, "sha256": "599eba0d79c06c0ff85a8d048489e0ba7d689caebce08b498cc041a2d78a1d9b" }
+      "EDIT.COM": {
+        "built": "Edit's tools/build.mjs with its pinned atom-z80 802b5c2, and desktop Atom 505cee1 on src/editor.asm: the same bytes",
+        "bytes": 7924,
+        "sha256": "599eba0d79c06c0ff85a8d048489e0ba7d689caebce08b498cc041a2d78a1d9b"
+      }
     }
   },
   "tecos": {
     "repository": "~/projects/tec-os",
     "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
     "extracted": "build/tec-os by git archive, built with tools/build.mjs debug80 and the atom-z80 below",
-    "rom": { "profile": "debug80", "bytes": 16384, "sha256": "dd2da457d0c0e48bb48ec02e0baa29344e941442ecfe6daf556bfff5de31a751" },
-    "tpa": { "start": 256, "bdos": 46086, "bytes": 45830 }
+    "rom": {
+      "profile": "debug80",
+      "bytes": 16384,
+      "sha256": "dd2da457d0c0e48bb48ec02e0baa29344e941442ecfe6daf556bfff5de31a751"
+    },
+    "tpa": {
+      "start": 256,
+      "bdos": 46086,
+      "bytes": 45830
+    }
   },
   "npm": {
-    "@jhlagado/debug80-runtime": { "version": "0.2.0", "integrity": "sha512-IWJ93PCQI7OxkNh3bAIzX/S8KIcJfkflsYUG+oDcAq74cZ+YKCYrJFGO8ykbs7LQ5sDOBOfYxw6UsU9Eow+H3g==" },
-    "atom-z80": { "version": "0.3.7", "integrity": "sha512-TCRgubQPjXivppZX2p2BB+MTKi2KIjpPn5fp8ouGwyPW75vKaxdEyJyzsSP2VmRUnkL32OJiq3fpfmL8kSgxgA==" }
+    "@jhlagado/debug80-runtime": {
+      "version": "0.2.0",
+      "integrity": "sha512-IWJ93PCQI7OxkNh3bAIzX/S8KIcJfkflsYUG+oDcAq74cZ+YKCYrJFGO8ykbs7LQ5sDOBOfYxw6UsU9Eow+H3g=="
+    },
+    "atom-z80": {
+      "version": "0.3.7",
+      "integrity": "sha512-TCRgubQPjXivppZX2p2BB+MTKi2KIjpPn5fp8ouGwyPW75vKaxdEyJyzsSP2VmRUnkL32OJiq3fpfmL8kSgxgA=="
+    },
+    "@jhlagado/triptych-headless": {
+      "version": "0.1.0",
+      "integrity": "sha512-M4lR9mmLZ5GFeIEP2xUfBX+xDp0hFBKlqyCRf4xuQTlIMyw570b2R02ZKg6ulLrJxm4ousXSfCC3pfEU8dAcbA==",
+      "role": "a CP/M 2.2 machine with a large TPA, for H1 on programs TEC-OS cannot hold"
+    }
   },
   "cpmRecipes": {
     "repository": "~/projects/cpm-recipes",

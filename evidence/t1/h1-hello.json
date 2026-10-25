@@ -1,0 +1,94 @@
+{
+ "what": "TAS.COM against stock ATOM.COM and desktop Atom on every corpus program",
+ "runs": [
+  {
+   "program": "hello",
+   "machine": "TEC-OS",
+   "label": "default",
+   "command": "HELLO",
+   "problems": [],
+   "seconds": {
+    "atom": 7.675,
+    "tas": 8.525
+   },
+   "rejected": false,
+   "COM": {
+    "bytes": 128,
+    "sha256": "dcd04b8656cce11bfc62634e49d60512b97599489d7f721bb6ac6100dbdac54b"
+   },
+   "dbg": {
+    "bytes": 256,
+    "regions": 4,
+    "hints": 2,
+    "comments": 9,
+    "groups": 0,
+    "privates": 0,
+    "globals": 2,
+    "parts": 1
+   }
+  },
+  {
+   "program": "hello",
+   "machine": "TEC-OS",
+   "label": "bin+sym",
+   "command": "HELLO HELLO.BIN HELLO.SYM",
+   "problems": [],
+   "seconds": {
+    "atom": 8.272,
+    "tas": 8.554
+   },
+   "rejected": false,
+   "BIN": {
+    "bytes": 128,
+    "sha256": "dcd04b8656cce11bfc62634e49d60512b97599489d7f721bb6ac6100dbdac54b"
+   },
+   "SYM": {
+    "bytes": 128,
+    "sha256": "cdaa9eb271c6130b28a326e459832f319c3f85a9fdf50254a6af7ea0e7301e24"
+   }
+  },
+  {
+   "program": "hello",
+   "machine": "TEC-OS",
+   "label": "hex",
+   "command": "HELLO HELLO.HEX",
+   "problems": [],
+   "seconds": {
+    "atom": 7.737,
+    "tas": 8.019
+   },
+   "rejected": false,
+   "HEX": {
+    "bytes": 128,
+    "sha256": "08e6a97b92c716283b69e33f7433861c5a30f2390e6030e2ba513e999ac69fef"
+   }
+  },
+  {
+   "program": "hello",
+   "machine": "TEC-OS",
+   "label": "bin+dbg",
+   "command": "HELLO HELLO.BIN HELLO.DBG",
+   "problems": [],
+   "seconds": {
+    "atom": 8.272,
+    "tas": 8.633
+   },
+   "rejected": false,
+   "BIN": {
+    "bytes": 128,
+    "sha256": "dcd04b8656cce11bfc62634e49d60512b97599489d7f721bb6ac6100dbdac54b"
+   },
+   "dbg": {
+    "bytes": 256,
+    "regions": 4,
+    "hints": 2,
+    "comments": 9,
+    "groups": 0,
+    "privates": 0,
+    "globals": 2,
+    "parts": 1
+   }
+  }
+ ],
+ "failures": 0
+}

@@ -125,6 +125,18 @@ function programs() {
     why: "Atom on the machine stops with BDOS.ASM:1822:9: out of memory: too many forward references (344 at TEC-OS's BDOS); kept as a rejected source whose diagnostic H1 compares",
     rejectedOnMachine: "BDOS.ASM:1822:9: out of memory: too many forward references",
   });
+  // Rejected sources: each must fail with the same diagnostic everywhere.
+  for (const f of readdirSync(resolve(CORPUS, "rejected")).filter((n) => /\.ASM$/.test(n)).sort()) {
+    list.push({
+      name: `rejected/${f.replace(/\.ASM$/, "")}`,
+      what: `a rejected source: ${readFileSync(resolve(CORPUS, "rejected", f), "latin1").split("\n")[0].replace(/^; /, "")}`,
+      from: { pin: "thorium", local: true, dir: "corpus/rejected", files: f },
+      entry: f,
+      formats: ["COM"],
+      onMachine: true,
+      rejected: true,
+    });
+  }
   const suite = JSON.parse(readFileSync(resolve(CORPUS, "suite/suite.json"), "utf8"));
   for (const c of suite.programs) {
     list.push({
@@ -188,6 +200,11 @@ function derive(d, raw) {
 function outputsOf(p, files) {
   const names = p.formats.map((f) => `OUT.${f}`);
   const r = desktopAtom(files, p.entry, names, { target: p.target, defines: p.defines });
+  if (p.rejected) {
+    if (r.ok) throw new Error(`${p.name}: desktop Atom accepted a rejected source`);
+    p.diagnostic = r.stderr.trim();
+    return {};
+  }
   if (!r.ok) throw new Error(`${p.name}: desktop Atom failed: ${r.stderr}`);
   return Object.fromEntries(p.formats.map((f) => [f, r.outputs[`OUT.${f}`]]));
 }
@@ -225,6 +242,7 @@ for (const p of programs()) {
     onMachine: p.onMachine,
     ...(p.why ? { desktopOnly: p.why } : {}),
     ...(p.rejectedOnMachine ? { rejectedOnMachine: p.rejectedOnMachine } : {}),
+    ...(p.rejected ? { rejected: true, diagnostic: p.diagnostic } : {}),
     sourceBytes: Object.values(files).reduce((n, b) => n + b.length, 0),
     files: Object.fromEntries(Object.entries(files).map(([n, b]) => [n, sha256(b)])),
     outputs: Object.fromEntries(Object.entries(outs).map(([f, b]) => [f, { bytes: b.length, sha256: sha256(b) }])),

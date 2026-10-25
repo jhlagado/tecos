@@ -1,0 +1,94 @@
+{
+ "what": "TAS.COM against stock ATOM.COM and desktop Atom on every corpus program",
+ "runs": [
+  {
+   "program": "atom",
+   "machine": "Triptych",
+   "label": "default",
+   "command": "CPM22",
+   "problems": [],
+   "seconds": {
+    "atom": 491.471445,
+    "tas": 519.91853075
+   },
+   "rejected": false,
+   "COM": {
+    "bytes": 22784,
+    "sha256": "be3ae4f4a34efeb18fd166f8c3de21efb28787eb80977d853196b29f5cc7a456"
+   },
+   "dbg": {
+    "bytes": 106240,
+    "regions": 435,
+    "hints": 4485,
+    "comments": 13965,
+    "groups": 154,
+    "privates": 871,
+    "globals": 1167,
+    "parts": 69
+   }
+  },
+  {
+   "program": "atom",
+   "machine": "Triptych",
+   "label": "bin+sym",
+   "command": "CPM22 CPM22.BIN CPM22.SYM",
+   "problems": [],
+   "seconds": {
+    "atom": 494.30081875,
+    "tas": 498.99360625
+   },
+   "rejected": false,
+   "BIN": {
+    "bytes": 22784,
+    "sha256": "be3ae4f4a34efeb18fd166f8c3de21efb28787eb80977d853196b29f5cc7a456"
+   },
+   "SYM": {
+    "bytes": 16384,
+    "sha256": "857639b89b3649f8941f99119042b79cbb7a153326623f28a4383193d82dddd0"
+   }
+  },
+  {
+   "program": "atom",
+   "machine": "Triptych",
+   "label": "hex",
+   "command": "CPM22 CPM22.HEX",
+   "problems": [],
+   "seconds": {
+    "atom": 497.269736,
+    "tas": 501.86245975
+   },
+   "rejected": false,
+   "HEX": {
+    "bytes": 63872,
+    "sha256": "6901701bbeeaaaee3ef37d63e29eccc0e65ff0557206c0b578d94a7a8d0ed5f6"
+   }
+  },
+  {
+   "program": "atom",
+   "machine": "Triptych",
+   "label": "bin+dbg",
+   "command": "CPM22 CPM22.BIN CPM22.DBG",
+   "problems": [],
+   "seconds": {
+    "atom": 494.30081875,
+    "tas": 519.92572875
+   },
+   "rejected": false,
+   "BIN": {
+    "bytes": 22784,
+    "sha256": "be3ae4f4a34efeb18fd166f8c3de21efb28787eb80977d853196b29f5cc7a456"
+   },
+   "dbg": {
+    "bytes": 106240,
+    "regions": 435,
+    "hints": 4485,
+    "comments": 13965,
+    "groups": 154,
+    "privates": 871,
+    "globals": 1167,
+    "parts": 69
+   }
+  }
+ ],
+ "failures": 0
+}

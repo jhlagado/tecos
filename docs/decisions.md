@@ -178,17 +178,60 @@ on, and can be revisited.
   - When no symbol matches the value and hash, as when a program has
     modified its own operand at run time, `TDB` prints the value in hex.
     That is correct, not an error, and the debugger suite has such a case.
-  - Two symbols with the same value and hash are refused. The writer checks
-    every run of equal values as it writes the sorted symbols and records
-    each colliding value and hash in a collision record, and the rebuilder
-    and `TDB` print an operand whose hint names a recorded collision as its
-    value in hex, never as either name. The text oracle counts these. The
+  - Two symbols with the same value and hash are refused. A reader finds
+    them in the runs of equal values among the sorted symbols, whose hashes
+    it computes from the names (amended at T1, below: the writer records
+    none), and the rebuilder and `TDB` print an operand whose hint names a
+    collision as its value in hex, never as either name. The text oracle
+    counts these. The
     4-byte index fallback proposed with this decision cannot be built: a
     hint is written during the pass, before the collision can be seen, and
     after A2's sort no position identifies the symbol the hint meant without
     the slot map this decision avoids. A collision on any corpus program
     counts against H2 at T2; if one appears, T2's second round tries a
     24-bit hash rather than accepting the hex output.
+
+## Decisions at T1 (2026-10-26)
+
+`TAS.COM` must stay within 1,536 bytes of `ATOM.COM` and keep 1,350 symbols
+at TEC-OS's BDOS. The writer as first drafted, with two files and the full
+format, came to 2,657 bytes. These decisions bring it to 1,503 bytes with
+1,352 symbols; [docs/format.md](format.md) is the draft they define.
+
+- **One file.** Decided 2026-10-26: `TAS` writes `NAME.DBG` only. Its stream
+  holds regions, hints, comment pointers and private groups in pass order,
+  then the sorted globals, then the header. There is no `NAME.DBC`. Reason:
+  a second stream costs a 169-byte FCB and buffer from the arenas and about
+  100 bytes of code, and the hints and comments a listing needs then sit in
+  the same blocks as its regions. This replaces TH-3's second file, A12's
+  rule (a `.DBC` name is refused as any unknown output type is) and the
+  `NAME.DBC` of A13 and of the hint decision after T0.
+- **The header is the last record** (A4's second option), and the globals
+  start on a record boundary, so that no offset is limited to 64 KB: Atom's
+  own source gives 106,240 bytes.
+- **Readers build the indexes.** Decided 2026-10-26: the sparse indexes of
+  A3 and A14 are built by `TDB` from its one pass over the file at load, not
+  written. Collisions likewise. Reason: the code they cost the writer.
+- **A private group's owner is inferred**, as the global label with the
+  greatest value not above the group's lowest, replacing A5's explicit
+  reference. Reason: 18 bytes of writer.
+- **Comment pointers carry no length, and changed sources are found by the
+  pointer itself.** Decided 2026-10-26: a comment pointer gives part and
+  offset; the text runs to the line end, and a reader shows it only when the
+  byte at the offset is `;`. This replaces A13's part sizes and checksums,
+  which would need a per-part sum on every source byte. The header keeps the
+  image's sum.
+- **Hints have three forms**: a name, a name plus or minus a constant, and a
+  16-bit literal. Character, decimal and binary literals print in hex: the
+  text oracle compares literals by value, so the forms were cosmetic.
+- **A reservation is not a region.** A `DS` without a fill emits no bytes,
+  and its zeros belong to the region before them.
+- **`TAS`'s command tail.** One name writes the COM and `NAME.DBG`. With
+  output names, a third name of type `DBG` names the debug file in place of
+  a symbol file; a symbol file and a debug file cannot both be asked for.
+- **`cpWork` moves from `5E00h` to `6000h`**, the next page boundary above
+  the image, which now ends at `5F77h`. With the writer's 233 bytes of
+  state the arenas lose 745 bytes, within T0's 770.
 
 ## Working rules
 

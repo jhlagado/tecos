@@ -6,7 +6,10 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { createHash } from "node:crypto";
 import { ROOT } from "./tecos.mjs";
+
+const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 
 // The pinned commit, extracted by tools/prepare.mjs; the clone's branch tip is
 // Thorium's own work and is never the reference.
@@ -56,3 +59,24 @@ export function compareCom(machine, desktop) {
   if (padding >= 128) return { same: false, reason: `${padding} bytes past the desktop output` };
   return { same: true, padding, paddingBytes: [...new Set(machine.subarray(n))] };
 }
+
+/**
+ * A machine output against desktop Atom's, recorded by length and SHA-256.
+ * COM, BIN and SYM must match byte for byte up to the desktop length, with
+ * less than one record of padding after it: desktop Atom already writes the
+ * SYM with CR LF and a ^Z. Desktop Atom writes HEX with LF and no ^Z, so a
+ * machine HEX is compared to its first ^Z with CR LF read as LF.
+ */
+export function compareOutput(format, got, expected) {
+  if (format === "HEX") {
+    const end = got.indexOf(0x1a);
+    const text = Buffer.from(got.subarray(0, end < 0 ? got.length : end).toString("latin1").replace(/\r\n/g, "\n"), "latin1");
+    const same = text.length === expected.bytes && sha256(text) === expected.sha256;
+    return { same, bytes: got.length, normalisedBytes: text.length, rule: "to the first ^Z, CR LF as LF" };
+  }
+  const head = got.subarray(0, expected.bytes);
+  const same = head.length === expected.bytes && sha256(head) === expected.sha256;
+  const pad = got.subarray(expected.bytes);
+  return { same: same && pad.length < 128, bytes: got.length, padding: pad.length, paddingBytes: [...new Set(pad)] };
+}
+

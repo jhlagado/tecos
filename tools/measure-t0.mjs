@@ -12,7 +12,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ROOT, card, boot, run, readFile, profile, figures, seconds } from "./tecos.mjs";
-import { desktopAtom } from "./desktop.mjs";
+import { desktopAtom, compareOutput } from "./desktop.mjs";
 import { routineSpans } from "./census.mjs";
 import { createHash } from "node:crypto";
 
@@ -25,26 +25,6 @@ const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const parts = process.argv.slice(2);
 const want = (p) => parts.length === 0 || parts.includes(p);
 const write = (name, data) => writeFileSync(resolve(OUT, `${name}.json`), JSON.stringify(data, null, 1) + "\n");
-
-/**
- * A machine output against desktop Atom's, recorded by length and SHA-256.
- * COM, BIN and SYM must match byte for byte up to the desktop length, with
- * less than one record of padding after it: desktop Atom already writes the
- * SYM with CR LF and a ^Z. Desktop Atom writes HEX with LF and no ^Z, so a
- * machine HEX is compared to its first ^Z with CR LF read as LF.
- */
-export function compareOutput(format, got, expected) {
-  if (format === "HEX") {
-    const end = got.indexOf(0x1a);
-    const text = Buffer.from(got.subarray(0, end < 0 ? got.length : end).toString("latin1").replace(/\r\n/g, "\n"), "latin1");
-    const same = text.length === expected.bytes && sha256(text) === expected.sha256;
-    return { same, bytes: got.length, normalisedBytes: text.length, rule: "to the first ^Z, CR LF as LF" };
-  }
-  const head = got.subarray(0, expected.bytes);
-  const same = head.length === expected.bytes && sha256(head) === expected.sha256;
-  const pad = got.subarray(expected.bytes);
-  return { same: same && pad.length < 128, bytes: got.length, padding: pad.length, paddingBytes: [...new Set(pad)] };
-}
 
 /** Cycles from the CR that ends `line` to PC=0100h, then to the next prompt. */
 function loadAndRun(m, line) {

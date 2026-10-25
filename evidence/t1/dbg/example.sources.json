@@ -1,0 +1,1 @@
+{"EXAMPLE.ASM":"; A small CP/M program for the Atom starter recipe.\r\n; Assemble it with: ATOM EXAMPLE.ASM EXAMPLE.COM\r\n\r\n        ORG 100H\r\n\r\nSTART:  LD DE,MESSAGE\r\n        LD C,9\r\n        CALL 5\r\n        RET\r\n\r\nMESSAGE: DB \"HELLO FROM THE CP/M RECIPE\",13,10,\"$\"\r\n\u001a\u001a\u001a\u001a\u001a\u001a\u001a\u001a\u001a"}

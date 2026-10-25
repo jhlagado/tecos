@@ -775,6 +775,108 @@
    "sameAs": "tecos"
   },
   {
+   "name": "rejected/BYTE",
+   "what": "a rejected source: A forward reference into a DB that overflows a byte.",
+   "origin": {
+    "path": "corpus/rejected/BYTE.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "BYTE.ASM",
+   "onMachine": true,
+   "rejected": true,
+   "diagnostic": "BYTE.ASM:3:19: value of BIG (4660) is out of range for this operand",
+   "sourceBytes": 133,
+   "files": {
+    "BYTE.ASM": "c640c8553ec5c77fa8f783534a4135120131e92161069bdd326ba17afdb5500f"
+   },
+   "outputs": {}
+  },
+  {
+   "name": "rejected/DUP",
+   "what": "a rejected source: A label defined twice.",
+   "origin": {
+    "path": "corpus/rejected/DUP.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "DUP.ASM",
+   "onMachine": true,
+   "rejected": true,
+   "diagnostic": "DUP.ASM:4:1: symbol is already defined",
+   "sourceBytes": 71,
+   "files": {
+    "DUP.ASM": "c4e3f0c47450c1d108f35461d2c88471998557182a094cc24fd0e10477ac77aa"
+   },
+   "outputs": {}
+  },
+  {
+   "name": "rejected/PRIV",
+   "what": "a rejected source: A private label used but not defined in its scope.",
+   "origin": {
+    "path": "corpus/rejected/PRIV.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "PRIV.ASM",
+   "onMachine": true,
+   "rejected": true,
+   "diagnostic": "PRIV.ASM:5:1: private label .MISSING is not defined before this global label",
+   "sourceBytes": 124,
+   "files": {
+    "PRIV.ASM": "ea68e953331f7209e169702508e74f129e0a790acab1854e3807f0bd16d20994"
+   },
+   "outputs": {}
+  },
+  {
+   "name": "rejected/RANGE",
+   "what": "a rejected source: A relative jump out of range.",
+   "origin": {
+    "path": "corpus/rejected/RANGE.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "RANGE.ASM",
+   "onMachine": true,
+   "rejected": true,
+   "diagnostic": "RANGE.ASM:3:17: relative jump to FAR is out of range (offset 200); FAR is on line 5",
+   "sourceBytes": 106,
+   "files": {
+    "RANGE.ASM": "31f8453824094b055805fe58e0a4d87cbacf4f3f33931a2d01c14945d5abeaee"
+   },
+   "outputs": {}
+  },
+  {
+   "name": "rejected/SYNTAX",
+   "what": "a rejected source: An operand Atom does not accept.",
+   "origin": {
+    "path": "corpus/rejected/SYNTAX.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "SYNTAX.ASM",
+   "onMachine": true,
+   "rejected": true,
+   "diagnostic": "SYNTAX.ASM:3:9: operands are not valid for this instruction",
+   "sourceBytes": 95,
+   "files": {
+    "SYNTAX.ASM": "143f799c170740b882cd6ea68fe60027818e7c011706b862861274bfa6a2a35f"
+   },
+   "outputs": {}
+  },
+  {
+   "name": "rejected/UNDEF",
+   "what": "a rejected source: An undefined symbol.",
+   "origin": {
+    "path": "corpus/rejected/UNDEF.ASM",
+    "written": "for Thorium"
+   },
+   "entry": "UNDEF.ASM",
+   "onMachine": true,
+   "rejected": true,
+   "diagnostic": "UNDEF.ASM:3:20: undefined symbol BUFFER",
+   "sourceBytes": 116,
+   "files": {
+    "UNDEF.ASM": "f8e825a0c44b19e9b3301e21a86a73f44b33f631421e188b36db35016fa09919"
+   },
+   "outputs": {}
+  },
+  {
    "name": "suite/SEQ",
    "what": "debugger suite: sequential, every prefix group",
    "origin": {
