@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@jhlagado/debug80-runtime": "0.2.0",
+    "@jhlagado/triptych-headless": "0.1.0",
     "atom-z80": "0.3.7"
   },
   "scripts": {
