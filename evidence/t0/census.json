@@ -1,0 +1,1256 @@
+{
+ "what": "per-file census from desktop Atom 505cee1 listings: lines, emitted and reserved bytes and address spans per source file",
+ "atom": {
+  "parts": 69,
+  "emittedBytes": 21990,
+  "reservedBytes": 690,
+  "symbols": 2038,
+  "equates": 488,
+  "routines": 678,
+  "files": [
+   {
+    "file": "src/z80/cpm22.asm",
+    "lines": 37,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/cpmorg.asm",
+    "lines": 6,
+    "bytes": 3,
+    "reserved": 13,
+    "spans": [
+     [
+      "0100",
+      "0110"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/core.asm",
+    "lines": 25,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/names.asm",
+    "lines": 15,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/radix40.asm",
+    "lines": 207,
+    "bytes": 220,
+    "reserved": 0,
+    "spans": [
+     [
+      "0110",
+      "01ec"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/mnemonic.asm",
+    "lines": 220,
+    "bytes": 266,
+    "reserved": 0,
+    "spans": [
+     [
+      "01ec",
+      "02f6"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/token.asm",
+    "lines": 13,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/tokcore.asm",
+    "lines": 371,
+    "bytes": 341,
+    "reserved": 0,
+    "spans": [
+     [
+      "02f6",
+      "044b"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/toknum.asm",
+    "lines": 329,
+    "bytes": 388,
+    "reserved": 0,
+    "spans": [
+     [
+      "044b",
+      "05cf"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/tokstr.asm",
+    "lines": 108,
+    "bytes": 138,
+    "reserved": 0,
+    "spans": [
+     [
+      "05cf",
+      "0659"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/tokdisp.asm",
+    "lines": 456,
+    "bytes": 571,
+    "reserved": 267,
+    "spans": [
+     [
+      "0659",
+      "099f"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/symbols.asm",
+    "lines": 12,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/symdefs.asm",
+    "lines": 396,
+    "bytes": 456,
+    "reserved": 0,
+    "spans": [
+     [
+      "099f",
+      "0b67"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/sympend.asm",
+    "lines": 263,
+    "bytes": 321,
+    "reserved": 0,
+    "spans": [
+     [
+      "0b67",
+      "0ca8"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/expr.asm",
+    "lines": 14,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/exparse.asm",
+    "lines": 543,
+    "bytes": 569,
+    "reserved": 0,
+    "spans": [
+     [
+      "0ca8",
+      "0ee1"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/exreduce.asm",
+    "lines": 451,
+    "bytes": 545,
+    "reserved": 0,
+    "spans": [
+     [
+      "0ee1",
+      "1102"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/exarith.asm",
+    "lines": 387,
+    "bytes": 463,
+    "reserved": 0,
+    "spans": [
+     [
+      "1102",
+      "12d1"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/exnum.asm",
+    "lines": 307,
+    "bytes": 310,
+    "reserved": 0,
+    "spans": [
+     [
+      "12d1",
+      "1407"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/exdata.asm",
+    "lines": 74,
+    "bytes": 24,
+    "reserved": 246,
+    "spans": [
+     [
+      "1407",
+      "1515"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/insrec.asm",
+    "lines": 89,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/parser.asm",
+    "lines": 15,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/prscan.asm",
+    "lines": 330,
+    "bytes": 329,
+    "reserved": 0,
+    "spans": [
+     [
+      "1515",
+      "165e"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/proper.asm",
+    "lines": 299,
+    "bytes": 372,
+    "reserved": 0,
+    "spans": [
+     [
+      "165e",
+      "17d2"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/prforms.asm",
+    "lines": 533,
+    "bytes": 657,
+    "reserved": 0,
+    "spans": [
+     [
+      "17d2",
+      "1a63"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/prdone.asm",
+    "lines": 109,
+    "bytes": 131,
+    "reserved": 0,
+    "spans": [
+     [
+      "1a63",
+      "1ae6"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/prdata.asm",
+    "lines": 131,
+    "bytes": 115,
+    "reserved": 68,
+    "spans": [
+     [
+      "1ae6",
+      "1b9d"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/encoder.asm",
+    "lines": 15,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/endisp.asm",
+    "lines": 46,
+    "bytes": 52,
+    "reserved": 0,
+    "spans": [
+     [
+      "1b9d",
+      "1bd1"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/envbasic.asm",
+    "lines": 149,
+    "bytes": 237,
+    "reserved": 0,
+    "spans": [
+     [
+      "1bd1",
+      "1cbe"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/envload.asm",
+    "lines": 183,
+    "bytes": 359,
+    "reserved": 0,
+    "spans": [
+     [
+      "1cbe",
+      "1e25"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/envother.asm",
+    "lines": 365,
+    "bytes": 560,
+    "reserved": 0,
+    "spans": [
+     [
+      "1e25",
+      "2055"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/enbasic.asm",
+    "lines": 243,
+    "bytes": 319,
+    "reserved": 0,
+    "spans": [
+     [
+      "2055",
+      "2194"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/enload.asm",
+    "lines": 357,
+    "bytes": 522,
+    "reserved": 0,
+    "spans": [
+     [
+      "2194",
+      "239e"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/enops.asm",
+    "lines": 337,
+    "bytes": 509,
+    "reserved": 0,
+    "spans": [
+     [
+      "239e",
+      "259b"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/entables.asm",
+    "lines": 123,
+    "bytes": 131,
+    "reserved": 6,
+    "spans": [
+     [
+      "259b",
+      "2624"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/refs.asm",
+    "lines": 13,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/fixfield.asm",
+    "lines": 97,
+    "bytes": 67,
+    "reserved": 0,
+    "spans": [
+     [
+      "2624",
+      "2667"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/refbind.asm",
+    "lines": 318,
+    "bytes": 352,
+    "reserved": 0,
+    "spans": [
+     [
+      "2667",
+      "27c7"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/refpend.asm",
+    "lines": 133,
+    "bytes": 156,
+    "reserved": 0,
+    "spans": [
+     [
+      "27c7",
+      "2863"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/output.asm",
+    "lines": 556,
+    "bytes": 707,
+    "reserved": 10,
+    "spans": [
+     [
+      "2863",
+      "2b30"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/stmts.asm",
+    "lines": 12,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/stparse.asm",
+    "lines": 534,
+    "bytes": 670,
+    "reserved": 0,
+    "spans": [
+     [
+      "2b30",
+      "2dce"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/ststring.asm",
+    "lines": 181,
+    "bytes": 244,
+    "reserved": 0,
+    "spans": [
+     [
+      "2dce",
+      "2ec2"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/stdata.asm",
+    "lines": 483,
+    "bytes": 611,
+    "reserved": 20,
+    "spans": [
+     [
+      "2ec2",
+      "3139"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/driver.asm",
+    "lines": 11,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/drbuild.asm",
+    "lines": 359,
+    "bytes": 303,
+    "reserved": 0,
+    "spans": [
+     [
+      "3139",
+      "3268"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/drfinish.asm",
+    "lines": 371,
+    "bytes": 527,
+    "reserved": 0,
+    "spans": [
+     [
+      "3268",
+      "3477"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmmap.asm",
+    "lines": 107,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/cpmentry.asm",
+    "lines": 164,
+    "bytes": 270,
+    "reserved": 0,
+    "spans": [
+     [
+      "3477",
+      "3585"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmcmd.asm",
+    "lines": 352,
+    "bytes": 534,
+    "reserved": 0,
+    "spans": [
+     [
+      "3585",
+      "379b"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmsrc.asm",
+    "lines": 243,
+    "bytes": 338,
+    "reserved": 0,
+    "spans": [
+     [
+      "379b",
+      "38ed"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpminc.asm",
+    "lines": 191,
+    "bytes": 233,
+    "reserved": 0,
+    "spans": [
+     [
+      "38ed",
+      "39d6"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/front.asm",
+    "lines": 10,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/frinc.asm",
+    "lines": 535,
+    "bytes": 650,
+    "reserved": 0,
+    "spans": [
+     [
+      "39d6",
+      "3c60"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/ppctrl.asm",
+    "lines": 422,
+    "bytes": 644,
+    "reserved": 0,
+    "spans": [
+     [
+      "3c60",
+      "3ee4"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/ppvalue.asm",
+    "lines": 654,
+    "bytes": 1052,
+    "reserved": 0,
+    "spans": [
+     [
+      "3ee4",
+      "4300"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmbin.asm",
+    "lines": 103,
+    "bytes": 161,
+    "reserved": 0,
+    "spans": [
+     [
+      "4300",
+      "43a1"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmpub.asm",
+    "lines": 214,
+    "bytes": 298,
+    "reserved": 0,
+    "spans": [
+     [
+      "43a1",
+      "44cb"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmerr.asm",
+    "lines": 247,
+    "bytes": 360,
+    "reserved": 0,
+    "spans": [
+     [
+      "44cb",
+      "4633"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmcon.asm",
+    "lines": 127,
+    "bytes": 150,
+    "reserved": 0,
+    "spans": [
+     [
+      "4633",
+      "46c9"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmdata.asm",
+    "lines": 56,
+    "bytes": 313,
+    "reserved": 48,
+    "spans": [
+     [
+      "46c9",
+      "4832"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmsg.asm",
+    "lines": 81,
+    "bytes": 1935,
+    "reserved": 0,
+    "spans": [
+     [
+      "4832",
+      "4fc1"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmstate.asm",
+    "lines": 55,
+    "bytes": 53,
+    "reserved": 12,
+    "spans": [
+     [
+      "4fc1",
+      "5002"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/spool.asm",
+    "lines": 10,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/z80/aso.asm",
+    "lines": 510,
+    "bytes": 892,
+    "reserved": 0,
+    "spans": [
+     [
+      "5002",
+      "537e"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/mat.asm",
+    "lines": 569,
+    "bytes": 1048,
+    "reserved": 0,
+    "spans": [
+     [
+      "537e",
+      "5796"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmhex.asm",
+    "lines": 208,
+    "bytes": 288,
+    "reserved": 0,
+    "spans": [
+     [
+      "5796",
+      "58b6"
+     ]
+    ]
+   },
+   {
+    "file": "src/z80/cpmsym.asm",
+    "lines": 137,
+    "bytes": 226,
+    "reserved": 0,
+    "spans": [
+     [
+      "58b6",
+      "5998"
+     ]
+    ]
+   }
+  ]
+ },
+ "edit": {
+  "parts": 17,
+  "emittedBytes": 7924,
+  "reservedBytes": 0,
+  "symbols": 717,
+  "equates": 179,
+  "routines": 536,
+  "files": [
+   {
+    "file": "src/editor.asm",
+    "lines": 85,
+    "bytes": 238,
+    "reserved": 0,
+    "spans": [
+     [
+      "1f06",
+      "1ff4"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-memory.asm",
+    "lines": 403,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "src/editor-prologue.asm",
+    "lines": 19,
+    "bytes": 11,
+    "reserved": 0,
+    "spans": [
+     [
+      "0100",
+      "010b"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-bdos.asm",
+    "lines": 50,
+    "bytes": 39,
+    "reserved": 0,
+    "spans": [
+     [
+      "010b",
+      "0132"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-command.asm",
+    "lines": 178,
+    "bytes": 224,
+    "reserved": 0,
+    "spans": [
+     [
+      "0132",
+      "0212"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-document.asm",
+    "lines": 660,
+    "bytes": 943,
+    "reserved": 0,
+    "spans": [
+     [
+      "0212",
+      "05c1"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-load.asm",
+    "lines": 151,
+    "bytes": 196,
+    "reserved": 0,
+    "spans": [
+     [
+      "05c1",
+      "0685"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-buffer.asm",
+    "lines": 135,
+    "bytes": 186,
+    "reserved": 0,
+    "spans": [
+     [
+      "0685",
+      "073f"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-navigation.asm",
+    "lines": 291,
+    "bytes": 385,
+    "reserved": 0,
+    "spans": [
+     [
+      "073f",
+      "08c0"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-layout.asm",
+    "lines": 1066,
+    "bytes": 1706,
+    "reserved": 0,
+    "spans": [
+     [
+      "08c0",
+      "0f6a"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-screen.asm",
+    "lines": 869,
+    "bytes": 1309,
+    "reserved": 0,
+    "spans": [
+     [
+      "0f6a",
+      "1487"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-terminal.asm",
+    "lines": 919,
+    "bytes": 1261,
+    "reserved": 0,
+    "spans": [
+     [
+      "1487",
+      "1974"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-save.asm",
+    "lines": 304,
+    "bytes": 482,
+    "reserved": 0,
+    "spans": [
+     [
+      "1974",
+      "1b56"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-search.asm",
+    "lines": 229,
+    "bytes": 297,
+    "reserved": 0,
+    "spans": [
+     [
+      "1b56",
+      "1c7f"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-replace.asm",
+    "lines": 59,
+    "bytes": 86,
+    "reserved": 0,
+    "spans": [
+     [
+      "1c7f",
+      "1cd5"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-session.asm",
+    "lines": 105,
+    "bytes": 174,
+    "reserved": 0,
+    "spans": [
+     [
+      "1cd5",
+      "1d83"
+     ]
+    ]
+   },
+   {
+    "file": "src/editor-main.asm",
+    "lines": 256,
+    "bytes": 387,
+    "reserved": 0,
+    "spans": [
+     [
+      "1d83",
+      "1f06"
+     ]
+    ]
+   }
+  ]
+ },
+ "tecos": {
+  "parts": 24,
+  "emittedBytes": 13079,
+  "reservedBytes": 2723,
+  "symbols": 1123,
+  "equates": 208,
+  "routines": 914,
+  "files": [
+   {
+    "file": "rom.asm",
+    "lines": 24,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "gen/config.asm",
+    "lines": 14,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "gen/format.asm",
+    "lines": 24,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "layout.asm",
+    "lines": 90,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "ram.asm",
+    "lines": 75,
+    "bytes": 0,
+    "reserved": 2162,
+    "spans": [
+     [
+      "b533",
+      "bda5"
+     ]
+    ]
+   },
+   {
+    "file": "boot.asm",
+    "lines": 165,
+    "bytes": 474,
+    "reserved": 0,
+    "spans": [
+     [
+      "c000",
+      "c1da"
+     ]
+    ]
+   },
+   {
+    "file": "bios.asm",
+    "lines": 221,
+    "bytes": 379,
+    "reserved": 0,
+    "spans": [
+     [
+      "c1da",
+      "c355"
+     ]
+    ]
+   },
+   {
+    "file": "console.asm",
+    "lines": 483,
+    "bytes": 782,
+    "reserved": 0,
+    "spans": [
+     [
+      "c355",
+      "c663"
+     ]
+    ]
+   },
+   {
+    "file": "term.asm",
+    "lines": 555,
+    "bytes": 964,
+    "reserved": 0,
+    "spans": [
+     [
+      "c663",
+      "ca27"
+     ]
+    ]
+   },
+   {
+    "file": "video.asm",
+    "lines": 54,
+    "bytes": 108,
+    "reserved": 0,
+    "spans": [
+     [
+      "ca27",
+      "ca93"
+     ]
+    ]
+   },
+   {
+    "file": "tms.asm",
+    "lines": 284,
+    "bytes": 414,
+    "reserved": 0,
+    "spans": [
+     [
+      "ca93",
+      "cc31"
+     ]
+    ]
+   },
+   {
+    "file": "glcd.asm",
+    "lines": 339,
+    "bytes": 526,
+    "reserved": 0,
+    "spans": [
+     [
+      "cc31",
+      "ce3f"
+     ]
+    ]
+   },
+   {
+    "file": "gen/font.asm",
+    "lines": 98,
+    "bytes": 768,
+    "reserved": 0,
+    "spans": [
+     [
+      "ce3f",
+      "d13f"
+     ]
+    ]
+   },
+   {
+    "file": "lcd.asm",
+    "lines": 93,
+    "bytes": 152,
+    "reserved": 0,
+    "spans": [
+     [
+      "d13f",
+      "d1d7"
+     ]
+    ]
+   },
+   {
+    "file": "sd.asm",
+    "lines": 318,
+    "bytes": 554,
+    "reserved": 0,
+    "spans": [
+     [
+      "d1d7",
+      "d401"
+     ]
+    ]
+   },
+   {
+    "file": "vol.asm",
+    "lines": 428,
+    "bytes": 757,
+    "reserved": 0,
+    "spans": [
+     [
+      "d401",
+      "d6f6"
+     ]
+    ]
+   },
+   {
+    "file": "gen/geom.asm",
+    "lines": 20,
+    "bytes": 50,
+    "reserved": 0,
+    "spans": [
+     [
+      "d6f6",
+      "d728"
+     ]
+    ]
+   },
+   {
+    "file": "diag.asm",
+    "lines": 47,
+    "bytes": 126,
+    "reserved": 0,
+    "spans": [
+     [
+      "d728",
+      "d7a6"
+     ]
+    ]
+   },
+   {
+    "file": "cpm/ccp.asm",
+    "lines": 1488,
+    "bytes": 2369,
+    "reserved": 417,
+    "spans": [
+     [
+      "d7a6",
+      "e0e7"
+     ],
+     [
+      "bda5",
+      "bf46"
+     ]
+    ]
+   },
+   {
+    "file": "cpmlink.asm",
+    "lines": 2,
+    "bytes": 0,
+    "reserved": 0,
+    "spans": []
+   },
+   {
+    "file": "cpm/bdos.asm",
+    "lines": 2278,
+    "bytes": 3499,
+    "reserved": 144,
+    "spans": [
+     [
+      "e0e7",
+      "ee92"
+     ],
+     [
+      "bf46",
+      "bfd6"
+     ]
+    ]
+   },
+   {
+    "file": "native.asm",
+    "lines": 723,
+    "bytes": 1141,
+    "reserved": 0,
+    "spans": [
+     [
+      "ee92",
+      "f307"
+     ]
+    ]
+   },
+   {
+    "file": "end.asm",
+    "lines": 8,
+    "bytes": 5,
+    "reserved": 0,
+    "spans": [
+     [
+      "f307",
+      "f30c"
+     ]
+    ]
+   },
+   {
+    "file": "abi.asm",
+    "lines": 12,
+    "bytes": 11,
+    "reserved": 0,
+    "spans": [
+     [
+      "ff00",
+      "ff0b"
+     ]
+    ]
+   }
+  ]
+ }
+}

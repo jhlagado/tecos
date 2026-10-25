@@ -84,13 +84,14 @@ export function listFiles(image, drive = "A") {
 }
 
 /**
- * A booted machine with counters. Options: console (serial, the default, or
- * "tms" for the PICO9918 with the matrix keyboard), ramFill.
+ * A booted machine with counters. Options: console, which is "serial" (the
+ * default), "tms" for the PICO9918 80 x 24 with the matrix keyboard, or
+ * "glcd" for the GLCD with the matrix keyboard; and ramFill.
  */
 export function boot(image, { console: con = "serial", ramFill = 0 } = {}) {
   const { rom: bytes, symbols } = rom();
-  const video = con === "tms";
-  const m = new Machine({ rom: bytes, symbols, sdImage: image, ramFill, highCapacity: true, tms: video, matrix: video });
+  if (!["serial", "tms", "glcd"].includes(con)) throw new Error(`no console ${con}`);
+  const m = new Machine({ rom: bytes, symbols, sdImage: image, ramFill, highCapacity: true, tms: con === "tms", matrix: con !== "serial" });
   instrument(m);
   m.bootText = m.expect(/A>$/, { from: 0, maxCycles: 80_000_000 });
   m.runUntil(() => m.waitingForInput(), 10_000_000, "the first input request");
@@ -127,8 +128,9 @@ function instrument(m) {
   let bdosSp = -1;
   let diskRet = -1;
   let diskSp = -1;
-  m.profile = null; // set by profile(): { owner: Uint16Array(65536), self, bdos, disk }
+  m.profile = null; // set by profile()
   let current = 0; // routine index of the last TPA instruction
+  let caller = 0; // routine charged with the BDOS call in progress
   const inner = m.step.bind(m);
   m.step = function step() {
     const r = cpu();
@@ -137,6 +139,7 @@ function instrument(m) {
       bdosSp = (r.sp + 2) & 0xffff;
       bdosRet = m.read(r.sp) | (m.read(r.sp + 1) << 8);
       c.bdosCalls += 1;
+      if (m.profile) caller = m.profile.callerOf(r.sp);
     } else if (bdosRet >= 0 && pc === bdosRet && (r.sp & 0xffff) === bdosSp) {
       bdosRet = -1;
     }
@@ -156,10 +159,14 @@ function instrument(m) {
     if (diskRet >= 0) c.diskCycles += n;
     const p = m.profile;
     if (p) {
-      if (pc < 0xb400) current = p.owner[pc];
-      if (diskRet >= 0) p.disk[current] += n;
-      else if (pc >= 0xb400) p.bdos[current] += n;
-      else p.self[current] += n;
+      if (pc < 0xb400) {
+        current = p.owner[pc];
+        p.self[current] += n;
+      } else {
+        const who = bdosRet >= 0 ? caller : p.tecos;
+        if (diskRet >= 0) p.disk[who] += n;
+        else p.bdos[who] += n;
+      }
     }
     return result;
   };
@@ -198,15 +205,37 @@ export function run(m, line, { maxCycles = 4_000_000_000, prompt } = {}) {
 
 /**
  * Attribute T-states to routines. `routines` is a list of { name, start, end }
- * spans in the TPA (end exclusive); anything else is charged to "(other)".
- * Returns a function that reads the profile as rows.
+ * spans in the TPA (end exclusive); TPA code outside them is "(other)". The
+ * time of a BDOS call is charged to the routine that made it: the first
+ * return address on the stack that follows a CALL and lies in a routine not
+ * named in `wrappers`, so that a BDOS wrapper passes its calls' time to its
+ * callers. TEC-OS time outside a program's BDOS calls, such as the CCP
+ * loading the program, is "(TEC-OS)". Returns a function that reads the
+ * profile as rows.
  */
-export function profile(m, routines) {
-  const names = ["(other)", ...routines.map((r) => r.name)];
+export function profile(m, routines, { wrappers = [] } = {}) {
+  const names = ["(other)", ...routines.map((r) => r.name), "(TEC-OS)"];
   const owner = new Uint16Array(0x10000);
   routines.forEach((r, i) => owner.fill(i + 1, r.start, r.end));
+  const wrapped = new Set(wrappers.map((w) => names.indexOf(w)).filter((i) => i > 0));
   const zero = () => new Float64Array(names.length);
-  m.profile = { owner, self: zero(), bdos: zero(), disk: zero() };
+  const isCall = (ret) => {
+    const op = m.read((ret - 3) & 0xffff);
+    return op === 0xcd || (op & 0xc7) === 0xc4;
+  };
+  const callerOf = (sp) => {
+    let fallback = names.length - 1; // no program caller: the CCP's own call
+    for (let i = 0; i < 12; i += 1) {
+      const a = (sp + 2 * i) & 0xffff;
+      const ret = m.read(a) | (m.read(a + 1) << 8);
+      if (ret >= 0xb400 || ret < 0x103 || !isCall(ret)) continue;
+      const o = owner[ret];
+      if (fallback === names.length - 1) fallback = o;
+      if (!wrapped.has(o)) return o;
+    }
+    return fallback;
+  };
+  m.profile = { owner, self: zero(), bdos: zero(), disk: zero(), tecos: names.length - 1, callerOf };
   return () => {
     const p = m.profile;
     return names

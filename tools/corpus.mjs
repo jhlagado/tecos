@@ -98,6 +98,33 @@ function programs() {
       onMachine: true,
     });
   }
+  // Derived programs: the same sources with CP/M part names, so that Atom on
+  // the machine can read them. Their outputs must equal their parents'.
+  list.push({
+    name: "edit83",
+    what: "Edit's source with each part renamed to a CP/M name (editor-buffer.asm to BUFFER.ASM)",
+    from: { pin: "edit", tree: "build/edit-pinned", dir: "src", files: "*.asm" },
+    derive: { parent: "edit", root: "editor.asm", rename: (n) => n === "editor.asm" ? "EDITOR.ASM" : `${n.replace(/^editor-/, "").replace(/\.asm$/, "").slice(0, 8).toUpperCase()}.ASM` },
+    entry: "EDITOR.ASM",
+    formats: FORMATS,
+    onMachine: true,
+  });
+  list.push({
+    name: "tecos83",
+    what: "the TEC-OS ROM source flattened to CP/M part names, with the host definitions as %DEFINE lines in its root",
+    from: { pin: "tecos", tree: "build/tec-os", dir: "src", files: "**/*.asm" },
+    derive: {
+      parent: "tecos",
+      root: "rom.asm",
+      prefix: "%DEFINE TMS32 0\n%DEFINE TMS80 1\n",
+      rename: (n) => (n === "rom.asm" ? "TECOS.ASM" : n.split("/").pop().toUpperCase()),
+    },
+    entry: "TECOS.ASM",
+    formats: ["HEX", "SYM"],
+    onMachine: false,
+    why: "Atom on the machine stops with BDOS.ASM:1822:9: out of memory: too many forward references (344 at TEC-OS's BDOS); kept as a rejected source whose diagnostic H1 compares",
+    rejectedOnMachine: "BDOS.ASM:1822:9: out of memory: too many forward references",
+  });
   const suite = JSON.parse(readFileSync(resolve(CORPUS, "suite/suite.json"), "utf8"));
   for (const c of suite.programs) {
     list.push({
@@ -142,6 +169,22 @@ function sources(p) {
   return Object.fromEntries(names.sort().map((n) => [n, readFileSync(join(base, n))]));
 }
 
+/** Rename every part and rewrite the %INCLUDE lines that name them. */
+function derive(d, raw) {
+  const names = new Map(Object.keys(raw).map((n) => [n, d.rename(n)]));
+  if (new Set(names.values()).size !== names.size) throw new Error("derived part names collide");
+  const out = {};
+  for (const [n, b] of Object.entries(raw)) {
+    let text = b.toString("latin1").replace(/(%INCLUDE\s+")([^"]+)(")/gi, (all, a, name, z) => {
+      if (!names.has(name)) throw new Error(`${n}: include of ${name} not in the program`);
+      return a + names.get(name) + z;
+    });
+    if (n === d.root && d.prefix) text = d.prefix + text;
+    out[names.get(n)] = Buffer.from(text, "latin1");
+  }
+  return out;
+}
+
 function outputsOf(p, files) {
   const names = p.formats.map((f) => `OUT.${f}`);
   const r = desktopAtom(files, p.entry, names, { target: p.target, defines: p.defines });
@@ -162,7 +205,7 @@ for (const p of programs()) {
     files = Object.fromEntries(walk(dir, true).map((n) => [n, readFileSync(join(dir, n))]));
   } else {
     const raw = sources(p);
-    files = Object.fromEntries(Object.entries(raw).map(([n, b]) => [p.rename?.[n] ?? n, b]));
+    files = p.derive ? derive(p.derive, raw) : Object.fromEntries(Object.entries(raw).map(([n, b]) => [p.rename?.[n] ?? n, b]));
     rmSync(dir, { recursive: true, force: true });
     for (const [n, b] of Object.entries(files)) {
       mkdirSync(dirname(join(dir, n)), { recursive: true });
@@ -181,13 +224,22 @@ for (const p of programs()) {
     ...(p.defines ? { defines: p.defines } : {}),
     onMachine: p.onMachine,
     ...(p.why ? { desktopOnly: p.why } : {}),
+    ...(p.rejectedOnMachine ? { rejectedOnMachine: p.rejectedOnMachine } : {}),
     sourceBytes: Object.values(files).reduce((n, b) => n + b.length, 0),
     files: Object.fromEntries(Object.entries(files).map(([n, b]) => [n, sha256(b)])),
     outputs: Object.fromEntries(Object.entries(outs).map(([f, b]) => [f, { bytes: b.length, sha256: sha256(b) }])),
   };
+  if (p.derive) {
+    const parent = manifest.programs.find((q) => q.name === p.derive.parent);
+    for (const [f, o] of Object.entries(entry.outputs)) {
+      if (parent.outputs[f].sha256 !== o.sha256) throw new Error(`${p.name}: ${f} differs from ${p.derive.parent}'s`);
+    }
+    entry.sameAs = p.derive.parent;
+  }
   if (check) {
     const was = previous.programs.find((q) => q.name === p.name);
-    const same = JSON.stringify(was?.outputs) === JSON.stringify(entry.outputs) && JSON.stringify(was?.files) === JSON.stringify(entry.files);
+    const canon = (o) => JSON.stringify(Object.entries(o ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)));
+    const same = canon(was?.outputs) === canon(entry.outputs) && canon(was?.files) === canon(entry.files);
     if (!same) failures += 1;
     console.log(`${p.name}: ${same ? "as pinned" : "DIFFERS"}`);
   } else {

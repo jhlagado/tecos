@@ -1,0 +1,13 @@
+✔ the ROM in use is the pinned one, and another is refused (16.660458ms)
+✔ pinned ATOM.COM on the machine matches desktop Atom, and the counters see the disk (1676.130042ms)
+✔ a miscompiling ATOM.COM is caught by the comparison (1490.604875ms)
+✔ a program that writes to ROM fails the run (494.40425ms)
+✔ a program that never returns fails the run (792.203375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4634.843375

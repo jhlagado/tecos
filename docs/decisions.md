@@ -123,6 +123,34 @@ on, and can be revisited.
   and the warm-boot hook are reported as findings for TEC-OS.
 - **TH-7.** The study starts now.
 
+## Decisions at T0 (2026-10-26)
+
+- **The corpus grows.** Decided 2026-10-26: besides the brief's programs, the
+  corpus holds TEC-OS's eleven CP/M test programs and Atom's CP/M example, and
+  two derived programs, `edit83` and `tecos83`: Edit's and TEC-OS's sources
+  with every part renamed to a CP/M name and the host definitions written as
+  `%DEFINE` lines. Reason: cpm-recipes has two sources, 236 and 2,361 bytes,
+  and Atom on the machine cannot read part names such as `editor-buffer.asm`.
+  Each derived program assembles on the desktop to its parent's outputs
+  exactly, and Edit's assembles on the machine, which gives H1 two large
+  workloads there.
+- **How outputs are compared.** Decided 2026-10-26: COM, BIN and SYM outputs
+  from the machine match desktop Atom's byte for byte up to the desktop
+  length, with less than one 128-byte record of padding after it. Desktop
+  Atom writes HEX with LF line ends and no `^Z`, and CP/M Atom with CR LF and
+  `^Z` padding, so a machine HEX is compared up to its first `^Z` with CR LF
+  read as LF. H1 also compares `TAS.COM`'s outputs with stock `ATOM.COM`'s on
+  the machine, byte for byte with nothing normalised.
+- **H5 on the GLCD is reported, not gated.** Decided 2026-10-26, T0's one
+  move of a gate figure. TEC-OS's GLCD console takes about 110,000 T-states a
+  character: one GLCD screen, 8 lines of 21 characters, takes 4.96 seconds of
+  console output alone, above H5's 4-second close bound before `TDB` does any
+  work. On the GLCD, H5 is measured for one screen and reported, with and
+  without console output. On the PICO9918 80 × 24 the gate is unchanged:
+  20 lines of 51 characters take 0.98 seconds of output, which leaves
+  0.52 seconds of the 1.5 for `TDB`'s reads and decoding. The GLCD's speed is
+  reported as a finding for TEC-OS.
+
 ## Working rules
 
 - Atom and Edit are changed only in Thorium's own clones under `upstream/`.

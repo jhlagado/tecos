@@ -674,6 +674,107 @@
    }
   },
   {
+   "name": "edit83",
+   "what": "Edit's source with each part renamed to a CP/M name (editor-buffer.asm to BUFFER.ASM)",
+   "origin": {
+    "pin": "edit",
+    "commit": "8414b18ab5417494d5e3adfecf56508f96d5450b",
+    "path": "src/*.asm"
+   },
+   "entry": "EDITOR.ASM",
+   "onMachine": true,
+   "sourceBytes": 147779,
+   "files": {
+    "BDOS.ASM": "8856a61bca7062d6e3a3bc8aba81fa27b7340bb514a18ecdaf561b6d73639bb0",
+    "BUFFER.ASM": "6e22329a51aeb384e2417a254517cb1ec046ef602e03067af75e2d75a1b2c158",
+    "COMMAND.ASM": "c5c912a58497dfb803361ed54f085d23efa09b4af79d91fe226a382c0b27887f",
+    "DOCUMENT.ASM": "a43738188331680c3249283e6e23827867e43b989cb8e72bbdf6db5d8178d4ab",
+    "LAYOUT.ASM": "4aa4e1949e076fae4b8158626a7a400e982a24a3230fbf7e1d149d4b02509a60",
+    "LOAD.ASM": "896c5f52e60f7d0646fe0f1dd5440e3806f16d7e3bd65ce51a0f65d6cbb2c50c",
+    "MAIN.ASM": "9f1767d14d6a7d5d305e9aac951631e922b7ba43349356800c0b3e0ae3f6dbc8",
+    "MEMORY.ASM": "212906388570d0990677a4ea1c785dc1f6628ef1b106be8e367f2d31c9ceffcb",
+    "NAVIGATI.ASM": "14a952caa3931fdc978ac1b2d453075a7bf7f8119996c563289b7a3b883163c2",
+    "PROLOGUE.ASM": "ebcef2da3f41588af5a1cb9fe64f5b869cb9bcf1bdbda78c3acd564ccea9569f",
+    "REPLACE.ASM": "c3392b7dcfdabac1c0836222a16ee3c985aef5e64ad0264cf66669c05be7e7b8",
+    "SAVE.ASM": "7dc168a175dcb9f2402884b42bde84cddbdebd2993223a1f6953fadcd4f115cf",
+    "SCREEN.ASM": "93806288b04782adc9e15c25f5cefd09c8134b80fb5c13ae6993c2a8ca17eae8",
+    "SEARCH.ASM": "fbe426facd7070ab9f1e4cccbdf458c61b74c59a1c5d87c2b6f172a75bc0f8ef",
+    "SESSION.ASM": "e64383f9b8a531721fe16141d2e80b370f12d4e77d54370587755e0c293a7e63",
+    "TERMINAL.ASM": "f4f390bacadc473ae564bee6642464b3914c9352e75a683e98211b415e159167",
+    "EDITOR.ASM": "8be8e6574eff8fd1728055314ce75313d8ab8d3fdf7c9240a055751e2460c382"
+   },
+   "outputs": {
+    "COM": {
+     "bytes": 7924,
+     "sha256": "599eba0d79c06c0ff85a8d048489e0ba7d689caebce08b498cc041a2d78a1d9b"
+    },
+    "BIN": {
+     "bytes": 7924,
+     "sha256": "599eba0d79c06c0ff85a8d048489e0ba7d689caebce08b498cc041a2d78a1d9b"
+    },
+    "HEX": {
+     "bytes": 21812,
+     "sha256": "74259291b03c52c49bbb01b75c257da4ed074f6b1c701dbacc23265fcd900c7c"
+    },
+    "SYM": {
+     "bytes": 10171,
+     "sha256": "cc4e42ac908d58e566027580bd7ba3164319cc142d7474a0fd7efecccd3cec98"
+    }
+   },
+   "sameAs": "edit"
+  },
+  {
+   "name": "tecos83",
+   "what": "the TEC-OS ROM source flattened to CP/M part names, with the host definitions as %DEFINE lines in its root",
+   "origin": {
+    "pin": "tecos",
+    "commit": "7029f576c31060cbdf20e1b2b4ad55657a5f2371",
+    "path": "src/**/*.asm"
+   },
+   "entry": "TECOS.ASM",
+   "onMachine": false,
+   "desktopOnly": "Atom on the machine stops with BDOS.ASM:1822:9: out of memory: too many forward references (344 at TEC-OS's BDOS); kept as a rejected source whose diagnostic H1 compares",
+   "rejectedOnMachine": "BDOS.ASM:1822:9: out of memory: too many forward references",
+   "sourceBytes": 198661,
+   "files": {
+    "ABI.ASM": "d97496c723730185c53c23597512f03b1bc4253afdbddff25c800dce4f16e1cc",
+    "BIOS.ASM": "1b2df37c6b197bdeb578ccd7c64ceebeb967b0a329c79756bde6df8bc1945b67",
+    "BOOT.ASM": "758669dceb5c32b753614b78a1f36fe7aeedb092eeaf24d0f5b50191419bf89b",
+    "CONSOLE.ASM": "0ba7d0839ab830d9e6c01342372fe07e4e0b8c1102c25d838f2722f5f80ffdfe",
+    "BDOS.ASM": "97bd7c194885acbeb20e1ffe5196673781fefdce66eb79c2332b1b4d0a68e962",
+    "CCP.ASM": "e4f5959b216a43da4eae3669c1ca5288b3387db9f7aa9c0d3ec1dc115634be55",
+    "CPMLINK.ASM": "8d89313f8925267bc64eae9c9c73c641879d189b27f01e6b8966da9aa92669d4",
+    "DIAG.ASM": "4add8d94723cce215e20a840d4265f51598f56487deac686107b93e7a01a0d70",
+    "END.ASM": "2d60fdd33ce3601fd359e7b515f64115344f713c35d2bb187ab9de8881b1f04e",
+    "CONFIG.ASM": "c7d9c4b737960168d7556a2e511487655f6448b59d4d7552a1ec815da21c707b",
+    "FONT.ASM": "08faea8df8c4035ec99e46e7b2b3a939abdb72e51c812a43ab99a711d15b1a56",
+    "FORMAT.ASM": "7670913bbdef9c6bb11da78637efc5d26f933cfb2341ad96fe499885a8f17b7b",
+    "GEOM.ASM": "90a6b0a8ef2bc6de2a65c5ea06d705a4110f901a59dc47103aaec14096587218",
+    "GLCD.ASM": "0e7f708ef673fd58a6071a1b20ed6836af64ef8140bc3e14c397452cf37df4dd",
+    "LAYOUT.ASM": "d3e7ee4badfe784b7967eec6f44709ce9ec1e73c983edfbb3581f4fe741ed7d2",
+    "LCD.ASM": "10593c1c524428369ccaa764a5953cbab2402b2e945d66a5a3f05a7bb0e641e8",
+    "NATIVE.ASM": "21d2cb40aa7bb2e7fc963e3c7078eafdc94c9600bfc247ff319487dbb3979c2e",
+    "RAM.ASM": "b8a448531b43334800f287514457fb6d758c2b73a6923e718ce98fa8f44ddb88",
+    "TECOS.ASM": "35c03bb455bf84dfff800a73439f69b486bcdc3ea96981fcc29ace184b303777",
+    "SD.ASM": "60e8e7483f3050222cf3c7e37218c3be0121918deb8d8f60b4e8df3b84b33c28",
+    "TERM.ASM": "15062e96d584aa342f59a2176b6427232fe29cfe353045a24e22c9f9c3231a85",
+    "TMS.ASM": "37c16d69acc4ff39f6f8c66236625995c6fc736f42f92af25a97afc354caee5a",
+    "VIDEO.ASM": "6335381ff9f0066f9b2888692c5f9404a4fd8f27b6d2485910eb9cb5aa61e1a8",
+    "VOL.ASM": "d9ac93624170f3212ba5f9d952cda88aa1066a59a7a1d98f7fa900ee5c7b9b63"
+   },
+   "outputs": {
+    "HEX": {
+     "bytes": 52004,
+     "sha256": "a448acc9b45fa78f9dd8b6820ec76ee45afb1647b887c004dfbdf0d7260bc65f"
+    },
+    "SYM": {
+     "bytes": 14607,
+     "sha256": "5b4f84f4737067e0afaabb6a0c9d25f1b406383850f2f05e0fb1bfb5c49d347d"
+    }
+   },
+   "sameAs": "tecos"
+  },
+  {
    "name": "suite/SEQ",
    "what": "debugger suite: sequential, every prefix group",
    "origin": {

@@ -67,13 +67,22 @@ export function census(text) {
   return { files: [...files.values()], routines, symbols };
 }
 
-/** Routine spans for the profiler: each routine ends where the next begins. */
+// Labels that mark the edges of an area rather than name a routine.
+const MARKER = /(Beg|End|RamLo|RamHi|RuleHi|RuleLo|TabBeg|TabEnd|RomBeg|RomEnd|Lo|Hi)$/;
+
+/** Routine spans for the profiler: each routine ends where the next begins.
+ *  Of several labels at one address, the first that is not an area marker
+ *  names the routine. */
 export function routineSpans(routines, end) {
-  const sorted = [...routines].sort((a, b) => a.start - b.start || b.bytes - a.bytes);
+  const sorted = [...routines].sort((a, b) => a.start - b.start);
   const spans = [];
-  for (let i = 0; i < sorted.length; i += 1) {
-    const r = sorted[i];
-    if (spans.length && spans[spans.length - 1].start === r.start) continue; // an alias at the same address
+  for (const r of sorted) {
+    const last = spans[spans.length - 1];
+    if (last && last.start === r.start) {
+      if (MARKER.test(last.name) && !MARKER.test(r.name)) last.name = r.name;
+      last.end = Math.max(last.end, r.start + r.bytes);
+      continue;
+    }
     spans.push({ name: r.name, start: r.start, end: r.start + r.bytes });
   }
   for (let i = 0; i < spans.length; i += 1) {

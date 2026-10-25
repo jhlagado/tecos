@@ -6,7 +6,7 @@
     "commit": "505cee164816845e78f3549ad16a138eeb596f0e",
     "clone": "upstream/atom, branch thorium",
     "artifacts": {
-      "ATOM.COM": { "built": "node upstream/atom/bin/atom.mjs -t cpm22 src/z80/cpm22.asm", "bytes": 22680, "sha256": "c99135936bcccfaffb29c98679ed4dbb5d2d6a76c62080de15a1831da2403be7", "matches": "assets/atom-cpm22.com at the same commit" }
+      "ATOM.COM": { "built": "desktop Atom at the pinned commit (build/atom-pinned), -t cpm22 src/z80/cpm22.asm", "bytes": 22680, "sha256": "c99135936bcccfaffb29c98679ed4dbb5d2d6a76c62080de15a1831da2403be7", "matches": "assets/atom-cpm22.com at the same commit" }
     }
   },
   "edit": {
