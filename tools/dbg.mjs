@@ -69,16 +69,14 @@ export function parseDbg(file) {
     sum: w(2),
     globalsRecord: w(3),
     globals: w(4),
-    regions: w(6),
-    hints: w(7),
-    comments: w(8),
   };
-  const out = { header, regions: [], hints: [], comments: [], groups: [], parts: [], partLengths: [], globals: [], entries: 0 };
+  const out = { header, regions: [], hints: [], comments: [], groups: [], parts: [], partLengths: [], globals: [], entries: 0, stream: [], sizes: { region: 0, hint: 0, comment: 0, group: 0, parts: 0, length: 0, end: 2 } };
   let p = 0;
   let last = 0;
   const end = header.globalsRecord * 128;
   let ended = false;
   while (p < end) {
+    const start = p;
     const b = bytes[p++];
     if (b === 0xfe) {
       const tag = bytes[p++];
@@ -88,7 +86,10 @@ export function parseDbg(file) {
         const records = [];
         for (let i = 0; i < count; i += 1) records.push(symbol(bytes, p + 8 * i, "private"));
         p += 8 * count;
-        out.groups.push({ offset: p, records });
+        const g = { offset: p, records };
+        out.groups.push(g);
+        out.stream.push({ type: "group", records: bytes.slice(p - 8 * count, p) });
+        out.sizes.group += p - start;
       } else if (tag === 0x50) {
         const count = bytes[p++];
         for (let i = 0; i < count; i += 1) {
@@ -97,10 +98,14 @@ export function parseDbg(file) {
           const type = String.fromCharCode(...n.subarray(8, 11)).trimEnd();
           out.parts.push({ name, type, file: type ? `${name}.${type}` : name });
         }
+        out.stream.push({ type: "parts", names: bytes.slice(p, p + 11 * count) });
         p += 11 * count;
+        out.sizes.parts += p - start;
       } else if (tag === 0x60) {
         out.partLengths.push({ part: bytes[p], length: word(bytes, p + 1) });
+        out.stream.push({ type: "length", part: bytes[p], length: word(bytes, p + 1) });
         p += 3;
+        out.sizes.length += p - start;
       } else if (tag === 0xff) {
         ended = true;
         break;
@@ -120,9 +125,13 @@ export function parseDbg(file) {
     const type = f >> 6;
     if (type === 2) {
       out.regions.push({ address, kind: REGION_KINDS[f & 7] ?? `kind${f & 7}` });
+      out.stream.push({ type: "region", address, flags: f });
+      out.sizes.region += p - start;
     } else if (type === 1) {
       out.comments.push({ address, kind: COMMENT_KINDS[(f >> 4) & 3], part: bytes[p], offset: word(bytes, p + 1) });
+      out.stream.push({ type: "comment", address, flags: f, part: bytes[p], offset: word(bytes, p + 1) });
       p += 3;
+      out.sizes.comment += p - start;
     } else if (type === 0) {
       const form = f & 7;
       const hint = { address, operand: (f >> 4) & 3, form: HINT_FORMS[form] ?? `form${form}` };
@@ -140,6 +149,8 @@ export function parseDbg(file) {
         }
       }
       out.hints.push(hint);
+      out.stream.push({ type: "hint", ...hint, flags: f });
+      out.sizes.hint += p - start;
     } else throw new Error(`entry type 3 at ${p - 1}`);
   }
   if (!ended) throw new Error("no end mark");
@@ -147,5 +158,53 @@ export function parseDbg(file) {
   for (let i = 0; i < header.globals; i += 1) out.globals.push(symbol(bytes, end + 8 * i, "global"));
   const after = end + 8 * header.globals;
   if (Math.ceil(after / 128) * 128 !== bytes.length - 128) throw new Error(`globals end at ${after}, header at ${bytes.length - 128}`);
+  return out;
+}
+
+/**
+ * Write a debug file from a stream of entries, as parseDbg returns them, the
+ * globals as 8-byte records, and the header's image fields. For tests that
+ * need a file the writer would not make.
+ */
+export function writeDbg({ stream, globals, origin, end, sum }) {
+  const out = [];
+  let last = 0;
+  const at = (a) => {
+    const d = (a - last) & 0xffff;
+    if (a >= last && d < 254) out.push(d);
+    else out.push(0xff, a & 255, a >> 8);
+    last = a;
+  };
+  for (const e of stream) {
+    if (e.type === "region") { at(e.address); out.push(e.flags); }
+    else if (e.type === "comment") { at(e.address); out.push(e.flags, e.part, e.offset & 255, e.offset >> 8); }
+    else if (e.type === "hint") {
+      at(e.address);
+      const form = HINT_FORMS.indexOf(e.form);
+      const wide = e.flags !== undefined ? (e.flags & 8) !== 0 : e.addend !== undefined && (e.addend < -128 || e.addend > 127);
+      out.push((e.operand << 4) | (wide ? 8 : 0) | form);
+      if (form === 1 || form === 2) out.push(e.hash & 255, e.hash >> 8);
+      if (form === 2) { if (wide) out.push(e.addend & 255, (e.addend >> 8) & 255); else out.push(e.addend & 255); }
+    } else if (e.type === "group") { const n = e.records.length / 8; out.push(0xfe, 0x20, n & 255, n >> 8, ...e.records); }
+    else if (e.type === "parts") out.push(0xfe, 0x50, e.names.length / 11, ...e.names);
+    else if (e.type === "length") out.push(0xfe, 0x60, e.part, e.length & 255, e.length >> 8);
+  }
+  out.push(0xfe, 0xff);
+  while (out.length % 128) out.push(0);
+  const gRecord = out.length / 128;
+  for (const g of globals) out.push(...g);
+  while (out.length % 128) out.push(0);
+  const h = new Array(128).fill(0);
+  h.splice(0, 6, 0x54, 0x44, 0x42, 0x47, 1, 0);
+  const words = [origin, end, sum, gRecord, globals.length];
+  words.forEach((w, i) => { h[6 + 2 * i] = w & 255; h[7 + 2 * i] = (w >> 8) & 255; });
+  return Uint8Array.from([...out, ...h]);
+}
+
+/** The 8-byte records of a parsed file's globals, from its bytes. */
+export function globalRecords(bytes, parsed) {
+  const start = parsed.header.globalsRecord * 128;
+  const out = [];
+  for (let i = 0; i < parsed.header.globals; i += 1) out.push(bytes.slice(start + 8 * i, start + 8 * i + 8));
   return out;
 }

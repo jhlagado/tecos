@@ -1,0 +1,40 @@
+{
+ "what": "the byte and text oracles on every corpus debug file",
+ "rows": [
+  {
+   "program": "hello",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 7,
+    "symbolic": 0,
+    "literal": 4,
+    "expression": 2,
+    "failures": 2,
+    "first": [
+     {
+      "address": 280,
+      "source": "DB   \"HELLO FROM ATOM\",13,10,\"$\"    ; End with '$' for BDOS function 9.",
+      "problem": "13 printed as $0D"
+     },
+     {
+      "address": 281,
+      "source": "DB   \"HELLO FROM ATOM\",13,10,\"$\"    ; End with '$' for BDOS function 9.",
+      "problem": "10 printed as $0A"
+     }
+    ]
+   },
+   "stats": {
+    "hinted": 1,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 4,
+    "dbBytes": 0
+   }
+  }
+ ],
+ "failing": 1
+}

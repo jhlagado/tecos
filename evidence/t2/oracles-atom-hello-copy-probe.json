@@ -1,0 +1,102 @@
+{
+ "what": "the byte and text oracles on every corpus debug file",
+ "rows": [
+  {
+   "program": "atom",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 14491,
+    "symbolic": 5138,
+    "registers": 7556,
+    "literal": 1641,
+    "expression": 156,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 4221,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 566,
+    "codeLines": 9120,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "hello",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 7,
+    "symbolic": 1,
+    "registers": 2,
+    "literal": 4,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 1,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 4,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "copy",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 119,
+    "symbolic": 41,
+    "registers": 52,
+    "literal": 26,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 40,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 17,
+    "codeLines": 73,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "probe",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 527,
+    "symbolic": 179,
+    "registers": 248,
+    "literal": 100,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 171,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 23,
+    "codeLines": 348,
+    "dbBytes": 0
+   }
+  }
+ ],
+ "failing": 0
+}

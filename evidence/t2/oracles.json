@@ -1,0 +1,870 @@
+{
+ "what": "the byte and text oracles on every corpus debug file",
+ "rows": [
+  {
+   "program": "atom",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 14491,
+    "symbolic": 5138,
+    "registers": 7556,
+    "literal": 1641,
+    "expression": 156,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 4221,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 566,
+    "codeLines": 9120,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "atomdemo",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 45,
+    "symbolic": 3,
+    "registers": 22,
+    "literal": 19,
+    "expression": 1,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 2,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 6,
+    "codeLines": 26,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "example",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 7,
+    "symbolic": 1,
+    "registers": 2,
+    "literal": 4,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 1,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 4,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "hello",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 7,
+    "symbolic": 1,
+    "registers": 2,
+    "literal": 4,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 1,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 4,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "copy",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 119,
+    "symbolic": 41,
+    "registers": 52,
+    "literal": 26,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 40,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 17,
+    "codeLines": 73,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "flip",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 16,
+    "symbolic": 3,
+    "registers": 3,
+    "literal": 10,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 3,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 12,
+    "codeLines": 5,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "insdel",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 19,
+    "symbolic": 2,
+    "registers": 2,
+    "literal": 15,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 2,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 28,
+    "codeLines": 3,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "keys",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 32,
+    "symbolic": 7,
+    "registers": 16,
+    "literal": 8,
+    "expression": 1,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 5,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 0,
+    "codeLines": 29,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "natcall",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 59,
+    "symbolic": 16,
+    "registers": 32,
+    "literal": 11,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 15,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 2,
+    "codeLines": 45,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "poll",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 8,
+    "symbolic": 2,
+    "registers": 4,
+    "literal": 2,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 1,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 0,
+    "codeLines": 6,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "probe",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 527,
+    "symbolic": 179,
+    "registers": 248,
+    "literal": 100,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 171,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 23,
+    "codeLines": 348,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "punrdr",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 44,
+    "symbolic": 10,
+    "registers": 24,
+    "literal": 9,
+    "expression": 1,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 8,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 2,
+    "codeLines": 37,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "region",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 18,
+    "symbolic": 2,
+    "registers": 2,
+    "literal": 14,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 2,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 20,
+    "codeLines": 3,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "term",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 46,
+    "symbolic": 8,
+    "registers": 20,
+    "literal": 17,
+    "expression": 1,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 7,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 19,
+    "codeLines": 24,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "vidmode",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 56,
+    "symbolic": 14,
+    "registers": 29,
+    "literal": 13,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 10,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 0,
+    "codeLines": 32,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "edit83",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 5744,
+    "symbolic": 1880,
+    "registers": 3400,
+    "literal": 421,
+    "expression": 43,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 1634,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 65,
+    "codeLines": 3743,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "tecos83",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 9662,
+    "symbolic": 2630,
+    "registers": 5291,
+    "literal": 1616,
+    "expression": 125,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 1959,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 650,
+    "codeLines": 5821,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/SEQ",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 59,
+    "symbolic": 12,
+    "registers": 27,
+    "literal": 19,
+    "expression": 1,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 11,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 4,
+    "codeLines": 39,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/JUMPS",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 11,
+    "symbolic": 5,
+    "registers": 2,
+    "literal": 4,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 4,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 4,
+    "codeLines": 6,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/COND",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 50,
+    "symbolic": 17,
+    "registers": 24,
+    "literal": 9,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 16,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 7,
+    "codeLines": 31,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/CALLS",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 47,
+    "symbolic": 14,
+    "registers": 21,
+    "literal": 12,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 14,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 7,
+    "codeLines": 32,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/RETS",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 29,
+    "symbolic": 8,
+    "registers": 14,
+    "literal": 7,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 8,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 6,
+    "codeLines": 23,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/JPIND",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 26,
+    "symbolic": 10,
+    "registers": 10,
+    "literal": 6,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 10,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 6,
+    "codeLines": 16,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/HALT",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 7,
+    "symbolic": 2,
+    "registers": 2,
+    "literal": 3,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 2,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 6,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/SELFLOOP",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 15,
+    "symbolic": 4,
+    "registers": 6,
+    "literal": 5,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 2,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 9,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/EXRET",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 7,
+    "symbolic": 2,
+    "registers": 2,
+    "literal": 3,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 2,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 4,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/EXJP0",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 8,
+    "symbolic": 2,
+    "registers": 2,
+    "literal": 4,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 2,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 4,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/EXFN0",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 11,
+    "symbolic": 3,
+    "registers": 3,
+    "literal": 5,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 3,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 4,
+    "codeLines": 5,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/EXCTLC",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 21,
+    "symbolic": 6,
+    "registers": 6,
+    "literal": 9,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 6,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 7,
+    "codeLines": 10,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/EXDISK",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 26,
+    "symbolic": 6,
+    "registers": 9,
+    "literal": 11,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 6,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 8,
+    "codeLines": 14,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/EI",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 15,
+    "symbolic": 3,
+    "registers": 8,
+    "literal": 4,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 2,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 11,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/SELFMOD",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 22,
+    "symbolic": 5,
+    "registers": 10,
+    "literal": 7,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 5,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 4,
+    "codeLines": 13,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/STACK2",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 39,
+    "symbolic": 11,
+    "registers": 12,
+    "literal": 16,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 10,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 9,
+    "codeLines": 19,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/RST30",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 40,
+    "symbolic": 11,
+    "registers": 18,
+    "literal": 11,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 11,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 6,
+    "codeLines": 29,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/OPENARG",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 43,
+    "symbolic": 14,
+    "registers": 20,
+    "literal": 9,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 13,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 26,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "suite/NOVEC",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 15,
+    "symbolic": 2,
+    "registers": 6,
+    "literal": 6,
+    "expression": 1,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 2,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 9,
+    "dbBytes": 0
+   }
+  }
+ ],
+ "failing": 0
+}

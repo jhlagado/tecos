@@ -1,0 +1,52 @@
+{
+ "what": "the byte and text oracles on every corpus debug file",
+ "rows": [
+  {
+   "program": "hello",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 0,
+    "symbolic": 0,
+    "literal": 0,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 1,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 3,
+    "codeLines": 4,
+    "dbBytes": 0
+   }
+  },
+  {
+   "program": "copy",
+   "bytes": {
+    "same": true
+   },
+   "text": {
+    "operands": 0,
+    "symbolic": 0,
+    "literal": 0,
+    "expression": 0,
+    "failures": 0,
+    "first": []
+   },
+   "stats": {
+    "hinted": 40,
+    "unresolvedHints": 0,
+    "collisions": 0,
+    "outOfScope": 0,
+    "dataLines": 17,
+    "codeLines": 73,
+    "dbBytes": 0
+   }
+  }
+ ],
+ "failing": 0
+}

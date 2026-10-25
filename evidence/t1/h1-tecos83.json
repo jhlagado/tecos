@@ -1,0 +1,82 @@
+{
+ "what": "TAS.COM against stock ATOM.COM and desktop Atom on every corpus program",
+ "runs": [
+  {
+   "program": "tecos83",
+   "machine": "TEC-OS",
+   "label": "hex+sym",
+   "command": "TECOS TECOS.HEX TECOS.SYM",
+   "problems": [
+    "console differs: ATOM \"TECOS TECOS.HEX TECOS.SYM\\n\\nBDOS.ASM:1822:9: out of memory: too many forward references\\n\\nA>\" TAS \"TECOS TECOS.HEX TECOS.SYM\\n\\nBDOS.ASM:1698:9: out of memory: too many forward references\\n\\nA>\""
+   ],
+   "seconds": {
+    "atom": 236.183,
+    "tas": 234.186
+   },
+   "rejected": " | BDOS.ASM:1822:9: out of memory: too many forward references |  | A>"
+  },
+  {
+   "program": "tecos83",
+   "machine": "TEC-OS",
+   "label": "hex+dbg",
+   "command": "TECOS TECOS.HEX TECOS.DBG",
+   "problems": [],
+   "seconds": {
+    "atom": 236.183,
+    "tas": 275.389
+   },
+   "rejected": " | BDOS.ASM:1822:9: out of memory: too many forward references |  | A>"
+  },
+  {
+   "program": "tecos83",
+   "machine": "Triptych",
+   "label": "hex+sym",
+   "command": "TECOS TECOS.HEX TECOS.SYM",
+   "problems": [
+    "TECOS.HEX differs from desktop Atom's"
+   ],
+   "seconds": {
+    "atom": 224.89967225,
+    "tas": 227.28431325
+   },
+   "rejected": false,
+   "HEX": {
+    "bytes": 183040,
+    "sha256": "ccbf32a46142e892981659481660be4ced2fb1d9f7d8e35041c47f128812a5d7"
+   },
+   "SYM": {
+    "bytes": 14720,
+    "sha256": "60d625847eac363ee50acc75c66afacadc74eb9e5576d28d2889e5f07d29aef6"
+   }
+  },
+  {
+   "program": "tecos83",
+   "machine": "Triptych",
+   "label": "hex+dbg",
+   "command": "TECOS TECOS.HEX TECOS.DBG",
+   "problems": [
+    "TECOS.HEX differs from desktop Atom's"
+   ],
+   "seconds": {
+    "atom": 224.89967225,
+    "tas": 262.03005025
+   },
+   "rejected": false,
+   "HEX": {
+    "bytes": 183040,
+    "sha256": "ccbf32a46142e892981659481660be4ced2fb1d9f7d8e35041c47f128812a5d7"
+   },
+   "dbg": {
+    "bytes": 22912,
+    "regions": 140,
+    "hints": 2076,
+    "comments": 965,
+    "groups": 0,
+    "privates": 0,
+    "globals": 1123,
+    "parts": 24
+   }
+  }
+ ],
+ "failures": 3
+}

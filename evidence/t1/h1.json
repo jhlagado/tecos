@@ -9,7 +9,7 @@
    "problems": [],
    "seconds": {
     "atom": 491.471445,
-    "tas": 519.99770325
+    "tas": 559.307467
    },
    "rejected": false,
    "COM": {
@@ -71,7 +71,7 @@
    "problems": [],
    "seconds": {
     "atom": 494.30081875,
-    "tas": 520.00549025
+    "tas": 559.314665
    },
    "rejected": false,
    "BIN": {
@@ -159,7 +159,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.449,
-    "tas": 10.177
+    "tas": 10.176
    },
    "rejected": false,
    "BIN": {
@@ -361,7 +361,7 @@
    "problems": [],
    "seconds": {
     "atom": 10.055,
-    "tas": 11.539
+    "tas": 11.546
    },
    "rejected": false,
    "COM": {
@@ -423,7 +423,7 @@
    "problems": [],
    "seconds": {
     "atom": 10.73,
-    "tas": 11.636
+    "tas": 11.644
    },
    "rejected": false,
    "BIN": {
@@ -537,7 +537,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.878,
-    "tas": 8.822
+    "tas": 8.821
    },
    "rejected": false,
    "COM": {
@@ -599,7 +599,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.485,
-    "tas": 8.941
+    "tas": 8.94
    },
    "rejected": false,
    "BIN": {
@@ -713,7 +713,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.465,
-    "tas": 9.451
+    "tas": 9.454
    },
    "rejected": false,
    "COM": {
@@ -775,7 +775,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.089,
-    "tas": 9.581
+    "tas": 9.583
    },
    "rejected": false,
    "BIN": {
@@ -889,7 +889,7 @@
    "problems": [],
    "seconds": {
     "atom": 20.49,
-    "tas": 24.342
+    "tas": 24.413
    },
    "rejected": false,
    "COM": {
@@ -951,7 +951,7 @@
    "problems": [],
    "seconds": {
     "atom": 21.351,
-    "tas": 24.45
+    "tas": 24.521
    },
    "rejected": false,
    "BIN": {
@@ -977,7 +977,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.045,
-    "tas": 9.011
+    "tas": 9.012
    },
    "rejected": false,
    "COM": {
@@ -1039,7 +1039,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.656,
-    "tas": 9.13
+    "tas": 9.131
    },
    "rejected": false,
    "BIN": {
@@ -1329,7 +1329,7 @@
    "problems": [],
    "seconds": {
     "atom": 181.046,
-    "tas": 218.233
+    "tas": 227.811
    },
    "rejected": false,
    "COM": {
@@ -1391,7 +1391,7 @@
    "problems": [],
    "seconds": {
     "atom": 191.017,
-    "tas": 218.352
+    "tas": 227.93
    },
    "rejected": false,
    "BIN": {
@@ -1431,7 +1431,7 @@
    "problems": [],
    "seconds": {
     "atom": 236.183,
-    "tas": 259.159
+    "tas": 275.389
    },
    "rejected": " | BDOS.ASM:1822:9: out of memory: too many forward references |  | A>"
   },
@@ -1467,7 +1467,7 @@
    ],
    "seconds": {
     "atom": 224.89967225,
-    "tas": 237.46585675
+    "tas": 262.03005025
    },
    "rejected": false,
    "HEX": {
@@ -1477,7 +1477,7 @@
    "dbg": {
     "bytes": 22912,
     "regions": 140,
-    "hints": 2065,
+    "hints": 2076,
     "comments": 965,
     "groups": 0,
     "privates": 0,
@@ -1637,7 +1637,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.581,
-    "tas": 9.721
+    "tas": 9.722
    },
    "rejected": false,
    "COM": {
@@ -1699,7 +1699,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.159,
-    "tas": 9.808
+    "tas": 9.809
    },
    "rejected": false,
    "BIN": {
@@ -1813,7 +1813,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.553,
-    "tas": 9.78
+    "tas": 9.781
    },
    "rejected": false,
    "COM": {
@@ -1875,7 +1875,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.142,
-    "tas": 9.877
+    "tas": 9.879
    },
    "rejected": false,
    "BIN": {
@@ -1901,7 +1901,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.486,
-    "tas": 9.625
+    "tas": 9.627
    },
    "rejected": false,
    "COM": {
@@ -1963,7 +1963,7 @@
    "problems": [],
    "seconds": {
     "atom": 9.087,
-    "tas": 9.733
+    "tas": 9.735
    },
    "rejected": false,
    "BIN": {
@@ -1989,7 +1989,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.19,
-    "tas": 9.15
+    "tas": 9.152
    },
    "rejected": false,
    "COM": {
@@ -2051,7 +2051,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.781,
-    "tas": 9.247
+    "tas": 9.249
    },
    "rejected": false,
    "BIN": {
@@ -2077,7 +2077,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.925,
-    "tas": 8.874
+    "tas": 8.875
    },
    "rejected": false,
    "COM": {
@@ -2139,7 +2139,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.523,
-    "tas": 8.982
+    "tas": 8.983
    },
    "rejected": false,
    "BIN": {
@@ -2227,7 +2227,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.119,
-    "tas": 8.558
+    "tas": 8.559
    },
    "rejected": false,
    "BIN": {
@@ -2253,7 +2253,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.738,
-    "tas": 8.674
+    "tas": 8.675
    },
    "rejected": false,
    "COM": {
@@ -2667,7 +2667,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.387,
-    "tas": 8.838
+    "tas": 8.839
    },
    "rejected": false,
    "BIN": {
@@ -2869,7 +2869,7 @@
    "problems": [],
    "seconds": {
     "atom": 7.814,
-    "tas": 8.756
+    "tas": 8.757
    },
    "rejected": false,
    "COM": {
@@ -2931,7 +2931,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.435,
-    "tas": 8.886
+    "tas": 8.887
    },
    "rejected": false,
    "BIN": {
@@ -2957,7 +2957,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.299,
-    "tas": 9.432
+    "tas": 9.434
    },
    "rejected": false,
    "COM": {
@@ -3019,7 +3019,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.912,
-    "tas": 9.551
+    "tas": 9.553
    },
    "rejected": false,
    "BIN": {
@@ -3045,7 +3045,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.09,
-    "tas": 9.053
+    "tas": 9.054
    },
    "rejected": false,
    "COM": {
@@ -3107,7 +3107,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.69,
-    "tas": 9.161
+    "tas": 9.162
    },
    "rejected": false,
    "BIN": {
@@ -3133,7 +3133,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.14,
-    "tas": 9.176
+    "tas": 9.177
    },
    "rejected": false,
    "COM": {
@@ -3195,7 +3195,7 @@
    "problems": [],
    "seconds": {
     "atom": 8.76,
-    "tas": 9.306
+    "tas": 9.307
    },
    "rejected": false,
    "BIN": {

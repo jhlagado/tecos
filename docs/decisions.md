@@ -256,6 +256,23 @@ format, came to 2,657 bytes. These decisions bring it to 1,503 bytes with
 - **Measured at T3**: `TDB`'s load time now that it builds the indexes, and
   the build time with debug output on.
 
+## Decisions at T2 (2026-10-26)
+
+- **The format is fixed** as version 1 with its rebuilding rules, in
+  [format.md](format.md). A change to either is a new version.
+- **A label is an alias when any global label already has its value**, as
+  well as when the label declared just before it has. Decided 2026-10-26,
+  after the TEC-OS ROM declared `BDOSROM` and `SETBANK` at one address with
+  an `ORG` and RAM labels between them. The scan costs `TAS` time on large
+  programs while a debug file is written.
+- **The debug file is named after the output**: `NAME.DBG` beside
+  `NAME.COM`, `NAME.BIN` or `NAME.HEX`. A third name of type `DBG` only asks
+  for it. This replaces the T1 decision that it names the file.
+- **The header's region, hint and comment counts are dropped**; the reader
+  counts them. Words 9 to 11 are reserved.
+- **Rule 6** rests on the alias bit: among labels with one value and no
+  hint, a label that is not an alias prints first.
+
 ## Working rules
 
 - Atom and Edit are changed only in Thorium's own clones under `upstream/`.

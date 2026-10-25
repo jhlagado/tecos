@@ -15,13 +15,13 @@
     },
     "thorium": {
       "branch": "thorium",
-      "commit": "b281d3690ed7ad95da2cfd3578f4736545cd68d8",
+      "commit": "80ab8f2c4a4d32a2516c2a82fea9089e3a807681",
       "patch": "patches/atom-tas.patch",
       "artifacts": {
         "TAS.COM": {
           "built": "tools/build-tas.sh: desktop Atom at the pinned commit on the clone's src/z80/cpm22.asm",
-          "bytes": 24211,
-          "sha256": "131b2072af538a5fd4d37deef396c80df970d38e5ce72f4e47fc3c065ec073fa"
+          "bytes": 24200,
+          "sha256": "48b81b5874b774557c9016e2247168eb8860863e2dcd75283f5a804dba535bf4"
         }
       }
     }
