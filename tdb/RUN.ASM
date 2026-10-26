@@ -457,8 +457,15 @@ vPat6       EQU     $+1                 ; The loader sets the vector here.
     CALL outside                        ; Outside?
     JP   NC,actAdd                      ; Inside: break there.
     LD   HL,(rSP)                       ; Outside: the word at SP,
-    LD   E,(HL)                         ; where a call or jump out
-    INC  HL                             ; of the program comes back.
+    LD   A,(decRec+2)                   ; or for a RET, which pops
+    SUB  9                              ; the word at SP, the one
+    CP   3                              ; above it.
+    JR   NC,.word                       ; Not a RET.
+    INC  HL                             ; Two bytes
+    INC  HL                             ; up.
+.word: ; Where a jump or a return out of the program comes back.
+    LD   E,(HL)                         ; Its
+    INC  HL                             ; low and high bytes.
     LD   D,(HL)                         ; Complete.
     EX   DE,HL                          ; In HL.
     JP   actAdd                         ; Break there.
