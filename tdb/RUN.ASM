@@ -490,10 +490,10 @@ vPat6       EQU     $+1                 ; The loader sets the vector here.
 aftStep: ; The step stopped.
     LD   SP,(stepSP)                    ; Back in step1's frame.
     LD   A,(why)                        ; At a breakpoint?
-    OR   A                              ; whyBp is 0:
-    RET  Z                              ; a step's end, no carry.
+    OR   A                              ; whyBp is 0.
     SCF                                 ; An exit, which the caller
-    RET                                 ; shows.
+    RET  NZ                             ; shows.
+    JP   bpAtPc                         ; A permanent one stops too.
 
 ;@ROUTINE OUT CARRY
 ; Execute DJNZ $, JR $, JR cc,$ and JP $ here: a successor equal to PC
