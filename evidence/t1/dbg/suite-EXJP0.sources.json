@@ -1,1 +1,0 @@
-{"EXJP0.ASM":"; EXJP0.COM: leaves by JP 0, through the RAM BIOS table's WBOOT entry.\r\n\r\nBDOS    EQU     $0005\r\n\r\n        ORG     $0100\r\nStart:  LD      DE,Msg\r\n        LD      C,9\r\n        CALL    BDOS\r\n        JP      0\r\n\r\nMsg:    DB      \"EXIT BY JP 0\",13,10,\"$\"\r\n\u001a\u001a\u001a\u001a"}
