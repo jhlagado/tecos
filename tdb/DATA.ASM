@@ -150,7 +150,7 @@ opV:     DS   2                         ; Its value.
 ; Stacks.
          DS   16                        ; The handler's.
 hndStk: ; Its top.
-         DS   80                        ; The commands': 42 measured.
+         DS   64                        ; The commands': 50 measured.
 tdbStk: ; Its top.
 
 varEnd: ; The body's end.
