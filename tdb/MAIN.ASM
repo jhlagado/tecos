@@ -28,7 +28,13 @@ tdbBody: ; Take over from the loader. HL is the arena's base.
     INC  HL                             ; to the BDOS filter, which
     LD   DE,tdbFilt                     ; is where the program's
     CALL stDE                           ; 0006h now points.
-    LD   (arFree),HL                    ; The arena proper follows.
+    LD   (tailCp),HL                    ; Then our own command tail,
+    EX   DE,HL                          ; the program's name and its tail,
+    LD   HL,DEFTAIL                     ; kept before the program's load
+    LD   BC,128                         ; overwrites it,
+    LDIR                                ; copied,
+    INC  DE                             ; with a byte for its end mark.
+    LD   (arFree),DE                    ; The arena proper follows.
     LD   HL,(BDOSV+1)                   ; The real BDOS entry.
     LD   (realBd),HL                    ; Keep it for Q,
     LD   (filtTo),HL                    ; and the filter's way on.
@@ -47,10 +53,6 @@ vPat3       EQU     $+1                 ; The loader sets the vector here.
     LD   HL,WBOOTE                      ; Keep the warm-boot entry.
     LD   DE,oWboot                      ; For each stop.
     CALL copy3                          ; Copied.
-    LD   HL,DEFTAIL                     ; Keep our own command tail:
-    LD   DE,cmdLine+1                   ; the program's name and its tail,
-    LD   BC,128                         ; before the program's load
-    LDIR                                ; overwrites it.
 tdbOnce: ; The buffer ends here, the code that stays starts.
     CALL ldAll                          ; Load the program and its debug file.
     CALL showStop                       ; Show where it stands.

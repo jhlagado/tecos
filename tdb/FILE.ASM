@@ -2,11 +2,11 @@
 ; record cache and the stream cursor the listing reads hints and comments
 ; with.
 ;
-; The arena, from its base: a jump to the filter, the block table and the
-; regions growing up, then the resident globals when they fit, and the
-; scratch space the scope's privates are read into; the downward list of
-; private groups and part lengths; the globals' index; the record cache at
-; the top.
+; The arena, from its base: a jump to the filter, TDB's own command tail
+; (129 bytes), the block table and the regions growing up, then the
+; resident globals when they fit, and the scratch space the scope's
+; privates are read into; the downward list of private groups and part
+; lengths; the globals' index; the record cache at the top.
 
 NCACHE      EQU     4                   ; Records in the cache.
 CSLOT       EQU     130                 ; A slot: record number, 128 bytes.
@@ -147,13 +147,14 @@ setPage0: ; Page zero for the program.
     JR   fcbName                        ; into 006Ch.
 
 ;@ROUTINE OUT HL
-; TDB's own command tail, kept at cmdLine+1: HL its text, ended by a zero.
+; TDB's own command tail, kept in the arena at tailCp: HL its text, ended
+; by a zero.
 
 tailAt: ; The tail.
-    LD   HL,cmdLine+1                   ; Its count:
+    LD   HL,(tailCp)                    ; Its count:
     LD   E,(HL)                         ; the text after it
     LD   D,0                            ; ends there,
-    INC  HL                             ; from cmdLine+2.
+    INC  HL                             ; from the byte after.
     PUSH HL                             ; Keep its start.
     ADD  HL,DE                          ; Its end,
     LD   (HL),0                         ; marked.

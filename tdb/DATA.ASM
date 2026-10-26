@@ -18,7 +18,7 @@ oWboot:  DS   3                         ; The warm-boot entry as it was.
 nameFcb: DS   12                        ; The program's drive and name.
 workFcb: DS   36                        ; NAME.COM, then the source parts.
 dbgFcb:  DS   36                        ; NAME.DBG.
-cmdLine: DS   130                       ; TDB's own command tail.
+tailCp:  DS   2                         ; TDB's own command tail, in the arena.
 
 ; The console.
 lineBuf     EQU     tdbBody+2           ; The line read, over the code that
