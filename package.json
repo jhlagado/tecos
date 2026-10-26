@@ -7,9 +7,6 @@
   "engines": {
     "node": ">=20"
   },
-  "devDependencies": {
-    "atom-z80": "0.3.7"
-  },
   "scripts": {
     "build": "tools/prepare-atom.sh && tools/build-tas.sh && node tools/build-tdb.mjs"
   }
