@@ -6,7 +6,7 @@
 
 argPeek: ; Look.
     LD   HL,(inPtr)                     ; The line.
-    JP   skipSp                         ; Past spaces.
+    JR   skipSp                         ; Past spaces.
 
 ;@ROUTINE OUT A,ZERO
 ; Skip spaces and one comma at inPtr. Zero set when no argument follows.
