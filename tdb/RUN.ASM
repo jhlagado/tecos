@@ -128,7 +128,13 @@ copy3: ; Copy three bytes from HL to DE.
 ; Run the program from rPC with the breakpoints in actList. A stop comes
 ; back through stopTo.
 
-goNow: ; Go.
+goNow: ; Go, unless the program has taken the vector.
+vPat8       EQU     $+1                 ; The loader sets the vector here.
+    LD   HL,(VECTOR+1)                  ; Still JP tdbBrk?
+    LD   DE,tdbBrk                      ; Ours.
+    OR   A                              ; Compare.
+    SBC  HL,DE                          ; The same?
+    JR   NZ,vTaken                      ; No: a breakpoint would not stop.
     LD   DE,(pDma)                      ; The program's DMA address,
     LD   C,26                           ; which TDB's own reads
     CALL bdos                           ; moved.
@@ -170,6 +176,15 @@ resIe: ; DI or EI, written above.
     NOP                                 ; Set before each run.
 resume: ; Resume.
     JP   0                              ; Set to PC above.
+
+;@ROUTINE
+; The program holds the breakpoint vector, or the step would store to it:
+; nothing is run, and the command ends where the program stands.
+
+vTaken: ; The vector is the program's.
+    CALL say                            ; Say so.
+    DB   "vector taken",13,10,0         ; With /V another vector serves.
+    JP   afterGo                        ; Show where, and on.
 
 ;@ROUTINE IN HL OUT CARRY
 ; Carry when HL is outside the program's memory, 0100h to the arena.
@@ -436,7 +451,20 @@ vPat6       EQU     $+1                 ; The loader sets the vector here.
     DB   "RST 30h",0                    ; Not taken.
     SCF                                 ; Stop.
     RET                                 ; Return.
-.notRst: ; Successors equal to PC are executed here.
+.notRst: ; A store to the vector, LD (nn),r with nn at it?
+    LD   A,(decRec+5)                   ; The first operand's kind:
+    CP   4                              ; (nn)?
+    JR   NZ,.self                       ; No.
+    LD   HL,(decRec+7)                  ; nn.
+    LD   A,H                            ; In page zero?
+    OR   A                              ; Test.
+    JR   NZ,.self                       ; No.
+    LD   A,L                            ; Its offset
+vPat9       EQU     $+1                 ; The loader sets the vector here.
+    SUB  VECTOR                         ; from the vector:
+    CP   3                              ; one of its three bytes?
+    JP   C,vTaken                       ; Yes: the step would lose control.
+.self: ; Successors equal to PC are executed here.
     CALL selfStep                       ; DJNZ $, JR $ and the like.
     RET  NC                             ; Done without running.
     XOR  A                              ; Build the breakpoints.
