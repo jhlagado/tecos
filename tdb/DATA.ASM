@@ -54,6 +54,7 @@ stepIn:  DS   1                         ; Stepping into calls.
 stepN:   DS   2                         ; Steps left.
 actN:    DS   1                         ; Breakpoints written.
 actList: DS   NACT*3                    ; Address and saved byte each.
+owAt:    DS   2                         ; A breakpoint stored over.
 bpTab:   DS   NBP*2                     ; The permanent breakpoints.
 bpMode:  DS   1                         ; bpWalk keeping or placing.
 decRec:  DS   17                        ; TDECODE's record.

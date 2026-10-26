@@ -4,9 +4,19 @@
 LISTS       EQU     7                   ; Lines listed at a stop.
 
 ;@ROUTINE
-; Show the registers and the lines at PC; after an exit, say which.
+; Show the registers and the lines at PC; after an exit, say which. First,
+; a breakpoint the program stored over.
 
 showStop: ; Where the program stands.
+    LD   HL,(owAt)                      ; A breakpoint stored over?
+    LD   A,H                            ; Its address is 0100h or more,
+    OR   A                              ; so its high byte is not 0.
+    JR   Z,.kept                        ; None.
+    CALL say                            ; Say where.
+    DB   "overwritten ",0               ; The program's byte stays.
+    CALL hex4                           ; The address.
+    CALL crlf                           ; End the line.
+.kept: ; An exit?
     LD   A,(why)                        ; An exit?
     OR   A                              ; whyBp is 0.
     CALL NZ,sayWhy                      ; Say which.

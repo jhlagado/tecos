@@ -248,8 +248,12 @@ vPat5       EQU     $+1                 ; The loader sets the vector here.
 
 ;@ROUTINE
 ; Put back every active breakpoint's byte, last first, and empty the list.
+; A breakpoint the program has stored over keeps the program's byte, and
+; owAt is its address, for the stop to report.
 
 bpOut: ; Take them out.
+    XOR  A                              ; None overwritten
+    LD   (owAt+1),A                     ; yet.
     LD   A,(actN)                       ; How many.
     OR   A                              ; None?
     RET  Z                              ; Nothing to do.
@@ -264,7 +268,14 @@ bpOut: ; Take them out.
     JR   NZ,.end                        ; There.
 .one: ; One breakpoint, from the last.
     CALL ldDE                           ; Its address.
-    LD   A,(HL)                         ; It.
+    LD   A,(DE)                         ; Still the breakpoint?
+vPat7       EQU     $+1                 ; The loader sets the vector here.
+    CP   RSTOP                          ; Test.
+    LD   A,(HL)                         ; The byte it replaced.
+    JR   Z,.put                         ; Yes: put that back.
+    LD   (owAt),DE                      ; No: the program wrote here,
+    LD   A,(DE)                         ; and its byte stays.
+.put: ; Write the byte.
     LD   (DE),A                         ; Restored.
     DEC  HL                             ; Back to this entry's start,
     DEC  HL                             ; then
