@@ -17,14 +17,21 @@ whyFn0      EQU     3                   ; BDOS function 0.
 ;@ROUTINE
 ; The BDOS filter, where 0006h points: function 0 stops the program, every
 ; other call goes on to the BDOS with the registers as they came, and
-; function 26's DMA address is kept.
+; the DMA address that functions 26 and 13 set is kept. Function 13 takes
+; no arguments, so its DE is free.
 
 tdbFilt: ; Filter a BDOS call.
     LD   A,C                            ; The function.
     OR   A                              ; Zero?
     JR   Z,filtZ                        ; The program ends here.
-    CP   26                             ; Setting the DMA address?
+    CP   13                             ; Resetting the disks?
+    JR   NZ,.d26                        ; No.
+    LD   DE,DEFTAIL                     ; The DMA address is 0080h again.
+    JR   .dma                           ; Kept.
+.d26: ; Setting the DMA address?
+    CP   26                             ; Function 26?
     JR   NZ,.on                         ; No.
+.dma: ; The program's DMA address.
     LD   (pDma),DE                      ; Kept, for each run after a stop.
 .on: ; On to the BDOS.
     DB   $C3                            ; JP to the real BDOS,
