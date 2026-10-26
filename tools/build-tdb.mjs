@@ -53,6 +53,15 @@ export function buildTdb() {
   const a2 = sym(s0, "APAT2") - 0x200;
   const cacheAt = body.readUInt16LE(a1);
   if (body.readUInt16LE(a2) !== 4096) throw new Error("the arena's size is not at aPat2");
+  // The relocation, checked: the body moved by the bitmap to the base the
+  // loader chooses below B400h equals the body assembled at that base.
+  const basePage = ((0xb400 - bodyLen - varLen) >> 8) & 0xff;
+  execFileSync(resolve(ROOT, "tools/tdb-asm.sh"), [String(basePage - 2)], { stdio: "pipe" });
+  const bR = readFileSync(resolve(out, `b${basePage - 2}.bin`));
+  for (let i = 0; i < bodyLen; i += 1) {
+    const marked = (map[i >> 3] >> (7 - (i & 7))) & 1;
+    if (((body[i] + (marked ? basePage - 2 : 0)) & 0xff) !== bR[i]) throw new Error(`relocation differs at ${(0x200 + i).toString(16)}`);
+  }
   writeFileSync(resolve(out, "BODY.BIN"), body);
   writeFileSync(resolve(out, "BITMAP.BIN"), map);
   writeFileSync(resolve(out, "SIZES.ASM"),

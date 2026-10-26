@@ -15,12 +15,6 @@ DEFFCB2     EQU     $006C               ; The second default FCB.
 DEFTAIL     EQU     $0080               ; The command tail.
 LINELEN     EQU     64                  ; A command line's length.
 
-%IF HIGH
-    ORG  $0300                          ; The second build, for the bitmap.
-%ELSE
-    ORG  $0200                          ; Where the body is assembled.
-%ENDIF
-
 tdbBody: ; Take over from the loader. HL is the arena's base.
     LD   SP,tdbStk                      ; Our own stack.
     LD   (arBase),HL                    ; The arena: the program ends below it.
