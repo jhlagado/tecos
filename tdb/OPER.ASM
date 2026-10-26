@@ -60,7 +60,7 @@ opVal: ; The value.
     OR   A                              ; None?
     JR   Z,.none                        ; No hint.
     CP   3                              ; A literal?
-    JR   NC,opLit                       ; A number.
+    JP   NC,opLit                       ; A number.
     INC  HL                             ; The hash,
     LD   E,(HL)                         ; low
     INC  HL                             ; and
@@ -101,8 +101,31 @@ opVal: ; The value.
     JR   Z,opLit                        ; Narrow: a number.
     LD   HL,(opV)                       ; The value.
     CALL lblFind                        ; A label with it.
-    JR   C,opLit                        ; None.
-    JP   nmPrint                        ; Its name.
+    JP   NC,nmPrint                     ; Its name.
+    LD   HL,(opV)                       ; Rule 3: a private of another
+    LD   DE,(hdEnd)                     ; scope, inside the image,
+    CALL cpHD                           ; prints as Owner.name.
+    JR   NC,opLit                       ; Past the image: a number.
+    CALL scopeOf                        ; The scope the value lies in,
+    CALL scGet                          ; its privates.
+    LD   IY,lbPt                        ; A label
+    CALL pvEach                         ; with the value?
+    JR   C,.back                        ; No.
+    PUSH HL                             ; The private's record.
+    LD   HL,(opV)                       ; Its owner,
+    CALL gBelow                         ; the label in force there,
+    CALL gPtr                           ; its record,
+    CALL nmPrint                        ; its name.
+    POP  HL                             ; The private's,
+    CALL nmPrint                        ; with its period.
+    OR   A                              ; Printed.
+.back: ; The listing's own scope back.
+    PUSH AF                             ; Printed or not.
+    LD   DE,(lsScope)                   ; The scope
+    CALL scGet                          ; in force.
+    POP  AF                             ; Printed?
+    JR   C,opLit                        ; No: a number.
+    RET                                 ; Yes.
 
 ;@ROUTINE
 ; The operand's value as a number: $xx, $xxxx, a signed decimal
@@ -259,14 +282,19 @@ lblFind: ; A label by value.
 .glob: ; One.
     CALL runNext                        ; The next.
     JR   C,.priv                        ; No more.
-    CALL .test                          ; This kind?
+    CALL lbTest                         ; This kind?
     JR   NZ,.glob                       ; No.
     RET                                 ; Yes: no carry.
 .priv: ; The scope's privates.
-    LD   IY,.pt                         ; Each:
+    LD   IY,lbPt                        ; Each:
     JP   pvEach                         ; found, or carry.
-.pt: ; One of the kind, with the value?
-    CALL .test                          ; The kind?
+
+;@ROUTINE IN HL OUT ZERO
+; pvEach's test for lblFind: Z when the private at HL is a label of the
+; kind lbMask selects with the value hWant.
+
+lbPt: ; One of the kind, with the value?
+    CALL lbTest                         ; The kind?
     RET  NZ                             ; No.
     PUSH HL                             ; Keep the record.
     CALL recVal                         ; Its value.
@@ -274,7 +302,11 @@ lblFind: ; A label by value.
     SBC  HL,DE                          ; No carry from recVal.
     POP  HL                             ; The record.
     RET                                 ; Z if so.
-.test: ; Z when the record's flags under the mask are 10h.
+
+;@ROUTINE IN HL OUT A,ZERO
+; Z when the flags of the record at HL under lbMask are 10h.
+
+lbTest: ; The kind?
     LD   A,(lbMask)                     ; The mask.
     CALL recFlag                        ; Applied.
     CP   $10                            ; A label of the kind.
