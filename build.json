@@ -22,9 +22,9 @@
     },
     "TDB.COM": {
       "built": "tools/build-tdb.mjs",
-      "bytes": 8836,
-      "sha256": "3a853d39bc8ab35e5e8107320cbe0fb1c5f1ff318a2e7078ca876c9e3e6d154c",
-      "resident": 8051
+      "bytes": 8901,
+      "sha256": "e7fd5b1f578a0d3ac6e97ebac2e22f29a0f37bd5865f0a35d9d92cdde72f600b",
+      "resident": 8105
     }
   }
 }
