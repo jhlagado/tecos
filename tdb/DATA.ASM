@@ -21,9 +21,9 @@ dbgFcb:  DS   36                        ; NAME.DBG.
 cmdLine: DS   130                       ; TDB's own command tail.
 
 ; The console.
-LINELEN     EQU     64                  ; A command line's length.
-         DS   2                         ; The BDOS's size and count.
-lineBuf: DS   LINELEN+1                 ; The line read.
+lineBuf     EQU     tdbBody+2           ; The line read, over the code that
+                                        ; ran once; the BDOS's size and
+                                        ; count are the two bytes before it.
 bpKeep      EQU     lineBuf             ; R's labels: its line is read by then.
 inPtr:   DS   2                         ; The next argument.
 

@@ -25,6 +25,8 @@ export function buildTdb() {
   const varBase = sym(s0, "VARBASE");
   const varEnd = sym(s0, "VAREND");
   const bodyLen = varBase - 0x200;
+  // The command line's buffer lies over the code that runs once.
+  if (sym(s0, "TDBONCE") - sym(s0, "TDBBODY") < 64 + 3) throw new Error("the code before tdbOnce is shorter than the line buffer");
   const varLen = varEnd - varBase;
   if (b1.length !== b0.length) throw new Error("the two builds differ in length");
   const body = b0.subarray(0, bodyLen);

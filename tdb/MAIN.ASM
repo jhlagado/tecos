@@ -2,7 +2,8 @@
 ;
 ; The loader enters at tdbBody with HL the arena's base. The body takes over
 ; page zero's BDOS vector and the restart vector, loads the program and its
-; debug file, and reads commands until Q.
+; debug file, and reads commands until Q. The code that runs once, from
+; tdbBody to tdbOnce, is then the command line's buffer.
 
 BDOSV       EQU     $0005               ; The program's BDOS entry.
 WBOOTE      EQU     $B503               ; The RAM BIOS table's warm-boot entry.
@@ -12,6 +13,7 @@ TPA         EQU     $0100               ; Where the program loads.
 DEFFCB      EQU     $005C               ; The default FCB.
 DEFFCB2     EQU     $006C               ; The second default FCB.
 DEFTAIL     EQU     $0080               ; The command tail.
+LINELEN     EQU     64                  ; A command line's length.
 
 %IF HIGH
     ORG  $0300                          ; The second build, for the bitmap.
@@ -49,6 +51,7 @@ vPat3       EQU     $+1                 ; The loader sets the vector here.
     LD   DE,cmdLine+1                   ; the program's name and its tail,
     LD   BC,128                         ; before the program's load
     LDIR                                ; overwrites it.
+tdbOnce: ; The buffer ends here, the code that stays starts.
     CALL ldAll                          ; Load the program and its debug file.
     CALL showStop                       ; Show where it stands.
 
