@@ -18,7 +18,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const PINS = JSON.parse(readFileSync(resolve(ROOT, "pins.json"), "utf8"));
+const { PINS } = await import("./pins.mjs");
 const home = (p) => p.replace(/^~/, homedir());
 const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: ["ignore", "pipe", "inherit"], ...opts }).toString();
 const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");

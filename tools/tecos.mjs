@@ -8,7 +8,7 @@
 // routine that was running, or that made the BDOS call in progress.
 //
 // The pinned TEC-OS tree is extracted by tools/prepare.mjs into build/tec-os
-// at the commit pins.json names; the ROM is refused unless its SHA-256 is the
+// at the commit study.json names; the ROM is refused unless its SHA-256 is the
 // pinned one.
 
 import { createHash } from "node:crypto";
@@ -17,7 +17,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const PINS = JSON.parse(readFileSync(resolve(ROOT, "pins.json"), "utf8"));
+export { PINS } from "./pins.mjs";
+import { PINS } from "./pins.mjs";
 export const TECOS = resolve(ROOT, "build/tec-os");
 
 if (!existsSync(resolve(TECOS, "host/machine.mjs"))) {
@@ -41,7 +42,7 @@ export function verifyRom(bytes) {
 }
 
 let romCache;
-/** The pinned debug80-profile ROM and its symbols, checked against pins.json. */
+/** The pinned debug80-profile ROM and its symbols, checked against study.json. */
 export function rom() {
   if (romCache) return romCache;
   const dir = resolve(TECOS, "build/debug80");

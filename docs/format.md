@@ -1,10 +1,8 @@
 # The debug file, format version 1
 
-Drafted at T1 and fixed at T2, 26 October 2026, with the rebuilding rules
-below. This is the contract between the writer in `TAS.COM`, the host reader
-([tools/dbg.mjs](../tools/dbg.mjs)), the host rebuilder
-([tools/rebuild.mjs](../tools/rebuild.mjs)) and `TDB`. A change to either is a
-new version.
+Fixed 26 October 2026, with the rebuilding rules below. This is the
+contract between the writer in `TAS.COM` and the readers of the file,
+`TDB` among them. A change to either is a new version.
 
 `TAS` writes one file, `NAME.DBG`, beside `NAME.COM`. It is a CP/M file of
 whole 128-byte records: a stream of entries in the order the pass produces
@@ -186,15 +184,14 @@ A reader passes over the stream once when it loads the file. From that pass
 it keeps the regions and the private groups, notes the start of every
 512-byte block of the stream with the address in force there, and from the
 sorted globals the value at the start of each block of them. Those are the
-sparse indexes of A3 and A14: built at load, not written. Two globals with one
+sparse indexes a reader builds at load; they are not written. Two globals with one
 value and one hash are a collision, found by comparing the hashes in each
 run of equal values; a hint naming one prints as its value in hex.
 
 ## Rebuilding rules, version 1
 
-The rebuilder and `TDB` print a program from its image and this file. These
-rules replace the brief's draft; the oracles of T2 hold the rebuilder to
-them.
+A rebuilder, `TDB`'s listing among them, prints a program from its image
+and this file by these rules.
 
 1. **Regions decide code or data.** A region runs to the next or to the
    image's end. Image bytes before the first region are bytes. Code decodes
@@ -227,7 +224,7 @@ them.
    number.
 6. **Several labels with one value, and no hint**: a label that is not an
    alias, then an alias; a label wins over an equate.
-7. **For reassembly** (A9), a name prints only where it reassembles: a global
+7. **For reassembly**, a name prints only where it reassembles: a global
    anywhere, a private only in its owner's scope, and otherwise the operand
    prints as its value. Every equate a hint names, and every label without a
    line that an operand names, gets an `EQU` line: globals before the first
@@ -238,7 +235,6 @@ them.
 
 ## Sizes
 
-H2's size clause holds by this definition: a symbol is 8 bytes, a private
-group adds 4 for all its symbols, and a region is 2 to 4 bytes, 2 in the
-common case. Hints and comments are 2 to 6 bytes each and are reported, not
-gated.
+A symbol is 8 bytes, a private group adds 4 for all its symbols, and a
+region is 2 to 4 bytes, 2 in the common case. Hints and comments are 2 to 6
+bytes each.

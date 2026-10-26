@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { desktopAtom } from "./desktop.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const PINS = JSON.parse(readFileSync(resolve(ROOT, "pins.json"), "utf8"));
+const { PINS } = await import("./pins.mjs");
 const CORPUS = resolve(ROOT, "corpus");
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const home = (p) => p.replace(/^~/, homedir());

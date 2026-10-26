@@ -5,24 +5,63 @@ programs on the machine itself, from the CCP.
 
 | Program | What it is |
 | --- | --- |
-| `TED.COM` | Edit, built as it is with one addition: open at a line |
 | `TAS.COM` | Atom's CP/M assembler, whole, with a writer for debug files |
-| `TDB.COM` | A debugger that loads a `.COM` and its debug files and shows a listing rebuilt from the bytes |
+| `TDB.COM` | A debugger that loads a `.COM` and its debug file and lists the program rebuilt from its bytes |
 
-- **Specification:** [docs/brief.md](docs/brief.md). Its amendments and the
-  decisions taken since are in [docs/decisions.md](docs/decisions.md), and
-  where the two differ the decisions win.
-- **Method:** Thorium is run by Origo's method, contract-driven regeneration
-  under measured gates. It shares the method and nothing else with any other
-  project.
+## TAS
+
+`TAS NAME` assembles `NAME.ASM` as Atom does and also writes `NAME.DBG`:
+the program's regions, symbols, operand hints and pointers to its source
+comments. [docs/format.md](docs/format.md) is the file's format.
+
+## TDB
+
+```
+A>TDB NAME [tail]
+```
+
+loads `NAME.COM` at `0100h` and `NAME.DBG`, gives the program `tail` as its
+command tail and default FCBs, and stops at `0100h`.
+
+| Command | Action |
+| --- | --- |
+| `G [addr] [,bp...]` | Run from PC or addr, with temporary breakpoints |
+| `T [n]`, `U [n]` | Step n instructions, into or over calls |
+| `B addr`, `B -addr`, `B` | Set, clear, list breakpoints |
+| `L [addr] [,n]` | The rebuilt listing, with labels, operand names and source comments |
+| `D [addr] [,n]` | Memory in hex and ASCII |
+| `S addr` | Substitute memory |
+| `X [rr=value]` | Show the registers, or set a pair |
+| `F name`, `F addr` | A symbol's value, or the symbols with a value |
+| `R` | Reload the program and its debug file, keeping breakpoints by label |
+| `Q` | Leave, restoring page zero and the BIOS table |
+
+Addresses are names, `.private` and `Owner.private`, `$hex` or decimal, and
+one `+` or `-` constant. Before the name, `/Vnn` takes `RST nnh` (one of
+`08h`-`30h`) as the breakpoint vector in place of `30h`, and `/Ahhhh` sizes
+the debug arena below `TDB` (default `1000h`). [docs/tdb.md](docs/tdb.md)
+is how `TDB` is built.
+
+## Build
+
+Node 20 or later, git, and two clones beside the build:
+
+1. `upstream/atom`: Atom at the commit [build.json](build.json) names, with
+   [patches/atom-tas.patch](patches/atom-tas.patch) applied, and its
+   dependencies installed (`npm ci` in the clone).
+2. `tools/prepare-atom.sh` extracts desktop Atom at that commit into
+   `build/atom-pinned`.
+3. `tools/build-tas.sh` builds `build/tas/TAS.COM`; `node
+   tools/build-tdb.mjs` builds `build/tdb/TDB.COM`.
+
+The artifacts' SHA-256 are in [build.json](build.json).
 
 ## Layout
 
 | Path | Holds |
 | --- | --- |
-| `docs/` | The brief, the decisions, the debug-file format, stage reports |
-| `upstream/` | Thorium's own clones of Atom and Edit (not tracked; their commits are pinned in `pins.json`) |
 | `tdb/` | The debugger's source |
-| `tools/` | The TEC-OS binding, the census, the host-side rebuilder and the oracles |
-| `corpus/` | The pinned corpus and the debugger suite |
-| `evidence/` | Each stage's measurements |
+| `patches/` | The change to Atom that makes `TAS` |
+| `tools/` | The build |
+| `docs/` | The debug-file format and how `TDB` is built |
+| `upstream/` | The clones the build uses (not tracked) |

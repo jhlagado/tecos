@@ -1,0 +1,30 @@
+{
+  "format": "thorium-build-v1",
+  "recorded": "2026-10-26",
+  "atom": {
+    "repository": "~/projects/atom",
+    "commit": "505cee164816845e78f3549ad16a138eeb596f0e",
+    "clone": "upstream/atom, branch thorium: the commit with patches/atom-tas.patch applied",
+    "patch": "patches/atom-tas.patch",
+    "patched": "80ab8f2c4a4d32a2516c2a82fea9089e3a807681",
+    "assembler": "desktop Atom at the commit, extracted to build/atom-pinned by tools/prepare-atom.sh with the clone's installed dependencies"
+  },
+  "edit": {
+    "repository": "~/projects/edit",
+    "commit": "8414b18ab5417494d5e3adfecf56508f96d5450b",
+    "clone": "upstream/edit, branch thorium"
+  },
+  "artifacts": {
+    "TAS.COM": {
+      "built": "tools/build-tas.sh",
+      "bytes": 24200,
+      "sha256": "48b81b5874b774557c9016e2247168eb8860863e2dcd75283f5a804dba535bf4"
+    },
+    "TDB.COM": {
+      "built": "tools/build-tdb.mjs",
+      "bytes": 8763,
+      "sha256": "a373e17e74bee661e97e415ad29e36a8d4426664f7561bb3d4cd18a57c0806e4",
+      "resident": 8181
+    }
+  }
+}

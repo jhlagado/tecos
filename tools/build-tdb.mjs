@@ -1,11 +1,14 @@
 // Build TDB.COM: the body assembled at 0200h and at 0300h with desktop
-// Atom at the pin, the bitmap of the bytes that differ, and the loader.
-// A byte that differs by anything but 1 fails the build.
+// Atom at the commit build.json pins (tools/prepare-atom.sh), the bitmap of
+// the bytes that differ, and the loader. A byte that differs by anything
+// but 1 fails the build.
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { ROOT } from "./tecos.mjs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const out = resolve(ROOT, "build/tdb");
 const sym = (text, name) => {

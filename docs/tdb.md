@@ -1,9 +1,9 @@
-# TDB: design and the contracts of its holes
+# TDB: how it is built
 
-Written at T3, 26 October 2026. `TDB.COM` is the debugger of the brief; this
-document fixes how it is built: its memory, its parts, the interfaces
-between them, and the contracts of the three parts made as holes. The
-debug file is [format.md](format.md)'s version 1.
+`TDB.COM` is a debugger for TEC-OS programs, run from the CCP as `TDB NAME
+[tail]`. This document is how it is built: its memory, its parts and the
+interfaces between them. The debug file it reads is
+[format.md](format.md)'s version 1.
 
 ## Memory
 
@@ -43,16 +43,16 @@ and of the source parts goes.
 
 ## Parts
 
-| Part | Made | Interface |
+| Part | Source | Interface |
 | --- | --- | --- |
-| `TDECODE`, the decoding table | Hole | Below |
-| `TSUCC`, the successor decoder | Hole | Below |
-| `TRELOC`, the relocator | Hole | Below |
-| The loader | Engineering | `TDB.COM`'s first record |
-| Run control: filter, breakpoint handler, exits | Engineering | Below |
-| The debug file: load scan, indexes, record cache | Engineering | Below |
-| The listing: rebuilding rules, comments | Engineering | Rules of format.md, held to the host rebuilder |
-| Commands | Engineering | The brief's table |
+| `TDECODE`, the decoding table | `tdb/DECODE.ASM` | Below |
+| `TSUCC`, the successor decoder | `tdb/SUCC.ASM` | Below |
+| `TRELOC`, the relocator | `tdb/RELOC.ASM` | Below |
+| The loader | `tdb/LOADER.ASM` | `TDB.COM`'s start |
+| Run control: filter, breakpoint handler, exits | `tdb/RUN.ASM` | Below |
+| The debug file: load scan, indexes, record cache | `tdb/FILE.ASM`, `tdb/SYMS.ASM` | |
+| The listing: rebuilding rules, comments | `tdb/LIST.ASM`, `tdb/OPER.ASM` | The rebuilding rules of format.md |
+| Commands | `tdb/MAIN.ASM`, `tdb/CMDS.ASM`, `tdb/EXPR.ASM`, `tdb/CON.ASM` | `G T U B L D S X F R Q` |
 
 ## Run control
 
@@ -75,12 +75,7 @@ and of the source parts goes.
   `DJNZ $` and `JR $`, which `TDB` executes itself; `HALT` and an `RST` on
   the breakpoint vector are reported, not taken.
 
-## The holes
-
-The contracts follow Origo's notation. The budgets marked *guess* were
-written before any body existed; the first round's figures replace them
-below, as the method asks: the size and cycles of the landed body, and its
-stack.
+## The three parts' interfaces
 
 ### TDECODE
 
@@ -95,9 +90,6 @@ preserves IX, IY
 clobbers AF, BC, DE, HL, alternate registers not used
 reads   4 bytes from HL, wrapping at FFFFh
 writes  the record only
-size<=  797 bytes, tables included (first round; guess 2,600)
-cycles<= 3,829 for any instruction (first round; guess 4,000)
-stack<= 14 bytes (first round; 16)
 ```
 
 The record:
@@ -134,10 +126,6 @@ exactly those desktop Atom assembles back to the same bytes: no `ED` form of
 encodings, no `LD IXH,n`, no prefix that changes nothing, and `DD CB`
 register-copy forms for the shifts, `RES` and `SET` but not `BIT`.
 
-`@cases include=` every opcode in every prefix group, operand bytes 00, 01,
-7F, 80 and FF and three random sets, at addresses 0100h, 4000h, FFFEh and
-0010h: 14,336 cases, a third of them visible.
-
 ### TSUCC
 
 ```
@@ -148,9 +136,6 @@ in      DE = the 8-byte successor record
 out     the successor record
 preserves IX, IY, the register image
 reads   the record, the image, and the word at the image's SP
-size<=  116 bytes (first round; guess 400)
-cycles<= 624 (first round; guess 1,500)
-stack<= 8 bytes (first round; 16)
 ```
 
 The successor record: +0 the count, 0 to 2; +1 flags, bit 0 a call or
@@ -170,12 +155,6 @@ successor 0; +4 successor 1; +6 the step-over address or 0.
 | jpind | HL, IX or IY from the image |
 | halt | none; flag bit 1 |
 
-`@cases include=` every valid case of TDECODE with two random register
-images each, a third visible. From the round after the first, each case
-also carries a random alternate set and its own offset for the record, the
-output and the image, after the first round's mutants showed that a body
-could lean on their being zero and page-aligned.
-
 ### TRELOC
 
 ```
@@ -187,74 +166,4 @@ requires the source and destination do not overlap
 reads   the source and ceil(BC/8) bitmap bytes; bit 7 of the first byte
         marks the source's first byte
 writes  BC bytes at DE and nothing else
-size<=  31 bytes (first round; 64)
-cycles<= 411,600 for 4,095 bytes (first round; 700,000, a control body's)
-stack<= 0 bytes (first round; 16)
 ```
-
-`@cases include=` lengths 1, 7, 8, 9, 64, 255, 256, 257, 1000, 4095, with
-differences 0, 1, 7Fh, 80h, FFh and one random, 60 cases, a third visible.
-
-### How they are run
-
-[tools/holes/score.mjs](../tools/holes/score.mjs) is the hole driver. It
-assembles a candidate with desktop Atom at `A000h`, calls its entry on a
-bare Z80 from the pinned runtime for each case, and checks every output
-byte, the preserved registers and memory, the size, the stack depth and
-the cycles. It was shown to fail before scoring: a control `TRELOC` passes
-all 60 cases, and the same body with one `ADD` made a `SUB` fails 38; a
-`TSUCC` with one constant changed fails 476 cases, and a `TDECODE` with two
-condition numbers swapped fails 48.
-
-The driver first assembled candidates at `4000h`, which is also one of the
-case addresses, so a case's bytes overwrote the candidate's first four.
-Both decoding generators found this and left four bytes unused at the
-start; the driver now assembles at `A000h`, clear of every case, and every
-candidate was scored again there.
-
-[tools/holes/probe.mjs](../tools/holes/probe.mjs) is the prober: fresh
-random cases outside the scored set, 100,000 for `TDECODE` and 50,000 for
-`TSUCC`, each checked against the second implementation. Its first run
-disagreed with both decoders on two cases, both at addresses whose bytes
-overlap the runner's own stack and halt sentinel at `FFC0h`-`FFF7h`; the
-prober now leaves those addresses out, and finds no disagreement.
-
-The expected outputs come from two implementations: TDECODE's from the host
-decoder, [tools/z80dis.mjs](../tools/z80dis.mjs), and TSUCC's from
-[tools/holes/succ-spec.mjs](../tools/holes/succ-spec.mjs), written from
-the raw opcodes with nothing from the host decoder. The two agree on all
-9,076 valid cases. Every disagreement between a candidate and them goes to
-triage.
-
-Generators A and B each get a bundle: the contract, the visible cases with
-their expected outputs, a runner for those cases, and the notes on Atom's
-syntax. No bundle holds a body. Each works in a directory of its own, and
-what it read is checked afterwards.
-
-### The first round
-
-| Hole | Candidate | Size | Cycles | Stack | Cases | Probed | Landed |
-| --- | --- | ---: | ---: | ---: | --- | --- | --- |
-| `TDECODE` | A | 797 | 3,829 | 14 | 14,336 of 14,336 | 99,072, none differ | yes |
-| `TDECODE` | B | 959 | 3,833 | 12 | 14,336 of 14,336 | 99,065, none differ | |
-| `TSUCC` | A | 116 | 624 | 8 | 18,152 of 18,152 | 49,998, none differ | yes |
-| `TSUCC` | B | 119 | 583 | 4 | 18,152 of 18,152 | 49,998, none differ | |
-| `TRELOC` | A | 31 | 411,600 | 0 | 60 of 60 | | yes |
-| `TRELOC` | B | 40 | 358,197 | 0 | 60 of 60 | | |
-
-The smallest passing candidate lands. Hazards of the landed bodies, inside
-their contracts: `TSUCC` A overwrites BC', DE' and HL', and `TRELOC` A uses
-B' and C' and the undocumented `SLL`; `TDB` reloads the alternate set from
-the register image before each run, and `TRELOC` runs once, in the loader.
-`TDECODE` A's first four bytes are the unused head of a list, laid out for
-the old driver's overlap.
-
-### Anchors and mutation scores
-
-[tools/holes/anchor-succ.mjs](../tools/holes/anchor-succ.mjs) anchors
-`TSUCC`'s reference on the emulator: each case's instruction executed from
-its registers, with conditions forced both ways, must reach a predicted
-successor. [tools/holes/mutate.mjs](../tools/holes/mutate.mjs) gives a body's
-mutation score over the cases, and
-[tools/holes/mutate-js.mjs](../tools/holes/mutate-js.mjs) a host
-reference's over its own anchor.

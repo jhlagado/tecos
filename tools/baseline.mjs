@@ -37,8 +37,16 @@ for (const p of MANIFEST.programs) {
 
 const sources = (p) => {
   if (p.name.startsWith("suite/")) return { [p.entry]: readFileSync(resolve(ROOT, "corpus/suite", p.entry)) };
-  const dir = resolve(ROOT, "corpus", p.name);
-  return Object.fromEntries(readdirSync(dir).map((n) => [n, readFileSync(join(dir, n))]));
+  const out = {};
+  const walk = (dir, rel) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(join(dir, e.name), r);
+      else out[r] = readFileSync(join(dir, e.name));
+    }
+  };
+  walk(resolve(ROOT, "corpus", p.name), "");
+  return out;
 };
 for (const p of MANIFEST.programs) {
   for (const [fmt, want] of Object.entries(p.outputs ?? {})) {

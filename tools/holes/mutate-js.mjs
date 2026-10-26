@@ -55,7 +55,7 @@ if (process.argv[1] && process.argv[1].endsWith("mutate-js.mjs")) {
   const work = mkdtempSync(join(tmpdir(), "thorium-mutjs-"));
   try {
     for (const d of ["tools", "test"]) cpSync(resolve(ROOT, d), join(work, d), { recursive: true });
-    cpSync(resolve(ROOT, "pins.json"), join(work, "pins.json"));
+    for (const f of ["build.json", "study.json"]) cpSync(resolve(ROOT, f), join(work, f));
     cpSync(resolve(ROOT, "package.json"), join(work, "package.json"));
     symlinkSync(resolve(ROOT, "node_modules"), join(work, "node_modules"));
     symlinkSync(resolve(ROOT, "build"), join(work, "build"));
