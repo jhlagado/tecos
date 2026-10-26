@@ -56,6 +56,11 @@ Node 20 or later, git, and two clones beside the build:
 
 The artifacts' SHA-256 are in [build.json](build.json).
 
+Atom comes from the clone only, at the one commit: its sources, patched,
+are `TAS`, and its desktop assembler, extracted unpatched, builds `TAS.COM`
+and `TDB.COM`. Nothing comes from npm; the published `atom-z80` 0.3.7
+cannot assemble `TAS`'s source within its execution budget.
+
 ## Layout
 
 | Path | Holds |
