@@ -434,10 +434,8 @@ vPat6       EQU     $+1                 ; The loader sets the vector here.
     JR   NC,.succs                      ; It is: step into it.
 .over: ; Break at the step-over address.
     LD   HL,(sucRec+6)                  ; PC plus the length.
-    CALL actAdd                         ; Break there.
-    LD   A,(decRec+2)                   ; CALL cc also goes on
-    CP   7                              ; to its second successor?
-    JR   NZ,.run                        ; No.
+    CALL actAdd                         ; Break there,
+    JR   .run                           ; and only there.
 .succs: ; Every successor in the program's memory.
     LD   A,(sucRec)                     ; How many.
     OR   A                              ; None?
