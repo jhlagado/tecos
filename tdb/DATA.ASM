@@ -49,6 +49,7 @@ why:     DS   1                         ; Why it stopped.
 ; Running.
 stopTo:  DS   2                         ; Where a stop goes.
 pDma:    DS   2                         ; The program's DMA address.
+comEnd:  DS   2                         ; Where the COM's last record ends.
 stepSP:  DS   2                         ; The stepper's stack.
 stepIn:  DS   1                         ; Stepping into calls.
 stepN:   DS   2                         ; Steps left.

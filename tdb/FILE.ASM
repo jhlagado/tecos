@@ -40,6 +40,7 @@ ldAll: ; Load everything.
     CALL say                            ; Too big for the TPA left.
     DB   "too big",0                    ; Say so.
 .loaded: ; Its registers.
+    LD   (comEnd),HL                    ; The COM's end, by whole records.
     LD   DE,rImg                        ; Clear the registers, from the
     LD   B,RCLEAR                       ; image to the interrupt flag.
 .clr: ; One byte.
@@ -291,11 +292,22 @@ dfLoad: ; The debug file.
 .nc: ; Next.
     INC  HL                             ; On.
     JR   .sum                           ; Again.
-.summed: ; The same as the header's?
-    LD   HL,(hdSum)                     ; The header's.
+.summed: ; The COM as long as the image, in whole records?
+    LD   HL,(hdEnd)                     ; The image's end
+    LD   BC,127                         ; rounded up
+    ADD  HL,BC                          ; to a record:
+    LD   A,L                            ; 0100h is
+    AND  $80                            ; a record's
+    LD   L,A                            ; start.
+    LD   BC,(comEnd)                    ; The COM's end.
+    OR   A                              ; Compare.
+    SBC  HL,BC                          ; The same?
+    JR   NZ,.stale                      ; No: a stale debug file.
+    LD   HL,(hdSum)                     ; The sum, the same as the header's?
     OR   A                              ; Clear carry.
     SBC  HL,DE                          ; Compare.
     JR   Z,dfScan                       ; Good: scan it.
+.stale: ; The image is not the debug file's.
     PUSH HL                             ; As the header below.
 .bad: ; Not ours, or stale.
     POP  HL                             ; Drop the header.
