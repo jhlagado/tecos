@@ -273,6 +273,57 @@ format, came to 2,657 bytes. These decisions bring it to 1,503 bytes with
 - **Rule 6** rests on the alias bit: among labels with one value and no
   hint, a label that is not an alias prints first.
 
+## Decisions at T3 (2026-10-26)
+
+- **The hole driver assembles candidates at `A000h`.** At `4000h` the
+  driver's own cases at that address overwrote a candidate's first four
+  bytes. Every candidate was scored again at `A000h`, the control and the
+  mutants with it. The prober leaves out case addresses whose bytes would
+  overlap the runner's stack and halt sentinel at `FFC0h`-`FFF7h`.
+- **The smallest passing candidate lands**: `TDECODE` A (797 bytes),
+  `TSUCC` A (116) and `TRELOC` A (31), as they came, the four unused bytes
+  at the head of `TDECODE` A included. The first round's figures replace the
+  guessed budgets in [tdb.md](tdb.md).
+- **Every file record goes through the arena's cache**: the stream, the
+  header and the source parts. The cache is four 128-byte records at the
+  arena's top; a part's records are numbered from `8000h` with the part in
+  bits 14 to 9. There are no record buffers among the variables.
+- **The listing's cursors go forward.** The regions are taken in the
+  stream's order and the stream is read from the block before the address
+  listed, so a program whose `ORG` goes backwards loses the region kinds,
+  hints and comments its listing passes over. No corpus program does this.
+- **Past the image's end the listing decodes code**, as it does with no
+  debug file.
+- **A byte field's hint is looked for among the globals with values
+  `00xx` and `FFxx`**, the byte and the byte as a negative, less the
+  addend, and among the scope's privates by the low byte. Only the privates
+  of the scope in force are read, so a private named outside its scope
+  prints as its value. The listing matches the host rebuilder's in listing
+  mode on every corpus program with a COM ([parity.json](../evidence/t3/parity.json)).
+- **A comment shows** when its part's file is the recorded length up to its
+  first `^Z` and the byte at its offset is `;`. The check is made once per
+  part and kept in the part's length entry: tag 3 unchecked, 4 good, 5 bad.
+  Comments at an address inside a data line print after the line.
+- **`X rr=value` sets register pairs only**: `AF BC DE HL IX IY SP PC`.
+- **`B` lists each breakpoint as a listing line**, with its labels.
+- **`TDB /Vnn` and `TDB /Ahhhh`** choose the breakpoint vector (TH-2) and
+  size the arena. The loader does both, by patching the body's vector bytes
+  and arena words before entering it, so neither costs resident bytes.
+- **The program's DMA address** is kept by the filter from each BDOS
+  function 26 and set again before each run, because `TDB`'s own reads move
+  it. It starts at `0080h`, as the CCP leaves it.
+- **TH-1 is not built.** A command to install the keypad NMI break does not
+  fit in H3's budget beside the rest; it stays open.
+- **A step of a repeating block instruction runs it to its end.** `TSUCC`'s
+  contract says so, after the emulator anchor found `LDIR` and its kind back
+  at their own address after one execution.
+- **The hole cases carry what the contract leaves free**: a random
+  alternate set, random values in the registers a body may use, the
+  record, output and image at an offset of their own, and IY checked as
+  preserved by `TDECODE`. Each was a gap the first mutants survived through.
+- **The stacks**: 80 bytes for the commands, of which 42 were used across
+  every command and the suite, and 16 for the breakpoint handler.
+
 ## Working rules
 
 - Atom and Edit are changed only in Thorium's own clones under `upstream/`.

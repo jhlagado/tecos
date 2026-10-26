@@ -1,0 +1,45 @@
+{
+ "hole": "succ",
+ "file": "build/holes/cand/succ-B.asm",
+ "mutants": 138,
+ "stillborn": 19,
+ "killedByCases": 117,
+ "killedByProbe": 0,
+ "survivors": [
+  {
+   "line": 28,
+   "what": "AND constant 12 to 13",
+   "fate": "survived both: a candidate equivalent"
+  },
+  {
+   "line": 64,
+   "what": "ADD operand A to B",
+   "fate": "survived both: a candidate equivalent"
+  }
+ ],
+ "killers": {
+  "00000000@100": 46,
+  "10000000@100": 37,
+  "10010101@4000": 1,
+  "ddcb0000@100": 1,
+  "ed450000@100": 7,
+  "e9000000@100": 8,
+  "dde90000@100": 1,
+  "10808080@10": 1,
+  "007f7f7f@fffe": 1,
+  "cb000000@100": 3,
+  "00010101@4000": 1,
+  "c3000000@100": 1,
+  "c2000000@100": 1,
+  "18000000@100": 1,
+  "20000000@100": 1,
+  "cd000000@100": 1,
+  "c4000000@100": 1,
+  "c7000000@100": 1,
+  "c9000000@100": 1,
+  "c0000000@100": 1,
+  "76000000@100": 1
+ },
+ "scoreCases": 0.9832,
+ "scoreWithProbe": 0.9832
+}

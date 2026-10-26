@@ -1,0 +1,4 @@
+{"file":"build/holes/cand/decode-A.asm","cases":99072,"disagreements":0,"maxCycles":3829,"first":[]}
+{"file":"build/holes/cand/decode-B.asm","cases":99065,"disagreements":0,"maxCycles":3833,"first":[]}
+{"file":"build/holes/cand/succ-A.asm","cases":49998,"disagreements":0,"maxCycles":624,"first":[]}
+{"file":"build/holes/cand/succ-B.asm","cases":49998,"disagreements":0,"maxCycles":583,"first":[]}

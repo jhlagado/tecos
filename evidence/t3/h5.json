@@ -1,0 +1,401 @@
+{
+ "what": "L addr,20 from CR to prompt, first listing at each place; TDB load from CR to the first prompt, its seven stop lines included",
+ "rows": [
+  {
+   "console": "tms",
+   "case": "edit83, resident",
+   "globals": 717,
+   "loadSeconds": 12.693,
+   "loadBlockReads": 103,
+   "loaded": true,
+   "listings": [
+    {
+     "at": "774",
+     "seconds": 2.138,
+     "cycles": 8551222,
+     "cpuCycles": 865766,
+     "diskCycles": 2479442,
+     "osCycles": 7685456,
+     "blockReads": 7,
+     "characters": 645,
+     "comments": 4
+    },
+    {
+     "at": "10d1",
+     "seconds": 3.114,
+     "cycles": 12457646,
+     "cpuCycles": 1068919,
+     "diskCycles": 5313090,
+     "osCycles": 11388727,
+     "blockReads": 15,
+     "characters": 802,
+     "comments": 6
+    },
+    {
+     "at": "1974",
+     "seconds": 3.127,
+     "cycles": 12509112,
+     "cpuCycles": 1051315,
+     "diskCycles": 5667296,
+     "osCycles": 11457797,
+     "blockReads": 16,
+     "characters": 690,
+     "comments": 5
+    }
+   ],
+   "worstSeconds": 3.127
+  },
+  {
+   "console": "tms",
+   "case": "edit83, paged",
+   "globals": 717,
+   "loadSeconds": 13.347,
+   "loadBlockReads": 110,
+   "loaded": true,
+   "listings": [
+    {
+     "at": "774",
+     "seconds": 3.806,
+     "cycles": 15223799,
+     "cpuCycles": 1002724,
+     "diskCycles": 8855150,
+     "osCycles": 14221075,
+     "blockReads": 25,
+     "characters": 645,
+     "comments": 4
+    },
+    {
+     "at": "10d1",
+     "seconds": 4.678,
+     "cycles": 18710365,
+     "cpuCycles": 1161573,
+     "diskCycles": 11334592,
+     "osCycles": 17548792,
+     "blockReads": 32,
+     "characters": 802,
+     "comments": 6
+    },
+    {
+     "at": "1974",
+     "seconds": 5.89,
+     "cycles": 23559859,
+     "cpuCycles": 1222604,
+     "diskCycles": 16293476,
+     "osCycles": 22337255,
+     "blockReads": 46,
+     "characters": 690,
+     "comments": 5
+    }
+   ],
+   "worstSeconds": 5.89
+  },
+  {
+   "console": "tms",
+   "case": "Atom, paged",
+   "globals": 1167,
+   "loadSeconds": 40.79,
+   "loadBlockReads": 323,
+   "loaded": true,
+   "listings": [
+    {
+     "at": "136a",
+     "seconds": 7.495,
+     "cycles": 29980523,
+     "cpuCycles": 2301896,
+     "diskCycles": 18772918,
+     "osCycles": 27678627,
+     "blockReads": 53,
+     "characters": 1663,
+     "comments": 26
+    },
+    {
+     "at": "2797",
+     "seconds": 9.979,
+     "cycles": 39916189,
+     "cpuCycles": 2856276,
+     "diskCycles": 24794420,
+     "osCycles": 37059913,
+     "blockReads": 70,
+     "characters": 2094,
+     "comments": 31
+    },
+    {
+     "at": "3d48",
+     "seconds": 8.272,
+     "cycles": 33086782,
+     "cpuCycles": 2216068,
+     "diskCycles": 21960772,
+     "osCycles": 30870714,
+     "blockReads": 62,
+     "characters": 1575,
+     "comments": 23
+    }
+   ],
+   "worstSeconds": 9.979
+  },
+  {
+   "console": "glcd",
+   "case": "edit83, resident",
+   "globals": 717,
+   "loadSeconds": 40.333,
+   "loadBlockReads": 103,
+   "loaded": true,
+   "listings": [
+    {
+     "at": "774",
+     "seconds": 21.557,
+     "cycles": 86229505,
+     "cpuCycles": 865766,
+     "diskCycles": 2479442,
+     "osCycles": 85363739,
+     "blockReads": 7,
+     "characters": 645,
+     "comments": 4
+    },
+    {
+     "at": "10d1",
+     "seconds": 26.937,
+     "cycles": 107746144,
+     "cpuCycles": 1068919,
+     "diskCycles": 5313090,
+     "osCycles": 106677225,
+     "blockReads": 15,
+     "characters": 802,
+     "comments": 6
+    },
+    {
+     "at": "1974",
+     "seconds": 23.466,
+     "cycles": 93863884,
+     "cpuCycles": 1051315,
+     "diskCycles": 5667296,
+     "osCycles": 92812569,
+     "blockReads": 16,
+     "characters": 690,
+     "comments": 5
+    }
+   ],
+   "worstSeconds": 26.937
+  },
+  {
+   "console": "glcd",
+   "case": "edit83, paged",
+   "globals": 717,
+   "loadSeconds": 40.98,
+   "loadBlockReads": 110,
+   "loaded": true,
+   "listings": [
+    {
+     "at": "774",
+     "seconds": 23.226,
+     "cycles": 92902082,
+     "cpuCycles": 1002724,
+     "diskCycles": 8855150,
+     "osCycles": 91899358,
+     "blockReads": 25,
+     "characters": 645,
+     "comments": 4
+    },
+    {
+     "at": "10d1",
+     "seconds": 28.5,
+     "cycles": 113998863,
+     "cpuCycles": 1161573,
+     "diskCycles": 11334592,
+     "osCycles": 112837290,
+     "blockReads": 32,
+     "characters": 802,
+     "comments": 6
+    },
+    {
+     "at": "1974",
+     "seconds": 26.229,
+     "cycles": 104914631,
+     "cpuCycles": 1222604,
+     "diskCycles": 16293476,
+     "osCycles": 103692027,
+     "blockReads": 46,
+     "characters": 690,
+     "comments": 5
+    }
+   ],
+   "worstSeconds": 28.5
+  },
+  {
+   "console": "glcd",
+   "case": "Atom, paged",
+   "globals": 1167,
+   "loadSeconds": 46.029,
+   "loadBlockReads": 323,
+   "loaded": true,
+   "listings": [
+    {
+     "at": "136a",
+     "seconds": 52.795,
+     "cycles": 211178215,
+     "cpuCycles": 2301896,
+     "diskCycles": 18772918,
+     "osCycles": 208876319,
+     "blockReads": 53,
+     "characters": 1663,
+     "comments": 26
+    },
+    {
+     "at": "2797",
+     "seconds": 66.092,
+     "cycles": 264366870,
+     "cpuCycles": 2856276,
+     "diskCycles": 24794420,
+     "osCycles": 261510594,
+     "blockReads": 70,
+     "characters": 2094,
+     "comments": 31
+    },
+    {
+     "at": "3d48",
+     "seconds": 51.434,
+     "cycles": 205734072,
+     "cpuCycles": 2216068,
+     "diskCycles": 21960772,
+     "osCycles": 203518004,
+     "blockReads": 62,
+     "characters": 1575,
+     "comments": 23
+    }
+   ],
+   "worstSeconds": 66.092
+  },
+  {
+   "console": "serial",
+   "case": "edit83, resident",
+   "globals": 717,
+   "loadSeconds": 14.753,
+   "loadBlockReads": 103,
+   "loaded": true,
+   "listings": [
+    {
+     "at": "774",
+     "seconds": 2.958,
+     "cycles": 11831649,
+     "cpuCycles": 865766,
+     "diskCycles": 2479442,
+     "osCycles": 10965883,
+     "blockReads": 7,
+     "characters": 645,
+     "comments": 4
+    },
+    {
+     "at": "10d1",
+     "seconds": 4.263,
+     "cycles": 17050020,
+     "cpuCycles": 1068919,
+     "diskCycles": 5313090,
+     "osCycles": 15981101,
+     "blockReads": 15,
+     "characters": 803,
+     "comments": 6
+    },
+    {
+     "at": "1974",
+     "seconds": 3.984,
+     "cycles": 15936073,
+     "cpuCycles": 1051315,
+     "diskCycles": 5667296,
+     "osCycles": 14884758,
+     "blockReads": 16,
+     "characters": 691,
+     "comments": 5
+    }
+   ],
+   "worstSeconds": 4.263
+  },
+  {
+   "console": "serial",
+   "case": "edit83, paged",
+   "globals": 717,
+   "loadSeconds": 15.411,
+   "loadBlockReads": 110,
+   "loaded": true,
+   "listings": [
+    {
+     "at": "774",
+     "seconds": 4.626,
+     "cycles": 18504226,
+     "cpuCycles": 1002724,
+     "diskCycles": 8855150,
+     "osCycles": 17501502,
+     "blockReads": 25,
+     "characters": 645,
+     "comments": 4
+    },
+    {
+     "at": "10d1",
+     "seconds": 5.826,
+     "cycles": 23302739,
+     "cpuCycles": 1161573,
+     "diskCycles": 11334592,
+     "osCycles": 22141166,
+     "blockReads": 32,
+     "characters": 803,
+     "comments": 6
+    },
+    {
+     "at": "1974",
+     "seconds": 6.747,
+     "cycles": 26986820,
+     "cpuCycles": 1222604,
+     "diskCycles": 16293476,
+     "osCycles": 25764216,
+     "blockReads": 46,
+     "characters": 691,
+     "comments": 5
+    }
+   ],
+   "worstSeconds": 6.747
+  },
+  {
+   "console": "serial",
+   "case": "Atom, paged",
+   "globals": 1167,
+   "loadSeconds": 41.214,
+   "loadBlockReads": 323,
+   "loaded": true,
+   "listings": [
+    {
+     "at": "136a",
+     "seconds": 10.868,
+     "cycles": 43473799,
+     "cpuCycles": 2301896,
+     "diskCycles": 18772918,
+     "osCycles": 41171903,
+     "blockReads": 53,
+     "characters": 1664,
+     "comments": 26
+    },
+    {
+     "at": "2797",
+     "seconds": 13.981,
+     "cycles": 55924236,
+     "cpuCycles": 2856276,
+     "diskCycles": 24794420,
+     "osCycles": 53067960,
+     "blockReads": 70,
+     "characters": 2095,
+     "comments": 31
+    },
+    {
+     "at": "3d48",
+     "seconds": 11.384,
+     "cycles": 45534620,
+     "cpuCycles": 2216068,
+     "diskCycles": 21960772,
+     "osCycles": 43318552,
+     "blockReads": 62,
+     "characters": 1576,
+     "comments": 23
+    }
+   ],
+   "worstSeconds": 13.981
+  }
+ ]
+}

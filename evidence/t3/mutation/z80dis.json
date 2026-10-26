@@ -1,0 +1,81 @@
+{
+ "reference": "tools/z80dis.mjs",
+ "check": "--test test/z80dis.test.mjs",
+ "mutants": 314,
+ "killed": 296,
+ "survivors": [
+  {
+   "line": 68,
+   "what": "1 to 2"
+  },
+  {
+   "line": 78,
+   "what": "< to <="
+  },
+  {
+   "line": 93,
+   "what": ">= to >"
+  },
+  {
+   "line": 93,
+   "what": "0 to 1"
+  },
+  {
+   "line": 100,
+   "what": "+ to -"
+  },
+  {
+   "line": 117,
+   "what": "6 to 7"
+  },
+  {
+   "line": 121,
+   "what": "=== to !=="
+  },
+  {
+   "line": 121,
+   "what": "6 to 7"
+  },
+  {
+   "line": 134,
+   "what": "6 to 7"
+  },
+  {
+   "line": 165,
+   "what": "8 to 9"
+  },
+  {
+   "line": 182,
+   "what": "< to <="
+  },
+  {
+   "line": 217,
+   "what": "2 to 3"
+  },
+  {
+   "line": 235,
+   "what": "1 to 2"
+  },
+  {
+   "line": 236,
+   "what": "|| to &&"
+  },
+  {
+   "line": 236,
+   "what": "|| to &&"
+  },
+  {
+   "line": 236,
+   "what": "0xdd to 222"
+  },
+  {
+   "line": 236,
+   "what": "0xfd to 254"
+  },
+  {
+   "line": 236,
+   "what": "0xed to 238"
+  }
+ ],
+ "score": 0.9427
+}

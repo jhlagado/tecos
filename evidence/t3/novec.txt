@@ -1,0 +1,5 @@
+after G: "G" serial tail "10B    LDIR\r\n010D    LD   DE,$0116\r\n0110    LD   C,$09\r\n\r\n>G" video false pc c451
+CR: "\r\r\nNOVEC DONE\r\n\r\r\nTEC-OS 0.1 for TEC-1G\r\nA: SYSTEM     \r\nB: WORK       \r\n\r\nA>" serial tail "\nTEC-OS 0.1 for TEC-1G\r\nA: SYSTEM     \r\nB: WORK       \r\n\r\nA>" video false pc c4bc
+^C: "^C\r\nA>" serial tail "S 0.1 for TEC-1G\r\nA: SYSTEM     \r\nB: WORK       \r\n\r\nA>^C\r\nA>" video false pc c4ba
+DIR: "DIR\r\r\nTDB.COM      NOVEC.COM    X.COM       \r\n3 files, 1002K free\r\nA>" serial tail ".COM      NOVEC.COM    X.COM       \r\n3 files, 1002K free\r\nA>" video false pc c4be
+X: "X\r\r\n\r\nA>" serial tail "  NOVEC.COM    X.COM       \r\n3 files, 1002K free\r\nA>X\r\r\n\r\nA>" video false pc c4ba

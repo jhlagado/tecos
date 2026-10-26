@@ -71,5 +71,15 @@
   "cpmRecipes": {
     "repository": "~/projects/cpm-recipes",
     "commit": "7bdb807326c619eb42e92005f08392af13d50490"
+  },
+  "tdb": {
+    "built": "tools/build-tdb.mjs: desktop Atom at the pinned commit on tdb/, the body at 0200h and 0300h, and tdb/LOADER.ASM",
+    "artifacts": {
+      "TDB.COM": {
+        "bytes": 8763,
+        "sha256": "a373e17e74bee661e97e415ad29e36a8d4426664f7561bb3d4cd18a57c0806e4",
+        "resident": 8181
+      }
+    }
   }
 }

@@ -1,0 +1,290 @@
+{
+ "what": "TAS NAME (COM and DBG) on the TEC-OS machine, the alias scan and the writer timed apart by PC; ATOM's time from H1",
+ "spans": {
+  "scanStart": "51d7",
+  "scanEnd": "520a",
+  "writer": [
+   "5024",
+   "55b0"
+  ]
+ },
+ "rows": [
+  {
+   "program": "atomdemo",
+   "tasSeconds": 10.036,
+   "atomSeconds": 8.817,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.157
+  },
+  {
+   "program": "example",
+   "tasSeconds": 8.436,
+   "atomSeconds": 7.509,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.114
+  },
+  {
+   "program": "hello",
+   "tasSeconds": 8.601,
+   "atomSeconds": 7.675,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.114
+  },
+  {
+   "program": "copy",
+   "tasSeconds": 11.546,
+   "atomSeconds": 10.055,
+   "aliasScanSeconds": 0.009,
+   "aliasScanShare": 0.0008,
+   "writerSeconds": 0.258
+  },
+  {
+   "program": "flip",
+   "tasSeconds": 8.477,
+   "atomSeconds": 7.545,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.118
+  },
+  {
+   "program": "insdel",
+   "tasSeconds": 8.821,
+   "atomSeconds": 7.878,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.129
+  },
+  {
+   "program": "keys",
+   "tasSeconds": 8.831,
+   "atomSeconds": 7.878,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.138
+  },
+  {
+   "program": "natcall",
+   "tasSeconds": 9.454,
+   "atomSeconds": 8.465,
+   "aliasScanSeconds": 0.003,
+   "aliasScanShare": 0.0003,
+   "writerSeconds": 0.171
+  },
+  {
+   "program": "poll",
+   "tasSeconds": 8.419,
+   "atomSeconds": 7.494,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.111
+  },
+  {
+   "program": "probe",
+   "tasSeconds": 24.413,
+   "atomSeconds": 20.49,
+   "aliasScanSeconds": 0.078,
+   "aliasScanShare": 0.0032,
+   "writerSeconds": 0.732
+  },
+  {
+   "program": "punrdr",
+   "tasSeconds": 9.012,
+   "atomSeconds": 8.045,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0002,
+   "writerSeconds": 0.151
+  },
+  {
+   "program": "region",
+   "tasSeconds": 8.523,
+   "atomSeconds": 7.587,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.122
+  },
+  {
+   "program": "term",
+   "tasSeconds": 9.158,
+   "atomSeconds": 8.195,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.148
+  },
+  {
+   "program": "vidmode",
+   "tasSeconds": 9.192,
+   "atomSeconds": 8.228,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.15
+  },
+  {
+   "program": "edit83",
+   "tasSeconds": 227.811,
+   "atomSeconds": 181.046,
+   "aliasScanSeconds": 9.649,
+   "aliasScanShare": 0.0424,
+   "writerSeconds": 8.61
+  },
+  {
+   "program": "suite/SEQ",
+   "tasSeconds": 9.722,
+   "atomSeconds": 8.581,
+   "aliasScanSeconds": 0.002,
+   "aliasScanShare": 0.0002,
+   "writerSeconds": 0.166
+  },
+  {
+   "program": "suite/JUMPS",
+   "tasSeconds": 8.533,
+   "atomSeconds": 7.597,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.122
+  },
+  {
+   "program": "suite/COND",
+   "tasSeconds": 9.781,
+   "atomSeconds": 8.553,
+   "aliasScanSeconds": 0.002,
+   "aliasScanShare": 0.0002,
+   "writerSeconds": 0.164
+  },
+  {
+   "program": "suite/CALLS",
+   "tasSeconds": 9.627,
+   "atomSeconds": 8.486,
+   "aliasScanSeconds": 0.003,
+   "aliasScanShare": 0.0003,
+   "writerSeconds": 0.165
+  },
+  {
+   "program": "suite/RETS",
+   "tasSeconds": 9.152,
+   "atomSeconds": 8.19,
+   "aliasScanSeconds": 0.002,
+   "aliasScanShare": 0.0003,
+   "writerSeconds": 0.145
+  },
+  {
+   "program": "suite/JPIND",
+   "tasSeconds": 8.875,
+   "atomSeconds": 7.925,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.136
+  },
+  {
+   "program": "suite/HALT",
+   "tasSeconds": 8.461,
+   "atomSeconds": 7.532,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.116
+  },
+  {
+   "program": "suite/SELFLOOP",
+   "tasSeconds": 8.675,
+   "atomSeconds": 7.738,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.123
+  },
+  {
+   "program": "suite/EXRET",
+   "tasSeconds": 8.423,
+   "atomSeconds": 7.497,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.113
+  },
+  {
+   "program": "suite/EXJP0",
+   "tasSeconds": 8.431,
+   "atomSeconds": 7.504,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.114
+  },
+  {
+   "program": "suite/EXFN0",
+   "tasSeconds": 8.47,
+   "atomSeconds": 7.54,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.117
+  },
+  {
+   "program": "suite/EXCTLC",
+   "tasSeconds": 8.72,
+   "atomSeconds": 7.777,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.129
+  },
+  {
+   "program": "suite/EXDISK",
+   "tasSeconds": 8.897,
+   "atomSeconds": 7.945,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.137
+  },
+  {
+   "program": "suite/EI",
+   "tasSeconds": 8.512,
+   "atomSeconds": 7.579,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.119
+  },
+  {
+   "program": "suite/SELFMOD",
+   "tasSeconds": 8.757,
+   "atomSeconds": 7.814,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.129
+  },
+  {
+   "program": "suite/STACK2",
+   "tasSeconds": 9.434,
+   "atomSeconds": 8.299,
+   "aliasScanSeconds": 0.003,
+   "aliasScanShare": 0.0003,
+   "writerSeconds": 0.158
+  },
+  {
+   "program": "suite/RST30",
+   "tasSeconds": 9.054,
+   "atomSeconds": 8.09,
+   "aliasScanSeconds": 0.002,
+   "aliasScanShare": 0.0002,
+   "writerSeconds": 0.149
+  },
+  {
+   "program": "suite/OPENARG",
+   "tasSeconds": 9.177,
+   "atomSeconds": 8.14,
+   "aliasScanSeconds": 0.001,
+   "aliasScanShare": 0.0001,
+   "writerSeconds": 0.152
+  },
+  {
+   "program": "suite/NOVEC",
+   "tasSeconds": 8.634,
+   "atomSeconds": 7.702,
+   "aliasScanSeconds": 0,
+   "aliasScanShare": 0,
+   "writerSeconds": 0.119
+  }
+ ],
+ "summary": {
+  "tasSeconds": 540.1,
+  "atomSeconds": 457.4,
+  "aliasScanSeconds": 9.76
+ }
+}

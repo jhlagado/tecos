@@ -1,0 +1,22 @@
+{
+ "hole": "reloc",
+ "file": "tdb/RELOC.ASM",
+ "mutants": 32,
+ "stillborn": 2,
+ "killedByCases": 30,
+ "killedByProbe": 0,
+ "survivors": [],
+ "killers": {
+  "length 1 delta 255": 9,
+  "length 1 delta 0": 10,
+  "length 256 delta 0": 1,
+  "length 257 delta 0": 1,
+  "length 7 delta 1": 2,
+  "length 9 delta 1": 2,
+  "length 1 delta 128": 1,
+  "length 1 delta 1": 1,
+  "length 7 delta 0": 3
+ },
+ "scoreCases": 1,
+ "scoreWithProbe": 1
+}
