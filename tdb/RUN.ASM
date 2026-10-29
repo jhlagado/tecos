@@ -118,11 +118,14 @@ tdbStop: ; Save the rest and stop.
 
 unBoot: ; Restore the warm-boot entry.
     LD   HL,oWboot                      ; Its three bytes.
-    LD   DE,WBOOTE                      ; Back.
+toBoot: ; Copy three bytes from HL over the warm-boot entry.
+    LD   DE,(wbAt)                      ; Back.
 copy3: ; Copy three bytes from HL to DE.
     LD   BC,3                           ; Three.
     LDIR                                ; Copied.
     RET                                 ; Return.
+jpBoot:  DB   $C3                        ; JP tdbBoot, for the warm-boot
+         DW   tdbBoot                    ; entry while the program runs.
 
 ;@ROUTINE
 ; Run the program from rPC with the breakpoints in actList. A stop comes
@@ -139,10 +142,8 @@ vPat8       EQU     $+1                 ; The loader sets the vector here.
     LD   C,26                           ; which TDB's own reads
     CALL bdos                           ; moved.
     CALL bpIn                           ; Write the breakpoints.
-    LD   A,$C3                          ; Point the warm-boot entry at us.
-    LD   (WBOOTE),A                     ; JP
-    LD   HL,tdbBoot                     ; tdbBoot.
-    LD   (WBOOTE+1),HL                  ; Installed.
+    LD   HL,jpBoot                      ; Point the warm-boot entry
+    CALL toBoot                         ; at us.
     LD   HL,(rPC)                       ; Resume at PC
     LD   (resume+1),HL                  ; through a JP set here.
     LD   HL,(rAF2)                      ; The alternate set.

@@ -106,13 +106,8 @@ ldStart: ; From the CCP.
     LD   C,9                            ; and
     JP   $0005                          ; return to the CCP.
 .place: ; The body's place.
-    LD   HL,($0006)                     ; The BDOS entry.
-    LD   A,H                            ; At most
-    CP   $B4                            ; B4xxh:
-    JR   C,.top                         ; below it,
-    LD   H,$B4                          ; or B400h.
-.top: ; The top's page.
-    LD   L,0                            ; Page aligned.
+    LD   HL,($0006)                     ; The BDOS entry's
+    LD   L,0                            ; page, the top.
     LD   DE,BODYLEN+VARLEN              ; The body and its variables
     OR   A                              ; below
     SBC  HL,DE                          ; it,

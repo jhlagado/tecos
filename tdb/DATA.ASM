@@ -13,6 +13,7 @@ arFree:  DS   2                         ; Its first free byte.
 realBd:  DS   2                         ; The real BDOS entry.
 oVector: DS   3                         ; The restart vector as it was.
 oWboot:  DS   3                         ; The warm-boot entry as it was.
+wbAt:    DS   2                         ; Where it is: the word in 0001h.
 
 ; Files.
 nameFcb: DS   12                        ; The program's drive and name.

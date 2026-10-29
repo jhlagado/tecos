@@ -6,7 +6,6 @@
 ; tdbBody to tdbOnce, is then the command line's buffer.
 
 BDOSV       EQU     $0005               ; The program's BDOS entry.
-WBOOTE      EQU     $B503               ; The RAM BIOS table's warm-boot entry.
 VECTOR      EQU     $0030               ; The breakpoint vector, RST 30h.
 RSTOP       EQU     $F7                 ; RST 30h.
 TPA         EQU     $0100               ; Where the program loads.
@@ -44,8 +43,9 @@ vPat2       EQU     $+1                 ; The loader sets the vector here.
     LD   HL,tdbBrk                      ; tdbBrk.
 vPat3       EQU     $+1                 ; The loader sets the vector here.
     LD   (VECTOR+1),HL                  ; Installed.
-    LD   HL,WBOOTE                      ; Keep the warm-boot entry.
-    LD   DE,oWboot                      ; For each stop.
+    LD   HL,($0001)                     ; The RAM BIOS table's warm-boot
+    LD   (wbAt),HL                      ; entry, as 0000h's jump gives it.
+    LD   DE,oWboot                      ; Keep it, for each stop.
     CALL copy3                          ; Copied.
 tdbOnce: ; The buffer ends here, the code that stays starts.
     CALL ldAll                          ; Load the program and its debug file.
