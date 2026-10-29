@@ -1,5 +1,80 @@
 ; Console output and input, through the real BDOS.
 
+;@ROUTINE
+; The listing's window: a line is held in wnBuf and drawn at its row with
+; PUTAT, hardware service 16 through FF0Bh, at its line feed. When PUTAT
+; refuses (status 2: the console is not the video, or the video is
+; claimed), the line goes to the BDOS and so does the rest.
+
+WNLEN       EQU     80                  ; A row's cells.
+HWSVC       EQU     $FF0B               ; TEC-OS's hardware services.
+
+wnPut: ; E is the character.
+    LD   A,E                            ; It.
+    CP   10                             ; A line feed
+    JR   Z,.draw                        ; draws the line.
+    CP   13                             ; A return
+    JR   Z,pcRet                        ; is the row's start already.
+    LD   HL,wnCnt                       ; Held so far.
+    LD   A,(HL)                         ; The count.
+    CP   WNLEN                          ; Past the row?
+    JR   NC,pcRet                       ; Clipped.
+    INC  (HL)                           ; One more.
+    LD   HL,wnBuf                       ; Its place:
+    ADD  A,L                            ; the buffer
+    LD   L,A                            ; plus
+    JR   NC,.in                         ; the
+    INC  H                              ; count.
+.in: ; There.
+    LD   (HL),E                         ; Held.
+    JR   pcRet                          ; Done.
+.draw: ; The line, padded with spaces.
+    LD   HL,wnRow                       ; Its row,
+    LD   D,(HL)                         ; then the next.
+    INC  (HL)                           ; Moved on.
+    LD   HL,wnLeft                      ; One row
+    DEC  (HL)                           ; fewer.
+    LD   E,0                            ; From column 0,
+    LD   B,WNLEN                        ; the row's cells,
+    LD   HL,wnBuf                       ; from the buffer.
+    LD   C,16                           ; PUTAT.
+    PUSH IX                             ; Keep IX
+    PUSH IY                             ; and IY.
+    CALL HWSVC                          ; Drawn.
+    POP  IY                             ; Restore IY
+    POP  IX                             ; and IX.
+    JR   NC,.next                       ; Drawn: the next line.
+    XOR  A                              ; Refused: the BDOS
+    LD   (wnLeft),A                     ; from here on.
+    LD   HL,wnBuf                       ; The line held
+    LD   A,(wnCnt)                      ; so far.
+    LD   B,A                            ; Its count,
+    INC  B                              ; one more for the first
+    JR   .end                           ; test.
+.out: ; One character.
+    LD   A,(HL)                         ; It.
+    INC  HL                             ; Past it.
+    CALL putc                           ; Printed.
+.end: ; Any more?
+    DJNZ .out                           ; Yes.
+    CALL crlf                           ; The line's end.
+.next: ; An empty line.
+    CALL wnClr                          ; Cleared.
+    JR   pcRet                          ; Done.
+
+;@ROUTINE
+; Fill the window's line with spaces, none held.
+
+wnClr: ; Clear.
+    LD   HL,wnBuf                       ; The buffer:
+    LD   (HL),' '                       ; a space,
+    LD   DE,wnBuf+1                     ; then
+    LD   BC,WNLEN-1                     ; the rest
+    LDIR                                ; the same.
+    XOR  A                              ; None
+    LD   (wnCnt),A                      ; held.
+    RET                                 ; Return.
+
 ;@ROUTINE IN A PRESERVES BC,DE,HL
 ; Print the character in A.
 
@@ -8,12 +83,17 @@ putc: ; One character.
     PUSH DE                             ; Keep DE.
     PUSH HL                             ; Keep HL.
     LD   E,A                            ; The character.
+    LD   A,(wnLeft)                     ; Into the listing's window?
+    OR   A                              ; Test.
+    JR   NZ,wnPut                       ; Yes.
     LD   C,2                            ; Console output.
     CALL bdos                           ; Print it.
+pcRet: ; Done.
     POP  HL                             ; Restore HL.
     POP  DE                             ; Restore DE.
     POP  BC                             ; Restore BC.
     RET                                 ; Return.
+
 
 ;@ROUTINE IN C,DE OUT A,HL
 ; Call the real BDOS, keeping IX and IY.

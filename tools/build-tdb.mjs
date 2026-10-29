@@ -52,6 +52,8 @@ export function buildTdb() {
   const a1 = sym(s0, "APAT1") - 0x200;
   const a2 = sym(s0, "APAT2") - 0x200;
   const cacheAt = body.readUInt16LE(a1);
+  // The buffers at the arena's top, below the body, which the loader clears.
+  const artop = parseInt(/^ARTOP\s+=([0-9A-F]{4}) /m.exec(readFileSync(resolve(out, "b0.lst"), "latin1"))[1], 16);
   if (body.readUInt16LE(a2) !== 4096) throw new Error("the arena's size is not at aPat2");
   // The relocation, checked: the body moved by the bitmap to the base the
   // loader chooses below B400h equals the body assembled at that base.
@@ -65,7 +67,7 @@ export function buildTdb() {
   writeFileSync(resolve(out, "BODY.BIN"), body);
   writeFileSync(resolve(out, "BITMAP.BIN"), map);
   writeFileSync(resolve(out, "SIZES.ASM"),
-    `; Written by tools/build-tdb.mjs.\n\nBODYLEN EQU ${bodyLen}\nVARLEN EQU ${varLen}\nMAPLEN EQU ${map.length}\nARENA EQU 4096\nNPATCH EQU ${patches.length}\nAPAT1 EQU ${a1}\nAPAT2 EQU ${a2}\nCACHESZ EQU ${4096 - cacheAt}\n`);
+    `; Written by tools/build-tdb.mjs.\n\nBODYLEN EQU ${bodyLen}\nVARLEN EQU ${varLen}\nMAPLEN EQU ${map.length}\nARENA EQU 4096\nNPATCH EQU ${patches.length}\nAPAT1 EQU ${a1}\nAPAT2 EQU ${a2}\nCACHESZ EQU ${4096 - cacheAt}\nARTOP EQU ${artop}\n`);
   const loader = readFileSync(resolve(ROOT, "tdb/LOADER.ASM"), "latin1") + "\n" + readFileSync(resolve(ROOT, "tdb/RELOC.ASM"), "latin1");
   writeFileSync(resolve(out, "LOADER.ASM"), loader);
   execFileSync(process.execPath, [resolve(ROOT, "build/atom-pinned/bin/atom.mjs"), "LOADER.ASM", "TDB.BIN", "loader.lst"], { cwd: out, stdio: "pipe" });

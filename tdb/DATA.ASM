@@ -3,7 +3,22 @@
 ; loader clears them.
 
 ARENA       EQU     4096                ; The default arena.
-CACHEAT     EQU     ARENA-NCACHE*CSLOT  ; The cache, from the arena's base.
+; Buffers at the arena's top, directly below the body: they hold nothing
+; between commands, so they take arena bytes and no resident ones.
+ARTOP       EQU     12+36+36+NACT*3+17+8+8+20+1+NCMT*4+80
+arHigh      EQU     tdbBody-ARTOP       ; The first of them.
+CACHEAT     EQU     ARENA-NCACHE*CSLOT-ARTOP ; The cache, below them.
+nameFcb     EQU     arHigh              ; The program's drive and name.
+workFcb     EQU     nameFcb+12          ; NAME.COM, then the source parts.
+dbgFcb      EQU     workFcb+36          ; NAME.DBG.
+actList     EQU     dbgFcb+36           ; Address and saved byte each.
+decRec      EQU     actList+NACT*3      ; TDECODE's record.
+sucRec      EQU     decRec+17           ; TSUCC's record.
+fndRec      EQU     sucRec+8            ; A symbol found.
+hTab        EQU     fndRec+8            ; Hints: form, hash, addend.
+cNum        EQU     hTab+20             ; Comments held, just before
+cTab        EQU     cNum+1              ; them: kind, part, offset.
+wnBuf       EQU     cTab+NCMT*4         ; A listing line drawn with PUTAT.
 
 varBase: ; The first variable.
 
@@ -14,11 +29,12 @@ realBd:  DS   2                         ; The real BDOS entry.
 oVector: DS   3                         ; The restart vector as it was.
 oWboot:  DS   3                         ; The warm-boot entry as it was.
 wbAt:    DS   2                         ; Where it is: the word in 0001h.
+wnRows:  DS   1                         ; The listing window's rows; 0, none.
+wnLeft:  DS   1                         ; Its rows left while listing; 0, off.
+wnRow:   DS   1                         ; The next row drawn.
+wnCnt:   DS   1                         ; Characters held for it.
 
 ; Files.
-nameFcb: DS   12                        ; The program's drive and name.
-workFcb: DS   36                        ; NAME.COM, then the source parts.
-dbgFcb:  DS   36                        ; NAME.DBG.
 tailCp:  DS   2                         ; TDB's own command tail, in the arena.
 
 ; The console.
@@ -55,12 +71,9 @@ stepSP:  DS   2                         ; The stepper's stack.
 stepIn:  DS   1                         ; Stepping into calls.
 stepN:   DS   2                         ; Steps left.
 actN:    DS   1                         ; Breakpoints written.
-actList: DS   NACT*3                    ; Address and saved byte each.
 owAt:    DS   2                         ; A breakpoint stored over.
 bpTab:   DS   NBP*2                     ; The permanent breakpoints.
 bpMode:  DS   1                         ; bpWalk keeping or placing.
-decRec:  DS   17                        ; TDECODE's record.
-sucRec:  DS   8                         ; TSUCC's record.
 dumpAt:  DS   2                         ; Where D goes on.
 
 ; The debug file.
@@ -124,7 +137,6 @@ nmAny:   DS   1                         ; Any name printed for it.
 keyBuf:  DS   6                         ; A packed name.
 scVal:   DS   2                         ; The scope whose privates are held,
 scBase:  DS   2                         ; Where.
-fndRec:  DS   8                         ; A symbol found.
 hWant:   DS   2                         ; A hint's value.
 hMask:   DS   2                         ; Its mask.
 hHash:   DS   2                         ; Its hash.
@@ -141,9 +153,6 @@ lsReg:   DS   2                         ; The next region.
 lsBlk:   DS   2                         ; The block the stream starts in.
 lsScope: DS   2                         ; The scope.
 lsLim:   DS   2                         ; The room to the next stop.
-hTab:    DS   20                        ; Hints: form, hash, addend.
-cNum:    DS   1                         ; Comments held, just before
-cTab:    DS   NCMT*4                    ; them: kind, part, offset.
 opRec:   DS   4                         ; A data item as an operand.
 opKind:  DS   1                         ; The operand's kind.
 opV:     DS   2                         ; Its value.

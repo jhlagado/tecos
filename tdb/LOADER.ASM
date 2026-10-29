@@ -166,22 +166,31 @@ ldStart: ; From the CCP.
     LD   (HL),D                         ; Kept.
     POP  HL                             ; The base.
     PUSH HL                             ; Kept.
+    LD   DE,-ARTOP                      ; The buffers at the arena's
+    ADD  HL,DE                          ; top, below the body,
+    LD   BC,ARTOP                       ; all of them,
+    CALL .clr                           ; cleared.
+    POP  HL                             ; The base.
+    PUSH HL                             ; Kept.
     LD   DE,BODYLEN                     ; The variables
     ADD  HL,DE                          ; after the body,
     LD   BC,VARLEN                      ; all of them,
-.clr: ; cleared.
-    LD   (HL),0                         ; One.
-    INC  HL                             ; Next.
-    DEC  BC                             ; Counted.
-    LD   A,B                            ; All?
-    OR   C                              ; Test.
-    JR   NZ,.clr                        ; No.
+    CALL .clr                           ; cleared.
     POP  HL                             ; The base: where to go.
     PUSH HL                             ; As a return address.
     LD   DE,(ldArena)                   ; The arena
     OR   A                              ; below
     SBC  HL,DE                          ; it.
     RET                                 ; Into the body.
+
+.clr: ; Clear BC bytes from HL.
+    LD   (HL),0                         ; One.
+    INC  HL                             ; Next.
+    DEC  BC                             ; Counted.
+    LD   A,B                            ; All?
+    OR   C                              ; Test.
+    JR   NZ,.clr                        ; No.
+    RET                                 ; Return.
 
 ldDelta: DB  0                         ; The vector less 30h.
 ldArena: DW  ARENA                     ; The arena's size.

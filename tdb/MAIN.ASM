@@ -43,10 +43,32 @@ vPat2       EQU     $+1                 ; The loader sets the vector here.
     LD   HL,tdbBrk                      ; tdbBrk.
 vPat3       EQU     $+1                 ; The loader sets the vector here.
     LD   (VECTOR+1),HL                  ; Installed.
+    LD   HL,$FF00                       ; PUTAT for the listing's window:
+    LD   DE,tnaSig                      ; TEC-OS's table, "TNA"
+    LD   B,4                            ; with ABI major 2,
+.sig: ; One byte.
+    LD   A,(DE)                         ; Expected.
+    CP   (HL)                           ; The same?
+    JR   NZ,.noWin                      ; No: the BDOS only.
+    INC  HL                             ; Next.
+    INC  DE                             ; Next.
+    DJNZ .sig                           ; All four.
+    LD   HL,($FF09)                     ; The console's columns, then
+    LD   A,(HL)                         ; rows: no columns,
+    OR   A                              ; the serial
+    JR   Z,.noWin                       ; console.
+    INC  HL                             ; The rows less two: rows 1 up,
+    LD   A,(HL)                         ; the prompt's own line feed
+    SUB  2                              ; scrolling the screen once.
+    JR   C,.noWin                       ; Too few.
+    LD   (wnRows),A                     ; Kept.
+.noWin: ; The warm-boot entry.
     LD   HL,($0001)                     ; The RAM BIOS table's warm-boot
     LD   (wbAt),HL                      ; entry, as 0000h's jump gives it.
     LD   DE,oWboot                      ; Keep it, for each stop.
     CALL copy3                          ; Copied.
+    JR   tdbOnce                        ; Over the signature.
+tnaSig:  DB   "TNA",2                    ; TEC-OS's table, ABI major 2.
 tdbOnce: ; The buffer ends here, the code that stays starts.
     CALL ldAll                          ; Load the program and its debug file.
     CALL showStop                       ; Show where it stands.

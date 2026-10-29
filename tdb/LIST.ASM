@@ -42,12 +42,25 @@ listN: ; List.
     LD   (lsAt),HL                      ; From here.
     LD   A,B                            ; The count.
     LD   (lsN),A                        ; Kept.
+    LD   A,(wnRows)                     ; A window, with PUTAT:
+    LD   (wnLeft),A                     ; its rows,
+    LD   A,1                            ; from row 1.
+    LD   (wnRow),A                      ; Kept.
+    CALL wnClr                          ; The line empty.
     CALL lsSeek                         ; The cursors.
 .line: ; One statement.
     CALL lsLine                         ; Listed.
     LD   HL,lsN                         ; Counted.
     DEC  (HL)                           ; One fewer.
     JR   NZ,.line                       ; More.
+.blank: ; The window's rows left, blank.
+    LD   A,(wnLeft)                     ; Any?
+    OR   A                              ; Test.
+    JR   Z,.done                        ; No.
+    LD   A,10                           ; An empty line.
+    CALL putc                           ; Drawn.
+    JR   .blank                         ; On.
+.done: ; Where the next L goes on.
     LD   HL,(lsAt)                      ; Where the next L goes on.
     LD   (lsNext),HL                    ; Kept.
     RET                                 ; Done.
