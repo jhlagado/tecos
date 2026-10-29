@@ -358,7 +358,16 @@ dfScan: ; Build the indexes.
     ADD  HL,DE                          ; five.
     EX   DE,HL                          ; DE the table's size.
     LD   HL,(arFree)                    ; From the arena's free start.
-    LD   (blkTab),HL                    ; The block table.
+    LD   (blkTab),HL                    ; The block table,
+    ADD  HL,DE                          ; to its end,
+    PUSH DE                             ; which must
+    LD   DE,(downPtr)                   ; not pass the
+    EX   DE,HL                          ; downward list,
+    OR   A                              ; the globals'
+    SBC  HL,DE                          ; index, the cache.
+    POP  DE                             ; The size.
+    JP   C,arFull                       ; A small arena: no room.
+    LD   HL,(blkTab)                    ; From its start.
     PUSH DE                             ; Keep its size.
 .mark: ; Every entry unset: FFh bytes, so that a block
     LD   A,D                            ; no entry starts in
