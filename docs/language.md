@@ -11,9 +11,11 @@ A>TAS NAME OUT.TYP    NAME.ASM to OUT.TYP and NAME.DBG
 ```
 
 A type of `DRV` makes a driver for TEC-OS; any type but `COM` and `DRV` makes a
-flat image. The debug file takes the source's name. Output and debug file are
-built under work names, `NAME.$$$` and `NAME.$$D`, and renamed at the end. A
-failed build leaves earlier outputs in place and no work file.
+flat image. An output of type `DBG` is refused, since the debug file would take
+its place. The debug file goes on the source's drive under the source's name.
+Output and debug file are built under work names, `NAME.$$$` and `NAME.$$D`, and
+renamed at the end. A failed build leaves earlier outputs in place and no work
+file.
 
 ## What is not accepted
 
@@ -38,7 +40,7 @@ In a driver, any address arithmetic the relocation can't follow is refused:
 - `%IF` takes any known expression, an `EQU` or a label, true when not zero, with
   an optional `==` between two expressions. `%ELSE` and `%ENDIF` balance per file,
   as in Atom. There is no `>`: `%IF N` says what `%IF N > 0` would for a count.
-- Files over 65,535 bytes, and more than 255 files.
+- Files over 65,535 bytes.
 - Expressions as deep as the stack holds; strings a little longer once escapes are
   counted; a bare CR inside a comment.
 
@@ -53,6 +55,8 @@ column can differ.
 | Image | To the top of memory: 65,279 bytes from `0100h` |
 | Symbols and pending references | 2,780 symbols alone on the full TPA |
 | Includes | 9 files deep |
+| Source files | 255 in a build; the 256th is refused |
+| Lines | 65,535 in a file; past that the debug file's line numbers wrap |
 | A line's code | About 256 bytes, in a line starting late in the source window |
 
 Symbols come down from the top of the TPA and the image goes up from the code.
