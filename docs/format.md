@@ -77,7 +77,7 @@ region or the end of the image. Bytes before the first region are kind 1.
 | `k` | Kind |
 | ---: | --- |
 | 0 | code |
-| 1 | bytes: `DB` items, `DS` with a fill |
+| 1 | bytes: `DB` items, `DS` with a fill, `ALIGN` padding |
 | 2 | words: `DW` items |
 | 3 | text: the strings of `DB`, `CSTR`, `PSTR` and `ISTR` with their terminators and length bytes |
 
