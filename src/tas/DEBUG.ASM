@@ -171,12 +171,11 @@ DBGSTMT:
 ; NIBBLE tests the step DE: A is its value if it is from 1 to 15, otherwise 0.
 NIBBLE:	LD	A,D		; A high byte puts it out of reach,
 	OR	A
-	LD	A,0		; LD leaves the flags: NZ still means too far.
-	RET	NZ
+	JR	NZ,.far
 	LD	A,E		; as does a low byte above 15.
 	CP	16		; 16 and above do not fit.
 	RET	C
-	XOR	A		; Zero steps and long ones both give 0.
+.far:	XOR	A		; Zero steps and long ones both give 0.
 	RET
 
 ; DBGSYM adds an 8-byte symbol record for the record at HL, its name packed in
