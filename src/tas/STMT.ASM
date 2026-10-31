@@ -85,7 +85,7 @@ DOLABEL:
 	JR	Z,DOEQU
 	PUSH	HL		; HL is kept over the definition.
 	LD	A,(PRIVF)
-	OR	A		; Non-zero: private.
+	OR	A		; Non-zero: a private label.
 	JR	NZ,.private	; A private label stays in its scope.
 	CALL	CLOSESC
 	LD	A,1		; Private labels are legal from now on.

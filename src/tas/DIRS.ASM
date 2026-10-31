@@ -167,7 +167,7 @@ MODU16:	LD	A,16
 .sub:	OR	A
 	SBC	HL,BC		; Subtract: the bit past 16 said it fits.
 .next:	DEC	A
-	JR	NZ,.loop	; Sixteen rounds.
+	JR	NZ,.loop	; Sixteen rounds of the division.
 	RET
 
 ; ABSQ takes a value's kind in A. A driver build refuses anything but absolute;
@@ -213,7 +213,7 @@ DODB:
 	LD	HL,(PTR)
 	INC	HL
 	LD	(PTR),HL	; The cursor passes the byte.
-.next:	POP	HL		; HL again.
+.next:	POP	HL		; The source pointer again.
 .more:	CALL	SKIPB		; The next byte after the item.
 	CP	','		; A comma means another item must follow.
 	JP	NZ,STMTEND	; No comma: the statement ends.
@@ -222,7 +222,7 @@ DODB:
 
 ; DODW emits a list of words, little-endian. No strings; a forward value leaves
 ; two zero bytes and a pending reference.
-DODW:	CALL	EXPR		; Each value.
+DODW:	CALL	EXPR		; Each value of the list in turn.
 	LD	A,2		; Kind 2 for the debug file: words.
 	CALL	DBGITEM
 	PUSH	HL

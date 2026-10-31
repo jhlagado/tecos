@@ -95,7 +95,7 @@ GETLONG:
 	INC	C		; On to the fixed length.
 	JR	.pad
 .end:	EX	AF,AF'		; The hash comes back from A'.
-	LD	(HASHV),A	; Kept for LOOKUP.
+	LD	(HASHV),A	; LOOKUP reads the hash from here.
 	LD	A,LONGNM	; Every long name has this length.
 	LD	(NAMLEN),A
 	LD	A,(NAMBUF)	; Bit 7 keeps it from any short name.

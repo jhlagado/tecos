@@ -57,14 +57,14 @@ DOINS:	LD	(FORMP),DE	; Kept while the operands are parsed.
 	CALL	HALTQ		; Carry if the form is refused.
 	JR	C,.nofit	; LD (HL),(HL) would be HALT's opcode.
 .cand:	LD	A,(IXP)		; Most instructions have no index register,
-	OR	A		; No prefix: Z.
+	OR	A		; Z means no prefix to step over.
 	JR	Z,ENCODE	; so the form is taken at once.
 	CALL	IXFORM		; Some forms have no IX version.
 	JR	NC,ENCODE	; No carry: this form is taken.
 .nofit:	INC	HL		; Step to the next form.
 	INC	HL
 	INC	HL
-	POP	BC		; The count.
+	POP	BC		; The table's candidate count.
 	DJNZ	.form		; Each form in turn.
 	JP	ERFORM		; All forms tried: the operands are invalid.
 
@@ -89,7 +89,7 @@ IXPAIR:	LD	A,B
 	INC	HL		; HL at the code.
 	CP	K_R8
 	JR	NZ,.rr		; Only byte operands qualify here.
-	LD	A,(HL)		; Its code.
+	LD	A,(HL)		; The register's code.
 	CP	6		; (HL) cannot pair with an index register.
 	JP	Z,ERFORM
 	RET			; Any other register is fine.
@@ -159,13 +159,13 @@ ENCODE:	POP	BC		; Drop the form count: this form is taken.
 	LD	D,A
 	LD	A,(K2)
 	LD	E,C		; Now the second code.
-	CALL	PLACE		; Places it.
+	CALL	PLACE		; The second code goes in the opcode.
 	OR	D
 	LD	D,A		; D is the whole opcode.
 	LD	HL,(PTR)	; Emission starts at the cursor.
 	LD	A,(IXP)
 	OR	A		; The index prefix comes first of all.
-	JR	Z,.nopfx	; No prefix.
+	JR	Z,.nopfx	; A plain instruction skips the prefix.
 	LD	(HL),A
 	INC	HL		; Past the prefix.
 .nopfx:	BIT	7,B		; Bit 7 of the first class byte means CB.
@@ -209,13 +209,13 @@ PLACE:	LD	H,A
 	AND	3
 	CP	2		; Places 0 and 1 need no shift.
 	LD	A,H		; Keeps the carry of the compare.
-	RET	C		; Carry: unshifted.
+	RET	C		; Carry: this code goes in unshifted.
 	ADD	A,A		; Three shifts for bits 3-5.
 	ADD	A,A
 	ADD	A,A		; Three shifts: bits 3-5.
 	BIT	5,E		; Bit 5 still says whether it is place 3.
 	RET	Z		; Z: place 2, done.
-	ADD	A,A		; Bits 4-5.
+	ADD	A,A		; Shifted to bits 4-5.
 	RET
 
 ; DISP emits the displacement of an indexed operand at the cursor, known or
@@ -233,7 +233,7 @@ DISP:	LD	A,(IXP)
 	LD	IX,OP2
 	CALL	.isidx
 	RET	NZ		; INC IX and the like: a pair, no byte.
-.got:	LD	DE,(PTR)	; The field.
+.got:	LD	DE,(PTR)	; DE is where the operand byte lands.
 	BIT	7,(IX+OVK)	; Bit 7 of the kind: a forward displacement.
 	JR	NZ,.fwd		; Forward: a pending entry.
 	LD	L,(IX+OVAL)
@@ -268,9 +268,9 @@ DISP:	LD	A,(IXP)
 	LD	A,(IX+OIXP)
 	OR	A
 	JR	Z,.not		; No prefix: a plain register.
-	CP	A		; Z.
+	CP	A		; Sets Z: the index matches.
 	RET
-.not:	OR	1		; NZ.
+.not:	OR	1		; Clears Z: a plain register.
 	RET
 
 ; ADV1 moves the cursor past a one-byte field.
@@ -290,9 +290,9 @@ IMMED:	AND	$1F
 	CP	C_E-C_N
 	JR	Z,RELFLD	; C_E is a relative target.
 	DEC	A		; C_NN and C_MNN are words, next after C_N;
-	JR	Z,.word		; 1: C_NN.
+	JR	Z,.word		; Class 1 is C_NN.
 	DEC	A		; what is left, C_N and C_PN, are bytes.
-	JR	Z,.word		; 2: C_MNN.
+	JR	Z,.word		; Class 2 is C_MNN.
 	BIT	7,(IX+OVK)	; Forward values wait in a pending reference.
 	JR	NZ,.bfwd	; Forward: a pending entry.
 	LD	A,(IX+OVAL)	; FITS has already seen that it fits.
@@ -310,7 +310,7 @@ IMMED:	AND	$1F
 	JR	ADV1		; The cursor passes the byte.
 .word:	BIT	7,(IX+OVK)	; A word field.
 	JR	NZ,.wfwd	; Forward: a pending entry.
-	LD	A,(IX+OVAL)	; Little-endian.
+	LD	A,(IX+OVAL)	; The low byte first, as the Z80 reads it.
 	LD	(DE),A
 	INC	DE
 	LD	A,(IX+OVAL+1)
@@ -391,6 +391,6 @@ PENDOP:	PUSH	AF
 	POP	AF
 	LD	L,(IX+OSYM)
 	LD	H,(IX+OSYM+1)	; The symbol the field waits on.
-	LD	C,(IX+OVAL)	; The addend.
+	LD	C,(IX+OVAL)	; The addend, added when the symbol is known.
 	LD	B,(IX+OCOL)	; Where that symbol stands on its line.
 	JP	PENDH		; PENDH queues it.

@@ -74,12 +74,12 @@ FITHL:	LD	A,(IX+OIXP)	; An index pair has a prefix.
 	JR	NZ,NOFIT	; Only a register pair qualifies.
 	LD	A,(IX+OCODE)
 	CP	2		; HL has pair code 2.
-	JR	NZ,NOFIT	; Not HL.
+	JR	NZ,NOFIT	; Any other pair cannot be used here.
 	JR	FITOK0
 
 ; FITRRP accepts the pairs of PUSH and POP: BC, DE, HL, IX, IY and AF.
 FITRRP:	LD	A,(IX+OKND)
-	CP	K_AF		; AF first.
+	CP	K_AF		; AF is taken before the pairs.
 	JR	Z,.af		; AF sits where SP would be, code 3.
 	CP	K_RR
 	JR	NZ,NOFIT	; Only a register pair qualifies.
@@ -101,7 +101,7 @@ FITCC:	LD	A,(IX+OKND)
 	JR	NZ,NOFIT	; Not a register either.
 	LD	A,(IX+OCODE)
 	DEC	A		; Register C's code is 1.
-	JR	NZ,NOFIT	; Not C.
+	JR	NZ,NOFIT	; Any other register is no condition.
 	LD	A,3		; Condition C's code in the opcode.
 	OR	A
 	RET
@@ -123,10 +123,10 @@ FITMHL:	LD	A,(IX+OKND)
 	JR	NZ,NOFIT
 	LD	A,(IX+OCODE)
 	CP	6		; (HL) or an indexed form of it.
-	JR	NZ,NOFIT	; Not (HL).
+	JR	NZ,NOFIT	; Any other register cannot be indexed.
 	LD	A,(IX+OIXP)	; Is it indexed?
 	OR	A
-	JR	Z,FITOK0	; Plain (HL).
+	JR	Z,FITOK0	; No index: plain (HL) fits as it is.
 	LD	A,(IX+OBARE)	; OBARE marks the form with no displacement.
 	OR	A
 	JR	Z,NOFIT		; (IX+d) is refused for JP.
@@ -193,7 +193,7 @@ KNOWNN:	LD	A,(IX+OKND)
 	JR	NZ,.no		; Not a value this field can take.
 	LD	A,(IX+OVAL+1)
 	OR	A
-	JR	NZ,.no		; Above 255.
+	JR	NZ,.no		; A high byte means above 255.
 	LD	A,(IX+OVAL)
 	OR	A		; No carry: A is the value.
 	RET
