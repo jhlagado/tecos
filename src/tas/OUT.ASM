@@ -10,13 +10,8 @@ OUTPUT:	LD	A,(DRVMODE)
 	CALL	DBGGLOB		; The debug file ends now.
 	LD	HL,OUTFCB+9	; Only type COM has the 0100h rule.
 	LD	DE,TXTCOM
-	LD	B,3		; Three bytes of type to compare.
-.typ:	LD	A,(DE)
-	CP	(HL)
-	JR	NZ,.span	; Any difference: not a COM.
-	INC	HL
-	INC	DE
-	DJNZ	.typ
+	CALL	TYPEQ		; NZ: not a COM.
+	JR	NZ,.span
 	LD	HL,(IMGBASE)	; The address of the image's first byte.
 	LD	DE,(DELTA)
 	OR	A
@@ -51,10 +46,10 @@ OUTMK:	LD	HL,OUTFCB	; The output's drive and name, with type $$$.
 	LDIR
 	LD	DE,TMPFCB	; A stale work file would block the make.
 	LD	C,FBDEL
-	CALL	BDOS
+	CALL	WBDOS		; From a slide, IX and IY are in use.
 	LD	DE,TMPFCB
 	LD	C,FBMAKE	; A fresh, empty work file.
-	CALL	BDOS
+	CALL	WBDOS
 	INC	A		; FFh: no directory entry free.
 	JP	Z,ERDISK
 

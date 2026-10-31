@@ -151,7 +151,8 @@ NEWNAME:
 	INC	HL
 	LD	A,(NPARTS)	; Parts are numbered as they are met.
 	LD	(HL),A
-	INC	A
+	INC	A		; The 256th file does not fit the part byte.
+	JP	Z,ERINC2
 	LD	(NPARTS),A
 	INC	HL
 	EX	DE,HL		; DE at the record's name.

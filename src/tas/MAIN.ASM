@@ -66,20 +66,16 @@ START:	LD	HL,BSS0		; All workspace above the code starts at zero,
 .dflt:	LD	HL,OUTFCB+9	; An output with no type is a .COM.
 	LD	DE,TXTCOM
 	CALL	DEFTYPE		; Blank becomes COM.
+	LD	HL,OUTFCB+9	; A debug file's type would overwrite the output.
+	LD	DE,TXTDBG
+	CALL	TYPEQ
+	JP	Z,ERUSE
 	LD	HL,OUTFCB+9	; The type DRV alone selects a driver build.
 	LD	DE,TXTDRV
-	LD	B,3		; Three bytes of type compared.
-.drv:	LD	A,(DE)
-	CP	(HL)
-	JR	NZ,.mode	; Different: an ordinary output.
-	INC	HL
-	INC	DE
-	DJNZ	.drv
-	DEC	B		; All three matched: B goes from 0 to FFh.
-.mode:	LD	A,B		; Turn B into DRVMODE: FFh for a driver,
-	INC	A
-	SUB	1		; 0 for anything else, through the carry of
-	SBC	A,A		; the subtraction from a zero A.
+	CALL	TYPEQ		; B is 0 only if all three bytes matched.
+	LD	A,B		; Only a B of 0 borrows, making DRVMODE FFh.
+	SUB	1
+	SBC	A,A		; A driver: FFh. Anything else: 0.
 	LD	(DRVMODE),A
 	LD	HL,FRAMES+1	; Record the root file for error messages.
 	CALL	NEWNAME		; HL is the file's record.
@@ -106,6 +102,17 @@ DEFTYPE:
 	LD	BC,3
 	LDIR			; Three bytes of type copied.
 	RET
+; TYPEQ compares the three-byte type at HL with the one at DE. Returns Z if they
+; are the same, then with B of 0. Changes A, B, DE and HL.
+TYPEQ:	LD	B,3		; Three bytes of type to compare.
+.next:	LD	A,(DE)
+	CP	(HL)
+	RET	NZ		; The first difference settles it.
+	INC	HL
+	INC	DE
+	DJNZ	.next		; The flags still hold the last compare's Z.
+	RET
+
 TXTASM:	DB	"ASM"
 TXTCOM:	DB	"COM"
 TXTDRV:	DB	"DRV"

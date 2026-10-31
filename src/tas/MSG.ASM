@@ -17,7 +17,7 @@ MSGFIND:
 ; By number, as ERR.ASM's entries have them; bit 7 ends each.
 MSGS:
 ; 1: ERUSE
-	DB	"usage: PROTO NAME [OUT.TYP",']'+$80
+	DB	"usage: TAS NAME [OUT.TYP",']'+$80
 ; 2: ERBEG
 	DB	"expected a label, instruction or directiv",'e'+$80
 ; 3: ERUNK
