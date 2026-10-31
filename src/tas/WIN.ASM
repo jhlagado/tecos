@@ -1,4 +1,4 @@
-; The sliding image window. While the arena has room nothing here runs. When
+; The sliding image window. While the arena has room no record moves. When
 ; the heap meets the image, every whole record below a kept tail goes to the
 ; work file, the tail moves down, and addresses move with DELTA. A field below
 ; the window is patched in the file, through the free memory above the cursor:

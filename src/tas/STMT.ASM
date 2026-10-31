@@ -132,7 +132,7 @@ STMTEND:
 ; else moves on to the next line.
 LINEEND:
 	LD	A,(HL)		; The byte the line stopped at.
-	CP	EOFCH		; Text never passes the end-of-file byte.
+	CP	EOFCH		; Statements stop there; comments pass.
 	JP	Z,EOFHOOK	; This file is finished.
 	CALL	EOLNEXT		; Past the line ending.
 	JP	NEWLINE		; The next line.
@@ -195,7 +195,7 @@ SKIPLN:	LD	A,LF		; CPIR looks for the line feed.
 	CPIR			; The window's sentinel always stops it.
 	LD	A,H		; HL is one past the byte found.
 	CP	WNLIMH		; The sentinel is on the window's last page.
-	RET	C		; Below that it was a real line feed.
+	RET	C		; Below it, a line feed, or EOFF is set.
 	PUSH	HL
 	DEC	HL		; HL at the byte CPIR found.
 	LD	DE,(WEND)	; The sentinel's address.

@@ -311,8 +311,8 @@ IMMED:	AND	$1F		; The class.
 .word:	BIT	7,(IX+OVK)	; Bit 7 of the kind: a forward value.
 	JR	NZ,.wfwd	; A forward value waits in a pending entry.
 	LD	A,(IX+OVAL)	; The low byte first, as the Z80 reads it.
-	LD	(DE),A		; The high byte follows.
-	INC	DE
+	LD	(DE),A
+	INC	DE		; The high byte follows.
 	LD	A,(IX+OVAL+1)
 	LD	(DE),A
 	DEC	DE		; DE back at the field for a driver's mark.

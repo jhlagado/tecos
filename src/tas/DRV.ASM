@@ -217,8 +217,8 @@ DRVFIN:	LD	HL,(DELTA)	; A driver is assembled at 0100h.
 	JR	NC,.nextb	; No carry: not marked, next byte.
 	PUSH	HL
 	LD	DE,IMAGE
-	ADD	HL,DE
-	DEC	(HL)
+	ADD	HL,DE		; HL at the marked byte in the image.
+	DEC	(HL)		; 1 less: assembled at 0100h, for page 0.
 	POP	HL		; HL is the offset again.
 	LD	DE,(DRVLAST)	; The gap from the last marked byte.
 	LD	(DRVLAST),HL	; This byte is the new last.

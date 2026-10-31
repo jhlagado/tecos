@@ -34,8 +34,9 @@ The image is the output from its first address to its end, reserved bytes
 included. A reader sums the image it holds and refuses a file whose sum differs.
 
 For a `.DRV` the image is the assembled 0100h image, not the file. The sum and end
-are taken before the driver's last step, so the header's bytes at offsets 2, 4, 6,
-10 and 15 are as the source left them, no byte has been relocated, and the
+are taken before the driver's last step, so the header's fields at offsets 2 (a
+byte, changed only if there is a `DEPS` label) and 4, 6, 10 and 15 (words) are as
+the source left them, no byte has been relocated, and the
 dependency entries after `DEPS` are included. A reader checks a `.DRV` against
 this sum only by rebuilding that image.
 
@@ -127,14 +128,16 @@ files were first opened, part 0 the root. A name carries no drive. There are at
 most 255 parts, and the 256th file is refused. Written once, after the last
 statement.
 
-**Part lengths.** Written as each source file ends. For a file with no `^Z` in
-it, or one whose text ends at its first `^Z`, this is the length up to that `^Z`.
-Otherwise it is an upper bound: the records read, less what lies after the first
-`^Z` in the last source window read. So it reads high in two cases: a `^Z` inside
-a comment in an earlier window, and a last line that is a comment with no line
-ending, running through the `^Z` padding to the end of a window; there it is the
-whole number of records. A reader that finds a file of another length treats that
-part's lines as stale, so these cases read as stale and no worse.
+**Part lengths.** Written as each source file ends: the records read, less what
+lies after the first `^Z` in the last source window read. A file with no `^Z`, or
+one padded with `^Z` after a final line ending, gets its text's length. It reads
+high in two cases: a `^Z` inside a comment in an earlier window, and a last line
+that is a comment with no line ending, running through the padding to the end of
+a window, which gives the whole number of records. A `^Z` inside a comment doesn't
+end assembly, so with one in the last window the length is short of the file's
+text and statements can follow past it. A reader that finds a file of another
+length treats that part's lines as stale, so all of these read as stale and no
+worse.
 
 **End.** Zeros pad the stream to a record boundary and the globals start there.
 Zeros pad them to a record boundary, and the header record follows.
