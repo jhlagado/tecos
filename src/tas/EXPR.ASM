@@ -316,16 +316,16 @@ PRIMARY:
 	LD	C,A
 	RET
 .sym:	POP	HL		; Drop the source saved at the compare.
-	JP	SYMVAL
+	JR	SYMVAL
 .paren:	INC	HL		; HL moves inside the bracket.
 	CALL	EVAL0
-	JP	CLOSEP
+	JR	CLOSEP
 .priv:	INC	HL		; HL moves to the name itself.
 	CALL	NAMEQ		; The name after the period must start well.
 	LD	A,1
 	LD	(PRIVF),A	; Tell LOOKUP this is private.
 	CALL	GETNAME
-	JP	SYMVAL
+	JR	SYMVAL
 .dollar:
 	INC	HL		; $ alone is the cursor; followed by a name's
 	LD	D,HIGH(CLS)	; Is a name's character next?

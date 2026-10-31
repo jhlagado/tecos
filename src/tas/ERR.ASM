@@ -178,7 +178,7 @@ PRCOLON:
 	CALL	.dig
 	LD	A,L		; What remains is the units.
 	ADD	A,'0'
-	JP	PRCH
+	JR	PRCH
 .dig:	LD	A,'0'-1		; Count how many DE fit in HL,
 .sub:	INC	A		; going one too far,
 	OR	A

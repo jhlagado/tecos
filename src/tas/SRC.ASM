@@ -149,6 +149,11 @@ NEWNAME:
 	INC	HL
 	LD	(HL),1		; State 1: this file is open.
 	INC	HL
+	LD	A,(NPARTS)	; Parts are numbered as they are met.
+	LD	(HL),A
+	INC	A
+	LD	(NPARTS),A
+	INC	HL
 	EX	DE,HL		; DE at the record's name.
 	POP	HL
 	LD	BC,11
@@ -266,6 +271,7 @@ PUSHFILE:
 ; frame comes back: its window is read again from the record holding its next
 ; line, and assembly goes on there.
 FILEEND:
+	CALL	DBGLEN		; The debug file records its length.
 	LD	HL,(CURNAME)
 	INC	HL		; HL at the record's state.
 	INC	HL

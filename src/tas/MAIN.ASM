@@ -92,7 +92,8 @@ START:	LD	HL,BSS0		; All workspace above the code starts at zero,
 	LD	HL,FRAMES	; Frame 0 is the root file; read its window.
 	LD	(CURF),HL
 	CALL	OPENSRC
-	JP	NEWLINE		; And so to the statement loop.
+	CALL	DBGOPEN		; The debug file starts alongside.
+	JR	NEWLINE		; And so to the statement loop.
 
 ; DEFTYPE gives a three-byte type field a default if it is blank.
 ; Takes HL at the field and DE at the default. Leaves a given type alone.

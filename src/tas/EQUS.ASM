@@ -39,9 +39,8 @@ RNAME	EQU	5		; The name, upper case.
 FLDEF	EQU	$80		; Defined.
 FLNEG	EQU	$40		; Value is negative.
 FLKIND	EQU	$30		; The value's kind, in bits 4-5.
-FLPRIV	EQU	$08		; A private name.
+FLPRIV	EQU	$08		; Undefined: private. Defined: a label.
 FLLEN	EQU	$07		; The name's length less one.
-FLNAME	EQU	FLPRIV+FLLEN	; What a name's search compares.
 NAMEMAX	EQU	8		; The longest name.
 LONGNM	EQU	17		; The longest in %DEFINE and %IF.
 PRIVSZ	EQU	RNAME+NAMEMAX	; A private block.
@@ -61,8 +60,9 @@ PENDSZ	EQU	11		; A pending block.
 
 NNEXT	EQU	0		; The next file.
 NSTATE	EQU	2		; 1 open, 2 finished.
-NNAME	EQU	3		; Name and type, 11 bytes.
-NAMESZ	EQU	14		; A name record.
+NPART	EQU	3		; Its part number in the debug file.
+NNAME	EQU	4		; Name and type, 11 bytes.
+NAMESZ	EQU	15		; A name record.
 
 ; A frame of the include stack.
 
@@ -172,6 +172,8 @@ C_IM0	EQU	28		; IM 0.
 C_IM1	EQU	29		; IM 1.
 C_IM2	EQU	30		; IM 2.
 
+DBGBUF	EQU	$0080		; The debug stream's record: CP/M's own buffer.
+SBINCNT	EQU	16		; Lists in the sort of the globals.
 DHLEN	EQU	25		; A driver's header.
 DEPLEN	EQU	9		; A dependency.
 HASHMSK	EQU	127		; Buckets less one.

@@ -9,6 +9,7 @@
 ; A type of DRV makes a driver. Any type but COM and DRV is a flat image.
 
 %INCLUDE "EQUS.ASM"
+%INCLUDE "DATA.ASM"
 %INCLUDE "MAIN.ASM"
 %INCLUDE "STMT.ASM"
 %INCLUDE "DIRS.ASM"
@@ -22,9 +23,14 @@
 %INCLUDE "SRC.ASM"
 %INCLUDE "OUT.ASM"
 %INCLUDE "DRV.ASM"
+%INCLUDE "DEBUG.ASM"
 %INCLUDE "ERR.ASM"
 %INCLUDE "COND.ASM"
 %INCLUDE "MSG.ASM"
 %INCLUDE "WIN.ASM"
 %INCLUDE "TABLE.ASM"
-%INCLUDE "DATA.ASM"
+
+; The workspace's addresses are known from the first line, so that this source
+; costs no pending references for them. A negative size here is an error, which
+; says the code has reached BSS0 and BSS0 must move up a page.
+	DS	(BSS0-$)>>15

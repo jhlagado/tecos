@@ -38,11 +38,9 @@ ALLOC:	LD	HL,(HEAPLO)	; The heap's low end moves down by BC.
 ; through the hash index, and makes a record if it is new. Returns HL at the
 ; record and A its flags.
 LOOKUP:	LD	A,(NAMLEN)	; The key is the length less one, as a record
-	DEC	A		; stores it; every long name has the key 15.
-	CP	15
-	JR	C,.key
-	LD	A,15
-.key:	LD	C,A
+	DEC	A		; stores it. A long name's first byte has
+	AND	FLLEN		; bit 7, so its key needs no meaning.
+	LD	C,A
 	LD	A,(PRIVF)	; A private name uses its own list.
 	OR	A
 	JR	NZ,LOOKP
@@ -60,7 +58,7 @@ LOOKUP:	LD	A,(NAMLEN)	; The key is the length less one, as a record
 	JR	Z,.new
 	CALL	NAMEEQ		; Z: this record is the name.
 	JR	NZ,.walk
-	JP	RECFLAG		; The caller wants the flags.
+	JR	RECFLAG		; The caller wants the flags.
 .new:	LD	A,(NAMLEN)	; A record is the fixed part and the name.
 	ADD	A,RNAME
 	LD	B,0		; B is 0: BC is the record's size.
@@ -87,14 +85,11 @@ LOOKUP:	LD	A,(NAMLEN)	; The key is the length less one, as a record
 LOOKP:	LD	A,(SCOPE)
 	OR	A
 	JP	Z,ERSCOP	; No global label yet: refused.
-	LD	A,C		; The private bit is part of the record's key.
-	OR	FLPRIV
-	LD	C,A
 	LD	HL,(PRIVH)	; HL walks the scope's private list.
 .walk:	LD	A,H
 	OR	L		; A zero link ends the list.
 	JR	Z,.new
-	CALL	NAMEEQ		; NAMEEQ compares with the private key in C.
+	CALL	NAMEEQ		; Compares length, then characters.
 	JR	Z,RECFLAG
 	LD	A,(HL)
 	INC	HL		; On to the next private record.
@@ -119,6 +114,9 @@ LOOKP:	LD	A,(SCOPE)
 	LD	DE,(PUNDEF)	; It stays undefined until DEFINE sees it.
 	INC	DE
 	LD	(PUNDEF),DE
+	LD	A,C		; Its flags mark it private until then.
+	OR	FLPRIV
+	LD	C,A
 
 ; RECFILL fills a new record at HL with key C: an empty pending chain and the
 ; name from NAMBUF. Goes on to return its flags.
@@ -156,7 +154,7 @@ NAMEEQ:	PUSH	HL
 	LD	DE,RFLAG
 	ADD	HL,DE
 	LD	A,(HL)
-	AND	FLNAME		; Name bits only: defined and kind are ignored.
+	AND	FLLEN		; Name bits only: the rest change.
 	CP	C
 	JR	NZ,.out		; Different length or key: no match.
 	LD	A,(NAMLEN)
@@ -172,13 +170,14 @@ NAMEEQ:	PUSH	HL
 .out:	POP	HL		; Z or NZ survives the POP.
 	RET
 
-; DEFINE gives the record at HL the value DE, top byte C, kind B, and patches
-; every field waiting on it. Defining a name twice is an error. A private name
-; leaves the undefined count.
+; DEFINE gives the record at HL the value DE, top byte C, and patches every
+; field waiting on it. B is the kind, with bit 7 set for a label. Defining a
+; name twice is an error. A private name leaves the undefined count.
 DEFINE:	LD	(DEFV),DE	; PATCH reads these for every pending entry.
 	LD	A,C
 	LD	(DEFX),A
 	LD	A,B
+	AND	3		; Bit 7 of B is not the kind: it marks a label.
 	LD	(DEFK),A
 	LD	DE,RFLAG	; HL moves to the flags.
 	ADD	HL,DE
@@ -191,13 +190,17 @@ DEFINE:	LD	(DEFV),DE	; PATCH reads these for every pending entry.
 	DEC	DE
 	LD	(PUNDEF),DE
 .global:
+	AND	~FLPRIV&255	; From here bit 3 will mean a label.
 	OR	FLDEF		; Defined, from now on.
 	INC	C		; A nonzero top byte means a negative value.
 	DEC	C		; C is 0 or FFh, the value's top byte.
 	JR	Z,.pos
 	OR	FLNEG
-.pos:	LD	E,A
-	LD	A,B		; The kind goes in bits 4-5.
+.pos:	BIT	7,B		; DOLABEL sets this; an equate does not.
+	JR	Z,.equ
+	OR	FLPRIV
+.equ:	LD	E,A
+	LD	A,(DEFK)	; The kind goes in bits 4-5.
 	RLCA
 	RLCA			; Four rotates put the kind in bits 4-5.
 	RLCA
@@ -384,6 +387,7 @@ CLOSESC:
 	LD	A,H		; An empty scope has nothing to free.
 	OR	L
 	RET	Z
+	CALL	DBGPRIV		; The debug file gets the scope's symbols.
 	LD	DE,(VFREE)	; Splice the whole list onto the free list:
 	LD	HL,(PRIVT)	; the scope's first block is the list's tail.
 	LD	(HL),E
@@ -405,7 +409,7 @@ FINISH:	LD	HL,(PUNDEF)
 	LD	HL,(PRIVH)
 .pw:	CALL	RECFLAG		; PUNDEF says there is one: find it.
 	BIT	7,A
-	JP	Z,ERUNDEF	; Report this one at its first reference.
+	JR	Z,ERUNDEF	; Report this one at its first reference.
 	LD	A,(HL)
 	INC	HL
 	LD	H,(HL)
@@ -444,7 +448,7 @@ FINISH:	LD	HL,(PUNDEF)
 	LD	HL,(BUCKET)
 	LD	A,H
 	OR	L
-	JP	Z,OUTHOOK	; No undefined symbol: the output is next.
+	JP	Z,SEAL		; No undefined symbol: the output is next.
 
 ; ERUNDEF reports the undefined symbol at HL, at its first reference: chains
 ; grow at the head, so that is the chain's last entry.

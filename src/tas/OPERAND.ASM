@@ -97,7 +97,7 @@ INDIR:	LD	B,A		; B keeps the word's value.
 	JP	NZ,EREXPR
 .dsp:	CALL	EXPR		; Starts on the sign.
 	LD	A,K_R8		; Still a byte operand.
-	JP	SETVAL		; The record now holds the value.
+	JR	SETVAL		; The record now holds the value.
 .bare:	LD	(IX+OBARE),1	; Only JP (IX) cares that it was bare.
 	XOR	A		; Displacement of zero.
 	LD	(IX+OVAL),A
