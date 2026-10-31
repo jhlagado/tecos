@@ -45,8 +45,8 @@ FILLW:	LD	HL,WTOP-RECLEN	; A record fits if it can start by here.
 	JR	FILLW
 .eof:	LD	A,1
 	LD	(EOFF),A	; FILLW's callers learn this from EOFF.
-.end:	EX	DE,HL		; The sentinels follow the data, even in the
-	LD	(WEND),HL	; two bytes reserved past the window's top.
+.end:	EX	DE,HL		; The sentinels follow the data.
+	LD	(WEND),HL	; Two bytes past the window's top are theirs.
 	LD	(HL),LF
 	INC	HL
 	LD	(HL),EOFCH	; The end-of-text byte, one past the line feed.
@@ -83,11 +83,11 @@ REFILL:	LD	A,(EOFF)
 INCNAME:
 	LD	D,H
 	LD	E,L
-.slash:	LD	A,(HL)		; Scan to the closing quote, DE following the
-	CP	'"'		; character after each slash.
-	JR	Z,.base		; Stop at the closing quote,
+.slash:	LD	A,(HL)		; Scan to the closing quote.
+	CP	'"'		; DE follows the character after each slash.
+	JR	Z,.base		; Stop at the closing quote.
 	CP	' '
-	JR	C,.base		; or at the line's end.
+	JR	C,.base		; Or stop at the line's end.
 	INC	HL
 	CP	'/'		; A slash: the name restarts after it.
 	JR	NZ,.slash
@@ -118,7 +118,7 @@ INCNAME:
 	CP	' '		; Blank first character: no name.
 	JP	Z,ERINCL
 	RET
-.part:	PUSH	DE		; returning A, the byte that stopped it.
+.part:	PUSH	DE		; DE waits while the class is read.
 	LD	D,HIGH(CLS)	; Class of this byte.
 	LD	E,(HL)
 	LD	A,(DE)
@@ -205,10 +205,10 @@ PUSHFILE:
 	INC	A
 	LD	(DEPTH),A	; One level deeper.
 	LD	IX,(CURF)	; Fill in the parent's frame.
-	LD	HL,(WEND)	; The bytes of the window after the next line
-	LD	DE,(SRCP)	; lie in the file past the place to resume.
+	LD	HL,(WEND)	; The window's end.
+	LD	DE,(SRCP)	; The place to resume.
 	OR	A
-	SBC	HL,DE		; Bytes after the line.
+	SBC	HL,DE		; Bytes in the window past that place.
 	LD	DE,RECLEN-1	; Round them up to whole records.
 	ADD	HL,DE
 	ADD	HL,HL		; Bit 7 moves into H: H is the record count.
@@ -222,9 +222,9 @@ PUSHFILE:
 	LD	(IX+FRECS),L	; The first record that holds the next line.
 	LD	(IX+FRECS+1),H
 	POP	DE		; DE is the count of records again.
-	LD	A,E		; The offset is (records*128 - bytes), kept
-	RRCA			; to seven bits by the end, so only the
-	AND	$80		; low bytes matter, and the records' bit 0.
+	LD	A,E		; The offset is records*128 less those bytes.
+	RRCA			; Only seven bits are wanted.
+	AND	$80		; So bit 0 of the records and the low bytes do.
 	LD	E,A
 	LD	A,(SRCP)	; The low byte of the next line's address.
 	LD	HL,WEND
@@ -238,9 +238,9 @@ PUSHFILE:
 	LD	HL,(LINENO)
 	LD	(IX+FLINE),L	; The parent's line, to resume counting.
 	LD	(IX+FLINE+1),H
-	LD	A,(IFBASE)	; Conditions: this file's base goes with it,
+	LD	A,(IFBASE)	; The parent's condition base is kept.
 	LD	(IX+FIFB),A
-	LD	A,(IFLEVEL)	; and the new file starts from what is open.
+	LD	A,(IFLEVEL)	; The new file's base is what is open now.
 	LD	(IFBASE),A
 	LD	DE,FRAMESZ
 	ADD	IX,DE		; IX is the new frame.
@@ -259,8 +259,8 @@ PUSHFILE:
 	DJNZ	.clr
 	LD	HL,INCFCB+1
 	CALL	NEWNAME		; Remember this file for once-only checks.
-	PUSH	HL		; It becomes current only once it has opened,
-	CALL	OPENSRC		; so that an error names the line with %INCLUDE.
+	PUSH	HL		; It becomes current once it has opened.
+	CALL	OPENSRC		; An error there names the %INCLUDE line.
 	EX	(SP),HL
 	LD	(CURNAME),HL	; The current file, for messages and pending.
 	LD	HL,0
@@ -300,9 +300,9 @@ FILEEND:
 	LD	(IX+33),L	; Random read of that record, to place the file.
 	LD	(IX+34),H
 	LD	(IX+35),0	; The third byte of the record number.
-	LD	DE,WBUF		; Its data lands in the window and is read
-	LD	C,FBDMA		; again below, as CP/M's sequential read
-	CALL	BDOS		; starts with the record just read at random.
+	LD	DE,WBUF		; The random read lands in the window.
+	LD	C,FBDMA		; It places the file, and is read again below.
+	CALL	BDOS		; CP/M reads that record again sequentially.
 	LD	DE,(CURF)
 	LD	C,FBRAND
 	CALL	BDOS

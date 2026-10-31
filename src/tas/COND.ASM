@@ -14,11 +14,11 @@ PCTOTH:
 	DEC	A
 	JP	Z,DOIF		; Number 2 is %IF.
 	DEC	A
-	JP	Z,DOELSE	; 3 in the word list.
+	JP	Z,DOELSE	; Number 3 is %ELSE.
 	DEC	A
-	JP	NZ,ERDIR	; Number 4 is %ENDIF, and 0 or more refused.
+	JP	NZ,ERDIR	; Any number but 4 is no directive here.
 	CALL	CLOSEIF
-	JP	STMTEND		; Only a comment may follow %ENDIF.
+	JP	STMTEND		; Only a comment may follow.
 PPWORDS:
 	DB	"DEFINE",0,"IF",0,"ELSE",0,"ENDIF",0,0
 
@@ -87,8 +87,8 @@ GETLONG:
 	LD	A,(DE)		; One more name character is too many.
 	OR	A		; An eighteenth character is too long.
 	JP	NZ,ERLONG
-.pad:	LD	A,C		; Zero fill to the fixed length, so that one
-	CP	LOW(NAMEND)	; compare covers every long name.
+.pad:	LD	A,C		; C is the fill's place in NAMBUF.
+	CP	LOW(NAMEND)	; Every long name is zero-filled to one length.
 	JR	Z,.end
 	XOR	A
 	LD	(BC),A
@@ -132,11 +132,11 @@ DOIF:	LD	A,1		; A name in the expression may be long.
 	PUSH	DE		; The first value waits on the stack.
 	PUSH	BC
 	CALL	EXPRCON		; The second must be known too.
-	LD	A,C		; Compare all 24 bits: the top bytes first,
+	LD	A,C		; The top bytes are compared first.
 	POP	BC
 	XOR	C		; Different top bytes leave A non-zero.
 	LD	C,A
-	EX	(SP),HL		; and the low words by subtraction.
+	EX	(SP),HL		; The low words are compared by subtraction.
 	OR	A
 	SBC	HL,DE		; Compare the low words.
 	LD	A,H
@@ -174,9 +174,9 @@ DOIF:	LD	A,1		; A name in the expression may be long.
 SKIP:	LD	C,A		; C is held on the stack across REFILL.
 	XOR	A		; IFSKIP counts nested conditions.
 	LD	(IFSKIP),A
-.line:	LD	A,H		; The window has to slide here as it does in
-	CP	WNLIMH		; NEWLINE; C survives REFILL on the stack.
-	PUSH	BC
+.line:	LD	A,H		; A line late in the window moves it on.
+	CP	WNLIMH		; The same test as NEWLINE's.
+	PUSH	BC		; C survives REFILL on the stack.
 	CALL	NC,REFILL
 	POP	BC
 	LD	(LINEP),HL
@@ -184,7 +184,7 @@ SKIP:	LD	C,A		; C is held on the stack across REFILL.
 	INC	DE		; LINENO counts this skipped line.
 	LD	(LINENO),DE
 	CALL	SKIPB
-	LD	(ERRP),HL	; An error in this line points at its first word.
+	LD	(ERRP),HL	; Errors point at this line's first word.
 	CP	EOFCH		; EOFCH here means no %ENDIF was found.
 	JP	Z,ERCOND
 	CP	'%'
@@ -197,7 +197,7 @@ SKIP:	LD	C,A		; C is held on the stack across REFILL.
 	POP	BC
 	SUB	2		; Words: 2 is IF, 3 ELSE, 4 ENDIF.
 	JR	Z,.deeper
-	DEC	A		; 3 in the word list.
+	DEC	A		; Number 3 is %ELSE.
 	JR	Z,.else
 	DEC	A		; Number 4 is %ENDIF.
 	JR	NZ,.pass

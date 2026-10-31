@@ -5,9 +5,9 @@
 ; under the BDOS and the heap under the stack, builds the class table, takes
 ; the source and output names from the command line, and starts the first file.
 ; Nothing is returned: control passes to NEWLINE and ends in the CCP.
-START:	LD	HL,BSS0		; All workspace above the code starts at zero,
+START:	LD	HL,BSS0		; The fixed workspace starts at zero.
 	LD	DE,BSS0+1	; LDIR ripples the zero up the block.
-	LD	BC,BSSLEN-1	; so most variables need no setting here.
+	LD	BC,BSSLEN-1	; So most variables need no setting here.
 	LD	(HL),0
 	LDIR			; HEAPLO is set after this, or it would go.
 	LD	HL,(TPATOP)	; The BDOS entry is the top of usable memory.
@@ -15,14 +15,14 @@ START:	LD	HL,BSS0		; All workspace above the code starts at zero,
 	LD	BC,0-STACKSZ	; The heap starts below the stack's reserve.
 	ADD	HL,BC
 	LD	(HEAPLO),HL	; Symbols and pending references start here.
-	LD	BC,64		; Expressions may use the stack down to here,
-	ADD	HL,BC		; 64 bytes clear of the heap for BDOS calls.
+	LD	BC,64		; Expressions may use the stack down to here.
+	ADD	HL,BC		; That is 64 bytes clear, for BDOS calls.
 	LD	(STKLIM),HL	; GUARD compares the stack with this.
 	LD	HL,CLSINIT	; Each range of bytes that can be in a name.
-.cls:	LD	E,(HL)		; A first byte of 255 ends the list, so test
-	INC	E		; it by incrementing, which leaves E restored
+.cls:	LD	E,(HL)		; The range's first byte.
+	INC	E		; A first byte of 255 ends the list.
 	JR	Z,.args
-	DEC	E		; for the normal path.
+	DEC	E		; E is that first byte again.
 	INC	HL		; B is the count byte.
 	LD	B,(HL)		; B counts the range, C folds it to its class.
 	INC	HL
@@ -35,8 +35,8 @@ START:	LD	HL,BSS0		; All workspace above the code starts at zero,
 	INC	E
 	DJNZ	.fill
 	JR	.cls		; The next range.
-.args:	LD	HL,FCB1		; Drive, name and type of the source go into
-	LD	DE,FRAMES	; the first include frame, which is its FCB.
+.args:	LD	HL,FCB1		; The source's drive, name and type.
+	LD	DE,FRAMES	; Frame 0 is the root's FCB.
 	LD	BC,12
 	LDIR			; Twelve bytes are copied.
 	LD	A,(FRAMES+1)	; No name on the command line: say how to run.
@@ -45,19 +45,19 @@ START:	LD	HL,BSS0		; All workspace above the code starts at zero,
 	LD	HL,FRAMES+9	; A source with no type is taken as .ASM.
 	LD	DE,TXTASM
 	CALL	DEFTYPE		; Default if no type was given.
-	LD	A,(FCB2+1)	; With a second name, that is the output;
+	LD	A,(FCB2+1)	; Is there a second name on the line?
 	CP	' '
-	LD	HL,FCB1		; otherwise the output is named for the source.
+	LD	HL,FCB1		; Without one the output has the source's name.
 	JR	Z,.outn
-	LD	HL,FCB2		; HL is the second name's FCB.
+	LD	HL,FCB2		; With one the output takes that name.
 .outn:	LD	DE,OUTFCB
 	LD	BC,9
 	LDIR			; Drive and eight bytes of name.
-	LD	DE,OUTFCB+9	; Its type comes from the second name, if any,
+	LD	DE,OUTFCB+9	; The output's type comes next.
 	LD	A,(FCB2+1)
 	CP	' '
 	JR	NZ,.typ		; A second name has its own type.
-	LD	A,' '		; and a blank type is filled in below.
+	LD	A,' '		; No second name: blank, for DEFTYPE below.
 	LD	(DE),A
 	JR	.dflt
 .typ:	LD	HL,FCB2+9	; The second name's type.
@@ -66,7 +66,7 @@ START:	LD	HL,BSS0		; All workspace above the code starts at zero,
 .dflt:	LD	HL,OUTFCB+9	; An output with no type is a .COM.
 	LD	DE,TXTCOM
 	CALL	DEFTYPE		; Blank becomes COM.
-	LD	HL,OUTFCB+9	; A debug file's type would overwrite the output.
+	LD	HL,OUTFCB+9	; A DBG output would be lost to NAME.DBG.
 	LD	DE,TXTDBG
 	CALL	TYPEQ
 	JP	Z,ERUSE
@@ -80,10 +80,10 @@ START:	LD	HL,BSS0		; All workspace above the code starts at zero,
 	LD	HL,FRAMES+1	; Record the root file for error messages.
 	CALL	NEWNAME		; HL is the file's record.
 	LD	(CURNAME),HL
-	LD	HL,IMAGE	; The image starts straight after the workspace
+	LD	HL,IMAGE	; The image starts after the workspace.
 	LD	(PTR),HL
-	LD	(IMGBASE),HL	; and the first byte will be at address 0100h,
-	LD	HL,IMGD100	; as a CP/M program's is, until an ORG says.
+	LD	(IMGBASE),HL	; The window starts there too.
+	LD	HL,IMGD100	; The first byte is at 0100h until an ORG.
 	LD	(DELTA),HL
 	LD	HL,FRAMES	; Frame 0 is the root file; read its window.
 	LD	(CURF),HL
@@ -119,6 +119,6 @@ TXTDRV:	DB	"DRV"
 CLSINIT:
 	DB	'0',10,0	; Name characters: first byte, count, fold.
 	DB	'A',26,0
-	DB	'a',26,0-32	; Lower case folds to upper, so names are
-	DB	'_',1,0		; compared without regard to case.
+	DB	'a',26,0-32	; Lower case folds to upper.
+	DB	'_',1,0		; Names compare without regard to case.
 	DB	255

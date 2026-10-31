@@ -24,8 +24,8 @@ DBGOPEN:
 	JP	Z,ERDISK
 	LD	HL,DBGBUF	; An empty buffer.
 	LD	(DBGP),HL
-	LD	A,$FF		; No region yet, and no part: the first
-	LD	(DBGKIND),A	; byte starts one of each.
+	LD	A,$FF		; FFh is no kind and no part yet.
+	LD	(DBGKIND),A	; The first byte will start a region.
 	LD	(DBGPART),A
 	POP	HL		; The caller's place in the source.
 	RET
@@ -47,7 +47,7 @@ DBGPUT:	PUSH	HL
 	OR	A
 	POP	HL
 	RET	NZ
-	PUSH	HL		; All registers survive the write.
+	PUSH	HL		; The caller's registers wait over the write.
 	PUSH	DE
 	PUSH	BC
 	LD	DE,DBGBUF
@@ -62,7 +62,7 @@ DBGPUT:	PUSH	HL
 	LD	HL,(DBGRECS)	; Counted, for the header.
 	INC	HL
 	LD	(DBGRECS),HL
-	POP	BC		; The caller's registers come back.
+	POP	BC		; The caller's registers are unchanged.
 	POP	DE
 	POP	HL
 	RET
@@ -85,7 +85,7 @@ DBGTAG:	PUSH	AF		; The tag waits for the zero.
 ; new kind, or a break in the addresses, starts a region, and the first bytes of
 ; a line start a statement. Keeps BC, DE and HL.
 DBGITEM:
-	PUSH	HL		; The caller's registers are saved.
+	PUSH	HL
 	PUSH	DE
 	PUSH	BC
 	LD	HL,DBGKIND
@@ -105,7 +105,7 @@ DBGITEM:
 	INC	A		; Now it will have.
 	LD	(DBGDONE),A
 	CALL	DBGSTMT
-.out:	POP	BC		; Each saved register comes back.
+.out:	POP	BC		; The caller's registers are unchanged.
 	POP	DE
 	POP	HL
 	RET
@@ -169,11 +169,11 @@ DBGSTMT:
 	JP	DBGWORD
 
 ; NIBBLE tests the step DE: A is its value if it is from 1 to 15, otherwise 0.
-NIBBLE:	LD	A,D		; A high byte puts it out of reach,
+NIBBLE:	LD	A,D		; A high byte means a step above 15.
 	OR	A
 	JR	NZ,.far
-	LD	A,E		; as does a low byte above 15.
-	CP	16		; 16 and above do not fit.
+	LD	A,E		; The low byte decides the rest.
+	CP	16		; A step of 1 to 15 is returned as it is.
 	RET	C
 .far:	XOR	A		; Zero steps and long ones both give 0.
 	RET
@@ -196,11 +196,11 @@ DBGSYM:	PUSH	HL
 	AND	FLLEN		; Length less one is held in the flags.
 	INC	A		; Now the true length.
 	LD	B,A
-	LD	C,3		; Three characters in each of two words,
+	LD	C,3		; The first word holds three characters.
 	CALL	.word
-	LD	C,3		; Three more for the second word,
+	LD	C,3		; The second word holds three more.
 	CALL	.word
-	LD	C,2		; and two in the third.
+	LD	C,2		; The third word holds the last two.
 	CALL	.pack
 	LD	A,E		; Its high bits share a byte with the flags.
 	CALL	DBGPUT
@@ -216,25 +216,25 @@ DBGSYM:	PUSH	HL
 	LD	H,(HL)		; Its high byte, in H.
 	LD	L,A
 	CALL	DBGWORD		; Two bytes of value end the record.
-	POP	HL		; The caller's record again.
+	POP	HL
 	RET
-.word:	CALL	.pack		; A word goes straight out.
+.word:	CALL	.pack		; C characters make the word in DE.
 	EX	DE,HL
-	CALL	DBGWORD		; Sent, keeping the name's place in HL.
-	EX	DE,HL		; HL at the name again.
+	CALL	DBGWORD		; The word goes out.
+	EX	DE,HL
 	RET
 .pack:	LD	DE,0		; DE becomes C characters in base 40.
 .char:	PUSH	HL
-	LD	H,D		; Forty times what is there:
-	LD	L,E		; five times,
-	ADD	HL,HL		; Twice, then four times.
+	LD	H,D		; HL starts as the word so far.
+	LD	L,E
+	ADD	HL,HL		; Four times the word.
 	ADD	HL,HL
 	ADD	HL,DE		; Five times: HL plus the old DE.
-	ADD	HL,HL		; then eight times that.
+	ADD	HL,HL		; Forty times, after three more doublings.
 	ADD	HL,HL
 	ADD	HL,HL
 	EX	DE,HL		; DE holds the product.
-	POP	HL		; The place in the name returns.
+	POP	HL
 	XOR	A		; Past the name, the pad is 0.
 	INC	B		; Are any characters left?
 	DEC	B
@@ -242,13 +242,13 @@ DBGSYM:	PUSH	HL
 	DEC	B		; One fewer now.
 	INC	HL		; HL starts at the flags, before the name.
 	LD	A,(HL)
-	SUB	'A'-1		; Letters are 1 to 26,
+	SUB	'A'-1		; Letters become 1 to 26.
 	JR	C,.digit
 	CP	27
 	JR	C,.add
-	LD	A,37		; underscore is 37,
+	LD	A,37		; The underscore is 37.
 	JR	.add
-.digit:	ADD	A,$2B		; and digits 27 to 36.
+.digit:	ADD	A,$2B		; Digits become 27 to 36.
 .add:	ADD	A,E		; In with the word so far.
 	LD	E,A
 	JR	NC,.nc
@@ -268,7 +268,7 @@ DBGPRIV:
 	LD	A,(HL)		; The record's link, low byte.
 	INC	HL
 	LD	H,(HL)		; And its high byte.
-	LD	L,A		; HL at the next record.
+	LD	L,A
 	OR	H		; A zero link ends the scope's list?
 	JR	NZ,.cnt
 	EX	DE,HL
@@ -278,15 +278,16 @@ DBGPRIV:
 	CALL	DBGSYM
 	LD	A,(HL)		; The next private.
 	INC	HL		; Its link, high byte.
-	LD	H,(HL)		; HL at the next record.
+	LD	H,(HL)
 	LD	L,A
 	OR	H		; A zero link ends the group.
 	JR	NZ,.rec
 	RET
 
-; DBGLEN writes a file's length, up to its first ^Z, as the file ends. The ^Z is
-; found afresh in the window, since a comment's search can pass one. Takes the
-; file's place from RECS and the window. Changes all registers.
+; DBGLEN writes a file's length as the file ends: the records read less what
+; lies after the first ^Z in the window still held. A ^Z in an earlier window,
+; or padding a comment ran through, is not seen, and the length reads high.
+; Takes the file's place from RECS and the window. Changes all registers.
 DBGLEN:	LD	A,$60
 	CALL	DBGTAG		; The tag of a part's length.
 	LD	HL,(CURNAME)	; This file's number is in its record.
@@ -301,8 +302,8 @@ DBGLEN:	LD	A,$60
 	CPIR
 	DEC	HL		; HL is at it.
 	EX	DE,HL
-	LD	HL,(WEND)	; The window's bytes past it, or none if
-	OR	A		; that was the sentinel.
+	LD	HL,(WEND)	; The sentinel's address.
+	OR	A
 	SBC	HL,DE		; Bytes from the ^Z to the window's end.
 	JR	NC,.in
 	LD	HL,0
@@ -357,14 +358,14 @@ SEAL:	LD	HL,(PRIVH)	; The last scope's privates, if any.
 .nm:	LD	A,(HL)
 	CALL	DBGPUT
 	INC	HL
-	DJNZ	.nm		; All eleven.
-	POP	HL		; The record's start again.
+	DJNZ	.nm		; The name goes out whole, with its type.
+	POP	HL
 	LD	A,(HL)		; The next file along.
 	INC	HL
-	LD	H,(HL)		; Its high byte.
-	LD	L,A		; HL at the next file.
+	LD	H,(HL)
+	LD	L,A
 	OR	H		; A zero link ends the list.
-	JR	NZ,.part	; Round for the next name.
+	JR	NZ,.part
 	LD	A,$FF		; The end entry.
 	CALL	DBGTAG
 	CALL	DBGPAD		; The globals start on a record.
@@ -372,8 +373,8 @@ SEAL:	LD	HL,(PRIVH)	; The last scope's privates, if any.
 	LD	(DBGGREC),HL
 	CALL	HERE		; The image's end, exclusive.
 	LD	(DBGENDA),DE
-	LD	HL,(PTR)	; Sum what is still in memory; a slide has
-	LD	DE,(IMGBASE)	; summed the rest.
+	LD	HL,(PTR)	; What is still in memory is summed now.
+	LD	DE,(IMGBASE)	; A slide has summed what went before.
 	OR	A
 	SBC	HL,DE		; HL is the bytes the window still holds.
 	LD	B,H		; BC counts them for SUMIMG.
@@ -422,75 +423,75 @@ DBGPAD:	LD	A,(DBGP)	; The buffer's start shows it empty.
 DBGGLOB:
 	LD	HL,HASHT	; Every chain of the hash index.
 	LD	B,HASHMSK+1	; Each bucket is a word.
-.bkt:	PUSH	BC		; The count survives the walk.
+.bkt:	PUSH	BC		; B counts the buckets left.
 	LD	E,(HL)		; DE is the bucket's first record.
 	INC	HL
 	LD	D,(HL)
 	INC	HL
-	PUSH	HL		; The bucket's place survives too.
+	PUSH	HL		; The bucket table's place.
 .rec:	LD	A,D		; A zero link ends the chain.
 	OR	E
 	JR	Z,.next		; On to the next bucket.
 	PUSH	DE
-	LD	HL,RFLAG	; A name never defined stays out of the file,
-	ADD	HL,DE		; as a driver's absent DEPS would be.
+	LD	HL,RFLAG	; The flags and name decide if a record goes.
+	ADD	HL,DE		; HL at the flags byte.
 	LD	A,(HL)
-	CPL			; Bit 7 set now means undefined.
-	INC	HL		; So does a long name, by its first byte.
+	CPL			; Bit 7 of A: never defined, as an absent DEPS.
+	INC	HL		; A long name has bit 7 in its first byte.
 	OR	(HL)
 	POP	HL		; HL is this record.
 	LD	E,(HL)		; The next record, before the link changes.
 	INC	HL
-	LD	D,(HL)		; Its high byte.
+	LD	D,(HL)
 	DEC	HL		; HL at the record's start.
 	OR	A		; The sign flag shows bit 7.
 	JP	M,.rec		; Left out: on to the next record.
 	PUSH	DE
-	LD	DE,(DBGNGL)	; A global counted,
+	LD	DE,(DBGNGL)	; One more global for the header.
 	INC	DE
 	LD	(DBGNGL),DE
-	CALL	BINADD		; and sorted.
-	POP	DE		; The chain goes on from DE.
+	CALL	BINADD		; The record joins the sort.
+	POP	DE		; DE is the chain's next record.
 	JR	.rec
-.next:	POP	HL		; The bucket's place returns.
-	POP	BC		; The bucket count returns.
-	DJNZ	.bkt		; Until no bucket is left.
+.next:	POP	HL
+	POP	BC
+	DJNZ	.bkt		; Every bucket of the hash index.
 	LD	HL,SBINS	; Merge the bins together.
 	LD	DE,0		; An empty list to merge into.
 	LD	B,SBINCNT
-.all:	PUSH	BC		; The count survives the merge.
+.all:	PUSH	BC		; B counts the bins left.
 	LD	C,(HL)		; This bin's list, perhaps empty.
 	INC	HL
 	LD	B,(HL)
 	INC	HL
-	PUSH	HL		; The bin's place survives.
+	PUSH	HL		; The bin table's place.
 	LD	H,B
 	LD	L,C		; HL is that list.
 	CALL	MERGE
 	EX	DE,HL		; DE is the list so far.
-	POP	HL		; The bin's place returns.
-	POP	BC		; The bin count returns.
-	DJNZ	.all		; Every bin in turn.
+	POP	HL
+	POP	BC
+	DJNZ	.all		; Each bin joins the list so far.
 	EX	DE,HL		; HL is the whole list, by value.
 .out:	LD	A,H		; A zero link ends the list.
 	OR	L
 	JR	Z,.head
 	XOR	A		; A global has no private bit.
 	CALL	DBGSYM
-	LD	A,(HL)		; Follow the link.
+	LD	A,(HL)		; The next global, by its link.
 	INC	HL
-	LD	H,(HL)		; Its high byte.
-	LD	L,A		; HL at the next global.
-	JR	.out		; Round for the next.
+	LD	H,(HL)
+	LD	L,A
+	JR	.out
 .head:	CALL	DBGPAD		; The header starts a record of its own.
 	LD	HL,TXTTDBG	; Signature, version 2, flags 0.
 	LD	B,6		; Six bytes in all.
 .sig:	LD	A,(HL)
-	CALL	DBGPUT		; Sent one at a time.
+	CALL	DBGPUT
 	INC	HL
-	DJNZ	.sig		; Round for the next byte.
-	LD	HL,(IMGBASE)	; The image's first address, as OUTPUT
-	LD	DE,(DELTA)	; takes it.
+	DJNZ	.sig
+	LD	HL,(IMGBASE)	; Memory less DELTA is the first address.
+	LD	DE,(DELTA)
 	OR	A
 	SBC	HL,DE		; The window's base less the delta.
 	CALL	DBGWORD		; Header word: first.
@@ -542,17 +543,17 @@ BINADD:	LD	(HL),0		; A list of one.
 	INC	HL		; Both bytes of the head: zero is empty.
 	OR	(HL)
 	JR	Z,.put		; Empty: the carry stops here.
-	LD	A,(HL)		; Fetch it,
-	LD	(HL),0		; emptying the bin.
+	LD	A,(HL)		; The bin's list, high byte.
+	LD	(HL),0		; The bin is emptied as it is read.
 	DEC	HL		; Down to the link's low byte.
 	LD	C,(HL)		; C is its low byte.
 	LD	(HL),0		; And that byte is cleared too.
-	PUSH	HL		; The bin's place survives the merge.
+	PUSH	HL		; The bin's place waits over the merge.
 	LD	H,A		; HL is the bin's list.
 	LD	L,C
 	CALL	MERGE		; Merged with the carry, it is the carry.
 	EX	DE,HL		; DE is the carry.
-	POP	HL		; The bin's place returns.
+	POP	HL
 	INC	HL		; On to the next bin.
 	INC	HL
 	JR	.bin
@@ -572,23 +573,23 @@ MERGE:	LD	BC,MHEAD	; MHEAD acts as a link before the first.
 	LD	A,D
 	OR	E		; A zero head: empty.
 	JR	Z,.link		; So has DE's: both end the same way.
-	PUSH	HL		; Both places survive the compare.
+	PUSH	HL		; Each list's place waits over the compare.
 	PUSH	DE
 	INC	HL		; BC takes the value of HL's first record.
-	INC	HL		; Past the link.
+	INC	HL		; The value follows the link.
 	LD	C,(HL)
 	INC	HL		; Value's low byte, then the high.
 	LD	B,(HL)
 	EX	DE,HL		; HL takes the value of DE's.
 	INC	HL
-	INC	HL		; Past the link.
+	INC	HL		; The value follows the link.
 	LD	A,(HL)
 	INC	HL		; Value's low byte.
 	LD	H,(HL)
 	LD	L,A		; HL is its value.
 	OR	A		; Carry if DE's first is the smaller.
 	SBC	HL,BC
-	POP	DE		; The two heads come back.
+	POP	DE
 	POP	HL
 	JR	NC,.take
 	EX	DE,HL		; The list to take from is always HL.
@@ -596,9 +597,9 @@ MERGE:	LD	BC,MHEAD	; MHEAD acts as a link before the first.
 	LD	(MTAIL),HL	; Its link is where the next one goes.
 	LD	A,(HL)		; HL moves along its list.
 	INC	HL
-	LD	H,(HL)		; Its high byte.
+	LD	H,(HL)
 	LD	L,A		; HL at its next record.
-	JR	.loop		; Round until a list runs out.
+	JR	.loop		; On until a list runs out.
 .deres:	EX	DE,HL		; What is left of the other list.
 .link:	CALL	.tie		; The rest joins the result whole.
 	LD	HL,(MHEAD)	; The whole list.

@@ -68,8 +68,8 @@ OUTREC:	LD	HL,(IMGBASE)	; Start at the first record.
 	OR	A
 	SBC	HL,DE		; Carry: the record passes the end.
 	JR	NC,.full
-	LD	DE,(PTR)	; Then the file's last record is padded with
-	LD	B,L		; zeros: L is the count, negated.
+	LD	DE,(PTR)	; The end of the data.
+	LD	B,L		; L is the zeros to pad, negated.
 	XOR	A		; Zero padding, as a COM has it.
 .pad:	LD	(DE),A
 	INC	DE
@@ -89,7 +89,8 @@ OUTREC:	LD	HL,(IMGBASE)	; Start at the first record.
 	JR	.rec
 
 ; OUTCLOSE closes the work file, deletes the old output, renames the work file
-; over it and says so. A failed BDOS call here is a disk error.
+; over it and says so. A failed close is a disk error; the rename's answer
+; goes unread.
 OUTCLOSE:
 	LD	DE,TMPFCB
 	LD	C,FBCLOSE	; Closes the work file.
