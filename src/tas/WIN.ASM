@@ -77,18 +77,19 @@ SLIDE:	PUSH	HL
 	CALL	WWRAP		; The cursor must not have passed FFFFh.
 	POP	HL
 	RET
-FULLAL	EQU	SLIDE		; Full in the heap: HL is the block, and SLIDE
+FULLAL	EQU	SLIDE		; ALLOC's way out: SLIDE keeps the block in HL.
 
 ; WWRAP refuses a cursor that has passed FFFFh, which then lies below the
 ; window.
-WWRAP:	CALL	HERE		; keeps it.
+WWRAP:	CALL	HERE		; DE is the cursor's address.
 	LD	HL,(IMGBASE)	; The window's first address.
 	LD	BC,(DELTA)
 	OR	A
 	SBC	HL,BC		; HL is that address.
-	EX	DE,HL		; SBC's carry is clear after the one above,
-	SBC	HL,DE		; which cannot borrow unless already wrapped.
-	RET	NC		; No carry: cursor at or above the window.
+	EX	DE,HL		; HL is the cursor, DE the window's start.
+	OR	A		; The subtraction above can leave a carry.
+	SBC	HL,DE		; A cursor below the window has wrapped.
+	RET	NC		; No carry: at or above the window.
 	JP	ERFULL
 
 ; WOPEN makes the work file on the first slide, with OUTPUT's own code: a RET
