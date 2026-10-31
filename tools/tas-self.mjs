@@ -8,7 +8,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const CORE = resolve(ROOT, "upstream/atom/node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js");
+const CORE = resolve(ROOT, "build/atom-pinned/node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js");
 const { createZ80Runtime } = await import(pathToFileURL(CORE));
 
 const BDOS = 0xb806;
