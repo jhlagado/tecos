@@ -59,10 +59,14 @@ SLIDE:	PUSH	HL
 	SBC	HL,DE
 	LD	B,H
 	LD	C,L		; BC is the tail's length.
-	EX	DE,HL		; HL is its start again.
+	INC	BC		; A slide from a pending entry finds a field's
+	INC	BC		; two zeros at the cursor: they move as well.
+	EX	DE,HL		; HL is the tail's start again.
 	LD	DE,(IMGBASE)	; To the window's first byte.
 	LDIR			; Move the tail to the window's start.
-	LD	(PTR),DE	; DE stops at the new cursor.
+	DEC	DE		; DE stopped past the field's two bytes.
+	DEC	DE
+	LD	(PTR),DE	; That is the new cursor.
 	POP	DE		; The bytes that left.
 	LD	HL,(IMGBASE)	; The window's old address, plus the bytes that
 	LD	BC,(DELTA)	; left, must stay below 10000h.
