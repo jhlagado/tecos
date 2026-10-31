@@ -100,7 +100,7 @@ FITCC:	LD	A,(IX+OKND)
 	CP	K_R8
 	JR	NZ,NOFIT	; Not a register either.
 	LD	A,(IX+OCODE)
-	CP	1		; Register C's code.
+	DEC	A		; Register C's code is 1.
 	JR	NZ,NOFIT	; Not C.
 	LD	A,3		; Condition C's code in the opcode.
 	OR	A
