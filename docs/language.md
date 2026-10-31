@@ -1,0 +1,90 @@
+# TAS's language
+
+`TAS` takes the language of Atom's CP/M assembler, and what both accept
+assembles to the same bytes. This page is what differs and what `TAS` adds.
+
+## Command line
+
+```
+A>TAS NAME            NAME.ASM to NAME.COM and NAME.DBG
+A>TAS NAME OUT.TYP    NAME.ASM to OUT.TYP and NAME.DBG
+```
+
+A type of `DRV` makes a driver for TEC-OS; any type but `COM` and `DRV` makes a
+flat image. The debug file takes the source's name. Output and debug file are
+built under work names, `NAME.$$$` and `NAME.$$D`, and renamed at the end. A
+failed build leaves earlier outputs in place and no work file.
+
+## What is not accepted
+
+| Refused | Use instead |
+| --- | --- |
+| `IN A,n`, `OUT n,A` | `IN A,(n)`, `OUT (n),A` |
+| `LD BC,DE`, `LD HL,DE` and the like | Two 8-bit loads |
+| Undocumented instructions: `SLL`, `IN (C)`, `OUT (C),0`, `IXH` and its kind | The documented forms |
+| `INCBIN`, `%LINE` | Nothing |
+| `ORG` below the cursor, even over bytes only reserved by `DS` | A forward `ORG` |
+| A `%DEFINE` and a label or `EQU` of one name | Two names |
+
+In a driver, any address arithmetic the relocation can't follow is refused:
+`LABEL*2` and `LABEL/256` assemble in a `.COM` and are refused in a `.DRV`.
+
+## What is accepted beyond Atom
+
+- `%INCLUDE` at any line start, under a body `%IF` as well, and with any
+  directory in the name ignored.
+- `%DEFINE` anywhere, with any known expression. A `%DEFINE` is an equate: its
+  value works in code, for names up to 8 characters.
+- `%IF` takes any known expression, an `EQU` or a label, true when not zero, with
+  an optional `==` between two expressions. `%ELSE` and `%ENDIF` balance per file,
+  as in Atom. There is no `>`: `%IF N` says what `%IF N > 0` would for a count.
+- Files over 65,535 bytes, and more than 255 files.
+- Expressions as deep as the stack holds; strings a little longer once escapes are
+  counted; a bare CR inside a comment.
+
+Error messages are `TAS`'s own wording. Refusals name the line Atom names; the
+column can differ.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| A name | 8 characters; 17 in `%DEFINE` and `%IF` only |
+| Image | To the top of memory: 65,279 bytes from `0100h` |
+| Symbols and pending references | 2,780 symbols alone on the full TPA |
+| Includes | 9 files deep |
+| A line's code | About 256 bytes, in a line starting late in the source window |
+
+Symbols come down from the top of the TPA and the image goes up from the code.
+When they meet, the image's old records go to the work file and the last 4K stays
+in memory, so only symbols and pending references can fill the arena: the refusal
+is `out of memory` at the line that met it. A forward reference waits in 11 bytes
+until its label is defined, so a source costs less the more of its callees come
+first. A large `DS` or `ORG` gap takes arena in the same way as bytes. A driver
+stays wholly in memory, and fills the arena with an error of the same words.
+
+## Drivers
+
+A `.DRV` is the image for page 0, its relocation gaps and its dependencies, as
+TEC-OS's `docs/drivers.md` describes. `TAS` fills in the header from `INIT`,
+`REMOVE` and `DEPS`.
+
+**Dependencies.** A driver with dependencies ends with a label `DEPS`, and what
+lies after that label is the dependency list: whole 9-byte entries in `DB`. They
+are not part of the image, and their bytes are not relocated. No `DEPS` label
+means no dependencies.
+
+**Widths and other variants.** There is no command-line definition. A short root
+file sets the values and includes the driver, one root for each build:
+
+```
+; R40.ASM
+COLS     EQU 40
+%INCLUDE "PICO.ASM"
+```
+
+```
+A>TAS R40 PICO40.DRV
+```
+
+`%DEFINE` works in the same place, and `%IF COLS == 40` chooses in the driver.

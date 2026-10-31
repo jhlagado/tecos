@@ -5,14 +5,35 @@ programs on the machine itself, from the CCP.
 
 | Program | What it is |
 | --- | --- |
-| `TAS.COM` | Atom's CP/M assembler, whole, with a writer for debug files |
+| `TAS.COM` | A one-pass Z80 assembler for Atom's language, with a writer for debug files |
 | `TDB.COM` | A debugger that loads a `.COM` and its debug file and lists the program rebuilt from its bytes |
 
 ## TAS
 
-`TAS NAME` assembles `NAME.ASM` as Atom does and also writes `NAME.DBG`:
-the program's regions, symbols, operand hints and pointers to its source
-comments. [docs/format.md](docs/format.md) is the file's format.
+```
+A>TAS NAME [OUT.TYP]
+```
+
+assembles `NAME.ASM` to `NAME.COM`, or to `OUT.TYP`: a type of `DRV` makes a
+TEC-OS driver and any other type a flat image. `NAME.DBG` goes beside it, in the
+format of [docs/format.md](docs/format.md). `TAS` is a one-pass assembler of about
+10K with the image in memory: what Atom accepts it assembles to the same bytes,
+except where [docs/language.md](docs/language.md) says it refuses. A failed build
+keeps earlier outputs and leaves no work file.
+
+- **Limits:** names of 8 characters (17 in `%DEFINE` and `%IF`), 9 include levels,
+  images to the top of memory, 65,279 bytes from `0100h`, with old records on disk
+  once the arena fills, and 2,780 symbols alone on the full TPA.
+- **Language differences:** `IN A,n`, `OUT n,A`, `LD BC,DE` and undocumented
+  instructions are refused, as are `INCBIN`, `%LINE` and a backward `ORG`.
+  `%INCLUDE` is taken at any line start, `%DEFINE` anywhere and `%IF` with any known
+  expression and an optional `==`.
+- **A driver's width:** a root file of a few `EQU`s and an `%INCLUDE` of the driver,
+  one for each build, stands in for a command-line definition.
+- **`DEPS`:** a label after the image; what follows it, whole 9-byte entries, is
+  the driver's dependency list.
+
+[docs/language.md](docs/language.md) has all of it.
 
 ## TDB
 
@@ -21,7 +42,8 @@ A>TDB NAME [tail]
 ```
 
 loads `NAME.COM` at `0100h` and `NAME.DBG`, gives the program `tail` as its
-command tail and default FCBs, and stops at `0100h`.
+command tail and default FCBs, and stops at `0100h`. `TDB` reads format 1 and
+refuses the format 2 that `TAS` now writes, until its own move to format 2.
 
 | Command | Action |
 | --- | --- |
@@ -44,29 +66,28 @@ is how `TDB` is built.
 
 ## Build
 
-Node 20 or later, git, and two clones beside the build:
+Node 20 or later, git, and one clone beside the build:
 
-1. `upstream/atom`: Atom at the commit [build.json](build.json) names, with
-   [patches/atom-tas.patch](patches/atom-tas.patch) applied, and its
+1. `upstream/atom`: Atom with the commit [build.json](build.json) names, and its
    dependencies installed (`npm ci` in the clone).
 2. `tools/prepare-atom.sh` extracts desktop Atom at that commit into
    `build/atom-pinned`.
-3. `tools/build-tas.sh` builds `build/tas/TAS.COM`; `node
-   tools/build-tdb.mjs` builds `build/tdb/TDB.COM`.
+3. `tools/build-tas.sh` builds `build/tas/TAS.COM` from `src/tas` and checks the
+   fixed point: `TAS.COM`, run on a small CP/M, assembles its own source to its own
+   bytes. `node tools/build-tdb.mjs` builds `build/tdb/TDB.COM`.
 
 The artifacts' SHA-256 are in [build.json](build.json).
 
-Atom comes from the clone only, at the one commit: its sources, patched,
-are `TAS`, and its desktop assembler, extracted unpatched, builds `TAS.COM`
-and `TDB.COM`. Nothing comes from npm; the published `atom-z80` 0.3.7
-cannot assemble `TAS`'s source within its execution budget.
+Desktop Atom is the bootstrap: it builds `TAS.COM` and `TDB.COM`. Nothing comes
+from npm; the published `atom-z80` 0.3.7 has too small an execution budget for
+these sources.
 
 ## Layout
 
 | Path | Holds |
 | --- | --- |
+| `src/tas/` | The assembler's source; `TAS.ASM` is the root |
 | `tdb/` | The debugger's source |
-| `patches/` | The change to Atom that makes `TAS` |
 | `tools/` | The build |
-| `docs/` | The debug-file format and how `TDB` is built |
+| `docs/` | The language, the debug-file format, the source style and how `TDB` is built |
 | `upstream/` | The clones the build uses (not tracked) |

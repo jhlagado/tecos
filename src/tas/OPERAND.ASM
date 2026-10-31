@@ -12,14 +12,14 @@ OPER:	XOR	A		; Each operand starts clear.
 	CP	'('		; Brackets have their own parser.
 	JR	Z,OPPAREN
 	CALL	WORD		; Z and A the word's value if it is one.
-	JR	NZ,.expr	; NZ tells the caller no word is here.
+	JR	NZ,.expr	; No register word: an expression.
 	CALL	SETWORD		; Fills in kind and code.
 	LD	A,(IX+OKND)	; AF alone can take an apostrophe.
 	CP	K_AF
 	RET	NZ		; Nothing else to do for other kinds.
 	LD	A,(HL)
 	CP	$27		; The apostrophe of AF'.
-	RET	NZ		; Not this time.
+	RET	NZ		; No apostrophe: plain AF.
 	INC	HL
 	LD	(IX+OKND),K_AFP	; The alternate pair is a kind of its own.
 	RET
