@@ -253,5 +253,16 @@ STRING:	LD	(SMODE),A
 	OR	$80		; ISTR's mark on its last byte.
 	LD	(DE),A
 	INC	DE
-.done:	LD	(PTR),DE	; The cursor moves past all of it.
+.done:	LD	A,E		; An empty string emits nothing, and the
+	PUSH	HL		; debug file must not see it.
+	LD	HL,PTR		; Against where the string began.
+	CP	(HL)
+	JR	NZ,.text	; The low bytes alone can tell them apart.
+	LD	A,D
+	INC	HL
+	CP	(HL)
+.text:	LD	A,3		; Kind 3 for the debug file: text.
+	CALL	NZ,DBGITEM
+	POP	HL
+	LD	(PTR),DE	; The cursor moves past all of it.
 	RET

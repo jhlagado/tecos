@@ -10,6 +10,8 @@ NEWLINE:
 	CALL	NC,REFILL	; have a full page of text after it.
 	LD	(LINEP),HL	; Columns are measured from this address.
 	LD	(ERRP),HL	; An error found now points at the line's start.
+	XOR	A		; The line has no debug statement yet.
+	LD	(DBGDONE),A
 	LD	DE,(LINENO)	; LINENO counts every source line.
 	INC	DE
 	LD	(LINENO),DE
@@ -71,7 +73,7 @@ DOEQU:	PUSH	HL		; The record swaps places with the source
 	EX	(SP),HL		; Swap again: record in HL, source saved.
 	CALL	DEFINE		; Also patches what waits on the name.
 	POP	HL
-	JP	STMTEND		; Only a comment may follow.
+	JR	STMTEND		; Only a comment may follow.
 
 ; DOLABEL defines the name in NAMBUF as a label, HL at its colon. LABEL: EQU
 ; value is an equate after all. A global label closes the private scope first.
@@ -94,7 +96,7 @@ DOLABEL:
 	CALL	HERE		; A label's value is the cursor's address,
 	POP	HL		; HL is the record; DE was set by HERE.
 	LD	C,0		; Label values are never negative.
-	LD	B,VK_REL	; and it moves with a driver's load address.
+	LD	B,VK_REL+$80	; Relocatable, and marked as a label.
 	CALL	DEFINE		; Patches what waits on the name.
 	POP	HL		; HL returns to the source text.
 	CALL	SKIPB		; Past the blanks, is there more?

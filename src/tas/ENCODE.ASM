@@ -23,7 +23,9 @@ DOINS:	LD	(FORMP),DE	; Kept while the operands are parsed.
 	INC	HL		; HL moves to the next item.
 	LD	IX,OP2
 	CALL	OPER
-.match:	LD	(SRCP),HL	; HL walks the forms now.
+.match:	XOR	A		; Kind 0 for the debug file: code.
+	CALL	DBGITEM
+	LD	(SRCP),HL	; HL walks the forms now.
 	LD	A,(OP1+OIXP)	; Merge the two records' index prefixes.
 	LD	B,A
 	LD	A,(OP2+OIXP)	; B and C are the prefixes.
@@ -286,7 +288,7 @@ IMMED:	AND	$1F
 	RET	NC		; opcode, or have none.
 	LD	DE,(PTR)	; DE at the field.
 	CP	C_E-C_N
-	JP	Z,RELFLD	; C_E is a relative target.
+	JR	Z,RELFLD	; C_E is a relative target.
 	DEC	A		; C_NN and C_MNN are words, next after C_N;
 	JR	Z,.word		; 1: C_NN.
 	DEC	A		; what is left, C_N and C_PN, are bytes.

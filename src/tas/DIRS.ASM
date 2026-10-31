@@ -46,7 +46,7 @@ DOORG:	CALL	EXPRCON
 	LD	B,H
 	LD	C,L		; BC is the gap.
 	POP	HL
-	JP	GAP		; Zeros to the target, then the line's end.
+	JR	GAP		; Zeros to the target, then the line's end.
 
 ; DODS handles DS count and DS count,fill. Without a fill the bytes are a gap,
 ; which is zeros in the file and no statement. With one they are emitted.
@@ -65,10 +65,22 @@ DODS:	CALL	EXPRCON
 	CALL	ABSQ		; A kind is refused in a driver.
 	LD	A,E		; DS takes the low byte of the fill.
 	POP	BC		; BC is the count.
-	JR	FILL		; Emit BC copies of the low byte.
+	JR	FILLD		; Emit BC copies of the low byte.
 
-; GAP reserves BC bytes of zeros, then ends the statement.
-GAP:	XOR	A		; Zero is the gap's byte.
+; GAP reserves BC bytes of zeros, with no statement, then ends the statement.
+; The break it leaves in the addresses starts a new region after it.
+GAP:	LD	A,$FF		; No kind can follow this one.
+	LD	(DBGKIND),A
+	XOR	A		; Zero is the gap's byte.
+	JR	FILL
+
+; FILLD emits BC bytes of A as data the debug file should see.
+FILLD:	PUSH	AF		; The byte waits for the region's entry.
+	LD	A,B		; Nothing to record for no bytes.
+	OR	C
+	LD	A,1		; Kind 1: bytes.
+	CALL	NZ,DBGITEM
+	POP	AF
 
 ; FILL emits BC bytes of A at the cursor, then ends the statement. A run that
 ; would pass the room left goes to the window's hook. Takes HL at the source.
@@ -134,8 +146,9 @@ DOALIGN:
 .none:	LD	A,H		; Zero here only when no padding is needed.
 	OR	L
 	POP	HL		; HL returns to the source text.
-	JP	NZ,GAP		; Zeros, as Atom's padding is.
-	JP	STMTEND
+	JP	Z,STMTEND	; No padding: nothing is emitted.
+	XOR	A		; Zeros, as Atom's padding is, and emitted.
+	JR	FILLD
 
 ; MODU16 sets HL to DE modulo BC, both unsigned, by restoring division. Sixteen
 ; rounds shift DE's bits into HL. Changes A and DE; keeps BC.
@@ -176,6 +189,8 @@ DODB:
 	CALL	STRING		; STRING emits and leaves HL after the quote.
 	JR	.more
 .value:	CALL	EXPR		; A value item.
+	LD	A,1		; Kind 1 for the debug file: bytes.
+	CALL	DBGITEM
 	PUSH	HL		; HL is kept while the field is made.
 	BIT	7,B		; Bit 7 of the kind: a forward reference.
 	JR	NZ,.fwd
@@ -208,6 +223,8 @@ DODB:
 ; DODW emits a list of words, little-endian. No strings; a forward value leaves
 ; two zero bytes and a pending reference.
 DODW:	CALL	EXPR		; Each value.
+	LD	A,2		; Kind 2 for the debug file: words.
+	CALL	DBGITEM
 	PUSH	HL
 	BIT	7,B		; Bit 7 of the kind: a forward reference.
 	JR	NZ,.fwd

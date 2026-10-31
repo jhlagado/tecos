@@ -35,6 +35,10 @@ SLIDE:	PUSH	HL
 	CALL	NZ,WOPEN
 	POP	BC		; BC is the bytes to send.
 	PUSH	BC		; And kept for the rest of the slide.
+	LD	DE,(IMGBASE)	; They join the image's sum as they leave.
+	PUSH	BC
+	CALL	SUMIMG
+	POP	BC
 	LD	DE,(IMGBASE)	; Write from the window's start.
 .rec:	CALL	WREC		; WREC keeps BC and DE.
 	LD	HL,RECLEN
@@ -197,6 +201,21 @@ WFAR:	LD	A,(IX+PKIND)	; PATCH could not check this one properly.
 	LD	(IX+PADDR),L
 	LD	(IX+PADDR+1),H
 	CALL	PATCH		; Now the field holds its value.
+	LD	A,(WFAROFF)	; The sum had zeros here: add the new bytes.
+	LD	L,A		; HL is that byte in the record's buffer.
+	LD	H,0
+	LD	DE,(PTR)
+	ADD	HL,DE
+	CALL	SUMAT
+	LD	A,(IX+PKIND)	; A word has a second byte,
+	CP	FK_WORD
+	JR	NZ,.back
+	LD	A,(WFAROFF)	; if that byte is in this record.
+	CP	RECLEN-1
+	JR	Z,.back
+	INC	HL
+	CALL	SUMAT
+.back:
 	LD	HL,(WFARREC)	; Write the record back.
 	LD	DE,(PTR)	; Written back from the same memory.
 	LD	C,FBRANW
@@ -234,6 +253,9 @@ WCBASE:	POP	AF
 WCFILE:	CALL	WRECRD
 	POP	AF		; The high byte again.
 	LD	(DE),A		; The record's first byte.
+	EX	DE,HL		; It joins the sum too.
+	CALL	SUMAT
+	EX	DE,HL
 	LD	HL,(WFARREC)	; Then write it back.
 	LD	C,FBRANW
 	JP	WRW
@@ -333,12 +355,17 @@ OUTTAIL:
 	EX	DE,HL
 	JR	.rec
 
-; ERREXIT ends a failed build: a work file goes.
+; ERREXIT ends a failed build: no work file stays behind.
 ERREXIT:
-	LD	A,(OUTMK)	; The jump at OUTMK says it was made.
-	CP	$C3
-	JP	NZ,0
-	LD	DE,TMPFCB	; The work file's FCB is still set.
-	LD	C,FBDEL
-	CALL	BDOS		; Removes the work file.
+	LD	DE,TMPFCB	; Each work file, if it got a name.
+	CALL	.del
+	LD	DE,DBGFCB
+	CALL	.del
 	JP	0		; The build has failed: back to the CCP.
+.del:	INC	DE		; Offset 1 is the name's first byte.
+	LD	A,(DE)
+	DEC	DE
+	OR	A		; Zero: this file was never begun.
+	RET	Z
+	LD	C,FBDEL
+	JP	BDOS

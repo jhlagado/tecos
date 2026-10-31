@@ -1,7 +1,7 @@
 ; The fixed workspace, after the code. Nothing here is in the COM. Pages are
 ; aligned where the code uses a page's high byte alone.
 
-BSS0	EQU	($+255)&$FF00	; The page after the code.
+BSS0	EQU	$2900		; A page past the code: the root checks it.
 CLS	EQU	BSS0		; The class table: a page.
 HASHT	EQU	CLS+256		; The hash index: a page.
 WBUF	EQU	HASHT+256	; The source window.
@@ -86,6 +86,21 @@ IFLEVEL	EQU	IFMASK+2	; Conditions open.
 IFSKIP	EQU	IFLEVEL+1	; Depth within skipped text.
 IFBASE	EQU	IFSKIP+1	; IFLEVEL at this file's start.
 LONGOK	EQU	IFBASE+1	; A name may pass eight characters.
+DBGP	EQU	LONGOK+1	; The debug buffer's next byte.
+DBGRECS	EQU	DBGP+2		; Debug records written.
+DBGGREC	EQU	DBGRECS+2	; The record the globals start in.
+DBGNGL	EQU	DBGGREC+2	; Globals in the file.
+DBGADDR	EQU	DBGNGL+2	; The last statement's address.
+DBGLINE	EQU	DBGADDR+2	; Its line.
+DBGSUM	EQU	DBGLINE+2	; The image's sum so far.
+DBGENDA	EQU	DBGSUM+2	; The image's end.
+MHEAD	EQU	DBGENDA+2	; The merge's result.
+MTAIL	EQU	MHEAD+2		; The link its next record goes in.
+DBGKIND	EQU	MTAIL+2		; The last byte's kind, FFh for a break.
+DBGPART	EQU	DBGKIND+1	; The last statement's part.
+DBGDONE	EQU	DBGPART+1	; This line has its statement.
+DBGFLG	EQU	DBGDONE+1	; A symbol's format flags.
+NPARTS	EQU	DBGFLG+1	; Files met so far.
 NAMBUF	EQU	WTOP+$F8	; A name, up to the page's end.
 NAMEND	EQU	NAMBUF+LONGNM	; The end of a long name.
 INCFCB	EQU	NAMBUF+8	; An included file's name.
@@ -93,7 +108,9 @@ OUTFCB	EQU	INCFCB+12	; The output's name.
 TMPFCB	EQU	OUTFCB+12	; The work file.
 FRAMES	EQU	TMPFCB+36	; The include stack.
 FRAMEB	EQU	MAXDEEP*FRAMESZ	; The include stack's size.
-IMAGE	EQU	FRAMES+FRAMEB	; The image starts here.
+DBGFCB	EQU	FRAMES+FRAMEB	; The debug work file.
+SBINS	EQU	DBGFCB+36	; The sort's lists of records.
+IMAGE	EQU	SBINS+2*SBINCNT	; The image starts here.
 IMGD100	EQU	IMAGE-$0100	; Memory less address, at 0100h.
 BSSLEN	EQU	IMAGE-BSS0	; What start-up clears.
 IMGNEG	EQU	0-IMAGE		; A memory address to an offset.

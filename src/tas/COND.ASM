@@ -98,6 +98,9 @@ GETLONG:
 	LD	(HASHV),A	; Kept for LOOKUP.
 	LD	A,LONGNM	; Every long name has this length.
 	LD	(NAMLEN),A
+	LD	A,(NAMBUF)	; Bit 7 keeps it from any short name.
+	OR	$80
+	LD	(NAMBUF),A
 	RET
 
 ; DODEF handles %DEFINE NAME value: read the name, allowing a long one, and
@@ -111,12 +114,6 @@ DODEF:	CALL	SKIPB		; HL at the name.
 	CALL	GETNAME
 	XOR	A		; Then the flag goes down again.
 	LD	(LONGOK),A
-	LD	A,(NAMLEN)	; DEFINE treats bit 3 as a private's.
-	CP	LONGNM
-	JP	NZ,DOEQU
-	LD	DE,(PUNDEF)	; One more undefined private is counted first,
-	INC	DE		; for DEFINE to take away again.
-	LD	(PUNDEF),DE
 	JP	DOEQU		; The rest is the same as an equate.
 
 ; DOIF handles %IF: one known expression, or two joined by ==, gives the

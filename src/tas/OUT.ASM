@@ -7,6 +7,7 @@
 OUTPUT:	LD	A,(DRVMODE)
 	OR	A
 	CALL	NZ,DRVFIN	; DRVFIN changes the image and PTR.
+	CALL	DBGGLOB		; The debug file ends now.
 	LD	HL,OUTFCB+9	; Only type COM has the 0100h rule.
 	LD	DE,TXTCOM
 	LD	B,3		; Three bytes of type to compare.
@@ -110,6 +111,7 @@ OUTCLOSE:
 	LD	DE,TMPFCB
 	LD	C,FBREN		; The work file takes the output's name.
 	CALL	BDOS
+	CALL	DBGSHIP		; The debug file goes with it.
 	LD	HL,OUTFCB+1	; Tell the user it worked.
 	CALL	PRNAME
 	LD	HL,TXTOK
