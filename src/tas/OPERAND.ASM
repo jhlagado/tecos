@@ -16,7 +16,7 @@ OPER:	XOR	A		; Each operand starts clear.
 	CALL	SETWORD		; Fills in kind and code.
 	LD	A,(IX+OKND)	; AF alone can take an apostrophe.
 	CP	K_AF
-	RET	NZ		; Not AF.
+	RET	NZ		; Nothing else to do for other kinds.
 	LD	A,(HL)
 	CP	$27		; The apostrophe of AF'.
 	RET	NZ		; Not this time.
@@ -37,8 +37,8 @@ OPPAREN:
 	CALL	INDIR		; Sets the record, or refuses the word.
 	CALL	SKIPB		; What follows the operand.
 .close:	CP	')'		; Every form ends with this bracket.
-	JP	NZ,EREXPR	; Missing bracket.
-	INC	HL		; Past it.
+	JP	NZ,EREXPR	; The bracket is missing.
+	INC	HL		; The source moves past the bracket.
 	RET
 .mem:	CALL	EXPR		; The value, in C:DE.
 	LD	A,K_MEM		; A memory address or port: FITS decides.
@@ -88,7 +88,7 @@ INDIR:	LD	B,A		; B keeps the word's value.
 .idx:	LD	(IX+OIXP),E	; DDh or FDh, for the bytes.
 	LD	(IX+OKND),K_R8	; It behaves as (HL), code 6, with a prefix.
 	LD	(IX+OCODE),6
-	CALL	SKIPB		; What follows?
+	CALL	SKIPB		; A sign or a bracket comes next.
 	CP	')'
 	JR	Z,.bare		; (IX) has no displacement.
 	CP	'+'		; The sign belongs to the expression, which
@@ -115,7 +115,7 @@ INDIR:	LD	B,A		; B keeps the word's value.
 ; it says IY. Changes A, B and E.
 SETWORD:
 	LD	B,A
-	AND	$0F		; Low half.
+	AND	$0F		; The low half is the code.
 	LD	E,A
 	BIT	3,E
 	JR	Z,.simple	; Clear: register or condition.
@@ -134,7 +134,7 @@ SETWORD:
 	RRCA
 	RRCA
 	RRCA
-	AND	$0F		; Alone.
+	AND	$0F		; The high half, shifted down.
 	LD	(IX+OKND),A
 	RET
 
@@ -201,7 +201,7 @@ WORD:	LD	D,HIGH(CLS)
 .skip:	INC	HL		; Past the second and its value.
 	INC	HL
 	DEC	E
-	JR	NZ,.next	; All entries.
+	JR	NZ,.next	; Every entry of the table is tried.
 	POP	HL		; Not a word: put HL back at its start,
 	DEC	HL		; one byte back for one character,
 	LD	A,C

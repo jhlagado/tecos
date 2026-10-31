@@ -135,7 +135,7 @@ DRVFIN:	LD	HL,(DELTA)	; A driver is assembled at 0100h.
 	LD	D,H
 	LD	E,L
 	INC	DE		; DE one ahead of HL for a ripple clear.
-	LD	(HL),0		; Clear it.
+	LD	(HL),0		; The first byte seeds the clear.
 	DEC	BC
 	LD	A,B
 	OR	C		; One byte long: nothing to ripple.

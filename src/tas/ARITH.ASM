@@ -221,7 +221,7 @@ NEG3:	LD	B,3
 .loop:	LD	A,0		; LD keeps the borrow across the bytes.
 	SBC	A,(HL)		; Subtract each byte from 0, with borrow.
 	LD	(HL),A
-	INC	HL		; Next byte up.
+	INC	HL		; On to the next byte up.
 	DJNZ	.loop
 	RET
 

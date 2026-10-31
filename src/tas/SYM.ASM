@@ -444,7 +444,7 @@ FINISH:	LD	HL,(PUNDEF)
 	INC	HL		; Next bucket, a word further.
 	INC	HL
 	POP	BC
-	DJNZ	.bucket		; All buckets.
+	DJNZ	.bucket		; On through every bucket.
 	LD	HL,(BUCKET)
 	LD	A,H
 	OR	L

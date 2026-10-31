@@ -170,7 +170,7 @@ PRCOLON:
 	POP	HL
 	LD	DE,10000	; A digit for each power of ten but the
 	CALL	.dig		; last, which is always printed.
-	LD	DE,1000		; Thousands.
+	LD	DE,1000		; The thousands digit.
 	CALL	.dig
 	LD	DE,100		; Hundreds.
 	CALL	.dig
