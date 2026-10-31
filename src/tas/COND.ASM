@@ -26,7 +26,7 @@ WORDNO:	PUSH	HL
 	INC	C		; C numbers the words.
 	LD	HL,NAMBUF	; Compare a word against the whole name.
 	LD	A,(NAMLEN)
-	LD	B,A		; B stops the search at the name's length.
+	LD	B,A		; B counts the name. An empty one can't match.
 .cmp:	LD	A,(DE)
 	OR	A
 	JR	Z,.end		; A zero in the word means it ended early.
@@ -126,7 +126,7 @@ SKIP:	LD	C,A		; C is held on the stack across REFILL.
 	LD	DE,PPWORDS
 	CALL	WORDNO		; The word's number, or 0.
 	POP	BC
-	OR	A		; A word that isn't one is refused here too.
+	OR	A		; Number 0, not in PPWORDS, is refused.
 	JP	Z,ERDIR
 	DEC	A		; Words: 1 is IF, 2 ELSE, 3 ENDIF, 4 is passed.
 	JR	Z,.deeper

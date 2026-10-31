@@ -29,6 +29,7 @@ file.
 | `ORG` below the cursor, even over bytes only reserved by `DS` | A forward `ORG` |
 | `%DEFINE`, and a name over 8 characters in `%IF` | `EQU`, and a name of 8 |
 | An unknown `%` word in a branch not taken, so a misspelt `%ELSE` is an error | The word spelt right |
+| A space after the `%`, as in `% ELSE`, which Atom takes | `%ELSE` |
 
 In a driver, any address arithmetic the relocation can't follow is refused:
 `LABEL*2` and `LABEL/256` assemble in a `.COM` and are refused in a `.DRV`.
@@ -41,7 +42,9 @@ In a driver, any address arithmetic the relocation can't follow is refused:
   an optional `==` between two expressions. `%ELSE` and `%ENDIF` balance per file,
   as in Atom. There is no `>`: `%IF N` says what `%IF N > 0` would for a count.
 - In a branch not taken, `%INCLUDE` is passed over, so that `%IF` can choose
-  between two includes, and so is a nested `%IF` with a bad expression.
+  between two includes, after code too and with a bad name. Nested conditions
+  there are counted, to 255 deep, and not read, so a bad expression, anything
+  after a nested `%IF`, `%ELSE` or `%ENDIF`, and a second nested `%ELSE` all pass.
 - Files over 65,535 bytes.
 - Expressions as deep as the stack holds; strings a little longer once escapes are
   counted; a bare CR inside a comment.
