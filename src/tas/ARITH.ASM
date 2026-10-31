@@ -7,9 +7,9 @@
 ARITH:	LD	A,(KL)
 	LD	C,A
 	LD	A,(KR)
-	OR	C		; The kinds' bit 7 shows a forward value,
+	OR	C		; Bit 7 of the kinds: a forward value.
 	JP	M,FWDOP
-	CALL	NZ,KINDOP	; and a nonzero OR any kind but absolute.
+	CALL	NZ,KINDOP	; Any kind but absolute has its own rule.
 	LD	A,(OPX)
 
 ; ARITH2 runs the routine for operator number A from .tab.
@@ -275,8 +275,8 @@ OPMUL:	CALL	ABSV
 	INC	HL
 	OR	(HL)
 	JR	Z,.done		; Zero: every set bit has been added.
-	LD	A,(VL+2)	; The multiplicand must double, and its top
-	RLCA			; bit must be clear to do so.
+	LD	A,(VL+2)	; The multiplicand's top byte.
+	RLCA			; Its top bit must be clear to double it.
 	JP	C,ERRNG
 	LD	HL,VL		; One place left for the next multiplier bit.
 	CALL	SHL3
@@ -316,11 +316,11 @@ DIVIDE:	LD	HL,(VR)
 	CALL	ABSV		; Divide magnitudes; signs come afterwards.
 	LD	B,24		; One round for each bit of the dividend.
 .loop:	PUSH	BC		; The count survives the calls below.
-	LD	HL,VL		; The dividend's top bit moves into VA,
+	LD	HL,VL		; VL shifts: its top bit goes to carry.
 	CALL	SHL3
-	LD	HL,VA		; Into the bottom of the partial remainder.
+	LD	HL,VA		; That bit enters the bottom of VA.
 	CALL	RL3
-	LD	HL,VQ		; and VQ makes room for a new bit.
+	LD	HL,VQ		; VQ makes room for the new quotient bit.
 	CALL	SHL3
 	LD	HL,VA		; Trial subtraction into VT.
 	LD	DE,VR

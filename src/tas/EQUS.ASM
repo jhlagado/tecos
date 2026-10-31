@@ -48,7 +48,7 @@ PRIVSZ	EQU	RNAME+NAMEMAX	; A private block.
 ; A pending reference.
 
 PNEXT	EQU	0		; The next on this symbol.
-PADDR	EQU	2		; The field, in memory.
+PADDR	EQU	2		; The field's address: PATCHH makes it memory.
 PKIND	EQU	4		; The field's kind.
 PADD	EQU	5		; The signed addend.
 PFILE	EQU	6		; The file's record.
@@ -138,7 +138,7 @@ W_IX	EQU	K_RR*16+10	; IX.
 W_IY	EQU	K_RR*16+14	; IY.
 
 ; The form table's classes, in the table's numbering: those below C_HL are a
-; kind and a code in CLSTAB, the rest have tests in ENCODE.ASM.
+; kind and a code in CLSTAB, the rest have tests in FITS.ASM.
 
 C_NONE	EQU	0		; No operand.
 C_R8	EQU	1		; A byte register.

@@ -12,8 +12,8 @@ FITS:	CP	C_HL		; Table classes are the common ones.
 	LD	D,0
 	LD	HL,CLSTAB	; Each class has two bytes.
 	ADD	HL,DE		; HL at the class's pair.
-	LD	A,(IX+OKND)	; The kind must match first; CLSTAB's code
-	CP	(HL)		; byte is FFh for any code.
+	LD	A,(IX+OKND)	; The operand's kind must match first.
+	CP	(HL)		; A code byte of FFh takes any code.
 	INC	HL
 	LD	A,(HL)
 	POP	HL		; NZ from the kind's compare is kept.
@@ -188,8 +188,8 @@ KNOWNN:	LD	A,(IX+OKND)
 	BIT	7,A		; Forward values have nowhere to wait here.
 	JR	NZ,.no		; Not a value this field can take.
 	LD	D,A
-	LD	A,(DRVMODE)	; DRVMODE is FFh in a driver, so any kind bits
-	AND	D		; survive the AND there and are refused.
+	LD	A,(DRVMODE)	; DRVMODE is FFh in a driver.
+	AND	D		; Any kind bits then survive the AND.
 	JR	NZ,.no		; Not a value this field can take.
 	LD	A,(IX+OVAL+1)
 	OR	A

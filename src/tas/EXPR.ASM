@@ -5,8 +5,8 @@
 ; EXPR evaluates a whole expression at HL and applies Atom's final checks: a
 ; known result must lie in -32768 to 65535, a forward addend in -128 to 127.
 ; Returns C:DE and B. For a forward value it also sets FSYM, FCOL and FADD.
-EXPR:	XOR	A		; FSYM's high byte is zero until a forward
-	LD	(FSYM+1),A	; symbol is met.
+EXPR:	XOR	A		; FSYM stays zero until a forward symbol.
+	LD	(FSYM+1),A	; Only its high byte needs clearing.
 	CALL	EVAL		; A is 0, the lowest level: all operators.
 	BIT	7,B		; Bit 7 of the kind marks a forward value.
 	JR	NZ,.fwd
@@ -15,15 +15,15 @@ EXPR:	XOR	A		; FSYM's high byte is zero until a forward
 	RET	Z
 	INC	A		; FFh becomes zero if it is a negative.
 	JP	NZ,ERRNG
-	BIT	7,D		; with bit 15 set: down to -32768.
+	BIT	7,D		; FFh on top needs bit 15: down to -32768.
 	RET	NZ
 	JP	ERRNG
 .fwd:	LD	A,E		; The pending entry keeps one byte of addend.
 	LD	(FADD),A
-	RLCA			; Its sign, spread over a byte, must be what
-	SBC	A,A		; the upper two bytes hold.
+	RLCA			; The sign goes to carry.
+	SBC	A,A		; A is the sign, spread over a byte.
 	CP	D
-	JP	NZ,ERRNG	; A wrong middle byte: too large.
+	JP	NZ,ERRNG	; The middle byte must be the sign.
 	CP	C
 	JP	NZ,ERRNG
 	RET
@@ -69,14 +69,14 @@ EVAL:	PUSH	AF		; The level sits on the stack over the loop.
 	JR	NC,.done	; Not higher: the caller takes this operator.
 	LD	A,(OPID)	; Pass the operator: shifts have two bytes.
 	INC	HL		; Past the first byte of the operator.
-	CP	3		; 3 is <<,
+	CP	3		; Number 3 is <<.
 	JR	Z,.two
-	CP	4		; and 4 is >>.
+	CP	4		; Number 4 is >>.
 	JR	NZ,.one
 .two:	INC	HL
-.one:	PUSH	DE		; The left value waits on the stack
+.one:	PUSH	DE		; The left value waits on the stack.
 	PUSH	BC
-	PUSH	AF		; under the operator's number.
+	PUSH	AF		; The operator's number waits on top.
 	LD	A,(OPLV)
 	CALL	EVAL		; The right side, at this operator's level.
 	POP	AF
@@ -108,8 +108,8 @@ EVAL:	PUSH	AF		; The level sits on the stack over the loop.
 ; OPFIND looks up the operator at HL, its first byte in A. Returns the level in
 ; A, with NZ, and sets OPLV and OPID; or Z if it is not an operator. The usual
 ; delimiters are tested first. Keeps BC, DE and HL.
-OPFIND:	CP	','		; Comma, bracket and comment end most
-	JR	Z,.none		; expressions, so they cost little here.
+OPFIND:	CP	','		; A comma ends most expressions.
+	JR	Z,.none		; So it is tested first.
 	CP	')'		; A closing bracket is a delimiter too.
 	JR	Z,.none
 	CP	';'		; So is the start of a comment.
@@ -143,13 +143,13 @@ OPFIND:	CP	','		; Comma, bracket and comment end most
 	JR	Z,.shift
 	CP	9		; Number 9 is remainder.
 	JR	NZ,.lvl
-	PUSH	HL		; Atom's tokenizer reads % then 0 or 1 as a
-	INC	HL		; binary number even here, and so it is an
-	LD	A,(HL)		; error after a value.
+	PUSH	HL		; Atom's tokenizer takes %0 or %1 as binary.
+	INC	HL		; Look at the byte after the %.
+	LD	A,(HL)		; That number after a value is an error.
 	POP	HL
 	AND	$FE		; '0' and '1' differ only in bit 0.
 	CP	'0'
-	JP	Z,EREXPR	; The tokenizer's reading makes this an error.
+	JP	Z,EREXPR	; A binary digit follows: an error.
 .lvl:	LD	A,(OPLV)	; Back to the level, with NZ for found.
 	OR	A
 	RET
@@ -164,7 +164,7 @@ OPFIND:	CP	','		; Comma, bracket and comment end most
 	POP	HL
 .none:	XOR	A		; A of 0 and Z: no operator.
 	RET
-OPTAB:	DB	'+',5,5		; how tightly each binds, as in Atom.
+OPTAB:	DB	'+',5,5		; Plus: its level, then its number.
 	DB	'-',5,6
 	DB	'*',6,7
 	DB	'|',1,0
@@ -205,8 +205,8 @@ UNARY:	CALL	SKIPB
 	CALL	GUARD		; Deep chains of - could reach the heap.
 	CALL	UNARY
 	CALL	UNKIND		; As for complement.
-	XOR	A		; Negate all 24 bits, as Atom does, with no
-	SUB	E		; overflow test.
+	XOR	A		; Negate all 24 bits, as Atom does.
+	SUB	E		; There is no overflow test.
 	LD	E,A
 	LD	A,0		; LD keeps the borrow for the middle byte.
 	SBC	A,D
@@ -251,8 +251,8 @@ PRIMARY:
 	XOR	A		; A global name.
 	LD	(PRIVF),A	; Tell LOOKUP this is global.
 	CALL	GETNAME		; Reads the name, folded and hashed.
-	LD	A,(NAMLEN)	; LOW and HIGH are functions only if a bracket
-	CP	3		; follows; otherwise they are plain symbols.
+	LD	A,(NAMLEN)	; LOW and HIGH have three and four letters.
+	CP	3		; Without a bracket they are plain symbols.
 	JR	Z,.low
 	CP	4
 	JP	NZ,SYMVAL	; Other lengths must be symbols.
@@ -280,8 +280,8 @@ PRIMARY:
 	CALL	EVAL0		; Any expression may be the argument.
 	CALL	CLOSEP		; Its bracket must close.
 	POP	AF		; A is the transform, popped from B.
-	BIT	7,B		; A forward argument takes the transform as
-	JR	NZ,.pend	; its kind, to be applied at the patch.
+	BIT	7,B		; A forward argument waits for the patch.
+	JR	NZ,.pend	; The transform goes in its kind.
 	CP	VK_HI
 	JR	NZ,.lowv	; HIGH: the middle byte becomes the value.
 	LD	E,D		; HIGH of a value is its bits 8 to 15.
@@ -292,7 +292,7 @@ PRIMARY:
 	OR	A		; Of an absolute: absolute.
 	JR	NZ,.bad
 	LD	B,A		; Zero: absolute stays absolute.
-	JR	.top		; Of anything else: uncorrectable.
+	JR	.top		; Either way the upper bytes are cleared.
 .lowv:	LD	A,B		; LOW of a marked byte means nothing here.
 	CP	VK_HIGH		; Kinds 0 and 1 have a sensible low byte.
 	JR	NC,.bad
@@ -309,8 +309,8 @@ PRIMARY:
 	LD	A,B
 	OR	C		; The transform joins the kind.
 	LD	B,A
-	LD	C,0		; Spread the addend's sign over the top byte,
-	LD	A,E		; as if the transform had not touched it.
+	LD	C,0		; The addend's sign is worked out afresh.
+	LD	A,E		; The transform left it alone.
 	RLCA
 	SBC	A,A
 	LD	C,A
@@ -327,12 +327,12 @@ PRIMARY:
 	CALL	GETNAME
 	JR	SYMVAL
 .dollar:
-	INC	HL		; $ alone is the cursor; followed by a name's
+	INC	HL		; Past the $.
 	LD	D,HIGH(CLS)	; Is a name's character next?
 	LD	E,(HL)
 	LD	A,(DE)
 	OR	A
-	JR	NZ,.hex		; Non-zero class: digits, or an error below.
+	JR	NZ,.hex		; A name byte: $ is a hex prefix.
 	CALL	HERE		; $ is relocatable.
 	LD	BC,VK_REL*256	; B of VK_REL, C of 0.
 	RET

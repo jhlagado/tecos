@@ -31,10 +31,10 @@ GETNAME:
 	INC	HL		; Past the character.
 	INC	C		; C wraps to zero after the eighth.
 	JR	NZ,.loop
-	LD	E,(HL)		; Eight are taken; a ninth is too long,
+	LD	E,(HL)		; The ninth byte's class comes next.
 	LD	A,(DE)		; A class of zero ends the name exactly here.
 	OR	A
-	JP	NZ,GETLONG	; unless a directive allows more.
+	JP	NZ,GETLONG	; A ninth character needs a long-name directive.
 .end:	EX	AF,AF'		; The hash comes back from A'.
 	LD	(HASHV),A
 	LD	A,C		; The length comes from how far C moved.
@@ -64,8 +64,8 @@ NUMBER:	PUSH	HL
 	CP	'B'		; B means binary.
 	JR	Z,.suffix
 	LD	C,10
-	CALL	DIGITS		; Decimal has no suffix, so digits must reach
-	JR	.check		; the very end of the run.
+	CALL	DIGITS		; Decimal has no suffix.
+	JR	.check		; Digits must reach the end of the run.
 .suffix:
 	CALL	DIGITS
 	INC	HL		; Step over the H or B.
@@ -85,8 +85,8 @@ DIGITS:	LD	DE,0
 .loop:	LD	A,(HL)
 	CP	' '		; A control byte would fold onto a digit.
 	RET	C		; Below space: stop, no digit.
-	OR	$20		; Bit 5 folds letters to lower case and leaves
-	SUB	'0'		; digits alone.
+	OR	$20		; Bit 5 folds a letter to lower case.
+	SUB	'0'		; Digits have it set already.
 	CP	10
 	JR	C,.digit	; Decimal digits are done.
 	SUB	'a'-'0'		; Letters a to f follow digits.
@@ -96,8 +96,8 @@ DIGITS:	LD	DE,0
 .digit:	CP	C		; A digit of a larger radix ends the number.
 	RET	NC		; Stops before a digit too large for C.
 	PUSH	HL
-	LD	B,C		; Multiply by adding, radix times: short, and
-	LD	HL,0		; numbers are rare enough to bear it.
+	LD	B,C		; B counts radix additions: a short multiply.
+	LD	HL,0		; HL will be value times radix.
 .mul:	ADD	HL,DE		; Value times radix goes up in HL.
 	JP	C,ERNUM		; Carry: past 16 bits.
 	DJNZ	.mul
@@ -210,8 +210,8 @@ STRING:	LD	(SMODE),A
 	JR	Z,.end
 	DEC	B		; B has counted down to the limit.
 	JP	Z,ERSTR
-	CP	' '		; Below space: a control byte, or the line's
-	JP	C,ERSTR		; end, which leaves the string unterminated.
+	CP	' '		; A control byte, or the line's end.
+	JP	C,ERSTR		; Either leaves the string unterminated.
 	CP	$7F		; DEL and above are refused.
 	JP	NC,ERSTR
 	CP	'\\'		; A backslash starts an escape.
@@ -253,8 +253,8 @@ STRING:	LD	(SMODE),A
 	OR	$80		; ISTR's mark on its last byte.
 	LD	(DE),A
 	INC	DE
-.done:	LD	A,E		; An empty string emits nothing, and the
-	PUSH	HL		; debug file must not see it.
+.done:	LD	A,E		; E is the string's end, low byte.
+	PUSH	HL		; An empty string stays out of the debug file.
 	LD	HL,PTR		; Against where the string began.
 	CP	(HL)
 	JR	NZ,.text	; The low bytes alone can tell them apart.

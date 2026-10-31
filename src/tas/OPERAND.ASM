@@ -52,7 +52,7 @@ SETVAL:	LD	(IX+OKND),A
 	LD	(IX+OVAL),E	; The value goes in the record.
 	LD	(IX+OVAL+1),D
 	LD	(IX+OEXT),C	; Its top byte.
-	LD	(IX+OVK),B	; The value's kind, for the driver rules.
+	LD	(IX+OVK),B	; E is the bracket's operand kind.
 	BIT	7,B		; Only a forward value needs the rest.
 	RET	Z
 	LD	DE,(FSYM)	; The symbol the field waits on.
@@ -65,8 +65,8 @@ SETVAL:	LD	(IX+OKND),A
 ; INDIR sets IX's record for a register word in brackets. Takes A the word's
 ; value, HL after it. (A), (NC) and the like are refused, as they are for Atom.
 INDIR:	LD	B,A		; B keeps the word's value.
-	CP	W_C		; Each pair below sets E before the branch;
-	LD	E,K_MC		; LD leaves the comparison's flags alone.
+	CP	W_C		; E is set before each branch below.
+	LD	E,K_MC		; LD leaves the compare's flags alone.
 	JR	Z,.kind
 	CP	W_BC		; (BC)?
 	LD	E,K_MBC
@@ -84,15 +84,15 @@ INDIR:	LD	B,A		; B keeps the word's value.
 	JR	Z,.idx
 	CP	W_IY		; (IY?
 	LD	E,$FD
-	JP	NZ,ERFORM	; Not a value this field can take.
+	JP	NZ,ERFORM	; Neither IX nor IY: no such bracket.
 .idx:	LD	(IX+OIXP),E	; DDh or FDh, for the bytes.
 	LD	(IX+OKND),K_R8	; It behaves as (HL), code 6, with a prefix.
 	LD	(IX+OCODE),6
 	CALL	SKIPB		; A sign or a bracket comes next.
 	CP	')'
 	JR	Z,.bare		; (IX) has no displacement.
-	CP	'+'		; The sign belongs to the expression, which
-	JR	Z,.dsp		; starts on it: (IX-1) is minus one.
+	CP	'+'		; Is it a sign?
+	JR	Z,.dsp		; The expression starts on the sign.
 	CP	'-'		; Must be + or -.
 	JP	NZ,EREXPR
 .dsp:	CALL	EXPR		; Starts on the sign.
@@ -104,10 +104,10 @@ INDIR:	LD	B,A		; B keeps the word's value.
 	LD	(IX+OVAL+1),A
 	LD	(IX+OEXT),A	; Top byte too.
 	RET
-.hl:	LD	(IX+OKND),K_R8	; (HL) is a byte operand,
-	LD	(IX+OCODE),6	; with the code of (HL).
+.hl:	LD	(IX+OKND),K_R8	; (HL) is a byte operand.
+	LD	(IX+OCODE),6	; Its code is 6.
 	RET
-.kind:	LD	(IX+OKND),E	; The value's kind, for the driver rules.
+.kind:	LD	(IX+OKND),E	; E is the bracket's operand kind.
 	RET
 
 ; SETWORD sets IX's record from a word's value: the kind in the high half, the
@@ -160,25 +160,25 @@ WORD:	LD	D,HIGH(CLS)
 	JR	Z,.look		; Z: two characters.
 	PUSH	HL		; Three characters: only an index half.
 	INC	HL
-	LD	E,(HL)		; The fourth byte's class comes through HL,
+	LD	E,(HL)		; The fourth byte.
 	LD	D,A
-	LD	H,HIGH(CLS)	; since D now holds the third character.
+	LD	H,HIGH(CLS)	; HL reads its class: D holds the third.
 	LD	L,E
 	LD	A,(HL)
 	OR	A
 	POP	HL		; HL back at the third.
 	JR	NZ,.no2		; NZ: too long for any word.
-	LD	A,B		; IXH, IXL, IYH and IYL are words that no form
+	LD	A,B		; IXH, IXL, IYH and IYL are refused words.
 	CP	'I'		; Must start I.
-	JR	NZ,.no2		; read as symbols, which would change the code.
+	JR	NZ,.no2		; Any other name goes on as a symbol.
 	LD	A,C
 	AND	$FE		; X and Y differ only in bit 0.
 	CP	'X'		; 'X' and 'Y' after dropping bit 0.
 	JR	NZ,.no2
 	LD	A,D
-	CP	'H'		; Third is H,
+	CP	'H'		; The third letter may be H.
 	JR	Z,.half
-	CP	'L'		; or L.
+	CP	'L'		; Or it may be L.
 	JR	NZ,.no2
 .half:	INC	HL		; HL past the word.
 	LD	A,K_BAD*16	; K_BAD fits no class.
@@ -202,12 +202,12 @@ WORD:	LD	D,HIGH(CLS)
 	INC	HL
 	DEC	E
 	JR	NZ,.next	; Every entry of the table is tried.
-	POP	HL		; Not a word: put HL back at its start,
-	DEC	HL		; one byte back for one character,
+	POP	HL		; Not a word: HL goes back to its start.
+	DEC	HL		; One byte back for one character.
 	LD	A,C
 	OR	A
 	JR	Z,.nw
-	DEC	HL		; two for two.
+	DEC	HL		; Two back for two.
 .nw:	OR	1		; NZ tells the caller no word is here.
 	RET
 .found:	INC	HL

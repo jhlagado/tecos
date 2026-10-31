@@ -36,12 +36,12 @@ DOORG:	CALL	EXPRCON
 	POP	HL
 	JP	STMTEND
 .later:	PUSH	DE
-	CALL	HERE		; Yes: the gap is the new address less the
+	CALL	HERE		; DE is the cursor's address.
 	POP	BC		; BC is the target address.
 	LD	H,B
 	LD	L,C
 	OR	A
-	SBC	HL,DE		; cursor, and going backward is refused.
+	SBC	HL,DE		; HL is the gap from cursor to target.
 	JP	C,ERBACK	; Backward is refused.
 	LD	B,H
 	LD	C,L		; BC is the gap.
@@ -102,8 +102,8 @@ FILL:	LD	(FILLB),A
 	LD	HL,(PTR)
 	LD	(PTR),DE	; The cursor moves past all of it.
 	LD	A,(FILLB)	; The fill byte.
-	LD	(HL),A		; Write the first byte, then let LDIR copy it
-	DEC	BC		; along the remaining BC-1 bytes.
+	LD	(HL),A		; The first byte seeds the fill.
+	DEC	BC		; LDIR copies it along the other BC-1.
 	LD	A,B
 	OR	C
 	JR	Z,.done		; A one-byte fill is finished.
@@ -160,9 +160,9 @@ MODU16:	LD	A,16
 	ADC	HL,HL		; Into the remainder.
 	JR	C,.sub		; A remainder past 16 bits must exceed BC.
 	OR	A
-	SBC	HL,BC		; Try subtracting the divisor,
+	SBC	HL,BC		; Try subtracting the divisor.
 	JR	NC,.next
-	ADD	HL,BC		; and undo it if it did not fit.
+	ADD	HL,BC		; It did not fit: the divisor goes back.
 	JR	.next		; The next round.
 .sub:	OR	A
 	SBC	HL,BC		; Subtract: the bit past 16 said it fits.

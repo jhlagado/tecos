@@ -23,12 +23,12 @@ MARKF:	LD	C,A		; C holds the field kind.
 	RRCA
 	RRCA
 	JR	.shift
-.got:	AND	3		; 0: no mark; 1: this byte; 2: the next; 3: an
-	RET	Z		; error: no page offset can correct it.
+.got:	AND	3		; The rule, 0 to 3, for this kind of value.
+	RET	Z		; Rule 0: no mark.
 	DEC	A		; Rule 1 marks the field itself.
 	JR	Z,.mark
 	DEC	A		; Rule 2 marks the byte after it.
-	JP	NZ,ERREL	; Rule 3 refuses the value.
+	JP	NZ,ERREL	; Rule 3: no page offset can correct it.
 	INC	DE		; The field's high byte is the marked one.
 .mark:	LD	BC,4		; A node: the next node and the byte's address.
 	CALL	ALLOC		; The heap holds the nodes.
@@ -101,7 +101,7 @@ DRVFIN:	LD	HL,(DELTA)	; A driver is assembled at 0100h.
 	CALL	LOOKSYM
 	JR	C,.nodep	; No DEPS label: no dependencies.
 	LD	HL,(DRVN)
-	OR	A		; Bytes after DEPS are the dependencies.
+	OR	A
 	SBC	HL,DE
 	JP	C,ERREL		; DEPS must lie inside what was assembled.
 	LD	(DRVN),DE	; The image ends at DEPS.
@@ -129,8 +129,8 @@ DRVFIN:	LD	HL,(DELTA)	; A driver is assembled at 0100h.
 	PUSH	HL		; The size, kept for clearing below.
 	LD	B,H
 	LD	C,L		; BC bytes more from the heap.
-	CALL	ALLOC		; The bitmap sits under the heap, and the
-	LD	(BITMAP),HL	; gaps grow up after the file towards it.
+	CALL	ALLOC		; The bitmap sits under the heap.
+	LD	(BITMAP),HL	; Gaps grow up from the file towards it.
 	POP	BC		; BC is the size.
 	LD	D,H
 	LD	E,L
@@ -170,26 +170,26 @@ DRVFIN:	LD	HL,(DELTA)	; A driver is assembled at 0100h.
 	LD	A,L		; The bit's number within its byte.
 	AND	7
 	LD	B,A
-	SRL	H		; Eight offsets a bitmap byte: shift by three.
+	SRL	H		; Eight offsets a byte: shift by three.
 	RR	L
 	SRL	H
 	RR	L
-	SRL	H		; Three shifts: eight offsets a bitmap byte.
-	RR	L
+	SRL	H
+	RR	L		; HL is the bitmap byte's offset.
 	LD	DE,(BITMAP)	; The bitmap's byte.
 	ADD	HL,DE
 	INC	B
-	LD	A,$80		; Rotate to that bit: LSB of the byte is bit 0.
+	LD	A,$80		; The bit to set, rotated from bit 7.
 .bit:	RLCA			; One rotation per bit number, plus one.
 	DJNZ	.bit
 	OR	(HL)		; A duplicate just sets the same bit.
 	LD	(HL),A
 	POP	HL		; Back to the next node.
 	JR	.mark
-.gaps:	LD	HL,(PTR)	; The gaps go straight after the file,
+.gaps:	LD	HL,(PTR)	; The gaps go straight after the file.
 	LD	(OUTP),HL	; OUTP walks the gap list as it is built.
-	LD	HL,DHLEN-1	; the first measured from the byte before the
-	LD	(DRVLAST),HL	; Gaps count from offset 24.
+	LD	HL,DHLEN-1	; Offset 24 is the header's last byte.
+	LD	(DRVLAST),HL	; The first gap counts from it.
 	LD	HL,DHLEN	; Scan from the image's first byte.
 .scan:	LD	DE,(DRVN)	; Scan each byte of the image for its bit.
 	PUSH	HL
@@ -198,16 +198,16 @@ DRVFIN:	LD	HL,(DELTA)	; A driver is assembled at 0100h.
 	POP	HL
 	JR	NC,.fin		; Past the end: all scanned.
 	PUSH	HL
-	LD	A,L		; As for setting: the bit's number,
+	LD	A,L		; The bit's number within its byte.
 	AND	7
 	LD	B,A		; B is the bit's place in its byte.
-	SRL	H		; Three shifts again, to the bitmap byte.
+	SRL	H		; Eight offsets a byte, as before.
 	RR	L
 	SRL	H
 	RR	L
 	SRL	H
-	RR	L		; HL is now the bitmap's byte offset.
-	LD	DE,(BITMAP)	; and the bitmap's byte.
+	RR	L		; HL is the bitmap byte's offset.
+	LD	DE,(BITMAP)	; HL becomes that byte in the bitmap.
 	ADD	HL,DE
 	INC	B
 	LD	A,(HL)
@@ -216,17 +216,17 @@ DRVFIN:	LD	HL,(DELTA)	; A driver is assembled at 0100h.
 	POP	HL		; HL back at the offset.
 	JR	NC,.nextb	; No carry: not marked, next byte.
 	PUSH	HL
-	LD	DE,IMAGE	; A marked byte: 1 less, for page 0.
+	LD	DE,IMAGE
 	ADD	HL,DE
 	DEC	(HL)
-	POP	HL		; The byte stays relocatable in the file.
+	POP	HL		; HL is the offset again.
 	LD	DE,(DRVLAST)	; The gap from the last marked byte.
 	LD	(DRVLAST),HL	; This byte is the new last.
 	PUSH	HL
-	OR	A		; HL is the gap since the last mark.
+	OR	A
 	SBC	HL,DE
 	LD	DE,(OUTP)
-.big:	LD	A,H		; exactly 255 is 255 then 0.
+.big:	LD	A,H		; Each 255 of a gap is a byte of 255.
 	OR	A
 	JR	NZ,.bump	; Above 255 by the high byte.
 	LD	A,L

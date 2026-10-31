@@ -55,8 +55,8 @@ SLIDE:	PUSH	HL
 	SBC	HL,DE
 	LD	B,H
 	LD	C,L		; BC is the tail's length.
-	INC	BC		; A slide from a pending entry finds a field's
-	INC	BC		; two zeros at the cursor: they move as well.
+	INC	BC		; A pending entry can slide with a field open.
+	INC	BC		; Its two zeros at the cursor move as well.
 	EX	DE,HL		; HL is the tail's start again.
 	LD	DE,(IMGBASE)	; To the window's first byte.
 	LDIR			; Move the tail to the window's start.
@@ -64,8 +64,8 @@ SLIDE:	PUSH	HL
 	DEC	DE
 	LD	(PTR),DE	; That is the new cursor.
 	POP	DE		; The bytes that left.
-	LD	HL,(IMGBASE)	; The window's old address, plus the bytes that
-	LD	BC,(DELTA)	; left, must stay below 10000h.
+	LD	HL,(IMGBASE)	; The window's old address.
+	LD	BC,(DELTA)	; Plus what left, it must stay below 10000h.
 	OR	A
 	SBC	HL,BC
 	ADD	HL,DE		; Carry: the window would pass 10000h.
@@ -159,15 +159,15 @@ PENDH:	PUSH	HL
 ; file.
 PATCHH:	LD	L,(IX+PADDR)
 	LD	H,(IX+PADDR+1)	; HL is the field's address.
-	LD	DE,(WRECN)	; Records written, or none at all, the usual
-	LD	A,D		; case: then the field must be in memory.
+	LD	DE,(WRECN)	; Records written so far.
+	LD	A,D		; None is the usual case.
 	OR	E
 	JR	Z,.near		; Nothing has gone: the field is in memory.
 	PUSH	HL		; Kept to rejoin the near path.
-	LD	BC,(WBASE)	; The offset in the file gives the record,
+	LD	BC,(WBASE)	; The offset in the file gives the record.
 	OR	A
 	SBC	HL,BC		; HL is the offset from the file's start.
-	LD	A,L		; and its low seven bits the place inside.
+	LD	A,L		; Its low seven bits are the place inside.
 	AND	RECLEN-1
 	LD	(WFAROFF),A	; WFAR needs this if the field is far.
 	ADD	HL,HL		; Bit 15 and up, into a record number.
@@ -208,10 +208,10 @@ WFAR:	LD	A,(IX+PKIND)	; PATCH could not check this one properly.
 	LD	DE,(PTR)
 	ADD	HL,DE
 	CALL	SUMAT
-	LD	A,(IX+PKIND)	; A word has a second byte,
+	LD	A,(IX+PKIND)	; A word has a second byte.
 	CP	FK_WORD
 	JR	NZ,.back
-	LD	A,(WFAROFF)	; if that byte is in this record.
+	LD	A,(WFAROFF)	; It may lie in the next record.
 	CP	RECLEN-1
 	JR	Z,.back
 	INC	HL
@@ -221,8 +221,8 @@ WFAR:	LD	A,(IX+PKIND)	; PATCH could not check this one properly.
 	LD	DE,(PTR)	; Written back from the same memory.
 	LD	C,FBRANW
 	CALL	WRW
-	LD	A,(WFAROFF)	; A word in the record's last byte has its
-	INC	A		; high byte in the next record.
+	LD	A,(WFAROFF)	; Was the field the record's last byte?
+	INC	A		; Then a word's high byte is in the next.
 	CP	RECLEN
 	RET	NZ		; Not the last byte: done.
 	LD	A,(IX+PKIND)	; Only a word reaches into the next byte.
@@ -270,8 +270,8 @@ WRECRD:	LD	HL,(WFARREC)
 ; FULLFIL continues a DS or gap of BC bytes that would pass the room left: fill
 ; what fits, slide, and go on. Ends the statement.
 FULLFIL:
-.loop:	LD	HL,(HEAPLO)	; The room is what lies under the heap's two
-	DEC	H		; pages' margin.
+.loop:	LD	HL,(HEAPLO)	; The heap's low end.
+	DEC	H		; Two pages' margin below it is kept.
 	DEC	H
 	LD	DE,(PTR)	; Less the cursor.
 	OR	A

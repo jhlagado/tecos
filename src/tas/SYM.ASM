@@ -11,8 +11,8 @@ ALLOCF:	LD	E,(HL)		; DE is the list's head.
 	LD	A,D		; Zero head: the list is empty.
 	OR	E
 	JR	Z,ALLOC		; An empty list falls through to the heap.
-	LD	A,(DE)		; Unlink the first block: its first word is
-	DEC	HL		; the next one, which becomes the head.
+	LD	A,(DE)		; The first block's link: its low byte.
+	DEC	HL		; Its link becomes the list's head.
 	LD	(HL),A		; HL points back at the head's low byte.
 	INC	DE
 	LD	A,(DE)
@@ -28,8 +28,8 @@ ALLOC:	LD	HL,(HEAPLO)	; The heap's low end moves down by BC.
 	OR	A
 	SBC	HL,BC
 	LD	(HEAPLO),HL	; The new low end is the block itself.
-	LD	A,(PTR+1)	; A page's margin, tested by page, is enough;
-	INC	A		; the line's room check holds the rest back.
+	LD	A,(PTR+1)	; The image's page plus one.
+	INC	A		; ROOMQ holds the rest back.
 	CP	H
 	JP	NC,FULLAL	; The window's hook keeps HL, so ALLOC returns.
 	RET
@@ -37,15 +37,15 @@ ALLOC:	LD	HL,(HEAPLO)	; The heap's low end moves down by BC.
 ; LOOKUP finds the name in NAMBUF, in the private list if PRIVF says so, else
 ; through the hash index, and makes a record if it is new. Returns HL at the
 ; record and A its flags.
-LOOKUP:	LD	A,(NAMLEN)	; The key is the length less one, as a record
-	DEC	A		; stores it. A long name's first byte has
-	AND	FLLEN		; bit 7, so its key needs no meaning.
+LOOKUP:	LD	A,(NAMLEN)	; The key is the length less one.
+	DEC	A		; A record stores it so.
+	AND	FLLEN		; A long name's bit 7 sets it apart anyway.
 	LD	C,A
 	LD	A,(PRIVF)	; A private name uses its own list.
 	OR	A
 	JR	NZ,LOOKP
-	LD	A,(HASHV)	; A bucket from the hash, as a word's offset.
-	AND	HASHMSK		; HASHMSK buckets on one page.
+	LD	A,(HASHV)	; The hash picks the bucket.
+	AND	HASHMSK		; HASHMSK leaves a bucket's number.
 	ADD	A,A
 	LD	L,A
 	LD	H,HIGH(HASHT)	; A bucket is a word in a page-aligned table.
@@ -66,8 +66,8 @@ LOOKUP:	LD	A,(NAMLEN)	; The key is the length less one, as a record
 	LD	C,A
 	CALL	ALLOC
 	POP	BC		; C is the key again.
-	EX	DE,HL		; The new record goes at the bucket's head:
-	LD	HL,(BUCKET)	; its next is the old head.
+	EX	DE,HL		; The new record goes at the bucket's head.
+	LD	HL,(BUCKET)	; Its next is the old head.
 	LD	A,(HL)
 	LD	(DE),A
 	LD	(HL),E
@@ -106,8 +106,8 @@ LOOKP:	LD	A,(SCOPE)
 	INC	HL
 	LD	(HL),D
 	DEC	HL
-	LD	A,D		; The first in a scope becomes the list's tail,
-	OR	E		; and stays so, as later blocks go at the head.
+	LD	A,D		; Was the list empty?
+	OR	E		; The first in a scope stays the tail.
 	JR	NZ,.link
 	LD	(PRIVT),HL
 .link:	LD	(PRIVH),HL	; This block is the new head.
@@ -207,8 +207,8 @@ DEFINE:	LD	(DEFV),DE	; PATCH reads these for every pending entry.
 	RLCA
 	OR	E		; The new flags are written once.
 	LD	(HL),A
-	DEC	HL		; Pick up the pending chain from the value
-	LD	B,(HL)		; word, and leave the value there.
+	DEC	HL		; The value word holds the pending chain.
+	LD	B,(HL)		; B takes the chain as the value goes in.
 	LD	A,(DEFV+1)
 	LD	(HL),A
 	DEC	HL
@@ -247,16 +247,16 @@ PATCH:	LD	A,(IX+PADD)	; Sign-extend the addend to 24 bits in D:E.
 	LD	A,(DEFX)
 	ADC	A,D		; Top byte, with carry.
 	LD	C,A
-	OR	A		; The sum must stay in the word range, as the
-	JR	Z,.ok		; expression would have had to if known.
+	OR	A		; The sum must stay in the word's range.
+	JR	Z,.ok		; A top byte of 0 is in range.
 	INC	A		; Only FFh is a legal top byte otherwise.
 	JR	NZ,.range
 	BIT	7,H		; Then bit 15 must be set.
 	JR	Z,.range
 .ok:	LD	E,(IX+PADDR)	; The field's memory place.
 	LD	D,(IX+PADDR+1)
-	LD	A,(IX+PKIND)	; A chain of DEC A takes the field kind 1, 2,
-	DEC	A		; 3, 4; A is then 1, 2 or 3 for kinds 5 to 7.
+	LD	A,(IX+PKIND)	; The field's kind, tested by DEC A.
+	DEC	A		; After four, A is 1 to 3 for kinds 5 to 7.
 	JR	Z,.byte		; Kind 1: a range-checked byte.
 	DEC	A
 	JR	Z,.word		; Kind 2: a word.
@@ -295,9 +295,9 @@ PATCH:	LD	A,(IX+PADD)	; Sign-extend the addend to 24 bits in D:E.
 	JR	NZ,.range	; The top byte too.
 	LD	A,L
 	JR	.put
-.rel:	PUSH	DE		; Kind 3 is the distance from the byte after
-	PUSH	HL		; the field; DE's field in memory becomes its
-	LD	HL,(DELTA)	; address through DELTA.
+.rel:	PUSH	DE		; Kind 3 counts from the byte after the field.
+	PUSH	HL		; The field and value wait.
+	LD	HL,(DELTA)	; The field's memory less DELTA is its address.
 	EX	DE,HL
 	OR	A		; HL holds the field's address.
 	SBC	HL,DE
@@ -323,13 +323,13 @@ PATCH:	LD	A,(IX+PADD)	; Sign-extend the addend to 24 bits in D:E.
 ATPLACE:
 	LD	L,(IX+PFILE)
 	LD	H,(IX+PFILE+1)
-	LD	(CURNAME),HL	; Errors will name this file,
+	LD	(CURNAME),HL	; Errors will name this file.
 	LD	L,(IX+PLINE)
 	LD	H,(IX+PLINE+1)
-	LD	(LINENO),HL	; this line,
+	LD	(LINENO),HL	; And this line.
 	LD	L,(IX+PCOL)
 	LD	H,0
-	DEC	HL		; and this column, counted from one by ERROR.
+	DEC	HL		; And this column: ERROR counts from one.
 	LD	(ERRP),HL
 	LD	HL,0
 	LD	(LINEP),HL	; LINEP of 0 means ERRP is the column alone.
@@ -388,8 +388,8 @@ CLOSESC:
 	OR	L
 	RET	Z
 	CALL	DBGPRIV		; The debug file gets the scope's symbols.
-	LD	DE,(VFREE)	; Splice the whole list onto the free list:
-	LD	HL,(PRIVT)	; the scope's first block is the list's tail.
+	LD	DE,(VFREE)	; The whole list joins the free list.
+	LD	HL,(PRIVT)	; The scope's first block is the list's tail.
 	LD	(HL),E
 	INC	HL		; The tail's next is the old free list.
 	LD	(HL),D
@@ -416,7 +416,7 @@ FINISH:	LD	HL,(PUNDEF)
 	LD	L,A		; On along the list.
 	JR	.pw
 .global:
-	LD	HL,0		; earliest undefined is at the highest address.
+	LD	HL,0		; No undefined record found yet.
 	LD	(BUCKET),HL	; BUCKET now holds the highest undefined.
 	LD	HL,HASHT
 	LD	B,HASHMSK+1	; One count per bucket.

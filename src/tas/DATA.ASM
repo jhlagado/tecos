@@ -76,7 +76,7 @@ VQ	EQU	VA+3		; A quotient.
 VT	EQU	VQ+3		; A trial.
 OP1	EQU	VT+3		; The first operand.
 OP2	EQU	OP1+OPSIZE	; The second.
-VARSEND	EQU	OP2+OPSIZE	; Must stay below NAMBUF.
+VARSEND	EQU	OP2+OPSIZE	; The window's variables and the debug's follow.
 WRECN	EQU	VARSEND		; The window: records written.
 WBASE	EQU	WRECN+2		; The file's first address.
 WFAROFF	EQU	WBASE+2		; A far field's place in its record.
