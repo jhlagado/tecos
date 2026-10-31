@@ -311,23 +311,10 @@ PERCENT:
 	INC	HL		; Past the %.
 	CALL	NAMEQ		; A word must follow.
 	CALL	GETNAME		; NAMBUF holds the directive's word.
-	LD	DE,TXTINCL	; Only INCLUDE is handled here.
-	LD	BC,NAMBUF	; BC walks the word.
-.cmp:	LD	A,(DE)		; The text's next byte.
-	OR	A		; A zero ends the text.
-	JR	Z,.end
-	PUSH	HL		; The source waits.
-	LD	H,B
-	LD	L,C		; HL reads the word through BC.
-	CP	(HL)
-	POP	HL		; The source again.
-	JP	NZ,PCTOTH	; A different word: not INCLUDE.
-	INC	DE
-	INC	C		; C walks NAMBUF, which ends its page.
-	JR	NZ,.cmp		; Seven letters never reach that end.
-.end:	LD	A,(NAMLEN)	; The word must be as long as INCLUDE.
-	CP	7
-	JP	NZ,PCTOTH	; Longer than INCLUDE: not it.
+	LD	DE,PPWORDS	; Find the directive's word.
+	CALL	WORDNO
+	CP	4		; Number 4 is %INCLUDE.
+	JP	NZ,PCTOTH
 	CALL	SKIPB		; The file's name comes next.
 	CP	'"'		; In double quotes.
 	JP	NZ,ERINCL	; The quote is required.
@@ -339,5 +326,3 @@ PERCENT:
 	CALL	EOLNEXT		; The parent resumes at its next line.
 	CALL	PUSHFILE	; Starts the file, or skips one already seen.
 	JP	NEWLINE		; HL is the line to go on from.
-TXTINCL:
-	DB	"INCLUDE",0

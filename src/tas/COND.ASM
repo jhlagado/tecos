@@ -1,12 +1,10 @@
 ; %IF, %ELSE and %ENDIF. A condition is a known expression, with an optional
 ; single == expression. An inactive branch is passed a line at a time, so its
-; text need not assemble.
+; text need not assemble, but a % word there must be one of PPWORDS.
 
-; PCTOTH handles a % directive other than %INCLUDE, its word in NAMBUF and HL
-; after it. %DEFINE, %LINE and anything unknown are refused.
+; PCTOTH handles a % directive other than %INCLUDE, with A its number from
+; WORDNO and HL after its word. %DEFINE, %LINE and anything unknown are refused.
 PCTOTH:
-	LD	DE,PPWORDS	; Find the directive's word.
-	CALL	WORDNO
 	DEC	A
 	JP	Z,DOIF		; WORDNO numbers the words in PPWORDS from 1.
 	DEC	A
@@ -16,7 +14,7 @@ PCTOTH:
 	CALL	CLOSEIF
 	JP	STMTEND		; Only a comment may follow.
 PPWORDS:
-	DB	"IF",0,"ELSE",0,"ENDIF",0,0
+	DB	"IF",0,"ELSE",0,"ENDIF",0,"INCLUDE",0,0
 
 ; WORDNO finds NAMBUF among the words at DE. Returns A its number from 1, or 0.
 ; Keeps HL.
@@ -101,7 +99,9 @@ DOIF:	CALL	EXPRCON
 
 ; SKIP passes lines of an inactive branch, HL at the first. Takes A as 1 if an
 ; %ELSE at this level ends the skip, or 0 if only %ENDIF does. Nested conditions
-; are counted in IFSKIP and otherwise ignored. The file must not end here.
+; are counted in IFSKIP and otherwise ignored: their conditions are not read.
+; %INCLUDE is passed over and any other % word refused. The file must not end
+; here.
 SKIP:	LD	C,A		; C is held on the stack across REFILL.
 	XOR	A		; IFSKIP counts nested conditions.
 	LD	(IFSKIP),A
@@ -126,7 +126,9 @@ SKIP:	LD	C,A		; C is held on the stack across REFILL.
 	LD	DE,PPWORDS
 	CALL	WORDNO		; The word's number, or 0.
 	POP	BC
-	DEC	A		; Words: 1 is IF, 2 ELSE, 3 ENDIF.
+	OR	A		; A word that isn't one is refused here too.
+	JP	Z,ERDIR
+	DEC	A		; Words: 1 is IF, 2 ELSE, 3 ENDIF, 4 is passed.
 	JR	Z,.deeper
 	DEC	A		; Number 2 is %ELSE.
 	JR	Z,.else
