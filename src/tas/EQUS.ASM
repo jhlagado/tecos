@@ -42,7 +42,6 @@ FLKIND	EQU	$30		; The value's kind, in bits 4-5.
 FLPRIV	EQU	$08		; Undefined: private. Defined: a label.
 FLLEN	EQU	$07		; The name's length less one.
 NAMEMAX	EQU	8		; The longest name.
-LONGNM	EQU	17		; The longest in %DEFINE and %IF.
 PRIVSZ	EQU	RNAME+NAMEMAX	; A private block.
 
 ; A pending reference.

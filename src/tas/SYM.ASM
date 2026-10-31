@@ -39,7 +39,7 @@ ALLOC:	LD	HL,(HEAPLO)	; The heap's low end moves down by BC.
 ; record and A its flags.
 LOOKUP:	LD	A,(NAMLEN)	; The key is the length less one.
 	DEC	A		; A record stores it so.
-	AND	FLLEN		; A long name's bit 7 sets it apart anyway.
+	AND	FLLEN		; Three bits hold it.
 	LD	C,A
 	LD	A,(PRIVF)	; A private name uses its own list.
 	OR	A
@@ -164,7 +164,7 @@ NAMEEQ:	PUSH	HL
 	LD	A,(DE)		; NAMBUF's next character.
 	CP	(HL)		; Different character: no match.
 	JR	NZ,.out
-	INC	DE		; DE can pass NAMBUF for a long name.
+	INC	DE		; NAMBUF's next place.
 	DJNZ	.loop
 	XOR	A		; Z: every character matched.
 .out:	POP	HL		; Z or NZ survives the POP.

@@ -22,13 +22,13 @@ TEC-OS driver and any other type a flat image, except `DBG` and types starting w
 except where [docs/language.md](docs/language.md) says it refuses. A failed build
 keeps earlier outputs and leaves no work file.
 
-- **Limits:** names of 8 characters (17 in `%DEFINE` and `%IF`), 9 include levels,
+- **Limits:** names of 8 characters, 9 include levels,
   images to the top of memory, 65,279 bytes from `0100h`, with old records on disk
   once the arena fills, and 2,780 symbols alone on the full TPA.
 - **Language differences:** `IN A,n`, `OUT n,A`, `LD BC,DE` and undocumented
-  instructions are refused, as are `INCBIN`, `%LINE` and a backward `ORG`.
-  `%INCLUDE` is taken at any line start, `%DEFINE` anywhere and `%IF` with any known
-  expression and an optional `==`.
+  instructions are refused, as are `INCBIN`, `%DEFINE`, `%LINE` and a backward `ORG`.
+  `%INCLUDE` is taken at any line start and `%IF` with any known expression and an
+  optional `==`.
 - **A driver's width:** a root file of a few `EQU`s and an `%INCLUDE` of the driver,
   one for each build, stands in for a command-line definition.
 - **`DEPS`:** a label after the image; what follows it, whole 9-byte entries, is

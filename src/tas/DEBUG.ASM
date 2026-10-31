@@ -437,8 +437,6 @@ DBGGLOB:
 	ADD	HL,DE		; HL at the flags byte.
 	LD	A,(HL)
 	CPL			; Bit 7 of A: never defined, as an absent DEPS.
-	INC	HL		; A long name has bit 7 in its first byte.
-	OR	(HL)
 	POP	HL		; HL is this record.
 	LD	E,(HL)		; The next record, before the link changes.
 	INC	HL

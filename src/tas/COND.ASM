@@ -1,26 +1,22 @@
-; %DEFINE, %IF, %ELSE and %ENDIF. A %DEFINE is an equate. A condition is a
-; known expression, with an optional single == expression. An inactive branch
-; is passed a line at a time, so its text need not assemble. In these
-; directives alone a name may have up to 17 characters, zero-filled in its
-; record.
+; %IF, %ELSE and %ENDIF. A condition is a known expression, with an optional
+; single == expression. An inactive branch is passed a line at a time, so its
+; text need not assemble.
 
 ; PCTOTH handles a % directive other than %INCLUDE, its word in NAMBUF and HL
-; after it. %LINE, and anything unknown, is refused.
+; after it. %DEFINE, %LINE and anything unknown are refused.
 PCTOTH:
 	LD	DE,PPWORDS	; Find the directive's word.
 	CALL	WORDNO
 	DEC	A
-	JP	Z,DODEF		; WORDNO numbers the words in PPWORDS from 1.
+	JP	Z,DOIF		; WORDNO numbers the words in PPWORDS from 1.
 	DEC	A
-	JP	Z,DOIF		; Number 2 is %IF.
+	JP	Z,DOELSE	; Number 2 is %ELSE.
 	DEC	A
-	JP	Z,DOELSE	; Number 3 is %ELSE.
-	DEC	A
-	JP	NZ,ERDIR	; Any number but 4 is no directive here.
+	JP	NZ,ERDIR	; Any number but 3 is no directive here.
 	CALL	CLOSEIF
 	JP	STMTEND		; Only a comment may follow.
 PPWORDS:
-	DB	"DEFINE",0,"IF",0,"ELSE",0,"ENDIF",0,0
+	DB	"IF",0,"ELSE",0,"ENDIF",0,0
 
 ; WORDNO finds NAMBUF among the words at DE. Returns A its number from 1, or 0.
 ; Keeps HL.
@@ -55,72 +51,9 @@ WORDNO:	PUSH	HL
 .none:	POP	HL		; HL was never changed for the caller.
 	RET
 
-; GETLONG continues GETNAME past eight characters, up to Atom's 17, only while
-; LONGOK says a directive allows it. The rest of the name runs on past NAMBUF
-; into INCFCB, which is free on these lines. Enters with D the class table's
-; page and the hash in A'. A long name sets its first byte's bit 7 so that it
-; can never match a short name; every long name is zero-filled to one length.
-GETLONG:
-	LD	A,(LONGOK)	; Set only for %DEFINE's name and %IF.
-	OR	A
-	JP	Z,ERLONG
-	LD	A,(PRIVF)	; Private names stay short.
-	OR	A
-	JP	NZ,ERLONG
-	LD	BC,NAMBUF+8	; On from the ninth character.
-.loop:	LD	E,(HL)
-	LD	A,(DE)
-	OR	A		; Stop at the first byte that is not a name's.
-	JR	Z,.pad
-	LD	(BC),A
-	LD	E,A
-	EX	AF,AF'		; The hash goes on as it does in GETNAME.
-	RLCA
-	XOR	E
-	EX	AF,AF'
-	INC	HL
-	INC	C		; C counts through the page after NAMBUF.
-	LD	A,C		; Have seventeen been taken?
-	CP	LOW(NAMEND)
-	JR	NZ,.loop
-	LD	E,(HL)
-	LD	A,(DE)		; One more name character is too many.
-	OR	A		; An eighteenth character is too long.
-	JP	NZ,ERLONG
-.pad:	LD	A,C		; C is the fill's place in NAMBUF.
-	CP	LOW(NAMEND)	; Every long name is zero-filled to one length.
-	JR	Z,.end
-	XOR	A
-	LD	(BC),A
-	INC	C		; On to the fixed length.
-	JR	.pad
-.end:	EX	AF,AF'		; The hash comes back from A'.
-	LD	(HASHV),A	; LOOKUP reads the hash from here.
-	LD	A,LONGNM	; Every long name has this length.
-	LD	(NAMLEN),A
-	LD	A,(NAMBUF)	; Bit 7 keeps it from any short name.
-	OR	$80
-	LD	(NAMBUF),A
-	RET
-
-; DODEF handles %DEFINE NAME value: read the name, allowing a long one, and
-; then it is an equate, with the same collisions as one.
-DODEF:	CALL	SKIPB		; HL at the name.
-	CALL	NAMEQ
-	XOR	A		; %DEFINE names are always global.
-	LD	(PRIVF),A
-	INC	A		; Allowed for this name alone.
-	LD	(LONGOK),A
-	CALL	GETNAME
-	XOR	A		; Then the flag goes down again.
-	LD	(LONGOK),A
-	JP	DOEQU		; The rest is the same as an equate.
-
 ; DOIF handles %IF: one known expression, or two joined by ==, gives the
 ; condition. A false one skips to its %ELSE or %ENDIF.
-DOIF:	LD	A,1		; A name in the expression may be long.
-	LD	(LONGOK),A
-	CALL	EXPRCON
+DOIF:	CALL	EXPRCON
 	CALL	SKIPB		; HL at what follows the first value.
 	CP	'='		; A single = is an error, not a comparison.
 	JR	NZ,.have
@@ -147,9 +80,7 @@ DOIF:	LD	A,1		; A name in the expression may be long.
 	SBC	A,A
 	LD	D,A		; DE is now true or false, as a value is.
 	LD	E,A
-.have:	XOR	A		; The expression is done: long names end.
-	LD	(LONGOK),A
-	CALL	ENDQ		; Text after it is an error in either branch.
+.have:	CALL	ENDQ		; Text after it is an error in either branch.
 	LD	A,D
 	OR	E
 	PUSH	AF		; A is the condition for later.
@@ -195,11 +126,11 @@ SKIP:	LD	C,A		; C is held on the stack across REFILL.
 	LD	DE,PPWORDS
 	CALL	WORDNO		; The word's number, or 0.
 	POP	BC
-	SUB	2		; Words: 2 is IF, 3 ELSE, 4 ENDIF.
+	DEC	A		; Words: 1 is IF, 2 ELSE, 3 ENDIF.
 	JR	Z,.deeper
-	DEC	A		; Number 3 is %ELSE.
+	DEC	A		; Number 2 is %ELSE.
 	JR	Z,.else
-	DEC	A		; Number 4 is %ENDIF.
+	DEC	A		; Number 3 is %ENDIF.
 	JR	NZ,.pass
 	LD	A,(IFSKIP)	; At depth 0 %ENDIF ends the skip.
 	OR	A
