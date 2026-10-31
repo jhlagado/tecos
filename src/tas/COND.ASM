@@ -149,9 +149,7 @@ DOIF:	LD	A,1		; A name in the expression may be long.
 	LD	E,A
 .have:	XOR	A		; The expression is done: long names end.
 	LD	(LONGOK),A
-	CALL	SKIPB		; Text after the condition is an error in
-	CALL	EOLQ		; either branch.
-	JP	NZ,ERTEXT
+	CALL	ENDQ		; Text after it is an error in either branch.
 	LD	A,D
 	OR	E
 	PUSH	AF		; A is the condition for later.
@@ -186,6 +184,7 @@ SKIP:	LD	C,A		; C is held on the stack across REFILL.
 	INC	DE		; LINENO counts this skipped line.
 	LD	(LINENO),DE
 	CALL	SKIPB
+	LD	(ERRP),HL	; An error in this line points at its first word.
 	CP	EOFCH		; EOFCH here means no %ENDIF was found.
 	JP	Z,ERCOND
 	CP	'%'
@@ -245,6 +244,7 @@ DOELSE:	CALL	IFOPEN
 	LD	A,(IFMASK)	; Bit 0 records this level's %ELSE.
 	RRCA			; Bit 0 into carry.
 	JP	C,ERCOND
+	CALL	ENDQ		; A comment may follow, as after %ENDIF.
 	CALL	EOLNEXT
 	XOR	A		; A of 0: %ELSE no longer ends the skip.
 	JP	SKIP

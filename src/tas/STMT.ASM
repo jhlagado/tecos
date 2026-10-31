@@ -134,9 +134,7 @@ OPERATE:
 ; STMTEND is where every statement finishes, with HL after its operands. Only
 ; a comment or the line's end may follow; anything else is an error.
 STMTEND:
-	CALL	SKIPB		; What follows the statement?
-	CALL	EOLQ
-	JP	NZ,ERTEXT	; Text that does not belong.
+	CALL	ENDQ
 
 ; LINEEND takes HL at a line's end. EOFCH means this file is finished; anything
 ; else moves on to the next line.
@@ -146,6 +144,13 @@ LINEEND:
 	JP	Z,EOFHOOK	; so an included file's end is seen here.
 	CALL	EOLNEXT		; Past the line ending.
 	JP	NEWLINE		; And round again.
+
+; ENDQ requires the end of a statement: past any blanks, only a comment or the
+; line's end. Leaves HL there, A that byte; anything else is an error.
+ENDQ:	CALL	SKIPB
+	CALL	EOLQ
+	RET	Z
+	JP	ERTEXT
 
 ; EOLQ tests the byte in A: Z if it ends the code on a line, that is a comment,
 ; a line ending or the text's end. Changes only the flags.
