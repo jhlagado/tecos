@@ -27,7 +27,7 @@ file.
 | Undocumented instructions: `SLL`, `IN (C)`, `OUT (C),0`, `IXH` and its kind | The documented forms |
 | `INCBIN`, `%LINE` | Nothing |
 | `ORG` below the cursor, even over bytes only reserved by `DS` | A forward `ORG` |
-| A `%DEFINE` and a label or `EQU` of one name | Two names |
+| `%DEFINE`, and a name over 8 characters in `%IF` | `EQU`, and a name of 8 |
 
 In a driver, any address arithmetic the relocation can't follow is refused:
 `LABEL*2` and `LABEL/256` assemble in a `.COM` and are refused in a `.DRV`.
@@ -36,8 +36,6 @@ In a driver, any address arithmetic the relocation can't follow is refused:
 
 - `%INCLUDE` at any line start, under a body `%IF` as well, and with any
   directory in the name ignored.
-- `%DEFINE` anywhere, with any known expression. A `%DEFINE` is an equate: its
-  value works in code, for names up to 8 characters.
 - `%IF` takes any known expression, an `EQU` or a label, true when not zero, with
   an optional `==` between two expressions. `%ELSE` and `%ENDIF` balance per file,
   as in Atom. There is no `>`: `%IF N` says what `%IF N > 0` would for a count.
@@ -52,7 +50,7 @@ column can differ.
 
 | Limit | Value |
 | --- | --- |
-| A name | 8 characters; 17 in `%DEFINE` and `%IF` only |
+| A name | 8 characters |
 | Image | To the top of memory: 65,279 bytes from `0100h` |
 | Symbols and pending references | 2,780 symbols alone on the full TPA |
 | Includes | 9 files deep |
@@ -92,4 +90,4 @@ COLS     EQU 40
 A>TAS R40 PICO40.DRV
 ```
 
-`%DEFINE` works in the same place, and `%IF COLS == 40` chooses in the driver.
+`%IF COLS == 40` chooses in the driver.

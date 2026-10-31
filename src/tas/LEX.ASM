@@ -34,7 +34,7 @@ GETNAME:
 	LD	E,(HL)		; The ninth byte's class comes next.
 	LD	A,(DE)		; A class of zero ends the name exactly here.
 	OR	A
-	JP	NZ,GETLONG	; A ninth character needs a long-name directive.
+	JP	NZ,ERLONG	; A ninth character is too long.
 .end:	EX	AF,AF'		; The hash comes back from A'.
 	LD	(HASHV),A
 	LD	A,C		; The length comes from how far C moved.

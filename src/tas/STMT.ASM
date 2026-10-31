@@ -54,8 +54,8 @@ STMT:	CALL	SKIPB
 	JP	NZ,ERUNK	; Nothing it could be.
 
 ; DOEQU finishes NAME EQU value with HL at the value. The symbol record comes
-; first since evaluating the value reuses NAMBUF. %DEFINE arrives here too.
-; The value must be known now; an equate leaves the private scope open.
+; first since evaluating the value reuses NAMBUF. The value must be known now;
+; an equate leaves the private scope open.
 DOEQU:	PUSH	HL		; The source waits while the record is found.
 	CALL	LOOKUP		; HL is the name's record.
 	EX	(SP),HL		; The record waits; HL is the source again.

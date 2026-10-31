@@ -151,7 +151,7 @@ Eight bytes: six of packed name, then the value.
 | 7 | Private |
 | 6 | Defined, always set |
 | 5 | A negative equate: the value is less 65,536 |
-| 4 | A label; clear for an equate or a `%DEFINE` |
+| 4 | A label; clear for an equate |
 | 3 | Zero |
 | 2–0 | The name's high bits |
 
@@ -162,9 +162,7 @@ take bytes 0–1, 2–3 and 4–5 with the high bits of byte 5 as above. A short
 is padded with 0. A private's name has no leading `.`.
 
 The globals are sorted by value as an unsigned word, so a negative equate sorts
-high. Equal values keep no particular order. Names
-over 8 characters can't reach the file: they are valid in `%DEFINE` and `%IF`
-only.
+high. Equal values keep no particular order.
 
 ## What a reader does
 

@@ -85,8 +85,7 @@ IFMASK	EQU	WFARREC+2	; Conditions: bit 0, has had its %ELSE.
 IFLEVEL	EQU	IFMASK+2	; Conditions open.
 IFSKIP	EQU	IFLEVEL+1	; Depth within skipped text.
 IFBASE	EQU	IFSKIP+1	; IFLEVEL at this file's start.
-LONGOK	EQU	IFBASE+1	; A name may pass eight characters.
-DBGP	EQU	LONGOK+1	; The debug buffer's next byte.
+DBGP	EQU	IFBASE+1	; The debug buffer's next byte.
 DBGRECS	EQU	DBGP+2		; Debug records written.
 DBGGREC	EQU	DBGRECS+2	; The record the globals start in.
 DBGNGL	EQU	DBGGREC+2	; Globals in the file.
@@ -102,7 +101,6 @@ DBGDONE	EQU	DBGPART+1	; This line has its statement.
 DBGFLG	EQU	DBGDONE+1	; A symbol's format flags.
 NPARTS	EQU	DBGFLG+1	; Files met so far.
 NAMBUF	EQU	WTOP+$F8	; A name, up to the page's end.
-NAMEND	EQU	NAMBUF+LONGNM	; The end of a long name.
 INCFCB	EQU	NAMBUF+8	; An included file's name.
 OUTFCB	EQU	INCFCB+12	; The output's name.
 TMPFCB	EQU	OUTFCB+12	; The work file.

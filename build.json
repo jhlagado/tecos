@@ -1,6 +1,6 @@
 {
   "format": "thorium-build-v1",
-  "recorded": "2026-10-31",
+  "recorded": "2026-11-01",
   "atom": {
     "repository": "~/projects/atom",
     "commit": "505cee164816845e78f3549ad16a138eeb596f0e",
@@ -15,8 +15,8 @@
   "artifacts": {
     "TAS.COM": {
       "built": "tools/build-tas.sh",
-      "bytes": 10226,
-      "sha256": "3cb2737eb3b72c7182ff9e82f9f4033cc916f12bde69c6ca23861c8fee7f235c"
+      "bytes": 10123,
+      "sha256": "7c1e6cc5b55a1b30a7a665c135e4d90a4e62ffc83168ced42f8a77704709e95a"
     },
     "TDB.COM": {
       "built": "tools/build-tdb.mjs",
