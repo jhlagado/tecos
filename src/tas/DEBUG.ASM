@@ -433,7 +433,7 @@ DBGGLOB:
 	OR	E
 	JR	Z,.next		; On to the next bucket.
 	PUSH	DE
-	LD	HL,RFLAG	; The flags and name decide if a record goes.
+	LD	HL,RFLAG	; Only the flags decide if a record goes.
 	ADD	HL,DE		; HL at the flags byte.
 	LD	A,(HL)
 	CPL			; Bit 7 of A: never defined, as an absent DEPS.

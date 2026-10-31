@@ -25,9 +25,10 @@ file.
 | `IN A,n`, `OUT n,A` | `IN A,(n)`, `OUT (n),A` |
 | `LD BC,DE`, `LD HL,DE` and the like | Two 8-bit loads |
 | Undocumented instructions: `SLL`, `IN (C)`, `OUT (C),0`, `IXH` and its kind | The documented forms |
-| `INCBIN`, `%LINE` | Nothing |
+| `INCBIN`; `%LINE`, in a branch not taken too | Nothing |
 | `ORG` below the cursor, even over bytes only reserved by `DS` | A forward `ORG` |
 | `%DEFINE`, and a name over 8 characters in `%IF` | `EQU`, and a name of 8 |
+| An unknown `%` word in a branch not taken, so a misspelt `%ELSE` is an error | The word spelt right |
 
 In a driver, any address arithmetic the relocation can't follow is refused:
 `LABEL*2` and `LABEL/256` assemble in a `.COM` and are refused in a `.DRV`.
@@ -39,6 +40,8 @@ In a driver, any address arithmetic the relocation can't follow is refused:
 - `%IF` takes any known expression, an `EQU` or a label, true when not zero, with
   an optional `==` between two expressions. `%ELSE` and `%ENDIF` balance per file,
   as in Atom. There is no `>`: `%IF N` says what `%IF N > 0` would for a count.
+- In a branch not taken, `%INCLUDE` is passed over, so that `%IF` can choose
+  between two includes, and so is a nested `%IF` with a bad expression.
 - Files over 65,535 bytes.
 - Expressions as deep as the stack holds; strings a little longer once escapes are
   counted; a bare CR inside a comment.
