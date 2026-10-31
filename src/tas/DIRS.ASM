@@ -182,7 +182,8 @@ ABSQ:	OR	A
 ; DODB emits a list of bytes and strings. A forward value leaves a zero and a
 ; pending reference; a known one gives its low byte. $ moves item by item.
 DODB:
-.item:	CALL	SKIPB		; Each item starts here.
+.item:	CALL	ROOMQ		; A long line needs room item by item.
+	CALL	SKIPB		; Each item starts here.
 	CP	'"'		; A double quote starts a string item.
 	JR	NZ,.value
 	XOR	A		; Mode 0 is a plain string with no ending.
@@ -222,7 +223,8 @@ DODB:
 
 ; DODW emits a list of words, little-endian. No strings; a forward value leaves
 ; two zero bytes and a pending reference.
-DODW:	CALL	EXPR		; Each value of the list in turn.
+DODW:	CALL	ROOMQ		; A long line needs room item by item.
+	CALL	EXPR		; Each value of the list in turn.
 	LD	A,2		; Kind 2 for the debug file: words.
 	CALL	DBGITEM
 	PUSH	HL

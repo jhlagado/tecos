@@ -16,15 +16,7 @@ NEWLINE:
 	INC	DE
 	LD	(LINENO),DE
 
-; ROOMCHK keeps two pages between the image's top and the heap, room for all
-; the bytes one line can emit, before the line is read. HL is kept.
-ROOMCHK:
-	LD	A,(PTR+1)	; Whole pages are enough for this test,
-	ADD	A,ROOM		; which runs once a line.
-	LD	D,A		; The image's page, plus the margin.
-	LD	A,(HEAPLO+1)
-	CP	D		; Carry: the heap is under the margin.
-	JP	C,FULLNL	; The arena is full: the window hook decides.
+	CALL	ROOMQ		; Room for what this line's first item emits.
 
 ; STMT reads the statement on this line. It finds the first name, decides
 ; whether it is a label, an instruction, a directive or the name of an equate,
@@ -144,6 +136,20 @@ LINEEND:
 	JP	Z,EOFHOOK	; so an included file's end is seen here.
 	CALL	EOLNEXT		; Past the line ending.
 	JP	NEWLINE		; And round again.
+
+; ROOMQ keeps ROOM pages' mark between the image's top and the heap, at least
+; 257 bytes: enough for the longest string, 255 bytes, and for any instruction.
+; It runs at each line and before each item of DB and DW, whose lines can emit
+; far more than that. A slide that gains too little comes round again, and
+; refuses when nothing can go. Keeps HL. Changes A, BC and DE.
+ROOMQ:	LD	A,(PTR+1)	; Whole pages are enough for this test.
+	ADD	A,ROOM		; The image's page, plus the margin.
+	LD	D,A
+	LD	A,(HEAPLO+1)
+	CP	D		; No carry: the heap is above the margin.
+	RET	NC
+	CALL	SLIDE		; Full: old records go to the work file.
+	JR	ROOMQ
 
 ; ENDQ requires the end of a statement: past any blanks, only a comment or the
 ; line's end. Leaves HL there, A that byte; anything else is an error.

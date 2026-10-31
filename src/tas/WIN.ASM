@@ -7,10 +7,6 @@
 ; arena-full error.
 WINTAIL	EQU	4096		; Kept below the cursor at a slide.
 
-; FULLNL is ROOMCHK's way out when the arena is full, HL at the line.
-FULLNL:	CALL	SLIDE		; Then the room check runs again, and fails
-	JP	ROOMCHK		; if the slide gained too little.
-
 ; SLIDE sends the image's old records to the file. It refuses if the tail is all
 ; there is, which means symbols and pending entries fill the arena. Keeps HL.
 SLIDE:	PUSH	HL
