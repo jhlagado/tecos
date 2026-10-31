@@ -1,6 +1,11 @@
 #!/bin/sh
-# Assemble TAS.COM from Thorium's clone of Atom with desktop Atom at the pin.
+# Assemble TAS.COM from src/tas with desktop Atom at the pin, then check the
+# fixed point: TAS.COM, run on plain CP/M, assembles its own source to itself.
 set -e
 cd "$(dirname "$0")/.."
+ROOT=$(pwd)
 mkdir -p build/tas
-node build/atom-pinned/bin/atom.mjs -t cpm22 upstream/atom/src/z80/cpm22.asm build/tas/TAS.COM build/tas/tas.lst build/tas/tas.sym
+cd src/tas
+node "$ROOT/build/atom-pinned/bin/atom.mjs" -t cpm22 TAS.ASM "$ROOT/build/tas/TAS.COM" "$ROOT/build/tas/TAS.LST" "$ROOT/build/tas/TAS.SYM"
+cd "$ROOT"
+node tools/tas-self.mjs
