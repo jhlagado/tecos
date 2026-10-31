@@ -45,6 +45,8 @@ START:	LD	HL,BSS0		; The fixed workspace starts at zero.
 	LD	HL,FRAMES+9	; A source with no type is taken as .ASM.
 	LD	DE,TXTASM
 	CALL	DEFTYPE		; Default if no type was given.
+	LD	HL,FRAMES+9	; A DBG source would be overwritten.
+	CALL	NOTYPE
 	LD	A,(FCB2+1)	; Is there a second name on the line?
 	CP	' '
 	LD	HL,FCB1		; Without one the output has the source's name.
@@ -57,8 +59,7 @@ START:	LD	HL,BSS0		; The fixed workspace starts at zero.
 	LD	A,(FCB2+1)
 	CP	' '
 	JR	NZ,.typ		; A second name has its own type.
-	LD	A,' '		; No second name: blank, for DEFTYPE below.
-	LD	(DE),A
+	LD	(DE),A		; No second name: blank, for DEFTYPE below.
 	JR	.dflt
 .typ:	LD	HL,FCB2+9	; The second name's type.
 	LD	BC,3
@@ -66,10 +67,8 @@ START:	LD	HL,BSS0		; The fixed workspace starts at zero.
 .dflt:	LD	HL,OUTFCB+9	; An output with no type is a .COM.
 	LD	DE,TXTCOM
 	CALL	DEFTYPE		; Blank becomes COM.
-	LD	HL,OUTFCB+9	; A DBG output would be lost to NAME.DBG.
-	LD	DE,TXTDBG
-	CALL	TYPEQ
-	JP	Z,ERUSE
+	LD	HL,OUTFCB+9	; DBG or a work type would lose the output.
+	CALL	NOTYPE
 	LD	HL,OUTFCB+9	; The type DRV alone selects a driver build.
 	LD	DE,TXTDRV
 	CALL	TYPEQ		; B is 0 only if all three bytes matched.
@@ -90,6 +89,16 @@ START:	LD	HL,BSS0		; The fixed workspace starts at zero.
 	CALL	OPENSRC
 	CALL	DBGOPEN		; The debug file starts alongside.
 	JR	NEWLINE		; And so to the statement loop.
+
+; NOTYPE refuses the type at HL if it is DBG or starts with $, the types of the
+; debug file and of the work files, which would take the file's place.
+NOTYPE:	LD	A,(HL)
+	CP	'$'		; $$$ and $$D are both work files.
+	JR	Z,.bad
+	LD	DE,TXTDBG
+	CALL	TYPEQ		; NZ: not the debug file's type.
+	RET	NZ
+.bad:	JP	ERUSE		; Refused, with the usage line.
 
 ; DEFTYPE gives a three-byte type field a default if it is blank.
 ; Takes HL at the field and DE at the default. Leaves a given type alone.

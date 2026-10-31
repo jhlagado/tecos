@@ -11,8 +11,9 @@ A>TAS NAME OUT.TYP    NAME.ASM to OUT.TYP and NAME.DBG
 ```
 
 A type of `DRV` makes a driver for TEC-OS; any type but `COM` and `DRV` makes a
-flat image. An output of type `DBG` is refused, since the debug file would take
-its place. The debug file goes on the source's drive under the source's name.
+flat image. A source of type `DBG`, or an output of type `DBG` or of a type
+starting with `$`, is refused with the usage line, since the debug file or a work
+file would take its place. The debug file goes on the source's drive under the source's name.
 Output and debug file are built under work names, `NAME.$$$` and `NAME.$$D`, and
 renamed at the end. A failed build leaves earlier outputs in place and no work
 file.
@@ -55,7 +56,7 @@ column can differ.
 | Image | To the top of memory: 65,279 bytes from `0100h` |
 | Symbols and pending references | 2,780 symbols alone on the full TPA |
 | Includes | 9 files deep |
-| Source files | 255 in a build; the 256th is refused |
+| Source files | 255 in a build; the 256th is refused as `includes too deep` |
 | Lines | 65,535 in a file; past that the debug file's line numbers wrap |
 | A line's code | About 256 bytes, in a line starting late in the source window |
 
