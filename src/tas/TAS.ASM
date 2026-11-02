@@ -6,7 +6,7 @@
 ;	TAS NAME		NAME.ASM to NAME.COM and NAME.DBG
 ;	TAS NAME OUT.TYP	NAME.ASM to OUT.TYP and NAME.DBG
 ;
-; A type of DRV makes a driver. Any type but COM and DRV is a flat image.
+; A type of SVC makes a driver. Any type but COM and SVC is a flat image.
 
 %INCLUDE "EQUS.ASM"
 %INCLUDE "DATA.ASM"

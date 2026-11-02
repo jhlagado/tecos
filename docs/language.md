@@ -17,9 +17,10 @@ file would take its place. The debug file goes on the source's drive under the s
 Output and debug file are built under work names, `NAME.$$$` and `NAME.$$D`, and
 renamed at the end. A failed build leaves earlier outputs in place and no work
 file, and ends with FF00h by BDOS function 108, so a `:` piece of a chained line
-stops. A read-only output or debug file is refused with `read-only` before any
-work file. With `THOR.SES` in the area, a failure writes its printed line to
-`THOR.ERR`, one record, and a good build deletes that file.
+stops. A read-only output or debug file is refused with `read-only`, and earlier
+files stay. With `THOR.SES` in the area, a failure writes its printed line to
+`THOR.ERR`, one record, and a good build deletes that file. A read-only `THOR.ERR`
+stays as it is. With no `THOR.SES`, `THOR.ERR` is not touched.
 
 ## What is not accepted
 
@@ -72,7 +73,7 @@ column can differ.
 | --- | --- |
 | A name | 8 characters |
 | Image | To the top of memory: 65,279 bytes from `0100h` |
-| Symbols and pending references | 2,780 symbols alone on the full TPA |
+| Symbols and pending references | about 2,750 symbols alone on the full TPA |
 | Includes | 9 files deep |
 | Source files | 255 in a build; the 256th is refused as `includes too deep` |
 | Lines | 65,535 in a file; past that the debug file's line numbers wrap |

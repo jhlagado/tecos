@@ -1,4 +1,4 @@
-; A .DRV. Each byte to relocate is listed as it is settled, whenever that is,
+; A .SVC. Each byte to relocate is listed as it is settled, whenever that is,
 ; and at the end the list becomes a bitmap, so that order and duplicates
 ; cannot matter. A marked byte has 1 taken off, which makes the image for page
 ; 0, and the gaps between marked bytes are written after the image.
