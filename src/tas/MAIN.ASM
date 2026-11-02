@@ -69,7 +69,7 @@ START:	LD	HL,BSS0		; The fixed workspace starts at zero.
 	CALL	DEFTYPE		; Blank becomes COM.
 	LD	HL,OUTFCB+9	; DBG or a work type would lose the output.
 	CALL	NOTYPE
-	LD	HL,OUTFCB+9	; The type DRV alone selects a driver build.
+	LD	HL,OUTFCB+9	; The type SVC alone selects a driver build.
 	LD	DE,TXTDRV
 	CALL	TYPEQ		; B is 0 only if all three bytes matched.
 	LD	A,B		; Only a B of 0 borrows, making DRVMODE FFh.
@@ -124,7 +124,7 @@ TYPEQ:	LD	B,3		; Three bytes of type to compare.
 
 TXTASM:	DB	"ASM"
 TXTCOM:	DB	"COM"
-TXTDRV:	DB	"DRV"
+TXTDRV:	DB	"SVC"
 CLSINIT:
 	DB	'0',10,0	; Name characters: first byte, count, fold.
 	DB	'A',26,0

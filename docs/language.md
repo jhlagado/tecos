@@ -10,13 +10,16 @@ A>TAS NAME            NAME.ASM to NAME.COM and NAME.DBG
 A>TAS NAME OUT.TYP    NAME.ASM to OUT.TYP and NAME.DBG
 ```
 
-A type of `DRV` makes a driver for TEC-OS; any type but `COM` and `DRV` makes a
+A type of `SVC` makes a service for TEC-OS; any type but `COM` and `SVC` makes a
 flat image. A source of type `DBG`, or an output of type `DBG` or of a type
 starting with `$`, is refused with the usage line, since the debug file or a work
 file would take its place. The debug file goes on the source's drive under the source's name.
 Output and debug file are built under work names, `NAME.$$$` and `NAME.$$D`, and
 renamed at the end. A failed build leaves earlier outputs in place and no work
-file.
+file, and ends with FF00h by BDOS function 108, so a `:` piece of a chained line
+stops. A read-only output or debug file is refused with `read-only` before any
+work file. With `THOR.SES` in the area, a failure writes its printed line to
+`THOR.ERR`, one record, and a good build deletes that file.
 
 ## What is not accepted
 
@@ -33,7 +36,7 @@ file.
 | A `^Z` first on a line in a branch not taken: it ends the file, so `unbalanced %IF`. Atom takes it | Nothing after the `^Z` until its `%ENDIF` |
 
 In a driver, any address arithmetic the relocation can't follow is refused:
-`LABEL*2` and `LABEL/256` assemble in a `.COM` and are refused in a `.DRV`.
+`LABEL*2` and `LABEL/256` assemble in a `.COM` and are refused in a `.SVC`.
 
 ## What is accepted beyond Atom
 
@@ -44,7 +47,7 @@ In a driver, any address arithmetic the relocation can't follow is refused:
   as in Atom. There is no `>`: `%IF N` says what `%IF N > 0` would for a count.
 - In a branch not taken, `%INCLUDE` is passed over, so that `%IF` can choose
   between two includes, after code too and with a bad name. Nested conditions
-  there are counted, to 255 deep, and not read, so a bad expression, anything
+  there are counted, to 255 deep with the 256th refused, and not read, so a bad expression, anything
   after a nested `%IF`, `%ELSE` or `%ENDIF`, and a second nested `%ELSE` all pass.
   A well-formed `%INCLUDE` there may be followed by `%ELSE` and code, which Atom
   refuses at that code.
@@ -85,7 +88,7 @@ stays wholly in memory, and fills the arena with an error of the same words.
 
 ## Drivers
 
-A `.DRV` is the image for page 0, its relocation gaps and its dependencies, as
+A `.SVC` is the image for page 0, its relocation gaps and its dependencies, as
 TEC-OS's `docs/drivers.md` describes. `TAS` fills in the header from `INIT`,
 `REMOVE` and `DEPS`.
 
@@ -104,7 +107,7 @@ COLS     EQU 40
 ```
 
 ```
-A>TAS R40 PICO40.DRV
+A>TAS R40 PICO40.SVC
 ```
 
 `%IF COLS == 40` chooses in the driver.

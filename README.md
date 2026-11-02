@@ -14,7 +14,7 @@ programs on the machine itself, from the CCP.
 A>TAS NAME [OUT.TYP]
 ```
 
-assembles `NAME.ASM` to `NAME.COM`, or to `OUT.TYP`: a type of `DRV` makes a
+assembles `NAME.ASM` to `NAME.COM`, or to `OUT.TYP`: a type of `SVC` makes a
 TEC-OS driver and any other type a flat image, except `DBG` and types starting with `$`, which are refused.
 `NAME.DBG` goes on the source's drive under the source's name, in the format of
 [docs/format.md](docs/format.md). `TAS` is a one-pass assembler of about
@@ -77,7 +77,9 @@ Node 20 or later, git, and one clone beside the build:
    fixed point: `TAS.COM`, run on a small CP/M, assembles its own source to its own
    bytes. `node tools/build-tdb.mjs` builds `build/tdb/TDB.COM`.
 
-The artifacts' SHA-256 are in [build.json](build.json).
+The artifacts' SHA-256 are in [build.json](build.json). `tools/build-tas.sh` copies
+`TAS.COM` to [dist/TAS.COM](dist/TAS.COM), the committed build, which is what a session
+with no Atom pins.
 
 Desktop Atom is the bootstrap: it builds `TAS.COM` and `TDB.COM`. Nothing comes
 from npm; the published `atom-z80` 0.3.7 has too small an execution budget for

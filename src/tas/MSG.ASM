@@ -80,3 +80,5 @@ MSGS:
 	DB	"operands are not vali",'d'+$80
 ; 32: ERCOND
 	DB	"unbalanced %I",'F'+$80
+; 33: an output or debug file marked read-only
+	DB	"read-onl",'y'+$80
