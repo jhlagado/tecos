@@ -24,7 +24,7 @@ keeps earlier outputs and leaves no work file.
 
 - **Limits:** names of 8 characters, 9 include levels,
   images to the top of memory, 65,279 bytes from `0100h`, with old records on disk
-  once the arena fills, and 2,780 symbols alone on the full TPA.
+  once the arena fills, and about 2,750 symbols alone on the full TPA.
 - **Language differences:** `IN A,n`, `OUT n,A`, `LD BC,DE` and undocumented
   instructions are refused, as are `INCBIN`, `%DEFINE`, `%LINE` and a backward `ORG`.
   `%INCLUDE` is taken at any line start and `%IF` with any known expression and an

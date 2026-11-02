@@ -43,10 +43,7 @@ OUTMK:	LD	HL,OUTFCB	; A read-only output goes no further.
 	LD	HL,FRAMES	; Nor a read-only debug file.
 	LD	BC,TXTDBG
 	CALL	ROTEST
-	LD	HL,OUTFCB	; The output's drive and name, with type $$$.
-	LD	DE,TMPFCB	; The work file's FCB.
-	LD	BC,TXTWORK
-	CALL	NAMTYP
+	CALL	WORKNM
 	LD	DE,TMPFCB	; A stale work file would block the make.
 	LD	C,FBDEL
 	CALL	WBDOS		; From a slide, IX and IY are in use.
@@ -91,14 +88,17 @@ OUTREC:	LD	HL,(IMGBASE)	; Start at the first record.
 	ADD	HL,DE
 	JR	.rec
 
-; OUTCLOSE closes the work file, deletes the old output, renames the work file
-; over it and says so. A failed close is a disk error; the rename's answer
-; goes unread.
+; OUTCLOSE closes the work file, clears THOR.ERR, deletes the old output, renames
+; the work file over it and says so. THOR.ERR goes first so that an output of
+; that name stays. A failed close is a disk error; the rename's answer goes
+; unread.
 OUTCLOSE:
 	LD	C,FBCLOSE	; Closes the work file.
 	CALL	TBD
 	INC	A		; FFh: the close failed.
 	JP	Z,ERDISK
+	CALL	ERRCLR		; A good build leaves no record for TED.
+	CALL	WORKNM		; ERRCLR used the work file's FCB.
 	LD	DE,OUTFCB	; Only now does the earlier output go.
 	LD	C,FBDEL
 	CALL	BDOS		; A missing file is not an error here.
@@ -109,7 +109,6 @@ OUTCLOSE:
 	LD	C,FBREN		; The work file takes the output's name.
 	CALL	TBD
 	CALL	DBGSHIP		; The debug file goes with it.
-	CALL	ERRDEL		; A good build leaves no THOR.ERR.
 	LD	HL,OUTFCB+1	; Tell the user it worked.
 	CALL	PRNAME
 	LD	HL,TXTOK
@@ -119,17 +118,30 @@ TXTWORK:
 	DB	"$$$"
 TXTOK:	ISTR	" written\r\n"	; What a good build prints after the name.
 
-; ROTEST refuses the file named at HL with the type at BC if it is there and
-; marked read-only: an open shows the mark at t1, bit 7. The work file's FCB is
-; the only one with room. Changes all registers.
-ROTEST:	CALL	FCBSET
+; WORKNM names NAME.$$$ in the work file's FCB, the output's drive and name.
+WORKNM:	LD	HL,OUTFCB
+	LD	DE,TMPFCB
+	LD	BC,TXTWORK
+	JP	NAMTYP
+
+; ROQ opens the file named at HL with the type at BC in the work file's FCB.
+; Returns carry if it is there and read-only: an open shows the mark at t1,
+; bit 7. Returns Z and no carry if it isn't there. Changes all registers.
+ROQ:	CALL	FCBSET
 	LD	C,FBOPEN
 	CALL	TBD
 	INC	A		; FFh: not there.
+	OR	A		; Carry clear for that answer.
 	RET	Z
 	LD	A,(TMPFCB+9)
 	RLCA			; t1's bit 7 into carry.
-	RET	NC
+	RET
+
+; ROTEST refuses the file named at HL with the type at BC if it is there and
+; marked read-only. The work file's FCB is the only one with room. Changes all
+; registers.
+ROTEST:	CALL	ROQ
+	RET	NC		; Absent or writable.
 	XOR	A		; No work file yet, so ERREXIT deletes nothing.
 	LD	(TMPFCB+1),A
 	LD	A,33		; ERROR's message for this.
@@ -148,24 +160,38 @@ FCBSET:	LD	DE,TMPFCB
 	DJNZ	.z
 	RET
 
-; ERRDEL deletes THOR.ERR.
-ERRDEL:	LD	BC,TXTERR
-	CALL	THORF		; An absent file is no matter.
-	LD	C,FBDEL
 ; TBD calls the BDOS on the work file's FCB.
 TBD:	LD	DE,TMPFCB
 	JP	WBDOS		; From a slide, IX and IY are in use.
 
-; ERRREC writes the printed line to THOR.ERR, one record, only if THOR.SES is
-; there. With no session TAS behaves as it always has.
-ERRREC:	LD	BC,TXTSES
+; ERRCLR deletes THOR.ERR, TED's record, only if THOR.SES is there. With no
+; session TAS behaves as it always has. A read-only THOR.ERR stays, since the
+; BDOS would stop for a key at deleting it. Returns carry if no new record may
+; be written. Changes all registers.
+ERRCLR:	LD	BC,TXTSES
 	CALL	THORF
 	LD	C,FBOPEN
 	CALL	TBD
 	INC	A		; FFh: no session.
+	SCF			; SCF leaves Z as it was.
 	RET	Z
-	CALL	ERRDEL		; TED's own record goes.
-	LD	C,FBMAKE	; The FCB is THOR.ERR's.
+	LD	HL,TXTTHO
+	LD	BC,TXTERR
+	CALL	ROQ
+	RET	Z		; Not there: nothing to do.
+	RET	C		; Read-only: left in place.
+	LD	C,FBDEL		; ROQ's open named it in the FCB.
+	CALL	TBD
+	OR	A		; Carry clear: the way is clear.
+	RET
+
+; ERRREC writes the printed line to THOR.ERR, one record, if ERRCLR clears the
+; way for it.
+ERRREC:	CALL	ERRCLR
+	RET	C
+	LD	BC,TXTERR	; A fresh FCB for the make.
+	CALL	THORF
+	LD	C,FBMAKE
 	CALL	TBD
 	LD	HL,(ERRTP)	; The line's end.
 .fill:	LD	(HL),$1A	; ^Z to the record's end, at a page's.
