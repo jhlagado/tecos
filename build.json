@@ -9,7 +9,7 @@
   },
   "edit": {
     "repository": "~/projects/edit",
-    "commit": "8414b18ab5417494d5e3adfecf56508f96d5450b",
+    "commit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
     "clone": "upstream/edit, branch thorium"
   },
   "artifacts": {
