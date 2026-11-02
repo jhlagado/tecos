@@ -88,16 +88,16 @@ OUTREC:	LD	HL,(IMGBASE)	; Start at the first record.
 	ADD	HL,DE
 	JR	.rec
 
-; OUTCLOSE closes the work file, clears THOR.ERR, deletes the old output, renames
-; the work file over it and says so. THOR.ERR goes first so that an output of
-; that name stays. A failed close is a disk error; the rename's answer goes
-; unread.
+; OUTCLOSE closes the work file, clears THOR.ERR, deletes the old output and
+; renames the work file over it, and says so. THOR.ERR goes first so that an
+; output of that name stays. A failed close is a disk error; the rename's answer
+; goes unread.
 OUTCLOSE:
 	LD	C,FBCLOSE	; Closes the work file.
 	CALL	TBD
 	INC	A		; FFh: the close failed.
 	JP	Z,ERDISK
-	CALL	ERRCLR		; A good build leaves no record for TED.
+	CALL	ERRCLR		; A good build leaves no record.
 	CALL	WORKNM		; ERRCLR used the work file's FCB.
 	LD	DE,OUTFCB	; Only now does the earlier output go.
 	LD	C,FBDEL
