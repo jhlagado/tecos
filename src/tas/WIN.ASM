@@ -362,7 +362,7 @@ ERREXIT:
 	CALL	.del
 	LD	DE,DBGFCB
 	CALL	.del
-	LD	DE,$FF00	; The code a : piece tests, before anything can stop.
+	LD	DE,$FF00	; The code a : piece tests. It goes first.
 	LD	C,FBCODE
 	CALL	BDOS
 	CALL	ERRREC		; With room freed, the line for TED.
