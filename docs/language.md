@@ -30,6 +30,7 @@ file.
 | `%DEFINE`, and a name over 8 characters in `%IF` | `EQU`, and a name of 8 |
 | An unknown `%` word in a branch not taken, so a misspelt `%ELSE` is an error | The word spelt right |
 | A space after the `%`, as in `% ELSE`, which Atom takes | `%ELSE` |
+| A `^Z` first on a line in a branch not taken: it ends the file, so `unbalanced %IF`. Atom takes it | Nothing after the `^Z` until its `%ENDIF` |
 
 In a driver, any address arithmetic the relocation can't follow is refused:
 `LABEL*2` and `LABEL/256` assemble in a `.COM` and are refused in a `.DRV`.
@@ -45,6 +46,16 @@ In a driver, any address arithmetic the relocation can't follow is refused:
   between two includes, after code too and with a bad name. Nested conditions
   there are counted, to 255 deep, and not read, so a bad expression, anything
   after a nested `%IF`, `%ELSE` or `%ENDIF`, and a second nested `%ELSE` all pass.
+  A well-formed `%INCLUDE` there may be followed by `%ELSE` and code, which Atom
+  refuses at that code.
+- A `%` word ends at the first character that can't be in a name, so `%IF(1)`,
+  `%IF-1`, `%IF$FF`, `%IF%1` and `%INCLUDE"B.ASM"` are taken, in a branch not taken
+  too. Atom ends the word only at a blank or `;`.
+- Blanks after a directive to any length. Atom refuses a directive's line over 64
+  characters, blanks counted.
+- A bare CR doesn't end a line. In a branch not taken, a `%ELSE` or `%ENDIF` after
+  one is passed over with that line, so `%IF 0`, ` DB 1`, a CR, `%ELSE`, ` DB 3`,
+  `%ENDIF` is taken and gives no bytes. Atom refuses it.
 - Files over 65,535 bytes.
 - Expressions as deep as the stack holds; strings a little longer once escapes are
   counted; a bare CR inside a comment.
