@@ -9,11 +9,8 @@ DBGOPEN:
 	PUSH	HL
 	LD	HL,FRAMES	; The root's drive and name.
 	LD	DE,DBGFCB
-	LD	BC,9		; Drive, then eight of name.
-	LDIR
-	LD	HL,TXTDBGW	; With the work file's type.
-	LD	C,3		; The type's three.
-	LDIR
+	LD	BC,TXTDBGW	; With the work file's type.
+	CALL	NAMTYP
 	LD	DE,DBGFCB	; An old one left by a reset goes.
 	LD	C,FBDEL
 	CALL	BDOS
@@ -514,19 +511,26 @@ TXTTDBG:
 
 ; DBGSHIP renames the work file to NAME.DBG once the output is in place.
 DBGSHIP:
-	LD	HL,DBGFCB	; A rename FCB has the new name at offset 16.
-	LD	DE,DBGFCB+16
-	LD	BC,9		; Drive and eight of name.
-	LDIR
-	LD	HL,TXTDBG
-	LD	C,3		; The type's three.
-	LDIR
+	CALL	DBGTGT
 	LD	DE,DBGFCB+16	; An earlier NAME.DBG goes only now.
 	LD	C,FBDEL
 	CALL	BDOS
 	LD	DE,DBGFCB
 	LD	C,FBREN		; Old name first, new name at offset 16.
 	JP	BDOS		; The final name is on the disk.
+
+; DBGTGT names NAME.DBG at offset 16, where a rename FCB has the new name.
+DBGTGT:	LD	HL,DBGFCB
+	LD	DE,DBGFCB+16
+	LD	BC,TXTDBG
+; NAMTYP copies the drive and name at HL to DE, then the type at BC.
+NAMTYP:	PUSH	BC
+	LD	BC,9		; Drive, then eight of name.
+	LDIR
+	POP	HL		; The type's three.
+	LD	C,3
+	LDIR
+	RET
 
 ; BINADD merges the one record at HL into the sort's bins, where bin n holds a
 ; sorted list of 2^n records or nothing: the same steps as adding 1 to a binary

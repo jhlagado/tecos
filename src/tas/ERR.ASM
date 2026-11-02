@@ -107,6 +107,8 @@ ERFORM:	LD	HL,(MNPOS)	; A form error points at the operation.
 ERROR:	LD	(ERRNO),A
 	LD	HL,(TPATOP)	; Any depth of stack may be left behind.
 	LD	SP,HL
+	LD	HL,DEFDMA	; What prints now is also kept, for THOR.ERR.
+	LD	(ERRTP),HL
 	LD	HL,(LINENO)	; Line 0: no source reading has begun.
 	LD	A,H
 	OR	L
@@ -206,7 +208,13 @@ PRSP:	LD	A,' '
 ; PRCH prints the character in A. Changes all registers but those the BDOS
 ; keeps.
 PRCH:	LD	E,A
-	LD	C,FBCON
+	LD	HL,(ERRTP)	; Bit 7 of L: an error's line is being kept.
+	BIT	7,L
+	JR	Z,.con		; Off before an error, and past the record.
+	LD	(HL),E		; E is still the character.
+	INC	L
+	LD	(ERRTP),HL
+.con:	LD	C,FBCON
 	JP	BDOS
 
 ; PRTEXT prints the text at HL, which has bit 7 on its last byte.

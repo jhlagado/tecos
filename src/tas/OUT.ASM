@@ -37,13 +37,16 @@ OUTPUT:	LD	A,(DRVMODE)
 
 ; OUTMK makes the work file NAME.$$$, removing any left from an earlier build.
 ; The window calls this part on its own, with a return in place of OUTREC.
-OUTMK:	LD	HL,OUTFCB	; The output's drive and name, with type $$$.
+OUTMK:	LD	HL,OUTFCB	; A read-only output goes no further.
+	LD	BC,OUTFCB+9
+	CALL	ROTEST
+	LD	HL,FRAMES	; Nor a read-only debug file.
+	LD	BC,TXTDBG
+	CALL	ROTEST
+	LD	HL,OUTFCB	; The output's drive and name, with type $$$.
 	LD	DE,TMPFCB	; The work file's FCB.
-	LD	BC,9		; Drive and eight name bytes.
-	LDIR
-	LD	HL,TXTWORK	; Then the type $$$.
-	LD	C,3
-	LDIR
+	LD	BC,TXTWORK
+	CALL	NAMTYP
 	LD	DE,TMPFCB	; A stale work file would block the make.
 	LD	C,FBDEL
 	CALL	WBDOS		; From a slide, IX and IY are in use.
@@ -92,9 +95,8 @@ OUTREC:	LD	HL,(IMGBASE)	; Start at the first record.
 ; over it and says so. A failed close is a disk error; the rename's answer
 ; goes unread.
 OUTCLOSE:
-	LD	DE,TMPFCB
 	LD	C,FBCLOSE	; Closes the work file.
-	CALL	BDOS
+	CALL	TBD
 	INC	A		; FFh: the close failed.
 	JP	Z,ERDISK
 	LD	DE,OUTFCB	; Only now does the earlier output go.
@@ -104,10 +106,10 @@ OUTCLOSE:
 	LD	DE,TMPFCB+16
 	LD	BC,12		; Twelve bytes: drive, name, type.
 	LDIR
-	LD	DE,TMPFCB
 	LD	C,FBREN		; The work file takes the output's name.
-	CALL	BDOS
+	CALL	TBD
 	CALL	DBGSHIP		; The debug file goes with it.
+	CALL	ERRDEL		; A good build leaves no THOR.ERR.
 	LD	HL,OUTFCB+1	; Tell the user it worked.
 	CALL	PRNAME
 	LD	HL,TXTOK
@@ -116,3 +118,67 @@ OUTCLOSE:
 TXTWORK:
 	DB	"$$$"
 TXTOK:	ISTR	" written\r\n"	; What a good build prints after the name.
+
+; ROTEST refuses the file named at HL with the type at BC if it is there and
+; marked read-only: an open shows the mark at t1, bit 7. The work file's FCB is
+; the only one with room. Changes all registers.
+ROTEST:	CALL	FCBSET
+	LD	C,FBOPEN
+	CALL	TBD
+	INC	A		; FFh: not there.
+	RET	Z
+	LD	A,(TMPFCB+9)
+	RLCA			; t1's bit 7 into carry.
+	RET	NC
+	XOR	A		; No work file yet, so ERREXIT deletes nothing.
+	LD	(TMPFCB+1),A
+	LD	A,33		; ERROR's message for this.
+	JP	ERROR
+
+; THORF names THOR.xxx in the work file's FCB, BC at the type. The work files
+; are gone by then, or the build has ended. Changes all registers.
+THORF:	LD	HL,TXTTHO
+; FCBSET makes the work file's FCB fresh, the name at HL, the type at BC.
+FCBSET:	LD	DE,TMPFCB
+	CALL	NAMTYP
+	XOR	A		; The rest of a fresh FCB.
+	LD	B,24
+.z:	LD	(DE),A		; Extent, counts and record, all zero.
+	INC	DE
+	DJNZ	.z
+	RET
+
+; ERRDEL deletes THOR.ERR.
+ERRDEL:	LD	BC,TXTERR
+	CALL	THORF		; An absent file is no matter.
+	LD	C,FBDEL
+; TBD calls the BDOS on the work file's FCB.
+TBD:	LD	DE,TMPFCB
+	JP	WBDOS		; From a slide, IX and IY are in use.
+
+; ERRREC writes the printed line to THOR.ERR, one record, only if THOR.SES is
+; there. With no session TAS behaves as it always has.
+ERRREC:	LD	BC,TXTSES
+	CALL	THORF
+	LD	C,FBOPEN
+	CALL	TBD
+	INC	A		; FFh: no session.
+	RET	Z
+	CALL	ERRDEL		; TED's own record goes.
+	LD	C,FBMAKE	; The FCB is THOR.ERR's.
+	CALL	TBD
+	LD	HL,(ERRTP)	; The line's end.
+.fill:	LD	(HL),$1A	; ^Z to the record's end, at a page's.
+	INC	L
+	JR	NZ,.fill
+	LD	DE,DEFDMA	; The line was kept there.
+	LD	C,FBDMA
+	CALL	BDOS
+	LD	C,FBWRITE	; A full disk loses it: the build has failed.
+	CALL	TBD
+	LD	C,FBCLOSE	; Then the file is whole.
+	JR	TBD
+
+TXTTHO:	DB	0,"THOR    "	; Drive, then eight of name.
+TXTSES:	DB	"SES"		; The session, TED's.
+TXTERR:	DB	"ERR"		; The line for TED.

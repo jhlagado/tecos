@@ -362,6 +362,10 @@ ERREXIT:
 	CALL	.del
 	LD	DE,DBGFCB
 	CALL	.del
+	CALL	ERRREC		; With room freed, the line for TED.
+	LD	DE,$FF00	; The code a : piece tests.
+	LD	C,FBCODE
+	CALL	BDOS
 	JP	0		; The build has failed: back to the CCP.
 .del:	INC	DE		; Offset 1 is the name's first byte.
 	LD	A,(DE)

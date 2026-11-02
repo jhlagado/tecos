@@ -143,6 +143,7 @@ SKIP:	LD	C,A		; C is held on the stack across REFILL.
 .deeper:
 	LD	A,(IFSKIP)
 	INC	A		; A nested %IF.
+	JP	Z,ERDEEP	; 255 is the limit: the count is one byte.
 	LD	(IFSKIP),A
 	JR	.pass
 .else:	LD	A,(IFSKIP)

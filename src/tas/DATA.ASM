@@ -1,7 +1,7 @@
 ; The fixed workspace, after the code. Nothing here is in the COM. Pages are
 ; aligned where the code uses a page's high byte alone.
 
-BSS0	EQU	$2900		; A page past the code: the root checks it.
+BSS0	EQU	$2A00		; A page past the code: the root checks it.
 CLS	EQU	BSS0		; The class table: a page.
 HASHT	EQU	CLS+256		; The hash index: a page.
 WBUF	EQU	HASHT+256	; The source window.
@@ -66,7 +66,8 @@ KR	EQU	KL+1		; The right kind.
 DEFX	EQU	KR+1		; A definition's top byte.
 DEFK	EQU	DEFX+1		; Its kind.
 ERRNO	EQU	DEFK+1		; The error.
-PRSEEN	EQU	ERRNO+1		; Printing past leading zeros.
+ERRTP	EQU	ERRNO+1		; Where an error's line is kept.
+PRSEEN	EQU	ERRTP+2		; Printing past leading zeros.
 LSIGN	EQU	PRSEEN+1	; The left's sign.
 XSIGN	EQU	LSIGN+1		; The two signs' xor.
 VL	EQU	XSIGN+1		; The left value.

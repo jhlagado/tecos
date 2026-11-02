@@ -11,6 +11,8 @@ FBREAD	EQU	20		; BDOS: read a record.
 FBWRITE	EQU	21		; BDOS: write a record.
 FBMAKE	EQU	22		; BDOS: make a file.
 FBREN	EQU	23		; BDOS: rename a file.
+FBCODE	EQU	108		; BDOS: the program's return code.
+DEFDMA	EQU	$80		; The default record buffer.
 FBDMA	EQU	26		; BDOS: set the DMA address.
 FBRAND	EQU	33		; BDOS: read at a record number.
 FBRANW	EQU	34		; BDOS: write at a record number.

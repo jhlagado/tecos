@@ -9,3 +9,5 @@ cd src/tas
 node "$ROOT/build/atom-pinned/bin/atom.mjs" -t cpm22 TAS.ASM "$ROOT/build/tas/TAS.COM" "$ROOT/build/tas/TAS.LST" "$ROOT/build/tas/TAS.SYM"
 cd "$ROOT"
 node tools/tas-self.mjs
+mkdir -p dist
+cp build/tas/TAS.COM dist/TAS.COM
