@@ -231,7 +231,8 @@ class FakeBdos {
       this.dma = address;
     } else if (functionNumber === 17 || functionNumber === 18) {
       result = 0xff;
-    } else if (functionNumber === 47 || functionNumber === 108) {
+    } else if (functionNumber === 25 || functionNumber === 47 || functionNumber === 108) {
+      // 25: the current drive, A:, for TED's load drive when 0050h is 0.
       result = 0;
     } else {
       throw new Error(`unsupported fake BDOS function ${functionNumber}`);
