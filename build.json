@@ -26,14 +26,14 @@
     },
     "TED.COM": {
       "built": "tools/build-ted.sh",
-      "bytes": 11781,
-      "sha256": "8316c26377f26c88f99f2911435961f7b9923e3803d836ab9937efc6917c18ae"
+      "bytes": 11865,
+      "sha256": "7229971ee3bf08ca3223e413ed164390cfbbf46f9959e3660070f1818c98b0cb"
     }
   },
   "tecosAbi": {
     "file": "ted/src/abi.inc",
-    "from": "TEC-OS 718c01b, src/abi.inc, unchanged",
-    "sha256": "f6195520f769dc19018eccdd53932832ea3b90c8eea90e1239882e15521aec37",
+    "from": "TEC-OS 303845b, branch ks36a-model, src/abi5.inc, unchanged: ABI 5.0",
+    "sha256": "342eba6ac4b90f0cda399f6a680bbc0c2ea82e1a71f745816dccbf5beb8c239c",
     "note": "TED takes every ABI address and service number it uses by name from it; tools/build-ted.sh's TECOS_ABI builds against another"
   }
 }
