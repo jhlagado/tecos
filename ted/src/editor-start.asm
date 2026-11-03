@@ -377,6 +377,10 @@ STDRS1:
 	LD	A,(SESDRV)
 	OR	A
 	JR	NZ,STDRS3	; The session's drive stands.
+	LD	HL,(STBAD)
+	LD	A,H
+	OR	L
+	JR	NZ,STDRS3	; A bad THOR.PRJ gives no drive.
 	LD	A,(STMDRV)	; MAIN's, if THOR.PRJ gave one.
 				; The drive chosen becomes the session's.
 STDRS2:
@@ -385,4 +389,13 @@ STDRS2:
 STDRS3:
 	LD	A,(SESDRV)
 	LD	(FCB),A		; Read by LOADFILE and by SAVE.
+	LD	A,(STTAIL0)
+	OR	A
+	RET	NZ		; A typed name keeps its drive.
+	LD	HL,(STBAD)
+	LD	A,H
+	OR	L
+	RET	Z		; THOR.PRJ is valid: nothing more.
+	XOR	A		; A bare start opens a bad THOR.PRJ,
+	LD	(FCB),A		; which is on the current drive.
 	RET
