@@ -446,6 +446,19 @@ BLDTXT:
 				; A name: C says which kind, B counts eight.
 BLDTX1:
 	PUSH	HL		; The template's place.
+	PUSH	AF		; The template's code.
+	LD	A,(SESDRV)	; The project's drive, 0 for the current.
+	OR	A
+	JR	Z,BLDTXD	; None: the name goes bare.
+	ADD	A,'A'-1		; Drive 1 is A:.
+	LD	(DE),A		; The letter, then the colon.
+	INC	DE
+	LD	A,':'
+	LD	(DE),A
+	INC	DE
+				; The template's code back.
+BLDTXD:
+	POP	AF		; A says the name's kind.
 	LD	HL,(SCRATCHA)	; The name BLDTXT was given.
 	LD	C,A
 	LD	B,8

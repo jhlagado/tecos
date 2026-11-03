@@ -34,7 +34,9 @@ STSE2:
 	INC	HL
 	DJNZ	STSE2
 	LD	(HL),0		; Offset 79, the second flags,
-	INC	HL		; and 80, the text's length.
+	INC	HL		; 80, the drive,
+	LD	(HL),0
+	INC	HL		; and 81, the text's length.
 	LD	(HL),0
 	LD	HL,0		; The words start at 0, not at blanks.
 	LD	(SESCUR),HL

@@ -21,6 +21,8 @@ STSTA:	DB	0		; The message for the first draw.
 STTAIL0:
 	DB	0		; 1 when the tail named a file.
 STARGS:	DW	0		; THOR.PRJ's ARGS value, 0 for none.
+STDRVT:	DB	0		; The tail's drive, 1 for A:, 0 for none.
+STMDRV:	DB	0		; MAIN's drive, likewise.
 
 ; The whole start, from RUN. The tail comes first: a tail Edit refuses ends the
 ; run with no file touched and nothing taken from the build. Recovery is next,
@@ -40,6 +42,7 @@ STARTUP:
 	OR	L
 	CALL	Z,STPROM
 	CALL	STCHOS		; The file, its line and the message.
+	CALL	STDRVS		; The project's drive, into the FCB.
 	CALL	STRUN		; A run key's program may take over here.
 	CALL	LOADFILE	; The chosen file, or an empty buffer.
 	JP	C,STLOAF	; Message and session are dealt with there.
@@ -294,6 +297,16 @@ STTAIL:
 	LD	(HL),0		; A 0 ends the tail for the scans below.
 	LD	HL,COMSTA
 	CALL	STBLK		; Any blanks ahead of the name.
+	CALL	STDRVP		; A drive before it?
+	OR	A
+	JR	Z,STTAI1	; None.
+	LD	(STDRVT),A	; Kept for STDRVS.
+	DEC	HL		; Blanks over the X: so PRECOM
+	LD	(HL),' '	; sees the name alone.
+	DEC	HL
+	LD	(HL),' '	; The letter too.
+	INC	HL
+	INC	HL		; Back at the name.
 				; Passes over the first word, the file's name.
 STTAI1:
 	LD	A,(HL)
@@ -326,3 +339,50 @@ STTAI2:
 	LD	(COMLEN),A	; PRECOM sees the name alone.
 	RET
 
+; Reads a drive before a name: A: to P:, folded. Takes HL at the name. Returns
+; A the drive, 1 for A:, and HL past the colon, or A 0 and HL as it was.
+; Changes A.
+STDRVP:
+	INC	HL
+	LD	A,(HL)
+	DEC	HL
+	CP	':'		; A colon second: a drive letter first.
+	JR	NZ,STDRP0
+	LD	A,(HL)
+	CALL	STFOLD
+	SUB	'A'
+	CP	16		; A to P.
+	JR	NC,STDRP0
+	INC	HL		; Past the letter and the colon.
+	INC	HL
+	INC	A		; A: is drive 1.
+	RET
+				; Not a drive: the name as it stands.
+STDRP0:
+	XOR	A		; No drive.
+	RET
+
+; The project's drive: the tail's when a name was typed, else MAIN's when the
+; session has none, else the session's. Every file TED opens and every chained
+; line takes it. Takes STTAIL0, STDRVT, STMDRV and the session. Returns the
+; session's drive set and the FCB's drive byte. Changes A.
+STDRVS:
+	LD	A,(STTAIL0)
+	OR	A
+	JR	Z,STDRS1	; A bare start.
+	LD	A,(STDRVT)	; A typed name: its drive, or the current.
+	JR	STDRS2
+				; A bare start keeps what the session holds.
+STDRS1:
+	LD	A,(SESDRV)
+	OR	A
+	JR	NZ,STDRS3	; The session's drive stands.
+	LD	A,(STMDRV)	; MAIN's, if THOR.PRJ gave one.
+				; The drive chosen becomes the session's.
+STDRS2:
+	LD	(SESDRV),A
+				; And the FCB's, whatever opens.
+STDRS3:
+	LD	A,(SESDRV)
+	LD	(FCB),A		; Read by LOADFILE and by SAVE.
+	RET
