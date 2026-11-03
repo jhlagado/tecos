@@ -27,34 +27,14 @@ SELSCR:
             CALL COMEXTEQ
             POP  HL
             JR   NZ,SELSCRCL
-            LD   A,(ABIBAS+3)
+            LD   A,(ABIMAJ)      ; TEC-OS's abi.inc names the table's bytes
             CP   5
-            JR   Z,SELSCRH5      ; major 5: a call, and no table to read
-            SUB  3
-            CP   2
-            JR   NC,SELSCRCL     ; only majors 3 and 4 have this table
-            LD   DE,(ABIGEO)
-            LD   A,D
-            OR   E
-            JR   Z,SELSCRCL
-            LD   A,(DE)
-            OR   A
-            JR   Z,SELSCRCL
-            LD   (TRMICH),A
-            EX   DE,HL
-            LD   E,(HL)
-            INC  HL
-            LD   D,(HL)
-            EX   DE,HL
-            JR   SELSCRCL
-; EditorSelectScreenCall
-SELSCRH5:
+            JR   NZ,SELSCRCL     ; only ABI 5: no word is read at C008h
             PUSH HL
-            LD   C,HWINFO
-            CALL ABIGEO
+            LD   C,TNINFO        ; the service by its name in abi.inc
+            CALL ABICALL
             POP  DE
-            OR   A
-            JR   NZ,SELSCRH6
+            JR   C,SELSCRH6      ; carry: the service failed
             LD   A,L
             OR   A
             JR   NZ,SELSCRH7

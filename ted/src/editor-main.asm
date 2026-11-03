@@ -80,6 +80,8 @@ MAINLOOP:
             JR   Z,COMBAC
             CP   127
             JR   Z,COMDEL
+            CP   7               ; ^G deletes as DEL does, for a keyboard without DEL
+            JR   Z,COMDEL
             CP   9
             JR   Z,COMINS
             CP   32

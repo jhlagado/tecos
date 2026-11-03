@@ -537,7 +537,7 @@ loadMeasurements.missing = proveLoad("missing", undefined, []);
   const snapshot = machine.bdos.terminal.snapshot();
   assert.equal(
     Buffer.from(snapshot.cells.slice(23 * 80)).toString("ascii"),
-    "EDIT NEW.NU *  L1 C1  ^S Save  ^Q Quit".padEnd(80),
+    "TED  NEW.NU *  L1 C1  ^S Save  ^Q Quit".padEnd(80),
   );
   assert.ok(
     snapshot.attributes
@@ -2576,7 +2576,8 @@ function selectScreen({ config, flags, abi, legacyAbi } = {}) {
     memory.set(Buffer.from(abi.tag ?? "TNA", "ascii"), 0xc003);
     const pointer = abi.pointer ?? 0xc040;
     memory[0xc006] = abi.major ?? 3;
-    if (abi.call) memory.set([0x21, abi.call[0], abi.call[1], 0xaf, 0xc9], 0xc008); // LD HL,size / XOR A / RET
+    // ABI 5's one call, at abi.inc's ABICALL: LD HL,size / LD A,status / OR A or SCF / RET.
+    if (abi.call) memory.set([0x21, abi.call[0], abi.call[1], 0x3e, abi.refused ? 1 : 0, abi.refused ? 0x37 : 0xb7, 0xc9], symbol("ABICALL"));
     else {
       writeWord(memory, 0xc008, pointer);
       if (pointer !== 0) memory.set(abi.size, pointer);
@@ -2610,27 +2611,22 @@ for (const [options, expected] of [
   [{ config: [40, 24] }, [40, 24]],
   [{ config: [32, 24] }, [32, 24]],
   [{ config: [20, 4] }, [20, 4]],
-  [{ abi: { size: [40, 24] } }, [40, 24]],
-  [{ abi: { size: [32, 24] } }, [32, 24]],
-  [{ abi: { size: [20, 4] } }, [20, 4]],
-  [{ config: [40, 24], abi: { size: [80, 24] } }, [80, 24]],
-  [{ config: [32, 24], flags: 0, abi: { size: [40, 24] } }, [32, 24]],
-  [{ config: [40, 24], abi: { pointer: 0 } }, [40, 24]],
-  [{ config: [40, 24], abi: { size: [0, 24] } }, [40, 24]],
-  [{ config: [40, 24], abi: { tag: "TNB", size: [32, 24] } }, [40, 24]],
+  // TED reads ABI 5 alone: the tables of majors 3 and 4 are no longer read.
+  [{ abi: { size: [40, 24] } }, [80, 24]],
+  [{ config: [40, 24], abi: { major: 3, size: [21, 8] } }, [40, 24]],
+  [{ config: [40, 24], abi: { major: 4, size: [21, 8] } }, [40, 24]],
   [{ config: [40, 24], legacyAbi: true }, [40, 24]],
-  [{ legacyAbi: true, abi: { size: [32, 24] } }, [32, 24]],
-  [{ config: [40, 24], abi: { major: 2, size: [21, 8] } }, [40, 24]],
-  [{ config: [40, 24], abi: { major: 3, size: [21, 8] } }, [21, 8]],
-  [{ config: [40, 24], abi: { major: 4, size: [21, 8] } }, [21, 8]],
   [{ config: [40, 24], abi: { major: 5, call: [21, 8] } }, [21, 8]],
+  [{ config: [40, 24], abi: { major: 5, call: [80, 24] } }, [80, 24]],
   [{ config: [40, 24], abi: { major: 5, call: [0, 0] } }, [40, 24]],
+  [{ config: [40, 24], abi: { major: 5, call: [21, 8], refused: true } }, [40, 24]],
+  [{ config: [40, 24], abi: { major: 5, tag: "TNB", call: [21, 8] } }, [40, 24]],
+  [{ config: [40, 24], flags: 0, abi: { major: 5, call: [21, 8] } }, [40, 24]],
   [{ config: [40, 24], abi: { major: 6, size: [21, 8] } }, [40, 24]],
+  [{ abi: { major: 5, call: [132, 43] } }, [80, 24]],
   [{ config: [10, 2] }, [20, 4]],
   [{ config: [0, 0] }, [20, 4]],
   [{ config: [200, 150] }, [80, 24]],
-  [{ abi: { size: [132, 43] } }, [80, 24]],
-  [{ abi: { size: [21, 8] } }, [21, 8]],
 ]) {
   const { size, result } = selectScreen(options);
   assert.deepEqual(size, expected, JSON.stringify(options));
@@ -2795,7 +2791,7 @@ function expectedStatus(
 ) {
   const marker = dirty ? "*" : " ";
   const suffix = extension === "" ? "" : `.${extension}`;
-  let left = `EDIT ${name}${suffix} ${marker}`;
+  let left = `TED  ${name}${suffix} ${marker}`;
   let text;
   if (message === "") {
     text = `${left}  L${line} C${column}`;
@@ -2804,8 +2800,8 @@ function expectedStatus(
     const room = columns - shown.length;
     const base = room - 7 - suffix.length;
     if (room < left.length) {
-      if (base >= 1) left = `EDIT ${name.slice(0, base)}${suffix} ${marker}`;
-      else if (room >= 6) left = `EDIT ${marker}`;
+      if (base >= 1) left = `TED  ${name.slice(0, base)}${suffix} ${marker}`;
+      else if (room >= 6) left = `TED  ${marker}`;
       else left = marker;
     }
     text = `${left}${shown}`;
@@ -2862,11 +2858,10 @@ function runScreenSession({ columns, rows, top, abi = false, strict = true }) {
   machine.memory[symbol("EditorColumns")] = 0;
   machine.memory[symbol("EditorTextRows")] = 0;
   if (abi) {
+    // ABI 5: the size from the one call at ABICALL, as TEC-OS's INFO service gives it.
     machine.memory.set(Buffer.from("TNA", "ascii"), 0xc003);
-    machine.memory[0xc006] = 4;
-    writeWord(machine.memory, 0xc008, 0xc040);
-    machine.memory[0xc040] = columns;
-    machine.memory[0xc041] = rows;
+    machine.memory[0xc006] = 5;
+    machine.memory.set([0x21, columns, rows, 0x3e, 0, 0xb7, 0xc9], symbol("ABICALL"));
   } else {
     machine.memory[symbol("EditorConfigColumns")] = columns;
     machine.memory[symbol("EditorConfigRows")] = rows;
@@ -3159,7 +3154,7 @@ for (const { columns, rows } of [
     machine.bdos.terminal.row(3),
     expectedStatus(20, { name: "NOTESABC", extension: "TXT" }),
   );
-  assert.equal(machine.bdos.terminal.row(3), "EDIT NOTESABC.TXT   ");
+  assert.equal(machine.bdos.terminal.row(3), "TED  NOTESABC.TXT   ");
 }
 
 {
@@ -3194,11 +3189,10 @@ for (const { columns, rows } of [
     rows: 24,
     files: { "INPUT.NU": physicalFile(Buffer.from("A\r\n", "ascii")) },
   });
+  // ABI 5's call offers 32 columns; with the probe off the image keeps its 40.
   machine.memory.set(Buffer.from("TNA", "ascii"), 0xc003);
-  machine.memory[0xc006] = 4;
-  writeWord(machine.memory, 0xc008, 0xc040);
-  machine.memory[0xc040] = 32;
-  machine.memory[0xc041] = 24;
+  machine.memory[0xc006] = 5;
+  machine.memory.set([0x21, 32, 24, 0x3e, 0, 0xb7, 0xc9], symbol("ABICALL"));
   let status;
   machine.bdos.onIdle = () => {
     status ??= machine.bdos.terminal.row(23);

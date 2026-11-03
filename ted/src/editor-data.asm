@@ -43,7 +43,7 @@ CURPRE:	DB	27,"[","$"
 ERALIN:	DB	27,"[K","$"
 ; Opens the status row. The screen code skips its five bytes to drop the name.
 ; EditorStatusPrefix
-STAPRE:	DB	"EDIT ",0
+STAPRE:	DB	"TED  ",0
 ; The keys named at the right of the status row, cells allowing.
 ; EditorStatusHints
 STAHIN:	DB	"  ^S Save  ^Q Quit",0

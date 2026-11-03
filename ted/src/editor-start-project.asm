@@ -272,6 +272,8 @@ STVAL1:
 	LD	A,C
 	CP	2		; OUT's value isn't stored here.
 	JR	Z,STVOUT
+	CALL	STDRVP		; MAIN may name a drive.
+	LD	(STMDRV),A
 	LD	DE,MAINNM	; MAIN's value, kept for the build key.
 	CALL	STNAME		; Parsed into 11 bytes.
 	PUSH	HL
