@@ -29,8 +29,9 @@ MAIN   GAME.ASM
 ARGS   LEVEL1.DAT
 ```
 
-`MAIN` is what `^T B` assembles, and `ARGS` the tail `^T R` gives the program. Any other key is an
-error, shown with its line. `MAIN` is learned from the first good build when the file lacks it.
+`MAIN` is what `^T B` assembles, and `ARGS` the tail `^T R` gives the program. An unknown key is an
+error, shown with its line; `OUT` and `DEBUG` are taken and read by nothing in this build, and become
+unknown keys in the next. `MAIN` is learned from the first good build when the file lacks it.
 `TED` keeps its place and the build's result in `THOR.SES`; `TAS` writes its diagnostic to
 `THOR.ERR` when a session is there.
 
