@@ -2858,11 +2858,10 @@ function runScreenSession({ columns, rows, top, abi = false, strict = true }) {
   machine.memory[symbol("EditorColumns")] = 0;
   machine.memory[symbol("EditorTextRows")] = 0;
   if (abi) {
+    // ABI 5: the size from the one call at ABICALL, as TEC-OS's INFO service gives it.
     machine.memory.set(Buffer.from("TNA", "ascii"), 0xc003);
-    machine.memory[0xc006] = 4;
-    writeWord(machine.memory, 0xc008, 0xc040);
-    machine.memory[0xc040] = columns;
-    machine.memory[0xc041] = rows;
+    machine.memory[0xc006] = 5;
+    machine.memory.set([0x21, columns, rows, 0x3e, 0, 0xb7, 0xc9], symbol("ABICALL"));
   } else {
     machine.memory[symbol("EditorConfigColumns")] = columns;
     machine.memory[symbol("EditorConfigRows")] = rows;
@@ -3190,11 +3189,10 @@ for (const { columns, rows } of [
     rows: 24,
     files: { "INPUT.NU": physicalFile(Buffer.from("A\r\n", "ascii")) },
   });
+  // ABI 5's call offers 32 columns; with the probe off the image keeps its 40.
   machine.memory.set(Buffer.from("TNA", "ascii"), 0xc003);
-  machine.memory[0xc006] = 4;
-  writeWord(machine.memory, 0xc008, 0xc040);
-  machine.memory[0xc040] = 32;
-  machine.memory[0xc041] = 24;
+  machine.memory[0xc006] = 5;
+  machine.memory.set([0x21, 32, 24, 0x3e, 0, 0xb7, 0xc9], symbol("ABICALL"));
   let status;
   machine.bdos.onIdle = () => {
     status ??= machine.bdos.terminal.row(23);
