@@ -27,7 +27,7 @@ SELSCR:
             CALL COMEXTEQ
             POP  HL
             JR   NZ,SELSCRCL
-            LD   A,(ABIBAS+3)
+            LD   A,(ABIMAJ)      ; TEC-OS's abi.inc names the table's bytes
             CP   5
             JR   Z,SELSCRH5      ; major 5: a call, and no table to read
             SUB  3
@@ -50,8 +50,8 @@ SELSCR:
 ; EditorSelectScreenCall
 SELSCRH5:
             PUSH HL
-            LD   C,HWINFO
-            CALL ABIGEO
+            LD   C,HWINFO        ; the service by its name in abi.inc
+            CALL ABIHW
             POP  DE
             OR   A
             JR   NZ,SELSCRH6

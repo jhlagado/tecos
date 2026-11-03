@@ -433,7 +433,6 @@ STASES EQU 7
 STANOS EQU 8
 STACHA EQU 9
 STAPRJ EQU 10
-HWINFO EQU 19
 ; EditorStatusSaveConflict
 STASAVCO EQU $10
 ; EditorStatusSaveCreate

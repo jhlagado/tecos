@@ -1,4 +1,5 @@
 ; Native ATOM dependency order preserves the standalone COM layout.
+%INCLUDE "abi.inc"
 %INCLUDE "editor-memory.asm"
 %INCLUDE "editor-prologue.asm"
 %INCLUDE "editor-bdos.asm"
