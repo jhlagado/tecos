@@ -9,6 +9,8 @@ PROCODST:
 ; be the work file. Takes nothing. Returns zero set for an .ASM. Changes A, HL.
 SESASM:
 	LD	HL,FCB+9	; The type follows the drive and the name.
+; Tells whether the type at HL is ASM. Takes HL. Returns as SESASM does.
+ISASM:
 	LD	A,(HL)
 	CP	'A'		; Three letters, any mismatch leaving NZ.
 	RET	NZ		; Not A: not an .ASM.
@@ -73,6 +75,7 @@ THOWRI:
 	LD	A,(TRAFCB+9)	; The type's first byte.
 	RLCA			; Its top bit marks a read-only file.
 	JR	C,SESWRX	; Writing it would end the program in the BDOS.
+	LD	A,(TRAFCB+15)	; Its records: one already there needs no close.
 	JR	SESWR1		; A writable file: on to the write.
 				; No file yet, so the record makes a new one.
 SESWR3:
@@ -80,12 +83,18 @@ SESWR3:
 	CALL	TRACAL
 	INC	A		; 255 again: the directory is full.
 	JR	Z,SESWRX
-				; Writes, then closes, which puts it on disk.
+	XOR	A		; A new file: its entry needs the close.
+				; Writes, then closes a file that had no record.
 SESWR1:
+	PUSH	AF		; The old file's record count, or 0.
 	LD	C,21		; One sequential write.
 	CALL	TRACAL
 	OR	A		; Any nonzero result means it wasn't written.
+	POP	BC		; B the count; POP leaves the flags.
 	JR	NZ,SESWRX
+	INC	B		; Tests B for 0, leaving A alone.
+	DEC	B
+	JR	NZ,SESWR2	; Rewritten in place: the directory stands.
 	LD	C,16		; The close.
 	CALL	TRACAL
 	INC	A		; 255: the close failed, with the same message.
@@ -100,13 +109,19 @@ SESWR2:
 	JP	SETDMA
 
 ; Called for a good save. An .ASM sets the changed flag, since the last build
-; no longer matches its source, then the session is written. Takes nothing.
-; Returns and changes as SESWRI does.
+; no longer matches its source, then the session is written, unless a key
+; saved, since the key writes it. Takes nothing. Returns and changes as SESWRI
+; does.
 SESSAV:
 	CALL	SESASM
-	JR	NZ,SESWRI	; A text file changes nothing a build uses.
+	JR	NZ,SESSA1	; A text file changes nothing a build uses.
 	LD	HL,SESFLG
 	SET	1,(HL)		; SFCHG: bit 1 of the flags.
+				; A key's save leaves the write to the key.
+SESSA1:
+	LD	A,(LDRVL)
+	RLA			; Bit 7, set by KEYSAV for the save.
+	RET	C		; The key writes the session itself.
 	JR	SESWRI
 
 ; The ^T prefix: the next key names what to do, every action a line of the
@@ -152,7 +167,11 @@ PREESC:
 ; fails or is cancelled it drops that return and goes to the main loop, so the
 ; key stops there. Takes nothing. Returns only after a good save. Changes all.
 KEYSAV:
+	LD	HL,LDRVL	; Bit 7 tells SESSAV the key writes the session.
+	SET	7,(HL)
 	CALL	SAVE		; An unnamed buffer takes its name here.
+	LD	HL,LDRVL	; The load drive alone again; flags kept.
+	RES	7,(HL)
 	JR	C,KEYSA1
 	LD	A,(FCB+1)	; SAVE's prompt puts a given name here.
 	CP	' '		; Still unnamed: Esc at the prompt.
@@ -190,8 +209,12 @@ BLDSEL:
 BLDNOS:
 	POP	HL		; The key's return: on to the main loop.
 	LD	A,STANOS	; The message for no usable name.
-; Shows the status code in A and goes back to the main loop.
+; Writes the session, which a key's save left to the key, then shows the status
+; code in A and goes back to the main loop.
 BLDSTA:
+	PUSH	AF		; The key's message wins over the write's.
+	CALL	SESWRI
+	POP	AF
 	LD	(STATUS),A	; Shared by every message that ends a key.
 	JP	COMREN		; Redraws with it and waits for a key.
 
@@ -404,17 +427,11 @@ COMFLP:
 	CALL	KEYPRV		; The buffer goes into the previous slot.
 	LD	A,2		; Chained, with no place to restore so far.
 	LD	(SESFL2),A
-	LD	HL,DMA+64
-	LD	A,(DMA+64+8)	; The target's type, after its eight.
-	CP	'A'
-	JR	NZ,FLPTXT	; Not an A: a text file.
-	LD	A,(DMA+64+9)
-	CP	'S'
-	JR	NZ,FLPTXT	; Not an S: a text file.
-	LD	A,(DMA+64+10)
-	CP	'M'
+	LD	HL,DMA+64+8	; The target's type, after its eight.
+	CALL	ISASM
 	JR	NZ,FLPTXT	; Only an .ASM is a work file.
-	LD	DE,SESWRK	; HL still at the target's record.
+	LD	HL,DMA+64	; The target's record, whole.
+	LD	DE,SESWRK
 	LD	BC,15
 	LDIR
 	LD	A,3		; Chained, and bit 0: restore the place.
@@ -430,9 +447,10 @@ FLPTXT:
 	JP	KEYUND		; Open's undo finishes the job.
 
 ; Expands the template at HL to DE, as far as its 0. Byte 1 stands for the name
-; at SCRATCHA and its type, byte 2 for the name alone. Takes HL, DE and
-; SCRATCHA. Returns DE at the copied 0, carry clear, or carry at a ! in the
-; name, which would split the chained line. Changes A, BC, DE, HL.
+; at SCRATCHA and its type, byte 2 for the name alone, byte 3 for the drive TED
+; was loaded from. Takes HL, DE, SCRATCHA and LDRVL. Returns DE at the copied
+; 0, carry clear, or carry at a ! in the name, which would split the chained
+; line. Changes A, BC, DE, HL.
 BLDTXT:
 	LD	A,(HL)
 	INC	HL
@@ -441,49 +459,36 @@ BLDTXT:
 	RET	Z		; Carry is clear from the OR.
 	CP	3		; Bytes 1 and 2 are the codes for a name.
 	JR	C,BLDTX1	; 1 or 2 is a name, written over this byte.
+	JR	Z,BLDLD		; 3 is the load drive, before a tool's name.
 	INC	DE		; An ordinary byte of the template.
 	JR	BLDTXT
-				; A name: C says which kind, B counts eight.
-BLDTX1:
-	PUSH	HL		; The template's place.
-	PUSH	AF		; The template's code.
-	LD	A,(SESDRV)	; The project's drive, 0 for the current.
+				; The load drive: BLDDRV returns to BLDTXT.
+BLDLD:
+	LD	BC,BLDTXT
+	PUSH	BC
+	LD	A,(LDRVL)	; 1 for A:, set at the start.
+; Writes drive A's letter and colon at DE, or nothing for 0. Takes A and DE.
+; Returns DE after them. Changes A, DE.
+BLDDRV:
 	OR	A
-	JR	Z,BLDTXD	; None: the name goes bare.
+	RET	Z		; The current drive: no letter.
 	ADD	A,'A'-1		; Drive 1 is A:.
 	LD	(DE),A		; The letter, then the colon.
 	INC	DE
 	LD	A,':'
 	LD	(DE),A
-	INC	DE
-				; The template's code back.
-BLDTXD:
-	POP	AF		; A says the name's kind.
+	INC	DE		; DE after the colon, for what follows.
+	RET
+				; A name: C says which kind, B counts eight.
+BLDTX1:
+	PUSH	HL		; The template's place.
+	LD	C,A		; The code, which BLDDRV leaves.
+	LD	A,(SESDRV)	; The project's drive, 0 for the current.
+	CALL	BLDDRV		; Its letter, or none.
 	LD	HL,(SCRATCHA)	; The name BLDTXT was given.
-	LD	C,A
 	LD	B,8
-				; Copies the name up to its first blank.
-BLDN8:
-	LD	A,(HL)
-	CP	' '
-	JR	Z,BLDNSP	; B bytes are left of the eight.
-	CP	'!'
-	JR	Z,BLDFAI	; A ! can't go on a line.
-	LD	(DE),A
-	INC	DE
-	INC	HL
-	DJNZ	BLDN8		; On to the name's next letter.
-	JR	BLDTY		; All eight used: HL is at the type.
-				; HL plus the B bytes left reaches the type.
-BLDNSP:
-	LD	A,L		; B more bytes along, past the blanks.
-	ADD	A,B
-	LD	L,A
-	LD	A,H
-	ADC	A,0		; The carry into the high byte.
-	LD	H,A
-				; DEC turns 1 to zero, which asks for the type.
-BLDTY:
+	CALL	BLDCPY		; The name, HL then at the type.
+	JR	C,BLDFAI	; A ! can't go on a line.
 	DEC	C		; Code 1 goes to zero: the type is wanted.
 	JR	NZ,BLDDON	; Code 2: the name alone.
 	LD	A,(HL)
@@ -493,26 +498,39 @@ BLDTY:
 	LD	(DE),A
 	INC	DE
 	LD	B,3		; The type's three letters.
-				; Copies the type up to its first blank.
-BLDT1:
-	LD	A,(HL)
-	CP	' '
-	JR	Z,BLDDON	; A short type ends at its first blank.
-	CP	'!'
-	JR	Z,BLDFAI	; A ! can't go on a line.
-	LD	(DE),A
-	INC	DE
-	INC	HL
-	DJNZ	BLDT1		; The next letter, up to three.
+	CALL	BLDCPY
+	JR	C,BLDFAI	; A ! in the type.
 				; Back to the template's next byte.
 BLDDON:
 	POP	HL		; The template's place, pushed at BLDTX1.
 	JR	BLDTXT		; Carries on after the name.
-				; Drops the template's place before returning.
+				; Carry set: drops the place and returns it.
 BLDFAI:
-	POP	HL
-	SCF			; Tells the key to refuse the name.
+	POP	HL		; POP leaves the carry for the key.
 	RET
+
+; Copies a field of B bytes from HL to DE up to its first blank. Takes HL, DE
+; and B. Returns HL after the field, DE after what was copied, carry clear, or
+; carry at a !, which can't go on a line. Changes A, B, DE, HL.
+BLDCPY:
+	LD	A,(HL)
+	INC	HL
+	CP	' '
+	JR	Z,BLDSKP	; The rest of the field is blank.
+	CP	'!'
+	SCF			; SCF keeps the zero flag of the compare.
+	RET	Z		; A ! in the name.
+	LD	(DE),A
+	INC	DE
+	DJNZ	BLDCPY		; The field's next byte.
+	OR	A		; A letter: clears the carry.
+	RET
+				; HL past this blank: B less 1 more to the end.
+BLDSKP:
+	DEC	B
+	RET	Z		; Carry clear from the compare with a blank.
+	INC	HL
+	JR	BLDSKP
 
 ; Prints the session's text on the status row, by its length, for the STAERR
 ; message. Takes nothing. Changes A, BC, DE, HL.

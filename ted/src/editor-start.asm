@@ -49,6 +49,7 @@ STARTUP:
 	LD	A,(STSTA)	; The message chosen above, the file now in.
 	LD	(STATUS),A
 	CALL	STPLAC		; Line, column or saved place in the text.
+	CALL	STLDRV		; The load drive, now that STLINE is free.
 	CALL	STWAIT		; Only after a run key's program.
 	XOR	A		; This start has used the chain and place flags.
 	LD	(SESFL2),A
@@ -110,6 +111,7 @@ STRUN:
 	CALL	SESWRF		; On disk before the chain, for the next TED.
 	LD	HL,SESBLT	; The name of what was built.
 	LD	(SCRATCHA),HL
+	CALL	STLDRV		; The load drive, for this chain alone.
 	LD	HL,STTPLR	; Code 2: the name without its type.
 	LD	DE,DMA		; Function 47 takes its line from the DMA.
 	CALL	BLDTXT
@@ -121,6 +123,8 @@ STRUN:
 ; Refused: the work file opens, with the message.
 	LD	HL,SESFLG	; The wait flag was set for the program's end.
 	RES	7,(HL)		; No program ran, so there is nothing to read.
+	XOR	A		; STLINE's high byte back to 0 for STPLAC.
+	LD	(LDRVL),A
 	LD	A,STACHA	; The message for the first draw.
 	LD	(STSTA),A
 	RET
@@ -398,4 +402,19 @@ STDRS3:
 	RET	Z		; THOR.PRJ is valid: nothing more.
 	XOR	A		; A bare start opens a bad THOR.PRJ,
 	LD	(FCB),A		; which is on the current drive.
+	RET
+
+; The drive TED was loaded from, for the chained lines: 0050h, which the CCP
+; sets, 1 for A:. A 0 there means the drive current at the start, by function
+; 25. Takes 0050h. Returns LDRVL, 1 for A:. Changes A, BC, DE, HL.
+STLDRV:
+	LD	A,($50)		; The CCP's load drive, or 0.
+	OR	A
+	JR	NZ,STLDR1	; The CCP named the drive.
+	LD	C,25		; The current drive, 0 for A:.
+	CALL	CALLBDOS
+	INC	A		; 1 for A:, as 0050h has it.
+				; The drive, kept for BLDTXT's code 3.
+STLDR1:
+	LD	(LDRVL),A
 	RET

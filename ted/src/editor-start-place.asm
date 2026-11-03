@@ -269,7 +269,7 @@ STCLMP:
 
 ; The line a run chains, as templates for BLDTXT: the name alone, the way back.
 STTPLR:	DB	2,0
-STTPLT:	DB	"!TED",0
+STTPLT:	DB	"!",3,"TED",0
 ; Printed by function 9, which stops at the $.
 STWATX:	DB	"Press a key$"
 ; THOR.PRJ's keys in number order, each with its 0, and a 0 to end them.
@@ -277,6 +277,8 @@ STKEYS:	DB	"MAIN",0,"ARGS",0,0
 ; THOR.PRJ as the file to open, in FCB form.
 STPNAM:	DB	"THOR    PRJ"
 PRJTYP:	DB	"PRJ"
+; Any type, for the search of THOR.??? before the recovery.
+STQTYP:	DB	"???"
 ; The keys a rewrite adds, padded so that their values line up.
 STMKEY:	DB	"MAIN   ",0
 ; The comment at the end of a learned line.

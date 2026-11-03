@@ -16,8 +16,53 @@ STHAS:
 ; and THOR.BAK with no THOR.PRJ stopped between them, so the rename is finished
 ; and THOR.BAK goes. THOR.BAK with THOR.PRJ stopped before the last delete, so
 ; THOR.BAK goes. THOR.$$$ alone was a new file, so it goes, the keys still
-; pending in the session. Takes nothing. Changes A, BC, DE, HL.
+; pending in the session. One search of THOR.??? first tells whether THOR.$$$
+; or THOR.BAK is there at all, so a start with neither opens nothing here.
+; Takes nothing. Changes A, BC, DE, HL.
 STRECV:
+	LD	DE,DMA		; The search's entries come to the DMA.
+	CALL	SETDMA
+	LD	HL,STQTYP	; Any type: THOR.???.
+	CALL	THOFCB
+	LD	C,17		; Search for the first.
+				; Each entry found, or 255 at the end.
+STREC3:
+	CALL	TRACAL
+	INC	A		; 255, no more, goes to zero.
+	RET	Z		; Neither file: nothing to put right.
+	DEC	A		; The entry's number, 0 to 3, in the DMA.
+	RRCA			; Times 32: three right rotations of 0 to 3.
+	RRCA
+	RRCA
+	LD	HL,DMA+9	; The entry's type.
+	ADD	A,L		; The offset added to the low byte,
+	LD	L,A		; and any carry goes on to H.
+	JR	NC,STREC4
+	INC	H
+				; HL at the type: $$$ or BAK means recovery.
+STREC4:
+	LD	A,(HL)
+	AND	$7F		; Without the read-only bit.
+	CP	'$'		; Only THOR.$$$ starts with a $.
+	JR	Z,STREC5
+	CP	'B'		; THOR.BAK is the other.
+	JR	NZ,STREC6
+	INC	HL
+	LD	A,(HL)
+	AND	$7F		; Its second letter, without the attribute.
+	CP	'A'
+	JR	NZ,STREC6
+	INC	HL		; On to the last letter.
+	LD	A,(HL)
+	AND	$7F
+	CP	'K'
+	JR	Z,STREC5	; THOR.BAK: the recovery runs.
+				; Not one of them: the next entry.
+STREC6:
+	LD	C,18		; Search for the next.
+	JR	STREC3
+				; One is left: the four states, by opens.
+STREC5:
 	LD	HL,TEMEXT
 	CALL	STHAS
 	JR	Z,STREC2	; No THOR.$$$: only THOR.BAK can be left.

@@ -105,11 +105,12 @@ THONAM:	DB	0,"THOR    "
 ; The session file's type.
 SESTYP:	DB	"SES"
 ; Command lines for function 47. Byte 1 stands for the name at SCRATCHA with
-; its type, byte 2 for the name alone. !TED brings the editor back afterwards.
-TPLBLD:	DB	"TAS ",1,"!TED",0
-TPLDBG:	DB	"TDB ",2,"!TED",0
+; its type, byte 2 for the name alone, byte 3 for the drive TED was loaded from
+; and its colon. !TED brings the editor back afterwards.
+TPLBLD:	DB	3,"TAS ",1,"!",3,"TED",0
+TPLDBG:	DB	3,"TDB ",2,"!",3,"TED",0
 ; Open and flip end here: the chained editor stays until the user quits.
-TPLTED:	DB	"TED ",1,0
+TPLTED:	DB	3,"TED ",1,0
 ; The ^T O prompt, read the way Save as: is.
 OPNPRO:	DB	"Open: ",0
 ; The keys after ^T, folded to lower case, each with its routine. A 0 ends it.
