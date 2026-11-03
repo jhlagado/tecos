@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+// The TED and TAS loop on TEC-OS's emulator, on the card tools/demo-card.sh
+// makes: TED HELLO.ASM, an error typed, ^T B back at its line and column with
+// TAS's message, the fix, ^T B, ^T R running HELLO and waiting for a key, and
+// TED back at the same place. It drives TEC-OS's own Machine, with the PICO9918
+// and the matrix keyboard, as tools/capture.mjs --board pico does; capture.mjs
+// itself waits for a CCP prompt after every line, and TED shows none. Each step
+// prints the screen and TED's cursor.
+//
+//   node demo/loop.mjs > demo/loop.txt
+
+import { readFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const T = resolve(ROOT, "build/demo/tec-os");
+const { Machine, symbolsFromD8 } = await import(pathToFileURL(resolve(T, "host/machine.mjs")).href);
+const { fontBytes } = await import(pathToFileURL(resolve(T, "tools/lib/font.mjs")).href);
+Machine.font = fontBytes(T);
+const romPath = resolve(T, "dist/tecos-debug80.rom");
+const rom = readFileSync(romPath);
+const symbols = symbolsFromD8(JSON.parse(readFileSync(romPath.replace(/\.rom$/, ".d8.json"), "utf8")));
+const card = new Uint8Array(readFileSync(resolve(ROOT, "build/demo/card.img")));
+const ted = Object.fromEntries(readFileSync(resolve(ROOT, "build/ted/ted.sym"), "latin1").split("\n").map((l) => l.trim().split(/\s+/)).filter((p) => p.length === 2).map(([a, n]) => [n, parseInt(a, 16)]));
+const m = new Machine({ rom, symbols, sdImage: card, clock: new Date(2026, 10, 1, 12, 0, 0), tms: true, matrix: true });
+
+const LIMIT = 4_000_000_000;
+const via = () => (m.videoConsole() ? "matrix" : "serial");
+const screen = () => m.screen(m.read(0x48) || 80).map((r) => r.trimEnd()).join("\n").replace(/\n+$/, "");
+const settle = () => { m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput()), LIMIT, "input"); const end = m.cycles + 8_000_000; m.runUntil(() => m.cycles >= end, LIMIT, "a pause"); };
+const until = (what, test) => m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && test()), LIMIT, what);
+const type = (s) => { m.enqueueInput(s, via()); settle(); };
+const word = (a) => m.read(a) | (m.read(a + 1) << 8);
+const place = () => `cursor ${word(ted.CURSOR)}, top ${word(ted.TOP)}`;
+const show = (title) => console.log(`=== ${title} (${place()})\n${screen()}\n`);
+
+m.runUntil(() => m.ready() && /A>$/.test(m.text(0)), LIMIT, "the first prompt");
+type("TED HELLO.ASM\r");
+until("TED's screen", () => /HELLO/.test(screen()));
+show("TED HELLO.ASM");
+type(" LD A,256\r");
+show("an error typed at the top");
+type("\x14b");
+until("the failed build's return", () => /operands are not valid/.test(screen()));
+show("^T B: back at the error's line and column, with TAS's message");
+type("\x08" + "\x7f".repeat(11));
+show("the line deleted");
+type("\x14b");
+until("the good build's return", () => !/operands/.test(screen()) && /HELLO/.test(screen()));
+show("^T B: a good build, back at the place");
+const before = place();
+type("\x14r");
+until("the program and the wait", () => /Press a key/.test(m.text(0)));
+console.log(`=== ^T R: HELLO ran, and TED waits for a key\n${screen()}\n`);
+type(" ");
+until("TED again", () => /HELLO/.test(screen()));
+show("a key: TED back");
+console.log(place() === before ? `The same place as before ^T R: ${before}.` : `NOT the same place: ${before} before, ${place()} after.`);
