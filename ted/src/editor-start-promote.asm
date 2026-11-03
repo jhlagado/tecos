@@ -2,8 +2,8 @@
 ; to THOR.PRJ, which is rewritten the way a save writes a file.
 
 ; Deferred promotion: a pending MAIN the file lacks is appended, and
-; THOR.PRJ rewritten by way of THOR.$$$ and THOR.BAK. OUT is the user's to
-; write. The key goes, and is announced, only once the file is whole; any
+; THOR.PRJ rewritten by way of THOR.$$$ and THOR.BAK. MAIN is the one learned
+; key. It goes, and is announced, only once the file is whole; any
 ; step that fails leaves it, and THOR.PRJ as it was. Takes THOR.PRJ's text
 ; in the room after the overlay. Changes all.
 STPROM:

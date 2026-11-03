@@ -247,31 +247,27 @@ STKE5:
 	SCF			; Unknown.
 	RET
 
-; Takes a key's value. MAIN and OUT need one, DEBUG is ON or OFF, ARGS takes
-; anything. MAIN is stored and must pass Edit's rule. Takes HL after the key and
+; Takes a key's value: MAIN or ARGS, the two keys THOR.PRJ has. MAIN needs
+; one, may name a drive, is stored and must pass Edit's rule; ARGS takes
+; anything. Takes HL after the key and
 ; C its number. Returns carry if the value is invalid. Changes A, BC, DE, HL.
 STVAL:
 	CALL	STBLK
 	LD	B,A		; The value's first byte.
 	LD	A,C
-	CP	3		; ARGS.
-	JR	NZ,STVAL1	; Not ARGS: on to the others.
+	CP	2		; ARGS.
+	JR	NZ,STVAL1	; Not ARGS: it is MAIN.
 	LD	(STARGS),HL	; Read at the run key: HL stays at it.
 	OR	A		; Clears carry: any ARGS is valid.
 	RET
-				; MAIN, OUT or DEBUG.
+				; MAIN, the one other key.
 STVAL1:
-	CP	4
-	JR	Z,STVDBG	; DEBUG has words of its own.
 	LD	A,B		; An empty value is invalid.
 	CP	' '+1		; Controls and blanks mean nothing is there.
 	RET	C
 	CP	';'
 	SCF			; A comment here means no value was given.
 	RET	Z
-	LD	A,C
-	CP	2		; OUT's value isn't stored here.
-	JR	Z,STVOUT
 	CALL	STDRVP		; MAIN may name a drive.
 	LD	(STMDRV),A
 	LD	DE,MAINNM	; MAIN's value, kept for the build key.
@@ -290,36 +286,6 @@ STVEND:
 	CP	';'
 	RET	Z		; A comment, carry clear from CP.
 	SCF			; Anything else after the value is invalid.
-	RET
-				; OUT's value is only checked for being there.
-STVOUT:
-	OR	A		; Clears carry.
-	RET
-				; DEBUG's value, folded.
-STVDBG:
-	LD	A,B
-	CALL	STFOLD
-	CP	'O'		; ON and OFF both start so.
-	JR	NZ,STVDB9	; Neither ON nor OFF.
-	INC	HL
-	LD	A,(HL)
-	CALL	STFOLD
-	CP	'N'
-	JR	Z,STVDB1	; ON.
-	CP	'F'
-	JR	NZ,STVDB9	; Not OFF.
-	INC	HL
-	LD	A,(HL)
-	CALL	STFOLD
-	CP	'F'		; OFF's third letter.
-	JR	NZ,STVDB9
-				; ON or OFF, and the rest of the line to check.
-STVDB1:
-	INC	HL
-	JR	STVEND		; Only a comment may follow.
-				; Neither word.
-STVDB9:
-	SCF
 	RET
 
 ; Applies Edit's name rule to the 11 bytes at HL. Takes HL. Returns carry if

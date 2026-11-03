@@ -273,7 +273,7 @@ STTPLT:	DB	"!TED",0
 ; Printed by function 9, which stops at the $.
 STWATX:	DB	"Press a key$"
 ; THOR.PRJ's keys in number order, each with its 0, and a 0 to end them.
-STKEYS:	DB	"MAIN",0,"OUT",0,"ARGS",0,"DEBUG",0,0
+STKEYS:	DB	"MAIN",0,"ARGS",0,0
 ; THOR.PRJ as the file to open, in FCB form.
 STPNAM:	DB	"THOR    PRJ"
 PRJTYP:	DB	"PRJ"
