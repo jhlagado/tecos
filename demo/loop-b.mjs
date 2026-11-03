@@ -29,16 +29,22 @@ const card = new Uint8Array(readFileSync(resolve(ROOT, process.env.DEMO_CARD ?? 
 const ted = Object.fromEntries(readFileSync(resolve(ROOT, "build/ted/ted.sym"), "latin1").split("\n").map((l) => l.trim().split(/\s+/)).filter((p) => p.length === 2).map(([a, n]) => [n, parseInt(a, 16)]));
 const m = new Machine({ rom, symbols, sdImage: card, clock: new Date(2026, 10, 1, 12, 0, 0), tms: true, matrix: true });
 
-const LIMIT = 4_000_000_000;
+// Each wait's limit, in T-states: 100 seconds of the 4 MHz machine. A screen that never comes
+// ends the run with the screen as it stands, not a spin.
+const LIMIT = 400_000_000;
 const via = () => (m.videoConsole() ? "matrix" : "serial");
 const screen = () => m.screen(m.read(0x48) || 80).map((r) => r.trimEnd()).join("\n").replace(/\n+$/, "");
 const settle = () => { m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput()), LIMIT, "input"); const end = m.cycles + 8_000_000; m.runUntil(() => m.cycles >= end, LIMIT, "a pause"); };
 const until = (what, test) => m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && test()), LIMIT, what);
 const type = (s) => { m.enqueueInput(s, via()); settle(); };
+process.on("uncaughtException", (e) => {
+  console.log(`=== stopped: ${String(e.message).split("\n")[0]}\n${screen()}\n`);
+  process.exit(1);
+});
 const word = (a) => m.read(a) | (m.read(a + 1) << 8);
 const place = () => `cursor ${word(ted.CURSOR)}, top ${word(ted.TOP)}`;
 const status = () => screen().split("\n").filter(Boolean).at(-1) ?? "";
-const inTed = () => /^EDIT /.test(status());
+const inTed = () => /^(TED|EDIT) /.test(status());
 const show = (title) => console.log(`=== ${title} (${place()})\n${screen()}\n`);
 
 m.runUntil(() => m.ready() && /A>$/.test(m.text(0)), LIMIT, "the first prompt");
@@ -51,8 +57,8 @@ type(" LD A,256\r");
 show("an error typed at the top");
 let mark = m.output.length;
 type("\x14b");
-m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && ((/:\d+:\d+:/.test(m.text(mark)) && inTed() && /operands/.test(status())) || /[A-Z]+\?\r?\n?B>$/.test(m.text(mark)))), LIMIT, "the failed build's return");
-const missing = /([A-Z]+)\?\r?\n?B>$/.exec(m.text(mark));
+m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && ((/:\d+:\d+:/.test(m.text(mark)) && inTed() && /operands/.test(status())) || /[A-Z]+\?[\s\S]*B>$/.test(m.text(mark)))), LIMIT, "the failed build's return");
+const missing = /([A-Z]+)\?[\s\S]*B>$/.exec(m.text(mark));
 if (missing) {
   console.log(`=== ^T B: the CCP can't find ${missing[1]} on B:, and this TEC-OS doesn't look on A:\n${m.text(mark).replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").slice(-400)}\n`);
   console.log("The loop stops here: the known limit until KS36a.");

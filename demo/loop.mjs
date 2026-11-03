@@ -26,16 +26,22 @@ const card = new Uint8Array(readFileSync(resolve(ROOT, "build/demo/card.img")));
 const ted = Object.fromEntries(readFileSync(resolve(ROOT, "build/ted/ted.sym"), "latin1").split("\n").map((l) => l.trim().split(/\s+/)).filter((p) => p.length === 2).map(([a, n]) => [n, parseInt(a, 16)]));
 const m = new Machine({ rom, symbols, sdImage: card, clock: new Date(2026, 10, 1, 12, 0, 0), tms: true, matrix: true });
 
-const LIMIT = 4_000_000_000;
+// Each wait's limit, in T-states: 100 seconds of the 4 MHz machine. A screen that never comes
+// ends the run with the screen as it stands, not a spin.
+const LIMIT = 400_000_000;
 const via = () => (m.videoConsole() ? "matrix" : "serial");
 const screen = () => m.screen(m.read(0x48) || 80).map((r) => r.trimEnd()).join("\n").replace(/\n+$/, "");
 const settle = () => { m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput()), LIMIT, "input"); const end = m.cycles + 8_000_000; m.runUntil(() => m.cycles >= end, LIMIT, "a pause"); };
 const until = (what, test) => m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && test()), LIMIT, what);
 const type = (s) => { m.enqueueInput(s, via()); settle(); };
+process.on("uncaughtException", (e) => {
+  console.log(`=== stopped: ${String(e.message).split("\n")[0]}\n${screen()}\n`);
+  process.exit(1);
+});
 const word = (a) => m.read(a) | (m.read(a + 1) << 8);
 const place = () => `cursor ${word(ted.CURSOR)}, top ${word(ted.TOP)}`;
 const status = () => screen().split("\n").filter(Boolean).at(-1) ?? "";
-const inTed = () => /^EDIT /.test(status());
+const inTed = () => /^(TED|EDIT) /.test(status());
 const show = (title) => console.log(`=== ${title} (${place()})\n${screen()}\n`);
 
 m.runUntil(() => m.ready() && /A>$/.test(m.text(0)), LIMIT, "the first prompt");
