@@ -7,6 +7,32 @@ programs on the machine itself, from the CCP.
 | --- | --- |
 | `TAS.COM` | A one-pass Z80 assembler for Atom's language, with a writer for debug files |
 | `TDB.COM` | A debugger that loads a `.COM` and its debug file and lists the program rebuilt from its bytes |
+| `TED.COM` | Edit with a line argument, a project file and keys that build, run and come back |
+
+## TED
+
+```
+A>TED [NAME.EXT [LINE]]
+```
+
+opens `NAME.EXT` at `LINE`, or with no name the project's file: the last build's error at its line
+and column if it failed, else the file being worked on at its place, else `MAIN`, else the area's
+only `.ASM`. It is Edit, and its keys are Edit's, with `^T` and a letter for the cycle: `B` builds
+with `TAS` and comes back to the error or the place, `R` builds and runs the program and comes back
+after a key, `D` debugs with `TDB`, `O` opens another file and `F` flips back. Each is a line the CCP
+could take, chained by TEC-OS's function 47.
+
+`THOR.PRJ`, optional, plain text, in the drive and user area:
+
+```
+MAIN   GAME.ASM
+ARGS   LEVEL1.DAT
+```
+
+`MAIN` is what `^T B` assembles, and `ARGS` the tail `^T R` gives the program. Any other key is an
+error, shown with its line. `MAIN` is learned from the first good build when the file lacks it.
+`TED` keeps its place and the build's result in `THOR.SES`; `TAS` writes its diagnostic to
+`THOR.ERR` when a session is there.
 
 ## TAS
 
