@@ -279,7 +279,6 @@ STPNAM:	DB	"THOR    PRJ"
 PRJTYP:	DB	"PRJ"
 ; The keys a rewrite adds, padded so that their values line up.
 STMKEY:	DB	"MAIN   ",0
-STOKEY:	DB	"OUT    ",0
 ; The comment at the end of a learned line.
 STLEAR:	DB	" ; learned from TAS",13,10,0
 ; The announcement's front: 10 bytes, with no 0.

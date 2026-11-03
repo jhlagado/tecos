@@ -75,7 +75,7 @@ STZFIL:
 	LD	HL,SESTXT	; The text's field in the record.
 	ADD	HL,DE		; HL at the first byte after the text.
 	LD	B,A
-	LD	A,SOTMAX	; The bytes left of the 36.
+	LD	A,SOTMAX	; The bytes left of the 47.
 	SUB	B
 	RET	Z		; A full text leaves none.
 	LD	B,A

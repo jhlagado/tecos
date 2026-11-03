@@ -1,10 +1,11 @@
-; Start-up, deferred promotion: the keys learned from the last good build are
-; added to THOR.PRJ, which is rewritten the way a save writes a file.
+; Start-up, deferred promotion: MAIN learned from the last good build is added
+; to THOR.PRJ, which is rewritten the way a save writes a file.
 
-; Deferred promotion: each pending key the file lacks is appended, and THOR.PRJ
-; rewritten by way of THOR.$$$ and THOR.BAK. Pending keys go, and are announced,
-; only once the file is whole; any step that fails leaves them, and THOR.PRJ as
-; it was. Takes THOR.PRJ's text in the room after the overlay. Changes all.
+; Deferred promotion: a pending MAIN the file lacks is appended, and
+; THOR.PRJ rewritten by way of THOR.$$$ and THOR.BAK. OUT is the user's to
+; write. The key goes, and is announced, only once the file is whole; any
+; step that fails leaves it, and THOR.PRJ as it was. Takes THOR.PRJ's text
+; in the room after the overlay. Changes all.
 STPROM:
 	LD	A,(SESFLG)
 	RRCA			; Bit 0 into carry: only a good build teaches.
@@ -14,10 +15,6 @@ STPROM:
 	LD	HL,SESPMN	; MAIN's pending name and its text.
 	LD	BC,STMKEY
 	LD	A,2		; MAIN's bit in STSEEN.
-	CALL	STPKEY
-	LD	HL,SESPOT	; OUT's pending name and its text.
-	LD	BC,STOKEY
-	LD	A,4		; OUT's bit.
 	CALL	STPKEY
 	LD	A,(STCOUN)	; How many keys were added?
 	OR	A
@@ -105,10 +102,7 @@ STPM5:
 	JR	Z,STPFAI	; Left for the next start's recovery.
 	LD	HL,BACEXT	; The last step: the old copy goes.
 	CALL	STDEL
-	LD	HL,SESPMN	; The file is whole: the pending keys can go.
-	LD	A,(HL)		; Pending MAIN, if any.
-	CP	' '
-	JR	Z,STPM6		; No MAIN was pending.
+	LD	HL,SESPMN	; The file is whole: the pending key can go.
 	PUSH	HL		; The field, for STANN and STCLRN.
 	LD	DE,MAINNM	; This run's MAIN is the name just learned.
 	LD	BC,11
@@ -117,17 +111,7 @@ STPM5:
 	PUSH	HL
 	CALL	STANN		; Into the session's text.
 	POP	HL
-	CALL	STCLRN		; No longer pending.
-				; The same for OUT.
-STPM6:
-	LD	HL,SESPOT	; Pending OUT, if any.
-	LD	A,(HL)
-	CP	' '
-	RET	Z		; None pending.
-	PUSH	HL
-	CALL	STANN		; Replaces MAIN's announcement, if it made one.
-	POP	HL
-	JP	STCLRN		; Returns to STARTUP.
+	JP	STCLRN		; No longer pending; back to STARTUP.
 				; After a failure with THOR.$$$ made.
 STPFA1:
 	LD	DE,DMA		; The DMA may still be in the text.
@@ -209,7 +193,7 @@ STANN:
 	CALL	STUNP		; DE after the name.
 	LD	HL,0-SESTXT	; DE less the field's start is the length.
 	ADD	HL,DE
-	LD	A,L		; Under 36, so L is all of it.
+	LD	A,L		; Under 47, so L is all of it.
 	LD	(SESTLN),A
 	LD	A,STAERR	; The message prints the session's text.
 	LD	(STSTA),A	; Shown at the first draw.

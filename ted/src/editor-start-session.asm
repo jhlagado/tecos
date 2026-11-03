@@ -27,13 +27,15 @@ STSE1:
 	LD	HL,SESREC
 	LD	(HL),SESVER
 	INC	HL		; Offset 1, the work file's name.
-	LD	B,90		; Offsets 1 to 90 take blanks.
+	LD	B,78		; Offsets 1 to 78 take blanks.
 				; The words among them are put right after.
 STSE2:
 	LD	(HL),' '
 	INC	HL
 	DJNZ	STSE2
-	LD	(HL),0		; Offset 91, the text's length.
+	LD	(HL),0		; Offset 79, the second flags,
+	INC	HL		; and 80, the text's length.
+	LD	(HL),0
 	LD	HL,0		; The words start at 0, not at blanks.
 	LD	(SESCUR),HL
 	LD	(SESVTP),HL
@@ -69,7 +71,7 @@ STRES:
 	CALL	STRPAR		; A place, if the line gives one.
 	JR	NC,STRE1	; NC: HL is at the text after the place.
 	LD	HL,DMA		; No place: the whole line is the text.
-				; Up to 36 characters as the session's text.
+				; Up to 47 characters as the session's text.
 STRE1:
 	LD	DE,SESTXT	; The session's field for the text.
 	LD	B,0		; Counts them.
