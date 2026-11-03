@@ -58,6 +58,7 @@ STDEL:
 
 ; Renames the file in the transaction FCB to THOR.xxx. Takes DE at the new type,
 ; with the old name in the FCB. Returns A 255 on a failure. Changes A, BC, DE,
+; HL.
 STREN:
 	PUSH	DE		; The type goes on after the name.
 	LD	HL,THONAM
@@ -284,8 +285,6 @@ STVEND:
 	CP	' '		; Below a blank is a control or line end.
 	CCF			; Clear carry for a control: the line ends.
 	RET	NC
-	CP	$1A		; Passed as a control above: never holds.
-	RET	Z
 	CP	';'
 	RET	Z		; A comment, carry clear from CP.
 	SCF			; Anything else after the value is invalid.
@@ -415,7 +414,7 @@ STNAM1:
 	DJNZ	STNAM1
 	LD	A,(HL)		; Eight taken: only a dot may follow.
 	CP	'.'		; A dot must follow all eight.
-	JR	NZ,STNAM8	; Not a dot: the name is too long.
+	JR	NZ,STNAM8	; Not a dot: the name ends, or is too long.
 				; The type: B name bytes are left to skip.
 STNAM2:
 	INC	HL		; Over the dot.

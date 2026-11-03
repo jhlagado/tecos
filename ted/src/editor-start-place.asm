@@ -91,6 +91,10 @@ STCH2:
 	CALL	STSETF		; It reopens.
 	LD	A,1		; STPLAC restores its place.
 	LD	(STREST),A
+; Shows a failed build's text with no place, once: on the file that opens,
+; work file or not, the shown flag set so the next start doesn't repeat it.
+; Takes the session. Changes A, HL, the shown flag and STSTA.
+STNOTE:
 	LD	A,(SESFLG)
 	AND	SFNOPL		; A failed build with no place, not yet shown?
 	CP	SFBLD
@@ -99,12 +103,13 @@ STCH2:
 	OR	A
 	RET	Z		; An empty record has no text to show.
 	LD	HL,SESFLG
-	SET	2,(HL)		; Shown once, on the work file.
+	SET	2,(HL)		; Shown once, on whatever file opens.
 	LD	A,STAERR
 	LD	(STSTA),A
 	RET
 				; No work file: MAIN, then the only .ASM.
 STCH3:
+	CALL	STNOTE		; The text shows here too, and only here.
 	LD	HL,MAINNM	; THOR.PRJ's MAIN.
 	LD	A,(HL)
 	CP	' '
