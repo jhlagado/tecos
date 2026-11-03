@@ -23,6 +23,11 @@
       "bytes": 9219,
       "sha256": "adce62429be9e1401da426d240d2f737e49d6a928cc2798d64a6f694eb4030a4",
       "resident": 8182
+    },
+    "TED.COM": {
+      "built": "tools/build-ted.sh",
+      "bytes": 11817,
+      "sha256": "1c99d1a97fb7f96762860b62a2f21300674923cba036fe8d414d32e11cdfaaa9"
     }
   }
 }
