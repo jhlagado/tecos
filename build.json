@@ -32,8 +32,8 @@
   },
   "tecosAbi": {
     "file": "ted/src/abi.inc",
-    "from": "TEC-OS 2671f79, branch ks36a-model, src/abi.inc, unchanged: ABI 5.0 as settled",
-    "sha256": "bc9c8cab75f9ba7e11631aa91ab5ff01c91749f87cb7a942bd7094ee45c76cbd",
+    "from": "TEC-OS 1022be1, branch ks36a-model, src/abi.inc, unchanged: ABI 5.0, final",
+    "sha256": "0caefd8d7882f15a119785849609e231ccf88948d252bcda9ab9d31aa0639e73",
     "note": "TED takes every ABI address and service number it uses by name from it; tools/build-ted.sh's TECOS_ABI builds against another"
   }
 }
