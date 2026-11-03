@@ -76,6 +76,9 @@ Node 20 or later, git, and one clone beside the build:
 3. `tools/build-tas.sh` builds `build/tas/TAS.COM` from `src/tas` and checks the
    fixed point: `TAS.COM`, run on a small CP/M, assembles its own source to its own
    bytes. `node tools/build-tdb.mjs` builds `build/tdb/TDB.COM`.
+4. `tools/build-ted.sh` lays `ted/` over Edit at the commit [build.json](build.json)
+   names, in `upstream/edit`, a clone of Edit with a branch `thorium`, and builds
+   `build/ted/TED.COM`. Edit's own `npm run check` then runs from that clone.
 
 The artifacts' SHA-256 are in [build.json](build.json). `tools/build-tas.sh` copies
 `TAS.COM` to [dist/TAS.COM](dist/TAS.COM), the committed build, which is what a session
@@ -91,6 +94,7 @@ these sources.
 | --- | --- |
 | `src/tas/` | The assembler's source; `TAS.ASM` is the root |
 | `tdb/` | The debugger's source |
+| `ted/` | The editor: the files that differ from Edit at the pin, its source and its tests |
 | `tools/` | The build |
 | `docs/` | The language, the debug-file format, the source style and how `TDB` is built |
 | `upstream/` | The clones the build uses (not tracked) |
