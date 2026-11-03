@@ -33,27 +33,34 @@ const until = (what, test) => m.runUntil(() => (m.pumpInput(), !m.pending?.lengt
 const type = (s) => { m.enqueueInput(s, via()); settle(); };
 const word = (a) => m.read(a) | (m.read(a + 1) << 8);
 const place = () => `cursor ${word(ted.CURSOR)}, top ${word(ted.TOP)}`;
+const status = () => screen().split("\n").filter(Boolean).at(-1) ?? "";
+const inTed = () => /^EDIT /.test(status());
 const show = (title) => console.log(`=== ${title} (${place()})\n${screen()}\n`);
 
 m.runUntil(() => m.ready() && /A>$/.test(m.text(0)), LIMIT, "the first prompt");
 type("TED HELLO.ASM\r");
-until("TED's screen", () => /HELLO/.test(screen()));
+until("TED's screen", inTed);
 show("TED HELLO.ASM");
 type(" LD A,256\r");
 show("an error typed at the top");
+let mark = m.output.length;
 type("\x14b");
-until("the failed build's return", () => /operands are not valid/.test(screen()));
+until("the failed build's return", () => /written|:\d+:\d+:/.test(m.text(mark)) && inTed() && /operands/.test(status()));
 show("^T B: back at the error's line and column, with TAS's message");
-type("\x08" + "\x7f".repeat(11));
-show("the line deleted");
+// The matrix keyboard has no Delete key, so the fix is a ; at the cursor, which
+// TED left on the bad operand's column: the line becomes a comment.
+type(";");
+show("the fix: a ; at the cursor makes the line a comment");
+mark = m.output.length;
 type("\x14b");
-until("the good build's return", () => !/operands/.test(screen()) && /HELLO/.test(screen()));
+until("the good build's return", () => /written/.test(m.text(mark)) && inTed());
 show("^T B: a good build, back at the place");
 const before = place();
+mark = m.output.length;
 type("\x14r");
-until("the program and the wait", () => /Press a key/.test(m.text(0)));
+until("the program and the wait", () => /Press a key/.test(m.text(mark)));
 console.log(`=== ^T R: HELLO ran, and TED waits for a key\n${screen()}\n`);
 type(" ");
-until("TED again", () => /HELLO/.test(screen()));
+until("TED again", inTed);
 show("a key: TED back");
 console.log(place() === before ? `The same place as before ^T R: ${before}.` : `NOT the same place: ${before} before, ${place()} after.`);
