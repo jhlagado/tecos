@@ -9,7 +9,7 @@
 //
 //   node demo/loop.mjs > demo/loop.txt
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -18,7 +18,8 @@ const T = resolve(ROOT, "build/demo/tec-os");
 const { Machine, symbolsFromD8 } = await import(pathToFileURL(resolve(T, "host/machine.mjs")).href);
 const { fontBytes } = await import(pathToFileURL(resolve(T, "tools/lib/font.mjs")).href);
 Machine.font = fontBytes(T);
-const romPath = resolve(T, "dist/tecos-debug80.rom");
+// The ROM by the name the TEC-OS commit gives it: one tecos.rom from KS36a, a profile's before.
+const romPath = ["dist/tecos.rom", "dist/tecos-debug80.rom", "build/tecos/tecos.rom", "build/debug80/tecos.rom"].map((p) => resolve(T, p)).find((p) => existsSync(p));
 const rom = readFileSync(romPath);
 const symbols = symbolsFromD8(JSON.parse(readFileSync(romPath.replace(/\.rom$/, ".d8.json"), "utf8")));
 const card = new Uint8Array(readFileSync(resolve(ROOT, "build/demo/card.img")));
