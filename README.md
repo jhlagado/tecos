@@ -93,26 +93,37 @@ is how `TDB` is built.
 
 ## Build
 
-Node 20 or later, git, and one clone beside the build:
+Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core
+`@jhlagado/debug80-runtime`.
 
-1. `upstream/atom`: Atom with the commit [build.json](build.json) names, and its
-   dependencies installed (`npm ci` in the clone).
-2. `tools/prepare-atom.sh` extracts desktop Atom at that commit into
-   `build/atom-pinned`.
-3. `tools/build-tas.sh` builds `build/tas/TAS.COM` from `src/tas` and checks the
-   fixed point: `TAS.COM`, run on a small CP/M, assembles its own source to its own
-   bytes. `node tools/build-tdb.mjs` builds `build/tdb/TDB.COM`.
-4. `tools/build-ted.sh` lays `ted/` over Edit at the commit [build.json](build.json)
+`TAS` builds `TAS` and `TED`: [dist/TAS.COM](dist/TAS.COM), the committed build,
+runs on the host under [tools/tas.mjs](tools/tas.mjs), a plain CP/M BDOS served
+from a folder.
+
+1. `tools/build-tas.sh` builds `build/tas/TAS.COM` from `src/tas` and checks the
+   fixed point: the new `TAS.COM`, run on a small CP/M, assembles its own source to
+   its own bytes. It copies the result to `dist/TAS.COM`.
+2. `tools/build-ted.sh` lays `ted/` over Edit at the commit [build.json](build.json)
    names, in `upstream/edit`, a clone of Edit with a branch `thorium`, and builds
-   `build/ted/TED.COM`. Edit's own `npm run check` then runs from that clone.
+   `build/ted/TED.COM` and `build/ted/ted.sym`, the symbols by name, from `TAS`'s
+   debug file ([tools/dbg-sym.mjs](tools/dbg-sym.mjs)). Edit's own `npm run check`
+   then runs from that clone.
 
-The artifacts' SHA-256 are in [build.json](build.json). `tools/build-tas.sh` copies
-`TAS.COM` to [dist/TAS.COM](dist/TAS.COM), the committed build, which is what a session
-with no Atom pins.
+Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
+writes new figures after a change to the source.
 
-Desktop Atom is the bootstrap: it builds `TAS.COM` and `TDB.COM`. Nothing comes
-from npm; the published `atom-z80` 0.3.7 has too small an execution budget for
-these sources.
+Desktop Atom is still the reference and builds `TDB.COM`. With `upstream/atom` at
+the commit [build.json](build.json) names, its dependencies installed (`npm ci` in
+the clone), and `tools/prepare-atom.sh` run to extract it into
+`build/atom-pinned`:
+
+- `tools/build-tas.sh --atom` and `tools/build-ted.sh --atom` also assemble with
+  desktop Atom into `build/atom-ref/`, with its listings, and fail if a byte, or one of
+  `TED`'s symbols, differs. T7's gates read `build/atom-ref/tas/TAS.LST` until their
+  reference is frozen.
+- `node tools/build-tdb.mjs` builds `build/tdb/TDB.COM`.
+
+The published `atom-z80` 0.3.7 has too small an execution budget for these sources.
 
 ## Layout
 

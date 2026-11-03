@@ -10,7 +10,9 @@
 // that isn't 8.3 is given a CP/M name for the run, as T7's edit83 row does
 // (editor-buffer.asm to BUFFER.ASM), and every %INCLUDE of it follows. TAS
 // refuses INCBIN by design: --incbin expands each into DB lines first, a host
-// extension that changes no byte. Exit 1 if TAS fails, as FF00h says.
+// extension that changes no byte. The output is cut at the image's end, as the
+// debug file's header gives it, not left in whole records. Exit 1 if TAS
+// fails, as FF00h says.
 //
 // As a module: assemble({ dir, root, out, com, incbin }) gives { bytes, dbg,
 // console, code, names, seconds, tstates }.
@@ -20,7 +22,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const CORE = resolve(ROOT, "build/atom-pinned/node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js");
+const CORE = resolve(ROOT, "node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js");
 const BDOS = 0xb806;
 const RECORD = 128;
 const LIMIT = 4_000_000_000;
@@ -159,7 +161,16 @@ export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.C
     cpu.sp = (cpu.sp + 2) & 0xffff;
   }
   const seconds = Number(process.hrtime.bigint() - t0) / 1e9;
-  return { bytes: files.get(output) ?? null, dbg: files.get(`${stem}.DBG`) ?? null, output, console: text, code, names: map, seconds, tstates };
+  const dbg = files.get(`${stem}.DBG`) ?? null;
+  let bytes = files.get(output) ?? null;
+  // CP/M keeps whole records; the debug file's header gives the image's end,
+  // so the COM is cut there, as an assembler on the host writes it.
+  if (bytes && dbg && dbg.length >= RECORD) {
+    const head = dbg.subarray(dbg.length - RECORD);
+    const end = (head[8] | (head[9] << 8)) || 0x10000;
+    if (String.fromCharCode(...head.subarray(0, 4)) === "TDBG" && end - 0x100 <= bytes.length) bytes = bytes.subarray(0, end - 0x100);
+  }
+  return { bytes, dbg, output, console: text, code, names: map, seconds, tstates };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
