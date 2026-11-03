@@ -461,7 +461,8 @@ export function normalizeStatusRow(snapshot) {
   const copy = { ...snapshot, cells: snapshot.cells.slice() };
   const start = 23 * 80;
   const row = Buffer.from(copy.cells.slice(start, start + 80)).toString("ascii");
-  const normalized = row.replace(/L\d+ C\d+/, "").replace(/ +\./, ".")
+  // TED's status row opens with its own name where Edit's has EDIT; the rest is compared.
+  const normalized = row.replace(/^TED  /, "EDIT ").replace(/L\d+ C\d+/, "").replace(/ +\./, ".")
     .replace("Discard changes?", "Discard?")
     .replace(/ +/g, " ").trim().padEnd(80, " ").slice(0, 80);
   copy.cells.splice(start, 80, ...Buffer.from(normalized, "ascii"));

@@ -537,7 +537,7 @@ loadMeasurements.missing = proveLoad("missing", undefined, []);
   const snapshot = machine.bdos.terminal.snapshot();
   assert.equal(
     Buffer.from(snapshot.cells.slice(23 * 80)).toString("ascii"),
-    "EDIT NEW.NU *  L1 C1  ^S Save  ^Q Quit".padEnd(80),
+    "TED  NEW.NU *  L1 C1  ^S Save  ^Q Quit".padEnd(80),
   );
   assert.ok(
     snapshot.attributes
@@ -2576,7 +2576,8 @@ function selectScreen({ config, flags, abi, legacyAbi } = {}) {
     memory.set(Buffer.from(abi.tag ?? "TNA", "ascii"), 0xc003);
     const pointer = abi.pointer ?? 0xc040;
     memory[0xc006] = abi.major ?? 3;
-    if (abi.call) memory.set([0x21, abi.call[0], abi.call[1], 0xaf, 0xc9], 0xc008); // LD HL,size / XOR A / RET
+    // Major 5's hardware call, where TEC-OS's abi.inc puts ABIHW: LD HL,size / XOR A / RET.
+    if (abi.call) memory.set([0x21, abi.call[0], abi.call[1], 0xaf, 0xc9], symbol("ABIHW"));
     else {
       writeWord(memory, 0xc008, pointer);
       if (pointer !== 0) memory.set(abi.size, pointer);
@@ -2795,7 +2796,7 @@ function expectedStatus(
 ) {
   const marker = dirty ? "*" : " ";
   const suffix = extension === "" ? "" : `.${extension}`;
-  let left = `EDIT ${name}${suffix} ${marker}`;
+  let left = `TED  ${name}${suffix} ${marker}`;
   let text;
   if (message === "") {
     text = `${left}  L${line} C${column}`;
@@ -2804,8 +2805,8 @@ function expectedStatus(
     const room = columns - shown.length;
     const base = room - 7 - suffix.length;
     if (room < left.length) {
-      if (base >= 1) left = `EDIT ${name.slice(0, base)}${suffix} ${marker}`;
-      else if (room >= 6) left = `EDIT ${marker}`;
+      if (base >= 1) left = `TED  ${name.slice(0, base)}${suffix} ${marker}`;
+      else if (room >= 6) left = `TED  ${marker}`;
       else left = marker;
     }
     text = `${left}${shown}`;
@@ -3159,7 +3160,7 @@ for (const { columns, rows } of [
     machine.bdos.terminal.row(3),
     expectedStatus(20, { name: "NOTESABC", extension: "TXT" }),
   );
-  assert.equal(machine.bdos.terminal.row(3), "EDIT NOTESABC.TXT   ");
+  assert.equal(machine.bdos.terminal.row(3), "TED  NOTESABC.TXT   ");
 }
 
 {
