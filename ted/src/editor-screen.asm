@@ -4,7 +4,7 @@
 ; EditorAbiBase
 ABIBAS      EQU $C003
 ; EditorAbiGeometry
-ABIGEO      EQU $C008
+ABIGEO      EQU $C008        ; the fixtures' name only: calls go through ABICALL
 
 ; EditorScreenCodeStart
 SCRCODST:

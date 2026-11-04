@@ -117,7 +117,8 @@ STCH3:
 	LD	DE,DMA		; The search returns directory records here.
 	CALL	SETDMA		; The DMA's four directory entries.
 	LD	HL,TRAFCB
-	LD	(HL),0		; The current drive.
+	LD	A,(SESDRV)	; The drive STDRVS opens on for a bare start:
+	LD	(HL),A		; the session's, 0 for the current.
 	INC	HL		; On to the name.
 	LD	B,8
 				; ????????.ASM matches every .ASM in the area.

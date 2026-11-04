@@ -73,7 +73,7 @@ STRES:
 	CALL	STRPAR		; A place, if the line gives one.
 	JR	NC,STRE1	; NC: HL is at the text after the place.
 	LD	HL,DMA		; No place: the whole line is the text.
-				; Up to 47 characters as the session's text.
+				; Up to 46 characters as the session's text.
 STRE1:
 	LD	DE,SESTXT	; The session's field for the text.
 	LD	B,0		; Counts them.

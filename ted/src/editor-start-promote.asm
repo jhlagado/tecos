@@ -193,7 +193,7 @@ STANN:
 	CALL	STUNP		; DE after the name.
 	LD	HL,0-SESTXT	; DE less the field's start is the length.
 	ADD	HL,DE
-	LD	A,L		; Under 47, so L is all of it.
+	LD	A,L		; Under 46, so L is all of it.
 	LD	(SESTLN),A
 	LD	A,STAERR	; The message prints the session's text.
 	LD	(STSTA),A	; Shown at the first draw.

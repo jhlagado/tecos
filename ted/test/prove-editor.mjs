@@ -29,6 +29,8 @@ const ENTRY_CALLER_SP = 0xe900;
 const WORKSPACE_CANARY = 0xa5;
 const TEXT_CANARY = 0xc7;
 const HIGH_CANARY = 0x5a;
+// ABI 5's call refuses any service but TNINFO, 0: LD A,C / OR A / SCF / RET NZ.
+const ONLY_INFO = [0x79, 0xb7, 0x37, 0xc0];
 // BDOS addresses at $0006: a 64 KiB CP/M 2.2 system and TEC-OS.
 const HIGH_TPA_TOP = 0xe400;
 const LOW_TPA_TOP = 0xb406;
@@ -2577,8 +2579,9 @@ function selectScreen({ config, flags, abi, legacyAbi } = {}) {
     memory.set(Buffer.from(abi.tag ?? "TNA", "ascii"), 0xc003);
     const pointer = abi.pointer ?? 0xc040;
     memory[0xc006] = abi.major ?? 3;
-    // ABI 5's one call, at abi.inc's ABICALL: LD HL,size / LD A,status / OR A or SCF / RET.
-    if (abi.call) memory.set([0x21, abi.call[0], abi.call[1], 0x3e, abi.refused ? 1 : 0, abi.refused ? 0x37 : 0xb7, 0xc9], symbol("ABICALL"));
+    // ABI 5's one call, at abi.inc's ABICALL: carry for any C but TNINFO, 0, then
+    // LD HL,size / LD A,status / OR A or SCF / RET.
+    if (abi.call) memory.set([...ONLY_INFO, 0x21, abi.call[0], abi.call[1], 0x3e, abi.refused ? 1 : 0, abi.refused ? 0x37 : 0xb7, 0xc9], symbol("ABICALL"));
     else {
       writeWord(memory, 0xc008, pointer);
       if (pointer !== 0) memory.set(abi.size, pointer);
@@ -2862,7 +2865,7 @@ function runScreenSession({ columns, rows, top, abi = false, strict = true }) {
     // ABI 5: the size from the one call at ABICALL, as TEC-OS's INFO service gives it.
     machine.memory.set(Buffer.from("TNA", "ascii"), 0xc003);
     machine.memory[0xc006] = 5;
-    machine.memory.set([0x21, columns, rows, 0x3e, 0, 0xb7, 0xc9], symbol("ABICALL"));
+    machine.memory.set([...ONLY_INFO, 0x21, columns, rows, 0x3e, 0, 0xb7, 0xc9], symbol("ABICALL"));
   } else {
     machine.memory[symbol("EditorConfigColumns")] = columns;
     machine.memory[symbol("EditorConfigRows")] = rows;
@@ -3193,7 +3196,7 @@ for (const { columns, rows } of [
   // ABI 5's call offers 32 columns; with the probe off the image keeps its 40.
   machine.memory.set(Buffer.from("TNA", "ascii"), 0xc003);
   machine.memory[0xc006] = 5;
-  machine.memory.set([0x21, 32, 24, 0x3e, 0, 0xb7, 0xc9], symbol("ABICALL"));
+  machine.memory.set([...ONLY_INFO, 0x21, 32, 24, 0x3e, 0, 0xb7, 0xc9], symbol("ABICALL"));
   let status;
   machine.bdos.onIdle = () => {
     status ??= machine.bdos.terminal.row(23);
