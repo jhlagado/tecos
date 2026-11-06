@@ -11,6 +11,8 @@
     "test": "node test/spec.test.mjs && node test/numeric-model.test.mjs && node test/numeric-contract.test.mjs",
     "model:numerics": "node tools/numeric-model.mjs",
     "study:f32": "node tools/f32-study.mjs",
-    "model:formats": "node tools/basic-number-formats.mjs"
+    "model:formats": "node tools/basic-number-formats.mjs",
+    "build:native": "node tools/build-native.mjs",
+    "test:native": "node tools/qualify-native-slice.mjs"
   }
 }

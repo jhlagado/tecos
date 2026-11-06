@@ -1,0 +1,189 @@
+; First BZ2 console-only runtime template. Native TAS assembles this file.
+; The compiler patches RFOOT and appends native application code/footer.
+ORG $0100
+JP START
+RFOOT: DW 0
+
+; HL bytes, B length. Public helper retains IX/IY and alternate registers.
+PRBYTES:
+ LD A,B
+ OR A
+ RET Z
+PRLOOP:
+ PUSH BC
+ PUSH HL
+ LD A,(HL)
+ CALL OUTBYTE
+ POP HL
+ INC HL
+ POP BC
+ DJNZ PRLOOP
+ RET
+
+; Direct console bytes avoid BDOS function2's tab expansion. FFh must use2
+; because function6 uses E=FFh for input. All live caller state is saved above.
+OUTBYTE:
+ LD (SAVCHAR),A
+ LD E,A
+ LD C,6
+ CP $FF
+ JR NZ,OUTCALL
+ LD C,2
+OUTCALL:
+ CALL BCALL
+ LD A,(SAVCHAR)
+ CP 13
+ JR Z,COLZERO
+ CP 10
+ JR Z,COLZERO
+ LD A,(COLUMN)
+ INC A
+ CP 80
+ JR NC,WRAPLINE
+ LD (COLUMN),A
+ RET
+WRAPLINE:
+ LD E,13
+ LD C,6
+ CALL BCALL
+ LD E,10
+ LD C,6
+ CALL BCALL
+COLZERO:
+ XOR A
+ LD (COLUMN),A
+ RET
+
+REXIT:
+ LD DE,$0080
+ LD C,26
+ CALL BCALL
+ LD DE,0
+ LD C,108
+ CALL BCALL
+ JP 0
+
+START:
+ LD HL,(6)
+ LD SP,HL
+ LD DE,(RFOOT)
+ LD A,D
+ OR A
+ JP Z,FAIL
+ OR A
+ SBC HL,DE
+ LD BC,10
+ OR A
+ SBC HL,BC
+ JP C,FAIL
+ LD HL,(RFOOT)
+ LD DE,MAGIC
+ LD B,4
+CHKMAGIC:
+ LD A,(DE)
+ CP (HL)
+ JP NZ,FAIL
+ INC HL
+ INC DE
+ DJNZ CHKMAGIC
+ LD E,(HL)
+ INC HL
+ LD D,(HL)
+ INC HL
+ PUSH HL
+ LD HL,(RFOOT)
+ LD BC,10
+ ADD HL,BC
+ OR A
+ SBC HL,DE
+ JP NZ,FAIL
+ POP HL
+ LD C,(HL)
+ INC HL
+ LD B,(HL)
+ LD A,B
+ CP 3
+ JP C,FAIL
+ PUSH DE
+ INC HL
+ LD E,(HL)
+ INC HL
+ LD D,(HL)
+ LD HL,START
+ OR A
+ SBC HL,DE
+ JP NZ,FAIL
+ POP DE
+ PUSH DE
+ POP HL
+ ADD HL,BC
+ JP C,FAIL
+ EX DE,HL
+ LD HL,(6)
+ OR A
+ SBC HL,DE
+ JP C,FAIL
+ LD HL,CONTEXT
+ LD B,28
+ XOR A
+CLRCTX:
+ LD (HL),A
+ INC HL
+ DJNZ CLRCTX
+ LD HL,(6)
+ LD (CONTEXT+16),HL
+ LD BC,768
+ OR A
+ SBC HL,BC
+ LD (CONTEXT+12),HL
+ LD HL,(RFOOT)
+ LD BC,10
+ ADD HL,BC
+ LD (CONTEXT+14),HL
+ LD (CONTEXT+10),HL
+ LD (CONTEXT+8),HL
+ LD HL,$1234
+ LD (CONTEXT+24),HL
+ LD HL,$5A4A
+ LD (CONTEXT+26),HL
+ JP APPSTART
+FAIL:
+ LD DE,$0080
+ LD C,26
+ CALL BCALL
+ LD DE,1
+ LD C,108
+ CALL BCALL
+ JP 0
+; Preserve the public helper ABI across OS/driver calls.
+BCALL:
+ PUSH IX
+ PUSH IY
+ EX AF,AF'
+ PUSH AF
+ EX AF,AF'
+ EXX
+ PUSH BC
+ PUSH DE
+ PUSH HL
+ EXX
+ CALL 5
+ EXX
+ POP HL
+ POP DE
+ POP BC
+ EXX
+ EX AF,AF'
+ POP AF
+ EX AF,AF'
+ POP IY
+ POP IX
+ RET
+MAGIC: DB "BZ01"
+SAVCHAR: DB 0
+CONTEXT: DS 28
+COLUMN EQU CONTEXT+18
+APPSTART:
+; Development metadata, excluded from the template embedded in BAZA.COM.
+DB "BZRT"
+DW APPSTART,PRBYTES,REXIT,RFOOT,START
