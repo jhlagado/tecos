@@ -6,7 +6,13 @@
     "source": "10 END:PRINT \"BAD\"\n",
     "expected": "no output; normal exit",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T80-negative",
@@ -15,7 +21,13 @@
     "source": "10 END )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T80-boundary",
@@ -24,7 +36,13 @@
     "source": "10 END\n",
     "expected": "normal exit",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T81-positive",
@@ -33,7 +51,13 @@
     "source": "10 FOR I=2 TO 1:PRINT I:NEXT\n",
     "expected": "prints numeric 2 once",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "prints numeric 2 once"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T81-negative",
@@ -42,7 +66,13 @@
     "source": "10 FOR )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T81-boundary",
@@ -51,7 +81,13 @@
     "source": "10 FOR I=1 TO 1 STEP 0:END\n",
     "expected": "normal exit; zero step accepted",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T82-positive",
@@ -60,7 +96,12 @@
     "source": "10 FOR I=1 TO 2:NEXT I:PRINT I\n",
     "expected": "prints numeric 3",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2033200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T82-negative",
@@ -69,7 +110,13 @@
     "source": "10 NEXT )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T82-boundary",
@@ -78,7 +125,13 @@
     "source": "10 NEXT\n",
     "expected": "NEXT WITHOUT FOR at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "NEXT WITHOUT FOR",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T83-positive",
@@ -87,7 +140,13 @@
     "source": "10 DATA \"A,B\",2:READ A$,B:PRINT A$;B\n",
     "expected": "string A,B then numeric 2",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "string A,B then numeric 2"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T83-negative",
@@ -96,7 +155,13 @@
     "source": "10 DATA )\n",
     "expected": "normal exit; DATA text not evaluated until READ",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T83-boundary",
@@ -105,7 +170,13 @@
     "source": "10 DATA :READ A$:PRINT LEN(A$)\n",
     "expected": "historical empty DATA field observation required",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "historical empty DATA field observation required"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T84-positive",
@@ -114,7 +185,13 @@
     "source": "10 INPUT#1,A\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T84-negative",
@@ -123,7 +200,13 @@
     "source": "10 INPUT#1,A:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T84-boundary",
@@ -132,7 +215,13 @@
     "source": "10 INPUT#1,A\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T85-positive",
@@ -141,7 +230,17 @@
     "source": "10 INPUT A:PRINT A\n",
     "expected": "input 2 CR; prints prompt then numeric 2",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "input 2 CR; prints prompt then numeric 2"
+    },
+    "oracleStatus": "not-qualified",
+    "keyboard": {
+      "mode": "line-input",
+      "bytesHex": "320d"
+    }
   },
   {
     "id": "T85-negative",
@@ -150,7 +249,17 @@
     "source": "10 INPUT )\n",
     "expected": "compile: SYNTAX",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified",
+    "keyboard": {
+      "mode": "line-input",
+      "bytesHex": "320d"
+    }
   },
   {
     "id": "T85-boundary",
@@ -159,7 +268,17 @@
     "source": "10 INPUT A:PRINT A\n",
     "expected": "input X CR then 2 CR; REDO FROM START then numeric 2",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "input X CR then 2 CR; REDO FROM START then numeric 2"
+    },
+    "oracleStatus": "not-qualified",
+    "keyboard": {
+      "mode": "line-input",
+      "bytesHex": "580d320d"
+    }
   },
   {
     "id": "T86-positive",
@@ -168,7 +287,12 @@
     "source": "10 DIM A(1):A(1)=7:PRINT A(1)\n",
     "expected": "prints numeric 7",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2037200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T86-negative",
@@ -177,7 +301,13 @@
     "source": "10 DIM )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T86-boundary",
@@ -186,7 +316,13 @@
     "source": "10 DIM A(0):A(1)=2\n",
     "expected": "BAD SUBSCRIPT at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "BAD SUBSCRIPT",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T87-positive",
@@ -195,7 +331,12 @@
     "source": "10 DATA 2:READ A:PRINT A\n",
     "expected": "prints numeric 2",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2032200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T87-negative",
@@ -204,7 +345,13 @@
     "source": "10 READ )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T87-boundary",
@@ -213,7 +360,13 @@
     "source": "10 READ A\n",
     "expected": "OUT OF DATA at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "OUT OF DATA",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T88-positive",
@@ -222,7 +375,12 @@
     "source": "10 LET A=2:PRINT A\n",
     "expected": "prints numeric 2",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2032200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T88-negative",
@@ -231,7 +389,13 @@
     "source": "10 LET )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T88-boundary",
@@ -240,7 +404,13 @@
     "source": "10 LET A$=2\n",
     "expected": "TYPE MISMATCH at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "TYPE MISMATCH",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T89-positive",
@@ -249,7 +419,12 @@
     "source": "10 GOTO 20\n20 PRINT \"OK\"\n",
     "expected": "OK CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "4f4b0d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T89-negative",
@@ -258,7 +433,13 @@
     "source": "10 GOTO )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T89-boundary",
@@ -267,7 +448,13 @@
     "source": "10 GOTO 63999\n63999 END\n",
     "expected": "normal exit",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8A-positive",
@@ -276,7 +463,13 @@
     "source": "10 RUN 0\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8A-negative",
@@ -285,7 +478,13 @@
     "source": "10 RUN 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8A-boundary",
@@ -294,7 +493,13 @@
     "source": "10 RUN 0\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8B-positive",
@@ -303,7 +508,13 @@
     "source": "10 IF 0 THEN PRINT \"BAD\":PRINT \"BAD\"\n",
     "expected": "no output",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8B-negative",
@@ -312,7 +523,13 @@
     "source": "10 IF )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8B-boundary",
@@ -321,7 +538,12 @@
     "source": "10 IF -1 THEN PRINT \"OK\"\n",
     "expected": "OK CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "4f4b0d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8C-positive",
@@ -330,7 +552,12 @@
     "source": "10 DATA 7:READ A:RESTORE:READ B:PRINT A=B\n",
     "expected": "prints numeric -1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d31200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8C-negative",
@@ -339,7 +566,13 @@
     "source": "10 RESTORE )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8C-boundary",
@@ -348,7 +581,13 @@
     "source": "10 RESTORE:READ A\n",
     "expected": "OUT OF DATA at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "OUT OF DATA",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8D-positive",
@@ -357,7 +596,12 @@
     "source": "10 GOSUB 30:END\n30 PRINT \"OK\":RETURN\n",
     "expected": "OK CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "4f4b0d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8D-negative",
@@ -366,7 +610,13 @@
     "source": "10 GOSUB )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8D-boundary",
@@ -375,7 +625,13 @@
     "source": "10 GOSUB 63999:END\n63999 RETURN\n",
     "expected": "normal exit",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8E-positive",
@@ -384,7 +640,12 @@
     "source": "10 GOSUB 30:PRINT \"OK\":END\n30 RETURN\n",
     "expected": "OK CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "4f4b0d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8E-negative",
@@ -393,7 +654,13 @@
     "source": "10 RETURN )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8E-boundary",
@@ -402,7 +669,13 @@
     "source": "10 RETURN\n",
     "expected": "RETURN WITHOUT GOSUB at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "RETURN WITHOUT GOSUB",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8F-positive",
@@ -411,7 +684,13 @@
     "source": "10 REM PRINT \"BAD\":PRINT \"BAD\"\n",
     "expected": "no output",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8F-negative",
@@ -420,7 +699,13 @@
     "source": "10 REM )\n",
     "expected": "normal exit; REM consumes remaining bytes",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T8F-boundary",
@@ -429,7 +714,13 @@
     "source": "10 REM \"unterminated:DATA\n",
     "expected": "normal exit",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T90-positive",
@@ -438,7 +729,12 @@
     "source": "10 STOP:PRINT \"BAD\"\n",
     "expected": "BREAK IN 10 CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "425245414b20494e2031300d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T90-negative",
@@ -447,7 +743,13 @@
     "source": "10 STOP )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T90-boundary",
@@ -456,7 +758,12 @@
     "source": "10 STOP\n",
     "expected": "BREAK IN 10 CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "425245414b20494e2031300d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T91-positive",
@@ -465,7 +772,12 @@
     "source": "10 ON 1 GOTO 30:END\n30 PRINT \"OK\"\n",
     "expected": "OK CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "4f4b0d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T91-negative",
@@ -474,7 +786,13 @@
     "source": "10 ON )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T91-boundary",
@@ -483,7 +801,13 @@
     "source": "10 ON 0 GOTO 30:END\n30 PRINT \"BAD\"\n",
     "expected": "no output",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T92-positive",
@@ -492,7 +816,13 @@
     "source": "10 WAIT 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T92-negative",
@@ -501,7 +831,13 @@
     "source": "10 WAIT 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T92-boundary",
@@ -510,7 +846,13 @@
     "source": "10 WAIT 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T93-positive",
@@ -519,7 +861,13 @@
     "source": "10 LOAD 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T93-negative",
@@ -528,7 +876,13 @@
     "source": "10 LOAD 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T93-boundary",
@@ -537,7 +891,13 @@
     "source": "10 LOAD 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T94-positive",
@@ -546,7 +906,13 @@
     "source": "10 SAVE 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T94-negative",
@@ -555,7 +921,13 @@
     "source": "10 SAVE 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T94-boundary",
@@ -564,7 +936,13 @@
     "source": "10 SAVE 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T95-positive",
@@ -573,7 +951,13 @@
     "source": "10 VERIFY 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T95-negative",
@@ -582,7 +966,13 @@
     "source": "10 VERIFY 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T95-boundary",
@@ -591,7 +981,13 @@
     "source": "10 VERIFY 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T96-positive",
@@ -600,7 +996,12 @@
     "source": "10 DEF FN F(X)=X*2:PRINT FN F(3)\n",
     "expected": "prints numeric 6",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2036200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T96-negative",
@@ -609,7 +1010,13 @@
     "source": "10 DEF )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T96-boundary",
@@ -618,7 +1025,13 @@
     "source": "10 PRINT FN F(1)\n",
     "expected": "UNDEF'D FUNCTION at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "UNDEF'D FUNCTION",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T97-positive",
@@ -627,7 +1040,13 @@
     "source": "10 POKE 0,0\n",
     "expected": "ILLEGAL QUANTITY at 10; no write",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "ILLEGAL QUANTITY",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T97-negative",
@@ -636,7 +1055,13 @@
     "source": "10 POKE )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T97-boundary",
@@ -645,7 +1070,13 @@
     "source": "10 POKE 65536,0\n",
     "expected": "ILLEGAL QUANTITY at 10; no write",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "ILLEGAL QUANTITY",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T98-positive",
@@ -654,7 +1085,13 @@
     "source": "10 PRINT#1,\"A\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T98-negative",
@@ -663,7 +1100,13 @@
     "source": "10 PRINT#1,\"A\":PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T98-boundary",
@@ -672,7 +1115,13 @@
     "source": "10 PRINT#1,\"A\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T99-positive",
@@ -681,7 +1130,12 @@
     "source": "10 PRINT \"OK\"\n",
     "expected": "OK CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "4f4b0d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T99-negative",
@@ -690,7 +1144,13 @@
     "source": "10 PRINT )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T99-boundary",
@@ -699,7 +1159,12 @@
     "source": "10 PRINT \"A\";\n",
     "expected": "A with no newline",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "41"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9A-positive",
@@ -708,7 +1173,13 @@
     "source": "10 CONT 0\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9A-negative",
@@ -717,7 +1188,13 @@
     "source": "10 CONT 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9A-boundary",
@@ -726,7 +1203,13 @@
     "source": "10 CONT 0\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9B-positive",
@@ -735,7 +1218,13 @@
     "source": "10 LIST 0\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9B-negative",
@@ -744,7 +1233,13 @@
     "source": "10 LIST 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9B-boundary",
@@ -753,7 +1248,13 @@
     "source": "10 LIST 0\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9C-positive",
@@ -762,7 +1263,12 @@
     "source": "10 A=7:CLR:PRINT A\n",
     "expected": "prints numeric 0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9C-negative",
@@ -771,7 +1277,13 @@
     "source": "10 CLR )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9C-boundary",
@@ -780,7 +1292,13 @@
     "source": "10 DIM A(0):CLR:DIM A(0)\n",
     "expected": "normal exit",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9D-positive",
@@ -789,7 +1307,13 @@
     "source": "10 CMD 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9D-negative",
@@ -798,7 +1322,13 @@
     "source": "10 CMD 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9D-boundary",
@@ -807,7 +1337,13 @@
     "source": "10 CMD 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9E-positive",
@@ -816,7 +1352,13 @@
     "source": "10 SYS 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9E-negative",
@@ -825,7 +1367,13 @@
     "source": "10 SYS 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9E-boundary",
@@ -834,7 +1382,13 @@
     "source": "10 SYS 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9F-positive",
@@ -843,7 +1397,13 @@
     "source": "10 OPEN 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9F-negative",
@@ -852,7 +1412,13 @@
     "source": "10 OPEN 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "T9F-boundary",
@@ -861,7 +1427,13 @@
     "source": "10 OPEN 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA0-positive",
@@ -870,7 +1442,13 @@
     "source": "10 CLOSE 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA0-negative",
@@ -879,7 +1457,13 @@
     "source": "10 CLOSE 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA0-boundary",
@@ -888,7 +1472,13 @@
     "source": "10 CLOSE 0\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA1-positive",
@@ -897,7 +1487,17 @@
     "source": "10 GET A$:PRINT LEN(A$)\n",
     "expected": "no key supplied; prints numeric 0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "no key supplied; prints numeric 0"
+    },
+    "oracleStatus": "not-qualified",
+    "keyboard": {
+      "mode": "poll",
+      "bytesHex": ""
+    }
   },
   {
     "id": "TA1-negative",
@@ -906,7 +1506,17 @@
     "source": "10 GET )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified",
+    "keyboard": {
+      "mode": "poll",
+      "bytesHex": ""
+    }
   },
   {
     "id": "TA1-boundary",
@@ -915,7 +1525,17 @@
     "source": "10 GET A$:PRINT ASC(A$)\n",
     "expected": "key A supplied; prints numeric 65",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "key A supplied; prints numeric 65"
+    },
+    "oracleStatus": "not-qualified",
+    "keyboard": {
+      "mode": "poll",
+      "bytesHex": "41"
+    }
   },
   {
     "id": "TA2-positive",
@@ -924,7 +1544,13 @@
     "source": "10 NEW 0\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA2-negative",
@@ -933,7 +1559,13 @@
     "source": "10 NEW 0:PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA2-boundary",
@@ -942,7 +1574,13 @@
     "source": "10 NEW 0\n",
     "expected": "compile: UNSUPPORTED INTERACTIVE COMMAND",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED INTERACTIVE COMMAND",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA3-positive",
@@ -951,7 +1589,12 @@
     "source": "10 PRINT TAB(3);\"A\"\n",
     "expected": "three spaces A CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "202020410d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA3-negative",
@@ -960,7 +1603,13 @@
     "source": "10 TAB( )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA3-boundary",
@@ -969,7 +1618,12 @@
     "source": "10 PRINT TAB(0);\"A\"\n",
     "expected": "A CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "410d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA4-positive",
@@ -978,7 +1632,12 @@
     "source": "10 FOR I=1 TO 1:NEXT:PRINT I\n",
     "expected": "prints numeric 2",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2032200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA4-negative",
@@ -987,7 +1646,13 @@
     "source": "10 TO )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA4-boundary",
@@ -996,7 +1661,12 @@
     "source": "10 FOR I=1 TO 0:NEXT:PRINT I\n",
     "expected": "prints numeric 2",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2032200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA5-positive",
@@ -1005,7 +1675,12 @@
     "source": "10 DEF FN F(X)=X+1:PRINT FN F(2)\n",
     "expected": "prints numeric 3",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2033200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA5-negative",
@@ -1014,7 +1689,13 @@
     "source": "10 FN )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA5-boundary",
@@ -1023,7 +1704,13 @@
     "source": "10 PRINT FN F(0)\n",
     "expected": "UNDEF'D FUNCTION at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "UNDEF'D FUNCTION",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA6-positive",
@@ -1032,7 +1719,12 @@
     "source": "10 PRINT SPC(2);\"A\"\n",
     "expected": "two spaces A CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2020410d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA6-negative",
@@ -1041,7 +1733,13 @@
     "source": "10 SPC( )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA6-boundary",
@@ -1050,7 +1748,12 @@
     "source": "10 PRINT SPC(0);\"A\"\n",
     "expected": "A CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "410d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA7-positive",
@@ -1059,7 +1762,12 @@
     "source": "10 IF 1 THEN PRINT \"OK\"\n",
     "expected": "OK CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "4f4b0d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA7-negative",
@@ -1068,7 +1776,13 @@
     "source": "10 THEN )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA7-boundary",
@@ -1077,7 +1791,13 @@
     "source": "10 IF 0 THEN PRINT 1:PRINT 2\n",
     "expected": "no output",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA8-positive",
@@ -1086,7 +1806,12 @@
     "source": "10 PRINT NOT 0\n",
     "expected": "prints numeric -1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d31200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA8-negative",
@@ -1095,7 +1820,13 @@
     "source": "10 NOT )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA8-boundary",
@@ -1104,7 +1835,12 @@
     "source": "10 PRINT NOT -32768\n",
     "expected": "prints numeric 32767",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "203332373637200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA9-positive",
@@ -1113,7 +1849,13 @@
     "source": "10 FOR I=2 TO 1 STEP -1:PRINT I:NEXT\n",
     "expected": "prints numeric 2 then 1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "prints numeric 2 then 1"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA9-negative",
@@ -1122,7 +1864,13 @@
     "source": "10 STEP )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TA9-boundary",
@@ -1131,7 +1879,13 @@
     "source": "10 FOR I=1 TO 1 STEP 0:END\n",
     "expected": "normal exit",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAA-positive",
@@ -1140,7 +1894,12 @@
     "source": "10 PRINT 2+3\n",
     "expected": "prints numeric 5",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2035200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAA-negative",
@@ -1149,7 +1908,13 @@
     "source": "10 + )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAA-boundary",
@@ -1158,7 +1923,13 @@
     "source": "10 PRINT \"A\"+\"B\"\n",
     "expected": "string AB",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "string AB"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAB-positive",
@@ -1167,7 +1938,12 @@
     "source": "10 PRINT 2-3\n",
     "expected": "prints numeric -1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d31200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAB-negative",
@@ -1176,7 +1952,13 @@
     "source": "10 - )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAB-boundary",
@@ -1185,7 +1967,12 @@
     "source": "10 PRINT -2^2\n",
     "expected": "prints numeric -4",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d34200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAC-positive",
@@ -1194,7 +1981,12 @@
     "source": "10 PRINT 2*3\n",
     "expected": "prints numeric 6",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2036200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAC-negative",
@@ -1203,7 +1995,13 @@
     "source": "10 * )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAC-boundary",
@@ -1212,7 +2010,12 @@
     "source": "10 PRINT 0*3\n",
     "expected": "prints numeric 0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAD-positive",
@@ -1221,7 +2024,12 @@
     "source": "10 PRINT 6/2\n",
     "expected": "prints numeric 3",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2033200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAD-negative",
@@ -1230,7 +2038,13 @@
     "source": "10 / )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAD-boundary",
@@ -1239,7 +2053,13 @@
     "source": "10 PRINT 1/0\n",
     "expected": "DIVISION BY ZERO at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "DIVISION BY ZERO",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAE-positive",
@@ -1248,7 +2068,12 @@
     "source": "10 PRINT 2^3^2\n",
     "expected": "prints numeric 64",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "203634200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAE-negative",
@@ -1257,7 +2082,13 @@
     "source": "10 ^ )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAE-boundary",
@@ -1266,7 +2097,13 @@
     "source": "10 PRINT 0^0\n",
     "expected": "historical power result required",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "historical power result required"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAF-positive",
@@ -1275,7 +2112,12 @@
     "source": "10 PRINT 3 AND 1\n",
     "expected": "prints numeric 1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2031200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAF-negative",
@@ -1284,7 +2126,13 @@
     "source": "10 AND )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TAF-boundary",
@@ -1293,7 +2141,12 @@
     "source": "10 PRINT -32768 AND -1\n",
     "expected": "prints numeric -32768",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d3332373638200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB0-positive",
@@ -1302,7 +2155,12 @@
     "source": "10 PRINT 2 OR 1\n",
     "expected": "prints numeric 3",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2033200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB0-negative",
@@ -1311,7 +2169,13 @@
     "source": "10 OR )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB0-boundary",
@@ -1320,7 +2184,12 @@
     "source": "10 PRINT 0 OR 0\n",
     "expected": "prints numeric 0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB1-positive",
@@ -1329,7 +2198,12 @@
     "source": "10 PRINT 2>1\n",
     "expected": "prints numeric -1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d31200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB1-negative",
@@ -1338,7 +2212,13 @@
     "source": "10 > )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB1-boundary",
@@ -1347,7 +2227,12 @@
     "source": "10 PRINT 1>1\n",
     "expected": "prints numeric 0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB2-positive",
@@ -1356,7 +2241,12 @@
     "source": "10 PRINT 2=2\n",
     "expected": "prints numeric -1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d31200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB2-negative",
@@ -1365,7 +2255,13 @@
     "source": "10 = )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB2-boundary",
@@ -1374,7 +2270,12 @@
     "source": "10 PRINT \"A\"=\"a\"\n",
     "expected": "prints numeric 0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB3-positive",
@@ -1383,7 +2284,12 @@
     "source": "10 PRINT 1<2\n",
     "expected": "prints numeric -1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d31200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB3-negative",
@@ -1392,7 +2298,13 @@
     "source": "10 < )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB3-boundary",
@@ -1401,7 +2313,12 @@
     "source": "10 PRINT 1<1\n",
     "expected": "prints numeric 0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB4-positive",
@@ -1410,7 +2327,12 @@
     "source": "10 PRINT SGN(-2)\n",
     "expected": "-1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d31200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB4-negative",
@@ -1419,7 +2341,13 @@
     "source": "10 SGN )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB4-boundary",
@@ -1428,7 +2356,12 @@
     "source": "10 PRINT SGN(0)\n",
     "expected": "0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB5-positive",
@@ -1437,7 +2370,12 @@
     "source": "10 PRINT INT(-1.2)\n",
     "expected": "-2",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d32200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB5-negative",
@@ -1446,7 +2384,13 @@
     "source": "10 INT )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB5-boundary",
@@ -1455,7 +2399,12 @@
     "source": "10 PRINT INT(0)\n",
     "expected": "0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB6-positive",
@@ -1464,7 +2413,12 @@
     "source": "10 PRINT ABS(-2)\n",
     "expected": "2",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2032200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB6-negative",
@@ -1473,7 +2427,13 @@
     "source": "10 ABS )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB6-boundary",
@@ -1482,7 +2442,12 @@
     "source": "10 PRINT ABS(0)\n",
     "expected": "0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB7-positive",
@@ -1491,7 +2456,13 @@
     "source": "10 PRINT USR(0)\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB7-negative",
@@ -1500,7 +2471,13 @@
     "source": "10 PRINT USR(0):PRINT \"BAD\"\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB7-boundary",
@@ -1509,7 +2486,13 @@
     "source": "10 PRINT USR(0)\n",
     "expected": "compile: UNSUPPORTED PLATFORM FEATURE",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB8-positive",
@@ -1518,7 +2501,13 @@
     "source": "10 PRINT FRE(0)\n",
     "expected": "signed available heap count after GC",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "signed available heap count after GC"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB8-negative",
@@ -1527,7 +2516,13 @@
     "source": "10 FRE )\n",
     "expected": "compile: SYNTAX",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB8-boundary",
@@ -1536,7 +2531,13 @@
     "source": "10 PRINT FRE(\"\")\n",
     "expected": "signed available heap count after GC",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "signed available heap count after GC"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB9-positive",
@@ -1545,7 +2546,12 @@
     "source": "10 PRINT POS(0)\n",
     "expected": "0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB9-negative",
@@ -1554,7 +2560,13 @@
     "source": "10 POS )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TB9-boundary",
@@ -1563,7 +2575,12 @@
     "source": "10 PRINT POS(255)\n",
     "expected": "0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBA-positive",
@@ -1572,7 +2589,12 @@
     "source": "10 PRINT SQR(4)\n",
     "expected": "2",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2032200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBA-negative",
@@ -1581,7 +2603,13 @@
     "source": "10 SQR )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBA-boundary",
@@ -1590,7 +2618,13 @@
     "source": "10 PRINT SQR(-1)\n",
     "expected": "ILLEGAL QUANTITY at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "ILLEGAL QUANTITY",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBB-positive",
@@ -1599,7 +2633,13 @@
     "source": "10 PRINT RND(-1)\n",
     "expected": "historical deterministic seeded f40 value",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "historical deterministic seeded f40 value"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBB-negative",
@@ -1608,7 +2648,13 @@
     "source": "10 RND )\n",
     "expected": "compile: SYNTAX",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBB-boundary",
@@ -1617,7 +2663,13 @@
     "source": "10 PRINT RND(0)\n",
     "expected": "value >=0 and <1; target entropy",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "value >=0 and <1; target entropy"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBC-positive",
@@ -1626,7 +2678,12 @@
     "source": "10 PRINT LOG(1)\n",
     "expected": "0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBC-negative",
@@ -1635,7 +2692,13 @@
     "source": "10 LOG )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBC-boundary",
@@ -1644,7 +2707,13 @@
     "source": "10 PRINT LOG(0)\n",
     "expected": "ILLEGAL QUANTITY at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "ILLEGAL QUANTITY",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBD-positive",
@@ -1653,7 +2722,12 @@
     "source": "10 PRINT EXP(0)\n",
     "expected": "1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2031200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBD-negative",
@@ -1662,7 +2736,13 @@
     "source": "10 EXP )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBD-boundary",
@@ -1671,7 +2751,13 @@
     "source": "10 PRINT EXP(1000)\n",
     "expected": "OVERFLOW at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "OVERFLOW",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBE-positive",
@@ -1680,7 +2766,12 @@
     "source": "10 PRINT COS(0)\n",
     "expected": "1",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2031200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBE-negative",
@@ -1689,7 +2780,13 @@
     "source": "10 COS )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBE-boundary",
@@ -1698,7 +2795,13 @@
     "source": "10 PRINT COS(1)\n",
     "expected": "historical f40 result",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "historical f40 result"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBF-positive",
@@ -1707,7 +2810,12 @@
     "source": "10 PRINT SIN(0)\n",
     "expected": "0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBF-negative",
@@ -1716,7 +2824,13 @@
     "source": "10 SIN )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TBF-boundary",
@@ -1725,7 +2839,13 @@
     "source": "10 PRINT SIN(1)\n",
     "expected": "historical f40 result",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "historical f40 result"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC0-positive",
@@ -1734,7 +2854,12 @@
     "source": "10 PRINT TAN(0)\n",
     "expected": "0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC0-negative",
@@ -1743,7 +2868,13 @@
     "source": "10 TAN )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC0-boundary",
@@ -1752,7 +2883,13 @@
     "source": "10 PRINT TAN(1)\n",
     "expected": "historical f40 result",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "historical f40 result"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC1-positive",
@@ -1761,7 +2898,12 @@
     "source": "10 PRINT ATN(0)\n",
     "expected": "0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC1-negative",
@@ -1770,7 +2912,13 @@
     "source": "10 ATN )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC1-boundary",
@@ -1779,7 +2927,13 @@
     "source": "10 PRINT ATN(1)\n",
     "expected": "historical f40 result",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "historical f40 result"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC2-positive",
@@ -1788,7 +2942,13 @@
     "source": "10 PRINT PEEK(65535)\n",
     "expected": "visible ROM byte, 0..255",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "visible ROM byte, 0..255"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC2-negative",
@@ -1797,7 +2957,13 @@
     "source": "10 PEEK )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC2-boundary",
@@ -1806,7 +2972,13 @@
     "source": "10 PRINT PEEK(65536)\n",
     "expected": "ILLEGAL QUANTITY at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "ILLEGAL QUANTITY",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC3-positive",
@@ -1815,7 +2987,12 @@
     "source": "10 PRINT LEN(\"ABC\")\n",
     "expected": "3",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2033200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC3-negative",
@@ -1824,7 +3001,13 @@
     "source": "10 LEN )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC3-boundary",
@@ -1833,7 +3016,12 @@
     "source": "10 PRINT LEN(\"\")\n",
     "expected": "0",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC4-positive",
@@ -1842,7 +3030,13 @@
     "source": "10 PRINT STR$(1)\n",
     "expected": "string space then 1",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "string space then 1"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC4-negative",
@@ -1851,7 +3045,13 @@
     "source": "10 STR$ )\n",
     "expected": "compile: SYNTAX",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC4-boundary",
@@ -1860,7 +3060,13 @@
     "source": "10 PRINT STR$(0)\n",
     "expected": "string space then 0",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "string space then 0"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC5-positive",
@@ -1869,7 +3075,12 @@
     "source": "10 PRINT VAL(\"12X\")\n",
     "expected": "12",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "203132200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC5-negative",
@@ -1878,7 +3089,13 @@
     "source": "10 VAL )\n",
     "expected": "compile: SYNTAX",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC5-boundary",
@@ -1887,7 +3104,12 @@
     "source": "10 PRINT VAL(\"X\")\n",
     "expected": "0",
     "observation": "historical-oracle-required",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC6-positive",
@@ -1896,7 +3118,12 @@
     "source": "10 PRINT ASC(\"A\")\n",
     "expected": "65",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "203635200d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC6-negative",
@@ -1905,7 +3132,13 @@
     "source": "10 ASC )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC6-boundary",
@@ -1914,7 +3147,13 @@
     "source": "10 PRINT ASC(\"\")\n",
     "expected": "ILLEGAL QUANTITY at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "ILLEGAL QUANTITY",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC7-positive",
@@ -1923,7 +3162,13 @@
     "source": "10 PRINT CHR$(65)\n",
     "expected": "string A",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "string A"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC7-negative",
@@ -1932,7 +3177,13 @@
     "source": "10 CHR$ )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC7-boundary",
@@ -1941,7 +3192,13 @@
     "source": "10 PRINT CHR$(0)\n",
     "expected": "one byte zero then CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "one byte zero then CRLF"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC8-positive",
@@ -1950,7 +3207,13 @@
     "source": "10 PRINT LEFT$(\"ABC\",2)\n",
     "expected": "string AB",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "string AB"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC8-negative",
@@ -1959,7 +3222,13 @@
     "source": "10 LEFT$ )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC8-boundary",
@@ -1968,7 +3237,13 @@
     "source": "10 PRINT LEFT$(\"ABC\",0)\n",
     "expected": "empty string CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "empty string CRLF"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC9-positive",
@@ -1977,7 +3252,13 @@
     "source": "10 PRINT RIGHT$(\"ABC\",2)\n",
     "expected": "string BC",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "string BC"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC9-negative",
@@ -1986,7 +3267,13 @@
     "source": "10 RIGHT$ )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TC9-boundary",
@@ -1995,7 +3282,13 @@
     "source": "10 PRINT RIGHT$(\"ABC\",0)\n",
     "expected": "empty string CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "empty string CRLF"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TCA-positive",
@@ -2004,7 +3297,13 @@
     "source": "10 PRINT MID$(\"ABC\",2,1)\n",
     "expected": "string B",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "qualification",
+      "oracleRequired": true,
+      "question": "string B"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TCA-negative",
@@ -2013,7 +3312,13 @@
     "source": "10 MID$ )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TCA-boundary",
@@ -2022,7 +3327,13 @@
     "source": "10 PRINT MID$(\"ABC\",0)\n",
     "expected": "ILLEGAL QUANTITY at 10",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "error": "ILLEGAL QUANTITY",
+      "line": 10
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TCB-positive",
@@ -2031,7 +3342,12 @@
     "source": "10 GO TO 20\n20 PRINT \"OK\"\n",
     "expected": "OK CRLF",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "4f4b0d0a"
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TCB-negative",
@@ -2040,7 +3356,13 @@
     "source": "10 GO )\n",
     "expected": "compile: SYNTAX",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TCB-boundary",
@@ -2049,7 +3371,13 @@
     "source": "10 GO TO 63999\n63999 END\n",
     "expected": "normal exit",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TFF-positive",
@@ -2058,7 +3386,13 @@
     "source": "10 PRINT \u03c0\n",
     "expected": "compile: SOURCE ENCODING; no tokenised import",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SOURCE ENCODING",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TFF-negative",
@@ -2067,7 +3401,13 @@
     "source": "10 PRINT \u03c0\n",
     "expected": "compile: SOURCE ENCODING; no tokenised import",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SOURCE ENCODING",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
   },
   {
     "id": "TFF-boundary",
@@ -2076,6 +3416,280 @@
     "source": "10 PRINT \u03c0\n",
     "expected": "compile: SOURCE ENCODING; no tokenised import",
     "observation": "contract",
-    "status": "unexecuted"
+    "status": "unexecuted",
+    "assert": {
+      "phase": "compile",
+      "error": "SOURCE ENCODING",
+      "finalCom": false
+    },
+    "oracleStatus": "not-qualified"
+  },
+  {
+    "id": "TAB-BEHIND",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT \"ABCDE\";TAB(2);\"X\"\n",
+    "expected": "{\"phase\": \"runtime\", \"stdoutHex\": \"4142434445580d0a\"}",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "4142434445580d0a"
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "TAB-RANGE",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT TAB(256)\n",
+    "expected": "{\"phase\": \"runtime\", \"error\": \"ILLEGAL QUANTITY\", \"line\": 10}",
+    "assert": {
+      "phase": "runtime",
+      "error": "ILLEGAL QUANTITY",
+      "line": 10
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "FOR-INTEGER",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 FOR I%=1 TO 2:NEXT\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"SYNTAX\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "FN-INTEGER",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 DEF FN F(X%)=X%\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"SYNTAX\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "FOR-ARRAY",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 FOR I(0)=1 TO 2:NEXT\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"SYNTAX\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "SYNTAX",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "INTEGER-FLOOR",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 A%=-1.2:PRINT A%\n",
+    "expected": "{\"phase\": \"runtime\", \"stdoutHex\": \"2d32200d0a\"}",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "2d32200d0a"
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "GET#-positive",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 GET#1,A$\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "GET#-negative",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 GET#1,A$\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "GET#-boundary",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 GET#1,A$\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "ST-positive",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT ST\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "ST-negative",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT ST\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "ST-boundary",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT ST\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "TI-positive",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT TI\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "TI-negative",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT TI\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "TI-boundary",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT TI\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "TI$-positive",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT TI$\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "TI$-negative",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT TI$\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "TI$-boundary",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT TI$\n",
+    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "assert": {
+      "phase": "compile",
+      "error": "UNSUPPORTED PLATFORM FEATURE",
+      "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
   }
 ]

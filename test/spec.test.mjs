@@ -11,6 +11,7 @@ test('inventory valid; omission/duplicate/mislinked evidence/false native pass r
  assert.ok(validate([...matrix,matrix[0]],cases).length);
  const broken=structuredClone(cases);broken[0].token='WRONG';assert.ok(validate(matrix,broken).length);
  broken[0]= {...cases[0],status:'passed'};assert.ok(validate(matrix,broken).length);
+ const misspelled=structuredClone(matrix);misspelled[0].token='FINISH';assert.ok(validate(misspelled,cases).length);
 });
 test('streaming liveness avoids dense fixup cost and charges third read',()=>{
  const [a,b,c,p]=price(workloads[2]);
