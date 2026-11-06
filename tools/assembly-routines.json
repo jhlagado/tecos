@@ -17,8 +17,7 @@
   ],
   "src/scan.asm": [
     "SCAN",
-    "PRINT",
-    "SPACES"
+    "PRINT"
   ],
   "src/emit.asm": [
     "PREFIX",
@@ -138,5 +137,16 @@
   ],
   "src/runtime/ctrlboot.asm": [
     "CTRLBOOT"
+  ],
+  "src/space.asm": [
+    "SPACES"
+  ],
+  "src/names.asm": [
+    "NAMEKEY",
+    "NAMECHR",
+    "ISNCHAR"
+  ],
+  "test/programs/namrun.asm": [
+    "MAIN"
   ]
 }
