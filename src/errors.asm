@@ -32,6 +32,7 @@ NOMEM:
 ; over.
 
 PROTECT:
+
   ld de,EXISTMSG
   jr ERROR       ; keep existing final
 
@@ -82,6 +83,7 @@ BADSRC:
 ; takes over.
 
 SLICE:
+
   ld de,SLICEMSG
 
 ; Terminate with the primary
@@ -146,13 +148,41 @@ ERRCLOSE:
 ; run owns, including its type.
 
 ERRTEMP:
-  ld a,(OWNED)   ; only our temporary
-  or a           ; report owned temp
-  jr z,ERRDONE
-  ld de,TEMPMSG
-  ld c,9         ; CP/M diagnostic text
-  call 5
+  ld a,(OWNED)
+  or a           ; current output owned?
+  jr z,ERRCAN
+
+; output recovery name
+
   ld hl,OUTFCB+1
+  call REPORTMP  ; exact recovery name
+
+ERRCAN:
+  ld a,(CANOWN)
+  or a           ; canonical temp owned?
+  jr z,ERRDONE
+
+; source recovery name
+
+  ld hl,CANFCB+1
+  call REPORTMP  ; report second owner
+
+ERRDONE:
+  ld de,1        ; failure return status
+  jp FINISH
+
+; Report the owned 8.3 name at HL with a
+; diagnostic prefix and newline. Caller
+; selects only this run's owned files.
+; Returns after printing; BDOS may
+; change all registers. No file changes.
+
+REPORTMP:
+  push hl        ; keep recovery name
+  ld de,TEMPMSG
+  ld c,9         ; dollar-ended message
+  call 5
+  pop hl
   ld b,11        ; fixed base plus type
 
 ; Format the fixed eight-byte base and
@@ -184,8 +214,7 @@ ERRCHAR:
   ld c,9         ; CP/M diagnostic text
   call 5
 
-ERRDONE:
-  ld de,1        ; failure return status
+  ret
 
 ; End the compiler with status in DE.
 ; Restore default DMA before setting

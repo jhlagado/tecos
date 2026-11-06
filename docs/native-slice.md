@@ -1,8 +1,8 @@
 # BZ2 first native slice
 
-This development implementation compiles numbered PRINT quoted strings, semicolon concatenation, colon sequencing and END through native BAZA.COM under TEC-OS. Three source scans validate/count, confirm layout and stream native Z80 output; runtime templates use absolute addresses. BAS-first/BAZ-fallback and explicit extensions, source-drive output, independent FCB/DMA state, unique temporary names, checked writes/closes and final rename are implemented. Changed-source CRC16/layout checks precede publication. CRC16 is a finite change detector, not collision-proof source authentication.
+This development implementation compiles numbered PRINT quoted strings, semicolon concatenation, colon sequencing and END through native BAZA.COM under TEC-OS. Editor-stream normalization first sorts/replaces/deletes numbered lines into an owned canonical temporary. Three compiler scans then validate/count, confirm layout and stream native Z80 output; runtime templates use absolute addresses. BAS-first/BAZ-fallback and explicit extensions, source-drive output, independent FCB/DMA state, unique temporary names, checked writes/closes and final rename are implemented. Changed-source CRC16/layout checks precede publication. CRC16 is a finite change detector, not collision-proof source authentication.
 
-The compiler does not yet implement source normalization, variables, expressions, numerical functions, arrays, loops, DATA, general strings or BASIC file channels. Out-of-order source and unsupported constructs diagnose the incomplete slice. This is an implementation milestone of the approved language, not a reduced replacement dialect or full compatibility claim. Historical deferred-error lowering remains required for the complete parser.
+The compiler does not yet implement variables, expressions, numerical functions, arrays, loops, DATA, general strings or BASIC file channels. Unsupported constructs in the retained logical program diagnose the incomplete slice. This is an implementation milestone of the approved language, not a reduced replacement dialect or full compatibility claim. Historical deferred-error lowering remains required for the complete parser.
 
 ## Native build and reproduction
 
@@ -11,7 +11,7 @@ Prepare the external pinned harness as native-harness.md describes. Node24+ is r
 ```
 node tools/prepare-console-runtime.mjs TECOS_ROOT PACKET_OUTPUT src/runtime/console.asm src/generated/runtime.inc CONSOLE_REPORT.json
 node tools/build-native.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM BUILD_REPORT.json
-python tools/run-bounded.py --limit-mb 640 --seconds 60 --report RESOURCE_REPORT.json --lock HEAVY_LOCK -- node --max-old-space-size=480 tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM BUILD_REPORT.json NATIVE_REPORT.json
+python tools/run-bounded.py --limit-mb 640 --seconds 60 --report RESOURCE_REPORT.json --lock HEAVY_LOCK -- node --max-old-space-size=480 tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM BUILD_REPORT.json CORE_REPORT.json core
 ```
 
 TAS and Baza execute Z80 instructions under the actual pinned TEC-OS ROM and card/BDOS model. Host tools package already native-assembled template bytes, prepare cards, inspect results and validate evidence; they are not a host BASIC compiler. Delivered BAZA.COM needs no host tooling or external Baza runtime. The implementation uses TEC-OS function108 for status; pure CP/M2.2 portability is not yet qualified.
@@ -20,9 +20,9 @@ Private dist/BAZA.COM and dist/HELLO.COM are development artifacts, not a releas
 
 ## Executed qualification and limits
 
-38 native cases pass:21 successful compilations,15 successful fresh standalone runs,5 intentional corrupt-footer startup rejections and1 actual loaded-RAM substitution rejected by provenance checks. Failed compilation cases cover existing-output protection, preexisting temporary protection, genuine disk-full/directory-full, controlled write/close status faults, genuine missing-source rename failure, source-read mutation and the explicit slice/line limits. Cases include B:work-drive, 127/128/129-record output,255-byte physical line,256-byte refusal and smallest investigated46564-byte TPA. Source and compiler/TAS files are absent on fresh execution. Compiler binary and generated HELLO output reproduce identically.
+The original38-case milestone is retained as historical evidence. The current compiler is qualified in separate core and normalization groups, with counts/resources in the current Origo evidence. Failed compilation cases cover existing-output protection, preexisting temporary protection, genuine disk-full/directory-full, controlled write/close status faults, genuine missing-source rename failure, source-read mutation and the explicit slice/line limits. Cases include B:work-drive, 127/128/129-record output,255-byte physical line,256-byte refusal and smallest investigated46564-byte TPA. Source and compiler/TAS files are absent on fresh execution. Compiler binary and generated HELLO output reproduce identically.
 
-All consumed37qualified artifacts and source/generated module identities are checked before boot. Guards check tested-path stack floors, application-origin writes and ROM/overlay violations. Helper tests seed IX/IY/all alternate registers and flags, then verify preservation around PRINT and actual BDOS calls. Loaded RAM is hashed at entry before canaries; a changed loaded padding byte is detected despite an unchanged disk image.
+All consumed37qualified artifacts and source/generated module identities are checked before boot. Guards check tested-path stack floors, application-origin writes and ROM/overlay violations. During normalization only, the compiler explicitly owns its bounded free-TPA index arena; the watch records actual peak writes and rejects arena access after release. Helper tests seed IX/IY/all alternate registers and flags, then verify preservation around PRINT and actual BDOS calls. Loaded RAM is hashed at entry before canaries; a changed loaded padding byte is detected despite an unchanged disk image.
 
 Independent review found and reproduced missing footer-field checks and ignored cleanup-close errors. Both are corrected and targeted negative tests retained. Footer validation checks pointer range,magic,imageEnd==footer+10,minimum>=768 and startup identity. Cleanup retains the primary error and reports secondary source/temp/final-close failures and any owned temporary name.
 
@@ -39,3 +39,5 @@ contracts; see [assembly-style.md](assembly-style.md). Native builds enforce
 the original TEC-OS checker. The source-only migration preserves every
 compiler/runtime symbol and production byte against the separately corrected
 footer-bounds baseline. Native source includes use flat 8.3 names.
+
+Source normalization implementation and IO/integrity limits: [source-normalization.md](source-normalization.md). Run the separate `normalization` qualification group as well as `core`; both are required for the current milestone.

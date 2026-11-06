@@ -3,7 +3,7 @@
 ; resolved source. The reader keeps a
 ; CRC of consumed text, not prefetched
 ; padding, and enforces the initial
-; slice's source-byte and line bounds.
+; locator format and line length.
 
 ; Reset the FCB at HL before an open or
 ; make. Keep its first 12 drive/name
@@ -44,6 +44,7 @@ NOFINAL:
   ld c,16        ; BDOS close
   call 5
   cp $FF         ; FFh alone is failure
+
   jr nz,EXISTEND
   ld a,1
 
@@ -78,10 +79,12 @@ OPENSRC:
   ld a,(EXPLICIT)
   or a
   jp nz,IOERR    ; no other file lookup
+
   ld a,(SRCFCB+11)
   cp 'S'         ; BAS may retry as BAZ
   jp nz,IOERR    ; no other file lookup
   ld a,'Z'       ; try BAZ once
+
   ld (SRCFCB+11),a
   jr OPENSRC
 
@@ -133,7 +136,8 @@ READBYTE:
   push hl        ; line cursor survives
   ld a,(EOFLAG)  ; EOF stays latched
   or a
-  jr nz,READZERO
+
+  jp nz,READZERO
 
 ; unread record bytes
 
@@ -155,7 +159,7 @@ READBYTE:
   jp nz,IOERR
   ld a,1         ; latch physical EOF
   ld (EOFLAG),a  ; EOF stays latched
-  jr READZERO
+  jp READZERO
 
 READOK:
   xor a          ; start of fresh record
@@ -202,15 +206,29 @@ CRCNEXT:
   djnz CRCLOOP   ; finish this byte CRC
   ld (HASH),hl   ; CRC of consumed text
 
-; Refuse byte 65536 so source capacity
-; cannot silently wrap.
+; Count the consumed byte in 32 bits.
+; A u24 record plus seven offset bits
+; bounds the raw locator below 2 GiB.
 
   ld hl,(SRCCOUNT)
-  inc hl         ; count consumed bytes
+  inc hl         ; low consumed word
+
   ld (SRCCOUNT),hl
   ld a,h
   or l
-  jp z,CAPACITY  ; 16-bit count wrapped
+  jr nz,COUNTED  ; no high-word carry
+
+  ld hl,(SRCCOUNT+2)
+  inc hl         ; carry into high word
+
+; carry is committed
+
+  ld (SRCCOUNT+2),hl
+  bit 7,h        ; record range overflow
+
+  jp nz,CAPACITY
+
+COUNTED:
   ld a,(SRCIDX)  ; byte in source record
   inc a
   ld (SRCIDX),a
@@ -220,12 +238,14 @@ CRCNEXT:
 
   ld a,(SRCLEFT)
   dec a
+
   ld (SRCLEFT),a
 
 ; Validate the byte included in the CRC.
 
   ld a,(RAWCHAR)
   cp $1A         ; CP/M text ends here
+
   jr nz,CHECKCHR
   ld a,1
   ld (EOFLAG),a  ; EOF stays latched

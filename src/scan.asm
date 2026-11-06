@@ -1,7 +1,7 @@
 ; The initial numbered-line parser.
 ; Quoted PRINT text and END become fixed
 ; native templates. General expressions,
-; source normalization and deferred
+; general lowering and deferred
 ; historical errors remain
 ; implementation work; unsupported forms
 ; are diagnosed.
@@ -9,7 +9,7 @@
 ; Parse numbered lines from the open
 ; source and feed supported statements
 ; to EMIT. Return at EOF. This initial
-; slice requires ascending unique lines
+; slice reads canonical sorted lines
 ; and accepts quoted PRINT items and
 ; END; other forms terminate through
 ; SLICE. Uses line, number and literal
@@ -24,6 +24,7 @@ SCAN:
 
   ld a,(LINELEN)
   or a           ; empty fragment or EOF
+
   jr nz,NONEMPTY
   ld a,(EOFLAG)  ; EOF stays latched
   or a           ; EOF without more text
@@ -35,74 +36,27 @@ SCAN:
 
 NONEMPTY:
   ld hl,LINEBUF
-  call SPACES
-  or a           ; blank line ignored
+  call EDLINE    ; shared header parser
+  jp c,SLICE
+  cp 2           ; blank has no effect
   jp z,SCAN
-  ld de,0        ; new BASIC line value
+  or a           ; deletions removed
+  jp z,CHANGED
 
-; BASIC line number
+; editor numeric key
 
   ld (NUMBER),de
-  ld c,0         ; at least one digit
-
-; Accumulate decimal with carry checks
-; at every multiply and addition.
-
-NUMLOOP:
-  ld a,(hl)
-  sub '0'        ; decimal BASIC digit
-  cp 10          ; keyword begins next
-  jr nc,NUMEND
-  ld (DIGIT),a   ; digit in checked sum
-  push hl
-
-; BASIC line number
-
-  ld hl,(NUMBER)
-  ld d,h         ; keep prior line value
-  ld e,l
-  add hl,hl      ; double partial value
-  jp c,CAPACITY  ; line product wrapped
-  add hl,hl      ; four times the value
-  jp c,CAPACITY  ; line product wrapped
-  add hl,de      ; checked times five
-  jp c,CAPACITY  ; line sum wrapped
-  add hl,hl      ; ten times the value
-  jp c,CAPACITY  ; line product wrapped
-  ld a,(DIGIT)   ; digit in checked sum
-  ld e,a
-  ld d,0
-  add hl,de      ; add decimal digit
-  jp c,CAPACITY  ; line digit overflow
-  ld a,h
-  cp $FA         ; 64000 is not a line
-  jp nc,CAPACITY
-
-; BASIC line number
-
-  ld (NUMBER),hl
-  pop hl         ; resume source cursor
-  inc hl
-  inc c          ; line number present
-  jr NUMLOOP
-
-; This slice has no source normalizer.
-; Reject repeated or descending line
-; numbers.
-
-NUMEND:
-  ld a,c
-  or a           ; line number required
-  jp z,SLICE     ; no digits before text
-  push hl
+  push hl        ; keep first body byte
 
 ; line 0 may be first
+; prior line exists?
 
   ld a,(LINSEEN)
   or a           ; prior numbered line?
   jr z,FIRSTLIN  ; line 0 may be first
 
 ; BASIC line number
+; canonical line key
 
   ld hl,(NUMBER)
 
@@ -113,12 +67,13 @@ NUMEND:
   sbc hl,de      ; compare line order
   jp c,SLICE     ; descending source
   ld a,h
-  or l
+  or l           ; equal line is invalid
   jp z,SLICE     ; duplicate source line
 
 FIRSTLIN:
 
 ; BASIC line number
+; canonical line key
 
   ld hl,(NUMBER)
 
@@ -258,7 +213,7 @@ SEMICOL:
   call SPACES
   or a           ; omit final newline
   jr z,NEXTSTMT
-  cp ':'
+  cp ':'         ; colon ends PRINT
   jr nz,PRINT
 
 NEXTSTMT:

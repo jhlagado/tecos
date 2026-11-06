@@ -14,6 +14,8 @@
     "model:formats": "node tools/basic-number-formats.mjs",
     "build:native": "node tools/build-native.mjs",
     "test:native": "node tools/qualify-native-slice.mjs",
-    "check:asm": "node tools/check-assembly-style.mjs"
+    "check:asm": "node tools/check-assembly-style.mjs",
+    "test:normal-index": "node tools/qualify-normal-index.mjs",
+    "test:editor-line": "node tools/qualify-editor-line.mjs"
   }
 }

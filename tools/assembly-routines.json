@@ -28,7 +28,8 @@
     "WORDOUT",
     "ENDIMAGE",
     "EMIT",
-    "FLUSH"
+    "FLUSH",
+    "NPUT"
   ],
   "src/files.asm": [
     "MAKETEMP",
@@ -44,7 +45,8 @@
     "BADSRC",
     "SLICE",
     "ERROR",
-    "FINISH"
+    "FINISH",
+    "REPORTMP"
   ],
   "src/data.asm": [],
   "src/runtime/console.asm": [
@@ -74,5 +76,14 @@
   ],
   "test/programs/edline.asm": [
     "MAIN"
+  ],
+  "src/normio.asm": [
+    "NORMAL",
+    "RESETIN",
+    "MAKELOC",
+    "RAWCHECK",
+    "LOADLINE",
+    "DROPCAN",
+    "NVERIFY"
   ]
 }

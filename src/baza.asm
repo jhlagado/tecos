@@ -31,6 +31,7 @@ START:
   call CMDLINE   ; tail before DMA use
   call FINALNAM  ; same drive and stem
   call NOFINAL   ; protect the old COM
+  call NORMAL    ; editor loading phase
   ld a,1         ; first sizing scan
   ld (PASS),a    ; scan 3 alone writes
 
@@ -38,30 +39,14 @@ START:
 ; Output ownership survives into scan 3.
 
 PASSLOOP:
-  xor a          ; fresh text cursors
-  ld (EOFLAG),a  ; clear prior scan EOF
-  ld (SRCIDX),a  ; byte in source record
-
-; unread record bytes
-
-  ld (SRCLEFT),a
-  ld hl,$FFFF    ; CRC-16 initial value
-  ld (HASH),hl   ; CRC of consumed text
-  ld hl,0        ; no preceding line
-
-; ascending slice order
+  call RESETIN   ; fresh CRC and cursors
+  ld hl,0
 
   ld (LASTLINE),hl
-  xor a          ; fresh text cursors
-
-; line 0 may be first
+  xor a          ; no preceding line yet
 
   ld (LINSEEN),a
-  ld (OUTIDX),a  ; pending record bytes
-
-; 16-bit source bound
-
-  ld (SRCCOUNT),hl
+  ld (OUTIDX),a  ; empty output record
   ld hl,$0100    ; fixed COM load origin
   ld (POS),hl    ; next output address
   call OPENSRC   ; fresh extent state
@@ -103,6 +88,7 @@ NEXTPASS:
   inc a          ; next layout phase
   ld (PASS),a    ; scan 3 alone writes
   cp 3           ; last scan owns bytes
+
   jr nz,PASSLOOP
   call MAKETEMP  ; old temps stay intact
   jr PASSLOOP
@@ -112,4 +98,7 @@ NEXTPASS:
 %include "EMIT.ASM"
 %include "FILES.ASM"
 %include "ERRORS.ASM"
+%include "NORMAL.ASM"
+%include "EDITOR.ASM"
+%include "NORMIO.ASM"
 %include "DATA.ASM"

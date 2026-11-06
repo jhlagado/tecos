@@ -19,6 +19,7 @@ PREFIX:
 ; footer from size scan
 
   ld hl,(FOOTADDR)
+
   ld (RTDATA+RTPTR),hl
   ld hl,RTDATA
   ld bc,RTLEN    ; 16-bit template count
@@ -30,6 +31,7 @@ PREFLOOP:
   dec bc         ; all template bytes
   ld a,b
   or c           ; length may exceed 255
+
   jr nz,PREFLOOP
   ret
 
@@ -57,6 +59,7 @@ GENLIT:
   call EMIT
   ld a,$CD       ; CALL console helper
   call EMIT
+
   ld de,RT_PRINT
   call WORDOUT
   ld a,$C3       ; JP past inline data
@@ -154,6 +157,23 @@ MAGOUT:
   ld de,RTSTART
   jp WORDOUT     ; startup identity word
 
+; Store byte A in the canonical source
+; without changing code POS. Preserve
+; main registers and flags; BDOS may
+; change index/alternate registers. The
+; caller owns OUTFCB. IO failures do not
+; return. Share the exact record writer
+; used for emitted machine code.
+
+NPUT:
+  push af        ; keep source byte
+  push bc
+  push de
+  push hl        ; preserve line cursor
+
+  ld (OUTCHAR),a
+  jp OUTSTORE    ; no code-size counting
+
 ; Count byte A in every scan; only scan
 ; 3 stores it in OUTBUF and writes full
 ; records. Preserve AF, BC, DE and HL on
@@ -181,6 +201,8 @@ EMIT:
   ld a,(PASS)    ; scan 3 alone writes
   cp 3           ; scan 3 writes bytes
   jr nz,EMITRET
+
+OUTSTORE:
   ld a,(OUTIDX)  ; pending record bytes
   ld e,a
   ld d,0
