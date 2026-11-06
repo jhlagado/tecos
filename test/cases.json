@@ -19,13 +19,13 @@
     "token": "END",
     "kind": "negative",
     "source": "10 END )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -64,13 +64,13 @@
     "token": "FOR",
     "kind": "negative",
     "source": "10 FOR )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -108,13 +108,13 @@
     "token": "NEXT",
     "kind": "negative",
     "source": "10 NEXT )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -191,7 +191,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T84-negative",
@@ -206,7 +207,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T84-boundary",
@@ -221,7 +223,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T85-positive",
@@ -247,13 +250,13 @@
     "token": "INPUT",
     "kind": "negative",
     "source": "10 INPUT )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "historical-oracle-required",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified",
     "keyboard": {
@@ -299,13 +302,13 @@
     "token": "DIM",
     "kind": "negative",
     "source": "10 DIM )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -343,13 +346,13 @@
     "token": "READ",
     "kind": "negative",
     "source": "10 READ )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -387,13 +390,13 @@
     "token": "LET",
     "kind": "negative",
     "source": "10 LET )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -431,13 +434,13 @@
     "token": "GOTO",
     "kind": "negative",
     "source": "10 GOTO )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -521,13 +524,13 @@
     "token": "IF",
     "kind": "negative",
     "source": "10 IF )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -564,13 +567,13 @@
     "token": "RESTORE",
     "kind": "negative",
     "source": "10 RESTORE )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -608,13 +611,13 @@
     "token": "GOSUB",
     "kind": "negative",
     "source": "10 GOSUB )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -652,13 +655,13 @@
     "token": "RETURN",
     "kind": "negative",
     "source": "10 RETURN )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -741,13 +744,13 @@
     "token": "STOP",
     "kind": "negative",
     "source": "10 STOP )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -784,13 +787,13 @@
     "token": "ON",
     "kind": "negative",
     "source": "10 ON )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -867,7 +870,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T93-negative",
@@ -882,7 +886,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T93-boundary",
@@ -897,7 +902,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T94-positive",
@@ -912,7 +918,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T94-negative",
@@ -927,7 +934,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T94-boundary",
@@ -942,7 +950,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T95-positive",
@@ -957,7 +966,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T95-negative",
@@ -972,7 +982,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T95-boundary",
@@ -987,7 +998,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T96-positive",
@@ -1008,13 +1020,13 @@
     "token": "DEF",
     "kind": "negative",
     "source": "10 DEF )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1053,13 +1065,13 @@
     "token": "POKE",
     "kind": "negative",
     "source": "10 POKE )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1091,7 +1103,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T98-negative",
@@ -1106,7 +1119,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T98-boundary",
@@ -1121,7 +1135,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T99-positive",
@@ -1142,13 +1157,13 @@
     "token": "PRINT",
     "kind": "negative",
     "source": "10 PRINT )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1275,13 +1290,13 @@
     "token": "CLR",
     "kind": "negative",
     "source": "10 CLR )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1313,7 +1328,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T9D-negative",
@@ -1328,7 +1344,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T9D-boundary",
@@ -1343,7 +1360,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T9E-positive",
@@ -1403,7 +1421,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T9F-negative",
@@ -1418,7 +1437,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "T9F-boundary",
@@ -1433,7 +1453,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "TA0-positive",
@@ -1448,7 +1469,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "TA0-negative",
@@ -1463,7 +1485,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "TA0-boundary",
@@ -1478,7 +1501,8 @@
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "TA1-positive",
@@ -1504,13 +1528,13 @@
     "token": "GET",
     "kind": "negative",
     "source": "10 GET )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified",
     "keyboard": {
@@ -1601,13 +1625,13 @@
     "token": "TAB(",
     "kind": "negative",
     "source": "10 TAB( )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1644,13 +1668,13 @@
     "token": "TO",
     "kind": "negative",
     "source": "10 TO )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1687,13 +1711,13 @@
     "token": "FN",
     "kind": "negative",
     "source": "10 FN )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1731,13 +1755,13 @@
     "token": "SPC(",
     "kind": "negative",
     "source": "10 SPC( )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1774,13 +1798,13 @@
     "token": "THEN",
     "kind": "negative",
     "source": "10 THEN )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1818,13 +1842,13 @@
     "token": "NOT",
     "kind": "negative",
     "source": "10 NOT )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1862,13 +1886,13 @@
     "token": "STEP",
     "kind": "negative",
     "source": "10 STEP )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1906,13 +1930,13 @@
     "token": "+",
     "kind": "negative",
     "source": "10 + )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1950,13 +1974,13 @@
     "token": "-",
     "kind": "negative",
     "source": "10 - )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -1993,13 +2017,13 @@
     "token": "*",
     "kind": "negative",
     "source": "10 * )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2036,13 +2060,13 @@
     "token": "/",
     "kind": "negative",
     "source": "10 / )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2080,13 +2104,13 @@
     "token": "^",
     "kind": "negative",
     "source": "10 ^ )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2124,13 +2148,13 @@
     "token": "AND",
     "kind": "negative",
     "source": "10 AND )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2167,13 +2191,13 @@
     "token": "OR",
     "kind": "negative",
     "source": "10 OR )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2210,13 +2234,13 @@
     "token": ">",
     "kind": "negative",
     "source": "10 > )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2253,13 +2277,13 @@
     "token": "=",
     "kind": "negative",
     "source": "10 = )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2296,13 +2320,13 @@
     "token": "<",
     "kind": "negative",
     "source": "10 < )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2339,13 +2363,13 @@
     "token": "SGN",
     "kind": "negative",
     "source": "10 SGN )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2382,13 +2406,13 @@
     "token": "INT",
     "kind": "negative",
     "source": "10 INT )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2425,13 +2449,13 @@
     "token": "ABS",
     "kind": "negative",
     "source": "10 ABS )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2514,13 +2538,13 @@
     "token": "FRE",
     "kind": "negative",
     "source": "10 FRE )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "historical-oracle-required",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2558,13 +2582,13 @@
     "token": "POS",
     "kind": "negative",
     "source": "10 POS )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2601,13 +2625,13 @@
     "token": "SQR",
     "kind": "negative",
     "source": "10 SQR )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2646,13 +2670,13 @@
     "token": "RND",
     "kind": "negative",
     "source": "10 RND )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "historical-oracle-required",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2690,13 +2714,13 @@
     "token": "LOG",
     "kind": "negative",
     "source": "10 LOG )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2734,13 +2758,13 @@
     "token": "EXP",
     "kind": "negative",
     "source": "10 EXP )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2778,13 +2802,13 @@
     "token": "COS",
     "kind": "negative",
     "source": "10 COS )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2822,13 +2846,13 @@
     "token": "SIN",
     "kind": "negative",
     "source": "10 SIN )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2866,13 +2890,13 @@
     "token": "TAN",
     "kind": "negative",
     "source": "10 TAN )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2910,13 +2934,13 @@
     "token": "ATN",
     "kind": "negative",
     "source": "10 ATN )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2955,13 +2979,13 @@
     "token": "PEEK",
     "kind": "negative",
     "source": "10 PEEK )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -2999,13 +3023,13 @@
     "token": "LEN",
     "kind": "negative",
     "source": "10 LEN )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -3043,13 +3067,13 @@
     "token": "STR$",
     "kind": "negative",
     "source": "10 STR$ )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "historical-oracle-required",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -3087,13 +3111,13 @@
     "token": "VAL",
     "kind": "negative",
     "source": "10 VAL )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "historical-oracle-required",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -3130,13 +3154,13 @@
     "token": "ASC",
     "kind": "negative",
     "source": "10 ASC )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -3175,13 +3199,13 @@
     "token": "CHR$",
     "kind": "negative",
     "source": "10 CHR$ )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -3220,13 +3244,13 @@
     "token": "LEFT$",
     "kind": "negative",
     "source": "10 LEFT$ )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -3265,13 +3289,13 @@
     "token": "RIGHT$",
     "kind": "negative",
     "source": "10 RIGHT$ )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -3310,13 +3334,13 @@
     "token": "MID$",
     "kind": "negative",
     "source": "10 MID$ )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -3354,13 +3378,13 @@
     "token": "GO",
     "kind": "negative",
     "source": "10 GO )\n",
-    "expected": "compile: SYNTAX",
+    "expected": "runtime: SYNTAX at10 if reached",
     "observation": "contract",
     "status": "unexecuted",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "oracleStatus": "not-qualified"
   },
@@ -3458,11 +3482,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 FOR I%=1 TO 2:NEXT\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"SYNTAX\", \"finalCom\": false}",
+    "expected": "runtime: SYNTAX at10 if reached",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3473,11 +3497,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 DEF FN F(X%)=X%\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"SYNTAX\", \"finalCom\": false}",
+    "expected": "runtime: SYNTAX at10 if reached",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3488,11 +3512,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 FOR I(0)=1 TO 2:NEXT\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"SYNTAX\", \"finalCom\": false}",
+    "expected": "runtime: SYNTAX at10 if reached",
     "assert": {
-      "phase": "compile",
+      "phase": "runtime",
       "error": "SYNTAX",
-      "finalCom": false
+      "line": 10
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3525,7 +3549,8 @@
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
-    "observation": "source-backed-contract"
+    "observation": "source-backed-contract",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "GET#-negative",
@@ -3540,7 +3565,8 @@
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
-    "observation": "source-backed-contract"
+    "observation": "source-backed-contract",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "GET#-boundary",
@@ -3555,7 +3581,8 @@
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
-    "observation": "source-backed-contract"
+    "observation": "source-backed-contract",
+    "profile": "prior-D1-rejection-only; D2 assertions await owner interface decision"
   },
   {
     "id": "ST-positive",
@@ -3687,6 +3714,96 @@
       "phase": "compile",
       "error": "UNSUPPORTED PLATFORM FEATURE",
       "finalCom": false
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "UNREACHED-TARGET",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 END:GOTO999\n",
+    "expected": "{'phase': 'runtime', 'stdoutHex': '', 'exit': 0}",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "MISSING-TARGET",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 GOTO999\n",
+    "expected": "{'phase': 'runtime', 'error': \"UNDEF'D STATEMENT\", 'line': 10}",
+    "assert": {
+      "phase": "runtime",
+      "error": "UNDEF'D STATEMENT",
+      "line": 10
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "UNSELECTED-TARGET",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 ON0 GOTO999:END\n",
+    "expected": "{'phase': 'runtime', 'stdoutHex': '', 'exit': 0}",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "UNREACHED-SYNTAX",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 IF0 THEN PRINT )\n",
+    "expected": "{'phase': 'runtime', 'stdoutHex': '', 'exit': 0}",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "GOTO-INTO-FOR",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 GOTO30\n20 FOR I=1 TO2\n30 NEXT I\n",
+    "expected": "{'phase': 'runtime', 'error': 'NEXT WITHOUT FOR', 'line': 30}",
+    "assert": {
+      "phase": "runtime",
+      "error": "NEXT WITHOUT FOR",
+      "line": 30
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "DYNAMIC-REDIM",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 DIM A(0):GOTO30\n20 DIM A(1)\n30 END\n",
+    "expected": "{'phase': 'runtime', 'stdoutHex': '', 'exit': 0}",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "",
+      "exit": 0
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
