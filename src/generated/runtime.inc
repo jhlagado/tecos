@@ -5,12 +5,23 @@
 ; Addresses below belong to output COMs.
 ; RTDATA is compiler-owned template data.
 
+; Source SHA256:
+; 365822b52d7fb450614bc6b79861533e
+; 64548aadc98820cb6f7190e9cd17149d
+
+; Template SHA256:
+; 3c75eef595e44a63010b91f0941a617d
+; 7d0e46c52bfb626dca81090f4ab90e93
+
 RT_APP EQU $250
 RT_PRINT EQU $105
 RT_EXIT EQU $14D
 RTPTR EQU $3
 RTSTART EQU $160
 RTLEN EQU $150
+RT_FAIL EQU $200
+RTENTRY EQU $FE
+RT_COL EQU $246
 RTDATA:
   DB $C3,$60,$01,$00,$00,$78,$B7,$C8
   DB $C5,$E5,$7E,$CD,$14,$01,$E1,$23
@@ -54,3 +65,7 @@ RTDATA:
   DB $00,$00,$00,$00,$00,$00,$00,$00
   DB $00,$00,$00,$00,$00,$00,$00,$00
   DB $00,$00,$00,$00,$00,$00,$00,$00
+
+; Payload SHA256:
+; b21573beeb957058cff304f66f9c6f68
+; 54ff9f754a6a17f3f8bf579b526252d1

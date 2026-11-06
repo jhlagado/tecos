@@ -5,14 +5,14 @@
 ; instead of retaining an application
 ; image or forward-fixup list.
 
-; Count or copy RTLEN template bytes
-; through EMIT. Patch its footer pointer
-; from the preceding sizing scan. No
-; arguments; changes AF, BC, DE and HL
-; and two bytes at RTDATA+RTPTR. The
-; count is 16-bit because the template
-; exceeds 255 bytes. No separate runtime
-; file is read.
+; Emit the console core and the optional
+; transfer module selected during pass1.
+; Patch footer and app-entry words in
+; RTDATA from stable layout state. No
+; arguments; changes AF/BC/DE/HL and the
+; two template words. Each count is u16.
+; No separately installed runtime file
+; is read or required by the output.
 
 PREFIX:
 
@@ -21,6 +21,20 @@ PREFIX:
   ld hl,(FOOTADDR)
 
   ld (RTDATA+RTPTR),hl
+
+; console-only app entry
+
+  ld hl,RT_APP
+  ld a,(MODGO)
+
+; optional transfer code
+
+  or a
+  jr z,ENTRYSET
+  ld hl,GOAPP    ; skip optional module
+
+ENTRYSET:
+  ld (RTDATA+RTENTRY),hl
   ld hl,RTDATA
   ld bc,RTLEN    ; 16-bit template count
 
@@ -33,6 +47,20 @@ PREFLOOP:
   or c           ; length may exceed 255
 
   jr nz,PREFLOOP
+  ld a,(MODGO)
+  or a           ; omit unused helper
+  ret z
+  ld hl,GODATA   ; selected module bytes
+  ld bc,GOLEN    ; module already linked
+
+GOLOOP:
+  ld a,(hl)
+  call EMIT      ; identical count/write
+  inc hl
+  dec bc
+  ld a,b
+  or c           ; entire optional image
+  jr nz,GOLOOP
   ret
 
 ; Emit the literal at LITPTR, length

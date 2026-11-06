@@ -4,7 +4,7 @@
 
 > Selected representation: owner-approved f32 (BZ-12). [numeric-contract.md](numeric-contract.md) defines its arithmetic/adapters and explicitly pending numerical-profile choices. All layouts below use four-byte values; no historical f32 ABI remains normative.
 
-No Z80 compiler/runtime body is authorised. This contract defines the intended interfaces; byte/cycle budgets remain model allocations until a build measures them.
+BZ-14 authorizes native implementation under this contract. Console/startup/error and transfer modules are now measured; remaining runtime budgets stay model allocations until their implementations are qualified. See native-slice.md for implemented scope.
 
 ## Image and startup
 

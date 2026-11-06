@@ -9,6 +9,7 @@
   ORG $0100
   jp START
 %include "RT.INC"
+%include "GOTO.INC"
 
 ; Start the native compiler from the
 ; CP/M command tail. Check that its
@@ -32,13 +33,17 @@ START:
   call FINALNAM  ; same drive and stem
   call NOFINAL   ; protect the old COM
   call NORMAL    ; editor loading phase
-  ld a,1         ; first sizing scan
+  call LINIT     ; reuse arena for lines
+  xor a
+  ld (MODGO),a   ; runtime dependencies
+  ld a,1         ; discover line keys
   ld (PASS),a    ; scan 3 alone writes
 
 ; Reset per-scan text and layout state.
 ; Output ownership survives into scan 3.
 
 PASSLOOP:
+  call LRESET    ; same canonical keys
   call RESETIN   ; fresh CRC and cursors
   ld hl,0
 
@@ -52,6 +57,7 @@ PASSLOOP:
   call OPENSRC   ; fresh extent state
   call PREFIX    ; same prefix each scan
   call SCAN      ; one parser for all
+  call LCLOSE    ; no missing table tail
   call ENDIMAGE  ; exit and footer count
   call CLOSESRC  ; close must succeed
   ld a,(PASS)    ; scan 3 alone writes
@@ -59,12 +65,11 @@ PASSLOOP:
   jr nz,CHECKIT
   ld hl,(HASH)   ; CRC of consumed text
   ld (HASH1),hl
-  ld hl,(POS)    ; next output address
-  ld (SIZE1),hl
   jr NEXTPASS
 
-; Both later scans must match the first
-; CRC and byte count before publication.
+; Later scans match the first CRC. Pass2
+; binds addresses and size; pass3 checks
+; that layout before publication.
 
 CHECKIT:
   ld hl,(HASH)   ; CRC of consumed text
@@ -72,6 +77,17 @@ CHECKIT:
   or a
   sbc hl,de      ; same text CRC
   jp nz,CHANGED  ; reject source changes
+  ld a,(PASS)
+
+; sizing binds addresses
+
+  cp 2
+  jr nz,SIZECHK
+  ld hl,(POS)
+  ld (SIZE1),hl  ; emission must agree
+  jr NEXTPASS
+
+SIZECHK:
   ld hl,(POS)    ; next output address
   ld de,(SIZE1)
   or a
@@ -101,4 +117,6 @@ NEXTPASS:
 %include "NORMAL.ASM"
 %include "EDITOR.ASM"
 %include "NORMIO.ASM"
+%include "LINES.ASM"
+%include "TRANSFER.ASM"
 %include "DATA.ASM"

@@ -214,7 +214,9 @@ CLRCTX:
 ; Complete the fixed RNG seed.
 
   ld (CONTEXT+26),hl
-  jp APPSTART    ; header accepted
+
+APPJUMP:
+  jp APPSTART    ; selected app entry
 
 ; Reject an invalid startup image before
 ; application code runs. Restore default
@@ -271,3 +273,4 @@ COLUMN EQU CONTEXT+18
 APPSTART:
   DB "BZRT"
   DW APPSTART,PRBYTES,REXIT,RFOOT,START
+  DW FAIL,APPJUMP+1,COLUMN

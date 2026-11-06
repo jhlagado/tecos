@@ -1,15 +1,16 @@
 # BZ2 first native slice
 
-This development implementation compiles numbered PRINT quoted strings, semicolon concatenation, colon sequencing and END through native BAZA.COM under TEC-OS. Editor-stream normalization first sorts/replaces/deletes numbered lines into an owned canonical temporary. Three compiler scans then validate/count, confirm layout and stream native Z80 output; runtime templates use absolute addresses. BAS-first/BAZ-fallback and explicit extensions, source-drive output, independent FCB/DMA state, unique temporary names, checked writes/closes and final rename are implemented. Changed-source CRC16/layout checks precede publication. CRC16 is a finite change detector, not collision-proof source authentication.
+This development implementation compiles numbered PRINT quoted strings, semicolon concatenation, colon sequencing, END, GOTO/GO TO and REM through native BAZA.COM under TEC-OS. Editor-stream normalization first sorts/replaces/deletes numbered lines into an owned canonical temporary. Three compiler scans then validate/count, confirm layout and stream native Z80 output; runtime templates use absolute addresses. BAS-first/BAZ-fallback and explicit extensions, source-drive output, independent FCB/DMA state, unique temporary names, checked writes/closes and final rename are implemented. Changed-source CRC16/layout checks precede publication. CRC16 is a finite change detector, not collision-proof source authentication.
 
-The compiler does not yet implement variables, expressions, numerical functions, arrays, loops, DATA, general strings or BASIC file channels. Unsupported constructs in the retained logical program diagnose the incomplete slice. This is an implementation milestone of the approved language, not a reduced replacement dialect or full compatibility claim. Historical deferred-error lowering remains required for the complete parser.
+The compiler does not yet implement variables, expressions, numerical functions, arrays, loops, GOSUB/RETURN, IF/ON, DATA, general strings or BASIC file channels. Unsupported constructs in the retained logical program diagnose the incomplete slice. This is an implementation milestone of the approved language, not a reduced replacement dialect or full compatibility claim. Historical deferred-error lowering remains required for the complete parser.
 
 ## Native build and reproduction
 
-Prepare the external pinned harness as native-harness.md describes. Node24+ is required for the source-built development emulator. All consumed dependency source/generated/artifact hashes are frozen in test/native-inputs.json. Generate the immutable console template by native TAS, then assemble the compiler twice through native TAS/CCP:
+Prepare the external pinned harness as native-harness.md describes. Node24+ is required for the source-built development emulator. All consumed dependency source/generated/artifact hashes are frozen in test/native-inputs.json. Generate the immutable console and optional transfer templates by native TAS, then assemble the compiler twice through native TAS/CCP:
 
 ```
 node tools/prepare-console-runtime.mjs TECOS_ROOT PACKET_OUTPUT src/runtime/console.asm src/generated/runtime.inc CONSOLE_REPORT.json
+node tools/prepare-goto-runtime.mjs TECOS_ROOT PACKET_OUTPUT CONSOLE_REPORT.json src/generated/goto.inc GOTO_REPORT.json
 node tools/build-native.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM BUILD_REPORT.json
 python tools/run-bounded.py --limit-mb 640 --seconds 60 --report RESOURCE_REPORT.json --lock HEAVY_LOCK -- node --max-old-space-size=480 tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM BUILD_REPORT.json CORE_REPORT.json core
 ```
@@ -41,3 +42,33 @@ compiler/runtime symbol and production byte against the separately corrected
 footer-bounds baseline. Native source includes use flat 8.3 names.
 
 Source normalization implementation and IO/integrity limits: [source-normalization.md](source-normalization.md). Run the separate `normalization` qualification group as well as `core`; both are required for the current milestone.
+
+## Forward transfers and optional runtime
+
+The compiler reuses the released normalization arena for four-byte canonical
+line/address entries. Pass1 inventories keys and runtime dependencies; pass2
+binds addresses and output size; pass3 checks/emits that layout. LRESET/LCLOSE
+check both ends of each scan. Forward entries may be unbound during sizing;
+missing target errors are emitted as runtime thunks, never eager link failures.
+
+Every GOTO currently uses a fixed nine-byte load-line/load-target/tail-jump
+sequence. Its optional helper contributes183bytes (121instructions+62static)
+to programs containing retained GOTO/GO TO. Programs without those forms omit
+it: HELLO remains391logical/512file bytes and has the same SHA-256 as before.
+REM emits no code and aliases the following address; its entire line tail is
+ignored. A deleted/replaced GOTO or GOTO text in REM does not select the helper.
+The compiler conservatively selects the helper for any actual retained GOTO,
+including unreachable ones; this is not a claim of globally minimal linking.
+
+A missing target reports UNDEF'D STATEMENT only when executed; target-number
+range/parse faults are deferred SYNTAX. Missing initial target digits mean line0.
+The selected ASCII source profile treats TAB as space at source whitespace
+positions and preserves literal TAB bytes; historical TAB differences remain
+explicit. Diagnostics are complete target lines without READY: finish a partial
+line with CRLF, omit an extra blank at column0, print canonical error/line text,
+then CRLF and exit status1. No new owner decision changes the BZ-14 profile.
+
+Run the `control` qualification group in addition to `core` and `normalization`.
+Native helper component cases are separate from native Baza compilation results.
+Generated templates carry source, byte, declaration-payload and core-link digests;
+native builds reject stale source, changed constants/bytes or unexpected directives.

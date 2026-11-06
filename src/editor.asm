@@ -9,7 +9,8 @@
 ; reader. Return DE line number and HL
 ; at body, with A one for insert/replace
 ; or zero for deletion, carry clear.
-; Spaces inside the number are skipped.
+; Space/TAB join numeric digits under
+; the approved ASCII source profile.
 ; Blank text returns A two/carry clear;
 ; invalid or oversized numbers return
 ; two/set. B and C change; no allocation
@@ -25,6 +26,7 @@ EDLEAD:
   ld a,(hl)
   cp 32          ; leading source space
   jr z,EDSKIP
+  cp 9           ; ASCII TAB whitespace
   jr nz,EDFIRST
 
 EDSKIP:
@@ -38,6 +40,8 @@ EDFIRST:
 EDNUM:
   ld a,(hl)
   cp 32          ; CHRGET skips spaces
+  jr z,EDNSPACE
+  cp 9           ; TAB acts as space
   jr z,EDNSPACE
   sub '0'
   cp 10          ; body starts here

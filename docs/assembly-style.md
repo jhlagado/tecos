@@ -49,3 +49,5 @@ The compiler SHA-256 is
 `78b8a979005fd5bfab1f3bf9adacfefe0d9922435f9ae2be3570b70a5e232da8`.
 A runtime pointer-borrow correction was committed separately before this
 migration; it is not attributed to formatting.
+
+Current implementation additions follow the same checker and caller-contract rules. Generated runtime includes also carry source, decoded-byte, complete declaration-payload and core-link hashes; builds reject stale or altered templates, including EQU edits and unexpected directives. These generation checks complement independent semantic review.

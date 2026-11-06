@@ -86,6 +86,9 @@ FIRSTLIN:
 
   ld (LINSEEN),a
   pop hl
+  push hl        ; line table uses HL
+  call LNOTE
+  pop hl
   call SPACES
   or a
   jp z,SLICE     ; bare line not handled
@@ -101,6 +104,10 @@ STATEMEN:
   cp '?'         ; PRINT abbreviation
   jr z,QUESTION
   call UPPER
+  cp 'G'         ; GOTO or GO TO
+  jp z,TRYGOTO
+  cp 'R'         ; REM skips line tail
+  jp z,TRYREM
   cp 'P'         ; the PRINT candidate
   jr nz,TRYEND
   ld de,KWPRINT

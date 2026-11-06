@@ -97,5 +97,16 @@
     "MAIN",
     "CAPACITY",
     "CHANGED"
+  ],
+  "src/runtime/goto.asm": [
+    "RGOTO",
+    "RGERROR"
+  ],
+  "test/programs/gorun.asm": [
+    "TESTAPP"
+  ],
+  "src/transfer.asm": [
+    "TRYGOTO",
+    "TRYREM"
   ]
 }

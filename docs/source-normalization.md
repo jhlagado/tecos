@@ -17,7 +17,9 @@ The index is released before compiler semantic allocations are needed.
 
 `src/editor.asm` parses editor headers without interpreting statements. Historical
 source and pinned historical-derived probes confirm spaces joining digits:
-`1 0 PRINT "X"` is line10. TAB terminates the number rather than joining digits.
+`1 0 PRINT "X"` is line10. The approved ASCII profile additionally treats TAB
+as space outside strings, including numeric headers; this is a deliberate
+difference from historical TAB behavior.
 Blank space-only fragments have no edit effect; a numbered empty body deletes.
 Names, quoted bytes and statement bodies stay unchanged by header recognition.
 
