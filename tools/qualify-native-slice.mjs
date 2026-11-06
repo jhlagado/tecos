@@ -40,6 +40,8 @@ run({id:'existing-output',source:'10 PRINT "A"\n',extra:{'HELLO.COM':Buffer.from
 run({id:'actual-disk-full',source:first.source,fillDisk:true,failure:'File I/O failed'});
 run({id:'actual-directory-full',source:first.source,fillDirectory:true,failure:'File I/O failed'});
 run({id:'source-read-mutation',source:first.source,fault:{function:20,skip:1,mutateSourceRead:true},failure:'Source changed between scans'});
+for(const code of [0,1,127,255])run({id:'invalid-source-byte-'+code,source:'10 PRINT \"A'+String.fromCharCode(code)+'B\"\n',failure:'Invalid source byte'});
+run({id:'literal-tab',source:'10 PRINT \"A\tB\"\n',expected:'A\tB\r\n'});
 run({id:'unsupported-slice',source:'10 PRINT 123\n',failure:'not yet implemented'});
 run({id:'line-order-not-yet-normalized',source:'20 PRINT "B"\n10 PRINT "A"\n',failure:'not yet implemented'});
 run({id:'source-line-255',source:'10 PRINT \"'+'X'.repeat(244)+'\"\n',expected:('X'.repeat(80)+'\r\n').repeat(3)+'XXXX\r\n'});
