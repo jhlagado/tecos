@@ -1,0 +1,115 @@
+; The native compiler's entry and three
+; source scans. One parser counts before
+; the final scan writes. Only a closed,
+; rechecked temporary becomes the final
+; COM. The generated runtime is embedded
+; data before START. The remaining
+; includes retain their link order.
+
+  ORG $0100
+  jp START
+%include "RT.INC"
+
+; Start the native compiler from the
+; CP/M command tail. Check that its
+; image fits below (0006h), then use its
+; private stack. Parse one source name
+; and run the same parser three times.
+; Scans 1 and 2 count; scan 3 writes the
+; owned temporary. Nothing returns to
+; the loader: FINISH restores DMA and
+; warm boots. Main registers and flags
+; are scratch.
+
+START:
+  ld hl,(6)
+  ld de,COMEND   ; whole compiler image
+  or a
+  sbc hl,de
+  jp c,NOMEM
+  ld sp,STKTOP   ; own compiler stack
+  call CMDLINE   ; tail before DMA use
+  call FINALNAM  ; same drive and stem
+  call NOFINAL   ; protect the old COM
+  ld a,1         ; first sizing scan
+  ld (PASS),a    ; scan 3 alone writes
+
+; Reset per-scan text and layout state.
+; Output ownership survives into scan 3.
+
+PASSLOOP:
+  xor a          ; fresh text cursors
+  ld (EOFLAG),a  ; clear prior scan EOF
+  ld (SRCIDX),a  ; byte in source record
+
+; unread record bytes
+
+  ld (SRCLEFT),a
+  ld hl,$FFFF    ; CRC-16 initial value
+  ld (HASH),hl   ; CRC of consumed text
+  ld hl,0        ; no preceding line
+
+; ascending slice order
+
+  ld (LASTLINE),hl
+  xor a          ; fresh text cursors
+
+; line 0 may be first
+
+  ld (LINSEEN),a
+  ld (OUTIDX),a  ; pending record bytes
+
+; 16-bit source bound
+
+  ld (SRCCOUNT),hl
+  ld hl,$0100    ; fixed COM load origin
+  ld (POS),hl    ; next output address
+  call OPENSRC   ; fresh extent state
+  call PREFIX    ; same prefix each scan
+  call SCAN      ; one parser for all
+  call ENDIMAGE  ; exit and footer count
+  call CLOSESRC  ; close must succeed
+  ld a,(PASS)    ; scan 3 alone writes
+  cp 1           ; scan 1 is baseline
+  jr nz,CHECKIT
+  ld hl,(HASH)   ; CRC of consumed text
+  ld (HASH1),hl
+  ld hl,(POS)    ; next output address
+  ld (SIZE1),hl
+  jr NEXTPASS
+
+; Both later scans must match the first
+; CRC and byte count before publication.
+
+CHECKIT:
+  ld hl,(HASH)   ; CRC of consumed text
+  ld de,(HASH1)
+  or a
+  sbc hl,de      ; same text CRC
+  jp nz,CHANGED  ; reject source changes
+  ld hl,(POS)    ; next output address
+  ld de,(SIZE1)
+  or a
+  sbc hl,de      ; same final image size
+  jp nz,CHANGED  ; reject layout changes
+
+; Only the third scan may write; claim
+; its temporary before reading again.
+
+NEXTPASS:
+  ld a,(PASS)    ; scan 3 alone writes
+  cp 3           ; last scan owns bytes
+  jp z,PUBLISH
+  inc a          ; next layout phase
+  ld (PASS),a    ; scan 3 alone writes
+  cp 3           ; last scan owns bytes
+  jr nz,PASSLOOP
+  call MAKETEMP  ; old temps stay intact
+  jr PASSLOOP
+%include "COMMAND.ASM"
+%include "SOURCE.ASM"
+%include "SCAN.ASM"
+%include "EMIT.ASM"
+%include "FILES.ASM"
+%include "ERRORS.ASM"
+%include "DATA.ASM"

@@ -15,5 +15,5 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const matrix=JSON.parse(readFileSync(resolve(root,'test/matrix.json')));const cases=JSON.parse(readFileSync(resolve(root,'test/cases.json')));
  const errors=validate(matrix,cases);
  for(const f of ['language','runtime','architecture','platform','qualification','compatibility'])if(!readFileSync(resolve(root,'docs/'+f+'.md'),'utf8').trim())errors.push('empty '+f);
- if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log(JSON.stringify({check:'spec-structure',tokens:matrix.length,cases:cases.length,oraclePending:cases.filter(c=>c.assert.phase==='qualification').length,oracleQualified:0,nativeCasesExecuted:0,result:'pass'}));
+ if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log(JSON.stringify({check:'spec-structure',tokens:matrix.length,cases:cases.length,oraclePending:cases.filter(c=>c.assert.phase==='qualification').length,oracleQualified:0,inventoryNativeCasesExecuted:0,scope:'260-case inventory only;separate BZ2 native slice evidence in Origo',result:'pass'}));
 }
