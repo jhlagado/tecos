@@ -66,5 +66,13 @@
   ],
   "test/programs/nindex.asm": [
     "MAIN"
+  ],
+  "src/editor.asm": [
+    "EDLINE",
+    "EDOVER",
+    "EDEMPTY"
+  ],
+  "test/programs/edline.asm": [
+    "MAIN"
   ]
 }
