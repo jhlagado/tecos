@@ -2690,9 +2690,9 @@
     "status": "unexecuted",
     "assert": {
       "phase": "runtime",
-      "predicate": "stored-rng-f40-is-nonnegative-and-less-than-one",
+      "predicate": "RND-result-f32-is-nonnegative-and-less-than-one",
       "observe": [
-        "RNG_STATE"
+        "NUM_RESULT"
       ],
       "entropy": "target-dependent"
     },
