@@ -9,6 +9,8 @@
     "check": "node tools/check-spec.mjs",
     "model": "node tools/model.mjs",
     "test": "node test/spec.test.mjs && node test/numeric-model.test.mjs",
-    "model:numerics": "node tools/numeric-model.mjs"
+    "model:numerics": "node tools/numeric-model.mjs",
+    "study:f32": "node tools/f32-study.mjs",
+    "model:formats": "node tools/basic-number-formats.mjs"
   }
 }

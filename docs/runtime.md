@@ -1,5 +1,7 @@
 # Runtime and emitted-code ABI proposal v1
 
+> Numerical-design update: the owner explicitly permits revising exponent/mantissa choices. [f32-suitability.md](f32-suitability.md) now leads with the tested compact f32 candidate and explicit BASIC adaptations. Existing f40 layouts/rounding/formatting below remain the historical-compatibility alternative, not a frozen implementation choice. The complete selected numerical ABI and observable formatting contract must be reconciled before BZ2 bodies or gates use it.
+
 No Z80 compiler/runtime body is authorised. This contract defines the intended interfaces; byte/cycle budgets remain model allocations until a build measures them.
 
 ## Image and startup

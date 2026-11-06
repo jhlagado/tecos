@@ -1,5 +1,7 @@
 # Language contract proposal v1
 
+> Numerical-design update: the owner explicitly permits revising exponent/mantissa choices. [f32-suitability.md](f32-suitability.md) now leads with the tested compact f32 candidate and explicit BASIC adaptations. Existing f40 layouts/rounding/formatting below remain the historical-compatibility alternative, not a frozen implementation choice. The complete selected numerical ABI and observable formatting contract must be reconciled before BZ2 bodies or gates use it.
+
 Status: BZ1 approval candidate. BZ-2–BZ-4 remain authoritative. Every exception below needs approval; recognition of all tokens is not full compatibility.
 
 ## Reference and scope
