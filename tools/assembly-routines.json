@@ -148,5 +148,16 @@
   ],
   "test/programs/namrun.asm": [
     "MAIN"
+  ],
+  "src/symbols.asm": [
+    "SINIT",
+    "SLOOKUP",
+    "SENTER",
+    "SCOPY",
+    "SRANGE",
+    "SLOCATE"
+  ],
+  "test/programs/symrun.asm": [
+    "MAIN"
   ]
 }
