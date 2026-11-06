@@ -85,5 +85,17 @@
     "LOADLINE",
     "DROPCAN",
     "NVERIFY"
+  ],
+  "src/lines.asm": [
+    "LINIT",
+    "LNOTE",
+    "LLOOKUP",
+    "LRESET",
+    "LCLOSE"
+  ],
+  "test/programs/ltable.asm": [
+    "MAIN",
+    "CAPACITY",
+    "CHANGED"
   ]
 }
