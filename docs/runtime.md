@@ -37,7 +37,9 @@ All calls use CALL/RET; IX/IY and alternate register set preserved by runtime he
 | --- | --- | --- |
 | NUM_LOAD / NUM_STORE | HL cell, A type; DE f40 buffer | Copy/convert value; store traps before mutation on range error |
 | NUM_UNARY / NUM_BINARY | A operation id; HL left/result f40; DE right f40 | Reference f40 rounding; trap uses current BASIC line |
-| STR_CONCAT / STR_SLICE | HL result rooted descriptor; DE argument descriptor; BC second descriptor or packed start/count per distinct entry | Result descriptor; may GC, no retained raw pointer |
+| STR_CONCAT | HL result descriptor; DE left descriptor; BC right descriptor | Result rooted before possible GC |
+| STR_LEFT / STR_RIGHT | HL result descriptor; DE source descriptor; C count u8 | Copy substring to new immutable payload |
+| STR_MID | HL result descriptor; DE source descriptor; B start (1..255); C count | Copy substring; omitted count=255 |
 | ARRAY_REF | HL descriptor; DE vector of rank u16 subscripts; B rank | HL element address, A type; implicit allocate if needed |
 | PRINT_VALUE | HL rooted slot | Stream bytes, update column; no expression evaluation |
 | INPUT_VALUES | HL target vector with type/address, B count | Prompt/retry historical contract; no unrooted temporary strings |
