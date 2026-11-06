@@ -119,4 +119,6 @@ NEXTPASS:
 %include "NORMIO.ASM"
 %include "LINES.ASM"
 %include "TRANSFER.ASM"
+%include "LEX.ASM"
+%include "KEYWORDS.INC"
 %include "DATA.ASM"

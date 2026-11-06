@@ -85,6 +85,15 @@ run({id:'control-negative-target',source:'10 GOTO-1\n20 END\n',expected:"?UNDEF'
 run({id:'control-tab-line-header',source:'\t1\t0 PRINT\t"PROFILE"\n',expected:'PROFILE\r\n'});
 run({id:'control-error-prefix',source:'10 PRINT "A";:GOTO999\n',expected:"A\r\n?UNDEF'D STATEMENT ERROR IN 10\r\n",runtimeError:true});
 run({id:'control-zero-source-line',source:'0 GOTO999\n',expected:"?UNDEF'D STATEMENT ERROR IN 0\r\n",runtimeError:true});
+// Integration checks exercise token dispatch through native BAZA.COM.
+run({id:'control-token-question',source:'10 ?"QUESTION"\n',expected:'QUESTION\r\n'});
+run({id:'control-token-adjacent',source:'10 PRINT"A":?"B":END\n',expected:'A\r\nB\r\n'});
+run({id:'control-token-quoted',source:'10 PRINT"GOTO REM DATA ? end":END\n',expected:'GOTO REM DATA ? end\r\n'});
+run({id:'control-token-rem-raw',source:'10 REMlowerCase:PRINT"BAD"\n20 ?"SAFE"\n',expected:'SAFE\r\n',selectedRuntime:336});
+run({id:'control-token-open-quote',source:'10 PRINT"REM:GOTO?\n',expected:'REM:GOTO?\r\n'});
+run({id:'control-token-data-refusal',source:'10 DATA PRINT,REM:PRINT"BAD"\n',failure:'construct not yet implemented'});
+run({id:'control-token-identifier-refusal',source:'10 XPRINT"BAD"\n',failure:'construct not yet implemented'});
+run({id:'control-token-gosub-refusal',source:'10 GOSUB20\n20 END\n',failure:'construct not yet implemented'});
 const forged=structuredClone(first);forged.compiler.entries=0;assert.throws(()=>requireProvenance(forged));const substituted=structuredClone(first);substituted.executedSha256='host-substitute';assert.throws(()=>requireProvenance(substituted));
 assert.ok(["all","core","normalization","control"].includes(group),"known qualification group");
 const report={group,kind:'BZ2-minimal-native-BASIC-slice',stackMetric:'minimum SP within the application-owned stack window at any PC,including caller frames through OS entry;OS private stacks excluded;application-only-PC minimum retained separately',pins:h.pins,compilerSha256:sha(compiler),allocation:build.allocation,rows,deterministicOutput:true,forgedTraceRejected:true,hostSubstitutionRejected:true,scope:'Initial PRINT-string/semicolon/colon/END slice only. Write/close status overrides occur after real BDOS returns; rename uses a deliberately missing source FCB and real BDOS failure. Actual disk/directory-full cases are separately labelled. Editor source normalization is integrated; full language/runtime/capacity gates remain open.'};writeFileSync(out,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({cases:rows.length,nativeCompilations:rows.filter(r=>!r.failureExpected).length,forgedTraceRejected:true,hostSubstitutionRejected:true,allocation:build.allocation}));

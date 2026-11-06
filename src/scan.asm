@@ -1,5 +1,5 @@
 ; The initial numbered-line parser.
-; Quoted PRINT text and END become fixed
+; PRINT, END and transfers become fixed
 ; native templates. General expressions,
 ; general lowering and deferred
 ; historical errors remain
@@ -10,8 +10,8 @@
 ; source and feed supported statements
 ; to EMIT. Return at EOF. This initial
 ; slice reads canonical sorted lines
-; and accepts quoted PRINT items and
-; END; other forms terminate through
+; and accepts PRINT, END, REM and GOTO;
+; other forms terminate through
 ; SLICE. Uses line, number and literal
 ; state; changes AF, BC, DE and HL. BDOS
 ; can change other registers.
@@ -89,42 +89,32 @@ FIRSTLIN:
   push hl        ; line table uses HL
   call LNOTE
   pop hl
+  call CRUNCH    ; transient token body
   call SPACES
   or a
   jp z,SLICE     ; bare line not handled
 
-; Keyword recognition folds only the
-; bytes being compared, never literal
-; data.
+; Dispatch historical token bytes. Raw
+; REM/DATA/string bytes are never
+; reconsidered as statement keywords.
 
 STATEMEN:
   call SPACES
-  or a
+  or a           ; physical line end
   jp z,SCAN
-  cp '?'         ; PRINT abbreviation
-  jr z,QUESTION
-  call UPPER
-  cp 'G'         ; GOTO or GO TO
+  inc hl         ; consume token once
+  cp $89         ; GOTO
   jp z,TRYGOTO
-  cp 'R'         ; REM skips line tail
-  jp z,TRYREM
-  cp 'P'         ; the PRINT candidate
-  jr nz,TRYEND
-  ld de,KWPRINT
-  call MATCH
-  jp c,SLICE     ; unsupported keyword
-  jr PRINT
-
-QUESTION:
-  inc hl
-  jr PRINT       ; same literal parser
-
-TRYEND:
-  ld de,KWEND
-  call MATCH     ; END is the other form
-  jp c,SLICE
+  cp $CB         ; separated GO TO
+  jp z,TRYGO
+  cp $8F         ; REM owns entire tail
+  jp z,SCAN
+  cp $99         ; PRINT, including ?
+  jr z,PRINT
+  cp $80         ; END
+  jp nz,SLICE
   call SPACES
-  or a
+  or a           ; END at line end
   jr z,GENSTOP
   cp ':'         ; boundary after END
   jp nz,SLICE
@@ -249,40 +239,3 @@ SPACEINC:
   inc hl
   jr SPACES      ; keep first other byte
 
-; Compare the keyword at DE with source
-; at HL, folding source case only. Carry
-; clear means matched, with HL after the
-; word; carry set leaves HL unchanged.
-; Changes AF, BC and DE. The keyword is
-; zero-ended; source literal text is not
-; altered.
-
-MATCH:
-  push hl        ; rollback on mismatch
-
-MATCHCHR:
-  ld a,(de)
-  or a           ; zero ends keyword
-  jr z,MATCHYES
-  ld c,a         ; expected keyword byte
-  ld a,(hl)
-  call UPPER     ; fold comparison only
-  cp c
-  jr nz,MATCHNO  ; mismatch uses no text
-  inc hl
-  inc de
-  jr MATCHCHR
-
-; The saved original pointer is
-; discarded: the advanced HL is the
-; result.
-
-MATCHYES:
-  pop bc         ; discard saved cursor
-  or a           ; matched, carry clear
-  ret
-
-MATCHNO:
-  pop hl         ; rollback source
-  scf            ; mismatch, carry set
-  ret

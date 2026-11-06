@@ -18,8 +18,7 @@
   "src/scan.asm": [
     "SCAN",
     "PRINT",
-    "SPACES",
-    "MATCH"
+    "SPACES"
   ],
   "src/emit.asm": [
     "PREFIX",
@@ -106,7 +105,7 @@
   ],
   "src/transfer.asm": [
     "TRYGOTO",
-    "TRYREM"
+    "TRYGO"
   ],
   "src/runtime/control.asm": [
     "CTINIT",

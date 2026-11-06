@@ -5,8 +5,9 @@
 ; the compiler after normalization.
 
 ; Parse zero-ended text at HL, at most
-; 255 bytes from a validated source
-; reader. Return DE line number and HL
+; 255 bytes in a bounded raw/transient
+; buffer; suffix may be tokenized.
+; Return DE line number and HL
 ; at body, with A one for insert/replace
 ; or zero for deletion, carry clear.
 ; Space/TAB join numeric digits under
@@ -16,7 +17,7 @@
 ; two/set. B and C change; no allocation
 ; or BDOS. Input bytes remain unchanged.
 ; Number zero is valid. On refusal the
-; DE/HL values are unspecified.
+; DE/HL are unspecified on refusal.
 
 EDLINE:
   ld de,0        ; decimal accumulator

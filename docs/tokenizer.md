@@ -1,9 +1,10 @@
 # Transient native tokenizer
 
 `src/lex.asm` crunches one validated, zero-ended source body in place. It is a
-compiler component, not a runtime interpreter. It is not yet connected to Baza's
-statement dispatcher; the current delivered compiler still uses its initial
-text recognizer until frontend integration is qualified.
+compiler component, not a runtime interpreter. The compiler calls it after
+reading each canonical editor-normalized line in every source scan. Its
+statement dispatcher consumes token bytes for PRINT, END, GOTO, GO TO and REM;
+other language constructs still receive an explicit unsupported-slice refusal.
 
 All76ASCII-source spellings from the historical80h..CBh vocabulary are matched
 in token order, including operators/functions and embedded reserved words.
@@ -23,8 +24,9 @@ Extracting it from command.asm preserves the delivered compiler byte-for-byte.
 
 Measured component costs are166instruction bytes,408vocabulary bytes and one
 scratch byte. The9-byte shared fold routine already exists in the compiler;
-future integration adds575bytes before dispatcher changes/removing old matching
-code. Observed tokenizer CPUstack18bytes is a component result, not a whole
+integration removes the old matching routine and spelling constants. The
+resulting compiler is5955logical/6016file bytes,471logical/384file bytes larger
+than the prior compiler; generated HELLO remains391logical/512file bytes. Observed tokenizer CPUstack18bytes is a component result, not a whole
 compiler bound. A255-byte all-z structural case takes4562820Z80T-states; record
 that measured lookup price without inventing a compile-time ceiling.
 
@@ -46,4 +48,4 @@ node tools/qualify-tokenizer.mjs TECOS_ROOT PACKET_OUTPUT REFERENCE.json REPORT.
 GOSUB continuation investigation makes raw regions significant: `GOSUB100REM:`
 leaves text after REM uncrunched historically. Statement lowering must consume
 the transient tokens, preserving that distinction, rather than recognize a new
-keyword in those raw bytes. Frontend integration and the full parser remain work.
+keyword in those raw bytes. The integrated dispatcher consumes those tokens; the full parser remains work.

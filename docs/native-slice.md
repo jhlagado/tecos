@@ -72,3 +72,12 @@ Run the `control` qualification group in addition to `core` and `normalization`.
 Native helper component cases are separate from native Baza compilation results.
 Generated templates carry source, byte, declaration-payload and core-link digests;
 native builds reject stale source, changed constants/bytes or unexpected directives.
+
+The native tokenizer now runs once per canonical line in each source scan,
+after line-header parsing and line-table recording. Statements dispatch on
+historical token bytes; raw REM/DATA and quoted regions are preserved. The
+keyword table is checked against the approved76ASCII spellings before build.
+This enables later parser work; unsupported constructs remain explicit compiler
+refusals. Core38, normalization13 and control/token27 scenarios yield76distinct
+scenario IDs (HELLO overlaps). Independent review adds21cases. Full260case
+compatibility qualification remains open.
