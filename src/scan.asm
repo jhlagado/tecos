@@ -107,7 +107,15 @@ STATEMEN:
   cp $8F         ; REM has no effects
   jp z,SCAN
   call GENCTX    ; record BASIC location
-  inc hl         ; consume token once
+  cp 'A'         ; implicit assignment
+  jr c,STKEY
+  cp 'Z'+1
+  jp c,TRYLET
+
+STKEY:
+  inc hl         ; consume keyword token
+  cp $88         ; explicit LET
+  jp z,TRYLET
   cp $89         ; GOTO
   jp z,TRYGOTO
   cp $8D         ; GOSUB
@@ -154,42 +162,25 @@ PRINT:
   jr z,NEWLINE
   cp ':'         ; end of this PRINT
   jr z,NEWLINE
-  cp 34          ; quoted items only
-  jp nz,SLICE
-  inc hl
-
-; root in source line
-
-  ld (LITPTR),hl
-  ld b,0
-
-; A closing quote or the line terminator
-; ends this literal.
-
-STRSCAN:
-  ld a,(hl)
-  or a           ; line ends open quote
-  jr z,STREND
-  cp 34          ; closing quote
-  jr z,CLOSESTR
-  inc hl
-  inc b
-  jr STRSCAN
-
-CLOSESTR:
-  inc hl         ; past closing quote
-
-STREND:
-  ld a,b         ; literal bytes only
-  ld (LITLEN),a  ; number of text bytes
-  push hl        ; keep scan position
+  cp 34          ; literal or variable
+  jp nz,VPRINT
+  call QLIT
+  push hl        ; keep source boundary
   call GENLIT
   pop hl
+
+PRINTEND:
   call SPACES
   cp ';'         ; no final newline yet
   jr z,SEMICOL
   cp 34          ; adjacent literal item
   jr z,PRINT
+  cp 'A'         ; adjacent scalar item
+  jr c,PRINTSEP
+  cp 'Z'+1       ; ASCII identifiers
+  jr c,PRINT
+
+PRINTSEP:
   or a
   jr z,NEWLINE
   cp ':'         ; PRINT ends at colon

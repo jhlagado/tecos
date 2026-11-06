@@ -20,6 +20,8 @@ CHNGMSG: DB "Source changed between scans",13,10,"$"
 CAPMSG: DB "Initial slice capacity exceeded",13,10,"$"
 BADMSG: DB "Invalid source byte",13,10,"$"
 SLICEMSG: DB "BZ2 slice: construct not yet implemented",13,10,"$"
+TIMEMSG: DB "UNSUPPORTED PLATFORM"
+  DB " FEATURE",13,10,"$"
 TEMPMSG: DB "Temporary retained: $"
 FINWARN: DB "Secondary: final close failed",13,10,"$"
 SRCWARN: DB "Secondary: source close failed",13,10,"$"
@@ -27,6 +29,12 @@ OUTWARN: DB "Secondary: temporary close failed",13,10,"$"
 ENDMSG: DB 13,10,"$"
 
 WORKBASE:
+VSTART: DW 0
+CVITER: DW 0
+CVPACK: DS 8
+TARGCELL: DW 0
+SRCCELL: DW 0
+STRADDR: DW 0
 MODGO: DB 0
 MODCTRL: DB 0
 GSFLAG: DB 0
@@ -88,3 +96,4 @@ COMEND:
   DB "BZCM"
   DW COMEND,STKBASE,STKTOP,RTDATA,START,LINEBUF,OUTBUF,SRCBUF,CODEEND,WORKBASE
   DW NPHASE,NEND
+  DW SBASE,SEND,SLIMIT

@@ -34,7 +34,7 @@ START:
   call FINALNAM  ; same drive and stem
   call NOFINAL   ; protect the old COM
   call NORMAL    ; editor loading phase
-  call LINIT     ; reuse arena for lines
+  call STINIT    ; line/symbol arenas
   xor a
   ld (MODGO),a   ; runtime dependencies
   ld (MODCTRL),a
@@ -121,6 +121,10 @@ NEXTPASS:
 %include "NORMIO.ASM"
 %include "LINES.ASM"
 %include "TRANSFER.ASM"
+%include "NAMES.ASM"
+%include "SYMBOLS.ASM"
+%include "BINDING.ASM"
+%include "STRCOMP.ASM"
 %include "LEX.ASM"
 %include "KEYWORDS.INC"
 %include "DATA.ASM"

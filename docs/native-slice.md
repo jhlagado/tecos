@@ -1,8 +1,8 @@
 # BZ2 first native slice
 
-This development implementation compiles numbered PRINT quoted strings, semicolon concatenation, colon sequencing, END, GOTO/GO TO, GOSUB/RETURN and REM through native BAZA.COM under TEC-OS. Editor-stream normalization first sorts/replaces/deletes numbered lines into an owned canonical temporary. Three compiler scans then validate/count, confirm layout and stream native Z80 output; runtime templates use absolute addresses. BAS-first/BAZ-fallback and explicit extensions, source-drive output, independent FCB/DMA state, unique temporary names, checked writes/closes and final rename are implemented. Changed-source CRC16/layout checks precede publication. CRC16 is a finite change detector, not collision-proof source authentication.
+This development implementation compiles numbered PRINT quoted strings, semicolon concatenation, colon sequencing, END, GOTO/GO TO, GOSUB/RETURN, scalar-string LET/assignment/PRINT and REM through native BAZA.COM under TEC-OS. Editor-stream normalization first sorts/replaces/deletes numbered lines into an owned canonical temporary. Three compiler scans then validate/count, confirm layout and stream native Z80 output; runtime templates use absolute addresses. BAS-first/BAZ-fallback and explicit extensions, source-drive output, independent FCB/DMA state, unique temporary names, checked writes/closes and final rename are implemented. Changed-source CRC16/layout checks precede publication. CRC16 is a finite change detector, not collision-proof source authentication.
 
-The compiler does not yet implement variables, expressions, numerical functions, arrays, loops, IF/ON, DATA, general strings or BASIC file channels. Unsupported constructs in the retained logical program diagnose the incomplete slice. This is an implementation milestone of the approved language, not a reduced replacement dialect or full compatibility claim. Historical deferred-error lowering remains required for the complete parser.
+The compiler does not yet implement numeric variables, general expressions, numerical functions, arrays, loops, IF/ON, DATA, general strings or BASIC file channels. Unsupported constructs in the retained logical program diagnose the incomplete slice. This is an implementation milestone of the approved language, not a reduced replacement dialect or full compatibility claim. Historical deferred-error lowering remains required for the complete parser.
 
 ## Native build and reproduction
 
@@ -98,3 +98,7 @@ see native-control.md. Nested calls use checked7-byte linked frames outside
 the CPU stack. RETURN validates syntax before frame lookup, and GOSUB reserves
 a frame before deferred target faults. Full FOR/FN/dynamic allocator and
 general error-recovery gates remain open. HELLO is unchanged by this module.
+
+Literal-backed scalar string variables are now compiled natively; see
+native-string-scalars.md for exact supported forms, binding, namespace rules
+and measured capacities. Dynamic strings/arrays/functions/GC remain open.

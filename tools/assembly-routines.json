@@ -44,7 +44,8 @@
     "SLICE",
     "ERROR",
     "FINISH",
-    "REPORTMP"
+    "REPORTMP",
+    "TIMEERR"
   ],
   "src/data.asm": [],
   "src/runtime/console.asm": [
@@ -159,5 +160,18 @@
   ],
   "test/programs/symrun.asm": [
     "MAIN"
+  ],
+  "src/binding.asm": [
+    "STINIT",
+    "VCELL",
+    "VCELLS"
+  ],
+  "src/strcomp.asm": [
+    "QLIT",
+    "TRYLET",
+    "VBOUND",
+    "VPRINT",
+    "GENCOPY",
+    "GENSTORE"
   ]
 }

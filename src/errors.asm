@@ -86,6 +86,17 @@ SLICE:
 
   ld de,SLICEMSG
 
+  jp ERROR       ; incomplete slice
+
+; Refuse selected unsupported timer
+; identity TI$ even under longer names.
+; DE changes; ERROR handles owned files
+; file cleanup and status1, no return.
+
+TIMEERR:
+  ld de,TIMEMSG
+  jp ERROR
+
 ; Terminate with the primary
 ; dollar-ended message at DE. Close
 ; owned source and temporary handles,

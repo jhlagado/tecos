@@ -195,6 +195,7 @@ ENDIMAGE:
   call EMIT
   ld de,RT_EXIT
   call WORDOUT
+  call VCELLS    ; append scalar cells
   ld hl,(POS)    ; next output address
 
 ; footer from size scan
