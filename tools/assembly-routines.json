@@ -108,5 +108,18 @@
   "src/transfer.asm": [
     "TRYGOTO",
     "TRYREM"
+  ],
+  "src/runtime/control.asm": [
+    "CTINIT",
+    "GSUBPUSH",
+    "RRETURN",
+    "CSPAN",
+    "CLINK",
+    "CRANGE"
+  ],
+  "test/programs/ctrun.asm": [
+    "MAIN",
+    "CTERROR",
+    "RT_FAIL"
   ]
 }
