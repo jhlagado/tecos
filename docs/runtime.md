@@ -1,5 +1,7 @@
 # Runtime and emitted-code ABI proposal v1
 
+> Approved under BZ-14; see [approval.md](approval.md). The selected package supersedes historical pending-approval labels and alternative recommendations below. Estimates and unexecuted qualification remain explicitly unmeasured.
+
 > Selected representation: owner-approved f32 (BZ-12). [numeric-contract.md](numeric-contract.md) defines its arithmetic/adapters and explicitly pending numerical-profile choices. All layouts below use four-byte values; no historical f32 ABI remains normative.
 
 No Z80 compiler/runtime body is authorised. This contract defines the intended interfaces; byte/cycle budgets remain model allocations until a build measures them.

@@ -1,5 +1,7 @@
 # Language contract proposal v1
 
+> Approved under BZ-14; see [approval.md](approval.md). The selected package supersedes historical pending-approval labels and alternative recommendations below. Estimates and unexecuted qualification remain explicitly unmeasured.
+
 > Numerical baseline: BZ-12 approves finite f32 (8 exponent/24 significant bits). [numeric-contract.md](numeric-contract.md) overrides historical numerical representation and lists explicit pending profile exceptions. Historical control, string and error semantics remain controlling.
 
 Status: BZ1 approval candidate. BZ-2–BZ-4 remain authoritative. Every exception below needs approval; recognition of all tokens is not full compatibility.

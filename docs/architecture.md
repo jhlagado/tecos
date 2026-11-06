@@ -1,5 +1,7 @@
 # Native compiler architecture comparison
 
+> Approved under BZ-14; see [approval.md](approval.md). The selected package supersedes historical pending-approval labels and alternative recommendations below. Estimates and unexecuted qualification remain explicitly unmeasured.
+
 > Finite f32 representation is owner-approved (BZ-12); runtime.md and numeric-contract.md define the reconciled ABI and explicit pending profile choices.
 
 Recommendation pending approval: three source scans with deterministic size and emission passes, direct absolute Z80 output, no relocation bitmap. This is a native compiler design. Host script tools/model.mjs prices data structures/I/O; it is not a cross-compiler or a runtime implementation.

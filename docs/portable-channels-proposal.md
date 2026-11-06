@@ -1,5 +1,7 @@
 # D2 portable sequential channels — owner-approval contract
 
+> Approved under BZ-14; see [approval.md](approval.md). The selected package supersedes historical pending-approval labels and alternative recommendations below. Estimates and unexecuted qualification remain explicitly unmeasured.
+
 This is a concrete external-interface proposal, not an established C64 hardware behaviour or an approved Baza decision. If selected, it replaces D1 rejection fixtures for the supported forms. It adds no new BASIC keyword. Source evidence and alternatives/costs are in source-and-device-alternatives.md.
 
 ## OPEN and channel identity

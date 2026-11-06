@@ -1,5 +1,7 @@
 # Qualification and implementation boundary
 
+> Approved under BZ-14; see [approval.md](approval.md). The selected package supersedes historical pending-approval labels and alternative recommendations below. Estimates and unexecuted qualification remain explicitly unmeasured.
+
 BZ1 supplies contracts, executable case inputs, reproducible capacity models and design checks. User approval of architecture and gates is required before compiler implementation. Formal BZ1 closure additionally requires baseline/separation qualification and resolved independent review findings. Product checks do not assert BASIC compatibility.
 
 ## Future native harness contract
