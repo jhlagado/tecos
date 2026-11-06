@@ -49,13 +49,12 @@
     "token": "FOR",
     "kind": "positive",
     "source": "10 FOR I=2 TO 1:PRINT I:NEXT\n",
-    "expected": "prints numeric 2 once",
-    "observation": "contract",
+    "expected": "source-derived bytes 2032200d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "prints numeric 2 once"
+      "phase": "runtime",
+      "stdoutHex": "2032200d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -138,13 +137,12 @@
     "token": "DATA",
     "kind": "positive",
     "source": "10 DATA \"A,B\",2:READ A$,B:PRINT A$;B\n",
-    "expected": "string A,B then numeric 2",
-    "observation": "contract",
+    "expected": "source-derived bytes 412c422032200d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "string A,B then numeric 2"
+      "phase": "runtime",
+      "stdoutHex": "412c422032200d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -168,13 +166,12 @@
     "token": "DATA",
     "kind": "boundary",
     "source": "10 DATA :READ A$:PRINT LEN(A$)\n",
-    "expected": "historical empty DATA field observation required",
-    "observation": "historical-oracle-required",
+    "expected": "source-derived bytes 2030200d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "historical empty DATA field observation required"
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -1509,13 +1506,12 @@
     "token": "GET",
     "kind": "positive",
     "source": "10 GET A$:PRINT LEN(A$)\n",
-    "expected": "no key supplied; prints numeric 0",
-    "observation": "contract",
+    "expected": "source-derived bytes 2030200d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "no key supplied; prints numeric 0"
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a"
     },
     "oracleStatus": "not-qualified",
     "keyboard": {
@@ -1547,13 +1543,12 @@
     "token": "GET",
     "kind": "boundary",
     "source": "10 GET A$:PRINT ASC(A$)\n",
-    "expected": "key A supplied; prints numeric 65",
-    "observation": "contract",
+    "expected": "source-derived bytes 203635200d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "key A supplied; prints numeric 65"
+      "phase": "runtime",
+      "stdoutHex": "203635200d0a"
     },
     "oracleStatus": "not-qualified",
     "keyboard": {
@@ -1871,13 +1866,12 @@
     "token": "STEP",
     "kind": "positive",
     "source": "10 FOR I=2 TO 1 STEP -1:PRINT I:NEXT\n",
-    "expected": "prints numeric 2 then 1",
-    "observation": "contract",
+    "expected": "source-derived bytes 2032200d0a2031200d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "prints numeric 2 then 1"
+      "phase": "runtime",
+      "stdoutHex": "2032200d0a2031200d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -1945,13 +1939,12 @@
     "token": "+",
     "kind": "boundary",
     "source": "10 PRINT \"A\"+\"B\"\n",
-    "expected": "string AB",
-    "observation": "contract",
+    "expected": "source-derived bytes 41420d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "string AB"
+      "phase": "runtime",
+      "stdoutHex": "41420d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -2119,13 +2112,12 @@
     "token": "^",
     "kind": "boundary",
     "source": "10 PRINT 0^0\n",
-    "expected": "historical power result required",
-    "observation": "historical-oracle-required",
+    "expected": "source-derived bytes 2031200d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "historical power result required"
+      "phase": "runtime",
+      "stdoutHex": "2031200d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -2524,12 +2516,16 @@
     "kind": "positive",
     "source": "10 PRINT FRE(0)\n",
     "expected": "signed available heap count after GC",
-    "observation": "historical-oracle-required",
+    "observation": "target-state-predicate-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "signed available heap count after GC"
+      "phase": "runtime",
+      "predicate": "printed-float-equals-signed16-postgc-free-byte-count",
+      "observe": [
+        "heapLow",
+        "stringHigh",
+        "printedValue"
+      ]
     },
     "oracleStatus": "not-qualified"
   },
@@ -2554,12 +2550,16 @@
     "kind": "boundary",
     "source": "10 PRINT FRE(\"\")\n",
     "expected": "signed available heap count after GC",
-    "observation": "historical-oracle-required",
+    "observation": "target-state-predicate-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "signed available heap count after GC"
+      "phase": "runtime",
+      "predicate": "printed-float-equals-signed16-postgc-free-byte-count",
+      "observe": [
+        "heapLow",
+        "stringHigh",
+        "printedValue"
+      ]
     },
     "oracleStatus": "not-qualified"
   },
@@ -2686,12 +2686,15 @@
     "kind": "boundary",
     "source": "10 PRINT RND(0)\n",
     "expected": "value >=0 and <1; target entropy",
-    "observation": "historical-oracle-required",
+    "observation": "approved-mapping-required",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "value >=0 and <1; target entropy"
+      "phase": "runtime",
+      "predicate": "stored-rng-f40-is-nonnegative-and-less-than-one",
+      "observe": [
+        "RNG_STATE"
+      ],
+      "entropy": "target-dependent"
     },
     "oracleStatus": "not-qualified"
   },
@@ -2965,12 +2968,15 @@
     "kind": "positive",
     "source": "10 PRINT PEEK(65535)\n",
     "expected": "visible ROM byte, 0..255",
-    "observation": "contract",
+    "observation": "target-state-predicate-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "visible ROM byte, 0..255"
+      "phase": "runtime",
+      "predicate": "printed-integer-equals-startup-visible-memory-byte-at-65535",
+      "observe": [
+        "memory[65535]",
+        "printedValue"
+      ]
     },
     "oracleStatus": "not-qualified"
   },
@@ -3052,13 +3058,12 @@
     "token": "STR$",
     "kind": "positive",
     "source": "10 PRINT STR$(1)\n",
-    "expected": "string space then 1",
-    "observation": "historical-oracle-required",
+    "expected": "source-derived bytes 20310d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "string space then 1"
+      "phase": "runtime",
+      "stdoutHex": "20310d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -3082,13 +3087,12 @@
     "token": "STR$",
     "kind": "boundary",
     "source": "10 PRINT STR$(0)\n",
-    "expected": "string space then 0",
-    "observation": "historical-oracle-required",
+    "expected": "source-derived bytes 20300d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "string space then 0"
+      "phase": "runtime",
+      "stdoutHex": "20300d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -3184,13 +3188,12 @@
     "token": "CHR$",
     "kind": "positive",
     "source": "10 PRINT CHR$(65)\n",
-    "expected": "string A",
-    "observation": "contract",
+    "expected": "source-derived bytes 410d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "string A"
+      "phase": "runtime",
+      "stdoutHex": "410d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -3214,13 +3217,12 @@
     "token": "CHR$",
     "kind": "boundary",
     "source": "10 PRINT CHR$(0)\n",
-    "expected": "one byte zero then CRLF",
-    "observation": "contract",
+    "expected": "source-derived bytes 000d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "one byte zero then CRLF"
+      "phase": "runtime",
+      "stdoutHex": "000d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -3229,13 +3231,12 @@
     "token": "LEFT$",
     "kind": "positive",
     "source": "10 PRINT LEFT$(\"ABC\",2)\n",
-    "expected": "string AB",
-    "observation": "contract",
+    "expected": "source-derived bytes 41420d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "string AB"
+      "phase": "runtime",
+      "stdoutHex": "41420d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -3259,13 +3260,12 @@
     "token": "LEFT$",
     "kind": "boundary",
     "source": "10 PRINT LEFT$(\"ABC\",0)\n",
-    "expected": "empty string CRLF",
-    "observation": "contract",
+    "expected": "source-derived bytes 0d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "empty string CRLF"
+      "phase": "runtime",
+      "stdoutHex": "0d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -3274,13 +3274,12 @@
     "token": "RIGHT$",
     "kind": "positive",
     "source": "10 PRINT RIGHT$(\"ABC\",2)\n",
-    "expected": "string BC",
-    "observation": "contract",
+    "expected": "source-derived bytes 42430d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "string BC"
+      "phase": "runtime",
+      "stdoutHex": "42430d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -3304,13 +3303,12 @@
     "token": "RIGHT$",
     "kind": "boundary",
     "source": "10 PRINT RIGHT$(\"ABC\",0)\n",
-    "expected": "empty string CRLF",
-    "observation": "contract",
+    "expected": "source-derived bytes 0d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "empty string CRLF"
+      "phase": "runtime",
+      "stdoutHex": "0d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -3319,13 +3317,12 @@
     "token": "MID$",
     "kind": "positive",
     "source": "10 PRINT MID$(\"ABC\",2,1)\n",
-    "expected": "string B",
-    "observation": "contract",
+    "expected": "source-derived bytes 420d0a",
+    "observation": "source-derived-unqualified",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "string B"
+      "phase": "runtime",
+      "stdoutHex": "420d0a"
     },
     "oracleStatus": "not-qualified"
   },
@@ -3808,5 +3805,94 @@
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
     "observation": "source-backed-contract"
+  },
+  {
+    "id": "PARTIAL-PRINT-SYNTAX",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 PRINT \"A\"; )\n",
+    "expected": "A byte before runtime SYNTAX at10; diagnostic follows prefix",
+    "assert": {
+      "phase": "runtime",
+      "stdoutPrefixHex": "41",
+      "error": "SYNTAX",
+      "line": 10
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-contract"
+  },
+  {
+    "id": "D2-SEQUENTIAL",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 OPEN1,8,1,\"T.DAT,S,W\":PRINT#1,\"A\":CLOSE1\n20 OPEN1,8,0,\"T.DAT,S,R\":GET#1,A$:PRINT A$:CLOSE1\n",
+    "expected": "{'phase': 'runtime', 'stdoutHex': '410d0a', 'files': {'T.DAT': {'prefixHex': '410d0a1a', 'remainingRecordPaddingHex': '1a'}}}",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "410d0a",
+      "files": {
+        "T.DAT": {
+          "prefixHex": "410d0a1a",
+          "remainingRecordPaddingHex": "1a"
+        }
+      }
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "owner-proposed-portability-contract",
+    "profile": "D2-only; owner approval pending"
+  },
+  {
+    "id": "D2-DUPLICATE",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 OPEN1,3:OPEN1,3\n",
+    "expected": "{'phase': 'runtime', 'error': 'FILE OPEN', 'line': 10}",
+    "assert": {
+      "phase": "runtime",
+      "error": "FILE OPEN",
+      "line": 10
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "owner-proposed-portability-contract",
+    "profile": "D2-only; owner approval pending"
+  },
+  {
+    "id": "D2-EOF",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 OPEN1,8,0,\"EMPTY.DAT,S,R\":GET#1,A$:PRINT LEN(A$);ST:CLOSE1\n",
+    "expected": "{'phase': 'runtime', 'stdoutHex': '203020203634200d0a', 'requiresFiles': {'EMPTY.DAT': {'prefixHex': '1a'}}}",
+    "assert": {
+      "phase": "runtime",
+      "stdoutHex": "203020203634200d0a",
+      "requiresFiles": {
+        "EMPTY.DAT": {
+          "prefixHex": "1a"
+        }
+      }
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "owner-proposed-portability-contract",
+    "profile": "D2-only; owner approval pending"
+  },
+  {
+    "id": "D2-DEFAULT-SECONDARY",
+    "token": "form",
+    "kind": "adversarial",
+    "source": "10 OPEN1,8\n",
+    "expected": "omitted disk secondary255:ILLEGAL QUANTITY before missing filename",
+    "assert": {
+      "phase": "runtime",
+      "error": "ILLEGAL QUANTITY",
+      "line": 10
+    },
+    "status": "unexecuted",
+    "oracleStatus": "not-qualified",
+    "observation": "source-backed-owner-portability-proposal",
+    "profile": "D2-only; owner approval pending"
   }
 ]

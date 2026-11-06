@@ -17,3 +17,5 @@ Small cases in test/cases.json are inputs for this harness. `oracle` expectation
 5. Reproducibility: two clean builds at identical pins produce byte-identical executable/runtime, full TEC-OS suite exits 0, official Origo separation check exits 0. No build currently exists.
 
 Do not mark any native gate passed until a deliberately faulty implementation/trace demonstrates its fail path. Mutation target for future regeneration case sets is Origo's 95% of non-equivalent mutants; no mutation score is claimed by the structural JSON tests. No scheduled jobs or releases are authorised here.
+
+Supplement: source-backed dynamic error cases now preserve unreachable errors, loop-entry state and output prefixes before SYNTAX. Numeric storage-model assertions are not historical oracle results. Source-derived byte/predicate expectations are fully specified where justified; remaining qualification-phase cases await exact historical observations. All cases remain oracleStatus=not-qualified until executed independently. Prior D1 file rejection cases are conditional fixtures, not approval of reduced compatibility.
