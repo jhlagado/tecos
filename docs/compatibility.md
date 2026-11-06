@@ -8,7 +8,7 @@ Approval candidate; all native cases unexecuted. Exact spellings/order checked a
 | `FOR` | 81 | supported-proposal | T81-positive / T81-negative / T81-boundary |
 | `NEXT` | 82 | supported-proposal | T82-positive / T82-negative / T82-boundary |
 | `DATA` | 83 | supported-proposal | T83-positive / T83-negative / T83-boundary |
-| `INPUT#` | 84 | unsupported-platform | T84-positive / T84-negative / T84-boundary |
+| `INPUT#` | 84 | supported-proposal (D2 pending) | T84-positive / T84-negative / T84-boundary |
 | `INPUT` | 85 | supported-proposal | T85-positive / T85-negative / T85-boundary |
 | `DIM` | 86 | supported-proposal | T86-positive / T86-negative / T86-boundary |
 | `READ` | 87 | supported-proposal | T87-positive / T87-negative / T87-boundary |
@@ -28,15 +28,15 @@ Approval candidate; all native cases unexecuted. Exact spellings/order checked a
 | `VERIFY` | 95 | unsupported-platform | T95-positive / T95-negative / T95-boundary |
 | `DEF` | 96 | supported-proposal | T96-positive / T96-negative / T96-boundary |
 | `POKE` | 97 | supported-proposal | T97-positive / T97-negative / T97-boundary |
-| `PRINT#` | 98 | unsupported-platform | T98-positive / T98-negative / T98-boundary |
+| `PRINT#` | 98 | supported-proposal (D2 pending) | T98-positive / T98-negative / T98-boundary |
 | `PRINT` | 99 | supported-proposal | T99-positive / T99-negative / T99-boundary |
 | `CONT` | 9A | unsupported-interactive | T9A-positive / T9A-negative / T9A-boundary |
 | `LIST` | 9B | unsupported-interactive | T9B-positive / T9B-negative / T9B-boundary |
 | `CLR` | 9C | supported-proposal | T9C-positive / T9C-negative / T9C-boundary |
-| `CMD` | 9D | unsupported-platform | T9D-positive / T9D-negative / T9D-boundary |
+| `CMD` | 9D | supported-proposal (D2 pending) | T9D-positive / T9D-negative / T9D-boundary |
 | `SYS` | 9E | unsupported-platform | T9E-positive / T9E-negative / T9E-boundary |
-| `OPEN` | 9F | unsupported-platform | T9F-positive / T9F-negative / T9F-boundary |
-| `CLOSE` | A0 | unsupported-platform | TA0-positive / TA0-negative / TA0-boundary |
+| `OPEN` | 9F | supported-proposal (D2 pending) | T9F-positive / T9F-negative / T9F-boundary |
+| `CLOSE` | A0 | supported-proposal (D2 pending) | TA0-positive / TA0-negative / TA0-boundary |
 | `GET` | A1 | supported-proposal | TA1-positive / TA1-negative / TA1-boundary |
 | `NEW` | A2 | unsupported-interactive | TA2-positive / TA2-negative / TA2-boundary |
 | `TAB(` | A3 | supported-proposal | TA3-positive / TA3-negative / TA3-boundary |

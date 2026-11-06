@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {canonical,parseDecimal,format,number,signed16,unsigned,binary,random} from '../tools/numeric-reference.mjs';
+import {canonical,parseDecimal,format,number,signed16,unsigned,binary,random,numericField} from '../tools/numeric-reference.mjs';
 let checks=0;const eq=(a,b)=>{assert.deepEqual(a,b);checks++;};const err=(f,code)=>{assert.throws(f,e=>e.code===code);checks++;};
 eq(parseDecimal('1'),0x3f800000);eq(parseDecimal('1.000000059604644775390625'),0x3f800000);eq(parseDecimal('1.000000059604644775390626'),0x3f800001);eq(parseDecimal('16777217'),0x4b800000);eq(parseDecimal('1E+'),0x3f800000);eq(number(parseDecimal('1 2',{prefix:true})),12);eq(number(parseDecimal('1e2',{prefix:true})),1);eq(parseDecimal('X',{prefix:true}),0);err(()=>parseDecimal('12X'),'SYNTAX');err(()=>parseDecimal('1E1000'),'OVERFLOW');eq(parseDecimal('1E-1000'),0);eq(canonical(0x00000001),0);eq(canonical(0x80000000),0);err(()=>canonical(0x7f800000),'ILLEGAL QUANTITY');
 eq(signed16(parseDecimal('-1.2')),-2);eq(signed16(parseDecimal('32767.9')),32767);err(()=>signed16(parseDecimal('-32768.5')),'ILLEGAL QUANTITY');err(()=>unsigned(parseDecimal('-.1'),255),'ILLEGAL QUANTITY');eq(unsigned(parseDecimal('255.9'),255),255);
@@ -8,4 +8,5 @@ for(const x of ['', '+', '.', '-.', 'E2', '+E-2', '   '])eq(parseDecimal(x),0);
 eq(number(parseDecimal('- 1.2',{prefix:true})),number(parseDecimal('-1.2')));
 eq(binary('add',parseDecimal('16777216'),parseDecimal('1')),parseDecimal('16777216'));err(()=>binary('div',parseDecimal('1'),0),'DIVISION BY ZERO');
 const first=random(0x5a4a1234,parseDecimal('-1'));eq(first,random(123,parseDecimal('-1')));assert.ok(number(first.bits)>=0&&number(first.bits)<1);checks++;eq(random(first.state,parseDecimal('1')),random(first.state,parseDecimal('1')));eq(random(first.state,0,42),random(first.state,0,42));
+eq(numericField('X'),{bits:0,trailingJunk:true});eq(numericField('12X'),{bits:parseDecimal('12'),trailingJunk:true});eq(numericField('E2'),{bits:0,trailingJunk:false});
 console.log(JSON.stringify({check:'f32-BASIC-contract-reference',assertions:checks,result:'pass',nativeBazaExecutions:0}));

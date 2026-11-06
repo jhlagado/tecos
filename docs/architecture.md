@@ -1,6 +1,6 @@
 # Native compiler architecture comparison
 
-> Numerical-design update: the owner explicitly permits revising exponent/mantissa choices. [f32-suitability.md](f32-suitability.md) now leads with the tested compact f32 candidate and explicit BASIC adaptations. Existing f40 layouts/rounding/formatting below remain the historical-compatibility alternative, not a frozen implementation choice. The complete selected numerical ABI and observable formatting contract must be reconciled before BZ2 bodies or gates use it.
+> Finite f32 representation is owner-approved (BZ-12); runtime.md and numeric-contract.md define the reconciled ABI and explicit pending profile choices.
 
 Recommendation pending approval: three source scans with deterministic size and emission passes, direct absolute Z80 output, no relocation bitmap. This is a native compiler design. Host script tools/model.mjs prices data structures/I/O; it is not a cross-compiler or a runtime implementation.
 

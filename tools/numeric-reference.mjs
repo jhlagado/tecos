@@ -30,3 +30,7 @@ export function format(bits){const {n,d}=ratio(bits);if(n===0n)return ' 0';const
  return (n<0n?'-':' ')+text;
 }
 export function random(state,arg,refresh=0){arg=canonical(arg);const x=number(arg);if(x<0){state=((arg&0x7fffffff)^0xa5a5a5a5)>>>0;if(!state)state=1;}else if(x===0){state=(state^((refresh&255)<<24))>>>0;if(!state)state=1;}state^=state<<13;state^=state>>>17;state^=state<<5;state>>>=0;return {state,bits:rounded(BigInt(state>>>8),1n<<24n)};}
+
+// Conversion precedes delimiter validation in INPUT/READ. Caller stores bits
+// (including type/range conversion) before acting on trailingJunk.
+export function numericField(text){const bits=parseDecimal(text,{prefix:true});let trailingJunk=false;try{parseDecimal(text);}catch(e){if(e.code!=='SYNTAX')throw e;trailingJunk=true;}return {bits,trailingJunk};}

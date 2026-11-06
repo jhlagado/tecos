@@ -10,12 +10,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Stops execution immediately; no continuation of the colon tail.",
+    "proposedBazaBehaviour": "Stops execution immediately; no continuation of the colon tail. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -29,12 +29,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code3.s:for; basic/code8.s:next; basic/token2.s:fndfor",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Floating scalar start assigned; limit/step evaluated once; body executes at least once; runtime frame controls NEXT, including zero step and reentry.",
+    "proposedBazaBehaviour": "Floating scalar start assigned; limit/step evaluated once; body executes at least once; runtime frame controls NEXT, including zero step and reentry. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -48,12 +48,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code3.s:for; basic/code8.s:next; basic/token2.s:fndfor",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Increment active loop then compare sign-sensitive limit; named search discards intervening FOR frames within GOSUB scope; comma list processed left to right.",
+    "proposedBazaBehaviour": "Increment active loop then compare sign-sensitive limit; named search discards intervening FOR frames within GOSUB scope; comma list processed left to right. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -67,18 +67,18 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code7.s:read/inloop/get/inputn; basic/code8.s:datbk1; basic/code6.s:print",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Declarative quote-aware fields scanned in program order regardless of executable reachability; fields converted only when READ reaches them.",
+    "proposedBazaBehaviour": "Declarative quote-aware fields scanned in program order regardless of executable reachability; fields converted only when READ reaches them. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
     "token": "INPUT#",
     "code": "84",
-    "status": "unsupported-platform",
+    "status": "supported-proposal",
     "cases": [
       "T84-positive",
       "T84-negative",
@@ -86,13 +86,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code7.s:read/inloop/get/inputn; basic/code8.s:datbk1; basic/code6.s:print",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
-    "compatibilityClassification": "pending-owner-exception",
+    "referenceBehaviour": "Reads typed comma-separated fields from logical file; channel errors differ from console REDO; requires platform device mapping.",
+    "proposedBazaBehaviour": "Proposed D2 sequential-channel mapping, not blanket rejection: docs/portable-channels-proposal.md defines modes, names, status, EOF and publication.",
+    "compatibilityClassification": "owner-pending-portable-channel-mapping",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed",
-      "Owner approval of scope/platform mapping"
+      "Approve D2 portable channels versus prior D1 rejection"
     ]
   },
   {
@@ -106,12 +105,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code7.s:read/inloop/get/inputn; basic/code8.s:datbk1; basic/code6.s:print",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Optional quoted prompt; ordered target resolution and field assignment; invalid numeric prefix stored before delimiter check/retry; missing fields continue, extra fields warn.",
+    "proposedBazaBehaviour": "Optional quoted prompt; ordered target resolution and field assignment; invalid numeric prefix stored before delimiter check/retry; missing fields continue, extra fields warn. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -125,12 +124,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code11.s:dim/ptrget; basic/code12.s:isary; basic/code13.s:fre; basic/code2.s:clear",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Runtime inclusive zero-based upper bounds; first allocation fixes rank; implicit bound10 on first subscript use; repeated allocation REDIM'D ARRAY.",
+    "proposedBazaBehaviour": "Runtime inclusive zero-based upper bounds; first allocation fixes rank; implicit bound10 on first subscript use; repeated allocation REDIM'D ARRAY. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -144,12 +143,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code7.s:read/inloop/get/inputn; basic/code8.s:datbk1; basic/code6.s:print",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Single DATA cursor across lines; numeric prefix assignment precedes delimiter check; malformed field attributes SYNTAX to DATA line; exhaustion OUT OF DATA.",
+    "proposedBazaBehaviour": "Single DATA cursor across lines; numeric prefix assignment precedes delimiter check; malformed field attributes SYNTAX to DATA line; exhaustion OUT OF DATA. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -163,12 +162,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code11.s:dim/ptrget; basic/code12.s:isary; basic/code13.s:fre; basic/code2.s:clear",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Optional assignment keyword; target/subscripts resolved in reference order, typed storage; numeric/string mismatch errors.",
+    "proposedBazaBehaviour": "Optional assignment keyword; target/subscripts resolved in reference order, typed storage; numeric/string mismatch errors. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -182,12 +181,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Historical decimal target scanner, absent digits denote0; transfer searches existing line; missing target errors only when executed.",
+    "proposedBazaBehaviour": "Historical decimal target scanner, absent digits denote0; transfer searches existing line; missing target errors only when executed. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -201,7 +200,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Interpreter command clears state and starts program, optionally at a line; requires executable-program restart machinery.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
@@ -221,12 +220,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Numeric truth; THEN line or statement list and IF...GOTO; false skips entire remaining line including colons; no ELSE.",
+    "proposedBazaBehaviour": "Numeric truth; THEN line or statement list and IF...GOTO; false skips entire remaining line including colons; no ELSE. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -240,12 +239,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Reset DATA cursor to first DATA field; V2 has no line argument.",
+    "proposedBazaBehaviour": "Reset DATA cursor to first DATA field; V2 has no line argument. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -259,12 +258,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Push following native-equivalent statement/line continuation, transfer with historical target scanner; forward/missing lines resolved on selected transfer.",
+    "proposedBazaBehaviour": "Push following native-equivalent statement/line continuation, transfer with historical target scanner; forward/missing lines resolved on selected transfer. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -278,12 +277,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Discard FOR frames above nearest GOSUB and resume continuation; no frame RETURN WITHOUT GOSUB.",
+    "proposedBazaBehaviour": "Discard FOR frames above nearest GOSUB and resume continuation; no frame RETURN WITHOUT GOSUB. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -297,12 +296,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Consumes remainder of line, including colons/quotes; no evaluation.",
+    "proposedBazaBehaviour": "Consumes remainder of line, including colons/quotes; no evaluation. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -316,12 +315,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Terminates execution and reports BREAK IN line; interpreter ordinarily retains continuation state.",
+    "proposedBazaBehaviour": "Terminates execution and reports BREAK IN line; interpreter ordinarily retains continuation state. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -335,12 +334,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Byte-range selector; GOTO/GOSUB list indexed1-based;0/beyond list fall through without touching unselected targets.",
+    "proposedBazaBehaviour": "Byte-range selector; GOTO/GOSUB list indexed1-based;0/beyond list fall through without touching unselected targets. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -354,7 +353,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Poll memory until ((PEEK(address) XOR optional-mask) AND mask) is nonzero; tied to machine memory, can wait forever.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
@@ -374,7 +373,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Loads a device program image, potentially replacing interpreter program and changing execution; device/PRG representation dependent.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
@@ -394,7 +393,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Writes tokenized interpreter program to device; not arbitrary sequential text file output.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
@@ -414,7 +413,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Compares device program bytes to interpreter program; device/PRG representation dependent.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
@@ -434,12 +433,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code13.s:def; basic/code14.s:deffin",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "DEF FN activates a numeric one-parameter expression when executed; no forward activation merely from declaration presence.",
+    "proposedBazaBehaviour": "DEF FN activates a numeric one-parameter expression when executed; no forward activation merely from declaration presence. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -453,18 +452,18 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Convert address/value with range checks and write one CPU-visible byte; hardware/ROM effects belong to platform.",
+    "proposedBazaBehaviour": "Convert address/value with range checks and write one CPU-visible byte; hardware/ROM effects belong to platform. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
     "token": "PRINT#",
     "code": "98",
-    "status": "unsupported-platform",
+    "status": "supported-proposal",
     "cases": [
       "T98-positive",
       "T98-negative",
@@ -472,13 +471,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code7.s:read/inloop/get/inputn; basic/code8.s:datbk1; basic/code6.s:print",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
-    "compatibilityClassification": "pending-owner-exception",
+    "referenceBehaviour": "PRINT formatting to logical channel; device output/control differs from screen and error routing.",
+    "proposedBazaBehaviour": "Proposed D2 sequential-channel mapping, not blanket rejection: docs/portable-channels-proposal.md defines modes, names, status, EOF and publication.",
+    "compatibilityClassification": "owner-pending-portable-channel-mapping",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed",
-      "Owner approval of scope/platform mapping"
+      "Approve D2 portable channels versus prior D1 rejection"
     ]
   },
   {
@@ -492,12 +490,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code6.s:print/taber; basic/code13.s:pos",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Ordered item evaluation; semicolon suppresses spacing/newline, comma zones; numeric leading sign/trailing space; trailing separator suppresses newline.",
+    "proposedBazaBehaviour": "Ordered item evaluation; semicolon suppresses spacing/newline, comma zones; numeric leading sign/trailing space; trailing separator suppresses newline. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -511,7 +509,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Resume stopped interpreter state if still valid; compiler environment has no interactive continuation.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
@@ -531,7 +529,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Render tokenized interpreter program as readable lines; requires source/token program retention.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
@@ -551,18 +549,18 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code11.s:dim/ptrget; basic/code12.s:isary; basic/code13.s:fre; basic/code2.s:clear",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Clear variables/arrays/strings and control/DATA state while continuing following statement.",
+    "proposedBazaBehaviour": "Clear variables/arrays/strings and control/DATA state while continuing following statement. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
     "token": "CMD",
     "code": "9D",
-    "status": "unsupported-platform",
+    "status": "supported-proposal",
     "cases": [
       "T9D-positive",
       "T9D-negative",
@@ -570,13 +568,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
-    "compatibilityClassification": "pending-owner-exception",
+    "referenceBehaviour": "Select output logical file and optionally print; redirection remains until historical channel-reset operations.",
+    "proposedBazaBehaviour": "Proposed D2 sequential-channel mapping, not blanket rejection: docs/portable-channels-proposal.md defines modes, names, status, EOF and publication.",
+    "compatibilityClassification": "owner-pending-portable-channel-mapping",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed",
-      "Owner approval of scope/platform mapping"
+      "Approve D2 portable channels versus prior D1 rejection"
     ]
   },
   {
@@ -590,7 +587,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Calls a machine-language CPU address using target machine conventions, not portable BASIC semantics.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
@@ -602,7 +599,7 @@
   {
     "token": "OPEN",
     "code": "9F",
-    "status": "unsupported-platform",
+    "status": "supported-proposal",
     "cases": [
       "T9F-positive",
       "T9F-negative",
@@ -610,19 +607,18 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
-    "compatibilityClassification": "pending-owner-exception",
+    "referenceBehaviour": "Evaluate logical/device/secondary/name; reserve channel; defaults/device firmware determine actual file behavior.",
+    "proposedBazaBehaviour": "Proposed D2 sequential-channel mapping, not blanket rejection: docs/portable-channels-proposal.md defines modes, names, status, EOF and publication.",
+    "compatibilityClassification": "owner-pending-portable-channel-mapping",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed",
-      "Owner approval of scope/platform mapping"
+      "Approve D2 portable channels versus prior D1 rejection"
     ]
   },
   {
     "token": "CLOSE",
     "code": "A0",
-    "status": "unsupported-platform",
+    "status": "supported-proposal",
     "cases": [
       "TA0-positive",
       "TA0-negative",
@@ -630,13 +626,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
-    "compatibilityClassification": "pending-owner-exception",
+    "referenceBehaviour": "Close logical file and release channel; device flushing/error behavior observable.",
+    "proposedBazaBehaviour": "Proposed D2 sequential-channel mapping, not blanket rejection: docs/portable-channels-proposal.md defines modes, names, status, EOF and publication.",
+    "compatibilityClassification": "owner-pending-portable-channel-mapping",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed",
-      "Owner approval of scope/platform mapping"
+      "Approve D2 portable channels versus prior D1 rejection"
     ]
   },
   {
@@ -650,12 +645,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code7.s:read/inloop/get/inputn; basic/code8.s:datbk1; basic/code6.s:print",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Read one available key without waiting; empty string/no-key or numeric single-character conversion; # variant reads file byte.",
+    "proposedBazaBehaviour": "Read one available key without waiting; empty string/no-key or numeric single-character conversion; # variant reads file byte. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -669,7 +664,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Delete interpreter program and variables; editor command, not ordinary program-data clearing.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
@@ -689,12 +684,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code6.s:print/taber; basic/code13.s:pos",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Convert byte target; read current screen column; emit target-current spaces only if target>=current; no backward movement/newline.",
+    "proposedBazaBehaviour": "Convert byte target; read current screen column; emit target-current spaces only if target>=current; no backward movement/newline. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -708,12 +703,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code3.s:for; basic/code8.s:next; basic/token2.s:fndfor",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "FOR limit delimiter; expression evaluated once when FOR executes.",
+    "proposedBazaBehaviour": "FOR limit delimiter; expression evaluated once when FOR executes. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -727,12 +722,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code13.s:def; basic/code14.s:deffin",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Call active DEF FN; temporarily bind formal scalar, evaluate expression with other variables current, restore prior value; undefined function errors.",
+    "proposedBazaBehaviour": "Call active DEF FN; temporarily bind formal scalar, evaluate expression with other variables current, restore prior value; undefined function errors. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -746,12 +741,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code6.s:print/taber; basic/code13.s:pos",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Convert byte count, emit that many spaces/cursor-right operations according to selected channel.",
+    "proposedBazaBehaviour": "Convert byte count, emit that many spaces/cursor-right operations according to selected channel. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -765,12 +760,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "IF delimiter; following line number transfers, otherwise statement list; false branch skips rest of physical line.",
+    "proposedBazaBehaviour": "IF delimiter; following line number transfers, otherwise statement list; false branch skips rest of physical line. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -784,12 +779,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Eager signed16 complement after historical integer flooring/range conversion; numeric result.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -803,12 +798,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code3.s:for; basic/code8.s:next; basic/token2.s:fndfor",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "FOR step delimiter; evaluates once, defaults1; zero allowed.",
+    "proposedBazaBehaviour": "FOR step delimiter; evaluates once, defaults1; zero allowed. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -822,12 +817,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Numeric addition or string concatenation with matching types; string result limited255bytes; no mixed coercion.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -841,12 +836,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Unary numeric negation or binary subtraction; exponentiation binds tighter than unary sign.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -860,12 +855,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Numeric multiplication; operands evaluated left to right.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -879,12 +874,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Numeric division; zero divisor DIVISION BY ZERO.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -898,12 +893,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Power binds tighter than unary sign and associates left; real-domain/range errors preserved.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -917,12 +912,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Eager signed16 bitwise AND after floor/range conversion; no Boolean short circuit.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -936,12 +931,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Eager signed16 bitwise OR after floor/range conversion; lower precedence than AND.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -955,12 +950,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Numeric/string comparison, unsigned lexicographic byte order for strings; result-1/0; paired relation forms accepted.",
+    "proposedBazaBehaviour": "Numeric/string comparison, unsigned lexicographic byte order for strings; result-1/0; paired relation forms accepted. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -974,12 +969,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Equality in expressions gives-1/0 for same-type values; assignment delimiter in LET context; paired relation forms accepted.",
+    "proposedBazaBehaviour": "Equality in expressions gives-1/0 for same-type values; assignment delimiter in LET context; paired relation forms accepted. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -993,12 +988,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Numeric/string less-than; result-1/0; <=,=<,<>,>< paired forms supported.",
+    "proposedBazaBehaviour": "Numeric/string less-than; result-1/0; <=,=<,<>,>< paired forms supported. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1012,12 +1007,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Numeric sign:-1,0,1; no type coercion.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1031,12 +1026,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Floor numeric argument, including negative fractions; result remains ordinary numeric value.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1050,12 +1045,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Absolute numeric value; preserve selected representable magnitude/range rules.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1069,7 +1064,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Calls machine-language function via interpreter vector and accumulator convention; target-specific.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
@@ -1089,12 +1084,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code11.s:dim/ptrget; basic/code12.s:isary; basic/code13.s:fre; basic/code2.s:clear",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Evaluate argument, collect strings, return available memory as signed16 interpretation; machine allocator dependent.",
+    "proposedBazaBehaviour": "Evaluate argument, collect strings, return available memory as signed16 interpretation; machine allocator dependent. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1108,12 +1103,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code6.s:print/taber; basic/code13.s:pos",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Evaluate argument then return current output column; requires target column model.",
+    "proposedBazaBehaviour": "Evaluate argument then return current output column; requires target column model. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1127,12 +1122,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Real square root; negative argument ILLEGAL QUANTITY.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1146,12 +1141,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Negative reseeds deterministically, positive advances generator, zero uses hardware-derived entropy; historical sequence/precision observable.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1165,12 +1160,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Natural logarithm; nonpositive argument ILLEGAL QUANTITY.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1184,12 +1179,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Natural exponential; range overflow errors and underflow zero.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1203,12 +1198,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Cosine of radians; historical polynomial/reduction and numeric precision determine result.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1222,12 +1217,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Sine of radians; historical polynomial/reduction and numeric precision determine result.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1241,12 +1236,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Tangent of radians; reduction, poles and numeric range observable.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1260,12 +1255,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code18.s\u2013code25.s; basic/trig.s; docs/numerics.md",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Arctangent in radians with principal range around(-pi/2,pi/2).",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1279,12 +1274,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code17.s:peek/poke/fnwait; basic/code26.s; kernal/open.s:nopen; kernal/channelio.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Read byte at converted CPU-visible address; C64 memory banking/hardware interpretation not portable.",
+    "proposedBazaBehaviour": "Read byte at converted CPU-visible address; C64 memory banking/hardware interpretation not portable. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1298,12 +1293,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code14.s:strd; basic/code16.s; basic/code17.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "String byte length0..255, including embedded zero.",
+    "proposedBazaBehaviour": "String byte length0..255, including embedded zero. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1317,12 +1312,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code14.s:strd; basic/code16.s; basic/code17.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Convert number to sign-prefixed display string; positive space; PRINT adds trailing space separately.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1336,12 +1331,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code14.s:strd; basic/code16.s; basic/code17.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
-    "compatibilityClassification": "unqualified-language-proposal",
+    "referenceBehaviour": "Space-skipping numeric prefix conversion; optional sign/dot/exponent, uppercaseE; no numeric prefix gives0; junk after prefix ignored.",
+    "proposedBazaBehaviour": "Preserve language operation/order/domain; use approved finite f32 and explicit pending decimal/display/math/RND exceptions in docs/numeric-contract.md.",
+    "compatibilityClassification": "f32-precision-exception-approved-profile-pending",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Approve exact decimal conversion, seven-digit display,4ULP math gate and replacement RNG as applicable"
     ]
   },
   {
@@ -1355,12 +1350,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code14.s:strd; basic/code16.s; basic/code17.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "First byte of nonempty string; empty string ILLEGAL QUANTITY.",
+    "proposedBazaBehaviour": "First byte of nonempty string; empty string ILLEGAL QUANTITY. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1374,12 +1369,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code14.s:strd; basic/code16.s; basic/code17.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "One byte string from converted0..255, including zero; range errors before construction.",
+    "proposedBazaBehaviour": "One byte string from converted0..255, including zero; range errors before construction. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1393,12 +1388,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code14.s:strd; basic/code16.s; basic/code17.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "First count bytes; count0 empty, beyond length whole string; count byte-range conversion.",
+    "proposedBazaBehaviour": "First count bytes; count0 empty, beyond length whole string; count byte-range conversion. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1412,12 +1407,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code14.s:strd; basic/code16.s; basic/code17.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Last count bytes; count0 empty, beyond length whole string; count byte-range conversion.",
+    "proposedBazaBehaviour": "Last count bytes; count0 empty, beyond length whole string; count byte-range conversion. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1431,12 +1426,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code14.s:strd; basic/code16.s; basic/code17.s",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "Substring with1-based start>0 and optional length default255; beyond end empty; byte-range conversion.",
+    "proposedBazaBehaviour": "Substring with1-based start>0 and optional length default255; beyond end empty; byte-range conversion. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1450,12 +1445,12 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/code4.s:newstt/goto/gosub; basic/code5.s:if/return/ongoto",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
-    "proposedBazaBehaviour": "Preserve runtime effects/error timing with native state/thunks; selected portability mappings require owner approval.",
+    "referenceBehaviour": "GO TO accepted as split spelling of GOTO; no general GO statement.",
+    "proposedBazaBehaviour": "GO TO accepted as split spelling of GOTO; no general GO statement. Native fixed-template lowering and checked runtime state; explicit terminal/memory exceptions in language.md.",
     "compatibilityClassification": "unqualified-language-proposal",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",
     "unresolvedDecisions": [
-      "Historical output/error/side-effect qualification not yet executed"
+      "Target mapping approval where applicable; native conformance not yet executed"
     ]
   },
   {
@@ -1469,7 +1464,7 @@
     ],
     "contract": "docs/language.md",
     "reference": "basic/tokens.s; basic/code9.s:frmevl/eval; basic/code10.s:dorel",
-    "referenceBehaviour": "Pinned historical token/entry semantics; language.md and companion feature contracts give observable rules and source anchors.",
+    "referenceBehaviour": "Token FFh yields historical pi numeric constant; not an ASCII identifier keyword.",
     "proposedBazaBehaviour": "Earlier explicit rejection profile only; owner must decide portable mapping or exception before implementation.",
     "compatibilityClassification": "pending-owner-exception",
     "implementationImplications": "Native fixed-size statement/expression templates plus typed runtime helpers; no token interpreter; validate liveness and side-effect order.",

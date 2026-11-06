@@ -228,19 +228,19 @@
     "token": "INPUT",
     "kind": "positive",
     "source": "10 INPUT A:PRINT A\n",
-    "expected": "input 2 CR; prints prompt then numeric 2",
-    "observation": "historical-oracle-required",
+    "expected": "target console echo/prompt and numeric2",
+    "observation": "historical-value-observed-target-echo-proposal",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "input 2 CR; prints prompt then numeric 2"
+      "phase": "runtime",
+      "stdoutHex": "3f20320d0a2032200d0a"
     },
     "oracleStatus": "not-qualified",
     "keyboard": {
       "mode": "line-input",
       "bytesHex": "320d"
-    }
+    },
+    "profile": "proposed-console-mapping"
   },
   {
     "id": "T85-negative",
@@ -266,19 +266,19 @@
     "token": "INPUT",
     "kind": "boundary",
     "source": "10 INPUT A:PRINT A\n",
-    "expected": "input X CR then 2 CR; REDO FROM START then numeric 2",
-    "observation": "historical-oracle-required",
+    "expected": "target echo and retry then2",
+    "observation": "historical-retry-observed-target-echo-proposal",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "input X CR then 2 CR; REDO FROM START then numeric 2"
+      "phase": "runtime",
+      "stdoutHex": "3f20580d0a3f5245444f2046524f4d2053544152540d0a3f20320d0a2032200d0a"
     },
     "oracleStatus": "not-qualified",
     "keyboard": {
       "mode": "line-input",
       "bytesHex": "580d320d"
-    }
+    },
+    "profile": "proposed-console-mapping"
   },
   {
     "id": "T86-positive",
@@ -431,12 +431,12 @@
     "token": "GOTO",
     "kind": "negative",
     "source": "10 GOTO )\n",
-    "expected": "runtime: SYNTAX at10 if reached",
-    "observation": "contract",
+    "expected": "runtime UNDEF'D STATEMENT at10: no initial target digits denotes line0, absent here",
+    "observation": "executed-historical-derived-reference",
     "status": "unexecuted",
     "assert": {
       "phase": "runtime",
-      "error": "SYNTAX",
+      "error": "UNDEF'D STATEMENT",
       "line": 10
     },
     "oracleStatus": "not-qualified"
@@ -608,12 +608,12 @@
     "token": "GOSUB",
     "kind": "negative",
     "source": "10 GOSUB )\n",
-    "expected": "runtime: SYNTAX at10 if reached",
-    "observation": "contract",
+    "expected": "runtime UNDEF'D STATEMENT at10: no initial target digits denotes line0, absent here",
+    "observation": "executed-historical-derived-reference",
     "status": "unexecuted",
     "assert": {
       "phase": "runtime",
-      "error": "SYNTAX",
+      "error": "UNDEF'D STATEMENT",
       "line": 10
     },
     "oracleStatus": "not-qualified"
@@ -2655,15 +2655,15 @@
     "token": "RND",
     "kind": "positive",
     "source": "10 PRINT RND(-1)\n",
-    "expected": "historical deterministic seeded f40 value",
-    "observation": "historical-oracle-required",
+    "expected": "proposed f32 profile output \" .987111 \\r\\n\"",
+    "observation": "historical-result-observed-f32-profile-proposal",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "historical deterministic seeded f40 value"
+      "phase": "runtime",
+      "stdoutHex": "202e393837313131200d0a"
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "proposed-numerical-profile"
   },
   {
     "id": "TBB-negative",
@@ -2820,15 +2820,15 @@
     "token": "COS",
     "kind": "boundary",
     "source": "10 PRINT COS(1)\n",
-    "expected": "historical f40 result",
-    "observation": "historical-oracle-required",
+    "expected": "proposed f32 profile output \" .5403023 \\r\\n\"",
+    "observation": "historical-result-observed-f32-profile-proposal",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "historical f40 result"
+      "phase": "runtime",
+      "stdoutHex": "202e35343033303233200d0a"
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "proposed-numerical-profile"
   },
   {
     "id": "TBF-positive",
@@ -2864,15 +2864,15 @@
     "token": "SIN",
     "kind": "boundary",
     "source": "10 PRINT SIN(1)\n",
-    "expected": "historical f40 result",
-    "observation": "historical-oracle-required",
+    "expected": "proposed f32 profile output \" .841471 \\r\\n\"",
+    "observation": "historical-result-observed-f32-profile-proposal",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "historical f40 result"
+      "phase": "runtime",
+      "stdoutHex": "202e383431343731200d0a"
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "proposed-numerical-profile"
   },
   {
     "id": "TC0-positive",
@@ -2908,15 +2908,15 @@
     "token": "TAN",
     "kind": "boundary",
     "source": "10 PRINT TAN(1)\n",
-    "expected": "historical f40 result",
-    "observation": "historical-oracle-required",
+    "expected": "proposed f32 profile output \" 1.557408 \\r\\n\"",
+    "observation": "historical-result-observed-f32-profile-proposal",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "historical f40 result"
+      "phase": "runtime",
+      "stdoutHex": "20312e353537343038200d0a"
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "proposed-numerical-profile"
   },
   {
     "id": "TC1-positive",
@@ -2952,15 +2952,15 @@
     "token": "ATN",
     "kind": "boundary",
     "source": "10 PRINT ATN(1)\n",
-    "expected": "historical f40 result",
-    "observation": "historical-oracle-required",
+    "expected": "proposed f32 profile output \" .7853982 \\r\\n\"",
+    "observation": "historical-result-observed-f32-profile-proposal",
     "status": "unexecuted",
     "assert": {
-      "phase": "qualification",
-      "oracleRequired": true,
-      "question": "historical f40 result"
+      "phase": "runtime",
+      "stdoutHex": "202e37383533393832200d0a"
     },
-    "oracleStatus": "not-qualified"
+    "oracleStatus": "not-qualified",
+    "profile": "proposed-numerical-profile"
   },
   {
     "id": "TC2-positive",
@@ -3404,7 +3404,7 @@
     "id": "TFF-positive",
     "token": "PI",
     "kind": "positive",
-    "source": "10 PRINT \u03c0\n",
+    "source": "10 PRINT π\n",
     "expected": "compile: SOURCE ENCODING; no tokenised import",
     "observation": "contract",
     "status": "unexecuted",
@@ -3419,7 +3419,7 @@
     "id": "TFF-negative",
     "token": "PI",
     "kind": "negative",
-    "source": "10 PRINT \u03c0\n",
+    "source": "10 PRINT π\n",
     "expected": "compile: SOURCE ENCODING; no tokenised import",
     "observation": "contract",
     "status": "unexecuted",
@@ -3434,7 +3434,7 @@
     "id": "TFF-boundary",
     "token": "PI",
     "kind": "boundary",
-    "source": "10 PRINT \u03c0\n",
+    "source": "10 PRINT π\n",
     "expected": "compile: SOURCE ENCODING; no tokenised import",
     "observation": "contract",
     "status": "unexecuted",
