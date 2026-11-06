@@ -31,3 +31,11 @@ Origo's original Node mem-guard cannot read ps in this executor (exit69). The Py
 Evidence,initial findings and independent recheck are maintained in Origo studies/p7-baza/evidence/bz2/. Compiler/model limits remain separate from native measurements. The compiler-size ceiling remains unset until additional complete-language components are measured.
 
 A post-review source-format escape was corrected: READBYTE now admits only printable ASCII,TAB,CR/LF (1Ah remains textEOF). Root38cases include invalid-source-byte refusals;independent focused checks also exercise rawFFh and literalTAB. These focused checks are not misreported as an independent full38-case rerun.
+
+## Assembly source discipline
+
+The handwritten sources follow the pinned TEC-OS compact layout and caller
+contracts; see [assembly-style.md](assembly-style.md). Native builds enforce
+the original TEC-OS checker. The source-only migration preserves every
+compiler/runtime symbol and production byte against the separately corrected
+footer-bounds baseline. Native source includes use flat 8.3 names.

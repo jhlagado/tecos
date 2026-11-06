@@ -11,3 +11,5 @@ Node 20 or later, no dependencies: `npm run check`, `npm test`, `npm run model`.
 The latest [f32 suitability investigation](docs/f32-suitability.md) compares source,2130isolated released-code cases and alternative exponent/mantissa allocations. It supersedes f40 as an inevitable numerical choice;full BASIC/TEC-OS qualification remains separate. `npm run model:formats` runs the precision/range model. Optional released-helper study requires pinned externalVRL/emulator inputs and Node24preparation;see the investigation for exact reproduction.
 
 Native development artifacts are in [dist](dist/README.md);source is [src/baza.asm](src/baza.asm). The full approved specification remains controlling.
+
+Assembly policy and enforced checks: [docs/assembly-style.md](docs/assembly-style.md).
