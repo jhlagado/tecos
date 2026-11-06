@@ -55,5 +55,16 @@
     "FAIL",
     "BCALL"
   ],
-  "test/programs/probe.asm": []
+  "test/programs/probe.asm": [],
+  "src/normal.asm": [
+    "NINIT",
+    "NEDIT",
+    "NDELETE",
+    "NSEEK",
+    "NFULL",
+    "NBAD"
+  ],
+  "test/programs/nindex.asm": [
+    "MAIN"
+  ]
 }
