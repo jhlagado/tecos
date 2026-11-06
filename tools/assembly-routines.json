@@ -27,7 +27,8 @@
     "ENDIMAGE",
     "EMIT",
     "FLUSH",
-    "NPUT"
+    "NPUT",
+    "GENCTX"
   ],
   "src/files.asm": [
     "MAKETEMP",
@@ -53,7 +54,8 @@
     "REXIT",
     "START",
     "FAIL",
-    "BCALL"
+    "BCALL",
+    "SETSRC"
   ],
   "test/programs/probe.asm": [],
   "src/normal.asm": [

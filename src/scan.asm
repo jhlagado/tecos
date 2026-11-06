@@ -46,6 +46,8 @@ NONEMPTY:
 ; editor numeric key
 
   ld (NUMBER),de
+  ld bc,0        ; IDs restart per line
+  ld (STMTID),bc
   push hl        ; keep first body byte
 
 ; line 0 may be first
@@ -102,13 +104,14 @@ STATEMEN:
   call SPACES
   or a           ; physical line end
   jp z,SCAN
+  cp $8F         ; REM has no effects
+  jp z,SCAN
+  call GENCTX    ; record BASIC location
   inc hl         ; consume token once
   cp $89         ; GOTO
   jp z,TRYGOTO
   cp $CB         ; separated GO TO
   jp z,TRYGO
-  cp $8F         ; REM owns entire tail
-  jp z,SCAN
   cp $99         ; PRINT, including ?
   jr z,PRINT
   cp $80         ; END

@@ -265,6 +265,21 @@ BCALL:
   pop iy
   pop ix         ; caller state restored
   ret
+
+; Record BASIC source context before an
+; effectful helper. DE is line and BC
+; the zero-based statement identifier.
+; Return with all registers and flags
+; unchanged. Only context bytes0..3 are
+; written. No allocation or OS call.
+
+SETSRC:
+  ld (CONTEXT),de
+
+; stable statement identity
+
+  ld (CONTEXT+2),bc
+  ret
 MAGIC: DB "BZ01"
 SAVCHAR: DB 0
 CONTEXT: DS 28
@@ -274,3 +289,4 @@ APPSTART:
   DB "BZRT"
   DW APPSTART,PRBYTES,REXIT,RFOOT,START
   DW FAIL,APPJUMP+1,COLUMN
+  DW CONTEXT,SETSRC

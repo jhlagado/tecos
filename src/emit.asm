@@ -63,6 +63,34 @@ GOLOOP:
   jr nz,GOLOOP
   ret
 
+; Emit nine bytes recording NUMBER and
+; STMTID before statement effects.
+; Increment the compile-time ID once.
+; Preserve source HL and AF for token
+; dispatch; BC/DE change. No allocation.
+; CALL returns before language effects.
+
+GENCTX:
+  push af        ; keep token and flags
+  push hl        ; source body cursor
+  ld a,$11       ; LD DE,BASIC line
+  call EMIT
+  ld de,(NUMBER)
+  call WORDOUT
+  ld a,1         ; LD BC,statement ID
+  call EMIT
+  ld de,(STMTID)
+  call WORDOUT
+  inc de         ; next nonempty token
+  ld (STMTID),de
+  ld a,$CD       ; CALL source recorder
+  call EMIT
+  ld de,RT_SRC
+  call WORDOUT
+  pop hl         ; resume token dispatch
+  pop af         ; original token flags
+  ret
+
 ; Emit the literal at LITPTR, length
 ; LITLEN. Its 11-byte native prefix
 ; loads the pointer and count, calls

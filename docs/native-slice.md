@@ -81,3 +81,13 @@ This enables later parser work; unsupported constructs remain explicit compiler
 refusals. Core38, normalization13 and control/token27 scenarios yield76distinct
 scenario IDs (HELLO overlaps). Independent review adds21cases. Full260case
 compatibility qualification remains open.
+
+Source-context prefixes record the BASIC line and zero-based statement ID
+before active statements; see source-context.md. Each adds9bytes and the
+shared core grows9bytes. HELLO is now418logical/512file bytes. The artifact
+qualification group can save its natively compiled HELLO only after fresh
+execution/provenance checks pass:
+
+```sh
+node tools/qualify-native-slice.mjs TECOS_ROOT PACKET BAZA.COM BUILD.json REPORT.json artifact dist/HELLO.COM
+```
