@@ -203,19 +203,7 @@ FILEPUNC:
   ret z
   jp USAGE       ; wildcards are invalid
 
-; Fold ASCII lowercase in A for names
-; and keywords. Other bytes stay
-; unchanged. Only AF changes. String
-; literal bytes never pass through this
-; entry.
-
-UPPER:
-  cp 'a'
-  ret c
-  cp 'z'+1
-  ret nc
-  sub 32         ; ASCII case only
-  ret
+%include "UPPER.ASM"
 
 ; Build FINFCB from SRCFCB's drive and
 ; base name, with type COM. No

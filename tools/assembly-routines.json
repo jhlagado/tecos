@@ -5,7 +5,6 @@
   "src/command.asm": [
     "CMDLINE",
     "FILECHAR",
-    "UPPER",
     "FINALNAM"
   ],
   "src/source.asm": [
@@ -121,5 +120,15 @@
     "MAIN",
     "CTERROR",
     "RT_FAIL"
+  ],
+  "src/lex.asm": [
+    "CRUNCH",
+    "KWORD"
+  ],
+  "src/upper.asm": [
+    "UPPER"
+  ],
+  "test/programs/lexrun.asm": [
+    "MAIN"
   ]
 }
