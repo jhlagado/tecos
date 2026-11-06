@@ -1,2 +1,9 @@
-# baza
-Basic for Z80 
+# Baza
+
+Native Z80 BASIC compiler specification for TEC-OS / CP/M services. The compiler will be `BAZA.COM`; standalone generated programs load at `0100h`.
+
+The BZ1 design is a reviewed proposal pending user approval and baseline qualification. No compiler implementation exists. No native compatibility gates have passed.
+
+Read [language](docs/language.md), [token matrix](docs/compatibility.md), [runtime](docs/runtime.md), [architecture](docs/architecture.md), [platform](docs/platform.md), and [qualification](docs/qualification.md). The authoritative study decisions, reviews, gates and evidence live in [Origo P7](https://github.com/jhlagado/origo/tree/main/studies/p7-baza).
+
+Node 20 or later, no dependencies: `npm run check`, `npm test`, `npm run model`. These validate the specification and price layouts; they do not compile BASIC or certify the native product. `test/cases.json` contains executable BASIC source and observations for the future native harness.

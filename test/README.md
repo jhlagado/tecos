@@ -1,3 +1,3 @@
-# Tests
+# Corpus status
 
-The compatibility corpus will be specified against Commodore 64 BASIC V2-level Microsoft BASIC, without platform-specific extensions. Acceptance must compile using native `BAZA.COM` under pinned TEC-OS and execute generated `.COM` under TEC-OS. Host-side parsers or cross-compilers may be used only as independent test oracles, not as a substitute for native compiler tests.
+cases.json stores BASIC input and expected contract observations for each token. Every case is unexecuted. These are seed cases, not an exhaustive semantic suite or a historical oracle transcript. Qualification must resolve the historical-oracle-required entries and add independent adversarial cases before native acceptance. `npm test` checks only specification infrastructure and model arithmetic. It cannot certify a language implementation.

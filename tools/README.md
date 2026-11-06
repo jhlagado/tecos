@@ -1,3 +1,3 @@
-# Build and test tools
+# Specification tooling
 
-BZ1 must inspect TEC-OS and Thorium harnesses and choose a reproducible build entry point. This directory deliberately contains no unverified build commands or passing-test claims.
+`check-spec.mjs` checks inventory/case linkage; `model.mjs` reports layout arithmetic and I/O lower bounds. Neither executes BASIC. Node 20+, no dependencies. Test omission, duplicate and false-pass fixtures demonstrate the structural checker can fail. A genuine native build/test runner remains blocked until architecture approval and qualified platform dependencies.

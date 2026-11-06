@@ -1,0 +1,7 @@
+{
+  "name": "baza-specification",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "check": "node tools/check-spec.mjs", "model": "node tools/model.mjs", "test": "node --test test/*.test.mjs" }
+}

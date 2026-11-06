@@ -1,0 +1,926 @@
+[
+  {
+    "token": "END",
+    "code": "80",
+    "status": "supported-proposal",
+    "cases": [
+      "T80-positive",
+      "T80-negative",
+      "T80-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "FOR",
+    "code": "81",
+    "status": "supported-proposal",
+    "cases": [
+      "T81-positive",
+      "T81-negative",
+      "T81-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "NEXT",
+    "code": "82",
+    "status": "supported-proposal",
+    "cases": [
+      "T82-positive",
+      "T82-negative",
+      "T82-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "DATA",
+    "code": "83",
+    "status": "supported-proposal",
+    "cases": [
+      "T83-positive",
+      "T83-negative",
+      "T83-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "INPUT#",
+    "code": "84",
+    "status": "unsupported-platform",
+    "cases": [
+      "T84-positive",
+      "T84-negative",
+      "T84-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "INPUT",
+    "code": "85",
+    "status": "supported-proposal",
+    "cases": [
+      "T85-positive",
+      "T85-negative",
+      "T85-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "DIM",
+    "code": "86",
+    "status": "supported-proposal",
+    "cases": [
+      "T86-positive",
+      "T86-negative",
+      "T86-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "READ",
+    "code": "87",
+    "status": "supported-proposal",
+    "cases": [
+      "T87-positive",
+      "T87-negative",
+      "T87-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "LET",
+    "code": "88",
+    "status": "supported-proposal",
+    "cases": [
+      "T88-positive",
+      "T88-negative",
+      "T88-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "GOTO",
+    "code": "89",
+    "status": "supported-proposal",
+    "cases": [
+      "T89-positive",
+      "T89-negative",
+      "T89-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "RUN",
+    "code": "8A",
+    "status": "unsupported-interactive",
+    "cases": [
+      "T8A-positive",
+      "T8A-negative",
+      "T8A-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "IF",
+    "code": "8B",
+    "status": "supported-proposal",
+    "cases": [
+      "T8B-positive",
+      "T8B-negative",
+      "T8B-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "RESTORE",
+    "code": "8C",
+    "status": "supported-proposal",
+    "cases": [
+      "T8C-positive",
+      "T8C-negative",
+      "T8C-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "GOSUB",
+    "code": "8D",
+    "status": "supported-proposal",
+    "cases": [
+      "T8D-positive",
+      "T8D-negative",
+      "T8D-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "RETURN",
+    "code": "8E",
+    "status": "supported-proposal",
+    "cases": [
+      "T8E-positive",
+      "T8E-negative",
+      "T8E-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "REM",
+    "code": "8F",
+    "status": "supported-proposal",
+    "cases": [
+      "T8F-positive",
+      "T8F-negative",
+      "T8F-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "STOP",
+    "code": "90",
+    "status": "supported-proposal",
+    "cases": [
+      "T90-positive",
+      "T90-negative",
+      "T90-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "ON",
+    "code": "91",
+    "status": "supported-proposal",
+    "cases": [
+      "T91-positive",
+      "T91-negative",
+      "T91-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "WAIT",
+    "code": "92",
+    "status": "unsupported-platform",
+    "cases": [
+      "T92-positive",
+      "T92-negative",
+      "T92-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "LOAD",
+    "code": "93",
+    "status": "unsupported-platform",
+    "cases": [
+      "T93-positive",
+      "T93-negative",
+      "T93-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "SAVE",
+    "code": "94",
+    "status": "unsupported-platform",
+    "cases": [
+      "T94-positive",
+      "T94-negative",
+      "T94-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "VERIFY",
+    "code": "95",
+    "status": "unsupported-platform",
+    "cases": [
+      "T95-positive",
+      "T95-negative",
+      "T95-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "DEF",
+    "code": "96",
+    "status": "supported-proposal",
+    "cases": [
+      "T96-positive",
+      "T96-negative",
+      "T96-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "POKE",
+    "code": "97",
+    "status": "supported-proposal",
+    "cases": [
+      "T97-positive",
+      "T97-negative",
+      "T97-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "PRINT#",
+    "code": "98",
+    "status": "unsupported-platform",
+    "cases": [
+      "T98-positive",
+      "T98-negative",
+      "T98-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "PRINT",
+    "code": "99",
+    "status": "supported-proposal",
+    "cases": [
+      "T99-positive",
+      "T99-negative",
+      "T99-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "CONT",
+    "code": "9A",
+    "status": "unsupported-interactive",
+    "cases": [
+      "T9A-positive",
+      "T9A-negative",
+      "T9A-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "LIST",
+    "code": "9B",
+    "status": "unsupported-interactive",
+    "cases": [
+      "T9B-positive",
+      "T9B-negative",
+      "T9B-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "CLR",
+    "code": "9C",
+    "status": "supported-proposal",
+    "cases": [
+      "T9C-positive",
+      "T9C-negative",
+      "T9C-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "CMD",
+    "code": "9D",
+    "status": "unsupported-platform",
+    "cases": [
+      "T9D-positive",
+      "T9D-negative",
+      "T9D-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "SYS",
+    "code": "9E",
+    "status": "unsupported-platform",
+    "cases": [
+      "T9E-positive",
+      "T9E-negative",
+      "T9E-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "OPEN",
+    "code": "9F",
+    "status": "unsupported-platform",
+    "cases": [
+      "T9F-positive",
+      "T9F-negative",
+      "T9F-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "CLOSE",
+    "code": "A0",
+    "status": "unsupported-platform",
+    "cases": [
+      "TA0-positive",
+      "TA0-negative",
+      "TA0-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "GET",
+    "code": "A1",
+    "status": "supported-proposal",
+    "cases": [
+      "TA1-positive",
+      "TA1-negative",
+      "TA1-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "NEW",
+    "code": "A2",
+    "status": "unsupported-interactive",
+    "cases": [
+      "TA2-positive",
+      "TA2-negative",
+      "TA2-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "TAB(",
+    "code": "A3",
+    "status": "supported-proposal",
+    "cases": [
+      "TA3-positive",
+      "TA3-negative",
+      "TA3-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "TO",
+    "code": "A4",
+    "status": "supported-proposal",
+    "cases": [
+      "TA4-positive",
+      "TA4-negative",
+      "TA4-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "FN",
+    "code": "A5",
+    "status": "supported-proposal",
+    "cases": [
+      "TA5-positive",
+      "TA5-negative",
+      "TA5-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "SPC(",
+    "code": "A6",
+    "status": "supported-proposal",
+    "cases": [
+      "TA6-positive",
+      "TA6-negative",
+      "TA6-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "THEN",
+    "code": "A7",
+    "status": "supported-proposal",
+    "cases": [
+      "TA7-positive",
+      "TA7-negative",
+      "TA7-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "NOT",
+    "code": "A8",
+    "status": "supported-proposal",
+    "cases": [
+      "TA8-positive",
+      "TA8-negative",
+      "TA8-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "STEP",
+    "code": "A9",
+    "status": "supported-proposal",
+    "cases": [
+      "TA9-positive",
+      "TA9-negative",
+      "TA9-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "+",
+    "code": "AA",
+    "status": "supported-proposal",
+    "cases": [
+      "TAA-positive",
+      "TAA-negative",
+      "TAA-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "-",
+    "code": "AB",
+    "status": "supported-proposal",
+    "cases": [
+      "TAB-positive",
+      "TAB-negative",
+      "TAB-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "*",
+    "code": "AC",
+    "status": "supported-proposal",
+    "cases": [
+      "TAC-positive",
+      "TAC-negative",
+      "TAC-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "/",
+    "code": "AD",
+    "status": "supported-proposal",
+    "cases": [
+      "TAD-positive",
+      "TAD-negative",
+      "TAD-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "^",
+    "code": "AE",
+    "status": "supported-proposal",
+    "cases": [
+      "TAE-positive",
+      "TAE-negative",
+      "TAE-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "AND",
+    "code": "AF",
+    "status": "supported-proposal",
+    "cases": [
+      "TAF-positive",
+      "TAF-negative",
+      "TAF-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "OR",
+    "code": "B0",
+    "status": "supported-proposal",
+    "cases": [
+      "TB0-positive",
+      "TB0-negative",
+      "TB0-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": ">",
+    "code": "B1",
+    "status": "supported-proposal",
+    "cases": [
+      "TB1-positive",
+      "TB1-negative",
+      "TB1-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "=",
+    "code": "B2",
+    "status": "supported-proposal",
+    "cases": [
+      "TB2-positive",
+      "TB2-negative",
+      "TB2-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "<",
+    "code": "B3",
+    "status": "supported-proposal",
+    "cases": [
+      "TB3-positive",
+      "TB3-negative",
+      "TB3-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "SGN",
+    "code": "B4",
+    "status": "supported-proposal",
+    "cases": [
+      "TB4-positive",
+      "TB4-negative",
+      "TB4-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "INT",
+    "code": "B5",
+    "status": "supported-proposal",
+    "cases": [
+      "TB5-positive",
+      "TB5-negative",
+      "TB5-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "ABS",
+    "code": "B6",
+    "status": "supported-proposal",
+    "cases": [
+      "TB6-positive",
+      "TB6-negative",
+      "TB6-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "USR",
+    "code": "B7",
+    "status": "unsupported-platform",
+    "cases": [
+      "TB7-positive",
+      "TB7-negative",
+      "TB7-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "FRE",
+    "code": "B8",
+    "status": "supported-proposal",
+    "cases": [
+      "TB8-positive",
+      "TB8-negative",
+      "TB8-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "POS",
+    "code": "B9",
+    "status": "supported-proposal",
+    "cases": [
+      "TB9-positive",
+      "TB9-negative",
+      "TB9-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "SQR",
+    "code": "BA",
+    "status": "supported-proposal",
+    "cases": [
+      "TBA-positive",
+      "TBA-negative",
+      "TBA-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "RND",
+    "code": "BB",
+    "status": "supported-proposal",
+    "cases": [
+      "TBB-positive",
+      "TBB-negative",
+      "TBB-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "LOG",
+    "code": "BC",
+    "status": "supported-proposal",
+    "cases": [
+      "TBC-positive",
+      "TBC-negative",
+      "TBC-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "EXP",
+    "code": "BD",
+    "status": "supported-proposal",
+    "cases": [
+      "TBD-positive",
+      "TBD-negative",
+      "TBD-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "COS",
+    "code": "BE",
+    "status": "supported-proposal",
+    "cases": [
+      "TBE-positive",
+      "TBE-negative",
+      "TBE-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "SIN",
+    "code": "BF",
+    "status": "supported-proposal",
+    "cases": [
+      "TBF-positive",
+      "TBF-negative",
+      "TBF-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "TAN",
+    "code": "C0",
+    "status": "supported-proposal",
+    "cases": [
+      "TC0-positive",
+      "TC0-negative",
+      "TC0-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "ATN",
+    "code": "C1",
+    "status": "supported-proposal",
+    "cases": [
+      "TC1-positive",
+      "TC1-negative",
+      "TC1-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "PEEK",
+    "code": "C2",
+    "status": "supported-proposal",
+    "cases": [
+      "TC2-positive",
+      "TC2-negative",
+      "TC2-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "LEN",
+    "code": "C3",
+    "status": "supported-proposal",
+    "cases": [
+      "TC3-positive",
+      "TC3-negative",
+      "TC3-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "STR$",
+    "code": "C4",
+    "status": "supported-proposal",
+    "cases": [
+      "TC4-positive",
+      "TC4-negative",
+      "TC4-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "VAL",
+    "code": "C5",
+    "status": "supported-proposal",
+    "cases": [
+      "TC5-positive",
+      "TC5-negative",
+      "TC5-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "ASC",
+    "code": "C6",
+    "status": "supported-proposal",
+    "cases": [
+      "TC6-positive",
+      "TC6-negative",
+      "TC6-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "CHR$",
+    "code": "C7",
+    "status": "supported-proposal",
+    "cases": [
+      "TC7-positive",
+      "TC7-negative",
+      "TC7-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "LEFT$",
+    "code": "C8",
+    "status": "supported-proposal",
+    "cases": [
+      "TC8-positive",
+      "TC8-negative",
+      "TC8-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "RIGHT$",
+    "code": "C9",
+    "status": "supported-proposal",
+    "cases": [
+      "TC9-positive",
+      "TC9-negative",
+      "TC9-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "MID$",
+    "code": "CA",
+    "status": "supported-proposal",
+    "cases": [
+      "TCA-positive",
+      "TCA-negative",
+      "TCA-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "GO",
+    "code": "CB",
+    "status": "supported-proposal",
+    "cases": [
+      "TCB-positive",
+      "TCB-negative",
+      "TCB-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/tokens.s; basic/token2.s"
+  },
+  {
+    "token": "PI",
+    "code": "FF",
+    "status": "unsupported-input-format",
+    "cases": [
+      "TFF-positive",
+      "TFF-negative",
+      "TFF-boundary"
+    ],
+    "contract": "docs/language.md",
+    "reference": "basic/code9.s:pival"
+  }
+]
