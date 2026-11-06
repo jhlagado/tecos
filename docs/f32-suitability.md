@@ -1,6 +1,8 @@
 # f32 suitability for Baza
 
-## Recommendation
+## Approved numerical direction
+
+Owner approval is recorded in Origo P7 BZ-12: use the existing f32 representation with eight exponent bits and 24 significant bits, and the required BASIC/domain/ABI adaptations. Approval accepts the known precision differences from historical f40. Exact decimal formatting, complete adapter contracts, source-to-release parity and native qualification remain work to complete; this approval is not a claim those tests passed or permission to begin compiler implementation during BZ1.
 
 Use the existing eight-exponent-bit,24-significant-bit f32 core as the leading **compact numerical design candidate**,with BASIC-specific conversion,error and decimal-I/O adapters. Do not reduce its exponent width merely to gain one or two mantissa bits. Historical f40 remains the higher-accuracy alternative;it is no longer treated as an immutable decision after the owner's explicit numerical-design discretion. This is BZ1 investigation/design,not compiler or arithmetic implementation in Baza.
 
