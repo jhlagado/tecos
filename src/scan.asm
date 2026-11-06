@@ -110,6 +110,10 @@ STATEMEN:
   inc hl         ; consume token once
   cp $89         ; GOTO
   jp z,TRYGOTO
+  cp $8D         ; GOSUB
+  jp z,TRYGSUB
+  cp $8E         ; RETURN
+  jp z,TRYRET
   cp $CB         ; separated GO TO
   jp z,TRYGO
   cp $99         ; PRINT, including ?

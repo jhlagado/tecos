@@ -1,23 +1,23 @@
 # First native compiler size account
 
-The tested native slice has6144file bytes:6021logical allocation,28development symbol-receipt bytes and95record-padding bytes. Native TAS builds the compiler twice identically. This is a measured small PRINT-string/END/GOTO compiler,not a prediction for the finished product.
+The tested native slice has6784file bytes:6632logical allocation,28development symbol-receipt bytes and124record-padding bytes. Native TAS builds the compiler twice identically. This is a measured small PRINT-string/END/GOTO/GOSUB/RETURN compiler,not a prediction for the finished product.
 
 | Compiler component | Measured bytes |
 | --- | ---: |
-| Compiler instructions,including initial jump |3131|
-| Embedded console/transfer templates |528|
+| Compiler instructions,including initial jump |3341|
+| Embedded console/transfer templates |925|
 | Compiler constants |808|
-| Static compiler workspace |786|
+| Static compiler workspace |790|
 | Reserved compiler stack |768|
-| Logical total |6021|
+| Logical total |6632|
 
-The345-byte console template includes310instruction bytes,4magic bytes,2footer-pointer bytes,28context bytes and1temporary byte. Those28context bytes are already in the emitted image;do not add them again as dynamic state for this slice. Compiler runtime-template residency is charged once. Largest observed owned-stack use is24bytes for the compiler and30for generated programs, including OS entry but excluding OS private stacks;768 remains reserved,not a measured full-language requirement. On the smallest native fixture,46564TPA minus6021logical allocation leaves40543bytes before future tables;the28receipt+95padding bytes are disposable development data beyond the logical allocation.
+The345-byte console template includes310instruction bytes,4magic bytes,2footer-pointer bytes,28context bytes and1temporary byte. Those28context bytes are already in the emitted image;do not add them again as dynamic state for this slice. Compiler runtime-template residency is charged once. Largest observed owned-stack use is24bytes for the compiler and30for generated programs, including OS entry but excluding OS private stacks;768 remains reserved,not a measured full-language requirement. On the smallest native fixture,46564TPA minus6632logical allocation leaves39932bytes before future tables;the28receipt+124padding bytes are disposable development data beyond the logical allocation.
 
 HELLO output has418logical bytes and512record bytes,including its selected console template and footer. Its768-byte dynamic minimum reserves CPU stack. Generated programs have no compiler-residency cost:the fresh run removes compiler,assembler and BASIC source.
 
 ## Interpretation for the complete compiler
 
-TAS's10295bytes are a useful compactness reference,not a Baza ceiling. An assembler's instruction catalogue is broad;BASIC also needs expression precedence,types,strings,arrays and runtime control state. The current3131instruction bytes establish a small I/O/parser/emitter skeleton. They do not price those missing features.
+TAS's10295bytes are a useful compactness reference,not a Baza ceiling. An assembler's instruction catalogue is broad;BASIC also needs expression precedence,types,strings,arrays and runtime control state. The current3341instruction bytes establish a small I/O/parser/emitter skeleton. They do not price those missing features.
 
 The851-byte existing f32 core is measured external helper code;complete numerical-code allocation9235and complete-runtime-code allocation17427remain BZ1 estimates. Decimal conversion,formatting,trig and other numerical functions can outweigh the compiler skeleton. Selective inclusion saves generated-program bytes;templates carried inside BAZA still consume compiler residency.
 
@@ -25,9 +25,9 @@ Illustrative risk calculation,not a target:if non-template resident compiler cod
 
 Aim for a compact shared parser/emitter and measure each added module. Investigate tighter metadata/lifetimes before adding an overlay framework or external resource interface. A20–24KiB resident envelope is an aspiration to test,not a selected ceiling or proven all-language fit. Bring an evidence-backed size/capacity recommendation after substantial parser/math/library components exist;do not pick a limit from HELLO or sacrifice approved semantics to meet one.
 
-The786workspace bytes include19mutable normalization-index state bytes and one tokenizer scratch byte embedded before CODEEND. The408-byte vocabulary table there belongs to constants. These428bytes are excluded from the3131instruction-byte total. Normalization temporarily reserves free TPA for eight-byte index entries. At2048retained lines this adds16384bytes to6021resident logical bytes (22405total,24159margin in46564TPA). Later semantic tables reuse that arena. This is normalization-phase evidence, not a promise for all future language/runtime modules.
+The790workspace bytes include19mutable normalization-index state bytes and one tokenizer scratch byte embedded before CODEEND. The408-byte vocabulary table there belongs to constants. These428bytes are excluded from the3341instruction-byte total. Normalization temporarily reserves free TPA for eight-byte index entries. At2048retained lines this adds16384bytes to6632resident logical bytes (23016total,23548margin in46564TPA). Later semantic tables reuse that arena. This is normalization-phase evidence, not a promise for all future language/runtime modules.
 
-The528resident template bytes comprise345console bytes and183optional transfer/error bytes. Generated programs select only needed helpers: HELLO includes345runtime bytes, not528. Compiler residency is charged for both stored templates even when a particular program omits the optional helper. The compiler line table uses4bytes/line after the8byte normalization table is released; at2048lines its8192bytes are not simultaneously live with16384normalization bytes.
+The925resident template bytes comprise345console,183transfer/error and397optional control bytes. Generated programs select only needed helpers: HELLO includes345runtime bytes, not925. Compiler residency is charged for both stored templates even when a particular program omits the optional helper. The compiler line table uses4bytes/line after the8byte normalization table is released; at2048lines its8192bytes are not simultaneously live with16384normalization bytes.
 
 Tokenizer integration adds471logical bytes (384file bytes after record rounding).
 Its575-byte component replaces104bytes of old matching/dispatch/constants.
@@ -39,3 +39,11 @@ core-template bytes and2statement-counter bytes. Each active statement emits
 9bytes; HELLO grows27logical bytes including the larger core. Its file remains
 512bytes. Earlier byte-identity claims above describe the tokenizer increment
 before this explicitly recorded functional change. See source-context.md.
+
+GOSUB/RETURN integration adds611logical compiler bytes:210instructions,397
+stored control-template bytes and4workspace bytes. File growth is640bytes.
+Selected output runtime is345console-only,528withGOTO,925withGOSUB/RETURN.
+The397-byte control module is19boot instructions plus317frame instructions,
+6state and55error-string bytes. Current control-only capacity derives from
+otherwise unused TPA, not a chosen1024-byte arena. See native-control.md for
+its explicit lifetime assumptions and exact boundary qualification.

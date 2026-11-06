@@ -10,6 +10,7 @@
   jp START
 %include "RT.INC"
 %include "GOTO.INC"
+%include "CONTROL.INC"
 
 ; Start the native compiler from the
 ; CP/M command tail. Check that its
@@ -36,6 +37,7 @@ START:
   call LINIT     ; reuse arena for lines
   xor a
   ld (MODGO),a   ; runtime dependencies
+  ld (MODCTRL),a
   ld a,1         ; discover line keys
   ld (PASS),a    ; scan 3 alone writes
 

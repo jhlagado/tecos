@@ -1,8 +1,9 @@
 # Checked native control-frame component
 
 `src/runtime/control.asm` implements the frozen GOSUB frame and RETURN storage
-operations. It is currently a separately qualified component, not linked into
-BAZA.COM. This does not yet claim compiler support for GOSUB, RETURN, FOR or FN.
+operations. It is now selectively linked by the native GOSUB/RETURN compiler; see
+native-control.md for startup ownership and native compilation evidence.
+FOR/FN compilation remains open.
 
 `GSUBPUSH` is the native eight-character spelling of `GOSUB_PUSH`: HL is an owned
 native continuation, DE is its BASIC source line, and the helper returns no

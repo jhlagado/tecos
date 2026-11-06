@@ -20,8 +20,8 @@ is regenerated against the changed console core. Generated programs remain
 standalone; no host or compiler state is consulted at execution.
 
 The console core grows336to345bytes. HELLO's PRINT and END add18statement bytes,
-so its logical image grows391to418bytes and its file remains512bytes. The compiler
-is6021logical/6144file bytes:3131instructions,528stored templates,808constants,
+so its logical image grows391to418bytes and its file remains512bytes. At that integration milestone the compiler
+was6021logical/6144file bytes:3131instructions,528stored templates,808constants,
 786workspace and768reserved stack. Those are this limited slice's measurements,
 not a complete-language capacity guarantee or a compiler-size ceiling.
 

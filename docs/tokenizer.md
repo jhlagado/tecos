@@ -25,7 +25,7 @@ Extracting it from command.asm preserves the delivered compiler byte-for-byte.
 Measured component costs are166instruction bytes,408vocabulary bytes and one
 scratch byte. The9-byte shared fold routine already exists in the compiler;
 integration removes the old matching routine and spelling constants. The
-resulting compiler is5955logical/6016file bytes,471logical/384file bytes larger
+tokenizer integration milestone yielded5955logical/6016file bytes,471logical/384file bytes larger
 than the prior compiler; generated HELLO remains391logical/512file bytes. Observed tokenizer CPUstack18bytes is a component result, not a whole
 compiler bound. A255-byte all-z structural case takes4562820Z80T-states; record
 that measured lookup price without inventing a compile-time ceiling.

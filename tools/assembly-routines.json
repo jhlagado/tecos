@@ -107,7 +107,11 @@
   ],
   "src/transfer.asm": [
     "TRYGOTO",
-    "TRYGO"
+    "TRYGSUB",
+    "TRYGO",
+    "GETDEST",
+    "TRYRET",
+    "TAILCOL"
   ],
   "src/runtime/control.asm": [
     "CTINIT",
@@ -131,5 +135,8 @@
   ],
   "test/programs/lexrun.asm": [
     "MAIN"
+  ],
+  "src/runtime/ctrlboot.asm": [
+    "CTRLBOOT"
   ]
 }

@@ -34,6 +34,12 @@ PREFIX:
   ld hl,GOAPP    ; skip optional module
 
 ENTRYSET:
+  ld a,(MODCTRL)
+  or a           ; arena startup
+  jr z,ENTDONE
+  ld hl,CT_BOOT  ; initialize then enter
+
+ENTDONE:
   ld (RTDATA+RTENTRY),hl
   ld hl,RTDATA
   ld bc,RTLEN    ; 16-bit template count
@@ -61,6 +67,20 @@ GOLOOP:
   ld a,b
   or c           ; entire optional image
   jr nz,GOLOOP
+  ld a,(MODCTRL)
+  or a           ; control uses transfer
+  ret z
+  ld hl,CTDATA
+  ld bc,CTLEN    ; boot and frame code
+
+CTLOOP:
+  ld a,(hl)
+  call EMIT      ; same count and bytes
+  inc hl
+  dec bc
+  ld a,b
+  or c           ; entire module
+  jr nz,CTLOOP
   ret
 
 ; Emit nine bytes recording NUMBER and

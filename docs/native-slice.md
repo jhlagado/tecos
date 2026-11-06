@@ -1,16 +1,17 @@
 # BZ2 first native slice
 
-This development implementation compiles numbered PRINT quoted strings, semicolon concatenation, colon sequencing, END, GOTO/GO TO and REM through native BAZA.COM under TEC-OS. Editor-stream normalization first sorts/replaces/deletes numbered lines into an owned canonical temporary. Three compiler scans then validate/count, confirm layout and stream native Z80 output; runtime templates use absolute addresses. BAS-first/BAZ-fallback and explicit extensions, source-drive output, independent FCB/DMA state, unique temporary names, checked writes/closes and final rename are implemented. Changed-source CRC16/layout checks precede publication. CRC16 is a finite change detector, not collision-proof source authentication.
+This development implementation compiles numbered PRINT quoted strings, semicolon concatenation, colon sequencing, END, GOTO/GO TO, GOSUB/RETURN and REM through native BAZA.COM under TEC-OS. Editor-stream normalization first sorts/replaces/deletes numbered lines into an owned canonical temporary. Three compiler scans then validate/count, confirm layout and stream native Z80 output; runtime templates use absolute addresses. BAS-first/BAZ-fallback and explicit extensions, source-drive output, independent FCB/DMA state, unique temporary names, checked writes/closes and final rename are implemented. Changed-source CRC16/layout checks precede publication. CRC16 is a finite change detector, not collision-proof source authentication.
 
-The compiler does not yet implement variables, expressions, numerical functions, arrays, loops, GOSUB/RETURN, IF/ON, DATA, general strings or BASIC file channels. Unsupported constructs in the retained logical program diagnose the incomplete slice. This is an implementation milestone of the approved language, not a reduced replacement dialect or full compatibility claim. Historical deferred-error lowering remains required for the complete parser.
+The compiler does not yet implement variables, expressions, numerical functions, arrays, loops, IF/ON, DATA, general strings or BASIC file channels. Unsupported constructs in the retained logical program diagnose the incomplete slice. This is an implementation milestone of the approved language, not a reduced replacement dialect or full compatibility claim. Historical deferred-error lowering remains required for the complete parser.
 
 ## Native build and reproduction
 
-Prepare the external pinned harness as native-harness.md describes. Node24+ is required for the source-built development emulator. All consumed dependency source/generated/artifact hashes are frozen in test/native-inputs.json. Generate the immutable console and optional transfer templates by native TAS, then assemble the compiler twice through native TAS/CCP:
+Prepare the external pinned harness as native-harness.md describes. Node24+ is required for the source-built development emulator. All consumed dependency source/generated/artifact hashes are frozen in test/native-inputs.json. Generate the immutable console, transfer and control templates by native TAS, then assemble the compiler twice through native TAS/CCP:
 
 ```
 node tools/prepare-console-runtime.mjs TECOS_ROOT PACKET_OUTPUT src/runtime/console.asm src/generated/runtime.inc CONSOLE_REPORT.json
 node tools/prepare-goto-runtime.mjs TECOS_ROOT PACKET_OUTPUT CONSOLE_REPORT.json src/generated/goto.inc GOTO_REPORT.json
+node tools/prepare-control-runtime.mjs TECOS_ROOT PACKET_OUTPUT CONSOLE_REPORT.json GOTO_REPORT.json src/generated/control.inc CONTROL_REPORT.json
 node tools/build-native.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM BUILD_REPORT.json
 python tools/run-bounded.py --limit-mb 640 --seconds 60 --report RESOURCE_REPORT.json --lock HEAVY_LOCK -- node --max-old-space-size=480 tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM BUILD_REPORT.json CORE_REPORT.json core
 ```
@@ -91,3 +92,9 @@ execution/provenance checks pass:
 ```sh
 node tools/qualify-native-slice.mjs TECOS_ROOT PACKET BAZA.COM BUILD.json REPORT.json artifact dist/HELLO.COM
 ```
+
+GOSUB/RETURN compilation and control-only arena startup are now integrated;
+see native-control.md. Nested calls use checked7-byte linked frames outside
+the CPU stack. RETURN validates syntax before frame lookup, and GOSUB reserves
+a frame before deferred target faults. Full FOR/FN/dynamic allocator and
+general error-recovery gates remain open. HELLO is unchanged by this module.
