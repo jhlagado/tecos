@@ -1,0 +1,302 @@
+{
+  "kind": "qualified-control-corpus-oracles",
+  "reference": {
+    "repository": "mist64/cbmbasic",
+    "commit": "3b9e48d370241deded3bc3341ef7c8fc319bbb1f",
+    "binarySha256": "00a7f2f7a240519846a26dc1e2d3a5b8d868e6a871c7dae67ee7ab9af2c7375d"
+  },
+  "decision": "BZ-14",
+  "auditSha256": "184574c3e040f39d85e55408a4a17510c075f1d3a636e61a04f97a210b98ce41",
+  "historicalInputsSha256": "c58d37d2327567517eeb082f5fbc9f2f68d786ff6d75f17ff5d072233f7788e3",
+  "rows": [
+    {
+      "id": "T80-positive",
+      "sourceSha256": "fbfa10940e3e6bbf76aade6b3e3c124bc1e32fe0ea2e150cb2ab9b20ffab9541",
+      "assertionSha256": "8ecf9af91c3bec851dacec22395c55c84b9c1a9c0d61ebc73b634ed60f88b485",
+      "referenceStdoutHex": "",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T80-negative",
+      "sourceSha256": "95c3c585bd1d3025f7dc2712c2fde3bf5373a2cdc60a7aaaee4c5863c018974e",
+      "assertionSha256": "3072f42237cfd8ea3275bba67bf2e3caf07e9ee3517c8098b64d4f43adbb30d8",
+      "referenceStdoutHex": "0d0a3f53594e54415820204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f53594e544158204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "T80-boundary",
+      "sourceSha256": "4183f462fa74a8989064799567f281f5e3d7e6cb862a554eebb911b16fbf1dda",
+      "assertionSha256": "8ecf9af91c3bec851dacec22395c55c84b9c1a9c0d61ebc73b634ed60f88b485",
+      "referenceStdoutHex": "",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T88-positive",
+      "sourceSha256": "79f014da22de08bb78328f2782191c9d2c02cb5254b1000ee8968eb30b0bcec0",
+      "assertionSha256": "b596bf4306402000c689ee3f099be00f32d17dfd2985c1fc22f7617236f97837",
+      "referenceStdoutHex": "20321b5b430d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "2032200d0a",
+        "exit": 0,
+        "projection": "Pinned reference ESC[C numeric padding maps to one space; exact integer2 has identical approved seven-digit f32 display"
+      }
+    },
+    {
+      "id": "T88-negative",
+      "sourceSha256": "640f765da483eb73a6741409c5f0ad22505ead729ae5bf9a4d6e1db1ab3cc422",
+      "assertionSha256": "3072f42237cfd8ea3275bba67bf2e3caf07e9ee3517c8098b64d4f43adbb30d8",
+      "referenceStdoutHex": "0d0a3f53594e54415820204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f53594e544158204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "T88-boundary",
+      "sourceSha256": "042d41d2a1d8cfb6d0516336302fd10bf1db17ed9aee5adefa0609a8457c24c7",
+      "assertionSha256": "4aac9d4aa9c9ee67ffd27caf9a84eb7d6ba238f0020774213d7dc002555ca8a2",
+      "referenceStdoutHex": "0d0a3f54595045204d49534d4154434820204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f54595045204d49534d41544348204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "T89-positive",
+      "sourceSha256": "324512466c9ccf746d8d754640c67f0a387094233c1b7b070d2e750c8181bd9c",
+      "assertionSha256": "ff60d6e6674da8211f2b3f0694dba03cea08db4e80a344fc967bcc5da1d4c659",
+      "referenceStdoutHex": "4f4b0d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "4f4b0d0a",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T89-negative",
+      "sourceSha256": "a9f05dac8084a5a1c1ac346f881302e75c4da0556645a88f730d28adcb172bae",
+      "assertionSha256": "90f20d9e091d6ca70dd14587b37fffa0e28e81e8810c6b5ab902b538c984bd30",
+      "referenceStdoutHex": "0d0a3f554e44454627442053544154454d454e5420204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f554e44454627442053544154454d454e54204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "T89-boundary",
+      "sourceSha256": "0acdcb912b3b5b846be02fc79d2d54eb0bbffbb834298ccf79a491414cc521fa",
+      "assertionSha256": "8ecf9af91c3bec851dacec22395c55c84b9c1a9c0d61ebc73b634ed60f88b485",
+      "referenceStdoutHex": "",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T8D-positive",
+      "sourceSha256": "a1f358f9e75e6c9b34b52bee926c564dc76d0286e0d912af7e2bb70fea8a5a48",
+      "assertionSha256": "ff60d6e6674da8211f2b3f0694dba03cea08db4e80a344fc967bcc5da1d4c659",
+      "referenceStdoutHex": "4f4b0d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "4f4b0d0a",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T8D-negative",
+      "sourceSha256": "2792ccadd90ff22c16a23286fc498e2bf2952165fcf2c49ba9755663f2691f73",
+      "assertionSha256": "90f20d9e091d6ca70dd14587b37fffa0e28e81e8810c6b5ab902b538c984bd30",
+      "referenceStdoutHex": "0d0a3f554e44454627442053544154454d454e5420204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f554e44454627442053544154454d454e54204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "T8D-boundary",
+      "sourceSha256": "a9249d77ecf303582cd0b41a39ae0ac502a353c36a7ced2432556275ae06ace6",
+      "assertionSha256": "8ecf9af91c3bec851dacec22395c55c84b9c1a9c0d61ebc73b634ed60f88b485",
+      "referenceStdoutHex": "",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T8E-positive",
+      "sourceSha256": "9804319ea84bb99b550374f20227c99cdca342ca0e739634f33fa64f26b1121e",
+      "assertionSha256": "ff60d6e6674da8211f2b3f0694dba03cea08db4e80a344fc967bcc5da1d4c659",
+      "referenceStdoutHex": "4f4b0d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "4f4b0d0a",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T8E-negative",
+      "sourceSha256": "0bdbd0ad0210362b6a59332ca18d1ae26ed684ceceacbf47857613629d23dc1e",
+      "assertionSha256": "3072f42237cfd8ea3275bba67bf2e3caf07e9ee3517c8098b64d4f43adbb30d8",
+      "referenceStdoutHex": "0d0a3f53594e54415820204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f53594e544158204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "T8E-boundary",
+      "sourceSha256": "cca8696eb03f2ca2e60f1c1bf2ad0ad5ece75e03b9ace0d97625a5e9fa65b5ea",
+      "assertionSha256": "cb416410bfa5233311793ca730bbc817e82b2b408d39b5f46301c3798adda601",
+      "referenceStdoutHex": "0d0a3f52455455524e20574954484f555420474f53554220204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f52455455524e20574954484f555420474f535542204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "T8F-positive",
+      "sourceSha256": "2b73a48a3fb4bf0232dfe8fdf5cec2c487c2bb9c75408d8a94e3a68e59af1dd0",
+      "assertionSha256": "8ecf9af91c3bec851dacec22395c55c84b9c1a9c0d61ebc73b634ed60f88b485",
+      "referenceStdoutHex": "",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T8F-negative",
+      "sourceSha256": "5ab993d0345fb9ecf3231ef3700e36bca2e237cdf4f64cb6e5484c4a71a159b9",
+      "assertionSha256": "8ecf9af91c3bec851dacec22395c55c84b9c1a9c0d61ebc73b634ed60f88b485",
+      "referenceStdoutHex": "",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T8F-boundary",
+      "sourceSha256": "ffc48df5b16fce54b4cdcaebf3b1d57e3aaae244716e6bfccaf5083fa8b76685",
+      "assertionSha256": "8ecf9af91c3bec851dacec22395c55c84b9c1a9c0d61ebc73b634ed60f88b485",
+      "referenceStdoutHex": "",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T99-positive",
+      "sourceSha256": "963493e285f7921a8b999f0f2f5664d6d193e7dbf279c148d3c97ac7cedd059a",
+      "assertionSha256": "ff60d6e6674da8211f2b3f0694dba03cea08db4e80a344fc967bcc5da1d4c659",
+      "referenceStdoutHex": "4f4b0d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "4f4b0d0a",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "T99-negative",
+      "sourceSha256": "1eff638c36fa088f5d5ccf87f6f467d3f51470bef659e155686b5e76de6b9b37",
+      "assertionSha256": "3072f42237cfd8ea3275bba67bf2e3caf07e9ee3517c8098b64d4f43adbb30d8",
+      "referenceStdoutHex": "0d0a3f53594e54415820204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f53594e544158204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "T99-boundary",
+      "sourceSha256": "864c4a66b7b1f20e3a64a297a60fbb5030b670bc42ee344024c76c7a988f2445",
+      "assertionSha256": "208b1069f1cd4e79251d4fb973309fa007fe439995028994bc8d1120ccbf589e",
+      "referenceStdoutHex": "41",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "41",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "TCB-positive",
+      "sourceSha256": "4aaf11ed91aebec452d79d46d8e8bb1511eca55a70a78feee2dd7adcbb44f620",
+      "assertionSha256": "ff60d6e6674da8211f2b3f0694dba03cea08db4e80a344fc967bcc5da1d4c659",
+      "referenceStdoutHex": "4f4b0d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "4f4b0d0a",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    },
+    {
+      "id": "TCB-negative",
+      "sourceSha256": "25c9fc8c2b51d9ae1502d7737366c34459fb5925573ce065d73aa050dff3d8ca",
+      "assertionSha256": "3072f42237cfd8ea3275bba67bf2e3caf07e9ee3517c8098b64d4f43adbb30d8",
+      "referenceStdoutHex": "0d0a3f53594e54415820204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f53594e544158204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "TCB-boundary",
+      "sourceSha256": "64117621a8e2c10303cd7b18cb42f4fcdae1d3bd4874a57f8d3652bdcc0b4df4",
+      "assertionSha256": "8ecf9af91c3bec851dacec22395c55c84b9c1a9c0d61ebc73b634ed60f88b485",
+      "referenceStdoutHex": "",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "",
+        "exit": 0,
+        "projection": "historical bytes unchanged"
+      }
+    }
+  ],
+  "scope": "24 unchanged approved case definitions; historical observations plus explicit selected console/error/f32 profile mapping. Oracle qualification is not native execution."
+}

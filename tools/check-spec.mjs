@@ -1,4 +1,5 @@
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
+import {digest,validateControlOracles,validateNativeCorpus} from './corpus-evidence.mjs';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 const canonical=JSON.parse(readFileSync(new URL('../test/token-spellings.json',import.meta.url)));
@@ -15,5 +16,8 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const matrix=JSON.parse(readFileSync(resolve(root,'test/matrix.json')));const cases=JSON.parse(readFileSync(resolve(root,'test/cases.json')));
  const errors=validate(matrix,cases);
  for(const f of ['language','runtime','architecture','platform','qualification','compatibility'])if(!readFileSync(resolve(root,'docs/'+f+'.md'),'utf8').trim())errors.push('empty '+f);
- if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log(JSON.stringify({check:'spec-structure',tokens:matrix.length,cases:cases.length,oraclePending:cases.filter(c=>c.assert.phase==='qualification').length,oracleQualified:0,inventoryNativeCasesExecuted:0,scope:'260-case inventory only;separate BZ2 native slice evidence in Origo',result:'pass'}));
+ let oracleQualified=0,execution={attempted:0,runtimeExecutions:0,passed:0,blockedUnimplemented:0};
+ const oraclePath=resolve(root,'test/oracles-control.json'),evidencePath=resolve(root,'test/native-control-evidence.json');
+ try{if(existsSync(oraclePath)){const manifest=JSON.parse(readFileSync(oraclePath));oracleQualified=validateControlOracles(manifest,cases).qualifiedOracles;if(existsSync(evidencePath))execution=validateNativeCorpus(JSON.parse(readFileSync(evidencePath)),manifest,cases,digest(readFileSync(resolve(root,'dist/BAZA.COM'))));}else if(existsSync(evidencePath))errors.push('native corpus evidence has no qualified oracles');}catch(error){errors.push('invalid corpus evidence: '+error.message);}
+ if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log(JSON.stringify({check:'spec-structure-and-stored-evidence',tokens:matrix.length,cases:cases.length,legacyQualificationPhaseCases:cases.filter(c=>c.assert.phase==='qualification').length,oracleQualified,activeOracleUnqualified:233-oracleQualified,inventoryCasesAttempted:execution.attempted,inventoryNativeCasesExecuted:execution.runtimeExecutions,inventoryNativeCasesPassed:execution.passed,inventoryCasesBlocked:execution.blockedUnimplemented,activeInventory:execution.activeInventory??233,scope:'Frozen definitions unchanged; validated stored native control evidence only, not a fresh emulator execution or full compatibility claim',result:'pass'}));
 }
