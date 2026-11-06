@@ -1,0 +1,19 @@
+{
+  "src/data.asm": {
+    "reason": "Preserve existing string literals and native symbol receipt declarations, as the TEC-OS compact exception mechanism permits; no instruction exceptions.",
+    "lines": [
+      "USEMSG: DB \"Usage: BAZA [drive:]name[.BAS|.BAZ]\",13,10,\"$\"",
+      "MEMMSG: DB \"Compiler does not fit TPA\",13,10,\"$\"",
+      "EXISTMSG: DB \"Output already exists\",13,10,\"$\"",
+      "CHNGMSG: DB \"Source changed between scans\",13,10,\"$\"",
+      "CAPMSG: DB \"Initial slice capacity exceeded\",13,10,\"$\"",
+      "BADMSG: DB \"Invalid source byte\",13,10,\"$\"",
+      "SLICEMSG: DB \"BZ2 slice: construct not yet implemented\",13,10,\"$\"",
+      "FINWARN: DB \"Secondary: final close failed\",13,10,\"$\"",
+      "SRCWARN: DB \"Secondary: source close failed\",13,10,\"$\"",
+      "OUTWARN: DB \"Secondary: temporary close failed\",13,10,\"$\"",
+      "  DW COMEND,STKBASE,STKTOP,RTDATA,START,LINEBUF,OUTBUF,SRCBUF,CODEEND,WORKBASE"
+    ],
+    "headers": {}
+  }
+}

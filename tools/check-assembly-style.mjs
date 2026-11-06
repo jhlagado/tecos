@@ -1,0 +1,18 @@
+// Apply the actual pinned TEC-OS checker, not a Baza approximation of it.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {resolve,basename} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+export async function checkAssemblyStyle(root,reportPath){
+if(!root)throw Error('usage: check-assembly-style.mjs TECOS_ROOT [REPORT.json]');
+const inputs=JSON.parse(readFileSync(new URL('../test/native-inputs.json',import.meta.url)));
+for(const path of ['tools/lib/style.mjs','tools/lib/style-compact.mjs']){const bytes=readFileSync(resolve(root,path)),actual=createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex');assert.equal(actual,inputs.tecHarnessSources.find(f=>f.path===path)?.sha,'pinned TEC-OS checker '+path);}
+const {checkCompactSource}=await import(pathToFileURL(resolve(root,'tools/lib/style-compact.mjs'))),{parseLine}=await import(pathToFileURL(resolve(root,'tools/lib/style.mjs')));
+const entries=JSON.parse(readFileSync(new URL('./assembly-routines.json',import.meta.url))),exceptions=JSON.parse(readFileSync(new URL('./assembly-exceptions.json',import.meta.url)));
+function assemblyFiles(dir){return readdirSync(new URL('../'+dir,import.meta.url),{withFileTypes:true}).flatMap(e=>e.isDirectory()?assemblyFiles(dir+'/'+e.name):e.name.endsWith('.asm')?[dir+'/'+e.name]:[]);}
+assert.deepEqual(Object.keys(entries).sort(),[...assemblyFiles('src'),...assemblyFiles('test/programs')].sort(),'every owned assembly source must be registered');
+const rows=Object.entries(entries).map(([path,routines])=>{for(const l of exceptions[path]?.lines||[])assert.equal(parseLine(l).kind,'data','only preserved data exceptions');return{path,...checkCompactSource(readFileSync(new URL('../'+path,import.meta.url),'latin1'),basename(path),routines,exceptions[path])};});
+const report={checkerRepository:'jhlagado/tec-os',checkerCommit:inputs.tecOSCommit,policy:'Origo bindings/z80-cpm/assembly-style.md and assembly-style-compact.md',rows};if(reportPath)writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');assert.ok(rows.every(r=>!r.faults.length),JSON.stringify(rows.filter(r=>r.faults.length)));return report;
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const report=await checkAssemblyStyle(process.argv[2],process.argv[3]);for(const r of report.rows)console.log(JSON.stringify({file:r.path,bytes:r.bytes,commentedPercent:Math.round(r.share*100),longestUncommentedRun:r.longestRun,routines:r.routines,faults:r.faults}));}

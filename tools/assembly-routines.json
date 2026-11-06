@@ -1,0 +1,59 @@
+{
+  "src/baza.asm": [
+    "START"
+  ],
+  "src/command.asm": [
+    "CMDLINE",
+    "FILECHAR",
+    "UPPER",
+    "FINALNAM"
+  ],
+  "src/source.asm": [
+    "INITFCB",
+    "NOFINAL",
+    "OPENSRC",
+    "CLOSESRC",
+    "READBYTE",
+    "READLINE"
+  ],
+  "src/scan.asm": [
+    "SCAN",
+    "PRINT",
+    "SPACES",
+    "MATCH"
+  ],
+  "src/emit.asm": [
+    "PREFIX",
+    "GENLIT",
+    "WORDOUT",
+    "ENDIMAGE",
+    "EMIT",
+    "FLUSH"
+  ],
+  "src/files.asm": [
+    "MAKETEMP",
+    "PUBLISH"
+  ],
+  "src/errors.asm": [
+    "USAGE",
+    "NOMEM",
+    "PROTECT",
+    "IOERR",
+    "CHANGED",
+    "CAPACITY",
+    "BADSRC",
+    "SLICE",
+    "ERROR",
+    "FINISH"
+  ],
+  "src/data.asm": [],
+  "src/runtime/console.asm": [
+    "PRBYTES",
+    "OUTBYTE",
+    "REXIT",
+    "START",
+    "FAIL",
+    "BCALL"
+  ],
+  "test/programs/probe.asm": []
+}

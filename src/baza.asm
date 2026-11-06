@@ -1,985 +1,115 @@
-; BZ2 initial native compiler slice. Three scans; no host code generation.
-; Full language/normalization/runtime coverage remains BZ2 work.
-ORG $0100
-JP START
-%INCLUDE "RT.INC"
+; The native compiler's entry and three
+; source scans. One parser counts before
+; the final scan writes. Only a closed,
+; rechecked temporary becomes the final
+; COM. The generated runtime is embedded
+; data before START. The remaining
+; includes retain their link order.
+
+  ORG $0100
+  jp START
+%include "RT.INC"
+
+; Start the native compiler from the
+; CP/M command tail. Check that its
+; image fits below (0006h), then use its
+; private stack. Parse one source name
+; and run the same parser three times.
+; Scans 1 and 2 count; scan 3 writes the
+; owned temporary. Nothing returns to
+; the loader: FINISH restores DMA and
+; warm boots. Main registers and flags
+; are scratch.
+
 START:
- LD HL,(6)
- LD DE,COMEND
- OR A
- SBC HL,DE
- JP C,NOMEM
- LD SP,STKTOP
- CALL CMDLINE
- CALL FINALNAM
- CALL NOFINAL
- LD A,1
- LD (PASS),A
+  ld hl,(6)
+  ld de,COMEND   ; whole compiler image
+  or a
+  sbc hl,de
+  jp c,NOMEM
+  ld sp,STKTOP   ; own compiler stack
+  call CMDLINE   ; tail before DMA use
+  call FINALNAM  ; same drive and stem
+  call NOFINAL   ; protect the old COM
+  ld a,1         ; first sizing scan
+  ld (PASS),a    ; scan 3 alone writes
+
+; Reset per-scan text and layout state.
+; Output ownership survives into scan 3.
+
 PASSLOOP:
- XOR A
- LD (EOFLAG),A
- LD (SRCIDX),A
- LD (SRCLEFT),A
- LD HL,$FFFF
- LD (HASH),HL
- LD HL,0
- LD (LASTLINE),HL
- XOR A
- LD (LINSEEN),A
- LD (OUTIDX),A
- LD (SRCCOUNT),HL
- LD HL,$0100
- LD (POS),HL
- CALL OPENSRC
- CALL PREFIX
- CALL SCAN
- CALL ENDIMAGE
- CALL CLOSESRC
- LD A,(PASS)
- CP 1
- JR NZ,CHECKIT
- LD HL,(HASH)
- LD (HASH1),HL
- LD HL,(POS)
- LD (SIZE1),HL
- JR NEXTPASS
+  xor a          ; fresh text cursors
+  ld (EOFLAG),a  ; clear prior scan EOF
+  ld (SRCIDX),a  ; byte in source record
+
+; unread record bytes
+
+  ld (SRCLEFT),a
+  ld hl,$FFFF    ; CRC-16 initial value
+  ld (HASH),hl   ; CRC of consumed text
+  ld hl,0        ; no preceding line
+
+; ascending slice order
+
+  ld (LASTLINE),hl
+  xor a          ; fresh text cursors
+
+; line 0 may be first
+
+  ld (LINSEEN),a
+  ld (OUTIDX),a  ; pending record bytes
+
+; 16-bit source bound
+
+  ld (SRCCOUNT),hl
+  ld hl,$0100    ; fixed COM load origin
+  ld (POS),hl    ; next output address
+  call OPENSRC   ; fresh extent state
+  call PREFIX    ; same prefix each scan
+  call SCAN      ; one parser for all
+  call ENDIMAGE  ; exit and footer count
+  call CLOSESRC  ; close must succeed
+  ld a,(PASS)    ; scan 3 alone writes
+  cp 1           ; scan 1 is baseline
+  jr nz,CHECKIT
+  ld hl,(HASH)   ; CRC of consumed text
+  ld (HASH1),hl
+  ld hl,(POS)    ; next output address
+  ld (SIZE1),hl
+  jr NEXTPASS
+
+; Both later scans must match the first
+; CRC and byte count before publication.
+
 CHECKIT:
- LD HL,(HASH)
- LD DE,(HASH1)
- OR A
- SBC HL,DE
- JP NZ,CHANGED
- LD HL,(POS)
- LD DE,(SIZE1)
- OR A
- SBC HL,DE
- JP NZ,CHANGED
+  ld hl,(HASH)   ; CRC of consumed text
+  ld de,(HASH1)
+  or a
+  sbc hl,de      ; same text CRC
+  jp nz,CHANGED  ; reject source changes
+  ld hl,(POS)    ; next output address
+  ld de,(SIZE1)
+  or a
+  sbc hl,de      ; same final image size
+  jp nz,CHANGED  ; reject layout changes
+
+; Only the third scan may write; claim
+; its temporary before reading again.
+
 NEXTPASS:
- LD A,(PASS)
- CP 3
- JP Z,PUBLISH
- INC A
- LD (PASS),A
- CP 3
- JR NZ,PASSLOOP
- CALL MAKETEMP
- JR PASSLOOP
-
-; Parse the one CP/M filename ourselves: never accept a truncated FCB name.
-CMDLINE:
- LD HL,SRCFCB
- LD B,36
- XOR A
-ZEROFCB:
- LD (HL),A
- INC HL
- DJNZ ZEROFCB
- LD HL,SRCFCB+1
- LD B,11
- LD A,32
-SPACEFCB:
- LD (HL),A
- INC HL
- DJNZ SPACEFCB
- LD A,($80)
- OR A
- JP Z,USAGE
- LD B,A
- LD HL,$81
-CMDLEAD:
- LD A,(HL)
- CP 32
- JR NZ,CMDDRIVE
- INC HL
- DJNZ CMDLEAD
- JP USAGE
-CMDDRIVE:
- LD A,B
- CP 2
- JR C,CMDNAME
- INC HL
- LD A,(HL)
- DEC HL
- CP ':'
- JR NZ,CMDNAME
- LD A,(HL)
- CALL UPPER
- SUB 'A'-1
- CP 1
- JP C,USAGE
- CP 17
- JP NC,USAGE
- LD (SRCFCB),A
- INC HL
- INC HL
- DEC B
- DEC B
- JP Z,USAGE
-CMDNAME:
- LD DE,SRCFCB+1
- LD C,0
-CMDCHAR:
- LD A,B
- OR A
- JR Z,CMDEND
- LD A,(HL)
- CP 32
- JR Z,CMDREST
- CP '.'
- JR Z,CMDEXT
- LD A,C
- CP 8
- JP NC,USAGE
- LD A,(HL)
- CALL UPPER
- CALL FILECHAR
- LD (DE),A
- INC DE
- INC HL
- INC C
- DEC B
- JR CMDCHAR
-CMDEXT:
- LD A,C
- OR A
- JP Z,USAGE
- LD A,1
- LD (EXPLICIT),A
- LD DE,SRCFCB+9
- LD C,0
- INC HL
- DEC B
-EXTCHAR:
- LD A,B
- OR A
- JR Z,EXTEND
- LD A,(HL)
- CP 32
- JR Z,EXTREST
- LD A,C
- CP 3
- JP NC,USAGE
- LD A,(HL)
- CALL UPPER
- CALL FILECHAR
- LD (DE),A
- INC DE
- INC HL
- INC C
- DEC B
- JR EXTCHAR
-EXTREST:
- LD A,C
- OR A
- JP Z,USAGE
- JR RESTLOOP
-EXTEND:
- LD A,C
- OR A
- JP Z,USAGE
- RET
-CMDREST:
- LD A,C
- OR A
- JP Z,USAGE
-RESTLOOP:
- LD A,(HL)
- CP 32
- JP NZ,USAGE
- INC HL
- DJNZ RESTLOOP
-CMDEND:
- LD A,C
- OR A
- JP Z,USAGE
- LD A,(EXPLICIT)
- OR A
- RET NZ
- LD HL,BASTYPE
- LD DE,SRCFCB+9
- LD BC,3
- LDIR
- RET
-FILECHAR:
- CP '0'
- JR C,FILEPUNC
- CP '9'+1
- RET C
- CP 'A'
- JP C,USAGE
- CP 'Z'+1
- RET C
-FILEPUNC:
- CP '_'
- RET Z
- CP '-'
- RET Z
- CP '$'
- RET Z
- JP USAGE
-UPPER:
- CP 'a'
- RET C
- CP 'z'+1
- RET NC
- SUB 32
- RET
-FINALNAM:
- LD HL,SRCFCB
- LD DE,FINFCB
- LD BC,12
- LDIR
- LD HL,COMTYPE
- LD DE,FINFCB+9
- LD BC,3
- LDIR
- RET
-
-; Zero extent/allocation bytes before every reopen or independent probe.
-INITFCB:
- LD DE,12
- ADD HL,DE
- LD B,24
- XOR A
-INITLOOP:
- LD (HL),A
- INC HL
- DJNZ INITLOOP
- RET
-NOFINAL:
- LD HL,FINFCB
- CALL INITFCB
- LD DE,FINFCB
- LD C,15
- CALL 5
- CP $FF
- RET Z
- LD DE,FINFCB
- LD C,16
- CALL 5
- CP $FF
- JR NZ,EXISTEND
- LD A,1
- LD (FINFAIL),A
-EXISTEND:
- JP PROTECT
-OPENSRC:
- LD HL,SRCFCB
- CALL INITFCB
- LD DE,SRCFCB
- LD C,15
- CALL 5
- CP $FF
- JR NZ,SRCOK
- LD A,(EXPLICIT)
- OR A
- JP NZ,IOERR
- LD A,(SRCFCB+11)
- CP 'S'
- JP NZ,IOERR
- LD A,'Z'
- LD (SRCFCB+11),A
- JR OPENSRC
-SRCOK:
- LD A,1
- LD (SRCOPEN),A
- LD (EXPLICIT),A
- RET
-CLOSESRC:
- LD DE,SRCFCB
- LD C,16
- CALL 5
- CP $FF
- JP Z,IOERR
- XOR A
- LD (SRCOPEN),A
- RET
-READBYTE:
- PUSH BC
- PUSH DE
- PUSH HL
- LD A,(EOFLAG)
- OR A
- JR NZ,READZERO
- LD A,(SRCLEFT)
- OR A
- JR NZ,HAVEBYTE
- LD DE,SRCBUF
- LD C,26
- CALL 5
- LD DE,SRCFCB
- LD C,20
- CALL 5
- OR A
- JR Z,READOK
- CP 1
- JP NZ,IOERR
- LD A,1
- LD (EOFLAG),A
- JR READZERO
-READOK:
- XOR A
- LD (SRCIDX),A
- LD A,128
- LD (SRCLEFT),A
-HAVEBYTE:
- LD A,(SRCIDX)
- LD E,A
- LD D,0
- LD HL,SRCBUF
- ADD HL,DE
- LD A,(HL)
- LD (RAWCHAR),A
- LD HL,(HASH)
- XOR H
- LD H,A
- LD B,8
-CRCLOOP:
- ADD HL,HL
- JR NC,CRCNEXT
- LD A,H
- XOR $10
- LD H,A
- LD A,L
- XOR $21
- LD L,A
-CRCNEXT:
- DJNZ CRCLOOP
- LD (HASH),HL
- LD HL,(SRCCOUNT)
- INC HL
- LD (SRCCOUNT),HL
- LD A,H
- OR L
- JP Z,CAPACITY
- LD A,(SRCIDX)
- INC A
- LD (SRCIDX),A
- LD A,(SRCLEFT)
- DEC A
- LD (SRCLEFT),A
- LD A,(RAWCHAR)
- CP $1A
- JR NZ,CHECKCHR
- LD A,1
- LD (EOFLAG),A
-READZERO:
- XOR A
- JR READRET
-CHECKCHR:
- CP 9
- JR Z,READRET
- CP 10
- JR Z,READRET
- CP 13
- JR Z,READRET
- CP 32
- JP C,BADSRC
- CP $7F
- JP NC,BADSRC
-READRET:
- POP HL
- POP DE
- POP BC
- RET
-READLINE:
- LD HL,LINEBUF
- LD B,0
-READLIN:
- CALL READBYTE
- OR A
- JR Z,LINEEND
- CP 13
- JR Z,LINEEND
- CP 10
- JR Z,LINEEND
- INC B
- JP Z,CAPACITY
- LD (HL),A
- INC HL
- JR READLIN
-LINEEND:
- LD (HL),0
- LD A,B
- LD (LINELEN),A
- RET
-SCAN:
- CALL READLINE
- LD A,(LINELEN)
- OR A
- JR NZ,NONEMPTY
- LD A,(EOFLAG)
- OR A
- RET NZ
- JR SCAN
-NONEMPTY:
- LD HL,LINEBUF
- CALL SPACES
- OR A
- JP Z,SCAN
- LD DE,0
- LD (NUMBER),DE
- LD C,0
-NUMLOOP:
- LD A,(HL)
- SUB '0'
- CP 10
- JR NC,NUMEND
- LD (DIGIT),A
- PUSH HL
- LD HL,(NUMBER)
- LD D,H
- LD E,L
- ADD HL,HL
- JP C,CAPACITY
- ADD HL,HL
- JP C,CAPACITY
- ADD HL,DE
- JP C,CAPACITY
- ADD HL,HL
- JP C,CAPACITY
- LD A,(DIGIT)
- LD E,A
- LD D,0
- ADD HL,DE
- JP C,CAPACITY
- LD A,H
- CP $FA
- JP NC,CAPACITY
- LD (NUMBER),HL
- POP HL
- INC HL
- INC C
- JR NUMLOOP
-NUMEND:
- LD A,C
- OR A
- JP Z,SLICE
- PUSH HL
- LD A,(LINSEEN)
- OR A
- JR Z,FIRSTLIN
- LD HL,(NUMBER)
- LD DE,(LASTLINE)
- OR A
- SBC HL,DE
- JP C,SLICE
- LD A,H
- OR L
- JP Z,SLICE
-FIRSTLIN:
- LD HL,(NUMBER)
- LD (LASTLINE),HL
- LD A,1
- LD (LINSEEN),A
- POP HL
- CALL SPACES
- OR A
- JP Z,SLICE
-STATEMEN:
- CALL SPACES
- OR A
- JP Z,SCAN
- CP '?'
- JR Z,QUESTION
- CALL UPPER
- CP 'P'
- JR NZ,TRYEND
- LD DE,KWPRINT
- CALL MATCH
- JP C,SLICE
- JR PRINT
-QUESTION:
- INC HL
- JR PRINT
-TRYEND:
- LD DE,KWEND
- CALL MATCH
- JP C,SLICE
- CALL SPACES
- OR A
- JR Z,GENSTOP
- CP ':'
- JP NZ,SLICE
-GENSTOP:
- LD A,$C3
- CALL EMIT
- LD DE,RT_EXIT
- CALL WORDOUT
- JR NEXTSTMT
-PRINT:
- CALL SPACES
- CP ';'
- JR Z,SEMICOL
- OR A
- JR Z,NEWLINE
- CP ':'
- JR Z,NEWLINE
- CP 34
- JP NZ,SLICE
- INC HL
- LD (LITPTR),HL
- LD B,0
-STRSCAN:
- LD A,(HL)
- OR A
- JR Z,STREND
- CP 34
- JR Z,CLOSESTR
- INC HL
- INC B
- JR STRSCAN
-CLOSESTR:
- INC HL
-STREND:
- LD A,B
- LD (LITLEN),A
- PUSH HL
- CALL GENLIT
- POP HL
- CALL SPACES
- CP ';'
- JR Z,SEMICOL
- CP 34
- JR Z,PRINT
- OR A
- JR Z,NEWLINE
- CP ':'
- JP NZ,SLICE
-NEWLINE:
- PUSH HL
- LD HL,CRLF
- LD (LITPTR),HL
- LD A,2
- LD (LITLEN),A
- CALL GENLIT
- POP HL
- JR NEXTSTMT
-SEMICOL:
- INC HL
- CALL SPACES
- OR A
- JR Z,NEXTSTMT
- CP ':'
- JR NZ,PRINT
-NEXTSTMT:
- CALL SPACES
- OR A
- JP Z,SCAN
- CP ':'
- JP NZ,SLICE
- INC HL
- JP STATEMEN
-SPACES:
- LD A,(HL)
- CP 32
- JR Z,SPACEINC
- CP 9
- RET NZ
-SPACEINC:
- INC HL
- JR SPACES
-MATCH:
- PUSH HL
-MATCHCHR:
- LD A,(DE)
- OR A
- JR Z,MATCHYES
- LD C,A
- LD A,(HL)
- CALL UPPER
- CP C
- JR NZ,MATCHNO
- INC HL
- INC DE
- JR MATCHCHR
-MATCHYES:
- POP BC
- OR A
- RET
-MATCHNO:
- POP HL
- SCF
- RET
-
-PREFIX:
- LD HL,(FOOTADDR)
- LD (RTDATA+RTPTR),HL
- LD HL,RTDATA
- LD BC,RTLEN
-PREFLOOP:
- LD A,(HL)
- CALL EMIT
- INC HL
- DEC BC
- LD A,B
- OR C
- JR NZ,PREFLOOP
- RET
-GENLIT:
- LD HL,(POS)
- LD DE,11
- ADD HL,DE
- EX DE,HL
- LD A,$21
- CALL EMIT
- CALL WORDOUT
- LD A,6
- CALL EMIT
- LD A,(LITLEN)
- CALL EMIT
- LD A,$CD
- CALL EMIT
- LD DE,RT_PRINT
- CALL WORDOUT
- LD A,$C3
- CALL EMIT
- LD HL,(POS)
- LD A,(LITLEN)
- LD E,A
- LD D,0
- ADD HL,DE
- LD DE,2
- ADD HL,DE
- EX DE,HL
- CALL WORDOUT
- LD A,(LITLEN)
- OR A
- RET Z
- LD B,A
- LD HL,(LITPTR)
-LITLOOP:
- LD A,(HL)
- CALL EMIT
- INC HL
- DJNZ LITLOOP
- RET
-WORDOUT:
- LD A,E
- CALL EMIT
- LD A,D
- JP EMIT
-ENDIMAGE:
- LD A,$C3
- CALL EMIT
- LD DE,RT_EXIT
- CALL WORDOUT
- LD HL,(POS)
- LD (FOOTADDR),HL
- LD DE,10
- ADD HL,DE
- JP C,CAPACITY
- LD (IMGEND),HL
- LD DE,768
- ADD HL,DE
- JP C,CAPACITY
- EX DE,HL
- LD HL,(6)
- OR A
- SBC HL,DE
- JP C,CAPACITY
- LD HL,MAGIC
- LD B,4
-MAGOUT:
- LD A,(HL)
- CALL EMIT
- INC HL
- DJNZ MAGOUT
- LD DE,(IMGEND)
- CALL WORDOUT
- LD DE,768
- CALL WORDOUT
- LD DE,RTSTART
- JP WORDOUT
-EMIT:
- PUSH AF
- PUSH BC
- PUSH DE
- PUSH HL
- LD (OUTCHAR),A
- LD HL,(POS)
- INC HL
- LD (POS),HL
- LD A,H
- OR L
- JP Z,CAPACITY
- LD A,(PASS)
- CP 3
- JR NZ,EMITRET
- LD A,(OUTIDX)
- LD E,A
- LD D,0
- LD HL,OUTBUF
- ADD HL,DE
- LD A,(OUTCHAR)
- LD (HL),A
- LD A,(OUTIDX)
- INC A
- CP 128
- JR Z,EMITFULL
- LD (OUTIDX),A
- JR EMITRET
-EMITFULL:
- CALL FLUSH
-EMITRET:
- POP HL
- POP DE
- POP BC
- POP AF
- RET
-FLUSH:
- LD DE,OUTBUF
- LD C,26
- CALL 5
- LD DE,OUTFCB
- LD C,21
- CALL 5
- OR A
- JP NZ,IOERR
- XOR A
- LD (OUTIDX),A
- LD HL,OUTBUF
- LD B,128
-CLEAROUT:
- LD (HL),A
- INC HL
- DJNZ CLEAROUT
- RET
-MAKETEMP:
- LD A,(SRCFCB)
- LD (OUTFCB),A
- LD HL,TEMPNAME
- LD DE,OUTFCB+1
- LD BC,11
- LDIR
-TEMPPROB:
- LD HL,OUTFCB
- CALL INITFCB
- LD DE,OUTFCB
- LD C,15
- CALL 5
- CP $FF
- JR Z,TEMPMAKE
- LD DE,OUTFCB
- LD C,16
- CALL 5
- CP $FF
- JP Z,IOERR
- LD HL,OUTFCB+8
- LD B,6
-TEMPNEXT:
- INC (HL)
- LD A,(HL)
- CP '9'+1
- JR C,TEMPPROB
- LD (HL),'0'
- DEC HL
- DJNZ TEMPNEXT
- JP CAPACITY
-TEMPMAKE:
- LD HL,OUTFCB
- CALL INITFCB
- LD DE,OUTFCB
- LD C,22
- CALL 5
- CP $FF
- JP Z,IOERR
- LD A,1
- LD (OUTOPEN),A
- LD (OWNED),A
- RET
-PUBLISH:
- LD A,(OUTIDX)
- OR A
- CALL NZ,FLUSH
- LD DE,OUTFCB
- LD C,16
- CALL 5
- CP $FF
- JP Z,IOERR
- XOR A
- LD (OUTOPEN),A
- CALL NOFINAL
- LD HL,OUTFCB
- LD DE,RENFCB
- LD BC,12
- LDIR
- LD HL,FINFCB
- LD DE,RENFCB+16
- LD BC,12
- LDIR
- LD DE,RENFCB
- LD C,23
- CALL 5
- CP $FF
- JP Z,IOERR
- XOR A
- LD (OWNED),A
- LD DE,OKMSG
- LD C,9
- CALL 5
- LD DE,0
- JP FINISH
-USAGE:
- LD DE,USEMSG
- JR ERROR
-NOMEM:
- LD DE,MEMMSG
- JR ERROR
-PROTECT:
- LD DE,EXISTMSG
- JR ERROR
-IOERR:
- LD DE,IOMSG
- JR ERROR
-CHANGED:
- LD DE,CHNGMSG
- JR ERROR
-CAPACITY:
- LD DE,CAPMSG
- JR ERROR
-BADSRC:
- LD DE,BADMSG
- JR ERROR
-SLICE:
- LD DE,SLICEMSG
-ERROR:
- LD C,9
- CALL 5
- LD A,(FINFAIL)
- OR A
- JR Z,ERRSRC
- LD DE,FINWARN
- LD C,9
- CALL 5
-ERRSRC:
- LD A,(SRCOPEN)
- OR A
- JR Z,ERRCLOSE
- LD DE,SRCFCB
- LD C,16
- CALL 5
- CP $FF
- JR NZ,ERRCLOSE
- LD DE,SRCWARN
- LD C,9
- CALL 5
-ERRCLOSE:
- LD A,(OUTOPEN)
- OR A
- JR Z,ERRTEMP
- LD DE,OUTFCB
- LD C,16
- CALL 5
- CP $FF
- JR NZ,ERRTEMP
- LD DE,OUTWARN
- LD C,9
- CALL 5
-ERRTEMP:
- LD A,(OWNED)
- OR A
- JR Z,ERRDONE
- LD DE,TEMPMSG
- LD C,9
- CALL 5
- LD HL,OUTFCB+1
- LD B,11
-ERRNAME:
- LD A,B
- CP 3
- JR NZ,ERRCHAR
- PUSH BC
- PUSH HL
- LD E,'.'
- LD C,2
- CALL 5
- POP HL
- POP BC
-ERRCHAR:
- PUSH BC
- PUSH HL
- LD E,(HL)
- LD C,2
- CALL 5
- POP HL
- POP BC
- INC HL
- DJNZ ERRNAME
- LD DE,ENDMSG
- LD C,9
- CALL 5
-ERRDONE:
- LD DE,1
-FINISH:
- PUSH DE
- LD DE,$80
- LD C,26
- CALL 5
- POP DE
- LD C,108
- CALL 5
- JP 0
-CODEEND:
-KWPRINT: DB "PRINT",0
-KWEND: DB "END",0
-BASTYPE: DB "BAS"
-COMTYPE: DB "COM"
-TEMPNAME: DB "BZ000000$$$"
-MAGIC: DB "BZ01"
-CRLF: DB 13,10
-OKMSG: DB "COM written",13,10,"$"
-USEMSG: DB "Usage: BAZA [drive:]name[.BAS|.BAZ]",13,10,"$"
-MEMMSG: DB "Compiler does not fit TPA",13,10,"$"
-EXISTMSG: DB "Output already exists",13,10,"$"
-IOMSG: DB "File I/O failed",13,10,"$"
-CHNGMSG: DB "Source changed between scans",13,10,"$"
-CAPMSG: DB "Initial slice capacity exceeded",13,10,"$"
-BADMSG: DB "Invalid source byte",13,10,"$"
-SLICEMSG: DB "BZ2 slice: construct not yet implemented",13,10,"$"
-TEMPMSG: DB "Temporary retained: $"
-FINWARN: DB "Secondary: final close failed",13,10,"$"
-SRCWARN: DB "Secondary: source close failed",13,10,"$"
-OUTWARN: DB "Secondary: temporary close failed",13,10,"$"
-ENDMSG: DB 13,10,"$"
-WORKBASE:
-FINFAIL: DB 0
-PASS: DB 0
-EXPLICIT: DB 0
-SRCOPEN: DB 0
-OUTOPEN: DB 0
-OWNED: DB 0
-EOFLAG: DB 0
-SRCIDX: DB 0
-SRCLEFT: DB 0
-LINELEN: DB 0
-RAWCHAR: DB 0
-DIGIT: DB 0
-LINSEEN: DB 0
-OUTIDX: DB 0
-OUTCHAR: DB 0
-LITLEN: DB 0
-HASH: DW 0
-HASH1: DW 0
-POS: DW 0
-SIZE1: DW 0
-NUMBER: DW 0
-LASTLINE: DW 0
-SRCCOUNT: DW 0
-LITPTR: DW 0
-FOOTADDR: DW 0
-IMGEND: DW 0
-SRCFCB: DS 36
-FINFCB: DS 36
-OUTFCB: DS 36
-RENFCB: DS 36
-SRCBUF: DS 128
-OUTBUF: DS 128
-LINEBUF: DS 256
-STKBASE: DS 768
-STKTOP:
-COMEND:
-
-; Native-assembler symbol receipt, outside the logical compiler allocation.
-DB "BZCM"
-DW COMEND,STKBASE,STKTOP,RTDATA,START,LINEBUF,OUTBUF,SRCBUF,CODEEND,WORKBASE
+  ld a,(PASS)    ; scan 3 alone writes
+  cp 3           ; last scan owns bytes
+  jp z,PUBLISH
+  inc a          ; next layout phase
+  ld (PASS),a    ; scan 3 alone writes
+  cp 3           ; last scan owns bytes
+  jr nz,PASSLOOP
+  call MAKETEMP  ; old temps stay intact
+  jr PASSLOOP
+%include "COMMAND.ASM"
+%include "SOURCE.ASM"
+%include "SCAN.ASM"
+%include "EMIT.ASM"
+%include "FILES.ASM"
+%include "ERRORS.ASM"
+%include "DATA.ASM"
