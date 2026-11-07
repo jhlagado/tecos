@@ -1,0 +1,345 @@
+; %IF, %ELSE and %ENDIF. A condition is
+; a known expression, with an optional
+; single == expression. An inactive
+; branch is passed a line at a time, so
+; its text need not assemble, but a %
+; word there must be one of PPWORDS.
+
+; PCTOTH handles a % directive other
+; than %INCLUDE, with A its number from
+; WORDNO and HL after its word. %DEFINE,
+; %LINE and anything unknown
+; are refused.
+
+PCTOTH:
+  dec a
+  jp z,DOIF      ; WORDNO numbers the
+                 ; words in PPWORDS from
+                 ; 1.
+  dec a
+  jp z,DOELSE    ; Number 2 is %ELSE.
+  dec a
+  jp nz,ERDIR    ; Any number but 3 is
+                 ; no directive here.
+  call CLOSEIF
+  jp STMTEND     ; Only a comment may
+                 ; follow.
+
+PPWORDS:
+  DB "IF",0,"ELSE",0,"ENDIF",0,"INCLUDE",0,0
+
+; WORDNO finds NAMBUF among the words at
+; DE. Returns A its number from 1, or 0.
+; Keeps HL.
+
+WORDNO:
+  push hl
+  ld c,0         ; Numbered from 1.
+
+.next:
+  ld a,(de)
+  or a           ; A second zero ends
+                 ; the list.
+  jr z,.none
+  inc c          ; C numbers the words.
+  ld hl,NAMBUF   ; Compare a word
+                 ; against the whole
+                 ; name.
+  ld a,(NAMLEN)
+  ld b,a         ; B counts the name. An
+                 ; empty one can't
+                 ; match.
+
+.cmp:
+  ld a,(de)
+  or a
+  jr z,.end      ; A zero in the word
+                 ; means it ended early.
+  cp (hl)
+  jr nz,.skip    ; A mismatch ends this
+                 ; word's chance.
+  inc de
+  inc l
+  djnz .cmp      ; The name may be
+                 ; shorter than the
+                 ; word.
+  ld a,(de)      ; The name ran out: the
+                 ; word must have too.
+  or a
+  jr z,.hit
+
+.skip:
+  ld a,(de)      ; Pass the rest of this
+                 ; word.
+  inc de
+  or a
+  jr nz,.skip    ; Stop after this
+                 ; word's zero.
+  jr .next
+
+.end:
+  inc de         ; The word ended first:
+                 ; not this one, either.
+  jr .next
+
+.hit:
+  ld a,c         ; The word's number.
+
+.none:
+  pop hl         ; HL was never changed
+                 ; for the caller.
+  ret
+
+; DOIF handles %IF: one known
+; expression, or two joined by ==, gives
+; the condition. A false one skips to
+; its %ELSE or %ENDIF.
+
+DOIF:
+  call EXPRCON
+  call SKIPB     ; HL at what follows
+                 ; the first value.
+  cp '='         ; A single = is an
+                 ; error, not a
+                 ; comparison.
+  jr nz,.have
+  inc hl         ; Past the first equals
+                 ; sign.
+  ld a,(hl)
+  cp '='
+  jp nz,EREXPR
+  inc hl         ; Past the second.
+  push de        ; The first value waits
+                 ; on the stack.
+  push bc
+  call EXPRCON   ; The second must be
+                 ; known too.
+  ld a,c         ; The top bytes are
+                 ; compared first.
+  pop bc
+  xor c          ; Different top bytes
+                 ; leave A non-zero.
+  ld c,a
+  ex (sp),hl     ; The low words are
+                 ; compared by
+                 ; subtraction.
+  or a
+  sbc hl,de      ; Compare the low
+                 ; words.
+  ld a,h
+  or l           ; Any bit set means
+                 ; different.
+  or c
+  pop hl         ; Back at the source.
+  sub 1          ; Equal gives A of 0:
+                 ; carry, then FFh.
+  sbc a,a
+  ld d,a         ; DE is now true or
+                 ; false, as a value is.
+  ld e,a
+
+.have:
+  call ENDQ      ; Text after it is an
+                 ; error in either
+                 ; branch.
+  ld a,d
+  or e
+  push af        ; A is the condition
+                 ; for later.
+  ld a,(IFLEVEL)
+  inc a          ; One more condition
+                 ; open.
+  ld (IFLEVEL),a
+  cp 17          ; Sixteen levels, as
+                 ; Atom has.
+  jp nc,ERDEEP
+
+; A new bit 0: this level has had
+; no %ELSE.
+
+  ld de,(IFMASK)
+  ex de,hl
+  add hl,hl      ; The mask moves up by
+                 ; one.
+  ex de,hl
+  ld (IFMASK),de
+  pop af         ; True: the branch runs
+                 ; as ordinary source.
+  jp nz,STMTEND
+  call EOLNEXT   ; False: the rest of
+                 ; this line goes too.
+  ld a,1         ; A of 1: %ELSE can end
+                 ; the skip.
+
+; SKIP passes lines of an inactive
+; branch, HL at the first. Takes A as 1
+; if an %ELSE at this level ends the
+; skip, or 0 if only %ENDIF does. Nested
+; conditions are counted in IFSKIP and
+; otherwise ignored: their conditions
+; are not read. %INCLUDE is passed over
+; and any other % word refused. The file
+; must not end here.
+
+SKIP:
+  ld c,a         ; C is held on the
+                 ; stack across REFILL.
+  xor a          ; IFSKIP counts nested
+                 ; conditions.
+  ld (IFSKIP),a
+
+.line:
+  ld a,h         ; A line late in the
+                 ; window moves it on.
+  cp WNLIMH      ; The same test as
+                 ; NEWLINE's.
+  push bc        ; C survives REFILL on
+                 ; the stack.
+  call nc,REFILL
+  pop bc
+  ld (LINEP),hl
+
+; Lines still count, for later errors.
+
+  ld de,(LINENO)
+  inc de         ; LINENO counts this
+                 ; skipped line.
+  ld (LINENO),de
+  call SKIPB
+  ld (ERRP),hl   ; Errors point at this
+                 ; line's first word.
+  cp EOFCH       ; EOFCH here means no
+                 ; %ENDIF was found.
+  jp z,ERCOND
+  cp '%'
+  jr nz,.pass    ; Only a % line can
+                 ; matter.
+  inc hl
+  push bc
+  call GETNAME   ; Its word, for WORDNO.
+  ld de,PPWORDS
+  call WORDNO    ; The word's number, or
+                 ; 0.
+  pop bc
+  or a           ; Number 0, not in
+                 ; PPWORDS, is refused.
+  jp z,ERDIR
+  dec a          ; Words: 1 is IF, 2
+                 ; ELSE, 3 ENDIF, 4 is
+                 ; passed.
+  jr z,.deeper
+  dec a          ; Number 2 is %ELSE.
+  jr z,.else
+  dec a          ; Number 3 is %ENDIF.
+  jr nz,.pass
+  ld a,(IFSKIP)  ; At depth 0 %ENDIF
+                 ; ends the skip.
+  or a
+  jr z,.endif
+  dec a          ; A nested %ENDIF.
+  ld (IFSKIP),a
+  jr .pass
+
+.deeper:
+  ld a,(IFSKIP)
+  inc a          ; A nested %IF.
+  jp z,ERDEEP    ; 255 is the limit: the
+                 ; count is one byte.
+  ld (IFSKIP),a
+  jr .pass
+
+.else:
+  ld a,(IFSKIP)
+  or a           ; Nested %ELSE is not
+                 ; ours.
+  jr nz,.pass
+  inc c          ; %ELSE ends it only if
+                 ; none has yet.
+  dec c
+  jp z,ERCOND    ; C of 0 means this
+                 ; branch already had
+                 ; one.
+  ld a,(IFMASK)  ; This level now has
+                 ; its %ELSE.
+  or 1
+  ld (IFMASK),a
+  jp STMTEND     ; The next line runs as
+                 ; ordinary source.
+
+.endif:
+  call CLOSEIF
+  jp STMTEND     ; Only a comment may
+                 ; follow.
+
+.pass:
+  push bc
+  call SKIPLN    ; To the next line's
+                 ; start.
+  pop bc
+  jr .line
+
+; IFOPEN requires a condition opened in
+; this file, so that a file cannot close
+; its includer's. Returns A, the level.
+; Changes B.
+
+IFOPEN:
+  ld a,(IFBASE)
+  ld b,a
+
+; Level in A, with base in B.
+
+  ld a,(IFLEVEL)
+  cp b
+  ret nz         ; Above this file's
+                 ; base: fine.
+  jp ERCOND      ; None of this file's
+                 ; conditions is open.
+
+; DOELSE handles %ELSE reached in an
+; active branch: the rest is inactive,
+; up to the matching %ENDIF. A second
+; %ELSE is an error.
+
+DOELSE:
+  call IFOPEN
+  ld a,(IFMASK)  ; Bit 0 records this
+                 ; level's %ELSE.
+  rrca           ; Bit 0 into carry.
+  jp c,ERCOND
+  call ENDQ      ; A comment may follow,
+                 ; as after %ENDIF.
+  call EOLNEXT
+  xor a          ; A of 0: %ELSE no
+                 ; longer ends the skip.
+  jp SKIP
+
+; CLOSEIF handles %ENDIF: one level
+; fewer, and that level's mask bit goes.
+
+CLOSEIF:
+  call IFOPEN
+  dec a
+  ld (IFLEVEL),a
+
+; The mask's bit for this level goes.
+
+  ld de,(IFMASK)
+  srl d
+  rr e
+  ld (IFMASK),de
+  ret
+
+; EOFHOOK checks a file's end: every
+; condition it opened must have closed.
+
+EOFHOOK:
+  ld a,(IFBASE)  ; Compare the level
+                 ; with this file's
+                 ; base.
+  ld b,a         ; Compare level and
+                 ; base.
+  ld a,(IFLEVEL)
+  cp b
+  jp nz,ERCOND
+  jp FILEEND

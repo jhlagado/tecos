@@ -46,7 +46,7 @@ export function buildTdb() {
   for (const o of patches) if (![0x30, 0x31, 0xf7].includes(body[o])) throw new Error(`vector byte at ${(o + 0x200).toString(16)} is ${body[o].toString(16)}`);
   const pt = Buffer.alloc(patches.length * 2);
   patches.forEach((o, i) => pt.writeUInt16LE(o, 2 * i));
-  writeFileSync(resolve(out, "PATCHES.BIN"), pt);
+  writeFileSync(resolve(out, "patches.bin"), pt);
   // The arena's size: the words at aPat1 (the cache's place, the size less
   // the cache) and aPat2 (the size), set by the loader.
   const a1 = sym(s0, "APAT1") - 0x200;
@@ -64,13 +64,13 @@ export function buildTdb() {
     const marked = (map[i >> 3] >> (7 - (i & 7))) & 1;
     if (((body[i] + (marked ? basePage - 2 : 0)) & 0xff) !== bR[i]) throw new Error(`relocation differs at ${(0x200 + i).toString(16)}`);
   }
-  writeFileSync(resolve(out, "BODY.BIN"), body);
-  writeFileSync(resolve(out, "BITMAP.BIN"), map);
-  writeFileSync(resolve(out, "SIZES.ASM"),
+  writeFileSync(resolve(out, "body.bin"), body);
+  writeFileSync(resolve(out, "bitmap.bin"), map);
+  writeFileSync(resolve(out, "sizes.asm"),
     `; Written by tools/build-tdb.mjs.\n\nBODYLEN EQU ${bodyLen}\nVARLEN EQU ${varLen}\nMAPLEN EQU ${map.length}\nARENA EQU 4096\nNPATCH EQU ${patches.length}\nAPAT1 EQU ${a1}\nAPAT2 EQU ${a2}\nCACHESZ EQU ${4096 - cacheAt}\nARTOP EQU ${artop}\n`);
-  const loader = readFileSync(resolve(ROOT, "tdb/LOADER.ASM"), "latin1") + "\n" + readFileSync(resolve(ROOT, "tdb/RELOC.ASM"), "latin1");
-  writeFileSync(resolve(out, "LOADER.ASM"), loader);
-  execFileSync(process.execPath, [resolve(ROOT, "build/atom-pinned/bin/atom.mjs"), "LOADER.ASM", "TDB.BIN", "loader.lst"], { cwd: out, stdio: "pipe" });
+  const loader = readFileSync(resolve(ROOT, "tdb/src/loader.asm"), "latin1") + "\n" + readFileSync(resolve(ROOT, "tdb/src/reloc.asm"), "latin1");
+  writeFileSync(resolve(out, "loader.asm"), loader);
+  execFileSync(process.execPath, [resolve(ROOT, "build/atom-pinned/bin/atom.mjs"), "loader.asm", "TDB.BIN", "loader.lst"], { cwd: out, stdio: "pipe" });
   const com = readFileSync(resolve(out, "TDB.BIN"));
   writeFileSync(resolve(out, "TDB.COM"), com);
   return { patches: patches.length, bodyLen, varLen, resident: bodyLen + varLen, mapLen: map.length, relocs, comLen: com.length, symbols: s0 };

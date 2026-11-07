@@ -43,7 +43,7 @@ TAS_COM="$OUT/pins/TAS.COM" TED_COM="$OUT/pins/TED.COM" npm run media >/dev/null
 cp dist/starter.img "$OUT/card.img"
 node tools/tecvol.mjs era "$OUT/card.img" A TED.COM >/dev/null 2>&1 || true
 node tools/tecvol.mjs put "$OUT/card.img" A "$ROOT/dist/TED.COM" >/dev/null
-for f in "$ROOT/demo/project/HELLO.ASM" "$ROOT/demo/project/MSG.ASM" "$ROOT/demo/project/THOR.PRJ"; do
+for f in "$ROOT/demo/project/hello.asm" "$ROOT/demo/project/msg.asm" "$ROOT/demo/project/thor.prj"; do
   node tools/tecvol.mjs put "$OUT/card.img" "$DRIVE" "$f" --text >/dev/null
 done
 node tools/tecvol.mjs dir "$OUT/card.img" A

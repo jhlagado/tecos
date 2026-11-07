@@ -1,0 +1,561 @@
+; The project module's resident part:
+; the session's write, the keys after ^T
+; and the session's message on the
+; status row. The start-up overlay is
+; gone by the time these run, so all
+; they need is here or in the workspace.
+
+; EditorProjectCodeStart
+
+PROCODST:
+
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,HL
+; Tells whether the buffer's file is an
+; .ASM, the only kind of file that can
+; be the work file. Takes nothing.
+; Returns zero set for an .ASM. Changes
+; A, HL.
+
+SESASM:
+  ld hl,FCB+9    ; The type follows the
+                 ; drive and the name.
+
+; Tells whether the type at HL is ASM.
+; Takes HL. Returns as SESASM does.
+
+ISASM:
+  ld a,(hl)
+  cp 'A'         ; Three letters, any
+                 ; mismatch leaving NZ.
+  ret nz         ; Not A: not an .ASM.
+  inc hl
+  ld a,(hl)
+  cp 'S'         ; The middle letter.
+  ret nz
+  inc hl         ; On to the last
+                 ; letter.
+  ld a,(hl)
+  cp 'M'         ; The last letter's
+                 ; result is the answer.
+  ret
+
+;@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
+; Builds THOR.xxx in the transaction
+; FCB. Takes HL at the three-byte type.
+; Returns the FCB ready to open and A 0.
+; Changes A, BC, DE, HL.
+
+THOFCB:
+  push hl        ; The type waits while
+                 ; the name goes in.
+  ld hl,THONAM   ; The drive byte and
+                 ; the eight of the
+                 ; name.
+  ld de,TRAFCB
+  ld bc,9
+  ldir
+  pop hl         ; The type's address,
+                 ; kept since the first
+                 ; LDIR.
+  ld c,3         ; B is 0 after LDIR, so
+                 ; BC is the type's
+                 ; three.
+  ldir
+  xor a          ; The FCB's other 24 of
+                 ; 36 bytes go to zero.
+  ld b,24        ; The count for
+                 ; CLEFCBTA, which fills
+                 ; from DE.
+  jp CLEFCBTA
+
+;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
+; Writes the session. If the buffer is
+; an .ASM it first takes the work file's
+; name, cursor and top; any other file
+; leaves the work file's own in place.
+; Takes nothing. Returns STATUS at
+; STASES if the write failed. Changes A,
+; BC, DE, HL.
+
+SESWRI:
+  call SESASM
+  jr nz,SESWRF   ; Not an .ASM: the
+                 ; record stands as it
+                 ; is.
+
+; The place a bare TED will restore.
+
+  ld hl,(CURSOR)
+  ld (SESCUR),hl
+  ld hl,(TOP)
+  ld (SESVTP),hl
+  ld hl,FCB+1    ; The buffer becomes
+                 ; the work file.
+  ld de,SESWRK
+  ld bc,11       ; A name is 11 bytes in
+                 ; FCB form.
+  ldir
+
+; Writes the record as it stands, by way
+; of THOWRI below. A failed write is
+; reported on its own. Takes nothing.
+; Returns and changes as SESWRI does.
+
+SESWRF:
+  ld hl,SESTYP
+  ld de,SESREC   ; THOWRI takes the type
+                 ; and the record.
+
+; Writes one record to THOR.xxx, over
+; any record it holds. Takes HL at the
+; type and DE at the 128 bytes. Returns
+; STATUS at STASES on any failure, with
+; the DMA back at its usual place.
+; Changes A, BC, DE, HL.
+
+THOWRI:
+  push de        ; THOFCB uses DE.
+  call THOFCB
+  pop de         ; THOWRI's record, back
+                 ; for the DMA.
+  call SETDMA    ; The record to write.
+  ld c,15        ; Open: an old file is
+                 ; written from record
+                 ; 0.
+  call TRACAL
+  inc a          ; 255, no such file,
+                 ; goes to zero.
+  jr z,SESWR3    ; No file: make one.
+
+; The type's first byte.
+
+  ld a,(TRAFCB+9)
+  rlca           ; Its top bit marks a
+                 ; read-only file.
+  jr c,SESWRX    ; Writing it would end
+                 ; the program in the
+                 ; BDOS.
+
+; Its records: one already there needs
+; no close.
+
+  ld a,(TRAFCB+15)
+  jr SESWR1      ; A writable file: on
+                 ; to the write. No file
+                 ; yet, so the record
+                 ; makes a new one.
+
+SESWR3:
+  ld c,22        ; Make the file.
+  call TRACAL
+  inc a          ; 255 again: the
+                 ; directory is full.
+  jr z,SESWRX
+  xor a          ; A new file: its entry
+                 ; needs the close.
+                 ; Writes, then closes a
+                 ; file that had no
+                 ; record.
+
+SESWR1:
+  push af        ; The old file's record
+                 ; count, or 0.
+  ld c,21        ; One sequential write.
+  call TRACAL
+  or a           ; Any nonzero result
+                 ; means it wasn't
+                 ; written.
+  pop bc         ; B the count; POP
+                 ; leaves the flags.
+  jr nz,SESWRX
+  inc b          ; Tests B for 0,
+                 ; leaving A alone.
+  dec b
+  jr nz,SESWR2   ; Rewritten in place:
+                 ; the directory stands.
+  ld c,16        ; The close.
+  call TRACAL
+  inc a          ; 255: the close
+                 ; failed, with the same
+                 ; message.
+  jr nz,SESWR2   ; Closed: the session
+                 ; is on disk. Every
+                 ; failure ends here, as
+                 ; No session.
+
+SESWRX:
+  ld a,STASES
+  ld (STATUS),a  ; Later keys read
+                 ; STATUS for this
+                 ; failure. Everything
+                 ; else expects the
+                 ; usual DMA.
+
+SESWR2:
+  ld de,DMA      ; THOR.PRJ's room and
+                 ; DMA reads need it
+                 ; back.
+  jp SETDMA
+
+; Called for a good save. An .ASM sets
+; the changed flag, since the last build
+; no longer matches its source, then the
+; session is written, unless a key
+; saved, since the key writes it. Takes
+; nothing. Returns and changes as
+; SESWRI does.
+
+SESSAV:
+  call SESASM
+  jr nz,SESSA1   ; A text file changes
+                 ; nothing a build uses.
+  ld hl,SESFLG
+  set 1,(hl)     ; SFCHG: bit 1 of the
+                 ; flags. A key's save
+                 ; leaves the write to
+                 ; the key.
+
+SESSA1:
+  ld a,(LDRVL)
+  rla            ; Bit 7, set by KEYSAV
+                 ; for the save.
+  ret c          ; The key writes the
+                 ; session itself.
+  jr SESWRI
+
+; The ^T prefix: the next key names what
+; to do, every action a line of the
+; CCP's. Entered by a jump from the main
+; loop. Takes nothing. Leaves through
+; the key's routine, or rings and
+; redraws for any other key.
+; Changes all.
+
+COMPRE:
+  call READBYTE  ; The key named by the
+                 ; prefix.
+  cp 27          ; An arrow or other
+                 ; sequence begins with
+                 ; Esc.
+  jr z,PREESC
+  or $20         ; Folded, so ^T B and
+                 ; ^T b are the same
+                 ; key.
+  ld hl,PRETAB
+
+; Each entry is a key and its
+; routine's address.
+
+PRELOO:
+  ld b,(hl)
+  inc hl
+  inc b          ; Tests B for the
+                 ; table's 0, leaving A
+                 ; alone.
+  dec b          ; Back again: zero if B
+                 ; was 0.
+  jp z,COMUNS    ; Not a key: ring as
+                 ; any unsupported key
+                 ; does.
+  cp b
+  jr z,PREHIT
+  inc hl         ; Over the address of a
+                 ; key that didn't
+                 ; match.
+  inc hl
+  jr PRELOO
+
+; A match: HL is at its
+; routine's address.
+
+PREHIT:
+  ld a,(hl)      ; The low byte waits in
+                 ; A while H is loaded.
+  inc hl
+  ld h,(hl)
+  ld l,a
+  jp (hl)        ; The keys leave by the
+                 ; chain or the main
+                 ; loop.
+
+; An escape sequence after the prefix is
+; taken whole and rings, so none of it
+; is typed into the buffer. Takes
+; nothing. Leaves through COMUNS.
+
+PREESC:
+  call REAESCBY
+  jp c,COMUNS    ; Carry: nothing
+                 ; followed, so it was a
+                 ; bare Esc.
+  cp '['
+  jp nz,COMUNS   ; Not a sequence with a
+                 ; final byte.
+  call REAESCBY  ; The final byte, not
+                 ; to be taken as a key.
+  jp COMUNS      ; Rings, the sequence
+                 ; used up.
+
+; Saves the buffer for a key. Called
+; from the key's routine, and if the
+; save fails or is cancelled it drops
+; that return and goes to the main loop,
+; so the key stops there. Takes nothing.
+; Returns only after a good save.
+; Changes all.
+
+KEYSAV:
+  ld hl,LDRVL    ; Bit 7 tells SESSAV
+                 ; the key writes the
+                 ; session.
+  set 7,(hl)
+  call SAVE      ; An unnamed buffer
+                 ; takes its name here.
+  ld hl,LDRVL    ; The load drive alone
+                 ; again; flags kept.
+  res 7,(hl)
+  jr c,KEYSA1
+  ld a,(FCB+1)   ; SAVE's prompt puts a
+                 ; given name here.
+  cp ' '         ; Still unnamed: Esc at
+                 ; the prompt.
+  ret nz
+  pop hl         ; The key ends with
+                 ; nothing chained.
+  jp COMREN
+
+; The failed save has set its
+; own message.
+
+KEYSA1:
+  pop hl         ; The key won't go on.
+  scf            ; Asks COMCOM for the
+                 ; bell.
+  jp COMCOM      ; Rings, and the
+                 ; failure's message
+                 ; shows.
+
+; Chooses the source a key takes: MAIN,
+; the pending MAIN, the buffer's .ASM or
+; the work file, in that order. The
+; pending MAIN comes before the buffer
+; so that an error opened in an include
+; doesn't change what is built. Takes
+; nothing. Returns HL at the 11-byte
+; name, or with none stays on No source,
+; dropping the caller's return. Changes
+; A, HL.
+
+BLDSEL:
+  ld hl,MAINNM   ; THOR.PRJ's MAIN, as
+                 ; read at start-up.
+  ld a,(hl)
+  cp ' '         ; An absent name is 11
+                 ; blanks.
+  ret nz         ; MAIN wins whenever
+                 ; the project names
+                 ; one.
+  ld hl,SESPMN   ; The source the last
+                 ; build key used.
+  ld a,(hl)
+  cp ' '
+  ret nz         ; The pending name is
+                 ; the next choice.
+  call SESASM
+  ld hl,FCB+1    ; LD keeps the zero
+                 ; flag SESASM gave.
+  ret z
+  ld hl,SESWRK   ; Last, the work file.
+  ld a,(hl)
+  cp ' '
+  ret nz         ; A work file: the last
+                 ; choice.
+
+; Stays on No source, dropping the key's
+; return. Takes nothing.
+
+BLDNOS:
+  pop hl         ; The key's return: on
+                 ; to the main loop.
+  ld a,STANOS    ; The message for no
+                 ; usable name.
+
+; Writes the session, which a key's save
+; left to the key, then shows the status
+; code in A and goes back to the
+; main loop.
+
+BLDSTA:
+  push af        ; The key's message
+                 ; wins over the
+                 ; write's.
+  call SESWRI
+  pop af
+  ld (STATUS),a  ; Shared by every
+                 ; message that ends a
+                 ; key.
+  jp COMREN      ; Redraws with it and
+                 ; waits for a key.
+
+; ^T R: a build with the run-pending
+; flag, for the start after the build.
+; Takes nothing. Leaves as COMBLD does.
+
+COMRUN:
+  ld a,SFRUN     ; The flag BLDGO adds
+                 ; to the session's.
+  jr BLDGO       ; The rest of the key
+                 ; is the same.
+
+; ^T B: saves, writes THOR.ERR then the
+; session, and chains the build.
+; THOR.ERR comes first: a session saying
+; a build runs with no record would read
+; as a good build. Takes nothing. Leaves
+; by the chain, or to the main loop with
+; a message. Changes all, and STLINE,
+; spare once the file is placed.
+
+COMBLD:
+  xor a          ; No flag to add. A is
+                 ; the flag to add.
+                 ; STLINE keeps it.
+
+BLDGO:
+  ld (STLINE),a
+  call KEYSAV
+  call BLDSEL    ; HL at the source's 11
+                 ; bytes.
+
+; The source, for BLDTXT and below.
+
+  ld (SCRATCHA),hl
+  ld hl,TPLBLD
+  ld de,DMA      ; Function 47 takes its
+                 ; line from the DMA.
+  call BLDTXT    ; The chained line, now
+                 ; at the DMA.
+  jp c,BLDNOQ    ; A ! in the name would
+                 ; split the line.
+  xor a          ; Clear, so that STATUS
+                 ; reports this write.
+  ld (STATUS),a
+  ld hl,ERRTYP
+  ld de,BLDNOT   ; 128 bytes go, and
+                 ; only its first line
+                 ; counts.
+  call THOWRI    ; The DMA moves,
+                 ; leaving the line
+                 ; intact.
+  ld a,(STATUS)  ; A failed write left
+                 ; STASES here.
+  cp STASES
+  jp z,BLDSTA    ; No record: the key
+                 ; stays, the flag
+                 ; unset.
+  ld hl,(SCRATCHA)
+  ld a,(MAINNM)
+  cp ' '         ; Blanks mean no MAIN
+                 ; in THOR.PRJ.
+  jr nz,BLDNA1   ; MAIN stands, so there
+                 ; is nothing to learn.
+  ld de,SESPMN   ; Pending, learned only
+                 ; after a good build.
+  ld bc,11
+  ldir
+
+; LDIR moved it, and the output needs
+; it. The output, NAME.COM, for the
+; next start.
+
+  ld hl,(SCRATCHA)
+
+BLDNA1:
+  ld de,SESBLT
+  ld bc,8        ; The name part only.
+  ldir
+  ex de,hl       ; HL now at the
+                 ; output's type.
+  ld (hl),'C'    ; The output is always
+                 ; a .COM.
+  inc hl
+  ld (hl),'O'
+  inc hl
+  ld (hl),'M'
+  xor a          ; An old message goes
+                 ; with the old build.
+  ld (SESTLN),a
+  ld a,(STLINE)  ; The run flag, kept
+                 ; over the save.
+  ld b,a         ; B holds it while the
+                 ; flags are read.
+  ld hl,SESFLG
+  ld a,(hl)
+  and $FE        ; Bit 0: the result
+                 ; isn't known yet.
+
+; Building, and a build is held.
+
+  or SFBUSY+SFBLD
+  or b           ; The run-pending bit,
+                 ; or nothing.
+  ld (hl),a
+  call SESWRI    ; A failed write shows,
+                 ; and the chain goes
+                 ; on.
+
+; Chains the line at DMA by function 47,
+; which doesn't return unless it
+; refused. Takes the line at DMA.
+; Returns only to the main loop, on
+; Chain refused.
+
+BLDCHN:
+  call BLDCH0    ; Comes back only on a
+                 ; refusal.
+
+; Shows the refusal and stays in
+; this buffer.
+
+BLDFIN:
+  ld a,STACHA    ; Function 47 came
+                 ; back: the message.
+  ld (STATUS),a
+  call RENDER    ; The chain's exit
+                 ; cleared the screen.
+  jp MAINLOOP    ; The key is over and
+                 ; the buffer stays.
+
+; A name that can't go on a line, by a
+; jump: stays on No source.
+
+BLDNOQ:
+  ld a,STANOS    ; The message for a
+                 ; name that can't be
+                 ; used.
+  jp BLDSTA
+
+; Leaves the screen as a quit does and
+; chains. Takes the line at DMA. Returns
+; only on a refusal, with the building
+; and run-pending flags cleared in
+; memory, and THOR.ERR left so the next
+; start says the build didn't finish.
+; Changes all.
+
+BLDCH0:
+  call COMEX1    ; The terminal back as
+                 ; the CCP expects it.
+  ld c,47        ; On success nothing
+                 ; here runs again.
+  call CALLBDOS  ; Still here: a
+                 ; refusal, or no
+                 ; function 47.
+  ld hl,SESFLG
+  ld a,(hl)
+  and $9F        ; Clears bits 5 and 6,
+                 ; building and run
+                 ; pending.
+  ld (hl),a
+  ret            ; To the key, which
+                 ; reports the refusal.

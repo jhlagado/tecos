@@ -45,14 +45,14 @@ and of the source parts goes.
 
 | Part | Source | Interface |
 | --- | --- | --- |
-| `TDECODE`, the decoding table | `tdb/DECODE.ASM` | Below |
-| `TSUCC`, the successor decoder | `tdb/SUCC.ASM` | Below |
-| `TRELOC`, the relocator | `tdb/RELOC.ASM` | Below |
-| The loader | `tdb/LOADER.ASM` | `TDB.COM`'s start |
-| Run control: filter, breakpoint handler, exits | `tdb/RUN.ASM` | Below |
-| The debug file: load scan, indexes, record cache | `tdb/FILE.ASM`, `tdb/SYMS.ASM` | |
-| The listing: rebuilding rules, comments | `tdb/LIST.ASM`, `tdb/OPER.ASM` | The rebuilding rules of format.md |
-| Commands | `tdb/MAIN.ASM`, `tdb/CMDS.ASM`, `tdb/EXPR.ASM`, `tdb/CON.ASM` | `G T U B L D S X F R Q` |
+| `TDECODE`, the decoding table | `tdb/src/decode.asm` | Below |
+| `TSUCC`, the successor decoder | `tdb/src/succ.asm` | Below |
+| `TRELOC`, the relocator | `tdb/src/reloc.asm` | Below |
+| The loader | `tdb/src/loader.asm` | `TDB.COM`'s start |
+| Run control: filter, breakpoint handler, exits | `tdb/src/run.asm` | Below |
+| The debug file: load scan, indexes, record cache | `tdb/src/file.asm`, `tdb/src/syms.asm` | |
+| The listing: rebuilding rules, comments | `tdb/src/list.asm`, `tdb/src/oper.asm` | The rebuilding rules of format.md |
+| Commands | `tdb/src/main.asm`, `tdb/src/cmds.asm`, `tdb/src/expr.asm`, `tdb/src/con.asm` | `G T U B L D S X F R Q` |
 
 ## Run control
 

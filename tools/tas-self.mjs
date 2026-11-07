@@ -1,6 +1,6 @@
 // The fixed point of TAS.COM: build/tas/TAS.COM runs on a plain CP/M 2.2, the
 // Z80 core with Atom's dependencies and the BDOS served here from a map of
-// files, and assembles src/tas to NEW.COM, which CP/M rounds up to whole records.
+// files, and assembles tas/src to NEW.COM, which CP/M rounds up to whole records.
 // A byte that differs fails the build.
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -115,8 +115,15 @@ function run(com, args, files) {
 }
 
 const com = readFileSync(resolve(ROOT, "build/tas/TAS.COM"));
-const dir = resolve(ROOT, "src/tas");
-const files = new Map(readdirSync(dir).map((n) => [n, new Uint8Array(readFileSync(join(dir, n)))]));
+const dir = resolve(ROOT, "tas/src");
+// Lowercase host filenames keep the existing uppercase CP/M FCB namespace.
+const sources = readdirSync(dir).filter(n => /\.(asm|inc)$/i.test(n));
+const files = new Map();
+for (const n of sources) {
+  const key = n.toUpperCase();
+  if (files.has(key)) throw new Error(`CP/M source-name collision: ${n}`);
+  files.set(key, new Uint8Array(readFileSync(join(dir, n))));
+}
 const said = run(com, ["TAS", "NEW.COM"], files);
 const made = files.get("NEW.COM");
 const whole = Math.ceil(com.length / RECORD) * RECORD;

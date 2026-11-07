@@ -4,8 +4,8 @@
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p build/tdb
-rm -f build/tdb/*.ASM
-cp tdb/*.ASM build/tdb/
+rm -f build/tdb/*.ASM build/tdb/*.asm
+cp tdb/src/*.asm build/tdb/
 cd build/tdb
-printf '    ORG  $%04X\n' $((0x200 + $1 * 256)) > BODYORG.ASM
-node ../atom-pinned/bin/atom.mjs TDB.ASM b$1.bin b$1.lst b$1.sym
+printf '    ORG  $%04X\n' $((0x200 + $1 * 256)) > bodyorg.asm
+node ../atom-pinned/bin/atom.mjs tdb.asm b$1.bin b$1.lst b$1.sym

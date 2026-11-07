@@ -1,5 +1,5 @@
 #!/bin/sh
-# Assemble TAS.COM from src/tas with TAS itself: dist/TAS.COM run on the host
+# Assemble TAS.COM from tas/src with TAS itself: dist/TAS.COM run on the host
 # by tools/tas.mjs, with no desktop Atom. Then check the fixed point: the new
 # TAS.COM, run on plain CP/M, assembles its own source to itself. Then the COM
 # must be the one build.json records: after a change to the source,
@@ -20,12 +20,13 @@ for a in "$@"; do
     *) echo "usage: tools/build-tas.sh [--atom] [--record]" >&2; exit 64 ;;
   esac
 done
+node tools/fmtcheck.mjs tools/fmtdata/tas.dat
 mkdir -p build/tas dist
-node tools/tas.mjs src/tas TAS.ASM --to build/tas
+node tools/tas.mjs tas/src tas.asm TAS.COM --to build/tas
 node tools/dbg-sym.mjs build/tas/TAS.DBG build/tas/TAS.SYM
 if [ -n "$ATOM" ]; then
   mkdir -p build/atom-ref/tas
-  (cd src/tas && node "$ROOT/build/atom-pinned/bin/atom.mjs" -t cpm22 TAS.ASM "$ROOT/build/atom-ref/tas/TAS.COM" "$ROOT/build/atom-ref/tas/TAS.LST" "$ROOT/build/atom-ref/tas/TAS.SYM")
+  (cd tas/src && node "$ROOT/build/atom-pinned/bin/atom.mjs" -t cpm22 tas.asm "$ROOT/build/atom-ref/tas/TAS.COM" "$ROOT/build/atom-ref/tas/TAS.LST" "$ROOT/build/atom-ref/tas/TAS.SYM")
   cmp build/tas/TAS.COM build/atom-ref/tas/TAS.COM
   echo "TAS.COM: desktop Atom's bytes are the same"
 fi

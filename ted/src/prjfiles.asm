@@ -1,0 +1,430 @@
+
+; ^T D: the program under TDB. Nothing
+; is built, so no record and no flag.
+; Takes nothing. Leaves as COMBLD does.
+
+COMDBG:
+  call KEYSAV
+  call BLDSEL    ; HL at the source's 11
+                 ; bytes.
+
+; The name BLDTXT puts on the line.
+
+  ld (SCRATCHA),hl
+  ld hl,TPLDBG
+  ld de,DMA
+  call BLDTXT    ; The name alone, since
+                 ; TDB takes no type.
+  jp c,BLDNOQ    ; A ! in the name would
+                 ; split the line.
+  call SESWRI
+  jp BLDCHN      ; Chained like a build.
+
+; ^T O: saves, asks, and chains TED
+; NAME, the buffer becoming the previous
+; file. One buffer stays. Takes nothing.
+; Leaves by the chain, or to the main
+; loop with a message. Changes all.
+
+COMOPN:
+  call KEYSAV
+  call SESWRI    ; The buffer's place,
+                 ; kept before the
+                 ; chain.
+
+; COMNAME parses into the FCB, so the
+; buffer's name waits here in case it is
+; needed again.
+
+  ld hl,FCB+1
+  ld de,TRAFCB+1
+  ld bc,11
+  ldir
+  ld hl,DMA
+  ld (hl),0      ; The prompt starts
+                 ; with an empty answer.
+  ld de,OPNPRO
+  call LITINP    ; Fills the DMA with
+                 ; the answer.
+  jp c,COMREN    ; Esc: the name in the
+                 ; FCB was never
+                 ; touched.
+  ld hl,DMA      ; The answer's start,
+                 ; for the name's parse.
+  ld b,(hl)      ; The answer's length,
+                 ; its text after it.
+  inc hl
+  call COMSKISP
+  jr z,OPNBAD    ; Nothing but blanks.
+  call COMNAME   ; Edit's name rule,
+                 ; into the FCB.
+  jr c,OPNBAD    ; A name Edit's rule
+                 ; refuses.
+  ld hl,FCB+1
+
+; The new name goes on the line.
+
+  ld (SCRATCHA),hl
+  ld hl,TPLTED
+  ld de,DMA
+  call BLDTXT    ; Chained line at the
+                 ; DMA, the FCB still
+                 ; new.
+  jr c,OPNBAD    ; A ! would split the
+                 ; chained line.
+  call OPNFCB    ; From here the buffer
+                 ; is the FCB's name
+                 ; again.
+  call KEYHLD    ; For a refusal, the
+                 ; old previous file.
+  call KEYPRV    ; The buffer's name and
+                 ; place replace it.
+  ld a,2         ; Chained: the start
+                 ; leaves pending MAIN
+                 ; alone.
+  ld (SESFL2),a
+  call SESWRF    ; The work file was
+                 ; written just above.
+  call BLDCH0    ; Comes back only on a
+                 ; refusal.
+
+; Function 47 refused: the previous file
+; back as it was, and the chain flag
+; cleared on disk. Takes the old record
+; at DMA+64. Leaves through BLDFIN.
+
+KEYUND:
+  ld hl,DMA+64   ; Where KEYHLD kept it.
+  ld de,SESPRV
+  ld bc,15
+  ldir
+  xor a          ; Nothing chained, so
+                 ; the flag goes.
+  ld (SESFL2),a
+  call SESWRF    ; The disk agrees with
+                 ; memory again.
+  jp BLDFIN      ; Then the Chain
+                 ; refused message.
+
+; A refused name: the buffer's own name
+; back, and No name.
+
+OPNBAD:
+  call OPNFCB
+  ld a,STAUNNAM  ; The message for a
+                 ; refused name.
+  jp BLDSTA
+
+; Puts the buffer's name back from the
+; transaction FCB. Takes nothing.
+; Changes BC, DE, HL.
+
+OPNFCB:
+
+; Where COMOPN kept it.
+
+  ld hl,TRAFCB+1
+  ld de,FCB+1    ; The field the rest of
+                 ; the program reads.
+  ld bc,11
+  ldir
+  ret
+
+; Keeps the previous file at DMA+64,
+; clear of the chained line, for a
+; refusal. Takes nothing. Changes BC,
+; DE, HL.
+
+KEYHLD:
+  ld hl,SESPRV   ; From the session's
+                 ; slot.
+  ld de,DMA+64
+  ld bc,15       ; Its name, its cursor
+                 ; and its top.
+  ldir           ; Copied whole, then
+                 ; back to the caller.
+  ret
+
+; Records the buffer and its place as
+; the previous file. Takes nothing.
+; Changes A, BC, DE, HL.
+
+KEYPRV:
+  ld hl,FCB+1
+  ld de,SESPRV
+  ld bc,11
+  ldir           ; Its name, and HL ends
+                 ; after the field.
+  ex de,hl       ; HL now at the
+                 ; cursor's field.
+
+; Little-endian, as all the record's
+; words are.
+
+  ld de,(CURSOR)
+  ld (hl),e
+  inc hl
+  ld (hl),d      ; The cursor's high
+                 ; byte.
+  inc hl
+  ld de,(TOP)    ; The view's top
+                 ; follows the cursor.
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  ret
+
+; ^T F: the previous file by chain, the
+; buffer taking its record. An .ASM
+; comes back at its place, as the place
+; flag and the tail's name agree; a text
+; file opens at the top. Takes nothing.
+; Leaves by the chain, or to the main
+; loop with a message. Changes all.
+
+COMFLP:
+  ld a,(SESPRV)  ; An empty slot holds a
+                 ; blank first byte.
+  cp ' '
+  jp z,BLDNOQ    ; No previous file: No
+                 ; source.
+  call KEYSAV
+  call SESWRI    ; The buffer's place,
+                 ; before it is
+                 ; overwritten.
+  call KEYHLD    ; The target's record,
+                 ; safe at DMA+64.
+  ld hl,SESWRK   ; The work file, its
+                 ; cursor and top, held
+                 ; too:
+  ld de,DMA+96   ; an .ASM target
+                 ; overwrites them
+                 ; below.
+  ld bc,15
+  ldir
+  ld hl,DMA+64   ; The held record, for
+                 ; the line's name.
+
+; The target's name goes on the line.
+
+  ld (SCRATCHA),hl
+  ld hl,TPLTED
+  ld de,DMA
+  call BLDTXT
+  jp c,BLDNOQ    ; A ! in the target's
+                 ; name stops the flip.
+  call KEYPRV    ; The buffer goes into
+                 ; the previous slot.
+  ld a,2         ; Chained, with no
+                 ; place to restore so
+                 ; far.
+  ld (SESFL2),a
+
+; The target's type, after its eight.
+
+  ld hl,DMA+64+8
+  call ISASM
+  jr nz,FLPTXT   ; Only an .ASM is a
+                 ; work file.
+  ld hl,DMA+64   ; The target's record,
+                 ; whole.
+  ld de,SESWRK
+  ld bc,15
+  ldir
+  ld a,3         ; Chained, and bit 0:
+                 ; restore the place.
+  ld (SESFL2),a
+
+; Text or .ASM, the chain is the same.
+
+FLPTXT:
+  call SESWRF    ; The record, whichever
+                 ; way it was set.
+  call BLDCH0    ; Comes back only on a
+                 ; refusal.
+  ld hl,DMA+96   ; Refused: the work
+                 ; file as it was,
+  ld de,SESWRK   ; then the rest as for
+                 ; open.
+  ld bc,15
+  ldir
+  jp KEYUND      ; Open's undo finishes
+                 ; the job.
+
+; Expands the template at HL to DE, as
+; far as its 0. Byte 1 stands for the
+; name at SCRATCHA and its type, byte 2
+; for the name alone, byte 3 for the
+; drive TED was loaded from. Takes HL,
+; DE, SCRATCHA and LDRVL. Returns DE at
+; the copied 0, carry clear, or carry at
+; a ! in the name, which would split the
+; chained line. Changes A, BC, DE, HL.
+
+BLDTXT:
+  ld a,(hl)
+  inc hl
+  ld (de),a      ; The 0 goes too,
+                 ; ending the line.
+  or a
+  ret z          ; Carry is clear from
+                 ; the OR.
+  cp 3           ; Bytes 1 and 2 are the
+                 ; codes for a name.
+  jr c,BLDTX1    ; 1 or 2 is a name,
+                 ; written over this
+                 ; byte.
+  jr z,BLDLD     ; 3 is the load drive,
+                 ; before a tool's name.
+  inc de         ; An ordinary byte of
+                 ; the template.
+  jr BLDTXT
+
+; The load drive: BLDDRV returns
+; to BLDTXT.
+
+BLDLD:
+  ld bc,BLDTXT
+  push bc
+  ld a,(LDRVL)   ; 1 for A:, set at the
+                 ; start.
+
+; Writes drive A's letter and colon at
+; DE, or nothing for 0. Takes A and DE.
+; Returns DE after them. Changes A, DE.
+
+BLDDRV:
+  or a
+  ret z          ; The current drive: no
+                 ; letter.
+  add a,'A'-1    ; Drive 1 is A:.
+  ld (de),a      ; The letter, then the
+                 ; colon.
+  inc de
+  ld a,':'
+  ld (de),a
+  inc de         ; DE after the colon,
+                 ; for what follows.
+  ret
+
+; A name: C says which kind, B
+; counts eight.
+
+BLDTX1:
+  push hl        ; The template's place.
+  ld c,a         ; The code, which
+                 ; BLDDRV leaves.
+  ld a,(SESDRV)  ; The project's drive,
+                 ; 0 for the current.
+  call BLDDRV    ; Its letter, or none.
+
+; The name BLDTXT was given.
+
+  ld hl,(SCRATCHA)
+  ld b,8
+  call BLDCPY    ; The name, HL then at
+                 ; the type.
+  jr c,BLDFAI    ; A ! can't go on a
+                 ; line.
+  dec c          ; Code 1 goes to zero:
+                 ; the type is wanted.
+  jr nz,BLDDON   ; Code 2: the name
+                 ; alone.
+  ld a,(hl)
+  cp ' '         ; A blank type's first
+                 ; byte means no type.
+  jr z,BLDDON    ; A typeless name gets
+                 ; no dot.
+  ld a,'.'
+  ld (de),a
+  inc de
+  ld b,3         ; The type's three
+                 ; letters.
+  call BLDCPY
+  jr c,BLDFAI    ; A ! in the type. Back
+                 ; to the template's
+                 ; next byte.
+
+BLDDON:
+  pop hl         ; The template's place,
+                 ; pushed at BLDTX1.
+  jr BLDTXT      ; Carries on after the
+                 ; name. Carry set:
+                 ; drops the place and
+                 ; returns it.
+
+BLDFAI:
+  pop hl         ; POP leaves the carry
+                 ; for the key.
+  ret
+
+; Copies a field of B bytes from HL to
+; DE up to its first blank. Takes HL, DE
+; and B. Returns HL after the field, DE
+; after what was copied, carry clear, or
+; carry at a !, which can't go on a
+; line. Changes A, B, DE, HL.
+
+BLDCPY:
+  ld a,(hl)
+  inc hl
+  cp ' '
+  jr z,BLDSKP    ; The rest of the field
+                 ; is blank.
+  cp '!'
+  scf            ; SCF keeps the zero
+                 ; flag of the compare.
+  ret z          ; A ! in the name.
+  ld (de),a
+  inc de
+  djnz BLDCPY    ; The field's next
+                 ; byte.
+  or a           ; A letter: clears the
+                 ; carry.
+  ret
+
+; HL past this blank: B less 1 more to
+; the end.
+
+BLDSKP:
+  dec b
+  ret z          ; Carry clear from the
+                 ; compare with a blank.
+  inc hl
+  jr BLDSKP
+
+; Prints the session's text on the
+; status row, by its length, for the
+; STAERR message. Takes nothing. Changes
+; A, BC, DE, HL.
+
+STAERM:
+  ld hl,SESTLN   ; The length byte, just
+                 ; before the text.
+  ld a,(hl)
+  or a
+  ret z          ; An empty text prints
+                 ; nothing.
+  ld b,a         ; The count of bytes to
+                 ; print. Each byte of
+                 ; the text follows the
+                 ; length.
+
+STAERL:
+  inc hl
+  ld a,(hl)      ; The next character,
+                 ; from the record.
+  push hl        ; STABYT uses both.
+  push bc
+  call STABYT    ; Prints it, stopping
+                 ; at the row's end.
+  pop bc         ; The count and the
+                 ; place, back from the
+                 ; stack.
+  pop hl
+  djnz STAERL    ; B bytes in all.
+  ret
+
+; EditorProjectCodeEnd
+
+PROCODEN:

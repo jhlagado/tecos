@@ -1,0 +1,341 @@
+; Transient entry, raw-key dispatcher,
+; and CP/M exit.
+
+; CpmWarmBoot
+
+WARMBOOT  EQU   $0000
+
+; CpmBdosVector
+
+BDOSVEC   EQU   $0006
+
+; EditorMainCodeStart
+
+MAICODST:
+
+; The private stack ends just below the
+; BDOS address and may overwrite the
+; CCP, so every exit after the stack
+; switch is a warm boot. A TPA too small
+; for the minimum arena returns to the
+; CCP before any memory is written.
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY
+; EditorEntry
+
+ENTRY:
+  ld hl,(BDOSVEC)
+  ld de,MINTOP
+  or a
+  sbc hl,de
+  jr c,ENTMEM
+  ld sp,(BDOSVEC)
+  ld hl,(BDOSVEC)
+  ld de,STASIZ
+  sbc hl,de
+  call DOCSETLI
+  call RUN
+  jp WARMBOOT
+
+; EditorEntryMemory
+
+ENTMEM:
+  ld de,ERRPRE
+  call ENTTEX
+  ld de,MEMTEX
+
+; Send the text at DE straight to the
+; console: nothing in memory is written
+; or trusted before the TPA check, the
+; shadow-screen flag included.
+; EditorEntryText
+
+ENTTEX:
+  ld a,(de)
+  cp '$'
+  ret z
+  inc de
+  push de
+  ld e,a
+  ld c,6
+  call CALLBDOS
+  pop de
+  jr ENTTEX
+
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY
+; EditorRun
+
+RUN:
+  call SELSCR
+  call STARTUP
+  jp c,RUNERROR
+  call RENDER
+
+; EditorMainLoop
+
+MAINLOOP:
+  call READBYTE
+  cp 17
+  jp z,COMQUI
+  push af
+  ld a,(FLAGS)
+  and $FD
+  ld (FLAGS),a
+  pop af
+  cp 19
+  jr z,COMSAV
+  cp 20
+  jp z,COMPRE
+  cp 6
+  jr z,COMSEA
+  cp 14
+  jr z,COMSEARE
+  cp 18
+  jr z,COMREP
+  cp 27
+  jr z,COMESC
+  cp 13
+  jr z,COMNEW
+  cp 8
+  jr z,COMBAC
+  cp 127
+  jr z,COMDEL
+  cp 7           ; ^G deletes as DEL
+                 ; does, for a keyboard
+                 ; without DEL
+  jr z,COMDEL
+  cp 9
+  jr z,COMINS
+  cp 32
+  jr c,COMUNS
+  cp 127
+  jr nc,COMUNS
+
+; EditorCommandInsert
+
+COMINS:
+  ld e,a
+  ld a,OPINSERT
+  call SESEXE
+  jr COMCOM
+
+; EditorCommandNewline
+
+COMNEW:
+  ld a,OPNEW
+  call SESEXE
+  jr COMCOM
+
+; EditorCommandBackspace
+
+COMBAC:
+  ld a,OPBAC
+  call SESEXE
+  jr COMCOM
+
+; EditorCommandDelete
+
+COMDEL:
+  ld a,OPDELETE
+  call SESEXE
+  jr COMCOM
+
+; EditorCommandSave
+
+COMSAV:
+  call SAVE
+  jr COMCOM
+
+; EditorCommandSearch
+
+COMSEA:
+  call SEABEG
+  jr COMCOM
+
+; EditorCommandSearchRepeat
+
+COMSEARE:
+  ld a,OPFINNEX
+  call SESEXE
+  jr COMCOM
+
+; EditorCommandReplace
+
+COMREP:
+  call REPBEG
+  jr COMCOM
+
+; EditorCommandEscape
+
+COMESC:
+  call REAESCBY
+  jr c,COMUNS
+  cp '['
+  jr nz,COMUNS
+  call REAESCBY
+  jr c,COMUNS
+  cp 'A'
+  jr z,COMUP
+  cp 'B'
+  jr z,COMDOW
+  cp 'C'
+  jr z,COMRIG
+  cp 'D'
+  jr nz,COMUNS
+  ld a,OPLEFT
+  call SESEXE
+  jr COMCOM
+
+; EditorCommandUp
+
+COMUP:
+  ld a,OPUP
+  call SESEXE
+  jr COMCOM
+
+; EditorCommandDown
+
+COMDOW:
+  ld a,OPDOWN
+  call SESEXE
+  jr COMCOM
+
+; EditorCommandRight
+
+COMRIG:
+  ld a,OPRIGHT
+  call SESEXE
+  jr COMCOM
+
+; EditorCommandUnsupported
+
+COMUNS:
+  call BUFBOU
+
+; EditorCommandComplete
+
+COMCOM:
+  jr nc,COMREN
+  ld a,7
+  call OUTBYT
+
+; EditorCommandRender
+
+COMREN:
+  call PRESENT
+  jp MAINLOOP
+
+; EditorCommandQuit
+
+COMQUI:
+  ld a,(FLAGS)
+  and FLADIR
+  jr z,COMEXI
+  ld a,(FLAGS)
+  and FLACONQU
+  jr nz,COMEXI
+  ld a,(FLAGS)
+  or FLACONQU
+  ld (FLAGS),a
+  ld a,STADIS
+  ld (STATUS),a
+  call PRESENT
+  jp MAINLOOP
+
+; EditorCommandExit
+
+COMEXI:
+  call SESWRI
+
+; Callable exit suffix. COMEXI writes
+; the session before entering here.
+; Turns shadow output off, resets the
+; scroll region and attributes, clears
+; the display and homes the cursor.
+; Takes no register inputs; needs BDOS
+; console output and valid editor state.
+; Returns A = '$', DE at CLEHOM's '$',
+; Z set, C, S, P/V, H clear; N set.
+; Preserves IX, IY; balances the stack.
+; Changes BC, HL and TRMSHA (to zero).
+; Does not write the session or chain.
+
+COMEX1:
+  call TRMOFF
+  ld de,CLEHOM
+  jp OUTTEX
+
+; EditorRunError
+
+RUNERROR:
+  push af
+  ld de,$FF00
+  ld c,108
+  call CALLBDOS
+  ld de,ERRPRE
+  call OUTTEX
+  pop af
+  push af
+  rrca
+  rrca
+  rrca
+  rrca
+  call PRIHEXNI
+  pop af
+  call PRIHEXNI
+  ld de,NEWLINE
+  jp OUTTEX
+
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; EditorReadByte
+
+READBYTE:
+  call TRMFLU
+
+; EditorReadByteLoop
+
+REABYTLO:
+  ld de,$00FF
+  ld c,6
+  call CALLBDOS
+  or a
+  jr z,REABYTLO
+  ret
+
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; EditorReadEscapeByte
+
+REAESCBY:
+  ld hl,256
+  ld (SCRATCHA),hl
+
+; EditorReadEscapeLoop
+
+REAESCLO:
+  ld de,$00FF
+  ld c,6
+  call CALLBDOS
+  or a
+  ret nz
+  ld hl,(SCRATCHA)
+  dec hl
+  ld (SCRATCHA),hl
+  ld a,h
+  or l
+  jr nz,REAESCLO
+  scf
+  ret
+
+;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; EditorPrintHexNibble
+
+PRIHEXNI:
+  and $0F
+  add a,'0'
+  cp '9'+1
+  jp c,OUTBYT
+  add a,7
+  jp OUTBYT
+
+; EditorMainCodeEnd
+
+MAICODEN:

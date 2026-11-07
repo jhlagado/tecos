@@ -93,6 +93,13 @@ is how `TDB` is built.
 
 ## Build
 
+The compact83 source/path adapters and static checker are currently source-only
+work. Applying the lowercase sources does not establish binary/symbol equality,
+current-rule validation or a native build. No new `dist/` result or expected
+hash is supplied by formatting. Exact review and separately allocated verification
+remain required; historical results stay at their own inputs.
+
+
 Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core
 `@jhlagado/debug80-runtime`.
 
@@ -100,14 +107,16 @@ Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core
 runs on the host under [tools/tas.mjs](tools/tas.mjs), a plain CP/M BDOS served
 from a folder.
 
-1. `tools/build-tas.sh` builds `build/tas/TAS.COM` from `src/tas` and checks the
+1. `tools/build-tas.sh` builds `build/tas/TAS.COM` from `tas/src` and checks the
    fixed point: the new `TAS.COM`, run on a small CP/M, assembles its own source to
    its own bytes. It copies the result to `dist/TAS.COM`.
-2. `tools/build-ted.sh` lays `ted/` over Edit at the commit [build.json](build.json)
-   names, in `upstream/edit`, a clone of Edit with a branch `thorium`, and builds
-   `build/ted/TED.COM` and `build/ted/ted.sym`, the symbols by name, from `TAS`'s
-   debug file ([tools/dbg-sym.mjs](tools/dbg-sym.mjs)). Edit's own `npm run check`
-   then runs from that clone.
+2. `tools/build-ted.sh` copies the27 local source/include files in `ted/src/`
+   into a fresh, retained private `build/ted-src.*` stage and builds `ted.asm`
+   there. It produces `build/ted/TED.COM` and `build/ted/ted.sym` from `TAS`'s
+   debug file ([tools/dbg-sym.mjs](tools/dbg-sym.mjs)). Frozen Edit at the
+   [build.json](build.json) pin is derivation provenance; this build never resets,
+   cleans or overlays an upstream Edit checkout. `TECOS_ABI` overrides only the
+   staged copy. The existing Edit tests retain their separate historical scope.
 
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
 writes new figures after a change to the source.
@@ -129,9 +138,17 @@ The published `atom-z80` 0.3.7 has too small an execution budget for these sourc
 
 | Path | Holds |
 | --- | --- |
-| `src/tas/` | The assembler's source; `TAS.ASM` is the root |
-| `tdb/` | The debugger's source |
-| `ted/` | The editor: the files that differ from Edit at the pin, its source and its tests |
+| `tas/src/` | The assembler's source; `tas.asm` is the root |
+| `tdb/src/` | The debugger's source |
+| `ted/src/` | The editor:27 local source/include files, root `ted.asm`, with frozen Edit derivation provenance. Owned tests are in `ted/test/` |
 | `tools/` | The build |
 | `docs/` | The language, the debug-file format, the source style and how `TDB` is built |
 | `upstream/` | The clones the build uses (not tracked) |
+
+Current CP/M source payload basenames are lowercase8.3 on the host. Runtime CP/M
+FCB/map keys and commands remain uppercase (for example `THOR.PRJ`). The host demo
+descriptor is `demo/project/thor.prj`. Static manifests in `tools/fmtdata/` resolve
+relative to this clone; they need no Origo checkout or preview directory. See
+[the current source style](docs/source-style.md) for declaration columns and the
+separate legacy-checker scope. Missing generated TDB inputs remain unresolved
+until their reviewed build produces them; they are not replaced with placeholders.
