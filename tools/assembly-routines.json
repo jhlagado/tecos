@@ -399,5 +399,15 @@
     "FLCALC",
     "FLSTORE"
   ],
-  "src/runtime/f32/f32floor.asm": []
+  "src/runtime/f32/f32floor.asm": [],
+  "src/runtime/f32/f32cmp.asm": [
+    "F32CMP"
+  ],
+  "src/runtime/f32/f32log.asm": [
+    "F32LOG"
+  ],
+  "test/programs/bolrun.asm": [
+    "QBSTART",
+    "TRAP_IQ"
+  ]
 }

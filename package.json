@@ -31,6 +31,7 @@
     "test:expression": "node tools/qualify-expression.mjs",
     "prepare:arithmetic-binding": "node tools/prepare-arithmetic-binding.mjs",
     "test:arithmetic-binding": "node tools/qualify-arithmetic-binding.mjs",
-    "prepare:floor-binding": "node tools/prepare-floor-binding.mjs"
+    "prepare:floor-binding": "node tools/prepare-floor-binding.mjs",
+    "test:logic-compare": "node tools/qualify-logic-compare.mjs"
   }
 }
