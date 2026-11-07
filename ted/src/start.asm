@@ -25,8 +25,8 @@
 
 STWEND:   DW    0
 
-; THOR.PRJ's bad line, 0 while it is
-; valid.
+; THOR.PRJ's bad line,
+; 0 while it is valid.
 
 STBAD:    DW    0
 
@@ -50,8 +50,8 @@ STSEEN:   DB    0
 
 STPHAS:   DB    0
 
-; 1 restores the place, 2 goes to the
-; error.
+; 1 restores the place,
+; 2 goes to the error.
 
 STREST:   DB    0
 
@@ -75,8 +75,8 @@ STTAIL0:
 
 STARGS:   DW    0
 
-; The tail's drive, 1 for A:, 0 for
-; none.
+; The tail's drive,
+; 1 for A:, 0 for none.
 
 STDRVT:   DB    0
 

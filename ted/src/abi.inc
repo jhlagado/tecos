@@ -56,9 +56,9 @@ ABIEND    EQU   $C00B
 ; TNCOUNT up returns TNEBAD with B, DE
 ; and HL as they came.
 
-; -> B = devices (HWB* below), DE = ROM
-; version, L = console columns, H = rows
-; (0 for serial). Stack 6
+; -> B = devices (HWB* below),
+; DE = ROM version, L = console columns,
+; H = rows (0 for serial). Stack 6
 
 TNINFO    EQU   0
 
@@ -67,83 +67,88 @@ TNINFO    EQU   0
 
 TNDIGIT   EQU   1
 
-; B = row 0-3, HL -> 20 characters: the
-; LCD row written. Stack 10
+; B = row 0-3, HL -> 20 characters:
+; the LCD row written. Stack 10
 
 TNLCD     EQU   2
 
-; B = 1 claim the PICO9918, 0 give it
-; back. TNENODV without one. Stack 10
+; B = 1 claim the PICO9918,
+; 0 give it back. TNENODV without one.
+; Stack 10
 
 TNVIDEO   EQU   3
 
-; B = half period in 16 T-states, DE =
-; half cycles: a square wave on the
-; speaker. Stack 4
+; B = half period in 16 T-states,
+; DE = half cycles:
+; a square wave on the speaker. Stack 4
 
 TNTONE    EQU   4
 
-; -> B = joystick bits, 1 for each one
-; pressed. Stack 4
+; -> B = joystick bits,
+; 1 for each one pressed. Stack 4
 
 TNJOY     EQU   5
 
-; HL -> 8 bytes: the matrix rows, 1 for
-; each key down. Stack 4
+; HL -> 8 bytes: the matrix rows,
+; 1 for each key down. Stack 4
 
 TNKEYS    EQU   6
 
-; D = row, E = column, B = count, HL ->
-; characters: written on the video
-; console, cursor unmoved, clipped.
-; TNENODV on serial or while the
-; PICO9918 is claimed and is the
-; console. Stack 22
+; D = row, E = column, B = count,
+; HL -> characters:
+; written on the video console,
+; cursor unmoved, clipped.
+; TNENODV on serial or while
+; the PICO9918 is claimed
+; and is the console. Stack 22
 
 TNPUTAT   EQU   7
 
-; B = 0 read, 1 set the 7 BCD bytes at
-; HL: seconds, minutes, hours, date,
-; month, weekday, year. TNENODV without
-; a clock. Stack 8
+; B = 0 read, 1 set the 7 BCD bytes
+; at HL: seconds, minutes, hours, date,
+; month, weekday, year.
+; TNENODV without a clock. Stack 8
 
 TNRTC     EQU   8
 
 ; B = drive 0-3, E = container index:
-; the volume mounted there, the drive
-; reset in the BDOS. TNEBAD for an index
-; past the table, a drive past D:, a
-; volume on another drive, a slot too
-; small. Stack 24
+; the volume mounted there,
+; the drive reset in the BDOS.
+; TNEBAD for an index past the table,
+; a drive past D:,
+; a volume on another drive,
+; a slot too small. Stack 24
 
 TNMOUNT   EQU   9
 
-; B = drive 1-3: unmounted, the drive
-; reset. TNEBAD for A: or past D:. Stack
-; 24
+; B = drive 1-3: unmounted,
+; the drive reset.
+; TNEBAD for A: or past D:. Stack 24
 
 TNUNMNT   EQU   10
 
 ; E = container index, HL -> 32 bytes:
-; its descriptor, the mount byte the
-; drive it is on now or FFh. TNEBAD past
-; the table. Stack 24
+; its descriptor, the mount byte
+; the drive it is on now or FFh.
+; TNEBAD past the table. Stack 24
 
 TNDESC    EQU   11
 
-; B = 1 CRT: or 3 UC1:, HL = a video
-; driver's table of eight words: -> HL =
-; LINEBUF. TNEBAD if that mode has a
-; table, or with no matrix keyboard. HL
-; = 0 drops the mode's table. Stack 4
+; B = 1 CRT: or 3 UC1:,
+; HL = a video driver's table
+; of eight words: -> HL = LINEBUF.
+; TNEBAD if that mode has a table,
+; or with no matrix keyboard.
+; HL = 0 drops the mode's table. Stack 4
 
 TNDRVR    EQU   12
 
-; DE -> a record's name, 8 bytes padded
-; with spaces, B = the least version: ->
-; carry clear, HL = its entry table, A =
-; the generation; carry set for none.
-; Stack 8
+; DE -> a record's name,
+; 8 bytes padded with spaces,
+; B = the least version:
+; -> carry clear, HL = its entry table,
+; A = the generation;
+; carry set for none. Stack 8
 
 TNFIND    EQU   13
 
@@ -159,13 +164,14 @@ TNCOUNT   EQU   15
 
 ; Status in A, with carry set.
 
-; no such number, an argument out of
-; range, or refused with nothing changed
+; no such number,
+; an argument out of range,
+; or refused with nothing changed
 
 TNEBAD    EQU   1
 
-; the device is not fitted, or not the
-; console
+; the device is not fitted,
+; or not the console
 
 TNENODV   EQU   2
 

@@ -3,8 +3,8 @@
 ; aligned where the code uses a page's
 ; high byte alone.
 
-; A page past the code: the root checks
-; it.
+; A page past the code:
+; the root checks it.
 
 BSS0      EQU   $2A00
 

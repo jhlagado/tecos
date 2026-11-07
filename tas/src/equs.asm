@@ -163,8 +163,8 @@ PRIVSZ    EQU   RNAME+NAMEMAX
 
 PNEXT     EQU   0
 
-; The field's address: PATCHH makes it
-; memory.
+; The field's address:
+; PATCHH makes it memory.
 
 PADDR     EQU   2
 

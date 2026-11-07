@@ -18,7 +18,7 @@
       "path": "tas/src/data.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "e8dd10d4b6b4a3f27bfbc5cbacb888920c363273bb658ac11db20080eefea057"
+      "sha256": "bd801ea89fc7bb48443996a58bb8fe6b59280184aa4651202c3549b6096ecbe4"
     },
     {
       "path": "tas/src/debug.asm",
@@ -48,7 +48,7 @@
       "path": "tas/src/equs.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "7ceb991fac05f459009e2dd740c5886c7510e7d19d8e51985ec7e0d0cc44f43e"
+      "sha256": "41bbbc1a8d26f9998713975573277fd5b436f94f76716b49f3bbecfa9600d7fd"
     },
     {
       "path": "tas/src/err.asm",
@@ -126,7 +126,7 @@
       "path": "tas/src/tas.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "d1e430d0ea126fbf12756a416b7697b3032f452a3074a99804db5a8bba220e2f"
+      "sha256": "361554a0320182316008c03a2e808c4705645687221df4285e8035cc05c9ee8d"
     },
     {
       "path": "tas/src/win.asm",
@@ -5339,21 +5339,7 @@
     },
     {
       "path": "tas/src/tas.asm",
-      "line": 11,
-      "text": "; \tTAS NAME\t\tNAME.ASM to NAME.COM and NAME.DBG",
-      "sha256": "eb63ef14fa4bddc45be676968fa75a9c03a8c59b723e985602b6a05a23268eb6",
-      "reason": "exact original tabular/display contract"
-    },
-    {
-      "path": "tas/src/tas.asm",
-      "line": 12,
-      "text": "; \tTAS NAME OUT.TYP\tNAME.ASM to OUT.TYP and NAME.DBG",
-      "sha256": "c172c8e87a8ec038e437519a7f0add4a7f483a43bef01851bc98cd08f340eea7",
-      "reason": "exact original tabular/display contract"
-    },
-    {
-      "path": "tas/src/tas.asm",
-      "line": 46,
+      "line": 48,
       "text": "  DS (BSS0-$)>>15",
       "sha256": "74bf105caadde8e20af1fbb312b397b510e8b7992f3e71484e917c5a8f5805ef",
       "reason": "Exact current unlabelled directive/data continuation bytes"
@@ -5429,22 +5415,6 @@
       "sha256": "3361a18b5c4c21396950605aa261052c7c93f355034f702efe88ee68a541699d",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns",
       "rule": "width"
-    },
-    {
-      "path": "tas/src/tas.asm",
-      "line": 11,
-      "text": "; \tTAS NAME\t\tNAME.ASM to NAME.COM and NAME.DBG",
-      "sha256": "eb63ef14fa4bddc45be676968fa75a9c03a8c59b723e985602b6a05a23268eb6",
-      "reason": "exact original tabular/display contract",
-      "rule": "width"
-    },
-    {
-      "path": "tas/src/tas.asm",
-      "line": 12,
-      "text": "; \tTAS NAME OUT.TYP\tNAME.ASM to OUT.TYP and NAME.DBG",
-      "sha256": "c172c8e87a8ec038e437519a7f0add4a7f483a43bef01851bc98cd08f340eea7",
-      "reason": "exact original tabular/display contract",
-      "rule": "width"
     }
   ],
   "rowHashFormat": "SHA256 of Latin1 text plus LF; whole-file hashes bind actual line endings",
@@ -5452,7 +5422,7 @@
   "descriptorFiles": 0,
   "sameLineDeclarations": 287,
   "annotations": 0,
-  "layoutCatalogRecords": 9,
+  "layoutCatalogRecords": 7,
   "expectedUnresolvedGeneratedInputs": [],
   "scope": "Exact current source/configuration only; static/finite/native verification remains unrun. Missing generated targets remain faults, not placeholders or closure waivers."
 }

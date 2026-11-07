@@ -6,7 +6,7 @@
       "path": "ted/src/abi.inc",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "114fafc56e901477d926ea2e695b56d0cce79f5efee9a21b6108cc7e036d4e3a"
+      "sha256": "db235d68b927fc6a7729c4f7702a5e1f74edd25130249042b442fb2c23d965e0"
     },
     {
       "path": "ted/src/bdos.asm",
@@ -126,7 +126,7 @@
       "path": "ted/src/start.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "99b0467ad4a1192b5eddfd8c286157f3f06d19aa549a63dfb6fb002538cd6756"
+      "sha256": "b44821f4e75afd29b83a93479fa86f1994e021328aee759a5f3b6d777418c743"
     },
     {
       "path": "ted/src/startplc.asm",
@@ -224,182 +224,182 @@
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 78,
+      "line": 79,
       "text": "TNVIDEO   EQU   3",
       "sha256": "6a3079b73605e532718d82a46caea7a6d307bffc7579ed32237b1b7c9e3c678d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 84,
+      "line": 85,
       "text": "TNTONE    EQU   4",
       "sha256": "de3a76a9b26fbaf2b15abe527c243a1810fe77a11b792a7e7ef095954f02a06a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 89,
+      "line": 90,
       "text": "TNJOY     EQU   5",
       "sha256": "6b2c30b291248b04d4384f324f66ff6d26cd158a4a89273bc07da399588acfe6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 94,
+      "line": 95,
       "text": "TNKEYS    EQU   6",
       "sha256": "4f5a51d137ff5ef901b2a9ef6ca24b1c4f7cb4bc36537d69743a90ce64e9f1a8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 103,
+      "line": 105,
       "text": "TNPUTAT   EQU   7",
       "sha256": "e8e6aea8df3c443dce261718deec66f67bba22a009e8f0770dd4fc1b85ed5c85",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 110,
+      "line": 112,
       "text": "TNRTC     EQU   8",
       "sha256": "219ef4056f271ec57afc7e8459a0846d31d84e31aa7e444d17d9cf785fd8d6a8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 119,
+      "line": 122,
       "text": "TNMOUNT   EQU   9",
       "sha256": "89197944b2c84033c61be2d3c1c07e727b055dea1f18a16b3a1fcf11be65a7f7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 125,
+      "line": 128,
       "text": "TNUNMNT   EQU   10",
       "sha256": "51681928cc389a8c08524055a098b286ff80439376c4cca693aa7b1a32f6ffb6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 132,
+      "line": 135,
       "text": "TNDESC    EQU   11",
       "sha256": "36aeea9d4ef555f061ba20180bcf92b490393994f2ee52b828ffe28d30eb796a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 140,
+      "line": 144,
       "text": "TNDRVR    EQU   12",
       "sha256": "5773cb9b5b6a4da55f1831e516f98281f85a1a07d6141f9c90c9e6170fea8149",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 148,
+      "line": 153,
       "text": "TNFIND    EQU   13",
       "sha256": "15b2083cd1bc193c2a58a1765d705d53f542762c7204250f4fe0c4190b194d0d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 154,
+      "line": 159,
       "text": "TNLIST    EQU   14",
       "sha256": "f1f91aff0b5eb03f4f9c545abf1c0e595fffb9b63467b41d9107ec99fc8e2d0e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 158,
+      "line": 163,
       "text": "TNCOUNT   EQU   15",
       "sha256": "4b84cf791866db372afbad1e8a6d92f01ad6b6f0b41530986b710b61631d33b3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 165,
+      "line": 171,
       "text": "TNEBAD    EQU   1",
       "sha256": "2c8928f61352756d6b87b66aa1486faf80093a9aa701f3cf2ddb444175515160",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 170,
+      "line": 176,
       "text": "TNENODV   EQU   2",
       "sha256": "ee0369aff6f1170bac39c4f393efe5d9d0c066ac722f3b307660004925b3c066",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 177,
+      "line": 183,
       "text": "SVCFMT    EQU   4",
       "sha256": "1d6372ffe3468cc2563769995c67633046ebd34f8e7de5096028df8b3974c979",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 183,
+      "line": 189,
       "text": "HWBMTX    EQU   $01",
       "sha256": "362f3fd4e1e741a3b96cb726dc4ec35bc2df4e4618f2e7cf28572606acbb4a04",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 187,
+      "line": 193,
       "text": "HWBPICO   EQU   $02",
       "sha256": "43b44fce603887f7dc7ea4dea40a00a1e9ee7b64cbb597ec12e392846853f456",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 191,
+      "line": 197,
       "text": "HWBGLCD   EQU   $04",
       "sha256": "66714d371116a814c0b210bfec33c48d79cafc322605524a26a29cf5d9183fd9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 195,
+      "line": 201,
       "text": "HWBRTC    EQU   $08",
       "sha256": "6a4a91c1ea3525921b65bdd01666fbbb8a9baece49fbfd2316103457d7e53242",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 199,
+      "line": 205,
       "text": "HWBCLM    EQU   $10",
       "sha256": "222211d3019e14034271104045af0353b9367b007d157364b9be2fe761faa70d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 203,
+      "line": 209,
       "text": "HWBWRD    EQU   $80",
       "sha256": "72433f6a2dc5454dd8a7cea01645a33fcc407383a432e6b6d4b90cebce948bb6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 213,
+      "line": 219,
       "text": "PICOREG   EQU   16",
       "sha256": "24fe850e960ad2f5d541b717fee6425393f5f5e6d41a9c18ceba9d03d8e99f40",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 217,
+      "line": 223,
       "text": "PICOFIL   EQU   18",
       "sha256": "0f1616688ea3fb48cb8e59b3272f2603670a6356f87dcedd805a5f4452080cf8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 221,
+      "line": 227,
       "text": "PICOWR    EQU   20",
       "sha256": "16f0b99975288098bac1c8190f9548ed1fe1ab61495f3d1853e9cd9ca8df1351",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/abi.inc",
-      "line": 225,
+      "line": 231,
       "text": "PICORD    EQU   22",
       "sha256": "168bdb378dea8c18f97fe798e9b4979c26064bd6cd728041968785b1bfb6965f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"

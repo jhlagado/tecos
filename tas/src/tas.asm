@@ -8,8 +8,10 @@
 ; output is written once, at the end,
 ; and renamed.
 ;
-; 	TAS NAME		NAME.ASM to NAME.COM and NAME.DBG
-; 	TAS NAME OUT.TYP	NAME.ASM to OUT.TYP and NAME.DBG
+; TAS NAME
+;   NAME.ASM to NAME.COM and NAME.DBG
+; TAS NAME OUT.TYP
+;   NAME.ASM to OUT.TYP and NAME.DBG
 ;
 ; A type of SVC makes a driver. Any type
 ; but COM and SVC is a flat image.
