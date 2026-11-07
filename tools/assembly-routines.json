@@ -294,5 +294,14 @@
   "test/programs/intrun.asm": [
     "QISTART",
     "TRAP_IQ"
+  ],
+  "src/numlit.asm": [
+    "NLPARSE",
+    "NLFOV"
+  ],
+  "test/programs/litrun.asm": [
+    "LPSTART",
+    "TRAP_FOV",
+    "TRAP_IQ"
   ]
 }
