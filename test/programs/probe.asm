@@ -9,4 +9,4 @@
   ld c,9         ; BDOS string output
   call 5         ; real TEC-OS service
   jp 0           ; return by warm boot
-MESSAGE: DB "BZ2 NATIVE",13,10,"$"
+MESSAGE:  DB    "BZ2 NATIVE",13,10,"$"

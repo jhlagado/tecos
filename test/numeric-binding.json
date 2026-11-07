@@ -7,7 +7,7 @@
   },
   "sourceHashes": {
     "src/runtime/f32/decwide.asm": "e5e73879fb479ee0df1b156888eccb65c1e48fafdd997ea5c9415aad6ca5208b",
-    "src/runtime/f32/fmtstate.asm": "5f3484f7ce9f40a3c185cfc4954ca3e1dc5b718ef3dccf4008f059b344835bcd",
+    "src/runtime/f32/fmtstate.asm": "2787d8edaf23616e480cc94f422822f208681557bf80d6a8fe1aa36e6c5a0b8b",
     "src/runtime/f32/f32fmt.asm": "98b75085669be8d67287722129cc18bdd813d4c48a4205cdf58c6fcc5ed68839"
   },
   "fixupEncoding": "class2-gap6 with zero terminator and40h absolute u16/class escape",

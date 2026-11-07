@@ -4,7 +4,7 @@
 
   ORG $0100
   jp QFSTART
-FWORK EQU $6000
+FWORK     EQU   $6000
 %include "DECWIDE.ASM"
 %include "FMTSTATE.ASM"
 %include "F32FMT.ASM"

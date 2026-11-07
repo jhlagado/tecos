@@ -31,9 +31,9 @@ TICK:
 CHECK:
   nop            ; inspect native result
   jp TICK        ; next supplied edit
-INPUT: DS 8
-MODE: DB 0
-CAP: DW $8000
+INPUT:    DS    8
+MODE:     DB    0
+CAP:      DW    $8000
 
 FINISH:
   DB "BZNI"

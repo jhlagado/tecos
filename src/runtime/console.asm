@@ -7,7 +7,7 @@
 
   ORG $0100
   jp START
-RFOOT: DW 0
+RFOOT:    DW    0
 
 ; Print B bytes at HL, including
 ; embedded zero. Return with HL past the
@@ -280,10 +280,10 @@ SETSRC:
 
   ld (CONTEXT+2),bc
   ret
-MAGIC: DB "BZ01"
-SAVCHAR: DB 0
-CONTEXT: DS 28
-COLUMN EQU CONTEXT+18
+MAGIC:    DB    "BZ01"
+SAVCHAR:  DB    0
+CONTEXT:  DS    28
+COLUMN    EQU   CONTEXT+18
 
 APPSTART:
   DB "BZRT"

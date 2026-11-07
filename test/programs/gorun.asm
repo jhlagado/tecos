@@ -31,12 +31,12 @@ VALID:
   ld b,4         ; successful transfer
   call RT_PRINT
   jp REXIT       ; normal runtime exit
-TEXT: DB "PASS"
-LINEARG: DW 0
-DESTARG: DW 0
-PREFLEN: DB 0
-PREFBUF: DS 80
-FOOTER: DB "BZ01"
+TEXT:     DB    "PASS"
+LINEARG:  DW    0
+DESTARG:  DW    0
+PREFLEN:  DB    0
+PREFBUF:  DS    80
+FOOTER:   DB    "BZ01"
   DW PROGEND,768,START
 
 PROGEND:

@@ -23,7 +23,7 @@ TICK:
 CHECK:
   nop            ; inspect parser result
   jp TICK        ; next supplied input
-INPUT: DS 256
+INPUT:    DS    256
 
 FINISH:
   DB "BZED"

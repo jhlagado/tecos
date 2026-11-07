@@ -4,8 +4,8 @@
 
   ORG $0100
   jp NJSTART
-DWORK EQU $6000
-FWORK EQU DWORK
+DWORK     EQU   $6000
+FWORK     EQU   DWORK
 %include "FPCORE.INC"
 %include "F32BIN.ASM"
 %include "F32UNA.ASM"

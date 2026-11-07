@@ -4,7 +4,7 @@
 
   ORG $0100
   jp DPSTART
-DWORK EQU $6000
+DWORK     EQU   $6000
 %include "DECSTATE.ASM"
 %include "DECWIDE.ASM"
 %include "DECPARSE.ASM"

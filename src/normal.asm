@@ -193,10 +193,10 @@ NBAD:
   ld a,2         ; bad operation or line
   scf
   ret
-NBASE: DW 0
-NEND: DW 0
-NLIMIT: DW 0
-NPOS: DW 0
-NNEW: DW 0
-NMODE: DB 0
-NENTRY: DS 8
+NBASE:    DW    0
+NEND:     DW    0
+NLIMIT:   DW    0
+NPOS:     DW    0
+NNEW:     DW    0
+NMODE:    DB    0
+NENTRY:   DS    8

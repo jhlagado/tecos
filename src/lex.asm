@@ -180,4 +180,4 @@ KWNONE:
   pop hl         ; no source consumed
   scf
   ret
-KTOKEN: DB 0
+KTOKEN:   DB    0

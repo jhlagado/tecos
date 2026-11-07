@@ -248,10 +248,10 @@ SABSENT:
   ld a,1         ; not allocated yet
   scf
   ret
-SBASE: DW 0
-SEND: DW 0
-SLIMIT: DW 0
-SLO: DW 0
-SHI: DW 0
-SMID: DW 0
-SREC: DS 8
+SBASE:    DW    0
+SEND:     DW    0
+SLIMIT:   DW    0
+SLO:      DW    0
+SHI:      DW    0
+SMID:     DW    0
+SREC:     DS    8

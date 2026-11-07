@@ -1,4 +1,5 @@
-// Apply the actual pinned TEC-OS checker, not a Baza approximation of it.
+import {declarationFaults} from './declaration-columns.mjs';
+// Apply pinned TEC-OS checks plus the Origo declaration-column refinement.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {resolve,basename} from 'node:path';
@@ -13,6 +14,7 @@ const entries=JSON.parse(readFileSync(new URL('./assembly-routines.json',import.
 function assemblyFiles(dir){return readdirSync(new URL('../'+dir,import.meta.url),{withFileTypes:true}).flatMap(e=>e.isDirectory()?assemblyFiles(dir+'/'+e.name):e.name.endsWith('.asm')?[dir+'/'+e.name]:[]);}
 assert.deepEqual(Object.keys(entries).sort(),[...assemblyFiles('src'),...assemblyFiles('test/programs')].sort(),'every owned assembly source must be registered');
 const rows=Object.entries(entries).map(([path,routines])=>{for(const l of exceptions[path]?.lines||[])assert.equal(parseLine(l).kind,'data','only preserved data exceptions');return{path,...checkCompactSource(readFileSync(new URL('../'+path,import.meta.url),'latin1'),basename(path),routines,exceptions[path])};});
-const report={checkerRepository:'jhlagado/tec-os',checkerCommit:inputs.tecOSCommit,policy:'Origo bindings/z80-cpm/assembly-style.md and assembly-style-compact.md',rows};if(reportPath)writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');assert.ok(rows.every(r=>!r.faults.length),JSON.stringify(rows.filter(r=>r.faults.length)));return report;
+for(const row of rows){const text=readFileSync(new URL('../'+row.path,import.meta.url),'latin1');for(const [i,line]of text.split('\n').entries())row.faults.push(...declarationFaults(line,parseLine(line)).map(f=>({...f,line:i+1})));}
+const report={declarationColumns:{label:1,directive:11,operand:17},checkerRepository:'jhlagado/tec-os',checkerCommit:inputs.tecOSCommit,policy:'Origo bindings/z80-cpm/assembly-style.md and assembly-style-compact.md',rows};if(reportPath)writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');assert.ok(rows.every(r=>!r.faults.length),JSON.stringify(rows.filter(r=>r.faults.length)));return report;
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const report=await checkAssemblyStyle(process.argv[2],process.argv[3]);for(const r of report.rows)console.log(JSON.stringify({file:r.path,bytes:r.bytes,commentedPercent:Math.round(r.share*100),longestUncommentedRun:r.longestRun,routines:r.routines,faults:r.faults}));}

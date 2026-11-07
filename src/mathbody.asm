@@ -5,7 +5,7 @@
 ; alias decimal work. Output scratch is
 ; separately bound and zero-emitted.
 
-FP_VAR EQU NUMWORK
+FP_VAR    EQU   NUMWORK
 NACBASE:
 %include "F037.ASM"
 %include "F038.ASM"

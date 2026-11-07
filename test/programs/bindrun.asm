@@ -9,7 +9,7 @@
 QB_WIDE:
 %include "DECWIDE.ASM"
   DS $1000-($0400+147)
-FWORK EQU $6000
+FWORK     EQU   $6000
 %include "FMTSTATE.ASM"
 %include "F32FMT.ASM"
 %include "NUMBIND.ASM"
