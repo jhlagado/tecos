@@ -334,5 +334,12 @@
     "NGENVAL",
     "NCOPYVAL",
     "NISST"
+  ],
+  "src/runtime/f32/f32una.asm": [
+    "F32UNA"
+  ],
+  "test/programs/unarun.asm": [
+    "QUSTART",
+    "TRAP_IQ"
   ]
 }
