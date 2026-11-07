@@ -18,6 +18,8 @@
     "test:normal-index": "node tools/qualify-normal-index.mjs",
     "test:editor-line": "node tools/qualify-editor-line.mjs",
     "test:f32-core": "node tools/qualify-f32-core.mjs",
-    "test:f32-adapter": "node tools/qualify-f32-adapter.mjs"
+    "test:f32-adapter": "node tools/qualify-f32-adapter.mjs",
+    "test:decimal": "node tools/qualify-decimal.mjs",
+    "test:decimal-wide": "node tools/qualify-decimal-wide.mjs"
   }
 }

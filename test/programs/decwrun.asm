@@ -1,0 +1,101 @@
+; Native decimal work-helper fixture.
+; Harness seeds owned data buffers at
+; DNEXT; code stays byte-identical.
+
+  ORG $0100
+  jp DSTART
+%include "DECWIDE.ASM"
+%include "DCOUNT.INC"
+
+; Call one helper per native iteration.
+; The harness supplies only inputs and
+; checks results at DRETURN. Seed public
+; alts/index regs before each call.
+; Own CPU stack has a lower guard.
+
+DSTART:
+  ld sp,DSTKTOP  ; fixture-owned stack
+  ld hl,NCASES
+  ld (DREMAIN),hl
+
+DNEXT:
+  exx            ; caller alternate set
+  ld bc,$1234
+  ld de,$5678
+  ld hl,$9ABC
+  exx
+  ld hl,$A5D7    ; seed AF' too
+  push hl
+  pop af
+  ex af,af'
+  ld ix,$4321    ; dm128 may clobber ix
+  ld iy,$8765
+  ld hl,DLEFT    ; owned128-byte buffer
+  ld de,DRIGHT   ; disjoint readable RHS
+  ld a,(DOP)     ; private helper id
+
+DCALL:
+  call DDISP     ; private helper call
+
+DRETURN:
+  ld hl,(DREMAIN)
+  dec hl         ; one tested operation
+  ld (DREMAIN),hl
+  ld a,h
+  or l
+  jp nz,DNEXT
+  ld c,26        ; default DMA on exit
+  ld de,$0080
+  call 5
+  jp 0           ; real OS warm boot
+
+; Dispatch A0..7 to fixed helper code.
+; HL/DE point to owned disjoint buffers.
+; Selected helper owns returned flags
+; and BC. No host machine code injected.
+
+DDISP:
+  or a           ; zero buffer
+  jp z,DZ128
+  dec a          ; copy left into right
+  jp z,DC128
+  dec a          ; decimal multiply/add
+  jr z,DDMUL
+  dec a          ; left shift
+  jr z,DDSHIFT
+  dec a          ; one-bit right shift
+  jp z,DR128
+  dec a          ; unsigned comparison
+  jp z,DG128
+  dec a          ; wrapping subtraction
+  jp z,DS128
+  jp DB128       ; bit length
+
+DDMUL:
+  ld a,(DPARAM)  ; digit0..9
+  jp DM128
+
+DDSHIFT:
+  ld a,(DPARAM)  ; shift0..255
+  ld b,a
+  jp DL128
+
+DREMAIN:
+  DW 0
+DOP:
+  DB 0
+DPARAM:
+  DB 0
+DLEFT:
+  DS 128
+DRIGHT:
+  DS 128
+DGUARD:
+  DS 16
+DSTACK:
+  DS 768
+DSTKTOP:
+  DB "DWID"
+  DW DNEXT,DCALL,DRETURN,DOP,DPARAM
+  DW DLEFT,DRIGHT,DSTACK,DSTKTOP
+  DW DSTART,DZ128,DB128

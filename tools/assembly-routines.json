@@ -235,5 +235,34 @@
     "TRAP_DIV",
     "TRAP_FOV",
     "TRAP_NAR"
+  ],
+  "src/runtime/f32/decwide.asm": [
+    "DZ128",
+    "DC128",
+    "DM128",
+    "DL128",
+    "DR128",
+    "DG128",
+    "DS128",
+    "DB128"
+  ],
+  "test/programs/decwrun.asm": [
+    "DSTART",
+    "DDISP"
+  ],
+  "src/runtime/f32/decstate.asm": [],
+  "src/runtime/f32/decparse.asm": [
+    "F32DEC",
+    "DPEEK",
+    "DADV"
+  ],
+  "src/runtime/f32/decf32.asm": [
+    "DROUND",
+    "DFINISH"
+  ],
+  "test/programs/decrun.asm": [
+    "DPSTART",
+    "TRAP_FOV",
+    "TRAP_IQ"
   ]
 }

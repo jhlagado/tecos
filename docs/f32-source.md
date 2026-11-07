@@ -33,6 +33,6 @@ INT and percent assignment without an adapter. Arithmetic overflow/division and
 narrowing paths jump to supplied nonreturning trap entries; those entries are
 not yet the generated-program diagnostic integration.
 
-Exact decimal input, seven-digit display and mathematical functions remain
-separate implementation work. This port selects no new numerical semantics,
+Exact decimal input now has an unlinked [native kernel](decimal-kernel.md).
+Seven-digit display and mathematical functions remain implementation work. This port selects no new numerical semantics,
 module loading interface, compiler ceiling or external runtime dependency.

@@ -48,6 +48,6 @@ exit1 at the expected result/error/ABI assertion is rejection evidence, not a
 passing positive run. These scoped controls do not close the registered full
 mutation gate.
 
-Floor/integer/Boolean conversions, exact decimal parsing, display, expressions,
-mathematical functions and runtime library inclusion remain implementation
-work. The delivered compiler and formal BASIC case coverage are unchanged.
+Exact decimal parsing now has a separate unlinked [native kernel](decimal-kernel.md).
+Floor/integer/Boolean conversions, display, expressions, mathematical functions
+and runtime library inclusion remain implementation work. The delivered compiler and formal BASIC case coverage are unchanged.
