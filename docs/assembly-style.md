@@ -88,3 +88,9 @@ It compares parsed identifiers, directives, operands, literals and comments,
 then natively assembles both compilers and every symbol-address receipt.
 The declaration-only checker has25rejection controls and10actual pinned-parser
 fixtures, including indented EQU, tabs and semicolons inside string literals.
+
+Block comments follow the Human Writing skill. Their first job is to orient the
+reader. Keep essential caller facts near the entry and remove procedural
+summaries that repeat the code. Detailed contracts are in
+[the parser ABI](expression-parser-abi.md) and
+[the output-file lifecycle](output-file-lifecycle.md).

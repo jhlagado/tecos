@@ -1,18 +1,11 @@
-; Owned temporary creation and
-; publication. Old final and temporary
-; files are never removed to make room.
-; Close and rename results are checked
-; before reporting success.
+; Failed builds preserve existing files.
+; Output stays temporary until close
+; and rename succeed.
 
-; Claim an unused BZ000000.$$$ name on
-; the source drive. Probe and close
-; existing candidates without changing
-; them. Increment six decimal digits
-; before retrying. Returns with OUTFCB
-; open and OWNED set; failure
-; terminates. BDOS may change all
-; registers; no existing temporary is
-; deleted.
+; Open a temporary on the source drive.
+; Return with OUTFCB open and OWNED=1.
+; BDOS may change all registers.
+; Errors end compilation.
 
 MAKETEMP:
   ld a,(SRCFCB)
@@ -22,8 +15,8 @@ MAKETEMP:
   ld bc,11       ; private 8.3 name
   ldir
 
-; Probe without erasing: another run may
-; own an existing temporary.
+; Keep unfinished output from earlier
+; builds by skipping occupied names.
 
 TEMPPROB:
   ld hl,OUTFCB
@@ -58,27 +51,19 @@ TEMPMAKE:
   ld hl,OUTFCB
   call INITFCB   ; make has fresh state
   ld de,OUTFCB
-  ld c,22        ; claim unused name
+  ld c,22        ; create unused file
   call 5
   cp $FF         ; FFh alone is failure
   jp z,IOERR
   ld a,1         ; own this open handle
-
-; temporary still open
-
   ld (OUTOPEN),a
   ld (OWNED),a   ; only our temporary
   ret
 
-; Publish only after the last scan and
-; source close succeed. Flush, check
-; output close, recheck the final name,
-; then rename the owned temporary. Only
-; then clear ownership and report
-; success. No return: FINISH warm boots
-; with status zero. BDOS may change all
-; registers. Failure preserves the
-; temporary name.
+; Publish the finished COM by rename.
+; The temporary must close first and
+; the final name must still be unused.
+; Success exits to TEC-OS with status0.
 
 PUBLISH:
   ld a,(OUTIDX)  ; pending record bytes
@@ -113,9 +98,9 @@ PUBLISH:
   cp $FF         ; FFh alone is failure
   jp z,IOERR
   xor a          ; publication succeeded
-  ld (OWNED),a   ; no temporary to erase
+  ld (OWNED),a   ; output is now final
   ld de,OKMSG
   ld c,9         ; CP/M diagnostic text
   call 5
-  ld de,0        ; rename published it
+  ld de,0        ; successful exit code
   jp FINISH

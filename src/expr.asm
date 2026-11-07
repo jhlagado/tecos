@@ -1,65 +1,32 @@
-; Bounded iterative precedence parser.
-; Numeric lowering callbacks are bound
-; by its native caller. No AST or CPU
-; operand stack is constructed here.
+; The compiler emits expression code
+; during parsing. A stack of pending
+; operators handles BASIC precedence.
 
-; HL=owned token bytes, B=length0..255.
-; Stop before a list/statement boundary
-; or unmatched closing parenthesis.
-; Return A0 success,1 syntax,3 capacity;
-; callback errors >=2 pass through.
-; HL/B return exact unconsumed tail,
-; C is peak logical value depth.
-; Main regs/flags scratch. Callbacks
-; preserve index/alternate registers;
-; parser leaves those registers alone.
-; Nonreentrant; work spans source/code/
-; live stack disjointly below ceiling.
-; XPATOM consumes at least one byte on
-; A0, returns matching HL/B tail. Other
-; statuses stop before any reduction.
-; XPREDUCE takes A=operator, returns A0
-; or fatal status. Operands already
-; emitted in source order. Operators:
-; AA/AB/AC/AD/AE add/sub/mul/div/power,
-; AF/B0 AND/OR, A8 NOT, D0 negate,
-; E1..E7 relational bitmask >1/=2/<4.
-; Typed checkpoints require additional
-; lowering hooks before general string
-; expressions can use this parser.
-
-; Parse one expression with an explicit
-; operator stack. See callback contract
-; above. No source or operand writes;
-; only owned parser state is mutated.
+; Parse the tokens at HL (B bytes).
+; A is the status, HL/B the unread tail
+; and C the peak value depth.
+; Main registers and flags are scratch.
+; IX/IY and alternates are preserved.
+; Reentrant calls overwrite XP* state.
+; ABI: docs/expression-parser-abi.md
 
 XPPARSE:
-
-; retain source cursor
-
   ld (XPINPUT),hl
   ld a,b         ; bounded source span
   ld (XPLEFT),a  ; remaining owned bytes
   xor a          ; reset per-expression
-
-; live value count
-
   ld (XPDEPTH),a
   ld (XPMAX),a   ; peak value count
   ld h,a         ; zero count high byte
   ld l,a         ; zero count low byte
-
-; pending operator count
-
   ld (XPCOUNT),hl
-  inc a          ; expect first primary
+  inc a          ; primary required
   ld (XPWANT),a  ; next grammar position
 
 XPLOOP:
   call XPCHAR    ; skip owned whitespace
   ld c,a         ; retain boundary byte
-  ld a,(XPWANT)  ; current grammar
-                 ; position
+  ld a,(XPWANT)  ; primary required?
   or a           ; primary or operator
   jp z,XPOPER
   ld a,c         ; current source token
@@ -76,7 +43,7 @@ XPLOOP:
   jp z,XPSYNT
   cp $B4         ; SGN/INT/ABS primary
   jr c,XPNOFUN
-  cp $B7         ; later functions wait
+  cp $B7         ; SGN..ABS only
   jr c,XPFUNC
 
 XPNOFUN:
@@ -142,16 +109,16 @@ XPNOFUN:
 ; live value count
 
   ld (XPDEPTH),a
-  ld c,a         ; retain count or token
+  ld c,a         ; current value depth
   ld a,(XPMAX)   ; peak value count
   cp c           ; compare peak with
                  ; depth
   jr nc,XPGOT
-  ld a,c         ; recover current token
+  ld a,c         ; new peak depth
   ld (XPMAX),a   ; peak value count
 
 XPGOT:
-  xor a          ; now expect operator
+  xor a          ; operator required
   ld (XPWANT),a  ; next grammar position
   jp XPLOOP
 
@@ -197,9 +164,9 @@ XPOPER:
   ld (XPREL),a   ; adjacent relations
 
 XPRELOOP:
-  ld a,c         ; recover current token
+  ld a,c         ; next relation token
   sub $B1        ; >0,=1,<2
-  ld b,a         ; retain count or mask
+  ld b,a         ; token offset0..2
   ld a,1         ; mask bit for >
   dec b
   jp m,XPRELBIT  ; selected single mask
@@ -361,9 +328,9 @@ XPRESULT:
 
   ld hl,(XPINPUT)
   ld a,(XPLEFT)  ; remaining owned bytes
-  ld b,a         ; retain count or mask
+  ld b,a         ; return tail length
   ld a,(XPMAX)   ; peak value count
-  ld c,a         ; retain count or token
+  ld c,a         ; return peak depth
   pop af
   ret
 
@@ -522,7 +489,7 @@ XPUNARY:
   jr z,XPBADDEP
 
 XPCRED:
-  ld a,c         ; recover current token
+  ld a,c         ; operator for callback
   jp XPREDUCE    ; caller's native lower
 
 XPBADDEP:
