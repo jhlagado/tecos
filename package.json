@@ -27,6 +27,7 @@
     "test:literal-bridge": "node tools/qualify-literal-bridge.mjs",
     "prepare:numeric-binding": "node tools/prepare-numeric-binding.mjs",
     "test:numeric-binding": "node tools/qualify-numeric-binding.mjs",
-    "test:unary": "node tools/qualify-unary.mjs"
+    "test:unary": "node tools/qualify-unary.mjs",
+    "test:expression": "node tools/qualify-expression.mjs"
   }
 }

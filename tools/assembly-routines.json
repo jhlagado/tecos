@@ -341,5 +341,21 @@
   "test/programs/unarun.asm": [
     "QUSTART",
     "TRAP_IQ"
+  ],
+  "src/expr.asm": [
+    "XPPARSE",
+    "XPCHAR",
+    "XPTAKE",
+    "XPPUSH",
+    "XPTOP",
+    "XPPOP",
+    "XPDROP",
+    "XPPREC"
+  ],
+  "test/programs/exprun.asm": [
+    "QPSTART",
+    "XPATOM",
+    "XPREDUCE",
+    "QPAPPEND"
   ]
 }
