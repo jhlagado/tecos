@@ -20,6 +20,10 @@ NABBASE:
 %include "F32OPER.ASM"
 NAUBASE:
 %include "F32UNA.ASM"
+NAFBASE:
+%include "F32FLOOR.ASM"
 NAMFIX:
 %include "ARFIX.INC"
+NIFIX:
+%include "IFBASE.INC"
 NAMEND:

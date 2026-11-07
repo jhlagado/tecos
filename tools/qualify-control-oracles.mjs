@@ -21,7 +21,7 @@ export function qualifyControlOracles(auditBytes,inputBytes,cases) {
   assert.equal(r.exitCode,0,'historical process must complete successfully');
   return {id:c.id,sourceSha256:digest(Buffer.from(c.source)),assertionSha256:assertionDigest(c.assert),referenceStdoutHex:r.stdoutHex,target:projectedTarget(c,r.stdoutHex)};
  });
- const result={kind:'qualified-control-corpus-oracles',reference:historicalPin,decision:'BZ-14',auditSha256:digest(auditBytes),historicalInputsSha256:digest(inputBytes),rows,scope:'46 unchanged approved case definitions (24 control/assignment,16 arithmetic/grammar and6 SGN/ABS witnesses); historical observations plus explicit selected console/error/f32 profile mapping. Oracle qualification is not native execution.'};
+ const result={kind:'qualified-control-corpus-oracles',reference:historicalPin,decision:'BZ-14',auditSha256:digest(auditBytes),historicalInputsSha256:digest(inputBytes),rows,scope:'49 unchanged approved case definitions (24 control/assignment,16 arithmetic/grammar and9 SGN/INT/ABS witnesses); historical observations plus explicit selected console/error/f32 profile mapping. Oracle qualification is not native execution.'};
  validateControlOracles(result,cases);
  return result;
 }

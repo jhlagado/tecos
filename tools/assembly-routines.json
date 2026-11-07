@@ -281,11 +281,8 @@
     "TRAP_IQ"
   ],
   "src/runtime/f32/f32int.asm": [
-    "F32FLO",
     "F32I16",
-    "I16F32",
-    "FLCALC",
-    "FLSTORE"
+    "I16F32"
   ],
   "test/programs/intrun.asm": [
     "QISTART",
@@ -394,5 +391,13 @@
     "XPPUBL",
     "XPSETTOP",
     "XPEMPTY"
-  ]
+  ],
+  "src/runtime/f32/floorent.asm": [
+    "F32FLO"
+  ],
+  "src/runtime/f32/floorops.asm": [
+    "FLCALC",
+    "FLSTORE"
+  ],
+  "src/runtime/f32/f32floor.asm": []
 }

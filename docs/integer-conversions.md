@@ -1,5 +1,9 @@
 # Exact floor and signed16 conversion components
 
+INT is now integrated through a selective121-byte closure; see [native INT](native-int.md).
+The full259-byte conversion fixture remains byte-identical after source splitting.
+Historical unlinked labels below apply to integer storage/Boolean frontend work.
+
 The unlinked f32int.asm module adds 259 native code bytes, zero static data and
 zero shared workspace. It calls no arithmetic core. These helpers implement
 approved numeric-contract.md rules needed by INT, integer storage and Boolean

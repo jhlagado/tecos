@@ -55,7 +55,7 @@ MLCORE:
 
   ld a,(MODMATH)
   and 1          ; binary dependency
-  jr z,MLSLOTS
+  jr z,MLFLOOR
 
 ; bind arithmetic core
 
@@ -74,6 +74,14 @@ MLCORE:
   ld (NOUTMW),hl
   ld de,24       ; distinct core work
   call MADD      ; checked layout extent
+
+MLFLOOR:
+  ld a,(MODMATH)
+  and 8          ; exact floor closure
+  jr z,MLSLOTS
+  ld (NOUTFLO),hl
+  ld de,IF_LEN   ; no scratch needed
+  call MADD      ; checked floor extent
 
 MLSLOTS:
 
@@ -199,7 +207,7 @@ MPCORE:
 
   ld a,(MODMATH)
   and 1
-  jp z,MPZERO
+  jp z,MPFLOOR
   call MDCORE    ; core self class delta
 
 ; current class0 delta
@@ -273,6 +281,22 @@ MPCORE:
                  ; bytes
   ld bc,24       ; no resident scratch
   call NMZERO
+
+MPFLOOR:
+  ld a,(MODMATH)
+  and 8          ; optional INT source
+  jr z,MPZERO
+  ld hl,(NOUTFLO)
+  ld de,NAFBASE
+  call MDIFF     ; floor self delta
+  ld (NDELTAS),hl
+  call MDQTY     ; quantity fatal hook
+  ld (NDELTAS+2),hl
+  ld hl,NAFBASE
+  ld bc,IF_LEN   ; counted floor bytes
+  ld ix,IF_FIX
+  ld iy,NDELTAS
+  call NMSTREAM  ; real checked writer
 
 MPZERO:
   call MSLOTLEN

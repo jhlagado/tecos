@@ -384,6 +384,8 @@ XPREDUCE:
   ex af,af'      ; switch alternate AF
   push af        ; save alternate AF
   ex af,af'      ; switch alternate AF
+  cp $B5         ; INT function token
+  jp z,XPRFLOOR
   cp $B4         ; SGN function token
   jr z,XPRNEG
   cp $B6         ; ABS function token
@@ -480,6 +482,23 @@ XPRUNID:
   ld de,(NOUTUNA)
   call WORDOUT
   xor a          ; unchanged live depth
+  jr XPCBRET
+
+XPRFLOOR:
+  ld a,8         ; floor dependency
+  call XPSELECT
+  ld a,(XPDEPTH)
+  dec a          ; result stays rooted
+  call XPSLOT
+  ld a,$21       ; LD HL,owned payload
+  call EMIT
+  call WORDOUT
+  ld a,$CD       ; CALL checked floor
+  call EMIT
+  ld de,(NOUTFLO)
+  call WORDOUT
+  xor a          ; unchanged live depth
+  jr XPCBRET
 
 XPCBRET:
   ex af,af'      ; retain main result A

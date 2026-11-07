@@ -1,5 +1,7 @@
 # First native numeric functions
 
+INT and updated compiler measurements extend this baseline; see [native INT](native-int.md).
+
 SGN(expr) and ABS(expr) now use the existing qualified finite-f32 unary runtime
 in native LET/PRINT expressions. The parser requires parentheses, supports
 nested calls/grouping, and applies the function when its own closing marker is

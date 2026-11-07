@@ -490,6 +490,42 @@
       }
     },
     {
+      "id": "TB5-positive",
+      "sourceSha256": "8d0dc9b8233a734a754177169b8efdf15cc8cbe066d4b46f6129d5644396920d",
+      "assertionSha256": "56048032f3d11dadf7fb6d2ba9f4ca3d6e7d41c73264fe90a9502e7ea167a206",
+      "referenceStdoutHex": "2d321b5b430d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "2d32200d0a",
+        "exit": 0,
+        "projection": "Pinned reference ESC[C numeric padding maps to one space; exact-integer arithmetic fixture agrees with approved f32 display"
+      }
+    },
+    {
+      "id": "TB5-negative",
+      "sourceSha256": "59fc80711d598efd0520e4ea3d61d60c2c04fb920f1ac8432325a16e05e6e5c0",
+      "assertionSha256": "3072f42237cfd8ea3275bba67bf2e3caf07e9ee3517c8098b64d4f43adbb30d8",
+      "referenceStdoutHex": "0d0a3f53594e54415820204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f53594e544158204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "TB5-boundary",
+      "sourceSha256": "50e7debad97bec7cbf98b21c1017516194dce14015681387589a39fd679d2092",
+      "assertionSha256": "a0d59b12e28ed961286ea4890ca899680aa7268fd3ea8f8d247b249dc69f7651",
+      "referenceStdoutHex": "20301b5b430d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "2030200d0a",
+        "exit": 0,
+        "projection": "Pinned reference ESC[C numeric padding maps to one space; exact-integer arithmetic fixture agrees with approved f32 display"
+      }
+    },
+    {
       "id": "TB6-positive",
       "sourceSha256": "203b4685adb6914a974ef1b4d133fbc6921ca81963b9a105e8a464f616b7a618",
       "assertionSha256": "b596bf4306402000c689ee3f099be00f32d17dfd2985c1fc22f7617236f97837",
@@ -562,5 +598,5 @@
       }
     }
   ],
-  "scope": "46 unchanged approved case definitions (24 control/assignment,16 arithmetic/grammar and6 SGN/ABS witnesses); historical observations plus explicit selected console/error/f32 profile mapping. Oracle qualification is not native execution."
+  "scope": "49 unchanged approved case definitions (24 control/assignment,16 arithmetic/grammar and9 SGN/INT/ABS witnesses); historical observations plus explicit selected console/error/f32 profile mapping. Oracle qualification is not native execution."
 }

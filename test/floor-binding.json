@@ -1,0 +1,79 @@
+{
+  "pins": {
+    "tecOS": "962853f499f05faf281f6cdff1deca8959f58c2b",
+    "runtime": "3e535de64aad36f6d958d45e4d27c28e33658aac",
+    "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
+    "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
+  },
+  "sourceHashes": {
+    "src/runtime/f32/f32floor.asm": "7e776c52f64fa2f9465c0696db8a9d277af502d2fabfd293c4e7152d0fbf6ab1",
+    "src/runtime/f32/floorent.asm": "af7a03c2fe07fece3b3528569c1168c30681c9c9f28c8c2afff43c97e74f5be8",
+    "src/runtime/f32/floorops.asm": "2924af43e409ca6b4d5f2402caaec1107cc4ea6af6130d5d5b61ac31760d2970"
+  },
+  "canonicalBindings": {
+    "floor": 4096,
+    "quantity": 112
+  },
+  "nativeBuilds": 7,
+  "group": {
+    "bytes": 121,
+    "classes": [
+      "floor",
+      "quantity"
+    ],
+    "exports": {
+      "F32FLO": 0,
+      "FLCALC": 8,
+      "FLSTORE": 109
+    },
+    "canonicalBytesHex": "e5cd0810c1c36d104e2346235e235660697ae67f87cb7b28013cb72849feffca7000fe96d0fe7f38324f3e96914ff57ae68047cb3acb1bcb1ccb1d3002cbc00d20f1f14fcb78280acb402806237cb520011329cb13cb120d20f8c9cb7a28071180bf210000c9110000210000c97d02037c02037b02037a02c9",
+    "sha256": "96178955c68d0172cf98c60db39e221b90297c4c37b3f86bed90def223619631",
+    "fixups": [
+      {
+        "offset": 2,
+        "kind": 0,
+        "class": "floor"
+      },
+      {
+        "offset": 6,
+        "kind": 0,
+        "class": "floor"
+      },
+      {
+        "offset": 32,
+        "kind": 1,
+        "class": "quantity"
+      }
+    ],
+    "fixupBytes": 4,
+    "validations": [
+      {
+        "bases": {
+          "floor": 775,
+          "quantity": 179
+        },
+        "sha256": "0afe541f65a23993b4f81b89136d6001b4cd63dca5487e9539b2b694743cb4e6",
+        "fixtureSha256": "5d3894df59b70dbdccf9a3cae18a73632320d60287b43fdd81e0df6a36ecc6e7"
+      },
+      {
+        "bases": {
+          "floor": 6915,
+          "quantity": 83
+        },
+        "sha256": "88e9937d3db4362bc75fcd1f5ac12db5b1ac03e94e06b968fb71aa6949d0ff26",
+        "fixtureSha256": "89f05dd21250c45a4882237ec0e11fec1f5859945de3c270cbcffa3a795a523e"
+      },
+      {
+        "bases": {
+          "floor": 13321,
+          "quantity": 53
+        },
+        "sha256": "560eaf34849c1e6189f7b20d834c1e0c0395558cc19f5d935313a458743449f4",
+        "fixtureSha256": "490621163f3fb7bb2071d21a2b5ffdd8af810f418d952d06fafd88540e0e171e"
+      }
+    ]
+  },
+  "payloadSha256": "e271fc26c61567c6e7cc4c1a3076e490d4347f16fa5a3c68c865c9e3dce47a2f",
+  "workspaceBytes": 0,
+  "scope": "Native TAS 121-byte floor-only closure, complete byte identity at three independent origins; not BASIC compilation"
+}
