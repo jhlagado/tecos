@@ -283,5 +283,16 @@
   "test/programs/numjoin.asm": [
     "NJSTART",
     "TRAP_IQ"
+  ],
+  "src/runtime/f32/f32int.asm": [
+    "F32FLO",
+    "F32I16",
+    "I16F32",
+    "FLCALC",
+    "FLSTORE"
+  ],
+  "test/programs/intrun.asm": [
+    "QISTART",
+    "TRAP_IQ"
   ]
 }

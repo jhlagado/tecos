@@ -50,5 +50,6 @@ mutation gate.
 
 Exact decimal parsing now has a separate unlinked [native kernel](decimal-kernel.md).
 Seven-digit display has a separate unlinked [native formatter](formatter.md).
-Floor/integer/Boolean conversions, expressions, mathematical functions
+Exact floor/signed16 conversions have a separate unlinked
+[native component](integer-conversions.md). Boolean operations, expressions, mathematical functions
 and runtime library inclusion remain implementation work. The delivered compiler and formal BASIC case coverage are unchanged.

@@ -14,6 +14,7 @@ FWORK EQU DWORK
 %include "DECF32.ASM"
 %include "FMTSTATE.ASM"
 %include "F32FMT.ASM"
+%include "F32INT.ASM"
 
 NJEND:
 

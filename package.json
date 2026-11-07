@@ -22,6 +22,7 @@
     "test:decimal": "node tools/qualify-decimal.mjs",
     "test:decimal-wide": "node tools/qualify-decimal-wide.mjs",
     "test:formatter": "node tools/qualify-formatter.mjs",
-    "test:numeric-join": "node tools/qualify-numeric-join.mjs"
+    "test:numeric-join": "node tools/qualify-numeric-join.mjs",
+    "test:integer": "node tools/qualify-integer.mjs"
   }
 }
