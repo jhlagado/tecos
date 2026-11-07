@@ -111,7 +111,8 @@
     "TRYGO",
     "GETDEST",
     "TRYRET",
-    "TAILCOL"
+    "TAILCOL",
+    "DEFSYNT"
   ],
   "src/runtime/control.asm": [
     "CTINIT",
