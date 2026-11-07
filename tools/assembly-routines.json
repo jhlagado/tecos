@@ -244,7 +244,11 @@
     "DR128",
     "DG128",
     "DS128",
-    "DB128"
+    "DB128",
+    "DRSPAN",
+    "DGSPAN",
+    "DSSPAN",
+    "DLSPAN"
   ],
   "test/programs/decwrun.asm": [
     "DSTART",
@@ -258,7 +262,8 @@
   ],
   "src/runtime/f32/decf32.asm": [
     "DROUND",
-    "DFINISH"
+    "DFINISH",
+    "DLSCALE"
   ],
   "test/programs/decrun.asm": [
     "DPSTART",

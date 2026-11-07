@@ -73,10 +73,20 @@ DPMANT:
   sub '0'
   push af        ; preserve digit for
                  ; sigs
+  or a           ; leading zero is inert
+  jr nz,DPMUL
+  ld a,(DSIGS)
+  or a
+  jr z,DPMDONE
+  xor a          ; restore zero digit
+
+DPMUL:
   ld hl,DNUM
   call DM128     ; exact10*N+digit
   jp c,TRAP_IQ   ; impossible
                  ; for255digits
+
+DPMDONE:
   pop af
   ld c,a         ; original decimal
                  ; digit

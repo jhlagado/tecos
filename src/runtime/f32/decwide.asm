@@ -69,13 +69,23 @@ DMLOOP:
 ; AF/BC change, HL preserved. Stack2.
 
 DL128:
-  ld a,b         ; zero shifts are legal
-  or a
+  ld a,128       ; whole private buffer
+
+; Shift A-byte HL span left B times.
+; A is1..128, B0..255. CF on first
+; overflow, with partial wrapped result.
+; Higher bytes stay; HL/DE/index/alts
+; preserved. AF/BC change; stack2.
+
+DLSPAN:
+  or a           ; clear incoming carry
+  inc b
+  dec b          ; test count, retain A
   ret z
 
 DLBIT:
   push hl        ; restart at low byte
-  ld c,128
+  ld c,a         ; selected active span
   or a           ; inject zero low bit
 
 DLLOOP:
@@ -94,9 +104,19 @@ DLLOOP:
 ; Writes only buffer; index/alts stay.
 
 DR128:
-  ld de,127      ; begin at high byte
+  ld a,128       ; whole private buffer
+
+; Shift A owned bytes right once at HL.
+; A is1..128; bytes above span stay.
+; CF=dropped bit. AF/B/DE/HL change;
+; C/index/alternate regs preserved.
+
+DRSPAN:
+  ld b,a         ; active byte count
+  ld e,a
+  dec e          ; offset of high byte
+  ld d,0
   add hl,de
-  ld b,128
   or a           ; inject zero high bit
 
 DRLOOP:
@@ -112,13 +132,23 @@ DRLOOP:
 ; stay.
 
 DG128:
-  ld bc,127      ; compare high bytes
-                 ; first
+  ld a,128       ; whole private buffer
+
+; Compare A bytes in HL and DE spans.
+; A is1..128; ignore higher buffer
+; bytes.
+; Return CF less, Z equal. Main regs
+; change; no writes, index/alts stay.
+
+DGSPAN:
+  ld c,a         ; retain active count
+  ld b,0
+  dec bc         ; offset of high byte
   add hl,bc
   ex de,hl       ; position right high
   add hl,bc
   ex de,hl
-  ld b,128
+  ld b,a         ; compare active bytes
 
 DGLOOP:
   ld a,(de)      ; right comparison byte
@@ -138,7 +168,16 @@ DGLOOP:
 ; stay.
 
 DS128:
-  ld b,128
+  ld a,128       ; whole private buffer
+
+; Subtract A bytes DE from HL in place.
+; A is1..128; disjoint owned spans.
+; CF=borrow, wraps within chosen span;
+; higher bytes stay. Main regs change;
+; index/alternate regs preserved.
+
+DSSPAN:
+  ld b,a         ; subtract active bytes
   or a           ; no initial borrow
 
 DSLOOP:

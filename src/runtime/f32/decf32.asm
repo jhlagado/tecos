@@ -164,7 +164,7 @@ DRBITS:
   ld hl,(DPOWER)
   ld b,l         ; bounded shift count
   ld hl,DTMP     ; aligned divisor work
-  call DL128     ; checked exact scaling
+  call DLSCALE   ; checked exact scaling
   jp c,TRAP_IQ
   ld hl,DNUM     ; exact numerator
                  ; buffer
@@ -184,7 +184,7 @@ DRNEG:
   sbc hl,de
   ld b,l         ; bounded shift count
   ld hl,DTMP     ; aligned divisor work
-  call DL128     ; checked exact scaling
+  call DLSCALE   ; checked exact scaling
   jp c,TRAP_IQ
   ld hl,DTMP     ; aligned divisor work
   ld de,DDEN     ; exact denominator
@@ -246,7 +246,7 @@ DRREADY:
   ld b,l         ; bounded shift count
   ld hl,DNUM     ; exact numerator
                  ; buffer
-  call DL128     ; checked exact scaling
+  call DLSCALE   ; checked exact scaling
   jr DRSHDONE
 
 DRSHDEN:
@@ -256,16 +256,28 @@ DRSHDEN:
   sbc hl,de
   ld b,l         ; bounded shift count
   ld hl,DDEN     ; exact denominator
-  call DL128     ; checked exact scaling
+  call DLSCALE   ; checked exact scaling
 
 DRSHDONE:
   jp c,TRAP_IQ
+  ld hl,DDEN     ; trial divisor bound
+  call DB128
+  ld hl,31       ; ceil((D bits+24)/8)
+  add hl,bc
+  srl h          ; divide bit bound by8
+  rr l
+  srl h
+  rr l           ; retain rounded bound
+  srl h
+  rr l
+  ld a,l         ; span is4..125 bytes
+  ld (DOPT),a
   ld hl,DDEN     ; start quotient bit24
   ld de,DTMP     ; private divisor copy
   call DC128     ; exact buffer snapshot
   ld hl,DTMP     ; aligned divisor work
   ld b,24
-  call DL128     ; checked exact scaling
+  call DLSCALE   ; checked exact scaling
   jp c,TRAP_IQ
   ld hl,0
   ld (DQUOT),hl  ; quotient low word
@@ -279,12 +291,14 @@ DRSHDONE:
 DRDIV:
   ld hl,DNUM     ; compare remainder
   ld de,DTMP     ; private divisor copy
-  call DG128     ; exact integer compare
+  ld a,(DOPT)    ; active work span
+  call DGSPAN    ; exact integer compare
   jr c,DRBIT0
   ld hl,DNUM     ; exact numerator
                  ; buffer
   ld de,DTMP     ; private divisor copy
-  call DS128     ; subtract trial
+  ld a,(DOPT)    ; active work span
+  call DSSPAN    ; subtract trial
                  ; divisor
   scf            ; quotient bit is1
   jr DRQBIT
@@ -302,7 +316,8 @@ DRQLOOP:
   inc hl
   djnz DRQLOOP
   ld hl,DTMP     ; aligned divisor work
-  call DR128     ; next divisor
+  ld a,(DOPT)    ; active work span
+  call DRSPAN    ; next divisor
                  ; alignment
   ld a,(DSTEP)   ; remaining division
                  ; bits
@@ -312,12 +327,13 @@ DRQLOOP:
   ld hl,DNUM     ; compare twice
                  ; remainder
   ld b,1
-  call DL128     ; checked exact scaling
+  call DLSCALE   ; checked exact scaling
   jp c,TRAP_IQ
   ld hl,DNUM     ; exact numerator
                  ; buffer
   ld de,DDEN     ; exact denominator
-  call DG128     ; exact integer compare
+  ld a,(DOPT)    ; active work span
+  call DGSPAN    ; exact integer compare
   jr c,DRPACK
   jr nz,DRUP
   ld a,(DQUOT)   ; quotient parity
@@ -453,3 +469,45 @@ DFINISH:
                  ; tail
   pop ix
   ret
+
+; Shift HL left B using only its needed
+; byte span. Caller proves bit length
+; plus B fits1024bits, and higher bytes
+; are zero. Return CF from shift; HL
+; preserved, AF/BC/DE change, index/alts
+; stay. Stack6 below helper entry.
+
+DLSCALE:
+  ld a,b         ; zero shift needs no
+                 ; scan
+  or a
+  ret z
+  push bc        ; retain shift count in
+                 ; B
+  push hl        ; retain buffer pointer
+  call DB128     ; exact current bit
+                 ; length
+  pop hl
+  pop de         ; D=original shift
+                 ; count
+  push hl
+  ld h,0
+  ld l,d         ; add requested bit
+                 ; growth
+  add hl,bc
+  ld bc,7        ; round span up to
+                 ; bytes
+  add hl,bc
+  srl h          ; divide by8
+  rr l
+  srl h
+  rr l           ; keep high-count bits
+  srl h
+  rr l
+  ld a,l         ; bounded active byte
+                 ; span
+  ld b,d         ; requested shift count
+  pop hl         ; original buffer
+                 ; address
+  jp DLSPAN      ; tail, reuse caller
+                 ; frame
