@@ -248,7 +248,8 @@
     "DRSPAN",
     "DGSPAN",
     "DSSPAN",
-    "DLSPAN"
+    "DLSPAN",
+    "DMCOUNT"
   ],
   "test/programs/decwrun.asm": [
     "DSTART",
@@ -268,6 +269,19 @@
   "test/programs/decrun.asm": [
     "DPSTART",
     "TRAP_FOV",
+    "TRAP_IQ"
+  ],
+  "src/runtime/f32/fmtstate.asm": [],
+  "src/runtime/f32/f32fmt.asm": [
+    "F32FMT",
+    "FPUT"
+  ],
+  "test/programs/fmtrun.asm": [
+    "QFSTART",
+    "TRAP_IQ"
+  ],
+  "test/programs/numjoin.asm": [
+    "NJSTART",
     "TRAP_IQ"
   ]
 }

@@ -35,10 +35,18 @@ DC128:
 ; work/stack.
 
 DM128:
+  ld b,128       ; whole private buffer
+
+; Multiply B-byte HL span by10, add A.
+; B is1..128, A0..9. CF=overflow beyond
+; span, low bytes wrap, higher stay.
+; Main regs/ix change; stack2; no other
+; writes or index/alternate changes.
+
+DMCOUNT:
   push hl        ; ix walks destination
   pop ix
   ld c,a         ; first carry is digit
-  ld b,128
 
 DMLOOP:
   ld l,(ix+0)    ; one input byte

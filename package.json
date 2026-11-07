@@ -20,6 +20,8 @@
     "test:f32-core": "node tools/qualify-f32-core.mjs",
     "test:f32-adapter": "node tools/qualify-f32-adapter.mjs",
     "test:decimal": "node tools/qualify-decimal.mjs",
-    "test:decimal-wide": "node tools/qualify-decimal-wide.mjs"
+    "test:decimal-wide": "node tools/qualify-decimal-wide.mjs",
+    "test:formatter": "node tools/qualify-formatter.mjs",
+    "test:numeric-join": "node tools/qualify-numeric-join.mjs"
   }
 }

@@ -49,7 +49,7 @@ DRETURN:
   call 5
   jp 0           ; real OS warm boot
 
-; Dispatch A0..13 to fixed helper code.
+; Dispatch A0..16 to fixed helper code.
 ; HL/DE point to owned disjoint buffers.
 ; Selected helper owns returned flags
 ; and BC. No host machine code injected.
@@ -81,8 +81,14 @@ DDISP:
   jr z,DDLSPAN
   dec a          ; zero left shifts
   jr z,DDLZERO
-  ld b,149       ; long bounded shift
-  jr DDLSPAN1
+  dec a          ; long bounded shift
+  jr z,DDL149
+  dec a          ; multiply/add9
+  jr z,DDM9
+  dec a          ; multiply/add0
+  jr z,DDM0
+  ld a,1         ; multiply/add1
+  jr DDMCOUNT
 
 DDMUL:
   ld a,(DPARAM)  ; digit0..9
@@ -115,6 +121,24 @@ DDLZERO:
 DDLSPAN1:
   ld a,(DPARAM)  ; span1..128 bytes
   jp DLSPAN
+
+DDL149:
+  ld b,149       ; long bounded shift
+  jr DDLSPAN1
+
+DDM9:
+  ld a,9         ; largest decimal carry
+  jr DDMCOUNT
+
+DDM0:
+  xor a          ; exact times10
+
+DDMCOUNT:
+  ld c,a         ; save decimal digit
+  ld a,(DPARAM)  ; span1..128 bytes
+  ld b,a
+  ld a,c
+  jp DMCOUNT
 
 DREMAIN:
   DW 0
