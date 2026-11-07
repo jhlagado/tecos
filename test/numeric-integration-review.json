@@ -136,8 +136,7 @@
     {
       "id": "numeric-review-PRINT-sign-adjacency",
       "source": "10 PRINT1-2\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "expected": "-1 \r\n"
     },
     {
       "id": "numeric-review-PRINT-variable-plus-string",
@@ -227,8 +226,10 @@
     {
       "id": "numeric-review-variable-minus-is-operator",
       "source": "10 A=3:PRINT A-1\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "expected": " 2 \r\n",
+      "expectedNumericBits": {
+        "A": 1077936128
+      }
     },
     {
       "id": "numeric-review-number-adjacent-dot",

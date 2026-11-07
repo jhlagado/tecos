@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {qualifyControlOracles} from '../tools/qualify-control-oracles.mjs';
 import {historicalPin,digest,validateControlOracles,validateNativeCorpus} from '../tools/corpus-evidence.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url)),cases=JSON.parse(read('test/cases.json')),oracles=JSON.parse(read('test/oracles-control.json')),evidence=JSON.parse(read('test/native-control-evidence.json')),compilerSha=digest(read('dist/BAZA.COM'));
-const validate=(r=evidence,o=oracles,c=cases)=>validateNativeCorpus(r,o,c,compilerSha),result=validate();assert.equal(result.qualifiedOracles,24);assert.equal(result.activeInventory,233);assert.equal(result.passed,24);assert.equal(result.blockedUnimplemented,0);
+const validate=(r=evidence,o=oracles,c=cases)=>validateNativeCorpus(r,o,c,compilerSha),result=validate();assert.equal(result.qualifiedOracles,40);assert.equal(result.activeInventory,233);assert.equal(result.passed,40);assert.equal(result.blockedUnimplemented,0);
 let controls=0;function reject(change){const r=structuredClone(evidence);change(r);assert.throws(()=>validate(r));controls++;}const passed=r=>r.rows.find(x=>x.corpusCaseId&&!x.blockedUnimplemented);
 reject(r=>passed(r).compiler.entries=0);
 reject(r=>passed(r).compiler.loadedImageSha256='host-compiler');
@@ -32,6 +32,6 @@ reject(r=>r.pins.romSha256='BDOS-stub');
 const historicalRows=oracles.rows.map(q=>{const c=cases.find(c=>c.id===q.id);return {id:c.id,source:c.source,expected:c.assert,match:true,exitCode:0,stdoutHex:q.referenceStdoutHex};});
 const historicalInputs={reference:historicalPin.repository,commit:historicalPin.commit,executableSha256:historicalPin.binarySha256};
 const qualify=rows=>qualifyControlOracles(Buffer.from(JSON.stringify(rows)),Buffer.from(JSON.stringify(historicalInputs)),cases);
-assert.equal(qualify(historicalRows).rows.length,24);
+assert.equal(qualify(historicalRows).rows.length,40);
 for(const change of [r=>r[0].exitCode=42,r=>delete r[0].exitCode,r=>r[0].timeout=true,r=>r[0].match=false,r=>r[0].source='changed']){const rows=structuredClone(historicalRows);change(rows);assert.throws(()=>qualify(rows));controls++;}
-console.log(JSON.stringify({check:'stored-native-control-corpus-evidence',qualifiedOracles:24,nativeCaseMatches:result.passed,blockedCases:result.blockedUnimplemented,negativeControls:controls,newNativeExecutions:0,scope:'Validates retained attested execution; npm test does not run emulator'}));
+console.log(JSON.stringify({check:'stored-native-control-corpus-evidence',qualifiedOracles:40,nativeCaseMatches:result.passed,blockedCases:result.blockedUnimplemented,negativeControls:controls,newNativeExecutions:0,scope:'Validates retained attested execution; npm test does not run emulator'}));

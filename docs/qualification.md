@@ -1,6 +1,6 @@
 # Qualification and implementation boundary
 
-Current execution overlay:24/233active formal cases pass natively; see
+Current execution overlay:40/233 active formal cases pass natively; see
 [corpus-evidence.md](corpus-evidence.md) and [native-numeric.md](native-numeric.md).
 Historical BZ1 proposal and baseline observations below retain their original scope.
 

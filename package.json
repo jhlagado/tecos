@@ -8,7 +8,7 @@
   "scripts": {
     "check": "node tools/check-spec.mjs",
     "model": "node tools/model.mjs",
-    "test": "node test/spec.test.mjs && node test/numeric-model.test.mjs && node test/numeric-contract.test.mjs && node test/template-provenance.test.mjs && node test/corpus-evidence.test.mjs && node test/numeric-binding.test.mjs && node test/numeric-provenance.test.mjs && node test/numeric-artifact.test.mjs && node test/arithmetic-binding.test.mjs",
+    "test": "node test/spec.test.mjs && node test/numeric-model.test.mjs && node test/numeric-contract.test.mjs && node test/template-provenance.test.mjs && node test/corpus-evidence.test.mjs && node test/numeric-binding.test.mjs && node test/numeric-provenance.test.mjs && node test/numeric-artifact.test.mjs && node test/arithmetic-binding.test.mjs && node test/expression-artifact.test.mjs",
     "model:numerics": "node tools/numeric-model.mjs",
     "study:f32": "node tools/f32-study.mjs",
     "model:formats": "node tools/basic-number-formats.mjs",

@@ -43,9 +43,10 @@ ENTRYSET:
   jr ENTDONE
 
 ENTNUM:
-  ld a,(MODNUM)  ; selected numeric
-                 ; output
-  or a
+  ld a,(MODNUM)  ; display or expression
+  ld b,a
+  ld a,(MODMATH)
+  or b           ; any numeric prefix
   jr z,ENTDONE
   ld hl,(NOUTAPP)
 

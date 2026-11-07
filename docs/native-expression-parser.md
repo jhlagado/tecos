@@ -1,5 +1,8 @@
 # Native iterative expression parser component
 
+Current integration supersedes the unlinked status and compiler/coverage figures
+in this historical component record; see [native expressions](native-expressions.md).
+
 `src/expr.asm` is a native bounded parser with lowering callbacks. It is qualified separately before compiler integration. It does not interpret a program, execute arithmetic, allocate operands or construct an AST. It has561 code bytes and267 workspace bytes, including a256-byte explicit operator array and11 state bytes. The fixture observed12 CPU stack bytes including callbacks; real compiler callbacks require fresh call-chain qualification. The source/stack/code/workspace must be disjoint, nonwrapping and below the applicable memory ceiling. The parser is nonreentrant.
 
 Entry `XPPARSE`: HL points to an owned token span, B gives0–255 bytes. A0 means success, A1 syntax, A3 capacity/callback-contract breach; nonzero callback statuses propagate. On return HL/B identify the unconsumed parser tail and C the peak logical value count. Callback failure retains the primary's entry cursor; a successful callback tail is adopted only after count/progress/pointer checks. Main registers/flags are scratch; parser and fixture callbacks leave IX/IY/alternates intact. A production callback must uphold the stated preservation contract.

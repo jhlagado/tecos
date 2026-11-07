@@ -1,6 +1,6 @@
-; Numeric literal/scalar lowering and
-; selective formatter prefix emission.
-; Expression operators remain pending.
+; Numeric literal/scalar fast paths and
+; selected expression/display prefixes.
+; General typed expressions stay open.
 
 ; Bind selected output addresses before
 ; emitting each prefix. Control keeps
@@ -10,12 +10,23 @@
 
 NLAYOUT:
   ld a,(MODNUM)  ; display dependency
-  or a           ; establish test/borrow
+  ld b,a
+
+; expression dependency
+
+; selected numeric groups
+
+  ld a,(MODMATH)
+  or b           ; merged dependency
+                 ; flags
   ret z
-  ld hl,GOAPP    ; transfer/error
-                 ; selected
+  ld hl,GOAPP    ; shared diagnostic
+                 ; core
+
+; selected control group
+
   ld a,(MODCTRL)
-  or a           ; establish test/borrow
+  or a
   jr z,NLBASE
 
 ; preserve control entry
@@ -25,113 +36,117 @@ NLAYOUT:
 NLBASE:
   ld (NOUTERR),hl
   ld de,11+NIQLEN
-  add hl,de      ; fatal helper and text
+  call MADD      ; checked prefix extent
+  ld a,(MODNUM)
+  or a
+  jp z,MLAYOUT   ; omit display group
   ld (NOUTWID),hl
   ld de,147      ; shared wide helpers
-  add hl,de
+  call MADD      ; checked layout extent
   ld (NOUTFMT),hl
-  ld de,769      ; formatter
+  ld de,769      ; display
                  ; code/constants
-  add hl,de
+  call MADD      ; checked layout extent
   ld (NOUTWRK),hl
-  ld de,128      ; canonical runtime
-                 ; work
-  add hl,de
-  jp c,CAPACITY
-  ld (NOUTAPP),hl
-  ret
+  ld de,128      ; private display work
+  call MADD      ; checked layout extent
+  jp MLAYOUT     ; optional math/slots
 
-; Emit the selected numeric prefix.
-; Only wide/formatter/128zero work are
-; included. Resident decimal work and
-; checkpoint state are never copied.
-; EMIT owns counting/checked file IO.
-; Main regs/flags scratch.
+; Emit selected display/expression
+; prefix through the checked writer.
+; Source arithmetic/parser work is never
+; copied into the generated image.
+; Main registers/flags scratch.
 
 NUMPREF:
   ld a,(MODNUM)
-  or a           ; no numeric output
+  ld b,a
+
+; selected math groups
+
+; selected numeric groups
+
+  ld a,(MODMATH)
+  or b           ; merged dependency
+                 ; flags
   ret z
+
+; selected control group
+
   ld a,(MODCTRL)
-  or a           ; establish test/borrow
+  or a
   jr z,NPERROR
   ld a,$C3       ; control app
                  ; trampoline
   call EMIT
   ld de,(NOUTAPP)
-  call WORDOUT   ; fixed two-byte
-                 ; operand
+  call WORDOUT
 
 NPERROR:
-  ld a,$2A       ; LD HL,(runtime line)
-  call EMIT
-  ld de,RT_CTX
-  call WORDOUT   ; fixed two-byte
-                 ; operand
-  ld a,$11       ; LD DE,error prefix
-  call EMIT
-  ld hl,(NOUTERR)
-  ld de,11       ; native error body
-                 ; size
-  add hl,de
-  ex de,hl
-  call WORDOUT   ; fixed two-byte
-                 ; operand
-  ld a,$06       ; LD B,prefix length
-  call EMIT
-  ld a,NIQLEN
-  call EMIT
-  ld a,$C3       ; JP terminal
-                 ; diagnostic
-  call EMIT
-  ld de,GORAIS   ; terminal error helper
-  call WORDOUT   ; fixed two-byte
-                 ; operand
-  ld hl,NIQMSG
-  ld b,NIQLEN    ; immutable message
-                 ; bytes
-
-NPIQTEXT:
-  ld a,(hl)      ; next immutable byte
-  call EMIT
-  inc hl
-  djnz NPIQTEXT
+  ld hl,NIQMSG   ; live source-line hook
+  ld b,NIQLEN
+  ld a,$2A       ; LD HL,(current line)
+  ld de,RT_CTX   ; source-context line
+                 ; word
+  call NGENHED
+  ld a,(MODNUM)
+  or a
+  jp z,MPREF     ; omit formatter/work
   ld hl,(NOUTFMT)
   ld de,NFBASE   ; resident formatter
                  ; base
   or a           ; establish test/borrow
   sbc hl,de      ; formatter self delta
+
+; current class0 delta
+
   ld (NDELTAS),hl
   ld hl,(NOUTWID)
   ld de,NWBASE   ; resident helper base
   or a           ; establish test/borrow
   sbc hl,de      ; shared wide delta
+
+; current class1 delta
+
   ld (NDELTAS+2),hl
   ld (NWDELTA),hl
   ld hl,(NOUTWRK)
   ld de,NUMWORK  ; resident private work
   or a           ; establish test/borrow
   sbc hl,de      ; private work delta
+
+; current class2 delta
+
   ld (NDELTAS+4),hl
+
+; actual quantity hook
+
   ld hl,(NOUTERR)
   ld de,TRAP_IQ  ; resident fatal hook
   or a           ; establish test/borrow
   sbc hl,de      ; runtime fatal binding
+
+; current class3 delta
+
   ld (NDELTAS+6),hl
   ld hl,NWBASE   ; immutable helper
                  ; bytes
   ld bc,147
   ld ix,NW_FIX
   ld iy,NWDELTA
-  call NMSTREAM
+  call NMSTREAM  ; bind only selected
+                 ; bytes
   ld hl,NFBASE   ; immutable display
                  ; code
   ld bc,769
   ld ix,NF_FIX
-  ld iy,NDELTAS
-  call NMSTREAM
+  ld iy,NDELTAS  ; admitted class
+                 ; directory
+  call NMSTREAM  ; bind only selected
+                 ; bytes
   ld bc,128      ; no compiler data leak
-  jp NMZERO
+  call NMZERO
+  jp MPREF
 
 ; Adapt EMIT's main-register promise to
 ; the binder callback ABI. BDOS may
@@ -145,26 +160,29 @@ NM_BYTE:
   push ix        ; live fixup cursor
   push iy        ; live class directory
   exx            ; caller alternate bank
-  push bc
-  push de
-  push hl
-  exx
+  push bc        ; save alternate BC
+  push de        ; save alternate DE
+  push hl        ; save source or
+                 ; alternate
+  exx            ; switch alternate bank
   ex af,af'      ; retain original byte
   push af        ; caller alternate
                  ; flags
-  ex af,af'
+  ex af,af'      ; switch alternate AF
   call EMIT      ; may flush via real
                  ; BDOS
-  ex af,af'
-  pop af
+  ex af,af'      ; switch alternate AF
+  pop af         ; restore alternate AF
   ex af,af'      ; restore original byte
-  exx
+  exx            ; switch alternate bank
   pop hl         ; restore saved HL
   pop de         ; restore alternate DE
   pop bc         ; restore alternate BC
-  exx
-  pop iy
-  pop ix
+  exx            ; switch alternate bank
+  pop iy         ; restore callback
+                 ; index
+  pop ix         ; restore callback
+                 ; index
   ret
 
 ; Parse a signed numeric literal only.
@@ -172,8 +190,8 @@ NM_BYTE:
 ; after a numeric primary is proven.
 ; A0=value,1=overflow,2=notliteral;
 ; HL is exact tail, or original on A2.
-; Nonliteral unary forms stay pending;
-; no invented type errors are emitted.
+; Other primaries return A2 untouched;
+; the caller routes their expressions.
 ; Main regs/flags scratch; no IO.
 
 NGETLIT:
@@ -201,14 +219,14 @@ NGPLUS:
 
 NGCOUNT:
   push hl        ; count transient body
-  ld b,0
+  ld b,0         ; empty token count
 
 NGCLOOP:
   ld a,(hl)      ; next immutable byte
   or a           ; owned zero terminator
   jr z,NGCONV
   inc hl
-  inc b
+  inc b          ; one more source byte
   jr NGCLOOP
 
 NGCONV:
@@ -216,10 +234,6 @@ NGCONV:
   call NLPARSE   ; exact shared kernel
   cp 2           ; not a numeric literal
   jr nz,NGVALUE
-  ld a,(NUNARY)
-  or a           ; establish test/borrow
-  jp nz,SLICE    ; no sign/string
-                 ; shortcut
   pop hl         ; restore saved HL
   ld a,2
   ret
@@ -252,20 +266,34 @@ NGVALUE:
 ; Compile a PRINT primary at source HL.
 ; Numeric literals use f32 data; other
 ; supported primaries go to scalar
-; dispatch. No binary operator accepted
-; as an adjacent PRINT item here.
+; dispatch. Operator tails use bounded
+; numeric expression lowering.
 ; Main regs/flags scratch.
 
 NPRINT:
+  ld (XPSOURCE),hl
   call NGETLIT
   cp 2           ; not a numeric literal
-  jp z,VPRINT
+  jp z,NPNAME
   or a           ; establish test/borrow
   jp nz,NOVFLOW
+  call XPHASOP
+  jp nz,EXPRPNT
   push hl        ; exact source boundary
   call NGENLIT
   pop hl         ; restore saved HL
   jp PRINTEND
+
+NPNAME:
+  ld a,(NUNARY)  ; nonliteral sign
+                 ; prefix
+  or a           ; nonliteral sign
+                 ; prefix
+  jp nz,EXPRPNT
+  ld a,(hl)      ; owned source byte
+  cp '('
+  jp z,EXPRPNT
+  jp VPRINT
 
 ; Emit numeric scalar display at DE.
 ; Preserve source HL while generating
@@ -273,7 +301,8 @@ NPRINT:
 ; Main AF/BC/DE change; no allocation.
 
 NPRINTC:
-  push hl
+  push hl        ; save source or
+                 ; alternate
   call NGENDISP
   pop hl         ; restore saved HL
   jp PRINTEND
@@ -332,7 +361,8 @@ NGENLIT:
                  ; address
   ld de,19       ; inline value after
                  ; code
-  add hl,de
+  add hl,de      ; finish five-byte
+                 ; offset
   jp c,CAPACITY
   ld (NVALADR),hl
   ex de,hl       ; inline value pointer
@@ -342,7 +372,8 @@ NGENLIT:
   call EMIT
   ld hl,(NVALADR)
   ld de,4        ; one stored f32 value
-  add hl,de
+  add hl,de      ; finish five-byte
+                 ; offset
   jp c,CAPACITY
   ex de,hl
   call WORDOUT   ; fixed two-byte
@@ -365,8 +396,31 @@ NGLBYTES:
 ; Main regs/flags scratch; no heap.
 
 NGENERR:
+  ld a,$21       ; LD HL,immediate line
+  ld de,(NUMBER)
+
+; HL text/B count, A line-load opcode,
+; DE its operand. Both entry forms emit
+; eleven code bytes plus text. Main
+; registers/flags scratch, no heap.
+
+NGENHED:
+
+; line load instruction
+
+  ld (NERRCOD),a
+
+; line load operand
+
+  ld (NERRLIN),de
+
+; immutable error text
+
   ld (NERRTXT),hl
   ld a,b
+
+; counted error text
+
   ld (NERRLEN),a
   ld a,1
   ld (MODGO),a   ; common error
@@ -375,12 +429,16 @@ NGENERR:
                  ; address
   ld de,11       ; native error body
                  ; size
-  add hl,de
+  add hl,de      ; finish five-byte
+                 ; offset
   jp c,CAPACITY
   ld (NERRADR),hl
-  ld a,$21       ; LD HL,BASIC line
+
+; direct or live line
+
+  ld a,(NERRCOD)
   call EMIT
-  ld de,(NUMBER)
+  ld de,(NERRLIN)
   call WORDOUT   ; fixed two-byte
                  ; operand
   ld a,$11       ; LD DE,error text
@@ -425,7 +483,8 @@ NOVFLOW:
 ; storage mutation precedes this fault.
 
 NTYPE:
-  push hl
+  push hl        ; save source or
+                 ; alternate
   ld hl,NTYMSG
   ld b,NTYLEN
   call NGENERR
@@ -437,7 +496,8 @@ NTYPE:
 ; Preserve source HL; main AF/DE change.
 
 NGENVAL:
-  push hl
+  push hl        ; save source or
+                 ; alternate
   ld a,$21       ; LD HL,value low word
   call EMIT
   ld de,(NLVALUE)
@@ -473,9 +533,13 @@ NGENVAL:
 ; Preserve source HL; main AF/DE change.
 
 NCOPYVAL:
-  push hl
+  push hl        ; save source or
+                 ; alternate
   ld a,$2A       ; LD HL,(source low)
   call EMIT
+
+; bound scalar address
+
   ld de,(SRCCELL)
   call WORDOUT   ; fixed two-byte
                  ; operand
@@ -486,6 +550,9 @@ NCOPYVAL:
                  ; operand
   ld a,$2A       ; LD HL,(source high)
   call EMIT
+
+; bound scalar address
+
   ld de,(SRCCELL)
   inc de         ; advance stored-word
                  ; ptr

@@ -36,9 +36,9 @@ QLEND:
   ret
 
 ; Parse LET or assignment at name HL.
-; Only scalar strings and literal/name
-; RHS are supported here. Other forms
-; refuse the incomplete slice. Source
+; Simple scalar paths remain compact.
+; Numeric operators use image slots;
+; other forms refuse the slice. Source
 ; context is already recorded. Resolve
 ; target first; preserve it across RHS.
 ; Main registers change, no allocation.
@@ -64,6 +64,10 @@ TRYLET:
   ld (TARGCELL),de
   inc hl         ; past equals token
   call SPACES
+
+; original expression source
+
+  ld (XPSOURCE),hl
   cp 34          ; string literal RHS
   jr z,VASSLIT
   call NGETLIT   ; numeric literal/unary
@@ -71,6 +75,9 @@ TRYLET:
   jr z,VASSNAME
   or a           ; kind/status boundary
   jp nz,NOVFLOW
+  call XPHASOP   ; preserve full
+                 ; precedence
+  jp nz,EXPRLET
   call VBOUND    ; complete simple RHS
   ld a,(TARGTYPE)
   or a           ; kind/status boundary
@@ -80,11 +87,19 @@ TRYLET:
                  ; scan
 
 VASSNAME:
+  ld a,(NUNARY)  ; deferred sign prefix
+  or a
+  jp nz,EXPRLET
+  ld a,(hl)
+  cp '('         ; grouped numeric RHS
+  jp z,EXPRLET
   call NAMEKEY   ; scalar RHS only
   jp c,SLICE
   ld (RHSTYPE),a
   call VCELL     ; bind scalar source
   ld (SRCCELL),de
+  call XPHASOP   ; numeric operator tail
+  jp nz,EXPRLET
   call VBOUND    ; complete simple RHS
   ld a,(RHSTYPE)
   ld c,a         ; RHS value kind
@@ -144,6 +159,8 @@ VPRINT:
   jp c,SLICE
   ld (RHSTYPE),a
   call VCELL     ; resolve scalar cell
+  call XPHASOP   ; complete expression
+  jp nz,EXPRPNT
   ld a,(RHSTYPE)
   or a           ; kind/status boundary
   jp z,NPRINTC

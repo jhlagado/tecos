@@ -1,5 +1,8 @@
 # Native arithmetic stream binding
 
+Current integration supersedes the unlinked status and compiler/coverage figures
+in this historical component record; see [native expressions](native-expressions.md).
+
 `tools/qualify-arithmetic-binding.mjs` executes `NMSTREAM` to bind the qualified arithmetic groups into owned RAM, verifies every emitted byte against independently native-assembled profiles, and invokes the emitted helpers under pinned TEC-OS. The fixture is `test/programs/arbrun.asm`. Host tools supply operands/layout, stage canonical native-TAS module bytes and observe results; they do not patch the emitted code or execute the numerical operation on behalf of the target.
 
 Profiles are binary-only (755 code+24 zero scratch), unary-only (99 code/no scratch), and combined (820 code+24 zero scratch). The source modules remain immutable. Layout and all class deltas are computed by native code, including independent quantity/division/overflow hook bindings. Actual emitted entry selection is observed. Three output origins (0303h,4000h,8007h) include positive/negative deltas and non-page alignment. Two hook sets and dirty canonical-source scratch patterns exercise separation from compiler-style resident work.

@@ -312,6 +312,7 @@
     "TRAP_IQ"
   ],
   "src/numbody.asm": [
+    "TRAP_DIV",
     "TRAP_IQ",
     "TRAP_FOV"
   ],
@@ -329,7 +330,8 @@
     "NTYPE",
     "NGENVAL",
     "NCOPYVAL",
-    "NISST"
+    "NISST",
+    "NGENHED"
   ],
   "src/runtime/f32/f32una.asm": [
     "F32UNA"
@@ -368,5 +370,29 @@
     "QBDIFF",
     "NM_BYTE",
     "QB_IQ"
+  ],
+  "src/mathbody.asm": [],
+  "src/mathout.asm": [
+    "MLAYOUT",
+    "MADD",
+    "MSLOTLEN",
+    "MPREF",
+    "MDLOAD",
+    "MDCORE",
+    "MDQTY",
+    "MDIFF"
+  ],
+  "src/exprcomp.asm": [
+    "XPSELECT",
+    "XPHASOP",
+    "XPRUN",
+    "EXPRPNT",
+    "EXPRLET",
+    "XPATOM",
+    "XPREDUCE",
+    "XPSLOT",
+    "XPPUBL",
+    "XPSETTOP",
+    "XPEMPTY"
   ]
 }

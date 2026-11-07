@@ -1,0 +1,557 @@
+; Numeric expression lowering. Values
+; occupy five-byte tagged image slots;
+; no BASIC operand lives on CPU stack.
+; General typed/string expressions stay
+; pending their historical checkpoints.
+
+; A=required math flags. Inventory in
+; pass1; later scans must already have
+; every requested dependency. Main regs
+; scratch. No runtime/source execution.
+
+XPSELECT:
+  ld b,a         ; requested
+                 ; dependencies
+
+; selected math groups
+
+; selected numeric groups
+
+  ld a,(MODMATH)
+  ld c,a
+  or b           ; merged dependency
+                 ; flags
+  cp c           ; compare frozen
+                 ; inventory
+  ret z
+  ld c,a         ; enlarged dependency
+                 ; set
+  ld a,(PASS)    ; current compiler scan
+  cp 1
+  jp nz,CHANGED  ; reject late
+                 ; dependencies
+  ld a,c
+
+; freeze selected math
+
+  ld (MODMATH),a
+  ret
+
+; Test source tail HL for a binary
+; operator. Skip whitespace. Return NZ
+; only for AA..B3; AF/HL change.
+
+XPHASOP:
+  call SPACES
+  cp $AA         ; first binary
+                 ; operation
+  jr c,XPNOOP
+  cp $B4         ; after relation tokens
+  jr nc,XPNOOP
+  ld a,1         ; binary expression
+                 ; tail
+  or a
+  ret
+
+XPNOOP:
+  xor a          ; legacy simple primary
+  ret
+
+; Compile expression at XPSOURCE.
+; Return parser Astatus/HL tail and DE
+; slot0 payload. Status4 is deferred
+; literal overflow. Freeze peak during
+; pass1.
+; Main regs scratch; callbacks preserve
+; index/alternate banks around real IO.
+
+XPRUN:
+
+; complete expression source
+
+  ld hl,(XPSOURCE)
+  push hl        ; count bounded token
+                 ; tail
+  ld b,0         ; empty token count
+
+XPCOUNTL:
+  ld a,(hl)      ; owned source byte
+  or a
+  jr z,XPSTART
+  inc hl
+  inc b          ; one more source byte
+  jr XPCOUNTL
+
+XPSTART:
+  pop hl         ; restore source or
+                 ; altHL
+  push bc        ; retain parser length
+  push hl        ; retain source start
+  ld a,4         ; common expression
+                 ; group
+  call XPSELECT
+  ld a,1
+  ld (MODGO),a   ; deferred
+                 ; syntax/errors
+  call XPEMPTY   ; publish empty arena
+  pop hl         ; restore source or
+                 ; altHL
+  pop bc         ; restore counter or
+                 ; altBC
+  call XPPARSE   ; iterative native
+                 ; parser
+
+; retain parser status
+
+  ld (XPCALLST),a
+
+; retain exact source tail
+
+  ld (XPTAIL),hl
+  ld a,b
+  ld (XPREST),a  ; remaining token bytes
+
+; frozen maximum depth
+
+  ld a,(XPMAXALL)
+  cp c           ; peak already
+                 ; reserved?
+  jr nc,XPRREADY
+  ld a,(PASS)    ; current compiler scan
+  cp 1
+  jp nz,CHANGED  ; reject late
+                 ; dependencies
+  ld a,c
+
+; freeze maximum depth
+
+  ld (XPMAXALL),a
+
+XPRREADY:
+
+; owned evaluation base
+
+  ld hl,(NOUTEVL)
+  inc hl         ; first slot payload
+  ex de,hl
+
+; exact source tail
+
+  ld hl,(XPTAIL)
+  ld a,(XPREST)  ; remaining token bytes
+  ld b,a
+
+; parser completion status
+
+  ld a,(XPCALLST)
+  ret
+
+; Enter by JP from PRINT dispatch.
+; Successful value is displayed before
+; clearing live roots. Faults preserve
+; previously emitted expression effects.
+; Main regs scratch; no compiler frame
+; remains when jumping to SCAN/errors.
+
+EXPRPNT:
+  call XPRUN     ; compile numeric
+                 ; expression
+  cp 4
+  jp z,NOVFLOW   ; literal overflow wins
+  cp 1
+  jp z,DEFSYNT   ; emit deferred syntax
+  cp 3
+  jp z,CAPACITY  ; bounded parser
+                 ; failure
+  or a
+  jp nz,SLICE    ; unimplemented
+                 ; expression
+  push hl        ; original expression
+                 ; tail
+  call NGENDISP
+  call XPEMPTY
+  pop hl         ; restore source or
+                 ; altHL
+  jp PRINTEND
+
+; Enter by JP after target resolution.
+; Keep target identity across expression
+; callbacks. Do not mutate it on faults.
+; Main regs scratch; no CPU operands.
+
+EXPRLET:
+  ld hl,(TARGCELL)
+
+; preserve resolved target
+
+  ld (XPTARGET),hl
+  call XPRUN     ; compile numeric
+                 ; expression
+  cp 4
+  jp z,NOVFLOW   ; literal overflow wins
+  cp 1
+  jp z,DEFSYNT   ; emit deferred syntax
+  cp 3
+  jp z,CAPACITY  ; bounded parser
+                 ; failure
+  or a
+  jp nz,SLICE    ; unimplemented
+                 ; expression
+
+; owned scalar/value source
+
+  ld (SRCCELL),de
+  call VBOUND    ; complete supported
+                 ; RHS
+
+; resolved target kind
+
+  ld a,(TARGTYPE)
+  or a
+  jp nz,NTYPE    ; evaluated numeric
+                 ; value
+  push hl        ; save source or
+                 ; alternate
+
+; original resolved target
+
+  ld hl,(XPTARGET)
+
+; restore assignment target
+
+  ld (TARGCELL),hl
+  pop hl         ; restore source or
+                 ; altHL
+  call NCOPYVAL  ; canonical internal
+                 ; slot
+  push hl        ; save source or
+                 ; alternate
+  call XPEMPTY
+  pop hl         ; restore source or
+                 ; altHL
+  jp NEXTSTMT
+
+; Primary callback HL/B source. Save
+; index/alternate banks because EMIT
+; can call real BDOS at any byte.
+; Successful tail exactly matches B.
+
+XPATOM:
+  push ix        ; public callback ABI
+  push iy        ; save callback index
+  exx            ; switch alternate bank
+  push bc        ; save alternate BC
+  push de        ; save alternate DE
+  push hl        ; save source or
+                 ; alternate
+  exx            ; switch alternate bank
+  ex af,af'      ; switch alternate AF
+  push af        ; save alternate AF
+  ex af,af'      ; switch alternate AF
+  call NLPARSE   ; exact shared decimal
+  cp 1
+  jp z,XPATOMOV
+  cp 2
+  jr z,XPANAME
+
+; retain exact source tail
+
+  ld (XPTAIL),hl
+  ld a,b
+  ld (XPREST),a  ; remaining token bytes
+
+; logical live value count
+
+  ld a,(XPDEPTH)
+  call XPSLOT
+
+; result payload address
+
+  ld (XPVALADR),de
+
+; owned literal destination
+
+  ld (TARGCELL),de
+  call NGENVAL   ; four canonical bytes
+  call XPPUBL
+  jr XPATOMOK
+
+XPANAME:
+  call NAMEKEY   ; scalar numeric
+                 ; primary
+  jp c,XPAUNSUP
+  or a
+  jp nz,XPAUNSUP
+  call VCELL     ; exact canonical
+                 ; symbol
+
+; owned scalar/value source
+
+  ld (SRCCELL),de
+
+; retain exact source tail
+
+  ld (XPTAIL),hl
+  ld de,(XPINPUT)
+  or a
+  sbc hl,de      ; consumed name bytes
+  ld a,h
+  or a
+  jp nz,CAPACITY
+  ld c,l         ; consumed source bytes
+  ld a,(XPLEFT)  ; original remaining
+                 ; count
+  sub c          ; remaining primary
+                 ; tail
+  jp c,CAPACITY
+  ld (XPREST),a  ; remaining token bytes
+
+; logical live value count
+
+  ld a,(XPDEPTH)
+  call XPSLOT
+
+; result payload address
+
+  ld (XPVALADR),de
+  ld a,$21       ; LD HL,source scalar
+  call EMIT
+
+; bound scalar address
+
+  ld de,(SRCCELL)
+  call WORDOUT
+  ld a,$CD       ; CALL checked loader
+  call EMIT
+
+; bound checked loader
+
+  ld de,(NOUTLOAD)
+  call WORDOUT
+  ld a,$22       ; LD (payload),HL
+  call EMIT
+
+; owned result payload
+
+  ld de,(XPVALADR)
+  call WORDOUT
+  ld a,$EB       ; EX DE,HL, high word
+  call EMIT
+  ld a,$22
+  call EMIT
+  inc de
+  inc de         ; payload high word
+  call WORDOUT
+  call XPPUBL
+
+XPATOMOK:
+
+; exact source tail
+
+  ld hl,(XPTAIL)
+  ld a,(XPREST)  ; remaining token bytes
+  ld b,a
+  xor a
+  jp XPCBRET
+
+XPATOMOV:
+  ld a,4         ; deferred literal
+                 ; fault
+  jp XPCBRET
+
+XPAUNSUP:
+  ld a,2         ; no invented
+                 ; string/type
+  jp XPCBRET
+
+; A=parser operator, depth already
+; updated. Emit only qualified basic
+; arithmetic and negate. Others remain
+; honest slice refusals. Preserve public
+; index/alternate banks across writer.
+
+XPREDUCE:
+  ld (XPGOP),a   ; pending parser
+                 ; operator
+  push ix        ; save callback index
+  push iy        ; save callback index
+  exx            ; switch alternate bank
+  push bc        ; save alternate BC
+  push de        ; save alternate DE
+  push hl        ; save source or
+                 ; alternate
+  exx            ; switch alternate bank
+  ex af,af'      ; switch alternate AF
+  push af        ; save alternate AF
+  ex af,af'      ; switch alternate AF
+  cp $D0         ; unary negate token
+  jr z,XPRNEG
+  cp $AA         ; first binary
+                 ; operation
+  jp c,XPAUNSUP
+  cp $AE         ; power remains
+                 ; unqualified
+  jp nc,XPAUNSUP
+  ld a,1         ; binary core
+                 ; dependency
+  call XPSELECT
+
+; logical live value count
+
+  ld a,(XPDEPTH)
+  call XPSLOT    ; right value survives
+
+; rooted RHS payload
+
+  ld (XPRIGHT),de
+
+; logical live value count
+
+  ld a,(XPDEPTH)
+  dec a
+  call XPSLOT
+
+; result payload address
+
+  ld (XPVALADR),de
+  ld a,$21       ; LD HL,left/result
+  call EMIT
+  call WORDOUT
+  ld a,$11       ; LD DE,right
+  call EMIT
+
+; owned RHS payload
+
+  ld de,(XPRIGHT)
+  call WORDOUT
+  ld a,$3E       ; LD A,operation0..3
+  call EMIT
+  ld a,(XPGOP)   ; selected parser
+                 ; operator
+  sub $AA
+  call EMIT
+  ld a,$CD       ; CALL standalone
+                 ; helper
+  call EMIT
+
+; bound binary helper
+
+  ld de,(NOUTBIN)
+  call WORDOUT
+  call XPSETTOP  ; release only RHS root
+  xor a
+  jr XPCBRET
+
+XPRNEG:
+  ld a,2         ; unary dependency
+  call XPSELECT
+
+; logical live value count
+
+  ld a,(XPDEPTH)
+  dec a
+  call XPSLOT
+  ld a,$21       ; LD HL,live payload
+  call EMIT
+  call WORDOUT
+  ld a,175       ; XOR A, negate id0
+  call EMIT
+  ld a,$CD
+  call EMIT
+
+; bound unary helper
+
+  ld de,(NOUTUNA)
+  call WORDOUT
+  xor a          ; unchanged live depth
+
+XPCBRET:
+  ex af,af'      ; retain main result A
+  pop af         ; restore alternate AF
+  ex af,af'      ; switch alternate AF
+  exx            ; switch alternate bank
+  pop hl         ; restore source or
+                 ; altHL
+  pop de         ; restore alternate DE
+  pop bc         ; restore counter or
+                 ; altBC
+  exx            ; switch alternate bank
+  pop iy         ; restore callback
+                 ; index
+  pop ix         ; restore callback
+                 ; index
+  ret
+
+; A=zero-based live/free slot index.
+; Return DE=payload at arena+5A+1.
+; Main regs/flags scratch, no IO.
+
+XPSLOT:
+  ld l,a         ; slot index low byte
+  ld h,0         ; extend unsigned index
+  ld e,l         ; retain unscaled index
+  ld d,h         ; retain index high
+                 ; byte
+  add hl,hl      ; scale slot index
+  add hl,hl      ; scale slot index
+  add hl,de      ; finish five-byte
+                 ; offset
+
+; static runtime slot base
+
+  ld de,(NOUTEVL)
+  call MADD      ; checked layout extent
+  inc hl         ; payload follows tag
+  ex de,hl
+  ret
+
+; Publish a complete numeric primary.
+; Four payload bytes precede tag0 and
+; only then evalTop=first free slot.
+; Main regs scratch; no runtime GC yet.
+
+XPPUBL:
+  ld a,175       ; XOR A, numeric tag0
+  call EMIT
+  ld a,$32       ; LD (tag),A
+  call EMIT
+
+; owned result payload
+
+  ld de,(XPVALADR)
+  dec de
+  call WORDOUT
+
+; Grow/shrink root frontier only after
+; complete success. XPVALADR is payload
+; of the resulting last live slot.
+; Main regs scratch; no runtime spills.
+
+XPSETTOP:
+  ld hl,(XPVALADR)
+  ld de,4
+  call MADD      ; first free tagged
+                 ; slot
+  jr XPTOPCD
+
+; Empty nonrecursive evaluation arena:
+; evalTop equals its static base, never
+; a pointer into compiler memory.
+; Main regs scratch; no allocation.
+
+XPEMPTY:
+
+; owned evaluation base
+
+  ld hl,(NOUTEVL)
+
+XPTOPCD:
+  ex de,hl
+  ld a,$21       ; LD HL,first free slot
+  call EMIT
+  call WORDOUT
+  ld a,$22       ; LD
+                 ; (context.evalTop),HL
+  call EMIT
+  ld de,RT_CTX+8
+  jp WORDOUT

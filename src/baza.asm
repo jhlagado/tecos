@@ -40,6 +40,8 @@ START:
   ld (MODGO),a   ; runtime dependencies
   ld (MODCTRL),a
   ld (MODNUM),a  ; select display only
+  ld (MODMATH),a
+  ld (XPMAXALL),a
   ld a,1         ; discover line keys
   ld (PASS),a    ; scan 3 alone writes
 
@@ -128,6 +130,9 @@ NEXTPASS:
 %include "BINDING.ASM"
 %include "STRCOMP.ASM"
 %include "NUMCOMP.ASM"
+%include "MATHOUT.ASM"
+%include "EXPR.ASM"
+%include "EXPRCOMP.ASM"
 %include "LEX.ASM"
 %include "KEYWORDS.INC"
 %include "DATA.ASM"

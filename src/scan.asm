@@ -126,6 +126,13 @@ STKEY:
   jp z,TRYGO
   cp $99         ; PRINT, including ?
   jr z,PRINT
+  cp $AA         ; expression operators
+                 ; cannot start a stmt
+  jr c,STEND
+  cp $B4
+  jp c,DEFSYNT
+
+STEND:
   cp $80         ; END
   jp nz,SLICE
   call SPACES
@@ -175,6 +182,8 @@ PRINTEND:
   call SPACES
   cp ';'         ; no final newline yet
   jr z,SEMICOL
+  cp '('         ; adjacent grouped item
+  jr z,PRINT
   cp 34          ; adjacent literal item
   jr z,PRINT
   cp 'A'         ; adjacent scalar item

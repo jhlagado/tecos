@@ -19,6 +19,14 @@ NFBASE:
 %include "NUMBIND.ASM"
 %include "NUMFIX.INC"
 %include "NUMLIT.ASM"
+%include "MATHBODY.ASM"
+
+; Arithmetic source is copied, never
+; called by the compiler. A direct
+; division trap is an invariant fault.
+
+TRAP_DIV:
+  jp CHANGED     ; invariant fault
 
 ; Impossible numeric work corruption is
 ; a compiler invariant failure. This is

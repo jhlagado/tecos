@@ -1,5 +1,8 @@
 # Native unary numerical component
 
+Current integration supersedes the unlinked status and compiler/coverage figures
+in this historical component record; see [native expressions](native-expressions.md).
+
 `src/runtime/f32/f32una.asm` implements the approved finite-f32 negate, ABS and SGN primitives. A selects0/1/2 and HL addresses one owned four-byte readable/writable value. The span must be nonwrapping, below the runtime ceiling and disjoint from code and the live CPU stack. IX, IY and alternate registers survive; main registers and flags are scratch. The helper allocates nothing and has no static workspace.
 
 The existing canonical loader checks all four bytes before mutation: exponent0 becomes positive zero, exponent255 traps through nonreturning TRAP_IQ, and finite normal bits remain exact. Negation retains canonical positive zero. ABS clears only a normal finite sign. SGN returns canonical zero or exact positive/negative one. Invalid operation IDs trap before reading the operand. This helper does not fold source unary signs or impose parser precedence/type rules.

@@ -4,17 +4,17 @@ The 260 frozen definitions in `test/cases.json` remain unchanged. The approved
 portable-channel profile supersedes 27 prior-D1 fixtures, leaving 233 active
 cases. Qualification records live separately from fixture definitions.
 
-`test/oracles-control.json` qualifies 24 expected observations against the pinned
+`test/oracles-control.json` qualifies 40 expected observations against the pinned
 historical reference audit. It preserves the reference bytes and records the
-approved target error framing. The one numeric-output projection concerns the
-exact integer 2; it does not qualify general floating-point output.
+approved target error framing. Numeric-output projections concern the registered exact integer observations;
+they do not qualify general floating-point output.
 
 `test/native-control-evidence.json` retains the actual pinned-emulator run.
-All24 cases compiled natively and matched their qualified observations in
+All40 cases compiled natively and matched their qualified observations in
 fresh executions without compiler or source present. Numeric LET and TYPE
 MISMATCH (T88-positive/boundary) are now implemented; no qualified case remains
-blocked. This is24/233active cases (10.30%), not project-effort completion.
-The other209 active definitions remain unqualified. Earlier22/2 evidence remains
+blocked. This is40/233 active cases (17.17%), not project-effort completion.
+The other193 active definitions remain unqualified. Earlier22/2 evidence remains
 in repository/study history; no frozen definition or oracle was weakened.
 
 The validator checks physical source bytes, compiler identity at entry, actual
