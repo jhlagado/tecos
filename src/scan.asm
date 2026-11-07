@@ -165,7 +165,7 @@ PRINT:
   cp ')'         ; invalid primary
   jp z,DEFSYNT
   cp 34          ; literal or variable
-  jp nz,VPRINT
+  jp nz,NPRINT
   call QLIT
   push hl        ; keep source boundary
   call GENLIT
@@ -183,6 +183,14 @@ PRINTEND:
   jr c,PRINT
 
 PRINTSEP:
+  cp '.'         ; adjacent numeric item
+  jr z,PRINT
+  cp '0'         ; next digit primary
+  jr c,PRBOUND
+  cp '9'+1
+  jr c,PRINT
+
+PRBOUND:
   cp ')'         ; keep printed prefix
   jp z,DEFSYNT
   or a

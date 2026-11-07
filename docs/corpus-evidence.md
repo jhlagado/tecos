@@ -10,10 +10,12 @@ approved target error framing. The one numeric-output projection concerns the
 exact integer 2; it does not qualify general floating-point output.
 
 `test/native-control-evidence.json` retains the actual pinned-emulator run.
-Twenty-two cases compiled natively and matched their qualified observations in a
-fresh execution without compiler or source present. Two were refused as
-unimplemented: T88-positive and T88-boundary. Those refusals are blocked cases, never compatibility passes.
-This is 22/233 active inventory cases (9.44%), not an estimate of project effort.
+All24 cases compiled natively and matched their qualified observations in
+fresh executions without compiler or source present. Numeric LET and TYPE
+MISMATCH (T88-positive/boundary) are now implemented; no qualified case remains
+blocked. This is24/233active cases (10.30%), not project-effort completion.
+The other209 active definitions remain unqualified. Earlier22/2 evidence remains
+in repository/study history; no frozen definition or oracle was weakened.
 
 The validator checks physical source bytes, compiler identity at entry, actual
 BDOS reads/writes/rename, generated and loaded executable hashes, fresh-program

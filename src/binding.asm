@@ -42,7 +42,7 @@ STINIT:
   jp c,CAPACITY
   ret
 
-; Resolve string scalar DE/Akind while
+; Resolve f32/string scalar DE/Akind.
 ; preserving source cursor HL. Reject
 ; arrays and selected timer identities.
 ; Inventory only in pass1; later lookup
@@ -52,8 +52,11 @@ STINIT:
 ; Owned packet is compiler scratch.
 
 VCELL:
-  cp 2           ; scalar strings only
-  jp nz,SLICE
+  cp 1           ; integer cells pending
+  jp z,SLICE
+  cp 3
+  jp nc,CHANGED
+  ld (CVPACK+2),a
   ld a,(hl)      ; source boundary byte
   cp '('         ; arrays still pending
   jp z,SLICE
@@ -70,11 +73,6 @@ VKEYOK:
 ; canonical name bytes
 
   ld (CVPACK),de
-  ld a,2         ; string scalar kind
-
-; string kind byte
-
-  ld (CVPACK+2),a
   xor a
 
 ; scalar namespace
@@ -165,6 +163,15 @@ VCZERO:
   call EMIT
   call EMIT
   call EMIT
+  ld hl,(CVITER)
+  ld de,2        ; scalar kind field
+  add hl,de
+  ld a,(hl)
+  or a           ; f32 needs fourth zero
+  jr nz,VCNEXT
+  call EMIT
+
+VCNEXT:
 
 ; current symbol row
 

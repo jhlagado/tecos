@@ -48,8 +48,10 @@ exit1 at the expected result/error/ABI assertion is rejection evidence, not a
 passing positive run. These scoped controls do not close the registered full
 mutation gate.
 
-Exact decimal parsing now has a separate unlinked [native kernel](decimal-kernel.md).
-Seven-digit display has a separate unlinked [native formatter](formatter.md).
+Exact decimal parsing now has a separate [native kernel](decimal-kernel.md).
+Seven-digit display has a separate [native formatter](formatter.md).
 Exact floor/signed16 conversions have a separate unlinked
 [native component](integer-conversions.md). Boolean operations, expressions, mathematical functions
-and runtime library inclusion remain implementation work. The delivered compiler and formal BASIC case coverage are unchanged.
+and their runtime inclusion remain implementation work. Decimal/display integration is
+now documented in [native-numeric.md](native-numeric.md); the arithmetic adapter
+itself remains unlinked.

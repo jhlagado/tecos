@@ -314,5 +314,25 @@
     "NM_BYTE",
     "QB_IQ2",
     "TRAP_IQ"
+  ],
+  "src/numbody.asm": [
+    "TRAP_IQ",
+    "TRAP_FOV"
+  ],
+  "src/numcomp.asm": [
+    "NLAYOUT",
+    "NUMPREF",
+    "NM_BYTE",
+    "NGETLIT",
+    "NPRINT",
+    "NPRINTC",
+    "NGENDISP",
+    "NGENLIT",
+    "NGENERR",
+    "NOVFLOW",
+    "NTYPE",
+    "NGENVAL",
+    "NCOPYVAL",
+    "NISST"
   ]
 }

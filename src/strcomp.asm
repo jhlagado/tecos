@@ -19,7 +19,7 @@ QLIT:
 
 QLSCAN:
   ld a,(hl)      ; next source byte
-  or a
+  or a           ; kind/status boundary
   jr z,QLEND
   cp 34          ; closing quote
   jr z,QLCLOSE
@@ -46,35 +46,77 @@ QLEND:
 TRYLET:
   call NAMEKEY   ; canonical name/kind
   jp c,DEFSYNT
-  push af        ; keep kind across =
-  ld a,(hl)      ; next source byte
+  ld (TARGTYPE),a
+  ld a,(hl)      ; arrays dispatch
+                 ; before
+                 ; reserved scalar names
+  cp '('
+  jp z,SLICE
+  ld a,(TARGTYPE)
+  call NISST     ; read-only float
+                 ; status
+  jp z,DEFSYNT
+  ld a,(hl)
   cp $B2         ; tokenized equals
   jp nz,SLICE
-  pop af
-  call VCELL     ; resolve scalar cell
-
-; target survives RHS
-
+  ld a,(TARGTYPE)
+  call VCELL     ; resolve target first
   ld (TARGCELL),de
-  inc hl         ; past '=' token
-  call SPACES    ; selected whitespace
-  cp 34          ; literal RHS
+  inc hl         ; past equals token
+  call SPACES
+  cp 34          ; string literal RHS
   jr z,VASSLIT
-  call NAMEKEY   ; canonical name/kind
+  call NGETLIT   ; numeric literal/unary
+  cp 2
+  jr z,VASSNAME
+  or a           ; kind/status boundary
+  jp nz,NOVFLOW
+  call VBOUND    ; complete simple RHS
+  ld a,(TARGTYPE)
+  or a           ; kind/status boundary
+  jp nz,NTYPE
+  call NGENVAL   ; canonical f32 stores
+  jp NEXTSTMT    ; continue compiler
+                 ; scan
+
+VASSNAME:
+  call NAMEKEY   ; scalar RHS only
   jp c,SLICE
-  call VCELL     ; resolve scalar cell
+  ld (RHSTYPE),a
+  call VCELL     ; bind scalar source
   ld (SRCCELL),de
-  call VBOUND    ; no pending expression
-  call GENCOPY   ; copy descriptor only
-  jp NEXTSTMT
+  call VBOUND    ; complete simple RHS
+  ld a,(RHSTYPE)
+  ld c,a         ; RHS value kind
+  ld a,(TARGTYPE)
+  cp c           ; both simple values
+                 ; now
+  jp nz,NTYPE
+  or a           ; kind/status boundary
+  jr z,VASSNUM
+  call GENCOPY   ; immutable descriptor
+  jp NEXTSTMT    ; continue compiler
+                 ; scan
+
+VASSNUM:
+  call NCOPYVAL  ; canonical f32
+                 ; invariant
+  jp NEXTSTMT    ; continue compiler
+                 ; scan
 
 VASSLIT:
   call QLIT      ; count quoted bytes
-  call VBOUND    ; complete RHS boundary
-  push hl        ; source boundary
-  call GENSTORE  ; inline literal store
-  pop hl
-  jp NEXTSTMT
+  call VBOUND    ; complete simple RHS
+  ld a,(TARGTYPE)
+  cp 2
+  jp nz,NTYPE
+  push hl        ; preserve source
+                 ; cursor
+  call GENSTORE
+  pop hl         ; resume source
+                 ; boundary
+  jp NEXTSTMT    ; continue compiler
+                 ; scan
 
 ; Require current RHS ends at zero or
 ; colon after whitespace. Return source
@@ -84,7 +126,7 @@ VASSLIT:
 
 VBOUND:
   call SPACES    ; selected whitespace
-  or a
+  or a           ; kind/status boundary
   ret z
   cp ':'         ; statement delimiter
   ret z
@@ -100,7 +142,11 @@ VBOUND:
 VPRINT:
   call NAMEKEY   ; canonical name/kind
   jp c,SLICE
+  ld (RHSTYPE),a
   call VCELL     ; resolve scalar cell
+  ld a,(RHSTYPE)
+  or a           ; kind/status boundary
+  jp z,NPRINTC
   inc de         ; pointer after length
   ld a,$2A       ; LD HL,(cell+1)
   call EMIT
@@ -190,7 +236,7 @@ GENSTORE:
 
   ld de,(STRADDR)
   ld a,(LITLEN)  ; empty pointer check
-  or a
+  or a           ; kind/status boundary
   jr nz,VSTRPTR
   ld de,0        ; empty value uses ptr0
 
@@ -218,7 +264,7 @@ VSTRPTR:
   ex de,hl
   call WORDOUT
   ld a,(LITLEN)  ; literal byte count
-  or a
+  or a           ; kind/status boundary
   ret z
   ld b,a
 

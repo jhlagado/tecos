@@ -1,5 +1,9 @@
 # First native compiler size account
 
+Current native numeric compiler: **11,392 file / 11,314 logical bytes**.
+The opening table below is the pre-numeric baseline; the numeric increment and
+complete current partition are recorded at the end and in native-numeric.md.
+
 The tested native slice has7680file bytes:7632logical allocation,34development symbol-receipt bytes and14record-padding bytes. Native TAS builds the compiler twice identically. This is a measured small PRINT/scalar-string LET/END/GOTO/GOSUB/RETURN compiler,not a prediction for the finished product.
 
 | Compiler component | Measured bytes |
@@ -61,3 +65,14 @@ Deferred syntax lowering adds26instruction bytes and no mutable state.
 Compiler logical7632/file7680; no file growth because record padding shrinks.
 The shared183-byte error module is selected by these fault sites as well as
 transfers/control. Each new runtime fault uses the existing9-byte transfer.
+
+
+Native numeric integration: compiler11,314logical/11,392file bytes, up3,682/3,712.
+Instruction bytes7,280(+3,008), constants1,070(+231), workspace1,271(+443);
+925stored runtime-template and768stack bytes unchanged. Seventy debug receipt
+bytes remain outside the logical image; file padding is8bytes. The formatter
+table's21bytes are constants, not instructions (an initial candidate ledger
+misclassified them, corrected before publication). Shared numeric source and
+packed140byte metadata avoid a duplicate resident parser/formatter template.
+See native-numeric.md for output prefixes, separate compiler/program budgets,
+42byte observed compiler stack and the retained2,048line/256scalar capacity test.

@@ -3,8 +3,8 @@ import {readFileSync} from 'node:fs';
 import {qualifyControlOracles} from '../tools/qualify-control-oracles.mjs';
 import {historicalPin,digest,validateControlOracles,validateNativeCorpus} from '../tools/corpus-evidence.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url)),cases=JSON.parse(read('test/cases.json')),oracles=JSON.parse(read('test/oracles-control.json')),evidence=JSON.parse(read('test/native-control-evidence.json')),compilerSha=digest(read('dist/BAZA.COM'));
-const validate=(r=evidence,o=oracles,c=cases)=>validateNativeCorpus(r,o,c,compilerSha),result=validate();assert.equal(result.qualifiedOracles,24);assert.equal(result.activeInventory,233);assert.equal(result.passed,22);assert.equal(result.blockedUnimplemented,2);
-let controls=0;function reject(change){const r=structuredClone(evidence);change(r);assert.throws(()=>validate(r));controls++;}const passed=r=>r.rows.find(x=>x.corpusCaseId&&!x.blockedUnimplemented),blocked=r=>r.rows.find(x=>x.blockedUnimplemented);
+const validate=(r=evidence,o=oracles,c=cases)=>validateNativeCorpus(r,o,c,compilerSha),result=validate();assert.equal(result.qualifiedOracles,24);assert.equal(result.activeInventory,233);assert.equal(result.passed,24);assert.equal(result.blockedUnimplemented,0);
+let controls=0;function reject(change){const r=structuredClone(evidence);change(r);assert.throws(()=>validate(r));controls++;}const passed=r=>r.rows.find(x=>x.corpusCaseId&&!x.blockedUnimplemented);
 reject(r=>passed(r).compiler.entries=0);
 reject(r=>passed(r).compiler.loadedImageSha256='host-compiler');
 reject(r=>passed(r).compilerCalls=[]);
@@ -20,11 +20,11 @@ reject(r=>passed(r).executedSha256='substitute');
 reject(r=>passed(r).fresh.programOutput='wrong');
 reject(r=>passed(r).fresh.exitCode=9);
 reject(r=>passed(r).fresh.ownWritesOutside=[{address:0}]);
-reject(r=>blocked(r).blockedUnimplemented=false);
-reject(r=>blocked(r).outputAbsent=false);
+reject(r=>passed(r).blockedUnimplemented=true);
+reject(r=>passed(r).outputAbsent=true);
 reject(r=>{const a=r.rows.filter(x=>x.corpusCaseId);a[1].corpusCaseId=a[0].corpusCaseId;});
 reject(r=>r.rows.splice(r.rows.findIndex(x=>x.corpusCaseId),1));
-reject(r=>r.corpusQualification.passed=24);
+reject(r=>r.corpusQualification.passed=999);
 reject(r=>r.pins.romSha256='BDOS-stub');
 {const o=structuredClone(oracles);o.rows[0].target.stdoutHex='41';assert.throws(()=>validate(evidence,o));controls++;}
 {const o=structuredClone(oracles);o.rows[0].sourceSha256='changed';assert.throws(()=>validate(evidence,o));controls++;}

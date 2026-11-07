@@ -11,6 +11,7 @@
 %include "RT.INC"
 %include "GOTO.INC"
 %include "CONTROL.INC"
+%include "NUMBODY.ASM"
 
 ; Start the native compiler from the
 ; CP/M command tail. Check that its
@@ -38,6 +39,7 @@ START:
   xor a
   ld (MODGO),a   ; runtime dependencies
   ld (MODCTRL),a
+  ld (MODNUM),a  ; select display only
   ld a,1         ; discover line keys
   ld (PASS),a    ; scan 3 alone writes
 
@@ -125,6 +127,7 @@ NEXTPASS:
 %include "SYMBOLS.ASM"
 %include "BINDING.ASM"
 %include "STRCOMP.ASM"
+%include "NUMCOMP.ASM"
 %include "LEX.ASM"
 %include "KEYWORDS.INC"
 %include "DATA.ASM"

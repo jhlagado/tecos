@@ -106,3 +106,8 @@ and measured capacities. Dynamic strings/arrays/functions/GC remain open.
 Selected malformed END/assignment/PRINT forms now preserve runtime SYNTAX
 error timing and prior output; see deferred-syntax.md. This is a narrow
 historically checked extension, not general syntax recovery or expressions.
+
+
+Native numeric literals/default scalar LET/copy/PRINT are now integrated; see
+[native-numeric.md](native-numeric.md) for exact forms, remaining scope, selective
+runtime binding, file-callback ABI, resources and measured qualification.

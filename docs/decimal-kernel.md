@@ -1,5 +1,8 @@
 # Exact counted decimal conversion component
 
+Current integration: F32DEC is now used by native compiler literal conversion; runtime VAL/INPUT/READ remain pending. See [native-numeric.md](native-numeric.md).
+Isolated component sizes/results below retain their original qualification scope.
+
 The unlinked F32DEC kernel implements the approved decimal-to-f32 profile in
 1,149 native instruction bytes and exactly 400 caller-owned workspace bytes.
 The code includes 147 bytes of private wide-integer helpers. It has no dependency

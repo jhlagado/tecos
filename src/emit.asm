@@ -15,6 +15,8 @@
 ; is read or required by the output.
 
 PREFIX:
+  call NLAYOUT   ; selected numeric
+                 ; layout
 
 ; footer from size scan
 
@@ -36,12 +38,20 @@ PREFIX:
 ENTRYSET:
   ld a,(MODCTRL)
   or a           ; arena startup
-  jr z,ENTDONE
+  jr z,ENTNUM
   ld hl,CT_BOOT  ; initialize then enter
+  jr ENTDONE
+
+ENTNUM:
+  ld a,(MODNUM)  ; selected numeric
+                 ; output
+  or a
+  jr z,ENTDONE
+  ld hl,(NOUTAPP)
 
 ENTDONE:
   ld (RTDATA+RTENTRY),hl
-  ld hl,RTDATA
+  ld hl,RTDATA   ; console template
   ld bc,RTLEN    ; 16-bit template count
 
 PREFLOOP:
@@ -55,7 +65,7 @@ PREFLOOP:
   jr nz,PREFLOOP
   ld a,(MODGO)
   or a           ; omit unused helper
-  ret z
+  jp z,NUMPREF
   ld hl,GODATA   ; selected module bytes
   ld bc,GOLEN    ; module already linked
 
@@ -69,7 +79,7 @@ GOLOOP:
   jr nz,GOLOOP
   ld a,(MODCTRL)
   or a           ; control uses transfer
-  ret z
+  jp z,NUMPREF
   ld hl,CTDATA
   ld bc,CTLEN    ; boot and frame code
 
@@ -81,7 +91,7 @@ CTLOOP:
   ld a,b
   or c           ; entire module
   jr nz,CTLOOP
-  ret
+  jp NUMPREF
 
 ; Emit nine bytes recording NUMBER and
 ; STMTID before statement effects.

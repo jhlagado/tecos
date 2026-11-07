@@ -1,0 +1,827 @@
+{
+  "pins": {
+    "tecOS": "962853f499f05faf281f6cdff1deca8959f58c2b",
+    "runtime": "3e535de64aad36f6d958d45e4d27c28e33658aac",
+    "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
+    "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
+  },
+  "sourceHashes": {
+    "src/runtime/f32/decwide.asm": "e5e73879fb479ee0df1b156888eccb65c1e48fafdd997ea5c9415aad6ca5208b",
+    "src/runtime/f32/fmtstate.asm": "5f3484f7ce9f40a3c185cfc4954ca3e1dc5b718ef3dccf4008f059b344835bcd",
+    "src/runtime/f32/f32fmt.asm": "98b75085669be8d67287722129cc18bdd813d4c48a4205cdf58c6fcc5ed68839"
+  },
+  "fixupEncoding": "class2-gap6 with zero terminator and40h absolute u16/class escape",
+  "canonicalBindings": {
+    "wide": 1024,
+    "formatter": 4096,
+    "work": 24576,
+    "quantity": 112
+  },
+  "nativeBuilds": 15,
+  "groups": [
+    {
+      "name": "wide",
+      "canonicalBase": 1024,
+      "bytes": 147,
+      "sha256": "9d368f245384b5fe69f75912c513726abb8d18845635041c935a231d7b76b198",
+      "exports": {
+        "DZ128": 0,
+        "DC128": 8,
+        "DM128": 14,
+        "DMCOUNT": 16,
+        "DL128": 48,
+        "DLSPAN": 50,
+        "DR128": 68,
+        "DRSPAN": 70,
+        "DG128": 83,
+        "DGSPAN": 85,
+        "DS128": 104,
+        "DSSPAN": 106,
+        "DB128": 118
+      },
+      "classes": [
+        "wide"
+      ],
+      "fixups": [],
+      "fixupBytes": 1,
+      "validations": [
+        {
+          "bases": {
+            "wide": 1843,
+            "formatter": 5111,
+            "work": 25797,
+            "quantity": 167
+          },
+          "sha256": "9d368f245384b5fe69f75912c513726abb8d18845635041c935a231d7b76b198",
+          "fixtureSha256": "c7d70dc4e0d557e728c0c953422284ab14ab1e3d4a5ab04699f47f809e75fafa"
+        },
+        {
+          "bases": {
+            "wide": 19241,
+            "formatter": 34273,
+            "work": 41003,
+            "quantity": 179
+          },
+          "sha256": "9d368f245384b5fe69f75912c513726abb8d18845635041c935a231d7b76b198",
+          "fixtureSha256": "91e2df9c762ef550e70fb35c800bdab1f6ba98d1a607ae21ea42bfa70d1e4033"
+        },
+        {
+          "bases": {
+            "wide": 769,
+            "formatter": 2531,
+            "work": 20729,
+            "quantity": 67
+          },
+          "sha256": "9d368f245384b5fe69f75912c513726abb8d18845635041c935a231d7b76b198",
+          "fixtureSha256": "d12411f7c2630fe96ae35ab747ed6c7dea95d658734ec391f79f8f89950961b9"
+        }
+      ],
+      "canonicalBytesHex": "af0680772310fcc9018000edb0c90680e5dde14fdd6e002600295d5429291959160019dd75004cdd2310e979b7c837c93e80b70405c8e54fb7cb16230d20fae1d810f3c93e80475f1d160019b7cb1e2b10fbc93e804f06000b09eb09eb471a4f7eb9c02b1b10f7c93e8047b71a4f7e9977231310f7c9117f00190100047eb7200d2b79d6084f30010578b1c818ef87d80b18fb"
+    },
+    {
+      "name": "formatter",
+      "canonicalBase": 4096,
+      "bytes": 769,
+      "sha256": "2d5dbe19b170936ef5b47f66fdafd3866cab02f2d152f6fe9fb130a3d1a34879",
+      "exports": {
+        "F32FMT": 0,
+        "FTABLE": 748,
+        "FMTEND": 769
+      },
+      "classes": [
+        "formatter",
+        "wide",
+        "work",
+        "quantity"
+      ],
+      "fixups": [
+        {
+          "offset": 3,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 6,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 18,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 21,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 36,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 49,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 54,
+          "kind": 3,
+          "class": "quantity"
+        },
+        {
+          "offset": 62,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 66,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 77,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 82,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 85,
+          "kind": 3,
+          "class": "quantity"
+        },
+        {
+          "offset": 94,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 99,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 102,
+          "kind": 3,
+          "class": "quantity"
+        },
+        {
+          "offset": 106,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 109,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 112,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 117,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 122,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 125,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 133,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 139,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 142,
+          "kind": 3,
+          "class": "quantity"
+        },
+        {
+          "offset": 145,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 148,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 153,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 158,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 161,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 169,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 173,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 178,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 184,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 187,
+          "kind": 3,
+          "class": "quantity"
+        },
+        {
+          "offset": 190,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 194,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 197,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 200,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 205,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 212,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 215,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 221,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 224,
+          "kind": 3,
+          "class": "quantity"
+        },
+        {
+          "offset": 227,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 231,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 236,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 239,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 247,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 254,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 257,
+          "kind": 3,
+          "class": "quantity"
+        },
+        {
+          "offset": 263,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 266,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 271,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 274,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 277,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 282,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 287,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 290,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 295,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 302,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 312,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 317,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 320,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 324,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 329,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 336,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 339,
+          "kind": 3,
+          "class": "quantity"
+        },
+        {
+          "offset": 342,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 345,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 350,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 357,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 364,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 375,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 386,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 396,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 402,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 405,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 409,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 412,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 415,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 418,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 421,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 426,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 429,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 432,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 440,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 444,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 447,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 450,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 455,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 460,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 463,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 468,
+          "kind": 1,
+          "class": "wide"
+        },
+        {
+          "offset": 471,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 475,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 480,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 485,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 490,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 493,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 497,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 502,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 516,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 522,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 525,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 530,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 535,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 539,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 543,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 546,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 556,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 559,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 572,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 576,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 588,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 596,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 601,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 612,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 615,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 624,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 627,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 631,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 635,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 641,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 644,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 648,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 652,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 661,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 665,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 673,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 676,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 688,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 696,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 713,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 719,
+          "kind": 0,
+          "class": "formatter"
+        },
+        {
+          "offset": 726,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 730,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 741,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 745,
+          "kind": 2,
+          "class": "work"
+        }
+      ],
+      "fixupBytes": 139,
+      "validations": [
+        {
+          "bases": {
+            "wide": 1843,
+            "formatter": 5111,
+            "work": 25797,
+            "quantity": 167
+          },
+          "sha256": "653b12c58e9eaf9afb8392fd4f075b0d80f22cbd22c47141abecc606b1bcdfed",
+          "fixtureSha256": "d0ecd7706475d48d6cd0b8481010e849e6454d47985d18c73230bf7f38fb1826"
+        },
+        {
+          "bases": {
+            "wide": 19241,
+            "formatter": 34273,
+            "work": 41003,
+            "quantity": 179
+          },
+          "sha256": "693f7ddb8b1ddcdfd8a183d23d159d8bdc7407b5d48f430dded8878c070f0e1e",
+          "fixtureSha256": "2ac9a6dac064a8af5ff02acd20f736caefe29f340dd05d865bc173f2a9c3a25a"
+        },
+        {
+          "bases": {
+            "wide": 769,
+            "formatter": 2531,
+            "work": 20729,
+            "quantity": 67
+          },
+          "sha256": "af74fb20ac2097b20fc1f6fe0065dcff784b8678ec948909358bf85ee1afb2d9",
+          "fixtureSha256": "f48d8688313cd3c881203976075a19818868356f73d74b27f7e15a548418e476"
+        }
+      ],
+      "canonicalBytesHex": "dde5226c602100600660af772310fc3e013220602a6c604e2346235e235660697ae6803265607ae67f87cb7b28013cb7ca0812feffca700047cbfb1600220060ed53026078fe963810d696472100603e20cd3204da7000180f3e9690472120603e20cd3204da7000af3264602100601120603e20cd55043838212060114060012000edb02140600620afcd1004da70002100601140603e20cd55043834214060112060012000edb03a64603c32646018c82100600620afcd1004da70003a64603d3264602100601120603e20cd550438e03e063268602100600620afcd1004da70003a68603d32686020eb212060114060012000edb02140603e200618cd3204da70002100002260602262603e193268602100601140603e20cd5504380e2100601140603e20cd6a04371801b72160600604cb162310fb2140603e20cd46043a68603d32686020c92100603e200601cd3204da70002100601120603e20cd5504381420073a6060e601280b21606006043420032310fa2a6060118096b7ed52201a3a6260fe982013214042226060210f002262603a64603c32646021ec12226660210060226c603e073268602a6660114060010300edb0226660af326b602160601140603e03cd550438142160601140603e03cd6a043a6b603c326b6018df3a6b60c6302a6c607723226c603a68603d32686020b721066006077efe3020032b10f878326a601811af3265603264603e303200603e01326a60dd217060af3269603a6560b73e2028023e2dcddf123a6460cb7f2028fe07304a3c4f3a6a604721006078b73e3028037e2305cddf120d20f178b7cad1123e2ecddf12181cfefe38223e2ecddf123a6460fefe20053e30cddf123a6a60472100607ecddf122310f9c3d1122100607ecddf12233a6a603d47280c3e2ecddf127ecddf122310f93e45cddf123a6460cb7f280aed444f3e2dcddf1218064f3e2bcddf12790630fe0a3805d60a0418f74f78cddf1279c630cddf12afdd77003a696047217060dde1c9dd7700dd233a69603c326960c940420fa08601102700e803006400000a0000010000"
+    }
+  ],
+  "payloadSha256": "2cc6605566f0cdd317f556a65c2d5112d6f80773ebe833d464f139a8715e9207",
+  "scope": "Native TAS differential sparse ABS16 metadata for selective wide/formatter groups; complete independent-origin byte identity, not native emitter or BASIC integration qualification"
+}

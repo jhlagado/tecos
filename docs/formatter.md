@@ -1,5 +1,8 @@
 # Native seven-digit formatter
 
+Current integration: F32FMT is now used by the native compiler and selected standalone numeric output. See [native-numeric.md](native-numeric.md).
+Isolated component sizes/results below retain their original qualification scope.
+
 The unlinked F32FMT component implements the approved finite-f32 display
 profile. It adds 748 instruction bytes and 21 constant bytes, uses the existing
 147-byte wide helper module, and needs 128 caller-owned workspace bytes.

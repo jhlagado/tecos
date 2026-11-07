@@ -1,5 +1,8 @@
 # Selective native numeric binding
 
+Current integration: The reviewed binder now emits native compiler output through the preserved real-BDOS callback. See [native-numeric.md](native-numeric.md).
+Isolated component sizes/results below retain their original qualification scope.
+
 The unlinked compiler-private binder streams selected immutable native modules,
 rebinding their internal absolute address words. It is not PRL, a COM relocation
 loader, BASIC line-target fixups or a general compiler framework. The output

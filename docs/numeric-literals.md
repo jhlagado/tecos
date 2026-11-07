@@ -1,5 +1,8 @@
 # Compiler-private numeric literal bridge
 
+Current integration: NLPARSE is now connected to native BASIC literal compilation. See [native-numeric.md](native-numeric.md).
+Isolated component sizes/results below retain their original qualification scope.
+
 NLPARSE in numlit.asm connects counted source prefixes to the same exact decimal
 kernel intended for runtime VAL/INPUT/READ. It is an unlinked compiler component:
 58 instruction bytes and eight static bytes (SP checkpoint, IX checkpoint and
