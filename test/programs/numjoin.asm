@@ -8,6 +8,7 @@ DWORK EQU $6000
 FWORK EQU DWORK
 %include "FPCORE.INC"
 %include "F32BIN.ASM"
+%include "F32UNA.ASM"
 %include "DECSTATE.ASM"
 %include "DECWIDE.ASM"
 %include "DECPARSE.ASM"

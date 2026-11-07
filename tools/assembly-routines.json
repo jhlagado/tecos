@@ -224,11 +224,7 @@
   "src/runtime/f32/f044.asm": [
     "FP_MAG"
   ],
-  "src/runtime/f32/f32bin.asm": [
-    "F32BIN",
-    "F32LOAD",
-    "F32CAN"
-  ],
+  "src/runtime/f32/f32bin.asm": [],
   "test/programs/f32run.asm": [
     "FSTART",
     "TRAP_IQ",
@@ -357,5 +353,12 @@
     "XPATOM",
     "XPREDUCE",
     "QPAPPEND"
+  ],
+  "src/runtime/f32/f32load.asm": [
+    "F32LOAD",
+    "F32CAN"
+  ],
+  "src/runtime/f32/f32oper.asm": [
+    "F32BIN"
   ]
 }

@@ -5,21 +5,8 @@
   ORG $0100
   jp QUSTART
 %include "F32UNA.ASM"
-%include "F32BIN.ASM"
+%include "F32LOAD.ASM"
 %include "UCOUNT.INC"
-
-; Arithmetic entries are unreachable.
-; Reuse the exact qualified loader;
-; any accidental core call must fail.
-
-FADD:
-
-FSUB:
-
-FMUL:
-
-FDIV:
-  jp TRAP_IQ     ; forbidden core entry
 
 ; Initialise count; each case resets
 ; the stack after a fatal test hook.
@@ -94,4 +81,4 @@ QUTOP:
   DW QUNEXT,QUCALL,QURET,QUSTORE
   DW QUCOUNT,QUOP,QUSRC,QUVALUE
   DW QUSTACK,QUTOP,QUSTART,F32UNA
-  DW UNAEND,F32BIN,F32END,TRAP_IQ
+  DW UNAEND,F32LOAD,F32LEND,TRAP_IQ
