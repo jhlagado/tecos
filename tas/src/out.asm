@@ -1,0 +1,369 @@
+; The output is written once, at the
+; end, to a work file, which is renamed
+; over the name asked for only when all
+; is well. A failed build leaves
+; earlier files.
+
+; OUTPUT writes the image IMGBASE up to
+; PTR, once all source has been
+; assembled. A driver has its last step
+; first. A .COM must start at 0100h, as
+; Atom requires, and no image may pass
+; the top of memory. Ends in the CCP.
+
+OUTPUT:
+  ld a,(DRVMODE)
+  or a
+
+; DRVFIN changes the image and PTR.
+
+  call nz,DRVFIN
+  call DBGGLOB   ; The debug file ends
+                 ; now.
+
+; Only type COM has the 0100h rule.
+
+  ld hl,OUTFCB+9
+  ld de,TXTCOM
+  call TYPEQ     ; NZ: not a COM.
+  jr nz,.span
+
+; The address of the image's first byte.
+
+  ld hl,(IMGBASE)
+  ld de,(DELTA)
+  or a
+  sbc hl,de      ; Memory less DELTA is
+                 ; the address.
+  ld de,$0100
+  or a
+  sbc hl,de      ; The address must be
+                 ; exactly 0100h.
+  jp nz,ERBASE
+
+.span:
+  ld hl,(PTR)    ; The image's bytes,
+                 ; plus its first
+                 ; address.
+
+; PTR less IMGBASE is the length.
+
+  ld de,(IMGBASE)
+  or a
+  sbc hl,de
+  ex de,hl       ; DE has the length, HL
+                 ; IMGBASE.
+  ld bc,(DELTA)
+  or a
+  sbc hl,bc      ; HL is the first
+                 ; address.
+  add hl,de      ; Carry means past
+                 ; 10000h.
+  jr nc,.fits    ; Exactly at 10000h is
+                 ; still in range.
+  ld a,h
+  or l
+  jp nz,ERFULL   ; Anything beyond
+                 ; 10000h is refused.
+
+.fits:
+
+; OUTMK makes the work file NAME.$$$,
+; removing any left from an earlier
+; build. The window calls this part on
+; its own, with a return in place
+; of OUTREC.
+
+OUTMK:
+  ld hl,OUTFCB   ; A read-only output
+                 ; goes no further.
+  ld bc,OUTFCB+9
+  call ROTEST
+  ld hl,FRAMES   ; Nor a read-only debug
+                 ; file.
+  ld bc,TXTDBG
+  call ROTEST
+  call WORKNM
+  ld de,TMPFCB   ; A stale work file
+                 ; would block the make.
+  ld c,FBDEL
+  call WBDOS     ; From a slide, IX and
+                 ; IY are in use.
+  ld de,TMPFCB
+  ld c,FBMAKE    ; A fresh, empty work
+                 ; file.
+  call WBDOS
+  inc a          ; FFh: no directory
+                 ; entry free.
+  jp z,ERDISK
+
+; OUTREC writes the image a record at a
+; time, starting from memory IMGBASE.
+
+OUTREC:
+
+; Start at the first record.
+
+  ld hl,(IMGBASE)
+
+.rec:
+  ld (OUTP),hl   ; OUTP is the record
+                 ; being written.
+  ld de,(PTR)    ; Compare the record
+                 ; with the image's end.
+  or a
+  sbc hl,de      ; Past the end: all
+                 ; written.
+
+; Carry clear: none left.
+
+  jr nc,OUTCLOSE
+  ld hl,RECLEN   ; Does this record pass
+                 ; the image's end?
+  ld de,(OUTP)
+  add hl,de      ; HL is the end of this
+                 ; record.
+  ex de,hl
+  ld hl,(PTR)
+  or a
+  sbc hl,de      ; Carry: the record
+                 ; passes the end.
+  jr nc,.full
+  ld de,(PTR)    ; The end of the data.
+  ld b,l         ; L is the zeros to
+                 ; pad, negated.
+  xor a          ; Zero padding, as a
+                 ; COM has it.
+
+.pad:
+  ld (de),a
+  inc de
+  inc b          ; B counts up to zero.
+  jr nz,.pad
+
+.full:
+  ld de,(OUTP)   ; The record goes out
+                 ; straight from the
+                 ; image.
+  ld c,FBDMA     ; The record is written
+                 ; from where it stands.
+  call BDOS
+  ld de,TMPFCB
+  ld c,FBWRITE   ; Sequential, as
+                 ; nothing moves the
+                 ; file.
+  call BDOS
+  or a           ; Non-zero: the write
+                 ; failed.
+  jp nz,ERDISK
+  ld hl,(OUTP)
+  ld de,RECLEN   ; On to the next 128
+                 ; bytes.
+  add hl,de
+  jr .rec
+
+; OUTCLOSE closes the work file, clears
+; THOR.ERR, deletes the old output and
+; renames the work file over it, and
+; says so. THOR.ERR goes first so that
+; an output of that name stays. A failed
+; close is a disk error; the rename's
+; answer goes unread.
+
+OUTCLOSE:
+  ld c,FBCLOSE   ; Closes the work file.
+  call TBD
+  inc a          ; FFh: the close
+                 ; failed.
+  jp z,ERDISK
+  call ERRCLR    ; A good build leaves
+                 ; no record.
+  call WORKNM    ; ERRCLR used the work
+                 ; file's FCB.
+  ld de,OUTFCB   ; Only now does the
+                 ; earlier output go.
+  ld c,FBDEL
+  call BDOS      ; A missing file is not
+                 ; an error here.
+  ld hl,OUTFCB   ; A rename FCB has the
+                 ; new name at offset
+                 ; 16.
+  ld de,TMPFCB+16
+  ld bc,12       ; Twelve bytes: drive,
+                 ; name, type.
+  ldir
+  ld c,FBREN     ; The work file takes
+                 ; the output's name.
+  call TBD
+  call DBGSHIP   ; The debug file goes
+                 ; with it.
+
+; Tell the user it worked.
+
+  ld hl,OUTFCB+1
+  call PRNAME
+  ld hl,TXTOK
+  call PRTEXT
+  jp 0           ; The build succeeded:
+                 ; back to the CCP.
+
+TXTWORK:
+  DB "$$$"
+
+; What a good build prints after
+; the name.
+
+TXTOK:    ISTR  " written\r\n"
+
+; WORKNM names NAME.$$$ in the work
+; file's FCB, the output's drive
+; and name.
+
+WORKNM:
+  ld hl,OUTFCB
+  ld de,TMPFCB
+  ld bc,TXTWORK
+  jp NAMTYP
+
+; ROQ opens the file named at HL with
+; the type at BC in the work file's FCB.
+; Returns carry if it is there and
+; read-only: an open shows the mark at
+; t1, bit 7. Returns Z and no carry if
+; it isn't there. Changes all registers.
+
+ROQ:
+  call FCBSET
+  ld c,FBOPEN
+  call TBD
+  inc a          ; FFh: not there.
+  or a           ; Carry clear for that
+                 ; answer.
+  ret z
+  ld a,(TMPFCB+9)
+  rlca           ; t1's bit 7 into
+                 ; carry.
+  ret
+
+; ROTEST refuses the file named at HL
+; with the type at BC if it is there and
+; marked read-only. The work file's FCB
+; is the only one with room. Changes
+; all registers.
+
+ROTEST:
+  call ROQ
+  ret nc         ; Absent or writable.
+  xor a          ; No work file yet, so
+                 ; ERREXIT deletes
+                 ; nothing.
+  ld (TMPFCB+1),a
+  ld a,33        ; ERROR's message for
+                 ; this.
+  jp ERROR
+
+; THORF names THOR.xxx in the work
+; file's FCB, BC at the type. The work
+; files are gone by then, or the build
+; has ended. Changes all registers.
+
+THORF:
+  ld hl,TXTTHO
+
+; FCBSET makes the work file's FCB
+; fresh, the name at HL, the type at BC.
+
+FCBSET:
+  ld de,TMPFCB
+  call NAMTYP
+  xor a          ; The rest of a fresh
+                 ; FCB.
+  ld b,24
+
+.z:
+  ld (de),a      ; Extent, counts and
+                 ; record, all zero.
+  inc de
+  djnz .z
+  ret
+
+; TBD calls the BDOS on the work
+; file's FCB.
+
+TBD:
+  ld de,TMPFCB
+  jp WBDOS       ; From a slide, IX and
+                 ; IY are in use.
+
+; ERRCLR deletes THOR.ERR, TED's record,
+; only if THOR.SES is there. With no
+; session TAS behaves as it always has.
+; A read-only THOR.ERR stays, since the
+; BDOS would stop for a key at deleting
+; it. Returns carry if no new record may
+; be written. Changes all registers.
+
+ERRCLR:
+  ld bc,TXTSES
+  call THORF
+  ld c,FBOPEN
+  call TBD
+  inc a          ; FFh: no session.
+  scf            ; SCF leaves Z as it
+                 ; was.
+  ret z
+  ld hl,TXTTHO
+  ld bc,TXTERR
+  call ROQ
+  ret z          ; Not there: nothing to
+                 ; do.
+  ret c          ; Read-only: left in
+                 ; place.
+  ld c,FBDEL     ; ROQ's open named it
+                 ; in the FCB.
+  call TBD
+  or a           ; Carry clear: the way
+                 ; is clear.
+  ret
+
+; ERRREC writes the printed line to
+; THOR.ERR, one record, if ERRCLR clears
+; the way for it.
+
+ERRREC:
+  call ERRCLR
+  ret c
+  ld bc,TXTERR   ; A fresh FCB for the
+                 ; make.
+  call THORF
+  ld c,FBMAKE
+  call TBD
+  ld hl,(ERRTP)  ; The line's end.
+
+.fill:
+  ld (hl),$1A    ; ^Z to the record's
+                 ; end, at a page's.
+  inc l
+  jr nz,.fill
+  ld de,DEFDMA   ; The line was kept
+                 ; there.
+  ld c,FBDMA
+  call BDOS
+  ld c,FBWRITE   ; A full disk loses it:
+                 ; the build has failed.
+  call TBD
+  ld c,FBCLOSE   ; Then the file is
+                 ; whole.
+  jr TBD
+
+; Drive, then eight of name.
+
+TXTTHO:   DB    0,"THOR    "
+
+; The session, TED's.
+
+TXTSES:   DB    "SES"
+
+; The line for TED.
+
+TXTERR:   DB    "ERR"
