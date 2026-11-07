@@ -136,6 +136,9 @@ The published `atom-z80` 0.3.7 has too small an execution budget for these sourc
 
 ## Layout
 
+Separate reading guides explain the file order, call paths and label prefixes
+for [TAS](docs/readtas.md), [TED](docs/readted.md) and [TDB](docs/readtdb.md).
+
 | Path | Holds |
 | --- | --- |
 | `tas/src/` | The assembler's source; `tas.asm` is the root |
