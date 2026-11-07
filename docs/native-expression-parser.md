@@ -15,3 +15,5 @@ The native fixture uses pinned TAS under TEC-OS, repeats assembly and verifies t
 Run `node tools/qualify-expression.mjs TECOS_ROOT PACKET REPORT.json`; append `vectors:FILE` for independent rows, or a named mutation for a deliberately failing run. The fixture's atom callback accepts one digit/name byte and records events; it is not the compiler's decimal/name/function parser and is never shipped as Baza.
 
 The component remains unlinked. BAZA.COM is still11,392 file/11,314 logical bytes; HELLO and formal24/233 coverage are unchanged. None of these isolated parser cases earns a language acceptance pass. Next integration must price the additional267 compiler workspace bytes separately from live400-byte decimal work, bind selective arithmetic helpers and guarded five-byte value slots, and prove standalone native expression compilation, including deferred error ordering and exact three-scan consistency.
+
+The selective arithmetic groups now pass [native stream binding and execution](native-arithmetic-binding.md); compiler/parser/operand-arena integration remains pending.

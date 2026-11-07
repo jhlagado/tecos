@@ -53,3 +53,5 @@ Exact floor/signed16 conversions have a separate unlinked
 and their runtime inclusion remain implementation work. Decimal/display integration is
 now documented in [native-numeric.md](native-numeric.md); the arithmetic adapter
 itself remains unlinked.
+
+The selective groups now have separate [native stream/emission execution evidence](native-arithmetic-binding.md). This uses a RAM callback; arithmetic compiler/BDOS integration remains open.

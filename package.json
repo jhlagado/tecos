@@ -29,6 +29,7 @@
     "test:numeric-binding": "node tools/qualify-numeric-binding.mjs",
     "test:unary": "node tools/qualify-unary.mjs",
     "test:expression": "node tools/qualify-expression.mjs",
-    "prepare:arithmetic-binding": "node tools/prepare-arithmetic-binding.mjs"
+    "prepare:arithmetic-binding": "node tools/prepare-arithmetic-binding.mjs",
+    "test:arithmetic-binding": "node tools/qualify-arithmetic-binding.mjs"
   }
 }

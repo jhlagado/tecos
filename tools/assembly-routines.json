@@ -360,5 +360,13 @@
   ],
   "src/runtime/f32/f32oper.asm": [
     "F32BIN"
+  ],
+  "test/programs/arbrun.asm": [
+    "QBSTART",
+    "QBLAYOUT",
+    "QBDELTAS",
+    "QBDIFF",
+    "NM_BYTE",
+    "QB_IQ"
   ]
 }
