@@ -1,269 +1,373 @@
-; Console output and input, through the real BDOS.
+; Console output and input, through the
+; real BDOS.
 
 ;@ROUTINE
-; The listing's window: a line is held in wnBuf and drawn at its row with
-; PUTAT, hardware service 16 through FF0Bh, at its line feed. When PUTAT
-; refuses (status 2: the console is not the video, or the video is
-; claimed), the line goes to the BDOS and so does the rest.
+; The listing's window: a line is held
+; in wnBuf and drawn at its row with
+; PUTAT, hardware service 16 through
+; FF0Bh, at its line feed. When PUTAT
+; refuses (status 2: the console is not
+; the video, or the video is claimed),
+; the line goes to the BDOS and so does
+; the rest.
 
-WNLEN       EQU     80                  ; A row's cells.
-HWSVC       EQU     $FF0B               ; TEC-OS's hardware services.
+WNLEN EQU 80     ; A row's cells.
+HWSVC EQU $FF0B  ; TEC-OS's hardware
+                 ; services.
 
-wnPut: ; E is the character.
-    LD   A,E                            ; It.
-    CP   10                             ; A line feed
-    JR   Z,.draw                        ; draws the line.
-    CP   13                             ; A return
-    JR   Z,pcRet                        ; is the row's start already.
-    LD   HL,wnCnt                       ; Held so far.
-    LD   A,(HL)                         ; The count.
-    CP   WNLEN                          ; Past the row?
-    JR   NC,pcRet                       ; Clipped.
-    INC  (HL)                           ; One more.
-    LD   HL,wnBuf                       ; Its place:
-    ADD  A,L                            ; the buffer
-    LD   L,A                            ; plus
-    JR   NC,.in                         ; the
-    INC  H                              ; count.
-.in: ; There.
-    LD   (HL),E                         ; Held.
-    JR   pcRet                          ; Done.
-.draw: ; The line, padded with spaces.
-    LD   HL,wnRow                       ; Its row,
-    LD   D,(HL)                         ; then the next.
-    INC  (HL)                           ; Moved on.
-    LD   HL,wnLeft                      ; One row
-    DEC  (HL)                           ; fewer.
-    LD   E,0                            ; From column 0,
-    LD   B,WNLEN                        ; the row's cells,
-    LD   HL,wnBuf                       ; from the buffer.
-    LD   C,16                           ; PUTAT.
-    PUSH IX                             ; Keep IX
-    PUSH IY                             ; and IY.
-    CALL HWSVC                          ; Drawn.
-    POP  IY                             ; Restore IY
-    POP  IX                             ; and IX.
-    JR   NC,.next                       ; Drawn: the next line.
-    XOR  A                              ; Refused: the BDOS
-    LD   (wnLeft),A                     ; from here on.
-    LD   HL,wnBuf                       ; The line held
-    LD   A,(wnCnt)                      ; so far.
-    LD   B,A                            ; Its count,
-    INC  B                              ; one more for the first
-    JR   .end                           ; test.
-.out: ; One character.
-    LD   A,(HL)                         ; It.
-    INC  HL                             ; Past it.
-    CALL putc                           ; Printed.
-.end: ; Any more?
-    DJNZ .out                           ; Yes.
-    CALL crlf                           ; The line's end.
-.next: ; An empty line.
-    CALL wnClr                          ; Cleared.
-    JR   pcRet                          ; Done.
+; E is the character.
+
+wnPut:
+  ld a,e         ; It.
+  cp 10          ; A line feed
+  jr z,.draw     ; draws the line.
+  cp 13          ; A return
+  jr z,pcRet     ; is the row's start
+                 ; already.
+  ld hl,wnCnt    ; Held so far.
+  ld a,(hl)      ; The count.
+  cp WNLEN       ; Past the row?
+  jr nc,pcRet    ; Clipped.
+  inc (hl)       ; One more.
+  ld hl,wnBuf    ; Its place:
+  add a,l        ; the buffer
+  ld l,a         ; plus
+  jr nc,.in      ; the
+  inc h          ; count.
+
+; There.
+
+.in:
+  ld (hl),e      ; Held.
+  jr pcRet       ; Done.
+
+; The line, padded with spaces.
+
+.draw:
+  ld hl,wnRow    ; Its row,
+  ld d,(hl)      ; then the next.
+  inc (hl)       ; Moved on.
+  ld hl,wnLeft   ; One row
+  dec (hl)       ; fewer.
+  ld e,0         ; From column 0,
+  ld b,WNLEN     ; the row's cells,
+  ld hl,wnBuf    ; from the buffer.
+  ld c,16        ; PUTAT.
+  push ix        ; Keep IX
+  push iy        ; and IY.
+  call HWSVC     ; Drawn.
+  pop iy         ; Restore IY
+  pop ix         ; and IX.
+  jr nc,.next    ; Drawn: the next line.
+  xor a          ; Refused: the BDOS
+  ld (wnLeft),a  ; from here on.
+  ld hl,wnBuf    ; The line held
+  ld a,(wnCnt)   ; so far.
+  ld b,a         ; Its count,
+  inc b          ; one more for the
+                 ; first
+  jr .end        ; test.
+
+; One character.
+
+.out:
+  ld a,(hl)      ; It.
+  inc hl         ; Past it.
+  call putc      ; Printed.
+
+; Any more?
+
+.end:
+  djnz .out      ; Yes.
+  call crlf      ; The line's end.
+
+; An empty line.
+
+.next:
+  call wnClr     ; Cleared.
+  jr pcRet       ; Done.
 
 ;@ROUTINE
-; Fill the window's line with spaces, none held.
+; Fill the window's line with spaces,
+; none held.
+;
+; Clear.
 
-wnClr: ; Clear.
-    LD   HL,wnBuf                       ; The buffer:
-    LD   (HL),' '                       ; a space,
-    LD   DE,wnBuf+1                     ; then
-    LD   BC,WNLEN-1                     ; the rest
-    LDIR                                ; the same.
-    XOR  A                              ; None
-    LD   (wnCnt),A                      ; held.
-    RET                                 ; Return.
+wnClr:
+  ld hl,wnBuf    ; The buffer:
+  ld (hl),' '    ; a space,
+  ld de,wnBuf+1  ; then
+  ld bc,WNLEN-1  ; the rest
+  ldir           ; the same.
+  xor a          ; None
+  ld (wnCnt),a   ; held.
+  ret            ; Return.
 
 ;@ROUTINE IN A PRESERVES BC,DE,HL
 ; Print the character in A.
+;
+; One character.
 
-putc: ; One character.
-    PUSH BC                             ; Keep BC.
-    PUSH DE                             ; Keep DE.
-    PUSH HL                             ; Keep HL.
-    LD   E,A                            ; The character.
-    LD   A,(wnLeft)                     ; Into the listing's window?
-    OR   A                              ; Test.
-    JR   NZ,wnPut                       ; Yes.
-    LD   C,2                            ; Console output.
-    CALL bdos                           ; Print it.
-pcRet: ; Done.
-    POP  HL                             ; Restore HL.
-    POP  DE                             ; Restore DE.
-    POP  BC                             ; Restore BC.
-    RET                                 ; Return.
+putc:
+  push bc        ; Keep BC.
+  push de        ; Keep DE.
+  push hl        ; Keep HL.
+  ld e,a         ; The character.
+  ld a,(wnLeft)  ; Into the listing's
+                 ; window?
+  or a           ; Test.
+  jr nz,wnPut    ; Yes.
+  ld c,2         ; Console output.
+  call bdos      ; Print it.
 
+; Done.
+
+pcRet:
+  pop hl         ; Restore HL.
+  pop de         ; Restore DE.
+  pop bc         ; Restore BC.
+  ret            ; Return.
 
 ;@ROUTINE IN C,DE OUT A,HL
 ; Call the real BDOS, keeping IX and IY.
+;
+; Call the BDOS.
 
-bdos: ; Call the BDOS.
-    PUSH IX                             ; Keep IX.
-    PUSH IY                             ; Keep IY.
-    LD   HL,(realBd)                    ; The real entry,
-    CALL .go                            ; called.
-    POP  IY                             ; Restore IY.
-    POP  IX                             ; Restore IX.
-    RET                                 ; Return.
-.go: ; Jump to it.
-    JP   (HL)                           ; Enter the BDOS.
+bdos:
+  push ix        ; Keep IX.
+  push iy        ; Keep IY.
 
-crlf: ; A new line.
-    LD   A,13                           ; CR.
-    CALL putc                           ; Print it.
-    LD   A,10                           ; LF.
-    JR   putc                           ; Print it.
+; The real entry,
 
-space: ; A space.
-    LD   A,' '                          ; The space.
-    JR   putc                           ; Print it.
+  ld hl,(realBd)
+  call .go       ; called.
+  pop iy         ; Restore IY.
+  pop ix         ; Restore IX.
+  ret            ; Return.
+
+; Jump to it.
+
+.go:
+  jp (hl)        ; Enter the BDOS.
+
+; A new line.
+
+crlf:
+  ld a,13        ; CR.
+  call putc      ; Print it.
+  ld a,10        ; LF.
+  jr putc        ; Print it.
+
+; A space.
+
+space:
+  ld a,' '       ; The space.
+  jr putc        ; Print it.
 
 ;@ROUTINE IN B PRESERVES DE,HL
 ; Print B spaces.
+;
+; Spaces.
 
-spN: ; Spaces.
-    CALL space                          ; One.
-    DJNZ spN                            ; All.
-    RET                                 ; Return.
+spN:
+  call space     ; One.
+  djnz spN       ; All.
+  ret            ; Return.
 
 ;@ROUTINE IN HL PRESERVES BC,DE
-; Print the zero-terminated string at HL; HL ends past the zero.
+; Print the zero-terminated string at
+; HL; HL ends past the zero.
+;
+; A string.
 
-puts: ; A string.
-    LD   A,(HL)                         ; One character.
-    INC  HL                             ; Past it.
-    OR   A                              ; The end?
-    RET  Z                              ; Yes.
-    CALL putc                           ; Print it.
-    JR   puts                           ; The next.
+puts:
+  ld a,(hl)      ; One character.
+  inc hl         ; Past it.
+  or a           ; The end?
+  ret z          ; Yes.
+  call putc      ; Print it.
+  jr puts        ; The next.
 
 ;@ROUTINE IN HL PRESERVES BC,DE,HL
-; Print HL as four hex digits; hex2 prints A as two.
+; Print HL as four hex digits; hex2
+; prints A as two.
+;
+; A word.
 
-hex4: ; A word.
-    LD   A,H                            ; High byte.
-    CALL hex2                           ; Print it.
-    LD   A,L                            ; Low byte.
-hex2: ; A byte.
-    PUSH AF                             ; Keep it.
-    RRCA                                ; The high digit.
-    RRCA                                ; Shift.
-    RRCA                                ; Shift.
-    RRCA                                ; Shift.
-    CALL .digit                         ; Print it.
-    POP  AF                             ; The low digit.
-.digit: ; One digit.
-    AND  $0F                            ; Four bits.
-    ADD  A,$90                          ; The DAA trick:
-    DAA                                 ; 0-9 or A-F.
-    ADC  A,$40                          ; Then
-    DAA                                 ; to ASCII.
-    JR   putc                           ; Print it.
+hex4:
+  ld a,h         ; High byte.
+  call hex2      ; Print it.
+  ld a,l         ; Low byte.
+
+; A byte.
+
+hex2:
+  push af        ; Keep it.
+  rrca           ; The high digit.
+  rrca           ; Shift.
+  rrca           ; Shift.
+  rrca           ; Shift.
+  call .digit    ; Print it.
+  pop af         ; The low digit.
+
+; One digit.
+
+.digit:
+  and $0F        ; Four bits.
+  add a,$90      ; The DAA trick:
+  daa            ; 0-9 or A-F.
+  adc a,$40      ; Then
+  daa            ; to ASCII.
+  jr putc        ; Print it.
 
 ;@ROUTINE IN HL
 ; Print HL in hex with a leading $.
+;
+; A $ word.
 
-hexS: ; A $ word.
-    LD   A,'$'                          ; The prefix.
-    CALL putc                           ; Print it.
-    JR   hex4                           ; The word.
+hexS:
+  ld a,'$'       ; The prefix.
+  call putc      ; Print it.
+  jr hex4        ; The word.
 
 ;@ROUTINE IN A
 ; Print A, 0 to 255, in decimal.
+;
+; A byte in decimal.
 
-dec8: ; A byte in decimal.
-    LD   L,A                            ; As a word.
-    LD   H,0                            ; Zero-extended.
+dec8:
+  ld l,a         ; As a word.
+  ld h,0         ; Zero-extended.
 
 ;@ROUTINE IN HL
-; Print HL in decimal, without leading zeros.
+; Print HL in decimal, without
+; leading zeros.
+;
+; A word in decimal.
 
-dec16: ; A word in decimal.
-    LD   B,0                            ; No digit printed yet.
-    LD   DE,10000                       ; From the ten thousands.
-    CALL .place                         ; That digit.
-    LD   DE,1000                        ; Thousands.
-    CALL .place                         ; That digit.
-    LD   DE,100                         ; Hundreds.
-    CALL .place                         ; That digit.
-    LD   DE,10                          ; Tens.
-    CALL .place                         ; That digit.
-    LD   A,L                            ; Units, always.
-    JR   .out                           ; Print it.
-.place: ; Divide HL by DE: the digit.
-    XOR  A                              ; Count subtractions.
-.sub: ; Once.
-    OR   A                              ; Clear carry.
-    SBC  HL,DE                          ; Take DE.
-    JR   C,.back                        ; Too far.
-    INC  A                              ; One more.
-    JR   .sub                           ; Again.
-.back: ; Undo the last.
-    ADD  HL,DE                          ; Restore.
-    OR   A                              ; A zero?
-    JR   NZ,.out                        ; No: print it.
-    INC  B                              ; Anything printed yet?
-    DEC  B                              ; Test B.
-    RET  Z                              ; No: skip a leading zero.
-.out: ; Print the digit.
-    INC  B                              ; Digits from now on.
-    ADD  A,'0'                          ; As ASCII.
-    JP   putc                           ; Print it.
+dec16:
+  ld b,0         ; No digit printed yet.
+  ld de,10000    ; From the ten
+                 ; thousands.
+  call .place    ; That digit.
+  ld de,1000     ; Thousands.
+  call .place    ; That digit.
+  ld de,100      ; Hundreds.
+  call .place    ; That digit.
+  ld de,10       ; Tens.
+  call .place    ; That digit.
+  ld a,l         ; Units, always.
+  jr .out        ; Print it.
+
+; Divide HL by DE: the digit.
+
+.place:
+  xor a          ; Count subtractions.
+
+; Once.
+
+.sub:
+  or a           ; Clear carry.
+  sbc hl,de      ; Take DE.
+  jr c,.back     ; Too far.
+  inc a          ; One more.
+  jr .sub        ; Again.
+
+; Undo the last.
+
+.back:
+  add hl,de      ; Restore.
+  or a           ; A zero?
+  jr nz,.out     ; No: print it.
+  inc b          ; Anything printed yet?
+  dec b          ; Test B.
+  ret z          ; No: skip a leading
+                 ; zero.
+
+; Print the digit.
+
+.out:
+  inc b          ; Digits from now on.
+  add a,'0'      ; As ASCII.
+  jp putc        ; Print it.
 
 ;@ROUTINE OUT A,HL
-; Read a line into lineBuf, uppercase, ended by zero. HL is its start and A
+; Read a line into lineBuf, uppercase,
+; ended by zero. HL is its start and A
 ; its first character.
+;
+; Read a line.
 
-getLine: ; Read a line.
-    LD   DE,lineBuf-2                   ; BDOS's buffer: size, count, text.
-    LD   A,LINELEN                      ; Its size.
-    LD   (DE),A                         ; Set it.
-    LD   C,10                           ; Read a console line.
-    CALL bdos                           ; Read it.
-    LD   HL,lineBuf-1                   ; The count.
-    LD   E,(HL)                         ; Characters read.
-    LD   D,0                            ; As a word.
-    INC  HL                             ; The text.
-    PUSH HL                             ; Keep its start.
-    ADD  HL,DE                          ; Its end.
-    LD   (HL),0                         ; Ended by zero.
-    POP  HL                             ; The start.
-    PUSH HL                             ; Keep it.
-.up: ; Uppercase each character.
-    LD   A,(HL)                         ; One.
-    OR   A                              ; The end?
-    JR   Z,.done                        ; Yes.
-    CP   'a'                            ; Lowercase?
-    JR   C,.next                        ; No.
-    CP   'z'+1                          ; Still lowercase?
-    JR   NC,.next                       ; No.
-    SUB  $20                            ; Uppercase.
-    LD   (HL),A                         ; Keep it.
-.next: ; The next.
-    INC  HL                             ; Advance.
-    JR   .up                            ; Again.
-.done: ; Return the start.
-    CALL crlf                           ; End the echoed line.
-    POP  HL                             ; The start.
-    LD   A,(HL)                         ; Its first character.
-    RET                                 ; Return.
+getLine:
+
+; BDOS's buffer: size, count, text.
+
+  ld de,lineBuf-2
+  ld a,LINELEN   ; Its size.
+  ld (de),a      ; Set it.
+  ld c,10        ; Read a console line.
+  call bdos      ; Read it.
+
+; The count.
+
+  ld hl,lineBuf-1
+  ld e,(hl)      ; Characters read.
+  ld d,0         ; As a word.
+  inc hl         ; The text.
+  push hl        ; Keep its start.
+  add hl,de      ; Its end.
+  ld (hl),0      ; Ended by zero.
+  pop hl         ; The start.
+  push hl        ; Keep it.
+
+; Uppercase each character.
+
+.up:
+  ld a,(hl)      ; One.
+  or a           ; The end?
+  jr z,.done     ; Yes.
+  cp 'a'         ; Lowercase?
+  jr c,.next     ; No.
+  cp 'z'+1       ; Still lowercase?
+  jr nc,.next    ; No.
+  sub $20        ; Uppercase.
+  ld (hl),a      ; Keep it.
+
+; The next.
+
+.next:
+  inc hl         ; Advance.
+  jr .up         ; Again.
+
+; Return the start.
+
+.done:
+  call crlf      ; End the echoed line.
+  pop hl         ; The start.
+  ld a,(hl)      ; Its first character.
+  ret            ; Return.
 
 ;@ROUTINE IN HL OUT A,HL
-; Skip spaces at HL. A is the first other character.
+; Skip spaces at HL. A is the first
+; other character.
+;
+; Skip spaces.
 
-skipSp: ; Skip spaces.
-    LD   A,(HL)                         ; One character.
-    CP   ' '                            ; A space?
-    RET  NZ                             ; No.
-    INC  HL                             ; Skip it.
-    JR   skipSp                         ; Again.
+skipSp:
+  ld a,(hl)      ; One character.
+  cp ' '         ; A space?
+  ret nz         ; No.
+  inc hl         ; Skip it.
+  jr skipSp      ; Again.
 
 ;@ROUTINE
-; Print the string after the call, zero-terminated, and return past it.
+; Print the string after the call,
+; zero-terminated, and return past it.
+;
+; An inline string.
 
-say: ; An inline string.
-    EX   (SP),HL                        ; HL is the string.
-    CALL puts                           ; Print it.
-    EX   (SP),HL                        ; Return past it.
-    RET                                 ; Return.
+say:
+  ex (sp),hl     ; HL is the string.
+  call puts      ; Print it.
+  ex (sp),hl     ; Return past it.
+  ret            ; Return.

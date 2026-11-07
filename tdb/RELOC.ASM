@@ -1,22 +1,53 @@
-TRELOC: EXX                 ; switch to the spare set
-        LD C,A              ; C' holds the page difference
-        LD B,0              ; B' is the empty bitmap shifter
-        EXX                 ; back to the copy registers
-.LP:    LD A,B              ; test the remaining count
-        OR C                ; zero when nothing is left
-        RET Z               ; done
-        LD A,(HL)           ; fetch the source byte
-        EXX                 ; to the bitmap registers
-        SLA B               ; next mark bit into carry
-        JR NZ,.G            ; shifter still holds bits
-        LD B,(IX+0)         ; load the next bitmap byte
-        INC IX              ; advance the bitmap pointer
-        SLL B               ; bit 7 to carry, sentinel in
-.G:     JR NC,.N            ; unmarked byte: copy as is
-        ADD A,C             ; marked byte: add the difference
-.N:     EXX                 ; back to the copy registers
-        LD (DE),A           ; store the byte
-        INC HL              ; next source byte
-        INC DE              ; next destination byte
-        DEC BC              ; one fewer to go
-        JR .LP              ; loop
+; Copy BC bytes from HL to DE, adding A
+; to each byte the bitmap marks. BC may
+; be zero. IX is the bitmap; A is the
+; page difference. Source and
+; destination must not overlap.
+;
+; Reads ceil(BC/8) bitmap bytes, bit 7
+; first. Writes BC bytes at DE only.
+
+TRELOC:
+  exx            ; switch to the spare
+                 ; set
+  ld c,a         ; C' holds the page
+                 ; difference
+  ld b,0         ; B' is the empty
+                 ; bitmap shifter
+  exx            ; back to the copy
+                 ; registers
+
+.LP:
+  ld a,b         ; test the remaining
+                 ; count
+  or c           ; zero when nothing is
+                 ; left
+  ret z          ; done
+  ld a,(hl)      ; fetch the source byte
+  exx            ; to the bitmap
+                 ; registers
+  sla b          ; next mark bit into
+                 ; carry
+  jr nz,.G       ; shifter still holds
+                 ; bits
+  ld b,(ix+0)    ; load the next bitmap
+                 ; byte
+  inc ix         ; advance the bitmap
+                 ; pointer
+  sll b          ; bit 7 to carry,
+                 ; sentinel in
+
+.G:
+  jr nc,.N       ; unmarked byte: copy
+                 ; as is
+  add a,c        ; marked byte: add the
+                 ; difference
+
+.N:
+  exx            ; back to the copy
+                 ; registers
+  ld (de),a      ; store the byte
+  inc hl         ; next source byte
+  inc de         ; next destination byte
+  dec bc         ; one fewer to go
+  jr .LP         ; loop

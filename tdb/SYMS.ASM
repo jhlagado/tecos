@@ -1,785 +1,1076 @@
-; Symbols: by value through the sorted globals and the private group of a
-; scope, by name, and printed. A symbol record is Atom's 8 bytes: the packed
-; name, flags in byte 5 (private 80h, label 10h, alias 08h), the value.
+; Symbols: by value through the sorted
+; globals and the private group of a
+; scope, by name, and printed. A symbol
+; record is Atom's 8 bytes: the packed
+; name, flags in byte 5 (private 80h,
+; label 10h, alias 08h), the value.
 ;
-; A scope is named by its owner's value: the greatest global label at or
-; below an address. The group it owns is read into the scratch space above
-; the regions and the resident globals when it fits there.
+; A scope is named by its owner's value:
+; the greatest global label at or below
+; an address. The group it owns is read
+; into the scratch space above the
+; regions and the resident globals when
+; it fits there.
 
 ;@ROUTINE IN HL OUT HL
-; The first global whose value is HL or more: its index, or the count.
+; The first global whose value is HL or
+; more: its index, or the count.
+;
+; Search by value.
 
-gFind: ; Search by value.
-    LD   (gWant),HL                     ; The value.
-; The first record whose first value is not below the one wanted.
-    LD   DE,(gIndex)                    ; The index.
-    LD   BC,0                           ; Record 0.
-.rec: ; One record.
-    LD   HL,(gRecs)                     ; Any left?
-    OR   A                              ; Compare
-    SBC  HL,BC                          ; with the count.
-    JR   Z,.from                        ; No.
-    EX   DE,HL                          ; HL the index entry.
-    CALL ldDE                           ; Its first value,
-    PUSH HL                             ; Keep it.
-    LD   HL,(gWant)                     ; Compare: wanted - first - 1,
-    SCF                                 ; with carry
-    SBC  HL,DE                          ; when first >= wanted.
-    POP  DE                             ; The next entry.
-    JR   C,.from                        ; Not below: stop.
-    INC  BC                             ; The next record.
-    JR   .rec                           ; Again.
-.from: ; From the record before, two records' globals at most.
-    LD   H,B                            ; The record.
-    LD   L,C                            ; Record 0?
-    LD   A,H                            ; Test
-    OR   L                              ; it.
-    JR   Z,.r0                          ; Yes.
-    DEC  HL                             ; The one before.
-.r0: ; Its first index.
-    ADD  HL,HL                          ; Times
-    ADD  HL,HL                          ; sixteen:
-    ADD  HL,HL                          ; the first
-    ADD  HL,HL                          ; global in it.
-    EX   DE,HL                          ; DE the start.
-    LD   HL,32                          ; The end,
-    ADD  HL,DE                          ; 32 on,
-    PUSH HL                             ; capped
-    LD   BC,(hdN)                       ; at the count.
-    OR   A                              ; Clear carry.
-    SBC  HL,BC                          ; Past it?
-    POP  HL                             ; The end.
-    JR   C,.lin                         ; No.
-    LD   H,B                            ; Yes:
-    LD   L,C                            ; the count.
-.lin: ; A linear search from DE to HL.
-    EX   DE,HL                          ; HL the index, DE the end.
-.step: ; One global.
-    CALL cpHD                           ; Compare.
-    RET  NC                             ; Yes.
-    PUSH DE                             ; Keep the end.
-    CALL gVal                           ; Its value in DE.
-    PUSH HL                             ; Keep the index.
-    LD   HL,(gWant)                     ; wanted - value - 1:
-    SCF                                 ; carry when
-    SBC  HL,DE                          ; value >= wanted.
-    POP  HL                             ; The index.
-    POP  DE                             ; The end.
-    RET  C                              ; Found.
-    INC  HL                             ; The next.
-    JR   .step                          ; Again.
+gFind:
+  ld (gWant),hl  ; The value.
+
+; The first record whose first value is
+; not below the one wanted.
+
+; The index.
+
+  ld de,(gIndex)
+  ld bc,0        ; Record 0.
+
+; One record.
+
+.rec:
+  ld hl,(gRecs)  ; Any left?
+  or a           ; Compare
+  sbc hl,bc      ; with the count.
+  jr z,.from     ; No.
+  ex de,hl       ; HL the index entry.
+  call ldDE      ; Its first value,
+  push hl        ; Keep it.
+  ld hl,(gWant)  ; Compare: wanted -
+                 ; first - 1,
+  scf            ; with carry
+  sbc hl,de      ; when first >= wanted.
+  pop de         ; The next entry.
+  jr c,.from     ; Not below: stop.
+  inc bc         ; The next record.
+  jr .rec        ; Again.
+
+; From the record before, two records'
+; globals at most.
+
+.from:
+  ld h,b         ; The record.
+  ld l,c         ; Record 0?
+  ld a,h         ; Test
+  or l           ; it.
+  jr z,.r0       ; Yes.
+  dec hl         ; The one before.
+
+; Its first index.
+
+.r0:
+  add hl,hl      ; Times
+  add hl,hl      ; sixteen:
+  add hl,hl      ; the first
+  add hl,hl      ; global in it.
+  ex de,hl       ; DE the start.
+  ld hl,32       ; The end,
+  add hl,de      ; 32 on,
+  push hl        ; capped
+  ld bc,(hdN)    ; at the count.
+  or a           ; Clear carry.
+  sbc hl,bc      ; Past it?
+  pop hl         ; The end.
+  jr c,.lin      ; No.
+  ld h,b         ; Yes:
+  ld l,c         ; the count.
+
+; A linear search from DE to HL.
+
+.lin:
+  ex de,hl       ; HL the index, DE the
+                 ; end.
+
+; One global.
+
+.step:
+  call cpHD      ; Compare.
+  ret nc         ; Yes.
+  push de        ; Keep the end.
+  call gVal      ; Its value in DE.
+  push hl        ; Keep the index.
+  ld hl,(gWant)  ; wanted - value - 1:
+  scf            ; carry when
+  sbc hl,de      ; value >= wanted.
+  pop hl         ; The index.
+  pop de         ; The end.
+  ret c          ; Found.
+  inc hl         ; The next.
+  jr .step       ; Again.
 
 ;@ROUTINE IN HL OUT DE PRESERVES HL
 ; Global HL's value.
+;
+; A global's value.
 
-gVal: ; A global's value.
-    PUSH HL                             ; Keep the index.
-    CALL gPtr                           ; Its record.
-    LD   DE,syValue                     ; Its value.
-    ADD  HL,DE                          ; There.
-    LD   E,(HL)                         ; Low.
-    INC  HL                             ; High.
-    LD   D,(HL)                         ; Kept.
-    POP  HL                             ; The index.
-    RET                                 ; Return.
+gVal:
+  push hl        ; Keep the index.
+  call gPtr      ; Its record.
+  ld de,syValue  ; Its value.
+  add hl,de      ; There.
+  ld e,(hl)      ; Low.
+  inc hl         ; High.
+  ld d,(hl)      ; Kept.
+  pop hl         ; The index.
+  ret            ; Return.
 
 ;@ROUTINE IN HL OUT HL,CARRY
-; The greatest global label at or below HL: its index; carry if none.
+; The greatest global label at or below
+; HL: its index; carry if none.
+;
+; The label in force at HL.
 
-gBelow: ; The label in force at HL.
-    INC  HL                             ; The first above HL.
-    LD   A,H                            ; HL was FFFFh:
-    OR   L                              ; every global
-    JR   NZ,.find                       ; is at or below.
-    LD   HL,(hdN)                       ; From the last.
-    JR   .back                          ; Back.
-.find: ; Found by value.
-    CALL gFind                          ; The first above.
-.back: ; Back to a label.
-    LD   A,H                            ; At the first?
-    OR   L                              ; Test.
-    SCF                                 ; None if so.
-    RET  Z                              ; Return.
-    DEC  HL                             ; The one before.
-    PUSH HL                             ; Keep it.
-    CALL gPtr                           ; Its record.
-    CALL isLabel                        ; A label?
-    POP  HL                             ; The index.
-    JR   Z,.back                        ; No: further back.
-    OR   A                              ; Found.
-    RET                                 ; No carry.
+gBelow:
+  inc hl         ; The first above HL.
+  ld a,h         ; HL was FFFFh:
+  or l           ; every global
+  jr nz,.find    ; is at or below.
+  ld hl,(hdN)    ; From the last.
+  jr .back       ; Back.
+
+; Found by value.
+
+.find:
+  call gFind     ; The first above.
+
+; Back to a label.
+
+.back:
+  ld a,h         ; At the first?
+  or l           ; Test.
+  scf            ; None if so.
+  ret z          ; Return.
+  dec hl         ; The one before.
+  push hl        ; Keep it.
+  call gPtr      ; Its record.
+  call isLabel   ; A label?
+  pop hl         ; The index.
+  jr z,.back     ; No: further back.
+  or a           ; Found.
+  ret            ; No carry.
 
 ;@ROUTINE IN HL OUT A,ZERO PRESERVES BC,DE,HL
 ; NZ when the record at HL is a label.
+;
+; Its label bit.
 
-isLabel: ; Its label bit.
-    LD   A,$10                          ; The label bit.
+isLabel:
+  ld a,$10       ; The label bit.
 
 ;@ROUTINE IN A,HL OUT A,ZERO PRESERVES BC,DE,HL
-; Byte 5 of the record at HL masked by A.
+; Byte 5 of the record at HL masked
+; by A.
+;
+; A record's flags.
 
-recFlag: ; A record's flags.
-    PUSH HL                             ; Keep the record.
-    PUSH DE                             ; And DE.
-    LD   DE,5                           ; Byte 5:
-    ADD  HL,DE                          ; the flags.
-    AND  (HL)                           ; Masked.
-    POP  DE                             ; Restore DE.
-    POP  HL                             ; The record.
-    RET                                 ; Return.
+recFlag:
+  push hl        ; Keep the record.
+  push de        ; And DE.
+  ld de,5        ; Byte 5:
+  add hl,de      ; the flags.
+  and (hl)       ; Masked.
+  pop de         ; Restore DE.
+  pop hl         ; The record.
+  ret            ; Return.
 
 ;@ROUTINE IN HL OUT DE
-; The scope at HL: its owner's value, FFFFh when there is none.
+; The scope at HL: its owner's value,
+; FFFFh when there is none.
+;
+; A scope.
 
-scopeOf: ; A scope.
-    CALL gBelow                         ; The owner.
-    LD   DE,$FFFF                       ; None:
-    RET  C                              ; FFFFh.
-    JR   gVal                           ; Its value.
+scopeOf:
+  call gBelow    ; The owner.
+  ld de,$FFFF    ; None:
+  ret c          ; FFFFh.
+  jr gVal        ; Its value.
 
 ;@ROUTINE IN DE
-; Read the private group of the scope DE into the scratch space: scN its
-; records at scBase, none when it has no group or the group does not fit.
+; Read the private group of the scope DE
+; into the scratch space: scN its
+; records at scBase, none when it has no
+; group or the group does not fit.
+;
+; The scope's privates.
 
-scGet: ; The scope's privates.
-    LD   HL,(scVal)                     ; The one held?
-    OR   A                              ; Compare
-    SBC  HL,DE                          ; with it.
-    RET  Z                              ; Already.
-    LD   (scVal),DE                     ; This one now,
-    LD   HL,0                           ; with none
-    LD   (scN),HL                       ; until found.
-    LD   A,D                            ; No scope?
-    AND  E                              ; FFFFh
-    INC  A                              ; means none.
-    RET  Z                              ; None.
-    LD   HL,(downPtr)                   ; The downward list.
-.ent: ; One entry.
-    PUSH HL                             ; At its end?
-    LD   BC,(downEnd)                   ; Compare
-    OR   A                              ; with
-    SBC  HL,BC                          ; the end.
-    POP  HL                             ; The entry.
-    RET  NC                             ; No group.
-    LD   A,(HL)                         ; Its tag.
-    CP   2                              ; A group?
-    LD   BC,4                           ; A length is 4 bytes.
-    JR   NZ,.skip                       ; No.
-    PUSH HL                             ; Keep it.
-    LD   BC,6                           ; Its owner.
-    ADD  HL,BC                          ; There.
-    LD   A,(HL)                         ; Low.
-    INC  HL                             ; High.
-    LD   H,(HL)                         ; The owner's value.
-    LD   L,A                            ; Complete.
-    OR   A                              ; This scope's?
-    SBC  HL,DE                          ; Compare.
-    POP  HL                             ; The entry.
-    LD   BC,8                           ; A group is 8 bytes.
-    JR   Z,.mine                        ; Yes.
-.skip: ; The next entry.
-    ADD  HL,BC                          ; Past it.
-    JR   .ent                           ; Again.
-.mine: ; Its count first: does it fit?
-    PUSH HL                             ; Keep the entry.
-    LD   BC,4                           ; The count.
-    ADD  HL,BC                          ; There.
-    LD   C,(HL)                         ; Low.
-    INC  HL                             ; High.
-    LD   B,(HL)                         ; Kept.
-    LD   H,B                            ; Its bytes:
-    LD   L,C                            ; the count
-    ADD  HL,HL                          ; times
-    ADD  HL,HL                          ; eight.
-    ADD  HL,HL                          ; Done.
-    PUSH HL                             ; Keep them.
-    LD   DE,(scBase)                    ; The room: from the base
-    ADD  HL,DE                          ; to the downward list.
-    LD   DE,(downPtr)                   ; Past it?
-    OR   A                              ; Compare,
-    SBC  HL,DE                          ; carry when it fits.
-    POP  DE                             ; The bytes.
-    POP  HL                             ; The entry.
-    RET  NC                             ; No room: no privates.
-    LD   A,D                            ; None at all?
-    OR   E                              ; Test.
-    RET  Z                              ; Then none.
-    PUSH BC                             ; Keep the count.
-    PUSH DE                             ; And the bytes.
-    INC  HL                             ; The position: record,
-    CALL ldDE                           ; low
-    LD   A,(HL)                         ; the offset.
-    CALL sSave                          ; Keep the stream's place.
-    EX   DE,HL                          ; The group's record
-    CALL sSeek                          ; and offset.
-    POP  BC                             ; The bytes.
-    LD   HL,(scBase)                    ; Into the scratch.
-.copy: ; One byte.
-    CALL sByte                          ; It.
-    LD   (HL),A                         ; Kept.
-    INC  HL                             ; Next.
-    DEC  BC                             ; Counted.
-    LD   A,B                            ; All?
-    OR   C                              ; Test.
-    JR   NZ,.copy                       ; No.
-    POP  HL                             ; The count.
-    LD   (scN),HL                       ; Held.
-    JP   sRest                          ; The stream's place back.
+scGet:
+  ld hl,(scVal)  ; The one held?
+  or a           ; Compare
+  sbc hl,de      ; with it.
+  ret z          ; Already.
+  ld (scVal),de  ; This one now,
+  ld hl,0        ; with none
+  ld (scN),hl    ; until found.
+  ld a,d         ; No scope?
+  and e          ; FFFFh
+  inc a          ; means none.
+  ret z          ; None.
+
+; The downward list.
+
+  ld hl,(downPtr)
+
+; One entry.
+
+.ent:
+  push hl        ; At its end?
+
+; Compare
+
+  ld bc,(downEnd)
+  or a           ; with
+  sbc hl,bc      ; the end.
+  pop hl         ; The entry.
+  ret nc         ; No group.
+  ld a,(hl)      ; Its tag.
+  cp 2           ; A group?
+  ld bc,4        ; A length is 4 bytes.
+  jr nz,.skip    ; No.
+  push hl        ; Keep it.
+  ld bc,6        ; Its owner.
+  add hl,bc      ; There.
+  ld a,(hl)      ; Low.
+  inc hl         ; High.
+  ld h,(hl)      ; The owner's value.
+  ld l,a         ; Complete.
+  or a           ; This scope's?
+  sbc hl,de      ; Compare.
+  pop hl         ; The entry.
+  ld bc,8        ; A group is 8 bytes.
+  jr z,.mine     ; Yes.
+
+; The next entry.
+
+.skip:
+  add hl,bc      ; Past it.
+  jr .ent        ; Again.
+
+; Its count first: does it fit?
+
+.mine:
+  push hl        ; Keep the entry.
+  ld bc,4        ; The count.
+  add hl,bc      ; There.
+  ld c,(hl)      ; Low.
+  inc hl         ; High.
+  ld b,(hl)      ; Kept.
+  ld h,b         ; Its bytes:
+  ld l,c         ; the count
+  add hl,hl      ; times
+  add hl,hl      ; eight.
+  add hl,hl      ; Done.
+  push hl        ; Keep them.
+
+; The room: from the base
+
+  ld de,(scBase)
+  add hl,de      ; to the downward list.
+
+; Past it?
+
+  ld de,(downPtr)
+  or a           ; Compare,
+  sbc hl,de      ; carry when it fits.
+  pop de         ; The bytes.
+  pop hl         ; The entry.
+  ret nc         ; No room: no privates.
+  ld a,d         ; None at all?
+  or e           ; Test.
+  ret z          ; Then none.
+  push bc        ; Keep the count.
+  push de        ; And the bytes.
+  inc hl         ; The position: record,
+  call ldDE      ; low
+  ld a,(hl)      ; the offset.
+  call sSave     ; Keep the stream's
+                 ; place.
+  ex de,hl       ; The group's record
+  call sSeek     ; and offset.
+  pop bc         ; The bytes.
+
+; Into the scratch.
+
+  ld hl,(scBase)
+
+; One byte.
+
+.copy:
+  call sByte     ; It.
+  ld (hl),a      ; Kept.
+  inc hl         ; Next.
+  dec bc         ; Counted.
+  ld a,b         ; All?
+  or c           ; Test.
+  jr nz,.copy    ; No.
+  pop hl         ; The count.
+  ld (scN),hl    ; Held.
+  jp sRest       ; The stream's place
+                 ; back.
 
 ;@ROUTINE IN HL OUT DE PRESERVES HL
-; Hash the six-byte packed name at HL as the writer does: h = h*33 + byte
-; from 5381, byte 5 masked to 87h.
+; Hash the six-byte packed name at HL as
+; the writer does: h = h*33 + byte from
+; 5381, byte 5 masked to 87h.
+;
+; A name's hash.
 
-nmHash: ; A name's hash.
-    PUSH HL                             ; Keep the name.
-    PUSH BC                             ; And BC.
-    LD   DE,5381                        ; The hash.
-    LD   B,6                            ; Six bytes.
-.byte: ; One byte.
-    PUSH HL                             ; Keep the place.
-    LD   H,D                            ; h,
-    LD   L,E                            ; times
-    ADD  HL,HL                          ; 2,
-    ADD  HL,HL                          ; 4,
-    ADD  HL,HL                          ; 8,
-    ADD  HL,HL                          ; 16,
-    ADD  HL,HL                          ; 32,
-    ADD  HL,DE                          ; 33.
-    EX   DE,HL                          ; In DE.
-    POP  HL                             ; The place.
-    LD   A,B                            ; The last byte,
-    DEC  A                              ; at B = 1?
-    LD   A,(HL)                         ; The byte.
-    JR   NZ,.plain                      ; Not the last.
-    AND  $87                            ; The last: masked.
-.plain: ; Add it.
-    ADD  A,E                            ; Low.
-    LD   E,A                            ; Kept.
-    JR   NC,.nc                         ; No carry.
-    INC  D                              ; Carry.
-.nc: ; The next.
-    INC  HL                             ; On.
-    DJNZ .byte                          ; All six.
-    POP  BC                             ; Restore BC.
-    POP  HL                             ; The name.
-    RET                                 ; Return.
+nmHash:
+  push hl        ; Keep the name.
+  push bc        ; And BC.
+  ld de,5381     ; The hash.
+  ld b,6         ; Six bytes.
+
+; One byte.
+
+.byte:
+  push hl        ; Keep the place.
+  ld h,d         ; h,
+  ld l,e         ; times
+  add hl,hl      ; 2,
+  add hl,hl      ; 4,
+  add hl,hl      ; 8,
+  add hl,hl      ; 16,
+  add hl,hl      ; 32,
+  add hl,de      ; 33.
+  ex de,hl       ; In DE.
+  pop hl         ; The place.
+  ld a,b         ; The last byte,
+  dec a          ; at B = 1?
+  ld a,(hl)      ; The byte.
+  jr nz,.plain   ; Not the last.
+  and $87        ; The last: masked.
+
+; Add it.
+
+.plain:
+  add a,e        ; Low.
+  ld e,a         ; Kept.
+  jr nc,.nc      ; No carry.
+  inc d          ; Carry.
+
+; The next.
+
+.nc:
+  inc hl         ; On.
+  djnz .byte     ; All six.
+  pop bc         ; Restore BC.
+  pop hl         ; The name.
+  ret            ; Return.
 
 ;@ROUTINE IN HL PRESERVES BC,HL
-; Print the name of the record at HL, with a period for a private.
+; Print the name of the record at HL,
+; with a period for a private.
+;
+; A name.
 
-nmPrint: ; A name.
-    PUSH BC                             ; Keep BC.
-    LD   A,$80                          ; Private?
-    CALL recFlag                        ; Test.
-    PUSH HL                             ; Kept for the caller.
-    LD   A,'.'                          ; A period
-    CALL NZ,putc                        ; for a private.
-    LD   B,3                            ; Three words.
-.word: ; One word.
-    CALL ldDE                           ; Low.
-    PUSH HL                             ; Keep the place.
-    PUSH BC                             ; And the count.
-    EX   DE,HL                          ; HL the word.
-    DEC  B                              ; The last word?
-    JR   NZ,.three                      ; No.
-    LD   A,H                            ; Eleven bits:
-    AND  7                              ; drop the flags.
-    LD   H,A                            ; c7*40 + c8.
-    CALL div40                          ; c8 in A, c7 in HL.
-    JR   .two                           ; Print them.
-.three: ; c1*1600 + c2*40 + c3.
-    CALL div40                          ; c3 in A, the rest in HL.
-    PUSH AF                             ; Keep c3.
-    CALL div40                          ; c2 in A, c1 in HL.
-    PUSH AF                             ; Keep c2.
-    LD   A,L                            ; c1.
-    CALL r40                            ; Printed.
-    POP  AF                             ; c2.
-    CALL r40                            ; Printed.
-    POP  AF                             ; c3.
-    CALL r40                            ; Printed.
-    JR   .done                          ; The next word.
-.two: ; c7 then c8.
-    PUSH AF                             ; Keep c8.
-    LD   A,L                            ; c7.
-    CALL r40                            ; Printed.
-    POP  AF                             ; c8.
-    CALL r40                            ; Printed.
-.done: ; The next word.
-    POP  BC                             ; The count.
-    POP  HL                             ; The place.
-    DJNZ .word                          ; All three.
-    POP  HL                             ; The record.
-    POP  BC                             ; Restore BC.
-    RET                                 ; Return.
+nmPrint:
+  push bc        ; Keep BC.
+  ld a,$80       ; Private?
+  call recFlag   ; Test.
+  push hl        ; Kept for the caller.
+  ld a,'.'       ; A period
+  call nz,putc   ; for a private.
+  ld b,3         ; Three words.
+
+; One word.
+
+.word:
+  call ldDE      ; Low.
+  push hl        ; Keep the place.
+  push bc        ; And the count.
+  ex de,hl       ; HL the word.
+  dec b          ; The last word?
+  jr nz,.three   ; No.
+  ld a,h         ; Eleven bits:
+  and 7          ; drop the flags.
+  ld h,a         ; c7*40 + c8.
+  call div40     ; c8 in A, c7 in HL.
+  jr .two        ; Print them.
+
+; c1*1600 + c2*40 + c3.
+
+.three:
+  call div40     ; c3 in A, the rest in
+                 ; HL.
+  push af        ; Keep c3.
+  call div40     ; c2 in A, c1 in HL.
+  push af        ; Keep c2.
+  ld a,l         ; c1.
+  call r40       ; Printed.
+  pop af         ; c2.
+  call r40       ; Printed.
+  pop af         ; c3.
+  call r40       ; Printed.
+  jr .done       ; The next word.
+
+; c7 then c8.
+
+.two:
+  push af        ; Keep c8.
+  ld a,l         ; c7.
+  call r40       ; Printed.
+  pop af         ; c8.
+  call r40       ; Printed.
+
+; The next word.
+
+.done:
+  pop bc         ; The count.
+  pop hl         ; The place.
+  djnz .word     ; All three.
+  pop hl         ; The record.
+  pop bc         ; Restore BC.
+  ret            ; Return.
 
 ;@ROUTINE IN HL OUT A,HL PRESERVES BC,DE
-; Divide HL by 40: the remainder in A, the quotient in HL.
+; Divide HL by 40: the remainder in A,
+; the quotient in HL.
+;
+; HL / 40.
 
-div40: ; HL / 40.
-    PUSH BC                             ; Keep BC.
-    LD   B,16                           ; Sixteen bits.
-    XOR  A                              ; The remainder.
-.bit: ; One bit.
-    ADD  HL,HL                          ; Shift a bit out
-    RLA                                 ; into the remainder.
-    CP   40                             ; At least 40?
-    JR   C,.no                          ; No.
-    SUB  40                             ; Take it off,
-    INC  L                              ; and set the quotient's bit.
-.no: ; The next bit.
-    DJNZ .bit                           ; All sixteen.
-    POP  BC                             ; Restore BC.
-    RET                                 ; A remainder, HL quotient.
+div40:
+  push bc        ; Keep BC.
+  ld b,16        ; Sixteen bits.
+  xor a          ; The remainder.
+
+; One bit.
+
+.bit:
+  add hl,hl      ; Shift a bit out
+  rla            ; into the remainder.
+  cp 40          ; At least 40?
+  jr c,.no       ; No.
+  sub 40         ; Take it off,
+  inc l          ; and set the
+                 ; quotient's bit.
+
+; The next bit.
+
+.no:
+  djnz .bit      ; All sixteen.
+  pop bc         ; Restore BC.
+  ret            ; A remainder, HL
+                 ; quotient.
 
 ;@ROUTINE IN A PRESERVES BC,DE,HL
-; Print RADIX-40 code A; code 0 is padding and prints nothing.
+; Print RADIX-40 code A; code 0 is
+; padding and prints nothing.
+;
+; One character.
 
-r40: ; One character.
-    OR   A                              ; Padding?
-    RET  Z                              ; Nothing.
-    ADD  A,'A'-1                        ; 1 to 26: A to Z.
-    CP   'Z'+1                          ; A letter?
-    JR   C,.out                         ; Yes.
-    SUB  'Z'+1-'0'                      ; 27 to 36: 0 to 9.
-    CP   '9'+1                          ; A digit?
-    JR   C,.out                         ; Yes.
-    LD   A,'_'                          ; 37: the underscore.
-.out: ; Print it.
-    JP   putc                           ; Printed.
+r40:
+  or a           ; Padding?
+  ret z          ; Nothing.
+  add a,'A'-1    ; 1 to 26: A to Z.
+  cp 'Z'+1       ; A letter?
+  jr c,.out      ; Yes.
+  sub 'Z'+1-'0'  ; 27 to 36: 0 to 9.
+  cp '9'+1       ; A digit?
+  jr c,.out      ; Yes.
+  ld a,'_'       ; 37: the underscore.
+
+; Print it.
+
+.out:
+  jp putc        ; Printed.
 
 ;@ROUTINE IN HL,B OUT CARRY
-; Pack B characters at HL into the six-byte key at keyBuf, as Atom does.
+; Pack B characters at HL into the
+; six-byte key at keyBuf, as Atom does.
 ; Carry when they cannot be a name.
+;
+; Pack a name.
 
-nmPack: ; Pack a name.
-    LD   A,B                            ; One to eight characters.
-    OR   A                              ; None?
-    SCF                                 ; Fail.
-    RET  Z                              ; Return.
-    CP   9                              ; More than eight?
-    CCF                                 ; Carry if so.
-    RET  C                              ; Fail.
-    LD   DE,keyBuf                      ; The key.
-    LD   C,3                            ; Three words.
-.word: ; One word.
-    PUSH DE                             ; Keep the place.
-    PUSH BC                             ; And the word count.
-    LD   A,C                            ; Characters in it:
-    DEC  A                              ; two in the last,
-    LD   C,2                            ; three
-    JR   Z,.last                        ; in
-    INC  C                              ; the others.
-.last: ; C characters into DE.
-    LD   DE,0                           ; The word.
-.char: ; word = word*40 + code.
-    PUSH HL                             ; Keep the text.
-    EX   DE,HL                          ; HL the word.
-    ADD  HL,HL                          ; Times 2,
-    ADD  HL,HL                          ; 4,
-    ADD  HL,HL                          ; 8,
-    LD   D,H                            ; kept,
-    LD   E,L                            ; then
-    ADD  HL,HL                          ; 16,
-    ADD  HL,HL                          ; 32,
-    ADD  HL,DE                          ; 40.
-    EX   DE,HL                          ; DE the word.
-    POP  HL                             ; The text.
-    XOR  A                              ; Padding,
-    INC  B                              ; unless characters
-    DEC  B                              ; are left.
-    JR   Z,.code                        ; None: zero.
-    LD   A,(HL)                         ; The character.
-    INC  HL                             ; Next.
-    DEC  B                              ; Counted.
-    PUSH BC                             ; Keep the counts.
-    CALL c40                            ; Its code.
-    POP  BC                             ; The counts.
-    JR   C,.bad                         ; Not one.
-.code: ; Add it.
-    ADD  A,E                            ; Low.
-    LD   E,A                            ; Kept.
-    JR   NC,.nc                         ; No carry.
-    INC  D                              ; Carry.
-.nc: ; The next character.
-    DEC  C                              ; In this word?
-    JR   NZ,.char                       ; Yes.
-    LD   A,B                            ; Characters left.
-    POP  BC                             ; The word count.
-    LD   B,A                            ; Characters left.
-    EX   (SP),HL                        ; HL the key's place.
-    CALL stDE                           ; The word,
-    EX   (SP),HL                        ; HL the text.
-    POP  DE                             ; The key's place.
-    DEC  C                              ; Another word?
-    JR   NZ,.word                       ; Yes.
-    OR   A                              ; Packed.
-    RET                                 ; No carry.
-.bad: ; Not a name.
-    POP  BC                             ; The word count.
-    POP  DE                             ; The place.
-    SCF                                 ; Fail.
-    RET                                 ; Return.
+nmPack:
+  ld a,b         ; One to eight
+                 ; characters.
+  or a           ; None?
+  scf            ; Fail.
+  ret z          ; Return.
+  cp 9           ; More than eight?
+  ccf            ; Carry if so.
+  ret c          ; Fail.
+  ld de,keyBuf   ; The key.
+  ld c,3         ; Three words.
+
+; One word.
+
+.word:
+  push de        ; Keep the place.
+  push bc        ; And the word count.
+  ld a,c         ; Characters in it:
+  dec a          ; two in the last,
+  ld c,2         ; three
+  jr z,.last     ; in
+  inc c          ; the others.
+
+; C characters into DE.
+
+.last:
+  ld de,0        ; The word.
+
+; word = word*40 + code.
+
+.char:
+  push hl        ; Keep the text.
+  ex de,hl       ; HL the word.
+  add hl,hl      ; Times 2,
+  add hl,hl      ; 4,
+  add hl,hl      ; 8,
+  ld d,h         ; kept,
+  ld e,l         ; then
+  add hl,hl      ; 16,
+  add hl,hl      ; 32,
+  add hl,de      ; 40.
+  ex de,hl       ; DE the word.
+  pop hl         ; The text.
+  xor a          ; Padding,
+  inc b          ; unless characters
+  dec b          ; are left.
+  jr z,.code     ; None: zero.
+  ld a,(hl)      ; The character.
+  inc hl         ; Next.
+  dec b          ; Counted.
+  push bc        ; Keep the counts.
+  call c40       ; Its code.
+  pop bc         ; The counts.
+  jr c,.bad      ; Not one.
+
+; Add it.
+
+.code:
+  add a,e        ; Low.
+  ld e,a         ; Kept.
+  jr nc,.nc      ; No carry.
+  inc d          ; Carry.
+
+; The next character.
+
+.nc:
+  dec c          ; In this word?
+  jr nz,.char    ; Yes.
+  ld a,b         ; Characters left.
+  pop bc         ; The word count.
+  ld b,a         ; Characters left.
+  ex (sp),hl     ; HL the key's place.
+  call stDE      ; The word,
+  ex (sp),hl     ; HL the text.
+  pop de         ; The key's place.
+  dec c          ; Another word?
+  jr nz,.word    ; Yes.
+  or a           ; Packed.
+  ret            ; No carry.
+
+; Not a name.
+
+.bad:
+  pop bc         ; The word count.
+  pop de         ; The place.
+  scf            ; Fail.
+  ret            ; Return.
 
 ;@ROUTINE IN A OUT A,CARRY
-; The RADIX-40 code of an uppercase letter, digit or underscore; carry if
+; The RADIX-40 code of an uppercase
+; letter, digit or underscore; carry if
 ; it is none of them.
+;
+; A character's code.
 
-c40: ; A character's code.
-    LD   C,A                            ; Keep it.
-    CP   '_'                            ; Underscore:
-    LD   A,37                           ; code 37.
-    RET  Z                              ; That one.
-    LD   A,C                            ; The character.
-    SUB  'A'                            ; A letter?
-    JR   C,.digit                       ; Below the letters.
-    CP   26                             ; Within them?
-    CCF                                 ; Carry if not.
-    RET  C                              ; Not a letter.
-    INC  A                              ; Codes 1 to 26.
-    RET                                 ; No carry.
-.digit: ; 0 to 9: codes 27 to 36.
-    LD   A,C                            ; The character.
-    SUB  '0'                            ; A digit?
-    RET  C                              ; No.
-    CP   10                             ; Within them?
-    CCF                                 ; Carry if not.
-    RET  C                              ; Not one.
-    ADD  A,27                           ; Its code.
-    RET                                 ; No carry.
+c40:
+  ld c,a         ; Keep it.
+  cp '_'         ; Underscore:
+  ld a,37        ; code 37.
+  ret z          ; That one.
+  ld a,c         ; The character.
+  sub 'A'        ; A letter?
+  jr c,.digit    ; Below the letters.
+  cp 26          ; Within them?
+  ccf            ; Carry if not.
+  ret c          ; Not a letter.
+  inc a          ; Codes 1 to 26.
+  ret            ; No carry.
+
+; 0 to 9: codes 27 to 36.
+
+.digit:
+  ld a,c         ; The character.
+  sub '0'        ; A digit?
+  ret c          ; No.
+  cp 10          ; Within them?
+  ccf            ; Carry if not.
+  ret c          ; Not one.
+  add a,27       ; Its code.
+  ret            ; No carry.
 
 ;@ROUTINE IN HL OUT ZERO PRESERVES HL
-; Z when the record at HL has keyBuf's name.
+; Z when the record at HL has
+; keyBuf's name.
+;
+; Compare names.
 
-keyCmp: ; Compare names.
-    PUSH HL                             ; Keep the record.
-    LD   DE,keyBuf                      ; The key.
-    LD   B,5                            ; Five whole bytes.
-.byte: ; One.
-    LD   A,(DE)                         ; The key's.
-    CP   (HL)                           ; The same?
-    JR   NZ,.out                        ; No.
-    INC  HL                             ; Next.
-    INC  DE                             ; Next.
-    DJNZ .byte                          ; All five.
-    LD   A,(HL)                         ; Byte 5's name bits.
-    AND  7                              ; Only them.
-    EX   DE,HL                          ; The key's.
-    CP   (HL)                           ; The same?
-.out: ; Z when equal.
-    POP  HL                             ; The record.
-    RET                                 ; Return.
+keyCmp:
+  push hl        ; Keep the record.
+  ld de,keyBuf   ; The key.
+  ld b,5         ; Five whole bytes.
+
+; One.
+
+.byte:
+  ld a,(de)      ; The key's.
+  cp (hl)        ; The same?
+  jr nz,.out     ; No.
+  inc hl         ; Next.
+  inc de         ; Next.
+  djnz .byte     ; All five.
+  ld a,(hl)      ; Byte 5's name bits.
+  and 7          ; Only them.
+  ex de,hl       ; The key's.
+  cp (hl)        ; The same?
+
+; Z when equal.
+
+.out:
+  pop hl         ; The record.
+  ret            ; Return.
 
 ;@ROUTINE OUT HL,CARRY
-; The global named keyBuf: its value; carry if there is none.
+; The global named keyBuf: its value;
+; carry if there is none.
+;
+; A global by name.
 
-gByKey: ; A global by name.
-    LD   HL,0                           ; From the first.
-.one: ; One global.
-    LD   DE,(hdN)                       ; At the end?
-    CALL cpHD                           ; with the count.
-    CCF                                 ; Carry
-    RET  C                              ; at the end.
-    PUSH HL                             ; Keep the index.
-    CALL gPtr                           ; Its record.
-    CALL keyCmp                         ; This name?
-    POP  DE                             ; The index.
-    JR   Z,recVal                       ; Yes: its value.
-    EX   DE,HL                          ; The index.
-    INC  HL                             ; The next.
-    JR   .one                           ; Again.
+gByKey:
+  ld hl,0        ; From the first.
+
+; One global.
+
+.one:
+  ld de,(hdN)    ; At the end?
+  call cpHD      ; with the count.
+  ccf            ; Carry
+  ret c          ; at the end.
+  push hl        ; Keep the index.
+  call gPtr      ; Its record.
+  call keyCmp    ; This name?
+  pop de         ; The index.
+  jr z,recVal    ; Yes: its value.
+  ex de,hl       ; The index.
+  inc hl         ; The next.
+  jr .one        ; Again.
 
 ;@ROUTINE IN HL OUT HL PRESERVES BC
-; The value of the record at HL; no carry.
+; The value of the record at HL;
+; no carry.
+;
+; A record's value.
 
-recVal: ; A record's value.
-    LD   DE,syValue                     ; Its value.
-    ADD  HL,DE                          ; There.
-    LD   A,(HL)                         ; Low.
-    INC  HL                             ; High.
-    LD   H,(HL)                         ; Kept.
-    LD   L,A                            ; Complete.
-    OR   A                              ; No carry.
-    RET                                 ; Return.
+recVal:
+  ld de,syValue  ; Its value.
+  add hl,de      ; There.
+  ld a,(hl)      ; Low.
+  inc hl         ; High.
+  ld h,(hl)      ; Kept.
+  ld l,a         ; Complete.
+  or a           ; No carry.
+  ret            ; Return.
 
 ;@ROUTINE IN HL,B OUT HL,CARRY
-; The value of the name of B characters at HL: a global; .name, a private
-; of the scope at PC; or Owner.name, a private of Owner's scope. Carry if
-; it is unknown.
+; The value of the name of B characters
+; at HL: a global; .name, a private of
+; the scope at PC; or Owner.name, a
+; private of Owner's scope. Carry if it
+; is unknown.
+;
+; A name's value.
 
-symByNm: ; A name's value.
-    LD   A,(dbgOk)                      ; Symbols?
-    OR   A                              ; Test.
-    SCF                                 ; None:
-    RET  Z                              ; unknown.
-    LD   D,H                            ; DE its start.
-    LD   E,L                            ; Kept.
-    LD   C,B                            ; Look for a period.
-.scan: ; One character.
-    LD   A,(HL)                         ; It.
-    CP   '.'                            ; A period?
-    JR   Z,.dot                         ; Yes.
-    INC  HL                             ; Next.
-    DEC  C                              ; Counted.
-    JR   NZ,.scan                       ; More.
-    EX   DE,HL                          ; A global: the name.
-    CALL nmPack                         ; The key.
-    RET  C                              ; Not a name.
-    JR   gByKey                         ; Found or not.
-.dot: ; HL the period, C the characters from it.
-    PUSH HL                             ; Keep the place.
-    PUSH BC                             ; And the count.
-    LD   A,B                            ; The owner's length.
-    SUB  C                              ; None?
-    JR   NZ,.owner                      ; Owner.name.
-    LD   HL,(rPC)                       ; .name: the scope at PC.
-    CALL scopeOf                        ; Its owner's value.
-    JR   .held                          ; Its privates.
-.owner: ; The owner, a global label.
-    LD   B,A                            ; Its length.
-    EX   DE,HL                          ; Its name.
-    CALL nmPack                         ; The key.
-    JR   C,.fail                        ; Not a name.
-    CALL gByKey                         ; Its value.
-    JR   C,.fail                        ; Unknown.
-    EX   DE,HL                          ; The scope.
-.held: ; Its privates.
-    CALL scGet                          ; Read.
-    POP  BC                             ; The count from the period.
-    POP  HL                             ; The period.
-    INC  HL                             ; The name after it.
-    DEC  C                              ; Its length.
-    LD   B,C                            ; Kept.
-    CALL nmPack                         ; The key.
-    RET  C                              ; Not a name.
-    LD   IY,keyCmp                      ; By name.
-    CALL pvEach                         ; Found?
-    SCF                                 ; Unknown
-    RET  NZ                             ; if not.
-    JR   recVal                         ; Its value.
-.fail: ; Unknown.
-    POP  BC                             ; Drop the count,
-    POP  HL                             ; and the place.
-    SCF                                 ; Unknown.
-    RET                                 ; Return.
+symByNm:
+  ld a,(dbgOk)   ; Symbols?
+  or a           ; Test.
+  scf            ; None:
+  ret z          ; unknown.
+  ld d,h         ; DE its start.
+  ld e,l         ; Kept.
+  ld c,b         ; Look for a period.
+
+; One character.
+
+.scan:
+  ld a,(hl)      ; It.
+  cp '.'         ; A period?
+  jr z,.dot      ; Yes.
+  inc hl         ; Next.
+  dec c          ; Counted.
+  jr nz,.scan    ; More.
+  ex de,hl       ; A global: the name.
+  call nmPack    ; The key.
+  ret c          ; Not a name.
+  jr gByKey      ; Found or not.
+
+; HL the period, C the characters
+; from it.
+
+.dot:
+  push hl        ; Keep the place.
+  push bc        ; And the count.
+  ld a,b         ; The owner's length.
+  sub c          ; None?
+  jr nz,.owner   ; Owner.name.
+  ld hl,(rPC)    ; .name: the scope at
+                 ; PC.
+  call scopeOf   ; Its owner's value.
+  jr .held       ; Its privates.
+
+; The owner, a global label.
+
+.owner:
+  ld b,a         ; Its length.
+  ex de,hl       ; Its name.
+  call nmPack    ; The key.
+  jr c,.fail     ; Not a name.
+  call gByKey    ; Its value.
+  jr c,.fail     ; Unknown.
+  ex de,hl       ; The scope.
+
+; Its privates.
+
+.held:
+  call scGet     ; Read.
+  pop bc         ; The count from the
+                 ; period.
+  pop hl         ; The period.
+  inc hl         ; The name after it.
+  dec c          ; Its length.
+  ld b,c         ; Kept.
+  call nmPack    ; The key.
+  ret c          ; Not a name.
+  ld iy,keyCmp   ; By name.
+  call pvEach    ; Found?
+  scf            ; Unknown
+  ret nz         ; if not.
+  jr recVal      ; Its value.
+
+; Unknown.
+
+.fail:
+  pop bc         ; Drop the count,
+  pop hl         ; and the place.
+  scf            ; Unknown.
+  ret            ; Return.
 
 ;@ROUTINE IN HL
-; Print every symbol whose value is HL: the globals, then the privates of
-; the scope there.
+; Print every symbol whose value is HL:
+; the globals, then the privates of the
+; scope there.
+;
+; The names of a value.
 
-namesAt: ; The names of a value.
-    LD   (nmWant),HL                    ; The value.
-    XOR  A                              ; None
-    LD   (nmAny),A                      ; printed yet.
-    CALL runFrst                        ; The globals with it.
-.glob: ; One.
-    CALL runNext                        ; The next, carry when done.
-    JR   C,.priv                        ; Done.
-    CALL .name                          ; Printed.
-    JR   .glob                          ; Again.
-.priv: ; The privates there.
-    LD   HL,(nmWant)                    ; The scope.
-    CALL scopeOf                        ; Its owner.
-    CALL scGet                          ; Its group.
-    LD   IY,.pv                         ; Each with the value.
-    CALL pvEach                         ; Printed.
-    LD   A,(nmAny)                      ; Printed any?
-    OR   A                              ; Test.
-    RET  NZ                             ; Yes.
-    LD   A,'-'                          ; None.
-    JP   putc                           ; Said.
-.pv: ; A private with the value?
-    PUSH HL                             ; Keep the record.
-    CALL recVal                         ; Its value.
-    LD   DE,(nmWant)                    ; The one wanted?
-    SBC  HL,DE                          ; No carry from recVal.
-    POP  HL                             ; The record.
-    RET  NZ                             ; No: on.
-.name: ; Print it; NZ, so the walk goes on.
-    CALL nmPrint                        ; Its name.
-    CALL space                          ; A space.
-    LD   A,1                            ; One
-    LD   (nmAny),A                      ; printed.
-    OR   A                              ; NZ.
-    RET                                 ; Return.
+namesAt:
+
+; The value.
+
+  ld (nmWant),hl
+  xor a          ; None
+  ld (nmAny),a   ; printed yet.
+  call runFrst   ; The globals with it.
+
+; One.
+
+.glob:
+  call runNext   ; The next, carry when
+                 ; done.
+  jr c,.priv     ; Done.
+  call .name     ; Printed.
+  jr .glob       ; Again.
+
+; The privates there.
+
+.priv:
+
+; The scope.
+
+  ld hl,(nmWant)
+  call scopeOf   ; Its owner.
+  call scGet     ; Its group.
+  ld iy,.pv      ; Each with the value.
+  call pvEach    ; Printed.
+  ld a,(nmAny)   ; Printed any?
+  or a           ; Test.
+  ret nz         ; Yes.
+  ld a,'-'       ; None.
+  jp putc        ; Said.
+
+; A private with the value?
+
+.pv:
+  push hl        ; Keep the record.
+  call recVal    ; Its value.
+
+; The one wanted?
+
+  ld de,(nmWant)
+  sbc hl,de      ; No carry from recVal.
+  pop hl         ; The record.
+  ret nz         ; No: on.
+
+; Print it; NZ, so the walk goes on.
+
+.name:
+  call nmPrint   ; Its name.
+  call space     ; A space.
+  ld a,1         ; One
+  ld (nmAny),a   ; printed.
+  or a           ; NZ.
+  ret            ; Return.
 
 ;@ROUTINE IN IY OUT HL,CARRY,ZERO
-; Walk the scope's privates held, calling IY with HL each record (BC and
-; HL kept for it) until it returns Z: then Z, no carry, HL that record.
-; NZ and carry when it never does.
+; Walk the scope's privates held,
+; calling IY with HL each record (BC and
+; HL kept for it) until it returns Z:
+; then Z, no carry, HL that record. NZ
+; and carry when it never does.
+;
+; Each private.
 
-pvEach: ; Each private.
-    LD   HL,(scBase)                    ; From the first.
-    LD   BC,(scN)                       ; Each.
-.one: ; One.
-    LD   A,B                            ; Any left?
-    OR   C                              ; Test.
-    JR   Z,.none                        ; No.
-    PUSH BC                             ; Keep the count.
-    PUSH HL                             ; And the record.
-    CALL .call                          ; The test.
-    POP  HL                             ; The record.
-    POP  BC                             ; The count.
-    JR   Z,.found                       ; It holds.
-    LD   DE,8                           ; Eight on.
-    ADD  HL,DE                          ; There.
-    DEC  BC                             ; Counted.
-    JR   .one                           ; Again.
-.found: ; Z and no carry.
-    CP   A                              ; So.
-    RET                                 ; HL the record.
-.none: ; NZ and carry.
-    DEC  A                              ; NZ,
-    SCF                                 ; carry.
-    RET                                 ; Return.
-.call: ; Call the test.
-    JP   (IY)                           ; Its own RET returns.
+pvEach:
+
+; From the first.
+
+  ld hl,(scBase)
+  ld bc,(scN)    ; Each.
+
+; One.
+
+.one:
+  ld a,b         ; Any left?
+  or c           ; Test.
+  jr z,.none     ; No.
+  push bc        ; Keep the count.
+  push hl        ; And the record.
+  call .call     ; The test.
+  pop hl         ; The record.
+  pop bc         ; The count.
+  jr z,.found    ; It holds.
+  ld de,8        ; Eight on.
+  add hl,de      ; There.
+  dec bc         ; Counted.
+  jr .one        ; Again.
+
+; Z and no carry.
+
+.found:
+  cp a           ; So.
+  ret            ; HL the record.
+
+; NZ and carry.
+
+.none:
+  dec a          ; NZ,
+  scf            ; carry.
+  ret            ; Return.
+
+; Call the test.
+
+.call:
+  jp (iy)        ; Its own RET returns.
 
 ;@ROUTINE IN HL
-; Start a run over the globals whose value is HL; runNext gives them.
+; Start a run over the globals whose
+; value is HL; runNext gives them.
+;
+; Start a run.
 
-runFrst: ; Start a run.
-    LD   (rnV),HL                       ; The value.
-    CALL gFind                          ; The first at or above it.
-    LD   (rnI),HL                       ; Kept.
-    RET                                 ; Return.
+runFrst:
+  ld (rnV),hl    ; The value.
+  call gFind     ; The first at or above
+                 ; it.
+  ld (rnI),hl    ; Kept.
+  ret            ; Return.
 
 ;@ROUTINE OUT HL,CARRY PRESERVES BC
-; The run's next global: HL its record; carry when the run is over.
+; The run's next global: HL its record;
+; carry when the run is over.
+;
+; The next of the run.
 
-runNext: ; The next of the run.
-    LD   HL,(rnI)                       ; Its index.
-    LD   DE,(hdN)                       ; Past the last?
-    CALL cpHD                           ; with the count.
-    CCF                                 ; Carry
-    RET  C                              ; at the end.
-    INC  HL                             ; The next one's,
-    LD   (rnI),HL                       ; kept.
-    DEC  HL                             ; This one.
-    PUSH BC                             ; Keep BC.
-    CALL gPtr                           ; Its record.
-    POP  BC                             ; Restore BC.
-    PUSH HL                             ; Keep it.
-    CALL recVal                         ; Its value.
-    LD   DE,(rnV)                       ; The run's?
-    SBC  HL,DE                          ; No carry from recVal.
-    POP  HL                             ; The record.
-    RET  Z                              ; Yes: no carry.
-    SCF                                 ; No: the run is over.
-    RET                                 ; Return.
-
-;@ROUTINE
-; Around a reload, by label: bpNames keeps each breakpoint's label and
-; offset in bpKeep; bpPlace sets each one kept to that label's new value
-; plus its offset, or clears it when the label is gone. A breakpoint with
-; no label stays where it was.
-
-bpNames: ; Remember.
-    XOR  A                              ; Keeping.
-    JR   bpWalk                         ; Each.
-bpPlace: ; Place them again.
-    LD   A,1                            ; Placing.
-bpWalk: ; Each slot.
-    LD   (bpMode),A                     ; Which.
-    LD   IX,bpTab                       ; The breakpoints.
-    LD   IY,bpKeep                      ; Eight bytes each: name, offset.
-    LD   B,NBP                          ; All slots.
-.one: ; One slot.
-    PUSH BC                             ; Keep the count.
-    LD   A,(bpMode)                     ; Placing?
-    OR   A                              ; Test.
-    JR   NZ,.place                      ; Yes.
-    LD   (IY+0),A                       ; No name yet:
-    LD   (IY+1),A                       ; the address stays.
-    LD   L,(IX+0)                       ; Its address.
-    LD   H,(IX+1)                       ; Complete.
-    LD   A,H                            ; Free?
-    OR   L                              ; Test.
-    JR   Z,.next                        ; Yes.
-    PUSH HL                             ; Keep the address.
-    CALL gBelow                         ; Its label.
-    POP  DE                             ; The address.
-    JR   C,.next                        ; None: by address.
-    PUSH DE                             ; Keep the address.
-    CALL gPtr                           ; Its record.
-    PUSH IY                             ; Its name
-    POP  DE                             ; to the slot's keep.
-    LD   BC,6                           ; Six bytes.
-    LDIR                                ; Copied; HL its value.
-    LD   E,(HL)                         ; The value,
-    INC  HL                             ; low
-    LD   D,(HL)                         ; and high.
-    POP  HL                             ; The address.
-    OR   A                              ; Less the value:
-    SBC  HL,DE                          ; the offset.
-    LD   (IY+6),L                       ; Kept,
-    LD   (IY+7),H                       ; whole.
-    JR   .next                          ; On.
-.place: ; A name?
-    LD   A,(IY+0)                       ; Never zero
-    OR   (IY+1)                         ; for one.
-    JR   Z,.next                        ; No: the address stays.
-    PUSH IY                             ; The name
-    POP  HL                             ; into
-    LD   DE,keyBuf                      ; the key.
-    LD   BC,5                           ; Five bytes,
-    LDIR                                ; then
-    LD   A,(HL)                         ; byte 5's
-    AND  7                              ; name bits.
-    LD   (DE),A                         ; Kept.
-    CALL gByKey                         ; Its value now.
-    LD   DE,0                           ; Gone: cleared.
-    JR   C,.set                         ; So.
-    LD   E,(IY+6)                       ; Plus
-    LD   D,(IY+7)                       ; the offset.
-    ADD  HL,DE                          ; The address.
-    EX   DE,HL                          ; In DE.
-.set: ; Store it.
-    LD   (IX+0),E                       ; Low.
-    LD   (IX+1),D                       ; High.
-.next: ; The next slot.
-    LD   DE,8                           ; Eight on.
-    ADD  IY,DE                          ; There.
-    INC  IX                             ; Two on.
-    INC  IX                             ; There.
-    POP  BC                             ; The count.
-    DJNZ .one                           ; All.
-    RET                                 ; Done.
+runNext:
+  ld hl,(rnI)    ; Its index.
+  ld de,(hdN)    ; Past the last?
+  call cpHD      ; with the count.
+  ccf            ; Carry
+  ret c          ; at the end.
+  inc hl         ; The next one's,
+  ld (rnI),hl    ; kept.
+  dec hl         ; This one.
+  push bc        ; Keep BC.
+  call gPtr      ; Its record.
+  pop bc         ; Restore BC.
+  push hl        ; Keep it.
+  call recVal    ; Its value.
+  ld de,(rnV)    ; The run's?
+  sbc hl,de      ; No carry from recVal.
+  pop hl         ; The record.
+  ret z          ; Yes: no carry.
+  scf            ; No: the run is over.
+  ret            ; Return.
 
 ;@ROUTINE
-; After the load scan: replace each group's lowest label with its owner's
+; Around a reload, by label: bpNames
+; keeps each breakpoint's label and
+; offset in bpKeep; bpPlace sets each
+; one kept to that label's new value
+; plus its offset, or clears it when the
+; label is gone. A breakpoint with no
+; label stays where it was.
+;
+; Remember.
+
+bpNames:
+  xor a          ; Keeping.
+  jr bpWalk      ; Each.
+
+; Place them again.
+
+bpPlace:
+  ld a,1         ; Placing.
+
+; Each slot.
+
+bpWalk:
+  ld (bpMode),a  ; Which.
+  ld ix,bpTab    ; The breakpoints.
+  ld iy,bpKeep   ; Eight bytes each:
+                 ; name, offset.
+  ld b,NBP       ; All slots.
+
+; One slot.
+
+.one:
+  push bc        ; Keep the count.
+  ld a,(bpMode)  ; Placing?
+  or a           ; Test.
+  jr nz,.place   ; Yes.
+  ld (iy+0),a    ; No name yet:
+  ld (iy+1),a    ; the address stays.
+  ld l,(ix+0)    ; Its address.
+  ld h,(ix+1)    ; Complete.
+  ld a,h         ; Free?
+  or l           ; Test.
+  jr z,.next     ; Yes.
+  push hl        ; Keep the address.
+  call gBelow    ; Its label.
+  pop de         ; The address.
+  jr c,.next     ; None: by address.
+  push de        ; Keep the address.
+  call gPtr      ; Its record.
+  push iy        ; Its name
+  pop de         ; to the slot's keep.
+  ld bc,6        ; Six bytes.
+  ldir           ; Copied; HL its value.
+  ld e,(hl)      ; The value,
+  inc hl         ; low
+  ld d,(hl)      ; and high.
+  pop hl         ; The address.
+  or a           ; Less the value:
+  sbc hl,de      ; the offset.
+  ld (iy+6),l    ; Kept,
+  ld (iy+7),h    ; whole.
+  jr .next       ; On.
+
+; A name?
+
+.place:
+  ld a,(iy+0)    ; Never zero
+  or (iy+1)      ; for one.
+  jr z,.next     ; No: the address
+                 ; stays.
+  push iy        ; The name
+  pop hl         ; into
+  ld de,keyBuf   ; the key.
+  ld bc,5        ; Five bytes,
+  ldir           ; then
+  ld a,(hl)      ; byte 5's
+  and 7          ; name bits.
+  ld (de),a      ; Kept.
+  call gByKey    ; Its value now.
+  ld de,0        ; Gone: cleared.
+  jr c,.set      ; So.
+  ld e,(iy+6)    ; Plus
+  ld d,(iy+7)    ; the offset.
+  add hl,de      ; The address.
+  ex de,hl       ; In DE.
+
+; Store it.
+
+.set:
+  ld (ix+0),e    ; Low.
+  ld (ix+1),d    ; High.
+
+; The next slot.
+
+.next:
+  ld de,8        ; Eight on.
+  add iy,de      ; There.
+  inc ix         ; Two on.
+  inc ix         ; There.
+  pop bc         ; The count.
+  djnz .one      ; All.
+  ret            ; Done.
+
+;@ROUTINE
+; After the load scan: replace each
+; group's lowest label with its owner's
 ; value, FFFFh when it has none.
+;
+; Owners.
 
-grOwn: ; Owners.
-    LD   HL,(downPtr)                   ; The downward list.
-.ent: ; One entry.
-    LD   DE,(downEnd)                   ; Compare
-    CALL cpHD                           ; the end.
-    RET  NC                             ; Done.
-    LD   A,(HL)                         ; Its tag.
-    LD   DE,4                           ; A length: 4 bytes.
-    CP   2                              ; A group?
-    JR   NZ,.skip                       ; No.
-    PUSH HL                             ; Keep it.
-    LD   DE,6                           ; Its lowest label.
-    ADD  HL,DE                          ; There.
-    PUSH HL                             ; Keep the place.
-    LD   A,(HL)                         ; Low.
-    INC  HL                             ; High.
-    LD   H,(HL)                         ; The label.
-    LD   L,A                            ; Complete.
-    AND  H                              ; None,
-    INC  A                              ; FFFFh,
-    LD   DE,$FFFF                       ; has no owner.
-    JR   Z,.put                         ; So.
-    CALL scopeOf                        ; Its owner's value.
-.put: ; Store it.
-    POP  HL                             ; The place.
-    LD   (HL),E                         ; Low.
-    INC  HL                             ; High.
-    LD   (HL),D                         ; Kept.
-    POP  HL                             ; The entry.
-    LD   DE,8                           ; A group: 8 bytes.
-.skip: ; Past it.
-    ADD  HL,DE                          ; The next.
-    JR   .ent                           ; Again.
+grOwn:
+
+; The downward list.
+
+  ld hl,(downPtr)
+
+; One entry.
+
+.ent:
+
+; Compare
+
+  ld de,(downEnd)
+  call cpHD      ; the end.
+  ret nc         ; Done.
+  ld a,(hl)      ; Its tag.
+  ld de,4        ; A length: 4 bytes.
+  cp 2           ; A group?
+  jr nz,.skip    ; No.
+  push hl        ; Keep it.
+  ld de,6        ; Its lowest label.
+  add hl,de      ; There.
+  push hl        ; Keep the place.
+  ld a,(hl)      ; Low.
+  inc hl         ; High.
+  ld h,(hl)      ; The label.
+  ld l,a         ; Complete.
+  and h          ; None,
+  inc a          ; FFFFh,
+  ld de,$FFFF    ; has no owner.
+  jr z,.put      ; So.
+  call scopeOf   ; Its owner's value.
+
+; Store it.
+
+.put:
+  pop hl         ; The place.
+  ld (hl),e      ; Low.
+  inc hl         ; High.
+  ld (hl),d      ; Kept.
+  pop hl         ; The entry.
+  ld de,8        ; A group: 8 bytes.
+
+; Past it.
+
+.skip:
+  add hl,de      ; The next.
+  jr .ent        ; Again.
