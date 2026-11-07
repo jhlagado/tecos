@@ -303,5 +303,16 @@
     "LPSTART",
     "TRAP_FOV",
     "TRAP_IQ"
+  ],
+  "src/numbind.asm": [
+    "NMSTREAM",
+    "NMFREAD",
+    "NMZERO"
+  ],
+  "test/programs/bindrun.asm": [
+    "QBSTART",
+    "NM_BYTE",
+    "QB_IQ2",
+    "TRAP_IQ"
   ]
 }
