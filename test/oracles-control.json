@@ -454,6 +454,78 @@
       }
     },
     {
+      "id": "TB4-positive",
+      "sourceSha256": "c75dc8a348d65fd48afda07d89f642ff4506f2a9e593a939cd1a44ec81801e98",
+      "assertionSha256": "f0653dae1a07e8fda96aca6f1ab72cf7dd9eaf39cc2f490478941afb8f5bafc3",
+      "referenceStdoutHex": "2d311b5b430d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "2d31200d0a",
+        "exit": 0,
+        "projection": "Pinned reference ESC[C numeric padding maps to one space; exact-integer arithmetic fixture agrees with approved f32 display"
+      }
+    },
+    {
+      "id": "TB4-negative",
+      "sourceSha256": "7706d194c041da17e116ce95536006667a9db9281afa539673b60a2a415e936e",
+      "assertionSha256": "3072f42237cfd8ea3275bba67bf2e3caf07e9ee3517c8098b64d4f43adbb30d8",
+      "referenceStdoutHex": "0d0a3f53594e54415820204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f53594e544158204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "TB4-boundary",
+      "sourceSha256": "e64feb3ebe4ddb925cb2d8f74f8eefd07b3f9a6962945f319dc55028481afac2",
+      "assertionSha256": "a0d59b12e28ed961286ea4890ca899680aa7268fd3ea8f8d247b249dc69f7651",
+      "referenceStdoutHex": "20301b5b430d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "2030200d0a",
+        "exit": 0,
+        "projection": "Pinned reference ESC[C numeric padding maps to one space; exact-integer arithmetic fixture agrees with approved f32 display"
+      }
+    },
+    {
+      "id": "TB6-positive",
+      "sourceSha256": "203b4685adb6914a974ef1b4d133fbc6921ca81963b9a105e8a464f616b7a618",
+      "assertionSha256": "b596bf4306402000c689ee3f099be00f32d17dfd2985c1fc22f7617236f97837",
+      "referenceStdoutHex": "20321b5b430d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "2032200d0a",
+        "exit": 0,
+        "projection": "Pinned reference ESC[C numeric padding maps to one space; exact-integer arithmetic fixture agrees with approved f32 display"
+      }
+    },
+    {
+      "id": "TB6-negative",
+      "sourceSha256": "60ed4fe43bad1fa3e430284d8c9d494b20e4258eeec8dc9cd38d2cb66e15b82f",
+      "assertionSha256": "3072f42237cfd8ea3275bba67bf2e3caf07e9ee3517c8098b64d4f43adbb30d8",
+      "referenceStdoutHex": "0d0a3f53594e54415820204552524f5220494e203130",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "3f53594e544158204552524f5220494e2031300d0a",
+        "exit": 1,
+        "projection": "BZ-14 complete-line error framing; remove historical leadingCRLF/double-space and add target trailingCRLF; error/line unchanged"
+      }
+    },
+    {
+      "id": "TB6-boundary",
+      "sourceSha256": "c5ec94140567b6aaea28a26cc77094bb5ea9e84325ebfa1f6cc8fa8c8ecb0555",
+      "assertionSha256": "a0d59b12e28ed961286ea4890ca899680aa7268fd3ea8f8d247b249dc69f7651",
+      "referenceStdoutHex": "20301b5b430d0a",
+      "target": {
+        "phase": "runtime",
+        "stdoutHex": "2030200d0a",
+        "exit": 0,
+        "projection": "Pinned reference ESC[C numeric padding maps to one space; exact-integer arithmetic fixture agrees with approved f32 display"
+      }
+    },
+    {
       "id": "TCB-positive",
       "sourceSha256": "4aaf11ed91aebec452d79d46d8e8bb1511eca55a70a78feee2dd7adcbb44f620",
       "assertionSha256": "ff60d6e6674da8211f2b3f0694dba03cea08db4e80a344fc967bcc5da1d4c659",
@@ -490,5 +562,5 @@
       }
     }
   ],
-  "scope": "40 unchanged approved case definitions (24 control/assignment and16 arithmetic/grammar witnesses); historical observations plus explicit selected console/error/f32 profile mapping. Oracle qualification is not native execution."
+  "scope": "46 unchanged approved case definitions (24 control/assignment,16 arithmetic/grammar and6 SGN/ABS witnesses); historical observations plus explicit selected console/error/f32 profile mapping. Oracle qualification is not native execution."
 }

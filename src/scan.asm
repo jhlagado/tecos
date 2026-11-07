@@ -129,7 +129,7 @@ STKEY:
   cp $AA         ; expression operators
                  ; cannot start a stmt
   jr c,STEND
-  cp $B4
+  cp $B7         ; operators/functions
   jp c,DEFSYNT
 
 STEND:
@@ -184,6 +184,12 @@ PRINTEND:
   jr z,SEMICOL
   cp '('         ; adjacent grouped item
   jr z,PRINT
+  cp $B4         ; adjacent function
+  jr c,PRNOFUNC
+  cp $B7
+  jr c,PRINT
+
+PRNOFUNC:
   cp 34          ; adjacent literal item
   jr z,PRINT
   cp 'A'         ; adjacent scalar item

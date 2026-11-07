@@ -93,6 +93,12 @@ VASSNAME:
   ld a,(hl)
   cp '('         ; grouped numeric RHS
   jp z,EXPRLET
+  cp $B4         ; unary functions
+  jr c,VANOFUNC
+  cp $B7
+  jp c,EXPRLET
+
+VANOFUNC:
   call NAMEKEY   ; scalar RHS only
   jp c,SLICE
   ld (RHSTYPE),a

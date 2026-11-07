@@ -293,6 +293,12 @@ NPNAME:
   ld a,(hl)      ; owned source byte
   cp '('
   jp z,EXPRPNT
+  cp $B4         ; unary functions
+  jr c,NPNOFUNC
+  cp $B7
+  jp c,EXPRPNT
+
+NPNOFUNC:
   jp VPRINT
 
 ; Emit numeric scalar display at DE.

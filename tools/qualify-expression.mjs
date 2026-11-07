@@ -6,17 +6,19 @@ import {checkAssemblyStyle} from './check-assembly-style.mjs';
 const [root,packet,out,mode]=process.argv.slice(2);
 await checkAssemblyStyle(root);
 const h=await createHarness(root,packet),cases=[];
-const tokens={'+':170,'-':171,'*':172,'/':173,'^':174,AND:175,OR:176,'>':177,'=':178,'<':179,NOT:168};
-const encode=s=>Buffer.from(s.match(/NOT|AND|OR|./g)?.map(x=>tokens[x]??x.charCodeAt(0))??[]);
+const tokens={'+':170,'-':171,'*':172,'/':173,'^':174,AND:175,OR:176,'>':177,'=':178,'<':179,NOT:168,SGN:180,INT:181,ABS:182};
+const encode=s=>Buffer.from(s.match(/NOT|AND|OR|SGN|INT|ABS|./g)?.map(x=>tokens[x]??x.charCodeAt(0))??[]);
 const prec=op=>op>=225?100:({170:121,171:121,172:123,173:123,174:127,175:80,176:70,168:90,208:125})[op];
 // Independent recursive precedence model for valid syntax; no emission or math.
 function reference(bytes){let i=0;const trace=[];const skip=()=>{while(bytes[i]===32||bytes[i]===9)i++;};
- function atom(){skip();const a=bytes[i];if(a===170){i++;return atom();}if(a===171||a===168){i++;expression(a===171?125:90);trace.push(a===171?208:168);return;}if(a===40){i++;expression(0);skip();assert.equal(bytes[i++],41);return;}assert.ok(a>=48&&a<=57||a>=65&&a<=90,'valid model primary');i++;trace.push(a);}
+ function atom(){skip();const a=bytes[i];if(a>=180&&a<=182){i++;skip();assert.equal(bytes[i++],40);expression(0);skip();assert.equal(bytes[i++],41);trace.push(a);return;}if(a===170){i++;return atom();}if(a===171||a===168){i++;expression(a===171?125:90);trace.push(a===171?208:168);return;}if(a===40){i++;expression(0);skip();assert.equal(bytes[i++],41);return;}assert.ok(a>=48&&a<=57||a>=65&&a<=90,'valid model primary');i++;trace.push(a);}
  function operator(){skip();const start=i,a=bytes[i];if(a>=177&&a<=179){let mask=0;while(bytes[i]>=177&&bytes[i]<=179){const bit=1<<(bytes[i++]-177);assert.equal(mask&bit,0);mask|=bit;skip();}return{op:224|mask,start,end:i};}if(a>=170&&a<=176)return{op:a,start,end:i+1};return null;}
  function expression(min){atom();for(;;){const op=operator();if(!op||prec(op.op)<min){if(op)i=op.start;return;}i=op.end;expression(prec(op.op)+1);trace.push(op.op);}}
- expression(0);skip();let depth=0,peak=0;for(const op of trace){if(op<128){depth++;peak=Math.max(peak,depth);}else if(op!==208&&op!==168)depth--;}assert.equal(depth,1);return{status:0,trace,tail:i,peak};}
+ expression(0);skip();let depth=0,peak=0;for(const op of trace){if(op<128){depth++;peak=Math.max(peak,depth);}else if(op!==208&&op!==168&&!(op>=180&&op<=182))depth--;}assert.equal(depth,1);return{status:0,trace,tail:i,peak};}
 function add(text,expected,fixtureMode=0){const bytes=Buffer.isBuffer(text)?text:encode(text);assert.ok(bytes.length<=255);cases.push({sourceHex:bytes.toString('hex'),fixtureMode,...(expected??reference(bytes))});}
 for(const s of ['A','2^3^2','-2^2','(-2)^2','2^-2','-2^2^2','2*-3^2','NOT1=0','NOT1+1','1=1AND2=2','1OR2AND4','NOT1AND3','-NOT1','NOT-1','NOTNOT1','1<2<3','1<2<0','A+B*C','A*B+C','A/(B-C)','A-B-C','A^-B^C','A^+B^C','++A','--A','A+B;C','A+B:C','A+B,C','A+B)C','A B','A\t+\tB'])add(s);
+for(const s of ['SGN(A)','ABS(-A)','INT(A+B)','ABS(SGN(-A))','SGN(ABS(A))','ABS(A)+SGN(B)*C','-ABS(-A)','ABS(A)^B','ABS((A+B)*C)','ABS(A);B','SGN( A )'])add(s);
+for(const [s,tail,trace,peak] of [['SGNA',1,[],0],['ABS()',2,[],0],['SGN(A',3,[65],1],['ABS(A/B+',6,[65,66,173],2]])add(s,{status:1,trace,tail,peak});
 const relationTokens=['<','=','>'];for(let n=1;n<=4;n++){const visit=s=>{if(s.length===n){const valid=new Set(s).size===s.length;add('A'+s+'B',valid?undefined:{status:1,trace:[65],tail:1+new Set(s.slice(0,[...s].findIndex((c,i)=>s.indexOf(c)<i))).size,peak:1});return;}for(const c of relationTokens)visit(s+c);};visit('');}
 // Explicit failure checkpoints and callback contract controls.
 for(const [s,status,trace,tail,peak] of [['',1,[],0,0],['+',1,[],1,0],['A+',1,[65],2,1],['(A',1,[65],2,1],['(A/B',1,[65,66,173],4,2],['A+()',1,[65],3,1],['A+@',2,[65],2,1],[')',1,[],0,0],['A/B+',1,[65,66,173],4,2],['A/B<<C',1,[65,66],4,2]])add(s,{status,trace,tail,peak});

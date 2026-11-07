@@ -384,6 +384,10 @@ XPREDUCE:
   ex af,af'      ; switch alternate AF
   push af        ; save alternate AF
   ex af,af'      ; switch alternate AF
+  cp $B4         ; SGN function token
+  jr z,XPRNEG
+  cp $B6         ; ABS function token
+  jr z,XPRNEG
   cp $D0         ; unary negate token
   jr z,XPRNEG
   cp $AA         ; first binary
@@ -454,7 +458,19 @@ XPRNEG:
   ld a,$21       ; LD HL,live payload
   call EMIT
   call WORDOUT
-  ld a,175       ; XOR A, negate id0
+  ld a,$3E       ; LD A, unary selector
+  call EMIT
+  ld a,(XPGOP)   ; parser operation
+  cp $B4         ; SGN selects2
+  ld a,2
+  jr z,XPRUNID
+  ld a,(XPGOP)
+  cp $B6         ; ABS selects1
+  ld a,1
+  jr z,XPRUNID
+  xor a          ; otherwise negate0
+
+XPRUNID:
   call EMIT
   ld a,$CD
   call EMIT

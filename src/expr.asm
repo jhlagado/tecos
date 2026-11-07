@@ -74,6 +74,12 @@ XPLOOP:
   jp z,XPSYNT
   cp ','         ; list boundary
   jp z,XPSYNT
+  cp $B4         ; SGN/INT/ABS primary
+  jr c,XPNOFUN
+  cp $B7         ; later functions wait
+  jr c,XPFUNC
+
+XPNOFUN:
   cp '('
   jr z,XPOPEN
   cp $AA         ; unary plus passes
@@ -148,6 +154,17 @@ XPGOT:
   xor a          ; now expect operator
   ld (XPWANT),a  ; next grammar position
   jp XPLOOP
+
+XPFUNC:
+  call XPPUSH    ; function below marker
+  or a           ; capacity status
+  jp nz,XPRESULT
+  call XPTAKE    ; consume function byte
+  call XPCHAR    ; allow owned spaces
+  cp '('         ; mandatory argument
+  jp nz,XPSYNT
+  xor a          ; bracket barrier
+  jp XPPREFIX
 
 XPOPEN:
   xor a          ; parenthesis marker
@@ -297,6 +314,15 @@ XPCLOSE:
 XPCLOSED:
   call XPPOP     ; discard only marker
   call XPTAKE    ; consume closing token
+  call XPTOP     ; function owns marker
+  jp c,XPLOOP
+  cp $B4         ; first unary function
+  jp c,XPLOOP
+  cp $B7         ; after unary functions
+  jp nc,XPLOOP
+  call XPDROP    ; function before power
+  or a           ; propagate lower fault
+  jp nz,XPRESULT
   jp XPLOOP
 
 XPFINISH:
@@ -458,6 +484,12 @@ XPPOP:
 XPDROP:
   call XPPOP
   ld c,a         ; pending operator
+  cp $B4         ; function is unary
+  jr c,XPDNOTFN
+  cp $B7
+  jr c,XPUNARY
+
+XPDNOTFN:
   cp $D0         ; unary negate token
   jr z,XPUNARY
   cp $A8         ; NOT token

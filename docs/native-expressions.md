@@ -1,5 +1,8 @@
 # Native arithmetic expressions
 
+SGN()/ABS() and current compiler/coverage figures extend this completed increment;
+see [native functions](native-functions.md). Figures below retain this baseline.
+
 The distributed compiler now lowers numeric scalar expressions through native
 BAZA.COM under pinned TEC-OS. It supports binary +, -, *, /, unary + and -,
 parentheses and numeric scalar operands in LET and PRINT. Multiplication and

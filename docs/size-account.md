@@ -1,7 +1,7 @@
 # First native compiler size account
 
-Current native expression compiler: **14,336 file / 14,138 logical bytes**.
-The current partition and native measurements are in [native expressions](native-expressions.md).
+Current native expression compiler: **14,464 file / 14,255 logical bytes**.
+The current partition and native measurements are in [native functions](native-functions.md).
 Older tables below retain their historical baseline scope.
 The opening table below is the pre-numeric baseline; the numeric increment and
 complete current partition are recorded at the end and in native-numeric.md.
