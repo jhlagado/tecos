@@ -132,7 +132,7 @@ STKEY:
   or a           ; END at line end
   jr z,GENSTOP
   cp ':'         ; boundary after END
-  jp nz,SLICE
+  jp nz,DEFSYNT
 
 ; END transfers directly to runtime
 ; exit; later emitted code is
@@ -162,6 +162,8 @@ PRINT:
   jr z,NEWLINE
   cp ':'         ; end of this PRINT
   jr z,NEWLINE
+  cp ')'         ; invalid primary
+  jp z,DEFSYNT
   cp 34          ; literal or variable
   jp nz,VPRINT
   call QLIT
@@ -181,6 +183,8 @@ PRINTEND:
   jr c,PRINT
 
 PRINTSEP:
+  cp ')'         ; keep printed prefix
+  jp z,DEFSYNT
   or a
   jr z,NEWLINE
   cp ':'         ; PRINT ends at colon

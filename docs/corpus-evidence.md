@@ -10,11 +10,10 @@ approved target error framing. The one numeric-output projection concerns the
 exact integer 2; it does not qualify general floating-point output.
 
 `test/native-control-evidence.json` retains the actual pinned-emulator run.
-Nineteen cases compiled natively and matched their qualified observations in a
-fresh execution without compiler or source present. Five were refused as
-unimplemented: T80-negative, T88-positive, T88-negative, T88-boundary and
-T99-negative. Those refusals are blocked cases, never compatibility passes.
-This is 19/233 active inventory cases (8.15%), not an estimate of project effort.
+Twenty-two cases compiled natively and matched their qualified observations in a
+fresh execution without compiler or source present. Two were refused as
+unimplemented: T88-positive and T88-boundary. Those refusals are blocked cases, never compatibility passes.
+This is 22/233 active inventory cases (9.44%), not an estimate of project effort.
 
 The validator checks physical source bytes, compiler identity at entry, actual
 BDOS reads/writes/rename, generated and loaded executable hashes, fresh-program

@@ -45,7 +45,7 @@ QLEND:
 
 TRYLET:
   call NAMEKEY   ; canonical name/kind
-  jp c,SLICE
+  jp c,DEFSYNT
   push af        ; keep kind across =
   ld a,(hl)      ; next source byte
   cp $B2         ; tokenized equals

@@ -202,3 +202,20 @@ TAILQUOT:
   xor 1          ; enter/leave quotation
   ld b,a
   jr TAILNEXT
+
+; Emit a deferred SYNTAX fault at the
+; active source context. Enter by JP,
+; with HL at malformed statement text.
+; Preserve emitted prefix effects. The
+; fatal tail drops this physical line.
+; No compiler helper frame may be live.
+; Main registers change; no allocation.
+
+DEFSYNT:
+  ld a,1         ; shared error helper
+  ld (MODGO),a   ; select error module
+  xor a          ; no GOSUB frame
+  ld (GSFLAG),a
+  push hl        ; common transfer path
+  ld de,$FFFF    ; deferred SYNTAX code
+  jp GENXFER     ; fatal tail drops line

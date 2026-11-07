@@ -102,3 +102,7 @@ general error-recovery gates remain open. HELLO is unchanged by this module.
 Literal-backed scalar string variables are now compiled natively; see
 native-string-scalars.md for exact supported forms, binding, namespace rules
 and measured capacities. Dynamic strings/arrays/functions/GC remain open.
+
+Selected malformed END/assignment/PRINT forms now preserve runtime SYNTAX
+error timing and prior output; see deferred-syntax.md. This is a narrow
+historically checked extension, not general syntax recovery or expressions.

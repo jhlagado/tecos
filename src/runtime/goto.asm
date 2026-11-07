@@ -1,8 +1,8 @@
 ; Optional transfer/error module.
 ; The native template builder supplies
 ; console addresses and this module's
-; fixed origin. Programs without GOTO
-; omit every byte of this module.
+; fixed origin. Transfer, control and
+; deferred-error consumers select it.
 
 ; Transfer to address DE, attributing a
 ; fault to BASIC line HL. Zero target

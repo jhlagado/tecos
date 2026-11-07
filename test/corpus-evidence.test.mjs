@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {qualifyControlOracles} from '../tools/qualify-control-oracles.mjs';
 import {historicalPin,digest,validateControlOracles,validateNativeCorpus} from '../tools/corpus-evidence.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url)),cases=JSON.parse(read('test/cases.json')),oracles=JSON.parse(read('test/oracles-control.json')),evidence=JSON.parse(read('test/native-control-evidence.json')),compilerSha=digest(read('dist/BAZA.COM'));
-const validate=(r=evidence,o=oracles,c=cases)=>validateNativeCorpus(r,o,c,compilerSha),result=validate();assert.equal(result.qualifiedOracles,24);assert.equal(result.activeInventory,233);assert.equal(result.passed,19);assert.equal(result.blockedUnimplemented,5);
+const validate=(r=evidence,o=oracles,c=cases)=>validateNativeCorpus(r,o,c,compilerSha),result=validate();assert.equal(result.qualifiedOracles,24);assert.equal(result.activeInventory,233);assert.equal(result.passed,22);assert.equal(result.blockedUnimplemented,2);
 let controls=0;function reject(change){const r=structuredClone(evidence);change(r);assert.throws(()=>validate(r));controls++;}const passed=r=>r.rows.find(x=>x.corpusCaseId&&!x.blockedUnimplemented),blocked=r=>r.rows.find(x=>x.blockedUnimplemented);
 reject(r=>passed(r).compiler.entries=0);
 reject(r=>passed(r).compiler.loadedImageSha256='host-compiler');
