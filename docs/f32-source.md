@@ -23,8 +23,10 @@ source-to-release parity without a host assembler. It does not execute BASIC
 or prove all arithmetic inputs. Existing BZ1 isolated arithmetic observations
 remain separate evidence with their stated limits.
 
-Required adapters still include finite-value validation, canonical positive
-zero, public register preservation, BASIC floor conversions and error mapping.
+The separate [arithmetic adapter component](f32-adapter.md) now implements
+finite-value validation, canonical positive zero and public register
+preservation for four binary operations. It remains unlinked. BASIC floor
+conversions and generated-program error mapping are still required.
 The private comparison routine does not normalize raw subnormal bit patterns.
 Its integer conversions truncate toward zero, which is unsuitable for BASIC
 INT and percent assignment without an adapter. Arithmetic overflow/division and
