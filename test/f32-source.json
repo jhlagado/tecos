@@ -1,0 +1,115 @@
+{
+  "veaCommit": "1ad187cfcfbd1e14678076b950059d944e8991e6",
+  "librarySha256": "ac10925462681766fe52525fc5a642d9b1282f8a33d981ebf793af2d0bf2aee7",
+  "sources": {
+    "runtime/cpm22/f32.asm": "9c27c171a803a3fceb873fe16d5dd4e4b3cfad4b3e8c89a51751e6391b3649f5",
+    "runtime/cpm22/cpm22.asm": "46b26274da374f013eea208cfd3bdafe24ca06d2a166ac9c107900121f13dd2a"
+  },
+  "modules": [
+    {
+      "ordinal": 42,
+      "name": "CMP32U",
+      "path": "src/runtime/f32/f02a.asm",
+      "bytes": 15
+    },
+    {
+      "ordinal": 44,
+      "name": "NEG32",
+      "path": "src/runtime/f32/f02c.asm",
+      "bytes": 16
+    },
+    {
+      "ordinal": 54,
+      "name": "FP_VAR",
+      "path": "src/runtime/f32/f036.asm",
+      "bytes": 24
+    },
+    {
+      "ordinal": 55,
+      "name": "FP_UNPK",
+      "path": "src/runtime/f32/f037.asm",
+      "bytes": 80
+    },
+    {
+      "ordinal": 56,
+      "name": "FP_SHR",
+      "path": "src/runtime/f32/f038.asm",
+      "bytes": 34
+    },
+    {
+      "ordinal": 57,
+      "name": "FP_PACK",
+      "path": "src/runtime/f32/f039.asm",
+      "bytes": 131
+    },
+    {
+      "ordinal": 58,
+      "name": "FADD",
+      "path": "src/runtime/f32/f03a.asm",
+      "bytes": 139
+    },
+    {
+      "ordinal": 59,
+      "name": "FSUB",
+      "path": "src/runtime/f32/f03b.asm",
+      "bytes": 9
+    },
+    {
+      "ordinal": 60,
+      "name": "FMUL",
+      "path": "src/runtime/f32/f03c.asm",
+      "bytes": 118
+    },
+    {
+      "ordinal": 61,
+      "name": "FDIV",
+      "path": "src/runtime/f32/f03d.asm",
+      "bytes": 135
+    },
+    {
+      "ordinal": 62,
+      "name": "FCMP",
+      "path": "src/runtime/f32/f03e.asm",
+      "bytes": 36
+    },
+    {
+      "ordinal": 63,
+      "name": "I2F",
+      "path": "src/runtime/f32/f03f.asm",
+      "bytes": 16
+    },
+    {
+      "ordinal": 64,
+      "name": "U2F",
+      "path": "src/runtime/f32/f040.asm",
+      "bytes": 11
+    },
+    {
+      "ordinal": 65,
+      "name": "F2I",
+      "path": "src/runtime/f32/f041.asm",
+      "bytes": 29
+    },
+    {
+      "ordinal": 66,
+      "name": "F2U",
+      "path": "src/runtime/f32/f042.asm",
+      "bytes": 17
+    },
+    {
+      "ordinal": 67,
+      "name": "FP_INT",
+      "path": "src/runtime/f32/f043.asm",
+      "bytes": 16
+    },
+    {
+      "ordinal": 68,
+      "name": "FP_MAG",
+      "path": "src/runtime/f32/f044.asm",
+      "bytes": 49
+    }
+  ],
+  "codeBytes": 851,
+  "scratchBytes": 24,
+  "scope": "Private core source port; unlinked from BAZA and generated programs; public adapters remain required"
+}

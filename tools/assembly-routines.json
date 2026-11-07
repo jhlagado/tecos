@@ -174,5 +174,54 @@
     "VPRINT",
     "GENCOPY",
     "GENSTORE"
+  ],
+  "src/runtime/f32/f02a.asm": [
+    "CMP32U"
+  ],
+  "src/runtime/f32/f02c.asm": [
+    "NEG32"
+  ],
+  "src/runtime/f32/f036.asm": [],
+  "src/runtime/f32/f037.asm": [
+    "FP_UNPK"
+  ],
+  "src/runtime/f32/f038.asm": [
+    "FP_SHR"
+  ],
+  "src/runtime/f32/f039.asm": [
+    "FP_PACK"
+  ],
+  "src/runtime/f32/f03a.asm": [
+    "FADD"
+  ],
+  "src/runtime/f32/f03b.asm": [
+    "FSUB"
+  ],
+  "src/runtime/f32/f03c.asm": [
+    "FMUL"
+  ],
+  "src/runtime/f32/f03d.asm": [
+    "FDIV"
+  ],
+  "src/runtime/f32/f03e.asm": [
+    "FCMP"
+  ],
+  "src/runtime/f32/f03f.asm": [
+    "I2F"
+  ],
+  "src/runtime/f32/f040.asm": [
+    "U2F"
+  ],
+  "src/runtime/f32/f041.asm": [
+    "F2I"
+  ],
+  "src/runtime/f32/f042.asm": [
+    "F2U"
+  ],
+  "src/runtime/f32/f043.asm": [
+    "FP_INT"
+  ],
+  "src/runtime/f32/f044.asm": [
+    "FP_MAG"
   ]
 }
