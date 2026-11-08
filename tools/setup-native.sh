@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Prepare the pinned native TEC-OS harness in WORK, ready for
 # build-native.mjs and the qualify-*.mjs tools. PACKET is the reviewed
 # TEC-OS output archive kept in Origo at
@@ -10,7 +10,7 @@
 #
 # On success it prints the arguments the native tools take:
 #   TECOS_ROOT=WORK/tecos-root PACKET_OUTPUT=WORK/packet/output
-set -eu
+set -euo pipefail
 
 if [ $# -ne 2 ]; then
   echo "usage: tools/setup-native.sh WORK PACKET" >&2
@@ -31,7 +31,7 @@ node -e 'process.exit(process.version==="v24.22.1"?0:1)' || {
   exit 1
 }
 
-echo "$PACKET_SHA256  $PACKET" | sha256sum -c - >/dev/null || {
+node -e 'const c=require("crypto"),f=require("fs");process.exit(c.createHash("sha256").update(f.readFileSync(process.argv[1])).digest("hex")===process.argv[2]?0:1)' "$PACKET" "$PACKET_SHA256" || {
   echo "packet hash differs from the reviewed archive" >&2
   exit 1
 }

@@ -34,14 +34,15 @@ Error hooks retain the current BASIC source context. The readonly source-watch
 range now covers941carried math instruction bytes, including the121-byte floor
 closure, plus65metadata bytes. None may execute or change in the compiler.
 
-The reproducible compiler has SHA256
+At this INT increment the reproducible compiler had SHA256
 `16114721e7c56ad8c09170bf1c771cbd99f7438fe800ace44b19a1029fa8df81`:
 14,720file/14,482logical bytes. Growth from SGN/ABS is256file/227logical bytes:
 221instructions (including121carried floor),4metadata and2compiler workspace
 bytes for the selected floor output address. The full partition is10,053
 instructions+925templates+1,162constants+1,574workspace+768reservedstack.
 The130-byte debug receipt and108record padding bytes are outside logical
-allocation. No numerical compiler-size ceiling has been chosen.
+allocation. The current compiler is in [size-account.md](size-account.md), and
+its ceiling is Origo P7's BZ-23.
 
 INT-only runtime inclusion saves138code bytes against copying all259conversion
 bytes; it adds no runtime static workspace. The persisted `PRINT INT(-1.2)`
