@@ -1,5 +1,7 @@
 # Native compiler architecture comparison
 
+> Historical: this is the BZ1 design, which assumed three source scans, editor normalisation, deferred syntax lowering and runtime templates carried in the compiler. The current design is Origo P7 BZ-22 and BZ-25: two passes over source compiled as written, static errors reported by the compiler, and a postfix program with its runtime copied from `BAZA.RTL`. [The README](../README.md) and [differences.md](differences.md) describe the compiler as built.
+
 > Approved under BZ-14; see [approval.md](approval.md). The selected package supersedes historical pending-approval labels and alternative recommendations below. Estimates and unexecuted qualification remain explicitly unmeasured.
 
 > Finite f32 representation is owner-approved (BZ-12); runtime.md and numeric-contract.md define the reconciled ABI and explicit pending profile choices.

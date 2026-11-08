@@ -1,5 +1,7 @@
 # Runtime and compiler budgets after f32 selection
 
+> Historical: this is the BZ1 design, which assumed runtime templates resident in the compiler and a compiler that had not yet been built. The current design is Origo P7 BZ-22 and BZ-25: two passes over source compiled as written, static errors reported by the compiler, and a postfix program with its runtime copied from `BAZA.RTL`. [The README](../README.md) and [differences.md](differences.md) describe the compiler as built.
+
 Measured existing code is distinguished from design allocations. No Baza native body exists; a complete runtime or compiler byte count cannot honestly be measured before implementation. Model envelopes are not approved limits. All addresses use the smallest investigated TPA,0100h..B6E3h (46,564bytes), with dynamic ceiling discovery for other configurations.
 
 ## Numeric module account
