@@ -1,0 +1,18 @@
+{
+  "kind": "ROM81403_DATA_PREPARATION_ALLOCATION",
+  "runtimeAuthority": false,
+  "rootLogicalSlotAssigned": false,
+  "sourceAllocation": "b4dbe0cc",
+  "offerSha256": "65acc51bc88fc530f5724a4daa562fb5b6b2c2d1d79c649b1a8a9805bb60d19b",
+  "copySha256": "ff30b7306d2cb410c6b5410c06f41bc7bcc9c4d3a8587ca0c3d0cad831972a6d",
+  "packetCommit": null,
+  "prestartSha256": null,
+  "budget": {
+    "wholeSeconds": 120,
+    "wholeMiB": 600,
+    "actorBound": 1,
+    "finalReceiptReserveMiB": 8,
+    "receiptMaxBytes": 262144,
+    "cooperativeStopBeforeWholeSeconds": 2
+  }
+}

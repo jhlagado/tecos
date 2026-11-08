@@ -1,0 +1,22 @@
+{
+  "kind": "ROM81403_DATA_ORIGINAL_PRESTART",
+  "completedBeforePythonStartup": false,
+  "offerSha256": null,
+  "copySha256": null,
+  "packetCommit": null,
+  "runtimeManifestSha256": "ae93d8a82e1d58bcf3ecd789bd15d8cd49fe42fde9ba465c2221ec6deb6c1d9d",
+  "clockDomain": "CLOCK_BOOTTIME",
+  "externalEntryBoottimeNs": null,
+  "hostContext": {
+    "kernelRelease": "6.18.57",
+    "bootId": "c78ae696-ef85-4e22-be3d-e7bfd00cfe73"
+  },
+  "allMembersVerified": false,
+  "allRuntimeTreesLinksAbsencesVerified": false,
+  "all240SourcesVerified": false,
+  "freshRootReceiptFailureVerified": false,
+  "originalEnvironmentVerified": false,
+  "runtimeAuthority": false,
+  "note": "Inactive source template. Root retains its original actual observation before this Python startup. The containing external interval begins before the observation and bootstrap.",
+  "originalGuardEnvironmentAbsent": false
+}
