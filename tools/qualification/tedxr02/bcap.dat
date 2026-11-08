@@ -9,8 +9,8 @@
   "function": "collectBaseline",
   "collector": {
     "path": "/workspace/thorium/tools/qualification/tedxr02/collect.mjs",
-    "bytes": 18298,
-    "sha256": "d1e3ea6ca609a05ef31e875addcc0cee23457e52150613d29e80eb0bd7c530ea",
+    "bytes": 19401,
+    "sha256": "b2ba488856e3b15e84da0ee1e5bfac5bbaf24ba121b91830548ce01b9318090f",
     "mode": "0o644"
   },
   "sourceFiles": [
@@ -164,5 +164,69 @@
   ],
   "subjectExecuted": false,
   "providerPrepared": false,
-  "candidateHash": null
+  "candidateHash": null,
+  "sourceCorrection": {
+    "findings": [
+      "U12-01",
+      "U12-02"
+    ],
+    "parentPublication": "4e408fcd5f207ac3ae9af61b0a06afdcc16e0ed2",
+    "preservedBefore": "/workspace/scratch/tedxr02-units12-correction01/before",
+    "noDirectoryChange": true,
+    "aggregateAccounting": "Reserve complete artifact length before creation; reserve each event row before write; never unreserve; receipts count completed outputs separately.",
+    "regularFdCleanup": "Rethrow the identical primary body exception, record/log secondary close errors; close-only error remains primary.",
+    "sourceOnly": true,
+    "subjectExecuted": false
+  },
+  "requiredDirectFailureControls": [
+    {
+      "id": "U12C01",
+      "sourcePath": "save",
+      "fault": "full aggregate-boundary artifact then fsync failure",
+      "required": "reservation retained; nonempty failure record cannot exceed unchanged aggregate; first file retained",
+      "run": false
+    },
+    {
+      "id": "U12C02",
+      "sourcePath": "save/read",
+      "fault": "aggregate-boundary artifact then EOF readback failure",
+      "required": "same retained reservation and original readback failure",
+      "run": false
+    },
+    {
+      "id": "U12C03",
+      "sourcePath": "emit/completeWrite",
+      "fault": "partial final event-row write",
+      "required": "whole row reserved before first write; no double charge; completed event count does not advance",
+      "run": false
+    },
+    {
+      "id": "U12C04",
+      "sourcePath": "read/closeOwned",
+      "fault": "primary read error plus close error",
+      "required": "identical read error rethrown; secondary close reason retained separately",
+      "run": false
+    },
+    {
+      "id": "U12C05",
+      "sourcePath": "save/closeOwned",
+      "fault": "primary write error plus close error",
+      "required": "identical write error rethrown; secondary close reason retained separately",
+      "run": false
+    },
+    {
+      "id": "U12C06",
+      "sourcePath": "save or syncDirectory/closeOwned",
+      "fault": "primary fsync error plus close error",
+      "required": "identical fsync error rethrown; secondary close reason retained separately",
+      "run": false
+    },
+    {
+      "id": "U12C07",
+      "sourcePath": "closeOwned",
+      "fault": "close failure with no pending body error",
+      "required": "close error is primary and normal completion impossible",
+      "run": false
+    }
+  ]
 }

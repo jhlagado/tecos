@@ -35,6 +35,7 @@ const CODE_FILES = Object.freeze([
   'specimen.dat', 'collect.mjs',
 ]);
 let used = false;
+const secondaryCloseErrors = [];
 const need = (ok, code) => { if (!ok) throw new Error(code); };
 const sha = data => createHash('sha256').update(data).digest('hex');
 const encode = value => JSON.stringify(value, function (key, item) {
@@ -63,6 +64,20 @@ function exists(path) {
   catch (error) { if (error.code === 'ENOENT') return false; throw error; }
 }
 
+// A secondary close error must leave
+// the original body error in flight.
+function closeOwned(fd, bodyFailed, context) {
+  try { closeSync(fd); }
+  catch (error) {
+    if (!bodyFailed) throw error;
+    try { secondaryCloseErrors.push({ context, error: String(error), stack: error.stack ?? null }); }
+    catch (retentionError) {
+      try { console.error(retentionError.stack ?? String(retentionError)); } catch {}
+    }
+    try { console.error('XR02_SECONDARY_CLOSE', context, error.stack ?? String(error)); } catch {}
+  }
+}
+
 // Exact descriptors and EOF checks also
 // apply to files read after assembly.
 function read(path, maximum, expected, retain = false) {
@@ -72,7 +87,7 @@ function read(path, maximum, expected, retain = false) {
     'XR02_REGULAR_INPUT');
   const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
   const hash = createHash('sha256'), chunks = [];
-  let bytes = 0, after;
+  let bytes = 0, after, bodyFailed = false;
   try {
     need(stable(before) === stable(fstatSync(fd, { bigint: true })), 'XR02_OPEN_IDENTITY');
     const block = Buffer.alloc(131072);
@@ -85,7 +100,8 @@ function read(path, maximum, expected, retain = false) {
       if (retain) chunks.push(Buffer.from(block.subarray(0, count)));
     }
     after = fstatSync(fd, { bigint: true });
-  } finally { closeSync(fd); }
+  } catch (error) { bodyFailed = true; throw error; }
+  finally { closeOwned(fd, bodyFailed, 'read'); }
   need(bytes === Number(before.size) && stable(before) === stable(after) &&
     stable(after) === stable(lstatSync(path, { bigint: true })), 'XR02_INPUT_EOF');
   const row = { path, realpath: realpathSync(path), bytes,
@@ -131,7 +147,10 @@ function tree(root, rows, directories) {
 }
 function syncDirectory(path) {
   const fd = openSync(path, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
-  try { fsyncSync(fd); } finally { closeSync(fd); }
+  let bodyFailed = false;
+  try { fsyncSync(fd); }
+  catch (error) { bodyFailed = true; throw error; }
+  finally { closeOwned(fd, bodyFailed, 'directory-fsync'); }
 }
 function completeWrite(fd, raw) {
   for (let at = 0; at < raw.length;) {
@@ -214,16 +233,18 @@ export async function collectBaseline() {
     const raw = binary ? Buffer.from(value) : Buffer.from(encode(value) + '\n');
     need(raw.length <= (name === 'fail.dat' ? 16384 : MAX_ARTIFACT) &&
       total + raw.length <= MAX_TOTAL, 'XR02_ARTIFACT_CAP');
+    total += raw.length;
     const path = resolve(OUTPUT, name);
     const fd = openSync(path, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
-    let stored;
+    let stored, bodyFailed = false;
     try {
       fchmodSync(fd, 0o600); completeWrite(fd, raw); fsyncSync(fd);
       stored = fstatSync(fd, { bigint: true });
-    } finally { closeSync(fd); }
+    } catch (error) { bodyFailed = true; throw error; }
+    finally { closeOwned(fd, bodyFailed, 'write-fsync'); }
     const row = read(path, raw.length, { bytes: raw.length, sha256: sha(raw), mode: '0o600' });
     need(stable(stored) === stable(lstatSync(path, { bigint: true })), 'XR02_CREATED_OUTPUT_IDENTITY');
-    total += raw.length; receipts.push({ name, ...row });
+    receipts.push({ name, ...row });
     return row;
   }
   function closeEvents() {
@@ -251,8 +272,10 @@ export async function collectBaseline() {
       maxBytes: MAX_EVENTS, maxDepth: 32, emit(event) {
         const bytes = Buffer.from(encode(event) + '\n');
         need(event.sequence === eventCount + 1 && eventCount < 50000 &&
-          !end && eventBytes + bytes.length <= MAX_EVENTS, 'XR02_EVENT_CAP_ORDER');
-        completeWrite(eventFd, bytes); eventBytes += bytes.length; eventCount++;
+          !end && eventBytes + bytes.length <= MAX_EVENTS &&
+          total + bytes.length <= MAX_TOTAL, 'XR02_EVENT_CAP_ORDER');
+        eventBytes += bytes.length; total += bytes.length;
+        completeWrite(eventFd, bytes); eventCount++;
         if (event.stage === 'end') end = event;
       } });
     const { assembleAtomProject } = await import(pathToFileURL(resolve(COMPILER,
@@ -262,7 +285,6 @@ export async function collectBaseline() {
     const closingErrors = closeEvents();
     for (const error of closingErrors) console.error(error.stack ?? String(error));
     need(closingErrors.length === 0, 'XR02_EVENT_CLOSE');
-    total += eventBytes;
     save('gen.dat', result.generation);
     save('layout.dat', { layout: result.generation.layout, segments: result.segments });
     save('project.dat', result.project); save('parts.dat', result.parts);
@@ -317,6 +339,7 @@ export async function collectBaseline() {
       argv: process.argv, nativeObservation: result.nativeObservation,
       sourceEntry: 'ted.asm', rendererGeneratorEntry: artifacts.d8.generator?.inputs?.entry ?? null,
       rendererEntryDoesNotReplaceSealedRoot: true, eventCount, eventBytes,
+      aggregateBytesReservedBeforeFacts: total,
       receipts: [...receipts], outputFiles: NORMAL_FILES,
       missing: ['actual whole-price/ending review', 'Linux namedA positive',
         'candidate source/native comparison', 'continuous guest fixture controls', 'standing gates'] });
@@ -333,7 +356,9 @@ export async function collectBaseline() {
     // records the complete thrown error.
     if (!exists(resolve(OUTPUT, 'fail.dat'))) {
       try { save('fail.dat', { state: 'FIRST_BASELINE_CAPTURE_FAILURE', error: String(error),
-        eventCount, eventBytes, completedFiles: receipts.map(x => x.name), retry: false,
+        eventCount, eventBytesReserved: eventBytes, aggregateBytesReservedBeforeFailure: total,
+        secondaryCloseErrors: [...secondaryCloseErrors],
+        completedFiles: receipts.map(x => x.name), retry: false,
         nativeComplete: false }); syncDirectory(OUTPUT); }
       catch (retentionError) { console.error(retentionError.stack ?? String(retentionError)); }
     }
