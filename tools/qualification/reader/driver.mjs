@@ -2,7 +2,7 @@
 // Every offer is inactive source only.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, writeFileSync} from 'node:fs';
+import {closeSync, constants, existsSync, lstatSync, mkdirSync, openSync, readFileSync, writeSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
@@ -22,11 +22,21 @@ class Refusal extends Error {
 const need = (condition, code) => { if (!condition) throw new Refusal(code); };
 function put(name, bytes, bound = 4194304) {
   if (!Buffer.isBuffer(bytes)) bytes = Buffer.from(JSON.stringify(bytes, null, 2) + '\n');
-  need(bytes.length <= bound, 'OUTPUT_BOUND');
+  need(bytes.length > 0 && bytes.length <= bound, 'OUTPUT_BOUND');
   const destination = join(out, name);
   mkdirSync(dirname(destination), {recursive: true, mode: 0o700});
-  const fd = openSync(destination, 'wx', 0o600);
-  try { writeFileSync(fd, bytes); fsyncSync(fd); } finally { closeSync(fd); }
+  const bits = [constants.O_TRUNC, constants.O_CREAT, constants.O_WRONLY, constants.O_EXCL, constants.O_SYNC];
+  assert.ok(bits.every(n => Number.isInteger(n) && n > 0), 'Linux synchronous exclusive-create flags required');
+  const fd = openSync(destination, bits.reduce((flags, n) => flags | n, 0), 0o600);
+  try {
+    let offset = 0;
+    while (offset < bytes.length) {
+      const count = writeSync(fd, bytes, offset, bytes.length - offset);
+      assert.ok(Number.isInteger(count) && count > 0 && count <= bytes.length - offset,
+        'synchronous output write made invalid progress');
+      offset += count;
+    }
+  } finally { closeSync(fd); }
   rows.push({path: name, bytes: bytes.length, sha256: sha(bytes), mode: '0o600'});
 }
 function source(row) {

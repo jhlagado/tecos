@@ -11,13 +11,13 @@
   "cwd": "/workspace/thorium",
   "node": "/opt/tool/runtime/dependencies/node/bin/node",
   "python": "/opt/tool/runtime/dependencies/python/bin/python3.12",
-  "work": "/workspace/scratch/rdfail01",
-  "allocation": "/workspace/scratch/rdfail01.alc",
-  "stdout": "/workspace/scratch/rdfail01.out",
-  "stderr": "/workspace/scratch/rdfail01.err",
-  "receipt": "/workspace/scratch/rdfail01.rcp",
-  "guardLog": "/workspace/scratch/rdfail01.gua",
-  "runtimePreflight": "/workspace/scratch/rdfail01.hst",
+  "work": "/workspace/scratch/rdfail02",
+  "allocation": "/workspace/scratch/rdfail02.alc",
+  "stdout": "/workspace/scratch/rdfail02.out",
+  "stderr": "/workspace/scratch/rdfail02.err",
+  "receipt": "/workspace/scratch/rdfail02.rcp",
+  "guardLog": "/workspace/scratch/rdfail02.gua",
+  "runtimePreflight": "/workspace/scratch/rdfail02.hst",
   "runtimeManifest": "/workspace/thorium/tools/qualification/reader/runtime.dat",
   "lock": "/workspace/.origo/heavy.lock",
   "environment": {
@@ -55,7 +55,7 @@
     "--lock",
     "/workspace/.origo/heavy.lock",
     "--log",
-    "/workspace/scratch/rdfail01.gua",
+    "/workspace/scratch/rdfail02.gua",
     "--name",
     "p5-direct-reader-nonzero",
     "--",
@@ -204,15 +204,15 @@
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/driver.mjs",
-      "bytes": 9264,
+      "bytes": 9805,
       "mode": "0o600",
-      "sha256": "fd21cf0bd88602a4c80e10ec3199b6a87ada1030475a9b6f1454bd366aebcd6a"
+      "sha256": "bca3e92e855fd7aff4d1201d5797eed6c8ff6470a7bece33a1758fcbabc2b44f"
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/launch.py",
-      "bytes": 32418,
+      "bytes": 35198,
       "mode": "0o600",
-      "sha256": "22438f73ea1a176f07b13b695710cf7f1f1d98ad1a4b1896b56d64efa2d1bce0"
+      "sha256": "74c872a739b705c518f33c0eaabb99b6817b999a82558a58e3a60eeb5878e901"
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/model.mjs",
@@ -294,9 +294,9 @@
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/readme.md",
-      "bytes": 8758,
+      "bytes": 10710,
       "mode": "0o600",
-      "sha256": "8d1f77e5c6734a90fb3d089ca4c387cfeb59a2aadd7aa66024030c884222b675"
+      "sha256": "210945916091d42647b06f283eadb199ab7dceffe2d9414253a5a83254bd36e5"
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/runtime.dat",
@@ -306,9 +306,9 @@
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/tail.md",
-      "bytes": 5650,
+      "bytes": 6511,
       "mode": "0o600",
-      "sha256": "bdf708ab28eace17abf452afde31851e3451f8049022da5976dc341508f7236e"
+      "sha256": "3dc85dbd01ecc20d475f72fd7e4f42b51394a6f02548b0185804423abf00f416"
     }
   ],
   "launcherArgv": [
@@ -317,7 +317,7 @@
     "-S",
     "-B",
     "/workspace/thorium/tools/qualification/reader/launch.py",
-    "/workspace/scratch/rdfail01.alc"
+    "/workspace/scratch/rdfail02.alc"
   ],
   "launchSurface": [
     "/usr/bin/env",
@@ -331,13 +331,13 @@
     "-S",
     "-B",
     "/workspace/thorium/tools/qualification/reader/launch.py",
-    "/workspace/scratch/rdfail01.alc"
+    "/workspace/scratch/rdfail02.alc"
   ],
   "futureAllocationTemplate": {
     "kind": "P5_DIRECT_READER_SOURCE_ROUTE_ALLOCATION",
     "runtimeAuthority": false,
     "offerSha256": null,
-    "launcherSha256": "22438f73ea1a176f07b13b695710cf7f1f1d98ad1a4b1896b56d64efa2d1bce0",
+    "launcherSha256": "74c872a739b705c518f33c0eaabb99b6817b999a82558a58e3a60eeb5878e901",
     "budget": {
       "wholeSeconds": 120,
       "launcherAlarmSeconds": 118,

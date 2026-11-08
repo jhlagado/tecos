@@ -13,12 +13,12 @@ acceptance slots. `runtime.dat` is the unchanged qualified C5 host inventory.
 
 | Offer | Fresh namespace | Purpose |
 | --- | --- | --- |
-| hash.dat | rdhash01 | Wrong payload digest exercises source() hash gate before import |
-| permit.dat | rddeny01 | Enabled child permission refuses before import |
-| nonzero.dat | rdfail01 | Inert direct Node exits 71 without a model call |
-| overrun.dat | rdtime01 | Inert timeout and BOOTTIME overrun, without a model call |
-| control.dat | rdctrl01 | Three exact runCase calls, after all four controls |
-| matrix.dat | rdall001 | One full 115 matrix call, after accepted three-case run |
+| hash.dat | rdhash02 | Wrong payload digest exercises source() hash gate before import |
+| permit.dat | rddeny02 | Enabled child permission refuses before import |
+| nonzero.dat | rdfail02 | Inert direct Node exits 71 without a model call |
+| overrun.dat | rdtime02 | Inert timeout and BOOTTIME overrun, without a model call |
+| control.dat | rdctrl02 | Three exact runCase calls, after all four controls |
+| matrix.dat | rdall002 | One full 115 matrix call, after accepted three-case run |
 
 Every namespace is under `/workspace/scratch`. Its private directory holds the
 actual normal or partial artifacts. `.out` and `.err` are complete regular-file
@@ -48,15 +48,19 @@ No decoder, expectation or ordering repair is made here.
 
 The first model job imports once and calls runCase for A-odd-base-alignment,
 longgroup-A-interior-count-seed and longgroup-B-interior-count-seed, in that
-order. Each complete returned object is immediately written to case1/2/3.dat.
+order. Each complete returned object is synchronously written and closed to
+case1/2/3.dat before the next call.
 The separate matrix job imports once and calls matrix once for all 115 cases.
 No warm-up, extra API call, automatic queue or retry is permitted. A matrix
 exception returns no partial summaries; do not manufacture them or arena bytes.
 
-Each direct Node records its actual PID, parent PID, guard string, argv, flags,
+Each direct Node writes its actual PID, parent PID, guard string, argv, flags,
 working directory and effective child permission. The guard string must name
-its actual parent. Guard JSON does not supply a guard PID. Model import follows
-an effective child=false check. The --allow-fs-read=* and --allow-fs-write=*
+its actual parent. Guard JSON does not supply a guard PID. The nonempty entry
+file completes an exclusive O_SYNC full write and close before model import.
+This is file-integrity I/O completion, not a directory-entry crash-durability
+or physical-media guarantee. Model import follows an effective child=false
+check. The --allow-fs-read=* and --allow-fs-write=*
 flags grant broad filesystem access; they do not restrict access to declared
 paths. Literal source and sealed input/output accounting define the reviewed
 uses, rather than a filesystem sandbox. The permit control alone enables
@@ -78,9 +82,25 @@ identities, readings, result and a manifest excluding only itself. The three-cas
 job has 21, adding the three complete objects. Hash, permission and nonzero
 controls each have entry, specific failure and manifest. Intended timeout leaves
 only its actual entry file. All private directories are 0700 and files 0600.
-The explicit result/failure cap is 16 KiB. Readings, input metadata and each
-control object are capped at 4 MiB; the manifest at 1 MiB. Overflow fails without
-truncating a normal artifact. Retain every actual partial byte and absence.
+Every put requires a nonempty Buffer: all thirteen fixed payloads are at least
+54 bytes, and each JSON record includes its nonempty serialization and LF.
+Public numeric open flags preserve all wx bits and add O_SYNC. A checked
+writeSync loop must complete every byte before finally-close and metadata
+row publication. No Node fsync API, permission bypass, zero-write durability claim
+or close-only fallback exists. The explicit result/failure cap is 16 KiB.
+Readings, input metadata and each control object are capped at 4 MiB; the
+manifest at 1 MiB. Empty or oversized output fails without truncating a normal
+artifact. Retain every actual partial byte and absence.
+
+The outer fixes both owned raw capture FDs to0644 before Popen; private output
+files remain0600. External receipt creation retains the launcher's ambient
+umask; this offer does not validate an exact receipt mode. After actual waits, it fsyncs
+and reads every allowed private file and the guard log through EOF, with
+bounded types/modes/single-link/descriptor identity/hash checks, then fsyncs
+private directories bottom-up. All complete evidence audit I/O precedes SELF
+and stays inside outer118/external120, including overrun and specific refusal
+validation. A failure retains actual partial bytes without rewriting manifests.
+This outer file/directory closure does not replace entry-before-import O_SYNC.
 
 The outer samples CLOCK_BOOTTIME immediately before Popen and after actual
 consuming wait, capture close/fsync and complete regular-file read-to-EOF. Normal
@@ -130,4 +150,13 @@ No shared wire, pin, native reader, package or product gate is qualified here.
 Source02 preserves the original27-file source01 packet and corrects XR-05,
 XR-06 and the XR-21 documentation scope. All original payloads, approved errors,
 limits, inactive predecessor slots and failed/historical evidence are retained.
-No control or model has run; a different targeted source readback is required.
+That source-only checkpoint is retained; its first hash invocation later
+failed before the hash gate because permission-mode fsync was unavailable,
+then the outer rejected0600 raw captures against its0644 contract. The original
+rdhash01 partial files/empty manifest/UNEXPECTED_ERROR and outer70 remain
+unchanged. Their specific logical-hold adjudication is separate from this
+source recut. They are not hash-control credit.
+
+Source03 uses fresh02 names and the public O_SYNC/explicit capture-mode repair
+under a1e0c998. Its code is unrun; all offers and proof slots remain inactive.
+No rerun follows from source construction or a different source review.

@@ -62,8 +62,18 @@ intervals must be positive and strictly below 25 seconds. The exceptional overru
 records its refusal honestly. Monotonic whole 118 and external full 120 remain
 separate; timeout25+1 supplies no physical asynchronous cutoff guarantee.
 
+The nonempty Node outputs use ordinary permission-checked exclusive O_SYNC
+opens, a positive full-write loop and finally-close. All fixed payloads/JSON
+records are nonempty; no empty-write metadata durability is inferred. Entry
+file-integrity completion precedes import. No file or parent-directory physical
+power-loss claim follows. The Python outer additionally fsyncs every allowed
+output and guard file, reads to EOF/hashes with stable FD identity, and fsyncs
+private directories bottom-up after the actual wait. Owned raw capture FDs
+are explicitly0644 before launch; private result files remain0600.
+
 All source/provider tree, link and absence checks, bounded output traversal,
-case/manifest validation, raw captures and streaming hashes finish before O.
+case/manifest validation, complete file/directory fsync, raw captures and
+streaming hashes finish before O.
 Maximum normal output is 21 regular files. Thirteen fixed payloads total 224,234
 bytes; readings, metadata and each of three complete objects have 4 MiB caps;
 result/failure/entry have 16 KiB caps and the manifest 1 MiB. These are refusal
@@ -83,6 +93,9 @@ failure. Overflow or a late signal/deadline overrides the candidate result.
 Root retains all original partial/normal paths, source/provider/offer/authority
 bytes, captures and every external response. Resource release is never accepted
 automatically. No timeout fixture is run to discover an unbounded ownership
-policy. The exceptional source contract itself needs full independent review
+policy. Source03 retains the prior failed first hash files and changes no
+semantic/no-model expected outcome or original price. O_SYNC and the complete
+outer audit can affect actual I/O/time/SELF; no failed-path cost is inherited.
+The exceptional source contract itself needs full independent review
 before its separate actual allocation; failure remains failure without retry
 or cap increase.

@@ -25,8 +25,8 @@ FINAL_ECHILD = False
 LAUNCH_STARTED = False
 OVERRUN_CONTROL = False
 COMMANDS = {
-    'rdhash01': 'hash', 'rddeny01': 'permit', 'rdfail01': 'nonzero',
-    'rdtime01': 'overrun', 'rdctrl01': 'control', 'rdall001': 'matrix',
+    'rdhash02': 'hash', 'rddeny02': 'permit', 'rdfail02': 'nonzero',
+    'rdtime02': 'overrun', 'rdctrl02': 'control', 'rdall002': 'matrix',
 }
 
 
@@ -238,6 +238,52 @@ def capture_eof(paths):
     return rows
 
 
+def durable_regular(path, maximum, mode):
+    value = path.lstat()
+    require(stat.S_ISREG(value.st_mode) and value.st_nlink == 1 and
+            stat.S_IMODE(value.st_mode) == mode and value.st_size <= maximum and
+            path.resolve() == path, 'bounded plain durable output')
+    def identity(info):
+        return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,
+                info.st_mtime_ns, info.st_ctime_ns)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        before = os.fstat(fd)
+        require(identity(before) == identity(value), 'opened output identity')
+        os.fsync(fd)
+        count = 0; hashed = hashlib.sha256()
+        while True:
+            block = os.read(fd, min(131072, maximum + 1 - count))
+            if block == b'': break
+            count += len(block); require(count <= maximum, 'durable output cap')
+            hashed.update(block)
+        require(count == before.st_size and identity(os.fstat(fd)) == identity(before) ==
+                identity(path.lstat()), 'durable output stable through actual EOF')
+    finally:
+        os.close(fd)
+    return dict(bytes=count, sha256=hashed.hexdigest(), regularFileReadEOF=True, fsyncCompleted=True)
+
+
+def durable_directories(root, relatives):
+    ordered = sorted(relatives, key=lambda name: (len(Path(name).parts), name), reverse=True) + ['']
+    for relative in ordered:
+        path = root / relative; before = path.lstat()
+        require(stat.S_ISDIR(before.st_mode) and stat.S_IMODE(before.st_mode) == 0o700 and
+                path.resolve() == path, 'bounded plain output directory')
+        fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            opened = os.fstat(fd)
+            expected = (before.st_dev, before.st_ino, before.st_mode)
+            require((opened.st_dev, opened.st_ino, opened.st_mode) == expected, 'opened directory identity')
+            os.fsync(fd)
+            after = path.lstat(); retained = os.fstat(fd)
+            require((after.st_dev, after.st_ino, after.st_mode) == expected ==
+                    (retained.st_dev, retained.st_ino, retained.st_mode), 'directory identity after fsync')
+        finally:
+            os.close(fd)
+    return len(ordered)
+
+
 def output_tree(offer):
     root = Path(offer['work']); bundle = bounded_json(HERE / 'bundle.dat', 65536)
     require(stat.S_ISDIR(root.lstat().st_mode) and root.resolve() == root and
@@ -261,8 +307,12 @@ def output_tree(offer):
             else:
                 require(stat.S_ISREG(value.st_mode) and value.st_nlink == 1 and relative in limits and
                         stat.S_IMODE(value.st_mode) == 0o600 and value.st_size <= limits[relative], 'declared bounded output file')
-                rows.append(dict(path=relative, bytes=value.st_size, mode='0o600', sha256=digest(path)))
+                audited = durable_regular(path, limits[relative], 0o600)
+                rows.append(dict(path=relative, bytes=audited['bytes'], mode='0o600', sha256=audited['sha256']))
             require(len(rows) + len(seen_dirs) <= len(limits) + len(directories), 'bounded whole tree')
+    durable = dict(files=len(rows), directories=durable_directories(root, seen_dirs),
+                   fileFsyncAndEOFCompleted=True, directoryFsyncCompleted=True,
+                   scope='post-wait finite evidence closure before outer SELF')
     files = {r['path']: r for r in rows}
     entry = bounded_json(root / 'entry.dat', 16384)
     require(type(entry['nodePid']) is int and type(entry['nodeParent']) is int and
@@ -277,7 +327,7 @@ def output_tree(offer):
             'actual effective child permission discriminator')
     if offer['job'] == 'overrun':
         require(set(files) == {'entry.dat'} and not seen_dirs, 'actual inert timeout partial tree')
-        return dict(entry=entry, regularFiles=1, files=rows, outcome='INERT_TIMEOUT_NO_MODEL_RESULT')
+        return dict(entry=entry, regularFiles=1, files=rows, durableOutputAudit=durable, outcome='INERT_TIMEOUT_NO_MODEL_RESULT')
     manifest = bounded_json(root / 'manifest.dat', 1048576)
     require(manifest['kind'] == 'COMPLETE_ACTUAL_READER_OUTPUT' and manifest['excludesOnlySelf'] is True and
             sorted(manifest['files'], key=lambda r:r['path']) == sorted([r for r in rows if r['path'] != 'manifest.dat'], key=lambda r:r['path']),
@@ -291,7 +341,7 @@ def output_tree(offer):
                         completedControlIDs=[], fullMatrixPartialRowsObserved=False, nativeIntegration=False, retry=False)
         require(json.dumps(failure,sort_keys=True,allow_nan=False) == json.dumps(expected,sort_keys=True,allow_nan=False),
                 'specific no-model refusal; no generic setup credit')
-        return dict(entry=entry, regularFiles=3, files=rows, outcome=offer['expected']['code'])
+        return dict(entry=entry, regularFiles=3, files=rows, durableOutputAudit=durable, outcome=offer['expected']['code'])
     expected_files = set(payload) | {'entry.dat','input.dat','reads.dat','result.dat','manifest.dat'}
     if offer['job'] == 'control': expected_files |= {'case1.dat','case2.dat','case3.dat'}
     require(set(files) == expected_files, 'exact complete normal model artifacts')
@@ -331,7 +381,7 @@ def output_tree(offer):
                     modelSha256=bundle['modelSha256'],casesSha256=bundle['casesSha256'],nativeIntegration=False,
                     newNativeMeasurements=False,sharedWireSelected=False,productGateAcceptance=False,nextJobAllocated=False)
     require(json.dumps(result,sort_keys=True,allow_nan=False) == json.dumps(expected,sort_keys=True,allow_nan=False), 'exact model result and scope')
-    return dict(entry=entry,regularFiles=len(rows),files=rows,caseIDs=ids,outcome='ACTUAL_MODEL_OUTPUT_REVIEW_REQUIRED')
+    return dict(entry=entry,regularFiles=len(rows),files=rows,durableOutputAudit=durable,caseIDs=ids,outcome='ACTUAL_MODEL_OUTPUT_REVIEW_REQUIRED')
 
 
 def overrun_ending(offer, retention, guard_rows):
@@ -417,6 +467,7 @@ def main():
     code = 70
     try:
         with paths[0].open('xb') as out, paths[1].open('xb') as err:
+            os.fchmod(out.fileno(), 0o644); os.fchmod(err.fileno(), 0o644)
             LAUNCH_STARTED = True
             phase_start = time.clock_gettime_ns(time.CLOCK_BOOTTIME)
             DIRECT = subprocess.Popen(offer['argv'], cwd=offer['cwd'], env=offer['environment'],
@@ -435,13 +486,14 @@ def main():
         members(offer); receipt['runtimePostflight'] = verify_runtime()
         require(digest(offer_path) == allocation['offerSha256'] and digest(Path(__file__)) == allocation['launcherSha256'], 'post-target command and launcher identity')
         require(paths[3].stat().st_size <= 65536, 'bounded complete guard log')
+        guard_audit = durable_regular(paths[3], 65536, 0o644)
         guard_rows = [json.loads(line) for line in paths[3].read_text().splitlines()]
         require(len(guard_rows) == 2 and [r['event'] for r in guard_rows] == ['start','end'] and
                 all(r['limitMB'] == 600 and r['heapMB'] == 64 for r in guard_rows) and
                 all(isinstance(r['at'],str) and len(r['at']) == 24 for r in guard_rows) and
                 guard_rows[0]['waitedSeconds'] == 0, 'actual guard envelope')
         receipt['guardRows'] = [{k:r[k] for k in ('event','at','limitMB','heapMB')} for r in guard_rows]
-        receipt['guardCapture'] = dict(path=str(paths[3]),bytes=paths[3].stat().st_size,sha256=digest(paths[3]))
+        receipt['guardCapture'] = dict(path=str(paths[3]), **guard_audit)
         retention = output_tree(offer)
         receipt['outputRetention'] = retention
         if OVERRUN_CONTROL:
