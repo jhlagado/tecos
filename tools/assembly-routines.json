@@ -459,6 +459,7 @@
   ],
   "src/strexpr.asm": [
     "XPSFN",
+    "XPARGCV",
     "XPBYTE",
     "ISFUNC"
   ],
@@ -483,7 +484,8 @@
     "TRYINPUT",
     "TRYGET",
     "INUSE",
-    "INCALL"
+    "INCALL",
+    "INSKIPST"
   ],
   "src/runtime/input.asm": [
     "IN_START",

@@ -104,8 +104,9 @@ DTIQEND:
   call DTPUT
   pop hl
 
-; Anything after the closing quote up
-; to the comma is ignored.
+; Only spaces may follow the closing
+; quote before the comma; anything else
+; is SYNTAX.
 
 DTIQSKP:
   ld a,(hl)      ; next raw byte
@@ -115,7 +116,9 @@ DTIQSKP:
   jr z,DTINEXT
   cp ','         ; next item
   jr z,DTINEXT
-  inc hl         ; ignored byte
+  cp 32          ; a space
+  jp nz,SYNERR
+  inc hl         ; skip it
   jr DTIQSKP
 
 DTINEXT:
@@ -131,8 +134,10 @@ DTIDONE:
 
 ; Return A = 2 when the DTLEN bytes at
 ; DTTEXT are a number, its f32 in
-; NLVALUE, and else 1. Trailing spaces
-; are allowed. Main registers change.
+; NLVALUE, 3 when they are a number too
+; large for f32, and else 1. Trailing
+; spaces are allowed. Main registers
+; change.
 
 DTISNUM:
   ld hl,(DTTEXT)
@@ -140,7 +145,7 @@ DTISNUM:
   ld b,a
   call DTNUM     ; parse a prefix
   or a           ; overflow?
-  ld a,1         ; text only
+  ld a,3         ; OVERFLOW if read
   ret nz
 
 DTISP:
@@ -281,6 +286,9 @@ RDKIND:
 
 RDIN:
   call INCALL
+  ld a,(RDMODE)
+  dec a          ; INPUT?
+  call z,INSKIPST
   jr RDSTORE
 
 RDREAD:
@@ -529,5 +537,49 @@ INCALL:
   add hl,de      ; relocated entry
   ex de,hl
   call WORDOUT
+  pop hl
+  ret
+
+; After IN_ITEM, emit the jump that
+; skips the store below when a blank
+; line has abandoned the INPUT, given by
+; carry. An element's address is popped
+; first. The store's length follows the
+; target: 11 or 14 bytes for an f32 or
+; string and an integer variable, 9 or
+; 16 for elements. HL survives.
+
+INSKIPST:
+  push hl
+  ld a,(TARGTYPE)
+  cp 1           ; an integer?
+  ld b,11        ; variable store
+  ld c,9         ; element store
+  jr nz,INSKSZ
+  ld b,14        ; integer variable
+  ld c,16        ; integer element
+
+INSKSZ:
+  ld a,(DTARR)
+  or a           ; an element?
+  jr nz,INSKEL
+  ld a,$38       ; JR C,past the store
+  call EMIT
+  ld a,b         ; its length
+  call EMIT
+  pop hl
+  ret
+
+INSKEL:
+  ld a,$30       ; JR NC,the store
+  call EMIT
+  ld a,3         ; over POP and JR
+  call EMIT
+  ld a,$D1       ; POP DE: discard
+  call EMIT
+  ld a,$18       ; JR past the store
+  call EMIT
+  ld a,c         ; its length
+  call EMIT
   pop hl
   ret

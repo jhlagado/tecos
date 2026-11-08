@@ -210,7 +210,7 @@ STSTAKE:
   ld a,e
   ld (SRWANT),a
   ld a,d
-  ld (SRBLEN),a  ; the offset
+  ld (SROFF),a   ; the offset
   ld a,e
   call STALLOC   ; HL = their place
   ex de,hl       ; DE = destination
@@ -220,7 +220,7 @@ STSTAKE:
   inc hl
   ld h,(hl)
   ld l,a         ; source bytes
-  ld a,(SRBLEN)  ; the offset
+  ld a,(SROFF)   ; the offset
   ld c,a
   ld b,0
   add hl,bc      ; from the offset
@@ -383,10 +383,10 @@ STCZERO:
 ; may move. Main registers change.
 
 STALLOC:
+  ld (SRWANT),a  ; callers read it back
   ld hl,0        ; empty needs no bytes
   or a
   ret z
-  ld (SRWANT),a
   call STTRY     ; room now?
   ret nc
   call ST_GC     ; compact the space
@@ -413,8 +413,11 @@ STTRY:
   ld hl,(RT_CTX+10)
   or a           ; clear borrow
   sbc hl,de      ; arrays end above?
+  jr z,STTFIT    ; an exact fit
   ccf            ; carry means no room
   ret c
+
+STTFIT:
   ex de,hl       ; HL = new low
   ld (RT_CTX+12),hl
   ret
@@ -700,3 +703,4 @@ SRVISIT:  DW    0
 SRMASK:   DB    0
 SRWANT:   DB    0
 SRBLEN:   DB    0
+SROFF:    DB    0

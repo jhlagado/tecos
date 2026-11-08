@@ -394,6 +394,13 @@ XPSFUNC:
 ; arguments become one value.
 
 XPFNCL:
+  call XPTOP     ; HL at the marker
+  dec hl
+  dec hl
+  ld a,(hl)      ; the function
+  call XPARGCV   ; its last argument
+  or a
+  jp nz,XPRESULT
   call XPPOP     ; the marker
   call XPPOP     ; commas
   inc a
@@ -438,11 +445,23 @@ XPCOMMB:
   dec hl
   ld a,(hl)
   cp $F1         ; a function's?
-  jr z,XPCOMMN
+  jr z,XPCOMMF
   cp $F0         ; an array's barrier?
   jp nz,XPFINISH
   push hl        ; at the marker
   call XPSUBCV   ; convert subscript
+  pop hl
+  or a
+  jp nz,XPRESULT
+
+  jr XPCOMMN
+
+XPCOMMF:
+  push hl        ; at the marker
+  dec hl
+  dec hl
+  ld a,(hl)      ; the function
+  call XPARGCV   ; convert argument
   pop hl
   or a
   jp nz,XPRESULT

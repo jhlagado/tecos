@@ -3,7 +3,8 @@
 ; program's code, which the code jumps
 ; over: a link word, the DATA line,
 ; then items and a zero tag. An item is
-; tag 1 for text alone, or tag 2 for
+; tag 1 for text alone, tag 3 for a
+; number too large for f32, or tag 2 for
 ; text that is also a number, its
 ; length, its text, and for tag 2 the
 ; f32 value. The compiler links each
@@ -107,6 +108,8 @@ DTRADDR:
 
 DTRNUM:
   ld a,c         ; the tag
+  cp 3           ; too large?
+  jr z,DTOVER
   cp 2           ; a number?
   jr nz,DTSYN
   push hl        ; the text
@@ -142,6 +145,12 @@ DTOUT:
   ld b,DTOUTN
   jp GORAIS      ; never returns
 
+DTOVER:
+  ld hl,(RT_CTX)
+  ld de,DTOVM    ; OVERFLOW
+  ld b,DTOVN
+  jp GORAIS      ; never returns
+
 DTSYN:
   ld hl,(DTBLK)  ; current block
   inc hl
@@ -157,6 +166,8 @@ DTSYN:
 DTOUTM:   DB    "?OUT OF DATA"
           DB    " ERROR IN "
 DTOUTN    EQU   $-DTOUTM
+DTOVM:    DB    "?OVERFLOW ERROR IN "
+DTOVN     EQU   $-DTOVM
 DTSYNM:   DB    "?SYNTAX ERROR IN "
 DTSYNN    EQU   $-DTSYNM
 DTFIRST:  DW    0

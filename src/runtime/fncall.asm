@@ -8,12 +8,16 @@
 ; and the transfer module's error
 ; raise.
 
+FNROOM    EQU   160
+
 ; Call the function whose cell is HL
 ; with the argument slot DE. Before its
 ; DEF has run it is UNDEF'D FUNCTION; a
-; function calling itself is OUT OF
-; MEMORY, as it would be in time on the
-; reference. Main registers change.
+; function calling itself, or a chain of
+; calls too deep for the CPU stack, is
+; OUT OF MEMORY, as it would be in time
+; on the reference. Main registers
+; change.
 
 FN_CALL:
   ld c,(hl)      ; body address
@@ -26,6 +30,25 @@ FN_CALL:
   ld a,(hl)
   or a           ; already running?
   jr nz,FNREC
+
+; A chain of calls must leave room on
+; the CPU stack: FNROOM bytes of its
+; 768 stay for the runtime below.
+
+  push de        ; argument slot
+  push hl        ; running flag
+  ld hl,(RT_CTX+16)
+  ld de,768-FNROOM
+  or a           ; clear borrow
+  sbc hl,de      ; the lowest SP
+  ex de,hl
+  ld hl,0
+  add hl,sp      ; SP now
+  or a           ; clear borrow
+  sbc hl,de      ; below the floor?
+  pop hl
+  pop de
+  jr c,FNREC
   ld (hl),1      ; running now
   push hl
   ld h,b

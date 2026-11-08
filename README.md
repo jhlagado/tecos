@@ -28,8 +28,8 @@ overwritten. The compiler needs two files on the current drive:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 15,104 bytes |
-| `BAZA.RTL` | The runtime library the compiler copies into programs, 7,936 bytes |
+| `BAZA.COM` | The compiler, 15,232 bytes |
+| `BAZA.RTL` | The runtime library the compiler copies into programs, 8,064 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.

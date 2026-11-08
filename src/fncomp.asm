@@ -37,6 +37,8 @@ TRYDEF:
   call SPACES
   call NAMEKEY   ; the parameter
   jp c,SYNERR
+  cp 2           ; a string is
+  jp z,TYPERR    ; TYPE MISMATCH
   or a           ; an f32 scalar
   jp nz,SYNERR
   ld a,(hl)

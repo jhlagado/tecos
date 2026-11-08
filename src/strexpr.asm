@@ -89,32 +89,10 @@ XPSFTY:
   ld a,1         ; strings selected
   ld (MODSTR),a
   ld (MODGO),a   ; errors use transfer
-  ld a,(XPGOP)
-  cp $C7         ; numeric arguments?
-  jr c,XPSFNOCV
-  ld a,64+8      ; byte conversions
-  call XPSELECT
 
-; Convert each numeric argument to a
-; checked byte in its slot.
+; XPARGCV has already made each numeric
+; argument a checked byte.
 
-  ld a,(XPARN)
-  ld b,a         ; B = arguments
-
-XPSFCV:
-  ld a,(XPSFS)
-  add a,b
-  dec a          ; argument b-1
-  push bc
-  ld c,a         ; keep the index
-  call XPTYGET
-  or a           ; numeric?
-  ld a,c         ; its index
-  call z,XPBYTE
-  pop bc         ; loop state
-  djnz XPSFCV
-
-XPSFNOCV:
   ld a,(XPGOP)
   cp $C4         ; STR$
   jp z,XPSFSTR
@@ -265,6 +243,46 @@ XPSFVAL:
 
 XPSFTAB:
   DB 1,1,0,1,1,1,1,1,0,1,1,2,1,2,1,2
+
+; Parser callback at each argument's end
+; in a string function A: a numeric
+; argument other than STR$'s becomes a
+; checked byte at once, before the next
+; argument is evaluated, as the
+; reference does. Return status A as
+; XPREDUCE does.
+
+XPARGCV:
+  push ix        ; callback ABI
+  push iy
+  exx
+  push bc        ; alternate bank
+  push de
+  push hl
+  exx
+  ex af,af'
+  push af        ; alternate AF
+  ex af,af'
+  cp $C4         ; STR$ keeps its f32
+  jr z,XPACVOK
+  ld a,(XPDEPTH)
+  dec a          ; the argument
+  push af
+  call XPTYGET
+  or a           ; numeric?
+  jr nz,XPACVS
+  ld a,64+8      ; byte conversions
+  call XPSELECT
+  pop af
+  call XPBYTE    ; to a checked byte
+  jr XPACVOK
+
+XPACVS:
+  pop af         ; a string stays
+
+XPACVOK:
+  xor a          ; success
+  jp XPCBRET
 
 ; Emit the checked byte conversion of
 ; slot A: F32I16 in place, then ILLEGAL

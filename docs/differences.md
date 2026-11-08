@@ -26,7 +26,10 @@ static error is reported: `PRINT 1/0+` gives SYNTAX and `A$=1/0` gives
 TYPE MISMATCH, where the interpreter gives DIVISION BY ZERO. Only the
 first error found is reported. A missing `GOTO` or `GOSUB` line is found in
 the second pass, after every other static error, so `10 GOTO 999` with
-`20 PRINT (` reports the SYNTAX ERROR IN 20. The list of errors in this
+`20 PRINT (` reports the SYNTAX ERROR IN 20. Text after a quoted DATA item,
+other than spaces, is such a static SYNTAX error, reported against the
+DATA line while compiling where the reference reports it when the item
+is read. The list of errors in this
 class is Provisional under BZ-26 until the owner confirms it.
 
 ## D2: source compiled as written (BZ-22 item 3)
@@ -65,5 +68,7 @@ strings, as in `LEN(A$)`, is allowed. A program may define each name
 once; a second `DEF` of the same name is refused the same way, where
 the reference lets a later `DEF` replace the earlier one when it runs.
 A function that calls itself is OUT OF MEMORY at once, where the
-reference fails only when its stack fills.
+reference fails only when its stack fills, and a chain of calls between
+different functions is OUT OF MEMORY once it would leave less than 160
+bytes of the CPU stack's 768.
 

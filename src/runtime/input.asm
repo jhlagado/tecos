@@ -4,9 +4,11 @@
 ; the LF. Items are separated by commas
 ; and a quoted item may hold commas. Too
 ; few items ask for more with ??, extra
-; ones are ignored with a message and a
-; bad number restarts the statement
-; with REDO FROM START. The imports are
+; ones are ignored with a message, a
+; bad number or text after a quoted
+; item restarts the statement with REDO
+; FROM START, and a blank line abandons
+; it. The imports are
 ; the console's print and context, the
 ; transfer module's error raise, the
 ; string module's ST_MAKE and ST_BYTE,
@@ -54,17 +56,40 @@ INREAD:
   inc hl         ; the text
   ld (INPTR),hl
   ld (INLEFT),a  ; bytes unread
+  sub 1          ; carry only if blank
+  sbc a,a        ; FFh for a blank line
+  ld (INABORT),a
   xor a          ; no item taken yet
   ld (INTAKEN),a
   ret            ; line read
 
 ; Read the next item into the slot at
 ; DE: an f32 when A is 0, a string when
-; A is 2. Main registers change.
+; A is 2. Return carry when a blank line
+; has abandoned the statement: the
+; compiled code then skips the store,
+; so the variable keeps its value, as
+; in the reference. Main registers
+; change.
 
 IN_ITEM:
   ld (INSLOT),de
   ld (INKIND),a  ; kind wanted
+  ld a,(INABORT)
+  or a           ; abandoned?
+  jr nz,INABRT
+  call INITEMX   ; take the item
+  ld a,(INABORT)
+  or a           ; blank at ?? too
+  ret z          ; carry clear: stored
+
+INABRT:
+  scf            ; leave it unchanged
+  ret
+
+; The item itself, from the line.
+
+INITEMX:
   ld a,(INTAKEN)
   or a           ; the first item?
   jr z,INITEM    ; no comma yet
@@ -79,6 +104,9 @@ INMORE:
   ld hl,INQQ     ; "?? "
   ld b,3         ; three bytes
   call INREAD    ; a new line
+  ld a,(INABORT)
+  or a           ; blank: abandon
+  ret nz
 
 INITEM:
   ld a,1         ; items begin
@@ -154,6 +182,12 @@ INQEND:
   call INSKIP    ; A = next byte
   cp 34          ; the closing quote?
   call z,INADV
+  call INSKIP    ; then a comma or end
+  jr z,INQOK
+  cp ','
+  jp nz,INREDO   ; anything else
+
+INQOK:
   ld a,(INKIND)  ; kind wanted
   or a           ; a number wanted?
   jr z,INREDO
@@ -181,6 +215,9 @@ INREDO:
 ; IGNORED.
 
 IN_END:
+  ld a,(INABORT)
+  or a           ; abandoned?
+  ret nz
   call INSKIP    ; A = next byte
   ret z          ; nothing left
   ld hl,INXTRA   ; the message
@@ -297,5 +334,6 @@ INLEFT:   DB    0
 INLEN:    DB    0
 INKIND:   DB    0
 INTAKEN:  DB    0
+INABORT:  DB    0
 INKEY:    DB    0
 INBUF:    DS    82
