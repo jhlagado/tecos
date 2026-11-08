@@ -207,6 +207,8 @@ EXPRLET:
 ; resolved target kind
 
   ld a,(TARGTYPE)
+  cp 1           ; integer target
+  jp z,EXPRINT
   or a
   jp nz,TYPERR   ; evaluated numeric
                  ; value
@@ -274,14 +276,27 @@ XPATOM:
   ld (TARGCELL),de
   call NGENVAL   ; four canonical bytes
   call XPPUBL
-  jr XPATOMOK
+  jp XPATOMOK
 
 XPANAME:
   call NAMEKEY   ; scalar numeric
                  ; primary
   jp c,XPAUNSUP
+  ld (XPAKIND),a
+  cp 1           ; integer scalar
+  jr nz,XPANUM
+  push hl        ; source cursor
+  ld a,64+8      ; integer to f32
+  call XPSELECT
+  pop hl
+  ld a,1         ; integer kind
+  jr XPACELL
+
+XPANUM:
   or a
   jp nz,XPAUNSUP
+
+XPACELL:
   call VCELL     ; exact canonical
                  ; symbol
 
@@ -314,6 +329,9 @@ XPANAME:
 ; result payload address
 
   ld (XPVALADR),de
+  ld a,(XPAKIND)
+  or a           ; f32 or integer?
+  jp nz,XPAINT
   ld a,$21       ; LD HL,source scalar
   call EMIT
 
@@ -342,6 +360,8 @@ XPANAME:
   inc de
   inc de         ; payload high word
   call WORDOUT
+
+XPAPUB:
   call XPPUBL
 
 XPATOMOK:
@@ -679,3 +699,55 @@ XPTOPCD:
   call EMIT
   ld de,RT_CTX+8
   jp RTWORD
+
+; Read an integer scalar into its slot:
+; LD HL,cell, LD DE,slot, CALL I16F32.
+; Then publish it as any primary.
+
+XPAINT:
+  ld a,$21       ; LD HL,integer cell
+  call EMIT
+  ld de,(SRCCELL)
+  call WORDOUT
+  ld a,$11       ; LD DE,slot payload
+  call EMIT
+  ld de,(XPVALADR)
+  call WORDOUT
+  ld de,I6_TOF   ; I16F32 entry
+  call I16CALL
+  jp XPAPUB
+
+; Store the expression in an integer
+; target: F32I16 floors the value and
+; raises ILLEGAL QUANTITY outside
+; -32768..32767. HL is the source tail.
+
+EXPRINT:
+  push hl        ; source tail
+  ld a,64+8      ; f32 to integer
+  call XPSELECT
+  ld a,$21       ; LD HL,result slot
+  call EMIT
+  ld de,(SRCCELL)
+  call WORDOUT
+  ld a,$11       ; LD DE,integer cell
+  call EMIT
+  ld de,(XPTARGET)
+  call WORDOUT
+  ld de,I6_TOI   ; F32I16 entry
+  call I16CALL
+  call XPEMPTY   ; release the slot
+  pop hl
+  jp NEXTSTMT
+
+; Emit CALL to the conversion module's
+; entry at offset DE. Main registers
+; change.
+
+I16CALL:
+  ld a,$CD       ; CALL conversion
+  call EMIT
+  ld hl,(NOUTI16)
+  add hl,de      ; relocated entry
+  ex de,hl
+  jp WORDOUT

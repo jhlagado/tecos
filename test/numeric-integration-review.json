@@ -118,8 +118,8 @@
     {
       "id": "numeric-review-let-ST-integer",
       "source": "10 ST%=2:PRINTST%;ST\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "scope": "ST% is an ordinary integer variable; ST reads 0 until channels set it",
+      "expected": " 2  0 \r\n"
     },
     {
       "id": "numeric-review-let-adjacent-variable",
@@ -180,8 +180,8 @@
     {
       "id": "numeric-review-ST-int-kind-overflow",
       "source": "10 ST%=1E999\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "scope": "Literal overflow is a compile-time error (BZ-26)",
+      "compileError": "?OVERFLOW ERROR IN 10"
     },
     {
       "id": "numeric-review-ST-array-overflow",
@@ -198,8 +198,8 @@
     {
       "id": "numeric-review-ST-suffixed-read",
       "source": "10 ST$=\"X\":ST%=2:PRINTST$;ST%;ST\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "scope": "ST$ and ST% are ordinary variables; ST reads 0",
+      "expected": "X 2  0 \r\n"
     },
     {
       "id": "numeric-review-string-minus-is-operator",

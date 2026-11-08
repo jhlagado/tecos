@@ -14,8 +14,6 @@
 ; Owned packet is compiler scratch.
 
 VCELL:
-  cp 1           ; integer cells pending
-  jp z,SLICE
   cp 3
   jp nc,CHANGED
   ld (CVPACK+2),a
@@ -119,17 +117,19 @@ VCCHECK:
   jp nz,CHANGED
 
 VCZERO:
-  xor a          ; empty descriptor
-  call EMIT
-  call EMIT
-  call EMIT
   ld hl,(CVITER)
   ld de,2        ; scalar kind field
   add hl,de
-  ld a,(hl)
-  or a           ; f32 needs fourth zero
-  jr nz,VCNEXT
+  ld b,(hl)      ; 0 f32, 1 integer
+  xor a          ; zero cell
   call EMIT
+  call EMIT      ; integers take two
+  dec b
+  jr z,VCNEXT
+  call EMIT      ; descriptors three
+  inc b
+  jr nz,VCNEXT
+  call EMIT      ; f32 values four
 
 VCNEXT:
 

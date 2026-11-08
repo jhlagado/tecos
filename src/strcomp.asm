@@ -70,6 +70,13 @@ TRYLET:
   ld (XPSOURCE),hl
   cp 34          ; string literal RHS
   jr z,VASSLIT
+
+; An integer target takes the floored
+; value of the expression path.
+
+  ld a,(TARGTYPE)
+  cp 1
+  jp z,EXPRLET
   call NGETLIT   ; numeric literal/unary
   cp 2
   jr z,VASSNAME
@@ -104,6 +111,8 @@ VANOFUNC:
   call NAMEKEY   ; scalar RHS only
   jp c,SLICE
   ld (RHSTYPE),a
+  cp 1           ; integers convert
+  jp z,EXPRLET
   call VCELL     ; bind scalar source
   ld (SRCCELL),de
   call XPHASOP   ; numeric operator tail
@@ -166,6 +175,8 @@ VPRINT:
   call NAMEKEY   ; canonical name/kind
   jp c,SLICE
   ld (RHSTYPE),a
+  cp 1           ; integers convert
+  jp z,EXPRPNT
   call VCELL     ; resolve scalar cell
   call XPHASOP   ; complete expression
   jp nz,EXPRPNT

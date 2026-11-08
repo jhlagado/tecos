@@ -366,7 +366,9 @@
     "XPSLOT",
     "XPPUBL",
     "XPSETTOP",
-    "XPEMPTY"
+    "XPEMPTY",
+    "EXPRINT",
+    "I16CALL"
   ],
   "src/runtime/f32/floorent.asm": [
     "F32FLO"
