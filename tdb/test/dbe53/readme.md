@@ -25,3 +25,10 @@ See plan.md for exact source/build, dependency and execution boundaries.
 
 The .dat files contain JSON. Host fixture paths use lowercase 8.3 names.
 Serialized card names such as CUT.COM and CUT.DBG remain uppercase.
+
+romplan.dat describes an inactive historical ROM recovery offer. romsave.mjs
+retains both original814 assemblies and romrun.py records their waited ending
+and complete resource price. The exact released compiler and private DATA
+inputs are separate from the later TDB builds. The source allocation and
+review references are in romplan.dat. A matching ROM, native result and
+execution allocation are still required.
