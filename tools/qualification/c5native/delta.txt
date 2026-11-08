@@ -189,7 +189,7 @@
  
  
  
-@@ -207,66 +209,130 @@
+@@ -207,66 +209,194 @@
          pending = None
  
  
@@ -271,9 +271,10 @@
 +                sourceFiles=27, compilerFiles=690, bytes=spec['copiedBytes'], directories=len(spec['destinationDirectories']))
 +
 +
-+def output_tree(offer, allocation):
++def output_tree(offer, allocation, guard_rows):
 +    retained = prepared_tree(offer, allocation, False)
-+    raw = bounded_regular(Path(offer['stdout']),512,0o600)
++    raw, framing = guarded_stdout(offer, guard_rows, 512)
++    require(len(raw.splitlines()) == 1 and raw.endswith(b'\n'), 'one complete copy JSON line')
      result = json.loads(raw)
 -    contract = json.loads((HERE / 'expect.dat').read_text())
 -    actual = json.dumps(result, sort_keys=True, allow_nan=False)
@@ -291,8 +292,70 @@
 +            result['receiptSha256'] == retained['copyReceiptSha256'] and
 +            type(result['elapsedThroughReceiptNs']) is int and 0 < result['elapsedThroughReceiptNs'] < 105000000000,
 +            'actual complete copy terminal sample')
++    require(type(result['copiedFiles']) is int and raw == (json.dumps(dict(
++        state='COPY_RECEIPT_FSYNCED', copiedFiles=717, receiptSha256=retained['copyReceiptSha256'],
++        elapsedThroughReceiptNs=result['elapsedThroughReceiptNs'])) + '\n').encode(),
++        'exact pinned copy leaf JSON serialization and field order')
 +    require(Path(offer['stderr']).stat().st_size == 0, 'normal copy stderr empty')
-+    return dict(prepared=retained, nativeExecuted=False, admissionAccepted=False, productQualified=False)
++    return dict(prepared=retained, stdoutFraming=framing, nativeExecuted=False, admissionAccepted=False, productQualified=False)
++
++
++def guarded_stdout(offer, guard_rows, leaf_cap):
++    """Validate the complete shared stream without claiming guard-start scheduling."""
++    start, end = guard_rows
++    common = {'name','command','limitMB','heapMB','event','at'}
++    require(set(start) == common | {'freePercent','load','waitedSeconds'} and
++            set(end) == common | {'outcome','code','peakMB','processes','seconds','freePercentAtEnd'},
++            'complete normal guard row shapes')
++    require(all(r['name'] == offer['normalStdout']['guardName'] and
++                r['command'] == offer['normalStdout']['guardCommand'] for r in guard_rows),
++            'exact guard name and displayed leaf command')
++    require(start['freePercent'] is None and end['freePercentAtEnd'] is None and
++            type(start['waitedSeconds']) is int and start['waitedSeconds'] == 0 and
++            type(end['code']) is int and end['code'] == 0 and end['outcome'] == 'exit 0',
++            'closed Linux sysctl absences and normal guard outcome')
++    for key in ('peakMB','processes'):
++        require(type(end[key]) is int and end[key] >= 0, 'guard sampled integer field')
++
++    def decimal(value, places):
++        require(type(value) in (int,float) and 0 <= value < 1e21, 'finite normal guard decimal')
++        text = format(value, '.' + str(places) + 'f').rstrip('0').rstrip('.')
++        require(text and float(text) == value, 'guard rounded decimal joins log')
++        return text
++
++    expected = [
++        (start['name'] + ': started, limit 600 MB, heap 450 MB, memory free null percent, load ' +
++         decimal(start['load'],2) + ', waited 0 s').encode('ascii'),
++        (end['name'] + ': exit 0, peak ' + str(end['peakMB']) + ' MB, ' + str(end['processes']) +
++         ' processes at most, ' + decimal(end['seconds'],1) + ' s').encode('ascii'),
++    ]
++    raw = bounded_regular(Path(offer['stdout']), leaf_cap + 4096, 0o600)
++    lines = raw.splitlines(keepends=True)
++    require(lines and all(line.endswith(b'\n') and b'\r' not in line for line in lines),
++            'complete LF shared stdout framing')
++    leaf, clocks, indices = [], [], []
++    for index, line in enumerate(lines):
++        if line.startswith(b'mem-guard '):
++            frame = line[:-1].split(b' ',2)
++            require(len(frame) == 3 and len(clocks) < 2, 'exact two guard stdout frames')
++            clock = frame[1].decode('ascii')
++            require(len(clock) == 8 and clock[2] == clock[5] == ':' and
++                    all(clock[i] in '0123456789' for i in (0,1,3,4,6,7)) and
++                    int(clock[:2]) < 24 and int(clock[3:5]) < 60 and int(clock[6:]) < 60,
++                    'actual guard local clock syntax')
++            require(frame[2] == expected[len(clocks)], 'guard stdout body joins complete log')
++            clocks.append(clock); indices.append(index)
++        else:
++            leaf.append(line)
++    require(len(clocks) == 2 and indices[0] < indices[1] == len(lines)-1,
++            'complete start/end frames; end follows all leaf writes')
++    require(sum(len(lines[i]) for i in indices) <= 4096, 'combined exact guard frame cap')
++    value = b''.join(leaf)
++    require(0 < len(value) <= leaf_cap, 'bounded complete leaf portion')
++    return value, dict(sharedBytes=len(raw), sharedSha256=hashlib.sha256(raw).hexdigest(),
++                       leafBytes=len(value), leafSha256=hashlib.sha256(value).hexdigest(),
++                       guardFrameLineIndices=indices, guardLocalClocks=clocks,
++                       startBeforeLeafRequired=False, localClockEqualsUtcLogClaimed=False)
  
  
  def main():
@@ -326,7 +389,8 @@
              preflight['allMemberBytesModesRealpathsVerified'] is True and preflight['allScopedTreeSetsTypesVerified'] is True and
              preflight['allRuntimeLinksAndAbsencesVerified'] is True, 'pre-start runtime predicates')
 +    require(preflight.get('copySourcesBytesModesDirectoriesVerified') is True, 'pre-start finite private/source tree observation')
-+    require(preflight.get('nodeBinPsAbsent') is True, 'pre-start exact PATH resolution')
++    require(preflight.get('nodeBinPsAbsent') is True and preflight.get('nodeBinSysctlAbsent') is True,
++            'pre-start exact PATH resolution: ps and sysctl absent in Node bin')
      runtime_before = verify_runtime(); members(offer)
 +    require(dict(os.environ) == offer['environment'] and 'TECOS_ABI' not in os.environ, 'exact cleared initial environment')
      paths = [Path(offer[k]) for k in ('stdout','stderr','receipt','guardLog')]
@@ -345,7 +409,7 @@
                     nativeExecution=False, wholeIntervalRequiresExternalReadback=True)
      code = 70
      try:
-@@ -283,17 +349,18 @@
+@@ -283,17 +413,18 @@
          waited = WAITS[0]; code = waited['terminal']; receipt['terminal'] = code
          members(offer); receipt['runtimePostflight'] = verify_runtime()
          receipt['captures'] = [dict(path=str(p), bytes=p.stat().st_size, sha256=digest(p)) for p in paths[:2]]
@@ -362,11 +426,11 @@
          receipt['guardRows'] = [{k:r[k] for k in ('event','at','limitMB','heapMB')} for r in guard_rows]
          receipt['guardCapture'] = dict(path=str(paths[3]), bytes=paths[3].stat().st_size, sha256=digest(paths[3]))
 -        receipt['outputRetention'] = output_tree(offer)
-+        receipt['outputRetention'] = output_tree(offer, allocation)
++        receipt['outputRetention'] = output_tree(offer, allocation, guard_rows)
          descendant = waited['rusage']['ru_maxrss'] * 1024
          require(descendant > 0, 'specific waited descendant maximum')
          # All source/runtime/output/capture parsing and streaming hashes precede O.
-@@ -301,11 +368,11 @@
+@@ -301,11 +432,11 @@
          price = own + 4 * descendant + 8 * 1024 * 1024
          receipt['normalWholeActorPrice'] = dict(actorBound=5, launcherSelfRawKiB=own_usage.ru_maxrss,
              launcherSelfRawUsage={n:getattr(own_usage,n) for n in dir(own_usage) if n.startswith('ru_')},
@@ -380,7 +444,7 @@
      except BaseException as error:
          hold(type(error).__name__ + ': ' + str(error)); code = 70
          print('HELD: ' + str(error), file=sys.stderr, flush=True)
-@@ -317,6 +384,10 @@
+@@ -317,6 +448,10 @@
                         elapsedBeforeReceiptWriteNs=time.monotonic_ns()-BEGAN)
          if HELD or LATCHED:
              receipt['state'] = 'HELD_ACTUAL_WAITED_ENDING_PENDING_REVIEW'; code = 70
@@ -429,7 +493,7 @@
  
  
  
-@@ -207,69 +211,317 @@
+@@ -207,69 +211,376 @@
          pending = None
  
  
@@ -714,6 +778,64 @@
 +    return dict(prepared=prepared, artifacts=[dict(path=str(root/n),bytes=len(artifacts[n]),sha256=hashlib.sha256(artifacts[n]).hexdigest()) for n in names],
 +        rawSymbols=1021, ledgerAliases=589, fixedStorage=240, rawChanges=20, fixtureChanges=18, addedNames=2, retirements=4,
 +        derived=derived, nativeComplete=False, legacyQualification=False, productQualified=False)
++
++
++def guarded_stdout(offer, guard_rows, leaf_cap):
++    """Validate the complete shared stream without claiming guard-start scheduling."""
++    start, end = guard_rows
++    common = {'name','command','limitMB','heapMB','event','at'}
++    require(set(start) == common | {'freePercent','load','waitedSeconds'} and
++            set(end) == common | {'outcome','code','peakMB','processes','seconds','freePercentAtEnd'},
++            'complete normal guard row shapes')
++    require(all(r['name'] == offer['normalStdout']['guardName'] and
++                r['command'] == offer['normalStdout']['guardCommand'] for r in guard_rows),
++            'exact guard name and displayed leaf command')
++    require(start['freePercent'] is None and end['freePercentAtEnd'] is None and
++            type(start['waitedSeconds']) is int and start['waitedSeconds'] == 0 and
++            type(end['code']) is int and end['code'] == 0 and end['outcome'] == 'exit 0',
++            'closed Linux sysctl absences and normal guard outcome')
++    for key in ('peakMB','processes'):
++        require(type(end[key]) is int and end[key] >= 0, 'guard sampled integer field')
++
++    def decimal(value, places):
++        require(type(value) in (int,float) and 0 <= value < 1e21, 'finite normal guard decimal')
++        text = format(value, '.' + str(places) + 'f').rstrip('0').rstrip('.')
++        require(text and float(text) == value, 'guard rounded decimal joins log')
++        return text
++
++    expected = [
++        (start['name'] + ': started, limit 600 MB, heap 450 MB, memory free null percent, load ' +
++         decimal(start['load'],2) + ', waited 0 s').encode('ascii'),
++        (end['name'] + ': exit 0, peak ' + str(end['peakMB']) + ' MB, ' + str(end['processes']) +
++         ' processes at most, ' + decimal(end['seconds'],1) + ' s').encode('ascii'),
++    ]
++    raw = bounded_regular(Path(offer['stdout']), leaf_cap + 4096, 0o600)
++    lines = raw.splitlines(keepends=True)
++    require(lines and all(line.endswith(b'\n') and b'\r' not in line for line in lines),
++            'complete LF shared stdout framing')
++    leaf, clocks, indices = [], [], []
++    for index, line in enumerate(lines):
++        if line.startswith(b'mem-guard '):
++            frame = line[:-1].split(b' ',2)
++            require(len(frame) == 3 and len(clocks) < 2, 'exact two guard stdout frames')
++            clock = frame[1].decode('ascii')
++            require(len(clock) == 8 and clock[2] == clock[5] == ':' and
++                    all(clock[i] in '0123456789' for i in (0,1,3,4,6,7)) and
++                    int(clock[:2]) < 24 and int(clock[3:5]) < 60 and int(clock[6:]) < 60,
++                    'actual guard local clock syntax')
++            require(frame[2] == expected[len(clocks)], 'guard stdout body joins complete log')
++            clocks.append(clock); indices.append(index)
++        else:
++            leaf.append(line)
++    require(len(clocks) == 2 and indices[0] < indices[1] == len(lines)-1,
++            'complete start/end frames; end follows all leaf writes')
++    require(sum(len(lines[i]) for i in indices) <= 4096, 'combined exact guard frame cap')
++    value = b''.join(leaf)
++    require(0 < len(value) <= leaf_cap, 'bounded complete leaf portion')
++    return value, dict(sharedBytes=len(raw), sharedSha256=hashlib.sha256(raw).hexdigest(),
++                       leafBytes=len(value), leafSha256=hashlib.sha256(value).hexdigest(),
++                       guardFrameLineIndices=indices, guardLocalClocks=clocks,
++                       startBeforeLeafRequired=False, localClockEqualsUtcLogClaimed=False)
  
  
  def main():
@@ -747,7 +869,8 @@
              preflight['allMemberBytesModesRealpathsVerified'] is True and preflight['allScopedTreeSetsTypesVerified'] is True and
              preflight['allRuntimeLinksAndAbsencesVerified'] is True, 'pre-start runtime predicates')
 +    require(preflight.get('preparedTreeBytesModesDirectoriesVerified') is True, 'pre-start finite private/source tree observation')
-+    require(preflight.get('nodeBinPsAbsent') is True, 'pre-start exact PATH resolution')
++    require(preflight.get('nodeBinPsAbsent') is True and preflight.get('nodeBinSysctlAbsent') is True,
++            'pre-start exact PATH resolution: ps and sysctl absent in Node bin')
      runtime_before = verify_runtime(); members(offer)
 +    require(dict(os.environ) == offer['environment'] and 'TECOS_ABI' not in os.environ, 'exact cleared initial environment')
 +    prepared_before = prepared_tree(offer, allocation, False)
@@ -774,7 +897,7 @@
          with paths[0].open('xb') as out, paths[1].open('xb') as err:
              LAUNCH_STARTED = True
              DIRECT = subprocess.Popen(offer['argv'], cwd=offer['cwd'], env=offer['environment'],
-@@ -283,17 +535,20 @@
+@@ -283,17 +594,22 @@
          waited = WAITS[0]; code = waited['terminal']; receipt['terminal'] = code
          members(offer); receipt['runtimePostflight'] = verify_runtime()
          receipt['captures'] = [dict(path=str(p), bytes=p.stat().st_size, sha256=digest(p)) for p in paths[:2]]
@@ -793,11 +916,13 @@
 -        receipt['outputRetention'] = output_tree(offer)
 +        receipt['outputRetention'] = output_tree(offer, allocation)
 +        normal_stdout = ('Atom assembled 27 part(s), 11925 byte(s).\n' + ''.join(str(Path(offer['work'])/n)+'\n' for n in ('TED.COM','ted.sym','ted.lst','ted.d8.json'))).encode()
-+        require(bounded_regular(paths[0],4096,0o600) == normal_stdout and paths[1].stat().st_size == 0, 'exact normal CLI output')
++        leaf_stdout, framing = guarded_stdout(offer, guard_rows, 4096)
++        require(leaf_stdout == normal_stdout and paths[1].stat().st_size == 0, 'exact five ordered CLI leaf lines; empty stderr')
++        receipt['stdoutFraming'] = framing
          descendant = waited['rusage']['ru_maxrss'] * 1024
          require(descendant > 0, 'specific waited descendant maximum')
          # All source/runtime/output/capture parsing and streaming hashes precede O.
-@@ -301,11 +556,11 @@
+@@ -301,11 +617,11 @@
          price = own + 4 * descendant + 8 * 1024 * 1024
          receipt['normalWholeActorPrice'] = dict(actorBound=5, launcherSelfRawKiB=own_usage.ru_maxrss,
              launcherSelfRawUsage={n:getattr(own_usage,n) for n in dir(own_usage) if n.startswith('ru_')},
@@ -811,7 +936,7 @@
      except BaseException as error:
          hold(type(error).__name__ + ': ' + str(error)); code = 70
          print('HELD: ' + str(error), file=sys.stderr, flush=True)
-@@ -317,6 +572,10 @@
+@@ -317,6 +633,10 @@
                         elapsedBeforeReceiptWriteNs=time.monotonic_ns()-BEGAN)
          if HELD or LATCHED:
              receipt['state'] = 'HELD_ACTUAL_WAITED_ENDING_PENDING_REVIEW'; code = 70
@@ -824,7 +949,7 @@
          require(len(final_blob) <= 65536, '64 KiB final outer cap')
 --- /dev/null
 +++ c5native/copy.py
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,169 @@
 +"""Finite C5 DATA copy. This file does not import a compiler or assemble source."""
 +import time
 +BEGAN = time.monotonic_ns()
@@ -932,6 +1057,8 @@
 +
 +
 +def main():
++    need(sys.flags.isolated == 1 and sys.flags.no_site == 1 and sys.flags.dont_write_bytecode == 1,
++         'copy leaf requires isolated -I -S -B startup')
 +    need(len(sys.argv) == 3 and Path(sys.argv[1]) == HERE / 'copy.dat' and os.environ.get('ORIGO_GUARD'), 'fixed guarded DATA surface')
 +    raw = (HERE / 'copy.dat').read_bytes()
 +    need(len(raw) <= 524288 and hashlib.sha256(raw).hexdigest() == sys.argv[2], 'exact copy recipe')

@@ -61,5 +61,19 @@
     "one copy or one Atom leaf",
     "failed SELF/interval retention; wait ownership body unchanged"
   ],
-  "newPathResolution": "Pinned Node bin precedes /usr/bin:/bin; ps absent in Node bin before/after and in pre-start observation; /usr/bin/ps remains exact sealed guard-query binary."
+  "newPathResolution": "Pinned Node bin precedes /usr/bin:/bin; ps AND sysctl absent in Node bin before/after and in original pre-start observation; /usr/bin/ps remains exact sealed guard-query binary. Current DATA absence alone is not source admission.",
+  "source02Correction": {
+    "originalPacketSealSha256": "0f8cb92ae17a0d440667815c99f372124c29c14c86a37ee2a380f2ce9648a70a",
+    "preservedOriginal20Files": "/workspace/scratch/c5native-source02/before",
+    "originalFullReview": {
+      "path": "/workspace/scratch/c5native-source01-independent-review.md",
+      "sha256": "f68250774416f731dca2dee06d12ef27711eb4d7620d8125315f3210963891c6"
+    },
+    "findings": [
+      "C5N-IR1",
+      "C5N-IR2",
+      "C5N-IR3"
+    ],
+    "scope": "Complete guard+leaf stdout framing; copy startup -I-S-B and assertions; exact earlier PATH sysctl absence in both offers and pre-start/member prepost. Unrun."
+  }
 }

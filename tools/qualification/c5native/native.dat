@@ -150,9 +150,9 @@
     {
       "path": "/workspace/thorium/tools/qualification/c5native/basis.dat",
       "realpath": "/workspace/thorium/tools/qualification/c5native/basis.dat",
-      "bytes": 2845,
+      "bytes": 3569,
       "mode": "0o600",
-      "sha256": "baf1f6748069ba72132c88c6e2f7943bd26517ab343c16db19e1f520860f9667"
+      "sha256": "14191767f4bac0cfb765e371ac7237afa0d91e7b81425ce36ff808623c9bcb06"
     },
     {
       "path": "/workspace/thorium/tools/qualification/c5native/comp.dat",
@@ -171,16 +171,16 @@
     {
       "path": "/workspace/thorium/tools/qualification/c5native/copy.py",
       "realpath": "/workspace/thorium/tools/qualification/c5native/copy.py",
-      "bytes": 8492,
+      "bytes": 8649,
       "mode": "0o600",
-      "sha256": "0b21d66f016ce37685fd82e01498d86250e9b8c54e493e040bd9e925128b3105"
+      "sha256": "0ad17f978cdf46a37dc7252438b73e12518b28c6b264e5debe0a803fd119d351"
     },
     {
       "path": "/workspace/thorium/tools/qualification/c5native/delta.txt",
       "realpath": "/workspace/thorium/tools/qualification/c5native/delta.txt",
-      "bytes": 68411,
+      "bytes": 76560,
       "mode": "0o600",
-      "sha256": "da44cbacde3d0fdf577a3b77490e743c619fb24a5cbe8c48925f31407f631563"
+      "sha256": "40fac257d4571bd180703c2006f4191fd072162f3036312fcff0e183c34b15e4"
     },
     {
       "path": "/workspace/thorium/tools/qualification/c5native/inputs.dat",
@@ -192,9 +192,9 @@
     {
       "path": "/workspace/thorium/tools/qualification/c5native/launch.py",
       "realpath": "/workspace/thorium/tools/qualification/c5native/launch.py",
-      "bytes": 38715,
+      "bytes": 42468,
       "mode": "0o600",
-      "sha256": "0238288c9a949daefc612985b2159fb86e3ac9c11083b8fdc21506719c6b9920"
+      "sha256": "2e3448818691db352029d1bfad4b2648f84181f109f8cd4660e641765d3b9bdf"
     },
     {
       "path": "/workspace/thorium/tools/qualification/c5native/oracle.dat",
@@ -213,16 +213,16 @@
     {
       "path": "/workspace/thorium/tools/qualification/c5native/preout.py",
       "realpath": "/workspace/thorium/tools/qualification/c5native/preout.py",
-      "bytes": 24759,
+      "bytes": 28871,
       "mode": "0o600",
-      "sha256": "60a5a6fa9bbe44681e92a448b6c2b5cb0d043d91e3ba47f1901d1c86ed9baf36"
+      "sha256": "9a54e4a380a07c425bb829868f30cabc334475c27298b8654b6b8ebc13baa123"
     },
     {
       "path": "/workspace/thorium/tools/qualification/c5native/readme.md",
       "realpath": "/workspace/thorium/tools/qualification/c5native/readme.md",
-      "bytes": 5708,
+      "bytes": 7074,
       "mode": "0o600",
-      "sha256": "7ab38906742c62160bc1132a1e3fa3ab86c5c5871b34412d947b181ccbd26c14"
+      "sha256": "f4a77cdde145c75d40531741844c592dbf1e594e37a730ee9170d2a19377ecd4"
     },
     {
       "path": "/workspace/thorium/tools/qualification/c5native/runtime.dat",
@@ -268,7 +268,8 @@
     "rawSymbols": 1021,
     "ledgerAliases": 589,
     "fixedStorage": 240,
-    "normalStdoutMaximumBytes": 4096
+    "normalStdoutMaximumBytes": 8192,
+    "normalLeafStdoutMaximumBytes": 4096
   },
   "normalPrice": {
     "formula": "O + 4*T + 8MiB <= 600MiB",
@@ -293,7 +294,8 @@
     "privatePreparationRequired": true,
     "note": "These are required future root-observation predicates, not observations or an issued allocation.",
     "preparedTreeBytesModesDirectoriesVerified": true,
-    "nodeBinPsAbsent": true
+    "nodeBinPsAbsent": true,
+    "nodeBinSysctlAbsent": true
   },
   "retention": {
     "archiveWriter": false,
@@ -325,6 +327,18 @@
     "rootAllocationMustBindActualAcceptedReceiptAndCommit": true
   },
   "searchAbsences": [
-    "/opt/tool/runtime/dependencies/node/bin/ps"
-  ]
+    "/opt/tool/runtime/dependencies/node/bin/ps",
+    "/opt/tool/runtime/dependencies/node/bin/sysctl"
+  ],
+  "normalStdout": {
+    "guardName": "c5native01",
+    "guardCommand": "node atom.mjs -t cpm22 ted.asm TED.COM ted.sym ted.lst ted.d8.json",
+    "guardFrameMaximumBytes": 4096,
+    "leafMaximumBytes": 4096,
+    "leafLines": 5,
+    "startBeforeLeafRequired": false,
+    "guardEndAfterLeafRequired": true,
+    "localClockEqualsUtcLogClaimed": false,
+    "unknownOutputHeld": true
+  }
 }

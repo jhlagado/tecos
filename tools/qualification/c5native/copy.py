@@ -105,6 +105,8 @@ def write_json(path, value, cap):
 
 
 def main():
+    need(sys.flags.isolated == 1 and sys.flags.no_site == 1 and sys.flags.dont_write_bytecode == 1,
+         'copy leaf requires isolated -I -S -B startup')
     need(len(sys.argv) == 3 and Path(sys.argv[1]) == HERE / 'copy.dat' and os.environ.get('ORIGO_GUARD'), 'fixed guarded DATA surface')
     raw = (HERE / 'copy.dat').read_bytes()
     need(len(raw) <= 524288 and hashlib.sha256(raw).hexdigest() == sys.argv[2], 'exact copy recipe')

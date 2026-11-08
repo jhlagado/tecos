@@ -41,9 +41,15 @@ preparation is charged to the native prelaunch reserve.
 The initial environment is cleared before Python: PATH contains the pinned Node
 bin then /usr/bin:/bin, LANG/LC_ALL=C.UTF-8 and TMPDIR=/tmp. No ORIGO_GUARD,
 TECOS_ABI, NODE_OPTIONS or loader injection is inherited. The unchanged shared
-guard sets its own child context. Python is-I-S-B; source/runtime/ELF/stdlib,
-directories, symlinks and declared absences are fully sealed. The outer sets
+guard sets its own child context. Both outer and copy-leaf Python start with
+-I-S-B; the leaf asserts isolated/no-site/no-bytecode flags before copy work.
+Source/runtime/ELF/stdlib, directories, symlinks and declared absences are fully
+sealed. The outer sets
 its own umask077 for private captures and child umask022 for declared outputs.
+Both offers require ps and sysctl absent in the earlier Node bin in the original
+pre-start observation and member checks before/after. The existing runtime
+manifest also requires sysctl absent under /usr/bin and /bin. Current absence
+as DATA is not sealed admission or runtime authority.
 
 Normal roles are outer Python, GNU timeout, shared guard Node, the one leaf
 (copy Python or Atom Node) and one synchronous guard query. No shell, worker,
@@ -55,10 +61,20 @@ resource release. `tail.md` states the unchanged O+4*T+8MiB normal bound.
 
 Raw stdout/stderr have a64,000,000-byte classification cap, guard log64KiB and
 outer receipt64KiB. Capture files retain complete first bytes without clipping;
-these are post-wait caps, not a physical file-size limiter. Normal copy stdout
-is at most512bytes and native stdout is the exact five-line CLI summary/paths
-at most4096bytes; normal stderr is empty. The fixed leaf sources have finite
-normal writes. Overflow/nonzero/timeout/OOM/price/late-finalisation failures are
+these are post-wait caps, not a physical file-size limiter. Shared stdout
+contains exactly the normal guard start/end frames and the leaf portion, not
+leaf-only output. Validate complete guard row shapes/name/displayed command,
+exact rounded numeric fields and local clock syntax against pinned say/finish
+emission. Local HH:MM:SS is not claimed equal to the UTC JSON timestamp. The
+start frame may occur between leaf lines; the end must follow all leaf output.
+Unknown/extra/malformed frames or leaf bytes hold the result. Guard frames have
+a4096-byte combined allowance; the copy leaf is one exact typed/ordered JSON
+line at most512bytes, the native leaf exactly five ordered CLI lines at most
+4096bytes. Whole normal shared caps are therefore4608/8192bytes, inside the
+unchanged raw classification cap. Normal stderr is empty. Complete shared raw
+bytes are retained and their hash plus the validated leaf hash/length recorded.
+The fixed leaf sources have finite normal writes. Overflow, nonzero, timeout,
+OOM, price and late-finalisation failures are
 retained and held, never retried. A failure can prevent a leaf result or receipt;
 retain missing outputs as absent and all existing partial tree/captures rather
 than fabricate them. Root retains complete failed artifacts, including publisher
@@ -84,3 +100,7 @@ The source offer and complete delta require a different full review before
 either phase can be allocated. Root alone publishes, judges the actual ending
 and accepts/releases a specific reservation. This packet grants no execution,
 new measured price, product/dist/pin/gate adoption or automatic next job.
+
+Source02 preserves the exact20-file first freeze externally before edits and
+corrects only independent findings C5N-IR1/IR2/IR3. No preparation or native
+result exists. A different targeted corrected-source readback remains required.
