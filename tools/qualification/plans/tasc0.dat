@@ -1,0 +1,124 @@
+{
+  "kind": "thorium-owner-job-v1",
+  "unit": "tas",
+  "side": "current",
+  "mode": "off",
+  "sourceCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+  "root": "/workspace/scratch/thorium-owner01/sources/tas-current",
+  "entry": "tas.asm",
+  "sourceFiles": [
+    {
+      "path": "arith.asm",
+      "bytes": 13149,
+      "sha256": "e0896b11846d70f42bd62124227a4f8fc133cb0e9b4f0cc5cf9f788ac43c3759"
+    },
+    {
+      "path": "cond.asm",
+      "bytes": 8068,
+      "sha256": "351907bb9fd774843f82d96ed3a9a52b41c32d2d5d35056466037958cd6d005e"
+    },
+    {
+      "path": "data.asm",
+      "bytes": 5726,
+      "sha256": "bd801ea89fc7bb48443996a58bb8fe6b59280184aa4651202c3549b6096ecbe4"
+    },
+    {
+      "path": "debug.asm",
+      "bytes": 23006,
+      "sha256": "23ef21d61f7095603efba06b102039be25d9685b9a2c4269f38e7c0fa4bd462f"
+    },
+    {
+      "path": "dirs.asm",
+      "bytes": 12496,
+      "sha256": "ae7efcb63a5ad003c530c1700241d244bee0d3622e7ed4368a9d69cf98747c5e"
+    },
+    {
+      "path": "drv.asm",
+      "bytes": 10545,
+      "sha256": "f85b63020fc0ba56859cd85ad281d87387dbe0ddb491f65d4548796a830a9549"
+    },
+    {
+      "path": "encode.asm",
+      "bytes": 20049,
+      "sha256": "83c56cdf460ed5639a962110e10274e06500f0ccd23a49f10fd27a81e78a8ca1"
+    },
+    {
+      "path": "equs.asm",
+      "bytes": 6691,
+      "sha256": "41bbbc1a8d26f9998713975573277fd5b436f94f76716b49f3bbecfa9600d7fd"
+    },
+    {
+      "path": "err.asm",
+      "bytes": 8847,
+      "sha256": "f3655df34934b7fe44c60e21a676252c9983246224bd6ac68f6874c89a6c366f"
+    },
+    {
+      "path": "expr.asm",
+      "bytes": 17608,
+      "sha256": "03c3b5d7a2bd387f24eeef1e11ec737d81b10664f7f0f06d75215a6c8b79f1f3"
+    },
+    {
+      "path": "fits.asm",
+      "bytes": 9279,
+      "sha256": "0dba22cf4e2d217d7cb1769244c14bc0df30d24f9462cfb4ecc0ea86874f7219"
+    },
+    {
+      "path": "lex.asm",
+      "bytes": 10726,
+      "sha256": "bc7531c89cf5cc075eedd839aa46e69aa3622759e8c65de97b3c05cb4a8a1644"
+    },
+    {
+      "path": "main.asm",
+      "bytes": 6153,
+      "sha256": "f621d098894d70aa0a63d0426de7bae3694af572a56d956b48fe86242a718a1f"
+    },
+    {
+      "path": "msg.asm",
+      "bytes": 2138,
+      "sha256": "d5e9e53a87ec9e71e4a3fc5293adcd69469bd1793695f4d47b45a87dbe35f92f"
+    },
+    {
+      "path": "operand.asm",
+      "bytes": 8797,
+      "sha256": "9130b5dc879af9ae4e63f786feafde181d10af5f1055139b9c482c6a0f5f1091"
+    },
+    {
+      "path": "out.asm",
+      "bytes": 8198,
+      "sha256": "6ff40e9682d53678ff8c0a04745ba16c617ea822469ed7e32d55b48e6d8d72b3"
+    },
+    {
+      "path": "src.asm",
+      "bytes": 13233,
+      "sha256": "84058ea476c768f51916a0172590604454a6f042387a7b7a3629963973b6f642"
+    },
+    {
+      "path": "stmt.asm",
+      "bytes": 16463,
+      "sha256": "c6d3af88cc1e525f5a56f2dbedf578e31a2f6565e01e1b7304678cc4f4f63bc3"
+    },
+    {
+      "path": "sym.asm",
+      "bytes": 17879,
+      "sha256": "b33e5100bbe7582c37221aea9d9a419b4930540a9319c923952775ae2d1716e2"
+    },
+    {
+      "path": "table.asm",
+      "bytes": 8796,
+      "sha256": "89c180935da98948a7ae5661c03eacba1d93ae94798257279bbdcf6ba2b28c0b"
+    },
+    {
+      "path": "tas.asm",
+      "bytes": 1177,
+      "sha256": "361554a0320182316008c03a2e808c4705645687221df4285e8035cc05c9ee8d"
+    },
+    {
+      "path": "win.asm",
+      "bytes": 14859,
+      "sha256": "3b3f153bce470d7d591c643dfb4210911cd889c3ab1f19f1ee8675e337eadd53"
+    }
+  ],
+  "compilerSourceRoot": "/workspace/scratch/p2-compact-dependencies01/compiler",
+  "compilerRoot": "/workspace/scratch/thorium-owner01/compiler",
+  "output": "/workspace/scratch/thorium-owner01/results/tas-current-off"
+}

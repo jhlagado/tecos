@@ -1,0 +1,1278 @@
+{
+  "kind": "FROZEN_SOURCE_EXPORT_DATA_ONLY",
+  "sourceFiles": [
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/ARITH.ASM",
+      "path": "ARITH.ASM",
+      "bytes": 9829,
+      "sha256": "b2f7d34acadeee58e6658b958c6fd9e7a1840aa7d87988cc8514c18febd37226",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/ARITH.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/COND.ASM",
+      "path": "COND.ASM",
+      "bytes": 6052,
+      "sha256": "ce3a3c8fabb6760c36cbfd4e5714ac00b2830e880a48120204bc4560ac21ca2c",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/COND.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/DATA.ASM",
+      "path": "DATA.ASM",
+      "bytes": 4909,
+      "sha256": "93475ae7d9c815617303e85d78a85d33d35e6afb8e65fe164f34ec55bc9f814e",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/DATA.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/DEBUG.ASM",
+      "path": "DEBUG.ASM",
+      "bytes": 17471,
+      "sha256": "ce6e35c89c94a7011982dbd3f2bbd7ad50f7f9cbbdc6ef5c2c3329ee31753848",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/DEBUG.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/DIRS.ASM",
+      "path": "DIRS.ASM",
+      "bytes": 9315,
+      "sha256": "04fe2fa50b4648b1bedc1701a17d8af04945e5a7caa7f78d112f7f724845db9e",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/DIRS.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/DRV.ASM",
+      "path": "DRV.ASM",
+      "bytes": 7703,
+      "sha256": "d60292e0b57422d06a555abde54dee781948e7b30d85610432812e53e872bdb9",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/DRV.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/ENCODE.ASM",
+      "path": "ENCODE.ASM",
+      "bytes": 14544,
+      "sha256": "f9cc4e5ee2e27bfc7a7a30546c1d8571c567752748a85fb4d25ce4783c4499e4",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/ENCODE.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/EQUS.ASM",
+      "path": "EQUS.ASM",
+      "bytes": 5683,
+      "sha256": "fd4aad9a285ac3da5472075ae57748fd4c5961e049f2962b30996c6eb4a09928",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/EQUS.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/ERR.ASM",
+      "path": "ERR.ASM",
+      "bytes": 7294,
+      "sha256": "851779e2196ec91de67c594ba55774f81238297509dce123d8c8c2e868bb81c5",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/ERR.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/EXPR.ASM",
+      "path": "EXPR.ASM",
+      "bytes": 12554,
+      "sha256": "d4c5d81c483a05cfffb24ec068c7303f459ad09d3dbe7afff9fb2a4a3aad82c7",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/EXPR.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/FITS.ASM",
+      "path": "FITS.ASM",
+      "bytes": 7115,
+      "sha256": "53156a2b7e32cb7e3066af3be344811240c456c2fe383cf6e10757ba1dfb1df3",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/FITS.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/LEX.ASM",
+      "path": "LEX.ASM",
+      "bytes": 7786,
+      "sha256": "9c2a80b3f2360b91f55f1f05834c75b7a6c705830c78f7eb198bbfd197f0bf41",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/LEX.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/MAIN.ASM",
+      "path": "MAIN.ASM",
+      "bytes": 4699,
+      "sha256": "830e8571637e3ce846e795323df3e83f2477754ae6ab5e190a4cca34140baa33",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/MAIN.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/MSG.ASM",
+      "path": "MSG.ASM",
+      "bytes": 1992,
+      "sha256": "056a091a2da863658463866282336d84660a9c2aa863e7538f28f7f6bf2ba4b5",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/MSG.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/OPERAND.ASM",
+      "path": "OPERAND.ASM",
+      "bytes": 6699,
+      "sha256": "6fe33391a430332a9e3924d7d82969d84388b97198fd75d800579d8909c23a28",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/OPERAND.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/OUT.ASM",
+      "path": "OUT.ASM",
+      "bytes": 6486,
+      "sha256": "4f4b9ac841cbd8dc3a0ca03cd5748d61f5dfdc23c68a6f2f94f7e5f570bdc43d",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/OUT.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/SRC.ASM",
+      "path": "SRC.ASM",
+      "bytes": 9898,
+      "sha256": "00b09539afc66be5a3386a4a031ad467bdc24cd903830bc4b428a9303655269f",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/SRC.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/STMT.ASM",
+      "path": "STMT.ASM",
+      "bytes": 12271,
+      "sha256": "5c5fed233b2913d2ef27127db3414d2be1b689811b47194631e8d73cc3a14da2",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/STMT.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/SYM.ASM",
+      "path": "SYM.ASM",
+      "bytes": 13590,
+      "sha256": "e2f6a1c2ec80c2222c09984a2fb33649fe122e1183a8426e8e8b7ecb6013291f",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/SYM.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/TABLE.ASM",
+      "path": "TABLE.ASM",
+      "bytes": 7459,
+      "sha256": "651407af45ba0de77b8cd5c3ee49744d3bff03ec26e02ce0177818f1c3a0fb66",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/TABLE.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/TAS.ASM",
+      "path": "TAS.ASM",
+      "bytes": 1150,
+      "sha256": "d193b0245e0141762af97e55a9c67662239a28b4889de58ef74280fa73751f3a",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/TAS.ASM"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-baseline/WIN.ASM",
+      "path": "WIN.ASM",
+      "bytes": 11527,
+      "sha256": "f885d3929f619b22704e6392b7f29163b71451b2a2365615bdf06edc55021658",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "src/tas/WIN.ASM"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/abi.inc",
+      "path": "abi.inc",
+      "bytes": 4708,
+      "sha256": "0caefd8d7882f15a119785849609e231ccf88948d252bcda9ab9d31aa0639e73",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/abi.inc"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-bdos.asm",
+      "path": "editor-bdos.asm",
+      "bytes": 1205,
+      "sha256": "8856a61bca7062d6e3a3bc8aba81fa27b7340bb514a18ecdaf561b6d73639bb0",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-bdos.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-buffer.asm",
+      "path": "editor-buffer.asm",
+      "bytes": 3353,
+      "sha256": "6e22329a51aeb384e2417a254517cb1ec046ef602e03067af75e2d75a1b2c158",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-buffer.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-command.asm",
+      "path": "editor-command.asm",
+      "bytes": 4326,
+      "sha256": "ff9df3c0f6d0f0d80ccf85155f55ce9ce9cc3f3d9d86e3937bbe38d97efaaefc",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-command.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-data.asm",
+      "path": "editor-data.asm",
+      "bytes": 4808,
+      "sha256": "588c17893cb69c35a721962687d953fe4c24dcefe2710a338fe48f278708b70b",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-data.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-document.asm",
+      "path": "editor-document.asm",
+      "bytes": 17739,
+      "sha256": "a43738188331680c3249283e6e23827867e43b989cb8e72bbdf6db5d8178d4ab",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-document.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-layout.asm",
+      "path": "editor-layout.asm",
+      "bytes": 28215,
+      "sha256": "4aa4e1949e076fae4b8158626a7a400e982a24a3230fbf7e1d149d4b02509a60",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-layout.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-load.asm",
+      "path": "editor-load.asm",
+      "bytes": 3325,
+      "sha256": "896c5f52e60f7d0646fe0f1dd5440e3806f16d7e3bd65ce51a0f65d6cbb2c50c",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-load.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-main.asm",
+      "path": "editor-main.asm",
+      "bytes": 6087,
+      "sha256": "1f59110521784d40bd6781f4b7b17b66596f54f4817a8ee78f0072b4edac196f",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-main.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-memory.asm",
+      "path": "editor-memory.asm",
+      "bytes": 11784,
+      "sha256": "ae59959c2d679e91842039a2f6d8f9f6a1467dd551856a0fba649f074dd5ad8f",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-memory.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-navigation.asm",
+      "path": "editor-navigation.asm",
+      "bytes": 6976,
+      "sha256": "14a952caa3931fdc978ac1b2d453075a7bf7f8119996c563289b7a3b883163c2",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-navigation.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-project.asm",
+      "path": "editor-project.asm",
+      "bytes": 19359,
+      "sha256": "6400a2a4b607c44abc6d830ebd4d4d9dc99b764c2235ed8e04a7860a3e8da33a",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-project.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-prologue.asm",
+      "path": "editor-prologue.asm",
+      "bytes": 464,
+      "sha256": "ebcef2da3f41588af5a1cb9fe64f5b869cb9bcf1bdbda78c3acd564ccea9569f",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-prologue.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-replace.asm",
+      "path": "editor-replace.asm",
+      "bytes": 1681,
+      "sha256": "c3392b7dcfdabac1c0836222a16ee3c985aef5e64ad0264cf66669c05be7e7b8",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-replace.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-save.asm",
+      "path": "editor-save.asm",
+      "bytes": 7306,
+      "sha256": "c58630b1842bdae3642877b00e57091099d2c6a333ebf26e7550cf03812e70b8",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-save.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-screen.asm",
+      "path": "editor-screen.asm",
+      "bytes": 23278,
+      "sha256": "90593948be06f20261556914ce10ca4ff9459ebe553c1c3d4d57c6994b38757e",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-screen.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-search.asm",
+      "path": "editor-search.asm",
+      "bytes": 5429,
+      "sha256": "fbe426facd7070ab9f1e4cccbdf458c61b74c59a1c5d87c2b6f172a75bc0f8ef",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-search.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-session.asm",
+      "path": "editor-session.asm",
+      "bytes": 2600,
+      "sha256": "e64383f9b8a531721fe16141d2e80b370f12d4e77d54370587755e0c293a7e63",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-session.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-start-place.asm",
+      "path": "editor-start-place.asm",
+      "bytes": 8468,
+      "sha256": "8bffbe0c7bab91b9acebd7ee6a21b621edd0170342994ab73903c0c209daef59",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-start-place.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-start-project.asm",
+      "path": "editor-start-project.asm",
+      "bytes": 13667,
+      "sha256": "8290c25d940b558b87104deccae2bd59ef23add08668fe26e84f89922ce40995",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-start-project.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-start-promote.asm",
+      "path": "editor-start-promote.asm",
+      "bytes": 6897,
+      "sha256": "df920559789e887bfb7277435ae15cc843241d19fbd77c6429e0a76ef8c9ebb2",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-start-promote.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-start-session.asm",
+      "path": "editor-start-session.asm",
+      "bytes": 5008,
+      "sha256": "37bd22a96344887b252eb5302b6ed078872aeac0637cc7f1798b14f5573d5fa8",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-start-session.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-start.asm",
+      "path": "editor-start.asm",
+      "bytes": 14200,
+      "sha256": "ee09c3c655133cff46657ee5d5041e2bd58f306ab4c6e677af2316f05ee182f8",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor-start.asm"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor-terminal.asm",
+      "path": "editor-terminal.asm",
+      "bytes": 24126,
+      "sha256": "f4f390bacadc473ae564bee6642464b3914c9352e75a683e98211b415e159167",
+      "origin": {
+        "frozenEditCommit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+        "path": "src/editor-terminal.asm",
+        "acceptedDependencyRoot": "/workspace/scratch/p2-compact-dependencies01/ted/baseline/src"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "baseline",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-baseline/editor.asm",
+      "path": "editor.asm",
+      "bytes": 783,
+      "sha256": "8384d758260f789566a21f87ad187db606d289af75499192697e6db88be8f671",
+      "origin": {
+        "gitCommit": "df9ff7261539cd4bb2b1ef815abb051d54a5e9a5",
+        "path": "ted/src/editor.asm"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/arith.asm",
+      "path": "arith.asm",
+      "bytes": 13149,
+      "sha256": "e0896b11846d70f42bd62124227a4f8fc133cb0e9b4f0cc5cf9f788ac43c3759",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/arith.asm",
+        "blob": "0ef770a4799dc86a8a901a57dfb1525f7dc92e88"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/cond.asm",
+      "path": "cond.asm",
+      "bytes": 8068,
+      "sha256": "351907bb9fd774843f82d96ed3a9a52b41c32d2d5d35056466037958cd6d005e",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/cond.asm",
+        "blob": "c93203e1bdc2d082778611eb5352ce200e32eb9f"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/data.asm",
+      "path": "data.asm",
+      "bytes": 5726,
+      "sha256": "bd801ea89fc7bb48443996a58bb8fe6b59280184aa4651202c3549b6096ecbe4",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/data.asm",
+        "blob": "8beaabee484bef096481a168f1c57c933f102b6c"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/debug.asm",
+      "path": "debug.asm",
+      "bytes": 23006,
+      "sha256": "23ef21d61f7095603efba06b102039be25d9685b9a2c4269f38e7c0fa4bd462f",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/debug.asm",
+        "blob": "e0c02f120a95e9f35a4c171e865c006b2e9e1a4f"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/dirs.asm",
+      "path": "dirs.asm",
+      "bytes": 12496,
+      "sha256": "ae7efcb63a5ad003c530c1700241d244bee0d3622e7ed4368a9d69cf98747c5e",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/dirs.asm",
+        "blob": "4810072fce8ef10d0bfdc045c6dafa5d27197d47"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/drv.asm",
+      "path": "drv.asm",
+      "bytes": 10545,
+      "sha256": "f85b63020fc0ba56859cd85ad281d87387dbe0ddb491f65d4548796a830a9549",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/drv.asm",
+        "blob": "30c83bdc10b0db00b6df6847044da1cc62c7cda2"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/encode.asm",
+      "path": "encode.asm",
+      "bytes": 20049,
+      "sha256": "83c56cdf460ed5639a962110e10274e06500f0ccd23a49f10fd27a81e78a8ca1",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/encode.asm",
+        "blob": "fd24ab09fb75575b107c4316056b274d58c36188"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/equs.asm",
+      "path": "equs.asm",
+      "bytes": 6691,
+      "sha256": "41bbbc1a8d26f9998713975573277fd5b436f94f76716b49f3bbecfa9600d7fd",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/equs.asm",
+        "blob": "a56f1422b2a17e06fead6d425ed67bb012688eff"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/err.asm",
+      "path": "err.asm",
+      "bytes": 8847,
+      "sha256": "f3655df34934b7fe44c60e21a676252c9983246224bd6ac68f6874c89a6c366f",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/err.asm",
+        "blob": "986e17eccf3f8eb5a3bd1a477831ec52c3fc5364"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/expr.asm",
+      "path": "expr.asm",
+      "bytes": 17608,
+      "sha256": "03c3b5d7a2bd387f24eeef1e11ec737d81b10664f7f0f06d75215a6c8b79f1f3",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/expr.asm",
+        "blob": "24a25bc90137024bfa5726139874605b4a830997"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/fits.asm",
+      "path": "fits.asm",
+      "bytes": 9279,
+      "sha256": "0dba22cf4e2d217d7cb1769244c14bc0df30d24f9462cfb4ecc0ea86874f7219",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/fits.asm",
+        "blob": "a71558288ed4b048e173276cccfa9f287edc1215"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/lex.asm",
+      "path": "lex.asm",
+      "bytes": 10726,
+      "sha256": "bc7531c89cf5cc075eedd839aa46e69aa3622759e8c65de97b3c05cb4a8a1644",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/lex.asm",
+        "blob": "45e8799cf1cfd32b61a1916fb4000475524626dc"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/main.asm",
+      "path": "main.asm",
+      "bytes": 6153,
+      "sha256": "f621d098894d70aa0a63d0426de7bae3694af572a56d956b48fe86242a718a1f",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/main.asm",
+        "blob": "69c2595f2bf760ac166b70f28e452eba27899c20"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/msg.asm",
+      "path": "msg.asm",
+      "bytes": 2138,
+      "sha256": "d5e9e53a87ec9e71e4a3fc5293adcd69469bd1793695f4d47b45a87dbe35f92f",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/msg.asm",
+        "blob": "18a6dc03c6dd4add4c625507db27e46c779c692a"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/operand.asm",
+      "path": "operand.asm",
+      "bytes": 8797,
+      "sha256": "9130b5dc879af9ae4e63f786feafde181d10af5f1055139b9c482c6a0f5f1091",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/operand.asm",
+        "blob": "fe40fb6f6ce5d543d64748a3de52a5ba86df0fd1"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/out.asm",
+      "path": "out.asm",
+      "bytes": 8198,
+      "sha256": "6ff40e9682d53678ff8c0a04745ba16c617ea822469ed7e32d55b48e6d8d72b3",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/out.asm",
+        "blob": "11a22eb02a5fe25220c3152cfc3327c281e5a54e"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/src.asm",
+      "path": "src.asm",
+      "bytes": 13233,
+      "sha256": "84058ea476c768f51916a0172590604454a6f042387a7b7a3629963973b6f642",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/src.asm",
+        "blob": "b2a3066e084a789c884b45a59d520d7e02715bd4"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/stmt.asm",
+      "path": "stmt.asm",
+      "bytes": 16463,
+      "sha256": "c6d3af88cc1e525f5a56f2dbedf578e31a2f6565e01e1b7304678cc4f4f63bc3",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/stmt.asm",
+        "blob": "1ad6cf972147abd3a370e440abe1ca46b5c1edde"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/sym.asm",
+      "path": "sym.asm",
+      "bytes": 17879,
+      "sha256": "b33e5100bbe7582c37221aea9d9a419b4930540a9319c923952775ae2d1716e2",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/sym.asm",
+        "blob": "db170dd0652b3af77306dc4fb2305628d324ed78"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/table.asm",
+      "path": "table.asm",
+      "bytes": 8796,
+      "sha256": "89c180935da98948a7ae5661c03eacba1d93ae94798257279bbdcf6ba2b28c0b",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/table.asm",
+        "blob": "2b6499808e945f2df9e50ad066bf2fa69a667f1f"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/tas.asm",
+      "path": "tas.asm",
+      "bytes": 1177,
+      "sha256": "361554a0320182316008c03a2e808c4705645687221df4285e8035cc05c9ee8d",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/tas.asm",
+        "blob": "26959eec0e499f0cba81ff3e2c8c93cd8e56d68e"
+      }
+    },
+    {
+      "unit": "tas",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/tas-current/win.asm",
+      "path": "win.asm",
+      "bytes": 14859,
+      "sha256": "3b3f153bce470d7d591c643dfb4210911cd889c3ab1f19f1ee8675e337eadd53",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "tas/src/win.asm",
+        "blob": "8e857917cadfeb4da00a891f9402a99bf77c8ce7"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/abi.inc",
+      "path": "abi.inc",
+      "bytes": 4777,
+      "sha256": "db235d68b927fc6a7729c4f7702a5e1f74edd25130249042b442fb2c23d965e0",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/abi.inc",
+        "blob": "96228b075a1fff48bee001ec745ba1580704d095"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/bdos.asm",
+      "path": "bdos.asm",
+      "bytes": 1008,
+      "sha256": "355f4246cf09a8678182bfefb0001124c5d2667c601a9853f0889b2ba2dd2269",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/bdos.asm",
+        "blob": "06ba397cb1a12eda41aaa3b1bb62090f5ebcf1ea"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/buffer.asm",
+      "path": "buffer.asm",
+      "bytes": 2443,
+      "sha256": "4d2efff014f49cf7dcef26db46565991ba62bef28a64317502d6a0b912d0a6b9",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/buffer.asm",
+        "blob": "705db1787301e86a95ef57e8496402307d89a62d"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/command.asm",
+      "path": "command.asm",
+      "bytes": 2987,
+      "sha256": "da3e84f5568fc871f77eca06230cda7536cb10789e2a30b63f3afad384f66c85",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/command.asm",
+        "blob": "cebea598af0a46508214e719a886f1ea15b6b7c2"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/data.asm",
+      "path": "data.asm",
+      "bytes": 5193,
+      "sha256": "af7904bfd5b7da27ded69f2f4a029b931c25497689f56429c5c2ed137293bc92",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/data.asm",
+        "blob": "f9fa306a632751888c2e33ea44e19f3b98f1765c"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/document.asm",
+      "path": "document.asm",
+      "bytes": 12483,
+      "sha256": "08f172e48fc51e32420370e5b368750ed643b03aa79fc903b640aaae552a7321",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/document.asm",
+        "blob": "513ba74ccf66464374dfc3403b45a06d4b043de4"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/layout.asm",
+      "path": "layout.asm",
+      "bytes": 19319,
+      "sha256": "73d77af076647f34c736c3292f0f10213707c0a877897715282edfaf32be53c6",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/layout.asm",
+        "blob": "22c135ce522e1bb77b334ea11d5e5443913169c7"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/load.asm",
+      "path": "load.asm",
+      "bytes": 2189,
+      "sha256": "323d545569268837c6482edeb151a9c29ef627ecfbcb14e35a0cc4e094a95ab4",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/load.asm",
+        "blob": "df619fd59bd800db5eb0ed2b9b9bd9088e36e978"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/main.asm",
+      "path": "main.asm",
+      "bytes": 4611,
+      "sha256": "1cff9c217f080ffcc252ce42c601334f33da71a548c59850dce5898348fcdf65",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/main.asm",
+        "blob": "ba4665a0a4c68d3506288081b7bb1d96e90dd572"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/memory.asm",
+      "path": "memory.asm",
+      "bytes": 12898,
+      "sha256": "3f267a97b6f099a748e40640f59177edac2760b13760186eaa5bd7d2f3fff3c9",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/memory.asm",
+        "blob": "108f5cd6afb3d5ac7e6c0880d428f92f38a4fdce"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/navigate.asm",
+      "path": "navigate.asm",
+      "bytes": 4769,
+      "sha256": "70f755016ff760973bc03416c112f0a289f61c115d98b4beefccec31ef31bab7",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/navigate.asm",
+        "blob": "3f46159c4dc51caae56f8a7ae16559f471e813ac"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/prjbuild.asm",
+      "path": "prjbuild.asm",
+      "bytes": 14814,
+      "sha256": "3c14209eb0572fdb7affabdfa5a470ca80939858de7f56e6c706590ce1af5e84",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/prjbuild.asm",
+        "blob": "ce0dca24ffcd007850658b85208fc3b03519622e"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/prjfiles.asm",
+      "path": "prjfiles.asm",
+      "bytes": 10624,
+      "sha256": "327241b215e158427641cafe9246bd6db3fa5c46e0a81c99232add09eb4e8d70",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/prjfiles.asm",
+        "blob": "1eed839f76765e208645a49df4a260f67fd3a403"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/project.asm",
+      "path": "project.asm",
+      "bytes": 108,
+      "sha256": "1ebac554a9c0ca9b4bb5dbbbcf1b869fcfe6545451122b4dea4e1f361ad804e4",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/project.asm",
+        "blob": "4f0e236a84a6bf700a9c935395d1fdf1284b9ca5"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/prologue.asm",
+      "path": "prologue.asm",
+      "bytes": 464,
+      "sha256": "bea2f114954fc03fea28405ce93fd96d41542f97b208106efa363f9b94756996",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/prologue.asm",
+        "blob": "d8244c408da8b24c6de8f9e61fb91927aa8d4f8f"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/replace.asm",
+      "path": "replace.asm",
+      "bytes": 1288,
+      "sha256": "2fb7905ae2aadae315fc2ac4df3a2d719e5c8c49490c3c864c2329b73ec11a73",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/replace.asm",
+        "blob": "6459b69441d0f74b0bc646734a34c12c21212b17"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/save.asm",
+      "path": "save.asm",
+      "bytes": 4913,
+      "sha256": "17b948977e787a22a0ed6ff43eac2cd0fb2d128e3c68aa657d0dfbef4360c858",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/save.asm",
+        "blob": "9e893f6ebd2257166af05d314935e53fbe24d1e9"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/screen.asm",
+      "path": "screen.asm",
+      "bytes": 16077,
+      "sha256": "d468de21cfdf057858cdc7a52784f4e3033193f4bfb8ffb0761eb2540c34aeda",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/screen.asm",
+        "blob": "504a049f310447f96a71239de81830847168a1d6"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/search.asm",
+      "path": "search.asm",
+      "bytes": 3820,
+      "sha256": "6724cb0efd8acaa3fb54a39e2bfe36786662a08d838cf9528f8c791500f0e4f7",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/search.asm",
+        "blob": "db3ffcc8017ee79a2c8826d42320ad89ba923739"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/session.asm",
+      "path": "session.asm",
+      "bytes": 1674,
+      "sha256": "90f0e6ebffe00d652769a3632bd9bf46fee938e2535abb3eec627cfe5673a9d4",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/session.asm",
+        "blob": "ea255716817ba1effda6eebe16a5e345b01d66da"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/start.asm",
+      "path": "start.asm",
+      "bytes": 18977,
+      "sha256": "b44821f4e75afd29b83a93479fa86f1994e021328aee759a5f3b6d777418c743",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/start.asm",
+        "blob": "54547e8551b96f7a64e93fcc7deea30744ce6897"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/startplc.asm",
+      "path": "startplc.asm",
+      "bytes": 11147,
+      "sha256": "793cc4838f90ffc91884139c770adf86e262f99b798decc7d9c99099d5572e13",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/startplc.asm",
+        "blob": "96168f0e9258d1ea6db2d6cd6c2d5961e15e4d0f"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/startprj.asm",
+      "path": "startprj.asm",
+      "bytes": 18206,
+      "sha256": "a9f627c5bc2ccaad6ace77359d5c6d92a90d85d493ff31528a2b0cfab0506dcf",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/startprj.asm",
+        "blob": "d9f686b53d35ede4b4fbc2779936ec47f4579605"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/startpro.asm",
+      "path": "startpro.asm",
+      "bytes": 9114,
+      "sha256": "ad1adfbe6465f13a767452b54ec02c88542e649c1e3344c3e6d3a3de62a446c7",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/startpro.asm",
+        "blob": "eed8998039555cf43394db5556c81a66377a8281"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/startses.asm",
+      "path": "startses.asm",
+      "bytes": 6749,
+      "sha256": "cfa435dfb826dad67e2339d20922ed0a9baac6e65b8314102803633bc3ff0e89",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/startses.asm",
+        "blob": "e0ee3e7062754e18bbe270df6fbd7a74aad34397"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/ted.asm",
+      "path": "ted.asm",
+      "bytes": 605,
+      "sha256": "f9a23557c96160eb7e8c65e4259926306bd60e9c11d60d5eee7f9680ba83b276",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/ted.asm",
+        "blob": "adec73b3142abeca8605275e9f529dbc2175fc91"
+      }
+    },
+    {
+      "unit": "ted",
+      "side": "current",
+      "export": "/workspace/scratch/thorium-owner01/sources/ted-current/terminal.asm",
+      "path": "terminal.asm",
+      "bytes": 16864,
+      "sha256": "ff42987c85cf8cf15632b40adbac6f018b5890c27373ebc99d8776c0dd9dc014",
+      "origin": {
+        "gitCommit": "0d22c18b3217324eb311bb5d9428773b6ebb4aa8",
+        "path": "ted/src/terminal.asm",
+        "blob": "52c07aa0eaa3c4c00b741c7f0879a506278c6834"
+      }
+    }
+  ],
+  "plans": [
+    {
+      "file": "plans/tasb0.dat",
+      "sha256": "20aa2c4fb80ef7e13d344ca0be6b23b74b994cb7609d3811e5f24e0f5d395d90",
+      "unit": "tas",
+      "side": "baseline",
+      "mode": "off"
+    },
+    {
+      "file": "plans/tasb1.dat",
+      "sha256": "8a7dd5c935b33718e30f12052c5f0dccdb90eb6f63317fa37eab4faa2ba33463",
+      "unit": "tas",
+      "side": "baseline",
+      "mode": "on"
+    },
+    {
+      "file": "plans/tedb0.dat",
+      "sha256": "e6cac4761ac14e294d22ffa95d6e3c08364758ad13a10a144b81c6ffe9bc7a2d",
+      "unit": "ted",
+      "side": "baseline",
+      "mode": "off"
+    },
+    {
+      "file": "plans/tedb1.dat",
+      "sha256": "1e173cfef6b63c11ac84bbf6a1efc24fadfeb6f74821fe3817bbbb55b2694c34",
+      "unit": "ted",
+      "side": "baseline",
+      "mode": "on"
+    },
+    {
+      "file": "plans/tasc0.dat",
+      "sha256": "8f5f1207313e33f5168dd05af40bc5ec3c89dd2fc05ef633d73e1c797a111861",
+      "unit": "tas",
+      "side": "current",
+      "mode": "off"
+    },
+    {
+      "file": "plans/tasc1.dat",
+      "sha256": "c22d8e6ed74d91bd4322ea775d154033333aa801bb7e4f08b7b25a9d3e408944",
+      "unit": "tas",
+      "side": "current",
+      "mode": "on"
+    },
+    {
+      "file": "plans/tedc0.dat",
+      "sha256": "5889586816127a15c65a86ea970f3afc5d2792a4ac96497a9697478ce95cdde2",
+      "unit": "ted",
+      "side": "current",
+      "mode": "off"
+    },
+    {
+      "file": "plans/tedc1.dat",
+      "sha256": "af889336e0cf242814691f62fcf84e3e7dece104937e17b631a578fe94e1d840",
+      "unit": "ted",
+      "side": "current",
+      "mode": "on"
+    }
+  ],
+  "collectorExecuted": false,
+  "compilerPrepared": false,
+  "nativeExecuted": false
+}
