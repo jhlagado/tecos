@@ -76,6 +76,7 @@ async function main() {
     put('entry.dat', {job, nodePid: process.pid, nodeParent: process.ppid, guard,
       childPermission, argv: process.argv, execArgv: process.execArgv, cwd: process.cwd(),
       nodeExecPath: process.execPath, nodeOptions: process.env.NODE_OPTIONS, modelImportAttempted: false, modelImportCompleted: false, modelApiCalls: 0}, 16384);
+    if (job === 'permit') assert.equal(childPermission, true, 'permit control requires effective child permission');
     need(childPermission === false, 'CHILD_PERMISSION_REQUIRED');
     if (job === 'nonzero') throw new Refusal('INERT_NONZERO');
     if (job === 'overrun') {
@@ -84,8 +85,12 @@ async function main() {
       throw new Refusal('OVERRUN_RETURNED');
     }
     if (job === 'hash') {
-      const actual = sha(readFileSync(join(here, 'model.mjs')));
-      need(actual === '0'.repeat(64), 'INPUT_HASH_MISMATCH');
+      const row = bundle.payload.find(r => r.path === 'model.mjs');
+      assert.ok(row);
+      assert.equal(row.sha256, bundle.modelSha256);
+      assert.match(row.sha256, /^[0-9a-f]{64}$/);
+      const wrong = (row.sha256[0] === '0' ? '1' : '0') + row.sha256.slice(1);
+      source({...row, sha256: wrong});
       throw new Refusal('HASH_CONTROL_DID_NOT_REFUSE');
     }
     need(bundle.kind === 'DIRECT_READER_MODEL_SOURCE_BUNDLE' && bundle.semanticFiles === 13 &&

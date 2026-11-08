@@ -10,7 +10,10 @@ Five roles are closed by source and exact argv: outer Python, GNU timeout,
 unchanged shared Node guard, one direct model/control Node and one synchronous
 guard query at a time. There is no shell, Python worker, event-FD helper, pool,
 observer or second model. The active model imports only Node
-builtins. Each model job imports it once. The historical model is read as DATA only. No child permission is granted to the model Node.
+builtins. Each model job imports it once. The historical model is read as DATA
+only. No child permission is granted to the model Node. The permit control
+alone enables child permission to reach its exact before-import refusal. Its
+literal control path does not import a model or create another process.
 
 The normal outer keeps C5's Linux LP64 subreaper set/get, default SIGCHLD,
 WNOWAIT identity anchoring, specific consuming wait4, EINTR persistence and

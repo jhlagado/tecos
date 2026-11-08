@@ -26,9 +26,18 @@
     "LC_ALL": "C.UTF-8",
     "TMPDIR": "/tmp"
   },
-  "nodeFlags": [],
+  "nodeFlags": [
+    "--permission",
+    "--allow-child-process",
+    "--allow-fs-read=*",
+    "--allow-fs-write=*"
+  ],
   "leafArgv": [
     "/opt/tool/runtime/dependencies/node/bin/node",
+    "--permission",
+    "--allow-child-process",
+    "--allow-fs-read=*",
+    "--allow-fs-write=*",
     "/workspace/thorium/tools/qualification/reader/driver.mjs",
     "permit"
   ],
@@ -53,6 +62,10 @@
     "p5-direct-reader-permit",
     "--",
     "/opt/tool/runtime/dependencies/node/bin/node",
+    "--permission",
+    "--allow-child-process",
+    "--allow-fs-read=*",
+    "--allow-fs-write=*",
     "/workspace/thorium/tools/qualification/reader/driver.mjs",
     "permit"
   ],
@@ -194,15 +207,15 @@
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/driver.mjs",
-      "bytes": 8964,
+      "bytes": 9264,
       "mode": "0o600",
-      "sha256": "d48545d8a74d13e60dc4eaca94ce5a67598d0cb1d01ed4e335d06a9067a8e39c"
+      "sha256": "fd21cf0bd88602a4c80e10ec3199b6a87ada1030475a9b6f1454bd366aebcd6a"
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/launch.py",
-      "bytes": 32423,
+      "bytes": 32418,
       "mode": "0o600",
-      "sha256": "5cfb61ccc058839c8d6214a60fe74ccae47f6fbbfe17bbefa945cc2f803830d2"
+      "sha256": "22438f73ea1a176f07b13b695710cf7f1f1d98ad1a4b1896b56d64efa2d1bce0"
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/model.mjs",
@@ -284,9 +297,9 @@
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/readme.md",
-      "bytes": 7336,
+      "bytes": 8758,
       "mode": "0o600",
-      "sha256": "47ca1907059392172621a5a5b318b17b18461077a82502b51daae2ddd47ab344"
+      "sha256": "8d1f77e5c6734a90fb3d089ca4c387cfeb59a2aadd7aa66024030c884222b675"
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/runtime.dat",
@@ -296,9 +309,9 @@
     },
     {
       "path": "/workspace/thorium/tools/qualification/reader/tail.md",
-      "bytes": 5482,
+      "bytes": 5650,
       "mode": "0o600",
-      "sha256": "28e15518fd8022e004eef8330bd29ddfdbf30b6064685e2b1cb98de3b6b496ce"
+      "sha256": "bdf708ab28eace17abf452afde31851e3451f8049022da5976dc341508f7236e"
     }
   ],
   "launcherArgv": [
@@ -327,7 +340,7 @@
     "kind": "P5_DIRECT_READER_SOURCE_ROUTE_ALLOCATION",
     "runtimeAuthority": false,
     "offerSha256": null,
-    "launcherSha256": "5cfb61ccc058839c8d6214a60fe74ccae47f6fbbfe17bbefa945cc2f803830d2",
+    "launcherSha256": "22438f73ea1a176f07b13b695710cf7f1f1d98ad1a4b1896b56d64efa2d1bce0",
     "budget": {
       "wholeSeconds": 120,
       "launcherAlarmSeconds": 118,

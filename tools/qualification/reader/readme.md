@@ -13,8 +13,8 @@ acceptance slots. `runtime.dat` is the unchanged qualified C5 host inventory.
 
 | Offer | Fresh namespace | Purpose |
 | --- | --- | --- |
-| hash.dat | rdhash01 | Wrong model hash refuses before import |
-| permit.dat | rddeny01 | Missing effective child denial refuses before import |
+| hash.dat | rdhash01 | Wrong payload digest exercises source() hash gate before import |
+| permit.dat | rddeny01 | Enabled child permission refuses before import |
 | nonzero.dat | rdfail01 | Inert direct Node exits 71 without a model call |
 | overrun.dat | rdtime01 | Inert timeout and BOOTTIME overrun, without a model call |
 | control.dat | rdctrl01 | Three exact runCase calls, after all four controls |
@@ -40,9 +40,11 @@ aliases outside Git. All other mappings are explicit in `bundle.dat`.
 
 Keep all 115 IDs, order, expectations, twenty recipes and defaults. Historical
 64-case comparison preserves the approved odd-base 1255 expectation and existing
-byte-identical witness rebinding. Both long-group refusals retain block/index 2,
-offset 502, replay-tag/DecoderError and null publication. No decoder or ordering
-repair is made here.
+byte-identical witness rebinding. Both long-group requests patch block cursor
+index 2 to offset 502. Their unchanged expectations require replay-tag,
+DecoderError, null publication and dbgOk:false. They do not assert the failing
+block/offset trace: 2/502 are scenario inputs, not a proved refusal location.
+No decoder, expectation or ordering repair is made here.
 
 The first model job imports once and calls runCase for A-odd-base-alignment,
 longgroup-A-interior-count-seed and longgroup-B-interior-count-seed, in that
@@ -54,9 +56,22 @@ exception returns no partial summaries; do not manufacture them or arena bytes.
 Each direct Node records its actual PID, parent PID, guard string, argv, flags,
 working directory and effective child permission. The guard string must name
 its actual parent. Guard JSON does not supply a guard PID. Model import follows
-an effective child=false check. Filesystem flags permit the declared reads and
-writes; they are not a filesystem sandbox. The permission-negative offer omits
-permission flags deliberately and must reach its specific refusal.
+an effective child=false check. The --allow-fs-read=* and --allow-fs-write=*
+flags grant broad filesystem access; they do not restrict access to declared
+paths. Literal source and sealed input/output accounting define the reviewed
+uses, rather than a filesystem sandbox. The permit control alone enables
+--permission --allow-child-process (with those same filesystem grants), records
+and requires effective childPermission:true, then must reach its specific
+CHILD_PERMISSION_REQUIRED refusal before any model import. A null/false child
+permission or unrelated setup failure cannot satisfy that control. Its literal
+before-import path does not attempt to spawn a child.
+
+The hash control clones the declared model payload row, changes only its first
+SHA256 digit to a guaranteed different digit, and calls the same source() used
+for model payloads. That gate must produce INPUT_HASH_MISMATCH. If the gate is
+bypassed or broken and returns, HASH_CONTROL_DID_NOT_REFUSE fails the control.
+The bundle and payload bytes remain untouched; an independent zero comparison
+cannot stand in for this gate. No model import or API call occurs.
 
 Normal model output has 18 regular files: thirteen payloads, entry, input
 identities, readings, result and a manifest excluding only itself. The three-case
@@ -111,3 +126,8 @@ This host model does not complete C9's source-seek/cache/corpus comparisons,
 native code/constants/workspace/stack/arena/TPA/cycle pricing, scoped writer
 contract, owning gates or native implementation. Native measurements stay null.
 No shared wire, pin, native reader, package or product gate is qualified here.
+
+Source02 preserves the original27-file source01 packet and corrects XR-05,
+XR-06 and the XR-21 documentation scope. All original payloads, approved errors,
+limits, inactive predecessor slots and failed/historical evidence are retained.
+No control or model has run; a different targeted source readback is required.

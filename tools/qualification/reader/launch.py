@@ -273,7 +273,7 @@ def output_tree(offer):
             entry['nodeExecPath'] == offer['node'] and entry['nodeOptions'] == '--max-old-space-size=64' and
             entry['modelImportAttempted'] is False and entry['modelImportCompleted'] is False and
             type(entry['modelApiCalls']) is int and entry['modelApiCalls'] == 0, 'actual direct Node/guard/configuration')
-    require(entry['childPermission'] is not False if offer['job'] == 'permit' else entry['childPermission'] is False,
+    require(entry['childPermission'] is True if offer['job'] == 'permit' else entry['childPermission'] is False,
             'actual effective child permission discriminator')
     if offer['job'] == 'overrun':
         require(set(files) == {'entry.dat'} and not seen_dirs, 'actual inert timeout partial tree')
