@@ -164,6 +164,15 @@ XPSFBIT:  DB    0
 MODVAL:   DB    0
 NOUTVAL:  DW    0
 NOUTDVW:  DW    0
+MODDATA:  DB    0
+NOUTDT:   DW    0
+LASTDT:   DW    0
+DTSRC:    DW    0
+DTTEXT:   DW    0
+DTSIZE:   DW    0
+DTMODE:   DB    0
+DTLEN:    DB    0
+DTARR:    DB    0
 NBASE:    DW    0
 NEND:     DW    0
 NNEW:     DW    0
@@ -191,7 +200,7 @@ RECEIPT:
   DW XPATOM,XPREDUCE
   DB "BINT"
   DW 0,MODARR,MODVAL,MODSTR
-  DW NOUTFLO
+  DW NOUTFLO,MODDATA
 
 ; The workspace must start above here.
 

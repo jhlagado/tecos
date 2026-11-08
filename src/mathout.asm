@@ -147,12 +147,22 @@ MLSTR:
 MLVAL:
   ld a,(MODVAL)  ; selection flag
   or a           ; VAL used?
-  jr z,MLSLOTS
+  jr z,MLDATA
   ld (NOUTVAL),hl
   ld de,DV_LEN
   call MADD      ; checked layout extent
   ld (NOUTDVW),hl
   ld de,400      ; decimal work
+  call MADD      ; checked layout extent
+
+; READ's module follows.
+
+MLDATA:
+  ld a,(MODDATA)
+  or a           ; READ used?
+  jr z,MLSLOTS
+  ld (NOUTDT),hl
+  ld de,DT_LEN
   call MADD      ; checked layout extent
 
 MLSLOTS:
@@ -485,7 +495,7 @@ MPSTR:
 MPVAL:
   ld a,(MODVAL)  ; selection flag
   or a           ; VAL used?
-  jr z,MPZERO
+  jr z,MPDATA
   ld hl,(NOUTVAL)
   ld de,CB_DEC
   call MDIFF     ; parser self delta
@@ -503,6 +513,25 @@ MPVAL:
   call LIBCOPY
   ld bc,400      ; zeroed work
   call NMZERO
+
+; READ's classes: itself, the console
+; and the transfer.
+
+MPDATA:
+  ld a,(MODDATA)
+  or a           ; READ used?
+  jr z,MPZERO
+  ld hl,(NOUTDT)
+  ld de,CB_DT
+  call MDIFF     ; module self delta
+  ld (NDELTAS),hl
+  ld hl,RTDELTA  ; console and transfer
+  ld de,NDELTAS+2
+  ld bc,4        ; in order
+  ldir
+  ld hl,RL_DT    ; READ module
+  ld iy,NDELTAS  ; three classes
+  call LIBCOPY
 
 MPZERO:
   call MSLOTLEN
@@ -535,6 +564,25 @@ MPZERO:
   call WORDOUT
 
 MPJUMP:
+  ld a,(MODDATA)
+  or a           ; READ used?
+  jr z,MPJMPAPP
+
+; Link the DATA blocks.
+
+  ld a,$21       ; LD HL,last block
+  call EMIT
+  ld de,(LASTDT)
+  call WORDOUT
+  ld a,$CD       ; CALL DT_INIT
+  call EMIT
+  ld hl,(NOUTDT)
+  ld de,DT_INIT
+  add hl,de      ; relocated entry
+  ex de,hl
+  call WORDOUT
+
+MPJMPAPP:
 
 ; The entry runs this initialisation
 ; first, then control's boot if it is

@@ -122,6 +122,12 @@ STKEY:
   jp z,TRYNEXT
   cp $86         ; DIM
   jp z,TRYDIM
+  cp $83         ; DATA
+  jp z,TRYDATA
+  cp $87         ; READ
+  jp z,TRYREAD
+  cp $8C         ; RESTORE
+  jp z,TRYREST
   cp $91         ; ON
   jp z,TRYON
   cp $8D         ; GOSUB

@@ -19,6 +19,7 @@
     "str": 15360,
     "dec": 17408,
     "dwork": 25600,
+    "dt": 20480,
     "work": 24832,
     "loader": 1024,
     "quantity": 112,
@@ -2269,6 +2270,129 @@
       ],
       "exports": {
         "F32DEC": 147
+      }
+    },
+    {
+      "name": "dt",
+      "classes": [
+        "dt",
+        "console",
+        "transfer"
+      ],
+      "bytes": 224,
+      "canonicalBytesHex": "1100007cb5280b4e2346722b73eb606918f1ed53d7502ad75022d9501104001922db50c9ed53dd5032df502ad9507cb528622adb507eb720132ad9505e2356eb22d9501104001922db5018df4f2346233adf50b72814ed5bdd50eb7023d578b72002575f732372e1181979fe022030e558160019ed5bdd50010400edb0e12b46230e025816001979fe0220041104001922db50c92a3d0211b0500616c375022ad95023237e23666f11c6500611c375023f4f5554204f462044415441204552524f5220494e203f53594e544158204552524f5220494e20000000000000000000",
+      "sha256": "dc1d4b31986f9a0157529cc522f90861c8e5b586df75f122c08c4d52239550d1",
+      "fixups": [
+        {
+          "offset": 20,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 23,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 26,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 33,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 38,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 41,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 44,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 51,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 58,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 65,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 72,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 81,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 88,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 118,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 145,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 149,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 152,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 157,
+          "kind": 2,
+          "class": "transfer"
+        },
+        {
+          "offset": 160,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 169,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 174,
+          "kind": 2,
+          "class": "transfer"
+        }
+      ],
+      "exports": {
+        "DT_INIT": 0,
+        "DT_REST": 22,
+        "DT_READ": 36
       }
     }
   ],

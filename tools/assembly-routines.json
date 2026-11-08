@@ -461,5 +461,21 @@
   ],
   "src/runtime/valtrap.asm": [
     "TRAP_FOV"
+  ],
+  "src/runtime/rtdata.asm": [
+    "DT_INIT",
+    "DT_READ"
+  ],
+  "src/datacomp.asm": [
+    "TRYDATA",
+    "DTITEMS",
+    "DTISNUM",
+    "DTNUM",
+    "DTPUT",
+    "TRYREAD",
+    "RDSLOT",
+    "TRYREST",
+    "DTUSE",
+    "DTCALL"
   ]
 }

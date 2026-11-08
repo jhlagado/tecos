@@ -145,6 +145,7 @@ NEXTPASS:
 %include "IFLOW.ASM"
 %include "FORLOOP.ASM"
 %include "ARRAYS.ASM"
+%include "DATACOMP.ASM"
 %include "NAMES.ASM"
 %include "SYMBOLS.ASM"
 %include "BINDING.ASM"
