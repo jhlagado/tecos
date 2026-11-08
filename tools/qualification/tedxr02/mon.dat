@@ -1,0 +1,212 @@
+{
+  "kind": "TED_XR02_GUEST_MONITOR_COMPONENT_SOURCE_ONLY",
+  "sourceAllocation": "34958905",
+  "runtimeAuthority": false,
+  "completeImplementation": false,
+  "module": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/monitor.mjs",
+    "bytes": 15569,
+    "sha256": "325dfd96e64d2a09fe423e817dcd2af024294c2873e4cdb7a3fcc915d2b2914f",
+    "mode": "0o644"
+  },
+  "export": "installMonitor",
+  "cliEntrypoint": false,
+  "MachineImported": false,
+  "guestExecuted": false,
+  "firmware": {
+    "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-repro/native/tecos.rom",
+    "bytes": 16384,
+    "mode": "0o600",
+    "sha256": "a3dd9ee9763d94efff6b7a93a2cc8f9d7300f04a3e57f5cd0a5f24868f8ed6bb"
+  },
+  "firmwareD8": {
+    "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-repro/native/tecos.d8.json.gz",
+    "bytes": 164202,
+    "mode": "0o600",
+    "sha256": "d01805d464b9af1057bf3043abfe3a5668a54c2ee04f3de7bde6ff6fabcf916a"
+  },
+  "firmwareCommit": "fe2097f4bad3f7578aa41b8bce8aa571c451dbc7",
+  "actualSymbolValues": {
+    "BENTRY": 59189,
+    "RETWORD": 59281,
+    "BIOWBT": 48899,
+    "BDERR": 62729,
+    "CHDROP": 59182,
+    "OLDSP": 48758,
+    "CURDMA": 48785,
+    "CURDRV": 48773,
+    "DEFDRV": 48774,
+    "ERRMODE": 48760,
+    "FCBMAP": 49414,
+    "CINRX": 52141,
+    "CSTRX": 52044,
+    "FNATTR": 60352,
+    "FNOPEN": 60006,
+    "FNFLSH": 59297,
+    "BIOSBAS": 49163,
+    "RAMBIOS": 48896
+  },
+  "actualRetwordBytesHex": "7d44ed7b76bec9",
+  "retInstructionAddress": 59287,
+  "archivedProviderSources": [
+    {
+      "archivePath": "machine/host/machine.mjs",
+      "bytes": 24858,
+      "sha256": "04e66b084d6c398a127f4906d403ffe028817fbf0452cb07a8503de8cc9262d8",
+      "mode": "0o644"
+    },
+    {
+      "archivePath": "machine/node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/runtime.js",
+      "bytes": 9805,
+      "sha256": "d9e1d0725dc0c7f0d36f8e3fbe32d42e00acc953700e8a19d3b157e14932f2e2",
+      "mode": "0o644"
+    },
+    {
+      "archivePath": "machine/node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/serial.js",
+      "bytes": 4405,
+      "sha256": "3ed000ae7497e3d8534aeb0b51d374edc4592ffcfefaaaf57a96221c8c0120e0",
+      "mode": "0o644"
+    },
+    {
+      "archivePath": "machine/node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js",
+      "bytes": 10919,
+      "sha256": "e2118827a1bc0aecd677dd3b1898505f8bd7f765668aa69db01b840871116987",
+      "mode": "0o644"
+    },
+    {
+      "archivePath": "machine/node_modules/@jhlagado/debug80-runtime/package.json",
+      "bytes": 2325,
+      "sha256": "bc8eafc2dc22ff4aa029b2088a36e4d3457d4f2d8fd5a8de90338b1640fa69ef",
+      "mode": "0o644"
+    }
+  ],
+  "providerArchive": {
+    "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-model/tool-closure.tar.gz",
+    "bytes": 7792488,
+    "mode": "0o600",
+    "sha256": "4ca748f7c5e96c20b326ba7dbd645938153172314d2ed5a79dd333ae51a87f76"
+  },
+  "originalPublicWorkflow": {
+    "path": "/workspace/origo/studies/p2-thorium/tools/c5-save-model/workflow.mjs",
+    "bytes": 27805,
+    "mode": "0o600",
+    "sha256": "5f4bf1ece3a16a0485829687f9772f5b42c4d6a462cbe2805e5cfef3c6fe1cb8"
+  },
+  "entryBeforeBootRequired": true,
+  "allGuestExecutionThroughMachineStepRequired": true,
+  "completeBdosEntriesIncludesConsole6": true,
+  "rawFcbsDerivedFromActualFCBMAP": true,
+  "dmaRecordServices": [
+    20,
+    21,
+    33,
+    34,
+    40
+  ],
+  "nonreturningBIOWBTIsNotMatchedReturnOrAcceptance": true,
+  "fixtureActiveCallbackIsHostFenceNotLeaseGrant": true,
+  "ioTickOriginalReturnForwardedUnchanged": true,
+  "ioTickFailureClassifiedAfterRealCpuStep": true,
+  "serial": {
+    "forwardedQueueCallsOnly": "one byte per Machine.type",
+    "freshReceiverRequired": true,
+    "actualLastNonzeroAsciiReceptionRequired": true,
+    "noLaterQueueRequired": true,
+    "minimumAdditionalRealGuestCycles": 10834,
+    "clockHz": 4000000,
+    "baud": 4800,
+    "cycleAdvanceOrQueueClearUsed": false
+  },
+  "limits": {
+    "bdosCalls": 4096,
+    "keys": 512,
+    "logicalMachineSteps": 50000000,
+    "wholeGuestCycles": 150000000,
+    "syntheticCallCycles": 50000000,
+    "traceRecords": 32768,
+    "traceBytes": 16000000,
+    "pendingTickBufferPerLogicalStep": 4,
+    "committedWritesFutureWorkflow": 1024
+  },
+  "boundsAreProspectiveNotActualMeasurements": true,
+  "wholeNormalFormula": "O+4*T+8MiB",
+  "wholeMiB": 600,
+  "effectiveHeapMiB": 64,
+  "maximumHeapMiB": 450,
+  "waitSeconds": 0,
+  "externalSeconds": 120,
+  "outerSeconds": 118,
+  "timeoutSeconds": 112,
+  "killAfterSeconds": 1,
+  "controlsSourceAuthored": false,
+  "requiredDirectControls": [
+    {
+      "id": "MON01",
+      "required": "console6 is a real pending BDOS call, never an eligible idle lease",
+      "run": false
+    },
+    {
+      "id": "MON02",
+      "required": "wrong return PC or SP rejects a real return comparison",
+      "run": false
+    },
+    {
+      "id": "MON03",
+      "required": "nested or unmatched BENTRY is rejected",
+      "run": false
+    },
+    {
+      "id": "MON04",
+      "required": "actual ioTick return object is forwarded before fixture interrupt failure",
+      "run": false
+    },
+    {
+      "id": "MON05",
+      "required": "partial emit failure retains reservation and stops further guest operations",
+      "run": false
+    },
+    {
+      "id": "MON06",
+      "required": "serial input during active fixture cannot enqueue",
+      "run": false
+    },
+    {
+      "id": "MON07",
+      "required": "stale receiver PC or old equal-valued reception cannot qualify a fresh byte",
+      "run": false
+    },
+    {
+      "id": "MON08",
+      "required": "short idle interval rejects without manual time advancement",
+      "run": false
+    },
+    {
+      "id": "MON09",
+      "required": "BIOWBT transfer is separately nonreturning, never a fabricated return",
+      "run": false
+    },
+    {
+      "id": "MON10",
+      "required": "catchable observer bookkeeping failure forwards actual ioTick result unchanged before failure classification",
+      "run": false
+    }
+  ],
+  "remaining": [
+    "namedA real Linux public workflow and full SD-write/card/loaded-COM evidence",
+    "MAINLOOP/COMREN provenance and exact stack/TRAFCB/protected-state lease controller",
+    "continuous30/48/15 calls and restoration with no READBYTE/reacquisition",
+    "physical mapping/write preservation checks and real flush/directory/reopen conjunction",
+    "direct monitor/lease/fault controls and output/worker/outer/authority/runtime commands",
+    "different complete source/provider/combined-command review and separate actual allocations"
+  ],
+  "nativeComplete": false,
+  "fixtureQualified": false,
+  "commandsAuthored": false,
+  "prepared": false,
+  "subjectExecuted": false,
+  "ioTickBookkeepingFailureCannotPreventForwarding": true,
+  "actualWarmVectorBytesHex": "c392c6",
+  "actualWarmVectorTarget": 50834,
+  "warmTransferRequiresActualExecutedJPAndUnmodifiedPinnedRamVector": true,
+  "actualMachineSymbolAndCpuHardwareIdentitiesRequired": true
+}
