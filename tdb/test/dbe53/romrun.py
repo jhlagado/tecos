@@ -209,7 +209,7 @@ def own_all_children():
         pending = None
 
 
-ROOT = Path('/workspace/scratch/p5-dbe53-rom81402')
+ROOT = Path('/workspace/scratch/p5-dbe53-rom81403')
 CAP = 16 * 1024 * 1024
 TOTAL = 128 * 1024 * 1024
 GEN = ('config.asm', 'format.asm', 'font.asm', 'geom.asm')
@@ -370,11 +370,17 @@ def phase_read(name):
 
 def outputs(offer):
     private_tree(final=True)
-    phases = {name: phase_read(name) for name in ('probe', 'final')}
-    probe, final = phases['probe'], phases['final']
+    probe = phase_read('probe')
+    probe_symbols = dict(probe['symbols'])
+    native_records = [dict(phase='probe', instructions=probe['native']['execution']['instructions'],
+                           cycles=probe['native']['execution']['cycles'])]
+    del probe
+    final = phase_read('final')
+    native_records.append(dict(phase='final', instructions=final['native']['execution']['instructions'],
+                               cycles=final['native']['execution']['cycles']))
     a = final['symbols']
-    workspace = probe['symbols']['BDOSRME'] - 0x8000
-    require(probe['symbols']['WSBASE'] == 0x8000 and workspace > 0
+    workspace = probe_symbols['BDOSRME'] - 0x8000
+    require(probe_symbols['WSBASE'] == 0x8000 and workspace > 0
             and a['WSBASE'] == 0xbf00 - workspace, 'original two-call workspace placement')
     require(a['RESET'] == 0xc000 and a['INT38'] == 0xc038 and a['COLD'] < 0xc800
             and a['CODEEND'] <= a['ABITAB'] == 0xff00 and a['RAMBIOS'] == a['BDOSRME'] == 0xbf00
@@ -468,9 +474,9 @@ def outputs(offer):
     tree = private_tree(final=True, receipt=True)
     return dict(captureReceiptSha256=digest(ROOT / RECEIPT), captureReceiptBytes=len(raw),
                 outputFiles=28, outputBytes=tree['outputBytes'], romSha256=digest(rom_path),
-                nativeRecords=[dict(phase=n, sha256=digest(ROOT / 'capture' / n / 'native.dat'),
-                                   instructions=phases[n]['native']['execution']['instructions'],
-                                   cycles=phases[n]['native']['execution']['cycles']) for n in ('probe', 'final')],
+                nativeRecords=[dict(phase=record['phase'], sha256=digest(ROOT / 'capture' / record['phase'] / 'native.dat'),
+                                    instructions=record['instructions'], cycles=record['cycles'])
+                               for record in native_records],
                 workspaceBytes=workspace)
 
 
@@ -490,7 +496,7 @@ def main():
     allocation_path = Path(sys.argv[1])
     require(str(allocation_path) == offer['namespaces']['allocation'], 'exact allocation path')
     allocation = read_json(allocation_path, 16384)
-    require(allocation.get('kind') == 'P5_DBE53_ROM81402_ALLOCATION' and allocation.get('runtimeAuthority') is True
+    require(allocation.get('kind') == 'P5_DBE53_ROM81403_ALLOCATION' and allocation.get('runtimeAuthority') is True
             and allocation.get('offerSha256') == digest(HERE / 'romplan.dat')
             and allocation.get('launcherSha256') == digest(Path(__file__))
             and allocation.get('budget') == offer['budget']
@@ -500,7 +506,7 @@ def main():
     preflight_path = Path(offer['namespaces']['preflight'])
     require(digest(preflight_path) == allocation['runtimePreflightSha256'], 'original startup observation binding')
     preflight = read_json(preflight_path, 32768)
-    require(preflight['kind'] == 'P5_ROM81402_ROOT_DATA_HOST_PREFLIGHT'
+    require(preflight['kind'] == 'P5_ROM81403_ROOT_DATA_HOST_PREFLIGHT'
             and preflight['completedBeforePythonLaunch'] is True
             and preflight['originalOuterGuardEnvironmentAbsent'] is True
             and preflight['offerSha256'] == digest(HERE / 'romplan.dat')
@@ -511,7 +517,10 @@ def main():
             and preflight['privateTreeAndFreshOutputsVerified'] is True
             and preflight['hostContext'] == offer['hostContext'], 'pre-start runtime/private predicates')
     runtime_before = verify_runtime(); members(offer)
-    require(digest(Path(offer['preparationIdentity']['path'])) == offer['preparationIdentity']['sha256'], 'frozen DATA preparation')
+    preparation_hash = offer['preparationIdentity']['sha256']
+    require(offer['preparation']['completedAsData'] is True and isinstance(preparation_hash, str)
+            and re.fullmatch('[0-9a-f]{64}', preparation_hash), 'separately retained actual DATA preparation')
+    require(digest(Path(offer['preparationIdentity']['path'])) == preparation_hash, 'frozen DATA preparation')
     input_tree = private_tree()
     paths = [Path(offer['namespaces'][k]) for k in ('stdout', 'stderr', 'receipt', 'guardLog')]
     require(len(set(paths)) == 4 and not any(p.exists() or p.is_symlink() for p in paths), 'fresh first-result namespace')
@@ -528,6 +537,7 @@ def main():
     code = 70
     try:
         with paths[0].open('xb') as out, paths[1].open('xb') as err:
+            os.fchmod(out.fileno(), 0o600); os.fchmod(err.fileno(), 0o600)
             LAUNCH_STARTED = True
             DIRECT = subprocess.Popen(offer['innerArgv'], cwd=offer['cwd'], env=offer['environment'],
                                       stdin=subprocess.DEVNULL, stdout=out, stderr=err, start_new_session=True, umask=0o077)
@@ -555,7 +565,7 @@ def main():
         guard = bounded(paths[3], 65536)
         guard_rows = [json.loads(line) for line in guard.decode().splitlines()]
         require(len(guard_rows) == 2 and [r['event'] for r in guard_rows] == ['start', 'end']
-                and all(r['name'] == 'p5-dbe53-rom81402' and r['limitMB'] == 600 and r['heapMB'] == 450
+                and all(r['name'] == 'p5-dbe53-rom81403' and r['limitMB'] == 600 and r['heapMB'] == 64
                         and r['command'] == offer['guardNormalizedCommand'] for r in guard_rows)
                 and guard_rows[0]['waitedSeconds'] == 0 and guard_rows[1]['code'] == 0
                 and guard_rows[1]['outcome'] == 'exit 0', 'normal guard joins')
@@ -594,6 +604,7 @@ def main():
         require(len(blob) <= 65536, '64KiB final outer record')
         fd = os.open(paths[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, 'wb') as target:
+            os.fchmod(target.fileno(), 0o600)
             target.write(blob); target.flush(); os.fsync(target.fileno())
         after = time.monotonic_ns() - BEGAN
         if LATCHED or after >= 118000000000:

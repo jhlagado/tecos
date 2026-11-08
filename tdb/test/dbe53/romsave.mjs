@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {closeSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 
-const ROOT = '/workspace/scratch/p5-dbe53-rom81402/history';
+const ROOT = '/workspace/scratch/p5-dbe53-rom81403/history';
 const LIMIT = 16 * 1024 * 1024;
 const TOTAL = 128 * 1024 * 1024;
 const generated = ['config.asm', 'format.asm', 'font.asm', 'geom.asm'];
@@ -69,6 +69,7 @@ export function captureAssembly({root, source, result, d8, writeAtomListing}) {
   assert.equal(source, join(ROOT, 'src'));
   assert.ok(/^[1-9][0-9]*$/.test(process.env.ORIGO_GUARD ?? ''));
   assert.equal(Number(process.env.ORIGO_GUARD), process.ppid);
+  assert.equal(process.env.NODE_OPTIONS, '--max-old-space-size=64');
   assert.ok(calls < 2, 'probe and final only');
   const phase = ['probe', 'final'][calls++];
   assert.deepEqual(Object.keys(result).sort(), ['core', 'execution', 'generation', 'memoryLayout', 'native', 'project']);

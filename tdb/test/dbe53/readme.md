@@ -8,8 +8,9 @@ artifact identities remain historical.
 run.mjs contains four baseline/current native command cases. Importing it does
 not build TDB or start a machine. It requires a separately prepared exact bundle
 and fresh output directory. bundle.dat is inactive and incomplete.
-The exact historical ROM and matching symbols are missing. No native result,
-price or current source-format result has been obtained.
+The old02 recovery produced the required ROM but exceeded its whole price.
+Its28 outputs remain held. DBE53 native cases and current source-format
+qualification are still pending.
 
 The no-DBG case lists DD00 through the real L command and then continues with
 `L ,1`. The boundary case uses a manually constructed format1 DBG with NEXT at
@@ -32,3 +33,12 @@ and complete resource price. The exact released compiler and private DATA
 inputs are separate from the later TDB builds. The source allocation and
 review references are in romplan.dat. A matching ROM, native result and
 execution allocation are still required.
+
+The source03 ROM proposal uses effective heap64 under the standing450 ceiling.
+The outer validates probe fully and copies its47 resolved values and execution
+counters before releasing the full probe graph. Final validation keeps every
+original ROM, D8, generation, placement and census check. Both real native calls
+and all28 outputs remain required. The old02 price failure and artifacts are
+preserved. Fresh03 DATA preparation and native allocation remain separate.
+The preparation recipe is inactive and the actual receipt digest is unresolved.
+No memory fit or recovery result is predicted.
