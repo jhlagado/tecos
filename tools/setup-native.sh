@@ -1,0 +1,80 @@
+#!/bin/sh
+# Prepare the pinned native TEC-OS harness in WORK, ready for
+# build-native.mjs and the qualify-*.mjs tools. PACKET is the reviewed
+# TEC-OS output archive kept in Origo at
+# studies/p3-tec-os/evidence/ks48-strict-successor-result/complete-output.tar.gz.
+# Node 24.22.1 must be first on PATH: the generated runtime hashes in
+# test/native-inputs.json were made with it.
+#
+#   tools/setup-native.sh WORK PACKET
+#
+# On success it prints the arguments the native tools take:
+#   TECOS_ROOT=WORK/tecos-root PACKET_OUTPUT=WORK/packet/output
+set -eu
+
+if [ $# -ne 2 ]; then
+  echo "usage: tools/setup-native.sh WORK PACKET" >&2
+  exit 2
+fi
+
+BAZA=$(cd "$(dirname "$0")/.." && pwd)
+mkdir -p "$1"
+WORK=$(cd "$1" && pwd)
+PACKET=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
+
+TECOS_COMMIT=962853f499f05faf281f6cdff1deca8959f58c2b
+RUNTIME_COMMIT=3e535de64aad36f6d958d45e4d27c28e33658aac
+PACKET_SHA256=52c8d0314ad6f1e160327eda9480a60928e07412ae6f2d4f5f20d37bff113494
+
+node -e 'process.exit(process.version==="v24.22.1"?0:1)' || {
+  echo "Node 24.22.1 required, found $(node --version)" >&2
+  exit 1
+}
+
+echo "$PACKET_SHA256  $PACKET" | sha256sum -c - >/dev/null || {
+  echo "packet hash differs from the reviewed archive" >&2
+  exit 1
+}
+
+fetch() {
+  # fetch NAME COMMIT: a pinned checkout of jhlagado/NAME in WORK/NAME
+  if [ ! -d "$WORK/$1/.git" ]; then
+    git init -q "$WORK/$1"
+    git -C "$WORK/$1" remote add origin "https://github.com/jhlagado/$1"
+  fi
+  git -C "$WORK/$1" fetch -q --depth=1 origin "$2"
+  git -C "$WORK/$1" checkout -q --detach "$2"
+  test "$(git -C "$WORK/$1" rev-parse HEAD)" = "$2"
+}
+
+fetch tec-os "$TECOS_COMMIT"
+fetch debug80-runtime "$RUNTIME_COMMIT"
+
+rm -rf "$WORK/packet" "$WORK/tecos-root" "$WORK/runtime-src"
+mkdir -p "$WORK/packet" "$WORK/tecos-root" "$WORK/runtime-src"
+tar -xzf "$PACKET" -C "$WORK/packet" --no-same-owner --no-same-permissions
+
+# Every packet artifact must match its manifest before use.
+(cd "$WORK/packet/output" && node -e '
+const fs=require("fs"),c=require("crypto");
+const m=JSON.parse(fs.readFileSync("artifact-hashes.json"));
+for(const[p,h]of Object.entries(m)){
+ const d=c.createHash("sha256").update(fs.readFileSync("artifacts/"+p)).digest("hex");
+ if(d!==h){console.error("artifact "+p+" differs");process.exit(1);}
+}
+console.log("packet artifacts verified: "+Object.keys(m).length);')
+
+git -C "$WORK/tec-os" archive HEAD | tar -x -C "$WORK/tecos-root"
+cp -R "$WORK/packet/output/artifacts/build" "$WORK/packet/output/artifacts/dist" "$WORK/tecos-root/"
+
+git -C "$WORK/debug80-runtime" archive HEAD src package.json LICENSE AGENTS.md |
+  tar -x -C "$WORK/runtime-src"
+node "$BAZA/tools/prepare-debug80-study.mjs" "$WORK/runtime-src" "$WORK/runtime-src/dist" >/dev/null
+mkdir -p "$WORK/tecos-root/node_modules/@jhlagado"
+ln -sfn "$WORK/runtime-src" "$WORK/tecos-root/node_modules/@jhlagado/debug80-runtime"
+
+# The qualification tools write proof programs here.
+mkdir -p "$BAZA/build"
+
+echo "TECOS_ROOT=$WORK/tecos-root"
+echo "PACKET_OUTPUT=$WORK/packet/output"

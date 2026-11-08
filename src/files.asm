@@ -31,6 +31,19 @@ TEMPPROB:
   call 5
   cp $FF         ; FFh alone is failure
   jp z,IOERR
+
+; Open copied the occupied entry's
+; attribute bits into the name. Clear
+; them so later probes and the file
+; made carry no R/O or SYS mark.
+
+  ld hl,OUTFCB+1
+  ld b,11        ; name and type bytes
+
+TEMPCLR:
+  res 7,(hl)     ; attribute bit
+  inc hl
+  djnz TEMPCLR
   ld hl,OUTFCB+8
   ld b,6
 

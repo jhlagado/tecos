@@ -1,3 +1,13 @@
 # Native compiler source
 
-Reserved for `BAZA.COM` and generated-program runtime. No architecture or assembly dialect is selected yet. BZ1 is investigation only; do not add compiler implementation until its design review and gates are accepted.
+`baza.asm` is the root of `BAZA.COM`. It includes the compiler's modules in
+link order, and `tools/build-native.mjs` assembles it with the pinned TAS
+running under TEC-OS. `runtime/` holds the code copied into generated
+programs: the console, transfer and control helpers and the f32 library.
+`generated/` holds include files written by the `prepare-*` tools from that
+runtime, each carrying the hash of its source.
+
+The source follows the compact TEC-OS assembly binding, which
+`npm run check:asm` enforces. The supported language and the measured sizes
+are in [docs/native-int.md](../docs/native-int.md) and
+[docs/size-account.md](../docs/size-account.md).
