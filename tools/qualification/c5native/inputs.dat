@@ -1,0 +1,229 @@
+{
+  "sourceCommit": "6241276c8bbb509d8b093b1959c2abd616353b7d",
+  "sourceFiles": [
+    {
+      "source": "/workspace/thorium/ted/src/abi.inc",
+      "destination": "src/abi.inc",
+      "bytes": 4759,
+      "sha256": "fe68d310401ef5d6e4bb15294665e3ccd625676c130e9f3d7a6193dd471e7578",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/bdos.asm",
+      "destination": "src/bdos.asm",
+      "bytes": 1008,
+      "sha256": "098d6d5e828942758d54350709e443ad09105d62ed1b7cccccae8c9a87884b91",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/buffer.asm",
+      "destination": "src/buffer.asm",
+      "bytes": 2470,
+      "sha256": "5c98d4a1b9519b7c9f2fc6c21ce6a739b8a1300f42d8480339519a1d9b24a918",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/command.asm",
+      "destination": "src/command.asm",
+      "bytes": 3012,
+      "sha256": "6d2204c8f9a74711526297a38c6076ef9b9d50524923b9b31ea01ac74ba74599",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/data.asm",
+      "destination": "src/data.asm",
+      "bytes": 5113,
+      "sha256": "128f021ba3fe70c156b1300663ea7bcb38820e694d85d86f6428efe8c01bb604",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/document.asm",
+      "destination": "src/document.asm",
+      "bytes": 12595,
+      "sha256": "e582d00d2d5b23b258ae39f3271247c97590760eca0796d098115a9f94a6bf5d",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/layout.asm",
+      "destination": "src/layout.asm",
+      "bytes": 19362,
+      "sha256": "3271a9924ab23563b1f7f7236e2339dcb8bffcbe1d71748986eded3370d73c62",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/load.asm",
+      "destination": "src/load.asm",
+      "bytes": 2189,
+      "sha256": "323d545569268837c6482edeb151a9c29ef627ecfbcb14e35a0cc4e094a95ab4",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/main.asm",
+      "destination": "src/main.asm",
+      "bytes": 4618,
+      "sha256": "6240357a3fcf487c761ca5419d09dd09034bcf0a5eea56175136da5888df1290",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/memory.asm",
+      "destination": "src/memory.asm",
+      "bytes": 12889,
+      "sha256": "d6157a6b68c70ab57eae15893e99544254f87a16cc3e7d96e8b2615fa52a3ec5",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/navigate.asm",
+      "destination": "src/navigate.asm",
+      "bytes": 4769,
+      "sha256": "c694d0bf4b7836d0877cbb7ba53a3d6284dfa5dec8e2e600369ece4129848b02",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/prjbuild.asm",
+      "destination": "src/prjbuild.asm",
+      "bytes": 15022,
+      "sha256": "f7f1d78be76d3a36a7c096a719ab3d880875500a87806df006e8512a5bf0d30c",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/prjfiles.asm",
+      "destination": "src/prjfiles.asm",
+      "bytes": 10560,
+      "sha256": "bbf1b688cffd212d654aba75bef7760acd708e4f81842eeb7bb688c8f8971cc9",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/project.asm",
+      "destination": "src/project.asm",
+      "bytes": 108,
+      "sha256": "1ebac554a9c0ca9b4bb5dbbbcf1b869fcfe6545451122b4dea4e1f361ad804e4",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/prologue.asm",
+      "destination": "src/prologue.asm",
+      "bytes": 464,
+      "sha256": "bea2f114954fc03fea28405ce93fd96d41542f97b208106efa363f9b94756996",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/replace.asm",
+      "destination": "src/replace.asm",
+      "bytes": 1288,
+      "sha256": "2fb7905ae2aadae315fc2ac4df3a2d719e5c8c49490c3c864c2329b73ec11a73",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/save.asm",
+      "destination": "src/save.asm",
+      "bytes": 4798,
+      "sha256": "ea6a4dda60882a5981c675455a0be04c6db858fba55a4535661f09f43ae49b4a",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/screen.asm",
+      "destination": "src/screen.asm",
+      "bytes": 16093,
+      "sha256": "5085e0173feec1520a273433a4c3f1c6f08625124954eb1fe70db4cadbcdb82e",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/search.asm",
+      "destination": "src/search.asm",
+      "bytes": 3819,
+      "sha256": "74abf3dcc70a12bdc60744bd040cb8793df84a469157a77c9c3a5b8d6b0e068d",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/session.asm",
+      "destination": "src/session.asm",
+      "bytes": 1674,
+      "sha256": "90f0e6ebffe00d652769a3632bd9bf46fee938e2535abb3eec627cfe5673a9d4",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/start.asm",
+      "destination": "src/start.asm",
+      "bytes": 18822,
+      "sha256": "e73a9be7d1ad920c6598b4967e9ec975c38cde607b58a1b6a9161e4f22382125",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/startplc.asm",
+      "destination": "src/startplc.asm",
+      "bytes": 11136,
+      "sha256": "b8c14f3472ac62670f8851828c796be23b7c781c6be9e3bcc431b59ccbfe9f3c",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/startprj.asm",
+      "destination": "src/startprj.asm",
+      "bytes": 18254,
+      "sha256": "cecbb177fb4a08ada9c9e74af8e4b7b72934978281447b67a2fd39bc8ad0da32",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/startpro.asm",
+      "destination": "src/startpro.asm",
+      "bytes": 9187,
+      "sha256": "93ff12252d2e02151b2a6dcc97a6ffd4c278be4cbfa0d1a6251795d31cb6c820",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/startses.asm",
+      "destination": "src/startses.asm",
+      "bytes": 6859,
+      "sha256": "8e30dd7ebe89eae7d0b277c332b9257bbe33c46fd817150dd973acf8ebc00cb8",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/ted.asm",
+      "destination": "src/ted.asm",
+      "bytes": 605,
+      "sha256": "f9a23557c96160eb7e8c65e4259926306bd60e9c11d60d5eee7f9680ba83b276",
+      "mode": "0o644"
+    },
+    {
+      "source": "/workspace/thorium/ted/src/terminal.asm",
+      "destination": "src/terminal.asm",
+      "bytes": 16909,
+      "sha256": "08a7dbf425cb6bfdd0c31fc32a33c18f92d37a0b2e16f25c686a586d8c8fe220",
+      "mode": "0o644"
+    }
+  ],
+  "entry": "ted.asm",
+  "selectedCurrentSaveSha256": "ea6a4dda60882a5981c675455a0be04c6db858fba55a4535661f09f43ae49b4a",
+  "ledgerSha256": "b22476c160018bd53235e57186b03cc2f5b1674608330a8cf400da492d10cecc",
+  "fixtureSha256": "67c304d3faa6a69a315a131f6cbcab6c21adaa014f1c22f70cd1ebc669ce6a6e",
+  "publicationIdentitySuppliedByRoot": true,
+  "freshGitObjectVerificationByAuthor": false,
+  "expectedFileList": [
+    "ted.asm",
+    "abi.inc",
+    "memory.asm",
+    "prologue.asm",
+    "bdos.asm",
+    "command.asm",
+    "document.asm",
+    "load.asm",
+    "buffer.asm",
+    "navigate.asm",
+    "layout.asm",
+    "screen.asm",
+    "terminal.asm",
+    "save.asm",
+    "search.asm",
+    "replace.asm",
+    "session.asm",
+    "project.asm",
+    "prjbuild.asm",
+    "prjfiles.asm",
+    "main.asm",
+    "data.asm",
+    "start.asm",
+    "startprj.asm",
+    "startses.asm",
+    "startpro.asm",
+    "startplc.asm"
+  ]
+}

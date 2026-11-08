@@ -1,0 +1,133 @@
+{
+  "kind": "C5_NATIVE01_SOURCE_ONLY_PACKET",
+  "state": "FROZEN_UNRUN_PENDING_DIFFERENT_FULL_REVIEW",
+  "files": [
+    {
+      "path": "base.dat",
+      "bytes": 433856,
+      "mode": "0o600",
+      "sha256": "77a8d98c8cb8ab8d484202425fdd297a95c1ab6e9a0eed8d3cc036cd8fdc3bda"
+    },
+    {
+      "path": "basis.dat",
+      "bytes": 2845,
+      "mode": "0o600",
+      "sha256": "baf1f6748069ba72132c88c6e2f7943bd26517ab343c16db19e1f520860f9667"
+    },
+    {
+      "path": "comp.dat",
+      "bytes": 140902,
+      "mode": "0o600",
+      "sha256": "1146ba121798e8f0256d2a709c7873fb2f6a43f3f523a65a15dd94922d45852d"
+    },
+    {
+      "path": "copy.dat",
+      "bytes": 294487,
+      "mode": "0o600",
+      "sha256": "5b94f1a1162441b18baa706940d2923e95bce5d611ff33cb84283d4ba74442da"
+    },
+    {
+      "path": "copy.py",
+      "bytes": 8492,
+      "mode": "0o600",
+      "sha256": "0b21d66f016ce37685fd82e01498d86250e9b8c54e493e040bd9e925128b3105"
+    },
+    {
+      "path": "delta.txt",
+      "bytes": 68411,
+      "mode": "0o600",
+      "sha256": "da44cbacde3d0fdf577a3b77490e743c619fb24a5cbe8c48925f31407f631563"
+    },
+    {
+      "path": "inputs.dat",
+      "bytes": 7388,
+      "mode": "0o600",
+      "sha256": "a642218bdd0cd8295fa5031389e81e42b58f6f5bb21992268cd550e076e48090"
+    },
+    {
+      "path": "launch.py",
+      "bytes": 38715,
+      "mode": "0o600",
+      "sha256": "0238288c9a949daefc612985b2159fb86e3ac9c11083b8fdc21506719c6b9920"
+    },
+    {
+      "path": "nalloc.dat",
+      "bytes": 766,
+      "mode": "0o600",
+      "sha256": "2b62f7c030d9788bb22d8fc315758db3849a3b6e214b5eaec977ed71767ca750"
+    },
+    {
+      "path": "native.dat",
+      "bytes": 12753,
+      "mode": "0o600",
+      "sha256": "2bc1798197365d6dfe534d02067a3addfd38352d3682ab747f363886c61fe993"
+    },
+    {
+      "path": "oracle.dat",
+      "bytes": 436392,
+      "mode": "0o600",
+      "sha256": "62cb8185219921e00cbc288f84b8008a9179cbc4af4477ae3850ef6052e46b28"
+    },
+    {
+      "path": "palloc.dat",
+      "bytes": 666,
+      "mode": "0o600",
+      "sha256": "780bfca7a19f862121000d038a31761001be0f20eb87ae411519ba05617da97b"
+    },
+    {
+      "path": "policy.dat",
+      "bytes": 18510,
+      "mode": "0o600",
+      "sha256": "5d211bc86cf6913b0121771a914aeb461125abc0264bd4937f257e5a3581c8b4"
+    },
+    {
+      "path": "preout.py",
+      "bytes": 24759,
+      "mode": "0o600",
+      "sha256": "60a5a6fa9bbe44681e92a448b6c2b5cb0d043d91e3ba47f1901d1c86ed9baf36"
+    },
+    {
+      "path": "prep.dat",
+      "bytes": 280324,
+      "mode": "0o600",
+      "sha256": "e71d071e7a588b8a4a9c789dc03585bfb0121acd9dc2dce894e3a7420f263aff"
+    },
+    {
+      "path": "readme.md",
+      "bytes": 5708,
+      "mode": "0o600",
+      "sha256": "7ab38906742c62160bc1132a1e3fa3ab86c5c5871b34412d947b181ccbd26c14"
+    },
+    {
+      "path": "runtime.dat",
+      "bytes": 426453,
+      "mode": "0o600",
+      "sha256": "ae93d8a82e1d58bcf3ecd789bd15d8cd49fe42fde9ba465c2221ec6deb6c1d9d"
+    },
+    {
+      "path": "sched.dat",
+      "bytes": 11923,
+      "mode": "0o600",
+      "sha256": "83433aced02871cda32218043f5712cbe1eada8f390609320b90e6673db02ee4"
+    },
+    {
+      "path": "tail.md",
+      "bytes": 2672,
+      "mode": "0o600",
+      "sha256": "d885b8b1a916c2040153a212cf683552904796cb6b573312b85fd5159da82810"
+    }
+  ],
+  "selfExcluded": "seal.dat",
+  "sourceBasisCommit": "6241276c8bbb509d8b093b1959c2abd616353b7d",
+  "currentSourceCount": 27,
+  "compilerFiles": 690,
+  "copyFiles": 717,
+  "copiedBytes": 51498556,
+  "destinationDirectories": 91,
+  "runtimeAuthority": false,
+  "preparationPerformed": false,
+  "nativeExecuted": false,
+  "syntaxImportOrTestsExecuted": false,
+  "productOrGateOrPinAcceptance": false,
+  "gitMutation": false
+}
