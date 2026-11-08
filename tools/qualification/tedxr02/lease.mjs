@@ -1,8 +1,9 @@
-// Holds the guest at a real command
-// boundary. Card proof and release are
-// separate, still unfinished work.
+// Keeps one pause across three guest
+// calls. Card proof permits release;
+// full qualification remains separate.
 import { createHash } from 'node:crypto';
 import { FIRMWARE } from './monitor.mjs';
+import { consumeCardProof } from './cards.mjs';
 
 const USERNO = 48779;
 const LIMITS = Object.freeze({ writeRows: 65536, writeBytes: 16000000,
@@ -42,6 +43,7 @@ export function createLease(m, monitor, { tedSymbols, nativeCom, deadline }) {
     'XR02_LEASE_RAM96_PROFILE');
   const bankObjects = [...main, ...expand];
   let status = 'IDLE', token = null, primaryFailure, hasFailure = false;
+  let released = false;
   let failure = null, writeBytes = 0, overflowWrite = null;
   const writes = [], hostWrites = [], stages = [];
   const bytes = (address, count) => Array.from({ length: count }, (_, i) => m.read(address + i));
@@ -97,8 +99,8 @@ export function createLease(m, monitor, { tedSymbols, nativeCom, deadline }) {
     return address < 32768 ? (latch & 8 ? main[1] : main[0]) : (latch & 4 ? expand[1] : expand[0]);
   }
   function watchedWrite(address, value) {
-    if (!token || status === 'IDLE') return originalWrite.call(this, address, value);
     if (hasFailure) throw primaryFailure;
+    if (!token || status === 'IDLE' || released) return originalWrite.call(this, address, value);
     const a = address & 65535, v = value & 255, latch = m.sysCtrl;
     const row = { sequence: writes.length + 1, address: a, value: v,
       pc: m.pc, cycle: m.cycles, latch, before: m.read(a), after: null };
@@ -272,7 +274,7 @@ export function createLease(m, monitor, { tedSymbols, nativeCom, deadline }) {
   }
   return Object.freeze({
     limits: LIMITS,
-    active() { return token !== null; },
+    active() { return token !== null && !released; },
     runSequence(readOnly) {
       return guard('continuous-sequence', () => {
         acquire(readOnly);
@@ -282,16 +284,33 @@ export function createLease(m, monitor, { tedSymbols, nativeCom, deadline }) {
           genericNativeComplete: false, stages: clone(stages) };
       });
     },
+    release(proof) {
+      return guard('closed-card-release', () => {
+        bounded();
+        need(status === 'HELD_PENDING_CARD_PROOF' && token && !released &&
+          stages.length === 3 && stages.every(stage => stage.restored === true),
+          'XR02_LEASE_RELEASE_STATE');
+        const observed = monitor.capture();
+        continuity(observed); protectedEqual(false);
+        need(equal(runtime.captureCpuState(), token.cpu) &&
+          observed.callCount === token.acquisitionCalls + 3 &&
+          equal(observed.lastStep, stages[2].returnStep), 'XR02_LEASE_RELEASE_NATIVE_CONTEXT');
+        const cardReceipt = consumeCardProof(proof, m, token);
+        released = true; status = 'RELEASED';
+        return { state: status, fixtureQualified: false, tokenReleased: true,
+          nativeComplete: false, cardReceipt, cycle: m.cycles, tecCycle: tecCycle() };
+      });
+    },
     capture() {
       return guard('lease-capture', () => {
         bounded();
-        return clone({ status, fixtureQualified: false, tokenReleased: false,
+        return clone({ status, fixtureQualified: false, tokenReleased: released,
           nativeComplete: false, token, stages, writes, writeBytes, hostWrites,
           originalNativeComSha256: hash(image), symbols });
       });
     },
     failureSnapshot() {
-      return clone({ status, fixtureQualified: false, tokenReleased: false, nativeComplete: false,
+      return clone({ status, fixtureQualified: false, tokenReleased: released, nativeComplete: false,
         failure, token, stages, writes, writeBytes, overflowWrite, hostWrites });
     },
   });

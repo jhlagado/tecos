@@ -1,5 +1,5 @@
 {
-  "kind": "TED_XR02_CARD_ACCOUNT_AND_UNAPPLIED_RELEASE_COMPONENT",
+  "kind": "TED_XR02_CARD_ACCOUNT_AND_APPLIED_SOURCE_RELEASE_COMPONENT",
   "sourceAllocation": "34958905",
   "module": {
     "path": "/workspace/thorium/tools/qualification/tedxr02/cards.mjs",
@@ -9,8 +9,8 @@
   },
   "releaseSupplement": {
     "path": "/workspace/thorium/tools/qualification/tedxr02/rel.dat",
-    "bytes": 6011,
-    "sha256": "71782aad750d4ca8aacfdb9d4109499bd70fe6854692e4f68e53c92006b8a04d",
+    "bytes": 8718,
+    "sha256": "7202455d0fd79fbd26d937afa06ad4b277514f80d1c5096514e3d6e2b4ce0aeb",
     "mode": "0o644"
   },
   "moduleExports": [
@@ -24,8 +24,8 @@
   "prepared": false,
   "fixtureQualified": false,
   "nativeComplete": false,
-  "currentFrozenLeaseStillHasNoRelease": true,
-  "releaseSupplementApplied": false,
+  "currentFrozenLeaseStillHasNoRelease": false,
+  "releaseSupplementApplied": true,
   "sources": [
     {
       "path": "machine/host/machine.mjs",
@@ -168,8 +168,22 @@
     "cacheCleanlinessClaim": false,
     "cacheMutationOrHostMapUsed": false,
     "pendingEarlierUnrelatedCacheWriteCouldHold": true,
-    "differentSourceReviewMustDispose": true,
-    "standingCriterionChanged": false
+    "differentSourceReviewMustDispose": false,
+    "standingCriterionChanged": false,
+    "rootSelection": {
+      "path": "/workspace/origo/studies/p3-tec-os/reviews/tedrel01.md",
+      "bytes": 3275,
+      "sha256": "6e9c48cf07f76371fac80b5442034eeff702e8f8b9d94ab3b6ae7cdd0a9bbb0c",
+      "mode": "0o600"
+    },
+    "legitimateUnrelatedPendingFlushIsHoldNotCorruptionFinding": true,
+    "originalDifferentSourceReview": {
+      "path": "/workspace/scratch/tedxr02-source06-review.md",
+      "bytes": 18026,
+      "sha256": "a529a2b4e4e38b213b0f6c06c897e480fe8810451f35bf843c7f4205eb7d70f7",
+      "mode": "0o600"
+    },
+    "rootSelectedAsProspectiveExperiment": true
   },
   "outputContractStillNeedsWorker": {
     "normalCheckpointNames": [
@@ -292,7 +306,63 @@
     "full candidate refusal/SAVSTA0/10h/carry/nonmutation, public continued edit and later reviewed retry; baseline diagnostic warm path separate",
     "perform unchanged baseline6f/raw1021/589/240 before candidate use; new candidate hash unknown",
     "actual original clock bridge/source/runtime/prestart/seals/worker/outer/sole wait/EOF/fsync/SELF/output caps and separate allocation",
-    "different complete source/command review must compose source05 and monitor successors before release supplement application or any actual job"
+    "different targeted current source/metadata graph review before worker integration, complete command review or any actual job; release source application alone grants none"
   ],
-  "rootSolePublisherExecutor": true
+  "rootSolePublisherExecutor": true,
+  "appliedLeaseSource": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/lease.mjs",
+    "bytes": 18661,
+    "sha256": "e9e502584bce26463d5965c267ba72e1dd79637c7463dc6dd474e6a3f2ec284f",
+    "mode": "0o644"
+  },
+  "currentSourceGraph": [
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/monitor.mjs",
+      "bytes": 17667,
+      "sha256": "9758bd402853e578089f6c877551c5fed45ed835efe493bd5bd13deef7f3be0f",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/cards.mjs",
+      "bytes": 21492,
+      "sha256": "09b46c2cd7c272cc02d38db1e928a834743a0ec6eb4f71d8ecd882ab6173e32d",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/lease.mjs",
+      "bytes": 18661,
+      "sha256": "e9e502584bce26463d5965c267ba72e1dd79637c7463dc6dd474e6a3f2ec284f",
+      "mode": "0o644"
+    }
+  ],
+  "sourceApplication": {
+    "allocation": {
+      "path": "/workspace/origo/studies/p3-tec-os/reviews/tedrel01.md",
+      "bytes": 3275,
+      "sha256": "6e9c48cf07f76371fac80b5442034eeff702e8f8b9d94ab3b6ae7cdd0a9bbb0c",
+      "mode": "0o600"
+    },
+    "admittedOriginalSource06Review": {
+      "path": "/workspace/scratch/tedxr02-source06-review.md",
+      "bytes": 18026,
+      "sha256": "a529a2b4e4e38b213b0f6c06c897e480fe8810451f35bf843c7f4205eb7d70f7",
+      "mode": "0o600"
+    },
+    "historicalOriginalCardDescriptor": {
+      "path": "/workspace/scratch/tedxr02-release01/before/card.dat",
+      "bytes": 10982,
+      "sha256": "50f554f739bd8c0ca2248c9320e56fcd84cba9170315c91adfb9a021d8a0b834",
+      "mode": "0o644"
+    },
+    "originalFrozenLeaseWithoutRelease": {
+      "path": "/workspace/scratch/tedxr02-release01/before/lease.mjs",
+      "bytes": 17663,
+      "sha256": "585a493f3b420c73159ef8487525bdcb32717537f481e19e8ae663cc0312247e",
+      "mode": "0o644"
+    },
+    "exactReviewedProjectionAppliedAsSourceOnly": true,
+    "actualTokenReleased": false,
+    "workerIntegrated": false,
+    "targetedCurrentGraphReviewRequired": true
+  }
 }

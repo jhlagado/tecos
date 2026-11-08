@@ -1,7 +1,7 @@
 {
-  "kind": "TED_XR02_INACTIVE_EXACT_LEASE_RELEASE_SOURCE_SUPPLEMENT",
+  "kind": "TED_XR02_APPLIED_EXACT_LEASE_RELEASE_SOURCE_COMPOSITION",
   "sourceAllocation": "34958905",
-  "applied": false,
+  "applied": true,
   "runtimeAuthority": false,
   "subjectExecuted": false,
   "completeImplementation": false,
@@ -72,15 +72,13 @@
     "mode": "0o644"
   },
   "notes": [
-    "frozen lease is not edited; current source cannot release any token",
-    "different review must dispose this exact supplement and current source05 review before any application",
-    "single-use private WeakMap card proof is joined to actual Machine and captured token; no Boolean or fabricated native result",
-    "all safe context/protected/native-return checks precede proof consumption and release",
-    "architectural CPU restoration already happened after each safe return; release only changes host lease state",
-    "ordinary public READBYTE/input can run only after a later worker applies the reviewed supplement and sees active false",
-    "later clear/retry uses a new genuine COMREN token and new controller; old released writer transparently forwards to the original Machine guard",
-    "generic nativeComplete and fixtureQualified remain false even when the host token is released",
-    "all old acquisition/call/return/restoration predicates and numerical limits remain unchanged"
+    "all 22 original sources and full source06/review/allocation packets preserved before source application",
+    "exact reviewed 18,661-byte projection and eight literal splices applied; original basis/projection/splices retained as history",
+    "current graph has a source release method; no release or guest operation has been executed",
+    "all safe context/protected/native checks still precede one-use card proof consumption; no CPU step/input/reset/private bypass added",
+    "REL06 retains its original historical source05 no-release discriminator; all six declarations stay unrun",
+    "different targeted full current source/metadata graph review is required before worker integration",
+    "fixtureQualified/nativeComplete/runtime/controls/command/actual-release authority remains false"
   ],
   "prospectiveDirectControls": [
     {
@@ -114,5 +112,67 @@
       "run": false
     }
   ],
-  "rootSolePublisherExecutor": true
+  "rootSolePublisherExecutor": true,
+  "sourceApplicationOnly": true,
+  "basisIsHistorical": true,
+  "basisSourcePreserved": {
+    "path": "/workspace/scratch/tedxr02-release01/before/lease.mjs",
+    "bytes": 17663,
+    "sha256": "585a493f3b420c73159ef8487525bdcb32717537f481e19e8ae663cc0312247e",
+    "mode": "0o644"
+  },
+  "appliedSource": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/lease.mjs",
+    "bytes": 18661,
+    "sha256": "e9e502584bce26463d5965c267ba72e1dd79637c7463dc6dd474e6a3f2ec284f",
+    "mode": "0o644"
+  },
+  "projectionAppliedByteExact": true,
+  "currentSourceGraph": [
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/monitor.mjs",
+      "bytes": 17667,
+      "sha256": "9758bd402853e578089f6c877551c5fed45ed835efe493bd5bd13deef7f3be0f",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/cards.mjs",
+      "bytes": 21492,
+      "sha256": "09b46c2cd7c272cc02d38db1e928a834743a0ec6eb4f71d8ecd882ab6173e32d",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/lease.mjs",
+      "bytes": 18661,
+      "sha256": "e9e502584bce26463d5965c267ba72e1dd79637c7463dc6dd474e6a3f2ec284f",
+      "mode": "0o644"
+    }
+  ],
+  "sourceApplicationAllocation": {
+    "path": "/workspace/origo/studies/p3-tec-os/reviews/tedrel01.md",
+    "bytes": 3275,
+    "sha256": "6e9c48cf07f76371fac80b5442034eeff702e8f8b9d94ab3b6ae7cdd0a9bbb0c",
+    "mode": "0o600"
+  },
+  "differentSourceReview": {
+    "path": "/workspace/scratch/tedxr02-source06-review.md",
+    "bytes": 18026,
+    "sha256": "a529a2b4e4e38b213b0f6c06c897e480fe8810451f35bf843c7f4205eb7d70f7",
+    "mode": "0o600"
+  },
+  "historicalProposalNotes": [
+    "frozen lease is not edited; current source cannot release any token",
+    "different review must dispose this exact supplement and current source05 review before any application",
+    "single-use private WeakMap card proof is joined to actual Machine and captured token; no Boolean or fabricated native result",
+    "all safe context/protected/native-return checks precede proof consumption and release",
+    "architectural CPU restoration already happened after each safe return; release only changes host lease state",
+    "ordinary public READBYTE/input can run only after a later worker applies the reviewed supplement and sees active false",
+    "later clear/retry uses a new genuine COMREN token and new controller; old released writer transparently forwards to the original Machine guard",
+    "generic nativeComplete and fixtureQualified remain false even when the host token is released",
+    "all old acquisition/call/return/restoration predicates and numerical limits remain unchanged"
+  ],
+  "actualTokenReleaseObserved": false,
+  "targetedGraphReviewRequired": true,
+  "differentSourceReviewIsOriginalComponentAndExactProjectionBasis": true,
+  "newCurrentMetadataGraphReviewPending": true
 }
