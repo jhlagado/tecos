@@ -95,14 +95,14 @@
     {
       "id": "numeric-review-string-numeric-overflow",
       "source": "10 A$=1E999\n",
-      "runtimeError": true,
-      "expected": "?OVERFLOW ERROR IN 10\r\n"
+      "compileError": "?OVERFLOW ERROR IN 10",
+      "historicalOutput": "?OVERFLOW ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-string-numeric-type",
       "source": "10 A$=1\n",
-      "runtimeError": true,
-      "expected": "?TYPE MISMATCH ERROR IN 10\r\n"
+      "compileError": "?TYPE MISMATCH ERROR IN 10",
+      "historicalOutput": "?TYPE MISMATCH ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-print-ST-default",
@@ -112,8 +112,8 @@
     {
       "id": "numeric-review-let-ST-default",
       "source": "10 ST=2:PRINTST\n",
-      "runtimeError": true,
-      "expected": "?SYNTAX ERROR IN 10\r\n"
+      "compileError": "?SYNTAX ERROR IN 10",
+      "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-let-ST-integer",
@@ -156,26 +156,26 @@
     {
       "id": "numeric-review-ST-overflow-order",
       "source": "10 ST=1E999\n",
-      "runtimeError": true,
-      "expected": "?SYNTAX ERROR IN 10\r\n"
+      "compileError": "?SYNTAX ERROR IN 10",
+      "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-ST-longalias-overflow",
       "source": "10 STUFF=1E999\n",
-      "runtimeError": true,
-      "expected": "?SYNTAX ERROR IN 10\r\n"
+      "compileError": "?SYNTAX ERROR IN 10",
+      "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-ST-missing-equals",
       "source": "10 ST 1E999\n",
-      "runtimeError": true,
-      "expected": "?SYNTAX ERROR IN 10\r\n"
+      "compileError": "?SYNTAX ERROR IN 10",
+      "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-ST-string-kind-overflow",
       "source": "10 ST$=1E999\n",
-      "runtimeError": true,
-      "expected": "?OVERFLOW ERROR IN 10\r\n"
+      "compileError": "?OVERFLOW ERROR IN 10",
+      "historicalOutput": "?OVERFLOW ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-ST-int-kind-overflow",
@@ -192,8 +192,8 @@
     {
       "id": "numeric-review-ST-after-output",
       "source": "10 PRINT\"A\";:ST=1E999\n",
-      "runtimeError": true,
-      "expected": "A\r\n?SYNTAX ERROR IN 10\r\n"
+      "compileError": "?SYNTAX ERROR IN 10",
+      "historicalOutput": "A\r\n?SYNTAX ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-ST-suffixed-read",

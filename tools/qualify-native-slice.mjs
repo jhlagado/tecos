@@ -4,7 +4,7 @@ import {createHarness,sha} from './tec-os-harness.mjs';
 import {verifyGeneratedExpression} from './expression-artifact.mjs';
 import {verifyGeneratedNumeric} from './numeric-provenance.mjs';
 import {decodeImage} from './postfix-image.mjs';
-import {validateControlOracles,validateNativeCorpus} from './corpus-evidence.mjs';
+import {validateControlOracles,validateNativeCorpus,STATIC} from './corpus-evidence.mjs';
 const [root,packet,compilerPath,buildPath,out,group="all",helloPath]=process.argv.slice(2),h=await createHarness(root,packet),compiler=readFileSync(compilerPath),build=JSON.parse(readFileSync(buildPath)),library=readFileSync(compilerPath.replace(/\.COM$/,'.RTL'));assert.equal(sha(library),build.librarySha256,'BAZA.RTL is the library this build made');assert.equal(sha(compiler),build.compilerSha256);
 const rows=[];
 // Runtime bytes after the application in the postfix layout (BZ-25): the
@@ -30,7 +30,11 @@ function observe(m,{end,stackBase,stackTop,fault,loadedBytes,mutateLoaded,helper
 }
 function requireMemory(state,m){assert.equal(state.entries,1);assert.deepEqual(state.residentArithmeticExecutions,[]);if(state.residentArithmeticRange)assert.ok(state.residentArithmeticChecks>0);assert.equal(state.guardIntact,true);assert.deepEqual(state.ownWritesOutside,[]);assert.deepEqual(state.outsideTPAReads,[]);assert.deepEqual(m.violations,[]);}
 function requireProvenance(row){assert.equal(row.compiler.entries,1);assert.equal(row.compiler.loadedImageSha256,sha(compiler));assert.ok(row.compilerCalls.some(c=>c.function===20&&c.returnA===0));assert.ok(row.compilerCalls.some(c=>c.function===21&&c.returnA===0));assert.ok(row.compilerCalls.some(c=>c.function===23&&c.returnA!==undefined&&c.returnA!==255));assert.equal(row.fresh.entries,1);assert.equal(row.compilerAbsent,true);assert.equal(row.sourceAbsent,true);assert.equal(row.generatedSha256,row.executedSha256);}
-function run({id,source,name='HELLO.BAS',argument='HELLO',output='HELLO.COM',expected,extra={},failure,fault,corrupt=false,mutateLoaded=false,secondary,drive='A',profile='starter',fillDisk=false,fillDirectory=false,maxCycles=400000000,runtimeError=false,selectedRuntime,expectedContexts,controlExhaustion=false,expectedSymbols,expectedVariables,expectedNumericBits,requireExpressionClobber=false,expectedEvaluationPeak,expectedUnaryCalls,expectedBinaryCalls,expectedFloorCalls,runtimeNumericMutations=[],corpusCaseId,allowUnimplemented=false,libraryBytes=library}){
+// BZ_COLLECT=1 records each failing case and carries on, for triage only;
+// a qualification run never sets it.
+const collected=[];
+function run(o){if(!process.env.BZ_COLLECT)return runCase(o);try{return runCase(o);}catch(e){collected.push({id:o.id,source:o.source,error:String(e.message).split('\n').slice(0,3).join(' | ')});return null;}}
+function runCase({id,source,name='HELLO.BAS',argument='HELLO',output='HELLO.COM',expected,extra={},failure,fault,corrupt=false,mutateLoaded=false,secondary,drive='A',profile='starter',fillDisk=false,fillDirectory=false,maxCycles=400000000,runtimeError=false,selectedRuntime,expectedContexts,controlExhaustion=false,expectedSymbols,expectedVariables,expectedNumericBits,requireExpressionClobber=false,expectedEvaluationPeak,expectedUnaryCalls,expectedBinaryCalls,expectedFloorCalls,runtimeNumericMutations=[],corpusCaseId,allowUnimplemented=false,libraryBytes=library,compileError}){if(compileError){assert.equal(failure,undefined);failure='^'+compileError.replace(/[?']/g,'\\$&')+'\r\n$';}
  if(group==='files:attributes'&&id!=='hello'&&!id.startsWith('temp-attr-')&&!id.startsWith('library-'))return null;
  if(group.startsWith('numeric')&&id!=='hello'&&!id.startsWith('numeric-'))return null;
  if(!group.startsWith('numeric')&&group!=='all'&&id.startsWith('numeric-'))return null;
@@ -67,7 +71,7 @@ function run({id,source,name='HELLO.BAS',argument='HELLO',output='HELLO.COM',exp
  const sourceFileSha256=sha(v.read(name));const before=new Map(v.list().map(f=>[f.name,sha(v.read(f.name))]));const m=h.boot(image),calls=h.trace(m),state=observe(m,{end:build.addresses.imageEnd,stackBase:build.addresses.stackBase,stackTop:build.addresses.stackTop,fault,loadedBytes:compiler.length,normalizationPhase:build.addresses.normalizationPhase,residentArithmetic:build.arithmeticAddresses?.core?{start:build.arithmeticAddresses.core,end:build.arithmeticAddresses.metadata,immutableEnd:build.arithmeticAddresses.end}:undefined,expressionCallbacks:build.arithmeticAddresses?[build.arithmeticAddresses.atomCallback,build.arithmeticAddresses.reduceCallback]:[],byteCallback:build.numericAddresses?.byteCallback,clobberByteBdos:id.startsWith('numeric-'),symbols:{base:build.addresses.symbolBaseWord,end:build.addresses.symbolEndWord,limit:build.addresses.symbolLimitWord,lineEnd:build.addresses.normalizationIndexEnd}});const start=m.cycles,stdout=m.command('BAZA '+argument,{maxCycles});requireMemory(state,m);const after=h.volume(image,drive),own=calls.filter(c=>c.returnAddress>=0x100&&c.returnAddress<build.addresses.imageEnd);
  const row={id,corpusCaseId,runtimeNumericMutations,source,argument,profile,sourceFileSha256,sourceFileHex:corpusCaseId?Buffer.from(v.read(name)).toString('hex'):undefined,tpaCeiling:m.read(6)|(m.read(7)<<8),compiler:state,compilerCalls:own,compilerCycles:m.cycles-start,compilerCycleAllowance:maxCycles,compilerStdout:stdout};
  if(allowUnimplemented&&state.exitCode===1&&/^BZ2 slice: construct not yet implemented\r\n/.test(state.programOutput)){assert.equal(after.find(output),undefined);row.outputAbsent=true;row.blockedUnimplemented=true;rows.push(row);return row;}
- if(failure){assert.match(state.programOutput,new RegExp(failure));assert.equal(state.exitCode,1);if(!before.has(output))assert.equal(after.find(output),undefined);else assert.equal(sha(after.read(output)),before.get(output));if(fault){assert.equal(state.faultInjected,true);if(fault.insideByteCallback){assert.equal(state.faultInjectedInsideByteCallback,true);assert.equal(state.faultOriginalReturnA,0);assert.equal(state.byteCallbackAbandoned,true);}if(fault.insideExpressionCallback){assert.equal(state.faultInjectedInsideExpressionCallback,true);assert.equal(state.faultOriginalReturnA,0);assert.equal(state.expressionCallbackAbandoned,true);}}if(secondary)assert.match(state.programOutput,new RegExp(secondary));row.failureExpected=true;for(const[n,digest]of before)if(n.endsWith('.$$$'))assert.equal(sha(after.read(n)),digest,'preexisting temp preserved on failure');row.retainedTemps=after.list().filter(f=>f.name.endsWith('.$$$')&&!before.has(f.name)).map(f=>f.name);if(row.retainedTemps.length)assert.match(state.programOutput,new RegExp(row.retainedTemps[0].replace(/[.$]/g,'\\$&')));rows.push(row);return row;}
+ if(failure){assert.match(state.programOutput,new RegExp(failure));assert.equal(state.exitCode,1);if(!before.has(output))assert.equal(after.find(output),undefined);else assert.equal(sha(after.read(output)),before.get(output));row.outputAbsent=!after.find(output);if(fault){assert.equal(state.faultInjected,true);if(fault.insideByteCallback){assert.equal(state.faultInjectedInsideByteCallback,true);assert.equal(state.faultOriginalReturnA,0);assert.equal(state.byteCallbackAbandoned,true);}if(fault.insideExpressionCallback){assert.equal(state.faultInjectedInsideExpressionCallback,true);assert.equal(state.faultOriginalReturnA,0);assert.equal(state.expressionCallbackAbandoned,true);}}if(secondary)assert.match(state.programOutput,new RegExp(secondary));row.failureExpected=true;for(const[n,digest]of before)if(n.endsWith('.$$$'))assert.equal(sha(after.read(n)),digest,'preexisting temp preserved on failure');row.retainedTemps=after.list().filter(f=>f.name.endsWith('.$$$')&&!before.has(f.name)).map(f=>f.name);if(row.retainedTemps.length)assert.match(state.programOutput,new RegExp(row.retainedTemps[0].replace(/[.$]/g,'\\$&')));rows.push(row);return row;}
  if(requireExpressionClobber){assert.ok(state.expressionCallbackAbiChecks>0);assert.ok(state.expressionCallbackBdosClobbers>0,'real BDOS clobbers inside expression code emission');}
  assert.match(state.programOutput,/COM written\r\n/);assert.equal(state.exitCode,0);const bytes=after.read(output),published=after.list().find(f=>f.name===output);assert.ok(!published.readOnly&&!published.system,'output inherits no attribute from a probed temporary');assert.equal(after.list().filter(f=>f.name.endsWith('.$$$')&&!before.has(f.name)).length,0);for(const [n,digest]of before)if(n.endsWith('.$$$'))assert.equal(sha(after.read(n)),digest,'preexisting temp preserved');
  const footer=Buffer.from(bytes).lastIndexOf(Buffer.from('BZ01'));assert.ok(footer>=0);const end=bytes[footer+4]|bytes[footer+5]<<8;assert.equal(end,0x100+footer+10);assert.ok(bytes.subarray(end-0x100).every(b=>b===0));if(build.templateAddresses){const L=decodeImage(bytes);row.layout={consoleDelta:L.consoleDelta,transferDelta:L.transferDelta,controlDelta:L.controlDelta,applicationEnd:L.applicationEnd,entry:L.entry};row.controlSelected=L.control;row.transferSelected=L.transfer;row.numericSelected=!!(build.numericAddresses&&m.read(build.numericAddresses.selectionWord));row.mathFlags=build.arithmeticAddresses?m.read(build.arithmeticAddresses.selectionWord):0;row.mathSelected=!!row.mathFlags;row.expressionDepth=build.arithmeticAddresses?m.read(build.arithmeticAddresses.depthWord):0;if(id.startsWith('numeric-')&&row.numericSelected){assert.ok(state.byteCallbackAbiChecks>0);assert.ok(state.byteCallbackBdosClobbers>0,'real BDOS callback clobber qualification');}let runtimeEnd;if(row.mathSelected){row.expressionArtifactProof=verifyGeneratedExpression(bytes,L,JSON.parse(readFileSync(new URL('../test/numeric-binding.json',import.meta.url))),JSON.parse(readFileSync(new URL('../test/arithmetic-binding.json',import.meta.url))),{display:row.numericSelected,mathFlags:row.mathFlags,depth:row.expressionDepth},JSON.parse(readFileSync(new URL('../test/floor-binding.json',import.meta.url))));runtimeEnd=row.expressionArtifactProof.addresses.end;const ar=build.arithmeticAddresses,a=row.expressionArtifactProof.addresses;for(const[name,p]of [['loader',ar.outputLoaderWord],['unary',ar.outputUnaryWord],['core',ar.outputCoreWord],['binary',ar.outputBinaryWord],['division',ar.outputDivisionWord],['overflow',ar.outputOverflowWord],['work',ar.outputWorkWord],['arena',ar.outputArenaWord]])assert.equal(m.read(p)|(m.read(p+1)<<8),a[name],'bound arithmetic layout '+name);}else if(row.numericSelected){row.numericArtifactProof=verifyGeneratedNumeric(bytes,L,JSON.parse(readFileSync(new URL('../test/numeric-binding.json',import.meta.url))));runtimeEnd=row.numericArtifactProof.addresses.end;}else{runtimeEnd=L.numericBase;assert.equal(L.entry,L.control?L.addresses.controlBoot:0x103,'console enters control or the application');}row.selectedRuntimeBytes=runtimeEnd-L.applicationEnd;row.runtimeEnd=runtimeEnd;row.runtimeAddresses=L.addresses;if(selectedRuntime!==undefined)assert.equal(row.selectedRuntimeBytes,selectedRuntime);}
@@ -122,17 +126,21 @@ run({id:'numeric-expr-normal-carry',source:'10 A=1.1754943508222875E-38:A=A*.999
 run({id:'numeric-expr-underflow',source:'10 A=1.1754943508222875E-38:A=A*.9999998807907104:PRINT A\n',expected:' 0 \r\n',expectedNumericBits:{A:0}});
 run({id:'numeric-expr-store-no-display',source:'10 A=1+2:PRINT"OK"\n',expected:'OK\r\n',expectedNumericBits:{A:0x40400000}});
 run({id:'numeric-expr-gosub',source:'10 A=1+2:GOSUB100:PRINT A:END\n100 A=A*3:RETURN\n',expected:' 9 \r\n',expectedNumericBits:{A:0x41100000}});
-run({id:'numeric-expr-string-target',source:'10 A$=1+2\n',expected:'?TYPE MISMATCH ERROR IN 10\r\n',runtimeError:true,expectedVariables:{'A$':''}});
-run({id:'numeric-expr-div-before-type',source:'10 A$=1/0\n',expected:'?DIVISION BY ZERO ERROR IN 10\r\n',runtimeError:true,expectedVariables:{'A$':''}});
-run({id:'numeric-expr-overflow-before-type',source:'10 A$=(1E999)\n',expected:'?OVERFLOW ERROR IN 10\r\n',runtimeError:true,expectedVariables:{'A$':''}});
+run({id:'numeric-expr-string-target',source:'10 A$=1+2\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
+// C64 BASIC reports DIVISION BY ZERO here; the static type mismatch is
+// found first at compile time under BZ-22 (an approved difference).
+run({id:'numeric-expr-type-before-div',source:'10 A$=1/0\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
+run({id:'numeric-expr-overflow-before-type',source:'10 A$=(1E999)\n',compileError:'?OVERFLOW ERROR IN 10'});
 run({id:'numeric-expr-division-prefix',source:'10 PRINT"A";1/0+1\n',expected:'A\r\n?DIVISION BY ZERO ERROR IN 10\r\n',runtimeError:true});
-run({id:'numeric-expr-div-before-syntax',source:'10 PRINT 1/0+\n',expected:'?DIVISION BY ZERO ERROR IN 10\r\n',runtimeError:true});
-run({id:'numeric-expr-syntax-before-div',source:'10 PRINT 1/0<<2\n',expected:'?SYNTAX ERROR IN 10\r\n',runtimeError:true});
-run({id:'numeric-expr-literal-overflow-prefix',source:'10 PRINT (1E999+(\n',expected:'?OVERFLOW ERROR IN 10\r\n',runtimeError:true});
+// C64 BASIC evaluates 1/0 before reaching the bad tail; the syntax error
+// is found first at compile time under BZ-22 (an approved difference).
+run({id:'numeric-expr-syntax-before-div',source:'10 PRINT 1/0+\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'numeric-expr-syntax-before-div',source:'10 PRINT 1/0<<2\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'numeric-expr-literal-overflow-prefix',source:'10 PRINT (1E999+(\n',compileError:'?OVERFLOW ERROR IN 10'});
 run({id:'numeric-expr-binary-overflow',source:'10 A=9:A=3E38+3E38\n',expected:'?OVERFLOW ERROR IN 10\r\n',runtimeError:true,expectedNumericBits:{A:0x41100000}});
-run({id:'numeric-expr-syntax',source:'10 PRINT (1+)\n',expected:'?SYNTAX ERROR IN 10\r\n',runtimeError:true});
-run({id:'numeric-expr-empty-parenthesis',source:'10 PRINT ()\n',expected:'?SYNTAX ERROR IN 10\r\n',runtimeError:true});
-run({id:'numeric-expr-unreachable',source:'10 GOTO30\n20 PRINT (1/0+\n30 PRINT"OK"\n',expected:'OK\r\n'});
+run({id:'numeric-expr-syntax',source:'10 PRINT (1+)\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'numeric-expr-empty-parenthesis',source:'10 PRINT ()\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'numeric-expr-unreachable',source:'10 GOTO30\n20 PRINT (1/0+\n30 PRINT"OK"\n',compileError:'?SYNTAX ERROR IN 20'});
 run({id:'numeric-expr-invalid-load',source:'10 A=1:B=9\n20 PRINT"X";(A+B)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x7f800000}],expected:'X\r\n?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true,expectedNumericBits:{A:0x7f800000,B:0x41100000}});
 run({id:'numeric-expr-subnormal-load',source:'10 A=1:B=9\n20 PRINT(A+B)\n',runtimeNumericMutations:[{line:20,name:'A',bits:1}],expected:' 9 \r\n',expectedNumericBits:{A:1,B:0x41100000}});
 run({id:'numeric-expr-negative-zero-load',source:'10 A=1:B=9\n20 PRINT(A+B)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000000}],expected:' 9 \r\n',expectedNumericBits:{A:0x80000000,B:0x41100000}});
@@ -154,20 +162,20 @@ run({"id":"numeric-expr-func-arithmetic","source":"10 PRINT -ABS(-3)+1\n","expec
 run({"id":"numeric-expr-func-adjacent","source":"10 PRINT ABS(-1)SGN(-2)\n","expected":" 1 -1 \r\n"});
 run({"id":"numeric-expr-func-assignment","source":"10 A=ABS(-3):B=SGN(A-4):PRINT A;B\n","expected":" 3 -1 \r\n"});
 run({"id":"numeric-expr-func-division","source":"10 PRINT ABS(1/0)\n","expected":"?DIVISION BY ZERO ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-func-empty","source":"10 PRINT\"X\";ABS()\n","expected":"X\r\n?SYNTAX ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-func-missing-open","source":"10 PRINT SGN A\n","expected":"?SYNTAX ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-func-missing-close","source":"10 PRINT SGN(1\n","expected":"?SYNTAX ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-func-fault-before-syntax","source":"10 PRINT ABS(1/0+)\n","expected":"?DIVISION BY ZERO ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-func-target-error-order","source":"10 A$=ABS(1/0)\n","expected":"?DIVISION BY ZERO ERROR IN 10\r\n","runtimeError":true});
+run({"id":"numeric-expr-func-empty","source":"10 PRINT\"X\";ABS()\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-func-missing-open","source":"10 PRINT SGN A\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-func-missing-close","source":"10 PRINT SGN(1\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-func-fault-before-syntax","source":"10 PRINT ABS(1/0+)\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-func-target-error-order","source":"10 A$=ABS(1/0)\n",compileError:'?TYPE MISMATCH ERROR IN 10'});
 run({"id":"numeric-expr-func-double-group","source":"10 PRINT ABS((1)+2)\n","expected":" 3 \r\n"});
 run({"id":"numeric-expr-func-literal-adjacent","source":"10 PRINT 1ABS(-2)\n","expected":" 1  2 \r\n"});
 run({"id":"numeric-expr-func-scalar-adjacent","source":"10 A=3:PRINT A ABS(-2)\n","expected":" 3  2 \r\n"});
 run({"id":"numeric-expr-func-group-adjacent","source":"10 PRINT ABS(1)(2)\n","expected":" 1  2 \r\n"});
-run({"id":"numeric-expr-func-extra-close","source":"10 PRINT ABS(1))\n","expected":" 1 \r\n?SYNTAX ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-func-comma","source":"10 PRINT ABS(1,2)\n","expected":"?SYNTAX ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-func-missing-close-div","source":"10 PRINT ABS(1/0\n","expected":"?DIVISION BY ZERO ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-func-missing-close-overflow","source":"10 PRINT ABS(1E999\n","expected":"?OVERFLOW ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-func-unreachable","source":"10 GOTO30\n20 PRINT ABS(\n30 PRINT\"OK\"\n","expected":"OK\r\n"});
+run({"id":"numeric-expr-func-extra-close","source":"10 PRINT ABS(1))\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-func-comma","source":"10 PRINT ABS(1,2)\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-func-missing-close-div","source":"10 PRINT ABS(1/0\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-func-missing-close-overflow","source":"10 PRINT ABS(1E999\n",compileError:'?OVERFLOW ERROR IN 10'});
+run({"id":"numeric-expr-func-unreachable","source":"10 GOTO30\n20 PRINT ABS(\n30 PRINT\"OK\"\n",compileError:'?SYNTAX ERROR IN 20'});
 run({id:'numeric-expr-func-invalid-scalar',source:'10 A=1\n20 PRINT ABS(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x7f800000}],expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true,expectedNumericBits:{A:0x7f800000}});
 run({id:'numeric-expr-func-subnormal-scalar',source:'10 A=1\n20 PRINT SGN(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:1}],expected:' 0 \r\n',expectedNumericBits:{A:1}});
 run({id:'numeric-expr-func-negzero-scalar',source:'10 A=1\n20 PRINT ABS(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000000}],expected:' 0 \r\n',expectedNumericBits:{A:0x80000000}});
@@ -176,7 +184,7 @@ const functionLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+ABS(
 run({id:'numeric-expr-func-writer-clobber',source:functionLong,expected:' 35 \r\n',expectedNumericBits:{A:0x420c0000},requireExpressionClobber:true});
 run({id:'numeric-expr-func-writer-failure',source:functionLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
 run({id:'numeric-expr-func-deep',source:'0?'+ 'ABS('.repeat(50)+'1'+')'.repeat(50)+'\n',expected:' 1 \r\n',expectedEvaluationPeak:1,expectedUnaryCalls:50,requireExpressionClobber:true});
-run({id:'numeric-expr-func-string-target',source:'10 A$=SGN(1)\n',expected:'?TYPE MISMATCH ERROR IN 10\r\n',runtimeError:true,expectedVariables:{'A$':''}});
+run({id:'numeric-expr-func-string-target',source:'10 A$=SGN(1)\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
 run({"id":"numeric-expr-int-floor-negative","source":"10 PRINT INT(-1.2)\n","expected":"-2 \r\n"});
 run({"id":"numeric-expr-int-floor-positive","source":"10 PRINT INT(1.9)\n","expected":" 1 \r\n"});
 run({"id":"numeric-expr-int-zero","source":"10 PRINT INT(0)\n","expected":" 0 \r\n"});
@@ -190,13 +198,13 @@ run({"id":"numeric-expr-int-nested-reverse","source":"10 PRINT ABS(INT(-1.9))\n"
 run({"id":"numeric-expr-int-double","source":"10 PRINT INT(INT(-1.2))\n","expected":"-2 \r\n"});
 run({"id":"numeric-expr-int-assignment","source":"10 A=INT(-1.2):B=INT(A+.5):PRINT A;B\n","expected":"-2 -2 \r\n"});
 run({"id":"numeric-expr-int-adjacent","source":"10 PRINT INT(1.5)ABS(-2)INT(-.1)\n","expected":" 1  2 -1 \r\n"});
-run({"id":"numeric-expr-int-division-before-close","source":"10 PRINT INT(1/0\n","expected":"?DIVISION BY ZERO ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-int-overflow-before-close","source":"10 PRINT INT(1E999\n","expected":"?OVERFLOW ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-int-missing-open","source":"10 PRINT INT 1\n","expected":"?SYNTAX ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-int-missing-close","source":"10 PRINT INT(1\n","expected":"?SYNTAX ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-int-empty","source":"10 PRINT INT()\n","expected":"?SYNTAX ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-int-type-target","source":"10 A$=INT(1.2)\n","expected":"?TYPE MISMATCH ERROR IN 10\r\n","runtimeError":true});
-run({"id":"numeric-expr-int-unreachable","source":"10 GOTO30\n20 PRINT INT(\n30 PRINT\"OK\"\n","expected":"OK\r\n"});
+run({"id":"numeric-expr-int-division-before-close","source":"10 PRINT INT(1/0\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-int-overflow-before-close","source":"10 PRINT INT(1E999\n",compileError:'?OVERFLOW ERROR IN 10'});
+run({"id":"numeric-expr-int-missing-open","source":"10 PRINT INT 1\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-int-missing-close","source":"10 PRINT INT(1\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-int-empty","source":"10 PRINT INT()\n",compileError:'?SYNTAX ERROR IN 10'});
+run({"id":"numeric-expr-int-type-target","source":"10 A$=INT(1.2)\n",compileError:'?TYPE MISMATCH ERROR IN 10'});
+run({"id":"numeric-expr-int-unreachable","source":"10 GOTO30\n20 PRINT INT(\n30 PRINT\"OK\"\n",compileError:'?SYNTAX ERROR IN 20'});
 run({id:'numeric-expr-int-normal-min-negative',source:'10 PRINT INT(-1.1754943508222875E-38)\n',expected:'-1 \r\n'});
 run({id:'numeric-expr-int-max-positive',source:'10 PRINT INT(3.4028234663852886E38)\n',expected:' 3.402823E+38 \r\n'});
 run({id:'numeric-expr-int-max-negative',source:'10 PRINT INT(-3.4028234663852886E38)\n',expected:'-3.402823E+38 \r\n'});
@@ -243,20 +251,20 @@ run({id:'editor-three-record-line',source:'\n'.repeat(127)+'10 PRINT "'+'X'.repe
 run({id:'control-forward',source:'10 GOTO30\n20 PRINT "BAD"\n30 PRINT "FORWARD"\n',expected:'FORWARD\r\n',selectedRuntime:POSTFIX.transfer});
 run({id:'control-backward',source:'10 GOTO30\n20 PRINT "BACK":END\n30 GOTO20\n',expected:'BACK\r\n'});
 run({id:'control-go-to',source:'10 GO TO20\n20 PRINT "SPACED"\n',expected:'SPACED\r\n'});
-run({id:'control-undefined',source:'10 GOTO999\n',expected:"?UNDEF'D STATEMENT ERROR IN 10\r\n",runtimeError:true});
-run({id:'control-no-target-digits',source:'10 GOTO )\n',expected:"?UNDEF'D STATEMENT ERROR IN 10\r\n",runtimeError:true});
-run({id:'control-target-overflow',source:'10 GOTO64000\n',expected:'?SYNTAX ERROR IN 10\r\n',runtimeError:true});
-run({id:'control-large-source-line',source:'63999 GOTO999\n',expected:"?UNDEF'D STATEMENT ERROR IN 63999\r\n",runtimeError:true});
-run({id:'control-unreached-target',source:'10 END:GOTO999\n',expected:''});
-run({id:'control-unreached-target-syntax',source:'10 END:GOTO64000\n',expected:''});
+run({id:'control-undefined',source:'10 GOTO999\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
+run({id:'control-no-target-digits',source:'10 GOTO )\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
+run({id:'control-target-overflow',source:'10 GOTO64000\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'control-large-source-line',source:'63999 GOTO999\n',compileError:"?UNDEF'D STATEMENT ERROR IN 63999"});
+run({id:'control-unreached-target',source:'10 END:GOTO999\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
+run({id:'control-unreached-target-syntax',source:'10 END:GOTO64000\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'control-rem-line-alias',source:'10 GOTO20\n20 REM :PRINT "BAD"\n30 PRINT "DONE"\n',expected:'DONE\r\n'});
 run({id:'control-rem-omits-module',source:'10 REM GOTO999:PRINT "BAD"\n20 PRINT "SAFE"\n',expected:'SAFE\r\n',selectedRuntime:POSTFIX.console});
 run({id:'control-tab-target',source:'10 GOTO\t20\n20 PRINT "TAB OK"\n',expected:'TAB OK\r\n'});
 run({id:'control-tab-go-to',source:'10 GO\tTO20\n20 PRINT "TAB OK"\n',expected:'TAB OK\r\n'});
-run({id:'control-negative-target',source:'10 GOTO-1\n20 END\n',expected:"?UNDEF'D STATEMENT ERROR IN 10\r\n",runtimeError:true});
+run({id:'control-negative-target',source:'10 GOTO-1\n20 END\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
 run({id:'control-tab-line-header',source:'\t1\t0 PRINT\t"PROFILE"\n',expected:'PROFILE\r\n'});
-run({id:'control-error-prefix',source:'10 PRINT "A";:GOTO999\n',expected:"A\r\n?UNDEF'D STATEMENT ERROR IN 10\r\n",runtimeError:true});
-run({id:'control-zero-source-line',source:'0 GOTO999\n',expected:"?UNDEF'D STATEMENT ERROR IN 0\r\n",runtimeError:true});
+run({id:'control-error-prefix',source:'10 PRINT "A";:GOTO999\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
+run({id:'control-zero-source-line',source:'0 GOTO999\n',compileError:"?UNDEF'D STATEMENT ERROR IN 0"});
 // Integration checks exercise token dispatch through native BAZA.COM.
 run({id:'control-token-question',source:'10 ?"QUESTION"\n',expected:'QUESTION\r\n'});
 run({id:'control-token-adjacent',source:'10 PRINT"A":?"B":END\n',expected:'A\r\nB\r\n'});
@@ -272,10 +280,10 @@ run({id:'control-gosub-same-line',source:'10 GOSUB100:PRINT"DONE":END\n100 PRINT
 run({id:'control-gosub-next-line',source:'10 GOSUB100\n20 PRINT"DONE":END\n100 PRINT"SUB":RETURN\n',expected:'SUB\r\nDONE\r\n'});
 run({id:'control-gosub-nested',source:'10 GOSUB100:PRINT"M":END\n100 PRINT"A";:GOSUB200:PRINT"B";:RETURN\n200 PRINT"X";:RETURN\n',expected:'AXBM\r\n'});
 run({id:'control-gosub-backward',source:'0 GOTO100\n10 PRINT"SUB":RETURN\n100 GOSUB10:END\n',expected:'SUB\r\n'});
-run({id:'control-gosub-undefined',source:'10 GOSUB999\n',expected:"?UNDEF'D STATEMENT ERROR IN 10\r\n",runtimeError:true});
-run({id:'control-gosub-overflow',source:'10 GOSUB64000\n',expected:'?SYNTAX ERROR IN 10\r\n',runtimeError:true});
+run({id:'control-gosub-undefined',source:'10 GOSUB999\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
+run({id:'control-gosub-overflow',source:'10 GOSUB64000\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'control-return-empty',source:'63999 RETURN\n',expected:'?RETURN WITHOUT GOSUB ERROR IN 63999\r\n',runtimeError:true});
-run({id:'control-return-syntax-first',source:'10 RETURN )\n',expected:'?SYNTAX ERROR IN 10\r\n',runtimeError:true});
+run({id:'control-return-syntax-first',source:'10 RETURN )\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'control-return-unreached',source:'10 END:RETURN\n',expected:''});
 run({id:'control-gosub-quoted-tail',source:'10 GOSUB100"x:y":PRINT"DONE":END\n100 RETURN\n',expected:'DONE\r\n'});
 run({id:'control-gosub-raw-rem-tail',source:'10 GOSUB100REM:PRINT"BAD"\n100 RETURN\n',failure:'construct not yet implemented'});
@@ -321,23 +329,23 @@ run({id:'numeric-let',source:'10 LET A=2:PRINT A\n',expected:' 2 \r\n',expectedS
 run({id:'numeric-copy',source:'10 ABCD=2:B=AB:PRINT B;AB\n',expected:' 2  2 \r\n',expectedSymbols:2,expectedNumericBits:{AB:0x40000000,B:0x40000000}});
 run({id:'numeric-default-zero',source:'10 PRINT A\n',expected:' 0 \r\n',expectedSymbols:1,expectedNumericBits:{A:0}});
 run({id:'numeric-mixed-kinds',source:'10 A=2:A$="S":PRINT A$;A\n',expected:'S 2 \r\n',expectedSymbols:2,expectedVariables:{'A$':'S'},expectedNumericBits:{A:0x40000000}});
-run({id:'numeric-string-target',source:'10 LET A$=2\n',expected:'?TYPE MISMATCH ERROR IN 10\r\n',runtimeError:true,expectedVariables:{'A$':''}});
-run({id:'numeric-string-source',source:'10 A="S"\n',expected:'?TYPE MISMATCH ERROR IN 10\r\n',runtimeError:true,expectedNumericBits:{A:0}});
-run({id:'numeric-overflow-prefix',source:'10 PRINT"A";1E999\n',expected:'A\r\n?OVERFLOW ERROR IN 10\r\n',runtimeError:true});
-run({id:'numeric-overflow-before-type',source:'10 A$=1E999\n',expected:'?OVERFLOW ERROR IN 10\r\n',runtimeError:true,expectedVariables:{'A$':''}});
-run({id:'numeric-overflow-unreached',source:'10 GOTO30\n20 PRINT 1E999\n30 PRINT"OK"\n',expected:'OK\r\n'});
+run({id:'numeric-string-target',source:'10 LET A$=2\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
+run({id:'numeric-string-source',source:'10 A="S"\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
+run({id:'numeric-overflow-prefix',source:'10 PRINT"A";1E999\n',compileError:'?OVERFLOW ERROR IN 10'});
+run({id:'numeric-overflow-before-type',source:'10 A$=1E999\n',compileError:'?OVERFLOW ERROR IN 10'});
+run({id:'numeric-overflow-unreached',source:'10 GOTO30\n20 PRINT 1E999\n30 PRINT"OK"\n',compileError:'?OVERFLOW ERROR IN 20'});
 run({id:'numeric-control',source:'10 GOSUB100:PRINT A:END\n100 A=2:RETURN\n',expected:' 2 \r\n',expectedNumericBits:{A:0x40000000}});
 run({id:'numeric-ST-default',source:'10 PRINT ST:PRINT ST$\n',expected:' 0 \r\n\r\n',expectedNumericBits:{ST:0},expectedVariables:{'ST$':''}});
-run({id:'numeric-ST-readonly',source:'10 STUFF=1E999\n',expected:'?SYNTAX ERROR IN 10\r\n',runtimeError:true,expectedSymbols:0});
+run({id:'numeric-ST-readonly',source:'10 STUFF=1E999\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'numeric-timer-refusal',source:'10 PRINT TI\n',failure:'UNSUPPORTED PLATFORM FEATURE'});
 
 run({id:'numeric-typed-self-copy',source:'10 AB=2:AB$="S":CD=AB:CD$=AB$:AB=AB:AB$=AB$:PRINT CD$;CD\n',expected:'S 2 \r\n',expectedNumericBits:{AB:0x40000000,CD:0x40000000},expectedVariables:{'AB$':'S','CD$':'S'}});
-run({id:'numeric-name-type-string-source',source:'10 A$="S":B=A$\n',expected:'?TYPE MISMATCH ERROR IN 10\r\n',runtimeError:true,expectedNumericBits:{B:0},expectedVariables:{'A$':'S'}});
-run({id:'numeric-name-type-number-source',source:'10 A=2:B$=A\n',expected:'?TYPE MISMATCH ERROR IN 10\r\n',runtimeError:true,expectedNumericBits:{A:0x40000000},expectedVariables:{'B$':''}});
+run({id:'numeric-name-type-string-source',source:'10 A$="S":B=A$\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
+run({id:'numeric-name-type-number-source',source:'10 A=2:B$=A\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
 run({id:'numeric-nested-control',source:'10 A=1:GOSUB100:PRINT A:END\n100 PRINT A;:A=2:GOSUB200:RETURN\n200 A=3:PRINT A;:RETURN\n',expected:' 1  3  3 \r\n',expectedNumericBits:{A:0x40400000}});
 run({id:'numeric-control-oom',source:'10 GOSUB10\n20 PRINT 1\n',expected:'?OUT OF MEMORY ERROR IN 10\r\n',runtimeError:true,controlExhaustion:true});
 run({id:'numeric-long-leading-zeros',source:'10 PRINT '+'0'.repeat(245)+'1\n',expected:' 1 \r\n'});
-run({id:'numeric-long-overflow',source:'10 PRINT '+'9'.repeat(246)+'\n',expected:'?OVERFLOW ERROR IN 10\r\n',runtimeError:true});
+run({id:'numeric-long-overflow',source:'10 PRINT '+'9'.repeat(246)+'\n',compileError:'?OVERFLOW ERROR IN 10'});
 run({id:'numeric-duplicate-line-refused',source:'10 PRINT 1\n10 REM DELETED\n20 PRINT "OK"\n',failure:'Line numbers must ascend'});
 run({id:'numeric-store-no-display',source:'10 A=2:PRINT"OK"\n',expected:'OK\r\n',expectedNumericBits:{A:0x40000000},selectedRuntime:POSTFIX.console});
 run({id:'numeric-binder-write-failure',source:'10 PRINT 2\n',extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideByteCallback:true},failure:'File I/O failed'});
@@ -347,7 +355,8 @@ run({id:'numeric-unary-string-pending',source:'10 PRINT --"X"\n',failure:'constr
 
 let independentNumericFixtureSha256;if(group==='numeric-review'||group==='all'){const raw=readFileSync(new URL('../test/numeric-integration-review.json',import.meta.url));independentNumericFixtureSha256=sha(raw);for(const c of JSON.parse(raw).rows)run(c);}
 let corpusQualification;
-if(group==='corpus'){const cases=JSON.parse(readFileSync(new URL('../test/cases.json',import.meta.url))),manifest=JSON.parse(readFileSync(new URL('../test/oracles-control.json',import.meta.url)));validateControlOracles(manifest,cases);for(const oracle of manifest.rows){const c=cases.find(c=>c.id===oracle.id);run({id:'corpus:'+c.id,corpusCaseId:c.id,source:c.source,expected:Buffer.from(oracle.target.stdoutHex,'hex').toString('latin1'),runtimeError:oracle.target.exit===1,allowUnimplemented:true});}corpusQualification=validateNativeCorpus({group,pins:h.pins,compilerSha256:sha(compiler),rows},manifest,cases,sha(compiler));}
+if(group==='corpus'){const cases=JSON.parse(readFileSync(new URL('../test/cases.json',import.meta.url))),manifest=JSON.parse(readFileSync(new URL('../test/oracles-control.json',import.meta.url)));validateControlOracles(manifest,cases);for(const oracle of manifest.rows){const c=cases.find(c=>c.id===oracle.id);const historical=Buffer.from(oracle.target.stdoutHex,'hex').toString('latin1');if(STATIC.test(historical)){const row=run({id:'corpus:'+c.id,corpusCaseId:c.id,source:c.source,compileError:historical.slice(0,-2)});if(row)row.compileTimeError=true;}else run({id:'corpus:'+c.id,corpusCaseId:c.id,source:c.source,expected:historical,runtimeError:oracle.target.exit===1,allowUnimplemented:true});}corpusQualification=validateNativeCorpus({group,pins:h.pins,compilerSha256:sha(compiler),rows},manifest,cases,sha(compiler));}
 const forged=structuredClone(first);forged.compiler.entries=0;assert.throws(()=>requireProvenance(forged));const substituted=structuredClone(first);substituted.executedSha256='host-substitute';assert.throws(()=>requireProvenance(substituted));
 assert.ok(["all","core","normalization","control","artifact","arena","arena:0","arena:6","arena:7","control:oom","strings","capacity","corpus","syntax","numeric","numeric-review","numeric-expression","numeric-expression:bounds","numeric-expression:core","numeric-expression:artifact","numeric-expression:functions","numeric-expression:int","core:records","core:other","files:attributes"].includes(group),"known qualification group");
+if(process.env.BZ_COLLECT){writeFileSync(out+'.failures.json',JSON.stringify(collected,null,1));console.log('collected failures',collected.length);process.exit(collected.length?1:0);}
 const report={group,independentNumericFixtureSha256,corpusQualification,kind:'BZ2-minimal-native-BASIC-slice',stackMetric:'minimum SP within the application-owned stack window at any PC,including caller frames through OS entry;OS private stacks excluded;application-only-PC minimum retained separately',pins:h.pins,compilerSha256:sha(compiler),allocation:build.allocation,rows,numericOutputReproducible:!!(numericFirst&&numericRepeat&&numericSmall),deterministicOutput:!!repeat,deterministicOutputChecked:!!repeat,forgedTraceRejected:true,hostSubstitutionRejected:true,scope:group==='corpus'?'40 qualified frozen control/arithmetic fixtures attempted; unimplemented refusals remain blocked. Approved prior-D1 exclusions leave233active inventory cases. Other inventory cases unattempted; full language gates remain open.':'Implemented native BASIC subset regression, not full language acceptance. Write/close status overrides occur after real BDOS returns; rename uses a deliberately missing source FCB and real BDOS failure. Actual disk/directory-full cases are separately labelled. Editor source normalization is integrated; full language/runtime/capacity gates remain open.'};writeFileSync(out,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({corpusQualification,cases:rows.length,nativeCompilations:rows.filter(r=>!r.failureExpected&&!r.blockedUnimplemented).length,forgedTraceRejected:true,hostSubstitutionRejected:true,allocation:build.allocation}));

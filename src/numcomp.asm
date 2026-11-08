@@ -250,7 +250,7 @@ NPRINT:
   cp 2           ; not a numeric literal
   jp z,NPNAME
   or a           ; establish test/borrow
-  jp nz,NOVFLOW
+  jp nz,OVERR
   call XPHASOP
   jp nz,EXPRPNT
   push hl        ; exact source boundary
@@ -375,10 +375,6 @@ NGLBYTES:
 ; of native code, reached only on fault.
 ; Main regs/flags scratch; no heap.
 
-NGENERR:
-  ld a,$21       ; LD HL,immediate line
-  ld de,(NUMBER)
-
 ; HL text/B count, A line-load opcode,
 ; DE its operand. Both entry forms emit
 ; eleven code bytes plus text. Main
@@ -452,31 +448,6 @@ NERRLOOP:
   inc hl
   djnz NERRLOOP
   ret
-
-; Literal overflow stops evaluation at
-; this point. Retain earlier effects;
-; compile later physical lines normally.
-; Does not return to source expression.
-
-NOVFLOW:
-  ld hl,NOVMSG
-  ld b,NOVLEN
-  call NGENERR
-  jp SCAN        ; runtime cannot resume
-
-; Emit TYPE MISMATCH after a completed
-; simple RHS, preserving source HL for
-; continued compiler scans. No runtime
-; storage mutation precedes this fault.
-
-NTYPE:
-  push hl        ; save source or
-                 ; alternate
-  ld hl,NTYMSG
-  ld b,NTYLEN
-  call NGENERR
-  pop hl         ; restore saved HL
-  jp NEXTSTMT
 
 ; Store canonical NLVALUE at TARGCELL.
 ; Twelve bytes of immediate word stores.

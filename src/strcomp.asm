@@ -45,7 +45,7 @@ QLEND:
 
 TRYLET:
   call NAMEKEY   ; canonical name/kind
-  jp c,DEFSYNT
+  jp c,SYNERR
   ld (TARGTYPE),a
   ld a,(hl)      ; arrays dispatch
                  ; before
@@ -55,7 +55,7 @@ TRYLET:
   ld a,(TARGTYPE)
   call NISST     ; read-only float
                  ; status
-  jp z,DEFSYNT
+  jp z,SYNERR
   ld a,(hl)
   cp $B2         ; tokenized equals
   jp nz,SLICE
@@ -74,14 +74,14 @@ TRYLET:
   cp 2
   jr z,VASSNAME
   or a           ; kind/status boundary
-  jp nz,NOVFLOW
+  jp nz,OVERR
   call XPHASOP   ; preserve full
                  ; precedence
   jp nz,EXPRLET
   call VBOUND    ; complete simple RHS
   ld a,(TARGTYPE)
   or a           ; kind/status boundary
-  jp nz,NTYPE
+  jp nz,TYPERR
   call NGENVAL   ; canonical f32 stores
   jp NEXTSTMT    ; continue compiler
                  ; scan
@@ -112,7 +112,7 @@ VANOFUNC:
   ld a,(TARGTYPE)
   cp c           ; both simple values
                  ; now
-  jp nz,NTYPE
+  jp nz,TYPERR
   or a           ; kind/status boundary
   jr z,VASSNUM
   call GENCOPY   ; immutable descriptor
@@ -130,7 +130,7 @@ VASSLIT:
   call VBOUND    ; complete simple RHS
   ld a,(TARGTYPE)
   cp 2
-  jp nz,NTYPE
+  jp nz,TYPERR
   push hl        ; preserve source
                  ; cursor
   call GENSTORE

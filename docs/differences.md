@@ -1,0 +1,41 @@
+# Differences from C64 BASIC V2
+
+Baza compiles the C64 BASIC V2 language, and a program's output is judged
+against the pinned reference interpreter. These are the differences the
+owner has approved, with the Origo P7 decision for each. A difference not
+listed here is a defect.
+
+## D1: errors found while compiling (BZ-22 item 2)
+
+An error that does not depend on run-time data is reported by the compiler
+as `?NAME ERROR IN n`, and no program is produced:
+
+- SYNTAX, for any malformed statement or expression;
+- UNDEF'D STATEMENT, for a `GOTO` or `GOSUB` to a line that does not exist;
+- TYPE MISMATCH, between a string and a numeric operand or target;
+- OVERFLOW, for a numeric literal too large for f32.
+
+The interpreter finds these only when it executes the line, so three
+things differ. Output the program would have printed before reaching the
+error does not appear. A line the program never executes still stops
+compilation. When a line holds a run-time error before a static one, the
+static error is reported: `PRINT 1/0+` gives SYNTAX and `A$=1/0` gives
+TYPE MISMATCH, where the interpreter gives DIVISION BY ZERO. The list of
+errors in this class is Provisional under BZ-26 until the owner confirms it.
+
+## D2: source compiled as written (BZ-22 item 3)
+
+Line numbers must ascend in the source file. A repeated or out-of-order
+line is an error, not an edit, and a line holding only a number is a
+syntax error.
+
+## D3: numbers (BZ-12, BZ-14)
+
+Numbers are finite f32 values with 24 significant bits, printed to seven
+significant digits. [numeric-contract.md](numeric-contract.md) gives the
+exact rules.
+
+## D4: platform (BZ-4, BZ-14)
+
+Graphics, sound and Commodore device behaviour are not provided. Console
+input and output use TEC-OS services.

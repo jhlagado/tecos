@@ -2,61 +2,61 @@
   {
     "id": "syntax-end",
     "source": "10 END )\n",
-    "expected": "?SYNTAX ERROR IN 10\r\n",
-    "runtimeError": true
+    "compileError": "?SYNTAX ERROR IN 10",
+    "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
   },
   {
     "id": "syntax-end-prefix",
     "source": "10 PRINT\"A\";:END ):PRINT\"BAD\"\n",
-    "expected": "A\r\n?SYNTAX ERROR IN 10\r\n",
-    "runtimeError": true
+    "compileError": "?SYNTAX ERROR IN 10",
+    "historicalOutput": "A\r\n?SYNTAX ERROR IN 10\r\n"
   },
   {
     "id": "syntax-end-unreached",
     "source": "10 GOTO30\n20 END )\n30 PRINT\"OK\"\n",
-    "expected": "OK\r\n",
-    "runtimeError": false
+    "compileError": "?SYNTAX ERROR IN 20",
+    "historicalOutput": "OK\r\n"
   },
   {
     "id": "syntax-let-bad",
     "source": "10 LET )\n",
-    "expected": "?SYNTAX ERROR IN 10\r\n",
-    "runtimeError": true
+    "compileError": "?SYNTAX ERROR IN 10",
+    "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
   },
   {
     "id": "syntax-let-prefix",
     "source": "10 PRINT\"A\";:LET )\n",
-    "expected": "A\r\n?SYNTAX ERROR IN 10\r\n",
-    "runtimeError": true
+    "compileError": "?SYNTAX ERROR IN 10",
+    "historicalOutput": "A\r\n?SYNTAX ERROR IN 10\r\n"
   },
   {
     "id": "syntax-print-bad",
     "source": "10 PRINT )\n",
-    "expected": "?SYNTAX ERROR IN 10\r\n",
-    "runtimeError": true
+    "compileError": "?SYNTAX ERROR IN 10",
+    "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
   },
   {
     "id": "syntax-print-prefix",
     "source": "10 PRINT\"A\"; )\n",
-    "expected": "A\r\n?SYNTAX ERROR IN 10\r\n",
-    "runtimeError": true
+    "compileError": "?SYNTAX ERROR IN 10",
+    "historicalOutput": "A\r\n?SYNTAX ERROR IN 10\r\n"
   },
   {
     "id": "syntax-print-adjacent",
     "source": "10 PRINT\"A\")\n",
-    "expected": "A\r\n?SYNTAX ERROR IN 10\r\n",
-    "runtimeError": true
+    "compileError": "?SYNTAX ERROR IN 10",
+    "historicalOutput": "A\r\n?SYNTAX ERROR IN 10\r\n"
   },
   {
     "id": "syntax-let-missing",
     "source": "10 LET\n",
-    "expected": "?SYNTAX ERROR IN 10\r\n",
-    "runtimeError": true
+    "compileError": "?SYNTAX ERROR IN 10",
+    "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
   },
   {
     "id": "syntax-end-colon",
     "source": "10 END ):PRINT\"BAD\"\n",
-    "expected": "?SYNTAX ERROR IN 10\r\n",
-    "runtimeError": true
+    "compileError": "?SYNTAX ERROR IN 10",
+    "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
   }
 ]

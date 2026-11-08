@@ -129,7 +129,7 @@ STKEY:
                  ; cannot start a stmt
   jr c,STEND
   cp $B7         ; operators/functions
-  jp c,DEFSYNT
+  jp c,SYNERR
 
 STEND:
   cp $80         ; END
@@ -138,7 +138,7 @@ STEND:
   or a           ; END at line end
   jr z,GENSTOP
   cp ':'         ; boundary after END
-  jp nz,DEFSYNT
+  jp nz,SYNERR
 
 ; END transfers directly to runtime
 ; exit; later emitted code is
@@ -169,7 +169,7 @@ PRINT:
   cp ':'         ; end of this PRINT
   jr z,NEWLINE
   cp ')'         ; invalid primary
-  jp z,DEFSYNT
+  jp z,SYNERR
   cp 34          ; literal or variable
   jp nz,NPRINT
   call QLIT
@@ -206,7 +206,7 @@ PRINTSEP:
 
 PRBOUND:
   cp ')'         ; keep printed prefix
-  jp z,DEFSYNT
+  jp z,SYNERR
   or a
   jr z,NEWLINE
   cp ':'         ; PRINT ends at colon

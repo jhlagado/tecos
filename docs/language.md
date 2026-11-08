@@ -32,7 +32,7 @@ Array dimensions are inclusive, start at 0; implicit first access allocates uppe
 
 ## Statements
 
-LET is optional. Assignment resolves target/subscripts then evaluates RHS in historical order; numeric/string mismatches trap. GOTO/GO TO and GOSUB use the historical decimal line-target scanner, not a general expression evaluator. Missing initial target digits denote line0 (for example GOTO ) searches0 and raises UNDEF'D STATEMENT if it is absent); retain source/code4.s:linget parsing and deferred target errors. Missing targets use deferred UNDEF'D STATEMENT trap thunks, reached only if the transfer is executed. Unreachable BASIC syntax faults likewise become runtime SYNTAX thunks; see dynamic-semantics.md. IF ... THEN statement-list or line, and historical IF ... GOTO line; false skips the ENTIRE remainder of physical line, including colons. No ELSE. GOSUB saves following statement, RETURN discards FOR frames above its nearest GOSUB; without one RETURN WITHOUT GOSUB.
+LET is optional. Assignment resolves target/subscripts then evaluates RHS in historical order; numeric/string mismatches trap. GOTO/GO TO and GOSUB use the historical decimal line-target scanner, not a general expression evaluator. Missing initial target digits denote line0 (for example GOTO ) searches0 and reports UNDEF'D STATEMENT if it is absent), following source/code4.s:linget parsing. A missing target line is reported by the compiler (BZ-22). IF ... THEN statement-list or line, and historical IF ... GOTO line; false skips the ENTIRE remainder of physical line, including colons. No ELSE. GOSUB saves following statement, RETURN discards FOR frames above its nearest GOSUB; without one RETURN WITHOUT GOSUB.
 
 FOR control variables and DEF FN formal parameters must be unsuffixed floating scalar names, never %, $, or array elements (code3.s:for, code13.s:def, code11.s:ptrgt1). FOR assigns start, evaluates limit and optional STEP (default 1) once, records the control variable identity, limit, step and statement continuation. Execute body at least once, including start already past limit; NEXT increments then tests sign-sensitive limit. STEP 0 is allowed. NEXT alone selects innermost FOR; NEXT list processes left to right. Named NEXT searches active FORs within current GOSUB scope, discarding intervening FORs; absent frame is NEXT WITHOUT FOR. Re-entering FOR with same variable replaces the prior matching frame per historical stack walk. ON selector GOTO/GOSUB uses historical byte conversion, 1-based; 0 or beyond list falls through, outside byte range traps. END, fall-through and STOP terminate with cleanup (STOP emits BREAK IN line); no interactive continuation.
 
@@ -50,14 +50,24 @@ File/device behaviour is an unresolved owner decision between prior broad reject
 
 ## Errors and observable order
 
-Compile-time: invocation/source-format errors, source I/O, selected unsupported-profile constructs, capacity/image bounds. Historical BASIC syntax/undefined-target faults are runtime thunks, not unconditional rejection of unreachable code. DEF FN definition existence is runtime, not a compile-time unreachable-code assumption. Runtime: SYNTAX, UNDEF'D STATEMENT, NEXT WITHOUT FOR, RETURN WITHOUT GOSUB, OUT OF DATA, ILLEGAL QUANTITY, OVERFLOW, OUT OF MEMORY, BAD SUBSCRIPT, REDIM'D ARRAY, DIVISION BY ZERO, TYPE MISMATCH, STRING TOO LONG, FORMULA TOO COMPLEX, UNDEF'D FUNCTION and input/file errors if mapping is later approved. Emit `?NAME ERROR IN n\r\n`, STOP `BREAK IN n\r\n`; no READY prompt. Trap at operation, retain effects already completed, stop remaining statement list, close owned files if any, restore DMA and warm boot. Never optimise away a possible exception or reorder INPUT, READ, RND, memory access, FN or writes.
+Origo P7 BZ-22 moves every error that does not depend on run-time data to
+compile time. The compiler reports SYNTAX, UNDEF'D STATEMENT for a missing
+`GOTO` or `GOSUB` line, TYPE MISMATCH between a string and a numeric
+operand or target, and OVERFLOW for a literal too large for f32, as
+`?NAME ERROR IN n` with the line number, and publishes no program. This
+applies to unreachable lines too. Invocation, source format, source I/O,
+library and capacity errors are also reported by the compiler. The list is
+recorded in [differences.md](differences.md).
 
-TEC-OS return code BDOS 108: propose 0 success, 1 diagnostic failure; this is an extension to CP/M 2.2, so output text and file state remain the portable observation. Pure CP/M fallback must not assume 108 exists without platform detection.
-
-Console width proposal: logical line width is fixed at 80 bytes, independent of terminal hardware width; POS resets after explicit newline or after the 80th emitted byte, with an emitted CRLF. Comma advances to columns 10,20,...,70, or emits CRLF from column >=70. TAB converts/range checks 0..255, emits max(0,target-currentColumn) spaces, each processed through the same width rule; SPC likewise. This is a terminal mapping exception to historical hardware-dependent linlen, explicitly subject to approval. A byte 0 in a string is emitted as byte 0 and counts as a logical column byte; terminal visual effects are outside the byte contract.
-
-Companion investigations: numerics.md compares historical f40/f32/f64; dynamic-semantics.md specifies runtime observations/trap strategy; source-and-device-alternatives.md prices source normalisation and channel support. Where these identify an unresolved owner choice, the earlier profile is a proposal rather than an implementation mandate.
-
+Errors that depend on data stay at run time: NEXT WITHOUT FOR, RETURN
+WITHOUT GOSUB, OUT OF DATA, ILLEGAL QUANTITY, arithmetic OVERFLOW, OUT OF
+MEMORY, BAD SUBSCRIPT, REDIM'D ARRAY, DIVISION BY ZERO, STRING TOO LONG,
+FORMULA TOO COMPLEX, UNDEF'D FUNCTION and input or file errors. A program
+prints `?NAME ERROR IN n\r\n` and STOP prints `BREAK IN n\r\n`, with no
+READY prompt. A run-time error stops at the operation that raised it,
+keeps the effects already completed, closes owned files, restores the DMA
+and warm boots. Possible exceptions are never optimised away, and INPUT,
+READ, RND, memory access, FN and writes are never reordered.
 ## Proposed console line acquisition (explicit target mapping)
 
 For deterministic255-byte INPUT and GET semantics use CP/M function6 polling (E=FFh), not function10's differently bounded/editing/echo behavior. GET polls once without echo; INPUT waits until CR or LF, echoes ordinary accepted bytes through the runtime output primitive, and emits exactly CRLF for either terminator. BS/DEL remove one buffered byte and echo BS-space-BS if nonempty; ^C terminates via cleanup; other unsupported controls are ignored. At255bytes, refuse another data byte with BEL and continue accepting editing/terminator, never overflow. This is a terminal-input mapping exception, not C64 screen-editor emulation. The255-byte input buffer is part of console/module work state and must be explicitly allocated in addition to numeric400-byte scratch while converting saved fields. Add256bytes (255data+length) to the dynamic budget. Printable input echo participates in logical-column tracking; newline resets it.

@@ -157,9 +157,9 @@ EXPRPNT:
   call XPRUN     ; compile numeric
                  ; expression
   cp 4
-  jp z,NOVFLOW   ; literal overflow wins
+  jp z,OVERR     ; literal overflow wins
   cp 1
-  jp z,DEFSYNT   ; emit deferred syntax
+  jp z,SYNERR    ; emit deferred syntax
   cp 3
   jp z,CAPACITY  ; bounded parser
                  ; failure
@@ -188,9 +188,9 @@ EXPRLET:
   call XPRUN     ; compile numeric
                  ; expression
   cp 4
-  jp z,NOVFLOW   ; literal overflow wins
+  jp z,OVERR     ; literal overflow wins
   cp 1
-  jp z,DEFSYNT   ; emit deferred syntax
+  jp z,SYNERR    ; emit deferred syntax
   cp 3
   jp z,CAPACITY  ; bounded parser
                  ; failure
@@ -208,7 +208,7 @@ EXPRLET:
 
   ld a,(TARGTYPE)
   or a
-  jp nz,NTYPE    ; evaluated numeric
+  jp nz,TYPERR   ; evaluated numeric
                  ; value
   push hl        ; save source or
                  ; alternate

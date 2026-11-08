@@ -37,8 +37,9 @@ XFER:
   jr GENXFER
 
 ; Lower GO with HL after its token.
-; Require the historical TO token next,
-; or defer SYNTAX. Main registers
+; Require the historical TO token
+; next; anything else is a syntax
+; error. Main registers
 ; change; original tail is discarded.
 
 TRYGO:
@@ -55,12 +56,13 @@ TRYGO:
   jr GENXFER
 
 BADGO:
-  ld de,$FFFF    ; deferred SYNTAX
-  jr GENXFER
+  jp SYNERR      ; GO without TO
 
 ; Resolve decimal prefix at HL through
 ; line table; return native target DE.
-; Zero means undefined, FFFFh syntax.
+; A missing line is UNDEF'D STATEMENT
+; and a bad number SYNTAX, both at
+; compile time.
 ; Missing first digits select line0.
 ; Source suffix is opaque/tokenized.
 ; Main registers change; no allocation.
@@ -80,12 +82,17 @@ DESTZERO:
 
 DESTLOOK:
   call LLOOKUP   ; absent returns zero
+  jr nc,DESTOK
+  ld a,(PASS)
+  cp 2           ; pass2 sees every line
+  jp z,UNDERR    ; no such line
+
+DESTOK:
   ex de,hl       ; native address result
   ret
 
 DESTBAD:
-  ld de,$FFFF    ; target syntax fault
-  ret
+  jp SYNERR      ; malformed target
 
 ; The saved source pointer is below all
 ; temporary compiler helper frames. The
@@ -156,11 +163,7 @@ TRYRET:
   jr z,RETGOOD
   cp ':'         ; next stmt boundary
   jr z,RETGOOD
-  xor a          ; syntax before stack
-  ld (GSFLAG),a  ; GOTO/GOSUB mode
-  push hl        ; common transfer path
-  ld de,$FFFF
-  jr GENXFER
+  jp SYNERR      ; text after RETURN
 
 RETGOOD:
   ld a,$CD       ; CALL RETURN helper
@@ -202,20 +205,3 @@ TAILQUOT:
   xor 1          ; enter/leave quotation
   ld b,a
   jr TAILNEXT
-
-; Emit a deferred SYNTAX fault at the
-; active source context. Enter by JP,
-; with HL at malformed statement text.
-; Preserve emitted prefix effects. The
-; fatal tail drops this physical line.
-; No compiler helper frame may be live.
-; Main registers change; no allocation.
-
-DEFSYNT:
-  ld a,1         ; shared error helper
-  ld (MODGO),a   ; select error module
-  xor a          ; no GOSUB frame
-  ld (GSFLAG),a
-  push hl        ; common transfer path
-  ld de,$FFFF    ; deferred SYNTAX code
-  jp GENXFER     ; fatal tail drops line

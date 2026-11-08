@@ -48,7 +48,10 @@
     "ERROR",
     "FINISH",
     "REPORTMP",
-    "TIMEERR"
+    "TIMEERR",
+    "SYNERR",
+    "CERROR",
+    "PRDEC"
   ],
   "src/data.asm": [],
   "src/runtime/console.asm": [
@@ -89,8 +92,7 @@
     "TRYGO",
     "GETDEST",
     "TRYRET",
-    "TAILCOL",
-    "DEFSYNT"
+    "TAILCOL"
   ],
   "src/runtime/control.asm": [
     "CTINIT",
@@ -299,9 +301,6 @@
     "NPRINTC",
     "NGENDISP",
     "NGENLIT",
-    "NGENERR",
-    "NOVFLOW",
-    "NTYPE",
     "NGENVAL",
     "NCOPYVAL",
     "NISST",

@@ -242,3 +242,125 @@ FINISH:
   ld c,108       ; TEC-OS return code
   call 5
   jp 0
+
+; Report a BASIC error found while
+; compiling (BZ-22): the C64 error text
+; and the line number, then the usual
+; cleanup, so no program is published.
+; Syntax, missing static targets, static
+; type mismatches and oversized literals
+; are found here; errors that depend on
+; data stay at run time.
+
+SYNERR:
+  ld hl,CSYNMSG  ; ?SYNTAX ERROR IN
+  ld b,CSYNLEN
+  jr CERROR
+
+UNDERR:
+  ld hl,CUNDMSG  ; ?UNDEF'D STATEMENT
+  ld b,CUNDLEN
+  jr CERROR
+
+TYPERR:
+  ld hl,NTYMSG   ; ?TYPE MISMATCH
+  ld b,NTYLEN
+  jr CERROR
+
+OVERR:
+  ld hl,NOVMSG   ; ?OVERFLOW
+  ld b,NOVLEN
+
+; Print B text bytes from HL, then the
+; line number and a newline through
+; ERROR, which never returns.
+
+CERROR:
+  push bc        ; bytes left
+  push hl        ; text cursor
+  ld e,(hl)      ; next text byte
+  ld c,2         ; console output
+  call 5
+  pop hl
+  pop bc
+  inc hl
+  djnz CERROR    ; whole error text
+
+; Then the line being compiled.
+
+  ld hl,(NUMBER)
+  call PRDEC     ; decimal line
+
+; A source error leaves nothing worth
+; recovering, so this run's temporary,
+; claimed before pass2, is closed and
+; erased. A failed erase keeps OWNED so
+; that ERROR names the file.
+
+  ld a,(OWNED)
+  or a           ; temporary claimed?
+  jr z,CERRDONE
+  ld de,OUTFCB
+  ld c,16        ; close it first
+  call 5
+  xor a
+  ld (OUTOPEN),a
+  ld de,OUTFCB
+  ld c,19        ; erase this run's file
+  call 5
+  inc a          ; FFh is failure
+  jr z,CERRDONE
+  xor a
+  ld (OWNED),a   ; nothing to report
+
+CERRDONE:
+  ld de,ENDMSG   ; newline
+  jp ERROR
+
+; Print HL, at most 65535, in decimal
+; without leading zeros. Main registers
+; change; BDOS may change the others.
+
+PRDEC:
+  ld b,0         ; no digit printed yet
+  ld de,10000
+  call PRDIG     ; ten thousands
+  ld de,1000
+  call PRDIG     ; thousands
+  ld de,100
+  call PRDIG     ; hundreds
+  ld de,10
+  call PRDIG     ; tens
+  ld a,l         ; units remain
+  add a,'0'      ; units always print
+  jr PRCHAR
+
+PRDIG:
+  ld a,'0'-1     ; count subtractions
+
+PRDLOOP:
+  inc a
+  or a           ; clear borrow
+  sbc hl,de
+  jr nc,PRDLOOP  ; digit not complete
+  add hl,de      ; undo the extra one
+  cp '0'         ; a zero digit?
+  jr nz,PRDOUT
+  ld c,a         ; keep the digit
+  ld a,b
+  or a           ; leading zero?
+  ld a,c
+  ret z          ; skip it
+
+PRDOUT:
+  ld b,1         ; later zeros print
+
+PRCHAR:
+  push hl        ; remaining value
+  push bc        ; value and flag
+  ld e,a         ; character to print
+  ld c,2         ; console output
+  call 5
+  pop bc
+  pop hl         ; caller state
+  ret

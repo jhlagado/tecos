@@ -30,6 +30,11 @@ SRCWARN:  DB    "Secondary: source close failed",13,10,"$"
 OUTWARN:  DB    "Secondary: temporary close failed",13,10,"$"
 ENDMSG:   DB    13,10,"$"
 
+CSYNMSG:  DB    "?SYNTAX ERROR IN "
+CSYNLEN   EQU   $-CSYNMSG
+CUNDMSG:  DB    "?UNDEF'D STATEMENT"
+          DB    " ERROR IN "
+CUNDLEN   EQU   $-CUNDMSG
 NIQMSG:   DB    "?ILLEGAL QUANTITY ERROR IN "
 NIQEND:
 NIQLEN    EQU   NIQEND-NIQMSG
