@@ -141,6 +141,7 @@ NEXTPASS:
 %include "EDITOR.ASM"
 %include "LINES.ASM"
 %include "TRANSFER.ASM"
+%include "IFLOW.ASM"
 %include "NAMES.ASM"
 %include "SYMBOLS.ASM"
 %include "BINDING.ASM"

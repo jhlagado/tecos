@@ -137,6 +137,8 @@ RTDELTA:  DW    0
 GODELTA:  DW    0
 CTDELTA:  DW    0
 RTENTW:   DW    0
+APPXIT:   DW    0
+ONCONT:   DW    0
 NBASE:    DW    0
 NEND:     DW    0
 NNEW:     DW    0

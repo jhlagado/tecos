@@ -392,5 +392,13 @@
     "LIBGET",
     "LIBBYTE",
     "LIBMISS"
+  ],
+  "src/iflow.asm": [
+    "TRYIF",
+    "NEXTLINE",
+    "TRYON",
+    "ONCOUNT",
+    "ONNEXT",
+    "ONDEST"
   ]
 }

@@ -97,11 +97,14 @@ MLCMP:
 
 MLLOGIC:
   ld a,(MODMATH)
-  and 32         ; AND, OR or NOT used?
+  and 96         ; any 16-bit conversion
   jr z,MLSLOTS
   ld (NOUTI16),hl
   ld de,I6_LEN
   call MADD      ; checked layout extent
+  ld a,(MODMATH)
+  and 32         ; AND, OR or NOT used?
+  jr z,MLSLOTS   ; plain conversions
   ld (NOUTLOG),hl
   ld de,LG_LEN
   call MADD      ; checked layout extent
@@ -326,7 +329,7 @@ MPCMP:
 
 MPLOGIC:
   ld a,(MODMATH)
-  and 32         ; AND, OR or NOT used?
+  and 96         ; any 16-bit conversion
   jr z,MPZERO
   call MDI16     ; conversion delta
   ld (NDELTAS),hl
@@ -339,6 +342,9 @@ MPLOGIC:
   ld hl,RL_I6    ; conversion module
   ld iy,NDELTAS
   call LIBCOPY
+  ld a,(MODMATH)
+  and 32         ; AND, OR or NOT used?
+  jr z,MPZERO    ; conversions only
   ld hl,(NOUTLOG)
   ld de,CB_LOG
   call MDIFF     ; logic self delta

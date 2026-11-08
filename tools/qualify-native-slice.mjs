@@ -260,6 +260,31 @@ run({id:'editor-raw-over-64KiB',maxCycles:1000000000,source:Array.from({length:1
 run({id:'editor-ascending-2048',maxCycles:1000000000,source:Array.from({length:2048},(_,i)=>`${i} END\n`).join(''),expected:''});
 run({id:'editor-ascending-1000-goto',maxCycles:1000000000,source:'0 GOTO 999\n'+Array.from({length:998},(_,i)=>`${i+1} PRINT "BAD"\n`).join('')+'999 PRINT "LAST":GOTO 1000\n1000 END\n',expected:'LAST\r\n'});
 run({id:'editor-three-record-line',source:'\n'.repeat(127)+'10 PRINT "'+'X'.repeat(244)+'"\n',expected:('X'.repeat(80)+'\r\n').repeat(3)+'XXXX\r\n'});
+// BZ5 IF: a false condition skips the rest of the physical line.
+run({id:'control-if-then-line',source:'10 IF 1 THEN 30\n20 PRINT "BAD"\n30 PRINT "OK"\n',expected:'OK\r\n'});
+run({id:'control-if-false-skips-line',source:'10 IF 0 THEN PRINT "BAD":PRINT "BAD2"\n20 PRINT "OK"\n',expected:'OK\r\n'});
+run({id:'control-if-true-statements',source:'10 A=2:IF A>1 THEN PRINT "BIG":PRINT "MORE"\n20 END\n',expected:'BIG\r\nMORE\r\n'});
+run({id:'control-if-goto',source:'10 IF 2>1 GOTO 30\n20 PRINT "BAD"\n30 PRINT "OK"\n',expected:'OK\r\n'});
+run({id:'control-if-last-line-false',source:'10 PRINT "A"\n20 IF 0 THEN PRINT "B"\n',expected:'A\r\n'});
+run({id:'control-if-nested',source:'10 IF 1 THEN IF 0 THEN PRINT "X"\n20 PRINT "Y"\n',expected:'Y\r\n'});
+run({id:'control-if-loop',source:'10 I=0\n20 I=I+1\n30 IF I<5 THEN 20\n40 PRINT I\n',expected:' 5 \r\n'});
+run({id:'control-if-negative-zero',source:'10 A=-0:IF A THEN PRINT "BAD"\n20 PRINT "OK"\n',expected:'OK\r\n'});
+run({id:'control-if-gosub',source:'10 IF 1 THEN GOSUB 100:PRINT "BACK"\n20 END\n100 PRINT "SUB":RETURN\n',expected:'SUB\r\nBACK\r\n'});
+run({id:'control-if-missing-then',source:'10 IF 1 PRINT "X"\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'control-if-undefined-target',source:'10 IF 1 THEN 99\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
+// BZ5 ON: the floored value selects a line; 0 or past the list falls
+// through; outside 0..255 is ILLEGAL QUANTITY.
+run({id:'control-on-goto-select',source:'10 ON 2 GOTO 30,40,50\n20 PRINT "NONE":END\n30 PRINT "ONE":END\n40 PRINT "TWO":END\n50 PRINT "THREE"\n',expected:'TWO\r\n'});
+run({id:'control-on-goto-zero',source:'10 ON 0 GOTO 30\n20 PRINT "FELL":END\n30 PRINT "BAD"\n',expected:'FELL\r\n'});
+run({id:'control-on-goto-past',source:'10 ON 4 GOTO 30,30\n20 PRINT "FELL":END\n30 PRINT "BAD"\n',expected:'FELL\r\n'});
+run({id:'control-on-goto-floor',source:'10 A=2.9:ON A GOTO 30,40\n30 PRINT "ONE":END\n40 PRINT "TWO"\n',expected:'TWO\r\n'});
+run({id:'control-on-goto-negative',source:'10 ON -1 GOTO 30\n30 END\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'control-on-goto-256',source:'10 ON 256 GOTO 30\n30 END\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'control-on-gosub-select',source:'10 A=1\n20 ON A GOSUB 100,200:PRINT "BACK";A\n30 A=A+1:IF A<3 THEN 20\n40 END\n100 PRINT "ONE":RETURN\n200 PRINT "TWO":RETURN\n',expected:'ONE\r\nBACK 1 \r\nTWO\r\nBACK 2 \r\n'});
+run({id:'control-on-gosub-fall',source:'10 ON 3 GOSUB 100:PRINT "FELL"\n20 END\n100 PRINT "BAD":RETURN\n',expected:'FELL\r\n'});
+run({id:'control-on-undefined',source:'10 ON 1 GOTO 30,99\n30 END\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
+run({id:'control-on-missing-keyword',source:'10 ON 1 PRINT\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'control-on-bad-list',source:'10 ON 1 GOTO 30,,40\n30 END\n40 END\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'control-forward',source:'10 GOTO30\n20 PRINT "BAD"\n30 PRINT "FORWARD"\n',expected:'FORWARD\r\n',selectedRuntime:POSTFIX.transfer});
 run({id:'control-backward',source:'10 GOTO30\n20 PRINT "BACK":END\n30 GOTO20\n',expected:'BACK\r\n'});
 run({id:'control-go-to',source:'10 GO TO20\n20 PRINT "SPACED"\n',expected:'SPACED\r\n'});

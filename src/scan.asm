@@ -114,6 +114,10 @@ STKEY:
   jp z,TRYLET
   cp $89         ; GOTO
   jp z,TRYGOTO
+  cp $8B         ; IF
+  jp z,TRYIF
+  cp $91         ; ON
+  jp z,TRYON
   cp $8D         ; GOSUB
   jp z,TRYGSUB
   cp $8E         ; RETURN

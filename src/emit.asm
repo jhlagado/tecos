@@ -283,6 +283,12 @@ WORDOUT:
 ; compiler.
 
 ENDIMAGE:
+
+; A false IF on the last line jumps to
+; the exit JP below.
+
+  ld hl,(POS)
+  ld (APPXIT),hl
   ld a,$C3       ; end before runtime
   call EMIT
   ld de,RT_EXIT
