@@ -1,0 +1,26 @@
+{
+  "kind": "TDB_CURRENT_NATIVE01_NATIVE_ALLOCATION",
+  "runtimeAuthority": false,
+  "offerSha256": "5d9f87af213d8d18ae2ac306a9cd54baffa2d1991ba135fb96d68d10062f71ae",
+  "launcherSha256": "76e9dfbaa1342074cba3b2c48b6268b931cf219b05141c6b483bc944ddfc5be2",
+  "sourceBasisCommit": "3d4930303bfa6364ee9aed90240bd8332dd6154f",
+  "packetCommit": null,
+  "runtimePreflightSha256": null,
+  "budget": {
+    "wholeSeconds": 120,
+    "launcherAlarmSeconds": 118,
+    "timeoutSeconds": 112,
+    "killAfterSeconds": 1,
+    "sampledMB": 600,
+    "nodeHeapMB": 64,
+    "waitSeconds": 0,
+    "jobs": 1,
+    "wholeMiB": 600,
+    "normalActorBound": 5,
+    "finalIoReserveMiB": 8,
+    "standingHeapMaximumMB": 450
+  },
+  "preparationAccepted": false,
+  "preparationReceiptSha256": null,
+  "preparationAcceptanceCommit": null
+}

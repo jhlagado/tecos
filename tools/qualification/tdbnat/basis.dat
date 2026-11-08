@@ -1,0 +1,49 @@
+{
+  "kind": "TDB_CURRENT_NATIVE01_SOURCE_BASIS",
+  "runtimeAuthority": false,
+  "sourceAllocation": "Origo92019fce studies/p5-tdb/reviews/tdb-current-native01-source-allocation.md",
+  "method": "Accepted paired before source/artifacts plus equivalent current four-call API adapter. No automatic fallback or old result rewrite.",
+  "records": [
+    {
+      "path": "/workspace/scratch/tdb-current-native01-plan/plan.md",
+      "bytes": 11902,
+      "sha256": "b7b0c31fe226d8f4ee618ca20107c8e6ac21424671f98973032ea40722bc50b4"
+    },
+    {
+      "path": "/workspace/scratch/tdb-current-native01-plan/bindings.json",
+      "bytes": 19509,
+      "sha256": "d81effb542f1bbf1674a48605f8a5df0c16bad929f41b68e52ef838ff27954ef"
+    },
+    {
+      "path": "/workspace/scratch/tdb-current-native01-plan-independent-review.md",
+      "bytes": 11279,
+      "sha256": "8c38a43956955ac80255f842693d49eb411b3216ced80a2480a3f3198d0dc8a4"
+    },
+    {
+      "path": "/workspace/scratch/thorium-tdb-pair-independent-review.md",
+      "bytes": 5592,
+      "sha256": "69757e29257ccac21a037de57f50cb488938bf2fcaaf7f87d26846b5fc1c0378"
+    }
+  ],
+  "compilerCommit": "505cee164816845e78f3549ad16a138eeb596f0e",
+  "guardProvenance": {
+    "repository": "jhlagado/origo",
+    "commit": "b7baea901b00fda3f0d26a3796a9f877812c4f43",
+    "gitBlob": "947fb8cc89a1fb9ed31e0d21f291cc23c39552d0",
+    "path": "/workspace/origo/tools/mem-guard.mjs",
+    "sha256": "45e4edaee20eba1b2d8ec67983ed3acc06be31a64eb059e8bc4ad21257871374"
+  },
+  "nodePermissionDecision": "No Node permission model. Ordinary public fsync supported; no effective child-denial claim, permission escape or filesystem sandbox.",
+  "heapDecision": {
+    "effectiveMiB": 64,
+    "standingCeilingMiB": 450,
+    "wholeMiB": 600,
+    "actualFitKnown": false,
+    "automaticSweep": false
+  },
+  "codeOwnership": "Only fresh Thorium tools/qualification/tdbnat. No20TDB/runner/C5/reader/ROM/pin edits.",
+  "nativeOwnerQualified": false,
+  "nativeComplete": false,
+  "DBE53SessionsRun": false,
+  "downstream": "Qualified ROM814+D8 and CUT INC(HL) assertion still required before the later eight-session offer."
+}

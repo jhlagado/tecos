@@ -1,0 +1,99 @@
+{
+  "kind": "TDB_CURRENT_NATIVE01_COMMON_SOURCE_SEAL",
+  "runtimeAuthority": false,
+  "sourceAllocation": "92019fce",
+  "exclusions": [
+    "seal.dat",
+    "prep.dat",
+    "native.dat",
+    "palloc.dat",
+    "nalloc.dat"
+  ],
+  "exclusionReason": "No self or offer/allocation hash cycle. Root publication binds the complete packet.",
+  "members": [
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/basis.dat",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/basis.dat",
+      "bytes": 2141,
+      "mode": "0o644",
+      "sha256": "8b074cbc92219d5ac39bef7e51c8576b094579bd1282bd415dfaf937512d1fa9"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/build.mjs",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/build.mjs",
+      "bytes": 19143,
+      "mode": "0o644",
+      "sha256": "d738948bb9e7c32612354425b98d12ceb28715ed9cecd864ae44788a37a72151"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/comp.dat",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/comp.dat",
+      "bytes": 140902,
+      "mode": "0o644",
+      "sha256": "1146ba121798e8f0256d2a709c7873fb2f6a43f3f523a65a15dd94922d45852d"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/compare.mjs",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/compare.mjs",
+      "bytes": 19776,
+      "mode": "0o644",
+      "sha256": "42cdab588d8fa5c80b910be27acbc209c204004c82aa2cd0a457984ecb9f184c"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/copy.dat",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/copy.dat",
+      "bytes": 249505,
+      "mode": "0o644",
+      "sha256": "7e62c54340385a8bfbc4e1a82017e1e99e05b862390da59b8cb778bef82022d2"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/copy.py",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/copy.py",
+      "bytes": 9313,
+      "mode": "0o644",
+      "sha256": "e6fa803159e1fe79703c18b99b4ec611edf8de28d6d043859610ed2c1218fe02"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/inputs.dat",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/inputs.dat",
+      "bytes": 264402,
+      "mode": "0o644",
+      "sha256": "70018d8220f68aa4412e5cf787a93ec7b678de3402d6ec749b9a253a1cb006ab"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/launch.py",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/launch.py",
+      "bytes": 42785,
+      "mode": "0o644",
+      "sha256": "76e9dfbaa1342074cba3b2c48b6268b931cf219b05141c6b483bc944ddfc5be2"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/preout.py",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/preout.py",
+      "bytes": 29555,
+      "mode": "0o644",
+      "sha256": "537a9c89d708314fe5ff9f393ce48fb84188224ad177a2d604a9c6e7962f5514"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/readme.md",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/readme.md",
+      "bytes": 6799,
+      "mode": "0o644",
+      "sha256": "9ea755e21f9c16a9eb5e0a838774b6fde418885df0eef25d22226dd774df9ec1"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/runtime.dat",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/runtime.dat",
+      "bytes": 426453,
+      "mode": "0o644",
+      "sha256": "ae93d8a82e1d58bcf3ecd789bd15d8cd49fe42fde9ba465c2221ec6deb6c1d9d"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/tdbnat/tail.md",
+      "realpath": "/workspace/thorium/tools/qualification/tdbnat/tail.md",
+      "bytes": 4996,
+      "mode": "0o644",
+      "sha256": "6a930d9e1d9f6a0ea074479cc1e8a110f2e52fcf41926b404d8a41d7bd54c9d0"
+    }
+  ]
+}
