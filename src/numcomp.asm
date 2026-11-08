@@ -269,9 +269,7 @@ NPNAME:
   jp z,EXPRPNT
   cp $A8         ; NOT starts one too
   jp z,EXPRPNT
-  cp $B4         ; unary functions
-  jr c,NPNOFUNC
-  cp $B7
+  call ISFUNC    ; a function?
   jp c,EXPRPNT
 
 NPNOFUNC:

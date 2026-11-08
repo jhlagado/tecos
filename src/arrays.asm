@@ -49,31 +49,42 @@ DIMNEXT:
 ; registers change.
 
 TRYARLET:
-  ld a,(TARGTYPE)
-  cp 2           ; string element
-  jp z,SLICE
   ld a,1         ; address mode
   call ARPARSE   ; emits PUSH address
   call SPACES
   cp $B2         ; tokenized equals
   jp nz,SYNERR
   inc hl         ; past equals
-  call SPACES
-  cp 34          ; string literal
-  jp z,TYPERR
-  call FXPR      ; value to slot 0
+  call FXPRANY   ; value to slot 0
   push hl        ; source cursor
+  ld a,(XPRTYPE)
+  ld c,a         ; value type
+  ld a,(TARGTYPE)
+  cp 2           ; string element?
+  ld a,1
+  jr z,ARLTYPE
+  xor a
+
+ARLTYPE:
+  cp c           ; types agree?
+  jp nz,TYPERR
+  ld b,3         ; descriptor bytes
+  or a
+  jr nz,ARLCOPY
   ld a,(TARGTYPE)
   or a           ; f32 element?
   jr nz,ARLINT
+  ld b,4         ; one f32 value
+
+ARLCOPY:
   ld a,$D1       ; POP DE: element
   call EMIT
   ld a,$21       ; LD HL,slot
   call EMIT
   call WORDOUT
-  ld a,$01       ; LD BC,4
+  ld a,$01       ; LD BC,size
   call EMIT
-  ld a,4         ; one f32 value
+  ld a,b         ; its bytes
   call EMIT
   xor a          ; high byte
   call EMIT
@@ -214,15 +225,18 @@ XPARRAY:
 
 XPARMODE:
   ld (XPAEM),a
-  ld a,(XPARKND)
-  cp 2           ; string array
-  jr nz,XPARNUM
-  ld a,(XPAEM)   ; mode
-  cp 2           ; only DIM for now
-  ld a,2         ; not yet implemented
-  jp nz,XPCBRET
 
 XPARNUM:
+  ld a,(XPARN)
+  ld b,a         ; subscripts
+
+XPARTY:
+  ld a,(XPDEPTH)
+  sub b          ; one subscript
+  call XPTYGET
+  or a           ; a number?
+  jp nz,TYPERR
+  djnz XPARTY
   ld a,1         ; arrays use control
   ld (MODARR),a
   ld (MODCTRL),a
@@ -278,7 +292,14 @@ XPARCALL:
   ld a,(XPAEM)   ; lowering mode
   or a           ; value mode?
   jr nz,XPARNOV
-  call XPPUBL    ; publish the value
+  ld a,(XPARKND)
+  cp 2           ; string elements?
+  ld a,1
+  jr z,XPARPUB
+  xor a          ; numeric elements
+
+XPARPUB:
+  call XPPUBT    ; publish the value
   jr XPAROK
 
 XPARNOV:

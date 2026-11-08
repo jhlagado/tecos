@@ -152,6 +152,15 @@ XPAEM:    DB    0
 XPARN:    DB    0
 XPARKND:  DB    0
 XPARCEL:  DW    0
+MODSTR:   DB    0
+NOUTSTR:  DW    0
+XPRTYPE:  DB    0
+XPLASTI:  DW    0
+STRCELL0: DW    0
+STRCLEN:  DW    0
+VCPHASE:  DB    0
+XPSFS:    DB    0
+XPSFBIT:  DB    0
 NBASE:    DW    0
 NEND:     DW    0
 NNEW:     DW    0
@@ -178,7 +187,7 @@ RECEIPT:
   DW NOUTOV,NOUTMW,NOUTEVL
   DW XPATOM,XPREDUCE
   DB "BINT"
-  DW 0,MODARR,NOUTARR,0
+  DW 0,MODARR,NOUTARR,MODSTR
   DW NOUTFLO
 
 ; The workspace must start above here.

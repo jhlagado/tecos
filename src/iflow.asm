@@ -22,6 +22,9 @@ TRYIF:
   jp z,CAPACITY  ; bounded parser
   or a
   jp nz,SLICE    ; unimplemented form
+  ld a,(XPRTYPE)
+  or a           ; a number?
+  jp nz,TYPERR
   push hl        ; tail after condition
 
 ; Zero has exponent bits zero: bits 6-0
@@ -125,6 +128,9 @@ TRYON:
   jp z,CAPACITY  ; bounded parser
   or a
   jp nz,SLICE    ; unimplemented form
+  ld a,(XPRTYPE)
+  or a           ; a number?
+  jp nz,TYPERR
   push hl        ; tail after selector
   push de        ; slot payload
   ld a,64+8      ; conversions and floor

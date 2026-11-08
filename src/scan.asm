@@ -156,7 +156,7 @@ GENSTOP:
   call EMIT
   ld de,RT_EXIT  ; shared termination
   call RTWORD
-  jr NEXTSTMT
+  jp NEXTSTMT
 
 ; Compile a PRINT list with HL after its
 ; keyword or question mark. Literal text
@@ -179,7 +179,12 @@ PRINT:
   jp z,SYNERR
   cp 34          ; literal or variable
   jp nz,NPRINT
+  ld (XPSOURCE),hl
   call QLIT
+  push hl        ; keep source boundary
+  call XPHASOP   ; an operator follows?
+  pop hl
+  jp nz,EXPRPNT
   push hl        ; keep source boundary
   call GENLIT
   pop hl
@@ -190,9 +195,7 @@ PRINTEND:
   jr z,SEMICOL
   cp '('         ; adjacent grouped item
   jr z,PRINT
-  cp $B4         ; adjacent function
-  jr c,PRNOFUNC
-  cp $B7
+  call ISFUNC    ; adjacent function
   jr c,PRINT
 
 PRNOFUNC:

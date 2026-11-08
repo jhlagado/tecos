@@ -125,11 +125,21 @@ MLFOR:
 ; Arrays follow.
 
 MLARR:
-  ld a,(MODARR)
+  ld a,(MODARR)  ; selection flag
   or a           ; arrays used?
-  jr z,MLSLOTS
+  jr z,MLSTR
   ld (NOUTARR),hl
   ld de,AR_LEN
+  call MADD      ; checked layout extent
+
+; Strings follow.
+
+MLSTR:
+  ld a,(MODSTR)  ; selection flag
+  or a           ; strings used?
+  jr z,MLSLOTS
+  ld (NOUTSTR),hl
+  ld de,SR_LEN
   call MADD      ; checked layout extent
 
 MLSLOTS:
@@ -420,9 +430,9 @@ MPFOR:
 ; and the conversions.
 
 MPARR:
-  ld a,(MODARR)
+  ld a,(MODARR)  ; selection flag
   or a           ; arrays used?
-  jr z,MPZERO
+  jr z,MPSTR
   ld hl,(NOUTARR)
   ld de,CB_ARR
   call MDIFF     ; array self delta
@@ -437,10 +447,56 @@ MPARR:
   ld iy,NDELTAS  ; four classes
   call LIBCOPY
 
+; The string module's classes: itself
+; and the console and transfer.
+
+MPSTR:
+  ld a,(MODSTR)  ; selection flag
+  or a           ; strings used?
+  jr z,MPZERO
+  ld hl,(NOUTSTR)
+  ld de,CB_STR
+  call MDIFF     ; string self delta
+  ld (NDELTAS),hl
+  ld hl,RTDELTA  ; console and transfer
+  ld de,NDELTAS+2
+  ld bc,4        ; in order
+  ldir
+  ld hl,RL_SR    ; string module
+  ld iy,NDELTAS  ; three classes
+  call LIBCOPY
+
 MPZERO:
   call MSLOTLEN
   call NMZERO    ; owned tagged slots
   call XPEMPTY   ; empty root frontier
+  ld a,(MODSTR)  ; selection flag
+  or a           ; strings used?
+  jr z,MPJUMP
+
+; Hand the collector its roots.
+
+  ld a,$21       ; LD HL,string cells
+  call EMIT
+  ld de,(STRCELL0)
+  call WORDOUT
+  ld a,$11       ; LD DE,their bytes
+  call EMIT
+  ld de,(STRCLEN)
+  call WORDOUT
+  ld a,$01       ; LD BC,arena
+  call EMIT
+  ld de,(NOUTEVL)
+  call WORDOUT
+  ld a,$CD       ; CALL ST_INIT
+  call EMIT
+  ld hl,(NOUTSTR)
+  ld de,SR_INIT  ; its offset
+  add hl,de      ; relocated entry
+  ex de,hl
+  call WORDOUT
+
+MPJUMP:
 
 ; The entry runs this initialisation
 ; first, then control's boot if it is

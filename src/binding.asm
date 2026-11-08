@@ -90,6 +90,25 @@ ACELL:
 ; EMIT owns checked output publication.
 
 VCELLS:
+  xor a          ; all but strings
+  call VCSWEEP
+  ld hl,(POS)
+  ld (STRCELL0),hl
+  ld a,1         ; string variables
+  call VCSWEEP
+  ld hl,(POS)
+  ld de,(STRCELL0)
+  or a           ; clear borrow
+  sbc hl,de      ; their bytes
+  ld (STRCLEN),hl
+  ret
+
+; Emit the cells of one phase: A is 1
+; for string variables and 0 for the
+; rest.
+
+VCSWEEP:
+  ld (VCPHASE),a
   ld hl,(SBASE)  ; first sorted symbol
 
 ; stable frozen cursor
@@ -109,6 +128,21 @@ VCLOOP:
 
 ; current symbol row
 
+  ld hl,(CVITER)
+  inc hl
+  inc hl         ; kind field
+  ld a,(hl)
+  inc hl
+  or (hl)        ; namespace field
+  cp 2           ; a string variable?
+  ld a,1
+  jr z,VCPH
+  xor a
+
+VCPH:
+  ld hl,VCPHASE
+  cp (hl)        ; in this phase?
+  jp nz,VCNEXT
   ld hl,(CVITER)
   ld de,4        ; cell address field
   add hl,de      ; address payload field

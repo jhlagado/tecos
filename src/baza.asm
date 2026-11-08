@@ -15,10 +15,11 @@
 ; assembly if the code reaches BSSBASE,
 ; which then moves up.
 
-BSSBASE   EQU   $3000
+BSSBASE   EQU   $3400
 NUMWORK   EQU   BSSBASE
 XPOPS     EQU   NUMWORK+400
-XPEND     EQU   XPOPS+256
+XPTYPES   EQU   XPOPS+256
+XPEND     EQU   XPTYPES+256
 LIBFCB    EQU   XPEND
 SRCFCB    EQU   LIBFCB+36
 FINFCB    EQU   SRCFCB+36
@@ -152,6 +153,7 @@ NEXTPASS:
 %include "MATHOUT.ASM"
 %include "EXPR.ASM"
 %include "EXPRCOMP.ASM"
+%include "STREXPR.ASM"
 %include "LEX.ASM"
 %include "KEYWORDS.INC"
 %include "DATA.ASM"

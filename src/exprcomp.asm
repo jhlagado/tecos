@@ -129,6 +129,11 @@ XPSTART:
 
 XPRREADY:
 
+; slot 0 holds the result and its type
+
+  ld a,(XPTYPES)
+  ld (XPRTYPE),a
+
 ; owned evaluation base
 
   ld hl,(NOUTEVL)
@@ -168,11 +173,35 @@ EXPRPNT:
                  ; expression
   push hl        ; original expression
                  ; tail
+  ld a,(XPRTYPE)
+  or a           ; a string?
+  jr nz,EXPRPST
   call NGENDISP
+
+EXPRPEND:
   call XPEMPTY
   pop hl         ; restore source or
                  ; altHL
   jp PRINTEND
+
+; Print the string in slot DE.
+
+EXPRPST:
+  ld a,$2A       ; LD HL,(slot+1)
+  call EMIT
+  inc de         ; its address field
+  call WORDOUT
+  dec de
+  ld a,$3A       ; LD A,(slot)
+  call EMIT
+  call WORDOUT
+  ld a,$47       ; LD B,A
+  call EMIT
+  ld a,$CD       ; CALL counted print
+  call EMIT
+  ld de,RT_PRINT
+  call RTWORD
+  jr EXPRPEND
 
 ; Enter by JP after target resolution.
 ; Keep target identity across expression
@@ -203,6 +232,32 @@ EXPRLET:
   ld (SRCCELL),de
   call VBOUND    ; complete supported
                  ; RHS
+  ld a,(XPRTYPE)
+  ld c,a         ; value type
+  ld a,(TARGTYPE)
+  cp 2           ; string target?
+  ld a,1
+  jr z,EXLTYPE
+  xor a          ; a number wanted
+
+EXLTYPE:
+  cp c
+  jp nz,TYPERR
+  or a           ; string?
+  jr z,EXLNUM
+  push hl        ; source cursor
+  ld a,$21       ; LD HL,slot
+  call EMIT
+  ld de,(SRCCELL)
+  call WORDOUT   ; the value's slot
+  ld de,(XPTARGET)
+  ld (XPVALADR),de
+  call XPCOPY3   ; LD DE,cell: LDIR
+  call XPEMPTY
+  pop hl
+  jp NEXTSTMT
+
+EXLNUM:
 
 ; resolved target kind
 
@@ -250,6 +305,9 @@ XPATOM:
   ex af,af'      ; switch alternate AF
   push af        ; save alternate AF
   ex af,af'      ; switch alternate AF
+  ld a,(hl)
+  cp 34          ; string literal
+  jp z,XPASTR
   call NLPARSE   ; exact shared decimal
   cp 1
   jp z,XPATOMOV
@@ -297,8 +355,8 @@ XPANAME:
   jr XPACELL
 
 XPANUM:
-  or a
-  jp nz,XPAUNSUP
+  or a           ; f32 scalar?
+  jp nz,XPASVAR
 
 XPACELL:
   call VCELL     ; exact canonical
@@ -351,6 +409,10 @@ XPACELL:
 
 XPAPUB:
   call XPPUBL
+  jr XPATOMOK
+
+XPAPUBT:
+  call XPPUBT    ; publish type A
 
 XPATOMOK:
 
@@ -361,6 +423,63 @@ XPATOMOK:
   ld b,a
   xor a
   jp XPCBRET
+
+; A string literal: store its
+; descriptor in the slot, then publish
+; it as a string.
+
+XPASTR:
+  call QLIT      ; HL after the literal
+  call XPATAIL   ; tail after it
+  ld a,(XPDEPTH)
+  call XPSLOT    ; its slot
+  ld (XPVALADR),de
+  ld (TARGCELL),de
+  call GENSTORE  ; descriptor and bytes
+  ld a,1         ; string type
+  jr XPAPUBT
+
+; A string variable: copy its three-byte
+; descriptor into the slot.
+
+XPASVAR:
+  ld a,2         ; string kind
+  call VCELL     ; its cell
+  ld (SRCCELL),de
+  call XPATAIL   ; tail after the name
+  ld a,(XPDEPTH)
+  call XPSLOT    ; its slot
+  ld (XPVALADR),de
+  ld a,$21       ; LD HL,cell
+  call EMIT
+  ld de,(SRCCELL)
+  call WORDOUT
+  call XPCOPY3   ; LD DE,slot: LDIR
+  ld a,1         ; string type
+  jr XPAPUBT
+
+; Emit LD DE,XPVALADR, LD BC,3 and LDIR.
+; Main registers change.
+
+XPCOPY3:
+  ld a,$11       ; LD DE,slot
+  call EMIT
+  ld de,(XPVALADR)
+  call WORDOUT
+
+; Emit LD BC,3 and LDIR.
+
+XPLDIR3:
+  ld a,$01       ; LD BC,3
+  call EMIT
+  ld a,3         ; one descriptor
+  call EMIT
+  xor a          ; high byte
+  call EMIT
+  ld a,$ED       ; LDIR
+  call EMIT
+  ld a,$B0       ; LDIR second byte
+  jp EMIT
 
 ; An array name: return status 5 with
 ; its cell in XPARCEL and the tail at
@@ -428,6 +547,34 @@ XPREDUCE:
   ex af,af'      ; switch alternate AF
   push af        ; save alternate AF
   ex af,af'      ; switch alternate AF
+  ld a,(XPDEPTH)
+  dec a          ; left or only operand
+  call XPTYGET
+  ld c,a         ; its type
+  ld a,(XPGOP)
+  call XPUNOP    ; unary operator?
+  jr nz,XPRBIN
+  ld a,c
+  or a           ; numbers only
+  jp nz,TYPERR
+  jr XPRDISP
+
+XPRBIN:
+  ld a,(XPDEPTH)
+  call XPTYGET   ; right operand type
+  cp c           ; the same?
+  jp nz,TYPERR
+  or a           ; two numbers?
+  jr z,XPRDISP
+  ld a,(XPGOP)
+  cp $AA         ; + joins strings
+  jp z,XPRCAT
+  cp $E1         ; relations compare
+  jp nc,XPRSCMP
+  jp TYPERR
+
+XPRDISP:
+  ld a,(XPGOP)
   cp $B5         ; INT function token
   jp z,XPRFLOOR
   cp $B4         ; SGN function token
@@ -598,7 +745,97 @@ XPRPAIR:
   call XPRCALL   ; selector and helper
   call XPSETTOP  ; release only RHS root
   xor a
-  jr XPCBRET
+  jp XPCBRET
+
+; Join two strings, or compare them
+; into a number. Both leave the result
+; in the left slot and release the
+; right one.
+
+XPRCAT:
+  xor a          ; no relation mask
+  ld de,SR_CAT
+  jr XPRSTR
+
+XPRSCMP:
+  and 7          ; relation mask
+  ld de,SR_CMP
+
+XPRSTR:
+  ld (XPHSEL),a
+  ld hl,(NOUTSTR)
+  add hl,de      ; relocated entry
+  ld (XPHELP),hl
+  ld a,1         ; strings selected
+  ld (MODSTR),a
+  ld (MODGO),a   ; errors use transfer
+  ld a,(XPDEPTH)
+  call XPSLOT    ; right value
+  ld (XPRIGHT),de
+  ld a,(XPDEPTH)
+  dec a
+  call XPSLOT    ; left value, result
+  ld (XPVALADR),de
+  ld a,$21       ; LD HL,left
+  call EMIT
+  call WORDOUT
+  ld a,$11       ; LD DE,right
+  call EMIT
+  ld de,(XPRIGHT)
+  call WORDOUT
+  call XPRCALL   ; selector and helper
+  ld a,(XPGOP)
+  cp $AA         ; a join stays string
+  ld a,1
+  jr z,XPRSTY
+  xor a          ; a comparison is f32
+
+XPRSTY:
+  call XPTYSET   ; the result's type
+  call XPSETTOP  ; release the right
+  xor a
+  jp XPCBRET
+
+; Return Z when operator A is unary:
+; negation, NOT or SGN, INT and ABS.
+
+XPUNOP:
+  cp $D0         ; negation
+  ret z
+  cp $A8         ; NOT
+  ret z
+  cp $B4         ; before SGN
+  jr c,XPUNO
+  cp $B7         ; after ABS
+  jr nc,XPUNO
+  cp a           ; Z: a function
+  ret
+
+XPUNO:
+  or $FF         ; NZ: binary
+  ret
+
+; Record type A for the slot XPSLOT last
+; named. A survives; HL and DE change.
+
+XPTYSET:
+  ld hl,XPTYPES
+  ld de,(XPLASTI)
+  add hl,de      ; its type byte
+  ld (hl),a
+  ret
+
+; Return in A the type of slot A, 0 for
+; a number and 1 for a string. HL and
+; DE change.
+
+XPTYGET:
+  ld hl,XPTYPES
+  ld e,a
+  ld d,0         ; slot index
+  add hl,de      ; its type byte
+  ld a,(hl)
+  ret
 
 ; NOT converts the top value and keeps
 ; the live depth.
@@ -657,6 +894,7 @@ XPCBRET:
 XPSLOT:
   ld l,a         ; slot index low byte
   ld h,0         ; extend unsigned index
+  ld (XPLASTI),hl
   ld e,l         ; retain unscaled index
   ld d,h         ; retain index high
                  ; byte
@@ -679,7 +917,21 @@ XPSLOT:
 ; Main regs scratch; no runtime GC yet.
 
 XPPUBL:
+  xor a          ; a number
+
+; Publish with type A: tag 1 marks a
+; string for the collector.
+
+XPPUBT:
+  call XPTYSET   ; compile-time type
+  or a
   ld a,175       ; XOR A, numeric tag0
+  jr z,XPPTAG
+  ld a,$3E       ; LD A,1: string tag
+  call EMIT
+  ld a,1
+
+XPPTAG:
   call EMIT
   ld a,$32       ; LD (tag),A
   call EMIT

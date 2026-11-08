@@ -84,8 +84,8 @@
     {
       "id": "numeric-review-unary-on-string",
       "source": "10 PRINT-\"X\"\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "compileError": "?TYPE MISMATCH ERROR IN 10",
+      "historicalOutput": "?TYPE MISMATCH ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-let-unary-chain",
@@ -204,14 +204,14 @@
     {
       "id": "numeric-review-string-minus-is-operator",
       "source": "10 PRINT\"X\"-1\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "compileError": "?TYPE MISMATCH ERROR IN 10",
+      "historicalOutput": "?TYPE MISMATCH ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-string-plus-is-operator",
       "source": "10 PRINT\"X\"+1\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "compileError": "?TYPE MISMATCH ERROR IN 10",
+      "historicalOutput": "?TYPE MISMATCH ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-string-semicolon-unary",
@@ -239,8 +239,7 @@
     {
       "id": "numeric-review-unary-string-plus",
       "source": "10 PRINT+\"X\"\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "expected": "X\r\n"
     },
     {
       "id": "numeric-review-unary-chain-minus-zero",
@@ -250,26 +249,24 @@
     {
       "id": "numeric-review-unary-even-minuses-string",
       "source": "10 PRINT--\"X\"\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "compileError": "?TYPE MISMATCH ERROR IN 10",
+      "historicalOutput": "?TYPE MISMATCH ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-unary-pluses-string",
       "source": "10 PRINT++\"X\"\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "expected": "X\r\n"
     },
     {
       "id": "numeric-review-unary-plus-string-variable",
       "source": "10 A$=\"X\":PRINT+A$\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "expected": "X\r\n"
     },
     {
       "id": "numeric-review-unary-minus-string-variable",
       "source": "10 A$=\"X\":PRINT--A$\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "compileError": "?TYPE MISMATCH ERROR IN 10",
+      "historicalOutput": "?TYPE MISMATCH ERROR IN 10\r\n"
     }
   ]
 }

@@ -159,6 +159,16 @@ FORCALL:
 ; error. Main registers change.
 
 FXPR:
+  call FXPRANY
+  ld a,(XPRTYPE)
+  or a           ; a number?
+  jp nz,TYPERR
+  ret
+
+; As FXPR, of either type, leaving the
+; type in XPRTYPE.
+
+FXPRANY:
   call SPACES
   ld (XPSOURCE),hl
   call XPRUN     ; slot 0 holds it

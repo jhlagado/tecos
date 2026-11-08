@@ -434,5 +434,28 @@
     "ARALLOC",
     "ARSIZEC",
     "ARMUL"
+  ],
+  "src/runtime/strings.asm": [
+    "ST_INIT",
+    "ST_CAT",
+    "ST_LEN",
+    "STBYTEF",
+    "ST_CHR",
+    "ST_SUB",
+    "STCOPY",
+    "ST_CMP",
+    "STALLOC",
+    "STTRY",
+    "ST_GC",
+    "STWALK",
+    "STVISIT",
+    "STMUL",
+    "STFIND",
+    "STREPT"
+  ],
+  "src/strexpr.asm": [
+    "XPSFN",
+    "XPBYTE",
+    "ISFUNC"
   ]
 }

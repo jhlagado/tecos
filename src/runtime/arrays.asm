@@ -36,9 +36,10 @@ AR_GET:
   call AR_ADR    ; HL = the element
   ld de,(ARSLOT)
   ld a,(ARSIZE)
-  cp 4           ; f32 element
-  jp nz,I16F32   ; integer element
-  ld bc,4        ; one f32 value
+  cp 2           ; integer element
+  jp z,I16F32
+  ld c,a
+  ld b,0         ; f32 or descriptor
   ldir
   ret
 

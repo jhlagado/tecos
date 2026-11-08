@@ -70,7 +70,7 @@ TRYLET:
 
   ld (XPSOURCE),hl
   cp 34          ; string literal RHS
-  jr z,VASSLIT
+  jp z,VASSLIT
 
 ; An integer target takes the floored
 ; value of the expression path.
@@ -103,15 +103,17 @@ VASSNAME:
   jp z,EXPRLET
   cp $A8         ; NOT expression
   jp z,EXPRLET
-  cp $B4         ; unary functions
-  jr c,VANOFUNC
-  cp $B7
+  call ISFUNC    ; a function?
   jp c,EXPRLET
 
 VANOFUNC:
   call NAMEKEY   ; scalar RHS only
   jp c,SLICE
   ld (RHSTYPE),a
+  ld a,(hl)
+  cp '('         ; array element
+  jp z,EXPRLET
+  ld a,(RHSTYPE)
   cp 1           ; integers convert
   jp z,EXPRLET
   call VCELL     ; bind scalar source
@@ -139,6 +141,10 @@ VASSNUM:
 
 VASSLIT:
   call QLIT      ; count quoted bytes
+  push hl
+  call XPHASOP   ; an operator follows?
+  pop hl
+  jp nz,EXPRLET
   call VBOUND    ; complete simple RHS
   ld a,(TARGTYPE)
   cp 2
@@ -180,11 +186,7 @@ VPRINT:
   jp z,EXPRPNT
   ld a,(hl)
   cp '('         ; array element
-  jr nz,VPSCAL
-  ld a,(RHSTYPE)
-  cp 2           ; strings wait for BZ7
-  jp z,SLICE
-  jp EXPRPNT
+  jp z,EXPRPNT
 
 VPSCAL:
   ld a,(RHSTYPE)

@@ -45,6 +45,10 @@ XPLOOP:
   jr c,XPNOFUN
   cp $B7         ; SGN..ABS only
   jr c,XPFUNC
+  cp $C3         ; LEN to MID$
+  jr c,XPNOFUN
+  cp $CB         ; after MID$
+  jp c,XPSFUNC
 
 XPNOFUN:
   cp '('
@@ -292,6 +296,8 @@ XPCLOSED:
   jp c,XPLOOP
   cp $F0         ; an array's bracket
   jp z,XPARRCL
+  cp $F1         ; a function's
+  jp z,XPFNCL
   cp $B4         ; first unary function
   jp c,XPLOOP
   cp $B7         ; after unary functions
@@ -365,6 +371,37 @@ XPARROPN:
   xor a          ; bracket barrier
   jp XPPREFIX    ; consumes the bracket
 
+; A string function: push its token, a
+; zero comma count and the marker F1h
+; below the bracket barrier.
+
+XPSFUNC:
+  call XPPUSHC   ; the function
+  xor a
+  call XPPUSHC   ; commas so far
+  ld a,$F1
+  call XPPUSHC   ; function marker
+  call XPTAKE    ; consume the token
+  call XPCHAR    ; allow owned spaces
+  cp '('         ; mandatory arguments
+  jp nz,XPSYNT
+  xor a          ; bracket barrier
+  jp XPPREFIX
+
+; A function's closing bracket: its
+; arguments become one value.
+
+XPFNCL:
+  call XPPOP     ; the marker
+  call XPPOP     ; commas
+  inc a
+  ld (XPARN),a   ; argument count
+  call XPPOP     ; the function
+  call XPSFN     ; native lowering
+  or a
+  jp nz,XPRESULT
+  jp XPARRDN     ; one value remains
+
 ; Push A or end the parse with its
 ; status.
 
@@ -399,7 +436,11 @@ XPCOMMB:
   dec hl
   ld a,(hl)
   cp $F0         ; an array's barrier?
+  jr z,XPCOMMN
+  cp $F1         ; a function's?
   jp nz,XPFINISH
+
+XPCOMMN:
   dec hl
   inc (hl)       ; one more subscript
   call XPTAKE    ; consume the comma
@@ -425,6 +466,8 @@ XPARRCL:
   call XPARRAY   ; native lowering
   or a
   jp nz,XPRESULT
+
+XPARRDN:
   ld a,(XPARN)
   dec a
   ld b,a         ; values consumed
