@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHarness,sha} from './tec-os-harness.mjs';
+import {logicSourceHashes} from './logic-provenance.mjs';
 
 const [root,packet,out]=process.argv.slice(2);
 assert.ok(root&&packet&&out,'usage: prepare-logic-binding.mjs TECOS_ROOT PACKET_OUTPUT test/logic-binding.json');
@@ -32,7 +33,7 @@ function assemble(name,text,base,imports){
 function moved(a,b){assert.equal(a.length,b.length);const w=[];for(let i=0;i<a.length;i++){if(a[i]===b[i])continue;assert.ok(i>0&&b[i]===((a[i]+1)&255)&&a[i-1]===b[i-1],'whole words only at '+i);w.push(i-1);}return w;}
 function exportsOf(text,base,imports,name){
  // Offsets of each public entry, from the assembler's own symbol values.
- const labels=[...text.matchAll(/^([A-Z][A-Z0-9_]*):/gm)].map(m=>m[1]).filter(l=>/^(F32CMP|F32LOG|F32I16|I16F32|FORLIM|FORPUSH|FORNEXT|AR_DIM|AR_GET|AR_ADR|ST_INIT|ST_CAT|ST_CMP|ST_LEN|ST_ASC|ST_CHR|ST_SUB|ST_MAKE|F32DEC|DT_INIT|DT_REST|DT_READ)$/.test(l));
+ const labels=[...text.matchAll(/^([A-Z][A-Z0-9_]*):/gm)].map(m=>m[1]).filter(l=>/^(F32CMP|F32LOG|F32I16|I16F32|FORLIM|FORPUSH|FORNEXT|AR_DIM|AR_GET|AR_ADR|AR_SUB|ST_INIT|ST_CAT|ST_CMP|ST_LEN|ST_ASC|ST_CHR|ST_SUB|ST_MAKE|F32DEC|DT_INIT|DT_REST|DT_READ)$/.test(l));
  const inc=Object.entries(imports).map(([n,v])=>`${n} EQU ${hex(v)}`).join('\n')+'\n';
  const wrapper=`%include "IMPORTS.INC"\n  ORG $0100\n  DS ${hex(base)}-$0100\n%include "MODULE.ASM"\n  DB "BZEX"\n`+labels.map(l=>`  DW ${l}`).join('\n')+'\n';
  const a=h.assemble(wrapper,'LX'+name.toUpperCase(),{'IMPORTS.INC':inc,'MODULE.ASM':text}),at=Buffer.from(a.bytes).indexOf('BZEX');
@@ -74,6 +75,6 @@ const dec=group('dec',decText,[{name:'dec'},{name:'dwork',symbols:{DWORK:canon.d
 const dtText=readFileSync(new URL('../src/runtime/rtdata.asm',import.meta.url),'utf8');
 const dt=group('dt',dtText,[{name:'dt'},{name:'console',symbols:{RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}}]);
 const sources=['f32cmp.asm','f32int.asm','f32log.asm'];
-const manifest={pins:h.pins,sourceHashes:Object.fromEntries(sources.map(n=>['src/runtime/f32/'+n,sha(Buffer.from(f32(n)))])),canonicalBindings:canon,groups:[cmp,i16,log,fornext,arrays,strings,dec,dt],workBytes:4,scope:'Native TAS-derived canonical bytes and fixups for comparison, signed16 conversion and Boolean library modules'};
+const manifest={pins:h.pins,sourceHashes:logicSourceHashes(p=>readFileSync(new URL('../'+p,import.meta.url))),canonicalBindings:canon,groups:[cmp,i16,log,fornext,arrays,strings,dec,dt],workBytes:4,scope:'Native TAS-derived canonical bytes and fixups for comparison, signed16 conversion and Boolean library modules'};
 writeFileSync(out,JSON.stringify(manifest,null,2)+'\n');
 console.log(JSON.stringify(manifest.groups.map(g=>({name:g.name,bytes:g.bytes,fixups:g.fixups.length,exports:g.exports}))));

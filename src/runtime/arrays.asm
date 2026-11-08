@@ -12,10 +12,29 @@
 ; module's error raise and the
 ; conversions.
 
-; Each entry takes HL, the array's cell,
-; DE, the first of B subscript slots,
-; and C, the element size. Slots are 5
-; bytes apart. Main registers change.
+; Each entry but AR_SUB takes HL, the
+; array's cell, DE, the first of B
+; subscript slots, each already a word
+; from AR_SUB, and C, the element size.
+; Slots are 5 bytes apart. Main
+; registers change.
+
+; Floor the subscript in the slot at HL
+; to a word in place, as soon as it is
+; computed and before the next one is.
+; Beyond 32767 is ILLEGAL QUANTITY from
+; F32I16, and so is a negative one.
+
+AR_SUB:
+  ld d,h
+  ld e,l         ; result in place
+  push hl
+  call F32I16    ; floor to a word
+  pop hl
+  inc hl         ; its high byte
+  bit 7,(hl)     ; negative?
+  jp nz,ARIQ
+  ret
 
 ; DIM the array. One already dimensioned
 ; is REDIM'D ARRAY.
@@ -26,7 +45,6 @@ AR_DIM:
   inc hl
   or (hl)        ; dimensioned already?
   jp nz,ARREDIM
-  call ARINDEX   ; subscripts to words
   xor a          ; sizes from subscripts
   jp ARALLOC
 
@@ -51,7 +69,6 @@ AR_GET:
 
 AR_ADR:
   call ARSAVE    ; keep the arguments
-  call ARINDEX   ; subscripts to words
   ld hl,(ARCELL)
   ld a,(hl)      ; block address
   inc hl
@@ -126,33 +143,6 @@ ARSAVE:
   ld (ARN),a
   ld a,c         ; element size
   ld (ARSIZE),a
-  ret
-
-; Floor each subscript slot to a word in
-; place. Beyond 32767 is ILLEGAL
-; QUANTITY from F32I16, and so is a
-; negative subscript.
-
-ARINDEX:
-  ld a,(ARN)
-  ld b,a         ; slots to convert
-
-ARILOOP:
-  dec b          ; next slot down
-  push bc
-  ld c,b
-  call ARSLOTP   ; HL = slot C
-  ld d,h
-  ld e,l         ; result in place
-  push hl
-  call F32I16    ; floor to a word
-  pop hl
-  inc hl         ; its high byte
-  bit 7,(hl)     ; negative?
-  jp nz,ARIQ
-  pop bc
-  inc b          ; undo for DJNZ
-  djnz ARILOOP
   ret
 
 ; HL at the payload of slot C.

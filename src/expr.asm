@@ -435,10 +435,15 @@ XPCOMMB:
   jp z,XPFINISH
   dec hl
   ld a,(hl)
-  cp $F0         ; an array's barrier?
-  jr z,XPCOMMN
   cp $F1         ; a function's?
+  jr z,XPCOMMN
+  cp $F0         ; an array's barrier?
   jp nz,XPFINISH
+  push hl        ; at the marker
+  call XPSUBCV   ; convert subscript
+  pop hl
+  or a
+  jp nz,XPRESULT
 
 XPCOMMN:
   dec hl
@@ -453,6 +458,9 @@ XPCOMMN:
 ; subscripts become one value.
 
 XPARRCL:
+  call XPSUBCV   ; the last subscript
+  or a
+  jp nz,XPRESULT
   call XPPOP     ; the marker
   call XPPOP     ; commas
   inc a

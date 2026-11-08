@@ -136,9 +136,13 @@ ARLDONE:
 ; Parse the array at ARSTART, with HL at
 ; its bracket, in mode A. The source is
 ; cut after the matching bracket so the
-; parser sees the array alone. Return HL
-; after it. Errors end compilation.
-; Main registers change.
+; parser sees the array alone, and put
+; back for every status the parser
+; returns. An error that ends
+; compilation inside the parser leaves
+; it cut; nothing reads the line again.
+; Return HL after it. Main registers
+; change.
 
 ARPARSE:
   ld (XPAMODE),a
@@ -196,6 +200,51 @@ ARQSKIP:
   cp 34          ; closing quote
   jr nz,ARQSKIP
   jr ARSCAN
+
+; Parser callback at each subscript's
+; end: the top value must be a number
+; and is floored to a word in its slot
+; at once, as C64 BASIC does before
+; evaluating the next subscript. Return
+; status A as XPREDUCE does.
+
+XPSUBCV:
+  push ix        ; callback ABI
+  push iy
+  exx
+  push bc        ; alternate bank
+  push de
+  push hl
+  exx
+  ex af,af'
+  push af        ; alternate AF
+  ex af,af'
+  ld a,(XPDEPTH)
+  dec a          ; the subscript
+  push af
+  call XPTYGET
+  or a           ; a number?
+  jp nz,TYPERR
+  ld a,1         ; arrays and transfer
+  ld (MODARR),a
+  ld (MODCTRL),a
+  ld (MODGO),a
+  ld a,64+8      ; the conversions
+  call XPSELECT
+  pop af
+  call XPSLOT    ; DE = its payload
+  ld a,$21       ; LD HL,slot
+  call EMIT
+  call WORDOUT
+  ld a,$CD       ; CALL AR_SUB
+  call EMIT
+  ld hl,(NOUTARR)
+  ld de,AR_SBS
+  add hl,de      ; relocated entry
+  ex de,hl
+  call WORDOUT
+  xor a          ; success
+  jp XPCBRET
 
 ; Parser callback at an array's closing
 ; bracket: XPARN subscripts are the top

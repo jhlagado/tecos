@@ -9,6 +9,7 @@ import {verifyArithmeticMetadata,arithmeticSources} from './arithmetic-binding-f
 import {keywordTable} from './keyword-table.mjs';
 import {verifyNumericMetadata} from './numeric-provenance.mjs';
 import {verifyTemplates,verifyControlTemplate} from './template-provenance.mjs';
+import {verifyLogicSources} from './logic-provenance.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdtempSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -36,6 +37,7 @@ const manifest=f=>JSON.parse(readFileSync(new URL('../test/'+f,import.meta.url))
 const numericManifest=manifest('numeric-binding.json'),arithmeticManifest=manifest('arithmetic-binding.json'),floorManifest=manifest('floor-binding.json');
 verifyNumericMetadata(gen('numfix.inc'),Object.fromEntries(['decwide','fmtstate','f32fmt'].map(n=>['src/runtime/f32/'+n+'.asm',f32src(n+'.asm')])),numericManifest,h.pins);
 verifyArithmeticMetadata(gen('arfix.inc'),Object.fromEntries(arithmeticSources.map(p=>[p,Buffer.from(readFileSync(new URL('../'+p,import.meta.url)))])),arithmeticManifest,h.pins,manifest('f32-source.json'));
+verifyLogicSources(manifest('logic-binding.json'),p=>readFileSync(new URL('../'+p,import.meta.url)));
 verifyFloorMetadata(gen('ifbase.inc'),Object.fromEntries(floorSources.map(p=>[p,Buffer.from(readFileSync(new URL('../'+p,import.meta.url)))])),floorManifest,h.pins);
 
 // The relocation tables must be the ones the current templates give.

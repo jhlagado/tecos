@@ -18,7 +18,8 @@
   ],
   "src/scan.asm": [
     "SCAN",
-    "PRINT"
+    "PRINT",
+    "COMMA"
   ],
   "src/emit.asm": [
     "STARTJP",
@@ -420,14 +421,15 @@
     "TRYDIM",
     "TRYARLET",
     "ARPARSE",
+    "XPSUBCV",
     "XPARRAY"
   ],
   "src/runtime/arrays.asm": [
+    "AR_SUB",
     "AR_DIM",
     "AR_GET",
     "AR_ADR",
     "ARSAVE",
-    "ARINDEX",
     "ARSLOTP",
     "ARSLOTK",
     "ARSIZEK",

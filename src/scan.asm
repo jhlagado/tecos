@@ -177,6 +177,8 @@ PRINT:
   call SPACES
   cp ';'         ; separator may trail
   jr z,SEMICOL
+  cp ','         ; to the next zone
+  jp z,COMMA
   or a
   jr z,NEWLINE
   cp ':'         ; end of this PRINT
@@ -199,6 +201,8 @@ PRINTEND:
   call SPACES
   cp ';'         ; no final newline yet
   jr z,SEMICOL
+  cp ','         ; to the next zone
+  jp z,COMMA
   cp '('         ; adjacent grouped item
   jr z,PRINT
   call ISFUNC    ; adjacent function
@@ -247,11 +251,13 @@ NEWLINE:
 
 SEMICOL:
   inc hl         ; consume the separator
+
+SEMIAFT:
   call SPACES
   or a           ; omit final newline
   jr z,NEXTSTMT
   cp ':'         ; colon ends PRINT
-  jr nz,PRINT
+  jp nz,PRINT
 
 NEXTSTMT:
   call SPACES
@@ -263,3 +269,64 @@ NEXTSTMT:
   jp STATEMEN
 
 %include "SPACE.ASM"
+
+; A comma moves to the next 10-column
+; zone: it prints 10 - (column mod 10)
+; spaces from a run of ten emitted once
+; per program, and like a semicolon it
+; suppresses the final newline. Main
+; registers change.
+
+COMMA:
+  inc hl         ; consume the comma
+  push hl
+  ld hl,(PRSPACE)
+  ld a,h
+  or l           ; spaces emitted yet?
+  jr nz,COMMAZ
+  ld a,$C3       ; JP over ten spaces
+  call EMIT
+  ld hl,(POS)
+  inc hl
+  inc hl         ; after this word
+  ld (PRSPACE),hl
+  ld de,10       ; ten spaces
+  add hl,de
+  ex de,hl       ; DE = after them
+  call WORDOUT
+  ld b,10        ; the spaces
+
+COMMASP:
+  ld a,' '       ; one space
+  call EMIT
+  djnz COMMASP
+
+COMMAZ:
+  ld a,$3A       ; LD A,(column)
+  call EMIT
+  ld de,RT_COL
+  call RTWORD
+  ld a,$D6       ; SUB 10
+  call EMIT
+  ld a,10        ; the zone width
+  call EMIT
+  ld a,$30       ; JR NC,back to SUB
+  call EMIT
+  ld a,$FC       ; four bytes back
+  call EMIT
+  ld a,$ED       ; NEG: spaces wanted
+  call EMIT
+  ld a,$44
+  call EMIT
+  ld a,$47       ; LD B,A
+  call EMIT
+  ld a,$21       ; LD HL,spaces
+  call EMIT
+  ld de,(PRSPACE)
+  call WORDOUT
+  ld a,$CD       ; CALL counted print
+  call EMIT
+  ld de,RT_PRINT
+  call RTWORD
+  pop hl         ; source cursor
+  jp SEMIAFT

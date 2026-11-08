@@ -16,6 +16,7 @@
 STARTJP:
   ld hl,0        ; no DATA yet
   ld (LASTDT),hl
+  ld (PRSPACE),hl
   ld a,$C3       ; JP startup
   call EMIT
   ld de,RTSTART  ; console template

@@ -167,6 +167,7 @@ NOUTDVW:  DW    0
 MODDATA:  DB    0
 NOUTDT:   DW    0
 LASTDT:   DW    0
+PRSPACE:  DW    0
 DTSRC:    DW    0
 DTTEXT:   DW    0
 DTSIZE:   DW    0
