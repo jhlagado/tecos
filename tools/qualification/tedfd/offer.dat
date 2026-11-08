@@ -18,15 +18,15 @@
     {
       "path": "/workspace/thorium/tools/qualification/tedfd/check.mjs",
       "realpath": "/workspace/thorium/tools/qualification/tedfd/check.mjs",
-      "bytes": 24918,
-      "sha256": "0ad1c341c7083460adf20d30ae69629d0732725a10e851a9a76ca4345ddeb7e9",
+      "bytes": 24933,
+      "sha256": "e581992882b4b34aba0ae0cddda2ddcaf384d242cc83f563b9af56a39bf91081",
       "mode": "0o644"
     },
     {
       "path": "/workspace/thorium/tools/qualification/tedfd/cases.dat",
       "realpath": "/workspace/thorium/tools/qualification/tedfd/cases.dat",
       "bytes": 56729,
-      "sha256": "e4a6bc047a025e2dda5bcdf4568a85ff6966a86c4363ffc3d66c137086271cc7",
+      "sha256": "ac3cdebf0cacd42b2882e59aeb0e374b2ea5a31f1020028d68d5d1b2eafa5822",
       "mode": "0o644"
     },
     {
@@ -7347,14 +7347,14 @@
       "path": "/workspace/thorium/tools/qualification/tedfd/cases.dat",
       "realpath": "/workspace/thorium/tools/qualification/tedfd/cases.dat",
       "bytes": 56729,
-      "sha256": "e4a6bc047a025e2dda5bcdf4568a85ff6966a86c4363ffc3d66c137086271cc7",
+      "sha256": "ac3cdebf0cacd42b2882e59aeb0e374b2ea5a31f1020028d68d5d1b2eafa5822",
       "mode": "0o644"
     },
     {
       "path": "/workspace/thorium/tools/qualification/tedfd/check.mjs",
       "realpath": "/workspace/thorium/tools/qualification/tedfd/check.mjs",
-      "bytes": 24918,
-      "sha256": "0ad1c341c7083460adf20d30ae69629d0732725a10e851a9a76ca4345ddeb7e9",
+      "bytes": 24933,
+      "sha256": "e581992882b4b34aba0ae0cddda2ddcaf384d242cc83f563b9af56a39bf91081",
       "mode": "0o644"
     },
     {
@@ -7581,7 +7581,7 @@
     "/workspace/scratch/tfdctl1.alc"
   ],
   "guardName": "p3-tedfd-ctrl01",
-  "normalizedLeaf": "node --permission --allow-fs-read=/workspace/thorium/tools/qualification/tedfd --allow-fs-read=/opt/tool/runtime/dependencies/node/bin/node --allow-fs-read=/workspace/thorium/tools/qualification/tedxr02/collect.mjs --allow-fs-read=/workspace/thorium/tools/qualification/tedxr02/bcap.dat --allow-fs-write=/workspace/scratch/tfdctl1.wrk /workspace/thorium/tools/qualification/tedfd/check.mjs /workspace/thorium/tools/qualification/tedfd/cases.dat /workspace/scratch/tfdctl1.wrk",
+  "normalizedLeaf": "node --permission --allow-fs-read=tedfd --allow-fs-read=node --allow-fs-read=collect.mjs --allow-fs-read=bcap.dat --allow-fs-write=tfdctl1.wrk check.mjs cases.dat tfdctl1.wrk",
   "budget": {
     "wallSeconds": 120,
     "outerAlarmSeconds": 118,
@@ -7648,7 +7648,7 @@
     "runtimeAuthority": false,
     "offerSha256": null,
     "launcherSha256": "bb04c08de201036bbf9152600bcd5b3c82f90eac3b1a135c56a91d79b83f50c4",
-    "casesSha256": "e4a6bc047a025e2dda5bcdf4568a85ff6966a86c4363ffc3d66c137086271cc7",
+    "casesSha256": "ac3cdebf0cacd42b2882e59aeb0e374b2ea5a31f1020028d68d5d1b2eafa5822",
     "packetCommit": null,
     "sourceBasisCommit": "487b8a0234d7a1441f173023810d01a04ceb3f27",
     "originalPreflightSha256": null,
@@ -7681,7 +7681,7 @@
     "allRuntimeLinksAndAbsencesVerified": false,
     "allSourceLiteralProjectionsAndParentsVerified": false,
     "freshNamespacesVerified": false,
-    "casesSha256": "e4a6bc047a025e2dda5bcdf4568a85ff6966a86c4363ffc3d66c137086271cc7",
+    "casesSha256": "ac3cdebf0cacd42b2882e59aeb0e374b2ea5a31f1020028d68d5d1b2eafa5822",
     "collectorSha256": "b2ba488856e3b15e84da0ee1e5bfac5bbaf24ba121b91830548ce01b9318090f",
     "descriptorSha256": "3dd1b93e98f5af64fb89f20c2d0de90829ff59f3a2d7fc6e4a02418ae26a68ba",
     "memberCount": 1036,

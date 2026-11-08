@@ -322,7 +322,8 @@ export function createPublicPositive({ Machine, volumeTools, reference, rom, dea
       missingActualArtifacts: ['loaded1.bin', 'loaded2.bin', 'pre.bin', 'saved.bin', 'quit1.bin', 'reop.bin']
         .filter(name => !attempts.has(name)) }) + '\n'));
     if (hasFailure) capture('failure.dat', () => Buffer.from(JSON.stringify({ state: 'FAILED_HELD_NO_ACCEPTANCE',
-      phase: report.firstFailure?.phase, fullPrimaryErrorRecord: 'case.dat',
+      phase: report.firstFailure?.phase, firstFailure: report.firstFailure,
+      fullPrimaryErrorRecord: 'failure.dat',
       caseComplete: attempts.get('case.dat')?.complete ?? false,
       pendingArtifactName: pendingArtifact?.name ?? null,
       failedArtifactNames: Array.from(failedArtifacts.keys()),

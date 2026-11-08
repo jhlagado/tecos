@@ -34,8 +34,8 @@
     },
     {
       "path": "/workspace/thorium/tools/qualification/tedxr02/public.mjs",
-      "bytes": 26292,
-      "sha256": "1e8916ab3041bcdef1da1cf343cb47e2a3cd1dcfb2cf24afed54b0cd8e13b7b3",
+      "bytes": 26336,
+      "sha256": "9073f1c8725b53fafbc025388dc496e5af17ed6d1296839440a69dfb9fe390d2",
       "mode": "0o644"
     }
   ],
@@ -1036,7 +1036,9 @@
     "caseIsPendingReviewNotAcceptance": true,
     "lateTailFailureGetsSeparateFailureRecordWithoutCaseOverwrite": true,
     "failureSnapshotsMayFailSecondarily": true,
-    "resourceOrOutputExcessHoldsNoRetry": true
+    "resourceOrOutputExcessHoldsNoRetry": true,
+    "separateFailureRecordContainsCompletePrimaryError": true,
+    "completePrimaryErrorRecord": "failure.dat:firstFailure"
   },
   "wholeNormalFormula": "O+4*T+8MiB",
   "wholeMiB": 600,

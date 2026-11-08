@@ -314,7 +314,7 @@ emit(event) {
         case 'U12C01': case 'U12C02': case 'U12C05':
           save('program.com',Buffer.from([65,66,67,68]),true); break;
         case 'U12C03': emitter.emit({sequence:50000,stage:'end'}); break;
-        case 'U12C04': read(INPUT,4); break;
+        case 'U12C04': read(INPUT,4,undefined,true); break;
         case 'U12C06': syncDirectory(OUTPUT); break;
         case 'U12C07': closeOwned(61,false,'read'); break;
         default: throw new Error('TEDFD_UNKNOWN_CASE');
