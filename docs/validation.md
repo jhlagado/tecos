@@ -1,5 +1,14 @@
 # Compact source validation
 
+The current branch also contains an unqualified SAVE repair candidate at
+`6241276`. Its modern source is the exact reviewed projection; the selected
+legacy fixture and ledger are predetermined reference data. The expected
+TED image is11925 bytes/SHA256 `6f0e259b2674fe6092e2ef93c073d94f0e61c8b2089859a990b378247db2aa1f`.
+No new native image or full repair qualification is claimed. The static passes
+below predate that functional patch; its refreshed formatter bindings still
+need their own reviewed check. Existing build/dist outputs are not adopted
+repair artifacts. Main and downstream firmware pins remain unchanged.
+
 The source folders are `tas/src/`, `ted/src/` and `tdb/src/`. The 71 assembly
 and include files use lowercase 8.3 names. `source83.tsv` records their origins
 and current identities, including the renamed demo project descriptor.
