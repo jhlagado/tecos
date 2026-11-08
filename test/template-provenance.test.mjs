@@ -15,7 +15,7 @@ assert.throws(()=>verifyTemplates(core,go+'  db $00\n',consoleSource,gotoSource)
 console.log(JSON.stringify({check:'native-template-provenance',negativeControls:12,result:'pass',nativeExecutions:0}));
 
 const control=read('src/generated/control.inc'),boot=Buffer.from(read('src/runtime/ctrlboot.asm')),library=Buffer.from(read('src/runtime/control.asm'));
-assert.equal(verifyControlTemplate(control,core,go,boot,library).controlBytes,397);
+assert.equal(verifyControlTemplate(control,core,go,boot,library).controlBytes,421);
 assert.throws(()=>verifyControlTemplate(control,core,go,Buffer.concat([boot,Buffer.from(';edit')]),library),/source changed/);
 assert.throws(()=>verifyControlTemplate(control,core,go,boot,Buffer.concat([library,Buffer.from(';edit')])),/source changed/);
 assert.throws(()=>verifyControlTemplate(flip(control),core,go,boot,library),/payload changed|bytes changed/);
