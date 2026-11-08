@@ -3,8 +3,8 @@
 // the optional transfer and control modules, the numeric groups, scalar
 // cells and the footer. Each copied template is checked byte for byte
 // against the compiler's template after its relocation words are adjusted
-// by the module deltas, so a wrong base, a missed fixup or a damaged byte
-// is rejected. The numeric groups are left to their own verifiers.
+// by the module deltas, so a wrong base or a damaged byte is rejected. The
+// tables themselves are checked against the templates by build-native.mjs. The numeric groups are left to their own verifiers.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 

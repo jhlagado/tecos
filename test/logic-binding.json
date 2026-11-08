@@ -1,0 +1,181 @@
+{
+  "pins": {
+    "tecOS": "962853f499f05faf281f6cdff1deca8959f58c2b",
+    "runtime": "3e535de64aad36f6d958d45e4d27c28e33658aac",
+    "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
+    "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
+  },
+  "sourceHashes": {
+    "src/runtime/f32/f32cmp.asm": "261d7bc84424fec25505bad9bb4356f7040dd2dcfcc65e5a462456aa364fe0be",
+    "src/runtime/f32/f32int.asm": "b20576b5ff04ae895b47e6ba5a574e4a9aa962bd4d8a2f9928a889a9e4669d6b",
+    "src/runtime/f32/f32log.asm": "d6066d0f9652e6477c833d0572bd0b9ea30e94ff0169908573e02056c38c0cbc"
+  },
+  "canonicalBindings": {
+    "cmp": 8192,
+    "i16": 9216,
+    "log": 10240,
+    "work": 24832,
+    "loader": 1024,
+    "quantity": 112,
+    "floor": 4096
+  },
+  "groups": [
+    {
+      "name": "cmp",
+      "classes": [
+        "cmp",
+        "loader",
+        "quantity"
+      ],
+      "bytes": 114,
+      "canonicalBytesHex": "3dfe07d270003cd9c5d5e5d9e5f5d5cd0004d9e1cd0004d97ad9aad9e680202a7ad9bad920167bd9bbd920107cd9bcd9200a7dd9bdd920043e0218163e0130023e04cb7a280cee0518083e01cb7a28023e0447f1a011000021000028031180bfc17d02037c02037b02037a02d9e1d1c1d9c9",
+      "sha256": "80af940b1f18eba24d3ac1c49d35acf64a6967dbd77437ce5a911f1560acc123",
+      "fixups": [
+        {
+          "offset": 4,
+          "kind": 2,
+          "class": "quantity"
+        },
+        {
+          "offset": 16,
+          "kind": 1,
+          "class": "loader"
+        },
+        {
+          "offset": 21,
+          "kind": 1,
+          "class": "loader"
+        }
+      ],
+      "exports": {
+        "F32CMP": 0
+      }
+    },
+    {
+      "name": "i16",
+      "classes": [
+        "i16",
+        "floor",
+        "quantity"
+      ],
+      "bytes": 138,
+      "canonicalBytesHex": "d5cd08107ae680477ae67f87cb7b28013cb72833fe8e3813c27000cb78ca70007bb4b5c27000210080181f4f3e96914fcbfbcb3bcb1ccb1d0d20f7cb78280baf956f9f94671803210000d17d12137c12c9d54e2366697ce680472806af956f9f94671100007cb5281a3e96cb7b200629cb133d18f6cbbbcb472802cbfbcb3fb0571803210000c1c36d10",
+      "sha256": "af5d2ac3e74038c60b107ce1ea32646c5f308697be8a9d94cdbbcc7efb8036b4",
+      "fixups": [
+        {
+          "offset": 2,
+          "kind": 1,
+          "class": "floor"
+        },
+        {
+          "offset": 25,
+          "kind": 2,
+          "class": "quantity"
+        },
+        {
+          "offset": 30,
+          "kind": 2,
+          "class": "quantity"
+        },
+        {
+          "offset": 36,
+          "kind": 2,
+          "class": "quantity"
+        },
+        {
+          "offset": 136,
+          "kind": 1,
+          "class": "floor"
+        }
+      ],
+      "exports": {
+        "F32I16": 0,
+        "I16F32": 81
+      }
+    },
+    {
+      "name": "log",
+      "classes": [
+        "log",
+        "i16",
+        "work",
+        "quantity"
+      ],
+      "bytes": 78,
+      "canonicalBytesHex": "fe03d27000e5f5b7282aebd5110261cd0024e1110061cd0024f13d2a0061ed5b026128087db36f7cb26718187da36f7ca2671810110061cd0024f12a00617d2f6f7c2f67220061210061d1c35124",
+      "sha256": "e5b5aba8373c6c12681897b62df539303bcb3b6d381d145ce71dac45827d35dc",
+      "fixups": [
+        {
+          "offset": 3,
+          "kind": 3,
+          "class": "quantity"
+        },
+        {
+          "offset": 13,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 16,
+          "kind": 1,
+          "class": "i16"
+        },
+        {
+          "offset": 20,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 23,
+          "kind": 1,
+          "class": "i16"
+        },
+        {
+          "offset": 28,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 32,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 53,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 56,
+          "kind": 1,
+          "class": "i16"
+        },
+        {
+          "offset": 60,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 69,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 72,
+          "kind": 2,
+          "class": "work"
+        },
+        {
+          "offset": 76,
+          "kind": 1,
+          "class": "i16"
+        }
+      ],
+      "exports": {
+        "F32LOG": 0
+      }
+    }
+  ],
+  "workBytes": 4,
+  "scope": "Native TAS-derived canonical bytes and fixups for comparison, signed16 conversion and Boolean library modules"
+}

@@ -5,8 +5,10 @@ import {boundArithmeticGroup} from './arithmetic-binding-format.mjs';
 // Postfix layout (BZ-25): the groups start at L.numericBase, and the
 // startup step that empties the frontier ends them, entered from the
 // console before control's boot or the application.
-export function verifyGeneratedExpression(bytes,L,numeric,arithmetic,{display,mathFlags,depth},floor){
- assert.equal(typeof display,'boolean');assert.ok([4,5,6,7,12,13,14,15].includes(mathFlags));assert.ok(Number.isInteger(depth)&&depth>=0&&depth<=128);
+// Bind a canonical manifest group to the given class bases.
+export function bindGroup(g,bases,canonical){const out=Buffer.from(g.canonicalBytesHex,'hex');for(const f of g.fixups){assert.ok(Number.isInteger(bases[f.class]),'base for class '+f.class);out.writeUInt16LE((out.readUInt16LE(f.offset)+bases[f.class]-canonical[f.class])&65535,f.offset);}return out;}
+export function verifyGeneratedExpression(bytes,L,numeric,arithmetic,{display,mathFlags,depth},floor,logic){
+ assert.equal(typeof display,'boolean');assert.ok((mathFlags&4)&&!(mathFlags&~63),'expression flags');assert.ok(!(mathFlags&32)||(mathFlags&8),'logic selects floor');assert.ok(Number.isInteger(depth)&&depth>=0&&depth<=128);
  const word=n=>[n&255,n>>8],t={context:L.addresses.context,error:L.addresses.error},a={quantity:L.numericBase};assert.ok(L.transfer,'arithmetic selects transfer');let next=a.quantity;
  const hook=(name,message)=>{a[name]=next;const text=Buffer.from(message,'ascii'),expected=Buffer.from([0x2a,...word(t.context),0x11,...word(next+11),0x06,text.length,0xc3,...word(t.error)]);assert.deepEqual(Buffer.from(bytes.subarray(next-256,next-256+11+text.length)),Buffer.concat([expected,text]),'persisted live-line '+name+' hook');next+=11+text.length;};
  const zeros=(p,n,name)=>assert.deepEqual(Buffer.from(bytes.subarray(p-256,p-256+n)),Buffer.alloc(n),'persisted zero '+name);
@@ -17,10 +19,15 @@ export function verifyGeneratedExpression(bytes,L,numeric,arithmetic,{display,ma
  a.loader=next;next+=34;a.unary=0;if(mathFlags&2){a.unary=next;next+=65;}
  a.core=a.binary=a.work=0;if(mathFlags&1){a.core=next;next+=646;a.binary=next;next+=75;a.work=next;next+=24;}
  if(mathFlags&8){assert.ok(floor);a.floor=next;next+=121;assert.deepEqual(Buffer.from(bytes.subarray(a.floor-256,a.floor-256+121)),boundFloor(floor.group,{floor:a.floor,quantity:a.quantity},floor),'persisted selected floor');}
+ a.cmp=a.i16=a.log=a.logWork=0;
+ if(mathFlags&48)assert.ok(logic,'logic manifest');
+ const lg=n=>logic.groups.find(g=>g.name===n);
+ if(mathFlags&16){a.cmp=next;next+=lg('cmp').bytes;assert.deepEqual(Buffer.from(bytes.subarray(a.cmp-256,a.cmp-256+lg('cmp').bytes)),bindGroup(lg('cmp'),{cmp:a.cmp,loader:a.loader,quantity:a.quantity},logic.canonicalBindings),'persisted comparison');}
+ if(mathFlags&32){a.i16=next;next+=lg('i16').bytes;a.log=next;next+=lg('log').bytes;a.logWork=next;next+=4;assert.deepEqual(Buffer.from(bytes.subarray(a.i16-256,a.i16-256+lg('i16').bytes)),bindGroup(lg('i16'),{i16:a.i16,floor:a.floor,quantity:a.quantity},logic.canonicalBindings),'persisted conversions');assert.deepEqual(Buffer.from(bytes.subarray(a.log-256,a.log-256+lg('log').bytes)),bindGroup(lg('log'),{log:a.log,i16:a.i16,work:a.logWork,quantity:a.quantity},logic.canonicalBindings),'persisted logic');zeros(a.logWork,4,'Boolean work');}
  a.arena=next;next+=5*depth;a.app=next;assert.ok(a.app<=bytes.length+256,'prefix within persisted image');
  const selected=['loader',...(mathFlags&2?['unary']:[]),...(mathFlags&1?['core','binary']:[])];for(const name of selected){const g=arithmetic.groups.find(g=>g.name===name);assert.ok(g);assert.deepEqual(Buffer.from(bytes.subarray(a[name]-256,a[name]-256+g.bytes)),boundArithmeticGroup(g,a,arithmetic),'persisted selected arithmetic '+name);}
  if(mathFlags&1)zeros(a.work,24,'arithmetic scratch');zeros(a.arena,5*depth,'tagged evaluation arena');
  a.user=a.app+6;assert.deepEqual(Buffer.from(bytes.subarray(a.app-256,a.user-256)),Buffer.from([0x21,...word(a.arena),0x22,...word(t.context+8)]),'expression startup initializes empty root frontier');a.end=a.user+3;assert.deepEqual(Buffer.from(bytes.subarray(a.user-256,a.end-256)),Buffer.from([0xc3,...word(L.control?L.addresses.controlBoot:0x103)]),'startup continues to control or the application');
  assert.equal(L.entry,a.app,'console enters the arithmetic startup step');
- return{addresses:a,selectedGroups:[...selected,...(mathFlags&8?['floor']:[])],mathFlags,display,slotCount:depth,moduleCodeAndConstantsBytes:(display?916:0)+selected.reduce((n,name)=>n+arithmetic.groups.find(g=>g.name===name).bytes,0)+(mathFlags&8?121:0),workspaceBytes:(display?128:0)+(mathFlags&1?24:0)+5*depth,compilerPrivateGroupsOmitted:['decimal parser','literal bridge','compiler parser','binder/metadata'],persistedWorkZero:true};
+ return{addresses:a,selectedGroups:[...selected,...(mathFlags&8?['floor']:[]),...(mathFlags&16?['cmp']:[]),...(mathFlags&32?['i16','log']:[])],mathFlags,display,slotCount:depth,moduleCodeAndConstantsBytes:(display?916:0)+selected.reduce((n,name)=>n+arithmetic.groups.find(g=>g.name===name).bytes,0)+(mathFlags&8?121:0)+(mathFlags&16?114:0)+(mathFlags&32?216:0),workspaceBytes:(display?128:0)+(mathFlags&1?24:0)+(mathFlags&32?4:0)+5*depth,compilerPrivateGroupsOmitted:['decimal parser','literal bridge','compiler parser','binder/metadata'],persistedWorkZero:true};
 }

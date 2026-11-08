@@ -39,12 +39,9 @@ NONEMPTY:
   jp c,SLICE
   cp 2           ; blank has no effect
   jp z,SCAN
-  or a           ; bare line number
-  jp z,SLICE
-
-; editor numeric key
-
   ld (NUMBER),de
+  or a           ; bare line number
+  jp z,SYNERR
   ld bc,0        ; IDs restart per line
   ld (STMTID),bc
   push hl        ; keep first body byte

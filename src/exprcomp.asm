@@ -392,6 +392,14 @@ XPREDUCE:
   jr z,XPRNEG
   cp $D0         ; unary negate token
   jr z,XPRNEG
+  cp $E1         ; relation masks E1..E7
+  jp nc,XPRREL
+  cp $A8         ; NOT
+  jp z,XPRNOT
+  cp 175         ; AND token AFh
+  jp z,XPRLOG
+  cp $B0         ; OR
+  jp z,XPRLOG
   cp $AA         ; first binary
                  ; operation
   jp c,XPAUNSUP
@@ -446,7 +454,7 @@ XPREDUCE:
   call WORDOUT
   call XPSETTOP  ; release only RHS root
   xor a
-  jr XPCBRET
+  jp XPCBRET
 
 XPRNEG:
   ld a,2         ; unary dependency
@@ -482,7 +490,7 @@ XPRUNID:
   ld de,(NOUTUNA)
   call WORDOUT
   xor a          ; unchanged live depth
-  jr XPCBRET
+  jp XPCBRET
 
 XPRFLOOR:
   ld a,8         ; floor dependency
@@ -498,7 +506,88 @@ XPRFLOOR:
   ld de,(NOUTFLO)
   call WORDOUT
   xor a          ; unchanged live depth
+  jp XPCBRET
+
+; A relation compares the two top values
+; and leaves -1 or 0 in the left one;
+; AND and OR combine them as signed
+; 16-bit integers. Both release the
+; right value as binary arithmetic does.
+
+XPRREL:
+  ld a,16        ; comparison module
+  call XPSELECT
+  ld a,(XPGOP)
+  and 7          ; relation mask
+  ld hl,(NOUTCMP)
+  jr XPRPAIR
+
+XPRLOG:
+  ld a,32+8      ; logic needs floor
+  call XPSELECT
+  ld a,(XPGOP)
+  cp 175         ; AND selects 1
+  ld a,1
+  jr z,XPRLOGOP
+  inc a          ; OR selects 2
+
+XPRLOGOP:
+  ld hl,(NOUTLOG)
+
+XPRPAIR:
+  ld (XPHELP),hl
+  ld (XPHSEL),a  ; its selector
+  ld a,(XPDEPTH)
+  call XPSLOT    ; right value survives
+  ld (XPRIGHT),de
+  ld a,(XPDEPTH)
+  dec a
+  call XPSLOT    ; left value and result
+  ld (XPVALADR),de
+  ld a,$21       ; LD HL,left/result
+  call EMIT
+  call WORDOUT
+  ld a,$11       ; LD DE,right
+  call EMIT
+  ld de,(XPRIGHT)
+  call WORDOUT
+  call XPRCALL   ; selector and helper
+  call XPSETTOP  ; release only RHS root
+  xor a
   jr XPCBRET
+
+; NOT converts the top value and keeps
+; the live depth.
+
+XPRNOT:
+  ld a,32+8      ; logic needs floor
+  call XPSELECT
+  xor a          ; NOT selects 0
+  ld (XPHSEL),a
+  ld hl,(NOUTLOG)
+  ld (XPHELP),hl
+  ld a,(XPDEPTH)
+  dec a          ; top live value
+  call XPSLOT    ; live payload
+  ld a,$21       ; LD HL,live payload
+  call EMIT
+  call WORDOUT
+  call XPRCALL   ; selector and helper
+  xor a          ; unchanged live depth
+  jr XPCBRET
+
+; Emit LD A,XPHSEL then CALL XPHELP.
+; Main registers change.
+
+XPRCALL:
+  ld a,$3E       ; LD A,selector
+  call EMIT
+  ld a,(XPHSEL)  ; operation selector
+  call EMIT
+  ld a,$CD       ; CALL helper
+  call EMIT
+  ld de,(XPHELP)
+  jp WORDOUT
 
 XPCBRET:
   ex af,af'      ; retain main result A

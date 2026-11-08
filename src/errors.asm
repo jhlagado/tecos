@@ -303,6 +303,8 @@ CERROR:
   ld de,OUTFCB
   ld c,16        ; close it first
   call 5
+  inc a          ; FFh is failure
+  jr z,CERRDONE  ; ERROR reports it
   xor a
   ld (OUTOPEN),a
   ld de,OUTFCB

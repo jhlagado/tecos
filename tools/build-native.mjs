@@ -38,6 +38,11 @@ verifyNumericMetadata(gen('numfix.inc'),Object.fromEntries(['decwide','fmtstate'
 verifyArithmeticMetadata(gen('arfix.inc'),Object.fromEntries(arithmeticSources.map(p=>[p,Buffer.from(readFileSync(new URL('../'+p,import.meta.url)))])),arithmeticManifest,h.pins,manifest('f32-source.json'));
 verifyFloorMetadata(gen('ifbase.inc'),Object.fromEntries(floorSources.map(p=>[p,Buffer.from(readFileSync(new URL('../'+p,import.meta.url)))])),floorManifest,h.pins);
 
+// The relocation tables must be the ones the current templates give.
+const fixupScratch=mkdtempSync(join(tmpdir(),'bazafix-'));
+execFileSync(process.execPath,[new URL('./prepare-template-fixups.mjs',import.meta.url).pathname,root,packet,join(fixupScratch,'rtfix.inc'),join(fixupScratch,'rtfix.json')]);
+assert.equal(readFileSync(join(fixupScratch,'rtfix.inc'),'utf8'),gen('rtfix.inc'),'src/generated/rtfix.inc is current: run tools/prepare-template-fixups.mjs');
+
 // Package the library and require the committed directory to match it.
 const scratch=mkdtempSync(join(tmpdir(),'bazartl-')),freshInc=join(scratch,'rtl.inc');
 execFileSync(process.execPath,[new URL('./build-rtl.mjs',import.meta.url).pathname,libraryOut,freshInc]);

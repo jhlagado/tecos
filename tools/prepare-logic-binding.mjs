@@ -1,0 +1,61 @@
+// Prepare the BZ5 library modules: F32CMP, the signed 16-bit conversions
+// and F32LOG. Native TAS assembles each at its canonical base and again with
+// its own base or one import class moved by 100h; the words that follow are
+// its fixups. The conversions are the F32I16/I16F32 text of f32int.asm,
+// which the floor module already supplies the rest of. The manifest has the
+// same form as the other binding manifests, so build-rtl.mjs packs it.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHarness,sha} from './tec-os-harness.mjs';
+
+const [root,packet,out]=process.argv.slice(2);
+assert.ok(root&&packet&&out,'usage: prepare-logic-binding.mjs TECOS_ROOT PACKET_OUTPUT test/logic-binding.json');
+const h=await createHarness(root,packet);
+const f32=n=>readFileSync(new URL('../src/runtime/f32/'+n,import.meta.url),'utf8');
+const floor=JSON.parse(readFileSync(new URL('../test/floor-binding.json',import.meta.url))),arith=JSON.parse(readFileSync(new URL('../test/arithmetic-binding.json',import.meta.url))),numeric=JSON.parse(readFileSync(new URL('../test/numeric-binding.json',import.meta.url)));
+const hex=v=>'$'+v.toString(16).toUpperCase();
+
+// The conversions, without the floor entry and operations they share.
+const int=f32('f32int.asm'),from=int.indexOf('%include "FLOORENT.ASM"\n'),to=int.indexOf('%include "FLOOROPS.ASM"\n');
+assert.ok(from>=0&&to>from,'f32int.asm layout');
+const i16text=int.slice(from+'%include "FLOORENT.ASM"\n'.length,to);
+
+const canon={cmp:0x2000,i16:0x2400,log:0x2800,work:0x6100,loader:arith.canonicalBindings.loader,quantity:numeric.canonicalBindings.quantity,floor:floor.canonicalBindings.floor};
+const floorExports=floor.group.exports;
+function assemble(name,text,base,imports){
+ const inc=Object.entries(imports).map(([n,v])=>`${n} EQU ${hex(v)}`).join('\n')+'\n';
+ const wrapper=`%include "IMPORTS.INC"\n  ORG $0100\n  DS ${hex(base)}-$0100\n%include "MODULE.ASM"\nMODEND:\n  DB "BZMK"\n`;
+ const a=h.assemble(wrapper,'LM'+name.toUpperCase(),{'IMPORTS.INC':inc,'MODULE.ASM':text});
+ const start=base-0x100,end=Buffer.from(a.bytes).indexOf('BZMK',start);assert.ok(end>start&&a.bytes.slice(0,start).every(x=>x===0));
+ return Buffer.from(a.bytes.slice(start,end));
+}
+function moved(a,b){assert.equal(a.length,b.length);const w=[];for(let i=0;i<a.length;i++){if(a[i]===b[i])continue;assert.ok(i>0&&b[i]===((a[i]+1)&255)&&a[i-1]===b[i-1],'whole words only at '+i);w.push(i-1);}return w;}
+function exportsOf(text,base,imports,name){
+ // Offsets of each public entry, from the assembler's own symbol values.
+ const labels=[...text.matchAll(/^([A-Z][A-Z0-9_]*):/gm)].map(m=>m[1]).filter(l=>/^(F32CMP|F32LOG|F32I16|I16F32)$/.test(l));
+ const inc=Object.entries(imports).map(([n,v])=>`${n} EQU ${hex(v)}`).join('\n')+'\n';
+ const wrapper=`%include "IMPORTS.INC"\n  ORG $0100\n  DS ${hex(base)}-$0100\n%include "MODULE.ASM"\n  DB "BZEX"\n`+labels.map(l=>`  DW ${l}`).join('\n')+'\n';
+ const a=h.assemble(wrapper,'LX'+name.toUpperCase(),{'IMPORTS.INC':inc,'MODULE.ASM':text}),at=Buffer.from(a.bytes).indexOf('BZEX');
+ return Object.fromEntries(labels.map((l,i)=>[l,(a.bytes[at+4+i*2]|a.bytes[at+5+i*2]<<8)-base]));
+}
+function group(name,text,classes){
+ // classes[0] is the module itself; the rest name import classes.
+ const imports={};for(const c of classes.slice(1))Object.assign(imports,c.symbols);
+ const shifted=names=>Object.fromEntries(Object.entries(imports).map(([n,v])=>[n,names.includes(n)?v+0x100:v]));
+ const base=canon[classes[0].name],home=assemble(name,text,base,imports),fixups=[];
+ for(const o of moved(home,assemble(name,text,base+0x100,imports)))fixups.push({offset:o,kind:0,class:classes[0].name});
+ classes.slice(1).forEach((c,k)=>{for(const o of moved(home,assemble(name,text,base,shifted(Object.keys(c.symbols)))))fixups.push({offset:o,kind:k+1,class:c.name});});
+ fixups.sort((a,b)=>a.offset-b.offset);
+ for(let i=1;i<fixups.length;i++)assert.ok(fixups[i].offset>=fixups[i-1].offset+2,'disjoint fixup words in '+name);
+ assert.ok(fixups.length===0||fixups.at(-1).offset+2<=home.length);
+ const again=assemble(name,text,base,imports);assert.deepEqual(again,home,'repeatable native build of '+name);
+ return{name,classes:classes.map(c=>c.name),bytes:home.length,canonicalBytesHex:home.toString('hex'),sha256:sha(home),fixups,exports:exportsOf(text,base,imports,name)};
+}
+const qty={name:'quantity',symbols:{TRAP_IQ:canon.quantity}};
+const cmp=group('cmp',f32('f32cmp.asm'),[{name:'cmp'},{name:'loader',symbols:{F32LOAD:canon.loader+arith.groups.find(g=>g.name==='loader').exports.F32LOAD}},qty]);
+const i16=group('i16',i16text,[{name:'i16'},{name:'floor',symbols:{FLCALC:canon.floor+floorExports.FLCALC,FLSTORE:canon.floor+floorExports.FLSTORE}},qty]);
+const log=group('log',f32('f32log.asm'),[{name:'log'},{name:'i16',symbols:{F32I16:canon.i16+i16.exports.F32I16,I16F32:canon.i16+i16.exports.I16F32}},{name:'work',symbols:{LOGWORK:canon.work}},qty]);
+const sources=['f32cmp.asm','f32int.asm','f32log.asm'];
+const manifest={pins:h.pins,sourceHashes:Object.fromEntries(sources.map(n=>['src/runtime/f32/'+n,sha(Buffer.from(f32(n)))])),canonicalBindings:canon,groups:[cmp,i16,log],workBytes:4,scope:'Native TAS-derived canonical bytes and fixups for comparison, signed16 conversion and Boolean library modules'};
+writeFileSync(out,JSON.stringify(manifest,null,2)+'\n');
+console.log(JSON.stringify(manifest.groups.map(g=>({name:g.name,bytes:g.bytes,fixups:g.fixups.length,exports:g.exports}))));

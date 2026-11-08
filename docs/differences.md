@@ -20,8 +20,11 @@ things differ. Output the program would have printed before reaching the
 error does not appear. A line the program never executes still stops
 compilation. When a line holds a run-time error before a static one, the
 static error is reported: `PRINT 1/0+` gives SYNTAX and `A$=1/0` gives
-TYPE MISMATCH, where the interpreter gives DIVISION BY ZERO. The list of
-errors in this class is Provisional under BZ-26 until the owner confirms it.
+TYPE MISMATCH, where the interpreter gives DIVISION BY ZERO. Only the
+first error found is reported. A missing `GOTO` or `GOSUB` line is found in
+the second pass, after every other static error, so `10 GOTO 999` with
+`20 PRINT (` reports the SYNTAX ERROR IN 20. The list of errors in this
+class is Provisional under BZ-26 until the owner confirms it.
 
 ## D2: source compiled as written (BZ-22 item 3)
 

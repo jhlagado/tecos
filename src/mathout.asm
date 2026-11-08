@@ -13,7 +13,7 @@ MLAYOUT:
 
   ld a,(MODMATH)
   or a           ; no expression prefix
-  jr z,MLDONE
+  jp z,MLDONE
   and 1          ; binary error hooks
   jr z,MLLOAD
 
@@ -78,10 +78,36 @@ MLCORE:
 MLFLOOR:
   ld a,(MODMATH)
   and 8          ; exact floor closure
-  jr z,MLSLOTS
+  jr z,MLCMP
   ld (NOUTFLO),hl
   ld de,IF_LEN   ; no scratch needed
   call MADD      ; checked floor extent
+
+; Comparison, then the 16-bit
+; conversions, Boolean logic and its
+; four work bytes.
+
+MLCMP:
+  ld a,(MODMATH)
+  and 16         ; relations used?
+  jr z,MLLOGIC
+  ld (NOUTCMP),hl
+  ld de,CM_LEN
+  call MADD      ; checked layout extent
+
+MLLOGIC:
+  ld a,(MODMATH)
+  and 32         ; AND, OR or NOT used?
+  jr z,MLSLOTS
+  ld (NOUTI16),hl
+  ld de,I6_LEN
+  call MADD      ; checked layout extent
+  ld (NOUTLOG),hl
+  ld de,LG_LEN
+  call MADD      ; checked layout extent
+  ld (NOUTLW),hl
+  ld de,4        ; Boolean work
+  call MADD      ; checked layout extent
 
 MLSLOTS:
 
@@ -271,7 +297,7 @@ MPCORE:
 MPFLOOR:
   ld a,(MODMATH)
   and 8          ; optional INT source
-  jr z,MPZERO
+  jr z,MPCMP
   ld hl,(NOUTFLO)
   ld de,CB_FLOOR
   call MDIFF     ; floor self delta
@@ -281,6 +307,55 @@ MPFLOOR:
   ld hl,RL_IF    ; floor module
   ld iy,NDELTAS
   call LIBCOPY   ; real checked writer
+
+MPCMP:
+  ld a,(MODMATH)
+  and 16         ; relations used?
+  jr z,MPLOGIC
+  ld hl,(NOUTCMP)
+  ld de,CB_CMP
+  call MDIFF     ; comparison self delta
+  ld (NDELTAS),hl
+  call MDLOAD    ; loader class delta
+  ld (NDELTAS+2),hl
+  call MDQTY     ; quantity class delta
+  ld (NDELTAS+4),hl
+  ld hl,RL_CM    ; comparison module
+  ld iy,NDELTAS
+  call LIBCOPY
+
+MPLOGIC:
+  ld a,(MODMATH)
+  and 32         ; AND, OR or NOT used?
+  jr z,MPZERO
+  call MDI16     ; conversion delta
+  ld (NDELTAS),hl
+  ld hl,(NOUTFLO)
+  ld de,CB_FLOOR
+  call MDIFF     ; floor class delta
+  ld (NDELTAS+2),hl
+  call MDQTY     ; quantity class delta
+  ld (NDELTAS+4),hl
+  ld hl,RL_I6    ; conversion module
+  ld iy,NDELTAS
+  call LIBCOPY
+  ld hl,(NOUTLOG)
+  ld de,CB_LOG
+  call MDIFF     ; logic self delta
+  ld (NDELTAS),hl
+  call MDI16     ; conversion delta
+  ld (NDELTAS+2),hl
+  ld hl,(NOUTLW)
+  ld de,CB_LWORK
+  call MDIFF     ; work class delta
+  ld (NDELTAS+4),hl
+  call MDQTY     ; quantity class delta
+  ld (NDELTAS+6),hl
+  ld hl,RL_LG    ; Boolean module
+  ld iy,NDELTAS
+  call LIBCOPY
+  ld bc,4        ; zeroed Boolean work
+  call NMZERO
 
 MPZERO:
   call MSLOTLEN
@@ -320,6 +395,14 @@ MDCORE:
 
   ld hl,(NOUTCORE)
   ld de,CB_CORE  ; library core base
+  jr MDIFF
+
+; Return the conversion module's delta
+; in HL. Main DE/flags change.
+
+MDI16:
+  ld hl,(NOUTI16)
+  ld de,CB_I16   ; library conversion
   jr MDIFF
 
 ; Return quantity-hook delta in HL.

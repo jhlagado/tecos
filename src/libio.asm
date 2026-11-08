@@ -34,6 +34,14 @@ LIBOPEN:
   ld (LIBPOS),hl
   ld hl,LIBMAGIC
   ld b,7         ; magic, version, ID
+  call LIBCHK
+
+; Source reads reuse SRCBUF, so no
+; library record stays cached.
+
+  ld a,$FF
+  ld (LIBREC),a
+  ret
 
 LIBCHK:
   push bc        ; bytes left
@@ -81,17 +89,11 @@ LIBGET:
   inc hl
   ld d,(hl)      ; module bytes alone
   ld (LIBLEN),de
-  ld a,(PASS)
-  cp 1           ; pass1 counts only
-  jr nz,LIBLOAD
-  ld hl,(POS)    ; counted image end
-  add hl,de      ; image grows by module
-  jp c,CAPACITY  ; refuse address wrap
-  ld (POS),hl
-  scf            ; nothing to stream
-  ret
 
-LIBLOAD:
+; Both passes require room to load it,
+; so a shortage is found before the
+; temporary exists.
+
   ld hl,(SEND)   ; free memory start
   add hl,bc
   jp c,CAPACITY  ; refuse address wrap
@@ -100,6 +102,18 @@ LIBLOAD:
   or a
   sbc hl,de      ; module fits below?
   jp c,CAPACITY
+  ld a,(PASS)
+  cp 1           ; pass1 counts only
+  jr nz,LIBLOAD
+  ld hl,(POS)    ; counted image end
+  ld de,(LIBLEN)
+  add hl,de      ; image grows by module
+  jp c,CAPACITY  ; refuse address wrap
+  ld (POS),hl
+  scf            ; nothing to stream
+  ret
+
+LIBLOAD:
   ld de,(SEND)   ; load destination
 
 LIBLOOP:

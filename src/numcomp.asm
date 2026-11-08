@@ -267,6 +267,8 @@ NPNAME:
   ld a,(hl)      ; owned source byte
   cp '('
   jp z,EXPRPNT
+  cp $A8         ; NOT starts one too
+  jp z,EXPRPNT
   cp $B4         ; unary functions
   jr c,NPNOFUNC
   cp $B7

@@ -93,6 +93,8 @@ VASSNAME:
   ld a,(hl)
   cp '('         ; grouped numeric RHS
   jp z,EXPRLET
+  cp $A8         ; NOT expression
+  jp z,EXPRLET
   cp $B4         ; unary functions
   jr c,VANOFUNC
   cp $B7
