@@ -5,15 +5,25 @@
 
 SAVCODST:
 
-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorSave
 
 SAVE:
   ld a,(FCB+1)
   cp ' '
   jp z,SAVUNNAM
-  xor a
-  ld (SAVSTA),a
+  call SAVROLDO
+  ld a,(FLAGS)
+  rlca
+  jr nc,SAVWORK
+  call SAVCOPSE
+  call SAVREQAB
+  jr nc,SAVWORK
+  ld a,' '
+  ld (FCB+1),a
+  jr SAVCON
+
+SAVWORK:
   call SAVSETTE
   call SAVREQAB
   jr c,SAVCON
@@ -34,15 +44,18 @@ SAVPRERE:
   ld c,22
   call TRACAL
   inc a
-  jr z,SAVCREFA
+  ld a,STASAVCR
+  jr z,SAVEFAIL
   ld a,1
   ld (SAVSTA),a
   call SAVWRICO
-  jr c,SAVWRIFA
+  ld a,STASAVWR
+  jr c,SAVEFAIL
   ld c,16
   call TRACAL
   inc a
-  jr z,SAVCLOFA
+  ld a,STASAVCL
+  jr z,SAVEFAIL
   ld a,(FLAGS)
   rlca
   jr c,SAVINSTE
@@ -84,34 +97,16 @@ SAVINSTE:
 ; EditorSaveSuccess
 
 SAVSUC:
-  xor a
-  ld (SAVSTA),a
-  ld a,(FLAGS)
+  call SAVROLDO
+  ld hl,FLAGS
+  ld a,(hl)
   and $74
-  ld (FLAGS),a
-  ld a,STASAV
-  ld (STATUS),a
+  ld (hl),a
+  inc hl
+  ld (hl),STASAV
   call SESSAV
   or a
   ret
-
-; EditorSaveCreateFailure
-
-SAVCREFA:
-  ld a,STASAVCR
-  jr SAVEFAIL
-
-; EditorSaveWriteFailure
-
-SAVWRIFA:
-  ld a,STASAVWR
-  jr SAVEFAIL
-
-; EditorSaveCloseFailure
-
-SAVCLOFA:
-  ld a,STASAVCL
-  jr SAVEFAIL
 
 ; EditorSaveRenameFailure
 
@@ -172,15 +167,8 @@ SAVUNCAN:
 SAVREQAB:
   ld c,15
   call TRACAL
-  inc a
-  jr z,SAVABS
-  scf
-  ret
-
-; EditorSaveAbsent
-
-SAVABS:
-  xor a
+  add a,1
+  ccf
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
@@ -203,7 +191,7 @@ SAVRECLO:
   or a
   sbc hl,de
   jr c,SAVSHOCO
-  ld hl,128
+  ex de,hl
   jr SAVCOURE
 
 ; EditorSaveShortCount
@@ -218,17 +206,16 @@ SAVCOURE:
   ld hl,(SCRATCHA)
   call DOCREASP
   ret c
-  push hl
-  ld h,b
-  ld l,c
-  ld de,(SCRATCHC)
-  or a
-  sbc hl,de
-  pop hl
-  jr c,SAVSTARE
   ld a,(SCRATCHC)
   cp 128
   jr nz,SAVSTARE
+  ld a,b
+  or a
+  jr nz,SAVDIR
+  bit 7,c
+  jr z,SAVSTARE
+
+SAVDIR:
   ex de,hl
   jr SAVRECRE
 
