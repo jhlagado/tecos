@@ -50,7 +50,7 @@ need(grant.kind === 'ROMPRICE_EXECUTION_ALLOCATION' && grant.actualAuthority ===
   grant.descriptorSha256 === sha(stable(DESCRIPTOR, 2097152)) &&
   grant.workerSha256 === sha(stable(fileURLToPath(import.meta.url), 32768)), 'outside exact allocation');
 need(grant.sourceAdmission === true && grant.originalPreflightPassed === true &&
-  grant.originalExternalEntryNs && grant.originalOuterEntryNs, 'outside source and clock binding');
+  /^[1-9][0-9]*$/.test(grant.originalExternalEntryNs ?? ''), 'outside source and clock binding');
 need(process.execPath === PLAN.node && process.cwd() === '/workspace/thorium' &&
   process.execArgv.length === 0 && process.env.NODE_OPTIONS === '--max-old-space-size=64' &&
   /^[1-9][0-9]*$/.test(process.env.ORIGO_GUARD ?? '') &&

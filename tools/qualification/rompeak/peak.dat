@@ -10,8 +10,17 @@
   "sourceRows": [
     {
       "path": "/workspace/thorium/tools/qualification/rompeak/peak.mjs",
-      "bytes": 27417,
-      "sha256": "e45f8bf9dc3b2469d2eb10535855a13b85248731dca60a9674c74eb33ab86b55"
+      "realpath": "/workspace/thorium/tools/qualification/rompeak/peak.mjs",
+      "bytes": 27415,
+      "sha256": "960e29493542be24f95e6352b0c8257efd16fdbbef376b2be54bea887fc93852",
+      "mode": "0o644"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/rompeak/peak.py",
+      "realpath": "/workspace/thorium/tools/qualification/rompeak/peak.py",
+      "bytes": 41042,
+      "sha256": "95a0d7fdff67ea25e3ebf996f4a5f1594cb75e37d8deee889a78abb71079e9a3",
+      "mode": "0o644"
     }
   ],
   "design": {
@@ -2152,10 +2161,12 @@
     ]
   },
   "remaining": [
-    "Complete outer with original clock, preflight and sequential owned waits",
-    "Implement ON parent capture receipt and complete output/postflight checks",
-    "Different full source and command review",
-    "Exact outside allocation and automatic capture closure before execution"
+    "Different complete source and command review",
+    "Original preflight and automatic external tool closure construction/readback",
+    "Audit complete failure publication paths and terminal marker/receipt consistency",
+    "Keep incomplete flag until different source review clears and root exact allocation is published"
   ],
-  "designArchive": "Origo studies/p5-tdb/evidence/romprc01/source.tgz"
+  "designArchive": "Origo studies/p5-tdb/evidence/romprc01/source.tgz",
+  "python": "/opt/tool/runtime/dependencies/python/bin/python3.12",
+  "implementationStage": "FIRST_OUTER_DRAFT_UNREVIEWED_INCOMPLETE"
 }
