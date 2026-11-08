@@ -39,6 +39,18 @@ The outer validates probe fully and copies its47 resolved values and execution
 counters before releasing the full probe graph. Final validation keeps every
 original ROM, D8, generation, placement and census check. Both real native calls
 and all28 outputs remain required. The old02 price failure and artifacts are
-preserved. Fresh03 DATA preparation and native allocation remain separate.
-The preparation recipe is inactive and the actual receipt digest is unresolved.
-No memory fit or recovery result is predicted.
+preserved. Accepted DATA preparation does not allocate native work.
+The first literal DATA preparation was independently reviewed and accepted at
+Origo 5c44df52, published through ba8d85a5. Its 240 files, 35 directories and sole
+relative alias remain unchanged. romplan.dat now seals the 75,583-byte receipt,
+SHA-256 b248292cd2ccf7afe808b59486c091a4766e36d966f77c40aee855579290512d.
+The receipt's original pre-judgment flags remain false. Separate root acceptance
+records DATA completion and does not grant native authority.
+
+The accepted copier's old plan/readme bindings are historical input identities.
+They are not rebound and cannot authorise this native-offer successor. Its exact
+source/command readback and a separate root allocation remain required. All
+native authority, pre-start evidence, actual results and acceptance stay false
+or unresolved. The same two native calls, 28 outputs, heap64 under maximum450,
+five-role whole price and time/ending checks remain. No memory fit or recovery
+result is predicted. No retry, re-preparation or native invocation follows.

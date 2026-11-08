@@ -290,12 +290,12 @@
   },
   "nativeResultPredicted": false,
   "preparation": {
-    "kind": "SOURCE_ONLY_RECIPE_ACTUAL_DATA_PREPARATION_REQUIRED",
+    "kind": "ACTUAL_DATA_COMPLETED_ACCEPTED_NATIVE_UNALLOCATED",
     "requiresSeparateRetainedIntervalAndCost": true,
     "privateCopiesAndDerivativeFrozenBeforeNativeAllocation": true,
     "nativeExternalClockBeginsBeforeFreshHostPreflight": true,
     "sourceCopyInsideNativePrelaunchReserve": false,
-    "completedAsData": false,
+    "completedAsData": true,
     "recipe": {
       "path": "/workspace/scratch/tdb-rom814-recovery-source03/preparation03-recipe.dat",
       "realpath": "/workspace/scratch/tdb-rom814-recovery-source03/preparation03-recipe.dat",
@@ -353,10 +353,10 @@
   "preparationIdentity": {
     "path": "/workspace/scratch/p5-dbe53-rom81403.preparation.dat",
     "realpath": "/workspace/scratch/p5-dbe53-rom81403.preparation.dat",
-    "bytes": null,
-    "sha256": null,
+    "bytes": 75583,
+    "sha256": "b248292cd2ccf7afe808b59486c091a4766e36d966f77c40aee855579290512d",
     "mode": "0o600",
-    "state": "UNRESOLVED_UNTIL_SEPARATE_ACTUAL_DATA_PREPARATION"
+    "state": "ACTUAL_DATA_ACCEPTED_RECEIPT_SEALED_NATIVE_UNALLOCATED"
   },
   "privateInputs": [
     {
@@ -19700,9 +19700,9 @@
     {
       "path": "/workspace/thorium/tdb/test/dbe53/readme.md",
       "realpath": "/workspace/thorium/tdb/test/dbe53/readme.md",
-      "bytes": 2554,
-      "mode": "0o600",
-      "sha256": "1ae1a7e48be9a6e3efb66a53af4325047ebac0c0ac89f441e64eefe41a2fd7c3"
+      "bytes": 3428,
+      "sha256": "879907a69233e90a6ea11c0827e5fc8cf9424e5d5d2511fac4c67307eaa1fc16",
+      "mode": "0o600"
     },
     {
       "path": "/workspace/thorium/tdb/test/dbe53/romrun.py",
@@ -19731,9 +19731,37 @@
       "bytes": 203344,
       "mode": "0o600",
       "sha256": "a7b80cbaeb8bc42d29a645391dee2c2aadead92c529d59134525470c7ba3a381"
+    },
+    {
+      "path": "/workspace/origo/studies/p5-tdb/evidence/romprepa/review.md",
+      "realpath": "/workspace/origo/studies/p5-tdb/evidence/romprepa/review.md",
+      "bytes": 13272,
+      "sha256": "e1af93a9074ac36ebcf2fad40712de1eaf9f4665d3693c7deef2b7349c65e728",
+      "mode": "0o600"
+    },
+    {
+      "path": "/workspace/origo/studies/p5-tdb/reviews/romprep2.md",
+      "realpath": "/workspace/origo/studies/p5-tdb/reviews/romprep2.md",
+      "bytes": 1882,
+      "sha256": "1fd8c6b4fcbdfd4035a0add531932af663d64da0d8d39238f618bbdfbdd3abe9",
+      "mode": "0o600"
+    },
+    {
+      "path": "/workspace/origo/studies/p5-tdb/reviews/romseal1.md",
+      "realpath": "/workspace/origo/studies/p5-tdb/reviews/romseal1.md",
+      "bytes": 2253,
+      "sha256": "f009def8486bbef02f3e5f0afc21db091359aab6b858a65633186e6d67a993e1",
+      "mode": "0o600"
+    },
+    {
+      "path": "/workspace/scratch/p5-dbe53-rom81403.preparation.dat",
+      "realpath": "/workspace/scratch/p5-dbe53-rom81403.preparation.dat",
+      "bytes": 75583,
+      "sha256": "b248292cd2ccf7afe808b59486c091a4766e36d966f77c40aee855579290512d",
+      "mode": "0o600"
     }
   ],
-  "memberCount": 1303,
+  "memberCount": 1307,
   "partOrder": [
     "gen/config.asm",
     "gen/format.asm",
@@ -19849,7 +19877,7 @@
       "totalOutputBytes": 134217728,
       "nodeOldSpaceMaximumMiB": 450
     },
-    "preparationSha256": null,
+    "preparationSha256": "b248292cd2ccf7afe808b59486c091a4766e36d966f77c40aee855579290512d",
     "packetCommit": null,
     "runtimePreflightSha256": null
   },
@@ -19918,11 +19946,59 @@
     "Source only. Independent full implementation/command review and a separate published true allocation precede any execution. Both native TDB builds and four DBE53 cases remain later.",
     "The released runner can supply undefined optional source on declarations/layout. Only that property is omitted during JSON serialization. The matching SDK D8 unknown-kind declaration is retained without invented source coordinates. All other unsupported values fail capture.",
     "Each required machine/placement name must have exactly one retained declaration and one value. Equal-valued multiple declarations do not silently pass required-symbol uniqueness.",
-    "Source03 preserves original02 failed price1053077504 and all original sources/outputs in the external before archive. No actual preparation or native run occurred for03.",
+    "Source03 preserves original02 failed price1053077504 and all original sources/outputs in the external before archive. The first03 literal DATA preparation is now accepted separately. No03 native run occurred.",
     "Complete probe phase validation precedes copying47 scalar symbol values and execution counters. All full probe aliases end before final phase_read; all final graphs remain through complete original checks. No serializer or compiler-call change.",
-    "Native preparationIdentity length/hash remains null. Launcher explicitly rejects until separate actual DATA preparation is reviewed and exact receipt binding/offer seals are updated. The finite recipe is not an actual preparation receipt."
+    "Exact separately accepted03 DATA receipt is sealed here. The recipe remains an inactive historical source contract. Source/command readback, original native pre-start evidence and a separate native allocation remain required; no native result is inferred."
   ],
-  "preparationBindingState": "UNPREPARED_NULL_ACTUAL_RECEIPT_NOT_NATIVE_READY",
+  "preparationBindingState": "ACCEPTED_DATA_RECEIPT_SEALED_NATIVE_AUTHORITY_UNRESOLVED",
   "effectiveNodeOptions": "--max-old-space-size=64",
-  "nodeOldSpaceScope": "effective64 under standing maximum450; neither is whole RSS"
+  "nodeOldSpaceScope": "effective64 under standing maximum450; neither is whole RSS",
+  "receiptSealing": {
+    "sourceAllocation": {
+      "repository": "jhlagado/origo",
+      "commit": "ff8301ea",
+      "record": {
+        "path": "/workspace/origo/studies/p5-tdb/reviews/romseal1.md",
+        "realpath": "/workspace/origo/studies/p5-tdb/reviews/romseal1.md",
+        "bytes": 2253,
+        "sha256": "f009def8486bbef02f3e5f0afc21db091359aab6b858a65633186e6d67a993e1",
+        "mode": "0o600"
+      }
+    },
+    "acceptedDataDisposition": {
+      "commit": "5c44df52",
+      "publication": "ba8d85a5",
+      "record": {
+        "path": "/workspace/origo/studies/p5-tdb/reviews/romprep2.md",
+        "realpath": "/workspace/origo/studies/p5-tdb/reviews/romprep2.md",
+        "bytes": 1882,
+        "sha256": "1fd8c6b4fcbdfd4035a0add531932af663d64da0d8d39238f618bbdfbdd3abe9",
+        "mode": "0o600"
+      }
+    },
+    "differentActualDataReview": {
+      "path": "/workspace/origo/studies/p5-tdb/evidence/romprepa/review.md",
+      "realpath": "/workspace/origo/studies/p5-tdb/evidence/romprepa/review.md",
+      "bytes": 13272,
+      "sha256": "e1af93a9074ac36ebcf2fad40712de1eaf9f4665d3693c7deef2b7349c65e728",
+      "mode": "0o600"
+    },
+    "originalPreparationPublication": "961daf79ac1380397e8b0ac7e77178f035a393b5",
+    "currentEngineeringPublicationSuppliedByRoot": "ebe77b6c79e8a7768ea623326354850bcfd3b01d",
+    "oldNativePlanInReceipt": {
+      "path": "/workspace/thorium/tdb/test/dbe53/romplan.dat",
+      "realpath": "/workspace/thorium/tdb/test/dbe53/romplan.dat",
+      "bytes": 1047111,
+      "mode": "0o644",
+      "sha256": "0fe429d619734aeeb83548adfd145fb68447153a2ab10cb920107b50d065d808"
+    },
+    "oldCopierOfferIsHistoricalAndUnmodified": true,
+    "rawReceiptFlagsUnchanged": true,
+    "nativeSourceCommandAccepted": false,
+    "nativeAllocationIssued": false,
+    "nativeRuntimeAuthority": false,
+    "nativeExecuted": false,
+    "nativeAcceptance": false,
+    "resourceAcceptance": false
+  }
 }
