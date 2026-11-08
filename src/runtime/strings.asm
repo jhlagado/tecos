@@ -70,7 +70,7 @@ ST_CAT:
 
 ST_LEN:
   ld a,(hl)      ; the length
-  jr STBYTEF
+  jr ST_BYTE
 
 ST_ASC:
   ld a,(hl)
@@ -87,7 +87,7 @@ ST_ASC:
 ; Store byte A as f32 at HL. Main
 ; registers change.
 
-STBYTEF:
+ST_BYTE:
   ld (hl),0      ; low mantissa bytes
   inc hl
   ld (hl),0

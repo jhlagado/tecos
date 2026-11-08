@@ -441,7 +441,7 @@
     "ST_INIT",
     "ST_CAT",
     "ST_LEN",
-    "STBYTEF",
+    "ST_BYTE",
     "ST_CHR",
     "ST_SUB",
     "ST_MAKE",
@@ -478,6 +478,18 @@
     "RDSLOT",
     "TRYREST",
     "DTUSE",
-    "DTCALL"
+    "DTCALL",
+    "TRYINPUT",
+    "TRYGET",
+    "INUSE",
+    "INCALL"
+  ],
+  "src/runtime/input.asm": [
+    "IN_START",
+    "IN_ITEM",
+    "IN_END",
+    "INSKIP",
+    "INADV",
+    "IN_GET"
   ]
 }

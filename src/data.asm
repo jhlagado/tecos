@@ -174,6 +174,9 @@ DTSIZE:   DW    0
 DTMODE:   DB    0
 DTLEN:    DB    0
 DTARR:    DB    0
+MODIN:    DB    0
+NOUTIN:   DW    0
+RDMODE:   DB    0
 NBASE:    DW    0
 NEND:     DW    0
 NNEW:     DW    0
@@ -201,7 +204,7 @@ RECEIPT:
   DW XPATOM,XPREDUCE
   DB "BINT"
   DW 0,MODARR,MODVAL,MODSTR
-  DW NOUTFLO,MODDATA
+  DW NOUTFLO,MODDATA,MODIN
 
 ; The workspace must start above here.
 

@@ -128,6 +128,10 @@ STKEY:
   jp z,TRYREAD
   cp $8C         ; RESTORE
   jp z,TRYREST
+  cp $85         ; INPUT
+  jp z,TRYINPUT
+  cp $A1         ; GET
+  jp z,TRYGET
   cp $91         ; ON
   jp z,TRYON
   cp $8D         ; GOSUB

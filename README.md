@@ -18,8 +18,8 @@ overwritten. The compiler needs two files on the current drive:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 14,080 bytes |
-| `BAZA.RTL` | The runtime library the compiler copies into programs, 7,168 bytes |
+| `BAZA.COM` | The compiler, 14,336 bytes |
+| `BAZA.RTL` | The runtime library the compiler copies into programs, 7,808 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.
@@ -35,7 +35,7 @@ and parentheses, `SGN`, `INT` and `ABS`, relations, `AND`, `OR` and `NOT`,
 subscripts, and string expressions: `+` joins strings, the relations
 compare them, and `LEN`, `ASC`, `CHR$`, `LEFT$`, `RIGHT$`, `MID$`, `STR$` and `VAL` work
 on them. String space is reclaimed by a compacting collector. `DATA`,
-`READ` and `RESTORE` work on numbers and strings. Numbers are
+`READ`, `RESTORE`, `INPUT` and `GET` work on numbers and strings. Numbers are
 f32 values printed to seven significant digits. The rest of the Baza Core
 language is being added stage by stage, as listed in the Origo P7 roadmap.
 

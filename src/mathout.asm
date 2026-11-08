@@ -160,9 +160,19 @@ MLVAL:
 MLDATA:
   ld a,(MODDATA)
   or a           ; READ used?
-  jr z,MLSLOTS
+  jr z,MLIN
   ld (NOUTDT),hl
   ld de,DT_LEN
+  call MADD      ; checked layout extent
+
+; INPUT's module follows.
+
+MLIN:
+  ld a,(MODIN)   ; selection flag
+  or a           ; INPUT used?
+  jr z,MLSLOTS
+  ld (NOUTIN),hl
+  ld de,IN_LEN
   call MADD      ; checked layout extent
 
 MLSLOTS:
@@ -520,7 +530,7 @@ MPVAL:
 MPDATA:
   ld a,(MODDATA)
   or a           ; READ used?
-  jr z,MPZERO
+  jr z,MPIN
   ld hl,(NOUTDT)
   ld de,CB_DT
   call MDIFF     ; module self delta
@@ -531,6 +541,33 @@ MPDATA:
   ldir
   ld hl,RL_DT    ; READ module
   ld iy,NDELTAS  ; three classes
+  call LIBCOPY
+
+; INPUT's classes: itself, the console,
+; the transfer, strings and VAL.
+
+MPIN:
+  ld a,(MODIN)   ; selection flag
+  or a           ; INPUT used?
+  jr z,MPZERO
+  ld hl,(NOUTIN)
+  ld de,CB_IN
+  call MDIFF     ; module self delta
+  ld (NDELTAS),hl
+  ld hl,RTDELTA  ; console and transfer
+  ld de,NDELTAS+2
+  ld bc,4        ; in order
+  ldir
+  ld hl,(NOUTSTR)
+  ld de,CB_STR
+  call MDIFF     ; string delta
+  ld (NDELTAS+6),hl
+  ld hl,(NOUTVAL)
+  ld de,CB_DEC
+  call MDIFF     ; parser delta
+  ld (NDELTAS+8),hl
+  ld hl,RL_IN    ; INPUT module
+  ld iy,NDELTAS  ; five classes
   call LIBCOPY
 
 MPZERO:

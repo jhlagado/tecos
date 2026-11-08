@@ -9,7 +9,7 @@ import {createHash} from 'node:crypto';
 export const logicSources=[
  'src/runtime/f32/f32cmp.asm','src/runtime/f32/f32int.asm','src/runtime/f32/f32log.asm',
  'src/runtime/f32/decwide.asm','src/runtime/f32/decstate.asm','src/runtime/f32/decparse.asm','src/runtime/f32/decf32.asm',
- 'src/runtime/fornext.asm','src/runtime/arrays.asm','src/runtime/strings.asm','src/runtime/valtrap.asm','src/runtime/rtdata.asm',
+ 'src/runtime/fornext.asm','src/runtime/arrays.asm','src/runtime/strings.asm','src/runtime/valtrap.asm','src/runtime/rtdata.asm','src/runtime/input.asm',
  'src/generated/runtime.inc','src/generated/goto.inc','src/generated/control.inc',
  'test/arithmetic-binding.json','test/floor-binding.json','test/numeric-binding.json'];
 const sha=b=>createHash('sha256').update(b).digest('hex');

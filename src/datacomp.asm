@@ -231,6 +231,8 @@ DTPVAL:
 
 TRYREAD:
   call DTUSE     ; the DT module
+  xor a          ; READ
+  ld (RDMODE),a
 
 RDLOOP:
   call SPACES    ; to the target
@@ -268,8 +270,23 @@ RDITEM:
 
 RDKIND:
   call EMIT
+  ld a,(RDMODE)  ; READ, INPUT or GET
   ld de,DT_READ
+  or a
+  jr z,RDREAD
+  ld de,IN_ITM
+  dec a          ; INPUT?
+  jr z,RDIN
+  ld de,IN_KEY   ; GET
+
+RDIN:
+  call INCALL
+  jr RDSTORE
+
+RDREAD:
   call DTCALL
+
+RDSTORE:
   ld a,(TARGTYPE)
   cp 1           ; an integer?
   jr z,RDINT
@@ -358,9 +375,17 @@ RDNEXT:
   pop hl
   call SPACES
   cp ','         ; another target?
-  jp nz,NEXTSTMT
+  jr nz,RDEND
   inc hl
   jp RDLOOP
+
+RDEND:
+  ld a,(RDMODE)
+  cp 1           ; INPUT ends here
+  jp nz,NEXTSTMT
+  ld de,IN_FIN
+  call INCALL
+  jp NEXTSTMT
 
 ; Return DE at slot 0's payload.
 
@@ -381,9 +406,14 @@ TRYREST:
 ; arena. HL survives.
 
 DTUSE:
-  push hl
   ld a,1
   ld (MODDATA),a
+
+; Select the slot arena and transfer.
+
+SLOTUSE:
+  push hl
+  ld a,1
   ld (MODGO),a   ; errors use transfer
   ld a,4         ; the slot arena
   call XPSELECT
@@ -398,6 +428,104 @@ DTCALL:
   ld a,$CD       ; CALL the entry
   call EMIT
   ld hl,(NOUTDT)
+  add hl,de      ; relocated entry
+  ex de,hl
+  call WORDOUT
+  pop hl
+  ret
+
+; INPUT ["prompt";] targets with HL
+; after its token. The prompt's bytes
+; are jumped over. Main registers
+; change.
+
+TRYINPUT:
+  call INUSE
+  ld a,1         ; INPUT
+  ld (RDMODE),a
+  call SPACES
+  cp 34          ; a prompt?
+  jr nz,INNOPR
+  call QLIT      ; its bytes
+  call SPACES
+  cp ';'         ; required after it
+  jp nz,SYNERR
+  inc hl
+  push hl        ; source cursor
+  ld a,$C3       ; JP over the bytes
+  call EMIT
+  ld hl,(POS)
+  inc hl
+  inc hl         ; after this word
+  ld (STRADDR),hl
+  ld a,(LITLEN)
+  ld e,a
+  ld d,0
+  add hl,de      ; after the bytes
+  ex de,hl
+  call WORDOUT
+  ld a,(LITLEN)
+  or a           ; empty?
+  jr z,INPRLD
+  ld b,a
+  ld hl,(LITPTR)
+
+INPRB:
+  ld a,(hl)      ; prompt byte
+  call EMIT
+  inc hl
+  djnz INPRB
+
+INPRLD:
+  ld a,$21       ; LD HL,prompt
+  call EMIT
+  ld de,(STRADDR)
+  call WORDOUT
+  ld a,$06       ; LD B,length
+  call EMIT
+  ld a,(LITLEN)
+  call EMIT      ; prompt length
+  pop hl
+  jr INBEGIN     ; source cursor
+
+INNOPR:
+  ld a,$06       ; LD B,0: no prompt
+  call EMIT
+  xor a
+  call EMIT      ; high byte
+
+INBEGIN:
+  ld de,IN_BEG
+  call INCALL
+  jp RDLOOP
+
+; GET targets with HL after its token.
+
+TRYGET:
+  call INUSE
+  ld a,2         ; GET
+  ld (RDMODE),a
+  jp RDLOOP
+
+; Select the INPUT module and what it
+; uses. HL survives.
+
+INUSE:
+  call SLOTUSE   ; slots and transfer
+  ld a,1
+  ld (MODIN),a
+  ld (MODSTR),a  ; strings are made
+  ld (MODVAL),a  ; numbers are parsed
+  ret
+
+; Emit CALL to the INPUT module's entry
+; at offset DE. HL survives.
+
+INCALL:
+  push hl
+  ld a,$CD       ; CALL the entry
+  call EMIT
+  ld hl,(NOUTIN)
   add hl,de      ; relocated entry
   ex de,hl
   call WORDOUT
