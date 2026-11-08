@@ -17,10 +17,10 @@
 WINTAIL   EQU   4096
 
 ; SLIDE sends the image's old records to
-; the file. It refuses if the tail is
-; all there is, which means symbols and
-; pending entries fill the arena.
-; Keeps HL.
+; the file. It reports an error if the
+; tail is all there is, which means
+; symbols and pending entries fill the
+; arena. Keeps HL.
 
 SLIDE:
   push hl
@@ -59,7 +59,8 @@ SLIDE:
   call nz,WOPEN
   pop bc         ; BC is the bytes to
                  ; send.
-  push bc        ; And kept for the rest
+  push bc        ; Preserve the byte
+                 ; count for the rest
                  ; of the slide.
 
 ; They join the image's sum as
@@ -148,7 +149,7 @@ SLIDE:
 
 FULLAL    EQU   SLIDE
 
-; WWRAP refuses a cursor that has passed
+; WWRAP rejects a cursor that has passed
 ; FFFFh, which then lies below
 ; the window.
 
@@ -219,8 +220,9 @@ WBDOS:
 
 ; WRW reads or writes one record by
 ; number, for BDOS function C, HL the
-; record and DE the memory. Refuses a
-; build that fails. Keeps DE.
+; record and DE the buffer address. A
+; nonzero BDOS status ends the build
+; with a disk error. Keeps DE.
 
 WRW:
   push de

@@ -39,7 +39,7 @@ NEWLINE:
                  ; read.
 
 ; STMT reads the statement on this line.
-; It finds the first name, decides
+; It reads the first name and checks
 ; whether it is a label, an instruction,
 ; a directive or the name of an equate,
 ; and leaves for the routine that
@@ -84,8 +84,9 @@ STMT:
                  ; private name.
 
 .name:
-  ld (PRIVF),a   ; LOOKUP needs to know
-                 ; which table is meant.
+  ld (PRIVF),a   ; PRIVF selects the
+                 ; symbol table used
+                 ; by LOOKUP.
   call GETNAME   ; The name, folded,
                  ; into NAMBUF.
   call SKIPB     ; What follows the
@@ -166,8 +167,9 @@ DOLABEL:
                  ; the last scope.
   ld a,1         ; Private labels are
                  ; legal from now on.
-  ld (SCOPE),a   ; SCOPE tells LOOKUP a
-                 ; global has been seen.
+  ld (SCOPE),a   ; SCOPE marks the start
+                 ; of a global label's
+                 ; private scope.
 
 .private:
   call LOOKUP    ; HL is the label's
@@ -262,16 +264,16 @@ LINEEND:
   call EOLNEXT   ; Past the line ending.
   jp NEWLINE     ; The next line.
 
-; ROOMQ keeps ROOM pages' mark between
-; the image's top and the heap, at least
+; ROOMQ maintains a ROOM-page margin
+; between the image and heap, at least
 ; 257 bytes: enough for the longest
 ; string, 255 bytes, and for any
 ; instruction. It runs at each line and
 ; before each item of DB and DW, whose
 ; lines can emit far more than that. A
-; slide that gains too little comes
-; round again, and refuses when nothing
-; can go. Keeps HL. Changes A, BC
+; slide repeats if it frees too little.
+; SLIDE reports an error when no records
+; can move. Keeps HL. Changes A, BC
 ; and DE.
 
 ROOMQ:

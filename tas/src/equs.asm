@@ -1,5 +1,5 @@
-; Constants. Workspace addresses are in
-; DATA.ASM, after the code.
+; Constants. Workspace addresses are
+; defined in data.asm.
 
 ; The BDOS entry.
 
@@ -163,8 +163,9 @@ PRIVSZ    EQU   RNAME+NAMEMAX
 
 PNEXT     EQU   0
 
-; The field's address:
-; PATCHH makes it memory.
+; The field's assembled address.
+; PATCHH maps it to memory or patches
+; its record in the work file.
 
 PADDR     EQU   2
 
@@ -310,7 +311,7 @@ K_AF      EQU   3
 
 K_AFP     EQU   4
 
-; A condition but C.
+; A condition other than C.
 
 K_CC      EQU   5
 
@@ -416,10 +417,10 @@ FK_LOW    EQU   6
 
 FK_HIGH   EQU   7
 
-; A word's value: the operand's kind in
-; the high half; the low half is its
-; code, or an index pair's bit 3 with
-; bit 2 for IY.
+; An operand word encodes its kind in
+; the high nibble and its code in the
+; low nibble. For an index pair, bit 3
+; is set and bit 2 distinguishes IY.
 
 ; C.
 

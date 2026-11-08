@@ -9,7 +9,7 @@
 ; the output.
 
 ; DBGOPEN makes the work file NAME.$$D,
-; NAME being the source's, and readies
+; using the source basename, and opens
 ; the stream. Called once the source has
 ; opened. Changes all registers but HL.
 
@@ -289,8 +289,8 @@ NIBBLE:
                  ; step above 15.
   or a
   jr nz,.far
-  ld a,e         ; The low byte decides
-                 ; the rest.
+  ld a,e         ; The low byte must
+                 ; be below 16.
   cp 16          ; A step of 1 to 15 is
                  ; returned as it is.
   ret c
@@ -470,8 +470,9 @@ DBGPRIV:
 ; file ends: the records read less what
 ; lies after the first ^Z in the window
 ; still held. A ^Z in an earlier window,
-; or padding a comment ran through, is
-; not seen, and the length reads high.
+; or padding skipped inside a comment,
+; is not subtracted from the length.
+; The recorded length is then too large.
 ; Takes the file's place from RECS and
 ; the window. Changes all registers.
 
@@ -723,8 +724,9 @@ DBGGLOB:
   jr z,.next     ; On to the next
                  ; bucket.
   push de
-  ld hl,RFLAG    ; Only the flags decide
-                 ; if a record goes.
+  ld hl,RFLAG    ; The defined flag
+                 ; controls inclusion
+                 ; in the global list.
   add hl,de      ; HL at the flags byte.
   ld a,(hl)
   cpl            ; Bit 7 of A: never
@@ -893,7 +895,8 @@ NAMTYP:
   ld bc,9        ; Drive, then eight of
                  ; name.
   ldir
-  pop hl         ; The type's three.
+  pop hl         ; HL addresses the
+                 ; three-byte type.
   ld c,3
   ldir
   ret

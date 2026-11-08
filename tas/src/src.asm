@@ -21,9 +21,9 @@ OPENSRC:
                  ; there.
   inc a
   jp z,ERFILE
-  ld hl,0        ; Records read so far
-                 ; locates the resume
-                 ; point.
+  ld hl,0        ; The record count
+                 ; identifies the
+                 ; resume point.
   ld (RECS),hl   ; The file's first
                  ; record will be read
                  ; next.
@@ -78,8 +78,8 @@ FILLW:
 
 .eof:
   ld a,1
-  ld (EOFF),a    ; FILLW's callers learn
-                 ; this from EOFF.
+  ld (EOFF),a    ; EOFF records that
+                 ; the file has ended.
 
 .end:
   ex de,hl       ; The sentinels follow
@@ -451,7 +451,7 @@ PUSHFILE:
   inc de
   djnz .clr
   ld hl,INCFCB+1
-  call NEWNAME   ; Remember this file
+  call NEWNAME   ; Record this file
                  ; for once-only checks.
   push hl        ; It becomes current
                  ; once it has opened.
@@ -459,8 +459,8 @@ PUSHFILE:
                  ; the %INCLUDE line.
   ex (sp),hl
 
-; The current file, for messages
-; and pending.
+; The current file record supplies
+; messages and pending references.
 
   ld (CURNAME),hl
   ld hl,0

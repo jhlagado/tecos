@@ -12,7 +12,7 @@
 ; its value's kind, DE the field in
 ; memory. Outside a driver it does
 ; nothing. In one it lists a byte to
-; relocate, or refuses the value.
+; relocate, or rejects the value.
 
 MARKF:
   ld c,a         ; C holds the field

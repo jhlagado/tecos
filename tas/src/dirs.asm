@@ -23,8 +23,8 @@ DIRTAB:   DW    DOBAD
 DOBAD:
   jp ERUNK
 
-; DOINCB: INCBIN is recognised so that
-; it can be refused by name of error.
+; DOINCB reports the unsupported
+; directive error for INCBIN.
 
 DOINCB:
   jp ERDIR
@@ -131,8 +131,8 @@ GAP:
                  ; byte.
   jr FILL
 
-; FILLD emits BC bytes of A as data the
-; debug file should see.
+; FILLD emits BC copies of A and records
+; them as data in the debug stream.
 
 FILLD:
   push af        ; The byte waits for
@@ -491,8 +491,8 @@ PENDDATA:
 ; DOCSTR, DOPSTR and DOISTR handle one
 ; string on a statement, each with its
 ; own ending mode for STRING: 1 a zero,
-; 2 a count before it, 3 bit 7 on
-; its last.
+; 2 a leading count, 3 bit 7 set on
+; the last byte.
 
 DOCSTR:
   ld a,1         ; Mode 1 for STRING.

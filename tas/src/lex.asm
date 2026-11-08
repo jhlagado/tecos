@@ -106,8 +106,8 @@ NUMBER:
 
 .end:
 
-; Kept: HL goes back to convert
-; the digits.
+; Save the token end before converting
+; its digits from the start.
 
   ld (NUMEND),hl
   pop hl         ; HL back at the run's
@@ -394,8 +394,8 @@ STRING:
   jr .loop
 
 .end:
-  ld a,(SMODE)   ; The mode decides what
-                 ; comes after the text.
+  ld a,(SMODE)   ; SMODE selects the
+                 ; string ending.
   or a
   jr z,.done     ; Plain strings need
                  ; nothing more.

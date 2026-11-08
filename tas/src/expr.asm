@@ -65,7 +65,7 @@ EXPRCON:
   ret z
   jp ERKNOW
 
-; GUARD refuses an expression nested
+; GUARD rejects an expression nested
 ; deep enough to reach the stack's
 ; floor, below which the stack would run
 ; into the heap. Keeps HL and BC.
@@ -114,8 +114,10 @@ EVAL:
                  ; back to A.
   push af
   push hl
-  ld hl,OPLV     ; Our level must exceed
-                 ; the one held.
+  ld hl,OPLV     ; The next operator's
+                 ; precedence must
+                 ; exceed the saved
+                 ; level.
   cp (hl)
   pop hl
   jr nc,.done    ; Not higher: the
@@ -436,8 +438,8 @@ PRIMARY:
                  ; letters.
   jp c,NUMBER
   xor a          ; A global name.
-  ld (PRIVF),a   ; Tell LOOKUP this is
-                 ; global.
+  ld (PRIVF),a   ; Select global-symbol
+                 ; lookup.
   call GETNAME   ; Reads the name,
                  ; folded and hashed.
   ld a,(NAMLEN)  ; LOW and HIGH have
@@ -481,9 +483,9 @@ PRIMARY:
   jr nz,.cmp
   pop hl         ; Blanks are allowed
                  ; before the bracket.
-  call SKIPB     ; A bracket decides
-                 ; between function and
-                 ; name.
+  call SKIPB     ; An opening bracket
+                 ; identifies a LOW or
+                 ; HIGH function call.
   cp '('
   jp nz,SYMVAL
   inc hl         ; HL moves inside the
@@ -583,8 +585,8 @@ PRIMARY:
                  ; period must start
                  ; well.
   ld a,1
-  ld (PRIVF),a   ; Tell LOOKUP this is
-                 ; private.
+  ld (PRIVF),a   ; Select private-symbol
+                 ; lookup.
   call GETNAME
   jr SYMVAL
 
@@ -699,8 +701,9 @@ SYMVAL:
                  ; can never combine.
   or a
   jp nz,ERFWD
-  ld (FSYM),hl   ; This symbol becomes
-                 ; the expression's one.
+  ld (FSYM),hl   ; Record the forward
+                 ; symbol for this
+                 ; expression.
   ld hl,(ERRP)   ; The column travels to
                  ; the pending entry.
   ld de,(LINEP)

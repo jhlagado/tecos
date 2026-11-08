@@ -1,9 +1,10 @@
-; Does an operand fit a form's class?
-; Each test takes IX at the operand
-; record and returns carry if not. If
-; so, A is the code to place in the
-; opcode. All keep HL, since DOINS holds
-; its place in the form table there.
+; Operand tests match a parsed operand
+; to an instruction-form class. IX
+; addresses the operand record. Carry
+; indicates failure. On success, carry
+; is clear and A holds the opcode code.
+; All tests preserve HL, which DOINS
+; uses to address the current form.
 
 ; FITS tests operand IX against class A.
 ; Classes below C_HL are a pair in
@@ -201,7 +202,7 @@ FITCC4:
 ; FITMHL accepts the operand of JP (HL).
 ; (IX) qualifies only when written with
 ; no displacement at all, so (IX+0) is
-; refused here as Atom refuses it.
+; rejected here as Atom rejects it.
 
 FITMHL:
   ld a,(ix+OKND)
@@ -230,9 +231,8 @@ FITMHL:
                  ; JP.
   jr FITOK0
 
-; FITR8C accepts a register for IN r,(C)
-; and OUT (C),r: anything with a byte
-; register's kind but (HL).
+; FITR8C accepts a byte register other
+; than (HL) for IN r,(C) and OUT (C),r.
 
 FITR8C:
   ld a,(ix+OKND)
