@@ -169,14 +169,10 @@ MPLOAD:
 ; current class0 delta
 
   ld (NDELTAS),hl
-  ld hl,NALBASE  ; immutable loader
-                 ; bytes
-  ld bc,AL_LEN   ; exact loader extent
-  ld ix,AL_FIX   ; loader fixup cursor
+  ld hl,RL_AL    ; library module
   ld iy,NDELTAS  ; admitted class
                  ; directory
-  call NMSTREAM  ; bind only selected
-                 ; bytes
+  call LIBCOPY   ; selected bytes
 
 ; selected math groups
 
@@ -193,13 +189,10 @@ MPLOAD:
 ; current class1 delta
 
   ld (NDELTAS+2),hl
-  ld hl,NAUBASE  ; immutable unary bytes
-  ld bc,AU_LEN   ; exact unary extent
-  ld ix,AU_FIX   ; unary fixup cursor
+  ld hl,RL_AU    ; library module
   ld iy,NDELTAS  ; admitted class
                  ; directory
-  call NMSTREAM  ; bind only selected
-                 ; bytes
+  call LIBCOPY   ; selected bytes
 
 MPCORE:
 
@@ -217,7 +210,7 @@ MPCORE:
 ; actual core work
 
   ld hl,(NOUTMW)
-  ld de,FP_VAR   ; source scratch alias
+  ld de,CB_WORK  ; library scratch base
   call MDIFF     ; modular class delta
 
 ; current class1 delta
@@ -230,7 +223,7 @@ MPCORE:
 
 ; source division hook
 
-  ld de,TRAP_DIV
+  ld de,CB_DIV
   call MDIFF     ; modular class delta
 
 ; current class2 delta
@@ -243,19 +236,16 @@ MPCORE:
 
 ; source overflow hook
 
-  ld de,TRAP_FOV
+  ld de,CB_OV
   call MDIFF     ; modular class delta
 
 ; current class3 delta
 
   ld (NDELTAS+6),hl
-  ld hl,NACBASE  ; immutable core bytes
-  ld bc,AC_LEN   ; exact core extent
-  ld ix,AC_FIX   ; core fixup cursor
+  ld hl,RL_AC    ; library module
   ld iy,NDELTAS  ; admitted class
                  ; directory
-  call NMSTREAM  ; bind only selected
-                 ; bytes
+  call LIBCOPY   ; selected bytes
   call MDLOAD    ; loader class delta
 
 ; current class0 delta
@@ -271,14 +261,10 @@ MPCORE:
 ; current class2 delta
 
   ld (NDELTAS+4),hl
-  ld hl,NABBASE  ; immutable adapter
-                 ; bytes
-  ld bc,AB_LEN   ; exact adapter extent
-  ld ix,AB_FIX   ; adapter fixup cursor
+  ld hl,RL_AB    ; library module
   ld iy,NDELTAS  ; admitted class
                  ; directory
-  call NMSTREAM  ; bind only selected
-                 ; bytes
+  call LIBCOPY   ; selected bytes
   ld bc,24       ; no resident scratch
   call NMZERO
 
@@ -287,16 +273,14 @@ MPFLOOR:
   and 8          ; optional INT source
   jr z,MPZERO
   ld hl,(NOUTFLO)
-  ld de,NAFBASE
+  ld de,CB_FLOOR
   call MDIFF     ; floor self delta
   ld (NDELTAS),hl
   call MDQTY     ; quantity fatal hook
   ld (NDELTAS+2),hl
-  ld hl,NAFBASE
-  ld bc,IF_LEN   ; counted floor bytes
-  ld ix,IF_FIX
+  ld hl,RL_IF    ; floor module
   ld iy,NDELTAS
-  call NMSTREAM  ; real checked writer
+  call LIBCOPY   ; real checked writer
 
 MPZERO:
   call MSLOTLEN
@@ -324,7 +308,7 @@ MDLOAD:
 ; actual loader base
 
   ld hl,(NOUTLOAD)
-  ld de,NALBASE  ; source loader base
+  ld de,CB_LOAD  ; library loader base
   jr MDIFF
 
 ; Return core binding delta in HL.
@@ -335,7 +319,7 @@ MDCORE:
 ; actual core base
 
   ld hl,(NOUTCORE)
-  ld de,NACBASE  ; source core base
+  ld de,CB_CORE  ; library core base
   jr MDIFF
 
 ; Return quantity-hook delta in HL.
@@ -346,7 +330,7 @@ MDQTY:
 ; actual quantity hook
 
   ld hl,(NOUTERR)
-  ld de,TRAP_IQ  ; source quantity hook
+  ld de,CB_QTY   ; library quantity hook
 
 ; HL actual, DE source address. Return
 ; modular binding delta HL. AF scratch.

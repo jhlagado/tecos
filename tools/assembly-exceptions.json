@@ -15,7 +15,7 @@
       "OUTWARN:  DB    \"Secondary: temporary close failed\",13,10,\"$\"",
       "NIQMSG:   DB    \"?ILLEGAL QUANTITY ERROR IN \"",
       "NTYMSG:   DB    \"?TYPE MISMATCH ERROR IN \"",
-      "  DW COMEND,STKBASE,STKTOP,RTDATA,START,LINEBUF,OUTBUF,SRCBUF,CODEEND,WORKBASE"
+      "  DW COMEND,STKBASE,STKTOP,0,START,LINEBUF,OUTBUF,SRCBUF,CODEEND,WORKBASE"
     ],
     "headers": {}
   },

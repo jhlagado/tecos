@@ -1,15 +1,75 @@
 # Baza
 
-Native Z80 compiler for classic Microsoft BASIC, targeting C64 BASIC V2 language semantics under TEC-OS / CP/M services. `BAZA.COM` compiles natively; standalone generated programs load at `0100h`.
+Baza is a native Z80 compiler for Commodore 64 BASIC V2 programs. It runs
+on TEC-OS, or any CP/M 2.2 system with the same BDOS behaviour, and turns a
+numbered BASIC source file into a standalone `.COM` program that loads at
+`0100h`. The compiled program needs neither the compiler nor its library.
 
-The BZ1 specification is approved and closed under Origo P7 decision BZ-14. BZ2 is active after bounded native resource calibration and harness preparation; see [the approved baseline](docs/approval.md). BZ2 now has a native normalized numeric-literal/default-numeric/scalar-string LET/PRINT/END/GOTO/GOSUB/RETURN/REM compiler slice with transient tokenization;see [native implementation](docs/native-slice.md) and [measured size](docs/size-account.md). Native arithmetic expressions support +, -, *, /, unary signs, parentheses, SGN(), INT() and ABS(); see [expressions](docs/native-expressions.md) and [numeric functions](docs/native-int.md). Full BASIC/runtime gates remain open.
+```
+A>BAZA HELLO
+COM written
+A>HELLO
+HELLO FROM BAZA
+```
 
-Read [language](docs/language.md), [token matrix](docs/compatibility.md), [runtime](docs/runtime.md), [architecture](docs/architecture.md), [platform](docs/platform.md), [numerical alternatives](docs/numerics.md), [dynamic semantics](docs/dynamic-semantics.md), [source/device alternatives](docs/source-and-device-alternatives.md), [D2 channel proposal](docs/portable-channels-proposal.md), and [qualification](docs/qualification.md). The authoritative study decisions, reviews, gates and evidence live in [Origo P7](https://github.com/jhlagado/origo/tree/main/studies/p7-baza).
+`BAZA HELLO` reads `HELLO.BAS`, or `HELLO.BAZ` when there is no `.BAS`, and
+writes `HELLO.COM` on the same drive. An existing `HELLO.COM` is never
+overwritten. The compiler needs two files on the current drive:
 
-Node 20 or later, no dependencies: `npm run check`, `npm test`, `npm run model`. These validate the specification and price layouts; they do not compile BASIC or certify the native product. `test/cases.json` contains the registered executable corpus. Forty-nine cases now have qualified native evidence; the other active cases remain pending.
+| File | Holds |
+| --- | --- |
+| `BAZA.COM` | The compiler, 11,520 bytes |
+| `BAZA.RTL` | The runtime library the compiler copies into programs, 3,072 bytes |
 
-The latest [f32 suitability investigation](docs/f32-suitability.md) compares source,2130isolated released-code cases and alternative exponent/mantissa allocations. It supersedes f40 as an inevitable numerical choice;full BASIC/TEC-OS qualification remains separate. `npm run model:formats` runs the precision/range model. Optional released-helper study requires pinned externalVRL/emulator inputs and Node24preparation;see the investigation for exact reproduction.
+Line numbers must ascend in the source file. A program is compiled as
+written, so a repeated or out-of-order line is an error, not an edit.
 
-Native development artifacts are in [dist](dist/README.md);source is [src/baza.asm](src/baza.asm). The full approved specification remains controlling.
+## What it compiles
 
-Assembly policy and enforced checks: [docs/assembly-style.md](docs/assembly-style.md).
+The current compiler handles `PRINT` with `;` and `,`, `LET` and implicit
+assignment to numeric and string scalars, `GOTO`, `GOSUB`, `RETURN`, `END`
+and `REM`, numeric expressions with `+ - * /`, unary signs and parentheses,
+and `SGN`, `INT` and `ABS`. Numbers are f32 values printed to seven
+significant digits. The rest of the Baza Core language is being added stage
+by stage, as listed in the Origo P7 roadmap.
+
+## How a program is laid out
+
+A compiled program starts with a jump to the runtime's startup code. The
+application follows at `0103h`, and only the runtime modules it uses come
+after it: the console core always, the transfer, control and numeric modules
+when the program needs them. A `PRINT`-only program is 418 bytes.
+
+## Building and testing
+
+Host checks need Node 20 or later and no packages: `npm test` and
+`npm run check`. They check the specification, the stored evidence and the
+persisted native outputs; they do not run the compiler.
+
+The native build and tests run the pinned TEC-OS ROM and TAS assembler in
+an emulator. Prepare them once with Node 24.22.1 first on `PATH`:
+
+```bash
+tools/setup-native.sh WORK path/to/complete-output.tar.gz
+```
+
+then build `BAZA.COM` and `BAZA.RTL` and run the native qualification:
+
+```bash
+node tools/build-native.mjs WORK/tecos-root WORK/packet/output dist/BAZA.COM build.json
+```
+
+```bash
+node tools/qualify-native-slice.mjs WORK/tecos-root WORK/packet/output dist/BAZA.COM build.json report.json all
+```
+
+[docs/native-harness.md](docs/native-harness.md) describes the harness and
+the archive it needs. Assembly follows the compact TEC-OS style that
+`npm run check:asm` enforces, described in
+[docs/assembly-style.md](docs/assembly-style.md).
+
+The study records, decisions, gates and review findings are in
+[Origo P7](https://github.com/jhlagado/origo/tree/main/studies/p7-baza).
+Some documents in `docs/` describe the BZ1 specification and BZ2 design
+history; Origo P7 BZ-22 and BZ-25 record where the current design departs
+from them.

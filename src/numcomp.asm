@@ -66,7 +66,7 @@ NPERROR:
   or a
   jp z,MPREF     ; omit formatter/work
   ld hl,(NOUTFMT)
-  ld de,NFBASE   ; resident formatter
+  ld de,CB_FMT   ; library formatter
                  ; base
   or a           ; establish test/borrow
   sbc hl,de      ; formatter self delta
@@ -75,16 +75,21 @@ NPERROR:
 
   ld (NDELTAS),hl
   ld hl,(NOUTWID)
+  push hl
   ld de,NWBASE   ; resident helper base
   or a           ; establish test/borrow
-  sbc hl,de      ; shared wide delta
+  sbc hl,de      ; resident wide delta
+  ld (NWDELTA),hl
+  pop hl
+  ld de,CB_WIDE  ; library wide base
+  or a
+  sbc hl,de      ; wide class delta
 
 ; current class1 delta
 
   ld (NDELTAS+2),hl
-  ld (NWDELTA),hl
   ld hl,(NOUTWRK)
-  ld de,NUMWORK  ; resident private work
+  ld de,CB_WORK  ; library work base
   or a           ; establish test/borrow
   sbc hl,de      ; private work delta
 
@@ -95,7 +100,7 @@ NPERROR:
 ; actual quantity hook
 
   ld hl,(NOUTERR)
-  ld de,TRAP_IQ  ; resident fatal hook
+  ld de,CB_QTY   ; library fatal hook
   or a           ; establish test/borrow
   sbc hl,de      ; runtime fatal binding
 
@@ -109,14 +114,10 @@ NPERROR:
   ld iy,NWDELTA
   call NMSTREAM  ; bind only selected
                  ; bytes
-  ld hl,NFBASE   ; immutable display
-                 ; code
-  ld bc,769
-  ld ix,NF_FIX
+  ld hl,RL_NF    ; display formatter
   ld iy,NDELTAS  ; admitted class
                  ; directory
-  call NMSTREAM  ; bind only selected
-                 ; bytes
+  call LIBCOPY   ; library module
   ld bc,128      ; no compiler data leak
   call NMZERO
   jp MPREF

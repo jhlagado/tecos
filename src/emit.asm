@@ -69,16 +69,33 @@ RTENTRY1:
   ld de,(RTDELTA)
   or a           ; clear borrow
   sbc hl,de      ; biased entry address
-  ld (RTDATA+RTENTRY),hl
-  ld hl,(FOOTADDR)
-  ld (RTDATA+RTPTR),hl
+  ld (RTENTW),hl
+  ld hl,RL_CON   ; console module
+  call LIBGET
+  jr c,RTGO      ; pass1 has counted
 
-; Copy the console after its leading JP.
+; Patch the loaded copy's footer pointer
+; and entry word, then relocate it.
 
-  ld hl,RTDATA+3
-  ld bc,RTLEN-3  ; console span
-  ld ix,RT_FIX   ; console fixups
-  call RTCOPY
+  push hl        ; console bytes
+  ld de,RTPTR-3
+  add hl,de      ; footer pointer word
+  ld de,(FOOTADDR)
+  ld (hl),e      ; footer address
+  inc hl
+  ld (hl),d
+  pop hl
+  push hl        ; console bytes
+  ld de,RTENTRY-3
+  add hl,de      ; entry word
+  ld de,(RTENTW)
+  ld (hl),e      ; biased entry
+  inc hl
+  ld (hl),d
+  pop hl         ; console bytes
+  call RTCOPY    ; console relocated
+
+RTGO:
   ld a,(MODGO)
   or a           ; omit unused helper
   jr z,RTNUM
@@ -87,10 +104,9 @@ RTENTRY1:
   or a
   sbc hl,de      ; less its origin
   ld (GODELTA),hl
-  ld hl,GODATA   ; selected module bytes
-  ld bc,GOLEN
-  ld ix,GO_FIX   ; transfer fixups
-  call RTCOPY
+  ld hl,RL_GO    ; transfer module
+  call LIBGET    ; pass2 loads it
+  call nc,RTCOPY
   ld a,(MODCTRL)
   or a           ; control is optional
   jr z,RTNUM
@@ -99,10 +115,9 @@ RTENTRY1:
   or a
   sbc hl,de      ; less its origin
   ld (CTDELTA),hl
-  ld hl,CTDATA   ; boot and frame code
-  ld bc,CTLEN
-  ld ix,CT_FIX   ; control fixups
-  call RTCOPY
+  ld hl,RL_CT    ; control module
+  call LIBGET    ; pass2 loads it
+  call nc,RTCOPY
 
 ; Control's boot ends with a jump to its
 ; own end. Continue to the application.
@@ -117,10 +132,10 @@ RTNUM:
   call NLAYOUT   ; bind selected layout
   jp NUMPREF     ; emit those groups
 
-; Stream BC template bytes from HL with
-; fixup table IX against the delta
-; directory. IY survives. Main registers
-; change.
+; Stream BC loaded module bytes from HL
+; with fixup table IX against the
+; console, transfer and control deltas.
+; IY survives. Main registers change.
 
 RTCOPY:
   push iy        ; caller's IY

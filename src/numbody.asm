@@ -8,18 +8,14 @@ NUMWORK:
 DWORK     EQU   NUMWORK
 FWORK     EQU   NUMWORK
 %include "DECSTATE.ASM"
-%include "FMTSTATE.ASM"
 NWBASE:
 %include "DECWIDE.ASM"
 NPBASE:
 %include "DECPARSE.ASM"
 %include "DECF32.ASM"
-NFBASE:
-%include "F32FMT.ASM"
 %include "NUMBIND.ASM"
-%include "NUMFIX.INC"
+NW_FIX:   DB    0
 %include "NUMLIT.ASM"
-%include "MATHBODY.ASM"
 
 ; Arithmetic source is copied, never
 ; called by the compiler. A direct

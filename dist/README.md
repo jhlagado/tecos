@@ -1,17 +1,17 @@
-# BZ2 development artifacts
+# Development artifacts
 
-BAZA.COM is the native normalized-source numeric-literal/default-numeric and
-literal-backed scalar-string LET/PRINT/END/GOTO/GOSUB/RETURN/REM compiler slice,
-including basic numeric arithmetic expressions and SGN()/INT()/ABS().
-It is a development artifact, not a release or complete BASIC implementation.
-HELLO.COM was compiled by BAZA.COM under the pinned whole-ROM TEC-OS harness
-from examples/HELLO.BAS and remains byte-identical to the prior artifact.
-No host BASIC compiler produced either executable.
+`BAZA.COM` and `BAZA.RTL` are the current native compiler and its runtime
+library, built by `tools/build-native.mjs` with the pinned TAS under
+TEC-OS. Both must be on the current drive when compiling. `HELLO.COM` is
+`examples/HELLO.BAS` compiled by this `BAZA.COM` in the native harness. No
+host compiler produced any of them. They are development builds, not a
+release.
 
-Exact supported forms/resources: [native functions](../docs/native-int.md).
-Current compiler: 14,080 file / 13,824 logical bytes.
-SHA256, build closure, complete native traces and independent review are in
-Origo P7 evidence/bz2/int-language-* records.
+| File | Bytes | Notes |
+| --- | ---: | --- |
+| `BAZA.COM` | 11,520 | 11,288 logical bytes |
+| `BAZA.RTL` | 3,072 | library format 1 |
+| `HELLO.COM` | 512 | 418 logical bytes |
 
-The approved complete language remains the goal. Use fresh output names;
-existing COM files are protected. Physical hardware qualification is deferred.
+The supported language and sizes are in [the README](../README.md) and
+[docs/size-account.md](../docs/size-account.md).

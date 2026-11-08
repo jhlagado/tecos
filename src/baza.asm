@@ -3,16 +3,13 @@
 ; binds addresses in pass1 and writes in
 ; pass2. Only a closed, rechecked
 ; temporary becomes the final COM. The
-; runtime templates are embedded data
-; before START, copied after the
+; runtime modules are read from
+; BAZA.RTL and copied after the
 ; application in generated programs.
 
   ORG $0100
   jp START
-%include "RT.INC"
-%include "GOTO.INC"
-%include "CONTROL.INC"
-%include "RTFIX.INC"
+%include "RTL.INC"
 %include "NUMBODY.ASM"
 
 ; Start the native compiler from the
@@ -36,6 +33,7 @@ START:
   call CMDLINE   ; tail before DMA use
   call FINALNAM  ; same drive and stem
   call NOFINAL   ; protect the old COM
+  call LIBOPEN   ; runtime library
   call STINIT    ; line/symbol arenas
   xor a
   ld (MODGO),a   ; runtime dependencies
@@ -108,6 +106,7 @@ NEXTPASS:
 %include "SCAN.ASM"
 %include "EMIT.ASM"
 %include "FILES.ASM"
+%include "LIBIO.ASM"
 %include "ERRORS.ASM"
 %include "EDITOR.ASM"
 %include "LINES.ASM"

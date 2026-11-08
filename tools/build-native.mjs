@@ -1,26 +1,76 @@
 // Bootstrap by executing native TAS.COM under real TEC-OS, not host assembly.
-import {verifyFloorMetadata,boundFloor,floorSources} from './floor-binding-format.mjs';
+// BZ4c: the runtime is in BAZA.RTL, built from natively assembled templates
+// and native binding manifests by build-rtl.mjs and written beside the
+// compiler. The compiler carries only the library directory, rtl.inc, which
+// must match the library built here.
+import {verifyFloorMetadata,floorSources} from './floor-binding-format.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
-import {verifyArithmeticMetadata,boundArithmeticGroup,arithmeticSources} from './arithmetic-binding-format.mjs';
+import {verifyArithmeticMetadata,arithmeticSources} from './arithmetic-binding-format.mjs';
 import {keywordTable} from './keyword-table.mjs';
-import {verifyNumericMetadata,verifyResidentNumeric} from './numeric-provenance.mjs';
+import {verifyNumericMetadata} from './numeric-provenance.mjs';
 import {verifyTemplates,verifyControlTemplate} from './template-provenance.mjs';
 import assert from 'node:assert/strict';
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdtempSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {createHarness,sha} from './tec-os-harness.mjs';
+
 const [root,packet,out,report]=process.argv.slice(2);
+assert.ok(out.endsWith('.COM'),'compiler output path ends in .COM');
+const libraryOut=out.slice(0,-4)+'.RTL';
 await checkAssemblyStyle(root);
 const h=await createHarness(root,packet);
-const source=readFileSync(new URL('../src/baza.asm',import.meta.url),'utf8'),includes={},sourceHashes={};function collect(text){for(const m of text.matchAll(/^%include\s+"([^"]+)"/gim)){const name=m[1];assert.match(name,/^[A-Z0-9_]{1,8}\.(ASM|INC)$/);if(includes[name]!==undefined)continue;const numeric=['DECSTATE.ASM','FMTSTATE.ASM','DECWIDE.ASM','DECPARSE.ASM','DECF32.ASM','F32FMT.ASM','F037.ASM','F038.ASM','F039.ASM','F03A.ASM','F03B.ASM','F03C.ASM','F03D.ASM','F32LOAD.ASM','F32OPER.ASM','F32UNA.ASM','F32FLOOR.ASM','FLOORENT.ASM','FLOOROPS.ASM'];const path=numeric.includes(name)?'runtime/f32/'+name.toLowerCase():name==='RT.INC'?'generated/runtime.inc':name.endsWith('.INC')?'generated/'+name.toLowerCase():name.toLowerCase();const body=readFileSync(new URL('../src/'+path,import.meta.url),'utf8');includes[name]=body;sourceHashes[path]=sha(Buffer.from(body));collect(body);}}collect(source);
+const src=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
+const source=src('baza.asm'),includes={},sourceHashes={};
+const f32=['DECSTATE.ASM','DECWIDE.ASM','DECPARSE.ASM','DECF32.ASM'];
+function collect(text){for(const m of text.matchAll(/^%include\s+"([^"]+)"/gim)){const name=m[1];assert.match(name,/^[A-Z0-9_]{1,8}\.(ASM|INC)$/);if(includes[name]!==undefined)continue;const path=f32.includes(name)?'runtime/f32/'+name.toLowerCase():name.endsWith('.INC')?'generated/'+name.toLowerCase():name.toLowerCase();const body=src(path);includes[name]=body;sourceHashes[path]=sha(Buffer.from(body));collect(body);}}
+collect(source);
 assert.equal(includes['KEYWORDS.INC'],keywordTable(readFileSync(new URL('../test/token-spellings.json',import.meta.url),'utf8')),'exact approved native vocabulary');
-verifyTemplates(includes['RT.INC'],includes['GOTO.INC'],readFileSync(new URL('../src/runtime/console.asm',import.meta.url)),readFileSync(new URL('../src/runtime/goto.asm',import.meta.url)));
 
-const verifiedControl=verifyControlTemplate(includes['CONTROL.INC'],includes['RT.INC'],includes['GOTO.INC'],readFileSync(new URL('../src/runtime/ctrlboot.asm',import.meta.url)),readFileSync(new URL('../src/runtime/control.asm',import.meta.url)));
+// The library's inputs keep their native provenance checks.
+const gen=f=>src('generated/'+f),f32src=n=>Buffer.from(src('runtime/f32/'+n));
+verifyTemplates(gen('runtime.inc'),gen('goto.inc'),readFileSync(new URL('../src/runtime/console.asm',import.meta.url)),readFileSync(new URL('../src/runtime/goto.asm',import.meta.url)));
+verifyControlTemplate(gen('control.inc'),gen('runtime.inc'),gen('goto.inc'),readFileSync(new URL('../src/runtime/ctrlboot.asm',import.meta.url)),readFileSync(new URL('../src/runtime/control.asm',import.meta.url)));
+const manifest=f=>JSON.parse(readFileSync(new URL('../test/'+f,import.meta.url)));
+const numericManifest=manifest('numeric-binding.json'),arithmeticManifest=manifest('arithmetic-binding.json'),floorManifest=manifest('floor-binding.json');
+verifyNumericMetadata(gen('numfix.inc'),Object.fromEntries(['decwide','fmtstate','f32fmt'].map(n=>['src/runtime/f32/'+n+'.asm',f32src(n+'.asm')])),numericManifest,h.pins);
+verifyArithmeticMetadata(gen('arfix.inc'),Object.fromEntries(arithmeticSources.map(p=>[p,Buffer.from(readFileSync(new URL('../'+p,import.meta.url)))])),arithmeticManifest,h.pins,manifest('f32-source.json'));
+verifyFloorMetadata(gen('ifbase.inc'),Object.fromEntries(floorSources.map(p=>[p,Buffer.from(readFileSync(new URL('../'+p,import.meta.url)))])),floorManifest,h.pins);
 
-const numericManifest=JSON.parse(readFileSync(new URL('../test/numeric-binding.json',import.meta.url)));verifyNumericMetadata(includes['NUMFIX.INC'],Object.fromEntries(['decwide','fmtstate','f32fmt'].map(n=>['src/runtime/f32/'+n+'.asm',Buffer.from(includes[n.toUpperCase()+'.ASM'])])),numericManifest,h.pins);
-const arithmeticManifest=JSON.parse(readFileSync(new URL('../test/arithmetic-binding.json',import.meta.url)));verifyArithmeticMetadata(includes['ARFIX.INC'],Object.fromEntries(arithmeticSources.map(p=>[p,Buffer.from(includes[p.split('/').at(-1).toUpperCase()])])),arithmeticManifest,h.pins,JSON.parse(readFileSync(new URL('../test/f32-source.json',import.meta.url))));
-const floorManifest=JSON.parse(readFileSync(new URL('../test/floor-binding.json',import.meta.url)));verifyFloorMetadata(includes['IFBASE.INC'],Object.fromEntries(floorSources.map(p=>[p,Buffer.from(includes[p.split('/').at(-1).toUpperCase()])])),floorManifest,h.pins);
-const equ=(name,text)=>{const match=text.match(new RegExp('^'+name+' EQU \\$([0-9A-F]+)$','m'));assert.ok(match,'template constant '+name);return parseInt(match[1],16);};
-const templates={console:equ('RTLEN',includes['RT.INC']),goto:equ('GOLEN',includes['GOTO.INC']),control:equ('CTLEN',includes['CONTROL.INC'])},templateAddresses={app:equ('RT_APP',includes['RT.INC']),extendedApp:equ('GOAPP',includes['GOTO.INC']),error:equ('GORAIS',includes['GOTO.INC']),entryPointerOffset:equ('RTENTRY',includes['RT.INC']),context:equ('RT_CTX',includes['RT.INC']),setSource:equ('RT_SRC',includes['RT.INC']),controlBoot:equ('CT_BOOT',includes['CONTROL.INC']),controlApp:equ('CT_APP',includes['CONTROL.INC']),controlNext:equ('CT_NEXT',includes['CONTROL.INC'])};
-const result=h.assemble(source,'BAZA',includes),repeat=h.assemble(source,'BAZA',includes);assert.deepEqual(result.bytes,repeat.bytes,'two clean native compiler builds');const tag=Buffer.from(result.bytes).indexOf(Buffer.from('BZCM'));assert.ok(tag>=0);const names=['imageEnd','stackBase','stackTop','runtimeTemplate','entry','lineBuffer','outputBuffer','sourceBuffer','codeEnd','workBase','normalizationPhase','normalizationIndexEnd','symbolBaseWord','symbolEndWord','symbolLimitWord'];const addresses=Object.fromEntries(names.map((n,i)=>[n,result.bytes[tag+4+i*2]|result.bytes[tag+5+i*2]<<8]));assert.equal(addresses.imageEnd,tag+0x100);const ntag=Buffer.from(result.bytes).indexOf(Buffer.from('BNUM'),tag+34);assert.equal(ntag,tag+34,'numeric build receipt');const nnames=['bodyStart','bodyEnd','work','wide','decimal','formatter','binder','binderEnd','binderStateEnd','literal','literalValue','byteCallback','selectionWord','outputFormatterWord','outputWorkWord','outputAppWord'],numericAddresses=Object.fromEntries(nnames.map((n,i)=>[n,result.bytes[ntag+4+i*2]|result.bytes[ntag+5+i*2]<<8]));const atag=Buffer.from(result.bytes).indexOf(Buffer.from('BARI'),ntag+36);assert.equal(atag,tag+70,'arithmetic build receipt');const anames=['core','loader','binary','unary','metadata','end','parser','parserStateStart','parserStateEnd','selectionWord','depthWord','outputLoaderWord','outputCoreWord','outputBinaryWord','outputUnaryWord','outputDivisionWord','outputOverflowWord','outputWorkWord','outputArenaWord','atomCallback','reduceCallback'],arithmeticAddresses=Object.fromEntries(anames.map((name,i)=>[name,result.bytes[atag+4+i*2]|result.bytes[atag+5+i*2]<<8]));const ar=arithmeticAddresses;assert.deepEqual([ar.loader-ar.core,ar.binary-ar.loader,ar.unary-ar.binary,ar.metadata-ar.unary,ar.end-ar.metadata,ar.parserStateStart-ar.parser,ar.parserStateEnd-ar.parserStateStart],[646,34,75,186,65,622,267]);const itag=Buffer.from(result.bytes).indexOf(Buffer.from('BINT'),atag+46);assert.equal(itag,tag+116,'integer build receipt');const inames=['floor','end','metadata','metadataEnd','outputFloorWord'],integerAddresses=Object.fromEntries(inames.map((name,i)=>[name,result.bytes[itag+4+i*2]|result.bytes[itag+5+i*2]<<8]));assert.deepEqual([integerAddresses.floor-ar.unary,integerAddresses.end-integerAddresses.floor,integerAddresses.metadata-ar.metadata,integerAddresses.metadataEnd-integerAddresses.metadata],[65,121,61,4]);assert.deepEqual(Buffer.from(result.bytes.subarray(integerAddresses.floor-256,integerAddresses.end-256)),boundFloor(floorManifest.group,{floor:integerAddresses.floor,quantity:numericAddresses.bodyEnd-6},floorManifest),'native resident floor closure');const arithmeticBases={core:ar.core,loader:ar.loader,binary:ar.binary,unary:ar.unary,work:numericAddresses.work,quantity:numericAddresses.bodyEnd-6,division:numericAddresses.bodyEnd-9,overflow:numericAddresses.bodyEnd-3};for(const g of arithmeticManifest.groups)assert.deepEqual(Buffer.from(result.bytes.subarray(arithmeticBases[g.name]-256,arithmeticBases[g.name]-256+g.bytes)),boundArithmeticGroup(g,arithmeticBases,arithmeticManifest),'native resident arithmetic '+g.name);assert.equal(ar.core,numericAddresses.literalValue+4);assert.equal(ar.end,numericAddresses.bodyEnd-9);const arithmeticAllocation={instructionBytes:941,metadataBytes:65,floorInstructions:121,floorMetadata:4,extraResidentScratchBytes:0,sourceWorkAlias:numericAddresses.work,parserInstructions:622,parserWorkspace:267};
-const n=numericAddresses;verifyResidentNumeric(result.bytes,n,numericManifest);assert.equal(n.bodyEnd,addresses.entry);const numericAllocation={workBytes:n.wide-n.work,wideCodeBytes:n.decimal-n.wide,decimalCodeBytes:n.formatter-n.decimal,formatterInstructionBytes:numericManifest.groups.find(g=>g.name==='formatter').exports.FTABLE,formatterConstantBytes:n.binder-n.formatter-numericManifest.groups.find(g=>g.name==='formatter').exports.FTABLE,binderCodeBytes:n.binderEnd-n.binder,binderStateBytes:n.binderStateEnd-n.binderEnd,metadataBytes:n.literal-n.binderStateEnd,literalCodeBytes:n.literalValue-4-n.literal,literalStateBytes:8,compilerTrapBytes:n.bodyEnd-ar.end,arithmeticCodeBytes:820,arithmeticMetadataBytes:61,floorCodeBytes:121,floorMetadataBytes:4};assert.deepEqual(Object.values(numericAllocation),[400,147,1002,748,21,173,3,140,58,8,9,820,61,121,4]);const numericCode=147+1002+748+173+58+9+820+121,numericWork=400+3+8;const allocation={logicalBytes:addresses.imageEnd-0x100,engineInstructions:addresses.codeEnd-addresses.entry+3-19-409-20-267+numericCode,runtimeTemplate:n.bodyStart-addresses.runtimeTemplate,constants:addresses.workBase-addresses.codeEnd+408+140+21+61+4,workspace:addresses.stackBase-addresses.workBase+40+numericWork+267,reservedStack:addresses.stackTop-addresses.stackBase,receiptBytes:130};assert.equal(allocation.engineInstructions+allocation.runtimeTemplate+allocation.constants+allocation.workspace+allocation.reservedStack,allocation.logicalBytes,'complete disjoint allocation');writeFileSync(out,result.bytes);writeFileSync(report,JSON.stringify({kind:'native-TECOS-TAS-Baza-build',sourceSha256:sha(Buffer.from(source)),runtimeIncludeSha256:sha(Buffer.from(includes['RT.INC'])),includeSourceHashes:sourceHashes,compilerSha256:sha(result.bytes),compilerFileBytes:result.bytes.length,controlTemplateSha256:verifiedControl.controlTemplateSha256,addresses,numericAddresses,arithmeticAddresses,integerAddresses,arithmeticAllocation,numericAllocation,allocation,templates,templateAddresses,allocationNotes:'Numeric code/state/metadata before START are partitioned explicitly; 130 receipt bytes are outside logical image; arithmetic templates alias compiler numeric work only because they never execute in the compiler; their generated work is separate; parser267 state is charged to workspace, not instructions. Workspace includes 19 mutable index-state bytes and 1 tokenizer scratch byte plus 20 symbol state/scratch bytes embedded before CODEEND; constants include the 408-byte keyword table there; all are excluded from engineInstructions',cycles:result.cycles,repeatCycles:repeat.cycles,reproducibleCompilerBuilds:true,stdout:result.stdout,pins:h.pins},null,2)+'\n');console.log(JSON.stringify({compilerFileBytes:result.bytes.length,compilerSha256:sha(result.bytes)}));
+// Package the library and require the committed directory to match it.
+const scratch=mkdtempSync(join(tmpdir(),'bazartl-')),freshInc=join(scratch,'rtl.inc');
+execFileSync(process.execPath,[new URL('./build-rtl.mjs',import.meta.url).pathname,libraryOut,freshInc]);
+assert.equal(readFileSync(freshInc,'utf8'),includes['RTL.INC'],'src/generated/rtl.inc is current: run tools/build-rtl.mjs');
+const library=readFileSync(libraryOut);
+
+const equ=name=>{const match=includes['RTL.INC'].match(new RegExp('^'+name+' EQU \\$([0-9A-F]+)$','m'));assert.ok(match,'library constant '+name);return parseInt(match[1],16);};
+const templates={console:equ('RTLEN'),goto:equ('GOLEN'),control:equ('CTLEN')},templateAddresses={app:equ('RT_APP'),extendedApp:equ('GOAPP'),error:equ('GORAIS'),entryPointerOffset:equ('RTENTRY'),context:equ('RT_CTX'),setSource:equ('RT_SRC'),controlBoot:equ('CT_BOOT'),controlApp:equ('CT_APP'),controlNext:equ('CT_NEXT')};
+
+const result=h.assemble(source,'BAZA',includes),repeat=h.assemble(source,'BAZA',includes);
+assert.deepEqual(result.bytes,repeat.bytes,'two clean native compiler builds');
+const word=(at,i)=>result.bytes[at+4+i*2]|result.bytes[at+5+i*2]<<8;
+const tag=Buffer.from(result.bytes).indexOf(Buffer.from('BZCM'));assert.ok(tag>=0);
+const names=['imageEnd','stackBase','stackTop','runtimeTemplate','entry','lineBuffer','outputBuffer','sourceBuffer','codeEnd','workBase','normalizationPhase','normalizationIndexEnd','symbolBaseWord','symbolEndWord','symbolLimitWord'];
+const addresses=Object.fromEntries(names.map((n,i)=>[n,word(tag,i)]));assert.equal(addresses.imageEnd,tag+0x100);
+const ntag=tag+34;assert.equal(Buffer.from(result.bytes.subarray(ntag,ntag+4)).toString(),'BNUM','numeric build receipt');
+const nnames=['bodyStart','bodyEnd','work','wide','decimal','formatter','binder','binderEnd','binderStateEnd','literal','literalValue','byteCallback','selectionWord','outputFormatterWord','outputWorkWord','outputAppWord'],numericAddresses=Object.fromEntries(nnames.map((n,i)=>[n,word(ntag,i)]));
+const atag=tag+70;assert.equal(Buffer.from(result.bytes.subarray(atag,atag+4)).toString(),'BARI','arithmetic build receipt');
+const anames=['core','loader','binary','unary','metadata','end','parser','parserStateStart','parserStateEnd','selectionWord','depthWord','outputLoaderWord','outputCoreWord','outputBinaryWord','outputUnaryWord','outputDivisionWord','outputOverflowWord','outputWorkWord','outputArenaWord','atomCallback','reduceCallback'],arithmeticAddresses=Object.fromEntries(anames.map((n,i)=>[n,word(atag,i)]));
+const itag=tag+116;assert.equal(Buffer.from(result.bytes.subarray(itag,itag+4)).toString(),'BINT','integer build receipt');
+const integerAddresses=Object.fromEntries(['floor','end','metadata','metadataEnd','outputFloorWord'].map((n,i)=>[n,word(itag,i)]));
+// No runtime arithmetic or formatter remains in the compiler image.
+for(const n of ['core','loader','binary','unary','metadata','end'])assert.equal(arithmeticAddresses[n],0,'no resident arithmetic '+n);
+assert.equal(numericAddresses.formatter,0,'no resident formatter');
+assert.equal(integerAddresses.floor,0,'no resident floor');
+
+// The wide helpers stay resident for compile-time decimal conversion and
+// are copied from there; they have no fixups, so they match canonically.
+const wide=numericManifest.groups.find(g=>g.name==='wide');assert.equal(wide.fixups.length,0);
+assert.deepEqual(Buffer.from(result.bytes.subarray(numericAddresses.wide-256,numericAddresses.wide-256+wide.bytes)),Buffer.from(wide.canonicalBytesHex,'hex'),'resident wide helpers');
+assert.equal(numericAddresses.bodyEnd,addresses.entry);
+
+const allocation={logicalBytes:addresses.imageEnd-0x100,codeAndConstantsBytes:addresses.workBase-0x100,workspaceBytes:addresses.stackBase-addresses.workBase,reservedStack:addresses.stackTop-addresses.stackBase,numericWorkBytes:numericAddresses.wide-numericAddresses.work,receiptBytes:result.bytes.length-(addresses.imageEnd-0x100)};
+writeFileSync(out,result.bytes);
+writeFileSync(report,JSON.stringify({kind:'native-TECOS-TAS-Baza-build',sourceSha256:sha(Buffer.from(source)),includeSourceHashes:sourceHashes,compilerSha256:sha(result.bytes),compilerFileBytes:result.bytes.length,librarySha256:sha(library),libraryFileBytes:library.length,addresses,numericAddresses,arithmeticAddresses,integerAddresses,allocation,templates,templateAddresses,cycles:result.cycles,repeatCycles:repeat.cycles,reproducibleCompilerBuilds:true,stdout:result.stdout,pins:h.pins},null,2)+'\n');
+console.log(JSON.stringify({compilerFileBytes:result.bytes.length,compilerSha256:sha(result.bytes),libraryFileBytes:library.length,librarySha256:sha(library)}));
