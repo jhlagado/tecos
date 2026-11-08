@@ -1,0 +1,62 @@
+{
+  "kind": "ROM81404_DATA_COMMON_SOURCE_SEAL",
+  "runtimeAuthority": false,
+  "sourceAllocation": "romdata2",
+  "members": [
+    {
+      "path": "/workspace/thorium/tools/qualification/romprep2/basis.dat",
+      "realpath": "/workspace/thorium/tools/qualification/romprep2/basis.dat",
+      "bytes": 1404207,
+      "mode": "0o644",
+      "sha256": "360e937cc79cef3413e04a55067c0a1c45e7b6b063a8189511f76937a9f63805"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/romprep2/copy.py",
+      "realpath": "/workspace/thorium/tools/qualification/romprep2/copy.py",
+      "bytes": 22380,
+      "mode": "0o644",
+      "sha256": "9a06bbfbca904cf4648ce62c0f0d8426932a60bc95c81c9317520f0c5ed2caeb"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/romprep2/readme.md",
+      "realpath": "/workspace/thorium/tools/qualification/romprep2/readme.md",
+      "bytes": 7620,
+      "mode": "0o644",
+      "sha256": "37abf7e9e51661a4564b618f99273e0446162ebae1b1250f87107fbbe8883e3c"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/romprep2/recipe.dat",
+      "realpath": "/workspace/thorium/tools/qualification/romprep2/recipe.dat",
+      "bytes": 203368,
+      "mode": "0o644",
+      "sha256": "f5b6d10f6d6deecfc24b708369f62afb5f9ef86dd2569547f226bde679cbe031"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/romprep2/runtime.dat",
+      "realpath": "/workspace/thorium/tools/qualification/romprep2/runtime.dat",
+      "bytes": 426453,
+      "mode": "0o644",
+      "sha256": "ae93d8a82e1d58bcf3ecd789bd15d8cd49fe42fde9ba465c2221ec6deb6c1d9d"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/romprep2/start.dat",
+      "realpath": "/workspace/thorium/tools/qualification/romprep2/start.dat",
+      "bytes": 892,
+      "mode": "0o644",
+      "sha256": "f13a5db26051bfa0ea9911062bb462d6fb9f127e8f8d7a587d5362676a7d975c"
+    },
+    {
+      "path": "/workspace/thorium/tools/qualification/romprep2/tail.md",
+      "realpath": "/workspace/thorium/tools/qualification/romprep2/tail.md",
+      "bytes": 3035,
+      "mode": "0o644",
+      "sha256": "356c9c0e789febef6f6c480cfa38c06e19d42a3a80bd8d73eb3427980e23b8f5"
+    }
+  ],
+  "exclusions": [
+    "seal.dat",
+    "offer.dat",
+    "alloc.dat"
+  ],
+  "hashCycleDisposition": "Root publication binds the complete packet. The allocation separately binds the final offer."
+}
