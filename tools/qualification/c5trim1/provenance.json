@@ -1,0 +1,47 @@
+{
+  "kind": "AUTHOR_DATA_PREPARATION_NOT_ASSEMBLY",
+  "readinessRoot": "/workspace/origo/studies/p2-thorium/evidence/c5-save-trim1-readiness01",
+  "readinessCommit": "e5db6b10",
+  "sourceAllocation": "e317940f",
+  "sourceBasisCommit": "7acaf5e0eb0c96a8435ea40d2006c0c559956eb6",
+  "archive": {
+    "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-model/run01/raw-01.tar.gz",
+    "bytes": 19256992,
+    "sha256": "255f1a01ad24bea86698f4d1a16d1d354d0f592c8415c59a5d144da164afe628",
+    "mode": "0600"
+  },
+  "selectedMembers": [
+    {
+      "name": "model/variants/BASE/TED.COM",
+      "origin": "studies/p2-thorium/build/c5-save-model01/variants/BASE/TED.COM",
+      "bytes": 11925,
+      "sha256": "834e00756e2c6be08a8378154d510de6bef2876dc6b49eee632a9e601fbf7911"
+    },
+    {
+      "name": "model/variants/BASE/TED.sym",
+      "origin": "studies/p2-thorium/build/c5-save-model01/variants/BASE/TED.sym",
+      "bytes": 14099,
+      "sha256": "408ea09d9c535e08e02d28a4b426918075d8cccd48a0f8e8fbc9fe3b9246ead3"
+    },
+    {
+      "name": "model/variants/BASE/measurement.json",
+      "origin": "studies/p2-thorium/build/c5-save-model01/variants/BASE/measurement.json",
+      "bytes": 2416,
+      "sha256": "f64ba1de8a2d57503bb1ffeac469d80da984ee223e2f3b68cf61b6574743621c"
+    },
+    {
+      "name": "model/variants/TRIM0/TED.COM",
+      "origin": "studies/p2-thorium/build/c5-save-model01/variants/TRIM0/TED.COM",
+      "bytes": 11925,
+      "sha256": "823617bf457bffc8f5506abaaaeb31c90c143ccc95b3f1ddf147bf8f1f31ed49"
+    }
+  ],
+  "originalEditSave": {
+    "path": "/workspace/scratch/p2-compact-dependencies01/edit-frozen/src/editor-save.asm",
+    "sha256": "7dc168a175dcb9f2402884b42bde84cddbdebd2993223a1f6953fadcd4f115cf",
+    "commit": "ca9a00fefbc32684d595094206315ee6ef0f6e69"
+  },
+  "mutantOs": "be144a5e154a2538905a90dd145075e6f4c546d9",
+  "subjectExecuted": false,
+  "archiveCheckScope": "Exact retained archive hash and four selected regular member identities only, not fresh full archive EOF/1469-member requalification"
+}

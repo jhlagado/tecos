@@ -1,0 +1,377 @@
+{
+  "authority": "Mine: exact KD249 approval at8c7922fd; historical proposed delta remains immutable",
+  "historicalProvisionalLabelsSupersededByApproval": true,
+  "scope": {
+    "kind": "PROVISIONAL exact preservation-scope proposal, not a registered reading or product repair",
+    "baselineProduct": "3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689",
+    "frozenEdit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
+    "qualificationOs": "fe2097f4bad3f7578aa41b8bce8aa571c451dbc7",
+    "sourceOnlyChange": {
+      "path": "ted/src/editor-save.asm",
+      "beforeSha256": "c58630b1842bdae3642877b00e57091099d2c6a333ebf26e7550cf03812e70b8",
+      "proposedSha256": "98309967f68bed169cb0d569e45c2263b36786badea8f38049f76f47d9a03fa3",
+      "proposedEvidencePath": "studies/p2-thorium/evidence/c5-save-model/sources/TRIM1/editor-save.asm"
+    },
+    "annotationOnlyChange": "SAVE clobbers adds IX; ANNO control native identical",
+    "retiredPrivateEntries": {
+      "EditorSaveAbsent": "SAVABS",
+      "EditorSaveCreateFailure": "SAVCREFA",
+      "EditorSaveWriteFailure": "SAVWRIFA",
+      "EditorSaveCloseFailure": "SAVCLOFA"
+    },
+    "newRawEntries": [
+      {
+        "name": "SAVWORK",
+        "value": 6597
+      },
+      {
+        "name": "SAVDIR",
+        "value": 6869
+      }
+    ],
+    "fixtureSymbolChanges": [
+      {
+        "name": "EditorSaveAbsent",
+        "before": 6805,
+        "after": null
+      },
+      {
+        "name": "EditorSaveCloseFailure",
+        "before": 6735,
+        "after": null
+      },
+      {
+        "name": "EditorSaveConflict",
+        "before": 6593,
+        "after": 6613
+      },
+      {
+        "name": "EditorSaveCountReady",
+        "before": 6839,
+        "after": 6844
+      },
+      {
+        "name": "EditorSaveCreateFailure",
+        "before": 6727,
+        "after": null
+      },
+      {
+        "name": "EditorSaveFail",
+        "before": 6741,
+        "after": 6751
+      },
+      {
+        "name": "EditorSaveInstallTemporary",
+        "before": 6666,
+        "after": 6692
+      },
+      {
+        "name": "EditorSavePreflightReady",
+        "before": 6598,
+        "after": 6618
+      },
+      {
+        "name": "EditorSaveRecordLoop",
+        "before": 6819,
+        "after": 6826
+      },
+      {
+        "name": "EditorSaveRenameFailure",
+        "before": 6739,
+        "after": 6749
+      },
+      {
+        "name": "EditorSaveRequireAbsent",
+        "before": 6795,
+        "after": 6805
+      },
+      {
+        "name": "EditorSaveShortCount",
+        "before": 6838,
+        "after": 6843
+      },
+      {
+        "name": "EditorSaveSuccess",
+        "before": 6705,
+        "after": 6731
+      },
+      {
+        "name": "SAVUNBAD",
+        "before": 6778,
+        "after": 6788
+      },
+      {
+        "name": "SAVUNCAN",
+        "before": 6790,
+        "after": 6800
+      },
+      {
+        "name": "SAVUNNAM",
+        "before": 6749,
+        "after": 6759
+      },
+      {
+        "name": "EditorSaveWriteContent",
+        "before": 6807,
+        "after": 6814
+      },
+      {
+        "name": "EditorSaveWriteFailure",
+        "before": 6731,
+        "after": null
+      }
+    ],
+    "rawSymbolChanges": [
+      {
+        "name": "SAVUNNAM",
+        "before": 6749,
+        "after": 6759
+      },
+      {
+        "name": "SAVREQAB",
+        "before": 6795,
+        "after": 6805
+      },
+      {
+        "name": "SAVCON",
+        "before": 6593,
+        "after": 6613
+      },
+      {
+        "name": "SAVPRERE",
+        "before": 6598,
+        "after": 6618
+      },
+      {
+        "name": "SAVEFAIL",
+        "before": 6741,
+        "after": 6751
+      },
+      {
+        "name": "SAVCREFA",
+        "before": 6727,
+        "after": null
+      },
+      {
+        "name": "SAVWRICO",
+        "before": 6807,
+        "after": 6814
+      },
+      {
+        "name": "SAVWRIFA",
+        "before": 6731,
+        "after": null
+      },
+      {
+        "name": "SAVCLOFA",
+        "before": 6735,
+        "after": null
+      },
+      {
+        "name": "SAVINSTE",
+        "before": 6666,
+        "after": 6692
+      },
+      {
+        "name": "SAVRENFA",
+        "before": 6739,
+        "after": 6749
+      },
+      {
+        "name": "SAVSUC",
+        "before": 6705,
+        "after": 6731
+      },
+      {
+        "name": "SAVUNCAN",
+        "before": 6790,
+        "after": 6800
+      },
+      {
+        "name": "SAVUNBAD",
+        "before": 6778,
+        "after": 6788
+      },
+      {
+        "name": "SAVABS",
+        "before": 6805,
+        "after": null
+      },
+      {
+        "name": "SAVRECLO",
+        "before": 6819,
+        "after": 6826
+      },
+      {
+        "name": "SAVSHOCO",
+        "before": 6838,
+        "after": 6843
+      },
+      {
+        "name": "SAVCOURE",
+        "before": 6839,
+        "after": 6844
+      },
+      {
+        "name": "SAVWORK",
+        "before": null,
+        "after": 6597
+      },
+      {
+        "name": "SAVDIR",
+        "before": null,
+        "after": 6869
+      }
+    ],
+    "unchangedSources": [
+      {
+        "file": "abi.inc",
+        "sha256": "0caefd8d7882f15a119785849609e231ccf88948d252bcda9ab9d31aa0639e73",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/abi.inc"
+      },
+      {
+        "file": "editor-bdos.asm",
+        "sha256": "8856a61bca7062d6e3a3bc8aba81fa27b7340bb514a18ecdaf561b6d73639bb0",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-bdos.asm"
+      },
+      {
+        "file": "editor-buffer.asm",
+        "sha256": "6e22329a51aeb384e2417a254517cb1ec046ef602e03067af75e2d75a1b2c158",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-buffer.asm"
+      },
+      {
+        "file": "editor-command.asm",
+        "sha256": "ff9df3c0f6d0f0d80ccf85155f55ce9ce9cc3f3d9d86e3937bbe38d97efaaefc",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-command.asm"
+      },
+      {
+        "file": "editor-data.asm",
+        "sha256": "588c17893cb69c35a721962687d953fe4c24dcefe2710a338fe48f278708b70b",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-data.asm"
+      },
+      {
+        "file": "editor-document.asm",
+        "sha256": "a43738188331680c3249283e6e23827867e43b989cb8e72bbdf6db5d8178d4ab",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-document.asm"
+      },
+      {
+        "file": "editor-layout.asm",
+        "sha256": "4aa4e1949e076fae4b8158626a7a400e982a24a3230fbf7e1d149d4b02509a60",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-layout.asm"
+      },
+      {
+        "file": "editor-load.asm",
+        "sha256": "896c5f52e60f7d0646fe0f1dd5440e3806f16d7e3bd65ce51a0f65d6cbb2c50c",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-load.asm"
+      },
+      {
+        "file": "editor-main.asm",
+        "sha256": "1f59110521784d40bd6781f4b7b17b66596f54f4817a8ee78f0072b4edac196f",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-main.asm"
+      },
+      {
+        "file": "editor-memory.asm",
+        "sha256": "ae59959c2d679e91842039a2f6d8f9f6a1467dd551856a0fba649f074dd5ad8f",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-memory.asm"
+      },
+      {
+        "file": "editor-navigation.asm",
+        "sha256": "14a952caa3931fdc978ac1b2d453075a7bf7f8119996c563289b7a3b883163c2",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-navigation.asm"
+      },
+      {
+        "file": "editor-project.asm",
+        "sha256": "6400a2a4b607c44abc6d830ebd4d4d9dc99b764c2235ed8e04a7860a3e8da33a",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-project.asm"
+      },
+      {
+        "file": "editor-prologue.asm",
+        "sha256": "ebcef2da3f41588af5a1cb9fe64f5b869cb9bcf1bdbda78c3acd564ccea9569f",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-prologue.asm"
+      },
+      {
+        "file": "editor-replace.asm",
+        "sha256": "c3392b7dcfdabac1c0836222a16ee3c985aef5e64ad0264cf66669c05be7e7b8",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-replace.asm"
+      },
+      {
+        "file": "editor-screen.asm",
+        "sha256": "90593948be06f20261556914ce10ca4ff9459ebe553c1c3d4d57c6994b38757e",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-screen.asm"
+      },
+      {
+        "file": "editor-search.asm",
+        "sha256": "fbe426facd7070ab9f1e4cccbdf458c61b74c59a1c5d87c2b6f172a75bc0f8ef",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-search.asm"
+      },
+      {
+        "file": "editor-session.asm",
+        "sha256": "e64383f9b8a531721fe16141d2e80b370f12d4e77d54370587755e0c293a7e63",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-session.asm"
+      },
+      {
+        "file": "editor-start-place.asm",
+        "sha256": "8bffbe0c7bab91b9acebd7ee6a21b621edd0170342994ab73903c0c209daef59",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-start-place.asm"
+      },
+      {
+        "file": "editor-start-project.asm",
+        "sha256": "8290c25d940b558b87104deccae2bd59ef23add08668fe26e84f89922ce40995",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-start-project.asm"
+      },
+      {
+        "file": "editor-start-promote.asm",
+        "sha256": "df920559789e887bfb7277435ae15cc843241d19fbd77c6429e0a76ef8c9ebb2",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-start-promote.asm"
+      },
+      {
+        "file": "editor-start-session.asm",
+        "sha256": "37bd22a96344887b252eb5302b6ed078872aeac0637cc7f1798b14f5573d5fa8",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-start-session.asm"
+      },
+      {
+        "file": "editor-start.asm",
+        "sha256": "ee09c3c655133cff46657ee5d5041e2bd58f306ab4c6e677af2316f05ee182f8",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor-start.asm"
+      },
+      {
+        "file": "editor-terminal.asm",
+        "sha256": "f4f390bacadc473ae564bee6642464b3914c9352e75a683e98211b415e159167",
+        "origin": "edit:ca9a00fefbc32684d595094206315ee6ef0f6e69:src/editor-terminal.asm"
+      },
+      {
+        "file": "editor.asm",
+        "sha256": "8384d758260f789566a21f87ad187db606d289af75499192697e6db88be8f671",
+        "origin": "thorium:3d16b30cb8ed7deccc0a8b0b04f1b961e29f5689:ted/src/editor.asm"
+      }
+    ],
+    "fixedStorage": {
+      "path": "studies/p2-thorium/evidence/c5-save-model/fixed-storage.json",
+      "sha256": "e502f7998f26a386b9a90d1ce8fd570b9b72fa619ee17508bed7c38bf0992ab1",
+      "count": 240,
+      "changesPermitted": 0
+    },
+    "baselineComSha256": "834e00756e2c6be08a8378154d510de6bef2876dc6b49eee632a9e601fbf7911",
+    "proposedNative": {
+      "bytes": 11925,
+      "sha256": "6f0e259b2674fe6092e2ef93c073d94f0e61c8b2089859a990b378247db2aa1f",
+      "symSha256": "62d05ca45d0c649c033b57de43bd1dce1196e7a15af9d40dea03158f7a8c4c94",
+      "saveBytes": 485,
+      "codeGap": 1
+    },
+    "oldOracles": "retain historical fixtures/readings unchanged; no silent regeneration or blanket SAVE-file waiver",
+    "requiredBeforeAffectedMeasurement": [
+      "explicit exact preservation-scope decision",
+      "registered amended reading with positive selected input and rejecting byte/symbol/storage mutations",
+      "qualified native/full-record and failure controls, stack/capacity and full affected gates",
+      "independent product/result review"
+    ],
+    "implementationAuthorised": false,
+    "registeredGateChanged": false
+  },
+  "exactScheduleApproved": true,
+  "sourcePreparationOnly": true,
+  "gateRegistered": false,
+  "developmentAllocated": false,
+  "executionPerformed": false
+}

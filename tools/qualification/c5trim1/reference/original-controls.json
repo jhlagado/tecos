@@ -1,0 +1,3502 @@
+{
+  "kind": "PROSPECTIVE_PRESERVATION_CONTROLS_DATA_NOT_EXECUTED",
+  "positive": [
+    {
+      "id": "PASS-SELECTED",
+      "input": "Exact25TRIM1sources, four ledger removals, model-derived expected fixture/artifact/symbol data and unchanged240storage",
+      "expected": "ACCEPT exact prospective preservation conjunction",
+      "executed": false
+    },
+    {
+      "id": "PASS-COMNAME",
+      "input": "Exact unchanged editor-command.asm ff9df3c0... approved underKD237 within selected closure",
+      "expected": "ACCEPT existing allowance, without changing its reading",
+      "executed": false
+    }
+  ],
+  "negative": [
+    {
+      "id": "SAVE-BYTE",
+      "expected": "REJECT",
+      "mutation": "Flip one byte at offset0 of the exact approved SAVE source, holding every other input exact",
+      "reason": "Exact whole selected SAVE SHA must fail, even for a comment byte",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-01",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "abi.inc",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-02",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-bdos.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-03",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-buffer.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-04",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-command.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-05",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-data.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-06",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-document.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-07",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-layout.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-08",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-load.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-09",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-main.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-10",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-memory.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-11",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-navigation.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-12",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-project.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-13",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-prologue.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-14",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-replace.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-15",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-screen.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-16",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-search.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-17",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-session.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-18",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-start-place.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-19",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-start-project.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-20",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-start-promote.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-21",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-start-session.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-22",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-start.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-23",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor-terminal.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "SOURCE-24",
+      "expected": "REJECT",
+      "mutation": {
+        "file": "editor.asm",
+        "byteOffset": 0,
+        "xor": 1
+      },
+      "reason": "Each of the24other include sources must remain exact",
+      "executed": false
+    },
+    {
+      "id": "RETIRED-SAVABS",
+      "expected": "REJECT",
+      "mutation": {
+        "reintroduceRaw": "SAVABS",
+        "value": "original baseline value"
+      },
+      "reason": "A retired independent entry may not be relocated/reintroduced",
+      "executed": false
+    },
+    {
+      "id": "ALIAS-SAVABS",
+      "expected": "REJECT",
+      "mutation": {
+        "reintroduceAlias": "EditorSaveAbsent",
+        "target": "SAVABS"
+      },
+      "reason": "Only the four exact alias removals are permitted",
+      "executed": false
+    },
+    {
+      "id": "RETIRED-SAVCREFA",
+      "expected": "REJECT",
+      "mutation": {
+        "reintroduceRaw": "SAVCREFA",
+        "value": "original baseline value"
+      },
+      "reason": "A retired independent entry may not be relocated/reintroduced",
+      "executed": false
+    },
+    {
+      "id": "ALIAS-SAVCREFA",
+      "expected": "REJECT",
+      "mutation": {
+        "reintroduceAlias": "EditorSaveCreateFailure",
+        "target": "SAVCREFA"
+      },
+      "reason": "Only the four exact alias removals are permitted",
+      "executed": false
+    },
+    {
+      "id": "RETIRED-SAVWRIFA",
+      "expected": "REJECT",
+      "mutation": {
+        "reintroduceRaw": "SAVWRIFA",
+        "value": "original baseline value"
+      },
+      "reason": "A retired independent entry may not be relocated/reintroduced",
+      "executed": false
+    },
+    {
+      "id": "ALIAS-SAVWRIFA",
+      "expected": "REJECT",
+      "mutation": {
+        "reintroduceAlias": "EditorSaveWriteFailure",
+        "target": "SAVWRIFA"
+      },
+      "reason": "Only the four exact alias removals are permitted",
+      "executed": false
+    },
+    {
+      "id": "RETIRED-SAVCLOFA",
+      "expected": "REJECT",
+      "mutation": {
+        "reintroduceRaw": "SAVCLOFA",
+        "value": "original baseline value"
+      },
+      "reason": "A retired independent entry may not be relocated/reintroduced",
+      "executed": false
+    },
+    {
+      "id": "ALIAS-SAVCLOFA",
+      "expected": "REJECT",
+      "mutation": {
+        "reintroduceAlias": "EditorSaveCloseFailure",
+        "target": "SAVCLOFA"
+      },
+      "reason": "Only the four exact alias removals are permitted",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-01",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveAbsent",
+        "approvedAfter": null,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-02",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveCloseFailure",
+        "approvedAfter": null,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-03",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveConflict",
+        "approvedAfter": 6613,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-04",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveCountReady",
+        "approvedAfter": 6844,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-05",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveCreateFailure",
+        "approvedAfter": null,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-06",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveFail",
+        "approvedAfter": 6751,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-07",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveInstallTemporary",
+        "approvedAfter": 6692,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-08",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSavePreflightReady",
+        "approvedAfter": 6618,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-09",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveRecordLoop",
+        "approvedAfter": 6826,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-10",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveRenameFailure",
+        "approvedAfter": 6749,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-11",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveRequireAbsent",
+        "approvedAfter": 6805,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-12",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveShortCount",
+        "approvedAfter": 6843,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-13",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveSuccess",
+        "approvedAfter": 6731,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-14",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVUNBAD",
+        "approvedAfter": 6788,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-15",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVUNCAN",
+        "approvedAfter": 6800,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-16",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVUNNAM",
+        "approvedAfter": 6759,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-17",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveWriteContent",
+        "approvedAfter": 6814,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "FIXTURE-18",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "EditorSaveWriteFailure",
+        "approvedAfter": null,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of18declared fixture differences is exact",
+      "executed": false
+    },
+    {
+      "id": "RAW-01",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVUNNAM",
+        "approvedAfter": 6759,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-02",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVREQAB",
+        "approvedAfter": 6805,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-03",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVCON",
+        "approvedAfter": 6613,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-04",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVPRERE",
+        "approvedAfter": 6618,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-05",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVEFAIL",
+        "approvedAfter": 6751,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-06",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVCREFA",
+        "approvedAfter": null,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-07",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVWRICO",
+        "approvedAfter": 6814,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-08",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVWRIFA",
+        "approvedAfter": null,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-09",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVCLOFA",
+        "approvedAfter": null,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-10",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVINSTE",
+        "approvedAfter": 6692,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-11",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVRENFA",
+        "approvedAfter": 6749,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-12",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVSUC",
+        "approvedAfter": 6731,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-13",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVUNCAN",
+        "approvedAfter": 6800,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-14",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVUNBAD",
+        "approvedAfter": 6788,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-15",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVABS",
+        "approvedAfter": null,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-16",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVRECLO",
+        "approvedAfter": 6826,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-17",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVSHOCO",
+        "approvedAfter": 6843,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-18",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVCOURE",
+        "approvedAfter": 6844,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-19",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVWORK",
+        "approvedAfter": 6597,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "RAW-20",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVDIR",
+        "approvedAfter": 6869,
+        "wrongAfter": "original before value if removed; approvedAfter+1 otherwise"
+      },
+      "reason": "Every one of20raw differences is exact; new names are not wildcard additions",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-001",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "CODEBASE",
+        "before": 256,
+        "wrongAfter": 257
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-002",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "CODLIM",
+        "before": 9216,
+        "wrongAfter": 9217
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-003",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "WORBAS",
+        "before": 9216,
+        "wrongAfter": 9217
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-004",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "WORLIM",
+        "before": 9860,
+        "wrongAfter": 9861
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-005",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STASIZ",
+        "before": 256,
+        "wrongAfter": 257
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-006",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TEXMIN",
+        "before": 1024,
+        "wrongAfter": 1025
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-007",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "MINCOL",
+        "before": 20,
+        "wrongAfter": 21
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-008",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "MAXCOL",
+        "before": 80,
+        "wrongAfter": 81
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-009",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "MINROW",
+        "before": 4,
+        "wrongAfter": 5
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-010",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "MAXROW",
+        "before": 24,
+        "wrongAfter": 25
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-011",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SCRWAN",
+        "before": 9860,
+        "wrongAfter": 9861
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-012",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SCRDIR",
+        "before": 13700,
+        "wrongAfter": 13701
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-013",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMSHA",
+        "before": 13724,
+        "wrongAfter": 13725
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-014",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMROW",
+        "before": 13725,
+        "wrongAfter": 13726
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-015",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMCOL",
+        "before": 13726,
+        "wrongAfter": 13727
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-016",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMATT",
+        "before": 13727,
+        "wrongAfter": 13728
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-017",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMESC",
+        "before": 13728,
+        "wrongAfter": 13729
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-018",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMPAR",
+        "before": 13729,
+        "wrongAfter": 13730
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-019",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMPA2",
+        "before": 13730,
+        "wrongAfter": 13731
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-020",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "PHYROW",
+        "before": 13731,
+        "wrongAfter": 13732
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-021",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "PHYCOL",
+        "before": 13732,
+        "wrongAfter": 13733
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-022",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "PHYATT",
+        "before": 13733,
+        "wrongAfter": 13734
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-023",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMSTAN",
+        "before": 9,
+        "wrongAfter": 10
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-024",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMFR",
+        "before": 13734,
+        "wrongAfter": 13735
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-025",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMWP",
+        "before": 13735,
+        "wrongAfter": 13736
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-026",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMFC",
+        "before": 13737,
+        "wrongAfter": 13738
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-027",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMLL",
+        "before": 13738,
+        "wrongAfter": 13739
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-028",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMKK",
+        "before": 13739,
+        "wrongAfter": 13740
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-029",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMKB",
+        "before": 13740,
+        "wrongAfter": 13741
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-030",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMICH",
+        "before": 13741,
+        "wrongAfter": 13742
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-031",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMSAV",
+        "before": 13742,
+        "wrongAfter": 13743
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-032",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMHINT",
+        "before": 13748,
+        "wrongAfter": 13749
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-033",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMWMAP",
+        "before": 13749,
+        "wrongAfter": 13750
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-034",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMSMAP",
+        "before": 13773,
+        "wrongAfter": 13774
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-035",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMPTR",
+        "before": 13797,
+        "wrongAfter": 13798
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-036",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMPV",
+        "before": 13799,
+        "wrongAfter": 13800
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-037",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRMSP",
+        "before": 13800,
+        "wrongAfter": 13801
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-038",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TEXTBASE",
+        "before": 13802,
+        "wrongAfter": 13803
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-039",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "MINTOP",
+        "before": 15082,
+        "wrongAfter": 15083
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-040",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "CFGPRO",
+        "before": 1,
+        "wrongAfter": 2
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-041",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "FCB",
+        "before": 9216,
+        "wrongAfter": 9217
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-042",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TRAFCB",
+        "before": 9252,
+        "wrongAfter": 9253
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-043",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DMA",
+        "before": 9288,
+        "wrongAfter": 9289
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-044",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LENGTH",
+        "before": 9416,
+        "wrongAfter": 9417
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-045",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "CURSOR",
+        "before": 9418,
+        "wrongAfter": 9419
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-046",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TOP",
+        "before": 9420,
+        "wrongAfter": 9421
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-047",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "HOR",
+        "before": 9422,
+        "wrongAfter": 9423
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-048",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DESCOL",
+        "before": 9424,
+        "wrongAfter": 9425
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-049",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "FLAGS",
+        "before": 9426,
+        "wrongAfter": 9427
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-050",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STATUS",
+        "before": 9427,
+        "wrongAfter": 9428
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-051",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LOAPENCR",
+        "before": 9428,
+        "wrongAfter": 9429
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-052",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "QUELEN",
+        "before": 9428,
+        "wrongAfter": 9429
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-053",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "QUEBUF",
+        "before": 9429,
+        "wrongAfter": 9430
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-054",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "QUECAP",
+        "before": 64,
+        "wrongAfter": 65
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-055",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SAVSTA",
+        "before": 9493,
+        "wrongAfter": 9494
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-056",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SCRATCHA",
+        "before": 9494,
+        "wrongAfter": 9495
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-057",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SCRATCHB",
+        "before": 9496,
+        "wrongAfter": 9497
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-058",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SCRATCHC",
+        "before": 9498,
+        "wrongAfter": 9499
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-059",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "RENPOI",
+        "before": 9500,
+        "wrongAfter": 9501
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-060",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "RENCOL",
+        "before": 9502,
+        "wrongAfter": 9503
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-061",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "RENCOU",
+        "before": 9504,
+        "wrongAfter": 9505
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-062",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "CURSCRRO",
+        "before": 9506,
+        "wrongAfter": 9507
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-063",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "CURSCRCO",
+        "before": 9507,
+        "wrongAfter": 9508
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-064",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "HORHIG",
+        "before": 9508,
+        "wrongAfter": 9509
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-065",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DESCOLHI",
+        "before": 9509,
+        "wrongAfter": 9510
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-066",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "RENCOLHI",
+        "before": 9510,
+        "wrongAfter": 9511
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-067",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "COLHIG",
+        "before": 9511,
+        "wrongAfter": 9512
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-068",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TARCOLHI",
+        "before": 9512,
+        "wrongAfter": 9513
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-069",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LEGWOREN",
+        "before": 9513,
+        "wrongAfter": 9514
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-070",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCSTA",
+        "before": 9513,
+        "wrongAfter": 9514
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-071",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCREM",
+        "before": 9515,
+        "wrongAfter": 9516
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-072",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCINP",
+        "before": 9517,
+        "wrongAfter": 9518
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-073",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCINS",
+        "before": 9519,
+        "wrongAfter": 9520
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-074",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCCHAST",
+        "before": 9521,
+        "wrongAfter": 9522
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-075",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCCHARE",
+        "before": 9523,
+        "wrongAfter": 9524
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-076",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCCHAIN",
+        "before": 9525,
+        "wrongAfter": 9526
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-077",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCCHAFL",
+        "before": 9527,
+        "wrongAfter": 9528
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-078",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCEND",
+        "before": 9528,
+        "wrongAfter": 9529
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-079",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCNEWLE",
+        "before": 9530,
+        "wrongAfter": 9531
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-080",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCTAI",
+        "before": 9532,
+        "wrongAfter": 9533
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-081",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCWORFL",
+        "before": 9534,
+        "wrongAfter": 9535
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-082",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCRANOF",
+        "before": 9535,
+        "wrongAfter": 9536
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-083",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCRANTA",
+        "before": 9537,
+        "wrongAfter": 9538
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-084",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCRANCO",
+        "before": 9539,
+        "wrongAfter": 9540
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-085",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCMATOF",
+        "before": 9541,
+        "wrongAfter": 9542
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-086",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCMATIN",
+        "before": 9543,
+        "wrongAfter": 9544
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-087",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCMATCO",
+        "before": 9545,
+        "wrongAfter": 9546
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-088",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCGAPST",
+        "before": 9546,
+        "wrongAfter": 9547
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-089",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCGAPEN",
+        "before": 9548,
+        "wrongAfter": 9549
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-090",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCPENCH",
+        "before": 9550,
+        "wrongAfter": 9551
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-091",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TEXLIM",
+        "before": 9551,
+        "wrongAfter": 9552
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-092",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TEXCAP",
+        "before": 9553,
+        "wrongAfter": 9554
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-093",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCWOREN",
+        "before": 9555,
+        "wrongAfter": 9556
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-094",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCERRRA",
+        "before": 1,
+        "wrongAfter": 2
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-095",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCERRTE",
+        "before": 2,
+        "wrongAfter": 3
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-096",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCERRCA",
+        "before": 3,
+        "wrongAfter": 4
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-097",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DOCERRAL",
+        "before": 4,
+        "wrongAfter": 5
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-098",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESOPC",
+        "before": 9555,
+        "wrongAfter": 9556
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-099",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESBYT",
+        "before": 9556,
+        "wrongAfter": 9557
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-100",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESOLDCU",
+        "before": 9557,
+        "wrongAfter": 9558
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-101",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESOLDFL",
+        "before": 9559,
+        "wrongAfter": 9560
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-102",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESOLDST",
+        "before": 9560,
+        "wrongAfter": 9561
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-103",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESOUT",
+        "before": 9561,
+        "wrongAfter": 9562
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-104",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESRESFL",
+        "before": 9562,
+        "wrongAfter": 9563
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-105",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESWOREN",
+        "before": 9563,
+        "wrongAfter": 9564
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-106",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYBOU",
+        "before": 9563,
+        "wrongAfter": 9564
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-107",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYANC",
+        "before": 9611,
+        "wrongAfter": 9612
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-108",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYCUR",
+        "before": 9680,
+        "wrongAfter": 9681
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-109",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYCOL",
+        "before": 9682,
+        "wrongAfter": 9683
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-110",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYCURRO",
+        "before": 9685,
+        "wrongAfter": 9686
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-111",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYORIHO",
+        "before": 9686,
+        "wrongAfter": 9687
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-112",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYORITO",
+        "before": 9689,
+        "wrongAfter": 9690
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-113",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYTOPLI",
+        "before": 9691,
+        "wrongAfter": 9692
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-114",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYROWCO",
+        "before": 9693,
+        "wrongAfter": 9694
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-115",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYFLA",
+        "before": 9694,
+        "wrongAfter": 9695
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-116",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYROWEN",
+        "before": 9695,
+        "wrongAfter": 9696
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-117",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYSCAPO",
+        "before": 9697,
+        "wrongAfter": 9698
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-118",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYSCACO",
+        "before": 9699,
+        "wrongAfter": 9700
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-119",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYIND",
+        "before": 9702,
+        "wrongAfter": 9703
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-120",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYDAM",
+        "before": 9703,
+        "wrongAfter": 9704
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-121",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYFIR",
+        "before": 9704,
+        "wrongAfter": 9705
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-122",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYDEL",
+        "before": 9705,
+        "wrongAfter": 9706
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-123",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYWOREN",
+        "before": 9707,
+        "wrongAfter": 9708
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-124",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DISLASFL",
+        "before": 9707,
+        "wrongAfter": 9708
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-125",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DISLASST",
+        "before": 9708,
+        "wrongAfter": 9709
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-126",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DISSTAVA",
+        "before": 9709,
+        "wrongAfter": 9710
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-127",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DISLASCU",
+        "before": 9710,
+        "wrongAfter": 9711
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-128",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DISROW",
+        "before": 9712,
+        "wrongAfter": 9713
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-129",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "DISENDRO",
+        "before": 9713,
+        "wrongAfter": 9714
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-130",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "COLUMNS",
+        "before": 9714,
+        "wrongAfter": 9715
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-131",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "TEXROWS",
+        "before": 9715,
+        "wrongAfter": 9716
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-132",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STAMESCE",
+        "before": 9716,
+        "wrongAfter": 9717
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-133",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LAYSCRMV",
+        "before": 9717,
+        "wrongAfter": 9718
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-134",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESREC",
+        "before": 9718,
+        "wrongAfter": 9719
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-135",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "MAINNM",
+        "before": 9846,
+        "wrongAfter": 9847
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-136",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STLINE",
+        "before": 9857,
+        "wrongAfter": 9858
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-137",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "LDRVL",
+        "before": 9858,
+        "wrongAfter": 9859
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-138",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "WOREND",
+        "before": 9859,
+        "wrongAfter": 9860
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-139",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESVER",
+        "before": 3,
+        "wrongAfter": 4
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-140",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOWORK",
+        "before": 1,
+        "wrongAfter": 2
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-141",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOCUR",
+        "before": 12,
+        "wrongAfter": 13
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-142",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOTOP",
+        "before": 14,
+        "wrongAfter": 15
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-143",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOERF",
+        "before": 16,
+        "wrongAfter": 17
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-144",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOERL",
+        "before": 27,
+        "wrongAfter": 28
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-145",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOERC",
+        "before": 29,
+        "wrongAfter": 30
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-146",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOFLG",
+        "before": 30,
+        "wrongAfter": 31
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-147",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOBLD",
+        "before": 31,
+        "wrongAfter": 32
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-148",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOGOOD",
+        "before": 42,
+        "wrongAfter": 43
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-149",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOPMAI",
+        "before": 53,
+        "wrongAfter": 54
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-150",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOPREV",
+        "before": 64,
+        "wrongAfter": 65
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-151",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOFL2",
+        "before": 79,
+        "wrongAfter": 80
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-152",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SODRV",
+        "before": 80,
+        "wrongAfter": 81
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-153",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOTLEN",
+        "before": 81,
+        "wrongAfter": 82
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-154",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOTEXT",
+        "before": 82,
+        "wrongAfter": 83
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-155",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SOTMAX",
+        "before": 46,
+        "wrongAfter": 47
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-156",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SFOK",
+        "before": 1,
+        "wrongAfter": 2
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-157",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SFCHG",
+        "before": 2,
+        "wrongAfter": 3
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-158",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SFSHO",
+        "before": 4,
+        "wrongAfter": 5
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-159",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SFBLD",
+        "before": 8,
+        "wrongAfter": 9
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-160",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SFERR",
+        "before": 16,
+        "wrongAfter": 17
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-161",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SFBUSY",
+        "before": 32,
+        "wrongAfter": 33
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-162",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SFRUN",
+        "before": 64,
+        "wrongAfter": 65
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-163",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SFWAIT",
+        "before": 128,
+        "wrongAfter": 129
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-164",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESWRK",
+        "before": 9719,
+        "wrongAfter": 9720
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-165",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESCUR",
+        "before": 9730,
+        "wrongAfter": 9731
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-166",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESVTP",
+        "before": 9732,
+        "wrongAfter": 9733
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-167",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESEFL",
+        "before": 9734,
+        "wrongAfter": 9735
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-168",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESELN",
+        "before": 9745,
+        "wrongAfter": 9746
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-169",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESECL",
+        "before": 9747,
+        "wrongAfter": 9748
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-170",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESFLG",
+        "before": 9748,
+        "wrongAfter": 9749
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-171",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESBLT",
+        "before": 9749,
+        "wrongAfter": 9750
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-172",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESGOD",
+        "before": 9760,
+        "wrongAfter": 9761
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-173",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESPMN",
+        "before": 9771,
+        "wrongAfter": 9772
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-174",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESPRV",
+        "before": 9782,
+        "wrongAfter": 9783
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-175",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESPCU",
+        "before": 9793,
+        "wrongAfter": 9794
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-176",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESPTP",
+        "before": 9795,
+        "wrongAfter": 9796
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-177",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESFL2",
+        "before": 9797,
+        "wrongAfter": 9798
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-178",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESDRV",
+        "before": 9798,
+        "wrongAfter": 9799
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-179",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESTLN",
+        "before": 9799,
+        "wrongAfter": 9800
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-180",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SESTXT",
+        "before": 9800,
+        "wrongAfter": 9801
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-181",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "SFNOPL",
+        "before": 29,
+        "wrongAfter": 30
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-182",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STAHINLE",
+        "before": 18,
+        "wrongAfter": 19
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-183",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPINSERT",
+        "before": 0,
+        "wrongAfter": 1
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-184",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPNEW",
+        "before": 1,
+        "wrongAfter": 2
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-185",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPBAC",
+        "before": 2,
+        "wrongAfter": 3
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-186",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPDELETE",
+        "before": 3,
+        "wrongAfter": 4
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-187",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPLEFT",
+        "before": 4,
+        "wrongAfter": 5
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-188",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPRIGHT",
+        "before": 5,
+        "wrongAfter": 6
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-189",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPUP",
+        "before": 6,
+        "wrongAfter": 7
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-190",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPDOWN",
+        "before": 7,
+        "wrongAfter": 8
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-191",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPFIND",
+        "before": 8,
+        "wrongAfter": 9
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-192",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPFINNEX",
+        "before": 9,
+        "wrongAfter": 10
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-193",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "OPREP",
+        "before": 10,
+        "wrongAfter": 11
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-194",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "FLADIR",
+        "before": 1,
+        "wrongAfter": 2
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-195",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "FLACONQU",
+        "before": 2,
+        "wrongAfter": 3
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-196",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "FLADESVA",
+        "before": 4,
+        "wrongAfter": 5
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-197",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "FLAGNEW",
+        "before": 128,
+        "wrongAfter": 129
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-198",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STAREA",
+        "before": 0,
+        "wrongAfter": 1
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-199",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STASAV",
+        "before": 1,
+        "wrongAfter": 2
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-200",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STAFUL",
+        "before": 2,
+        "wrongAfter": 3
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-201",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STABOU",
+        "before": 3,
+        "wrongAfter": 4
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-202",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STADIS",
+        "before": 4,
+        "wrongAfter": 5
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-203",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STAUNNAM",
+        "before": 5,
+        "wrongAfter": 6
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-204",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STAFOU",
+        "before": 128,
+        "wrongAfter": 129
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-205",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STAWRA",
+        "before": 131,
+        "wrongAfter": 132
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-206",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STANOTFO",
+        "before": 135,
+        "wrongAfter": 136
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-207",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STANOSEA",
+        "before": 140,
+        "wrongAfter": 141
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-208",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STAREP",
+        "before": 145,
+        "wrongAfter": 146
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-209",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STAERR",
+        "before": 6,
+        "wrongAfter": 7
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-210",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STASES",
+        "before": 7,
+        "wrongAfter": 8
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-211",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STANOS",
+        "before": 8,
+        "wrongAfter": 9
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-212",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STACHA",
+        "before": 9,
+        "wrongAfter": 10
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-213",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STAPRJ",
+        "before": 10,
+        "wrongAfter": 11
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-214",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STASAVCO",
+        "before": 16,
+        "wrongAfter": 17
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-215",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STASAVCR",
+        "before": 17,
+        "wrongAfter": 18
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-216",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STASAVWR",
+        "before": 18,
+        "wrongAfter": 19
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-217",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STASAVCL",
+        "before": 19,
+        "wrongAfter": 20
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-218",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STASAVRE",
+        "before": 20,
+        "wrongAfter": 21
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-219",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STASAVRO",
+        "before": 21,
+        "wrongAfter": 22
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-220",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "ERRCOM",
+        "before": 1,
+        "wrongAfter": 2
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-221",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "ERRNOTFO",
+        "before": 2,
+        "wrongAfter": 3
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-222",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "ERRTEX",
+        "before": 3,
+        "wrongAfter": 4
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-223",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "ERRCAP",
+        "before": 4,
+        "wrongAfter": 5
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-224",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "ERRSTO",
+        "before": 5,
+        "wrongAfter": 6
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-225",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STWEND",
+        "before": 9860,
+        "wrongAfter": 9861
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-226",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STBAD",
+        "before": 9862,
+        "wrongAfter": 9863
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-227",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STPNO",
+        "before": 9864,
+        "wrongAfter": 9865
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-228",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STPEND",
+        "before": 9866,
+        "wrongAfter": 9867
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-229",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STCOL",
+        "before": 9868,
+        "wrongAfter": 9869
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-230",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STSEEN",
+        "before": 9869,
+        "wrongAfter": 9870
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-231",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STPHAS",
+        "before": 9870,
+        "wrongAfter": 9871
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-232",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STREST",
+        "before": 9871,
+        "wrongAfter": 9872
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-233",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STCOUN",
+        "before": 9872,
+        "wrongAfter": 9873
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-234",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STERRF",
+        "before": 9873,
+        "wrongAfter": 9874
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-235",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STSTA",
+        "before": 9874,
+        "wrongAfter": 9875
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-236",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STTAIL0",
+        "before": 9875,
+        "wrongAfter": 9876
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-237",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STARGS",
+        "before": 9876,
+        "wrongAfter": 9877
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-238",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STDRVT",
+        "before": 9878,
+        "wrongAfter": 9879
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-239",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STMDRV",
+        "before": 9879,
+        "wrongAfter": 9880
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "STORAGE-240",
+      "expected": "REJECT",
+      "mutation": {
+        "name": "STPLIM",
+        "before": 13205,
+        "wrongAfter": 13206
+      },
+      "reason": "All240fixedstorage/constants unchanged",
+      "executed": false
+    },
+    {
+      "id": "SCOPE-01",
+      "expected": "REJECT",
+      "mutation": "Add raw symbol C5UNAPPROVED at0",
+      "reason": "Unexpected name rejected",
+      "executed": false
+    },
+    {
+      "id": "SCOPE-02",
+      "expected": "REJECT",
+      "mutation": "Remove any required nonretired symbol",
+      "reason": "Other names remain required",
+      "executed": false
+    },
+    {
+      "id": "SCOPE-03",
+      "expected": "REJECT",
+      "mutation": "Flip expected TED.COM byte0",
+      "reason": "Selected native hash must fail",
+      "executed": false
+    },
+    {
+      "id": "SCOPE-04",
+      "expected": "REJECT",
+      "mutation": "Change CODLIM9216 to9217",
+      "reason": "No boundary increase",
+      "executed": false
+    },
+    {
+      "id": "SCOPE-05",
+      "expected": "REJECT",
+      "mutation": "Change workspace,text base,stack reserve or textminimum",
+      "reason": "No capacity/floor alteration",
+      "executed": false
+    },
+    {
+      "id": "SCOPE-06",
+      "expected": "REJECT",
+      "mutation": "Change approved COMNAME source byte0",
+      "reason": "KD237 exactff9df file allowance unchanged",
+      "executed": false
+    },
+    {
+      "id": "SCOPE-07",
+      "expected": "REJECT",
+      "mutation": "Submit TRIM0 source/native instead ofTRIM1",
+      "reason": "Fitting alternative is not the approved candidate",
+      "executed": false
+    },
+    {
+      "id": "SCOPE-08",
+      "expected": "REJECT",
+      "mutation": "Use current-head TECOS instead offe2097f",
+      "reason": "No qualification OS substitution",
+      "executed": false
+    },
+    {
+      "id": "SCOPE-09",
+      "expected": "REJECT",
+      "mutation": "Restore whole3d16b30product tree",
+      "reason": "Would erase newer unrelated work; changed-path fence rejects",
+      "executed": false
+    },
+    {
+      "id": "SCOPE-10",
+      "expected": "REJECT",
+      "mutation": "Accept old fixture/native as repaired product",
+      "reason": "Historical oracle must reject new result until exact independently derived successor used",
+      "executed": false
+    }
+  ],
+  "negativeCount": 321,
+  "closure": "All controls must be independently source-reviewed and actually exercised by a separately allocated pure judge before owner registers its tool hash; malformed/missing input or generic exception is not a killed specific mutant",
+  "runtimeAuthority": false,
+  "executionPerformed": false
+}
