@@ -1,0 +1,44 @@
+{
+  "kind": "TED_XR02_FOUR_ANCHOR_SOURCE_PROJECTION_ONLY",
+  "runtimeAuthority": false,
+  "sourceAllocation": "34958905",
+  "compilerCommit": "505cee164816845e78f3549ad16a138eeb596f0e",
+  "originalRunnerSha256": "715c6ef75a16ef37db774cfff1534700fead4537d9de7030265df973e4253f0c",
+  "originalRunnerBytes": 52347,
+  "observerSha256": "8638cbd64392ccaf57d7d3149cb12270ff00eb82a133216df80526d81aeafc7c",
+  "observerBytes": 12127,
+  "projectedRunnerSha256": "52ae5750403c7a19778508bbe821be1c10138c8df531f507c5d1c2ad81ba1a78",
+  "projectedRunnerBytes": 53395,
+  "oldObserverMechanismUnchanged": true,
+  "newField": "nativeGlobalRecords",
+  "projectionIsNewHostObservation": true,
+  "fourthAnchor": {
+    "before": "    parts: Object.freeze(files.slice()),",
+    "after": "    nativeGlobalRecords: globalSymbolRecords(memory, symbols),\n    parts: Object.freeze(files.slice()),",
+    "cardinality": 1
+  },
+  "originalThreeAnchors": [
+    {
+      "before": "  const symbols = core.symbols;",
+      "after": "  const symbols = core.symbols;\n  const observationOptions = compactObservationOptions;\n  compactObservationOptions = undefined;\n  if (observationOptions && (options.trace === true || options.nativeCore !== undefined || core.artifactSha256 !== '86758804795d5b02f7fc86b55e649cc7d58f120deeee55d8a8f67c83c5551d4e')) throw new Error('INCOMPLETE observer core/trace binding');\n  const compactObserver = observationOptions === undefined ? null : createNativeObserver({ ...observationOptions, symbols });",
+      "cardinality": 1
+    },
+    {
+      "before": "  while (runtime.cpu.pc !== RETURN_SENTINEL) {",
+      "after": "  while (runtime.cpu.pc !== RETURN_SENTINEL) {\n    compactObserver?.before(runtime.cpu, memory, files);",
+      "cardinality": 1
+    },
+    {
+      "before": "    parts: Object.freeze(files.slice()),",
+      "after": "    ...(compactObserver === null ? {} : { nativeObservation: compactObserver.finish(runtime.cpu, memory, files, globalSymbolOrder(memory, symbols)) }),\n    parts: Object.freeze(files.slice()),",
+      "cardinality": 1
+    }
+  ],
+  "originalThreeAnchorPrefix": "import { createNativeObserver } from \"./compact-native-observer.mjs\";\nlet compactObservationOptions;\nexport function configureCompactObservation(options) {\n  if (compactObservationOptions !== undefined || !options) throw new Error('INCOMPLETE observer configuration');\n  compactObservationOptions = options;\n}\n",
+  "nativeCoreFileSha256": "b87fd8dfa4b8160b885b4b50f82c8785960b23879db3829fd66342581969a603",
+  "logicalCoreArtifactSha256": "86758804795d5b02f7fc86b55e649cc7d58f120deeee55d8a8f67c83c5551d4e",
+  "genericTrace": false,
+  "nativeComplete": false,
+  "subjectExecuted": false,
+  "sourceDataByteConstructionNotInstrumentRunnerExecution": true
+}
