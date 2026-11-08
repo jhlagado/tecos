@@ -1,0 +1,247 @@
+{
+  "kind": "CMP25_EXPECTED_REPORT_SOURCE_CONTRACT",
+  "actualRun": false,
+  "expectedReport": {
+    "state": "FINITE_DATA_CONTROLS_ONLY",
+    "nativeComplete": false,
+    "productionWitness": false,
+    "fixtureSha256": "76514e55f0383e31042a8a9b6c8f56752876d60f606332e613846b8992fa770d",
+    "legacyPositiveCases": 4,
+    "expectedNegativeCases": 14,
+    "syntheticShapeCases": 7,
+    "results": [
+      {
+        "name": "NO02-legacy-projection",
+        "scope": "ACTUAL_LEGACY_DECLARATION_DATA_ONLY",
+        "outcome": "PASS_EXPECTED_POSITIVE",
+        "detail": {
+          "declarations": 4,
+          "rawDeclarations": 6,
+          "ownerEpochs": 2,
+          "nativeComplete": false
+        },
+        "nativeComplete": false
+      },
+      {
+        "name": "NO05-legacy-projection",
+        "scope": "ACTUAL_LEGACY_DECLARATION_DATA_ONLY",
+        "outcome": "PASS_EXPECTED_POSITIVE",
+        "detail": {
+          "declarations": 3,
+          "rawDeclarations": 5,
+          "ownerEpochs": 2,
+          "nativeComplete": false
+        },
+        "nativeComplete": false
+      },
+      {
+        "name": "NO06-legacy-projection",
+        "scope": "ACTUAL_LEGACY_DECLARATION_DATA_ONLY",
+        "outcome": "PASS_EXPECTED_POSITIVE",
+        "detail": {
+          "declarations": 2,
+          "rawDeclarations": 3,
+          "ownerEpochs": 1,
+          "nativeComplete": false
+        },
+        "nativeComplete": false
+      },
+      {
+        "name": "NO07B-legacy-projection",
+        "scope": "ACTUAL_LEGACY_DECLARATION_DATA_ONLY",
+        "outcome": "PASS_EXPECTED_POSITIVE",
+        "detail": {
+          "declarations": 2,
+          "rawDeclarations": 3,
+          "ownerEpochs": 1,
+          "nativeComplete": false
+        },
+        "nativeComplete": false
+      },
+      {
+        "name": "wrong-equal-address-owner",
+        "scope": "MUTATED_LOGICAL_PROJECTION",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "declaration-owner",
+        "actualCode": "declaration-owner",
+        "nativeComplete": false
+      },
+      {
+        "name": "dropped-reused-pointer-local",
+        "scope": "MUTATED_LOGICAL_PROJECTION",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "declaration-count",
+        "actualCode": "declaration-count",
+        "nativeComplete": false
+      },
+      {
+        "name": "repeated-local-occurrence",
+        "scope": "MUTATED_LOGICAL_PROJECTION",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "declaration-count",
+        "actualCode": "declaration-count",
+        "nativeComplete": false
+      },
+      {
+        "name": "case-only-local-rename",
+        "scope": "MUTATED_LOGICAL_PROJECTION",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "declaration-spelling",
+        "actualCode": "declaration-spelling",
+        "nativeComplete": false
+      },
+      {
+        "name": "mixed-case-global-rename",
+        "scope": "MUTATED_LOGICAL_PROJECTION",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "declaration-spelling",
+        "actualCode": "declaration-spelling",
+        "nativeComplete": false
+      },
+      {
+        "name": "stale-include-coordinate",
+        "scope": "MUTATED_LOGICAL_PROJECTION",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "source-spelling",
+        "actualCode": "source-spelling",
+        "nativeComplete": false
+      },
+      {
+        "name": "out-of-range-coordinate",
+        "scope": "MUTATED_LOGICAL_PROJECTION",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "source-offset-range",
+        "actualCode": "source-offset-range",
+        "nativeComplete": false
+      },
+      {
+        "name": "stale-line-coordinate",
+        "scope": "MUTATED_LOGICAL_PROJECTION",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "source-line-column",
+        "actualCode": "source-line-column",
+        "nativeComplete": false
+      },
+      {
+        "name": "missing-occurrence-map-row",
+        "scope": "MUTATED_OCCURRENCE_MAP",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "complete-occurrence-map",
+        "actualCode": "complete-occurrence-map",
+        "nativeComplete": false
+      },
+      {
+        "name": "wrong-native-insertion-order",
+        "scope": "MUTATED_LOGICAL_PROJECTION",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "native-insertion-order",
+        "actualCode": "native-insertion-order",
+        "nativeComplete": false
+      },
+      {
+        "name": "lost-signed-EQU-stage",
+        "scope": "MUTATED_LOGICAL_PROJECTION",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "declaration-kind-value",
+        "actualCode": "declaration-kind-value",
+        "nativeComplete": false
+      },
+      {
+        "name": "strict-validator-rejects-untouched-legacy",
+        "scope": "ACTUAL_LEGACY_SHAPE_NOT_UPGRADED",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "observed-return-pcsp-missing-or-shape",
+        "actualCode": "observed-return-pcsp-missing-or-shape",
+        "nativeComplete": false
+      },
+      {
+        "name": "synthetic-return-shape-positive",
+        "scope": "SYNTHETIC_RETURN_SHAPE_CLONE",
+        "outcome": "PASS_EXPECTED_POSITIVE",
+        "detail": {
+          "productionWitness": false,
+          "observedReturnFields": false
+        },
+        "nativeComplete": false
+      },
+      {
+        "name": "synthetic-pc-mismatch",
+        "scope": "SYNTHETIC_RETURN_SHAPE_CLONE",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "observed-return-pcsp-pair",
+        "actualCode": "observed-return-pcsp-pair",
+        "nativeComplete": false
+      },
+      {
+        "name": "synthetic-sp-mismatch",
+        "scope": "SYNTHETIC_RETURN_SHAPE_CLONE",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "observed-return-pcsp-pair",
+        "actualCode": "observed-return-pcsp-pair",
+        "nativeComplete": false
+      },
+      {
+        "name": "synthetic-pc-missing",
+        "scope": "SYNTHETIC_RETURN_SHAPE_CLONE",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "observed-return-pcsp-missing-or-shape",
+        "actualCode": "observed-return-pcsp-missing-or-shape",
+        "nativeComplete": false
+      },
+      {
+        "name": "synthetic-sp-missing",
+        "scope": "SYNTHETIC_RETURN_SHAPE_CLONE",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "observed-return-pcsp-missing-or-shape",
+        "actualCode": "observed-return-pcsp-missing-or-shape",
+        "nativeComplete": false
+      },
+      {
+        "name": "synthetic-pc-not-integer",
+        "scope": "SYNTHETIC_RETURN_SHAPE_CLONE",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "observed-return-pcsp-missing-or-shape",
+        "actualCode": "observed-return-pcsp-missing-or-shape",
+        "nativeComplete": false
+      },
+      {
+        "name": "synthetic-sp-out-of-range",
+        "scope": "SYNTHETIC_RETURN_SHAPE_CLONE",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "observed-return-pcsp-missing-or-shape",
+        "actualCode": "observed-return-pcsp-missing-or-shape",
+        "nativeComplete": false
+      },
+      {
+        "name": "changed-global-D8-range",
+        "scope": "MUTATED_RENDERER_DATA",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "d8-global-range",
+        "actualCode": "d8-global-range",
+        "nativeComplete": false
+      },
+      {
+        "name": "legacy-capacity-contradicts-fixed-capture",
+        "scope": "ACTUAL_LEGACY_TARGET_DIFFERENCE",
+        "outcome": "PASS_EXPECTED_REJECTION",
+        "expectedCode": "generation-target-fixed-join",
+        "actualCode": "generation-target-fixed-join",
+        "nativeComplete": false
+      }
+    ],
+    "retainedLegacyChronology": {
+      "events": 82,
+      "calls": 36,
+      "returns": 36,
+      "ownerResets": 6,
+      "ends": 4,
+      "rawDeclarations": 17,
+      "logicalDeclarations": 11
+    },
+    "limitations": [
+      "Legacy returns have no observed pc/sp and remain legacy.",
+      "Synthetic fields are constructed shape DATA, not native observations.",
+      "No complete TAS/TED baseline/current comparison or TDB local-coordinate qualification follows."
+    ]
+  }
+}
