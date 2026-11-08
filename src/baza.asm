@@ -15,7 +15,7 @@
 ; assembly if the code reaches BSSBASE,
 ; which then moves up.
 
-BSSBASE   EQU   $3400
+BSSBASE   EQU   $3800
 NUMWORK   EQU   BSSBASE
 XPOPS     EQU   NUMWORK+400
 XPTYPES   EQU   XPOPS+256

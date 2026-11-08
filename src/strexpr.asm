@@ -6,7 +6,7 @@
 ; Lower string function A with XPARN
 ; arguments on top. A wrong count is
 ; SYNTAX and a wrong type TYPE MISMATCH;
-; STR$ and VAL wait for BZ8. Return
+; Return
 ; status A as XPREDUCE does.
 
 XPSFN:
@@ -102,6 +102,11 @@ XPSFCV:
   djnz XPSFCV
 
 XPSFNOCV:
+  ld a,(XPGOP)
+  cp $C4         ; STR$
+  jp z,XPSFSTR
+  cp $C5         ; VAL
+  jp z,XPSFVAL
   ld a,(XPSFS)
   call XPSLOT    ; first argument
   ld (XPVALADR),de
@@ -151,13 +156,17 @@ XPSFCALL:
   add hl,de      ; relocated entry
   ex de,hl       ; DE = the entry
   call WORDOUT
+
+XPSFRES:
   ld a,(XPSFS)
   call XPSLOT    ; the result's slot
   ld (XPVALADR),de
   ld a,(XPGOP)
   cp $C3         ; LEN is a number
   jr z,XPSFNUM
-  cp $C6         ; so is ASC
+  cp $C5         ; so is VAL
+  jr z,XPSFNUM
+  cp $C6         ; and ASC
   jr z,XPSFNUM
   ld a,1         ; the rest are strings
   jr XPSFPUB
@@ -174,11 +183,75 @@ XPSFBAD:
   ld a,1         ; SYNTAX
   jp XPCBRET
 
+; STR$: format the number as PRINT does,
+; without the trailing space, and make
+; it a string.
+
+XPSFSTR:
+  ld a,1         ; the formatter
+  ld (MODNUM),a
+  ld a,(XPSFS)
+  call XPSLOT    ; DE = the slot
+  ld a,$21       ; LD HL,slot
+  call EMIT
+  call WORDOUT
+  ld a,$CD       ; CALL the formatter
+  call EMIT
+  push de        ; the slot
+  ld de,(NOUTFMT)
+  call WORDOUT
+  pop de
+  ld a,$11       ; LD DE,slot
+  call EMIT
+  call WORDOUT
+  ld a,$CD       ; CALL ST_MAKE
+  call EMIT
+  ld hl,(NOUTSTR)
+  ld de,SR_MAKE
+  add hl,de      ; relocated entry
+  ex de,hl
+  call WORDOUT
+  jp XPSFRES
+
+; VAL: parse the string's bytes into the
+; same slot.
+
+XPSFVAL:
+  ld a,1         ; the parser module
+  ld (MODVAL),a
+  ld a,(XPSFS)
+  call XPSLOT    ; DE = the slot
+  ld a,$2A       ; LD HL,(slot+1)
+  call EMIT
+  inc de         ; its address field
+  call WORDOUT
+  dec de
+  ld a,$3A       ; LD A,(slot)
+  call EMIT
+  call WORDOUT
+  ld a,$47       ; LD B,A
+  call EMIT
+  ld a,$11       ; LD DE,slot
+  call EMIT
+  call WORDOUT
+  ld a,$0E       ; LD C,0: ASCII signs
+  call EMIT
+  xor a
+  call EMIT
+  ld a,$CD       ; CALL F32DEC
+  call EMIT
+  ld hl,(NOUTVAL)
+  ld de,DV_DEC
+  add hl,de      ; relocated entry
+  ex de,hl
+  call WORDOUT
+  jp XPSFRES
+
 ; Each function's argument type bits and
 ; least argument count, LEN to MID$.
 
 XPSFTAB:
-  DB 1,1,0,0,0,0,1,1,0,1,1,2,1,2,1,2
+  DB 1,1,0,1,1,1,1,1,0,1,1,2,1,2,1,2
 
 ; Emit the checked byte conversion of
 ; slot A: F32I16 in place, then ILLEGAL

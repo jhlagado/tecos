@@ -137,9 +137,22 @@ MLARR:
 MLSTR:
   ld a,(MODSTR)  ; selection flag
   or a           ; strings used?
-  jr z,MLSLOTS
+  jr z,MLVAL
   ld (NOUTSTR),hl
   ld de,SR_LEN
+  call MADD      ; checked layout extent
+
+; VAL's parser and its work follow.
+
+MLVAL:
+  ld a,(MODVAL)  ; selection flag
+  or a           ; VAL used?
+  jr z,MLSLOTS
+  ld (NOUTVAL),hl
+  ld de,DV_LEN
+  call MADD      ; checked layout extent
+  ld (NOUTDVW),hl
+  ld de,400      ; decimal work
   call MADD      ; checked layout extent
 
 MLSLOTS:
@@ -453,7 +466,7 @@ MPARR:
 MPSTR:
   ld a,(MODSTR)  ; selection flag
   or a           ; strings used?
-  jr z,MPZERO
+  jr z,MPVAL
   ld hl,(NOUTSTR)
   ld de,CB_STR
   call MDIFF     ; string self delta
@@ -465,6 +478,31 @@ MPSTR:
   ld hl,RL_SR    ; string module
   ld iy,NDELTAS  ; three classes
   call LIBCOPY
+
+; VAL's classes: itself, its work, the
+; console and the transfer.
+
+MPVAL:
+  ld a,(MODVAL)  ; selection flag
+  or a           ; VAL used?
+  jr z,MPZERO
+  ld hl,(NOUTVAL)
+  ld de,CB_DEC
+  call MDIFF     ; parser self delta
+  ld (NDELTAS),hl
+  ld hl,(NOUTDVW)
+  ld de,CB_DWORK
+  call MDIFF     ; work delta
+  ld (NDELTAS+2),hl
+  ld hl,RTDELTA  ; console and transfer
+  ld de,NDELTAS+4
+  ld bc,4        ; in order
+  ldir
+  ld hl,RL_DV    ; parser module
+  ld iy,NDELTAS  ; four classes
+  call LIBCOPY
+  ld bc,400      ; zeroed work
+  call NMZERO
 
 MPZERO:
   call MSLOTLEN

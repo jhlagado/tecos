@@ -442,6 +442,7 @@
     "STBYTEF",
     "ST_CHR",
     "ST_SUB",
+    "ST_MAKE",
     "STCOPY",
     "ST_CMP",
     "STALLOC",
@@ -457,5 +458,8 @@
     "XPSFN",
     "XPBYTE",
     "ISFUNC"
+  ],
+  "src/runtime/valtrap.asm": [
+    "TRAP_FOV"
   ]
 }

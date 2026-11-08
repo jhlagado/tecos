@@ -161,6 +161,9 @@ STRCLEN:  DW    0
 VCPHASE:  DB    0
 XPSFS:    DB    0
 XPSFBIT:  DB    0
+MODVAL:   DB    0
+NOUTVAL:  DW    0
+NOUTDVW:  DW    0
 NBASE:    DW    0
 NEND:     DW    0
 NNEW:     DW    0
@@ -187,7 +190,7 @@ RECEIPT:
   DW NOUTOV,NOUTMW,NOUTEVL
   DW XPATOM,XPREDUCE
   DB "BINT"
-  DW 0,MODARR,NOUTARR,MODSTR
+  DW 0,MODARR,MODVAL,MODSTR
   DW NOUTFLO
 
 ; The workspace must start above here.

@@ -247,6 +247,36 @@ STIQ:
   ld b,STIQN
   jp STRAISE
 
+; STR$: make a string of the B bytes at
+; HL, outside string space, in the slot
+; at DE. Main registers change.
+
+ST_MAKE:
+  ld (SRLEFT),de
+  ld (SRRIGHT),hl
+  ld a,b         ; its length
+  call STALLOC   ; HL = its place
+  ex de,hl       ; DE = destination
+  push de
+  ld hl,(SRRIGHT)
+  ld a,(SRWANT)  ; zero when empty
+  ld c,a
+  ld b,0         ; bytes to copy
+  or a
+  jr z,STMKD
+  ldir
+
+STMKD:
+  pop de         ; the new bytes
+  ld hl,(SRLEFT)
+  ld a,(SRWANT)
+  ld (hl),a      ; its length
+  inc hl
+  ld (hl),e      ; its address
+  inc hl
+  ld (hl),d
+  ret
+
 ; Copy the bytes of the descriptor at HL
 ; to DE, leaving DE after them. Main
 ; registers change.
