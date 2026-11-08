@@ -416,7 +416,8 @@ MPFOR:
   call LIBCOPY
 
 ; The array module's classes: itself,
-; the three templates and conversions.
+; the console and transfer templates
+; and the conversions.
 
 MPARR:
   ld a,(MODARR)
@@ -426,14 +427,14 @@ MPARR:
   ld de,CB_ARR
   call MDIFF     ; array self delta
   ld (NDELTAS),hl
-  ld hl,RTDELTA  ; console, transfer and
+  ld hl,RTDELTA  ; console and transfer
   ld de,NDELTAS+2
-  ld bc,6        ; control, in order
+  ld bc,4        ; in order
   ldir
   call MDI16     ; conversion delta
-  ld (NDELTAS+8),hl
+  ld (NDELTAS+6),hl
   ld hl,RL_AR    ; array module
-  ld iy,NDELTAS  ; five classes
+  ld iy,NDELTAS  ; four classes
   call LIBCOPY
 
 MPZERO:

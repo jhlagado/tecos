@@ -72,7 +72,7 @@
     "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
     "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
   },
-  "compilerSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+  "compilerSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
   "allocation": {
     "fileBytes": 11776,
     "codeAndDataBytes": 11597,
@@ -125,7 +125,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 394,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -573,7 +573,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 390,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -1017,7 +1017,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -1351,7 +1351,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 390,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -1777,7 +1777,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1505,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -2134,130 +2134,130 @@
           "returnCycle": 18205591
         },
         {
-          "cycle": 18238948,
+          "cycle": 18231820,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18239631
+          "returnCycle": 18232503
         },
         {
-          "cycle": 18239665,
+          "cycle": 18232537,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18250023
+          "returnCycle": 18242895
         },
         {
-          "cycle": 18283908,
+          "cycle": 18276780,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18284591
+          "returnCycle": 18277463
         },
         {
-          "cycle": 18284625,
+          "cycle": 18277497,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18294983
+          "returnCycle": 18287855
         },
         {
-          "cycle": 18328868,
+          "cycle": 18321740,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18329551
+          "returnCycle": 18322423
         },
         {
-          "cycle": 18329585,
+          "cycle": 18322457,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18560606
+          "returnCycle": 18553478
         },
         {
-          "cycle": 18594491,
+          "cycle": 18587363,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18595174
+          "returnCycle": 18588046
         },
         {
-          "cycle": 18595208,
+          "cycle": 18588080,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18605627
+          "returnCycle": 18598499
         },
         {
-          "cycle": 18639512,
+          "cycle": 18632384,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18640195
+          "returnCycle": 18633067
         },
         {
-          "cycle": 18640229,
+          "cycle": 18633101,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18650648
+          "returnCycle": 18643520
         },
         {
-          "cycle": 18684533,
+          "cycle": 18677405,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18685216
+          "returnCycle": 18678088
         },
         {
-          "cycle": 18685250,
+          "cycle": 18678122,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18695669
+          "returnCycle": 18688541
         },
         {
-          "cycle": 18729554,
+          "cycle": 18722426,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18730237
+          "returnCycle": 18723109
         },
         {
-          "cycle": 18730271,
+          "cycle": 18723143,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18961292
+          "returnCycle": 18954164
         },
         {
           "cycle": 19045964,
@@ -2620,7 +2620,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -2954,7 +2954,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 12,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -3362,7 +3362,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 591,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -3864,7 +3864,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -4369,7 +4369,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 591,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -4865,13 +4865,13 @@
         "programOutput": "COM written\r\n",
         "faultInjected": false,
         "abiChecks": 0,
-        "byteCallbackAbiChecks": 922,
+        "byteCallbackAbiChecks": 946,
         "byteCallbackBdosClobbers": 0,
         "normalizationPeakEnd": 14404,
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
-        "compilerTableWrites": 1038,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "compilerTableWrites": 1065,
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -5235,160 +5235,160 @@
           "returnCycle": 17341829
         },
         {
-          "cycle": 17358233,
+          "cycle": 17363998,
+          "function": 26,
+          "de": 13252,
+          "sp": 14356,
+          "returnAddress": 3409,
+          "returnA": 0,
+          "returnCycle": 17364681
+        },
+        {
+          "cycle": 17364715,
+          "function": 21,
+          "de": 13052,
+          "sp": 14356,
+          "returnAddress": 3417,
+          "returnA": 0,
+          "returnCycle": 17605511
+        },
+        {
+          "cycle": 17694588,
           "function": 26,
           "de": 13252,
           "sp": 14362,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 17358916
+          "returnCycle": 17695271
         },
         {
-          "cycle": 17358950,
+          "cycle": 17695305,
           "function": 21,
           "de": 13052,
           "sp": 14362,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 17599746
+          "returnCycle": 17923808
         },
         {
-          "cycle": 17688558,
+          "cycle": 18013352,
           "function": 26,
           "de": 13252,
           "sp": 14362,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 17689241
+          "returnCycle": 18014035
         },
         {
-          "cycle": 17689275,
+          "cycle": 18014069,
           "function": 21,
           "de": 13052,
           "sp": 14362,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 17917778
+          "returnCycle": 18242572
         },
         {
-          "cycle": 18006956,
+          "cycle": 18326537,
           "function": 26,
           "de": 13252,
           "sp": 14362,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 18007639
+          "returnCycle": 18327220
         },
         {
-          "cycle": 18007673,
+          "cycle": 18327254,
           "function": 21,
           "de": 13052,
           "sp": 14362,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 18236176
+          "returnCycle": 18555757
         },
         {
-          "cycle": 18316596,
-          "function": 26,
-          "de": 13252,
-          "sp": 14388,
-          "returnAddress": 3409,
-          "returnA": 0,
-          "returnCycle": 18317279
-        },
-        {
-          "cycle": 18317313,
-          "function": 21,
-          "de": 13052,
-          "sp": 14388,
-          "returnAddress": 3417,
-          "returnA": 0,
-          "returnCycle": 18545816
-        },
-        {
-          "cycle": 18550771,
+          "cycle": 18573637,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 18551799
+          "returnCycle": 18574665
         },
         {
-          "cycle": 18552103,
+          "cycle": 18574969,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 18552786
+          "returnCycle": 18575652
         },
         {
-          "cycle": 18552820,
+          "cycle": 18575686,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 18793616
+          "returnCycle": 18816482
         },
         {
-          "cycle": 18797031,
+          "cycle": 18819897,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 19084617
+          "returnCycle": 19107483
         },
         {
-          "cycle": 19085390,
+          "cycle": 19108256,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 19137857
+          "returnCycle": 19160723
         },
         {
-          "cycle": 19138463,
+          "cycle": 19161329,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 19425739
+          "returnCycle": 19448605
         },
         {
-          "cycle": 19425807,
+          "cycle": 19448673,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 19594623
+          "returnCycle": 19617489
         },
         {
-          "cycle": 19594688,
+          "cycle": 19617554,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 19595371
+          "returnCycle": 19618237
         },
         {
-          "cycle": 19595405,
+          "cycle": 19618271,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 19595614
+          "returnCycle": 19618480
         }
       ],
-      "compilerCycles": 12569808,
+      "compilerCycles": 12592674,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -5404,8 +5404,8 @@
       "mathFlags": 0,
       "mathSelected": false,
       "expressionDepth": 0,
-      "selectedRuntimeBytes": 925,
-      "runtimeEnd": 1274,
+      "selectedRuntimeBytes": 949,
+      "runtimeEnd": 1298,
       "runtimeAddresses": {
         "print": 351,
         "exit": 423,
@@ -5414,11 +5414,11 @@
         "fail": 602,
         "error": 719,
         "controlBoot": 874,
-        "controlNext": 1214,
-        "controlApp": 1271
+        "controlNext": 1238,
+        "controlApp": 1295
       },
-      "generatedSha256": "e59d7e5920fc5d92fc9d2b85cc1f7bad9ec06dec5f7710f78439fd4c7d58579c",
-      "logicalImageBytes": 1028,
+      "generatedSha256": "114582a388cc77e00b9d3ea625d8c8369ac4f2fe86c74a84e61751c133d84eca",
+      "logicalImageBytes": 1052,
       "recordBytes": 1152,
       "compilerAbsent": true,
       "libraryAbsent": true,
@@ -5438,7 +5438,7 @@
         "expressionCallbackBdosClobbers": 0,
         "residentArithmeticChecks": 0,
         "residentArithmeticExecutions": [],
-        "controlPeakEnd": 1291,
+        "controlPeakEnd": 1315,
         "controlArenaWrites": 7,
         "sourceContexts": [
           {
@@ -5471,16 +5471,16 @@
         "abiChecks": 2,
         "byteCallbackAbiChecks": 0,
         "byteCallbackBdosClobbers": 0,
-        "normalizationPeakEnd": 1284,
+        "normalizationPeakEnd": 1308,
         "normalizationArenaWrites": 0,
-        "compilerTablePeakEnd": 1284,
+        "compilerTablePeakEnd": 1308,
         "compilerTableWrites": 0,
-        "loadedImageSha256": "e59d7e5920fc5d92fc9d2b85cc1f7bad9ec06dec5f7710f78439fd4c7d58579c",
+        "loadedImageSha256": "114582a388cc77e00b9d3ea625d8c8369ac4f2fe86c74a84e61751c133d84eca",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false
       },
-      "executionCycles": 1124498,
-      "executedSha256": "e59d7e5920fc5d92fc9d2b85cc1f7bad9ec06dec5f7710f78439fd4c7d58579c"
+      "executionCycles": 1124614,
+      "executedSha256": "114582a388cc77e00b9d3ea625d8c8369ac4f2fe86c74a84e61751c133d84eca"
     },
     {
       "id": "corpus:T8D-negative",
@@ -5525,7 +5525,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -6024,13 +6024,13 @@
         "programOutput": "COM written\r\n",
         "faultInjected": false,
         "abiChecks": 0,
-        "byteCallbackAbiChecks": 922,
+        "byteCallbackAbiChecks": 946,
         "byteCallbackBdosClobbers": 0,
         "normalizationPeakEnd": 14404,
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
-        "compilerTableWrites": 1038,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "compilerTableWrites": 1065,
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -6394,142 +6394,142 @@
           "returnCycle": 17298597
         },
         {
-          "cycle": 17337815,
+          "cycle": 17344577,
           "function": 26,
           "de": 13252,
           "sp": 14362,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 17338498
+          "returnCycle": 17345260
         },
         {
-          "cycle": 17338532,
+          "cycle": 17345294,
           "function": 21,
           "de": 13052,
           "sp": 14362,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 17579328
+          "returnCycle": 17586090
         },
         {
-          "cycle": 17668872,
+          "cycle": 17675446,
+          "function": 26,
+          "de": 13252,
+          "sp": 14356,
+          "returnAddress": 3409,
+          "returnA": 0,
+          "returnCycle": 17676129
+        },
+        {
+          "cycle": 17676163,
+          "function": 21,
+          "de": 13052,
+          "sp": 14356,
+          "returnAddress": 3417,
+          "returnA": 0,
+          "returnCycle": 17904666
+        },
+        {
+          "cycle": 17993666,
           "function": 26,
           "de": 13252,
           "sp": 14362,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 17669555
+          "returnCycle": 17994349
         },
         {
-          "cycle": 17669589,
+          "cycle": 17994383,
           "function": 21,
           "de": 13052,
           "sp": 14362,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 17898092
+          "returnCycle": 18222886
         },
         {
-          "cycle": 17985440,
-          "function": 26,
-          "de": 13252,
-          "sp": 14362,
-          "returnAddress": 3409,
-          "returnA": 0,
-          "returnCycle": 17986123
-        },
-        {
-          "cycle": 17986157,
-          "function": 21,
-          "de": 13052,
-          "sp": 14362,
-          "returnAddress": 3417,
-          "returnA": 0,
-          "returnCycle": 18214660
-        },
-        {
-          "cycle": 18274907,
+          "cycle": 18297773,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 18275935
+          "returnCycle": 18298801
         },
         {
-          "cycle": 18276239,
+          "cycle": 18299105,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 18276922
+          "returnCycle": 18299788
         },
         {
-          "cycle": 18276956,
+          "cycle": 18299822,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 18505459
+          "returnCycle": 18528325
         },
         {
-          "cycle": 18508874,
+          "cycle": 18531740,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 18796460
+          "returnCycle": 18819326
         },
         {
-          "cycle": 18797233,
+          "cycle": 18820099,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 18849700
+          "returnCycle": 18872566
         },
         {
-          "cycle": 18850306,
+          "cycle": 18873172,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 19137582
+          "returnCycle": 19160448
         },
         {
-          "cycle": 19137650,
+          "cycle": 19160516,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 19306466
+          "returnCycle": 19329332
         },
         {
-          "cycle": 19306531,
+          "cycle": 19329397,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 19307214
+          "returnCycle": 19330080
         },
         {
-          "cycle": 19307248,
+          "cycle": 19330114,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 19307457
+          "returnCycle": 19330323
         }
       ],
-      "compilerCycles": 12281651,
+      "compilerCycles": 12304517,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -6545,8 +6545,8 @@
       "mathFlags": 0,
       "mathSelected": false,
       "expressionDepth": 0,
-      "selectedRuntimeBytes": 925,
-      "runtimeEnd": 1239,
+      "selectedRuntimeBytes": 949,
+      "runtimeEnd": 1263,
       "runtimeAddresses": {
         "print": 316,
         "exit": 388,
@@ -6555,11 +6555,11 @@
         "fail": 567,
         "error": 684,
         "controlBoot": 839,
-        "controlNext": 1179,
-        "controlApp": 1236
+        "controlNext": 1203,
+        "controlApp": 1260
       },
-      "generatedSha256": "6a66f33caebd57b845e11b72e2d6b9f811518f35652506e6505b5be9ade60992",
-      "logicalImageBytes": 993,
+      "generatedSha256": "eead1eca7e46587ef06c19b9b8bc6b74c11189be4fe2c65b3b2f59e63ad9d404",
+      "logicalImageBytes": 1017,
       "recordBytes": 1024,
       "compilerAbsent": true,
       "libraryAbsent": true,
@@ -6579,7 +6579,7 @@
         "expressionCallbackBdosClobbers": 0,
         "residentArithmeticChecks": 0,
         "residentArithmeticExecutions": [],
-        "controlPeakEnd": 1256,
+        "controlPeakEnd": 1280,
         "controlArenaWrites": 7,
         "sourceContexts": [
           {
@@ -6608,16 +6608,16 @@
         "abiChecks": 0,
         "byteCallbackAbiChecks": 0,
         "byteCallbackBdosClobbers": 0,
-        "normalizationPeakEnd": 1249,
+        "normalizationPeakEnd": 1273,
         "normalizationArenaWrites": 0,
-        "compilerTablePeakEnd": 1249,
+        "compilerTablePeakEnd": 1273,
         "compilerTableWrites": 0,
-        "loadedImageSha256": "6a66f33caebd57b845e11b72e2d6b9f811518f35652506e6505b5be9ade60992",
+        "loadedImageSha256": "eead1eca7e46587ef06c19b9b8bc6b74c11189be4fe2c65b3b2f59e63ad9d404",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false
       },
-      "executionCycles": 851637,
-      "executedSha256": "6a66f33caebd57b845e11b72e2d6b9f811518f35652506e6505b5be9ade60992"
+      "executionCycles": 851753,
+      "executedSha256": "eead1eca7e46587ef06c19b9b8bc6b74c11189be4fe2c65b3b2f59e63ad9d404"
     },
     {
       "id": "corpus:T8E-positive",
@@ -6656,13 +6656,13 @@
         "programOutput": "COM written\r\n",
         "faultInjected": false,
         "abiChecks": 0,
-        "byteCallbackAbiChecks": 922,
+        "byteCallbackAbiChecks": 946,
         "byteCallbackBdosClobbers": 0,
         "normalizationPeakEnd": 14404,
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
-        "compilerTableWrites": 1038,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "compilerTableWrites": 1065,
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -7026,160 +7026,160 @@
           "returnCycle": 17342129
         },
         {
-          "cycle": 17358533,
+          "cycle": 17364298,
+          "function": 26,
+          "de": 13252,
+          "sp": 14356,
+          "returnAddress": 3409,
+          "returnA": 0,
+          "returnCycle": 17364981
+        },
+        {
+          "cycle": 17365015,
+          "function": 21,
+          "de": 13052,
+          "sp": 14356,
+          "returnAddress": 3417,
+          "returnA": 0,
+          "returnCycle": 17605811
+        },
+        {
+          "cycle": 17694888,
           "function": 26,
           "de": 13252,
           "sp": 14362,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 17359216
+          "returnCycle": 17695571
         },
         {
-          "cycle": 17359250,
+          "cycle": 17695605,
           "function": 21,
           "de": 13052,
           "sp": 14362,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 17600046
+          "returnCycle": 17924108
         },
         {
-          "cycle": 17688858,
+          "cycle": 18013652,
           "function": 26,
           "de": 13252,
           "sp": 14362,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 17689541
+          "returnCycle": 18014335
         },
         {
-          "cycle": 17689575,
+          "cycle": 18014369,
           "function": 21,
           "de": 13052,
           "sp": 14362,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 17918078
+          "returnCycle": 18242872
         },
         {
-          "cycle": 18007256,
+          "cycle": 18326837,
           "function": 26,
           "de": 13252,
           "sp": 14362,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 18007939
+          "returnCycle": 18327520
         },
         {
-          "cycle": 18007973,
+          "cycle": 18327554,
           "function": 21,
           "de": 13052,
           "sp": 14362,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 18236476
+          "returnCycle": 18556057
         },
         {
-          "cycle": 18316896,
-          "function": 26,
-          "de": 13252,
-          "sp": 14388,
-          "returnAddress": 3409,
-          "returnA": 0,
-          "returnCycle": 18317579
-        },
-        {
-          "cycle": 18317613,
-          "function": 21,
-          "de": 13052,
-          "sp": 14388,
-          "returnAddress": 3417,
-          "returnA": 0,
-          "returnCycle": 18546116
-        },
-        {
-          "cycle": 18551071,
+          "cycle": 18573937,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 18552099
+          "returnCycle": 18574965
         },
         {
-          "cycle": 18552403,
+          "cycle": 18575269,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 18553086
+          "returnCycle": 18575952
         },
         {
-          "cycle": 18553120,
+          "cycle": 18575986,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 18793916
+          "returnCycle": 18816782
         },
         {
-          "cycle": 18797331,
+          "cycle": 18820197,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 19084917
+          "returnCycle": 19107783
         },
         {
-          "cycle": 19085690,
+          "cycle": 19108556,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 19138157
+          "returnCycle": 19161023
         },
         {
-          "cycle": 19138763,
+          "cycle": 19161629,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 19426039
+          "returnCycle": 19448905
         },
         {
-          "cycle": 19426107,
+          "cycle": 19448973,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 19594923
+          "returnCycle": 19617789
         },
         {
-          "cycle": 19594988,
+          "cycle": 19617854,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 19595671
+          "returnCycle": 19618537
         },
         {
-          "cycle": 19595705,
+          "cycle": 19618571,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 19595914
+          "returnCycle": 19618780
         }
       ],
-      "compilerCycles": 12570108,
+      "compilerCycles": 12592974,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -7195,8 +7195,8 @@
       "mathFlags": 0,
       "mathSelected": false,
       "expressionDepth": 0,
-      "selectedRuntimeBytes": 925,
-      "runtimeEnd": 1274,
+      "selectedRuntimeBytes": 949,
+      "runtimeEnd": 1298,
       "runtimeAddresses": {
         "print": 351,
         "exit": 423,
@@ -7205,11 +7205,11 @@
         "fail": 602,
         "error": 719,
         "controlBoot": 874,
-        "controlNext": 1214,
-        "controlApp": 1271
+        "controlNext": 1238,
+        "controlApp": 1295
       },
-      "generatedSha256": "27f644d7663fb7c48050659b6a2d7128aae1038c445d3a1450e4de0b1fe1004a",
-      "logicalImageBytes": 1028,
+      "generatedSha256": "8602e8ea69b67be53aab76d5c067fdbf485a908c147c7113a070a1cdd6341f22",
+      "logicalImageBytes": 1052,
       "recordBytes": 1152,
       "compilerAbsent": true,
       "libraryAbsent": true,
@@ -7229,7 +7229,7 @@
         "expressionCallbackBdosClobbers": 0,
         "residentArithmeticChecks": 0,
         "residentArithmeticExecutions": [],
-        "controlPeakEnd": 1291,
+        "controlPeakEnd": 1315,
         "controlArenaWrites": 7,
         "sourceContexts": [
           {
@@ -7262,16 +7262,16 @@
         "abiChecks": 2,
         "byteCallbackAbiChecks": 0,
         "byteCallbackBdosClobbers": 0,
-        "normalizationPeakEnd": 1284,
+        "normalizationPeakEnd": 1308,
         "normalizationArenaWrites": 0,
-        "compilerTablePeakEnd": 1284,
+        "compilerTablePeakEnd": 1308,
         "compilerTableWrites": 0,
-        "loadedImageSha256": "27f644d7663fb7c48050659b6a2d7128aae1038c445d3a1450e4de0b1fe1004a",
+        "loadedImageSha256": "8602e8ea69b67be53aab76d5c067fdbf485a908c147c7113a070a1cdd6341f22",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false
       },
-      "executionCycles": 1124498,
-      "executedSha256": "27f644d7663fb7c48050659b6a2d7128aae1038c445d3a1450e4de0b1fe1004a"
+      "executionCycles": 1124614,
+      "executedSha256": "8602e8ea69b67be53aab76d5c067fdbf485a908c147c7113a070a1cdd6341f22"
     },
     {
       "id": "corpus:T8E-negative",
@@ -7316,7 +7316,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -7644,13 +7644,13 @@
         "programOutput": "COM written\r\n",
         "faultInjected": false,
         "abiChecks": 0,
-        "byteCallbackAbiChecks": 922,
+        "byteCallbackAbiChecks": 946,
         "byteCallbackBdosClobbers": 0,
         "normalizationPeakEnd": 14404,
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
-        "compilerTableWrites": 1034,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "compilerTableWrites": 1061,
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -8014,142 +8014,142 @@
           "returnCycle": 17208282
         },
         {
-          "cycle": 17273486,
+          "cycle": 17280715,
+          "function": 26,
+          "de": 13252,
+          "sp": 14356,
+          "returnAddress": 3409,
+          "returnA": 0,
+          "returnCycle": 17281398
+        },
+        {
+          "cycle": 17281432,
+          "function": 21,
+          "de": 13052,
+          "sp": 14356,
+          "returnAddress": 3417,
+          "returnA": 0,
+          "returnCycle": 17522228
+        },
+        {
+          "cycle": 17611305,
           "function": 26,
           "de": 13252,
           "sp": 14362,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 17274169
+          "returnCycle": 17611988
         },
         {
-          "cycle": 17274203,
+          "cycle": 17612022,
           "function": 21,
           "de": 13052,
           "sp": 14362,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 17514999
+          "returnCycle": 17840525
         },
         {
-          "cycle": 17604543,
+          "cycle": 17927319,
           "function": 26,
           "de": 13252,
-          "sp": 14362,
+          "sp": 14356,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 17605226
+          "returnCycle": 17928002
         },
         {
-          "cycle": 17605260,
+          "cycle": 17928036,
           "function": 21,
           "de": 13052,
-          "sp": 14362,
+          "sp": 14356,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 17833763
+          "returnCycle": 18156539
         },
         {
-          "cycle": 17919192,
-          "function": 26,
-          "de": 13252,
-          "sp": 14362,
-          "returnAddress": 3409,
-          "returnA": 0,
-          "returnCycle": 17919875
-        },
-        {
-          "cycle": 17919909,
-          "function": 21,
-          "de": 13052,
-          "sp": 14362,
-          "returnAddress": 3417,
-          "returnA": 0,
-          "returnCycle": 18148412
-        },
-        {
-          "cycle": 18184592,
+          "cycle": 18207458,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 18185620
+          "returnCycle": 18208486
         },
         {
-          "cycle": 18185924,
+          "cycle": 18208790,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 18186607
+          "returnCycle": 18209473
         },
         {
-          "cycle": 18186641,
+          "cycle": 18209507,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 18415144
+          "returnCycle": 18438010
         },
         {
-          "cycle": 18418559,
+          "cycle": 18441425,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 18706145
+          "returnCycle": 18729011
         },
         {
-          "cycle": 18706918,
+          "cycle": 18729784,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 18759385
+          "returnCycle": 18782251
         },
         {
-          "cycle": 18759991,
+          "cycle": 18782857,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 19047267
+          "returnCycle": 19070133
         },
         {
-          "cycle": 19047335,
+          "cycle": 19070201,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 19216151
+          "returnCycle": 19239017
         },
         {
-          "cycle": 19216216,
+          "cycle": 19239082,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 19216899
+          "returnCycle": 19239765
         },
         {
-          "cycle": 19216933,
+          "cycle": 19239799,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 19217142
+          "returnCycle": 19240008
         }
       ],
-      "compilerCycles": 12191336,
+      "compilerCycles": 12214202,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -8165,8 +8165,8 @@
       "mathFlags": 0,
       "mathSelected": false,
       "expressionDepth": 0,
-      "selectedRuntimeBytes": 925,
-      "runtimeEnd": 1200,
+      "selectedRuntimeBytes": 949,
+      "runtimeEnd": 1224,
       "runtimeAddresses": {
         "print": 277,
         "exit": 349,
@@ -8175,11 +8175,11 @@
         "fail": 528,
         "error": 645,
         "controlBoot": 800,
-        "controlNext": 1140,
-        "controlApp": 1197
+        "controlNext": 1164,
+        "controlApp": 1221
       },
-      "generatedSha256": "4155ab3c9fe033b6984ec5768ab544d05a59263e82b3aca192df86a50c88339a",
-      "logicalImageBytes": 954,
+      "generatedSha256": "79290e30b9d092ca5f69afcfae617f99eb5acb12294ce147b4f2ab0cde053221",
+      "logicalImageBytes": 978,
       "recordBytes": 1024,
       "compilerAbsent": true,
       "libraryAbsent": true,
@@ -8199,7 +8199,7 @@
         "expressionCallbackBdosClobbers": 0,
         "residentArithmeticChecks": 0,
         "residentArithmeticExecutions": [],
-        "controlPeakEnd": 1210,
+        "controlPeakEnd": 1234,
         "controlArenaWrites": 0,
         "sourceContexts": [
           {
@@ -8220,16 +8220,16 @@
         "abiChecks": 3,
         "byteCallbackAbiChecks": 0,
         "byteCallbackBdosClobbers": 0,
-        "normalizationPeakEnd": 1210,
+        "normalizationPeakEnd": 1234,
         "normalizationArenaWrites": 0,
-        "compilerTablePeakEnd": 1210,
+        "compilerTablePeakEnd": 1234,
         "compilerTableWrites": 0,
-        "loadedImageSha256": "4155ab3c9fe033b6984ec5768ab544d05a59263e82b3aca192df86a50c88339a",
+        "loadedImageSha256": "79290e30b9d092ca5f69afcfae617f99eb5acb12294ce147b4f2ab0cde053221",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false
       },
-      "executionCycles": 1214753,
-      "executedSha256": "4155ab3c9fe033b6984ec5768ab544d05a59263e82b3aca192df86a50c88339a"
+      "executionCycles": 1214869,
+      "executedSha256": "79290e30b9d092ca5f69afcfae617f99eb5acb12294ce147b4f2ab0cde053221"
     },
     {
       "id": "corpus:T8F-positive",
@@ -8274,7 +8274,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 390,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -8695,7 +8695,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 390,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -9116,7 +9116,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 390,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -9537,7 +9537,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 390,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -9981,7 +9981,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -10315,7 +10315,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 390,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -10741,7 +10741,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 2308,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -11087,130 +11087,130 @@
           "returnCycle": 18731600
         },
         {
-          "cycle": 18764957,
+          "cycle": 18757829,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18765640
+          "returnCycle": 18758512
         },
         {
-          "cycle": 18765674,
+          "cycle": 18758546,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18776032
+          "returnCycle": 18768904
         },
         {
-          "cycle": 18809917,
+          "cycle": 18802789,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18810600
+          "returnCycle": 18803472
         },
         {
-          "cycle": 18810634,
+          "cycle": 18803506,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18820992
+          "returnCycle": 18813864
         },
         {
-          "cycle": 18854877,
+          "cycle": 18847749,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18855560
+          "returnCycle": 18848432
         },
         {
-          "cycle": 18855594,
+          "cycle": 18848466,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19086615
+          "returnCycle": 19079487
         },
         {
-          "cycle": 19120500,
+          "cycle": 19113372,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19121183
+          "returnCycle": 19114055
         },
         {
-          "cycle": 19121217,
+          "cycle": 19114089,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19131636
+          "returnCycle": 19124508
         },
         {
-          "cycle": 19165521,
+          "cycle": 19158393,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19166204
+          "returnCycle": 19159076
         },
         {
-          "cycle": 19166238,
+          "cycle": 19159110,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19176657
+          "returnCycle": 19169529
         },
         {
-          "cycle": 19210542,
+          "cycle": 19203414,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19211225
+          "returnCycle": 19204097
         },
         {
-          "cycle": 19211259,
+          "cycle": 19204131,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19221678
+          "returnCycle": 19214550
         },
         {
-          "cycle": 19255563,
+          "cycle": 19248435,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19256246
+          "returnCycle": 19249118
         },
         {
-          "cycle": 19256280,
+          "cycle": 19249152,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19487301
+          "returnCycle": 19480173
         },
         {
           "cycle": 19536593,
@@ -11357,112 +11357,112 @@
           "returnCycle": 22211475
         },
         {
-          "cycle": 22249929,
+          "cycle": 22247289,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22250612
+          "returnCycle": 22247972
         },
         {
-          "cycle": 22250646,
+          "cycle": 22248006,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22261126
+          "returnCycle": 22258486
         },
         {
-          "cycle": 22295011,
+          "cycle": 22287883,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22295694
+          "returnCycle": 22288566
         },
         {
-          "cycle": 22295728,
+          "cycle": 22288600,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22306208
+          "returnCycle": 22299080
         },
         {
-          "cycle": 22340093,
+          "cycle": 22332965,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22340776
+          "returnCycle": 22333648
         },
         {
-          "cycle": 22340810,
+          "cycle": 22333682,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22351290
+          "returnCycle": 22344162
         },
         {
-          "cycle": 22385175,
+          "cycle": 22378047,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22385858
+          "returnCycle": 22378730
         },
         {
-          "cycle": 22385892,
+          "cycle": 22378764,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22616913
+          "returnCycle": 22609785
         },
         {
-          "cycle": 22650798,
+          "cycle": 22643670,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22651481
+          "returnCycle": 22644353
         },
         {
-          "cycle": 22651515,
+          "cycle": 22644387,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22662056
+          "returnCycle": 22654928
         },
         {
-          "cycle": 22695941,
+          "cycle": 22688813,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22696624
+          "returnCycle": 22689496
         },
         {
-          "cycle": 22696658,
+          "cycle": 22689530,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22707199
+          "returnCycle": 22700071
         },
         {
           "cycle": 22777598,
@@ -11555,106 +11555,124 @@
           "returnCycle": 24496715
         },
         {
-          "cycle": 24604474,
+          "cycle": 24541473,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 24542156
+        },
+        {
+          "cycle": 24542190,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 24552731
+        },
+        {
+          "cycle": 24615825,
           "function": 26,
           "de": 13252,
           "sp": 14370,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24605157
+          "returnCycle": 24616508
         },
         {
-          "cycle": 24605191,
+          "cycle": 24616542,
           "function": 21,
           "de": 13052,
           "sp": 14370,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 24833825
+          "returnCycle": 24845176
         },
         {
-          "cycle": 24856643,
+          "cycle": 24867994,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 24857671
+          "returnCycle": 24869022
         },
         {
-          "cycle": 24857975,
+          "cycle": 24869326,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24858658
+          "returnCycle": 24870009
         },
         {
-          "cycle": 24858692,
+          "cycle": 24870043,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 25099488
+          "returnCycle": 25110839
         },
         {
-          "cycle": 25102903,
+          "cycle": 25114254,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 25390489
+          "returnCycle": 25401840
         },
         {
-          "cycle": 25391262,
+          "cycle": 25402613,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 25443729
+          "returnCycle": 25455080
         },
         {
-          "cycle": 25444335,
+          "cycle": 25455686,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 25731611
+          "returnCycle": 25742962
         },
         {
-          "cycle": 25731679,
+          "cycle": 25743030,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 25900495
+          "returnCycle": 25911846
         },
         {
-          "cycle": 25900560,
+          "cycle": 25911911,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 25901243
+          "returnCycle": 25912594
         },
         {
-          "cycle": 25901277,
+          "cycle": 25912628,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 25901486
+          "returnCycle": 25912837
         }
       ],
-      "compilerCycles": 18875952,
+      "compilerCycles": 18887303,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -11827,7 +11845,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -12161,7 +12179,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 2308,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -12507,130 +12525,130 @@
           "returnCycle": 18731922
         },
         {
-          "cycle": 18765279,
+          "cycle": 18758151,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18765962
+          "returnCycle": 18758834
         },
         {
-          "cycle": 18765996,
+          "cycle": 18758868,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18776354
+          "returnCycle": 18769226
         },
         {
-          "cycle": 18810239,
+          "cycle": 18803111,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18810922
+          "returnCycle": 18803794
         },
         {
-          "cycle": 18810956,
+          "cycle": 18803828,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18821314
+          "returnCycle": 18814186
         },
         {
-          "cycle": 18855199,
+          "cycle": 18848071,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18855882
+          "returnCycle": 18848754
         },
         {
-          "cycle": 18855916,
+          "cycle": 18848788,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19086937
+          "returnCycle": 19079809
         },
         {
-          "cycle": 19120822,
+          "cycle": 19113694,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19121505
+          "returnCycle": 19114377
         },
         {
-          "cycle": 19121539,
+          "cycle": 19114411,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19131958
+          "returnCycle": 19124830
         },
         {
-          "cycle": 19165843,
+          "cycle": 19158715,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19166526
+          "returnCycle": 19159398
         },
         {
-          "cycle": 19166560,
+          "cycle": 19159432,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19176979
+          "returnCycle": 19169851
         },
         {
-          "cycle": 19210864,
+          "cycle": 19203736,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19211547
+          "returnCycle": 19204419
         },
         {
-          "cycle": 19211581,
+          "cycle": 19204453,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19222000
+          "returnCycle": 19214872
         },
         {
-          "cycle": 19255885,
+          "cycle": 19248757,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19256568
+          "returnCycle": 19249440
         },
         {
-          "cycle": 19256602,
+          "cycle": 19249474,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19487623
+          "returnCycle": 19480495
         },
         {
           "cycle": 19536915,
@@ -12777,112 +12795,112 @@
           "returnCycle": 22211797
         },
         {
-          "cycle": 22250251,
+          "cycle": 22247611,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22250934
+          "returnCycle": 22248294
         },
         {
-          "cycle": 22250968,
+          "cycle": 22248328,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22261448
+          "returnCycle": 22258808
         },
         {
-          "cycle": 22295333,
+          "cycle": 22288205,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22296016
+          "returnCycle": 22288888
         },
         {
-          "cycle": 22296050,
+          "cycle": 22288922,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22306530
+          "returnCycle": 22299402
         },
         {
-          "cycle": 22340415,
+          "cycle": 22333287,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22341098
+          "returnCycle": 22333970
         },
         {
-          "cycle": 22341132,
+          "cycle": 22334004,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22351612
+          "returnCycle": 22344484
         },
         {
-          "cycle": 22385497,
+          "cycle": 22378369,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22386180
+          "returnCycle": 22379052
         },
         {
-          "cycle": 22386214,
+          "cycle": 22379086,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22617235
+          "returnCycle": 22610107
         },
         {
-          "cycle": 22651120,
+          "cycle": 22643992,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22651803
+          "returnCycle": 22644675
         },
         {
-          "cycle": 22651837,
+          "cycle": 22644709,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22662378
+          "returnCycle": 22655250
         },
         {
-          "cycle": 22696263,
+          "cycle": 22689135,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22696946
+          "returnCycle": 22689818
         },
         {
-          "cycle": 22696980,
+          "cycle": 22689852,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22707521
+          "returnCycle": 22700393
         },
         {
           "cycle": 22777920,
@@ -12975,106 +12993,124 @@
           "returnCycle": 24497037
         },
         {
-          "cycle": 24604796,
+          "cycle": 24541795,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 24542478
+        },
+        {
+          "cycle": 24542512,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 24553053
+        },
+        {
+          "cycle": 24616147,
           "function": 26,
           "de": 13252,
           "sp": 14370,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24605479
+          "returnCycle": 24616830
         },
         {
-          "cycle": 24605513,
+          "cycle": 24616864,
           "function": 21,
           "de": 13052,
           "sp": 14370,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 24834147
+          "returnCycle": 24845498
         },
         {
-          "cycle": 24856965,
+          "cycle": 24868316,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 24857993
+          "returnCycle": 24869344
         },
         {
-          "cycle": 24858297,
+          "cycle": 24869648,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24858980
+          "returnCycle": 24870331
         },
         {
-          "cycle": 24859014,
+          "cycle": 24870365,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 25099810
+          "returnCycle": 25111161
         },
         {
-          "cycle": 25103225,
+          "cycle": 25114576,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 25390811
+          "returnCycle": 25402162
         },
         {
-          "cycle": 25391584,
+          "cycle": 25402935,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 25444051
+          "returnCycle": 25455402
         },
         {
-          "cycle": 25444657,
+          "cycle": 25456008,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 25731933
+          "returnCycle": 25743284
         },
         {
-          "cycle": 25732001,
+          "cycle": 25743352,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 25900817
+          "returnCycle": 25912168
         },
         {
-          "cycle": 25900882,
+          "cycle": 25912233,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 25901565
+          "returnCycle": 25912916
         },
         {
-          "cycle": 25901599,
+          "cycle": 25912950,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 25901808
+          "returnCycle": 25913159
         }
       ],
-      "compilerCycles": 18876274,
+      "compilerCycles": 18887625,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -13247,7 +13283,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -13581,7 +13617,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 2308,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -13927,130 +13963,130 @@
           "returnCycle": 18732466
         },
         {
-          "cycle": 18765823,
+          "cycle": 18758695,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18766506
+          "returnCycle": 18759378
         },
         {
-          "cycle": 18766540,
+          "cycle": 18759412,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18776898
+          "returnCycle": 18769770
         },
         {
-          "cycle": 18810783,
+          "cycle": 18803655,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18811466
+          "returnCycle": 18804338
         },
         {
-          "cycle": 18811500,
+          "cycle": 18804372,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18821858
+          "returnCycle": 18814730
         },
         {
-          "cycle": 18855743,
+          "cycle": 18848615,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18856426
+          "returnCycle": 18849298
         },
         {
-          "cycle": 18856460,
+          "cycle": 18849332,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19087481
+          "returnCycle": 19080353
         },
         {
-          "cycle": 19121366,
+          "cycle": 19114238,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19122049
+          "returnCycle": 19114921
         },
         {
-          "cycle": 19122083,
+          "cycle": 19114955,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19132502
+          "returnCycle": 19125374
         },
         {
-          "cycle": 19166387,
+          "cycle": 19159259,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19167070
+          "returnCycle": 19159942
         },
         {
-          "cycle": 19167104,
+          "cycle": 19159976,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19177523
+          "returnCycle": 19170395
         },
         {
-          "cycle": 19211408,
+          "cycle": 19204280,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19212091
+          "returnCycle": 19204963
         },
         {
-          "cycle": 19212125,
+          "cycle": 19204997,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19222544
+          "returnCycle": 19215416
         },
         {
-          "cycle": 19256429,
+          "cycle": 19249301,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19257112
+          "returnCycle": 19249984
         },
         {
-          "cycle": 19257146,
+          "cycle": 19250018,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19488167
+          "returnCycle": 19481039
         },
         {
           "cycle": 19537459,
@@ -14197,112 +14233,112 @@
           "returnCycle": 22212341
         },
         {
-          "cycle": 22250795,
+          "cycle": 22248155,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22251478
+          "returnCycle": 22248838
         },
         {
-          "cycle": 22251512,
+          "cycle": 22248872,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22261992
+          "returnCycle": 22259352
         },
         {
-          "cycle": 22295877,
+          "cycle": 22288749,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22296560
+          "returnCycle": 22289432
         },
         {
-          "cycle": 22296594,
+          "cycle": 22289466,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22307074
+          "returnCycle": 22299946
         },
         {
-          "cycle": 22340959,
+          "cycle": 22333831,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22341642
+          "returnCycle": 22334514
         },
         {
-          "cycle": 22341676,
+          "cycle": 22334548,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22352156
+          "returnCycle": 22345028
         },
         {
-          "cycle": 22386041,
+          "cycle": 22378913,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22386724
+          "returnCycle": 22379596
         },
         {
-          "cycle": 22386758,
+          "cycle": 22379630,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22617779
+          "returnCycle": 22610651
         },
         {
-          "cycle": 22651664,
+          "cycle": 22644536,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22652347
+          "returnCycle": 22645219
         },
         {
-          "cycle": 22652381,
+          "cycle": 22645253,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22662922
+          "returnCycle": 22655794
         },
         {
-          "cycle": 22696807,
+          "cycle": 22689679,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22697490
+          "returnCycle": 22690362
         },
         {
-          "cycle": 22697524,
+          "cycle": 22690396,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22708065
+          "returnCycle": 22700937
         },
         {
           "cycle": 22778464,
@@ -14395,106 +14431,124 @@
           "returnCycle": 24497581
         },
         {
-          "cycle": 24605340,
+          "cycle": 24542339,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 24543022
+        },
+        {
+          "cycle": 24543056,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 24553597
+        },
+        {
+          "cycle": 24616691,
           "function": 26,
           "de": 13252,
           "sp": 14370,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24606023
+          "returnCycle": 24617374
         },
         {
-          "cycle": 24606057,
+          "cycle": 24617408,
           "function": 21,
           "de": 13052,
           "sp": 14370,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 24834691
+          "returnCycle": 24846042
         },
         {
-          "cycle": 24857509,
+          "cycle": 24868860,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 24858537
+          "returnCycle": 24869888
         },
         {
-          "cycle": 24858841,
+          "cycle": 24870192,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24859524
+          "returnCycle": 24870875
         },
         {
-          "cycle": 24859558,
+          "cycle": 24870909,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 25100354
+          "returnCycle": 25111705
         },
         {
-          "cycle": 25103769,
+          "cycle": 25115120,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 25391355
+          "returnCycle": 25402706
         },
         {
-          "cycle": 25392128,
+          "cycle": 25403479,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 25444595
+          "returnCycle": 25455946
         },
         {
-          "cycle": 25445201,
+          "cycle": 25456552,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 25732477
+          "returnCycle": 25743828
         },
         {
-          "cycle": 25732545,
+          "cycle": 25743896,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 25901361
+          "returnCycle": 25912712
         },
         {
-          "cycle": 25901426,
+          "cycle": 25912777,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 25902109
+          "returnCycle": 25913460
         },
         {
-          "cycle": 25902143,
+          "cycle": 25913494,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 25902352
+          "returnCycle": 25913703
         }
       ],
-      "compilerCycles": 18876818,
+      "compilerCycles": 18888169,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -14667,7 +14721,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -15001,7 +15055,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 2308,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -15347,130 +15401,130 @@
           "returnCycle": 18222526
         },
         {
-          "cycle": 18255883,
+          "cycle": 18248755,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18256566
+          "returnCycle": 18249438
         },
         {
-          "cycle": 18256600,
+          "cycle": 18249472,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18266958
+          "returnCycle": 18259830
         },
         {
-          "cycle": 18300843,
+          "cycle": 18293715,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18301526
+          "returnCycle": 18294398
         },
         {
-          "cycle": 18301560,
+          "cycle": 18294432,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18311918
+          "returnCycle": 18304790
         },
         {
-          "cycle": 18345803,
+          "cycle": 18338675,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18346486
+          "returnCycle": 18339358
         },
         {
-          "cycle": 18346520,
+          "cycle": 18339392,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18577541
+          "returnCycle": 18570413
         },
         {
-          "cycle": 18611426,
+          "cycle": 18604298,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18612109
+          "returnCycle": 18604981
         },
         {
-          "cycle": 18612143,
+          "cycle": 18605015,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18622562
+          "returnCycle": 18615434
         },
         {
-          "cycle": 18656447,
+          "cycle": 18649319,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18657130
+          "returnCycle": 18650002
         },
         {
-          "cycle": 18657164,
+          "cycle": 18650036,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18667583
+          "returnCycle": 18660455
         },
         {
-          "cycle": 18701468,
+          "cycle": 18694340,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18702151
+          "returnCycle": 18695023
         },
         {
-          "cycle": 18702185,
+          "cycle": 18695057,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18712604
+          "returnCycle": 18705476
         },
         {
-          "cycle": 18746489,
+          "cycle": 18739361,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18747172
+          "returnCycle": 18740044
         },
         {
-          "cycle": 18747206,
+          "cycle": 18740078,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18978227
+          "returnCycle": 18971099
         },
         {
           "cycle": 19027519,
@@ -15617,112 +15671,112 @@
           "returnCycle": 21702401
         },
         {
-          "cycle": 21740855,
+          "cycle": 21738215,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 21741538
+          "returnCycle": 21738898
         },
         {
-          "cycle": 21741572,
+          "cycle": 21738932,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 21752052
+          "returnCycle": 21749412
         },
         {
-          "cycle": 21785937,
+          "cycle": 21778809,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 21786620
+          "returnCycle": 21779492
         },
         {
-          "cycle": 21786654,
+          "cycle": 21779526,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 21797134
+          "returnCycle": 21790006
         },
         {
-          "cycle": 21831019,
+          "cycle": 21823891,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 21831702
+          "returnCycle": 21824574
         },
         {
-          "cycle": 21831736,
+          "cycle": 21824608,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 21842216
+          "returnCycle": 21835088
         },
         {
-          "cycle": 21876101,
+          "cycle": 21868973,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 21876784
+          "returnCycle": 21869656
         },
         {
-          "cycle": 21876818,
+          "cycle": 21869690,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22107839
+          "returnCycle": 22100711
         },
         {
-          "cycle": 22141724,
+          "cycle": 22134596,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22142407
+          "returnCycle": 22135279
         },
         {
-          "cycle": 22142441,
+          "cycle": 22135313,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22152982
+          "returnCycle": 22145854
         },
         {
-          "cycle": 22186867,
+          "cycle": 22179739,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22187550
+          "returnCycle": 22180422
         },
         {
-          "cycle": 22187584,
+          "cycle": 22180456,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22198125
+          "returnCycle": 22190997
         },
         {
           "cycle": 22268524,
@@ -15815,106 +15869,124 @@
           "returnCycle": 23987641
         },
         {
-          "cycle": 24095400,
+          "cycle": 24032399,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 24033082
+        },
+        {
+          "cycle": 24033116,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 24043657
+        },
+        {
+          "cycle": 24106751,
           "function": 26,
           "de": 13252,
           "sp": 14370,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24096083
+          "returnCycle": 24107434
         },
         {
-          "cycle": 24096117,
+          "cycle": 24107468,
           "function": 21,
           "de": 13052,
           "sp": 14370,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 24324751
+          "returnCycle": 24336102
         },
         {
-          "cycle": 24347569,
+          "cycle": 24358920,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 24348597
+          "returnCycle": 24359948
         },
         {
-          "cycle": 24348901,
+          "cycle": 24360252,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24349584
+          "returnCycle": 24360935
         },
         {
-          "cycle": 24349618,
+          "cycle": 24360969,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 24590414
+          "returnCycle": 24601765
         },
         {
-          "cycle": 24593829,
+          "cycle": 24605180,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 24881415
+          "returnCycle": 24892766
         },
         {
-          "cycle": 24882188,
+          "cycle": 24893539,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 24934655
+          "returnCycle": 24946006
         },
         {
-          "cycle": 24935261,
+          "cycle": 24946612,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 25222537
+          "returnCycle": 25233888
         },
         {
-          "cycle": 25222605,
+          "cycle": 25233956,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 25391421
+          "returnCycle": 25402772
         },
         {
-          "cycle": 25391486,
+          "cycle": 25402837,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 25392169
+          "returnCycle": 25403520
         },
         {
-          "cycle": 25392203,
+          "cycle": 25403554,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 25392412
+          "returnCycle": 25403763
         }
       ],
-      "compilerCycles": 18366878,
+      "compilerCycles": 18378229,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -16087,7 +16159,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 2308,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -16433,130 +16505,130 @@
           "returnCycle": 18732692
         },
         {
-          "cycle": 18766049,
+          "cycle": 18758921,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18766732
+          "returnCycle": 18759604
         },
         {
-          "cycle": 18766766,
+          "cycle": 18759638,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18777124
+          "returnCycle": 18769996
         },
         {
-          "cycle": 18811009,
+          "cycle": 18803881,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18811692
+          "returnCycle": 18804564
         },
         {
-          "cycle": 18811726,
+          "cycle": 18804598,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18822084
+          "returnCycle": 18814956
         },
         {
-          "cycle": 18855969,
+          "cycle": 18848841,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18856652
+          "returnCycle": 18849524
         },
         {
-          "cycle": 18856686,
+          "cycle": 18849558,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19087707
+          "returnCycle": 19080579
         },
         {
-          "cycle": 19121592,
+          "cycle": 19114464,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19122275
+          "returnCycle": 19115147
         },
         {
-          "cycle": 19122309,
+          "cycle": 19115181,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19132728
+          "returnCycle": 19125600
         },
         {
-          "cycle": 19166613,
+          "cycle": 19159485,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19167296
+          "returnCycle": 19160168
         },
         {
-          "cycle": 19167330,
+          "cycle": 19160202,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19177749
+          "returnCycle": 19170621
         },
         {
-          "cycle": 19211634,
+          "cycle": 19204506,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19212317
+          "returnCycle": 19205189
         },
         {
-          "cycle": 19212351,
+          "cycle": 19205223,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19222770
+          "returnCycle": 19215642
         },
         {
-          "cycle": 19256655,
+          "cycle": 19249527,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 19257338
+          "returnCycle": 19250210
         },
         {
-          "cycle": 19257372,
+          "cycle": 19250244,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19488393
+          "returnCycle": 19481265
         },
         {
           "cycle": 19537685,
@@ -16703,112 +16775,112 @@
           "returnCycle": 22212567
         },
         {
-          "cycle": 22251021,
+          "cycle": 22248381,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22251704
+          "returnCycle": 22249064
         },
         {
-          "cycle": 22251738,
+          "cycle": 22249098,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22262218
+          "returnCycle": 22259578
         },
         {
-          "cycle": 22296103,
+          "cycle": 22288975,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22296786
+          "returnCycle": 22289658
         },
         {
-          "cycle": 22296820,
+          "cycle": 22289692,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22307300
+          "returnCycle": 22300172
         },
         {
-          "cycle": 22341185,
+          "cycle": 22334057,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22341868
+          "returnCycle": 22334740
         },
         {
-          "cycle": 22341902,
+          "cycle": 22334774,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22352382
+          "returnCycle": 22345254
         },
         {
-          "cycle": 22386267,
+          "cycle": 22379139,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22386950
+          "returnCycle": 22379822
         },
         {
-          "cycle": 22386984,
+          "cycle": 22379856,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22618005
+          "returnCycle": 22610877
         },
         {
-          "cycle": 22651890,
+          "cycle": 22644762,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22652573
+          "returnCycle": 22645445
         },
         {
-          "cycle": 22652607,
+          "cycle": 22645479,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22663148
+          "returnCycle": 22656020
         },
         {
-          "cycle": 22697033,
+          "cycle": 22689905,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22697716
+          "returnCycle": 22690588
         },
         {
-          "cycle": 22697750,
+          "cycle": 22690622,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22708291
+          "returnCycle": 22701163
         },
         {
           "cycle": 22778690,
@@ -16901,106 +16973,124 @@
           "returnCycle": 24497807
         },
         {
-          "cycle": 24605566,
+          "cycle": 24542565,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 24543248
+        },
+        {
+          "cycle": 24543282,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 24553823
+        },
+        {
+          "cycle": 24616917,
           "function": 26,
           "de": 13252,
           "sp": 14370,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24606249
+          "returnCycle": 24617600
         },
         {
-          "cycle": 24606283,
+          "cycle": 24617634,
           "function": 21,
           "de": 13052,
           "sp": 14370,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 24834917
+          "returnCycle": 24846268
         },
         {
-          "cycle": 24857735,
+          "cycle": 24869086,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 24858763
+          "returnCycle": 24870114
         },
         {
-          "cycle": 24859067,
+          "cycle": 24870418,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24859750
+          "returnCycle": 24871101
         },
         {
-          "cycle": 24859784,
+          "cycle": 24871135,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 25100580
+          "returnCycle": 25111931
         },
         {
-          "cycle": 25103995,
+          "cycle": 25115346,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 25391581
+          "returnCycle": 25402932
         },
         {
-          "cycle": 25392354,
+          "cycle": 25403705,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 25444821
+          "returnCycle": 25456172
         },
         {
-          "cycle": 25445427,
+          "cycle": 25456778,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 25732703
+          "returnCycle": 25744054
         },
         {
-          "cycle": 25732771,
+          "cycle": 25744122,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 25901587
+          "returnCycle": 25912938
         },
         {
-          "cycle": 25901652,
+          "cycle": 25913003,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 25902335
+          "returnCycle": 25913686
         },
         {
-          "cycle": 25902369,
+          "cycle": 25913720,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 25902578
+          "returnCycle": 25913929
         }
       ],
-      "compilerCycles": 18877044,
+      "compilerCycles": 18888395,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -17173,7 +17263,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -17507,7 +17597,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 2308,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -17853,130 +17943,130 @@
           "returnCycle": 18437204
         },
         {
-          "cycle": 18470561,
+          "cycle": 18463433,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18471244
+          "returnCycle": 18464116
         },
         {
-          "cycle": 18471278,
+          "cycle": 18464150,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18481636
+          "returnCycle": 18474508
         },
         {
-          "cycle": 18515521,
+          "cycle": 18508393,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18516204
+          "returnCycle": 18509076
         },
         {
-          "cycle": 18516238,
+          "cycle": 18509110,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18526596
+          "returnCycle": 18519468
         },
         {
-          "cycle": 18560481,
+          "cycle": 18553353,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18561164
+          "returnCycle": 18554036
         },
         {
-          "cycle": 18561198,
+          "cycle": 18554070,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18792219
+          "returnCycle": 18785091
         },
         {
-          "cycle": 18826104,
+          "cycle": 18818976,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18826787
+          "returnCycle": 18819659
         },
         {
-          "cycle": 18826821,
+          "cycle": 18819693,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18837240
+          "returnCycle": 18830112
         },
         {
-          "cycle": 18871125,
+          "cycle": 18863997,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18871808
+          "returnCycle": 18864680
         },
         {
-          "cycle": 18871842,
+          "cycle": 18864714,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18882261
+          "returnCycle": 18875133
         },
         {
-          "cycle": 18916146,
+          "cycle": 18909018,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18916829
+          "returnCycle": 18909701
         },
         {
-          "cycle": 18916863,
+          "cycle": 18909735,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18927282
+          "returnCycle": 18920154
         },
         {
-          "cycle": 18961167,
+          "cycle": 18954039,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18961850
+          "returnCycle": 18954722
         },
         {
-          "cycle": 18961884,
+          "cycle": 18954756,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19192905
+          "returnCycle": 19185777
         },
         {
           "cycle": 19242197,
@@ -18123,112 +18213,112 @@
           "returnCycle": 21917079
         },
         {
-          "cycle": 21955533,
+          "cycle": 21952893,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 21956216
+          "returnCycle": 21953576
         },
         {
-          "cycle": 21956250,
+          "cycle": 21953610,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 21966730
+          "returnCycle": 21964090
         },
         {
-          "cycle": 22000615,
+          "cycle": 21993487,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22001298
+          "returnCycle": 21994170
         },
         {
-          "cycle": 22001332,
+          "cycle": 21994204,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22011812
+          "returnCycle": 22004684
         },
         {
-          "cycle": 22045697,
+          "cycle": 22038569,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22046380
+          "returnCycle": 22039252
         },
         {
-          "cycle": 22046414,
+          "cycle": 22039286,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22056894
+          "returnCycle": 22049766
         },
         {
-          "cycle": 22090779,
+          "cycle": 22083651,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22091462
+          "returnCycle": 22084334
         },
         {
-          "cycle": 22091496,
+          "cycle": 22084368,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22322517
+          "returnCycle": 22315389
         },
         {
-          "cycle": 22356402,
+          "cycle": 22349274,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22357085
+          "returnCycle": 22349957
         },
         {
-          "cycle": 22357119,
+          "cycle": 22349991,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22367660
+          "returnCycle": 22360532
         },
         {
-          "cycle": 22401545,
+          "cycle": 22394417,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22402228
+          "returnCycle": 22395100
         },
         {
-          "cycle": 22402262,
+          "cycle": 22395134,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22412803
+          "returnCycle": 22405675
         },
         {
           "cycle": 22483202,
@@ -18321,106 +18411,124 @@
           "returnCycle": 24202319
         },
         {
-          "cycle": 24310078,
+          "cycle": 24247077,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 24247760
+        },
+        {
+          "cycle": 24247794,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 24258335
+        },
+        {
+          "cycle": 24321429,
           "function": 26,
           "de": 13252,
           "sp": 14370,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24310761
+          "returnCycle": 24322112
         },
         {
-          "cycle": 24310795,
+          "cycle": 24322146,
           "function": 21,
           "de": 13052,
           "sp": 14370,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 24539429
+          "returnCycle": 24550780
         },
         {
-          "cycle": 24562247,
+          "cycle": 24573598,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 24563275
+          "returnCycle": 24574626
         },
         {
-          "cycle": 24563579,
+          "cycle": 24574930,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 24564262
+          "returnCycle": 24575613
         },
         {
-          "cycle": 24564296,
+          "cycle": 24575647,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 24805092
+          "returnCycle": 24816443
         },
         {
-          "cycle": 24808507,
+          "cycle": 24819858,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 25096093
+          "returnCycle": 25107444
         },
         {
-          "cycle": 25096866,
+          "cycle": 25108217,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 25149333
+          "returnCycle": 25160684
         },
         {
-          "cycle": 25149939,
+          "cycle": 25161290,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 25437215
+          "returnCycle": 25448566
         },
         {
-          "cycle": 25437283,
+          "cycle": 25448634,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 25606099
+          "returnCycle": 25617450
         },
         {
-          "cycle": 25606164,
+          "cycle": 25617515,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 25606847
+          "returnCycle": 25618198
         },
         {
-          "cycle": 25606881,
+          "cycle": 25618232,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 25607090
+          "returnCycle": 25618441
         }
       ],
-      "compilerCycles": 18581556,
+      "compilerCycles": 18592907,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -18593,7 +18701,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -18927,7 +19035,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -19261,7 +19369,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -19595,7 +19703,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -19929,7 +20037,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -20263,7 +20371,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -20597,7 +20705,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1599,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -20943,130 +21051,130 @@
           "returnCycle": 18241539
         },
         {
-          "cycle": 18274896,
+          "cycle": 18267768,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18275579
+          "returnCycle": 18268451
         },
         {
-          "cycle": 18275613,
+          "cycle": 18268485,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18285971
+          "returnCycle": 18278843
         },
         {
-          "cycle": 18319856,
+          "cycle": 18312728,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18320539
+          "returnCycle": 18313411
         },
         {
-          "cycle": 18320573,
+          "cycle": 18313445,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18330931
+          "returnCycle": 18323803
         },
         {
-          "cycle": 18364816,
+          "cycle": 18357688,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18365499
+          "returnCycle": 18358371
         },
         {
-          "cycle": 18365533,
+          "cycle": 18358405,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18596554
+          "returnCycle": 18589426
         },
         {
-          "cycle": 18630439,
+          "cycle": 18623311,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18631122
+          "returnCycle": 18623994
         },
         {
-          "cycle": 18631156,
+          "cycle": 18624028,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18641575
+          "returnCycle": 18634447
         },
         {
-          "cycle": 18675460,
+          "cycle": 18668332,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18676143
+          "returnCycle": 18669015
         },
         {
-          "cycle": 18676177,
+          "cycle": 18669049,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18686596
+          "returnCycle": 18679468
         },
         {
-          "cycle": 18720481,
+          "cycle": 18713353,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18721164
+          "returnCycle": 18714036
         },
         {
-          "cycle": 18721198,
+          "cycle": 18714070,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18731617
+          "returnCycle": 18724489
         },
         {
-          "cycle": 18765502,
+          "cycle": 18758374,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18766185
+          "returnCycle": 18759057
         },
         {
-          "cycle": 18766219,
+          "cycle": 18759091,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18997240
+          "returnCycle": 18990112
         },
         {
           "cycle": 19061660,
@@ -21195,106 +21303,124 @@
           "returnCycle": 21442861
         },
         {
-          "cycle": 21552974,
+          "cycle": 21512954,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 21513637
+        },
+        {
+          "cycle": 21513671,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 21524151
+        },
+        {
+          "cycle": 21564264,
           "function": 26,
           "de": 13252,
           "sp": 14366,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 21553657
+          "returnCycle": 21564947
         },
         {
-          "cycle": 21553691,
+          "cycle": 21564981,
           "function": 21,
           "de": 13052,
           "sp": 14366,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 21782316
+          "returnCycle": 21793606
         },
         {
-          "cycle": 21801071,
+          "cycle": 21812361,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 21802099
+          "returnCycle": 21813389
         },
         {
-          "cycle": 21802403,
+          "cycle": 21813693,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 21803086
+          "returnCycle": 21814376
         },
         {
-          "cycle": 21803120,
+          "cycle": 21814410,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 22031745
+          "returnCycle": 22043035
         },
         {
-          "cycle": 22035160,
+          "cycle": 22046450,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 22322746
+          "returnCycle": 22334036
         },
         {
-          "cycle": 22323519,
+          "cycle": 22334809,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 22375986
+          "returnCycle": 22387276
         },
         {
-          "cycle": 22376592,
+          "cycle": 22387882,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 22663868
+          "returnCycle": 22675158
         },
         {
-          "cycle": 22663936,
+          "cycle": 22675226,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 22832752
+          "returnCycle": 22844042
         },
         {
-          "cycle": 22832817,
+          "cycle": 22844107,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 22833500
+          "returnCycle": 22844790
         },
         {
-          "cycle": 22833534,
+          "cycle": 22844824,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 22833743
+          "returnCycle": 22845033
         }
       ],
-      "compilerCycles": 15807937,
+      "compilerCycles": 15819227,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -21466,7 +21592,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -21800,7 +21926,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1599,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -22146,130 +22272,130 @@
           "returnCycle": 17957991
         },
         {
-          "cycle": 17991348,
+          "cycle": 17984220,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 17992031
+          "returnCycle": 17984903
         },
         {
-          "cycle": 17992065,
+          "cycle": 17984937,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18002423
+          "returnCycle": 17995295
         },
         {
-          "cycle": 18036308,
+          "cycle": 18029180,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18036991
+          "returnCycle": 18029863
         },
         {
-          "cycle": 18037025,
+          "cycle": 18029897,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18047383
+          "returnCycle": 18040255
         },
         {
-          "cycle": 18081268,
+          "cycle": 18074140,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18081951
+          "returnCycle": 18074823
         },
         {
-          "cycle": 18081985,
+          "cycle": 18074857,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18313006
+          "returnCycle": 18305878
         },
         {
-          "cycle": 18346891,
+          "cycle": 18339763,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18347574
+          "returnCycle": 18340446
         },
         {
-          "cycle": 18347608,
+          "cycle": 18340480,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18358027
+          "returnCycle": 18350899
         },
         {
-          "cycle": 18391912,
+          "cycle": 18384784,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18392595
+          "returnCycle": 18385467
         },
         {
-          "cycle": 18392629,
+          "cycle": 18385501,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18403048
+          "returnCycle": 18395920
         },
         {
-          "cycle": 18436933,
+          "cycle": 18429805,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18437616
+          "returnCycle": 18430488
         },
         {
-          "cycle": 18437650,
+          "cycle": 18430522,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18448069
+          "returnCycle": 18440941
         },
         {
-          "cycle": 18481954,
+          "cycle": 18474826,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18482637
+          "returnCycle": 18475509
         },
         {
-          "cycle": 18482671,
+          "cycle": 18475543,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18713692
+          "returnCycle": 18706564
         },
         {
           "cycle": 18783536,
@@ -22398,106 +22524,124 @@
           "returnCycle": 21163825
         },
         {
-          "cycle": 21274306,
+          "cycle": 21229406,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 21230089
+        },
+        {
+          "cycle": 21230123,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 21240603
+        },
+        {
+          "cycle": 21285596,
           "function": 26,
           "de": 13252,
           "sp": 14366,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 21274989
+          "returnCycle": 21286279
         },
         {
-          "cycle": 21275023,
+          "cycle": 21286313,
           "function": 21,
           "de": 13052,
           "sp": 14366,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 21503648
+          "returnCycle": 21514938
         },
         {
-          "cycle": 21517523,
+          "cycle": 21528813,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 21518551
+          "returnCycle": 21529841
         },
         {
-          "cycle": 21518855,
+          "cycle": 21530145,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 21519538
+          "returnCycle": 21530828
         },
         {
-          "cycle": 21519572,
+          "cycle": 21530862,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 21748197
+          "returnCycle": 21759487
         },
         {
-          "cycle": 21751612,
+          "cycle": 21762902,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 22039198
+          "returnCycle": 22050488
         },
         {
-          "cycle": 22039971,
+          "cycle": 22051261,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 22092438
+          "returnCycle": 22103728
         },
         {
-          "cycle": 22093044,
+          "cycle": 22104334,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 22380320
+          "returnCycle": 22391610
         },
         {
-          "cycle": 22380388,
+          "cycle": 22391678,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 22549204
+          "returnCycle": 22560494
         },
         {
-          "cycle": 22549269,
+          "cycle": 22560559,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 22549952
+          "returnCycle": 22561242
         },
         {
-          "cycle": 22549986,
+          "cycle": 22561276,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 22550195
+          "returnCycle": 22561485
         }
       ],
-      "compilerCycles": 15524389,
+      "compilerCycles": 15535679,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -22669,7 +22813,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1724,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -23015,130 +23159,130 @@
           "returnCycle": 18341372
         },
         {
-          "cycle": 18374729,
+          "cycle": 18367601,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18375412
+          "returnCycle": 18368284
         },
         {
-          "cycle": 18375446,
+          "cycle": 18368318,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18385804
+          "returnCycle": 18378676
         },
         {
-          "cycle": 18419689,
+          "cycle": 18412561,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18420372
+          "returnCycle": 18413244
         },
         {
-          "cycle": 18420406,
+          "cycle": 18413278,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18430764
+          "returnCycle": 18423636
         },
         {
-          "cycle": 18464649,
+          "cycle": 18457521,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18465332
+          "returnCycle": 18458204
         },
         {
-          "cycle": 18465366,
+          "cycle": 18458238,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18696387
+          "returnCycle": 18689259
         },
         {
-          "cycle": 18730272,
+          "cycle": 18723144,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18730955
+          "returnCycle": 18723827
         },
         {
-          "cycle": 18730989,
+          "cycle": 18723861,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18741408
+          "returnCycle": 18734280
         },
         {
-          "cycle": 18775293,
+          "cycle": 18768165,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18775976
+          "returnCycle": 18768848
         },
         {
-          "cycle": 18776010,
+          "cycle": 18768882,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18786429
+          "returnCycle": 18779301
         },
         {
-          "cycle": 18820314,
+          "cycle": 18813186,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18820997
+          "returnCycle": 18813869
         },
         {
-          "cycle": 18821031,
+          "cycle": 18813903,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18831450
+          "returnCycle": 18824322
         },
         {
-          "cycle": 18865335,
+          "cycle": 18858207,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18866018
+          "returnCycle": 18858890
         },
         {
-          "cycle": 18866052,
+          "cycle": 18858924,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 19097073
+          "returnCycle": 19089945
         },
         {
           "cycle": 19162713,
@@ -23267,160 +23411,178 @@
           "returnCycle": 21543822
         },
         {
-          "cycle": 21654027,
-          "function": 26,
-          "de": 13252,
-          "sp": 14366,
-          "returnAddress": 3409,
-          "returnA": 0,
-          "returnCycle": 21654710
-        },
-        {
-          "cycle": 21654744,
-          "function": 21,
-          "de": 13052,
-          "sp": 14366,
-          "returnAddress": 3417,
-          "returnA": 0,
-          "returnCycle": 21883369
-        },
-        {
-          "cycle": 21891377,
+          "cycle": 21612787,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 21892060
+          "returnCycle": 21613470
         },
         {
-          "cycle": 21892094,
+          "cycle": 21613504,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22123115
+          "returnCycle": 21623984
         },
         {
-          "cycle": 22123472,
+          "cycle": 21665317,
+          "function": 26,
+          "de": 13252,
+          "sp": 14366,
+          "returnAddress": 3409,
+          "returnA": 0,
+          "returnCycle": 21666000
+        },
+        {
+          "cycle": 21666034,
+          "function": 21,
+          "de": 13052,
+          "sp": 14366,
+          "returnAddress": 3417,
+          "returnA": 0,
+          "returnCycle": 21894659
+        },
+        {
+          "cycle": 21902667,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 22124155
+          "returnCycle": 21903350
         },
         {
-          "cycle": 22124189,
+          "cycle": 21903384,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 22134730
+          "returnCycle": 22134405
         },
         {
-          "cycle": 22243373,
+          "cycle": 22161426,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 22162109
+        },
+        {
+          "cycle": 22162143,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 22393164
+        },
+        {
+          "cycle": 22475143,
           "function": 26,
           "de": 13252,
           "sp": 14370,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 22244056
+          "returnCycle": 22475826
         },
         {
-          "cycle": 22244090,
+          "cycle": 22475860,
           "function": 21,
           "de": 13052,
           "sp": 14370,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 22693266
+          "returnCycle": 22925036
         },
         {
-          "cycle": 22706203,
+          "cycle": 22937973,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 22707231
+          "returnCycle": 22939001
         },
         {
-          "cycle": 22707535,
+          "cycle": 22939305,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 22708218
+          "returnCycle": 22939988
         },
         {
-          "cycle": 22708252,
+          "cycle": 22940022,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 22936938
+          "returnCycle": 23168769
         },
         {
-          "cycle": 22940353,
+          "cycle": 23172184,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 23227939
+          "returnCycle": 23459770
         },
         {
-          "cycle": 23228712,
+          "cycle": 23460543,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 23281179
+          "returnCycle": 23513010
         },
         {
-          "cycle": 23281785,
+          "cycle": 23513616,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 23569061
+          "returnCycle": 23800892
         },
         {
-          "cycle": 23569129,
+          "cycle": 23800960,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 23737945
+          "returnCycle": 23969776
         },
         {
-          "cycle": 23738010,
+          "cycle": 23969841,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 23738693
+          "returnCycle": 23970524
         },
         {
-          "cycle": 23738727,
+          "cycle": 23970558,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 23738936
+          "returnCycle": 23970767
         }
       ],
-      "compilerCycles": 16713130,
+      "compilerCycles": 16944961,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -23594,7 +23756,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -23928,7 +24090,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1656,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -24274,130 +24436,130 @@
           "returnCycle": 17957483
         },
         {
-          "cycle": 17990840,
+          "cycle": 17983712,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 17991523
+          "returnCycle": 17984395
         },
         {
-          "cycle": 17991557,
+          "cycle": 17984429,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18001915
+          "returnCycle": 17994787
         },
         {
-          "cycle": 18035800,
+          "cycle": 18028672,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18036483
+          "returnCycle": 18029355
         },
         {
-          "cycle": 18036517,
+          "cycle": 18029389,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18046875
+          "returnCycle": 18039747
         },
         {
-          "cycle": 18080760,
+          "cycle": 18073632,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18081443
+          "returnCycle": 18074315
         },
         {
-          "cycle": 18081477,
+          "cycle": 18074349,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18312498
+          "returnCycle": 18305370
         },
         {
-          "cycle": 18346383,
+          "cycle": 18339255,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18347066
+          "returnCycle": 18339938
         },
         {
-          "cycle": 18347100,
+          "cycle": 18339972,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18357519
+          "returnCycle": 18350391
         },
         {
-          "cycle": 18391404,
+          "cycle": 18384276,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18392087
+          "returnCycle": 18384959
         },
         {
-          "cycle": 18392121,
+          "cycle": 18384993,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18402540
+          "returnCycle": 18395412
         },
         {
-          "cycle": 18436425,
+          "cycle": 18429297,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18437108
+          "returnCycle": 18429980
         },
         {
-          "cycle": 18437142,
+          "cycle": 18430014,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18447561
+          "returnCycle": 18440433
         },
         {
-          "cycle": 18481446,
+          "cycle": 18474318,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18482129
+          "returnCycle": 18475001
         },
         {
-          "cycle": 18482163,
+          "cycle": 18475035,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18713184
+          "returnCycle": 18706056
         },
         {
           "cycle": 18784436,
@@ -24544,124 +24706,124 @@
           "returnCycle": 21447222
         },
         {
-          "cycle": 21447579,
+          "cycle": 21474243,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 21448262
+          "returnCycle": 21474926
         },
         {
-          "cycle": 21448296,
+          "cycle": 21474960,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 21458837
+          "returnCycle": 21705981
         },
         {
-          "cycle": 21533664,
+          "cycle": 21754144,
           "function": 26,
           "de": 13252,
           "sp": 14366,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 21534347
+          "returnCycle": 21754827
         },
         {
-          "cycle": 21534381,
+          "cycle": 21754861,
           "function": 21,
           "de": 13052,
           "sp": 14366,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 21983557
+          "returnCycle": 22204037
         },
         {
-          "cycle": 22030310,
+          "cycle": 22250790,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 22031338
+          "returnCycle": 22251818
         },
         {
-          "cycle": 22031642,
+          "cycle": 22252122,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 22032325
+          "returnCycle": 22252805
         },
         {
-          "cycle": 22032359,
+          "cycle": 22252839,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 22261045
+          "returnCycle": 22481586
         },
         {
-          "cycle": 22264460,
+          "cycle": 22485001,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 22552046
+          "returnCycle": 22772587
         },
         {
-          "cycle": 22552819,
+          "cycle": 22773360,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 22605286
+          "returnCycle": 22825827
         },
         {
-          "cycle": 22605892,
+          "cycle": 22826433,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 22893168
+          "returnCycle": 23113709
         },
         {
-          "cycle": 22893236,
+          "cycle": 23113777,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 23062052
+          "returnCycle": 23282593
         },
         {
-          "cycle": 23062117,
+          "cycle": 23282658,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 23062800
+          "returnCycle": 23283341
         },
         {
-          "cycle": 23062834,
+          "cycle": 23283375,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 23063043
+          "returnCycle": 23283584
         }
       ],
-      "compilerCycles": 16037237,
+      "compilerCycles": 16257778,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -24834,7 +24996,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1599,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -25180,130 +25342,130 @@
           "returnCycle": 18241701
         },
         {
-          "cycle": 18275058,
+          "cycle": 18267930,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18275741
+          "returnCycle": 18268613
         },
         {
-          "cycle": 18275775,
+          "cycle": 18268647,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18286133
+          "returnCycle": 18279005
         },
         {
-          "cycle": 18320018,
+          "cycle": 18312890,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18320701
+          "returnCycle": 18313573
         },
         {
-          "cycle": 18320735,
+          "cycle": 18313607,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18331093
+          "returnCycle": 18323965
         },
         {
-          "cycle": 18364978,
+          "cycle": 18357850,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18365661
+          "returnCycle": 18358533
         },
         {
-          "cycle": 18365695,
+          "cycle": 18358567,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18596716
+          "returnCycle": 18589588
         },
         {
-          "cycle": 18630601,
+          "cycle": 18623473,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18631284
+          "returnCycle": 18624156
         },
         {
-          "cycle": 18631318,
+          "cycle": 18624190,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18641737
+          "returnCycle": 18634609
         },
         {
-          "cycle": 18675622,
+          "cycle": 18668494,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18676305
+          "returnCycle": 18669177
         },
         {
-          "cycle": 18676339,
+          "cycle": 18669211,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18686758
+          "returnCycle": 18679630
         },
         {
-          "cycle": 18720643,
+          "cycle": 18713515,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18721326
+          "returnCycle": 18714198
         },
         {
-          "cycle": 18721360,
+          "cycle": 18714232,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18731779
+          "returnCycle": 18724651
         },
         {
-          "cycle": 18765664,
+          "cycle": 18758536,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18766347
+          "returnCycle": 18759219
         },
         {
-          "cycle": 18766381,
+          "cycle": 18759253,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18997402
+          "returnCycle": 18990274
         },
         {
           "cycle": 19061822,
@@ -25432,106 +25594,124 @@
           "returnCycle": 21443023
         },
         {
-          "cycle": 21553136,
+          "cycle": 21513116,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 21513799
+        },
+        {
+          "cycle": 21513833,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 21524313
+        },
+        {
+          "cycle": 21564426,
           "function": 26,
           "de": 13252,
           "sp": 14366,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 21553819
+          "returnCycle": 21565109
         },
         {
-          "cycle": 21553853,
+          "cycle": 21565143,
           "function": 21,
           "de": 13052,
           "sp": 14366,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 21782478
+          "returnCycle": 21793768
         },
         {
-          "cycle": 21801233,
+          "cycle": 21812523,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 21802261
+          "returnCycle": 21813551
         },
         {
-          "cycle": 21802565,
+          "cycle": 21813855,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 21803248
+          "returnCycle": 21814538
         },
         {
-          "cycle": 21803282,
+          "cycle": 21814572,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 22031907
+          "returnCycle": 22043197
         },
         {
-          "cycle": 22035322,
+          "cycle": 22046612,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 22322908
+          "returnCycle": 22334198
         },
         {
-          "cycle": 22323681,
+          "cycle": 22334971,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 22376148
+          "returnCycle": 22387438
         },
         {
-          "cycle": 22376754,
+          "cycle": 22388044,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 22664030
+          "returnCycle": 22675320
         },
         {
-          "cycle": 22664098,
+          "cycle": 22675388,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 22832914
+          "returnCycle": 22844204
         },
         {
-          "cycle": 22832979,
+          "cycle": 22844269,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 22833662
+          "returnCycle": 22844952
         },
         {
-          "cycle": 22833696,
+          "cycle": 22844986,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 22833905
+          "returnCycle": 22845195
         }
       ],
-      "compilerCycles": 15808099,
+      "compilerCycles": 15819389,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -25703,7 +25883,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -26037,7 +26217,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1599,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -26383,130 +26563,130 @@
           "returnCycle": 17958453
         },
         {
-          "cycle": 17991810,
+          "cycle": 17984682,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 17992493
+          "returnCycle": 17985365
         },
         {
-          "cycle": 17992527,
+          "cycle": 17985399,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18002885
+          "returnCycle": 17995757
         },
         {
-          "cycle": 18036770,
+          "cycle": 18029642,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18037453
+          "returnCycle": 18030325
         },
         {
-          "cycle": 18037487,
+          "cycle": 18030359,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18047845
+          "returnCycle": 18040717
         },
         {
-          "cycle": 18081730,
+          "cycle": 18074602,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18082413
+          "returnCycle": 18075285
         },
         {
-          "cycle": 18082447,
+          "cycle": 18075319,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18313468
+          "returnCycle": 18306340
         },
         {
-          "cycle": 18347353,
+          "cycle": 18340225,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18348036
+          "returnCycle": 18340908
         },
         {
-          "cycle": 18348070,
+          "cycle": 18340942,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18358489
+          "returnCycle": 18351361
         },
         {
-          "cycle": 18392374,
+          "cycle": 18385246,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18393057
+          "returnCycle": 18385929
         },
         {
-          "cycle": 18393091,
+          "cycle": 18385963,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18403510
+          "returnCycle": 18396382
         },
         {
-          "cycle": 18437395,
+          "cycle": 18430267,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18438078
+          "returnCycle": 18430950
         },
         {
-          "cycle": 18438112,
+          "cycle": 18430984,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18448531
+          "returnCycle": 18441403
         },
         {
-          "cycle": 18482416,
+          "cycle": 18475288,
           "function": 26,
           "de": 13124,
           "sp": 14388,
           "returnAddress": 3823,
           "returnA": 0,
-          "returnCycle": 18483099
+          "returnCycle": 18475971
         },
         {
-          "cycle": 18483133,
+          "cycle": 18476005,
           "function": 33,
           "de": 12944,
           "sp": 14388,
           "returnAddress": 3831,
           "returnA": 0,
-          "returnCycle": 18714154
+          "returnCycle": 18707026
         },
         {
           "cycle": 18783998,
@@ -26635,106 +26815,124 @@
           "returnCycle": 21164287
         },
         {
-          "cycle": 21274768,
+          "cycle": 21229868,
+          "function": 26,
+          "de": 13124,
+          "sp": 14388,
+          "returnAddress": 3823,
+          "returnA": 0,
+          "returnCycle": 21230551
+        },
+        {
+          "cycle": 21230585,
+          "function": 33,
+          "de": 12944,
+          "sp": 14388,
+          "returnAddress": 3831,
+          "returnA": 0,
+          "returnCycle": 21241065
+        },
+        {
+          "cycle": 21286058,
           "function": 26,
           "de": 13252,
           "sp": 14366,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 21275451
+          "returnCycle": 21286741
         },
         {
-          "cycle": 21275485,
+          "cycle": 21286775,
           "function": 21,
           "de": 13052,
           "sp": 14366,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 21504110
+          "returnCycle": 21515400
         },
         {
-          "cycle": 21517985,
+          "cycle": 21529275,
           "function": 16,
           "de": 12980,
           "sp": 14400,
           "returnAddress": 2294,
           "returnA": 0,
-          "returnCycle": 21519013
+          "returnCycle": 21530303
         },
         {
-          "cycle": 21519317,
+          "cycle": 21530607,
           "function": 26,
           "de": 13252,
           "sp": 14400,
           "returnAddress": 3409,
           "returnA": 0,
-          "returnCycle": 21520000
+          "returnCycle": 21531290
         },
         {
-          "cycle": 21520034,
+          "cycle": 21531324,
           "function": 21,
           "de": 13052,
           "sp": 14400,
           "returnAddress": 3417,
           "returnA": 0,
-          "returnCycle": 21748659
+          "returnCycle": 21759949
         },
         {
-          "cycle": 21752074,
+          "cycle": 21763364,
           "function": 16,
           "de": 13052,
           "sp": 14402,
           "returnAddress": 3555,
           "returnA": 1,
-          "returnCycle": 22039660
+          "returnCycle": 22050950
         },
         {
-          "cycle": 22040433,
+          "cycle": 22051723,
           "function": 15,
           "de": 13016,
           "sp": 14400,
           "returnAddress": 2214,
           "returnA": 255,
-          "returnCycle": 22092900
+          "returnCycle": 22104190
         },
         {
-          "cycle": 22093506,
+          "cycle": 22104796,
           "function": 23,
           "de": 13088,
           "sp": 14402,
           "returnAddress": 3597,
           "returnA": 0,
-          "returnCycle": 22380782
+          "returnCycle": 22392072
         },
         {
-          "cycle": 22380850,
+          "cycle": 22392140,
           "function": 9,
           "de": 11090,
           "sp": 14402,
           "returnAddress": 3614,
           "returnA": 0,
-          "returnCycle": 22549666
+          "returnCycle": 22560956
         },
         {
-          "cycle": 22549731,
+          "cycle": 22561021,
           "function": 26,
           "de": 128,
           "sp": 14400,
           "returnAddress": 4170,
           "returnA": 0,
-          "returnCycle": 22550414
+          "returnCycle": 22561704
         },
         {
-          "cycle": 22550448,
+          "cycle": 22561738,
           "function": 108,
           "de": 0,
           "sp": 14402,
           "returnAddress": 4176,
           "returnA": 0,
-          "returnCycle": 22550657
+          "returnCycle": 22561947
         }
       ],
-      "compilerCycles": 15524851,
+      "compilerCycles": 15536141,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -26906,7 +27104,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 591,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -27408,7 +27606,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -27742,7 +27940,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 591,
-        "loadedImageSha256": "f70bb077bba88edebace15350d163074aadd3aef93f56c41807b29d41a301910",
+        "loadedImageSha256": "24b82ba39e480d891ee58512d934f7789b6b65b938dc610bf96e3bffdd29cc8a",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {

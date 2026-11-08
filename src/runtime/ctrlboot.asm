@@ -1,34 +1,45 @@
 ; Selective control-runtime startup.
-; This current module set has no dynamic
-; strings, heap or evaluation consumers.
-; Reserve otherwise unused free TPA for
-; checked upward-growing control frames.
-; Mixed allocator partition stays open.
+; Free memory is split as C64 BASIC
+; splits it: control frames take a
+; fixed arena after the image, arrays
+; grow up from its end and strings grow
+; down from the top, so arrays and
+; strings meet in the middle.
+
+CTSIZE    EQU   1024
 
 ; Enter after console startup validated
 ; the footer and initialized RT_CTX.
-; Transfer ownership of [imageEnd,
-; cpuStackLow) from empty string space
-; to control, preserving the fixed CPU
-; stack reservation. Jump to application
-; after CTINIT or fail terminally. Main
-; registers change; no BASIC frame used.
+; Give control at most CTSIZE bytes of
+; [imageEnd, string low), then start
+; the array space at its end. Jump to
+; the application after CTINIT or fail
+; terminally. Main registers change; no
+; BASIC frame used.
 
 CTRLBOOT:
+  ld hl,(RT_CTX+14)
+  ld de,CTSIZE   ; the fixed arena
+  add hl,de      ; its proposed end
+  jr c,CTSMALL   ; past the top
+  ex de,hl       ; DE = proposed end
+  ld hl,(RT_CTX+12)
+  or a           ; clear borrow
+  sbc hl,de      ; room above it?
+  jr nc,CTFITS
 
-; old string high is arena limit
-
+CTSMALL:
   ld de,(RT_CTX+12)
 
-; image end is control base
-
+CTFITS:
   ld hl,(RT_CTX+14)
-
-; no strings own the arena
-
-  ld (RT_CTX+12),hl
+  push de        ; arena limit
   call CTINIT    ; checked owned arena
+  pop de
   jp c,RT_FAIL   ; invalid owned extent
+  ex de,hl       ; HL = arena limit
+  ld (RT_CTX+10),hl
+  ld (RT_CTX+20),hl
   jp CTAPP       ; first BASIC statement
 %include "CONTROL.ASM"
 

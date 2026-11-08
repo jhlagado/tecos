@@ -1,17 +1,16 @@
-; Arrays in the control arena. DIM and
-; first use take a block from the top of
-; the free arena and lower its limit,
-; while control frames grow from the
-; bottom, so both share one OUT OF
-; MEMORY test. A block holds the
+; Arrays grow up from the end of the
+; control arena, at context word 10,
+; toward the strings, whose low end is
+; context word 12. A block that does not
+; fit runs the string collector, when
+; there is one at context word 22, and
+; is tried once more. A block holds the
 ; subscript count, the element size, a
 ; size word for each subscript and the
 ; elements, all zero. The imports are
 ; the console context, the transfer
-; module's error raise, the control
-; arena words and the conversions.
-
-ARLIMIT   EQU   CT_NEXT-2
+; module's error raise and the
+; conversions.
 
 ; Each entry takes HL, the array's cell,
 ; DE, the first of B subscript slots,
@@ -232,19 +231,37 @@ ARCOUNT:
   add hl,de      ; block bytes
   jp c,AROOM
   ld (ARBYTES),hl
-  ex de,hl
-  ld hl,(ARLIMIT)
+  xor a          ; not collected yet
+  ld (ARTRIED),a
+
+ARROOM:
+  ld hl,(RT_CTX+10)
+  ld de,(ARBYTES)
+  add hl,de      ; the block's end
+  jr c,ARGC
+  ex de,hl       ; DE = block end
+  ld hl,(RT_CTX+12)
   or a           ; clear borrow
-  sbc hl,de      ; new limit
-  jp c,AROOM
-  push hl
-  ld de,(CT_NEXT)
-  or a           ; clear borrow
-  sbc hl,de      ; above the frames?
-  pop hl
-  jp c,AROOM
-  ld (ARLIMIT),hl
+  sbc hl,de      ; below the strings?
+  jr nc,ARFITS
+
+ARGC:
+  ld a,(ARTRIED)
+  or a           ; collected already?
+  jp nz,AROOM
+  inc a          ; only once
+  ld (ARTRIED),a
+  ld hl,(RT_CTX+22)
+  ld a,h
+  or l           ; a collector?
+  jp z,AROOM
+  call ARHOOK    ; collect strings
+  jr ARROOM      ; and try again
+
+ARFITS:
+  ld hl,(RT_CTX+10)
   ld (ARBLOCK),hl
+  ld (RT_CTX+10),de
 
 ; Zero the block, then write its header.
 
@@ -302,6 +319,11 @@ ARSIZEC:
   pop bc
   inc de         ; 0 to the subscript
   ret
+
+; Call the collector at HL.
+
+ARHOOK:
+  jp (hl)
 
 ; HL = HL * DE with carry set when the
 ; product passes FFFFh. A, BC and DE
@@ -371,3 +393,4 @@ ARBYTES:  DW    0
 ARN:      DB    0
 ARSIZE:   DB    0
 ARAUTO:   DB    0
+ARTRIED:  DB    0

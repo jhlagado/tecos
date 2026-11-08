@@ -189,8 +189,8 @@
         "cmp"
       ],
       "bytes": 428,
-      "canonicalBytesHex": "11a42d010400edb0c9c1ed43a02d229c2d7ab3200311652ded539e2dcd3e2d380b226404235e2356ed5343022a640411110019384eeb2a6204b7ed5238452a6404360223ed4b430271237023ed4b9c2d71237023ed4ba02d71237023ed4b3d0271237023eb21a42d010400edb02a9e2d010400edb02a6404224302ed5364042aa02de92a3d0211692d0618c37502229c2dcd3e2dda132d22a22d224302111100192264042aa22d2323235e2356ed539c2d11090019eb2a9c2dafcd00143e01cd1e2d0e01200b3e04cd1e2d0eff20020e002aa22d110f00197ee68047237ee67fb0060028080601cb7e280206ff79b82aa22d2813110700195e2356ed533d022b2b562b5ee1ebe9226404235e2356ed534302c92a3d0211812d061bc37502f52a9c2d11a82d010400edb02aa22d11090019eb21a82df1cd00203aab2db7c92a43027cb537c87efe0237c0ed5b9c2d7ab3c8e52323237e23666fb7ed52e1c8235e2356eb18dc0000803f3f4f5554204f46204d454d4f5259204552524f5220494e203f4e45585420574954484f555420464f52204552524f5220494e2000000000000000000000000000000000",
-      "sha256": "0537a4125eecf22e66bb508b60b60eadc70604b846f82d5726545eb5cf162073",
+      "canonicalBytesHex": "11a42d010400edb0c9c1ed43a02d229c2d7ab3200311652ded539e2dcd3e2d380b227c04235e2356ed5343022a7c0411110019384eeb2a7a04b7ed5238452a7c04360223ed4b430271237023ed4b9c2d71237023ed4ba02d71237023ed4b3d0271237023eb21a42d010400edb02a9e2d010400edb02a7c04224302ed537c042aa02de92a3d0211692d0618c37502229c2dcd3e2dda132d22a22d22430211110019227c042aa22d2323235e2356ed539c2d11090019eb2a9c2dafcd00143e01cd1e2d0e01200b3e04cd1e2d0eff20020e002aa22d110f00197ee68047237ee67fb0060028080601cb7e280206ff79b82aa22d2813110700195e2356ed533d022b2b562b5ee1ebe9227c04235e2356ed534302c92a3d0211812d061bc37502f52a9c2d11a82d010400edb02aa22d11090019eb21a82df1cd00203aab2db7c92a43027cb537c87efe0237c0ed5b9c2d7ab3c8e52323237e23666fb7ed52e1c8235e2356eb18dc0000803f3f4f5554204f46204d454d4f5259204552524f5220494e203f4e45585420574954484f555420464f52204552524f5220494e2000000000000000000000000000000000",
+      "sha256": "99173564e43a1228e6f7334ae08b58c92a32391933e26747aad9ecfa412e1c25",
       "fixups": [
         {
           "offset": 1,
@@ -465,12 +465,11 @@
         "arr",
         "console",
         "transfer",
-        "control",
         "i16"
       ],
-      "bytes": 559,
-      "canonicalBytesHex": "cd91347e23b6c2ad35cda134afc3e234cd2534ed5b24363a2d36fe04c25124010400edb0c9cd9134cda1342a22367e23b63e01cce2342a22365e2356ed5326361a212c36bec2a63521000022283647480dc5cdcb34d5cdd234d1e5b7ed52e1daa635caa635d5eb2a2836cd8b35d119222836c110db2a28363a2d365f1600cd8b35eb3a2c366f2600232919ed5b263619c9222236ed53243678322c3679322d36c93a2c364705c548cdbd34545de5cd0024e123cb7ec29f35c10410e9c96926005d54292919ed5b243619c9cdbd345e2356c9692600292323ed5b2636197e23666fc9322e362101002228363a2c364f0dcd7c35c52a2836cd8b35c1dab4352228360c0d20ea3a2d365f1600cd8b35dab4353a2c365f160013eb2919dab435222a36eb2a6204b7ed52dab435e5ed5b6404b7ed52e1dab4352262042226363600545d13ed4b2a360bedb02a26363a2c3677233a2d36770e00c5cd7c35692600292323ed4b263609732372c10c3a2c36b920e62a2236ed5b2636732372c9110b003a2e36b7c0c5cdcb34c113c9444d2100003e1029d8eb29eb300209d83d20f4c911bf35061b181311da350618180c11f23506181805110a3606182a3d02c375023f494c4c4547414c205155414e54495459204552524f5220494e203f42414420535542534352495054204552524f5220494e203f524544494d2744204152524159204552524f5220494e203f4f5554204f46204d454d4f5259204552524f5220494e2000000000000000000000000000",
-      "sha256": "7e144f612ecd72289f1cd3e637ee92e8373c42d33240240cff236ce9ec5ee4a5",
+      "bytes": 590,
+      "canonicalBytesHex": "cd91347e23b6c2cb35cda134afc3e234cd2534ed5b42363a4b36fe04c25124010400edb0c9cd9134cda1342a40367e23b63e01cce2342a40365e2356ed5344361a214a36bec2c43521000022463647480dc5cdcb34d5cdd234d1e5b7ed52e1dac435cac435d5eb2a4636cda935d119224636c110db2a46363a4b365f1600cda935eb3a4a366f2600232919ed5b443619c9224036ed53423678324a3679324b36c93a4a364705c548cdbd34545de5cd0024e123cb7ec2bd35c10410e9c96926005d54292919ed5b423619c9cdbd345e2356c9692600292323ed5b4436197e23666fc9324c362101002246363a4a364f0dcd9935c52a4636cda935c1dad2352246360c0d20ea3a4b365f1600cda935dad2353a4a365f160013eb2919dad235224836af324d362a4702ed5b4836193809eb2a4902b7ed5230183a4d36b7c2d2353c324d362a53027cb5cad235cda83518d52a4702224436ed5347023600545d13ed4b48360bedb02a44363a4a3677233a4b36770e00c5cd9935692600292323ed4b443609732372c10c3a4a36b920e62a4036ed5b4436732372c9110b003a4c36b7c0c5cdcb34c113c9e9444d2100003e1029d8eb29eb300209d83d20f4c911dd35061b181311f8350618180c1110360618180511283606182a3d02c375023f494c4c4547414c205155414e54495459204552524f5220494e203f42414420535542534352495054204552524f5220494e203f524544494d2744204152524159204552524f5220494e203f4f5554204f46204d454d4f5259204552524f5220494e200000000000000000000000000000",
+      "sha256": "28751c5d74b6ae15151a56618186f055fbe0df5dfd9c2bc8451eba812cd9e1db",
       "fixups": [
         {
           "offset": 1,
@@ -509,7 +508,7 @@
         },
         {
           "offset": 29,
-          "kind": 4,
+          "kind": 3,
           "class": "i16"
         },
         {
@@ -649,7 +648,7 @@
         },
         {
           "offset": 175,
-          "kind": 4,
+          "kind": 3,
           "class": "i16"
         },
         {
@@ -744,71 +743,86 @@
         },
         {
           "offset": 291,
-          "kind": 3,
-          "class": "control"
-        },
-        {
-          "offset": 297,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 302,
-          "kind": 3,
-          "class": "control"
+          "offset": 294,
+          "kind": 1,
+          "class": "console"
         },
         {
-          "offset": 309,
+          "offset": 298,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 312,
-          "kind": 3,
-          "class": "control"
+          "offset": 305,
+          "kind": 1,
+          "class": "console"
         },
         {
-          "offset": 315,
+          "offset": 313,
+          "kind": 0,
+          "class": "arr"
+        },
+        {
+          "offset": 317,
+          "kind": 0,
+          "class": "arr"
+        },
+        {
+          "offset": 321,
           "kind": 0,
           "class": "arr"
         },
         {
           "offset": 324,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 329,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 330,
+          "offset": 332,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 333,
+          "offset": 337,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 340,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 338,
+          "offset": 344,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 353,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 345,
+          "offset": 359,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 355,
+          "offset": 362,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 364,
-          "kind": 0,
-          "class": "arr"
-        },
-        {
-          "offset": 370,
+          "offset": 367,
           "kind": 0,
           "class": "arr"
         },
@@ -823,37 +837,57 @@
           "class": "arr"
         },
         {
-          "offset": 390,
+          "offset": 393,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 416,
+          "offset": 399,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 423,
+          "offset": 403,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 430,
+          "offset": 413,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 437,
+          "offset": 419,
           "kind": 0,
           "class": "arr"
         },
         {
-          "offset": 442,
+          "offset": 446,
+          "kind": 0,
+          "class": "arr"
+        },
+        {
+          "offset": 453,
+          "kind": 0,
+          "class": "arr"
+        },
+        {
+          "offset": 460,
+          "kind": 0,
+          "class": "arr"
+        },
+        {
+          "offset": 467,
+          "kind": 0,
+          "class": "arr"
+        },
+        {
+          "offset": 472,
           "kind": 1,
           "class": "console"
         },
         {
-          "offset": 445,
+          "offset": 475,
           "kind": 2,
           "class": "transfer"
         }

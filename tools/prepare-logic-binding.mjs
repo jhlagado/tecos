@@ -64,7 +64,7 @@ const forText=readFileSync(new URL('../src/runtime/fornext.asm',import.meta.url)
 const fornext=group('for',forText,[{name:'for'},{name:'console',symbols:{RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}},{name:'control',symbols:{CT_NEXT:ct.CT_NEXT}},{name:'binary',symbols:{F32BIN:canon.binary+arith.groups.find(g=>g.name==='binary').exports.F32BIN}},{name:'cmp',symbols:{F32CMP:canon.cmp+cmp.exports.F32CMP}}]);
 // Arrays import the same templates and the conversions.
 const arrText=readFileSync(new URL('../src/runtime/arrays.asm',import.meta.url),'utf8');
-const arrays=group('arr',arrText,[{name:'arr'},{name:'console',symbols:{RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}},{name:'control',symbols:{CT_NEXT:ct.CT_NEXT}},{name:'i16',symbols:{F32I16:canon.i16+i16.exports.F32I16,I16F32:canon.i16+i16.exports.I16F32}}]);
+const arrays=group('arr',arrText,[{name:'arr'},{name:'console',symbols:{RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}},{name:'i16',symbols:{F32I16:canon.i16+i16.exports.F32I16,I16F32:canon.i16+i16.exports.I16F32}}]);
 const sources=['f32cmp.asm','f32int.asm','f32log.asm'];
 const manifest={pins:h.pins,sourceHashes:Object.fromEntries(sources.map(n=>['src/runtime/f32/'+n,sha(Buffer.from(f32(n)))])),canonicalBindings:canon,groups:[cmp,i16,log,fornext,arrays],workBytes:4,scope:'Native TAS-derived canonical bytes and fixups for comparison, signed16 conversion and Boolean library modules'};
 writeFileSync(out,JSON.stringify(manifest,null,2)+'\n');
