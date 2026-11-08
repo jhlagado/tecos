@@ -211,4 +211,3 @@ LIBBMSG:  DB    "Runtime library"
 LIBREC:   DB    0
 LIBPOS:   DW    0
 LIBLEN:   DW    0
-LIBFCB:   DS    36

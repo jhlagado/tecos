@@ -57,7 +57,10 @@ assert.deepEqual(result.bytes,repeat.bytes,'two clean native compiler builds');
 const word=(at,i)=>result.bytes[at+4+i*2]|result.bytes[at+5+i*2]<<8;
 const tag=Buffer.from(result.bytes).indexOf(Buffer.from('BZCM'));assert.ok(tag>=0);
 const names=['imageEnd','stackBase','stackTop','runtimeTemplate','entry','lineBuffer','outputBuffer','sourceBuffer','codeEnd','workBase','normalizationPhase','normalizationIndexEnd','symbolBaseWord','symbolEndWord','symbolLimitWord'];
-const addresses=Object.fromEntries(names.map((n,i)=>[n,word(tag,i)]));assert.equal(addresses.imageEnd,tag+0x100);
+const addresses=Object.fromEntries(names.map((n,i)=>[n,word(tag,i)]));
+// The workspace follows the file at BSSBASE, so the compiler's memory image
+// (imageEnd) reaches past the last byte stored in BAZA.COM.
+assert.ok(addresses.imageEnd>0x100+result.bytes.length,'workspace lies beyond the file');assert.equal(addresses.stackTop,addresses.imageEnd);
 const ntag=tag+34;assert.equal(Buffer.from(result.bytes.subarray(ntag,ntag+4)).toString(),'BNUM','numeric build receipt');
 const nnames=['bodyStart','bodyEnd','work','wide','decimal','formatter','binder','binderEnd','binderStateEnd','literal','literalValue','byteCallback','selectionWord','outputFormatterWord','outputWorkWord','outputAppWord'],numericAddresses=Object.fromEntries(nnames.map((n,i)=>[n,word(ntag,i)]));
 const atag=tag+70;assert.equal(Buffer.from(result.bytes.subarray(atag,atag+4)).toString(),'BARI','arithmetic build receipt');
@@ -75,7 +78,8 @@ const wide=numericManifest.groups.find(g=>g.name==='wide');assert.equal(wide.fix
 assert.deepEqual(Buffer.from(result.bytes.subarray(numericAddresses.wide-256,numericAddresses.wide-256+wide.bytes)),Buffer.from(wide.canonicalBytesHex,'hex'),'resident wide helpers');
 assert.equal(numericAddresses.bodyEnd,addresses.entry);
 
-const allocation={logicalBytes:addresses.imageEnd-0x100,codeAndConstantsBytes:addresses.workBase-0x100,workspaceBytes:addresses.stackBase-addresses.workBase,reservedStack:addresses.stackTop-addresses.stackBase,numericWorkBytes:numericAddresses.wide-numericAddresses.work,receiptBytes:result.bytes.length-(addresses.imageEnd-0x100)};
+const receiptEnd=Buffer.from(result.bytes).lastIndexOf(Buffer.from('BINT'))+4+5*2,bssBase=numericAddresses.work;
+const allocation={fileBytes:result.bytes.length,codeAndDataBytes:tag,receiptBytes:receiptEnd-tag,workspaceBase:bssBase,workspaceBytes:addresses.stackBase-bssBase,reservedStack:addresses.stackTop-addresses.stackBase,memoryImageBytes:addresses.imageEnd-0x100,gapBeforeWorkspace:bssBase-(0x100+receiptEnd)};
 writeFileSync(out,result.bytes);
 writeFileSync(report,JSON.stringify({kind:'native-TECOS-TAS-Baza-build',sourceSha256:sha(Buffer.from(source)),includeSourceHashes:sourceHashes,compilerSha256:sha(result.bytes),compilerFileBytes:result.bytes.length,librarySha256:sha(library),libraryFileBytes:library.length,addresses,numericAddresses,arithmeticAddresses,integerAddresses,allocation,templates,templateAddresses,cycles:result.cycles,repeatCycles:repeat.cycles,reproducibleCompilerBuilds:true,stdout:result.stdout,pins:h.pins},null,2)+'\n');
 console.log(JSON.stringify({compilerFileBytes:result.bytes.length,compilerSha256:sha(result.bytes),libraryFileBytes:library.length,librarySha256:sha(library)}));

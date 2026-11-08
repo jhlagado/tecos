@@ -3,8 +3,6 @@
 ; stays separate and is never copied.
 
 NUBEGIN:
-NUMWORK:
-  DS 400
 DWORK     EQU   NUMWORK
 FWORK     EQU   NUMWORK
 %include "DECSTATE.ASM"

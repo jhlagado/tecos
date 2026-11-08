@@ -18,8 +18,8 @@ overwritten. The compiler needs two files on the current drive:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 11,520 bytes |
-| `BAZA.RTL` | The runtime library the compiler copies into programs, 3,072 bytes |
+| `BAZA.COM` | The compiler, 9,984 bytes |
+| `BAZA.RTL` | The runtime library the compiler copies into programs, 3,456 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.
@@ -29,7 +29,7 @@ written, so a repeated or out-of-order line is an error, not an edit.
 The current compiler handles `PRINT` with `;` and `,`, `LET` and implicit
 assignment to numeric and string scalars, `GOTO`, `GOSUB`, `RETURN`, `END`
 and `REM`, numeric expressions with `+ - * /`, unary signs and parentheses,
-and `SGN`, `INT` and `ABS`. Numbers are f32 values printed to seven
+and `SGN`, `INT` and `ABS`, relations, `AND`, `OR` and `NOT`. Numbers are f32 values printed to seven
 significant digits. The rest of the Baza Core language is being added stage
 by stage, as listed in the Origo P7 roadmap.
 

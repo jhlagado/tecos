@@ -140,18 +140,12 @@ RTENTW:   DW    0
 NBASE:    DW    0
 NEND:     DW    0
 NNEW:     DW    0
-SRCFCB:   DS    36
-FINFCB:   DS    36
-OUTFCB:   DS    36
-RENFCB:   DS    36
-SRCBUF:   DS    128
-OUTBUF:   DS    128
-LINEBUF:  DS    256
-STKBASE:  DS    768
 
-STKTOP:
+; Development receipt: addresses the
+; native build tools read. It is the
+; last data in the file.
 
-COMEND:
+RECEIPT:
   DB "BZCM"
   DW COMEND,STKBASE,STKTOP,0,START,LINEBUF,OUTBUF,SRCBUF,CODEEND,WORKBASE
   DW NPHASE,NEND
@@ -171,3 +165,7 @@ COMEND:
   DB "BINT"
   DW 0,0,0,0
   DW NOUTFLO
+
+; The workspace must start above here.
+
+  DS (BSSBASE-$)>>15

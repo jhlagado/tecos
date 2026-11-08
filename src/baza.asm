@@ -7,6 +7,31 @@
 ; BAZA.RTL and copied after the
 ; application in generated programs.
 
+; Zero-filled workspace lives at a fixed
+; address after the code, as in TAS, so
+; the COM file holds none of it. START
+; clears all of it but the stack. The
+; guard at the end of DATA.ASM fails
+; assembly if the code reaches BSSBASE,
+; which then moves up.
+
+BSSBASE   EQU   $2A00
+NUMWORK   EQU   BSSBASE
+XPOPS     EQU   NUMWORK+400
+XPEND     EQU   XPOPS+256
+LIBFCB    EQU   XPEND
+SRCFCB    EQU   LIBFCB+36
+FINFCB    EQU   SRCFCB+36
+OUTFCB    EQU   FINFCB+36
+RENFCB    EQU   OUTFCB+36
+SRCBUF    EQU   RENFCB+36
+OUTBUF    EQU   SRCBUF+128
+LINEBUF   EQU   OUTBUF+128
+STKBASE   EQU   LINEBUF+256
+STKTOP    EQU   STKBASE+768
+COMEND    EQU   STKTOP
+BSSLEN    EQU   STKBASE-BSSBASE
+
   ORG $0100
   jp START
 %include "RTL.INC"
@@ -29,6 +54,11 @@ START:
   or a
   sbc hl,de
   jp c,NOMEM
+  ld hl,BSSBASE  ; workspace start
+  ld de,BSSBASE+1
+  ld bc,BSSLEN-1
+  ld (hl),0      ; zero the workspace
+  ldir           ; up to the stack
   ld sp,STKTOP   ; own compiler stack
   call CMDLINE   ; tail before DMA use
   call FINALNAM  ; same drive and stem

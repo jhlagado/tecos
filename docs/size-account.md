@@ -1,15 +1,14 @@
 # First native compiler size account
 
-Current native compiler: **11,520 file / 11,288 logical bytes**, SHA256
-`9bcf546df48021d3cee211832e24214a0a8d6f1cb376dcbbf9d968bb39e4273e`, with
-a 3,072-byte runtime library `BAZA.RTL`. BZ4a removed source
-normalisation (896 file bytes). BZ4b made the compiler two-pass and the
-output postfix. BZ4c moved the console, transfer, control, formatter and
-arithmetic code into the library, leaving the decimal conversion and
-wide helpers the compiler runs itself. The logical image is 9,716 bytes
-of code and constants, including 400 bytes of numeric work, 804 bytes of
-workspace and 768 bytes of reserved stack. Earlier partitions below
-describe the compilers they name.
+Current native compiler: **9,984 file bytes**, SHA256
+`4f0ed0efced95527887c85aaafcd0621d5ca1245ba591b69017aa2993593ab02`, with a
+3,456-byte runtime library `BAZA.RTL`. The file holds 9,749 bytes of code
+and initialised data and the 130-byte build receipt. Like TAS, the
+compiler keeps its zero-filled workspace outside the file: 1,348 bytes of
+buffers, FCBs, numeric work and the operator stack, then the 768-byte
+stack, from BSSBASE (2A00h). Start-up clears the workspace. In memory the
+compiler occupies 12,612 bytes including a 617-byte gap below BSSBASE.
+Earlier partitions below describe the compilers they name.
 
 The tested native slice has7680file bytes:7632logical allocation,34development symbol-receipt bytes and14record-padding bytes. Native TAS builds the compiler twice identically. This is a measured small PRINT/scalar-string LET/END/GOTO/GOSUB/RETURN compiler,not a prediction for the finished product.
 
