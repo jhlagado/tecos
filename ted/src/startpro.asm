@@ -1,23 +1,26 @@
-; Start-up, deferred promotion: MAIN
-; learned from the last good build is
-; added to THOR.PRJ, which is rewritten
-; the way a save writes a file.
+; Startup promotes the source of the
+; last successful build to MAIN in
+; THOR.PRJ. The rewrite uses temporary
+; and backup files like a buffer save.
 
 ; Deferred promotion: a pending MAIN the
 ; file lacks is appended, and THOR.PRJ
 ; rewritten by way of THOR.$$$ and
-; THOR.BAK. MAIN is the one learned key.
-; It goes, and is announced, only once
-; the file is whole; any step that fails
-; leaves it, and THOR.PRJ as it was.
+; THOR.BAK. Only MAIN is promoted. Its
+; pending name is cleared and reported
+; after the new file is installed. A
+; failure leaves MAIN pending. Startup
+; recovery examines files left between
+; renames.
 ; Takes THOR.PRJ's text in the room
 ; after the overlay. Changes all.
 
 STPROM:
   ld a,(SESFLG)
   rrca           ; Bit 0 into carry:
-                 ; only a good build
-                 ; teaches.
+                 ; Only a successful
+                 ; build permits MAIN
+                 ; promotion.
   ret nc
   xor a          ; No keys added yet.
   ld (STCOUN),a
@@ -169,8 +172,8 @@ STPM5:
   push hl        ; The field, for STANN
                  ; and STCLRN.
   ld de,MAINNM   ; This run's MAIN is
-                 ; the name just
-                 ; learned.
+                 ; the promoted source
+                 ; name.
   ld bc,11
   ldir
   pop hl
@@ -211,9 +214,8 @@ STPFAI:
 STPKEY:
   ld d,a         ; D holds the bit.
   ld a,(STSEEN)
-  and d          ; A key the user has
-                 ; written wins over
-                 ; ours.
+  and d          ; Preserve the user's
+                 ; existing MAIN entry.
   jp nz,STCLRN
   ld a,(hl)      ; The pending name's
                  ; first byte.
@@ -291,9 +293,9 @@ STPNL:
   inc de
   ret            ; DE after the CRLF.
 
-; The announcement: the name at HL after
-; THOR.PRJ:, as the session's text. A
-; second key's replaces the first's.
+; STANN writes THOR.PRJ: and the name
+; at HL into the session text. A later
+; announcement replaces the earlier one.
 ; Takes HL. Changes A, BC, DE, HL.
 
 STANN:

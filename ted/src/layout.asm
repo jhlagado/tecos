@@ -3,9 +3,9 @@
 ; valid, bit1=cursor column valid.
 ; Tagged anchors store near-left offsets
 ; or exact short-line end columns. No
-; terminal/BDOS calls; the presenter
-; owns output and
-; acknowledges screen state.
+; terminal or BDOS calls occur here.
+; The presenter writes screen output
+; and tracks the shown state.
 ; EditorLayoutCodeStart
 
 LAYCODST:
@@ -106,11 +106,10 @@ LAYCTEN:
   ret
 
 ; Refresh the cached zero-based line
-; number for TOP. When the viewport
-; moves with a valid cache, count only
-; the crossed range; a cold or invalid
-; cache counts from the start of the
-; document once.
+; number for TOP. A valid cache permits
+; counting only the crossed range. A
+; cold or invalid cache requires a count
+; from the document's start once.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorLayoutUpdateTopLine
 
@@ -563,8 +562,8 @@ LAYBACTA:
 
 ; Recover the tab's start from the
 ; preceding printable run modulo8. This
-; is a named cold backward-tab case, not
-; a per-key prefix scan.
+; occurs during a cold backward-tab
+; lookup rather than every keypress.
 
   ld hl,(LAYSCAPO)
   ld b,0
@@ -1071,7 +1070,8 @@ LAYSCRL:
   push af
   call LAYBOU1
   ld de,LAYFLA   ; the half-shifted
-                 ; cache must not answer
+                 ; cache must not
+                 ; supply lookups
   ex de,hl
   res 0,(hl)
   ex de,hl
@@ -1084,8 +1084,8 @@ LAYSCRL:
   ld a,(TEXROWS)
   call LAYWRIBO
   ld hl,(LAYBOU)
-  pop bc         ; B = T-1, the cursor's
-                 ; and the new row
+  pop bc         ; B = T-1, the new row
+                 ; containing the cursor
   ld a,4
   jr LAYSCDO
 

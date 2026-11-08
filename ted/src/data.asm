@@ -1,9 +1,8 @@
-; The code's end, and the read-only data
-; resident to the last: file types, the
-; terminal's sequences, the messages and
-; the table of the ^T keys. Each string
-; ends as its printer needs: $ for the
-; BDOS print, 0 for the status row.
+; Resident read-only data follows the
+; code: file types, terminal sequences,
+; messages and the ^T key table. Strings
+; use their output routine's terminator:
+; $ for console text, 0 for status text.
 
 ; EditorCodeEnd
 
@@ -93,10 +92,8 @@ STAPRE:   DB    "TED  ",0
 
 STAHIN:   DB    "  ^S Save  ^Q Quit",0
 
-; The hints' 18 cells are STAHINLE, an
-; EQU in editor-memory.asm, since an
-; eight-letter name leaves no room for
-; EQU at column 9.
+; STAHINLE in memory.asm defines the
+; 18-cell hint length.
 ; EditorStatusHintsLength
 ; EditorStatusSavedText
 
@@ -119,8 +116,8 @@ STAFULTE:
 
 STADISTE:
 
-; Asked once before a changed buffer
-; is dropped.
+; Prompt for confirmation before
+; discarding a changed buffer.
 
   DB "Discard? ^Q again",0
 
@@ -265,8 +262,8 @@ STASEST:
 
 STANOST:
 
-; A key found no name it could put on
-; a line.
+; No usable source name was available
+; for the chained command.
 
   DB "No source",0
 

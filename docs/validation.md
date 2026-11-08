@@ -15,3 +15,19 @@ These checks cover text layout, names, recorded declarations and include links.
 They do not establish assembled-byte or symbol equality. Native preservation,
 fresh build outputs and semantic comment corrections remain separate work.
 Historical results retain their original inputs.
+
+The current source also includes the independently reviewed TAS/TED sentence
+revision. All 49 source identities have a complete application readback, with
+42 files changed and seven unchanged. The exact source-format catalogs were
+rebound without changing rules, protected text or exceptions. Fresh TAS22 and
+TED27 static checks pass. The combined72-file check still reports exactly the
+five generated TDB inputs above and no other faults.
+
+The separate DBE-53 listing fix adds `jr stPast` after the one-byte fallback.
+Its native build and behaviour remain unqualified. The test source is under
+`tdb/test/dbe53/`; its input bundle is inactive pending exact historical ROM,
+debug-map, build and runtime bindings. Product main has not adopted this work.
+
+In source83.tsv, current hashes and byte counts include the wording revision
+and pending listing repair. The origin columns retain their historical input
+identities. They do not assert that current source equals the original bytes.

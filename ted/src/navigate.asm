@@ -267,7 +267,7 @@ NAVCOLDO:
   ret
 
 ; Advance the low word to the next tab
-; stop; carry reports a 16-bit wrap.
+; stop. Carry reports a 16-bit wrap.
 ;@ROUTINE in HL out HL,carry,zero clobbers sign,parity,halfCarry,A
 ; EditorNavigationNextTab
 

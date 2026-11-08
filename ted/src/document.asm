@@ -1,12 +1,12 @@
 ; Lazy-gap document implementation.
 ; Logical offsets, not physical
 ; addresses, cross the mutation
-; boundary. Non-reentrant; no console,
-; file or session state. Span pointers
-; remain valid only until reset, append
-; or splice. Request/input storage must
-; be stable and outside document-owned
-; scratch during the call.
+; boundary. Calls are non-reentrant and
+; use no console, file or session state.
+; Span pointers remain valid only until
+; reset, append or splice. Request/input
+; storage must stay stable and outside
+; document-owned scratch for the call.
 ; EditorDocumentCodeStart
 
 DOCCODST:
@@ -42,13 +42,14 @@ DOCRES:
   ld (DOCCHAFL),a
   ret
 
-; Privileged load builder: use only
-; after Reset and before interactive
-; edits. Caller validates encoding; the
-; end gap remains after the loaded
-; prefix. BC and input A survive. A full
-; append changes neither length nor
-; arena. No command change is emitted.
+; DOCAPP appends a byte during loading,
+; after reset and before interactive
+; edits. The caller validates encoding.
+; The gap remains after the loaded
+; prefix. BC and input A are preserved.
+; A full append changes neither length
+; nor arena. No command change is
+; emitted.
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,DE,HL
 ; EditorDocumentAppend
 
@@ -79,10 +80,12 @@ DOCAPPFU:
   scf
   ret
 
-; At EOF/range failure carry is set.
-; Successful HL is the physical address;
-; BC survives, matching the original
-; byte getter's calling convention.
+; DOCREABY reads the byte at logical HL.
+; On success, A holds the byte and HL
+; its physical address. EOF or a range
+; error sets carry. BC is preserved for
+; compatibility with the original
+; byte-reader interface.
 ;@ROUTINE in HL out A,HL,carry,zero clobbers sign,parity,halfCarry,DE
 ; EditorDocumentReadByte
 
@@ -725,11 +728,11 @@ DOCCHACO:
   xor a
   ret
 
-; Generic synchronous change
-; acknowledgement. Count saturates at
-; two so a consumer cannot confuse an
-; unobserved batch with a
-; single range update.
+; DOCACKCH clears the pending-change
+; count after synchronous consumption.
+; The count saturates at two to
+; distinguish an unconsumed batch from
+; a single range update.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry
 ; EditorDocumentAcknowledgeChanges
 

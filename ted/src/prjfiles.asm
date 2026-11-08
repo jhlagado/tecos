@@ -101,8 +101,8 @@ KEYUND:
   xor a          ; Nothing chained, so
                  ; the flag goes.
   ld (SESFL2),a
-  call SESWRF    ; The disk agrees with
-                 ; memory again.
+  call SESWRF    ; Persist the restored
+                 ; session record.
   jp BLDFIN      ; Then the Chain
                  ; refused message.
 
@@ -338,8 +338,8 @@ BLDTX1:
   ld a,'.'
   ld (de),a
   inc de
-  ld b,3         ; The type's three
-                 ; letters.
+  ld b,3         ; Copy the three-byte
+                 ; type field.
   call BLDCPY
   jr c,BLDFAI    ; A ! in the type. Back
                  ; to the template's
@@ -348,10 +348,8 @@ BLDTX1:
 BLDDON:
   pop hl         ; The template's place,
                  ; pushed at BLDTX1.
-  jr BLDTXT      ; Carries on after the
-                 ; name. Carry set:
-                 ; drops the place and
-                 ; returns it.
+  jr BLDTXT      ; Resume the template
+                 ; after the name.
 
 BLDFAI:
   pop hl         ; POP leaves the carry

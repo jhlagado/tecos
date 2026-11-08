@@ -9,8 +9,8 @@
 ;
 ; The table: "TNA", the major, the
 ; minor, then JP to the services. A new
-; major may renumber the services; a new
-; minor only adds numbers at the end.
+; major version may renumber services.
+; A minor version only appends numbers.
 
 ; signature "TNA"
 
@@ -33,28 +33,28 @@ ABICALL   EQU   $C008
 ABIEND    EQU   $C00B
 
 ; Calling. C = the service's number, its
-; arguments in B, DE and HL; A is never
+; arguments in B, DE and HL. A is never
 ; an argument. Each returns A = 0 with Z
 ; set and carry clear on success, or A =
-; a status below with carry set and
-; nothing changed, but FIND and LIST,
-; whose rows say what they return. Each
-; returns with the interrupt state as it
-; found it, runs on the caller's stack
-; and keeps IX, IY and the alternate
-; registers, but MOUNT, UNMOUNT and
-; DESCRIBE, which may change IX and the
-; alternates. None calls the BDOS, but
-; MOUNT and UNMOUNT, which reset the
-; drive through function 37 on the
-; BDOS's own stack, so a program calls
-; them from outside its own BDOS calls.
+; a status below with carry set. Failure
+; effects are service-specific. FIND and
+; LIST have the return conventions
+; listed below. Services preserve the
+; interrupt state and run on the
+; caller's stack. They preserve IX, IY
+; and the alternates except MOUNT,
+; UNMOUNT and DESCRIBE, which may change
+; IX and alternates. Only MOUNT and
+; UNMOUNT call the BDOS. They reset the
+; drive through function 37 on the BDOS
+; stack and must be called from outside
+; a BDOS call.
 ; Registers not named as results are
-; destroyed. Stack is the most each
-; takes below its return address, the
-; dispatcher's included. Any number from
-; TNCOUNT up returns TNEBAD with B, DE
-; and HL as they came.
+; destroyed. Each Stack figure is the
+; maximum usage below the return
+; address, including the dispatcher.
+; Selectors at or above TNCOUNT return
+; TNEBAD and preserve B, DE and HL.
 
 ; -> B = devices (HWB* below),
 ; DE = ROM version, L = console columns,
@@ -177,7 +177,7 @@ TNENODV   EQU   2
 
 ; A service's format, the header's
 ; second byte after 'D'. The loader
-; refuses any other: each major moves
+; rejects any other: each major changes
 ; the table's entries.
 
 SVCFMT    EQU   4
@@ -204,7 +204,7 @@ HWBRTC    EQU   $08
 
 HWBCLM    EQU   $10
 
-; a word of the ROM's is on LCD row 3
+; a ROM word is shown on LCD row 3
 
 HWBWRD    EQU   $80
 

@@ -1,8 +1,8 @@
 ; Compatibility command wrappers over
 ; the logical document interface.
-; Cursor, dirty and status remain
-; command/session policy,
-; not document state.
+; The command and session routines
+; manage the cursor, dirty flag and
+; status separately from document state.
 ; EditorBufferCodeStart
 
 BUFCODST:
@@ -108,8 +108,8 @@ BUFDEL:
   jr nz,BUFDELSP
   ld a,2
 
-; Legacy byte-count deletion command;
-; mutation itself is document-private.
+; The byte-count deletion command
+; delegates document changes to DOCSPL.
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorBufferDeleteSpan
 

@@ -6,17 +6,14 @@
                  ; to the workspace's
                  ; end.
 
-; The project module's start-up part. It
-; sits in the shadow screens, dead until
-; the first draw, so it runs from RUN up
-; to RENDER and is then overwritten.
-; This file holds its variables, the
-; start-up order and the command tail.
-; The other parts follow in
-; editor-start-project.asm,
-; editor-start-session.asm,
-; editor-start-promote.asm and
-; editor-start-place.asm.
+; The startup overlay uses the future
+; shadow-screen storage. RUN calls it
+; before RENDER overwrites that storage.
+; This file defines startup variables,
+; execution order and command-tail
+; parsing. The remaining parts are in
+; startprj.asm, startses.asm,
+; startpro.asm and startplc.asm.
 
 ; Variables of the start-up, all gone
 ; with the overlay.
@@ -84,16 +81,15 @@ STDRVT:   DB    0
 
 STMDRV:   DB    0
 
-; The whole start, from RUN. The tail
-; comes first: a tail Edit refuses ends
-; the run with no file touched and
-; nothing taken from the build. Recovery
-; is next, before anything reads
-; THOR.PRJ. Takes the command tail.
-; Returns carry and the error's code in
-; A when the run must end, or carry
-; clear with the file loaded.
-; Changes all.
+; STARTUP validates the command tail
+; before file access or build-result
+; processing. An invalid tail ends the
+; run at that point. Recovery runs
+; before THOR.PRJ is read. Takes the
+; command tail. Returns carry with an
+; error code in A on failure, or carry
+; clear with the file loaded. Changes
+; all registers.
 
 STARTUP:
   call STTAIL    ; Takes the line number
@@ -114,8 +110,9 @@ STARTUP:
                  ; changes.
   ld hl,(STBAD)  ; Set when THOR.PRJ has
                  ; a bad line.
-  ld a,h         ; Nothing is learned
-                 ; into a bad THOR.PRJ.
+  ld a,h         ; Invalid THOR.PRJ
+                 ; blocks pending-MAIN
+                 ; promotion.
   or l
   call z,STPROM
   call STCHOS    ; The file, its line
@@ -149,12 +146,13 @@ STARTUP:
   or a
   ret
 
-; Writes the session, then deletes
-; THOR.ERR, so a reset reads the same
-; file again. A session that wasn't
-; written keeps the file: its flags
-; would read as a good build. Takes
-; nothing. Changes A, BC, DE, HL.
+; STSWER writes the session before
+; deleting THOR.ERR. If the write fails,
+; THOR.ERR remains for the next startup.
+; Deleting it first could make the saved
+; building flag indicate success after
+; a reset. Takes nothing. Changes A,
+; BC, DE, HL.
 
 STSWER:
   call SESWRF
@@ -178,9 +176,8 @@ STSWER:
   jp STDEL       ; Returns to STSWER's
                  ; caller.
 
-; Fills what the session's text leaves
-; with ^Z, as the record's layout has
-; it. Takes nothing. Changes A, B,
+; STZFIL pads unused session-text bytes
+; with ^Z. Takes nothing. Changes A, B,
 ; DE, HL.
 
 STZFIL:
@@ -233,9 +230,8 @@ STRUN:
   ld a,d         ; So does a bad
                  ; THOR.PRJ.
   or e
-  ret nz         ; No ARGS can be
-                 ; trusted in a bad
-                 ; file.
+  ret nz         ; Invalid THOR.PRJ
+                 ; blocks use of ARGS.
   bit 0,(hl)     ; The result: a failed
                  ; build shows its
                  ; error.
@@ -377,12 +373,13 @@ STWAI1:
   ret            ; The key itself is
                  ; thrown away.
 
-; A chosen file that won't load leaves
-; the session, so the next bare start
-; can't fail the same way. Takes A the
-; error's code, by a jump from STARTUP.
-; Returns to RUN with carry and the
-; code. Changes BC, DE, HL.
+; A failed load clears SESWRK for
+; STREST=1 or the error place and text
+; for STREST=2, only with STTAIL0=0.
+; Session persistence is attempted.
+; STARTUP jumps here with an error in A.
+; Return to RUN with carry set and the
+; error code in A. Clobber BC/DE/HL.
 
 STLOAF:
   push af        ; RUNERROR prints this
@@ -451,8 +448,7 @@ STLOF2:
 STCLRN:
   ld b,11        ; A name is always 11
                  ; bytes in FCB form.
-                 ; One blank for each of
-                 ; the 11.
+
 
 STCLR1:
   ld (hl),' '    ; Blank means absent,
@@ -585,9 +581,8 @@ STTAIL:
   ld (hl),' '    ; The letter too.
   inc hl
   inc hl         ; Back at the name.
-                 ; Passes over the first
-                 ; word, the file's
-                 ; name.
+                 ; Scan the first word
+                 ; as the filename.
 
 STTAI1:
   ld a,(hl)
@@ -733,13 +728,12 @@ STDRS3:
                  ; current drive.
   ret
 
-; The drive TED was loaded from, for the
-; chained lines: 0050h, which the CCP
-; sets, 1 for A:. A 0 there means the
-; drive current at the start,
-; by function
-; 25. Takes 0050h. Returns LDRVL, 1 for
-; A:. Changes A, BC, DE, HL.
+; STLDRV records TED's load drive for
+; chained commands. It reads the CCP
+; byte at 0050h, where 1 means A:. A
+; zero selects the startup drive using
+; BDOS function 25. Returns LDRVL set,
+; with 1 for A:. Changes A, BC, DE, HL.
 
 STLDRV:
   ld a,($50)     ; The CCP's load drive,

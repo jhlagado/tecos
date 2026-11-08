@@ -1,7 +1,7 @@
 ; Operands: each is parsed once into a
-; record reached through IX, which holds
-; its kind, its register code, and its
-; value with the value's kind.
+; record addressed by IX. The record
+; holds the operand kind, register code,
+; value and value kind.
 
 ; OPER parses one operand into IX's
 ; record, HL at it. A bracket starts
@@ -68,7 +68,7 @@ OPPAREN:
   jr nz,.mem     ; NZ: not a word, so an
                  ; expression.
   call INDIR     ; Sets the record, or
-                 ; refuses the word.
+                 ; rejects the word.
   call SKIPB     ; What follows the
                  ; operand.
 
@@ -84,7 +84,8 @@ OPPAREN:
 .mem:
   call EXPR      ; The value, in C:DE.
   ld a,K_MEM     ; A memory address or
-                 ; port: FITS decides.
+                 ; port, checked
+                 ; by FITS.
   call SETVAL    ; The record now holds
                  ; the value.
   call SKIPB     ; What follows the
@@ -107,8 +108,8 @@ SETVAL:
 ; Its top byte.
 
   ld (ix+OEXT),c
-  ld (ix+OVK),b  ; E is the bracket's
-                 ; operand kind.
+  ld (ix+OVK),b  ; Store the value kind
+                 ; from B.
   bit 7,b        ; Only a forward value
                  ; needs the rest.
   ret z
@@ -185,7 +186,7 @@ INDIR:
 
 .bare:
 
-; Only JP (IX) cares that it was bare.
+; JP (IX) requires this bare form.
 
   ld (ix+OBARE),1
   xor a          ; Displacement of zero.
@@ -303,7 +304,8 @@ WORD:
   ld e,(hl)      ; The fourth byte.
   ld d,a
 
-; HL reads its class: D holds the third.
+; HL addresses the fourth byte's class.
+; D holds the third character.
 
   ld h,HIGH(CLS)
   ld l,e

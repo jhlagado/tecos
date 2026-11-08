@@ -1,6 +1,6 @@
 ; The project module's resident part:
-; the session's write, the keys after ^T
-; and the session's message on the
+; session writes, the keys after ^T
+; and the session message on the
 ; status row. The start-up overlay is
 ; gone by the time these run, so all
 ; they need is here or in the workspace.
@@ -10,7 +10,7 @@
 PROCODST:
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,HL
-; Tells whether the buffer's file is an
+; Tests whether the buffer's file is an
 ; .ASM, the only kind of file that can
 ; be the work file. Takes nothing.
 ; Returns zero set for an .ASM. Changes
@@ -20,7 +20,7 @@ SESASM:
   ld hl,FCB+9    ; The type follows the
                  ; drive and the name.
 
-; Tells whether the type at HL is ASM.
+; Tests whether the type at HL is ASM.
 ; Takes HL. Returns as SESASM does.
 
 ISASM:
@@ -71,8 +71,9 @@ THOFCB:
 ;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; Writes the session. If the buffer is
 ; an .ASM it first takes the work file's
-; name, cursor and top; any other file
-; leaves the work file's own in place.
+; name, cursor and viewport top. Other
+; file types preserve those saved
+; work-file fields.
 ; Takes nothing. Returns STATUS at
 ; STASES if the write failed. Changes A,
 ; BC, DE, HL.
@@ -140,10 +141,11 @@ THOWRI:
 ; no close.
 
   ld a,(TRAFCB+15)
-  jr SESWR1      ; A writable file: on
-                 ; to the write. No file
-                 ; yet, so the record
-                 ; makes a new one.
+  jr SESWR1      ; Write the existing
+                 ; file. Its record
+                 ; count controls
+                 ; whether close is
+                 ; required.
 
 SESWR3:
   ld c,22        ; Make the file.
@@ -187,9 +189,9 @@ SESWRX:
   ld a,STASES
   ld (STATUS),a  ; Later keys read
                  ; STATUS for this
-                 ; failure. Everything
-                 ; else expects the
-                 ; usual DMA.
+                 ; failure. Restore
+                 ; the DMA address
+                 ; before returning.
 
 SESWR2:
   ld de,DMA      ; THOR.PRJ's room and
@@ -211,9 +213,10 @@ SESSAV:
                  ; nothing a build uses.
   ld hl,SESFLG
   set 1,(hl)     ; SFCHG: bit 1 of the
-                 ; flags. A key's save
-                 ; leaves the write to
-                 ; the key.
+                 ; flags. The project
+                 ; command writes the
+                 ; session after
+                 ; its save.
 
 SESSA1:
   ld a,(LDRVL)
@@ -223,9 +226,10 @@ SESSA1:
                  ; session itself.
   jr SESWRI
 
-; The ^T prefix: the next key names what
-; to do, every action a line of the
-; CCP's. Entered by a jump from the main
+; COMPRE dispatches the key after ^T
+; to a project command. Those commands
+; use CCP command lines to chain tools.
+; Entered by a jump from the main
 ; loop. Takes nothing. Leaves through
 ; the key's routine, or rings and
 ; redraws for any other key.
@@ -329,13 +333,13 @@ KEYSAV:
 
 KEYSA1:
   pop hl         ; The key won't go on.
-  scf            ; Asks COMCOM for the
-                 ; bell.
+  scf            ; Carry makes COMCOM
+                 ; ring the bell.
   jp COMCOM      ; Rings, and the
                  ; failure's message
                  ; shows.
 
-; Chooses the source a key takes: MAIN,
+; Selects the build source: MAIN,
 ; the pending MAIN, the buffer's .ASM or
 ; the work file, in that order. The
 ; pending MAIN comes before the buffer
@@ -458,15 +462,17 @@ BLDGO:
   cp ' '         ; Blanks mean no MAIN
                  ; in THOR.PRJ.
   jr nz,BLDNA1   ; MAIN stands, so there
-                 ; is nothing to learn.
-  ld de,SESPMN   ; Pending, learned only
-                 ; after a good build.
+                 ; is no pending name
+                 ; to promote.
+  ld de,SESPMN   ; Pending MAIN is
+                 ; promoted only after
+                 ; a successful build.
   ld bc,11
   ldir
 
-; LDIR moved it, and the output needs
-; it. The output, NAME.COM, for the
-; next start.
+; Restore the source-name pointer after
+; LDIR. The next copy records NAME.COM
+; for the following startup.
 
   ld hl,(SCRATCHA)
 
@@ -544,8 +550,9 @@ BLDNOQ:
 ; Changes all.
 
 BLDCH0:
-  call COMEX1    ; The terminal back as
-                 ; the CCP expects it.
+  call COMEX1    ; Restore console
+                 ; state before the
+                 ; CCP command chain.
   ld c,47        ; On success nothing
                  ; here runs again.
   call CALLBDOS  ; Still here: a

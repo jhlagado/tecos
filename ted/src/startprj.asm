@@ -474,10 +474,12 @@ STKE5:
   scf            ; Unknown.
   ret
 
-; Takes a key's value: MAIN or ARGS, the
-; two keys THOR.PRJ has. MAIN needs one,
-; may name a drive, is stored and must
-; pass Edit's rule; ARGS takes anything.
+; STVAL parses the value of MAIN or
+; ARGS, the two THOR.PRJ keys. MAIN
+; requires a filename, optionally with
+; a drive. The stored name must pass
+; the editor's filename rules. ARGS
+; accepts any value.
 ; Takes HL after the key and C its
 ; number. Returns carry if the value is
 ; invalid. Changes A, BC, DE, HL.
@@ -543,7 +545,7 @@ STVEND:
 
 ; Applies Edit's name rule to the 11
 ; bytes at HL. Takes HL. Returns carry
-; if it refuses them: no name, a bad
+; if they are invalid: no name, a bad
 ; character, or the type BAK or $$$.
 ; Changes A, B, DE, HL.
 
@@ -743,8 +745,8 @@ STNAM3:
   or a
   ret
 
-; Gives the next name character, folded,
-; or says it has ended. Takes HL.
+; STNAMC reads the next name character
+; and folds it to upper case. Takes HL.
 ; Returns A the byte, zero set at the
 ; name's end. Changes A.
 

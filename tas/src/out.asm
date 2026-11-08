@@ -1,8 +1,8 @@
 ; The output is written once, at the
-; end, to a work file, which is renamed
-; over the name asked for only when all
-; is well. A failed build leaves
-; earlier files.
+; end, to a work file. After successful
+; assembly, the work file replaces the
+; requested output. A failed build
+; preserves earlier output files.
 
 ; OUTPUT writes the image IMGBASE up to
 ; PTR, once all source has been
@@ -162,13 +162,13 @@ OUTREC:
   add hl,de
   jr .rec
 
-; OUTCLOSE closes the work file, clears
-; THOR.ERR, deletes the old output and
-; renames the work file over it, and
-; says so. THOR.ERR goes first so that
-; an output of that name stays. A failed
-; close is a disk error; the rename's
-; answer goes unread.
+; OUTCLOSE closes the work file and
+; clears THOR.ERR before replacing the
+; old output with the work file. This
+; order preserves an output named
+; THOR.ERR. It then prints the output
+; name. A failed close is a disk error.
+; The rename status is not checked.
 
 OUTCLOSE:
   ld c,FBCLOSE   ; Closes the work file.
@@ -245,7 +245,7 @@ ROQ:
                  ; carry.
   ret
 
-; ROTEST refuses the file named at HL
+; ROTEST rejects the file named at HL
 ; with the type at BC if it is there and
 ; marked read-only. The work file's FCB
 ; is the only one with room. Changes

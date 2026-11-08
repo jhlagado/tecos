@@ -1,14 +1,13 @@
-; Instructions: the operands are parsed
-; into two records, the first form in
-; the mnemonic's table entry that they
-; fit is taken, and its bytes
-; are emitted.
+; Instruction assembly parses the
+; operands into two records. It emits
+; the first matching form from the
+; mnemonic's table entry.
 
 ; DOINS assembles an instruction. Takes
 ; DE at the entry's form count and HL at
 ; the operands. Tries each form in
-; order; none fitting is an error
-; reported at the mnemonic. Goes on to
+; order. No matching form produces an
+; error at the mnemonic. Goes on to
 ; ENCODE, which ends the statement.
 
 DOINS:
@@ -294,7 +293,7 @@ IXFORM:
 ; those codes in the opcode, then writes
 ; any prefix, the opcode and the fields
 ; in Z80 order, and ends the statement.
-; BC holds the two class bytes.
+; It loads the class bytes into B and C.
 
 ENCODE:
   pop bc         ; Drop the form count:
@@ -391,8 +390,8 @@ ENCODE:
   ld a,(FORM2)
   call IMMED     ; Its field, if it has
                  ; one.
-  ld hl,(SRCP)   ; The source pointer
-                 ; comes back.
+  ld hl,(SRCP)   ; Restore the source
+                 ; pointer from SRCP.
   jp STMTEND     ; Only a comment may
                  ; follow.
 
@@ -581,7 +580,7 @@ IMMED:
   jr nz,.bfwd    ; A forward value waits
                  ; in a pending entry.
 
-; FITS has seen that it fits.
+; FITS has checked the byte range.
 
   ld a,(ix+OVAL)
   ld (de),a      ; The field gets the
@@ -754,8 +753,8 @@ PENDT:
 
 ; PENDOP queues a reference with A the
 ; field kind, DE the field, IX the
-; operand. A driver needs the addend to
-; be absolute. Goes on to PENDH.
+; operand. Driver mode requires an
+; absolute addend. Goes on to PENDH.
 
 PENDOP:
   push af        ; The field's kind

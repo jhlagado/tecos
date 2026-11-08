@@ -56,8 +56,8 @@ WORDNO:
   jr z,.end      ; A zero in the word
                  ; means it ended early.
   cp (hl)
-  jr nz,.skip    ; A mismatch ends this
-                 ; word's chance.
+  jr nz,.skip    ; A mismatch skips
+                 ; this table entry.
   inc de
   inc l
   djnz .cmp      ; The name may be
@@ -212,8 +212,9 @@ SKIP:
                  ; %ENDIF was found.
   jp z,ERCOND
   cp '%'
-  jr nz,.pass    ; Only a % line can
-                 ; matter.
+  jr nz,.pass    ; Only a % directive
+                 ; changes skip depth
+                 ; or ends this branch.
   inc hl
   push bc
   call GETNAME   ; Its word, for WORDNO.

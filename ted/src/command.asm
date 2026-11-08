@@ -45,6 +45,7 @@ COMNAME:
   push bc
   ld a,(SESDRV)  ; the project's drive,
                  ; 0 for the current
+                 ; drive
   ld (FCB),a
   ld hl,FCB+1
   ld de,FCB+2

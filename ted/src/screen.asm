@@ -105,17 +105,17 @@ RENDER:
   call LAYRES
   xor a
   ld (DISSTAVA),a
-  call TRMON     ; a forced repaint
-                 ; trusts nothing on
-                 ; screen
+  call TRMON     ; A full repaint
+                 ; resets the shown
+                 ; screen state.
   jp PRESENT
 
-; Incremental presentation after one raw
-; command. Layout reports
-; byte-independent damage and owns cache
-; invalidation; this adapter emits only
-; affected rows, into the shadow screen,
-; and the flush sends what changed.
+; PRESENT redraws affected rows after a
+; command. Layout reports damage and
+; invalidates its cache separately from
+; byte output. The presenter writes into
+; the shadow screen and TRMFLU sends the
+; differences to the terminal.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorPresent
 
@@ -334,8 +334,8 @@ ENSVIE:
 ; is below them: skip the lookup that
 ; would walk every row to find that out.
 ; A boundary at the end of the document
-; is left to the lookup, which knows
-; whether it is a line of its own.
+; is checked by the lookup, which tests
+; whether it forms a separate line.
 
   ld a,(LAYROWCO)
   ld hl,TEXROWS
@@ -532,14 +532,14 @@ RENCELAD:
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorRenderStatus
-; The row is EDIT, the unpadded
-; filename, the dirty marker, and either
+; The row contains TED, the unpadded
+; filename, the dirty marker and either
 ; the position or a pending message,
 ; which takes the position's place. A
 ; message is always shown whole: the
 ; base name is cut first, keeping the
 ; extension, then the filename is
-; dropped, then the EDIT prefix.
+; dropped, then the TED prefix.
 
 RENSTA:
   ld hl,(CURSOR)

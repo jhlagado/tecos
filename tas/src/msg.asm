@@ -24,8 +24,9 @@ MSGFIND:
 .show:
   jp PRTEXT
 
-; By number, as ERR.ASM's entries have
-; them; bit 7 ends each.
+; Messages follow the error numbers in
+; err.asm. Bit 7 marks the last byte of
+; each message.
 
 MSGS:
 

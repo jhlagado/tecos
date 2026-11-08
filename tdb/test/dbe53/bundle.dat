@@ -1,0 +1,49 @@
+{
+  "format": "dbe53-native01",
+  "ready": false,
+  "historicalCommit": "814bc441440d866cfa5d0f177ad5b4792c51f640",
+  "runtimeVersion": "0.2.0",
+  "machine": "/workspace/scratch/tdb-dbe53-source01/historical/host/machine.mjs",
+  "container": "/workspace/scratch/tdb-dbe53-source01/historical/tools/lib/container.mjs",
+  "cpmfs": "/workspace/scratch/tdb-dbe53-source01/historical/tools/lib/cpmfs.mjs",
+  "closure": [],
+  "rom": null,
+  "symbols": null,
+  "baseline": null,
+  "current": null,
+  "fixtures": {
+    "CUT.COM": {
+      "path": "/workspace/thorium/tdb/test/dbe53/fixtures/cut.com",
+      "bytes": 4,
+      "sha256": "ccd0a8555b5043c0230551542d14e64bada78a0e3b20b3d5f3ea084d744d54e7"
+    },
+    "CUT.DBG": {
+      "path": "/workspace/thorium/tdb/test/dbe53/fixtures/cut.dbg",
+      "bytes": 384,
+      "sha256": "af3014c434453a7e25eaccc2c5f4972aa9e967b5b2afe96530d882cae4eb5800"
+    },
+    "DB53.COM": {
+      "path": "/workspace/thorium/tdb/test/dbe53/fixtures/db53.com",
+      "bytes": 3,
+      "sha256": "694cbdb5f56177cacb05399f98d3527e31f5383e3ae00383e8d09e683f8da038"
+    },
+    "OK.COM": {
+      "path": "/workspace/thorium/tdb/test/dbe53/fixtures/ok.com",
+      "bytes": 2,
+      "sha256": "4690c1ed14ac5dd2e529dc29c12bc4561caf27c025346c7e81b28597aeeaa533"
+    },
+    "WIDE.COM": {
+      "path": "/workspace/thorium/tdb/test/dbe53/fixtures/wide.com",
+      "bytes": 4,
+      "sha256": "b5e5dcd4534b47d3013896b5a913bc5068a06cb1b0f4b36ff18fd9d368592d7e"
+    }
+  },
+  "missing": [
+    "exact historical ROM6fa88ae5",
+    "matching independently bound D8 symbols",
+    "two independently built native bundles",
+    "complete reviewed source/runtime/Node/ELF closure and immutable command seal"
+  ],
+  "authority": false,
+  "actualAuthority": false
+}

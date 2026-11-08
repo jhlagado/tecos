@@ -2,13 +2,15 @@
 ; the name with bit 7 on its last byte,
 ; a count of forms, or 80h plus a
 ; directive's number, then three bytes a
-; form: the first class with its place
-; in bits 5-6 and CB in bit 7, the
-; second class with its place and ED in
-; bit 7, and the opcode. Forms are tried
-; in order, so a form must follow any it
-; overlaps. Within a letter the
-; likeliest come first.
+; form. The first class byte holds its
+; opcode bit position in bits 5-6 and
+; the CB flag in bit 7. The second holds
+; its position and the ED flag. The
+; third byte is the opcode. The first
+; matching form is used. Narrower forms
+; precede overlapping alternatives.
+; Within each initial-letter group,
+; common mnemonics come first.
 
 ; The first entry for each letter.
 

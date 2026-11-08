@@ -43,7 +43,7 @@ REARET:
 ; length byte and contiguous payload at
 ; HL. DE selects its reverse-video
 ; prompt. Escape returns carry set;
-; Return returns carry clear.
+; Enter returns carry clear.
 ; Unsupported controls ring locally and
 ; leave the literal intact.
 ;@ROUTINE in DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL

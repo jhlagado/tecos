@@ -1,10 +1,11 @@
 ; Symbols. A hash index leads to records
 ; in the heap, which comes down from the
-; top of the TPA. A global record holds
-; its name at its own length. A
-; private's is a fixed block from a
-; pool, reused once its scope has
-; closed. An undefined symbol's value
+; top of the TPA. A global record has
+; enough name storage for its actual
+; length. A private record uses a
+; fixed-size pool block that is reused
+; after the private scope closes.
+; An undefined symbol's value
 ; word heads a chain of
 ; pending references.
 
@@ -113,8 +114,8 @@ LOOKUP:
   call NAMEEQ    ; Z: this record is the
                  ; name.
   jr nz,.walk
-  jr RECFLAG     ; The caller wants the
-                 ; flags.
+  jr RECFLAG     ; Return the record's
+                 ; flags in A.
 
 .new:
   ld a,(NAMLEN)  ; A record is the fixed
@@ -200,8 +201,8 @@ LOOKP:
   ld (PRIVH),hl  ; This block is the new
                  ; head.
 
-; It stays undefined until DEFINE
-; sees it.
+; The record stays undefined until
+; DEFINE stores its value.
 
   ld de,(PUNDEF)
   inc de
@@ -295,8 +296,8 @@ NAMEEQ:
 ; every field waiting on it. B is the
 ; kind, with bit 7 set for a label.
 ; Defining a name twice is an error. A
-; private name leaves the
-; undefined count.
+; private definition decrements
+; PUNDEF, the undefined-private count.
 
 DEFINE:
   ld (DEFV),de   ; PATCH reads these for
@@ -407,8 +408,9 @@ DEFINE:
 
 PATCH:
 
-; Sign-extend the addend to 24 bits
-; in D:E.
+; Sign-extend the addend into DE.
+; D supplies the sign byte for the
+; upper two bytes of the 24-bit sum.
 
   ld a,(ix+PADD)
   ld e,a         ; E is the addend's low
@@ -608,7 +610,7 @@ PENDV:
                  ; entry.
   pop af
 
-; The kind decides how it is patched.
+; PKIND selects the patch operation.
 
   ld (iy+PKIND),a
   pop de

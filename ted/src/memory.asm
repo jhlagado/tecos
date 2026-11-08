@@ -3,7 +3,7 @@
 ; screens and text base are fixed. The
 ; BDOS address in the word at $0006 is
 ; the exclusive top of the private
-; stack; the text arena ends where the
+; stack. The text arena ends where the
 ; stack begins.
 
 ; EditorCodeBase
@@ -308,7 +308,7 @@ CURSCRCO  EQU   CURSCRRO+1
 ; Visual columns need 19 bits for a
 ; tab-only arena that reaches $FFFF.
 ; Keep low words in their existing
-; slots; byte offsets remain 16-bit.
+; slots. Byte offsets remain 16-bit.
 ; EditorHorizontalHigh
 
 HORHIG    EQU   CURSCRCO+1
@@ -495,9 +495,10 @@ LAYBOU    EQU   SESWOREN
 LAYANC    EQU   LAYBOU+48
 
 ; Each anchor: word logical offset +
-; phase0..7 relative to
-; OriginHorizontal; or word end-column +
-; tag$80|high3; $FF means undiscovered.
+; phase 0..7 relative to
+; OriginHorizontal, or word end-column +
+; tag $80|high3. $FF marks an
+; undiscovered anchor.
 ; EditorLayoutCursor
 
 LAYCUR    EQU   LAYANC+69
@@ -676,13 +677,13 @@ SESDRV    EQU   SESREC+SODRV
 SESTLN    EQU   SESREC+SOTLEN
 SESTXT    EQU   SESREC+SOTEXT
 
-; The flags that tell a failed build
-; with text but no place to open.
+; Mask for a failed build with text
+; but no source position to open.
 
 SFNOPL    EQU   SFERR+SFOK+SFSHO+SFBLD
 
-; The length of the status hints, which
-; are in editor-data.asm.
+; Length of the status hints in
+; data.asm.
 
 STAHINLE  EQU   18
 

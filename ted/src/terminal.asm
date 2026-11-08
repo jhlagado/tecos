@@ -479,12 +479,12 @@ TRMRODN:
 
 ; Move the wanted text rows one row up
 ; (A = 4) or down (A = 5) after the view
-; moved a line; the vacated row is drawn
-; next. On TEC-OS's console the flush is
-; told to move the terminal's rows the
-; same way (TRMHINT) and only the new
-; row is marked; elsewhere every text
-; row is marked and redrawn.
+; moved a line. The vacated row is drawn
+; next. On the TEC-OS console, TRMHINT
+; records the same move for the terminal
+; flush and only the new row is marked.
+; Elsewhere every text row is marked
+; and redrawn.
 ;@ROUTINE in A clobbers A,carry,zero,sign,parity,halfCarry,C,DE,HL
 ; EditorTerminalMove
 
@@ -742,10 +742,11 @@ TRMLINE:
 
 ; One marked row: F is the first
 ; differing cell, L1 one past the last,
-; and K one past the last cell the row
-; wants that is not a plain space. Cells
-; F to min(L1, K) - 1 are sent;
-; differences from K on are
+; and K one past the last wanted cell
+; that is not a plain space (20h).
+; Reverse-video space (A0h) is kept.
+; Cells F to min(L1, K) - 1 are sent.
+; Differences from K on are
 ; cleared with ESC [ K.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalRowFlush
@@ -880,7 +881,8 @@ TRMWRLO:
   djnz TRMWRLO
 
 ; Differences past the last kept cell
-; are blanks the row wants: clear them.
+; are blank in the wanted row and are
+; cleared with ESC [ K.
 ; EditorTerminalTail
 
 TRMTAIL:

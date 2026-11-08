@@ -126,13 +126,13 @@ SAVEFAIL:
   scf
   ret
 
-; An unnamed buffer asks for a name on
-; the status row, checks it as the
-; command line would and saves under it;
-; a file of that name is not replaced.
-; Escape leaves the buffer unnamed; a
-; name that is not valid shows No name
-; and rings the bell.
+; SAVUNNAM prompts for a filename on
+; the status row and validates it using
+; the command-line rules. The save
+; preserves an existing file of that
+; name. Escape leaves the buffer
+; unnamed. An invalid name produces
+; No name and rings the bell.
 ; EditorSaveUnnamed
 
 SAVUNNAM:

@@ -18,7 +18,7 @@ MAICODST:
 ; CCP, so every exit after the stack
 ; switch is a warm boot. A TPA too small
 ; for the minimum arena returns to the
-; CCP before any memory is written.
+; CCP before editor workspace is used.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY
 ; EditorEntry
 
@@ -44,9 +44,9 @@ ENTMEM:
   ld de,MEMTEX
 
 ; Send the text at DE straight to the
-; console: nothing in memory is written
-; or trusted before the TPA check, the
-; shadow-screen flag included.
+; console without reading or writing
+; editor workspace on this failure path,
+; including the shadow-screen flag.
 ; EditorEntryText
 
 ENTTEX:

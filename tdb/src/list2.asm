@@ -415,6 +415,7 @@ stDb1:
   ld a,(hl)      ; It.
   call hexA      ; As $xx.
   ld a,1         ; One byte.
+  jr stPast
 
 ;@ROUTINE
 ; Print DB and its padding.

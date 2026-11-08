@@ -3,7 +3,7 @@
 ; text and its end, after which THOR.PRJ
 ; is read and rewritten.
 
-; Chooses the file, the line and the
+; Selects the file, line and
 ; message: a name on the tail first,
 ; then the bare rule: a bad THOR.PRJ, an
 ; error not yet shown, the work file,
@@ -25,8 +25,8 @@ STCHOS:
                  ; MAIN?
   cp ' '
   jr nz,STCH02   ; MAIN stands, so
-                 ; pending MAIN doesn't
-                 ; matter.
+                 ; pending MAIN is not
+                 ; used.
   ld a,(SESFL2)
   and 2          ; A chained open or
                  ; flip keeps pending
@@ -307,8 +307,8 @@ STPL1:
   ld bc,(STLINE)
   ld a,b
   or c
-  ret z          ; No line asked for:
-                 ; the top of the file.
+  ret z          ; No requested line:
+                 ; use the file start.
   ld hl,0        ; Line 1 is offset 0.
                  ; One line each time,
                  ; HL at the line's
@@ -472,8 +472,8 @@ STQTYP:   DB    "???"
 
 STMKEY:   DB    "MAIN   ",0
 
-; The comment at the end of a
-; learned line.
+; Comment appended to a promoted
+; MAIN entry.
 
 STLEAR:   DB    " ; learned from TAS",13,10,0
 

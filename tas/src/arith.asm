@@ -7,8 +7,9 @@
 
 ; ARITH applies operator OPX. A forward
 ; value on either side goes to FWDOP; if
-; either side has a kind, KINDOP sets
-; the result's. Changes all registers.
+; either kind is non-absolute, KINDOP
+; sets the result kind. Changes all
+; registers.
 
 ARITH:
   ld a,(KL)
@@ -55,10 +56,11 @@ ARITH2:
   DW OPDIV       ; 8, divide.
   DW OPREM       ; 9, remainder.
 
-; KINDOP sets KR by the relocation
-; rules. Only a sum or a difference can
-; keep a meaning a page offset corrects;
-; everything else becomes VK_ERR.
+; KINDOP sets KR from the relocation
+; rules. Only addition and subtraction
+; can preserve a value kind corrected
+; by a page offset. Other operations
+; produce VK_ERR.
 
 KINDOP:
   ld a,(KL)
@@ -248,8 +250,9 @@ BYTEOP:
 
 OPADD:
   ld a,(VR+2)
-  ld c,a         ; C is what the left is
-                 ; added to.
+  ld c,a         ; C holds the right
+                 ; operand's top byte
+                 ; for the sign check.
   ld a,$8E       ; Opcode of ADC A,(HL).
   jr ADDSUB
 
@@ -439,8 +442,8 @@ OPMUL:
 
 .loop:
   ld a,(VR)      ; Bit 0 of the
-                 ; multiplier decides
-                 ; the add.
+                 ; multiplier controls
+                 ; the addition.
   rra            ; RRA moves bit 0 into
                  ; carry.
   jr nc,.skip
@@ -589,8 +592,9 @@ DIVIDE:
   jr c,.next     ; Borrow: VA is still
                  ; less than the
                  ; divisor.
-  ld hl,VT       ; It went: VT is the
-                 ; new remainder.
+  ld hl,VT       ; Subtraction fits.
+                 ; VT holds the new
+                 ; remainder.
   ld de,VA
   ld bc,3        ; VA takes the trial's
                  ; three bytes.

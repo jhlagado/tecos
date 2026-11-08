@@ -3,28 +3,28 @@
 
   ORG $0100
 
-; START is entered by the CCP. It clears
-; the fixed workspace, puts the stack
-; under the BDOS and the heap under the
-; stack, builds the class table, takes
-; the source and output names from the
-; command line, and starts the first
-; file. Nothing is returned: control
-; passes to NEWLINE and ends in the CCP.
+; START initialises the assembler after
+; entry from the CCP. It clears the
+; fixed workspace and reserves stack
+; space below the BDOS. The symbol heap
+; starts below that reserve. START also
+; builds the byte-class table and reads
+; the source and output names before
+; opening the first file. Control passes
+; to NEWLINE and ends in the CCP.
 
 START:
-  ld hl,BSS0     ; The fixed workspace
-                 ; starts at zero.
+  ld hl,BSS0     ; Clear the fixed
+                 ; workspace to zero.
   ld de,BSS0+1   ; LDIR ripples the zero
                  ; up the block.
 
-; So most variables need no
-; setting here.
+
 
   ld bc,BSSLEN-1
   ld (hl),0
-  ldir           ; HEAPLO is set after
-                 ; this, or it would go.
+  ldir           ; Set HEAPLO after
+                 ; clearing its storage.
 
 ; The BDOS entry is the top of
 ; usable memory.
@@ -66,9 +66,9 @@ START:
   dec e          ; E is that first byte
                  ; again.
   inc hl         ; B is the count byte.
-  ld b,(hl)      ; B counts the range, C
-                 ; folds it to its
-                 ; class.
+  ld b,(hl)      ; B holds the range
+                 ; length and C holds
+                 ; its class offset.
   inc hl
   ld c,(hl)      ; C is the fold byte.
   inc hl
@@ -95,11 +95,10 @@ START:
   ld de,FRAMES   ; Frame 0 is the root's
                  ; FCB.
   ld bc,12
-  ldir           ; Twelve bytes are
-                 ; copied.
+  ldir
 
-; No name on the command line: say how
-; to run.
+; A missing source name produces the
+; usage message.
 
   ld a,(FRAMES+1)
   cp ' '
@@ -172,9 +171,10 @@ START:
   ld de,TXTDRV
   call TYPEQ     ; B is 0 only if all
                  ; three bytes matched.
-  ld a,b         ; Only a B of 0
-                 ; borrows, making
-                 ; DRVMODE FFh.
+  ld a,b         ; Subtracting 1 from
+                 ; zero sets carry.
+                 ; SBC then produces FFh
+                 ; for driver mode.
   sub 1
   sbc a,a        ; A driver: FFh.
                  ; Anything else: 0.
@@ -207,7 +207,7 @@ START:
   jr NEWLINE     ; And so to the
                  ; statement loop.
 
-; NOTYPE refuses the type at HL if it is
+; NOTYPE rejects the type at HL if it is
 ; DBG or starts with $, the types of the
 ; debug file and of the work files,
 ; which would take the file's place.
@@ -256,8 +256,8 @@ TYPEQ:
 .next:
   ld a,(de)
   cp (hl)
-  ret nz         ; The first difference
-                 ; settles it.
+  ret nz         ; Return NZ on the
+                 ; first mismatch.
   inc hl
   inc de
   djnz .next     ; The flags still hold

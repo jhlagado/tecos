@@ -1,12 +1,12 @@
-; TAS: a one-pass Z80 assembler for
-; CP/M, for the language of Atom. The
-; image is assembled into memory above
-; the code, and goes to a work file
-; through a sliding window if the arena
-; fills; symbols and pending references
-; come down from the top of the TPA; the
-; output is written once, at the end,
-; and renamed.
+; TAS is a one-pass Z80 assembler for
+; CP/M using the language of Atom. It
+; assembles the image above its code.
+; Symbols and pending references grow
+; down from the top of the TPA. When the
+; arena fills, a sliding window copies
+; older image records to a work file.
+; Final output is written and renamed
+; at the end.
 ;
 ; TAS NAME
 ;   NAME.ASM to NAME.COM and NAME.DBG

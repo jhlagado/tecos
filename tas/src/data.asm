@@ -263,11 +263,11 @@ ERRTP     EQU   ERRNO+1
 
 PRSEEN    EQU   ERRTP+2
 
-; The left's sign.
+; The left operand's sign.
 
 LSIGN     EQU   PRSEEN+1
 
-; The two signs' xor.
+; XOR of the operand signs.
 
 XSIGN     EQU   LSIGN+1
 
@@ -299,8 +299,8 @@ OP1       EQU   VT+3
 
 OP2       EQU   OP1+OPSIZE
 
-; The window's variables and the
-; debug's follow.
+; Image-window and debug-writer
+; variables follow.
 
 VARSEND   EQU   OP2+OPSIZE
 

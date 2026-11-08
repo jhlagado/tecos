@@ -1,5 +1,5 @@
 ; CP/M BDOS and FCB helpers. IX and IY
-; are not standardized by CP/M, so the
+; are not standardised by CP/M, so the
 ; wrapper preserves both around every
 ; guest operating-system call.
 

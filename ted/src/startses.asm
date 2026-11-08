@@ -93,7 +93,9 @@ STRES:
   ld hl,ERRTYP
   call STHAS
   jp z,STRE5     ; No file: the flag
-                 ; decides.
+                 ; indicates success
+                 ; only if a build was
+                 ; in progress.
   ld de,DMA
   call SETDMA
   ld a,$1A       ; An empty file's read
@@ -242,8 +244,8 @@ STRPA1:
                  ; caller.
   ret
 
-; No THOR.ERR: only the building flag
-; can tell.
+; Without THOR.ERR, a set building flag
+; records a successful completed build.
 
 STRE5:
   ld hl,SESFLG
