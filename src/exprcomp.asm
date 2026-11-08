@@ -283,6 +283,10 @@ XPANAME:
                  ; primary
   jp c,XPAUNSUP
   ld (XPAKIND),a
+  ld a,(hl)
+  cp '('         ; array element
+  jp z,XPAOPEN
+  ld a,(XPAKIND)
   cp 1           ; integer scalar
   jr nz,XPANUM
   push hl        ; source cursor
@@ -303,23 +307,7 @@ XPACELL:
 ; owned scalar/value source
 
   ld (SRCCELL),de
-
-; retain exact source tail
-
-  ld (XPTAIL),hl
-  ld de,(XPINPUT)
-  or a
-  sbc hl,de      ; consumed name bytes
-  ld a,h
-  or a
-  jp nz,CAPACITY
-  ld c,l         ; consumed source bytes
-  ld a,(XPLEFT)  ; original remaining
-                 ; count
-  sub c          ; remaining primary
-                 ; tail
-  jp c,CAPACITY
-  ld (XPREST),a  ; remaining token bytes
+  call XPATAIL   ; tail after the name
 
 ; logical live value count
 
@@ -373,6 +361,42 @@ XPATOMOK:
   ld b,a
   xor a
   jp XPCBRET
+
+; An array name: return status 5 with
+; its cell in XPARCEL and the tail at
+; its bracket, which the parser pushes.
+
+XPAOPEN:
+  ld a,(XPAKIND)
+  call ACELL     ; the array's cell
+  ld (XPARCEL),de
+  call XPATAIL   ; tail at the bracket
+  ld hl,(XPTAIL)
+  ld a,(XPREST)
+  ld b,a
+  ld a,5         ; array opens
+  jp XPCBRET
+
+; Record HL as the tail after a name and
+; its remaining byte count. Main
+; registers change.
+
+XPATAIL:
+  ld (XPTAIL),hl
+  ld de,(XPINPUT)
+  or a
+  sbc hl,de      ; consumed name bytes
+  ld a,h
+  or a
+  jp nz,CAPACITY
+  ld c,l         ; consumed source bytes
+  ld a,(XPLEFT)  ; original remaining
+                 ; count
+  sub c          ; remaining primary
+                 ; tail
+  jp c,CAPACITY
+  ld (XPREST),a  ; remaining token bytes
+  ret
 
 XPATOMOV:
   ld a,4         ; deferred literal

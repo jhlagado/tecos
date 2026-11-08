@@ -415,5 +415,24 @@
     "FORNEXT",
     "FNCMP",
     "FFIND"
+  ],
+  "src/arrays.asm": [
+    "TRYDIM",
+    "TRYARLET",
+    "ARPARSE",
+    "XPARRAY"
+  ],
+  "src/runtime/arrays.asm": [
+    "AR_DIM",
+    "AR_GET",
+    "AR_ADR",
+    "ARSAVE",
+    "ARINDEX",
+    "ARSLOTP",
+    "ARSLOTK",
+    "ARSIZEK",
+    "ARALLOC",
+    "ARSIZEC",
+    "ARMUL"
   ]
 }

@@ -186,8 +186,8 @@
     {
       "id": "numeric-review-ST-array-overflow",
       "source": "10 ST(0)=1E999\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "compileError": "?OVERFLOW ERROR IN 10",
+      "historicalOutput": "?OVERFLOW ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-ST-after-output",

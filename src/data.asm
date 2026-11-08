@@ -142,6 +142,16 @@ ONCONT:   DW    0
 XPAKIND:  DB    0
 NOUTFOR:  DW    0
 FORCELL:  DW    0
+MODARR:   DB    0
+NOUTARR:  DW    0
+ARSTART:  DW    0
+ARCUT:    DW    0
+ARCUTB:   DB    0
+XPAMODE:  DB    0
+XPAEM:    DB    0
+XPARN:    DB    0
+XPARKND:  DB    0
+XPARCEL:  DW    0
 NBASE:    DW    0
 NEND:     DW    0
 NNEW:     DW    0
@@ -168,7 +178,7 @@ RECEIPT:
   DW NOUTOV,NOUTMW,NOUTEVL
   DW XPATOM,XPREDUCE
   DB "BINT"
-  DW 0,0,0,0
+  DW 0,MODARR,NOUTARR,0
   DW NOUTFLO
 
 ; The workspace must start above here.

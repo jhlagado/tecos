@@ -64,10 +64,15 @@ XPNOFUN:
   ld b,a         ; full remaining span
   call XPATOM    ; native primary lower
   or a           ; callback fatal status
+  jr z,XPATOK
+  cp 5           ; an array opens
+  jp z,XPARROPN
 
 ; propagate callback fault
 
-  jp nz,XPRESULT
+  jp XPRESULT
+
+XPATOK:
   ld a,(XPLEFT)  ; remaining owned bytes
   cp b           ; success must consume
   jp z,XPCAP     ; reject invalid
@@ -156,6 +161,8 @@ XPOPER:
   ld a,c         ; current source byte
   cp ')'
   jp z,XPCLOSE
+  cp ','         ; subscript or the end
+  jp z,XPCOMMA
   cp $B1         ; relation tokens
   jr c,XPNORMAL
   cp $B4
@@ -283,6 +290,8 @@ XPCLOSED:
   call XPTAKE    ; consume closing token
   call XPTOP     ; function owns marker
   jp c,XPLOOP
+  cp $F0         ; an array's bracket
+  jp z,XPARRCL
   cp $B4         ; first unary function
   jp c,XPLOOP
   cp $B7         ; after unary functions
@@ -333,6 +342,96 @@ XPRESULT:
   ld c,a         ; return peak depth
   pop af
   ret
+
+; An array opens with HL/B at its
+; bracket. Push its cell, kind, a zero
+; subscript count and the array marker
+; F0h below the bracket barrier.
+
+XPARROPN:
+  ld (XPINPUT),hl
+  ld a,b
+  ld (XPLEFT),a  ; remaining owned bytes
+  ld a,(XPARCEL)
+  call XPPUSHC   ; cell low byte
+  ld a,(XPARCEL+1)
+  call XPPUSHC   ; cell high byte
+  ld a,(XPAKIND)
+  call XPPUSHC   ; element kind
+  xor a
+  call XPPUSHC   ; commas so far
+  ld a,$F0
+  call XPPUSHC   ; array marker
+  xor a          ; bracket barrier
+  jp XPPREFIX    ; consumes the bracket
+
+; Push A or end the parse with its
+; status.
+
+XPPUSHC:
+  call XPPUSH
+  or a
+  ret z
+  pop hl         ; leave the caller
+  jp XPRESULT
+
+; A comma. Inside an array's brackets
+; it separates subscripts; anywhere else
+; it ends the expression.
+
+XPCOMMA:
+  call XPTOP
+  jp c,XPFINISH  ; outside brackets
+  or a           ; reached a barrier?
+  jr z,XPCOMMB
+  call XPDROP    ; finish pending work
+  or a
+  jp nz,XPRESULT
+  jr XPCOMMA
+
+XPCOMMB:
+  ld de,XPOPS    ; stack bottom
+  push hl
+  or a
+  sbc hl,de      ; barrier at bottom?
+  pop hl
+  jp z,XPFINISH
+  dec hl
+  ld a,(hl)
+  cp $F0         ; an array's barrier?
+  jp nz,XPFINISH
+  dec hl
+  inc (hl)       ; one more subscript
+  call XPTAKE    ; consume the comma
+  ld a,1         ; a subscript follows
+  ld (XPWANT),a
+  jp XPLOOP
+
+; An array's closing bracket. Pop its
+; entry and let XPARRAY lower it; its
+; subscripts become one value.
+
+XPARRCL:
+  call XPPOP     ; the marker
+  call XPPOP     ; commas
+  inc a
+  ld (XPARN),a   ; subscript count
+  call XPPOP     ; element kind
+  ld (XPARKND),a
+  call XPPOP     ; cell high byte
+  ld (XPARCEL+1),a
+  call XPPOP     ; cell low byte
+  ld (XPARCEL),a
+  call XPARRAY   ; native lowering
+  or a
+  jp nz,XPRESULT
+  ld a,(XPARN)
+  dec a
+  ld b,a         ; values consumed
+  ld a,(XPDEPTH)
+  sub b          ; one value remains
+  ld (XPDEPTH),a
+  jp XPLOOP
 
 ; Peek next owned byte, skipping ASCII
 ; space/TAB. Never read after length0.

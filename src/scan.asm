@@ -120,6 +120,8 @@ STKEY:
   jp z,TRYFOR
   cp $82         ; NEXT
   jp z,TRYNEXT
+  cp $86         ; DIM
+  jp z,TRYDIM
   cp $91         ; ON
   jp z,TRYON
   cp $8D         ; GOSUB

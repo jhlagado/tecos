@@ -117,9 +117,19 @@ MLLOGIC:
 MLFOR:
   ld a,(MODMATH)
   and 128        ; FOR used?
-  jr z,MLSLOTS
+  jr z,MLARR
   ld (NOUTFOR),hl
   ld de,FR_LEN
+  call MADD      ; checked layout extent
+
+; Arrays follow.
+
+MLARR:
+  ld a,(MODARR)
+  or a           ; arrays used?
+  jr z,MLSLOTS
+  ld (NOUTARR),hl
+  ld de,AR_LEN
   call MADD      ; checked layout extent
 
 MLSLOTS:
@@ -381,7 +391,7 @@ MPLOGIC:
 MPFOR:
   ld a,(MODMATH)
   and 128        ; FOR used?
-  jr z,MPZERO
+  jr z,MPARR
   ld hl,(NOUTFOR)
   ld de,CB_FOR
   call MDIFF     ; FOR self delta
@@ -403,6 +413,27 @@ MPFOR:
   ld (NDELTAS+10),hl
   ld hl,RL_FR    ; FOR module
   ld iy,NDELTAS  ; six classes
+  call LIBCOPY
+
+; The array module's classes: itself,
+; the three templates and conversions.
+
+MPARR:
+  ld a,(MODARR)
+  or a           ; arrays used?
+  jr z,MPZERO
+  ld hl,(NOUTARR)
+  ld de,CB_ARR
+  call MDIFF     ; array self delta
+  ld (NDELTAS),hl
+  ld hl,RTDELTA  ; console, transfer and
+  ld de,NDELTAS+2
+  ld bc,6        ; control, in order
+  ldir
+  call MDI16     ; conversion delta
+  ld (NDELTAS+8),hl
+  ld hl,RL_AR    ; array module
+  ld iy,NDELTAS  ; five classes
   call LIBCOPY
 
 MPZERO:

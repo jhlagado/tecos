@@ -37,6 +37,7 @@ VKEYOK:
 
 ; scalar namespace
 
+VSPACE:
   ld (CVPACK+3),a
   ld hl,0        ; address not bound yet
 
@@ -67,6 +68,19 @@ VFOUND:
   ld d,(hl)      ; native cell or zero
   pop hl         ; source boundary
   ret
+
+; Resolve the cell of the array named
+; DE of kind A, as VCELL does. It holds
+; the array's block address, zero until
+; DIM or first use. Arrays have their
+; own namespace.
+
+ACELL:
+  ld (CVPACK+2),a
+  push hl        ; keep source boundary
+  ld (CVPACK),de
+  ld a,1         ; array namespace
+  jr VSPACE
 
 ; Append zeroed static scalar cells.
 ; Pass1 binds each address; pass2 checks
@@ -121,6 +135,13 @@ VCZERO:
   ld de,2        ; scalar kind field
   add hl,de
   ld b,(hl)      ; 0 f32, 1 integer
+  inc hl         ; namespace field
+  ld a,(hl)
+  or a           ; an array?
+  jr z,VCSCAL
+  ld b,1         ; a block pointer
+
+VCSCAL:
   xor a          ; zero cell
   call EMIT
   call EMIT      ; integers take two

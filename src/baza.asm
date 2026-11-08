@@ -15,7 +15,7 @@
 ; assembly if the code reaches BSSBASE,
 ; which then moves up.
 
-BSSBASE   EQU   $2C00
+BSSBASE   EQU   $3000
 NUMWORK   EQU   BSSBASE
 XPOPS     EQU   NUMWORK+400
 XPEND     EQU   XPOPS+256
@@ -143,6 +143,7 @@ NEXTPASS:
 %include "TRANSFER.ASM"
 %include "IFLOW.ASM"
 %include "FORLOOP.ASM"
+%include "ARRAYS.ASM"
 %include "NAMES.ASM"
 %include "SYMBOLS.ASM"
 %include "BINDING.ASM"

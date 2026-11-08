@@ -44,6 +44,7 @@ QLEND:
 ; Main registers change, no allocation.
 
 TRYLET:
+  ld (ARSTART),hl
   call NAMEKEY   ; canonical name/kind
   jp c,SYNERR
   ld (TARGTYPE),a
@@ -51,7 +52,7 @@ TRYLET:
                  ; before
                  ; reserved scalar names
   cp '('
-  jp z,SLICE
+  jp z,TRYARLET
   ld a,(TARGTYPE)
   call NISST     ; read-only float
                  ; status
@@ -177,6 +178,16 @@ VPRINT:
   ld (RHSTYPE),a
   cp 1           ; integers convert
   jp z,EXPRPNT
+  ld a,(hl)
+  cp '('         ; array element
+  jr nz,VPSCAL
+  ld a,(RHSTYPE)
+  cp 2           ; strings wait for BZ7
+  jp z,SLICE
+  jp EXPRPNT
+
+VPSCAL:
+  ld a,(RHSTYPE)
   call VCELL     ; resolve scalar cell
   call XPHASOP   ; complete expression
   jp nz,EXPRPNT
