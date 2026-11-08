@@ -1,0 +1,113 @@
+# Direct reader-model offers
+
+This is source construction under DBD-26. All six offers are inactive. A different
+reviewer must read the complete implementation, commands, controls, providers,
+retention and resource argument before any invocation. Root owns publication,
+the original pre-start observation, each allocation and actual-result review.
+
+Read `bundle.dat` for the input map, then `driver.mjs` for the direct call path.
+Read `launch.py` for actual ownership, clocks, artifact checks and final price.
+`tail.md` explains the five actors and the one exceptional control ending.
+The six command files fix complete argv, environment, fresh paths and false
+acceptance slots. `runtime.dat` is the unchanged qualified C5 host inventory.
+
+| Offer | Fresh namespace | Purpose |
+| --- | --- | --- |
+| hash.dat | rdhash01 | Wrong model hash refuses before import |
+| permit.dat | rddeny01 | Missing effective child denial refuses before import |
+| nonzero.dat | rdfail01 | Inert direct Node exits 71 without a model call |
+| overrun.dat | rdtime01 | Inert timeout and BOOTTIME overrun, without a model call |
+| control.dat | rdctrl01 | Three exact runCase calls, after all four controls |
+| matrix.dat | rdall001 | One full 115 matrix call, after accepted three-case run |
+
+Every namespace is under `/workspace/scratch`. Its private directory holds the
+actual normal or partial artifacts. `.out` and `.err` are complete regular-file
+captures, `.gua` the guard log and `.rcp` the outer receipt. Root separately
+supplies `.alc` allocation and `.hst` original host observation. No name may be
+reused. Command files remain source offers; actual authority is a separate exact
+allocation bound to the published packet, offer, launcher and original preflight.
+
+The active model and complete cases are unchanged bytes. The 13 semantic files
+total 224,234 bytes: model, cases and eleven historical read-pins. `prior.dat`
+preserves the additional original provenance ledger. Every pin is read and
+hashed; only four witness payloads are opened by case API calls. The old model
+is never imported. `author.dat` retains the source allocation and design basis.
+
+Maintained files use lowercase 8.3 names. The unchanged cases require four
+`inputs/v2/{a,b}/ROOT.{DBG,COM}` names. The driver creates these exclusively in
+the fresh private runtime directory from lowercased witnesses. They are runtime
+aliases outside Git. All other mappings are explicit in `bundle.dat`.
+
+Keep all 115 IDs, order, expectations, twenty recipes and defaults. Historical
+64-case comparison preserves the approved odd-base 1255 expectation and existing
+byte-identical witness rebinding. Both long-group refusals retain block/index 2,
+offset 502, replay-tag/DecoderError and null publication. No decoder or ordering
+repair is made here.
+
+The first model job imports once and calls runCase for A-odd-base-alignment,
+longgroup-A-interior-count-seed and longgroup-B-interior-count-seed, in that
+order. Each complete returned object is immediately written to case1/2/3.dat.
+The separate matrix job imports once and calls matrix once for all 115 cases.
+No warm-up, extra API call, automatic queue or retry is permitted. A matrix
+exception returns no partial summaries; do not manufacture them or arena bytes.
+
+Each direct Node records its actual PID, parent PID, guard string, argv, flags,
+working directory and effective child permission. The guard string must name
+its actual parent. Guard JSON does not supply a guard PID. Model import follows
+an effective child=false check. Filesystem flags permit the declared reads and
+writes; they are not a filesystem sandbox. The permission-negative offer omits
+permission flags deliberately and must reach its specific refusal.
+
+Normal model output has 18 regular files: thirteen payloads, entry, input
+identities, readings, result and a manifest excluding only itself. The three-case
+job has 21, adding the three complete objects. Hash, permission and nonzero
+controls each have entry, specific failure and manifest. Intended timeout leaves
+only its actual entry file. All private directories are 0700 and files 0600.
+The explicit result/failure cap is 16 KiB. Readings, input metadata and each
+control object are capped at 4 MiB; the manifest at 1 MiB. Overflow fails without
+truncating a normal artifact. Retain every actual partial byte and absence.
+
+The outer samples CLOCK_BOOTTIME immediately before Popen and after actual
+consuming wait, capture close/fsync and complete regular-file read-to-EOF. Normal
+model and the first three wrapper controls require a positive interval strictly
+below 25 seconds. Timeout25 plus one-second kill-after is an additional refusal
+mechanism, not an exact physical cutoff guarantee. Outer monotonic stop-before-
+118 and the complete externally observed 120-second interval remain separate.
+
+Normal model acceptance retains the qualified C5 sole raw-zero wait, actual
+ECHILD, no adopted/lost status, no signals and no held state. The hash and
+permission controls require their exact exit70 and refusal; inert failure needs
+exit71. Generic setup errors cannot pass. Model import and API counts must stay
+zero in all four wrapper controls.
+
+The overrun control has an explicit different ending. The unchanged guard may
+exit after killing the detached inert Node before reaping it. The outer keeps
+every actual wait and adoption hold. It suppresses a redundant TERM only while
+the sole hold is an already-consumed adopted child, then validates that PID
+against the inert Node's actual entry and raw SIGKILL. Timeout must actually exit
+124, the guard must record its SIGTERM ending and actual ECHILD must follow.
+No unknown/lost child or outer signal is accepted. BOOTTIME must be at least
+25 seconds and below 118, explicitly refusing normal model semantics. Its price
+uses the maximum of every actual specific wait, not just timeout. The source
+offers no guarantee that this negative succeeds. A different reviewer must admit
+this narrow exception; otherwise it remains inactive.
+
+Every accepted ending needs its own actual SELF and wait peaks satisfying
+`O + 4*T + 8 MiB <= 600 MiB`. Heap64 is one stricter setting than the historical
+450 MiB ceiling. It caps neither RSS nor guard memory and predicts no pass.
+Full source/provider/artifact/capture reads and hashes precede O. The bounded
+durable final receipt and late-clock override follow under the existing tail
+reserve. A failure stays failed, including a late outer failure after matching
+model rows. Actual scheduling release remains a root review decision.
+
+Root retains the complete product/source/provider/authority/offer/allocation
+closure, all private output bytes, raw captures and external responses through
+actual terminal. Existing C5 source and measurements are unchanged and transfer
+no resource or semantic result. The old 29-file event-FD route stays immutable
+and inactive, with all eleven old proof slots false and seven negatives unrun.
+The near-118-second final-I/O prerequisite remains unresolved for that route.
+
+This host model does not complete C9's source-seek/cache/corpus comparisons,
+native code/constants/workspace/stack/arena/TPA/cycle pricing, scoped writer
+contract, owning gates or native implementation. Native measurements stay null.
+No shared wire, pin, native reader, package or product gate is qualified here.

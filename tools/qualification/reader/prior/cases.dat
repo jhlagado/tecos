@@ -1,0 +1,1454 @@
+{
+  "status": "source-only-unexecuted",
+  "request": {
+    "encoding": "A",
+    "imageBase": 256,
+    "layout": {
+      "base": 32768,
+      "limit": 49152,
+      "policy": "sparse",
+      "stride": 16,
+      "cacheSlots": 4,
+      "sourceCheckpoints": 8,
+      "native": {
+        "codeBytes": null,
+        "constantBytes": null,
+        "workspaceBytes": null,
+        "stackBytes": null,
+        "loadCycles": null,
+        "lookupCycles": null,
+        "sourceSeekCycles": null
+      }
+    },
+    "queries": []
+  },
+  "fixtures": {
+    "A": {
+      "provenance": "Synthetic model bytes, not native writer output. Two equal-valued owners, one private group, two statement starts and two regions.",
+      "streamHex": "0031400600000050000100100000010100003001000096000000c007000031800c0000005000010001000102000020000100230301006000360000005001524f4f542020202041534d00ff",
+      "globalsHex": "4006000000500001800c000000500001",
+      "headerHex": "54444247030000010401000001000200",
+      "imageHex": "00000000"
+    },
+    "B": {
+      "provenance": "Synthetic B alternative, externally selected. Not auto-detected and not native writer output.",
+      "streamHex": "003140060000000000100000010100003001000096000000c007000031800c000000000001000102000020000100230301006000360000005001524f4f542020202041534d00ff",
+      "globalsHex": "4006000000500001800c000000500001",
+      "headerHex": "54444247030000010401000001000200",
+      "imageHex": "00000000"
+    },
+    "empty": {
+      "provenance": "Synthetic v3 with no owners or statements, one root part and one-byte image.",
+      "streamHex": "006000000000005001524f4f542020202041534d00ff",
+      "globalsHex": "",
+      "headerHex": "54444247030000010101000001000000",
+      "imageHex": "00"
+    },
+    "fiveRecords": {
+      "provenance": "Synthetic repeated raw six-byte absolute-statement bytes, not semantic events. Five stream records and a 512-byte block crossing.",
+      "prefixHex": "00100000010100",
+      "repeat": {
+        "hex": "000100010100",
+        "count": 90
+      },
+      "suffixHex": "006000010000005001524f4f542020202041534d00ff",
+      "globalsHex": "",
+      "headerHex": "54444247030000010101000005000000",
+      "imageHex": "00"
+    },
+    "nibbles": {
+      "provenance": "Synthetic v3 owner-zero statements: both absolute, common delta, address escape, line escape, absolute tag, region inside statement, backward ORG via absolute statement.",
+      "streamHex": "001000000101001101030110070000010001080000210201006000ffffff005001524f4f542020202041534d00ff",
+      "globalsHex": "",
+      "headerHex": "54444247030000010501000001000000",
+      "imageHex": "0000000000"
+    },
+    "twoPopulatedA": {
+      "provenance": "Synthetic A alternative: two populated owners, private X=7 versus X=9; not native writer output.",
+      "streamHex": "0031400600000050000100100000010100003001000096000000c007000031800c000000500001000100010200003001000096000000c009000020000100230301006000360000005001524f4f542020202041534d00ff",
+      "globalsHex": "4006000000500001800c000000500001",
+      "headerHex": "54444247030000010401000001000200",
+      "imageHex": "00000000"
+    },
+    "twoPopulatedB": {
+      "provenance": "Synthetic B alternative: two populated owners, private X=7 versus X=9; not native writer output.",
+      "streamHex": "003140060000000000100000010100003001000096000000c007000031800c00000000000100010200003001000096000000c009000020000100230301006000360000005001524f4f542020202041534d00ff",
+      "globalsHex": "4006000000500001800c000000500001",
+      "headerHex": "54444247030000010401000001000200",
+      "imageHex": "00000000"
+    },
+    "missingEvent": {
+      "provenance": "Synthetic malformed v3: defined global label but no owner event.",
+      "streamHex": "006000000000005001524f4f542020202041534d00ff",
+      "globalsHex": "4006000000500001",
+      "headerHex": "54444247030000010101000001000100",
+      "imageHex": "00"
+    },
+    "groupBoundary": {
+      "provenance": "Synthetic A group count requiring eight bytes when only two stream bytes remain. No malformed prior symbol masks the bound.",
+      "prefixHex": "00314006000000500001006000010000005001524f4f542020202041534d",
+      "repeat": {
+        "hex": "00200001",
+        "count": 23
+      },
+      "suffixHex": "00300100",
+      "globalsHex": "4006000000500001",
+      "headerHex": "54444247030000010101000001000100",
+      "imageHex": "00"
+    }
+  },
+  "cases": [
+    {
+      "id": "A-sparse-real-decoder-layout",
+      "fixture": "A",
+      "expect": {
+        "ok": true,
+        "decoded.streamBytes": 75,
+        "arena.arenaBytes": 1254,
+        "arena.checkpointCount": 1,
+        "arena.totalBytes": null,
+        "arena.nativeIntegration": false
+      }
+    },
+    {
+      "id": "A-all-statements",
+      "fixture": "A",
+      "layout": {
+        "policy": "all"
+      },
+      "expect": {
+        "ok": true,
+        "arena.arenaBytes": 1266,
+        "arena.checkpointCount": 2
+      }
+    },
+    {
+      "id": "A-stride-one-equals-all",
+      "fixture": "A",
+      "layout": {
+        "stride": 1
+      },
+      "expect": {
+        "ok": true,
+        "arena.arenaBytes": 1266
+      }
+    },
+    {
+      "id": "A-odd-base-alignment",
+      "fixture": "A",
+      "layout": {
+        "base": 32769
+      },
+      "expect": {
+        "ok": true,
+        "arena.arenaBytes": 1253
+      }
+    },
+    {
+      "id": "A-exact-arena-end",
+      "fixture": "A",
+      "layout": {
+        "limit": 34022
+      },
+      "expect": {
+        "ok": true,
+        "arena.freeBytes": 0
+      }
+    },
+    {
+      "id": "A-one-byte-short-atomic",
+      "fixture": "A",
+      "layout": {
+        "limit": 34021
+      },
+      "expect": {
+        "ok": false,
+        "error": "arena-exhausted",
+        "published": null,
+        "dbgOk": false
+      }
+    },
+    {
+      "id": "A-owner-and-selected-vs-pc-ambiguity",
+      "fixture": "A",
+      "request": {
+        "queries": [
+          {
+            "kind": "owner",
+            "owner": "A",
+            "name": "X"
+          },
+          {
+            "kind": "owner",
+            "owner": "B",
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 1,
+            "name": "X"
+          },
+          {
+            "kind": "pc",
+            "address": 256,
+            "name": "X"
+          },
+          {
+            "kind": "pc",
+            "address": 257,
+            "name": "X"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "answers": [
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "not-found",
+            "ownerId": 2
+          },
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "not-found",
+            "ownerId": 2
+          },
+          {
+            "status": "ambiguous"
+          },
+          {
+            "status": "unavailable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B-external-selection",
+      "fixture": "B",
+      "request": {
+        "encoding": "B"
+      },
+      "expect": {
+        "ok": true,
+        "decoded.streamBytes": 71,
+        "arena.arenaBytes": 1254
+      }
+    },
+    {
+      "id": "B-decoded-as-A-refused",
+      "fixture": "B",
+      "expect": {
+        "ok": false,
+        "error": "symbol-flags"
+      }
+    },
+    {
+      "id": "A-decoded-as-B-refused",
+      "fixture": "A",
+      "request": {
+        "encoding": "B"
+      },
+      "expect": {
+        "ok": false,
+        "error": "symbol-flags"
+      }
+    },
+    {
+      "id": "empty-v3-still-version-three",
+      "fixture": "empty",
+      "expect": {
+        "ok": true,
+        "decoded.version": 3,
+        "decoded.streamBytes": 22,
+        "arena.checkpointCount": 0
+      }
+    },
+    {
+      "id": "nibble-escapes-owner-zero",
+      "fixture": "nibbles",
+      "request": {
+        "queries": [
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          },
+          {
+            "kind": "pc",
+            "address": 256,
+            "name": "X"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "decoded.partLengths": [
+          16777215
+        ],
+        "arena.checkpointCount": 1,
+        "answers": [
+          {
+            "status": "not-found",
+            "ownerId": 0
+          },
+          {
+            "status": "not-found",
+            "ownerId": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "native-v2-witness-a",
+      "dbgPath": "witness/a/ROOT.DBG",
+      "imagePath": "witness/a/ROOT.COM",
+      "request": {
+        "encoding": "v2",
+        "queries": [
+          {
+            "kind": "owner",
+            "owner": "A",
+            "name": "X"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "decoded.version": 2,
+        "decoded.streamBytes": 52,
+        "answers": [
+          {
+            "status": "scope-unavailable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "native-v2-witness-b",
+      "dbgPath": "witness/b/ROOT.DBG",
+      "imagePath": "witness/b/ROOT.COM",
+      "request": {
+        "encoding": "v2"
+      },
+      "expect": {
+        "ok": true,
+        "decoded.version": 2
+      }
+    },
+    {
+      "id": "five-records-sparse-block-replay",
+      "fixture": "fiveRecords",
+      "request": {
+        "queries": [
+          {
+            "kind": "statement",
+            "ordinal": 90,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 16,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "decoded.streamBytes": 569,
+        "arena.arenaBytes": 1292,
+        "arena.checkpointCount": 6,
+        "answers": [
+          {
+            "status": "not-found",
+            "ownerId": 0
+          },
+          {
+            "status": "not-found",
+            "ownerId": 0
+          },
+          {
+            "status": "not-found",
+            "ownerId": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "five-records-all",
+      "fixture": "fiveRecords",
+      "layout": {
+        "policy": "all"
+      },
+      "expect": {
+        "ok": true,
+        "arena.arenaBytes": 2398,
+        "arena.checkpointCount": 91
+      }
+    },
+    {
+      "id": "line-delta-overflow",
+      "fixture": "nibbles",
+      "patches": [
+        [
+          5,
+          255
+        ],
+        [
+          6,
+          255
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "line-overflow"
+      }
+    },
+    {
+      "id": "cache-namespace-and-old-sentinel",
+      "fixture": "A",
+      "request": {
+        "cacheRequests": [
+          {
+            "namespace": "source",
+            "part": 63,
+            "record": 511
+          },
+          {
+            "namespace": "source",
+            "part": 64,
+            "record": 511
+          },
+          {
+            "namespace": "source",
+            "part": 254,
+            "record": 131071
+          },
+          {
+            "namespace": "debug",
+            "part": 255,
+            "record": 32767
+          },
+          {
+            "namespace": "debug",
+            "part": 255,
+            "record": 32768
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "cacheKeys": [
+          [
+            1,
+            1,
+            63,
+            255,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            64,
+            255,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            254,
+            255,
+            255,
+            1
+          ],
+          [
+            1,
+            0,
+            255,
+            255,
+            127,
+            0
+          ],
+          [
+            1,
+            0,
+            255,
+            0,
+            128,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cache-source-record-overflow",
+      "fixture": "A",
+      "request": {
+        "cacheRequests": [
+          {
+            "namespace": "source",
+            "part": 254,
+            "record": 131072
+          }
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "error": "cache-record"
+      }
+    },
+    {
+      "id": "cache-part-overflow",
+      "fixture": "A",
+      "request": {
+        "cacheRequests": [
+          {
+            "namespace": "source",
+            "part": 255,
+            "record": 0
+          }
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "error": "cache-part"
+      }
+    },
+    {
+      "id": "cache-debug-part-separate",
+      "fixture": "A",
+      "request": {
+        "cacheRequests": [
+          {
+            "namespace": "debug",
+            "part": 63,
+            "record": 0
+          }
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "error": "cache-part"
+      }
+    },
+    {
+      "id": "signature",
+      "fixture": "A",
+      "patches": [
+        [
+          256,
+          0
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "signature"
+      }
+    },
+    {
+      "id": "version-one",
+      "fixture": "A",
+      "patches": [
+        [
+          260,
+          1
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "version-flags"
+      }
+    },
+    {
+      "id": "flags",
+      "fixture": "A",
+      "patches": [
+        [
+          261,
+          1
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "version-flags"
+      }
+    },
+    {
+      "id": "header-reserved-padding",
+      "fixture": "A",
+      "patches": [
+        [
+          272,
+          1
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "header-padding"
+      }
+    },
+    {
+      "id": "checksum",
+      "fixture": "A",
+      "patches": [
+        [
+          266,
+          1
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "id": "image-extent",
+      "fixture": "A",
+      "patches": [
+        [
+          264,
+          5
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "image-range"
+      }
+    },
+    {
+      "id": "globals-start-zero",
+      "fixture": "A",
+      "patches": [
+        [
+          268,
+          0
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "globals-extent"
+      }
+    },
+    {
+      "id": "globals-count-overrun",
+      "fixture": "A",
+      "patches": [
+        [
+          270,
+          17
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "globals-extent"
+      }
+    },
+    {
+      "id": "global-duplicate-name",
+      "fixture": "A",
+      "patches": [
+        [
+          136,
+          64
+        ],
+        [
+          137,
+          6
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "global-identity"
+      }
+    },
+    {
+      "id": "global-unsorted",
+      "fixture": "A",
+      "patches": [
+        [
+          134,
+          1
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "globals-order"
+      }
+    },
+    {
+      "id": "global-padding",
+      "fixture": "A",
+      "patches": [
+        [
+          144,
+          1
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "globals-padding"
+      }
+    },
+    {
+      "id": "global-reserved-bit",
+      "fixture": "A",
+      "patches": [
+        [
+          133,
+          88
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "symbol-flags"
+      }
+    },
+    {
+      "id": "radix40-overflow",
+      "fixture": "A",
+      "patches": [
+        [
+          128,
+          255
+        ],
+        [
+          129,
+          255
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "packed-name"
+      }
+    },
+    {
+      "id": "scope-event-in-v2",
+      "fixture": "A",
+      "request": {
+        "encoding": "v2"
+      },
+      "patches": [
+        [
+          260,
+          2
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "scope-in-v2"
+      }
+    },
+    {
+      "id": "scope-value-disagrees",
+      "fixture": "A",
+      "patches": [
+        [
+          8,
+          1
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "scope-identity"
+      }
+    },
+    {
+      "id": "duplicate-owner-event",
+      "fixture": "A",
+      "patches": [
+        [
+          31,
+          64
+        ],
+        [
+          32,
+          6
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "duplicate-scope"
+      }
+    },
+    {
+      "id": "private-is-global",
+      "fixture": "A",
+      "patches": [
+        [
+          26,
+          64
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "private-identity"
+      }
+    },
+    {
+      "id": "group-zero-count",
+      "fixture": "A",
+      "patches": [
+        [
+          19,
+          0
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "empty-group"
+      }
+    },
+    {
+      "id": "group-count-crosses-stream-bound",
+      "fixture": "groupBoundary",
+      "expect": {
+        "ok": false,
+        "error": "stream-truncated",
+        "errorType": "DecoderError",
+        "published": null
+      }
+    },
+    {
+      "id": "unknown-tag",
+      "fixture": "A",
+      "patches": [
+        [
+          46,
+          36
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "tag"
+      }
+    },
+    {
+      "id": "part-255",
+      "fixture": "A",
+      "patches": [
+        [
+          12,
+          255
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "statement-location"
+      }
+    },
+    {
+      "id": "part-reference-delayed",
+      "fixture": "A",
+      "patches": [
+        [
+          12,
+          1
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "part-reference"
+      }
+    },
+    {
+      "id": "line-zero",
+      "fixture": "A",
+      "patches": [
+        [
+          15,
+          0
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "statement-location"
+      }
+    },
+    {
+      "id": "region-outside-image",
+      "fixture": "A",
+      "patches": [
+        [
+          51,
+          4
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "address-range"
+      }
+    },
+    {
+      "id": "stream-padding-nonzero",
+      "fixture": "A",
+      "patches": [
+        [
+          75,
+          1
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "stream-padding"
+      }
+    },
+    {
+      "id": "end-tag-lost",
+      "fixture": "A",
+      "patches": [
+        [
+          74,
+          254
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "tag"
+      }
+    },
+    {
+      "id": "partial-file-record",
+      "fixture": "A",
+      "truncate": 383,
+      "expect": {
+        "ok": false,
+        "error": "file-records"
+      }
+    },
+    {
+      "id": "no-header-record",
+      "fixture": "A",
+      "truncate": 256,
+      "expect": {
+        "ok": false,
+        "error": "signature"
+      }
+    },
+    {
+      "id": "native-cost-object-mandatory",
+      "fixture": "A",
+      "layout": {
+        "native": null
+      },
+      "expect": {
+        "ok": false,
+        "error": "native-cost-required"
+      }
+    },
+    {
+      "id": "zero-stride",
+      "fixture": "A",
+      "layout": {
+        "stride": 0
+      },
+      "expect": {
+        "ok": false,
+        "error": "checkpoint-stride"
+      }
+    },
+    {
+      "id": "zero-cache",
+      "fixture": "A",
+      "layout": {
+        "cacheSlots": 0
+      },
+      "expect": {
+        "ok": false,
+        "error": "cache-slots"
+      }
+    },
+    {
+      "id": "cache-allocation-over-word",
+      "fixture": "A",
+      "layout": {
+        "cacheSlots": 255
+      },
+      "expect": {
+        "ok": false,
+        "error": "arena-exhausted"
+      }
+    },
+    {
+      "id": "invalid-arena-limit",
+      "fixture": "A",
+      "layout": {
+        "limit": 65537
+      },
+      "expect": {
+        "ok": false,
+        "error": "arena-limit"
+      }
+    },
+    {
+      "id": "two-populated-A-sparse",
+      "fixture": "twoPopulatedA",
+      "request": {
+        "encoding": "A",
+        "queries": [
+          {
+            "kind": "owner",
+            "owner": "A",
+            "name": "X"
+          },
+          {
+            "kind": "owner",
+            "owner": "B",
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 1,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          },
+          {
+            "kind": "pc",
+            "address": 256,
+            "name": "X"
+          }
+        ]
+      },
+      "layout": {
+        "policy": "sparse"
+      },
+      "expect": {
+        "ok": true,
+        "answers": [
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "found",
+            "ownerId": 2,
+            "value": 9
+          },
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "found",
+            "ownerId": 2,
+            "value": 9
+          },
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "ambiguous"
+          }
+        ],
+        "decoded.streamBytes": 87
+      }
+    },
+    {
+      "id": "two-populated-A-all",
+      "fixture": "twoPopulatedA",
+      "request": {
+        "encoding": "A",
+        "queries": [
+          {
+            "kind": "owner",
+            "owner": "A",
+            "name": "X"
+          },
+          {
+            "kind": "owner",
+            "owner": "B",
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 1,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          },
+          {
+            "kind": "pc",
+            "address": 256,
+            "name": "X"
+          }
+        ]
+      },
+      "layout": {
+        "policy": "all"
+      },
+      "expect": {
+        "ok": true,
+        "answers": [
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "found",
+            "ownerId": 2,
+            "value": 9
+          },
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "found",
+            "ownerId": 2,
+            "value": 9
+          },
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "ambiguous"
+          }
+        ],
+        "decoded.streamBytes": 87
+      }
+    },
+    {
+      "id": "two-populated-B-sparse",
+      "fixture": "twoPopulatedB",
+      "request": {
+        "encoding": "B",
+        "queries": [
+          {
+            "kind": "owner",
+            "owner": "A",
+            "name": "X"
+          },
+          {
+            "kind": "owner",
+            "owner": "B",
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 1,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          },
+          {
+            "kind": "pc",
+            "address": 256,
+            "name": "X"
+          }
+        ]
+      },
+      "layout": {
+        "policy": "sparse"
+      },
+      "expect": {
+        "ok": true,
+        "answers": [
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "found",
+            "ownerId": 2,
+            "value": 9
+          },
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "found",
+            "ownerId": 2,
+            "value": 9
+          },
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "ambiguous"
+          }
+        ],
+        "decoded.streamBytes": 83
+      }
+    },
+    {
+      "id": "two-populated-B-all",
+      "fixture": "twoPopulatedB",
+      "request": {
+        "encoding": "B",
+        "queries": [
+          {
+            "kind": "owner",
+            "owner": "A",
+            "name": "X"
+          },
+          {
+            "kind": "owner",
+            "owner": "B",
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 1,
+            "name": "X"
+          },
+          {
+            "kind": "statement",
+            "ordinal": 0,
+            "name": "X"
+          },
+          {
+            "kind": "pc",
+            "address": 256,
+            "name": "X"
+          }
+        ]
+      },
+      "layout": {
+        "policy": "all"
+      },
+      "expect": {
+        "ok": true,
+        "answers": [
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "found",
+            "ownerId": 2,
+            "value": 9
+          },
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "found",
+            "ownerId": 2,
+            "value": 9
+          },
+          {
+            "status": "found",
+            "ownerId": 1,
+            "value": 7
+          },
+          {
+            "status": "ambiguous"
+          }
+        ],
+        "decoded.streamBytes": 83
+      }
+    },
+    {
+      "id": "second-nonempty-group-rejected",
+      "fixture": "A",
+      "patches": [
+        [
+          30,
+          48
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "group-owner",
+        "errorType": "DecoderError"
+      }
+    },
+    {
+      "id": "statement-after-nonempty-close",
+      "fixture": "A",
+      "patches": [
+        [
+          30,
+          1
+        ],
+        [
+          31,
+          0
+        ],
+        [
+          32,
+          1
+        ],
+        [
+          33,
+          2
+        ],
+        [
+          34,
+          0
+        ]
+      ],
+      "expect": {
+        "ok": false,
+        "error": "statement-after-close",
+        "errorType": "DecoderError"
+      }
+    },
+    {
+      "id": "missing-owner-event",
+      "fixture": "missingEvent",
+      "expect": {
+        "ok": false,
+        "error": "missing-scope",
+        "errorType": "DecoderError"
+      }
+    },
+    {
+      "id": "serialized-owner-group-id-readback",
+      "fixture": "A",
+      "request": {
+        "arenaPatches": [
+          [
+            1132,
+            2
+          ]
+        ],
+        "queries": [
+          {
+            "kind": "owner",
+            "owner": "A",
+            "name": "X"
+          }
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "error": "arena-readback-owner",
+        "errorType": "DecoderError"
+      }
+    },
+    {
+      "id": "serialized-second-checkpoint-owner-readback",
+      "fixture": "A",
+      "layout": {
+        "policy": "all"
+      },
+      "request": {
+        "arenaPatches": [
+          [
+            1195,
+            3
+          ]
+        ],
+        "queries": [
+          {
+            "kind": "statement",
+            "ordinal": 1,
+            "name": "X"
+          }
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "error": "arena-readback-cursor",
+        "errorType": "DecoderError"
+      }
+    },
+    {
+      "id": "serialized-directory-count-readback",
+      "fixture": "A",
+      "request": {
+        "arenaPatches": [
+          [
+            556,
+            255
+          ]
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "error": "arena-readback-bound",
+        "errorType": "DecoderError"
+      }
+    }
+  ],
+  "prospectiveCorpus": {
+    "status": "Not sealed; no current writer variants or collector input asserted",
+    "nativeBaseline": [
+      "witness/a/ROOT.DBG",
+      "witness/b/ROOT.DBG"
+    ],
+    "sourceCandidates": [
+      "P2: corpus/atom/ppvalue.asm",
+      "P2: corpus/atom/front.asm",
+      "P2: corpus/atom/names.asm",
+      "P2: corpus/atom/sympend.asm",
+      "P2: corpus/tecos83/TECOS.ASM"
+    ],
+    "requiredReceipt": [
+      "immutable compiler revision and executable hash",
+      "root plus every include path and byte hash",
+      "complete command tail and FCB bytes",
+      "COM/DBG bytes and hashes",
+      "explicit baseline-v2 or synthetic-v3 provenance",
+      "decoded streamBytes through FF entry, separate stream/global/header rounding",
+      "external A/B choice",
+      "caller native code/constants/workspace/stack/cycle quantities or explicit nulls"
+    ],
+    "pendingWriterVariants": "A/B crossed with trailing CLI/build profile are preparation only; no allocation or sealed inputs. Not consumed here."
+  }
+}
