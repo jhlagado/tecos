@@ -61,6 +61,7 @@ VFIND:
   jp c,CHANGED   ; no late symbols
 
 VFOUND:
+  ld (CVROW),hl  ; the symbol row
   ld de,4        ; cell address field
   add hl,de      ; advance within arena
   ld e,(hl)      ; cell address low byte
@@ -80,6 +81,19 @@ ACELL:
   push hl        ; keep source boundary
   ld (CVPACK),de
   ld a,1         ; array namespace
+  jr VSPACE
+
+; Resolve the 3-byte cell of the DEF FN
+; function named DE, as VCELL does; its
+; row is left in CVROW. Functions have
+; their own namespace, 4.
+
+FCELL:
+  xor a          ; numeric
+  ld (CVPACK+2),a
+  push hl        ; keep source boundary
+  ld (CVPACK),de
+  ld a,4         ; function namespace
   jr VSPACE
 
 ; Append zeroed static scalar cells.
@@ -174,6 +188,9 @@ VCZERO:
   or a           ; an array?
   jr z,VCSCAL
   ld b,1         ; a block pointer
+  cp 4           ; a function?
+  jr nz,VCSCAL
+  ld b,2         ; its 3-byte cell
 
 VCSCAL:
   xor a          ; zero cell

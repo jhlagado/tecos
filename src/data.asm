@@ -168,6 +168,19 @@ MODDATA:  DB    0
 NOUTDT:   DW    0
 LASTDT:   DW    0
 PRSPACE:  DW    0
+CVROW:    DW    0
+MODFN:    DB    0
+NOUTFN:   DW    0
+FNCELL:   DW    0
+FNROW:    DW    0
+FNPCELL:  DW    0
+FNSRC:    DW    0
+FNRES:    DW    0
+FNMODE:   DB    0
+FNPEAK:   DB    0
+FNACC:    DB    0
+XPSBASE:  DB    0
+XPAMARK:  DB    0
 DTSRC:    DW    0
 DTTEXT:   DW    0
 DTSIZE:   DW    0
@@ -204,7 +217,7 @@ RECEIPT:
   DW XPATOM,XPREDUCE
   DB "BINT"
   DW 0,MODARR,MODVAL,MODSTR
-  DW NOUTFLO,MODDATA,MODIN
+  DW NOUTFLO,MODDATA,MODIN,MODFN,FNACC
 
 ; The workspace must start above here.
 

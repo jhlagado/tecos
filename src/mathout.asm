@@ -170,9 +170,19 @@ MLDATA:
 MLIN:
   ld a,(MODIN)   ; selection flag
   or a           ; INPUT used?
-  jr z,MLSLOTS
+  jr z,MLFN
   ld (NOUTIN),hl
   ld de,IN_LEN
+  call MADD      ; checked layout extent
+
+; DEF FN's module follows.
+
+MLFN:
+  ld a,(MODFN)   ; selection flag
+  or a           ; FN used?
+  jr z,MLSLOTS
+  ld (NOUTFN),hl
+  ld de,FN_LEN
   call MADD      ; checked layout extent
 
 MLSLOTS:
@@ -214,6 +224,9 @@ MSLOTLEN:
 ; frozen maximum depth
 
   ld a,(XPMAXALL)
+  ld hl,FNACC    ; and DEF regions
+  add a,(hl)
+  jp c,CAPACITY
   ld l,a
   ld h,0         ; unsigned depth
   ld e,l
@@ -549,7 +562,7 @@ MPDATA:
 MPIN:
   ld a,(MODIN)   ; selection flag
   or a           ; INPUT used?
-  jr z,MPZERO
+  jr z,MPFN
   ld hl,(NOUTIN)
   ld de,CB_IN
   call MDIFF     ; module self delta
@@ -568,6 +581,25 @@ MPIN:
   ld (NDELTAS+8),hl
   ld hl,RL_IN    ; INPUT module
   ld iy,NDELTAS  ; five classes
+  call LIBCOPY
+
+; FN's classes: itself, the console and
+; the transfer.
+
+MPFN:
+  ld a,(MODFN)   ; selection flag
+  or a           ; FN used?
+  jr z,MPZERO
+  ld hl,(NOUTFN)
+  ld de,CB_FN
+  call MDIFF     ; module self delta
+  ld (NDELTAS),hl
+  ld hl,RTDELTA  ; console and transfer
+  ld de,NDELTAS+2
+  ld bc,4        ; in order
+  ldir
+  ld hl,RL_FN    ; FN module
+  ld iy,NDELTAS  ; three classes
   call LIBCOPY
 
 MPZERO:

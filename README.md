@@ -9,7 +9,7 @@ The language is the classic 8K Microsoft BASIC of the late 1970s, version
 2 of the 6502 line: the dialect that Microsoft licensed to Commodore for
 the PET and the C64, to Apple as Applesoft, and in its Z80 form to Tandy
 for the TRS-80. Baza implements that common language, not any one
-machine. Its behaviour is checked against a pinned source of Commodore
+machine, with a few TRS-80 Level II additions that game programs use. Its behaviour is checked against a pinned source of Commodore
 BASIC V2, chosen as the reference only because it is a complete and
 readable implementation of the dialect. Graphics, sound, cassette and disk
 commands of those machines are not part of it; programs run on a Z80
@@ -28,8 +28,8 @@ overwritten. The compiler needs two files on the current drive:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 14,336 bytes |
-| `BAZA.RTL` | The runtime library the compiler copies into programs, 7,808 bytes |
+| `BAZA.COM` | The compiler, 15,104 bytes |
+| `BAZA.RTL` | The runtime library the compiler copies into programs, 7,936 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.
@@ -45,7 +45,8 @@ and parentheses, `SGN`, `INT` and `ABS`, relations, `AND`, `OR` and `NOT`,
 subscripts, and string expressions: `+` joins strings, the relations
 compare them, and `LEN`, `ASC`, `CHR$`, `LEFT$`, `RIGHT$`, `MID$`, `STR$` and `VAL` work
 on them. String space is reclaimed by a compacting collector. `DATA`,
-`READ`, `RESTORE`, `INPUT` and `GET` work on numbers and strings. Numbers are
+`READ`, `RESTORE`, `INPUT` and `GET` work on numbers and strings, and
+`DEF FN` defines one-argument numeric functions. Numbers are
 f32 values printed to seven significant digits. The rest of the Baza Core
 language is being added stage by stage, as listed in the Origo P7 roadmap.
 

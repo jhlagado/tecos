@@ -130,6 +130,8 @@ STKEY:
   jp z,TRYREST
   cp $85         ; INPUT
   jp z,TRYINPUT
+  cp $96         ; DEF
+  jp z,TRYDEF
   cp $A1         ; GET
   jp z,TRYGET
   cp $91         ; ON
@@ -274,10 +276,11 @@ NEXTSTMT:
 
 %include "SPACE.ASM"
 
-; A comma moves to the next 10-column
-; zone: it prints 10 - (column mod 10)
-; spaces from a run of ten emitted once
-; per program, and like a semicolon it
+; A comma moves to the next 16-column
+; zone, as in Level II BASIC: it prints
+; 16 - (column mod 16) spaces from a
+; run of sixteen emitted once per
+; program, and like a semicolon it
 ; suppresses the final newline. Main
 ; registers change.
 
@@ -288,17 +291,17 @@ COMMA:
   ld a,h
   or l           ; spaces emitted yet?
   jr nz,COMMAZ
-  ld a,$C3       ; JP over ten spaces
+  ld a,$C3       ; JP over the spaces
   call EMIT
   ld hl,(POS)
   inc hl
   inc hl         ; after this word
   ld (PRSPACE),hl
-  ld de,10       ; ten spaces
+  ld de,16       ; sixteen spaces
   add hl,de
   ex de,hl       ; DE = after them
   call WORDOUT
-  ld b,10        ; the spaces
+  ld b,16        ; the spaces
 
 COMMASP:
   ld a,' '       ; one space
@@ -310,9 +313,9 @@ COMMAZ:
   call EMIT
   ld de,RT_COL
   call RTWORD
-  ld a,$D6       ; SUB 10
+  ld a,$D6       ; SUB 16
   call EMIT
-  ld a,10        ; the zone width
+  ld a,16        ; the zone width
   call EMIT
   ld a,$30       ; JR NC,back to SUB
   call EMIT

@@ -46,3 +46,24 @@ exact rules.
 Graphics, sound and the devices of the machines Microsoft BASIC shipped on
 are not provided. Console
 input and output use TEC-OS services.
+
+## D5: dialect (BZ-31)
+
+Baza is the V2 core with a few TRS-80 Level II additions for typed-in and
+game programs, so it departs from the reference where Level II does. The
+PRINT comma moves to the next 16-column zone, where the reference uses
+10. The other additions are listed in Origo P7 BZ-31 and appear here as
+they are built.
+
+## D6: DEF FN (BZ-31)
+
+`DEF FN` takes the reference's form: one numeric argument and a numeric
+result. Two limits apply. A function body may not build a new string,
+by joining strings or with `CHR$`, `LEFT$`, `RIGHT$`, `MID$` or `STR$`;
+such a body is refused while compiling as not yet implemented. Reading
+strings, as in `LEN(A$)`, is allowed. A program may define each name
+once; a second `DEF` of the same name is refused the same way, where
+the reference lets a later `DEF` replace the earlier one when it runs.
+A function that calls itself is OUT OF MEMORY at once, where the
+reference fails only when its stack fills.
+

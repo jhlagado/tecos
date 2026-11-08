@@ -93,7 +93,12 @@ XPSTART:
   ld a,1
   ld (MODGO),a   ; deferred
                  ; syntax/errors
-  call XPEMPTY   ; publish empty arena
+
+; A DEF body keeps the caller's slots.
+
+  ld a,(FNMODE)  ; inside a DEF body?
+  or a
+  call z,XPEMPTY
   pop hl         ; restore source or
                  ; altHL
   pop bc         ; restore counter or
@@ -110,6 +115,15 @@ XPSTART:
   ld (XPTAIL),hl
   ld a,b
   ld (XPREST),a  ; remaining token bytes
+
+  ld a,(FNMODE)
+  or a           ; a DEF body?
+  jr z,XPRMAIN
+  ld a,c         ; its own peak
+  ld (FNPEAK),a
+  jr XPRREADY
+
+XPRMAIN:
 
 ; frozen maximum depth
 
@@ -134,11 +148,11 @@ XPRREADY:
   ld a,(XPTYPES)
   ld (XPRTYPE),a
 
-; owned evaluation base
+; slot 0's payload, in a DEF body its
+; region's first
 
-  ld hl,(NOUTEVL)
-  inc hl         ; first slot payload
-  ex de,hl
+  xor a
+  call XPSLOT
 
 ; exact source tail
 
@@ -308,6 +322,8 @@ XPATOM:
   ld a,(hl)
   cp 34          ; string literal
   jp z,XPASTR
+  cp $A5         ; FN
+  jp z,XPAFN
   call NLPARSE   ; exact shared decimal
   cp 1
   jp z,XPATOMOV
@@ -486,14 +502,41 @@ XPLDIR3:
 ; its bracket, which the parser pushes.
 
 XPAOPEN:
+  ld a,$F0       ; an array's marker
+  ld (XPAMARK),a
   ld a,(XPAKIND)
   call ACELL     ; the array's cell
   ld (XPARCEL),de
+
+XPAOPEN2:
   call XPATAIL   ; tail at the bracket
   ld hl,(XPTAIL)
   ld a,(XPREST)
   ld b,a
   ld a,5         ; array opens
+  jp XPCBRET
+
+; FN name(: opens like an array, with
+; the function's cell and marker F2h.
+
+XPAFN:
+  inc hl         ; past FN
+  call SPACES
+  call NAMEKEY   ; the function's name
+  jr c,XPAFNBAD
+  or a           ; numeric only
+  jr nz,XPAFNBAD
+  ld a,(hl)
+  cp '('         ; its argument
+  jr nz,XPAFNBAD
+  call FCELL     ; DE = its cell
+  ld (XPARCEL),de
+  ld a,$F2       ; FN's marker
+  ld (XPAMARK),a
+  jr XPAOPEN2
+
+XPAFNBAD:
+  ld a,1         ; SYNTAX
   jp XPCBRET
 
 ; Record HL as the tail after a name and
@@ -753,6 +796,10 @@ XPRPAIR:
 ; right one.
 
 XPRCAT:
+  ld a,(FNMODE)
+  or a           ; a DEF body may not
+  ld a,2         ; allocate strings
+  jp nz,XPCBRET
   xor a          ; no relation mask
   ld de,SR_CAT
   jr XPRSTR
@@ -895,6 +942,10 @@ XPSLOT:
   ld l,a         ; slot index low byte
   ld h,0         ; extend unsigned index
   ld (XPLASTI),hl
+  ld a,(XPSBASE)
+  add a,l        ; a DEF body's region
+  ld l,a
+  jp c,CAPACITY
   ld e,l         ; retain unscaled index
   ld d,h         ; retain index high
                  ; byte

@@ -17,6 +17,8 @@ STARTJP:
   ld hl,0        ; no DATA yet
   ld (LASTDT),hl
   ld (PRSPACE),hl
+  xor a          ; no FN regions yet
+  ld (FNACC),a
   ld a,$C3       ; JP startup
   call EMIT
   ld de,RTSTART  ; console template

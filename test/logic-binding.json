@@ -19,6 +19,7 @@
     "src/runtime/valtrap.asm": "0fe899f66c1b7e05963f06d5dcaf7cd59985ba931eb7f6ca8e90a7e07b7cf6e7",
     "src/runtime/rtdata.asm": "ff02187902001e797867b673603911592aedcd2b5a9afbb19b23be340b1b0d6f",
     "src/runtime/input.asm": "908906c5fbfd173456dd2fdcaa732e200cd8839cfd4120a1d5cb55dc997bd17f",
+    "src/runtime/fncall.asm": "3b4f4d1442cc9025d69a65c591ee267e8e6eefab46428714ffaa99f2f1f6a2db",
     "src/generated/runtime.inc": "428798488f693059afc176aaac140b87c42892e5ba76cac40a5f42ac656b3ffe",
     "src/generated/goto.inc": "3a49f5e04faf92f0634034f4a9c86ba6aaec945cbaa02f4096140b509bd755c8",
     "src/generated/control.inc": "e2ca8145c9b6a0ec748d7191c1230e08204e7081d99da67e9d2f13f54aa41deb",
@@ -37,6 +38,7 @@
     "dwork": 25600,
     "dt": 20480,
     "in": 21504,
+    "fn": 22528,
     "work": 24832,
     "loader": 1024,
     "quantity": 112,
@@ -2793,6 +2795,47 @@
         "IN_ITEM": 81,
         "IN_END": 272,
         "IN_GET": 328
+      }
+    },
+    {
+      "name": "fn",
+      "classes": [
+        "fn",
+        "console",
+        "transfer"
+      ],
+      "bytes": 94,
+      "canonicalBytesHex": "4e23462378b128117eb720143601e56069cd1858e13600c9e9112b58061b180511465806182a3d02c375023f554e44454627442046554e4354494f4e204552524f5220494e203f4f5554204f46204d454d4f5259204552524f5220494e20",
+      "sha256": "e6a0db06680b6e507099b01ab6b23a07e616071625e8a27aad9025e14791af94",
+      "fixups": [
+        {
+          "offset": 18,
+          "kind": 0,
+          "class": "fn"
+        },
+        {
+          "offset": 26,
+          "kind": 0,
+          "class": "fn"
+        },
+        {
+          "offset": 33,
+          "kind": 0,
+          "class": "fn"
+        },
+        {
+          "offset": 38,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 41,
+          "kind": 2,
+          "class": "transfer"
+        }
+      ],
+      "exports": {
+        "FN_CALL": 0
       }
     }
   ],

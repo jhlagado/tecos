@@ -145,7 +145,8 @@
   ],
   "src/binding.asm": [
     "VCELL",
-    "VCELLS"
+    "VCELLS",
+    "FCELL"
   ],
   "src/strcomp.asm": [
     "QLIT",
@@ -491,5 +492,16 @@
     "INSKIP",
     "INADV",
     "IN_GET"
+  ],
+  "src/runtime/fncall.asm": [
+    "FN_CALL"
+  ],
+  "src/fncomp.asm": [
+    "TRYDEF",
+    "FNWORD",
+    "FNLDIR4",
+    "FNEND",
+    "FNSETEND",
+    "XPFNCALL"
   ]
 }

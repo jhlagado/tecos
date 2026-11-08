@@ -296,6 +296,8 @@ XPCLOSED:
   jp c,XPLOOP
   cp $F0         ; an array's bracket
   jp z,XPARRCL
+  cp $F2         ; FN's bracket
+  jp z,XPFNCLS
   cp $F1         ; a function's
   jp z,XPFNCL
   cp $B4         ; first unary function
@@ -366,8 +368,8 @@ XPARROPN:
   call XPPUSHC   ; element kind
   xor a
   call XPPUSHC   ; commas so far
-  ld a,$F0
-  call XPPUSHC   ; array marker
+  ld a,(XPAMARK)
+  call XPPUSHC   ; the marker
   xor a          ; bracket barrier
   jp XPPREFIX    ; consumes the bracket
 
@@ -451,6 +453,22 @@ XPCOMMN:
   call XPTAKE    ; consume the comma
   ld a,1         ; a subscript follows
   ld (XPWANT),a
+  jp XPLOOP
+
+; FN's closing bracket: its one
+; argument becomes its value.
+
+XPFNCLS:
+  call XPPOP     ; the marker
+  call XPPOP     ; commas, always none
+  call XPPOP     ; kind, unused
+  call XPPOP     ; cell high byte
+  ld (XPARCEL+1),a
+  call XPPOP     ; cell low byte
+  ld (XPARCEL),a
+  call XPFNCALL  ; native lowering
+  or a
+  jp nz,XPRESULT
   jp XPLOOP
 
 ; An array's closing bracket. Pop its

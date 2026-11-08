@@ -21,6 +21,19 @@ XPSFN:
   push af        ; alternate AF
   ex af,af'
   ld (XPGOP),a   ; the function
+  cp $C4         ; STR$ or VAL
+  jr z,XPSFALC
+  cp $C7         ; CHR$ and later
+  jr c,XPSFOK
+
+XPSFALC:
+  ld a,(FNMODE)
+  or a           ; a DEF body may not
+  ld a,2         ; allocate strings
+  jp nz,XPCBRET
+
+XPSFOK:
+  ld a,(XPGOP)
   sub $C3        ; table index
   ld c,a
   ld b,0         ; index scaled
@@ -288,10 +301,12 @@ XPBYTE:
   jp WORDOUT
 
 ; Return carry when token A starts a
-; function call: SGN, INT and ABS, or
-; LEN to MID$. A survives.
+; function call: FN, SGN, INT and ABS,
+; or LEN to MID$. A survives.
 
 ISFUNC:
+  cp $A5         ; FN
+  jr z,ISFYES
   cp $B4         ; before SGN
   jr c,ISFNO
   cp $B7         ; SGN, INT or ABS

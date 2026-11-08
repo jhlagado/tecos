@@ -21,7 +21,7 @@ const int=f32('f32int.asm'),from=int.indexOf('%include "FLOORENT.ASM"\n'),to=int
 assert.ok(from>=0&&to>from,'f32int.asm layout');
 const i16text=int.slice(from+'%include "FLOORENT.ASM"\n'.length,to);
 
-const canon={cmp:0x2000,i16:0x2400,log:0x2800,for:0x2C00,arr:0x3400,str:0x3C00,dec:0x4400,dwork:0x6400,dt:0x5000,in:0x5400,work:0x6100,loader:arith.canonicalBindings.loader,quantity:numeric.canonicalBindings.quantity,floor:floor.canonicalBindings.floor};
+const canon={cmp:0x2000,i16:0x2400,log:0x2800,for:0x2C00,arr:0x3400,str:0x3C00,dec:0x4400,dwork:0x6400,dt:0x5000,in:0x5400,fn:0x5800,work:0x6100,loader:arith.canonicalBindings.loader,quantity:numeric.canonicalBindings.quantity,floor:floor.canonicalBindings.floor};
 const floorExports=floor.group.exports;
 function assemble(name,text,base,imports){
  const inc=Object.entries(imports).map(([n,v])=>`${n} EQU ${hex(v)}`).join('\n')+'\n';
@@ -33,7 +33,7 @@ function assemble(name,text,base,imports){
 function moved(a,b){assert.equal(a.length,b.length);const w=[];for(let i=0;i<a.length;i++){if(a[i]===b[i])continue;assert.ok(i>0&&b[i]===((a[i]+1)&255)&&a[i-1]===b[i-1],'whole words only at '+i);w.push(i-1);}return w;}
 function exportsOf(text,base,imports,name){
  // Offsets of each public entry, from the assembler's own symbol values.
- const labels=[...text.matchAll(/^([A-Z][A-Z0-9_]*):/gm)].map(m=>m[1]).filter(l=>/^(F32CMP|F32LOG|F32I16|I16F32|FORLIM|FORPUSH|FORNEXT|AR_DIM|AR_GET|AR_ADR|AR_SUB|ST_INIT|ST_CAT|ST_CMP|ST_LEN|ST_ASC|ST_CHR|ST_SUB|ST_MAKE|F32DEC|DT_INIT|DT_REST|DT_READ|ST_BYTE|IN_START|IN_ITEM|IN_END|IN_GET)$/.test(l));
+ const labels=[...text.matchAll(/^([A-Z][A-Z0-9_]*):/gm)].map(m=>m[1]).filter(l=>/^(F32CMP|F32LOG|F32I16|I16F32|FORLIM|FORPUSH|FORNEXT|AR_DIM|AR_GET|AR_ADR|AR_SUB|ST_INIT|ST_CAT|ST_CMP|ST_LEN|ST_ASC|ST_CHR|ST_SUB|ST_MAKE|F32DEC|DT_INIT|DT_REST|DT_READ|ST_BYTE|IN_START|IN_ITEM|IN_END|IN_GET|FN_CALL)$/.test(l));
  const inc=Object.entries(imports).map(([n,v])=>`${n} EQU ${hex(v)}`).join('\n')+'\n';
  const wrapper=`%include "IMPORTS.INC"\n  ORG $0100\n  DS ${hex(base)}-$0100\n%include "MODULE.ASM"\n  DB "BZEX"\n`+labels.map(l=>`  DW ${l}`).join('\n')+'\n';
  const a=h.assemble(wrapper,'LX'+name.toUpperCase(),{'IMPORTS.INC':inc,'MODULE.ASM':text}),at=Buffer.from(a.bytes).indexOf('BZEX');
@@ -76,7 +76,9 @@ const dtText=readFileSync(new URL('../src/runtime/rtdata.asm',import.meta.url),'
 const dt=group('dt',dtText,[{name:'dt'},{name:'console',symbols:{RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}}]);
 const inText=readFileSync(new URL('../src/runtime/input.asm',import.meta.url),'utf8');
 const input=group('in',inText,[{name:'in'},{name:'console',symbols:{RT_PRINT:con.RT_PRINT,RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}},{name:'str',symbols:{ST_MAKE:canon.str+strings.exports.ST_MAKE,ST_BYTE:canon.str+strings.exports.ST_BYTE}},{name:'dec',symbols:{F32DEC:canon.dec+dec.exports.F32DEC}}]);
+const fnText=readFileSync(new URL('../src/runtime/fncall.asm',import.meta.url),'utf8');
+const fncall=group('fn',fnText,[{name:'fn'},{name:'console',symbols:{RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}}]);
 const sources=['f32cmp.asm','f32int.asm','f32log.asm'];
-const manifest={pins:h.pins,sourceHashes:logicSourceHashes(p=>readFileSync(new URL('../'+p,import.meta.url))),canonicalBindings:canon,groups:[cmp,i16,log,fornext,arrays,strings,dec,dt,input],workBytes:4,scope:'Native TAS-derived canonical bytes and fixups for comparison, signed16 conversion and Boolean library modules'};
+const manifest={pins:h.pins,sourceHashes:logicSourceHashes(p=>readFileSync(new URL('../'+p,import.meta.url))),canonicalBindings:canon,groups:[cmp,i16,log,fornext,arrays,strings,dec,dt,input,fncall],workBytes:4,scope:'Native TAS-derived canonical bytes and fixups for comparison, signed16 conversion and Boolean library modules'};
 writeFileSync(out,JSON.stringify(manifest,null,2)+'\n');
 console.log(JSON.stringify(manifest.groups.map(g=>({name:g.name,bytes:g.bytes,fixups:g.fixups.length,exports:g.exports}))));
