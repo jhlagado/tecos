@@ -49,6 +49,7 @@ const modules=[
  ['CM','numeric relations',canon(group(logic,'cmp')),packed(group(logic,'cmp'))],
  ['I6','signed 16-bit conversions',canon(group(logic,'i16')),packed(group(logic,'i16'))],
  ['LG','NOT, AND and OR',canon(group(logic,'log')),packed(group(logic,'log'))],
+ ['FR','FOR and NEXT frames',canon(group(logic,'for')),packed(group(logic,'for'))],
 ];
 const parts=[],dir=[];let offset=128;
 for(const [id,what,bytes,fixups] of modules){assert.equal(fixups.at(-1),0,id+' fixups end');dir.push({id,what,offset,bytes:bytes.length,total:bytes.length+fixups.length});parts.push(bytes,fixups);offset+=bytes.length+fixups.length;}
@@ -66,10 +67,10 @@ text+=`RL_ID     EQU   ${hex(identity)}\n\n`;
 for(const [n,v] of Object.entries(con.symbols))text+=`${n} EQU ${hex(v)}\n`;
 for(const [n,v] of Object.entries(go.symbols))text+=`${n} EQU ${hex(v)}\n`;
 for(const [n,v] of Object.entries(ct.symbols))text+=`${n} EQU ${hex(v)}\n`;
-const lens={CM_LEN:group(logic,'cmp').bytes,I6_LEN:group(logic,'i16').bytes,LG_LEN:group(logic,'log').bytes,I6_TOI:group(logic,'i16').exports.F32I16,I6_TOF:group(logic,'i16').exports.I16F32,AL_LEN:group(arithmetic,'loader').bytes,AU_LEN:group(arithmetic,'unary').bytes,AC_LEN:group(arithmetic,'core').bytes,AB_LEN:group(arithmetic,'binary').bytes,IF_LEN:floor.group.bytes};
+const lens={FR_LEN:group(logic,'for').bytes,FR_LIM:group(logic,'for').exports.FORLIM,FR_PSH:group(logic,'for').exports.FORPUSH,FR_NXT:group(logic,'for').exports.FORNEXT,CM_LEN:group(logic,'cmp').bytes,I6_LEN:group(logic,'i16').bytes,LG_LEN:group(logic,'log').bytes,I6_TOI:group(logic,'i16').exports.F32I16,I6_TOF:group(logic,'i16').exports.I16F32,AL_LEN:group(arithmetic,'loader').bytes,AU_LEN:group(arithmetic,'unary').bytes,AC_LEN:group(arithmetic,'core').bytes,AB_LEN:group(arithmetic,'binary').bytes,IF_LEN:floor.group.bytes};
 for(const [n,v] of Object.entries(lens))text+=`${n} EQU ${hex(v)}\n`;
 // Canonical class bases: library code is bound to these addresses.
-const cb={CB_WIDE:numeric.canonicalBindings.wide,CB_FMT:numeric.canonicalBindings.formatter,CB_WORK:numeric.canonicalBindings.work,CB_QTY:numeric.canonicalBindings.quantity,CB_LOAD:arithmetic.canonicalBindings.loader,CB_CORE:arithmetic.canonicalBindings.core,CB_DIV:arithmetic.canonicalBindings.division,CB_OV:arithmetic.canonicalBindings.overflow,CB_FLOOR:floor.canonicalBindings.floor,CB_CMP:logic.canonicalBindings.cmp,CB_I16:logic.canonicalBindings.i16,CB_LOG:logic.canonicalBindings.log,CB_LWORK:logic.canonicalBindings.work};
+const cb={CB_WIDE:numeric.canonicalBindings.wide,CB_FMT:numeric.canonicalBindings.formatter,CB_WORK:numeric.canonicalBindings.work,CB_QTY:numeric.canonicalBindings.quantity,CB_LOAD:arithmetic.canonicalBindings.loader,CB_CORE:arithmetic.canonicalBindings.core,CB_DIV:arithmetic.canonicalBindings.division,CB_OV:arithmetic.canonicalBindings.overflow,CB_FLOOR:floor.canonicalBindings.floor,CB_CMP:logic.canonicalBindings.cmp,CB_I16:logic.canonicalBindings.i16,CB_LOG:logic.canonicalBindings.log,CB_LWORK:logic.canonicalBindings.work,CB_FOR:logic.canonicalBindings.for,CB_BIN:arithmetic.canonicalBindings.binary};
 assert.equal(logic.canonicalBindings.loader,arithmetic.canonicalBindings.loader);assert.equal(logic.canonicalBindings.quantity,numeric.canonicalBindings.quantity);assert.equal(logic.canonicalBindings.floor,floor.canonicalBindings.floor);
 assert.equal(arithmetic.canonicalBindings.work,numeric.canonicalBindings.work);assert.equal(arithmetic.canonicalBindings.quantity,numeric.canonicalBindings.quantity);assert.equal(floor.canonicalBindings.quantity,numeric.canonicalBindings.quantity);
 for(const [n,v] of Object.entries(cb))text+=`${n} EQU ${hex(v)}\n`;

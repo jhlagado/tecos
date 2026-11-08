@@ -93,7 +93,7 @@ NERRTXT:  DW    0
 NERRADR:  DW    0
 NERRLEN:  DB    0
 NWDELTA:  DS    2
-NDELTAS:  DS    8
+NDELTAS:  DS    12
 CVITER:   DW    0
 CVPACK:   DS    8
 TARGCELL: DW    0
@@ -140,6 +140,8 @@ RTENTW:   DW    0
 APPXIT:   DW    0
 ONCONT:   DW    0
 XPAKIND:  DB    0
+NOUTFOR:  DW    0
+FORCELL:  DW    0
 NBASE:    DW    0
 NEND:     DW    0
 NNEW:     DW    0

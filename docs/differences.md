@@ -11,7 +11,9 @@ An error that does not depend on run-time data is reported by the compiler
 as `?NAME ERROR IN n`, and no program is produced:
 
 - SYNTAX, for any malformed statement or expression;
-- UNDEF'D STATEMENT, for a `GOTO` or `GOSUB` to a line that does not exist;
+- UNDEF'D STATEMENT, for a `GOTO`, `GOSUB`, `IF…THEN` or `ON` target line
+  that does not exist. Every `ON` entry is checked, not only the one
+  selected, and an empty entry means line 0, as it does for `GOTO`;
 - TYPE MISMATCH, between a string and a numeric operand or target;
 - OVERFLOW, for a numeric literal too large for f32.
 

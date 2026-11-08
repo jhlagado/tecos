@@ -98,18 +98,28 @@ MLCMP:
 MLLOGIC:
   ld a,(MODMATH)
   and 96         ; any 16-bit conversion
-  jr z,MLSLOTS
+  jr z,MLFOR
   ld (NOUTI16),hl
   ld de,I6_LEN
   call MADD      ; checked layout extent
   ld a,(MODMATH)
   and 32         ; AND, OR or NOT used?
-  jr z,MLSLOTS   ; plain conversions
+  jr z,MLFOR     ; plain conversions
   ld (NOUTLOG),hl
   ld de,LG_LEN
   call MADD      ; checked layout extent
   ld (NOUTLW),hl
   ld de,4        ; Boolean work
+  call MADD      ; checked layout extent
+
+; FOR and NEXT frames follow.
+
+MLFOR:
+  ld a,(MODMATH)
+  and 128        ; FOR used?
+  jr z,MLSLOTS
+  ld (NOUTFOR),hl
+  ld de,FR_LEN
   call MADD      ; checked layout extent
 
 MLSLOTS:
@@ -330,7 +340,7 @@ MPCMP:
 MPLOGIC:
   ld a,(MODMATH)
   and 96         ; any 16-bit conversion
-  jr z,MPZERO
+  jr z,MPFOR
   call MDI16     ; conversion delta
   ld (NDELTAS),hl
   ld hl,(NOUTFLO)
@@ -344,7 +354,7 @@ MPLOGIC:
   call LIBCOPY
   ld a,(MODMATH)
   and 32         ; AND, OR or NOT used?
-  jr z,MPZERO    ; conversions only
+  jr z,MPFOR     ; conversions only
   ld hl,(NOUTLOG)
   ld de,CB_LOG
   call MDIFF     ; logic self delta
@@ -362,6 +372,38 @@ MPLOGIC:
   call LIBCOPY
   ld bc,4        ; zeroed Boolean work
   call NMZERO
+
+; The FOR module's classes: itself, the
+; console, transfer and control
+; templates, binary arithmetic and the
+; comparison helper.
+
+MPFOR:
+  ld a,(MODMATH)
+  and 128        ; FOR used?
+  jr z,MPZERO
+  ld hl,(NOUTFOR)
+  ld de,CB_FOR
+  call MDIFF     ; FOR self delta
+  ld (NDELTAS),hl
+
+; Templates use their module deltas.
+
+  ld hl,RTDELTA  ; console, transfer and
+  ld de,NDELTAS+2
+  ld bc,6        ; control, in order
+  ldir
+  ld hl,(NOUTBIN)
+  ld de,CB_BIN
+  call MDIFF     ; binary class delta
+  ld (NDELTAS+8),hl
+  ld hl,(NOUTCMP)
+  ld de,CB_CMP
+  call MDIFF     ; comparison delta
+  ld (NDELTAS+10),hl
+  ld hl,RL_FR    ; FOR module
+  ld iy,NDELTAS  ; six classes
+  call LIBCOPY
 
 MPZERO:
   call MSLOTLEN

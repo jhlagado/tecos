@@ -294,7 +294,26 @@ run({id:'control-on-gosub-select',source:'10 A=1\n20 ON A GOSUB 100,200:PRINT "B
 run({id:'control-on-gosub-fall',source:'10 ON 3 GOSUB 100:PRINT "FELL"\n20 END\n100 PRINT "BAD":RETURN\n',expected:'FELL\r\n'});
 run({id:'control-on-undefined',source:'10 ON 1 GOTO 30,99\n30 END\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
 run({id:'control-on-missing-keyword',source:'10 ON 1 PRINT\n',compileError:'?SYNTAX ERROR IN 10'});
-run({id:'control-on-bad-list',source:'10 ON 1 GOTO 30,,40\n30 END\n40 END\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'control-on-empty-entry',source:'0 X=X+1:IF X=2 THEN PRINT "Z":END\n10 ON 2 GOTO 30,,40\n30 END\n40 END\n',expected:'Z\r\n'});
+run({id:'control-on-empty-undef',source:'10 ON 1 GOTO 30,,40\n30 END\n40 END\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
+run({id:'for-once',source:'10 FOR I=2 TO 1:PRINT I:NEXT\n',expected:' 2 \r\n'});
+run({id:'for-final-value',source:'10 FOR I=1 TO 2:NEXT I:PRINT I\n',expected:' 3 \r\n'});
+run({id:'for-count',source:'10 FOR I=1 TO 3\n20 PRINT I;\n30 NEXT\n',expected:' 1  2  3 '});
+run({id:'for-step-down',source:'10 FOR I=3 TO 1 STEP -1:PRINT I;:NEXT\n',expected:' 3  2  1 '});
+run({id:'for-step-half',source:'10 FOR I=0 TO 1 STEP .5:PRINT I;:NEXT\n',expected:' 0  .5  1 '});
+run({id:'for-step-zero',source:'10 FOR I=1 TO 1 STEP 0:PRINT I;:NEXT\n',expected:' 1 '});
+run({id:'for-nested',source:'10 FOR I=1 TO 2:FOR J=1 TO 2:PRINT I*10+J;:NEXT J,I\n',expected:' 11  12  21  22 '});
+run({id:'for-nested-bare',source:'10 FOR I=1 TO 2\n20 FOR J=1 TO 2\n30 PRINT J;\n40 NEXT\n50 NEXT\n',expected:' 1  2  1  2 '});
+run({id:'for-reenter',source:'10 FOR I=1 TO 2:FOR J=1 TO 2:NEXT:FOR J=5 TO 6:PRINT J;:NEXT:NEXT\n',expected:' 5  6  5  6 '});
+run({id:'for-next-outer',source:'10 FOR I=1 TO 2:FOR J=1 TO 9:NEXT I:PRINT J\n',expected:' 1 \r\n'});
+run({id:'for-without',source:'10 NEXT\n',expected:'?NEXT WITHOUT FOR ERROR IN 10\r\n',runtimeError:true});
+run({id:'for-without-var',source:'10 FOR I=1 TO 2:NEXT J\n',expected:'?NEXT WITHOUT FOR ERROR IN 10\r\n',runtimeError:true});
+run({id:'for-gosub-scope',source:'10 FOR I=1 TO 2:GOSUB 30:NEXT:END\n30 NEXT\n',expected:'?NEXT WITHOUT FOR ERROR IN 30\r\n',runtimeError:true});
+run({id:'for-integer',source:'10 FOR I%=1 TO 2\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'for-string',source:'10 FOR A$=1 TO 2\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
+run({id:'for-no-to',source:'10 FOR I=1\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'for-if-exit',source:'10 FOR I=1 TO 9:IF I=3 THEN 30\n20 NEXT\n30 PRINT I\n',expected:' 3 \r\n'});
+
 run({id:'control-forward',source:'10 GOTO30\n20 PRINT "BAD"\n30 PRINT "FORWARD"\n',expected:'FORWARD\r\n',selectedRuntime:POSTFIX.transfer});
 run({id:'control-backward',source:'10 GOTO30\n20 PRINT "BACK":END\n30 GOTO20\n',expected:'BACK\r\n'});
 run({id:'control-go-to',source:'10 GO TO20\n20 PRINT "SPACED"\n',expected:'SPACED\r\n'});

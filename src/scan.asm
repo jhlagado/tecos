@@ -116,6 +116,10 @@ STKEY:
   jp z,TRYGOTO
   cp $8B         ; IF
   jp z,TRYIF
+  cp $81         ; FOR
+  jp z,TRYFOR
+  cp $82         ; NEXT
+  jp z,TRYNEXT
   cp $91         ; ON
   jp z,TRYON
   cp $8D         ; GOSUB

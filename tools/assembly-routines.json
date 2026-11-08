@@ -402,5 +402,18 @@
     "ONCOUNT",
     "ONNEXT",
     "ONDEST"
+  ],
+  "src/forloop.asm": [
+    "TRYFOR",
+    "TRYNEXT",
+    "NXEMIT",
+    "FXPR"
+  ],
+  "src/runtime/fornext.asm": [
+    "FORLIM",
+    "FORPUSH",
+    "FORNEXT",
+    "FNCMP",
+    "FFIND"
   ]
 }

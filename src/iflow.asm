@@ -258,19 +258,23 @@ ONCSKIP:
 
 ; Read the line number at HL and return
 ; DE, the address of its code, with HL
-; after the digits. A malformed number
-; is SYNTAX and, in pass2, a missing
-; line UNDEF'D STATEMENT. Main registers
-; change.
+; after the digits. Missing digits mean
+; line 0, as for GOTO. A malformed
+; number is SYNTAX and, in pass2, a
+; missing line UNDEF'D STATEMENT. Main
+; registers change.
 
 ONDEST:
   call SPACES
-  cp '0'         ; digits required
-  jp c,SYNERR
+  ld de,0        ; no digits: line 0
+  cp '0'
+  jr c,ONDLOOK
   cp '9'+1
-  jp nc,SYNERR
+  jr nc,ONDLOOK
   call EDLINE    ; DE = line number
   jp c,SYNERR    ; 64000 or more
+
+ONDLOOK:
   push hl        ; after the digits
   call LLOOKUP   ; HL = its code
   jr nc,ONDFOUND

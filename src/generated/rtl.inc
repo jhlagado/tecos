@@ -3,10 +3,10 @@
 ; runtime sources, not these lines.
 
 ; Library SHA256:
-; 0edcb45d395e84350b826ad7b21366a6
-; 5f83d62f79aea6b1da51e5d843c58976
+; 3833d1118776591b392d4401a9dd5d50
+; f86f322ca42f5541b0c48e8a9400875c
 
-RL_ID     EQU   $39CE
+RL_ID     EQU   $4C2
 
 RT_APP EQU $259
 RT_PRINT EQU $105
@@ -29,6 +29,10 @@ CT_RET EQU $391
 CT_APP EQU $49D
 CTLEN EQU $18D
 CT_NEXT EQU $464
+FR_LEN EQU $1AC
+FR_LIM EQU $0
+FR_PSH EQU $9
+FR_NXT EQU $8E
 CM_LEN EQU $72
 I6_LEN EQU $8A
 LG_LEN EQU $4E
@@ -52,6 +56,8 @@ CB_CMP EQU $2000
 CB_I16 EQU $2400
 CB_LOG EQU $2800
 CB_LWORK EQU $6100
+CB_FOR EQU $2C00
+CB_BIN EQU $1400
 
 ; Each module: library offset, bytes plus
 ; fixups, then bytes alone.
@@ -80,3 +86,5 @@ RL_I6:
   DW $C72,$93,$8A
 RL_LG:
   DW $D05,$5C,$4E
+RL_FR:
+  DW $D61,$1E7,$1AC
