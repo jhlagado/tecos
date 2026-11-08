@@ -1,7 +1,9 @@
 # First native compiler size account
 
-Current native expression compiler: **14,720 file / 14,482 logical bytes**.
-The current partition and native measurements are in [native INT](native-int.md).
+Current native expression compiler: **14,720 file / 14,492 logical bytes**,
+SHA256 `0ca4ad28cf123790502552b0073e551908dbeb26afcded465a08c82bb22eabf5`.
+The BZD-15 temporary-name fix added 10 instruction bytes to the INT
+compiler whose partition and native measurements are in [native INT](native-int.md).
 Older tables below retain their historical baseline scope.
 The opening table below is the pre-numeric baseline; the numeric increment and
 complete current partition are recorded at the end and in native-numeric.md.
