@@ -8,7 +8,8 @@
 ; arrays and selected timer identities.
 ; Inventory only in pass1; later lookup
 ; must find the frozen key. Return DE
-; cell address (zero until pass2 binds).
+; cell address (zero until pass1 binds
+; it after the runtime).
 ; Other main registers/flags change.
 ; Owned packet is compiler scratch.
 
@@ -70,8 +71,8 @@ VFOUND:
   ret
 
 ; Append zeroed static scalar cells.
-; Pass2 binds each address; pass3 checks
-; it. Pass1 only counts. Records are
+; Pass1 binds each address; pass2 checks
+; it. Records are
 ; frozen now, so their sorted pointers
 ; remain stable. Main registers change;
 ; EMIT owns checked output publication.
@@ -100,9 +101,7 @@ VCLOOP:
   ld de,4        ; cell address field
   add hl,de      ; address payload field
   ld a,(PASS)    ; current compiler scan
-  cp 1
-  jr z,VCZERO
-  cp 2           ; bind before emission
+  cp 1           ; bind before emission
   jr nz,VCCHECK
   ld de,(POS)    ; bind next image byte
   ld (hl),e      ; store cell low byte

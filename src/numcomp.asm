@@ -2,36 +2,20 @@
 ; selected expression/display prefixes.
 ; General typed expressions stay open.
 
-; Bind selected output addresses before
-; emitting each prefix. Control keeps
-; its fixed template and enters through
-; a three-byte app trampoline. No input;
-; main regs/flags scratch, no IO.
+; Bind the selected numeric groups'
+; output addresses from HL, the POS
+; where they will be emitted after the
+; other runtime modules. Main regs and
+; flags scratch, no IO.
 
 NLAYOUT:
+  push hl        ; caller's layout POS
   ld a,(MODNUM)  ; display dependency
   ld b,a
-
-; expression dependency
-
-; selected numeric groups
-
   ld a,(MODMATH)
   or b           ; merged dependency
-                 ; flags
+  pop hl
   ret z
-  ld hl,GOAPP    ; shared diagnostic
-                 ; core
-
-; selected control group
-
-  ld a,(MODCTRL)
-  or a
-  jr z,NLBASE
-
-; preserve control entry
-
-  ld hl,CT_APP+3
 
 NLBASE:
   ld (NOUTERR),hl
@@ -70,17 +54,6 @@ NUMPREF:
   or b           ; merged dependency
                  ; flags
   ret z
-
-; selected control group
-
-  ld a,(MODCTRL)
-  or a
-  jr z,NPERROR
-  ld a,$C3       ; control app
-                 ; trampoline
-  call EMIT
-  ld de,(NOUTAPP)
-  call WORDOUT
 
 NPERROR:
   ld hl,NIQMSG   ; live source-line hook
@@ -338,7 +311,7 @@ NGENDISP:
 ; standalone console
 
   ld de,RT_PRINT
-  call WORDOUT   ; fixed two-byte
+  call RTWORD    ; fixed two-byte
                  ; operand
   ld a,$36       ; LD (HL),space
   call EMIT
@@ -355,7 +328,7 @@ NGENDISP:
 ; standalone console
 
   ld de,RT_PRINT
-  jp WORDOUT
+  jp RTWORD
 
 ; Emit sixteen display bytes, a three
 ; byte skip and four-byte f32 constant.
@@ -445,8 +418,15 @@ NGENHED:
   ld a,(NERRCOD)
   call EMIT
   ld de,(NERRLIN)
-  call WORDOUT   ; fixed two-byte
-                 ; operand
+  cp $2A         ; context or line
+  jr nz,NHLINE
+  call RTWORD    ; console context
+  jr NHNEXT
+
+NHLINE:
+  call WORDOUT   ; immediate line
+
+NHNEXT:
   ld a,$11       ; LD DE,error text
   call EMIT
   ld de,(NERRADR)
@@ -459,7 +439,7 @@ NGENHED:
   ld a,$C3       ; JP terminal error
   call EMIT
   ld de,GORAIS   ; terminal error helper
-  call WORDOUT   ; fixed two-byte
+  call GOWORD    ; fixed two-byte
                  ; operand
   ld hl,(NERRTXT)
   ld a,(NERRLEN)

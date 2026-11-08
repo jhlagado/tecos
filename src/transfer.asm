@@ -114,7 +114,7 @@ GENXFER:
   ld a,$CD       ; CALL frame push
   call EMIT
   ld de,CT_PUSH
-  call WORDOUT
+  call CTWORD
 
 XFERJUMP:
   ld a,$21       ; LD HL,fault line
@@ -128,7 +128,7 @@ XFERJUMP:
   ld a,$C3       ; tail JP, no CPU frame
   call EMIT
   ld de,GOTOADDR
-  call WORDOUT
+  call GOWORD
   pop hl         ; original source tail
   ld a,(GSFLAG)  ; transfer form
   or a           ; GOTO discards tail
@@ -166,7 +166,7 @@ RETGOOD:
   ld a,$CD       ; CALL RETURN helper
   call EMIT
   ld de,CT_RET
-  call WORDOUT
+  call CTWORD
   ld a,$E9       ; JP continuation
   call EMIT
   jp NEXTSTMT

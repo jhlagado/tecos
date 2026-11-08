@@ -1,9 +1,12 @@
 # First native compiler size account
 
-Current native compiler: **13,824 file / 13,639 logical bytes**,
-SHA256 `7b00a2b04714a32f704260684bc8b0d28b9de516342b0242f1fd8ef28cd41205`.
-BZ4a removed source normalisation, which saved 896 file bytes. Earlier
-partitions below describe the compilers they name.
+Current native compiler: **14,080 file / 13,824 logical bytes**,
+SHA256 `082148cca5c9ca64d33530a852aff8f2aed4667c914dcd45e0ac703fcfa82cb0`.
+BZ4a removed source normalisation, saving 896 file bytes. BZ4b made the
+compiler two-pass and the output postfix (BZ-25), adding 104 bytes of
+template relocation tables and the runtime emitter. Those tables and the
+templates leave the compiler in BZ4c. Earlier partitions below describe
+the compilers they name.
 
 The tested native slice has7680file bytes:7632logical allocation,34development symbol-receipt bytes and14record-padding bytes. Native TAS builds the compiler twice identically. This is a measured small PRINT/scalar-string LET/END/GOTO/GOSUB/RETURN compiler,not a prediction for the finished product.
 

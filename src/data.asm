@@ -122,6 +122,9 @@ LITPTR:   DW    0
 FOOTADDR: DW    0
 IMGEND:   DW    0
 NPHASE:   DB    0
+RTDELTA:  DW    0
+GODELTA:  DW    0
+CTDELTA:  DW    0
 NBASE:    DW    0
 NEND:     DW    0
 NNEW:     DW    0

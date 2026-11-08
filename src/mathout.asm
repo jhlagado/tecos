@@ -301,7 +301,20 @@ MPFLOOR:
 MPZERO:
   call MSLOTLEN
   call NMZERO    ; owned tagged slots
-  jp XPEMPTY     ; empty root frontier
+  call XPEMPTY   ; empty root frontier
+
+; The entry runs this initialisation
+; first, then control's boot if it is
+; selected, then the application.
+
+  ld a,$C3       ; JP next startup step
+  call EMIT
+  ld a,(MODCTRL)
+  or a
+  ld de,$0103    ; application entry
+  jp z,WORDOUT
+  ld de,CT_BOOT  ; control boot
+  jp CTWORD
 
 ; Return loader binding delta in HL.
 ; Main DE/flags change; no allocation.

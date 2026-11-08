@@ -5,94 +5,160 @@
 ; instead of retaining an application
 ; image or forward-fixup list.
 
-; Emit the console core and the optional
-; transfer module selected during pass1.
-; Patch footer and app-entry words in
-; RTDATA from stable layout state. No
-; arguments; changes AF/BC/DE/HL and the
-; two template words. Each count is u16.
-; No separately installed runtime file
-; is read or required by the output.
+; Begin the image with a JP to the
+; runtime startup, which the runtime
+; follows by entering the application
+; at 0103h. The target is the console
+; START after the application, known in
+; pass2 from pass1's layout. Changes AF;
+; other main registers survive.
 
-PREFIX:
-  call NLAYOUT   ; selected numeric
-                 ; layout
+STARTJP:
+  ld a,$C3       ; JP startup
+  call EMIT
+  ld de,RTSTART  ; console template
+  jp RTWORD      ; relocated target
 
-; footer from size scan
+; Append the selected runtime after the
+; application (BZ-25). The console's
+; offset 3 lands at POS so its leading
+; JP is not copied; transfer, control
+; and the numeric groups follow. Each
+; template is relocated as it streams.
+; Numeric code needs transfer and
+; control needs transfer, so those are
+; selected first. Pass1 binds the
+; deltas and pass2 reuses them. No
+; arguments; main and index registers
+; change.
 
-  ld hl,(FOOTADDR)
-
-  ld (RTDATA+RTPTR),hl
-
-; console-only app entry
-
-  ld hl,RT_APP
-  ld a,(MODGO)
-
-; optional transfer code
-
-  or a
-  jr z,ENTRYSET
-  ld hl,GOAPP    ; skip optional module
-
-ENTRYSET:
-  ld a,(MODCTRL)
-  or a           ; arena startup
-  jr z,ENTNUM
-  ld hl,CT_BOOT  ; initialize then enter
-  jr ENTDONE
-
-ENTNUM:
-  ld a,(MODNUM)  ; display or expression
+RUNTIME:
+  ld a,(MODNUM)  ; display dependency
   ld b,a
   ld a,(MODMATH)
-  or b           ; any numeric prefix
-  jr z,ENTDONE
+  or b           ; any numeric output
+  ld b,a         ; merged numeric
+  ld a,(MODCTRL)
+  or b           ; any transfer user
+  jr z,RTCON
+  ld a,1         ; transfer is needed
+  ld (MODGO),a
+
+RTCON:
+  ld hl,(POS)    ; console offset 3
+  ld de,$0103    ; template offset 3
+  or a
+  sbc hl,de      ; at the image POS
+  ld (RTDELTA),hl
   ld hl,(NOUTAPP)
+  ld a,(MODMATH)
+  or a           ; arithmetic first
+  jr nz,RTENTRY1
+  ld hl,$0103    ; application entry
+  ld a,(MODCTRL)
+  or a           ; control boots first
+  jr z,RTENTRY1
+  ld hl,(CTDELTA)
+  ld de,CT_BOOT  ; control template
+  add hl,de      ; relocated boot
 
-ENTDONE:
+; The entry word is itself relocated, so
+; store it less the console delta.
+
+RTENTRY1:
+  ld de,(RTDELTA)
+  or a           ; clear borrow
+  sbc hl,de      ; biased entry address
   ld (RTDATA+RTENTRY),hl
-  ld hl,RTDATA   ; console template
-  ld bc,RTLEN    ; 16-bit template count
+  ld hl,(FOOTADDR)
+  ld (RTDATA+RTPTR),hl
 
-PREFLOOP:
-  ld a,(hl)
-  call EMIT      ; same count or write
-  inc hl
-  dec bc         ; all template bytes
-  ld a,b
-  or c           ; length may exceed 255
+; Copy the console after its leading JP.
 
-  jr nz,PREFLOOP
+  ld hl,RTDATA+3
+  ld bc,RTLEN-3  ; console span
+  ld ix,RT_FIX   ; console fixups
+  call RTCOPY
   ld a,(MODGO)
   or a           ; omit unused helper
-  jp z,NUMPREF
+  jr z,RTNUM
+  ld hl,(POS)    ; transfer base
+  ld de,GOTOADDR
+  or a
+  sbc hl,de      ; less its origin
+  ld (GODELTA),hl
   ld hl,GODATA   ; selected module bytes
-  ld bc,GOLEN    ; module already linked
-
-GOLOOP:
-  ld a,(hl)
-  call EMIT      ; identical count/write
-  inc hl
-  dec bc
-  ld a,b
-  or c           ; entire optional image
-  jr nz,GOLOOP
+  ld bc,GOLEN
+  ld ix,GO_FIX   ; transfer fixups
+  call RTCOPY
   ld a,(MODCTRL)
-  or a           ; control uses transfer
-  jp z,NUMPREF
-  ld hl,CTDATA
-  ld bc,CTLEN    ; boot and frame code
+  or a           ; control is optional
+  jr z,RTNUM
+  ld hl,(POS)    ; control base
+  ld de,CT_BOOT  ; control origin
+  or a
+  sbc hl,de      ; less its origin
+  ld (CTDELTA),hl
+  ld hl,CTDATA   ; boot and frame code
+  ld bc,CTLEN
+  ld ix,CT_FIX   ; control fixups
+  call RTCOPY
 
-CTLOOP:
-  ld a,(hl)
-  call EMIT      ; same count and bytes
-  inc hl
-  dec bc
-  ld a,b
-  or c           ; entire module
-  jr nz,CTLOOP
-  jp NUMPREF
+; Control's boot ends with a jump to its
+; own end. Continue to the application.
+
+  ld a,$C3       ; JP application
+  call EMIT
+  ld de,$0103
+  call WORDOUT
+
+RTNUM:
+  ld hl,(POS)    ; numeric groups next
+  call NLAYOUT   ; bind selected layout
+  jp NUMPREF     ; emit those groups
+
+; Stream BC template bytes from HL with
+; fixup table IX against the delta
+; directory. IY survives. Main registers
+; change.
+
+RTCOPY:
+  push iy        ; caller's IY
+  ld iy,RTDELTA  ; console, transfer,
+  call NMSTREAM  ; control deltas
+  pop iy
+  ret
+
+; Write word DE plus one module's delta:
+; RTWORD for console, GOWORD for
+; transfer and CTWORD for control
+; addresses. Registers other than AF
+; survive, as with WORDOUT.
+
+RTWORD:
+  push hl
+  push de        ; caller's word
+  ld hl,(RTDELTA)
+  jr DWORD
+
+GOWORD:
+  push hl
+  push de        ; caller's word
+  ld hl,(GODELTA)
+  jr DWORD
+
+CTWORD:
+  push hl
+  push de        ; caller's word
+  ld hl,(CTDELTA)
+
+DWORD:
+  add hl,de      ; relocated address
+  ex de,hl
+  call WORDOUT   ; two bytes
+  pop de
+  pop hl         ; caller state
+  ret
 
 ; Emit nine bytes recording NUMBER and
 ; STMTID before statement effects.
@@ -117,7 +183,7 @@ GENCTX:
   ld a,$CD       ; CALL source recorder
   call EMIT
   ld de,RT_SRC
-  call WORDOUT
+  call RTWORD
   pop hl         ; resume token dispatch
   pop af         ; original token flags
   ret
@@ -148,7 +214,7 @@ GENLIT:
   call EMIT
 
   ld de,RT_PRINT
-  call WORDOUT
+  call RTWORD
   ld a,$C3       ; JP past inline data
   call EMIT
   ld hl,(POS)    ; JP lacks 2 bytes
@@ -202,10 +268,11 @@ WORDOUT:
 ; compiler.
 
 ENDIMAGE:
-  ld a,$C3       ; skip footer on exit
+  ld a,$C3       ; end before runtime
   call EMIT
   ld de,RT_EXIT
-  call WORDOUT
+  call RTWORD
+  call RUNTIME   ; selected modules
   call VCELLS    ; append scalar cells
   ld hl,(POS)    ; next output address
 
@@ -243,27 +310,10 @@ MAGOUT:
   ld de,768
   call WORDOUT   ; dynamic stack minimum
   ld de,RTSTART
-  jp WORDOUT     ; startup identity word
+  jp RTWORD      ; startup identity word
 
-; Store byte A in the canonical source
-; without changing code POS. Preserve
-; main registers and flags; BDOS may
-; change index/alternate registers. The
-; caller owns OUTFCB. IO failures do not
-; return. Share the exact record writer
-; used for emitted machine code.
-
-NPUT:
-  push af        ; keep source byte
-  push bc
-  push de
-  push hl        ; preserve line cursor
-
-  ld (OUTCHAR),a
-  jp OUTSTORE    ; no code-size counting
-
-; Count byte A in every scan; only scan
-; 3 stores it in OUTBUF and writes full
+; Count byte A in every pass; only pass
+; 2 stores it in OUTBUF and writes full
 ; records. Preserve AF, BC, DE and HL on
 ; normal return. BDOS may change other
 ; registers. POS wrap or I/O failure
@@ -286,8 +336,8 @@ EMIT:
   ld a,h
   or l           ; 16-bit output wrap
   jp z,CAPACITY
-  ld a,(PASS)    ; scan 3 alone writes
-  cp 3           ; scan 3 writes bytes
+  ld a,(PASS)    ; pass2 alone writes
+  cp 2           ; pass2 writes bytes
   jr nz,EMITRET
 
 OUTSTORE:

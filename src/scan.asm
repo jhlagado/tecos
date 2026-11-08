@@ -148,7 +148,7 @@ GENSTOP:
   ld a,$C3       ; absolute runtime exit
   call EMIT
   ld de,RT_EXIT  ; shared termination
-  call WORDOUT
+  call RTWORD
   jr NEXTSTMT
 
 ; Compile a PRINT list with HL after its

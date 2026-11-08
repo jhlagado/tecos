@@ -589,4 +589,4 @@ XPTOPCD:
                  ; (context.evalTop),HL
   call EMIT
   ld de,RT_CTX+8
-  jp WORDOUT
+  jp RTWORD

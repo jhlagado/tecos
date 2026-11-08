@@ -4,8 +4,8 @@
 ; from the compiler's end, and SLIMIT
 ; follows the table's low end, so the
 ; two meet with one collision check.
-; Pass1 appends keys in source order,
-; pass2 binds addresses and pass3
+; Pass1 appends keys and their final
+; addresses in source order and pass2
 ; checks them.
 
 ; Start an empty line table under the
@@ -29,9 +29,10 @@ STINIT:
 
 ; Note NUMBER at POS for the current
 ; PASS. Keys arrive strictly ascending.
-; Pass1 appends the key below the table
-; with an unbound address, pass2 sets
-; the address and pass3 checks it.
+; Pass1 appends the key and address
+; below the table, since application
+; addresses are final from 0103h; pass2
+; checks them.
 ; Main registers change; the caller
 ; saves its source cursor. A full arena
 ; or a changed layout does not return.
@@ -56,10 +57,10 @@ LNOTE:
   inc hl
   ld (hl),d      ; key high byte
   inc hl
-  xor a          ; address not bound
-  ld (hl),a
+  ld de,(POS)    ; final code address
+  ld (hl),e
   inc hl
-  ld (hl),a      ; bound in pass2
+  ld (hl),d
   ld hl,(NNEW)   ; checked new end
   ld (NEND),hl   ; publish the entry
   ld (LCURSOR),hl
@@ -69,9 +70,9 @@ LNOTE:
   ld (SLIMIT),hl
   ret
 
-; Later passes step down one entry per
-; numbered line and require the same
-; key in the same place.
+; Pass2 steps down one entry per
+; numbered line and requires the same
+; key at the same address.
 
 LBOUND:
   ld hl,(LCURSOR)
@@ -96,15 +97,6 @@ LBOUND:
   pop hl
   jp nz,CHANGED  ; reject altered input
   ld de,(POS)    ; absolute code address
-  ld a,(PASS)    ; bind or check
-  cp 2           ; only sizing binds
-  jr nz,LCHECK
-  ld (hl),e      ; bind the address
-  inc hl
-  ld (hl),d
-  ret
-
-LCHECK:
   ld a,(hl)
   cp e           ; low address agrees
   jp nz,CHANGED  ; reject altered layout
@@ -116,10 +108,9 @@ LCHECK:
 
 ; Look up line DE. Return HL address and
 ; carry clear if found, or HL zero and
-; carry set if absent. During pass1 and
-; for a forward entry in pass2 a found
-; address may still be zero; only pass3
-; consumes completed addresses. Entries
+; carry set if absent. In pass1 a
+; forward line is not yet in the table;
+; pass2 sees every line. Entries
 ; descend in memory as keys ascend.
 ; Changes AF, BC, DE and HL. No BDOS.
 

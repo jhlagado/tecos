@@ -186,7 +186,7 @@ VPRINT:
 ; counted console helper
 
   ld de,RT_PRINT
-  call WORDOUT
+  call RTWORD
   jp PRINTEND
 
 ; Copy SRCCELL descriptor to TARGCELL.

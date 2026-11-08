@@ -1,24 +1,26 @@
-; The native compiler's entry and three
-; source scans. One parser counts before
-; the final scan writes. Only a closed,
-; rechecked temporary becomes the final
-; COM. The generated runtime is embedded
-; data before START. The remaining
-; includes retain their link order.
+; The native compiler's entry and two
+; source passes. One parser counts and
+; binds addresses in pass1 and writes in
+; pass2. Only a closed, rechecked
+; temporary becomes the final COM. The
+; runtime templates are embedded data
+; before START, copied after the
+; application in generated programs.
 
   ORG $0100
   jp START
 %include "RT.INC"
 %include "GOTO.INC"
 %include "CONTROL.INC"
+%include "RTFIX.INC"
 %include "NUMBODY.ASM"
 
 ; Start the native compiler from the
 ; CP/M command tail. Check that its
 ; image fits below (0006h), then use its
 ; private stack. Parse one source name
-; and run the same parser three times.
-; Scans 1 and 2 count; scan 3 writes the
+; and run the same parser twice. Pass1
+; counts and binds; pass2 writes the
 ; owned temporary. Nothing returns to
 ; the loader: FINISH restores DMA and
 ; warm boots. Main registers and flags
@@ -42,10 +44,10 @@ START:
   ld (MODMATH),a
   ld (XPMAXALL),a
   ld a,1         ; discover line keys
-  ld (PASS),a    ; scan 3 alone writes
+  ld (PASS),a    ; pass2 alone writes
 
 ; Reset per-scan text and layout state.
-; Output ownership survives into scan 3.
+; Output ownership survives into pass2.
 
 PASSLOOP:
   call LRESET    ; same canonical keys
@@ -60,21 +62,23 @@ PASSLOOP:
   ld hl,$0100    ; fixed COM load origin
   ld (POS),hl    ; next output address
   call OPENSRC   ; fresh extent state
-  call PREFIX    ; same prefix each scan
+  call STARTJP   ; JP to runtime start
   call SCAN      ; one parser for all
   call LCLOSE    ; no missing table tail
-  call ENDIMAGE  ; exit and footer count
+  call ENDIMAGE  ; runtime and footer
   call CLOSESRC  ; close must succeed
-  ld a,(PASS)    ; scan 3 alone writes
-  cp 1           ; scan 1 is baseline
+  ld a,(PASS)
+  cp 1           ; pass1 is baseline
   jr nz,CHECKIT
   ld hl,(HASH)   ; CRC of consumed text
   ld (HASH1),hl
+  ld hl,(POS)
+  ld (SIZE1),hl  ; emission must agree
   jr NEXTPASS
 
-; Later scans match the first CRC. Pass2
-; binds addresses and size; pass3 checks
-; that layout before publication.
+; Pass2 must read the same text and
+; reach the same image size before the
+; temporary is published.
 
 CHECKIT:
   ld hl,(HASH)   ; CRC of consumed text
@@ -82,35 +86,21 @@ CHECKIT:
   or a
   sbc hl,de      ; same text CRC
   jp nz,CHANGED  ; reject source changes
-  ld a,(PASS)
-
-; sizing binds addresses
-
-  cp 2
-  jr nz,SIZECHK
-  ld hl,(POS)
-  ld (SIZE1),hl  ; emission must agree
-  jr NEXTPASS
-
-SIZECHK:
   ld hl,(POS)    ; next output address
   ld de,(SIZE1)
   or a
   sbc hl,de      ; same final image size
   jp nz,CHANGED  ; reject layout changes
 
-; Only the third scan may write; claim
-; its temporary before reading again.
+; Only pass2 may write; claim its
+; temporary before reading again.
 
 NEXTPASS:
-  ld a,(PASS)    ; scan 3 alone writes
-  cp 3           ; last scan owns bytes
+  ld a,(PASS)
+  cp 2           ; last pass owns bytes
   jp z,PUBLISH
-  inc a          ; next layout phase
-  ld (PASS),a    ; scan 3 alone writes
-  cp 3           ; last scan owns bytes
-
-  jr nz,PASSLOOP
+  inc a
+  ld (PASS),a    ; pass2 alone writes
   call MAKETEMP  ; old temps stay intact
   jr PASSLOOP
 %include "COMMAND.ASM"

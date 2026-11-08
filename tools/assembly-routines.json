@@ -21,13 +21,15 @@
     "PRINT"
   ],
   "src/emit.asm": [
-    "PREFIX",
+    "STARTJP",
+    "RUNTIME",
+    "RTCOPY",
+    "RTWORD",
     "GENLIT",
     "WORDOUT",
     "ENDIMAGE",
     "EMIT",
     "FLUSH",
-    "NPUT",
     "GENCTX"
   ],
   "src/files.asm": [
