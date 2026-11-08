@@ -8,10 +8,9 @@
 
 ; Parse numbered lines from the open
 ; source and feed supported statements
-; to EMIT. Return at EOF. This initial
-; slice reads canonical sorted lines
-; and accepts PRINT, END, REM and GOTO;
-; other forms terminate through
+; to EMIT. Return at EOF. Line numbers
+; must ascend in the file; other
+; unsupported forms terminate through
 ; SLICE. Uses line, number and literal
 ; state; changes AF, BC, DE and HL. BDOS
 ; can change other registers.
@@ -40,8 +39,8 @@ NONEMPTY:
   jp c,SLICE
   cp 2           ; blank has no effect
   jp z,SCAN
-  or a           ; deletions removed
-  jp z,CHANGED
+  or a           ; bare line number
+  jp z,SLICE
 
 ; editor numeric key
 
@@ -67,10 +66,10 @@ NONEMPTY:
   ld de,(LASTLINE)
   or a           ; clear compare borrow
   sbc hl,de      ; compare line order
-  jp c,SLICE     ; descending source
+  jp c,ORDERERR  ; descending source
   ld a,h
   or l           ; equal line is invalid
-  jp z,SLICE     ; duplicate source line
+  jp z,ORDERERR  ; duplicate source line
 
 FIRSTLIN:
 

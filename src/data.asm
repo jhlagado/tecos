@@ -19,6 +19,8 @@ IOMSG:    DB    "File I/O failed",13,10,"$"
 CHNGMSG:  DB    "Source changed between scans",13,10,"$"
 CAPMSG:   DB    "Initial slice capacity exceeded",13,10,"$"
 BADMSG:   DB    "Invalid source byte",13,10,"$"
+ORDMSG:   DB    "Line numbers must"
+          DB    " ascend",13,10,"$"
 SLICEMSG: DB    "BZ2 slice: construct not yet implemented",13,10,"$"
 TIMEMSG:  DB    "UNSUPPORTED PLATFORM"
   DB " FEATURE",13,10,"$"
@@ -81,7 +83,6 @@ NERRADR:  DW    0
 NERRLEN:  DB    0
 NWDELTA:  DS    2
 NDELTAS:  DS    8
-VSTART:   DW    0
 CVITER:   DW    0
 CVPACK:   DS    8
 TARGCELL: DW    0
@@ -121,18 +122,9 @@ LITPTR:   DW    0
 FOOTADDR: DW    0
 IMGEND:   DW    0
 NPHASE:   DB    0
-CANOWN:   DB    0
-NREC:     DS    8
-NLOC:     DS    4
-NITER:    DW    0
-NDEST:    DW    0
-NOFFSET:  DB    0
-NLEFT:    DB    0
-NCHLEN:   DB    0
-NCHDEST:  DW    0
-NRAWCRC:  DW    0
-NRAWSIZE: DS    4
-CANFCB:   DS    36
+NBASE:    DW    0
+NEND:     DW    0
+NNEW:     DW    0
 SRCFCB:   DS    36
 FINFCB:   DS    36
 OUTFCB:   DS    36

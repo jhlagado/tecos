@@ -307,3 +307,28 @@ LINEEND:
 
   ld (LINELEN),a
   ret
+
+; Reset the sequential reader's cursors,
+; 32-bit consumed-byte count and CRC.
+; No file is opened here. AF and HL
+; change; BC and DE survive. Caller must
+; reopen SRCFCB before reading.
+
+RESETIN:
+  xor a          ; fresh record cursors
+  ld (EOFLAG),a
+  ld (SRCIDX),a
+
+; no prefetched record
+
+  ld (SRCLEFT),a
+  ld hl,0
+
+  ld (SRCCOUNT),hl
+
+; clear count high word
+
+  ld (SRCCOUNT+2),hl
+  ld hl,$FFFF    ; CRC-16 starting value
+  ld (HASH),hl   ; same CRC each read
+  ret

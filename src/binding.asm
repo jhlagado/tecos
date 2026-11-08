@@ -1,46 +1,7 @@
-; Compiler symbol/line arena binding.
-; Reuse the known retained editor count:
-; four bytes per line first, then sorted
-; eight-byte compiler symbols. Scalar
-; string descriptors emit after code.
-
-; Split the released editor arena into
-; exact line capacity and remaining
-; symbol space. No input; main registers
-; change. Failure ends compilation.
-; All objects stay below actual0006h.
-
-STINIT:
-  ld hl,(NEND)   ; old editor index end
-  ld de,(NBASE)  ; old editor arena base
-  or a           ; clear compare borrow
-  sbc hl,de      ; retained count times8
-  jp c,CHANGED
-  ld a,l         ; test record alignment
-  and 7          ; whole editor records
-  jp nz,CHANGED
-  srl h
-  rr l           ; exact line bytes:4*N
-  ld de,COMEND
-  add hl,de      ; advance within arena
-  jp c,CAPACITY
-
-; retain arena split
-
-  ld (VSTART),hl
-  call LINIT     ; reset index state
-
-; symbol arena base
-
-  ld hl,(VSTART)
-
-; line writes stop before symbols
-
-  ld (NLIMIT),hl
-  ld de,(6)      ; symbol arena limit
-  call SINIT
-  jp c,CAPACITY
-  ret
+; Compiler scalar binding. Symbols live
+; in the arena STINIT sets up in
+; lines.asm. Scalar string descriptors
+; emit after code.
 
 ; Resolve f32/string scalar DE/Akind.
 ; preserving source cursor HL. Reject

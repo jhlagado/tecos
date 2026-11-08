@@ -13,7 +13,8 @@
     "OPENSRC",
     "CLOSESRC",
     "READBYTE",
-    "READLINE"
+    "READLINE",
+    "RESETIN"
   ],
   "src/scan.asm": [
     "SCAN",
@@ -58,17 +59,6 @@
     "SETSRC"
   ],
   "test/programs/probe.asm": [],
-  "src/normal.asm": [
-    "NINIT",
-    "NEDIT",
-    "NDELETE",
-    "NSEEK",
-    "NFULL",
-    "NBAD"
-  ],
-  "test/programs/nindex.asm": [
-    "MAIN"
-  ],
   "src/editor.asm": [
     "EDLINE",
     "EDOVER",
@@ -77,26 +67,12 @@
   "test/programs/edline.asm": [
     "MAIN"
   ],
-  "src/normio.asm": [
-    "NORMAL",
-    "RESETIN",
-    "MAKELOC",
-    "RAWCHECK",
-    "LOADLINE",
-    "DROPCAN",
-    "NVERIFY"
-  ],
   "src/lines.asm": [
-    "LINIT",
+    "STINIT",
     "LNOTE",
     "LLOOKUP",
     "LRESET",
     "LCLOSE"
-  ],
-  "test/programs/ltable.asm": [
-    "MAIN",
-    "CAPACITY",
-    "CHANGED"
   ],
   "src/runtime/goto.asm": [
     "RGOTO",
@@ -163,7 +139,6 @@
     "MAIN"
   ],
   "src/binding.asm": [
-    "STINIT",
     "VCELL",
     "VCELLS"
   ],

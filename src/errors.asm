@@ -88,6 +88,14 @@ SLICE:
 
   jp ERROR       ; incomplete slice
 
+; Reject a line number that does not
+; exceed the one before it. Source is
+; compiled as written, not edited.
+
+ORDERERR:
+  ld de,ORDMSG   ; out-of-order line
+  jp ERROR       ; never returns
+
 ; Refuse selected unsupported timer
 ; identity TI$ even under longer names.
 ; DE changes; ERROR handles owned files
@@ -161,22 +169,12 @@ ERRCLOSE:
 ERRTEMP:
   ld a,(OWNED)
   or a           ; current output owned?
-  jr z,ERRCAN
+  jr z,ERRDONE
 
 ; output recovery name
 
   ld hl,OUTFCB+1
   call REPORTMP  ; exact recovery name
-
-ERRCAN:
-  ld a,(CANOWN)
-  or a           ; canonical temp owned?
-  jr z,ERRDONE
-
-; source recovery name
-
-  ld hl,CANFCB+1
-  call REPORTMP  ; report second owner
 
 ERRDONE:
   ld de,1        ; failure return status

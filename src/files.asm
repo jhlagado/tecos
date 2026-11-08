@@ -92,7 +92,6 @@ PUBLISH:
 ; Cleanup must not close this FCB again.
 
   ld (OUTOPEN),a
-  call DROPCAN   ; release closed source
   call NOFINAL   ; final still absent
   ld hl,OUTFCB
   ld de,RENFCB

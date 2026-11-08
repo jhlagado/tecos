@@ -1,8 +1,6 @@
-; Editor-stream line-header parsing.
-; Only the numbered edit boundary is
-; recognized here. Statement syntax and
-; historical deferred errors belong to
-; the compiler after normalization.
+; Line-header parsing. Only the line
+; number is read here. Statement syntax
+; belongs to the compiler's scan.
 
 ; Parse zero-ended text at HL, at most
 ; 255 bytes in a bounded raw/transient

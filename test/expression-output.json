@@ -1,7 +1,7 @@
 {
   "source": "10 PRINT 1+2*3\n",
   "sourceFileSha256": "e53a954a246f2a33d36e295f0a1a5fc5b725e5dd2ff3dd558c0a24efd556c900",
-  "compilerSha256": "0ca4ad28cf123790502552b0073e551908dbeb26afcded465a08c82bb22eabf5",
+  "compilerSha256": "7b00a2b04714a32f704260684bc8b0d28b9de516342b0242f1fd8ef28cd41205",
   "generatedSha256": "a6b624c46bd1c4ee1314c1f0091b65a94f96510abdfd919ed6fb95e80082f74d",
   "executedSha256": "a6b624c46bd1c4ee1314c1f0091b65a94f96510abdfd919ed6fb95e80082f74d",
   "compilerAbsent": true,

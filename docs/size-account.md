@@ -1,12 +1,9 @@
 # First native compiler size account
 
-Current native expression compiler: **14,720 file / 14,492 logical bytes**,
-SHA256 `0ca4ad28cf123790502552b0073e551908dbeb26afcded465a08c82bb22eabf5`.
-The BZD-15 temporary-name fix added 10 instruction bytes to the INT
-compiler whose partition and native measurements are in [native INT](native-int.md).
-Older tables below retain their historical baseline scope.
-The opening table below is the pre-numeric baseline; the numeric increment and
-complete current partition are recorded at the end and in native-numeric.md.
+Current native compiler: **13,824 file / 13,639 logical bytes**,
+SHA256 `7b00a2b04714a32f704260684bc8b0d28b9de516342b0242f1fd8ef28cd41205`.
+BZ4a removed source normalisation, which saved 896 file bytes. Earlier
+partitions below describe the compilers they name.
 
 The tested native slice has7680file bytes:7632logical allocation,34development symbol-receipt bytes and14record-padding bytes. Native TAS builds the compiler twice identically. This is a measured small PRINT/scalar-string LET/END/GOTO/GOSUB/RETURN compiler,not a prediction for the finished product.
 

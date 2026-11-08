@@ -9,7 +9,7 @@ from examples/HELLO.BAS and remains byte-identical to the prior artifact.
 No host BASIC compiler produced either executable.
 
 Exact supported forms/resources: [native functions](../docs/native-int.md).
-Current compiler: 14,720 file / 14,492 logical bytes.
+Current compiler: 13,824 file / 13,639 logical bytes.
 SHA256, build closure, complete native traces and independent review are in
 Origo P7 evidence/bz2/int-language-* records.
 

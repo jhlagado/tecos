@@ -34,7 +34,6 @@ START:
   call CMDLINE   ; tail before DMA use
   call FINALNAM  ; same drive and stem
   call NOFINAL   ; protect the old COM
-  call NORMAL    ; editor loading phase
   call STINIT    ; line/symbol arenas
   xor a
   ld (MODGO),a   ; runtime dependencies
@@ -120,9 +119,7 @@ NEXTPASS:
 %include "EMIT.ASM"
 %include "FILES.ASM"
 %include "ERRORS.ASM"
-%include "NORMAL.ASM"
 %include "EDITOR.ASM"
-%include "NORMIO.ASM"
 %include "LINES.ASM"
 %include "TRANSFER.ASM"
 %include "NAMES.ASM"
