@@ -1,0 +1,317 @@
+{
+  "kind": "TED_XR02_CONTINUOUS_LEASE_MECHANICS_SOURCE_COMPONENT",
+  "sourceAllocation": "34958905",
+  "module": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/lease.mjs",
+    "bytes": 17663,
+    "sha256": "585a493f3b420c73159ef8487525bdcb32717537f481e19e8ae663cc0312247e",
+    "mode": "0o644"
+  },
+  "imports": [
+    {
+      "path": "/workspace/thorium/tools/qualification/tedxr02/monitor.mjs",
+      "bytes": 17667,
+      "sha256": "9758bd402853e578089f6c877551c5fed45ed835efe493bd5bd13deef7f3be0f",
+      "mode": "0o644"
+    }
+  ],
+  "moduleExports": [
+    "createLease"
+  ],
+  "cliEntrypoint": false,
+  "runtimeAuthority": false,
+  "completeImplementation": false,
+  "subjectExecuted": false,
+  "prepared": false,
+  "fixtureQualified": false,
+  "tokenReleaseImplemented": false,
+  "workerCommandsAuthored": false,
+  "nativeComplete": false,
+  "scope": "mechanical acquire/closed30-48-15/actual return/protected physical memory/borrowed bytes and CPU restoration; stays held pending separate actual card proof and release",
+  "fixedAndBaselineNativeSymbols": [
+    {
+      "name": "CODLIM",
+      "value": 9216
+    },
+    {
+      "name": "STASIZ",
+      "value": 256
+    },
+    {
+      "name": "TEXMIN",
+      "value": 1024
+    },
+    {
+      "name": "TEXTBASE",
+      "value": 13802
+    },
+    {
+      "name": "FCB",
+      "value": 9216
+    },
+    {
+      "name": "TRAFCB",
+      "value": 9252
+    },
+    {
+      "name": "LENGTH",
+      "value": 9416
+    },
+    {
+      "name": "CURSOR",
+      "value": 9418
+    },
+    {
+      "name": "FLAGS",
+      "value": 9426
+    },
+    {
+      "name": "DOCGAPST",
+      "value": 9546
+    },
+    {
+      "name": "DOCGAPEN",
+      "value": 9548
+    },
+    {
+      "name": "TEXLIM",
+      "value": 9551
+    },
+    {
+      "name": "TEXCAP",
+      "value": 9553
+    },
+    {
+      "name": "FLADIR",
+      "value": 1
+    },
+    {
+      "name": "FLAGNEW",
+      "value": 128
+    },
+    {
+      "name": "ENTRY",
+      "value": 8434
+    },
+    {
+      "name": "PRESENT",
+      "value": 4047
+    },
+    {
+      "name": "READBYTE",
+      "value": 8777
+    },
+    {
+      "name": "COMREN",
+      "value": 8692
+    },
+    {
+      "name": "MAINLOOP",
+      "value": 8502
+    },
+    {
+      "name": "ENTMEM",
+      "value": 8466
+    },
+    {
+      "name": "RUN",
+      "value": 8490
+    }
+  ],
+  "symbolMovementPolicy": "dynamic code addresses from actual baseline/candidate raw symbols; fixed storage/constants must match declared exact values; no guessed candidate hash",
+  "referenceSource": {
+    "path": "/workspace/thorium/tools/qualification/tedxr02/source.dat",
+    "bytes": 430355,
+    "sha256": "5274dc04dd2225c301f907567189c53cbe12b575dc08d2a9a06b57a75d984012",
+    "mode": "0o644"
+  },
+  "actualMachineSource": {
+    "archivePath": "machine/host/machine.mjs",
+    "bytes": 24858,
+    "sha256": "04e66b084d6c398a127f4906d403ffe028817fbf0452cb07a8503de8cc9262d8",
+    "mode": "0o644"
+  },
+  "actualRuntimeSource": {
+    "archivePath": "machine/node_modules/@jhlagado/debug80-runtime/dist/z80/runtime.js",
+    "bytes": 10919,
+    "sha256": "e2118827a1bc0aecd677dd3b1898505f8bd7f765668aa69db01b840871116987",
+    "mode": "0o644"
+  },
+  "firmware": {
+    "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-repro/native/tecos.rom",
+    "bytes": 16384,
+    "mode": "0o600",
+    "sha256": "a3dd9ee9763d94efff6b7a93a2cc8f9d7300f04a3e57f5cd0a5f24868f8ed6bb"
+  },
+  "firmwareD8": {
+    "path": "/workspace/origo/studies/p2-thorium/evidence/c5-save-repro/native/tecos.d8.json.gz",
+    "bytes": 164202,
+    "mode": "0o600",
+    "sha256": "d01805d464b9af1057bf3043abfe3a5668a54c2ee04f3de7bde6ff6fabcf916a"
+  },
+  "USERNO": 48779,
+  "oneTokenAcrossServices": [
+    30,
+    48,
+    15
+  ],
+  "acquisitionPredecessor": "actual native COMREN+3 JP MAINLOOP after PRESENT; initial RUN fallthrough excluded",
+  "betweenServicePredecessor": "same previous actual RETWORD return record, never fabricated COMREN",
+  "stackLease": "T=word6, S=T-2; exactly [S-2,S) two bytes; full 256 stack window included in mapped protection; live [S,T) unchanged",
+  "scratchLease": {
+    "start": 9252,
+    "endExclusive": 9288,
+    "bytes": 36
+  },
+  "selectedFcbProtected": [
+    9216,
+    9252
+  ],
+  "mappedProtectedSnapshot": "every mapped byte [256,T), with only scratch36 and synthetic2 allowed during call; full equality after restoration",
+  "physicalWritePolicy": "existing Machine memWrite called exactly once before classification; compare actual main/expand object selected by latch bits8/4 to captured editor bank; retain real other-bank/cache/kernel effects; no whole RAM restore",
+  "realCalls": "page5/actual veneer/BENTRY/native FN/RETWORD and actual PC/SP, real outputs; host setup is labelled synthetic, not a public CALL timing claim",
+  "firstFailure": "retain actual partial endpoint and primary exception; no restore/reset/reacquire/SAVE; subsequent sequence/capture/memory operations refuse and monitor stop attempted",
+  "limits": {
+    "guestWriteRows": 65536,
+    "guestWriteEncodedBytes": 16000000,
+    "additionalPendingOrOverflowWriteRows": 1,
+    "hostWrites": 228,
+    "syntheticCallCycles": 50000000,
+    "wholeGuestCyclesViaMonitor": 150000000,
+    "logicalMachineStepsViaMonitor": 50000000,
+    "completeBdosCallsViaMonitor": 4096,
+    "keysViaMonitor": 512,
+    "committedWritesFutureCardController": 1024
+  },
+  "writeBudgetProspective": true,
+  "unknownFitOrPriceNotInferred": true,
+  "wholeNormalFormula": "O+4*T+8MiB",
+  "wholeMiB": 600,
+  "effectiveHeapMiB": 64,
+  "maximumHeapMiB": 450,
+  "waitSeconds": 0,
+  "timeoutSeconds": 112,
+  "killAfterSeconds": 1,
+  "outerSeconds": 118,
+  "externalSeconds": 120,
+  "integrationPreconditions": [
+    "actual sealed native symbol/COM result and real loaded-COM evidence must precede use",
+    "one monitor before boot; one lease controller; monitor fixtureActive callback must call this controller active()",
+    "all guest work through wrapped Machine.step and no alternate input or hardware hooks",
+    "deadline must be bridged to the same performance.now millisecond domain from original prestart interval",
+    "public namedA Linux positive and baseline6f/raw1021/ledger589/storage240 qualification precede fixture credit",
+    "only closed reviewed worker may drive these libraries; these exports are not an authority boundary"
+  ],
+  "controlsSourceAuthored": false,
+  "controlDeclarations": [
+    {
+      "id": "LSE01",
+      "required": "READBYTE/console6 or pending/front call cannot acquire",
+      "run": false
+    },
+    {
+      "id": "LSE02",
+      "required": "wrong COMREN predecessor, bytes, PC or SP cannot acquire",
+      "run": false
+    },
+    {
+      "id": "LSE03",
+      "required": "wrong T/SP/TEXLIM/TEXCAP/veneer or RUN frame cannot acquire",
+      "run": false
+    },
+    {
+      "id": "LSE04",
+      "required": "delayed DI/EI, nonzero debt, halt, pending NMI or active TMS rejects without clearing state",
+      "run": false
+    },
+    {
+      "id": "LSE05",
+      "required": "USERNO other than zero at acquisition or changed at return/restoration rejects",
+      "run": false
+    },
+    {
+      "id": "LSE06",
+      "required": "new input, interrupt, nonmonotonic clock or Machine memory violation invalidates the token",
+      "run": false
+    },
+    {
+      "id": "LSE07",
+      "required": "wrong actual return PC/SP, service, native function/RETWORD or raw status rejects before restoration",
+      "run": false
+    },
+    {
+      "id": "LSE08",
+      "required": "selected FCB/protected byte/live frame changes reject before restoration",
+      "run": false
+    },
+    {
+      "id": "LSE09",
+      "required": "a transient guest write to the captured editor physical bank rejects even if value is equal; a genuine other-bank cache write remains raw guest evidence",
+      "run": false
+    },
+    {
+      "id": "LSE10",
+      "required": "scratch and two-byte host scope/full write readback/228-write bound reject unsupported writes",
+      "run": false
+    },
+    {
+      "id": "LSE11",
+      "required": "after stage one/two, changed CPU, borrowed byte, call count or true native predecessor rejects without new token or READBYTE",
+      "run": false
+    },
+    {
+      "id": "LSE12",
+      "required": "fresh OPEN input RO must be clear and actual output must match the requested attribute; no invented output",
+      "run": false
+    },
+    {
+      "id": "LSE13",
+      "required": "write trace overflow retains its actual final attempted write and first endpoint, bars subsequent wrapped work, and never restores over the failure",
+      "run": false
+    },
+    {
+      "id": "LSE14",
+      "required": "nonboolean selector, second acquisition or second sequence invocation rejects; no unsupported service is exported",
+      "run": false
+    },
+    {
+      "id": "LSE15",
+      "required": "successful three-service mechanics remains HELD_PENDING_CARD_PROOF with no release or public SAVE method",
+      "run": false
+    }
+  ],
+  "remaining": [
+    "actual committed SD-write ledger and full card replay/directory/allocation/payload/SAFE proof",
+    "writable volume and one-extent directory setup validation before guest mutation",
+    "closed full conjunction/card proof followed by exactly one token release",
+    "later continued edit/protection-clear/new genuine token/reviewed retry episode",
+    "public namedA positive, loaded-COM proof, worker/output/outer/authority/offers and finite controls",
+    "different complete combined source/command review and root separate actual allocations"
+  ],
+  "governingDocuments": [
+    {
+      "path": "/workspace/origo/studies/p3-tec-os/reviews/tedimpl1.md",
+      "bytes": 3819,
+      "sha256": "3d8fafc2057f4e16df93d11844f89a5ab9e36a8f6f0f6361c3ed4ebb8effe743",
+      "mode": "0o600"
+    },
+    {
+      "path": "/workspace/scratch/ted-xr02-implementation-design01.md",
+      "bytes": 30313,
+      "sha256": "bc35f37491a6c11f53e34b42074f1cc2c1f1c37432e51e56a846d96a3de310fd",
+      "mode": "0o600"
+    },
+    {
+      "path": "/workspace/scratch/ted-xr02-implementation-design01-clarification01.md",
+      "bytes": 2765,
+      "sha256": "f9595eeb0997db4e22ee1ea8dc8b9118c6c1516790c191f2414f97ab8e1283ee",
+      "mode": "0o600"
+    },
+    {
+      "path": "/workspace/scratch/ted-xr02-implementation-design01-independent-review.md",
+      "bytes": 22848,
+      "sha256": "a33b54debeca8abf614a312edd67797afc7bfd3b03d3a1975b3949757caa5309",
+      "mode": "0o600"
+    }
+  ]
+}
