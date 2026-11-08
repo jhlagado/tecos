@@ -5,8 +5,8 @@
   "completeImplementation": false,
   "module": {
     "path": "/workspace/thorium/tools/qualification/tedxr02/monitor.mjs",
-    "bytes": 15569,
-    "sha256": "325dfd96e64d2a09fe423e817dcd2af024294c2873e4cdb7a3fcc915d2b2914f",
+    "bytes": 17667,
+    "sha256": "9758bd402853e578089f6c877551c5fed45ed835efe493bd5bd13deef7f3be0f",
     "mode": "0o644"
   },
   "export": "installMonitor",
@@ -189,6 +189,31 @@
       "id": "MON10",
       "required": "catchable observer bookkeeping failure forwards actual ioTick result unchanged before failure classification",
       "run": false
+    },
+    {
+      "id": "MON11",
+      "required": "wrong actual return PC and SP post-processing variants latch the original after-step exception/context; attempted next wrapped step and queue rethrow that same exception with zero further underlying operations",
+      "run": false
+    },
+    {
+      "id": "MON12",
+      "required": "fixture interrupt and halt post-processing variants forward the actual ioTick result before latching; attempted next step/queue cannot execute or enqueue",
+      "run": false
+    },
+    {
+      "id": "MON13",
+      "required": "trace-bound, serialization and catchable bookkeeping variants latch the first context and preserve reservation; attempted next step/queue cannot extend observation",
+      "run": false
+    },
+    {
+      "id": "MON14",
+      "required": "post-enqueue emit failure records forwardReturned true and the already forwarded queue attempt, latches the primary exception, and bars every subsequent underlying step/queue",
+      "run": false
+    },
+    {
+      "id": "MON15",
+      "required": "a secondary failure while capturing first-error context is recorded by field and does not replace the primary exception or first context; later refusal preserves both",
+      "run": false
     }
   ],
   "remaining": [
@@ -208,5 +233,66 @@
   "actualWarmVectorBytesHex": "c392c6",
   "actualWarmVectorTarget": 50834,
   "warmTransferRequiresActualExecutedJPAndUnmodifiedPinnedRamVector": true,
-  "actualMachineSymbolAndCpuHardwareIdentitiesRequired": true
+  "actualMachineSymbolAndCpuHardwareIdentitiesRequired": true,
+  "sourceSuccessor": {
+    "parentPublicationRootReported": "22f8a12",
+    "finding": "MON-R01",
+    "review": "/workspace/scratch/tedxr02-unit4-review.md",
+    "reviewBytes": 15292,
+    "reviewSha256": "54684c7ca233d02f0a036d7077448d20aad63901de9c5883343d853b5a82105f",
+    "parentSourceFreezePreserved": "/workspace/scratch/tedxr02-unit4-correction01/before",
+    "targetedDifferentReviewRequired": true
+  },
+  "firstFailureContract": {
+    "commonBoundary": [
+      "before-step",
+      "original-step",
+      "after-step",
+      "serial-queue",
+      "serial-delivery",
+      "capture",
+      "serial-idle"
+    ],
+    "firstExceptionRethrownIdentically": true,
+    "subsequentStepAndQueueRefuseBeforeUnderlyingOperation": true,
+    "postStepEndpointCapturedAfterActualIoTickForwarding": true,
+    "firstContextImmutableAcrossSubsequentRefusals": true,
+    "actualContextRetained": [
+      "prior",
+      "endpoint",
+      "cpu",
+      "lastStep",
+      "pending",
+      "front",
+      "queued",
+      "queueAttempt",
+      "lastReception",
+      "tickResults",
+      "tickFailedResult",
+      "tickCaptureError",
+      "counters"
+    ],
+    "contextCaptureFailuresSecondary": true,
+    "failureSnapshotCallableWithoutDeadlineRenewal": true,
+    "failureSnapshotCanFailAsSecondaryRawEvidence": true,
+    "restoresStateOrResetsCounter": false
+  },
+  "integrationPreconditions": {
+    "installedMachineAndCpuHardwareObjectsAndSealedSymbolMapRemainUnchanged": true,
+    "allGuestExecutionUsesWrappedMachineStep": true,
+    "noAlternateInputOrPrivateSerialCalls": true,
+    "emitterIsClosedWorkerEvidenceWriter": true,
+    "deadlineDomain": "absolute performance.now() milliseconds; future worker must bridge actual original BOOTTIME interval before installation",
+    "clockBridgeImplemented": false,
+    "USERNOControllerDuty": {
+      "mappedAddress": 48779,
+      "requiredUser": 0,
+      "compareAt": [
+        "lease acquisition",
+        "every safe return",
+        "every restoration"
+      ],
+      "monitorReadsUser": false
+    }
+  }
 }
