@@ -1,6 +1,6 @@
 ; Selective control-runtime startup.
-; Free memory is split as C64 BASIC
-; splits it: control frames take a
+; Free memory is split as Microsoft
+; BASIC splits it: control frames take a
 ; fixed arena after the image, arrays
 ; grow up from its end and strings grow
 ; down from the top, so arrays and

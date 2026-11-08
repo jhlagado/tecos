@@ -29,8 +29,8 @@ FORLIM:
 ; entered once now. An earlier frame for
 ; the same variable above the nearest
 ; GOSUB is discarded with everything
-; above it, as C64 BASIC does. A full
-; arena is OUT OF MEMORY. Main
+; above it, as Microsoft BASIC does. A
+; full arena is OUT OF MEMORY. Main
 ; registers change.
 
 FORPUSH:

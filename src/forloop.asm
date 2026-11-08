@@ -1,7 +1,8 @@
 ; FOR and NEXT. The loop state lives in
-; run-time frames, as in C64 BASIC, so
-; NEXT may appear anywhere and finds its
-; loop by variable when it runs.
+; run-time frames, as in Microsoft
+; BASIC, so NEXT may appear anywhere and
+; finds its loop by variable when it
+; runs.
 
 ; Lower FOR with HL after its token. The
 ; variable must be an unsuffixed f32

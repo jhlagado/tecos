@@ -11,8 +11,8 @@
 
 ; DIM name(subscripts)[,...] with HL
 ; after DIM. A name without brackets is
-; an ordinary scalar, as in C64 BASIC.
-; Main registers change.
+; an ordinary scalar, as in Microsoft
+; BASIC. Main registers change.
 
 TRYDIM:
   call SPACES
@@ -204,9 +204,9 @@ ARQSKIP:
 ; Parser callback at each subscript's
 ; end: the top value must be a number
 ; and is floored to a word in its slot
-; at once, as C64 BASIC does before
-; evaluating the next subscript. Return
-; status A as XPREDUCE does.
+; before the next subscript is
+; evaluated, as Microsoft BASIC does.
+; Return status A as XPREDUCE does.
 
 XPSUBCV:
   push ix        ; callback ABI

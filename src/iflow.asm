@@ -1,7 +1,8 @@
 ; IF...THEN. A false condition skips the
 ; rest of the physical line, including
-; every statement after a colon, as C64
-; BASIC does. There is no ELSE.
+; every statement after a colon, as
+; Microsoft BASIC does. There is no
+; ELSE.
 
 ; Lower IF with HL after its token.
 ; Compile the condition, test its f32

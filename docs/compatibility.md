@@ -1,4 +1,7 @@
-# C64 BASIC V2 compatibility matrix
+# Compatibility matrix
+
+Tokens and behaviour of 8K Microsoft BASIC, version 2, as the reference
+implementation, Commodore BASIC V2, defines them.
 
 Approval candidate; all native cases unexecuted. Exact spellings/order checked against pinned basic/tokens.s. PI at FFh and special identities ST/TI/TI$ are inventoried in language.md. A rejection is a proposed exception requiring user approval. Examples are executable BASIC inputs with contract observations, not oracle-qualified golden results.
 

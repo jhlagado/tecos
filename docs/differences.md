@@ -1,6 +1,7 @@
-# Differences from C64 BASIC V2
+# Differences from the reference BASIC
 
-Baza compiles the C64 BASIC V2 language, and a program's output is judged
+Baza compiles 8K Microsoft BASIC, version 2. Its reference implementation
+is Commodore BASIC V2, a 6502 build of that BASIC, and a program's output is judged
 against the pinned reference interpreter. These are the differences the
 owner has approved, with the Origo P7 decision for each. A difference not
 listed here is a defect.
@@ -42,5 +43,6 @@ exact rules.
 
 ## D4: platform (BZ-4, BZ-14)
 
-Graphics, sound and Commodore device behaviour are not provided. Console
+Graphics, sound and the devices of the machines Microsoft BASIC shipped on
+are not provided. Console
 input and output use TEC-OS services.

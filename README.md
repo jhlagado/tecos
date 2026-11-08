@@ -1,9 +1,19 @@
 # Baza
 
-Baza is a native Z80 compiler for Commodore 64 BASIC V2 programs. It runs
-on TEC-OS, or any CP/M 2.2 system with the same BDOS behaviour, and turns a
+Baza is a native Z80 compiler for programs in Microsoft BASIC. It runs on
+TEC-OS, or any CP/M 2.2 system with the same BDOS behaviour, and turns a
 numbered BASIC source file into a standalone `.COM` program that loads at
 `0100h`. The compiled program needs neither the compiler nor its library.
+
+The language is the classic 8K Microsoft BASIC of the late 1970s, version
+2 of the 6502 line: the dialect that Microsoft licensed to Commodore for
+the PET and the C64, to Apple as Applesoft, and in its Z80 form to Tandy
+for the TRS-80. Baza implements that common language, not any one
+machine. Its behaviour is checked against a pinned source of Commodore
+BASIC V2, chosen as the reference only because it is a complete and
+readable implementation of the dialect. Graphics, sound, cassette and disk
+commands of those machines are not part of it; programs run on a Z80
+CP/M system and use its console.
 
 ```
 A>BAZA HELLO

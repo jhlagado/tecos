@@ -244,9 +244,10 @@ FINISH:
   jp 0
 
 ; Report a BASIC error found while
-; compiling (BZ-22): the C64 error text
-; and the line number, then the usual
-; cleanup, so no program is published.
+; compiling (BZ-22): its BASIC error
+; text and the line number, then the
+; usual cleanup, so no program is
+; published.
 ; Syntax, missing static targets, static
 ; type mismatches and oversized literals
 ; are found here; errors that depend on
