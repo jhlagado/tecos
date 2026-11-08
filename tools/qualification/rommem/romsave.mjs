@@ -54,9 +54,10 @@ function serial(value) {
   }
   function indent(depth) { token('  '.repeat(depth)); }
   function tag(item, depth) {
+    const byteLength = item.byteLength;
     const data = Buffer.from(item).toString('base64');
     const fields = [['$type', 'Uint8Array'], ['encoding', 'base64'],
-      ['byteLength', item.byteLength], ['data', data]];
+      ['byteLength', byteLength], ['data', data]];
     token('{\n');
     for (let index = 0; index < fields.length; index++) {
       indent(depth + 1);
