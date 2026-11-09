@@ -28,7 +28,7 @@ overwritten. The compiler needs two files on the current drive:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 14,848 bytes |
+| `BAZA.COM` | The compiler, 13,952 bytes |
 | `BAZA.RTL` | The runtime library the compiler copies into programs, 10,880 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
