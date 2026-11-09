@@ -130,3 +130,20 @@ does.
   may `RETURN` or `NEXT`. `RESUME n` goes to line `n`. Plain `RESUME`,
   `RESUME NEXT` and `ERROR n` are SYNTAX (BZ-30 amendment). `ERR` and
   `ERL` are 0 before any trap.
+
+## D9: the rest of the V2 core (BZ-33)
+
+- `PEEK(a)` and `POKE a,v` read and write Z80 memory. The address may be
+  -32768 to 65535, as in Level II, so `PEEK(-1)` reads FFFFh; the
+  reference takes 0 to 65535 only. A `POKE` can overwrite the program,
+  its variables or TEC-OS, as on the reference.
+- `TAB(n)`, `SPC(n)` and `POS(x)` behave as in the reference. A
+  semicolon is implied after `TAB(` and `SPC(`. `POS` ignores its
+  argument.
+- `FRE(x)` is the number of bytes free between the arrays and the
+  strings, from 0 to 65535. It does not collect strings first, so it can
+  read low until the next collection.
+- `STOP` ends the program as `END` does. There is no `CONT`, so it does
+  not print `BREAK IN n`.
+- `USR` is not implemented: each machine wires it differently.
+
