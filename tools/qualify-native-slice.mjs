@@ -524,7 +524,7 @@ run({id:'for-next-outer',source:'10 FOR I=1 TO 2:FOR J=1 TO 9:NEXT I:PRINT J\n',
 run({id:'for-without',source:'10 NEXT\n',expected:'?NEXT WITHOUT FOR ERROR IN 10\r\n',runtimeError:true});
 run({id:'for-without-var',source:'10 FOR I=1 TO 2:NEXT J\n',expected:'?NEXT WITHOUT FOR ERROR IN 10\r\n',runtimeError:true});
 run({id:'for-gosub-scope',source:'10 FOR I=1 TO 2:GOSUB 30:NEXT:END\n30 NEXT\n',expected:'?NEXT WITHOUT FOR ERROR IN 30\r\n',runtimeError:true});
-run({id:'for-integer',source:'10 FOR I%=1 TO 2\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'for-integer',source:'10 FOR I%=1 TO 2:PRINT I%;:NEXT\n',expected:' 1  2 '});
 run({id:'for-string',source:'10 FOR A$=1 TO 2\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
 run({id:'for-no-to',source:'10 FOR I=1\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'for-if-exit',source:'10 FOR I=1 TO 9:IF I=3 THEN 30\n20 NEXT\n30 PRINT I\n',expected:' 3 \r\n'});
