@@ -90,7 +90,7 @@ FIRSTLIN:
   call LNOTE
   pop hl
   call CRUNCH    ; transient token body
-  call SPACES
+  rst $20
   or a
   jp z,SLICE     ; bare line not handled
 
@@ -99,7 +99,7 @@ FIRSTLIN:
 ; reconsidered as statement keywords.
 
 STATEMEN:
-  call SPACES
+  rst $20
   or a           ; physical line end
   jr z,SCAN
   cp $8F         ; REM has no effects
@@ -196,7 +196,7 @@ GENSTOP:
 ; and HL.
 
 PRINT:
-  call SPACES
+  rst $20
   cp ';'         ; separator may trail
   jp z,SEMICOL
   cp ','         ; to the next zone
@@ -226,7 +226,7 @@ PRINT:
   pop hl
 
 PRINTEND:
-  call SPACES
+  rst $20
   cp ';'         ; no final newline yet
   jr z,SEMICOL
   cp ','         ; to the next zone
@@ -298,7 +298,7 @@ POPNXT:
   pop hl         ; the source cursor
 
 NEXTSTMT:
-  call SPACES
+  rst $20
   or a           ; next physical line
   jp z,SCAN
   cp $CC         ; ELSE is a statement
@@ -313,7 +313,7 @@ NEXTSTMT:
 ; any other is SYNTAX. A changes.
 
 EXPECT:
-  call SPACES
+  rst $20
   ex (sp),hl     ; HL = the byte wanted
   cp (hl)        ; the source's?
   inc hl         ; return past it
@@ -327,7 +327,7 @@ EXPECT:
 ; spaces first.
 
 SPENDST:
-  call SPACES
+  rst $20
 
 ENDST:
   or a           ; the line's end?
@@ -364,7 +364,7 @@ SPRUN:
   or l           ; spaces emitted yet?
   ret nz
   ld a,$C3       ; JP over the spaces
-  call EMIT
+  rst $08
   ld hl,(POS)
   inc hl
   inc hl         ; after this word
@@ -372,12 +372,12 @@ SPRUN:
   ld de,16       ; sixteen spaces
   add hl,de
   ex de,hl       ; DE = after them
-  call WORDOUT
+  rst $10
   ld b,16        ; the spaces
 
 COMMASP:
   ld a,' '       ; one space
-  call EMIT
+  rst $08
   djnz COMMASP
   ret
 
@@ -389,11 +389,11 @@ COMMAZ:
 ; NC,back to SUB, four bytes back, NEG:
 ; spaces wanted, LD B,A, LD HL,spaces.
 
-  call EMITS
+  rst $18
   DB 8,$D6,16,$30,$FC,$ED,$44,$47
   DB $21
   ld de,(PRSPACE)
-  call WORDOUT
+  rst $10
   ld a,$CD       ; CALL counted print
   ld de,RT_PRINT
   call EMITRT

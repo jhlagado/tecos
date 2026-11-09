@@ -63,7 +63,8 @@
     "REPORTMP",
     "SYNERR",
     "CERROR",
-    "PRDEC"
+    "PRDEC",
+    "RSTBUSY"
   ],
   "src/data.asm": [],
   "src/runtime/console.asm": [

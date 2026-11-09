@@ -46,7 +46,7 @@ TRYGO:
   ld (GSFLAG),a  ; GOTO/GOSUB mode
   call SETGO     ; transfer selected
   push hl        ; balance common path
-  call SPACES
+  rst $20
   cp $A4         ; historical TO token
   jr nz,BADGO
   inc hl         ; consume TO token
@@ -66,7 +66,7 @@ BADGO:
 ; Main registers change; no allocation.
 
 GETDEST:
-  call SPACES
+  rst $20
   cp '0'         ; first decimal digit
   jr c,DESTZERO
   cp '9'+1
@@ -109,7 +109,7 @@ GENXFER:
   ld de,18       ; fixed GOSUB width
   add hl,de
   ex de,hl       ; native continuation
-  call LDHLW     ; LD HL,continuation
+  rst $28        ; LD HL,continuation
   ld de,(NUMBER)
   call LDDEW     ; LD DE,BASIC line
   ld a,$CD       ; CALL frame push
@@ -118,7 +118,7 @@ GENXFER:
 
 XFERJUMP:
   ld de,(NUMBER)
-  call LDHLW     ; LD HL,fault line
+  rst $28        ; LD HL,fault line
   ld de,(GODEST)
   call LDDEW     ; LD DE,native target
   ld a,$C3       ; tail JP, no CPU frame
@@ -166,7 +166,7 @@ RETGOOD:
   ld de,CT_RET
   call EMITCT
   ld a,$E9       ; JP continuation
-  call EMIT
+  rst $08
   jp NEXTSTMT
 
 ; Scan HL to first unquoted colon or

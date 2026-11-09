@@ -136,7 +136,7 @@ RTGO:
 
   ld a,$C3       ; JP application
   ld de,$0103
-  call EMITW
+  rst $30
 
 RTNUM:
   ld hl,(POS)    ; numeric groups next
@@ -181,7 +181,7 @@ CTWORD:
 DWORD:
   add hl,de      ; relocated address
   ex de,hl
-  call WORDOUT   ; two bytes
+  rst $10        ; two bytes
   pop de
   pop hl         ; caller state
   ret
@@ -200,7 +200,7 @@ GENCTX:
   call LDDEW     ; LD DE,BASIC line
   ld a,1         ; LD BC,statement ID
   ld de,(STMTID)
-  call EMITW
+  rst $30
   inc de         ; next nonempty token
   ld (STMTID),de
   ld a,$CD       ; CALL source recorder
@@ -225,18 +225,18 @@ GENLIT:
   ld de,11       ; fixed literal prefix
   add hl,de      ; address past prefix
   ex de,hl       ; absolute data address
-  call LDHLW     ; LD HL,literal address
+  rst $28        ; LD HL,literal address
   ld a,6         ; LD B,literal length
-  call EMIT
+  rst $08
   ld a,(LITLEN)  ; number of text bytes
-  call EMIT
+  rst $08
   ld a,$CD       ; CALL console helper
-  call EMIT
+  rst $08
 
   ld de,RT_PRINT
   call RTWORD
   ld a,$C3       ; JP past inline data
-  call EMIT
+  rst $08
   ld hl,(POS)    ; JP lacks 2 bytes
   ld a,(LITLEN)  ; number of text bytes
   ld e,a
@@ -245,7 +245,7 @@ GENLIT:
   ld de,2        ; pending address word
   add hl,de      ; skip pending JP word
   ex de,hl       ; absolute data address
-  call WORDOUT
+  rst $10
   ld a,(LITLEN)  ; number of text bytes
   or a           ; empty literal valid
   ret z
@@ -260,7 +260,7 @@ GENLIT:
 
 EMITHB:
   ld a,(hl)
-  call EMIT      ; literal stays exact
+  rst $08        ; literal stays exact
   inc hl
   djnz EMITHB    ; exact literal length
   ret
@@ -275,7 +275,7 @@ EMITHB:
 
 WORDOUT:
   ld a,e         ; low byte comes first
-  call EMIT
+  rst $08
   ld a,d         ; then the high byte
   jp EMIT
 
@@ -326,16 +326,16 @@ ENDIMAGE:
 
 MAGOUT:
   ld a,(hl)
-  call EMIT
+  rst $08
   inc hl
   djnz MAGOUT    ; four signature bytes
 
 ; logical end, no pad
 
   ld de,(IMGEND)
-  call WORDOUT   ; exclusive image end
+  rst $10        ; exclusive image end
   ld de,768
-  call WORDOUT   ; dynamic stack minimum
+  rst $10        ; dynamic stack minimum
   ld de,RTSTART
   jp RTWORD      ; startup identity word
 
@@ -371,7 +371,7 @@ LDDEW:
 ; than AF survive.
 
 EMITW:
-  call EMIT
+  rst $08
   jp WORDOUT
 
 ; Emit a CALL to the module entry at HL
@@ -379,7 +379,7 @@ EMITW:
 
 CALLREL:
   ld a,$CD       ; CALL
-  call EMIT
+  rst $08
   add hl,de      ; relocated entry
   ex de,hl
   jp WORDOUT
@@ -389,15 +389,15 @@ CALLREL:
 ; address, as RTWORD, GOWORD or CTWORD.
 
 EMITRT:
-  call EMIT      ; the opcode
+  rst $08        ; the opcode
   jp RTWORD
 
 EMITGO:
-  call EMIT      ; the opcode
+  rst $08        ; the opcode
   jp GOWORD
 
 EMITCT:
-  call EMIT      ; the opcode
+  rst $08        ; the opcode
   jp CTWORD
 
 ; Emit the bytes that follow the CALL, a
@@ -412,7 +412,7 @@ EMITS:
 EMSNEXT:
   inc hl
   ld a,(hl)      ; the next byte
-  call EMIT
+  rst $08
   djnz EMSNEXT
   inc hl         ; past the last
   pop bc

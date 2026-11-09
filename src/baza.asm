@@ -48,6 +48,11 @@ DEFTAB    EQU   FORKIND+1
 %include "RTL.INC"
 %include "NUMBODY.ASM"
 
+; The targets of RST 1 to RST 6.
+
+RSTTAB:   DW    EMIT,WORDOUT,EMITS
+          DW    SPACES,LDHLW,EMITW
+
 ; Start the native compiler from the
 ; CP/M command tail. Check that its
 ; image fits below (0006h), then use its
@@ -71,6 +76,36 @@ START:
   ld (hl),0      ; zero the workspace
   ldir           ; up to the stack
   ld sp,STKTOP   ; own compiler stack
+
+; Claim RST 1 to RST 6: each becomes a JP
+; to one of the six routines the code
+; calls most, so each call is one byte.
+; TEC-OS's warm-boot sweep frees them
+; again. A vector a service holds is
+; refused.
+
+  ld hl,RSTTAB
+  ld de,8        ; RST 1
+  ld b,6
+
+RSTSET:
+  ld a,(de)
+  cp $C3         ; a service's JP?
+  jp z,RSTBUSY
+  ld a,$C3       ; JP
+  ld (de),a
+  inc de
+  ld a,(hl)      ; its target
+  ld (de),a
+  inc hl
+  inc de
+  ld a,(hl)
+  ld (de),a
+  inc hl
+  ld a,e
+  add a,6        ; the next vector
+  ld e,a
+  djnz RSTSET
   call CMDLINE   ; tail before DMA use
   call FINALNAM  ; same drive and stem
   call NOFINAL   ; protect the old COM

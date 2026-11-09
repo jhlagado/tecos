@@ -49,7 +49,7 @@ XPSELECT:
 ; only for AA..B3; AF/HL change.
 
 XPHASOP:
-  call SPACES
+  rst $20
   cp $AA         ; first binary
                  ; operation
   jr c,XPNOOP
@@ -198,16 +198,16 @@ EXPRPEND:
 
 EXPRPST:
   ld a,$2A       ; LD HL,(slot+1)
-  call EMIT
+  rst $08
   inc de         ; its address field
-  call WORDOUT
+  rst $10
   dec de
   ld a,$3A       ; LD A,(slot)
-  call EMITW
+  rst $30
 
 ; Emit LD B,A, CALL counted print.
 
-  call EMITS
+  rst $18
   DB 2,$47,$CD
   ld de,RT_PRINT
   call RTWORD
@@ -248,7 +248,7 @@ EXLTYPE:
   jr z,EXLNUM
   push hl        ; source cursor
   ld de,(SRCCELL)
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
   ld de,(XPTARGET)
   ld (XPVALADR),de
   call XPCOPY3   ; LD DE,cell: LDIR
@@ -360,34 +360,34 @@ XPACELL:
   or a           ; f32 or integer?
   jp nz,XPAINT
   ld a,$21       ; LD HL,source scalar
-  call EMIT
+  rst $08
 
 ; bound scalar address
 
   ld de,(SRCCELL)
-  call WORDOUT
+  rst $10
   ld a,$CD       ; CALL checked loader
-  call EMIT
+  rst $08
 
 ; bound checked loader
 
   ld de,(NOUTLOAD)
-  call WORDOUT
+  rst $10
   ld a,$22       ; LD (payload),HL
-  call EMIT
+  rst $08
 
 ; owned result payload
 
   ld de,(XPVALADR)
-  call WORDOUT
+  rst $10
 
 ; Emit EX DE,HL, high word.
 
-  call EMITS
+  rst $18
   DB 2,$EB,$22
   inc de
   inc de         ; payload high word
-  call WORDOUT
+  rst $10
 
 XPAPUB:
   call XPPUBL
@@ -457,7 +457,7 @@ XPAERX:
   call XPDVAL    ; the top slot
   call LDDEW     ; LD DE,slot
   ld a,$CD       ; CALL the entry
-  call EMIT
+  rst $08
   pop de
   call GOWORD
   xor a          ; a number
@@ -473,7 +473,7 @@ XPASVAR:
   call XPATAIL   ; tail after the name
   call XPDVAL    ; the top slot
   ld de,(SRCCELL)
-  call LDHLW     ; LD HL,cell
+  rst $28        ; LD HL,cell
   call XPCOPY3   ; LD DE,slot: LDIR
   ld a,1         ; string type
   jp XPAPUBT
@@ -491,12 +491,12 @@ XPLDIR3:
 
 ; Emit LD BC,3, one descriptor.
 
-  call EMITS
+  rst $18
   DB 2,$01,3
   xor a          ; high byte
-  call EMIT
+  rst $08
   ld a,$ED       ; LDIR
-  call EMIT
+  rst $08
   ld a,$B0       ; LDIR second byte
   jp EMIT
 
@@ -524,7 +524,7 @@ XPAOPEN2:
 
 XPAFN:
   inc hl         ; past FN
-  call SPACES
+  rst $20
   call NAMEKEY   ; the function's name
   jr c,XPAFNBAD
   cp 2           ; numeric only
@@ -647,26 +647,26 @@ XPRDSP1:
 
   call XPPAIRL   ; LD HL,left/result
   ld a,$11       ; LD DE,right
-  call EMIT
+  rst $08
 
 ; owned RHS payload
 
   ld de,(XPRIGHT)
-  call WORDOUT
+  rst $10
   ld a,$3E       ; LD A,operation0..3
-  call EMIT
+  rst $08
   ld a,(XPGOP)   ; selected parser
                  ; operator
   sub $AA
-  call EMIT
+  rst $08
   ld a,$CD       ; CALL standalone
                  ; helper
-  call EMIT
+  rst $08
 
 ; bound binary helper
 
   ld de,(NOUTBIN)
-  call WORDOUT
+  rst $10
   jp XPSETOK     ; success
 
 XPRNEG:
@@ -678,9 +678,9 @@ XPRNEG:
   ld a,(XPDEPTH)
   dec a
   call XPSLOT
-  call LDHLW     ; LD HL,live payload
+  rst $28        ; LD HL,live payload
   ld a,$3E       ; LD A, unary selector
-  call EMIT
+  rst $08
   ld a,(XPGOP)   ; parser operation
   cp $B4         ; SGN selects2
   ld a,2
@@ -692,14 +692,14 @@ XPRNEG:
   xor a          ; otherwise negate0
 
 XPRUNID:
-  call EMIT
+  rst $08
   ld a,$CD
-  call EMIT
+  rst $08
 
 ; bound unary helper
 
   ld de,(NOUTUNA)
-  call WORDOUT
+  rst $10
   jp XPCBOK      ; success
 
 XPRFLOOR:
@@ -708,10 +708,10 @@ XPRFLOOR:
   ld a,(XPDEPTH)
   dec a          ; result stays rooted
   call XPSLOT
-  call LDHLW     ; LD HL,owned payload
+  rst $28        ; LD HL,owned payload
   ld a,$CD       ; CALL checked floor
   ld de,(NOUTFLO)
-  call EMITW
+  rst $30
   jp XPCBOK      ; success
 
 ; A relation compares the two top values
@@ -796,7 +796,7 @@ XPRMATH:
   ld a,(XPDEPTH)
   dec a          ; the argument
   call XPSLOT
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
   ld de,MF_ENT
   call MFCALLA   ; LD A,n: CALL MF_FN
   jp XPCBOK      ; success
@@ -824,9 +824,9 @@ MFUSE:
 
 MFCALLA:
   ld a,$3E       ; LD A,function
-  call EMIT
+  rst $08
   ld a,(XPHSEL)
-  call EMIT
+  rst $08
   ld hl,(NOUTMF)
   jp CALLREL     ; relocated entry
 
@@ -882,7 +882,7 @@ XPRNOT:
   ld a,(XPDEPTH)
   dec a          ; top live value
   call XPSLOT    ; live payload
-  call LDHLW     ; LD HL,live payload
+  rst $28        ; LD HL,live payload
   call XPRCALL   ; selector and helper
   xor a          ; unchanged live depth
   jr XPCBRET
@@ -892,11 +892,11 @@ XPRNOT:
 
 XPRCALL:
   ld a,$3E       ; LD A,selector
-  call EMIT
+  rst $08
   ld a,(XPHSEL)  ; operation selector
-  call EMIT
+  rst $08
   ld a,$CD       ; CALL helper
-  call EMIT
+  rst $08
   ld de,(XPHELP)
   jp WORDOUT
 
@@ -1022,19 +1022,19 @@ XPPUBT:
   ld a,175       ; XOR A, numeric tag0
   jr z,XPPTAG
   ld a,$3E       ; LD A,1: string tag
-  call EMIT
+  rst $08
   ld a,1
 
 XPPTAG:
-  call EMIT
+  rst $08
   ld a,$32       ; LD (tag),A
-  call EMIT
+  rst $08
 
 ; owned result payload
 
   ld de,(XPVALADR)
   dec de
-  call WORDOUT
+  rst $10
 
 ; Grow/shrink root frontier only after
 ; complete success. XPVALADR is payload
@@ -1061,7 +1061,7 @@ XPEMPTY:
 
 XPTOPCD:
   ex de,hl
-  call LDHLW     ; LD HL,first free slot
+  rst $28        ; LD HL,first free slot
   ld a,$22       ; LD
                  ; (context.evalTop),HL
   ld de,RT_CTX+8
@@ -1073,7 +1073,7 @@ XPTOPCD:
 
 XPAINT:
   ld de,(SRCCELL)
-  call LDHLW     ; LD HL,integer cell
+  rst $28        ; LD HL,integer cell
   ld de,(XPVALADR)
   call LDDEW     ; LD DE,slot payload
   ld de,I6_TOF   ; I16F32 entry
@@ -1089,7 +1089,7 @@ EXPRINT:
   push hl        ; source tail
   call SELCV     ; the conversions
   ld de,(SRCCELL)
-  call LDHLW     ; LD HL,result slot
+  rst $28        ; LD HL,result slot
   ld de,(XPTARGET)
   call LDDEW     ; LD DE,integer cell
   ld de,I6_TOI   ; F32I16 entry

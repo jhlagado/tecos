@@ -14,6 +14,7 @@ CRLF:     DB    13,10
 OKMSG:    DB    "COM written",13,10,"$"
 USEMSG:   DB    "Usage: BAZA [d:]name",13,10,"$"
 MEMMSG:   DB    "TPA too small",13,10,"$"
+RSTMSG:   DB    "RST in use",13,10,"$"
 EXISTMSG: DB    "Output already exists",13,10,"$"
 IOMSG:    DB    "File I/O failed",13,10,"$"
 CHNGMSG:  DB    "Source changed",13,10,"$"

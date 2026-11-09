@@ -60,7 +60,7 @@ TRYLET:
   call VCELL     ; resolve target first
   ld (TARGCELL),de
   inc hl         ; past equals token
-  call SPACES
+  rst $20
 
 ; original expression source
 
@@ -188,15 +188,15 @@ VPSCAL:
   jp z,NPRINTC
   inc de         ; pointer after length
   ld a,$2A       ; LD HL,(cell+1)
-  call EMITW
+  rst $30
   ld a,$3A       ; LD A,(cell)
-  call EMIT
+  rst $08
   dec de         ; original length cell
-  call WORDOUT
+  rst $10
 
 ; Emit LD B,A, CALL counted console.
 
-  call EMITS
+  rst $18
   DB 2,$47,$CD
 
 ; counted console helper
@@ -213,35 +213,35 @@ VPSCAL:
 
 GENCOPY:
   ld a,$3A       ; LD A,(source len)
-  call EMIT
+  rst $08
 
 ; source descriptor
 
   ld de,(SRCCELL)
-  call WORDOUT
+  rst $10
   ld a,$32       ; LD (target len),A
-  call EMIT
+  rst $08
 
 ; target descriptor
 
   ld de,(TARGCELL)
-  call WORDOUT
+  rst $10
   ld a,$2A       ; LD HL,(source ptr)
-  call EMIT
+  rst $08
 
 ; source descriptor
 
   ld de,(SRCCELL)
   inc de         ; pointer after length
-  call WORDOUT
+  rst $10
   ld a,$22       ; LD (target ptr),HL
-  call EMIT
+  rst $08
 
 ; target descriptor
 
   ld de,(TARGCELL)
   inc de         ; pointer after length
-  call WORDOUT
+  rst $10
   ret
 
 ; Emit fourteen bytes plus literal data.
@@ -258,18 +258,18 @@ GENSTORE:
   jp c,CAPACITY
   ld (STRADDR),hl
   ld a,$3E       ; LD A,literal length
-  call EMIT
+  rst $08
   ld a,(LITLEN)  ; literal byte count
-  call EMIT
+  rst $08
   ld a,$32       ; LD (target len),A
-  call EMIT
+  rst $08
 
 ; target descriptor
 
   ld de,(TARGCELL)
-  call WORDOUT
+  rst $10
   ld a,$21       ; LD HL,literal address
-  call EMIT
+  rst $08
 
 ; native literal pointer
 
@@ -280,17 +280,17 @@ GENSTORE:
   ld de,0        ; empty value uses ptr0
 
 VSTRPTR:
-  call WORDOUT
+  rst $10
   ld a,$22       ; LD (target ptr),HL
-  call EMIT
+  rst $08
 
 ; target descriptor
 
   ld de,(TARGCELL)
   inc de         ; pointer after length
-  call WORDOUT
+  rst $10
   ld a,$C3       ; JP after literal
-  call EMIT
+  rst $08
 
 ; native literal address
 
@@ -301,7 +301,7 @@ VSTRPTR:
   add hl,de
   jp c,CAPACITY
   ex de,hl
-  call WORDOUT
+  rst $10
   ld a,(LITLEN)  ; literal byte count
   or a           ; kind/status boundary
   ret z

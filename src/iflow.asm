@@ -23,26 +23,26 @@ TRYIF:
 ; of byte 3 and bit 7 of byte 2.
 
   ld a,$3A       ; LD A,(slot+3)
-  call EMIT
+  rst $08
   push de        ; slot payload
   inc de
   inc de
   inc de         ; sign and exponent
-  call WORDOUT
+  rst $10
   pop de
 
 ; Emit AND 7Fh, exponent high bits, LD
 ; B,A, LD A,(slot+2).
 
-  call EMITS
+  rst $18
   DB 4,$E6,$7F,$47,$3A
   inc de
   inc de         ; exponent low bit
-  call WORDOUT
+  rst $10
 
 ; Emit AND 80h, exponent low bit, OR B.
 
-  call EMITS
+  rst $18
   DB 3,$E6,$80,$B0
 
 ; Releasing the frontier leaves the
@@ -55,9 +55,9 @@ TRYIF:
   call z,ELPUSH  ; DE = its code
   call nz,NEXTLINE
   ld a,$CA       ; JP Z,false target
-  call EMITW
+  rst $30
   pop hl         ; condition tail
-  call SPACES
+  rst $20
   cp $A7         ; THEN
   jr z,IFTHEN
   cp $89         ; IF ... GOTO line
@@ -69,7 +69,7 @@ IFTHEN:
   inc hl         ; consume THEN
 
 IFTAIL:
-  call SPACES
+  rst $20
   cp '0'         ; THEN line number?
   jp c,STATEMEN
   cp '9'+1
@@ -86,7 +86,7 @@ TRYELSE:
   push hl
   call NEXTLINE  ; DE = next line
   ld a,$C3       ; JP: the branch ends
-  call EMITW
+  rst $30
   ld a,(ELSDEP)
   or a           ; an IF to pair with?
   jr z,ELSKIP
@@ -209,7 +209,7 @@ NEXTLAST:
 ; to their lines. Main registers change.
 
 TRYON:
-  call SPACES
+  rst $20
   cp $D3         ; ON ERROR?
   jp z,TRYONERR
   call FXPR      ; selector to slot 0
@@ -217,35 +217,35 @@ TRYON:
   push de        ; slot payload
   call SELCV     ; the conversions
   pop de
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
 
 ; Emit LD D,H, LD E,L: result there,
 ; CALL F32I16.
 
-  call EMITS
+  rst $18
   DB 3,$54,$5D,$CD
   push de        ; slot payload
   ld hl,(NOUTI16)
   ld de,I6_TOI
   add hl,de      ; conversion entry
   ex de,hl
-  call WORDOUT
+  rst $10
   pop de
   ld a,$2A       ; LD HL,(slot)
-  call EMITW
+  rst $30
 
 ; Emit LD A,H, OR A, JP NZ,quantity
 ; error.
 
-  call EMITS
+  rst $18
   DB 3,$7C,$B7,$C2
   ld de,(NOUTERR)
-  call WORDOUT
+  rst $10
   ld a,$7D       ; LD A,L: the selector
-  call EMIT
+  rst $08
   call XPEMPTY   ; release the slot
   pop hl         ; selector tail
-  call SPACES
+  rst $20
   inc hl         ; consume GOTO/GOSUB
   cp $89         ; GOTO
   jr z,ONGOTO
@@ -275,11 +275,11 @@ ONGSUB:
 
 ; Emit DEC A, JR NZ,next entry.
 
-  call EMITS
+  rst $18
   DB 3,$3D,$20,12
   push de        ; target
   ld de,(ONCONT)
-  call LDHLW     ; LD HL,return point
+  rst $28        ; LD HL,return point
   ld de,(NUMBER)
   call LDDEW     ; LD DE,BASIC line
   ld a,$CD       ; CALL frame push
@@ -287,7 +287,7 @@ ONGSUB:
   call EMITCT
   pop de         ; target
   ld a,$C3       ; JP line
-  call EMITW
+  rst $30
   pop hl
   call ONNEXT    ; more lines listed?
   jr z,ONGSUB
@@ -302,9 +302,9 @@ ONGLOOP:
 
 ; Emit DEC A, JP Z,line.
 
-  call EMITS
+  rst $18
   DB 2,$3D,$CA
-  call WORDOUT
+  rst $10
   call ONNEXT    ; more lines listed?
   jr z,ONGLOOP
   jp NEXTSTMT
@@ -341,7 +341,7 @@ ONCSKIP:
 ; registers change.
 
 ONDEST:
-  call SPACES
+  rst $20
   ld de,0        ; no digits: line 0
   cp '0'
   jr c,ONDLOOK
@@ -371,7 +371,7 @@ ONDFOUND:
 ; statement. Anything else is SYNTAX.
 
 ONNEXT:
-  call SPACES
+  rst $20
   cp ','
   jr nz,ONEND
   inc hl         ; past the comma

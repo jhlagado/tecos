@@ -132,7 +132,7 @@ NPERROR:
 
 NM_BYTE:
   call XSAVE     ; callback ABI
-  call EMIT      ; may flush via real
+  rst $08        ; may flush via real
                  ; BDOS
   ex af,af'      ; switch alternate AF
   pop af         ; restore alternate AF
@@ -165,7 +165,7 @@ NGETLIT:
   ld (NUNARY),a
 
 NGSIGN:
-  call SPACES
+  rst $20
   cp $AA         ; unary plus token
   jr z,NGPLUS
   cp $AB         ; unary minus token
@@ -286,14 +286,14 @@ NGENDISP:
   ld a,1
   ld (MODNUM),a
   ld (MODGO),a   ; fatal formatter hook
-  call LDHLW     ; LD HL,value address
+  rst $28        ; LD HL,value address
                  ; operand
   ld a,$CD       ; CALL native formatter
   ld de,(NOUTFMT)
-  call EMITW     ; fixed two-byte
+  rst $30        ; fixed two-byte
                  ; operand
   ld a,$CD       ; CALL counted console
-  call EMIT
+  rst $08
 
 ; standalone console
 
@@ -303,11 +303,11 @@ NGENDISP:
 
 ; Emit LD (HL),space, LD B,1.
 
-  call EMITS
+  rst $18
   DB 4,$36,32,$06,1
   ld a,$CD       ; trailing numeric
                  ; blank
-  call EMIT
+  rst $08
 
 ; standalone console
 
@@ -332,14 +332,14 @@ NGENLIT:
   call NGENDISP
   ld a,$C3       ; skip immutable
                  ; constant
-  call EMIT
+  rst $08
   ld hl,(NVALADR)
   ld de,4        ; one stored f32 value
   add hl,de      ; finish five-byte
                  ; offset
   jp c,CAPACITY
   ex de,hl
-  call WORDOUT   ; fixed two-byte
+  rst $10        ; fixed two-byte
                  ; operand
   ld hl,NLVALUE
   ld b,4         ; complete f32 payload
@@ -388,7 +388,7 @@ NGENHED:
 ; direct or live line
 
   ld a,(NERRCOD)
-  call EMIT
+  rst $08
   ld de,(NERRLIN)
   cp $2A         ; context or line
   jr nz,NHLINE
@@ -396,16 +396,16 @@ NGENHED:
   jr NHNEXT
 
 NHLINE:
-  call WORDOUT   ; immediate line
+  rst $10        ; immediate line
 
 NHNEXT:
   ld de,(NERRADR)
   call LDDEW     ; LD DE,error text
                  ; operand
   ld a,$06       ; LD B,prefix count
-  call EMIT
+  rst $08
   ld a,(NERRLEN)
-  call EMIT
+  rst $08
   ld a,$C3       ; JP terminal error
   ld de,GORAIS   ; terminal error helper
   call EMITGO    ; fixed two-byte
@@ -424,23 +424,23 @@ NGENVAL:
   push hl        ; save source or
                  ; alternate
   ld de,(NLVALUE)
-  call LDHLW     ; LD HL,value low word
+  rst $28        ; LD HL,value low word
                  ; operand
   ld a,$22       ; LD (target),HL
   ld de,(TARGCELL)
-  call EMITW     ; fixed two-byte
+  rst $30        ; fixed two-byte
                  ; operand
   ld de,(NLVALUE+2)
-  call LDHLW     ; LD HL,value high word
+  rst $28        ; LD HL,value high word
                  ; operand
   ld a,$22       ; LD (target+2),HL
-  call EMIT
+  rst $08
   ld de,(TARGCELL)
   inc de         ; advance stored-word
                  ; ptr
   inc de         ; advance stored-word
                  ; ptr
-  call WORDOUT   ; fixed two-byte
+  rst $10        ; fixed two-byte
                  ; operand
   pop hl         ; restore saved HL
   ret
@@ -456,19 +456,19 @@ NCOPYVAL:
   push hl        ; save source or
                  ; alternate
   ld a,$2A       ; LD HL,(source low)
-  call EMIT
+  rst $08
 
 ; bound scalar address
 
   ld de,(SRCCELL)
-  call WORDOUT   ; fixed two-byte
+  rst $10        ; fixed two-byte
                  ; operand
   ld a,$22       ; LD (target low),HL
   ld de,(TARGCELL)
-  call EMITW     ; fixed two-byte
+  rst $30        ; fixed two-byte
                  ; operand
   ld a,$2A       ; LD HL,(source high)
-  call EMIT
+  rst $08
 
 ; bound scalar address
 
@@ -477,16 +477,16 @@ NCOPYVAL:
                  ; ptr
   inc de         ; advance stored-word
                  ; ptr
-  call WORDOUT   ; fixed two-byte
+  rst $10        ; fixed two-byte
                  ; operand
   ld a,$22       ; LD (target high),HL
-  call EMIT
+  rst $08
   ld de,(TARGCELL)
   inc de         ; advance stored-word
                  ; ptr
   inc de         ; advance stored-word
                  ; ptr
-  call WORDOUT   ; fixed two-byte
+  rst $10        ; fixed two-byte
                  ; operand
   pop hl         ; restore saved HL
   ret

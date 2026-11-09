@@ -25,6 +25,13 @@ NOMEM:
   ld de,MEMMSG
   jr ERROR       ; incoming stack usable
 
+; A loaded service holds a restart
+; vector the compiler needs.
+
+RSTBUSY:
+  ld de,RSTMSG
+  jr ERROR
+
 ; Protect the existing final COM; do not
 ; replace it. No arguments; select the
 ; message for ERROR, which never

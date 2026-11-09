@@ -15,7 +15,7 @@
 ; BASIC. Main registers change.
 
 TRYDIM:
-  call SPACES
+  rst $20
   ld (ARSTART),hl
   call NAMEKS    ; a name or SYNTAX
   ld b,a         ; its kind
@@ -34,7 +34,7 @@ DIMARR:
   pop hl
 
 DIMNEXT:
-  call SPACES
+  rst $20
   cp ','         ; another array
   jp nz,NEXTSTMT
   inc hl         ; past the comma
@@ -77,19 +77,19 @@ ARLCOPY:
 
 ; Emit POP DE: element, LD HL,slot.
 
-  call EMITS
+  rst $18
   DB 2,$D1,$21
-  call WORDOUT
+  rst $10
   ld a,$01       ; LD BC,size
-  call EMIT
+  rst $08
   ld a,b         ; its bytes
-  call EMIT
+  rst $08
   xor a          ; high byte
-  call EMIT
+  rst $08
 
 ; Emit LDIR, LDIR second byte.
 
-  call EMITS
+  rst $18
   DB 2,$ED,$B0
   jr ARLDONE
 
@@ -97,26 +97,26 @@ ARLCOPY:
 ; value, checked by F32I16 in place.
 
 ARLINT:
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
 
 ; Emit LD D,H, LD E,L.
 
-  call EMITS
+  rst $18
   DB 2,$54,$5D
   push de        ; slot
   ld hl,(NOUTI16)
   ld de,I6_TOI
   call CALLREL   ; relocated entry
   ld a,$D1       ; POP DE: element
-  call EMIT
+  rst $08
   pop de         ; slot
   ld a,$2A       ; LD HL,(slot)
-  call EMITW
+  rst $30
 
 ; Emit EX DE,HL, LD (HL),E, INC HL, LD
 ; (HL),D.
 
-  call EMITS
+  rst $18
   DB 4,$EB,$73,$23,$72
 
 ARLDONE:
@@ -205,7 +205,7 @@ XPSUBCV:
   call SELCV     ; the conversions
   pop af
   call XPSLOT    ; DE = its payload
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
   ld hl,(NOUTARR)
   ld de,AR_SBS
   call CALLREL   ; relocated entry
@@ -253,11 +253,11 @@ XPARTY:
   sub b          ; first subscript
   call XPSLOTV   ; its slot
   ld de,(XPARCEL)
-  call LDHLW     ; LD HL,cell
+  rst $28        ; LD HL,cell
   ld de,(XPVALADR)
   call LDDEW     ; LD DE,first slot
   ld a,$01       ; LD BC,count:size
-  call EMIT
+  rst $08
   ld a,(XPARKND)
   ld c,4         ; f32 elements
   or a
@@ -269,11 +269,11 @@ XPARTY:
 
 XPARSZ:
   ld a,c         ; C = element size
-  call EMIT
+  rst $08
   ld a,(XPARN)   ; B = subscripts
-  call EMIT
+  rst $08
   ld a,$CD       ; CALL the entry
-  call EMIT
+  rst $08
   ld a,(XPAEM)   ; mode picks entry
   ld de,AR_GET   ; value
   or a
@@ -287,7 +287,7 @@ XPARCALL:
   ld hl,(NOUTARR)
   add hl,de      ; relocated entry
   ex de,hl
-  call WORDOUT
+  rst $10
   ld a,(XPAEM)   ; lowering mode
   or a           ; value mode?
   jr nz,XPARNOV
@@ -305,7 +305,7 @@ XPARNOV:
   dec a          ; address mode?
   jr nz,XPAROK
   ld a,$E5       ; PUSH HL: address
-  call EMIT
+  rst $08
 
 XPAROK:
   jp XPCBOK      ; success

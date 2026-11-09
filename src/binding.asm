@@ -204,14 +204,14 @@ VCZERO:
 
 VCSCAL:
   xor a          ; zero cell
-  call EMIT
-  call EMIT      ; integers take two
+  rst $08
+  rst $08        ; integers take two
   dec b
   jr z,VCNEXT
-  call EMIT      ; descriptors three
+  rst $08        ; descriptors three
   inc b
   jr nz,VCNEXT
-  call EMIT      ; f32 values four
+  rst $08        ; f32 values four
 
 VCNEXT:
 

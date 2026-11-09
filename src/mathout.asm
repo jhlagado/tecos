@@ -129,12 +129,12 @@ MPZERO:
 ; Hand the collector its roots.
 
   ld de,(STRCELL0)
-  call LDHLW     ; LD HL,string cells
+  rst $28        ; LD HL,string cells
   ld de,(STRCLEN)
   call LDDEW     ; LD DE,their bytes
   ld a,$01       ; LD BC,arena
   ld de,(NOUTEVL)
-  call EMITW
+  rst $30
   ld hl,(NOUTSTR)
   ld de,SR_INIT  ; its offset
   call CALLREL   ; relocated entry
@@ -147,7 +147,7 @@ MPJUMP:
 ; Link the DATA blocks.
 
   ld de,(LASTDT)
-  call LDHLW     ; LD HL,last block
+  rst $28        ; LD HL,last block
   ld hl,(NOUTDT)
   ld de,DT_INIT
   call CALLREL   ; relocated entry
@@ -159,7 +159,7 @@ MPJMPAPP:
 ; selected, then the application.
 
   ld a,$C3       ; JP next startup step
-  call EMIT
+  rst $08
   ld a,(MODCTRL)
   or a
   ld de,$0103    ; application entry

@@ -21,7 +21,7 @@ TRYCLS:
 
 ; Emit XOR A, LD (column),A.
 
-  call EMITS
+  rst $18
   DB 2,175,$32
   ld de,RT_COL
   call RTWORD    ; the console's column
@@ -34,7 +34,7 @@ TRYCLS:
 TRYOUT:
   call OUTARG    ; A = the port
   ld a,$F5       ; PUSH AF
-  call EMIT
+  rst $08
   call EXPECT    ; then the value
   DB ','
   call OUTARG    ; A = the value
@@ -42,7 +42,7 @@ TRYOUT:
 ; Emit POP BC: B = port, LD C,B, OUT
 ; (C),A, second byte.
 
-  call EMITS
+  rst $18
   DB 4,$C1,$48,$ED,$79
   jp NEXTSTMT
 
@@ -58,10 +58,10 @@ OUTARG:
   xor a          ; slot 0
   call XPBYTE    ; checked in place
   ld a,$3A       ; LD A,(slot)
-  call EMIT
+  rst $08
   xor a          ; slot 0
   call XPSLOT    ; DE = its payload
-  call WORDOUT
+  rst $10
   call XPEMPTY   ; release the slot
   pop hl
   ret
@@ -81,31 +81,31 @@ TRYRANDZ:
   call MFUSE     ; the maths module
   pop de
   ld a,$21       ; LD HL,slot+3
-  call EMIT
+  rst $08
   push de        ; the payload
   inc de
   inc de
   inc de         ; sign and exponent
-  call WORDOUT
+  rst $10
   pop de
 
 ; Emit SET 7,(HL): negative, second
 ; byte, LD HL,slot.
 
-  call EMITS
+  rst $18
   DB 3,$CB,$FE,$21
-  call WORDOUT
+  rst $10
 
 ; Emit LD A,1: RND, RND's number, CALL
 ; MF_FN.
 
-  call EMITS
+  rst $18
   DB 3,$3E,1,$CD
   ld hl,(NOUTMF)
   ld de,MF_ENT
   add hl,de      ; relocated entry
   ex de,hl
-  call WORDOUT
+  rst $10
   jp XPEMPNX     ; next statement
 
 TRYRAND:
@@ -114,14 +114,14 @@ TRYRAND:
 ; Emit LD A,R, second byte, LD
 ; HL,state+3.
 
-  call EMITS
+  rst $18
   DB 3,$ED,$5F,$21
   ld de,RT_CTX+27
   call RTWORD    ; the state's top byte
 
 ; Emit XOR (HL), LD (HL),A.
 
-  call EMITS
+  rst $18
   DB 2,$AE,$77
   jp POPNXT      ; next statement
 
@@ -161,7 +161,7 @@ DEFLIST:
   call DEFLET    ; A = first letter
   ld b,a
   ld e,a         ; the last, so far
-  call SPACES
+  rst $20
   cp $AB         ; a range?
   jr nz,DEFSET
   inc hl         ; past the minus
@@ -186,7 +186,7 @@ DEFFILL:
   inc hl
   djnz DEFFILL
   pop hl
-  call SPACES
+  rst $20
   cp ','         ; another range?
   jp nz,NEXTSTMT
   inc hl         ; past the comma
@@ -198,7 +198,7 @@ DEFFILL:
 ; change.
 
 DEFLET:
-  call SPACES
+  rst $20
   sub 'A'        ; a letter?
   jp c,SYNERR
   cp 26
@@ -223,12 +223,12 @@ TRYONERR:
   ld a,d
   or e           ; line 0?
   call nz,ONDLOOK
-  call LDHLW     ; LD HL,handler
+  rst $28        ; LD HL,handler
   ld a,$22       ; LD (trap),HL
   ld de,GOTRAP
   call EMITGO
   ld de,(NOUTEVL)
-  call LDHLW     ; LD HL,arena base
+  rst $28        ; LD HL,arena base
   ld a,$22       ; LD (GOEVL),HL
   ld de,GOTRAP+2
   call EMITGO
@@ -252,7 +252,7 @@ TRYRESUM:
 
 ERLINE:
   call SETGO     ; transfer selected
-  call SPACES
+  rst $20
   cp '0'         ; a digit?
   jp c,SYNERR
   cp '9'+1
@@ -274,22 +274,22 @@ TRYPOKE:
   xor a          ; slot 0
   call XPSLOT    ; DE = its payload
   push de
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
 
 ; Emit LD D,H, LD E,L, CALL F32ADR.
 
-  call EMITS
+  rst $18
   DB 3,$54,$5D,$CD
   ld hl,(NOUTI16)
   ld de,I6_ADR
   add hl,de      ; relocated entry
   ex de,hl
-  call WORDOUT
+  rst $10
   pop de
   ld a,$2A       ; LD HL,(slot)
-  call EMITW
+  rst $30
   ld a,$E5       ; PUSH HL: address
-  call EMIT
+  rst $08
   call XPEMPTY   ; release the slot
   pop hl
   call EXPECT    ; then the value
@@ -298,7 +298,7 @@ TRYPOKE:
 
 ; Emit POP HL, LD (HL),A.
 
-  call EMITS
+  rst $18
   DB 2,$E1,$77
   jp NEXTSTMT
 
@@ -357,7 +357,7 @@ PTCLOSE:
   push af
   call SPRUN     ; the spaces
   ld a,$47       ; LD B,A
-  call EMIT
+  rst $08
   pop af
   cp $A6         ; SPC?
   jr z,PTSPC
@@ -368,7 +368,7 @@ PTCLOSE:
 ; Emit SUB B, JR NC,past the loop, NEG:
 ; spaces wanted, LD B,A.
 
-  call EMITS
+  rst $18
   DB 6,$90,$30,15,$ED,$44,$47
   jr PTLOOP
 
@@ -377,7 +377,7 @@ PTSPC:
 ; Emit OR A: no spaces?, JR Z,past the
 ; loop.
 
-  call EMITS
+  rst $18
   DB 3,$B7,$28,12
 
 ; Print B spaces, one at a time.
@@ -386,21 +386,21 @@ PTLOOP:
 
 ; Emit PUSH BC, LD HL,a space.
 
-  call EMITS
+  rst $18
   DB 2,$C5,$21
   ld de,(PRSPACE)
-  call WORDOUT
+  rst $10
 
 ; Emit LD B,1, CALL counted print.
 
-  call EMITS
+  rst $18
   DB 3,$06,1,$CD
   ld de,RT_PRINT
   call RTWORD
 
 ; Emit POP BC, DJNZ back.
 
-  call EMITS
+  rst $18
   DB 3,$C1,$10,$F4
   pop hl         ; source cursor
   jp SEMIAFT

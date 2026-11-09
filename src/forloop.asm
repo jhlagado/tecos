@@ -44,7 +44,7 @@ TRYFOR:
 
 FORSTI:
   ld de,(SRCCELL)
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
   ld de,(FORCELL)
   call LDDEW     ; LD DE,integer cell
   ld de,I6_TOI   ; F32I16 checks it
@@ -57,12 +57,12 @@ FORSTD:
   DB $A4
   call FXPR      ; limit
   push hl
-  call LDHLW     ; LD HL,limit slot
+  rst $28        ; LD HL,limit slot
   ld de,FR_LIM   ; FORLIM keeps it
   call FORCALL
   call XPEMPTY   ; release the slot
   pop hl
-  call SPACES
+  rst $20
   ld de,0        ; no STEP: 1 is used
   cp $A9         ; STEP
   jr nz,FORPUSHE
@@ -76,7 +76,7 @@ FORPUSHE:
   pop de
   call LDDEW     ; LD DE,step or zero
   ld de,(FORCELL)
-  call LDHLW     ; LD HL,variable cell
+  rst $28        ; LD HL,variable cell
   ld de,FR_PSH   ; FORPUSH enters body
   ld a,(FORKIND)
   or a           ; an integer?
@@ -110,11 +110,11 @@ NXLOOP:
   push hl
   call NXEMIT    ; LD HL,cell: NEXT
   pop hl
-  call SPACES
+  rst $20
   cp ','         ; another variable
   jp nz,NEXTSTMT
   inc hl         ; past the comma
-  call SPACES
+  rst $20
   jr NXLOOP
 
 NXBARE:
@@ -127,7 +127,7 @@ NXBARE:
 ; registers change.
 
 NXEMIT:
-  call LDHLW     ; LD HL,cell or zero
+  rst $28        ; LD HL,cell or zero
   ld de,FR_NXT
 
 ; Emit CALL to the FOR module's entry at
@@ -169,7 +169,7 @@ FXPR:
 ; type in XPRTYPE.
 
 FXPRANY:
-  call SPACES
+  rst $20
   ld (XPSOURCE),hl
   call XPRUN     ; slot 0 holds it
 

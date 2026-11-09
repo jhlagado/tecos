@@ -104,19 +104,19 @@ XPSFTY:
   jp z,XPSFVAL
   ld a,(XPSFS)
   call XPSLOTV   ; its slot
-  call LDHLW     ; LD HL,first slot
+  rst $28        ; LD HL,first slot
   ld a,(XPGOP)
   cp $C8         ; LEFT$ or later?
   jr c,XPSFONE
   ld a,$11       ; LD DE,second slot
-  call EMIT
+  rst $08
   ld de,(XPVALADR)
   ld hl,5        ; one slot on
   add hl,de      ; the next slot
   ex de,hl       ; DE = next slot
-  call WORDOUT
+  rst $10
   ld a,$3E       ; LD A,mode
-  call EMIT
+  rst $08
   ld a,(XPGOP)
   sub $C8        ; LEFT$ 0, RIGHT$ 1
   cp 2           ; MID$?
@@ -128,7 +128,7 @@ XPSFTY:
   inc a          ; MID$ to the end
 
 XPSFMD:
-  call EMIT
+  rst $08
   ld de,SR_SUB
   jr XPSFCALL
 
@@ -187,15 +187,15 @@ XPSFSTG:
   push af
   ld a,(XPSFS)
   call XPSLOT    ; DE = the count
-  call LDHLW     ; LD HL,count
+  rst $28        ; LD HL,count
   ld hl,5        ; one slot on
   add hl,de      ; the character
   ex de,hl
   call LDDEW     ; LD DE,character
   ld a,$3E       ; LD A,its type
-  call EMIT
+  rst $08
   pop af
-  call EMIT      ; 1 for a string
+  rst $08        ; 1 for a string
   ld de,SR_STG
   jr XPSFCALL
 
@@ -207,11 +207,11 @@ XPSFINP:
   jp nz,TYPERR
   ld a,(XPSFS)
   call XPSLOT    ; DE = the port
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
 
 ; Emit LD C,(HL), IN A,(C), second byte.
 
-  call EMITS
+  rst $18
   DB 3,$4E,$ED,$78
   ld de,SR_BYT   ; the byte as f32
   jp XPSFCALL
@@ -226,26 +226,26 @@ XPSFPEK:
   ld a,(XPSFS)
   call XPSLOT    ; DE = the address
   push de
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
 
 ; Emit LD D,H, LD E,L, CALL F32ADR.
 
-  call EMITS
+  rst $18
   DB 3,$54,$5D,$CD
   ld hl,(NOUTI16)
   ld de,I6_ADR
   add hl,de      ; relocated entry
   ex de,hl
-  call WORDOUT
+  rst $10
   pop de
   ld a,$2A       ; LD HL,(slot)
-  call EMITW
+  rst $30
 
 ; Emit LD A,(HL), LD HL,slot.
 
-  call EMITS
+  rst $18
   DB 2,$7E,$21
-  call WORDOUT
+  rst $10
   ld de,SR_BYT   ; the byte as f32
   jp XPSFCALL
 
@@ -259,7 +259,7 @@ XPSFPOS:
   call EMITRT
   ld a,(XPSFS)
   call XPSLOT    ; DE = its slot
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
   ld de,SR_BYT   ; the column as f32
   jp XPSFCALL
 
@@ -275,14 +275,14 @@ XPSFFRE:
 
 ; Emit LD DE,(array end), second byte.
 
-  call EMITS
+  rst $18
   DB 2,$ED,$5B
   ld de,RT_CTX+10
   call RTWORD    ; the array end
 
 ; Emit OR A, SBC HL,DE, second byte.
 
-  call EMITS
+  rst $18
   DB 3,$B7,$ED,$52
   ld a,(XPSFS)
   call XPSLOT    ; DE = its slot
@@ -326,12 +326,12 @@ XPSFSTR:
   ld (MODNUM),a
   ld a,(XPSFS)
   call XPSLOT    ; DE = the slot
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
   ld a,$CD       ; CALL the formatter
-  call EMIT
+  rst $08
   push de        ; the slot
   ld de,(NOUTFMT)
-  call WORDOUT
+  rst $10
   pop de
   call LDDEW     ; LD DE,slot
   ld hl,(NOUTSTR)
@@ -348,22 +348,22 @@ XPSFVAL:
   ld a,(XPSFS)
   call XPSLOT    ; DE = the slot
   ld a,$2A       ; LD HL,(slot+1)
-  call EMIT
+  rst $08
   inc de         ; its address field
-  call WORDOUT
+  rst $10
   dec de
   ld a,$3A       ; LD A,(slot)
-  call EMITW
+  rst $30
 
 ; Emit LD B,A, LD DE,slot.
 
-  call EMITS
+  rst $18
   DB 2,$47,$11
-  call WORDOUT
+  rst $10
   ld a,$0E       ; LD C,0: ASCII signs
-  call EMIT
+  rst $08
   xor a          ; its high byte
-  call EMIT
+  rst $08
   ld hl,(NOUTVAL)
   ld de,DV_DEC
   call CALLREL   ; relocated entry
@@ -413,27 +413,27 @@ XPACVOK:
 
 XPBYTE:
   call XPSLOT    ; DE = its payload
-  call LDHLW     ; LD HL,slot
+  rst $28        ; LD HL,slot
 
 ; Emit LD D,H, LD E,L, CALL F32I16.
 
-  call EMITS
+  rst $18
   DB 3,$54,$5D,$CD
   push de        ; slot
   ld hl,(NOUTI16)
   ld de,I6_TOI
   add hl,de      ; conversion entry
   ex de,hl
-  call WORDOUT
+  rst $10
   pop de
   ld a,$3A       ; LD A,(slot+1)
-  call EMIT
+  rst $08
   inc de         ; its high byte
-  call WORDOUT
+  rst $10
 
 ; Emit OR A, JP NZ,quantity error.
 
-  call EMITS
+  rst $18
   DB 2,$B7,$C2
   ld de,(NOUTERR)
   jp WORDOUT

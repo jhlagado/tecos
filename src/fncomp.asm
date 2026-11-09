@@ -17,7 +17,7 @@
 ; registers change.
 
 TRYDEF:
-  call SPACES    ; to the FN token
+  rst $20        ; to the FN token
   cp $B5         ; DEFINT
   jp z,DEFINT
   cp 'S'         ; DEFSNG or DEFSTR
@@ -25,7 +25,7 @@ TRYDEF:
   cp $A5         ; FN
   jp nz,SYNERR
   inc hl         ; past FN
-  call SPACES
+  rst $20
   call NAMEKS    ; a name or SYNTAX
   cp 2           ; numeric only
   jp nc,SYNERR
@@ -38,7 +38,7 @@ TRYDEF:
   cp '('         ; the parameter list
   jp nz,SYNERR
   inc hl         ; past the bracket
-  call SPACES
+  rst $20
   call NAMEKS    ; a name or SYNTAX
   cp 2           ; a string is
   jp z,TYPERR    ; TYPE MISMATCH
@@ -66,38 +66,38 @@ TRYDEF:
 ; left in the symbol row.
 
   ld a,$21       ; LD HL,body
-  call EMIT
+  rst $08
   ld hl,(POS)    ; after the opcode
   ld de,8        ; after these 3 words
   add hl,de
   ex de,hl       ; DE = the body
-  call WORDOUT
+  rst $10
   ld a,$22       ; LD (cell),HL
   ld de,(FNCELL)
-  call EMITW
+  rst $30
   ld a,$C3       ; JP past the body
-  call EMIT
+  rst $08
   call FNEND     ; DE = recorded end
-  call WORDOUT
+  rst $10
 
 ; The body's entry: DE is the caller's
 ; argument slot.
 
   ld a,$D5       ; PUSH DE: result slot
-  call EMIT
+  rst $08
   ld de,(FNPCELL)
   ld a,$2A       ; LD HL,(param)
-  call EMITW
+  rst $30
   ld a,$E5       ; PUSH HL
-  call EMIT
+  rst $08
   inc de         ; DE = param+2
   inc de         ; its high word
   ld a,$2A       ; LD HL,(param+2)
-  call EMITW
+  rst $30
 
 ; Emit PUSH HL, EX DE,HL: argument.
 
-  call EMITS
+  rst $18
   DB 2,$E5,$EB
   ld de,(FNPCELL)
   call LDDEW     ; LD DE,param
@@ -138,24 +138,24 @@ TRYDEF:
 ; result and return.
 
   ld a,$E1       ; POP HL
-  call EMIT
+  rst $08
   ld de,(FNPCELL)
   inc de         ; DE = param+2
   inc de         ; its high word
   ld a,$22       ; LD (param+2),HL
-  call EMITW
+  rst $30
   ld a,$E1       ; POP HL
-  call EMIT
+  rst $08
   ld de,(FNPCELL)
   ld a,$22       ; LD (param),HL
-  call EMITW
+  rst $30
   ld a,$D1       ; POP DE: result slot
-  call EMIT
+  rst $08
   ld de,(FNRES)  ; its slot
-  call LDHLW     ; LD HL,result
+  rst $28        ; LD HL,result
   call FNLDIR4   ; result to the caller
   ld a,$C9       ; RET
-  call EMIT
+  rst $08
   call FNSETEND  ; record the end
   jp POPNXT      ; next statement
 
@@ -165,12 +165,12 @@ FNLDIR4:
 
 ; Emit LD BC,4, one f32 value.
 
-  call EMITS
+  rst $18
   DB 2,$01,4
   xor a          ; high byte
-  call EMIT
+  rst $08
   ld a,$ED       ; LDIR
-  call EMIT
+  rst $08
   ld a,$B0       ; LDIR second byte
   jp EMIT
 
@@ -260,10 +260,10 @@ XPFNCALL:
   pop af         ; argument index
   call XPSLOTV   ; its slot
   ld a,$21       ; LD HL,cell
-  call EMIT
+  rst $08
   push de        ; the slot
   ld de,(XPARCEL)
-  call WORDOUT
+  rst $10
   pop de         ; DE = the slot
   call LDDEW     ; LD DE,argument
   ld hl,(NOUTFN)

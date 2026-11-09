@@ -22,18 +22,18 @@ TRYDATA:
   add hl,de      ; after the block
   ex de,hl       ; DE = jump target
   ld a,$C3       ; JP after the block
-  call EMITW
+  rst $30
   ld de,(LASTDT)
   ld hl,(POS)    ; block start
   ld (LASTDT),hl
-  call WORDOUT   ; link to the last
+  rst $10        ; link to the last
   ld de,(NUMBER)
-  call WORDOUT   ; the DATA line
+  rst $10        ; the DATA line
   ld hl,(DTSRC)  ; the items again
   ld a,1         ; emit
   call DTITEMS   ; emit them
   xor a          ; end tag
-  call EMIT
+  rst $08
   jp NEXTSTMT
 
 ; Walk the items from DTSRC. A is 0 to
@@ -49,7 +49,7 @@ DTITEMS:
   ld hl,(DTSRC)
 
 DTILOOP:
-  call SPACES    ; leading spaces go
+  rst $20        ; leading spaces go
   ld (DTTEXT),hl
   cp 34          ; quoted?
   jr z,DTIQUOT
@@ -200,10 +200,10 @@ DTPSZ:
   or a           ; measuring?
   ret z
   ld a,c         ; the tag
-  call EMIT      ; tag
+  rst $08        ; tag
   ld a,(DTLEN)
   ld b,a         ; B = length
-  call EMIT      ; length
+  rst $08        ; length
   ld hl,(DTTEXT)
   ld a,b
   or a           ; empty?
@@ -211,7 +211,7 @@ DTPSZ:
 
 DTPTEXT:
   ld a,(hl)      ; text byte
-  call EMIT
+  rst $08
   inc hl         ; next text byte
   djnz DTPTEXT
 
@@ -234,7 +234,7 @@ TRYREAD:
   ld (RDMODE),a
 
 RDLOOP:
-  call SPACES    ; to the target
+  rst $20        ; to the target
   ld (ARSTART),hl
   call NAMEKS    ; a name or SYNTAX
   ld (TARGTYPE),a
@@ -256,18 +256,18 @@ RDSCAL:
 RDITEM:
   push hl        ; source cursor
   ld a,$11       ; LD DE,slot 0
-  call EMIT
+  rst $08
   call RDSLOT    ; DE = slot 0
-  call WORDOUT
+  rst $10
   ld a,$3E       ; LD A,kind
-  call EMIT
+  rst $08
   ld a,(TARGTYPE)
   cp 2           ; a string?
   jr z,RDKIND    ; 2: a string
   xor a          ; a number
 
 RDKIND:
-  call EMIT
+  rst $08
   ld a,(RDMODE)  ; READ, INPUT or GET
   ld de,DT_READ
   or a
@@ -298,7 +298,7 @@ RDCOPY:
   or a           ; an element?
   jr z,RDCSCAL
   ld a,$D1       ; POP DE: element
-  call EMIT
+  rst $08
   jr RDCLDIR
 
 RDCSCAL:
@@ -307,19 +307,19 @@ RDCSCAL:
 
 RDCLDIR:
   ld a,$21       ; LD HL,slot 0
-  call EMIT
+  rst $08
   call RDSLOT    ; DE = slot 0
-  call WORDOUT
+  rst $10
   ld a,$01       ; LD BC,size
-  call EMIT
+  rst $08
   ld a,b         ; B = size
-  call EMIT
+  rst $08
   xor a          ; high byte
-  call EMIT
+  rst $08
 
 ; Emit LDIR, LDIR second byte.
 
-  call EMITS
+  rst $18
   DB 2,$ED,$B0
   jr RDNEXT
 
@@ -328,29 +328,29 @@ RDCLDIR:
 RDINT:
   call SELCV     ; the conversions
   ld a,$21       ; LD HL,slot 0
-  call EMIT
+  rst $08
   call RDSLOT    ; DE = slot 0
-  call WORDOUT
+  rst $10
 
 ; Emit LD D,H, LD E,L, CALL F32I16.
 
-  call EMITS
+  rst $18
   DB 3,$54,$5D,$CD
   ld hl,(NOUTI16)
   ld de,I6_TOI   ; its offset
   add hl,de      ; conversion entry
   ex de,hl       ; DE = the entry
-  call WORDOUT
+  rst $10
   ld a,$2A       ; LD HL,(slot 0)
-  call EMIT
+  rst $08
   call RDSLOT    ; DE = slot 0
-  call WORDOUT
+  rst $10
   ld a,(DTARR)   ; target form
   or a           ; an element?
   jr nz,RDIELEM
   ld a,$22       ; LD (cell),HL
   ld de,(TARGCELL)
-  call EMITW
+  rst $30
   jr RDNEXT
 
 RDIELEM:
@@ -358,12 +358,12 @@ RDIELEM:
 ; Emit POP DE: element, EX DE,HL, LD
 ; (HL),E, INC HL, LD (HL),D.
 
-  call EMITS
+  rst $18
   DB 5,$D1,$EB,$73,$23,$72
 
 RDNEXT:
   pop hl
-  call SPACES
+  rst $20
   cp ','         ; another target?
   jr nz,RDEND
   inc hl
@@ -435,17 +435,17 @@ TRYINPUT:
   inc de         ; this INPUT's number
   ld (INSTMT),de
   ld (INNUM),de  ; its key
-  call SPACES
+  rst $20
   cp 34          ; a prompt?
   jr nz,INNOPR
   call QLIT      ; its bytes
-  call SPACES
+  rst $20
   cp ';'         ; required after it
   jp nz,SYNERR
   inc hl
   push hl        ; source cursor
   ld a,$C3       ; JP over the bytes
-  call EMIT
+  rst $08
   ld hl,(POS)
   inc hl
   inc hl         ; after this word
@@ -455,7 +455,7 @@ TRYINPUT:
   ld d,0
   add hl,de      ; after the bytes
   ex de,hl
-  call WORDOUT
+  rst $10
   ld a,(LITLEN)
   or a           ; empty?
   jr z,INPRLD
@@ -464,32 +464,32 @@ TRYINPUT:
 
 INPRB:
   ld a,(hl)      ; prompt byte
-  call EMIT
+  rst $08
   inc hl
   djnz INPRB
 
 INPRLD:
   ld de,(STRADDR)
-  call LDHLW     ; LD HL,prompt
+  rst $28        ; LD HL,prompt
   ld a,$06       ; LD B,length
-  call EMIT
+  rst $08
   ld a,(LITLEN)
-  call EMIT      ; prompt length
+  rst $08        ; prompt length
   pop hl
   jr INBEGIN     ; source cursor
 
 INNOPR:
   ld a,$06       ; LD B,0: no prompt
-  call EMIT
+  rst $08
   xor a
-  call EMIT      ; high byte
+  rst $08        ; high byte
 
 INBEGIN:
   ld a,$11       ; LD DE,exit
-  call EMIT
+  rst $08
   call INKEY     ; this INPUT's row
   call FNEND     ; DE = recorded end
-  call WORDOUT
+  rst $10
   ld de,IN_BEG
   call INCALL
   jp RDLOOP
