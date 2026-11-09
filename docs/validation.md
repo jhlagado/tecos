@@ -12,9 +12,11 @@ The SAVE repair is unqualified. Three source states matter:
 
 The last two images are development builds from the committed TAS, assembled
 outside `dist/`. They are not qualified artifacts. The same toolchain
-rebuilt `6f0e…` from `6241276`. `build.json`, `dist/TED.COM`,
-`ted/test/fixtures/ted-native.json` and the `c5native` packet still name
-earlier images. `c5native` reproduces the `6241276` baseline only.
+rebuilt `6f0e…` from `6241276`. `build.json` and `dist/TED.COM` record
+the current image, built and checked against desktop Atom by
+`tools/build-ted.sh --atom --record`. `ted/test/fixtures/ted-native.json`
+and the `c5native` packet still name `6f0e…`; `c5native` reproduces the
+`6241276` baseline only.
 Main and downstream firmware pins are unchanged.
 
 The source folders are `tas/src/`, `ted/src/` and `tdb/src/`. The 71 assembly
