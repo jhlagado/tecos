@@ -7543,9 +7543,9 @@
     {
       "path": "/workspace/thorium/tools/qualification/romiso/launch.py",
       "realpath": "/workspace/thorium/tools/qualification/romiso/launch.py",
-      "bytes": 37613,
+      "bytes": 37081,
       "mode": "0o644",
-      "sha256": "59c41d75cfe7380749a479bc2211d5a51cf04f3de9c6c8de88fea74086b8a105"
+      "sha256": "eb53896e68137ad22f67150af525fb255a214b3c44772f9e1cc1162df090de8d"
     },
     {
       "path": "/workspace/thorium/tools/qualification/romiso/ops/close.py",
@@ -7557,30 +7557,30 @@
     {
       "path": "/workspace/thorium/tools/qualification/romiso/ops/pref.py",
       "realpath": "/workspace/thorium/tools/qualification/romiso/ops/pref.py",
-      "bytes": 11634,
+      "bytes": 11655,
       "mode": "0o644",
-      "sha256": "dd4e2b681119a3d7b9f51985eec7b52429e39f10c4f218eb00ad71975c743d90"
+      "sha256": "f664809b04caf1f6f460325a3fec7cf0a08775b8a54adad481af37a293841989"
     },
     {
       "path": "/workspace/thorium/tools/qualification/romiso/ops/run.js",
       "realpath": "/workspace/thorium/tools/qualification/romiso/ops/run.js",
-      "bytes": 7435,
+      "bytes": 7459,
       "mode": "0o644",
-      "sha256": "2a68bbc675039e996ac6d9f567e0fdc903b16373a772561700ba087dec55eaa3"
+      "sha256": "d7e714e7b5299c93cf5bd5e73c652024cf07fae8dc6408b903f473b1aaa9d3df"
     },
     {
       "path": "/workspace/thorium/tools/qualification/romiso/readme.md",
       "realpath": "/workspace/thorium/tools/qualification/romiso/readme.md",
-      "bytes": 5049,
+      "bytes": 5278,
       "mode": "0o644",
-      "sha256": "79ed51804eb176189bc8feaccbd62361dc3f20c46246464f4020097c3f63b63d"
+      "sha256": "759b4a17dfb5cae1f13d7bed18de1cd14894c34cc4f3eb5f36218803decaffd9"
     },
     {
       "path": "/workspace/thorium/tools/qualification/romiso/tail.md",
       "realpath": "/workspace/thorium/tools/qualification/romiso/tail.md",
-      "bytes": 4871,
+      "bytes": 5182,
       "mode": "0o644",
-      "sha256": "749dc88b70d32a2cdc9d89c65d1e4afc09b6032246c408e742392cb4e110a21c"
+      "sha256": "3603ec12fb001b91d1c508e64ec3457bb4f8f4cf399c5b9fa423c33d27ca59b1"
     },
     {
       "path": "/workspace/thorium/tools/qualification/romiso/worker.mjs",
@@ -7721,9 +7721,9 @@
     "pref": {
       "path": "/workspace/thorium/tools/qualification/romiso/ops/pref.py",
       "realpath": "/workspace/thorium/tools/qualification/romiso/ops/pref.py",
-      "bytes": 11634,
+      "bytes": 11655,
       "mode": "0o644",
-      "sha256": "dd4e2b681119a3d7b9f51985eec7b52429e39f10c4f218eb00ad71975c743d90"
+      "sha256": "f664809b04caf1f6f460325a3fec7cf0a08775b8a54adad481af37a293841989"
     },
     "close": {
       "path": "/workspace/thorium/tools/qualification/romiso/ops/close.py",
@@ -7735,9 +7735,9 @@
     "run": {
       "path": "/workspace/thorium/tools/qualification/romiso/ops/run.js",
       "realpath": "/workspace/thorium/tools/qualification/romiso/ops/run.js",
-      "bytes": 7435,
+      "bytes": 7459,
       "mode": "0o644",
-      "sha256": "2a68bbc675039e996ac6d9f567e0fdc903b16373a772561700ba087dec55eaa3"
+      "sha256": "d7e714e7b5299c93cf5bd5e73c652024cf07fae8dc6408b903f473b1aaa9d3df"
     }
   },
   "hostRuntimeIdentity": {
@@ -16255,7 +16255,112 @@
     ],
     "normalInlineHistoryBytes": 65536,
     "reference": "failure only; full original responses retained separately after measured closure; explicit provenance; no truncation",
-    "retentionContract": "/workspace/thorium/tools/qualification/romiso/tail.md"
+    "retentionContract": "/workspace/thorium/tools/qualification/romiso/tail.md",
+    "offlineSavedInputMembers": [
+      {
+        "member": "oracles/probe/project.dat",
+        "identity": {
+          "path": "/workspace/scratch/p5-dbe53-rom81403/capture/probe/project.dat",
+          "realpath": "/workspace/scratch/p5-dbe53-rom81403/capture/probe/project.dat",
+          "bytes": 699711,
+          "sha256": "51175d8a5938306a554d31f830c696b2024059c19311607f470834c4d0429d71",
+          "mode": "0o600"
+        }
+      },
+      {
+        "member": "oracles/probe/generat.dat",
+        "identity": {
+          "path": "/workspace/scratch/p5-dbe53-rom81403/capture/probe/generat.dat",
+          "realpath": "/workspace/scratch/p5-dbe53-rom81403/capture/probe/generat.dat",
+          "bytes": 4386864,
+          "sha256": "a8264b89e479fe3bd0469c62128876a9356d32b38aa492401c071b2eb9a8308d",
+          "mode": "0o600"
+        }
+      },
+      {
+        "member": "oracles/probe/native.dat",
+        "identity": {
+          "path": "/workspace/scratch/p5-dbe53-rom81403/capture/probe/native.dat",
+          "realpath": "/workspace/scratch/p5-dbe53-rom81403/capture/probe/native.dat",
+          "bytes": 1065676,
+          "sha256": "285ea1dacfa8b8ccfc1aa24b74a00acf348ea6a26cc5e07b3330a0afdc5d4d9a",
+          "mode": "0o600"
+        }
+      },
+      {
+        "member": "oracles/probe/map.dat",
+        "identity": {
+          "path": "/workspace/scratch/p5-dbe53-rom81403/capture/probe/map.dat",
+          "realpath": "/workspace/scratch/p5-dbe53-rom81403/capture/probe/map.dat",
+          "bytes": 2130086,
+          "sha256": "648ecc2b95b0dabb8deb2d24c8aa8726e7b788301a47fcae159a9fbd32485122",
+          "mode": "0o600"
+        }
+      },
+      {
+        "member": "oracles/probe/symbols.dat",
+        "identity": {
+          "path": "/workspace/scratch/p5-dbe53-rom81403/capture/probe/symbols.dat",
+          "realpath": "/workspace/scratch/p5-dbe53-rom81403/capture/probe/symbols.dat",
+          "bytes": 240259,
+          "sha256": "6c6208afeda459f0cc797477bc22c8ca0dabaca76cc4d66d5e2271c516eb591d",
+          "mode": "0o600"
+        }
+      },
+      {
+        "member": "oracles/final/project.dat",
+        "identity": {
+          "path": "/workspace/scratch/p5-dbe53-rom81403/capture/final/project.dat",
+          "realpath": "/workspace/scratch/p5-dbe53-rom81403/capture/final/project.dat",
+          "bytes": 699711,
+          "sha256": "865f794e3b84d301858cc9d55ce52150374c19d0b99b297b3c550325bb75d273",
+          "mode": "0o600"
+        }
+      },
+      {
+        "member": "oracles/final/generat.dat",
+        "identity": {
+          "path": "/workspace/scratch/p5-dbe53-rom81403/capture/final/generat.dat",
+          "realpath": "/workspace/scratch/p5-dbe53-rom81403/capture/final/generat.dat",
+          "bytes": 4387236,
+          "sha256": "59964c26ebe056a20f09ac51a6c39f60771fbf70ad0e9a3459c1c1eda0d1b888",
+          "mode": "0o600"
+        }
+      },
+      {
+        "member": "oracles/final/native.dat",
+        "identity": {
+          "path": "/workspace/scratch/p5-dbe53-rom81403/capture/final/native.dat",
+          "realpath": "/workspace/scratch/p5-dbe53-rom81403/capture/final/native.dat",
+          "bytes": 1065676,
+          "sha256": "7fe1597c202ecf16267502dddf62de48eb80dcd7e1399a585ba37ae78a275bda",
+          "mode": "0o600"
+        }
+      },
+      {
+        "member": "oracles/final/map.dat",
+        "identity": {
+          "path": "/workspace/scratch/p5-dbe53-rom81403/capture/final/map.dat",
+          "realpath": "/workspace/scratch/p5-dbe53-rom81403/capture/final/map.dat",
+          "bytes": 2130086,
+          "sha256": "661724546adb7fd88cd0e9eaff96d59ffa33f187013965a365a4df2a6a659176",
+          "mode": "0o600"
+        }
+      },
+      {
+        "member": "oracles/final/symbols.dat",
+        "identity": {
+          "path": "/workspace/scratch/p5-dbe53-rom81403/capture/final/symbols.dat",
+          "realpath": "/workspace/scratch/p5-dbe53-rom81403/capture/final/symbols.dat",
+          "bytes": 240259,
+          "sha256": "c3779900caa081674ab92396f3226f28e77b9a71e3a279b150ebb86875f02b7f",
+          "mode": "0o600"
+        }
+      }
+    ],
+    "offlineSavedInputPayloadBytes": 17045564,
+    "offlineSavedInputUstarMemberBytes": 17053696,
+    "offlineFramingProof": "incremental ten regular USTAR members only; full archive/framing/Root recipe still pending, not a fit result"
   },
   "rootPreflightContract": {
     "kind": "ROMISO_ROOT_OPERATOR_CONTEXT",
@@ -16288,5 +16393,21 @@
     "projection": "separate exact commandReady false-to-true offer projection only if explicitly reviewed; runtimeAuthority remains false; rebind offer hash outside source",
     "execution": "separate published Root allocation, no automatic successor"
   },
-  "qualificationBoundary": "Detached finite controls only. No native qualification, product pin, gate, Reader115 result, historical failure or native two-call topology changes."
+  "qualificationBoundary": "Detached finite controls only. No native qualification, product pin, gate, Reader115 result, historical failure or native two-call topology changes.",
+  "operatorShell": "/usr/bin/dash",
+  "operatorShellIdentity": {
+    "path": "/usr/bin/dash",
+    "realpath": "/usr/bin/dash",
+    "bytes": 129736,
+    "sha256": "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7",
+    "mode": "0o755"
+  },
+  "inputDurabilityContract": {
+    "requiredBeforeRelevantSelf": true,
+    "sourceOnly": true,
+    "observation": false,
+    "reader": "owned stable regular-file descriptor, full EOF/hash/fsync before final identity check; failure is retained under original limits",
+    "copiedAuthorityHelperBodyChanged": true,
+    "oldHelperActualNotNewBodyEvidence": true
+  }
 }

@@ -31,7 +31,7 @@ const state = {kind: 'ROMISO_AUTOMATIC_ROOT_SEQUENCE_REVIEW_REQUIRED',
   runtimeCommand, preflight: [], runtime: [], closure: []};
 async function terminal(history, command) {
   let response = await tools.exec_command({cmd: command, workdir: '/workspace/thorium',
-    login: false, yield_time_ms: 1000, max_output_tokens: 8000});
+    shell: '/usr/bin/dash', login: false, yield_time_ms: 1000, max_output_tokens: 8000});
   history.push(response); store('romisoAutomaticActual', state);
   while (response.session_id !== undefined && response.exit_code === undefined) {
     response = await tools.write_stdin({session_id: response.session_id, chars: '',

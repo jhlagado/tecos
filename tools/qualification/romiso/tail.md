@@ -58,8 +58,12 @@ accepting an ending or releasing the logical slot. No automatic successor runs.
 
 Create tgz and idx only afterwards, without modifying any measured file. Retain
 every actual partial file, full original tool responses, the exact nine-source
-snapshot, canonical cases, all eighteen protected originals, embedded runtime
-manifest and complete source/provider identity index. Runtime binaries may stay
+snapshot, canonical cases, all eighteen protected originals, all ten complete
+saved failed-native oracle DATA payloads, embedded runtime manifest and complete
+source/provider identity index. The ten saved inputs total 17,045,564 bytes.
+Use the offer's exact oracles/probe and oracles/final member names and hashes.
+Their regular tar headers/padding alone add 17,053,696 bytes; that is only an
+incremental cost, not the full framing/fit proof. Runtime binaries may stay
 hash-bound providers; copying the entire runtime is not implied. Record the
 original absolute path, archive member name, byte count, mode and full SHA-256
 for each retained member, and distinguish later metadata from measured files.

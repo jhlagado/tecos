@@ -31,13 +31,17 @@ A future accepted packet needs a separately published Root allocation naming
 the exact packet, offer and reviewed combined commands. Only then may Root
 populate the closed context consumed by ops/run.js and evaluate that whole file
 through functions.exec. It is not a Node CLI. Its preflight and closer use pinned
-Python -I -S -B, an empty environment with only PATH, LANG, LC_ALL and TMPDIR,
-and cwd /workspace/thorium. No source helper, import, syntax check or runtime job
+Python -I -S -B through explicitly pinned /usr/bin/dash, an empty environment
+with only PATH, LANG, LC_ALL and TMPDIR, and cwd /workspace/thorium.
+No source helper, import, syntax check or runtime job
 is authorised by these instructions.
 
 Preflight verifies the complete graph, original host, runtime tree/link/absence
 sets, source modes, fresh eleven-name namespace and free shared lock. Only a
-positive final summary permits the owner. The external allocation, original
+positive final summary permits the owner. Full source/input/provider reads
+reach EOF, hash and fsync their owned descriptor before final identity checks
+and the relevant SELF sample. Failure is retained within the original limits.
+The external allocation, original
 preflight and full input observation have separate hashes and provenance.
 The caller pins the Python executable; the closer checks its isolation flags,
 environment and cwd. None of these source assertions proves an actual run.

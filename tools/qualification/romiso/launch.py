@@ -56,11 +56,10 @@ def deadline():
 
 
 def digest(path):
-    value = hashlib.sha256()
-    with Path(path).open('rb') as source:
-        for block in iter(lambda: source.read(131072), b''):
-            value.update(block)
-    return value.hexdigest()
+    path = Path(path); before = path.lstat()
+    _, frame = authority_bytes(path, before.st_size,
+        dict(mode=oct(stat.S_IMODE(before.st_mode))), retain=False)
+    return frame['sha256']
 
 
 # Bind the rules before parsing them.
@@ -80,6 +79,7 @@ def authority_bytes(path, maximum, expected=None, retain=True):
             if not block: break
             count += len(block); require(count <= maximum, 'authority EOF cap'); h.update(block)
             if retain: chunks.append(block)
+        os.fsync(fd)
         after = os.fstat(fd); named = path.lstat()
         require(count == before.st_size and identity(after) == identity(before) == identity(named) and
                 path.resolve() == path, 'stable complete authority EOF')
@@ -166,11 +166,7 @@ def read_json(path, cap):
 
 
 def check_row(row):
-    path = Path(row['path']); value = path.lstat()
-    require(stat.S_ISREG(value.st_mode) and value.st_size == row['bytes']
-            and oct(stat.S_IMODE(value.st_mode)) == row['mode']
-            and str(path.resolve()) == row['realpath'] and digest(path) == row['sha256'],
-            'input member mismatch: ' + str(path))
+    authority_bytes(Path(row['path']), row['bytes'], row, retain=False)
 
 
 def members():
@@ -206,9 +202,7 @@ def verify_runtime():
         path = Path(name)
         require(not path.exists() and not path.is_symlink(), 'optional runtime path appeared')
     for row in runtime['members']:
-        path = Path(row['path']); value = path.lstat()
-        require(stat.S_ISREG(value.st_mode) and str(path.resolve()) == row['realpath'] and value.st_size == row['bytes'] and
-                oct(stat.S_IMODE(value.st_mode)) == row['mode'] and digest(path) == row['sha256'], 'runtime input changed: ' + str(path))
+        check_row(row)
     for tree in runtime['closedTrees']:
         root = Path(tree['path'])
         require(stat.S_ISDIR(root.lstat().st_mode) and root.resolve() == root, 'plain canonical runtime root')

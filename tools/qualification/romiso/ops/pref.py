@@ -53,6 +53,7 @@ def file_bytes(path, maximum, expected=None, retain=True):
             if not block: break
             count+=len(block); need(count<=maximum,'full input EOF cap'); h.update(block)
             if retain: chunks.append(block)
+        os.fsync(fd)
         need(count==before.st_size and identity(before)==identity(os.fstat(fd))==identity(path.lstat()) and
              path.resolve()==path,'stable full input EOF')
     finally: os.close(fd)
