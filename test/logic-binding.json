@@ -23,7 +23,7 @@
     "src/runtime/mathfn.asm": "95099c189fff2ba7d197142ee933ffc5109dd14298354e23a590ff896b44b5de",
     "src/runtime/mathfn2.asm": "a29b088c33375bc6bb1c274db02602115720d15443c44930afb642f2eba34960",
     "src/generated/runtime.inc": "428798488f693059afc176aaac140b87c42892e5ba76cac40a5f42ac656b3ffe",
-    "src/generated/goto.inc": "5c8d96f06d4953d9b13663be7a4d92f8bf30a8c5e9a30037ad9fb4cbb52b37da",
+    "src/generated/goto.inc": "f5e6510472bd363f67ba2391df3c024f8f82a4d45d4ecb86edec3d1a4f61309b",
     "src/generated/control.inc": "3d2beb71c34faf7efaeb02dfe77c286bb06bb0cf0f584503c6b533ae316b75e7",
     "test/arithmetic-binding.json": "21665ac1cfb8faac283b9f738b30511010c7e8401475a8cf1a9bd30e97cda3b4",
     "test/floor-binding.json": "bb2995c8b5c5ed39f1f9b15bc78bcf6ebd2522bf05eed6257b21c9502594da4d",

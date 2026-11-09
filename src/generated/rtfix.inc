@@ -8,12 +8,12 @@
 ; c42892e5ba76cac40a5f42ac656b3ffe
 
 ; Transfer SHA256 (include file):
-; f5e6510472bd363f67ba2391df3c024f
-; 8f82a4d45d4ecb86edec3d1a4f61309b
+; b36df8e17ebeecaa17a369346f6fcf36
+; c111770af0c56e24d6466a543ed8facb
 
 ; Control SHA256 (include file):
-; 3d2beb71c34faf7efaeb02dfe77c286b
-; b06bb0cf0f584503c6b533ae316b75e7
+; f595114a2e813db6e50fef3e58b2e77f
+; a01faf677fbd605bc21d147e8c0a1f82
 
 RT_FIX:
   DB $09,$09,$0C,$03,$0B,$08,$08,$07
@@ -25,7 +25,7 @@ RT_FIX:
 GO_FIX:
   DB $51,$47,$46,$07,$48,$05,$06,$45
   DB $44,$5F,$13,$43,$05,$03,$44,$57
-  DB $45,$46,$04,$45,$48,$00
+  DB $45,$46,$43,$03,$04,$45,$48,$00
 
 CT_FIX:
   DB $01,$0A,$09,$03,$84,$04,$04,$03

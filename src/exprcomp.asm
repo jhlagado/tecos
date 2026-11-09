@@ -517,7 +517,7 @@ XPAERX:
   pop de
   call GOWORD
   xor a          ; a number
-  jr XPAPUBT
+  jp XPAPUBT
 
 ; A string variable: copy its three-byte
 ; descriptor into the slot.

@@ -136,8 +136,10 @@ RGPRINT:
 ; HL: find ERR from the message's first
 ; letter and length B, keep it and the
 ; line as ERL, disarm, empty the CPU
-; stack and go to the handler. FOR and
-; GOSUB frames are kept.
+; stack and the evaluation arena, whose
+; base ON ERROR left in GOEVL, and go to
+; the handler. FOR and GOSUB frames are
+; kept.
 
 RGTRAP:
   push hl        ; the handler
@@ -172,6 +174,8 @@ RGCODE:
   ld (GOERL),hl
   ld hl,0        ; disarmed
   ld (GOTRAP),hl
+  ld hl,(GOEVL)  ; the empty evaluation
+  ld (RT_CTX+8),hl
   ld sp,(RT_CTX+16)
   ex de,hl
   jp (hl)        ; the handler runs
@@ -239,6 +243,7 @@ RGCODES:  DB    'N',27,1,'S',17,2
 
 GOSTATE:
 GOTRAP:   DW    0
+GOEVL:    DW    0
 GOERL:    DW    0
 GOERR:    DB    0
 UNDEFMSG: DB    "?UNDEF'D STATEMENT"

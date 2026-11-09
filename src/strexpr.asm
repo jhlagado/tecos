@@ -402,14 +402,18 @@ XPBYTE:
   jp WORDOUT
 
 ; Return carry when token A starts a
-; function call: FN, INKEY$, SGN, INT
-; and ABS, LEN to MID$, INP or STRING$.
-; A survives.
+; function call: FN, INKEY$, ERR, ERL,
+; SGN, INT and ABS, LEN to MID$, INP or
+; STRING$. A survives.
 
 ISFUNC:
   cp $A5         ; FN
   jr z,ISFYES
   cp $CD         ; INKEY$
+  jr z,ISFYES
+  cp $D3         ; ERR
+  jr z,ISFYES
+  cp $D4         ; ERL
   jr z,ISFYES
   call ISUNFN    ; a unary function?
   ret c

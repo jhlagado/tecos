@@ -216,6 +216,8 @@ DEFLET:
 ; ON ERROR GOTO line, with HL at the ERR
 ; token: ERROR is ERR then OR. Line 0
 ; disarms the trap; another must exist.
+; The arena's base goes with it, so the
+; trap can empty the arena.
 ; Main registers change.
 
 TRYONERR:
@@ -238,6 +240,14 @@ TRYONERR:
   ld a,$22       ; LD (trap),HL
   call EMIT
   ld de,GOTRAP
+  call GOWORD
+  ld a,$21       ; LD HL,arena base
+  call EMIT
+  ld de,(NOUTEVL)
+  call WORDOUT
+  ld a,$22       ; LD (GOEVL),HL
+  call EMIT
+  ld de,GOTRAP+2
   call GOWORD
   jp NEXTSTMT
 
