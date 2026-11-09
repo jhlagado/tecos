@@ -54,10 +54,12 @@ FIEXP:
   jp nz,TRAP_IQ
   bit 7,b        ; -32768?
   jr nz,FIMIN
+  ld c,e         ; keep the value's E
   pop de
   pop af         ; the kind
   push af
   push de
+  ld e,c
   jp nc,TRAP_IQ  ; signed ends at 32767
   ld a,142       ; an address to 65535
   jr FIMAG
