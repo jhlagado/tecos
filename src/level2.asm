@@ -439,6 +439,5 @@ PTLOOP:
   call EMIT
   pop hl         ; source cursor
   jp SEMIAFT
-PTCUT:    DW    0
 CLSSEQ:   DB    27,"[2J",27,"[H"
 CLSLEN    EQU   $-CLSSEQ

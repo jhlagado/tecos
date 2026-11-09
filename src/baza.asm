@@ -32,10 +32,10 @@ ELSTK     EQU   LINEBUF+256
 ELSDEP    EQU   ELSTK+16
 FORKIND   EQU   ELSDEP+1
 DEFTAB    EQU   FORKIND+1
-STKBASE   EQU   DEFTAB+26
-STKTOP    EQU   STKBASE+768
-COMEND    EQU   STKTOP
-BSSLEN    EQU   STKBASE-BSSBASE
+
+; The compiler's state follows DEFTAB,
+; then the stack; DATA.ASM lays them
+; out.
 
   ORG $0100
   jp START

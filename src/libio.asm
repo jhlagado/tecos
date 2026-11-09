@@ -208,6 +208,3 @@ LIBMMSG:  DB    "Runtime library"
 LIBBMSG:  DB    "Runtime library"
           DB    " BAZA.RTL does"
           DB    " not match",13,10,"$"
-LIBREC:   DB    0
-LIBPOS:   DW    0
-LIBLEN:   DW    0
