@@ -13,15 +13,23 @@ SAVE:
   cp ' '
   jp z,SAVUNNAM
   call SAVROLDO
-  ld a,(FLAGS)
-  rlca
-  jr nc,SAVWORK
   call SAVCOPSE
   call SAVREQAB
   jr nc,SAVWORK
+  ld a,(FLAGS)
+  rlca
+  jr nc,SAVROCHK
   ld a,' '
   ld (FCB+1),a
   jr SAVCON
+
+; Save read-only check (SAVROCHK).
+; Refuse before creating files.
+
+SAVROCHK:
+  ld a,(TRAFCB+9)
+  rlca
+  jr c,SAVCON
 
 SAVWORK:
   call SAVSETTE
@@ -188,7 +196,6 @@ SAVRECLO:
   or l
   ret z
   ld de,128
-  or a
   sbc hl,de
   jr c,SAVSHOCO
   ex de,hl
@@ -245,7 +252,6 @@ SAVRECRE:
   add hl,de
   ld (SCRATCHA),hl
   ld hl,(SCRATCHB)
-  or a
   sbc hl,de
   ld (SCRATCHB),hl
   jr SAVRECLO
@@ -280,7 +286,6 @@ SAVROLTE:
   call SAVSETTE
   ld c,16
   call TRACAL
-  call SAVSETTE
   ld c,19
   call TRACAL
   ld a,(SAVSTA)
@@ -317,7 +322,7 @@ SAVCOPSE:
 SAVSETTE:
   call SAVCOPSE
   ld hl,$2424
-  ld a,'$'
+  ld a,l
   jr SAVSETEX
 
 ;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
