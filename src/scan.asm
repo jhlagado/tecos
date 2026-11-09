@@ -316,7 +316,7 @@ SPENDST:
   call SPACES
 
 ENDST:
-  or a
+  or a           ; the line's end?
   ret z
   cp ':'
   ret z
