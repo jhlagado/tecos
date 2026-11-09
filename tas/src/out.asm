@@ -217,7 +217,8 @@ TXTOK:    ISTR  " written\r\n"
 
 ; WORKNM names NAME.$$$ in the work
 ; file's FCB, the output's drive
-; and name.
+; and name. Changes BC, DE, HL and
+; flags; A is kept.
 
 WORKNM:
   ld hl,OUTFCB
@@ -263,9 +264,10 @@ ROTEST:
   jp ERROR
 
 ; THORF names THOR.xxx in the work
-; file's FCB, BC at the type. The work
-; files are gone by then, or the build
-; has ended. Changes all registers.
+; file's FCB, BC at the type. A closed
+; NAME.$$$ may still be on the disk:
+; its FCB is free once it is closed.
+; Changes all registers.
 
 THORF:
   ld hl,TXTTHO
@@ -328,7 +330,9 @@ ERRCLR:
 
 ; ERRREC writes the printed line to
 ; THOR.ERR, one record, if ERRCLR clears
-; the way for it.
+; the way for it. The line runs from
+; DEFDMA to ERRTP; the record is padded
+; with ^Z. Changes all registers.
 
 ERRREC:
   call ERRCLR

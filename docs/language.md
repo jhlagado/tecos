@@ -22,6 +22,16 @@ files stay. With `THOR.SES` in the area, a failure writes its printed line to
 `THOR.ERR`, one record, and a good build deletes that file. A read-only `THOR.ERR`
 stays as it is. With no `THOR.SES`, `THOR.ERR` is not touched.
 
+Known limits, kept in release 1:
+
+- An output named `THOR.ERR` is not kept by a failed build when `THOR.SES`
+  is present: the failure's record replaces it. Name outputs otherwise.
+- A work file left as `NAME.$$$` or `NAME.$$D` and marked read-only stops
+  the build at the BDOS's `File R/O` message; a key then returns to the
+  CCP. Remove the read-only mark or the file and build again.
+- On a full disk the record can't be written, and `THOR.ERR` can be left
+  empty. The build still ends with FF00h.
+
 ## What is not accepted
 
 | Refused | Use instead |
