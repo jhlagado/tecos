@@ -10,14 +10,15 @@ The SAVE repair is unqualified. Three source states matter:
 | `216eed0` | `ab02170cce73e2706b6bd37ebf77c9289cb41b8bc10f68c8e10eb4f1ae0a900c` | Adds the read-only refusal. Superseded. |
 | current | `75fd6c64d8e07f6733f3ecd94d2dcaf19f6080fa8ef8c20b37e2fa54fcbc269a` | Read-only status `16h` and no rollback after install |
 
-The last two images are development builds from the committed TAS, assembled
-outside `dist/`. They are not qualified artifacts. The same toolchain
-rebuilt `6f0e…` from `6241276`. `build.json` and `dist/TED.COM` record
-the current image, built and checked against desktop Atom by
-`tools/build-ted.sh --atom --record`. `ted/test/fixtures/ted-native.json`
-and the `c5native` packet still name `6f0e…`; `c5native` reproduces the
-`6241276` baseline only.
-Main and downstream firmware pins are unchanged.
+The current image `75fd6c64…` is the release 1 TED. `build.json` and
+`dist/TED.COM` record it, built and checked against desktop Atom by
+`tools/build-ted.sh --atom --record`. It is evidenced in emulation: Origo
+P2 `saveos01` runs it on TEC-OS, and TEC-OS's `test/ted.test.mjs` passes on
+its starter card, which pins this image. It has no physical-hardware or
+native-gate qualification. The same toolchain rebuilds `6f0e…` from
+`6241276` and `ab02170c…` from `216eed0`.
+`ted/test/fixtures/ted-native.json` and the `c5native` packet name `6f0e…`
+as the historical baseline only.
 
 The source folders are `tas/src/`, `ted/src/` and `tdb/src/`. The 71 assembly
 and include files use lowercase 8.3 names. `source83.tsv` records their origins
@@ -31,9 +32,9 @@ It reported no other faults. The TDB build must produce those inputs before
 the complete input check can pass.
 
 These checks cover text layout, names, recorded declarations and include links.
-They do not establish assembled-byte or symbol equality. Native preservation,
-fresh build outputs and semantic comment corrections remain separate work.
-Historical results retain their original inputs.
+Byte equality is established separately (Origo P2 `mainident01`): TAS is
+unchanged, and TED and TDB differ from Thorium `main`'s images only by the
+SAVE and DBE-53 repairs. Historical results retain their original inputs.
 
 The current source also includes the independently reviewed TAS/TED sentence
 revision. All 49 source identities have a complete application readback, with
@@ -43,9 +44,10 @@ TED27 static checks pass. The combined72-file check still reports exactly the
 five generated TDB inputs above and no other faults.
 
 The separate DBE-53 listing fix adds `jr stPast` after the one-byte fallback.
-Its native build and behaviour remain unqualified. The test source is under
-`tdb/test/dbe53/`; its input bundle is inactive pending exact historical ROM,
-debug-map, build and runtime bindings. Product main has not adopted this work.
+Its four native cases ran once against the historical TEC-OS `814bc44` ROM
+(Origo P5 `dbe53native01`); the tracked `tdb/test/dbe53/bundle.dat` stays
+inactive. TDB is outside release 1, and `build.json` still records its
+pre-repair image `adce6242`.
 
 In source83.tsv, current hashes and byte counts include the wording revision
 and pending listing repair. The origin columns retain their historical input

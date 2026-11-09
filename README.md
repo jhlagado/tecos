@@ -93,11 +93,9 @@ is how `TDB` is built.
 
 ## Build
 
-The compact83 source/path adapters and static checker are currently source-only
-work. Applying the lowercase sources does not establish binary/symbol equality,
-current-rule validation or a native build. No new `dist/` result or expected
-hash is supplied by formatting. Exact review and separately allocated verification
-remain required; historical results stay at their own inputs.
+The compact lowercase sources build the same TAS bytes as before, and the
+same TED and TDB bytes apart from the reviewed SAVE and DBE-53 repairs (Origo
+P2 `mainident01`). Historical results stay at their own inputs.
 
 
 Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core
@@ -110,13 +108,15 @@ from a folder.
 1. `tools/build-tas.sh` builds `build/tas/TAS.COM` from `tas/src` and checks the
    fixed point: the new `TAS.COM`, run on a small CP/M, assembles its own source to
    its own bytes. It copies the result to `dist/TAS.COM`.
-2. `tools/build-ted.sh` copies the27 local source/include files in `ted/src/`
+2. `tools/build-ted.sh` copies the 27 local source/include files in `ted/src/`
    into a fresh, retained private `build/ted-src.*` stage and builds `ted.asm`
    there. It produces `build/ted/TED.COM` and `build/ted/ted.sym` from `TAS`'s
    debug file ([tools/dbg-sym.mjs](tools/dbg-sym.mjs)). Frozen Edit at the
    [build.json](build.json) pin is derivation provenance; this build never resets,
    cleans or overlays an upstream Edit checkout. `TECOS_ABI` overrides only the
-   staged copy. The existing Edit tests retain their separate historical scope.
+   staged copy. The Edit-derived tests in `ted/test/` (`prove-editor.mjs` and
+   its harness) are retired as historical: they need the frozen Edit toolchain
+   and old file names. `ted/test/saveos.mjs` runs TED's SAVE cases on TEC-OS.
 
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
 writes new figures after a change to the source.
@@ -143,12 +143,12 @@ for [TAS](docs/readtas.md), [TED](docs/readted.md) and [TDB](docs/readtdb.md).
 | --- | --- |
 | `tas/src/` | The assembler's source; `tas.asm` is the root |
 | `tdb/src/` | The debugger's source |
-| `ted/src/` | The editor:27 local source/include files, root `ted.asm`, with frozen Edit derivation provenance. Owned tests are in `ted/test/` |
+| `ted/src/` | The editor: 27 local source/include files, root `ted.asm`, with frozen Edit derivation provenance. Owned tests are in `ted/test/` |
 | `tools/` | The build |
 | `docs/` | The language, the debug-file format, the source style and how `TDB` is built |
 | `upstream/` | The clones the build uses (not tracked) |
 
-Current CP/M source payload basenames are lowercase8.3 on the host. Runtime CP/M
+Current CP/M source payload basenames are lowercase 8.3 on the host. Runtime CP/M
 FCB/map keys and commands remain uppercase (for example `THOR.PRJ`). The host demo
 descriptor is `demo/project/thor.prj`. Static manifests in `tools/fmtdata/` resolve
 relative to this clone; they need no Origo checkout or preview directory. See

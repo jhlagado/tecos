@@ -15,20 +15,22 @@ flat image. A source of type `DBG`, or an output of type `DBG` or of a type
 starting with `$`, is refused with the usage line, since the debug file or a work
 file would take its place. The debug file goes on the source's drive under the source's name.
 Output and debug file are built under work names, `NAME.$$$` and `NAME.$$D`, and
-renamed at the end. A failed build leaves earlier outputs in place and no work
-file, and ends with FF00h by BDOS function 108, so a `:` piece of a chained line
-stops. A read-only output or debug file is refused with `read-only`, and earlier
-files stay. With `THOR.SES` in the area, a failure writes its printed line to
-`THOR.ERR`, one record, and a good build deletes that file. A read-only `THOR.ERR`
-stays as it is. With no `THOR.SES`, `THOR.ERR` is not touched.
+renamed at the end. Apart from the known limits below, a failed build leaves
+earlier outputs in place and no work file, and ends with FF00h by BDOS function
+108, so a `:` piece of a chained line stops. A read-only output or debug file is
+refused with `read-only`, and earlier files stay. With `THOR.SES` in the area, a
+failure writes its printed line to `THOR.ERR`, one record, and a good build
+deletes that file. A read-only `THOR.ERR` stays as it is. With no `THOR.SES`,
+`THOR.ERR` is not touched.
 
 Known limits, kept in release 1:
 
 - An output named `THOR.ERR` is not kept by a failed build when `THOR.SES`
   is present: the failure's record replaces it. Name outputs otherwise.
 - A work file left as `NAME.$$$` or `NAME.$$D` and marked read-only stops
-  the build at the BDOS's `File R/O` message; a key then returns to the
-  CCP. Remove the read-only mark or the file and build again.
+  the build at the BDOS's `File R/O` message; a key then warm boots to the
+  CCP, not FF00h, and a `NAME.$$D` can be left behind. Remove the read-only
+  mark or the files and build again.
 - On a full disk the record can't be written, and `THOR.ERR` can be left
   empty. The build still ends with FF00h.
 
