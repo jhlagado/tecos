@@ -112,8 +112,8 @@
     {
       "id": "numeric-review-let-ST-default",
       "source": "10 ST=2:PRINTST\n",
-      "compileError": "?SYNTAX ERROR IN 10",
-      "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
+      "historicalOutput": "?SYNTAX ERROR IN 10\r\n",
+      "expected": " 2 \r\n"
     },
     {
       "id": "numeric-review-let-ST-integer",
@@ -124,7 +124,7 @@
     {
       "id": "numeric-review-let-adjacent-variable",
       "source": "10 A=2:B=1A:PRINTB\n",
-      "failure": "construct not yet implemented",
+      "failure": "Not implemented",
       "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
     },
     {
@@ -155,20 +155,20 @@
     {
       "id": "numeric-review-ST-overflow-order",
       "source": "10 ST=1E999\n",
-      "compileError": "?SYNTAX ERROR IN 10",
+      "compileError": "?OVERFLOW ERROR IN 10",
       "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-ST-longalias-overflow",
       "source": "10 STUFF=1E999\n",
-      "compileError": "?SYNTAX ERROR IN 10",
+      "compileError": "?OVERFLOW ERROR IN 10",
       "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
     },
     {
       "id": "numeric-review-ST-missing-equals",
       "source": "10 ST 1E999\n",
-      "compileError": "?SYNTAX ERROR IN 10",
-      "historicalOutput": "?SYNTAX ERROR IN 10\r\n"
+      "historicalOutput": "?SYNTAX ERROR IN 10\r\n",
+      "failure": "Not implemented"
     },
     {
       "id": "numeric-review-ST-string-kind-overflow",
@@ -191,7 +191,7 @@
     {
       "id": "numeric-review-ST-after-output",
       "source": "10 PRINT\"A\";:ST=1E999\n",
-      "compileError": "?SYNTAX ERROR IN 10",
+      "compileError": "?OVERFLOW ERROR IN 10",
       "historicalOutput": "A\r\n?SYNTAX ERROR IN 10\r\n"
     },
     {

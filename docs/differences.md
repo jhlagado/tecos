@@ -146,6 +146,8 @@ does.
   can read low until the next collection.
 - `TI`, `TI$` and `ST` are ordinary variables, as in Level II: the
   reference's clock and status variables are Commodore features.
+- `TAB(` and `SPC(` belong to `PRINT`; anywhere else they are SYNTAX, as
+  in Level II.
 - `STOP` ends the program as `END` does. There is no `CONT`, so it does
   not print `BREAK IN n`.
 - `USR` is not implemented: each machine wires it differently.

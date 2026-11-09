@@ -5,7 +5,7 @@
 
 ; Resolve f32/string scalar DE/Akind.
 ; preserving source cursor HL. Reject
-; arrays and selected timer identities.
+; arrays.
 ; Inventory only in pass1; later lookup
 ; must find the frozen key. Return DE
 ; cell address (zero until pass1 binds

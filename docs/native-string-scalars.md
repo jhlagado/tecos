@@ -17,12 +17,8 @@ string/evaluation/heap consumer and requires no collection or extra installed
 runtime. Concatenation, arrays, functions and numeric expressions remain explicit
 incomplete-slice refusals, not a changed final language or GC architecture.
 
-Reserved identity handling is kind/namespace sensitive. ST$ and longer aliases
-such as STUFF$ are ordinary scalar strings. TI$ and longer canonical aliases
-such as TIMER$ receive the approved compile-time UNSUPPORTED PLATFORM FEATURE.
-TI% and TI$ arrays do not become scalar timer exceptions; those currently receive
-the relevant unimplemented numeric/array refusal. Full status/time/array policy
-remains controlled by the approved contract.
+ST$, TI$ and their longer aliases such as STUFF$ and TIMER$ are ordinary
+scalar strings, as in TRS-80 Level II (Baza D9).
 
 After normalization, the retained eight-byte editor extent supplies exact4N
 line capacity. STINIT releases that index, gives the first4Nbytes to the line

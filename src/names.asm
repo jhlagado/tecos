@@ -4,14 +4,6 @@
 ; decide scalar/array namespace. The
 ; caller consumes the returned boundary.
 
-; NAMEKEY, with a bad first byte
-; SYNTAX.
-
-NAMEKS:
-  call NAMEKEY
-  ret nc
-  jp SYNERR
-
 ; Parse at most255zero-ended bytes atHL.
 ; Source outside literals is transient
 ; token text. Return DE=two ASCII name

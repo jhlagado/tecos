@@ -3404,7 +3404,7 @@
     "id": "TFF-positive",
     "token": "PI",
     "kind": "positive",
-    "source": "10 PRINT π\n",
+    "source": "10 PRINT \u03c0\n",
     "expected": "compile: SOURCE ENCODING; no tokenised import",
     "observation": "contract",
     "status": "unexecuted",
@@ -3419,7 +3419,7 @@
     "id": "TFF-negative",
     "token": "PI",
     "kind": "negative",
-    "source": "10 PRINT π\n",
+    "source": "10 PRINT \u03c0\n",
     "expected": "compile: SOURCE ENCODING; no tokenised import",
     "observation": "contract",
     "status": "unexecuted",
@@ -3434,7 +3434,7 @@
     "id": "TFF-boundary",
     "token": "PI",
     "kind": "boundary",
-    "source": "10 PRINT π\n",
+    "source": "10 PRINT \u03c0\n",
     "expected": "compile: SOURCE ENCODING; no tokenised import",
     "observation": "contract",
     "status": "unexecuted",
@@ -3586,11 +3586,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 PRINT ST\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "expected": "prints  0 \\r\\n; an ordinary variable, as in Level II (BZ-34)",
     "assert": {
-      "phase": "compile",
-      "error": "UNSUPPORTED PLATFORM FEATURE",
-      "finalCom": false
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a",
+      "exit": 0
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3601,11 +3601,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 PRINT ST\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "expected": "prints  0 \\r\\n; an ordinary variable, as in Level II (BZ-34)",
     "assert": {
-      "phase": "compile",
-      "error": "UNSUPPORTED PLATFORM FEATURE",
-      "finalCom": false
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a",
+      "exit": 0
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3616,11 +3616,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 PRINT ST\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "expected": "prints  0 \\r\\n; an ordinary variable, as in Level II (BZ-34)",
     "assert": {
-      "phase": "compile",
-      "error": "UNSUPPORTED PLATFORM FEATURE",
-      "finalCom": false
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a",
+      "exit": 0
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3631,11 +3631,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 PRINT TI\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "expected": "prints  0 \\r\\n; an ordinary variable, as in Level II (BZ-34)",
     "assert": {
-      "phase": "compile",
-      "error": "UNSUPPORTED PLATFORM FEATURE",
-      "finalCom": false
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a",
+      "exit": 0
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3646,11 +3646,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 PRINT TI\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "expected": "prints  0 \\r\\n; an ordinary variable, as in Level II (BZ-34)",
     "assert": {
-      "phase": "compile",
-      "error": "UNSUPPORTED PLATFORM FEATURE",
-      "finalCom": false
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a",
+      "exit": 0
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3661,11 +3661,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 PRINT TI\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "expected": "prints  0 \\r\\n; an ordinary variable, as in Level II (BZ-34)",
     "assert": {
-      "phase": "compile",
-      "error": "UNSUPPORTED PLATFORM FEATURE",
-      "finalCom": false
+      "phase": "runtime",
+      "stdoutHex": "2030200d0a",
+      "exit": 0
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3676,11 +3676,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 PRINT TI$\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "expected": "prints \\r\\n; an ordinary variable, as in Level II (BZ-34)",
     "assert": {
-      "phase": "compile",
-      "error": "UNSUPPORTED PLATFORM FEATURE",
-      "finalCom": false
+      "phase": "runtime",
+      "stdoutHex": "0d0a",
+      "exit": 0
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3691,11 +3691,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 PRINT TI$\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "expected": "prints \\r\\n; an ordinary variable, as in Level II (BZ-34)",
     "assert": {
-      "phase": "compile",
-      "error": "UNSUPPORTED PLATFORM FEATURE",
-      "finalCom": false
+      "phase": "runtime",
+      "stdoutHex": "0d0a",
+      "exit": 0
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",
@@ -3706,11 +3706,11 @@
     "token": "form",
     "kind": "adversarial",
     "source": "10 PRINT TI$\n",
-    "expected": "{\"phase\": \"compile\", \"error\": \"UNSUPPORTED PLATFORM FEATURE\", \"finalCom\": false}",
+    "expected": "prints \\r\\n; an ordinary variable, as in Level II (BZ-34)",
     "assert": {
-      "phase": "compile",
-      "error": "UNSUPPORTED PLATFORM FEATURE",
-      "finalCom": false
+      "phase": "runtime",
+      "stdoutHex": "0d0a",
+      "exit": 0
     },
     "status": "unexecuted",
     "oracleStatus": "not-qualified",

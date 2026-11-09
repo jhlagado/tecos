@@ -308,6 +308,14 @@ NEXTSTMT:
   inc hl         ; skip the colon
   jp STATEMEN
 
+; NAMEKEY, with a bad first byte
+; SYNTAX.
+
+NAMEKS:
+  call NAMEKEY
+  ret nc
+  jp SYNERR
+
 ; Skip spaces at HL, then require the
 ; byte after the CALL and step past it;
 ; any other is SYNTAX. A changes.

@@ -26,11 +26,8 @@ is emitted as a runtime fault at evaluation, preserving prior output and taking
 precedence over a later assignment type check. Unreachable overflow compiles
 successfully; ignored transfer/REM tails are not eagerly evaluated.
 
-Default float ST is a reserved, read-only status cell, initialized0 in this
-current no-channel subset. ST aliases cannot be assigned: deferred SYNTAX occurs
-before RHS evaluation. ST$ remains ordinary; integer kinds and arrays remain
-pending separately. Future D2 operations must update the unique status cell.
-TI/TI$ retain their approved unsupported time-feature diagnostic.
+ST, TI and TI$ are ordinary variables, as in TRS-80 Level II (Baza D9);
+the reference's status and clock variables are Commodore features.
 
 General binary expressions, nonliteral unary, integer cells, arrays, dynamic
 strings/GC, FOR/NEXT, DATA, functions and D2 channels still require work. Valid
