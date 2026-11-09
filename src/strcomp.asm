@@ -152,10 +152,7 @@ VASSLIT:
   push hl        ; preserve source
                  ; cursor
   call GENSTORE
-  pop hl         ; resume source
-                 ; boundary
-  jp NEXTSTMT    ; continue compiler
-                 ; scan
+  jp POPNXT      ; next statement
 
 ; Require current RHS ends at zero or
 ; colon after whitespace. Return source
@@ -319,9 +316,4 @@ VSTRPTR:
 
   ld hl,(LITPTR)
 
-VSTRBYTE:
-  ld a,(hl)      ; next source byte
-  call EMIT
-  inc hl         ; next source byte
-  djnz VSTRBYTE
-  ret
+  jp EMITHB      ; the bytes

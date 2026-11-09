@@ -355,13 +355,7 @@ NGENLIT:
   ld hl,NLVALUE
   ld b,4         ; complete f32 payload
 
-NGLBYTES:
-  ld a,(hl)      ; native-rounded
-                 ; literal
-  call EMIT
-  inc hl
-  djnz NGLBYTES
-  ret
+  jp EMITHB      ; the bytes
 
 ; Emit a terminal error with prefix HL,
 ; B=nonzero count. Line from NUMBER.
@@ -433,12 +427,7 @@ NHNEXT:
   ld a,(NERRLEN)
   ld b,a
 
-NERRLOOP:
-  ld a,(hl)      ; next immutable byte
-  call EMIT
-  inc hl
-  djnz NERRLOOP
-  ret
+  jp EMITHB      ; the bytes
 
 ; Store canonical NLVALUE at TARGCELL.
 ; Twelve bytes of immediate word stores.

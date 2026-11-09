@@ -90,8 +90,7 @@ FORPUSHE:
 
 FORPSHE:
   call FORCALL
-  pop hl
-  jp NEXTSTMT
+  jp POPNXT      ; next statement
 
 ; Lower NEXT with HL after its token.
 ; Bare NEXT closes the innermost loop;
@@ -129,8 +128,7 @@ NXBARE:
   push hl        ; source cursor
   ld de,0        ; innermost loop
   call NXEMIT
-  pop hl
-  jp NEXTSTMT
+  jp POPNXT      ; next statement
 
 ; Emit LD HL,DE then CALL FORNEXT. Main
 ; registers change.

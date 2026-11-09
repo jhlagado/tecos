@@ -257,11 +257,13 @@ GENLIT:
 
   ld hl,(LITPTR)
 
-LITLOOP:
+; Emit the B bytes at HL, B nonzero.
+
+EMITHB:
   ld a,(hl)
   call EMIT      ; literal stays exact
   inc hl
-  djnz LITLOOP   ; exact literal length
+  djnz EMITHB    ; exact literal length
   ret
 
 ; Emit DE as an absolute little-endian

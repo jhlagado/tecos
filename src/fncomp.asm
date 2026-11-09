@@ -163,8 +163,7 @@ TRYDEF:
   ld a,$C9       ; RET
   call EMIT
   call FNSETEND  ; record the end
-  pop hl         ; source cursor
-  jp NEXTSTMT
+  jp POPNXT      ; next statement
 
 ; Emit LD BC,4 then LDIR.
 
@@ -287,5 +286,4 @@ XPFNCALL:
   ld de,FN_ENT   ; its offset
   call CALLREL   ; relocated entry
   call XPPUBL    ; the result, a number
-  xor a          ; success
-  jp XPCBRET
+  jp XPCBOK      ; success

@@ -287,6 +287,17 @@ SEMIAFT:
   call SPACES
   call ENDST     ; no final newline
   jp nz,PRINT
+  jr NEXTSTMT
+
+; Statement ends: release the slots,
+; take back the saved source cursor,
+; then go on to the next statement.
+
+XPEMPNX:
+  call XPEMPTY   ; release the slots
+
+POPNXT:
+  pop hl         ; the source cursor
 
 NEXTSTMT:
   call SPACES

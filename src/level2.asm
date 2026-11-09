@@ -25,8 +25,7 @@ TRYCLS:
   DB 2,175,$32
   ld de,RT_COL
   call RTWORD    ; the console's column
-  pop hl
-  jp NEXTSTMT
+  jp POPNXT      ; next statement
 
 ; OUT port,value, each a checked byte,
 ; with HL after OUT. Main registers
@@ -112,9 +111,7 @@ TRYRANDZ:
   add hl,de      ; relocated entry
   ex de,hl
   call WORDOUT
-  call XPEMPTY   ; release the slot
-  pop hl
-  jp NEXTSTMT
+  jp XPEMPNX     ; next statement
 
 TRYRAND:
   push hl        ; source cursor
@@ -131,8 +128,7 @@ TRYRAND:
 
   call EMITS
   DB 2,$AE,$77
-  pop hl
-  jp NEXTSTMT
+  jp POPNXT      ; next statement
 
 ; DEFINT, DEFSNG and DEFSTR, with HL at
 ; INT or the S after DEF, then letters

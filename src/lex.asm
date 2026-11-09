@@ -122,58 +122,61 @@ LXEND:
 
 ; Match KEYWORDS in historical token
 ; order at HL, folding source case only.
-; Carry clear returns token A and HL
-; after the spelling. Carry set returns
-; zero with HL unchanged. BC/DE change.
-; A source terminator cannot match any
-; spelling byte. The table is immutable;
-; lexical mode and output cursor belong
-; to the caller. Uses KTOKEN scratch.
+; The table holds spellings alone, the
+; last byte of each with bit 7 set, and
+; the token counts from 80h, skipping
+; D0h, which the parser uses for
+; negation. Carry clear returns token A,
+; also left in KTOKEN, with HL after the
+; spelling. Carry set returns HL
+; unchanged. BC/DE change. A source
+; terminator cannot match any spelling
+; byte. The table is immutable; lexical
+; mode and output cursor belong to the
+; caller.
 
 KWORD:
   push hl        ; rollback on no match
   ld de,KEYWORDS
+  ld b,$80       ; the first token
 
 KWNEXT:
   ld a,(de)
-  or a           ; table token0 is end
+  or a           ; table end
   jr z,KWNONE
-  ld (KTOKEN),a
-  inc de
-  ld a,(de)
-  ld b,a         ; nonempty spelling
-  inc de
-  push de        ; discard on next row
-
-; restore after mismatch
-
-  push hl
+  push hl        ; this try's start
 
 KWCHAR:
   ld a,(hl)
   call UPPER     ; raw DATA never comes
   ld c,a         ; folded source byte
   ld a,(de)
+  and $7F        ; less the end mark
   cp c           ; exact spelling byte
   jr nz,KWFAIL
   inc hl
+  ld a,(de)
   inc de
-  djnz KWCHAR
-  pop bc         ; drop rollback cursor
-  pop de         ; drop saved table pos
-  pop bc         ; drop original cursor
-  ld a,(KTOKEN)
+  rla            ; the last byte?
+  jr nc,KWCHAR
+  pop af         ; drop this try
+  pop af         ; drop original cursor
+  ld a,b         ; the token
+  ld (KTOKEN),a
   or a           ; match, carry clear
   ret
 
 KWFAIL:
-  ld c,b         ; include failed byte
-  ld b,0
-  ex de,hl
-  add hl,bc      ; next vocabulary row
-  ex de,hl
+  ld a,(de)      ; skip the spelling
+  inc de
+  rla            ; its last byte?
+  jr nc,KWFAIL
   pop hl         ; retry same source
-  pop bc         ; drop saved table pos
+  inc b          ; the next token
+  ld a,b
+  cp $D0         ; internal negation
+  jr nz,KWNEXT
+  inc b
   jr KWNEXT
 
 KWNONE:

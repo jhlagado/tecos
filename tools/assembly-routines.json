@@ -21,7 +21,8 @@
     "PRINT",
     "COMMA",
     "ENDST",
-    "SPRUN"
+    "SPRUN",
+    "XPEMPNX"
   ],
   "src/emit.asm": [
     "STARTJP",
@@ -38,7 +39,8 @@
     "EMITS",
     "LDHLW",
     "CALLREL",
-    "EMITRT"
+    "EMITRT",
+    "EMITHB"
   ],
   "src/files.asm": [
     "MAKETEMP",
@@ -365,10 +367,12 @@
     "MADD",
     "MSLOTLEN",
     "MPREF",
-    "MDLOAD",
-    "MDCORE",
-    "MDQTY",
-    "MDIFF"
+    "MDIFF",
+    "MLRUN",
+    "MPRUN",
+    "MSEL",
+    "MNEXT",
+    "MCLASS"
   ],
   "src/exprcomp.asm": [
     "XPSELECT",

@@ -123,9 +123,7 @@ ARLINT:
   DB 4,$EB,$73,$23,$72
 
 ARLDONE:
-  call XPEMPTY   ; release the slot
-  pop hl
-  jp NEXTSTMT
+  jp XPEMPNX     ; next statement
 
 ; Parse the array at ARSTART, with HL at
 ; its bracket, in mode A. The source is
@@ -224,8 +222,7 @@ XPSUBCV:
   ld hl,(NOUTARR)
   ld de,AR_SBS
   call CALLREL   ; relocated entry
-  xor a          ; success
-  jp XPCBRET
+  jp XPCBOK      ; success
 
 ; Parser callback at an array's closing
 ; bracket: XPARN subscripts are the top
@@ -335,5 +332,4 @@ XPARNOV:
   call EMIT
 
 XPAROK:
-  xor a          ; success
-  jp XPCBRET
+  jp XPCBOK      ; success

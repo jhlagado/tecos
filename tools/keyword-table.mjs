@@ -22,7 +22,12 @@ export function keywordTable(source,extensions=extensionSource()){
   let text='; Approved token spellings: the V2 core\n; and the Level II additions (BZ-31).\n; Generated data, not host tokenization.\n; PI is excluded from ASCII source.\n\n';
   const hash=createHash('sha256').update(source).update(extensions).digest('hex');
   text+='; Vocabulary SHA256:\n; '+hash.slice(0,32)+'\n; '+hash.slice(32)+'\n\nKEYWORDS:\n';
-  for(const [token,word]of entries){assert.match(word,/^[A-Z0-9$#(+*/^><=\-]+$/);assert.ok(word.length>=1&&word.length<=9);text+=`  DB $${token.toString(16).toUpperCase()},${word.length},"${word}"\n`;}
+  // Spellings only, in token order. The last byte of each has bit 7 set;
+  // KWORD counts tokens from 80h and skips the parser's internal D0h.
+  let expect=0x80;
+  for(const [token,word]of entries){assert.match(word,/^[A-Z0-9$#(+*/^><=\-]+$/);assert.ok(word.length>=1&&word.length<=9);if(internal.has(expect))expect++;assert.equal(token,expect,'tokens run in order');expect++;
+   const last='$'+(word.charCodeAt(word.length-1)|128).toString(16).toUpperCase(),head=word.slice(0,-1);
+   text+=`  DB ${head?'"'+head+'",':''}${last}\n`;}
   return text+'  DB 0\n';
 }
-if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const input=readFileSync(new URL('../test/token-spellings.json',import.meta.url),'utf8'),table=keywordTable(input);writeFileSync(new URL('../src/generated/keywords.inc',import.meta.url),table);console.log(JSON.stringify({keywords:table.split('\n').filter(l=>l.startsWith('  DB $')).length,sourcePIExcluded:true}));}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const input=readFileSync(new URL('../test/token-spellings.json',import.meta.url),'utf8'),table=keywordTable(input);writeFileSync(new URL('../src/generated/keywords.inc',import.meta.url),table);console.log(JSON.stringify({keywords:table.split('\n').filter(l=>l.startsWith('  DB ')).length-1,sourcePIExcluded:true}));}

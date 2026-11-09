@@ -30,6 +30,124 @@ SRCWARN:  DB    "Secondary: source close failed",13,10,"$"
 OUTWARN:  DB    "Secondary: temporary close failed",13,10,"$"
 ENDMSG:   DB    13,10,"$"
 
+; The optional runtime modules, in the
+; order they follow the application:
+; the selection flag and mask, the NOUT
+; word for the address, the length, the
+; library entry (0 for a work area to
+; zero) and the class list, as MCLTAB
+; numbers. A zero word ends it.
+
+MODTAB:
+  DW MODMATH
+  DB $FF
+  DW NOUTLOAD,AL_LEN,RL_AL
+  DB 1,1
+  DW MODMATH
+  DB 2
+  DW NOUTUNA,AU_LEN,RL_AU
+  DB 2,0,1
+  DW MODMATH
+  DB 1
+  DW NOUTCORE,AC_LEN,RL_AC
+  DB 4,2,3,4,5
+  DW MODMATH
+  DB 1
+  DW NOUTBIN,AB_LEN,RL_AB
+  DB 3,0,2,1
+  DW MODMATH
+  DB 1
+  DW NOUTMW,24,0
+  DB 0
+  DW MODMATH
+  DB 8
+  DW NOUTFLO,IF_LEN,RL_IF
+  DB 2,6,1
+  DW MODMATH
+  DB 16
+  DW NOUTCMP,CM_LEN,RL_CM
+  DB 3,7,0,1
+  DW MODMATH
+  DB 96
+  DW NOUTI16,I6_LEN,RL_I6
+  DB 3,8,6,1
+  DW MODMATH
+  DB 32
+  DW NOUTLOG,LG_LEN,RL_LG
+  DB 4,9,8,10,1
+  DW MODMATH
+  DB 32
+  DW NOUTLW,4,0
+  DB 0
+  DW MODMATH
+  DB 128
+  DW NOUTFOR,FR_LEN,RL_FR
+  DB 7,11,12,13,14,15,7,8
+  DW MODARR
+  DB $FF
+  DW NOUTARR,AR_LEN,RL_AR
+  DB 4,16,12,13,8
+  DW MODSTR
+  DB $FF
+  DW NOUTSTR,SR_LEN,RL_SR
+  DB 3,17,12,13
+  DW MODVAL
+  DB $FF
+  DW NOUTVAL,DV_LEN,RL_DV
+  DB 4,18,19,12,13
+  DW MODVAL
+  DB $FF
+  DW NOUTDVW,400,0
+  DB 0
+  DW MODDATA
+  DB $FF
+  DW NOUTDT,DT_LEN,RL_DT
+  DB 3,20,12,13
+  DW MODIN
+  DB $FF
+  DW NOUTIN,IN_LEN,RL_IN
+  DB 5,21,12,13,17,18
+  DW MODFN
+  DB $FF
+  DW NOUTFN,FN_LEN,RL_FN
+  DB 3,22,12,13
+  DW MODMF
+  DB $FF
+  DW NOUTMF,MF_LEN,RL_MF
+  DB 6,23,12,13,15,6,8
+  DW 0
+
+; Each relocation class: the word that
+; holds its address, then its library
+; base, so the delta is their
+; difference.
+
+MCLTAB:
+  DW NOUTLOAD,CB_LOAD
+  DW NOUTERR,CB_QTY
+  DW NOUTCORE,CB_CORE
+  DW NOUTMW,CB_WORK
+  DW NOUTDIV,CB_DIV
+  DW NOUTOV,CB_OV
+  DW NOUTFLO,CB_FLOOR
+  DW NOUTCMP,CB_CMP
+  DW NOUTI16,CB_I16
+  DW NOUTLOG,CB_LOG
+  DW NOUTLW,CB_LWORK
+  DW NOUTFOR,CB_FOR
+  DW RTDELTA,0
+  DW GODELTA,0
+  DW CTDELTA,0
+  DW NOUTBIN,CB_BIN
+  DW NOUTARR,CB_ARR
+  DW NOUTSTR,CB_STR
+  DW NOUTVAL,CB_DEC
+  DW NOUTDVW,CB_DWORK
+  DW NOUTDT,CB_DT
+  DW NOUTIN,CB_IN
+  DW NOUTFN,CB_FN
+  DW NOUTMF,CB_MF
+
 CSYNMSG:  DB    "?SYNTAX ERROR IN "
 CSYNLEN   EQU   $-CSYNMSG
 CUNDMSG:  DB    "?UNDEF'D STATEMENT"
@@ -213,9 +331,12 @@ COMEND    EQU   STKTOP
 BSSLEN    EQU   STKBASE-BSSBASE
 
 ; Development receipt: addresses the
-; native build tools read. It is the
-; last data in the file.
+; native build tools read from a probe
+; assembly with RECEIPTS set. It is the
+; last data, so the shipped file, built
+; without it, has the same addresses.
 
+%IF RECEIPTS
 RECEIPT:
   DB "BZCM"
   DW COMEND,STKBASE,STKTOP,0,START,LINEBUF,OUTBUF,SRCBUF,CODEEND,WORKBASE
@@ -237,6 +358,7 @@ RECEIPT:
   DW 0,MODARR,MODVAL,MODSTR
   DW NOUTFLO,MODDATA,MODIN,MODFN,FNACC
   DW MODMF
+%ENDIF
 
 ; The workspace must start above here.
 

@@ -16,6 +16,12 @@
 ; which then moves up.
 
 BSSBASE   EQU   $4400
+
+; The build tools set RECEIPTS to 1 in a
+; probe assembly that appends the
+; receipt; BAZA.COM is built without.
+
+RECEIPTS  EQU   0
 NUMWORK   EQU   BSSBASE
 XPOPS     EQU   NUMWORK+400
 XPTYPES   EQU   XPOPS+256

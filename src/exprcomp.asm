@@ -247,9 +247,7 @@ EXLTYPE:
   ld de,(XPTARGET)
   ld (XPVALADR),de
   call XPCOPY3   ; LD DE,cell: LDIR
-  call XPEMPTY
-  pop hl
-  jp NEXTSTMT
+  jp XPEMPNX     ; next statement
 
 EXLNUM:
 
@@ -277,10 +275,7 @@ EXLNUM:
                  ; slot
   push hl        ; save source or
                  ; alternate
-  call XPEMPTY
-  pop hl         ; restore source or
-                 ; altHL
-  jp NEXTSTMT
+  jp XPEMPNX     ; next statement
 
 ; Primary callback HL/B source. Save
 ; index/alternate banks because EMIT
@@ -424,8 +419,7 @@ XPATOMOK:
   ld hl,(XPTAIL)
   ld a,(XPREST)  ; remaining token bytes
   ld b,a
-  xor a
-  jp XPCBRET
+  jp XPCBOK      ; success
 
 ; A string literal: store its
 ; descriptor in the slot, then publish
@@ -724,9 +718,7 @@ XPRDSP1:
 
   ld de,(NOUTBIN)
   call WORDOUT
-  call XPSETTOP  ; release only RHS root
-  xor a
-  jp XPCBRET
+  jp XPSETOK     ; success
 
 XPRNEG:
   ld a,2         ; unary dependency
@@ -759,8 +751,7 @@ XPRUNID:
 
   ld de,(NOUTUNA)
   call WORDOUT
-  xor a          ; unchanged live depth
-  jp XPCBRET
+  jp XPCBOK      ; success
 
 XPRFLOOR:
   ld a,8         ; floor dependency
@@ -772,8 +763,7 @@ XPRFLOOR:
   ld a,$CD       ; CALL checked floor
   ld de,(NOUTFLO)
   call EMITW
-  xor a          ; unchanged live depth
-  jp XPCBRET
+  jp XPCBOK      ; success
 
 ; A relation compares the two top values
 ; and leaves -1 or 0 in the left one;
@@ -815,9 +805,7 @@ XPRPAIR:
   ld de,(XPRIGHT)
   call LDDEW     ; LD DE,right
   call XPRCALL   ; selector and helper
-  call XPSETTOP  ; release only RHS root
-  xor a
-  jp XPCBRET
+  jp XPSETOK     ; success
 
 ; Join two strings, or compare them
 ; into a number. Both leave the result
@@ -864,9 +852,7 @@ XPRSTR:
 
 XPRSTY:
   call XPTYSET   ; the result's type
-  call XPSETTOP  ; release the right
-  xor a
-  jp XPCBRET
+  jp XPSETOK     ; success
 
 ; SQR to ATN on the top value, and x^y
 ; on the top two, through the maths
@@ -882,8 +868,7 @@ XPRMATH:
   call LDHLW     ; LD HL,slot
   ld de,MF_ENT
   call MFCALLA   ; LD A,n: CALL MF_FN
-  xor a          ; unchanged depth
-  jp XPCBRET
+  jp XPCBOK      ; success
 
 XPRPOW:
   call MFUSE
@@ -900,9 +885,7 @@ XPRPOW:
   ld hl,(NOUTMF)
   ld de,MF_PWR
   call CALLREL   ; relocated entry
-  call XPSETTOP  ; release the exponent
-  xor a
-  jp XPCBRET
+  jp XPSETOK     ; success
 
 ; Select the maths module and what it
 ; uses.
@@ -994,6 +977,15 @@ XPRCALL:
   call EMIT
   ld de,(XPHELP)
   jp WORDOUT
+
+; Callback returns: XPSETOK publishes the
+; frontier first; XPCBOK returns success.
+
+XPSETOK:
+  call XPSETTOP
+
+XPCBOK:
+  xor a          ; success
 
 XPCBRET:
   ex af,af'      ; retain main result A
@@ -1130,9 +1122,7 @@ EXPRINT:
   call LDDEW     ; LD DE,integer cell
   ld de,I6_TOI   ; F32I16 entry
   call I16CALL
-  call XPEMPTY   ; release the slot
-  pop hl
-  jp NEXTSTMT
+  jp XPEMPNX     ; next statement
 
 ; Emit CALL to the conversion module's
 ; entry at offset DE. Main registers

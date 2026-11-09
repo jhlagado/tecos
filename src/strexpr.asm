@@ -178,8 +178,7 @@ XPSFNUM:
 
 XPSFPUB:
   call XPPUBT    ; publish the result
-  xor a          ; success
-  jp XPCBRET
+  jp XPCBOK      ; success
 
 XPSFBAD:
   ld a,1         ; SYNTAX
@@ -427,8 +426,7 @@ XPACVS:
   pop af         ; a string stays
 
 XPACVOK:
-  xor a          ; success
-  jp XPCBRET
+  jp XPCBOK      ; success
 
 ; Emit the checked byte conversion of
 ; slot A: F32I16 in place, then ILLEGAL

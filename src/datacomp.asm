@@ -222,12 +222,7 @@ DTPNUM:
   ld hl,NLVALUE  ; the f32 bytes
   ld b,4         ; its f32
 
-DTPVAL:
-  ld a,(hl)      ; value byte
-  call EMIT
-  inc hl         ; next value byte
-  djnz DTPVAL
-  ret
+  jp EMITHB      ; the bytes
 
 ; READ with HL after its token: each
 ; variable or element in turn takes
@@ -385,8 +380,7 @@ RDEND:
   push hl        ; source cursor
   call INKEY     ; record this INPUT's
   call FNSETEND  ; end for its exit
-  pop hl
-  jp NEXTSTMT
+  jp POPNXT      ; next statement
 
 ; Return DE at slot 0's payload.
 
