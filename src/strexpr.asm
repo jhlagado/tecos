@@ -325,10 +325,8 @@ XPBYTE:
 ISFUNC:
   cp $A5         ; FN
   jr z,ISFYES
-  cp $B4         ; before SGN
-  jr c,ISFNO
-  cp $B7         ; SGN, INT or ABS
-  jr c,ISFYES
+  call ISUNFN    ; a unary function?
+  ret c
   cp $C3         ; before LEN
   jr c,ISFNO
   cp $CB         ; LEN to MID$
@@ -336,6 +334,20 @@ ISFUNC:
 
 ISFNO:
   or a           ; no carry
+  ret
+
+; Return carry when token A is a unary
+; numeric function: SGN, INT and ABS, or
+; SQR to ATN. A survives.
+
+ISUNFN:
+  cp $B4         ; before SGN
+  jr c,ISFNO
+  cp $B7         ; SGN, INT or ABS
+  jr c,ISFYES
+  cp $BA         ; before SQR
+  jr c,ISFNO
+  cp $C2         ; SQR to ATN
   ret
 
 ISFYES:

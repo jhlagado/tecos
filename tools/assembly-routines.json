@@ -461,7 +461,8 @@
     "XPSFN",
     "XPARGCV",
     "XPBYTE",
-    "ISFUNC"
+    "ISFUNC",
+    "ISUNFN"
   ],
   "src/runtime/valtrap.asm": [
     "TRAP_FOV"
@@ -505,5 +506,33 @@
     "FNEND",
     "FNSETEND",
     "XPFNCALL"
+  ],
+  "src/runtime/mathfn.asm": [
+    "MF_FN",
+    "MFOUT",
+    "MF_POW",
+    "MFRUN",
+    "MVADDR",
+    "MFTST",
+    "MFPOLY",
+    "FSQR",
+    "MSQIN",
+    "MTSHL",
+    "MSUB4",
+    "MADD4",
+    "FRND",
+    "MRSHL",
+    "FEXP",
+    "FLOG",
+    "FATN",
+    "MFSIGNR"
+  ],
+  "src/runtime/mathfn2.asm": [
+    "FSIN",
+    "MTRED",
+    "MTSINR",
+    "FPOW",
+    "MPWLRG",
+    "MFZERO"
   ]
 }

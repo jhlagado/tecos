@@ -130,8 +130,7 @@
     {
       "id": "numeric-review-unary-exponent-precedence",
       "source": "10 PRINT-2^2\n",
-      "failure": "construct not yet implemented",
-      "scope": "Deliberately blocked valid/malformed expression outside current feature subset; not a historical error oracle"
+      "expected": "-4 \r\n"
     },
     {
       "id": "numeric-review-PRINT-sign-adjacency",

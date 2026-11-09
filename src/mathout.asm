@@ -180,9 +180,19 @@ MLIN:
 MLFN:
   ld a,(MODFN)   ; selection flag
   or a           ; FN used?
-  jr z,MLSLOTS
+  jr z,MLMF
   ld (NOUTFN),hl
   ld de,FN_LEN
+  call MADD      ; checked layout extent
+
+; The maths module follows.
+
+MLMF:
+  ld a,(MODMF)   ; selection flag
+  or a           ; maths used?
+  jr z,MLSLOTS
+  ld (NOUTMF),hl
+  ld de,MF_LEN
   call MADD      ; checked layout extent
 
 MLSLOTS:
@@ -589,7 +599,7 @@ MPIN:
 MPFN:
   ld a,(MODFN)   ; selection flag
   or a           ; FN used?
-  jr z,MPZERO
+  jr z,MPMF
   ld hl,(NOUTFN)
   ld de,CB_FN
   call MDIFF     ; module self delta
@@ -600,6 +610,37 @@ MPFN:
   ldir
   ld hl,RL_FN    ; FN module
   ld iy,NDELTAS  ; three classes
+  call LIBCOPY
+
+; The maths module's classes: itself,
+; the console, the transfer, binary
+; arithmetic, the floor and the
+; conversions.
+
+MPMF:
+  ld a,(MODMF)   ; selection flag
+  or a           ; maths used?
+  jr z,MPZERO
+  ld hl,(NOUTMF)
+  ld de,CB_MF
+  call MDIFF     ; module self delta
+  ld (NDELTAS),hl
+  ld hl,RTDELTA  ; console and transfer
+  ld de,NDELTAS+2
+  ld bc,4        ; in order
+  ldir
+  ld hl,(NOUTBIN)
+  ld de,CB_BIN
+  call MDIFF     ; binary delta
+  ld (NDELTAS+6),hl
+  ld hl,(NOUTFLO)
+  ld de,CB_FLOOR
+  call MDIFF     ; floor delta
+  ld (NDELTAS+8),hl
+  call MDI16     ; conversion delta
+  ld (NDELTAS+10),hl
+  ld hl,RL_MF    ; maths module
+  ld iy,NDELTAS  ; six classes
   call LIBCOPY
 
 MPZERO:

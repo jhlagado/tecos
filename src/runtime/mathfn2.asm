@@ -1,0 +1,375 @@
+; Maths functions, continued: SIN,
+; COS, TAN, ^, the error exits, the
+; tables and the cells. Assembled after
+; mathfn.asm as one module.
+
+; SIN, COS and TAN: k = INT(x*2/pi+1/2)
+; and r = x - k*pi/2 in three parts, the
+; first two exact for |k| below 4096,
+; so accuracy holds to about 10,000
+; (BZ-32). k mod 4 picks the series and
+; its sign. Main registers change.
+
+FSIN:
+  call MTRED     ; VC = r, A = q
+  jr MTSIN       ; odd quadrant?
+
+FCOS:
+  call MTRED     ; VC = r, A = q
+  inc a          ; cos x = sin(x+pi/2)
+
+MTSIN:
+  push af        ; the quadrant
+  rra            ; odd: the cosine
+  call c,MTCOS
+  pop af         ; the quadrant
+  push af
+  rra            ; even: sine
+  call nc,MTSINR
+  pop af         ; the quadrant
+  and 2          ; quadrants 2 and 3
+  ret z          ; are negative
+  ld a,$80       ; negative half
+  ld (MSIGN),a
+  jp MFSIGNR
+
+FTAN:
+  call MTRED     ; VC = r, A = q
+  push af        ; the quadrant
+  call MTSINR    ; VR = sin r
+  ld hl,MTSAVE   ; keep sin r
+  call MFRUN     ; VY = sin r
+  call MTCOS     ; VR = cos r
+  pop af         ; the quadrant
+  rra            ; even: sin/cos
+  ld hl,MTTANE   ; sin r / cos r
+  jp nc,MFRUN
+  ld hl,MTTANO   ; odd: -cos/sin
+  call MFRUN
+  ld a,$80       ; negate it
+  ld (MSIGN),a
+  jp MFSIGNR
+
+; VC = r and A = k mod 4.
+
+MTRED:
+  ld hl,MTREDS   ; the reduction
+  call MFRUN
+  ld hl,MVBASE+4*VS
+  ld de,MN       ; quadrant word
+  call F32I16    ; MN = k mod 4
+  ld a,(MN)
+  and 3          ; 0 to 3
+  ret            ; reduced
+
+; VR = sin r = r * P(r^2), or cos r.
+
+MTSINR:
+  ld hl,MTZ      ; r^2
+  call MFRUN     ; VZ = r^2
+  ld a,VZ
+  ld hl,MFSINT   ; sine series
+  call MFPOLY
+  ld hl,MTR      ; times r
+  jp MFRUN       ; VR = VR * r
+
+MTCOS:
+  ld hl,MTZ      ; r^2
+  call MFRUN     ; VZ = r^2
+  ld a,VZ
+  ld hl,MFCOST   ; cosine series
+  jp MFPOLY
+
+MTREDS:   DB    OMOV,VA,VX
+          DB    OMUL,VA,KTWOOPI
+          DB    OADD,VA,KHALF
+          DB    OFLR,VA,0
+          DB    OMOV,VC,VX
+          DB    OMOV,VB,VA
+          DB    OMUL,VB,KP1
+          DB    OSUB,VC,VB
+          DB    OMOV,VB,VA
+          DB    OMUL,VB,KP2
+          DB    OSUB,VC,VB
+          DB    OMOV,VB,VA
+          DB    OMUL,VB,KP3
+          DB    OSUB,VC,VB
+          DB    OMOV,VB,VA
+          DB    OMUL,VB,KQUART
+          DB    OFLR,VB,0
+          DB    OMUL,VB,KFOUR
+          DB    OMOV,VS,VA
+          DB    OSUB,VS,VB
+          DB    $FF
+MTZ:      DB    OMOV,VZ,VC
+          DB    OMUL,VZ,VC
+          DB    $FF
+MTR:      DB    OMUL,VR,VC
+          DB    $FF
+MTSAVE:   DB    OMOV,VY,VR
+          DB    $FF
+MTTANE:   DB    OMOV,VB,VY
+          DB    ODIV,VB,VR
+          DB    OMOV,VR,VB
+          DB    $FF
+MTTANO:   DB    ODIV,VR,VY
+          DB    $FF
+
+; x^y. A whole y within 32767 multiplies
+; by repeated squaring, with 1/x for a
+; negative y, so 0^-1 is DIVISION BY
+; ZERO; 0^0 is 1. Otherwise
+; EXP(y*LOG(|x|)), with the sign of x
+; kept for an odd whole y; a negative x
+; with a fractional y is ILLEGAL
+; QUANTITY, as is LOG's own check.
+; Main registers change.
+
+FPOW:
+  xor a          ; positive so far
+  ld (MSIGN),a
+  ld hl,MPWINT   ; whole y?
+  call MFRUN     ; VB = INT(y) - y
+  ld a,VB        ; INT(y) - y
+  call MFTST
+  or a           ; whole?
+  jp nz,MPWFR
+  ld hl,MPWBIG   ; copy y
+  call MFRUN     ; VB = y
+  ld hl,MVBASE+4*VB+3
+  res 7,(hl)     ; |y|
+  ld hl,MPWBG2   ; |y| - 32767
+  call MFRUN     ; VB = |y| - 32767
+  ld a,VB        ; the difference
+  call MFTST
+  dec a          ; too large?
+  jr z,MPWLRG
+  ld hl,MVBASE+4*VY
+  ld de,MN       ; integer y
+  call F32I16    ; MN = y
+  ld hl,(MN)     ; its sign
+  bit 7,h        ; negative?
+  jr z,MPWPOS
+  ld de,0        ; negate it
+  ex de,hl
+  or a
+  sbc hl,de      ; -y
+  ld (MN),hl     ; |y|
+  ld hl,MPWREC   ; reciprocal
+  call MFRUN     ; x = 1/x
+
+MPWPOS:
+  ld hl,MPWONE   ; result 1
+  call MFRUN     ; VR = 1
+
+MPWLOOP:
+  ld hl,(MN)     ; bits left
+  ld a,h
+  or l           ; done?
+  ret z          ; no more bits
+  srl h
+  rr l           ; the next bit
+  ld (MN),hl     ; next bits
+  ld hl,MPWMUL   ; times x
+  call c,MFRUN   ; VR = VR * x
+  ld hl,(MN)     ; bits left
+  ld a,h
+  or l
+  ret z          ; done
+  ld hl,MPWSQ    ; square x
+  call MFRUN     ; x = x * x
+  jr MPWLOOP     ; next bit
+
+; A large whole y: the sign of x stays
+; when y is odd.
+
+MPWLRG:
+  ld a,VX        ; the base
+  call MFTST
+  inc a          ; x negative?
+  jr nz,MPWLOG
+  ld hl,MPWODD   ; parity of y
+  call MFRUN     ; VB = INT(y/2)*2 - y
+  ld a,VB        ; even if zero
+  call MFTST
+  or a           ; even?
+  jr z,MPWABS
+  ld a,$80       ; odd keeps the sign
+  ld (MSIGN),a   ; odd
+
+MPWABS:
+  ld hl,MVBASE+3
+  res 7,(hl)     ; |x|
+  jr MPWLOG      ; on to LOG
+
+MPWFR:
+  ld a,VX        ; the base
+  call MFTST
+  inc a          ; x negative?
+  jp z,MFIQ      ; negative fails
+
+MPWLOG:
+  ld a,VX        ; the base
+  call MFTST
+  or a           ; x zero?
+  jr nz,MPWGO    ; nonzero base
+  ld a,VY        ; the exponent
+  call MFTST
+  inc a          ; y negative?
+  jp z,MFDIV0    ; 0^negative
+  jp MFZERO      ; 0^y is 0
+
+MPWGO:
+  ld a,(MSIGN)   ; the sign
+  push af
+  call FLOG      ; VR = log x
+  ld hl,MPWEXP   ; y * log x
+  call MFRUN     ; VX = y * log x
+  call FEXP      ; e^that
+  pop af
+  ld (MSIGN),a   ; restore sign
+  jp MFSIGNR     ; apply it
+
+MPWINT:   DB    OMOV,VB,VY
+          DB    OFLR,VB,0
+          DB    OSUB,VB,VY
+          DB    $FF
+MPWBIG:   DB    OMOV,VB,VY
+          DB    $FF
+MPWBG2:   DB    OSUB,VB,K32767
+          DB    $FF
+MPWREC:   DB    OMOV,VB,KONE
+          DB    ODIV,VB,VX
+          DB    OMOV,VX,VB
+          DB    $FF
+MPWONE:   DB    OMOV,VR,KONE
+          DB    $FF
+MPWMUL:   DB    OMUL,VR,VX
+          DB    $FF
+MPWSQ:    DB    OMUL,VX,VX
+          DB    $FF
+MPWODD:   DB    OMOV,VB,VY
+          DB    OMUL,VB,KHALF
+          DB    OFLR,VB,0
+          DB    OMUL,VB,KTWO
+          DB    OSUB,VB,VY
+          DB    $FF
+MPWEXP:   DB    OMUL,VR,VY
+          DB    OMOV,VX,VR
+          DB    $FF
+
+; VR = 0.
+
+MFZERO:
+  ld hl,MVBASE+4*VR
+  xor a          ; zero byte
+  ld (hl),a
+  inc hl         ; byte 1
+  ld (hl),a
+  inc hl         ; byte 2
+  ld (hl),a
+  inc hl         ; byte 3
+  ld (hl),a      ; canonical zero
+  ret            ; VR = 0
+
+MFIQ:
+  ld de,MFIQM    ; ILLEGAL QUANTITY
+  ld b,MFIQN     ; message length
+  jr MFRAISE
+
+MFOVF:
+  ld de,MFOVM    ; OVERFLOW
+  ld b,MFOVN     ; message length
+  jr MFRAISE
+
+MFDIV0:
+  ld de,MFDZM    ; DIVISION BY ZERO
+  ld b,MFDZN     ; message length
+
+MFRAISE:
+  ld hl,(RT_CTX)
+  jp GORAIS      ; never returns
+
+MFTAB:    DW    FSQR,FRND,FLOG,FEXP
+          DW    FCOS,FSIN,FTAN,FATN
+MFIQM:    DB    "?ILLEGAL QUANTITY"
+          DB    " ERROR IN "
+MFIQN     EQU   $-MFIQM
+MFOVM:    DB    "?OVERFLOW ERROR IN "
+MFOVN     EQU   $-MFOVM
+MFDZM:    DB    "?DIVISION BY ZERO"
+          DB    " ERROR IN "
+MFDZN     EQU   $-MFDZM
+MFEXPT:   DB    8
+          DB    $01,$0D,$50,$39
+          DB    $61,$0B,$B6,$3A
+          DB    $89,$88,$08,$3C
+          DB    $AB,$AA,$2A,$3D
+          DB    $AB,$AA,$2A,$3E
+          DB    $00,$00,$00,$3F
+          DB    $00,$00,$80,$3F
+          DB    $00,$00,$80,$3F
+MFLOGT:   DB    6
+          DB    $8C,$2E,$3A,$3E
+          DB    $39,$8E,$63,$3E
+          DB    $25,$49,$92,$3E
+          DB    $CD,$CC,$CC,$3E
+          DB    $AB,$AA,$2A,$3F
+          DB    $00,$00,$00,$40
+MFATNT:   DB    7
+          DB    $D9,$89,$9D,$3D
+          DB    $8C,$2E,$BA,$BD
+          DB    $39,$8E,$E3,$3D
+          DB    $25,$49,$12,$BE
+          DB    $CD,$CC,$4C,$3E
+          DB    $AB,$AA,$AA,$BE
+          DB    $00,$00,$80,$3F
+MFSINT:   DB    5
+          DB    $1D,$EF,$38,$36
+          DB    $01,$0D,$50,$B9
+          DB    $89,$88,$08,$3C
+          DB    $AB,$AA,$2A,$BE
+          DB    $00,$00,$80,$3F
+MFCOST:   DB    6
+          DB    $7E,$F2,$93,$B4
+          DB    $01,$0D,$D0,$37
+          DB    $61,$0B,$B6,$BA
+          DB    $AB,$AA,$2A,$3D
+          DB    $00,$00,$00,$BF
+          DB    $00,$00,$80,$3F
+
+; The cells: eight work values, then
+; the constants in cell-number order.
+
+MVBASE:   DS    32
+          DB    $00,$00,$80,$3F
+          DB    $00,$00,$00,$3F
+          DB    $00,$00,$00,$40
+          DB    $3B,$AA,$B8,$3F
+          DB    $00,$80,$31,$3F
+          DB    $83,$80,$5E,$B9
+          DB    $F3,$04,$B5,$3F
+          DB    $A3,$30,$89,$3E
+          DB    $D7,$B3,$DD,$3F
+          DB    $92,$0A,$06,$3F
+          DB    $DB,$0F,$C9,$3F
+          DB    $83,$F9,$22,$3F
+          DB    $00,$00,$80,$3E
+          DB    $00,$00,$80,$40
+          DB    $17,$72,$B1,$42
+          DB    $AA,$F1,$CF,$C2
+          DB    $00,$00,$C9,$3F
+          DB    $00,$B0,$FD,$39
+          DB    $2E,$BD,$3B,$B3
+          DB    $00,$FE,$FF,$46
+MQ:       DS    6
+MROOT:    DS    3
+MREM:     DS    4
+MT:       DS    4
+MSQEX:    DW    0
+MN:       DW    0
+MFDST:    DW    0
+MFPX:     DB    0
+MSIGN:    DB    0
+MFLAG1:   DB    0
+MFLAG2:   DB    0

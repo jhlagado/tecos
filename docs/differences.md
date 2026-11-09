@@ -72,3 +72,16 @@ reference fails only when its stack fills, and a chain of calls between
 different functions is OUT OF MEMORY once it would leave less than 160
 bytes of the CPU stack's 768.
 
+## D7: maths functions (BZ-14, BZ-31, BZ-32)
+
+The functions work in f32, so their results differ from the reference's
+40-bit values in the last digits. `SQR` is correctly rounded. `LOG`,
+`EXP`, `ATN`, `SIN`, `COS` and `TAN` are within 4 ULP; the qualification
+cases measure under 1 ULP. `SIN`, `COS` and `TAN` reduce their argument
+with a three-part pi/2 that is exact for arguments up to about 6,400 and
+loses accuracy gradually beyond that (BZ-32). `^` with a whole exponent
+multiplies; otherwise it is `EXP(y*LOG(x))`, measured within 2 ULP in
+the qualification cases. `RND` follows BZ-14's xorshift sequence, so its
+numbers differ from the reference's, and `RND(n)` for a whole `n` above 1
+returns a whole number from 1 to `n`, as in TRS-80 Level II.
+

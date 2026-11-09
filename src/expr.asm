@@ -41,9 +41,7 @@ XPLOOP:
   jp z,XPSYNT
   cp ','         ; list boundary
   jp z,XPSYNT
-  cp $B4         ; SGN/INT/ABS primary
-  jr c,XPNOFUN
-  cp $B7         ; SGN..ABS only
+  call ISUNFN    ; a unary function?
   jr c,XPFUNC
   cp $C3         ; LEN to MID$
   jr c,XPNOFUN
@@ -300,9 +298,7 @@ XPCLOSED:
   jp z,XPFNCLS
   cp $F1         ; a function's
   jp z,XPFNCL
-  cp $B4         ; first unary function
-  jp c,XPLOOP
-  cp $B7         ; after unary functions
+  call ISUNFN    ; a unary function?
   jp nc,XPLOOP
   call XPDROP    ; function before power
   or a           ; propagate lower fault
@@ -638,9 +634,7 @@ XPPOP:
 XPDROP:
   call XPPOP
   ld c,a         ; pending operator
-  cp $B4         ; function is unary
-  jr c,XPDNOTFN
-  cp $B7
+  call ISUNFN    ; function is unary
   jr c,XPUNARY
 
 XPDNOTFN:

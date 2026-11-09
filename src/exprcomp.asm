@@ -618,6 +618,12 @@ XPRBIN:
 
 XPRDISP:
   ld a,(XPGOP)
+  cp $BA         ; before SQR
+  jr c,XPRDSP1
+  cp $C2         ; SQR to ATN
+  jp c,XPRMATH
+
+XPRDSP1:
   cp $B5         ; INT function token
   jp z,XPRFLOOR
   cp $B4         ; SGN function token
@@ -637,8 +643,8 @@ XPRDISP:
   cp $AA         ; first binary
                  ; operation
   jp c,XPAUNSUP
-  cp $AE         ; power remains
-                 ; unqualified
+  cp $AE         ; power
+  jp z,XPRPOW
   jp nc,XPAUNSUP
   ld a,1         ; binary core
                  ; dependency
@@ -843,6 +849,77 @@ XPRSTY:
   xor a
   jp XPCBRET
 
+; SQR to ATN on the top value, and x^y
+; on the top two, through the maths
+; module.
+
+XPRMATH:
+  sub $BA        ; function number
+  ld (XPHSEL),a
+  call MFUSE
+  ld a,(XPDEPTH)
+  dec a          ; the argument
+  call XPSLOT
+  ld a,$21       ; LD HL,slot
+  call EMIT
+  call WORDOUT
+  ld de,MF_ENT
+  call MFCALLA   ; LD A,n: CALL MF_FN
+  xor a          ; unchanged depth
+  jp XPCBRET
+
+XPRPOW:
+  call MFUSE
+  ld a,(XPDEPTH)
+  call XPSLOT    ; the exponent
+  ld (XPRIGHT),de
+  ld a,(XPDEPTH)
+  dec a
+  call XPSLOT    ; the base, the result
+  ld (XPVALADR),de
+  ld a,$21       ; LD HL,base
+  call EMIT
+  call WORDOUT
+  ld a,$11       ; LD DE,exponent
+  call EMIT
+  ld de,(XPRIGHT)
+  call WORDOUT
+  ld a,$CD       ; CALL MF_POW
+  call EMIT
+  ld hl,(NOUTMF)
+  ld de,MF_PWR
+  add hl,de      ; relocated entry
+  ex de,hl
+  call WORDOUT
+  call XPSETTOP  ; release the exponent
+  xor a
+  jp XPCBRET
+
+; Select the maths module and what it
+; uses.
+
+MFUSE:
+  ld a,1
+  ld (MODMF),a
+  ld (MODGO),a   ; errors use transfer
+  ld a,1+8+64    ; arithmetic, floor
+  jp XPSELECT    ; and conversions
+
+; Emit LD A,XPHSEL then CALL the maths
+; entry at offset DE.
+
+MFCALLA:
+  ld a,$3E       ; LD A,function
+  call EMIT
+  ld a,(XPHSEL)
+  call EMIT
+  ld a,$CD       ; CALL MF_FN
+  call EMIT
+  ld hl,(NOUTMF)
+  add hl,de      ; relocated entry
+  ex de,hl
+  jp WORDOUT
+
 ; Return Z when operator A is unary:
 ; negation, NOT or SGN, INT and ABS.
 
@@ -851,9 +928,7 @@ XPUNOP:
   ret z
   cp $A8         ; NOT
   ret z
-  cp $B4         ; before SGN
-  jr c,XPUNO
-  cp $B7         ; after ABS
+  call ISUNFN    ; a unary function?
   jr nc,XPUNO
   cp a           ; Z: a function
   ret

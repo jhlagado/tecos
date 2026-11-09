@@ -28,8 +28,8 @@ overwritten. The compiler needs two files on the current drive:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 15,232 bytes |
-| `BAZA.RTL` | The runtime library the compiler copies into programs, 8,064 bytes |
+| `BAZA.COM` | The compiler, 15,488 bytes |
+| `BAZA.RTL` | The runtime library the compiler copies into programs, 10,496 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.
@@ -39,7 +39,8 @@ written, so a repeated or out-of-order line is an error, not an edit.
 The current compiler handles `PRINT` with `;` and `,`, `LET` and implicit
 assignment to numeric, integer (`%`) and string scalars, `GOTO`, `GOSUB`,
 `RETURN`, `END` and `REM`, numeric expressions with `+ - * /`, unary signs
-and parentheses, `SGN`, `INT` and `ABS`, relations, `AND`, `OR` and `NOT`,
+and parentheses, `SGN`, `INT`, `ABS`, `SQR`, `RND`, `LOG`, `EXP`, `SIN`,
+`COS`, `TAN`, `ATN` and `^`, relations, `AND`, `OR` and `NOT`,
 `IF…THEN` and `IF…GOTO`, `ON…GOTO` and `ON…GOSUB`, `FOR…TO…STEP` with
 `NEXT`, `DIM` and arrays of numbers, integers and strings with any number of
 subscripts, and string expressions: `+` joins strings, the relations

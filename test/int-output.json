@@ -5,7 +5,7 @@
   "executedSha256": "151eeb984922b4448e6494551fa831f0ea3b1ba081c89f363bc2cbbafc83ad9a",
   "compilerAbsent": true,
   "sourceAbsent": true,
-  "compilerSha256": "e73af567b94a7b1a1491da98ce38e22863214a8b1783c72b8413a8f5baf6d948",
+  "compilerSha256": "a47177641009ca367699aa3589f7301087f67951222c7be66e684025d0ee2a13",
   "selectors": {
     "display": true,
     "mathFlags": 14,
@@ -44,6 +44,7 @@
       "dt": 0,
       "in": 0,
       "fn": 0,
+      "mf": 0,
       "arena": 2175,
       "app": 2180,
       "user": 2186,

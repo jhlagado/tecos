@@ -20,6 +20,8 @@
     "src/runtime/rtdata.asm": "10bba021d228ab874a37bbf0b4a98303e7632ecb53e9daf006b7e98e38e88c56",
     "src/runtime/input.asm": "148d31e91dad5a3488bcf51dda4a2dfdb47213560ceb4cd8b362ada686250ae7",
     "src/runtime/fncall.asm": "13986342a525eed1ea46ee9bae1ae6d6a2116709b01e6a6665896eea87453051",
+    "src/runtime/mathfn.asm": "5d015b74b226638a43e416918c497afa21c43b70e1900a189531b4c5cc59e20a",
+    "src/runtime/mathfn2.asm": "2d8290228906784db41b71516d66379c8c60f7a614ae664607319726da7be878",
     "src/generated/runtime.inc": "428798488f693059afc176aaac140b87c42892e5ba76cac40a5f42ac656b3ffe",
     "src/generated/goto.inc": "3a49f5e04faf92f0634034f4a9c86ba6aaec945cbaa02f4096140b509bd755c8",
     "src/generated/control.inc": "e2ca8145c9b6a0ec748d7191c1230e08204e7081d99da67e9d2f13f54aa41deb",
@@ -39,6 +41,7 @@
     "dt": 20480,
     "in": 21504,
     "fn": 22528,
+    "mf": 23552,
     "work": 24832,
     "loader": 1024,
     "quantity": 112,
@@ -2896,6 +2899,1336 @@
       ],
       "exports": {
         "FN_CALL": 0
+      }
+    },
+    {
+      "name": "mf",
+      "classes": [
+        "mf",
+        "console",
+        "transfer",
+        "binary",
+        "floor",
+        "i16"
+      ],
+      "bytes": 2095,
+      "canonicalBytesHex": "222964f511a463010400edb0f121c662875f1600195e2356ebcd295c21ac63ed5b2964010400edb0c9e9222964d511a463010400edb0e111a863010400edb0cd996118d87efeffc8234e234623e5f578cd755ce579cd755cd1f1fe042809fe05280dcd0014180beb010400edb01803cd0010e118cf6f2600292911a46319c9cd755c23237ee68047237e4fe67fb0c879079ff601c9322b64462311ac63c5010400edb0c105c5e53a2b64cd755ceb21ac633e02cd0014d1d521ac633e00cd0014e111040019c110ddc93e00cd7f5cb7caa1623ccaad62211464af060d772310fc21a4637e321764237e321864237e4ff680321964237ecb11176f2600117f0019cb3ccb1d2225641f300b2119640606b7cb1e2b10fb0618c5cdac5dcdac5d211a64112164010300edb0af12cdc25dcdc25d212164cbc6211d64112164b7cdce5d300c211d64112164cdda5db7180137211a640603cb162310fbc110bb211a64112164010300edb0af12211d6411216437cdce5d3817211a64060334200f2310fa3e80321c642a256423222564211a6411ac637e1223137e1223133a25644f7ee67fcb193002f68012137912c92114640606b7cb162310fb211d640604cb162310fbc92121640604b7cb162310fbc906041a4f7e9977231310f7c90604b71a4f7e8977231310f7c93e00cd7f5cb728203c203521a7637ef5cbbe21a46311550206047eeea512231310f8f132a7631807ed5f215802ae772a55027cb52a5702b4b520053e01325502060dcd775e0611cd8d5e0605cd775e2a56023a58024f067e79b4b5280acb79200929cb110518f606004822ac6379e67fcb383002f68032ae637832af6321bf5ecd445c3e04cd7f5c3dc021c65ec3445ccdb15e212164b7cb1623cb1623cb1623cb1610ef1814cdb15e212464b7cb1e2bcb1e2bcb1e2bcb1e10ef21216411550206041aae12231310f9c9c5215502112164010400edb0c1c9040400010408ff040300050300020203050200000208ff213a5fcd445c3e04cd7f5c3dcab46221415fcd445c3e04cd7f5c3ccaa16221485fcd445c21b063112764cd00243e05211f63cd955c21ae637e17237e175f16002a2764197cb7faa162c2b4627db7caa1623ccab4623d21ae63cb3f32af63cbbed0cbfec9040400010416ff040400010417ff04030002030b00030905030004040302040c04050001050404040302040d010504ff3e00cd7f5c3dc2ad6221a6637e17237e176f26001181ff192227643e3f32a76321a663cbfe21c65fcd445c3e04cd7f5c3d200c21a663cbbe2a27642322276421cd5fcd445c3e06214063cd955c21276411b463cd512421e65fc3445c04040001040eff04030001030804040300040a040703030704040607020607ff02020704050402050d00020504050402050c000205ff21a7637ee680322c64cbbeaf322d64322e64216b60cd445c3e04cd7f5c3d200b3e01322d64217260cd445c217c60cd445c3e04cd7f5c3d200b3e01322e64218360cd445c219960cd445c3e06215963cd955c21a060cd445c3a2e64b721a460c4445c3a2d64b721a860c4445cc3b260040400010408ff040408030400040004ff04040001040fff040300020310010308040400000410030304040003ff040600020600ff020200ff000211ff040412010402040204ff3e02cd7f5cb7c83a2c6421af63ae77c9cd08611804cd08613cf51fdc3161f1f51fd41d61f1e602c83e80322c64c3b260cd0861f5cd1d61218761cd445ccd3161f11f218b61d2445c219561cd445c3e80322c64c3b260213f61cd445c21c063112764cd00243a2764e603c9217c61cd445c3e06217663cd955c218361c3445c217c61cd445c3e06218b63c3955c04030002031300030905030004050004040302041801050404040302041901050404040302041a010504040403020414050400020415040703010704ff040605020605ff020205ff040102ff040401030402040204ff030201ffaf322c64216262cd445c3e04cd7f5cb7c22e62216c62cd445c21b763cbbe217062cd445c3e04cd7f5c3d284721a863112764cd00242a2764cb7c2810110000ebb7ed52222764217462cd445c217e62cd445c2a27647cb5c8cb3ccb1d222764218262dc445c2a27647cb5c8218662cd445c18df3e00cd7f5c3c2023218a62cd445c3e04cd7f5cb728053e80322c6421a763cbbe18093e00cd7f5c3ccaad623e00cd7f5cb7200c3e01cd7f5c3ccabb62c3a1623a2c64f5cd6a5f219a62cd445ccdd65ef1322c64c3b260040401050400010401ff040401ff01041bff040408030400040004ff040208ff020200ff020000ff04040102040905040002040a010401ff020201040002ff21ac63af77237723772377c911d662061b180c11f16206131805110463061b2a3d02c37502c95ce75d6a5fd65ec760c260e260fc5f3f494c4c4547414c205155414e54495459204552524f5220494e203f4f564552464c4f57204552524f5220494e203f4449564953494f4e204259205a45524f204552524f5220494e2008010d5039610bb63a8988083cabaa2a3dabaa2a3e0000003f0000803f0000803f068c2e3a3e398e633e2549923ecdcccc3eabaa2a3f0000004007d9899d3d8c2ebabd398ee33d254912becdcc4c3eabaaaabe0000803f051def3836010d50b98988083cabaa2abe0000803f067ef293b4010dd037610bb6baabaa2a3d000000bf0000803f00000000000000000000000000000000000000000000000000000000000000000000803f0000003f000000403baab83f0080313f83805eb9f304b53fa330893ed7b3dd3f920a063fdb0fc93f83f9223f0000803e000080401772b142aaf1cfc20000c93f00b0fd392ebd3bb300feff46000000000000000000000000000000000000000000000000000000",
+      "sha256": "4886a71b9430b18f3f628ca85c2462293c88659fb01113f1f3ee86428d042d87",
+      "fixups": [
+        {
+          "offset": 1,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 5,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 14,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 26,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 29,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 33,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 43,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 47,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 56,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 64,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 81,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 86,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 99,
+          "kind": 3,
+          "class": "binary"
+        },
+        {
+          "offset": 112,
+          "kind": 4,
+          "class": "floor"
+        },
+        {
+          "offset": 123,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 128,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 150,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 155,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 168,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 171,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 175,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 180,
+          "kind": 3,
+          "class": "binary"
+        },
+        {
+          "offset": 185,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 190,
+          "kind": 3,
+          "class": "binary"
+        },
+        {
+          "offset": 204,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 208,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 212,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 215,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 225,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 229,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 234,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 242,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 261,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 267,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 281,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 284,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 287,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 290,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 300,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 303,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 306,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 311,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 314,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 318,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 323,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 326,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 329,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 336,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 349,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 352,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 362,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 365,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 369,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 374,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 387,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 390,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 394,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 397,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 400,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 411,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 429,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 440,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 451,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 490,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 499,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 506,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 509,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 523,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 530,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 535,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 540,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 549,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 554,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 559,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 564,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 567,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 570,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 594,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 606,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 610,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 613,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 616,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 621,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 626,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 629,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 632,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 635,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 654,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 657,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 674,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 677,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 691,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 694,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 727,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 730,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 735,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 739,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 742,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 745,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 750,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 754,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 757,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 760,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 763,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 766,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 769,
+          "kind": 5,
+          "class": "i16"
+        },
+        {
+          "offset": 774,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 777,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 780,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 791,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 797,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 800,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 805,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 809,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 813,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 818,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 877,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 881,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 884,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 899,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 904,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 907,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 912,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 915,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 920,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 926,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 931,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 935,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 938,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 941,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 946,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 949,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 952,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 955,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 958,
+          "kind": 5,
+          "class": "i16"
+        },
+        {
+          "offset": 961,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 964,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1021,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1027,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1033,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1036,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1039,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1042,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1047,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1055,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1058,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1061,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1064,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1067,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1072,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1080,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1083,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1086,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1089,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1092,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1097,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1100,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1103,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1106,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1109,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1113,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1116,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1119,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1123,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1126,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1129,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1205,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1210,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1213,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1219,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1224,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1230,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1236,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1245,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1248,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1251,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1255,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1258,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1261,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1264,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1269,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1272,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1275,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1278,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1283,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1286,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1289,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1292,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1295,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1298,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1301,
+          "kind": 5,
+          "class": "i16"
+        },
+        {
+          "offset": 1304,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1310,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1313,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1318,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1321,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1324,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1327,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1330,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1333,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1338,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1341,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1435,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1438,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1441,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1446,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1450,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1453,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1456,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1459,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1464,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1467,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1472,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1478,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1481,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1484,
+          "kind": 5,
+          "class": "i16"
+        },
+        {
+          "offset": 1487,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1501,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1504,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1507,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1510,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1513,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1516,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1526,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1529,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1532,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1535,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1541,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1544,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1551,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1557,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1560,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1565,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1573,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1576,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1585,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1589,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1594,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1602,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1606,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1609,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1612,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1616,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1619,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1622,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1625,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1629,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1632,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1698,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1710,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1717,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1724,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1729,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 1732,
+          "kind": 2,
+          "class": "transfer"
+        },
+        {
+          "offset": 1734,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1736,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1738,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1740,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1742,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1744,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1746,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1748,
+          "kind": 0,
+          "class": "mf"
+        }
+      ],
+      "exports": {
+        "MF_FN": 0,
+        "MF_POW": 42
       }
     }
   ],

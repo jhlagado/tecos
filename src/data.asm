@@ -181,6 +181,8 @@ FNPEAK:   DB    0
 FNACC:    DB    0
 XPSBASE:  DB    0
 XPAMARK:  DB    0
+MODMF:    DB    0
+NOUTMF:   DW    0
 DTSRC:    DW    0
 DTTEXT:   DW    0
 DTSIZE:   DW    0
@@ -218,6 +220,7 @@ RECEIPT:
   DB "BINT"
   DW 0,MODARR,MODVAL,MODSTR
   DW NOUTFLO,MODDATA,MODIN,MODFN,FNACC
+  DW MODMF
 
 ; The workspace must start above here.
 
