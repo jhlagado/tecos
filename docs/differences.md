@@ -55,8 +55,7 @@ input and output use TEC-OS services.
 Baza is the V2 core with a few TRS-80 Level II additions for typed-in and
 game programs, so it departs from the reference where Level II does. The
 PRINT comma moves to the next 16-column zone, where the reference uses
-10. The other additions are listed in Origo P7 BZ-31 and appear here as
-they are built.
+10. The other additions are in D8.
 
 ## D6: DEF FN (BZ-31)
 
@@ -90,3 +89,44 @@ limit, where the product is about 88. `RND` follows BZ-14's xorshift sequence, s
 numbers differ from the reference's, and `RND(n)` for a whole `n` above 1
 returns a whole number from 1 to `n`, as in TRS-80 Level II.
 
+## D8: Level II additions (BZ-31)
+
+These come from TRS-80 Level II BASIC and are not in the reference.
+Their keywords are reserved, so a V2 program that used `ELSE`, `ERR`,
+`OUT` or the like inside a name now reads them as keywords, as Level II
+does.
+
+- `IF…THEN…ELSE`. A false condition goes to the statements after the
+  IF's `ELSE`, and reaching an `ELSE` ends the line. An `ELSE` pairs
+  with the nearest `IF` before it that has none yet, so
+  `IF A THEN IF B THEN X ELSE Y ELSE Z` works as in Level II. `ELSE`
+  followed by a line number is a `GOTO`. IFs on one line nest eight
+  deep.
+- `CLS` sends `ESC [2J ESC [H`, which the TEC-OS video terminal and a
+  serial terminal both take as clear and home, then starts PRINT's
+  column again.
+- `INKEY$` is the key waiting, or `""`, without waiting.
+- `INP(p)` reads Z80 port `p` and `OUT p,v` writes `v` to it. Both are
+  bytes, checked as for `CHR$`. Ports belong to the machine: on a
+  TEC-1G, `OUT` to port FFh changes the system latch and can stop
+  TEC-OS.
+- `STRING$(n,c)` repeats a character `n` times, from 0 to 255; `c` is a
+  code or a string whose first character is used.
+- `RANDOMIZE n` seeds `RND` as `RND(-n)` does. `RANDOM`, and
+  `RANDOMIZE` alone, mix the Z80's R register into the state as
+  `RND(0)` does.
+- `DEFINT`, `DEFSNG` and `DEFSTR` give names without a suffix the kind
+  of their first letter, from that point in the source onwards, as a
+  compiler must; Level II applies them when the statement runs. A name
+  made integer this way is the same variable as its `%` form. A `FOR`
+  variable may be an integer; it is stepped in f32 and stored back
+  floored, so going past 32767 is ILLEGAL QUANTITY. A `DEF FN`
+  parameter must still be f32, and a function named with an integer
+  letter returns an f32 value.
+- `ON ERROR GOTO n` arms a handler and `ON ERROR GOTO 0` disarms it. An
+  error then sets `ERR`, MBASIC's error number, and `ERL`, its line,
+  disarms the handler, empties the CPU stack and the evaluation arena,
+  and goes to line `n`. FOR and GOSUB frames are kept, so a handler
+  may `RETURN` or `NEXT`. `RESUME n` goes to line `n`. Plain `RESUME`,
+  `RESUME NEXT` and `ERROR n` are SYNTAX (BZ-30 amendment). `ERR` and
+  `ERL` are 0 before any trap.
