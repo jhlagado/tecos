@@ -280,6 +280,7 @@ ERLINE:
   call EDLINE    ; DE = the line
   jp c,SYNERR
   ret
+
 ; POKE address,value with HL after POKE:
 ; the address is -32768 to 65535 and
 ; the value a checked byte. Main

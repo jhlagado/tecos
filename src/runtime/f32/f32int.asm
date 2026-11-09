@@ -23,6 +23,8 @@ F32ADR:
   scf            ; an address
   jr FIKIND
 
+; The signed conversion described above.
+
 F32I16:
   or a           ; carry clear: signed
 

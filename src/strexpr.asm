@@ -307,7 +307,7 @@ XPSFFRE:
   call RTWORD
   ld a,$ED       ; LD DE,(array end)
   call EMIT
-  ld a,$5B
+  ld a,$5B       ; second byte
   call EMIT
   ld de,RT_CTX+10
   call RTWORD
@@ -315,7 +315,7 @@ XPSFFRE:
   call EMIT
   ld a,$ED       ; SBC HL,DE
   call EMIT
-  ld a,$52
+  ld a,$52       ; second byte
   call EMIT
   ld a,(XPSFS)
   call XPSLOT    ; DE = its slot

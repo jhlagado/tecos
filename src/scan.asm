@@ -356,7 +356,7 @@ COMMASP:
   ret
 
 COMMAZ:
-  call EMIT
+  call EMIT      ; LD A,(column)
   ld de,RT_COL
   call RTWORD
   ld a,$D6       ; SUB 16
