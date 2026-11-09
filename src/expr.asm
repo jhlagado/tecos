@@ -42,7 +42,7 @@ XPLOOP:
   cp ','         ; list boundary
   jp z,XPSYNT
   call ISUNFN    ; a unary function?
-  jr c,XPFUNC
+  jp c,XPFUNC
   cp $C2         ; PEEK
   jp z,XPSFUNC
   cp $B8         ; FRE

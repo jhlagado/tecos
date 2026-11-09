@@ -200,7 +200,7 @@ GENSTOP:
 PRINT:
   call SPACES
   cp ';'         ; separator may trail
-  jr z,SEMICOL
+  jp z,SEMICOL
   cp ','         ; to the next zone
   jp z,COMMA
   or a

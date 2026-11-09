@@ -514,6 +514,12 @@ ISFUNC:
   jr z,ISFYES
   cp $D4         ; ERL
   jr z,ISFYES
+  cp $C2         ; PEEK
+  jr z,ISFYES
+  cp $B8         ; FRE
+  jr z,ISFYES
+  cp $B9         ; POS
+  jr z,ISFYES
   call ISUNFN    ; a unary function?
   ret c
   cp $C3         ; before LEN
@@ -523,12 +529,6 @@ ISFUNC:
   cp $CE         ; INP
   jr z,ISFYES
   cp $D1         ; STRING$
-  jr z,ISFYES
-  cp $C2         ; PEEK
-  jr z,ISFYES
-  cp $B8         ; FRE
-  jr z,ISFYES
-  cp $B9         ; POS
   jr z,ISFYES
   or a           ; no carry
   ret
