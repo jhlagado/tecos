@@ -72,7 +72,7 @@ const cOwn=moved(c0,consoleAt(0x100));
 rows.push({module:'console',bytes:c0.length,base:0x100,imports:[],ownWords:cOwn.length,importWords:0,ownOffsets:cOwn,importOffsets:[]});
 
 const gotoFiles={'GOTO.ASM':src('runtime/goto.asm')};
-record('transfer',gotoNow,(b,i)=>moduleAt('GO','GOTO.ASM',b,i,'BZGO',gotoFiles),['GOBASE',rt.RT_APP],{RT_PRINT:rt.RT_PRINT,RT_FAIL:rt.RT_FAIL,RT_COL:rt.RT_COL});
+record('transfer',gotoNow,(b,i)=>moduleAt('GO','GOTO.ASM',b,i,'BZGO',gotoFiles),['GOBASE',rt.RT_APP],{RT_PRINT:rt.RT_PRINT,RT_FAIL:rt.RT_FAIL,RT_COL:rt.RT_COL,RT_CTX:rt.RT_CTX});
 const ctrlFiles={'CTRLBOOT.ASM':src('runtime/ctrlboot.asm'),'CONTROL.ASM':src('runtime/control.asm')};
 record('control',controlNow,(b,i)=>moduleAt('CT','CTRLBOOT.ASM',b,i,'BZCT',ctrlFiles),['CTLINK',go.GOAPP],{RT_CTX:rt.RT_CTX,CTERROR:go.GORAIS,RT_FAIL:rt.RT_FAIL});
 

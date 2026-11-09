@@ -156,6 +156,8 @@ STKEY:
   jp z,TRYRANDZ
   cp $D7         ; RANDOM
   jp z,TRYRAND
+  cp $D5         ; RESUME
+  jp z,TRYRESUM
   cp $AA         ; expression operators
                  ; cannot start a stmt
   jr c,STEND

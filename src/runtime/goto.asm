@@ -3,6 +3,8 @@
 ; console addresses and this module's
 ; fixed origin. Transfer, control and
 ; deferred-error consumers select it.
+; It also holds ON ERROR's handler and
+; the ERR and ERL of the last trap.
 
 ; Transfer to address DE, attributing a
 ; fault to BASIC line HL. Zero target
@@ -55,6 +57,10 @@ RGUNDEF:
 
 RGERROR:
   push hl        ; preserve BASIC line
+  ld hl,(GOTRAP)
+  ld a,h
+  or l           ; ON ERROR armed?
+  jr nz,RGTRAP
   ld a,(RT_COL)
   or a           ; complete target line
   jr z,RGPREFIX
@@ -126,7 +132,113 @@ RGPRINT:
   call RT_PRINT  ; terminate diagnostic
   jp RT_FAIL     ; status1 and warm boot
 
+; ON ERROR is armed, with the handler at
+; HL: find ERR from the message's first
+; letter and length B, keep it and the
+; line as ERL, disarm, empty the CPU
+; stack and go to the handler. FOR and
+; GOSUB frames are kept.
+
+RGTRAP:
+  push hl        ; the handler
+  ld hl,RGCODES
+  inc de         ; past the ?
+  ld a,(de)
+  ld c,a         ; its first letter
+
+RGCLOOP:
+  ld a,(hl)      ; an entry's letter
+  or a           ; the end: ERR 0
+  jr z,RGCODE
+  inc hl
+  cp c           ; this letter?
+  ld a,(hl)      ; its length
+  inc hl
+  jr nz,RGCNEXT
+  cp b           ; and this length?
+  jr z,RGCFOUND
+
+RGCNEXT:
+  inc hl         ; past its number
+  jr RGCLOOP
+
+RGCFOUND:
+  ld a,(hl)      ; MBASIC's number
+
+RGCODE:
+  ld (GOERR),a
+  pop de         ; the handler
+  pop hl         ; the BASIC line
+  ld (GOERL),hl
+  ld hl,0        ; disarmed
+  ld (GOTRAP),hl
+  ld sp,(RT_CTX+16)
+  ex de,hl
+  jp (hl)        ; the handler runs
+
+; ERR or ERL as f32 in the slot at DE: a
+; whole number from 0 to 65535. Main
+; registers change.
+
+GOERRF:
+  ld a,(GOERR)
+  ld l,a
+  ld h,0         ; ERR as a word
+  jr GOWORDF
+
+GOERLF:
+  ld hl,(GOERL)
+
+GOWORDF:
+  ld b,127+15    ; exponent of bit 15
+  ld a,h
+  or l           ; zero?
+  jr nz,GONORM
+  ld b,a         ; zero is all zeros
+  jr GOSTORE
+
+GONORM:
+  bit 7,h        ; leading bit up?
+  jr nz,GOSTORE
+  add hl,hl      ; one place up
+  dec b
+  jr GONORM
+
+GOSTORE:
+  xor a          ; no low bits
+  ld (de),a
+  inc de
+  ld a,l
+  ld (de),a
+  inc de
+  ld a,b         ; exponent low bit
+  rrca           ; to bit 7
+  and $80
+  ld c,a
+  ld a,h         ; the top bits
+  and $7F        ; less the leading 1
+  or c
+  ld (de),a
+  inc de
+  ld a,b
+  srl a          ; exponent high bits
+  ld (de),a
+  ret
+
+; First letter, message length and
+; MBASIC error number.
+
+RGCODES:  DB    'N',27,1,'S',17,2,'R',31,3
+          DB    'O',22,4,'I',27,5,'O',19,6
+          DB    'O',24,7,'U',28,8,'B',24,9
+          DB    'R',24,10,'D',27,11
+          DB    'T',24,13,'S',26,15
+          DB    'U',27,18,0
+
 GOSTATE:
+GOTRAP:   DW    0
+GOERL:    DW    0
+GOERR:    DB    0
 UNDEFMSG: DB    "?UNDEF'D STATEMENT"
   DB " ERROR IN "
 
@@ -143,3 +255,4 @@ DECBUF:   DS    5
 GOEND:
   DB "BZGO"
   DW RGOTO,GOSTATE,GOEND,RGERROR
+  DW GOTRAP,GOERRF,GOERLF

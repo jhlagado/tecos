@@ -326,6 +326,10 @@ XPATOM:
   jp z,XPAFN
   cp $CD         ; INKEY$
   jp z,XPAKEY
+  cp $D3         ; ERR
+  jp z,XPAERR
+  cp $D4         ; ERL
+  jp z,XPAERL
   call NLPARSE   ; exact shared decimal
   cp 1
   jp z,XPATOMOV
@@ -483,6 +487,36 @@ XPAKEY:
   ex de,hl
   call WORDOUT
   ld a,1         ; string type
+  jr XPAPUBT
+
+; ERR and ERL: the transfer module makes
+; the last trap's number or line an f32
+; value in the slot.
+
+XPAERR:
+  ld de,GOERRF
+  jr XPAERX
+
+XPAERL:
+  ld de,GOERLF
+
+XPAERX:
+  push de        ; the entry
+  inc hl         ; past the token
+  call XPATAIL
+  ld a,1         ; the transfer module
+  ld (MODGO),a
+  ld a,(XPDEPTH)
+  call XPSLOT    ; its slot
+  ld (XPVALADR),de
+  ld a,$11       ; LD DE,slot
+  call EMIT
+  call WORDOUT
+  ld a,$CD       ; CALL the entry
+  call EMIT
+  pop de
+  call GOWORD
+  xor a          ; a number
   jr XPAPUBT
 
 ; A string variable: copy its three-byte

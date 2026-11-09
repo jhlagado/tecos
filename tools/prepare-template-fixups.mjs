@@ -56,7 +56,7 @@ const plus=(o,names)=>Object.fromEntries(Object.entries(o).map(([n,v])=>[n,names
 const c0=consoleAt(0);assert.equal(sha(c0),sha(con.bytes),'console matches its template');
 const consoleWords=moved(c0,consoleAt(0x100)).map(o=>[o,0]);
 
-const goFiles={'GOTO.ASM':src('runtime/goto.asm')},goImports={RT_PRINT:rt.RT_PRINT,RT_FAIL:rt.RT_FAIL,RT_COL:rt.RT_COL};
+const goFiles={'GOTO.ASM':src('runtime/goto.asm')},goImports={RT_PRINT:rt.RT_PRINT,RT_FAIL:rt.RT_FAIL,RT_COL:rt.RT_COL,RT_CTX:rt.RT_CTX};
 const goAt=(base,imports)=>moduleAt('GO','GOTO.ASM',['GOBASE',base],imports,'BZGO',goFiles);
 const g0=goAt(rt.RT_APP,goImports);assert.equal(sha(g0),sha(go.bytes),'transfer matches its template');
 const goWords=[...moved(g0,goAt(rt.RT_APP+0x100,goImports)).map(o=>[o,1]),...moved(g0,goAt(rt.RT_APP,plus(goImports,Object.keys(goImports)))).map(o=>[o,0])];

@@ -214,6 +214,9 @@ NEXTLAST:
 ; to their lines. Main registers change.
 
 TRYON:
+  call SPACES
+  cp $D3         ; ON ERROR?
+  jp z,TRYONERR
   call FXPR      ; selector to slot 0
   push hl        ; tail after selector
   push de        ; slot payload
@@ -361,6 +364,8 @@ ONDEST:
   jr nc,ONDLOOK
   call EDLINE    ; DE = line number
   jp c,SYNERR    ; 64000 or more
+
+; Entered with DE a line number.
 
 ONDLOOK:
   push hl        ; after the digits

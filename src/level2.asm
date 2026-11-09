@@ -1,6 +1,6 @@
 ; Level II statements (BZ-31): CLS,
-; OUT, RANDOMIZE, RANDOM and DEFINT,
-; DEFSNG and DEFSTR.
+; OUT, RANDOMIZE, RANDOM, DEFINT,
+; DEFSNG, DEFSTR, ON ERROR and RESUME.
 
 ; CLS clears the screen and homes the
 ; cursor with ESC [2J ESC [H, which the
@@ -211,6 +211,61 @@ DEFLET:
   cp 26
   jp nc,SYNERR
   inc hl         ; past it
+  ret
+; ON ERROR GOTO line, with HL at the ERR
+; token: ERROR is ERR then OR. Line 0
+; disarms the trap; another must exist.
+; Main registers change.
+
+TRYONERR:
+  inc hl         ; past ERR
+  call SPACES
+  cp $B0         ; OR
+  jp nz,SYNERR
+  inc hl
+  call SPACES
+  cp $89         ; GOTO
+  jp nz,SYNERR
+  inc hl
+  call ERLINE    ; DE = the line
+  ld a,d
+  or e           ; line 0?
+  call nz,ONDLOOK
+  ld a,$21       ; LD HL,handler
+  call EMIT
+  call WORDOUT
+  ld a,$22       ; LD (trap),HL
+  call EMIT
+  ld de,GOTRAP
+  call GOWORD
+  jp NEXTSTMT
+
+; RESUME line goes to the line, as GOTO
+; does. RESUME alone and RESUME NEXT are
+; SYNTAX. Main registers change.
+
+TRYRESUM:
+  push hl        ; at the number
+  call ERLINE    ; one is required
+  pop hl
+  jp TRYGOTO
+
+; Return DE, the line number at HL after
+; spaces, and HL after it. Select the
+; transfer module. No digits, or one
+; too large, is SYNTAX. Main registers
+; change.
+
+ERLINE:
+  ld a,1         ; the trap lives there
+  ld (MODGO),a
+  call SPACES
+  cp '0'         ; a digit?
+  jp c,SYNERR
+  cp '9'+1
+  jp nc,SYNERR
+  call EDLINE    ; DE = the line
+  jp c,SYNERR
   ret
 CLSSEQ:   DB    27,"[2J",27,"[H"
 CLSLEN    EQU   $-CLSSEQ

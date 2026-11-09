@@ -83,7 +83,10 @@
   ],
   "src/runtime/goto.asm": [
     "RGOTO",
-    "RGERROR"
+    "RGERROR",
+    "RGTRAP",
+    "GOERRF",
+    "GOERLF"
   ],
   "test/programs/gorun.asm": [
     "TESTAPP"
@@ -374,7 +377,9 @@
     "XPEMPTY",
     "EXPRINT",
     "I16CALL",
-    "XPAKEY"
+    "XPAKEY",
+    "XPAERR",
+    "XPAERL"
   ],
   "src/runtime/f32/floorent.asm": [
     "F32FLO"
@@ -560,6 +565,9 @@
     "OUTARG",
     "TRYRANDZ",
     "DEFINT",
-    "DEFLET"
+    "DEFLET",
+    "TRYONERR",
+    "TRYRESUM",
+    "ERLINE"
   ]
 }
