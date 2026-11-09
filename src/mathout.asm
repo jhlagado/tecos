@@ -57,7 +57,7 @@ MLDONE:
 ; Only HL/flags change; no IO.
 
 MADD:
-  add hl,de
+  add hl,de      ; its entry
   jp c,CAPACITY
   ret
 
@@ -97,7 +97,7 @@ MPREF:
 ; selected math groups
 
   ld a,(MODMATH)
-  or a
+  or a           ; none selected?
   ret z
   and 1          ; binary fatal hooks
   jr z,MPLOAD
@@ -193,11 +193,11 @@ MLRLOOP:
   jr z,MLRSKIP
   ld e,(ix+3)
   ld d,(ix+4)    ; its NOUT word
-  ex de,hl
+  ex de,hl       ; swap
   ld (hl),e      ; its address
-  inc hl
+  inc hl         ; its high byte
   ld (hl),d
-  ex de,hl
+  ex de,hl       ; swap
   ld e,(ix+5)
   ld d,(ix+6)    ; its length
   call MADD      ; checked layout extent
@@ -219,7 +219,7 @@ MPRLOOP:
   call MSEL      ; selected?
   ret c          ; the table's end
   jr z,MPRSKIP
-  push ix
+  push ix        ; the record
   ld l,(ix+7)
   ld h,(ix+8)    ; its library entry
   ld a,h
@@ -236,26 +236,26 @@ MPRMOD:
   ld de,NDELTAS
 
 MPRCLS:
-  push bc
-  push de
+  push bc        ; loop count
+  push de        ; next delta
   ld a,(ix+10)   ; the next class
   inc ix
   call MCLASS    ; HL = its delta
-  pop de
-  ex de,hl
+  pop de         ; next delta
+  ex de,hl       ; swap
   ld (hl),e      ; in NDELTAS
-  inc hl
+  inc hl         ; its high byte
   ld (hl),d
-  inc hl
-  ex de,hl
-  pop bc
+  inc hl         ; its high byte
+  ex de,hl       ; swap
+  pop bc         ; loop count
   djnz MPRCLS
   pop hl         ; library entry
   ld iy,NDELTAS  ; the class deltas
   call LIBCOPY
 
 MPRDONE:
-  pop ix
+  pop ix         ; the record
 
 MPRSKIP:
   call MNEXT
@@ -266,11 +266,11 @@ MPRSKIP:
 ; AND its mask is zero. A, DE change.
 
 MSEL:
-  ld e,(ix+0)
+  ld e,(ix+0)    ; flag low
   ld d,(ix+1)    ; its flag
-  ld a,d
+  ld a,d         ; flag high
   or e           ; the end?
-  scf
+  scf            ; the end
   ret z
   ld a,(de)      ; the flag
   and (ix+2)     ; its mask
@@ -281,10 +281,10 @@ MSEL:
 
 MNEXT:
   ld e,(ix+9)    ; its classes
-  ld d,0
-  add ix,de
+  ld d,0         ; high byte
+  add ix,de      ; past it
   ld de,10       ; the fixed part
-  add ix,de
+  add ix,de      ; past it
   ret
 
 ; HL = the delta of class A: its word
@@ -292,23 +292,23 @@ MNEXT:
 ; registers but BC change.
 
 MCLASS:
-  add a,a
+  add a,a        ; doubled
   add a,a        ; four bytes each
-  ld e,a
-  ld d,0
+  ld e,a         ; scaled
+  ld d,0         ; high byte
   ld hl,MCLTAB
   add hl,de      ; its entry
-  ld e,(hl)
-  inc hl
+  ld e,(hl)      ; low byte
+  inc hl         ; its high byte
   ld d,(hl)      ; DE = its word
-  inc hl
-  ld a,(hl)
-  inc hl
+  inc hl         ; its high byte
+  ld a,(hl)      ; a byte
+  inc hl         ; its high byte
   ld h,(hl)
   ld l,a         ; HL = its base
-  ex de,hl
+  ex de,hl       ; swap
   ld a,(hl)      ; the word's value
-  inc hl
+  inc hl         ; its high byte
   ld h,(hl)
   ld l,a
   jp MDIFF       ; less the base

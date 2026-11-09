@@ -978,8 +978,9 @@ XPRCALL:
   ld de,(XPHELP)
   jp WORDOUT
 
-; Callback returns: XPSETOK publishes the
-; frontier first; XPCBOK returns success.
+; Callback returns: XPSETOK publishes
+; the frontier first; XPCBOK returns
+; success.
 
 XPSETOK:
   call XPSETTOP
