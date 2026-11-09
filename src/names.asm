@@ -10,12 +10,10 @@
 ; characters (E first,D second or zero),
 ; A=0f32/1integer/2string, carry clear.
 ; HL points at next nonspace byte after
-; full name/suffix. Without a suffix
-; the kind is the one DEFINT, DEFSNG or
-; DEFSTR last gave its first letter.
-; Only first two name characters are
-; significant. Failure
-; A3/carry set means invalid first byte,
+; full name/suffix, which DEFINT and
+; the like supply when it is absent.
+; Only two name characters count. A3
+; with carry set means a bad first byte,
 ; left unconsumed. DE unspecified.
 ; AF/DE/HL; other registers survive.
 ; No source/state writes or allocation.

@@ -39,6 +39,8 @@ FORPUSHI:
   ld a,3         ; an integer variable
   jr FPTAG
 
+; The same for an f32 variable.
+
 FORPUSH:
   ld a,2         ; an f32 variable
 

@@ -21,7 +21,7 @@ TRYFOR:
   cp '('         ; array element
   jp z,SYNERR
   ld a,(TARGTYPE)
-  ld (FORKIND),a ; f32 or integer
+  ld (FORKIND),a
   cp 2           ; string variable
   jp z,TYPERR
   call NISST     ; read-only ST
@@ -30,7 +30,7 @@ TRYFOR:
   cp $B2         ; tokenized equals
   jp nz,SYNERR
   ld a,(FORKIND)
-  call VCELL
+  call VCELL     ; its cell
   ld (FORCELL),de
   call FORUSE    ; FOR and what it uses
   inc hl         ; past equals
@@ -49,11 +49,11 @@ FORSTI:
   ld a,$21       ; LD HL,slot
   call EMIT
   ld de,(SRCCELL)
-  call WORDOUT
+  call WORDOUT   ; the start's slot
   ld a,$11       ; LD DE,integer cell
   call EMIT
   ld de,(FORCELL)
-  call WORDOUT
+  call WORDOUT   ; the variable
   ld de,I6_TOI   ; F32I16 checks it
   call I16CALL
 
@@ -145,21 +145,6 @@ NXBARE:
 ; Emit LD HL,DE then CALL FORNEXT. Main
 ; registers change.
 
-; Select the FOR module and what it
-; uses: control frames, transfer for
-; errors, compare, add and the integer
-; conversions. HL survives.
-
-FORUSE:
-  ld a,1         ; frames need control
-  ld (MODCTRL),a
-  ld (MODGO),a   ; errors use transfer
-  push hl        ; source cursor
-  ld a,128+64+16+8+4+1
-  call XPSELECT  ; FOR, compare, add
-  pop hl
-  ret
-
 NXEMIT:
   ld a,$21       ; LD HL,cell or zero
   call EMIT
@@ -176,6 +161,21 @@ FORCALL:
   add hl,de      ; relocated entry
   ex de,hl
   jp WORDOUT
+
+; Select the FOR module and what it
+; uses: control frames, transfer for
+; errors, compare, add and the integer
+; conversions. HL survives.
+
+FORUSE:
+  ld a,1         ; frames need control
+  ld (MODCTRL),a
+  ld (MODGO),a   ; errors use transfer
+  push hl        ; source cursor
+  ld a,128+64+16+8+4+1
+  call XPSELECT  ; FOR, compare, add
+  pop hl         ; source cursor
+  ret
 
 ; Compile the expression at HL into slot
 ; 0 and return DE at its payload and HL

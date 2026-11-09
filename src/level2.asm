@@ -131,6 +131,7 @@ TRYRAND:
   call EMIT
   pop hl
   jp NEXTSTMT
+
 ; DEFINT, DEFSNG and DEFSTR, with HL at
 ; INT or the S after DEF, then letters
 ; and ranges such as A-C. Names later in
