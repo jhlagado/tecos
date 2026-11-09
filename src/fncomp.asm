@@ -18,14 +18,18 @@
 
 TRYDEF:
   call SPACES    ; to the FN token
+  cp $B5         ; DEFINT
+  jp z,DEFINT
+  cp 'S'         ; DEFSNG or DEFSTR
+  jp z,DEFS
   cp $A5         ; FN
   jp nz,SYNERR
   inc hl         ; past FN
   call SPACES
   call NAMEKEY   ; the function's name
   jp c,SYNERR
-  or a           ; numeric only
-  jp nz,SYNERR
+  cp 2           ; numeric only
+  jp nc,SYNERR
   ld (FNKEY),de  ; its key, to find
   ld a,4         ; its row again
   ld (FNKEYNS),a

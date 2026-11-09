@@ -417,14 +417,16 @@
     "TRYFOR",
     "TRYNEXT",
     "NXEMIT",
-    "FXPR"
+    "FXPR",
+    "FORUSE"
   ],
   "src/runtime/fornext.asm": [
     "FORLIM",
     "FORPUSH",
     "FORNEXT",
     "FNCMP",
-    "FFIND"
+    "FFIND",
+    "FORPUSHI"
   ],
   "src/arrays.asm": [
     "TRYDIM",
@@ -556,6 +558,8 @@
     "TRYCLS",
     "TRYOUT",
     "OUTARG",
-    "TRYRANDZ"
+    "TRYRANDZ",
+    "DEFINT",
+    "DEFLET"
   ]
 }

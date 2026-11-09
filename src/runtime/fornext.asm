@@ -1,5 +1,6 @@
 ; FOR and NEXT frames in the control
-; arena. A frame is 17 bytes: tag 2,
+; arena. A frame is 17 bytes: tag 2, or
+; 3 for an integer variable, the
 ; previous frame, the variable's cell,
 ; the body address, the FOR line, the
 ; f32 limit and the f32 step. RETURN
@@ -7,7 +8,8 @@
 ; the console context, the transfer
 ; module's error raise, the control
 ; arena words, the binary arithmetic
-; adapter and the comparison helper.
+; adapter, the comparison helper and the
+; integer conversions.
 
 CTLIMIT   EQU   CT_NEXT-2
 CTHEAD    EQU   RT_CTX+6
@@ -33,7 +35,15 @@ FORLIM:
 ; full arena is OUT OF MEMORY. Main
 ; registers change.
 
+FORPUSHI:
+  ld a,3         ; an integer variable
+  jr FPTAG
+
 FORPUSH:
+  ld a,2         ; an f32 variable
+
+FPTAG:
+  ld (FORTAG),a
   pop bc         ; the loop body
   ld (FORBODY),bc
   ld (FORVAR),hl
@@ -67,7 +77,8 @@ FPROOM:
   sbc hl,de      ; room below the limit?
   jr c,FPFULL
   ld hl,(CT_NEXT)
-  ld (hl),2      ; FOR tag
+  ld a,(FORTAG)
+  ld (hl),a      ; FOR tag
   inc hl
   ld bc,(CTHEAD)
   ld (hl),c      ; previous frame
@@ -132,6 +143,8 @@ FORNEXT:
   add hl,de
   ld (CT_NEXT),hl
   ld hl,(FORFRM)
+  ld a,(hl)      ; its tag
+  ld (FORTAG),a
   inc hl
   inc hl         ; variable field
   inc hl
@@ -139,12 +152,31 @@ FORNEXT:
   inc hl
   ld d,(hl)
   ld (FORVAR),de
+  ld (FORCELL),de
+  push hl        ; frame cursor
+  cp 3           ; an integer variable?
+  jr nz,FNADD
+  ex de,hl       ; HL = its cell
+  ld de,FORITMP  ; work on an f32 copy
+  ld (FORVAR),de
+  call I16F32
+
+FNADD:
+  pop hl
   ld de,9        ; to frame+13
   add hl,de      ; step field
   ex de,hl
   ld hl,(FORVAR)
   xor a          ; add
   call F32BIN    ; variable += step
+  ld a,(FORTAG)
+  cp 3           ; store an integer?
+  jr nz,FNCOMP
+  ld hl,FORITMP
+  ld de,(FORCELL)
+  call F32I16    ; back, checked
+
+FNCOMP:
 
 ; Compare a copy of the variable with
 ; the limit: greater gives 1, less FFh
@@ -254,7 +286,8 @@ FFLOOP:
   scf
   ret z
   ld a,(hl)
-  cp 2           ; FOR frames only
+  or 1           ; FOR frames only
+  cp 3           ; are tags 2 and 3
   scf
   ret nz         ; GOSUB ends the search
   ld de,(FORVAR)
@@ -291,5 +324,8 @@ FORVAR:   DW    0
 FORSTEP:  DW    0
 FORBODY:  DW    0
 FORFRM:   DW    0
+FORCELL:  DW    0
+FORTAG:   DB    0
+FORITMP:  DS    4
 FORLTMP:  DS    4
 FORCTMP:  DS    4

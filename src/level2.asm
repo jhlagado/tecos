@@ -1,5 +1,6 @@
 ; Level II statements (BZ-31): CLS,
-; OUT, RANDOMIZE and RANDOM.
+; OUT, RANDOMIZE, RANDOM and DEFINT,
+; DEFSNG and DEFSTR.
 
 ; CLS clears the screen and homes the
 ; cursor with ESC [2J ESC [H, which the
@@ -130,5 +131,85 @@ TRYRAND:
   call EMIT
   pop hl
   jp NEXTSTMT
+; DEFINT, DEFSNG and DEFSTR, with HL at
+; INT or the S after DEF, then letters
+; and ranges such as A-C. Names later in
+; the source take the kind given their
+; first letter; nothing is emitted. Main
+; registers change.
+
+DEFINT:
+  ld c,1         ; integer
+  jr DEFNEXT
+
+DEFS:
+  inc hl         ; past the S
+  ld c,2         ; STR: a string
+  ld de,$5254    ; R and T
+  ld a,(hl)
+  cp e           ; T?
+  jr z,DEFS2
+  ld c,0         ; SNG: f32
+  ld de,$474E    ; G and N
+  cp e           ; N?
+  jp nz,SYNERR
+
+DEFS2:
+  inc hl
+  ld a,(hl)
+  cp d           ; R or G
+  jp nz,SYNERR
+
+DEFNEXT:
+  inc hl         ; past the spelling
+
+DEFLIST:
+  call DEFLET    ; A = first letter
+  ld b,a
+  ld e,a         ; the last, so far
+  call SPACES
+  cp $AB         ; a range?
+  jr nz,DEFSET
+  inc hl         ; past the minus
+  call DEFLET    ; A = its last letter
+  ld e,a
+  cp b           ; in order?
+  jp c,SYNERR
+
+DEFSET:
+  push hl        ; source cursor
+  ld a,e
+  sub b          ; letters in it
+  inc a
+  ld e,b
+  ld d,0         ; first letter
+  ld hl,DEFTAB
+  add hl,de      ; its entry
+  ld b,a         ; letters to set
+
+DEFFILL:
+  ld (hl),c      ; the kind
+  inc hl
+  djnz DEFFILL
+  pop hl
+  call SPACES
+  cp ','         ; another range?
+  jp nz,NEXTSTMT
+  inc hl         ; past the comma
+  jr DEFLIST
+
+; Return A, 0 to 25, for the letter at
+; HL after spaces, and HL past it.
+; Anything else is SYNTAX. A and HL
+; change.
+
+DEFLET:
+  call SPACES
+  sub 'A'        ; a letter?
+  jp c,SYNERR
+  cp 26
+  jp nc,SYNERR
+  inc hl         ; past it
+  ret
 CLSSEQ:   DB    27,"[2J",27,"[H"
 CLSLEN    EQU   $-CLSSEQ

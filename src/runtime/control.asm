@@ -188,7 +188,8 @@ CTWALK:
   ld a,(hl)
   cp 1           ; nearest active GOSUB
   jr z,CTFOUND
-  cp 2           ; FOR can be discarded
+  or 1           ; FOR, tag 2 or 3, can
+  cp 3           ; be discarded
   jp nz,CTBAD
   ld bc,17       ; entire FOR must fit
   call CSPAN

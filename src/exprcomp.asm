@@ -554,8 +554,8 @@ XPAFN:
   call SPACES
   call NAMEKEY   ; the function's name
   jr c,XPAFNBAD
-  or a           ; numeric only
-  jr nz,XPAFNBAD
+  cp 2           ; numeric only
+  jr nc,XPAFNBAD
   ld a,(hl)
   cp '('         ; its argument
   jr nz,XPAFNBAD

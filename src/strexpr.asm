@@ -241,7 +241,11 @@ XPSFARG:
   ld b,a         ; arguments wanted
   ld a,(XPARN)
   cp b           ; the right count?
-  jp nz,XPSFBAD
+  jr z,XPSFAOK
+  pop af         ; drop the return
+  jp XPSFBAD
+
+XPSFAOK:
   ld a,(XPDEPTH)
   sub b          ; the first
   ld (XPSFS),a
@@ -398,12 +402,14 @@ XPBYTE:
   jp WORDOUT
 
 ; Return carry when token A starts a
-; function call: FN, SGN, INT and ABS,
-; LEN to MID$, INP or STRING$. A
-; survives.
+; function call: FN, INKEY$, SGN, INT
+; and ABS, LEN to MID$, INP or STRING$.
+; A survives.
 
 ISFUNC:
   cp $A5         ; FN
+  jr z,ISFYES
+  cp $CD         ; INKEY$
   jr z,ISFYES
   call ISUNFN    ; a unary function?
   ret c

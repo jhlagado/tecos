@@ -10,8 +10,11 @@
 ; characters (E first,D second or zero),
 ; A=0f32/1integer/2string, carry clear.
 ; HL points at next nonspace byte after
-; full name/suffix. Only first two name
-; characters are significant. Failure
+; full name/suffix. Without a suffix
+; the kind is the one DEFINT, DEFSNG or
+; DEFSTR last gave its first letter.
+; Only first two name characters are
+; significant. Failure
 ; A3/carry set means invalid first byte,
 ; left unconsumed. DE unspecified.
 ; AF/DE/HL; other registers survive.
@@ -43,7 +46,15 @@ NMSUFFIX:
   jr z,NMSTRING
   cp '%'         ; signed integer kind
   jr z,NMINT
-  xor a          ; ordinary numeric name
+  push hl        ; DEFINT and the like
+  push de
+  ld d,0         ; E = first letter
+  ld hl,DEFTAB-65
+  add hl,de      ; its default kind
+  ld a,(hl)
+  pop de
+  pop hl
+  or a           ; carry clear
   ret
 
 NMSTRING:

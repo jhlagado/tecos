@@ -5,9 +5,9 @@
 ; runs.
 
 ; Lower FOR with HL after its token. The
-; variable must be an unsuffixed f32
-; scalar: % and array elements are
-; SYNTAX and $ is TYPE MISMATCH. Assign
+; variable is an f32 or integer scalar:
+; array elements are SYNTAX and $ is
+; TYPE MISMATCH. Assign
 ; the start, then keep the limit and
 ; push the frame with the step, so the
 ; body runs at least once. Main
@@ -21,8 +21,7 @@ TRYFOR:
   cp '('         ; array element
   jp z,SYNERR
   ld a,(TARGTYPE)
-  cp 1           ; integer variable
-  jp z,SYNERR
+  ld (FORKIND),a ; f32 or integer
   cp 2           ; string variable
   jp z,TYPERR
   call NISST     ; read-only ST
@@ -30,23 +29,35 @@ TRYFOR:
   ld a,(hl)
   cp $B2         ; tokenized equals
   jp nz,SYNERR
-  xor a          ; f32 scalar
+  ld a,(FORKIND)
   call VCELL
   ld (FORCELL),de
-  ld a,1         ; frames need control
-  ld (MODCTRL),a
-  ld (MODGO),a   ; errors use transfer
-  push hl        ; source cursor
-  ld a,128+16+4+1
-  call XPSELECT  ; FOR, compare, add
-  pop hl
+  call FORUSE    ; FOR and what it uses
   inc hl         ; past equals
   call FXPR      ; start value
   ld (SRCCELL),de
   ld de,(FORCELL)
   ld (TARGCELL),de
   push hl        ; source cursor
+  ld a,(FORKIND)
+  or a           ; an integer?
+  jr nz,FORSTI
   call NCOPYVAL  ; variable = start
+  jr FORSTD
+
+FORSTI:
+  ld a,$21       ; LD HL,slot
+  call EMIT
+  ld de,(SRCCELL)
+  call WORDOUT
+  ld a,$11       ; LD DE,integer cell
+  call EMIT
+  ld de,(FORCELL)
+  call WORDOUT
+  ld de,I6_TOI   ; F32I16 checks it
+  call I16CALL
+
+FORSTD:
   call XPEMPTY   ; release the slot
   pop hl
   call SPACES
@@ -82,6 +93,12 @@ FORPUSHE:
   ld de,(FORCELL)
   call WORDOUT
   ld de,FR_PSH   ; FORPUSH enters body
+  ld a,(FORKIND)
+  or a           ; an integer?
+  jr z,FORPSHE
+  ld de,FR_PSI   ; FORPUSHI for one
+
+FORPSHE:
   call FORCALL
   pop hl
   jp NEXTSTMT
@@ -94,13 +111,7 @@ FORPUSHE:
 ; registers change.
 
 TRYNEXT:
-  ld a,1         ; frames need control
-  ld (MODCTRL),a
-  ld (MODGO),a   ; errors use transfer
-  push hl        ; source cursor
-  ld a,128+16+4+1
-  call XPSELECT  ; FOR, compare, add
-  pop hl
+  call FORUSE    ; FOR and what it uses
   call SPACES
   call ENDST     ; a bare NEXT?
   jr z,NXBARE
@@ -133,6 +144,21 @@ NXBARE:
 
 ; Emit LD HL,DE then CALL FORNEXT. Main
 ; registers change.
+
+; Select the FOR module and what it
+; uses: control frames, transfer for
+; errors, compare, add and the integer
+; conversions. HL survives.
+
+FORUSE:
+  ld a,1         ; frames need control
+  ld (MODCTRL),a
+  ld (MODGO),a   ; errors use transfer
+  push hl        ; source cursor
+  ld a,128+64+16+8+4+1
+  call XPSELECT  ; FOR, compare, add
+  pop hl
+  ret
 
 NXEMIT:
   ld a,$21       ; LD HL,cell or zero

@@ -10,8 +10,9 @@
 ; follows by entering the application
 ; at 0103h. The target is the console
 ; START after the application, known in
-; pass2 from pass1's layout. Changes AF;
-; other main registers survive.
+; pass2 from pass1's layout. DEFINT and
+; the like start again. Changes AF, B
+; and HL.
 
 STARTJP:
   ld hl,0        ; no DATA yet
@@ -20,6 +21,13 @@ STARTJP:
   ld (INSTMT),hl
   xor a          ; no FN regions yet
   ld (FNACC),a
+  ld hl,DEFTAB   ; every letter f32
+  ld b,26
+
+STDEFCLR:
+  ld (hl),a
+  inc hl
+  djnz STDEFCLR
   ld a,$C3       ; JP startup
   call EMIT
   ld de,RTSTART  ; console template
