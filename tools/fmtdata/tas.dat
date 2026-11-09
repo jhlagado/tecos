@@ -96,7 +96,7 @@
       "path": "tas/src/out.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "5548c44fee2b32272d9d477cc4c6f391ee9db1ea68cb28d75668c1eadb058295"
+      "sha256": "73f0f44cb0655fda0669fe62c10d79537b82ec6de0dc330e6f26b3c87a345bf7"
     },
     {
       "path": "tas/src/src.asm",
@@ -2952,21 +2952,21 @@
     },
     {
       "path": "tas/src/out.asm",
-      "line": 361,
+      "line": 365,
       "text": "TXTTHO:   DB    0,\"THOR    \"",
       "sha256": "657c5c582b2d2b0b1c507557c89448768c98d863bb79be88cffa561b846eea92",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 365,
+      "line": 369,
       "text": "TXTSES:   DB    \"SES\"",
       "sha256": "4b68d301ecee6597924909a64efd8ce3ada0609cf9a6b16c52d4c757ead39bcd",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 369,
+      "line": 373,
       "text": "TXTERR:   DB    \"ERR\"",
       "sha256": "2617582fb658cc8e4c6861df99d5e725234e63428d8738b690a321164bf102cb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
