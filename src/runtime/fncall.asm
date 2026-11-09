@@ -4,9 +4,12 @@
 ; before, and a byte that is 1 while
 ; the body runs. The body is compiled
 ; at the DEF statement and called here.
-; The imports are the console context
-; and the transfer module's error
-; raise.
+; Each call in progress has a frame on
+; the CPU stack, linked from context
+; word 4, so an ON ERROR trap can undo
+; the calls it abandons. The imports
+; are the console context and the
+; transfer module's error raise.
 
 FNROOM    EQU   160
 
@@ -50,10 +53,20 @@ FN_CALL:
   pop de
   jr c,FNREC
   ld (hl),1      ; running now
+  push hl        ; its flag
+
+; The frame: the caller's frame, then
+; the running flag. The body saves the
+; parameter just below it.
+
+  ld hl,(RT_CTX+4)
   push hl
+  ld (RT_CTX+4),sp
   ld h,b
   ld l,c         ; HL = the body
   call FNJUMP    ; DE = argument slot
+  pop hl         ; the caller's frame
+  ld (RT_CTX+4),hl
   pop hl
   ld (hl),0      ; finished
   ret

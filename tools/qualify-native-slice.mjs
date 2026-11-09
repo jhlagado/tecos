@@ -486,6 +486,10 @@ run({id:'l2-onerror-rearm',source:'10 N=0:ON ERROR GOTO 100\n20 N=N+1:IF N<4 THE
 run({id:'l2-onerror-gosub',source:'10 ON ERROR GOTO 100:GOSUB 50:END\n50 PRINT 1/0\n100 PRINT "H":RETURN\n',expected:'H\r\n'});
 run({id:'l2-onerror-for',source:'10 ON ERROR GOTO 100:FOR I=1 TO 3:IF I=2 THEN PRINT 1/0\n20 PRINT I;:NEXT:END\n100 RESUME 20\n',expected:' 1  2  3 '});
 run({id:'l2-onerror-codes',source:'10 ON ERROR GOTO 100\n20 READ X\n100 PRINT ERR:ON ERROR GOTO 200:RETURN\n200 PRINT ERR:ON ERROR GOTO 300:DIM B(2):DIM B(3)\n300 PRINT ERR\n',expected:' 4 \r\n 3 \r\n 10 \r\n'});
+run({id:'l2-onerror-fn',source:'10 DEF FNF(X)=1/X\n20 ON ERROR GOTO 100\n30 PRINT FNF(0)\n40 PRINT FNF(2):END\n100 PRINT ERR;ERL:RESUME 40\n',expected:' 11  30 \r\n .5 \r\n'});
+run({id:'l2-onerror-fn-handler',source:'10 DEF FNF(X)=1/X\n20 ON ERROR GOTO 100\n30 PRINT FNF(0)\n100 PRINT FNF(4)\n',expected:' .25 \r\n'});
+run({id:'l2-onerror-fn-parameter',source:'10 X=7:DEF FNF(X)=1/X\n20 ON ERROR GOTO 100\n30 PRINT FNF(0)\n40 PRINT X:END\n100 RESUME 40\n',expected:' 7 \r\n'});
+run({id:'l2-onerror-fn-nested',source:'10 DEF FNA(X)=1/X:DEF FNB(Y)=FNA(Y)+1\n20 X=6:Y=5:ON ERROR GOTO 100\n30 PRINT FNB(0)\n40 PRINT X;Y;FNB(1):END\n100 RESUME 40\n',expected:' 6  5  2 \r\n'});
 run({id:'l2-onerror-large-line',source:'10 ON ERROR GOTO 50000\n40000 X=1/0\n50000 PRINT ERL\n',expected:' 40000 \r\n'});
 run({id:'l2-err-before',source:'10 PRINT ERR;ERL\n',expected:' 0  0 \r\n'});
 run({id:'l2-onerror-missing',source:'10 ON ERROR GOTO 50\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});

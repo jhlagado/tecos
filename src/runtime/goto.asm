@@ -137,8 +137,9 @@ RGPRINT:
 ; letter and length B, keep it and the
 ; line as ERL, disarm, empty the CPU
 ; stack and the evaluation arena, whose
-; base ON ERROR left in GOEVL, and go to
-; the handler. FOR and GOSUB frames are
+; base ON ERROR left in GOEVL, after
+; undoing DEF FN calls, and go to the
+; handler. FOR and GOSUB frames are
 ; kept.
 
 RGTRAP:
@@ -172,6 +173,7 @@ RGCODE:
   pop de         ; the handler
   pop hl         ; the BASIC line
   ld (GOERL),hl
+  call RGFNUN    ; abandon DEF FN calls
   ld hl,0        ; disarmed
   ld (GOTRAP),hl
   ld hl,(GOEVL)  ; the empty evaluation
@@ -179,6 +181,65 @@ RGCODE:
   ld sp,(RT_CTX+16)
   ex de,hl
   jp (hl)        ; the handler runs
+
+; Undo each DEF FN call in progress,
+; innermost first, from the frames
+; FN_CALL links from context word 4:
+; clear its running flag and give back
+; its parameter's saved value. The body
+; starts PUSH DE then LD HL,(param), so
+; the parameter's address is its third
+; and fourth bytes, and it saved the
+; parameter's two words six and eight
+; bytes below the frame. Main registers
+; change.
+
+RGFNUN:
+  ld hl,(RT_CTX+4)
+
+RGFNLP:
+  ld a,h
+  or l           ; no more calls?
+  jr z,RGFNEND
+  push hl        ; the frame
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; the caller's frame
+  inc hl
+  push de
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; DE = running flag
+  xor a
+  ld (de),a      ; finished
+  ex de,hl
+  dec hl
+  ld d,(hl)
+  dec hl
+  ld e,(hl)      ; DE = the body
+  ex de,hl
+  inc hl
+  inc hl         ; the parameter word
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; DE = the parameter
+  pop bc         ; the caller's frame
+  pop hl         ; the frame
+  push bc
+  ld bc,-6
+  add hl,bc      ; its low word
+  ldi
+  ldi
+  ld bc,-4
+  add hl,bc      ; its high word
+  ldi
+  ldi
+  pop hl         ; the caller's frame
+  jr RGFNLP
+
+RGFNEND:
+  ld (RT_CTX+4),hl
+  ret
 
 ; ERR or ERL as f32 in the slot at DE: a
 ; whole number from 0 to 65535. Main

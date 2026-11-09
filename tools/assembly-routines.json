@@ -85,7 +85,8 @@
     "RGOTO",
     "RGERROR",
     "RGTRAP",
-    "GOERRF"
+    "GOERRF",
+    "RGFNUN"
   ],
   "test/programs/gorun.asm": [
     "TESTAPP"
