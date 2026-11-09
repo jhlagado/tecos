@@ -35,10 +35,8 @@ TRYOUT:
   call OUTARG    ; A = the port
   ld a,$F5       ; PUSH AF
   call EMIT
-  call SPACES
-  cp ','         ; then the value
-  jp nz,SYNERR
-  inc hl         ; past the comma
+  call EXPECT    ; then the value
+  DB ','
   call OUTARG    ; A = the value
 
 ; Emit POP BC: B = port, LD C,B, OUT
@@ -217,14 +215,10 @@ DEFLET:
 
 TRYONERR:
   inc hl         ; past ERR
-  call SPACES
-  cp $B0         ; OR
-  jp nz,SYNERR
-  inc hl
-  call SPACES
-  cp $89         ; GOTO
-  jp nz,SYNERR
-  inc hl
+  call EXPECT    ; OR
+  DB $B0
+  call EXPECT    ; GOTO
+  DB $89
   call ERLINE    ; DE = the line
   ld a,d
   or e           ; line 0?
@@ -298,10 +292,8 @@ TRYPOKE:
   call EMIT
   call XPEMPTY   ; release the slot
   pop hl
-  call SPACES
-  cp ','         ; then the value
-  jp nz,SYNERR
-  inc hl         ; past the comma
+  call EXPECT    ; then the value
+  DB ','
   call OUTARG    ; A = the value
 
 ; Emit POP HL, LD (HL),A.

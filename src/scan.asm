@@ -308,6 +308,20 @@ NEXTSTMT:
   inc hl         ; skip the colon
   jp STATEMEN
 
+; Skip spaces at HL, then require the
+; byte after the CALL and step past it;
+; any other is SYNTAX. A changes.
+
+EXPECT:
+  call SPACES
+  ex (sp),hl     ; HL = the byte wanted
+  cp (hl)        ; the source's?
+  inc hl         ; return past it
+  ex (sp),hl
+  jp nz,SYNERR
+  inc hl         ; past the source byte
+  ret
+
 ; Z when A ends a statement: the line's
 ; end, a colon or ELSE. SPENDST skips
 ; spaces first.

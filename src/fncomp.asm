@@ -50,14 +50,10 @@ TRYDEF:
   xor a          ; f32 kind
   call VCELL     ; DE = its cell
   ld (FNPCELL),de
-  call SPACES
-  cp ')'         ; list end
-  jp nz,SYNERR
-  inc hl         ; past it
-  call SPACES
-  cp $B2         ; tokenized equals
-  jp nz,SYNERR
-  inc hl         ; past equals
+  call EXPECT    ; list end
+  DB ')'
+  call EXPECT    ; tokenized equals
+  DB $B2
   ld (FNSRC),hl  ; the body expression
   ld a,1         ; the FN module
   ld (MODFN),a

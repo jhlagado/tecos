@@ -50,10 +50,8 @@ DIMNEXT:
 TRYARLET:
   ld a,1         ; address mode
   call ARPARSE   ; emits PUSH address
-  call SPACES
-  cp $B2         ; tokenized equals
-  jp nz,SYNERR
-  inc hl         ; past equals
+  call EXPECT    ; tokenized equals
+  DB $B2
   call FXPRANY   ; value to slot 0
   push hl        ; source cursor
   ld a,(XPRTYPE)

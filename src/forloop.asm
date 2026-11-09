@@ -53,10 +53,8 @@ FORSTI:
 FORSTD:
   call XPEMPTY   ; release the slot
   pop hl
-  call SPACES
-  cp $A4         ; TO
-  jp nz,SYNERR
-  inc hl
+  call EXPECT    ; TO
+  DB $A4
   call FXPR      ; limit
   push hl
   call LDHLW     ; LD HL,limit slot
