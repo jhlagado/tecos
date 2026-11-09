@@ -276,7 +276,7 @@ WORDOUT:
   ld a,e         ; low byte comes first
   call EMIT
   ld a,d         ; then the high byte
-  jr EMIT
+  jp EMIT
 
 ; Append a fall-through exit and the
 ; ten-byte BZ01 footer. Set FOOTADDR and
