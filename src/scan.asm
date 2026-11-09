@@ -158,6 +158,8 @@ STKEY:
   jp z,TRYRAND
   cp $D5         ; RESUME
   jp z,TRYRESUM
+  cp $97         ; POKE
+  jp z,TRYPOKE
   cp $AA         ; expression operators
                  ; cannot start a stmt
   jr c,STEND
@@ -165,8 +167,12 @@ STKEY:
   jp c,SYNERR
 
 STEND:
+  cp $90         ; STOP ends as END
+  jr z,STENDS
   cp $80         ; END
   jp nz,SLICE
+
+STENDS:
   call SPACES
   call ENDST     ; END ends a statement
   jp nz,SYNERR
@@ -203,6 +209,10 @@ PRINT:
   jr z,NEWLINE
   cp $CC         ; or ELSE
   jr z,NEWLINE
+  cp $A3         ; TAB(
+  jp z,PRTAB
+  cp $A6         ; SPC(
+  jp z,PRTAB
   cp ')'         ; invalid primary
   jp z,SYNERR
   cp 34          ; literal or variable
@@ -230,6 +240,10 @@ PRINTEND:
 
 PRNOFUNC:
   cp 34          ; adjacent literal item
+  jr z,PRINT
+  cp $A3         ; adjacent TAB(
+  jr z,PRINT
+  cp $A6         ; adjacent SPC(
   jr z,PRINT
   cp 'A'         ; adjacent scalar item
   jr c,PRINTSEP
@@ -310,10 +324,19 @@ ENDST:
 COMMA:
   inc hl         ; consume the comma
   push hl
+  call SPRUN     ; the spaces
+  ld a,$3A       ; LD A,(column)
+  jr COMMAZ
+
+; Emit the run of sixteen spaces that
+; PRINT uses, once per program, with a
+; JP over it. Main registers change.
+
+SPRUN:
   ld hl,(PRSPACE)
   ld a,h
   or l           ; spaces emitted yet?
-  jr nz,COMMAZ
+  ret nz
   ld a,$C3       ; JP over the spaces
   call EMIT
   ld hl,(POS)
@@ -330,9 +353,9 @@ COMMASP:
   ld a,' '       ; one space
   call EMIT
   djnz COMMASP
+  ret
 
 COMMAZ:
-  ld a,$3A       ; LD A,(column)
   call EMIT
   ld de,RT_COL
   call RTWORD

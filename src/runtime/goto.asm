@@ -244,8 +244,9 @@ RGFNEND:
   ret
 
 ; ERR or ERL as f32 in the slot at DE: a
-; whole number from 0 to 65535. Main
-; registers change.
+; whole number from 0 to 65535. GOWORDF
+; does the same for the word in HL, as
+; FRE uses. Main registers change.
 
 GOERRF:
   ld a,(GOERR)
@@ -325,4 +326,4 @@ DECBUF:   DS    5
 GOEND:
   DB "BZGO"
   DW RGOTO,GOSTATE,GOEND,RGERROR
-  DW GOTRAP,GOERRF,GOERLF
+  DW GOTRAP,GOERRF,GOERLF,GOWORDF

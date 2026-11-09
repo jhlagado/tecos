@@ -3,8 +3,8 @@
 ; Edit runtime/goto.asm, not these bytes.
 
 ; Source SHA256:
-; 8898b08bb94dfe041b5308228425ef24
-; 803520d1d0b3ada314abd7d92c3a5455
+; a6807266b100999a6b5c109968c7c7f5
+; 07f138b09d5c59eaf0ab8118933aaa9b
 
 ; Template SHA256:
 ; c4643d2e7be1d3e28da53266652d198d
@@ -21,6 +21,7 @@ GORAIS EQU $275
 GOTRAP EQU $3A4
 GOERRF EQU $347
 GOERLF EQU $34F
+GOWRDF EQU $352
 GODATA:
   DB $7A,$FE,$FF,$20,$05,$7B,$FE,$FF
   DB $28,$06,$7A,$B3,$28,$09,$EB,$E9
@@ -74,5 +75,5 @@ GODATA:
   DB $00,$01,$00,$00,$00,$00,$00,$00
 
 ; Payload SHA256:
-; 4cd0e2fcba27de4cce71d9c814a77175
-; 3e2ed73c641c7cdbfd859e676b27df18
+; bf56e675eb010b0ebd476f24e42cce18
+; 1be3907fe390fd67b2e72d3b4319dd1f

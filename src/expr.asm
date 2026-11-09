@@ -43,6 +43,12 @@ XPLOOP:
   jp z,XPSYNT
   call ISUNFN    ; a unary function?
   jr c,XPFUNC
+  cp $C2         ; PEEK
+  jp z,XPSFUNC
+  cp $B8         ; FRE
+  jp z,XPSFUNC
+  cp $B9         ; POS
+  jp z,XPSFUNC
   cp $C3         ; LEN to MID$
   jr c,XPNOFUN
   cp $CB         ; after MID$

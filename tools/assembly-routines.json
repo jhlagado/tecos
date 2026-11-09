@@ -20,7 +20,8 @@
     "SCAN",
     "PRINT",
     "COMMA",
-    "ENDST"
+    "ENDST",
+    "SPRUN"
   ],
   "src/emit.asm": [
     "STARTJP",
@@ -268,6 +269,7 @@
     "TRAP_IQ"
   ],
   "src/runtime/f32/f32int.asm": [
+    "F32ADR",
     "F32I16",
     "I16F32"
   ],
@@ -482,7 +484,10 @@
     "ISUNFN",
     "XPSFSTG",
     "XPSFINP",
-    "XPSFARG"
+    "XPSFARG",
+    "XPSFPEK",
+    "XPSFPOS",
+    "XPSFFRE"
   ],
   "src/runtime/valtrap.asm": [
     "TRAP_FOV"
@@ -567,6 +572,8 @@
     "DEFLET",
     "TRYONERR",
     "TRYRESUM",
-    "ERLINE"
+    "ERLINE",
+    "TRYPOKE",
+    "PRTAB"
   ]
 }

@@ -1,5 +1,6 @@
-; Exact floor and signed16 conversion.
-; No shared/static work or core calls.
+; Exact floor and signed16 conversion,
+; and the same for an address. No
+; shared/static work or core calls.
 
 %include "FLOORENT.ASM"
 
@@ -13,7 +14,24 @@
 ; or cross the memory ceiling. Preserve
 ; ix/iy/alts; main regs/flags scratch.
 
+; HL=readable f32, DE=writable word: an
+; address, floored, from -32768 to
+; 65535, so -1 is FFFFh. Otherwise as
+; F32I16.
+
+F32ADR:
+  scf            ; an address
+  jr FIKIND
+
 F32I16:
+  or a           ; carry clear: signed
+
+; Enter with carry set for an address,
+; which may also be 32768 to 65535, as
+; PEEK and POKE allow in Level II.
+
+FIKIND:
+  push af        ; the kind
   push de        ; atomic destination
   call FLCALC    ; exact floor in regs
   ld a,d         ; retained raw sign
@@ -32,8 +50,17 @@ FIEXP:
   cp 142         ; exponent15 boundary
   jr c,FIMAG
   jp nz,TRAP_IQ
-  bit 7,b        ; only -32768 admitted
-  jp z,TRAP_IQ
+  bit 7,b        ; -32768?
+  jr nz,FIMIN
+  pop de
+  pop af         ; the kind
+  push af
+  push de
+  jp nc,TRAP_IQ  ; signed ends at 32767
+  ld a,142       ; an address to 65535
+  jr FIMAG
+
+FIMIN:
   ld a,e         ; fraction must be zero
   or h
   or l
@@ -73,6 +100,7 @@ FIZERO:
 FIWRITE:
   pop de         ; all checks precede
                  ; destination mutation
+  pop af         ; the kind
   ld a,l
   ld (de),a      ; atomic integer result
   inc de

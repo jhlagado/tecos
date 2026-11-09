@@ -53,6 +53,8 @@ function runCase({id,source,name='HELLO.BAS',argument='HELLO',output='HELLO.COM'
  if(group==='maths'&&id!=='hello'&&!id.startsWith('math-'))return null;
  if(group==='level2'&&id!=='hello'&&!id.startsWith('l2-'))return null;
  if(group!=='level2'&&group!=='all'&&id.startsWith('l2-'))return null;
+ if(group==='v2'&&id!=='hello'&&!id.startsWith('v2-'))return null;
+ if(group!=='v2'&&group!=='all'&&id.startsWith('v2-'))return null;
  if(group==='data'&&id!=='hello'&&!id.startsWith('data-')&&!id.startsWith('input-')&&!id.startsWith('fn-'))return null;
  if(group==='numeric-review'&&id!=='hello'&&!id.startsWith('numeric-review-'))return null;
  if(group!=='numeric-review'&&group!=='all'&&id.startsWith('numeric-review-'))return null;
@@ -490,6 +492,24 @@ run({id:'l2-onerror-fn',source:'10 DEF FNF(X)=1/X\n20 ON ERROR GOTO 100\n30 PRIN
 run({id:'l2-onerror-fn-handler',source:'10 DEF FNF(X)=1/X\n20 ON ERROR GOTO 100\n30 PRINT FNF(0)\n100 PRINT FNF(4)\n',expected:' .25 \r\n'});
 run({id:'l2-onerror-fn-parameter',source:'10 X=7:DEF FNF(X)=1/X\n20 ON ERROR GOTO 100\n30 PRINT FNF(0)\n40 PRINT X:END\n100 RESUME 40\n',expected:' 7 \r\n'});
 run({id:'l2-onerror-fn-nested',source:'10 DEF FNA(X)=1/X:DEF FNB(Y)=FNA(Y)+1\n20 X=6:Y=5:ON ERROR GOTO 100\n30 PRINT FNB(0)\n40 PRINT X;Y;FNB(1):END\n100 RESUME 40\n',expected:' 6  5  2 \r\n'});
+run({id:'v2-peek-poke',source:'10 POKE 40000,123:PRINT PEEK(40000)\n',expected:' 123 \r\n'});
+run({id:'v2-poke-negative',source:'10 POKE -25536,7:PRINT PEEK(40000);PEEK(-25536)\n',expected:' 7  7 \r\n'});
+run({id:'v2-peek-expression',source:'10 A=40000:POKE A+1,PEEK(A)+1:PRINT PEEK(A+1)-PEEK(A)\n',expected:' 1 \r\n'});
+run({id:'v2-poke-range',source:'10 POKE 65536,1\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'v2-poke-value',source:'10 POKE 40000,256\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'v2-peek-range',source:'10 PRINT PEEK(-32769)\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'v2-tab',source:'10 PRINT "AB";TAB(5);"C";TAB(2);"D"\n',expected:'AB   CD\r\n'});
+run({id:'v2-tab-adjacent',source:'10 PRINT TAB(3)"X"SPC(2)"Y"\n',expected:'   X  Y\r\n'});
+run({id:'v2-tab-end',source:'10 PRINT "A";SPC(3)\n20 PRINT "B"\n',expected:'A   B\r\n'});
+run({id:'v2-tab-expression',source:'10 FOR I=1 TO 3:PRINT TAB(I*2);I:NEXT\n',expected:'   1 \r\n     2 \r\n       3 \r\n'});
+run({id:'v2-spc-zero',source:'10 PRINT "A";SPC(0);"B"\n',expected:'AB\r\n'});
+run({id:'v2-tab-range',source:'10 PRINT TAB(256)\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'v2-tab-syntax',source:'10 PRINT TAB(5\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'v2-pos',source:'10 PRINT "ABC";POS(0)\n',expected:'ABC 3 \r\n'});
+run({id:'v2-pos-string',source:'10 PRINT POS("X")\n',expected:' 0 \r\n'});
+run({id:'v2-fre',source:'10 F=FRE(0):A$=STRING$(100,"X"):G=FRE(0)\n20 PRINT F-G;F>1000\n',expected:' 100 -1 \r\n'});
+run({id:'v2-stop',source:'10 PRINT "A":STOP\n20 PRINT "B"\n',expected:'A\r\n'});
+run({id:'v2-usr',source:'10 PRINT USR(0)\n',compileError:'BZ2 slice: construct not yet implemented'});
 run({id:'l2-onerror-large-line',source:'10 ON ERROR GOTO 50000\n40000 X=1/0\n50000 PRINT ERL\n',expected:' 40000 \r\n'});
 run({id:'l2-err-before',source:'10 PRINT ERR;ERL\n',expected:' 0  0 \r\n'});
 run({id:'l2-onerror-missing',source:'10 ON ERROR GOTO 50\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
@@ -656,6 +676,6 @@ let independentNumericFixtureSha256;if(group==='numeric-review'||group==='all'){
 let corpusQualification;
 if(group==='corpus'){const cases=JSON.parse(readFileSync(new URL('../test/cases.json',import.meta.url))),manifest=JSON.parse(readFileSync(new URL('../test/oracles-control.json',import.meta.url)));validateControlOracles(manifest,cases);for(const oracle of manifest.rows){const c=cases.find(c=>c.id===oracle.id);const historical=Buffer.from(oracle.target.stdoutHex,'hex').toString('latin1');if(STATIC.test(historical)){const row=run({id:'corpus:'+c.id,corpusCaseId:c.id,source:c.source,compileError:historical.slice(0,-2)});if(row)row.compileTimeError=true;}else run({id:'corpus:'+c.id,corpusCaseId:c.id,source:c.source,expected:historical,runtimeError:oracle.target.exit===1,allowUnimplemented:true});}corpusQualification=validateNativeCorpus({group,pins:h.pins,compilerSha256:sha(compiler),rows},manifest,cases,sha(compiler));}
 const forged=structuredClone(first);forged.compiler.entries=0;assert.throws(()=>requireProvenance(forged));const substituted=structuredClone(first);substituted.executedSha256='host-substitute';assert.throws(()=>requireProvenance(substituted));
-assert.ok(["all","arrays","data","maths","level2","core","normalization","control","artifact","arena","arena:0","arena:6","arena:7","control:oom","strings","capacity","corpus","syntax","numeric","numeric-review","numeric-expression","numeric-expression:bounds","numeric-expression:core","numeric-expression:artifact","numeric-expression:functions","numeric-expression:int","core:records","core:other","files:attributes"].includes(group),"known qualification group");
+assert.ok(["all","arrays","data","maths","level2","v2","core","normalization","control","artifact","arena","arena:0","arena:6","arena:7","control:oom","strings","capacity","corpus","syntax","numeric","numeric-review","numeric-expression","numeric-expression:bounds","numeric-expression:core","numeric-expression:artifact","numeric-expression:functions","numeric-expression:int","core:records","core:other","files:attributes"].includes(group),"known qualification group");
 if(process.env.BZ_COLLECT){writeFileSync(out+'.failures.json',JSON.stringify(collected,null,1));console.log('collected failures',collected.length);process.exit(collected.length?1:0);}
 const report={group,independentNumericFixtureSha256,corpusQualification,kind:'BZ2-minimal-native-BASIC-slice',stackMetric:'minimum SP within the application-owned stack window at any PC,including caller frames through OS entry;OS private stacks excluded;application-only-PC minimum retained separately',pins:h.pins,compilerSha256:sha(compiler),allocation:build.allocation,rows,numericOutputReproducible:!!(numericFirst&&numericRepeat&&numericSmall),deterministicOutput:!!repeat,deterministicOutputChecked:!!repeat,forgedTraceRejected:true,hostSubstitutionRejected:true,scope:group==='corpus'?'40 qualified frozen control/arithmetic fixtures attempted; unimplemented refusals remain blocked. Approved prior-D1 exclusions leave233active inventory cases. Other inventory cases unattempted; full language gates remain open.':'Implemented native BASIC subset regression, not full language acceptance. Write/close status overrides occur after real BDOS returns; rename uses a deliberately missing source FCB and real BDOS failure. Actual disk/directory-full cases are separately labelled. Editor source normalization is integrated; full language/runtime/capacity gates remain open.'};writeFileSync(out,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({corpusQualification,cases:rows.length,nativeCompilations:rows.filter(r=>!r.failureExpected&&!r.blockedUnimplemented).length,forgedTraceRejected:true,hostSubstitutionRejected:true,allocation:build.allocation}));

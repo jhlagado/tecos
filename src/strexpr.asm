@@ -1,7 +1,8 @@
 ; String functions in expressions:
 ; LEN, ASC, CHR$, LEFT$, RIGHT$, MID$
-; and STRING$, with INP, lowered at
-; their closing bracket.
+; and STRING$, with INP, PEEK, FRE and
+; POS, lowered at their closing
+; bracket.
 
 ; Lower string function A with XPARN
 ; arguments on top. A wrong count is
@@ -38,6 +39,12 @@ XPSFOK:
   ld a,(XPGOP)
   cp $CE         ; INP
   jp z,XPSFINP
+  cp $C2         ; PEEK
+  jp z,XPSFPEK
+  cp $B8         ; FRE
+  jp z,XPSFFRE
+  cp $B9         ; POS
+  jp z,XPSFPOS
   cp $D1         ; STRING$
   jp z,XPSFSTG
   sub $C3        ; table index
@@ -167,6 +174,8 @@ XPSFRES:
   jr z,XPSFNUM
   cp $CE         ; and INP
   jr z,XPSFNUM
+  cp $C3         ; PEEK, FRE, POS
+  jr c,XPSFNUM
   ld a,1         ; the rest are strings
   jr XPSFPUB
 
@@ -231,6 +240,93 @@ XPSFINP:
   call EMIT
   ld de,SR_BYT   ; the byte as f32
   jp XPSFCALL
+
+; PEEK(a): the byte at address a.
+
+XPSFPEK:
+  ld a,1         ; one argument
+  call XPSFARG
+  jp nz,TYPERR
+  ld a,64+8      ; the conversions
+  call XPSELECT
+  ld a,(XPSFS)
+  call XPSLOT    ; DE = the address
+  push de
+  ld a,$21       ; LD HL,slot
+  call EMIT
+  call WORDOUT
+  ld a,$54       ; LD D,H
+  call EMIT
+  ld a,$5D       ; LD E,L
+  call EMIT
+  ld a,$CD       ; CALL F32ADR
+  call EMIT
+  ld hl,(NOUTI16)
+  ld de,I6_ADR
+  add hl,de      ; relocated entry
+  ex de,hl
+  call WORDOUT
+  pop de
+  ld a,$2A       ; LD HL,(slot)
+  call EMIT
+  call WORDOUT
+  ld a,$7E       ; LD A,(HL)
+  call EMIT
+  ld a,$21       ; LD HL,slot
+  call EMIT
+  call WORDOUT
+  ld de,SR_BYT   ; the byte as f32
+  jp XPSFCALL
+
+; POS(x): PRINT's column. x is ignored.
+
+XPSFPOS:
+  ld a,1         ; one argument
+  call XPSFARG
+  ld a,$3A       ; LD A,(column)
+  call EMIT
+  ld de,RT_COL
+  call RTWORD
+  ld a,(XPSFS)
+  call XPSLOT    ; DE = its slot
+  ld a,$21       ; LD HL,slot
+  call EMIT
+  call WORDOUT
+  ld de,SR_BYT   ; the column as f32
+  jp XPSFCALL
+
+; FRE(x): the free bytes between the
+; arrays and the strings. x is ignored.
+
+XPSFFRE:
+  ld a,1         ; one argument
+  call XPSFARG
+  ld a,$2A       ; LD HL,(string low)
+  call EMIT
+  ld de,RT_CTX+12
+  call RTWORD
+  ld a,$ED       ; LD DE,(array end)
+  call EMIT
+  ld a,$5B
+  call EMIT
+  ld de,RT_CTX+10
+  call RTWORD
+  ld a,$B7       ; OR A
+  call EMIT
+  ld a,$ED       ; SBC HL,DE
+  call EMIT
+  ld a,$52
+  call EMIT
+  ld a,(XPSFS)
+  call XPSLOT    ; DE = its slot
+  ld a,$11       ; LD DE,slot
+  call EMIT
+  call WORDOUT
+  ld a,$CD       ; CALL GOWORDF
+  call EMIT
+  ld de,GOWRDF
+  call GOWORD
+  jp XPSFRES
 
 ; Require A arguments, the first at
 ; XPSFS. Select the strings module and
@@ -348,6 +444,8 @@ XPARGCV:
   ex af,af'
   cp $C4         ; STR$ keeps its f32
   jr z,XPACVOK
+  cp $C3         ; so do PEEK, FRE, POS
+  jr c,XPACVOK
   ld a,(XPDEPTH)
   dec a          ; the argument
   push af
@@ -403,8 +501,9 @@ XPBYTE:
 
 ; Return carry when token A starts a
 ; function call: FN, INKEY$, ERR, ERL,
-; SGN, INT and ABS, LEN to MID$, INP or
-; STRING$. A survives.
+; SGN, INT and ABS, LEN to MID$, INP,
+; STRING$, PEEK, FRE or POS. A
+; survives.
 
 ISFUNC:
   cp $A5         ; FN
@@ -424,6 +523,12 @@ ISFUNC:
   cp $CE         ; INP
   jr z,ISFYES
   cp $D1         ; STRING$
+  jr z,ISFYES
+  cp $C2         ; PEEK
+  jr z,ISFYES
+  cp $B8         ; FRE
+  jr z,ISFYES
+  cp $B9         ; POS
   jr z,ISFYES
   or a           ; no carry
   ret

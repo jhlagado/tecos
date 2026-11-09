@@ -1,6 +1,8 @@
 ; Level II statements (BZ-31): CLS,
 ; OUT, RANDOMIZE, RANDOM, DEFINT,
-; DEFSNG, DEFSTR, ON ERROR and RESUME.
+; DEFSNG, DEFSTR, ON ERROR and RESUME,
+; with V2's POKE and PRINT's TAB( and
+; SPC(.
 
 ; CLS clears the screen and homes the
 ; cursor with ESC [2J ESC [H, which the
@@ -278,5 +280,164 @@ ERLINE:
   call EDLINE    ; DE = the line
   jp c,SYNERR
   ret
+; POKE address,value with HL after POKE:
+; the address is -32768 to 65535 and
+; the value a checked byte. Main
+; registers change.
+
+TRYPOKE:
+  call FXPR      ; the address
+  push hl
+  ld a,1         ; errors use transfer
+  ld (MODGO),a
+  ld a,64+8      ; the conversions
+  call XPSELECT
+  xor a          ; slot 0
+  call XPSLOT    ; DE = its payload
+  push de
+  ld a,$21       ; LD HL,slot
+  call EMIT
+  call WORDOUT
+  ld a,$54       ; LD D,H
+  call EMIT
+  ld a,$5D       ; LD E,L
+  call EMIT
+  ld a,$CD       ; CALL F32ADR
+  call EMIT
+  ld hl,(NOUTI16)
+  ld de,I6_ADR
+  add hl,de      ; relocated entry
+  ex de,hl
+  call WORDOUT
+  pop de
+  ld a,$2A       ; LD HL,(slot)
+  call EMIT
+  call WORDOUT
+  ld a,$E5       ; PUSH HL: address
+  call EMIT
+  call XPEMPTY   ; release the slot
+  pop hl
+  call SPACES
+  cp ','         ; then the value
+  jp nz,SYNERR
+  inc hl         ; past the comma
+  call OUTARG    ; A = the value
+  ld a,$E1       ; POP HL
+  call EMIT
+  ld a,$77       ; LD (HL),A
+  call EMIT
+  jp NEXTSTMT
+
+; TAB(n) or SPC(n) in a PRINT list, with
+; HL at the token A. n is a checked
+; byte. TAB moves to column n, printing
+; nothing when PRINT is past it; SPC
+; prints n spaces. A semicolon is
+; implied after either. Main registers
+; change.
+
+PRTAB:
+  push af        ; TAB or SPC
+  inc hl         ; past the token
+  push hl        ; the argument
+  ld b,1         ; its bracket open
+
+PTSCAN:
+  ld a,(hl)
+  or a           ; no closing bracket
+  jp z,SYNERR
+  inc hl
+  cp 34          ; a quoted string
+  jr z,PTQUOTE
+  cp '('         ; deeper
+  jr nz,PTCLOSE
+  inc b
+  jr PTSCAN
+
+PTQUOTE:
+  ld a,(hl)
+  or a           ; unclosed
+  jp z,SYNERR
+  inc hl
+  cp 34          ; its end
+  jr nz,PTQUOTE
+  jr PTSCAN
+
+PTCLOSE:
+  cp ')'         ; shallower
+  jr nz,PTSCAN
+  djnz PTSCAN
+  dec hl         ; at the bracket
+  ld (hl),0      ; cut the source
+  ld (PTCUT),hl
+  pop hl         ; the argument
+  call OUTARG    ; A = n at run time
+  ld a,(hl)
+  or a           ; the whole of it?
+  jp nz,SYNERR
+  ld hl,(PTCUT)
+  ld (hl),')'    ; put the bracket back
+  inc hl         ; past it
+  pop af         ; TAB or SPC
+  push hl        ; source cursor
+  push af
+  call SPRUN     ; the spaces
+  ld a,$47       ; LD B,A
+  call EMIT
+  pop af
+  cp $A6         ; SPC?
+  jr z,PTSPC
+  ld a,$3A       ; LD A,(column)
+  call EMIT
+  ld de,RT_COL
+  call RTWORD
+  ld a,$90       ; SUB B
+  call EMIT
+  ld a,$30       ; JR NC,past the loop
+  call EMIT
+  ld a,15
+  call EMIT
+  ld a,$ED       ; NEG: spaces wanted
+  call EMIT
+  ld a,$44
+  call EMIT
+  ld a,$47       ; LD B,A
+  call EMIT
+  jr PTLOOP
+
+PTSPC:
+  ld a,$B7       ; OR A: no spaces?
+  call EMIT
+  ld a,$28       ; JR Z,past the loop
+  call EMIT
+  ld a,12
+  call EMIT
+
+; Print B spaces, one at a time.
+
+PTLOOP:
+  ld a,$C5       ; PUSH BC
+  call EMIT
+  ld a,$21       ; LD HL,a space
+  call EMIT
+  ld de,(PRSPACE)
+  call WORDOUT
+  ld a,$06       ; LD B,1
+  call EMIT
+  ld a,1
+  call EMIT
+  ld a,$CD       ; CALL counted print
+  call EMIT
+  ld de,RT_PRINT
+  call RTWORD
+  ld a,$C1       ; POP BC
+  call EMIT
+  ld a,$10       ; DJNZ back
+  call EMIT
+  ld a,$F4
+  call EMIT
+  pop hl         ; source cursor
+  jp SEMIAFT
+PTCUT:    DW    0
 CLSSEQ:   DB    27,"[2J",27,"[H"
 CLSLEN    EQU   $-CLSSEQ
