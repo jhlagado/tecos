@@ -14,7 +14,8 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-PLAN = json.loads((HERE / 'offer.dat').read_text())
+PLAN = None
+AUTHORITY_FRAMES = {}
 ROOT = Path('/workspace/scratch/r814iso1.wrk')
 LATCHED = set()
 HELD = []
@@ -62,6 +63,49 @@ def digest(path):
     return value.hexdigest()
 
 
+# Bind the rules before parsing them.
+# Recheck the same file identity later.
+def authority_bytes(path, maximum, expected=None, retain=True):
+    before = path.lstat()
+    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and
+            0 <= before.st_size <= maximum and path.resolve() == path, 'plain bounded authority')
+    identity = lambda v: [str(getattr(v, k)) for k in
+        ('st_dev', 'st_ino', 'st_size', 'st_mode', 'st_nlink', 'st_mtime_ns', 'st_ctime_ns')]
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    h = hashlib.sha256(); count = 0; chunks = []
+    try:
+        require(identity(os.fstat(fd)) == identity(before), 'authority open identity')
+        while True:
+            block = os.read(fd, 65536)
+            if not block: break
+            count += len(block); require(count <= maximum, 'authority EOF cap'); h.update(block)
+            if retain: chunks.append(block)
+        after = os.fstat(fd); named = path.lstat()
+        require(count == before.st_size and identity(after) == identity(before) == identity(named) and
+                path.resolve() == path, 'stable complete authority EOF')
+    finally:
+        os.close(fd)
+    frame = dict(path=str(path), realpath=str(path), bytes=count, mode=oct(stat.S_IMODE(before.st_mode)),
+                 sha256=h.hexdigest(), identity=identity(before))
+    expected = expected or {}
+    require(frame['mode'] == expected.get('mode', '0o600'), 'authority mode')
+    for key in ('realpath', 'bytes', 'mode', 'sha256', 'identity'):
+        if key in expected: require(frame[key] == expected[key], 'authority binding: ' + key)
+    return (b''.join(chunks) if retain else None), frame
+
+
+def recheck_authorities():
+    for path, frame in AUTHORITY_FRAMES.items():
+        authority_bytes(Path(path), frame['bytes'], frame, retain=False)
+
+
+def authority_json(path, maximum, expected=None):
+    raw, frame = authority_bytes(path, maximum, expected)
+    value = json.loads(raw, parse_constant=lambda _: require(False, 'nonfinite authority'))
+    AUTHORITY_FRAMES[str(path)] = frame
+    return value
+
+
 def write_all(fd, raw):
     offset = 0
     while offset < len(raw):
@@ -76,7 +120,11 @@ def blob(value):
 
 def create(path):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-    os.fchmod(fd, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+    except BaseException:
+        os.close(fd)
+        raise
     return fd
 
 
@@ -128,7 +176,19 @@ def check_row(row):
 def members():
     require(HERE.resolve() == HERE and stat.S_IMODE(HERE.lstat().st_mode) == 0o755,
             'canonical0755 source root')
-    require(sorted(p.name for p in HERE.iterdir()) == PLAN['sourceTree'], 'six-file source closure')
+    root_names = ['cases.dat', 'launch.py', 'offer.dat', 'ops', 'readme.md', 'tail.md', 'worker.mjs']
+    require(sorted(p.name for p in HERE.iterdir()) == PLAN['sourceTree'] == root_names,
+            'exact source root')
+    ops = HERE / 'ops'; info = ops.lstat()
+    require(ops.resolve() == ops and stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o755,
+            'plain0755 operator source')
+    leaves = ['close.py', 'pref.py', 'run.js']
+    require(sorted(p.name for p in ops.iterdir()) == PLAN['sourceOpsTree'] == leaves,
+            'exact operator source tree')
+    maintained = {str(HERE / n) for n in root_names if n not in ('ops', 'offer.dat')}
+    maintained.update(str(ops / n) for n in leaves)
+    require(maintained <= {r['path'] for r in PLAN['members']}, 'all eight nonrecursive source hashes')
+    recheck_authorities()
     for row in PLAN['members']:
         check_row(row)
     for row in PLAN['historical18']:
@@ -391,6 +451,8 @@ def phase(entry, target, flags, name, spec):
             and report['candidate'] == entry['candidate'] and report['argv'] == target
             and report['execArgv'] == flags and report['cwd'] == PLAN['cwd']
             and report['nodeOptions'] == '--max-old-space-size=64'
+            and report['environment'] == dict(PLAN['environment'], ORIGO_GUARD=str(report['ppid']),
+                                               NODE_OPTIONS='--max-old-space-size=64')
             and report['mapSha256'] == digest(HERE / 'cases.dat')
             and report['canonicalSha256'] == PLAN['canonical']['sha256'], 'leaf source/command joins')
     require(type(report['pid']) is int and type(report['ppid']) is int
@@ -421,9 +483,12 @@ def phase(entry, target, flags, name, spec):
 
 
 def expected_map():
-    source = json.loads((HERE / 'cases.dat').read_bytes())
-    check_row(source['canonical'])
-    cases = json.loads(Path(source['canonical']['path']).read_bytes())
+    map_path = HERE / 'cases.dat'
+    declared = [r for r in PLAN['members'] if r['path'] == str(map_path)]
+    require(len(declared) == 1, 'sole canonical map source row')
+    source = authority_json(map_path, 65536, declared[0])
+    require(source['canonical'] == PLAN['canonical'], 'canonical checking authority')
+    cases = authority_json(Path(source['canonical']['path']), 65536, source['canonical'])
     specs = cases['savedCases'] + cases['syntheticCases']
     require(len(specs) == 78 and [r['id'] for r in specs] == cases['caseOrder']
             and cases['candidateOrder'] == ['old', 'proposed'], 'canonical order')
@@ -469,16 +534,19 @@ def final_audit():
                 auditSelfExcluded=True)
 
 def main():
-    global DIRECT, SIGNAL_ALLOWED, CONSUMING, CLOSED, LEDGER, FAMILY_BYTES, EXTERNAL_DEADLINE
-    require(len(sys.argv) == 2 and sys.argv[1] == PLAN['names']['alc']
+    global DIRECT, SIGNAL_ALLOWED, CONSUMING, CLOSED, LEDGER, FAMILY_BYTES, EXTERNAL_DEADLINE, PLAN
+    require(len(sys.argv) == 2 and sys.argv[1] == '/workspace/scratch/r814iso1.alc'
             and 'ORIGO_GUARD' not in os.environ, 'exact external surface')
+    allocation = authority_json(Path(sys.argv[1]), 16384)
+    PLAN = authority_json(HERE / 'offer.dat', 2097152,
+        dict(sha256=allocation['offerSha256'], mode='0o644'))
+    require(sys.argv[1] == PLAN['names']['alc'], 'fixed allocation path')
     os.umask(0o077)
     signal.signal(signal.SIGCHLD, signal.SIG_DFL)
     for number in (signal.SIGALRM, signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
         signal.signal(number, latch)
-    require(PLAN['runtimeAuthority'] is False and PLAN['commandReady'] is False,
-            'inactive source offer')
-    allocation = read_json(Path(sys.argv[1]), 16384)
+    require(PLAN['runtimeAuthority'] is False and PLAN['commandReady'] is True,
+            'reviewed source readiness without runtime authority')
     require(allocation['runtimeAuthority'] is True and allocation['offerSha256'] == digest(HERE / 'offer.dat')
             and allocation['launcherSha256'] == digest(Path(__file__))
             and allocation['budget'] == PLAN['budget']
@@ -490,7 +558,8 @@ def main():
     for row in PLAN['externalRecipes'].values():
         check_row(row)
     require(digest(PLAN['names']['pre']) == allocation['preflightSha256'], 'original preflight hash')
-    pre = read_json(Path(PLAN['names']['pre']), 32768)
+    pre = authority_json(Path(PLAN['names']['pre']), 32768,
+                         dict(sha256=allocation['preflightSha256']))
     require(pre['kind'] == 'ROMISO_ORIGINAL_PREFLIGHT_COMPLETE' and pre['complete'] is True
             and pre['offerSha256'] == digest(HERE / 'offer.dat')
             and pre['hostContext'] == PLAN['hostContext']
@@ -498,7 +567,9 @@ def main():
             and pre['freshNames'] == PLAN['allNames']
             and pre['runtimeTreeSetsVerified'] is True
             and pre['allocationProjectionSha256'] == allocation['rootProjectionSha256'], 'complete original preflight')
-    require(digest(PLAN['names']['obs']) == pre['observationSha256'], 'original complete observation')
+    obs_path = Path(PLAN['names']['obs'])
+    _, obs_frame = authority_bytes(obs_path, 2097152, dict(sha256=pre['observationSha256']), retain=False)
+    AUTHORITY_FRAMES[str(obs_path)] = obs_frame
     require(type(pre['externalDeadlineBootNs']) is int and type(pre['selfPeakBytes']) is int
             and 0 < pre['selfPeakBytes'] <= 629145600, 'original clock/price samples')
     EXTERNAL_DEADLINE = pre['externalDeadlineBootNs']
@@ -525,7 +596,7 @@ def main():
         LEDGER = create(ROOT / 'wait.dat'); aggregate = create(ROOT / 'result.dat')
         prefix = b'{"rows":['; write_all(aggregate, prefix); aggregate_bytes += len(prefix)
         for entry in entries:
-            deadline(); empty_children(); require(CLOSED, 'closed predecessor')
+            deadline(); recheck_authorities(); empty_children(); require(CLOSED, 'closed predecessor')
             directory = ROOT / ('l' + str(entry['ordinal']).zfill(6))
             require(not directory.exists() and not directory.is_symlink(), 'fresh leaf directory')
             directory.mkdir(mode=0o700)
@@ -540,8 +611,9 @@ def main():
                           argv=args, environment=PLAN['environment'], cwd=PLAN['cwd'],
                           monotonicNs=time.monotonic_ns(), bootNs=tick(), timeoutMicroseconds=micros)
             ledger(intent); deadline(); empty_children()
-            out_fd = create(directory / 'out.dat'); err_fd = create(directory / 'err.dat')
+            out_fd = err_fd = None
             try:
+                out_fd = create(directory / 'out.dat'); err_fd = create(directory / 'err.dat')
                 # No child exists until Popen succeeds.
                 DIRECT = None; SIGNAL_ALLOWED = False; CONSUMING = False
                 deadline()
@@ -554,17 +626,25 @@ def main():
                     waits=waits, finalECHILD=CLOSED, held=HELD, signals=sorted(LATCHED),
                     bootNs=tick(), monotonicNs=time.monotonic_ns()))
                 row = normal_wait(waits)
-                os.fsync(out_fd); os.fsync(err_fd)
             finally:
                 if DIRECT is not None and not CLOSED:
                     hold('EXCEPTIONAL_DRAIN'); waits = drain()
-                os.close(out_fd); os.close(err_fd)
+                original_error = sys.exc_info()[1]; close_errors = []
+                for fd in (out_fd, err_fd):
+                    if fd is None: continue
+                    try: os.fsync(fd)
+                    except BaseException as error: close_errors.append(type(error).__name__ + ': ' + str(error))
+                    try: os.close(fd)
+                    except BaseException as error: close_errors.append(type(error).__name__ + ': ' + str(error))
+                if close_errors:
+                    hold('CAPTURE_DESCRIPTOR_DURABILITY ' + repr(close_errors))
+                    if original_error is None: raise OSError(repr(close_errors))
             deadline()
             observation, was_positive = phase(entry, target, flags, name, specs[entry['caseIndex']])
             for source in PLAN['members']:
                 if str(HERE) + '/' in source['path']:
                     check_row(source)
-            empty_children(); deadline()
+            recheck_authorities(); empty_children(); deadline()
             positive += int(was_positive); refused += int(not was_positive); count += 1
             pair.append(observation)
             if entry['candidate'] == 'proposed':

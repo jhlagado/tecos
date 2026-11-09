@@ -376,8 +376,10 @@ const directory = join(ROOT, 'l' + ordinal.padStart(6, '0'));
 const node = '/opt/tool/runtime/dependencies/node/bin/node';
 const rawMap = fs.readFileSync(join(SOURCE, 'cases.dat'));
 assert.ok(rawMap.length <= 65536);
+assert.equal(digest(rawMap), '1fdfefe99569045350aec0bc4967a1971217f6120fe840fba98f07fd5b5b3cba');
 const map = JSON.parse(rawMap.toString('utf8'));
 const raw = fs.readFileSync(CANON);
+assert.equal(digest(raw), 'bd76134993d42bf361e5c448934f68cea962fd58e65bebbfef9c6e7f7d2c25ea');
 assert.equal(raw.length, map.canonical.bytes);
 assert.equal(digest(raw), map.canonical.sha256);
 assert.equal(map.canonical.path, CANON);
@@ -406,6 +408,9 @@ assert.equal(process.cwd(), '/workspace/thorium');
 assert.equal(process.env.NODE_OPTIONS, '--max-old-space-size=64');
 assert.match(process.env.ORIGO_GUARD ?? '', /^[1-9][0-9]*$/);
 assert.equal(Number(process.env.ORIGO_GUARD), process.ppid);
+assert.deepEqual({...process.env}, {PATH: '/usr/bin:/bin', LANG: 'C.UTF-8',
+  LC_ALL: 'C.UTF-8', TMPDIR: '/tmp', ORIGO_GUARD: String(process.ppid),
+  NODE_OPTIONS: '--max-old-space-size=64'});
 assert.equal(process.permission.has('child'), false);
 assert.equal(process.permission.has('worker'), false);
 const observation = {candidate: entry.candidate, initialWritten: spec.initialWritten,
@@ -419,7 +424,7 @@ const result = {state: 'ONE_ATTEMPT_OBSERVED_INCOMPLETE_CONTROL', complete: fals
   ordinal: number, id: entry.id, candidate: entry.candidate,
   pid: process.pid, ppid: process.ppid, guard: process.env.ORIGO_GUARD,
   argv: process.argv, execArgv: process.execArgv, cwd: process.cwd(),
-  nodeOptions: process.env.NODE_OPTIONS, mapSha256: digest(rawMap),
+  environment: {...process.env}, nodeOptions: process.env.NODE_OPTIONS, mapSha256: digest(rawMap),
   canonicalSha256: digest(raw), observation};
 if (failure) result.failure = failure;
 const bytes = Buffer.from(JSON.stringify(result, null, 2) + '\n');
