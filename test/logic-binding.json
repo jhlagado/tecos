@@ -13,7 +13,7 @@
     "src/runtime/f32/decstate.asm": "6e736144be11a502c61cf0cb44b569285eb8ecc90cab2dffb24a31ae0e946ea7",
     "src/runtime/f32/decparse.asm": "25689f9781f667664a0684c8018537a4f58869ab75764f6b01b4edb7ed9337b2",
     "src/runtime/f32/decf32.asm": "c60997b36e4e79ddb3a04d538a52cdf2956eb2609d459b022563275afff85b45",
-    "src/runtime/fornext.asm": "a3e85c4179141b956dfe83b0ac0763a2459b7aa08f4a6bf01b3683bb8c4f8dd2",
+    "src/runtime/fornext.asm": "94c1a80ba19277179c3379de40c644fcb9afa275229dc15a614a0ec956de5231",
     "src/runtime/arrays.asm": "7579256ac51c93cd3cae131e015f6cb0e2f7aef04a32e9bd921b46ff284e35bb",
     "src/runtime/strings.asm": "41398f2e412fc14f93a1bdd15301a44d2a4f786ed21d2d69e6f98bad37935b4b",
     "src/runtime/valtrap.asm": "0fe899f66c1b7e05963f06d5dcaf7cd59985ba931eb7f6ca8e90a7e07b7cf6e7",
