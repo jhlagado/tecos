@@ -749,7 +749,16 @@ def main():
         encoded = json.dumps(marker, separators=(',', ':'), allow_nan=False)
         require(len((encoded + '\n').encode()) <= 4096, 'bounded separate final-tail marker')
         print(encoded, flush=True)
-        if tail_failures(): code = 70
+        post_marker = tail_failures()
+        if post_marker:
+            code = 70
+            failure_marker = dict(kind='ROMPRICE_OUTER_POST_MARKER_FAILURE',
+                state='FAILED_AFTER_FINAL_TAIL_MARKER', failureReasons=post_marker,
+                terminalCandidate=code, terminalIsProvisional=True, actualToolReturnStillRequired=True,
+                receipt=saved_receipt, elapsedNs=time.monotonic_ns() - BEGAN, nativeQualification=False)
+            failure_encoded = json.dumps(failure_marker, separators=(',', ':'), allow_nan=False)
+            require(len((failure_encoded + '\n').encode()) <= 4096, 'bounded post-marker failure record')
+            print(failure_encoded, flush=True)
         signal.setitimer(signal.ITIMER_REAL, 0)
     return code
 

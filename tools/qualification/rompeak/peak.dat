@@ -18,8 +18,8 @@
     {
       "path": "/workspace/thorium/tools/qualification/rompeak/peak.py",
       "realpath": "/workspace/thorium/tools/qualification/rompeak/peak.py",
-      "bytes": 45707,
-      "sha256": "4921dad6018a7d4d2f7a4cc2788d4d002678334ae02dfa50e5e70a9f359d2d6c",
+      "bytes": 46373,
+      "sha256": "dde1e2e792032e2e534a3c54a7c13919d92173dc777182e4128efd6024cefdc9",
       "mode": "0o644"
     }
   ],
@@ -2184,9 +2184,17 @@
   "finalisationPolicy": {
     "report": "retained observations pending final price and terminal; immutable once attempted",
     "receipt": "explicit known finalisation failure state/reasons; terminalCandidate is provisional",
-    "lateFailure": "separate bounded ROMPRICE_OUTER_FINAL_TAIL marker; receipt is never overwritten",
+    "lateFailure": "Separate bounded final-tail marker and, if its post-check observes failure, one bounded post-marker failure record. Both earlier records remain immutable.",
     "outsideJoin": "actual tool return, marker, receipt, original clocks and containing price must all join",
-    "actualQualification": false
+    "actualQualification": false,
+    "normalTailSequence": [
+      "ROMPRICE_OUTER_FINAL_TAIL"
+    ],
+    "lateFailureTailSequence": [
+      "ROMPRICE_OUTER_FINAL_TAIL",
+      "ROMPRICE_OUTER_POST_MARKER_FAILURE"
+    ],
+    "lateMarkerCapBytes": 4096
   },
   "diagnosticOverhead": {
     "captureNumericFd": "writes the original encoded Buffer directly without full-payload clone",
