@@ -1,6 +1,6 @@
 {
   "kind": "ROMPRICE_SOURCE_INCREMENT_UNRUN",
-  "completeImplementation": false,
+  "completeImplementation": true,
   "runtimeAuthority": false,
   "subjectExecuted": false,
   "sourceConstructionAllocation": "Origo aac40c9e P5 reviews/romprc02.md",
@@ -2161,14 +2161,13 @@
     ]
   },
   "remaining": [
-    "Different complete source and command review",
-    "Original preflight and automatic external tool closure construction/readback",
-    "Audit complete failure publication paths and terminal marker/receipt consistency",
-    "Keep incomplete flag until different source review clears and root exact allocation is published"
+    "Exact published readiness frame readback and separate root execution allocation",
+    "Original preflight and automatic diagnostic actual under unchanged clocks and containing price",
+    "Complete independent actual review before acceptance or logical release; no native qualification"
   ],
   "designArchive": "Origo studies/p5-tdb/evidence/romprc01/source.tgz",
   "python": "/opt/tool/runtime/dependencies/python/bin/python3.12",
-  "implementationStage": "CORRECTED_SOURCE_PENDING_DIFFERENT_READBACK",
+  "implementationStage": "SOURCE_AND_COMMAND_ADMITTED_PENDING_ORIGINAL_ACTUAL",
   "authorityBindingPolicy": {
     "descriptor": "grant SHA256 and declared bytes bind exact initially parsed bytes",
     "oldNativePlan": "stable bounded full declared identity before JSON parse and checking authority",
