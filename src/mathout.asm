@@ -451,8 +451,8 @@ MPLOGIC:
 
 ; The FOR module's classes: itself, the
 ; console, transfer and control
-; templates, binary arithmetic and the
-; comparison helper.
+; templates, binary arithmetic, the
+; comparison helper and conversions.
 
 MPFOR:
   ld a,(MODMATH)
@@ -477,8 +477,10 @@ MPFOR:
   ld de,CB_CMP
   call MDIFF     ; comparison delta
   ld (NDELTAS+10),hl
+  call MDI16     ; conversion delta
+  ld (NDELTAS+12),hl
   ld hl,RL_FR    ; FOR module
-  ld iy,NDELTAS  ; six classes
+  ld iy,NDELTAS  ; seven classes
   call LIBCOPY
 
 ; The array module's classes: itself,
