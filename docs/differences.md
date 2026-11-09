@@ -79,8 +79,9 @@ The functions work in f32, so their results differ from the reference's
 `EXP`, `ATN`, `SIN`, `COS` and `TAN` are within 4 ULP; the qualification
 cases measure under 1 ULP. `SIN`, `COS` and `TAN` reduce their argument
 with a three-part pi/2 that is exact for arguments up to about 6,400 and
-loses accuracy gradually beyond that (BZ-32), reducing again so results
-stay within -1 and 1. `^` with a whole exponent up to 64 in size
+loses accuracy gradually beyond that (BZ-32). They reduce again while
+the remainder is above pi/4, so `SIN` and `COS` stay within -1 and 1
+for any argument. `^` with a whole exponent up to 64 in size
 multiplies by repeated squaring; any other exponent goes through
 `EXP(y*LOG(|x|))`, keeping the sign of a negative base for an odd whole
 exponent. Its error grows with the size of `y*LN(x)`: within 2 ULP in
