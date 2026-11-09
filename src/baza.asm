@@ -77,8 +77,8 @@ START:
   ldir           ; up to the stack
   ld sp,STKTOP   ; own compiler stack
 
-; Claim RST 1 to RST 6: each becomes a JP
-; to one of the six routines the code
+; Claim RST 1 to RST 6: each becomes a
+; JP to one of the six routines the code
 ; calls most, so each call is one byte.
 ; TEC-OS's warm-boot sweep frees them
 ; again. A vector a service holds is
@@ -98,10 +98,10 @@ RSTSET:
   ld a,(hl)      ; its target
   ld (de),a
   inc hl
-  inc de
+  inc de         ; the high byte
   ld a,(hl)
   ld (de),a
-  inc hl
+  inc hl         ; the next target
   ld a,e
   add a,6        ; the next vector
   ld e,a
