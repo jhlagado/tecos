@@ -6,8 +6,10 @@
 ; SIN, COS and TAN: k = INT(x*2/pi+1/2)
 ; and r = x - k*pi/2 in three parts, the
 ; first two exact for |k| below 4096,
-; so accuracy holds to about 10,000
-; (BZ-32). k mod 4 picks the series and
+; so accuracy holds to about 6,400
+; (BZ-32); beyond, r is reduced again
+; until it is small, keeping results
+; bounded. k mod 4 picks the series and
 ; its sign. Main registers change.
 
 FSIN:
@@ -53,12 +55,46 @@ FTAN:
 ; VC = r and A = k mod 4.
 
 MTRED:
+  xor a          ; quadrants so far
+  ld (MQSUM),a
+  ld a,8         ; at most 8 passes
+  ld (MFLAG1),a
+
+MTRLOOP:
   ld hl,MTREDS   ; the reduction
   call MFRUN
   ld hl,MVBASE+4*VS
   ld de,MN       ; quadrant word
   call F32I16    ; MN = k mod 4
   ld a,(MN)
+  ld hl,MQSUM
+  add a,(hl)     ; quadrants add up
+  ld (hl),a
+
+; Past the exact range the residual can
+; still be large: reduce it again, so
+; the series always sees a small r and
+; results stay bounded.
+
+  ld hl,MTRCK1   ; VB = r
+  call MFRUN
+  ld hl,MVBASE+4*VB+3
+  res 7,(hl)     ; |r|
+  ld hl,MTRCK2   ; |r| - 0.786
+  call MFRUN
+  ld a,VB        ; above pi/4?
+  call MFTST
+  dec a
+  jr nz,MTRDONE
+  ld hl,MFLAG1
+  dec (hl)       ; passes left?
+  jr z,MTRDONE
+  ld hl,MTRAGN   ; x = r
+  call MFRUN
+  jr MTRLOOP
+
+MTRDONE:
+  ld a,(MQSUM)
   and 3          ; 0 to 3
   ret            ; reduced
 
@@ -101,6 +137,12 @@ MTREDS:   DB    OMOV,VA,VX
           DB    OMOV,VS,VA
           DB    OSUB,VS,VB
           DB    $FF
+MTRCK1:   DB    OMOV,VB,VC
+          DB    $FF
+MTRCK2:   DB    OSUB,VB,KPI4M
+          DB    $FF
+MTRAGN:   DB    OMOV,VX,VC
+          DB    $FF
 MTZ:      DB    OMOV,VZ,VC
           DB    OMUL,VZ,VC
           DB    $FF
@@ -115,14 +157,15 @@ MTTANE:   DB    OMOV,VB,VY
 MTTANO:   DB    ODIV,VR,VY
           DB    $FF
 
-; x^y. A whole y within 32767 multiplies
-; by repeated squaring, with 1/x for a
-; negative y, so 0^-1 is DIVISION BY
-; ZERO; 0^0 is 1. Otherwise
-; EXP(y*LOG(|x|)), with the sign of x
-; kept for an odd whole y; a negative x
-; with a fractional y is ILLEGAL
-; QUANTITY, as is LOG's own check.
+; x^y. A whole y up to 64 in size
+; multiplies by repeated squaring, with
+; 1/x for a negative y, so 0^-1 is
+; DIVISION BY ZERO and 0^0 is 1.
+; Otherwise EXP(y*LOG(|x|)), keeping the
+; sign of x for an odd whole y; a
+; negative x with a fractional y is
+; ILLEGAL QUANTITY, as is LOG's own
+; check.
 ; Main registers change.
 
 FPOW:
@@ -134,54 +177,57 @@ FPOW:
   call MFTST
   or a           ; whole?
   jp nz,MPWFR
-  ld hl,MPWBIG   ; copy y
-  call MFRUN     ; VB = y
+  ld hl,MPWBIG   ; VB = y
+  call MFRUN
   ld hl,MVBASE+4*VB+3
   res 7,(hl)     ; |y|
-  ld hl,MPWBG2   ; |y| - 32767
-  call MFRUN     ; VB = |y| - 32767
-  ld a,VB        ; the difference
+  ld hl,MPWBG2   ; |y| - 64
+  call MFRUN
+  ld a,VB        ; above 64?
   call MFTST
-  dec a          ; too large?
-  jr z,MPWLRG
-  ld hl,MVBASE+4*VY
-  ld de,MN       ; integer y
-  call F32I16    ; MN = y
-  ld hl,(MN)     ; its sign
-  bit 7,h        ; negative?
-  jr z,MPWPOS
-  ld de,0        ; negate it
-  ex de,hl
-  or a
-  sbc hl,de      ; -y
-  ld (MN),hl     ; |y|
+  dec a
+  jp z,MPWLRG
+  ld a,VY        ; the exponent
+  call MFTST
+  inc a          ; negative?
+  jr nz,MPWPOS
   ld hl,MPWREC   ; reciprocal
   call MFRUN     ; x = 1/x
+  ld hl,MVBASE+4*VY+3
+  res 7,(hl)     ; |y|
 
 MPWPOS:
   ld hl,MPWONE   ; result 1
   call MFRUN     ; VR = 1
 
+; Square and multiply on y as f32: each
+; pass halves it, exactly, and tests the
+; bit it drops, so any whole y works.
+
 MPWLOOP:
-  ld hl,(MN)     ; bits left
-  ld a,h
-  or l           ; done?
-  ret z          ; no more bits
-  srl h
-  rr l           ; the next bit
-  ld (MN),hl     ; next bits
+  ld a,VY        ; bits left
+  call MFTST
+  or a           ; none?
+  ret z
+  ld hl,MPWBIT   ; VB = the low bit
+  call MFRUN     ; and y halved
+  ld a,VB        ; 0 or -1
+  call MFTST
+  or a           ; odd?
   ld hl,MPWMUL   ; times x
-  call c,MFRUN   ; VR = VR * x
-  ld hl,(MN)     ; bits left
-  ld a,h
-  or l
+  call nz,MFRUN  ; VR = VR * x
+  ld a,VY        ; bits left
+  call MFTST
+  or a
   ret z          ; done
   ld hl,MPWSQ    ; square x
   call MFRUN     ; x = x * x
   jr MPWLOOP     ; next bit
 
-; A large whole y: the sign of x stays
-; when y is odd.
+; A whole y above 64: EXP(y*LOG(|x|)),
+; as repeated squaring would lose
+; accuracy; the sign of x stays when y
+; is odd.
 
 MPWLRG:
   ld a,VX        ; the base
@@ -195,7 +241,7 @@ MPWLRG:
   or a           ; even?
   jr z,MPWABS
   ld a,$80       ; odd keeps the sign
-  ld (MSIGN),a   ; odd
+  ld (MSIGN),a
 
 MPWABS:
   ld hl,MVBASE+3
@@ -236,7 +282,21 @@ MPWINT:   DB    OMOV,VB,VY
           DB    $FF
 MPWBIG:   DB    OMOV,VB,VY
           DB    $FF
-MPWBG2:   DB    OSUB,VB,K32767
+MPWBG2:   DB    OSUB,VB,K64
+          DB    $FF
+MPWODD:   DB    OMOV,VB,VY
+          DB    OMUL,VB,KHALF
+          DB    OFLR,VB,0
+          DB    OMUL,VB,KTWO
+          DB    OSUB,VB,VY
+          DB    $FF
+MPWBIT:   DB    OMOV,VA,VY
+          DB    OMUL,VA,KHALF
+          DB    OFLR,VA,0
+          DB    OMOV,VB,VA
+          DB    OMUL,VB,KTWO
+          DB    OSUB,VB,VY
+          DB    OMOV,VY,VA
           DB    $FF
 MPWREC:   DB    OMOV,VB,KONE
           DB    ODIV,VB,VX
@@ -247,12 +307,6 @@ MPWONE:   DB    OMOV,VR,KONE
 MPWMUL:   DB    OMUL,VR,VX
           DB    $FF
 MPWSQ:    DB    OMUL,VX,VX
-          DB    $FF
-MPWODD:   DB    OMOV,VB,VY
-          DB    OMUL,VB,KHALF
-          DB    OFLR,VB,0
-          DB    OMUL,VB,KTWO
-          DB    OSUB,VB,VY
           DB    $FF
 MPWEXP:   DB    OMUL,VR,VY
           DB    OMOV,VX,VR
@@ -361,7 +415,8 @@ MVBASE:   DS    32
           DB    $00,$00,$C9,$3F
           DB    $00,$B0,$FD,$39
           DB    $2E,$BD,$3B,$B3
-          DB    $00,$FE,$FF,$46
+          DB    $4C,$37,$49,$3F
+          DB    $00,$00,$80,$42
 MQ:       DS    6
 MROOT:    DS    3
 MREM:     DS    4
@@ -373,3 +428,4 @@ MFPX:     DB    0
 MSIGN:    DB    0
 MFLAG1:   DB    0
 MFLAG2:   DB    0
+MQSUM:    DB    0

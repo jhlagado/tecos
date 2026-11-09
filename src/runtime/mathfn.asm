@@ -39,7 +39,8 @@ KMINEXP   EQU   23
 KP1       EQU   24
 KP2       EQU   25
 KP3       EQU   26
-K32767    EQU   27
+KPI4M     EQU   27
+K64       EQU   28
 
 ; Script operations.
 

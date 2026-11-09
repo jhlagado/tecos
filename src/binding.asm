@@ -83,6 +83,20 @@ ACELL:
   ld a,1         ; array namespace
   jr VSPACE
 
+; Find or make the symbol row of INPUT
+; statement number DE, in namespace 5,
+; which holds no cell: its auxiliary
+; word records where the statement
+; ends. The row is left in CVROW.
+
+ICELL:
+  xor a          ; no kind
+  ld (CVPACK+2),a
+  push hl        ; keep source boundary
+  ld (CVPACK),de
+  ld a,5         ; statement namespace
+  jr VSPACE
+
 ; Resolve the 3-byte cell of the DEF FN
 ; function named DE, as VCELL does; its
 ; row is left in CVROW. Functions have
@@ -147,7 +161,11 @@ VCLOOP:
   inc hl         ; kind field
   ld a,(hl)
   inc hl
-  or (hl)        ; namespace field
+  ld c,a         ; kind
+  ld a,(hl)      ; namespace field
+  cp 5           ; a statement row?
+  jp z,VCNEXT    ; it has no cell
+  or c
   cp 2           ; a string variable?
   ld a,1
   jr z,VCPH
@@ -214,4 +232,4 @@ VCNEXT:
 ; stable frozen cursor
 
   ld (CVITER),hl
-  jr VCLOOP
+  jp VCLOOP

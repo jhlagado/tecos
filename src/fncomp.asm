@@ -26,10 +26,11 @@ TRYDEF:
   jp c,SYNERR
   or a           ; numeric only
   jp nz,SYNERR
+  ld (FNKEY),de  ; its key, to find
+  ld a,4         ; its row again
+  ld (FNKEYNS),a
   call FCELL     ; DE = its cell
   ld (FNCELL),de
-  ld de,(CVROW)
-  ld (FNROW),de  ; its symbol row
   ld a,(hl)
   cp '('         ; the parameter list
   jp nz,SYNERR
@@ -191,12 +192,33 @@ FNLDIR4:
   ld a,$B0       ; LDIR second byte
   jp EMIT
 
+; Find the row of FNKEY in namespace
+; FNKEYNS again: rows move whenever a
+; symbol is inserted, so a pointer kept
+; across the statement would be stale.
+; FNROW is set; HL survives.
+
+FNREROW:
+  push de
+  ld de,(FNKEY)
+  ld a,(FNKEYNS)
+  cp 5           ; an INPUT statement?
+  push af
+  call z,ICELL
+  pop af
+  call nz,FCELL  ; else a function
+  ld de,(CVROW)
+  ld (FNROW),de
+  pop de
+  ret
+
 ; Return DE, the body end the symbol
 ; row holds: zero in pass1 before it is
 ; known. HL survives.
 
 FNEND:
   push hl
+  call FNREROW   ; the row, found again
   ld hl,(FNROW)  ; the symbol row
   ld de,6        ; its auxiliary word
   add hl,de      ; aux word
@@ -213,6 +235,7 @@ FNEND:
 
 FNSETEND:
   call FNEND     ; DE = recorded end
+                 ; and FNROW fresh
   ld a,(PASS)    ; this pass
   cp 1           ; recording?
   jr nz,FNSCHK

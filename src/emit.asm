@@ -17,6 +17,7 @@ STARTJP:
   ld hl,0        ; no DATA yet
   ld (LASTDT),hl
   ld (PRSPACE),hl
+  ld (INSTMT),hl
   xor a          ; no FN regions yet
   ld (FNACC),a
   ld a,$C3       ; JP startup

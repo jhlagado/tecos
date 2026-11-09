@@ -79,9 +79,13 @@ The functions work in f32, so their results differ from the reference's
 `EXP`, `ATN`, `SIN`, `COS` and `TAN` are within 4 ULP; the qualification
 cases measure under 1 ULP. `SIN`, `COS` and `TAN` reduce their argument
 with a three-part pi/2 that is exact for arguments up to about 6,400 and
-loses accuracy gradually beyond that (BZ-32). `^` with a whole exponent
-multiplies; otherwise it is `EXP(y*LOG(x))`, measured within 2 ULP in
-the qualification cases. `RND` follows BZ-14's xorshift sequence, so its
+loses accuracy gradually beyond that (BZ-32), reducing again so results
+stay within -1 and 1. `^` with a whole exponent up to 64 in size
+multiplies by repeated squaring; any other exponent goes through
+`EXP(y*LOG(|x|))`, keeping the sign of a negative base for an odd whole
+exponent. Its error grows with the size of `y*LN(x)`: within 2 ULP in
+the small qualification cases and about 25 ULP for `3^80`, near the f32
+limit, where the product is about 88. `RND` follows BZ-14's xorshift sequence, so its
 numbers differ from the reference's, and `RND(n)` for a whole `n` above 1
 returns a whole number from 1 to `n`, as in TRS-80 Level II.
 

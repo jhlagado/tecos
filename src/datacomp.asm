@@ -286,9 +286,6 @@ RDKIND:
 
 RDIN:
   call INCALL
-  ld a,(RDMODE)
-  dec a          ; INPUT?
-  call z,INSKIPST
   jr RDSTORE
 
 RDREAD:
@@ -393,6 +390,10 @@ RDEND:
   jp nz,NEXTSTMT
   ld de,IN_FIN
   call INCALL
+  push hl        ; source cursor
+  call INKEY     ; record this INPUT's
+  call FNSETEND  ; end for its exit
+  pop hl
   jp NEXTSTMT
 
 ; Return DE at slot 0's payload.
@@ -451,6 +452,10 @@ TRYINPUT:
   call INUSE
   ld a,1         ; INPUT
   ld (RDMODE),a
+  ld de,(INSTMT)
+  inc de         ; this INPUT's number
+  ld (INSTMT),de
+  ld (INNUM),de  ; its key
   call SPACES
   cp 34          ; a prompt?
   jr nz,INNOPR
@@ -503,6 +508,11 @@ INNOPR:
   call EMIT      ; high byte
 
 INBEGIN:
+  ld a,$11       ; LD DE,exit
+  call EMIT
+  call INKEY     ; this INPUT's row
+  call FNEND     ; DE = recorded end
+  call WORDOUT
   ld de,IN_BEG
   call INCALL
   jp RDLOOP
@@ -540,46 +550,12 @@ INCALL:
   pop hl
   ret
 
-; After IN_ITEM, emit the jump that
-; skips the store below when a blank
-; line has abandoned the INPUT, given by
-; carry. An element's address is popped
-; first. The store's length follows the
-; target: 11 or 14 bytes for an f32 or
-; string and an integer variable, 9 or
-; 16 for elements. HL survives.
+; Make this INPUT the key FNEND finds.
+; HL survives.
 
-INSKIPST:
-  push hl
-  ld a,(TARGTYPE)
-  cp 1           ; an integer?
-  ld b,11        ; variable store
-  ld c,9         ; element store
-  jr nz,INSKSZ
-  ld b,14        ; integer variable
-  ld c,16        ; integer element
-
-INSKSZ:
-  ld a,(DTARR)
-  or a           ; an element?
-  jr nz,INSKEL
-  ld a,$38       ; JR C,past the store
-  call EMIT
-  ld a,b         ; its length
-  call EMIT
-  pop hl
-  ret
-
-INSKEL:
-  ld a,$30       ; JR NC,the store
-  call EMIT
-  ld a,3         ; over POP and JR
-  call EMIT
-  ld a,$D1       ; POP DE: discard
-  call EMIT
-  ld a,$18       ; JR past the store
-  call EMIT
-  ld a,c         ; its length
-  call EMIT
-  pop hl
+INKEY:
+  ld de,(INNUM)
+  ld (FNKEY),de
+  ld a,5         ; statement namespace
+  ld (FNKEYNS),a
   ret

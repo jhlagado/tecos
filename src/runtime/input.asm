@@ -16,17 +16,22 @@
 
 ; Start an INPUT: print the B bytes at
 ; HL and ?, then read a line. The point
-; it returns to is kept for a restart.
-; Main registers change.
+; it returns to is kept for a restart,
+; and DE, the address just past the
+; statement, is where a blank first line
+; leaves to. Main registers change.
 
 IN_START:
   ld (INPROMP),hl
+  ld (INEXIT),de
   ld a,b         ; prompt length
   ld (INPLEN),a
   pop de         ; where items begin
   ld (INRET),de  ; resume point
   ld (INSP),sp   ; the stack there
   push de        ; back as it was
+  call INASK
+  jp INBLANK     ; abandon if blank
 
 INASK:
   ld hl,(INPROMP)
@@ -56,40 +61,19 @@ INREAD:
   inc hl         ; the text
   ld (INPTR),hl
   ld (INLEFT),a  ; bytes unread
-  sub 1          ; carry only if blank
-  sbc a,a        ; FFh for a blank line
-  ld (INABORT),a
   xor a          ; no item taken yet
   ld (INTAKEN),a
   ret            ; line read
 
 ; Read the next item into the slot at
 ; DE: an f32 when A is 0, a string when
-; A is 2. Return carry when a blank line
-; has abandoned the statement: the
-; compiled code then skips the store,
-; so the variable keeps its value, as
-; in the reference. Main registers
-; change.
+; A is 2. A blank line at ?? is one
+; empty item, 0 or "", as in the
+; reference. Main registers change.
 
 IN_ITEM:
   ld (INSLOT),de
   ld (INKIND),a  ; kind wanted
-  ld a,(INABORT)
-  or a           ; abandoned?
-  jr nz,INABRT
-  call INITEMX   ; take the item
-  ld a,(INABORT)
-  or a           ; blank at ?? too
-  ret z          ; carry clear: stored
-
-INABRT:
-  scf            ; leave it unchanged
-  ret
-
-; The item itself, from the line.
-
-INITEMX:
   ld a,(INTAKEN)
   or a           ; the first item?
   jr z,INITEM    ; no comma yet
@@ -103,10 +87,8 @@ INITEMX:
 INMORE:
   ld hl,INQQ     ; "?? "
   ld b,3         ; three bytes
-  call INREAD    ; a new line
-  ld a,(INABORT)
-  or a           ; blank: abandon
-  ret nz
+  call INREAD    ; a new line, which
+                 ; may be one empty item
 
 INITEM:
   ld a,1         ; items begin
@@ -209,15 +191,24 @@ INREDO:
   call INASK     ; ask again
   ld sp,(INSP)   ; discard frames
   ld hl,(INRET)  ; first item
-  jp (hl)
+  push hl        ; resume there
+
+; A blank first line abandons the
+; statement with every variable as it
+; was: leave by the exit address.
+
+INBLANK:
+  ld a,(INLEFT)
+  or a           ; blank?
+  ret nz         ; items follow
+  pop hl         ; not to the items
+  ld hl,(INEXIT)
+  jp (hl)        ; past the statement
 
 ; End an INPUT: anything left is EXTRA
 ; IGNORED.
 
 IN_END:
-  ld a,(INABORT)
-  or a           ; abandoned?
-  ret nz
   call INSKIP    ; A = next byte
   ret z          ; nothing left
   ld hl,INXTRA   ; the message
@@ -325,6 +316,7 @@ INSYN:    DB    "?SYNTAX ERROR IN "
 INSYNN    EQU   $-INSYN
 INPROMP:  DW    0
 INRET:    DW    0
+INEXIT:   DW    0
 INSP:     DW    0
 INPTR:    DW    0
 INTEXT:   DW    0
@@ -334,6 +326,5 @@ INLEFT:   DB    0
 INLEN:    DB    0
 INKIND:   DB    0
 INTAKEN:  DB    0
-INABORT:  DB    0
 INKEY:    DB    0
 INBUF:    DS    82

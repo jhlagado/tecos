@@ -182,6 +182,10 @@ FNACC:    DB    0
 XPSBASE:  DB    0
 XPAMARK:  DB    0
 MODMF:    DB    0
+INSTMT:   DW    0
+INNUM:    DW    0
+FNKEY:    DW    0
+FNKEYNS:  DB    0
 NOUTMF:   DW    0
 DTSRC:    DW    0
 DTTEXT:   DW    0
