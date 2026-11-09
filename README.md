@@ -46,7 +46,10 @@ TEC-OS driver and any other type a flat image, except `DBG` and types starting w
 [docs/format.md](docs/format.md). `TAS` is a one-pass assembler of about
 10K with the image in memory: what Atom accepts it assembles to the same bytes,
 except where [docs/language.md](docs/language.md) says it refuses. A failed build
-keeps earlier outputs and leaves no work file.
+normally keeps earlier outputs and leaves no work file. Its known limits are in
+[docs/language.md](docs/language.md): with `THOR.SES` present, a failure replaces
+an output named `THOR.ERR`; a read-only work file stops the build at the BDOS and
+can leave `NAME.$$D`; and a full disk or directory can lose the error record.
 
 - **Limits:** names of 8 characters, 9 include levels,
   images to the top of memory, 65,279 bytes from `0100h`, with old records on disk
