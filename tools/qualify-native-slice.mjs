@@ -260,10 +260,10 @@ run({id:'real-write-status-fault',source:first.source,fault:{function:21,returnA
 run({id:'real-close-status-fault',source:first.source,fault:{function:16,returnA:255,skip:2},failure:'File I/O failed'});
 run({id:'real-rename-status-fault',source:first.source,fault:{function:23,invalidateRenameSource:true},failure:'File I/O failed'});
 for(const field of ['magic','imageEnd','minimum','startup','pointer'])run({id:'bad-footer-'+field,source:first.source,expected:'',corrupt:field});
-run({id:'source-cleanup-close-failure',source:first.source,fault:{function:16,returnA:255,repeat:true},failure:'File I/O failed',secondary:'source close failed'});
-run({id:'publish-close-failure-repeat',source:first.source,fault:{function:16,returnA:255,skip:2,repeat:true},failure:'File I/O failed',secondary:'temporary close failed'});
-run({id:'cleanup-close-failure',source:first.source,fault:{function:16,returnA:255,skip:1,repeat:true},failure:'File I/O failed',secondary:'temporary close failed'});
-run({id:'existing-final-close-failure',source:first.source,extra:{'HELLO.COM':Buffer.from('KEEP')},fault:{function:16,returnA:255},failure:'Output already exists',secondary:'final close failed'});
+run({id:'source-cleanup-close-failure',source:first.source,fault:{function:16,returnA:255,repeat:true},failure:'File I/O failed',secondary:'Source close failed'});
+run({id:'publish-close-failure-repeat',source:first.source,fault:{function:16,returnA:255,skip:2,repeat:true},failure:'File I/O failed',secondary:'Temporary close failed'});
+run({id:'cleanup-close-failure',source:first.source,fault:{function:16,returnA:255,skip:1,repeat:true},failure:'File I/O failed',secondary:'Temporary close failed'});
+run({id:'existing-final-close-failure',source:first.source,extra:{'HELLO.COM':Buffer.from('KEEP')},fault:{function:16,returnA:255},failure:'Output already exists',secondary:'Final close failed'});
 run({id:'loaded-RAM-substitution',source:first.source,expected:'HELLO FROM BAZA\r\n',mutateLoaded:true});
 // Source is compiled as written (BZ-22): line numbers must ascend, and a
 // replaced, deleted or reordered line is a compile error, not an edit.
