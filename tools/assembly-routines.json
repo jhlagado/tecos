@@ -22,7 +22,8 @@
     "COMMA",
     "SPENDST",
     "SPRUN",
-    "XPEMPNX"
+    "XPEMPNX",
+    "EXPECT"
   ],
   "src/emit.asm": [
     "STARTJP",
@@ -373,7 +374,8 @@
     "MPRUN",
     "MSEL",
     "MNEXT",
-    "MCLASS"
+    "MCLASS",
+    "MLEN"
   ],
   "src/exprcomp.asm": [
     "XPSELECT",

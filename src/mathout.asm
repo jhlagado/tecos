@@ -198,8 +198,7 @@ MLRLOOP:
   inc hl         ; its high byte
   ld (hl),d
   ex de,hl       ; swap
-  ld e,(ix+5)
-  ld d,(ix+6)    ; its length
+  call MLEN      ; DE = its length
   call MADD      ; checked layout extent
 
 MLRSKIP:
@@ -220,25 +219,24 @@ MPRLOOP:
   ret c          ; the table's end
   jr z,MPRSKIP
   push ix        ; the record
-  ld l,(ix+7)
-  ld h,(ix+8)    ; its library entry
-  ld a,h
-  or l           ; a work area?
-  jr nz,MPRMOD
-  ld c,(ix+5)
-  ld b,(ix+6)    ; its bytes
+  call MLEN      ; DE = its length
+  jr nc,MPRMOD   ; a library module?
+  ld b,d
+  ld c,e         ; its bytes
   call NMZERO
   jr MPRDONE
 
 MPRMOD:
-  push hl        ; library entry
-  ld b,(ix+9)    ; its classes
+  ld l,(ix+5)
+  ld h,(ix+6)    ; its library entry
+  push hl
+  ld b,(ix+7)    ; its classes
   ld de,NDELTAS
 
 MPRCLS:
   push bc        ; loop count
   push de        ; next delta
-  ld a,(ix+10)   ; the next class
+  ld a,(ix+8)    ; the next class
   inc ix
   call MCLASS    ; HL = its delta
   pop de         ; next delta
@@ -276,15 +274,41 @@ MSEL:
   and (ix+2)     ; its mask
   ret            ; carry clear
 
-; Move IX past the record: ten bytes and
-; its class list. DE changes.
+; Move IX past the record: eight bytes
+; and its class list. DE changes.
 
 MNEXT:
-  ld e,(ix+9)    ; its classes
+  ld e,(ix+7)    ; its classes
   ld d,0         ; high byte
   add ix,de      ; past it
-  ld de,10       ; the fixed part
+  ld de,8        ; the fixed part
   add ix,de      ; past it
+  ret
+
+; DE = the length of the record at IX:
+; a work area's with carry set, else a
+; module's from its directory entry,
+; with carry clear. HL survives.
+
+MLEN:
+  ld e,(ix+5)
+  ld d,(ix+6)    ; entry or length
+  bit 7,d        ; a work area?
+  jr z,MLENLIB
+  res 7,d        ; its length
+  scf
+  ret
+
+MLENLIB:
+  push hl
+  ex de,hl
+  ld de,4        ; the module's bytes
+  add hl,de
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; its length
+  pop hl
+  or a           ; carry clear
   ret
 
 ; HL = the delta of class A: its word
