@@ -737,6 +737,8 @@ def main():
             finalisationFailures=failures, failureReasons=reasons,
             launcherSelfPeakBytes=own, descendantPeakBytes=largest, conservativeBytes=price,
             formula='O+4*max(T_off,T_on)+8388608', limitBytes=629145600,
+            priceScope='COMPLETED_NORMAL_ARMS_ONLY',
+            exceptionalWholePriceUnproven=bool(HELD or len(report['arms']) != 2),
             completedArms=len(report['arms']), resourceReleaseAccepted=False, nativeQualification=False,
             actualToolReturnStillRequired=True)
         saved_receipt = write_json(Path(paths['outerReceipt']['path']), receipt, 65536)

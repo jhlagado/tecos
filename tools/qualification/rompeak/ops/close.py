@@ -162,7 +162,7 @@ def main():
             for p in sorted((d for d in directories if d.is_relative_to(root)),key=lambda p:-len(p.parts)):
                 if os.path.lexists(p): sync_dir(p)
         except BaseException as exc: error(root,exc)
-    normal_reasons=['FULL_HISTORY_INTERFACE_EXCEEDED'] if reference else []
+    reasons=['FULL_HISTORY_INTERFACE_EXCEEDED'] if reference else []
     try:
         pre,pre_row=parsed(Path(paths['preflight']['path']),2097152,dict(mode='0o600'))
         grant,_=parsed(Path(paths['allocation']['path']),16384,dict(mode='0o600'))
@@ -176,11 +176,11 @@ def main():
         runtime_check(native['hostRuntime'])
         for key,path in native['hostContextPaths'].items():
             need(Path(path).read_text().strip()==native['hostContext'][key],'host context')
-        need(pre['hostContext']==native['hostContext']==ready['hostContext'],'same host')
-        need(int(grant['originalExternalEntryNs'])==pre['externalEntryMonotonicNs']<=BEGAN,'monotonic origin')
+        need(pre['hostContext']==native['hostContext']==ready['hostContext'],'host')
+        need(int(grant['originalExternalEntryNs'])==pre['externalEntryMonotonicNs']<=BEGAN,'origin')
     except BaseException as exc:
-        error(ROOT,exc); normal_reasons.append('SOURCE_PREFLIGHT_OR_GRANT_JOIN')
-    if phase!='SUBJECT_TERMINAL': normal_reasons.append('PREFLIGHT_FAILED_NO_SUBJECT')
+        error(ROOT,exc); reasons.append('SOURCE_PREFLIGHT_OR_GRANT_JOIN')
+    if phase!='SUBJECT_TERMINAL': reasons.append('PREFLIGHT_FAILED_NO_SUBJECT')
     else:
         try:
             need(not reference and history[-1]['exit_code']==state['runtimeExitCode']==0,'owner zero')
@@ -226,7 +226,7 @@ def main():
                 guard_raw,_=read(Path(spec['raw']['guard']),65536,dict(mode='0o600'))
                 need([json.loads(line) for line in guard_raw.splitlines()]==guard,'guard binding')
         except BaseException as exc:
-            normal_reasons.append(type(exc).__name__+': '+str(exc)[:512])
+            reasons.append(type(exc).__name__+': '+str(exc)[:512])
     own=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
     pre_peak=(state.get('preflightSummary') or {}).get('finalDataSelfPeakBytes',0) if pre else 0
     price=None
@@ -237,17 +237,17 @@ def main():
             need(receipt['conservativeBytes']==o+4*t+TAIL,'price formula')
             price=max(o+4*t+TAIL,pre_peak+TAIL,own+TAIL)
         except BaseException as exc: error(ROOT,exc)
-    if price is None or price>LIMIT: normal_reasons.append('WHOLE_PRICE_UNPROVEN_OR_EXCEEDED')
-    if TOTAL+262144>298223462: normal_reasons.append('CLOSURE_WITNESS_RESERVE_EXCEEDED')
-    if ERRORS: normal_reasons.append('CAPTURE_OR_SOURCE_ERRORS')
-    if ABSENT: normal_reasons.append('PARTIAL_ABSENT_OUTPUTS')
+    if price is None or price>LIMIT: reasons.append('WHOLE_PRICE_UNPROVEN_OR_EXCEEDED')
+    if TOTAL+262144>298223462: reasons.append('CLOSURE_WITNESS_RESERVE_EXCEEDED')
+    if ERRORS: reasons.append('CAPTURE_OR_SOURCE_ERRORS')
+    if ABSENT: reasons.append('PARTIAL_ABSENT_OUTPUTS')
     elapsed=time.monotonic_ns()-pre['externalEntryMonotonicNs'] if pre else None
-    if elapsed is None or not 0<=elapsed<120000000000: normal_reasons.append('ORIGINAL_120_UNPROVEN_OR_EXCEEDED')
+    if elapsed is None or not 0<=elapsed<120000000000: reasons.append('ORIGINAL_120_UNPROVEN_OR_EXCEEDED')
     value=dict(kind='ROMPRICE_ROOT_CAPTURE_CLOSURE_REVIEW_REQUIRED',originalRootState=state,
         closureEntryMonotonicNs=BEGAN,rows=ROWS,absent=ABSENT,errors=ERRORS,totalCaptureBytes=TOTAL,
         originalElapsedThroughAuditNs=elapsed,closureSelfPeakBytes=own,preflightSelfPeakBytes=pre_peak,
         containingPriceBytes=price,formula='max(O+4*max(T_off,T_on)+8388608,preSELF+8388608,closeSELF+8388608)',
-        normalCandidate=not normal_reasons,normalFailureReasons=normal_reasons,
+        normalCandidate=not reasons,normalFailureReasons=reasons,
         acceptance=False,logicalSlotReleased=False,nativeQualification=False,actualFinalToolReturnStillRequired=True)
     saved=None
     if os.path.lexists(ROOT):
@@ -255,11 +255,12 @@ def main():
     sync_dir(ROOT.parent)
     final_own=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024
     final_elapsed=time.monotonic_ns()-pre['externalEntryMonotonicNs'] if pre else None
-    final_price=max(price or 0,final_own+TAIL)
+    final_price=max(price,final_own+TAIL) if price is not None else None
     summary=dict(state='ROMPRICE_CAPTURES_CLOSED_REVIEW_REQUIRED',closure=saved,errors=len(ERRORS),absent=len(ABSENT),
         finalCaptureBytes=TOTAL+(saved['bytes'] if saved else 0),
-        normalCandidate=not normal_reasons and TOTAL+(saved['bytes'] if saved else 0)<=298223462 and
-            final_price<=LIMIT and final_elapsed is not None and
+        finalSequentialClosureBytes=final_own+TAIL,
+        normalCandidate=not reasons and TOTAL+(saved['bytes'] if saved else 0)<=298223462 and
+            final_price is not None and final_price<=LIMIT and final_elapsed is not None and
             0<=final_elapsed<120000000000,finalContainingPriceBytes=final_price,
         finalOriginalElapsedNs=final_elapsed,finalClosureSelfPeakBytes=final_own,
         acceptance=False,logicalSlotReleased=False,nativeQualification=False)
