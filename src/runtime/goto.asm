@@ -173,7 +173,9 @@ RGCODE:
   pop de         ; the handler
   pop hl         ; the BASIC line
   ld (GOERL),hl
+  push de        ; the handler
   call RGFNUN    ; abandon DEF FN calls
+  pop de
   ld hl,0        ; disarmed
   ld (GOTRAP),hl
   ld hl,(GOEVL)  ; the empty evaluation
