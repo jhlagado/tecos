@@ -230,7 +230,7 @@ PRINTEND:
   cp ';'         ; no final newline yet
   jr z,SEMICOL
   cp ','         ; to the next zone
-  jr z,COMMA
+  jp z,COMMA
   cp '('         ; adjacent grouped item
   jr z,PRINT
   call ISFUNC    ; adjacent function
