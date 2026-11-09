@@ -114,9 +114,11 @@ from a folder.
    debug file ([tools/dbg-sym.mjs](tools/dbg-sym.mjs)). Frozen Edit at the
    [build.json](build.json) pin is derivation provenance; this build never resets,
    cleans or overlays an upstream Edit checkout. `TECOS_ABI` overrides only the
-   staged copy. The Edit-derived tests in `ted/test/` (`prove-editor.mjs` and
-   its harness) are retired as historical: they need the frozen Edit toolchain
-   and old file names. `ted/test/saveos.mjs` runs TED's SAVE cases on TEC-OS.
+   staged copy. Every file in `ted/test/` except `saveos.mjs` is Edit-derived
+   and retired as historical: `prove-editor.mjs`, `atom-native.mjs`,
+   `editor-session-boundaries.mjs`, `support/` and `fixtures/` need the frozen
+   Edit toolchain and old file names. `ted/test/saveos.mjs` runs TED's SAVE
+   cases on TEC-OS.
 
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
 writes new figures after a change to the source.

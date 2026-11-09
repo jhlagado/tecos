@@ -32,7 +32,8 @@ Known limits, kept in release 1:
   CCP, not FF00h, and a `NAME.$$D` can be left behind. Remove the read-only
   mark or the files and build again.
 - On a full disk the record can't be written, and `THOR.ERR` can be left
-  empty. The build still ends with FF00h.
+  empty. With a full directory no `THOR.ERR` is made and the record is lost.
+  Either way the build still ends with FF00h.
 
 ## What is not accepted
 

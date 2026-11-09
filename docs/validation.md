@@ -2,7 +2,7 @@
 
 ## Current SAVE source and images
 
-The SAVE repair is unqualified. Three source states matter:
+The SAVE repair is qualified in emulation only. Three source states matter:
 
 | Source | TED.COM (11925 bytes) | Meaning |
 | --- | --- | --- |
@@ -50,5 +50,5 @@ inactive. TDB is outside release 1, and `build.json` still records its
 pre-repair image `adce6242`.
 
 In source83.tsv, current hashes and byte counts include the wording revision
-and pending listing repair. The origin columns retain their historical input
+and the DBE-53 listing repair. The origin columns retain their historical input
 identities. They do not assert that current source equals the original bytes.
