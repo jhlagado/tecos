@@ -16,14 +16,16 @@ USAGE:
 
 ; Reject a compiler image above the TPA
 ; ceiling; the incoming stack is still
-; in use. No arguments; select the
-; message for ERROR, which never
-; returns. DE changes before ERROR takes
-; over.
+; in use. The workspace is not cleared
+; yet and no file is open, so only the
+; message is printed before FINISH. No
+; arguments; never returns.
 
 NOMEM:
   ld de,MEMMSG
-  jr ERROR       ; incoming stack usable
+  ld c,9         ; CP/M diagnostic text
+  call 5
+  jr ERRDONE     ; status one
 
 ; A loaded service holds a restart
 ; vector the compiler needs.

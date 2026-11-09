@@ -1,5 +1,7 @@
 # Runtime and emitted-code ABI proposal v1
 
+> This is the BZ1 design proposal, kept as a record. The built runtime departs from it in places: for example the context words are laid out as `src/runtime/console.asm` gives them, and DEF FN calls link their frames from context word 4. The sources under `src/runtime` are authoritative.
+
 > Approved under BZ-14; see [approval.md](approval.md). The selected package supersedes historical pending-approval labels and alternative recommendations below. Estimates and unexecuted qualification remain explicitly unmeasured.
 
 > Selected representation: owner-approved f32 (BZ-12). [numeric-contract.md](numeric-contract.md) defines its arithmetic/adapters and explicitly pending numerical-profile choices. All layouts below use four-byte values; no historical f32 ABI remains normative.

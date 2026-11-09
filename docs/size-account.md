@@ -1,4 +1,46 @@
-# First native compiler size account
+# Compiler size account
+
+## Current: 13,952 file bytes
+
+`BAZA.COM` at Baza `3d989a7` is 13,952 file bytes, 13,943 of code and
+initialised data, with a 10,880-byte runtime library `BAZA.RTL`. The 130-byte
+build receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped
+file does not hold it. The zero-filled workspace starts at `BSSBASE`, 3900h:
+1,911 bytes of numeric work, the operator and type stacks, FCBs, buffers and
+compiler state, then the 768-byte stack. The compiler's memory image is
+17,015 bytes, which is what limits the size of the program it can compile.
+
+Bytes by source file, measured by `tools/measure-sources.mjs` from the TAS
+debug file:
+
+| File | Bytes |
+| --- | ---: |
+| `exprcomp.asm` | 1,360 |
+| `expr.asm` | 960 |
+| `data.asm` | 797 |
+| `strexpr.asm` | 733 |
+| `datacomp.asm` | 704 |
+| `decf32.asm` | 657 |
+| `numcomp.asm` | 582 |
+| `emit.asm` | 565 |
+| `scan.asm` | 538 |
+| `level2.asm` | 490 |
+| `iflow.asm` | 428 |
+| `fncomp.asm` | 418 |
+| the other 26 files | 5,720 |
+
+Compression took the compiler from 17,152 bytes, once the Level II and V2
+features were in, to 14,848 in round one and 13,952 in round two (Origo P7
+BZ-27). The main steps were: the compiler's state moved into the workspace;
+shared emit helpers, with byte strings inline after the call; a table-driven
+runtime layout; the keyword table as spellings alone; shared tails and
+register saves; and RST 1 to RST 6 for the six most-called routines.
+`tools/compress-report.mjs` finds the repeats and shared tails that remain.
+
+## History
+
+The account below describes the first native compiler, at 9,984 bytes, and
+is kept as a record.
 
 Current native compiler: **9,984 file bytes**, SHA256
 `4f0ed0efced95527887c85aaafcd0621d5ca1245ba591b69017aa2993593ab02`, with a
