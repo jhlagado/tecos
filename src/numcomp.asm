@@ -375,9 +375,7 @@ NGENHED:
 ; counted error text
 
   ld (NERRLEN),a
-  ld a,1
-  ld (MODGO),a   ; common error
-                 ; formatter
+  call SETGO     ; transfer selected
   ld hl,(POS)    ; current output
                  ; address
   ld de,11       ; native error body
@@ -493,22 +491,3 @@ NCOPYVAL:
   pop hl         ; restore saved HL
   ret
 
-; A=kind, DE=canonical name. Return Z
-; only for default float ST. Namekey
-; already consumed full spelling. AF
-; changes; all other registers survive.
-
-NISST:
-  or a           ; establish test/borrow
-  jr nz,NSTNO
-  ld a,e
-  cp 'S'         ; canonical first char
-  ret nz
-  ld a,d
-  cp 'T'         ; canonical second char
-  ret
-
-NSTNO:
-  or 1           ; force NZ for
-                 ; otherkind
-  ret

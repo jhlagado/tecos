@@ -236,8 +236,7 @@ TRYREAD:
 RDLOOP:
   call SPACES    ; to the target
   ld (ARSTART),hl
-  call NAMEKEY   ; the target
-  jp c,SYNERR
+  call NAMEKS    ; a name or SYNTAX
   ld (TARGTYPE),a
   xor a
   ld (DTARR),a   ; a variable
@@ -327,8 +326,7 @@ RDCLDIR:
 ; An integer takes F32I16 in place.
 
 RDINT:
-  ld a,64+8      ; conversions
-  call XPSELECT
+  call SELCV     ; the conversions
   ld a,$21       ; LD HL,slot 0
   call EMIT
   call RDSLOT    ; DE = slot 0
@@ -408,8 +406,7 @@ DTUSE:
 
 SLOTUSE:
   push hl
-  ld a,1
-  ld (MODGO),a   ; errors use transfer
+  call SETGO     ; transfer selected
   ld a,4         ; the slot arena
   call XPSELECT
   pop hl

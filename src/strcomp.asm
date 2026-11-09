@@ -45,8 +45,7 @@ QLEND:
 
 TRYLET:
   ld (ARSTART),hl
-  call NAMEKEY   ; canonical name/kind
-  jp c,SYNERR
+  call NAMEKS    ; a name or SYNTAX
   ld (TARGTYPE),a
   ld a,(hl)      ; arrays dispatch
                  ; before
@@ -54,9 +53,6 @@ TRYLET:
   cp '('
   jp z,TRYARLET
   ld a,(TARGTYPE)
-  call NISST     ; read-only float
-                 ; status
-  jp z,SYNERR
   ld a,(hl)
   cp $B2         ; tokenized equals
   jp nz,SLICE
@@ -161,8 +157,7 @@ VASSLIT:
 ; AF/HL change; no writes or effects.
 
 VBOUND:
-  call SPACES    ; selected whitespace
-  call ENDST     ; statement end?
+  call SPENDST   ; statement end?
   ret z
   jp SLICE
 

@@ -55,10 +55,8 @@ TRYOUT:
 OUTARG:
   call FXPR      ; to slot 0
   push hl        ; source cursor
-  ld a,1         ; errors use transfer
-  ld (MODGO),a
-  ld a,64+8      ; the conversions
-  call XPSELECT
+  call SETGO     ; transfer selected
+  call SELCV     ; the conversions
   xor a          ; slot 0
   call XPBYTE    ; checked in place
   ld a,$3A       ; LD A,(slot)
@@ -77,8 +75,7 @@ OUTARG:
 ; change.
 
 TRYRANDZ:
-  call SPACES
-  call ENDST     ; no seed given?
+  call SPENDST   ; statement end?
   jr z,TRYRAND
   call FXPR      ; the seed to slot 0
   push hl        ; source cursor
@@ -260,8 +257,7 @@ TRYRESUM:
 ; change.
 
 ERLINE:
-  ld a,1         ; the trap lives there
-  ld (MODGO),a
+  call SETGO     ; transfer selected
   call SPACES
   cp '0'         ; a digit?
   jp c,SYNERR
@@ -279,10 +275,8 @@ ERLINE:
 TRYPOKE:
   call FXPR      ; the address
   push hl
-  ld a,1         ; errors use transfer
-  ld (MODGO),a
-  ld a,64+8      ; the conversions
-  call XPSELECT
+  call SETGO     ; transfer selected
+  call SELCV     ; the conversions
   xor a          ; slot 0
   call XPSLOT    ; DE = its payload
   push de

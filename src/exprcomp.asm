@@ -4,6 +4,13 @@
 ; General typed/string expressions stay
 ; pending their historical checkpoints.
 
+; Select the 16-bit conversions and the
+; floor, as XPSELECT does.
+
+SELCV:
+  ld a,64+8      ; conversions, floor
+  jr XPSELECT
+
 ; A=required math flags. Inventory in
 ; pass1; later scans must already have
 ; every requested dependency. Main regs
@@ -90,9 +97,7 @@ XPSTART:
   ld a,4         ; common expression
                  ; group
   call XPSELECT
-  ld a,1
-  ld (MODGO),a   ; deferred
-                 ; syntax/errors
+  call SETGO     ; transfer selected
 
 ; A DEF body keeps the caller's slots.
 
@@ -330,8 +335,7 @@ XPANAME:
   cp 1           ; integer scalar
   jr nz,XPANUM
   push hl        ; source cursor
-  ld a,64+8      ; integer to f32
-  call XPSELECT
+  call SELCV     ; the conversions
   pop hl
   ld a,1         ; integer kind
   jr XPACELL
@@ -449,8 +453,7 @@ XPAERX:
   push de        ; the entry
   inc hl         ; past the token
   call XPATAIL
-  ld a,1         ; the transfer module
-  ld (MODGO),a
+  call SETGO     ; transfer selected
   call XPDVAL    ; the top slot
   call LDDEW     ; LD DE,slot
   ld a,$CD       ; CALL the entry
@@ -1084,8 +1087,7 @@ XPAINT:
 
 EXPRINT:
   push hl        ; source tail
-  ld a,64+8      ; f32 to integer
-  call XPSELECT
+  call SELCV     ; the conversions
   ld de,(SRCCELL)
   call LDHLW     ; LD HL,result slot
   ld de,(XPTARGET)

@@ -41,6 +41,10 @@ XPLOOP:
   jp z,XPSYNT
   cp ','         ; list boundary
   jp z,XPSYNT
+  cp $A3         ; TAB( outside PRINT
+  jp z,XPSYNT
+  cp $A6         ; SPC( outside PRINT
+  jp z,XPSYNT
   call ISUNFN    ; a unary function?
   jp c,XPFUNC
   cp $C2         ; PEEK

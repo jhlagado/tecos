@@ -173,8 +173,7 @@ STEND:
   jp nz,SLICE
 
 STENDS:
-  call SPACES
-  call ENDST     ; END ends a statement
+  call SPENDST   ; statement end?
   jp nz,SYNERR
 
 ; END transfers directly to runtime
@@ -284,8 +283,7 @@ SEMICOL:
   inc hl         ; consume the separator
 
 SEMIAFT:
-  call SPACES
-  call ENDST     ; no final newline
+  call SPENDST   ; statement end?
   jp nz,PRINT
   jr NEXTSTMT
 
@@ -311,7 +309,11 @@ NEXTSTMT:
   jp STATEMEN
 
 ; Z when A ends a statement: the line's
-; end, a colon or ELSE.
+; end, a colon or ELSE. SPENDST skips
+; spaces first.
+
+SPENDST:
+  call SPACES
 
 ENDST:
   or a

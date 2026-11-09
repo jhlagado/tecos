@@ -26,8 +26,7 @@ TRYDEF:
   jp nz,SYNERR
   inc hl         ; past FN
   call SPACES
-  call NAMEKEY   ; the function's name
-  jp c,SYNERR
+  call NAMEKS    ; a name or SYNTAX
   cp 2           ; numeric only
   jp nc,SYNERR
   ld (FNKEY),de  ; its key, to find
@@ -40,8 +39,7 @@ TRYDEF:
   jp nz,SYNERR
   inc hl         ; past the bracket
   call SPACES
-  call NAMEKEY   ; the parameter
-  jp c,SYNERR
+  call NAMEKS    ; a name or SYNTAX
   cp 2           ; a string is
   jp z,TYPERR    ; TYPE MISMATCH
   or a           ; an f32 scalar

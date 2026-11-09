@@ -20,7 +20,7 @@
     "SCAN",
     "PRINT",
     "COMMA",
-    "ENDST",
+    "SPENDST",
     "SPRUN",
     "XPEMPNX"
   ],
@@ -41,7 +41,8 @@
     "CALLREL",
     "EMITRT",
     "EMITHB",
-    "BDOSFF"
+    "BDOSFF",
+    "SETGO"
   ],
   "src/files.asm": [
     "MAKETEMP",
@@ -59,7 +60,6 @@
     "ERROR",
     "FINISH",
     "REPORTMP",
-    "TIMEERR",
     "SYNERR",
     "CERROR",
     "PRDEC"
@@ -141,7 +141,8 @@
   "src/names.asm": [
     "NAMEKEY",
     "NAMECHR",
-    "ISNCHAR"
+    "ISNCHAR",
+    "NAMEKS"
   ],
   "test/programs/namrun.asm": [
     "MAIN"
@@ -321,7 +322,6 @@
     "NGENLIT",
     "NGENVAL",
     "NCOPYVAL",
-    "NISST",
     "NGENHED"
   ],
   "src/runtime/f32/f32una.asm": [
@@ -393,7 +393,8 @@
     "XPAERR",
     "XPDVAL",
     "XPPAIR",
-    "XSAVE"
+    "XSAVE",
+    "SELCV"
   ],
   "src/runtime/f32/floorent.asm": [
     "F32FLO"

@@ -30,8 +30,7 @@ TRYGSUB:
   ld (MODCTRL),a
 
 XFER:
-  ld a,1         ; faults use transfer
-  ld (MODGO),a   ; select error helper
+  call SETGO     ; transfer selected
   push hl        ; original source tail
   call GETDEST   ; absolute target in DE
   jr GENXFER
@@ -45,8 +44,7 @@ XFER:
 TRYGO:
   xor a          ; no continuation frame
   ld (GSFLAG),a  ; GOTO/GOSUB mode
-  ld a,1
-  ld (MODGO),a   ; select error helper
+  call SETGO     ; transfer selected
   push hl        ; balance common path
   call SPACES
   cp $A4         ; historical TO token
@@ -160,8 +158,7 @@ TRYRET:
 
   ld (MODCTRL),a
   ld (MODGO),a   ; select error helper
-  call SPACES
-  call ENDST     ; statement end?
+  call SPENDST   ; statement end?
   jp nz,SYNERR   ; text after RETURN
 
 RETGOOD:

@@ -20,14 +20,6 @@ VCELL:
   ld a,(hl)      ; source boundary byte
   cp '('         ; arrays still pending
   jp z,SLICE
-  ld a,e         ; first canonical char
-  cp 'T'         ; TI$ is excluded timer
-  jr nz,VKEYOK
-  ld a,d         ; second canonical char
-  cp 'I'
-  jp z,TIMEERR
-
-VKEYOK:
   push hl        ; keep source boundary
 
 ; canonical name bytes

@@ -222,8 +222,7 @@ XPSFPEK:
   ld a,1         ; one argument
   call XPSFARG
   jp nz,TYPERR
-  ld a,64+8      ; the conversions
-  call XPSELECT
+  call SELCV     ; the conversions
   ld a,(XPSFS)
   call XPSLOT    ; DE = the address
   push de
@@ -396,8 +395,7 @@ XPARGCV:
   call XPTYGET
   or a           ; numeric?
   jr nz,XPACVS
-  ld a,64+8      ; byte conversions
-  call XPSELECT
+  call SELCV     ; the conversions
   pop af
   call XPBYTE    ; to a checked byte
   jr XPACVOK

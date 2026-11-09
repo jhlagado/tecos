@@ -17,8 +17,7 @@
 TRYDIM:
   call SPACES
   ld (ARSTART),hl
-  call NAMEKEY   ; array name
-  jp c,SYNERR
+  call NAMEKS    ; a name or SYNTAX
   ld b,a         ; its kind
   ld a,(hl)
   cp '('         ; an array?
@@ -205,8 +204,7 @@ XPSUBCV:
   ld (MODARR),a
   ld (MODCTRL),a
   ld (MODGO),a
-  ld a,64+8      ; the conversions
-  call XPSELECT
+  call SELCV     ; the conversions
   pop af
   call XPSLOT    ; DE = its payload
   call LDHLW     ; LD HL,slot
@@ -250,8 +248,7 @@ XPARTY:
   ld (MODARR),a
   ld (MODCTRL),a
   ld (MODGO),a   ; errors use transfer
-  ld a,64+8      ; conversions, floor
-  call XPSELECT
+  call SELCV     ; the conversions
   ld a,(XPARN)   ; subscripts
   ld b,a
   ld a,(XPDEPTH)

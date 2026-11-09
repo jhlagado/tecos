@@ -11,8 +11,8 @@
 ; at 0103h. The target is the console
 ; START after the application, known in
 ; pass2 from pass1's layout. DEFINT and
-; the like start again. Changes AF, B
-; and HL.
+; the like start again. Changes AF, B,
+; DE and HL.
 
 STARTJP:
   ld hl,0        ; no DATA yet
@@ -54,8 +54,7 @@ RUNTIME:
   ld a,(MODCTRL)
   or b           ; any transfer user
   jr z,RTCON
-  ld a,1         ; transfer is needed
-  ld (MODGO),a
+  call SETGO     ; transfer selected
 
 RTCON:
   ld hl,(POS)    ; console offset 3
@@ -339,6 +338,14 @@ MAGOUT:
   call WORDOUT   ; dynamic stack minimum
   ld de,RTSTART
   jp RTWORD      ; startup identity word
+
+; Select the transfer module, which
+; holds the error raise. A changes.
+
+SETGO:
+  ld a,1
+  ld (MODGO),a
+  ret
 
 ; Call BDOS with C and DE and return Z
 ; when it gave FFh, its failure. Main

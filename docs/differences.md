@@ -141,8 +141,11 @@ does.
   semicolon is implied after `TAB(` and `SPC(`. `POS` ignores its
   argument.
 - `FRE(x)` is the number of bytes free between the arrays and the
-  strings, from 0 to 65535. It does not collect strings first, so it can
-  read low until the next collection.
+  strings, from 0 to 65535. Each array also takes a header of two bytes
+  and two for each subscript. `FRE` does not collect strings first, so it
+  can read low until the next collection.
+- `TI`, `TI$` and `ST` are ordinary variables, as in Level II: the
+  reference's clock and status variables are Commodore features.
 - `STOP` ends the program as `END` does. There is no `CONT`, so it does
   not print `BREAK IN n`.
 - `USR` is not implemented: each machine wires it differently.

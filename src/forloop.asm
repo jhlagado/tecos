@@ -14,8 +14,7 @@
 ; registers change.
 
 TRYFOR:
-  call NAMEKEY   ; control variable
-  jp c,SYNERR
+  call NAMEKS    ; a name or SYNTAX
   ld (TARGTYPE),a
   ld a,(hl)
   cp '('         ; array element
@@ -24,8 +23,6 @@ TRYFOR:
   ld (FORKIND),a
   cp 2           ; string variable
   jp z,TYPERR
-  call NISST     ; read-only ST
-  jp z,SYNERR
   ld a,(hl)
   cp $B2         ; tokenized equals
   jp nz,SYNERR
@@ -101,13 +98,11 @@ FORPSHE:
 
 TRYNEXT:
   call FORUSE    ; FOR and what it uses
-  call SPACES
-  call ENDST     ; a bare NEXT?
+  call SPENDST   ; statement end?
   jr z,NXBARE
 
 NXLOOP:
-  call NAMEKEY   ; listed variable
-  jp c,SYNERR
+  call NAMEKS    ; a name or SYNTAX
   ld b,a         ; its kind
   ld a,(hl)
   cp '('         ; array element

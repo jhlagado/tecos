@@ -3,7 +3,7 @@
 ; bound through the checked byte writer.
 
 ; HL=end of optional display prefix.
-; Bind selected math groups and5D zero
+; Bind selected math groups and 5D zero
 ; slots. Main regs/flags scratch. Calls
 ; never execute resident arithmetic.
 

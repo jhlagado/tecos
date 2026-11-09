@@ -215,8 +215,7 @@ TRYON:
   call FXPR      ; selector to slot 0
   push hl        ; tail after selector
   push de        ; slot payload
-  ld a,64+8      ; conversions and floor
-  call XPSELECT
+  call SELCV     ; the conversions
   pop de
   call LDHLW     ; LD HL,slot
 

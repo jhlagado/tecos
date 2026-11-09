@@ -77,7 +77,7 @@ function runCase({id,source,name='HELLO.BAS',argument='HELLO',output='HELLO.COM'
  if(fillDisk)v.write('FULL.DAT',new Uint8Array(v.freeBytes()).fill(0xcc));if(fillDirectory){for(let i=0;v.scan().length<v.entries;i++)v.write('F'+String(i).padStart(7,'0')+'.DAT',new Uint8Array());}
  const sourceFileSha256=sha(v.read(name));const before=new Map(v.list().map(f=>[f.name,sha(v.read(f.name))]));const m=h.boot(image),calls=h.trace(m),state=observe(m,{end:build.addresses.imageEnd,stackBase:build.addresses.stackBase,stackTop:build.addresses.stackTop,fault,loadedBytes:compiler.length,normalizationPhase:build.addresses.normalizationPhase,residentArithmetic:build.arithmeticAddresses?.core?{start:build.arithmeticAddresses.core,end:build.arithmeticAddresses.metadata,immutableEnd:build.arithmeticAddresses.end}:undefined,expressionCallbacks:build.arithmeticAddresses?[build.arithmeticAddresses.atomCallback,build.arithmeticAddresses.reduceCallback]:[],byteCallback:build.numericAddresses?.byteCallback,clobberByteBdos:id.startsWith('numeric-'),symbols:{base:build.addresses.symbolBaseWord,end:build.addresses.symbolEndWord,limit:build.addresses.symbolLimitWord,lineEnd:build.addresses.normalizationIndexEnd}});const start=m.cycles,stdout=m.command('BAZA '+argument,{maxCycles});requireMemory(state,m);const after=h.volume(image,drive),own=calls.filter(c=>c.returnAddress>=0x100&&c.returnAddress<build.addresses.imageEnd);
  const row={id,corpusCaseId,runtimeNumericMutations,source,argument,profile,sourceFileSha256,sourceFileHex:corpusCaseId?Buffer.from(v.read(name)).toString('hex'):undefined,tpaCeiling:m.read(6)|(m.read(7)<<8),compiler:state,compilerCalls:own,compilerCycles:m.cycles-start,compilerCycleAllowance:maxCycles,compilerStdout:stdout};
- if(allowUnimplemented&&state.exitCode===1&&/^BZ2 slice: construct not yet implemented\r\n/.test(state.programOutput)){assert.equal(after.find(output),undefined);row.outputAbsent=true;row.blockedUnimplemented=true;rows.push(row);return row;}
+ if(allowUnimplemented&&state.exitCode===1&&/^Not implemented\r\n/.test(state.programOutput)){assert.equal(after.find(output),undefined);row.outputAbsent=true;row.blockedUnimplemented=true;rows.push(row);return row;}
  if(failure){assert.match(state.programOutput,new RegExp(failure));assert.equal(state.exitCode,1);if(!before.has(output))assert.equal(after.find(output),undefined);else assert.equal(sha(after.read(output)),before.get(output));row.outputAbsent=!after.find(output);if(fault){assert.equal(state.faultInjected,true);if(fault.insideByteCallback){assert.equal(state.faultInjectedInsideByteCallback,true);assert.equal(state.faultOriginalReturnA,0);assert.equal(state.byteCallbackAbandoned,true);}if(fault.insideExpressionCallback){assert.equal(state.faultInjectedInsideExpressionCallback,true);assert.equal(state.faultOriginalReturnA,0);assert.equal(state.expressionCallbackAbandoned,true);}}if(secondary)assert.match(state.programOutput,new RegExp(secondary));row.failureExpected=true;for(const[n,digest]of before)if(n.endsWith('.$$$'))assert.equal(sha(after.read(n)),digest,'preexisting temp preserved on failure');row.retainedTemps=after.list().filter(f=>f.name.endsWith('.$$$')&&!before.has(f.name)).map(f=>f.name);if(row.retainedTemps.length)assert.match(state.programOutput,new RegExp(row.retainedTemps[0].replace(/[.$]/g,'\\$&')));rows.push(row);return row;}
  if(requireExpressionClobber){assert.ok(state.expressionCallbackAbiChecks>0);assert.ok(state.expressionCallbackBdosClobbers>0,'real BDOS clobbers inside expression code emission');}
  assert.match(state.programOutput,/COM written\r\n/);assert.equal(state.exitCode,0);const bytes=after.read(output),published=after.list().find(f=>f.name===output);assert.ok(!published.readOnly&&!published.system,'output inherits no attribute from a probed temporary');assert.equal(after.list().filter(f=>f.name.endsWith('.$$$')&&!before.has(f.name)).length,0);for(const [n,digest]of before)if(n.endsWith('.$$$'))assert.equal(sha(after.read(n)),digest,'preexisting temp preserved');
@@ -111,10 +111,10 @@ const small=run({id:'four-g8m-TPA',profile:'four-g8m',source:'10 PRINT \"SMALL T
 run({id:'existing-output',source:'10 PRINT "A"\n',extra:{'HELLO.COM':Buffer.from('PROTECT ME')},failure:'Output already exists'});
 run({id:'actual-disk-full',source:first.source,fillDisk:true,failure:'File I/O failed'});
 run({id:'actual-directory-full',source:first.source,fillDirectory:true,failure:'File I/O failed'});
-run({id:'source-read-mutation',source:first.source,fault:{function:20,skip:1,mutateSourceRead:true},failure:'Source changed between scans'});
+run({id:'source-read-mutation',source:first.source,fault:{function:20,skip:1,mutateSourceRead:true},failure:'Source changed'});
 for(const code of [0,1,127,255])run({id:'invalid-source-byte-'+code,source:'10 PRINT \"A'+String.fromCharCode(code)+'B\"\n',failure:'Invalid source byte'});
 run({id:'literal-tab',source:'10 PRINT \"A\tB\"\n',expected:'A\tB\r\n'});
-run({id:'unsupported-slice',source:'10 PRINT USR(0)\n',failure:'not yet implemented'});
+run({id:'unsupported-slice',source:'10 PRINT USR(0)\n',failure:'Not implemented'});
 run({id:'math-sin-print',source:'10 PRINT SIN(1)\n',expected:' .841471 \r\n'});
 const expressionFirst=run({id:'numeric-expr-precedence',source:'10 PRINT 1+2*3\n',expected:' 7 \r\n'});
 // BZ5: relations give -1 or 0; AND, OR and NOT work on signed 16-bit
@@ -254,16 +254,16 @@ const expressionSmall=run({id:'numeric-expr-profile-small',profile:'four-g8m',so
 run({id:'numeric-legacy123',source:'10 PRINT 123\n',expected:' 123 \r\n'});
 run({id:'line-order-descending-refused',source:'20 PRINT "B"\n10 PRINT "A"\n',failure:'Line numbers must ascend'});
 run({id:'source-line-255',source:'10 PRINT \"'+'X'.repeat(244)+'\"\n',expected:('X'.repeat(80)+'\r\n').repeat(3)+'XXXX\r\n'});
-run({id:'source-line-256',source:'10 PRINT "'+'X'.repeat(245)+'"\n',failure:'capacity exceeded'});
+run({id:'source-line-256',source:'10 PRINT "'+'X'.repeat(245)+'"\n',failure:'Capacity exceeded'});
 run({id:'real-write-status-fault',source:first.source,fault:{function:21,returnA:1},failure:'File I/O failed'});
 // Closes are pass1 source, pass2 source, then the temporary at publication.
 run({id:'real-close-status-fault',source:first.source,fault:{function:16,returnA:255,skip:2},failure:'File I/O failed'});
 run({id:'real-rename-status-fault',source:first.source,fault:{function:23,invalidateRenameSource:true},failure:'File I/O failed'});
 for(const field of ['magic','imageEnd','minimum','startup','pointer'])run({id:'bad-footer-'+field,source:first.source,expected:'',corrupt:field});
-run({id:'source-cleanup-close-failure',source:first.source,fault:{function:16,returnA:255,repeat:true},failure:'File I/O failed',secondary:'Secondary: source close failed'});
-run({id:'publish-close-failure-repeat',source:first.source,fault:{function:16,returnA:255,skip:2,repeat:true},failure:'File I/O failed',secondary:'Secondary: temporary close failed'});
-run({id:'cleanup-close-failure',source:first.source,fault:{function:16,returnA:255,skip:1,repeat:true},failure:'File I/O failed',secondary:'Secondary: temporary close failed'});
-run({id:'existing-final-close-failure',source:first.source,extra:{'HELLO.COM':Buffer.from('KEEP')},fault:{function:16,returnA:255},failure:'Output already exists',secondary:'Secondary: final close failed'});
+run({id:'source-cleanup-close-failure',source:first.source,fault:{function:16,returnA:255,repeat:true},failure:'File I/O failed',secondary:'source close failed'});
+run({id:'publish-close-failure-repeat',source:first.source,fault:{function:16,returnA:255,skip:2,repeat:true},failure:'File I/O failed',secondary:'temporary close failed'});
+run({id:'cleanup-close-failure',source:first.source,fault:{function:16,returnA:255,skip:1,repeat:true},failure:'File I/O failed',secondary:'temporary close failed'});
+run({id:'existing-final-close-failure',source:first.source,extra:{'HELLO.COM':Buffer.from('KEEP')},fault:{function:16,returnA:255},failure:'Output already exists',secondary:'final close failed'});
 run({id:'loaded-RAM-substitution',source:first.source,expected:'HELLO FROM BAZA\r\n',mutateLoaded:true});
 // Source is compiled as written (BZ-22): line numbers must ascend, and a
 // replaced, deleted or reordered line is a compile error, not an edit.
@@ -375,7 +375,7 @@ run({id:'fn-undefined',source:'10 PRINT FN Q(1)\n20 DEF FN Q(X)=X\n',expected:"?
 run({id:'fn-recursive',source:'10 DEF FN R(X)=FN R(X)\n20 PRINT FN R(1)\n',expected:'?OUT OF MEMORY ERROR IN 20\r\n',runtimeError:true});
 run({id:'fn-string-arg',source:'10 DEF FN F(X)=X\n20 PRINT FN F("A")\n',compileError:'?TYPE MISMATCH ERROR IN 20'});
 run({id:'fn-syntax',source:'10 DEF FN F(X%)=X\n',compileError:'?SYNTAX ERROR IN 10'});
-run({id:'fn-allocating-body',source:'10 DEF FN F(X)=LEN(A$+"B")\n',failure:'construct not yet implemented'});
+run({id:'fn-allocating-body',source:'10 DEF FN F(X)=LEN(A$+"B")\n',failure:'Not implemented'});
 run({id:'fn-string-in-body',source:'10 A$="AB":DEF FN L(X)=LEN(A$)+X\n20 PRINT FN L(1)\n',expected:' 3 \r\n'});
 run({id:'string-empty-after-alloc-get',source:'10 A$=CHR$(65):GET B$:PRINT LEN(B$)\n',expected:' 0 \r\n'});
 run({id:'input-empty-quoted-after-alloc',source:'10 A$=CHR$(65):INPUT B$:PRINT LEN(B$)\n',input:'""\r',expected:'? ""\r\n 0 \r\n'});
@@ -442,7 +442,7 @@ run({id:'l2-else-rem',source:'10 IF 0 THEN PRINT "A":REM ELSE PRINT "B"\n20 PRIN
 run({id:'l2-else-end',source:'10 IF 1 THEN END ELSE PRINT "B"\n20 PRINT "C"\n',expected:''});
 run({id:'l2-else-empty',source:'10 IF 0 THEN PRINT 1 ELSE\n20 IF 1 THEN PRINT 1 ELSE\n',expected:' 1 \r\n'});
 run({id:'l2-else-next',source:'10 FOR I=1 TO 3:IF I=2 THEN PRINT "T"; ELSE PRINT I;:NEXT\n20 PRINT\n',expected:' 1 T\r\n'});
-run({id:'l2-else-nest-bound',source:'10 IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN PRINT 1 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2\n',failure:'capacity exceeded'});
+run({id:'l2-else-nest-bound',source:'10 IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN IF 1 THEN PRINT 1 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2 ELSE PRINT 2\n',failure:'Capacity exceeded'});
 run({id:'l2-cls',source:'10 PRINT "ABCDEFGHIJ";:CLS:PRINT "X","Y"\n',expected:'ABCDEFGHIJ\x1b[2J\x1b[HX'+' '.repeat(15)+'Y\r\n'});
 run({id:'l2-inkey-none',source:'10 A$=INKEY$:PRINT LEN(A$)\n',expected:' 0 \r\n'});
 run({id:'l2-inkey-key',source:'10 A$=INKEY$:IF A$="" THEN 10\n20 PRINT A$;ASC(A$)\n',input:'K',expected:'K 75 \r\n'});
@@ -509,7 +509,7 @@ run({id:'v2-pos',source:'10 PRINT "ABC";POS(0)\n',expected:'ABC 3 \r\n'});
 run({id:'v2-pos-string',source:'10 PRINT POS("X")\n',expected:' 0 \r\n'});
 run({id:'v2-fre',source:'10 F=FRE(0):A$=STRING$(100,"X"):G=FRE(0)\n20 PRINT F-G;F>1000\n',expected:' 100 -1 \r\n'});
 run({id:'v2-stop',source:'10 PRINT "A":STOP\n20 PRINT "B"\n',expected:'A\r\n'});
-run({id:'v2-usr',source:'10 PRINT USR(0)\n',compileError:'BZ2 slice: construct not yet implemented'});
+run({id:'v2-usr',source:'10 PRINT USR(0)\n',compileError:'Not implemented'});
 run({id:'l2-onerror-large-line',source:'10 ON ERROR GOTO 50000\n40000 X=1/0\n50000 PRINT ERL\n',expected:' 40000 \r\n'});
 run({id:'l2-err-before',source:'10 PRINT ERR;ERL\n',expected:' 0  0 \r\n'});
 run({id:'l2-onerror-missing',source:'10 ON ERROR GOTO 50\n',compileError:"?UNDEF'D STATEMENT ERROR IN 10"});
@@ -591,7 +591,7 @@ run({id:'control-token-quoted',source:'10 PRINT"GOTO REM DATA ? end":END\n',expe
 run({id:'control-token-rem-raw',source:'10 REMlowerCase:PRINT"BAD"\n20 ?"SAFE"\n',expected:'SAFE\r\n',selectedRuntime:POSTFIX.console});
 run({id:'control-token-open-quote',source:'10 PRINT"REM:GOTO?\n',expected:'REM:GOTO?\r\n'});
 run({id:'control-token-data-raw',source:'10 DATA PRINT,REM:PRINT"OK"\n20 READ A$,B$:PRINT A$;B$\n',expected:'OK\r\nPRINTREM\r\n'});
-run({id:'control-token-identifier-refusal',source:'10 XPRINT"BAD"\n',failure:'construct not yet implemented'});
+run({id:'control-token-identifier-refusal',source:'10 XPRINT"BAD"\n',failure:'Not implemented'});
 run({id:'control-gosub-unbalanced',source:'10 GOSUB20\n20 END\n',expected:''});
 run({id:'control-context-statements',source:'10 PRINT"A";"B";:PRINT"C":GOTO30\n20 PRINT"BAD"\n30 END\n',expected:'ABC\r\n',expectedContexts:[{line:10,statement:0},{line:10,statement:1},{line:10,statement:2},{line:30,statement:0}]});
 run({id:'control-context-rem-alias',source:'10 GOTO20\n20 REM raw\n30 PRINT"OK":END\n',expected:'OK\r\n',expectedContexts:[{line:10,statement:0},{line:30,statement:0},{line:30,statement:1}]});
@@ -605,7 +605,7 @@ run({id:'control-return-empty',source:'63999 RETURN\n',expected:'?RETURN WITHOUT
 run({id:'control-return-syntax-first',source:'10 RETURN )\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'control-return-unreached',source:'10 END:RETURN\n',expected:''});
 run({id:'control-gosub-quoted-tail',source:'10 GOSUB100"x:y":PRINT"DONE":END\n100 RETURN\n',expected:'DONE\r\n'});
-run({id:'control-gosub-raw-rem-tail',source:'10 GOSUB100REM:PRINT"BAD"\n100 RETURN\n',failure:'construct not yet implemented'});
+run({id:'control-gosub-raw-rem-tail',source:'10 GOSUB100REM:PRINT"BAD"\n100 RETURN\n',failure:'Not implemented'});
 run({id:'control-gosub-recursive-OOM',source:'10 GOSUB10:END\n',expected:'?OUT OF MEMORY ERROR IN 10\r\n',runtimeError:true,controlExhaustion:true});
 // Native startup at exact free-control boundaries in the smaller TPA.
 // The prefix/body widths here are measured fixed templates, not source padding.
@@ -623,7 +623,7 @@ run({id:'string-gosub-write',source:'10 GOSUB100:PRINT A$:END\n100 A$="SUB":RETU
 run({id:'string-unreached-assignment',source:'10 GOTO30\n20 A$="NEVER"\n30 PRINT A$\n',expected:'\r\n',expectedSymbols:1,expectedVariables:{'A$':''}});
 run({id:'string-read-before-write',source:'10 PRINT A$\n20 A$="LATE"\n30 PRINT A$\n',expected:'\r\nLATE\r\n',expectedSymbols:1,expectedVariables:{'A$':'LATE'}});
 run({id:'string-ordinary-ST-suffix',source:'10 STUFF$="ORDINARY":PRINT ST$\n',expected:'ORDINARY\r\n',expectedSymbols:1,expectedVariables:{'ST$':'ORDINARY'}});
-for(const name of ['TI$','TIMER$'])run({id:'string-unsupported-timer-'+name,source:'10 '+name+'="123456"\n',failure:'UNSUPPORTED PLATFORM FEATURE'});
+for(const name of ['TI$','TIMER$'])run({id:'string-ordinary-timer-'+name,source:'10 '+name+'="123456":PRINT TI$\n',expected:'123456\r\n'});
 run({id:'string-source-whitespace',source:'10 A \tB $ = "SPACES":PRINT AB$\n',expected:'SPACES\r\n',expectedSymbols:1,expectedVariables:{'AB$':'SPACES'}});
 run({id:'string-unclosed-literal',source:'10 A$="OPEN\n20 PRINT A$\n',expected:'OPEN\r\n',expectedSymbols:1,expectedVariables:{'A$':'OPEN'}});
 run({id:'string-reverse-name-order',source:'10 Z$="Z":A$="A":Y$=Z$:B$=A$:PRINT Z$;A$;Y$;B$\n',expected:'ZAZA\r\n',expectedSymbols:4,expectedVariables:{'A$':'A','B$':'A','Y$':'Z','Z$':'Z'}});
@@ -632,7 +632,7 @@ const scalarNames=Array.from({length:256},(_,i)=>String.fromCharCode(65+Math.flo
 run({id:'string-255-byte-assignment',source:'10 A$="'+'X'.repeat(247)+'"\n20 PRINT A$\n',expected:('X'.repeat(80)+'\r\n').repeat(3)+'X'.repeat(7)+'\r\n',expectedSymbols:1,expectedVariables:{'A$':'X'.repeat(247)}});
 const strProfileSource='10 A$="PROFILE":PRINT A$\n',strLarge=run({id:'string-profile-starter',source:strProfileSource,expected:'PROFILE\r\n',expectedSymbols:1,expectedVariables:{'A$':'PROFILE'}}),strSmall=run({id:'string-profile-small',profile:'four-g8m',source:strProfileSource,expected:'PROFILE\r\n',expectedSymbols:1,expectedVariables:{'A$':'PROFILE'}});if(strLarge&&strSmall)assert.equal(strLarge.generatedSha256,strSmall.generatedSha256,'string binding independent of TPA/card profile');
 run({id:'string-TI-array',source:'10 TI$(0)="X":PRINT TI$(0)\n',expected:'X\r\n'});
-run({id:'string-pending-TI-integer',source:'10 TI%=1\n',failure:'UNSUPPORTED PLATFORM FEATURE'});
+run({id:'string-ordinary-TI-integer',source:'10 TI%=1:PRINT TI%\n',expected:' 1 \r\n'});
 const combinedSource=Array.from({length:2048},(_,i)=>`${i+1} ${i<256?scalarNames[i]+'="V"':'END'}`).join('\n')+'\n';run({id:'capacity-2048-lines-256-scalars',profile:'four-g8m',maxCycles:1000000000,source:combinedSource,expected:'',expectedSymbols:256,expectedVariables:Object.fromEntries(scalarNames.map(n=>[n,'V']))});
 for(const c of JSON.parse(readFileSync(new URL('../test/deferred-syntax-cases.json',import.meta.url))))run(c);
 
@@ -655,8 +655,9 @@ run({id:'numeric-overflow-before-type',source:'10 A$=1E999\n',compileError:'?OVE
 run({id:'numeric-overflow-unreached',source:'10 GOTO30\n20 PRINT 1E999\n30 PRINT"OK"\n',compileError:'?OVERFLOW ERROR IN 20'});
 run({id:'numeric-control',source:'10 GOSUB100:PRINT A:END\n100 A=2:RETURN\n',expected:' 2 \r\n',expectedNumericBits:{A:0x40000000}});
 run({id:'numeric-ST-default',source:'10 PRINT ST:PRINT ST$\n',expected:' 0 \r\n\r\n',expectedNumericBits:{ST:0},expectedVariables:{'ST$':''}});
-run({id:'numeric-ST-readonly',source:'10 STUFF=1E999\n',compileError:'?SYNTAX ERROR IN 10'});
-run({id:'numeric-timer-refusal',source:'10 PRINT TI\n',failure:'UNSUPPORTED PLATFORM FEATURE'});
+run({id:'numeric-ST-ordinary',source:'10 STUFF=1E999\n',compileError:'?OVERFLOW ERROR IN 10'});
+run({id:'numeric-ST-variable',source:'10 ST=2:FOR ST=1 TO 2:NEXT:PRINT ST\n',expected:' 3 \r\n'});
+run({id:'numeric-ordinary-TI',source:'10 TI=5:PRINT TI\n',expected:' 5 \r\n'});
 
 run({id:'numeric-typed-self-copy',source:'10 AB=2:AB$="S":CD=AB:CD$=AB$:AB=AB:AB$=AB$:PRINT CD$;CD\n',expected:'S 2 \r\n',expectedNumericBits:{AB:0x40000000,CD:0x40000000},expectedVariables:{'AB$':'S','CD$':'S'}});
 run({id:'numeric-name-type-string-source',source:'10 A$="S":B=A$\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
