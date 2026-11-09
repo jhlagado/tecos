@@ -564,6 +564,7 @@
   "EditorStatusSaveConflict": "STASAVCO",
   "EditorStatusSaveCreate": "STASAVCR",
   "EditorStatusSaveFailedText": "STASAVFA",
+  "EditorStatusSaveReadOnly": "STASAVRD",
   "EditorStatusSaveRename": "STASAVRE",
   "EditorStatusSaveRollback": "STASAVRO",
   "EditorStatusSaveWrite": "STASAVWR",

@@ -825,6 +825,10 @@ STASAVRE  EQU   $14
 
 STASAVRO  EQU   $15
 
+; EditorStatusSaveReadOnly
+
+STASAVRD  EQU   $16
+
 ; EditorErrorCommand
 
 ERRCOM    EQU   1

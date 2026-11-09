@@ -1,5 +1,6 @@
-; Recoverable save using NAME.$$$
-; and NAME.BAK.
+; Save through NAME.$$$. The old file
+; is NAME.BAK until the new one is in
+; place; a good save deletes NAME.BAK.
 
 ; EditorSaveCodeStart
 
@@ -24,12 +25,16 @@ SAVE:
   jr SAVCON
 
 ; Save read-only check (SAVROCHK).
-; Refuse before creating files.
+; Open copied the entry's type bytes
+; into TRAFCB. Bit 7 of the first marks
+; a read-only file. Refuse it with its
+; own status before creating any file.
 
 SAVROCHK:
   ld a,(TRAFCB+9)
   rlca
-  jr c,SAVCON
+  ld a,STASAVRD
+  jp c,SAVEFAIL
 
 SAVWORK:
   call SAVSETTE
@@ -99,8 +104,13 @@ SAVINSTE:
   call SAVSETBA
   ld c,19
   call TRACAL
-  inc a
-  jr z,SAVRENFA
+
+; The new file is installed, so the
+; save has succeeded. Delete returns
+; FFh only when no NAME.BAK matched.
+; Disk and read-only errors end the
+; program in the BDOS instead. Never
+; roll back the installed file here.
 
 ; EditorSaveSuccess
 
@@ -252,6 +262,10 @@ SAVRECRE:
   add hl,de
   ld (SCRATCHA),hl
   ld hl,(SCRATCHB)
+
+; Both values are offsets below LENGTH,
+; so the add left carry clear.
+
   sbc hl,de
   ld (SCRATCHB),hl
   jr SAVRECLO

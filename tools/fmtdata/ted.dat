@@ -60,7 +60,7 @@
       "path": "ted/src/memory.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "d6157a6b68c70ab57eae15893e99544254f87a16cc3e7d96e8b2615fa52a3ec5"
+      "sha256": "af2b016483a9538d3eaecddc6652ef242d0b561da2056600c6fb8470299bfe06"
     },
     {
       "path": "ted/src/navigate.asm",
@@ -102,7 +102,7 @@
       "path": "ted/src/save.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "349aa7cede82da7eacbcf1312adbb6838755d694deb67d0a319fcaced882aadd"
+      "sha256": "76d6d7da0dde36e9062650cc547dd8de036562464288256b94c9e2c44de1da42"
     },
     {
       "path": "ted/src/screen.asm",
@@ -2745,34 +2745,41 @@
     {
       "path": "ted/src/memory.asm",
       "line": 830,
+      "text": "STASAVRD  EQU   $16",
+      "sha256": "9020ea3aa81066288f4618fbf91f70f91e9d154f9aef206ccd21aadb9298373e",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/memory.asm",
+      "line": 834,
       "text": "ERRCOM    EQU   1",
       "sha256": "48e79568d2bfe1f0426f23b22e310a20d2af85634e5bf5521f98875bad17ed1c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/memory.asm",
-      "line": 834,
+      "line": 838,
       "text": "ERRNOTFO  EQU   2",
       "sha256": "a4e3f0ca0645a261779ee370ae11f42951558918c47b3ebfa804af3ccdbb526b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/memory.asm",
-      "line": 838,
+      "line": 842,
       "text": "ERRTEX    EQU   3",
       "sha256": "5e61e56e12da7de2797708b279197bba96276303bc09a38fabc23654e1dd2d9c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/memory.asm",
-      "line": 842,
+      "line": 846,
       "text": "ERRCAP    EQU   4",
       "sha256": "c7726a6d4d0eb38c773a4d93d63eb45cab07835a5003f08175f6bbd85380b59e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/memory.asm",
-      "line": 846,
+      "line": 850,
       "text": "ERRSTO    EQU   5",
       "sha256": "027988576b0f07a324f8546d118ea70716a999f562777d903b7afb560fbc28ae",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -2926,17 +2933,10 @@
     },
     {
       "path": "ted/src/save.asm",
-      "line": 8,
+      "line": 9,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX",
       "sha256": "7c81819425575362fd2415ad831aaa8cb625ac738ca4df8349c7b835572767e2",
       "reason": "exact approved KD249 SAVE machine annotation"
-    },
-    {
-      "path": "ted/src/save.asm",
-      "line": 172,
-      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
-      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
-      "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/save.asm",
@@ -2947,49 +2947,56 @@
     },
     {
       "path": "ted/src/save.asm",
-      "line": 259,
+      "line": 192,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/save.asm",
-      "line": 270,
+      "line": 273,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/save.asm",
-      "line": 311,
+      "line": 284,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
+      "reason": "exact original machine annotation"
+    },
+    {
+      "path": "ted/src/save.asm",
+      "line": 325,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/save.asm",
-      "line": 319,
+      "line": 333,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/save.asm",
-      "line": 328,
+      "line": 342,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/save.asm",
-      "line": 336,
+      "line": 350,
       "text": ";@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "85cc2bf634a3b946a98d1437017c90811ede8c5605abf27fa5570a44407efeab",
       "reason": "exact original machine annotation"
     },
     {
       "path": "ted/src/save.asm",
-      "line": 344,
+      "line": 358,
       "text": ";@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "79e7f1069d4434b5190a881a70d86045dffc1a595494cb0a42b4c41b466c3050",
       "reason": "exact original machine annotation"
@@ -4167,18 +4174,10 @@
     },
     {
       "path": "ted/src/save.asm",
-      "line": 8,
+      "line": 9,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX",
       "sha256": "7c81819425575362fd2415ad831aaa8cb625ac738ca4df8349c7b835572767e2",
       "reason": "exact approved KD249 SAVE machine annotation",
-      "rule": "width"
-    },
-    {
-      "path": "ted/src/save.asm",
-      "line": 172,
-      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
-      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
-      "reason": "exact original machine annotation",
       "rule": "width"
     },
     {
@@ -4191,7 +4190,7 @@
     },
     {
       "path": "ted/src/save.asm",
-      "line": 259,
+      "line": 192,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4199,7 +4198,7 @@
     },
     {
       "path": "ted/src/save.asm",
-      "line": 270,
+      "line": 273,
       "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
       "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
       "reason": "exact original machine annotation",
@@ -4207,7 +4206,15 @@
     },
     {
       "path": "ted/src/save.asm",
-      "line": 311,
+      "line": 284,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
+      "reason": "exact original machine annotation",
+      "rule": "width"
+    },
+    {
+      "path": "ted/src/save.asm",
+      "line": 325,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation",
@@ -4215,7 +4222,7 @@
     },
     {
       "path": "ted/src/save.asm",
-      "line": 319,
+      "line": 333,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation",
@@ -4223,7 +4230,7 @@
     },
     {
       "path": "ted/src/save.asm",
-      "line": 328,
+      "line": 342,
       "text": ";@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "68d7e3ad2f51249da09b248ffebcc3aff113fce04ae4cbe70e153021295d39fb",
       "reason": "exact original machine annotation",
@@ -4231,7 +4238,7 @@
     },
     {
       "path": "ted/src/save.asm",
-      "line": 336,
+      "line": 350,
       "text": ";@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "85cc2bf634a3b946a98d1437017c90811ede8c5605abf27fa5570a44407efeab",
       "reason": "exact original machine annotation",
@@ -4239,7 +4246,7 @@
     },
     {
       "path": "ted/src/save.asm",
-      "line": 344,
+      "line": 358,
       "text": ";@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL",
       "sha256": "79e7f1069d4434b5190a881a70d86045dffc1a595494cb0a42b4c41b466c3050",
       "reason": "exact original machine annotation",

@@ -1,13 +1,21 @@
 # Compact source validation
 
-The current branch also contains an unqualified SAVE repair candidate at
-`6241276`. Its modern source is the exact reviewed projection; the selected
-legacy fixture and ledger are predetermined reference data. The expected
-TED image is11925 bytes/SHA256 `6f0e259b2674fe6092e2ef93c073d94f0e61c8b2089859a990b378247db2aa1f`.
-No new native image or full repair qualification is claimed. The static passes
-below predate that functional patch; its refreshed formatter bindings still
-need their own reviewed check. Existing build/dist outputs are not adopted
-repair artifacts. Main and downstream firmware pins remain unchanged.
+## Current SAVE source and images
+
+The SAVE repair is unqualified. Three source states matter:
+
+| Source | TED.COM (11925 bytes) | Meaning |
+| --- | --- | --- |
+| `6241276` | `6f0e259b2674fe6092e2ef93c073d94f0e61c8b2089859a990b378247db2aa1f` | KD-249 SAVE repair. Historical baseline only. |
+| `216eed0` | `ab02170cce73e2706b6bd37ebf77c9289cb41b8bc10f68c8e10eb4f1ae0a900c` | Adds the read-only refusal. Superseded. |
+| current | `75fd6c64d8e07f6733f3ecd94d2dcaf19f6080fa8ef8c20b37e2fa54fcbc269a` | Read-only status `16h` and no rollback after install |
+
+The last two images are development builds from the committed TAS, assembled
+outside `dist/`. They are not qualified artifacts. The same toolchain
+rebuilt `6f0e…` from `6241276`. `build.json`, `dist/TED.COM`,
+`ted/test/fixtures/ted-native.json` and the `c5native` packet still name
+earlier images. `c5native` reproduces the `6241276` baseline only.
+Main and downstream firmware pins are unchanged.
 
 The source folders are `tas/src/`, `ted/src/` and `tdb/src/`. The 71 assembly
 and include files use lowercase 8.3 names. `source83.tsv` records their origins
