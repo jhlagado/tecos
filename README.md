@@ -1,8 +1,8 @@
 # Baza
 
 Baza is a native Z80 compiler for programs in Microsoft BASIC. It runs on
-TEC-OS, or a CP/M 2.2 system with the same BDOS behaviour that leaves the
-restart vectors `RST 1` to `RST 6` free, and turns a
+TEC-OS, or a CP/M 2.2 system with the same BDOS behaviour that lets the
+running program use the restart vectors `RST 1` to `RST 6`, and turns a
 numbered BASIC source file into a standalone `.COM` program that loads at
 `0100h`. The compiled program needs neither the compiler nor its library.
 
@@ -29,7 +29,7 @@ overwritten. The compiler needs two files on the current drive:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 14,080 bytes |
+| `BAZA.COM` | The compiler, 13,952 bytes |
 | `BAZA.RTL` | The runtime library the compiler copies into programs, 11,008 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as

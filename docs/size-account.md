@@ -1,8 +1,8 @@
 # Compiler size account
 
-## Current: 14,080 file bytes
+## Current: 13,952 file bytes
 
-`BAZA.COM` for the first release is 14,080 file bytes, 13,972 of code and
+`BAZA.COM` for the first release is 13,952 file bytes, 13,937 of code and
 initialised data, with an 11,008-byte runtime library `BAZA.RTL`. The 130-byte
 build receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped
 file does not hold it. The zero-filled workspace starts at `BSSBASE`, 3900h:
@@ -35,8 +35,9 @@ BZ-27). The main steps were: the compiler's state moved into the workspace;
 shared emit helpers, with byte strings inline after the call; a table-driven
 runtime layout; the keyword table as spellings alone; shared tails and
 register saves; and RST 1 to RST 6 for the six most-called routines.
-The release review then added 128 file bytes: the compiler keeps the six
-vectors it claims and puts them back on exit, a number copied between
+The release review then added a few bytes, within the same 128-byte
+records: the compiler keeps the six vectors it claims and puts them back
+on exit, a number copied between
 variables goes through the checked loader, and `INPUT` stores a number's
 parsed prefix before it asks again.
 `tools/compress-report.mjs` finds the repeats and shared tails that remain.

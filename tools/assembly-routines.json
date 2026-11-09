@@ -65,8 +65,6 @@
     "SYNERR",
     "CERROR",
     "PRDEC",
-    "RSTBUSY",
-    "EARLYERR",
     "RSTSWAP"
   ],
   "src/data.asm": [],

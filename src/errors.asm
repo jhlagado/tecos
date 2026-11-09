@@ -23,22 +23,10 @@ USAGE:
 
 NOMEM:
   ld de,MEMMSG
-
-; Print DE and stop with status one; the
-; vectors are not claimed yet.
-
-EARLYERR:
   ld c,9         ; CP/M diagnostic text
   call 5
   ld de,1        ; failure return status
-  jp FINISHX
-
-; A loaded service holds a restart
-; vector the compiler needs.
-
-RSTBUSY:
-  ld de,RSTMSG
-  jr EARLYERR
+  jp FINISHX     ; nothing claimed yet
 
 ; Protect the existing final COM; do not
 ; replace it. No arguments; select the

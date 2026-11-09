@@ -75,20 +75,10 @@ START:
 ; Claim RST 1 to RST 6: each becomes a
 ; JP to one of the six routines the code
 ; calls most, so each call is one byte.
-; A vector a service holds is refused.
-; The old contents are kept and FINISH
-; puts them back.
+; They belong to the running program, so
+; whatever they hold, even a service's
+; jump, is kept and FINISH puts it back.
 
-  ld hl,8        ; RST 1
-  ld de,8        ; vector spacing
-  ld b,6
-
-RSTSET:
-  ld a,(hl)
-  cp $C3         ; a service's JP?
-  jp z,RSTBUSY
-  add hl,de      ; the next vector
-  djnz RSTSET
   call RSTSWAP   ; claim all six
   call CMDLINE   ; tail before DMA use
   call FINALNAM  ; same drive and stem

@@ -5,8 +5,8 @@
 Baza compiles 8K Microsoft BASIC, version 2, with the TRS-80 Level II
 additions that typed-in and game programs use, into standalone CP/M `.COM`
 programs. It runs natively on TEC-OS, or on a CP/M 2.2 system with the
-same BDOS behaviour that leaves the restart vectors `RST 1` to `RST 6`
-free.
+same BDOS behaviour that lets the running program use the restart vectors
+`RST 1` to `RST 6`.
 
 ### What is in it
 
@@ -31,7 +31,7 @@ behaviour, and the README lists what is not included.
 
 | File | Bytes |
 | --- | ---: |
-| `BAZA.COM` | 14,080 |
+| `BAZA.COM` | 13,952 |
 | `BAZA.RTL` | 11,008 |
 
 The compiler occupies 17,015 bytes of memory when it runs, its zero-filled
@@ -45,8 +45,8 @@ uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
 - Lines are at most 255 bytes, names keep two significant characters, and
   `IF` statements with an `ELSE` nest eight deep on a line.
 - The compiler claims the restart vectors `RST 1` to `RST 6` while it runs
-  and puts back what they held when it stops. It refuses to start, with
-  "RST in use", if any of them already holds a jump. Compiled programs use
+  and puts back what they held when it stops, a resident service's jump
+  included: those six belong to the running program. Compiled programs use
   none.
 - `CLR` is not included (see the README for the full list).
 - Qualification is native, in the pinned TEC-OS emulator: the full native
