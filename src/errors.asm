@@ -137,8 +137,7 @@ ERRSRC:
   jr z,ERRCLOSE
   ld de,SRCFCB
   ld c,16        ; BDOS close
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
 
 ; keep primary failure
 
@@ -156,8 +155,7 @@ ERRCLOSE:
   jr z,ERRTEMP
   ld de,OUTFCB
   ld c,16        ; BDOS close
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
   jr nz,ERRTEMP  ; keep primary failure
   ld de,OUTWARN
   ld c,9         ; CP/M diagnostic text

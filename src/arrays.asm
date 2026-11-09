@@ -194,16 +194,7 @@ ARQSKIP:
 ; Return status A as XPREDUCE does.
 
 XPSUBCV:
-  push ix        ; callback ABI
-  push iy
-  exx
-  push bc        ; alternate bank
-  push de
-  push hl
-  exx
-  ex af,af'
-  push af        ; alternate AF
-  ex af,af'
+  call XSAVE     ; callback ABI
   ld a,(XPDEPTH)
   dec a          ; the subscript
   push af
@@ -233,16 +224,7 @@ XPSUBCV:
 ; any other loads the element.
 
 XPARRAY:
-  push ix        ; callback ABI
-  push iy
-  exx
-  push bc        ; alternate bank
-  push de
-  push hl
-  exx
-  ex af,af'
-  push af        ; alternate AF
-  ex af,af'
+  call XSAVE     ; callback ABI
   ld hl,(XPCOUNT)
   ld a,h
   or l           ; anything still open?
@@ -274,8 +256,7 @@ XPARTY:
   ld b,a
   ld a,(XPDEPTH)
   sub b          ; first subscript
-  call XPSLOT    ; DE = its payload
-  ld (XPVALADR),de
+  call XPSLOTV   ; its slot
   ld de,(XPARCEL)
   call LDHLW     ; LD HL,cell
   ld de,(XPVALADR)

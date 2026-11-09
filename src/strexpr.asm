@@ -11,16 +11,7 @@
 ; status A as XPREDUCE does.
 
 XPSFN:
-  push ix        ; callback ABI
-  push iy
-  exx
-  push bc        ; alternate bank
-  push de
-  push hl
-  exx
-  ex af,af'
-  push af        ; alternate AF
-  ex af,af'
+  call XSAVE     ; callback ABI
   ld (XPGOP),a   ; the function
   cp $C4         ; STR$ or VAL
   jr z,XPSFALC
@@ -112,8 +103,7 @@ XPSFTY:
   cp $C5         ; VAL
   jp z,XPSFVAL
   ld a,(XPSFS)
-  call XPSLOT    ; first argument
-  ld (XPVALADR),de
+  call XPSLOTV   ; its slot
   call LDHLW     ; LD HL,first slot
   ld a,(XPGOP)
   cp $C8         ; LEFT$ or later?
@@ -157,8 +147,7 @@ XPSFCALL:
 
 XPSFRES:
   ld a,(XPSFS)
-  call XPSLOT    ; the result's slot
-  ld (XPVALADR),de
+  call XPSLOTV   ; its slot
   ld a,(XPGOP)
   cp $C3         ; LEN is a number
   jr z,XPSFNUM
@@ -396,16 +385,7 @@ XPSFTAB:
 ; XPREDUCE does.
 
 XPARGCV:
-  push ix        ; callback ABI
-  push iy
-  exx
-  push bc        ; alternate bank
-  push de
-  push hl
-  exx
-  ex af,af'
-  push af        ; alternate AF
-  ex af,af'
+  call XSAVE     ; callback ABI
   cp $C4         ; STR$ keeps its f32
   jr z,XPACVOK
   cp $C3         ; so do PEEK, FRE, POS

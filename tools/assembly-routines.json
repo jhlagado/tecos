@@ -40,7 +40,8 @@
     "LDHLW",
     "CALLREL",
     "EMITRT",
-    "EMITHB"
+    "EMITHB",
+    "BDOSFF"
   ],
   "src/files.asm": [
     "MAKETEMP",
@@ -389,7 +390,10 @@
     "EXPRINT",
     "I16CALL",
     "XPAKEY",
-    "XPAERR"
+    "XPAERR",
+    "XPDVAL",
+    "XPPAIR",
+    "XSAVE"
   ],
   "src/runtime/f32/floorent.asm": [
     "F32FLO"

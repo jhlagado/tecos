@@ -283,17 +283,7 @@ EXLNUM:
 ; Successful tail exactly matches B.
 
 XPATOM:
-  push ix        ; public callback ABI
-  push iy        ; save callback index
-  exx            ; switch alternate bank
-  push bc        ; save alternate BC
-  push de        ; save alternate DE
-  push hl        ; save source or
-                 ; alternate
-  exx            ; switch alternate bank
-  ex af,af'      ; switch alternate AF
-  push af        ; save alternate AF
-  ex af,af'      ; switch alternate AF
+  call XSAVE     ; callback ABI
   ld a,(hl)
   cp 34          ; string literal
   jp z,XPASTR
@@ -319,12 +309,7 @@ XPATOM:
 
 ; logical live value count
 
-  ld a,(XPDEPTH)
-  call XPSLOT
-
-; result payload address
-
-  ld (XPVALADR),de
+  call XPDVAL    ; the top slot
 
 ; owned literal destination
 
@@ -366,12 +351,7 @@ XPACELL:
 
 ; logical live value count
 
-  ld a,(XPDEPTH)
-  call XPSLOT
-
-; result payload address
-
-  ld (XPVALADR),de
+  call XPDVAL    ; the top slot
   ld a,(XPAKIND)
   or a           ; f32 or integer?
   jp nz,XPAINT
@@ -428,9 +408,7 @@ XPATOMOK:
 XPASTR:
   call QLIT      ; HL after the literal
   call XPATAIL   ; tail after it
-  ld a,(XPDEPTH)
-  call XPSLOT    ; its slot
-  ld (XPVALADR),de
+  call XPDVAL    ; the top slot
   ld (TARGCELL),de
   call GENSTORE  ; descriptor and bytes
   ld a,1         ; string type
@@ -446,9 +424,7 @@ XPAKEY:
   jp nz,XPAUNSUP
   inc hl         ; past the token
   call XPATAIL
-  ld a,(XPDEPTH)
-  call XPSLOT    ; its slot
-  ld (XPVALADR),de
+  call XPDVAL    ; the top slot
   ld a,1         ; strings selected
   ld (MODSTR),a
   call LDDEW     ; LD DE,slot
@@ -475,9 +451,7 @@ XPAERX:
   call XPATAIL
   ld a,1         ; the transfer module
   ld (MODGO),a
-  ld a,(XPDEPTH)
-  call XPSLOT    ; its slot
-  ld (XPVALADR),de
+  call XPDVAL    ; the top slot
   call LDDEW     ; LD DE,slot
   ld a,$CD       ; CALL the entry
   call EMIT
@@ -494,9 +468,7 @@ XPASVAR:
   call VCELL     ; its cell
   ld (SRCCELL),de
   call XPATAIL   ; tail after the name
-  ld a,(XPDEPTH)
-  call XPSLOT    ; its slot
-  ld (XPVALADR),de
+  call XPDVAL    ; the top slot
   ld de,(SRCCELL)
   call LDHLW     ; LD HL,cell
   call XPCOPY3   ; LD DE,slot: LDIR
@@ -607,17 +579,7 @@ XPAUNSUP:
 XPREDUCE:
   ld (XPGOP),a   ; pending parser
                  ; operator
-  push ix        ; save callback index
-  push iy        ; save callback index
-  exx            ; switch alternate bank
-  push bc        ; save alternate BC
-  push de        ; save alternate DE
-  push hl        ; save source or
-                 ; alternate
-  exx            ; switch alternate bank
-  ex af,af'      ; switch alternate AF
-  push af        ; save alternate AF
-  ex af,af'      ; switch alternate AF
+  call XSAVE     ; callback ABI
   ld a,(XPDEPTH)
   dec a          ; left or only operand
   call XPTYGET
@@ -680,23 +642,7 @@ XPRDSP1:
 
 ; logical live value count
 
-  ld a,(XPDEPTH)
-  call XPSLOT    ; right value survives
-
-; rooted RHS payload
-
-  ld (XPRIGHT),de
-
-; logical live value count
-
-  ld a,(XPDEPTH)
-  dec a
-  call XPSLOT
-
-; result payload address
-
-  ld (XPVALADR),de
-  call LDHLW     ; LD HL,left/result
+  call XPPAIRL   ; LD HL,left/result
   ld a,$11       ; LD DE,right
   call EMIT
 
@@ -794,16 +740,7 @@ XPRLOGOP:
 XPRPAIR:
   ld (XPHELP),hl
   ld (XPHSEL),a  ; its selector
-  ld a,(XPDEPTH)
-  call XPSLOT    ; right value survives
-  ld (XPRIGHT),de
-  ld a,(XPDEPTH)
-  dec a
-  call XPSLOT    ; left value and result
-  ld (XPVALADR),de
-  call LDHLW     ; LD HL,left/result
-  ld de,(XPRIGHT)
-  call LDDEW     ; LD DE,right
+  call XPPAIR    ; LD HL,left: LD DE,rig
   call XPRCALL   ; selector and helper
   jp XPSETOK     ; success
 
@@ -833,16 +770,7 @@ XPRSTR:
   ld a,1         ; strings selected
   ld (MODSTR),a
   ld (MODGO),a   ; errors use transfer
-  ld a,(XPDEPTH)
-  call XPSLOT    ; right value
-  ld (XPRIGHT),de
-  ld a,(XPDEPTH)
-  dec a
-  call XPSLOT    ; left value, result
-  ld (XPVALADR),de
-  call LDHLW     ; LD HL,left
-  ld de,(XPRIGHT)
-  call LDDEW     ; LD DE,right
+  call XPPAIR    ; LD HL,left: LD DE,rig
   call XPRCALL   ; selector and helper
   ld a,(XPGOP)
   cp $AA         ; a join stays string
@@ -872,16 +800,7 @@ XPRMATH:
 
 XPRPOW:
   call MFUSE
-  ld a,(XPDEPTH)
-  call XPSLOT    ; the exponent
-  ld (XPRIGHT),de
-  ld a,(XPDEPTH)
-  dec a
-  call XPSLOT    ; the base, the result
-  ld (XPVALADR),de
-  call LDHLW     ; LD HL,base
-  ld de,(XPRIGHT)
-  call LDDEW     ; LD DE,exponent
+  call XPPAIR    ; LD HL,left: LD DE,rig
   ld hl,(NOUTMF)
   ld de,MF_PWR
   call CALLREL   ; relocated entry
@@ -1032,6 +951,56 @@ XPSLOT:
   inc hl         ; payload follows tag
   ex de,hl
   ret
+
+; DE = the payload of slot A, also kept
+; in XPVALADR; XPDVAL takes the slot at
+; XPDEPTH. Main registers change.
+
+XPDVAL:
+  ld a,(XPDEPTH)
+
+XPSLOTV:
+  call XPSLOT
+  ld (XPVALADR),de
+  ret
+
+; For the top two values, the right one
+; at XPDEPTH: emit LD HL,left, which is
+; also the result, then LD DE,right.
+; XPPAIRL stops after LD HL. Main
+; registers change.
+
+XPPAIR:
+  call XPPAIRL
+  ld de,(XPRIGHT)
+  jp LDDEW       ; LD DE,right
+
+XPPAIRL:
+  ld a,(XPDEPTH)
+  call XPSLOT    ; the right value
+  ld (XPRIGHT),de
+  ld a,(XPDEPTH)
+  dec a          ; the left one
+  call XPSLOTV   ; also the result
+  jp LDHLW       ; LD HL,left
+
+; Save IX, IY, BC', DE', HL' and AF' in
+; the order XPCBRET restores them. IX
+; then holds the return address. AF and
+; the main registers survive.
+
+XSAVE:
+  ex (sp),ix     ; IX = the return
+  push iy
+  exx
+  push bc        ; alternate bank
+  push de
+  push hl
+  exx
+  ex af,af'
+  push af        ; alternate AF
+  ex af,af'
+  jp (ix)
 
 ; Publish a complete numeric primary.
 ; Four payload bytes precede tag0 and

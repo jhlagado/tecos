@@ -131,18 +131,7 @@ NPERROR:
 ; The saved frame is twelve bytes.
 
 NM_BYTE:
-  push ix        ; live fixup cursor
-  push iy        ; live class directory
-  exx            ; caller alternate bank
-  push bc        ; save alternate BC
-  push de        ; save alternate DE
-  push hl        ; save source or
-                 ; alternate
-  exx            ; switch alternate bank
-  ex af,af'      ; retain original byte
-  push af        ; caller alternate
-                 ; flags
-  ex af,af'      ; switch alternate AF
+  call XSAVE     ; callback ABI
   call EMIT      ; may flush via real
                  ; BDOS
   ex af,af'      ; switch alternate AF

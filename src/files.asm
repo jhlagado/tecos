@@ -23,13 +23,11 @@ TEMPPROB:
   call INITFCB   ; fresh probe state
   ld de,OUTFCB
   ld c,15        ; BDOS open
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
   jr z,TEMPMAKE  ; unused name found
   ld de,OUTFCB
   ld c,16        ; BDOS close
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
   jp z,IOERR
 
 ; Open copied the occupied entry's
@@ -65,8 +63,7 @@ TEMPMAKE:
   call INITFCB   ; make has fresh state
   ld de,OUTFCB
   ld c,22        ; create unused file
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
   jp z,IOERR
   ld a,1         ; own this open handle
   ld (OUTOPEN),a
@@ -84,8 +81,7 @@ PUBLISH:
   call nz,FLUSH  ; flush pending record
   ld de,OUTFCB
   ld c,16        ; BDOS close
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
   jp z,IOERR
   xor a          ; closed before rename
 
@@ -106,8 +102,7 @@ PUBLISH:
   ldir
   ld de,RENFCB
   ld c,23        ; publish by rename
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
   jp z,IOERR
   xor a          ; publication succeeded
   ld (OWNED),a   ; output is now final

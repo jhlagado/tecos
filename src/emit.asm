@@ -350,6 +350,15 @@ LDHLW:
 LDDEW:
   ld a,$11       ; LD DE,word
 
+; Call BDOS with C and DE and return Z
+; when it gave FFh, its failure. Main
+; registers may change.
+
+BDOSFF:
+  call 5
+  cp $FF         ; failure?
+  ret
+
 ; Emit opcode A, then the word DE. As
 ; EMIT and WORDOUT, registers other
 ; than AF survive.

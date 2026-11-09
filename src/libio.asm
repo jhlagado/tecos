@@ -25,8 +25,7 @@ LIBOPEN:
   call INITFCB   ; clear extent state
   ld de,LIBFCB
   ld c,15        ; BDOS open
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
   jp z,LIBMISS
   ld a,$FF       ; no record buffered
   ld (LIBREC),a  ; force a first read

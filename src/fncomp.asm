@@ -253,16 +253,7 @@ FNSCHK:
 ; does.
 
 XPFNCALL:
-  push ix        ; callback ABI
-  push iy
-  exx
-  push bc        ; alternate bank
-  push de
-  push hl
-  exx
-  ex af,af'
-  push af        ; alternate AF
-  ex af,af'
+  call XSAVE     ; callback ABI
   ld a,(XPDEPTH)
   dec a          ; the argument
   push af
@@ -273,8 +264,7 @@ XPFNCALL:
   ld (MODFN),a
   ld (MODGO),a   ; errors use transfer
   pop af         ; argument index
-  call XPSLOT    ; DE = its payload
-  ld (XPVALADR),de
+  call XPSLOTV   ; its slot
   ld a,$21       ; LD HL,cell
   call EMIT
   push de        ; the slot

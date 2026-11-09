@@ -37,13 +37,11 @@ NOFINAL:
   call INITFCB   ; probe has no position
   ld de,FINFCB
   ld c,15        ; BDOS open
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
   ret z          ; FFh means absent
   ld de,FINFCB
   ld c,16        ; BDOS close
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
 
   jr nz,EXISTEND
   ld a,1
@@ -70,8 +68,7 @@ OPENSRC:
   call INITFCB   ; reopen at file start
   ld de,SRCFCB
   ld c,15        ; BDOS open
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
   jr nz,SRCOK    ; source is now owned
 
 ; disable type fallback
@@ -110,8 +107,7 @@ SRCOK:
 CLOSESRC:
   ld de,SRCFCB
   ld c,16        ; BDOS close
-  call 5
-  cp $FF         ; FFh alone is failure
+  call BDOSFF    ; FFh is failure
   jp z,IOERR
   xor a          ; release source owner
 
