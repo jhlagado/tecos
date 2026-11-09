@@ -73,13 +73,35 @@ try {
     state.runtimeStartUtcMs = Date.now();
     state.runtimeExitCode = await terminal(state.runtime, runtimeCommand);
     state.runtimeTerminalUtcMs = Date.now();
+    state.actualOwnerElapsedMs = state.runtimeTerminalUtcMs - state.runtimeStartUtcMs;
+    state.actualOwnerWithin118Seconds = state.actualOwnerElapsedMs >= 0 && state.actualOwnerElapsedMs < 118000;
     state.phase = 'SUBJECT_TERMINAL';
   } else {
     state.phase = 'PREFLIGHT_FAILED';
     state.subjectStarted = false;
   }
-  const argument = JSON.stringify(state);
-  if (utf8(argument) > 65536) throw new Error('full root history exceeds closure bound');
+  let argument = JSON.stringify(state);
+  const fullHistoryBytes = utf8(argument);
+  if (fullHistoryBytes > 65536) {
+    state.historyInterfaceExceeded = true;
+    state.historyRetentionExceeded = fullHistoryBytes > 1048576;
+    state.fullHistoryBytesBeforeClosure = fullHistoryBytes;
+    store('rpkAutomaticActual', state);
+    const source = state.phase === 'SUBJECT_TERMINAL' ? state.runtime : state.preflight;
+    argument = JSON.stringify({
+      kind: 'ROMPRICE_FAILURE_CLOSURE_REFERENCE', historyInline: false,
+      fullHistoryRootStore: 'rpkAutomaticActual', fullHistoryBytes,
+      historyRetentionExceeded: state.historyRetentionExceeded,
+      terminalWitness: {exit_code: source.at(-1).exit_code,
+        provenance: 'root projection of known actual terminal; full response retained separately'},
+      phase: state.phase, rootContext: context, preflightSummary: summary,
+      runtimeExitCode: state.runtimeExitCode,
+      externalRootStartUtcMs: state.externalRootStartUtcMs,
+      runtimeStartUtcMs: state.runtimeStartUtcMs, runtimeTerminalUtcMs: state.runtimeTerminalUtcMs,
+      acceptance: false, logicalSlotReleased: false, nativeQualification: false
+    });
+    if (utf8(argument) > 65536) throw new Error('failure-only closure envelope exceeds bound');
+  }
   const command = cleared + python + ' -I -S -B ' + base + 'ops/close.py ' + quote(argument);
   state.closureExitCode = await terminal(state.closure, command);
   state.externalRootEndUtcMs = Date.now();
@@ -90,7 +112,8 @@ try {
     state.closureSummary.state === 'ROMPRICE_CAPTURES_CLOSED_REVIEW_REQUIRED' &&
     state.closureSummary.errors === 0;
   state.normalCandidate = state.captureClosureObserved && state.withinOriginal120Seconds &&
-    state.runtimeExitCode === 0 && state.closureSummary.normalCandidate === true;
+    state.runtimeExitCode === 0 && state.actualOwnerWithin118Seconds === true &&
+    !state.historyInterfaceExceeded && state.closureSummary.normalCandidate === true;
 } catch (error) {
   state.rootError = String(error);
   state.externalRootErrorUtcMs = Date.now();
