@@ -148,7 +148,7 @@ XPFUNC:
   cp '('         ; mandatory argument
   jp nz,XPSYNT
   xor a          ; bracket barrier
-  jp XPPREFIX
+  jr XPPREFIX
 
 XPOPEN:
   xor a          ; parenthesis marker
@@ -227,7 +227,7 @@ XPNORMAL:
   cp $AA         ; + through OR
   jp c,XPFINISH
   cp $B1
-  jp nc,XPFINISH
+  jr nc,XPFINISH
   ld (XPOP),a    ; pending incoming
                  ; operator
   call XPTAKE    ; consume binary token
@@ -268,7 +268,7 @@ XPREDNOW:
 
 ; propagate callback fault
 
-  jp nz,XPRESULT
+  jr nz,XPRESULT
   jr XPREDLP
 
 XPINSERT:
@@ -279,7 +279,7 @@ XPINSERT:
 
 ; propagate callback fault
 
-  jp nz,XPRESULT
+  jr nz,XPRESULT
   ld a,1         ; binary needs a value
   ld (XPWANT),a  ; next grammar position
   jp XPLOOP
@@ -294,7 +294,7 @@ XPCLOSE:
 
 ; propagate callback fault
 
-  jp nz,XPRESULT
+  jr nz,XPRESULT
   jr XPCLOSE
 
 XPCLOSED:
@@ -312,7 +312,7 @@ XPCLOSED:
   jp nc,XPLOOP
   call XPDROP    ; function before power
   or a           ; propagate lower fault
-  jp nz,XPRESULT
+  jr nz,XPRESULT
   jp XPLOOP
 
 XPFINISH:
@@ -392,7 +392,7 @@ XPSFUNC:
   call XPTAKE    ; consume the token
   call XPCHAR    ; allow owned spaces
   cp '('         ; mandatory arguments
-  jp nz,XPSYNT
+  jr nz,XPSYNT
   xor a          ; bracket barrier
   jp XPPREFIX
 
@@ -406,7 +406,7 @@ XPFNCL:
   ld a,(hl)      ; the function
   call XPARGCV   ; its last argument
   or a
-  jp nz,XPRESULT
+  jr nz,XPRESULT
   call XPPOP     ; the marker
   call XPPOP     ; commas
   inc a
@@ -414,7 +414,7 @@ XPFNCL:
   call XPPOP     ; the function
   call XPSFN     ; native lowering
   or a
-  jp nz,XPRESULT
+  jr nz,XPRESULT
   jp XPARRDN     ; one value remains
 
 ; Push A or end the parse with its
@@ -425,7 +425,7 @@ XPPUSHC:
   or a
   ret z
   pop hl         ; leave the caller
-  jp XPRESULT
+  jr XPRESULT
 
 ; A comma. Inside an array's brackets
 ; it separates subscripts; anywhere else

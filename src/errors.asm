@@ -86,7 +86,7 @@ SLICE:
 
   ld de,SLICEMSG
 
-  jp ERROR       ; incomplete slice
+  jr ERROR       ; incomplete slice
 
 ; Reject a line number that does not
 ; exceed the one before it. Source is
@@ -94,7 +94,7 @@ SLICE:
 
 ORDERERR:
   ld de,ORDMSG   ; out-of-order line
-  jp ERROR       ; never returns
+  jr ERROR       ; never returns
 
 ; Refuse selected unsupported timer
 ; identity TI$ even under longer names.
@@ -103,7 +103,7 @@ ORDERERR:
 
 TIMEERR:
   ld de,TIMEMSG
-  jp ERROR
+  jr ERROR
 
 ; Terminate with the primary
 ; dollar-ended message at DE. Close
@@ -178,7 +178,7 @@ ERRTEMP:
 
 ERRDONE:
   ld de,1        ; failure return status
-  jp FINISH
+  jr FINISH
 
 ; Report the owned 8.3 name at HL with a
 ; diagnostic prefix and newline. Caller

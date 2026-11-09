@@ -17,13 +17,13 @@
 SINIT:
   ld a,h
   or a           ; page zero not owned
-  jp z,SIBAD
+  jr z,SIBAD
   push hl        ; save proposed base
   or a
   sbc hl,de      ; base versus limit
   pop hl
   jr c,SIOK
-  jp nz,SIBAD    ; inverted:refuse
+  jr nz,SIBAD    ; inverted:refuse
 
 SIOK:
   ld (SBASE),hl  ; publish arena base
@@ -156,7 +156,7 @@ SRANGE:
   ld hl,(SBASE)  ; owned arena base
   ld a,h
   or a           ; initialized base
-  jp z,SIBAD
+  jr z,SIBAD
   ld de,(SEND)   ; allocated end
   or a
   sbc hl,de      ; base <= live end

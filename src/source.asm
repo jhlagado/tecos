@@ -159,7 +159,7 @@ READBYTE:
   jp nz,IOERR
   ld a,1         ; latch physical EOF
   ld (EOFLAG),a  ; EOF stays latched
-  jp READZERO
+  jr READZERO
 
 READOK:
   xor a          ; start of fresh record

@@ -30,23 +30,20 @@ TRYIF:
   inc de         ; sign and exponent
   call WORDOUT
   pop de
-  ld a,$E6       ; AND 7Fh
-  call EMIT
-  ld a,$7F       ; exponent high bits
-  call EMIT
-  ld a,$47       ; LD B,A
-  call EMIT
-  ld a,$3A       ; LD A,(slot+2)
-  call EMIT
+
+; Emit AND 7Fh, exponent high bits, LD
+; B,A, LD A,(slot+2).
+
+  call EMITS
+  DB 4,$E6,$7F,$47,$3A
   inc de
   inc de         ; exponent low bit
   call WORDOUT
-  ld a,$E6       ; AND 80h
-  call EMIT
-  ld a,$80       ; exponent low bit
-  call EMIT
-  ld a,$B0       ; OR B
-  call EMIT
+
+; Emit AND 80h, exponent low bit, OR B.
+
+  call EMITS
+  DB 3,$E6,$80,$B0
 
 ; Releasing the frontier leaves the
 ; flags alone, so it precedes the jump.
@@ -58,8 +55,7 @@ TRYIF:
   call z,ELPUSH  ; DE = its code
   call nz,NEXTLINE
   ld a,$CA       ; JP Z,false target
-  call EMIT
-  call WORDOUT
+  call EMITW
   pop hl         ; condition tail
   call SPACES
   cp $A7         ; THEN
@@ -90,8 +86,7 @@ TRYELSE:
   push hl
   call NEXTLINE  ; DE = next line
   ld a,$C3       ; JP: the branch ends
-  call EMIT
-  call WORDOUT
+  call EMITW
   ld a,(ELSDEP)
   or a           ; an IF to pair with?
   jr z,ELSKIP
@@ -223,15 +218,13 @@ TRYON:
   ld a,64+8      ; conversions and floor
   call XPSELECT
   pop de
-  ld a,$21       ; LD HL,slot
-  call EMIT
-  call WORDOUT
-  ld a,$54       ; LD D,H
-  call EMIT
-  ld a,$5D       ; LD E,L: result there
-  call EMIT
-  ld a,$CD       ; CALL F32I16
-  call EMIT
+  call LDHLW     ; LD HL,slot
+
+; Emit LD D,H, LD E,L: result there,
+; CALL F32I16.
+
+  call EMITS
+  DB 3,$54,$5D,$CD
   push de        ; slot payload
   ld hl,(NOUTI16)
   ld de,I6_TOI
@@ -240,14 +233,13 @@ TRYON:
   call WORDOUT
   pop de
   ld a,$2A       ; LD HL,(slot)
-  call EMIT
-  call WORDOUT
-  ld a,$7C       ; LD A,H
-  call EMIT
-  ld a,$B7       ; OR A
-  call EMIT
-  ld a,$C2       ; JP NZ,quantity error
-  call EMIT
+  call EMITW
+
+; Emit LD A,H, OR A, JP NZ,quantity
+; error.
+
+  call EMITS
+  DB 3,$7C,$B7,$C2
   ld de,(NOUTERR)
   call WORDOUT
   ld a,$7D       ; LD A,L: the selector
@@ -281,29 +273,22 @@ ONSIZE:
 ONGSUB:
   call ONDEST    ; DE = line's code
   push hl        ; list cursor
-  ld a,$3D       ; DEC A
-  call EMIT
-  ld a,$20       ; JR NZ,next entry
-  call EMIT
-  ld a,12
-  call EMIT
+
+; Emit DEC A, JR NZ,next entry.
+
+  call EMITS
+  DB 3,$3D,$20,12
   push de        ; target
-  ld a,$21       ; LD HL,return point
-  call EMIT
   ld de,(ONCONT)
-  call WORDOUT
-  ld a,$11       ; LD DE,BASIC line
-  call EMIT
+  call LDHLW     ; LD HL,return point
   ld de,(NUMBER)
-  call WORDOUT
+  call LDDEW     ; LD DE,BASIC line
   ld a,$CD       ; CALL frame push
-  call EMIT
   ld de,CT_PUSH
-  call CTWORD
+  call EMITCT
   pop de         ; target
   ld a,$C3       ; JP line
-  call EMIT
-  call WORDOUT
+  call EMITW
   pop hl
   call ONNEXT    ; more lines listed?
   jr z,ONGSUB
@@ -315,10 +300,11 @@ ONGOTO:
 
 ONGLOOP:
   call ONDEST    ; DE = line's code
-  ld a,$3D       ; DEC A
-  call EMIT
-  ld a,$CA       ; JP Z,line
-  call EMIT
+
+; Emit DEC A, JP Z,line.
+
+  call EMITS
+  DB 2,$3D,$CA
   call WORDOUT
   call ONNEXT    ; more lines listed?
   jr z,ONGLOOP

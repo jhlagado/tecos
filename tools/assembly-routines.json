@@ -33,7 +33,12 @@
     "ENDIMAGE",
     "EMIT",
     "FLUSH",
-    "GENCTX"
+    "GENCTX",
+    "EMITW",
+    "EMITS",
+    "LDHLW",
+    "CALLREL",
+    "EMITRT"
   ],
   "src/files.asm": [
     "MAKETEMP",
@@ -424,7 +429,8 @@
     "TRYNEXT",
     "NXEMIT",
     "FXPR",
-    "FORUSE"
+    "FORUSE",
+    "XPSTAT"
   ],
   "src/runtime/fornext.asm": [
     "FORLIM",
@@ -527,7 +533,6 @@
   ],
   "src/fncomp.asm": [
     "TRYDEF",
-    "FNWORD",
     "FNLDIR4",
     "FNEND",
     "FNREROW",

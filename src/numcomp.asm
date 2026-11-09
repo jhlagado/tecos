@@ -248,7 +248,7 @@ NPRINT:
   ld (XPSOURCE),hl
   call NGETLIT
   cp 2           ; not a numeric literal
-  jp z,NPNAME
+  jr z,NPNAME
   or a           ; establish test/borrow
   jp nz,OVERR
   call XPHASOP
@@ -297,14 +297,11 @@ NGENDISP:
   ld a,1
   ld (MODNUM),a
   ld (MODGO),a   ; fatal formatter hook
-  ld a,$21       ; LD HL,value address
-  call EMIT
-  call WORDOUT   ; fixed two-byte
+  call LDHLW     ; LD HL,value address
                  ; operand
   ld a,$CD       ; CALL native formatter
-  call EMIT
   ld de,(NOUTFMT)
-  call WORDOUT   ; fixed two-byte
+  call EMITW     ; fixed two-byte
                  ; operand
   ld a,$CD       ; CALL counted console
   call EMIT
@@ -314,14 +311,11 @@ NGENDISP:
   ld de,RT_PRINT
   call RTWORD    ; fixed two-byte
                  ; operand
-  ld a,$36       ; LD (HL),space
-  call EMIT
-  ld a,32
-  call EMIT
-  ld a,$06       ; LD B,1
-  call EMIT
-  ld a,1
-  call EMIT
+
+; Emit LD (HL),space, LD B,1.
+
+  call EMITS
+  DB 4,$36,32,$06,1
   ld a,$CD       ; trailing numeric
                  ; blank
   call EMIT
@@ -424,19 +418,16 @@ NHLINE:
   call WORDOUT   ; immediate line
 
 NHNEXT:
-  ld a,$11       ; LD DE,error text
-  call EMIT
   ld de,(NERRADR)
-  call WORDOUT   ; fixed two-byte
+  call LDDEW     ; LD DE,error text
                  ; operand
   ld a,$06       ; LD B,prefix count
   call EMIT
   ld a,(NERRLEN)
   call EMIT
   ld a,$C3       ; JP terminal error
-  call EMIT
   ld de,GORAIS   ; terminal error helper
-  call GOWORD    ; fixed two-byte
+  call EMITGO    ; fixed two-byte
                  ; operand
   ld hl,(NERRTXT)
   ld a,(NERRLEN)
@@ -456,20 +447,15 @@ NERRLOOP:
 NGENVAL:
   push hl        ; save source or
                  ; alternate
-  ld a,$21       ; LD HL,value low word
-  call EMIT
   ld de,(NLVALUE)
-  call WORDOUT   ; fixed two-byte
+  call LDHLW     ; LD HL,value low word
                  ; operand
   ld a,$22       ; LD (target),HL
-  call EMIT
   ld de,(TARGCELL)
-  call WORDOUT   ; fixed two-byte
+  call EMITW     ; fixed two-byte
                  ; operand
-  ld a,$21       ; LD HL,value high word
-  call EMIT
   ld de,(NLVALUE+2)
-  call WORDOUT   ; fixed two-byte
+  call LDHLW     ; LD HL,value high word
                  ; operand
   ld a,$22       ; LD (target+2),HL
   call EMIT
@@ -502,9 +488,8 @@ NCOPYVAL:
   call WORDOUT   ; fixed two-byte
                  ; operand
   ld a,$22       ; LD (target low),HL
-  call EMIT
   ld de,(TARGCELL)
-  call WORDOUT   ; fixed two-byte
+  call EMITW     ; fixed two-byte
                  ; operand
   ld a,$2A       ; LD HL,(source high)
   call EMIT

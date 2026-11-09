@@ -38,7 +38,7 @@ NONEMPTY:
   call EDLINE    ; shared header parser
   jp c,SLICE
   cp 2           ; blank has no effect
-  jp z,SCAN
+  jr z,SCAN
   ld (NUMBER),de
   or a           ; bare line number
   jp z,SYNERR
@@ -101,9 +101,9 @@ FIRSTLIN:
 STATEMEN:
   call SPACES
   or a           ; physical line end
-  jp z,SCAN
+  jr z,SCAN
   cp $8F         ; REM has no effects
-  jp z,SCAN
+  jr z,SCAN
   call GENCTX    ; record BASIC location
   cp 'A'         ; implicit assignment
   jr c,STKEY
@@ -183,9 +183,8 @@ STENDS:
 
 GENSTOP:
   ld a,$C3       ; absolute runtime exit
-  call EMIT
   ld de,RT_EXIT  ; shared termination
-  call RTWORD
+  call EMITRT
   jp NEXTSTMT
 
 ; Compile a PRINT list with HL after its
@@ -232,7 +231,7 @@ PRINTEND:
   cp ';'         ; no final newline yet
   jr z,SEMICOL
   cp ','         ; to the next zone
-  jp z,COMMA
+  jr z,COMMA
   cp '('         ; adjacent grouped item
   jr z,PRINT
   call ISFUNC    ; adjacent function
@@ -356,30 +355,20 @@ COMMASP:
   ret
 
 COMMAZ:
-  call EMIT      ; LD A,(column)
   ld de,RT_COL
-  call RTWORD
-  ld a,$D6       ; SUB 16
-  call EMIT
-  ld a,16        ; the zone width
-  call EMIT
-  ld a,$30       ; JR NC,back to SUB
-  call EMIT
-  ld a,$FC       ; four bytes back
-  call EMIT
-  ld a,$ED       ; NEG: spaces wanted
-  call EMIT
-  ld a,$44
-  call EMIT
-  ld a,$47       ; LD B,A
-  call EMIT
-  ld a,$21       ; LD HL,spaces
-  call EMIT
+  call EMITRT
+
+; Emit SUB 16, the zone width, JR
+; NC,back to SUB, four bytes back, NEG:
+; spaces wanted, LD B,A, LD HL,spaces.
+
+  call EMITS
+  DB 8,$D6,16,$30,$FC,$ED,$44,$47
+  DB $21
   ld de,(PRSPACE)
   call WORDOUT
   ld a,$CD       ; CALL counted print
-  call EMIT
   ld de,RT_PRINT
-  call RTWORD
+  call EMITRT
   pop hl         ; source cursor
   jp SEMIAFT

@@ -77,10 +77,11 @@ ARLTYPE:
   ld b,4         ; one f32 value
 
 ARLCOPY:
-  ld a,$D1       ; POP DE: element
-  call EMIT
-  ld a,$21       ; LD HL,slot
-  call EMIT
+
+; Emit POP DE: element, LD HL,slot.
+
+  call EMITS
+  DB 2,$D1,$21
   call WORDOUT
   ld a,$01       ; LD BC,size
   call EMIT
@@ -88,45 +89,38 @@ ARLCOPY:
   call EMIT
   xor a          ; high byte
   call EMIT
-  ld a,$ED       ; LDIR
-  call EMIT
-  ld a,$B0       ; LDIR second byte
-  call EMIT
+
+; Emit LDIR, LDIR second byte.
+
+  call EMITS
+  DB 2,$ED,$B0
   jr ARLDONE
 
 ; An integer element takes the floored
 ; value, checked by F32I16 in place.
 
 ARLINT:
-  ld a,$21       ; LD HL,slot
-  call EMIT
-  call WORDOUT
-  ld a,$54       ; LD D,H
-  call EMIT
-  ld a,$5D       ; LD E,L
-  call EMIT
+  call LDHLW     ; LD HL,slot
+
+; Emit LD D,H, LD E,L.
+
+  call EMITS
+  DB 2,$54,$5D
   push de        ; slot
-  ld a,$CD       ; CALL F32I16
-  call EMIT
   ld hl,(NOUTI16)
   ld de,I6_TOI
-  add hl,de      ; conversion entry
-  ex de,hl
-  call WORDOUT
+  call CALLREL   ; relocated entry
   ld a,$D1       ; POP DE: element
   call EMIT
   pop de         ; slot
   ld a,$2A       ; LD HL,(slot)
-  call EMIT
-  call WORDOUT
-  ld a,$EB       ; EX DE,HL
-  call EMIT
-  ld a,$73       ; LD (HL),E
-  call EMIT
-  ld a,$23       ; INC HL
-  call EMIT
-  ld a,$72       ; LD (HL),D
-  call EMIT
+  call EMITW
+
+; Emit EX DE,HL, LD (HL),E, INC HL, LD
+; (HL),D.
+
+  call EMITS
+  DB 4,$EB,$73,$23,$72
 
 ARLDONE:
   call XPEMPTY   ; release the slot
@@ -178,14 +172,7 @@ ARSCLOSE:
   xor a          ; back to values
   ld (XPAMODE),a
   pop af
-  cp 4
-  jp z,OVERR     ; literal overflow wins
-  cp 1
-  jp z,SYNERR
-  cp 3
-  jp z,CAPACITY  ; bounded parser
-  or a
-  jp nz,SLICE    ; unimplemented form
+  call XPSTAT    ; its errors
   ld hl,(ARCUT)
   ret
 
@@ -233,16 +220,10 @@ XPSUBCV:
   call XPSELECT
   pop af
   call XPSLOT    ; DE = its payload
-  ld a,$21       ; LD HL,slot
-  call EMIT
-  call WORDOUT
-  ld a,$CD       ; CALL AR_SUB
-  call EMIT
+  call LDHLW     ; LD HL,slot
   ld hl,(NOUTARR)
   ld de,AR_SBS
-  add hl,de      ; relocated entry
-  ex de,hl
-  call WORDOUT
+  call CALLREL   ; relocated entry
   xor a          ; success
   jp XPCBRET
 
@@ -298,14 +279,10 @@ XPARTY:
   sub b          ; first subscript
   call XPSLOT    ; DE = its payload
   ld (XPVALADR),de
-  ld a,$21       ; LD HL,cell
-  call EMIT
   ld de,(XPARCEL)
-  call WORDOUT
-  ld a,$11       ; LD DE,first slot
-  call EMIT
+  call LDHLW     ; LD HL,cell
   ld de,(XPVALADR)
-  call WORDOUT
+  call LDDEW     ; LD DE,first slot
   ld a,$01       ; LD BC,count:size
   call EMIT
   ld a,(XPARKND)

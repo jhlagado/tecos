@@ -46,14 +46,10 @@ TRYFOR:
   jr FORSTD
 
 FORSTI:
-  ld a,$21       ; LD HL,slot
-  call EMIT
   ld de,(SRCCELL)
-  call WORDOUT   ; the start's slot
-  ld a,$11       ; LD DE,integer cell
-  call EMIT
+  call LDHLW     ; LD HL,slot
   ld de,(FORCELL)
-  call WORDOUT   ; the variable
+  call LDDEW     ; LD DE,integer cell
   ld de,I6_TOI   ; F32I16 checks it
   call I16CALL
 
@@ -66,9 +62,7 @@ FORSTD:
   inc hl
   call FXPR      ; limit
   push hl
-  ld a,$21       ; LD HL,limit slot
-  call EMIT
-  call WORDOUT
+  call LDHLW     ; LD HL,limit slot
   ld de,FR_LIM   ; FORLIM keeps it
   call FORCALL
   call XPEMPTY   ; release the slot
@@ -85,13 +79,9 @@ FORPUSHE:
   push de        ; step slot or zero
   call XPEMPTY   ; bytes stay put
   pop de
-  ld a,$11       ; LD DE,step or zero
-  call EMIT
-  call WORDOUT
-  ld a,$21       ; LD HL,variable cell
-  call EMIT
+  call LDDEW     ; LD DE,step or zero
   ld de,(FORCELL)
-  call WORDOUT
+  call LDHLW     ; LD HL,variable cell
   ld de,FR_PSH   ; FORPUSH enters body
   ld a,(FORKIND)
   or a           ; an integer?
@@ -146,21 +136,15 @@ NXBARE:
 ; registers change.
 
 NXEMIT:
-  ld a,$21       ; LD HL,cell or zero
-  call EMIT
-  call WORDOUT
+  call LDHLW     ; LD HL,cell or zero
   ld de,FR_NXT
 
 ; Emit CALL to the FOR module's entry at
 ; offset DE. Main registers change.
 
 FORCALL:
-  ld a,$CD       ; CALL FOR module
-  call EMIT
   ld hl,(NOUTFOR)
-  add hl,de      ; relocated entry
-  ex de,hl
-  jp WORDOUT
+  jp CALLREL     ; relocated entry
 
 ; Select the FOR module and what it
 ; uses: control frames, transfer for
@@ -197,6 +181,14 @@ FXPRANY:
   call SPACES
   ld (XPSOURCE),hl
   call XPRUN     ; slot 0 holds it
+
+; Turn parser status A into its error:
+; 4 is OVERFLOW, 1 SYNTAX, 3 capacity
+; and any other nonzero value not yet
+; implemented. Zero returns with DE and
+; HL as they were.
+
+XPSTAT:
   cp 4
   jp z,OVERR     ; literal overflow wins
   cp 1

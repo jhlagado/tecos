@@ -26,7 +26,7 @@ CRUNCH:
 LXMAIN:
   ld a,(hl)
   or a           ; stop at source zero
-  jp z,LXEND
+  jr z,LXEND
   cp 34          ; quotes preserve bytes
   jr z,LXQUOTE
   bit 0,c

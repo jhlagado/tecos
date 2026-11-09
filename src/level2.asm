@@ -18,10 +18,11 @@ TRYCLS:
   ld a,CLSLEN    ; its length
   ld (LITLEN),a
   call GENLIT    ; printed as text
-  ld a,175       ; XOR A
-  call EMIT
-  ld a,$32       ; LD (column),A
-  call EMIT
+
+; Emit XOR A, LD (column),A.
+
+  call EMITS
+  DB 2,175,$32
   ld de,RT_COL
   call RTWORD    ; the console's column
   pop hl
@@ -40,14 +41,12 @@ TRYOUT:
   jp nz,SYNERR
   inc hl         ; past the comma
   call OUTARG    ; A = the value
-  ld a,$C1       ; POP BC: B = port
-  call EMIT
-  ld a,$48       ; LD C,B
-  call EMIT
-  ld a,$ED       ; OUT (C),A
-  call EMIT
-  ld a,$79       ; second byte
-  call EMIT
+
+; Emit POP BC: B = port, LD C,B, OUT
+; (C),A, second byte.
+
+  call EMITS
+  DB 4,$C1,$48,$ED,$79
   jp NEXTSTMT
 
 ; Emit the expression at HL as a checked
@@ -95,19 +94,19 @@ TRYRANDZ:
   inc de         ; sign and exponent
   call WORDOUT
   pop de
-  ld a,$CB       ; SET 7,(HL): negative
-  call EMIT
-  ld a,$FE       ; second byte
-  call EMIT
-  ld a,$21       ; LD HL,slot
-  call EMIT
+
+; Emit SET 7,(HL): negative, second
+; byte, LD HL,slot.
+
+  call EMITS
+  DB 3,$CB,$FE,$21
   call WORDOUT
-  ld a,$3E       ; LD A,1: RND
-  call EMIT
-  ld a,1         ; RND's number
-  call EMIT
-  ld a,$CD       ; CALL MF_FN
-  call EMIT
+
+; Emit LD A,1: RND, RND's number, CALL
+; MF_FN.
+
+  call EMITS
+  DB 3,$3E,1,$CD
   ld hl,(NOUTMF)
   ld de,MF_ENT
   add hl,de      ; relocated entry
@@ -119,18 +118,19 @@ TRYRANDZ:
 
 TRYRAND:
   push hl        ; source cursor
-  ld a,$ED       ; LD A,R
-  call EMIT
-  ld a,$5F       ; second byte
-  call EMIT
-  ld a,$21       ; LD HL,state+3
-  call EMIT
+
+; Emit LD A,R, second byte, LD
+; HL,state+3.
+
+  call EMITS
+  DB 3,$ED,$5F,$21
   ld de,RT_CTX+27
   call RTWORD    ; the state's top byte
-  ld a,$AE       ; XOR (HL)
-  call EMIT
-  ld a,$77       ; LD (HL),A
-  call EMIT
+
+; Emit XOR (HL), LD (HL),A.
+
+  call EMITS
+  DB 2,$AE,$77
   pop hl
   jp NEXTSTMT
 
@@ -236,21 +236,15 @@ TRYONERR:
   ld a,d
   or e           ; line 0?
   call nz,ONDLOOK
-  ld a,$21       ; LD HL,handler
-  call EMIT
-  call WORDOUT
+  call LDHLW     ; LD HL,handler
   ld a,$22       ; LD (trap),HL
-  call EMIT
   ld de,GOTRAP
-  call GOWORD
-  ld a,$21       ; LD HL,arena base
-  call EMIT
+  call EMITGO
   ld de,(NOUTEVL)
-  call WORDOUT
+  call LDHLW     ; LD HL,arena base
   ld a,$22       ; LD (GOEVL),HL
-  call EMIT
   ld de,GOTRAP+2
-  call GOWORD
+  call EMITGO
   jp NEXTSTMT
 
 ; RESUME line goes to the line, as GOTO
@@ -296,15 +290,12 @@ TRYPOKE:
   xor a          ; slot 0
   call XPSLOT    ; DE = its payload
   push de
-  ld a,$21       ; LD HL,slot
-  call EMIT
-  call WORDOUT
-  ld a,$54       ; LD D,H
-  call EMIT
-  ld a,$5D       ; LD E,L
-  call EMIT
-  ld a,$CD       ; CALL F32ADR
-  call EMIT
+  call LDHLW     ; LD HL,slot
+
+; Emit LD D,H, LD E,L, CALL F32ADR.
+
+  call EMITS
+  DB 3,$54,$5D,$CD
   ld hl,(NOUTI16)
   ld de,I6_ADR
   add hl,de      ; relocated entry
@@ -312,8 +303,7 @@ TRYPOKE:
   call WORDOUT
   pop de
   ld a,$2A       ; LD HL,(slot)
-  call EMIT
-  call WORDOUT
+  call EMITW
   ld a,$E5       ; PUSH HL: address
   call EMIT
   call XPEMPTY   ; release the slot
@@ -323,10 +313,11 @@ TRYPOKE:
   jp nz,SYNERR
   inc hl         ; past the comma
   call OUTARG    ; A = the value
-  ld a,$E1       ; POP HL
-  call EMIT
-  ld a,$77       ; LD (HL),A
-  call EMIT
+
+; Emit POP HL, LD (HL),A.
+
+  call EMITS
+  DB 2,$E1,$77
   jp NEXTSTMT
 
 ; TAB(n) or SPC(n) in a PRINT list, with
@@ -389,54 +380,46 @@ PTCLOSE:
   cp $A6         ; SPC?
   jr z,PTSPC
   ld a,$3A       ; LD A,(column)
-  call EMIT
   ld de,RT_COL
-  call RTWORD
-  ld a,$90       ; SUB B
-  call EMIT
-  ld a,$30       ; JR NC,past the loop
-  call EMIT
-  ld a,15
-  call EMIT
-  ld a,$ED       ; NEG: spaces wanted
-  call EMIT
-  ld a,$44
-  call EMIT
-  ld a,$47       ; LD B,A
-  call EMIT
+  call EMITRT
+
+; Emit SUB B, JR NC,past the loop, NEG:
+; spaces wanted, LD B,A.
+
+  call EMITS
+  DB 6,$90,$30,15,$ED,$44,$47
   jr PTLOOP
 
 PTSPC:
-  ld a,$B7       ; OR A: no spaces?
-  call EMIT
-  ld a,$28       ; JR Z,past the loop
-  call EMIT
-  ld a,12
-  call EMIT
+
+; Emit OR A: no spaces?, JR Z,past the
+; loop.
+
+  call EMITS
+  DB 3,$B7,$28,12
 
 ; Print B spaces, one at a time.
 
 PTLOOP:
-  ld a,$C5       ; PUSH BC
-  call EMIT
-  ld a,$21       ; LD HL,a space
-  call EMIT
+
+; Emit PUSH BC, LD HL,a space.
+
+  call EMITS
+  DB 2,$C5,$21
   ld de,(PRSPACE)
   call WORDOUT
-  ld a,$06       ; LD B,1
-  call EMIT
-  ld a,1
-  call EMIT
-  ld a,$CD       ; CALL counted print
-  call EMIT
+
+; Emit LD B,1, CALL counted print.
+
+  call EMITS
+  DB 3,$06,1,$CD
   ld de,RT_PRINT
   call RTWORD
-  ld a,$C1       ; POP BC
-  call EMIT
-  ld a,$10       ; DJNZ back
-  call EMIT
-  ld a,$F4
-  call EMIT
+
+; Emit POP BC, DJNZ back.
+
+  call EMITS
+  DB 3,$C1,$10,$F4
   pop hl         ; source cursor
   jp SEMIAFT
 CLSSEQ:   DB    27,"[2J",27,"[H"

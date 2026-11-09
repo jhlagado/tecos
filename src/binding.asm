@@ -164,7 +164,7 @@ VCLOOP:
   ld c,a         ; kind
   ld a,(hl)      ; namespace field
   cp 5           ; a statement row?
-  jp z,VCNEXT    ; it has no cell
+  jr z,VCNEXT    ; it has no cell
   or c
   cp 2           ; a string variable?
   ld a,1
@@ -174,7 +174,7 @@ VCLOOP:
 VCPH:
   ld hl,VCPHASE
   cp (hl)        ; in this phase?
-  jp nz,VCNEXT
+  jr nz,VCNEXT
   ld hl,(CVITER)
   ld de,4        ; cell address field
   add hl,de      ; address payload field

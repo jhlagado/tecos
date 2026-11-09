@@ -114,7 +114,7 @@ run({id:'actual-directory-full',source:first.source,fillDirectory:true,failure:'
 run({id:'source-read-mutation',source:first.source,fault:{function:20,skip:1,mutateSourceRead:true},failure:'Source changed between scans'});
 for(const code of [0,1,127,255])run({id:'invalid-source-byte-'+code,source:'10 PRINT \"A'+String.fromCharCode(code)+'B\"\n',failure:'Invalid source byte'});
 run({id:'literal-tab',source:'10 PRINT \"A\tB\"\n',expected:'A\tB\r\n'});
-run({id:'unsupported-slice',source:'10 PRINT FRE(0)\n',failure:'not yet implemented'});
+run({id:'unsupported-slice',source:'10 PRINT USR(0)\n',failure:'not yet implemented'});
 run({id:'math-sin-print',source:'10 PRINT SIN(1)\n',expected:' .841471 \r\n'});
 const expressionFirst=run({id:'numeric-expr-precedence',source:'10 PRINT 1+2*3\n',expected:' 7 \r\n'});
 // BZ5: relations give -1 or 0; AND, OR and NOT work on signed 16-bit

@@ -29,9 +29,8 @@ STDEFCLR:
   inc hl
   djnz STDEFCLR
   ld a,$C3       ; JP startup
-  call EMIT
   ld de,RTSTART  ; console template
-  jp RTWORD      ; relocated target
+  jp EMITRT      ; relocated target
 
 ; Append the selected runtime after the
 ; application (BZ-25). The console's
@@ -137,9 +136,8 @@ RTGO:
 ; own end. Continue to the application.
 
   ld a,$C3       ; JP application
-  call EMIT
   ld de,$0103
-  call WORDOUT
+  call EMITW
 
 RTNUM:
   ld hl,(POS)    ; numeric groups next
@@ -199,20 +197,16 @@ DWORD:
 GENCTX:
   push af        ; keep token and flags
   push hl        ; source body cursor
-  ld a,$11       ; LD DE,BASIC line
-  call EMIT
   ld de,(NUMBER)
-  call WORDOUT
+  call LDDEW     ; LD DE,BASIC line
   ld a,1         ; LD BC,statement ID
-  call EMIT
   ld de,(STMTID)
-  call WORDOUT
+  call EMITW
   inc de         ; next nonempty token
   ld (STMTID),de
   ld a,$CD       ; CALL source recorder
-  call EMIT
   ld de,RT_SRC
-  call RTWORD
+  call EMITRT
   pop hl         ; resume token dispatch
   pop af         ; original token flags
   ret
@@ -232,9 +226,7 @@ GENLIT:
   ld de,11       ; fixed literal prefix
   add hl,de      ; address past prefix
   ex de,hl       ; absolute data address
-  ld a,$21       ; LD HL,literal address
-  call EMIT
-  call WORDOUT
+  call LDHLW     ; LD HL,literal address
   ld a,6         ; LD B,literal length
   call EMIT
   ld a,(LITLEN)  ; number of text bytes
@@ -284,7 +276,7 @@ WORDOUT:
   ld a,e         ; low byte comes first
   call EMIT
   ld a,d         ; then the high byte
-  jp EMIT
+  jr EMIT
 
 ; Append a fall-through exit and the
 ; ten-byte BZ01 footer. Set FOOTADDR and
@@ -304,9 +296,8 @@ ENDIMAGE:
   ld hl,(POS)
   ld (APPXIT),hl
   ld a,$C3       ; end before runtime
-  call EMIT
   ld de,RT_EXIT
-  call RTWORD
+  call EMITRT
   call RUNTIME   ; selected modules
   call VCELLS    ; append scalar cells
   ld hl,(POS)    ; next output address
@@ -346,6 +337,69 @@ MAGOUT:
   call WORDOUT   ; dynamic stack minimum
   ld de,RTSTART
   jp RTWORD      ; startup identity word
+
+; Emit LD HL,DE or LD DE,DE: opcode 21h
+; or 11h then the word DE, as EMITW.
+
+LDHLW:
+  ld a,$21       ; LD HL,word
+  jr EMITW
+
+LDDEW:
+  ld a,$11       ; LD DE,word
+
+; Emit opcode A, then the word DE. As
+; EMIT and WORDOUT, registers other
+; than AF survive.
+
+EMITW:
+  call EMIT
+  jp WORDOUT
+
+; Emit a CALL to the module entry at HL
+; plus DE, its relocated address.
+
+CALLREL:
+  ld a,$CD       ; CALL
+  call EMIT
+  add hl,de      ; relocated entry
+  ex de,hl
+  jp WORDOUT
+
+; Emit opcode A, then the word DE moved
+; as a console, transfer or control
+; address, as RTWORD, GOWORD or CTWORD.
+
+EMITRT:
+  call EMIT
+  jp RTWORD
+
+EMITGO:
+  call EMIT
+  jp GOWORD
+
+EMITCT:
+  call EMIT
+  jp CTWORD
+
+; Emit the bytes that follow the CALL, a
+; count first, and return past them.
+; Registers other than AF survive.
+
+EMITS:
+  ex (sp),hl     ; HL = the count
+  push bc
+  ld b,(hl)      ; bytes to emit
+
+EMSNEXT:
+  inc hl
+  ld a,(hl)      ; the next byte
+  call EMIT
+  djnz EMSNEXT
+  inc hl         ; past the last
+  pop bc
+  ex (sp),hl     ; return past them
+  ret
 
 ; Count byte A in every pass; only pass
 ; 2 stores it in OUTBUF and writes full

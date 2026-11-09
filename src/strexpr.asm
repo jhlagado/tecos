@@ -114,9 +114,7 @@ XPSFTY:
   ld a,(XPSFS)
   call XPSLOT    ; first argument
   ld (XPVALADR),de
-  ld a,$21       ; LD HL,first slot
-  call EMIT
-  call WORDOUT
+  call LDHLW     ; LD HL,first slot
   ld a,(XPGOP)
   cp $C8         ; LEFT$ or later?
   jr c,XPSFONE
@@ -154,12 +152,8 @@ XPSFONE:
   ld de,SR_CHR   ; CHR$
 
 XPSFCALL:
-  ld a,$CD       ; CALL the entry
-  call EMIT
   ld hl,(NOUTSTR)
-  add hl,de      ; relocated entry
-  ex de,hl       ; DE = the entry
-  call WORDOUT
+  call CALLREL   ; relocated entry
 
 XPSFRES:
   ld a,(XPSFS)
@@ -205,21 +199,17 @@ XPSFSTG:
   push af
   ld a,(XPSFS)
   call XPSLOT    ; DE = the count
-  ld a,$21       ; LD HL,count
-  call EMIT
-  call WORDOUT
+  call LDHLW     ; LD HL,count
   ld hl,5        ; one slot on
   add hl,de      ; the character
   ex de,hl
-  ld a,$11       ; LD DE,character
-  call EMIT
-  call WORDOUT
+  call LDDEW     ; LD DE,character
   ld a,$3E       ; LD A,its type
   call EMIT
   pop af
   call EMIT      ; 1 for a string
   ld de,SR_STG
-  jp XPSFCALL
+  jr XPSFCALL
 
 ; INP(p): the byte at Z80 port p.
 
@@ -229,15 +219,12 @@ XPSFINP:
   jp nz,TYPERR
   ld a,(XPSFS)
   call XPSLOT    ; DE = the port
-  ld a,$21       ; LD HL,slot
-  call EMIT
-  call WORDOUT
-  ld a,$4E       ; LD C,(HL)
-  call EMIT
-  ld a,$ED       ; IN A,(C)
-  call EMIT
-  ld a,$78       ; second byte
-  call EMIT
+  call LDHLW     ; LD HL,slot
+
+; Emit LD C,(HL), IN A,(C), second byte.
+
+  call EMITS
+  DB 3,$4E,$ED,$78
   ld de,SR_BYT   ; the byte as f32
   jp XPSFCALL
 
@@ -252,15 +239,12 @@ XPSFPEK:
   ld a,(XPSFS)
   call XPSLOT    ; DE = the address
   push de
-  ld a,$21       ; LD HL,slot
-  call EMIT
-  call WORDOUT
-  ld a,$54       ; LD D,H
-  call EMIT
-  ld a,$5D       ; LD E,L
-  call EMIT
-  ld a,$CD       ; CALL F32ADR
-  call EMIT
+  call LDHLW     ; LD HL,slot
+
+; Emit LD D,H, LD E,L, CALL F32ADR.
+
+  call EMITS
+  DB 3,$54,$5D,$CD
   ld hl,(NOUTI16)
   ld de,I6_ADR
   add hl,de      ; relocated entry
@@ -268,12 +252,12 @@ XPSFPEK:
   call WORDOUT
   pop de
   ld a,$2A       ; LD HL,(slot)
-  call EMIT
-  call WORDOUT
-  ld a,$7E       ; LD A,(HL)
-  call EMIT
-  ld a,$21       ; LD HL,slot
-  call EMIT
+  call EMITW
+
+; Emit LD A,(HL), LD HL,slot.
+
+  call EMITS
+  DB 2,$7E,$21
   call WORDOUT
   ld de,SR_BYT   ; the byte as f32
   jp XPSFCALL
@@ -284,14 +268,11 @@ XPSFPOS:
   ld a,1         ; one argument
   call XPSFARG
   ld a,$3A       ; LD A,(column)
-  call EMIT
   ld de,RT_COL
-  call RTWORD
+  call EMITRT
   ld a,(XPSFS)
   call XPSLOT    ; DE = its slot
-  ld a,$21       ; LD HL,slot
-  call EMIT
-  call WORDOUT
+  call LDHLW     ; LD HL,slot
   ld de,SR_BYT   ; the column as f32
   jp XPSFCALL
 
@@ -302,30 +283,26 @@ XPSFFRE:
   ld a,1         ; one argument
   call XPSFARG
   ld a,$2A       ; LD HL,(string low)
-  call EMIT
   ld de,RT_CTX+12
-  call RTWORD
-  ld a,$ED       ; LD DE,(array end)
-  call EMIT
-  ld a,$5B       ; second byte
-  call EMIT
+  call EMITRT
+
+; Emit LD DE,(array end), second byte.
+
+  call EMITS
+  DB 2,$ED,$5B
   ld de,RT_CTX+10
   call RTWORD
-  ld a,$B7       ; OR A
-  call EMIT
-  ld a,$ED       ; SBC HL,DE
-  call EMIT
-  ld a,$52       ; second byte
-  call EMIT
+
+; Emit OR A, SBC HL,DE, second byte.
+
+  call EMITS
+  DB 3,$B7,$ED,$52
   ld a,(XPSFS)
   call XPSLOT    ; DE = its slot
-  ld a,$11       ; LD DE,slot
-  call EMIT
-  call WORDOUT
+  call LDDEW     ; LD DE,slot
   ld a,$CD       ; CALL GOWORDF
-  call EMIT
   ld de,GOWRDF
-  call GOWORD
+  call EMITGO
   jp XPSFRES
 
 ; Require A arguments, the first at
@@ -362,25 +339,17 @@ XPSFSTR:
   ld (MODNUM),a
   ld a,(XPSFS)
   call XPSLOT    ; DE = the slot
-  ld a,$21       ; LD HL,slot
-  call EMIT
-  call WORDOUT
+  call LDHLW     ; LD HL,slot
   ld a,$CD       ; CALL the formatter
   call EMIT
   push de        ; the slot
   ld de,(NOUTFMT)
   call WORDOUT
   pop de
-  ld a,$11       ; LD DE,slot
-  call EMIT
-  call WORDOUT
-  ld a,$CD       ; CALL ST_MAKE
-  call EMIT
+  call LDDEW     ; LD DE,slot
   ld hl,(NOUTSTR)
   ld de,SR_MAKE
-  add hl,de      ; relocated entry
-  ex de,hl
-  call WORDOUT
+  call CALLREL   ; relocated entry
   jp XPSFRES
 
 ; VAL: parse the string's bytes into the
@@ -397,24 +366,20 @@ XPSFVAL:
   call WORDOUT
   dec de
   ld a,$3A       ; LD A,(slot)
-  call EMIT
-  call WORDOUT
-  ld a,$47       ; LD B,A
-  call EMIT
-  ld a,$11       ; LD DE,slot
-  call EMIT
+  call EMITW
+
+; Emit LD B,A, LD DE,slot.
+
+  call EMITS
+  DB 2,$47,$11
   call WORDOUT
   ld a,$0E       ; LD C,0: ASCII signs
   call EMIT
   xor a
   call EMIT
-  ld a,$CD       ; CALL F32DEC
-  call EMIT
   ld hl,(NOUTVAL)
   ld de,DV_DEC
-  add hl,de      ; relocated entry
-  ex de,hl
-  call WORDOUT
+  call CALLREL   ; relocated entry
   jp XPSFRES
 
 ; Each function's argument type bits and
@@ -472,15 +437,12 @@ XPACVOK:
 
 XPBYTE:
   call XPSLOT    ; DE = its payload
-  ld a,$21       ; LD HL,slot
-  call EMIT
-  call WORDOUT
-  ld a,$54       ; LD D,H
-  call EMIT
-  ld a,$5D       ; LD E,L
-  call EMIT
-  ld a,$CD       ; CALL F32I16
-  call EMIT
+  call LDHLW     ; LD HL,slot
+
+; Emit LD D,H, LD E,L, CALL F32I16.
+
+  call EMITS
+  DB 3,$54,$5D,$CD
   push de        ; slot
   ld hl,(NOUTI16)
   ld de,I6_TOI
@@ -492,10 +454,11 @@ XPBYTE:
   call EMIT
   inc de         ; its high byte
   call WORDOUT
-  ld a,$B7       ; OR A
-  call EMIT
-  ld a,$C2       ; JP NZ,quantity error
-  call EMIT
+
+; Emit OR A, JP NZ,quantity error.
+
+  call EMITS
+  DB 2,$B7,$C2
   ld de,(NOUTERR)
   jp WORDOUT
 

@@ -79,9 +79,8 @@ TRYDEF:
   ex de,hl       ; DE = the body
   call WORDOUT
   ld a,$22       ; LD (cell),HL
-  call EMIT
   ld de,(FNCELL)
-  call WORDOUT
+  call EMITW
   ld a,$C3       ; JP past the body
   call EMIT
   call FNEND     ; DE = recorded end
@@ -94,20 +93,20 @@ TRYDEF:
   call EMIT
   ld de,(FNPCELL)
   ld a,$2A       ; LD HL,(param)
-  call FNWORD
+  call EMITW
   ld a,$E5       ; PUSH HL
   call EMIT
   inc de         ; DE = param+2
   inc de         ; its high word
   ld a,$2A       ; LD HL,(param+2)
-  call FNWORD
-  ld a,$E5       ; PUSH HL
-  call EMIT
-  ld a,$EB       ; EX DE,HL: argument
-  call EMIT
+  call EMITW
+
+; Emit PUSH HL, EX DE,HL: argument.
+
+  call EMITS
+  DB 2,$E5,$EB
   ld de,(FNPCELL)
-  ld a,$11       ; LD DE,param
-  call FNWORD
+  call LDDEW     ; LD DE,param
   call FNLDIR4   ; argument to param
 
 ; The expression, in this function's own
@@ -128,14 +127,7 @@ TRYDEF:
   ld (FNMODE),a
   ld (XPSBASE),a
   pop af
-  cp 4           ; overflow
-  jp z,OVERR     ; literal overflow wins
-  cp 1           ; syntax
-  jp z,SYNERR
-  cp 3           ; capacity
-  jp z,CAPACITY  ; bounded parser
-  or a           ; other failure
-  jp nz,SLICE    ; unimplemented form
+  call XPSTAT    ; its errors
   ld a,(XPRTYPE)
   or a           ; a number?
   jp nz,TYPERR
@@ -157,17 +149,16 @@ TRYDEF:
   inc de         ; DE = param+2
   inc de         ; its high word
   ld a,$22       ; LD (param+2),HL
-  call FNWORD
+  call EMITW
   ld a,$E1       ; POP HL
   call EMIT
   ld de,(FNPCELL)
   ld a,$22       ; LD (param),HL
-  call FNWORD
+  call EMITW
   ld a,$D1       ; POP DE: result slot
   call EMIT
   ld de,(FNRES)  ; its slot
-  ld a,$21       ; LD HL,result
-  call FNWORD
+  call LDHLW     ; LD HL,result
   call FNLDIR4   ; result to the caller
   ld a,$C9       ; RET
   call EMIT
@@ -175,20 +166,14 @@ TRYDEF:
   pop hl         ; source cursor
   jp NEXTSTMT
 
-; Emit opcode A then the word DE. DE
-; survives.
-
-FNWORD:
-  call EMIT
-  jp WORDOUT
-
 ; Emit LD BC,4 then LDIR.
 
 FNLDIR4:
-  ld a,$01       ; LD BC,4
-  call EMIT
-  ld a,4         ; one f32 value
-  call EMIT
+
+; Emit LD BC,4, one f32 value.
+
+  call EMITS
+  DB 2,$01,4
   xor a          ; high byte
   call EMIT
   ld a,$ED       ; LDIR
@@ -297,15 +282,10 @@ XPFNCALL:
   ld de,(XPARCEL)
   call WORDOUT
   pop de         ; DE = the slot
-  ld a,$11       ; LD DE,argument
-  call FNWORD
-  ld a,$CD       ; CALL FN_CALL
-  call EMIT
+  call LDDEW     ; LD DE,argument
   ld hl,(NOUTFN)
   ld de,FN_ENT   ; its offset
-  add hl,de      ; relocated entry
-  ex de,hl       ; DE = the entry
-  call WORDOUT
+  call CALLREL   ; relocated entry
   call XPPUBL    ; the result, a number
   xor a          ; success
   jp XPCBRET

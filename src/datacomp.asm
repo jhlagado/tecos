@@ -22,8 +22,7 @@ TRYDATA:
   add hl,de      ; after the block
   ex de,hl       ; DE = jump target
   ld a,$C3       ; JP after the block
-  call EMIT
-  call WORDOUT
+  call EMITW
   ld de,(LASTDT)
   ld hl,(POS)    ; block start
   ld (LASTDT),hl
@@ -309,10 +308,8 @@ RDCOPY:
   jr RDCLDIR
 
 RDCSCAL:
-  ld a,$11       ; LD DE,cell
-  call EMIT
   ld de,(TARGCELL)
-  call WORDOUT
+  call LDDEW     ; LD DE,cell
 
 RDCLDIR:
   ld a,$21       ; LD HL,slot 0
@@ -325,10 +322,11 @@ RDCLDIR:
   call EMIT
   xor a          ; high byte
   call EMIT
-  ld a,$ED       ; LDIR
-  call EMIT
-  ld a,$B0       ; LDIR second byte
-  call EMIT
+
+; Emit LDIR, LDIR second byte.
+
+  call EMITS
+  DB 2,$ED,$B0
   jr RDNEXT
 
 ; An integer takes F32I16 in place.
@@ -340,12 +338,11 @@ RDINT:
   call EMIT
   call RDSLOT    ; DE = slot 0
   call WORDOUT
-  ld a,$54       ; LD D,H
-  call EMIT
-  ld a,$5D       ; LD E,L
-  call EMIT
-  ld a,$CD       ; CALL F32I16
-  call EMIT
+
+; Emit LD D,H, LD E,L, CALL F32I16.
+
+  call EMITS
+  DB 3,$54,$5D,$CD
   ld hl,(NOUTI16)
   ld de,I6_TOI   ; its offset
   add hl,de      ; conversion entry
@@ -359,22 +356,17 @@ RDINT:
   or a           ; an element?
   jr nz,RDIELEM
   ld a,$22       ; LD (cell),HL
-  call EMIT
   ld de,(TARGCELL)
-  call WORDOUT
+  call EMITW
   jr RDNEXT
 
 RDIELEM:
-  ld a,$D1       ; POP DE: element
-  call EMIT
-  ld a,$EB       ; EX DE,HL
-  call EMIT
-  ld a,$73       ; LD (HL),E
-  call EMIT
-  ld a,$23       ; INC HL
-  call EMIT
-  ld a,$72       ; LD (HL),D
-  call EMIT
+
+; Emit POP DE: element, EX DE,HL, LD
+; (HL),E, INC HL, LD (HL),D.
+
+  call EMITS
+  DB 5,$D1,$EB,$73,$23,$72
 
 RDNEXT:
   pop hl
@@ -434,12 +426,8 @@ SLOTUSE:
 
 DTCALL:
   push hl
-  ld a,$CD       ; CALL the entry
-  call EMIT
   ld hl,(NOUTDT)
-  add hl,de      ; relocated entry
-  ex de,hl
-  call WORDOUT
+  call CALLREL   ; relocated entry
   pop hl
   ret
 
@@ -490,10 +478,8 @@ INPRB:
   djnz INPRB
 
 INPRLD:
-  ld a,$21       ; LD HL,prompt
-  call EMIT
   ld de,(STRADDR)
-  call WORDOUT
+  call LDHLW     ; LD HL,prompt
   ld a,$06       ; LD B,length
   call EMIT
   ld a,(LITLEN)
@@ -541,12 +527,8 @@ INUSE:
 
 INCALL:
   push hl
-  ld a,$CD       ; CALL the entry
-  call EMIT
   ld hl,(NOUTIN)
-  add hl,de      ; relocated entry
-  ex de,hl
-  call WORDOUT
+  call CALLREL   ; relocated entry
   pop hl
   ret
 

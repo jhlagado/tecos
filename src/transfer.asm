@@ -111,31 +111,21 @@ GENXFER:
   ld de,18       ; fixed GOSUB width
   add hl,de
   ex de,hl       ; native continuation
-  ld a,$21       ; LD HL,continuation
-  call EMIT
-  call WORDOUT
-  ld a,$11       ; LD DE,BASIC line
-  call EMIT
+  call LDHLW     ; LD HL,continuation
   ld de,(NUMBER)
-  call WORDOUT
+  call LDDEW     ; LD DE,BASIC line
   ld a,$CD       ; CALL frame push
-  call EMIT
   ld de,CT_PUSH
-  call CTWORD
+  call EMITCT
 
 XFERJUMP:
-  ld a,$21       ; LD HL,fault line
-  call EMIT
   ld de,(NUMBER)
-  call WORDOUT
-  ld a,$11       ; LD DE,native target
-  call EMIT
+  call LDHLW     ; LD HL,fault line
   ld de,(GODEST)
-  call WORDOUT
+  call LDDEW     ; LD DE,native target
   ld a,$C3       ; tail JP, no CPU frame
-  call EMIT
   ld de,GOTOADDR
-  call GOWORD
+  call EMITGO
   pop hl         ; original source tail
   ld a,(GSFLAG)  ; transfer form
   or a           ; GOTO discards tail
@@ -176,9 +166,8 @@ TRYRET:
 
 RETGOOD:
   ld a,$CD       ; CALL RETURN helper
-  call EMIT
   ld de,CT_RET
-  call CTWORD
+  call EMITCT
   ld a,$E9       ; JP continuation
   call EMIT
   jp NEXTSTMT

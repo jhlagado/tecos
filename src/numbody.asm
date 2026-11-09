@@ -34,5 +34,5 @@ TRAP_IQ:
 ; status, preserving its exact cursor.
 
 TRAP_FOV:
-  jp NLFOV       ; private bridge
+  jr NLFOV       ; private bridge
 NUEND:

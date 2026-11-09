@@ -196,16 +196,16 @@ VPSCAL:
   jp z,NPRINTC
   inc de         ; pointer after length
   ld a,$2A       ; LD HL,(cell+1)
-  call EMIT
-  call WORDOUT
+  call EMITW
   ld a,$3A       ; LD A,(cell)
   call EMIT
   dec de         ; original length cell
   call WORDOUT
-  ld a,$47       ; LD B,A
-  call EMIT
-  ld a,$CD       ; CALL counted console
-  call EMIT
+
+; Emit LD B,A, CALL counted console.
+
+  call EMITS
+  DB 2,$47,$CD
 
 ; counted console helper
 

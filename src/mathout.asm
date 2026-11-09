@@ -315,7 +315,7 @@ MPCORE:
 
   ld a,(MODMATH)
   and 1
-  jp z,MPFLOOR
+  jr z,MPFLOOR
   call MDCORE    ; core self class delta
 
 ; current class0 delta
@@ -655,25 +655,16 @@ MPZERO:
 
 ; Hand the collector its roots.
 
-  ld a,$21       ; LD HL,string cells
-  call EMIT
   ld de,(STRCELL0)
-  call WORDOUT
-  ld a,$11       ; LD DE,their bytes
-  call EMIT
+  call LDHLW     ; LD HL,string cells
   ld de,(STRCLEN)
-  call WORDOUT
+  call LDDEW     ; LD DE,their bytes
   ld a,$01       ; LD BC,arena
-  call EMIT
   ld de,(NOUTEVL)
-  call WORDOUT
-  ld a,$CD       ; CALL ST_INIT
-  call EMIT
+  call EMITW
   ld hl,(NOUTSTR)
   ld de,SR_INIT  ; its offset
-  add hl,de      ; relocated entry
-  ex de,hl
-  call WORDOUT
+  call CALLREL   ; relocated entry
 
 MPJUMP:
   ld a,(MODDATA)
@@ -682,17 +673,11 @@ MPJUMP:
 
 ; Link the DATA blocks.
 
-  ld a,$21       ; LD HL,last block
-  call EMIT
   ld de,(LASTDT)
-  call WORDOUT
-  ld a,$CD       ; CALL DT_INIT
-  call EMIT
+  call LDHLW     ; LD HL,last block
   ld hl,(NOUTDT)
   ld de,DT_INIT
-  add hl,de      ; relocated entry
-  ex de,hl
-  call WORDOUT
+  call CALLREL   ; relocated entry
 
 MPJMPAPP:
 

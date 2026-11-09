@@ -212,7 +212,7 @@ DPEXEND:
   ld (DPOWER),hl
 
 DPEND:
-  jp DROUND      ; exact ratio then
+  jr DROUND      ; exact ratio then
                  ; round
 
 ; Peek at counted input, consuming only
