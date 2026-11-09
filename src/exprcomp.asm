@@ -324,6 +324,8 @@ XPATOM:
   jp z,XPASTR
   cp $A5         ; FN
   jp z,XPAFN
+  cp $CD         ; INKEY$
+  jp z,XPAKEY
   call NLPARSE   ; exact shared decimal
   cp 1
   jp z,XPATOMOV
@@ -455,6 +457,34 @@ XPASTR:
   ld a,1         ; string type
   jr XPAPUBT
 
+; INKEY$: ST_KEY makes the key, or "",
+; in the slot. A DEF body may not
+; allocate strings.
+
+XPAKEY:
+  ld a,(FNMODE)
+  or a           ; in a DEF body?
+  jp nz,XPAUNSUP
+  inc hl         ; past the token
+  call XPATAIL
+  ld a,(XPDEPTH)
+  call XPSLOT    ; its slot
+  ld (XPVALADR),de
+  ld a,1         ; strings selected
+  ld (MODSTR),a
+  ld a,$11       ; LD DE,slot
+  call EMIT
+  call WORDOUT
+  ld a,$CD       ; CALL ST_KEY
+  call EMIT
+  ld hl,(NOUTSTR)
+  ld de,SR_KEY
+  add hl,de      ; relocated entry
+  ex de,hl
+  call WORDOUT
+  ld a,1         ; string type
+  jr XPAPUBT
+
 ; A string variable: copy its three-byte
 ; descriptor into the slot.
 
@@ -472,7 +502,7 @@ XPASVAR:
   call WORDOUT
   call XPCOPY3   ; LD DE,slot: LDIR
   ld a,1         ; string type
-  jr XPAPUBT
+  jp XPAPUBT
 
 ; Emit LD DE,XPVALADR, LD BC,3 and LDIR.
 ; Main registers change.

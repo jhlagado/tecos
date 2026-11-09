@@ -102,9 +102,7 @@ TRYNEXT:
   call XPSELECT  ; FOR, compare, add
   pop hl
   call SPACES
-  or a           ; bare NEXT at line end
-  jr z,NXBARE
-  cp ':'         ; bare NEXT before :
+  call ENDST     ; a bare NEXT?
   jr z,NXBARE
 
 NXLOOP:

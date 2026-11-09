@@ -1,7 +1,7 @@
 ; String functions in expressions:
-; LEN, ASC, CHR$, LEFT$, RIGHT$ and
-; MID$, lowered at their closing
-; bracket.
+; LEN, ASC, CHR$, LEFT$, RIGHT$, MID$
+; and STRING$, with INP, lowered at
+; their closing bracket.
 
 ; Lower string function A with XPARN
 ; arguments on top. A wrong count is
@@ -23,6 +23,8 @@ XPSFN:
   ld (XPGOP),a   ; the function
   cp $C4         ; STR$ or VAL
   jr z,XPSFALC
+  cp $CE         ; INP allocates none
+  jr z,XPSFOK
   cp $C7         ; CHR$ and later
   jr c,XPSFOK
 
@@ -34,6 +36,10 @@ XPSFALC:
 
 XPSFOK:
   ld a,(XPGOP)
+  cp $CE         ; INP
+  jp z,XPSFINP
+  cp $D1         ; STRING$
+  jp z,XPSFSTG
   sub $C3        ; table index
   ld c,a
   ld b,0         ; index scaled
@@ -159,6 +165,8 @@ XPSFRES:
   jr z,XPSFNUM
   cp $C6         ; and ASC
   jr z,XPSFNUM
+  cp $CE         ; and INP
+  jr z,XPSFNUM
   ld a,1         ; the rest are strings
   jr XPSFPUB
 
@@ -173,6 +181,77 @@ XPSFPUB:
 XPSFBAD:
   ld a,1         ; SYNTAX
   jp XPCBRET
+
+; STRING$(n,c): a count, then a code or
+; a string. Both bytes are already
+; checked.
+
+XPSFSTG:
+  ld a,2         ; two arguments
+  call XPSFARG   ; A = the count's type
+  jp nz,TYPERR
+  ld a,(XPSFS)
+  inc a          ; the character
+  call XPTYGET   ; a string or a code
+  push af
+  ld a,(XPSFS)
+  call XPSLOT    ; DE = the count
+  ld a,$21       ; LD HL,count
+  call EMIT
+  call WORDOUT
+  ld hl,5        ; one slot on
+  add hl,de      ; the character
+  ex de,hl
+  ld a,$11       ; LD DE,character
+  call EMIT
+  call WORDOUT
+  ld a,$3E       ; LD A,its type
+  call EMIT
+  pop af
+  call EMIT      ; 1 for a string
+  ld de,SR_STG
+  jp XPSFCALL
+
+; INP(p): the byte at Z80 port p.
+
+XPSFINP:
+  ld a,1         ; one argument
+  call XPSFARG
+  jp nz,TYPERR
+  ld a,(XPSFS)
+  call XPSLOT    ; DE = the port
+  ld a,$21       ; LD HL,slot
+  call EMIT
+  call WORDOUT
+  ld a,$4E       ; LD C,(HL)
+  call EMIT
+  ld a,$ED       ; IN A,(C)
+  call EMIT
+  ld a,$78       ; second byte
+  call EMIT
+  ld de,SR_BYT   ; the byte as f32
+  jp XPSFCALL
+
+; Require A arguments, the first at
+; XPSFS. Select the strings module and
+; return the first one's type, Z for a
+; number. Main registers change.
+
+XPSFARG:
+  ld b,a         ; arguments wanted
+  ld a,(XPARN)
+  cp b           ; the right count?
+  jp nz,XPSFBAD
+  ld a,(XPDEPTH)
+  sub b          ; the first
+  ld (XPSFS),a
+  ld a,1         ; strings selected
+  ld (MODSTR),a
+  ld (MODGO),a   ; errors use transfer
+  ld a,(XPSFS)
+  call XPTYGET
+  or a           ; Z: a number
+  ret
 
 ; STR$: format the number as PRINT does,
 ; without the trailing space, and make
@@ -320,7 +399,8 @@ XPBYTE:
 
 ; Return carry when token A starts a
 ; function call: FN, SGN, INT and ABS,
-; or LEN to MID$. A survives.
+; LEN to MID$, INP or STRING$. A
+; survives.
 
 ISFUNC:
   cp $A5         ; FN
@@ -330,7 +410,13 @@ ISFUNC:
   cp $C3         ; before LEN
   jr c,ISFNO
   cp $CB         ; LEN to MID$
-  ret            ; carry as wanted
+  ret c
+  cp $CE         ; INP
+  jr z,ISFYES
+  cp $D1         ; STRING$
+  jr z,ISFYES
+  or a           ; no carry
+  ret
 
 ISFNO:
   or a           ; no carry

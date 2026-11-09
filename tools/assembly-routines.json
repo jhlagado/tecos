@@ -19,7 +19,8 @@
   "src/scan.asm": [
     "SCAN",
     "PRINT",
-    "COMMA"
+    "COMMA",
+    "ENDST"
   ],
   "src/emit.asm": [
     "STARTJP",
@@ -93,7 +94,8 @@
     "TRYGO",
     "GETDEST",
     "TRYRET",
-    "TAILCOL"
+    "TAILCOL",
+    "GOSKIP"
   ],
   "src/runtime/control.asm": [
     "CTINIT",
@@ -371,7 +373,8 @@
     "XPSETTOP",
     "XPEMPTY",
     "EXPRINT",
-    "I16CALL"
+    "I16CALL",
+    "XPAKEY"
   ],
   "src/runtime/f32/floorent.asm": [
     "F32FLO"
@@ -404,7 +407,11 @@
     "TRYON",
     "ONCOUNT",
     "ONNEXT",
-    "ONDEST"
+    "ONDEST",
+    "TRYELSE",
+    "ELMATCH",
+    "ELPUSH",
+    "ELENTRY"
   ],
   "src/forloop.asm": [
     "TRYFOR",
@@ -456,14 +463,20 @@
     "STVISIT",
     "STMUL",
     "STFIND",
-    "STREPT"
+    "STREPT",
+    "ST_STG",
+    "STGMAKE",
+    "ST_KEY"
   ],
   "src/strexpr.asm": [
     "XPSFN",
     "XPARGCV",
     "XPBYTE",
     "ISFUNC",
-    "ISUNFN"
+    "ISUNFN",
+    "XPSFSTG",
+    "XPSFINP",
+    "XPSFARG"
   ],
   "src/runtime/valtrap.asm": [
     "TRAP_FOV"
@@ -487,7 +500,8 @@
     "TRYGET",
     "INUSE",
     "INCALL",
-    "INKEY"
+    "INKEY",
+    "SKEY"
   ],
   "src/runtime/input.asm": [
     "IN_START",
@@ -537,5 +551,11 @@
     "MPWLOOP",
     "MPWLRG",
     "MFZERO"
+  ],
+  "src/level2.asm": [
+    "TRYCLS",
+    "TRYOUT",
+    "OUTARG",
+    "TRYRANDZ"
   ]
 }

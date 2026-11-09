@@ -1,10 +1,11 @@
-; Approved C64 BASIC V2 token spellings.
+; Approved token spellings: the V2 core
+; and the Level II additions (BZ-31).
 ; Generated data, not host tokenization.
 ; PI is excluded from ASCII source.
 
 ; Vocabulary SHA256:
-; 49b0923f7bc1ccb971771f1ff4b44c66
-; 35c80704cc2ac0a6e63a7ffec7ecdf5b
+; 2e81887f1b8c6a4d7296badd1bcab1d2
+; 3c8c2783f50978e16fd920e24d0e7b85
 
 KEYWORDS:
   DB $80,3,"END"
@@ -83,4 +84,15 @@ KEYWORDS:
   DB $C9,6,"RIGHT$"
   DB $CA,4,"MID$"
   DB $CB,2,"GO"
+  DB $CC,4,"ELSE"
+  DB $CD,6,"INKEY$"
+  DB $CE,3,"INP"
+  DB $CF,3,"OUT"
+  DB $D1,7,"STRING$"
+  DB $D2,3,"CLS"
+  DB $D3,3,"ERR"
+  DB $D4,3,"ERL"
+  DB $D5,6,"RESUME"
+  DB $D6,9,"RANDOMIZE"
+  DB $D7,6,"RANDOM"
   DB 0

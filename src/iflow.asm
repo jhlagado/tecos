@@ -1,31 +1,22 @@
-; IF...THEN. A false condition skips the
-; rest of the physical line, including
-; every statement after a colon, as
-; Microsoft BASIC does. There is no
-; ELSE.
+; IF...THEN...ELSE. A false condition
+; skips to the statements after the
+; IF's ELSE, or to the next line when it
+; has none, as Level II BASIC does. An
+; ELSE pairs with the nearest IF before
+; it that has no ELSE yet, and reaching
+; one ends the line.
 
 ; Lower IF with HL after its token.
 ; Compile the condition, test its f32
-; value and jump to the next line's
-; code when it is zero. THEN followed by
+; value and jump to its ELSE's code, or
+; the next line's, when it is zero.
+; THEN followed by
 ; digits, or GOTO, is a transfer; THEN
 ; followed by statements continues the
 ; line. Main registers change.
 
 TRYIF:
-  ld (XPSOURCE),hl
-  call XPRUN     ; condition to slot 0
-  cp 4
-  jp z,OVERR     ; literal overflow wins
-  cp 1
-  jp z,SYNERR
-  cp 3
-  jp z,CAPACITY  ; bounded parser
-  or a
-  jp nz,SLICE    ; unimplemented form
-  ld a,(XPRTYPE)
-  or a           ; a number?
-  jp nz,TYPERR
+  call FXPR      ; condition to slot 0
   push hl        ; tail after condition
 
 ; Zero has exponent bits zero: bits 6-0
@@ -61,10 +52,14 @@ TRYIF:
 ; flags alone, so it precedes the jump.
 
   call XPEMPTY   ; release the slot
-  ld a,$CA       ; JP Z,next line
+  pop hl         ; condition tail
+  push hl
+  call ELMATCH   ; an ELSE of its own?
+  call z,ELPUSH  ; DE = its code
+  call nz,NEXTLINE
+  ld a,$CA       ; JP Z,false target
   call EMIT
-  call NEXTLINE  ; its code address
-  call WORDOUT   ; false target
+  call WORDOUT
   pop hl         ; condition tail
   call SPACES
   cp $A7         ; THEN
@@ -76,12 +71,112 @@ TRYIF:
 
 IFTHEN:
   inc hl         ; consume THEN
+
+IFTAIL:
   call SPACES
   cp '0'         ; THEN line number?
   jp c,STATEMEN
   cp '9'+1
   jp c,TRYGOTO   ; same as GOTO line
   jp STATEMEN    ; statements follow
+
+; ELSE with HL after its token. The
+; branch before it ends by jumping to
+; the next line; the matching IF's false
+; jump lands here. A line number after
+; ELSE is a GOTO. Main registers change.
+
+TRYELSE:
+  push hl
+  call NEXTLINE  ; DE = next line
+  ld a,$C3       ; JP: the branch ends
+  call EMIT
+  call WORDOUT
+  ld a,(ELSDEP)
+  or a           ; an IF to pair with?
+  jr z,ELSKIP
+  dec a          ; the nearest one
+  ld (ELSDEP),a
+  call ELENTRY   ; HL = its key's entry
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; its key
+  call SKEY
+  call FNSETEND  ; its code starts here
+
+ELSKIP:
+  pop hl
+  jr IFTAIL
+
+; Find the ELSE that pairs with an IF,
+; from HL after its condition. Each IF
+; met on the way takes the next ELSE
+; first. Return Z with HL at the ELSE,
+; or NZ when the line or a REM ends
+; first. A and B change.
+
+ELMATCH:
+  ld b,0         ; IFs met since
+
+ELMLOOP:
+  ld a,(hl)
+  or a           ; the line's end
+  jr z,ELMNONE
+  inc hl
+  cp $8F         ; REM: text to the end
+  jr z,ELMNONE
+  cp $8B         ; a nested IF
+  jr nz,ELMELSE
+  inc b
+
+ELMELSE:
+  cp $CC         ; an ELSE
+  jr nz,ELMLOOP
+  dec b          ; a nested IF's?
+  jp p,ELMLOOP
+  dec hl         ; at the ELSE
+  xor a          ; Z: found
+  ret
+
+ELMNONE:
+  or 1           ; NZ: none
+  ret
+
+; Give the IF a new statement key, push
+; it for its ELSE and return DE, the
+; ELSE code address pass1 recorded, with
+; Z set. HL survives.
+
+ELPUSH:
+  push hl
+  ld a,(ELSDEP)
+  cp 8           ; nesting bound
+  jp nc,CAPACITY
+  inc a
+  ld (ELSDEP),a
+  dec a
+  call ELENTRY   ; HL = its entry
+  ld de,(INSTMT)
+  inc de         ; a new key
+  ld (INSTMT),de
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  call SKEY      ; FNEND finds it
+  call FNEND     ; DE = recorded code
+  pop hl
+  xor a          ; Z for the caller
+  ret
+
+; HL at ELSE stack entry A. DE changes.
+
+ELENTRY:
+  add a,a        ; two bytes each
+  ld l,a
+  ld h,0
+  ld de,ELSTK
+  add hl,de      ; its entry
+  ret
 
 ; Return DE, the address of the code for
 ; the line after the current one, or of
@@ -119,19 +214,7 @@ NEXTLAST:
 ; to their lines. Main registers change.
 
 TRYON:
-  ld (XPSOURCE),hl
-  call XPRUN     ; selector to slot 0
-  cp 4
-  jp z,OVERR     ; literal overflow wins
-  cp 1
-  jp z,SYNERR
-  cp 3
-  jp z,CAPACITY  ; bounded parser
-  or a
-  jp nz,SLICE    ; unimplemented form
-  ld a,(XPRTYPE)
-  or a           ; a number?
-  jp nz,TYPERR
+  call FXPR      ; selector to slot 0
   push hl        ; tail after selector
   push de        ; slot payload
   ld a,64+8      ; conversions and floor
@@ -251,9 +334,7 @@ ONCOUNT:
 
 ONCLOOP:
   ld a,(hl)
-  or a           ; physical line end
-  ret z
-  cp ':'         ; statement end
+  call ENDST     ; statement end?
   ret z
   cp ','         ; another line follows
   jr nz,ONCSKIP
@@ -307,9 +388,7 @@ ONNEXT:
   ret            ; Z: another line
 
 ONEND:
-  or a           ; physical line end
-  jr z,ONDONE
-  cp ':'         ; statement end
+  call ENDST     ; statement end?
   jp nz,SYNERR
 
 ONDONE:

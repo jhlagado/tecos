@@ -139,9 +139,21 @@ XFERJUMP:
   pop hl         ; original source tail
   ld a,(GSFLAG)  ; transfer form
   or a           ; GOTO discards tail
-  jp z,SCAN
+  jr z,GOSKIP
   call TAILCOL   ; RETURN resumes here
   jp NEXTSTMT
+
+; A GOTO ends its branch. Compiling
+; resumes at the ELSE of an IF still
+; open, or at the next line.
+
+GOSKIP:
+  ld a,(ELSDEP)
+  or a           ; an IF awaits ELSE?
+  jp z,SCAN
+  call ELMATCH   ; HL at its ELSE
+  jp z,STATEMEN
+  jp SCAN
 
 ; Lower RETURN with HL after its token.
 ; Require statement end before checking
@@ -159,11 +171,8 @@ TRYRET:
   ld (MODCTRL),a
   ld (MODGO),a   ; select error helper
   call SPACES
-  or a           ; physical line end
-  jr z,RETGOOD
-  cp ':'         ; next stmt boundary
-  jr z,RETGOOD
-  jp SYNERR      ; text after RETURN
+  call ENDST     ; statement end?
+  jp nz,SYNERR   ; text after RETURN
 
 RETGOOD:
   ld a,$CD       ; CALL RETURN helper
@@ -191,6 +200,8 @@ TAILBYTE:
   ret z
   cp 34          ; quote boundary
   jr z,TAILQUOT
+  cp $CC         ; ELSE ends it too
+  ret z
   cp ':'
   jr nz,TAILNEXT
   bit 0,b        ; colon active outside

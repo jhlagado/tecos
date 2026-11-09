@@ -555,6 +555,11 @@ INCALL:
 
 INKEY:
   ld de,(INNUM)
+
+; Make statement key DE the one FNEND
+; finds. HL survives.
+
+SKEY:
   ld (FNKEY),de
   ld a,5         ; statement namespace
   ld (FNKEYNS),a

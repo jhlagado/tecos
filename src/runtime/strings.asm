@@ -128,18 +128,81 @@ STBTOP:
 
 ST_CHR:
   ld (SRLEFT),hl
-  ld a,1         ; one byte
-  call STALLOC   ; HL = its place
+  ld c,(hl)      ; the code
+  ld b,1         ; once
+  jr STGMAKE
+
+; STRING$: HL is the count's slot and DE
+; the character's, each a byte as a
+; 16-bit integer, or when A is nonzero
+; a string whose first byte is used. An
+; empty one is ILLEGAL QUANTITY. The
+; count's slot becomes the result. Main
+; registers change.
+
+ST_STG:
+  ld (SRLEFT),hl
+  ld b,(hl)      ; the count
   ex de,hl
+  ld c,(hl)      ; a code or a length
+  or a           ; a string?
+  jr z,STGMAKE
+  inc c
+  dec c          ; empty?
+  jp z,STIQ
+  inc hl
+  ld a,(hl)      ; its address
+  inc hl
+  ld h,(hl)
+  ld l,a         ; its bytes
+  ld c,(hl)      ; the first
+
+; Make B copies of byte C the string in
+; the slot at SRLEFT.
+
+STGMAKE:
+  push bc        ; count and byte
+  ld a,b         ; its length
+  call STALLOC   ; HL = its place
+  pop bc
+  ex de,hl       ; DE = its place
   ld hl,(SRLEFT)
-  ld a,(hl)      ; the code
-  ld (de),a
-  ld (hl),1      ; length 1
+  ld (hl),b      ; the length
   inc hl
   ld (hl),e      ; its address
   inc hl
   ld (hl),d
+  inc b
+  dec b          ; no bytes?
+  ret z
+
+STGFILL:
+  ld a,c         ; the byte
+  ld (de),a
+  inc de         ; the next place
+  djnz STGFILL
   ret
+
+; INKEY$: the next key, if any, as a
+; one-byte string in the slot at DE, or
+; "" when none is waiting. Main
+; registers change.
+
+ST_KEY:
+  ld (SRLEFT),de
+  ld e,$FF       ; direct input
+  ld c,6         ; direct console
+  push ix        ; BDOS may use
+  push iy
+  call 5         ; poll for a key
+  pop iy
+  pop ix         ; restored
+  ld c,a         ; the key or 0
+  ld b,1         ; one byte
+  or a           ; none?
+  jr nz,STGMAKE
+  ld b,a         ; then ""
+  jr STGMAKE
 
 ; LEFT$, RIGHT$ and MID$: HL is the
 ; string's slot and DE the next one,

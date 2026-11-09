@@ -44,6 +44,8 @@ NONEMPTY:
   jp z,SYNERR
   ld bc,0        ; IDs restart per line
   ld (STMTID),bc
+  xor a          ; no IF awaits an ELSE
+  ld (ELSDEP),a
   push hl        ; keep first body byte
 
 ; line 0 may be first
@@ -144,6 +146,16 @@ STKEY:
   jp z,TRYGO
   cp $99         ; PRINT, including ?
   jr z,PRINT
+  cp $CC         ; ELSE
+  jp z,TRYELSE
+  cp $D2         ; CLS
+  jp z,TRYCLS
+  cp $CF         ; OUT
+  jp z,TRYOUT
+  cp $D6         ; RANDOMIZE
+  jp z,TRYRANDZ
+  cp $D7         ; RANDOM
+  jp z,TRYRAND
   cp $AA         ; expression operators
                  ; cannot start a stmt
   jr c,STEND
@@ -154,9 +166,7 @@ STEND:
   cp $80         ; END
   jp nz,SLICE
   call SPACES
-  or a           ; END at line end
-  jr z,GENSTOP
-  cp ':'         ; boundary after END
+  call ENDST     ; END ends a statement
   jp nz,SYNERR
 
 ; END transfers directly to runtime
@@ -188,6 +198,8 @@ PRINT:
   or a
   jr z,NEWLINE
   cp ':'         ; end of this PRINT
+  jr z,NEWLINE
+  cp $CC         ; or ELSE
   jr z,NEWLINE
   cp ')'         ; invalid primary
   jp z,SYNERR
@@ -233,9 +245,7 @@ PRINTSEP:
 PRBOUND:
   cp ')'         ; keep printed prefix
   jp z,SYNERR
-  or a
-  jr z,NEWLINE
-  cp ':'         ; PRINT ends at colon
+  call ENDST     ; PRINT ends here?
   jp nz,SLICE
 
 ; The generated newline uses the same
@@ -260,19 +270,30 @@ SEMICOL:
 
 SEMIAFT:
   call SPACES
-  or a           ; omit final newline
-  jr z,NEXTSTMT
-  cp ':'         ; colon ends PRINT
+  call ENDST     ; no final newline
   jp nz,PRINT
 
 NEXTSTMT:
   call SPACES
   or a           ; next physical line
   jp z,SCAN
+  cp $CC         ; ELSE is a statement
+  jp z,STATEMEN
   cp ':'         ; next statement only
   jp nz,SLICE
   inc hl         ; skip the colon
   jp STATEMEN
+
+; Z when A ends a statement: the line's
+; end, a colon or ELSE.
+
+ENDST:
+  or a
+  ret z
+  cp ':'
+  ret z
+  cp $CC         ; ELSE
+  ret
 
 %include "SPACE.ASM"
 

@@ -165,9 +165,7 @@ VASSLIT:
 
 VBOUND:
   call SPACES    ; selected whitespace
-  or a           ; kind/status boundary
-  ret z
-  cp ':'         ; statement delimiter
+  call ENDST     ; statement end?
   ret z
   jp SLICE
 

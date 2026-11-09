@@ -47,6 +47,10 @@ XPLOOP:
   jr c,XPNOFUN
   cp $CB         ; after MID$
   jp c,XPSFUNC
+  cp $CE         ; INP
+  jp z,XPSFUNC
+  cp $D1         ; STRING$
+  jp z,XPSFUNC
 
 XPNOFUN:
   cp '('
