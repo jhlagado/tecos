@@ -85,8 +85,7 @@
     "RGOTO",
     "RGERROR",
     "RGTRAP",
-    "GOERRF",
-    "GOERLF"
+    "GOERRF"
   ],
   "test/programs/gorun.asm": [
     "TESTAPP"
@@ -378,8 +377,7 @@
     "EXPRINT",
     "I16CALL",
     "XPAKEY",
-    "XPAERR",
-    "XPAERL"
+    "XPAERR"
   ],
   "src/runtime/f32/floorent.asm": [
     "F32FLO"

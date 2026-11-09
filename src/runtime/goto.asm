@@ -208,7 +208,7 @@ GOSTORE:
   xor a          ; no low bits
   ld (de),a
   inc de
-  ld a,l
+  ld a,l         ; the middle bits
   ld (de),a
   inc de
   ld a,b         ; exponent low bit
@@ -228,12 +228,14 @@ GOSTORE:
 ; First letter, message length and
 ; MBASIC error number.
 
-RGCODES:  DB    'N',27,1,'S',17,2,'R',31,3
-          DB    'O',22,4,'I',27,5,'O',19,6
-          DB    'O',24,7,'U',28,8,'B',24,9
-          DB    'R',24,10,'D',27,11
-          DB    'T',24,13,'S',26,15
-          DB    'U',27,18,0
+RGCODES:  DB    'N',27,1,'S',17,2
+          DB    'R',31,3,'O',22,4
+          DB    'I',27,5,'O',19,6
+          DB    'O',24,7,'U',28,8
+          DB    'B',24,9,'R',24,10
+          DB    'D',27,11,'T',24,13
+          DB    'S',26,15,'U',27,18
+          DB    0
 
 GOSTATE:
 GOTRAP:   DW    0

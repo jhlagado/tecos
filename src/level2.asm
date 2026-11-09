@@ -212,6 +212,7 @@ DEFLET:
   jp nc,SYNERR
   inc hl         ; past it
   ret
+
 ; ON ERROR GOTO line, with HL at the ERR
 ; token: ERROR is ERR then OR. Line 0
 ; disarms the trap; another must exist.

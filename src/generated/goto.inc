@@ -3,8 +3,8 @@
 ; Edit runtime/goto.asm, not these bytes.
 
 ; Source SHA256:
-; 65e74a47079255a0d5da773d668c8eb0
-; bbd88a643514c1a38cccfe18efcee284
+; 9e80a6e060d9501c8cfe6c96ce06b915
+; 6e412097509ff661b712e9ecd29d5603
 
 ; Template SHA256:
 ; 882c4fd8afbbda0eda8028047ff061d1
