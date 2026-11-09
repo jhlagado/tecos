@@ -692,12 +692,14 @@ def main():
     finally:
         if DIRECT is not None and not CLOSED:
             hold('FINAL_DRAIN'); waits = drain()
-        for fd in (aggregate, LEDGER):
-            if fd is not None:
-                try:
-                    os.fsync(fd)
-                finally:
-                    os.close(fd)
+        for name, fd in (('aggregate', aggregate), ('ledger', LEDGER)):
+            if fd is None: continue
+            try: os.fsync(fd)
+            except BaseException as error:
+                hold(name + ' FSYNC ' + type(error).__name__ + ': ' + str(error))
+            try: os.close(fd)
+            except BaseException as error:
+                hold(name + ' CLOSE ' + type(error).__name__ + ': ' + str(error))
         receipt.update(completedAttempts=count, completeBufferPut=positive, specificRefusals=refused,
             held=HELD, signals=sorted(LATCHED), finalECHILD=CLOSED,
             lastActualWaits=waits if HELD else [], originalPartialsRetained=True,
