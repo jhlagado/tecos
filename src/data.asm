@@ -10,6 +10,11 @@ BASTYPE:  DB    "BAS"
 COMTYPE:  DB    "COM"
 TEMPNAME: DB    "BZ000000$$$"
 MAGIC:    DB    "BZ01"
+
+; The targets of RST 1 to RST 6.
+
+RSTTAB:   DW    EMIT,WORDOUT,EMITS
+          DW    SPACES,LDHLW,EMITW
 CRLF:     DB    13,10
 OKMSG:    DB    "COM written",13,10,"$"
 USEMSG:   DB    "Usage: BAZA [d:]name",13,10,"$"

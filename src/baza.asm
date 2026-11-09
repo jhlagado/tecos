@@ -48,11 +48,6 @@ DEFTAB    EQU   FORKIND+1
 %include "RTL.INC"
 %include "NUMBODY.ASM"
 
-; The targets of RST 1 to RST 6.
-
-RSTTAB:   DW    EMIT,WORDOUT,EMITS
-          DW    SPACES,LDHLW,EMITW
-
 ; Start the native compiler from the
 ; CP/M command tail. Check that its
 ; image fits below (0006h), then use its
