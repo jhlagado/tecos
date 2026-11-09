@@ -371,15 +371,15 @@ CALLREL:
 ; address, as RTWORD, GOWORD or CTWORD.
 
 EMITRT:
-  call EMIT
+  call EMIT      ; the opcode
   jp RTWORD
 
 EMITGO:
-  call EMIT
+  call EMIT      ; the opcode
   jp GOWORD
 
 EMITCT:
-  call EMIT
+  call EMIT      ; the opcode
   jp CTWORD
 
 ; Emit the bytes that follow the CALL, a

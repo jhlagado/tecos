@@ -356,7 +356,7 @@ COMMASP:
 
 COMMAZ:
   ld de,RT_COL
-  call EMITRT
+  call EMITRT    ; LD A,(column)
 
 ; Emit SUB 16, the zone width, JR
 ; NC,back to SUB, four bytes back, NEG:

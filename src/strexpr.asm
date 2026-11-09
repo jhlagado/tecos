@@ -291,7 +291,7 @@ XPSFFRE:
   call EMITS
   DB 2,$ED,$5B
   ld de,RT_CTX+10
-  call RTWORD
+  call RTWORD    ; the array end
 
 ; Emit OR A, SBC HL,DE, second byte.
 
@@ -375,7 +375,7 @@ XPSFVAL:
   call WORDOUT
   ld a,$0E       ; LD C,0: ASCII signs
   call EMIT
-  xor a
+  xor a          ; its high byte
   call EMIT
   ld hl,(NOUTVAL)
   ld de,DV_DEC
