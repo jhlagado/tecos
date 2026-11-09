@@ -11,15 +11,15 @@
     {
       "path": "/workspace/thorium/tools/qualification/rompeak/peak.mjs",
       "realpath": "/workspace/thorium/tools/qualification/rompeak/peak.mjs",
-      "bytes": 27415,
-      "sha256": "960e29493542be24f95e6352b0c8257efd16fdbbef376b2be54bea887fc93852",
+      "bytes": 27897,
+      "sha256": "628cc6627c99000b0a9e86abf96cf8d72409b4d1f43cd908e0b5513bbe3ecf47",
       "mode": "0o644"
     },
     {
       "path": "/workspace/thorium/tools/qualification/rompeak/peak.py",
       "realpath": "/workspace/thorium/tools/qualification/rompeak/peak.py",
-      "bytes": 41042,
-      "sha256": "95a0d7fdff67ea25e3ebf996f4a5f1594cb75e37d8deee889a78abb71079e9a3",
+      "bytes": 45707,
+      "sha256": "4921dad6018a7d4d2f7a4cc2788d4d002678334ae02dfa50e5e70a9f359d2d6c",
       "mode": "0o644"
     }
   ],
@@ -2168,5 +2168,30 @@
   ],
   "designArchive": "Origo studies/p5-tdb/evidence/romprc01/source.tgz",
   "python": "/opt/tool/runtime/dependencies/python/bin/python3.12",
-  "implementationStage": "FIRST_OUTER_DRAFT_UNREVIEWED_INCOMPLETE"
+  "implementationStage": "CORRECTED_SOURCE_PENDING_DIFFERENT_READBACK",
+  "authorityBindingPolicy": {
+    "descriptor": "grant SHA256 and declared bytes bind exact initially parsed bytes",
+    "oldNativePlan": "stable bounded full declared identity before JSON parse and checking authority",
+    "immutableFrames": "descriptor, old plan, grant and original preflight rechecked after subject and before final SELF",
+    "grantAdditionalFields": [
+      "descriptorBytes",
+      "originalPreflightBytes"
+    ],
+    "worker": "same descriptor/grant bytes rechecked without replacing their parsed bindings",
+    "validJsonPlanIdentityControlRequiredBeforeSdk": true,
+    "controlExecuted": false
+  },
+  "finalisationPolicy": {
+    "report": "retained observations pending final price and terminal; immutable once attempted",
+    "receipt": "explicit known finalisation failure state/reasons; terminalCandidate is provisional",
+    "lateFailure": "separate bounded ROMPRICE_OUTER_FINAL_TAIL marker; receipt is never overwritten",
+    "outsideJoin": "actual tool return, marker, receipt, original clocks and containing price must all join",
+    "actualQualification": false
+  },
+  "diagnosticOverhead": {
+    "captureNumericFd": "writes the original encoded Buffer directly without full-payload clone",
+    "commonWork": "fresh projection, journal, source/authority hashing and generated/common output readback remain included",
+    "historicalCounterfactualExact": false,
+    "fitObserved": false
+  }
 }

@@ -37,17 +37,19 @@ function stable(path, maximum = 16 * 1024 * 1024, expected = null) {
 
 need(process.argv.length === 4 && process.argv[2] === DESCRIPTOR &&
   ['1', '2'].includes(process.argv[3]), 'closed internal arm');
-const PLAN = JSON.parse(stable(DESCRIPTOR, 2097152));
+const PLAN_BYTES = stable(DESCRIPTOR, 2097152);
+const PLAN = JSON.parse(PLAN_BYTES.toString('utf8'));
 // Incomplete source cannot create inputs
 // or enter the SDK while awaiting review.
 need(PLAN.completeImplementation === true, 'ROMPRICE_INCOMPLETE_SOURCE');
 need(PLAN.runtimeAuthority === false && PLAN.design.nativeQualification === false,
   'descriptor grants no runtime authority');
 const GRANT_PATH = PLAN.design.rootOutputPaths.allocation.path;
-const grant = JSON.parse(stable(GRANT_PATH, 16384));
+const GRANT_BYTES = stable(GRANT_PATH, 16384);
+const grant = JSON.parse(GRANT_BYTES.toString('utf8'));
 need(grant.kind === 'ROMPRICE_EXECUTION_ALLOCATION' && grant.actualAuthority === true &&
   grant.state === 'ISSUED_BY_ROOT' && /^[0-9a-f]{40}$/.test(grant.publicationCommit ?? '') &&
-  grant.descriptorSha256 === sha(stable(DESCRIPTOR, 2097152)) &&
+  grant.descriptorSha256 === sha(PLAN_BYTES) && grant.descriptorBytes === PLAN_BYTES.length &&
   grant.workerSha256 === sha(stable(fileURLToPath(import.meta.url), 32768)), 'outside exact allocation');
 need(grant.sourceAdmission === true && grant.originalPreflightPassed === true &&
   /^[1-9][0-9]*$/.test(grant.originalExternalEntryNs ?? ''), 'outside source and clock binding');
@@ -93,9 +95,12 @@ function writeAll(fd, bytes) {
 }
 
 function writeFileSync(path, value) {
-  const bytes = typeof value === 'string' ? Buffer.from(value) : Buffer.from(value);
+  if (typeof path === 'number') {
+    need(Buffer.isBuffer(value) && value.length <= maximumFile, 'complete capture Buffer bound');
+    writeAll(path, value); return;
+  }
+  const bytes = Buffer.isBuffer(value) ? value : Buffer.from(value);
   need(bytes.length <= maximumFile, 'complete output file bound');
-  if (typeof path === 'number') { writeAll(path, bytes); return; }
   need(path.startsWith(ARM.root + '/') && ownedDirs.has(dirname(path)), 'owned output scope');
   directory(dirname(path));
   const old = owned.get(path);
@@ -151,6 +156,10 @@ function checkGenerated(phase) {
     need(value.length === expected.identity.bytes && sha(value) === expected.identity.sha256,
       'actual generated input ' + phase + '/' + expected.name);
   }
+}
+function checkAuthorities() {
+  for (const [path, bytes, mode] of [[DESCRIPTOR, PLAN_BYTES, '0o644'], [GRANT_PATH, GRANT_BYTES, '0o600']])
+    stable(path, bytes.length, { bytes: bytes.length, sha256: sha(bytes), mode });
 }
 function closeDirectories() {
   for (const path of Array.from(ownedDirs.keys()).reverse()) {
@@ -542,6 +551,7 @@ async function buildProfile(name) {
 
 
 try {
+  checkAuthorities();
   directory(ARM.root);
   journal = fs.openSync(ARM.journal, fs.constants.O_WRONLY | fs.constants.O_CREAT |
     fs.constants.O_EXCL | fs.constants.O_NOFOLLOW, 0o600);
@@ -566,7 +576,7 @@ try {
   need(census.sha256 === PLAN.design.ROMOracle &&
     sha(stable(join(ROOT, 'build/debug80/tecos.rom'))) === PLAN.design.ROMOracle,
     'historical native ROM');
-  closeDirectories(); mark(16);
+  closeDirectories(); checkAuthorities(); mark(16);
   fs.fsyncSync(journal); fs.closeSync(journal); journal = null;
   const last = row(17, process.resourceUsage(), process.hrtime.bigint().toString());
   const marker = JSON.stringify({ kind: 'ROMPRICE_LEAF_FINAL', actual: last,

@@ -16,9 +16,10 @@ import sys
 import traceback
 
 HERE = Path(__file__).resolve().parent
-PEAK = json.loads((HERE / 'peak.dat').read_text())
-OLD_PLAN_PATH = Path(PEAK['design']['originalNativePlan']['path'])
-PLAN = json.loads(OLD_PLAN_PATH.read_text())
+PEAK = None
+OLD_PLAN_PATH = None
+PLAN = None
+AUTHORITY_FRAMES = {}
 LATCHED = set()
 DIRECT = None
 DIRECT_SIGNAL_ALLOWED = False
@@ -46,6 +47,42 @@ def digest(path):
         for block in iter(lambda: source.read(131072), b''):
             value.update(block)
     return value.hexdigest()
+
+
+# Verify authority bytes before parsing.
+# Later checks use the same file frame.
+def authority_bytes(path, maximum, expected=None, retain=True):
+    before = path.lstat()
+    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and
+            0 <= before.st_size <= maximum and path.resolve() == path, 'plain bounded authority')
+    identity = lambda v: [str(getattr(v, k)) for k in
+        ('st_dev', 'st_ino', 'st_size', 'st_mode', 'st_nlink', 'st_mtime_ns', 'st_ctime_ns')]
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    h = hashlib.sha256(); count = 0; chunks = []
+    try:
+        require(identity(os.fstat(fd)) == identity(before), 'authority open identity')
+        while True:
+            block = os.read(fd, 65536)
+            if not block: break
+            count += len(block); require(count <= maximum, 'authority EOF cap'); h.update(block)
+            if retain: chunks.append(block)
+        after = os.fstat(fd); named = path.lstat()
+        require(count == before.st_size and identity(after) == identity(before) == identity(named) and
+                path.resolve() == path, 'stable complete authority EOF')
+    finally:
+        os.close(fd)
+    frame = dict(path=str(path), realpath=str(path), bytes=count, mode=oct(stat.S_IMODE(before.st_mode)),
+                 sha256=h.hexdigest(), identity=identity(before))
+    expected = expected or {}
+    require(frame['mode'] == expected.get('mode', '0o600'), 'authority mode')
+    for key in ('realpath', 'bytes', 'mode', 'sha256', 'identity'):
+        if key in expected: require(frame[key] == expected[key], 'authority binding: ' + key)
+    return (b''.join(chunks) if retain else None), frame
+
+
+def recheck_authorities():
+    for path, frame in AUTHORITY_FRAMES.items():
+        authority_bytes(Path(path), frame['bytes'], frame, retain=False)
 
 
 def members(offer):
@@ -511,6 +548,7 @@ def write_json(path, value, maximum):
 
 
 def sources():
+    recheck_authorities()
     members(PLAN)
     for row in PEAK['sourceRows'] + PEAK['design']['protected18']:
         path = Path(row['path']); value = path.lstat()
@@ -565,8 +603,10 @@ def read_json_lines(path, maximum):
 
 def main():
     global DIRECT, DIRECT_SIGNAL_ALLOWED, DIRECT_REAP_STARTED, FINAL_ECHILD, LAUNCH_STARTED
-    global ROOT, ACTIVE_ARM, WAITS, OUTPUTS
+    global ROOT, ACTIVE_ARM, WAITS, OUTPUTS, PEAK, PLAN, OLD_PLAN_PATH
     require(len(sys.argv) == 2 and 'ORIGO_GUARD' not in os.environ and sys.platform == 'linux', 'outside Linux owner')
+    raw_descriptor, descriptor_frame = authority_bytes(HERE / 'peak.dat', 2097152, {'mode': '0o644'})
+    PEAK = json.loads(raw_descriptor, parse_constant=reject_json)
     require(PEAK['completeImplementation'] is True, 'ROMPRICE_INCOMPLETE_SOURCE')
     require(sys.executable == PEAK['python'] and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,
             'pinned isolated interpreter')
@@ -575,17 +615,27 @@ def main():
     for number in (signal.SIGALRM, signal.SIGTERM, signal.SIGHUP, signal.SIGINT): signal.signal(number, latch)
     signal.setitimer(signal.ITIMER_REAL, max(.000001, 118 - (time.monotonic_ns() - BEGAN) / 1e9))
     path = Path(sys.argv[1]); require(str(path) == PEAK['design']['rootOutputPaths']['allocation']['path'], 'exact grant')
-    grant = read_json(path, 16384)
+    raw_grant, grant_frame = authority_bytes(path, 16384)
+    grant = json.loads(raw_grant, parse_constant=reject_json)
     require(grant['kind'] == 'ROMPRICE_EXECUTION_ALLOCATION' and grant['state'] == 'ISSUED_BY_ROOT' and
             grant['actualAuthority'] is True and grant['sourceAdmission'] is True and
-            grant['originalPreflightPassed'] is True and grant['descriptorSha256'] == digest(HERE / 'peak.dat') and
+            grant['originalPreflightPassed'] is True and grant['descriptorSha256'] == descriptor_frame['sha256'] and
+            grant['descriptorBytes'] == descriptor_frame['bytes'] and
             grant['outerSha256'] == digest(Path(__file__)) and grant['workerSha256'] == digest(HERE / 'peak.mjs') and
             re.fullmatch('[0-9a-f]{40}', grant['publicationCommit']), 'exact external source allocation')
+    OLD_PLAN_PATH = Path(PEAK['design']['originalNativePlan']['path'])
+    raw_plan, plan_frame = authority_bytes(OLD_PLAN_PATH, 2097152, PEAK['design']['originalNativePlan'])
+    PLAN = json.loads(raw_plan, parse_constant=reject_json)
+    for frame in (descriptor_frame, grant_frame, plan_frame):
+        AUTHORITY_FRAMES[frame['path']] = frame
     external = int(grant['originalExternalEntryNs'])
     require(0 < external <= BEGAN and BEGAN - external < 5000000000, 'same original clock')
     pre = PEAK['design']['rootOutputPaths']['preflight']
-    require(digest(Path(pre['path'])) == grant['originalPreflightSha256'], 'bound original preflight')
-    preflight = read_json(Path(pre['path']), pre['maximumBytes'])
+    raw_preflight, preflight_frame = authority_bytes(Path(pre['path']), pre['maximumBytes'],
+        dict(sha256=grant['originalPreflightSha256'], bytes=grant['originalPreflightBytes'], mode='0o600'))
+    preflight = json.loads(raw_preflight, parse_constant=reject_json)
+    AUTHORITY_FRAMES[preflight_frame['path']] = preflight_frame
+    del raw_descriptor, raw_grant, raw_plan, raw_preflight
     require(preflight['completedBeforePythonLaunch'] is True and preflight['descriptorSha256'] == grant['descriptorSha256'] and
             preflight['allMemberBytesModesRealpathsVerified'] is True and
             preflight['allRuntimeLinksTreesAndAbsencesVerified'] is True and preflight['freshNamesVerified'] is True,
@@ -647,28 +697,59 @@ def main():
                 leafAttainedPropagatedPeak=observations[-1]['maxRSSBytes'] == peak))
             if price > 629145600:
                 report['state'] = 'FAILED_PARTIAL_ATTRIBUTION'; raise ValueError('unchanged whole price exceeded; no next arm')
-        report['state'] = 'COMPLETE_PAIR_PENDING_INDEPENDENT_REVIEW'; code = 0
+        report['state'] = 'PAIR_OBSERVATIONS_RETAINED_PENDING_FINALISATION'; code = 0
     except BaseException as error:
         hold(type(error).__name__ + ': ' + str(error)); report['primaryError'] = traceback.format_exc(); code = 70
     finally:
         if LAUNCH_STARTED and not FINAL_ECHILD: hold('EXCEPTIONAL_OWNERSHIP_DRAIN'); own_all_children()
         report.update(waitsAllConsumed=FINAL_ECHILD, held=list(HELD), signals=sorted(LATCHED),
                       originalPartialArtifactsRetained=True, resourceReleaseAccepted=False)
-        paths = PEAK['design']['rootOutputPaths']
-        result = write_json(Path(paths['report']['path']), report, 262144)
-        waits = write_json(Path(paths['waits']['path']), report['waits'], 131072)
-        sources()
+        paths = PEAK['design']['rootOutputPaths']; result = None; waits = None
+        failures = []
+        def failed(phase, error):
+            failures.append(dict(phase=phase, error=str(error), stack=traceback.format_exc()))
+            print('ROMPRICE_FINALISATION_FAILURE', phase, traceback.format_exc(), file=sys.stderr, flush=True)
+        try: sources()
+        except BaseException as error: failed('postflight', error); code = 70
+        try: waits = write_json(Path(paths['waits']['path']), report['waits'], 131072)
+        except BaseException as error: failed('waits-publication', error); code = 70
+        if failures: report['state'] = 'FAILED_FINALISATION'
+        report['finalisationFailuresAtWrite'] = list(failures)
+        report['finalPriceAndTerminalStillPending'] = True
+        state_at_write = report['state']
+        try: result = write_json(Path(paths['report']['path']), report, 262144)
+        except BaseException as error: failed('report-publication', error); code = 70
+        try: sources()
+        except BaseException as error: failed('final-postflight', error); code = 70
         own = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
         price = own + 4 * largest + 8388608
-        if price > 629145600 or LATCHED or time.monotonic_ns() - BEGAN >= 118000000000: code = 70
-        receipt = dict(state=report['state'], terminal=code, report=result, waits=waits,
+        def tail_failures():
+            now = time.monotonic_ns()
+            return (['SIGNAL_LATCHED'] if LATCHED else []) + \
+                   (['OUTER_118_EXCEEDED'] if now - BEGAN >= 118000000000 else []) + \
+                   (['EXTERNAL_120_EXCEEDED'] if now - external >= 120000000000 else [])
+        reasons = (['WHOLE_PRICE_EXCEEDED'] if price > 629145600 else []) + tail_failures()
+        if reasons or failures: code = 70
+        state = 'FAILED_FINALISATION' if reasons or failures else (
+            'PAIR_DATA_RETAINED_PENDING_OUTSIDE_JUDGEMENT' if code == 0 else report['state'])
+        receipt = dict(state=state, terminalCandidate=code, terminalIsProvisional=True,
+            report=result, reportStateAtWrite=state_at_write, waits=waits,
+            finalisationFailures=failures, failureReasons=reasons,
             launcherSelfPeakBytes=own, descendantPeakBytes=largest, conservativeBytes=price,
             formula='O+4*max(T_off,T_on)+8388608', limitBytes=629145600,
-            completedArms=len(report['arms']), resourceReleaseAccepted=False, nativeQualification=False)
-        write_json(Path(paths['outerReceipt']['path']), receipt, 65536)
-        if LATCHED or time.monotonic_ns() - BEGAN >= 118000000000 or time.monotonic_ns() - external >= 120000000000: code = 70
-        print(json.dumps(dict(kind='ROMPRICE_OUTER_RECEIPT', terminal=code,
-            elapsedThroughReceiptNs=time.monotonic_ns() - BEGAN, nativeQualification=False)), flush=True)
+            completedArms=len(report['arms']), resourceReleaseAccepted=False, nativeQualification=False,
+            actualToolReturnStillRequired=True)
+        saved_receipt = write_json(Path(paths['outerReceipt']['path']), receipt, 65536)
+        late = tail_failures()
+        if late: code = 70
+        marker = dict(kind='ROMPRICE_OUTER_FINAL_TAIL', state='FAILED_AFTER_RECEIPT' if late else state,
+            receipt=saved_receipt, receiptState=state, failureReasons=late,
+            terminalCandidate=code, terminalIsProvisional=True, actualToolReturnStillRequired=True,
+            elapsedThroughReceiptNs=time.monotonic_ns() - BEGAN, nativeQualification=False)
+        encoded = json.dumps(marker, separators=(',', ':'), allow_nan=False)
+        require(len((encoded + '\n').encode()) <= 4096, 'bounded separate final-tail marker')
+        print(encoded, flush=True)
+        if tail_failures(): code = 70
         signal.setitimer(signal.ITIMER_REAL, 0)
     return code
 
