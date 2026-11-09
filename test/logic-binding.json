@@ -18,7 +18,7 @@
     "src/runtime/strings.asm": "41398f2e412fc14f93a1bdd15301a44d2a4f786ed21d2d69e6f98bad37935b4b",
     "src/runtime/valtrap.asm": "0fe899f66c1b7e05963f06d5dcaf7cd59985ba931eb7f6ca8e90a7e07b7cf6e7",
     "src/runtime/rtdata.asm": "10bba021d228ab874a37bbf0b4a98303e7632ecb53e9daf006b7e98e38e88c56",
-    "src/runtime/input.asm": "e630923d59ff95f7d093c218beee4643c82ce325a401b7c361a0f50c3eecc3b6",
+    "src/runtime/input.asm": "fba70a622dfee1dc735b7d5219796e9a305bdddf3b26692008fea89fc10b9376",
     "src/runtime/fncall.asm": "ca01abccf56c3018c9c50c45196c3af83208d380589688694c3434393355b763",
     "src/runtime/mathfn.asm": "95099c189fff2ba7d197142ee933ffc5109dd14298354e23a590ff896b44b5de",
     "src/runtime/mathfn2.asm": "a29b088c33375bc6bb1c274db02602115720d15443c44930afb642f2eba34960",
@@ -2493,12 +2493,12 @@
         "str",
         "dec"
       ],
-      "bytes": 594,
-      "canonicalBytesHex": "22ec55ed53f0557832fa55d1ed53ee55ed73f255d5cd1b54c324552aec553afa5547b7c4050121b3550602cd05013e503200561100560e0adde5fde5cd0500fde1dde121b8550601cd05012101567e2322f45532fb55af32fe55c9ed53f85532fd553afe55b72816cd3a552809fe2c200dcd5255180821b5550603cd2b543e0132fe55cd3a552af45522f655fe22283a06003afb55b828097efe2c2804230418f17832fc55cd54553afd55b720552af6553afc5547ed5bf8550e00cd934478b7c87efe20204b230518f4cd52552af45522f65506003afb55b828097efe222804230418f17832fc55cd5455cd3a55fe22cc5255cd3a552805fe2cc211553afd55b7280e2af6553afc5547ed5bf855c3453d21b9550612cd0501cd1b54ed7bf2552aee55e53afb55b7c0e12af055e9cd3a55c821cb550610c305013afb55b7c82af4557efe202005cd525518eeb7c03c3e00c906012af4555816001922f4553afb559032fb55c9ed53f85532fd551eff0e06dde5fde5cd0500fde1dde132ff55473afd55b7281278b721ff55ed5bf855060120020600c3453d78b72806d630fe0a30062af855c3533c2a3d0211db550611c375023f203f3f200a3f5245444f2046524f4d2053544152540d0a3f45585452412049474e4f5245440d0a3f53594e544158204552524f5220494e20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-      "sha256": "60e536b0bd0de691b8fb301e5762aaf3d5558fa866ce999746c74dd95af64fec",
+      "bytes": 620,
+      "canonicalBytesHex": "af321956220556ed53095678321356d1ed530756ed730b56d5cd1f54c33a552a05563a135647b7c4050121cc550602cd05013e50321a56111a560e0adde5fde5cd0500fde1dde121d1550601cd0501211b567e23220d56321456af321756c9ed531156321656cd1e553a1756b72816cd53552809fe2c200dcd6b55180821ce550603cd2f543e01321756cd53552a0d56220f56fe22283a06003a1456b828097efe2c2804230418f178321556cd6d553a1656b720552a0f563a155647ed5b11560e00cd934478b7c87efe20204b230518f4cd6b552a0d56220f5606003a1456b828097efe222804230418f178321556cd6d55cd5355fe22cc6b55cd53552805fe2cc227553a1656b7281d2a0f563a155647ed5b1156c3453d3e01321956c93a1956b7c8af32195621d2550612cd0501cd1f54ed7b0b562a0756e53a1456b7c0e12a0956e9cd1e55cd5355c821e4550610c305013a1456b7c82a0d567efe202005cd6b5518eeb7c03c3e00c906012a0d5658160019220d563a145690321456c9ed5311563216561eff0e06dde5fde5cd0500fde1dde1321856473a1656b7281278b7211856ed5b1156060120020600c3453d78b72806d630fe0a30062a1156c3533c2a3d0211f4550611c375023f203f3f200a3f5245444f2046524f4d2053544152540d0a3f45585452412049474e4f5245440d0a3f53594e544158204552524f5220494e2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "6ea3d5431886c479ce1f598defdf44af5cc91aa33ba7d405bc21535d61755b0d",
       "fixups": [
         {
-          "offset": 1,
+          "offset": 2,
           "kind": 0,
           "class": "in"
         },
@@ -2513,7 +2513,7 @@
           "class": "in"
         },
         {
-          "offset": 14,
+          "offset": 13,
           "kind": 0,
           "class": "in"
         },
@@ -2528,67 +2528,67 @@
           "class": "in"
         },
         {
-          "offset": 25,
+          "offset": 26,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 28,
+          "offset": 29,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 31,
+          "offset": 32,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 36,
+          "offset": 35,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 40,
           "kind": 1,
           "class": "console"
         },
         {
-          "offset": 39,
+          "offset": 43,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 44,
+          "offset": 48,
           "kind": 1,
           "class": "console"
         },
         {
-          "offset": 49,
+          "offset": 53,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 52,
+          "offset": 56,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 68,
+          "offset": 72,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 73,
+          "offset": 77,
           "kind": 1,
           "class": "console"
         },
         {
-          "offset": 76,
+          "offset": 80,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 81,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 84,
+          "offset": 85,
           "kind": 0,
           "class": "in"
         },
@@ -2598,142 +2598,147 @@
           "class": "in"
         },
         {
-          "offset": 93,
+          "offset": 92,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 96,
+          "offset": 97,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 99,
+          "offset": 100,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 105,
+          "offset": 103,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 114,
+          "offset": 106,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 119,
+          "offset": 112,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 124,
+          "offset": 121,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 129,
+          "offset": 126,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 132,
+          "offset": 131,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 135,
+          "offset": 136,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 138,
+          "offset": 139,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 147,
+          "offset": 142,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 163,
+          "offset": 145,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 166,
+          "offset": 154,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 169,
+          "offset": 170,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 175,
+          "offset": 173,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 178,
+          "offset": 176,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 183,
+          "offset": 182,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 188,
+          "offset": 185,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 190,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 195,
           "kind": 4,
           "class": "dec"
         },
         {
-          "offset": 203,
+          "offset": 210,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 206,
+          "offset": 213,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 209,
+          "offset": 216,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 214,
+          "offset": 221,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 230,
+          "offset": 237,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 233,
+          "offset": 240,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 236,
+          "offset": 243,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 241,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 244,
+          "offset": 248,
           "kind": 0,
           "class": "in"
         },
@@ -2743,52 +2748,42 @@
           "class": "in"
         },
         {
-          "offset": 254,
+          "offset": 258,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 260,
+          "offset": 261,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 263,
+          "offset": 267,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 268,
+          "offset": 270,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 271,
+          "offset": 275,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 278,
           "kind": 3,
           "class": "str"
         },
         {
-          "offset": 274,
+          "offset": 283,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 279,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 282,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 286,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 289,
+          "offset": 287,
           "kind": 0,
           "class": "in"
         },
@@ -2798,24 +2793,29 @@
           "class": "in"
         },
         {
-          "offset": 299,
+          "offset": 296,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 303,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 307,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 312,
+          "offset": 301,
           "kind": 1,
           "class": "console"
+        },
+        {
+          "offset": 304,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 308,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 311,
+          "kind": 0,
+          "class": "in"
         },
         {
           "offset": 315,
@@ -2823,7 +2823,12 @@
           "class": "in"
         },
         {
-          "offset": 320,
+          "offset": 321,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 325,
           "kind": 0,
           "class": "in"
         },
@@ -2833,37 +2838,47 @@
           "class": "in"
         },
         {
-          "offset": 341,
+          "offset": 332,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 348,
+          "offset": 337,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 340,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 351,
+          "offset": 345,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 355,
+          "offset": 353,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 360,
+          "offset": 366,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 363,
+          "offset": 373,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 381,
+          "offset": 376,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 380,
           "kind": 0,
           "class": "in"
         },
@@ -2873,51 +2888,66 @@
           "class": "in"
         },
         {
-          "offset": 393,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 397,
+          "offset": 388,
           "kind": 0,
           "class": "in"
         },
         {
           "offset": 406,
-          "kind": 3,
-          "class": "str"
+          "kind": 0,
+          "class": "in"
         },
         {
-          "offset": 419,
+          "offset": 410,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 418,
           "kind": 0,
           "class": "in"
         },
         {
           "offset": 422,
-          "kind": 3,
-          "class": "str"
-        },
-        {
-          "offset": 425,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 428,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 433,
+          "offset": 431,
+          "kind": 3,
+          "class": "str"
+        },
+        {
+          "offset": 444,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 447,
+          "kind": 3,
+          "class": "str"
+        },
+        {
+          "offset": 450,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 453,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 458,
           "kind": 2,
           "class": "transfer"
         }
       ],
       "exports": {
         "IN_START": 0,
-        "IN_ITEM": 91,
-        "IN_END": 302,
-        "IN_GET": 358
+        "IN_ITEM": 95,
+        "IN_END": 324,
+        "IN_GET": 383
       }
     },
     {

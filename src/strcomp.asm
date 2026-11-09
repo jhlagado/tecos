@@ -110,8 +110,8 @@ VANOFUNC:
   cp '('         ; array element
   jp z,EXPRLET
   ld a,(RHSTYPE)
-  cp 1           ; integers convert
-  jp z,EXPRLET
+  cp 2           ; a number is loaded,
+  jp nz,EXPRLET  ; checked, as a value
   call VCELL     ; bind scalar source
   ld (SRCCELL),de
   call XPHASOP   ; numeric operator tail
@@ -123,15 +123,7 @@ VANOFUNC:
   cp c           ; both simple values
                  ; now
   jp nz,TYPERR
-  or a           ; kind/status boundary
-  jr z,VASSNUM
   call GENCOPY   ; immutable descriptor
-  jp NEXTSTMT    ; continue compiler
-                 ; scan
-
-VASSNUM:
-  call NCOPYVAL  ; canonical f32
-                 ; invariant
   jp NEXTSTMT    ; continue compiler
                  ; scan
 

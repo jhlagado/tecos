@@ -11,10 +11,21 @@ COMTYPE:  DB    "COM"
 TEMPNAME: DB    "BZ000000$$$"
 MAGIC:    DB    "BZ01"
 
-; The targets of RST 1 to RST 6.
+; RST 1 to RST 6 while the compiler
+; runs; the old vectors while it does.
 
-RSTTAB:   DW    EMIT,WORDOUT,EMITS
-          DW    SPACES,LDHLW,EMITW
+RSTIMG:   DB    $C3
+          DW    EMIT
+          DB    $C3
+          DW    WORDOUT
+          DB    $C3
+          DW    EMITS
+          DB    $C3
+          DW    SPACES
+          DB    $C3
+          DW    LDHLW
+          DB    $C3
+          DW    EMITW
 CRLF:     DB    13,10
 OKMSG:    DB    "COM written",13,10,"$"
 USEMSG:   DB    "Usage: BAZA [d:]name",13,10,"$"

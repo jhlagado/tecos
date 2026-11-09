@@ -23,16 +23,22 @@ USAGE:
 
 NOMEM:
   ld de,MEMMSG
+
+; Print DE and stop with status one; the
+; vectors are not claimed yet.
+
+EARLYERR:
   ld c,9         ; CP/M diagnostic text
   call 5
-  jr ERRDONE     ; status one
+  ld de,1        ; failure return status
+  jp FINISHX
 
 ; A loaded service holds a restart
 ; vector the compiler needs.
 
 RSTBUSY:
   ld de,RSTMSG
-  jr ERROR
+  jr EARLYERR
 
 ; Protect the existing final COM; do not
 ; replace it. No arguments; select the
@@ -224,7 +230,8 @@ ERRCHAR:
   ret
 
 ; End the compiler with status in DE.
-; Restore default DMA before setting
+; Give back RST 1 to RST 6, then
+; restore default DMA before setting
 ; TEC-OS return code 108, then jump to
 ; warm boot at zero. Never returns; no
 ; register or flag state survives as a
@@ -233,6 +240,13 @@ ERRCHAR:
 
 FINISH:
   push de        ; keep exit status
+  call RSTSWAP   ; the old vectors
+  jr FINDMA
+
+FINISHX:
+  push de        ; keep exit status
+
+FINDMA:
   ld de,$80
   ld c,26        ; select DMA record
   call 5
@@ -240,6 +254,36 @@ FINISH:
   ld c,108       ; TEC-OS return code
   call 5
   jp 0
+
+; Exchange the six vectors with RSTIMG:
+; the first call claims them and keeps
+; the old bytes, the second puts those
+; back. Main registers change.
+
+RSTSWAP:
+  ld hl,RSTIMG
+  ld de,8        ; RST 1
+  ld b,6
+
+RSWVEC:
+  ld c,3         ; JP and its target
+
+RSWBYTE:
+  ld a,(de)      ; vector byte
+  push af
+  ld a,(hl)      ; image byte
+  ld (de),a
+  pop af
+  ld (hl),a      ; kept
+  inc hl         ; next image byte
+  inc de
+  dec c          ; the next of three
+  jr nz,RSWBYTE
+  ld a,e
+  add a,5        ; the next vector
+  ld e,a
+  djnz RSWVEC
+  ret
 
 ; Report a BASIC error found while
 ; compiling (BZ-22): its BASIC error

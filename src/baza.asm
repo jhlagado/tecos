@@ -75,32 +75,21 @@ START:
 ; Claim RST 1 to RST 6: each becomes a
 ; JP to one of the six routines the code
 ; calls most, so each call is one byte.
-; TEC-OS's warm-boot sweep frees them
-; again. A vector a service holds is
-; refused.
+; A vector a service holds is refused.
+; The old contents are kept and FINISH
+; puts them back.
 
-  ld hl,RSTTAB
-  ld de,8        ; RST 1
+  ld hl,8        ; RST 1
+  ld de,8        ; vector spacing
   ld b,6
 
 RSTSET:
-  ld a,(de)
+  ld a,(hl)
   cp $C3         ; a service's JP?
   jp z,RSTBUSY
-  ld a,$C3       ; JP
-  ld (de),a
-  inc de
-  ld a,(hl)      ; its target
-  ld (de),a
-  inc hl
-  inc de         ; the high byte
-  ld a,(hl)
-  ld (de),a
-  inc hl         ; the next target
-  ld a,e
-  add a,6        ; the next vector
-  ld e,a
+  add hl,de      ; the next vector
   djnz RSTSET
+  call RSTSWAP   ; claim all six
   call CMDLINE   ; tail before DMA use
   call FINALNAM  ; same drive and stem
   call NOFINAL   ; protect the old COM

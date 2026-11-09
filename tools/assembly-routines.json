@@ -65,7 +65,9 @@
     "SYNERR",
     "CERROR",
     "PRDEC",
-    "RSTBUSY"
+    "RSTBUSY",
+    "EARLYERR",
+    "RSTSWAP"
   ],
   "src/data.asm": [],
   "src/runtime/console.asm": [
@@ -538,7 +540,9 @@
     "IN_END",
     "INSKIP",
     "INADV",
-    "IN_GET"
+    "IN_GET",
+    "INRLATE",
+    "INRCHK"
   ],
   "src/runtime/fncall.asm": [
     "FN_CALL"

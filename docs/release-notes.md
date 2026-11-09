@@ -4,8 +4,9 @@
 
 Baza compiles 8K Microsoft BASIC, version 2, with the TRS-80 Level II
 additions that typed-in and game programs use, into standalone CP/M `.COM`
-programs. It runs natively on TEC-OS or any CP/M 2.2 system with the same
-BDOS behaviour.
+programs. It runs natively on TEC-OS, or on a CP/M 2.2 system with the
+same BDOS behaviour that leaves the restart vectors `RST 1` to `RST 6`
+free.
 
 ### What is in it
 
@@ -30,12 +31,12 @@ behaviour, and the README lists what is not included.
 
 | File | Bytes |
 | --- | ---: |
-| `BAZA.COM` | 13,952 |
-| `BAZA.RTL` | 10,880 |
+| `BAZA.COM` | 14,080 |
+| `BAZA.RTL` | 11,008 |
 
 The compiler occupies 17,015 bytes of memory when it runs, its zero-filled
 workspace included. A compiled program holds only the runtime modules it
-uses: a `PRINT`-only program is 418 bytes.
+uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
 
 ### Requirements and limits
 
@@ -44,8 +45,10 @@ uses: a `PRINT`-only program is 418 bytes.
 - Lines are at most 255 bytes, names keep two significant characters, and
   `IF` statements with an `ELSE` nest eight deep on a line.
 - The compiler claims the restart vectors `RST 1` to `RST 6` while it runs
-  and stops with "RST in use" if a loaded TEC-OS service holds one.
-  Compiled programs use none.
+  and puts back what they held when it stops. It refuses to start, with
+  "RST in use", if any of them already holds a jump. Compiled programs use
+  none.
+- `CLR` is not included (see the README for the full list).
 - Qualification is native, in the pinned TEC-OS emulator: the full native
   group (619 cases, 473 compiled and run) and the corpus. It has not been
   run on hardware (Origo P7 BZ-20).

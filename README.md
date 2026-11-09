@@ -1,7 +1,8 @@
 # Baza
 
 Baza is a native Z80 compiler for programs in Microsoft BASIC. It runs on
-TEC-OS, or any CP/M 2.2 system with the same BDOS behaviour, and turns a
+TEC-OS, or a CP/M 2.2 system with the same BDOS behaviour that leaves the
+restart vectors `RST 1` to `RST 6` free, and turns a
 numbered BASIC source file into a standalone `.COM` program that loads at
 `0100h`. The compiled program needs neither the compiler nor its library.
 
@@ -28,8 +29,8 @@ overwritten. The compiler needs two files on the current drive:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 13,952 bytes |
-| `BAZA.RTL` | The runtime library the compiler copies into programs, 10,880 bytes |
+| `BAZA.COM` | The compiler, 14,080 bytes |
+| `BAZA.RTL` | The runtime library the compiler copies into programs, 11,008 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.
@@ -57,7 +58,7 @@ every departure from the reference, and
 - **Arrays** of numbers, integers and strings with any number of
   subscripts.
 
-Not included: `USR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`, `MOD`,
+Not included: `USR`, `CLR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`, `MOD`,
 `\`, `&H` constants, `INSTR`, double precision and `DEFDBL`, `DEF FN`
 with several or string arguments, plain `RESUME`, `RESUME NEXT` and
 `ERROR n`, files and channels, the interactive commands (`LIST`, `RUN`,
@@ -69,7 +70,7 @@ particular machines.
 A compiled program starts with a jump to the runtime's startup code. The
 application follows at `0103h`, and only the runtime modules it uses come
 after it: the console core always, the transfer, control and numeric modules
-when the program needs them. A `PRINT`-only program is 418 bytes.
+when the program needs them. A `PRINT`-only program is 418 logical bytes in a 512-byte file.
 
 ## Building and testing
 

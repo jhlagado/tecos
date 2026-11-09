@@ -22,6 +22,8 @@
 ; leaves to. Main registers change.
 
 IN_START:
+  xor a          ; no REDO pending
+  ld (INRPEND),a
   ld (INPROMP),hl
   ld (INEXIT),de
   ld a,b         ; prompt length
@@ -74,6 +76,7 @@ INREAD:
 IN_ITEM:
   ld (INSLOT),de
   ld (INKIND),a  ; kind wanted
+  call INRCHK    ; a REDO pending?
   ld a,(INTAKEN)
   or a           ; the first item?
   jr z,INITEM    ; no comma yet
@@ -135,7 +138,7 @@ INNUMSP:
   ret z
   ld a,(hl)      ; next byte
   cp 32          ; a trailing space
-  jr nz,INREDO
+  jr nz,INRLATE
   inc hl         ; skip it
   dec b
   jr INNUMSP
@@ -181,6 +184,25 @@ INSTR:
   ld de,(INSLOT)
   jp ST_MAKE     ; into string space
 
+; Text after a number: as in the
+; reference, the number is stored first
+; and the next item or the statement's
+; end restarts it.
+
+INRLATE:
+  ld a,1         ; a REDO is pending
+  ld (INRPEND),a
+  ret
+
+; Restart a pending REDO. A changes.
+
+INRCHK:
+  ld a,(INRPEND)
+  or a           ; pending?
+  ret z
+  xor a          ; taken now
+  ld (INRPEND),a
+
 ; Restart the statement: say so, ask
 ; again and resume after IN_START.
 
@@ -209,6 +231,7 @@ INBLANK:
 ; IGNORED.
 
 IN_END:
+  call INRCHK    ; a REDO pending?
   call INSKIP    ; A = next byte
   ret z          ; nothing left
   ld hl,INXTRA   ; the message
@@ -327,4 +350,5 @@ INLEN:    DB    0
 INKIND:   DB    0
 INTAKEN:  DB    0
 INKEY:    DB    0
+INRPEND:  DB    0
 INBUF:    DS    82

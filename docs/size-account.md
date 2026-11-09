@@ -1,9 +1,9 @@
 # Compiler size account
 
-## Current: 13,952 file bytes
+## Current: 14,080 file bytes
 
-`BAZA.COM` at Baza `3d989a7` is 13,952 file bytes, 13,943 of code and
-initialised data, with a 10,880-byte runtime library `BAZA.RTL`. The 130-byte
+`BAZA.COM` for the first release is 14,080 file bytes, 13,972 of code and
+initialised data, with an 11,008-byte runtime library `BAZA.RTL`. The 130-byte
 build receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped
 file does not hold it. The zero-filled workspace starts at `BSSBASE`, 3900h:
 1,911 bytes of numeric work, the operator and type stacks, FCBs, buffers and
@@ -17,17 +17,17 @@ debug file:
 | --- | ---: |
 | `exprcomp.asm` | 1,360 |
 | `expr.asm` | 960 |
-| `data.asm` | 797 |
+| `data.asm` | 902 |
 | `strexpr.asm` | 733 |
 | `datacomp.asm` | 704 |
 | `decf32.asm` | 657 |
 | `numcomp.asm` | 582 |
 | `emit.asm` | 565 |
-| `scan.asm` | 538 |
+| `scan.asm` | 545 |
 | `level2.asm` | 490 |
 | `iflow.asm` | 428 |
 | `fncomp.asm` | 418 |
-| the other 26 files | 5,720 |
+| the other 26 files | 5,736 |
 
 Compression took the compiler from 17,152 bytes, once the Level II and V2
 features were in, to 14,848 in round one and 13,952 in round two (Origo P7
@@ -35,6 +35,10 @@ BZ-27). The main steps were: the compiler's state moved into the workspace;
 shared emit helpers, with byte strings inline after the call; a table-driven
 runtime layout; the keyword table as spellings alone; shared tails and
 register saves; and RST 1 to RST 6 for the six most-called routines.
+The release review then added 128 file bytes: the compiler keeps the six
+vectors it claims and puts them back on exit, a number copied between
+variables goes through the checked loader, and `INPUT` stores a number's
+parsed prefix before it asks again.
 `tools/compress-report.mjs` finds the repeats and shared tails that remain.
 
 ## History
