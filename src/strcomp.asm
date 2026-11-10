@@ -94,11 +94,13 @@ TRYLET:
   jp z,VASSLIT
 
 ; An integer target floors its value,
-; which only the expression path does.
+; which only the expression path does,
+; unless INTLET finds a form it can
+; compile as 16-bit code.
 
   ld a,(TARGTYPE)
   cp 1           ; an integer target?
-  jp z,EXPRLET
+  jp z,INTLET
   call NGETLIT   ; a numeric literal?
   cp 2           ; no: maybe a name
   jr z,VASSNAME

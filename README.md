@@ -76,6 +76,9 @@ every departure from the reference, and
   and `REG` reads what it returned. `VARPTR` gives a variable's address. This is how a program drives the
   PICO9918 or makes a sound. See [docs/call.md](docs/call.md) and
   `examples/BOUNCE.BAS`.
+- **Speed:** integer variables in simple statements compile to 16-bit
+  code. [docs/speed.md](docs/speed.md) says which forms are fast and what
+  each operation costs.
 
 Not included: `USR` (use `CALL`), `CLR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`, `MOD`,
 `\`, `&H` constants, `INSTR`, double precision and `DEFDBL`, `DEF FN`

@@ -628,5 +628,12 @@
     "XPARVP",
     "XPSFVAR",
     "CLLIT"
+  ],
+  "src/intcomp.asm": [
+    "INTLET",
+    "INTCOND",
+    "INTLOAD",
+    "INTOPER",
+    "INTNUM"
   ]
 }

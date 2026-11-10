@@ -1,0 +1,61 @@
+# Writing fast programs
+
+Baza's numbers are f32 values, and f32 arithmetic on a Z80 is slow: an
+addition takes about 3,000 T-states, close to a millisecond at 4 MHz. A
+game's inner loop wants to avoid it. These forms compile to short 16-bit
+code with no f32 arithmetic at all.
+
+## Integer variables
+
+A name ending in `%`, or one made integer by `DEFINT`, holds a whole
+number from -32768 to 32767. These statements are compiled as 16-bit code
+when every variable in them is an integer scalar and every number is a
+whole number from 0 to 32767:
+
+| Form | Example |
+| --- | --- |
+| A copy | `x% = y%` or `x% = 20` |
+| One addition or subtraction | `x% = x% + dx%` or `n% = n% - 1` |
+| An `IF` with one relation | `if x% > 232 then 500` |
+| `FOR` and `NEXT` on an integer variable | `for i% = 0 to 3` |
+
+A sum or difference outside -32768 to 32767 is ILLEGAL QUANTITY, as it is
+whenever a value too large is stored in an integer.
+
+Anything else still works but goes through f32: a multiplication, more
+than one operator, `AND` or `OR`, an array element, a function. So a
+longer calculation is faster as several short statements:
+
+```
+100 t% = x% + dx%: t% = t% - 8
+110 if t% < 0 then dx% = 0 - dx%
+```
+
+## Costs to know
+
+Measured on the emulated TEC-1G, in T-states (4,000 is a millisecond):
+
+| Operation | T-states |
+| --- | ---: |
+| `x% = x% + d%` | about 170 |
+| `if x% > 232 then` | about 160 |
+| `next` on an integer variable | about 900 |
+| `next` on an f32 variable | about 4,100 |
+| `y = d + 1` in f32 | about 3,000 |
+| An array element read, `y = x(i)` | about 2,400 |
+| `if y >= 8 and y <= 232 then` | about 3,600 |
+| `call` with no arguments | about 400 |
+| A `call` argument that is a whole number | about 50 |
+| A `call` argument that is a variable | about 900 |
+
+## Calling machine code
+
+A `CALL` argument written as a whole number, such as `de = 1`, is loaded
+as a constant. Any other argument is evaluated in f32 and converted, so
+keep arguments simple inside a loop, or work them out once before it.
+
+## Compiling
+
+The compiler writes its output a record at a time. On TEC-OS drive `A:`
+every record goes straight to the card. Drive `B:` gathers them, so
+compiling there, with `BAZA B:NAME`, is quicker.

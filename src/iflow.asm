@@ -21,12 +21,16 @@
 ; The code tests the condition's f32
 ; value and jumps to its ELSE's code,
 ; or the next line's, when it is zero.
+; A relation between integers is
+; compared by INTCOND's code instead.
 ; THEN followed by digits, or GOTO, is
 ; a GOTO. THEN followed by statements
 ; continues the line. Anything else is
 ; SYNTAX. Main registers change.
 
 TRYIF:
+  call INTCOND   ; an integer relation?
+  jr nc,IFJUMP
   call FXPR      ; condition to slot 0
   push hl        ; after the condition
 
@@ -65,13 +69,20 @@ TRYIF:
 
   call XPEMPTY   ; reset the slot top
   pop hl         ; after the condition
+  ld a,$CA       ; JP Z,the false path
+
+; A is the opcode of the jump taken
+; when the condition is false.
+
+IFJUMP:
+  push af        ; the jump's opcode
   push hl
   call ELMATCH   ; an ELSE of its own?
   call z,ELPUSH  ; DE = its code
   call nz,NEXTLINE
-  ld a,$CA       ; JP Z,the false path
-  rst $30
   pop hl         ; after the condition
+  pop af
+  rst $30        ; the jump
   rst $20
   cp $A7         ; THEN
   jr z,IFTHEN

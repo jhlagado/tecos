@@ -28,7 +28,7 @@
       "ordinal": 56,
       "name": "FP_SHR",
       "path": "src/runtime/f32/f038.asm",
-      "bytes": 34
+      "bytes": 70
     },
     {
       "ordinal": 57,
@@ -103,7 +103,7 @@
       "bytes": 49
     }
   ],
-  "codeBytes": 851,
+  "codeBytes": 887,
   "scratchBytes": 24,
   "scope": "The f32 core: its modules, their order and sizes"
 }

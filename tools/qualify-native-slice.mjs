@@ -505,6 +505,11 @@ run({id:'l2-integer-floors',source:'10 A%=0.5:B%=-0.5:C%=-1:D%=-1.5:E%=32767.9:F
 run({id:'l2-integer-floor-too-low',source:'10 A%=-32768.5\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'l2-array-sizes',source:'10 DIM A%(2,3),B$(2),C(3,2):A%(2,3)=7:A%(1,2)=5:B$(2)="Z":C(3,2)=1.5:C(0,0)=2\n20 PRINT A%(2,3);A%(1,2);B$(2);C(3,2);C(0,0);A%(0,0)\n',expected:' 7  5 Z 1.5  2  0 \r\n'});
 run({id:'l2-logic-true-values',source:'10 A=5:PRINT (A>1) AND (A<9);(A>1) AND 6;(A<1) OR (A>9);NOT (A=5);-1.5 AND 7\n',expected:'-1  6  0  0  6 \r\n'});
+run({id:'l2-int-relations',source:'10 A% = -5: B% = 7: C% = -32768: D% = 32767\n20 IF A% < B% THEN PRINT "1";\n30 IF A% > B% THEN PRINT "x";\n40 IF A% <= -5 + 0 THEN PRINT "2";\n50 IF B% >= 7 THEN PRINT "3";\n60 IF B% <> A% THEN PRINT "4";\n70 IF B% = 7 THEN PRINT "5";\n80 IF C% < D% THEN PRINT "6";\n90 IF D% > C% THEN PRINT "7";\n100 IF C% >= D% THEN PRINT "x";\n110 IF A% < 0 THEN PRINT "8"; ELSE PRINT "x";\n120 IF 3 > B% THEN PRINT "x"; ELSE PRINT "9";\n130 IF A% = B% GOTO 200\n140 IF B% >< A% THEN PRINT "A";\n150 IF B% => 8 THEN PRINT "x" ELSE PRINT "B";\n160 IF A% =< A% THEN PRINT "C"\n170 END\n200 PRINT "x"\n',expected:'123456789ABC\r\n'});
+run({id:'l2-int-assign',source:'10 A%=5:B%=A%+7:C%=B%-A%:D%=C%:E%=32767:F%=A%-32767:G%=7-A%\n20 DEFINT P-Q:P=3:Q=P+P:Q=Q-1\n30 PRINT A%;B%;C%;D%;E%;F%;G%;P;Q\n',expected:' 5  12  7  7  32767 -32762  2  3  5 \r\n'});
+run({id:'l2-int-add-overflow',source:'10 E%=32767\n20 E%=E%+1\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
+run({id:'l2-int-sub-overflow',source:'10 E%=-32768:F%=1\n20 E%=E%-F%\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
+run({id:'l2-int-forms-fall-back',source:'10 A%=5:B%=A%*2:C%=A%+1.5:D%=-A%:E%=A%+B%+1:IF A%+1>5 THEN PRINT B%;C%;D%;E%\n',expected:' 10  6 -5  16 \r\n'});
 run({id:'l2-for-integer-overflow',source:'10 FOR I%=32766 TO 32767:NEXT\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'l2-defint-fn',source:'10 DEFINT A-Z:DEF FNA(X)=1\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'l2-defint-fn-name',source:'10 DEFINT F:DEF FNF(Q)=Q*2:PRINT FNF(1.5)\n',expected:' 3 \r\n'});

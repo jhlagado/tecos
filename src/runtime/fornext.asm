@@ -295,27 +295,13 @@ FNADD:
   xor a          ; add
   call F32BIN    ; variable += step
 
-; C = the comparison of the variable
-; with the limit: 1 when greater, FFh
-; when less and 0 when equal.
+; One comparison settles it, chosen by
+; the step's sign: past the limit going
+; up, past it going down, or at it with
+; a zero step. The step's exponent is
+; bit 7 of byte 2 and bits 0 to 6 of
+; byte 3, and zero for a zero step.
 
-  ld a,1         ; the > mask
-  call FNCMP
-  ld c,1         ; greater
-  jr nz,FNSIGN
-  ld a,4         ; the < mask
-  call FNCMP
-  ld c,$FF       ; less
-  jr nz,FNSIGN
-  ld c,0         ; equal
-
-; B = the step's sign: 0 when it is
-; zero (a zero exponent), 1 when
-; positive and FFh when negative. The
-; exponent is bit 7 of byte 2 and bits
-; 0 to 6 of byte 3.
-
-FNSIGN:
   ld hl,(FORFRM)
   ld de,15       ; the step's byte 2
   add hl,de
@@ -326,16 +312,22 @@ FNSIGN:
   ld a,(hl)
   and $7F        ; exponent high bits
   or b
-  ld b,0         ; zero step
-  jr z,FNTEST
-  ld b,1         ; positive step
+  ld a,2         ; zero: the = mask
+  jr z,FNMASK
+  ld a,1         ; positive: the >
   bit 7,(hl)     ; the sign bit
-  jr z,FNTEST
-  ld b,$FF       ; negative step
+  jr z,FNMASK
+  ld a,4         ; negative: the <
 
-; Done when they agree: past the limit
-; going up, past it going down, or at
-; it with a zero step.
+FNMASK:
+  call FNCMP     ; NZ: the loop is done
+  ld bc,0        ; so that C = B
+  jr nz,FNTEST
+  inc c          ; or they differ
+
+; Done when C and B agree: for an
+; integer loop, the comparison's sign
+; and the step's.
 
 FNTEST:
   ld a,c

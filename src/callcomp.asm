@@ -409,41 +409,8 @@ CLBYTE:
 CLLIT:
   rst $20
   push hl        ; the value's start
-  ld b,h
-  ld c,l         ; BC reads the digits
-  ld hl,0        ; the number so far
-
-CLLDIG:
-  ld a,(bc)
-  sub '0'
-  cp 10          ; a digit?
-  jr nc,CLLEND
-  ld d,h
-  ld e,l
-  add hl,hl      ; times 2
-  jr c,CLLNOT    ; past 65535
-  add hl,hl      ; times 4
+  call INTNUM    ; DE = the number
   jr c,CLLNOT
-  add hl,de      ; times 5
-  jr c,CLLNOT
-  add hl,hl      ; times 10
-  jr c,CLLNOT
-  ld e,a
-  ld d,0
-  add hl,de      ; plus the digit
-  jr c,CLLNOT
-  inc bc         ; past the digit
-  jr CLLDIG
-
-CLLEND:
-  ex de,hl       ; DE = the number
-  pop hl
-  push hl        ; the start again
-  ld a,l
-  cp c           ; no digit at all?
-  jr z,CLLNOT
-  ld h,b
-  ld l,c         ; HL = after them
   call SPENDST   ; the statement's end?
   jr z,CLLSIZE
   cp ','         ; or a comma?
