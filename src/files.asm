@@ -36,12 +36,7 @@ TEMPPROB:
 ; made carry no R/O or SYS mark.
 
   ld hl,OUTFCB+1
-  ld b,11        ; name and type bytes
-
-TEMPCLR:
-  res 7,(hl)     ; attribute bit
-  inc hl
-  djnz TEMPCLR
+  call CLRATTR   ; no R/O or SYS mark
   ld hl,OUTFCB+8
   ld b,6
 
@@ -71,8 +66,8 @@ TEMPMAKE:
   ret
 
 ; Publish the finished COM by rename.
-; The temporary must close first and
-; the final name must still be unused.
+; The temporary closes first, then any
+; old COM of that name is deleted.
 ; Success exits to TEC-OS with status0.
 
 PUBLISH:
@@ -88,7 +83,9 @@ PUBLISH:
 ; Cleanup must not close this FCB again.
 
   ld (OUTOPEN),a
-  call NOFINAL   ; final still absent
+  ld de,FINFCB
+  ld c,19        ; the old COM goes
+  call 5         ; absent is no error
   ld hl,OUTFCB
   ld de,RENFCB
   ld bc,12       ; old and new 8.3 names

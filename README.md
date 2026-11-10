@@ -24,16 +24,30 @@ HELLO FROM BAZA
 ```
 
 `BAZA HELLO` reads `HELLO.BAS`, or `HELLO.BAZ` when there is no `.BAS`, and
-writes `HELLO.COM` on the same drive. An existing `HELLO.COM` is never
-overwritten. The compiler needs two files on the current drive:
+writes `HELLO.COM` on the same drive. The program is written under a
+temporary name and replaces an existing `HELLO.COM` only when the compile
+succeeds, so a failed compile leaves the old one. A read-only `HELLO.COM`
+is not replaced. A failure sets the TEC-OS return code, so the rest of a
+chained command line stops. The compiler needs two files, on the current
+drive or on the drive `BAZA.COM` was loaded from:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 13,952 bytes |
+| `BAZA.COM` | The compiler, 14,336 bytes |
 | `BAZA.RTL` | The runtime library the compiler copies into programs, 11,008 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.
+
+### Under TED
+
+TED's build key runs `BAZA NAME.BAS` for a `.BAS` file. When TED's session
+file `THOR.SES` is on the current drive, a failed compile writes `THOR.ERR`
+as TAS does: one record holding the printed line, with the place in front,
+`NAME.BAS:line:1: message`, where the line is the one in the file, counted
+from 1. TED opens the source at that line. A good compile deletes
+`THOR.ERR`. A read-only `THOR.ERR` is left as it is, and without `THOR.SES`
+the file is not touched.
 
 ## What it compiles
 

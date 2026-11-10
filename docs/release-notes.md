@@ -31,23 +31,29 @@ behaviour, and the README lists what is not included.
 
 | File | Bytes |
 | --- | ---: |
-| `BAZA.COM` | 13,952 |
+| `BAZA.COM` | 14,336 |
 | `BAZA.RTL` | 11,008 |
 
-The compiler occupies 17,015 bytes of memory when it runs, its zero-filled
+The compiler occupies 17,277 bytes of memory when it runs, its zero-filled
 workspace included. A compiled program holds only the runtime modules it
 uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
 
 ### Requirements and limits
 
-- `BAZA.COM` and `BAZA.RTL` must be on the current drive. Source lines must
-  ascend; a program is compiled as written.
+- `BAZA.RTL` must be on the current drive or on the drive `BAZA.COM` was
+  loaded from, which TEC-OS's CCP records at `0050h` as CP/M 3's does.
+  Source lines must ascend; a program is compiled as written.
+- A good compile replaces `NAME.COM`; a failed one leaves it, and a
+  read-only one is never replaced. Under TED, with `THOR.SES` present, a
+  failure writes `THOR.ERR` with the line in the file, and a good compile
+  deletes it (see the README).
 - Lines are at most 255 bytes, names keep two significant characters, and
   `IF` statements with an `ELSE` nest eight deep on a line.
 - The compiler claims the restart vectors `RST 1` to `RST 6` while it runs
   and puts back what they held when it stops, a resident service's jump
-  included: those six belong to the running program. Compiled programs use
-  none.
+  included: those six belong to the running program. So nothing that
+  claims one of them, a debugger's breakpoint for one, may be entered while
+  the compiler runs. Compiled programs use none.
 - `CLR` is not included (see the README for the full list).
 - Qualification is native, in the pinned TEC-OS emulator: the full native
   group (624 cases, 478 compiled and run) and the corpus. It has not been

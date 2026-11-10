@@ -8,8 +8,9 @@
 ; from RTL.INC, so the file must be the
 ; library this compiler was built with.
 
-; Open BAZA.RTL on the current drive and
-; check its first record: magic BZRL,
+; Open BAZA.RTL on the current drive, or
+; else on the load drive, and check its
+; first record: magic BZRL,
 ; version 1 and the identity RL_ID. The
 ; file is only read, so it is never
 ; closed. Uses SRCBUF before any source
@@ -26,7 +27,25 @@ LIBOPEN:
   ld de,LIBFCB
   ld c,15        ; BDOS open
   call BDOSFF    ; FFh is failure
+  jr nz,LIBFOUND
+
+; Not on the current drive: try the
+; drive BAZA.COM was loaded from, which
+; TEC-OS's CCP leaves at 0050h, as CP/M
+; 3's does. Zero means the current one.
+
+  ld a,($50)     ; the load drive, 1=A
+  or a
   jp z,LIBMISS
+  ld (LIBFCB),a
+  ld hl,LIBFCB
+  call INITFCB   ; clear extent state
+  ld de,LIBFCB
+  ld c,15        ; BDOS open
+  call BDOSFF    ; FFh is failure
+  jp z,LIBMISS
+
+LIBFOUND:
   ld a,$FF       ; no record buffered
   ld (LIBREC),a  ; force a first read
   ld hl,0

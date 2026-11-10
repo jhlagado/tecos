@@ -30,7 +30,7 @@ CRLF:     DB    13,10
 OKMSG:    DB    "COM written",13,10,"$"
 USEMSG:   DB    "Usage: BAZA [d:]name",13,10,"$"
 MEMMSG:   DB    "TPA too small",13,10,"$"
-EXISTMSG: DB    "Output already exists",13,10,"$"
+EXISTMSG: DB    "Output is read-only",13,10,"$"
 IOMSG:    DB    "File I/O failed",13,10,"$"
 CHNGMSG:  DB    "Source changed",13,10,"$"
 CAPMSG:   DB    "Capacity exceeded",13,10,"$"
@@ -43,6 +43,9 @@ FINWARN:  DB    "Final close failed",13,10,"$"
 SRCWARN:  DB    "Source close failed",13,10,"$"
 OUTWARN:  DB    "Temporary close failed",13,10,"$"
 ENDMSG:   DB    13,10,"$"
+ERPTAIL:  DB    ":1: $"
+THORSES:  DB    0,"THOR    SES"
+THORERR:  DB    0,"THOR    ERR"
 
 ; The optional runtime modules, in the
 ; order they follow the application:
@@ -339,7 +342,11 @@ PTCUT     EQU   NNEW+2
 LIBREC    EQU   PTCUT+2
 LIBPOS    EQU   LIBREC+1
 LIBLEN    EQU   LIBPOS+2
-STKBASE   EQU   LIBLEN+2
+NLCOUNT   EQU   LIBLEN+2
+PHYSLN    EQU   NLCOUNT+2
+ERRLEN    EQU   PHYSLN+2
+ERRQT     EQU   ERRLEN+1
+STKBASE   EQU   ERRQT+1
 STKTOP    EQU   STKBASE+768
 COMEND    EQU   STKTOP
 BSSLEN    EQU   STKBASE-BSSBASE

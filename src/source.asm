@@ -24,13 +24,16 @@ INITLOOP:
   djnz INITLOOP  ; no inherited extent
   ret
 
-; Require FINFCB to be absent. Returns
-; only when open reports FFh. An
-; existing final is closed, then PROTECT
-; ends the build; a failed close also
-; sets FINFAIL for a secondary warning.
-; Changes registers through BDOS. Never
-; erases or replaces the final.
+; Check the final COM at FINFCB. An
+; existing one is replaced when the
+; compile succeeds, unless it is marked
+; read-only: then PROTECT ends the build
+; and it stays. A failed close of the
+; probe sets FINFAIL and is an I/O
+; error. The open's attribute bits are
+; cleared from the name, so the new COM
+; carries none. BDOS may change all
+; registers.
 
 NOFINAL:
   ld hl,FINFCB
@@ -42,16 +45,31 @@ NOFINAL:
   ld de,FINFCB
   ld c,16        ; BDOS close
   call BDOSFF    ; FFh is failure
-
-  jr nz,EXISTEND
-  ld a,1
+  jr nz,FINALRO
+  ld a,1         ; the close failed
 
 ; defer close warning
 
   ld (FINFAIL),a
+  jp IOERR
 
-EXISTEND:
-  jp PROTECT     ; warn during cleanup
+FINALRO:
+  ld a,(FINFCB+9)
+  rlca           ; t1 bit 7: read-only
+  jp c,PROTECT   ; it stays
+  ld hl,FINFCB+1
+
+; Clear the attribute bits of the 8.3
+; name at HL. B and HL change.
+
+CLRATTR:
+  ld b,11        ; name and type bytes
+
+CLRALOOP:
+  res 7,(hl)     ; attribute bit
+  inc hl
+  djnz CLRALOOP
+  ret
 
 ; Open SRCFCB with fresh extent state.
 ; Only the first unresolved BAS lookup
@@ -270,14 +288,22 @@ READRET:
 
 ; Read a physical source fragment into
 ; LINEBUF, with a zero terminator and
-; LINELEN excluding CR/LF. Empty and EOF
-; are distinguished by EOFLAG. CRLF can
+; LINELEN excluding CR/LF. PHYSLN is its
+; line in the file, counted by LFs.
+; Empty and EOF are told apart by
+; EOFLAG. CRLF can
 ; yield an ignored empty fragment. At
 ; most 255 bytes fit; refuse the next
 ; before storing it. Changes AF, B and
 ; HL; DE survives.
 
 READLINE:
+  ld hl,(NLCOUNT)
+  inc hl         ; this line's number
+
+; its line in the file
+
+  ld (PHYSLN),hl
   ld hl,LINEBUF
   ld b,0         ; no line bytes yet
 
@@ -296,6 +322,15 @@ READLIN:
   jr READLIN
 
 LINEEND:
+  cp 10          ; LF ends a file line
+  jr nz,LINEZERO
+  push hl
+  ld hl,(NLCOUNT)
+  inc hl         ; one more counted
+  ld (NLCOUNT),hl
+  pop hl
+
+LINEZERO:
   ld (hl),0      ; parser stops here
   ld a,b         ; newline not counted
 
@@ -319,8 +354,11 @@ RESETIN:
 
   ld (SRCLEFT),a
   ld hl,0
-
   ld (SRCCOUNT),hl
+
+; no LF read yet
+
+  ld (NLCOUNT),hl
 
 ; clear count high word
 

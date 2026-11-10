@@ -14,7 +14,8 @@
     "CLOSESRC",
     "READBYTE",
     "READLINE",
-    "RESETIN"
+    "RESETIN",
+    "CLRATTR"
   ],
   "src/scan.asm": [
     "SCAN",
@@ -65,7 +66,13 @@
     "SYNERR",
     "CERROR",
     "PRDEC",
-    "RSTSWAP"
+    "RSTSWAP",
+    "ERRCH",
+    "ERRSTR",
+    "ERRPRE",
+    "THORDO",
+    "THOPEN",
+    "THNAME"
   ],
   "src/data.asm": [],
   "src/runtime/console.asm": [

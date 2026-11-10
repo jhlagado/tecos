@@ -15,7 +15,7 @@
 ; assembly if the code reaches BSSBASE,
 ; which then moves up.
 
-BSSBASE   EQU   $3900
+BSSBASE   EQU   $3A00
 
 ; The build tools set RECEIPTS to 1 in a
 ; probe assembly that appends the
@@ -82,7 +82,7 @@ START:
   call RSTSWAP   ; claim all six
   call CMDLINE   ; tail before DMA use
   call FINALNAM  ; same drive and stem
-  call NOFINAL   ; protect the old COM
+  call NOFINAL   ; a read-only COM stays
   call LIBOPEN   ; runtime library
   call STINIT    ; line/symbol arenas
   xor a
@@ -112,6 +112,8 @@ PASSLOOP:
   call OPENSRC   ; fresh extent state
   call STARTJP   ; JP to runtime start
   call SCAN      ; one parser for all
+  ld hl,0        ; no line is read now
+  ld (PHYSLN),hl
   call LCLOSE    ; no missing table tail
   call ENDIMAGE  ; runtime and footer
   call CLOSESRC  ; close must succeed

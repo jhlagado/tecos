@@ -110,8 +110,8 @@ ORDERERR:
 ; disposable; this entry never returns.
 
 ERROR:
-  ld c,9         ; CP/M diagnostic text
-  call 5
+  call ERRPRE    ; THOR.ERR's place
+  call ERRSTR    ; print and keep it
 
 ; defer close warning
 
@@ -218,8 +218,9 @@ ERRCHAR:
   ret
 
 ; End the compiler with status in DE.
-; Give back RST 1 to RST 6, then
-; restore default DMA before setting
+; Give back RST 1 to RST 6 and settle
+; THOR.ERR, then restore DMA before
+; setting
 ; TEC-OS return code 108, then jump to
 ; warm boot at zero. Never returns; no
 ; register or flag state survives as a
@@ -229,6 +230,7 @@ ERRCHAR:
 FINISH:
   push de        ; keep exit status
   call RSTSWAP   ; the old vectors
+  call THORDO    ; TED's THOR.ERR
   jr FINDMA
 
 FINISHX:
@@ -307,15 +309,13 @@ OVERR:
 ; ERROR, which never returns.
 
 CERROR:
-  push bc        ; bytes left
-  push hl        ; text cursor
+  call ERRPRE    ; THOR.ERR's place
+
+CERRLOOP:
   ld e,(hl)      ; next text byte
-  ld c,2         ; console output
-  call 5
-  pop hl
-  pop bc
+  call ERRCH     ; print and keep it
   inc hl
-  djnz CERROR    ; whole error text
+  djnz CERRLOOP  ; whole error text
 
 ; Then the line being compiled.
 
@@ -389,11 +389,189 @@ PRDOUT:
   ld b,1         ; later zeros print
 
 PRCHAR:
-  push hl        ; remaining value
-  push bc        ; value and flag
   ld e,a         ; character to print
+  jp ERRCH       ; HL and BC survive
+
+; Print the character in E and keep it
+; for THOR.ERR, up to the first line's
+; LF, in SRCBUF, which no failure reads
+; again. ERRQT set keeps it without
+; printing. ERRLEN counts the bytes
+; kept, with bit 7 set once the line
+; ends. A changes; BC, DE, HL survive.
+
+ERRCH:
+  push hl
+  push bc
+  push de        ; the character
+  ld a,(ERRQT)
+  or a           ; only kept?
   ld c,2         ; console output
-  call 5
+  call z,5
+  pop de
+  ld a,(ERRLEN)
+  cp 126         ; full, or line ended
+  jr nc,ERRCHX
+  ld hl,SRCBUF
+  ld c,a         ; bytes kept so far
+  ld b,0
+  add hl,bc
+  ld (hl),e      ; kept
+  inc a          ; one more
+  ld b,a
+  ld a,e
+  cp 10          ; the line's end?
+  ld a,b
+  jr nz,ERRCHS
+  or $80         ; nothing more kept
+
+ERRCHS:
+  ld (ERRLEN),a
+
+ERRCHX:
   pop bc
-  pop hl         ; caller state
+  pop hl         ; the caller's
+  ret
+
+; Print and keep the dollar-ended text
+; at DE. A and DE change.
+
+ERRSTR:
+  ld a,(de)
+  cp '$'         ; its end
+  ret z
+  push de
+  ld e,a         ; the character
+  call ERRCH
+  pop de
+  inc de         ; the next
+  jr ERRSTR
+
+; Begin THOR.ERR's record with the place
+; TED opens, NAME.BAS:line:1:, before
+; the first error text. The line is the
+; one in the file, from 1; the column is
+; always 1. No line being read: no
+; place. All registers survive but A.
+
+ERRPRE:
+  ld a,(ERRLEN)
+  or a           ; text kept already?
+  ret nz
+  push hl
+  push de        ; all kept
+  push bc
+  ld hl,(PHYSLN)
+  ld a,h
+  or l           ; reading a line?
+  jr z,ERPDONE
+  push hl        ; its number
+  ld a,1         ; keep, don't print
+  ld (ERRQT),a
+  ld hl,SRCFCB+1
+  ld b,11        ; name and type
+
+; The name without its blanks, a dot
+; before the type.
+
+ERPNAME:
+  ld a,b
+  cp 3           ; the type next?
+  ld e,'.'
+  call z,ERRCH
+  ld a,(hl)
+  and $7F        ; no attribute bit
+  ld e,a
+  cp ' '         ; a blank pads it
+  call nz,ERRCH
+  inc hl         ; the next byte
+  djnz ERPNAME
+  ld e,':'       ; then the line
+  call ERRCH
+  pop hl
+  call PRDEC     ; kept, not printed
+  ld de,ERPTAIL  ; the column, 1
+  call ERRSTR
+  xor a          ; print again
+  ld (ERRQT),a
+
+ERPDONE:
+  pop bc         ; the caller's
+  pop de
+  pop hl
+  ret
+
+; Settle THOR.ERR for TED, only when
+; THOR.SES is on the current drive. The
+; old THOR.ERR goes unless read-only. A
+; failure, which kept its text, writes
+; the new one: one record, the line then
+; ^Z. BDOS statuses are not checked: the
+; exit status already says how it went.
+; LIBFCB is free by now. All registers
+; change.
+
+THORDO:
+  ld hl,THORSES
+  call THOPEN    ; Z: no session
+  ret z
+  ld hl,THORERR
+  call THOPEN
+  jr z,THNEW     ; none to remove
+  ld a,(LIBFCB+9)
+  rlca           ; t1 bit 7: read-only
+  ret c          ; it stays
+  ld de,LIBFCB
+  ld c,19        ; delete the old one
+  call 5
+
+THNEW:
+  ld a,(ERRLEN)
+  and $7F        ; bytes kept
+  ret z          ; a good compile
+  ld hl,SRCBUF
+  ld e,a
+  ld d,0
+  add hl,de      ; after the text
+  neg
+  add a,128      ; bytes to pad
+  ld b,a
+
+THFILL:
+  ld (hl),$1A    ; ^Z to the end
+  inc hl
+  djnz THFILL
+  ld hl,THORERR
+  call THNAME    ; a fresh FCB
+  ld c,22        ; make THOR.ERR
+  call 5
+  ld de,SRCBUF
+  ld c,26        ; the record's DMA
+  call 5
+  ld de,LIBFCB
+  ld c,21        ; write it
+  call 5
+  ld de,LIBFCB
+  ld c,16        ; close it
+  jp 5
+
+; Open the file named at HL in LIBFCB.
+; Z when it is absent. All change.
+
+THOPEN:
+  call THNAME
+  ld c,15        ; BDOS open
+  jp BDOSFF
+
+; Copy the drive and 8.3 name at HL into
+; a fresh LIBFCB. Returns DE = LIBFCB.
+; A, BC and HL change.
+
+THNAME:
+  ld de,LIBFCB
+  ld bc,12       ; drive and 8.3 name
+  ldir
+  ld hl,LIBFCB
+  call INITFCB   ; no inherited state
+  ld de,LIBFCB
   ret
