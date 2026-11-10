@@ -22,6 +22,11 @@ and comes back to the error or the place, `R` builds and runs the program and co
 key, `D` debugs, `O` opens another file and `F` flips back. Each is a line the CCP could take,
 chained by TEC-OS's function 47.
 
+A file ends at its first `^Z`, or at a run of `00h` that fills the rest of its last record, as a
+file copied without a `^Z` is padded. A byte TED refuses, a control other than tab, LF and a CR
+before LF, a byte from `7Fh` up, or a `00h` with text after it, stops TED with `EDIT error 03` and
+the byte's line and column, as `EDIT error 03 L3 C5`. Each byte counts as one column.
+
 The source's type picks the tools, from a table in TED:
 
 | Type | `^T B` and `^T R` build with | `^T D` |
@@ -31,7 +36,7 @@ The source's type picks the tools, from a table in TED:
 
 Any other type is plain text: the keys build the project's source if there is one, else they say
 `No source`. Editing is the same for every type. The tools go on the drive TED was loaded from;
-`BAZA` also needs `BAZA.RTL` on the current drive.
+`BAZA` finds `BAZA.RTL` on the current drive, or else on that drive.
 
 `THOR.PRJ`, optional, plain text, in the drive and user area:
 
@@ -48,8 +53,8 @@ chained `TAS`. Any other key is an error, shown with its line, `OUT` and `DEBUG`
 tool.
 `TED` keeps its place and the build's result in `THOR.SES`; the build tool writes its diagnostic
 to `THOR.ERR`, as `NAME.EXT:line:col: text`, when a session is there, and TED opens that file
-at that place. `BAZA` 1.0.0 does not write or delete `THOR.ERR` yet, so under TED its build reads
-as `build did not finish`; the release that does is Origo P7's.
+at that place. From Baza `ae6a00d`, `BAZA` writes and deletes `THOR.ERR` as `TAS` does; under
+`BAZA` 1.0.0 a build reads as `build did not finish`.
 
 ## TAS
 
@@ -135,12 +140,13 @@ from a folder.
    debug file ([tools/dbg-sym.mjs](tools/dbg-sym.mjs)). Frozen Edit at the
    [build.json](build.json) pin is derivation provenance; this build never resets,
    cleans or overlays an upstream Edit checkout. `TECOS_ABI` overrides only the
-   staged copy. Every file in `ted/test/` except `saveos.mjs` and `langos.mjs` is Edit-derived
-   and retired as historical: `prove-editor.mjs`, `atom-native.mjs`,
+   staged copy. Every file in `ted/test/` except `saveos.mjs`, `langos.mjs`
+   and `loados.mjs` is Edit-derived and retired as historical: `prove-editor.mjs`, `atom-native.mjs`,
    `editor-session-boundaries.mjs`, `support/` and `fixtures/` need the frozen
    Edit toolchain and old file names. `ted/test/saveos.mjs` runs TED's SAVE
-   cases on TEC-OS, and `ted/test/langos.mjs` its build, run and debug keys
-   for `.ASM`, `.BAS` and text, with a stand-in `BAZA.COM`.
+   cases on TEC-OS, `ted/test/langos.mjs` its build, run and debug keys
+   for `.ASM`, `.BAS` and text, with a stand-in `BAZA.COM`, and
+   `ted/test/loados.mjs` where its loader ends a file and places a bad byte.
 
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
 writes new figures after a change to the source.

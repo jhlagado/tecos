@@ -8,8 +8,9 @@
 // below: it writes THOR.ERR, or deletes it and writes NAME.COM, as the
 // interface in Origo P7 reviews/release1-ted-interface.md asks of BAZA.
 // With BAZA set to a folder holding the real BAZA.COM and BAZA.RTL, one
-// more case compiles a good program with them; it is recorded, not
-// judged, since BAZA 1.0.0 does not write or delete THOR.ERR.
+// more case compiles a good program with them and, when the build reads
+// as good, runs it with ^T R. It is recorded, not judged: BAZA 1.0.0
+// does not delete THOR.ERR, and a later BAZA does.
 // Development evidence only: no gate, pin or qualification.
 
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -28,8 +29,9 @@ const TAS = new Uint8Array(readFileSync(resolve(ROOT, "dist/TAS.COM")));
 const CURSOR = 0x24ca; // the cursor's offset in the text: TED's workspace is fixed at 2400h
 
 // A BASIC program; line 3 is the one the failing stand-in names.
-const GOOD = '10 PRINT "HI"\n20 A=1\n30 PRINT A\n40 END\n';
-const LINE3 = "10 PRINT \"HI\"\r\n20 A=1\r\n".length; // TED keeps the card's CR LF
+// BASIC samples are lowercase and spaced out; quoted strings stay as written.
+const GOOD = '10 print "HI"\n20 a = 1\n30 print a\n40 end\n';
+const LINE3 = '10 print "HI"\r\n20 a = 1\r\n'.length; // TED keeps the card's CR LF
 // The assembler round of TEC-OS's test/ted.test.mjs: line 2 fails.
 const BAD = ' ORG 100H\n LD A,256\n LD DE,MSG\n LD C,9\n CALL 5\n RET\nMSG: DB "HI",13,10,"$"\n';
 const NOTES = "hello\nsecond line\n";
@@ -333,9 +335,10 @@ cases.push({
 });
 
 // 8. The real BAZA's dist/ files, if BAZA names their folder: a good
-// program compiles under TED's chain with no NAME.COM there. BAZA 1.0.0
-// leaves TED's own THOR.ERR, so TED reads the build as unfinished and
-// ^T R would not run it; the compiled program runs from the CCP.
+// program compiles under TED's chain with no NAME.COM there. A BAZA that
+// deletes THOR.ERR gives a good build, and ^T R then compiles again over
+// NAME.COM and runs it. BAZA 1.0.0 leaves TED's own THOR.ERR, so TED
+// reads the build as unfinished; the program then runs from the CCP.
 if (process.env.BAZA) {
   const dist = process.env.BAZA;
   cases.push({
@@ -348,6 +351,14 @@ if (process.env.BAZA) {
       r.at();
       keys(r.m, "\x14b", "the compile's return", () => back(r));
       const x = { line: /A>A:BAZA HELLO\.BAS\r\n/.test(r.since()), compiled: /COM written/.test(r.since()), status: r.status().trim(), names: names(r.image) };
+      x.good = /THOR\.PRJ: HELLO\.BAS/.test(x.status);
+      if (x.good) {
+        r.at();
+        keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
+        x.run = r.since().replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").split("\r\n").filter((l) => !/^A>|Press a key|COM written/.test(l) && l.trim());
+        keys(r.m, " ", "TED again", () => /TED +HELLO\.BAS/.test(r.status()));
+        return x;
+      }
       keys(r.m, "\x11", "the prompt", () => prompt(r));
       r.at();
       keys(r.m, "hello\r", "the program", () => r.since().endsWith("A>"));

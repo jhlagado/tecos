@@ -2,29 +2,35 @@
 
 ## Current SAVE source and images
 
-The SAVE repair is qualified in emulation only. Three source states matter:
+The SAVE repair is qualified in emulation only. These source states matter:
 
 | Source | TED.COM | Meaning |
 | --- | --- | --- |
 | `6241276` | `6f0e259b2674fe6092e2ef93c073d94f0e61c8b2089859a990b378247db2aa1f` (11925 bytes) | KD-249 SAVE repair. Historical baseline only. |
 | `216eed0` | `ab02170cce73e2706b6bd37ebf77c9289cb41b8bc10f68c8e10eb4f1ae0a900c` (11925 bytes) | Adds the read-only refusal. Superseded. |
 | `1529cfd` | `75fd6c64d8e07f6733f3ecd94d2dcaf19f6080fa8ef8c20b37e2fa54fcbc269a` (11925 bytes) | Read-only status `16h` and no rollback after install. Superseded. |
-| current | `150a19bd3a63f818de5519432de25b08c5463d7f6d458b0e1169c7c72f2cac42` (12154 bytes) | KD-262 language table: `.BAS` builds with `BAZA`, with no debugger |
+| `967678c` | `150a19bd3a63f818de5519432de25b08c5463d7f6d458b0e1169c7c72f2cac42` (12154 bytes) | KD-262 language table: `.BAS` builds with `BAZA`, with no debugger. Superseded. |
+| current | `4f62239086e63c8dcf8c4b574f4998891fb38568181b83defb07d8cf0526fc69` (12334 bytes) | `00h` padding in the last record ends a file, and error 03 gives the bad byte's line and column |
 
-The current image `150a19bd…` is the release 1 TED candidate. `build.json`
+The current image `4f622390…` is the release 1 TED candidate. `build.json`
 and `dist/TED.COM` record it, built and checked against desktop Atom by
-`tools/build-ted.sh --atom --record`. It is evidenced in emulation only:
-`ted/test/saveos.mjs` (7 cases) and `ted/test/langos.mjs` (11 cases with a
-stand-in `BAZA.COM`, and a tenth that records the real BAZA 1.0.0) pass on
-TEC-OS. TEC-OS's starter card still pins `75fd6c64…` until its repin. It has
-no physical-hardware or native-gate qualification. The same toolchain
+`tools/build-ted.sh --atom --record`. It is evidenced in emulation only, on
+TEC-OS: `ted/test/saveos.mjs` passes 7 cases, `ted/test/loados.mjs` 9, and
+`ted/test/langos.mjs` 11 with a stand-in `BAZA.COM` and one more that records
+a real BAZA. With Baza `ae6a00d`'s `dist/` that one builds and runs under
+`^T R`. `150a19bd…` fails `loados.mjs`'s six `00h` cases with a bare
+`EDIT error 03` and passes its three `^Z` cases. TEC-OS's starter card still
+pins `75fd6c64…` until its repin. It has no physical-hardware or native-gate
+qualification. The same toolchain
 rebuilds `6f0e…` from `6241276` and `ab02170c…` from `216eed0`.
 
 The language table moved the loader, `load.asm`, from the resident code into
 the startup overlay, which it alone uses: the resident part had one byte left
-below the workspace at `2400h`. The resident code now ends at `238Dh`, 115
-bytes short of `2400h`. The overlay ends at `307Ah`, and THOR.PRJ's
-1,024-byte room after it at `347Ah`, 368 bytes below the text at `35EAh`.
+below the workspace at `2400h`. The resident code ends at `238Dh`, 115 bytes
+short of `2400h`; the loader's `00h` rule and error place added nothing to it.
+The overlay ends at `312Eh`, and THOR.PRJ's 1,024-byte room after it at
+`352Eh`, 188 bytes below the text at `35EAh`. `RUNERROR` prints the place
+from `LOAWHR` in the overlay, which is intact when a start fails.
 The workspace, and so `CURSOR` and the text's room, did not move.
 `tools/check-build.mjs TED` reads `build/ted/ted.sym` and fails the build,
 before any record, if `RESEND` passes `CODLIM` or `STPLIM` passes `TEXTBASE`.

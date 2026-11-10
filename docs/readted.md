@@ -33,7 +33,9 @@ to recognise.
 5. Read [command.asm](../ted/src/command.asm), [load.asm](../ted/src/load.asm)
    and [save.asm](../ted/src/save.asm) for filename parsing and file contents.
    Loading feeds the document interface. It runs only at the start, so
-   [ted.asm](../ted/src/ted.asm) includes it in the startup overlay. Saving
+   [ted.asm](../ted/src/ted.asm) includes it in the startup overlay. A file
+   ends at `^Z` or at `00h` padding in its last record (`LOANUL`), and a bad
+   byte's line and column go to `LOAWHR`, which `RUNERROR` prints. Saving
    uses temporary and backup names, so read its error branches alongside the
    rename sequence. [data.asm](../ted/src/data.asm) holds resident strings and
    tables, including status text, the language table `LANTAB` and the build
