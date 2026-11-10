@@ -282,7 +282,12 @@ RUNERROR:
   call PRIHEXNI
   pop af
   call PRIHEXNI
-  ld de,NEWLINE
+
+; The line's end, with a bad byte's
+; place before it. LOAWHR is in the
+; start-up overlay, still there here.
+
+  ld de,LOAWHR
   jp OUTTEX
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
