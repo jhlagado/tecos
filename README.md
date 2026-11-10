@@ -23,9 +23,11 @@ key, `D` debugs, `O` opens another file and `F` flips back. Each is a line the C
 chained by TEC-OS's function 47.
 
 A file ends at its first `^Z`, or at a run of `00h` that fills the rest of its last record, as a
-file copied without a `^Z` is padded. A byte TED refuses, a control other than tab, LF and a CR
-before LF, a byte from `7Fh` up, or a `00h` with text after it, stops TED with `EDIT error 03` and
-the byte's line and column, as `EDIT error 03 L3 C5`. Each byte counts as one column.
+file copied without a `^Z` is padded. A byte TED refuses stops TED with `EDIT error 03` and the
+byte's line and column, as `EDIT error 03 L3 C5`. It refuses a control other than tab, LF and a CR
+before LF, a byte from `7Fh` up, a `00h` with anything but `00h` after it to the file's end, and
+padding before the last record. After a CR with no LF the place is the byte after the CR. Each
+byte counts as one column, a tab too, unlike the status row's `C`.
 
 The source's type picks the tools, from a table in TED:
 

@@ -15,14 +15,15 @@ The SAVE repair is qualified in emulation only. These source states matter:
 The current image `4f622390…` is the release 1 TED candidate. `build.json`
 and `dist/TED.COM` record it, built and checked against desktop Atom by
 `tools/build-ted.sh --atom --record`. It is evidenced in emulation only, on
-TEC-OS: `ted/test/saveos.mjs` passes 7 cases, `ted/test/loados.mjs` 9, and
+TEC-OS: `ted/test/saveos.mjs` passes 7 cases, `ted/test/loados.mjs` 20, and
 `ted/test/langos.mjs` 11 with a stand-in `BAZA.COM` and one more that records
 a real BAZA. With Baza `ae6a00d`'s `dist/` that one builds and runs under
-`^T R`. `150a19bd…` fails `loados.mjs`'s six `00h` cases with a bare
-`EDIT error 03` and passes its three `^Z` cases. TEC-OS's starter card still
-pins `75fd6c64…` until its repin. It has no physical-hardware or native-gate
-qualification. The same toolchain
-rebuilds `6f0e…` from `6241276` and `ab02170c…` from `216eed0`.
+`^T R`. `150a19bd…` fails `loados.mjs`'s first six `00h` cases with a bare
+`EDIT error 03` and passes its three `^Z` cases; its 11 edge cases were added
+after that comparison. These scripts are development evidence: no gate, pin
+or qualification. TEC-OS's starter card still pins `75fd6c64…` until its
+repin. It has no physical-hardware or native-gate qualification. The same
+toolchain rebuilds `6f0e…` from `6241276` and `ab02170c…` from `216eed0`.
 
 The language table moved the loader, `load.asm`, from the resident code into
 the startup overlay, which it alone uses: the resident part had one byte left
