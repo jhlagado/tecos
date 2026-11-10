@@ -152,3 +152,12 @@ does.
   not print `BREAK IN n`.
 - `USR` is not implemented: each machine wires it differently.
 
+## D10: calling machine code
+
+- `DEF CALL`, `CALL` and `REG` are Baza's own, in place of the reference's
+  `USR` and the `SYS` or `CALL` of particular machines. They name a ROM
+  service, a service's entry or an address, load named registers and read
+  the registers returned. See [call.md](call.md).
+- `CALL`, `REG` and `ROM` are keywords, so a name that contains one, such
+  as `RECALL`, is no longer a single name.
+

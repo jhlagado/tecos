@@ -71,8 +71,13 @@ every departure from the reference, and
   compacting collector.
 - **Arrays** of numbers, integers and strings with any number of
   subscripts.
+- **Machine code:** `DEF CALL` names a TEC-OS ROM service, an entry of a
+  service in memory or an address, `CALL` runs it with registers loaded
+  and `REG` reads what it returned. This is how a program drives the
+  PICO9918 or makes a sound. See [docs/call.md](docs/call.md) and
+  `examples/BOUNCE.BAS`.
 
-Not included: `USR`, `CLR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`, `MOD`,
+Not included: `USR` (use `CALL`), `CLR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`, `MOD`,
 `\`, `&H` constants, `INSTR`, double precision and `DEFDBL`, `DEF FN`
 with several or string arguments, plain `RESUME`, `RESUME NEXT` and
 `ERROR n`, files and channels, the interactive commands (`LIST`, `RUN`,
