@@ -35,10 +35,10 @@ behaviour, and the README lists what is not included.
 
 | File | Bytes |
 | --- | ---: |
-| `BAZA.COM` | 15,872 |
-| `BAZA.RTL` | 11,008 |
+| `BAZA.COM` | 16,128 |
+| `BAZA.RTL` | 11,136 |
 
-The compiler occupies 18,857 bytes of memory when it runs, its zero-filled
+The compiler occupies 19,113 bytes of memory when it runs, its zero-filled
 workspace included. A compiled program holds only the runtime modules it
 uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
 
@@ -66,5 +66,5 @@ uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
   the compiler runs. Compiled programs use none.
 - `CLR` is not included (see the README for the full list).
 - Qualification is native, in the pinned TEC-OS emulator: the full native
-  group (663 cases, 502 compiled and run) and the corpus. It has not been
+  group (669 cases, 508 compiled and run) and the corpus. It has not been
   run on hardware (Origo P7 BZ-20).
