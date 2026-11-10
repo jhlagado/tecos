@@ -66,5 +66,5 @@ uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
   the compiler runs. Compiled programs use none.
 - `CLR` is not included (see the README for the full list).
 - Qualification is native, in the pinned TEC-OS emulator: the full native
-  group (659 cases, 497 compiled and run) and the corpus. It has not been
+  group (663 cases, 502 compiled and run) and the corpus. It has not been
   run on hardware (Origo P7 BZ-20).
