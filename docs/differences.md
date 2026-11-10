@@ -25,8 +25,8 @@ compilation. When a line holds a run-time error before a static one, the
 static error is reported: `PRINT 1/0+` gives SYNTAX and `A$=1/0` gives
 TYPE MISMATCH, where the interpreter gives DIVISION BY ZERO. Only the
 first error found is reported. A missing `GOTO` or `GOSUB` line is found in
-the second pass, after every other static error, so `10 GOTO 999` with
-`20 PRINT (` reports the SYNTAX ERROR IN 20. Text after a quoted DATA item,
+the second pass, after every other static error, so `10 goto 999` with
+`20 print (` reports the SYNTAX ERROR IN 20. Text after a quoted DATA item,
 other than spaces, is such a static SYNTAX error, reported against the
 DATA line while compiling where the reference reports it when the item
 is read. The list of errors in this

@@ -8,9 +8,9 @@ statements in the language. `examples/BOUNCE.BAS` is a complete example.
 ## Naming a routine: DEF CALL
 
 ```basic
-10 DEF CALL VI=ROM 3
-20 DEF CALL VW="PICO",3,10
-30 DEF CALL MY=40000
+10 def call vi=rom 3
+20 def call vw="PICO",3,10
+30 def call my=40000
 ```
 
 - **`ROM n`** is the ROM service numbered n, 0 to 255, called through the
@@ -33,8 +33,8 @@ not contain a keyword: `TONE` contains `TO`, and `FONT` contains `ON`.
 ## Calling: CALL
 
 ```basic
-100 CALL VI,B=1
-110 CALL VW,HL=6144,DE=T$,BC=LEN(T$)
+100 call vi,b=1
+110 call vw,hl=6144,de=t$,bc=len(t$)
 ```
 
 Each argument after the name sets one register:
@@ -55,7 +55,7 @@ with the stack as it found it.
 ## Results: REG
 
 ```basic
-120 CALL JO:J=REG("B")
+120 call jo:j=reg("B")
 ```
 
 After a `CALL`, `REG("r")` is the value the routine left in register r:
