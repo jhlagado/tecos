@@ -109,6 +109,19 @@ FCELL:
   ld a,4         ; function namespace
   jr VSPACE
 
+; Find the three-byte cell of the call
+; name DE, as FCELL does, with kind 3 in
+; the function namespace, so it never
+; meets a DEF FN of the same name.
+
+CCELL:
+  ld a,3         ; a call name
+  ld (CVPACK+2),a
+  push hl        ; the source cursor
+  ld (CVPACK),de
+  ld a,4         ; function namespace
+  jr VSPACE
+
 ; Emit every cell, zeroed, at POS: first
 ; all but the string variables, then the
 ; string variables' descriptors, so

@@ -492,6 +492,8 @@ ISFUNC:
   jr z,ISFYES
   cp $D4         ; ERL
   jr z,ISFYES
+  cp $D9         ; REG
+  jr z,ISFYES
   cp $C2         ; PEEK
   jr z,ISFYES
   cp $B8         ; FRE

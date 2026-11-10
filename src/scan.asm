@@ -151,6 +151,8 @@ STKEY:
   jp z,TRYRESUM
   cp $97         ; POKE
   jp z,TRYPOKE
+  cp $D8         ; CALL
+  jp z,TRYCALL
 
 ; From + to ABS, $AA to $B6, are the
 ; operators and first functions, which

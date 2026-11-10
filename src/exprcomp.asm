@@ -300,6 +300,8 @@ XPATOM:
   jp z,XPAERR
   cp $D4         ; ERL
   jp z,XPAERL
+  cp $D9         ; REG
+  jp z,XPAREG
   call NLPARSE   ; a numeric literal?
   cp 1           ; out of range
   jp z,XPATOMOV

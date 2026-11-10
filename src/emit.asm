@@ -332,6 +332,7 @@ ENDIMAGE:
   ld a,$C3       ; JP RT_EXIT
   ld de,RT_EXIT
   call EMITRT
+  call CALLSUP   ; CALL's support
   call RUNTIME   ; selected modules
   call VCELLS    ; append scalar cells
   ld hl,(POS)    ; the footer's address

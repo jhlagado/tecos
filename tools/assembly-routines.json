@@ -174,7 +174,8 @@
     "VCELL",
     "VCELLS",
     "FCELL",
-    "ICELL"
+    "ICELL",
+    "CCELL"
   ],
   "src/strcomp.asm": [
     "QLIT",
@@ -604,5 +605,20 @@
     "ERLINE",
     "TRYPOKE",
     "PRTAB"
+  ],
+  "src/callcomp.asm": [
+    "TRYDCALL",
+    "DCJP",
+    "TRYCALL",
+    "CNAME",
+    "CNUM",
+    "CLREG",
+    "REGFIND",
+    "CSEMED",
+    "CSEMW",
+    "CSADDR",
+    "CLADR",
+    "XPAREG",
+    "CALLSUP"
   ]
 }

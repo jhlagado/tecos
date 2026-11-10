@@ -9,5 +9,8 @@
   "D4": "ERL",
   "D5": "RESUME",
   "D6": "RANDOMIZE",
-  "D7": "RANDOM"
+  "D7": "RANDOM",
+  "D8": "CALL",
+  "D9": "REG",
+  "DA": "ROM"
 }

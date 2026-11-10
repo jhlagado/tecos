@@ -37,6 +37,8 @@ TRYDEF:
   rst $20        ; to the FN token
   cp $B5         ; DEFINT
   jp z,DEFINT
+  cp $D8         ; DEF CALL
+  jp z,TRYDCALL
   cp 'S'         ; DEFSNG or DEFSTR
   jp z,DEFS
   cp $A5         ; FN
