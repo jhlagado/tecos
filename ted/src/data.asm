@@ -208,15 +208,33 @@ THONAM:   DB    0,"THOR    "
 
 SESTYP:   DB    "SES"
 
+; The languages: a source's type, then
+; the words of its build line and its
+; debug line, 0 for no debugger. A new
+; language is one more row. A 0 ends
+; the table. Any other type is text.
+
+LANTAB:   DB    "ASM"
+  DW TPLBLD      ; TAS builds it.
+  DW TPLDBG      ; TDB debugs it.
+  DB "BAS"
+  DW TPLBAZ      ; BAZA compiles it.
+  DW 0           ; No debugger.
+  DB 0
+
 ; Command lines for function 47. Byte 1
 ; stands for the name at SCRATCHA with
 ; its type, byte 2 for the name alone,
 ; byte 3 for the drive TED was loaded
 ; from and its colon. !TED brings the
-; editor back afterwards.
+; editor back afterwards. A build line
+; names its tool first, for THOR.PRJ's
+; comment.
 
 TPLBLD:   DB    3,"TAS ",1,"!",3,"TED",0
 TPLDBG:   DB    3,"TDB ",2,"!",3,"TED",0
+TPLBAZ:   DB    3,"BAZA ",1
+  DB "!",3,"TED",0
 
 ; Open and flip end here: the chained
 ; editor stays until the user quits.
@@ -294,6 +312,13 @@ STAPRJT:
 ; be rewritten.
 
   DB "Check THOR.PRJ",0
+
+STANDBT:
+
+; The debug key on a language with
+; no debugger.
+
+  DB "No debugger",0
 
 ; EditorImmutableEnd
 

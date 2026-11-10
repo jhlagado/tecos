@@ -1,5 +1,8 @@
 ; Native ATOM dependency order preserves
-; the standalone COM layout.
+; the standalone COM layout. The loader
+; runs only at the start, so it sits in
+; the start-up overlay, before
+; startplc.asm's end of the overlay.
 
 %INCLUDE "abi.inc"
 %INCLUDE "memory.asm"
@@ -7,7 +10,6 @@
 %INCLUDE "bdos.asm"
 %INCLUDE "command.asm"
 %INCLUDE "document.asm"
-%INCLUDE "load.asm"
 %INCLUDE "buffer.asm"
 %INCLUDE "navigate.asm"
 %INCLUDE "layout.asm"
@@ -24,4 +26,5 @@
 %INCLUDE "startprj.asm"
 %INCLUDE "startses.asm"
 %INCLUDE "startpro.asm"
+%INCLUDE "load.asm"
 %INCLUDE "startplc.asm"

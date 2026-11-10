@@ -9,34 +9,66 @@
 
 PROCODST:
 
-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,HL
-; Tests whether the buffer's file is an
-; .ASM, the only kind of file that can
-; be the work file. Takes nothing.
-; Returns zero set for an .ASM. Changes
-; A, HL.
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; Tests whether the buffer's file is a
+; source, one whose type is in the
+; language table, LANTAB. Only a source
+; can be the work file or be built.
+; Takes nothing. Returns as LANFND
+; does. Changes A, BC, DE, HL.
 
-SESASM:
-  ld hl,FCB+9    ; The type follows the
+SESLAN:
+  ld de,FCB+9    ; The type follows the
                  ; drive and the name.
 
-; Tests whether the type at HL is ASM.
-; Takes HL. Returns as SESASM does.
+; Looks up the type at DE in LANTAB.
+; Takes DE at the three-byte type.
+; Returns zero set and HL at the row's
+; build-line word, or zero clear for a
+; type not in the table. Changes A, BC,
+; HL.
 
-ISASM:
+LANFND:
+  ld hl,LANTAB
+
+; Each row is the type, then the words
+; of its build and debug lines.
+
+LANLOO:
   ld a,(hl)
-  cp 'A'         ; Three letters, any
-                 ; mismatch leaving NZ.
-  ret nz         ; Not A: not an .ASM.
+  or a
+  jr z,LANNON    ; The table's 0: not a
+                 ; source.
+  push de        ; The type, for the
+                 ; next row.
+  ld bc,$0300    ; B counts the three,
+                 ; C gathers the
+                 ; differences.
+
+LANCMP:
+  ld a,(de)
+  xor (hl)       ; Zero for a byte that
+                 ; matches.
+  or c
+  ld c,a
+  inc hl         ; INC and DJNZ keep the
+                 ; flags of the OR.
+  inc de
+  djnz LANCMP
+  pop de
+  ret z          ; All three matched. HL
+                 ; at the build word.
+  inc hl         ; Over the two words to
+                 ; the next row.
   inc hl
-  ld a,(hl)
-  cp 'S'         ; The middle letter.
-  ret nz
-  inc hl         ; On to the last
-                 ; letter.
-  ld a,(hl)
-  cp 'M'         ; The last letter's
-                 ; result is the answer.
+  inc hl
+  inc hl
+  jr LANLOO
+
+; A is 0 here: one makes zero clear.
+
+LANNON:
+  inc a
   ret
 
 ;@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
@@ -70,17 +102,17 @@ THOFCB:
 
 ;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; Writes the session. If the buffer is
-; an .ASM it first takes the work file's
-; name, cursor and viewport top. Other
-; file types preserve those saved
+; a source it first takes the work
+; file's name, cursor and viewport top.
+; Other file types preserve those saved
 ; work-file fields.
 ; Takes nothing. Returns STATUS at
 ; STASES if the write failed. Changes A,
 ; BC, DE, HL.
 
 SESWRI:
-  call SESASM
-  jr nz,SESWRF   ; Not an .ASM: the
+  call SESLAN
+  jr nz,SESWRF   ; Not a source: the
                  ; record stands as it
                  ; is.
 
@@ -199,16 +231,16 @@ SESWR2:
                  ; back.
   jp SETDMA
 
-; Called for a good save. An .ASM sets
+; Called for a good save. A source sets
 ; the changed flag, since the last build
-; no longer matches its source, then the
+; no longer matches it, then the
 ; session is written, unless a key
 ; saved, since the key writes it. Takes
 ; nothing. Returns and changes as
 ; SESWRI does.
 
 SESSAV:
-  call SESASM
+  call SESLAN
   jr nz,SESSA1   ; A text file changes
                  ; nothing a build uses.
   ld hl,SESFLG
@@ -340,15 +372,19 @@ KEYSA1:
                  ; shows.
 
 ; Selects the build source: MAIN,
-; the pending MAIN, the buffer's .ASM or
-; the work file, in that order. The
-; pending MAIN comes before the buffer
-; so that an error opened in an include
-; doesn't change what is built. Takes
-; nothing. Returns HL at the 11-byte
-; name, or with none stays on No source,
+; the pending MAIN, the buffer if it is
+; a source, or the work file, in that
+; order. The pending MAIN comes before
+; the buffer so that an error opened in
+; an include doesn't change what is
+; built. The source's type then picks
+; its row in LANTAB. Takes nothing.
+; Returns HL at the row's build-line
+; word and SCRATCHA at the 11-byte
+; name, or with no name or a type not
+; in the table stays on No source,
 ; dropping the caller's return. Changes
-; A, HL.
+; A, BC, DE, HL.
 
 BLDSEL:
   ld hl,MAINNM   ; THOR.PRJ's MAIN, as
@@ -356,24 +392,36 @@ BLDSEL:
   ld a,(hl)
   cp ' '         ; An absent name is 11
                  ; blanks.
-  ret nz         ; MAIN wins whenever
+  jr nz,BLDLAN   ; MAIN wins whenever
                  ; the project names
                  ; one.
   ld hl,SESPMN   ; The source the last
                  ; build key used.
   ld a,(hl)
   cp ' '
-  ret nz         ; The pending name is
+  jr nz,BLDLAN   ; The pending name is
                  ; the next choice.
-  call SESASM
+  call SESLAN
   ld hl,FCB+1    ; LD keeps the zero
-                 ; flag SESASM gave.
-  ret z
+                 ; flag SESLAN gave.
+  jr z,BLDLAN
   ld hl,SESWRK   ; Last, the work file.
   ld a,(hl)
   cp ' '
-  ret nz         ; A work file: the last
-                 ; choice.
+  jr z,BLDNOS    ; No work file: no
+                 ; name at all.
+
+; The name chosen: its type's row.
+
+BLDLAN:
+  ld (SCRATCHA),hl
+  ld de,8        ; The type follows the
+                 ; eight of the name.
+  add hl,de
+  ex de,hl
+  call LANFND
+  ret z          ; A source: HL at its
+                 ; build word.
 
 ; Stays on No source, dropping the key's
 ; return. Takes nothing.
@@ -428,13 +476,13 @@ COMBLD:
 BLDGO:
   ld (STLINE),a
   call KEYSAV
-  call BLDSEL    ; HL at the source's 11
-                 ; bytes.
-
-; The source, for BLDTXT and below.
-
-  ld (SCRATCHA),hl
-  ld hl,TPLBLD
+  call BLDSEL    ; HL at the build word,
+                 ; SCRATCHA at the name.
+  ld a,(hl)      ; The build line's
+                 ; template.
+  inc hl
+  ld h,(hl)
+  ld l,a
   ld de,DMA      ; Function 47 takes its
                  ; line from the DMA.
   call BLDTXT    ; The chained line, now

@@ -921,6 +921,9 @@ STAMES:
   cp STAPRJ*2
   ld de,STAPRJT
   jr z,STAMESTE
+  cp STANDB*2
+  ld de,STANDBT
+  jr z,STAMESTE
   cp STASAVCO*2
   jr c,STAMESDO
   ld de,STASAVFA

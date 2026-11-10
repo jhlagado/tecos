@@ -208,7 +208,7 @@ STPFAI:
 ; drops its candidate unwritten. Takes
 ; HL its field, BC its text and A its
 ; bit in STSEEN. Returns STPEND moved
-; and STCOUN counted. Changes A, B,
+; and STCOUN counted. Changes A, BC,
 ; DE, HL.
 
 STPKEY:
@@ -238,11 +238,15 @@ STPKEY:
                  ; line up.
   pop hl         ; The pending name's
                  ; field.
+  push hl        ; Kept for its type.
   call STUNP     ; Its value, as text.
-  ld hl,STLEAR   ; " ; learned from
-                 ; TAS", CRLF.
-  call STPCPY    ; The comment and the
-                 ; line end.
+  ld hl,STLEAR   ; " ; learned from ".
+  call STPCPY
+  pop hl
+  call STTOOL    ; TAS or BAZA, by the
+                 ; name's type.
+  ld hl,STLEND   ; CRLF.
+  call STPCPY
 
 ; The new end.
 
@@ -264,6 +268,42 @@ STPCPY:
   inc de
   inc hl
   jr STPCPY
+
+; Copies the name of the tool that
+; builds the 11-byte name at HL to DE:
+; its build line's first word, after
+; the load drive's code. A type not in
+; LANTAB copies nothing. Takes HL and
+; DE. Returns DE after the copy.
+; Changes A, BC, DE, HL.
+
+STTOOL:
+  push de        ; LANFND takes the type
+                 ; in DE.
+  ld de,8
+  add hl,de
+  ex de,hl
+  call LANFND    ; HL at the build word.
+  pop de
+  ret nz         ; Not a source.
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a         ; The build line.
+
+; Up to the blank after the tool's
+; name.
+
+STTOO1:
+  inc hl         ; Over the drive code
+                 ; first, then each
+                 ; byte copied.
+  ld a,(hl)
+  cp ' '
+  ret z
+  ld (de),a
+  inc de
+  jr STTOO1
 
 ; Adds a CRLF at DE if the user's last
 ; line has none. Takes DE at the end.

@@ -473,9 +473,11 @@ STQTYP:   DB    "???"
 STMKEY:   DB    "MAIN   ",0
 
 ; Comment appended to a promoted
-; MAIN entry.
+; MAIN entry, the build's tool after
+; it, then the line's end.
 
-STLEAR:   DB    " ; learned from TAS",13,10,0
+STLEAR:   DB    " ; learned from ",0
+STLEND:   DB    13,10,0
 
 ; The announcement's front: 10 bytes,
 ; with no 0.

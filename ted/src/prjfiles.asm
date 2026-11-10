@@ -1,17 +1,28 @@
 
-; ^T D: the program under TDB. Nothing
-; is built, so no record and no flag.
-; Takes nothing. Leaves as COMBLD does.
+; ^T D: the program under its
+; language's debugger, TDB for an .ASM.
+; Nothing is built, so no record and no
+; flag. A language with no debugger
+; stays on No debugger, chaining
+; nothing. Takes nothing. Leaves as
+; COMBLD does.
 
 COMDBG:
   call KEYSAV
-  call BLDSEL    ; HL at the source's 11
-                 ; bytes.
-
-; The name BLDTXT puts on the line.
-
-  ld (SCRATCHA),hl
-  ld hl,TPLDBG
+  call BLDSEL    ; HL at the build word,
+                 ; SCRATCHA at the name.
+  inc hl         ; The debug word comes
+                 ; next.
+  inc hl
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a
+  or h           ; 0 for a language with
+                 ; no debugger.
+  ld a,STANDB
+  jp z,BLDSTA    ; Shows the message,
+                 ; writing the session.
   ld de,DMA
   call BLDTXT    ; The name alone, since
                  ; TDB takes no type.
@@ -175,7 +186,7 @@ KEYPRV:
   ret
 
 ; ^T F: the previous file by chain, the
-; buffer taking its record. An .ASM
+; buffer taking its record. A source
 ; comes back at its place, as the place
 ; flag and the tail's name agree; a text
 ; file opens at the top. Takes nothing.
@@ -197,7 +208,7 @@ COMFLP:
   ld hl,SESWRK   ; The work file, its
                  ; cursor and top, held
                  ; too:
-  ld de,DMA+96   ; an .ASM target
+  ld de,DMA+96   ; a source target
                  ; overwrites them
                  ; below.
   ld bc,15
@@ -222,9 +233,9 @@ COMFLP:
 
 ; The target's type, after its eight.
 
-  ld hl,DMA+64+8
-  call ISASM
-  jr nz,FLPTXT   ; Only an .ASM is a
+  ld de,DMA+64+8
+  call LANFND
+  jr nz,FLPTXT   ; Only a source is a
                  ; work file.
   ld hl,DMA+64   ; The target's record,
                  ; whole.
@@ -235,7 +246,8 @@ COMFLP:
                  ; restore the place.
   ld (SESFL2),a
 
-; Text or .ASM, the chain is the same.
+; Text or source, the chain is the
+; same.
 
 FLPTXT:
   call SESWRF    ; The record, whichever
