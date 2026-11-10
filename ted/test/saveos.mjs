@@ -5,7 +5,6 @@
 // per case reports what the card and screen show. Exit 1 if any
 // image breaks a case's expectation for its kind. The kind is
 // "candidate" unless the path's file name contains "baseline".
-// Development evidence only: no gate, pin or qualification.
 
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -97,7 +96,7 @@ cases.push({
   },
 });
 
-// XR-11: saves whose gap straddles a 128-byte record. TED keeps the
+// Saves whose gap straddles a 128-byte record. TED keeps the
 // card's CR LF in its buffer. A first line of FILL bytes and then
 // 10-byte lines put line K's start, where Z is inserted, at byte
 // FILL+2+10(K-1). The span before the gap then ends at that offset

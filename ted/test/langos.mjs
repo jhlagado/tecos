@@ -1,4 +1,4 @@
-// TED's language table on TEC-OS, in emulation (Origo P3 KD-262).
+// TED's language table on TEC-OS, in emulation.
 // Usage: TECOS=/path/to/tec-os [BAZA=/path/to/baza/dist] node ted/test/langos.mjs TED.COM...
 // TECOS is a TEC-OS checkout with build/tecos/tecos.rom built. Each
 // TED.COM given runs every case on a fresh card; one JSON line per case
@@ -6,12 +6,11 @@
 //
 // BAZA.COM here is a stand-in, assembled by dist/TAS.COM from the source
 // below: it writes THOR.ERR, or deletes it and writes NAME.COM, as the
-// interface in Origo P7 reviews/release1-ted-interface.md asks of BAZA.
+// real BAZA does for TED.
 // With BAZA set to a folder holding the real BAZA.COM and BAZA.RTL, one
 // more case compiles a good program with them and, when the build reads
 // as good, runs it with ^T R. It is recorded, not judged: BAZA 1.0.0
 // does not delete THOR.ERR, and a later BAZA does.
-// Development evidence only: no gate, pin or qualification.
 
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

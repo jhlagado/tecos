@@ -7,7 +7,6 @@
 // case. An image whose file name contains "baseline" is recorded only.
 // A file written as binary is padded with 00h to its last record's end,
 // as the TEC-OS Viewer writes one; a text file ends in ^Z.
-// Development evidence only: no gate, pin or qualification.
 
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -144,6 +143,33 @@ cases.push({
   },
   expect: (x) => !x.error && x.length === 10,
 });
+
+// 9. The edges, each written as binary: a length is the text TED took,
+// an error the place it gave.
+const B = (t) => Buffer.from(t, "latin1");
+const edges = [
+  ["boundary-then-nul-record", Buffer.concat([B("x".repeat(127) + "\n"), Buffer.alloc(128)]), { length: 128 }],
+  ["exact-256-no-pad", B("y".repeat(127) + "\n" + "z".repeat(127) + "\n"), { length: 256 }],
+  ["cr-at-record-end-then-nul-record", Buffer.concat([B("x".repeat(127) + "\r"), Buffer.alloc(128)]), { error: "EDIT error 03 L1 C129" }],
+  ["nul-then-ctrlz", B("abc\n\0\x1a"), { error: "EDIT error 03 L2 C1" }],
+  ["empty-file", Buffer.alloc(0), { length: 0 }],
+  ["one-record-of-nul", Buffer.alloc(128), { length: 0 }],
+  ["two-records-of-nul", Buffer.alloc(256), { error: "EDIT error 03 L1 C1" }],
+  ["crlf-split-across-records", Buffer.concat([B("x".repeat(127) + "\r"), B("\nend\n")]), { length: 133 }],
+  ["tab-counts-one-column", B("\t\tab\x01\n"), { error: "EDIT error 03 L1 C5" }],
+  ["line-10001", Buffer.concat([B("\n".repeat(10000)), B("ab\x02\n")]), { error: "EDIT error 03 L10001 C3" }],
+  ["too-big-has-no-place", B(("w".repeat(63) + "\n").repeat(1000)), { error: "EDIT error 04" }],
+];
+for (const [id, body, want] of edges) {
+  cases.push({
+    id,
+    run(ted) {
+      const r = start(ted, "T.TXT", body);
+      return { bytes: body.length, error: r.error, length: r.length };
+    },
+    expect: (x) => ("error" in want ? x.error === want.error : !x.error && x.length === want.length),
+  });
+}
 
 let failed = 0;
 for (const path of process.argv.slice(2)) {
