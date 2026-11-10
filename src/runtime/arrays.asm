@@ -79,6 +79,57 @@ AR_GET:
   ldir
   ret
 
+; Return HL at the element of the
+; integer array whose cell is HL, for
+; the one subscript in DE, a signed
+; word. A negative subscript is ILLEGAL
+; QUANTITY. An array already made with
+; one subscript, and a subscript inside
+; its bound, is answered here. Anything
+; else goes to AR_ADR, for the array to
+; be made or the error raised. Main
+; registers change.
+
+AR_ONE:
+  bit 7,d        ; negative?
+  jp nz,ARIQ
+  push hl        ; the cell
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a         ; HL = the block
+  or h           ; made yet?
+  jr z,ARONEGEN
+  ld a,(hl)
+  dec a          ; one subscript?
+  jr nz,ARONEGEN
+  inc hl
+  inc hl         ; its size word
+  ld c,(hl)
+  inc hl
+  ld b,(hl)      ; BC = the size
+  inc hl         ; the elements
+  ex de,hl       ; HL = the subscript
+  or a           ; no borrow in
+  sbc hl,bc      ; inside the bound?
+  add hl,bc      ; carry is kept
+  jr nc,ARONEOUT
+  add hl,hl      ; two bytes each
+  add hl,de      ; the element
+  pop de         ; drop the cell
+  ret
+
+ARONEOUT:
+  ex de,hl       ; DE = the subscript
+
+ARONEGEN:
+  pop hl         ; the cell
+  ld (ARWORD),de
+  ld de,ARWORD   ; as a slot's word
+  ld bc,$0102    ; one subscript, size 2
+
+; AR_ADR follows.
+
 ; Return HL at the element. An array not
 ; yet made is made first with a bound of
 ; 10 for each subscript, as in Microsoft
@@ -433,6 +484,7 @@ ARREDN    EQU   $-ARREDM
 AROOMM:   DB    "?OUT OF MEMORY"
           DB    " ERROR IN "
 AROOMN    EQU   $-AROOMM
+ARWORD:   DW    0
 ARCELL:   DW    0
 ARSLOT:   DW    0
 ARBLOCK:  DW    0

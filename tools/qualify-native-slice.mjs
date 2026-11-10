@@ -510,6 +510,12 @@ run({id:'l2-int-assign',source:'10 A%=5:B%=A%+7:C%=B%-A%:D%=C%:E%=32767:F%=A%-32
 run({id:'l2-int-add-overflow',source:'10 E%=32767\n20 E%=E%+1\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
 run({id:'l2-int-sub-overflow',source:'10 E%=-32768:F%=1\n20 E%=E%-F%\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
 run({id:'l2-int-forms-fall-back',source:'10 A%=5:B%=A%*2:C%=A%+1.5:D%=-A%:E%=A%+B%+1:IF A%+1>5 THEN PRINT B%;C%;D%;E%\n',expected:' 10  6 -5  16 \r\n'});
+run({id:'l2-int-elements',source:'10 DIM F%(20):I%=3:F%(I%)=7:F%(4)=F%(I%)+1:F%(5)=F%(4)-F%(I%)\n20 J%=F%(5):K%=F%(I%)+F%(4):G%(2)=9:F%(0)=G%(2)\n30 PRINT F%(3);F%(4);F%(5);J%;K%;G%(2);F%(0)\n40 IF F%(I%)<F%(4) THEN PRINT "A";\n50 IF F%(4)>=9 THEN PRINT "x"; ELSE PRINT "B";\n60 IF G%(2)=9 THEN PRINT "C"\n',expected:' 7  8  1  1  15  9  9 \r\nABC\r\n'});
+run({id:'l2-int-element-bound',source:'10 DIM F%(20)\n20 F%(21)=1\n',expected:'?BAD SUBSCRIPT ERROR IN 20\r\n',runtimeError:true});
+run({id:'l2-int-element-auto-bound',source:'10 G%(10)=4:PRINT G%(10)\n20 I%=11:IF G%(I%)=0 THEN PRINT "x"\n',expected:' 4 \r\n?BAD SUBSCRIPT ERROR IN 20\r\n',runtimeError:true});
+run({id:'l2-int-element-negative',source:'10 I%=-1\n20 G%(I%)=4\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
+run({id:'l2-int-element-forms-fall-back',source:'10 DIM T%(3,3),F%(5):I%=2:T%(1,2)=5:F%(I%+1)=T%(1,2):F%(1)=F%(3)*2:X=1:F%(X)=F%(3)+F%(1)\n20 PRINT T%(1,2);F%(3);F%(1)\n',expected:' 5  5  15 \r\n'});
+run({id:'l2-call-integer-arguments',source:'10 POKE 40000,201:DEF CALL R=40000:DIM T%(3):T%(1)=300:Y%=7:I%=1:N%=-2\n20 CALL R,DE=Y%,HL=T%(I%),A=Y%,BC=N%\n30 PRINT REG("DE");REG("HL");REG("A");REG("BC")\n40 CALL R,A=T%(I%)\n',expected:' 7  300  7 -2 \r\n?ILLEGAL QUANTITY ERROR IN 40\r\n',runtimeError:true});
 run({id:'l2-for-integer-overflow',source:'10 FOR I%=32766 TO 32767:NEXT\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'l2-defint-fn',source:'10 DEFINT A-Z:DEF FNA(X)=1\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'l2-defint-fn-name',source:'10 DEFINT F:DEF FNF(Q)=Q*2:PRINT FNF(1.5)\n',expected:' 3 \r\n'});

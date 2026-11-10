@@ -9,22 +9,24 @@ code with no f32 arithmetic at all.
 
 A name ending in `%`, or one made integer by `DEFINT`, holds a whole
 number from -32768 to 32767. These statements are compiled as 16-bit code
-when every variable in them is an integer scalar and every number is a
-whole number from 0 to 32767:
+when every operand in them is an integer variable, an element of an
+integer array, or a whole number from 0 to 32767. An element has one
+subscript, itself an integer variable or a whole number, as in `x%(i%)`:
 
 | Form | Example |
 | --- | --- |
-| A copy | `x% = y%` or `x% = 20` |
-| One addition or subtraction | `x% = x% + dx%` or `n% = n% - 1` |
-| An `IF` with one relation | `if x% > 232 then 500` |
+| A copy | `x% = y%`, `x% = 20` or `t%(i%) = x%` |
+| One addition or subtraction | `x%(i%) = x%(i%) + dx%(i%)` or `n% = n% - 1` |
+| An `IF` with one relation | `if x%(i%) > 232 then 500` |
 | `FOR` and `NEXT` on an integer variable | `for i% = 0 to 3` |
 
 A sum or difference outside -32768 to 32767 is ILLEGAL QUANTITY, as it is
 whenever a value too large is stored in an integer.
 
 Anything else still works but goes through f32: a multiplication, more
-than one operator, `AND` or `OR`, an array element, a function. So a
-longer calculation is faster as several short statements:
+than one operator, `AND` or `OR`, an f32 variable, an array with two
+subscripts, a function. So a longer calculation is faster as several
+short statements, and `examples/BOUNCE.BAS` keeps its loop to these forms:
 
 ```
 100 t% = x% + dx%: t% = t% - 8
@@ -39,6 +41,7 @@ Measured on the emulated TEC-1G, in T-states (4,000 is a millisecond):
 | --- | ---: |
 | `x% = x% + d%` | about 170 |
 | `if x% > 232 then` | about 160 |
+| An integer element in one of those, `x%(i%)` | about 270 more |
 | `next` on an integer variable | about 900 |
 | `next` on an f32 variable | about 4,100 |
 | `y = d + 1` in f32 | about 3,000 |
@@ -46,13 +49,16 @@ Measured on the emulated TEC-1G, in T-states (4,000 is a millisecond):
 | `if y >= 8 and y <= 232 then` | about 3,600 |
 | `call` with no arguments | about 400 |
 | A `call` argument that is a whole number | about 50 |
-| A `call` argument that is a variable | about 900 |
+| A `call` argument that is an integer variable | about 50 |
+| A `call` argument that is an f32 variable | about 900 |
 
 ## Calling machine code
 
 A `CALL` argument written as a whole number, such as `de = 1`, is loaded
-as a constant. Any other argument is evaluated in f32 and converted, so
-keep arguments simple inside a loop, or work them out once before it.
+as a constant, and one that is an integer variable or element, such as
+`a = y%(i%)`, is loaded directly. Any other argument is evaluated in f32
+and converted, so inside a loop work it out into an integer variable
+first.
 
 ## Compiling
 

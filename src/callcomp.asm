@@ -346,7 +346,7 @@ CLNOTA:
 
 CLEXPR:
   call CLLIT     ; DE = a whole number?
-  jr c,CLVALUE
+  jr c,CLINT
   push hl        ; the source cursor
   rst $28        ; LD HL,n
   ld a,(CLRKND)
@@ -365,6 +365,46 @@ CLCPUT:
   call CSEMW
   pop hl
   jp CLLOOP
+
+; An integer scalar or element alone is
+; loaded by INTLOAD's code, with no f32
+; arithmetic. For a byte register, LD
+; A,H, OR A and JP NZ to the ILLEGAL
+; QUANTITY hook refuse a value past
+; 255, a negative one too.
+
+CLINT:
+  push hl        ; the value's start
+  call INTOPER   ; an integer operand?
+  jr c,CLINTNOT
+  call SPENDST   ; the statement's end?
+  jr z,CLINTYES
+  cp ','         ; or a comma?
+  jr nz,CLINTNOT
+
+CLINTYES:
+  pop af         ; drop the start
+  push hl        ; the source cursor
+  ld hl,INTT
+  ld bc,0        ; into HL, as it is
+  call INTLOAD
+  ld a,(CLRKND)
+  or a           ; a word?
+  ld a,$22       ; LD (word),HL
+  jr nz,CLCPUT
+  rst $18
+  DB 3,$7C,$B7,$C2
+  ld a,64+8+4
+  call XPSELECT  ; brings the hook
+  ld de,(NOUTERR)
+  rst $10        ; the hook's address
+  ld a,$7D       ; LD A,L
+  rst $08
+  ld a,$32       ; LD (byte),A
+  jr CLCPUT
+
+CLINTNOT:
+  pop hl         ; back to the start
 
 ; An expression: a word through F32ADR,
 ; -32768 to 65535, or a byte, 0 to 255,

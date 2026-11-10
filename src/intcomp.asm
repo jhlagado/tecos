@@ -8,8 +8,11 @@
 ; and an IF whose condition is one
 ; relation between two operands, as in
 ; IF A% < B% THEN, need no f32
-; arithmetic when V%, A% and B% are
-; integer scalars, either operand a
+; arithmetic. V%, A% and B% are integer
+; scalars or elements of an integer
+; array with one subscript, itself an
+; integer scalar or a whole number, as
+; in F%(I%). Either operand may be a
 ; whole number, 0 to 32767. A sum or
 ; difference past -32768 or 32767 is
 ; ILLEGAL QUANTITY, as it is when the
@@ -17,14 +20,15 @@
 ; goes to the expression compiler
 ; unchanged.
 
-; An operand is described by a kind
-; byte, 0 for a number and 1 for a
-; variable, and a word, the number or
-; the variable's cell. The two operands
-; and the operator are kept in the CALL
-; argument table, which is free outside
-; a CALL statement: INTA and INTB the
-; operands and INTOP the operator's
+; An operand is described by six bytes:
+; a kind, 0 for a number, 1 for a
+; scalar and 2 for an element, a word,
+; the number or the cell, and for an
+; element its subscript's kind and
+; word. INTOPER reads one into INTT.
+; INTA and INTB are a statement's two
+; operands, INTV an element being
+; assigned and INTOP the operator's
 ; token, or zero.
 
 ; Compile an assignment to an integer
@@ -37,11 +41,75 @@
 ; registers change.
 
 INTLET:
+  call INTVALUE  ; one of the forms?
+  jp c,EXPRLET   ; no: parsed again
+  push hl        ; the source cursor
+  call INTEMITV  ; the value in HL
+  ld a,$22       ; LD (target),HL
+  ld de,(TARGCELL)
+  rst $30        ; the store
+  pop hl
+  jp NEXTSTMT
+
+; Compile an assignment to an element
+; of an integer array, called from
+; TRYARLET with the name at ARSTART.
+; When the statement is one of the
+; forms, the code works out the
+; element's address first and keeps it
+; on the stack while the value is
+; formed, and this jumps on to the next
+; statement, dropping its return and
+; the word TRYARLET pushed. Otherwise it
+; returns with nothing emitted. Main
+; registers change.
+
+INTARLET:
+  ld hl,(ARSTART)
+  call INTOPER   ; the target
+  ret c
+  ld a,(INTT)
+  cp 2           ; an element?
+  ret nz
+  ld de,INTV
+  call INTKEEP   ; kept as the target
+  ld a,(hl)
+  cp $B2         ; the = token?
+  ret nz
+  inc hl         ; past it
+  call INTVALUE  ; one of the forms?
+  ret c
+  pop af         ; the return
+  pop af         ; and the saved cursor
+  push hl        ; the source cursor
+  ld hl,INTV
+  call INTEADR   ; HL = the element
+  ld a,$E5       ; PUSH HL
+  rst $08
+  call INTEMITV  ; the value in HL
+
+; POP DE, EX DE,HL, LD (HL),E, INC HL
+; and LD (HL),D store it.
+
+  rst $18
+  DB 5,$D1,$EB,$73,$23,$72
+  pop hl         ; the source cursor
+  jp NEXTSTMT
+
+; Read a value at HL: one operand, or
+; two with + or - between them, up to
+; the statement's end. Returns carry
+; clear with INTA, INTB and INTOP set
+; and HL at the end, or carry set when
+; it is anything else. Main registers
+; change.
+
+INTVALUE:
   call INTOPER   ; the first operand
-  jr c,INTNOT
-  ld (INTA),a    ; its kind
-  ld (INTA+1),de
-  rst $20
+  ret c
+  ld de,INTA
+  call INTKEEP   ; kept as the first
+  ld a,(hl)
   ld b,0         ; no operator
   cp $AA         ; the + token?
   jr z,INTSEC
@@ -54,22 +122,28 @@ INTSEC:
   push bc
   call INTOPER   ; the second operand
   pop bc
-  jr c,INTNOT
-  ld (INTB),a    ; its kind
-  ld (INTB+1),de
+  ret c
+  ld de,INTB
+  call INTKEEP   ; kept as the second
 
 INTEND:
   ld a,b
   ld (INTOP),a   ; zero for none
   call SPENDST   ; nothing else follows?
-  jr nz,INTNOT
-  push hl        ; the source cursor
+  ret z          ; carry is clear
+  scf
+  ret
+
+; Emit the code that leaves INTVALUE's
+; value in HL. Main registers change.
+
+INTEMITV:
   ld hl,INTA
   ld bc,0        ; into HL, as it is
   call INTLOAD
   ld a,(INTOP)
   or a           ; no operator?
-  jr z,INTSTORE
+  ret z
   ld hl,INTB
   ld bc,1        ; into DE, as it is
   call INTLOAD
@@ -99,16 +173,7 @@ INTSUM:
   ld a,$EA       ; JP PE,hook
   ld de,(NOUTERR)
   rst $30        ; the jump
-
-INTSTORE:
-  ld a,$22       ; LD (target),HL
-  ld de,(TARGCELL)
-  rst $30        ; the store
-  pop hl
-  jp NEXTSTMT
-
-INTNOT:
-  jp EXPRLET     ; parses it again
+  ret
 
 ; Compile an IF's condition at HL when
 ; it is one relation between two
@@ -127,9 +192,8 @@ INTCOND:
   push hl        ; the condition's start
   call INTOPER   ; the left operand
   jr c,INTCNOT
-  ld (INTA),a    ; its kind
-  ld (INTA+1),de
-  rst $20
+  ld de,INTA
+  call INTKEEP   ; kept as the left
   ld c,0         ; the relation so far
 
 ; The relation's tokens, > = and <,
@@ -165,9 +229,9 @@ INTCMASK:
   call INTOPER   ; the right operand
   pop bc
   jr c,INTCNOT
-  ld (INTB),a    ; its kind
-  ld (INTB+1),de
-  rst $20
+  ld de,INTB
+  call INTKEEP   ; kept as the right
+  ld a,(hl)
   cp $A7         ; THEN next?
   jr z,INTCGO
   cp $89         ; or GOTO?
@@ -227,18 +291,21 @@ INTCNOT:
 INTCTAB:
   DB $D2,$C2,$DA,$D2,$CA,$DA
 
-; Emit the load of the operand at HL, a
-; kind byte and a word, into HL when C
-; is 0 or DE when C is 1. B is 80h to
-; turn its sign bit over, for a
-; comparison, or 0. A number is turned
-; here. A variable is turned by code:
-; LD A,H, XOR 80h, LD H,A, or the same
-; with D. Main registers change.
+; Emit the load of the operand at HL
+; into HL when C is 0 or DE when C is
+; 1. B is 80h to turn its sign bit
+; over, for a comparison, or 0. A
+; number is turned here. A variable is
+; turned by code: LD A,H, XOR 80h, LD
+; H,A, or the same with D. An element
+; loaded into DE keeps HL on the stack
+; meanwhile. Main registers change.
 
 INTLOAD:
   ld a,(hl)      ; the kind
-  inc hl
+  cp 2           ; an element?
+  jr z,INTLELEM
+  inc hl         ; its word
   ld e,(hl)
   inc hl
   ld d,(hl)      ; DE = its word
@@ -268,6 +335,34 @@ INTLVAR:
 
 INTLCELL:
   rst $30        ; opcode and word
+  jr INTLTURN
+
+; An element: PUSH HL when DE is
+; wanted, the address, then LD A,(HL),
+; INC HL, LD H,(HL) and LD L,A for the
+; value, and EX DE,HL and POP HL to put
+; it in DE.
+
+INTLELEM:
+  ld a,c
+  or a           ; into HL?
+  jr z,INTLADR
+  ld a,$E5       ; PUSH HL
+  rst $08
+
+INTLADR:
+  push bc        ; the register, turn
+  call INTEADR   ; HL = the element
+  rst $18
+  DB 4,$7E,$23,$66,$6F
+  pop bc         ; the register, turn
+  ld a,c
+  or a           ; into HL?
+  jr z,INTLTURN
+  rst $18
+  DB 2,$EB,$E1   ; EX DE,HL: POP HL
+
+INTLTURN:
   ld a,b
   or a           ; as it is?
   ret z
@@ -288,15 +383,106 @@ INTLCELL:
   rst $08
   ret
 
-; Read an integer operand at HL, after
-; spaces: an integer scalar's name or a
-; whole number up to 32767. Returns
-; carry clear, A its kind, DE its word
-; and HL after it, or carry set when it
-; is anything else. AF, BC, DE and HL
-; change.
+; Emit the code that leaves in HL the
+; address of the element described at
+; HL: its subscript into DE, LD
+; HL,cell and CALL AR_ONE. Main
+; registers change.
+
+INTEADR:
+  inc hl         ; past the kind
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; DE = the array's cell
+  inc hl         ; the subscript
+  push de
+  ld bc,1        ; into DE, as it is
+  call INTLOAD
+  pop de
+  rst $28        ; LD HL,cell
+  ld hl,(NOUTARR)
+  ld de,AR_ONE
+  add hl,de      ; the relocated entry
+  ex de,hl
+  ld a,$CD       ; CALL AR_ONE
+  rst $30
+  ret
+
+; Read an operand at HL, after spaces,
+; into INTT: a whole number, an integer
+; scalar or an element of an integer
+; array with one subscript, itself a
+; number or a scalar. An element
+; selects the array module. Returns
+; carry clear and HL after it and any
+; spaces, or carry set when it is
+; anything else. Main registers change.
 
 INTOPER:
+  rst $20
+  push hl        ; the operand's start
+  call NAMEKEY   ; a name?
+  jr c,INTOSIMP
+  dec a          ; an integer?
+  jr nz,INTOSIMP
+  ld a,(hl)
+  cp '('         ; an element?
+  jr z,INTOELEM
+
+INTOSIMP:
+  pop hl         ; from the start
+  call INTSIMP   ; a number or scalar
+  ret c
+  ld (INTT),a    ; its kind
+  ld (INTT+1),de
+  rst $20
+  or a           ; carry clear
+  ret
+
+INTOELEM:
+  pop af         ; drop the start
+  inc hl         ; past the bracket
+  push de        ; the array's name
+  call INTSIMP   ; the subscript
+  pop bc
+  ret c
+  ld (INTT+3),a  ; its kind
+  ld (INTT+4),de
+  rst $20
+  cp ')'         ; one subscript only
+  scf
+  ret nz
+  inc hl         ; past the bracket
+  ld d,b
+  ld e,c         ; DE = the name
+  ld a,1         ; an integer array
+  call ACELL     ; DE = its cell
+  ld (INTT+1),de
+  ld a,2         ; kind: an element
+  ld (INTT),a
+
+; Arrays use the control arena, the
+; transfer module for errors and the
+; conversions.
+
+  ld a,1
+  ld (MODARR),a  ; the array module
+  ld (MODCTRL),a
+  ld (MODGO),a   ; all selected
+  ld a,64+8+4
+  call XPSELECT  ; and the conversions
+  rst $20
+  or a           ; carry clear
+  ret
+
+; Read a whole number up to 32767 or an
+; integer scalar's name at HL, after
+; spaces. Returns carry clear, A its
+; kind, DE its word and HL after it, or
+; carry set when it is anything else.
+; AF, BC, DE and HL change.
+
+INTSIMP:
   rst $20
   push hl        ; the operand's start
   call NAMEKEY   ; a name?
@@ -325,6 +511,20 @@ INTLIT:
 INTBAD:
   pop hl         ; not an operand
   scf
+  ret
+
+; Copy the operand in INTT to the six
+; bytes at DE. BC and HL survive. DE
+; changes.
+
+INTKEEP:
+  push hl        ; the source cursor
+  push bc
+  ld hl,INTT
+  ld bc,6        ; one operand
+  ldir
+  pop bc
+  pop hl
   ret
 
 ; Read the digits at HL as a number.

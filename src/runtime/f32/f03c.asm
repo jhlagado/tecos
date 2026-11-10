@@ -72,6 +72,28 @@ L3C02:
   set 7,e        ; the hidden bit
   ld b,24        ; one step a bit
 
+; A multiplier whose low byte is zero,
+; as a small whole number's is, would
+; only move the empty product down
+; eight places. Its bytes move down at
+; once instead, twice at most, as the
+; hidden bit ends it.
+
+L3C06:
+  ld a,l
+  or a           ; eight 0 bits next?
+  jr nz,L3C07
+  ld l,h         ; the multiplier down
+  ld h,e         ; a byte
+  ld e,a         ; zeros come in
+  ld a,b
+  sub 8
+  ld b,a         ; eight fewer steps
+  jr L3C06
+
+L3C07:
+  xor a          ; product high 24 = 0
+
 ; Each step adds the multiplicand when
 ; the multiplier's low bit is 1, then
 ; shifts the 49-bit CF, A, H, L, E', H'

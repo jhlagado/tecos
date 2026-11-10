@@ -64,6 +64,14 @@ DIMNEXT:
 ; change.
 
 TRYARLET:
+  ld a,(TARGTYPE)
+  cp 1           ; an integer element?
+  jr nz,ARLANY
+  push hl        ; the bracket
+  call INTARLET  ; returns if not its
+  pop hl         ; kind of statement
+
+ARLANY:
   ld a,1         ; address mode
   call ARPARSE   ; emits PUSH address
   call EXPECT    ; the = token

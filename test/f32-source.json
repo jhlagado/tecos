@@ -52,7 +52,7 @@
       "ordinal": 60,
       "name": "FMUL",
       "path": "src/runtime/f32/f03c.asm",
-      "bytes": 118
+      "bytes": 132
     },
     {
       "ordinal": 61,
@@ -103,7 +103,7 @@
       "bytes": 49
     }
   ],
-  "codeBytes": 887,
+  "codeBytes": 901,
   "scratchBytes": 24,
   "scope": "The f32 core: its modules, their order and sizes"
 }

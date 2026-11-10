@@ -43,46 +43,58 @@
 420 data 1, 3, 3, 7, 7, 15, 31, 63, 127, 255, 255, 249, 240, 224, 192, 128
 430 data 128, 192, 192, 224, 224, 240, 248, 252
 435 data 254, 255, 255, 159, 15, 7, 3, 1
-440 rem four balls, sprites 0 to 3, and the ship, 4
-450 dim x(3), y(3), dx(3), dy(3)
-460 for i = 0 to 3: x(i) = 20 + i * 48: y(i) = 20 + i * 30
-470 dx(i) = 1 + i: dy(i) = 4 - i: read c: ad = 6912 + 4 * i
+440 rem four balls, sprites 0 to 3, and the ship, 4. the loop's
+445 rem numbers are integers, which baza compiles as 16-bit code
+450 dim x%(3), y%(3), dx%(3), dy%(3), a%(3)
+460 for i = 0 to 3: x%(i) = 20 + i * 48: y%(i) = 20 + i * 30
+470 dx%(i) = 1 + i: dy%(i) = 4 - i: read c: ad = 6912 + 4 * i: a%(i) = ad
 480 call vf, hl = ad + 2, de = 1, a = 0: call vf, hl = ad + 3, de = 1, a = c
 485 next
 490 data 8, 3, 7, 13
-500 px = 120: py = 150
+500 px% = 120: py% = 150
 510 call vf, hl = 6930, de = 1, a = 4: call vf, hl = 6931, de = 1, a = 15
 520 call vf, hl = 6932, de = 1, a = 208
-530 sc = 0: gosub 800
+530 sc% = 0: gosub 800
+535 call vf, hl = 6928, de = 1, a = py%: call vf, hl = 6929, de = 1, a = px%
 540 rem the main loop, one frame a pass
 550 gosub 900
-560 for i = 0 to 3
-570 x(i) = x(i) + dx(i)
-580 if x(i) >= 8 and x(i) <= 232 then 590
-585 dx(i) = -dx(i): x(i) = x(i) + 2 * dx(i): call bp, b = 40, de = 30
-590 y(i) = y(i) + dy(i)
-600 if y(i) >= 8 and y(i) <= 168 then 605
-602 dy(i) = -dy(i): y(i) = y(i) + 2 * dy(i): call bp, b = 50, de = 30
+560 for i% = 0 to 3
+570 x%(i%) = x%(i%) + dx%(i%)
+572 if x%(i%) < 8 then 580
+574 if x%(i%) <= 232 then 590
+580 dx%(i%) = 0 - dx%(i%): x%(i%) = x%(i%) + dx%(i%)
+585 x%(i%) = x%(i%) + dx%(i%): call bp, b = 40, de = 30
+590 y%(i%) = y%(i%) + dy%(i%)
+592 if y%(i%) < 8 then 600
+594 if y%(i%) <= 168 then 605
+600 dy%(i%) = 0 - dy%(i%): y%(i%) = y%(i%) + dy%(i%)
+602 y%(i%) = y%(i%) + dy%(i%): call bp, b = 50, de = 30
 605 rem a ball falling onto the ship is caught
-610 if dy(i) <= 0 or abs(x(i) - px) >= 14 or abs(y(i) - py) >= 14 then 620
-615 dy(i) = -dy(i): sc = sc + 1: gosub 800: call bp, b = 20, de = 80
-620 ad = 6912 + 4 * i: call vf, hl = ad, de = 1, a = y(i)
-625 call vf, hl = ad + 1, de = 1, a = x(i)
+606 if dy%(i%) <= 0 then 620
+608 d% = x%(i%) - px%: if d% < 0 then d% = 0 - d%
+610 if d% >= 14 then 620
+612 d% = y%(i%) - py%: if d% < 0 then d% = 0 - d%
+614 if d% >= 14 then 620
+616 dy%(i%) = 0 - dy%(i%): sc% = sc% + 1: gosub 800: call bp, b = 20, de = 80
+620 ad% = a%(i%): call vf, hl = ad%, de = 1, a = y%(i%)
+625 ad% = ad% + 1: call vf, hl = ad%, de = 1, a = x%(i%)
 630 next
-640 k$ = inkey$: if k$ = "Q" or k$ = "q" then 700
-650 if (k$ = "A" or k$ = "a") and px > 12 then px = px - 6
-660 if (k$ = "D" or k$ = "d") and px < 228 then px = px + 6
-670 if (k$ = "W" or k$ = "w") and py > 12 then py = py - 6
-680 if (k$ = "S" or k$ = "s") and py < 164 then py = py + 6
-690 call vf, hl = 6928, de = 1, a = py: call vf, hl = 6929, de = 1, a = px
+640 k$ = inkey$: if k$ = "" then 695
+645 if k$ = "Q" or k$ = "q" then 700
+650 if (k$ = "A" or k$ = "a") and px% > 12 then px% = px% - 6
+660 if (k$ = "D" or k$ = "d") and px% < 228 then px% = px% + 6
+670 if (k$ = "W" or k$ = "w") and py% > 12 then py% = py% - 6
+680 if (k$ = "S" or k$ = "s") and py% < 164 then py% = py% + 6
+690 call vf, hl = 6928, de = 1, a = py%: call vf, hl = 6929, de = 1, a = px%
 695 goto 550
 700 call vi, b = 0
-710 print "THANKS FOR PLAYING. SCORE"; sc
+710 print "THANKS FOR PLAYING. SCORE"; sc%
 720 end
 800 rem the score, on the bottom wall
-810 t$ = " SCORE" + str$(sc) + " ": call vw, hl = 6882, de = t$, bc = len(t$)
+810 t$ = " SCORE" + str$(sc%) + " ": call vw, hl = 6882, de = t$, bc = len(t$)
 820 return
 900 rem wait for the vdp's next frame, or a moment
-910 w = 0
-920 w = w + 1: if inp(191) < 128 and w < 300 then 920
+910 w% = 0
+920 w% = w% + 1: if w% >= 300 then 930
+925 if inp(191) < 128 then 920
 930 return

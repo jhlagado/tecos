@@ -484,7 +484,8 @@
     "ARSIZEK",
     "ARALLOC",
     "ARSIZEC",
-    "ARMUL"
+    "ARMUL",
+    "AR_ONE"
   ],
   "src/runtime/strings.asm": [
     "ST_INIT",
@@ -631,9 +632,15 @@
   ],
   "src/intcomp.asm": [
     "INTLET",
+    "INTARLET",
+    "INTVALUE",
+    "INTEMITV",
     "INTCOND",
     "INTLOAD",
+    "INTEADR",
     "INTOPER",
+    "INTSIMP",
+    "INTKEEP",
     "INTNUM"
   ]
 }
