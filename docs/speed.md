@@ -43,7 +43,8 @@ Measured on the emulated TEC-1G, in T-states (4,000 is a millisecond):
 | `if x% > 232 then` | about 160 |
 | An integer element in one of those, `x%(i%)` | about 270 more |
 | `next` on an integer variable | about 900 |
-| `next` on an f32 variable | about 4,100 |
+| `next` on an f32 variable counting in whole numbers | about 2,100 |
+| `next` on an f32 variable with a fraction in its step | about 4,100 |
 | `y = d + 1` in f32 | about 3,000 |
 | An array element read, `y = x(i)` | about 2,400 |
 | `if y >= 8 and y <= 232 then` | about 3,600 |
@@ -65,3 +66,12 @@ first.
 The compiler writes its output a record at a time. On TEC-OS drive `A:`
 every record goes straight to the card. Drive `B:` gathers them, so
 compiling there, with `BAZA B:NAME`, is quicker.
+
+## Against an interpreter
+
+`bench/` holds programs that run unchanged under Baza and under Microsoft
+BASIC-80, and `tools/bench-mbasic.mjs` times both on the emulated TEC-1G.
+Integer code runs six to ten times as fast as the interpreter, loops,
+`GOSUB` and strings two to three times, and f32 arithmetic about one and a
+half times. The maths functions are a little slower than the
+interpreter's.

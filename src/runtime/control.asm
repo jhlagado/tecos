@@ -13,7 +13,7 @@
 ;       after the GOSUB
 ;   +5  the GOSUB's BASIC line
 ;
-; FOR frames, tags 2 and 3, are 17
+; FOR frames, tags 2 and 3, are 28
 ; bytes, and their layout is in
 ; fornext.asm. RETURN discards them.
 
@@ -165,7 +165,7 @@ CTWALK:
   or 1           ; a FOR, tag 2 or 3?
   cp 3
   jp nz,CTBAD
-  ld bc,17       ; all of it inside?
+  ld bc,28       ; all of it inside?
   call CSPAN
   jp c,CTBAD
   push hl

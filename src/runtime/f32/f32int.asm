@@ -218,7 +218,23 @@ IPMAG:
   ld a,h
   or l           ; zero?
   jr z,IPOUT     ; DEHL is +0
-  ld a,150       ; the exponent for M
+
+; The word moves up a byte, or two when
+; its high byte is zero, so at most
+; seven single shifts follow.
+
+  ld a,h
+  or a           ; a high byte?
+  ld a,142       ; the exponent, M << 8
+  jr nz,IPBYTE
+  ld h,l         ; up eight more
+  ld l,e
+  ld a,134       ; for M << 16
+
+IPBYTE:
+  ld e,h         ; EHL = M shifted
+  ld h,l
+  ld l,0
 
 IPNORM:
   bit 7,e        ; bit 23 reached?

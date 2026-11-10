@@ -464,7 +464,9 @@
     "FNCMP",
     "FFIND",
     "FORPUSHI",
-    "FPFLR"
+    "FPFLR",
+    "FPCOUNT",
+    "FPWHOLE"
   ],
   "src/arrays.asm": [
     "TRYDIM",

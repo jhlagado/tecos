@@ -3,12 +3,12 @@
 ; Edit runtime sources, not these bytes.
 
 ; Source SHA256:
-; 50bf3e5572dbdfb32a515125633b9617
-; 227946d96eb1741bf9b7e820831a14d4
+; 9702cfb3a4498379cd739a523c4c5ac7
+; 874e17843d78a69372ef6dad61da7b5a
 
 ; Template SHA256:
-; 66b7578ecee8f011ccd7bcbae351117c
-; 511dbc1f01b59024fd86ecb0bf373eb7
+; 5809708f1e466101faaaf54c83c6335b
+; 5df87853b0940184036377248484ae4e
 
 ; Core SHA256:
 ; 3f001404348ccbf6a9e2504451401247
@@ -50,7 +50,7 @@ CTDATA:
   DB $E1,$DA,$27,$05,$01,$01,$00,$CD
   DB $47,$05,$DA,$27,$05,$7E,$FE,$01
   DB $28,$21,$F6,$01,$FE,$03,$C2,$27
-  DB $05,$01,$11,$00,$CD,$47,$05,$DA
+  DB $05,$01,$1C,$00,$CD,$47,$05,$DA
   DB $27,$05,$E5,$23,$4E,$23,$46,$E1
   DB $59,$50,$CD,$59,$05,$DA,$27,$05
   DB $EB,$18,$C0,$01,$07,$00,$CD,$47
@@ -80,5 +80,5 @@ CTDATA:
   DB $52,$4F,$52,$20,$49,$4E,$20
 
 ; Payload SHA256:
-; a2d1e365f98c17546efc10cbcf70f4b4
-; 78b6c2e6b62be9bc86f1ba9a1dd16a65
+; 7edb8dc6f3e6126da2ff56db6c0e8c08
+; 8c792d0abbce8426fbc9e5ab8a17d9b2

@@ -3,7 +3,7 @@
 ; same chain as the GOSUB frames, so
 ; NEXT finds its loop by variable when
 ; it runs, as in Microsoft BASIC. A
-; frame is 17 bytes:
+; frame is 28 bytes:
 ;
 ;   +0  tag 2 for an f32 variable, 3
 ;       for an integer one
@@ -13,11 +13,27 @@
 ;   +7  the FOR's BASIC line
 ;   +9  the limit
 ;   +13 the step
+;   +17 1 when an f32 loop is counted
+;       in 16 bits, else 0
+;   +18 the count, limit and step as
+;       signed words
+;   +24 the f32 value NEXT last gave
+;       the variable
 ;
 ; An f32 loop's limit and step are f32
 ; values. An integer loop's are signed
 ; words in the first two bytes of each
 ; field, so its NEXT is 16-bit work.
+;
+; An f32 loop whose start, limit and
+; step are whole numbers within 32767
+; is counted in 16 bits as well. NEXT
+; adds and compares the count and
+; stores it in the variable as an f32.
+; If the program has changed the
+; variable since, or the count would
+; pass 32767, the loop goes back to f32
+; arithmetic for good.
 ;
 ; The imports are the console context,
 ; the transfer module's error raise,
@@ -86,14 +102,14 @@ FPSTEP:
 
 FPROOM:
   ld hl,(CT_NEXT)
-  ld de,17       ; one FOR frame
+  ld de,28       ; one FOR frame
   add hl,de
-  jr c,FPFULL    ; past FFFFh
+  jp c,FPFULL    ; past FFFFh
   ex de,hl       ; DE = its end
   ld hl,(CTLIMIT)
   or a           ; clear borrow
   sbc hl,de      ; inside the arena?
-  jr c,FPFULL
+  jp c,FPFULL
 
 ; Fill the frame at CT_NEXT.
 
@@ -128,27 +144,34 @@ FPROOM:
   ld hl,(FORSTEP)
   ld bc,4        ; the step
   ldir           ; into +13
+  xor a
+  ld (de),a      ; +17: not counted
 
 ; An integer loop's limit and step
 ; become signed words, rounded down, as
 ; Level II's FOR converts them to the
-; variable's type.
+; variable's type. An f32 loop is
+; counted if it can be.
 
   ld a,(FORTAG)
   cp 3           ; an integer loop?
-  jr nz,FPPUB
+  jr nz,FPF32
   ld hl,(CT_NEXT)
   ld de,9        ; the limit at +9
   add hl,de
   call FPFLR     ; the limit
   call FPFLR     ; the step at +13
+  jr FPPUB
+
+FPF32:
+  call FPCOUNT   ; counted if whole
 
 ; Publish the frame, then run the body.
 
 FPPUB:
   ld hl,(CT_NEXT)
   ld (CTHEAD),hl
-  ld de,17       ; one FOR frame
+  ld de,28       ; one FOR frame
   add hl,de
   ld (CT_NEXT),hl
   ld hl,(FORBODY)
@@ -168,6 +191,86 @@ FPFLR:
   pop hl
   ld de,4        ; one field
   add hl,de
+  ret
+
+; Make the f32 frame at CT_NEXT a
+; counted one when the variable, the
+; limit and the step are all whole
+; numbers within 32767. Main registers
+; change.
+
+FPCOUNT:
+  ld hl,(FORVAR)
+  call FPWHOLE   ; the start
+  ret c
+  ld (FORSH),de
+  ld hl,(CT_NEXT)
+  ld de,9        ; the limit at +9
+  add hl,de
+  call FPWHOLE
+  ret c          ; not whole
+  ld (FORIL),de
+  ld hl,(CT_NEXT)
+  ld de,13       ; the step at +13
+  add hl,de
+  call FPWHOLE
+  ret c          ; not whole
+  ld (FORIS),de
+  ld hl,(CT_NEXT)
+  ld de,17       ; the mark at +17
+  add hl,de
+  ld (hl),1      ; counted
+  inc hl
+  ex de,hl       ; DE = the words, +18
+  ld hl,FORSH
+  ld bc,6        ; count, limit, step
+  ldir
+  ld hl,(FORVAR)
+  ld bc,4        ; the value it has
+  ldir           ; into +24
+  ret
+
+; Return carry clear and DE the value
+; when the f32 at HL is a whole number
+; from -32767 to 32767, or carry set.
+; An exponent of 142 or more, 32768 and
+; up, is refused before F32I16 could
+; raise an error. Main registers
+; change.
+
+FPWHOLE:
+  push hl        ; the value
+  inc hl
+  inc hl
+  ld a,(hl)
+  rla            ; exponent bit 0
+  inc hl
+  ld a,(hl)
+  adc a,a        ; A = the exponent
+  pop hl
+  cp 142         ; 32768 or more?
+  ccf
+  ret c
+  push hl        ; the value again
+  ld de,FORWRD
+  call F32I16    ; rounded down
+  ld hl,FORWRD
+  ld de,FORCTMP
+  call I16F32    ; and back to f32
+  pop hl
+  ld de,FORCTMP
+  ld b,4         ; the same four bytes?
+
+FPWSAME:
+  ld a,(de)
+  cp (hl)        ; whole if they match
+  scf
+  ret nz         ; carry: not whole
+  inc hl
+  inc de
+  djnz FPWSAME   ; all four match
+  ld de,(FORWRD)
+  or a           ; carry clear
   ret
 
 FPFULL:
@@ -201,7 +304,7 @@ FORNEXT:
 
 ; Free the frames above it.
 
-  ld de,17       ; one FOR frame
+  ld de,28       ; one FOR frame
   add hl,de
   ld (CT_NEXT),hl
   ld hl,(FORFRM)
@@ -214,7 +317,7 @@ FORNEXT:
   ld d,(hl)
   ld (FORVAR),de
   cp 3           ; an integer variable?
-  jr nz,FNADD
+  jp nz,FNF32
 
 ; An integer loop: BC = the limit and
 ; DE = the step, both signed words.
@@ -245,6 +348,12 @@ FORNEXT:
   inc hl
   ld (hl),d
   ex de,hl
+
+; A counted f32 loop joins here, with
+; the sum in HL, the limit in BC and
+; the step on the stack.
+
+FNISUB:
   or a           ; no borrow in
   sbc hl,bc      ; sum - limit
   pop de         ; flags are kept
@@ -271,12 +380,12 @@ FNISTEP:
   ld a,d
   or e           ; a zero step?
   ld b,0
-  jr z,FNTEST
+  jp z,FNTEST
   ld b,1         ; positive
   bit 7,d
-  jr z,FNTEST
+  jp z,FNTEST
   ld b,$FF       ; negative
-  jr FNTEST
+  jp FNTEST
 
 ; Past 32767 or below -32768: raise
 ; ILLEGAL QUANTITY by converting a
@@ -286,6 +395,89 @@ FNIOVF:
   ld hl,FORBIG
   ld de,FORCTMP
   jp F32I16      ; never returns
+
+; An f32 loop. A counted one whose
+; variable still holds the value NEXT
+; last gave it adds and compares the
+; count, then stores it as an f32.
+
+FNF32:
+  push hl        ; frame cursor, +4
+  ld de,13
+  add hl,de      ; the mark at +17
+  ld a,(hl)
+  pop hl
+  or a           ; counted?
+  jr z,FNADD
+  ld hl,(FORFRM)
+  ld de,24       ; the last value
+  add hl,de
+  ld de,(FORVAR)
+  ld b,4         ; four bytes
+
+FNCSAME:
+  ld a,(de)
+  cp (hl)        ; changed by the body?
+  jr nz,FNCDROP
+  inc hl
+  inc de
+  djnz FNCSAME   ; all four match
+  ld hl,(FORFRM)
+  ld de,18       ; the words at +18
+  add hl,de
+  ld e,(hl)      ; DE = the count
+  inc hl
+  ld d,(hl)
+  inc hl
+  ld c,(hl)      ; BC = the limit
+  inc hl
+  ld b,(hl)
+  inc hl
+  push bc
+  ld c,(hl)      ; BC = the step
+  inc hl
+  ld b,(hl)
+  ld (FORIS),bc
+  ex de,hl       ; HL = the count
+  or a           ; no carry in
+  adc hl,bc      ; count += step
+  pop bc         ; the limit
+  jp pe,FNCDROP  ; past 32767
+  ld (FORSH),hl
+  push bc
+  ex de,hl       ; DE = the sum
+  ld hl,(FORFRM)
+  ld bc,18
+  add hl,bc
+  ld (hl),e      ; the new count
+  inc hl
+  ld (hl),d
+  ld hl,FORSH    ; the sum's word
+  ld de,(FORVAR)
+  call I16F32    ; the variable's value
+  ld hl,(FORFRM)
+  ld de,24
+  add hl,de
+  ex de,hl       ; DE = the last value
+  ld hl,(FORVAR)
+  ld bc,4        ; kept for next time
+  ldir
+  pop bc         ; the limit
+  ld hl,(FORIS)
+  push hl        ; the step
+  ld hl,(FORSH)  ; the sum
+  jp FNISUB
+
+; Back to f32 arithmetic for the rest
+; of this loop.
+
+FNCDROP:
+  ld hl,(FORFRM)
+  ld de,17       ; the mark at +17
+  add hl,de
+  ld (hl),0      ; no longer counted
+  ld de,-13
+  add hl,de      ; frame cursor, +4
 
 FNADD:
   ld de,9        ; from +4 to +13
@@ -444,6 +636,10 @@ FORSTEP:  DW    0
 FORBODY:  DW    0
 FORFRM:   DW    0
 FORTAG:   DB    0
+FORSH:    DW    0
+FORIL:    DW    0
+FORIS:    DW    0
+FORWRD:   DW    0
 FORBIG:   DB    $00,$00,$80,$47
 FORLTMP:  DS    4
 FORCTMP:  DS    4

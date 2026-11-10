@@ -12,8 +12,8 @@
 ; af279f2d4cbf2a7c0a96e2ae2c78c9da
 
 ; Control SHA256 (include file):
-; 4e39b74d690bdacd3ea5f63348c0def1
-; 3b363f69e2a6aae00a6c3bbe948af4b4
+; 51f5a35c1c8978860bdc89cef45ed02f
+; 2f515ad4dbed08d3fdd2ec0f27f5f54e
 
 RT_FIX:
   DB $09,$09,$0C,$03,$0B,$08,$08,$07
