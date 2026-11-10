@@ -23,12 +23,48 @@ DROUND:
   or a           ; no nonzero digit is
   jp z,DZERO     ; 0, whatever the E
 
-; Bound the E exponent first, so the
-; 16-bit sums below cannot overflow.
-; Past 1024 either way, even 255 digits
-; leave the result 0 or OVERFLOW.
+; A whole number of at most seven
+; digits, with no E, is below 2^24 and
+; so exact: its three bytes are shifted
+; up to the hidden bit and packed, with
+; no division.
 
   ld hl,(DPOWER)
+  ld a,h
+  or l           ; an E exponent?
+  jr nz,DRLONG
+  ld a,(DFRACT)
+  or a           ; digits after a point?
+  jr nz,DRLONG
+  ld a,(DSIGS)
+  cp 8           ; eight digits or more?
+  jr nc,DRLONG
+  ld hl,(DNUM)
+  ld a,(DNUM+2)  ; A:HL = the value
+  ld b,23        ; E with bit 23 set
+
+DRWHOLE:
+  bit 7,a        ; the hidden bit?
+  jr nz,DRWDONE
+  add hl,hl      ; up one bit
+  rla
+  dec b          ; and E one lower
+  jr DRWHOLE
+
+DRWDONE:
+  ld (DQUOT),hl  ; the significand
+  ld (DQUOT+2),a
+  ld l,b
+  ld h,0         ; HL = E
+  jp DRBIAS      ; pack and store
+
+; Bound the E exponent, in HL, first,
+; so the 16-bit sums below cannot
+; overflow. Past 1024 either way, even
+; 255 digits leave the result 0 or
+; OVERFLOW.
+
+DRLONG:
   bit 7,h        ; a negative E?
   jr z,DRPOS
   ex de,hl

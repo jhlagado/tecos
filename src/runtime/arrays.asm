@@ -132,7 +132,9 @@ ARAFOLD:
   push de        ; the subscript
   ex de,hl       ; DE = the size
   ld hl,(ARACC)
-  call ARMUL     ; index * size
+  ld a,h
+  or l           ; nothing folded yet?
+  call nz,ARMUL  ; index * size
   pop de
   add hl,de      ; plus the subscript
   ld (ARACC),hl
@@ -140,12 +142,22 @@ ARAFOLD:
   djnz ARAFOLD
 
 ; Address = block + 2 + 2n + index*size.
+; The size is 2, 3 or 4, so the index
+; is doubled, then added once or twice
+; more.
 
   ld hl,(ARACC)
+  ld d,h
+  ld e,l         ; DE = the index
+  add hl,hl      ; twice it
   ld a,(ARSIZE)
-  ld e,a
-  ld d,0         ; the element size
-  call ARMUL
+  cp 3           ; flags for the size
+  jr c,ARAOFF    ; 2: an integer
+  add hl,de      ; 3: a descriptor
+  jr z,ARAOFF
+  add hl,de      ; 4: an f32
+
+ARAOFF:
   ex de,hl       ; DE = byte offset
   ld a,(ARN)     ; n
   ld l,a

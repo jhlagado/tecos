@@ -626,6 +626,7 @@
     "VPARG",
     "XPAVAR",
     "XPARVP",
-    "XPSFVAR"
+    "XPSFVAR",
+    "CLLIT"
   ]
 }

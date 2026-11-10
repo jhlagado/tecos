@@ -485,7 +485,7 @@ run({id:'l2-randomize-as-rnd',source:'10 X=RND(-5):A=RND(1):RANDOMIZE 5:B=RND(1)
 run({id:'l2-randomize-seeds-differ',source:'10 RANDOMIZE 5:A=RND(1):RANDOMIZE 6:B=RND(1):PRINT A=B\n',expected:' 0 \r\n'});
 run({id:'l2-random',source:'10 RANDOM:A=RND(1):RANDOMIZE:B=RND(1):PRINT A>0 AND A<1 AND B>0 AND B<1\n',expected:'-1 \r\n'});
 {const st=parseInt(readFileSync(new URL('../src/generated/runtime.inc',import.meta.url),'utf8').match(/^RT_CTX EQU \$([0-9A-F]+)$/m)[1],16)+24;
-run({id:'l2-rnd-zero-state',source:`10 FOR I=${st} TO ${st+3}:POKE I,0:NEXT:A=RND(1):B=RND(1):PRINT A>0 AND B>0 AND A<>B\n`,expected:'-1 \r\n'});}
+run({id:'l2-rnd-zero-state',source:`10 POKE ${st},0:POKE ${st+1},0:POKE ${st+2},0:POKE ${st+3},0:A=RND(1):B=RND(1):PRINT A>0 AND B>0 AND A<>B\n`,expected:'-1 \r\n'});}
 run({id:'l2-random-dice',source:'10 RANDOM:FOR I=1 TO 50:R=RND(6):IF R<1 OR R>6 OR R<>INT(R) THEN PRINT "BAD"\n20 NEXT:PRINT "OK"\n',expected:'OK\r\n'});
 run({id:'l2-defint',source:'10 DEFINT A-C,X:A=7.9:B=-2.5:X=3:Y=1.5\n20 PRINT A;B;X;Y;A%\n',expected:' 7 -3  3  1.5  7 \r\n'});
 run({id:'l2-defint-array',source:'10 DEFINT I-N:DIM K(3):K(1)=2.7:PRINT K(1)\n',expected:' 2 \r\n'});
@@ -499,6 +499,12 @@ run({id:'l2-for-integer-gosub',source:'10 FOR I%=1 TO 2:GOSUB 100:NEXT:END\n100 
 run({id:'l2-for-integer-step-floored',source:'10 FOR I%=1 TO 2 STEP 1.5:PRINT I%;:NEXT\n',expected:' 1  2 '});
 run({id:'l2-for-integer-limit-floored',source:'10 FOR I%=1 TO 2.5:PRINT I%;:NEXT:FOR I%=-1 TO -2.5 STEP -1:PRINT I%;:NEXT\n',expected:' 1  2 -1 -2 -3 '});
 run({id:'l2-for-integer-step-zero',source:'10 FOR I%=2 TO 2 STEP .5:PRINT I%;:NEXT:PRINT "X"\n',expected:' 2 X\r\n'});
+run({id:'l2-for-integer-far-limit',source:'10 FOR I%=30000 TO -25000 STEP -20000:PRINT I%;:NEXT:PRINT "X"\n',expected:' 30000  10000 -10000 X\r\n'});
+run({id:'l2-for-integer-up-far',source:'10 FOR I%=-30000 TO 25000 STEP 20000:PRINT I%;:NEXT:PRINT "X"\n',expected:'-30000 -10000  10000 X\r\n'});
+run({id:'l2-integer-floors',source:'10 A%=0.5:B%=-0.5:C%=-1:D%=-1.5:E%=32767.9:F%=-32768:G%=255.99:H%=256\n20 PRINT A%;B%;C%;D%;E%;F%;G%;H%\n',expected:' 0 -1 -1 -2  32767 -32768  255  256 \r\n'});
+run({id:'l2-integer-floor-too-low',source:'10 A%=-32768.5\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'l2-array-sizes',source:'10 DIM A%(2,3),B$(2),C(3,2):A%(2,3)=7:A%(1,2)=5:B$(2)="Z":C(3,2)=1.5:C(0,0)=2\n20 PRINT A%(2,3);A%(1,2);B$(2);C(3,2);C(0,0);A%(0,0)\n',expected:' 7  5 Z 1.5  2  0 \r\n'});
+run({id:'l2-logic-true-values',source:'10 A=5:PRINT (A>1) AND (A<9);(A>1) AND 6;(A<1) OR (A>9);NOT (A=5);-1.5 AND 7\n',expected:'-1  6  0  0  6 \r\n'});
 run({id:'l2-for-integer-overflow',source:'10 FOR I%=32766 TO 32767:NEXT\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'l2-defint-fn',source:'10 DEFINT A-Z:DEF FNA(X)=1\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'l2-defint-fn-name',source:'10 DEFINT F:DEF FNF(Q)=Q*2:PRINT FNF(1.5)\n',expected:' 3 \r\n'});

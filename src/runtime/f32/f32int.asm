@@ -35,7 +35,46 @@ F32I16:
 FIKIND:
   push af        ; CF set for an address
   push de        ; the destination
+
+; Only a negative value needs its floor
+; worked out. A positive one's floor is
+; its whole part, which the shift below
+; leaves. -1, the value every true
+; relation gives, is stored at once.
+
+  push hl        ; the value's address
+  ld c,(hl)      ; the low word
+  inc hl
+  ld b,(hl)
+  inc hl
+  ld e,(hl)      ; the high word
+  inc hl
+  ld d,(hl)      ; sign and exponent
+  ld h,b
+  ld l,c         ; DEHL = the value
+  bit 7,d        ; negative?
+  jr z,FIPOS
+  ld a,d
+  cp $BF         ; -1 is BF800000h
+  jr nz,FIFLOOR
+  ld a,e
+  xor $80
+  or h
+  or l           ; the other bytes?
+  jr nz,FIFLOOR
+  pop hl         ; drop the address
+  ld hl,$FFFF    ; -1
+  jr FIWRITE
+
+FIFLOOR:
+  pop hl         ; the value again
   call FLCALC    ; DEHL = the floor
+  jr FIHAVE
+
+FIPOS:
+  pop af         ; drop the address
+
+FIHAVE:
   ld a,d
   and $80        ; the sign
   ld b,a
@@ -79,17 +118,38 @@ FIMIN:
   jr FIWRITE
 
 ; Shift the 24-bit significand down to
-; leave the integer in HL. The floor is
-; at least 1 in size, so the exponent
-; is 127 or more and the shift 23 or
-; less.
+; leave the integer in HL. A shift of
+; 24 or more, a positive value below 1,
+; leaves nothing. Whole bytes move
+; first, so at most seven single shifts
+; follow.
 
 FIMAG:
   ld c,a
   ld a,150
-  sub c
-  ld c,a         ; 150 - the exponent
+  sub c          ; 150 - the exponent
+  cp 24          ; nothing left?
+  jr nc,FIZERO
   set 7,e        ; the hidden bit
+  cp 16          ; two bytes or more?
+  jr c,FIBYTE
+  ld l,e         ; down 16 bits
+  ld h,0
+  ld e,h
+  sub 16
+
+FIBYTE:
+  cp 8           ; a byte or more?
+  jr c,FIBITS
+  ld l,h         ; down 8 bits
+  ld h,e
+  ld e,0
+  sub 8
+
+FIBITS:
+  or a           ; no bits left?
+  jr z,FISIGN
+  ld c,a
 
 FISHIFT:
   srl e
@@ -97,6 +157,8 @@ FISHIFT:
   rr l           ; the integer in HL
   dec c
   jr nz,FISHIFT
+
+FISIGN:
   bit 7,b        ; negative?
   jr z,FIWRITE
   xor a          ; negate HL: 0 - L,

@@ -11,15 +11,19 @@
 ;   +3  the variable's cell
 ;   +5  the loop body's address
 ;   +7  the FOR's BASIC line
-;   +9  the f32 limit
-;   +13 the f32 step
+;   +9  the limit
+;   +13 the step
+;
+; An f32 loop's limit and step are f32
+; values. An integer loop's are signed
+; words in the first two bytes of each
+; field, so its NEXT is 16-bit work.
 ;
 ; The imports are the console context,
 ; the transfer module's error raise,
 ; the control module's CT_NEXT, with
 ; CTLIMIT the word before it, the f32
-; add, F32CMP and the integer
-; conversions.
+; add, F32CMP and F32I16.
 
 CTLIMIT   EQU   CT_NEXT-2
 CTHEAD    EQU   RT_CTX+6
@@ -125,9 +129,9 @@ FPROOM:
   ld bc,4        ; the step
   ldir           ; into +13
 
-; An integer loop's limit and step are
-; whole numbers, rounded down, as Level
-; II's FOR converts them to the
+; An integer loop's limit and step
+; become signed words, rounded down, as
+; Level II's FOR converts them to the
 ; variable's type.
 
   ld a,(FORTAG)
@@ -150,21 +154,19 @@ FPPUB:
   ld hl,(FORBODY)
   jp (hl)        ; the first pass
 
-; Round the f32 at HL down to a whole
-; number in place, through FORCTMP, and
-; step HL past it. Out of range is
-; F32I16's error. Main registers change.
+; Round the f32 at HL down to a signed
+; word, stored over its first two bytes,
+; and step HL past the field. Out of
+; range is F32I16's error. Main
+; registers change.
 
 FPFLR:
   push hl        ; the field
-  ld de,FORCTMP
-  call F32I16    ; floored integer
-  pop de
-  push de        ; the field again
-  ld hl,FORCTMP
-  call I16F32    ; back to f32
+  ld d,h
+  ld e,l         ; converted in place
+  call F32I16    ; the floored word
   pop hl
-  ld de,4        ; one f32 value
+  ld de,4        ; one field
   add hl,de
   ret
 
@@ -185,8 +187,10 @@ FPFULL:
 ; loop is done: free its frame and
 ; return. Otherwise make the FOR's line
 ; current and jump to the body,
-; dropping the return.
-; Main registers change.
+; dropping the return. An integer
+; variable going out of range is
+; ILLEGAL QUANTITY. Main registers
+; change.
 
 FORNEXT:
   ld (FORVAR),hl
@@ -202,7 +206,6 @@ FORNEXT:
   ld (CT_NEXT),hl
   ld hl,(FORFRM)
   ld a,(hl)      ; its tag
-  ld (FORTAG),a
   inc hl
   inc hl
   inc hl         ; the variable field
@@ -210,44 +213,92 @@ FORNEXT:
   inc hl
   ld d,(hl)
   ld (FORVAR),de
-  ld (FORCELL),de
-  push hl        ; frame cursor, +4
   cp 3           ; an integer variable?
   jr nz,FNADD
 
-; An integer works on an f32 copy in
-; FORITMP, from here to the compare.
+; An integer loop: BC = the limit and
+; DE = the step, both signed words.
 
-  ex de,hl       ; HL = its cell
-  ld de,FORITMP
-  ld (FORVAR),de
-  call I16F32
+  ld de,5        ; from +4 to +9
+  add hl,de
+  ld c,(hl)      ; the limit
+  inc hl
+  ld b,(hl)
+  inc hl
+  inc hl
+  inc hl         ; the step, at +13
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ld hl,(FORVAR)
+  ld a,(hl)      ; the variable
+  inc hl
+  ld h,(hl)
+  ld l,a
+  or a           ; no carry in
+  adc hl,de      ; variable += step
+  jp pe,FNIOVF   ; out of range
+  push de        ; the step
+  ex de,hl       ; DE = the sum
+  ld hl,(FORVAR)
+  ld (hl),e      ; stored back
+  inc hl
+  ld (hl),d
+  ex de,hl
+  or a           ; no borrow in
+  sbc hl,bc      ; sum - limit
+  pop de         ; flags are kept
+
+; C = the signed comparison. A set sign
+; means less, unless the subtraction
+; overflowed, which turns it around.
+
+  ld c,0         ; equal
+  jr z,FNISTEP
+  ld c,1         ; greater
+  jp pe,FNIFLIP
+  jp p,FNISTEP
+  ld c,$FF       ; less
+  jr FNISTEP
+
+FNIFLIP:
+  jp m,FNISTEP   ; greater after all
+  ld c,$FF       ; less
+
+; B = the step's sign: 0, 1 or FFh.
+
+FNISTEP:
+  ld a,d
+  or e           ; a zero step?
+  ld b,0
+  jr z,FNTEST
+  ld b,1         ; positive
+  bit 7,d
+  jr z,FNTEST
+  ld b,$FF       ; negative
+  jr FNTEST
+
+; Past 32767 or below -32768: raise
+; ILLEGAL QUANTITY by converting a
+; value F32I16 must refuse.
+
+FNIOVF:
+  ld hl,FORBIG
+  ld de,FORCTMP
+  jp F32I16      ; never returns
 
 FNADD:
-  pop hl
   ld de,9        ; from +4 to +13
   add hl,de      ; the step
   ex de,hl
   ld hl,(FORVAR)
   xor a          ; add
   call F32BIN    ; variable += step
-  ld a,(FORTAG)
-  cp 3           ; an integer?
-  jr nz,FNCOMP
 
-; Store the sum back, floored. Out of
-; range is F32I16's error.
+; C = the comparison of the variable
+; with the limit: 1 when greater, FFh
+; when less and 0 when equal.
 
-  ld hl,FORITMP
-  ld de,(FORCELL)
-  call F32I16
-
-; C = the comparison of the variable,
-; or its f32 copy, with the limit: 1
-; when greater, FFh when less and 0
-; when equal.
-
-FNCOMP:
   ld a,1         ; the > mask
   call FNCMP
   ld c,1         ; greater
@@ -400,8 +451,7 @@ FORVAR:   DW    0
 FORSTEP:  DW    0
 FORBODY:  DW    0
 FORFRM:   DW    0
-FORCELL:  DW    0
 FORTAG:   DB    0
-FORITMP:  DS    4
+FORBIG:   DB    $00,$00,$80,$47
 FORLTMP:  DS    4
 FORCTMP:  DS    4

@@ -24,7 +24,7 @@
 ; registers and flags change.
 
 F32DEC:
-  push ix        ; DM128 changes IX
+  push ix        ; DMCOUNT changes IX
   ld (DINPUT),hl
   ld (DRESULT),de
   ld a,b
@@ -78,10 +78,20 @@ DPMANT:
   jr z,DPMDONE
   xor a          ; the zero digit again
 
+; DNUM = 10 DNUM + A, over only the
+; bytes its digits can fill: one more
+; than half their count, as each byte
+; holds two digits and more.
+
 DPMUL:
+  ld c,a         ; the digit
+  ld a,(DSIGS)
+  srl a          ; half the digits
+  inc a
+  ld b,a         ; the span, 1 to 128
+  ld a,c
   ld hl,DNUM
-  call DM128     ; DNUM = 10 DNUM + A
-  jp c,TRAP_IQ   ; never: 255 digits fit
+  call DMCOUNT   ; no carry leaves it
 
 DPMDONE:
   pop af

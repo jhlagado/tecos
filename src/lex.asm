@@ -42,12 +42,26 @@ LXMAIN:
   cp '?'         ; short for PRINT
   jr z,LXQUERY
   call UPPER
-  cp '0'         ; an operator?
-  jr c,LXLOOK
+  cp '0'         ; below the digits?
+  jr nc,LXHIGH
+
+; Of the bytes below the digits only
+; the operators * + - and / are
+; keywords. A bracket or a comma is
+; copied without a search.
+
+  cp '*'         ; below the four?
+  jr c,LXCOPY
+  cp ','         ; between them
+  jr z,LXCOPY
+  cp '.'         ; and again
+  jr z,LXCOPY
+  jr LXLOOK
 
 ; Digits, colon and semicolon begin no
 ; keyword.
 
+LXHIGH:
   cp 60          ; below <
   jr c,LXCOPY
 
@@ -147,13 +161,23 @@ LXEND:
 
 KWORD:
   push hl        ; to restore on a miss
+  ld a,(hl)
+  call UPPER
+  ld c,a         ; first byte, folded
   ld de,KEYWORDS
   ld b,$80       ; the first token
+
+; Most spellings fail at their first
+; byte, so that is tested before the
+; full comparison is set up.
 
 KWNEXT:
   ld a,(de)
   or a           ; the table's end
   jr z,KWNONE
+  and $7F        ; less the end mark
+  cp c           ; the first byte?
+  jr nz,KWSKIP
   push hl        ; this try's start
 
 KWCHAR:
@@ -177,11 +201,16 @@ KWCHAR:
   ret
 
 KWFAIL:
+  pop hl         ; try the same source
+  ld a,(hl)
+  call UPPER
+  ld c,a         ; its first byte again
+
+KWSKIP:
   ld a,(de)      ; skip the rest of
   inc de         ; this spelling
   rla            ; its last byte?
-  jr nc,KWFAIL
-  pop hl         ; try the same source
+  jr nc,KWSKIP
   inc b          ; with the next token
   ld a,b
   cp $D0         ; the negation byte?

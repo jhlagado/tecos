@@ -338,11 +338,39 @@ CLADDR:
 CLNOTA:
   pop hl         ; back to its start
 
+; A plain whole number is stored as a
+; constant, with no arithmetic when the
+; program runs: LD HL,n, then LD
+; (word),HL for a word, or LD A,L and
+; LD (byte),A for a byte.
+
+CLEXPR:
+  call CLLIT     ; DE = a whole number?
+  jr c,CLVALUE
+  push hl        ; the source cursor
+  rst $28        ; LD HL,n
+  ld a,(CLRKND)
+  or a           ; a word?
+  ld a,$22       ; LD (word),HL
+  jr nz,CLCPUT
+  ld a,$7D       ; LD A,L
+  rst $08
+  ld a,$32       ; LD (byte),A
+
+CLCPUT:
+  push af        ; the store's opcode
+  ld a,(CLROFF)
+  ld c,a         ; the argument's place
+  pop af
+  call CSEMW
+  pop hl
+  jp CLLOOP
+
 ; An expression: a word through F32ADR,
 ; -32768 to 65535, or a byte, 0 to 255,
 ; into the register's argument word.
 
-CLEXPR:
+CLVALUE:
   ld a,1         ; slots were used
   ld (CLXPR),a
   ld a,(CLRKND)
@@ -368,6 +396,75 @@ CLBYTE:
   call CSEMW
   pop hl
   jp CLLOOP
+
+; Read a whole number at HL, after
+; spaces: digits alone, up to 65535, or
+; 255 for a byte register, followed by
+; a comma or the statement's end.
+; Returns carry clear, DE the number
+; and HL after it, or carry set and HL
+; at the value's start when it is
+; anything else. AF, BC and DE change.
+
+CLLIT:
+  rst $20
+  push hl        ; the value's start
+  ld b,h
+  ld c,l         ; BC reads the digits
+  ld hl,0        ; the number so far
+
+CLLDIG:
+  ld a,(bc)
+  sub '0'
+  cp 10          ; a digit?
+  jr nc,CLLEND
+  ld d,h
+  ld e,l
+  add hl,hl      ; times 2
+  jr c,CLLNOT    ; past 65535
+  add hl,hl      ; times 4
+  jr c,CLLNOT
+  add hl,de      ; times 5
+  jr c,CLLNOT
+  add hl,hl      ; times 10
+  jr c,CLLNOT
+  ld e,a
+  ld d,0
+  add hl,de      ; plus the digit
+  jr c,CLLNOT
+  inc bc         ; past the digit
+  jr CLLDIG
+
+CLLEND:
+  ex de,hl       ; DE = the number
+  pop hl
+  push hl        ; the start again
+  ld a,l
+  cp c           ; no digit at all?
+  jr z,CLLNOT
+  ld h,b
+  ld l,c         ; HL = after them
+  call SPENDST   ; the statement's end?
+  jr z,CLLSIZE
+  cp ','         ; or a comma?
+  jr nz,CLLNOT
+
+CLLSIZE:
+  ld a,(CLRKND)
+  or a           ; a word takes it all
+  jr nz,CLLGOOD
+  or d           ; a byte past 255 goes
+  jr z,CLLGOOD   ; to the checked path
+
+CLLNOT:
+  pop hl         ; back to the start
+  scf
+  ret
+
+CLLGOOD:
+  pop af         ; drop the start
+  or a           ; carry clear
+  ret
 
 ; Emit the call itself.
 
