@@ -1,14 +1,14 @@
 # Compiler size account
 
-## Current: 14,464 file bytes
+## Current: 15,744 file bytes
 
-`BAZA.COM` for the first release is 14,464 file bytes, 14,459 of code and
+`BAZA.COM` for the first release is 15,744 file bytes, 15,633 of code and
 initialised data, with an 11,008-byte runtime library `BAZA.RTL`. The 130-byte
 build receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped
-file does not hold it. The zero-filled workspace starts at `BSSBASE`, 3B00h:
-1,932 bytes of numeric work, the operator and type stacks, FCBs, buffers and
+file does not hold it. The zero-filled workspace starts at `BSSBASE`, 3F00h:
+1,959 bytes of numeric work, the operator and type stacks, FCBs, buffers and
 compiler state, then the 768-byte stack. The compiler's memory image is
-17,548 bytes, which is what limits the size of the program it can compile.
+18,599 bytes, which is what limits the size of the program it can compile.
 
 Bytes by source file, measured by `tools/measure-sources.mjs` from the TAS
 debug file:
@@ -46,7 +46,8 @@ replacing `NAME.COM`, and `BAZA.RTL` from the load drive.
 Its review's fixes added 128 more and moved the workspace to 3B00h: the old
 `NAME.COM` kept as a backup until the new one is in place, BDOS error mode
 FEh, CR-only line ends counted, and `THOR.ERR` written when the TPA is too
-small.
+small. `CALL`, `DEF CALL` and `REG` then added 1,280 file bytes and moved
+the workspace to 3F00h.
 `tools/compress-report.mjs` finds the repeats and shared tails that remain.
 
 ## History

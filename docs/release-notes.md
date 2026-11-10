@@ -23,6 +23,10 @@ same BDOS behaviour that lets the running program use the restart vectors
   integer `FOR` variables, `INKEY$`, `INP`, `OUT`, `STRING$`, `CLS`,
   `RANDOMIZE`, `RANDOM`, and the simple `ON ERROR GOTO` with `RESUME n`,
   `ERR` and `ERL`.
+- Calling machine code: `DEF CALL`, `CALL` and `REG` reach the TEC-OS ROM's
+  services, a service's entries and machine code at an address, which is
+  how a program drives the PICO9918 or makes a sound (see
+  [call.md](call.md) and `examples/BOUNCE.BAS`).
 
 [differences.md](differences.md) lists every departure from the reference
 behaviour, and the README lists what is not included.
@@ -31,10 +35,10 @@ behaviour, and the README lists what is not included.
 
 | File | Bytes |
 | --- | ---: |
-| `BAZA.COM` | 14,464 |
+| `BAZA.COM` | 15,744 |
 | `BAZA.RTL` | 11,008 |
 
-The compiler occupies 17,548 bytes of memory when it runs, its zero-filled
+The compiler occupies 18,599 bytes of memory when it runs, its zero-filled
 workspace included. A compiled program holds only the runtime modules it
 uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
 
@@ -62,5 +66,5 @@ uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
   the compiler runs. Compiled programs use none.
 - `CLR` is not included (see the README for the full list).
 - Qualification is native, in the pinned TEC-OS emulator: the full native
-  group (643 cases, 485 compiled and run) and the corpus. It has not been
+  group (655 cases, 494 compiled and run) and the corpus. It has not been
   run on hardware (Origo P7 BZ-20).
