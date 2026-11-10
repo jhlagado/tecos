@@ -7,7 +7,7 @@ programs on the machine itself, from the CCP.
 | --- | --- |
 | `TAS.COM` | A one-pass Z80 assembler for Atom's language, with a writer for debug files |
 | `TDB.COM` | A debugger that loads a `.COM` and its debug file and lists the program rebuilt from its bytes |
-| `TED.COM` | Edit with a line argument, a project file and keys that build, run and come back |
+| `TED.COM` | Edit with a line argument, a project file and keys that build, run and come back, for `.ASM` and `.BAS` |
 
 ## TED
 
@@ -18,9 +18,20 @@ A>TED [NAME.EXT [LINE]]
 opens `NAME.EXT` at `LINE`, or with no name the project's file: the last build's error at its line
 and column if it failed, else the file being worked on at its place, else `MAIN`, else the area's
 only `.ASM`. It is Edit, and its keys are Edit's, with `^T` and a letter for the cycle: `B` builds
-with `TAS` and comes back to the error or the place, `R` builds and runs the program and comes back
-after a key, `D` debugs with `TDB`, `O` opens another file and `F` flips back. Each is a line the CCP
-could take, chained by TEC-OS's function 47.
+and comes back to the error or the place, `R` builds and runs the program and comes back after a
+key, `D` debugs, `O` opens another file and `F` flips back. Each is a line the CCP could take,
+chained by TEC-OS's function 47.
+
+The source's type picks the tools, from a table in TED:
+
+| Type | `^T B` and `^T R` build with | `^T D` |
+| --- | --- | --- |
+| `.ASM` | `TAS NAME.ASM` | `TDB NAME` |
+| `.BAS` | `BAZA NAME.BAS` | `No debugger`, nothing chained |
+
+Any other type is plain text: the keys build the project's source if there is one, else they say
+`No source`. Editing is the same for every type. The tools go on the drive TED was loaded from;
+`BAZA` also needs `BAZA.RTL` on the current drive.
 
 `THOR.PRJ`, optional, plain text, in the drive and user area:
 
@@ -29,10 +40,14 @@ MAIN   GAME.ASM
 ARGS   LEVEL1.DAT
 ```
 
-`MAIN` is what `^T B` assembles, with a drive if it is on another, and `ARGS` the tail `^T R` gives
-the program. Any other key is an error, shown with its line, `OUT` and `DEBUG` among them. `MAIN` is learned from the first good build when the file lacks it.
-`TED` keeps its place and the build's result in `THOR.SES`; `TAS` writes its diagnostic to
-`THOR.ERR` when a session is there.
+`MAIN` is what `^T B` builds, with a drive if it is on another, and `ARGS` the tail `^T R` gives
+the program. `MAIN` may be a `.BAS`; one project is in one language. Any other key is an error,
+shown with its line, `OUT` and `DEBUG` among them. `MAIN` is learned from the first good build
+when the file lacks it, with a comment naming the tool.
+`TED` keeps its place and the build's result in `THOR.SES`; the build tool writes its diagnostic
+to `THOR.ERR`, as `NAME.EXT:line:col: text`, when a session is there, and TED opens that file
+at that place. `BAZA` 1.0.0 does not write or delete `THOR.ERR` yet, so under TED its build reads
+as `build did not finish`; the release that does is Origo P7's.
 
 ## TAS
 
@@ -98,7 +113,7 @@ is how `TDB` is built.
 
 The compact lowercase sources build the same TAS bytes as before, and the
 same TED and TDB bytes apart from the reviewed SAVE and DBE-53 repairs (Origo
-P2 `mainident01`). Historical results stay at their own inputs.
+P2 `mainident01`) and TED's language table (Origo P3 KD-262). Historical results stay at their own inputs.
 
 
 Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core
@@ -117,11 +132,12 @@ from a folder.
    debug file ([tools/dbg-sym.mjs](tools/dbg-sym.mjs)). Frozen Edit at the
    [build.json](build.json) pin is derivation provenance; this build never resets,
    cleans or overlays an upstream Edit checkout. `TECOS_ABI` overrides only the
-   staged copy. Every file in `ted/test/` except `saveos.mjs` is Edit-derived
+   staged copy. Every file in `ted/test/` except `saveos.mjs` and `langos.mjs` is Edit-derived
    and retired as historical: `prove-editor.mjs`, `atom-native.mjs`,
    `editor-session-boundaries.mjs`, `support/` and `fixtures/` need the frozen
    Edit toolchain and old file names. `ted/test/saveos.mjs` runs TED's SAVE
-   cases on TEC-OS.
+   cases on TEC-OS, and `ted/test/langos.mjs` its build, run and debug keys
+   for `.ASM`, `.BAS` and text, with a stand-in `BAZA.COM`.
 
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
 writes new figures after a change to the source.

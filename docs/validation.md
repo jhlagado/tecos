@@ -4,18 +4,27 @@
 
 The SAVE repair is qualified in emulation only. Three source states matter:
 
-| Source | TED.COM (11925 bytes) | Meaning |
+| Source | TED.COM | Meaning |
 | --- | --- | --- |
-| `6241276` | `6f0e259b2674fe6092e2ef93c073d94f0e61c8b2089859a990b378247db2aa1f` | KD-249 SAVE repair. Historical baseline only. |
-| `216eed0` | `ab02170cce73e2706b6bd37ebf77c9289cb41b8bc10f68c8e10eb4f1ae0a900c` | Adds the read-only refusal. Superseded. |
-| current | `75fd6c64d8e07f6733f3ecd94d2dcaf19f6080fa8ef8c20b37e2fa54fcbc269a` | Read-only status `16h` and no rollback after install |
+| `6241276` | `6f0e259b2674fe6092e2ef93c073d94f0e61c8b2089859a990b378247db2aa1f` (11925 bytes) | KD-249 SAVE repair. Historical baseline only. |
+| `216eed0` | `ab02170cce73e2706b6bd37ebf77c9289cb41b8bc10f68c8e10eb4f1ae0a900c` (11925 bytes) | Adds the read-only refusal. Superseded. |
+| `1529cfd` | `75fd6c64d8e07f6733f3ecd94d2dcaf19f6080fa8ef8c20b37e2fa54fcbc269a` (11925 bytes) | Read-only status `16h` and no rollback after install. Superseded. |
+| current | `150a19bd3a63f818de5519432de25b08c5463d7f6d458b0e1169c7c72f2cac42` (12154 bytes) | KD-262 language table: `.BAS` builds with `BAZA`, with no debugger |
 
-The current image `75fd6c64…` is the release 1 TED. `build.json` and
-`dist/TED.COM` record it, built and checked against desktop Atom by
-`tools/build-ted.sh --atom --record`. It is evidenced in emulation: Origo
-P2 `saveos01` runs it on TEC-OS, and TEC-OS's `test/ted.test.mjs` passes on
-its starter card, which pins this image. It has no physical-hardware or
-native-gate qualification. The same toolchain rebuilds `6f0e…` from
+The current image `150a19bd…` is the release 1 TED candidate. `build.json`
+and `dist/TED.COM` record it, built and checked against desktop Atom by
+`tools/build-ted.sh --atom --record`. It is evidenced in emulation only:
+`ted/test/saveos.mjs` (7 cases) and `ted/test/langos.mjs` (9 cases with a
+stand-in `BAZA.COM`, and a tenth that records the real BAZA 1.0.0) pass on
+TEC-OS. TEC-OS's starter card still pins `75fd6c64…` until its repin. It has
+no physical-hardware or native-gate qualification.
+
+The language table moved the loader, `load.asm`, from the resident code into
+the startup overlay, which it alone uses: the resident part had one byte left
+below the workspace at `2400h`. The resident code now ends at `238Dh`, 115
+bytes short of `2400h`. The overlay ends at `307Ah`, and THOR.PRJ's
+1,024-byte room after it at `347Ah`, 368 bytes below the text at `35EAh`.
+The workspace, and so `CURSOR` and the text's room, did not move. The same toolchain rebuilds `6f0e…` from
 `6241276` and `ab02170c…` from `216eed0`.
 `ted/test/fixtures/ted-native.json` and the `c5native` packet name `6f0e…`
 as the historical baseline only.
@@ -26,6 +35,9 @@ and current identities, including the renamed demo project descriptor.
 
 The static checker passed all 55 positive and negative controls. The actual
 TAS manifest passed for 22 files and the TED manifest passed for 27 files.
+After KD-262 the TED manifest passes again with its rows rebound: 136
+exceptions used, and the complete manifest reports only the five generated
+TDB inputs.
 The complete source manifest reported five missing generated TDB inputs:
 `bodyorg.asm`, `sizes.asm`, `patches.bin`, `body.bin` and `bitmap.bin`.
 It reported no other faults. The TDB build must produce those inputs before
