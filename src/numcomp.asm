@@ -32,12 +32,10 @@
 ; registers change.
 
 NLAYOUT:
-  push hl
   ld a,(MODNUM)  ; printing a number?
   ld b,a
   ld a,(MODMATH)
   or b           ; or arithmetic?
-  pop hl
   ret z
 
 NLBASE:
@@ -91,22 +89,11 @@ NPERROR:
 ; work and 3 the hook.
 
   ld hl,(NOUTFMT)
-  ld de,CB_FMT
-  or a
+  ld de,CB_FMT   ; carry is clear
   sbc hl,de      ; class 0
   ld (NDELTAS),hl
 
-; NWDELTA moves the compiler's copy of
-; the wide helpers. NW_FIX is empty, so
-; NMSTREAM never reads it.
-
   ld hl,(NOUTWID)
-  push hl
-  ld de,NWBASE   ; the compiler's copy
-  or a
-  sbc hl,de
-  ld (NWDELTA),hl
-  pop hl
   ld de,CB_WIDE  ; the library's base
   or a
   sbc hl,de      ; class 1
@@ -124,7 +111,7 @@ NPERROR:
   ld hl,NWBASE   ; the wide helpers
   ld bc,147
   ld ix,NW_FIX   ; with no fixups
-  ld iy,NWDELTA
+  ld iy,NWDELTA  ; never read
   call NMSTREAM
   ld hl,RL_NF    ; the formatter
   ld iy,NDELTAS  ; with its classes

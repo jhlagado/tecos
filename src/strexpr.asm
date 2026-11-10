@@ -68,10 +68,6 @@ XPSFOK:
   ld a,(hl)      ; argument types
   ld (XPSFBIT),a
   inc hl         ; least count
-  ld a,(hl)
-  or a           ; no function has 0
-  ld a,2
-  jp z,XPCBRET
   ld a,(XPARN)
   cp (hl)        ; too few?
   jp c,XPSFBAD

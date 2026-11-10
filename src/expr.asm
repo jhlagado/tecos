@@ -681,8 +681,6 @@ XPDROP:
   ld c,a         ; the operator
   call ISUNFN    ; a function is unary
   jr c,XPUNARY
-
-XPDNOTFN:
   cp $D0         ; so is minus
   jr z,XPUNARY
   cp $A8         ; and NOT

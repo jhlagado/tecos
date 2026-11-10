@@ -1,13 +1,16 @@
 ; The maths functions: SQR, RND, LOG,
 ; EXP, COS, SIN, TAN, ATN and ^. They
 ; are built on the f32 operations of the
-; binary adapter and the floor, and the
-; accuracy each keeps is BZ-32's. This
-; file and mathfn2.asm assemble as one
-; module. The imports are the console
-; context, the transfer module's error
-; raise, the binary adapter, the floor
-; and the 16-bit conversions.
+; binary adapter and the floor. SQR is
+; correctly rounded, the series are
+; within 4 ULP and ^ loses accuracy as
+; y*LOG(x) grows, see differences.md.
+; This file and mathfn2.asm assemble
+; as one module. The imports are the
+; console context, the transfer
+; module's error raise, the binary
+; adapter, the floor and the 16-bit
+; conversions.
 
 ; The work is done in 4-byte f32 cells
 ; from MVBASE: eight work cells, then
@@ -473,16 +476,16 @@ MADD1:
   djnz MADD1
   ret
 
-; RND (BZ-14, BZ-31): xorshift32 on the
-; state at context word 24. A negative
-; argument seeds from its magnitude's
-; bits, zero mixes in the R register
-; and a positive one just advances. A
-; zero state becomes 1. The value is
-; the top 24 state bits over 2^24.
-; Above 1 the result is a whole number
-; from 1 to INT(argument), as in Level
-; II.
+; RND: xorshift32 on the state at
+; context word 24. A negative argument
+; seeds from its magnitude's bits, zero
+; mixes in the R register and a positive
+; one just advances. A zero state, which
+; a seed or RANDOM can leave, becomes 1
+; first. The value is the top 24 state
+; bits over 2^24. Above 1 the result is
+; a whole number from 1 to INT(arg), as
+; in Level II.
 
 FRND:
   ld a,VX        ; the argument
@@ -490,7 +493,7 @@ FRND:
   or a           ; zero?
   jr z,MRNDR     ; zero mixes R
   inc a          ; negative?
-  jr nz,MRNDGO   ; positive goes on
+  jr nz,MRNDNZ   ; positive goes on
   ld hl,MVBASE+3
   ld a,(hl)      ; keep its sign
   push af

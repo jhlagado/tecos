@@ -14,7 +14,6 @@
 ;  +13..14 XR: signed result exponent
 ;  +15..23 not used by these routines
 ; Mantissas are 32-bit little-endian.
-; mathbody.asm binds FP_VAR to NUMWORK.
 
 FP_VAR:
   ds 24          ; offsets as above

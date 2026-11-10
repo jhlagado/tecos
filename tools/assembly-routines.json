@@ -51,7 +51,9 @@
     "MAKETEMP",
     "PUBLISH",
     "RENAME",
-    "RENOPEN"
+    "RENOPEN",
+    "TEMPOPEN",
+    "TEMPTYPE"
   ],
   "src/errors.asm": [
     "USAGE",
@@ -376,7 +378,6 @@
     "NM_BYTE",
     "QB_IQ"
   ],
-  "src/mathbody.asm": [],
   "src/mathout.asm": [
     "MLAYOUT",
     "MADD",
@@ -462,7 +463,8 @@
     "FORNEXT",
     "FNCMP",
     "FFIND",
-    "FORPUSHI"
+    "FORPUSHI",
+    "FPFLR"
   ],
   "src/arrays.asm": [
     "TRYDIM",

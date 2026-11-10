@@ -120,12 +120,6 @@ START:
   call NOFINAL   ; a read-only COM?
   call LIBOPEN   ; BAZA.RTL
   call STINIT    ; line and symbol table
-  xor a          ; no runtime modules
-  ld (MODGO),a   ; selected yet
-  ld (MODCTRL),a
-  ld (MODNUM),a
-  ld (MODMATH),a
-  ld (XPMAXALL),a
   ld a,1         ; pass 1 first
   ld (PASS),a
 

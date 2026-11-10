@@ -118,7 +118,7 @@ run({id:'existing-temp-preserved',source:'10 PRINT \"TEMP SAFE\"\n',extra:{'BZ00
  run({id:'ted-replace-no-backup',source:first.source,extra:{'HELLO.COM':Buffer.from('OLD')},expected:'HELLO FROM BAZA\r\n',afterCheck:noBackup});
  run({id:'ted-rename-fails-keeps-old',source:first.source,extra:{'HELLO.COM':Buffer.from('KEEP ME')},fault:{function:23,skip:1,invalidateRenameSource:true},failure:'File I/O failed',afterCheck:noBackup});
  run({id:'ted-backup-fails-keeps-old',source:first.source,extra:{'HELLO.COM':Buffer.from('KEEP ME')},fault:{function:23,invalidateRenameSource:true},failure:'File I/O failed',afterCheck:noBackup});
- run({id:'ted-backup-name-taken',source:first.source,extra:{'HELLO.COM':Buffer.from('KEEP ME'),'BZ000000.$$B':Buffer.from('AN OLD COM')},failure:'File I/O failed',afterCheck:a=>assert.equal(Buffer.from(a.read('BZ000000.$$B')).toString('latin1').replace(/[\x00\x1a]+$/,''),'AN OLD COM')});
+ run({id:'ted-backup-name-taken',source:first.source,extra:{'HELLO.COM':Buffer.from('KEEP ME'),'BZ000000.$$B':Buffer.from('AN OLD COM')},expected:'HELLO FROM BAZA\r\n',afterCheck:a=>{assert.equal(Buffer.from(a.read('BZ000000.$$B')).toString('latin1').replace(/[\x00\x1a]+$/,''),'AN OLD COM');assert.deepEqual(a.list().filter(f=>/\.\$\$[$B]$/.test(f.name)).map(f=>f.name),['BZ000000.$$B'],'only the old backup is left');}});
  run({id:'ted-library-load-drive',drive:'B',atDrive:'B',argument:'HELLO',source:'10 PRINT "FROM B"\n',expected:'FROM B\r\n'});
 }run({id:'library-missing',source:first.source,libraryBytes:null,failure:'BAZA.RTL not found'});
 {const foreign=Buffer.from(library);foreign[5]^=1;run({id:'library-foreign',source:first.source,libraryBytes:foreign,failure:'BAZA.RTL does\\s+not match'});}
@@ -484,6 +484,8 @@ run({id:'l2-randomize-repeat',source:'10 RANDOMIZE 5:A=RND(1):RANDOMIZE 5:B=RND(
 run({id:'l2-randomize-as-rnd',source:'10 X=RND(-5):A=RND(1):RANDOMIZE 5:B=RND(1):PRINT A=B\n',expected:'-1 \r\n'});
 run({id:'l2-randomize-seeds-differ',source:'10 RANDOMIZE 5:A=RND(1):RANDOMIZE 6:B=RND(1):PRINT A=B\n',expected:' 0 \r\n'});
 run({id:'l2-random',source:'10 RANDOM:A=RND(1):RANDOMIZE:B=RND(1):PRINT A>0 AND A<1 AND B>0 AND B<1\n',expected:'-1 \r\n'});
+{const st=parseInt(readFileSync(new URL('../src/generated/runtime.inc',import.meta.url),'utf8').match(/^RT_CTX EQU \$([0-9A-F]+)$/m)[1],16)+24;
+run({id:'l2-rnd-zero-state',source:`10 FOR I=${st} TO ${st+3}:POKE I,0:NEXT:A=RND(1):B=RND(1):PRINT A>0 AND B>0 AND A<>B\n`,expected:'-1 \r\n'});}
 run({id:'l2-random-dice',source:'10 RANDOM:FOR I=1 TO 50:R=RND(6):IF R<1 OR R>6 OR R<>INT(R) THEN PRINT "BAD"\n20 NEXT:PRINT "OK"\n',expected:'OK\r\n'});
 run({id:'l2-defint',source:'10 DEFINT A-C,X:A=7.9:B=-2.5:X=3:Y=1.5\n20 PRINT A;B;X;Y;A%\n',expected:' 7 -3  3  1.5  7 \r\n'});
 run({id:'l2-defint-array',source:'10 DEFINT I-N:DIM K(3):K(1)=2.7:PRINT K(1)\n',expected:' 2 \r\n'});
@@ -494,6 +496,9 @@ run({id:'l2-defint-for',source:'10 DEFINT I:FOR I=1 TO 3:PRINT I;:NEXT I:PRINT I
 run({id:'l2-for-integer',source:'10 FOR I%=10 TO 1 STEP -3:PRINT I%;:NEXT:PRINT I%\n',expected:' 10  7  4  1 -2 \r\n'});
 run({id:'l2-for-integer-nested',source:'10 FOR I%=1 TO 2:FOR J=1 TO 2:PRINT I%*10+J;:NEXT J,I%\n20 PRINT\n',expected:' 11  12  21  22 \r\n'});
 run({id:'l2-for-integer-gosub',source:'10 FOR I%=1 TO 2:GOSUB 100:NEXT:END\n100 PRINT I%;:RETURN\n',expected:' 1  2 '});
+run({id:'l2-for-integer-step-floored',source:'10 FOR I%=1 TO 2 STEP 1.5:PRINT I%;:NEXT\n',expected:' 1  2 '});
+run({id:'l2-for-integer-limit-floored',source:'10 FOR I%=1 TO 2.5:PRINT I%;:NEXT:FOR I%=-1 TO -2.5 STEP -1:PRINT I%;:NEXT\n',expected:' 1  2 -1 -2 -3 '});
+run({id:'l2-for-integer-step-zero',source:'10 FOR I%=2 TO 2 STEP .5:PRINT I%;:NEXT:PRINT "X"\n',expected:' 2 X\r\n'});
 run({id:'l2-for-integer-overflow',source:'10 FOR I%=32766 TO 32767:NEXT\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'l2-defint-fn',source:'10 DEFINT A-Z:DEF FNA(X)=1\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'l2-defint-fn-name',source:'10 DEFINT F:DEF FNF(Q)=Q*2:PRINT FNF(1.5)\n',expected:' 3 \r\n'});

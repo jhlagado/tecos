@@ -155,7 +155,7 @@ IPMAG:
   ld de,0        ; E, the top byte
   ld a,h
   or l           ; zero?
-  jr z,IPZERO
+  jr z,IPOUT     ; DEHL is +0
   ld a,150       ; the exponent for M
 
 IPNORM:
@@ -177,9 +177,6 @@ IPEXP:
   or b           ; and the sign
   ld d,a
   jr IPOUT
-
-IPZERO:
-  ld hl,0        ; +0
 
 IPOUT:
   pop bc         ; the destination

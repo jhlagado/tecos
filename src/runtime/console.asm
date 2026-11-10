@@ -145,8 +145,7 @@ START:
   ld de,(RFOOT)  ; not yet trusted
   ld a,d
   or a           ; in page zero?
-  jp z,FAIL
-  or a           ; for the SBC
+  jp z,FAIL      ; carry is clear
   sbc hl,de      ; above the ceiling?
   jp c,FAIL
   ld bc,10       ; the footer's size

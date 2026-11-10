@@ -176,8 +176,6 @@ TRYRET:
   ld (MODGO),a
   call SPENDST   ; the statement's end?
   jp nz,SYNERR   ; text after RETURN
-
-RETGOOD:
   ld a,$CD       ; CALL its RETURN
   ld de,CT_RET
   call EMITCT

@@ -9,7 +9,7 @@
 ; and r = x - k*pi/2, with pi/2 in three
 ; parts. The first two products are
 ; exact for |k| below 4096, about 6,400
-; in x, the range BZ-32's accuracy
+; in x, the range the 4 ULP accuracy
 ; rests on. Beyond it r can stay large,
 ; so it is reduced again, up to eight
 ; passes in all, to keep the series in
@@ -248,7 +248,7 @@ MPWLOOP:
 
 ; A whole y above 64: EXP(y*LOG(|x|)),
 ; as repeated squaring would lose
-; accuracy (BZ-32). A negative x with
+; accuracy. A negative x with
 ; an odd y gives a negative result.
 
 MPWLRG:

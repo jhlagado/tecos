@@ -230,7 +230,6 @@ MPRMOD:
   ld de,NDELTAS
 
 MPRCLS:
-  push bc        ; the count
   push de        ; the next delta
   ld a,(ix+8)    ; the next class
   inc ix
@@ -241,8 +240,7 @@ MPRCLS:
   inc hl
   ld (hl),d
   inc hl         ; the next delta
-  ex de,hl
-  pop bc
+  ex de,hl       ; B is the count
   djnz MPRCLS
   pop hl         ; the library entry
   ld iy,NDELTAS  ; the class deltas

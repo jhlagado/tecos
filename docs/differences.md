@@ -78,7 +78,7 @@ The functions work in f32, so their results differ from the reference's
 `EXP`, `ATN`, `SIN`, `COS` and `TAN` are within 4 ULP; the qualification
 cases measure under 1 ULP. `SIN`, `COS` and `TAN` reduce their argument
 with a three-part pi/2 that is exact for arguments up to about 6,400 and
-loses accuracy gradually beyond that (BZ-32). They reduce again while
+loses accuracy gradually beyond that. They reduce again while
 the remainder is above pi/4, so `SIN` and `COS` stay within -1 and 1
 for any argument. `^` with a whole exponent up to 64 in size
 multiplies by repeated squaring; any other exponent goes through
@@ -119,8 +119,9 @@ does.
   of their first letter, from that point in the source onwards, as a
   compiler must; Level II applies them when the statement runs. A name
   made integer this way is the same variable as its `%` form. A `FOR`
-  variable may be an integer; it is stepped in f32 and stored back
-  floored, so going past 32767 is ILLEGAL QUANTITY. A `DEF FN`
+  variable may be an integer. Its limit and step are rounded down to
+  whole numbers when the `FOR` runs, as Level II converts them, so
+  `STEP .5` is `STEP 0`. Going past 32767 is ILLEGAL QUANTITY. A `DEF FN`
   parameter must still be f32, and a function named with an integer
   letter returns an f32 value.
 - `ON ERROR GOTO n` arms a handler and `ON ERROR GOTO 0` disarms it. An

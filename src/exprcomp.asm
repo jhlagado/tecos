@@ -336,9 +336,7 @@ XPANAME:
   ld a,(XPAKIND)
   cp 1           ; an integer?
   jr nz,XPANUM
-  push hl        ; the tail
   call SELCV     ; its conversions
-  pop hl
   ld a,1         ; SELCV took A
   jr XPACELL
 
@@ -481,7 +479,6 @@ XPCOPY3:
 
 ; LD BC,3, a descriptor's length.
 
-XPLDIR3:
   rst $18
   DB 2,$01,3     ; LD BC, low byte 3
   xor a          ; high byte 0
@@ -647,11 +644,7 @@ XPRDSP1:
 
   ld a,1         ; arithmetic
   call XPSELECT
-  call XPPAIRL   ; LD HL,left
-  ld a,$11       ; LD DE,right
-  rst $08
-  ld de,(XPRIGHT)
-  rst $10        ; its slot
+  call XPPAIR    ; LD HL,l: LD DE,r
   ld a,$3E       ; LD A,n
   rst $08
   ld a,(XPGOP)
@@ -884,8 +877,7 @@ XPRNOT:
   call XPSLOT
   rst $28        ; LD HL,slot
   call XPRCALL   ; LD A,0: CALL it
-  xor a          ; success
-  jr XPCBRET     ; the depth stays
+  jr XPCBOK      ; the depth stays
 
 ; Emit LD A,XPHSEL then CALL XPHELP.
 ; Main registers change.

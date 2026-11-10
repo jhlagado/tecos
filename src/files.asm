@@ -30,25 +30,29 @@ MAKETEMP:
 
 ; A name in use may hold the output of
 ; an earlier failed build, so it is
-; skipped, not reused.
+; skipped, not reused. So is a name
+; whose backup, type $$B, is left over,
+; as PUBLISH could not move an old COM
+; aside under it.
 
 TEMPPROB:
-  ld hl,OUTFCB
-  call INITFCB   ; fresh probe state
-  ld de,OUTFCB
-  ld c,15        ; BDOS open
-  call BDOSFF    ; Z: it failed
+  call TEMPOPEN  ; NZ: the $$$ is there
+  jr nz,TEMPUSED
+  ld hl,BAKTYPE
+  call TEMPTYPE  ; probe the backup
+  call TEMPOPEN
+  push af        ; NZ: it is there
+  ld hl,TEMPNAME+8
+  call TEMPTYPE  ; back to $$$
+  pop af
   jr z,TEMPMAKE  ; unused name found
-  ld de,OUTFCB
-  ld c,16        ; BDOS close
-  call BDOSFF    ; Z: it failed
-  jp z,IOERR
 
 ; Open copied the occupied entry's
 ; attribute bits into the name. Clear
 ; them so later probes and the file
 ; made carry no R/O or SYS mark.
 
+TEMPUSED:
   ld hl,OUTFCB+1
   call CLRATTR   ; no R/O or SYS mark
   ld hl,OUTFCB+8
@@ -78,6 +82,33 @@ TEMPMAKE:
   ld a,1         ; ERROR closes it
   ld (OUTOPEN),a
   ld (OWNED),a   ; and names it
+  ret
+
+; Open the name in OUTFCB and, when it
+; is there, close it again. Returns Z
+; when it is absent. A failed close is
+; IOERR. All registers change.
+
+TEMPOPEN:
+  ld hl,OUTFCB
+  call INITFCB   ; fresh probe state
+  ld de,OUTFCB
+  ld c,15        ; BDOS open
+  call BDOSFF    ; Z: it failed
+  ret z          ; absent
+  ld de,OUTFCB
+  ld c,16        ; BDOS close
+  call BDOSFF    ; Z: it failed
+  jp z,IOERR
+  ret            ; NZ: it is there
+
+; Copy the three type bytes at HL into
+; OUTFCB. BC, DE and HL change.
+
+TEMPTYPE:
+  ld de,OUTFCB+9
+  ld bc,3        ; the type
+  ldir
   ret
 
 ; Publish the finished COM by rename.

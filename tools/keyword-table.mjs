@@ -19,7 +19,7 @@ export function keywordTable(source,extensions=extensionSource()){
   for(const [token]of more){assert.ok(token>last&&token<0xE0&&!internal.has(token),`extension token ${token.toString(16)}`);last=token;}
   const entries=[...base,...more],words=entries.map(([,w])=>w);
   assert.equal(new Set(words).size,words.length);
-  let text='; Approved token spellings: the V2 core\n; and the Level II additions (BZ-31).\n; Generated data, not host tokenization.\n; PI is excluded from ASCII source.\n\n';
+  let text='; Approved token spellings: the V2 core\n; and the Level II additions.\n; Generated data, not host tokenization.\n; PI is excluded from ASCII source.\n\n';
   const hash=createHash('sha256').update(source).update(extensions).digest('hex');
   text+='; Vocabulary SHA256:\n; '+hash.slice(0,32)+'\n; '+hash.slice(32)+'\n\nKEYWORDS:\n';
   // Spellings only, in token order. The last byte of each has bit 7 set;

@@ -120,8 +120,7 @@ DRPOW:
 
 DRMUL:
   xor a
-  call DM128     ; times 10
-  jp c,TRAP_IQ   ; never: 10^293 fits
+  call DM128     ; 10^293 fits
   jr DRPOW
 
 ; Find E = floor(log2(N/D)). The bit
@@ -151,7 +150,6 @@ DRBITS:
   ld b,l         ; k
   ld hl,DTMP     ; shifted up by k
   call DLSCALE
-  jp c,TRAP_IQ
   ld hl,DNUM     ; compare N with it
   ld de,DTMP
   jr DRECOMP
@@ -167,7 +165,6 @@ DRNEG:
   ld b,l
   ld hl,DTMP
   call DLSCALE   ; DTMP = N * 2^-k
-  jp c,TRAP_IQ
   ld hl,DTMP     ; compare it with D
   ld de,DDEN
 
@@ -242,7 +239,6 @@ DRSHDEN:
 ; bytes.
 
 DRSHDONE:
-  jp c,TRAP_IQ
   ld hl,DDEN
   call DB128     ; D's bit length
   ld hl,31       ; plus 24, plus 7 to
@@ -261,7 +257,6 @@ DRSHDONE:
   ld hl,DTMP
   ld b,24        ; shifted up 24, the
   call DLSCALE   ; divisor for bit 24
-  jp c,TRAP_IQ
   ld hl,0
   ld (DQUOT),hl  ; the quotient, 0
   ld (DQUOT+2),hl
@@ -311,7 +306,6 @@ DRQLOOP:
   ld hl,DNUM     ; double R
   ld b,1
   call DLSCALE
-  jp c,TRAP_IQ
   ld hl,DNUM     ; 2R
   ld de,DDEN
   ld a,(DOPT)    ; over the span

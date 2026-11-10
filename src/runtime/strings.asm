@@ -305,11 +305,9 @@ STSROOM:
 ; Take E bytes from offset D.
 
 STSTAKE:
-  ld a,e
-  ld (SRWANT),a
   ld a,d
   ld (SROFF),a   ; the offset
-  ld a,e
+  ld a,e         ; the count
   call STALLOC   ; HL = their place
   ex de,hl       ; DE = destination
 

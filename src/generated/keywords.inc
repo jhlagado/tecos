@@ -1,5 +1,5 @@
 ; Approved token spellings: the V2 core
-; and the Level II additions (BZ-31).
+; and the Level II additions.
 ; Generated data, not host tokenization.
 ; PI is excluded from ASCII source.
 

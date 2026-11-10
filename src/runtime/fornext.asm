@@ -125,13 +125,48 @@ FPROOM:
   ld bc,4        ; the step
   ldir           ; into +13
 
+; An integer loop's limit and step are
+; whole numbers, rounded down, as Level
+; II's FOR converts them to the
+; variable's type.
+
+  ld a,(FORTAG)
+  cp 3           ; an integer loop?
+  jr nz,FPPUB
+  ld hl,(CT_NEXT)
+  ld de,9        ; the limit at +9
+  add hl,de
+  call FPFLR     ; the limit
+  call FPFLR     ; the step at +13
+
 ; Publish the frame, then run the body.
 
+FPPUB:
   ld hl,(CT_NEXT)
   ld (CTHEAD),hl
-  ld (CT_NEXT),de
+  ld de,17       ; one FOR frame
+  add hl,de
+  ld (CT_NEXT),hl
   ld hl,(FORBODY)
   jp (hl)        ; the first pass
+
+; Round the f32 at HL down to a whole
+; number in place, through FORCTMP, and
+; step HL past it. Out of range is
+; F32I16's error. Main registers change.
+
+FPFLR:
+  push hl        ; the field
+  ld de,FORCTMP
+  call F32I16    ; floored integer
+  pop de
+  push de        ; the field again
+  ld hl,FORCTMP
+  call I16F32    ; back to f32
+  pop hl
+  ld de,4        ; one f32 value
+  add hl,de
+  ret
 
 FPFULL:
   ld hl,(RT_CTX)
