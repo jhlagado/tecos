@@ -160,4 +160,6 @@ does.
   the registers returned. See [call.md](call.md).
 - `CALL`, `REG` and `ROM` are keywords, so a name that contains one, such
   as `RECALL`, is no longer a single name.
+- `VARPTR(v)`, from Level II, gives the address of a variable or an array
+  element. The reference has no `VARPTR`.
 

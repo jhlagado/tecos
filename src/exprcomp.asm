@@ -325,6 +325,8 @@ XPATOM:
 ; selected first.
 
 XPANAME:
+  call VPARG     ; inside VARPTR(?
+  jp z,XPAVAR
   call NAMEKEY   ; A = its kind
   jp c,XPAUNSUP  ; not a name
   ld (XPAKIND),a

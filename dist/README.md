@@ -10,7 +10,7 @@ release.
 
 | File | Bytes | Notes |
 | --- | ---: | --- |
-| `BAZA.COM` | 15,744 | workspace and stack outside the file |
+| `BAZA.COM` | 15,872 | workspace and stack outside the file |
 | `BAZA.RTL` | 11,008 | library format 1 |
 | `HELLO.COM` | 512 | 418 logical bytes |
 

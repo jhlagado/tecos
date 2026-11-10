@@ -4,8 +4,8 @@
 ; PI is excluded from ASCII source.
 
 ; Vocabulary SHA256:
-; 79d7103278aae1fe806c2dad5eb1d46f
-; aeb5f3c5ec1a8a19f6581d634ea7f520
+; fc41753e9d050556c4cefcef0bd6ecd9
+; 2c6a65b73c6d6bff2adc6b0d228b9adc
 
 KEYWORDS:
   DB "EN",$C4
@@ -98,4 +98,5 @@ KEYWORDS:
   DB "CAL",$CC
   DB "RE",$C7
   DB "RO",$CD
+  DB "VARPT",$D2
   DB 0

@@ -260,6 +260,19 @@ XPARRAY:
 XPARMODE:
   ld (XPAEM),a
 
+; VARPTR marks its array's kind with bit
+; 7: the element's address is wanted,
+; as a number, whatever surrounds it.
+
+  ld a,(XPARKND)
+  bit 7,a        ; inside VARPTR(?
+  jr z,XPARNUM
+  res 7,a
+  ld (XPARKND),a
+  ld a,1         ; the address mode
+  ld (XPAEM),a
+  ld (VPFLAG),a
+
 XPARNUM:
   ld a,(XPARN)
   ld b,a         ; subscripts
@@ -340,6 +353,9 @@ XPARPUB:
 XPARNOV:
   dec a          ; address mode?
   jr nz,XPAROK
+  ld a,(VPFLAG)
+  or a           ; for VARPTR?
+  jp nz,XPARVP
   ld a,$E5       ; PUSH HL
   rst $08
 

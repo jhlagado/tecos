@@ -103,6 +103,8 @@ XPLOOP:
 
   cp $C2         ; PEEK
   jp z,XPSFUNC
+  cp $DB         ; VARPTR
+  jp z,XPSFUNC
   cp $B8         ; FRE
   jp z,XPSFUNC
   cp $B9         ; POS

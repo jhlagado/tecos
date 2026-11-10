@@ -35,10 +35,10 @@ behaviour, and the README lists what is not included.
 
 | File | Bytes |
 | --- | ---: |
-| `BAZA.COM` | 15,744 |
+| `BAZA.COM` | 15,872 |
 | `BAZA.RTL` | 11,008 |
 
-The compiler occupies 18,599 bytes of memory when it runs, its zero-filled
+The compiler occupies 18,857 bytes of memory when it runs, its zero-filled
 workspace included. A compiled program holds only the runtime modules it
 uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
 

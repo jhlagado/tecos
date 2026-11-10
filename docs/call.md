@@ -23,7 +23,18 @@ statements in the language. `examples/BOUNCE.BAS` is a complete example.
   there is none, the `DEF CALL` stops the program with UNDEF'D FUNCTION.
   The PICO9918 console's record is `PICO`. Its entries 8 to 11 write a VDP
   register, fill VRAM, copy RAM to VRAM and copy VRAM to RAM.
-- **An expression** is an address, -32768 to 65535, as for `POKE`.
+- **An expression** is an address, -32768 to 65535, as for `POKE`. With
+  `VARPTR`, a routine can live in an array:
+
+  ```basic
+  10 dim m%(20): a = varptr(m%(0))
+  20 for i = 0 to 4: read b: poke a + i, b: next
+  30 def call ad = a
+  40 data 120, 129, 71, 35, 201
+  ```
+
+  An array is the right home for machine code: it never moves once
+  dimensioned. A string's bytes can move when strings are collected.
 
 A call name follows the rules of a variable name, two significant
 characters, and has its own name space. `DEF CALL` must run before the
@@ -55,7 +66,7 @@ with the stack as it found it.
 ## Results: REG
 
 ```basic
-120 call jo : j = reg("B")
+120 call jo: j = reg("B")
 ```
 
 After a `CALL`, `REG("r")` is the value the routine left in register r:
@@ -70,3 +81,13 @@ A program that uses any of these carries one support block of 124 bytes:
 the register save, the step from an array to its elements, two error hooks
 and the argument and result words. Each `CALL` is the argument code, a check
 that the name is defined, the register loads and two calls.
+
+## VARPTR
+
+`varptr(v)` is the address of variable v, as Level II gives it: a signed
+number, -32768 to 32767, so an address above 32767 comes back negative,
+which `PEEK`, `POKE` and `CALL` all accept. For a number it is the address
+of its four f32 bytes, for an integer its two bytes, for a string its
+three-byte descriptor, the length then a pointer to the text, and for an
+array element that element. An array is made if it does not exist yet.
+Anything but a variable or an array element is SYNTAX.

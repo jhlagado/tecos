@@ -619,6 +619,10 @@
     "CSADDR",
     "CLADR",
     "XPAREG",
-    "CALLSUP"
+    "CALLSUP",
+    "VPARG",
+    "XPAVAR",
+    "XPARVP",
+    "XPSFVAR"
   ]
 }

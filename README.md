@@ -33,7 +33,7 @@ drive or on the drive `BAZA.COM` was loaded from:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 15,744 bytes |
+| `BAZA.COM` | The compiler, 15,872 bytes |
 | `BAZA.RTL` | The runtime library the compiler copies into programs, 11,008 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
@@ -65,7 +65,7 @@ every departure from the reference, and
 - **Numbers:** f32 values printed to seven significant digits, and `%`
   integers. `+ - * / ^`, relations, `AND`, `OR`, `NOT`, and `SGN`, `INT`,
   `ABS`, `SQR`, `RND`, `LOG`, `EXP`, `SIN`, `COS`, `TAN`, `ATN`, `PEEK`,
-  `INP`, `FRE`, `POS`, `ERR` and `ERL`.
+  `INP`, `FRE`, `POS`, `VARPTR`, `ERR` and `ERL`.
 - **Strings:** joining, comparison, `LEN`, `ASC`, `CHR$`, `LEFT$`,
   `RIGHT$`, `MID$`, `STR$`, `VAL`, `STRING$` and `INKEY$`, with a
   compacting collector.
@@ -73,7 +73,7 @@ every departure from the reference, and
   subscripts.
 - **Machine code:** `DEF CALL` names a TEC-OS ROM service, an entry of a
   service in memory or an address, `CALL` runs it with registers loaded
-  and `REG` reads what it returned. This is how a program drives the
+  and `REG` reads what it returned. `VARPTR` gives a variable's address. This is how a program drives the
   PICO9918 or makes a sound. See [docs/call.md](docs/call.md) and
   `examples/BOUNCE.BAS`.
 

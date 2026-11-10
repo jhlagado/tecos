@@ -28,6 +28,8 @@
 XPSFN:
   call XSAVE     ; callback ABI
   ld (XPGOP),a   ; the function
+  cp $DB         ; VARPTR
+  jp z,XPSFVAR
   cp $C4         ; STR$ makes a string
   jr z,XPSFALC
   cp $CE         ; INP makes none
@@ -425,6 +427,8 @@ XPARGCV:
   call XSAVE     ; callback ABI
   cp $C4         ; STR$ keeps its f32
   jr z,XPACVOK
+  cp $DB         ; as VARPTR does
+  jr z,XPACVOK
   cp $C3         ; so do PEEK, FRE, POS
   jr c,XPACVOK
   ld a,(XPDEPTH)
@@ -493,6 +497,8 @@ ISFUNC:
   cp $D4         ; ERL
   jr z,ISFYES
   cp $D9         ; REG
+  jr z,ISFYES
+  cp $DB         ; VARPTR
   jr z,ISFYES
   cp $C2         ; PEEK
   jr z,ISFYES

@@ -12,5 +12,6 @@
   "D7": "RANDOM",
   "D8": "CALL",
   "D9": "REG",
-  "DA": "ROM"
+  "DA": "ROM",
+  "DB": "VARPTR"
 }

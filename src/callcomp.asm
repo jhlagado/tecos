@@ -818,3 +818,146 @@ CREGTAB:  DB    "A ",CRAF+1,0,0
           DB    "HL",CRHL,1,0
           DB    "CY",CRAF,2,0
           DB    0
+
+; VARPTR(v): the address of variable v,
+; or of an array element, as a signed
+; number, -32768 to 32767, as Level II
+; gives it. The parser opens VARPTR( as
+; a function; a name directly inside it
+; comes to XPAVAR, and an array's
+; element to XPARVP. VPDONE says one
+; did, so XPSFVAR can refuse any other
+; argument.
+
+; Z when the name at HL is the first
+; thing inside VARPTR(, looking back
+; past spaces for ( and the token. Only
+; A changes.
+
+VPARG:
+  push hl
+  dec hl         ; before the name
+
+VPBACK:
+  ld a,(hl)
+  dec hl
+  cp ' '         ; spaces between
+  jr z,VPBACK
+  cp '('         ; the bracket?
+  jr nz,VPDONEX
+  ld a,(hl)
+  cp ' '         ; spaces before it
+  jr nz,VPTOK
+  dec hl
+  jr VPARG2
+
+VPTOK:
+  cp $DB         ; VARPTR's token?
+
+VPDONEX:
+  pop hl
+  ret
+
+VPARG2:
+  ld a,(hl)
+  cp ' '         ; more spaces
+  jr z,VPARG3
+  cp $DB         ; then the token?
+  pop hl
+  ret
+
+VPARG3:
+  dec hl
+  jr VPARG2
+
+; A name inside VARPTR(: a scalar must
+; be all there is, so ) follows, and its
+; cell's address is published. An array
+; opens as usual with its kind marked,
+; for XPARRAY. Anything else is SYNTAX,
+; status 1.
+
+XPAVAR:
+  call NAMEKEY   ; A = its kind
+  jr c,XPAVBAD
+  ld (XPAKIND),a
+  ld a,(hl)
+  cp '('         ; an element?
+  jr z,XPAVARR
+  cp ')'         ; the bracket's end
+  jr nz,XPAVBAD
+  ld a,(XPAKIND)
+  call VCELL     ; DE = its cell
+  push de
+  call XPATAIL   ; the tail at )
+  call SELCV     ; the conversions
+  call XPDVAL    ; DE = the free slot
+  pop de
+  rst $28        ; LD HL,cell
+
+; Then LD (slot+2),HL: the address as an
+; integer, which XPAINT converts.
+
+XPAVPUB:
+  ld de,(XPVALADR)
+  inc de
+  inc de         ; the payload's top
+  ld (SRCCELL),de
+  ld a,$22       ; LD (slot+2),HL
+  rst $30
+  ld a,1         ; an address is given
+  ld (VPDONE),a
+  jp XPAINT      ; convert and publish
+
+XPAVARR:
+  ld a,(XPAKIND)
+  call ACELL     ; DE = the array's cell
+  ld (XPARCEL),de
+  ld a,(XPAKIND)
+  or $80         ; the address is wanted
+  ld (XPAKIND),a
+  ld a,$F0       ; an array's marker
+  ld (XPAMARK),a
+  jp XPAOPEN2
+
+XPAVBAD:
+  ld a,1         ; SYNTAX
+  jp XPCBRET
+
+; An array element inside VARPTR(:
+; AR_ADR left its address in HL. Publish
+; it in the first subscript's slot, as
+; XPAVAR does a scalar's.
+
+XPARVP:
+  xor a          ; this array is done
+  ld (VPFLAG),a
+  jr XPAVPUB
+
+; VARPTR's closing bracket: the address
+; is already its one argument's value.
+; Another argument, or one that was not
+; a variable, is SYNTAX, status 1.
+
+XPSFVAR:
+  ld a,(XPARN)
+  dec a          ; one argument?
+  jr nz,XPSFVBD
+  ld a,(VPDONE)
+  or a           ; a variable's address?
+  jr z,XPSFVBD
+  xor a          ; taken
+  ld (VPDONE),a
+  ld a,(XPDEPTH)
+  dec a          ; its slot
+  call XPSLOTV
+  xor a          ; a number
+  call XPPUBT
+  jp XPCBOK
+
+XPSFVBD:
+  xor a
+  ld (VPDONE),a
+  ld a,1         ; SYNTAX
+  jp XPCBRET
+
