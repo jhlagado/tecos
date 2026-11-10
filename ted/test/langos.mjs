@@ -1,0 +1,341 @@
+// TED's language table on TEC-OS, in emulation (Origo P3 KD-262).
+// Usage: TECOS=/path/to/tec-os [BAZA=/path/to/baza/dist] node ted/test/langos.mjs TED.COM...
+// TECOS is a TEC-OS checkout with build/tecos/tecos.rom built. Each
+// TED.COM given runs every case on a fresh card; one JSON line per case
+// reports what the card and screen show. Exit 1 if a case fails.
+//
+// BAZA.COM here is a stand-in, assembled by dist/TAS.COM from the source
+// below: it writes THOR.ERR, or deletes it and writes NAME.COM, as the
+// interface in Origo P7 reviews/release1-ted-interface.md asks of BAZA.
+// With BAZA set to a folder holding the real BAZA.COM and BAZA.RTL, one
+// more case compiles a good program with them; it is recorded, not
+// judged, since BAZA 1.0.0 does not write or delete THOR.ERR.
+// Development evidence only: no gate, pin or qualification.
+
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const TECOS = process.env.TECOS;
+if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+const { boot, standardCard, volume } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
+const { assemble } = await import(pathToFileURL(resolve(ROOT, "tools/tas.mjs")));
+
+const LIMIT = 100_000_000; // each step's cycles
+const TAS = new Uint8Array(readFileSync(resolve(ROOT, "dist/TAS.COM")));
+const CURSOR = 0x24ca; // the cursor's offset in the text: TED's workspace is fixed at 2400h
+
+// A BASIC program; line 3 is the one the failing stand-in names.
+const GOOD = '10 PRINT "HI"\n20 A=1\n30 PRINT A\n40 END\n';
+const LINE3 = "10 PRINT \"HI\"\r\n20 A=1\r\n".length; // TED keeps the card's CR LF
+// The assembler round of TEC-OS's test/ted.test.mjs: line 2 fails.
+const BAD = ' ORG 100H\n LD A,256\n LD DE,MSG\n LD C,9\n CALL 5\n RET\nMSG: DB "HI",13,10,"$"\n';
+const NOTES = "hello\nsecond line\n";
+
+// The stand-in's two ways out. Each deletes THOR.ERR first, as a
+// compile does; a failure then writes its own record, and a success
+// writes NAME.COM, a program that prints HI FROM BAS.
+const head = `; Stand-in BAZA for TED's tests
+ ORG 100H
+ LD DE,ERRFCB
+ LD C,19
+ CALL 5
+`;
+const tail = `
+ LD DE,DONE
+ LD C,9
+ CALL 5
+ RET
+ERRFCB: DB 0,"THOR    ERR"
+ DS 24
+OUTFCB: DS 36
+`;
+const write = (fcb, rec) => `
+ LD DE,${fcb}
+ LD C,19
+ CALL 5
+ LD DE,${fcb}
+ LD C,22
+ CALL 5
+ LD DE,${rec}
+ LD C,26
+ CALL 5
+ LD DE,${fcb}
+ LD C,21
+ CALL 5
+ LD DE,${fcb}
+ LD C,16
+ CALL 5
+ LD DE,80H
+ LD C,26
+ CALL 5
+`;
+const FAILSRC = (text) => `${head}${write("ERRFCB", "ERRREC")}${tail}DONE: DB "1 error",13,10,"$"
+ERRREC: DB "${text}",13,10
+ DS 128-${text.length + 2}
+`;
+const GOODSRC = `${head}
+ LD HL,5CH
+ LD DE,OUTFCB
+ LD BC,9
+ LDIR
+ LD HL,COMTYP
+ LD BC,3
+ LDIR
+${write("OUTFCB", "PROG")}${tail}DONE: DB "COM written",13,10,"$"
+COMTYP: DB "COM"
+PROG: DB 11H,09H,01H,0EH,09H,0CDH,05H,00H,0C9H
+ DB "HI FROM BAS",13,10,"$"
+ DS 128-23
+`;
+async function stand(src) {
+  const dir = mkdtempSync(join(tmpdir(), "bazastub-"));
+  writeFileSync(join(dir, "BAZA.ASM"), src.replace(/\n/g, "\r\n") + "\x1a", "latin1");
+  const r = await assemble({ dir, root: "BAZA.ASM", out: "BAZA.COM" });
+  if (r.code) throw new Error(`the stand-in did not assemble: ${r.console}`);
+  return r.bytes;
+}
+const STAND = {
+  good: await stand(GOODSRC),
+  fail: await stand(FAILSRC("HELLO.BAS:3:1: SYNTAX ERROR")),
+};
+
+let current = null;
+const lastScreen = () => current?.screen().filter((l) => l.trim()) ?? [];
+const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
+const text = (image, name) => {
+  const v = volume(image, "A");
+  return v.find(name) ? Buffer.from(v.read(name, { text: true })).toString("latin1") : null;
+};
+const names = (image) => volume(image, "A").list().map((f) => f.name ?? f).sort();
+
+/** Keys for M, each when it waits for one, then until it waits with nothing queued and DONE holds. */
+function keys(m, s, what, done = () => true) {
+  m.enqueueInput(s, "matrix");
+  m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), LIMIT, what);
+}
+
+/** A card with TED, TAS, BAZA and FILES on A:, booted, with TED started on NAME. */
+function start(ted, name, files, baza = STAND.good, extra = {}) {
+  const image = standardCard();
+  const a = volume(image, "A");
+  a.write("TED.COM", ted);
+  a.write("TAS.COM", TAS);
+  if (baza) a.write("BAZA.COM", baza);
+  for (const [n, b] of Object.entries(extra)) a.write(n, b);
+  for (const [n, body] of Object.entries(files)) a.write(n, Buffer.from(body, "latin1"), { text: true });
+  const m = boot(image, { tms: true, width: 80, matrix: true });
+  current = m;
+  const r = { m, image, mark: 0 };
+  r.since = () => m.text(r.mark);
+  r.status = () => m.screen()[23];
+  r.at = () => { r.mark = m.output.length; };
+  keys(m, `ted ${name.toLowerCase()}\r`, "TED", () => new RegExp(`TED +${name.replace(".", "\\.")}`).test(r.status()));
+  return r;
+}
+const back = (r) => /TED\r\n/.test(r.since()); // the chained !TED has run
+const prompt = (r) => r.m.screen().some((l) => l.startsWith("A>"));
+
+const cases = [];
+
+// 1. ^T B on a .BAS chains BAZA with the name and its type, as for TAS,
+// and the good build teaches THOR.PRJ its MAIN, learned from BAZA.
+cases.push({
+  id: "bas-build",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    r.at();
+    keys(r.m, "\x14b", "the build's return", () => back(r) && /THOR\.PRJ: HELLO\.BAS/.test(r.status()));
+    return {
+      line: /A>A:BAZA HELLO\.BAS\r\n/.test(r.since()),
+      written: /COM written/.test(r.since()),
+      status: r.status().trim(),
+      prj: text(r.image, "THOR.PRJ"),
+      names: names(r.image),
+    };
+  },
+  expect: (x) => x.line && x.written && /MAIN +HELLO\.BAS ; learned from BAZA\r?\n/.test(x.prj) && x.names.includes("HELLO.COM") && !x.names.includes("THOR.ERR"),
+});
+
+// 2. A failed compile's THOR.ERR names HELLO.BAS:3:1. TED comes back on
+// line 3 of the .BAS, column 1, with the message in place of the place.
+cases.push({
+  id: "bas-error",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, STAND.fail);
+    r.at();
+    keys(r.m, "\x14b", "the failed build's return", () => back(r) && /SYNTAX ERROR/.test(r.status()));
+    return { status: r.status().trim(), cursor: word(r.m, CURSOR), names: names(r.image) };
+  },
+  expect: (x) => / HELLO\.BAS +SYNTAX ERROR/.test(x.status) && x.cursor === LINE3 && !x.names.includes("HELLO.COM"),
+});
+
+// 2b. The same error after ^Q: a bare TED opens the .BAS at the place
+// THOR.ERR named.
+cases.push({
+  id: "bas-error-opens",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, STAND.fail);
+    r.at();
+    keys(r.m, "\x14b", "the failed build's return", () => back(r) && /SYNTAX ERROR/.test(r.status()));
+    keys(r.m, "\x11", "the prompt", () => prompt(r));
+    r.at();
+    keys(r.m, "ted\r", "a bare TED", () => /TED +HELLO\.BAS/.test(r.status()));
+    return { status: r.status().trim(), cursor: word(r.m, CURSOR) };
+  },
+  expect: (x) => /L3 C1/.test(x.status) && x.cursor === LINE3,
+});
+
+// 2c. A .BAS is a work file: ^T O to a text file, then ^T F, brings
+// HELLO.BAS back at its place, line 3.
+cases.push({
+  id: "bas-flip",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD, "NOTES.TXT": NOTES });
+    keys(r.m, "\x04\x04", "line 3", () => /L3 C1/.test(r.status()));
+    keys(r.m, "\x14o", "the prompt", () => /Open:/.test(r.status()));
+    keys(r.m, "notes.txt\r", "NOTES.TXT", () => /TED +NOTES\.TXT/.test(r.status()));
+    keys(r.m, "\x14f", "the flip", () => /TED +HELLO\.BAS/.test(r.status()));
+    return { status: r.status().trim(), cursor: word(r.m, CURSOR) };
+  },
+  expect: (x) => /L3 C1/.test(x.status) && x.cursor === LINE3,
+});
+
+// 3. With no THOR.ERR after the compile, ^T R runs NAME.COM, then a key
+// brings TED back.
+cases.push({
+  id: "bas-run",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    r.at();
+    keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
+    const ran = /A>A:BAZA HELLO\.BAS\r\n/.test(r.since()) && /A>HELLO\r\nHI FROM BAS\r\n/.test(r.since());
+    keys(r.m, " ", "TED again", () => /TED +HELLO\.BAS/.test(r.status()));
+    return { ran, status: r.status().trim(), names: names(r.image) };
+  },
+  expect: (x) => x.ran && !x.names.includes("THOR.ERR"),
+});
+
+// 4. ^T D on a .BAS shows No debugger and chains nothing.
+cases.push({
+  id: "bas-debug",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    r.at();
+    keys(r.m, "\x14d", "the message", () => /No debugger/.test(r.status()));
+    return { status: r.status().trim(), chained: /A>/.test(r.since()) || /TDB/.test(r.since()), prompt: prompt(r), names: names(r.image) };
+  },
+  expect: (x) => !x.chained && !x.prompt && !x.names.includes("THOR.ERR"),
+});
+
+// 5. A THOR.PRJ whose MAIN is a .BAS: ^T B from a text file builds it
+// with BAZA, and ^T D says No debugger. The bare TED after the build
+// opens MAIN, as for an .ASM MAIN.
+cases.push({
+  id: "bas-main",
+  run(ted) {
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "HELLO.BAS": GOOD, "THOR.PRJ": "MAIN   HELLO.BAS\n" });
+    r.at();
+    keys(r.m, "\x14d", "the message", () => /No debugger/.test(r.status()));
+    const debug = r.status().trim();
+    r.at();
+    keys(r.m, "\x14b", "the build's return", () => back(r));
+    return { debug, line: /A>A:BAZA HELLO\.BAS\r\n/.test(r.since()), status: r.status().trim(), names: names(r.image) };
+  },
+  expect: (x) => /No debugger/.test(x.debug) && x.line && / HELLO\.BAS /.test(x.status) && x.names.includes("HELLO.COM"),
+});
+
+// 6. The .ASM round of TEC-OS's test/ted.test.mjs, unchanged: ^T B at
+// the error, ^T D's TDB? and back, the fix, ^T B, ^T R.
+cases.push({
+  id: "asm-round",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
+    const x = {};
+    r.at();
+    keys(r.m, "\x14b", "the failed build's return", () => back(r) && /operands are not valid/.test(r.status()));
+    x.tasLine = /A>A:TAS HELLO\.ASM\r\n/.test(r.since());
+    x.errCursor = word(r.m, CURSOR);
+    r.at();
+    keys(r.m, "\x14d", "TED after TDB?", () => back(r) && /L2 C2/.test(r.status()));
+    x.tdb = /A>A:TDB HELLO\r\nA:TDB\?\r\n\r\nA>A:TED\r\n/.test(r.since());
+    keys(r.m, ";", "the fix", () => /L2 C3/.test(r.status()));
+    r.at();
+    keys(r.m, "\x14b", "the good build's return", () => back(r) && /THOR\.PRJ: HELLO\.ASM/.test(r.status()));
+    x.written = /HELLO\.COM written/.test(r.since());
+    x.goodCursor = word(r.m, CURSOR);
+    r.at();
+    keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
+    x.ran = /A>HELLO\r\nHI\r\n/.test(r.since());
+    keys(r.m, " ", "TED again", () => /L2 C3/.test(r.status()));
+    x.backCursor = word(r.m, CURSOR);
+    x.prj = text(r.image, "THOR.PRJ");
+    x.violations = r.m.violations;
+    return x;
+  },
+  expect: (x) => x.tasLine && x.errCursor === 12 && x.tdb && x.written && x.goodCursor === 13 && x.ran && x.backCursor === 13
+    && /MAIN +HELLO\.ASM ; learned from TAS\r?\n/.test(x.prj) && !x.violations.length,
+});
+
+// 7. A plain .TXT has nothing to build, run or debug: each key stays on
+// No source and chains nothing.
+cases.push({
+  id: "txt-none",
+  run(ted) {
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES });
+    const x = { statuses: [] };
+    r.at();
+    for (const k of "brd") {
+      keys(r.m, `\x14${k}`, `^T ${k}`, () => /No source/.test(r.status()));
+      x.statuses.push(r.status().trim());
+    }
+    x.chained = /A>/.test(r.since());
+    x.names = names(r.image);
+    return x;
+  },
+  expect: (x) => x.statuses.length === 3 && !x.chained && !x.names.includes("THOR.ERR") && !x.names.includes("THOR.PRJ"),
+});
+
+// 8. The real BAZA's dist/ files, if BAZA names their folder: a good
+// program compiles under TED's chain with no NAME.COM there. BAZA 1.0.0
+// leaves TED's own THOR.ERR, so TED reads the build as unfinished and
+// ^T R would not run it; the compiled program runs from the CCP.
+if (process.env.BAZA) {
+  const dist = process.env.BAZA;
+  cases.push({
+    id: "baza-real",
+    recordOnly: true,
+    run(ted) {
+      const real = new Uint8Array(readFileSync(join(dist, "BAZA.COM")));
+      const rtl = new Uint8Array(readFileSync(join(dist, "BAZA.RTL")));
+      const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, real, { "BAZA.RTL": rtl });
+      r.at();
+      keys(r.m, "\x14b", "the compile's return", () => back(r));
+      const x = { line: /A>A:BAZA HELLO\.BAS\r\n/.test(r.since()), compiled: /COM written/.test(r.since()), status: r.status().trim(), names: names(r.image) };
+      keys(r.m, "\x11", "the prompt", () => prompt(r));
+      r.at();
+      keys(r.m, "hello\r", "the program", () => r.since().endsWith("A>"));
+      x.output = r.since().split("\r\n").slice(1, -1);
+      return x;
+    },
+  });
+}
+
+let failed = 0;
+for (const path of process.argv.slice(2)) {
+  const ted = new Uint8Array(readFileSync(path));
+  for (const c of cases) {
+    let result;
+    try {
+      result = c.run(ted);
+    } catch (error) {
+      result = { error: String(error.message).split("\n")[0], screen: lastScreen() };
+    }
+    const ok = c.recordOnly ? !result.error : !result.error && c.expect(result);
+    if (!ok) failed++;
+    console.log(JSON.stringify({ image: basename(path), case: c.id, ok, ...result }));
+  }
+}
+process.exit(failed ? 1 : 0);
