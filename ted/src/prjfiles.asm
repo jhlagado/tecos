@@ -14,7 +14,8 @@ COMDBG:
   inc hl         ; The debug word comes
                  ; next.
   inc hl
-  ld a,(hl)
+  ld a,(hl)      ; The debug line's
+                 ; template.
   inc hl
   ld h,(hl)
   ld l,a
