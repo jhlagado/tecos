@@ -108,7 +108,8 @@
     "RGERROR",
     "RGTRAP",
     "GOERRF",
-    "RGFNUN"
+    "RGFNUN",
+    "RGFREE"
   ],
   "test/programs/gorun.asm": [
     "TESTAPP"

@@ -59,6 +59,15 @@ RGERROR:
   ld a,h
   or l           ; ON ERROR armed?
   jr nz,RGTRAP
+
+; A program that ran DEF CALL may hold
+; the display, which hides the console:
+; context byte 19 says so. RGFREE gives
+; the display back first.
+
+  ld a,(RT_COL+1)
+  or a           ; did DEF CALL run?
+  call nz,RGFREE
   ld a,(RT_COL)
   or a           ; at a line's start?
   jr z,RGPREFIX
@@ -123,6 +132,32 @@ RGPRINT:
   ld b,2         ; CR LF
   call RT_PRINT
   jp RT_FAIL     ; status 1, warm boot
+
+; Give back the PICO9918 if the program
+; holds it: TEC-OS's INFO service, ROM
+; service 0, sets bit 4 of B while it is
+; claimed, and VIDEO, service 3, with B
+; 0 releases it, which restores the
+; console and clears its screen, so the
+; column is 0 again. BC and DE survive.
+
+RGFREE:
+  push bc        ; the message length
+  push de        ; and its address
+  ld c,0         ; INFO
+  call $C008
+  bit 4,b        ; the display claimed?
+  jr z,RGFDONE
+  ld b,0         ; give it back
+  ld c,3         ; VIDEO
+  call $C008
+  xor a          ; the screen is clear
+  ld (RT_COL),a
+
+RGFDONE:
+  pop de
+  pop bc
+  ret
 
 ; ON ERROR is armed, with the handler at
 ; HL and the BASIC line on the stack.

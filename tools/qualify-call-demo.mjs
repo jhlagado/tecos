@@ -31,5 +31,12 @@ assert.equal(moved[17],144,'D moves the ship right');
 assert.notDeepEqual(moved.slice(0,16),first.slice(0,16),'the balls move');
 m.typeMatrix('Q');const text=m.expect(/A>$/,{maxCycles:400000000});
 assert.match(text,/THANKS FOR PLAYING\. SCORE -?\d+ \r\n/,'Q gives the display back');
+// A program that holds the display and stops on an error: the message
+// must reach the console, so the display is given back first.
+v.write('CLAIMERR.BAS',Buffer.from('10 def call vi = rom 3: call vi, b = 1\n20 print 1 / 0\n'),{text:true});
+m.type('BAZA CLAIMERR\r');assert.match(m.expect(/A>$/,{maxCycles:600000000}),/COM written\r\n/);
+m.type('CLAIMERR\r');assert.match(m.expect(/A>$/,{maxCycles:200000000}),/\?DIVISION BY ZERO ERROR IN 20\r\n/);
+const screen=m.screen().join('\n');
+assert.match(screen,/\?DIVISION BY ZERO ERROR IN 20/,'the message is on the console screen');
 const report={kind:'call-demonstration',program:'examples/BOUNCE.BAS',registers:Array.from(s.registers.slice(0,8)),spritesFirst:first,spritesMoved:moved,result:'pass'};
 writeFileSync(out,JSON.stringify(report,null,2));console.log(JSON.stringify({check:'call-demonstration',result:'pass'}));

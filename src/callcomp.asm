@@ -97,8 +97,8 @@ DCROM:
   ld (CLNUM),a
   push hl        ; the source cursor
   ld hl,(POS)
-  ld de,14       ; the stub follows
-  add hl,de      ; 14 bytes of code
+  ld de,17       ; the stub follows
+  add hl,de      ; 17 bytes of code
   ex de,hl
   rst $28        ; LD HL,stub
   ld de,(CLCELL)
@@ -152,8 +152,8 @@ DCNAME:
   ld (CLENT),a
   push hl        ; the source cursor
   ld hl,(POS)
-  ld de,32       ; the name follows
-  add hl,de      ; 32 bytes of code
+  ld de,35       ; the name follows
+  add hl,de      ; 35 bytes of code
   ex de,hl
   call LDDEW     ; LD DE,name
   ld a,$06       ; LD B,version
@@ -212,7 +212,9 @@ DCPAD:
   jp DCEND
 
 ; Emit LD A,C3h then LD (cell),A: the
-; cell's JP. A and DE change.
+; cell's JP, and the same C3h into
+; context byte 19, the mark that DEF
+; CALL ran. A and DE change.
 
 DCJP:
   rst $18        ; LD A,C3h
@@ -220,7 +222,14 @@ DCJP:
   ld de,(CLCELL)
   ld a,$32       ; LD (cell),A
   rst $30
-  ret
+
+; LD (context byte 19),A: the program
+; may claim the display now, so a fatal
+; error gives it back before printing.
+
+  ld a,$32
+  ld de,RT_COL+1
+  jp EMITRT
 
 ; Compile CALL name with HL after CALL.
 ; Each argument, after a comma, sets a

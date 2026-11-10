@@ -63,6 +63,12 @@ argument, so nothing moves them first. Registers not named hold no
 particular value. The routine may change any register but must return
 with the stack as it found it.
 
+A program that has run `DEF CALL` may hold the display: TEC-OS hides the
+console while the PICO9918 is claimed. So when such a program stops on a
+run-time error, the error exit asks TEC-OS whether the display is claimed
+and, if it is, gives it back before printing the message, so the message is
+seen. An error that `ON ERROR` traps changes nothing.
+
 ## Results: REG
 
 ```basic
