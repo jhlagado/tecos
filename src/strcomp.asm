@@ -9,6 +9,17 @@
 ; allocates. Every other form goes to
 ; the expression compiler.
 
+; The GEN routines and VPRINT emit code
+; through EMIT, WORDOUT, EMITW and EMITS
+; (RST 1, 2, 6 and 3). Each advances POS
+; and the output record, and a full
+; record is written through the BDOS, so
+; IX, IY and the alternate registers may
+; change. Pass 1 writes nothing, and its
+; cell addresses are still zero, but
+; every sequence has the same length in
+; both passes, so the layout agrees.
+
 ; Scan the quoted literal at HL: set
 ; LITPTR to its first byte, LITLEN to
 ; its length, and return HL after the
@@ -48,11 +59,13 @@ QLEND:
 ; target's name, past LET if it is
 ; written. The target's cell is bound
 ; first. The fast paths below emit the
-; store directly: a numeric literal into
-; a number, and a literal or variable
-; into a string. Integer targets, and
-; any value with an operator, a bracket,
-; a sign or a function, go to EXPRLET.
+; store directly: a numeric literal, a
+; signed one too, into a number, and a
+; literal or variable into a string.
+; Integer targets go to EXPRLET, and so
+; does any value with an operator, a
+; bracket, NOT, a function or a sign
+; before a variable.
 ; Jumps on to the next statement. Main
 ; registers change.
 
@@ -176,11 +189,12 @@ VBOUND:
 ; PRINT of a variable, with HL at its
 ; name. A string variable's descriptor
 ; is loaded and printed by RT_PRINT, in
-; ten bytes. A number goes to NPRINTC,
-; and an integer, an array element or a
-; value with an operator goes to
-; EXPRPNT. Returns through PRINTEND,
-; with HL after the name. Main
+; ten bytes, and returns through
+; PRINTEND with HL after the name. A
+; number goes to NPRINTC, and an
+; integer, an array element or a value
+; with an operator to EXPRPNT, which
+; finish the item themselves. Main
 ; registers change.
 
 VPRINT:
@@ -222,40 +236,31 @@ VPSCAL:
   jp PRINTEND    ; the rest of PRINT
 
 ; Emit the twelve bytes that copy the
-; descriptor at SRCCELL to TARGCELL.
-; Both then point at the same bytes,
-; which is safe: a string's bytes never
-; change once made. The cells are zero
-; in pass 1, and the size is the same.
-; HL survives; A and DE change.
+; descriptor at SRCCELL to TARGCELL:
+; the length, then the pointer. Both
+; then point at the same bytes, which is
+; safe: a string's bytes never change
+; once made. HL and BC survive.
 
 GENCOPY:
   ld a,$3A       ; LD A,(source len)
   rst $08
-
-; From the source descriptor.
 
   ld de,(SRCCELL)
   rst $10
   ld a,$32       ; LD (target len),A
   rst $08
 
-; Into the target.
-
   ld de,(TARGCELL)
   rst $10
   ld a,$2A       ; LD HL,(source ptr)
   rst $08
-
-; The source's pointer word.
 
   ld de,(SRCCELL)
   inc de         ; after the length
   rst $10
   ld a,$22       ; LD (target ptr),HL
   rst $08
-
-; The target's pointer word.
 
   ld de,(TARGCELL)
   inc de         ; after the length
@@ -303,8 +308,6 @@ VSTRPTR:
   rst $10
   ld a,$22       ; LD (target ptr),HL
   rst $08
-
-; The target's pointer word.
 
   ld de,(TARGCELL)
   inc de         ; after the length

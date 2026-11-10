@@ -15,7 +15,7 @@
 ; assembly if the code reaches BSSBASE,
 ; which then moves up.
 
-BSSBASE   EQU   $3A00
+BSSBASE   EQU   $3B00
 
 ; The build tools set RECEIPTS to 1 in a
 ; probe assembly that appends the
@@ -71,6 +71,18 @@ START:
   ld (hl),0      ; zero the workspace
   ldir           ; up to the stack
   ld sp,STKTOP   ; own compiler stack
+
+; BDOS error mode FEh, CP/M 3's: a disk
+; error prints its message and returns
+; A = FFh, instead of ending the program
+; by warm boot. So every failure comes
+; back here and leaves through FINISH,
+; which gives back RST 1 to RST 6. Warm
+; boot sets the default mode again.
+
+  ld e,$FE       ; display and return
+  ld c,45        ; BDOS error mode
+  call 5
 
 ; Claim RST 1 to RST 6: each becomes a
 ; JP to one of the six routines the code

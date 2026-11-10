@@ -49,7 +49,9 @@
   ],
   "src/files.asm": [
     "MAKETEMP",
-    "PUBLISH"
+    "PUBLISH",
+    "RENAME",
+    "RENOPEN"
   ],
   "src/errors.asm": [
     "USAGE",
@@ -72,7 +74,8 @@
     "ERRPRE",
     "THORDO",
     "THOPEN",
-    "THNAME"
+    "THNAME",
+    "THORREC"
   ],
   "src/data.asm": [],
   "src/runtime/console.asm": [

@@ -19,12 +19,17 @@ USAGE:
 ; in use. The workspace is not cleared
 ; yet and no file is open, so only the
 ; message is printed before FINISH. No
-; arguments; never returns.
+; arguments; never returns. THOR.ERR
+; is written from page zero, since the
+; workspace isn't there.
 
 NOMEM:
   ld de,MEMMSG
   ld c,9         ; CP/M diagnostic text
   call 5
+  ld hl,MEMMSG   ; THOR.ERR's record,
+  ld c,MEMLEN    ; with no place
+  call THORREC
   ld de,$FF00    ; failure return code
   jp FINISHX     ; nothing claimed yet
 
@@ -167,6 +172,11 @@ ERRTEMP:
 
   ld hl,OUTFCB+1
   call REPORTMP  ; exact recovery name
+  ld a,(BAKOWN)
+  or a           ; the old COM put by?
+  jr z,ERRDONE
+  ld hl,BAKNAME+1
+  call REPORTMP  ; where the old COM is
 
 ; FF00h, as TAS gives: under TEC-OS, as
 ; under CP/M 3, a code from FF00h to
@@ -506,62 +516,83 @@ ERPDONE:
   pop hl
   ret
 
-; Settle THOR.ERR for TED, only when
-; THOR.SES is on the current drive. The
-; old THOR.ERR goes unless read-only. A
-; failure, which kept its text, writes
-; the new one: one record, the line then
-; ^Z. BDOS statuses are not checked: the
-; exit status already says how it went.
-; LIBFCB is free by now. All registers
-; change.
+; Settle THOR.ERR for TED at the end: a
+; failure's record is the line ERRCH
+; kept, a good compile has none.
 
 THORDO:
+  ld a,(ERRLEN)
+  and $7F        ; bytes kept
+  ld c,a
+  ld hl,SRCBUF
+
+; Settle THOR.ERR, only when THOR.SES is
+; on the current drive. The old one goes
+; unless it is read-only. HL is the new
+; record's text and C its length, or 0
+; for none: one record, the text then
+; ^Z. It uses only the default FCB at
+; 5Ch and the buffer at 80h, so it works
+; before the workspace is cleared. BDOS
+; statuses are not checked: the exit
+; status says how it went. All
+; registers change.
+
+THORREC:
+  push hl        ; the text
+  push bc        ; its length
   ld hl,THORSES
   call THOPEN    ; Z: no session
-  ret z
+  jr z,THDONE
   ld hl,THORERR
   call THOPEN
   jr z,THNEW     ; none to remove
-  ld a,(LIBFCB+9)
+  ld a,(DEFFCB+9)
   rlca           ; t1 bit 7: read-only
-  ret c          ; it stays
-  ld de,LIBFCB
+  jr c,THDONE    ; it stays
+  ld de,DEFFCB
   ld c,19        ; delete the old one
   call 5
 
 THNEW:
-  ld a,(ERRLEN)
-  and $7F        ; bytes kept
-  ret z          ; a good compile
-  ld hl,SRCBUF
-  ld e,a
-  ld d,0
-  add hl,de      ; after the text
-  neg
-  add a,128      ; bytes to pad
-  ld b,a
+  pop bc
+  pop hl
+  ld a,c
+  or a           ; a good compile?
+  ret z
+  ld de,DEFDMA
+  ld b,0         ; BC = the length
+  ldir           ; the text
 
 THFILL:
-  ld (hl),$1A    ; ^Z to the end
-  inc hl
-  djnz THFILL
+  ld a,$1A       ; ^Z to the end
+  ld (de),a
+  inc de
+  ld a,e
+  or a           ; past FFh?
+  jr nz,THFILL
   ld hl,THORERR
   call THNAME    ; a fresh FCB
   ld c,22        ; make THOR.ERR
   call 5
-  ld de,SRCBUF
+  ld de,DEFDMA
   ld c,26        ; the record's DMA
   call 5
-  ld de,LIBFCB
+  ld de,DEFFCB
   ld c,21        ; write it
   call 5
-  ld de,LIBFCB
+  ld de,DEFFCB
   ld c,16        ; close it
   jp 5
 
-; Open the file named at HL in LIBFCB.
-; Z when it is absent. All change.
+THDONE:
+  pop bc
+  pop hl         ; nothing to write
+  ret
+
+; Open the file named at HL in the
+; default FCB. Z when it is absent. All
+; registers change.
 
 THOPEN:
   call THNAME
@@ -569,14 +600,14 @@ THOPEN:
   jp BDOSFF
 
 ; Copy the drive and 8.3 name at HL into
-; a fresh LIBFCB. Returns DE = LIBFCB.
+; a fresh default FCB. Returns DE at it.
 ; A, BC and HL change.
 
 THNAME:
-  ld de,LIBFCB
+  ld de,DEFFCB
   ld bc,12       ; drive and 8.3 name
   ldir
-  ld hl,LIBFCB
+  ld hl,DEFFCB
   call INITFCB   ; no inherited state
-  ld de,LIBFCB
+  ld de,DEFFCB
   ret

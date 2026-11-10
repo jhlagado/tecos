@@ -31,10 +31,10 @@ behaviour, and the README lists what is not included.
 
 | File | Bytes |
 | --- | ---: |
-| `BAZA.COM` | 14,336 |
+| `BAZA.COM` | 14,464 |
 | `BAZA.RTL` | 11,008 |
 
-The compiler occupies 17,277 bytes of memory when it runs, its zero-filled
+The compiler occupies 17,548 bytes of memory when it runs, its zero-filled
 workspace included. A compiled program holds only the runtime modules it
 uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
 
@@ -44,7 +44,13 @@ uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
   loaded from, which TEC-OS's CCP records at `0050h` as CP/M 3's does.
   Source lines must ascend; a program is compiled as written.
 - A good compile replaces `NAME.COM`; a failed one leaves it, and a
-  read-only one is never replaced. Under TED, with `THOR.SES` present, a
+  read-only one is never replaced. While the new one is put in place the
+  old one is renamed to `BZnnnnnn.$$B`, and it gets its name back if the
+  new one can't take it.
+- A disk error, such as a read-only drive, prints the BDOS's message and
+  ends the compile as a failure. BAZA sets CP/M 3's error mode FEh, so the
+  compiler always leaves through its own exit, which restores `RST 1` to
+  `RST 6`. Under TED, with `THOR.SES` present, a
   failure writes `THOR.ERR` with the line in the file, and a good compile
   deletes it (see the README).
 - Lines are at most 255 bytes, names keep two significant characters, and

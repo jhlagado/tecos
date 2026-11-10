@@ -57,6 +57,8 @@ FINALRO:
   ld a,(FINFCB+9)
   rlca           ; t1 bit 7: read-only
   jp c,PROTECT   ; it stays
+  ld a,1         ; PUBLISH keeps it
+  ld (FINEXIST),a
   ld hl,FINFCB+1
 
 ; Clear the attribute bits of the 8.3
@@ -289,9 +291,10 @@ READRET:
 ; Read a physical source fragment into
 ; LINEBUF, with a zero terminator and
 ; LINELEN excluding CR/LF. PHYSLN is its
-; line in the file, counted by LFs.
-; Empty and EOF are told apart by
-; EOFLAG. CRLF can
+; line in the file. A CR ends a line,
+; and so does an LF, except straight
+; after a CR. Empty and EOF are told
+; apart by EOFLAG. CRLF can
 ; yield an ignored empty fragment. At
 ; most 255 bytes fit; refuse the next
 ; before storing it. Changes AF, B and
@@ -322,12 +325,33 @@ READLIN:
   jr READLIN
 
 LINEEND:
-  cp 10          ; LF ends a file line
-  jr nz,LINEZERO
-  push hl
+  push hl        ; the buffer cursor
+  ld hl,LASTCR
+  cp 10          ; an LF?
+  jr z,LINELF
+  ld (hl),a      ; CR: 13, EOF: 0
+  or a           ; EOF ends no line
+  jr z,LINEDONE
+  jr LINECNT
+
+; An LF straight after a CR, with no
+; bytes between, ends the same line.
+
+LINELF:
+  ld a,(hl)
+  ld (hl),0      ; no CR pending now
+  or a           ; a CR before it?
+  jr z,LINECNT
+  ld a,b
+  or a           ; bytes between?
+  jr z,LINEDONE
+
+LINECNT:
   ld hl,(NLCOUNT)
-  inc hl         ; one more counted
+  inc hl         ; one more line
   ld (NLCOUNT),hl
+
+LINEDONE:
   pop hl
 
 LINEZERO:
@@ -348,6 +372,7 @@ LINEZERO:
 RESETIN:
   xor a          ; fresh record cursors
   ld (EOFLAG),a
+  ld (LASTCR),a  ; no CR read yet
   ld (SRCIDX),a
 
 ; no prefetched record

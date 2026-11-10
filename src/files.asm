@@ -66,9 +66,15 @@ TEMPMAKE:
   ret
 
 ; Publish the finished COM by rename.
-; The temporary closes first, then any
-; old COM of that name is deleted.
-; Success exits to TEC-OS with status0.
+; The temporary closes first. An old COM
+; of that name is renamed to a backup,
+; BZnnnnnn.$$B with the temporary's
+; digits, so it is never lost: if the
+; new COM can't take the name, the old
+; one gets it back. A backup name in use
+; is refused, since it could hold an old
+; COM. The backup goes on success, which
+; exits with status 0.
 
 PUBLISH:
   ld a,(OUTIDX)  ; pending record bytes
@@ -83,28 +89,95 @@ PUBLISH:
 ; Cleanup must not close this FCB again.
 
   ld (OUTOPEN),a
-  ld de,FINFCB
-  ld c,19        ; the old COM goes
-  call 5         ; absent is no error
+  ld a,(FINEXIST)
+  or a           ; an old COM to keep?
+  jr z,PUBNEW
+
+; The backup's name: the temporary's
+; drive and name, type $$B.
+
   ld hl,OUTFCB
-  ld de,RENFCB
-  ld bc,12       ; old and new 8.3 names
+  ld de,BAKNAME
+  ld bc,9        ; drive and name
   ldir
+  ld hl,BAKTYPE
+  ld bc,3        ; type $$B
+  ldir
+  ld hl,BAKNAME
+  call RENOPEN   ; Z: the name is free
+  jp nz,IOERR
   ld hl,FINFCB
+  ld de,BAKNAME
+  call RENAME    ; old COM to backup
+  jp z,IOERR     ; nothing changed
+  ld a,1         ; the backup is ours
+  ld (BAKOWN),a
 
-; new name field in rename
-
-  ld de,RENFCB+16
-  ld bc,12       ; old and new 8.3 names
-  ldir
-  ld de,RENFCB
-  ld c,23        ; publish by rename
-  call BDOSFF    ; FFh is failure
+PUBNEW:
+  ld hl,OUTFCB
+  ld de,FINFCB
+  call RENAME    ; the new COM in place
+  jr nz,PUBOK
+  ld a,(BAKOWN)
+  or a           ; an old COM to undo?
   jp z,IOERR
+  ld hl,BAKNAME
+  ld de,FINFCB
+  call RENAME    ; the old COM back
+  jp z,IOERR     ; ERROR names both
+  xor a          ; restored
+  ld (BAKOWN),a
+  jp IOERR
+
+PUBOK:
   xor a          ; publication succeeded
   ld (OWNED),a   ; output is now final
+  ld a,(BAKOWN)
+  or a           ; a backup to remove?
+  jr z,PUBMSG
+  ld hl,BAKNAME
+  call RENOPEN   ; its FCB, opened
+  ld de,RENFCB
+  ld c,19        ; delete it
+  call 5
+  xor a          ; gone
+  ld (BAKOWN),a
+
+PUBMSG:
   ld de,OKMSG
   ld c,9         ; CP/M diagnostic text
   call 5
   ld de,0        ; successful exit code
   jp FINISH
+
+; Rename the file named at HL, a drive
+; and 8.3 name, to the name at DE.
+; Returns Z on failure. All registers
+; change.
+
+RENAME:
+  push de
+  ld de,RENFCB   ; old name first
+  ld bc,12
+  ldir
+  pop hl
+  ld de,RENFCB+16
+  ld bc,12       ; then the new
+  ldir
+  ld de,RENFCB
+  ld c,23        ; BDOS rename
+  jp BDOSFF      ; FFh is failure
+
+; Open the file named at HL in RENFCB.
+; Returns Z when it is absent. All
+; registers change.
+
+RENOPEN:
+  ld de,RENFCB
+  ld bc,12       ; drive and 8.3 name
+  ldir
+  ld hl,RENFCB
+  call INITFCB   ; a fresh FCB
+  ld de,RENFCB
+  ld c,15        ; BDOS open
+  jp BDOSFF      ; FFh is failure

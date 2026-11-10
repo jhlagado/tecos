@@ -1,14 +1,14 @@
 # Compiler size account
 
-## Current: 14,336 file bytes
+## Current: 14,464 file bytes
 
-`BAZA.COM` for the first release is 14,336 file bytes, 14,270 of code and
+`BAZA.COM` for the first release is 14,464 file bytes, 14,459 of code and
 initialised data, with an 11,008-byte runtime library `BAZA.RTL`. The 130-byte
 build receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped
-file does not hold it. The zero-filled workspace starts at `BSSBASE`, 3A00h:
-1,917 bytes of numeric work, the operator and type stacks, FCBs, buffers and
+file does not hold it. The zero-filled workspace starts at `BSSBASE`, 3B00h:
+1,932 bytes of numeric work, the operator and type stacks, FCBs, buffers and
 compiler state, then the 768-byte stack. The compiler's memory image is
-17,277 bytes, which is what limits the size of the program it can compile.
+17,548 bytes, which is what limits the size of the program it can compile.
 
 Bytes by source file, measured by `tools/measure-sources.mjs` from the TAS
 debug file:
@@ -17,17 +17,17 @@ debug file:
 | --- | ---: |
 | `exprcomp.asm` | 1,360 |
 | `expr.asm` | 960 |
-| `data.asm` | 874 |
+| `data.asm` | 816 |
 | `strexpr.asm` | 733 |
 | `datacomp.asm` | 704 |
 | `decf32.asm` | 657 |
-| `errors.asm` | 621 |
+| `errors.asm` | 654 |
 | `numcomp.asm` | 582 |
 | `emit.asm` | 565 |
 | `scan.asm` | 545 |
 | `level2.asm` | 490 |
 | `iflow.asm` | 428 |
-| the other 26 files | 5,817 |
+| the other 26 files | 5,970 |
 
 Compression took the compiler from 17,152 bytes, once the Level II and V2
 features were in, to 14,848 in round one and 13,952 in round two (Origo P7
@@ -43,6 +43,10 @@ parsed prefix before it asks again.
 TED's build interface (Origo P3 KD-262) added 384 file bytes and moved the
 workspace up a page, to 3A00h: the line counted in the file, `THOR.ERR`,
 replacing `NAME.COM`, and `BAZA.RTL` from the load drive.
+Its review's fixes added 128 more and moved the workspace to 3B00h: the old
+`NAME.COM` kept as a backup until the new one is in place, BDOS error mode
+FEh, CR-only line ends counted, and `THOR.ERR` written when the TPA is too
+small.
 `tools/compress-report.mjs` finds the repeats and shared tails that remain.
 
 ## History
