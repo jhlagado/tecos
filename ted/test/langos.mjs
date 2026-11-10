@@ -298,6 +298,40 @@ cases.push({
   expect: (x) => x.statuses.length === 3 && !x.chained && !x.names.includes("THOR.ERR") && !x.names.includes("THOR.PRJ"),
 });
 
+// 7b. A MAIN of a type outside the table, GAME.Z80, is no source: each
+// key stays on No source and chains nothing, where TED 75fd6c64 chained
+// TAS for any MAIN.
+cases.push({
+  id: "main-other",
+  run(ted) {
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "GAME.Z80": BAD, "THOR.PRJ": "MAIN   GAME.Z80\n" });
+    const x = { statuses: [] };
+    r.at();
+    for (const k of "brd") {
+      keys(r.m, `\x14${k}`, `^T ${k}`, () => /No source/.test(r.status()));
+      x.statuses.push(r.status().trim());
+    }
+    x.chained = /A>/.test(r.since());
+    x.names = names(r.image);
+    return x;
+  },
+  expect: (x) => x.statuses.length === 3 && !x.chained && !x.names.includes("THOR.ERR") && !x.names.includes("GAME.COM"),
+});
+
+// 7c. A text buffer whose MAIN is an .ASM: ^T D still chains TDB with
+// MAIN's name, and TDB? and !TED bring TED back, on MAIN by the bare
+// rule.
+cases.push({
+  id: "asm-main-debug",
+  run(ted) {
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "HELLO.ASM": BAD, "THOR.PRJ": "MAIN   HELLO.ASM\n" });
+    r.at();
+    keys(r.m, "\x14d", "TED after TDB?", () => back(r) && /TED +HELLO\.ASM/.test(r.status()));
+    return { tdb: /A>A:TDB HELLO\r\nA:TDB\?\r\n\r\nA>A:TED\r\n/.test(r.since()), status: r.status().trim() };
+  },
+  expect: (x) => x.tdb,
+});
+
 // 8. The real BAZA's dist/ files, if BAZA names their folder: a good
 // program compiles under TED's chain with no NAME.COM there. BAZA 1.0.0
 // leaves TED's own THOR.ERR, so TED reads the build as unfinished and
