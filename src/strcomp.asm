@@ -1,305 +1,334 @@
-; Literal-backed scalar string lowering.
-; Descriptors and literal data live in
-; the image; no heap/GC consumer exists.
-; Other expression forms stay pending.
+; Simple string assignment and display:
+; a literal or a string variable copied
+; into a string variable, and a string
+; variable printed. A string variable's
+; cell is a three-byte descriptor, the
+; length and then a pointer to the
+; bytes. A literal's bytes stay in the
+; program image, so none of these forms
+; allocates. Every other form goes to
+; the expression compiler.
 
-; Parse a quoted literal at HL. Store
-; its source pointer/byte length and
-; leave HL after quote or physical end.
-; Open quotes end at the source zero.
-; Main regs change; source unchanged.
+; Scan the quoted literal at HL: set
+; LITPTR to its first byte, LITLEN to
+; its length, and return HL after the
+; closing quote. A literal left open
+; ends with the line, as the reference
+; allows. A line holds at most 255
+; bytes, so the length fits in B.
+; A, B and HL change.
 
 QLIT:
-  inc hl         ; past opening quote
+  inc hl         ; past the open quote
 
-; source literal bytes
+; The literal's first byte.
 
   ld (LITPTR),hl
-  ld b,0         ; physical body <=255
+  ld b,0         ; no bytes yet
 
 QLSCAN:
   ld a,(hl)      ; next source byte
-  or a           ; kind/status boundary
+  or a           ; the line's end?
   jr z,QLEND
-  cp 34          ; closing quote
+  cp 34          ; the closing quote?
   jr z,QLCLOSE
-  inc hl         ; next source byte
+  inc hl         ; part of the literal
   inc b
   jr QLSCAN
 
 QLCLOSE:
-  inc hl         ; following source byte
+  inc hl         ; past the quote
 
 QLEND:
-  ld a,b         ; literal byte count
-  ld (LITLEN),a  ; counted source length
+  ld a,b         ; the byte count
+  ld (LITLEN),a
   ret
 
-; Parse LET or assignment at name HL.
-; Simple scalar paths remain compact.
-; Numeric operators use image slots;
-; other forms refuse the slice. Source
-; context is already recorded. Resolve
-; target first; preserve it across RHS.
-; Main registers change, no allocation.
+; Compile an assignment, with HL at the
+; target's name, past LET if it is
+; written. The target's cell is bound
+; first. The fast paths below emit the
+; store directly: a numeric literal into
+; a number, and a literal or variable
+; into a string. Integer targets, and
+; any value with an operator, a bracket,
+; a sign or a function, go to EXPRLET.
+; Jumps on to the next statement. Main
+; registers change.
 
 TRYLET:
   ld (ARSTART),hl
-  call NAMEKS    ; a name or SYNTAX
+  call NAMEKS    ; A = the target kind
   ld (TARGTYPE),a
-  ld a,(hl)      ; arrays dispatch
-                 ; before
-                 ; reserved scalar names
-  cp '('
+  ld a,(hl)      ; a bracket makes it
+  cp '('         ; an array element
   jp z,TRYARLET
   ld a,(TARGTYPE)
   ld a,(hl)
-  cp $B2         ; tokenized equals
+  cp $B2         ; the = token
   jp nz,SLICE
   ld a,(TARGTYPE)
-  call VCELL     ; resolve target first
+  call VCELL     ; DE = the target cell
   ld (TARGCELL),de
-  inc hl         ; past equals token
+  inc hl         ; past =
   rst $20
 
-; original expression source
+; The value's source, which EXPRLET
+; parses again from the start.
 
   ld (XPSOURCE),hl
-  cp 34          ; string literal RHS
+  cp 34          ; a string literal?
   jp z,VASSLIT
 
-; An integer target takes the floored
-; value of the expression path.
+; An integer target floors its value,
+; which only the expression path does.
 
   ld a,(TARGTYPE)
-  cp 1
+  cp 1           ; an integer target?
   jp z,EXPRLET
-  call NGETLIT   ; numeric literal/unary
-  cp 2
+  call NGETLIT   ; a numeric literal?
+  cp 2           ; no: maybe a name
   jr z,VASSNAME
-  or a           ; kind/status boundary
+  or a           ; 1 is out of range
   jp nz,OVERR
-  call XPHASOP   ; preserve full
-                 ; precedence
-  jp nz,EXPRLET
-  call VBOUND    ; complete simple RHS
+  call XPHASOP   ; an operator follows,
+  jp nz,EXPRLET  ; so precedence counts
+  call VBOUND    ; nothing else follows
   ld a,(TARGTYPE)
-  or a           ; kind/status boundary
-  jp nz,TYPERR
-  call NGENVAL   ; canonical f32 stores
-  jp NEXTSTMT    ; continue compiler
-                 ; scan
+  or a           ; a number into a
+  jp nz,TYPERR   ; string is refused
+  call NGENVAL   ; store the f32 value
+  jp NEXTSTMT
+
+; The value is not a literal. A sign
+; before it, a bracket, NOT or a
+; function all need the expression
+; compiler.
 
 VASSNAME:
-  ld a,(NUNARY)  ; deferred sign prefix
+  ld a,(NUNARY)  ; a sign was read?
   or a
   jp nz,EXPRLET
   ld a,(hl)
-  cp '('         ; grouped numeric RHS
+  cp '('         ; a bracket
   jp z,EXPRLET
-  cp $A8         ; NOT expression
+  cp $A8         ; NOT
   jp z,EXPRLET
   call ISFUNC    ; a function?
   jp c,EXPRLET
 
+; A variable. A number goes through the
+; expression path too, which loads it
+; with the check for an invalid value.
+; Only a string variable is copied here.
+
 VANOFUNC:
-  call NAMEKEY   ; scalar RHS only
+  call NAMEKEY   ; A = its kind
   jp c,SLICE
   ld (RHSTYPE),a
   ld a,(hl)
-  cp '('         ; array element
+  cp '('         ; an array element
   jp z,EXPRLET
   ld a,(RHSTYPE)
-  cp 2           ; a number is loaded,
-  jp nz,EXPRLET  ; checked, as a value
-  call VCELL     ; bind scalar source
-  ld (SRCCELL),de
-  call XPHASOP   ; numeric operator tail
+  cp 2           ; a string?
   jp nz,EXPRLET
-  call VBOUND    ; complete simple RHS
+  call VCELL     ; DE = its cell
+  ld (SRCCELL),de
+  call XPHASOP   ; an operator follows?
+  jp nz,EXPRLET
+  call VBOUND    ; nothing else follows
   ld a,(RHSTYPE)
-  ld c,a         ; RHS value kind
+  ld c,a
   ld a,(TARGTYPE)
-  cp c           ; both simple values
-                 ; now
-  jp nz,TYPERR
-  call GENCOPY   ; immutable descriptor
-  jp NEXTSTMT    ; continue compiler
-                 ; scan
+  cp c           ; a string into a
+  jp nz,TYPERR   ; number is refused
+  call GENCOPY   ; copy the descriptor
+  jp NEXTSTMT
+
+; A string literal, unless an operator
+; follows it.
 
 VASSLIT:
-  call QLIT      ; count quoted bytes
+  call QLIT      ; HL after it
   push hl
   call XPHASOP   ; an operator follows?
   pop hl
   jp nz,EXPRLET
-  call VBOUND    ; complete simple RHS
+  call VBOUND    ; nothing else follows
   ld a,(TARGTYPE)
-  cp 2
-  jp nz,TYPERR
-  push hl        ; preserve source
-                 ; cursor
+  cp 2           ; a string into a
+  jp nz,TYPERR   ; number is refused
+  push hl        ; POPNXT takes it back
   call GENSTORE
   jp POPNXT      ; next statement
 
-; Require current RHS ends at zero or
-; colon after whitespace. Return source
-; boundary HL. Other forms still await
-; full expressions/deferred grammar.
-; AF/HL change; no writes or effects.
+; Return when the statement ends at HL,
+; after spaces: the line's end, a colon
+; or ELSE. Anything else is a form this
+; compiler does not take, SLICE's "Not
+; implemented". A and HL change.
 
 VBOUND:
-  call SPENDST   ; statement end?
+  call SPENDST   ; the statement's end?
   ret z
   jp SLICE
 
-; Print string scalar at source HL.
-; Return through PRINTEND with source
-; after name. Source ctx is already set.
-; Emits ten bytes loading its three-byte
-; descriptor and counted console call.
-; Main registers change; no allocation.
+; PRINT of a variable, with HL at its
+; name. A string variable's descriptor
+; is loaded and printed by RT_PRINT, in
+; ten bytes. A number goes to NPRINTC,
+; and an integer, an array element or a
+; value with an operator goes to
+; EXPRPNT. Returns through PRINTEND,
+; with HL after the name. Main
+; registers change.
 
 VPRINT:
-  call NAMEKEY   ; canonical name/kind
+  call NAMEKEY   ; A = its kind
   jp c,SLICE
   ld (RHSTYPE),a
-  cp 1           ; integers convert
+  cp 1           ; an integer?
   jp z,EXPRPNT
   ld a,(hl)
-  cp '('         ; array element
+  cp '('         ; an array element
   jp z,EXPRPNT
 
 VPSCAL:
   ld a,(RHSTYPE)
-  call VCELL     ; resolve scalar cell
-  call XPHASOP   ; complete expression
+  call VCELL     ; DE = its cell
+  call XPHASOP   ; an operator follows?
   jp nz,EXPRPNT
   ld a,(RHSTYPE)
-  or a           ; kind/status boundary
+  or a           ; a number?
   jp z,NPRINTC
-  inc de         ; pointer after length
+  inc de         ; the pointer word
   ld a,$2A       ; LD HL,(cell+1)
   rst $30
   ld a,$3A       ; LD A,(cell)
   rst $08
-  dec de         ; original length cell
+  dec de         ; the length byte
   rst $10
 
-; Emit LD B,A, CALL counted console.
+; LD B,A then CALL RT_PRINT, which
+; prints B bytes from HL.
 
   rst $18
   DB 2,$47,$CD
 
-; counted console helper
+; RT_PRINT, relocated with the console.
 
   ld de,RT_PRINT
   call RTWORD
-  jp PRINTEND
+  jp PRINTEND    ; the rest of PRINT
 
-; Copy SRCCELL descriptor to TARGCELL.
-; Twelve bytes, no allocating helper.
-; Preserve source HL; main AF/DE change.
-; Shared immutable literal bytes remain
-; valid through both descriptor aliases.
+; Emit the twelve bytes that copy the
+; descriptor at SRCCELL to TARGCELL.
+; Both then point at the same bytes,
+; which is safe: a string's bytes never
+; change once made. The cells are zero
+; in pass 1, and the size is the same.
+; HL survives; A and DE change.
 
 GENCOPY:
   ld a,$3A       ; LD A,(source len)
   rst $08
 
-; source descriptor
+; From the source descriptor.
 
   ld de,(SRCCELL)
   rst $10
   ld a,$32       ; LD (target len),A
   rst $08
 
-; target descriptor
+; Into the target.
 
   ld de,(TARGCELL)
   rst $10
   ld a,$2A       ; LD HL,(source ptr)
   rst $08
 
-; source descriptor
+; The source's pointer word.
 
   ld de,(SRCCELL)
-  inc de         ; pointer after length
+  inc de         ; after the length
   rst $10
   ld a,$22       ; LD (target ptr),HL
   rst $08
 
-; target descriptor
+; The target's pointer word.
 
   ld de,(TARGCELL)
-  inc de         ; pointer after length
+  inc de         ; after the length
   rst $10
   ret
 
-; Emit fourteen bytes plus literal data.
-; Store len/pointer then skip bytes.
-; TARGCELL is fixed after pass2 binding;
-; LITPTR/LITLEN remain compiler-owned.
-; Main registers change. No runtime heap
-; allocation; no compiler ptr emitted.
+; Emit a store of the literal at LITPTR,
+; LITLEN bytes long, into the cell at
+; TARGCELL: fourteen bytes of code, then
+; the literal's bytes, which the code
+; jumps over. An empty literal stores a
+; zero pointer. A literal past the top
+; of memory is CAPACITY. Main registers
+; change.
 
 GENSTORE:
-  ld hl,(POS)    ; native prefix start
-  ld de,14       ; descriptor store+skip
-  add hl,de
+  ld hl,(POS)    ; this code's address
+  ld de,14       ; the code before the
+  add hl,de      ; literal's bytes
   jp c,CAPACITY
   ld (STRADDR),hl
-  ld a,$3E       ; LD A,literal length
+  ld a,$3E       ; LD A,length
   rst $08
-  ld a,(LITLEN)  ; literal byte count
+  ld a,(LITLEN)  ; the length
   rst $08
   ld a,$32       ; LD (target len),A
   rst $08
 
-; target descriptor
+; The target cell.
 
   ld de,(TARGCELL)
   rst $10
-  ld a,$21       ; LD HL,literal address
+  ld a,$21       ; LD HL,literal
   rst $08
 
-; native literal pointer
+; Where the literal's bytes will be.
 
   ld de,(STRADDR)
-  ld a,(LITLEN)  ; empty pointer check
-  or a           ; kind/status boundary
+  ld a,(LITLEN)
+  or a           ; empty?
   jr nz,VSTRPTR
-  ld de,0        ; empty value uses ptr0
+  ld de,0        ; then no pointer
 
 VSTRPTR:
   rst $10
   ld a,$22       ; LD (target ptr),HL
   rst $08
 
-; target descriptor
+; The target's pointer word.
 
   ld de,(TARGCELL)
-  inc de         ; pointer after length
+  inc de         ; after the length
   rst $10
-  ld a,$C3       ; JP after literal
+  ld a,$C3       ; JP past the bytes
   rst $08
 
-; native literal address
+; The address after them.
 
   ld hl,(STRADDR)
-  ld a,(LITLEN)  ; literal byte count
-  ld e,a         ; unsigned byte length
-  ld d,0         ; zero high length
+  ld a,(LITLEN)
+  ld e,a         ; DE = the length
+  ld d,0
   add hl,de
   jp c,CAPACITY
   ex de,hl
-  rst $10
-  ld a,(LITLEN)  ; literal byte count
-  or a           ; kind/status boundary
+  rst $10        ; the JP's target
+  ld a,(LITLEN)
+  or a           ; no bytes to copy?
   ret z
   ld b,a
 
-; compiler source bytes
+; The literal's bytes, from the source
+; line.
 
   ld hl,(LITPTR)
 
