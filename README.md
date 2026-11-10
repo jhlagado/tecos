@@ -41,9 +41,11 @@ ARGS   LEVEL1.DAT
 ```
 
 `MAIN` is what `^T B` builds, with a drive if it is on another, and `ARGS` the tail `^T R` gives
-the program. `MAIN` may be a `.BAS`; one project is in one language. Any other key is an error,
-shown with its line, `OUT` and `DEBUG` among them. `MAIN` is learned from the first good build
-when the file lacks it, with a comment naming the tool.
+the program. `MAIN` may be a `.BAS`; one project is in one language. `MAIN` must be one of the
+table's types: any other, such as `GAME.Z80`, gives `No source`, where TED before the table
+chained `TAS`. Any other key is an error, shown with its line, `OUT` and `DEBUG` among them.
+`MAIN` is learned from the first good build when the file lacks it, with a comment naming the
+tool.
 `TED` keeps its place and the build's result in `THOR.SES`; the build tool writes its diagnostic
 to `THOR.ERR`, as `NAME.EXT:line:col: text`, when a session is there, and TED opens that file
 at that place. `BAZA` 1.0.0 does not write or delete `THOR.ERR` yet, so under TED its build reads
@@ -113,7 +115,8 @@ is how `TDB` is built.
 
 The compact lowercase sources build the same TAS bytes as before, and the
 same TED and TDB bytes apart from the reviewed SAVE and DBE-53 repairs (Origo
-P2 `mainident01`) and TED's language table (Origo P3 KD-262). Historical results stay at their own inputs.
+P2 `mainident01`) and TED's language table (Origo P3 KD-262). Historical
+results stay at their own inputs.
 
 
 Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core

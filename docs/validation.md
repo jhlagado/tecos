@@ -14,18 +14,20 @@ The SAVE repair is qualified in emulation only. Three source states matter:
 The current image `150a19bd…` is the release 1 TED candidate. `build.json`
 and `dist/TED.COM` record it, built and checked against desktop Atom by
 `tools/build-ted.sh --atom --record`. It is evidenced in emulation only:
-`ted/test/saveos.mjs` (7 cases) and `ted/test/langos.mjs` (9 cases with a
+`ted/test/saveos.mjs` (7 cases) and `ted/test/langos.mjs` (11 cases with a
 stand-in `BAZA.COM`, and a tenth that records the real BAZA 1.0.0) pass on
 TEC-OS. TEC-OS's starter card still pins `75fd6c64…` until its repin. It has
-no physical-hardware or native-gate qualification.
+no physical-hardware or native-gate qualification. The same toolchain
+rebuilds `6f0e…` from `6241276` and `ab02170c…` from `216eed0`.
 
 The language table moved the loader, `load.asm`, from the resident code into
 the startup overlay, which it alone uses: the resident part had one byte left
 below the workspace at `2400h`. The resident code now ends at `238Dh`, 115
 bytes short of `2400h`. The overlay ends at `307Ah`, and THOR.PRJ's
 1,024-byte room after it at `347Ah`, 368 bytes below the text at `35EAh`.
-The workspace, and so `CURSOR` and the text's room, did not move. The same toolchain rebuilds `6f0e…` from
-`6241276` and `ab02170c…` from `216eed0`.
+The workspace, and so `CURSOR` and the text's room, did not move.
+`tools/check-build.mjs TED` reads `build/ted/ted.sym` and fails the build,
+before any record, if `RESEND` passes `CODLIM` or `STPLIM` passes `TEXTBASE`.
 `ted/test/fixtures/ted-native.json` and the `c5native` packet name `6f0e…`
 as the historical baseline only.
 
