@@ -27,8 +27,8 @@ HELLO FROM BAZA
 writes `HELLO.COM` on the same drive. The program is written under a
 temporary name and replaces an existing `HELLO.COM` only when the compile
 succeeds, so a failed compile leaves the old one. A read-only `HELLO.COM`
-is not replaced. A failure sets the TEC-OS return code, so the rest of a
-chained command line stops. The compiler needs two files, on the current
+is not replaced. A failure sets the return code FF00h, as TAS does, so a
+`!:` piece of a chained command line is skipped. The compiler needs two files, on the current
 drive or on the drive `BAZA.COM` was loaded from:
 
 | File | Holds |

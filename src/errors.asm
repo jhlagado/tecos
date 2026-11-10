@@ -25,7 +25,7 @@ NOMEM:
   ld de,MEMMSG
   ld c,9         ; CP/M diagnostic text
   call 5
-  ld de,1        ; failure return status
+  ld de,$FF00    ; failure return code
   jp FINISHX     ; nothing claimed yet
 
 ; Protect the existing final COM; do not
@@ -106,7 +106,7 @@ ORDERERR:
 ; without losing that primary error.
 ; Name any owned temporary; never delete
 ; it silently. FINISH restores DMA and
-; returns status one. Registers are
+; returns code FF00h. Registers are
 ; disposable; this entry never returns.
 
 ERROR:
@@ -168,8 +168,13 @@ ERRTEMP:
   ld hl,OUTFCB+1
   call REPORTMP  ; exact recovery name
 
+; FF00h, as TAS gives: under TEC-OS, as
+; under CP/M 3, a code from FF00h to
+; FFFEh is a failure, so the CCP skips
+; a ! : piece after it. 1 is a success.
+
 ERRDONE:
-  ld de,1        ; failure return status
+  ld de,$FF00    ; failure return code
   jr FINISH
 
 ; Report the owned 8.3 name at HL with a
