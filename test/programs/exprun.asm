@@ -1,161 +1,175 @@
-; Native iterative parser fixture.
-; Observer seeds only source/mode;
-; target callbacks record all events.
+; Test program for XPPARSE, the
+; expression parser in src/expr.asm.
+; Run by tools/qualify-expression.mjs,
+; which supplies NCASES in PCOUNT.INC.
+; At QPNEXT the host writes tokenised
+; source to QPSOURCE and QPLENGTH and
+; a mode to QPMODE. The callbacks here
+; stand in for the compiler's: they
+; emit no code but log each atom and
+; reduction to QPTRACE. At QPRET the
+; host reads A (the status), HL and B
+; (the tail) and C (the peak depth),
+; and compares the trace with its own
+; precedence model. Modes 2, 3 and 5
+; break XPATOM's cursor contract and
+; mode 4 makes a divide fail.
 
   ORG $0100
   jp QPSTART
 %include "EXPR.ASM"
 %include "PCOUNT.INC"
 
-; Each parse uses a fresh explicit
-; stack and callback trace. Fatal parse
-; statuses return without host fixups.
+; Parse NCASES sources, then warm boot.
+; Each parse starts with an empty trace
+; and a fresh stack. IX, IY and the
+; alternates are seeded so the host can
+; check that the parser and callbacks
+; kept them. Every register is scratch.
 
 QPSTART:
-  ld hl,NCASES   ; bounded vector count
-
-; remaining vector count
-
+  ld hl,NCASES   ; sources to parse
   ld (QPCOUNT),hl
 
 QPNEXT:
-  ld sp,QPTOP    ; own guarded CPU stack
-  ld hl,QPTRACE  ; empty event trace
+  ld sp,QPTOP    ; our own stack
+  ld hl,QPTRACE  ; an empty trace
   ld (QPCUR),hl
-  exx            ; seed caller alts
+  exx            ; values to be kept
   ld bc,$2345
-  ld de,$6789    ; alternate DE sentinel
-  ld hl,$ABCD    ; alternate HL sentinel
+  ld de,$6789
+  ld hl,$ABCD
   exx
-  ld hl,$A5D7    ; exact caller AF'
+  ld hl,$A5D7    ; and AF' too
   push hl
-  pop af         ; seed exact flags
-  ex af,af'      ; retain alternate AF
-  ld ix,$1357    ; index sentinels
-  ld iy,$2468    ; preserved index value
+  pop af         ; via the stack
+  ex af,af'
+  ld ix,$1357    ; and IX and IY
+  ld iy,$2468
   ld hl,QPSOURCE
   ld a,(QPLENGTH)
-  ld b,a         ; owned source bytes
+  ld b,a         ; the token count
 
 QPCALL:
-  call XPPARSE   ; native component
+  call XPPARSE
 
 QPRET:
   ld (QPSTATUS),a
   ld hl,(QPCOUNT)
-  dec hl         ; complete one case
-
-; retain remaining count
-
+  dec hl         ; one source done
   ld (QPCOUNT),hl
   ld a,h
-  or l           ; any vectors remain?
+  or l           ; any left?
   jp nz,QPNEXT
-  ld c,26        ; restore default DMA
-  ld de,$0080
+  ld c,26        ; BDOS set DMA, back
+  ld de,$0080    ; to the default
   call 5
-  jp 0           ; real OS warm boot
+  jp 0           ; warm boot
 
-; Accept one ASCII digit/name atom.
-; Real numeric conversion is a separate
-; qualified compiler callback. Modes
-; inject bad callback cursor contracts.
+; The atom callback. With HL and B at
+; the primary, accept one digit or
+; capital letter: log it, step past it
+; and return A = 0. Anything else is
+; refused with A = 2, which the parser
+; passes back. Modes 2, 3 and 5 return
+; success with a bad cursor: none
+; consumed, HL not moved and B grown.
+; The parser must answer status 3.
 
 XPATOM:
   ld a,(QPMODE)
-  cp 2           ; no progress on
-                 ; success
+  cp 2           ; no progress
   jr z,QPSTILL
-  cp 3           ; wrong cursor on
-                 ; success
+  cp 3           ; HL not moved
   jr z,QPBADPTR
-  cp 5           ; larger remaining
-                 ; count
+  cp 5           ; B grown
   jr z,QPMORE
-  ld a,(hl)      ; owned current primary
-  cp '0'         ; first digit
+  ld a,(hl)      ; the primary
+  cp '0'
   jr c,QPNOATOM
-  cp '9'+1       ; after last digit
+  cp '9'+1       ; a digit
   jr c,QPGATOM
-  cp 'A'         ; first name letter
+  cp 'A'
   jr c,QPNOATOM
-  cp 'Z'+1       ; after last name
+  cp 'Z'+1       ; not a letter
   jr nc,QPNOATOM
 
 QPGATOM:
-  push hl        ; source cursor
-                 ; survives
-  push bc        ; remaining source
-                 ; count
-  call QPAPPEND  ; actual target event
+  push hl        ; the cursor
+  push bc        ; and the count
+  call QPAPPEND  ; log the atom
   pop bc
-  pop hl         ; restore source cursor
-  inc hl
-  dec b          ; consumed exactly one
-  xor a          ; successful primary
+  pop hl
+  inc hl         ; one byte consumed
+  dec b
+  xor a          ; accepted
   ret
 
 QPSTILL:
-  xor a          ; deliberately no
-                 ; advance
+  xor a          ; nothing consumed
   ret
 
 QPBADPTR:
-  dec b          ; deliberately wrong HL
+  dec b          ; but HL stays
   xor a
   ret
 
 QPMORE:
-  inc b          ; invalid larger count
+  inc b          ; more than given
   xor a
   ret
 
 QPNOATOM:
-  ld a,2         ; unsupported primary
+  ld a,2         ; not a primary here
   ret
 
-; Record a reduction before reporting
-; injected division-lowering failure.
-; No source or parser state mutation.
+; The reduction callback. Log operator
+; A and return A = 0. In mode 4 a
+; divide fails with A = 4 once it is
+; logged, which the parser passes back.
 
 XPREDUCE:
-  call QPAPPEND  ; A remains operator
-  cp $AD         ; divide operation
+  call QPAPPEND  ; log the operator
+  cp $AD         ; a divide?
   jr nz,QPOK
   ld a,(QPMODE)
-  cp 4           ; fail after native
-                 ; event
+  cp 4           ; made to fail?
   jr nz,QPOK
-  ld a,4         ; callback fatal status
+  ld a,4         ; the callback error
   ret
 
 QPOK:
-  xor a          ; normal reduction
+  xor a          ; reduced
   ret
 
-; Append event A to owned trace. AF
-; survives; other main regs scratch.
-; Fixture source bounds limit512bytes.
+; Append event A to the trace at QPCUR.
+; A and the flags are kept, HL
+; changes. The 512-byte trace is more
+; than a 255-byte source can fill.
 
 QPAPPEND:
-  push af        ; callback
-                 ; operator/atom
-  ld hl,(QPCUR)
-  ld (hl),a      ; observed target event
+  push af        ; the event
+  ld hl,(QPCUR)  ; the trace's end
+  ld (hl),a
   inc hl
   ld (QPCUR),hl
-  pop af         ; original callback A
+  pop af         ; A as it came
   ret
 QPCOUNT:
-  DW 0
+  DW 0           ; sources left
 QPLENGTH:
-  DB 0
+  DB 0           ; the source length
 QPMODE:
-  DB 0
+  DB 0           ; the callback mode
 QPSTATUS:
-  DB 0
+  DB 0           ; the last status
 QPCUR:
-  DW 0
+  DW 0           ; the trace's end
+
+; Each buffer is followed by a guard
+; the host fills and checks. QPPAD
+; guards the stack.
+
 QPSOURCE:
   DS 256
 QPSGUARD:
@@ -169,6 +183,10 @@ QPPAD:
 QPSTACK:
   DS 768
 QPTOP:
+
+; Magic and the addresses the host
+; reads, at the end of the image.
+
   DB "EXPC"
   DW QPNEXT,QPCALL,QPRET,QPCOUNT
   DW QPLENGTH,QPMODE,QPSTATUS,QPCUR

@@ -1,102 +1,61 @@
-; Adapted from jhlagado/vea, GPLv3.
-; Pin1ad187c; see docs/f32-source.md.
-; Private core; no public Baza ABI.
+; Part of the private f32 core, not a
+; public interface.
 
-; Truncate f32 DEHL absolute magnitude.
-; Return unsigned32 DEHL; CF if >=2^32
-; with undefined DEHL on that failure.
-; AF/B change; no scratch writes.
-; Shared private helper, not BASIC INT.
+; Truncate the magnitude of the f32
+; DEHL toward zero to an unsigned 32-bit
+; DEHL, ignoring the sign. Anything
+; below 1 gives 0. CF set means 2^32 or
+; more, infinity or NaN, with DEHL
+; still the input. Otherwise CF is
+; clear. AF and B change. No scratch is
+; used. BASIC INT floors, so this is
+; not INT for negative values.
 
 FP_MAG:
-  ld a,e         ; Copy the byte holding
-                 ; the exponent's low
-                 ; bit.
-  rla            ; Move the exponent's
-                 ; low bit into CF.
-  ld a,d         ; Copy the sign and the
-                 ; exponent's high bits.
-  rla            ; Form the biased
-                 ; exponent in A,
-                 ; dropping the sign.
-  sub 127        ; Unbias the exponent,
-                 ; setting CF for a
-                 ; magnitude below 1.
-  jr c,L4400     ; Return zero for a
-                 ; magnitude below 1.
-  cp 32          ; Set CF when the
-                 ; magnitude is below
-                 ; 2^32.
-  ccf            ; Set CF instead when
-                 ; the magnitude is 2^32
-                 ; or more.
-  ret c          ; Report an overflow
-                 ; with CF set.
-  set 7,e        ; Restore the
-                 ; mantissa's hidden
-                 ; leading bit.
-  ld d,0         ; Clear the top byte of
-                 ; the integer.
-  sub 23         ; Find the shift that
-                 ; places the binary
-                 ; point, CF meaning
-                 ; right.
-  jr c,L4401     ; Shift right when the
-                 ; exponent is below 23.
-  ret z          ; Return the mantissa
-                 ; as it stands, CF
-                 ; clear, at exponent
-                 ; 23.
-  ld b,a         ; Count the left shifts
-                 ; in B.
+  ld a,e         ; exponent bit 0, at
+  rla            ; E bit 7, into CF
+  ld a,d         ; shifting the sign out
+  rla            ; A = biased exponent
+  sub 127        ; the unbiased exponent
+  jr c,L4400     ; below 1
+  cp 32          ; 2^32 or more is out
+  ccf            ; of range
+  ret c
+
+; The 24-bit mantissa with its hidden
+; bit is the value times 2^23. Shift it
+; left or right to the power of two.
+
+  set 7,e        ; the hidden bit
+  ld d,0         ; above the mantissa
+  sub 23         ; places left, or right
+  jr c,L4401     ; when negative
+  ret z          ; already in place
+  ld b,a
 
 L4402:
-  add hl,hl      ; Shift the low word
-                 ; left one bit.
-  rl e           ; Shift the carry into
-                 ; the third byte.
-  rl d           ; Shift the carry into
-                 ; the top byte, leaving
-                 ; CF clear.
-  djnz L4402     ; Repeat for every left
-                 ; shift.
-  ret            ; Return the integer
-                 ; with CF clear.
+  add hl,hl      ; at most 8 places, so
+  rl e           ; nothing passes bit 31
+  rl d           ; and CF ends clear
+  djnz L4402
+  ret
 
 L4401:
-  neg            ; Turn the shift into a
-                 ; positive right shift
-                 ; count.
-  ld b,a         ; Count the right
-                 ; shifts in B.
+  neg            ; places right
+  ld b,a
 
 L4403:
-  srl e          ; Shift the third byte
-                 ; right one bit.
-  rr h           ; Shift the carry into
-                 ; the second byte.
-  rr l           ; Shift the carry into
-                 ; the low byte,
-                 ; dropping a fraction
-                 ; bit.
-  djnz L4403     ; Repeat for every
-                 ; right shift.
-  or a           ; Clear CF, which held
-                 ; a dropped fraction
-                 ; bit.
-  ret            ; Return the truncated
-                 ; integer.
+  srl e          ; each place drops a
+  rr h           ; fraction bit
+  rr l
+  djnz L4403
+  or a           ; CF held a dropped bit
+  ret
 
 L4400:
-  xor a          ; Make A zero and clear
-                 ; CF.
-  ld d,a         ; Clear the top byte of
-                 ; the result.
-  ld e,a         ; Clear the third byte
-                 ; of the result.
-  ld h,a         ; Clear the second byte
-                 ; of the result.
-  ld l,a         ; Clear the low byte of
-                 ; the result.
-  ret            ; Return zero with CF
-                 ; clear.
+  xor a          ; 0, CF clear
+  ld d,a
+  ld e,a
+  ld h,a
+  ld l,a
+  ret            ; zero

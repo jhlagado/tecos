@@ -1,120 +1,131 @@
 ; Arrays. An element is an expression
-; primary: the parser pushes the array
-; when it meets name and bracket, counts
-; subscripts at commas and calls XPARRAY
-; at the closing bracket. An assignment
-; target and each DIM item are parsed
-; the same way, cut off after their
-; closing bracket, and the outermost
-; array then yields its element address
-; or its dimensions instead of a value.
+; primary: the parser stacks the array
+; when it meets a name and bracket,
+; counts subscripts at commas and calls
+; XPARRAY at the closing bracket. An
+; assignment target and each DIM item
+; are parsed the same way, cut off after
+; their closing bracket, and the
+; outermost array then yields its
+; element's address or its dimensions
+; instead of a value.
 
-; DIM name(subscripts)[,...] with HL
-; after DIM. A name without brackets is
-; an ordinary scalar, as in Microsoft
-; BASIC. Main registers change.
+; The arrays module in src/runtime does
+; the work. Each entry but AR_SUB takes
+; HL, the array's cell, DE, the first
+; subscript slot, B the subscript count
+; and C the element size: 4 for f32, 2
+; for an integer and 3 for a string
+; descriptor.
+
+; Compile DIM with HL after its token,
+; for each item in its list. A name
+; without brackets is an ordinary
+; scalar, as in Microsoft BASIC, and is
+; only bound. Jumps on to the next
+; statement. Main registers change.
 
 TRYDIM:
   rst $20
   ld (ARSTART),hl
-  call NAMEKS    ; a name or SYNTAX
-  ld b,a         ; its kind
+  call NAMEKS    ; A = the kind
+  ld b,a         ; kept for VCELL
   ld a,(hl)
   cp '('         ; an array?
   jr z,DIMARR
-  ld a,b         ; kind for VCELL
+  ld a,b         ; the kind
   call VCELL     ; a plain scalar
   jr DIMNEXT
 
 DIMARR:
   ld a,2         ; dimension mode
-  call ARPARSE   ; emits the DIM call
+  call ARPARSE   ; emits CALL AR_DIM
   push hl
-  call XPEMPTY   ; release the slots
+  call XPEMPTY   ; reset the slot top
   pop hl
 
 DIMNEXT:
   rst $20
-  cp ','         ; another array
+  cp ','         ; another item?
   jp nz,NEXTSTMT
   inc hl         ; past the comma
   jr TRYDIM
 
-; Assignment to an array element with
-; HL at its bracket and the name at
-; ARSTART. The address is kept on the
-; stack while the value is computed.
-; String elements wait for BZ7. Main
-; registers change.
+; Compile an assignment to an array
+; element, from TRYLET with HL at its
+; bracket, the name at ARSTART and its
+; kind in TARGTYPE. The element's
+; address is pushed at run time while
+; the value is computed. A missing = is
+; SYNTAX and a value of the other type
+; TYPE MISMATCH. A string element takes
+; a copy of the descriptor. Jumps on to
+; the next statement. Main registers
+; change.
 
 TRYARLET:
   ld a,1         ; address mode
   call ARPARSE   ; emits PUSH address
-  call EXPECT    ; tokenized equals
+  call EXPECT    ; the = token
   DB $B2
   call FXPRANY   ; value to slot 0
-  push hl        ; source cursor
+  push hl        ; the source cursor
   ld a,(XPRTYPE)
-  ld c,a         ; value type
+  ld c,a         ; 1 for a string
   ld a,(TARGTYPE)
   cp 2           ; string element?
   ld a,1
   jr z,ARLTYPE
-  xor a
+  xor a          ; a numeric element
 
 ARLTYPE:
   cp c           ; types agree?
   jp nz,TYPERR
   ld b,3         ; descriptor bytes
-  or a
+  or a           ; a string?
   jr nz,ARLCOPY
   ld a,(TARGTYPE)
-  or a           ; f32 element?
+  or a           ; an integer element?
   jr nz,ARLINT
   ld b,4         ; one f32 value
 
+; POP DE, the element, then LD HL,slot,
+; LD BC,size and LDIR copy the value.
+
 ARLCOPY:
-
-; Emit POP DE: element, LD HL,slot.
-
   rst $18
   DB 2,$D1,$21
-  rst $10
+  rst $10        ; the slot
   ld a,$01       ; LD BC,size
   rst $08
   ld a,b         ; its bytes
   rst $08
   xor a          ; high byte
   rst $08
-
-; Emit LDIR, LDIR second byte.
-
-  rst $18
+  rst $18        ; LDIR
   DB 2,$ED,$B0
   jr ARLDONE
 
 ; An integer element takes the floored
-; value, checked by F32I16 in place.
+; value. F32I16 writes it over the slot
+; or raises ILLEGAL QUANTITY.
 
 ARLINT:
   rst $28        ; LD HL,slot
-
-; Emit LD D,H, LD E,L.
-
-  rst $18
+  rst $18        ; LD D,H and LD E,L
   DB 2,$54,$5D
-  push de        ; slot
+  push de        ; the slot
   ld hl,(NOUTI16)
   ld de,I6_TOI
-  call CALLREL   ; relocated entry
+  call CALLREL   ; CALL F32I16
   ld a,$D1       ; POP DE: element
   rst $08
-  pop de         ; slot
+  pop de         ; the slot
   ld a,$2A       ; LD HL,(slot)
   rst $30
 
-; Emit EX DE,HL, LD (HL),E, INC HL, LD
-; (HL),D.
+; EX DE,HL, LD (HL),E, INC HL and LD
+; (HL),D store the integer.
 
   rst $18
   DB 4,$EB,$73,$23,$72
@@ -122,15 +133,18 @@ ARLINT:
 ARLDONE:
   jp XPEMPNX     ; next statement
 
-; Parse the array at ARSTART, with HL at
-; its bracket, in mode A. The source is
-; cut after the matching bracket so the
-; parser sees the array alone, and put
-; back for every status the parser
-; returns. An error that ends
-; compilation inside the parser leaves
-; it cut; nothing reads the line again.
-; Return HL after it. Main registers
+; Parse the array named at ARSTART, with
+; HL at its bracket, in mode A: 1 to
+; push the element's address, 2 to DIM
+; it. The source is cut after the
+; matching bracket, so the parser sees
+; the array alone, and put back whatever
+; status the parser returns. An error
+; raised inside the parser leaves it
+; cut, but compilation has ended, so
+; nothing reads the line again. A line
+; that ends first is SYNTAX. Return HL
+; after the bracket. Main registers
 ; change.
 
 ARPARSE:
@@ -139,56 +153,63 @@ ARPARSE:
 
 ARSCAN:
   ld a,(hl)      ; next source byte
-  or a           ; line ends first
+  or a           ; the line's end?
   jp z,SYNERR
   cp 34          ; a quoted string
   jr z,ARQUOTE
   inc hl
-  cp '('         ; deeper
+  cp '('         ; one deeper
   jr nz,ARSCLOSE
   inc b
   jr ARSCAN
 
 ARSCLOSE:
-  cp ')'         ; shallower
+  cp ')'         ; one shallower
   jr nz,ARSCAN
   djnz ARSCAN    ; until balanced
   ld (ARCUT),hl
-  ld a,(hl)      ; byte after it
+  ld a,(hl)      ; the byte after it
   ld (ARCUTB),a
   ld (hl),0      ; cut the source
   ld hl,(ARSTART)
   ld (XPSOURCE),hl
   call XPRUN     ; the array alone
-  push af        ; parser status
+  push af        ; the parser status
   ld hl,(ARCUT)
   ld a,(ARCUTB)
   ld (hl),a      ; restore the source
-  xor a          ; back to values
+  xor a          ; back to value mode
   ld (XPAMODE),a
   pop af
   call XPSTAT    ; its errors
   ld hl,(ARCUT)
   ret
 
+; A bracket inside a string literal
+; does not count.
+
 ARQUOTE:
   inc hl         ; past the quote
 
 ARQSKIP:
   ld a,(hl)      ; next quoted byte
-  or a           ; unclosed at line end
+  or a           ; open at the line end?
   jp z,SYNERR
   inc hl
-  cp 34          ; closing quote
+  cp 34          ; the closing quote?
   jr nz,ARQSKIP
   jr ARSCAN
 
 ; Parser callback at each subscript's
-; end: the top value must be a number
-; and is floored to a word in its slot
+; end, at a comma or the closing
+; bracket. The top value must be a
+; number, or it is TYPE MISMATCH. The
+; code floors it to a word in its slot
 ; before the next subscript is
-; evaluated, as Microsoft BASIC does.
-; Return status A as XPREDUCE does.
+; evaluated, as Microsoft BASIC does,
+; and a negative value or one over 32767
+; is ILLEGAL QUANTITY. Return status A
+; as XPREDUCE does.
 
 XPSUBCV:
   call XSAVE     ; callback ABI
@@ -198,32 +219,40 @@ XPSUBCV:
   call XPTYGET
   or a           ; a number?
   jp nz,TYPERR
-  ld a,1         ; arrays and transfer
+
+; The arrays module raises errors
+; through transfer and keeps its blocks
+; above the control arena.
+
+  ld a,1
   ld (MODARR),a
   ld (MODCTRL),a
-  ld (MODGO),a
+  ld (MODGO),a   ; errors use transfer
   call SELCV     ; the conversions
   pop af
-  call XPSLOT    ; DE = its payload
+  call XPSLOT    ; DE = its value
   rst $28        ; LD HL,slot
   ld hl,(NOUTARR)
   ld de,AR_SBS
-  call CALLREL   ; relocated entry
+  call CALLREL   ; CALL AR_SUB
   jp XPCBOK      ; success
 
 ; Parser callback at an array's closing
 ; bracket: XPARN subscripts are the top
-; values, XPARCEL the cell and XPARKND
-; the kind. Return status A as XPREDUCE
-; does. The outermost array in address
-; or dimension mode emits that call;
-; any other loads the element.
+; values, XPARCEL is the array's cell
+; and XPARKND its kind. A string
+; subscript is TYPE MISMATCH. The
+; outermost array takes XPAMODE, and an
+; array inside any other bracket or
+; operator gives a value. In value mode
+; the element replaces the subscripts.
+; Return status A as XPREDUCE does.
 
 XPARRAY:
   call XSAVE     ; callback ABI
   ld hl,(XPCOUNT)
-  ld a,h
-  or l           ; anything still open?
+  ld a,h         ; operators still
+  or l           ; pending?
   ld a,0         ; then a value
   jr nz,XPARMODE
   ld a,(XPAMODE)
@@ -251,12 +280,16 @@ XPARTY:
   ld b,a
   ld a,(XPDEPTH)
   sub b          ; first subscript
-  call XPSLOTV   ; its slot
+  call XPSLOTV   ; its slot, the result
   ld de,(XPARCEL)
   rst $28        ; LD HL,cell
   ld de,(XPVALADR)
   call LDDEW     ; LD DE,first slot
-  ld a,$01       ; LD BC,count:size
+
+; LD BC with B the count and C the
+; element's size.
+
+  ld a,$01
   rst $08
   ld a,(XPARKND)
   ld c,4         ; f32 elements
@@ -288,12 +321,12 @@ XPARCALL:
   add hl,de      ; relocated entry
   ex de,hl
   rst $10
-  ld a,(XPAEM)   ; lowering mode
+  ld a,(XPAEM)   ; the mode
   or a           ; value mode?
   jr nz,XPARNOV
   ld a,(XPARKND)
   cp 2           ; string elements?
-  ld a,1
+  ld a,1         ; tag a string
   jr z,XPARPUB
   xor a          ; numeric elements
 
@@ -301,10 +334,13 @@ XPARPUB:
   call XPPUBT    ; publish the value
   jr XPAROK
 
+; AR_ADR returns the element in HL,
+; which TRYARLET's code pops into DE.
+
 XPARNOV:
   dec a          ; address mode?
   jr nz,XPAROK
-  ld a,$E5       ; PUSH HL: address
+  ld a,$E5       ; PUSH HL
   rst $08
 
 XPAROK:

@@ -1,163 +1,170 @@
-; Compiler-private streaming ABS16
-; binding for selected native modules.
-; This is not a COM relocation loader.
+; The streaming binder: copy a module's
+; bytes to the output through NM_BYTE,
+; adding a delta to each absolute word
+; its fixup table names. The compiler
+; binds the library modules and the
+; resident wide helpers with it. It is
+; not a COM relocation loader.
 
-; HL=native bytes, BC=length.
-; IX=packed fixups, zero terminator.
-; Bits7..6 class, bits5..0 offset gap
-; from preceding word (initially zero).
-; Byte40h escapes to offset u16,class.
-; IY=owned little-endian delta words.
-; Records sorted/disjoint, words fit
-; source, classes index owned deltas.
-; Spans exclude binder/live stack/state,
-; nonwrap below ceiling. Nonreentrant.
-; NM_BYTE consumes A, keeps BC/DE/HL/
-; ix/iy/alts, writes owned stream only.
-; Keep ix/iy/alts; main regs scratch.
+; NM_BYTE belongs to the program that
+; includes this file: it takes the byte
+; in A and keeps BC, DE, HL, IX, IY and
+; the alternates. AF may change.
+
+; Copy BC bytes from HL through NM_BYTE.
+; IX is the fixup table. A record is one
+; byte, the class in bits 7-6 and in
+; bits 5-0 the gap from the previous
+; fixup's offset (from 0 for the first),
+; or 40h then the offset as a word and
+; the class as a byte. Zero ends it. A
+; fixup word is emitted plus the delta
+; word of its class from the table at
+; IY. Records ascend and each word lies
+; inside the span. No span may overlap
+; the binder, its state or the stack.
+; Not reentrant. IX and IY survive.
+; Main registers change.
 
 NMSTREAM:
-  push ix        ; save metadata base
-  push iy        ; preserve delta base
+  push ix        ; the table's start
+  push iy        ; the deltas' start
   ld a,b
-  or c           ; empty span reads no
-                 ; source or metadata
+  or c           ; empty: read nothing
   jr z,NMSDONE
-  xor a          ; previous fixup offset
+  xor a          ; offsets count from 0
   ld (NMNEXT),a
   ld (NMNEXT+1),a
-  ld de,0        ; next source offset
-  call NMFREAD   ; decode first record
+  ld de,0        ; DE = source offset
+  call NMFREAD   ; the first fixup
 
 NMSLOOP:
   ld a,b
-  or c           ; no reads for length0
+  or c           ; all copied?
   jr z,NMSDONE
-  ld a,(NMNEXT)  ; next fixup low offset
+  ld a,(NMNEXT)  ; a fixup here?
   cp e
   jr nz,NMSBYTE
 
-; high offset or FFFF sentinel
+; After the last fixup NMNEXT is FFFFh,
+; which no offset matches.
 
   ld a,(NMNEXT+1)
   cp d
   jr nz,NMSBYTE
-  push bc        ; remaining byte count
-  push de        ; current source offset
-  ld c,(hl)      ; original address low
+  push bc        ; bytes left
+  push de        ; the source offset
+  ld c,(hl)      ; the word as built
   inc hl
-  ld b,(hl)      ; original address high
+  ld b,(hl)      ; BC = that word
   inc hl
-  push hl        ; past word source
-  ld a,(NMKIND)  ; validated class index
-  add a,a        ; delta word offset
+  push hl        ; past it
+  ld a,(NMKIND)  ; its class
+  add a,a        ; two bytes a delta
   ld e,a
   ld d,0
-  push iy        ; owned delta directory
+  push iy        ; the delta table
   pop hl
-  add hl,de
-  ld e,(hl)      ; signed modular delta
+  add hl,de      ; the class's delta
+  ld e,(hl)
   inc hl
-  ld d,(hl)
-  ld h,b         ; source address
-  ld l,c
-  add hl,de      ; target address
-                 ; layout checked range
+  ld d,(hl)      ; DE = the delta
+  ld h,b
+  ld l,c         ; HL = the word
+  add hl,de      ; its bound address
   ld a,l
-  call NM_BYTE   ; low byte
+  call NM_BYTE   ; low byte first
   ld a,h
-  call NM_BYTE   ; high byte
-  pop hl         ; resume source
+  call NM_BYTE   ; then the high byte
+  pop hl         ; the source again
   pop de
-  inc de         ; fixed word length2
+  inc de         ; two bytes on
   inc de
-  pop bc         ; remaining bytes
+  pop bc
+  dec bc         ; two fewer left
   dec bc
-  dec bc
-  call NMFREAD   ; next packed fixup
+  call NMFREAD   ; the next fixup
   jr NMSLOOP
 
 NMSBYTE:
-  ld a,(hl)      ; immutable instruction
-                 ; or constant byte
-  call NM_BYTE   ; append one byte
+  ld a,(hl)      ; a plain byte
+  call NM_BYTE
   inc hl
-  inc de
+  inc de         ; one byte on
   dec bc
   jr NMSLOOP
 
 NMSDONE:
-  pop iy         ; restore caller bases
+  pop iy         ; the caller's IY, IX
   pop ix
   ret
 
-; Decode next owned packed record.
-; Source offset/class become private
-; NMNEXT/NMKIND. Zero means no fixups.
-; Preserve main BC/DE/HL/iy/alts;
-; ix advances, AF scratch. Stack4.
+; Decode the fixup record at IX: its
+; offset into NMNEXT and its class into
+; NMKIND, with IX moved past it. The
+; table's end sets NMNEXT to FFFFh. BC,
+; DE, HL, IY and the alternates survive.
+; AF changes.
 
 NMFREAD:
-  push bc        ; keep stream counters
-  push hl        ; keep source cursor
-  ld a,(ix+0)    ; packed class and gap
+  push bc        ; the stream's count
+  push hl        ; and source cursor
+  ld a,(ix+0)    ; the record's byte
   inc ix
-  or a
+  or a           ; the table's end?
   jr z,NMFEND
-  ld c,a         ; retain packed class
-  and 63         ; positive gap1..63
-  jr z,NMFABS    ; trusted40h escape
+  ld c,a
+  and 63         ; the gap
+  jr z,NMFABS    ; none: an escape
   ld b,a
   ld a,c
-  rlca           ; high two class bits
+  rlca           ; bits 7-6 to 1-0
   rlca
   and 3
-  ld (NMKIND),a
-  ld c,b         ; unsigned gap word
-  ld b,0
+  ld (NMKIND),a  ; the class
+  ld c,b
+  ld b,0         ; BC = the gap
   ld hl,(NMNEXT)
-  add hl,bc      ; absolute next offset
+  add hl,bc      ; from the last offset
   ld (NMNEXT),hl
   jr NMFRET
 
 NMFABS:
-  ld l,(ix+0)    ; explicit offset low
-  ld h,(ix+1)    ; explicit offset high
+  ld l,(ix+0)    ; the offset word
+  ld h,(ix+1)
   ld (NMNEXT),hl
-  ld a,(ix+2)    ; explicit class index
+  ld a,(ix+2)    ; the class byte
   ld (NMKIND),a
-  inc ix         ; three escape bytes
+  inc ix         ; past the three bytes
   inc ix
   inc ix
   jr NMFRET
 
 NMFEND:
-  ld hl,$FFFF    ; past every admitted
-                 ; input word
+  ld hl,$FFFF    ; past every offset
   ld (NMNEXT),hl
 
 NMFRET:
-  pop hl
+  pop hl         ; the cursor
   pop bc
   ret
 
-; Emit BC canonical zero-state bytes.
-; No resident work or scratch is read.
-; NM_BYTE has the same owned-stream and
-; register contract as NMSTREAM.
-; AF/BC scratch; other regs preserved.
+; Emit BC zero bytes through NM_BYTE. A
+; work area starts zeroed in the output,
+; so nothing of the compiler's own work
+; is copied. AF and BC change.
 
 NMZERO:
   ld a,b
-  or c           ; zero count is empty
+  or c           ; none left?
   ret z
   xor a          ; no resident work
-  call NM_BYTE   ; append one byte
+  call NM_BYTE   ; a zero byte
   dec bc
   jr NMZERO
 NMBEND:
 NMNEXT:
-  DW 0
+  DW 0           ; next fixup's offset
 NMKIND:
-  DB 0
+  DB 0           ; and its class
 NMVEND:

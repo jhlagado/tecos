@@ -1,67 +1,71 @@
-; Finite-f32 unary operations. Shared
-; F32LOAD validates and canonicalizes
-; before any destination write.
+; The unary entry: negation, ABS and
+; SGN, done in place on an f32 in
+; memory. The value is loaded and
+; checked before anything is written.
 
-; A=0negate,1absolute,2sign. HL=owned
-; readable/writable four-byte value.
-; Span excludes code/live CPU stack,
-; stays below ceiling and never wraps.
-; Preserve ix/iy and alternate regs;
-; main registers/flags scratch. No
-; allocation, static data or core work.
-; TRAP_IQ is fatal and nonreturning.
+; Apply operation A to the f32 at HL in
+; place: 0 negates, 1 gives ABS and 2
+; gives SGN, 1, 0 or -1. Zero stays +0
+; under all three. An A above 2 or an
+; exponent 255 value jumps to TRAP_IQ,
+; which does not return, before
+; anything is written. The four bytes
+; must not wrap, and must be clear of
+; code and the live stack. IX, IY and
+; the alternates are kept. Other
+; registers and flags change.
 
 F32UNA:
-  cp 3           ; internal operation id
+  cp 3           ; an operation 0..2?
   jp nc,TRAP_IQ
-  push hl        ; atomic destination
-  push af        ; selected operation
-  call F32LOAD   ; complete checked load
-  pop af         ; recover operation id
-  or a           ; operation0 negates
+  push hl        ; the destination
+  push af        ; the operation
+  call F32LOAD   ; DEHL, checked
+  pop af
+  or a           ; 0 negates
   jr z,FUNEG
-  dec a          ; operation1 absolute
+  dec a          ; 1 is ABS
   jr z,FUABS
-  ld a,d         ; canonical zero test
+  ld a,d         ; SGN: 0 gives 0
   or e
-  or h           ; include low high byte
-  or l           ; include low byte
+  or h
+  or l
   jr z,FUSTORE
-  ld b,d         ; retain original sign
-  ld de,$3F80    ; positive one
+  ld b,d         ; the sign
+  ld de,$3F80    ; +1
   ld hl,0
   bit 7,b
   jr z,FUSTORE
-  set 7,d        ; negative one
+  set 7,d        ; -1
   jr FUSTORE
 
 FUNEG:
-  ld a,d         ; canonical zero stays
-  or e           ; positive zero
-  or h           ; include low high byte
-  or l           ; include low byte
+  ld a,d         ; 0 stays +0
+  or e
+  or h
+  or l
   jr z,FUSTORE
-  ld a,d         ; retain finite sign
-  xor $80        ; exact finite negation
-  ld d,a         ; changed sign only
+  ld a,d         ; else flip the
+  xor $80        ; sign bit
+  ld d,a
   jr FUSTORE
 
 FUABS:
-  res 7,d        ; exact magnitude
+  res 7,d        ; clear the sign
 
 FUSTORE:
-  pop bc         ; all checks completed
+  pop bc         ; the destination
   ld a,l
-  ld (bc),a      ; low value byte
-  inc bc         ; next output byte
-  ld a,h         ; low high byte
-  ld (bc),a
-  inc bc         ; next output byte
-  ld a,e         ; high low byte
-  ld (bc),a
-  inc bc         ; next output byte
-  ld a,d         ; retain finite sign
-  ld (bc),a      ; sign/exponent byte
+  ld (bc),a      ; byte 0, the lowest
+  inc bc
+  ld a,h
+  ld (bc),a      ; byte 1
+  inc bc
+  ld a,e
+  ld (bc),a      ; byte 2
+  inc bc
+  ld a,d
+  ld (bc),a      ; sign and exponent
   ret
 
 UNAEND:

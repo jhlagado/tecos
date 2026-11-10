@@ -1,14 +1,30 @@
-; Maths functions: SQR, RND, LOG, EXP,
-; COS, SIN, TAN, ATN and ^, on the f32
-; operations of the binary adapter and
-; the floor (BZ-32). Most sequences run
-; as scripts of 3-byte steps: an
-; operation, a destination and a source,
-; each a 4-byte cell of MVBASE. The
-; imports are the console context, the
-; transfer module's error raise, the
-; binary adapter, the floor and the
-; 16-bit conversions.
+; The maths functions: SQR, RND, LOG,
+; EXP, COS, SIN, TAN, ATN and ^. They
+; are built on the f32 operations of the
+; binary adapter and the floor, and the
+; accuracy each keeps is BZ-32's. This
+; file and mathfn2.asm assemble as one
+; module. The imports are the console
+; context, the transfer module's error
+; raise, the binary adapter, the floor
+; and the 16-bit conversions.
+
+; The work is done in 4-byte f32 cells
+; from MVBASE: eight work cells, then
+; the constants. The argument goes into
+; VX and the result comes out of VR.
+; Most sequences are scripts of 3-byte
+; steps, the operation, the destination
+; cell and the source cell, which MFRUN
+; runs until an FFh byte.
+
+; Every routine here may change the main
+; registers. The adapters keep IX, IY
+; and the alternates, and so does this
+; code. The cells are static, so a call
+; must finish before another starts. An
+; error goes through GORAIS, which never
+; returns.
 
 ; Cell numbers in the scripts.
 
@@ -42,7 +58,8 @@ KP3       EQU   26
 KPI4M     EQU   27
 K64       EQU   28
 
-; Script operations.
+; Script operations: the first four are
+; F32BIN's own numbers.
 
 OADD      EQU   0
 OSUB      EQU   1
@@ -51,18 +68,17 @@ ODIV      EQU   3
 OMOV      EQU   4
 OFLR      EQU   5
 
-; Function A of the slot at HL: 0 SQR,
+; Function A of the f32 at HL: 0 SQR,
 ; 1 RND, 2 LOG, 3 EXP, 4 COS, 5 SIN,
-; 6 TAN, 7 ATN, in token order. The slot
-; becomes the result. Main registers
-; change.
+; 6 TAN, 7 ATN, in token order. The
+; result replaces the argument.
 
 MF_FN:
   ld (MFDST),hl  ; result slot
   push af        ; the function
   ld de,MVBASE   ; the argument is VX
   ld bc,4
-  ldir           ; argument to VX
+  ldir
   pop af
   ld hl,MFTAB    ; the routines
   add a,a        ; two bytes each
@@ -75,52 +91,55 @@ MF_FN:
   ex de,hl       ; HL = the routine
   call MFJP      ; run it
 
-; Copy VR to the destination.
+; Copy VR to the slot at MFDST, where
+; MF_FN and MF_POW finish.
 
 MFOUT:
   ld hl,MVBASE+4*VR
   ld de,(MFDST)  ; the slot
   ld bc,4        ; one f32 value
   ldir
-  ret            ; result written
+  ret
 
 MFJP:
   jp (hl)        ; enter the routine
 
-; x^y with HL the slot of x, which
-; becomes the result, and DE that of y.
-; Main registers change.
+; x^y with HL at the f32 x, which the
+; result replaces, and DE at y.
 
 MF_POW:
   ld (MFDST),hl  ; result slot
   push de
   ld de,MVBASE   ; x is VX
   ld bc,4
-  ldir           ; base to VX
+  ldir
   pop hl
   ld de,MVBASE+4*VY
   ld bc,4        ; y is VY
-  ldir           ; exponent to VY
-  call FPOW      ; the power
+  ldir
+  call FPOW      ; VR = x^y
   jr MFOUT
 
-; Run the script at HL. Main registers
-; change.
+; Run the script at HL. Each step is
+; destination = destination op source,
+; through F32BIN, or a copy, or a floor
+; of the destination in place, whose
+; source byte is unused.
 
 MFRUN:
   ld a,(hl)      ; the operation
   cp $FF         ; the end?
-  ret z          ; script done
-  inc hl         ; its cells
+  ret z
+  inc hl
   ld c,(hl)      ; destination cell
   inc hl
   ld b,(hl)      ; source cell
   inc hl
-  push hl        ; the script
+  push hl        ; the next step
   push af        ; keep the op
   ld a,b
   call MVADDR    ; HL = the source
-  push hl        ; source address
+  push hl
   ld a,c
   call MVADDR    ; HL = destination
   pop de         ; DE = the source
@@ -129,21 +148,21 @@ MFRUN:
   jr z,MFRMOV
   cp OFLR        ; a floor?
   jr z,MFRFLR
-  call F32BIN    ; A = the operation
-  jr MFRNXT      ; next step
+  call F32BIN    ; HL = HL op DE
+  jr MFRNXT
 
 MFRMOV:
   ex de,hl       ; from source
   ld bc,4        ; to destination
   ldir
-  jr MFRNXT      ; next step
+  jr MFRNXT
 
 MFRFLR:
   call F32FLO    ; in place
 
 MFRNXT:
-  pop hl         ; next step
-  jr MFRUN       ; continue
+  pop hl         ; the next step
+  jr MFRUN
 
 ; HL = the address of cell A. DE
 ; changes.
@@ -155,34 +174,38 @@ MVADDR:
   add hl,hl      ; four bytes a cell
   ld de,MVBASE   ; first cell
   add hl,de      ; its address
-  ret            ; HL = the cell
+  ret
 
 ; Classify cell A: return A = 0 for
-; zero, 1 positive, FFh negative. HL,
-; BC and DE change.
+; zero, 1 positive, FFh negative, with
+; the flags of an OR. A zero exponent
+; is zero, as the profile flushes
+; subnormals. HL, BC and DE change.
 
 MFTST:
   call MVADDR
+  inc hl
   inc hl         ; byte 2
-  inc hl         ; exponent low bit
   ld a,(hl)
   and $80        ; exponent bit 0
   ld b,a
   inc hl         ; byte 3
   ld a,(hl)      ; sign and exponent
   ld c,a
-  and $7F        ; exponent bits
+  and $7F        ; exponent bits 7-1
   or b           ; zero exponent?
   ret z          ; A = 0
   ld a,c
   rlca           ; sign to carry
   sbc a,a        ; FFh if negative
   or 1           ; else 1
-  ret            ; classified
+  ret
 
-; MR = the polynomial at HL, highest
-; coefficient first after its count,
-; in cell A. Main registers change.
+; VR = the polynomial at HL in cell A,
+; by Horner's rule. The table is a
+; count, then the f32 coefficients,
+; highest power first. The count must
+; be at least 2.
 
 MFPOLY:
   ld (MFPX),a    ; x cell
@@ -190,7 +213,7 @@ MFPOLY:
   inc hl         ; coefficients
   ld de,MVBASE+4*VR
   push bc
-  ld bc,4        ; MR = the first
+  ld bc,4        ; VR = the first
   ldir
   pop bc         ; count back
   dec b          ; the rest
@@ -203,25 +226,27 @@ MFPLOOP:
   ex de,hl       ; DE = x
   ld hl,MVBASE+4*VR
   ld a,OMUL      ; multiply
-  call F32BIN    ; MR = MR * x
+  call F32BIN    ; VR = VR * x
   pop de         ; the coefficient
   push de
   ld hl,MVBASE+4*VR
   ld a,OADD      ; add
-  call F32BIN    ; MR = MR + c
+  call F32BIN    ; VR = VR + c
   pop hl
   ld de,4        ; one coefficient
   add hl,de      ; the next
   pop bc
   djnz MFPLOOP   ; next term
-  ret            ; VR done
+  ret
 
 ; SQR, correctly rounded: the exact
-; integer square root of the mantissa,
-; scaled so it has 24 bits, rounded on
-; its remainder. A negative argument is
-; ILLEGAL QUANTITY. Main registers
-; change.
+; integer square root of the mantissa
+; shifted 24 bits up, a 24-bit root,
+; rounded on its remainder. An odd
+; exponent's mantissa is halved first,
+; so the exponent halves exactly. A
+; negative argument is ILLEGAL
+; QUANTITY and zero gives zero.
 
 FSQR:
   ld a,VX        ; the argument
@@ -229,14 +254,17 @@ FSQR:
   or a           ; zero?
   jp z,MFZERO    ; zero stays zero
   inc a          ; negative?
-  jp z,MFIQ      ; negative fails
+  jp z,MFIQ
   ld hl,MQ       ; mantissa << 24
   xor a
-  ld b,13        ; MQ, MROOT, MREM
+
+; MQ, MROOT and MREM lie together.
+
+  ld b,13
 
 MSQZ:
   ld (hl),a      ; all clear
-  inc hl         ; next byte
+  inc hl
   djnz MSQZ
   ld hl,MVBASE   ; VX
   ld a,(hl)      ; byte 0
@@ -255,21 +283,28 @@ MSQZ:
   rla            ; A = exponent e
   ld l,a
   ld h,0         ; e as a word
+
+; The result's biased exponent is
+; (e+127)/2, rounded down.
+
   ld de,127
   add hl,de      ; e + 127
-  srl h          ; halve it
-  rr l           ; halved: the result's
-  ld (MSQEX),hl  ; exponent
+  srl h
+  rr l           ; halved
+  ld (MSQEX),hl
   rra            ; e odd?
   jr nc,MSQEVN
   ld hl,MQ+5     ; then halve MQ
   ld b,6         ; six bytes
-  or a           ; no carry in
+  or a           ; a 0 comes in
 
 MSQSR:
   rr (hl)        ; shift right
   dec hl
   djnz MSQSR     ; whole buffer
+
+; One root bit a pass, from two bits of
+; MQ: the digit-by-digit square root.
 
 MSQEVN:
   ld b,24        ; result bits
@@ -314,7 +349,8 @@ MSQRL:
   djnz MSQBIT    ; next bit
 
 ; Round up when the remainder exceeds
-; the root.
+; the root: then the exact root is past
+; the halfway point.
 
   ld hl,MROOT
   ld de,MT
@@ -350,24 +386,25 @@ MSQPACK:
   inc de
   ld a,(hl)      ; root byte 1
   ld (de),a
-  inc hl         ; root byte 2
-  inc de
+  inc hl
+  inc de         ; result byte 2
   ld a,(MSQEX)   ; exponent
   ld c,a
   ld a,(hl)      ; root byte 2
-  and $7F        ; hidden bit goes
+  and $7F        ; drop the hidden bit
   rr c           ; exponent bit 0
   jr nc,MSQP2
-  or $80         ; exponent bit 0
+  or $80         ; goes to bit 7
 
 MSQP2:
   ld (de),a
   inc de         ; result byte 3
   ld a,c         ; exponent bits 7-1
-  ld (de),a
-  ret            ; packed
+  ld (de),a      ; and sign 0
+  ret
 
-; Shift MQ left one bit into MREM.
+; Shift MQ left one bit, its top bit
+; into the bottom of MREM.
 
 MSQIN:
   ld hl,MQ
@@ -385,7 +422,7 @@ MSQL2:
   rl (hl)
   inc hl
   djnz MSQL2     ; next byte
-  ret            ; two bits moved
+  ret
 
 ; MT = MT * 2.
 
@@ -398,10 +435,11 @@ MTSL1:
   rl (hl)
   inc hl         ; next byte
   djnz MTSL1
-  ret            ; doubled
+  ret
 
 ; (HL) = (HL) - (DE) - carry, 4 bytes.
-; Carry out is the borrow.
+; Carry out is the borrow. A, BC, DE
+; and HL change.
 
 MSUB4:
   ld b,4         ; four bytes
@@ -417,7 +455,8 @@ MSUB1:
   djnz MSUB1
   ret            ; carry = borrow
 
-; (HL) = (HL) + (DE), 4 bytes.
+; (HL) = (HL) + (DE), 4 bytes. A, BC,
+; DE and HL change.
 
 MADD4:
   ld b,4         ; four bytes
@@ -432,17 +471,18 @@ MADD1:
   inc hl         ; next byte
   inc de
   djnz MADD1
-  ret            ; summed
+  ret
 
 ; RND (BZ-14, BZ-31): xorshift32 on the
 ; state at context word 24. A negative
-; argument seeds from its bits, zero
-; mixes in the R register, a positive
-; one just advances. The value is the
-; top 24 state bits over 2^24; above 1
-; the result is a whole number from 1
-; to INT(argument), as in Level II.
-; Main registers change.
+; argument seeds from its magnitude's
+; bits, zero mixes in the R register
+; and a positive one just advances. A
+; zero state becomes 1. The value is
+; the top 24 state bits over 2^24.
+; Above 1 the result is a whole number
+; from 1 to INT(argument), as in Level
+; II.
 
 FRND:
   ld a,VX        ; the argument
@@ -466,7 +506,11 @@ MRNDS:
   inc hl
   inc de
   djnz MRNDS
-  pop af         ; x stays negative
+
+; x goes back to negative, so the test
+; for above 1 fails.
+
+  pop af
   ld (MVBASE+3),a
   jr MRNDNZ      ; check for zero
 
@@ -474,7 +518,7 @@ MRNDR:
   ld a,r         ; refresh counter
   ld hl,RT_CTX+27
   xor (hl)       ; into bits 24-31
-  ld (hl),a      ; mixed in
+  ld (hl),a
 
 MRNDNZ:
   ld hl,(RT_CTX+24)
@@ -489,19 +533,20 @@ MRNDNZ:
 
 MRNDGO:
   ld b,13        ; s ^= s << 13
-  call MRSHL     ; first shift
+  call MRSHL
   ld b,17        ; s ^= s >> 17
-  call MRSHR     ; second shift
+  call MRSHR
   ld b,5         ; s ^= s << 5
-  call MRSHL     ; third shift
+  call MRSHL
 
-; The value: state bits 31-8 over 2^24.
+; The value: state bits 31-8 over 2^24,
+; normalised. It is exact.
 
   ld hl,(RT_CTX+25)
   ld a,(RT_CTX+27)
   ld c,a         ; C:HL = 24 bits
   ld b,126       ; exponent if bit 23
-  ld a,c         ; the 24 bits
+  ld a,c
   or h
   or l           ; all zero?
   jr z,MRZERO
@@ -521,10 +566,10 @@ MRZERO:
 MRPACK:
   ld (MVBASE+4*VR),hl
   ld a,c         ; byte 2
-  and $7F        ; hidden bit goes
+  and $7F        ; drop the hidden bit
   srl b          ; exponent bit 0
   jr nc,MRP2
-  or $80         ; exponent bit 0
+  or $80         ; goes to bit 7
 
 MRP2:
   ld (MVBASE+4*VR+2),a
@@ -535,14 +580,15 @@ MRP2:
 
   ld hl,MRBIG
   call MFRUN     ; VB = x - 1
-  ld a,VB        ; x - 1
+  ld a,VB
   call MFTST
   dec a          ; positive?
   ret nz         ; not above 1
   ld hl,MRINT
   jp MFRUN       ; whole result
 
-; s ^= s << B, or s >> B for MRSHR.
+; s ^= s << B, or s >> B for MRSHR. A,
+; B, DE and HL change.
 
 MRSHL:
   call MRCOPY    ; MT = s
@@ -587,14 +633,14 @@ MRX1:
   inc hl
   inc de         ; next byte
   djnz MRX1
-  ret            ; state done
+  ret
 
 MRCOPY:
   push bc        ; shift count
   ld hl,RT_CTX+24
   ld de,MT
   ld bc,4        ; the state
-  ldir           ; copied
+  ldir
   pop bc
   ret
 
@@ -608,22 +654,25 @@ MRINT:    DB    OMOV,VA,VX
           DB    OADD,VR,KONE
           DB    $FF
 
-; EXP: n = INT(x*log2(e)+1/2) and
-; r = x - n*ln2 in two parts, the first
-; exact; e^r by its series, then scaled
-; by 2^n. Too large is OVERFLOW; too
-; small is 0. Main registers change.
+; EXP: n = INT(x*log2(e)+1/2) and r = x
+; - n*ln2, with ln2 in two parts and
+; the first product exact. e^r is a
+; degree-7 series, then n is added to
+; its exponent. Above ln of the largest
+; f32, or a result exponent of 255, is
+; OVERFLOW. Far below, or a result
+; exponent of 0, is 0.
 
 FEXP:
   ld hl,MEXPCK   ; overflow test
   call MFRUN     ; VB = x - MAXEXP
-  ld a,VB        ; x - MAXEXP
+  ld a,VB
   call MFTST
   dec a          ; above it?
   jp z,MFOVF
   ld hl,MEXPLO
   call MFRUN     ; VB = x - MINEXP
-  ld a,VB        ; x - MINEXP
+  ld a,VB
   call MFTST
   inc a          ; below it?
   jp z,MFZERO
@@ -637,6 +686,7 @@ FEXP:
   call MFPOLY    ; VR = e^r
 
 ; Scale VR by 2^n through its exponent.
+; e^r is positive, so the sign stays 0.
 
   ld hl,MVBASE+4*VR+2
   ld a,(hl)      ; byte 2
@@ -648,23 +698,26 @@ FEXP:
   ld d,0         ; exponent word
   ld hl,(MN)
   add hl,de      ; plus n
+
+; A biased exponent must be 1 to 254.
+
   ld a,h         ; high byte
-  or a           ; out of 1 to 254?
-  jp m,MFZERO    ; underflow
-  jp nz,MFOVF
+  or a
+  jp m,MFZERO    ; below 0: underflow
+  jp nz,MFOVF    ; 256 or more
   ld a,l         ; low byte
   or a
   jp z,MFZERO    ; underflow
   inc a          ; 255?
   jp z,MFOVF
-  dec a          ; restore it
+  dec a          ; the exponent again
   ld hl,MVBASE+4*VR+2
   srl a          ; exponent bit 0
   ld (MVBASE+4*VR+3),a
-  res 7,(hl)     ; bit 0 clear
+  res 7,(hl)     ; goes to byte 2
   ret nc
-  set 7,(hl)     ; bit 0 goes back
-  ret            ; scaled
+  set 7,(hl)
+  ret
 
 MEXPCK:   DB    OMOV,VB,VX
           DB    OSUB,VB,KMAXEXP
@@ -686,11 +739,12 @@ MEXPRD:   DB    OMOV,VA,VX
           DB    $FF
 
 ; LOG: x = 2^e * m with m within
-; [sqrt(2)/2, sqrt(2)); with s =
+; [sqrt(2)/2, sqrt(2)]. With s =
 ; (m-1)/(m+1), log(m) = 2s(1 + s^2/3 +
-; ...), and e*ln2 is added in two parts.
-; x <= 0 is ILLEGAL QUANTITY. Main
-; registers change.
+; ...), and e*ln2 is added in two
+; parts, the small one first. x of 0 or
+; less is ILLEGAL QUANTITY. VX becomes
+; m.
 
 FLOG:
   ld a,VX        ; the argument
@@ -707,20 +761,24 @@ FLOG:
   ld h,0
   ld de,-127     ; unbias
   add hl,de      ; e
-  ld (MN),hl     ; e
-  ld a,$3F       ; m: exponent 127
+  ld (MN),hl
+
+; m: x with the biased exponent 127,
+; so 1 to 2.
+
+  ld a,$3F       ; exponent bits 7-1
   ld (MVBASE+3),a
   ld hl,MVBASE+2
   set 7,(hl)     ; exponent bit 0
   ld hl,MLOGCK   ; sqrt2 test
   call MFRUN     ; VB = m - sqrt2
-  ld a,VB        ; m - sqrt2
+  ld a,VB
   call MFTST
   dec a          ; above it?
   jr nz,MLOGM
   ld hl,MVBASE+2
   res 7,(hl)     ; m / 2
-  ld hl,(MN)     ; e
+  ld hl,(MN)
   inc hl         ; e + 1
   ld (MN),hl
 
@@ -757,10 +815,12 @@ MLOGE:    DB    OMUL,VR,VS
           DB    OADD,VR,VC
           DB    $FF
 
-; ATN: |x| above 1 uses pi/2 - atn(1/x);
-; above tan(15) it uses pi/6 +
-; atn((x*sqrt3-1)/(x+sqrt3)); then the
-; odd series. Main registers change.
+; ATN on |x|, with the sign put back at
+; the end. Above 1 it is pi/2 -
+; atn(1/x). Above tan(pi/12) it is pi/6
+; + atn((x*sqrt3-1)/(x+sqrt3)). What is
+; left is at most tan(pi/12), for the
+; odd series to degree 13.
 
 FATN:
   ld hl,MVBASE+3
@@ -773,11 +833,11 @@ FATN:
   ld (MFLAG2),a
   ld hl,MATNC1   ; above 1?
   call MFRUN     ; VB = x - 1
-  ld a,VB        ; x - 1
+  ld a,VB
   call MFTST
   dec a          ; above 1?
   jr nz,MATN2
-  ld a,1         ; mark it
+  ld a,1         ; pi/2 - VR later
   ld (MFLAG1),a
   ld hl,MATNIN   ; reciprocal
   call MFRUN     ; x = 1/x
@@ -785,11 +845,11 @@ FATN:
 MATN2:
   ld hl,MATNC2   ; above tan15?
   call MFRUN     ; VB = x - tan15
-  ld a,VB        ; x - tan15
+  ld a,VB
   call MFTST
   dec a          ; above it?
   jr nz,MATN3
-  ld a,1         ; mark it
+  ld a,1         ; pi/6 + VR later
   ld (MFLAG2),a
   ld hl,MATNRD   ; reduction
   call MFRUN     ; reduce by pi/6
@@ -802,6 +862,9 @@ MATN3:
   call MFPOLY
   ld hl,MATNX    ; times x
   call MFRUN     ; VR = VR * x
+
+; Undo the reductions, innermost first.
+
   ld a,(MFLAG2)  ; pi/6 needed?
   or a
   ld hl,MATNP6
@@ -842,16 +905,17 @@ MATNP2:   DB    OMOV,VB,KPI2
           DB    OMOV,VR,VB
           DB    $FF
 
-; Give VR the sign in MSIGN, keeping
-; zero positive.
+; Flip VR's sign when MSIGN is 80h, and
+; leave it when MSIGN is 0. A zero VR
+; stays positive.
 
 MFSIGNR:
   ld a,VR        ; the result
   call MFTST
-  or a           ; zero stays positive
-  ret z          ; zero is positive
-  ld a,(MSIGN)   ; the wanted sign
+  or a           ; zero?
+  ret z          ; stays positive
+  ld a,(MSIGN)
   ld hl,MVBASE+4*VR+3
-  xor (hl)       ; flip when negative
+  xor (hl)       ; flip the sign bit
   ld (hl),a
-  ret            ; signed
+  ret

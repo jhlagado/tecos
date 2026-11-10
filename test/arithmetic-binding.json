@@ -5,19 +5,18 @@
     "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
     "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
   },
-  "veaCommit": "1ad187cfcfbd1e14678076b950059d944e8991e6",
-  "sourceManifestSha256": "e71b0aa601a7c34aa2575624617b6a2b752f0b5551dda4d5fd53dee05f5c134f",
+  "sourceManifestSha256": "51e6d0728bc4bb77c802fcb5f4cdb05c876ac4a11df2d9d983d4f2c8e3b7b7b1",
   "sourceHashes": {
-    "src/runtime/f32/f037.asm": "38a5fd1bf8ee6db1dff8f8d361612e67ec2b1cc23ef0a4547dbf00be0f5a7b1c",
-    "src/runtime/f32/f038.asm": "774cbd030d6ff42e7ef07daf8181eabf76208711c5fee5891e12f0c46d257912",
-    "src/runtime/f32/f039.asm": "febfecdd4d32a3dfd97970db84a8f67e72160f63dbecd03afb2d11ac00a744cb",
-    "src/runtime/f32/f03a.asm": "0b235c31ecfdc4628966e16c270acbf0da6c492162aaf97350ea7196fde40d49",
-    "src/runtime/f32/f03b.asm": "c132b04ca4ce729a0d98591e1d607d6f3a138c2808e5dc80f0691e7c72c55956",
-    "src/runtime/f32/f03c.asm": "6437c34dc50a3762bee6dd3d58b6c4c5e32b7f30d78d6d0f314b2e1eeb900581",
-    "src/runtime/f32/f03d.asm": "f96d2689d2f5f73c5853659ed37c7106c52c46c25963e9e8dd2da9c0041eb985",
-    "src/runtime/f32/f32load.asm": "766692129d2fb2e244bd8e24b7419cf5c7fbb9adcadcf1475f700f7f902ce8d8",
-    "src/runtime/f32/f32una.asm": "22106d4010ed816a9a5636ef35ad5ef5d228cc181071ffdece45e3a9bb17e2c5",
-    "src/runtime/f32/f32oper.asm": "8f5faac14317de43b94ebef5156a3baad5d2122957141315508d5929137891cd"
+    "src/runtime/f32/f037.asm": "21fdf84687e4e5664d7a80f8594caaf1ecd6e3a5f49b6a36ab75d6a92c4d0824",
+    "src/runtime/f32/f038.asm": "6b0b937ebdd538421601ecfbf333d87a95b53f31286b64070fec4e2a6d7fc2ad",
+    "src/runtime/f32/f039.asm": "35db3a65f889e4630a65e2078961027a249e4e501a1b31f307745e47113243f2",
+    "src/runtime/f32/f03a.asm": "090481288b94bf8b91a6422939c9b09c3dbeeae2736753b17f4044a0fb99ad40",
+    "src/runtime/f32/f03b.asm": "b49b9353a6dcd57bc0327d191cc51fdabde41b0a104d7eac12ea3ce30c9c9229",
+    "src/runtime/f32/f03c.asm": "3d484700743b49e95f9ff9ce898e570da10a26b59a0e216c542a3ff3bf9beb6a",
+    "src/runtime/f32/f03d.asm": "f0218ff8c470e8776818f519fab8fe842a49448eae217fe32143546c0aa3cc64",
+    "src/runtime/f32/f32load.asm": "4bae78c9ee9b06413afd0512ac283de0109b4bccbf0a2e7545a53467c09a9af2",
+    "src/runtime/f32/f32una.asm": "9e760a2f10bb29458ba3b0337b27a89dfa6c7d92ba189e8922d55f7997b1df2a",
+    "src/runtime/f32/f32oper.asm": "2ef7304c83f506404bda1b42ea8697ccd5046e27c0a92937cda6b53990a8618e"
   },
   "canonicalBindings": {
     "loader": 1024,

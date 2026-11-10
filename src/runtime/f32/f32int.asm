@@ -1,177 +1,189 @@
-; Exact floor and signed16 conversion,
-; and the same for an address. No
-; shared/static work or core calls.
+; Floor and conversion to a 16-bit word,
+; for % variables, Boolean operands,
+; subscripts and addresses, and the
+; exact promotion of a word back to an
+; f32. No static work and no call to
+; the arithmetic core.
 
 %include "FLOORENT.ASM"
 
-; HL=readable f32, DE=writable signed16.
-; Read all input before writing result;
-; overlapping spans are permitted.
-; Floor then require -32768..32767.
-; TRAP_IQ is nonreturning and leaves
-; destination unchanged. Owned spans
-; exclude code/live stack, do not wrap
-; or cross the memory ceiling. Preserve
-; ix/iy/alts; main regs/flags scratch.
-
-; HL=readable f32, DE=writable word: an
-; address, floored, from -32768 to
-; 65535, so -1 is FFFFh. Otherwise as
-; F32I16.
+; As F32I16 below, for an address: the
+; floor may be -32768 to 65535, and a
+; negative one is taken modulo 65536,
+; so -1 is FFFFh, as PEEK and POKE
+; allow in Level II.
 
 F32ADR:
   scf            ; an address
   jr FIKIND
 
-; The signed conversion described above.
+; Floor the f32 at HL and store it at
+; DE as a signed word, low byte first.
+; A floor outside -32768 to 32767, or
+; an exponent 255 value, jumps to
+; TRAP_IQ, which does not return, with
+; DE's bytes unchanged. HL's value is
+; read in full first, so the two may
+; overlap. Neither may wrap or overlap
+; code or the live stack. IX, IY and
+; the alternates are kept. Other
+; registers and flags change.
 
 F32I16:
-  or a           ; carry clear: signed
-
-; Enter with carry set for an address,
-; which may also be 32768 to 65535, as
-; PEEK and POKE allow in Level II.
+  or a           ; signed
 
 FIKIND:
-  push af        ; the kind
-  push de        ; atomic destination
-  call FLCALC    ; exact floor in regs
-  ld a,d         ; retained raw sign
-  and $80        ; isolate sign bit
+  push af        ; CF set for an address
+  push de        ; the destination
+  call FLCALC    ; DEHL = the floor
+  ld a,d
+  and $80        ; the sign
   ld b,a
-  ld a,d         ; reconstruct exponent
-  and $7F        ; exclude number sign
-  add a,a        ; exponent high bits
-  bit 7,e        ; exponent low bit
+  ld a,d
+  and $7F
+  add a,a        ; exponent bits 7..1
+  bit 7,e        ; exponent bit 0
   jr z,FIEXP
-  inc a          ; odd biased exponent
+  inc a
 
 FIEXP:
-  or a           ; test canonical zero
+  or a           ; a floor of 0?
   jr z,FIZERO
-  cp 142         ; exponent15 boundary
+  cp 142         ; 2^15 or more?
   jr c,FIMAG
-  jp nz,TRAP_IQ
-  bit 7,b        ; -32768?
+  jp nz,TRAP_IQ  ; 65536 or more
+  bit 7,b        ; negative: only -32768
   jr nz,FIMIN
-  ld c,e         ; keep the value's E
+
+; 32768 to 65535 suits an address
+; alone. The kind is under the
+; destination on the stack. D is not
+; needed again.
+
+  ld c,e         ; the value's E
   pop de
   pop af         ; the kind
   push af
   push de
   ld e,c
   jp nc,TRAP_IQ  ; signed ends at 32767
-  ld a,142       ; an address to 65535
+  ld a,142       ; addresses go on
   jr FIMAG
 
 FIMIN:
-  ld a,e         ; fraction must be zero
-  or h
+  ld a,e         ; any fraction bit
+  or h           ; means below -32768
   or l
   jp nz,TRAP_IQ
-  ld hl,$8000    ; only exponent15 case
+  ld hl,$8000    ; -32768
   jr FIWRITE
 
+; Shift the 24-bit significand down to
+; leave the integer in HL. The floor is
+; at least 1 in size, so the exponent
+; is 127 or more and the shift 23 or
+; less.
+
 FIMAG:
-  ld c,a         ; floor is nonzero, so
-                 ; exponent>=127
-  ld a,150       ; raw mantissa scale
+  ld c,a
+  ld a,150
   sub c
-  ld c,a         ; shift mantissa9..23
-  set 7,e        ; implicit leading1
+  ld c,a         ; 150 - the exponent
+  set 7,e        ; the hidden bit
 
 FISHIFT:
-  srl e          ; next magnitude bit
-  rr h           ; carry across high
-                 ; word
-  rr l           ; retain integer bits
+  srl e
+  rr h
+  rr l           ; the integer in HL
   dec c
   jr nz,FISHIFT
-  bit 7,b        ; signed integer result
+  bit 7,b        ; negative?
   jr z,FIWRITE
-  xor a          ; begin exact negation
-  sub l          ; two's complement low
+  xor a          ; negate HL: 0 - L,
+  sub l
   ld l,a
-  sbc a,a        ; propagate low borrow
-  sub h          ; signed high byte
+  sbc a,a        ; then -borrow - H
+  sub h
   ld h,a
   jr FIWRITE
 
 FIZERO:
-  ld hl,0        ; includes raw FTZ
-                 ; input
+  ld hl,0        ; a floor of 0
 
 FIWRITE:
-  pop de         ; all checks precede
-                 ; destination mutation
-  pop af         ; the kind
+  pop de         ; the destination
+  pop af         ; drop the kind
   ld a,l
-  ld (de),a      ; atomic integer result
+  ld (de),a      ; low byte
   inc de
   ld a,h
-  ld (de),a      ; atomic integer result
+  ld (de),a      ; high byte
   ret
 
-; HL=readable signed16, DE=writable f32.
-; Owned spans may overlap, exclude code
-; and live stack, and stay nonwrapping
-; below memory ceiling. Exact promotion
-; has no error. Preserve ix/iy/alts;
-; main registers/flags scratch.
+; Promote the signed word at HL to an
+; f32 at DE, exactly. The word is read
+; first, so the two may overlap.
+; Neither may wrap or overlap code or
+; the live stack. 0 gives +0. There is
+; no error. IX, IY and the alternates
+; are kept. Other registers and flags
+; change.
 
 I16F32:
-  push de        ; four-byte destination
-  ld c,(hl)      ; read integer fully
+  push de        ; the destination
+  ld c,(hl)      ; read the word
   inc hl
   ld h,(hl)
   ld l,c
   ld a,h
-  and $80        ; isolate sign bit
-  ld b,a         ; retain sign
-                 ; separately
+  and $80        ; the sign
+  ld b,a
   jr z,IPMAG
-  xor a          ; unsigned magnitude,
-                 ; including32768
-  sub l          ; two's complement low
+  xor a          ; the size, -HL, and
+  sub l          ; -32768 gives 8000h
   ld l,a
-  sbc a,a        ; propagate low borrow
-  sub h          ; signed high byte
+  sbc a,a
+  sub h
   ld h,a
 
+; The size M, shifted up until bit 23
+; is set, is the significand. Each
+; shift lowers the exponent from 150,
+; where an f32 is worth M itself.
+
 IPMAG:
-  ld de,0        ; empty upper magnitude
+  ld de,0        ; E, the top byte
   ld a,h
-  or l
+  or l           ; zero?
   jr z,IPZERO
-  ld a,150       ; mantissa integer
-                 ; scale
+  ld a,150       ; the exponent for M
 
 IPNORM:
-  bit 7,e        ; normalize to bit23
+  bit 7,e        ; bit 23 reached?
   jr nz,IPPACK
   add hl,hl
-  rl e           ; shift into top byte
-  dec a
+  rl e
+  dec a          ; the exponent for 2M
   jr IPNORM
 
 IPPACK:
-  res 7,e        ; remove hidden bit
-  bit 0,a
+  res 7,e        ; drop the hidden bit
+  bit 0,a        ; exponent bit 0
   jr z,IPEXP
-  set 7,e        ; exponent low bit
+  set 7,e        ; goes to E bit 7
 
 IPEXP:
-  srl a          ; exponent high7 bits
-  or b           ; original integer sign
+  srl a          ; exponent bits 7..1
+  or b           ; and the sign
   ld d,a
   jr IPOUT
 
 IPZERO:
-  ld hl,0        ; canonical +zero
+  ld hl,0        ; +0
 
 IPOUT:
-  pop bc         ; owned output cursor
-  jp FLSTORE     ; exact four-byte store
+  pop bc         ; the destination
+  jp FLSTORE     ; store, and return
 
 %include "FLOOROPS.ASM"
 INTEND:

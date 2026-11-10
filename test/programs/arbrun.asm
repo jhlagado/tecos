@@ -1,428 +1,378 @@
-; Native arithmetic binding fixture.
-; Modules are immutable native-TAS
-; bytes. Output is streamed by NMSTREAM
-; and then executed at its new address.
+; Test program for binding the f32
+; arithmetic modules with NMSTREAM and
+; NMZERO from src/numbind.asm. Run by
+; tools/qualify-arithmetic-binding.mjs.
+; ARBYTES.INC holds the modules as TAS
+; built them for fixed addresses: the
+; loader at 0400h, the core at 1000h,
+; its work at 6000h and the fatal hooks
+; at 0070h, 0080h and 0090h. ARFIX.INC
+; lists each module's fixups. A case
+; binds a profile of modules at the
+; target the host chose, with the hooks
+; it chose, through a RAM NM_BYTE. The
+; host compares the bytes with TAS
+; output for that place, then runs one.
 
   ORG $0100
   jp QBSTART
+
+; The resident module bytes start at
+; 1800h, clear of every target.
+
   DS $1800-$0103
 %include "ARBYTES.INC"
 %include "NUMBIND.ASM"
 %include "ARFIX.INC"
 %include "BCOUNT.INC"
 
-; Compute every address/delta natively,
-; emit selected helpers and zero work,
-; then invoke the rebound entry. Host
-; supplies raw operands/layout only.
+; Run NCASES cases, then warm boot. At
+; QBNEXT the host sets the target, the
+; profile, the operation, the operand
+; pointers, the three hooks and the
+; first record offset. QBPROF 0 binds
+; the loader, core and binary adapter,
+; 1 the loader and unary helper and 2
+; all four. At QBBUILT the host checks
+; the bytes, then the bound entry runs
+; with HL left, DE right and A the
+; operation. Every register is scratch.
 
 QBSTART:
-  ld hl,NCASES   ; finite case count
-
-; remaining test cases
-
+  ld hl,NCASES   ; cases to run
   ld (QBCOUNT),hl
 
 QBNEXT:
-  ld sp,QBTOP    ; discard fatal frames
-  call QBLAYOUT  ; selected live
-                 ; addresses
-  call QBDELTAS  ; explicit class
-                 ; bindings
-
-; selected output origin
-
+  ld sp,QBTOP    ; drop a trap's frames
+  call QBLAYOUT  ; where each goes
+  call QBDELTAS  ; and its deltas
   ld hl,(QBTARG)
-  ld (QBCUR),hl  ; first output byte
-  ld hl,0
-
-; boundary counter
-
-; complete record count
-
+  ld (QBCUR),hl  ; output starts here
+  ld hl,0        ; no records yet
   ld (QBRECS),hl
   ld a,(QBINREC)
-  ld (QBBYTE),a  ; initial record offset
-  ld hl,$FFFF    ; empty span reads none
-  ld bc,0
-  ld ix,AL_FIX   ; loader fixup cursor
-  ld iy,QBALD    ; loader binding class
-  call NMSTREAM  ; native byte binding
-  ld hl,AS_LOAD  ; shared checked loader
-  ld bc,AL_LEN   ; exact loader extent
-  ld ix,AL_FIX   ; loader fixup cursor
-  ld iy,QBALD    ; loader binding class
-  call NMSTREAM  ; native byte binding
-  ld a,(QBPROF)  ; selected dependency
-                 ; set
-  cp 1           ; unary profile omits
-  jr z,QBUNARY   ; arithmetic entirely
-  ld hl,AS_CORE  ; immutable core bytes
-  ld bc,AC_LEN   ; exact core extent
-  ld ix,AC_FIX   ; core fixup cursor
-  ld iy,QBACD    ; core binding classes
-  call NMSTREAM  ; native byte binding
-  ld hl,AS_BIN   ; immutable adapter
-                 ; bytes
-  ld bc,AB_LEN   ; exact adapter extent
-  ld ix,AB_FIX   ; adapter fixup cursor
-  ld iy,QBABD    ; adapter classes
-  call NMSTREAM  ; native byte binding
-  ld a,(QBPROF)  ; selected dependency
-                 ; set
-  cp 2           ; include unary too?
+  ld (QBBYTE),a  ; the first offset
+
+; An empty stream must emit nothing and
+; read nothing, so its source address
+; is never used.
+
+  ld hl,$FFFF
+  ld bc,0        ; no bytes
+  ld ix,AL_FIX
+  ld iy,QBALD
+  call NMSTREAM  ; must do nothing
+
+; Every profile starts with the loader.
+
+  ld hl,AS_LOAD
+  ld bc,AL_LEN
+  ld ix,AL_FIX   ; its fixups
+  ld iy,QBALD    ; and deltas
+  call NMSTREAM
+  ld a,(QBPROF)
+  cp 1           ; unary only?
+  jr z,QBUNARY
+  ld hl,AS_CORE  ; the core
+  ld bc,AC_LEN
+  ld ix,AC_FIX   ; its fixups
+  ld iy,QBACD    ; and deltas
+  call NMSTREAM
+  ld hl,AS_BIN   ; the binary adapter
+  ld bc,AB_LEN
+  ld ix,AB_FIX   ; its fixups
+  ld iy,QBABD    ; and deltas
+  call NMSTREAM
+  ld a,(QBPROF)
+  cp 2           ; unary as well?
   jr nz,QBZERO
 
 QBUNARY:
-  ld hl,AS_UNA   ; immutable unary bytes
-  ld bc,AU_LEN   ; exact unary extent
-  ld ix,AU_FIX   ; unary fixup cursor
-  ld iy,QBAUD    ; unary binding classes
-  call NMSTREAM  ; native byte binding
+  ld hl,AS_UNA   ; the unary helper
+  ld bc,AU_LEN
+  ld ix,AU_FIX   ; its fixups
+  ld iy,QBAUD    ; and deltas
+  call NMSTREAM
+
+; The core's work, as zeros. The unary
+; profile has no core and so none.
 
 QBZERO:
-  ld bc,24       ; private arithmetic
-                 ; work
-  ld a,(QBPROF)  ; selected dependency
-                 ; set
-  cp 1           ; unary-only profile
+  ld bc,24       ; the core's work
+  ld a,(QBPROF)
+  cp 1           ; unary only?
   jr nz,QBZEROR
-  ld bc,0        ; unary has no core
-                 ; work
+  ld bc,0
 
 QBZEROR:
-  call NMZERO    ; never copy dirty
-                 ; state
+  call NMZERO
+
+; Bound. Seed the values the helper
+; must keep, then call it at its new
+; address, with IX as the jump target.
 
 QBBUILT:
-  exx            ; seed public ABI alts
+  exx            ; values to be kept
   ld bc,$2345
-  ld de,$6789    ; alternate DE sentinel
-  ld hl,$ABCD    ; alternate HL sentinel
+  ld de,$6789
+  ld hl,$ABCD
   exx
-  ld hl,$A5D7    ; exact alternate AF
+  ld hl,$A5D7    ; and AF' too
   push hl
-  pop af
+  pop af         ; via the stack
   ex af,af'
-  ld iy,$2468    ; preserved index value
+  ld iy,$2468    ; and IY
   ld ix,(QBENTRY)
-  ld hl,QBRET    ; dynamic native CALL
-  push hl
-
-; owned left/result span
-
+  ld hl,QBRET    ; the return address
+  push hl        ; as if called
   ld hl,(QBLPTR)
-
-; owned right operand
-
   ld de,(QBRPTR)
-  ld a,(QBOP)    ; selected operation
+  ld a,(QBOP)    ; the operation
 
 QBJUMP:
-  jp (ix)        ; execute emitted
-                 ; helper
+  jp (ix)        ; the bound entry
 
 QBRET:
-  xor a          ; successful
-                 ; computation
+  xor a          ; status 0: success
 
 QBSTORE:
-
-; remaining case count
-
   ld hl,(QBCOUNT)
-  dec hl         ; one case complete
-
-; remaining test cases
-
+  dec hl         ; one case done
   ld (QBCOUNT),hl
   ld a,h
-  or l           ; more raw cases?
+  or l           ; any left?
   jp nz,QBNEXT
-  ld c,26        ; restore default DMA
-  ld de,$0080
+  ld c,26        ; BDOS set DMA, back
+  ld de,$0080    ; to the default
   call 5
-  jp 0           ; real OS warm boot
+  jp 0           ; warm boot
 
-; Place only admitted dependency groups.
-; All sums are bounded by fixture input
-; contracts and checked by observer.
-; Main registers/flags change, no IO.
+; Lay out the profile from QBTARG: the
+; loader, then the core, the binary
+; adapter and the unary helper as the
+; profile includes them, then the
+; core's work. Set each output base
+; (zero for a module left out) and
+; QBWORK (zero for unary only). Set
+; QBENTRY to the binary adapter, or to
+; the unary helper for profile 1 or
+; when QBISUNA asks. Main registers
+; and flags change.
 
 QBLAYOUT:
-  ld hl,0        ; unused groups absent
-
-; selected core base
-
+  ld hl,0        ; for those left out
   ld (QBACOUT),hl
-
-; selected adapter base
-
   ld (QBABOUT),hl
-
-; selected unary base
-
   ld (QBAUOUT),hl
   ld (QBWORK),hl
 
-; selected output origin
+; The loader always comes first.
 
   ld hl,(QBTARG)
-
-; selected loader base
-
   ld (QBALOUT),hl
-  ld de,AL_LEN
-  add hl,de      ; after shared loader
-  ld a,(QBPROF)  ; selected dependency
-                 ; set
-  cp 1           ; unary-only profile
+  ld de,AL_LEN   ; its size
+  add hl,de      ; past the loader
+  ld a,(QBPROF)
+  cp 1           ; unary only?
   jr nz,QBLBIN
-
-; selected unary base
-
   ld (QBAUOUT),hl
-
-; selected native entry
-
   ld (QBENTRY),hl
-  ret
+  ret            ; the unary entry
 
 QBLBIN:
-
-; selected core base
-
   ld (QBACOUT),hl
-  ld de,AC_LEN
-  add hl,de      ; binary adapter
-                 ; follows
-
-; selected adapter base
-
+  ld de,AC_LEN   ; the core's size
+  add hl,de      ; past the core
   ld (QBABOUT),hl
-
-; selected native entry
-
   ld (QBENTRY),hl
-  ld de,AB_LEN
-  add hl,de      ; optional unary group
-  ld a,(QBPROF)  ; selected dependency
-                 ; set
-  cp 2           ; combined profile
+  ld de,AB_LEN   ; the adapter's
+  add hl,de      ; past the adapter
+  ld a,(QBPROF)
+  cp 2           ; unary as well?
   jr nz,QBLWORK
-
-; selected unary base
-
   ld (QBAUOUT),hl
-  ld de,AU_LEN
-  add hl,de
+  ld de,AU_LEN   ; the unary size
+  add hl,de      ; past the unary
 
 QBLWORK:
-
-; exclusive code end
-
   ld (QBWORK),hl
-
-; explicit entry family
-
   ld a,(QBISUNA)
-  or a
-  ret z          ; binary entry retained
+  or a           ; a unary call?
+  ret z
   ld hl,(QBAUOUT)
-
-; selected unary entry
-
   ld (QBENTRY),hl
   ret
 
-; Bind canonical source address classes
-; to actual output/hook/work addresses.
-; Signed differences are modular u16.
-; Main registers/flags change, no IO.
+; Fill each module's delta directory,
+; by fixup class, with the bound
+; address less the one TAS assumed. The
+; loader's class is the IQ hook. The
+; unary helper's are the loader and the
+; IQ hook. The core's are itself, its
+; work and the division and overflow
+; hooks. The adapter's are the loader,
+; the core and the IQ hook. Main
+; registers and flags change.
 
 QBDELTAS:
-  ld hl,(QBIQ)   ; selected quantity
-                 ; hook
-  ld de,$0070    ; canonical IQ hook
-  call QBDIFF    ; modular address delta
-  ld (QBALD),hl  ; loader hook delta
-
-; unary hook delta
-
+  ld hl,(QBIQ)   ; the chosen IQ hook
+  ld de,$0070    ; TAS's IQ hook
+  call QBDIFF    ; the IQ delta
+  ld (QBALD),hl
   ld (QBAUD+2),hl
-
-; adapter hook delta
-
   ld (QBABD+4),hl
-
-; output loader base
-
   ld hl,(QBALOUT)
-  ld de,$0400    ; canonical loader
-  call QBDIFF    ; modular address delta
-  ld (QBAUD),hl  ; unary loader delta
-  ld (QBABD),hl  ; adapter loader delta
-
-; output core base
-
+  ld de,$0400    ; TAS's loader
+  call QBDIFF    ; the loader delta
+  ld (QBAUD),hl
+  ld (QBABD),hl
   ld hl,(QBACOUT)
-  ld de,$1000    ; canonical core
-  call QBDIFF    ; modular address delta
-  ld (QBACD),hl  ; core self delta
-
-; adapter core delta
-
+  ld de,$1000    ; TAS's core
+  call QBDIFF    ; the core delta
+  ld (QBACD),hl
   ld (QBABD+2),hl
-
-; output scratch address
-
   ld hl,(QBWORK)
-  ld de,$6000    ; canonical scratch
-  call QBDIFF    ; modular address delta
-
-; core workspace delta
-
+  ld de,$6000    ; TAS's core work
+  call QBDIFF    ; the work delta
   ld (QBACD+2),hl
-  ld hl,(QBDIV)  ; selected division
-                 ; hook
-  ld de,$0080    ; canonical division
-                 ; hook
-  call QBDIFF    ; modular address delta
-
-; core division delta
-
+  ld hl,(QBDIV)  ; the chosen hook
+  ld de,$0080    ; TAS's division hook
+  call QBDIFF
   ld (QBACD+4),hl
-  ld hl,(QBFOV)  ; selected overflow
-                 ; hook
-  ld de,$0090    ; canonical overflow
-                 ; hook
-  call QBDIFF    ; modular address delta
-
-; core overflow delta
-
+  ld hl,(QBFOV)  ; the chosen hook
+  ld de,$0090    ; TAS's overflow hook
+  call QBDIFF
   ld (QBACD+6),hl
   ret
 
-; HL actual, DE canonical. Return the
-; modular delta HL. AF scratch.
+; Return HL = HL - DE, the delta from
+; DE's address to HL's, modulo 65536.
+; AF changes.
 
 QBDIFF:
-  or a           ; no incoming borrow
+  or a           ; no borrow in
   sbc hl,de
   ret
 
-; Consume A in owned RAM; keep main
-; BC/DE/HL and index/alternate banks.
-; Count128-byte boundaries only; this
-; is not a BDOS writer substitute.
+; The binder's output: store A at QBCUR
+; and advance it. QBBYTE counts bytes
+; in a 128-byte record, and QBRECS the
+; records completed, as a file writer
+; would. AF changes. BC, DE, HL, IX, IY
+; and the alternates are kept.
 
 NM_BYTE:
-  push hl        ; immutable source
-                 ; cursor
-  ld hl,(QBCUR)  ; owned byte
-                 ; destination
-  ld (hl),a      ; real emitted byte
+  push hl        ; the binder's cursor
+  ld hl,(QBCUR)  ; the output
+  ld (hl),a
   inc hl
-  ld (QBCUR),hl  ; next owned
-                 ; destination
-  pop hl
-  ld a,(QBBYTE)  ; current record offset
-  inc a          ; advance record
-                 ; position
-  and 127
-  ld (QBBYTE),a  ; next record offset
-  ret nz         ; partial record
+  ld (QBCUR),hl
+  pop hl         ; its cursor back
+  ld a,(QBBYTE)
+  inc a
+  and 127        ; the record offset
+  ld (QBBYTE),a
+  ret nz         ; record not full
   push hl
   ld hl,(QBRECS)
-  inc hl         ; one boundary crossed
-
-; complete record count
-
+  inc hl         ; one more record
   ld (QBRECS),hl
   pop hl
   ret
 
-; Fatal hooks do not return. They only
-; report which rebound hook executed;
-; next case resets the fixture stack.
+; The fatal hooks, two of each kind, so
+; the host can tell which address each
+; delta bound. Each sets its status and
+; joins QBSTORE: 1 illegal quantity, 2
+; division by zero, 3 overflow. None
+; returns, and QBNEXT resets SP.
 
 QB_IQ:
-  ld a,1         ; quantity status
+  ld a,1         ; illegal quantity
   jp QBSTORE
 
 QB_IQ2:
-  ld a,1         ; alternate quantity
-                 ; hook
+  ld a,1
   jp QBSTORE
 
 QB_DIV:
-  ld a,2         ; division status
+  ld a,2         ; division by zero
   jp QBSTORE
 
 QB_DIV2:
-  ld a,2         ; alternate division
-                 ; hook
+  ld a,2
   jp QBSTORE
 
 QB_FOV:
-  ld a,3         ; overflow status
+  ld a,3         ; overflow
   jp QBSTORE
 
 QB_FOV2:
-  ld a,3         ; alternate overflow
-                 ; hook
+  ld a,3
   jp QBSTORE
+
+; The writable state starts here.
+
 QBSTATE:
 QBCOUNT:
-  DW 0
+  DW 0           ; cases left
 QBTARG:
-  DW 0
+  DW 0           ; the bound image
 QBPROF:
-  DB 0
+  DB 0           ; 0, 1 or 2
 QBOP:
-  DB 0
+  DB 0           ; the operation
 QBISUNA:
-  DB 0
+  DB 0           ; 1: call unary
 QBLPTR:
-  DW 0
+  DW 0           ; left and result
 QBRPTR:
-  DW 0
+  DW 0           ; the right operand
 QBIQ:
-  DW 0
+  DW 0           ; the chosen hooks
 QBDIV:
   DW 0
 QBFOV:
   DW 0
 QBENTRY:
-  DW 0
+  DW 0           ; the bound entry
 QBALOUT:
-  DW 0
+  DW 0           ; the bound loader,
 QBACOUT:
-  DW 0
+  DW 0           ; core,
 QBABOUT:
-  DW 0
+  DW 0           ; adapter
 QBAUOUT:
-  DW 0
+  DW 0           ; and unary helper
 QBWORK:
-  DW 0
+  DW 0           ; and the core's work
 QBCUR:
-  DW 0
+  DW 0           ; the next output
 QBRECS:
-  DW 0
+  DW 0           ; records written
 QBBYTE:
-  DB 0
+  DB 0           ; and the offset
 QBINREC:
-  DB 0
+  DB 0           ; the first offset
+
+; Delta directories, one word for each
+; fixup class.
+
 QBALD:
-  DS 2
+  DS 2           ; the loader's
 QBAUD:
-  DS 4
+  DS 4           ; the unary helper's
 QBACD:
-  DS 8
+  DS 8           ; the core's
 QBABD:
-  DS 6
+  DS 6           ; the adapter's
 QBVALUE:
-  DS 8
+  DS 8           ; the operands
+
+; The host fills both guards and checks
+; them: QBRED for writes past QBVALUE
+; and QBPAD for the stack.
+
 QBRED:
   DS 16
 QBPAD:
@@ -430,6 +380,10 @@ QBPAD:
 QBSTACK:
   DS 768
 QBTOP:
+
+; Magic and the addresses the host
+; reads, at the end of the image.
+
   DB "ARBR"
   DW QBNEXT,QBBUILT,QBJUMP,QBRET
   DW QBSTORE,QBSTATE,QBTARG,QBPROF

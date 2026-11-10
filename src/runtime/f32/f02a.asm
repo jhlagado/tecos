@@ -1,44 +1,27 @@
-; Adapted from jhlagado/vea, GPLv3.
-; Pin1ad187c; see docs/f32-source.md.
-; Private core; no public Baza ABI.
+; Part of the private f32 core, not a
+; public interface.
 
-; Compare unsigned32 DEHL and DE'HL'.
-; Return CF for less, Z for equality.
-; Main AF/BC/DE/HL change; alternates
-; preserved. Uses four CPU stack bytes.
+; Compare DEHL with DE'HL' as unsigned
+; 32-bit integers. Returns CF set when
+; DEHL is lower and ZF set when the two
+; are equal. The high words decide
+; unless they are equal. FCMP orders
+; finite f32 bit patterns through here.
+; AF, BC, DE and HL change. The
+; alternates are preserved. Uses four
+; stack bytes.
 
 CMP32U:
-  exx            ; Switch to the right
-                 ; operand in the
-                 ; alternate set.
-  push hl        ; Save the right
-                 ; operand's low word.
-  push de        ; Save the right
-                 ; operand's high word.
-  exx            ; Switch back to the
-                 ; left operand.
-  pop bc         ; BC holds the right
-                 ; operand's high word.
-  ex de,hl       ; HL holds the left
-                 ; high word and DE the
-                 ; left low word.
-  or a           ; Clear carry for a
-                 ; plain subtraction.
-  sbc hl,bc      ; Compare the high
-                 ; words, setting carry
-                 ; and zero.
-  pop bc         ; BC holds the right
-                 ; low word, and the
-                 ; flags stay intact.
-  ret nz         ; Return on unequal
-                 ; high words, carry
-                 ; giving the order.
-  ex de,hl       ; HL holds the left low
-                 ; word.
-  sbc hl,bc      ; Compare the low
-                 ; words, carry being
-                 ; clear after equal
-                 ; highs.
-  ret            ; Return with carry and
-                 ; zero describing the
-                 ; full comparison.
+  exx            ; the right operand
+  push hl        ; crosses to the main
+  push de        ; set by the stack
+  exx
+  pop bc         ; BC = its high word
+  ex de,hl       ; HL = left high word
+  or a           ; no borrow in
+  sbc hl,bc      ; high words first
+  pop bc         ; BC = right low word
+  ret nz         ; unequal: decided
+  ex de,hl       ; HL = left low word
+  sbc hl,bc      ; CF is clear here
+  ret            ; CF and ZF for all 32

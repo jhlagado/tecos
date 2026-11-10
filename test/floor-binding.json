@@ -6,9 +6,9 @@
     "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
   },
   "sourceHashes": {
-    "src/runtime/f32/f32floor.asm": "7e776c52f64fa2f9465c0696db8a9d277af502d2fabfd293c4e7152d0fbf6ab1",
-    "src/runtime/f32/floorent.asm": "af7a03c2fe07fece3b3528569c1168c30681c9c9f28c8c2afff43c97e74f5be8",
-    "src/runtime/f32/floorops.asm": "2924af43e409ca6b4d5f2402caaec1107cc4ea6af6130d5d5b61ac31760d2970"
+    "src/runtime/f32/f32floor.asm": "2834c61041b66a921030b414004d4f6a04c1001ea2caaa1a5ce4eb79f224ef5d",
+    "src/runtime/f32/floorent.asm": "70b4139ee3c95b2947bca43a3f9d44202f651450a0057aa90477818f786c23d5",
+    "src/runtime/f32/floorops.asm": "bc13554a510ddbd075e04d1df04df75333ed62f9ce778ecb27a055e596009997"
   },
   "canonicalBindings": {
     "floor": 4096,

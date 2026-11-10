@@ -1,513 +1,451 @@
-; Exact rational conversion and one
-; nearest/ties-even binary32 rounding.
-; No iterative floating-point
-; arithmetic.
+; The rounding half of F32DEC. The value
+; is DNUM * 10^s, DNUM the digits as an
+; integer. It becomes an exact ratio
+; N/D of integers, scaled by a power of
+; two into [2^23, 2^24), and one long
+; division with its exact remainder
+; rounds it to nearest, ties to even.
+; No floating point arithmetic is used.
 
-; Enter by JP from decimal prefix scan.
-; DNUM/DSIGS/DFRACT/DPOWER/DSIGN hold
-; the exact mantissa and decimal scale;
-; DDEN is1. Own DWORK400bytes, no
-; reentry.
-; Main regs/ix change; iy/alts stay.
-; Success tail exits through DFINISH;
-; overflow jumps nonreturning TRAP_FOV.
-; The saved public ix frame is live.
+; Entered by a jump from the scanner,
+; with DNUM, DSIGS, DFRACT, DPOWER and
+; DSIGN set, DDEN = 1 and F32DEC's IX
+; on the stack. Stores the f32 and
+; returns through DFINISH, which
+; restores IX. Too large a value jumps
+; to TRAP_FOV with nothing written and
+; DINPUT and DREM still after the
+; number, and too small a one gives +0.
+; AF, BC, DE and HL change.
 
 DROUND:
-  ld a,(DSIGS)   ; all-zero significand
-  or a
-  jp z,DZERO     ; huge exponents
-                 ; harmless
+  ld a,(DSIGS)
+  or a           ; no nonzero digit is
+  jp z,DZERO     ; 0, whatever the E
 
-; phase scale/exponent
+; Bound the E exponent first, so the
+; 16-bit sums below cannot overflow.
+; Past 1024 either way, even 255 digits
+; leave the result 0 or OVERFLOW.
 
   ld hl,(DPOWER)
-  bit 7,h        ; explicit exponent
-                 ; sign
+  bit 7,h        ; a negative E?
   jr z,DRPOS
   ex de,hl
   ld hl,0
   or a
-  sbc hl,de      ; absolute explicit
-                 ; scale
-  ld de,1025     ; beyond255digit
-                 ; balance
+  sbc hl,de      ; its size
+  ld de,1025
   or a
-  sbc hl,de
-  jp nc,DZERO    ; far beyond255digits
+  sbc hl,de      ; -1025 or below
+  jp nc,DZERO    ; is too small
   jr DRDEC
 
 DRPOS:
-  ld de,1025     ; bound before
-                 ; adjustment
+  ld de,1025     ; the same bound
   or a
-  sbc hl,de
-  jp nc,DFOV
+  sbc hl,de      ; 1025 or above
+  jp nc,DFOV     ; is too large
+
+; DPOWER becomes the scale s, the E
+; exponent less the digits after the
+; point. The decimal order of the first
+; digit, s + DSIGS - 1, then settles at
+; once an order of 40 or more, which
+; overflows, and one of -40 or less,
+; far below the smallest f32, which
+; gives 0.
 
 DRDEC:
-  ld a,(DFRACT)  ; scale includes point
+  ld a,(DFRACT)
   ld e,a
-  ld d,0
-
-; phase scale/exponent
-
+  ld d,0         ; DE = DFRACT
   ld hl,(DPOWER)
   or a
-  sbc hl,de
-
-; phase scale/exponent
-
+  sbc hl,de      ; the scale
   ld (DPOWER),hl
-  ld a,(DSIGS)   ; decimal order=e+sig-1
+  ld a,(DSIGS)   ; plus DSIGS - 1
   dec a
   ld e,a
   ld d,0
-  add hl,de
-  bit 7,h        ; signed scale/exponent
+  add hl,de      ; the order
+  bit 7,h        ; below 1?
   jr z,DRORDER
   ex de,hl
   ld hl,0
   or a
-  sbc hl,de      ; magnitude of low
-                 ; order
-  ld de,40       ; decimal order cutoff
+  sbc hl,de      ; its size
+  ld de,40
   or a
-  sbc hl,de
-  jp nc,DZERO    ; guaranteed flushed
-                 ; zero
+  sbc hl,de      ; -40 or below
+  jp nc,DZERO    ; gives 0
   jr DRSCALE
 
 DRORDER:
-  ld de,40       ; order40+ cannot fit
+  ld de,40
   or a
-  sbc hl,de
-  jp nc,DFOV
+  sbc hl,de      ; 40 or above
+  jp nc,DFOV     ; overflows
+
+; Multiply N by 10^s, or D by 10^-s
+; when s is negative. DOPT, done with
+; the options, is 1 when D scales.
 
 DRSCALE:
-  xor a          ; multiply numerator
-  ld (DOPT),a    ; power-of-ten
-                 ; direction
-
-; phase scale/exponent
-
+  xor a
+  ld (DOPT),a    ; N scales
   ld hl,(DPOWER)
-  bit 7,h        ; signed scale/exponent
+  bit 7,h        ; a negative scale?
   jr z,DRPOW
-  ld a,1         ; negative: denominator
-  ld (DOPT),a    ; power-of-ten
-                 ; direction
+  ld a,1
+  ld (DOPT),a    ; D scales
   ex de,hl
   ld hl,0
   or a
-  sbc hl,de
-
-; phase scale/exponent
-
+  sbc hl,de      ; its size
   ld (DPOWER),hl
 
 DRPOW:
-
-; phase scale/exponent
-
   ld hl,(DPOWER)
-  ld a,h         ; high scale byte
-  or l
+  ld a,h
+  or l           ; all tens applied?
   jr z,DRBITS
-  dec hl         ; count survives helper
-
-; phase scale/exponent
-
+  dec hl
   ld (DPOWER),hl
-  ld a,(DOPT)    ; select scale buffer
+  ld a,(DOPT)    ; which side?
   or a
-  ld hl,DNUM     ; exact numerator
-                 ; buffer
+  ld hl,DNUM     ; N
   jr z,DRMUL
-  ld hl,DDEN     ; exact denominator
+  ld hl,DDEN     ; or D
 
 DRMUL:
-  xor a          ; exact power-of-ten
-                 ; step
-  call DM128
-  jp c,TRAP_IQ   ; invariant:
-                 ; fits1024bits
+  xor a
+  call DM128     ; times 10
+  jp c,TRAP_IQ   ; never: 10^293 fits
   jr DRPOW
 
+; Find E = floor(log2(N/D)). The bit
+; lengths' difference k is E or E + 1,
+; and one exact comparison of N with D
+; * 2^k settles which. DTMP holds the
+; shifted copy, of D when k is positive
+; and of N when it is negative. The
+; order bound keeps k well inside B.
+
 DRBITS:
-  ld hl,DNUM     ; initial binary
-                 ; exponent
-  call DB128     ; significant bit count
-
-; numerator bit length
-
+  ld hl,DNUM
+  call DB128     ; N's bit length
   ld (DPOWER),bc
-  ld hl,DDEN     ; exact denominator
-  call DB128     ; significant bit count
-
-; phase scale/exponent
-
+  ld hl,DDEN
+  call DB128     ; D's bit length
   ld hl,(DPOWER)
   or a
-  sbc hl,bc
-
-; phase scale/exponent
-
+  sbc hl,bc      ; the difference, k
   ld (DPOWER),hl
-  bit 7,h        ; signed scale/exponent
+  bit 7,h        ; negative?
   jr nz,DRNEG
-  ld hl,DDEN     ; compare N with D<<E
-  ld de,DTMP     ; private divisor copy
-  call DC128     ; exact buffer snapshot
-
-; phase scale/exponent
-
+  ld hl,DDEN     ; a copy of D
+  ld de,DTMP
+  call DC128
   ld hl,(DPOWER)
-  ld b,l         ; bounded shift count
-  ld hl,DTMP     ; aligned divisor work
-  call DLSCALE   ; checked exact scaling
+  ld b,l         ; k
+  ld hl,DTMP     ; shifted up by k
+  call DLSCALE
   jp c,TRAP_IQ
-  ld hl,DNUM     ; exact numerator
-                 ; buffer
-  ld de,DTMP     ; private divisor copy
+  ld hl,DNUM     ; compare N with it
+  ld de,DTMP
   jr DRECOMP
 
 DRNEG:
-  ld hl,DNUM     ; compare N<<-E with D
-  ld de,DTMP     ; private divisor copy
-  call DC128     ; exact buffer snapshot
-
-; phase scale/exponent
-
+  ld hl,DNUM     ; a copy of N
+  ld de,DTMP
+  call DC128
   ld de,(DPOWER)
-  ld hl,0
+  ld hl,0        ; the shift, -k
   or a
   sbc hl,de
-  ld b,l         ; bounded shift count
-  ld hl,DTMP     ; aligned divisor work
-  call DLSCALE   ; checked exact scaling
+  ld b,l
+  ld hl,DTMP
+  call DLSCALE   ; DTMP = N * 2^-k
   jp c,TRAP_IQ
-  ld hl,DTMP     ; aligned divisor work
-  ld de,DDEN     ; exact denominator
+  ld hl,DTMP     ; compare it with D
+  ld de,DDEN
 
 DRECOMP:
-  call DG128     ; exact integer compare
+  call DG128     ; less: E is k - 1
   jr nc,DREBOUND
-
-; phase scale/exponent
-
   ld hl,(DPOWER)
-  dec hl         ; floor(log2(N/D))
-
-; phase scale/exponent
-
+  dec hl         ; E = k - 1
   ld (DPOWER),hl
 
+; Now E is exact. A value below 2^-127
+; flushes to 0, and one of 2^128 or
+; more overflows. For E = -127 the
+; quotient is taken as for E = -126, so
+; it rounds at the subnormal step,
+; 2^-149, and is kept only if it rounds
+; up to the smallest normal value.
+
 DREBOUND:
-
-; phase scale/exponent
-
   ld hl,(DPOWER)
-  bit 7,h        ; signed scale/exponent
+  bit 7,h        ; a negative E?
   jr z,DREHIGH
-  ld a,h         ; high scale byte
-  cp $FF
+  ld a,h
+  cp $FF         ; below -256?
   jp nz,DZERO
   ld a,l
-  cp $81         ; below exponent-127
+  cp $81         ; below -127?
   jp c,DZERO
   jr nz,DRREADY
-  inc hl         ; subnormal
-                 ; precision149
-
-; phase scale/exponent
-
+  inc hl         ; -127 rounds as -126
   ld (DPOWER),hl
   jr DRREADY
 
 DREHIGH:
-  ld a,h         ; high scale byte
-  or a
+  ld a,h
+  or a           ; 256 or more?
   jp nz,DFOV
   ld a,l
-  cp 128         ; binary overflow bound
+  cp 128         ; 128 or more?
   jp nc,DFOV
 
+; Scale by 2^(23-E), shifting N up, or
+; D up when that is negative, so N/D
+; lies in [2^23, 2^24), or half that
+; for E = -127.
+
 DRREADY:
-
-; phase scale/exponent
-
   ld de,(DPOWER)
-  ld hl,23       ; exact quotient
-                 ; scaling
+  ld hl,23
   or a
-  sbc hl,de
-  bit 7,h        ; signed scale/exponent
-  jr nz,DRSHDEN
-  ld b,l         ; bounded shift count
-  ld hl,DNUM     ; exact numerator
-                 ; buffer
-  call DLSCALE   ; checked exact scaling
+  sbc hl,de      ; 23 - E
+  bit 7,h
+  jr nz,DRSHDEN  ; negative: shift D
+  ld b,l         ; 23 - E
+  ld hl,DNUM     ; N up by 23 - E
+  call DLSCALE
   jr DRSHDONE
 
 DRSHDEN:
-  ex de,hl       ; absolute scale count
+  ex de,hl       ; negate 23 - E
   ld hl,0
   or a
   sbc hl,de
-  ld b,l         ; bounded shift count
-  ld hl,DDEN     ; exact denominator
-  call DLSCALE   ; checked exact scaling
+  ld b,l         ; E - 23
+  ld hl,DDEN     ; D up by E - 23
+  call DLSCALE
+
+; The division works on the low DOPT
+; bytes alone: enough for D * 2^24,
+; (D's bits + 24) / 8 rounded up, which
+; N is also below. That is 4 to 125
+; bytes.
 
 DRSHDONE:
   jp c,TRAP_IQ
-  ld hl,DDEN     ; trial divisor bound
-  call DB128
-  ld hl,31       ; ceil((D bits+24)/8)
-  add hl,bc
-  srl h          ; divide bit bound by8
+  ld hl,DDEN
+  call DB128     ; D's bit length
+  ld hl,31       ; plus 24, plus 7 to
+  add hl,bc      ; round up
+  srl h          ; HL / 2
   rr l
-  srl h
-  rr l           ; retain rounded bound
-  srl h
+  srl h          ; HL / 4
   rr l
-  ld a,l         ; span is4..125 bytes
+  srl h          ; HL / 8
+  rr l
+  ld a,l         ; the span, 4 to 125
   ld (DOPT),a
-  ld hl,DDEN     ; start quotient bit24
-  ld de,DTMP     ; private divisor copy
-  call DC128     ; exact buffer snapshot
-  ld hl,DTMP     ; aligned divisor work
-  ld b,24
-  call DLSCALE   ; checked exact scaling
+  ld hl,DDEN     ; a copy of D,
+  ld de,DTMP
+  call DC128
+  ld hl,DTMP
+  ld b,24        ; shifted up 24, the
+  call DLSCALE   ; divisor for bit 24
   jp c,TRAP_IQ
   ld hl,0
-  ld (DQUOT),hl  ; quotient low word
-
-; quotient high word
-
+  ld (DQUOT),hl  ; the quotient, 0
   ld (DQUOT+2),hl
-  ld a,25        ; bits24down0 inclusive
-  ld (DSTEP),a   ; quotient steps remain
+  ld a,25        ; bits 24 down to 0
+  ld (DSTEP),a
+
+; Long division, a bit at a time: the
+; divisor halves each step, and N keeps
+; the remainder.
 
 DRDIV:
-  ld hl,DNUM     ; compare remainder
-  ld de,DTMP     ; private divisor copy
-  ld a,(DOPT)    ; active work span
-  call DGSPAN    ; exact integer compare
+  ld hl,DNUM
+  ld de,DTMP
+  ld a,(DOPT)    ; over the span
+  call DGSPAN    ; N below the divisor?
   jr c,DRBIT0
-  ld hl,DNUM     ; exact numerator
-                 ; buffer
-  ld de,DTMP     ; private divisor copy
-  ld a,(DOPT)    ; active work span
-  call DSSPAN    ; subtract trial
-                 ; divisor
-  scf            ; quotient bit is1
+  ld hl,DNUM
+  ld de,DTMP
+  ld a,(DOPT)
+  call DSSPAN    ; no: subtract it
+  scf            ; and a 1 bit
   jr DRQBIT
 
 DRBIT0:
-  or a           ; quotient bit is0
+  or a           ; a 0 bit
 
 DRQBIT:
-  ld hl,DQUOT    ; four-byte quotient
-  ld b,4         ; four quotient bytes
+  ld hl,DQUOT
+  ld b,4         ; its four bytes
 
 DRQLOOP:
-  rl (hl)        ; append next quotient
-                 ; bit
-  inc hl
+  rl (hl)        ; shift the bit into
+  inc hl         ; the quotient
   djnz DRQLOOP
-  ld hl,DTMP     ; aligned divisor work
-  ld a,(DOPT)    ; active work span
-  call DRSPAN    ; next divisor
-                 ; alignment
-  ld a,(DSTEP)   ; remaining division
-                 ; bits
-  dec a
-  ld (DSTEP),a   ; quotient steps remain
+  ld hl,DTMP
+  ld a,(DOPT)
+  call DRSPAN    ; the divisor halves
+  ld a,(DSTEP)
+  dec a          ; bits left
+  ld (DSTEP),a
   jr nz,DRDIV
-  ld hl,DNUM     ; compare twice
-                 ; remainder
+
+; Round by the remainder R: 2R against
+; D. Above rounds up, below down, and a
+; tie goes to the even quotient.
+
+  ld hl,DNUM     ; double R
   ld b,1
-  call DLSCALE   ; checked exact scaling
+  call DLSCALE
   jp c,TRAP_IQ
-  ld hl,DNUM     ; exact numerator
-                 ; buffer
-  ld de,DDEN     ; exact denominator
-  ld a,(DOPT)    ; active work span
-  call DGSPAN    ; exact integer compare
-  jr c,DRPACK
-  jr nz,DRUP
-  ld a,(DQUOT)   ; quotient parity
-  and 1          ; exact tie: keep even
+  ld hl,DNUM     ; 2R
+  ld de,DDEN
+  ld a,(DOPT)    ; over the span
+  call DGSPAN    ; 2R against D
+  jr c,DRPACK    ; below: keep
+  jr nz,DRUP     ; above: round up
+  ld a,(DQUOT)   ; a tie: an odd
+  and 1          ; quotient rounds up
   jr z,DRPACK
 
 DRUP:
-  ld hl,DQUOT    ; four-byte quotient
-  ld b,4         ; four quotient bytes
+  ld hl,DQUOT
+  ld b,4         ; its four bytes
 
 DRINC:
-  inc (hl)       ; rounded mantissa
-                 ; carry
+  inc (hl)       ; add 1, with carry
   jr nz,DRPACK
   inc hl
   djnz DRINC
 
+; Rounding up from 2^24 - 1 reaches
+; 2^24: halve it and raise E.
+
 DRPACK:
-
-; rounding carry byte
-
   ld a,(DQUOT+3)
-  or a
+  or a           ; 2^24 reached?
   jr z,DRHIDDEN
-  ld hl,(DQUOT)  ; rounded mantissa low
-
-; rounded mantissa high
-
+  ld hl,(DQUOT)
   ld de,(DQUOT+2)
-  srl d          ; mantissa rounded
-                 ; to2^24
+  srl d          ; halved, to 2^23
   rr e
   rr h
   rr l
-  ld (DQUOT),hl  ; quotient low word
-
-; rounded high word
-
+  ld (DQUOT),hl  ; the significand
   ld (DQUOT+2),de
-
-; phase scale/exponent
-
   ld hl,(DPOWER)
-  inc hl         ; carry advances
-                 ; exponent
-
-; phase scale/exponent
-
+  inc hl         ; and E one higher
   ld (DPOWER),hl
 
 DRHIDDEN:
-
-; hidden/fraction byte
-
   ld a,(DQUOT+2)
-  bit 7,a        ; flushed subnormal
-                 ; result
-  jr z,DZERO
-
-; phase scale/exponent
-
+  bit 7,a        ; the hidden bit?
+  jr z,DZERO     ; no: subnormal, so 0
   ld hl,(DPOWER)
-  ld a,h         ; high scale byte
-  or a
-  jr nz,DRBIAS   ; negative normal
-                 ; exponent
+  ld a,h
+  or a           ; a negative E is in
+  jr nz,DRBIAS   ; range by now
   ld a,l
-  cp 128         ; binary overflow bound
-  jr nc,DFOV
+  cp 128         ; did rounding reach
+  jr nc,DFOV     ; 2^128?
 
 DRBIAS:
-  ld de,127      ; binary32 exponent
-                 ; bias
-  add hl,de      ; biased exponent1..254
+  ld de,127      ; the bias
+  add hl,de      ; exponent 1 to 254
   ld a,l
   rrca
-  and $80        ; low exponent bit in
-                 ; E7
+  and $80        ; its bit 0, for E7
   ld c,a
-
-; hidden/fraction byte
-
   ld a,(DQUOT+2)
-  and $7F        ; remove hidden bit
+  and $7F        ; drop the hidden bit
   or c
   ld e,a
   ld a,l
-  srl a          ; exponent high7bits
+  srl a          ; exponent bits 7..1
   ld d,a
-  ld a,(DSIGN)   ; original numeric sign
-  and $80        ; number sign only
+  ld a,(DSIGN)
+  and $80        ; and the number's sign
   or d
   ld d,a
-  ld hl,(DQUOT)  ; rounded mantissa low
+  ld hl,(DQUOT)  ; the low 16 bits
   jr DFINISH
 
 DFOV:
-  jp TRAP_FOV    ; no destination
-                 ; mutation
+  jp TRAP_FOV    ; nothing written
 
 DZERO:
-  ld hl,0        ; always positive zero
+  ld hl,0        ; +0, never -0
   ld de,0
 
-; Publish rounded DEHL to owned output.
-; Restore public ix, return counted
-; cursor HL and remaining B. This tail
-; owns the F32DEC preservation frame.
-; Main regs/flags change; iy/alts stay.
+; Store DEHL at the result's address,
+; restore F32DEC's IX and return HL
+; after the number and B the bytes
+; left. AF and C change.
 
 DFINISH:
-
-; caller result pointer
-
   ld bc,(DRESULT)
-  ld a,l         ; little-endian result
-  ld (bc),a
+  ld a,l
+  ld (bc),a      ; byte 0, the lowest
   inc bc
-  ld a,h         ; high scale byte
-  ld (bc),a
+  ld a,h
+  ld (bc),a      ; byte 1
   inc bc
-  ld a,e         ; exponent low/fraction
-  ld (bc),a
+  ld a,e
+  ld (bc),a      ; byte 2
   inc bc
-  ld a,d         ; sign/exponent high
-  ld (bc),a
-
-; counted source cursor
-
+  ld a,d
+  ld (bc),a      ; sign and exponent
   ld hl,(DINPUT)
-  ld a,(DREM)    ; remaining input count
-  ld b,a         ; counted unconsumed
-                 ; tail
-  pop ix
+  ld a,(DREM)
+  ld b,a         ; the bytes left
+  pop ix         ; F32DEC's IX
   ret
 
-; Shift HL left B using only its needed
-; byte span. Caller proves bit length
-; plus B fits1024bits, and higher bytes
-; are zero. Return CF from shift; HL
-; preserved, AF/BC/DE change, index/alts
-; stay. Stack6 below helper entry.
+; Shift the number at HL left B bits,
+; working on only the bytes the result
+; needs: its bit length plus B, rounded
+; up to bytes. The caller makes sure
+; that is at most 1024 bits. The span
+; always holds the result, so CF comes
+; back clear. HL is kept. AF, BC and DE
+; change. Six bytes of stack.
 
 DLSCALE:
-  ld a,b         ; zero shift needs no
-                 ; scan
-  or a
+  ld a,b
+  or a           ; no shift?
   ret z
-  push bc        ; retain shift count in
-                 ; B
-  push hl        ; retain buffer pointer
-  call DB128     ; exact current bit
-                 ; length
+  push bc        ; the shift count
+  push hl
+  call DB128     ; BC = the bit length
   pop hl
-  pop de         ; D=original shift
-                 ; count
+  pop de         ; D = the shift count
   push hl
   ld h,0
-  ld l,d         ; add requested bit
-                 ; growth
-  add hl,bc
-  ld bc,7        ; round span up to
-                 ; bytes
-  add hl,bc
-  srl h          ; divide by8
+  ld l,d         ; HL = the shift
+  add hl,bc      ; plus the bit length
+  ld bc,7
+  add hl,bc      ; rounded up to bytes
+  srl h          ; HL / 2
   rr l
-  srl h
-  rr l           ; keep high-count bits
-  srl h
+  srl h          ; HL / 4
   rr l
-  ld a,l         ; bounded active byte
-                 ; span
-  ld b,d         ; requested shift count
-  pop hl         ; original buffer
-                 ; address
-  jp DLSPAN      ; tail, reuse caller
-                 ; frame
+  srl h          ; HL / 8
+  rr l
+  ld a,l         ; the span in bytes
+  ld b,d         ; the shift count
+  pop hl
+  jp DLSPAN      ; shift, and return

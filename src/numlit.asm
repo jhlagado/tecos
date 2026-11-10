@@ -1,80 +1,83 @@
-; Compiler-private numeric literal
-; bridge. Uses the same exact decimal
-; kernel as generated runtime callers.
+; The compiler's numeric literal bridge.
+; NLPARSE runs the exact decimal kernel
+; that VAL uses in a program, and NLFOV
+; turns the kernel's overflow trap back
+; into a status. The host supplies
+; DWORK, the kernel's 400 bytes of work,
+; and binds TRAP_FOV to NLFOV and
+; TRAP_IQ to its own fault, as
+; numbody.asm does in the compiler.
 
-; HL=counted source, B=bytes0..255.
-; Accept only initial digit or dot;
-; unary signs belong to expressions.
-; A0/CF0: NLVALUE holds f32, HL/B tail.
-; A1/CF1: deferred overflow, HL/B tail,
-; NLVALUE unchanged. A2/CF1: not a
-; literal, cursor/count/value unchanged.
-; Nonreentrant. TAB/token exponent uses
-; decimal mode3. Preserve ix/iy/alts;
-; main registers/flags scratch. Owned
-; source, bridge8state and DWORK400
-; exclude code/live stack/each other.
-; Spans nonwrap, below memory ceiling.
+; Convert the literal at HL, B bytes
+; long, if it starts with a digit or a
+; point: a sign belongs to the
+; expression. Spaces and TAB may join
+; digits, and an exponent's sign may be
+; a token. A 0, NC: NLVALUE is its f32.
+; A 1, C: too large, NLVALUE unchanged.
+; Both leave HL and B after it. A 2, C:
+; not a literal, HL, B and NLVALUE
+; unchanged. IX, IY and the alternates
+; survive. Not reentrant. The source,
+; NLSP to NLVALUE and DWORK must not
+; overlap each other, code or the stack,
+; or wrap.
 
 NLPARSE:
-  ld a,b         ; empty span never read
+  ld a,b         ; no bytes: none read
   or a
   jr z,NLNO
-  ld a,(hl)      ; expression entry test
-  cp '.'
+  ld a,(hl)
+  cp '.'         ; a point may start it
   jr z,NLSTART
   cp '0'         ; digit required
   jr c,NLNO
   cp '9'+1
   jr nc,NLNO
 
+; An overflow leaves the kernel's frame
+; on the stack. NLFOV returns from here
+; with this SP and IX.
+
 NLSTART:
-
-; checkpoint before decimal CALL
-
-  ld (NLSP),sp
-
-; decimal may leave its ix frame live
-
-  ld (NLIX),ix
-  ld de,NLVALUE  ; compiler-owned result
-  ld c,3         ; token signs/TAB
-  call F32DEC    ; shared exact kernel
-  xor a          ; literal success0/CF0
+  ld (NLSP),sp   ; the caller's return
+  ld (NLIX),ix   ; and its IX
+  ld de,NLVALUE  ; the result's place
+  ld c,3         ; token signs, TAB
+  call F32DEC
+  xor a          ; a value, NC
   ret
 
 NLNO:
-  ld a,2         ; no literal consumed
+  ld a,2         ; not a literal
   scf
   ret
 
-; Compiler-only nonreturning F32DEC
-; overflow hook. Lexing is complete;
-; DINPUT/DREM still hold its exact tail.
-; Discard only frames below saved SP,
-; restore ix and return status1 to the
-; original NLPARSE caller. No numeric
-; result writes or diagnostic here.
-; Other core traps must not use this.
+; The kernel's overflow trap, reached by
+; a JP from TRAP_FOV with its frames
+; still on the stack. Restore the SP
+; and IX saved by NLPARSE, or by DATA's
+; DTNUM, and return A 1 with carry to
+; that caller, with HL and B after the
+; literal: the scan ends before the
+; rounding that overflows. NLVALUE is
+; not written. No other trap may come
+; here.
 
 NLFOV:
-  ld sp,(NLSP)   ; original caller frame
-  ld ix,(NLIX)   ; public index contract
-
-; first unconsumed byte
-
+  ld sp,(NLSP)   ; the caller's frame
+  ld ix,(NLIX)
   ld hl,(DINPUT)
-  ld a,(DREM)    ; remaining count
+  ld a,(DREM)    ; its byte count
   ld b,a
-  ld a,1         ; defer overflow thunk
-                 ; required if executed
+  ld a,1         ; too large
   scf
   ret
 
 NLSP:
-  DW 0
+  DW 0           ; the caller's SP
 NLIX:
-  DW 0
+  DW 0           ; and IX
 NLVALUE:
-  DS 4
+  DS 4           ; the f32 result
 NLEND:

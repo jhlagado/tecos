@@ -1,65 +1,72 @@
-; BASIC logic uses signed 16-bit values.
-; Conversion errors leave inputs intact.
+; NOT, AND and OR. Each operand is
+; floored to a signed 16-bit word, the
+; bits are combined and the result is
+; promoted back to an f32.
 
-; A=0 NOT, 1 AND or 2 OR.
-; HL=left/result, DE=right (f32).
-; NOT ignores DE. Result is f32.
-; LOGWORK is four private bytes.
-; IX/IY/alts preserved, main regs/flags
-; scratch. Calls must not overlap.
-; ABI: docs/numeric-logic-abi.md
+; Apply operation A to the f32 values at
+; HL and DE, leaving the result at HL:
+; 0 is NOT, which ignores DE, 1 is AND
+; and 2 is OR. AND and OR convert the
+; right value first, as the reference
+; does. A floor outside -32768 to
+; 32767, an exponent 255 value or an A
+; above 2 jumps to TRAP_IQ, which does
+; not return, with HL's bytes kept. The
+; words go in LOGWORK, so calls must not
+; overlap. IX, IY and the alternates are
+; kept. See docs/numeric-logic-abi.md.
 
 F32LOG:
-  cp 3           ; admit only0..2
+  cp 3           ; an operation 0..2?
   jp nc,TRAP_IQ
-  push hl        ; public destination
-  push af        ; selected operation
-  or a
+  push hl        ; the destination
+  push af        ; the operation
+  or a           ; NOT?
   jr z,LNOT
-  ex de,hl       ; right source first
-  push de        ; retain left pointer
+  ex de,hl       ; HL = the right value
+  push de        ; the left, for later
   ld de,LOGWORK+2
-  call F32I16    ; right floor and range
-  pop hl         ; original left source
+  call F32I16    ; the right's word
+  pop hl
   ld de,LOGWORK
-  call F32I16    ; left floor and range
-  pop af         ; both values admitted
-  dec a          ; AND is operation1
+  call F32I16    ; the left's word
+  pop af
+  dec a          ; 1 is AND
   ld hl,(LOGWORK)
   ld de,(LOGWORK+2)
-  jr z,LAND      ; Z is from DEC
-  ld a,l         ; OR low/high words
+  jr z,LAND      ; Z is from the DEC
+  ld a,l         ; OR the low bytes
   or e
   ld l,a
-  ld a,h         ; include the sign bit
+  ld a,h         ; then the high bytes
   or d
   ld h,a
   jr LSTORE
 
 LAND:
-  ld a,l         ; AND low/high words
+  ld a,l         ; AND the low bytes
   and e
   ld l,a
-  ld a,h         ; include the sign bit
+  ld a,h         ; then the high bytes
   and d
   ld h,a
   jr LSTORE
 
 LNOT:
   ld de,LOGWORK
-  call F32I16    ; convert sole operand
-  pop af         ; discard operation0
+  call F32I16    ; its word
+  pop af         ; drop the operation
   ld hl,(LOGWORK)
-  ld a,l         ; invert both int bytes
+  ld a,l         ; NOT flips every bit
   cpl
   ld l,a
-  ld a,h         ; invert the sign too
+  ld a,h         ; the high byte's too
   cpl
   ld h,a
 
 LSTORE:
   ld (LOGWORK),hl
-  ld hl,LOGWORK  ; owned int16 result
-  pop de         ; public destination
-  jp I16F32      ; exact promotion/RET
+  ld hl,LOGWORK  ; the word result
+  pop de         ; the destination
+  jp I16F32      ; promote, and return
 LOGEND:

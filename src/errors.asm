@@ -1,31 +1,46 @@
-; Fatal compiler diagnostics and
-; cleanup. Keep the primary failure even
-; when a close also fails. An owned
-; temporary is named for recovery, not
-; silently deleted. Every error path
-; ends at warm boot.
+; The compiler's ways out. A fatal error
+; prints its message, closes what this
+; run has open and names each file it
+; made and keeps, so a failed build
+; loses nothing: the temporary and an
+; old COM moved aside stay on disk. A
+; close that fails during cleanup is a
+; warning after the first message, which
+; stays the error reported. Every exit
+; ends in FINISH, which gives back RST 1
+; to RST 6, settles THOR.ERR and warm
+; boots with a return code.
 
-; Reject an invalid invocation. No
-; arguments; select the message for
-; ERROR, which never returns. DE changes
-; before ERROR takes over.
+; THOR.ERR is the one-record file TED
+; reads after a failed build: the place,
+; NAME.BAS:line:1:, then the first line
+; of the message. ERRCH keeps those
+; bytes in SRCBUF as they are printed,
+; and ERRLEN counts them.
+
+; The entries from USAGE to ORDERERR
+; take no arguments. Each puts its
+; message in DE and goes to ERROR, so
+; none returns.
+
+; The command line does not name one
+; valid source file. No file is open.
 
 USAGE:
   ld de,USEMSG
-  jr ERROR       ; no file opened yet
+  jr ERROR       ; nothing to clean up
 
-; Reject a compiler image above the TPA
-; ceiling; the incoming stack is still
-; in use. The workspace is not cleared
-; yet and no file is open, so only the
-; message is printed before FINISH. No
-; arguments; never returns. THOR.ERR
-; is written from page zero, since the
-; workspace isn't there.
+; The TPA is too small for the compiler
+; and its workspace. START has not yet
+; cleared the workspace or moved the
+; stack, so the message is printed and
+; THOR.ERR written from page zero alone,
+; and FINISHX exits without the RST
+; vectors, which are not claimed yet.
 
 NOMEM:
   ld de,MEMMSG
-  ld c,9         ; CP/M diagnostic text
+  ld c,9         ; print the message
   call 5
   ld hl,MEMMSG   ; THOR.ERR's record,
   ld c,MEMLEN    ; with no place
@@ -33,254 +48,238 @@ NOMEM:
   ld de,$FF00    ; failure return code
   jp FINISHX     ; nothing claimed yet
 
-; Protect the existing final COM; do not
-; replace it. No arguments; select the
-; message for ERROR, which never
-; returns. DE changes before ERROR takes
-; over.
+; The final COM exists and is read-only.
+; NOFINAL finds it before compiling, and
+; it is kept.
 
 PROTECT:
-
   ld de,EXISTMSG
   jr ERROR       ; keep existing final
 
-; Retain the file I/O failure as the
-; primary diagnostic. No arguments;
-; select the message for ERROR, which
-; never returns. DE changes before ERROR
-; takes over.
+; A BDOS file operation failed: an open,
+; read, write, make, close or rename.
+; Its cause is the error reported, even
+; when the cleanup fails too.
 
 IOERR:
   ld de,IOMSG
   jr ERROR       ; keep first I/O cause
 
-; Reject changed source or layout before
-; publishing the temporary. No
-; arguments; select the message for
-; ERROR, which never returns. DE changes
-; before ERROR takes over.
+; Pass 2 did not agree with pass 1: the
+; source's CRC, the image size, a line's
+; address or a bound name differs, so
+; the source changed between passes.
+; The compiler's invariant traps use it
+; too.
 
 CHANGED:
   ld de,CHNGMSG
   jr ERROR       ; abandon publication
 
-; Refuse an initial-slice size or
-; arithmetic bound. No arguments; select
-; the message for ERROR, which never
-; returns. DE changes before ERROR takes
-; over.
+; A size or count limit was exceeded,
+; such as a line over 255 bytes, code
+; past FFFFh, an image too big for the
+; TPA, a full table or nesting, or no
+; temporary name free.
 
 CAPACITY:
   ld de,CAPMSG
   jr ERROR       ; overflow is refused
 
-; Reject a byte outside the source-text
-; contract. No arguments; select the
-; message for ERROR, which never
-; returns. DE changes before ERROR takes
-; over.
+; The source holds a byte that is not
+; text: a control byte other than tab,
+; CR or LF, or DEL and above. READBYTE
+; finds it.
 
 BADSRC:
   ld de,BADMSG
   jr ERROR       ; reject invalid text
 
-; Diagnose a construct outside the
-; implemented slice. No arguments;
-; select the message for ERROR, which
-; never returns. DE changes before ERROR
-; takes over.
+; A statement or form this compiler
+; does not take, reported as "Not
+; implemented". An unnumbered line, or
+; one numbered past 63999, comes here
+; too.
 
 SLICE:
-
   ld de,SLICEMSG
+  jr ERROR       ; not implemented
 
-  jr ERROR       ; incomplete slice
-
-; Reject a line number that does not
-; exceed the one before it. Source is
-; compiled as written, not edited.
+; A line number not above the one before
+; it. The source is compiled as written,
+; never sorted or replaced line by line
+; as the BASIC editor would.
 
 ORDERERR:
   ld de,ORDMSG   ; out-of-order line
   jr ERROR       ; never returns
 
-; Terminate with the primary
-; dollar-ended message at DE. Close
-; owned source and temporary handles,
-; reporting secondary close failures
-; without losing that primary error.
-; Name any owned temporary; never delete
-; it silently. FINISH restores DMA and
-; returns code FF00h. Registers are
-; disposable; this entry never returns.
+; Fail with the dollar-ended message at
+; DE. Begin THOR.ERR's record with the
+; place, then print the message and keep
+; it. Warn if the probe of the final COM
+; failed to close. Close the source and
+; the temporary if open, warning if a
+; close fails. Name the temporary and
+; any backup of the old COM, which stay
+; on disk, then FINISH with FF00h.
+; Never returns.
 
 ERROR:
   call ERRPRE    ; THOR.ERR's place
   call ERRSTR    ; print and keep it
-
-; defer close warning
-
   ld a,(FINFAIL)
-  or a           ; prior close failure
+  or a           ; the probe close?
   jr z,ERRSRC    ; no secondary warning
   ld de,FINWARN
-  ld c,9         ; CP/M diagnostic text
+  ld c,9         ; print the warning
   call 5
 
 ERRSRC:
-
-; source owned by us
-
   ld a,(SRCOPEN)
-  or a           ; source still open
+  or a           ; the source open?
   jr z,ERRCLOSE
   ld de,SRCFCB
   ld c,16        ; BDOS close
-  call BDOSFF    ; FFh is failure
-
-; keep primary failure
-
+  call BDOSFF    ; Z: it failed
   jr nz,ERRCLOSE
   ld de,SRCWARN
-  ld c,9         ; CP/M diagnostic text
+  ld c,9         ; print the warning
   call 5
 
 ERRCLOSE:
-
-; temporary still open
-
   ld a,(OUTOPEN)
-  or a           ; temp still open
+  or a           ; the temporary open?
   jr z,ERRTEMP
   ld de,OUTFCB
   ld c,16        ; BDOS close
-  call BDOSFF    ; FFh is failure
-  jr nz,ERRTEMP  ; keep primary failure
+  call BDOSFF    ; Z: it failed
+  jr nz,ERRTEMP
   ld de,OUTWARN
-  ld c,9         ; CP/M diagnostic text
+  ld c,9         ; print the warning
   call 5
 
-; Report the exact temporary that this
-; run owns, including its type.
+; Name the exact temporary this run
+; made, with its type, so it can be
+; recovered.
 
 ERRTEMP:
   ld a,(OWNED)
-  or a           ; current output owned?
+  or a           ; a temporary kept?
   jr z,ERRDONE
-
-; output recovery name
-
   ld hl,OUTFCB+1
-  call REPORTMP  ; exact recovery name
+  call REPORTMP  ; its name
   ld a,(BAKOWN)
   or a           ; the old COM put by?
   jr z,ERRDONE
   ld hl,BAKNAME+1
   call REPORTMP  ; where the old COM is
 
-; FF00h, as TAS gives: under TEC-OS, as
+; FF00h, as TAS gives. Under TEC-OS, as
 ; under CP/M 3, a code from FF00h to
 ; FFFEh is a failure, so the CCP skips
-; a ! : piece after it. 1 is a success.
+; a ! : piece after it. Lower codes are
+; successes.
 
 ERRDONE:
   ld de,$FF00    ; failure return code
   jr FINISH
 
-; Report the owned 8.3 name at HL with a
-; diagnostic prefix and newline. Caller
-; selects only this run's owned files.
-; Returns after printing; BDOS may
-; change all registers. No file changes.
+; Print "Temporary retained: " and the
+; eight-byte name and three-byte type at
+; HL as NAME.TYP, then a newline. The
+; caller passes only a file this run
+; made and keeps. Printed only, not kept
+; for THOR.ERR. All registers may
+; change.
 
 REPORTMP:
-  push hl        ; keep recovery name
+  push hl        ; the name
   ld de,TEMPMSG
-  ld c,9         ; dollar-ended message
+  ld c,9         ; print the prefix
   call 5
   pop hl
-  ld b,11        ; fixed base plus type
-
-; Format the fixed eight-byte base and
-; three-byte type with a separating dot.
+  ld b,11        ; name and type bytes
 
 ERRNAME:
   ld a,b
-  cp 3           ; type after 8 bytes
+  cp 3           ; the type next?
   jr nz,ERRCHAR
   push bc
   push hl
   ld e,'.'
-  ld c,2         ; one filename byte
+  ld c,2         ; print the dot
   call 5
   pop hl
   pop bc
 
 ERRCHAR:
   push bc
-  push hl        ; name cursor survives
+  push hl        ; BDOS may change them
   ld e,(hl)
-  ld c,2         ; one filename byte
+  ld c,2         ; print the byte
   call 5
   pop hl
   pop bc
   inc hl
-  djnz ERRNAME   ; exact recovery name
+  djnz ERRNAME   ; all eleven bytes
   ld de,ENDMSG
-  ld c,9         ; CP/M diagnostic text
+  ld c,9         ; then the newline
   call 5
-
   ret
 
-; End the compiler with status in DE.
-; Give back RST 1 to RST 6 and settle
-; THOR.ERR, then restore DMA before
-; setting
-; TEC-OS return code 108, then jump to
-; warm boot at zero. Never returns; no
-; register or flag state survives as a
-; caller result. No ROM warm-boot
-; address is assumed.
+; Exit with the return code in DE. Give
+; back RST 1 to RST 6, settle THOR.ERR,
+; set the DMA back to 80h, set the code
+; through BDOS 108 and jump to 0000h,
+; the warm boot, wherever it leads.
+; FINISHX is the same exit for NOMEM,
+; which has claimed no vectors and has
+; written its own THOR.ERR. Never
+; returns.
 
 FINISH:
-  push de        ; keep exit status
+  push de        ; the return code
   call RSTSWAP   ; the old vectors
   call THORDO    ; TED's THOR.ERR
   jr FINDMA
 
 FINISHX:
-  push de        ; keep exit status
+  push de        ; the return code
 
 FINDMA:
   ld de,$80
-  ld c,26        ; select DMA record
+  ld c,26        ; the default DMA
   call 5
-  pop de         ; then set that status
+  pop de         ; the return code
   ld c,108       ; TEC-OS return code
   call 5
   jp 0
 
-; Exchange the six vectors with RSTIMG:
-; the first call claims them and keeps
-; the old bytes, the second puts those
-; back. Main registers change.
+; Exchange the three bytes at each of
+; RST 1 to RST 6, 0008h to 0030h, with
+; the six JPs in RSTIMG. START's call
+; claims the vectors and keeps what they
+; held, and FINISH's puts that back,
+; even a service's jump. AF, BC, DE and
+; HL change.
 
 RSTSWAP:
   ld hl,RSTIMG
-  ld de,8        ; RST 1
-  ld b,6
+  ld de,8        ; RST 1's vector
+  ld b,6         ; six vectors
 
 RSWVEC:
   ld c,3         ; JP and its target
 
 RSWBYTE:
-  ld a,(de)      ; vector byte
+  ld a,(de)      ; the vector's byte
   push af
-  ld a,(hl)      ; image byte
+  ld a,(hl)      ; the image's byte
   ld (de),a
   pop af
-  ld (hl),a      ; kept
-  inc hl         ; next image byte
+  ld (hl),a      ; kept in the image
+  inc hl
   inc de
   dec c          ; the next of three
   jr nz,RSWBYTE
@@ -291,14 +290,14 @@ RSWBYTE:
   ret
 
 ; Report a BASIC error found while
-; compiling (BZ-22): its BASIC error
-; text and the line number, then the
-; usual cleanup, so no program is
+; compiling, as BASIC prints it, such
+; as ?SYNTAX ERROR IN 120. Syntax, a
+; missing line target, a type mismatch
+; the source fixes and an oversized
+; literal are found here. Errors that
+; depend on data stay at run time. Then
+; the usual cleanup, so no program is
 ; published.
-; Syntax, missing static targets, static
-; type mismatches and oversized literals
-; are found here; errors that depend on
-; data stay at run time.
 
 SYNERR:
   ld hl,CSYNMSG  ; ?SYNTAX ERROR IN
@@ -319,9 +318,11 @@ OVERR:
   ld hl,NOVMSG   ; ?OVERFLOW
   ld b,NOVLEN
 
-; Print B text bytes from HL, then the
-; line number and a newline through
-; ERROR, which never returns.
+; Print and keep the B bytes of error
+; text at HL after THOR.ERR's place,
+; then NUMBER, the BASIC line. Erase the
+; temporary, then go to ERROR with the
+; newline. Never returns.
 
 CERROR:
   call ERRPRE    ; THOR.ERR's place
@@ -331,20 +332,18 @@ CERRLOOP:
   call ERRCH     ; print and keep it
   inc hl
   djnz CERRLOOP  ; whole error text
-
-; Then the line being compiled.
-
   ld hl,(NUMBER)
-  call PRDEC     ; decimal line
+  call PRDEC     ; the BASIC line
 
 ; A source error leaves nothing worth
 ; recovering, so this run's temporary,
-; claimed before pass2, is closed and
-; erased. A failed erase keeps OWNED so
-; that ERROR names the file.
+; made before pass 2, is closed and
+; erased. A failed close leaves OUTOPEN
+; set, and a failed erase leaves OWNED
+; set, so ERROR reports it.
 
   ld a,(OWNED)
-  or a           ; temporary claimed?
+  or a           ; temporary made?
   jr z,CERRDONE
   ld de,OUTFCB
   ld c,16        ; close it first
@@ -365,9 +364,10 @@ CERRDONE:
   ld de,ENDMSG   ; newline
   jp ERROR
 
-; Print HL, at most 65535, in decimal
-; without leading zeros. Main registers
-; change; BDOS may change the others.
+; Print HL, 0 to 65535, in decimal with
+; no leading zeros, through ERRCH, so it
+; is kept for THOR.ERR as well. AF, BC,
+; DE and HL change.
 
 PRDEC:
   ld b,0         ; no digit printed yet
@@ -412,8 +412,10 @@ PRCHAR:
 ; LF, in SRCBUF, which no failure reads
 ; again. ERRQT set keeps it without
 ; printing. ERRLEN counts the bytes
-; kept, with bit 7 set once the line
-; ends. A changes; BC, DE, HL survive.
+; kept, at most 126, which leaves room
+; for ^Z, and gets bit 7 once the line
+; ends. AF changes. BC, DE and HL
+; survive.
 
 ERRCH:
   push hl
@@ -449,7 +451,8 @@ ERRCHX:
   ret
 
 ; Print and keep the dollar-ended text
-; at DE. A and DE change.
+; at DE, through ERRCH. DE ends at the
+; dollar. AF and DE change.
 
 ERRSTR:
   ld a,(de)
@@ -465,9 +468,11 @@ ERRSTR:
 ; Begin THOR.ERR's record with the place
 ; TED opens, NAME.BAS:line:1:, before
 ; the first error text. The line is the
-; one in the file, from 1; the column is
-; always 1. No line being read: no
-; place. All registers survive but A.
+; one in the file, from 1, and the
+; column is always 1. Nothing is kept
+; when no line is being read, PHYSLN 0,
+; or text is kept already. Only AF
+; changes.
 
 ERRPRE:
   ld a,(ERRLEN)
@@ -516,9 +521,11 @@ ERPDONE:
   pop hl
   ret
 
-; Settle THOR.ERR for TED at the end: a
+; Settle THOR.ERR at the exit: a
 ; failure's record is the line ERRCH
-; kept, a good compile has none.
+; kept, and a good compile has none, so
+; only the old one is removed. Falls
+; into THORREC.
 
 THORDO:
   ld a,(ERRLEN)
@@ -527,15 +534,16 @@ THORDO:
   ld hl,SRCBUF
 
 ; Settle THOR.ERR, only when THOR.SES is
-; on the current drive. The old one goes
-; unless it is read-only. HL is the new
-; record's text and C its length, or 0
-; for none: one record, the text then
+; on the current drive. The old one is
+; deleted unless it is read-only, which
+; keeps it and writes nothing. HL is the
+; new record's text and C its length, or
+; 0 for none: one record, the text then
 ; ^Z. It uses only the default FCB at
 ; 5Ch and the buffer at 80h, so it works
 ; before the workspace is cleared. BDOS
-; statuses are not checked: the exit
-; status says how it went. All
+; statuses are not checked: the return
+; code says how the build went. All
 ; registers change.
 
 THORREC:
@@ -569,7 +577,7 @@ THFILL:
   ld (de),a
   inc de
   ld a,e
-  or a           ; past FFh?
+  or a           ; reached 0100h?
   jr nz,THFILL
   ld hl,THORERR
   call THNAME    ; a fresh FCB
@@ -590,9 +598,11 @@ THDONE:
   pop hl         ; nothing to write
   ret
 
-; Open the file named at HL in the
-; default FCB. Z when it is absent. All
-; registers change.
+; Open the file named at HL, a drive
+; byte and 8.3 name, in the default FCB.
+; Z when it is absent. Neither file it
+; opens is written, so it is not
+; closed. AF, BC, DE and HL change.
 
 THOPEN:
   call THNAME
@@ -601,7 +611,7 @@ THOPEN:
 
 ; Copy the drive and 8.3 name at HL into
 ; a fresh default FCB. Returns DE at it.
-; A, BC and HL change.
+; AF, BC and HL change.
 
 THNAME:
   ld de,DEFFCB

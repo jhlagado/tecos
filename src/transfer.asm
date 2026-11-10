@@ -1,133 +1,146 @@
-; Native BASIC transfers. GOTO drops its
-; physical line tail. GOSUB saves a
-; native continuation after a checked
-; seven-byte frame push; RETURN uses a
-; helper then jumps to its result.
+; GOTO, GO TO, GOSUB and RETURN. Each
+; target line's address comes from the
+; line table: pass 1 leaves a line not
+; yet read as zero, and in pass 2 a
+; missing line is UNDEF'D STATEMENT at
+; compile time. A GOTO emits nine
+; bytes, LD HL,line, LD DE,target and
+; JP to the transfer module's GOTO,
+; which names the line in any fault.
+; A GOSUB first emits nine more: LD HL
+; with its continuation, LD DE,line and
+; CALL to the control module's push of
+; a seven-byte frame. The continuation
+; is the code just after, 18 bytes on.
+; RETURN calls the control module's
+; RETURN, which gives that address in
+; HL, and jumps to it.
 
-; Lower GOTO with HL after its token.
-; Resolve its decimal target, emitting
-; runtime faults only when executed.
-; Main registers change; resume SCAN.
+; Compile GOTO, with HL after its token,
+; or at a line number that stands for
+; one, as after THEN. The rest of the
+; line is not reached, so compiling
+; resumes at the ELSE of an IF still
+; open, or at the next line. Main
+; registers change.
 
 TRYGOTO:
-  xor a          ; no continuation frame
-  ld (GSFLAG),a  ; GOTO/GOSUB mode
+  xor a          ; no frame
+  ld (GSFLAG),a  ; 0 GOTO, 1 GOSUB
   jr XFER
 
-; Lower GOSUB with HL after its token.
-; Push before resolving runtime faults,
-; preserving historical OOM precedence.
-; Emit same-line continuation after its
-; first unquoted colon. Main registers
-; change; no compiler recursion occurs.
+; Compile GOSUB, with HL after its
+; token. The frame is pushed before the
+; jump, so a full control stack is
+; OUT OF MEMORY first, as in the
+; reference. RETURN resumes after the
+; statement, at its first colon outside
+; quotes. Main registers change.
 
 TRYGSUB:
-  ld a,1         ; select frame helpers
-  ld (GSFLAG),a  ; GOTO/GOSUB mode
+  ld a,1         ; push a frame
+  ld (GSFLAG),a  ; 0 GOTO, 1 GOSUB
 
-; select frame helpers
+; The control module holds the push.
 
   ld (MODCTRL),a
 
+; Shared by both: the source cursor
+; after the keyword stays on the stack.
+
 XFER:
-  call SETGO     ; transfer selected
-  push hl        ; original source tail
-  call GETDEST   ; absolute target in DE
+  call SETGO     ; the transfer module
+  push hl        ; the source cursor
+  call GETDEST   ; DE = the target
   jr GENXFER
 
-; Lower GO with HL after its token.
-; Require the historical TO token
-; next; anything else is a syntax
-; error. Main registers
-; change; original tail is discarded.
+; Compile GO, with HL after its token:
+; only GO TO is taken, as GOTO, and GO
+; followed by anything else is SYNTAX.
+; Main registers change.
 
 TRYGO:
-  xor a          ; no continuation frame
-  ld (GSFLAG),a  ; GOTO/GOSUB mode
-  call SETGO     ; transfer selected
-  push hl        ; balance common path
+  xor a          ; no frame
+  ld (GSFLAG),a  ; 0 GOTO, 1 GOSUB
+  call SETGO     ; the transfer module
+  push hl        ; as XFER keeps it
   rst $20
-  cp $A4         ; historical TO token
+  cp $A4         ; the TO token
   jr nz,BADGO
-  inc hl         ; consume TO token
+  inc hl         ; past TO
   call GETDEST
   jr GENXFER
 
 BADGO:
   jp SYNERR      ; GO without TO
 
-; Resolve decimal prefix at HL through
-; line table; return native target DE.
-; A missing line is UNDEF'D STATEMENT
-; and a bad number SYNTAX, both at
-; compile time.
-; Missing first digits select line0.
-; Source suffix is opaque/tokenized.
-; Main registers change; no allocation.
+; Return in DE the code address of the
+; line whose number is at HL, with HL
+; after it. No digits means line 0, as
+; in the reference. A number above
+; 63999 is SYNTAX. In pass 1 a line not
+; yet read gives DE zero, and in pass 2
+; a missing line is UNDEF'D STATEMENT.
+; Main registers change.
 
 GETDEST:
   rst $20
-  cp '0'         ; first decimal digit
+  cp '0'         ; a digit?
   jr c,DESTZERO
   cp '9'+1
   jr nc,DESTZERO
-  call EDLINE    ; space/TAB join digits
+  call EDLINE    ; DE = the number
   jr c,DESTBAD
   jr DESTLOOK
 
 DESTZERO:
-  ld de,0        ; missing digits:line0
+  ld de,0        ; no digits: line 0
 
 DESTLOOK:
-  call LLOOKUP   ; absent returns zero
+  call LLOOKUP   ; HL = its code, or 0
   jr nc,DESTOK
   ld a,(PASS)
-  cp 2           ; pass2 sees every line
-  jp z,UNDERR    ; no such line
+  cp 2           ; pass 2 has them all
+  jp z,UNDERR
 
 DESTOK:
-  ex de,hl       ; native address result
+  ex de,hl       ; DE = the target
   ret
 
 DESTBAD:
-  jp SYNERR      ; malformed target
+  jp SYNERR      ; too large
 
-; The saved source pointer is below all
-; temporary compiler helper frames. The
-; GOSUB body ends at its continuation,
-; after the source context stamp.
+; Emit the transfer. The stack holds the
+; source cursor after the keyword.
 
 GENXFER:
-
-; keep resolved target
-
   ld (GODEST),de
-  ld a,(GSFLAG)  ; transfer form
-  or a           ; GOTO skips frame push
+  ld a,(GSFLAG)
+  or a           ; GOTO: no frame
   jr z,XFERJUMP
-  ld hl,(POS)    ; first body byte
-  ld de,18       ; fixed GOSUB width
+  ld hl,(POS)
+  ld de,18       ; past both sequences
   add hl,de
-  ex de,hl       ; native continuation
+  ex de,hl       ; the continuation
   rst $28        ; LD HL,continuation
   ld de,(NUMBER)
-  call LDDEW     ; LD DE,BASIC line
-  ld a,$CD       ; CALL frame push
+  call LDDEW     ; LD DE,this line
+  ld a,$CD       ; CALL the frame push
   ld de,CT_PUSH
   call EMITCT
 
 XFERJUMP:
   ld de,(NUMBER)
-  rst $28        ; LD HL,fault line
+  rst $28        ; LD HL,this line
   ld de,(GODEST)
-  call LDDEW     ; LD DE,native target
-  ld a,$C3       ; tail JP, no CPU frame
+  call LDDEW     ; LD DE,the target
+  ld a,$C3       ; JP to the transfer
   ld de,GOTOADDR
   call EMITGO
-  pop hl         ; original source tail
-  ld a,(GSFLAG)  ; transfer form
-  or a           ; GOTO discards tail
-  jr z,GOSKIP
+  pop hl         ; the source cursor
+  ld a,(GSFLAG)
+  or a           ; GOTO: the rest is
+  jr z,GOSKIP    ; not reached
   call TAILCOL   ; RETURN resumes here
   jp NEXTSTMT
 
@@ -141,64 +154,65 @@ GOSKIP:
   jp z,SCAN
   call ELMATCH   ; HL at its ELSE
   jp z,STATEMEN
-  jp SCAN
+  jp SCAN        ; none on this line
 
-; Lower RETURN with HL after its token.
-; Require statement end before checking
-; the control stack, preserving SYNTAX
-; precedence. Valid RETURN calls helper,
-; then jumps to the returned HL. Main
-; registers change; unreachable trailing
-; statements still receive fixed layout.
+; Compile RETURN, with HL after its
+; token. Text after it in the statement
+; is SYNTAX. Emit CALL to the control
+; module's RETURN, which takes the
+; frame, a RETURN WITHOUT GOSUB raised
+; through the transfer module, then
+; JP (HL) to the continuation. Any
+; statements after it are compiled as
+; usual although nothing reaches them.
+; Main registers change.
 
 TRYRET:
-  ld a,1         ; checked control arena
+  ld a,1         ; the control module
 
-; select frame helpers
+; And the transfer module for its error.
 
   ld (MODCTRL),a
-  ld (MODGO),a   ; select error helper
-  call SPENDST   ; statement end?
+  ld (MODGO),a
+  call SPENDST   ; the statement's end?
   jp nz,SYNERR   ; text after RETURN
 
 RETGOOD:
-  ld a,$CD       ; CALL RETURN helper
+  ld a,$CD       ; CALL its RETURN
   ld de,CT_RET
   call EMITCT
-  ld a,$E9       ; JP continuation
+  ld a,$E9       ; JP (HL)
   rst $08
   jp NEXTSTMT
 
-; Scan HL to first unquoted colon or
-; zero. Historical GOSUB saves its text
-; cursor before target parsing; RETURN
-; scans that tail quote-aware, ignoring
-; REM's token meaning. Raw REM bytes
-; remain raw, never keyword-rematched.
-; Changes AF/B/HL; no writes or IO.
+; Move HL to the end of the statement
+; at HL: the first colon outside quotes,
+; an ELSE or the line's end. Quoted
+; text is ASCII, so it holds no ELSE
+; token. AF, B and HL change.
 
 TAILCOL:
-  ld b,0         ; outside quoted region
+  ld b,0         ; bit 0: in quotes
 
 TAILBYTE:
   ld a,(hl)
-  or a           ; physical line end
+  or a           ; the line's end
   ret z
-  cp 34          ; quote boundary
+  cp 34          ; a quote
   jr z,TAILQUOT
   cp $CC         ; ELSE ends it too
   ret z
   cp ':'
   jr nz,TAILNEXT
-  bit 0,b        ; colon active outside
-  ret z
+  bit 0,b        ; a colon outside
+  ret z          ; quotes ends it
 
 TAILNEXT:
-  inc hl         ; next tail byte
+  inc hl         ; the next byte
   jr TAILBYTE
 
 TAILQUOT:
   ld a,b
-  xor 1          ; enter/leave quotation
+  xor 1          ; in or out of quotes
   ld b,a
   jr TAILNEXT

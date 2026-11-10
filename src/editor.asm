@@ -1,113 +1,118 @@
-; Line-header parsing. Only the line
-; number is read here. Statement syntax
-; belongs to the compiler's scan.
+; Reading a line number: the one at the
+; head of each source line, and the
+; target of GOTO, GOSUB and the like.
+; Statements are left to the scan.
 
-; Parse zero-ended text at HL, at most
-; 255 bytes in a bounded raw/transient
-; buffer; suffix may be tokenized.
-; Return DE line number and HL
-; at body, with A one for insert/replace
-; or zero for deletion, carry clear.
-; Space/TAB join numeric digits under
-; the approved ASCII source profile.
-; Blank text returns A two/carry clear;
-; invalid or oversized numbers return
-; two/set. B and C change; no allocation
-; or BDOS. Input bytes remain unchanged.
-; Number zero is valid. On refusal the
-; DE/HL are unspecified on refusal.
+; Read the line number in the
+; zero-ended text at HL, at most 255
+; bytes, which may already be crunched.
+; Spaces and tabs before it and among
+; its digits are skipped, as the
+; reference's CHRGET does. Return carry
+; clear with DE the number, 0 to 63999,
+; and HL at the next byte after spaces:
+; A=1 when text follows, A=0 when none
+; does. Blank text returns A=2, carry
+; clear. No digit, or a number above
+; 63999, returns A=2 with carry set,
+; and DE and HL undefined. The text is
+; not changed. AF, BC, DE and HL change.
 
 EDLINE:
-  ld de,0        ; decimal accumulator
-  ld c,0         ; no digit consumed
+  ld de,0        ; the number so far
+  ld c,0         ; no digit yet
 
 EDLEAD:
   ld a,(hl)
-  cp 32          ; leading source space
+  cp 32          ; a leading space
   jr z,EDSKIP
-  cp 9           ; ASCII TAB whitespace
+  cp 9           ; or tab
   jr nz,EDFIRST
 
 EDSKIP:
-  inc hl         ; ignore header spacing
+  inc hl
   jr EDLEAD
 
 EDFIRST:
-  or a           ; blank editor fragment
+  or a           ; blank text?
   jr z,EDEMPTY
 
 EDNUM:
   ld a,(hl)
-  cp 32          ; CHRGET skips spaces
-  jr z,EDNSPACE
-  cp 9           ; TAB acts as space
+  cp 32          ; a space among the
+  jr z,EDNSPACE  ; digits
+  cp 9           ; or a tab
   jr z,EDNSPACE
   sub '0'
-  cp 10          ; body starts here
-  jr nc,EDEND
-  ld b,a         ; preserve this digit
-  ld c,1         ; at least one digit
-  push hl        ; keep source cursor
+  cp 10          ; not a digit: the
+  jr nc,EDEND    ; number ends
+  ld b,a         ; the digit's value
+  ld c,1         ; a digit was seen
+  push hl
   ld h,d
-  ld l,e         ; previous number
-  add hl,hl      ; multiply by two
+  ld l,e         ; the number so far
+  add hl,hl      ; times two
   jr c,EDOVER
-  add hl,hl      ; multiply by four
+  add hl,hl      ; times four
   jr c,EDOVER
-  add hl,de      ; multiply by five
+  add hl,de      ; times five
   jr c,EDOVER
-  add hl,hl      ; multiply by ten
+  add hl,hl      ; times ten
   jr c,EDOVER
   ld e,b
   ld d,0
-  add hl,de      ; include next digit
+  add hl,de      ; plus the digit
   jr c,EDOVER
   ld a,h
-  cp $FA         ; lines end at 63999
-  jr nc,EDOVER
-  ex de,hl       ; retain checked value
+  cp $FA         ; 64000 is FA00h, so
+  jr nc,EDOVER   ; at most 63999
+  ex de,hl       ; DE = the number
   pop hl
 
 EDNSPACE:
-  inc hl         ; next digit or body
+  inc hl         ; the next byte
   jr EDNUM
 
 EDEND:
   ld a,c
-  or a           ; unnumbered text fails
+  or a           ; no digit at all?
   jr z,EDBAD
+
+; EDNUM has already passed every space
+; and tab, so the test here never finds
+; one.
 
 EDBODY:
   ld a,(hl)
-  cp 32          ; body leading space
+  cp 32          ; a space
   jr z,EDBINC
-  or a           ; empty body deletes
-  ret z
-  ld a,1         ; nonempty replacement
-  or a           ; carry clear, keep DE
+  or a           ; nothing follows?
+  ret z          ; A=0, carry clear
+  ld a,1         ; text follows
+  or a           ; carry clear
   ret
 
 EDBINC:
-  inc hl         ; body spacing only
+  inc hl
   jr EDBODY
 
-; Refuse arithmetic/range overflow with
-; the saved cursor removed from stack.
-; Return the EDLINE error contract.
+; A number above 63999: drop the
+; cursor EDNUM saved, then refuse it as
+; EDBAD does, A=2 with carry set.
 
 EDOVER:
-  pop hl         ; balance digit save
+  pop hl         ; the saved cursor
 
 EDBAD:
-  ld a,2         ; malformed line number
+  ld a,2         ; not a line number
   scf
   ret
 
-; A blank physical fragment has no edit
-; effect. Return A two with carry clear;
-; the caller must not pass it to NEDIT.
+; Blank text: return A=2 with carry
+; clear, DE zero and HL at the zero
+; byte. It names no line.
 
 EDEMPTY:
-  ld a,2         ; blank, not deletion
-  or a
+  ld a,2         ; blank
+  or a           ; carry clear
   ret

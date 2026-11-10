@@ -1,108 +1,116 @@
-; Canonical compiler variable identity.
-; This scanner does not allocate cells,
-; enforce reserved system identities or
-; decide scalar/array namespace. The
-; caller consumes the returned boundary.
+; Reading a variable's name. A name is
+; a letter, then any letters and
+; digits, of which only the first two
+; characters count, as in the
+; reference, then an optional $ or %.
+; Spaces and tabs inside it are
+; skipped. The key is the two
+; characters folded to upper case. This
+; file only reads the name: binding it
+; to a cell, and telling an array from a
+; scalar, belong to the callers. Keyword
+; tokens are not name characters, so a
+; name ends at one.
 
-; Parse at most255zero-ended bytes atHL.
-; Source outside literals is transient
-; token text. Return DE=two ASCII name
-; characters (E first,D second or zero),
-; A=0f32/1integer/2string, carry clear.
-; HL points at next nonspace byte after
-; full name/suffix, which DEFINT and
-; the like supply when it is absent.
-; Only two name characters count. A3
-; with carry set means a bad first byte,
-; left unconsumed. DE unspecified.
-; AF/DE/HL; other registers survive.
-; No source/state writes or allocation.
-; Temporary CPU call frames; no OS.
+; Read the name at HL, after any spaces,
+; in a zero-ended line. Return carry
+; clear, with E its first character and
+; D its second or zero, A its kind (0
+; f32, 1 integer, 2 string) and HL at
+; the next byte after spaces. With no $
+; or %, the kind is DEFTAB's for its
+; first letter, as DEFINT and the like
+; set it. A first byte that is not a
+; letter gives A=3 and carry set, with
+; HL left at it. The source is not
+; changed. AF, DE and HL change.
 
 NAMEKEY:
-  call NAMECHR   ; first nonspace byte
-  cp 'A'         ; names start in A..Z
-  jr c,NAMEBAD
+  call NAMECHR   ; the first character
+  cp 'A'         ; names start with a
+  jr c,NAMEBAD   ; letter
   cp 'Z'+1
   jr nc,NAMEBAD
-  ld e,a         ; first key byte
-  ld d,0         ; absent second char
+  ld e,a         ; the first key byte
+  ld d,0         ; no second yet
   inc hl
   call NAMECHR
-  call ISNCHAR   ; optional second char
+  call ISNCHAR   ; a second character?
   jr nc,NMSUFFIX
-  ld d,a         ; second key byte
+  ld d,a         ; the second key byte
 
 NAMEEAT:
-  inc hl         ; ignore later spelling
-  call NAMECHR
-  call ISNCHAR   ; name continues
+  inc hl         ; the rest of the name
+  call NAMECHR   ; is read but does not
+  call ISNCHAR   ; count
   jr c,NAMEEAT
 
 NMSUFFIX:
-  cp '$'         ; string namespace kind
+  cp '$'         ; a string
   jr z,NMSTRING
-  cp '%'         ; signed integer kind
+  cp '%'         ; an integer
   jr z,NMINT
-  push hl        ; DEFINT and the like
+
+; No suffix: the default for the first
+; letter, from DEFTAB.
+
+  push hl
   push de
-  ld d,0         ; E = first letter
+  ld d,0         ; DE = the letter
   ld hl,DEFTAB-65
-  add hl,de      ; its default kind
-  ld a,(hl)
+  add hl,de      ; its entry
+  ld a,(hl)      ; its kind
   pop de
   pop hl
   or a           ; carry clear
   ret
 
 NMSTRING:
-  inc hl         ; consume dollar suffix
+  inc hl         ; past the $
   call SPACES
-  ld a,2         ; descriptor cell kind
-  or a           ; success, carry clear
+  ld a,2         ; a string
+  or a           ; carry clear
   ret
 
 NMINT:
-  inc hl         ; consume % suffix
+  inc hl         ; past the %
   call SPACES
-  ld a,1         ; signed16 cell kind
-  or a           ; success, carry clear
+  ld a,1         ; an integer
+  or a           ; carry clear
   ret
 
 NAMEBAD:
-  ld a,3         ; invalid initial byte
+  ld a,3         ; not a name
   scf
   ret
 
-; Fetch source at HL after selected
-; ASCII space/TAB skipping, folding only
-; the returned character. Source bytes
-; stay unchanged. AF/HL change; CPU
-; calls only, no source/state writes.
-; Tokens/nonletters are unchanged.
+; Return in A the byte at HL after any
+; spaces and tabs, folded to upper case,
+; with HL at it. The source is not
+; changed. Only AF and HL change.
 
 NAMECHR:
-  call SPACES    ; same compiler profile
-  jp UPPER       ; shared case fold
+  call SPACES    ; HL at the next byte
+  jp UPPER       ; folded in A only
 
-; Classify uppercase ASCII or digit A.
-; Carry set means valid, clear invalid.
-; A unchanged; other flags unspecified.
-; Other registers survive. Historical
-; tokens are not name characters.
+; Set carry when A is an upper case
+; letter or a digit, which can continue
+; a name, and clear it otherwise. A
+; keyword token is not one. Only the
+; flags change.
 
 ISNCHAR:
   cp '0'
   jr c,NMNOTDIG
   cp '9'+1
-  ret c          ; decimal digit
+  ret c          ; a digit
 
 NMNOTDIG:
   cp 'A'
   jr c,NMNOTCHR
-  cp 'Z'+1       ; carry for A..Z only
+  cp 'Z'+1       ; carry for A to Z
   ret
 
 NMNOTCHR:
-  or a           ; invalid, carry clear
+  or a           ; neither: carry clear
   ret

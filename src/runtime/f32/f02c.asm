@@ -1,34 +1,25 @@
-; Adapted from jhlagado/vea, GPLv3.
-; Pin1ad187c; see docs/f32-source.md.
-; Private core; no public Baza ABI.
+; Part of the private f32 core, not a
+; public interface.
 
-; Negate DEHL as a32-bit integer.
-; Return two's complement in DEHL.
-; AF changes; other registers preserved.
-; No scratch writes or failure path.
+; Negate DEHL as a 32-bit two's
+; complement integer, forming 0 - DEHL
+; from the low byte up so each borrow
+; carries into the next. $80000000
+; negates to itself, and F2I relies on
+; that for -2^31. AF changes. Other
+; registers are preserved.
 
 NEG32:
-  xor a          ; Zero less the lowest
-                 ; byte.
-  sub l          ; A is the low byte
-                 ; negated, with a
-                 ; borrow.
-  ld l,a         ; Store the lowest
-                 ; byte.
-  ld a,0         ; Zero, keeping the
-                 ; borrow.
-  sbc a,h        ; Less the next byte
-                 ; and the borrow.
-  ld h,a         ; Store the second
-                 ; byte.
-  ld a,0         ; Zero, keeping the
-                 ; borrow.
-  sbc a,e        ; Less the third byte
-                 ; and the borrow.
-  ld e,a         ; Store the third byte.
-  ld a,0         ; Zero, keeping the
-                 ; borrow.
-  sbc a,d        ; Less the top byte and
-                 ; the borrow.
-  ld d,a         ; Store the top byte.
-  ret            ; DEHL is negated.
+  xor a          ; 0 - L starts the
+  sub l          ; borrow chain
+  ld l,a
+  ld a,0         ; ld keeps the borrow
+  sbc a,h        ; byte 1
+  ld h,a
+  ld a,0         ; ld keeps the borrow
+  sbc a,e        ; byte 2
+  ld e,a
+  ld a,0         ; ld keeps the borrow
+  sbc a,d        ; the top byte
+  ld d,a
+  ret

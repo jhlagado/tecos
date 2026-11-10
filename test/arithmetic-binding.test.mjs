@@ -8,7 +8,7 @@ assert.equal(verifyArithmeticMetadata(text,sources,base,base.pins,sourceManifest
 let rejected=0;
 function reject(edit,{rebuild=false,sourceEdit,includeEdit}={}){const m=structuredClone(base),s={...sources};edit(m);sourceEdit?.(s);let t=text;if(rebuild){t=arithmeticBindingInclude(m.groups);m.payloadSha256=sha(Buffer.from(t));}if(includeEdit)t=includeEdit(t);assert.throws(()=>verifyArithmeticMetadata(t,s,m,base.pins,sourceManifest));rejected++;}
 reject(m=>m.pins.tecOS='0'.repeat(40));
-reject(m=>m.veaCommit='0'.repeat(40));
+
 reject(m=>m.sourceManifestSha256='0'.repeat(64));
 reject(m=>delete m.sourceHashes['src/runtime/f32/f32load.asm']);
 reject(()=>{},{sourceEdit:s=>s['src/runtime/f32/f32load.asm']=Buffer.from('changed')});

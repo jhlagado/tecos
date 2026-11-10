@@ -1,146 +1,177 @@
-; Native arithmetic component fixture.
-; Input vectors and result reservations
-; are generated data, not host code.
+; Test program for F32BIN, the f32 add,
+; subtract, multiply and divide adapter
+; in src/runtime/f32/f32oper.asm. Run
+; by tools/qualify-f32-adapter.mjs,
+; which generates VECTORS.INC: NCASES
+; ten-byte vectors, each an operation,
+; a byte of operand offsets and eight
+; operand bytes. The program runs every
+; vector once and stores a status byte
+; and the eight bytes after the call in
+; RESULTS. The host compares each with
+; its reference arithmetic. Status 0 is
+; success, and 1 to 4 name the trap
+; reached: illegal quantity, division
+; by zero, overflow and narrowing.
 
   ORG $0100
   jp FSTART
 %include "FPCORE.INC"
 %include "F32BIN.ASM"
 
-; Run each vector through F32BIN. Seed
-; public index/alternate registers in
-; native code before CALL. Trap hooks
-; record failure without BASIC output;
-; next iteration restores fixture SP.
-; Return to TEC-OS after all cases.
+; Run every vector through F32BIN, then
+; warm boot. IX, IY and the alternates
+; are seeded first so the host can
+; check at FRETURN that F32BIN kept
+; them. Every register is scratch.
 
 FSTART:
-  ld hl,VECTORS  ; first native vector
+  ld hl,VECTORS  ; the first vector
   ld (VCUR),hl
-  ld hl,RESULTS  ; native observations
+  ld hl,RESULTS  ; the first result
   ld (OCUR),hl
-  ld hl,NCASES   ; finite fixture count
+  ld hl,NCASES   ; vectors to run
   ld (LEFTNUM),hl
 
 FNEXT:
-  ld sp,FSTKTOP  ; discard trap frames
-  ld hl,(VCUR)   ; current vector cursor
-  ld a,(hl)      ; arithmetic operation
+  ld sp,FSTKTOP  ; drop a trap's frames
+  ld hl,(VCUR)
+  ld a,(hl)      ; the operation
   ld (VOP),a
   inc hl
-  ld a,(hl)      ; packed view offsets
+  ld a,(hl)      ; the offsets byte
   ld (VOFF),a
   inc hl
-  ld de,VLEFT    ; eight owned bytes
-  ld bc,8
+
+; Both operands are views into the same
+; eight bytes, so the vectors can make
+; them overlap.
+
+  ld de,VLEFT
+  ld bc,8        ; both operands
   ldir
-  ld (VCUR),hl   ; next vector cursor
-  exx            ; caller's live alts
+  ld (VCUR),hl   ; the next vector
+  exx            ; values to be kept
   ld bc,$2345
   ld de,$6789
   ld hl,$ABCD
   exx
-  ld hl,$A5D7    ; seed AF' too
+  ld hl,$A5D7    ; and AF' too
   push hl
-  pop af
+  pop af         ; via the stack
   ex af,af'
-  ld ix,$1357    ; caller's index regs
+  ld ix,$1357    ; and IX and IY
   ld iy,$2468
-  ld a,(VOFF)    ; packed buffer offsets
-  and $0F        ; right view offset
+  ld a,(VOFF)    ; low nibble: right
+  and $0F        ; the right offset
   ld e,a
   ld d,0
   ld hl,VLEFT
-  add hl,de
-  ex de,hl       ; RHS pointer
-  ld a,(VOFF)    ; left view high nibble
-  rrca           ; move left view down
+  add hl,de      ; into the operands
+  ex de,hl       ; DE = right operand
+  ld a,(VOFF)    ; high nibble: left
+  rrca           ; down to the low
   rrca
   rrca
   rrca
-  and $0F        ; isolate left offset
+  and $0F        ; the left offset
   ld c,a
   ld b,0
   ld hl,VLEFT
-  add hl,bc      ; left/result pointer
-  ld a,(VOP)     ; operation id
+  add hl,bc      ; HL = left, result
+  ld a,(VOP)     ; 0 to 3 is + - * /
 
 FCALL:
-  call F32BIN    ; actual public adapter
+  call F32BIN
 
 FRETURN:
-  xor a          ; successful status0
+  xor a          ; status 0: success
+
+; Store the status, then the eight
+; bytes, which a trap leaves unchanged.
 
 FSTORE:
-  ld hl,(OCUR)   ; status then buffer8
-  ld (hl),a
+  ld hl,(OCUR)
+  ld (hl),a      ; the status
   inc hl
-  ex de,hl
-  ld hl,VLEFT    ; unchanged on failure
+  ex de,hl       ; DE = the copy's home
+  ld hl,VLEFT
   ld bc,8
   ldir
-  ld (OCUR),de
+  ld (OCUR),de   ; the next result
   ld hl,(LEFTNUM)
-  dec hl         ; one observed vector
+  dec hl         ; one vector done
   ld (LEFTNUM),hl
   ld a,h
-  or l
+  or l           ; any left?
   jp nz,FNEXT
-  ld c,26        ; restore default DMA
-  ld de,$0080
+  ld c,26        ; BDOS set DMA, back
+  ld de,$0080    ; to the default
   call 5
-  jp 0           ; real OS warm boot
+  jp 0           ; warm boot
 
-; Nonreturning fixture hooks. A names
-; the observed error; the next vector
-; resets SP before calling any helper.
-; Result memory must remain unchanged.
+; The fatal hooks the f32 core jumps
+; to. Each sets its status in A and
+; joins FSTORE. They never return, and
+; FNEXT resets SP for the next vector.
+; An illegal quantity is status 1.
 
 TRAP_IQ:
-  ld a,1         ; invalid finite value
+  ld a,1         ; illegal quantity
   jr FSTORE
 
-; Record division status2, no return.
-; No allocation; next vector resets SP.
+; Division by zero is status 2.
 
 TRAP_DIV:
   ld a,2         ; division by zero
   jr FSTORE
 
-; Record overflow status3, no return.
-; No allocation; next vector resets SP.
+; Overflow is status 3.
 
 TRAP_FOV:
-  ld a,3         ; arithmetic overflow
+  ld a,3         ; overflow
   jr FSTORE
 
-; Record narrowing status4, no return.
-; Unexpected in arithmetic-only tests.
+; Narrowing is status 4. No vector
+; here should reach it.
 
 TRAP_NAR:
-  ld a,4         ; unexpected narrowing
+  ld a,4         ; narrowing
   jr FSTORE
 
 VCUR:
-  DW 0
+  DW 0           ; the next vector
 OCUR:
-  DW 0
+  DW 0           ; its result slot
 LEFTNUM:
-  DW 0
+  DW 0           ; vectors left
 VOP:
-  DB 0
+  DB 0           ; its operation
 VOFF:
-  DB 0
+  DB 0           ; its offsets
 VLEFT:
-  DS 8
+  DS 8           ; its operands
+
+; The host fills FSGUARD and checks it
+; after the run, to catch an overflow
+; of the stack below.
+
 FSGUARD:
   DS 16
 FSSTACK:
   DS 768
 FSTKTOP:
 %include "VECTORS.INC"
+
+; One status byte and eight operand
+; bytes for each vector.
+
 RESULTS:
   DS NCASES*9
+
+; Magic and the addresses the host
+; reads, at the end of the image.
+
 FIMAGE:
   DB "F32T"
   DW FCALL,FRETURN,FSTORE,VLEFT

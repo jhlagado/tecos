@@ -1,251 +1,279 @@
-; Fixed eight-byte compiler symbols.
-; Four immutable key bytes contain name,
-; kind and namespace flags. Four payload
-; bytes hold runtime offset and aux.
-; Binary search needs no row index.
-; Private scratch is nonreentrant.
+; The symbol arena: a sorted array of
+; eight-byte records from SBASE to SEND,
+; which may grow up to SLIMIT. A record
+; is a four-byte key and a four-byte
+; payload:
+;   +0 the name's first character
+;   +1 its second, or zero
+;   +2 the kind: 0 f32, 1 integer,
+;      2 string
+;   +3 the namespace: 0 scalar, 1 array,
+;      4 function, 5 INPUT statement
+;   +4 DW the cell's address
+;   +6 DW an auxiliary word
+; Records are in ascending order of
+; their keys, compared byte by byte from
+; +0, so a binary search finds one with
+; no index. A key never changes once
+; stored. An insertion moves the records
+; above it, so a record's address holds
+; only until the next insertion.
 
-; Init disjoint owned arena HL..DE.
-; Base is at least0100h. Empty/partial
-; record spans are valid. Existing rows
-; are discarded without zeroing bytes.
-; A0/clear succeeds; A3/set preserves
-; old bounds. AF/BC/DE/HL change.
-; IX/IY and alternate banks survive.
-; No IO or heap allocation.
+; The routines take a caller's record,
+; the packet, by its address in HL, and
+; first copy it to SREC, so the packet
+; may lie anywhere, even in the arena.
+; Results come in A and the carry:
+;   A=0, carry clear: found, HL at it
+;   A=1: absent (see each routine)
+;   A=2, carry set: the arena is full
+;   A=3, carry set: invalid bounds
+; SLO, SHI, SMID and SREC are private
+; scratch, so nothing here is
+; reentrant. IX, IY and the alternate
+; registers survive every routine.
+
+; Set up an empty arena from HL to the
+; exclusive limit DE. Any records in it
+; are dropped, not cleared. Refuse a
+; base in page zero or above the limit
+; with A=3 and carry set, leaving the
+; old bounds. Otherwise return A=0 and
+; carry clear. Only AF changes.
 
 SINIT:
   ld a,h
-  or a           ; page zero not owned
+  or a           ; in page zero?
   jr z,SIBAD
-  push hl        ; save proposed base
+  push hl        ; the base
   or a
-  sbc hl,de      ; base versus limit
+  sbc hl,de      ; base against limit
   pop hl
-  jr c,SIOK
-  jr nz,SIBAD    ; inverted:refuse
+  jr c,SIOK      ; below it
+  jr nz,SIBAD    ; above it
 
 SIOK:
-  ld (SBASE),hl  ; publish arena base
-  ld (SEND),hl   ; empty allocated span
-
-; owned exclusive limit
-
+  ld (SBASE),hl
+  ld (SEND),hl   ; no records yet
   ld (SLIMIT),de
-  xor a          ; success, clear carry
+  xor a          ; A=0, carry clear
   ret
 
 SIBAD:
-  ld a,3         ; invalid bounds/state
+  ld a,3         ; invalid bounds
   scf
   ret
 
-; Find packet HL's four immutable keys.
-; Packet is eight readable owned bytes,
-; disjoint from private scratch/stack.
-; It may overlap live rows/free space.
-; A0/clear returns owned row HL; A1/set
-; gives insertion cursor, not live row.
-; A3/set means invalid bounds/state.
-; Only scratch and CPU frames change.
-; Table rows/bounds remain intact.
-; AF/BC/DE/HL change; IX/IY and
-; alternate banks survive.
-; All four key bytes stay immutable.
+; Find the record whose key matches the
+; packet at HL. Return A=0 and carry
+; clear with HL at it, or A=1 and carry
+; set with HL where it would be
+; inserted, or A=3 and carry set for
+; invalid bounds. The arena does not
+; change. AF, BC, DE and HL change.
 
 SLOOKUP:
-  call SCOPY     ; copy key and payload
+  call SCOPY     ; the packet to SREC
   jp SLOCATE
 
-; Get or insert eight-byte packet HL.
-; Same packet ownership as SLOOKUP.
-; Existing keys keep old payload.
-; A0/clear means existing; A1/clear new.
-; A2/set means no full row fits;
-; A3/set means invalid bounds/state.
-; Whole reservation precedes writes.
-; Failure preserves live rows and end.
-; AF/BC/DE/HL change; IX/IY and
-; alternate banks survive. Row pointers
-; expire at next structural insertion.
-; No IO.
+; Find the packet at HL's key, or else
+; insert the packet. A key already
+; present keeps its old payload: A=0,
+; carry clear. A new record returns A=1
+; with carry clear. Either way HL is at
+; the record. With no room for a whole
+; record it is A=2, carry set, and with
+; invalid bounds A=3, carry set, and
+; nothing changes. AF, BC, DE and HL
+; change.
 
 SENTER:
-  call SCOPY     ; source may alias row
-  call SLOCATE
+  call SCOPY     ; the packet may be in
+  call SLOCATE   ; the rows that move
   jr nc,SEXIST
-  cp 1           ; insert missing only
+  cp 1           ; absent, so insert
   jr z,SMISSING
-  scf            ; keep failure carry
+  scf            ; A=3 stays a failure
   ret
 
 SEXIST:
-  xor a          ; keep existing payload
-  ret
+  xor a          ; A=0, payload kept
+  ret            ; HL at the record
+
+; The new record goes at SMID, where
+; SLOCATE stopped.
 
 SMISSING:
-  ld (SMID),hl   ; save candidate cursor
+  ld (SMID),hl
 
-; owned exclusive limit
+; Is there room for one more record
+; between SEND and SLIMIT?
 
   ld hl,(SLIMIT)
-  ld de,(SEND)   ; allocated end
+  ld de,(SEND)
   or a
-  sbc hl,de      ; unallocated bytes
-  ld bc,8        ; whole symbol record
+  sbc hl,de      ; the free bytes
+  ld bc,8        ; one record
   or a
-  sbc hl,bc
-  jr c,SFULL     ; whole row must fit
-  ld hl,(SEND)   ; allocated end
-  ld de,(SMID)   ; insertion cursor
+  sbc hl,bc      ; less one record
+  jr c,SFULL     ; not a whole record
+
+; Move the records from SMID to SEND up
+; eight bytes, from the top down since
+; the two spans overlap.
+
+  ld hl,(SEND)
+  ld de,(SMID)
   or a
-  sbc hl,de      ; upward move length
-  ld b,h         ; move count high byte
-  ld c,l         ; move count low byte
-  ld a,b         ; test complete count
-  or c           ; skip zero-byte LDDR
-  jr z,SSTORE
-  ld hl,(SEND)   ; allocated end
-  ld de,7        ; last moved byte
-  add hl,de
+  sbc hl,de      ; the bytes to move
+  ld b,h         ; BC = that count
+  ld c,l
+  ld a,b
+  or c           ; none, at the end?
+  jr z,SSTORE    ; LDDR can't move 0
+  ld hl,(SEND)
+  ld de,7        ; the last byte's new
+  add hl,de      ; place
   ex de,hl
-  ld hl,(SEND)   ; allocated end
-  dec hl         ; last live byte
-  lddr           ; move overlapping rows
+  ld hl,(SEND)
+  dec hl         ; the last byte now
+  lddr           ; open the gap
 
 SSTORE:
-  ld hl,SREC     ; saved input packet
-  ld de,(SMID)   ; insertion cursor
-  ld bc,8        ; saved packet bytes
-  ldir           ; copy complete packet
-  ld hl,(SEND)   ; allocated end
-  ld de,8        ; one complete row
-  add hl,de      ; new extent fits
-  ld (SEND),hl   ; publish new live end
-  ld hl,(SMID)   ; candidate row cursor
-  ld a,1         ; new row, clear carry
+  ld hl,SREC     ; the packet's copy
+  ld de,(SMID)   ; into the gap
+  ld bc,8        ; the whole packet
+  ldir
+  ld hl,(SEND)
+  ld de,8        ; one record more
+  add hl,de
+  ld (SEND),hl
+  ld hl,(SMID)   ; HL = the new record
+  ld a,1         ; A=1, carry clear
   or a
   ret
 
 SFULL:
-  ld a,2         ; arena full
+  ld a,2         ; the arena is full
   scf
   ret
 
-; Copy eight readable packet bytes HL to
-; SREC before search/overlapping move.
-; Source may span live rows and
-; free bytes, outside scratch/stack.
-; A survives; flags/BC/DE/HL change.
+; Copy the eight-byte packet at HL to
+; SREC, before a search or a move that
+; could overwrite it. A survives. BC,
+; DE, HL and the flags change.
 
 SCOPY:
-  ld de,SREC     ; private packet copy
+  ld de,SREC
   ld bc,8        ; key and payload
-  ldir           ; copy complete packet
+  ldir
   ret
 
-; Check initialized ordered bounds and
-; complete eight-byte live extent.
-; Caller owns disjoint arena and
-; preserves bounds/key invariants.
-; A0/clear means valid; A3/set invalid.
-; Main registers change. Only private
-; bound words are read; no arena access.
+; Check the bounds: SBASE set, out of
+; page zero, SBASE <= SEND <= SLIMIT,
+; and the records between SBASE and
+; SEND whole ones. Return A=0 and carry
+; clear, or A=3 and carry set. Only the
+; bound words are read. AF, DE and HL
+; change.
 
 SRANGE:
-  ld hl,(SBASE)  ; owned arena base
+  ld hl,(SBASE)
   ld a,h
-  or a           ; initialized base
+  or a           ; never set up?
   jr z,SIBAD
-  ld de,(SEND)   ; allocated end
+  ld de,(SEND)
   or a
-  sbc hl,de      ; base <= live end
-  jr c,SRLIMIT
-  jp nz,SIBAD
+  sbc hl,de      ; SBASE <= SEND?
+  jr c,SRLIMIT   ; below it
+  jp nz,SIBAD    ; above it
 
 SRLIMIT:
-  ld hl,(SEND)   ; allocated end
-
-; owned exclusive limit
-
+  ld hl,(SEND)
   ld de,(SLIMIT)
   or a
-  sbc hl,de      ; live end <= limit
-  jr c,SRALIGN
-  jp nz,SIBAD
+  sbc hl,de      ; SEND <= SLIMIT?
+  jr c,SRALIGN   ; below it
+  jp nz,SIBAD    ; above it
+
+; The span must be a whole number of
+; records.
 
 SRALIGN:
-  ld hl,(SEND)   ; allocated end
-  ld de,(SBASE)  ; owned arena base
+  ld hl,(SEND)
+  ld de,(SBASE)
   or a
-  sbc hl,de
-  ld a,l         ; low offset byte
-  and 7          ; complete rows only
+  sbc hl,de      ; the span's size
+  ld a,l
+  and 7          ; a part record?
   jp nz,SIBAD
-  xor a
+  xor a          ; A=0, carry clear
   ret
 
-; Binary lower bound on four key bytes.
-; A0/clear returns live row HL; A1/set
-; gives insert cursor; A3/set invalid.
-; Midpoint is row-aligned half(high-low)
-; plus low, never wrapping addresses.
-; Main registers/search scratch change;
-; no arena writes. Keys stay immutable.
+; Binary search for SREC's key between
+; SBASE and SEND. Return A=0 and carry
+; clear with HL at the record, or A=1
+; and carry set with HL at the first
+; record whose key is greater, where it
+; would be inserted. Invalid bounds give
+; A=3, carry set. The midpoint is SLO
+; plus half the span, cut to a whole
+; record, so no sum can wrap. AF, BC, DE
+; and HL change.
 
 SLOCATE:
   call SRANGE
-  ret c          ; refuse invalid state
-  ld hl,(SBASE)  ; owned arena base
-  ld (SLO),hl    ; lower search bound
-  ld hl,(SEND)   ; allocated end
-  ld (SHI),hl    ; upper search bound
+  ret c          ; invalid bounds
+  ld hl,(SBASE)
+  ld (SLO),hl    ; search all of it
+  ld hl,(SEND)
+  ld (SHI),hl    ; the upper bound
 
 SLOOP:
-  ld hl,(SHI)    ; upper search bound
-  ld de,(SLO)    ; lower search bound
-  or a
-  sbc hl,de      ; interval byte size
+  ld hl,(SHI)
+  ld de,(SLO)
+  or a           ; SHI less SLO
+  sbc hl,de      ; the span left
   ld a,h
-  or l           ; empty search interval
+  or l           ; nothing left?
   jr z,SABSENT
-  srl h          ; unsigned half offset
-  rr l           ; half byte distance
-  ld a,l         ; low offset byte
-  and $F8        ; whole record offset
-  ld l,a         ; row-aligned offset
-  add hl,de      ; midpoint fits
-  ld (SMID),hl   ; save candidate cursor
-  ld de,SREC     ; private packet copy
+  srl h          ; half of it
+  rr l
+  ld a,l
+  and $F8        ; a whole record
+  ld l,a
+  add hl,de      ; the midpoint
+  ld (SMID),hl
+  ld de,SREC     ; the key sought
   ld b,4         ; four key bytes
 
 SCMP:
-  ld a,(de)      ; packet key byte
-  cp (hl)        ; packet vs row byte
+  ld a,(de)
+  cp (hl)        ; sought against row
   jr c,SLOWER
   jr nz,SHIGHER
-  inc de         ; next packet key byte
-  inc hl         ; next stored key byte
-  djnz SCMP
-  ld hl,(SMID)   ; candidate row cursor
-  xor a          ; match, clear carry
+  inc de
+  inc hl
+  djnz SCMP      ; equal so far
+  ld hl,(SMID)   ; all four agree
+  xor a          ; A=0, carry clear
   ret
 
 SLOWER:
-  ld hl,(SMID)   ; candidate row cursor
-  ld (SHI),hl    ; upper search bound
-  jr SLOOP       ; discard upper half
+  ld hl,(SMID)   ; below the midpoint
+  ld (SHI),hl
+  jr SLOOP
 
 SHIGHER:
-  ld hl,(SMID)   ; candidate row cursor
-  ld de,8        ; one complete row
-  add hl,de      ; exclude tested row
-  ld (SLO),hl    ; lower search bound
+  ld hl,(SMID)   ; above the midpoint:
+  ld de,8        ; past this record
+  add hl,de
+  ld (SLO),hl
   jr SLOOP
 
 SABSENT:
-  ld hl,(SLO)    ; insertion position
-  ld a,1         ; not allocated yet
+  ld hl,(SLO)    ; where it would go
+  ld a,1         ; A=1, absent
   scf
   ret
 SBASE:    DW    0

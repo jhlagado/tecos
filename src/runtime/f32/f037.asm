@@ -1,117 +1,70 @@
-; Adapted from jhlagado/vea, GPLv3.
-; Pin1ad187c; see docs/f32-source.md.
-; Private core; no public Baza ABI.
+; Part of the private f32 core, not a
+; public interface.
 
-; Unpack DEHL and DE'HL' into FP_VAR.
-; Return iy=FP_VAR; operands unchanged.
-; AF/BC/BC' change. Writes offsets0..11.
-; Exponent-zero payloads unpack as zero.
+; Unpack DEHL into M, XA and SA and
+; DE'HL' into N, XB and SB (layout in
+; f036.asm). Each mantissa gets its
+; hidden bit back at bit 30, leaving
+; bit 31 clear for an add's carry and
+; bits 6..0 clear for rounding. An
+; exponent of 0 unpacks as a zero
+; mantissa, so zeros and subnormals act
+; as 0. Exponent 255 is not checked.
+; Returns IY = FP_VAR. Both operands
+; are preserved. AF, B and B' change.
 
 FP_UNPK:
 
-; Point IY at N so the right mantissa
-; lands at IY+0.
+; IY+0 is N for the first unpack, so its
+; exponent and sign land at XB and SB.
 
   ld iy,FP_VAR+4
-  exx            ; Bring the right
-                 ; operand into DE and
-                 ; HL.
-  call L3700     ; Unpack the right
-                 ; mantissa into N and
-                 ; get its exponent in
-                 ; A.
-  ld (iy+5),a    ; Store the right
-                 ; exponent in XB.
-  ld a,d         ; Fetch the right
-                 ; operand's sign byte.
-  and $80        ; Keep only the right
-                 ; operand's sign bit.
-  ld (iy+7),a    ; Store the right sign
-                 ; in SB.
-  exx            ; Bring the left
-                 ; operand back into DE
-                 ; and HL.
-  ld iy,FP_VAR   ; Point IY at M, which
-                 ; is also the address
-                 ; returned.
-  call L3700     ; Unpack the left
-                 ; mantissa into M and
-                 ; get its exponent in
-                 ; A.
-  ld (iy+8),a    ; Store the left
-                 ; exponent in XA.
-  ld a,d         ; Fetch the left
-                 ; operand's sign byte.
-  and $80        ; Keep only the left
-                 ; operand's sign bit.
-  ld (iy+10),a   ; Store the left sign
-                 ; in SA.
-  ret            ; Return with IY
-                 ; addressing FP_VAR.
+  exx            ; the right operand
+  call L3700     ; N, A = its exponent
+  ld (iy+5),a    ; XB
+  ld a,d         ; its sign bit is all
+  and $80        ; that SB keeps
+  ld (iy+7),a    ; SB
+  exx            ; the left operand
+  ld iy,FP_VAR   ; IY+0 is now M
+  call L3700     ; M, A = its exponent
+  ld (iy+8),a    ; XA
+  ld a,d         ; its sign bit
+  and $80
+  ld (iy+10),a   ; SA
+  ret            ; IY = FP_VAR
+
+; Unpack the f32 in DEHL to a mantissa
+; at IY+0..3 and return its biased
+; exponent in A. The exponent is D bits
+; 6..0 above E bit 7. B changes.
 
 L3700:
-  ld a,e         ; Fetch the byte
-                 ; holding the
-                 ; exponent's low bit.
-  rla            ; Move the exponent's
-                 ; low bit into carry.
-  ld a,d         ; Fetch the sign and
-                 ; the exponent's high
-                 ; seven bits.
-  adc a,a        ; Form the biased
-                 ; exponent in A and set
-                 ; Z when it is zero.
-  ld b,a         ; Keep the biased
-                 ; exponent in B.
-  jr z,L3701     ; Unpack a zero
-                 ; exponent as a zero
-                 ; mantissa.
-  ld a,e         ; Fetch the top seven
-                 ; mantissa bits.
-  or $80         ; Restore the hidden
-                 ; bit and clear carry.
-  rra            ; Shift the hidden bit
-                 ; to bit 30 and the
-                 ; next bit into carry.
-  ld (iy+3),a    ; Store the mantissa's
-                 ; top byte.
-  ld a,h         ; Fetch the middle
-                 ; mantissa byte.
-  rra            ; Shift it right with
-                 ; the carried bit
-                 ; entering bit 7.
-  ld (iy+2),a    ; Store the mantissa's
-                 ; third byte.
-  ld a,l         ; Fetch the low
-                 ; mantissa byte.
-  rra            ; Shift it right with
-                 ; the carried bit
-                 ; entering bit 7.
-  ld (iy+1),a    ; Store the mantissa's
-                 ; second byte.
-  ld a,0         ; Clear A without
-                 ; disturbing carry.
-  rra            ; Move the last
-                 ; mantissa bit into bit
-                 ; 7 above clear guard
-                 ; bits.
-  ld (iy+0),a    ; Store the mantissa's
-                 ; low byte.
-  ld a,b         ; Return the biased
-                 ; exponent in A.
-  ret            ; Return to the
-                 ; operand's unpacking
-                 ; step.
+  ld a,e         ; exponent bit 0, at
+  rla            ; E bit 7, into CF
+  ld a,d         ; shifting the sign out
+  adc a,a        ; A = biased exponent
+  ld b,a
+  jr z,L3701     ; zero or subnormal
+  ld a,e         ; fraction bits 22..16
+  or $80         ; the hidden bit, CF 0
+  rra            ; hidden bit at bit 30
+  ld (iy+3),a
+  ld a,h         ; each byte moves down
+  rra            ; a bit, taking in the
+  ld (iy+2),a    ; bit dropped above it
+  ld a,l
+  rra
+  ld (iy+1),a
+  ld a,0         ; ld keeps CF
+  rra            ; fraction bit 0 to
+  ld (iy+0),a    ; bit 7, guard clear
+  ld a,b         ; the biased exponent
+  ret
 
 L3701:
-  ld (iy+0),a    ; Clear the mantissa's
-                 ; low byte from the
-                 ; zero in A.
-  ld (iy+1),a    ; Clear the mantissa's
-                 ; second byte.
-  ld (iy+2),a    ; Clear the mantissa's
-                 ; third byte.
-  ld (iy+3),a    ; Clear the mantissa's
-                 ; top byte.
-  ret            ; Return with a zero
-                 ; exponent in A.
+  ld (iy+0),a    ; A is 0 here
+  ld (iy+1),a
+  ld (iy+2),a
+  ld (iy+3),a
+  ret            ; exponent 0 in A

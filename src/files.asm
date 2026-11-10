@@ -1,33 +1,47 @@
-; Failed builds preserve existing files.
-; Output stays temporary until close
-; and rename succeed.
+; Output files and publication. Pass 2
+; writes a temporary, BZnnnnnn.$$$ on
+; the source drive, and only a closed
+; temporary that matched pass 1 is
+; renamed to the final COM. An old COM
+; is moved aside to BZnnnnnn.$$B first,
+; so a failed build loses no file.
+; OUTOPEN, OWNED and BAKOWN say what
+; this run has open or made, for ERROR
+; to close and name.
 
-; Open a temporary on the source drive.
-; Return with OUTFCB open and OWNED=1.
-; BDOS may change all registers.
-; Errors end compilation.
+; RENFCB holds a rename's two names: the
+; old drive and 8.3 name at 0, the new
+; at 16.
+
+; Make a temporary on the source drive,
+; under the first BZnnnnnn.$$$ name not
+; in use. Returns with it open in
+; OUTFCB, OUTOPEN and OWNED set. A BDOS
+; failure is IOERR, and all names in use
+; is CAPACITY. All registers may change.
 
 MAKETEMP:
   ld a,(SRCFCB)
   ld (OUTFCB),a
   ld hl,TEMPNAME
   ld de,OUTFCB+1
-  ld bc,11       ; private 8.3 name
+  ld bc,11       ; BZ000000.$$$
   ldir
 
-; Keep unfinished output from earlier
-; builds by skipping occupied names.
+; A name in use may hold the output of
+; an earlier failed build, so it is
+; skipped, not reused.
 
 TEMPPROB:
   ld hl,OUTFCB
   call INITFCB   ; fresh probe state
   ld de,OUTFCB
   ld c,15        ; BDOS open
-  call BDOSFF    ; FFh is failure
+  call BDOSFF    ; Z: it failed
   jr z,TEMPMAKE  ; unused name found
   ld de,OUTFCB
   ld c,16        ; BDOS close
-  call BDOSFF    ; FFh is failure
+  call BDOSFF    ; Z: it failed
   jp z,IOERR
 
 ; Open copied the occupied entry's
@@ -40,8 +54,9 @@ TEMPPROB:
   ld hl,OUTFCB+8
   ld b,6
 
-; Carry through all six digits, stopping
-; rather than wrapping the namespace.
+; Count up through the six digits, from
+; the last, and stop rather than wrap
+; back to BZ000000.
 
 TEMPNEXT:
   inc (hl)       ; next candidate digit
@@ -51,18 +66,18 @@ TEMPNEXT:
   ld (hl),'0'    ; carry into left digit
   dec hl
   djnz TEMPNEXT
-  jp CAPACITY    ; name space exhausted
+  jp CAPACITY    ; every name in use
 
 TEMPMAKE:
   ld hl,OUTFCB
   call INITFCB   ; make has fresh state
   ld de,OUTFCB
-  ld c,22        ; create unused file
-  call BDOSFF    ; FFh is failure
+  ld c,22        ; make the file
+  call BDOSFF    ; Z: it failed
   jp z,IOERR
-  ld a,1         ; own this open handle
+  ld a,1         ; ERROR closes it
   ld (OUTOPEN),a
-  ld (OWNED),a   ; only our temporary
+  ld (OWNED),a   ; and names it
   ret
 
 ; Publish the finished COM by rename.
@@ -73,21 +88,20 @@ TEMPMAKE:
 ; new COM can't take the name, the old
 ; one gets it back. A backup name in use
 ; is refused, since it could hold an old
-; COM. The backup goes on success, which
-; exits with status 0.
+; COM. The backup is deleted on success,
+; which prints "COM written" and exits
+; through FINISH with code 0. A failure
+; is IOERR. Never returns.
 
 PUBLISH:
-  ld a,(OUTIDX)  ; pending record bytes
+  ld a,(OUTIDX)  ; bytes in the record
   or a
-  call nz,FLUSH  ; flush pending record
+  call nz,FLUSH  ; write the last one
   ld de,OUTFCB
   ld c,16        ; BDOS close
-  call BDOSFF    ; FFh is failure
+  call BDOSFF    ; Z: it failed
   jp z,IOERR
-  xor a          ; closed before rename
-
-; Cleanup must not close this FCB again.
-
+  xor a          ; ERROR leaves it be
   ld (OUTOPEN),a
   ld a,(FINEXIST)
   or a           ; an old COM to keep?
@@ -130,8 +144,8 @@ PUBNEW:
   jp IOERR
 
 PUBOK:
-  xor a          ; publication succeeded
-  ld (OWNED),a   ; output is now final
+  xor a          ; the temporary is now
+  ld (OWNED),a   ; the final COM
   ld a,(BAKOWN)
   or a           ; a backup to remove?
   jr z,PUBMSG
@@ -145,7 +159,7 @@ PUBOK:
 
 PUBMSG:
   ld de,OKMSG
-  ld c,9         ; CP/M diagnostic text
+  ld c,9         ; COM written
   call 5
   ld de,0        ; successful exit code
   jp FINISH
@@ -166,11 +180,12 @@ RENAME:
   ldir
   ld de,RENFCB
   ld c,23        ; BDOS rename
-  jp BDOSFF      ; FFh is failure
+  jp BDOSFF      ; Z: it failed
 
-; Open the file named at HL in RENFCB.
-; Returns Z when it is absent. All
-; registers change.
+; Open the file named at HL, a drive and
+; 8.3 name, in RENFCB. Returns Z when it
+; is absent. It is not written, so it is
+; not closed. All registers change.
 
 RENOPEN:
   ld de,RENFCB
@@ -180,4 +195,4 @@ RENOPEN:
   call INITFCB   ; a fresh FCB
   ld de,RENFCB
   ld c,15        ; BDOS open
-  jp BDOSFF      ; FFh is failure
+  jp BDOSFF      ; Z: it failed

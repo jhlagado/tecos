@@ -1,56 +1,39 @@
-; Adapted from jhlagado/vea, GPLv3.
-; Pin1ad187c; see docs/f32-source.md.
-; Private core; no public Baza ABI.
+; Part of the private f32 core, not a
+; public interface.
 
-; Convert f32 DEHL to signed32 DEHL.
-; Truncates towardzero, not BASIC floor.
-; AF/BC change; TRAP_NAR on range
-; failure does not return. No scratch.
+; Convert the f32 DEHL to a signed
+; 32-bit DEHL, truncating toward zero,
+; so it is not BASIC's floor. The range
+; is -2^31 to 2^31 - 1, and anything
+; outside it jumps to TRAP_NAR, which
+; does not return. AF and BC change. No
+; scratch is used.
 
 F2I:
-  ld c,d         ; Keep the operand's
-                 ; sign byte in C.
-  call FP_MAG    ; Truncate the
-                 ; magnitude to a u32 in
-                 ; DEHL.
-  jr c,L4100     ; A magnitude of 2^32
-                 ; or more does not fit.
-  bit 7,c        ; Test the operand's
-                 ; sign bit.
-  jr z,L4101     ; A positive operand
-                 ; takes the positive
-                 ; check.
-  call NEG32     ; Negate the magnitude
-                 ; to give the result.
-  bit 7,d        ; Test the sign of the
-                 ; negated result.
-  ret nz         ; A negative result is
-                 ; in range and is
-                 ; returned.
-  ld a,d         ; Start merging the
-                 ; result's bytes in A.
-  or e           ; Merge the second byte
-                 ; into A.
-  or h           ; Merge the third byte
-                 ; into A.
-  or l           ; Merge the low byte
-                 ; into A.
-  ret z          ; A zero result is in
-                 ; range and is
-                 ; returned.
-  jr L4100       ; A nonnegative nonzero
-                 ; result means the
-                 ; magnitude passed
-                 ; 2^31.
+  ld c,d         ; the sign, kept
+  call FP_MAG    ; the magnitude, CF
+  jr c,L4100     ; at 2^32 or more
+  bit 7,c
+  jr z,L4101     ; positive
+
+; Negative: the magnitude may reach
+; 2^31, which negates to itself. Any
+; other result with bit 31 clear is out
+; of range unless it is zero.
+
+  call NEG32
+  bit 7,d        ; -1 down to -2^31
+  ret nz
+  ld a,d
+  or e
+  or h
+  or l           ; -0 and -0.5 give 0
+  ret z
+  jr L4100       ; below -2^31
 
 L4101:
-  bit 7,d        ; Test bit 31 of the
-                 ; positive result.
-  ret z          ; A result below 2^31
-                 ; is in range and is
-                 ; returned.
+  bit 7,d        ; 2^31 or more is out
+  ret z          ; of range
 
 L4100:
-  jp TRAP_NAR    ; Report the narrowing
-                 ; trap at the caller's
-                 ; site.
+  jp TRAP_NAR    ; does not return

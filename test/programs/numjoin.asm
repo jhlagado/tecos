@@ -1,9 +1,24 @@
-; Combined numerical assembly check.
-; No BASIC integration claim: ensure
-; selected routines share a namespace.
+; Assembly check for the numeric
+; runtime as one image. The f32 core
+; (FPCORE.INC), the binary, unary,
+; decimal, formatter and integer
+; modules are assembled together.
+; tools/qualify-numeric-join.mjs builds
+; it twice with TAS and never runs it.
+; From the NJON record it checks that
+; the names resolve without clashes,
+; the code is the sum of the modules'
+; known sizes and ends below the 6000h
+; workspace and the formatter is 769
+; bytes. Each module's behaviour has
+; its own fixture.
 
   ORG $0100
   jp NJSTART
+
+; The decimal workspace, 400 bytes. The
+; formatter's workspace lies inside it.
+
 DWORK     EQU   $6000
 FWORK     EQU   DWORK
 %include "FPCORE.INC"
@@ -19,17 +34,14 @@ FWORK     EQU   DWORK
 
 NJEND:
 
-; This fixture only checks native TAS
-; symbol resolution and image bounds.
-; Numerical execution has dedicated
-; fixtures with memory/ABI observers.
+; The image is only assembled, so its
+; entry just warm boots if it is run.
 
 NJSTART:
-  jp 0           ; real OS warm boot
+  jp 0           ; back to TEC-OS
 
-; Fatal fixture hooks share a return
-; path. This image does not invoke them
-; or assert generated error behavior.
+; The fatal hooks the modules jump to.
+; Nothing here calls them.
 
 TRAP_IQ:
 
@@ -38,7 +50,12 @@ TRAP_DIV:
 TRAP_FOV:
 
 TRAP_NAR:
-  jp 0           ; nonreturning hooks
+  jp 0           ; never reached
+
+; Magic, then the code end, FP_VAR,
+; DWORK, F32BIN, F32DEC, F32FMT, FTABLE
+; and FMTEND for the host to read.
+
   DB "NJON"
   DW NJEND,FP_VAR,DWORK,F32BIN
   DW F32DEC,F32FMT,FTABLE,FMTEND

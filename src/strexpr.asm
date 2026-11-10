@@ -1,29 +1,44 @@
-; String functions in expressions:
-; LEN, ASC, CHR$, LEFT$, RIGHT$, MID$
-; and STRING$, with INP, PEEK, FRE and
-; POS, lowered at their closing
-; bracket.
+; The functions the expression parser
+; lowers at their closing bracket: LEN,
+; STR$, VAL, ASC, CHR$, LEFT$, RIGHT$,
+; MID$, STRING$, INP, PEEK, FRE and
+; POS. Each argument is a value in an
+; evaluation slot, and the result
+; replaces the first argument. Each
+; selects the strings module, which
+; holds most of their helpers. A numeric
+; argument that must be a byte is made
+; a checked one as it ends, by XPARGCV.
 
-; Lower string function A with XPARN
-; arguments on top. A wrong count is
-; SYNTAX and a wrong type TYPE MISMATCH;
-; Return
-; status A as XPREDUCE does.
+; Their tokens: B8h FRE, B9h POS, C2h
+; PEEK, C3h LEN, C4h STR$, C5h VAL, C6h
+; ASC, C7h CHR$, C8h LEFT$, C9h RIGHT$,
+; CAh MID$, CEh INP and D1h STRING$.
+
+; The parser's callback for function A
+; at its closing bracket, with XPARN
+; arguments in the top slots. Status A
+; as XPREDUCE gives it: 0 done, 1 the
+; wrong count (SYNTAX) or 2 a string
+; made in a DEF body (not implemented).
+; A wrong type is TYPE MISMATCH, which
+; ends compiling. IX, IY and the
+; alternates survive.
 
 XPSFN:
   call XSAVE     ; callback ABI
   ld (XPGOP),a   ; the function
-  cp $C4         ; STR$ or VAL
+  cp $C4         ; STR$ makes a string
   jr z,XPSFALC
-  cp $CE         ; INP allocates none
+  cp $CE         ; INP makes none
   jr z,XPSFOK
-  cp $C7         ; CHR$ and later
+  cp $C7         ; nor any below CHR$
   jr c,XPSFOK
 
 XPSFALC:
   ld a,(FNMODE)
   or a           ; a DEF body may not
-  ld a,2         ; allocate strings
+  ld a,2         ; make strings
   jp nz,XPCBRET
 
 XPSFOK:
@@ -38,9 +53,13 @@ XPSFOK:
   jp z,XPSFPOS
   cp $D1         ; STRING$
   jp z,XPSFSTG
-  sub $C3        ; table index
+
+; LEN to MID$ take their rules from
+; XPSFTAB.
+
+  sub $C3        ; from LEN
   ld c,a
-  ld b,0         ; index scaled
+  ld b,0
   ld hl,XPSFTAB
   add hl,bc
   add hl,bc      ; two bytes each
@@ -48,47 +67,47 @@ XPSFOK:
   ld (XPSFBIT),a
   inc hl         ; least count
   ld a,(hl)
-  or a           ; STR$ or VAL?
-  ld a,2         ; not yet implemented
-  jp z,XPCBRET   ; status 2
+  or a           ; no function has 0
+  ld a,2
+  jp z,XPCBRET
   ld a,(XPARN)
-  cp (hl)        ; fewest arguments
+  cp (hl)        ; too few?
   jp c,XPSFBAD
   ld d,a         ; D = arguments
   ld a,(XPGOP)
-  cp $CA         ; MID$ allows three
+  cp $CA         ; MID$ allows one more
   ld a,(hl)
   jr nz,XPSFMAX
-  inc a          ; one more allowed
+  inc a
 
 XPSFMAX:
-  cp d           ; most arguments
+  cp d           ; too many?
   jp c,XPSFBAD
 
 ; Bit k of XPSFBIT is 1 when argument k
-; is a string.
+; must be a string.
 
   ld a,(XPDEPTH)
-  sub d          ; first argument
+  sub d          ; the first argument
   ld (XPSFS),a
-  ld c,a         ; its index
+  ld c,a         ; C = its slot
   ld b,d         ; B = to check
 
 XPSFTY:
   push bc
-  ld a,c         ; argument index
+  ld a,c
   call XPTYGET   ; its type
   ld c,a
   ld a,(XPSFBIT)
-  ld b,a         ; remaining bits
+  ld b,a
   and 1          ; the type wanted
   cp c
   jp nz,TYPERR
   ld a,b
-  rrca           ; next type bit
+  rrca           ; the next bit
   ld (XPSFBIT),a
-  pop bc         ; loop state
-  inc c          ; next argument
+  pop bc
+  inc c          ; the next argument
   djnz XPSFTY
   ld a,1         ; strings selected
   ld (MODSTR),a
@@ -106,14 +125,18 @@ XPSFTY:
   call XPSLOTV   ; its slot
   rst $28        ; LD HL,first slot
   ld a,(XPGOP)
-  cp $C8         ; LEFT$ or later?
+  cp $C8         ; LEN, ASC or CHR$?
   jr c,XPSFONE
+
+; LEFT$, RIGHT$ and MID$: DE is the next
+; slot and A the mode SR_SUB takes.
+
   ld a,$11       ; LD DE,second slot
   rst $08
   ld de,(XPVALADR)
   ld hl,5        ; one slot on
-  add hl,de      ; the next slot
-  ex de,hl       ; DE = next slot
+  add hl,de
+  ex de,hl
   rst $10
   ld a,$3E       ; LD A,mode
   rst $08
@@ -121,11 +144,11 @@ XPSFTY:
   sub $C8        ; LEFT$ 0, RIGHT$ 1
   cp 2           ; MID$?
   jr c,XPSFMD
-  ld a,(XPARN)   ; given count
-  cp 3           ; with a length?
+  ld a,(XPARN)
+  cp 3           ; with a length: 2
   ld a,2
   jr z,XPSFMD
-  inc a          ; MID$ to the end
+  inc a          ; to the end: 3
 
 XPSFMD:
   rst $08
@@ -141,9 +164,14 @@ XPSFONE:
   jr z,XPSFCALL
   ld de,SR_CHR   ; CHR$
 
+; CALL entry DE of the strings module.
+
 XPSFCALL:
   ld hl,(NOUTSTR)
   call CALLREL   ; relocated entry
+
+; Publish the first slot as the result,
+; with its type.
 
 XPSFRES:
   ld a,(XPSFS)
@@ -174,8 +202,8 @@ XPSFBAD:
   jp XPCBRET
 
 ; STRING$(n,c): a count, then a code or
-; a string. Both bytes are already
-; checked.
+; a string. A numeric count or code is
+; already a checked byte.
 
 XPSFSTG:
   ld a,2         ; two arguments
@@ -209,7 +237,7 @@ XPSFINP:
   call XPSLOT    ; DE = the port
   rst $28        ; LD HL,slot
 
-; Emit LD C,(HL), IN A,(C), second byte.
+; Emit LD C,(HL) and IN A,(C).
 
   rst $18
   DB 3,$4E,$ED,$78
@@ -228,7 +256,8 @@ XPSFPEK:
   push de
   rst $28        ; LD HL,slot
 
-; Emit LD D,H, LD E,L, CALL F32ADR.
+; Emit LD D,H, LD E,L and CALL F32ADR,
+; which makes the slot an address word.
 
   rst $18
   DB 3,$54,$5D,$CD
@@ -273,29 +302,33 @@ XPSFFRE:
   ld de,RT_CTX+12
   call EMITRT
 
-; Emit LD DE,(array end), second byte.
+; Emit LD DE,(array end), a two-byte
+; opcode.
 
   rst $18
   DB 2,$ED,$5B
   ld de,RT_CTX+10
   call RTWORD    ; the array end
 
-; Emit OR A, SBC HL,DE, second byte.
+; Emit OR A, SBC HL,DE.
 
   rst $18
   DB 3,$B7,$ED,$52
   ld a,(XPSFS)
   call XPSLOT    ; DE = its slot
   call LDDEW     ; LD DE,slot
-  ld a,$CD       ; CALL GOWORDF
-  ld de,GOWRDF
+  ld a,$CD       ; CALL GOWORDF, the
+  ld de,GOWRDF   ; word HL as f32
   call EMITGO
   jp XPSFRES
 
 ; Require A arguments, the first at
-; XPSFS. Select the strings module and
-; return the first one's type, Z for a
-; number. Main registers change.
+; XPDEPTH less A, which goes in XPSFS.
+; Select the strings module and return
+; the first one's type, Z for a number.
+; A wrong count drops this return and
+; gives the parser status 1 from XPSFN.
+; Main registers change.
 
 XPSFARG:
   ld b,a         ; arguments wanted
@@ -319,7 +352,9 @@ XPSFAOK:
 
 ; STR$: format the number as PRINT does,
 ; without the trailing space, and make
-; it a string.
+; it a string. The text stays in the
+; formatter's work, outside string
+; space, as SR_MAKE requires.
 
 XPSFSTR:
   ld a,1         ; the formatter
@@ -340,7 +375,8 @@ XPSFSTR:
   jp XPSFRES
 
 ; VAL: parse the string's bytes into the
-; same slot.
+; same slot, with the program's copy of
+; the decimal kernel.
 
 XPSFVAL:
   ld a,1         ; the parser module
@@ -362,26 +398,28 @@ XPSFVAL:
   rst $10
   ld a,$0E       ; LD C,0: ASCII signs
   rst $08
-  xor a          ; its high byte
+  xor a          ; its operand
   rst $08
   ld hl,(NOUTVAL)
   ld de,DV_DEC
   call CALLREL   ; relocated entry
   jp XPSFRES
 
-; Each function's argument type bits and
-; least argument count, LEN to MID$.
+; LEN to MID$: the argument type bits
+; and least argument count of each.
 
 XPSFTAB:
   DB 1,1,0,1,1,1,1,1,0,1,1,2,1,2,1,2
 
-; Parser callback at each argument's end
-; in a string function A: a numeric
-; argument other than STR$'s becomes a
-; checked byte at once, before the next
+; The parser's callback at each
+; argument's end in function A. A
+; numeric argument of any but STR$,
+; PEEK, FRE and POS becomes a checked
+; byte at once, before the next
 ; argument is evaluated, as the
-; reference does. Return status A as
-; XPREDUCE does.
+; reference does. Status A as XPREDUCE
+; gives it. IX, IY and the alternates
+; survive.
 
 XPARGCV:
   call XSAVE     ; callback ABI
@@ -409,6 +447,7 @@ XPACVOK:
 ; Emit the checked byte conversion of
 ; slot A: F32I16 in place, then ILLEGAL
 ; QUANTITY unless its high byte is 0.
+; The caller selects the conversions.
 ; Main registers change.
 
 XPBYTE:
@@ -440,9 +479,9 @@ XPBYTE:
 
 ; Return carry when token A starts a
 ; function call: FN, INKEY$, ERR, ERL,
-; SGN, INT and ABS, LEN to MID$, INP,
-; STRING$, PEEK, FRE or POS. A
-; survives.
+; a unary numeric function, LEN to
+; MID$, INP, STRING$, PEEK, FRE or POS.
+; A survives.
 
 ISFUNC:
   cp $A5         ; FN

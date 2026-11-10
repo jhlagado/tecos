@@ -1,186 +1,196 @@
-; Transient in-place keyword crunching.
-; Compiler statements consume historical
-; token bytes, not an interpreter image.
-; Source IO still validates ASCII first.
-; Strings, REM and DATA preserve bytes.
+; Crunching a line's keywords into the
+; reference's token bytes, in place, as
+; its interpreter does when a line is
+; entered. The statement compilers then
+; read tokens, not spellings. The
+; source reader has already refused any
+; byte that is not ASCII, so every byte
+; from 80h up is a token. A string
+; literal, the rest of a line after REM
+; and DATA's items keep their bytes.
 
-; Tokenize zero-ended body HL, at most
-; 255 validated source bytes. Return HL
-; at the same start, with compressed
-; bytes and terminator in that buffer.
-; Never grow the body. Source outside
-; quoted/REM/DATA regions folds case;
-; space/TAB bytes remain for the grammar
-; to treat under the approved profile.
-; Changes AF/BC/DE; flags unspecified.
-; No IO/allocation; not reentrant.
-; Buffer must not overlap code, table,
-; scratch or CPU stack.
+; Crunch the zero-ended line body at HL,
+; at most 255 bytes. Each keyword
+; becomes its token and ? becomes
+; PRINT's. The result is never longer,
+; so it is written over the source
+; behind the reading cursor. Elsewhere
+; than in quotes, REM and DATA, letters
+; fold to upper case. Spaces and tabs
+; stay for the statement compilers.
+; Returns HL at the start. AF, BC and
+; DE change, and KTOKEN.
 
 CRUNCH:
-  push hl        ; restore body start
-  ld d,h
-  ld e,l         ; destination follows
-  ld c,0         ; ordinary keyword mode
+  push hl        ; the start, returned
+  ld d,h         ; DE writes, HL reads
+  ld e,l
+  ld c,0         ; bit 0: in DATA
 
 LXMAIN:
   ld a,(hl)
-  or a           ; stop at source zero
+  or a           ; the line's end
   jr z,LXEND
-  cp 34          ; quotes preserve bytes
+  cp 34          ; a quote, even in DATA
   jr z,LXQUOTE
-  bit 0,c
+  bit 0,c        ; in DATA's items?
   jr nz,LXDATA
-  cp 32          ; source spacing stays
+  cp 32          ; a space stays
   jr z,LXCOPY
-  cp 9           ; TAB stays as source
+  cp 9           ; and so does a tab
   jr z,LXCOPY
-  cp '?'         ; PRINT abbreviation
+  cp '?'         ; short for PRINT
   jr z,LXQUERY
-  call UPPER     ; fold ordinary source
-  cp '0'
+  call UPPER
+  cp '0'         ; an operator?
   jr c,LXLOOK
 
-; digits,colon,semicolon
+; Digits, colon and semicolon begin no
+; keyword.
 
-  cp 60
+  cp 60          ; below <
   jr c,LXCOPY
 
 LXLOOK:
-  push bc        ; preserve lexical mode
-  push de        ; keep output cursor
+  push bc        ; the DATA flag
+  push de        ; the writing cursor
   call KWORD
   pop de
   pop bc
-  jr c,LXOTHER
-  cp $83         ; DATA raw until colon
+  jr c,LXOTHER   ; not a keyword
+
+; DATA keeps its items' bytes up to the
+; next colon.
+
+  cp $83         ; DATA?
   jr nz,LXNOTDAT
-  ld c,1
+  ld c,1         ; its items follow
 
 LXNOTDAT:
-  cp $8F         ; REM raw to line end
+  cp $8F         ; REM: the rest stays
   jr z,LXREM
-  jr LXPUT       ; word already consumed
+  jr LXPUT       ; HL is past the word
 
 LXOTHER:
-  ld a,(hl)
-  call UPPER     ; identifier case fold
+  ld a,(hl)      ; KWORD lost the byte
+  call UPPER     ; part of a name
 
 LXCOPY:
-  inc hl         ; consume one raw byte
+  inc hl         ; one byte as it is
 
 LXPUT:
   ld (de),a
-  inc de         ; bounded output cursor
+  inc de
   jr LXMAIN
 
 LXQUERY:
-  inc hl         ; one-byte shorthand
-  ld a,$99       ; PRINT token
+  inc hl         ; past the ?
+  ld a,$99       ; the PRINT token
   jr LXPUT
 
 LXDATA:
-  cp ':'         ; DATA boundary colon
+  cp ':'         ; DATA ends at a colon
   jr nz,LXCOPY
-  ld c,0         ; resume keyword mode
+  ld c,0         ; keywords again
   jr LXCOPY
 
+; Copy a string literal and its quotes.
+; One left open ends with the line.
+
 LXQUOTE:
-  ld (de),a      ; retain opening quote
+  ld (de),a      ; the opening quote
   inc de
   inc hl
 
 LXQLOOP:
   ld a,(hl)
-  or a           ; open quote ends here
+  or a           ; open to the end
   jr z,LXEND
   ld (de),a
   inc de
-  inc hl         ; consume quoted byte
-  cp 34          ; retain closing quote
+  inc hl
+  cp 34          ; the closing quote?
   jr nz,LXQLOOP
   jr LXMAIN
 
 LXREM:
-  ld (de),a      ; retain the REM token
+  ld (de),a      ; the REM token
   inc de
 
 LXRAW:
   ld a,(hl)
-  or a           ; raw text until zero
+  or a           ; the line's end
   jr z,LXEND
-  ld (de),a      ; preserve REM bytes
+  ld (de),a      ; REM's text unchanged
   inc de
   inc hl
   jr LXRAW
 
 LXEND:
-  xor a          ; terminate new body
+  xor a          ; the new end
   ld (de),a
-  pop hl         ; original body address
+  pop hl         ; the start
   ret
 
-; Match KEYWORDS in historical token
-; order at HL, folding source case only.
-; The table holds spellings alone, the
-; last byte of each with bit 7 set, and
-; the token counts from 80h, skipping
-; D0h, which the parser uses for
-; negation. Carry clear returns token A,
-; also left in KTOKEN, with HL after the
-; spelling. Carry set returns HL
-; unchanged. BC/DE change. A source
-; terminator cannot match any spelling
-; byte. The table is immutable; lexical
-; mode and output cursor belong to the
-; caller.
+; Match a keyword at HL, folding the
+; source's case. KEYWORDS holds the
+; spellings in token order, the last
+; byte of each with bit 7 set, and ends
+; with a zero. Tokens count from 80h,
+; but D0h is skipped, since the parser
+; uses it for negation. On a match,
+; return carry clear and the token in A
+; and KTOKEN, with HL past the spelling.
+; Otherwise return carry set with HL
+; unchanged. A line's zero matches no
+; spelling byte. BC and DE change.
 
 KWORD:
-  push hl        ; rollback on no match
+  push hl        ; to restore on a miss
   ld de,KEYWORDS
   ld b,$80       ; the first token
 
 KWNEXT:
   ld a,(de)
-  or a           ; table end
+  or a           ; the table's end
   jr z,KWNONE
   push hl        ; this try's start
 
 KWCHAR:
   ld a,(hl)
-  call UPPER     ; raw DATA never comes
-  ld c,a         ; folded source byte
+  call UPPER     ; the source's byte,
+  ld c,a         ; folded
   ld a,(de)
   and $7F        ; less the end mark
-  cp c           ; exact spelling byte
+  cp c           ; the same?
   jr nz,KWFAIL
   inc hl
   ld a,(de)
   inc de
   rla            ; the last byte?
   jr nc,KWCHAR
-  pop af         ; drop this try
-  pop af         ; drop original cursor
+  pop af         ; drop this try's start
+  pop af         ; and the original
   ld a,b         ; the token
   ld (KTOKEN),a
-  or a           ; match, carry clear
+  or a           ; matched: carry clear
   ret
 
 KWFAIL:
-  ld a,(de)      ; skip the spelling
-  inc de
+  ld a,(de)      ; skip the rest of
+  inc de         ; this spelling
   rla            ; its last byte?
   jr nc,KWFAIL
-  pop hl         ; retry same source
-  inc b          ; the next token
+  pop hl         ; try the same source
+  inc b          ; with the next token
   ld a,b
-  cp $D0         ; internal negation
+  cp $D0         ; the negation byte?
   jr nz,KWNEXT
-  inc b
+  inc b          ; is no keyword
   jr KWNEXT
 
 KWNONE:
-  pop hl         ; no source consumed
+  pop hl         ; nothing consumed
   scf
   ret
 KTOKEN:   DB    0

@@ -1,27 +1,43 @@
-; The native compiler's entry and two
-; source passes. One parser counts and
-; binds addresses in pass1 and writes in
-; pass2. Only a closed, rechecked
-; temporary becomes the final COM. The
-; runtime modules are read from
-; BAZA.RTL and copied after the
-; application in generated programs.
+; Baza's main file: the compiler's entry
+; and its two passes over the source.
+; The same parser runs both times. Pass
+; 1 counts every statement's code and
+; binds each line and variable to its
+; address. Pass 2 emits the same code
+; into a temporary file, and must read
+; the same source and reach the same
+; size. Only a temporary that closed
+; and passed those checks becomes the
+; final COM. The runtime modules come
+; from BAZA.RTL and follow the
+; application in the generated program.
 
-; Zero-filled workspace lives at a fixed
-; address after the code, as in TAS, so
-; the COM file holds none of it. START
-; clears all of it but the stack. The
-; guard at the end of DATA.ASM fails
-; assembly if the code reaches BSSBASE,
-; which then moves up.
+; The workspace is zero-filled memory at
+; a fixed address after the code, as in
+; TAS, so BAZA.COM holds none of it.
+; START clears all of it but the stack.
+; The guard at the end of DATA.ASM fails
+; assembly if the code passes BSSBASE,
+; which then has to move up.
 
 BSSBASE   EQU   $3B00
 
 ; The build tools set RECEIPTS to 1 in a
 ; probe assembly that appends the
-; receipt; BAZA.COM is built without.
+; receipt. BAZA.COM is built without.
 
 RECEIPTS  EQU   0
+
+; The fixed workspace buffers: the
+; numeric work area, the expression
+; parser's operator and type stacks,
+; five FCBs (library, source, final
+; COM, temporary and rename), the source
+; and output records, the line buffer,
+; the IF stack of ELSE targets and its
+; depth, FOR's kind and DEFTAB, the
+; default kind of each letter.
+
 NUMWORK   EQU   BSSBASE
 XPOPS     EQU   NUMWORK+400
 XPTYPES   EQU   XPOPS+256
@@ -40,7 +56,7 @@ FORKIND   EQU   ELSDEP+1
 DEFTAB    EQU   FORKIND+1
 
 ; The compiler's state follows DEFTAB,
-; then the stack; DATA.ASM lays them
+; then the stack. DATA.ASM lays them
 ; out.
 
   ORG $0100
@@ -48,29 +64,30 @@ DEFTAB    EQU   FORKIND+1
 %include "RTL.INC"
 %include "NUMBODY.ASM"
 
-; Start the native compiler from the
-; CP/M command tail. Check that its
-; image fits below (0006h), then use its
-; private stack. Parse one source name
-; and run the same parser twice. Pass1
-; counts and binds; pass2 writes the
-; owned temporary. Nothing returns to
-; the loader: FINISH restores DMA and
-; warm boots. Main registers and flags
-; are scratch.
+; Start the compiler from the CP/M
+; command tail. Check that its image and
+; workspace fit below the BDOS at
+; 0006h, else NOMEM. Clear the
+; workspace and move to the private
+; stack. Parse the source's name, run
+; the parser in pass 1 and then pass 2,
+; and publish the COM. Nothing returns:
+; PUBLISH and every error leave through
+; FINISH, which gives back the RST
+; vectors and warm boots.
 
 START:
-  ld hl,(6)
-  ld de,COMEND   ; whole compiler image
+  ld hl,(6)      ; the BDOS's base
+  ld de,COMEND   ; the compiler's top
   or a
   sbc hl,de
-  jp c,NOMEM
-  ld hl,BSSBASE  ; workspace start
+  jp c,NOMEM     ; it does not fit
+  ld hl,BSSBASE
   ld de,BSSBASE+1
   ld bc,BSSLEN-1
   ld (hl),0      ; zero the workspace
   ldir           ; up to the stack
-  ld sp,STKTOP   ; own compiler stack
+  ld sp,STKTOP   ; the compiler's stack
 
 ; BDOS error mode FEh, CP/M 3's: a disk
 ; error prints its message and returns
@@ -92,79 +109,89 @@ START:
 ; jump, is kept and FINISH puts it back.
 
   call RSTSWAP   ; claim all six
-  call CMDLINE   ; tail before DMA use
-  call FINALNAM  ; same drive and stem
-  call NOFINAL   ; a read-only COM stays
-  call LIBOPEN   ; runtime library
-  call STINIT    ; line/symbol arenas
-  xor a
-  ld (MODGO),a   ; runtime dependencies
+
+; The tail is read before anything sets
+; the DMA over 0080h. A read-only COM of
+; the same name ends the build here,
+; before any work.
+
+  call CMDLINE   ; the source's name
+  call FINALNAM  ; NAME.COM
+  call NOFINAL   ; a read-only COM?
+  call LIBOPEN   ; BAZA.RTL
+  call STINIT    ; line and symbol table
+  xor a          ; no runtime modules
+  ld (MODGO),a   ; selected yet
   ld (MODCTRL),a
-  ld (MODNUM),a  ; select display only
+  ld (MODNUM),a
   ld (MODMATH),a
   ld (XPMAXALL),a
-  ld a,1         ; discover line keys
-  ld (PASS),a    ; pass2 alone writes
+  ld a,1         ; pass 1 first
+  ld (PASS),a
 
-; Reset per-scan text and layout state.
-; Output ownership survives into pass2.
+; Each pass starts the line table's
+; cursor, the reader and the output
+; again. The temporary made for pass 2
+; stays open across the loop.
 
 PASSLOOP:
-  call LRESET    ; same canonical keys
-  call RESETIN   ; fresh CRC and cursors
-  ld hl,0
-
+  call LRESET    ; the first line entry
+  call RESETIN   ; CRC and cursors
+  ld hl,0        ; no line read yet
   ld (LASTLINE),hl
-  xor a          ; no preceding line yet
-
+  xor a
   ld (LINSEEN),a
-  ld (OUTIDX),a  ; empty output record
-  ld hl,$0100    ; fixed COM load origin
-  ld (POS),hl    ; next output address
-  call OPENSRC   ; fresh extent state
-  call STARTJP   ; JP to runtime start
-  call SCAN      ; one parser for all
-  ld hl,0        ; no line is read now
+  ld (OUTIDX),a  ; an empty record
+  ld hl,$0100    ; a COM's load address
+  ld (POS),hl    ; where code goes next
+  call OPENSRC   ; from its first byte
+  call STARTJP   ; JP to the runtime
+  call SCAN      ; every line
+
+; Errors from here on name no line.
+
+  ld hl,0
   ld (PHYSLN),hl
-  call LCLOSE    ; no missing table tail
+  call LCLOSE    ; no line went missing
   call ENDIMAGE  ; runtime and footer
   call CLOSESRC  ; close must succeed
   ld a,(PASS)
-  cp 1           ; pass1 is baseline
+  cp 1           ; pass 1 just ended?
   jr nz,CHECKIT
-  ld hl,(HASH)   ; CRC of consumed text
-  ld (HASH1),hl
-  ld hl,(POS)
-  ld (SIZE1),hl  ; emission must agree
+  ld hl,(HASH)   ; the source's CRC and
+  ld (HASH1),hl  ; the image's size,
+  ld hl,(POS)    ; for pass 2 to match
+  ld (SIZE1),hl
   jr NEXTPASS
 
-; Pass2 must read the same text and
-; reach the same image size before the
-; temporary is published.
+; Pass 2 must have read the same text
+; and reached the same image size, or
+; the source changed between the passes.
 
 CHECKIT:
-  ld hl,(HASH)   ; CRC of consumed text
+  ld hl,(HASH)   ; the source's CRC
   ld de,(HASH1)
   or a
-  sbc hl,de      ; same text CRC
-  jp nz,CHANGED  ; reject source changes
-  ld hl,(POS)    ; next output address
+  sbc hl,de      ; the same as pass 1's?
+  jp nz,CHANGED
+  ld hl,(POS)    ; the image's size
   ld de,(SIZE1)
   or a
-  sbc hl,de      ; same final image size
-  jp nz,CHANGED  ; reject layout changes
+  sbc hl,de      ; the same as pass 1's?
+  jp nz,CHANGED
 
-; Only pass2 may write; claim its
-; temporary before reading again.
+; After pass 2 the temporary becomes
+; the COM. Before it, make the
+; temporary pass 2 writes.
 
 NEXTPASS:
   ld a,(PASS)
-  cp 2           ; last pass owns bytes
+  cp 2           ; pass 2 just ended?
   jp z,PUBLISH
   inc a
-  ld (PASS),a    ; pass2 alone writes
-  call MAKETEMP  ; old temps stay intact
-  jr PASSLOOP
+  ld (PASS),a    ; pass 2
+  call MAKETEMP  ; a free name: old
+  jr PASSLOOP    ; temporaries stay
 %include "COMMAND.ASM"
 %include "SOURCE.ASM"
 %include "SCAN.ASM"

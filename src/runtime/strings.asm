@@ -1,24 +1,46 @@
-; Strings. A value is a three-byte
-; descriptor: length, then the address
-; of its bytes. Bytes of a computed
-; string live in string space, which
-; grows down from the CPU stack's
-; reservation, at context word 12,
-; toward the arrays' end at word 10. A
-; full space is compacted to its top
-; and tried once more. The roots are
-; the string variables, string array
-; elements and string values in the
-; evaluation arena. Literal bytes stay
-; in the image and never move. The
+; The string functions and the string
+; collector. A string value is a
+; three-byte descriptor: the length,
+; then the address of its bytes, which
+; is zero for an empty string. Literal
+; bytes stay in the program image and
+; never move. A computed string's bytes
+; live in string space, which grows
+; down from 768 bytes below the ceiling
+; (context word 16) toward the arrays.
+; Context word 12 is its low end and
+; word 10 the arrays' end. A string's
+; bytes never change once made, so two
+; descriptors may share them.
+
+; An evaluation slot is five bytes: a
+; tag, 1 for a string and 0 for a
+; number, then four bytes of payload,
+; a descriptor or an f32. Slots from
+; the arena's base up to context word 8
+; are live. The entries that take a
+; slot are given its payload, and those
+; that make a string write only the
+; descriptor: the compiled code sets
+; the tag. ST_CMP also writes its own.
+
+; A full space is compacted to its top
+; and tried once more. The collector's
+; roots are the string variables, the
+; live string slots and the string
+; array elements. Each allocation may
+; move any string's bytes, so the
+; entries keep slot addresses, never
+; byte addresses, across one. The
 ; imports are the console context and
 ; the transfer module's error raise.
 
 ; Record the roots and install the
-; collector. HL is the first string
-; variable cell, DE their byte count
-; and BC the evaluation arena. Main
-; registers change.
+; collector at context word 22, where
+; DIM finds it. HL is the first string
+; variable cell, DE the cells' byte
+; count and BC the evaluation arena's
+; base. Main registers change.
 
 ST_INIT:
   ld (SRCELLS),hl
@@ -36,8 +58,8 @@ ST_INIT:
 ST_CAT:
   ld (SRLEFT),hl
 
-; Keep the slots: the collector updates
-; their descriptors.
+; Keep the slots, not the bytes: the
+; collector updates the descriptors.
 
   ld (SRRIGHT),de
   ld a,(de)      ; right length
@@ -62,11 +84,11 @@ ST_CAT:
   ld (hl),d
   ret
 
-; LEN and ASC: the slot at HL becomes
-; the length, or the first byte's code,
-; as f32. ASC of an empty string is
-; ILLEGAL QUANTITY. Main registers
-; change.
+; LEN and ASC: the string in the slot
+; payload at HL becomes its length, or
+; its first byte's code, as f32. ASC of
+; an empty string is ILLEGAL QUANTITY.
+; Main registers change.
 
 ST_LEN:
   ld a,(hl)      ; the length
@@ -79,20 +101,23 @@ ST_ASC:
   inc hl
   ld e,(hl)
   inc hl
-  ld d,(hl)      ; its bytes
+  ld d,(hl)      ; DE = its bytes
   dec hl
-  dec hl
+  dec hl         ; back to the slot
   ld a,(de)      ; the first one
 
-; Store byte A as f32 at HL. Main
-; registers change.
+; Store byte A as f32 at HL, as PEEK,
+; INP, POS and GET's digit also use.
+; A byte has at most eight significant
+; bits, so the two low mantissa bytes
+; are zero. Main registers change.
 
 ST_BYTE:
   ld (hl),0      ; low mantissa bytes
   inc hl
   ld (hl),0
   inc hl
-  ld c,134       ; exponent for bit 7
+  ld c,134       ; 127 bias plus 7
   or a           ; zero?
   jr nz,STBNORM
   ld (hl),a
@@ -100,31 +125,34 @@ ST_BYTE:
   ld (hl),a      ; f32 zero
   ret
 
+; Shift the top set bit to bit 7, one
+; less exponent each step.
+
 STBNORM:
   bit 7,a        ; top bit reached?
   jr nz,STBTOP
-  add a,a        ; shift it up
-  dec c          ; one less exponent
+  add a,a
+  dec c
   jr STBNORM
 
 STBTOP:
-  and $7F        ; the hidden bit goes
+  and $7F        ; drop the hidden bit
   ld b,a
   ld a,c
   rrca           ; exponent bit 0
-  and $80        ; to bit 7
+  and $80        ; goes to bit 7
   or b
   ld (hl),a      ; mantissa top byte
   inc hl
   ld a,c
   srl a          ; exponent bits 7-1
-  ld (hl),a      ; sign 0
+  ld (hl),a      ; and sign 0
   ret
 
-; CHR$: the slot at HL holds a byte as a
-; 16-bit integer and becomes the
-; one-byte string. Main registers
-; change.
+; CHR$: the slot payload at HL holds a
+; checked byte as a 16-bit integer and
+; becomes the one-byte string. Main
+; registers change.
 
 ST_CHR:
   ld (SRLEFT),hl
@@ -132,12 +160,14 @@ ST_CHR:
   ld b,1         ; once
   jr STGMAKE
 
-; STRING$: HL is the count's slot and DE
-; the character's, each a byte as a
-; 16-bit integer, or when A is nonzero
-; a string whose first byte is used. An
-; empty one is ILLEGAL QUANTITY. The
-; count's slot becomes the result. Main
+; STRING$: HL is the count's slot
+; payload and DE the character's. The
+; count is a checked byte as a 16-bit
+; integer. The character is one too
+; when A is zero, or else a string,
+; whose first byte is used. An empty
+; one is ILLEGAL QUANTITY. The count's
+; slot becomes the result. Main
 ; registers change.
 
 ST_STG:
@@ -157,8 +187,10 @@ ST_STG:
   ld l,a         ; its bytes
   ld c,(hl)      ; the first
 
-; Make B copies of byte C the string in
-; the slot at SRLEFT.
+; Make the string of B copies of byte C
+; in the slot at SRLEFT. C is held in a
+; register across the allocation, so it
+; may move the string it came from.
 
 STGMAKE:
   push bc        ; count and byte
@@ -184,20 +216,21 @@ STGFILL:
   ret
 
 ; INKEY$: the next key, if any, as a
-; one-byte string in the slot at DE, or
-; "" when none is waiting. Main
-; registers change.
+; one-byte string in the slot payload
+; at DE, or "" when none is waiting. It
+; does not wait. IX and IY survive the
+; BDOS. Main registers change.
 
 ST_KEY:
   ld (SRLEFT),de
-  ld e,$FF       ; direct input
-  ld c,6         ; direct console
-  push ix        ; BDOS may use
+  ld e,$FF       ; input, no echo
+  ld c,6         ; direct console I/O
+  push ix
   push iy
-  call 5         ; poll for a key
+  call 5         ; A = the key or 0
   pop iy
-  pop ix         ; restored
-  ld c,a         ; the key or 0
+  pop ix
+  ld c,a         ; the key
   ld b,1         ; one byte
   or a           ; none?
   jr nz,STGMAKE
@@ -205,12 +238,14 @@ ST_KEY:
   jr STGMAKE
 
 ; LEFT$, RIGHT$ and MID$: HL is the
-; string's slot and DE the next one,
-; then the one after it, each holding a
-; byte as a 16-bit integer. A is 0 for
-; LEFT$, 1 RIGHT$, 2 MID$ with a length
-; and 3 MID$ without. A MID$ start of 0
-; is ILLEGAL QUANTITY. The string's
+; string's slot payload, DE the next
+; slot's and the length is in the one
+; after, each a checked byte as a
+; 16-bit integer. A is 0 for LEFT$, 1
+; RIGHT$, 2 MID$ with a length and 3
+; MID$ without. A count past the end
+; takes what there is. A MID$ start of
+; 0 is ILLEGAL QUANTITY. The string's
 ; slot becomes the result. Main
 ; registers change.
 
@@ -219,7 +254,7 @@ ST_SUB:
   ld (SRRIGHT),de
   ld c,(hl)      ; its length L
   ld b,a         ; mode
-  ld a,(de)      ; first byte argument
+  ld a,(de)      ; the n or the start
   ld l,a
   ld a,b
   cp 2           ; MID$?
@@ -243,9 +278,9 @@ STSMID:
   ld a,l         ; the start
   or a           ; 0 is refused
   jp z,STIQ
-  dec a          ; from 0
+  dec a          ; from 1 to offset 0
   ld d,a
-  ld e,255       ; to the end
+  ld e,255       ; all the rest
   ld a,b
   cp 3           ; no length?
   jr z,STSCLIP
@@ -265,7 +300,7 @@ STSCLIP:
 STSROOM:
   cp e           ; fewer than wanted?
   jr nc,STSTAKE
-  ld e,a
+  ld e,a         ; then all of those
 
 ; Take E bytes from offset D.
 
@@ -277,8 +312,12 @@ STSTAKE:
   ld a,e
   call STALLOC   ; HL = their place
   ex de,hl       ; DE = destination
+
+; The source descriptor, read again
+; after the allocation.
+
   ld hl,(SRLEFT)
-  inc hl         ; source address
+  inc hl         ; its address
   ld a,(hl)
   inc hl
   ld h,(hl)
@@ -310,9 +349,12 @@ STIQ:
   ld b,STIQN
   jp STRAISE
 
-; STR$: make a string of the B bytes at
-; HL, outside string space, in the slot
-; at DE. Main registers change.
+; STR$, INPUT and GET: make a string of
+; the B bytes at HL in the slot payload
+; at DE. The bytes must lie outside
+; string space, where the collector
+; cannot move them. Main registers
+; change.
 
 ST_MAKE:
   ld (SRLEFT),de
@@ -341,8 +383,8 @@ STMKD:
   ret
 
 ; Copy the bytes of the descriptor at HL
-; to DE, leaving DE after them. Main
-; registers change.
+; to DE, leaving DE after them. A, BC
+; and HL change.
 
 STCOPY:
   ld c,(hl)      ; its length
@@ -363,9 +405,9 @@ STCOPY:
 ; mask A: 1 greater, 2 equal, 4 less.
 ; The left slot becomes the f32 result,
 ; -1 when the relation holds and else
-; 0, tagged numeric. Bytes compare
-; unsigned and a prefix is less. Main
-; registers change.
+; 0, and is tagged a number. Bytes
+; compare unsigned and a prefix is the
+; lesser. Main registers change.
 
 ST_CMP:
   ld (SRLEFT),hl
@@ -415,6 +457,9 @@ STCLT:
 STCGT:
   ld a,1         ; greater
 
+; Z after the AND means the relation
+; fails. Nothing below changes flags.
+
 STCSET:
   ld hl,SRMASK
   and (hl)       ; relation holds?
@@ -438,12 +483,13 @@ STCZERO:
   ld (hl),0
   ret
 
-; Return HL at A new bytes, or 0 for
-; none. A full space is collected and
-; tried again; still full is OUT OF
-; MEMORY. Every descriptor stays valid,
-; but raw addresses into string space
-; may move. Main registers change.
+; Return HL at A new bytes, or 0 when A
+; is 0, and leave A in SRWANT. A full
+; space is collected and tried again.
+; Still full is OUT OF MEMORY. Every
+; root descriptor stays valid, but any
+; byte address into string space may be
+; stale. Main registers change.
 
 STALLOC:
   ld (SRWANT),a  ; callers read it back
@@ -460,21 +506,22 @@ STALLOC:
   ld b,STROOMN
   jr STRAISE
 
-; Take A bytes below string low if they
-; stay above the arrays' end. Return HL
-; at them with carry clear, or carry
-; set and nothing taken.
+; Take A bytes below the string low end
+; if that stays at or above the arrays'
+; end. Return HL at them with carry
+; clear, or carry set and nothing taken.
+; DE changes.
 
 STTRY:
   ld e,a
   ld d,0         ; bytes wanted
   ld hl,(RT_CTX+12)
-  or a           ; clear borrow
-  sbc hl,de      ; the new string low
-  ret c          ; wrapped
+  or a           ; for the SBC
+  sbc hl,de      ; the new low end
+  ret c          ; below address 0
   ex de,hl       ; DE = new low
   ld hl,(RT_CTX+10)
-  or a           ; clear borrow
+  or a           ; for the SBC
   sbc hl,de      ; arrays end above?
   jr z,STTFIT    ; an exact fit
   ccf            ; carry means no room
@@ -489,23 +536,28 @@ STLONG:
   ld de,STLNG    ; STRING TOO LONG
   ld b,STLNGN
 
+; GORAIS takes the message at DE, its
+; length in B and the BASIC line in HL.
+
 STRAISE:
   ld hl,(RT_CTX)
   jp GORAIS      ; never returns
 
-; Compact string space to its top. Move
+; Compact string space to its top: move
 ; the live string with the highest
 ; address up to the free top, repoint
-; every descriptor that names it, and
-; repeat until none is left below the
-; top. Main registers change.
+; every root that names it, and repeat
+; until none is left below the top. The
+; low end then becomes the top. A
+; string named by several roots moves
+; once. Main registers change.
 
 ST_GC:
   ld hl,(RT_CTX+16)
   ld de,768      ; the CPU stack
-  or a           ; clear borrow
+  or a           ; for the SBC
   sbc hl,de
-  ld (SRTOP),hl  ; new top so far
+  ld (SRTOP),hl  ; string space's top
 
 STGLOOP:
   ld hl,0        ; none found yet
@@ -521,15 +573,19 @@ STGLOOP:
   ld c,a
   ld b,0         ; its length
   ld hl,(SRTOP)
-  or a           ; clear borrow
+  or a           ; for the SBC
   sbc hl,bc      ; its new address
   ld (SRTOP),hl
   ex de,hl
   ld hl,(SRBEST)
-  or a           ; clear borrow
+  or a           ; for the SBC
   sbc hl,de      ; already there?
   jr z,STGFIX
   add hl,de      ; HL = old address
+
+; The move is upward and may overlap,
+; so copy from the last byte down.
+
   add hl,bc
   dec hl         ; its last byte
   ex de,hl
@@ -549,8 +605,11 @@ STGDONE:
   ld (RT_CTX+12),hl
   ret
 
-; Visit each root descriptor at HL with
-; the routine at SRVISIT, which may
+; Call the routine at SRVISIT with HL at
+; each root descriptor: the string
+; variable cells, then each live slot
+; tagged a string, then the elements of
+; each string array. The visitor may
 ; change AF, BC, DE and HL. Main
 ; registers change.
 
@@ -574,12 +633,13 @@ STWCELL:
 STWSLOT:
   ld hl,(SREVAL)
 
-; Slots below the frontier are live.
+; Slots below the frontier at context
+; word 8 are live.
 
 STWSLP:
   ex de,hl
   ld hl,(RT_CTX+8)
-  or a           ; clear borrow
+  or a           ; for the SBC
   sbc hl,de      ; below the frontier?
   ex de,hl
   jr z,STWARR
@@ -594,6 +654,9 @@ STWSLP:
 
 ; Array blocks lie from context word 20,
 ; zero when there are none, to word 10.
+; A block is the subscript count, the
+; element size, a size word for each
+; subscript, then the elements.
 
 STWARR:
   ld hl,(RT_CTX+20)
@@ -604,7 +667,7 @@ STWARR:
 STWBLK:
   ex de,hl
   ld hl,(RT_CTX+10)
-  or a           ; clear borrow
+  or a           ; for the SBC
   sbc hl,de      ; blocks left?
   ex de,hl
   ret z
@@ -613,6 +676,8 @@ STWBLK:
   ld c,(hl)      ; element size
   inc hl
   ld de,1        ; element count
+
+; DE = the product of the size words.
 
 STWDIM:
   push bc
@@ -652,7 +717,8 @@ STWSKIP:
   add hl,de      ; past the elements
   jr STWBLK
 
-; Visit HL, keeping HL, DE and BC.
+; Call the visitor with HL, keeping HL,
+; DE and BC for the walk.
 
 STVISIT:
   push hl        ; walker state
@@ -664,14 +730,19 @@ STVISIT:
   pop hl         ; walker state back
   ret
 
+; Swap the visitor's address in for HL
+; on the stack and return into it.
+
 STCALL:
   push hl        ; descriptor
   ld hl,(SRVISIT)
   ex (sp),hl     ; HL back, routine
   ret            ; enter it
 
-; HL = HL * DE, both checked when the
-; block was made. A, BC and DE change.
+; HL = HL * DE, low 16 bits. DIM
+; checked the products for overflow
+; when it made the block. A, BC and DE
+; change.
 
 STMUL:
   ld b,h
@@ -692,22 +763,24 @@ STMSKIP:
   jr nz,STMLOOP
   ret
 
-; Keep the descriptor at HL if its bytes
-; are the highest yet still below the
-; free top.
+; Visitor: keep the descriptor at HL in
+; SRBEST and SRBLEN if its bytes lie in
+; string space, below the free top and
+; at or above the best so far. Empty
+; strings and literals are passed over.
 
 STFIND:
   ld a,(hl)      ; length
   or a           ; empty is skipped
   ret z
-  ld c,a
-  inc hl         ; its address
+  ld c,a         ; kept for SRBLEN
+  inc hl
   ld e,(hl)
   inc hl
   ld d,(hl)      ; its address
   ld hl,(RT_CTX+12)
   ex de,hl
-  or a           ; clear borrow
+  or a           ; for the SBC
   sbc hl,de      ; in string space?
   ret c
   add hl,de      ; HL = address
@@ -717,16 +790,17 @@ STFIND:
   sbc hl,de      ; the free top?
   ret c
   ld hl,(SRBEST)
-  scf            ; strictly above
-  sbc hl,de      ; the best so far?
+  scf            ; not below the best
+  sbc hl,de      ; found so far?
   ret nc
   ld (SRBEST),de
   ld a,c         ; and its length
   ld (SRBLEN),a
   ret
 
-; Repoint the descriptor at HL if it
-; names the string just moved.
+; Visitor: repoint the descriptor at HL
+; to SRTOP if it names the string just
+; moved, from SRBEST.
 
 STREPT:
   inc hl
@@ -735,7 +809,7 @@ STREPT:
   ld d,(hl)      ; its address
   push hl
   ld hl,(SRBEST)
-  or a           ; clear borrow
+  or a           ; for the SBC
   sbc hl,de      ; the moved string?
   pop hl
   ret nz
@@ -754,6 +828,10 @@ STIQN     EQU   $-STIQM
 STLNG:    DB    "?STRING TOO LONG"
           DB    " ERROR IN "
 STLNGN    EQU   $-STLNG
+
+; The roots ST_INIT records, and the
+; working state of one call.
+
 SRCELLS:  DW    0
 SRLEN:    DW    0
 SREVAL:   DW    0

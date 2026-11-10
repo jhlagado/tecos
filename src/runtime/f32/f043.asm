@@ -1,31 +1,22 @@
-; Adapted from jhlagado/vea, GPLv3.
-; Pin1ad187c; see docs/f32-source.md.
-; Private core; no public Baza ABI.
+; Part of the private f32 core, not a
+; public interface.
 
-; Pack unsigned DEHL using FP_VAR sign.
-; Requires iy=FP_VAR and sign offset12.
-; Return nearest/ties-even DEHL, CF0.
-; AF/B change; FP_VAR written.
+; Pack the unsigned 32-bit magnitude
+; DEHL as an f32 with SR's sign. Needs
+; IY = FP_VAR and SR set. Rounds to
+; nearest, ties to even. The largest
+; result is 2^32, so CF is returned
+; clear. AF and B change. M and XR are
+; written.
 
 FP_INT:
 
-; Store the low word of the magnitude in
-; M.
+; M takes the magnitude as it is. Its
+; bit 30 weighs 2^30, so XR is 127 + 30,
+; and FP_PACK normalises from there.
 
   ld (FP_VAR),hl
-
-; Store the high word of the magnitude
-; in M.
-
   ld (FP_VAR+2),de
-  ld hl,157      ; Bit 30 of M weighs
-                 ; 2^30, so the biased
-                 ; exponent is 157.
-
-; Set the 16-bit result exponent XR to
-; 157.
-
+  ld hl,157      ; XR = 127 + 30
   ld (FP_VAR+13),hl
-  jp FP_PACK     ; FP_PACK normalizes,
-                 ; rounds and packs with
-                 ; the sign at SR.
+  jp FP_PACK     ; round and pack

@@ -1,17 +1,18 @@
-; Advance HL past spaces and tabs in the
-; source line. Return the first other
-; byte in A and leave HL on it. Only AF
-; and HL change; no flags result is
-; promised.
+; Skip the spaces and tabs at HL, for
+; RST 4 (rst $20) and direct calls.
+; Return HL at the first other byte and
+; A holding it. Only AF and HL change,
+; and the flags are not a result. No
+; caller uses it inside a literal, so a
+; tab there is never skipped.
 
 SPACES:
   ld a,(hl)
-  cp 32          ; ordinary source space
+  cp 32          ; a space?
   jr z,SPACEINC
-  cp 9           ; source tab, not data
+  cp 9           ; a tab?
   ret nz
 
 SPACEINC:
   inc hl
-  jr SPACES      ; keep first other byte
-
+  jr SPACES      ; test the next byte

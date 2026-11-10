@@ -1,22 +1,17 @@
-; Adapted from jhlagado/vea, GPLv3.
-; Pin1ad187c; see docs/f32-source.md.
-; Private core; no public Baza ABI.
+; Part of the private f32 core, not a
+; public interface.
 
-; Subtract DE'HL' right from DEHL.
-; Return nearest/ties-even DEHL.
-; AF/BC/BC'/iy change; flips D' sign.
-; FP_VAR written; overflow jumps
-; TRAP_FOV without returning.
+; Subtract DE'HL' from DEHL by flipping
+; the sign of DE'HL' and adding, with
+; FADD's contract otherwise. The flip
+; stays: D' is returned negated. AF,
+; BC, BC' and IY change and FP_VAR is
+; written. Overflow jumps to TRAP_FOV.
 
 FSUB:
-  exx            ; Switch to the right
-                 ; operand's registers.
-  ld a,d         ; Fetch the right
-                 ; operand's sign byte.
-  xor $80        ; Flip its sign.
-  ld d,a         ; Store the negated
-                 ; sign.
-  exx            ; Switch back to the
-                 ; left operand.
-  jp FADD        ; Add the negated right
-                 ; operand.
+  exx
+  ld a,d         ; the right's sign byte
+  xor $80        ; negated
+  ld d,a
+  exx
+  jp FADD        ; left + (-right)

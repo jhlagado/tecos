@@ -1,13 +1,13 @@
-; Fold ASCII lowercase in A for names
-; and keywords. Other bytes stay
+; Fold an ASCII lowercase letter in A to
+; uppercase, for names, keywords and
+; file names. Any other byte comes back
 ; unchanged. Only AF changes. String
-; literal bytes never pass through this
-; entry.
+; literals never pass through here.
 
 UPPER:
-  cp 'a'         ; lowercase lower bound
+  cp 'a'         ; below the letters?
   ret c
-  cp 'z'+1       ; lowercase upper bound
+  cp 'z'+1       ; past them?
   ret nc
-  sub 32         ; ASCII case only
+  sub 32         ; the uppercase letter
   ret

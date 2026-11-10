@@ -1,9 +1,24 @@
-; Counted exact-decimal native fixture.
-; Harness supplies owned input data;
-; conversion code is never patched.
+; Test program for F32DEC, the decimal
+; to f32 conversion in the runtime's
+; src/runtime/f32/decparse.asm. Run by
+; tools/qualify-decimal.mjs, which
+; supplies NCASES in DCOUNT.INC. At
+; DPNEXT the host writes each input to
+; DPLEN, DPMODE and DPTEXT and fills
+; DPOUT, DWORK and the guards. It reads
+; HL and B, the cursor and the bytes
+; left, at DPRETURN, and the status in
+; A at DPSTORE: 0 success, 1 overflow
+; with DPOUT unchanged, 2 the invariant
+; hook. It compares the value at DPOUT
+; with exact rational arithmetic.
 
   ORG $0100
   jp DPSTART
+
+; F32DEC's 400 bytes of workspace,
+; above the program's own stack.
+
 DWORK     EQU   $6000
 %include "DECSTATE.ASM"
 %include "DECWIDE.ASM"
@@ -12,89 +27,97 @@ DWORK     EQU   $6000
 DPKEND:
 %include "DCOUNT.INC"
 
-; Own400bytes at DWORK and own stack.
-; Seed caller state and call F32DEC for
-; each counted input. Harness observes
-; output, cursor, fatalhooks and ABI.
-; Trap paths restart fixture SP; normal
-; completion returns to TEC-OS.
+; Convert NCASES inputs, then warm boot.
+; IX, IY and the alternates are seeded
+; before each call so the host can
+; check at DPRETURN that F32DEC kept
+; them. Every register is scratch.
 
 DPSTART:
-  ld hl,NCASES
+  ld hl,NCASES   ; inputs to convert
   ld (DPREMAIN),hl
 
 DPNEXT:
 
-; Discard all fatal-hook CPU frames.
+; A trap leaves its frames behind.
 
   ld sp,DPSTKTOP
-  exx            ; native caller alts
+  exx            ; values to be kept
   ld bc,$1234
   ld de,$5678
   ld hl,$9ABC
   exx
-  ld hl,$A5D7    ; caller AF' too
+  ld hl,$A5D7    ; and AF' too
   push hl
-  pop af         ; seed flags exactly
+  pop af         ; via the stack
   ex af,af'
-  ld ix,$4321    ; public index contract
+  ld ix,$4321    ; and IX and IY
   ld iy,$8765
-  ld a,(DPLEN)   ; length0..255
-  ld b,a         ; remaining input count
-  ld a,(DPMODE)  ; source lexical mode
-  ld c,a         ; selected parser mode
-  ld hl,DPTEXT   ; counted source bytes
-  ld de,DPOUT    ; disjoint output4
+  ld a,(DPLEN)   ; 0 to 255 bytes
+  ld b,a
+  ld a,(DPMODE)  ; bit 0: token signs,
+  ld c,a         ; bit 1: TAB is space
+  ld hl,DPTEXT   ; the input text
+  ld de,DPOUT    ; the f32 result
 
 DPCALL:
-  call F32DEC    ; actual native kernel
+  call F32DEC
 
 DPRETURN:
-  xor a          ; successful status0
+  xor a          ; status 0: success
 
 DPSTORE:
   ld hl,(DPREMAIN)
-  dec hl         ; record one conversion
+  dec hl         ; one input done
   ld (DPREMAIN),hl
   ld a,h
-  or l
+  or l           ; any left?
   jp nz,DPNEXT
-  ld c,26        ; default DMA on exit
-  ld de,$0080
+  ld c,26        ; BDOS set DMA, back
+  ld de,$0080    ; to the default
   call 5
-  jp 0           ; real OS warm boot
+  jp 0           ; warm boot
 
-; Record numeric overflow, no return.
-; Output must still hold its old value.
-; Next iteration restores own stack.
+; The overflow hook. Status 1. It never
+; returns, and DPOUT must still hold
+; what the host put there.
 
 TRAP_FOV:
-  ld a,1
+  ld a,1         ; overflow
   jp DPSTORE
 
-; Impossible work-buffer overflow for
-; any valid255-byte input is a fixture
-; failure, separate from value overflow.
+; The invariant hook, reached only if
+; the workspace overflows, which no
+; input of 255 bytes may cause. Status
+; 2. It never returns.
 
 TRAP_IQ:
-  ld a,2
+  ld a,2         ; a fixture failure
   jp DPSTORE
 
 DPREMAIN:
-  DW 0
+  DW 0           ; inputs left
 DPLEN:
-  DB 0
+  DB 0           ; the input's length
 DPMODE:
-  DB 0
+  DB 0           ; and its mode
 DPTEXT:
   DS 256
 DPOUT:
   DS 4
+
+; The host fills DPGUARD and checks it,
+; to catch an overflow of the stack.
+
 DPGUARD:
   DS 16
 DPSTACK:
   DS 768
 DPSTKTOP:
+
+; Magic and the addresses the host
+; reads, at the end of the image.
+
   DB "DPRS"
   DW DPNEXT,DPCALL,DPRETURN,DPSTORE
   DW DPLEN,DPMODE,DPTEXT,DPOUT

@@ -1,110 +1,122 @@
-; Shared exact floor calculation/store.
+; The floor calculation and four-byte
+; store that F32FLO and the integer
+; conversions share. No static work.
 
-; Internal readable HL f32 -> floored
-; raw DEHL. No output writes; preserve
-; index/alternate registers. Main regs
-; scratch. Invalid exponent traps.
+; Load the f32 at HL and return its
+; floor in DEHL, as an f32. Exponent 0
+; gives +0, and exponent 255 jumps to
+; TRAP_IQ. Nothing is written. AF, BC
+; and HL change. IX, IY and the
+; alternates are kept.
 
 FLCALC:
-  ld c,(hl)      ; complete raw input
+  ld c,(hl)      ; the low word
   inc hl
-  ld b,(hl)      ; second value byte
+  ld b,(hl)
   inc hl
-  ld e,(hl)
+  ld e,(hl)      ; the high word
   inc hl
-  ld d,(hl)      ; sign/exponent byte
+  ld d,(hl)      ; sign and exponent
   ld h,b
-  ld l,c
+  ld l,c         ; DEHL = the value
   ld a,d
-  and $7F        ; exclude number sign
-  add a,a        ; exponent high bits
-  bit 7,e        ; exponent low bit
+  and $7F        ; drop the sign
+  add a,a        ; exponent bits 7..1
+  bit 7,e        ; exponent bit 0
   jr z,FLEXP
-  inc a          ; odd biased exponent
+  inc a
 
 FLEXP:
-  or a           ; test canonical zero
+  or a           ; zero or subnormal?
   jr z,FLZERO
-  cp $FF         ; invalid raw exponent
+  cp $FF         ; infinity or NaN?
   jp z,TRAP_IQ
-  cp 150         ; spacing>=1, integral
-  ret nc
-  cp 127         ; magnitude below1
+  cp 150         ; 2^23 or more is
+  ret nc         ; already whole
+  cp 127         ; below 1 in size?
   jr c,FLSMALL
   ld c,a
-  ld a,150       ; raw mantissa scale
+  ld a,150
   sub c
-  ld c,a         ; fraction bits1..23
-  push af        ; save restore count
+  ld c,a         ; fraction bits, 1..23
+  push af        ; kept for the way back
   ld a,d
-  and $80        ; isolate sign bit
-  ld b,a         ; sign7, sticky bit0
+  and $80        ; B7 the sign, B0 set
+  ld b,a         ; by any 1 bit lost
+
+; Shift the fraction bits out of the
+; whole word, the sign and exponent
+; going down with it.
 
 FLRIGHT:
-  srl d          ; shift whole raw word;
-                 ; restore exponent too
+  srl d
   rr e
-  rr h           ; carry across high
-                 ; word
-  rr l           ; retain integer bits
+  rr h
+  rr l           ; CF = the bit dropped
   jr nc,FLNEXT
-  set 0,b        ; discarded fraction
+  set 0,b        ; it had a fraction
 
 FLNEXT:
   dec c
   jr nz,FLRIGHT
-  pop af         ; saved fraction width
-  ld c,a         ; original fraction
-                 ; bits
-  bit 7,b        ; original number sign
+  pop af         ; the fraction width,
+  ld c,a         ; to shift back up
+
+; A positive value, or a whole negative
+; one, just loses its fraction. A
+; negative one with a fraction floors
+; one further from zero. A carry out of
+; the significand moves into the
+; exponent, as it must when the size
+; reaches a power of two.
+
+  bit 7,b        ; positive?
   jr z,FLLEFT
-  bit 0,b        ; negative integral is
-                 ; already exact
+  bit 0,b        ; or whole?
   jr z,FLLEFT
-  inc hl         ; negative fraction:
-                 ; magnitude rounds up
+  inc hl         ; one more in size
   ld a,h
   or l
   jr nz,FLLEFT
-  inc de         ; raw carry
+  inc de         ; the carry
 
 FLLEFT:
-  add hl,hl      ; restore raw scale
-                 ; with
-                 ; fractional zeros
-  rl e           ; shift into top byte
-  rl d           ; restore encoded sign
+  add hl,hl      ; back into place, the
+  rl e           ; fraction bits now 0
+  rl d
   dec c
   jr nz,FLLEFT
   ret
 
 FLSMALL:
-  bit 7,d        ; floor negative to -1
-  jr z,FLZERO
-  ld de,$BF80
+  bit 7,d        ; between -1 and 0?
+  jr z,FLZERO    ; 0 to 1 floors to 0
+  ld de,$BF80    ; -1
   ld hl,0
   ret
 
 FLZERO:
-  ld de,0        ; canonical positive0
+  ld de,0        ; +0
   ld hl,0
   ret
 
-; Store raw DEHL through BC, advancing
-; BC three times. Main AF/BC scratch;
-; preserve input raw regs/index/alts.
-; Caller already validated the span.
+; Store DEHL at BC, low byte first. BC
+; ends at the last byte, and A holds D.
+; Callers make every check before this,
+; so a failure never leaves part of a
+; result. DE, HL, IX, IY and the
+; alternates are kept.
 
 FLSTORE:
   ld a,l
-  ld (bc),a      ; owned result byte
+  ld (bc),a      ; byte 0, the lowest
   inc bc
   ld a,h
-  ld (bc),a      ; owned result byte
+  ld (bc),a      ; byte 1
   inc bc
   ld a,e
-  ld (bc),a      ; owned result byte
+  ld (bc),a      ; byte 2
   inc bc
   ld a,d
-  ld (bc),a      ; owned result byte
+  ld (bc),a      ; sign and exponent
   ret

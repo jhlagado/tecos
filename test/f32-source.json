@@ -1,10 +1,4 @@
 {
-  "veaCommit": "1ad187cfcfbd1e14678076b950059d944e8991e6",
-  "librarySha256": "ac10925462681766fe52525fc5a642d9b1282f8a33d981ebf793af2d0bf2aee7",
-  "sources": {
-    "runtime/cpm22/f32.asm": "9c27c171a803a3fceb873fe16d5dd4e4b3cfad4b3e8c89a51751e6391b3649f5",
-    "runtime/cpm22/cpm22.asm": "46b26274da374f013eea208cfd3bdafe24ca06d2a166ac9c107900121f13dd2a"
-  },
   "modules": [
     {
       "ordinal": 42,
@@ -111,5 +105,5 @@
   ],
   "codeBytes": 851,
   "scratchBytes": 24,
-  "scope": "Private core source port; unlinked from BAZA and generated programs; public adapters remain required"
+  "scope": "The f32 core: its modules, their order and sizes"
 }

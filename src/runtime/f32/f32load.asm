@@ -1,46 +1,51 @@
-; Shared finite-f32 checked loader.
-; No static work, allocation or core.
+; The checked f32 load that the
+; arithmetic, unary and comparison
+; entries share, and the check on its
+; own. No static work and no core call.
 
-; Load four owned readable bytes at HL.
-; Return canonical finite DEHL. AF/BC
-; change; index/alternate regs stay.
-; No source writes. Invalid exponent255
-; jumps TRAP_IQ; no return.
+; Load the f32 at HL into DEHL. An
+; exponent 0 value, -0 or a subnormal,
+; loads as +0. An exponent 255 value,
+; infinity or NaN, is no BASIC value
+; and jumps to TRAP_IQ, which does not
+; return. Nothing is written. AF, BC
+; and HL change. IX, IY and the
+; alternates are kept.
 
 F32LOAD:
-  ld c,(hl)      ; low word, low byte
+  ld c,(hl)      ; the low word
   inc hl
   ld b,(hl)
   inc hl
-  ld e,(hl)      ; high word into DE
+  ld e,(hl)      ; the high word
   inc hl
-  ld d,(hl)
-  ld h,b         ; low word into HL
-  ld l,c
+  ld d,(hl)      ; sign and exponent
+  ld h,b
+  ld l,c         ; DEHL = the value
 
-; Validate DEHL and normalize zero.
-; Exponent0 becomes positive zero;
-; exponent255 jumps TRAP_IQ. Normal
-; finite values stay bit-identical.
-; AF changes; no memory writes.
+; Check DEHL as F32LOAD does: an
+; exponent 0 value becomes +0, an
+; exponent 255 value jumps to TRAP_IQ
+; and any other value is returned as
+; it is. AF changes.
 
 F32CAN:
-  ld a,d         ; exponent high7bits
-  and $7F        ; discard sign
-  add a,a        ; make room for low bit
-  bit 7,e
+  ld a,d
+  and $7F        ; drop the sign
+  add a,a        ; exponent bits 7..1
+  bit 7,e        ; exponent bit 0
   jr z,F32EXP
-  inc a          ; exponent low bit
+  inc a
 
 F32EXP:
-  or a           ; zero or subnormal
+  or a           ; zero or subnormal?
   jr z,F32ZERO
-  cp $FF         ; invalid NaN/infinity
+  cp $FF         ; infinity or NaN?
   jp z,TRAP_IQ
   ret
 
 F32ZERO:
-  ld de,0        ; canonical +zero
+  ld de,0        ; +0
   ld hl,0
   ret
 

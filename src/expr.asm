@@ -1,61 +1,115 @@
-; The compiler emits expression code
-; during parsing. A stack of pending
-; operators handles BASIC precedence.
+; The precedence parser. It reads one
+; expression's tokens once, left to
+; right, and calls back into the
+; compiler to emit code: XPATOM for each
+; value and XPREDUCE for each operation,
+; as soon as precedence settles it.
+; There is no syntax tree. Operators
+; wait on a stack of 256 bytes at XPOPS.
+; The callback ABI is described in
+; docs/expression-parser-abi.md.
 
-; Parse the tokens at HL (B bytes).
-; A is the status, HL/B the unread tail
-; and C the peak value depth.
-; Main registers and flags are scratch.
-; IX/IY and alternates are preserved.
-; Reentrant calls overwrite XP* state.
-; ABI: docs/expression-parser-abi.md
+; Operator stack entries, one byte each:
+;   0       a bracket's barrier
+;   AA..B0  + - * / ^ AND OR
+;   A8, D0  NOT and unary minus
+;   E1..E7  a relation mask, > 1, = 2
+;           and < 4
+;   B4..B6, BA..C1  a numeric function,
+;           under its barrier
+; A string function is three entries:
+; its token, its comma count and F1h. An
+; array is five: its cell's low and high
+; bytes, its kind, its comma count and
+; F0h. FN is the same with F2h, its kind
+; byte unused. Each has its barrier on
+; top until its closing bracket.
+
+; Status A: 0 accepted, 1 SYNTAX, 3 a
+; full stack or a callback breaking its
+; contract, and any other value a
+; callback's own error, passed back
+; unchanged. XPATOM's status 5 is not an
+; error: an array or FN opens, its cell
+; in XPARCEL and its marker in XPAMARK.
+; XPDEPTH counts the values the
+; generated code holds, XPMAX its peak.
+
+; Brackets have their own callbacks:
+; XPSUBCV after each subscript, XPARRAY
+; at an array's closing bracket, XPARGCV
+; after each string function argument,
+; XPSFN at its closing bracket and
+; XPFNCALL at FN's. Each returns a
+; status as XPREDUCE does.
+
+; Parse the B token bytes at HL as one
+; expression. Return status A, with HL
+; and B at the first byte not consumed
+; and C the peak value depth, which
+; counts a partial expression after a
+; failure. The flags are not the status.
+; Main registers change. IX, IY and the
+; alternates survive when the callbacks
+; keep them. Not reentrant: the XP state
+; serves one parse at a time.
 
 XPPARSE:
   ld (XPINPUT),hl
-  ld a,b         ; bounded source span
-  ld (XPLEFT),a  ; remaining owned bytes
-  xor a          ; reset per-expression
+  ld a,b         ; bytes in the span
+  ld (XPLEFT),a  ; all of them unread
+  xor a          ; no values yet
   ld (XPDEPTH),a
-  ld (XPMAX),a   ; peak value count
-  ld h,a         ; zero count high byte
-  ld l,a         ; zero count low byte
+  ld (XPMAX),a   ; nor a peak
+  ld h,a         ; an empty stack
+  ld l,a
   ld (XPCOUNT),hl
-  inc a          ; primary required
-  ld (XPWANT),a  ; next grammar position
+  inc a          ; a value comes first
+  ld (XPWANT),a
+
+; Each pass reads one byte. XPWANT says
+; whether a value or an operator is due.
+; Where a value is due, the span's end,
+; a closing bracket or a delimiter is
+; SYNTAX.
 
 XPLOOP:
-  call XPCHAR    ; skip owned whitespace
-  ld c,a         ; retain boundary byte
-  ld a,(XPWANT)  ; primary required?
-  or a           ; primary or operator
-  jp z,XPOPER
-  ld a,c         ; current source token
-  or a           ; missing primary
-  jp z,XPSYNT    ; missing/repeated
-                 ; token
-  cp ')'         ; missing primary
+  call XPCHAR    ; A = next, 0 at end
+  ld c,a         ; kept for XPOPER
+  ld a,(XPWANT)  ; a value due?
+  or a
+  jp z,XPOPER    ; no: an operator
+  ld a,c
+  or a           ; the span's end
   jp z,XPSYNT
-  cp ':'         ; statement boundary
+  cp ')'         ; a closing bracket
   jp z,XPSYNT
-  cp ';'         ; PRINT list boundary
+  cp ':'         ; a statement's end
   jp z,XPSYNT
-  cp ','         ; list boundary
+  cp ';'         ; a PRINT separator
   jp z,XPSYNT
-  cp $A3         ; TAB( outside PRINT
+  cp ','         ; a list separator
   jp z,XPSYNT
-  cp $A6         ; SPC( outside PRINT
+  cp $A3         ; TAB( and SPC( belong
   jp z,XPSYNT
-  call ISUNFN    ; a unary function?
+  cp $A6         ; to PRINT alone
+  jp z,XPSYNT
+  call ISUNFN    ; a numeric function?
   jp c,XPFUNC
+
+; String functions, and PEEK, FRE, POS
+; and INP, take their arguments through
+; XPSFUNC.
+
   cp $C2         ; PEEK
   jp z,XPSFUNC
   cp $B8         ; FRE
   jp z,XPSFUNC
   cp $B9         ; POS
   jp z,XPSFUNC
-  cp $C3         ; LEN to MID$
+  cp $C3         ; below LEN
   jr c,XPNOFUN
-  cp $CB         ; after MID$
+  cp $CB         ; LEN to MID$
   jp c,XPSFUNC
   cp $CE         ; INP
   jp z,XPSFUNC
@@ -63,313 +117,297 @@ XPLOOP:
   jp z,XPSFUNC
 
 XPNOFUN:
-  cp '('
+  cp '('         ; a group
   jr z,XPOPEN
-  cp $AA         ; unary plus passes
-  jr z,XPPLUS
-  cp $AB         ; unary minus has its
-  jr z,XPMINUS   ; own precedence
-  cp $A8         ; NOT below relations
-  jr z,XPPREFIX  ; prefix never reduces
-                 ; yet
+  cp $AA         ; unary plus does
+  jr z,XPPLUS    ; nothing
+  cp $AB         ; unary minus has
+  jr z,XPMINUS   ; its own priority
+  cp $A8         ; NOT waits for its
+  jr z,XPPREFIX  ; value
 
-; current source cursor
+; Anything else is a value for XPATOM,
+; which is given the whole unread span.
 
   ld hl,(XPINPUT)
-  ld a,(XPLEFT)  ; remaining owned bytes
-  ld b,a         ; full remaining span
-  call XPATOM    ; native primary lower
-  or a           ; callback fatal status
-  jr z,XPATOK
-  cp 5           ; an array opens
-  jp z,XPARROPN
+  ld a,(XPLEFT)  ; the bytes left
+  ld b,a
+  call XPATOM    ; emit the value
+  or a
+  jr z,XPATOK    ; it is done
+  cp 5           ; an array or FN
+  jp z,XPARROPN  ; opens its bracket
+  jp XPRESULT    ; the callback's error
 
-; propagate callback fault
-
-  jp XPRESULT
+; Check the callback's contract before
+; trusting it: it consumed at least one
+; byte, B fell by exactly the bytes HL
+; moved and the value count still fits
+; a byte. A breach is status 3.
 
 XPATOK:
-  ld a,(XPLEFT)  ; remaining owned bytes
+  ld a,(XPLEFT)  ; bytes before it
   cp b           ; success must consume
-  jp z,XPCAP     ; reject invalid
-                 ; callback
-  jp c,XPCAP     ; reject invalid
-                 ; callback
-  sub b          ; exact consumed bytes
-  ld e,a         ; consumed byte count
-  ld d,0         ; unsigned byte
-                 ; extension
-  push hl        ; returned source tail
-
-; current source cursor
-
+  jp z,XPCAP     ; none consumed
+  jp c,XPCAP     ; or B grew
+  sub b          ; bytes consumed
+  ld e,a
+  ld d,0         ; DE = that count
+  push hl        ; the callback's tail
   ld hl,(XPINPUT)
-  add hl,de
-  ex de,hl       ; expected source tail
+  add hl,de      ; where it should be
+  ex de,hl
   pop hl
-  push hl        ; retain callback tail
-  or a           ; clear compare borrow
-  sbc hl,de
+  push hl
+  or a           ; no borrow
+  sbc hl,de      ; the same place?
   pop hl
-  jp nz,XPCAP    ; reject invalid cursor
-
-; retain source cursor
-
+  jp nz,XPCAP    ; no: a breach
   ld (XPINPUT),hl
-  ld a,b         ; callback remaining
-                 ; bytes
-  ld (XPLEFT),a  ; remaining owned bytes
-
-; live value count
-
+  ld a,b         ; accept the tail
+  ld (XPLEFT),a
   ld a,(XPDEPTH)
-  inc a          ; one typed value ready
-  jp z,XPCAP     ; reject invalid
-                 ; callback
-
-; live value count
-
+  inc a          ; one more value
+  jp z,XPCAP     ; more than 255
   ld (XPDEPTH),a
-  ld c,a         ; current value depth
-  ld a,(XPMAX)   ; peak value count
-  cp c           ; compare peak with
-                 ; depth
+  ld c,a
+  ld a,(XPMAX)   ; a new peak?
+  cp c
   jr nc,XPGOT
-  ld a,c         ; new peak depth
-  ld (XPMAX),a   ; peak value count
+  ld a,c
+  ld (XPMAX),a   ; record it
 
 XPGOT:
-  xor a          ; operator required
-  ld (XPWANT),a  ; next grammar position
+  xor a          ; an operator is due
+  ld (XPWANT),a
   jp XPLOOP
 
+; A numeric function: push its token,
+; then its bracket's barrier, so its own
+; closing bracket applies it.
+
 XPFUNC:
-  call XPPUSH    ; function below marker
-  or a           ; capacity status
+  call XPPUSH    ; the function
+  or a           ; the stack full?
   jp nz,XPRESULT
-  call XPTAKE    ; consume function byte
-  call XPCHAR    ; allow owned spaces
-  cp '('         ; mandatory argument
-  jp nz,XPSYNT
-  xor a          ; bracket barrier
+  call XPTAKE    ; past the token
+  call XPCHAR
+  cp '('         ; its bracket must
+  jp nz,XPSYNT   ; follow
+  xor a          ; the barrier
   jr XPPREFIX
 
 XPOPEN:
-  xor a          ; parenthesis marker
+  xor a          ; a group's barrier
   jr XPPREFIX
 
 XPMINUS:
-  ld a,$D0       ; distinct unary token
+  ld a,$D0       ; no token uses D0h
+
+; Push a prefix or a barrier, then
+; consume its byte. Nothing is reduced,
+; since no value precedes it.
 
 XPPREFIX:
-  call XPPUSH    ; no reduction before
-  or a           ; a pending primary
-
-; propagate callback fault
-
+  call XPPUSH
+  or a           ; the stack full?
   jp nz,XPRESULT
 
 XPPLUS:
-  call XPTAKE    ; consume prefix/open
-  jp XPLOOP
+  call XPTAKE    ; past its byte
+  jp XPLOOP      ; a value is still due
+
+; An operator is due. A bracket closes a
+; group and a comma may end a subscript
+; or argument. Adjacent >, = and < join
+; into one relation mask.
 
 XPOPER:
-  ld a,c         ; current source byte
+  ld a,c         ; the byte
   cp ')'
   jp z,XPCLOSE
-  cp ','         ; subscript or the end
+  cp ','         ; between arguments?
   jp z,XPCOMMA
-  cp $B1         ; relation tokens
+  cp $B1         ; below >
   jr c,XPNORMAL
-  cp $B4
+  cp $B4         ; above <
   jr nc,XPNORMAL
-  xor a          ; union of distinct
-  ld (XPREL),a   ; adjacent relations
+  xor a          ; no sign yet
+  ld (XPREL),a
 
 XPRELOOP:
-  ld a,c         ; next relation token
-  sub $B1        ; >0,=1,<2
-  ld b,a         ; token offset0..2
-  ld a,1         ; mask bit for >
+  ld a,c         ; >, = or <
+  sub $B1        ; 0, 1 or 2
+  ld b,a
+  ld a,1         ; > is bit 0
   dec b
-  jp m,XPRELBIT  ; selected single mask
-                 ; bit
-  add a,a        ; mask bit for =
+  jp m,XPRELBIT
+  add a,a        ; = is bit 1
   dec b
-  jp m,XPRELBIT  ; selected single mask
-                 ; bit
-  add a,a        ; mask bit for <
+  jp m,XPRELBIT
+  add a,a        ; < is bit 2
 
 XPRELBIT:
-  ld b,a         ; single relation bit
-  ld a,(XPREL)   ; accumulated relation
-                 ; mask
-  and b          ; repeated token fails
-  jp nz,XPSYNT
-  ld a,(XPREL)   ; accumulated relation
-                 ; mask
-  or b
-  ld (XPREL),a   ; pending relation mask
-  call XPTAKE    ; consume skipped byte
-  call XPCHAR    ; historical whitespace
-  ld c,a         ; retain count or token
+  ld b,a         ; this sign's bit
+  ld a,(XPREL)   ; the signs so far
+  and b          ; a sign repeated,
+  jp nz,XPSYNT   ; as in <<, is SYNTAX
+  ld a,(XPREL)
+  or b           ; add this one
+  ld (XPREL),a
+  call XPTAKE    ; past the sign
+  call XPCHAR    ; spaces may part the
+  ld c,a         ; signs, as in < =
   cp $B1
-
-; relation group complete
-
-  jr c,XPREND
+  jr c,XPREND    ; no further sign
   cp $B4
-  jr c,XPRELOOP  ; next relation token
+  jr c,XPRELOOP  ; another sign
 
 XPREND:
-  ld a,(XPREL)   ; accumulated relation
-                 ; mask
-  or $E0         ; internal relation op
+  ld a,(XPREL)
+  or $E0         ; operator E1..E7
   jr XPIN
 
+; + to OR are binary operators. Any
+; other byte ends the expression, and
+; the caller takes it.
+
 XPNORMAL:
-  cp $AA         ; + through OR
+  cp $AA         ; below +
   jp c,XPFINISH
-  cp $B1
+  cp $B1         ; above OR
   jr nc,XPFINISH
-  ld (XPOP),a    ; pending incoming
-                 ; operator
-  call XPTAKE    ; consume binary token
-  ld a,(XPOP)    ; incoming operator
-                 ; token
+  ld (XPOP),a    ; kept over XPTAKE
+  call XPTAKE    ; past the operator
+  ld a,(XPOP)
+
+; Emit every pending operator that binds
+; at least as tightly as the incoming
+; one, so that equal priority is left
+; associative, then push it. A barrier
+; stops the search.
 
 XPIN:
-  ld (XPOP),a    ; pending incoming
-                 ; operator
-  call XPPREC    ; incoming precedence
-
-; incoming precedence
-
+  ld (XPOP),a    ; the incoming one
+  call XPPREC
   ld (XPPRIOR),a
 
 XPREDLP:
   call XPTOP
-  jr c,XPINSERT  ; no preceding operator
-  or a           ; open marker stops
-  jr z,XPINSERT  ; parenthesis is a
-                 ; barrier
+  jr c,XPINSERT  ; nothing pending
+  or a           ; a barrier
+  jr z,XPINSERT
   call XPPREC
-  ld b,a         ; top precedence
-
-; incoming precedence
-
+  ld b,a         ; the top's priority
   ld a,(XPPRIOR)
-  cp b           ; top >= incoming
-  jr c,XPREDNOW
-
-; lower preceding priority
-
+  cp b           ; against the incoming
+  jr c,XPREDNOW  ; top is tighter
   jr nz,XPINSERT
 
 XPREDNOW:
-  call XPDROP    ; complete pending op
-  or a           ; lowering fatal status
-
-; propagate callback fault
-
+  call XPDROP    ; emit the top one
+  or a
   jr nz,XPRESULT
   jr XPREDLP
 
 XPINSERT:
-  ld a,(XPOP)    ; incoming operator
-                 ; token
+  ld a,(XPOP)    ; then push it
   call XPPUSH
-  or a
-
-; propagate callback fault
-
+  or a           ; the stack full?
   jr nz,XPRESULT
-  ld a,1         ; binary needs a value
-  ld (XPWANT),a  ; next grammar position
+  ld a,1         ; its value is due
+  ld (XPWANT),a
   jp XPLOOP
+
+; A closing bracket emits the operators
+; back to its barrier. With no bracket
+; open it ends the expression, and the
+; caller takes it.
 
 XPCLOSE:
   call XPTOP
-  jr c,XPFINISH  ; caller owns unmatched
-  or a           ; found opening marker
+  jr c,XPFINISH  ; no bracket open
+  or a           ; its barrier?
   jr z,XPCLOSED
-  call XPDROP
+  call XPDROP    ; emit what it holds
   or a
-
-; propagate callback fault
-
   jr nz,XPRESULT
   jr XPCLOSE
 
+; Drop the barrier and consume the
+; bracket. What is now on top says whose
+; bracket it was.
+
 XPCLOSED:
-  call XPPOP     ; discard only marker
-  call XPTAKE    ; consume closing token
-  call XPTOP     ; function owns marker
-  jp c,XPLOOP
-  cp $F0         ; an array's bracket
+  call XPPOP     ; the barrier
+  call XPTAKE    ; past the bracket
+  call XPTOP
+  jp c,XPLOOP    ; a group's
+  cp $F0         ; an array's
   jp z,XPARRCL
-  cp $F2         ; FN's bracket
+  cp $F2         ; FN's
   jp z,XPFNCLS
-  cp $F1         ; a function's
+  cp $F1         ; a string function's
   jp z,XPFNCL
-  call ISUNFN    ; a unary function?
-  jp nc,XPLOOP
-  call XPDROP    ; function before power
-  or a           ; propagate lower fault
+  call ISUNFN    ; a numeric function?
+  jp nc,XPLOOP   ; no: a group's
+  call XPDROP    ; apply it before
+  or a           ; what follows
   jr nz,XPRESULT
   jp XPLOOP
 
+; The expression ends: emit every
+; pending operator. A barrier left means
+; a bracket was never closed.
+
 XPFINISH:
   call XPTOP
-  jr c,XPDONE
-  or a           ; unmatched opening
-  jr z,XPSYNT    ; unmatched open or
-                 ; empty
-  call XPDROP
+  jr c,XPDONE    ; all emitted
+  or a           ; a bracket open
+  jr z,XPSYNT    ; is SYNTAX
+  call XPDROP    ; emit the top one
   or a
   jr nz,XPRESULT
   jr XPFINISH
 
 XPDONE:
-
-; live value count
-
   ld a,(XPDEPTH)
-  dec a          ; one final value only
-  jr nz,XPSYNT   ; invalid final value
-                 ; depth
-  xor a          ; successful expression
+  dec a          ; exactly one value,
+  jr nz,XPSYNT   ; the result
+  xor a          ; accepted
   jr XPRESULT
 
 XPSYNT:
-  ld a,1         ; deferred syntax site
+  ld a,1         ; SYNTAX
   jr XPRESULT
 
 XPCAP:
-  ld a,3         ; bound/callback breach
+  ld a,3         ; a breach or full
+
+; Every exit: the status in A, the
+; unread tail in HL and B and the peak
+; in C.
 
 XPRESULT:
-  push af        ; status survives tail
-
-; current source cursor
-
+  push af        ; the status
   ld hl,(XPINPUT)
-  ld a,(XPLEFT)  ; remaining owned bytes
-  ld b,a         ; return tail length
-  ld a,(XPMAX)   ; peak value count
-  ld c,a         ; return peak depth
+  ld a,(XPLEFT)
+  ld b,a         ; the tail
+  ld a,(XPMAX)
+  ld c,a         ; the peak
   pop af
   ret
 
-; An array opens with HL/B at its
-; bracket. Push its cell, kind, a zero
-; subscript count and the array marker
-; F0h below the bracket barrier.
+; XPATOM's status 5: an array or FN
+; opens, with HL and B at its bracket.
+; Push its five entries, then its
+; barrier, which consumes the bracket.
+; A full stack ends the parse.
 
 XPARROPN:
   ld (XPINPUT),hl
   ld a,b
-  ld (XPLEFT),a  ; remaining owned bytes
+  ld (XPLEFT),a  ; at the bracket
   ld a,(XPARCEL)
   call XPPUSHC   ; cell low byte
   ld a,(XPARCEL+1)
@@ -377,382 +415,365 @@ XPARROPN:
   ld a,(XPAKIND)
   call XPPUSHC   ; element kind
   xor a
-  call XPPUSHC   ; commas so far
+  call XPPUSHC   ; no commas yet
   ld a,(XPAMARK)
-  call XPPUSHC   ; the marker
-  xor a          ; bracket barrier
+  call XPPUSHC   ; F0h or F2h
+  xor a          ; the barrier
   jp XPPREFIX    ; consumes the bracket
 
-; A string function: push its token, a
-; zero comma count and the marker F1h
-; below the bracket barrier.
+; A string function, or PEEK, FRE, POS
+; or INP: push its token, a zero comma
+; count and F1h, then its barrier.
 
 XPSFUNC:
   call XPPUSHC   ; the function
   xor a
-  call XPPUSHC   ; commas so far
+  call XPPUSHC   ; no commas yet
   ld a,$F1
-  call XPPUSHC   ; function marker
-  call XPTAKE    ; consume the token
-  call XPCHAR    ; allow owned spaces
-  cp '('         ; mandatory arguments
-  jr nz,XPSYNT
-  xor a          ; bracket barrier
+  call XPPUSHC   ; its marker
+  call XPTAKE    ; past the token
+  call XPCHAR
+  cp '('         ; its bracket must
+  jr nz,XPSYNT   ; follow
+  xor a          ; the barrier
   jp XPPREFIX
 
-; A function's closing bracket: its
-; arguments become one value.
+; A string function's closing bracket.
+; XPARGCV takes its last argument, then
+; XPSFN makes its arguments one value.
 
 XPFNCL:
-  call XPTOP     ; HL at the marker
+  call XPTOP     ; HL at its F1h
   dec hl
   dec hl
   ld a,(hl)      ; the function
-  call XPARGCV   ; its last argument
+  call XPARGCV   ; the last argument
   or a
   jr nz,XPRESULT
-  call XPPOP     ; the marker
-  call XPPOP     ; commas
+  call XPPOP     ; F1h
+  call XPPOP     ; the comma count
   inc a
-  ld (XPARN),a   ; argument count
-  call XPPOP     ; the function
-  call XPSFN     ; native lowering
+  ld (XPARN),a   ; the argument count
+  call XPPOP     ; A = the function
+  call XPSFN     ; emit it
   or a
   jr nz,XPRESULT
   jp XPARRDN     ; one value remains
 
-; Push A or end the parse with its
-; status.
+; Push A, or end the whole parse with
+; its status, leaving the caller's
+; frame.
 
 XPPUSHC:
   call XPPUSH
   or a
-  ret z
-  pop hl         ; leave the caller
+  ret z          ; pushed
+  pop hl         ; not to the caller
   jr XPRESULT
 
-; A comma. Inside an array's brackets
-; it separates subscripts; anywhere else
-; it ends the expression.
+; A comma. Inside an array's or a string
+; function's brackets it ends a
+; subscript or an argument. Outside any
+; bracket it ends the expression, and
+; inside any other bracket it is SYNTAX.
 
 XPCOMMA:
   call XPTOP
   jp c,XPFINISH  ; outside brackets
-  or a           ; reached a barrier?
+  or a           ; a barrier?
   jr z,XPCOMMB
-  call XPDROP    ; finish pending work
+  call XPDROP    ; emit the top one
   or a
   jp nz,XPRESULT
   jr XPCOMMA
 
 XPCOMMB:
-  ld de,XPOPS    ; stack bottom
-  push hl
+  ld de,XPOPS    ; the stack's base
+  push hl        ; the barrier's entry
   or a
-  sbc hl,de      ; barrier at bottom?
+  sbc hl,de      ; at the bottom?
   pop hl
-  jp z,XPFINISH
+  jp z,XPFINISH  ; then a group's
   dec hl
-  ld a,(hl)
-  cp $F1         ; a function's?
+  ld a,(hl)      ; the entry below it
+  cp $F1         ; a string function?
   jr z,XPCOMMF
-  cp $F0         ; an array's barrier?
+  cp $F0         ; an array?
   jp nz,XPFINISH
-  push hl        ; at the marker
-  call XPSUBCV   ; convert subscript
+  push hl        ; at its F0h
+  call XPSUBCV   ; a subscript ends
   pop hl
   or a
   jp nz,XPRESULT
-
-  jr XPCOMMN
+  jr XPCOMMN     ; count it
 
 XPCOMMF:
-  push hl        ; at the marker
+  push hl        ; at its F1h
   dec hl
   dec hl
   ld a,(hl)      ; the function
-  call XPARGCV   ; convert argument
+  call XPARGCV   ; an argument ends
   pop hl
   or a
   jp nz,XPRESULT
 
 XPCOMMN:
-  dec hl
-  inc (hl)       ; one more subscript
-  call XPTAKE    ; consume the comma
-  ld a,1         ; a subscript follows
+  dec hl         ; the comma count
+  inc (hl)
+  call XPTAKE    ; past the comma
+  ld a,1         ; the next one is due
   ld (XPWANT),a
   jp XPLOOP
 
-; FN's closing bracket: its one
-; argument becomes its value.
+; FN's closing bracket: pop its entry.
+; XPFNCALL makes its one argument the
+; function's value, so the value count
+; is unchanged.
 
 XPFNCLS:
-  call XPPOP     ; the marker
+  call XPPOP     ; F2h
   call XPPOP     ; commas, always none
   call XPPOP     ; kind, unused
   call XPPOP     ; cell high byte
   ld (XPARCEL+1),a
   call XPPOP     ; cell low byte
   ld (XPARCEL),a
-  call XPFNCALL  ; native lowering
+  call XPFNCALL  ; emit the call
   or a
   jp nz,XPRESULT
   jp XPLOOP
 
-; An array's closing bracket. Pop its
-; entry and let XPARRAY lower it; its
-; subscripts become one value.
+; An array's closing bracket. XPSUBCV
+; takes the last subscript. The entry is
+; popped before XPARRAY is called, so it
+; can tell the outermost array by an
+; empty stack.
 
 XPARRCL:
   call XPSUBCV   ; the last subscript
   or a
   jp nz,XPRESULT
-  call XPPOP     ; the marker
-  call XPPOP     ; commas
+  call XPPOP     ; F0h
+  call XPPOP     ; the comma count
   inc a
-  ld (XPARN),a   ; subscript count
+  ld (XPARN),a   ; subscripts
   call XPPOP     ; element kind
   ld (XPARKND),a
   call XPPOP     ; cell high byte
   ld (XPARCEL+1),a
   call XPPOP     ; cell low byte
   ld (XPARCEL),a
-  call XPARRAY   ; native lowering
+  call XPARRAY   ; emit the element
   or a
   jp nz,XPRESULT
 
 XPARRDN:
-  ld a,(XPARN)
+  ld a,(XPARN)   ; n values
   dec a
-  ld b,a         ; values consumed
+  ld b,a         ; become one
   ld a,(XPDEPTH)
-  sub b          ; one value remains
+  sub b          ; n-1 fewer
   ld (XPDEPTH),a
   jp XPLOOP
 
-; Peek next owned byte, skipping ASCII
-; space/TAB. Never read after length0.
-; Return A token/zero; main HL changes.
+; Skip the spaces and tabs in the span,
+; and return A = the next byte, still
+; unread, with HL at it. At the span's
+; end A is 0 and HL has no meaning.
+; Nothing past the span is read. BC and
+; DE survive.
 
 XPCHAR:
-  ld a,(XPLEFT)  ; remaining owned bytes
+  ld a,(XPLEFT)  ; the bytes left
   or a
-  ret z
-
-; current source cursor
-
+  ret z          ; none: A = 0
   ld hl,(XPINPUT)
-  ld a,(hl)      ; within remaining span
-  cp 32          ; ASCII space
+  ld a,(hl)      ; the next byte
+  cp 32          ; a space
   jr z,XPSPACE
-  cp 9           ; literal TAB
+  cp 9           ; a tab
   ret nz
 
 XPSPACE:
-  call XPTAKE    ; consume skipped byte
+  call XPTAKE    ; skip it
   jr XPCHAR
 
-; Consume a known present source byte.
-; No reads. Main AF/HL change.
+; Consume the byte at XPINPUT, which the
+; caller knows is in the span. AF and HL
+; change.
 
 XPTAKE:
-
-; current source cursor
-
   ld hl,(XPINPUT)
-  inc hl
-
-; retain source cursor
-
+  inc hl         ; past it
   ld (XPINPUT),hl
-  ld a,(XPLEFT)  ; remaining owned bytes
+  ld a,(XPLEFT)  ; one byte fewer
   dec a
-  ld (XPLEFT),a  ; remaining owned bytes
+  ld (XPLEFT),a
   ret
 
-; Append A to explicit256-byte stack.
-; A0 success/3 full. Main regs change.
+; Push byte A on the operator stack.
+; Return A = 0, or 3 when all 256
+; entries are in use. B survives; C, DE
+; and HL change.
 
 XPPUSH:
-  ld c,a         ; retain operator byte
-
-; pending operator count
-
+  ld c,a         ; the byte
   ld hl,(XPCOUNT)
-  ld a,h         ; operator count high
-                 ; byte
-  or a           ; count256 is full
+  ld a,h         ; 256 entries
+  or a           ; already?
   jr nz,XPPFULL
-  ld de,XPOPS    ; owned operator array
-  add hl,de
-  ld (hl),c      ; store pending
-                 ; operator
-
-; pending operator count
-
+  ld de,XPOPS    ; the stack's base
+  add hl,de      ; the free entry
+  ld (hl),c
   ld hl,(XPCOUNT)
-  inc hl
-
-; pending operator count
-
+  inc hl         ; one more
   ld (XPCOUNT),hl
-  xor a
+  xor a          ; pushed
   ret
 
 XPPFULL:
-  ld a,3         ; capacity fault status
+  ld a,3         ; the stack is full
   ret
 
-; Peek pending operator. CF1 empty;
-; otherwise A top, HL entry address.
-; Main AF/DE/HL change, BC survives.
+; Look at the top entry. Carry set means
+; the stack is empty, with A = 0.
+; Otherwise carry is clear, A is the
+; entry, Z is set for a barrier and HL
+; holds its address. BC survives; DE
+; may change.
 
 XPTOP:
-
-; pending operator count
-
   ld hl,(XPCOUNT)
-  ld a,h         ; operator count high
-                 ; byte
-  or l
+  ld a,h
+  or l           ; empty?
   scf
-  ret z
-  dec hl
-  ld de,XPOPS    ; owned operator array
-  add hl,de
-  ld a,(hl)      ; owned operator byte
-  or a           ; clear empty flag
+  ret z          ; carry: empty
+  dec hl         ; the top's index
+  ld de,XPOPS
+  add hl,de      ; its address
+  ld a,(hl)
+  or a           ; NC, Z: a barrier
   ret
 
-; Remove nonempty top and return A op.
-; Main DE/HL change, flags scratch.
+; Pop the top entry into A. The stack
+; must not be empty. BC survives; DE and
+; HL change.
 
 XPPOP:
-  call XPTOP
-
-; pending operator count
-
+  call XPTOP     ; A = the entry
   ld hl,(XPCOUNT)
-  dec hl
-
-; pending operator count
-
+  dec hl         ; one fewer
   ld (XPCOUNT),hl
   ret
 
-; Pop operator, update logical depth,
-; call native lowering. Return its A
-; status. Main registers change.
+; Pop the top operator and emit it
+; through XPREDUCE, whose status A it
+; returns. A binary one first lowers
+; XPDEPTH by one, so XPREDUCE finds its
+; right operand at XPDEPTH. Too few
+; values is status 1. Main registers
+; change.
 
 XPDROP:
   call XPPOP
-  ld c,a         ; pending operator
-  call ISUNFN    ; function is unary
+  ld c,a         ; the operator
+  call ISUNFN    ; a function is unary
   jr c,XPUNARY
 
 XPDNOTFN:
-  cp $D0         ; unary negate token
+  cp $D0         ; so is minus
   jr z,XPUNARY
-  cp $A8         ; NOT token
+  cp $A8         ; and NOT
   jr z,XPUNARY
-
-; live value count
-
   ld a,(XPDEPTH)
-  cp 2           ; two operands required
-
-; missing binary operand
-
+  cp 2           ; two operands?
   jr c,XPBADDEP
-  dec a
-
-; live value count
-
+  dec a          ; they become one
   ld (XPDEPTH),a
   jr XPCRED
 
 XPUNARY:
-
-; live value count
-
   ld a,(XPDEPTH)
-  or a           ; one operand required
-
-; missing unary operand
-
+  or a           ; an operand?
   jr z,XPBADDEP
 
 XPCRED:
-  ld a,c         ; operator for callback
-  jp XPREDUCE    ; caller's native lower
+  ld a,c         ; the operator
+  jp XPREDUCE    ; its status is ours
 
 XPBADDEP:
-  ld a,1         ; syntax fault status
+  ld a,1         ; SYNTAX
   ret
 
-; A=known operator. Return precedence
-; in A; all other registers survive.
+; Return in A the priority of operator
+; A: ^ 127, unary minus 125, * and /
+; 123, + and - 121, relations 100, NOT
+; 90, AND 80 and OR 70. Only A and F
+; change.
 
 XPPREC:
-  cp $D0         ; unary negate token
+  cp $D0         ; unary minus
   jr z,XPPNEG
-  cp $E0         ; relation mask range
+  cp $E0         ; a relation mask
   jr nc,XPPREL
-  cp $A8         ; NOT token
+  cp $A8         ; NOT
   jr z,XPPNOT
-  cp $AE         ; power token
+  cp $AE         ; ^
   jr z,XPPPOWER
   jr nc,XPPLOGIC
-  cp $AC         ; multiply/divide range
+  cp $AC         ; * or /
   jr nc,XPPMUL
-  ld a,121       ; addition/subtraction
+  ld a,121       ; + or -
   ret
 
 XPPNEG:
   ld a,125       ; unary minus
-                 ; precedence
   ret
 
 XPPREL:
-  ld a,100       ; relation precedence
+  ld a,100       ; relations
   ret
 
 XPPNOT:
-  ld a,90        ; NOT precedence
+  ld a,90        ; NOT
   ret
 
 XPPPOWER:
-  ld a,127       ; power precedence
+  ld a,127       ; ^
   ret
 
 XPPLOGIC:
-  cp 175         ; AND token
+  cp 175         ; AND, AFh
   ld a,80        ; AND
   ret z
   ld a,70        ; OR
   ret
 
 XPPMUL:
-  ld a,123       ; multiply/divide
-                 ; priority
+  ld a,123       ; * and /
   ret
+
+; The parser's state, 11 bytes, just
+; after its code: XPCEND marks where the
+; code ends. With XPOPS the parse uses
+; 267 bytes.
+
 XPCEND:
 XPINPUT:
-  DW 0
+  DW 0           ; the next byte
 XPLEFT:
-  DB 0
+  DB 0           ; bytes left in span
 XPWANT:
-  DB 0
+  DB 0           ; 1: a value is due
 XPDEPTH:
-  DB 0
+  DB 0           ; values held
 XPMAX:
-  DB 0
+  DB 0           ; their peak
 XPCOUNT:
-  DW 0
+  DW 0           ; stack entries
 XPOP:
-  DB 0
+  DB 0           ; the incoming one
 XPPRIOR:
-  DB 0
+  DB 0           ; its priority
 XPREL:
-  DB 0
+  DB 0           ; relation signs seen

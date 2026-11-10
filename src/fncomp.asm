@@ -3,18 +3,35 @@
 ; compiles its body as a subroutine
 ; that the code jumps over, with
 ; evaluation slots of its own above
-; those of the main program, so a call
-; from inside any expression clobbers
-; nothing. Running DEF stores the body
-; address in the function's cell.
+; those of the main program and of
+; earlier DEFs, so a call from inside
+; any expression clobbers nothing.
+; Running DEF stores the body's address
+; in the function's cell. A self call
+; is OUT OF MEMORY at run time, in
+; fncall.asm.
 
-; DEF FN name(param)=expression with HL
-; after DEF. The body saves the
-; parameter variable, takes the
-; argument, evaluates into its slots,
-; restores the parameter and copies the
-; result to the caller's slot. Main
-; registers change.
+; The word at offset 6 of a symbol row
+; records an address for later code.
+; For a function it is where its body
+; ends. The statement keys of INPUT and
+; IF...ELSE use it too, through FNEND
+; and FNSETEND. Pass 1 records it, so
+; pass 2 can use it before the code
+; that sets it.
+
+; Compile DEF with HL after its token:
+; DEFINT, DEFSNG and DEFSTR go on to
+; level2.asm. For DEF FN name(param)=
+; expression the body saves the
+; parameter, takes the argument,
+; evaluates into its own slots, puts
+; the parameter back and copies the
+; result to the caller's slot. A string
+; name, or another form, is SYNTAX and a
+; string parameter or body TYPE
+; MISMATCH. Jumps on to the next
+; statement. Main registers change.
 
 TRYDEF:
   rst $20        ; to the FN token
@@ -26,11 +43,15 @@ TRYDEF:
   jp nz,SYNERR
   inc hl         ; past FN
   rst $20
-  call NAMEKS    ; a name or SYNTAX
-  cp 2           ; numeric only
+  call NAMEKS    ; A = the kind
+  cp 2           ; a string name?
   jp nc,SYNERR
-  ld (FNKEY),de  ; its key, to find
-  ld a,4         ; its row again
+
+; FNREROW finds the row again by this
+; key in the function namespace, 4.
+
+  ld (FNKEY),de
+  ld a,4
   ld (FNKEYNS),a
   call FCELL     ; DE = its cell
   ld (FNCELL),de
@@ -39,20 +60,20 @@ TRYDEF:
   jp nz,SYNERR
   inc hl         ; past the bracket
   rst $20
-  call NAMEKS    ; a name or SYNTAX
+  call NAMEKS    ; A = the kind
   cp 2           ; a string is
   jp z,TYPERR    ; TYPE MISMATCH
-  or a           ; an f32 scalar
-  jp nz,SYNERR
+  or a           ; an integer is
+  jp nz,SYNERR   ; SYNTAX
   ld a,(hl)
   cp '('         ; not an element
   jp z,SYNERR
   xor a          ; f32 kind
   call VCELL     ; DE = its cell
   ld (FNPCELL),de
-  call EXPECT    ; list end
+  call EXPECT    ; the list's end
   DB ')'
-  call EXPECT    ; tokenized equals
+  call EXPECT    ; the = token
   DB $B2
   ld (FNSRC),hl  ; the body expression
   ld a,1         ; the FN module
@@ -62,13 +83,17 @@ TRYDEF:
   call XPSELECT
 
 ; DEF itself: LD HL,body, LD (cell),HL
-; and JP past the body, whose end pass1
-; left in the symbol row.
+; and JP past the body, to the end pass
+; 1 left in the symbol row.
 
   ld a,$21       ; LD HL,body
   rst $08
-  ld hl,(POS)    ; after the opcode
-  ld de,8        ; after these 3 words
+
+; The body follows the rest of the LD,
+; the 3-byte store and the 3-byte JP.
+
+  ld hl,(POS)
+  ld de,8
   add hl,de
   ex de,hl       ; DE = the body
   rst $10
@@ -81,7 +106,9 @@ TRYDEF:
   rst $10
 
 ; The body's entry: DE is the caller's
-; argument slot.
+; argument slot, which also takes the
+; result. The parameter's old value is
+; pushed in two words.
 
   ld a,$D5       ; PUSH DE: result slot
   rst $08
@@ -95,7 +122,8 @@ TRYDEF:
   ld a,$2A       ; LD HL,(param+2)
   rst $30
 
-; Emit PUSH HL, EX DE,HL: argument.
+; PUSH HL, then EX DE,HL puts the
+; argument slot in HL for the copy.
 
   rst $18
   DB 2,$E5,$EB
@@ -103,8 +131,12 @@ TRYDEF:
   call LDDEW     ; LD DE,param
   call FNLDIR4   ; argument to param
 
-; The expression, in this function's own
-; slots.
+; The expression goes in this body's own
+; region of slots, past the main
+; program's deepest expression and the
+; regions of earlier DEFs. FNMODE keeps
+; XPRUN from resetting the slot top, so
+; the caller's slots stay live.
 
   ld a,(XPMAXALL)
   ld hl,FNACC    ; regions used
@@ -126,11 +158,11 @@ TRYDEF:
   or a           ; a number?
   jp nz,TYPERR
   ld (FNRES),de  ; the result slot
-  push hl        ; source cursor
+  push hl        ; the source cursor
   ld a,(FNACC)
   ld b,a         ; regions so far
-  ld a,(FNPEAK)  ; this one
-  add a,b        ; this region is used
+  ld a,(FNPEAK)  ; this body's slots
+  add a,b        ; now in use
   jp c,CAPACITY
   ld (FNACC),a
 
@@ -159,13 +191,11 @@ TRYDEF:
   call FNSETEND  ; record the end
   jp POPNXT      ; next statement
 
-; Emit LD BC,4 then LDIR.
+; Emit LD BC,4 and LDIR, which copy one
+; f32 value from HL to DE. A changes.
 
 FNLDIR4:
-
-; Emit LD BC,4, one f32 value.
-
-  rst $18
+  rst $18        ; LD BC,4
   DB 2,$01,4
   xor a          ; high byte
   rst $08
@@ -175,16 +205,18 @@ FNLDIR4:
   jp EMIT
 
 ; Find the row of FNKEY in namespace
-; FNKEYNS again: rows move whenever a
-; symbol is inserted, so a pointer kept
-; across the statement would be stale.
-; FNROW is set; HL survives.
+; FNKEYNS again and leave it in FNROW.
+; Rows move whenever a symbol is
+; inserted, so a pointer kept across
+; the statement would be stale. In pass
+; 1 the row is made if it is new. DE and
+; HL survive, A and BC change.
 
 FNREROW:
   push de
   ld de,(FNKEY)
   ld a,(FNKEYNS)
-  cp 5           ; an INPUT statement?
+  cp 5           ; a statement key?
   push af
   call z,ICELL
   pop af
@@ -194,57 +226,63 @@ FNREROW:
   pop de
   ret
 
-; Return DE, the body end the symbol
-; row holds: zero in pass1 before it is
-; known. HL survives.
+; Return DE, the address the row of
+; FNKEY records: zero in pass 1 until
+; FNSETEND has run for it. HL survives.
+; A and BC change.
 
 FNEND:
   push hl
   call FNREROW   ; the row, found again
-  ld hl,(FNROW)  ; the symbol row
-  ld de,6        ; its auxiliary word
-  add hl,de      ; aux word
+  ld hl,(FNROW)
+  ld de,6        ; its recorded word
+  add hl,de
   ld e,(hl)
-  inc hl         ; high byte
-  ld d,(hl)      ; the recorded end
+  inc hl
+  ld d,(hl)      ; the recorded address
   pop hl
   ret
 
-; Record POS as the body's end. In
-; pass1 a second DEF of the same name is
-; refused; in pass2 the end must not
-; have moved. Main registers change.
+; Record POS in the row of FNKEY. In
+; pass 1 a row that already holds one,
+; a second DEF of the same name, is
+; refused with SLICE's "Not
+; implemented". In pass 2 POS must
+; match it, or it is CHANGED. Main
+; registers change.
 
 FNSETEND:
-  call FNEND     ; DE = recorded end
-                 ; and FNROW fresh
-  ld a,(PASS)    ; this pass
+  call FNEND     ; DE = recorded word
+  ld a,(PASS)    ; FNROW is current
   cp 1           ; recording?
   jr nz,FNSCHK
-  ld a,d         ; recorded end
-  or e           ; defined already?
+  ld a,d
+  or e           ; recorded already?
   jp nz,SLICE    ; one DEF per name
   ld hl,(FNROW)
-  ld de,6        ; its auxiliary word
+  ld de,6        ; its recorded word
   add hl,de
-  ld de,(POS)    ; the end now
-  ld (hl),e      ; the end
+  ld de,(POS)
+  ld (hl),e      ; the address now
   inc hl
   ld (hl),d
   ret
 
 FNSCHK:
-  ld hl,(POS)    ; the end now
+  ld hl,(POS)    ; the address now
   or a           ; clear borrow
-  sbc hl,de      ; the same end?
+  sbc hl,de      ; the same?
   jp nz,CHANGED
   ret
 
 ; Parser callback at FN's closing
-; bracket: one numeric argument on top
-; of the values, the function's cell in
-; XPARCEL. Return status A as XPREDUCE
-; does.
+; bracket, with the argument on top of
+; the values and the function's cell in
+; XPARCEL. A string argument is TYPE
+; MISMATCH. The code calls FN_CALL with
+; the argument's slot, and the result
+; replaces the argument there. Return
+; status A as XPREDUCE does.
 
 XPFNCALL:
   call XSAVE     ; callback ABI
@@ -267,7 +305,7 @@ XPFNCALL:
   pop de         ; DE = the slot
   call LDDEW     ; LD DE,argument
   ld hl,(NOUTFN)
-  ld de,FN_ENT   ; its offset
-  call CALLREL   ; relocated entry
+  ld de,FN_ENT
+  call CALLREL   ; CALL FN_CALL
   call XPPUBL    ; the result, a number
   jp XPCBOK      ; success

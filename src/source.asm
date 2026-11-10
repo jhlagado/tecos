@@ -1,22 +1,32 @@
-; Independent FCB state and buffered
-; source reads. Each scan reopens the
-; resolved source. The reader keeps a
-; CRC of consumed text, not prefetched
-; padding, and enforces the initial
-; locator format and line length.
+; Source reading and the FCB helpers.
+; The source is read one 128-byte
+; record at a time into SRCBUF and
+; handed to SCAN a line at a time in
+; LINEBUF, at most 255 bytes, ended by a
+; zero. Each pass reopens it and reads
+; it again from the start. A CRC of the
+; bytes consumed, up to and including a
+; ^Z, lets pass 2 show that it read what
+; pass 1 did.
+
+; An FCB is 36 bytes: the drive, then
+; the 8.3 name, whose bit 7s are the
+; attribute bits (t1's is read-only),
+; then 24 bytes of extent, allocation
+; and record state that a fresh open or
+; make needs zeroed.
 
 ; Reset the FCB at HL before an open or
-; make. Keep its first 12 drive/name
-; bytes and clear the 24 extent,
-; allocation and record bytes. Returns
-; HL just past the FCB; changes AF, B
-; and DE. No BDOS call.
+; make: keep its drive and name, the
+; first 12 bytes, and zero the other 24.
+; Returns HL just past the FCB, A zero.
+; AF, B and DE change. No BDOS call.
 
 INITFCB:
-  ld de,12       ; preserve the name
+  ld de,12       ; past the name
   add hl,de
-  ld b,24        ; reset FCB position
-  xor a          ; fresh open or make
+  ld b,24        ; the FCB's state
+  xor a
 
 INITLOOP:
   ld (hl),a
@@ -30,28 +40,26 @@ INITLOOP:
 ; read-only: then PROTECT ends the build
 ; and it stays. A failed close of the
 ; probe sets FINFAIL and is an I/O
-; error. The open's attribute bits are
-; cleared from the name, so the new COM
-; carries none. BDOS may change all
-; registers.
+; error. The open copies the entry's
+; attribute bits into the name, so they
+; are cleared and the new COM carries
+; none. Falls into CLRATTR. All
+; registers may change.
 
 NOFINAL:
   ld hl,FINFCB
   call INITFCB   ; probe has no position
   ld de,FINFCB
   ld c,15        ; BDOS open
-  call BDOSFF    ; FFh is failure
-  ret z          ; FFh means absent
+  call BDOSFF    ; Z: it failed
+  ret z          ; no COM yet
   ld de,FINFCB
   ld c,16        ; BDOS close
-  call BDOSFF    ; FFh is failure
+  call BDOSFF    ; Z: it failed
   jr nz,FINALRO
-  ld a,1         ; the close failed
-
-; defer close warning
-
+  ld a,1         ; ERROR warns that the
   ld (FINFAIL),a
-  jp IOERR
+  jp IOERR       ; probe close failed
 
 FINALRO:
   ld a,(FINFCB+9)
@@ -73,78 +81,64 @@ CLRALOOP:
   djnz CLRALOOP
   ret
 
-; Open SRCFCB with fresh extent state.
-; Only the first unresolved BAS lookup
-; may try BAZ. A successful open sets
-; SRCOPEN and pins that choice in
-; EXPLICIT for later scans. Returns with
-; source owned; a failed open status
-; goes to IOERR. A fatal BDOS error may
-; not return. BDOS may change every
-; register.
+; Open SRCFCB from its start. With no
+; type given, BAS is tried and then BAZ,
+; once. The first open that succeeds
+; fixes the name, through EXPLICIT, so
+; a later pass tries nothing else. Sets
+; SRCOPEN. A failed open is IOERR. All
+; registers may change.
 
 OPENSRC:
   ld hl,SRCFCB
   call INITFCB   ; reopen at file start
   ld de,SRCFCB
   ld c,15        ; BDOS open
-  call BDOSFF    ; FFh is failure
-  jr nz,SRCOK    ; source is now owned
-
-; disable type fallback
-
+  call BDOSFF    ; Z: it failed
+  jr nz,SRCOK
   ld a,(EXPLICIT)
-  or a
+  or a           ; type fixed already?
   jp nz,IOERR    ; no other file lookup
-
   ld a,(SRCFCB+11)
   cp 'S'         ; BAS may retry as BAZ
-  jp nz,IOERR    ; no other file lookup
+  jp nz,IOERR    ; BAZ failed too
   ld a,'Z'       ; try BAZ once
-
   ld (SRCFCB+11),a
-  jr OPENSRC
+  jr OPENSRC     ; and open again
+
+; ERROR closes the source while
+; SRCOPEN is set.
 
 SRCOK:
-  ld a,1         ; fix later scan names
-
-; source owned by us
-
+  ld a,1
   ld (SRCOPEN),a
-
-; disable type fallback
-
   ld (EXPLICIT),a
-  ret            ; source now fixed
+  ret            ; the name is fixed
 
-; Close the owned source. Accept any
-; non-FFh result, then clear SRCOPEN. On
-; FFh, keep ownership set so ERROR can
-; retry and diagnose cleanup. Returns
-; only on success; BDOS may change every
-; register.
+; Close the source. A failure is IOERR
+; and leaves SRCOPEN set, so ERROR tries
+; again and warns if that fails too.
+; Returns only on success, with SRCOPEN
+; clear. All registers may change.
 
 CLOSESRC:
   ld de,SRCFCB
   ld c,16        ; BDOS close
-  call BDOSFF    ; FFh is failure
+  call BDOSFF    ; Z: it failed
   jp z,IOERR
-  xor a          ; release source owner
-
-; Cleanup must not close this FCB again.
-
+  xor a          ; ERROR leaves it be
   ld (SRCOPEN),a
-  ret            ; source fully closed
+  ret
 
-; Return the next legal source byte in
-; A, or zero at physical or text EOF.
-; Preserve BC, DE and HL across record
-; reads; BDOS may change index and
-; alternate registers. Update HASH,
-; SRCCOUNT and buffer cursors for
-; consumed bytes, including text EOF.
-; Invalid bytes or count wrap terminate.
-; No flags result.
+; Return the next source byte in A, or
+; zero at the file's end or at a ^Z, and
+; zero from then on. Each byte consumed,
+; the ^Z too, is counted into HASH and
+; SRCCOUNT. A read error is IOERR, a
+; byte that is not text is BADSRC, and a
+; count reaching 2^31 is CAPACITY. BC,
+; DE and HL survive. The flags are not
+; a result.
 
 READBYTE:
   push bc        ; line length survives
@@ -152,16 +146,9 @@ READBYTE:
   push hl        ; line cursor survives
   ld a,(EOFLAG)  ; EOF stays latched
   or a
-
   jp nz,READZERO
-
-; unread record bytes
-
   ld a,(SRCLEFT)
   or a           ; record bytes remain?
-
-; still inside this record
-
   jr nz,HAVEBYTE
   ld de,SRCBUF
   ld c,26        ; select DMA record
@@ -180,10 +167,7 @@ READBYTE:
 READOK:
   xor a          ; start of fresh record
   ld (SRCIDX),a  ; byte in source record
-  ld a,128       ; one prefetched record
-
-; unread record bytes
-
+  ld a,128       ; one record unread
   ld (SRCLEFT),a
 
 ; Consume one buffered byte and fold it
@@ -195,10 +179,7 @@ HAVEBYTE:
   ld d,0         ; unsigned buffer index
   ld hl,SRCBUF
   add hl,de
-  ld a,(hl)      ; consume, not prefetch
-
-; Save the byte across CRC arithmetic.
-
+  ld a,(hl)      ; kept over the CRC
   ld (RAWCHAR),a
   ld hl,(HASH)   ; CRC of consumed text
   xor h          ; feed CRC high byte
@@ -222,26 +203,22 @@ CRCNEXT:
   djnz CRCLOOP   ; finish this byte CRC
   ld (HASH),hl   ; CRC of consumed text
 
-; Count the consumed byte in 32 bits.
-; A u24 record plus seven offset bits
-; bounds the raw locator below 2 GiB.
+; Count the byte in 32 bits. A byte's
+; place in a file is a 24-bit record
+; number and a 7-bit offset, so a count
+; of 2^31, bit 7 of the high word, is
+; past any file.
 
   ld hl,(SRCCOUNT)
   inc hl         ; low consumed word
-
   ld (SRCCOUNT),hl
   ld a,h
   or l
   jr nz,COUNTED  ; no high-word carry
-
   ld hl,(SRCCOUNT+2)
   inc hl         ; carry into high word
-
-; carry is committed
-
   ld (SRCCOUNT+2),hl
-  bit 7,h        ; record range overflow
-
+  bit 7,h        ; 2^31 bytes?
   jp nz,CAPACITY
 
 COUNTED:
@@ -249,19 +226,18 @@ COUNTED:
   inc a
   ld (SRCIDX),a
 
-; Release exactly the consumed byte;
-; another read waits until this is zero.
+; The next record is read only once
+; this count of unread bytes is zero.
 
   ld a,(SRCLEFT)
-  dec a
-
+  dec a          ; one fewer unread
   ld (SRCLEFT),a
 
-; Validate the byte included in the CRC.
+; Test the byte, which is in the CRC
+; whatever it is.
 
   ld a,(RAWCHAR)
   cp $1A         ; CP/M text ends here
-
   jr nz,CHECKCHR
   ld a,1
   ld (EOFLAG),a  ; EOF stays latched
@@ -288,24 +264,21 @@ READRET:
   pop bc         ; restore line count
   ret
 
-; Read a physical source fragment into
-; LINEBUF, with a zero terminator and
-; LINELEN excluding CR/LF. PHYSLN is its
-; line in the file. A CR ends a line,
-; and so does an LF, except straight
-; after a CR. Empty and EOF are told
-; apart by EOFLAG. CRLF can
-; yield an ignored empty fragment. At
-; most 255 bytes fit; refuse the next
-; before storing it. Changes AF, B and
-; HL; DE survives.
+; Read the next physical line into
+; LINEBUF, ended by a zero, without its
+; CR or LF, and return its length in A
+; and LINELEN. PHYSLN is its line in the
+; file, from 1. A CR ends a line, and so
+; does an LF, except straight after a
+; CR, where it ends an empty fragment
+; that SCAN skips. EOFLAG tells an empty
+; line from the end. A 256th byte is
+; CAPACITY. AF, B and HL change. C and
+; DE survive.
 
 READLINE:
   ld hl,(NLCOUNT)
   inc hl         ; this line's number
-
-; its line in the file
-
   ld (PHYSLN),hl
   ld hl,LINEBUF
   ld b,0         ; no line bytes yet
@@ -339,7 +312,7 @@ LINEEND:
 
 LINELF:
   ld a,(hl)
-  ld (hl),0      ; no CR pending now
+  ld (hl),0      ; no CR before now
   or a           ; a CR before it?
   jr z,LINECNT
   ld a,b
@@ -357,36 +330,24 @@ LINEDONE:
 LINEZERO:
   ld (hl),0      ; parser stops here
   ld a,b         ; newline not counted
-
-; Publish the bounded line to SCAN.
-
   ld (LINELEN),a
   ret
 
-; Reset the sequential reader's cursors,
-; 32-bit consumed-byte count and CRC.
-; No file is opened here. AF and HL
-; change; BC and DE survive. Caller must
-; reopen SRCFCB before reading.
+; Reset the reader for a pass: its
+; cursors, the 32-bit byte count, the
+; line count and the CRC. No file is
+; opened here, so OPENSRC follows. AF
+; and HL change. BC and DE survive.
 
 RESETIN:
   xor a          ; fresh record cursors
   ld (EOFLAG),a
   ld (LASTCR),a  ; no CR read yet
-  ld (SRCIDX),a
-
-; no prefetched record
-
+  ld (SRCIDX),a  ; no record read yet
   ld (SRCLEFT),a
-  ld hl,0
+  ld hl,0        ; no bytes or lines
   ld (SRCCOUNT),hl
-
-; no LF read yet
-
   ld (NLCOUNT),hl
-
-; clear count high word
-
   ld (SRCCOUNT+2),hl
   ld hl,$FFFF    ; CRC-16 starting value
   ld (HASH),hl   ; same CRC each read

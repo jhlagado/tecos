@@ -1,9 +1,15 @@
-; Immutable arithmetic source groups.
-; The compiler only copies these bytes;
-; it never executes these helpers.
-; Thus the source scratch binding may
-; alias decimal work. Output scratch is
-; separately bound and zero-emitted.
+; The arithmetic modules as one source
+; group, with a base label for each. No
+; source includes this file now: the
+; compiler takes these modules from
+; BAZA.RTL, as MODTAB in data.asm lists
+; them, and never runs them itself.
+
+; Their scratch, FP_VAR, would alias the
+; decimal kernel's work, which is safe
+; only because these bytes are copied
+; and never run. A program gets its own
+; zeroed scratch.
 
 FP_VAR    EQU   NUMWORK
 NACBASE:

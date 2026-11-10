@@ -1,39 +1,52 @@
-; Maths functions, continued: SIN,
+; The maths functions, continued: SIN,
 ; COS, TAN, ^, the error exits, the
-; tables and the cells. Assembled after
-; mathfn.asm as one module.
+; series tables and the cells. This
+; file assembles after mathfn.asm as
+; one module, under the conventions
+; that file's header gives.
 
 ; SIN, COS and TAN: k = INT(x*2/pi+1/2)
-; and r = x - k*pi/2 in three parts, the
-; first two exact for |k| below 4096,
-; so accuracy holds to about 6,400
-; (BZ-32); beyond, r is reduced again
-; until it is small, keeping results
-; bounded. k mod 4 picks the series and
-; its sign. Main registers change.
+; and r = x - k*pi/2, with pi/2 in three
+; parts. The first two products are
+; exact for |k| below 4096, about 6,400
+; in x, the range BZ-32's accuracy
+; rests on. Beyond it r can stay large,
+; so it is reduced again, up to eight
+; passes in all, to keep the series in
+; range. k mod 4 picks the series and
+; its sign: cos x is sin(x+pi/2).
 
 FSIN:
   call MTRED     ; VC = r, A = q
-  jr MTSIN       ; odd quadrant?
+  jr MTSIN
 
 FCOS:
   call MTRED     ; VC = r, A = q
-  inc a          ; cos x = sin(x+pi/2)
+  inc a          ; a quarter turn on
+
+; Quadrant q: sin r, cos r, -sin r and
+; -cos r. Bit 0 picks the series and
+; bit 1 the sign. A fifth quadrant from
+; COS's step is the first again.
 
 MTSIN:
   push af        ; the quadrant
   rra            ; odd: the cosine
   call c,MTCOS
-  pop af         ; the quadrant
+  pop af
   push af
-  rra            ; even: sine
+  rra            ; even: the sine
   call nc,MTSINR
   pop af         ; the quadrant
-  and 2          ; quadrants 2 and 3
-  ret z          ; are negative
-  ld a,$80       ; negative half
+  and 2          ; the second half?
+  ret z
+  ld a,$80       ; negate it
   ld (MSIGN),a
   jp MFSIGNR
+
+; TAN is sin r / cos r in an even
+; quadrant and -cos r / sin r in an odd
+; one.
 
 FTAN:
   call MTRED     ; VC = r, A = q
@@ -43,16 +56,19 @@ FTAN:
   call MFRUN     ; VY = sin r
   call MTCOS     ; VR = cos r
   pop af         ; the quadrant
-  rra            ; even: sin/cos
+  rra            ; even?
   ld hl,MTTANE   ; sin r / cos r
   jp nc,MFRUN
-  ld hl,MTTANO   ; odd: -cos/sin
+  ld hl,MTTANO   ; cos r / sin r
   call MFRUN
   ld a,$80       ; negate it
   ld (MSIGN),a
   jp MFSIGNR
 
-; VC = r and A = k mod 4.
+; Reduce VX: VC = r and A = k mod 4,
+; the quadrants of every pass added.
+; VX is the last pass's input. MFLAG1
+; counts the passes.
 
 MTRED:
   xor a          ; quadrants so far
@@ -61,7 +77,7 @@ MTRED:
   ld (MFLAG1),a
 
 MTRLOOP:
-  ld hl,MTREDS   ; the reduction
+  ld hl,MTREDS   ; VC = r, VS = k mod 4
   call MFRUN
   ld hl,MVBASE+4*VS
   ld de,MN       ; quadrant word
@@ -96,9 +112,10 @@ MTRLOOP:
 MTRDONE:
   ld a,(MQSUM)
   and 3          ; 0 to 3
-  ret            ; reduced
+  ret
 
-; VR = sin r = r * P(r^2), or cos r.
+; VR = sin r = r * P(r^2) with r in VC.
+; MTCOS gives VR = cos r = Q(r^2).
 
 MTSINR:
   ld hl,MTZ      ; r^2
@@ -115,6 +132,9 @@ MTCOS:
   ld a,VZ
   ld hl,MFCOST   ; cosine series
   jp MFPOLY
+
+; VS = k - INT(k/4)*4, 0 to 3 even for
+; a negative k.
 
 MTREDS:   DB    OMOV,VA,VX
           DB    OMUL,VA,KTWOOPI
@@ -158,22 +178,22 @@ MTTANO:   DB    ODIV,VR,VY
           DB    $FF
 
 ; x^y. A whole y up to 64 in size
-; multiplies by repeated squaring, with
-; 1/x for a negative y, so 0^-1 is
-; DIVISION BY ZERO and 0^0 is 1.
-; Otherwise EXP(y*LOG(|x|)), keeping the
-; sign of x for an odd whole y; a
+; multiplies by repeated squaring, on
+; 1/x for a negative y, so 0^0 is 1
+; and 0^-1 is DIVISION BY ZERO from the
+; divide. Otherwise it is
+; EXP(y*LOG(|x|)), negated for a
+; negative x and an odd whole y. A
 ; negative x with a fractional y is
-; ILLEGAL QUANTITY, as is LOG's own
-; check.
-; Main registers change.
+; ILLEGAL QUANTITY. On that path 0^y is
+; 0, or DIVISION BY ZERO for y below 0.
 
 FPOW:
   xor a          ; positive so far
   ld (MSIGN),a
   ld hl,MPWINT   ; whole y?
   call MFRUN     ; VB = INT(y) - y
-  ld a,VB        ; INT(y) - y
+  ld a,VB
   call MFTST
   or a           ; whole?
   jp nz,MPWFR
@@ -197,12 +217,14 @@ FPOW:
   res 7,(hl)     ; |y|
 
 MPWPOS:
-  ld hl,MPWONE   ; result 1
+  ld hl,MPWONE
   call MFRUN     ; VR = 1
 
 ; Square and multiply on y as f32: each
 ; pass halves it, exactly, and tests the
 ; bit it drops, so any whole y works.
+; The last bit skips the squaring, which
+; could overflow for nothing.
 
 MPWLOOP:
   ld a,VY        ; bits left
@@ -222,12 +244,12 @@ MPWLOOP:
   ret z          ; done
   ld hl,MPWSQ    ; square x
   call MFRUN     ; x = x * x
-  jr MPWLOOP     ; next bit
+  jr MPWLOOP
 
 ; A whole y above 64: EXP(y*LOG(|x|)),
 ; as repeated squaring would lose
-; accuracy; the sign of x stays when y
-; is odd.
+; accuracy (BZ-32). A negative x with
+; an odd y gives a negative result.
 
 MPWLRG:
   ld a,VX        ; the base
@@ -236,11 +258,11 @@ MPWLRG:
   jr nz,MPWLOG
   ld hl,MPWODD   ; parity of y
   call MFRUN     ; VB = INT(y/2)*2 - y
-  ld a,VB        ; even if zero
+  ld a,VB        ; 0 when even
   call MFTST
   or a           ; even?
   jr z,MPWABS
-  ld a,$80       ; odd keeps the sign
+  ld a,$80       ; odd: negate it
   ld (MSIGN),a
 
 MPWABS:
@@ -252,13 +274,13 @@ MPWFR:
   ld a,VX        ; the base
   call MFTST
   inc a          ; x negative?
-  jp z,MFIQ      ; negative fails
+  jp z,MFIQ
 
 MPWLOG:
   ld a,VX        ; the base
   call MFTST
   or a           ; x zero?
-  jr nz,MPWGO    ; nonzero base
+  jr nz,MPWGO
   ld a,VY        ; the exponent
   call MFTST
   inc a          ; y negative?
@@ -273,7 +295,7 @@ MPWGO:
   call MFRUN     ; VX = y * log x
   call FEXP      ; e^that
   pop af
-  ld (MSIGN),a   ; restore sign
+  ld (MSIGN),a
   jp MFSIGNR     ; apply it
 
 MPWINT:   DB    OMOV,VB,VY
@@ -290,6 +312,10 @@ MPWODD:   DB    OMOV,VB,VY
           DB    OMUL,VB,KTWO
           DB    OSUB,VB,VY
           DB    $FF
+
+; VA = INT(y/2), VB = VA*2 - y, which is
+; -1 when y is odd, then y = VA.
+
 MPWBIT:   DB    OMOV,VA,VY
           DB    OMUL,VA,KHALF
           DB    OFLR,VA,0
@@ -312,19 +338,20 @@ MPWEXP:   DB    OMUL,VR,VY
           DB    OMOV,VX,VR
           DB    $FF
 
-; VR = 0.
+; VR = 0, the profile's one zero, with
+; a clear sign.
 
 MFZERO:
   ld hl,MVBASE+4*VR
-  xor a          ; zero byte
-  ld (hl),a
-  inc hl         ; byte 1
-  ld (hl),a
-  inc hl         ; byte 2
-  ld (hl),a
-  inc hl         ; byte 3
-  ld (hl),a      ; canonical zero
-  ret            ; VR = 0
+  xor a
+  ld (hl),a      ; byte 0
+  inc hl
+  ld (hl),a      ; byte 1
+  inc hl
+  ld (hl),a      ; byte 2
+  inc hl
+  ld (hl),a      ; byte 3
+  ret
 
 MFIQ:
   ld de,MFIQM    ; ILLEGAL QUANTITY
@@ -340,9 +367,14 @@ MFDIV0:
   ld de,MFDZM    ; DIVISION BY ZERO
   ld b,MFDZN     ; message length
 
+; GORAIS takes the message at DE, its
+; length in B and the BASIC line in HL.
+
 MFRAISE:
   ld hl,(RT_CTX)
   jp GORAIS      ; never returns
+
+; MF_FN's routines, in its numbering.
 
 MFTAB:    DW    FSQR,FRND,FLOG,FEXP
           DW    FCOS,FSIN,FTAN,FATN
@@ -354,6 +386,10 @@ MFOVN     EQU   $-MFOVM
 MFDZM:    DB    "?DIVISION BY ZERO"
           DB    " ERROR IN "
 MFDZN     EQU   $-MFDZM
+
+; The series for MFPOLY, highest power
+; first. EXP: 1/7! down to 1, 1.
+
 MFEXPT:   DB    8
           DB    $01,$0D,$50,$39
           DB    $61,$0B,$B6,$3A
@@ -363,6 +399,10 @@ MFEXPT:   DB    8
           DB    $00,$00,$00,$3F
           DB    $00,$00,$80,$3F
           DB    $00,$00,$80,$3F
+
+; LOG, in s^2: 2/11 down to 2/3, then
+; 2.
+
 MFLOGT:   DB    6
           DB    $8C,$2E,$3A,$3E
           DB    $39,$8E,$63,$3E
@@ -370,6 +410,10 @@ MFLOGT:   DB    6
           DB    $CD,$CC,$CC,$3E
           DB    $AB,$AA,$2A,$3F
           DB    $00,$00,$00,$40
+
+; ATN, in x^2: 1/13, -1/11 and so on
+; down to 1.
+
 MFATNT:   DB    7
           DB    $D9,$89,$9D,$3D
           DB    $8C,$2E,$BA,$BD
@@ -378,6 +422,10 @@ MFATNT:   DB    7
           DB    $CD,$CC,$4C,$3E
           DB    $AB,$AA,$AA,$BE
           DB    $00,$00,$80,$3F
+
+; SIN, in r^2, from 1/9! down to 1,
+; and COS from -1/10! down to 1.
+
 MFSINT:   DB    5
           DB    $1D,$EF,$38,$36
           DB    $01,$0D,$50,$B9
@@ -393,7 +441,10 @@ MFCOST:   DB    6
           DB    $00,$00,$80,$3F
 
 ; The cells: eight work values, then
-; the constants in cell-number order.
+; the constants in cell-number order,
+; KONE to K64. KLN2HI, KP1 and KP2
+; have short mantissas, so a product
+; with a small whole number is exact.
 
 MVBASE:   DS    32
           DB    $00,$00,$80,$3F
@@ -417,6 +468,10 @@ MVBASE:   DS    32
           DB    $2E,$BD,$3B,$B3
           DB    $4C,$37,$49,$3F
           DB    $00,$00,$80,$42
+
+; SQR's integers, low byte first: MQ,
+; MROOT and MREM must stay together.
+
 MQ:       DS    6
 MROOT:    DS    3
 MREM:     DS    4

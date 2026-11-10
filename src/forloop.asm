@@ -1,191 +1,239 @@
-; FOR and NEXT. The loop state lives in
-; run-time frames, as in Microsoft
-; BASIC, so NEXT may appear anywhere and
-; finds its loop by variable when it
-; runs.
+; FOR and NEXT, and FXPR and XPSTAT,
+; the expression entry the other
+; statements share. The loop state lives
+; in run-time frames in the control
+; arena, as in Microsoft BASIC, so NEXT
+; may appear anywhere and finds its loop
+; by variable when it runs. A frame
+; holds the variable's cell, the body's
+; address, the FOR line, the f32 limit
+; and the f32 step, as fornext.asm in
+; src/runtime describes.
 
-; Lower FOR with HL after its token. The
-; variable is an f32 or integer scalar:
-; array elements are SYNTAX and $ is
-; TYPE MISMATCH. Assign
-; the start, then keep the limit and
-; push the frame with the step, so the
-; body runs at least once. Main
+; Code is emitted through EMIT, WORDOUT
+; and LDHLW (RST 1, 2 and 5). Each
+; advances POS and may write a record
+; through the BDOS, so IX, IY and the
+; alternates may change. Pass 1 writes
+; nothing, but every sequence has the
+; same length in both passes. XPEMPTY
+; emits the reset of the run-time slot
+; top, so slot 0 is free again.
+
+; Compile FOR with HL after its token.
+; The variable is an f32 or integer
+; scalar: an element is SYNTAX and a
+; string TYPE MISMATCH, as is a string
+; start, limit or step. The code stores
+; the start, keeps the limit, then
+; pushes the frame, whose return enters
+; the body, so the body runs at least
+; once. A missing = or TO is SYNTAX.
+; Jumps on to the next statement. Main
 ; registers change.
 
 TRYFOR:
-  call NAMEKS    ; a name or SYNTAX
+  call NAMEKS    ; A = the kind
   ld (TARGTYPE),a
   ld a,(hl)
-  cp '('         ; array element
+  cp '('         ; an array element
   jp z,SYNERR
   ld a,(TARGTYPE)
   ld (FORKIND),a
-  cp 2           ; string variable
+  cp 2           ; a string variable
   jp z,TYPERR
   ld a,(hl)
-  cp $B2         ; tokenized equals
+  cp $B2         ; the = token
   jp nz,SYNERR
   ld a,(FORKIND)
-  call VCELL     ; its cell
+  call VCELL     ; DE = its cell
   ld (FORCELL),de
-  call FORUSE    ; FOR and what it uses
-  inc hl         ; past equals
-  call FXPR      ; start value
+  call FORUSE    ; the FOR module
+  inc hl         ; past =
+  call FXPR      ; the start in slot 0
   ld (SRCCELL),de
   ld de,(FORCELL)
   ld (TARGCELL),de
-  push hl        ; source cursor
+  push hl        ; the source cursor
   ld a,(FORKIND)
   or a           ; an integer?
   jr nz,FORSTI
   call NCOPYVAL  ; variable = start
   jr FORSTD
 
+; An integer variable takes the floor
+; of the start, which must fit 16 bits
+; or it is ILLEGAL QUANTITY.
+
 FORSTI:
   ld de,(SRCCELL)
-  rst $28        ; LD HL,slot
+  rst $28        ; LD HL,start slot
   ld de,(FORCELL)
   call LDDEW     ; LD DE,integer cell
-  ld de,I6_TOI   ; F32I16 checks it
+  ld de,I6_TOI   ; CALL F32I16
   call I16CALL
 
 FORSTD:
-  call XPEMPTY   ; release the slot
+  call XPEMPTY   ; reset the slot top
   pop hl
-  call EXPECT    ; TO
+  call EXPECT    ; the TO token
   DB $A4
-  call FXPR      ; limit
+  call FXPR      ; the limit in slot 0
   push hl
+
+; FORLIM copies the limit out of the
+; slot at run time, so the step can
+; use slot 0 after it.
+
   rst $28        ; LD HL,limit slot
-  ld de,FR_LIM   ; FORLIM keeps it
+  ld de,FR_LIM   ; CALL FORLIM
   call FORCALL
-  call XPEMPTY   ; release the slot
+  call XPEMPTY   ; reset the slot top
   pop hl
   rst $20
-  ld de,0        ; no STEP: 1 is used
-  cp $A9         ; STEP
+  ld de,0        ; zero means STEP 1
+  cp $A9         ; the STEP token?
   jr nz,FORPUSHE
-  inc hl
-  call FXPR      ; step value
+  inc hl         ; past STEP
+  call FXPR      ; the step in slot 0
+
+; The body starts with no slots in use.
+; Resetting the slot top leaves the
+; step's bytes in place for FORPUSH to
+; copy.
 
 FORPUSHE:
   push hl
   push de        ; step slot or zero
-  call XPEMPTY   ; bytes stay put
+  call XPEMPTY
   pop de
   call LDDEW     ; LD DE,step or zero
   ld de,(FORCELL)
   rst $28        ; LD HL,variable cell
-  ld de,FR_PSH   ; FORPUSH enters body
+  ld de,FR_PSH   ; CALL FORPUSH
   ld a,(FORKIND)
-  or a           ; an integer?
+  or a           ; an f32 variable?
   jr z,FORPSHE
-  ld de,FR_PSI   ; FORPUSHI for one
+  ld de,FR_PSI   ; CALL FORPUSHI
 
 FORPSHE:
   call FORCALL
   jp POPNXT      ; next statement
 
-; Lower NEXT with HL after its token.
-; Bare NEXT closes the innermost loop;
-; listed variables are closed in turn,
-; left to right. A variable with no loop
-; is NEXT WITHOUT FOR at run time. Main
+; Compile NEXT with HL after its token.
+; Bare NEXT closes the innermost loop.
+; Each listed variable gets its own
+; FORNEXT call, left to right, as NEXT
+; I followed by NEXT J would. An element
+; is SYNTAX. A variable with no open
+; loop is NEXT WITHOUT FOR at run time.
+; Jumps on to the next statement. Main
 ; registers change.
 
 TRYNEXT:
-  call FORUSE    ; FOR and what it uses
-  call SPENDST   ; statement end?
+  call FORUSE    ; the FOR module
+  call SPENDST   ; no variable?
   jr z,NXBARE
 
 NXLOOP:
-  call NAMEKS    ; a name or SYNTAX
-  ld b,a         ; its kind
+  call NAMEKS    ; A = the kind
+  ld b,a         ; kept for VCELL
   ld a,(hl)
-  cp '('         ; array element
+  cp '('         ; an array element
   jp z,SYNERR
-  ld a,b         ; kind for VCELL
-  call VCELL     ; its cell
+  ld a,b         ; the kind
+  call VCELL     ; DE = its cell
   push hl
-  call NXEMIT    ; LD HL,cell: NEXT
+  call NXEMIT    ; NEXT this variable
   pop hl
   rst $20
-  cp ','         ; another variable
+  cp ','         ; another variable?
   jp nz,NEXTSTMT
   inc hl         ; past the comma
   rst $20
   jr NXLOOP
 
 NXBARE:
-  push hl        ; source cursor
-  ld de,0        ; innermost loop
+  push hl        ; POPNXT takes it back
+  ld de,0        ; the innermost loop
   call NXEMIT
   jp POPNXT      ; next statement
 
-; Emit LD HL,DE then CALL FORNEXT. Main
-; registers change.
+; Emit LD HL,DE then CALL FORNEXT. DE is
+; the variable's cell, or zero for the
+; innermost loop. Main registers change.
 
 NXEMIT:
   rst $28        ; LD HL,cell or zero
-  ld de,FR_NXT
+  ld de,FR_NXT   ; CALL FORNEXT
 
-; Emit CALL to the FOR module's entry at
-; offset DE. Main registers change.
+; Emit a CALL to the FOR module's entry
+; at offset DE, relocated by its base
+; in NOUTFOR. Main registers change.
 
 FORCALL:
   ld hl,(NOUTFOR)
-  jp CALLREL     ; relocated entry
+  jp CALLREL     ; CALL base+DE
 
 ; Select the FOR module and what it
-; uses: control frames, transfer for
-; errors, compare, add and the integer
-; conversions. HL survives.
+; needs: control frames, the transfer
+; module that raises its errors, and the
+; math groups below. Pass 1 records
+; them. A later pass that asks for more
+; is CHANGED, as XPSELECT. HL survives.
 
 FORUSE:
   ld a,1         ; frames need control
   ld (MODCTRL),a
   ld (MODGO),a   ; errors use transfer
-  push hl        ; source cursor
+
+; FOR 128, conversions 64, compare 16,
+; floor 8, the slot arena 4 and the
+; binary core 1.
+
+  push hl        ; the source cursor
   ld a,128+64+16+8+4+1
-  call XPSELECT  ; FOR, compare, add
-  pop hl         ; source cursor
+  call XPSELECT
+  pop hl         ; the source cursor
   ret
 
-; Compile the expression at HL into slot
-; 0 and return DE at its payload and HL
-; after it. A malformed or unsupported
-; expression ends compilation with its
-; error. Main registers change.
+; Compile the expression at HL, after
+; spaces, into slot 0. Return DE at the
+; slot's value and HL after the
+; expression. A string is TYPE MISMATCH,
+; and a parser failure is its error, as
+; XPSTAT. Main registers change.
 
 FXPR:
   call FXPRANY
   ld a,(XPRTYPE)
-  or a           ; a number?
+  or a           ; not a number?
   jp nz,TYPERR
   ret
 
 ; As FXPR, of either type, leaving the
-; type in XPRTYPE.
+; type in XPRTYPE: zero for a number.
 
 FXPRANY:
   rst $20
   ld (XPSOURCE),hl
-  call XPRUN     ; slot 0 holds it
+  call XPRUN     ; A = the status
 
-; Turn parser status A into its error:
-; 4 is OVERFLOW, 1 SYNTAX, 3 capacity
-; and any other nonzero value not yet
-; implemented. Zero returns with DE and
-; HL as they were.
+; Turn parser status A into its error.
+; 4 is a literal out of range, OVERFLOW,
+; 1 SYNTAX and 3 a parser limit,
+; CAPACITY. Any other nonzero status is
+; a form this compiler does not take,
+; SLICE's "Not implemented". Zero
+; returns with DE and HL unchanged.
 
 XPSTAT:
-  cp 4
-  jp z,OVERR     ; literal overflow wins
+  cp 4           ; a literal too large
+  jp z,OVERR
   cp 1
   jp z,SYNERR
   cp 3
-  jp z,CAPACITY  ; bounded parser
+  jp z,CAPACITY  ; a parser limit
   or a
-  jp nz,SLICE    ; unimplemented form
+  jp nz,SLICE    ; a form not taken
   ret

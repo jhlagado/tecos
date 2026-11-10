@@ -1,364 +1,321 @@
-; Checked control frames in an arena
-; supplied by the caller. This component
-; chooses no arena capacity or startup
-; partition. RT_CTX names the approved
-; 28-byte context. Private CTERROR takes
-; HL=line, DE=prefix, B=byte count and
-; terminates; public RAISE(A=errorId) is
-; unchanged. RT_FAIL ends corrupt state.
-; No BDOS or bank switching.
+; GOSUB and RETURN frames in the control
+; arena, which the caller gives CTINIT.
+; Frames stack upward from CTBASE. Each
+; links to the one below it, and context
+; word 6 names the newest, or is zero.
+; CTNEXT is the first free byte and
+; CTLIMIT the arena's end. A GOSUB
+; frame is seven bytes:
+;
+;   +0  tag 1
+;   +1  the frame below, or 0
+;   +3  the continuation: the code
+;       after the GOSUB
+;   +5  the GOSUB's BASIC line
+;
+; FOR frames, tags 2 and 3, are 17
+; bytes, and their layout is in
+; fornext.asm. RETURN discards them.
 
-; Initialize arena [HL,DE), discarding
-; previous control state. Caller owns
-; this disjoint TPA interval, outside
-; image/strings/evaluation/CPU stack.
-; Base must be at least0100h. Empty is
-; valid. A zero/carry clear succeeds;
-; one/set refuses and preserves state.
-; Main registers change; IX/IY and all
-; alternate registers survive.
+; Before RETURN trusts a frame it checks
+; that the frame lies inside the arena,
+; below the frame above it, and links
+; strictly downward, so a corrupt chain
+; stops the program through RT_FAIL
+; instead of jumping astray. The imports
+; are the console context, CTERROR, the
+; transfer module's error raise (B bytes
+; of message at DE, line HL), and
+; RT_FAIL. Every entry keeps IX, IY and
+; the alternate registers.
+
+; Make [HL,DE) the empty arena, with no
+; frames. A base in page zero, or one
+; above the limit, is refused: carry
+; set, A = 1 and nothing changed.
+; Success is carry clear and A = 0. An
+; empty arena is valid. Main registers
+; change.
 
 CTINIT:
   ld a,h
-
-; page zero is not owned
-
-  or a
+  or a           ; in page zero?
   jr z,CTIBAD
-
-; preserve proposed base
-
   push hl
-  or a
-  sbc hl,de      ; base versus limit
+  or a           ; clear borrow
+  sbc hl,de      ; base below limit?
   pop hl
-  jr c,CTIOK     ; ordered interval fits
-
-; inverted interval fails
-
-  jr nz,CTIBAD
+  jr c,CTIOK
+  jr nz,CTIBAD   ; above it: refused
 
 CTIOK:
-
-; retain owned base
-
   ld (CTBASE),hl
-
-; publish allocated end
-
   ld (CTNEXT),hl
-
-; retain exclusive limit
-
   ld (CTLIMIT),de
-  ld hl,0        ; no live linked frame
-
-; publish live head
-
+  ld hl,0        ; no frames
   ld (RT_CTX+6),hl
-
-; initialized empty arena
-
-  xor a
+  xor a          ; success
   ret
 
 CTIBAD:
   ld a,1
-  scf            ; carry marks refusal
+  scf            ; refused
   ret
 
-; GOSUB_PUSH ABI: HL continuation, DE
-; source line. Caller has recorded line/
-; statement context and owns a valid
-; continuation. Reserve all7bytes before
-; frame/head/next writes. Frame is tag1,
-; previous u16, continuation u16, line
-; u16. No value returns. OOM/corrupt
-; terminates without existing-state
-; mutation. Main registers change;
-; IX/IY and alternate registers survive.
+; GOSUB: push a frame for continuation
+; HL and BASIC line DE. The whole frame
+; is checked for room before any byte
+; changes. No room is OUT OF MEMORY at
+; line DE, and a corrupt arena is
+; RT_FAIL, both with the arena as it
+; was. Main registers change.
 
 GSUBPUSH:
-  push hl        ; continuation survives
-  push de        ; error source survives
-
-; valid allocated extent
-
-  call CRANGE
+  push hl        ; the continuation
+  push de        ; the line
+  call CRANGE    ; HL = CTNEXT, if sane
   jp c,GSFAIL
-  ld bc,7        ; complete frame width
+  ld bc,7        ; one GOSUB frame
   ld de,(CTLIMIT)
-  call CSPAN     ; no wrapped allocation
-
-; no partial frame writes
-
+  call CSPAN     ; room for it?
   jr c,GSFULL
   ld de,(RT_CTX+6)
+  call CLINK     ; head below CTNEXT?
+  jr c,GSFAIL
 
-; old head strictly below
+; Fill the frame at CTNEXT.
 
-  call CLINK
-  jr c,GSFAIL    ; invalid old head
-  ld a,1
-
-; frame kind, not payload
-
+  ld a,1         ; the GOSUB tag
   ld (hl),a
   inc hl
-  ld (hl),e      ; word low byte
+  ld (hl),e      ; the frame below
   inc hl
-
-; previous frame address
-
   ld (hl),d
   inc hl
-  pop de         ; original BASIC line
-  pop bc         ; original continuation
-  ld (hl),c      ; continuation low byte
+  pop de         ; DE = the line
+  pop bc         ; BC = continuation
+  ld (hl),c      ; the continuation
   inc hl
-
-; continuation high byte
-
   ld (hl),b
   inc hl
-  ld (hl),e      ; word low byte
+  ld (hl),e      ; the GOSUB's line
   inc hl
-  ld (hl),d      ; source attribution
-  inc hl         ; exclusive new end
+  ld (hl),d
+  inc hl         ; the frame's end
 
-; publish allocated end
+; Publish it: the free byte, then the
+; head at the frame's start.
 
   ld (CTNEXT),hl
-  ld de,7        ; recover filled base
-  or a
-  sbc hl,de      ; newly filled frame
-
-; publish live head
-
+  ld de,7        ; one GOSUB frame
+  or a           ; clear borrow
+  sbc hl,de      ; back to its start
   ld (RT_CTX+6),hl
   ret
 
 GSFULL:
-  pop hl         ; original BASIC line
-  pop bc         ; discard continuation
+  pop hl         ; HL = the line
+  pop bc         ; the continuation
   ld de,CTOOM
   ld b,CTOOMLEN
-  jp CTERROR     ; no language return
+  jp CTERROR     ; never returns
 
 GSFAIL:
-  pop bc         ; discard saved line
-  pop bc         ; discard continuation
-  jp RT_FAIL     ; no arena writes
+  pop bc         ; the line
+  pop bc         ; the continuation
+  jp RT_FAIL     ; never returns
 
-; RETURN ABI: return HL continuation of
-; nearest GOSUB. Skip live FOR frames
-; above it. Read the current line from
-; RT_CTX for RETURN WITHOUT GOSUB. Check
-; full extents and decreasing links
-; for the visited path before publishing
-; a pop. Earlier frames are not fully
-; authenticated here. FN frames
-; are an unsupported barrier here, never
-; silently discarded. Main registers
-; change; IX/IY/alternates survive. The
-; caller invokes this helper via CALL.
+; RETURN: find the newest GOSUB frame,
+; passing FOR frames above it, and
+; return HL, its continuation, for the
+; caller to jump to. Its line becomes
+; the current line again, and it and
+; every frame above it are freed. No
+; GOSUB is RETURN WITHOUT GOSUB at the
+; current line, the chain unchanged.
+; Only the frames walked are checked.
+; Main registers change.
 
 RRETURN:
-  call CRANGE    ; next stays in arena
-  jp c,CTBAD     ; refuse invalid frame
-  ex de,hl       ; allocated upper bound
+  call CRANGE    ; HL = CTNEXT, if sane
+  jp c,CTBAD
+  ex de,hl       ; DE = the upper bound
   ld hl,(RT_CTX+6)
+
+; HL is the frame being examined, and
+; DE the bound it must end at or below:
+; the frame above it, or CTNEXT.
 
 CTWALK:
   ld a,h
-  or l           ; empty/only FOR chain
-  jp z,CTNOGOS   ; no active GOSUB
-  push hl        ; keep candidate cursor
+  or l           ; no frame left?
+  jp z,CTNOGOS
+  push hl
   ld bc,(CTBASE)
-  or a
-
-; no payload below arena
-
-  sbc hl,bc
+  or a           ; clear borrow
+  sbc hl,bc      ; below the arena?
   pop hl
-  jp c,CTBAD     ; refuse invalid frame
-  ld bc,1        ; check tag before read
+  jp c,CTBAD
+  ld bc,1        ; is the tag inside?
   call CSPAN
-  jp c,CTBAD     ; refuse invalid frame
-  ld a,(hl)
-  cp 1           ; nearest active GOSUB
+  jp c,CTBAD
+  ld a,(hl)      ; the tag
+  cp 1           ; a GOSUB?
   jr z,CTFOUND
-  or 1           ; FOR, tag 2 or 3, can
-  cp 3           ; be discarded
+  or 1           ; a FOR, tag 2 or 3?
+  cp 3
   jp nz,CTBAD
-  ld bc,17       ; entire FOR must fit
+  ld bc,17       ; all of it inside?
   call CSPAN
-  jp c,CTBAD     ; refuse invalid frame
-  push hl        ; keep candidate cursor
+  jp c,CTBAD
+  push hl
   inc hl
-  ld c,(hl)      ; linked word low byte
+  ld c,(hl)      ; BC = the frame below
   inc hl
-  ld b,(hl)      ; linked word high byte
+  ld b,(hl)
   pop hl
-  ld e,c         ; previous link low
-
-; candidate previous link
-
+  ld e,c         ; DE = the same
   ld d,b
-  call CLINK
-  jp c,CTBAD     ; refuse invalid frame
-  ex de,hl       ; previous frame/upper
-  jr CTWALK
+  call CLINK     ; strictly lower?
+  jp c,CTBAD
+  ex de,hl       ; DE = the new bound
+  jr CTWALK      ; HL = the one below
 
 CTFOUND:
-  ld bc,7        ; entire GOSUB must fit
+  ld bc,7        ; all of it inside?
   call CSPAN
-  jp c,CTBAD     ; refuse invalid frame
-  push hl        ; keep candidate cursor
+  jp c,CTBAD
+  push hl
   inc hl
-  ld e,(hl)      ; payload word low
+  ld e,(hl)      ; DE = the frame below
   inc hl
-  ld d,(hl)      ; payload word high
+  ld d,(hl)
   pop hl
-  call CLINK
-  jp c,CTBAD     ; refuse invalid frame
-  push hl        ; free from found frame
-  push de        ; next live head
+  call CLINK     ; strictly lower?
+  jp c,CTBAD
+  push hl        ; the new CTNEXT
+  push de        ; the new head
   ld bc,3
   add hl,bc      ; continuation field
-  ld e,(hl)      ; payload word low
+  ld e,(hl)      ; DE = continuation
   inc hl
-  ld d,(hl)      ; payload word high
+  ld d,(hl)
   inc hl
-  ld c,(hl)      ; saved line low byte
+  ld c,(hl)      ; BC = the line
   inc hl
-  ld b,(hl)      ; saved caller line
+  ld b,(hl)
 
-; restore caller line
+; The GOSUB's line is current again.
 
   ld (RT_CTX),bc
-  pop bc         ; previous live head
+  pop bc         ; the frame below
   ld (RT_CTX+6),bc
   pop hl
 
-; reclaim found and FORs
+; Free it and the FOR frames above it.
 
   ld (CTNEXT),hl
-  ex de,hl       ; native continuation
+  ex de,hl       ; HL = continuation
   ret
 
 CTNOGOS:
   ld hl,(RT_CTX)
   ld de,CTRETMSG
   ld b,CTRETLEN
+  jp CTERROR     ; never returns
 
-; chain remains unchanged
-
-  jp CTERROR
+; A frame out of place, or an unknown
+; tag.
 
 CTBAD:
+  jp RT_FAIL     ; never returns
 
-; corrupt/unsupported tag
-
-  jp RT_FAIL
-
-; Validate the current allocated end
-; against initialized bounds. Return
-; HL=CTNEXT with carry clear on fit, set
-; on refusal. AF/DE change; BC survives.
-; No arena memory is read or written.
+; Check CTNEXT: CTBASE <= CTNEXT <=
+; CTLIMIT. Return HL = CTNEXT and carry
+; clear, with DE = CTLIMIT, or carry
+; set when it is out of range. A and DE
+; change, BC survives, and no frame is
+; read.
 
 CRANGE:
   ld hl,(CTNEXT)
   ld de,(CTBASE)
-  push hl        ; keep candidate cursor
-  or a
-
-; next cannot precede base
-
-  sbc hl,de
+  push hl
+  or a           ; clear borrow
+  sbc hl,de      ; below the base?
   pop hl
-  ret c          ; borrow means refusal
+  ret c
   ld de,(CTLIMIT)
-  push hl        ; keep candidate cursor
-  or a
-
-; next cannot exceed limit
-
-  sbc hl,de
+  push hl
+  or a           ; clear borrow
+  sbc hl,de      ; past the limit?
   pop hl
-  jr c,CRGOOD    ; below exclusive limit
-  ret z
-  scf            ; carry marks refusal
+  jr c,CRGOOD
+  ret z          ; at it: a full arena
+  scf            ; past it
   ret
 
 CRGOOD:
-  or a           ; valid allocated bound
+  or a           ; in range
   ret
 
-; Validate HL+BC <= DE without wrap.
-; Return carry clear on fit, set on
-; refusal. HL/BC/DE survive; AF changes.
-; The caller separately checks the lower
-; bound before any payload dereference.
+; Check HL + BC <= DE, without passing
+; FFFFh: does the span at HL end inside
+; bound DE? Carry clear when it does,
+; set when not. HL, BC and DE survive,
+; A changes. The caller checks the
+; span's start against CTBASE.
 
 CSPAN:
-  push hl        ; keep candidate cursor
-  add hl,bc      ; checked exclusive end
-  jr c,CSOVER    ; refuse address wrap
-  or a
+  push hl
+  add hl,bc      ; the span's end
+  jr c,CSOVER    ; past FFFFh
+  or a           ; clear borrow
   sbc hl,de
   pop hl
-  jr c,CSGOOD    ; end below limit
-
-; exact fit has no borrow
-
-  ret z
-  scf            ; carry marks refusal
+  jr c,CSGOOD    ; below the bound
+  ret z          ; ends at it: fits
+  scf            ; past it
   ret
 
 CSOVER:
-  pop hl         ; balance proposed base
-  scf            ; carry marks refusal
+  pop hl         ; the span's start
+  scf            ; does not fit
   ret
 
 CSGOOD:
-  or a           ; fit, carry clear
+  or a           ; fits
   ret
 
-; Validate previous DE: zero or owned
-; and strictly lower than candidate HL.
-; Return carry clear on fit, set on bad
-; link. HL/DE survive; AF/BC change.
-; No previous frame payload is read.
+; Check link DE from the frame at HL:
+; zero ends the chain, else it must lie
+; below HL and at or above CTBASE.
+; Carry clear when it is good, set when
+; not. HL and DE survive, A and BC
+; change, and the frame at DE is not
+; read.
 
 CLINK:
   ld a,d
-  or e           ; zero terminates chain
+  or e           ; the chain's end?
   ret z
-  push hl        ; keep candidate cursor
-  or a
-
-; candidate minus previous
-
-  sbc hl,de
+  push hl
+  or a           ; clear borrow
+  sbc hl,de      ; DE above HL?
   pop hl
-  ret c          ; borrow means refusal
-  jr z,CLBAD     ; self link is invalid
-  push hl        ; keep candidate cursor
+  ret c
+  jr z,CLBAD     ; a frame naming itself
+  push hl
   ld h,d
   ld l,e
   ld bc,(CTBASE)
-  or a
-  sbc hl,bc      ; previous is in arena
+  or a           ; clear borrow
+  sbc hl,bc      ; below the arena?
   pop hl
-
-; carry reports belowbase
-
-  ret
+  ret            ; carry if so
 
 CLBAD:
-  scf            ; carry marks refusal
+  scf            ; a bad link
   ret
 CTBASE:   DW    0
 CTLIMIT:  DW    0
