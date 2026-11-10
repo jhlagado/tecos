@@ -278,7 +278,8 @@ LOANU2:
 ; Writes the place of the byte being
 ; read into LOAWHR, for RUNERROR to
 ; print after the error's code. Takes
-; nothing. Changes A, BC, DE, HL.
+; LOALIN and LOACOL. Changes A, BC, DE,
+; HL.
 
 LOAPLA:
   ld de,LOAWHR

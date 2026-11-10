@@ -48,7 +48,7 @@
       "path": "ted/src/load.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "416fc32896ef51718742a3cf799dab9b5d0d53a254857d167a6276d4705d11e1"
+      "sha256": "9595abaf6cbdf37150282b08afb95d490be1bf43479c44a26a70b3c0eeafd090"
     },
     {
       "path": "ted/src/main.asm",
@@ -1232,28 +1232,28 @@
     },
     {
       "path": "ted/src/load.asm",
-      "line": 363,
+      "line": 364,
       "text": "LOALIN:   DW    0",
       "sha256": "49cf2bb21a26c8ae16b4737d7c7d23f43d3910d5c9fd2164239d304b997b788a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/load.asm",
-      "line": 364,
+      "line": 365,
       "text": "LOACOL:   DW    0",
       "sha256": "0099344ac86e85ebd9f44f0a01daf701437e3838e1d62dbf6e760149abe7febb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/load.asm",
-      "line": 371,
+      "line": 372,
       "text": "LOAWHR:   DB    13,10,\"$\"",
       "sha256": "458ce8f3d6a1e347a1390af4ad804d64ddc8703c848f2cef3879e07120a0aded",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/load.asm",
-      "line": 372,
+      "line": 373,
       "text": "  DS 15",
       "sha256": "86eed9d62e9ed832716059347075137339aa7b4af4ee5f8e92ad085b39393997",
       "reason": "Exact current unlabelled directive/data continuation bytes"
