@@ -485,7 +485,7 @@ run({id:'l2-randomize-as-rnd',source:'10 X=RND(-5):A=RND(1):RANDOMIZE 5:B=RND(1)
 run({id:'l2-randomize-seeds-differ',source:'10 RANDOMIZE 5:A=RND(1):RANDOMIZE 6:B=RND(1):PRINT A=B\n',expected:' 0 \r\n'});
 run({id:'l2-random',source:'10 RANDOM:A=RND(1):RANDOMIZE:B=RND(1):PRINT A>0 AND A<1 AND B>0 AND B<1\n',expected:'-1 \r\n'});
 {const st=parseInt(readFileSync(new URL('../src/generated/runtime.inc',import.meta.url),'utf8').match(/^RT_CTX EQU \$([0-9A-F]+)$/m)[1],16)+24;
-run({id:'l2-rnd-zero-state',source:`10 POKE ${st},0:POKE ${st+1},0:POKE ${st+2},0:POKE ${st+3},0:A=RND(1):B=RND(1):PRINT A>0 AND B>0 AND A<>B\n`,expected:'-1 \r\n'});}
+run({id:'l2-rnd-zero-state',source:`10 POKE ${st}+0,0:POKE ${st+1}+0,0:POKE ${st+2}+0,0:POKE ${st+3}+0,0:A=RND(1):B=RND(1):PRINT A>0 AND B>0 AND A<>B\n`,expected:'-1 \r\n'});}
 run({id:'l2-random-dice',source:'10 RANDOM:FOR I=1 TO 50:R=RND(6):IF R<1 OR R>6 OR R<>INT(R) THEN PRINT "BAD"\n20 NEXT:PRINT "OK"\n',expected:'OK\r\n'});
 run({id:'l2-defint',source:'10 DEFINT A-C,X:A=7.9:B=-2.5:X=3:Y=1.5\n20 PRINT A;B;X;Y;A%\n',expected:' 7 -3  3  1.5  7 \r\n'});
 run({id:'l2-defint-array',source:'10 DEFINT I-N:DIM K(3):K(1)=2.7:PRINT K(1)\n',expected:' 2 \r\n'});
