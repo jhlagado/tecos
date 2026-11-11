@@ -72,7 +72,7 @@
     "romSha256": "fa63989b65d1e7e7a07f45e2a2b33e52f785d74216a3fde38af86b2d913f302d",
     "tasSha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
   },
-  "compilerSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+  "compilerSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
   "allocation": {
     "fileBytes": 16768,
     "codeAndDataBytes": 16726,
@@ -125,7 +125,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 393,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -591,7 +591,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 389,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -1053,7 +1053,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -1414,7 +1414,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 389,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -1858,7 +1858,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1769,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -2791,7 +2791,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -3152,7 +3152,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 12,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -3587,7 +3587,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 855,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -4179,7 +4179,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -4720,7 +4720,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 855,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -5312,7 +5312,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1331,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -6056,7 +6056,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -6597,7 +6597,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1331,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -7319,7 +7319,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1331,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -8063,7 +8063,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -8424,7 +8424,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1327,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -9138,7 +9138,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 389,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -9577,7 +9577,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 389,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -10016,7 +10016,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 389,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -10455,7 +10455,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 389,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -10917,7 +10917,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -11278,7 +11278,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 389,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -11716,13 +11716,13 @@
         "programOutput": "COM written\r\n",
         "faultInjected": false,
         "abiChecks": 0,
-        "byteCallbackAbiChecks": 2965,
+        "byteCallbackAbiChecks": 3011,
         "byteCallbackBdosClobbers": 0,
         "normalizationPeakEnd": 19906,
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
-        "compilerTableWrites": 2622,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "compilerTableWrites": 2652,
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -12554,196 +12554,196 @@
           "returnCycle": 25541643
         },
         {
-          "cycle": 25609872,
+          "cycle": 25617792,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25610555
+          "returnCycle": 25618475
         },
         {
-          "cycle": 25610589,
+          "cycle": 25618509,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 25855150
+          "returnCycle": 25863070
         },
         {
-          "cycle": 25941744,
+          "cycle": 25950061,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25942427
+          "returnCycle": 25950744
         },
         {
-          "cycle": 25942461,
+          "cycle": 25950778,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26169930
+          "returnCycle": 26178247
         },
         {
-          "cycle": 26260215,
+          "cycle": 26264475,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26260898
+          "returnCycle": 26265158
         },
         {
-          "cycle": 26260932,
+          "cycle": 26265192,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26488401
+          "returnCycle": 26492661
         },
         {
-          "cycle": 26579052,
+          "cycle": 26580049,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26579735
+          "returnCycle": 26580732
         },
         {
-          "cycle": 26579769,
+          "cycle": 26580766,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26807238
+          "returnCycle": 26808235
         },
         {
-          "cycle": 26894961,
+          "cycle": 26895561,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26895644
+          "returnCycle": 26896244
         },
         {
-          "cycle": 26895678,
+          "cycle": 26896278,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27136468
+          "returnCycle": 27137068
         },
         {
-          "cycle": 27249652,
+          "cycle": 27224160,
           "function": 26,
           "de": 18372,
           "sp": 19858,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 27250335
+          "returnCycle": 27224843
         },
         {
-          "cycle": 27250369,
+          "cycle": 27224877,
           "function": 21,
           "de": 18172,
           "sp": 19858,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27477890
+          "returnCycle": 27452398
         },
         {
-          "cycle": 27533111,
+          "cycle": 27563753,
+          "function": 26,
+          "de": 18372,
+          "sp": 19886,
+          "returnAddress": 3766,
+          "returnA": 0,
+          "returnCycle": 27564436
+        },
+        {
+          "cycle": 27564470,
+          "function": 21,
+          "de": 18172,
+          "sp": 19886,
+          "returnAddress": 3774,
+          "returnA": 0,
+          "returnCycle": 27791991
+        },
+        {
+          "cycle": 27795520,
           "function": 16,
           "de": 18100,
           "sp": 19900,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 27534139
+          "returnCycle": 27796548
         },
         {
-          "cycle": 27534453,
-          "function": 26,
-          "de": 18372,
-          "sp": 19902,
-          "returnAddress": 3766,
-          "returnA": 0,
-          "returnCycle": 27535136
-        },
-        {
-          "cycle": 27535170,
-          "function": 21,
-          "de": 18172,
-          "sp": 19902,
-          "returnAddress": 3774,
-          "returnA": 0,
-          "returnCycle": 27762691
-        },
-        {
-          "cycle": 27766123,
+          "cycle": 27796872,
           "function": 16,
           "de": 18172,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 2,
-          "returnCycle": 28056523
+          "returnCycle": 28087272
         },
         {
-          "cycle": 28057232,
+          "cycle": 28087981,
           "function": 23,
           "de": 18208,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 28347322
+          "returnCycle": 28378071
         },
         {
-          "cycle": 28347431,
+          "cycle": 28378180,
           "function": 9,
           "de": 16185,
           "sp": 19904,
           "returnAddress": 4066,
           "returnA": 0,
-          "returnCycle": 28516247
+          "returnCycle": 28546996
         },
         {
-          "cycle": 28519019,
+          "cycle": 28549768,
           "function": 15,
           "de": 92,
           "sp": 19894,
           "returnAddress": 3652,
           "returnA": 255,
-          "returnCycle": 28573177
+          "returnCycle": 28603926
         },
         {
-          "cycle": 28573282,
+          "cycle": 28604031,
           "function": 26,
           "de": 128,
           "sp": 19902,
           "returnAddress": 4715,
           "returnA": 0,
-          "returnCycle": 28573965
+          "returnCycle": 28604714
         },
         {
-          "cycle": 28573999,
+          "cycle": 28604748,
           "function": 108,
           "de": 0,
           "sp": 19904,
           "returnAddress": 4721,
           "returnA": 0,
-          "returnCycle": 28574208
+          "returnCycle": 28604957
         }
       ],
-      "compilerCycles": 21551065,
+      "compilerCycles": 21581814,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -12751,7 +12751,7 @@
         "transferDelta": 114,
         "controlDelta": null,
         "applicationEnd": 373,
-        "entry": 3135
+        "entry": 3181
       },
       "controlSelected": false,
       "transferSelected": true,
@@ -12769,8 +12769,8 @@
           "division": 2228,
           "loader": 2296,
           "unary": 0,
-          "work": 3101,
-          "binary": 3026,
+          "work": 3147,
+          "binary": 3072,
           "core": 2330,
           "logWork": 0,
           "log": 0,
@@ -12785,10 +12785,10 @@
           "in": 0,
           "fn": 0,
           "mf": 0,
-          "arena": 3125,
-          "app": 3135,
-          "user": 3141,
-          "end": 3144
+          "arena": 3171,
+          "app": 3181,
+          "user": 3187,
+          "end": 3190
         },
         "selectedGroups": [
           "loader",
@@ -12798,7 +12798,7 @@
         "mathFlags": 5,
         "display": true,
         "slotCount": 2,
-        "moduleCodeAndConstantsBytes": 1721,
+        "moduleCodeAndConstantsBytes": 1767,
         "workspaceBytes": 162,
         "compilerPrivateGroupsOmitted": [
           "decimal parser",
@@ -12808,8 +12808,8 @@
         ],
         "persistedWorkZero": true
       },
-      "selectedRuntimeBytes": 2771,
-      "runtimeEnd": 3144,
+      "selectedRuntimeBytes": 2817,
+      "runtimeEnd": 3190,
       "runtimeAddresses": {
         "print": 375,
         "exit": 447,
@@ -12821,8 +12821,8 @@
         "controlNext": null,
         "controlApp": null
       },
-      "generatedSha256": "bb93388b53178eb0e02701b190ef02557904962b4f864fbe3c17905eb54a268d",
-      "logicalImageBytes": 2898,
+      "generatedSha256": "a1f25b45b0f8621eeb9dd46031bbb39a8f043fa6189cac84168d11b4b01dada7",
+      "logicalImageBytes": 2944,
       "recordBytes": 2944,
       "compilerAbsent": true,
       "libraryAbsent": true,
@@ -12841,12 +12841,12 @@
         "expressionCallbackAbiChecks": 0,
         "expressionCallbackBdosClobbers": 0,
         "evaluationArena": {
-          "base": 3125,
+          "base": 3171,
           "slots": 2
         },
         "residentArithmeticChecks": 0,
         "residentArithmeticExecutions": [],
-        "controlPeakEnd": 3154,
+        "controlPeakEnd": 3200,
         "controlArenaWrites": 0,
         "sourceContexts": [
           {
@@ -12867,18 +12867,18 @@
         "abiChecks": 3,
         "byteCallbackAbiChecks": 0,
         "byteCallbackBdosClobbers": 0,
-        "normalizationPeakEnd": 3154,
+        "normalizationPeakEnd": 3200,
         "normalizationArenaWrites": 0,
-        "compilerTablePeakEnd": 3154,
+        "compilerTablePeakEnd": 3200,
         "compilerTableWrites": 0,
-        "loadedImageSha256": "bb93388b53178eb0e02701b190ef02557904962b4f864fbe3c17905eb54a268d",
-        "evaluationTop": 3125,
+        "loadedImageSha256": "a1f25b45b0f8621eeb9dd46031bbb39a8f043fa6189cac84168d11b4b01dada7",
+        "evaluationTop": 3171,
         "liveEvaluationSlots": 0,
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false
       },
-      "executionCycles": 2141840,
-      "executedSha256": "bb93388b53178eb0e02701b190ef02557904962b4f864fbe3c17905eb54a268d"
+      "executionCycles": 2141227,
+      "executedSha256": "a1f25b45b0f8621eeb9dd46031bbb39a8f043fa6189cac84168d11b4b01dada7"
     },
     {
       "id": "corpus:TAA-negative",
@@ -12923,7 +12923,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -13278,13 +13278,13 @@
         "programOutput": "COM written\r\n",
         "faultInjected": false,
         "abiChecks": 0,
-        "byteCallbackAbiChecks": 2965,
+        "byteCallbackAbiChecks": 3011,
         "byteCallbackBdosClobbers": 0,
         "normalizationPeakEnd": 19906,
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
-        "compilerTableWrites": 2622,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "compilerTableWrites": 2652,
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -14116,196 +14116,196 @@
           "returnCycle": 25541873
         },
         {
-          "cycle": 25610102,
+          "cycle": 25618022,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25610785
+          "returnCycle": 25618705
         },
         {
-          "cycle": 25610819,
+          "cycle": 25618739,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 25855380
+          "returnCycle": 25863300
         },
         {
-          "cycle": 25941974,
+          "cycle": 25950291,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25942657
+          "returnCycle": 25950974
         },
         {
-          "cycle": 25942691,
+          "cycle": 25951008,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26170160
+          "returnCycle": 26178477
         },
         {
-          "cycle": 26260445,
+          "cycle": 26264705,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26261128
+          "returnCycle": 26265388
         },
         {
-          "cycle": 26261162,
+          "cycle": 26265422,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26488631
+          "returnCycle": 26492891
         },
         {
-          "cycle": 26579282,
+          "cycle": 26580279,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26579965
+          "returnCycle": 26580962
         },
         {
-          "cycle": 26579999,
+          "cycle": 26580996,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26807468
+          "returnCycle": 26808465
         },
         {
-          "cycle": 26895191,
+          "cycle": 26895791,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26895874
+          "returnCycle": 26896474
         },
         {
-          "cycle": 26895908,
+          "cycle": 26896508,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27136698
+          "returnCycle": 27137298
         },
         {
-          "cycle": 27249882,
+          "cycle": 27224390,
           "function": 26,
           "de": 18372,
           "sp": 19858,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 27250565
+          "returnCycle": 27225073
         },
         {
-          "cycle": 27250599,
+          "cycle": 27225107,
           "function": 21,
           "de": 18172,
           "sp": 19858,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27478120
+          "returnCycle": 27452628
         },
         {
-          "cycle": 27533341,
+          "cycle": 27563983,
+          "function": 26,
+          "de": 18372,
+          "sp": 19886,
+          "returnAddress": 3766,
+          "returnA": 0,
+          "returnCycle": 27564666
+        },
+        {
+          "cycle": 27564700,
+          "function": 21,
+          "de": 18172,
+          "sp": 19886,
+          "returnAddress": 3774,
+          "returnA": 0,
+          "returnCycle": 27792221
+        },
+        {
+          "cycle": 27795750,
           "function": 16,
           "de": 18100,
           "sp": 19900,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 27534369
+          "returnCycle": 27796778
         },
         {
-          "cycle": 27534683,
-          "function": 26,
-          "de": 18372,
-          "sp": 19902,
-          "returnAddress": 3766,
-          "returnA": 0,
-          "returnCycle": 27535366
-        },
-        {
-          "cycle": 27535400,
-          "function": 21,
-          "de": 18172,
-          "sp": 19902,
-          "returnAddress": 3774,
-          "returnA": 0,
-          "returnCycle": 27762921
-        },
-        {
-          "cycle": 27766353,
+          "cycle": 27797102,
           "function": 16,
           "de": 18172,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 2,
-          "returnCycle": 28056753
+          "returnCycle": 28087502
         },
         {
-          "cycle": 28057462,
+          "cycle": 28088211,
           "function": 23,
           "de": 18208,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 28347552
+          "returnCycle": 28378301
         },
         {
-          "cycle": 28347661,
+          "cycle": 28378410,
           "function": 9,
           "de": 16185,
           "sp": 19904,
           "returnAddress": 4066,
           "returnA": 0,
-          "returnCycle": 28516477
+          "returnCycle": 28547226
         },
         {
-          "cycle": 28519249,
+          "cycle": 28549998,
           "function": 15,
           "de": 92,
           "sp": 19894,
           "returnAddress": 3652,
           "returnA": 255,
-          "returnCycle": 28573407
+          "returnCycle": 28604156
         },
         {
-          "cycle": 28573512,
+          "cycle": 28604261,
           "function": 26,
           "de": 128,
           "sp": 19902,
           "returnAddress": 4715,
           "returnA": 0,
-          "returnCycle": 28574195
+          "returnCycle": 28604944
         },
         {
-          "cycle": 28574229,
+          "cycle": 28604978,
           "function": 108,
           "de": 0,
           "sp": 19904,
           "returnAddress": 4721,
           "returnA": 0,
-          "returnCycle": 28574438
+          "returnCycle": 28605187
         }
       ],
-      "compilerCycles": 21551295,
+      "compilerCycles": 21582044,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -14313,7 +14313,7 @@
         "transferDelta": 114,
         "controlDelta": null,
         "applicationEnd": 373,
-        "entry": 3135
+        "entry": 3181
       },
       "controlSelected": false,
       "transferSelected": true,
@@ -14331,8 +14331,8 @@
           "division": 2228,
           "loader": 2296,
           "unary": 0,
-          "work": 3101,
-          "binary": 3026,
+          "work": 3147,
+          "binary": 3072,
           "core": 2330,
           "logWork": 0,
           "log": 0,
@@ -14347,10 +14347,10 @@
           "in": 0,
           "fn": 0,
           "mf": 0,
-          "arena": 3125,
-          "app": 3135,
-          "user": 3141,
-          "end": 3144
+          "arena": 3171,
+          "app": 3181,
+          "user": 3187,
+          "end": 3190
         },
         "selectedGroups": [
           "loader",
@@ -14360,7 +14360,7 @@
         "mathFlags": 5,
         "display": true,
         "slotCount": 2,
-        "moduleCodeAndConstantsBytes": 1721,
+        "moduleCodeAndConstantsBytes": 1767,
         "workspaceBytes": 162,
         "compilerPrivateGroupsOmitted": [
           "decimal parser",
@@ -14370,8 +14370,8 @@
         ],
         "persistedWorkZero": true
       },
-      "selectedRuntimeBytes": 2771,
-      "runtimeEnd": 3144,
+      "selectedRuntimeBytes": 2817,
+      "runtimeEnd": 3190,
       "runtimeAddresses": {
         "print": 375,
         "exit": 447,
@@ -14383,8 +14383,8 @@
         "controlNext": null,
         "controlApp": null
       },
-      "generatedSha256": "73e0261e5e5eb889699015483a0796922d2002f105c731a1ab92edc379cb4cf5",
-      "logicalImageBytes": 2898,
+      "generatedSha256": "6968edbd4e091ba33f364e2fa26f1901778b805f7824847e738e55340b6d210a",
+      "logicalImageBytes": 2944,
       "recordBytes": 2944,
       "compilerAbsent": true,
       "libraryAbsent": true,
@@ -14403,12 +14403,12 @@
         "expressionCallbackAbiChecks": 0,
         "expressionCallbackBdosClobbers": 0,
         "evaluationArena": {
-          "base": 3125,
+          "base": 3171,
           "slots": 2
         },
         "residentArithmeticChecks": 0,
         "residentArithmeticExecutions": [],
-        "controlPeakEnd": 3154,
+        "controlPeakEnd": 3200,
         "controlArenaWrites": 0,
         "sourceContexts": [
           {
@@ -14429,18 +14429,18 @@
         "abiChecks": 3,
         "byteCallbackAbiChecks": 0,
         "byteCallbackBdosClobbers": 0,
-        "normalizationPeakEnd": 3154,
+        "normalizationPeakEnd": 3200,
         "normalizationArenaWrites": 0,
-        "compilerTablePeakEnd": 3154,
+        "compilerTablePeakEnd": 3200,
         "compilerTableWrites": 0,
-        "loadedImageSha256": "73e0261e5e5eb889699015483a0796922d2002f105c731a1ab92edc379cb4cf5",
-        "evaluationTop": 3125,
+        "loadedImageSha256": "6968edbd4e091ba33f364e2fa26f1901778b805f7824847e738e55340b6d210a",
+        "evaluationTop": 3171,
         "liveEvaluationSlots": 0,
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false
       },
-      "executionCycles": 2140867,
-      "executedSha256": "73e0261e5e5eb889699015483a0796922d2002f105c731a1ab92edc379cb4cf5"
+      "executionCycles": 2140224,
+      "executedSha256": "6968edbd4e091ba33f364e2fa26f1901778b805f7824847e738e55340b6d210a"
     },
     {
       "id": "corpus:TAB-negative",
@@ -14485,7 +14485,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -14840,13 +14840,13 @@
         "programOutput": "COM written\r\n",
         "faultInjected": false,
         "abiChecks": 0,
-        "byteCallbackAbiChecks": 2965,
+        "byteCallbackAbiChecks": 3011,
         "byteCallbackBdosClobbers": 0,
         "normalizationPeakEnd": 19906,
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
-        "compilerTableWrites": 2622,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "compilerTableWrites": 2652,
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -15678,196 +15678,196 @@
           "returnCycle": 25542325
         },
         {
-          "cycle": 25610554,
+          "cycle": 25618474,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25611237
+          "returnCycle": 25619157
         },
         {
-          "cycle": 25611271,
+          "cycle": 25619191,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 25855832
+          "returnCycle": 25863752
         },
         {
-          "cycle": 25942426,
+          "cycle": 25950743,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25943109
+          "returnCycle": 25951426
         },
         {
-          "cycle": 25943143,
+          "cycle": 25951460,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26170612
+          "returnCycle": 26178929
         },
         {
-          "cycle": 26260897,
+          "cycle": 26265157,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26261580
+          "returnCycle": 26265840
         },
         {
-          "cycle": 26261614,
+          "cycle": 26265874,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26489083
+          "returnCycle": 26493343
         },
         {
-          "cycle": 26579734,
+          "cycle": 26580731,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26580417
+          "returnCycle": 26581414
         },
         {
-          "cycle": 26580451,
+          "cycle": 26581448,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26807920
+          "returnCycle": 26808917
         },
         {
-          "cycle": 26895643,
+          "cycle": 26896243,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26896326
+          "returnCycle": 26896926
         },
         {
-          "cycle": 26896360,
+          "cycle": 26896960,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27137150
+          "returnCycle": 27137750
         },
         {
-          "cycle": 27250334,
+          "cycle": 27224842,
           "function": 26,
           "de": 18372,
           "sp": 19858,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 27251017
+          "returnCycle": 27225525
         },
         {
-          "cycle": 27251051,
+          "cycle": 27225559,
           "function": 21,
           "de": 18172,
           "sp": 19858,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27478572
+          "returnCycle": 27453080
         },
         {
-          "cycle": 27533793,
+          "cycle": 27564435,
+          "function": 26,
+          "de": 18372,
+          "sp": 19886,
+          "returnAddress": 3766,
+          "returnA": 0,
+          "returnCycle": 27565118
+        },
+        {
+          "cycle": 27565152,
+          "function": 21,
+          "de": 18172,
+          "sp": 19886,
+          "returnAddress": 3774,
+          "returnA": 0,
+          "returnCycle": 27792673
+        },
+        {
+          "cycle": 27796202,
           "function": 16,
           "de": 18100,
           "sp": 19900,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 27534821
+          "returnCycle": 27797230
         },
         {
-          "cycle": 27535135,
-          "function": 26,
-          "de": 18372,
-          "sp": 19902,
-          "returnAddress": 3766,
-          "returnA": 0,
-          "returnCycle": 27535818
-        },
-        {
-          "cycle": 27535852,
-          "function": 21,
-          "de": 18172,
-          "sp": 19902,
-          "returnAddress": 3774,
-          "returnA": 0,
-          "returnCycle": 27763373
-        },
-        {
-          "cycle": 27766805,
+          "cycle": 27797554,
           "function": 16,
           "de": 18172,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 2,
-          "returnCycle": 28057205
+          "returnCycle": 28087954
         },
         {
-          "cycle": 28057914,
+          "cycle": 28088663,
           "function": 23,
           "de": 18208,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 28348004
+          "returnCycle": 28378753
         },
         {
-          "cycle": 28348113,
+          "cycle": 28378862,
           "function": 9,
           "de": 16185,
           "sp": 19904,
           "returnAddress": 4066,
           "returnA": 0,
-          "returnCycle": 28516929
+          "returnCycle": 28547678
         },
         {
-          "cycle": 28519701,
+          "cycle": 28550450,
           "function": 15,
           "de": 92,
           "sp": 19894,
           "returnAddress": 3652,
           "returnA": 255,
-          "returnCycle": 28573859
+          "returnCycle": 28604608
         },
         {
-          "cycle": 28573964,
+          "cycle": 28604713,
           "function": 26,
           "de": 128,
           "sp": 19902,
           "returnAddress": 4715,
           "returnA": 0,
-          "returnCycle": 28574647
+          "returnCycle": 28605396
         },
         {
-          "cycle": 28574681,
+          "cycle": 28605430,
           "function": 108,
           "de": 0,
           "sp": 19904,
           "returnAddress": 4721,
           "returnA": 0,
-          "returnCycle": 28574890
+          "returnCycle": 28605639
         }
       ],
-      "compilerCycles": 21551747,
+      "compilerCycles": 21582496,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -15875,7 +15875,7 @@
         "transferDelta": 114,
         "controlDelta": null,
         "applicationEnd": 373,
-        "entry": 3135
+        "entry": 3181
       },
       "controlSelected": false,
       "transferSelected": true,
@@ -15893,8 +15893,8 @@
           "division": 2228,
           "loader": 2296,
           "unary": 0,
-          "work": 3101,
-          "binary": 3026,
+          "work": 3147,
+          "binary": 3072,
           "core": 2330,
           "logWork": 0,
           "log": 0,
@@ -15909,10 +15909,10 @@
           "in": 0,
           "fn": 0,
           "mf": 0,
-          "arena": 3125,
-          "app": 3135,
-          "user": 3141,
-          "end": 3144
+          "arena": 3171,
+          "app": 3181,
+          "user": 3187,
+          "end": 3190
         },
         "selectedGroups": [
           "loader",
@@ -15922,7 +15922,7 @@
         "mathFlags": 5,
         "display": true,
         "slotCount": 2,
-        "moduleCodeAndConstantsBytes": 1721,
+        "moduleCodeAndConstantsBytes": 1767,
         "workspaceBytes": 162,
         "compilerPrivateGroupsOmitted": [
           "decimal parser",
@@ -15932,8 +15932,8 @@
         ],
         "persistedWorkZero": true
       },
-      "selectedRuntimeBytes": 2771,
-      "runtimeEnd": 3144,
+      "selectedRuntimeBytes": 2817,
+      "runtimeEnd": 3190,
       "runtimeAddresses": {
         "print": 375,
         "exit": 447,
@@ -15945,8 +15945,8 @@
         "controlNext": null,
         "controlApp": null
       },
-      "generatedSha256": "8d94e7c9c817784cdb755b47ad2072e3445fc862d36f9994d33e7a832e9a4769",
-      "logicalImageBytes": 2898,
+      "generatedSha256": "c045dc70ac2fe12c7c4c55dfd7aaebde334cb0c65aadfa29e59e26e8c8a221d6",
+      "logicalImageBytes": 2944,
       "recordBytes": 2944,
       "compilerAbsent": true,
       "libraryAbsent": true,
@@ -15965,12 +15965,12 @@
         "expressionCallbackAbiChecks": 0,
         "expressionCallbackBdosClobbers": 0,
         "evaluationArena": {
-          "base": 3125,
+          "base": 3171,
           "slots": 2
         },
         "residentArithmeticChecks": 0,
         "residentArithmeticExecutions": [],
-        "controlPeakEnd": 3154,
+        "controlPeakEnd": 3200,
         "controlArenaWrites": 0,
         "sourceContexts": [
           {
@@ -15991,18 +15991,18 @@
         "abiChecks": 3,
         "byteCallbackAbiChecks": 0,
         "byteCallbackBdosClobbers": 0,
-        "normalizationPeakEnd": 3154,
+        "normalizationPeakEnd": 3200,
         "normalizationArenaWrites": 0,
-        "compilerTablePeakEnd": 3154,
+        "compilerTablePeakEnd": 3200,
         "compilerTableWrites": 0,
-        "loadedImageSha256": "8d94e7c9c817784cdb755b47ad2072e3445fc862d36f9994d33e7a832e9a4769",
-        "evaluationTop": 3125,
+        "loadedImageSha256": "c045dc70ac2fe12c7c4c55dfd7aaebde334cb0c65aadfa29e59e26e8c8a221d6",
+        "evaluationTop": 3171,
         "liveEvaluationSlots": 0,
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false
       },
       "executionCycles": 2146719,
-      "executedSha256": "8d94e7c9c817784cdb755b47ad2072e3445fc862d36f9994d33e7a832e9a4769"
+      "executedSha256": "c045dc70ac2fe12c7c4c55dfd7aaebde334cb0c65aadfa29e59e26e8c8a221d6"
     },
     {
       "id": "corpus:TAC-negative",
@@ -16047,7 +16047,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -16402,13 +16402,13 @@
         "programOutput": "COM written\r\n",
         "faultInjected": false,
         "abiChecks": 0,
-        "byteCallbackAbiChecks": 2965,
+        "byteCallbackAbiChecks": 3011,
         "byteCallbackBdosClobbers": 0,
         "normalizationPeakEnd": 19906,
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
-        "compilerTableWrites": 2622,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "compilerTableWrites": 2652,
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -17240,196 +17240,196 @@
           "returnCycle": 25535865
         },
         {
-          "cycle": 25604094,
+          "cycle": 25612014,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25604777
+          "returnCycle": 25612697
         },
         {
-          "cycle": 25604811,
+          "cycle": 25612731,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 25849372
+          "returnCycle": 25857292
         },
         {
-          "cycle": 25935966,
+          "cycle": 25944283,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25936649
+          "returnCycle": 25944966
         },
         {
-          "cycle": 25936683,
+          "cycle": 25945000,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26164152
+          "returnCycle": 26172469
         },
         {
-          "cycle": 26254437,
+          "cycle": 26258697,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26255120
+          "returnCycle": 26259380
         },
         {
-          "cycle": 26255154,
+          "cycle": 26259414,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26482623
+          "returnCycle": 26486883
         },
         {
-          "cycle": 26573274,
+          "cycle": 26574271,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26573957
+          "returnCycle": 26574954
         },
         {
-          "cycle": 26573991,
+          "cycle": 26574988,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26801460
+          "returnCycle": 26802457
         },
         {
-          "cycle": 26889183,
+          "cycle": 26889783,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26889866
+          "returnCycle": 26890466
         },
         {
-          "cycle": 26889900,
+          "cycle": 26890500,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27130690
+          "returnCycle": 27131290
         },
         {
-          "cycle": 27243874,
+          "cycle": 27218382,
           "function": 26,
           "de": 18372,
           "sp": 19858,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 27244557
+          "returnCycle": 27219065
         },
         {
-          "cycle": 27244591,
+          "cycle": 27219099,
           "function": 21,
           "de": 18172,
           "sp": 19858,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27472112
+          "returnCycle": 27446620
         },
         {
-          "cycle": 27527333,
+          "cycle": 27557975,
+          "function": 26,
+          "de": 18372,
+          "sp": 19886,
+          "returnAddress": 3766,
+          "returnA": 0,
+          "returnCycle": 27558658
+        },
+        {
+          "cycle": 27558692,
+          "function": 21,
+          "de": 18172,
+          "sp": 19886,
+          "returnAddress": 3774,
+          "returnA": 0,
+          "returnCycle": 27786213
+        },
+        {
+          "cycle": 27789742,
           "function": 16,
           "de": 18100,
           "sp": 19900,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 27528361
+          "returnCycle": 27790770
         },
         {
-          "cycle": 27528675,
-          "function": 26,
-          "de": 18372,
-          "sp": 19902,
-          "returnAddress": 3766,
-          "returnA": 0,
-          "returnCycle": 27529358
-        },
-        {
-          "cycle": 27529392,
-          "function": 21,
-          "de": 18172,
-          "sp": 19902,
-          "returnAddress": 3774,
-          "returnA": 0,
-          "returnCycle": 27756913
-        },
-        {
-          "cycle": 27760345,
+          "cycle": 27791094,
           "function": 16,
           "de": 18172,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 2,
-          "returnCycle": 28050745
+          "returnCycle": 28081494
         },
         {
-          "cycle": 28051454,
+          "cycle": 28082203,
           "function": 23,
           "de": 18208,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 28341544
+          "returnCycle": 28372293
         },
         {
-          "cycle": 28341653,
+          "cycle": 28372402,
           "function": 9,
           "de": 16185,
           "sp": 19904,
           "returnAddress": 4066,
           "returnA": 0,
-          "returnCycle": 28510469
+          "returnCycle": 28541218
         },
         {
-          "cycle": 28513241,
+          "cycle": 28543990,
           "function": 15,
           "de": 92,
           "sp": 19894,
           "returnAddress": 3652,
           "returnA": 255,
-          "returnCycle": 28567399
+          "returnCycle": 28598148
         },
         {
-          "cycle": 28567504,
+          "cycle": 28598253,
           "function": 26,
           "de": 128,
           "sp": 19902,
           "returnAddress": 4715,
           "returnA": 0,
-          "returnCycle": 28568187
+          "returnCycle": 28598936
         },
         {
-          "cycle": 28568221,
+          "cycle": 28598970,
           "function": 108,
           "de": 0,
           "sp": 19904,
           "returnAddress": 4721,
           "returnA": 0,
-          "returnCycle": 28568430
+          "returnCycle": 28599179
         }
       ],
-      "compilerCycles": 21545287,
+      "compilerCycles": 21576036,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -17437,7 +17437,7 @@
         "transferDelta": 114,
         "controlDelta": null,
         "applicationEnd": 373,
-        "entry": 3135
+        "entry": 3181
       },
       "controlSelected": false,
       "transferSelected": true,
@@ -17455,8 +17455,8 @@
           "division": 2228,
           "loader": 2296,
           "unary": 0,
-          "work": 3101,
-          "binary": 3026,
+          "work": 3147,
+          "binary": 3072,
           "core": 2330,
           "logWork": 0,
           "log": 0,
@@ -17471,10 +17471,10 @@
           "in": 0,
           "fn": 0,
           "mf": 0,
-          "arena": 3125,
-          "app": 3135,
-          "user": 3141,
-          "end": 3144
+          "arena": 3171,
+          "app": 3181,
+          "user": 3187,
+          "end": 3190
         },
         "selectedGroups": [
           "loader",
@@ -17484,7 +17484,7 @@
         "mathFlags": 5,
         "display": true,
         "slotCount": 2,
-        "moduleCodeAndConstantsBytes": 1721,
+        "moduleCodeAndConstantsBytes": 1767,
         "workspaceBytes": 162,
         "compilerPrivateGroupsOmitted": [
           "decimal parser",
@@ -17494,8 +17494,8 @@
         ],
         "persistedWorkZero": true
       },
-      "selectedRuntimeBytes": 2771,
-      "runtimeEnd": 3144,
+      "selectedRuntimeBytes": 2817,
+      "runtimeEnd": 3190,
       "runtimeAddresses": {
         "print": 375,
         "exit": 447,
@@ -17507,8 +17507,8 @@
         "controlNext": null,
         "controlApp": null
       },
-      "generatedSha256": "0139cf30e35e3b0967f1318094b410a60dfcf9fc9dbcdccb669afbe9e0c2ebbb",
-      "logicalImageBytes": 2898,
+      "generatedSha256": "a2f8683e52f1df48fd6a7e39d37bb8d878d76de40043a64ea4f686d2df346d1a",
+      "logicalImageBytes": 2944,
       "recordBytes": 2944,
       "compilerAbsent": true,
       "libraryAbsent": true,
@@ -17527,12 +17527,12 @@
         "expressionCallbackAbiChecks": 0,
         "expressionCallbackBdosClobbers": 0,
         "evaluationArena": {
-          "base": 3125,
+          "base": 3171,
           "slots": 2
         },
         "residentArithmeticChecks": 0,
         "residentArithmeticExecutions": [],
-        "controlPeakEnd": 3154,
+        "controlPeakEnd": 3200,
         "controlArenaWrites": 0,
         "sourceContexts": [
           {
@@ -17553,18 +17553,18 @@
         "abiChecks": 3,
         "byteCallbackAbiChecks": 0,
         "byteCallbackBdosClobbers": 0,
-        "normalizationPeakEnd": 3154,
+        "normalizationPeakEnd": 3200,
         "normalizationArenaWrites": 0,
-        "compilerTablePeakEnd": 3154,
+        "compilerTablePeakEnd": 3200,
         "compilerTableWrites": 0,
-        "loadedImageSha256": "0139cf30e35e3b0967f1318094b410a60dfcf9fc9dbcdccb669afbe9e0c2ebbb",
-        "evaluationTop": 3125,
+        "loadedImageSha256": "a2f8683e52f1df48fd6a7e39d37bb8d878d76de40043a64ea4f686d2df346d1a",
+        "evaluationTop": 3171,
         "liveEvaluationSlots": 0,
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false
       },
       "executionCycles": 1951532,
-      "executedSha256": "0139cf30e35e3b0967f1318094b410a60dfcf9fc9dbcdccb669afbe9e0c2ebbb"
+      "executedSha256": "a2f8683e52f1df48fd6a7e39d37bb8d878d76de40043a64ea4f686d2df346d1a"
     },
     {
       "id": "corpus:TAD-positive",
@@ -17603,13 +17603,13 @@
         "programOutput": "COM written\r\n",
         "faultInjected": false,
         "abiChecks": 0,
-        "byteCallbackAbiChecks": 2965,
+        "byteCallbackAbiChecks": 3011,
         "byteCallbackBdosClobbers": 0,
         "normalizationPeakEnd": 19906,
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
-        "compilerTableWrites": 2622,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "compilerTableWrites": 2652,
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -18441,196 +18441,196 @@
           "returnCycle": 25542263
         },
         {
-          "cycle": 25610492,
+          "cycle": 25618412,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25611175
+          "returnCycle": 25619095
         },
         {
-          "cycle": 25611209,
+          "cycle": 25619129,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 25855770
+          "returnCycle": 25863690
         },
         {
-          "cycle": 25942364,
+          "cycle": 25950681,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25943047
+          "returnCycle": 25951364
         },
         {
-          "cycle": 25943081,
+          "cycle": 25951398,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26170550
+          "returnCycle": 26178867
         },
         {
-          "cycle": 26260835,
+          "cycle": 26265095,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26261518
+          "returnCycle": 26265778
         },
         {
-          "cycle": 26261552,
+          "cycle": 26265812,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26489021
+          "returnCycle": 26493281
         },
         {
-          "cycle": 26579672,
+          "cycle": 26580669,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26580355
+          "returnCycle": 26581352
         },
         {
-          "cycle": 26580389,
+          "cycle": 26581386,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26807858
+          "returnCycle": 26808855
         },
         {
-          "cycle": 26895581,
+          "cycle": 26896181,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26896264
+          "returnCycle": 26896864
         },
         {
-          "cycle": 26896298,
+          "cycle": 26896898,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27137088
+          "returnCycle": 27137688
         },
         {
-          "cycle": 27250272,
+          "cycle": 27224780,
           "function": 26,
           "de": 18372,
           "sp": 19858,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 27250955
+          "returnCycle": 27225463
         },
         {
-          "cycle": 27250989,
+          "cycle": 27225497,
           "function": 21,
           "de": 18172,
           "sp": 19858,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27478510
+          "returnCycle": 27453018
         },
         {
-          "cycle": 27533731,
+          "cycle": 27564373,
+          "function": 26,
+          "de": 18372,
+          "sp": 19886,
+          "returnAddress": 3766,
+          "returnA": 0,
+          "returnCycle": 27565056
+        },
+        {
+          "cycle": 27565090,
+          "function": 21,
+          "de": 18172,
+          "sp": 19886,
+          "returnAddress": 3774,
+          "returnA": 0,
+          "returnCycle": 27792611
+        },
+        {
+          "cycle": 27796140,
           "function": 16,
           "de": 18100,
           "sp": 19900,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 27534759
+          "returnCycle": 27797168
         },
         {
-          "cycle": 27535073,
-          "function": 26,
-          "de": 18372,
-          "sp": 19902,
-          "returnAddress": 3766,
-          "returnA": 0,
-          "returnCycle": 27535756
-        },
-        {
-          "cycle": 27535790,
-          "function": 21,
-          "de": 18172,
-          "sp": 19902,
-          "returnAddress": 3774,
-          "returnA": 0,
-          "returnCycle": 27763311
-        },
-        {
-          "cycle": 27766743,
+          "cycle": 27797492,
           "function": 16,
           "de": 18172,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 2,
-          "returnCycle": 28057143
+          "returnCycle": 28087892
         },
         {
-          "cycle": 28057852,
+          "cycle": 28088601,
           "function": 23,
           "de": 18208,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 28347942
+          "returnCycle": 28378691
         },
         {
-          "cycle": 28348051,
+          "cycle": 28378800,
           "function": 9,
           "de": 16185,
           "sp": 19904,
           "returnAddress": 4066,
           "returnA": 0,
-          "returnCycle": 28516867
+          "returnCycle": 28547616
         },
         {
-          "cycle": 28519639,
+          "cycle": 28550388,
           "function": 15,
           "de": 92,
           "sp": 19894,
           "returnAddress": 3652,
           "returnA": 255,
-          "returnCycle": 28573797
+          "returnCycle": 28604546
         },
         {
-          "cycle": 28573902,
+          "cycle": 28604651,
           "function": 26,
           "de": 128,
           "sp": 19902,
           "returnAddress": 4715,
           "returnA": 0,
-          "returnCycle": 28574585
+          "returnCycle": 28605334
         },
         {
-          "cycle": 28574619,
+          "cycle": 28605368,
           "function": 108,
           "de": 0,
           "sp": 19904,
           "returnAddress": 4721,
           "returnA": 0,
-          "returnCycle": 28574828
+          "returnCycle": 28605577
         }
       ],
-      "compilerCycles": 21551685,
+      "compilerCycles": 21582434,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -18638,7 +18638,7 @@
         "transferDelta": 114,
         "controlDelta": null,
         "applicationEnd": 373,
-        "entry": 3135
+        "entry": 3181
       },
       "controlSelected": false,
       "transferSelected": true,
@@ -18656,8 +18656,8 @@
           "division": 2228,
           "loader": 2296,
           "unary": 0,
-          "work": 3101,
-          "binary": 3026,
+          "work": 3147,
+          "binary": 3072,
           "core": 2330,
           "logWork": 0,
           "log": 0,
@@ -18672,10 +18672,10 @@
           "in": 0,
           "fn": 0,
           "mf": 0,
-          "arena": 3125,
-          "app": 3135,
-          "user": 3141,
-          "end": 3144
+          "arena": 3171,
+          "app": 3181,
+          "user": 3187,
+          "end": 3190
         },
         "selectedGroups": [
           "loader",
@@ -18685,7 +18685,7 @@
         "mathFlags": 5,
         "display": true,
         "slotCount": 2,
-        "moduleCodeAndConstantsBytes": 1721,
+        "moduleCodeAndConstantsBytes": 1767,
         "workspaceBytes": 162,
         "compilerPrivateGroupsOmitted": [
           "decimal parser",
@@ -18695,8 +18695,8 @@
         ],
         "persistedWorkZero": true
       },
-      "selectedRuntimeBytes": 2771,
-      "runtimeEnd": 3144,
+      "selectedRuntimeBytes": 2817,
+      "runtimeEnd": 3190,
       "runtimeAddresses": {
         "print": 375,
         "exit": 447,
@@ -18708,8 +18708,8 @@
         "controlNext": null,
         "controlApp": null
       },
-      "generatedSha256": "6f475a269340e07b13d7ecf4cbf839fed6cfcd50c33cb9ccaa3b21421b7f308d",
-      "logicalImageBytes": 2898,
+      "generatedSha256": "9f1a1c24c8f7e006fd70e18bb1dc5fada3452ceebf2e9d6569498d0c539a4a43",
+      "logicalImageBytes": 2944,
       "recordBytes": 2944,
       "compilerAbsent": true,
       "libraryAbsent": true,
@@ -18728,12 +18728,12 @@
         "expressionCallbackAbiChecks": 0,
         "expressionCallbackBdosClobbers": 0,
         "evaluationArena": {
-          "base": 3125,
+          "base": 3171,
           "slots": 2
         },
         "residentArithmeticChecks": 0,
         "residentArithmeticExecutions": [],
-        "controlPeakEnd": 3154,
+        "controlPeakEnd": 3200,
         "controlArenaWrites": 0,
         "sourceContexts": [
           {
@@ -18754,18 +18754,18 @@
         "abiChecks": 3,
         "byteCallbackAbiChecks": 0,
         "byteCallbackBdosClobbers": 0,
-        "normalizationPeakEnd": 3154,
+        "normalizationPeakEnd": 3200,
         "normalizationArenaWrites": 0,
-        "compilerTablePeakEnd": 3154,
+        "compilerTablePeakEnd": 3200,
         "compilerTableWrites": 0,
-        "loadedImageSha256": "6f475a269340e07b13d7ecf4cbf839fed6cfcd50c33cb9ccaa3b21421b7f308d",
-        "evaluationTop": 3125,
+        "loadedImageSha256": "9f1a1c24c8f7e006fd70e18bb1dc5fada3452ceebf2e9d6569498d0c539a4a43",
+        "evaluationTop": 3171,
         "liveEvaluationSlots": 0,
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false
       },
       "executionCycles": 2150666,
-      "executedSha256": "6f475a269340e07b13d7ecf4cbf839fed6cfcd50c33cb9ccaa3b21421b7f308d"
+      "executedSha256": "9f1a1c24c8f7e006fd70e18bb1dc5fada3452ceebf2e9d6569498d0c539a4a43"
     },
     {
       "id": "corpus:TAD-negative",
@@ -18810,7 +18810,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -19165,13 +19165,13 @@
         "programOutput": "COM written\r\n",
         "faultInjected": false,
         "abiChecks": 0,
-        "byteCallbackAbiChecks": 2965,
+        "byteCallbackAbiChecks": 3011,
         "byteCallbackBdosClobbers": 0,
         "normalizationPeakEnd": 19906,
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
-        "compilerTableWrites": 2622,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "compilerTableWrites": 2652,
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -20003,196 +20003,196 @@
           "returnCycle": 25539351
         },
         {
-          "cycle": 25607580,
+          "cycle": 25615500,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25608263
+          "returnCycle": 25616183
         },
         {
-          "cycle": 25608297,
+          "cycle": 25616217,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 25852858
+          "returnCycle": 25860778
         },
         {
-          "cycle": 25939452,
+          "cycle": 25947769,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 25940135
+          "returnCycle": 25948452
         },
         {
-          "cycle": 25940169,
+          "cycle": 25948486,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26167638
+          "returnCycle": 26175955
         },
         {
-          "cycle": 26257923,
+          "cycle": 26262183,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26258606
+          "returnCycle": 26262866
         },
         {
-          "cycle": 26258640,
+          "cycle": 26262900,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26486109
+          "returnCycle": 26490369
         },
         {
-          "cycle": 26576760,
+          "cycle": 26577757,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26577443
+          "returnCycle": 26578440
         },
         {
-          "cycle": 26577477,
+          "cycle": 26578474,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 26804946
+          "returnCycle": 26805943
         },
         {
-          "cycle": 26892669,
+          "cycle": 26893269,
           "function": 26,
           "de": 18372,
           "sp": 19864,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 26893352
+          "returnCycle": 26893952
         },
         {
-          "cycle": 26893386,
+          "cycle": 26893986,
           "function": 21,
           "de": 18172,
           "sp": 19864,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27134176
+          "returnCycle": 27134776
         },
         {
-          "cycle": 27247360,
+          "cycle": 27221868,
           "function": 26,
           "de": 18372,
           "sp": 19858,
           "returnAddress": 3766,
           "returnA": 0,
-          "returnCycle": 27248043
+          "returnCycle": 27222551
         },
         {
-          "cycle": 27248077,
+          "cycle": 27222585,
           "function": 21,
           "de": 18172,
           "sp": 19858,
           "returnAddress": 3774,
           "returnA": 0,
-          "returnCycle": 27475598
+          "returnCycle": 27450106
         },
         {
-          "cycle": 27530819,
+          "cycle": 27561461,
+          "function": 26,
+          "de": 18372,
+          "sp": 19886,
+          "returnAddress": 3766,
+          "returnA": 0,
+          "returnCycle": 27562144
+        },
+        {
+          "cycle": 27562178,
+          "function": 21,
+          "de": 18172,
+          "sp": 19886,
+          "returnAddress": 3774,
+          "returnA": 0,
+          "returnCycle": 27789699
+        },
+        {
+          "cycle": 27793228,
           "function": 16,
           "de": 18100,
           "sp": 19900,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 27531847
+          "returnCycle": 27794256
         },
         {
-          "cycle": 27532161,
-          "function": 26,
-          "de": 18372,
-          "sp": 19902,
-          "returnAddress": 3766,
-          "returnA": 0,
-          "returnCycle": 27532844
-        },
-        {
-          "cycle": 27532878,
-          "function": 21,
-          "de": 18172,
-          "sp": 19902,
-          "returnAddress": 3774,
-          "returnA": 0,
-          "returnCycle": 27760399
-        },
-        {
-          "cycle": 27763831,
+          "cycle": 27794580,
           "function": 16,
           "de": 18172,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 2,
-          "returnCycle": 28054231
+          "returnCycle": 28084980
         },
         {
-          "cycle": 28054940,
+          "cycle": 28085689,
           "function": 23,
           "de": 18208,
           "sp": 19902,
           "returnAddress": 3652,
           "returnA": 0,
-          "returnCycle": 28345030
+          "returnCycle": 28375779
         },
         {
-          "cycle": 28345139,
+          "cycle": 28375888,
           "function": 9,
           "de": 16185,
           "sp": 19904,
           "returnAddress": 4066,
           "returnA": 0,
-          "returnCycle": 28513955
+          "returnCycle": 28544704
         },
         {
-          "cycle": 28516727,
+          "cycle": 28547476,
           "function": 15,
           "de": 92,
           "sp": 19894,
           "returnAddress": 3652,
           "returnA": 255,
-          "returnCycle": 28570885
+          "returnCycle": 28601634
         },
         {
-          "cycle": 28570990,
+          "cycle": 28601739,
           "function": 26,
           "de": 128,
           "sp": 19902,
           "returnAddress": 4715,
           "returnA": 0,
-          "returnCycle": 28571673
+          "returnCycle": 28602422
         },
         {
-          "cycle": 28571707,
+          "cycle": 28602456,
           "function": 108,
           "de": 0,
           "sp": 19904,
           "returnAddress": 4721,
           "returnA": 0,
-          "returnCycle": 28571916
+          "returnCycle": 28602665
         }
       ],
-      "compilerCycles": 21548773,
+      "compilerCycles": 21579522,
       "compilerCycleAllowance": 400000000,
       "compilerStdout": "BAZA HELLO\r\r\nCOM written\r\n\r\nA>",
       "layout": {
@@ -20200,7 +20200,7 @@
         "transferDelta": 114,
         "controlDelta": null,
         "applicationEnd": 373,
-        "entry": 3135
+        "entry": 3181
       },
       "controlSelected": false,
       "transferSelected": true,
@@ -20218,8 +20218,8 @@
           "division": 2228,
           "loader": 2296,
           "unary": 0,
-          "work": 3101,
-          "binary": 3026,
+          "work": 3147,
+          "binary": 3072,
           "core": 2330,
           "logWork": 0,
           "log": 0,
@@ -20234,10 +20234,10 @@
           "in": 0,
           "fn": 0,
           "mf": 0,
-          "arena": 3125,
-          "app": 3135,
-          "user": 3141,
-          "end": 3144
+          "arena": 3171,
+          "app": 3181,
+          "user": 3187,
+          "end": 3190
         },
         "selectedGroups": [
           "loader",
@@ -20247,7 +20247,7 @@
         "mathFlags": 5,
         "display": true,
         "slotCount": 2,
-        "moduleCodeAndConstantsBytes": 1721,
+        "moduleCodeAndConstantsBytes": 1767,
         "workspaceBytes": 162,
         "compilerPrivateGroupsOmitted": [
           "decimal parser",
@@ -20257,8 +20257,8 @@
         ],
         "persistedWorkZero": true
       },
-      "selectedRuntimeBytes": 2771,
-      "runtimeEnd": 3144,
+      "selectedRuntimeBytes": 2817,
+      "runtimeEnd": 3190,
       "runtimeAddresses": {
         "print": 375,
         "exit": 447,
@@ -20270,8 +20270,8 @@
         "controlNext": null,
         "controlApp": null
       },
-      "generatedSha256": "aeea42054bd24cf8708653df9def135db792f7325b84f47e1d3f223239ce664a",
-      "logicalImageBytes": 2898,
+      "generatedSha256": "ac0e3536561cebb1e1094516f5d8b7ba6631109cd98d439574f30707211ac33a",
+      "logicalImageBytes": 2944,
       "recordBytes": 2944,
       "compilerAbsent": true,
       "libraryAbsent": true,
@@ -20290,12 +20290,12 @@
         "expressionCallbackAbiChecks": 0,
         "expressionCallbackBdosClobbers": 0,
         "evaluationArena": {
-          "base": 3125,
+          "base": 3171,
           "slots": 2
         },
         "residentArithmeticChecks": 0,
         "residentArithmeticExecutions": [],
-        "controlPeakEnd": 3154,
+        "controlPeakEnd": 3200,
         "controlArenaWrites": 0,
         "sourceContexts": [
           {
@@ -20316,18 +20316,18 @@
         "abiChecks": 3,
         "byteCallbackAbiChecks": 0,
         "byteCallbackBdosClobbers": 0,
-        "normalizationPeakEnd": 3154,
+        "normalizationPeakEnd": 3200,
         "normalizationArenaWrites": 0,
-        "compilerTablePeakEnd": 3154,
+        "compilerTablePeakEnd": 3200,
         "compilerTableWrites": 0,
-        "loadedImageSha256": "aeea42054bd24cf8708653df9def135db792f7325b84f47e1d3f223239ce664a",
-        "evaluationTop": 3135,
+        "loadedImageSha256": "ac0e3536561cebb1e1094516f5d8b7ba6631109cd98d439574f30707211ac33a",
+        "evaluationTop": 3181,
         "liveEvaluationSlots": 2,
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false
       },
       "executionCycles": 2218968,
-      "executedSha256": "aeea42054bd24cf8708653df9def135db792f7325b84f47e1d3f223239ce664a"
+      "executedSha256": "ac0e3536561cebb1e1094516f5d8b7ba6631109cd98d439574f30707211ac33a"
     },
     {
       "id": "corpus:TAE-negative",
@@ -20372,7 +20372,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -20733,7 +20733,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -21094,7 +21094,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -21455,7 +21455,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -21816,7 +21816,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -22177,7 +22177,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -22538,7 +22538,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1863,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -23522,7 +23522,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -23883,7 +23883,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1863,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -24867,7 +24867,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1988,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -25591,22 +25591,22 @@
           "returnCycle": 25051905
         },
         {
-          "cycle": 25063086,
+          "cycle": 25055166,
           "function": 26,
           "de": 18244,
           "sp": 19886,
           "returnAddress": 4347,
           "returnA": 0,
-          "returnCycle": 25063769
+          "returnCycle": 25055849
         },
         {
-          "cycle": 25063803,
+          "cycle": 25055883,
           "function": 33,
           "de": 18064,
           "sp": 19886,
           "returnAddress": 4355,
           "returnA": 0,
-          "returnCycle": 25073136
+          "returnCycle": 25065216
         },
         {
           "cycle": 25096554,
@@ -25907,7 +25907,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -26268,7 +26268,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1920,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -26974,22 +26974,22 @@
           "returnCycle": 24714833
         },
         {
-          "cycle": 24726014,
+          "cycle": 24718094,
           "function": 26,
           "de": 18244,
           "sp": 19886,
           "returnAddress": 4347,
           "returnA": 0,
-          "returnCycle": 24726697
+          "returnCycle": 24718777
         },
         {
-          "cycle": 24726731,
+          "cycle": 24718811,
           "function": 33,
           "de": 18064,
           "sp": 19886,
           "returnAddress": 4355,
           "returnA": 0,
-          "returnCycle": 24736064
+          "returnCycle": 24728144
         },
         {
           "cycle": 24807722,
@@ -27271,7 +27271,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1863,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -28255,7 +28255,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -28616,7 +28616,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 1863,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -29600,7 +29600,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 855,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -30192,7 +30192,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 4,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
@@ -30553,7 +30553,7 @@
         "normalizationArenaWrites": 0,
         "compilerTablePeakEnd": 47524,
         "compilerTableWrites": 855,
-        "loadedImageSha256": "187469c46deacba72e7c59d12f3e498ead86cb6ab934b4a7fc93593eb96db3ca",
+        "loadedImageSha256": "e5c29dbcc575a5adf346675c9b293da2a2ab919b6388da6b28e0e20fff573111",
         "byteCallbackAbandoned": false,
         "expressionCallbackAbandoned": false,
         "symbolBounds": {
