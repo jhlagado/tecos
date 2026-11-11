@@ -22,12 +22,22 @@ export function keywordTable(source,extensions=extensionSource()){
   let text='; Approved token spellings: the V2 core\n; and the Level II additions.\n; Generated data, not host tokenization.\n; PI is excluded from ASCII source.\n\n';
   const hash=createHash('sha256').update(source).update(extensions).digest('hex');
   text+='; Vocabulary SHA256:\n; '+hash.slice(0,32)+'\n; '+hash.slice(32)+'\n\nKEYWORDS:\n';
-  // Spellings only, in token order. The last byte of each has bit 7 set;
-  // KWORD counts tokens from 80h and skips the parser's internal D0h.
-  let expect=0x80;
+  // One list for each first letter, and one for spellings that start with
+  // anything else, so KWORD searches only the spellings that could match.
+  // Each entry is its token, then the spelling with bit 7 set on its last
+  // byte, and a zero ends a list. A letter's list leaves the letter out. Within a list the entries keep token order,
+  // which decides between overlapping spellings as it did in a single list.
+  let expect=0x80;const lists=new Map();
   for(const [token,word]of entries){assert.match(word,/^[A-Z0-9$#(+*/^><=\-]+$/);assert.ok(word.length>=1&&word.length<=9);if(internal.has(expect))expect++;assert.equal(token,expect,'tokens run in order');expect++;
-   const last='$'+(word.charCodeAt(word.length-1)|128).toString(16).toUpperCase(),head=word.slice(0,-1);
-   text+=`  DB ${head?'"'+head+'",':''}${last}\n`;}
-  return text+'  DB 0\n';
+   const key=/^[A-Z]/.test(word)?word[0]:'';if(!lists.has(key))lists.set(key,[]);
+   const rest=key?word.slice(1):word;assert.ok(rest.length>=1,'a letter alone is no keyword');
+   const last='$'+(rest.charCodeAt(rest.length-1)|128).toString(16).toUpperCase(),head=rest.slice(0,-1);
+   lists.get(key).push(`  DB $${token.toString(16).toUpperCase()},${head?'"'+head+'",':''}${last}\n`);}
+  const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  text+='; The list for each first letter, A to\n; Z. KWNOLIST is the empty list.\n\n';
+  for(const c of letters)text+=`  DW ${lists.has(c)?'KWL_'+c:'KWNOLIST'}\n`;
+  text+='\n; Spellings that start with no letter.\n\nKWOTHER:\n'+(lists.get('')||[]).join('')+'KWNOLIST:\n  DB 0\n';
+  for(const c of letters)if(lists.has(c))text+=`\nKWL_${c}:\n`+lists.get(c).join('')+'  DB 0\n';
+  return text;
 }
-if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const input=readFileSync(new URL('../test/token-spellings.json',import.meta.url),'utf8'),table=keywordTable(input);writeFileSync(new URL('../src/generated/keywords.inc',import.meta.url),table);console.log(JSON.stringify({keywords:table.split('\n').filter(l=>l.startsWith('  DB ')).length-1,sourcePIExcluded:true}));}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){const input=readFileSync(new URL('../test/token-spellings.json',import.meta.url),'utf8'),table=keywordTable(input);writeFileSync(new URL('../src/generated/keywords.inc',import.meta.url),table);console.log(JSON.stringify({keywords:table.split('\n').filter(l=>/^  DB \$[0-9A-F]{2},/.test(l)).length,sourcePIExcluded:true}));}

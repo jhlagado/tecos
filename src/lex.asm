@@ -146,38 +146,51 @@ LXEND:
   pop hl         ; the start
   ret
 
+; KEYWORDS is 26 words, the address of
+; the list of spellings for each first
+; letter, and KWOTHER is the list for
+; those that start with anything else.
+; A list's entry is a token, then its
+; spelling with bit 7 set on the last
+; byte, and a zero ends the list. A
+; letter's list leaves the letter out.
+; Entries are in token order, so the
+; first that matches is the one a
+; single list would give.
+
 ; Match a keyword at HL, folding the
-; source's case. KEYWORDS holds the
-; spellings in token order, the last
-; byte of each with bit 7 set, and ends
-; with a zero. Tokens count from 80h,
-; but D0h is skipped, since the parser
-; uses it for negation. On a match,
-; return carry clear and the token in A
-; and KTOKEN, with HL past the spelling.
+; source's case. On a match, return
+; carry clear and the token in A and
+; KTOKEN, with HL past the spelling.
 ; Otherwise return carry set with HL
-; unchanged. A line's zero matches no
-; spelling byte. BC and DE change.
+; unchanged. BC and DE change.
 
 KWORD:
   push hl        ; to restore on a miss
   ld a,(hl)
   call UPPER
-  ld c,a         ; first byte, folded
-  ld de,KEYWORDS
-  ld b,$80       ; the first token
-
-; Most spellings fail at their first
-; byte, so that is tested before the
-; full comparison is set up.
+  ld de,KWOTHER  ; not a letter
+  sub 'A'
+  cp 26          ; a letter?
+  jr nc,KWNEXT
+  add a,a        ; two bytes a list
+  ld e,a
+  ld d,0
+  ld hl,KEYWORDS
+  add hl,de
+  ld e,(hl)      ; DE = its list
+  inc hl
+  ld d,(hl)
+  pop hl         ; the source again
+  push hl
+  inc hl         ; past the letter
 
 KWNEXT:
   ld a,(de)
-  or a           ; the table's end
+  or a           ; the list's end?
   jr z,KWNONE
-  and $7F        ; less the end mark
-  cp c           ; the first byte?
-  jr nz,KWSKIP
+  ld b,a         ; this entry's token
+  inc de         ; its spelling
   push hl        ; this try's start
 
 KWCHAR:
@@ -202,21 +215,13 @@ KWCHAR:
 
 KWFAIL:
   pop hl         ; try the same source
-  ld a,(hl)
-  call UPPER
-  ld c,a         ; its first byte again
 
 KWSKIP:
   ld a,(de)      ; skip the rest of
   inc de         ; this spelling
   rla            ; its last byte?
   jr nc,KWSKIP
-  inc b          ; with the next token
-  ld a,b
-  cp $D0         ; the negation byte?
-  jr nz,KWNEXT
-  inc b          ; is no keyword
-  jr KWNEXT
+  jr KWNEXT      ; the next entry
 
 KWNONE:
   pop hl         ; nothing consumed

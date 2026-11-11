@@ -8,95 +8,183 @@
 ; 2c6a65b73c6d6bff2adc6b0d228b9adc
 
 KEYWORDS:
-  DB "EN",$C4
-  DB "FO",$D2
-  DB "NEX",$D4
-  DB "DAT",$C1
-  DB "INPUT",$A3
-  DB "INPU",$D4
-  DB "DI",$CD
-  DB "REA",$C4
-  DB "LE",$D4
-  DB "GOT",$CF
-  DB "RU",$CE
-  DB "I",$C6
-  DB "RESTOR",$C5
-  DB "GOSU",$C2
-  DB "RETUR",$CE
-  DB "RE",$CD
-  DB "STO",$D0
-  DB "O",$CE
-  DB "WAI",$D4
-  DB "LOA",$C4
-  DB "SAV",$C5
-  DB "VERIF",$D9
-  DB "DE",$C6
-  DB "POK",$C5
-  DB "PRINT",$A3
-  DB "PRIN",$D4
-  DB "CON",$D4
-  DB "LIS",$D4
-  DB "CL",$D2
-  DB "CM",$C4
-  DB "SY",$D3
-  DB "OPE",$CE
-  DB "CLOS",$C5
-  DB "GE",$D4
-  DB "NE",$D7
-  DB "TAB",$A8
-  DB "T",$CF
-  DB "F",$CE
-  DB "SPC",$A8
-  DB "THE",$CE
-  DB "NO",$D4
-  DB "STE",$D0
-  DB $AB
-  DB $AD
-  DB $AA
-  DB $AF
-  DB $DE
-  DB "AN",$C4
-  DB "O",$D2
-  DB $BE
-  DB $BD
-  DB $BC
-  DB "SG",$CE
-  DB "IN",$D4
-  DB "AB",$D3
-  DB "US",$D2
-  DB "FR",$C5
-  DB "PO",$D3
-  DB "SQ",$D2
-  DB "RN",$C4
-  DB "LO",$C7
-  DB "EX",$D0
-  DB "CO",$D3
-  DB "SI",$CE
-  DB "TA",$CE
-  DB "AT",$CE
-  DB "PEE",$CB
-  DB "LE",$CE
-  DB "STR",$A4
-  DB "VA",$CC
-  DB "AS",$C3
-  DB "CHR",$A4
-  DB "LEFT",$A4
-  DB "RIGHT",$A4
-  DB "MID",$A4
-  DB "G",$CF
-  DB "ELS",$C5
-  DB "INKEY",$A4
-  DB "IN",$D0
-  DB "OU",$D4
-  DB "STRING",$A4
-  DB "CL",$D3
-  DB "ER",$D2
-  DB "ER",$CC
-  DB "RESUM",$C5
-  DB "RANDOMIZ",$C5
-  DB "RANDO",$CD
-  DB "CAL",$CC
-  DB "RE",$C7
-  DB "RO",$CD
-  DB "VARPT",$D2
+; The list for each first letter, A to
+; Z. KWNOLIST is the empty list.
+
+  DW KWL_A
+  DW KWNOLIST
+  DW KWL_C
+  DW KWL_D
+  DW KWL_E
+  DW KWL_F
+  DW KWL_G
+  DW KWNOLIST
+  DW KWL_I
+  DW KWNOLIST
+  DW KWNOLIST
+  DW KWL_L
+  DW KWL_M
+  DW KWL_N
+  DW KWL_O
+  DW KWL_P
+  DW KWNOLIST
+  DW KWL_R
+  DW KWL_S
+  DW KWL_T
+  DW KWL_U
+  DW KWL_V
+  DW KWL_W
+  DW KWNOLIST
+  DW KWNOLIST
+  DW KWNOLIST
+
+; Spellings that start with no letter.
+
+KWOTHER:
+  DB $AA,$AB
+  DB $AB,$AD
+  DB $AC,$AA
+  DB $AD,$AF
+  DB $AE,$DE
+  DB $B1,$BE
+  DB $B2,$BD
+  DB $B3,$BC
+KWNOLIST:
+  DB 0
+
+KWL_A:
+  DB $AF,"N",$C4
+  DB $B6,"B",$D3
+  DB $C1,"T",$CE
+  DB $C6,"S",$C3
+  DB 0
+
+KWL_C:
+  DB $9A,"ON",$D4
+  DB $9C,"L",$D2
+  DB $9D,"M",$C4
+  DB $A0,"LOS",$C5
+  DB $BE,"O",$D3
+  DB $C7,"HR",$A4
+  DB $D2,"L",$D3
+  DB $D8,"AL",$CC
+  DB 0
+
+KWL_D:
+  DB $83,"AT",$C1
+  DB $86,"I",$CD
+  DB $96,"E",$C6
+  DB 0
+
+KWL_E:
+  DB $80,"N",$C4
+  DB $BD,"X",$D0
+  DB $CC,"LS",$C5
+  DB $D3,"R",$D2
+  DB $D4,"R",$CC
+  DB 0
+
+KWL_F:
+  DB $81,"O",$D2
+  DB $A5,$CE
+  DB $B8,"R",$C5
+  DB 0
+
+KWL_G:
+  DB $89,"OT",$CF
+  DB $8D,"OSU",$C2
+  DB $A1,"E",$D4
+  DB $CB,$CF
+  DB 0
+
+KWL_I:
+  DB $84,"NPUT",$A3
+  DB $85,"NPU",$D4
+  DB $8B,$C6
+  DB $B5,"N",$D4
+  DB $CD,"NKEY",$A4
+  DB $CE,"N",$D0
+  DB 0
+
+KWL_L:
+  DB $88,"E",$D4
+  DB $93,"OA",$C4
+  DB $9B,"IS",$D4
+  DB $BC,"O",$C7
+  DB $C3,"E",$CE
+  DB $C8,"EFT",$A4
+  DB 0
+
+KWL_M:
+  DB $CA,"ID",$A4
+  DB 0
+
+KWL_N:
+  DB $82,"EX",$D4
+  DB $A2,"E",$D7
+  DB $A8,"O",$D4
+  DB 0
+
+KWL_O:
+  DB $91,$CE
+  DB $9F,"PE",$CE
+  DB $B0,$D2
+  DB $CF,"U",$D4
+  DB 0
+
+KWL_P:
+  DB $97,"OK",$C5
+  DB $98,"RINT",$A3
+  DB $99,"RIN",$D4
+  DB $B9,"O",$D3
+  DB $C2,"EE",$CB
+  DB 0
+
+KWL_R:
+  DB $87,"EA",$C4
+  DB $8A,"U",$CE
+  DB $8C,"ESTOR",$C5
+  DB $8E,"ETUR",$CE
+  DB $8F,"E",$CD
+  DB $BB,"N",$C4
+  DB $C9,"IGHT",$A4
+  DB $D5,"ESUM",$C5
+  DB $D6,"ANDOMIZ",$C5
+  DB $D7,"ANDO",$CD
+  DB $D9,"E",$C7
+  DB $DA,"O",$CD
+  DB 0
+
+KWL_S:
+  DB $90,"TO",$D0
+  DB $94,"AV",$C5
+  DB $9E,"Y",$D3
+  DB $A6,"PC",$A8
+  DB $A9,"TE",$D0
+  DB $B4,"G",$CE
+  DB $BA,"Q",$D2
+  DB $BF,"I",$CE
+  DB $C4,"TR",$A4
+  DB $D1,"TRING",$A4
+  DB 0
+
+KWL_T:
+  DB $A3,"AB",$A8
+  DB $A4,$CF
+  DB $A7,"HE",$CE
+  DB $C0,"A",$CE
+  DB 0
+
+KWL_U:
+  DB $B7,"S",$D2
+  DB 0
+
+KWL_V:
+  DB $95,"ERIF",$D9
+  DB $C5,"A",$CC
+  DB $DB,"ARPT",$D2
+  DB 0
+
+KWL_W:
+  DB $92,"AI",$D4
   DB 0
