@@ -26,8 +26,8 @@ A result outside -32768 to 32767 is ILLEGAL QUANTITY, as it is whenever a
 value too large is stored in an integer. A quotient is rounded down, as
 storing one in an integer always rounds it, so `-7 / 2` is -4.
 
-Anything else still works but goes through f32: more than one operator, `AND` or `OR`, an f32 variable, an array with two
-subscripts, a function. So a longer calculation is faster as several
+Anything else still works but goes through f32: more than one operator,
+an f32 variable, an array with two subscripts, a function. So a longer calculation is faster as several
 short statements, and `examples/BOUNCE.BAS` keeps its loop to these forms:
 
 ```
