@@ -3,11 +3,11 @@
 ## Current: 13,184 file bytes
 
 `BAZA.COM` is 13,184 file bytes. It is self-extracting: a 43-byte loader,
-the compiler image packed into 12,980 bytes, and an 82-byte decoder, all
+the compiler image packed into 12,985 bytes, and an 82-byte decoder, all
 from `src/unpack.asm` and assembled by native TAS. The loader moves the
 packed bytes and the decoder up to their working place, and the decoder
 rebuilds the image at 0100h and enters it at `START`. The image is the
-compiler as it was built before packing: 17,152 file bytes, 17,060 of
+compiler as it was built before packing: 17,152 file bytes, 17,058 of
 code and initialised data. `tools/pack-com.mjs` chooses the packed
 stream, and `tools/build-native.mjs` boots the packed file under TEC-OS
 and requires the exact image at `START`, with 0100h entered once.
@@ -45,7 +45,7 @@ from the TAS debug file:
 | `errors.asm` | 669 |
 | `level2.asm` | 666 |
 | `datacomp.asm` | 654 |
-| `emit.asm` | 651 |
+| `emit.asm` | 649 |
 | `scan.asm` | 529 |
 | the other 28 files | 7,122 |
 
@@ -54,7 +54,7 @@ The compression pass after the BASIC-80 additions took the file from
 code: one shared error-message suffix, table-driven statement dispatch
 and operator priorities, token sets tested with one routine, shared
 literal emission and shared tails. Packing took 3,968 more. The progress
-mark then added 49 bytes to the image and 14 to the loader, which took
+mark then added 47 bytes to the image and 14 to the loader, which took
 the file to 13,184.
 
 Compression took the compiler from 17,152 bytes, once the Level II and V2

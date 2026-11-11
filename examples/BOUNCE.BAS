@@ -1,5 +1,6 @@
 10 REM Bounce: sprites on the PICO9918 from BAZA BASIC
-20 REM Tap A left, D right, W up or S down. Q quits
+20 REM Tap A left, D right, W up or S down, or use the
+25 REM arrow keys. Q quits
 30 REM The ROM services: video claims the screen,
 40 REM tone beeps and the font gives its address
 50 DEF CALL vi = ROM 3: DEF CALL bp = ROM 4: DEF CALL ft = ROM 15
@@ -80,6 +81,7 @@
 625 ad% = ad% + 1: CALL vf, hl = ad%, de = 1, a = x%(i%)
 630 NEXT
 640 k$ = INKEY$: IF k$ = "" THEN 695
+641 IF k$ = CHR$(27) THEN GOSUB 950
 645 IF k$ = "Q" OR k$ = "q" THEN 700
 650 IF (k$ = "A" OR k$ = "a") AND px% > 12 THEN px% = px% - 6
 660 IF (k$ = "D" OR k$ = "d") AND px% < 228 THEN px% = px% + 6
@@ -98,3 +100,16 @@
 920 w% = w% + 1: IF w% >= 300 THEN 930
 925 IF INP(191) < 128 THEN 920
 930 RETURN
+950 REM An arrow key comes as ESC, "[" and a letter: A up,
+955 REM B down, C right and D left, read as W, S, D and A
+960 k$ = "": GOSUB 990: IF e$ <> "[" THEN RETURN
+965 GOSUB 990: IF e$ = "A" THEN k$ = "W"
+970 IF e$ = "B" THEN k$ = "S"
+975 IF e$ = "C" THEN k$ = "D"
+980 IF e$ = "D" THEN k$ = "A"
+985 RETURN
+990 REM The next byte, waiting a moment for it
+993 w% = 0
+995 e$ = INKEY$: IF e$ <> "" THEN RETURN
+997 w% = w% + 1: IF w% < 50 THEN 995
+999 RETURN

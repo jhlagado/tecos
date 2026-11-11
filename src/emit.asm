@@ -587,8 +587,9 @@ CLEAROUT:
 ; and the next mark or message covers
 ; it. Marks go straight to the console
 ; through BDOS function 6, so THOR.ERR
-; never holds one. AF and BC change. DE
-; and HL survive.
+; never holds one. The loader shows |
+; first, so the marks here start at /.
+; All main registers may change.
 
 SETDMA:
   ld a,(TICKS)   ; records so far
@@ -598,7 +599,6 @@ SETDMA:
   cp 1
   jr nz,SETDMAX
   push de        ; the DMA address
-  push hl
   ld a,(TICKS)
   rrca           ; eighths
   rrca
@@ -612,7 +612,6 @@ SETDMA:
   call CONOUT
   ld e,8         ; then a backspace
   call CONOUT
-  pop hl
   pop de         ; the DMA address
 
 SETDMAX:
@@ -628,4 +627,4 @@ CONOUT:
 
 ; The four progress marks.
 
-MARKS:    DB    124,47,45,92
+MARKS:    DB    47,45,92,124
