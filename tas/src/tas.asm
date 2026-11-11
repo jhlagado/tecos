@@ -1,5 +1,5 @@
 ; TAS is a one-pass Z80 assembler for
-; CP/M using the language of Atom. It
+; CP/M (see docs/language.md). It
 ; assembles the image above its code.
 ; Symbols and pending references grow
 ; down from the top of the TPA. When the

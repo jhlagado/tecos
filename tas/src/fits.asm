@@ -202,7 +202,7 @@ FITCC4:
 ; FITMHL accepts the operand of JP (HL).
 ; (IX) qualifies only when written with
 ; no displacement at all, so (IX+0) is
-; rejected here as Atom rejects it.
+; rejected here.
 
 FITMHL:
   ld a,(ix+OKND)
@@ -257,8 +257,8 @@ FITN:
 
 ; BYTEQ accepts a value that fits a
 ; byte. A forward value is checked at
-; its patch. Atom's range is 0 to 255,
-; so -1 does not fit.
+; its patch. The range is 0 to 255, so
+; -1 does not fit.
 
 BYTEQ:
   bit 7,(ix+OVK)

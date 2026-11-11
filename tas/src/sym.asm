@@ -664,8 +664,8 @@ PENDV:
 
 ; CLOSESC closes the private scope at a
 ; global label. A private still
-; undefined is an error here, as in
-; Atom. All the scope's blocks go to the
+; undefined is an error here. All the
+; scope's blocks go to the
 ; free pool.
 
 CLOSESC:
@@ -701,7 +701,7 @@ CLOSESC:
 ; FINISH runs at the root file's end.
 ; Anything still undefined is an error
 ; at its first reference, the earliest
-; symbol first as Atom reports it;
+; symbol first;
 ; otherwise the output is written.
 
 FINISH:

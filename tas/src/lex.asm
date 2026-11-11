@@ -79,7 +79,7 @@ GETNAME:
   ret
 
 ; NUMBER reads a literal starting with a
-; digit. As in Atom the whole run of
+; digit. The whole run of
 ; name characters is one token, and its
 ; last character picks the base: H, B or
 ; none. Returns DE, with BC 0 for an
@@ -213,8 +213,8 @@ DIGITS:
 
 ; CHARLIT reads a character literal, HL
 ; at its apostrophe. Straight after a
-; name character Atom takes the
-; apostrophe as punctuation, so it is an
+; name character an apostrophe is
+; punctuation, so a literal is an
 ; error there. Returns DE the byte and
 ; BC 0.
 
@@ -362,7 +362,7 @@ STRING:
 
 .start:
   inc hl
-  ld b,254       ; Atom's limit on a
+  ld b,254       ; The limit on a
                  ; string's raw length.
 
 .loop:

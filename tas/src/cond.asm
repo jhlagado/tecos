@@ -150,8 +150,8 @@ DOIF:
   inc a          ; One more condition
                  ; open.
   ld (IFLEVEL),a
-  cp 17          ; Sixteen levels, as
-                 ; Atom has.
+  cp 17          ; Sixteen levels at
+                 ; most.
   jp nc,ERDEEP
 
 ; A new bit 0: this level has had

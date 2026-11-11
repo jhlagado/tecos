@@ -7,8 +7,8 @@
 ; OUTPUT writes the image IMGBASE up to
 ; PTR, once all source has been
 ; assembled. A driver has its last step
-; first. A .COM must start at 0100h, as
-; Atom requires, and no image may pass
+; first. A .COM must start at 0100h,
+; where CP/M loads it; no image may pass
 ; the top of memory. Ends in the CCP.
 
 OUTPUT:

@@ -1,5 +1,5 @@
 // The fixed point of TAS.COM: build/tas/TAS.COM runs on a plain CP/M 2.2, the
-// Z80 core with Atom's dependencies and the BDOS served here from a map of
+// pinned Z80 core and the BDOS served here from a map of
 // files, and assembles tas/src to NEW.COM, which CP/M rounds up to whole records.
 // A byte that differs fails the build.
 
