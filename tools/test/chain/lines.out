@@ -1,0 +1,8 @@
+B14 a line of 130 blanks only	ERR T.ASM:2:129: line too long
+B17 %IF 1 padded past 128	ERR T.ASM:1:129: line too long
+B18 %IF 0 padded past 128	76
+B21 trailing blanks to 129, no comment	ERR T.ASM:1:129: line too long
+B21a trailing blanks to 128, no comment	00
+B15 a label with 130 blanks before its comment	ERR T.ASM:1:129: line too long
+F01 forward ref past column 255, col 289	ERR T.ASM:1:129: line too long
+F02 immediate error past 255, col 286	ERR T.ASM:1:286: operands are not valid
