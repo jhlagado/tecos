@@ -1,7 +1,8 @@
 # TAS's language
 
-`TAS` takes the language of Atom's CP/M assembler, and what both accept
-assembles to the same bytes. This page is what differs and what `TAS` adds.
+`TAS` assembles Z80 source for CP/M in one pass: the documented Z80
+instructions, a few directives, conditional source and included files. This
+page is the whole language.
 
 ## Command line
 
@@ -35,22 +36,166 @@ Known limits, kept in release 1:
   empty. With a full directory no `THOR.ERR` is made and the record is lost.
   Either way the build still ends with FF00h.
 
-## What is not accepted
+An error names the file, the line and the column, in `TAS`'s own words, as
+`T.ASM:2:5: undefined symbol FFH`.
+
+## Lines
+
+A line ends at a line feed, with or without a CR before it. A CR with no line
+feed after it is refused, except inside a comment. A `^Z` ends the file. A
+comment runs from a `;` outside quotes to the line's end.
+
+A line holds one statement, or several with a `\` between them (below):
+
+- `NAME:`, a label, alone or before an instruction or directive. A colon
+  makes a label whatever the name spells, so `LD:` is one.
+- `NAME EQU value` or `NAME: EQU value`, an equate. Its value must be known
+  where it stands: `X EQU Y` before `Y` is defined is refused as `must be
+  known here`.
+- An instruction or a directive, with no label.
+- A `%` word at the line's start: conditional source or an include (below).
+
+Instructions, directives, `%` words and names are taken in any case: `Loop` and
+`LOOP` are one name.
+
+## Names
+
+A name starts with a letter or `_` and goes on in letters, digits and `_`, to 8
+characters; a ninth is refused as `name too long`. A name is defined once; a
+second definition is refused as `symbol already defined`.
+
+A name that starts with `.`, as `.next`, is private to the scope of the global
+label before it. Each global label closes the scope before it and opens its
+own; an equate leaves it open. A private name used in a scope and not defined
+by the next global label is refused there, as `private label not defined
+before this global label`.
+
+A label may be used before its line. Anything still undefined at the root
+file's end is refused at its first use, the earliest first.
+
+## Values
+
+| Form | Example | Value |
+| --- | --- | --- |
+| Decimal | `12` | 12 |
+| Hexadecimal | `$1F`, `0FFh` | A trailing `H` needs a leading digit: `FFh` is a name |
+| Binary | `%101`, `101b` | 5 |
+| Character | `'A'` | 65, with the escapes below |
+| The location | `$` | The address of the item being assembled: in `DB $,$` each item has its own |
+| A name | `LOOP` | A label's address or an equate's value |
+| A byte of a value | `LOW(X)`, `HIGH(X)` | Its low or high byte |
+
+A number is the whole run of name characters after its first digit, and its
+last letter picks the base, so `12AB` is refused. A number over 16 bits is
+refused as `invalid number`. An apostrophe straight after a name character is
+punctuation, as in `AF'`, not a character.
+
+Operators, from the loosest binding to the tightest; equal levels group to the
+left, and brackets group as usual:
+
+| Level | Operators |
+| --- | --- |
+| 1 | `\|` or |
+| 2 | `^` exclusive or |
+| 3 | `&` and |
+| 4 | `<<`, `>>` shifts |
+| 5 | `+`, `-` |
+| 6 | `*`, `/`, `%` remainder |
+| Prefix | `-` negation, `~` complement, `+` |
+
+So `1|2^3&4<<1+1*2` is 3. A `%` straight before `0` or `1` after a value starts
+a binary number, so `5%1` is refused: write `5 % 1`.
+
+A value is worked in 24 bits, signed. A result must lie in -32768 to 65535, and
+an operation that leaves the 24 bits is refused as `value out of range`: a
+product too large, a shift by more than 23 or one that changes the sign.
+Division by zero is refused. An expression may nest as deep as the stack
+holds, and no deeper.
+
+An expression may hold one name not yet defined, with a constant from -128 to
+127 added: `JP Q+5` before `Q` is taken, and `Q+200` and `Q-R` with both
+undefined are refused.
+
+An instruction's byte operand is 0 to 255, so `LD A,-1` is refused; write
+`LD A,255`. `DB` takes the low byte of any value in range, so `DB -1` is FFh.
+
+## Instructions
+
+The documented Z80 instructions, in Zilog's operand syntax: `LD A,(IX+5)`,
+`EX AF,AF'`, `IN A,($10)`, `JP (HL)`. `ADD`, `ADC` and `SBC` name `A` as their
+first operand; `SUB`, `AND`, `XOR`, `OR` and `CP` may name it or not.
 
 | Refused | Use instead |
 | --- | --- |
 | `IN A,n`, `OUT n,A` | `IN A,(n)`, `OUT (n),A` |
 | `LD BC,DE`, `LD HL,DE` and the like | Two 8-bit loads |
-| Undocumented instructions: `SLL`, `IN (C)`, `OUT (C),0`, `IXH` and its kind | The documented forms |
-| `INCBIN`; `%LINE`, in a branch not taken too | Nothing |
-| `ORG` below the cursor, even over bytes only reserved by `DS` | A forward `ORG` |
-| `%DEFINE`, and a name over 8 characters in `%IF` | `EQU`, and a name of 8 |
-| An unknown `%` word in a branch not taken, so a misspelt `%ELSE` is an error | The word spelt right |
-| A space after the `%`, as in `% ELSE`, which Atom takes | `%ELSE` |
-| A `^Z` first on a line in a branch not taken: it ends the file, so `unbalanced %IF`. Atom takes it | Nothing after the `^Z` until its `%ENDIF` |
+| Undocumented instructions: `SLL`, `IN (C)`, `OUT (C),0`, `IXH` and its kind | The documented forms, or the bytes in `DB` |
+| A register in brackets no instruction takes: `(A)`, `(NC)` and the like | The form the instruction has |
+| `JP (IX+0)`, `JP (IY+0)` | `JP (IX)`, `JP (IY)` |
 
 In a driver, any address arithmetic the relocation can't follow is refused:
 `LABEL*2` and `LABEL/256` assemble in a `.COM` and are refused in a `.SVC`.
+
+## Directives
+
+| Directive | Does |
+| --- | --- |
+| `ORG value` | Before any byte, sets the address the image starts at; there may be several. After a byte, moves forward only, the gap filled with zeros; one below the cursor, even over bytes only reserved by `DS`, is refused as `ORG goes backward` |
+| `DB item,...` | Bytes: values and strings |
+| `DW value,...` | Words, low byte first; no strings |
+| `DS count` | A gap of `count` zeros |
+| `DS count,fill` | `count` bytes of `fill` |
+| `ALIGN n` | Zeros up to the next multiple of `n`, which must be positive |
+| `CSTR "text"` | The text and a zero |
+| `PSTR "text"` | A count byte, then the text |
+| `ISTR "text"` | The text, bit 7 set on its last byte |
+| `NAME EQU value` | An equate, as above |
+| `INCBIN` | Refused |
+
+A string is in double quotes. Its escapes, which a character takes too, are
+`\0`, `\n`, `\r`, `\t`, `\'`, `\"`, `\\` and `\xHH`, two hex digits; any other is
+refused as `invalid string or character`.
+
+A `.COM` must start at 0100h: an image that starts elsewhere is refused as
+`output must start at 0100h`, and a flat image may start where its first `ORG`
+puts it. No image may pass the top of memory.
+
+## Conditional source and includes
+
+A `%` word stands at a line's start, alone on its line:
+
+- `%INCLUDE "NAME.ASM"` reads the file there, at any line start, under a body
+  `%IF` as well. Any directory in the name is ignored.
+- `%IF value`, true when not zero, takes any known expression, an `EQU` or a
+  label, with an optional `==` between two expressions. There is no `>`:
+  `%IF N` says what `%IF N > 0` would for a count.
+- `%ELSE` and `%ENDIF`, which balance per file. Conditions nest 16 deep; the
+  17th is refused.
+
+In a branch not taken:
+
+- `%INCLUDE` is passed over, so that `%IF` can choose between two includes,
+  after code too and with a bad name. A well-formed `%INCLUDE` there may be
+  followed by `%ELSE` and code.
+- Nested conditions are counted, to 255 deep with the 256th refused, and not
+  read, so a bad expression, anything after a nested `%IF`, `%ELSE` or `%ENDIF`,
+  and a second nested `%ELSE` all pass.
+- A bare CR doesn't end a line: a `%ELSE` or `%ENDIF` after one is passed over
+  with that line, so `%IF 0`, ` DB 1`, a CR, `%ELSE`, ` DB 3`, `%ENDIF` is taken
+  and gives no bytes.
+- A `^Z` first on a line ends the file, so `unbalanced %IF`: put nothing after
+  the `^Z` until its `%ENDIF`.
+
+A `%` word ends at the first character that can't be in a name, so `%IF(1)`,
+`%IF-1`, `%IF$FF`, `%IF%1` and `%INCLUDE"B.ASM"` are taken, in a branch not taken
+too.
+
+| Refused | Use instead |
+| --- | --- |
+| `%DEFINE`, and a name over 8 characters in `%IF` | `EQU`, and a name of 8 |
+| `%LINE`, in a branch not taken too | Nothing |
+| An unknown `%` word, in a branch not taken too, so a misspelt `%ELSE` is an error | The word spelt right |
+| A space after the `%`, as in `% ELSE` | `%ELSE` |
 
 ## Several statements on a line
 
@@ -83,34 +228,6 @@ LOOP:
   layout; no checker enforces the style, and the compact checker doesn't
   apply to a source written in it.
 
-## What is accepted beyond Atom
-
-- `%INCLUDE` at any line start, under a body `%IF` as well, and with any
-  directory in the name ignored.
-- `%IF` takes any known expression, an `EQU` or a label, true when not zero, with
-  an optional `==` between two expressions. `%ELSE` and `%ENDIF` balance per file,
-  as in Atom. There is no `>`: `%IF N` says what `%IF N > 0` would for a count.
-- In a branch not taken, `%INCLUDE` is passed over, so that `%IF` can choose
-  between two includes, after code too and with a bad name. Nested conditions
-  there are counted, to 255 deep with the 256th refused, and not read, so a bad expression, anything
-  after a nested `%IF`, `%ELSE` or `%ENDIF`, and a second nested `%ELSE` all pass.
-  A well-formed `%INCLUDE` there may be followed by `%ELSE` and code, which Atom
-  refuses at that code.
-- A `%` word ends at the first character that can't be in a name, so `%IF(1)`,
-  `%IF-1`, `%IF$FF`, `%IF%1` and `%INCLUDE"B.ASM"` are taken, in a branch not taken
-  too. Atom ends the word only at a blank or `;`.
-- Blanks after a directive to any length. Atom refuses a directive's line over 64
-  characters, blanks counted.
-- A bare CR doesn't end a line. In a branch not taken, a `%ELSE` or `%ENDIF` after
-  one is passed over with that line, so `%IF 0`, ` DB 1`, a CR, `%ELSE`, ` DB 3`,
-  `%ENDIF` is taken and gives no bytes. Atom refuses it.
-- Files over 65,535 bytes.
-- Expressions as deep as the stack holds; strings a little longer once escapes are
-  counted; a bare CR inside a comment.
-
-Error messages are `TAS`'s own wording. Refusals name the line Atom names; the
-column can differ.
-
 ## Limits
 
 | Limit | Value |
@@ -118,9 +235,11 @@ column can differ.
 | A name | 8 characters |
 | Image | To the top of memory: 65,279 bytes from `0100h` |
 | Symbols and pending references | about 2,750 symbols alone on the full TPA |
-| Includes | 9 files deep |
+| Includes | 9 files deep: the root and eight |
 | Source files | 255 in a build; the 256th is refused as `includes too deep` |
+| A file | Any size; over 65,535 bytes is taken |
 | Lines | 65,535 in a file; past that the debug file's line numbers wrap |
+| Conditions | 16 deep where read; 255 in a branch not taken |
 | A line's code, before its comment | 128 characters, blanks counted: those before the comment, trailing ones and a line of blanks only. The 129th is refused as `line too long` at column 129. A line in a branch not taken, a `%INCLUDE` line, a false `%IF` and an active `%ELSE` aren't measured. A line much longer than 128 can be cut by the source window first and gives the error of its cut text instead; either way it is refused. A comment may be any length |
 
 Symbols come down from the top of the TPA and the image goes up from the code.
