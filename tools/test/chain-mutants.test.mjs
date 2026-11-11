@@ -1,8 +1,12 @@
 // The chained-line change's mutants: each is tas/src with one edit,
-// assembled with dist/TAS.COM, and must fail the cases named for it. The
-// mutant without the room check at each statement after a backslash is the
-// one equivalent mutant: under the 128-character bound no line emits enough
-// to need it, so it must pass every case. It stays as a guard.
+// assembled with dist/TAS.COM, and must fail the cases named for it. One
+// passes every case: the mutant without the room check at each statement
+// after a backslash. The check is needed. The 128-character bound is tested
+// at the line's end, after every statement on it has emitted, and a line
+// that starts early in the source window can be several hundred characters,
+// enough to emit past ROOMQ's 257-byte margin before its refusal. Here that
+// overrun is never observable, since such a line is always refused, so the
+// mutant's cases come out as recorded.
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -60,7 +64,7 @@ test("M9 also takes 129 characters where the window allows", async () => {
   try { assert.equal((await build(chain(129), m.com)).bytes?.length, 21); } finally { m.done(); }
 });
 
-test("M8, no room check after a backslash, is equivalent: every case as recorded", async () => {
+test("M8, no room check after a backslash: every case as recorded, since an overrun before a refusal is not observable", async () => {
   const m = await mutant("stmt.asm", "  call ROOMQ     ; Room for its bytes,\n                 ; as for a new line.\n", "");
   try {
     for (const [cf, of, dbg] of [["cases.txt", "cases.out"], ["debug.txt", "debug.out", true], ["lines.txt", "lines.out"]])
