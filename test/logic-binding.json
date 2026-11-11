@@ -14,7 +14,7 @@
     "src/runtime/f32/decparse.asm": "1219a5d0bf5d8619ebcb6733939a68729f9591c8e1116d5ef9e815f666148603",
     "src/runtime/f32/decf32.asm": "4277d9b66e2dd2b59fe883bedf497e65b3830691ca61b21b66fac8c75d5f24f9",
     "src/runtime/fornext.asm": "c4fde49f7649d6bccf42df1c97a2c7dff22df5682a0873886310fd913eff5dae",
-    "src/runtime/arrays.asm": "9be9d3eb0fd411b510346b407619efc9a9d6aad1a600432c68a93d451c84d9b5",
+    "src/runtime/arrays.asm": "51ac9edf92563c2d9354c006193eb6b6c2eccf01d94fab0dee3035245ea4dd65",
     "src/runtime/strings.asm": "fc347cc5dd2158b72273ebfa3b4c01bf44a559607bded70eea5b516457fe4f6c",
     "src/runtime/valtrap.asm": "1a2c702e813cdfc3d344a480db6af9237cd73952ae3118f608be805958154825",
     "src/runtime/rtdata.asm": "5a5ffecb34213510d5059ebdcb1532c92c2fa06a4b036031839b21ed83a29b00",
@@ -25,7 +25,7 @@
     "src/generated/runtime.inc": "dd45acd564f4cf5aeb20490c41d422a7c3fb7688dfdca974c3c88de6f479b6a6",
     "src/generated/goto.inc": "6339939737177b4c7cafff21b2f8638baf279f2d4cbf2a7c0a96e2ae2c78c9da",
     "src/generated/control.inc": "51f5a35c1c8978860bdc89cef45ed02f2f515ad4dbed08d3fdd2ec0f27f5f54e",
-    "test/arithmetic-binding.json": "5335855f05768d74d43648acb862aa2e72fc94f94d7ec5abbe3e50d5f1e1cef0",
+    "test/arithmetic-binding.json": "7dfe12da8a940fe3670b5182257182fadd801c21a89442bbd12503b19c6f860d",
     "test/floor-binding.json": "806f7cf9173930a3003cb5b370ae54758cc6c0d77bde14d4337da9938ece5658",
     "test/numeric-binding.json": "adee1bea03154cc6611d9373316a66315165aaf9b529b65ca90f2ad9d8f8b59b"
   },

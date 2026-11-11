@@ -116,9 +116,11 @@ LXDATA:
 ; Microsoft BASIC, so the bit operators
 ; take it. The digits are never longer
 ; than the constant, so they are
-; written over it. A minus is written
-; as its token. An & without H is
-; copied.
+; written over it. A negative value is
+; marked with D0h, which no keyword
+; gives, and not the minus token: the
+; constant stays one value, so &HFFFF^2
+; is (-1)^2. An & without H is copied.
 
 LXHEX:
   inc hl
@@ -165,7 +167,7 @@ LXHDONE:
   ex (sp),hl     ; HL writes from here
   bit 7,d        ; negative as a word?
   jr z,LXHPOS
-  ld (hl),$AB    ; the - token
+  ld (hl),$D0    ; the negative mark
   inc hl
   xor a
   sub e          ; DE = its size

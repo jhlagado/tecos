@@ -164,8 +164,12 @@ NGSIGN:
   rst $20        ; A = the next byte
   cp $AA         ; a + token
   jr z,NGPLUS
+  cp $D0         ; a negative constant
+  jr z,NGMINUS
   cp $AB         ; a - token
   jr nz,NGCOUNT
+
+NGMINUS:
   ld a,(NSIGN)
   xor $80        ; flips the sign bit
   ld (NSIGN),a

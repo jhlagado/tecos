@@ -367,6 +367,11 @@ XPSFSTR:
   push de        ; the slot
   ld de,(NOUTFMT)
   rst $10
+
+; LD DE,slot and CALL ST_MAKE make the
+; digits a string. HEX$ shares this.
+
+XPSFMK:
   pop de
   call LDDEW     ; LD DE,slot
   ld hl,(NOUTSTR)
@@ -392,12 +397,7 @@ XPSFHEX:
   ld hl,(NOUTI16)
   ld de,I6_HEX
   call CALLREL   ; CALL F32HEX
-  pop de
-  call LDDEW     ; LD DE,slot
-  ld hl,(NOUTSTR)
-  ld de,SR_MAKE
-  call CALLREL   ; relocated entry
-  jp XPSFRES
+  jr XPSFMK      ; then as STR$
 
 ; VAL: parse the string's bytes into the
 ; same slot, with the program's copy of

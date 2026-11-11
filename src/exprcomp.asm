@@ -311,7 +311,8 @@ XPATOM:
   jp z,XPAERL
   cp $D9         ; REG
   jp z,XPAREG
-  call NLPARSE   ; a numeric literal?
+
+  call NLMARK    ; a numeric literal?
   cp 1           ; out of range
   jp z,XPATOMOV
   cp 2           ; not a literal

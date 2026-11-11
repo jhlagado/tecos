@@ -110,9 +110,16 @@ AR_ONE:
   ld b,(hl)      ; BC = the size
   inc hl         ; the elements
   ex de,hl       ; HL = the subscript
+
+; Subscript - size borrows when the
+; subscript is inside the bound. Adding
+; the size back then passes FFFFh, so
+; the ADD's carry says the same, and HL
+; is the subscript again.
+
   or a           ; no borrow in
   sbc hl,bc      ; inside the bound?
-  add hl,bc      ; carry is kept
+  add hl,bc      ; CF: inside
   jr nc,ARONEOUT
   add hl,hl      ; two bytes each
   add hl,de      ; the element

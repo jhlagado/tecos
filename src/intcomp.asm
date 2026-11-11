@@ -518,11 +518,7 @@ INTEADR:
   rst $28        ; LD HL,cell
   ld hl,(NOUTARR)
   ld de,AR_ONE
-  add hl,de      ; the relocated entry
-  ex de,hl
-  ld a,$CD       ; CALL AR_ONE
-  rst $30
-  ret
+  jp CALLREL     ; CALL AR_ONE
 
 ; Read an operand at HL, after spaces,
 ; into INTT: a whole number, an integer
@@ -746,6 +742,36 @@ INTKEEP:
   pop hl
   ret
 
+; Read a numeric literal at HL as
+; NLPARSE does, with B the bytes left,
+; for the expression parser. D0h before
+; it marks a negative &H constant: its
+; sign belongs to the value, not to an
+; operator, so it is flipped here and
+; precedence cannot move it. A, HL, B
+; and NLVALUE are NLPARSE's results.
+; Main registers change.
+
+NLMARK:
+  ld c,0         ; no mark
+  cp $D0         ; a negative constant?
+  jr nz,NLMLIT
+  inc hl         ; past the mark
+  dec b
+  ld c,$80       ; the sign to flip
+
+NLMLIT:
+  ld a,c
+  push af        ; the sign
+  call NLPARSE   ; a numeric literal?
+  pop de         ; D = the sign
+  push af        ; its status
+  ld a,(NLVALUE+3)
+  xor d          ; flipped if marked
+  ld (NLVALUE+3),a
+  pop af
+  ret
+
 ; Read a whole number at HL, with a
 ; minus token before it or not.
 ; Returns carry clear, DE the number as
@@ -759,6 +785,8 @@ INTKEEP:
 INTNUM:
   ld a,(hl)
   cp $AB         ; a minus token?
+  jr z,INTNEG
+  cp $D0         ; or a negative &H?
   jr z,INTNEG
   call INTDIGS   ; DE = the number
   ld b,0         ; not negative

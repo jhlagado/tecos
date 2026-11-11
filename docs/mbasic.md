@@ -87,6 +87,6 @@ can go wrong without any error. This is a known limit.
 
 - `DEF CALL`, `CALL` and `REG`, with ROM services and service entries by
   name.
-- `CLS`, `RANDOM` and the Level II `IF…THEN…ELSE`.
+- `CLS` and `RANDOM`, from Level II.
 - Compiled code. Integer programs run six to ten times as fast, and port
   and memory work nearer twenty. [speed.md](speed.md) has the figures.

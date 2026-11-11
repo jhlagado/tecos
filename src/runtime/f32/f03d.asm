@@ -24,10 +24,12 @@ FDIV:
   xor (iy+11)
   ld (iy+12),a
 
-; XR = XA - XB + 127, the 8-bit
+; XR = XA - XB + 131, the 8-bit
 ; difference sign extended to 16 bits.
-; It names a quotient bit 30, which is
-; M / N = 1.
+; The quotient's 27 bits are 26 to 0,
+; with M / N = 1 at bit 26. FP_PACK
+; counts places from bit 31, four
+; higher, so the bias carries 4 more.
 
   ld a,(iy+8)
   sub (iy+9)     ; XA - XB
@@ -110,8 +112,9 @@ L3D02:
   exx
   ld (iy+2),c
 
-; Bit 31 holds the old bit 0 of C',
-; left over from the 31 shifts.
+; The quotient is bits 26 to 0. Bits
+; 31 to 27 are what B held before the
+; 27 shifts, so they are dropped.
 
   ld a,b
   and $07        ; drop the stale bits

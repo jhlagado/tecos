@@ -3,10 +3,9 @@
 
 ; Subtract DE'HL' from DEHL by flipping
 ; the sign of DE'HL' and adding, with
-; FADD's contract otherwise. The flip
-; stays: D' is returned negated. AF,
-; BC, BC' and IY change and FP_VAR is
-; written. Overflow jumps to TRAP_FOV.
+; FADD's contract otherwise: AF, BC and
+; the alternates change, so DE'HL' is
+; not kept. Overflow jumps to TRAP_FOV.
 
 FSUB:
   exx

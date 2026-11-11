@@ -660,6 +660,7 @@
     "INTADDR",
     "INTDIGS",
     "INTHOOKS",
-    "XPRIDM"
+    "XPRIDM",
+    "NLMARK"
   ]
 }
