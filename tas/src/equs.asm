@@ -245,7 +245,7 @@ FIFB      EQU   43
 
 FRAMESZ   EQU   44
 
-; The root and eight, as Atom.
+; The root and eight includes.
 
 MAXDEEP   EQU   9
 

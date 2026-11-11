@@ -1,7 +1,7 @@
 ; Symbols: by value through the sorted
 ; globals and the private group of a
 ; scope, by name, and printed. A symbol
-; record is Atom's 8 bytes: the packed
+; record is format 1's 8 bytes: packed
 ; name, flags in byte 5 (private 80h,
 ; label 10h, alias 08h), the value.
 ;
@@ -479,7 +479,7 @@ r40:
 
 ;@ROUTINE IN HL,B OUT CARRY
 ; Pack B characters at HL into the
-; six-byte key at keyBuf, as Atom does.
+; six-byte key at keyBuf, as TAS does.
 ; Carry when they cannot be a name.
 ;
 ; Pack a name.

@@ -349,7 +349,7 @@ PUSHFILE:
 
 .new:
   ld a,(DEPTH)   ; The root and eight
-                 ; more, as Atom has it.
+                 ; more.
   cp MAXDEEP-1   ; MAXDEEP-1 includes
                  ; under the root.
   jp nc,ERINC2

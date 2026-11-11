@@ -34,7 +34,7 @@ DOINCB:
 ; so several ORGs may precede the code.
 ; After bytes exist it may only go
 ; forward, and the gap fills with zeros
-; as Atom's COM has it.
+; in the output.
 
 DOORG:
   call EXPRCON
@@ -252,8 +252,8 @@ DOALIGN:
                  ; source text.
   jp z,STMTEND   ; No padding: nothing
                  ; is emitted.
-  xor a          ; Zeros, as Atom's
-                 ; padding is, and
+  xor a          ; The padding is
+                 ; zeros, and is
                  ; emitted.
   jr FILLD
 

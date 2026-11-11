@@ -125,8 +125,8 @@ SETVAL:
 ; INDIR sets IX's record for a register
 ; word in brackets. Takes A the word's
 ; value, HL after it. (A), (NC) and the
-; like are refused, as they are
-; for Atom.
+; like are refused: no instruction
+; takes them.
 
 INDIR:
   ld b,a         ; B keeps the word's

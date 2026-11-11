@@ -370,8 +370,8 @@ EOLQ:
 ; EOLNEXT moves HL from a line's end to
 ; the start of the next line, skipping a
 ; comment. It leaves HL on EOFCH at a
-; file's end. A bare CR is an error, as
-; it is for Atom. Changes A, BC, DE
+; file's end. A bare CR is an error.
+; Changes A, BC, DE
 ; and HL.
 
 EOLNEXT:
@@ -391,7 +391,7 @@ EOLNEXT:
                  ; line feed after it.
   cp LF
   jp nz,ERBEG    ; A bare CR is an
-                 ; error, as for Atom.
+                 ; error.
   inc hl         ; Past that line feed.
   ret
 

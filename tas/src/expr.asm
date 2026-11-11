@@ -1,13 +1,13 @@
 ; Expressions, by precedence climbing. A
-; value is 24 bits in C:DE, as Atom's
-; working values are, with its kind in
+; value is 24 bits in C:DE while it is
+; worked, with its kind in
 ; B: absolute, relocatable, a marked
 ; high byte, or something no page offset
 ; can correct. HL is the
 ; source throughout.
 
 ; EXPR evaluates a whole expression at
-; HL and applies Atom's final checks: a
+; HL and applies the final checks: a
 ; known result must lie in -32768 to
 ; 65535, a forward addend in -128 to
 ; 127. Returns C:DE and B. For a forward
@@ -253,9 +253,9 @@ OPFIND:
   cp 9           ; Number 9 is
                  ; remainder.
   jr nz,.lvl
-  push hl        ; Atom's tokenizer
-                 ; takes %0 or %1 as
-                 ; binary.
+  push hl        ; %0 or %1 is a
+                 ; binary number, not
+                 ; a remainder.
   inc hl         ; Look at the byte
                  ; after the %.
   ld a,(hl)      ; That number after a
@@ -369,8 +369,8 @@ UNARY:
                  ; could reach the heap.
   call UNARY
   call UNKIND    ; As for complement.
-  xor a          ; Negate all 24 bits,
-                 ; as Atom does.
+  xor a          ; Negate all 24
+                 ; bits.
   sub e          ; There is no overflow
                  ; test.
   ld e,a

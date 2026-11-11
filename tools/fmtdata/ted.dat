@@ -156,7 +156,7 @@
       "path": "ted/src/ted.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "d24f4da2c83dae38e6bb76900c08b5bc1178f7d4449f3a2b9be233f715ab78c5"
+      "sha256": "bd3321b79650adeb4971ebfd15db90710b2cdaecbe35b721ad1f05585ac70ea0"
     },
     {
       "path": "ted/src/terminal.asm",

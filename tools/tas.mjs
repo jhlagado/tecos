@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // TAS.COM on the host: the Z80 core with a plain CP/M 2.2 BDOS served from the
-// files of one folder, so that a source builds with no desktop Atom.
+// files of one folder, so that a source builds on the host.
 //
 //   node tools/tas.mjs DIR ROOT [OUT] [--com TAS.COM] [--to DIR] [--incbin]
 //

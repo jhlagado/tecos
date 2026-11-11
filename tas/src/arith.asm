@@ -1,9 +1,9 @@
 ; Binary operations, 24 bits and signed,
 ; on the left value VL and the right VR.
 ; The result replaces VR and its kind
-; KR. A value out of range is refused
-; where Atom refuses it, so the two
-; agree on what fits.
+; KR. A value out of range is refused,
+; at the ranges docs/language.md
+; gives.
 
 ; ARITH applies operator OPX. A forward
 ; value on either side goes to FWDOP; if
@@ -288,7 +288,7 @@ ADDSUB:
   jp ERRNG
 
 ; SHCNT requires the right value to be a
-; shift count, 0 to 23, as Atom does.
+; shift count, 0 to 23.
 ; Returns it in B, with Z if it is 0.
 
 SHCNT:
@@ -324,9 +324,9 @@ OPSHL:
                  ; value, in place.
   ld a,(VL+2)
   xor c
-  jp m,ERRNG     ; Atom refuses any
-                 ; change of sign in a
-                 ; shift.
+  jp m,ERRNG     ; A shift that changes
+                 ; the sign is
+                 ; refused.
   djnz .loop
 
 ; COPYV sets VR to VL.
@@ -433,7 +433,7 @@ ABSV:
   ret
 
 ; OPMUL multiplies magnitudes by shift
-; and add, as Atom does: a carry out of
+; and add: a carry out of
 ; the sum, or a multiplicand that cannot
 ; double while bits remain, is refused.
 

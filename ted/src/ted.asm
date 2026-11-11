@@ -1,4 +1,4 @@
-; Native ATOM dependency order preserves
+; The include order preserves
 ; the standalone COM layout. The loader
 ; runs only at the start, so it sits in
 ; the start-up overlay, before

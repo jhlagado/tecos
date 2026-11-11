@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // A symbol file from TAS's debug file: one line a global, its value in four
-// hex digits and its name, as desktop Atom's .sym gives them, for the tools
-// that read TED's addresses by name. It reads format 2 (docs/format.md): the
-// header in the last record, then the globals sorted by value.
+// hex digits and its name, for the tools that read TED's addresses by name.
+// It reads format 2 (docs/format.md): the header in the last record, then the
+// globals sorted by value.
 //
 //   node tools/dbg-sym.mjs NAME.DBG OUT.sym
 //
