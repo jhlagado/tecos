@@ -264,7 +264,7 @@
       "path": "tdb/src/tdb.asm",
       "namespace": "tdb",
       "kind": "source",
-      "sha256": "d7d07fe28d8de665a01d93f79c20e938c371e2e3607a0a6d92cc8062969e39bf"
+      "sha256": "849f77495691c1bf9b04ede2f826e1833370c4a16cdbb60fe01be9d84f783946"
     },
     {
       "path": "ted/src/abi.inc",

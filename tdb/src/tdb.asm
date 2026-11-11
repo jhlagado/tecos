@@ -6,7 +6,7 @@
 ; the TPA below the BDOS, under its
 ; debug arena. docs/tdb.md describes it.
 
-; The origin, which tools/tdb-asm.sh
+; The origin, which tools/build-tdb.mjs
 ; writes: 0200h; 0300h for the bitmap;
 ; the loader's base, to check
 ; the relocation.
