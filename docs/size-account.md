@@ -1,8 +1,8 @@
 # Compiler size account
 
-## Current: 16,896 file bytes
+## Current: 17,024 file bytes
 
-`BAZA.COM` for the first release is 16,896 file bytes, 16,770 of code and
+`BAZA.COM` for the first release is 17,024 file bytes, 16,899 of code and
 initialised data, with an 11,776-byte runtime library `BAZA.RTL`. The 130-byte
 build receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped
 file does not hold it. The zero-filled workspace starts at `BSSBASE`, 4400h:
@@ -52,7 +52,8 @@ whole-number `CALL` arguments and literals among it, added 256 and moved
 the workspace to 4100h. Integer statements as 16-bit code added 256 more,
 to 4200h, and integer array elements and `CALL` arguments 384 more,
 to 4300h. Integer multiply and divide took it 10 bytes past that, so the
-workspace is at 4400h with 252 bytes spare below it.
+workspace is at 4400h. The `OUT` and `POKE` shortcut used 129 of the
+252 bytes that left spare.
 `tools/compress-report.mjs` finds the repeats and shared tails that remain.
 
 ## History
