@@ -530,5 +530,5 @@ ALONE:
   ld a,b
   call STRING    ; The string's bytes go
                  ; out.
-  jp STMTEND     ; Only a comment may
-                 ; follow.
+  jp STMTEND     ; The statement ends
+                 ; here.

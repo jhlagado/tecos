@@ -42,7 +42,7 @@
       "path": "tas/src/dirs.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "523a6cfe5b2ee82bb76417ad7d21bd8b17c9129e5e73f05e92fc141018a0ceff"
+      "sha256": "a094b430ee1d8978b459b43648ea7bd71dd6455619719d1fe9ebc3317fd4132d"
     },
     {
       "path": "tas/src/drv.asm",
@@ -54,7 +54,7 @@
       "path": "tas/src/encode.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "82c2afa02ab50d690cfc73836f843b854e364a70471bda59635effa6d077ff5b"
+      "sha256": "91f972007185e2aab971bdad5fb95202451354204f49274464615fd9688f4b4e"
     },
     {
       "path": "tas/src/equs.asm",
@@ -66,7 +66,7 @@
       "path": "tas/src/err.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "f3655df34934b7fe44c60e21a676252c9983246224bd6ac68f6874c89a6c366f"
+      "sha256": "0c1b686fe1825cce11613a1aef4e4fa97662f4f1e6ddf8c1e1e26198ec9d96f3"
     },
     {
       "path": "tas/src/expr.asm",
@@ -120,7 +120,7 @@
       "path": "tas/src/stmt.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "a4eaf7534e613f769a0929d2ee74cf308779f3ce7a7f45ed4fa6c72c41c2abae"
+      "sha256": "77ec81c35fa5fb6cfcbb2145341cdc45a49ede8096eed8645fb25a4ef810d53c"
     },
     {
       "path": "tas/src/sym.asm",
@@ -2629,98 +2629,98 @@
     },
     {
       "path": "tas/src/err.asm",
-      "line": 174,
+      "line": 175,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 183,
+      "line": 184,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 192,
+      "line": 193,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 201,
+      "line": 202,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 210,
+      "line": 211,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 220,
+      "line": 221,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 229,
+      "line": 230,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 238,
+      "line": 239,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 248,
+      "line": 249,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 257,
+      "line": 258,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 267,
+      "line": 268,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 276,
+      "line": 277,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 286,
+      "line": 287,
       "text": "  DB 1",
       "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/err.asm",
-      "line": 411,
+      "line": 412,
       "text": "TXTNL:    ISTR  \"\\r\\n\"",
       "sha256": "3f4a0280ac8f714973bafdbca9596a23295158938f2f1768b337494aad61dbc4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"

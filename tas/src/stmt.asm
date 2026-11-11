@@ -137,8 +137,8 @@ DOEQU:
                  ; what waits on the
                  ; name.
   pop hl         ; The source again.
-  jr STMTEND     ; Only a comment may
-                 ; follow.
+  jr STMTEND     ; The statement ends
+                 ; here.
 
 ; DOLABEL defines the name in NAMBUF as
 ; a label, HL at its colon. LABEL: EQU
@@ -204,16 +204,16 @@ PIECE:
   ld (ERRP),hl   ; Errors now point at
                  ; the operation.
   ld (MNPOS),hl
-  call NAMEQ     ; Only a name can
-                 ; follow a label.
+  call NAMEQ     ; Only an operation
+                 ; can be here.
   call GETNAME   ; The operation's name,
                  ; into NAMBUF.
   call SKIPB     ; HL at the operands.
   call MNLOOK    ; Z and DE at the entry
                  ; if it is an
                  ; operation.
-  jp nz,ERUNK    ; A second label cannot
-                 ; follow the first.
+  jp nz,ERUNK    ; A label or an equate
+                 ; cannot be here.
 
 ; OPERATE runs what MNLOOK found, with
 ; DE at the entry's count byte and HL at
