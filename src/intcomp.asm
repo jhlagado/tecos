@@ -528,13 +528,111 @@ INTLIT:
   pop hl         ; back to the start
   call INTNUM    ; DE = the number
   ret c
+  call INTFRAC   ; a point or E next?
+  ret c
   ld a,d
   add a,a        ; past 32767?
   ld a,0         ; kind: a number
   ret
 
+; Return carry set when the byte at HL
+; is a point or an E, so the digits
+; before it are not a whole number.
+; Only AF changes.
+
+INTFRAC:
+  ld a,(hl)
+  cp '.'         ; a fraction follows?
+  scf
+  ret z
+  cp 'E'         ; or an exponent?
+  scf
+  ret z
+  or a           ; neither: carry clear
+  ret
+
 INTBAD:
   pop hl         ; not an operand
+  scf
+  ret
+
+; Emit code that leaves the operand in
+; INTT in A as a byte. A number up to
+; 255 is LD A,n. Anything else is
+; loaded into HL, then LD A,H, OR A and
+; JP NZ to the ILLEGAL QUANTITY hook
+; refuse a value outside 0 to 255, and
+; LD A,L takes it. Main registers
+; change.
+
+INTBYTE:
+  ld a,(INTT)
+  or a           ; a number?
+  jr nz,INTBVAR
+  ld a,(INTT+2)
+  or a           ; past 255?
+  jr nz,INTBVAR
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,(INTT+1)
+  rst $08        ; the number
+  ret
+
+INTBVAR:
+  ld hl,INTT
+  ld bc,0        ; into HL, as it is
+  call INTLOAD
+  rst $18
+  DB 3,$7C,$B7,$C2
+  ld a,64+8+4
+  call XPSELECT  ; brings the hook
+  ld de,(NOUTERR)
+  rst $10        ; the hook's address
+  ld a,$7D       ; LD A,L
+  rst $08
+  ret
+
+; Compile an address at HL, after
+; spaces, when it is a whole number up
+; to 65535 or an integer operand, with
+; no operator after it. The code leaves
+; it in HL. Returns carry clear and HL
+; after it, or carry set with HL
+; unchanged and nothing emitted. Main
+; registers change.
+
+INTADDR:
+  rst $20
+  push hl        ; the address's start
+  call INTNUM    ; DE = a number?
+  jr c,INTAOPER
+  call INTFRAC   ; a point or E next?
+  jr c,INTANOT
+  call XPHASOP   ; with more to come?
+  jr nz,INTANOT
+  pop af         ; drop the start
+  rst $28        ; LD HL,n
+  or a           ; carry clear
+  ret
+
+INTAOPER:
+  pop hl         ; from the start
+  push hl
+  call INTOPER   ; an integer operand?
+  jr c,INTANOT
+  call XPHASOP   ; with more to come?
+  jr nz,INTANOT
+  pop af         ; drop the start
+  push hl        ; the source cursor
+  ld hl,INTT
+  ld bc,0        ; into HL, as it is
+  call INTLOAD
+  pop hl
+  or a           ; carry clear
+  ret
+
+INTANOT:
+  pop hl         ; back to the start
   scf
   ret
 

@@ -524,6 +524,10 @@ run({id:'l2-int-multiply-both-large',source:'10 A%=300\n20 Z%=A%*A%\n',expected:
 run({id:'l2-int-multiply-least',source:'10 E%=-32768:H%=-1\n20 Z%=E%*H%\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
 run({id:'l2-int-divide-zero',source:'10 A%=7:D%=0\n20 Z%=A%/D%\n',expected:'?DIVISION BY ZERO ERROR IN 20\r\n',runtimeError:true});
 run({id:'l2-int-divide-least',source:'10 E%=-32768:H%=-1\n20 Z%=E%/H%\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
+run({id:'l2-poke-out-integer',source:'10 A%=40000-65536:V%=77:DIM T%(3):T%(1)=200:I%=1\n20 POKE 40000,65:POKE A%,V%:PRINT PEEK(40000);\n30 POKE 40001,T%(I%):POKE 40002,V%+1:POKE 40000+3,9:PRINT PEEK(40001);PEEK(40002);PEEK(40003);\n40 B%=40004-65536:POKE B%,255:PRINT PEEK(40004)\n50 PRINT TAB(V%);"T"\n60 POKE 40005,1.9:PRINT PEEK(40005)\n',expected:' 77  200  78  9  255 \r\n'+' '.repeat(77)+'T\r\n 1 \r\n',pokes:[40000,40001,40002,40003,40004,40005]});
+run({id:'l2-poke-integer-too-large',source:'10 V%=256\n20 POKE 40000,V%\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
+run({id:'l2-poke-number-too-large',source:'10 POKE 40000,300\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'l2-out-integer-negative',source:'10 V%=-1\n20 OUT 255,V%\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
 run({id:'l2-for-integer-overflow',source:'10 FOR I%=32766 TO 32767:NEXT\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'l2-defint-fn',source:'10 DEFINT A-Z:DEF FNA(X)=1\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'l2-defint-fn-name',source:'10 DEFINT F:DEF FNF(Q)=Q*2:PRINT FNF(1.5)\n',expected:' 3 \r\n'});

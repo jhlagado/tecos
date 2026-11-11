@@ -385,21 +385,17 @@ CLINT:
 CLINTYES:
   pop af         ; drop the start
   push hl        ; the source cursor
+  ld a,(CLRKND)
+  or a           ; a byte?
+  jr z,CLINTB
   ld hl,INTT
   ld bc,0        ; into HL, as it is
   call INTLOAD
-  ld a,(CLRKND)
-  or a           ; a word?
   ld a,$22       ; LD (word),HL
-  jr nz,CLCPUT
-  rst $18
-  DB 3,$7C,$B7,$C2
-  ld a,64+8+4
-  call XPSELECT  ; brings the hook
-  ld de,(NOUTERR)
-  rst $10        ; the hook's address
-  ld a,$7D       ; LD A,L
-  rst $08
+  jr CLCPUT
+
+CLINTB:
+  call INTBYTE   ; the byte in A
   ld a,$32       ; LD (byte),A
   jr CLCPUT
 

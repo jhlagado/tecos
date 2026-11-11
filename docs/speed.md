@@ -56,6 +56,15 @@ Measured on the emulated TEC-1G, in T-states (4,000 is a millisecond):
 | A `call` argument that is an integer variable | about 50 |
 | A `call` argument that is an f32 variable | about 900 |
 
+## Ports and memory
+
+`OUT`, `POKE`, `TAB(` and `SPC(` take the same shortcut for their
+arguments: a whole number, an integer variable or an integer element
+alone is loaded directly, about 40 T-states for each. An argument with an
+operator in it, or an f32 variable, costs about 2,000. So `out 190, y%`
+is fast and `out 190, y% + 1` is not: work the value out into an integer
+variable first.
+
 ## Calling machine code
 
 A `CALL` argument written as a whole number, such as `de = 1`, is loaded

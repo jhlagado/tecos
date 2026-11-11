@@ -645,6 +645,9 @@
     "INTOPER",
     "INTSIMP",
     "INTKEEP",
-    "INTNUM"
+    "INTNUM",
+    "INTFRAC",
+    "INTBYTE",
+    "INTADDR"
   ]
 }

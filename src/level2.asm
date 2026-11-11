@@ -58,10 +58,26 @@ TRYOUT:
 ; Compile the expression at HL into
 ; code that leaves it in A as a byte
 ; argument. A string is TYPE MISMATCH.
-; Return HL after it. Main registers
-; change.
+; An integer operand alone, with no
+; operator after it, is loaded by
+; INTBYTE's code with no f32
+; arithmetic. Return HL after it. Main
+; registers change.
 
 OUTARG:
+  push hl        ; the argument's start
+  call INTOPER   ; an integer operand?
+  jr c,OUTEXPR
+  call XPHASOP   ; with more to come?
+  jr nz,OUTEXPR
+  pop af         ; drop the start
+  push hl        ; the source cursor
+  call INTBYTE   ; the byte in A
+  pop hl
+  ret
+
+OUTEXPR:
+  pop hl         ; from the start
   call FXPR      ; to slot 0
   push hl        ; the source cursor
   call SETGO     ; for the error
@@ -304,10 +320,19 @@ ERLINE:
 ; 65535, so -1 is FFFFh, or it is
 ; ILLEGAL QUANTITY. The value is a byte
 ; argument. A missing comma is SYNTAX.
+; A whole number or an integer operand
+; alone is loaded by INTADDR's code.
 ; Jumps on to the next statement. Main
 ; registers change.
 
 TRYPOKE:
+  call INTADDR   ; the address in HL?
+  jr c,PKEXPR
+  ld a,$E5       ; PUSH HL
+  rst $08
+  jr PKVALUE
+
+PKEXPR:
   call FXPR      ; the address
   push hl
   call SETGO     ; for the error
@@ -339,6 +364,8 @@ TRYPOKE:
   rst $08
   call XPEMPTY   ; reset the slot top
   pop hl
+
+PKVALUE:
   call EXPECT    ; then the value
   DB ','
   call OUTARG    ; A = the value
