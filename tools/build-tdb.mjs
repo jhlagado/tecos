@@ -120,5 +120,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(`TDB.COM: ${r.com.length} bytes, ${sha256}, resident ${r.resident}; build.json has ${row.bytes}, ${row.sha256}, ${row.resident}`);
     process.exit(1);
   }
-  console.log(`TDB.COM ${row.bytes} bytes, as build.json records`);
+  // stdout is the figures alone, as JSON, for the tools that read them.
+  console.error(`TDB.COM ${row.bytes} bytes, as build.json records`);
 }
