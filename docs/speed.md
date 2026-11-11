@@ -19,20 +19,23 @@ subscript, itself an integer variable or a whole number, as in `x%(i%)`:
 | One addition or subtraction | `x%(i%) = x%(i%) + dx%(i%)` or `n% = n% - 1` |
 | One multiplication or division | `a% = w% * 8` or `c% = x% / 16` |
 | One `\`, `MOD`, `AND`, `OR` or `XOR` | `c% = x% MOD 8` or `f% = f% XOR 1` |
-| An `IF` with one relation | `if x%(i%) > 232 then 500` |
-| `FOR` and `NEXT` on an integer variable | `for i% = 0 to 3` |
+| An `IF` with one relation | `IF x%(i%) > 232 THEN 500` |
+| `FOR` and `NEXT` on an integer variable | `FOR i% = 0 TO 3` |
 
 A result outside -32768 to 32767 is ILLEGAL QUANTITY, as it is whenever a
 value too large is stored in an integer. A quotient is rounded down, as
 storing one in an integer always rounds it, so `-7 / 2` is -4.
 
 Anything else still works but goes through f32: more than one operator,
-an f32 variable, an array with two subscripts, a function. So a longer calculation is faster as several
-short statements, and `examples/BOUNCE.BAS` keeps its loop to these forms:
+an f32 variable, an array with two subscripts, a function. So a longer
+calculation is faster as several short statements, and
+`examples/BOUNCE.BAS` keeps its loop to these forms:
 
-```
-100 t% = x% + dx%: t% = t% - 8
-110 if t% < 0 then dx% = 0 - dx%
+```basic
+570 x%(i%) = x%(i%) + dx%(i%)
+572 IF x%(i%) < 8 THEN 580
+574 IF x%(i%) <= 232 THEN 590
+580 dx%(i%) = 0 - dx%(i%): x%(i%) = x%(i%) + dx%(i%)
 ```
 
 ## Costs to know
@@ -44,18 +47,18 @@ Measured on the emulated TEC-1G, in T-states (4,000 is a millisecond):
 | `x% = x% + d%` | about 170 |
 | `p% = a% * b%` | about 700 |
 | `q% = c% / b%` | about 1,600 |
-| `if x% > 232 then` | about 160 |
+| `IF x% > 232 THEN` | about 160 |
 | An integer element in one of those, `x%(i%)` | about 270 more |
-| `next` on an integer variable | about 900 |
-| `next` on an f32 variable counting in whole numbers | about 2,100 |
-| `next` on an f32 variable with a fraction in its step | about 4,100 |
+| `NEXT` on an integer variable | about 900 |
+| `NEXT` on an f32 variable counting in whole numbers | about 2,100 |
+| `NEXT` on an f32 variable with a fraction in its step | about 4,100 |
 | `y = d + 1` in f32 | about 3,000 |
 | An array element read, `y = x(i)` | about 2,400 |
-| `if y >= 8 and y <= 232 then` | about 3,600 |
-| `call` with no arguments | about 400 |
-| A `call` argument that is a whole number | about 50 |
-| A `call` argument that is an integer variable | about 50 |
-| A `call` argument that is an f32 variable | about 900 |
+| `IF y >= 8 AND y <= 232 THEN` | about 3,600 |
+| `CALL` with no arguments | about 400 |
+| A `CALL` argument that is a whole number | about 50 |
+| A `CALL` argument that is an integer variable | about 50 |
+| A `CALL` argument that is an f32 variable | about 900 |
 
 ## Ports and memory
 
