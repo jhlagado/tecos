@@ -61,13 +61,14 @@ every departure from the reference, and
   `RETURN`, `ON…GOTO`, `ON…GOSUB`, `FOR…TO…STEP` and `NEXT`, `DIM`,
   `DATA`, `READ`, `RESTORE`, `INPUT`, `GET`, `DEF FN`, `POKE`, `OUT`,
   `CLS`, `RANDOMIZE`, `RANDOM`, `DEFINT`, `DEFSNG`, `DEFSTR`,
-  `ON ERROR GOTO`, `RESUME n`, `END`, `STOP` and `REM`.
+  `ON ERROR GOTO`, `RESUME n`, `WAIT`, `SWAP`, `END`, `STOP` and `REM`.
 - **Numbers:** f32 values printed to seven significant digits, and `%`
-  integers. `+ - * / ^`, relations, `AND`, `OR`, `NOT`, and `SGN`, `INT`,
+  integers, with `&H` constants. `+ - * / ^ \ MOD`, relations, `AND`, `OR`,
+  `XOR`, `NOT`, and `SGN`, `INT`,
   `ABS`, `SQR`, `RND`, `LOG`, `EXP`, `SIN`, `COS`, `TAN`, `ATN`, `PEEK`,
   `INP`, `FRE`, `POS`, `VARPTR`, `ERR` and `ERL`.
 - **Strings:** joining, comparison, `LEN`, `ASC`, `CHR$`, `LEFT$`,
-  `RIGHT$`, `MID$`, `STR$`, `VAL`, `STRING$` and `INKEY$`, with a
+  `RIGHT$`, `MID$`, `STR$`, `VAL`, `HEX$`, `STRING$` and `INKEY$`, with a
   compacting collector.
 - **Arrays** of numbers, integers and strings with any number of
   subscripts.
@@ -80,8 +81,8 @@ every departure from the reference, and
   code. [docs/speed.md](docs/speed.md) says which forms are fast and what
   each operation costs.
 
-Not included: `USR` (use `CALL`), `CLR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`, `MOD`,
-`\`, `&H` constants, `INSTR`, double precision and `DEFDBL`, `DEF FN`
+Not included: `USR` (use `CALL`), `CLR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`,
+`INSTR`, double precision and `DEFDBL`, `DEF FN`
 with several or string arguments, plain `RESUME`, `RESUME NEXT` and
 `ERROR n`, files and channels, the interactive commands (`LIST`, `RUN`,
 `CONT` and the like) and the graphics, sound and device statements of

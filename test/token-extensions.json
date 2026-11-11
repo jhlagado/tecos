@@ -13,5 +13,9 @@
   "D8": "CALL",
   "D9": "REG",
   "DA": "ROM",
-  "DB": "VARPTR"
+  "DB": "VARPTR",
+  "DC": "XOR",
+  "DD": "MOD",
+  "DE": "HEX$",
+  "DF": "SWAP"
 }

@@ -5,19 +5,20 @@
 
 ; Apply operation A to the f32 values at
 ; HL and DE, leaving the result at HL:
-; 0 is NOT, which ignores DE, 1 is AND
-; and 2 is OR. AND and OR convert the
-; right value first, as the reference
-; does. A floor outside -32768 to
-; 32767, an exponent 255 value or an A
-; above 2 jumps to TRAP_IQ, which does
-; not return, with HL's bytes kept. The
-; words go in LOGWORK, so calls must not
-; overlap. IX, IY and the alternates are
-; kept. See docs/numeric-logic-abi.md.
+; 0 is NOT, which ignores DE, 1 is
+; AND, 2 is OR and 3 is XOR. The last
+; three convert the right value first,
+; as the reference does. A floor
+; outside -32768 to 32767, an exponent
+; 255 value or an A above 3 jumps to
+; TRAP_IQ, which does not return, with
+; HL's bytes kept. The words go in
+; LOGWORK, so calls must not overlap.
+; IX, IY and the alternates are kept.
+; See docs/numeric-logic-abi.md.
 
 F32LOG:
-  cp 3           ; an operation 0..2?
+  cp 4           ; an operation 0..3?
   jp nc,TRAP_IQ
   push hl        ; the destination
   push af        ; the operation
@@ -35,6 +36,17 @@ F32LOG:
   ld hl,(LOGWORK)
   ld de,(LOGWORK+2)
   jr z,LAND      ; Z is from the DEC
+  dec a          ; 2 is OR
+  jr z,LOR
+  ld a,l         ; XOR the low bytes
+  xor e
+  ld l,a
+  ld a,h         ; then the high bytes
+  xor d
+  ld h,a
+  jr LSTORE
+
+LOR:
   ld a,l         ; OR the low bytes
   or e
   ld l,a

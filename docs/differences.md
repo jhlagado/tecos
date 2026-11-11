@@ -164,3 +164,31 @@ does.
 - `VARPTR(v)`, from Level II, gives the address of a variable or an array
   element. The reference has no `VARPTR`.
 
+## D11: additions from BASIC-80
+
+Five small features come from Microsoft BASIC-80, the later disk BASIC,
+because they are useful on this machine. [mbasic.md](mbasic.md) has the
+comparison they came from. None is in the reference.
+
+- `&H` constants, up to four hex digits. The value is a signed word, as in
+  BASIC-80, so `&HFFFF` is -1 and `&HA000` is -24576. `POKE`, `PEEK`,
+  `CALL` and `OUT` take such an address as it stands, and the bit
+  operators take it too. A fifth digit is not an error: only the last four
+  count. `&O` and a bare `&` are not constants.
+- `HEX$(n)` gives the hex digits of n, rounded down, with no leading
+  zeros. n is -32768 to 65535, and a negative n gives its word, so
+  `HEX$(-1)` is `FFFF`.
+- `XOR`, with `AND` and `OR`. It binds less tightly than `OR`.
+- `\` divides and drops the fraction, and `MOD` gives the remainder, with
+  the sign of the left value: `-7 \ 2` is -3 and `-7 MOD 2` is -1. Each
+  value is rounded down to a word first, where BASIC-80 rounds to the
+  nearest, so `10.9 \ 3.9` is 3 here and 2 there. `\` binds less tightly
+  than `*` and `/`, and `MOD` less than `\`, both more than `+` and `-`.
+  A zero divisor is DIVISION BY ZERO.
+- `WAIT port, mask` and `WAIT port, mask, flip` read the port until the
+  byte, exclusive-ORed with flip, has a bit of mask set. Nothing breaks
+  into the wait.
+- `SWAP a, b` exchanges two variables or array elements of one kind.
+- `XOR`, `MOD`, `HEX$` and `SWAP` are keywords, so a name that contains
+  one, such as `MODE`, is no longer a single name.
+

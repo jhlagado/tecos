@@ -153,6 +153,10 @@ STKEY:
   jp z,TRYPOKE
   cp $D8         ; CALL
   jp z,TRYCALL
+  cp $92         ; WAIT
+  jp z,TRYWAIT
+  cp $DF         ; SWAP
+  jp z,TRYSWAP
 
 ; From + to ABS, $AA to $B6, are the
 ; operators and first functions, which

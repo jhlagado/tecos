@@ -55,6 +55,8 @@ XPSFOK:
   jp z,XPSFPOS
   cp $D1         ; STRING$
   jp z,XPSFSTG
+  cp 222         ; HEX$, DEh
+  jp z,XPSFHEX
 
 ; LEN to MID$ take their rules from
 ; XPSFTAB.
@@ -372,6 +374,31 @@ XPSFSTR:
   call CALLREL   ; relocated entry
   jp XPSFRES
 
+; HEX$(n): CALL F32HEX with HL at the
+; slot, which gives the digits and
+; their count, then LD DE,slot and CALL
+; ST_MAKE, as STR$ does.
+
+XPSFHEX:
+  ld a,1         ; one argument
+  call XPSFARG   ; Z: it is a number
+  jp nz,TYPERR
+  ld a,64+8+4    ; the conversions
+  call XPSELECT
+  ld a,(XPSFS)
+  call XPSLOT    ; DE = the slot
+  rst $28        ; LD HL,slot
+  push de
+  ld hl,(NOUTI16)
+  ld de,I6_HEX
+  call CALLREL   ; CALL F32HEX
+  pop de
+  call LDDEW     ; LD DE,slot
+  ld hl,(NOUTSTR)
+  ld de,SR_MAKE
+  call CALLREL   ; relocated entry
+  jp XPSFRES
+
 ; VAL: parse the string's bytes into the
 ; same slot, with the program's copy of
 ; the decimal kernel.
@@ -424,6 +451,8 @@ XPARGCV:
   cp $C4         ; STR$ keeps its f32
   jr z,XPACVOK
   cp $DB         ; as VARPTR does
+  jr z,XPACVOK
+  cp 222         ; and HEX$, DEh
   jr z,XPACVOK
   cp $C3         ; so do PEEK, FRE, POS
   jr c,XPACVOK
@@ -495,6 +524,8 @@ ISFUNC:
   cp $D9         ; REG
   jr z,ISFYES
   cp $DB         ; VARPTR
+  jr z,ISFYES
+  cp 222         ; HEX$, DEh
   jr z,ISFYES
   cp $C2         ; PEEK
   jr z,ISFYES

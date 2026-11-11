@@ -400,7 +400,7 @@ run({id:'fn-string-in-body',source:'10 A$="AB":DEF FN L(X)=LEN(A$)+X\n20 PRINT F
 run({id:'string-empty-after-alloc-get',source:'10 A$=CHR$(65):GET B$:PRINT LEN(B$)\n',expected:' 0 \r\n'});
 run({id:'input-empty-quoted-after-alloc',source:'10 A$=CHR$(65):INPUT B$:PRINT LEN(B$)\n',input:'""\r',expected:'? ""\r\n 0 \r\n'});
 run({id:'string-mid-collect',source:'10 DIM Z%(19000):B$="0123456789"+""\n20 FOR I=1 TO 1000:A$=MID$(B$,2,5):IF A$<>"12345" THEN PRINT I;A$:END\n30 NEXT:PRINT "OK"\n',expected:'OK\r\n'});
-run({id:'string-mid-collect-four-g8m',source:'10 DIM Z%(18900):B$="0123456789"+""\n20 FOR I=1 TO 1000:A$=MID$(B$,2,5):IF A$<>"12345" THEN PRINT I;A$:END\n30 NEXT:PRINT "OK"\n',expected:'OK\r\n',profile:'four-g8m'});
+run({id:'string-mid-collect-four-g8m',source:'10 DIM Z%(18700):B$="0123456789"+""\n20 FOR I=1 TO 1000:A$=MID$(B$,2,5):IF A$<>"12345" THEN PRINT I;A$:END\n30 NEXT:PRINT "OK"\n',expected:'OK\r\n',profile:'four-g8m'});
 {const probe=run({id:'string-exact-fit-probe',source:'10 DIM A%(1):B$=LEFT$("ABC",1):PRINT "XX";LEN(B$)\n',expected:'XX 1 \r\n'});
  if(probe){const free=probe.tpaCeiling-768-(probe.logicalImageBytes+0x100)-1024,k=free%2?1:2,n=(free-6-k)/2;assert.ok(Number.isInteger(n)&&n>0,'exact-fit calibration');
   run({id:'string-exact-fit',source:`10 DIM A%(${n}):B$=LEFT$("ABC",${k}):PRINT "XX";LEN(B$)\n`,expected:`XX ${k} \r\n`});
@@ -528,6 +528,17 @@ run({id:'l2-poke-out-integer',source:'10 A%=40000-65536:V%=77:DIM T%(3):T%(1)=20
 run({id:'l2-poke-integer-too-large',source:'10 V%=256\n20 POKE 40000,V%\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
 run({id:'l2-poke-number-too-large',source:'10 POKE 40000,300\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'l2-out-integer-negative',source:'10 V%=-1\n20 OUT 255,V%\n',expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
+run({id:'mb-swap',source:'10 A=1.5:B=2.5:SWAP A,B:PRINT A;B\n20 I%=3:J%=-4:SWAP I%,J%:PRINT I%;J%\n30 A$="LEFT":B$="RIGHT"+"":SWAP A$,B$:PRINT A$;" ";B$\n40 DIM N(5),M%(5),S$(3):N(1)=10:N(4)=40:SWAP N(1),N(4):PRINT N(1);N(4)\n50 M%(2)=7:K%=2:SWAP M%(K%),I%:PRINT M%(2);I%\n60 S$(0)="AA":S$(3)="ZZ":SWAP S$(0),S$(3):PRINT S$(0);S$(3)\n70 FOR P=0 TO 4:N(P)=5-P:NEXT\n80 FOR P=0 TO 3:FOR Q=0 TO 3-P:IF N(Q)>N(Q+1) THEN SWAP N(Q),N(Q+1)\n90 NEXT:NEXT:FOR P=0 TO 4:PRINT N(P);:NEXT:PRINT\n',expected:' 2.5  1.5 \r\n-4  3 \r\nRIGHT LEFT\r\n 40  10 \r\n-4  7 \r\nZZAA\r\n 1  2  3  4  5 \r\n'});
+run({id:'mb-swap-kinds-differ',source:'10 A=1:B%=2:SWAP A,B%\n',failure:'TYPE MISMATCH ERROR IN 10'});
+run({id:'mb-wait',source:'10 M%=1:WAIT 255,255:PRINT "A":WAIT 255,M%,254:PRINT "B"\n',expected:'A\r\nB\r\n'});
+run({id:'mb-hex-constants',source:'10 PRINT &HFF;&H10;&H7FFF;&HFFFF;&H8000;&HA000;&H0;&H1B00\n20 X%=&HFF:Y%=-5:Z%=-32768:PRINT X%;Y%;Z%\n30 POKE &H9C40,65:POKE -25535,66:PRINT PEEK(40000);PEEK(40001)\n40 IF Y%<-1 THEN PRINT "NEG OK"\n50 A=5-&HFFFF:B=&H10*2:PRINT A;B\n60 Q%=Y%- -3:PRINT Q%\n',expected:' 255  16  32767 -1 -32768 -24576  0  6912 \r\n 255 -5 -32768 \r\n 65  66 \r\nNEG OK\r\n 6  32 \r\n-2 \r\n',pokes:[40000,40001]});
+run({id:'mb-hex-string',source:'10 PRINT HEX$(255);" ";HEX$(0);" ";HEX$(-1);" ";HEX$(40960);" ";HEX$(4096.9);" ";HEX$(&H1B00)\n20 A$="0X"+HEX$(65535):PRINT A$;LEN(HEX$(16))\n30 N%=26:PRINT HEX$(N%);HEX$(N%*10)\n',expected:'FF 0 FFFF A000 1000 1B00\r\n0XFFFF 2 \r\n1A104\r\n'});
+run({id:'mb-hex-string-too-large',source:'10 PRINT HEX$(65536)\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'mb-operators',source:'10 A%=12:B%=10:C%=-7:D%=2\n20 PRINT A% AND B%;A% OR B%;A% XOR B%;C%\\D%;C% MOD D%;7\\2;7 MOD 2\n30 X%=A% AND B%:Y%=A% OR B%:Z%=A% XOR B%:P%=C%\\D%:Q%=C% MOD D%:R%=C%/D%\n40 PRINT X%;Y%;Z%;P%;Q%;R%\n50 PRINT 10.9\\3.9;10.9 MOD 3.9;2+7 MOD 4*2;20\\3*2;-1 XOR 1;1 XOR 1 OR 2\n60 E=17:F=5:PRINT E\\F;E MOD F;E XOR F\n70 IF A% AND 4 THEN PRINT "BIT"\n80 S%=100\\7:T%=100 MOD 7:PRINT S%;T%\n',expected:' 8  14  6 -3 -1  3  1 \r\n 8  14  6 -3 -1 -4 \r\n 3  1  9  3 -2  2 \r\n 3  2  20 \r\nBIT\r\n 14  2 \r\n'});
+run({id:'mb-integer-divide-zero',source:'10 A%=5:B%=0\n20 C%=A%\\B%\n',expected:'?DIVISION BY ZERO ERROR IN 20\r\n',runtimeError:true});
+run({id:'mb-mod-zero',source:'10 A%=5:B%=0\n20 C%=A% MOD B%\n',expected:'?DIVISION BY ZERO ERROR IN 20\r\n',runtimeError:true});
+run({id:'mb-f32-divide-zero',source:'10 A=5\n20 PRINT A\\0\n',expected:'?DIVISION BY ZERO ERROR IN 20\r\n',runtimeError:true});
+run({id:'mb-f32-mod-zero',source:'10 A=5\n20 PRINT A MOD 0\n',expected:'?DIVISION BY ZERO ERROR IN 20\r\n',runtimeError:true});
 run({id:'l2-for-integer-overflow',source:'10 FOR I%=32766 TO 32767:NEXT\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'l2-defint-fn',source:'10 DEFINT A-Z:DEF FNA(X)=1\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'l2-defint-fn-name',source:'10 DEFINT F:DEF FNF(Q)=Q*2:PRINT FNF(1.5)\n',expected:' 3 \r\n'});

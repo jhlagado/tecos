@@ -30,9 +30,9 @@ CRUNCH:
 LXMAIN:
   ld a,(hl)
   or a           ; the line's end
-  jr z,LXEND
+  jp z,LXEND
   cp 34          ; a quote, even in DATA
-  jr z,LXQUOTE
+  jp z,LXQUOTE
   bit 0,c        ; in DATA's items?
   jr nz,LXDATA
   cp 32          ; a space stays
@@ -41,6 +41,8 @@ LXMAIN:
   jr z,LXCOPY
   cp '?'         ; short for PRINT
   jr z,LXQUERY
+  cp '&'         ; a hex constant?
+  jr z,LXHEX
   call UPPER
   cp '0'         ; below the digits?
   jr nc,LXHIGH
@@ -82,7 +84,7 @@ LXLOOK:
 
 LXNOTDAT:
   cp $8F         ; REM: the rest stays
-  jr z,LXREM
+  jp z,LXREM
   jr LXPUT       ; HL is past the word
 
 LXOTHER:
@@ -108,6 +110,119 @@ LXDATA:
   ld c,0         ; keywords again
   jr LXCOPY
 
+; &H and up to four hex digits become
+; the same number in decimal, as a
+; signed word: &HFFFF is -1, as in
+; Microsoft BASIC, so the bit operators
+; take it. The digits are never longer
+; than the constant, so they are
+; written over it. A minus is written
+; as its token. An & without H is
+; copied.
+
+LXHEX:
+  inc hl
+  ld a,(hl)
+  call UPPER
+  cp 'H'         ; the H of &H?
+  jr z,LXHVAL
+  dec hl         ; no: the & alone
+  ld a,'&'
+  jr LXCOPY
+
+LXHVAL:
+  inc hl         ; the first digit
+  push bc        ; the DATA flag
+  push de        ; the writing cursor
+  ld de,0        ; the value so far
+
+LXHDIG:
+  ld a,(hl)
+  call UPPER
+  sub '0'        ; below the digits?
+  jr c,LXHDONE
+  cp 10          ; 0 to 9?
+  jr c,LXHADD
+  sub 7          ; A follows 9
+  cp 10          ; between 9 and A?
+  jr c,LXHDONE
+  cp 16          ; past F?
+  jr nc,LXHDONE
+
+LXHADD:
+  ex de,hl       ; HL = the value
+  add hl,hl
+  add hl,hl
+  add hl,hl
+  add hl,hl      ; up four bits
+  or l
+  ld l,a         ; and the digit in
+  ex de,hl
+  inc hl         ; past the digit
+  jr LXHDIG
+
+LXHDONE:
+  ex (sp),hl     ; HL writes from here
+  bit 7,d        ; negative as a word?
+  jr z,LXHPOS
+  ld (hl),$AB    ; the - token
+  inc hl
+  xor a
+  sub e          ; DE = its size
+  ld e,a
+  sbc a,a
+  sub d
+  ld d,a
+
+LXHPOS:
+  ex de,hl       ; HL = value, DE writes
+  xor a
+  ld (KTOKEN),a  ; no digit written yet
+  ld bc,$D8F0    ; -10000
+  call LXHPLACE  ; ten thousands
+  ld bc,$FC18    ; -1000
+  call LXHPLACE  ; thousands
+  ld bc,$FF9C    ; -100
+  call LXHPLACE  ; hundreds
+  ld bc,$FFF6    ; -10
+  call LXHPLACE  ; tens
+  ld a,l
+  add a,'0'      ; units always
+  ld (de),a
+  inc de
+  pop hl         ; the source
+  pop bc         ; the DATA flag
+  jp LXMAIN
+
+; Write one decimal digit of HL at DE,
+; for the place whose negated value is
+; BC, and leave the rest in HL. A zero
+; before any other digit is skipped.
+; KTOKEN is nonzero once a digit is
+; written. AF and C change.
+
+LXHPLACE:
+  ld a,'0'-1     ; counts the place
+
+LXHSUB:
+  inc a
+  add hl,bc      ; one less of it
+  jr c,LXHSUB    ; until it goes under
+  sbc hl,bc      ; put the last back
+  cp '0'         ; a zero digit?
+  jr nz,LXHPUT
+  ld c,a
+  ld a,(KTOKEN)
+  or a           ; a leading zero?
+  ld a,c
+  ret z          ; skipped
+
+LXHPUT:
+  ld (de),a      ; the digit
+  inc de
+  ld (KTOKEN),a  ; digits have begun
+  ret
+
 ; Copy a string literal and its quotes.
 ; One left open ends with the line.
 
@@ -125,7 +240,7 @@ LXQLOOP:
   inc hl
   cp 34          ; the closing quote?
   jr nz,LXQLOOP
-  jr LXMAIN
+  jp LXMAIN
 
 LXREM:
   ld (de),a      ; the REM token

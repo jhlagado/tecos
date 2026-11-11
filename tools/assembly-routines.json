@@ -140,7 +140,8 @@
   ],
   "src/lex.asm": [
     "CRUNCH",
-    "KWORD"
+    "KWORD",
+    "LXHPLACE"
   ],
   "src/upper.asm": [
     "UPPER"
@@ -297,7 +298,12 @@
     "I16MUL",
     "IMABS",
     "IMNEG",
-    "I16DIV"
+    "I16DIV",
+    "IDCORE",
+    "I16IDV",
+    "I16MOD",
+    "F32IDM",
+    "F32HEX"
   ],
   "test/programs/intrun.asm": [
     "QISTART",
@@ -612,7 +618,10 @@
     "TRYRESUM",
     "ERLINE",
     "TRYPOKE",
-    "PRTAB"
+    "PRTAB",
+    "TRYWAIT",
+    "TRYSWAP",
+    "SWAPOPER"
   ],
   "src/callcomp.asm": [
     "TRYDCALL",
@@ -648,6 +657,9 @@
     "INTNUM",
     "INTFRAC",
     "INTBYTE",
-    "INTADDR"
+    "INTADDR",
+    "INTDIGS",
+    "INTHOOKS",
+    "XPRIDM"
   ]
 }

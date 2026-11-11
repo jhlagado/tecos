@@ -4,8 +4,8 @@
 ; PI is excluded from ASCII source.
 
 ; Vocabulary SHA256:
-; fc41753e9d050556c4cefcef0bd6ecd9
-; 2c6a65b73c6d6bff2adc6b0d228b9adc
+; d68c597f2ab98edeb7b7e5f1471b6265
+; 41c1307cc6ff33b1ff18007dd936ad6b
 
 KEYWORDS:
 ; The list for each first letter, A to
@@ -18,7 +18,7 @@ KEYWORDS:
   DW KWL_E
   DW KWL_F
   DW KWL_G
-  DW KWNOLIST
+  DW KWL_H
   DW KWL_I
   DW KWNOLIST
   DW KWNOLIST
@@ -34,7 +34,7 @@ KEYWORDS:
   DW KWL_U
   DW KWL_V
   DW KWL_W
-  DW KWNOLIST
+  DW KWL_X
   DW KWNOLIST
   DW KWNOLIST
 
@@ -97,6 +97,10 @@ KWL_G:
   DB $CB,$CF
   DB 0
 
+KWL_H:
+  DB $DE,"EX",$A4
+  DB 0
+
 KWL_I:
   DB $84,"NPUT",$A3
   DB $85,"NPU",$D4
@@ -117,6 +121,7 @@ KWL_L:
 
 KWL_M:
   DB $CA,"ID",$A4
+  DB $DD,"O",$C4
   DB 0
 
 KWL_N:
@@ -166,6 +171,7 @@ KWL_S:
   DB $BF,"I",$CE
   DB $C4,"TR",$A4
   DB $D1,"TRING",$A4
+  DB $DF,"WA",$D0
   DB 0
 
 KWL_T:
@@ -187,4 +193,8 @@ KWL_V:
 
 KWL_W:
   DB $92,"AI",$D4
+  DB 0
+
+KWL_X:
+  DB $DC,"O",$D2
   DB 0

@@ -70,17 +70,26 @@ XPSELECT:
 
 ; Return NZ when the next byte at HL,
 ; after spaces, is a binary operator or
-; relation sign, + to <, so a simple
+; relation sign, + to <, \\, XOR or MOD,
+; so a simple
 ; form must go to the parser, and Z
 ; otherwise. HL moves past the spaces.
 ; A changes.
 
 XPHASOP:
   rst $20        ; A = the next byte
+  cp $5C         ; the \ operator
+  jr z,XPISOP
+  cp $DC         ; XOR
+  jr z,XPISOP
+  cp $DD         ; MOD
+  jr z,XPISOP
   cp $AA         ; below +
   jr c,XPNOOP
   cp $B4         ; above <
   jr nc,XPNOOP
+
+XPISOP:
   ld a,1         ; NZ: an operator
   or a
   ret
@@ -628,12 +637,18 @@ XPRDSP1:
   jp z,XPRLOG
   cp $B0         ; OR
   jp z,XPRLOG
+  cp $DC         ; XOR
+  jp z,XPRLOG
+  cp $5C         ; the \ operator
+  jp z,XPRIDM
+  cp $DD         ; MOD
+  jp z,XPRIDM
 
 ; + - * and / are left, and ^. The
 ; parser gives no other operator.
 
   cp $AA         ; below +
-  jr c,XPAUNSUP
+  jp c,XPAUNSUP
   cp $AE         ; ^
   jp z,XPRPOW
   jp nc,XPAUNSUP
@@ -720,12 +735,16 @@ XPRLOG:
   ld a,32+8      ; logic and floor
   call XPSELECT
   ld a,(XPGOP)
-  cp 175         ; AND is 1
-  ld a,1
+  ld b,1         ; AND is 1
+  cp 175
   jr z,XPRLOGOP
-  inc a          ; OR is 2
+  inc b          ; OR is 2
+  cp $B0
+  jr z,XPRLOGOP
+  inc b          ; XOR is 3
 
 XPRLOGOP:
+  ld a,b
   ld hl,(NOUTLOG)
 
 XPRPAIR:

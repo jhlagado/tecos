@@ -117,6 +117,8 @@ XPLOOP:
   jp z,XPSFUNC
   cp $D1         ; STRING$
   jp z,XPSFUNC
+  cp 222         ; HEX$, DEh
+  jp z,XPSFUNC
 
 XPNOFUN:
   cp '('         ; a group
@@ -275,10 +277,18 @@ XPREND:
 ; the caller takes it.
 
 XPNORMAL:
+  cp $5C         ; the \ of 7 \ 2
+  jr z,XPBINARY
+  cp $DC         ; XOR
+  jr z,XPBINARY
+  cp $DD         ; MOD
+  jr z,XPBINARY
   cp $AA         ; below +
   jp c,XPFINISH
   cp $B1         ; above OR
   jr nc,XPFINISH
+
+XPBINARY:
   ld (XPOP),a    ; kept over XPTAKE
   call XPTAKE    ; past the operator
   ld a,(XPOP)
@@ -707,11 +717,17 @@ XPBADDEP:
 
 ; Return in A the priority of operator
 ; A: ^ 127, unary minus 125, * and /
-; 123, + and - 121, relations 100, NOT
-; 90, AND 80 and OR 70. Only A and F
-; change.
+; 123, \ 122, MOD 121, + and - 119,
+; relations 100, NOT 90, AND 80, OR 70
+; and XOR 60. Only A and F change.
 
 XPPREC:
+  cp $5C         ; the \ operator
+  jr z,XPPIDV
+  cp $DD         ; MOD
+  jr z,XPPMOD
+  cp $DC         ; XOR
+  jr z,XPPXOR
   cp $D0         ; unary minus
   jr z,XPPNEG
   cp $E0         ; a relation mask
@@ -723,7 +739,19 @@ XPPREC:
   jr nc,XPPLOGIC
   cp $AC         ; * or /
   jr nc,XPPMUL
-  ld a,121       ; + or -
+  ld a,119       ; + or -
+  ret
+
+XPPIDV:
+  ld a,122       ; \
+  ret
+
+XPPMOD:
+  ld a,121       ; MOD
+  ret
+
+XPPXOR:
+  ld a,60        ; XOR
   ret
 
 XPPNEG:

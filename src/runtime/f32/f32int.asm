@@ -345,20 +345,19 @@ IMNEG:
   ld h,a
   ret
 
-; HL = HL / DE, signed words, rounded
-; down as storing an f32 quotient in an
-; integer rounds it. DE is not zero:
-; the caller's code tests that. A
-; quotient of 32768, from -32768 / -1,
-; jumps to TRAP_IQ. The sizes are
-; divided, and a negative quotient with
-; a remainder goes one further down.
-; AF, BC and DE change.
+; Divide the signed word HL by DE,
+; which is not zero. Returns HL the
+; quotient's size and DE the
+; remainder's, with bit 7 of B set when
+; the quotient is negative and bit 7 of
+; C when the dividend is. AF changes.
 
-I16DIV:
+IDCORE:
   ld a,h
-  xor d          ; the quotient's sign
-  push af
+  ld c,a         ; the dividend's sign
+  xor d
+  ld b,a         ; the quotient's sign
+  push bc
   call IMABS     ; the dividend's size
   ex de,hl
   call IMABS     ; the divisor's
@@ -382,20 +381,158 @@ IDGOES:
 
 IDNEXT:
   djnz IDSTEP
-  ld b,a         ; BC = the quotient
-  ld a,h
-  or l           ; A: any remainder
-  ld h,b
-  ld l,c         ; HL = the quotient
-  ld b,a         ; B: any remainder
-  pop af         ; the sign, in bit 7
-  jp p,IMPLUS    ; 32768 is too large
-  call IMNEG     ; a negative quotient
-  ld a,b
-  or a           ; with a remainder
+  ld d,a
+  ld e,c         ; DE = the quotient
+  ex de,hl       ; HL = it, DE remainder
+  pop bc         ; the two signs
+  ret
+
+; HL = HL / DE, signed words, rounded
+; down as storing an f32 quotient in an
+; integer rounds it. DE is not zero:
+; the caller's code tests that. A
+; quotient of 32768, from -32768 / -1,
+; jumps to TRAP_IQ. A negative quotient
+; with a remainder goes one further
+; down. AF, BC and DE change.
+
+I16DIV:
+  call IDCORE
+  bit 7,b        ; a positive quotient?
+  jr z,IMPLUS    ; 32768 is too large
+  call IMNEG     ; a negative one
+  ld a,d
+  or e           ; with a remainder
   ret z
   dec hl         ; rounds down
   ret
+
+; HL = HL \ DE: the quotient with its
+; fraction dropped, so -7 \ 2 is -3. DE
+; is not zero. 32768 jumps to TRAP_IQ.
+; AF, BC and DE change.
+
+I16IDV:
+  call IDCORE
+  bit 7,b        ; a positive quotient?
+  jr z,IMPLUS
+  jr IMNEG       ; a negative one
+
+; HL = HL MOD DE: the remainder of that
+; division, with the dividend's sign,
+; so -7 MOD 2 is -1. DE is not zero.
+; AF, BC and DE change.
+
+I16MOD:
+  call IDCORE
+  ex de,hl       ; HL = the remainder
+  bit 7,c        ; a negative dividend?
+  ret z
+  jr IMNEG
+
+; The f32 values at HL and DE, each
+; rounded down to a word, are divided,
+; and the quotient, when A is 0, or the
+; remainder, when A is 1, replaces the
+; value at HL. Returns carry clear, or
+; carry set with nothing stored when
+; the divisor is zero. A value outside
+; -32768 to 32767 jumps to TRAP_IQ. The
+; words go in IDWORK, so calls must not
+; overlap. Main registers change.
+
+F32IDM:
+  push af        ; which result
+  push hl        ; the destination
+  ex de,hl
+  ld de,IDWORK
+  call F32I16    ; the divisor's word
+  pop hl
+  push hl
+  ld de,IDWORK+2
+  call F32I16    ; the dividend's word
+  ld hl,(IDWORK+2)
+  ld de,(IDWORK)
+  ld a,d
+  or e           ; a zero divisor?
+  jr z,IDZERO
+  pop bc         ; the destination
+  pop af
+  push bc
+  or a           ; the quotient?
+  jr nz,IDREM
+  call I16IDV    ; the quotient
+  jr IDSTORE
+
+IDREM:
+  call I16MOD    ; the remainder
+
+IDSTORE:
+  ld (IDWORK),hl
+  ld hl,IDWORK   ; the word result
+  pop de         ; the destination
+  call I16F32    ; promoted to an f32
+  or a           ; carry clear
+  ret
+
+IDZERO:
+  pop hl         ; drop both
+  pop af
+  scf
+  ret
+
+; Make the hex digits of the f32 at HL,
+; rounded down to a word as an address
+; is, so -32768 to 65535 or it is
+; TRAP_IQ's error. Returns HL at the
+; digits, with no leading zeros, and B
+; their count, 1 to 4. They are in
+; IDWORK. AF, C and DE change.
+
+F32HEX:
+  ld de,IDWORK
+  call F32ADR    ; the word
+  ld hl,(IDWORK)
+  ld de,IDWORK   ; the digits go here
+  ld b,4         ; four of them
+
+HXDIGIT:
+  xor a
+  add hl,hl      ; the top four bits
+  rla            ; come out into A
+  add hl,hl
+  rla            ; the second
+  add hl,hl
+  rla            ; the third
+  add hl,hl
+  rla            ; and the fourth
+  add a,'0'      ; 0 to 9
+  cp '9'+1
+  jr c,HXPUT
+  add a,7        ; A to F
+
+HXPUT:
+  ld (de),a      ; the digit
+  inc de
+  djnz HXDIGIT
+  ld hl,IDWORK   ; from the first
+  ld b,4
+
+; Step past leading zeros, but keep the
+; last digit.
+
+HXLEAD:
+  ld a,b
+  dec a          ; one digit left?
+  ret z
+  ld a,(hl)
+  cp '0'         ; a leading zero?
+  ret nz
+  inc hl
+  dec b
+  jr HXLEAD
+
+IDWORK:   DW    0,0
 
 %include "FLOOROPS.ASM"
 INTEND:

@@ -55,6 +55,133 @@ TRYOUT:
   DB 4,$C1,$48,$ED,$79
   jp NEXTSTMT
 
+; Compile WAIT port,mask or WAIT
+; port,mask,flip with HL after WAIT,
+; each a byte argument. The code reads
+; the port, exclusive-ORs the byte with
+; flip, zero if it is not given, ANDs
+; it with mask, and does so again until
+; the result is not zero. Nothing
+; breaks into the wait. A missing comma
+; is SYNTAX. Jumps on to the next
+; statement. Main registers change.
+
+TRYWAIT:
+  call OUTARG    ; A = the port
+  ld a,$F5       ; PUSH AF
+  rst $08
+  call EXPECT    ; then the mask
+  DB ','
+  call OUTARG    ; A = the mask
+  ld a,$F5       ; PUSH AF
+  rst $08
+  rst $20
+  cp ','         ; a flip byte too?
+  jr nz,WAITNONE
+  inc hl         ; past the comma
+  call OUTARG    ; A = the flip byte
+  jr WAITLOOP
+
+WAITNONE:
+  ld a,175       ; XOR A: no flip
+  rst $08
+
+; LD D,A, POP AF, LD E,A and POP BC put
+; flip in D, mask in E and the port in
+; B. LD C,B, then IN A,(C), XOR D, AND
+; E and JR Z back to the IN.
+
+WAITLOOP:
+  rst $18
+  DB 5,$57,$F1,$5F,$C1,$48
+  rst $18
+  DB 6,$ED,$78,$AA,$A3,$28,$FA
+  jp NEXTSTMT
+
+; Compile SWAP a,b with HL after SWAP.
+; Each is a variable or an array
+; element, and the two must be of one
+; kind, or it is TYPE MISMATCH. The
+; code has both addresses on the stack
+; and exchanges the values a byte at a
+; time: four bytes for an f32, two for
+; an integer and three for a string's
+; descriptor. Jumps on to the next
+; statement. Main registers change.
+
+TRYSWAP:
+  xor a
+  ld (INTT),a    ; no element yet
+  call SWAPOPER  ; A = the first's kind
+  push af
+  call EXPECT    ; then the second
+  DB ','
+  call SWAPOPER
+  pop bc         ; B = the first's kind
+  cp b           ; the same kind?
+  jp nz,TYPERR
+  ld c,4         ; an f32's bytes
+  or a
+  jr z,SWAPSIZE
+  ld c,2         ; an integer's
+  dec a
+  jr z,SWAPSIZE
+  ld c,3         ; a descriptor's
+
+; POP DE, POP HL and LD B,size, then
+; LD A,(DE), LD C,(HL), LD (HL),A, LD
+; A,C, LD (DE),A, INC HL, INC DE and
+; DJNZ for each byte.
+
+SWAPSIZE:
+  rst $18
+  DB 3,$D1,$E1,$06
+  ld a,c
+  rst $08        ; the size
+  rst $18
+  DB 5,$1A,$4E,$77,$79,$12
+  rst $18
+  DB 4,$23,$13,$10,$F7
+  ld a,(INTT)
+  or a           ; an element was used?
+  jp z,NEXTSTMT
+  push hl        ; the source cursor
+  jp XPEMPNX     ; free its slots
+
+; Compile one of SWAP's operands at HL:
+; code that pushes the address of the
+; variable or element. Returns A its
+; kind and HL after it. A name that
+; cannot be one is SYNTAX. Main
+; registers change.
+
+SWAPOPER:
+  rst $20
+  ld (ARSTART),hl
+  call NAMEKS    ; A = its kind
+  ld (TARGTYPE),a
+  ld c,a
+  ld a,(hl)
+  cp '('         ; an element?
+  jr z,SWAPELEM
+  ld a,c
+  push af        ; the kind
+  call VCELL     ; DE = its cell
+  rst $28        ; LD HL,cell
+  ld a,$E5       ; PUSH HL
+  rst $08
+  pop af
+  ret
+
+SWAPELEM:
+  push bc        ; the kind
+  ld a,1
+  ld (INTT),a    ; slots are in use
+  call ARPARSE   ; pushes its address
+  pop bc
+  ld a,c
+  ret
+
 ; Compile the expression at HL into
 ; code that leaves it in A as a byte
 ; argument. A string is TYPE MISMATCH.

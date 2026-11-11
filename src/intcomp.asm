@@ -5,6 +5,8 @@
 ;   V% = A%        V% = A% + B%
 ;   V% = n         V% = A% - B%
 ;   V% = A% * B%   V% = A% / B%
+;   V% = A% \ B%   V% = A% MOD B%
+;   V% = A% AND B%, OR and XOR too
 ;
 ; and an IF whose condition is one
 ; relation between two operands, as in
@@ -100,8 +102,9 @@ INTARLET:
   jp NEXTSTMT
 
 ; Read a value at HL: one operand, or
-; two with + - * or / between them, up
-; to the statement's end. Returns carry
+; two with one of INTOPS's operators
+; between them, up to the statement's
+; end. Returns carry
 ; clear with INTA, INTB and INTOP set
 ; and HL at the end, or carry set when
 ; it is anything else. Main registers
@@ -113,11 +116,14 @@ INTVALUE:
   ld de,INTA
   call INTKEEP   ; kept as the first
   ld a,(hl)
+  push hl
+  ld hl,INTOPS
+  ld bc,9        ; nine operators
+  cpir           ; Z: it is one
+  pop hl
   ld b,0         ; no operator
-  sub $AA        ; from the + token
-  cp 4           ; one of + - * and /?
-  jr nc,INTEND
-  ld b,(hl)      ; the operator
+  jr nz,INTEND
+  ld b,a         ; the operator
   inc hl         ; past it
   push bc
   call INTOPER   ; the second operand
@@ -148,22 +154,17 @@ INTEMITV:
   ld bc,1        ; into DE, as it is
   call INTLOAD
 
-; The hook, I16MUL and I16DIV come with
-; the conversions, which are selected
-; with the floor and the slots as every
-; program has them.
+; + and -: OR A, then ADC HL,DE or SBC
+; HL,DE, which set the overflow flag as
+; ADD does not, and JP PE to the
+; ILLEGAL QUANTITY hook.
 
-  ld a,64+8+4
-  call XPSELECT
   ld a,(INTOP)
-  cp $AC         ; * or /?
-  jr nc,INTMD
-
-; OR A, then ADC HL,DE or SBC HL,DE,
-; which set the overflow flag as ADD
-; does not, and JP PE to the ILLEGAL
-; QUANTITY hook.
-
+  cp $AC         ; + or -?
+  jr nc,INTOTHER
+  cp $5C         ; and not \
+  jr z,INTOTHER
+  call INTHOOKS
   rst $18
   DB 2,$B7,$ED   ; OR A, the ED prefix
   ld a,(INTOP)
@@ -179,26 +180,116 @@ INTSUM:
   rst $30        ; the jump
   ret
 
-; CALL I16MUL, which raises ILLEGAL
-; QUANTITY itself. For a division, LD
-; A,D, OR E and JP Z to the DIVISION BY
-; ZERO hook come first, then CALL
-; I16DIV.
+; AND, OR and XOR work on each byte: LD
+; A,H, the operation with D, LD H,A,
+; then the same with L and E. C is the
+; opcode for D, and the one for E
+; follows it.
+
+INTOTHER:
+  ld c,$A2       ; AND D
+  cp 175         ; the AND token
+  jr z,INTBITS
+  ld c,$B2       ; OR D
+  cp $B0
+  jr z,INTBITS
+  ld c,$AA       ; XOR D
+  cp $DC
+  jr nz,INTMD
+
+INTBITS:
+  ld a,$7C       ; LD A,H
+  rst $08
+  ld a,c
+  rst $08        ; with D
+  ld a,$67       ; LD H,A
+  rst $08
+  ld a,$7D       ; LD A,L
+  rst $08
+  ld a,c
+  inc a
+  rst $08        ; with E
+  ld a,$6F       ; LD L,A
+  rst $08
+  ret
+
+; * is CALL I16MUL, which raises
+; ILLEGAL QUANTITY itself. A division
+; first has LD A,D, OR E and JP Z to
+; the DIVISION BY ZERO hook, then CALL
+; I16DIV, I16IDV for \ or I16MOD.
 
 INTMD:
+  call INTHOOKS
+  ld a,(INTOP)
   ld de,I6_MUL
-  jr z,INTMDGO   ; multiplying
+  cp $AC         ; multiplying?
+  jr z,INTMDGO
   ld a,1         ; brings the hook
   ld (MODIDIV),a
   rst $18
   DB 3,$7A,$B3,$CA
   ld de,(NOUTDIV)
   rst $10        ; the hook's address
+  ld a,(INTOP)
   ld de,I6_DIV
+  cp $AD         ; the / token?
+  jr z,INTMDGO
+  ld de,I6_IDV
+  cp $5C         ; the \ operator?
+  jr z,INTMDGO
+  ld de,I6_MOD
 
 INTMDGO:
   ld hl,(NOUTI16)
   jp CALLREL     ; CALL the entry
+
+; The ILLEGAL QUANTITY hook and the
+; integer routines come with the
+; conversions, which are selected with
+; the floor and the slots as every
+; program has them. A, B and C change.
+
+INTHOOKS:
+  ld a,64+8+4
+  jp XPSELECT
+
+; \ and MOD: LD HL,left, LD DE,right
+; and LD A,n, n 0 for \ and 1 for MOD,
+; then CALL F32IDM and JP C to the
+; DIVISION BY ZERO hook, which an
+; integer division brings in.
+
+XPRIDM:
+  ld a,64+8+4    ; conversions, floor
+  call XPSELECT
+  ld a,1         ; and the hooks
+  ld (MODIDIV),a
+  ld hl,(NOUTI16)
+  ld de,I6_IDM
+  add hl,de      ; F32IDM, relocated
+  ld (XPHELP),hl
+  ld a,(XPGOP)
+  cp $DD         ; MOD?
+  ld a,0         ; \ is 0
+  jr nz,XPRIDMOP
+  inc a          ; MOD is 1
+
+XPRIDMOP:
+  ld (XPHSEL),a  ; its selector
+  call XPPAIR    ; left and right
+  call XPRCALL   ; LD A,n: CALL it
+  ld a,$DA       ; JP C,hook
+  ld de,(NOUTDIV)
+  rst $30
+  jp XPSETOK     ; free the right slot
+
+; The operators a 16-bit value may
+; have: + - * / AND OR XOR MOD and \.
+
+INTOPS:
+  DB $AA,$AB,$AC,$AD,175
+  DB $B0,$DC,$DD,$5C
 
 ; Compile an IF's condition at HL when
 ; it is one relation between two
@@ -530,9 +621,14 @@ INTLIT:
   ret c
   call INTFRAC   ; a point or E next?
   ret c
+  dec b          ; negative: any word
+  jr z,INTLITOK
   ld a,d
   add a,a        ; past 32767?
-  ld a,0         ; kind: a number
+  ret c
+
+INTLITOK:
+  xor a          ; kind: a number
   ret
 
 ; Return carry set when the byte at HL
@@ -650,6 +746,49 @@ INTKEEP:
   pop hl
   ret
 
+; Read a whole number at HL, with a
+; minus token before it or not.
+; Returns carry clear, DE the number as
+; a word, B 1 when it is negative and 0
+; when not, and HL after it. Returns
+; carry set when there is no digit,
+; when a positive number passes 65535
+; or a negative one -32768, with HL
+; undefined. AF, BC, DE and HL change.
+
+INTNUM:
+  ld a,(hl)
+  cp $AB         ; a minus token?
+  jr z,INTNEG
+  call INTDIGS   ; DE = the number
+  ld b,0         ; not negative
+  ret
+
+INTNEG:
+  inc hl         ; past the minus
+  call INTDIGS   ; DE = its size
+  ret c
+  ld a,d
+  cp $80         ; up to 32768?
+  jr c,INTNEGOK
+  scf
+  ret nz         ; 32769 or more
+  ld a,e
+  or a           ; exactly 32768?
+  scf
+  ret nz
+
+INTNEGOK:
+  xor a
+  sub e          ; DE = the number
+  ld e,a
+  sbc a,a
+  sub d
+  ld d,a
+  ld b,1         ; negative
+  or a           ; carry clear
+  ret
+
 ; Read the digits at HL as a number.
 ; Returns carry clear, DE the number
 ; and HL after the digits, or carry set
@@ -657,7 +796,7 @@ INTKEEP:
 ; passes 65535, with HL undefined. AF,
 ; BC, DE and HL change.
 
-INTNUM:
+INTDIGS:
   ld a,(hl)      ; the first byte
   sub '0'
   cp 10          ; a digit first?
