@@ -13,8 +13,8 @@ The SAVE repair is qualified in emulation only. These source states matter:
 | current | `4f62239086e63c8dcf8c4b574f4998891fb38568181b83defb07d8cf0526fc69` (12334 bytes) | `00h` padding in the last record ends a file, and error 03 gives the bad byte's line and column |
 
 The current image `4f622390…` is the release 1 TED candidate. `build.json`
-and `dist/TED.COM` record it, built and checked against desktop Atom by
-`tools/build-ted.sh --atom --record`. It is evidenced in emulation only, on
+and `dist/TED.COM` record it; `tools/build-ted.sh` builds it with `TAS` and
+fails on any other bytes. It is evidenced in emulation only, on
 TEC-OS: `ted/test/saveos.mjs` passes 7 cases, `ted/test/loados.mjs` 20, and
 `ted/test/langos.mjs` 11 with a stand-in `BAZA.COM` and one more that records
 a real BAZA. With Baza `ae6a00d`'s `dist/` that one builds and runs under
@@ -67,8 +67,9 @@ five generated TDB inputs above and no other faults.
 The separate DBE-53 listing fix adds `jr stPast` after the one-byte fallback.
 Its four native cases ran once against the historical TEC-OS `814bc44` ROM
 (Origo P5 `dbe53native01`); the tracked `tdb/test/dbe53/bundle.dat` stays
-inactive. TDB is outside release 1, and `build.json` still records its
-pre-repair image `adce6242`.
+inactive. TDB is outside release 1. `build.json` records its image after the repair,
+`5fce23d5…`, which `TAS` builds; the record before it was the pre-repair
+`adce6242`.
 
 In source83.tsv, current hashes and byte counts include the wording revision
 and the DBE-53 listing repair. The origin columns retain their historical input

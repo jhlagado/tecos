@@ -18,8 +18,8 @@ in the last record. Little-endian throughout.
 | 0 | 4 | `TDBG` |
 | 4 | 1 | Version, 1 |
 | 5 | 1 | Flags, 0 |
-| 6 | 2 | The image's first address (Atom's output base, `0100h` for CP/M) |
-| 8 | 2 | The image's end: Atom's high-water mark, exclusive |
+| 6 | 2 | The image's first address (`0100h` for CP/M) |
+| 8 | 2 | The image's end: the high-water mark, exclusive |
 | 10 | 2 | Sum of the image's bytes, modulo 65,536 |
 | 12 | 2 | The record the sorted globals start in |
 | 14 | 2 | Number of globals |
@@ -30,9 +30,9 @@ in the last record. Little-endian throughout.
 | 24 | 2 | Reserved, 0 |
 | 26 | 102 | Undefined |
 
-The sum is the 16-bit sum of every byte Atom emitted and every patch byte that
+The sum is the 16-bit sum of every byte the assembler emitted and every patch byte that
 replaced a placeholder, which equals the sum of the image's bytes when no
-`ORG` makes output overlap and placeholders are zero, as Atom's are. A reader
+`ORG` makes output overlap and placeholders are zero, as they are. A reader
 sums the loaded image from the first address to the end and refuses a file
 whose sum differs.
 
@@ -144,7 +144,8 @@ above the group's lowest.
 ### Parts: tagged record `FEh 50h`
 
 `FEh`, `50h`, a 1-byte count and that many 11-byte CP/M names, 8 of name and
-3 of type, space-padded: the source parts in Atom's order, part 0 the root.
+3 of type, space-padded: the source parts in the order the assembler numbers
+them, part 0 the root.
 
 ### Part lengths: tagged record `FEh 60h`
 
@@ -157,11 +158,11 @@ part whose file is not that length now, up to its first `^Z`.
 The stream ends. Zeros pad it to a record boundary, and the globals start in
 the record the header gives. Zeros pad them to a record boundary, and the
 header follows. Every offset is within a record or a part, so a file is not
-limited to 64 KB: Atom's own source gives 106,240 bytes.
+limited to 64 KB.
 
 ## Symbol records
 
-Eight bytes, Atom's own: six bytes of packed name and the value.
+Eight bytes: six bytes of packed name and the value.
 
 | Byte 5 bit | Meaning |
 | --- | --- |
@@ -177,7 +178,7 @@ characters 1–3, 4–6, and 7–8 in the third word, each word `c1 × 1600 +
 c2 × 40 + c3`, the third `c7 × 40 + c8` in 11 bits.
 
 The globals are heap-sorted by value at the end of the pass, after the
-symbol file has been written from them in Atom's order. Equal values keep
+symbol file has been written from them in the symbol table's order. Equal values keep
 no particular order.
 
 ## What a reader builds
@@ -197,7 +198,8 @@ and this file by these rules.
 
 1. **Regions decide code or data.** A region runs to the next or to the
    image's end. Image bytes before the first region are bytes. Code decodes
-   instruction by instruction; a byte that decodes to no form Atom emits, or
+   instruction by instruction; a byte that decodes to none of `TDECODE`'s forms
+   ([tdb.md](tdb.md)), or
    to one that would run past the next label, the next region or the image,
    prints as `DB`. Bytes print as `DB` and words as `DW`, at most 16 items a
    line; text as `DB` with printable characters other than `"` and `\` in

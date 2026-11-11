@@ -83,7 +83,7 @@ and of the source parts goes.
 @does   decode the instruction at HL into the 17-byte record at IX
 in      HL = the instruction's address, which is also its PC
 in      IX = the record
-out     A = the length, 1 to 4, or 0 when the bytes are no form Atom emits
+out     A = the length, 1 to 4, or 0 when the bytes are none of the forms below
 out     carry set when A is 0, clear otherwise
 out     the record, every one of its 17 bytes written
 preserves IX, IY
@@ -119,12 +119,13 @@ Fixed operands, numbered from 1: A B C D E H L I R AF AF' BC DE HL SP IX IY
 IXH IXL IYH IYL (BC) (DE) (HL) (SP) (C) (IX) (IY) NZ Z NC PO PE P M 0. The
 condition C is fixed operand C.
 
-Operands are in Atom's source order. `ADD`, `ADC` and `SBC` take `A` as
-their first operand; `SUB`, `AND`, `XOR`, `OR` and `CP` do not. The forms are
-exactly those desktop Atom assembles back to the same bytes: no `ED` form of
-`LD (nn),HL` or `LD HL,(nn)`, no duplicate `NEG`, `RETN` or `IM`
-encodings, no `LD IXH,n`, no prefix that changes nothing, and `DD CB`
-register-copy forms for the shifts, `RES` and `SET` but not `BIT`.
+Operands are in source order. `ADD`, `ADC` and `SBC` take `A` as their first
+operand; `SUB`, `AND`, `XOR`, `OR` and `CP` do not. The forms are a fixed set:
+no `ED` form of `LD (nn),HL` or `LD HL,(nn)`, no duplicate `NEG`, `RETN` or
+`IM` encodings, no `LD IXH,n`, no prefix that changes nothing, and `DD CB`
+register-copy forms for the shifts, `RES` and `SET` but not `BIT`. An
+undocumented form among them, such as `SLL` or `IXH`, is how TDB lists those
+bytes; `TAS` takes it only as `DB`.
 
 ### TSUCC
 
