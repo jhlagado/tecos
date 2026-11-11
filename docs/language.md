@@ -76,9 +76,12 @@ LOOP:
   a line, `\\`, `\ \` and a trailing `\` are refused the same way.
 - A `%` line holds one directive, with no `\` after it. `%IF 1 \ nop` is
   refused as `unexpected text`, at the value's column (1:5).
-- An error names the line and the column of the statement it is in.
+- An error names the line, and the column of the failing place in that
+  statement.
 - Labels on their own lines, at most three statements a line and a comment
-  ending each are the recommended style, not rules.
+  ending each are the recommended style, not rules. `TAS` accepts either
+  layout; no checker enforces the style, and the compact checker doesn't
+  apply to a source written in it.
 
 ## What is accepted beyond Atom
 
@@ -118,7 +121,7 @@ column can differ.
 | Includes | 9 files deep |
 | Source files | 255 in a build; the 256th is refused as `includes too deep` |
 | Lines | 65,535 in a file; past that the debug file's line numbers wrap |
-| A line's code, before its comment | 128 characters, blanks counted: those before the comment, trailing ones and a line of blanks only. The 129th is refused as `line too long` at column 129. A comment may be any length |
+| A line's code, before its comment | 128 characters, blanks counted: those before the comment, trailing ones and a line of blanks only. The 129th is refused as `line too long` at column 129. A line in a branch not taken, a `%INCLUDE` line, a false `%IF` and an active `%ELSE` aren't measured. A line much longer than 128 can be cut by the source window first and gives the error of its cut text instead; either way it is refused. A comment may be any length |
 
 Symbols come down from the top of the TPA and the image goes up from the code.
 When they meet, the image's old records go to the work file and the last 4K stays
