@@ -5,7 +5,7 @@ programs on the machine itself, from the CCP.
 
 | Program | What it is |
 | --- | --- |
-| `TAS.COM` | A one-pass Z80 assembler for Atom's language, with a writer for debug files |
+| `TAS.COM` | A one-pass Z80 assembler, with a writer for debug files |
 | `TDB.COM` | A debugger that loads a `.COM` and its debug file and lists the program rebuilt from its bytes |
 | `TED.COM` | Edit with a line argument, a project file and keys that build, run and come back, for `.ASM` and `.BAS` |
 
@@ -68,8 +68,8 @@ assembles `NAME.ASM` to `NAME.COM`, or to `OUT.TYP`: a type of `SVC` makes a
 TEC-OS driver and any other type a flat image, except `DBG` and types starting with `$`, which are refused.
 `NAME.DBG` goes on the source's drive under the source's name, in the format of
 [docs/format.md](docs/format.md). `TAS` is a one-pass assembler of about
-10K with the image in memory: what Atom accepts it assembles to the same bytes,
-except where [docs/language.md](docs/language.md) says it refuses. A failed build
+10K with the image in memory, for the documented Z80 instructions; its language
+is [docs/language.md](docs/language.md). A failed build
 normally keeps earlier outputs and leaves no work file. Its known limits are in
 [docs/language.md](docs/language.md): with `THOR.SES` present, a failure replaces
 an output named `THOR.ERR`; a read-only work file stops the build at the BDOS and
@@ -78,8 +78,8 @@ can leave `NAME.$$D`; and a full disk or directory can lose the error record.
 - **Limits:** names of 8 characters, 9 include levels,
   images to the top of memory, 65,279 bytes from `0100h`, with old records on disk
   once the arena fills, and about 2,750 symbols alone on the full TPA.
-- **Language differences:** `IN A,n`, `OUT n,A`, `LD BC,DE` and undocumented
-  instructions are refused, as are `INCBIN`, `%DEFINE`, `%LINE` and a backward `ORG`.
+- **Refused:** `IN A,n`, `OUT n,A`, `LD BC,DE` and undocumented
+  instructions, `INCBIN`, `%DEFINE`, `%LINE` and a backward `ORG`.
   `%INCLUDE` is taken at any line start and `%IF` with any known expression and an
   optional `==`.
 - **Several statements on a line:** `ld a,1 \ inc b \ ret`, a backslash between
