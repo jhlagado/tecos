@@ -23,6 +23,12 @@ A>HELLO
 HELLO FROM BAZA
 ```
 
+While it works, `BAZA` turns a progress mark, `|`, `/`, `-` and `\` in
+turn, at the start of the line, about twice a second on BOUNCE's compile.
+Each mark is followed by a backspace, so the compiler's message writes
+over the last one. The marks go to the console only, never into
+`THOR.ERR`, and the compiled program is the same with or without them.
+
 `BAZA HELLO` reads `HELLO.BAS`, or `HELLO.BAZ` when there is no `.BAS`, and
 writes `HELLO.COM` on the same drive. The program is written under a
 temporary name and replaces an existing `HELLO.COM` only when the compile
@@ -33,7 +39,7 @@ drive or on the drive `BAZA.COM` was loaded from:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 13,056 bytes, self-extracting |
+| `BAZA.COM` | The compiler, 13,184 bytes, self-extracting |
 | `BAZA.RTL` | The runtime library the compiler copies into programs, 12,032 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as

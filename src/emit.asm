@@ -560,8 +560,7 @@ EMITRET:
 
 FLUSH:
   ld de,OUTBUF
-  ld c,26        ; select DMA record
-  call 5
+  call SETDMA    ; select DMA record
   ld de,OUTFCB
   ld c,21        ; sequential write
   call 5
@@ -577,3 +576,56 @@ CLEAROUT:
   inc hl
   djnz CLEAROUT
   ret
+
+; Set the DMA to DE for a disk record,
+; and turn the progress mark on the
+; first record and every eighth after
+; it, so that a long compile
+; shows that it is working. The mark is
+; |, /, - or \ in turn, then a
+; backspace, so the cursor stays on it
+; and the next mark or message covers
+; it. Marks go straight to the console
+; through BDOS function 6, so THOR.ERR
+; never holds one. AF and BC change. DE
+; and HL survive.
+
+SETDMA:
+  ld a,(TICKS)   ; records so far
+  inc a
+  ld (TICKS),a
+  and 7          ; the first of eight?
+  cp 1
+  jr nz,SETDMAX
+  push de        ; the DMA address
+  push hl
+  ld a,(TICKS)
+  rrca           ; eighths
+  rrca
+  rrca
+  and 3          ; which mark
+  ld e,a
+  ld d,0
+  ld hl,MARKS    ; its character
+  add hl,de
+  ld e,(hl)      ; the mark
+  call CONOUT
+  ld e,8         ; then a backspace
+  call CONOUT
+  pop hl
+  pop de         ; the DMA address
+
+SETDMAX:
+  ld c,26        ; BDOS set DMA
+  jp 5
+
+; Send E to the console through BDOS
+; function 6. All registers may change.
+
+CONOUT:
+  ld c,6         ; direct console I/O
+  jp 5
+
+; The four progress marks.
+
+MARKS:    DB    124,47,45,92

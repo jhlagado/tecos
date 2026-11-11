@@ -1,30 +1,32 @@
 # Compiler size account
 
-## Current: 13,056 file bytes
+## Current: 13,184 file bytes
 
-`BAZA.COM` is 13,056 file bytes. It is self-extracting: a 29-byte loader,
-the compiler image packed into 12,926 bytes, and an 82-byte decoder, all
+`BAZA.COM` is 13,184 file bytes. It is self-extracting: a 43-byte loader,
+the compiler image packed into 12,980 bytes, and an 82-byte decoder, all
 from `src/unpack.asm` and assembled by native TAS. The loader moves the
 packed bytes and the decoder up to their working place, and the decoder
 rebuilds the image at 0100h and enters it at `START`. The image is the
-compiler as it was built before packing: 17,024 file bytes, 17,011 of
+compiler as it was built before packing: 17,152 file bytes, 17,060 of
 code and initialised data. `tools/pack-com.mjs` chooses the packed
 stream, and `tools/build-native.mjs` boots the packed file under TEC-OS
 and requires the exact image at `START`, with 0100h entered once.
 The runtime library `BAZA.RTL` is 12,032 bytes. The 130-byte build
 receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped file
 does not hold it. The zero-filled workspace starts at `BSSBASE`, 4700h:
-1,987 bytes of numeric work, the operator and type stacks, FCBs, buffers
+1,988 bytes of numeric work, the operator and type stacks, FCBs, buffers
 and compiler state, then the 768-byte stack. The compiler's memory image
-is 20,675 bytes, which is what limits the size of the program it can
+is 20,676 bytes, which is what limits the size of the program it can
 compile. The packed bytes and the decoder are rebuilt within it, so
 packing needs no more memory. When the BDOS sits below the end of that
 image the loader warm boots before anything is unpacked, so no `NOMEM`
 message or `THOR.ERR` is written. The TEC-OS TPA is more than twice that
 size, so the case does not arise there.
 
-Unpacking costs about a million cycles, a quarter of a second at 4 MHz,
-once per compile: `BOUNCE.BAS` compiles in 24.2 seconds instead of 24.0.
+Unpacking takes about 0.8 seconds at 4 MHz, once per compile, and the
+smaller file loads about 0.6 seconds sooner, so a compile takes about a
+quarter of a second longer: `BOUNCE.BAS` compiled in 24.2 seconds instead
+of 24.0, and the progress mark adds 0.2 more.
 Compiled programs are byte for byte the same, so they run at the same
 speed.
 
@@ -37,21 +39,23 @@ from the TAS debug file:
 | `callcomp.asm` | 1,348 |
 | `intcomp.asm` | 929 |
 | `expr.asm` | 918 |
-| `data.asm` | 762 |
+| `data.asm` | 841 |
 | `strexpr.asm` | 759 |
 | `decf32.asm` | 685 |
 | `errors.asm` | 669 |
 | `level2.asm` | 666 |
 | `datacomp.asm` | 654 |
-| `emit.asm` | 598 |
+| `emit.asm` | 651 |
 | `scan.asm` | 529 |
-| the other 28 files | 7,126 |
+| the other 28 files | 7,122 |
 
 The compression pass after the BASIC-80 additions took the file from
 17,536 bytes to 13,056. Rewrites in the source took 523 bytes from the
 code: one shared error-message suffix, table-driven statement dispatch
 and operator priorities, token sets tested with one routine, shared
-literal emission and shared tails. Packing took 3,968 more.
+literal emission and shared tails. Packing took 3,968 more. The progress
+mark then added 49 bytes to the image and 14 to the loader, which took
+the file to 13,184.
 
 Compression took the compiler from 17,152 bytes, once the Level II and V2
 features were in, to 14,848 in round one and 13,952 in round two (Origo P7

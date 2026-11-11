@@ -156,8 +156,7 @@ READBYTE:
   or a           ; record bytes remain?
   jr nz,HAVEBYTE
   ld de,SRCBUF
-  ld c,26        ; select DMA record
-  call 5
+  call SETDMA    ; select DMA record
   ld de,SRCFCB
   ld c,20        ; sequential read
   call 5

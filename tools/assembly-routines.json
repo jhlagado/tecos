@@ -51,7 +51,9 @@
     "SETCTRL",
     "I16WORD",
     "POSFWD",
-    "LITJP"
+    "LITJP",
+    "SETDMA",
+    "CONOUT"
   ],
   "src/files.asm": [
     "MAKETEMP",

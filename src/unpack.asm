@@ -36,8 +36,10 @@ FILEEND   EQU   $0200
 ; boot, since no message is unpacked
 ; yet. Move the packed bytes and the
 ; decoder up, the last byte first, as
-; the two places overlap, and run the
-; decoder.
+; the two places overlap. Show the
+; first progress mark, |, with the
+; cursor left on it, as the compiler
+; shows the next, and run the decoder.
 
 UNLOAD:
   ld hl,(6)      ; the BDOS's base
@@ -50,6 +52,12 @@ UNLOAD:
   ld de,DECEND-1
   ld bc,BODYLEN
   lddr           ; to the working place
+  ld e,124       ; the first mark
+  ld c,6         ; BDOS direct console
+  call 5
+  ld e,8         ; then a backspace
+  ld c,6
+  call 5
   jp DECADDR     ; rebuild the compiler
 %ENDIF
 

@@ -202,8 +202,7 @@ LIBBYTE:
   ld (LIBFCB+34),a
   ld (LIBFCB+35),a
   ld de,SRCBUF   ; the record buffer
-  ld c,26        ; BDOS set DMA
-  call 5
+  call SETDMA    ; BDOS set DMA
   ld de,LIBFCB
   ld c,33        ; BDOS random read
   call 5

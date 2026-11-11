@@ -87,11 +87,11 @@ export function packCompiler(h,image,{stackTop,stackBase}){
 
 // The compiler image inside a packed BAZA.COM, read through the loader's
 // constants: LDDR's destination end at offset 19, the decoder's address at
-// 27 and, in the decoder, OUTEND at 10.
+// 41, after the first progress mark, and, in the decoder, OUTEND at 10.
 export function unpackFile(file){
   const f=Buffer.from(file),w=i=>f[i]|f[i+1]<<8;
-  assert.deepEqual([f[0],f[15],f[18],f[21],f[24],f[25],f[26]],[0x2a,0x21,0x11,0x01,0xed,0xb8,0xc3],'a packed BAZA.COM loader');
-  const fileEnd=w(16)+1,decEnd=w(19)+1,decAddr=w(27),body=w(22),at=fileEnd-0x100-(decEnd-decAddr);
+  assert.deepEqual([f[0],f[15],f[18],f[21],f[24],f[25],f[40]],[0x2a,0x21,0x11,0x01,0xed,0xb8,0xc3],'a packed BAZA.COM loader');
+  const fileEnd=w(16)+1,decEnd=w(19)+1,decAddr=w(41),body=w(22),at=fileEnd-0x100-(decEnd-decAddr);
   assert.equal(f[at],0x21);const outEnd=w(at+10);
   return decode(f.subarray(fileEnd-0x100-body),outEnd-0x100);
 }

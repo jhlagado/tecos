@@ -35,12 +35,12 @@ behaviour, and the README lists what is not included.
 
 | File | Bytes |
 | --- | ---: |
-| `BAZA.COM` | 13,056 |
+| `BAZA.COM` | 13,184 |
 | `BAZA.RTL` | 12,032 |
 
-`BAZA.COM` is self-extracting: it unpacks the 17,024-byte compiler image
-in place before it starts, which takes about a quarter of a second. The
-compiler occupies 20,675 bytes of memory when it runs, its zero-filled
+`BAZA.COM` is self-extracting: it unpacks the 17,152-byte compiler image
+in place before it starts. The
+compiler occupies 20,676 bytes of memory when it runs, its zero-filled
 workspace included. A compiled program holds only the runtime modules it
 uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
 

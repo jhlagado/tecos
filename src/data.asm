@@ -524,10 +524,15 @@ FINEXIST  EQU   LASTCR+1
 BAKOWN    EQU   FINEXIST+1
 BAKNAME   EQU   BAKOWN+1
 
+; The disk records moved, which turns
+; the progress mark.
+
+TICKS     EQU   BAKNAME+12
+
 ; The stack, which START does not clear.
 ; BSSLEN is the part it does.
 
-CALLON    EQU   BAKNAME+12
+CALLON    EQU   TICKS+1
 CSBASE    EQU   CALLON+1
 CLCELL    EQU   CSBASE+2
 CLNUM     EQU   CLCELL+2
