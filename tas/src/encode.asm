@@ -41,6 +41,9 @@ DOINS:
                  ; have no operands.
   jr z,.match    ; None: go straight to
                  ; the forms.
+  cp '\\'        ; Nor before a
+                 ; backslash.
+  jr z,.match
   ld ix,OP1      ; OPER fills the record
                  ; at IX.
   call OPER

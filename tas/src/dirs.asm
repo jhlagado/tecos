@@ -129,6 +129,11 @@ GAP:
   ld (DBGKIND),a
   xor a          ; Zero is the gap's
                  ; byte.
+
+; Bytes after the gap on the same line
+; start a statement of their own.
+
+  ld (DBGDONE),a
   jr FILL
 
 ; FILLD emits BC copies of A and records
