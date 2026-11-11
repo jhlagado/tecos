@@ -34,7 +34,9 @@ TRELOC:
                  ; byte
   inc ix         ; advance the bitmap
                  ; pointer
-  sll b          ; bit 7 to carry,
+  db $CB,$30     ; SLL B, which TAS
+                 ; takes only as bytes:
+                 ; bit 7 to carry,
                  ; sentinel in
 
 .G:

@@ -122,11 +122,12 @@ are formatting flags. Their tables give the exact meanings and values.
 
 ## Generated build inputs
 
-[tools/tdb-asm.sh](../tools/tdb-asm.sh) copies maintained sources into
-`build/tdb` and writes `bodyorg.asm` for the assembly origin.
-[tools/build-tdb.mjs](../tools/build-tdb.mjs) compares assemblies at different
-pages, builds the relocation bitmap and writes `sizes.asm`, `body.bin`,
-`bitmap.bin` and `patches.bin`. It appends `reloc.asm` to the staged loader.
+[tools/build-tdb.mjs](../tools/build-tdb.mjs) copies maintained sources into
+a stage under `build/tdb` for each origin and writes `bodyorg.asm` for it. It
+assembles each with `TAS`, compares the assemblies at different pages, builds
+the relocation bitmap and writes `sizes.asm`, `body.bin`, `bitmap.bin` and
+`patches.bin`. It appends `reloc.asm` to the staged loader, whose `INCBIN`
+lines `tools/tas.mjs --incbin` takes as `DB` lines.
 
 Those five files belong to the build stage. They are not maintained files in
 `tdb/src`, and a bare source-include check needs a mapping to the actual generated
