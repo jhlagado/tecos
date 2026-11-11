@@ -82,6 +82,9 @@ can leave `NAME.$$D`; and a full disk or directory can lose the error record.
   instructions are refused, as are `INCBIN`, `%DEFINE`, `%LINE` and a backward `ORG`.
   `%INCLUDE` is taken at any line start and `%IF` with any known expression and an
   optional `==`.
+- **Several statements on a line:** `ld a,1 \ inc b \ ret`, a backslash between
+  each two; a line's code is at most 128 characters. [demo/chain](demo/chain/)
+  is an example.
 - **A driver's width:** a root file of a few `EQU`s and an `%INCLUDE` of the driver,
   one for each build, stands in for a command-line definition.
 - **`DEPS`:** a label after the image; what follows it, whole 9-byte entries, is

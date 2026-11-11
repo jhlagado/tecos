@@ -50,6 +50,9 @@ the address and the line, both 0 at the start, and a current part.
 A **statement** is a run of emitted bytes at consecutive addresses from one
 source line. A line that emits nothing has none: a label alone, an `EQU`, `ORG`,
 a `DS` that only reserves. A line in an inactive `%IF` branch has none.
+On a chained line, after an `ORG` or a `DS` with no fill, even one that moves
+nothing, the next emitted byte starts another statement with the same line.
+A reader that maps a line to an address takes its first statement.
 
 A byte `b` other than 00h is a statement. Its high nibble `a` and low nibble `l`
 say where it is:
