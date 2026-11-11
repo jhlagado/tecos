@@ -52,6 +52,34 @@ Known limits, kept in release 1:
 In a driver, any address arithmetic the relocation can't follow is refused:
 `LABEL*2` and `LABEL/256` assemble in a `.COM` and are refused in a `.SVC`.
 
+## Several statements on a line
+
+A backslash separates statements on one line:
+
+```
+  ld a,1 \ inc b \ ret          ; three statements
+LOOP:
+  djnz LOOP \ ret               ; a label stands alone, or begins the line
+```
+
+- After a statement, a `\` starts the next one. `ret \ nop` is two statements:
+  an instruction with no operand stops at a `\` as at the line's end.
+- Inside quotes `\` is still an escape, so `ld a,'\\' \ nop` is two
+  statements. In a comment it does nothing. A colon keeps its one meaning, a
+  label's end.
+- The first statement is anything a line may hold: a label and its operation,
+  an `EQU`, `LABEL: EQU`, an instruction or a directive. Each later one is an
+  instruction or a directive, `ORG`, `DS` and `ALIGN` included.
+- Refused after a `\`: a label, an equate or a symbol, as `unknown instruction
+  or directive`; a `%` word, a `.name` or nothing, as `expected a label,
+  instruction or directive`. Nothing counts as a statement, so a `\` first on
+  a line, `\\`, `\ \` and a trailing `\` are refused the same way.
+- A `%` line holds one directive, with no `\` after it. `%IF 1 \ nop` is
+  refused as `unexpected text`, at the value's column (1:5).
+- An error names the line and the column of the statement it is in.
+- Labels on their own lines, at most three statements a line and a comment
+  ending each are the recommended style, not rules.
+
 ## What is accepted beyond Atom
 
 - `%INCLUDE` at any line start, under a body `%IF` as well, and with any
@@ -90,7 +118,7 @@ column can differ.
 | Includes | 9 files deep |
 | Source files | 255 in a build; the 256th is refused as `includes too deep` |
 | Lines | 65,535 in a file; past that the debug file's line numbers wrap |
-| A line's code | About 256 bytes, in a line starting late in the source window |
+| A line's code, before its comment | 128 characters, blanks counted: those before the comment, trailing ones and a line of blanks only. The 129th is refused as `line too long` at column 129. A comment may be any length |
 
 Symbols come down from the top of the TPA and the image goes up from the code.
 When they meet, the image's old records go to the work file and the last 4K stays
