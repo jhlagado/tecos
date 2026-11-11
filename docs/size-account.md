@@ -2,7 +2,7 @@
 
 ## Current: 16,768 file bytes
 
-`BAZA.COM` for the first release is 16,768 file bytes, 16,646 of code and
+`BAZA.COM` for the first release is 16,768 file bytes, 16,726 of code and
 initialised data, with an 11,648-byte runtime library `BAZA.RTL`. The 130-byte
 build receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped
 file does not hold it. The zero-filled workspace starts at `BSSBASE`, 4300h:
