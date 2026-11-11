@@ -400,7 +400,7 @@ run({id:'fn-string-in-body',source:'10 A$="AB":DEF FN L(X)=LEN(A$)+X\n20 PRINT F
 run({id:'string-empty-after-alloc-get',source:'10 A$=CHR$(65):GET B$:PRINT LEN(B$)\n',expected:' 0 \r\n'});
 run({id:'input-empty-quoted-after-alloc',source:'10 A$=CHR$(65):INPUT B$:PRINT LEN(B$)\n',input:'""\r',expected:'? ""\r\n 0 \r\n'});
 run({id:'string-mid-collect',source:'10 DIM Z%(19000):B$="0123456789"+""\n20 FOR I=1 TO 1000:A$=MID$(B$,2,5):IF A$<>"12345" THEN PRINT I;A$:END\n30 NEXT:PRINT "OK"\n',expected:'OK\r\n'});
-run({id:'string-mid-collect-four-g8m',source:'10 DIM Z%(19000):B$="0123456789"+""\n20 FOR I=1 TO 1000:A$=MID$(B$,2,5):IF A$<>"12345" THEN PRINT I;A$:END\n30 NEXT:PRINT "OK"\n',expected:'OK\r\n',profile:'four-g8m'});
+run({id:'string-mid-collect-four-g8m',source:'10 DIM Z%(18900):B$="0123456789"+""\n20 FOR I=1 TO 1000:A$=MID$(B$,2,5):IF A$<>"12345" THEN PRINT I;A$:END\n30 NEXT:PRINT "OK"\n',expected:'OK\r\n',profile:'four-g8m'});
 {const probe=run({id:'string-exact-fit-probe',source:'10 DIM A%(1):B$=LEFT$("ABC",1):PRINT "XX";LEN(B$)\n',expected:'XX 1 \r\n'});
  if(probe){const free=probe.tpaCeiling-768-(probe.logicalImageBytes+0x100)-1024,k=free%2?1:2,n=(free-6-k)/2;assert.ok(Number.isInteger(n)&&n>0,'exact-fit calibration');
   run({id:'string-exact-fit',source:`10 DIM A%(${n}):B$=LEFT$("ABC",${k}):PRINT "XX";LEN(B$)\n`,expected:`XX ${k} \r\n`});

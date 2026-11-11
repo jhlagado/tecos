@@ -4,9 +4,11 @@
 ; Divide DEHL by DE'HL', both finite
 ; normals or zeros, rounding to nearest
 ; with ties to even. Restoring division
-; of the mantissas forms 31 quotient
-; bits, and any remainder becomes a
-; sticky bit for FP_PACK. A zero
+; of the mantissas forms 27 quotient
+; bits, enough for 24, one to
+; normalise and a guard, and any
+; remainder becomes a sticky bit for
+; FP_PACK. A zero
 ; dividend gives a signed zero. Returns
 ; DEHL. DE'HL' is preserved. AF, BC,
 ; BC' and IY change and FP_VAR is
@@ -32,8 +34,8 @@ FDIV:
   ld l,a
   sbc a,a        ; $FF on a borrow
   ld h,a
-  ld de,127      ; the bias
-  add hl,de
+  ld de,131      ; the bias, and 4 for
+  add hl,de      ; the shorter quotient
   ld (iy+13),l   ; XR
   ld (iy+14),h
 
@@ -54,7 +56,7 @@ FDIV:
   ld e,(iy+4)    ; N low word
   ld d,(iy+5)
   exx
-  ld a,31        ; quotient bits 30..0
+  ld a,27        ; quotient bits 26..0
   or a           ; no borrow in
 
 ; Each step subtracts the divisor, and
@@ -112,7 +114,7 @@ L3D02:
 ; left over from the 31 shifts.
 
   ld a,b
-  and $7F        ; drop the stale bit
+  and $07        ; drop the stale bits
   ld (iy+3),a
   call FP_PACK   ; CF on overflow
   ret nc

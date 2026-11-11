@@ -139,6 +139,57 @@ ARONEGEN:
 
 AR_ADR:
   call ARSAVE    ; keep the arguments
+
+; One subscript, inside the bound of an
+; array already made with one, is the
+; usual case and is answered at once:
+; block + 4 + subscript * size.
+
+  dec b          ; one subscript?
+  jr nz,ARAGEN
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a         ; HL = the block
+  or h           ; made yet?
+  jr z,ARAGEN
+  ld a,(hl)
+  dec a          ; made with one?
+  jr nz,ARAGEN
+  ld b,h
+  ld c,l         ; BC = the block
+  inc hl
+  inc hl         ; its size word
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a         ; HL = the size
+  ex de,hl       ; HL = the slot
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a         ; HL = the subscript
+  ex de,hl       ; DE = it, HL = size
+  scf            ; size - subscript - 1
+  sbc hl,de      ; borrows when outside
+  jr c,ARAGEN    ; the general error
+  ld h,d
+  ld l,e
+  add hl,hl      ; twice the subscript
+  ld a,(ARSIZE)
+  cp 3           ; flags for the size
+  jr c,ARAONE    ; 2: an integer
+  add hl,de      ; 3: a descriptor
+  jr z,ARAONE
+  add hl,de      ; 4: an f32
+
+ARAONE:
+  add hl,bc      ; from the block
+  ld bc,4        ; past its header
+  add hl,bc
+  ret
+
+ARAGEN:
   ld hl,(ARCELL)
   ld a,(hl)      ; the block address
   inc hl
