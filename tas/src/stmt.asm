@@ -193,6 +193,14 @@ DOLABEL:
   call EOLQ
   jr z,LINEEND   ; A label alone on its
                  ; line.
+
+; PIECE reads an operation after a label
+; or a backslash, HL at its name. Only
+; an operation can be here, so a label,
+; an equate, a % word or nothing is an
+; error.
+
+PIECE:
   ld (ERRP),hl   ; Errors now point at
                  ; the operation.
   ld (MNPOS),hl
@@ -241,20 +249,49 @@ OPERATE:
 
 ; STMTEND is where every statement
 ; finishes, with HL after its operands.
-; Only a comment or the line's end may
-; follow; anything else is an error.
+; A backslash starts the next statement
+; on the line. Otherwise only a comment
+; or the line's end may follow.
 
 STMTEND:
+  call SKIPB
+  cp '\\'        ; Another statement
+                 ; follows on the line.
+  jr nz,ONEEND
+  inc hl         ; Past the backslash.
+  call ROOMQ     ; Room for its bytes,
+                 ; as for a new line.
+  call SKIPB
+  jr PIECE
+
+; ONEEND ends a line that takes no
+; backslash: a % line, and the last
+; statement of any line.
+
+ONEEND:
   call ENDQ      ; Only a comment or the
                  ; line's end may
                  ; follow.
 
-; LINEEND takes HL at a line's end.
-; EOFCH means this file is finished;
-; anything else moves on to the
-; next line.
+; LINEEND takes HL at a line's end:
+; its comment, or its last byte. A
+; line's code, with the blanks before
+; its comment, has at most 128
+; characters, so that no line depends
+; on where it falls in the window. EOFCH
+; means this file is finished; anything
+; else moves on to the next line.
 
 LINEEND:
+  ld de,(LINEP)
+  push hl
+  or a
+  sbc hl,de      ; HL is the code's
+                 ; length.
+  ld bc,-129
+  add hl,bc      ; Carry: 129 or more.
+  pop hl
+  jr c,LONG
   ld a,(hl)      ; The byte the line
                  ; stopped at.
   cp EOFCH       ; Statements stop
@@ -263,6 +300,15 @@ LINEEND:
                  ; finished.
   call EOLNEXT   ; Past the line ending.
   jp NEWLINE     ; The next line.
+
+; LONG refuses a line whose code is too
+; long, at its 129th character.
+
+LONG:
+  ld hl,128
+  add hl,de      ; DE is still LINEP.
+  ld (ERRP),hl
+  jp ERLINE
 
 ; ROOMQ maintains a ROOM-page margin
 ; between the image and heap, at least

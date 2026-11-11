@@ -22,7 +22,7 @@ PCTOTH:
   jp nz,ERDIR    ; Any number but 3 is
                  ; no directive here.
   call CLOSEIF
-  jp STMTEND     ; Only a comment may
+  jp ONEEND      ; Only a comment may
                  ; follow.
 
 PPWORDS:
@@ -165,7 +165,7 @@ DOIF:
   ld (IFMASK),de
   pop af         ; True: the branch runs
                  ; as ordinary source.
-  jp nz,STMTEND
+  jp nz,ONEEND
   call EOLNEXT   ; False: the rest of
                  ; this line goes too.
   ld a,1         ; A of 1: %ELSE can end
@@ -264,12 +264,12 @@ SKIP:
                  ; its %ELSE.
   or 1
   ld (IFMASK),a
-  jp STMTEND     ; The next line runs as
+  jp ONEEND      ; The next line runs as
                  ; ordinary source.
 
 .endif:
   call CLOSEIF
-  jp STMTEND     ; Only a comment may
+  jp ONEEND      ; Only a comment may
                  ; follow.
 
 .pass:

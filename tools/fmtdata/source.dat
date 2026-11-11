@@ -24,7 +24,7 @@
       "path": "tas/src/cond.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "2ca787fbe2dda89fd0c5f034fb1f937949573afa43a970a731ff61b6870264f6"
+      "sha256": "9d384d35e0ecf7533238872afbe014ae43332605a1172d3f6a379a8b6b357ed1"
     },
     {
       "path": "tas/src/data.asm",
@@ -42,7 +42,7 @@
       "path": "tas/src/dirs.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "f45b1c4fe3966f9173fee83165fdf1dd7b0e1bec4ce0b4ee94be811c8022ccfa"
+      "sha256": "523a6cfe5b2ee82bb76417ad7d21bd8b17c9129e5e73f05e92fc141018a0ceff"
     },
     {
       "path": "tas/src/drv.asm",
@@ -54,7 +54,7 @@
       "path": "tas/src/encode.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "56caef5dea2691d8d18a039a5ce54a0aa45fecaf66be80472154380bb502e2a5"
+      "sha256": "82c2afa02ab50d690cfc73836f843b854e364a70471bda59635effa6d077ff5b"
     },
     {
       "path": "tas/src/equs.asm",
@@ -120,7 +120,7 @@
       "path": "tas/src/stmt.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "bacc4b05d7a7d6633f2067fa8ebdd2e32c630299771fe40f5d336d556a23fd93"
+      "sha256": "a4eaf7534e613f769a0929d2ee74cf308779f3ce7a7f45ed4fa6c72c41c2abae"
     },
     {
       "path": "tas/src/sym.asm",
@@ -3287,7 +3287,7 @@
     },
     {
       "path": "tas/src/stmt.asm",
-      "line": 549,
+      "line": 595,
       "text": "TXTEQU:   DB    \"EQU\",0",
       "sha256": "d25c3e8810c064d8a3de3ec05193d455e7419166bf6e17767555095a6448805e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
