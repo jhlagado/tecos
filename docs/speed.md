@@ -17,14 +17,15 @@ subscript, itself an integer variable or a whole number, as in `x%(i%)`:
 | --- | --- |
 | A copy | `x% = y%`, `x% = 20` or `t%(i%) = x%` |
 | One addition or subtraction | `x%(i%) = x%(i%) + dx%(i%)` or `n% = n% - 1` |
+| One multiplication or division | `a% = w% * 8` or `c% = x% / 16` |
 | An `IF` with one relation | `if x%(i%) > 232 then 500` |
 | `FOR` and `NEXT` on an integer variable | `for i% = 0 to 3` |
 
-A sum or difference outside -32768 to 32767 is ILLEGAL QUANTITY, as it is
-whenever a value too large is stored in an integer.
+A result outside -32768 to 32767 is ILLEGAL QUANTITY, as it is whenever a
+value too large is stored in an integer. A quotient is rounded down, as
+storing one in an integer always rounds it, so `-7 / 2` is -4.
 
-Anything else still works but goes through f32: a multiplication, more
-than one operator, `AND` or `OR`, an f32 variable, an array with two
+Anything else still works but goes through f32: more than one operator, `AND` or `OR`, an f32 variable, an array with two
 subscripts, a function. So a longer calculation is faster as several
 short statements, and `examples/BOUNCE.BAS` keeps its loop to these forms:
 
@@ -40,6 +41,8 @@ Measured on the emulated TEC-1G, in T-states (4,000 is a millisecond):
 | Operation | T-states |
 | --- | ---: |
 | `x% = x% + d%` | about 170 |
+| `p% = a% * b%` | about 700 |
+| `q% = c% / b%` | about 1,600 |
 | `if x% > 232 then` | about 160 |
 | An integer element in one of those, `x%(i%)` | about 270 more |
 | `next` on an integer variable | about 900 |

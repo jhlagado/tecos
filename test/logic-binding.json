@@ -7,7 +7,7 @@
   },
   "sourceHashes": {
     "src/runtime/f32/f32cmp.asm": "56783ee1a419c7210906f0f46c92c1bf95fa08aea19208d488d5ebd119c84a39",
-    "src/runtime/f32/f32int.asm": "fb294cbfacb9a2a506f9cdd210b7b6921030bcafbf9590f95c7fb5b70bb09dfd",
+    "src/runtime/f32/f32int.asm": "4c16f62ebea00de587a7bdc43862322969145499a4d6cfde555553e43ece58fe",
     "src/runtime/f32/f32log.asm": "4b3b5afa615a725e2852155cadfe59c289e6fbe0788533f5ba3f7685777a5522",
     "src/runtime/f32/decwide.asm": "97735f7df1733fba9ecf94f555d11f2d4d4141d7d3dc38d728673252bbd16616",
     "src/runtime/f32/decstate.asm": "8c5b75b11d29922aa90cf289db9841019220b0f59ac593f7677b1ac25002eebc",
@@ -87,9 +87,9 @@
         "floor",
         "quantity"
       ],
-      "bytes": 228,
-      "canonicalBytesHex": "371801b7f5d5e54e2346235e23566069cb7a28187afebf200d7bee80b4b52006e121ffff1874e1cd08101801f17ae680477ae67f87cb7b28013cb7285afe8e381fc27000cb78200d4bd1f1f5d559d270003e8e180b7bb4b5c27000210080183a4f3e9691fe18302fcbfbfe1038066b26005cd610fe0838066c631e00d608b7280a4fcb3bcb1ccb1d0d20f7cb78280baf956f9f94671803210000d1f17d12137c12c9d54e2366697ce680472806af956f9f94671100007cb528267cb73e8e2004656b3e865c652e00cb7b200629cb133d18f6cbbbcb472802cbfbcb3fb0571800c1c36d10",
-      "sha256": "2a71fff746d1e558c24b40e780b980542a3bf9420633b7899df51017a37d1c52",
+      "bytes": 348,
+      "canonicalBytesHex": "371801b7f5d5e54e2346235e23566069cb7a28187afebf200d7bee80b4b52006e121ffff1874e1cd08101801f17ae680477ae67f87cb7b28013cb7285afe8e381fc27000cb78200d4bd1f1f5d559d270003e8e180b7bb4b5c27000210080183a4f3e9691fe18302fcbfbfe1038066b26005cd610fe0838066c631e00d608b7280a4fcb3bcb1ccb1d0d20f7cb78280baf956f9f94671803210000d1f17d12137c12c9d54e2366697ce680472806af956f9f94671100007cb528267cb73e8e2004656b3e865c652e00cb7b200629cb133d18f6cbbbcb472802cbfbcb3fb0571800c1c36d107caaf5cd1f25ebcd1f257cb72808eb7cb72803c370007d21000006082938f48730031938ee10f5f1f21a25cd22257cb5c8cb7cc018ddcb7c20d9c9cb7cc8af956f9f9467c97caaf5cd1f25ebcd1f25eb7c4d2100000610cb2117ed6aed5230031918010c10f1477cb5606947f1f21a25cd222578b7c82bc9",
+      "sha256": "193e39a0d71ee30384e04a4757780689e46a023bb7767032a1695120ff6cedb6",
       "fixups": [
         {
           "offset": 40,
@@ -115,12 +115,59 @@
           "offset": 226,
           "kind": 1,
           "class": "floor"
+        },
+        {
+          "offset": 232,
+          "kind": 0,
+          "class": "i16"
+        },
+        {
+          "offset": 236,
+          "kind": 0,
+          "class": "i16"
+        },
+        {
+          "offset": 248,
+          "kind": 2,
+          "class": "quantity"
+        },
+        {
+          "offset": 269,
+          "kind": 0,
+          "class": "i16"
+        },
+        {
+          "offset": 272,
+          "kind": 0,
+          "class": "i16"
+        },
+        {
+          "offset": 301,
+          "kind": 0,
+          "class": "i16"
+        },
+        {
+          "offset": 305,
+          "kind": 0,
+          "class": "i16"
+        },
+        {
+          "offset": 338,
+          "kind": 0,
+          "class": "i16"
+        },
+        {
+          "offset": 341,
+          "kind": 0,
+          "class": "i16"
         }
       ],
       "exports": {
         "F32ADR": 0,
         "F32I16": 3,
-        "I16F32": 162
+        "I16F32": 162,
+        "I16MUL": 228,
+        "I16DIV": 297
       }
     },
     {

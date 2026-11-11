@@ -4,6 +4,7 @@
 ;
 ;   V% = A%        V% = A% + B%
 ;   V% = n         V% = A% - B%
+;   V% = A% * B%   V% = A% / B%
 ;
 ; and an IF whose condition is one
 ; relation between two operands, as in
@@ -13,12 +14,14 @@
 ; array with one subscript, itself an
 ; integer scalar or a whole number, as
 ; in F%(I%). Either operand may be a
-; whole number, 0 to 32767. A sum or
-; difference past -32768 or 32767 is
-; ILLEGAL QUANTITY, as it is when the
-; f32 result is stored. Anything else
-; goes to the expression compiler
-; unchanged.
+; whole number, 0 to 32767. A result
+; past -32768 or 32767 is ILLEGAL
+; QUANTITY, as it is when the f32
+; result is stored. A quotient is
+; rounded down, as that store rounds
+; it, and dividing by zero is DIVISION
+; BY ZERO. Anything else goes to the
+; expression compiler unchanged.
 
 ; An operand is described by six bytes:
 ; a kind, 0 for a number, 1 for a
@@ -97,8 +100,8 @@ INTARLET:
   jp NEXTSTMT
 
 ; Read a value at HL: one operand, or
-; two with + or - between them, up to
-; the statement's end. Returns carry
+; two with + - * or / between them, up
+; to the statement's end. Returns carry
 ; clear with INTA, INTB and INTOP set
 ; and HL at the end, or carry set when
 ; it is anything else. Main registers
@@ -111,13 +114,10 @@ INTVALUE:
   call INTKEEP   ; kept as the first
   ld a,(hl)
   ld b,0         ; no operator
-  cp $AA         ; the + token?
-  jr z,INTSEC
-  cp $AB         ; the - token?
-  jr nz,INTEND
-
-INTSEC:
-  ld b,a         ; the operator
+  sub $AA        ; from the + token
+  cp 4           ; one of + - * and /?
+  jr nc,INTEND
+  ld b,(hl)      ; the operator
   inc hl         ; past it
   push bc
   call INTOPER   ; the second operand
@@ -148,6 +148,17 @@ INTEMITV:
   ld bc,1        ; into DE, as it is
   call INTLOAD
 
+; The hook, I16MUL and I16DIV come with
+; the conversions, which are selected
+; with the floor and the slots as every
+; program has them.
+
+  ld a,64+8+4
+  call XPSELECT
+  ld a,(INTOP)
+  cp $AC         ; * or /?
+  jr nc,INTMD
+
 ; OR A, then ADC HL,DE or SBC HL,DE,
 ; which set the overflow flag as ADD
 ; does not, and JP PE to the ILLEGAL
@@ -163,17 +174,31 @@ INTEMITV:
 
 INTSUM:
   rst $08
-
-; The hook comes with the conversions,
-; which are selected with the floor and
-; the slots as every program has them.
-
-  ld a,64+8+4
-  call XPSELECT  ; brings the hook
   ld a,$EA       ; JP PE,hook
   ld de,(NOUTERR)
   rst $30        ; the jump
   ret
+
+; CALL I16MUL, which raises ILLEGAL
+; QUANTITY itself. For a division, LD
+; A,D, OR E and JP Z to the DIVISION BY
+; ZERO hook come first, then CALL
+; I16DIV.
+
+INTMD:
+  ld de,I6_MUL
+  jr z,INTMDGO   ; multiplying
+  ld a,1         ; brings the hook
+  ld (MODIDIV),a
+  rst $18
+  DB 3,$7A,$B3,$CA
+  ld de,(NOUTDIV)
+  rst $10        ; the hook's address
+  ld de,I6_DIV
+
+INTMDGO:
+  ld hl,(NOUTI16)
+  jp CALLREL     ; CALL the entry
 
 ; Compile an IF's condition at HL when
 ; it is one relation between two

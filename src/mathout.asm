@@ -24,7 +24,7 @@ MLAYOUT:
   ld a,(MODMATH)
   or a           ; no arithmetic?
   jp z,MLDONE
-  and 1          ; the binary core?
+  call MHOOKS    ; the two hooks?
   jr z,MLLOAD
   ld (NOUTDIV),hl
   ld de,11+NDIVLEN
@@ -47,6 +47,19 @@ MLSLOTS:
 
 MLDONE:
   ld (NOUTAPP),hl
+  ret
+
+; Return NZ when the DIVISION BY ZERO
+; and OVERFLOW hooks are wanted: with
+; the binary core, bit 0 of MODMATH in
+; A, or for an integer division. A and
+; B change.
+
+MHOOKS:
+  and 1          ; the binary core?
+  ld b,a
+  ld a,(MODIDIV)
+  or b           ; or an integer /
   ret
 
 ; HL = HL plus DE, an address in the
@@ -94,7 +107,7 @@ MPREF:
   ld a,(MODMATH)
   or a           ; no arithmetic?
   ret z
-  and 1          ; the binary core?
+  call MHOOKS    ; the two hooks?
   jr z,MPLOAD
   ld hl,NDIVMSG
   ld b,NDIVLEN

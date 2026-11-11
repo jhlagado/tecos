@@ -293,7 +293,11 @@
   "src/runtime/f32/f32int.asm": [
     "F32ADR",
     "F32I16",
-    "I16F32"
+    "I16F32",
+    "I16MUL",
+    "IMABS",
+    "IMNEG",
+    "I16DIV"
   ],
   "test/programs/intrun.asm": [
     "QISTART",
@@ -386,7 +390,8 @@
     "MSEL",
     "MNEXT",
     "MCLASS",
-    "MLEN"
+    "MLEN",
+    "MHOOKS"
   ],
   "src/exprcomp.asm": [
     "XPSELECT",

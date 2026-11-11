@@ -260,5 +260,142 @@ IPOUT:
   pop bc         ; the destination
   jp FLSTORE     ; store, and return
 
+; HL = HL * DE, signed words. A product
+; outside -32768 to 32767 jumps to
+; TRAP_IQ, as storing it in an integer
+; would. The sizes are multiplied, a
+; multiplier that fits a byte taking
+; eight steps and any other sixteen,
+; and the product takes the signs'
+; XOR. AF, BC and DE change.
+
+I16MUL:
+  ld a,h
+  xor d          ; the product's sign
+  push af
+  call IMABS     ; HL = its size
+  ex de,hl
+  call IMABS     ; and the other's
+  ld a,h
+  or a           ; does this one fit a
+  jr z,IMSHORT   ; byte? Then it is
+  ex de,hl       ; the multiplier
+  ld a,h
+  or a           ; or does the other?
+  jr z,IMSHORT
+
+; Neither fits a byte, so the product
+; is 65536 or more.
+
+IMBIG:
+  jp TRAP_IQ     ; does not return
+
+; DE = the multiplicand and L the
+; multiplier, a byte.
+
+IMSHORT:
+  ld a,l         ; the multiplier
+  ld hl,0        ; the product so far
+  ld b,8         ; one step a bit
+
+IMSTEP:
+  add hl,hl      ; the product doubles
+  jr c,IMBIG
+  add a,a        ; the next bit down
+  jr nc,IMNEXT
+  add hl,de      ; add the multiplicand
+  jr c,IMBIG
+
+IMNEXT:
+  djnz IMSTEP
+
+; A negative product may be 32768 in
+; size, a positive one 32767 at most.
+
+  pop af         ; the sign, in bit 7
+  jp p,IMPLUS
+  call IMNEG     ; the product itself
+  ld a,h
+  or l
+  ret z          ; zero has no sign
+  bit 7,h        ; negative, as it must
+  ret nz         ; be
+  jr IMBIG       ; past -32768
+
+IMPLUS:
+  bit 7,h        ; past 32767?
+  jr nz,IMBIG
+  ret
+
+; HL = the size of the signed word HL.
+; -32768 gives 8000h. AF changes.
+
+IMABS:
+  bit 7,h        ; negative?
+  ret z
+
+; HL = -HL. AF changes.
+
+IMNEG:
+  xor a
+  sub l          ; 0 - L
+  ld l,a
+  sbc a,a        ; then -borrow - H
+  sub h
+  ld h,a
+  ret
+
+; HL = HL / DE, signed words, rounded
+; down as storing an f32 quotient in an
+; integer rounds it. DE is not zero:
+; the caller's code tests that. A
+; quotient of 32768, from -32768 / -1,
+; jumps to TRAP_IQ. The sizes are
+; divided, and a negative quotient with
+; a remainder goes one further down.
+; AF, BC and DE change.
+
+I16DIV:
+  ld a,h
+  xor d          ; the quotient's sign
+  push af
+  call IMABS     ; the dividend's size
+  ex de,hl
+  call IMABS     ; the divisor's
+  ex de,hl       ; HL / DE, both sizes
+  ld a,h
+  ld c,l         ; AC = the dividend
+  ld hl,0        ; the remainder
+  ld b,16        ; one step a bit
+
+IDSTEP:
+  sla c          ; the next bit of the
+  rla            ; dividend comes up
+  adc hl,hl      ; into the remainder
+  sbc hl,de      ; does the divisor go?
+  jr nc,IDGOES
+  add hl,de      ; no: put it back
+  jr IDNEXT
+
+IDGOES:
+  inc c          ; a 1 in the quotient
+
+IDNEXT:
+  djnz IDSTEP
+  ld b,a         ; BC = the quotient
+  ld a,h
+  or l           ; A: any remainder
+  ld h,b
+  ld l,c         ; HL = the quotient
+  ld b,a         ; B: any remainder
+  pop af         ; the sign, in bit 7
+  jp p,IMPLUS    ; 32768 is too large
+  call IMNEG     ; a negative quotient
+  ld a,b
+  or a           ; with a remainder
+  ret z
+  dec hl         ; rounds down
+  ret
+
 %include "FLOOROPS.ASM"
 INTEND:
