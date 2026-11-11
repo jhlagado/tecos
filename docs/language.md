@@ -69,6 +69,8 @@ label before it. Each global label closes the scope before it and opens its
 own; an equate leaves it open. A private name used in a scope and not defined
 by the next global label is refused there, as `private label not defined
 before this global label`.
+A private name, defined or used, before the first global label is refused as
+`private label before any global label`.
 
 A label may be used before its line. Anything still undefined at the root
 file's end is refused at its first use, the earliest first.
