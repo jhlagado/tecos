@@ -10,8 +10,8 @@ release.
 
 | File | Bytes | Notes |
 | --- | ---: | --- |
-| `BAZA.COM` | 17,024 | workspace and stack outside the file |
-| `BAZA.RTL` | 11,776 | library format 1 |
+| `BAZA.COM` | 17,536 | workspace and stack outside the file |
+| `BAZA.RTL` | 12,032 | library format 1 |
 | `HELLO.COM` | 512 | 418 logical bytes |
 
 The supported language and sizes are in [the README](../README.md) and

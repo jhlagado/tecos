@@ -1,14 +1,14 @@
 # Compiler size account
 
-## Current: 17,024 file bytes
+## Current: 17,536 file bytes
 
-`BAZA.COM` for the first release is 17,024 file bytes, 16,899 of code and
-initialised data, with an 11,776-byte runtime library `BAZA.RTL`. The 130-byte
+`BAZA.COM` for the first release is 17,536 file bytes, 17,517 of code and
+initialised data, with an 12,032-byte runtime library `BAZA.RTL`. The 130-byte
 build receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped
-file does not hold it. The zero-filled workspace starts at `BSSBASE`, 4400h:
+file does not hold it. The zero-filled workspace starts at `BSSBASE`, 4600h:
 1,987 bytes of numeric work, the operator and type stacks, FCBs, buffers and
 compiler state, then the 768-byte stack. The compiler's memory image is
-19,907 bytes, which is what limits the size of the program it can compile.
+20,419 bytes, which is what limits the size of the program it can compile.
 
 Bytes by source file, measured by `tools/measure-sources.mjs` from the TAS
 debug file:
@@ -53,7 +53,8 @@ the workspace to 4100h. Integer statements as 16-bit code added 256 more,
 to 4200h, and integer array elements and `CALL` arguments 384 more,
 to 4300h. Integer multiply and divide took it 10 bytes past that, so the
 workspace is at 4400h. The `OUT` and `POKE` shortcut used 129 of the
-252 bytes that left spare.
+252 bytes that left spare, and the five additions from BASIC-80 moved
+the workspace to 4600h.
 `tools/compress-report.mjs` finds the repeats and shared tails that remain.
 
 ## History
