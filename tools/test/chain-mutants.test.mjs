@@ -1,8 +1,8 @@
 // The chained-line change's mutants: each is tas/src with one edit,
-// assembled with dist/TAS.COM, and must fail the cases named for it. M8,
-// the room check at each statement after a backslash, is the one
-// equivalent mutant: under the 128-character bound no line emits enough to
-// need it, so it must pass every case. It stays as a guard.
+// assembled with dist/TAS.COM, and must fail the cases named for it. The
+// mutant without the room check at each statement after a backslash is the
+// one equivalent mutant: under the 128-character bound no line emits enough
+// to need it, so it must pass every case. It stays as a guard.
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
