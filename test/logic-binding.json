@@ -25,7 +25,7 @@
     "src/generated/runtime.inc": "dd45acd564f4cf5aeb20490c41d422a7c3fb7688dfdca974c3c88de6f479b6a6",
     "src/generated/goto.inc": "6339939737177b4c7cafff21b2f8638baf279f2d4cbf2a7c0a96e2ae2c78c9da",
     "src/generated/control.inc": "51f5a35c1c8978860bdc89cef45ed02f2f515ad4dbed08d3fdd2ec0f27f5f54e",
-    "test/arithmetic-binding.json": "62630c3dd78a25aa274b408351d7524aca0eebba1fc96205ed8f4c8aba0e507c",
+    "test/arithmetic-binding.json": "5335855f05768d74d43648acb862aa2e72fc94f94d7ec5abbe3e50d5f1e1cef0",
     "test/floor-binding.json": "806f7cf9173930a3003cb5b370ae54758cc6c0d77bde14d4337da9938ece5658",
     "test/numeric-binding.json": "adee1bea03154cc6611d9373316a66315165aaf9b529b65ca90f2ad9d8f8b59b"
   },

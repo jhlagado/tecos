@@ -25,12 +25,6 @@
       "bytes": 80
     },
     {
-      "ordinal": 56,
-      "name": "FP_SHR",
-      "path": "src/runtime/f32/f038.asm",
-      "bytes": 70
-    },
-    {
       "ordinal": 57,
       "name": "FP_PACK",
       "path": "src/runtime/f32/f039.asm",
@@ -40,7 +34,7 @@
       "ordinal": 58,
       "name": "FADD",
       "path": "src/runtime/f32/f03a.asm",
-      "bytes": 139
+      "bytes": 255
     },
     {
       "ordinal": 59,
@@ -103,7 +97,7 @@
       "bytes": 49
     }
   ],
-  "codeBytes": 901,
+  "codeBytes": 947,
   "scratchBytes": 24,
   "scope": "The f32 core: its modules, their order and sizes"
 }

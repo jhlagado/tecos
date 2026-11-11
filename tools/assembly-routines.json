@@ -198,9 +198,6 @@
   "src/runtime/f32/f037.asm": [
     "FP_UNPK"
   ],
-  "src/runtime/f32/f038.asm": [
-    "FP_SHR"
-  ],
   "src/runtime/f32/f039.asm": [
     "FP_PACK"
   ],

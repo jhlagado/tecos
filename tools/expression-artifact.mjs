@@ -17,7 +17,7 @@ export function verifyGeneratedExpression(bytes,L,numeric,arithmetic,{display,ma
  if(display){a.wide=next;next+=147;a.formatter=next;next+=769;a.formatterWork=next;next+=128;const bases={wide:a.wide,formatter:a.formatter,work:a.formatterWork,quantity:a.quantity};for(const g of numeric.groups){const expected=Buffer.from(g.canonicalBytesHex,'hex');for(const f of g.fixups)expected.writeUInt16LE((expected.readUInt16LE(f.offset)+bases[f.class]-numeric.canonicalBindings[f.class])&65535,f.offset);assert.deepEqual(Buffer.from(bytes.subarray(bases[g.name]-256,bases[g.name]-256+g.bytes)),expected,'persisted expression '+g.name);}zeros(a.formatterWork,128,'formatter');}
  a.division=a.overflow=0;if(mathFlags&1){hook('division','?DIVISION BY ZERO ERROR IN ');hook('overflow','?OVERFLOW ERROR IN ');}
  a.loader=next;next+=34;a.unary=0;if(mathFlags&2){a.unary=next;next+=65;}
- a.core=a.binary=a.work=0;if(mathFlags&1){a.core=next;next+=696;a.binary=next;next+=75;a.work=next;next+=24;}
+ a.core=a.binary=a.work=0;if(mathFlags&1){a.core=next;next+=742;a.binary=next;next+=75;a.work=next;next+=24;}
  if(mathFlags&8){assert.ok(floor);a.floor=next;next+=121;assert.deepEqual(Buffer.from(bytes.subarray(a.floor-256,a.floor-256+121)),boundFloor(floor.group,{floor:a.floor,quantity:a.quantity},floor),'persisted selected floor');}
  a.cmp=a.i16=a.log=a.logWork=0;
  if(mathFlags&240)assert.ok(logic,'logic manifest');
