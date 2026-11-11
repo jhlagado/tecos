@@ -164,7 +164,8 @@ ERFULL:
 
   DB 1
 
-; A line too long for the window.
+; A line too long: past 128 characters
+; of code, or past the window.
 
 ERLINE:
   ld a,18

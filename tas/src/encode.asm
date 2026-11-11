@@ -395,8 +395,8 @@ ENCODE:
                  ; one.
   ld hl,(SRCP)   ; Restore the source
                  ; pointer from SRCP.
-  jp STMTEND     ; Only a comment may
-                 ; follow.
+  jp STMTEND     ; The statement ends
+                 ; here.
 
 ; PLACE shifts a code to its place in
 ; the opcode. Takes A the code and E a
