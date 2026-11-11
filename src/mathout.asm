@@ -109,15 +109,11 @@ MPREF:
   ret z
   call MHOOKS    ; the two hooks?
   jr z,MPLOAD
-  ld hl,NDIVMSG
+  ld hl,NDIVMSG  ; DIVISION BY ZERO
   ld b,NDIVLEN
-  ld a,$2A       ; LD HL,(running line)
-  ld de,RT_CTX   ; in the context
   call NGENHED
-  ld hl,NOVMSG
+  ld hl,NOVMSG   ; and OVERFLOW
   ld b,NOVLEN
-  ld a,$2A       ; and for OVERFLOW
-  ld de,RT_CTX
   call NGENHED
 
 MPLOAD:

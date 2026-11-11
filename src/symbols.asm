@@ -149,9 +149,7 @@ SSTORE:
   add hl,de
   ld (SEND),hl
   ld hl,(SMID)   ; HL = the new record
-  ld a,1         ; A=1, carry clear
-  or a
-  ret
+  jp RETNZ1      ; A 1, NZ, NC
 
 SFULL:
   ld a,2         ; the arena is full

@@ -75,9 +75,7 @@ NMSTRING:
 NMINT:
   inc hl         ; past the %
   call SPACES
-  ld a,1         ; an integer
-  or a           ; carry clear
-  ret
+  jp RETNZ1      ; A 1, NZ, NC
 
 NAMEBAD:
   ld a,3         ; not a name

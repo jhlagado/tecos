@@ -15,7 +15,8 @@
     "READBYTE",
     "READLINE",
     "RESETIN",
-    "CLRATTR"
+    "CLRATTR",
+    "OPENFCB"
   ],
   "src/scan.asm": [
     "SCAN",
@@ -45,7 +46,12 @@
     "EMITRT",
     "EMITHB",
     "BDOSFF",
-    "SETGO"
+    "SETGO",
+    "SETARR",
+    "SETCTRL",
+    "I16WORD",
+    "POSFWD",
+    "LITJP"
   ],
   "src/files.asm": [
     "MAKETEMP",
@@ -77,7 +83,9 @@
     "THORDO",
     "THOPEN",
     "THNAME",
-    "THORREC"
+    "THORREC",
+    "CERRTXT",
+    "PRWARN"
   ],
   "src/data.asm": [],
   "src/runtime/console.asm": [
@@ -120,7 +128,6 @@
     "TRYGOTO",
     "TRYGSUB",
     "TRYGO",
-    "GETDEST",
     "TRYRET",
     "TAILCOL",
     "GOSKIP"
@@ -530,7 +537,9 @@
     "XPSFARG",
     "XPSFPEK",
     "XPSFPOS",
-    "XPSFFRE"
+    "XPSFFRE",
+    "ISSFN",
+    "INSET"
   ],
   "src/runtime/valtrap.asm": [
     "TRAP_FOV"
@@ -576,7 +585,8 @@
     "FNEND",
     "FNREROW",
     "FNSETEND",
-    "XPFNCALL"
+    "XPFNCALL",
+    "LDIRA"
   ],
   "src/runtime/mathfn.asm": [
     "MF_FN",
@@ -662,5 +672,11 @@
     "INTHOOKS",
     "XPRIDM",
     "NLMARK"
+  ],
+  "src/unpack.asm": [
+    "UNLOAD",
+    "DEPACK",
+    "DPGAMMA",
+    "DPBIT"
   ]
 }

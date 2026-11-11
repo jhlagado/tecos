@@ -475,11 +475,8 @@ PKEXPR:
 
   rst $18
   DB 3,$54,$5D,$CD
-  ld hl,(NOUTI16)
   ld de,I6_ADR
-  add hl,de      ; F32ADR, relocated
-  ex de,hl
-  rst $10
+  call I16WORD   ; its address
   pop de
   ld a,$2A       ; LD HL,(slot)
   rst $30

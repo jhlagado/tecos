@@ -90,6 +90,8 @@ XPHASOP:
   jr nc,XPNOOP
 
 XPISOP:
+
+RETNZ1:
   ld a,1         ; NZ: an operator
   or a
   ret
@@ -196,6 +198,8 @@ EXPRPNT:
 
 EXPRPEND:
   call XPEMPTY   ; free the slots
+
+PRPOPEND:
   pop hl         ; the tail
   jp PRINTEND
 
@@ -487,16 +491,8 @@ XPCOPY3:
   ld de,(XPVALADR)
   call LDDEW     ; LD DE,n
 
-; LD BC,3, a descriptor's length.
-
-  rst $18
-  DB 2,$01,3     ; LD BC, low byte 3
-  xor a          ; high byte 0
-  rst $08
-  ld a,$ED       ; LDIR
-  rst $08
-  ld a,$B0
-  jp EMIT        ; its second byte
+  ld a,3         ; a descriptor's size
+  jp LDIRA       ; LD BC,3 and LDIR
 
 ; An array name: return status 5 with
 ; its cell in XPARCEL, marker F0h in
@@ -540,6 +536,8 @@ XPAFN:
   jr XPAOPEN2
 
 XPAFNBAD:
+
+XPCBSYN:
   ld a,1         ; SYNTAX
   jp XPCBRET
 
@@ -779,9 +777,8 @@ XPRSTR:
   ld hl,(NOUTSTR)
   add hl,de      ; relocated entry
   ld (XPHELP),hl
-  ld a,1         ; strings selected
-  ld (MODSTR),a
-  ld (MODGO),a   ; errors use transfer
+  call SETGO     ; transfer for errors
+  ld (MODSTR),a  ; and this one
   call XPPAIR    ; left and right
   call XPRCALL   ; LD A,n: CALL it
   ld a,(XPGOP)
@@ -823,9 +820,8 @@ XPRPOW:
 ; uses. A, B, C and F change.
 
 MFUSE:
-  ld a,1
-  ld (MODMF),a   ; the maths module
-  ld (MODGO),a   ; errors use transfer
+  call SETGO     ; transfer for errors
+  ld (MODMF),a   ; and this one
   ld a,1+8+64    ; arithmetic, floor
   jp XPSELECT    ; and conversions
 
@@ -930,6 +926,8 @@ XPCBRET:
   ex af,af'      ; keep the status
   pop af         ; the saved AF'
   ex af,af'      ; back in place
+
+XRESTORE:
   exx
   pop hl         ; HL'
   pop de         ; DE'

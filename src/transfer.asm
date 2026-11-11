@@ -51,7 +51,7 @@ TRYGSUB:
 XFER:
   call SETGO     ; the transfer module
   push hl        ; the source cursor
-  call GETDEST   ; DE = the target
+  call ONDEST    ; DE = the target
   jr GENXFER
 
 ; Compile GO, with HL after its token:
@@ -68,47 +68,11 @@ TRYGO:
   cp $A4         ; the TO token
   jr nz,BADGO
   inc hl         ; past TO
-  call GETDEST
+  call ONDEST    ; DE = the target
   jr GENXFER
 
 BADGO:
   jp SYNERR      ; GO without TO
-
-; Return in DE the code address of the
-; line whose number is at HL, with HL
-; after it. No digits means line 0, as
-; in the reference. A number above
-; 63999 is SYNTAX. In pass 1 a line not
-; yet read gives DE zero, and in pass 2
-; a missing line is UNDEF'D STATEMENT.
-; Main registers change.
-
-GETDEST:
-  rst $20
-  cp '0'         ; a digit?
-  jr c,DESTZERO
-  cp '9'+1
-  jr nc,DESTZERO
-  call EDLINE    ; DE = the number
-  jr c,DESTBAD
-  jr DESTLOOK
-
-DESTZERO:
-  ld de,0        ; no digits: line 0
-
-DESTLOOK:
-  call LLOOKUP   ; HL = its code, or 0
-  jr nc,DESTOK
-  ld a,(PASS)
-  cp 2           ; pass 2 has them all
-  jp z,UNDERR
-
-DESTOK:
-  ex de,hl       ; DE = the target
-  ret
-
-DESTBAD:
-  jp SYNERR      ; too large
 
 ; Emit the transfer. The stack holds the
 ; source cursor after the keyword.
@@ -118,10 +82,8 @@ GENXFER:
   ld a,(GSFLAG)
   or a           ; GOTO: no frame
   jr z,XFERJUMP
-  ld hl,(POS)
-  ld de,18       ; past both sequences
-  add hl,de
-  ex de,hl       ; the continuation
+  ld a,18
+  call POSFWD    ; past both sequences
   rst $28        ; LD HL,continuation
   ld de,(NUMBER)
   call LDDEW     ; LD DE,this line

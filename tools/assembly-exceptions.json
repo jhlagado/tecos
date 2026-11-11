@@ -10,11 +10,6 @@
       "CAPMSG:   DB    \"Capacity exceeded\",13,10,\"$\"",
       "BADMSG:   DB    \"Invalid source byte\",13,10,\"$\"",
       "SLICEMSG: DB    \"Not implemented\",13,10,\"$\"",
-      "FINWARN:  DB    \"Final close failed\",13,10,\"$\"",
-      "SRCWARN:  DB    \"Source close failed\",13,10,\"$\"",
-      "OUTWARN:  DB    \"Temporary close failed\",13,10,\"$\"",
-      "NIQMSG:   DB    \"?ILLEGAL QUANTITY ERROR IN \"",
-      "NTYMSG:   DB    \"?TYPE MISMATCH ERROR IN \"",
       "  DW COMEND,STKBASE,STKTOP,0,START,LINEBUF,OUTBUF,SRCBUF,CODEEND,WORKBASE"
     ],
     "headers": {}

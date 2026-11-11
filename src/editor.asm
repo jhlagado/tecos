@@ -88,9 +88,7 @@ EDBODY:
   jr z,EDBINC
   or a           ; nothing follows?
   ret z          ; A=0, carry clear
-  ld a,1         ; text follows
-  or a           ; carry clear
-  ret
+  jp RETNZ1      ; A 1, NZ, NC
 
 EDBINC:
   inc hl

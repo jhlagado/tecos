@@ -75,8 +75,6 @@ NUMPREF:
 NPERROR:
   ld hl,NIQMSG   ; ILLEGAL QUANTITY
   ld b,NIQLEN
-  ld a,$2A       ; LD HL,(running line)
-  ld de,RT_CTX   ; in the context
   call NGENHED   ; the hook
   ld a,(MODNUM)
   or a           ; nothing printed?
@@ -136,14 +134,7 @@ NM_BYTE:
   ex af,af'      ; AF aside
   pop af         ; the saved AF'
   ex af,af'      ; AF back
-  exx
-  pop hl         ; the saved HL', DE'
-  pop de
-  pop bc         ; and BC'
-  exx
-  pop iy
-  pop ix         ; as XSAVE took them
-  ret
+  jp XRESTORE    ; restore and return
 
 ; Read a numeric literal at HL, after
 ; any unary + and - tokens. NUNARY is 1
@@ -255,8 +246,7 @@ NPRINT:
   jp nz,EXPRPNT
   push hl        ; after the literal
   call NGENLIT
-  pop hl
-  jp PRINTEND    ; the rest of PRINT
+  jp PRPOPEND    ; end the PRINT item
 
 NPNAME:
   ld a,(NUNARY)  ; a sign was read?
@@ -282,8 +272,7 @@ NPNOFUNC:
 NPRINTC:
   push hl        ; the source
   call NGENDISP
-  pop hl
-  jp PRINTEND    ; the rest of PRINT
+  jp PRPOPEND    ; end the PRINT item
 
 ; Emit the sixteen bytes that print the
 ; f32 at address DE as PRINT does, with
@@ -297,9 +286,8 @@ NPRINTC:
 ; module. Main registers change.
 
 NGENDISP:
-  ld a,1
-  ld (MODNUM),a  ; the display group
-  ld (MODGO),a   ; its error raise
+  call SETGO     ; transfer for errors
+  ld (MODNUM),a  ; and this one
   rst $28        ; LD HL,the value
   ld a,$CD       ; CALL the formatter
   ld de,(NOUTFMT)
@@ -345,6 +333,8 @@ NGENLIT:
   jp c,CAPACITY
   ex de,hl
   rst $10        ; the JP's target
+
+NLVOUT:
   ld hl,NLVALUE
   ld b,4         ; the f32
 
@@ -352,60 +342,44 @@ NGENLIT:
 
 ; Emit an error hook at POS: eleven
 ; bytes of code, then the message, B
-; bytes at HL. The code loads HL with
-; the line with opcode A and operand
-; DE. With A 2Ah, LD HL,(nn), DE is a
-; console address, as RT_CTX holds the
-; running line. Then it loads DE with
-; the message, B with its length and
-; jumps to the transfer module's error
-; raise, which reports it. Selects the
-; transfer module. CAPACITY if the
-; message passes the top of memory.
-; Main registers change.
+; bytes at HL. The code is LD HL,(line)
+; from the context, LD DE,message, LD
+; B,its length and JP to the transfer
+; module's error raise, which reports
+; it. Selects the transfer module.
+; CAPACITY if the message passes the
+; top of memory. Main registers change.
 
 NGENHED:
-
-; Keep the arguments: the code that
-; follows needs every register.
-
-  ld (NERRCOD),a
-  ld (NERRLIN),de
-  ld (NERRTXT),hl
-  ld a,b         ; the message length
-  ld (NERRLEN),a
+  push hl        ; the message
+  push bc        ; and its length
   call SETGO     ; the error raise
-  ld hl,(POS)    ; the hook's address
-  ld de,11       ; its code comes
-  add hl,de      ; before the message
-  jp c,CAPACITY
-  ld (NERRADR),hl
-  ld a,(NERRCOD)
-  rst $08        ; the line's load
-  ld de,(NERRLIN)
-  cp $2A         ; from the console?
-  jr nz,NHLINE
-  call RTWORD    ; relocated with it
-  jr NHNEXT
-
-NHLINE:
-  rst $10        ; the word as given
-
-NHNEXT:
-  ld de,(NERRADR)
+  ld a,$2A       ; LD HL,(line)
+  ld de,RT_CTX   ; in the context
+  call EMITRT    ; relocated with it
+  ld hl,(POS)
+  ld de,8        ; the message follows
+  call MADD      ; the next 8 bytes
+  ex de,hl
   call LDDEW     ; LD DE,message
+  pop bc
+  push bc
   ld a,$06       ; LD B,its length
   rst $08
-  ld a,(NERRLEN)
+  ld a,b
   rst $08
   ld a,$C3       ; JP the error raise
   ld de,GORAIS
   call EMITGO    ; relocated with it
-  ld hl,(NERRTXT)
-  ld a,(NERRLEN)
-  ld b,a         ; the message
-
-  jp EMITHB      ; the bytes
+  pop bc         ; the length
+  pop hl         ; and the message
+  ld a,b
+  sub ERRINLEN   ; its own part
+  ld b,a
+  call EMITHB    ; the bytes
+  ld hl,ERRIN    ; then " ERROR IN "
+  ld b,ERRINLEN
+  jp EMITHB
 
 ; Emit the twelve bytes that store the
 ; f32 in NLVALUE at TARGCELL through
@@ -421,6 +395,8 @@ NGENVAL:
   rst $30
   ld de,(NLVALUE+2)
   rst $28        ; LD HL,high word
+
+NGSTPTR:
   ld a,$22       ; LD (cell+2),HL
   rst $08
   ld de,(TARGCELL)
@@ -453,11 +429,4 @@ NCOPYVAL:
   inc de         ; the high word
   inc de
   rst $10
-  ld a,$22       ; LD (cell+2),HL
-  rst $08
-  ld de,(TARGCELL)
-  inc de         ; the high word
-  inc de
-  rst $10
-  pop hl
-  ret
+  jp NGSTPTR     ; the pointer word

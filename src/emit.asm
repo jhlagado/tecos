@@ -257,10 +257,8 @@ GENCTX:
 ; change.
 
 GENLIT:
-  ld hl,(POS)
-  ld de,11       ; the code before it
-  add hl,de
-  ex de,hl       ; the text's address
+  ld a,11
+  call POSFWD    ; the code before it
   rst $28        ; LD HL,text
   ld a,6         ; LD B,length
   rst $08
@@ -271,25 +269,31 @@ GENLIT:
 
   ld de,RT_PRINT
   call RTWORD
+
+; Emit JP past the literal, then its
+; LITLEN bytes from LITPTR, a source
+; line or the static CR LF pair, and
+; leave the bytes' address in STRADDR.
+; CAPACITY if they pass the top of
+; memory. AF, B, DE and HL change.
+
+LITJP:
   ld a,$C3       ; JP past the text
   rst $08
   ld hl,(POS)    ; at the JP's word
+  inc hl
+  inc hl         ; the text follows it
+  ld (STRADDR),hl
   ld a,(LITLEN)
   ld e,a
   ld d,0
-  add hl,de      ; past the text
-  ld de,2        ; and the JP's word
-  add hl,de
+  call MADD      ; past the text
   ex de,hl       ; the JP's target
   rst $10
   ld a,(LITLEN)
   or a           ; no text to copy?
   ret z
   ld b,a
-
-; LITPTR names either a source-line
-; literal or the static CR LF pair.
-
   ld hl,(LITPTR)
 
 ; Emit the B bytes at HL, B nonzero. HL
@@ -370,6 +374,46 @@ MAGOUT:
 SETGO:
   ld a,1
   ld (MODGO),a
+  ret
+
+; Emit the address of entry DE of the
+; 16-bit conversions, relocated with
+; them. AF, DE and HL change.
+
+I16WORD:
+  ld hl,(NOUTI16)
+  add hl,de      ; relocated
+  ex de,hl
+  rst $10        ; the word
+  ret
+
+; DE = POS plus A, the address A bytes
+; on in the program. AF and HL change.
+
+POSFWD:
+  ld hl,(POS)
+  ld e,a
+  ld d,0         ; DE = A
+  add hl,de
+  ex de,hl
+  ret
+
+; Select the arrays, control and
+; transfer modules: an array's block is
+; above the control arena, and its
+; errors go through transfer. A is 1.
+
+SETARR:
+  call SETCTRL
+  ld (MODARR),a  ; the array module
+  ret
+
+; Select control and transfer, for FOR
+; and GOSUB frames. A is 1.
+
+SETCTRL:
+  call SETGO
+  ld (MODCTRL),a
   ret
 
 ; Call BDOS function C with DE and

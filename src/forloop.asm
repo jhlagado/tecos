@@ -183,9 +183,7 @@ FORCALL:
 ; is CHANGED, as XPSELECT. HL survives.
 
 FORUSE:
-  ld a,1         ; frames need control
-  ld (MODCTRL),a
-  ld (MODGO),a   ; errors use transfer
+  call SETCTRL   ; frames need control
 
 ; FOR 128, conversions 64, compare 16,
 ; floor 8, the slot arena 4 and the

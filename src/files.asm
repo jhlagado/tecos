@@ -91,10 +91,7 @@ TEMPMAKE:
 
 TEMPOPEN:
   ld hl,OUTFCB
-  call INITFCB   ; fresh probe state
-  ld de,OUTFCB
-  ld c,15        ; BDOS open
-  call BDOSFF    ; Z: it failed
+  call OPENFCB   ; Z: it failed
   ret z          ; absent
   ld de,OUTFCB
   ld c,16        ; BDOS close
@@ -107,6 +104,8 @@ TEMPOPEN:
 
 TEMPTYPE:
   ld de,OUTFCB+9
+
+COPY3:
   ld bc,3        ; the type
   ldir
   ret
@@ -190,8 +189,7 @@ PUBOK:
 
 PUBMSG:
   ld de,OKMSG
-  ld c,9         ; COM written
-  call 5
+  call PR9       ; COM written
   ld de,0        ; successful exit code
   jp FINISH
 
@@ -223,7 +221,4 @@ RENOPEN:
   ld bc,12       ; drive and 8.3 name
   ldir
   ld hl,RENFCB
-  call INITFCB   ; a fresh FCB
-  ld de,RENFCB
-  ld c,15        ; BDOS open
-  jp BDOSFF      ; Z: it failed
+  jp OPENFCB     ; Z: it failed

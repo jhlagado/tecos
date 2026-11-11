@@ -103,60 +103,18 @@ STATEMEN:
 
 STKEY:
   inc hl         ; past the token
-  cp $88         ; explicit LET
-  jp z,TRYLET
-  cp $89         ; GOTO
-  jp z,TRYGOTO
-  cp $8B         ; IF
-  jp z,TRYIF
-  cp $81         ; FOR
-  jp z,TRYFOR
-  cp $82         ; NEXT
-  jp z,TRYNEXT
-  cp $86         ; DIM
-  jp z,TRYDIM
-  cp $83         ; DATA
-  jp z,TRYDATA
-  cp $87         ; READ
-  jp z,TRYREAD
-  cp $8C         ; RESTORE
-  jp z,TRYREST
-  cp $85         ; INPUT
-  jp z,TRYINPUT
-  cp $96         ; DEF
-  jp z,TRYDEF
-  cp $A1         ; GET
-  jp z,TRYGET
-  cp $91         ; ON
-  jp z,TRYON
-  cp $8D         ; GOSUB
-  jp z,TRYGSUB
-  cp $8E         ; RETURN
-  jp z,TRYRET
-  cp $CB         ; separated GO TO
-  jp z,TRYGO
-  cp $99         ; PRINT, including ?
-  jr z,PRINT
-  cp $CC         ; ELSE
-  jp z,TRYELSE
-  cp $D2         ; CLS
-  jp z,TRYCLS
-  cp $CF         ; OUT
-  jp z,TRYOUT
-  cp $D6         ; RANDOMIZE
-  jp z,TRYRANDZ
-  cp $D7         ; RANDOM
-  jp z,TRYRAND
-  cp $D5         ; RESUME
-  jp z,TRYRESUM
-  cp $97         ; POKE
-  jp z,TRYPOKE
-  cp $D8         ; CALL
-  jp z,TRYCALL
-  cp $92         ; WAIT
-  jp z,TRYWAIT
-  cp $DF         ; SWAP
-  jp z,TRYSWAP
+  push hl        ; the source cursor
+  ld hl,STTAB
+  ld b,STTABN    ; the statements
+
+STKLOOP:
+  cp (hl)        ; this one's token?
+  inc hl
+  jp z,STKHIT
+  inc hl         ; past its handler
+  inc hl
+  djnz STKLOOP
+  pop hl         ; none: as it was
 
 ; From + to ABS, $AA to $B6, are the
 ; operators and first functions, which
@@ -415,3 +373,74 @@ COMMAZ:
   call EMITRT
   pop hl         ; source cursor
   jp SEMIAFT
+
+; A statement's handler is entered with
+; HL after its token, A the token, and
+; nothing else.
+
+STKHIT:
+  ld e,(hl)      ; DE = its handler
+  inc hl
+  ld d,(hl)
+  pop hl         ; after the token
+  push de
+  ret            ; to the handler
+
+; Each statement's token and handler.
+
+STTAB:
+  DB $88
+  DW TRYLET
+  DB $89
+  DW TRYGOTO
+  DB $8B
+  DW TRYIF
+  DB $81
+  DW TRYFOR
+  DB $82
+  DW TRYNEXT
+  DB $86
+  DW TRYDIM
+  DB $83
+  DW TRYDATA
+  DB $87
+  DW TRYREAD
+  DB $8C
+  DW TRYREST
+  DB $85
+  DW TRYINPUT
+  DB $96
+  DW TRYDEF
+  DB $A1
+  DW TRYGET
+  DB $91
+  DW TRYON
+  DB $8D
+  DW TRYGSUB
+  DB $8E
+  DW TRYRET
+  DB $CB
+  DW TRYGO
+  DB $99
+  DW PRINT
+  DB $CC
+  DW TRYELSE
+  DB $D2
+  DW TRYCLS
+  DB $CF
+  DW TRYOUT
+  DB $D6
+  DW TRYRANDZ
+  DB $D7
+  DW TRYRAND
+  DB $D5
+  DW TRYRESUM
+  DB $97
+  DW TRYPOKE
+  DB $D8
+  DW TRYCALL
+  DB $92
+  DW TRYWAIT
+  DB $DF
+  DW TRYSWAP
+STTABN    EQU   ($-STTAB)/3

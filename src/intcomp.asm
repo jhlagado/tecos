@@ -241,8 +241,7 @@ INTMD:
   ld de,I6_MOD
 
 INTMDGO:
-  ld hl,(NOUTI16)
-  jp CALLREL     ; CALL the entry
+  jp I16CALL     ; CALL a conversion
 
 ; The ILLEGAL QUANTITY hook and the
 ; integer routines come with the
@@ -577,10 +576,7 @@ INTOELEM:
 ; transfer module for errors and the
 ; conversions.
 
-  ld a,1
-  ld (MODARR),a  ; the array module
-  ld (MODCTRL),a
-  ld (MODGO),a   ; all selected
+  call SETARR    ; the array module
   ld a,64+8+4
   call XPSELECT  ; and the conversions
   rst $20
@@ -607,9 +603,7 @@ INTSIMP:
   pop af         ; drop the start
   ld a,1         ; an integer scalar
   call VCELL     ; DE = its cell
-  ld a,1         ; kind: a variable
-  or a           ; carry clear
-  ret
+  jp RETNZ1      ; A 1, NZ, NC
 
 INTLIT:
   pop hl         ; back to the start

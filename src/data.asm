@@ -78,9 +78,11 @@ ORDMSG:   DB    "Line numbers must"
           DB    " ascend",13,10,"$"
 SLICEMSG: DB    "Not implemented",13,10,"$"
 TEMPMSG:  DB    "Temporary retained: $"
-FINWARN:  DB    "Final close failed",13,10,"$"
-SRCWARN:  DB    "Source close failed",13,10,"$"
-OUTWARN:  DB    "Temporary close failed",13,10,"$"
+FINWARN:  DB    "Final$"
+SRCWARN:  DB    "Source$"
+OUTWARN:  DB    "Temporary$"
+CLOSEF:   DB    " close failed"
+          DB    13,10,"$"
 ENDMSG:   DB    13,10,"$"
 
 ; ERPTAIL follows the line number in a
@@ -255,31 +257,28 @@ MCLTAB:
 
 ; The reference's error texts, which
 ; compile-time errors print and the
-; generated error hooks carry. Each
-; LEN is the text's exact length.
+; generated error hooks carry. Each is
+; stored without the " ERROR IN " that
+; ends them all, which ERRIN holds
+; once. Each LEN is the whole text's
+; length, ERRIN's included.
 
-CSYNMSG:  DB    "?SYNTAX ERROR IN "
-CSYNLEN   EQU   $-CSYNMSG
+ERRIN:    DB    " ERROR IN "
+ERRINLEN  EQU   $-ERRIN
+CSYNMSG:  DB    "?SYNTAX"
+CSYNLEN   EQU   $-CSYNMSG+ERRINLEN
 CUNDMSG:  DB    "?UNDEF'D STATEMENT"
-          DB    " ERROR IN "
-CUNDLEN   EQU   $-CUNDMSG
-NIQMSG:   DB    "?ILLEGAL QUANTITY ERROR IN "
-NIQEND:
-NIQLEN    EQU   NIQEND-NIQMSG
-NOVMSG:   DB    "?OVERFLOW ERROR IN "
-NOVEND:
-NOVLEN    EQU   NOVEND-NOVMSG
+CUNDLEN   EQU   $-CUNDMSG+ERRINLEN
+NIQMSG:   DB    "?ILLEGAL QUANTITY"
+NIQLEN    EQU   $-NIQMSG+ERRINLEN
+NOVMSG:   DB    "?OVERFLOW"
+NOVLEN    EQU   $-NOVMSG+ERRINLEN
 CUFMSG:   DB    "?UNDEF'D FUNCTION"
-          DB    " ERROR IN "
-CUFLEN    EQU   $-CUFMSG
-NTYMSG:   DB    "?TYPE MISMATCH ERROR IN "
-NTYEND:
-NTYLEN    EQU   NTYEND-NTYMSG
-
-NDIVMSG:
-  DB "?DIVISION BY ZERO ERROR IN "
-NDIVEND:
-NDIVLEN   EQU   NDIVEND-NDIVMSG
+CUFLEN    EQU   $-CUFMSG+ERRINLEN
+NTYMSG:   DB    "?TYPE MISMATCH"
+NTYLEN    EQU   $-NTYMSG+ERRINLEN
+NDIVMSG:  DB    "?DIVISION BY ZERO"
+NDIVLEN   EQU   $-NDIVMSG+ERRINLEN
 
 ; The compiler's state, every byte of
 ; which starts at zero. It begins after

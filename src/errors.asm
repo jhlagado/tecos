@@ -40,8 +40,7 @@ USAGE:
 
 NOMEM:
   ld de,MEMMSG
-  ld c,9         ; print the message
-  call 5
+  call PR9       ; print the message
   ld hl,MEMMSG   ; THOR.ERR's record,
   ld c,MEMLEN    ; with no place
   call THORREC
@@ -114,6 +113,19 @@ ORDERERR:
   ld de,ORDMSG   ; out-of-order line
   jr ERROR       ; never returns
 
+; Print the $-ended text at DE, then
+; " close failed" and a newline. PR9
+; prints only the text. All registers
+; may change.
+
+PRWARN:
+  call PR9       ; the file's word
+  ld de,CLOSEF   ; then the rest
+
+PR9:
+  ld c,9         ; BDOS print string
+  jp 5
+
 ; Fail with the dollar-ended message at
 ; DE. Begin THOR.ERR's record with the
 ; place, then print the message and keep
@@ -132,8 +144,7 @@ ERROR:
   or a           ; the probe close?
   jr z,ERRSRC    ; no secondary warning
   ld de,FINWARN
-  ld c,9         ; print the warning
-  call 5
+  call PRWARN    ; and close failed
 
 ERRSRC:
   ld a,(SRCOPEN)
@@ -144,8 +155,7 @@ ERRSRC:
   call BDOSFF    ; Z: it failed
   jr nz,ERRCLOSE
   ld de,SRCWARN
-  ld c,9         ; print the warning
-  call 5
+  call PRWARN    ; and close failed
 
 ERRCLOSE:
   ld a,(OUTOPEN)
@@ -156,8 +166,7 @@ ERRCLOSE:
   call BDOSFF    ; Z: it failed
   jr nz,ERRTEMP
   ld de,OUTWARN
-  ld c,9         ; print the warning
-  call 5
+  call PRWARN    ; and close failed
 
 ; Name the exact temporary this run
 ; made, with its type, so it can be
@@ -196,8 +205,7 @@ ERRDONE:
 REPORTMP:
   push hl        ; the name
   ld de,TEMPMSG
-  ld c,9         ; print the prefix
-  call 5
+  call PR9       ; print the prefix
   pop hl
   ld b,11        ; name and type bytes
 
@@ -224,8 +232,7 @@ ERRCHAR:
   inc hl
   djnz ERRNAME   ; all eleven bytes
   ld de,ENDMSG
-  ld c,9         ; then the newline
-  call 5
+  call PR9       ; then the newline
   ret
 
 ; Exit with the return code in DE. Give
@@ -318,20 +325,22 @@ OVERR:
   ld hl,NOVMSG   ; ?OVERFLOW
   ld b,NOVLEN
 
-; Print and keep the B bytes of error
-; text at HL after THOR.ERR's place,
-; then NUMBER, the BASIC line. Erase the
-; temporary, then go to ERROR with the
-; newline. Never returns.
+; Print and keep, after THOR.ERR's
+; place, the error text at HL, B bytes
+; with ERRIN's, and then NUMBER, the
+; BASIC line. Erase the temporary, then
+; go to ERROR with the newline. Never
+; returns.
 
 CERROR:
   call ERRPRE    ; THOR.ERR's place
-
-CERRLOOP:
-  ld e,(hl)      ; next text byte
-  call ERRCH     ; print and keep it
-  inc hl
-  djnz CERRLOOP  ; whole error text
+  ld a,b
+  sub ERRINLEN   ; the text's own part
+  ld b,a
+  call CERRTXT
+  ld hl,ERRIN    ; then " ERROR IN "
+  ld b,ERRINLEN
+  call CERRTXT
   ld hl,(NUMBER)
   call PRDEC     ; the BASIC line
 
@@ -363,6 +372,16 @@ CERRLOOP:
 CERRDONE:
   ld de,ENDMSG   ; newline
   jp ERROR
+
+; Print and keep the B bytes at HL.
+; AF, B, E and HL change.
+
+CERRTXT:
+  ld e,(hl)      ; next text byte
+  call ERRCH     ; print and keep it
+  inc hl
+  djnz CERRTXT
+  ret
 
 ; Print HL, 0 to 65535, in decimal with
 ; no leading zeros, through ERRCH, so it

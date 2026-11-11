@@ -104,14 +104,8 @@ ARLCOPY:
   rst $18
   DB 2,$D1,$21
   rst $10        ; the slot
-  ld a,$01       ; LD BC,size
-  rst $08
   ld a,b         ; its bytes
-  rst $08
-  xor a          ; high byte
-  rst $08
-  rst $18        ; LDIR
-  DB 2,$ED,$B0
+  call LDIRA     ; LD BC,size: LDIR
   jr ARLDONE
 
 ; An integer element takes the floored
@@ -232,10 +226,8 @@ XPSUBCV:
 ; through transfer and keeps its blocks
 ; above the control arena.
 
-  ld a,1
-  ld (MODARR),a
-  ld (MODCTRL),a
-  ld (MODGO),a   ; errors use transfer
+  call SETARR    ; arrays, control and
+                 ; transfer for errors
   call SELCV     ; the conversions
   pop af
   call XPSLOT    ; DE = its value
@@ -292,10 +284,8 @@ XPARTY:
   or a           ; a number?
   jp nz,TYPERR
   djnz XPARTY
-  ld a,1         ; arrays use control
-  ld (MODARR),a
-  ld (MODCTRL),a
-  ld (MODGO),a   ; errors use transfer
+  call SETARR    ; arrays, control and
+                 ; transfer for errors
   call SELCV     ; the conversions
   ld a,(XPARN)   ; subscripts
   ld b,a

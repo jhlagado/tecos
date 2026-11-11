@@ -276,11 +276,8 @@ TRYON:
   rst $18
   DB 3,$54,$5D,$CD
   push de        ; the slot's value
-  ld hl,(NOUTI16)
   ld de,I6_TOI
-  add hl,de      ; F32I16, relocated
-  ex de,hl
-  rst $10        ; its address
+  call I16WORD   ; its address
   pop de
   ld a,$2A       ; LD HL,(slot)
   rst $30
@@ -303,9 +300,7 @@ TRYON:
   jr z,ONGOTO
   cp $8D         ; GOSUB
   jp nz,SYNERR
-  ld a,1         ; frames need control
-  ld (MODCTRL),a
-  ld (MODGO),a   ; errors use transfer
+  call SETCTRL   ; frames need control
 
 ; Each GOSUB entry is 15 bytes, so the
 ; return point after the table follows

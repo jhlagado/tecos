@@ -33,7 +33,7 @@ drive or on the drive `BAZA.COM` was loaded from:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 17,536 bytes |
+| `BAZA.COM` | The compiler, 13,056 bytes, self-extracting |
 | `BAZA.RTL` | The runtime library the compiler copies into programs, 12,032 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as

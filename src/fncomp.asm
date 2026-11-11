@@ -78,9 +78,8 @@ TRYDEF:
   call EXPECT    ; the = token
   DB $B2
   ld (FNSRC),hl  ; the body expression
-  ld a,1         ; the FN module
-  ld (MODFN),a
-  ld (MODGO),a   ; errors use transfer
+  call SETGO     ; transfer for errors
+  ld (MODFN),a   ; and this one
   ld a,4         ; the slot arena
   call XPSELECT
 
@@ -94,10 +93,8 @@ TRYDEF:
 ; The body follows the rest of the LD,
 ; the 3-byte store and the 3-byte JP.
 
-  ld hl,(POS)
-  ld de,8
-  add hl,de
-  ex de,hl       ; DE = the body
+  ld a,8
+  call POSFWD    ; DE = the body
   rst $10
   ld a,$22       ; LD (cell),HL
   ld de,(FNCELL)
@@ -190,6 +187,8 @@ TRYDEF:
   call FNLDIR4   ; result to the caller
   ld a,$C9       ; RET
   rst $08
+
+FNSETNX:
   call FNSETEND  ; record the end
   jp POPNXT      ; next statement
 
@@ -197,14 +196,21 @@ TRYDEF:
 ; f32 value from HL to DE. A changes.
 
 FNLDIR4:
-  rst $18        ; LD BC,4
-  DB 2,$01,4
-  xor a          ; high byte
+  ld a,4         ; one f32 value
+
+; Emit LD BC,n and LDIR, n the byte in
+; A, which copy n bytes from HL to DE.
+; A changes.
+
+LDIRA:
+  push af        ; n
+  ld a,$01       ; LD BC,n
   rst $08
-  ld a,$ED       ; LDIR
-  rst $08
-  ld a,$B0       ; LDIR second byte
-  jp EMIT
+  pop af
+  rst $08        ; its low byte
+  rst $18        ; then 0 and LDIR
+  DB 3,0,$ED,$B0
+  ret
 
 ; Find the row of FNKEY in namespace
 ; FNKEYNS again and leave it in FNROW.
@@ -272,10 +278,7 @@ FNSETEND:
 
 FNSCHK:
   ld hl,(POS)    ; the address now
-  or a           ; clear borrow
-  sbc hl,de      ; the same?
-  jp nz,CHANGED
-  ret
+  jp CHKSAME     ; HL = DE or CHANGED
 
 ; Parser callback at FN's closing
 ; bracket, with the argument on top of
@@ -294,9 +297,8 @@ XPFNCALL:
   call XPTYGET   ; argument type
   or a           ; a number?
   jp nz,TYPERR
-  ld a,1         ; the FN module
-  ld (MODFN),a
-  ld (MODGO),a   ; errors use transfer
+  call SETGO     ; transfer for errors
+  ld (MODFN),a   ; and this one
   pop af         ; argument index
   call XPSLOTV   ; its slot
   ld a,$21       ; LD HL,cell

@@ -250,9 +250,7 @@ DTPNUM:
   ld a,c
   cp 2           ; a number?
   ret nz
-  ld hl,NLVALUE  ; the f32 bytes
-  ld b,4
-  jp EMITHB      ; the value
+  jp NLVOUT      ; emit the f32 bytes
 
 ; Compile READ with HL after its token.
 ; Each variable or element in turn
@@ -354,14 +352,8 @@ RDCLDIR:
   rst $08
   call RDSLOT    ; DE = slot 0
   rst $10
-  ld a,$01       ; LD BC,size
-  rst $08
   ld a,b         ; B = size
-  rst $08
-  xor a          ; high byte
-  rst $08
-  rst $18        ; LDIR
-  DB 2,$ED,$B0
+  call LDIRA     ; LD BC,size: LDIR
   jr RDNEXT
 
 ; An integer takes the floor of the
@@ -376,11 +368,8 @@ RDINT:
   rst $10
   rst $18        ; LD D,H, LD E,L, CALL
   DB 3,$54,$5D,$CD
-  ld hl,(NOUTI16)
-  ld de,I6_TOI   ; F32I16's offset
-  add hl,de      ; relocated
-  ex de,hl       ; DE = the entry
-  rst $10
+  ld de,I6_TOI
+  call I16WORD   ; its address
   ld a,$2A       ; LD HL,(slot 0)
   rst $08
   call RDSLOT    ; DE = slot 0
@@ -421,8 +410,7 @@ RDEND:
   call INCALL
   push hl        ; POPNXT takes it back
   call INKEY
-  call FNSETEND  ; the exit is here
-  jp POPNXT      ; next statement
+  jp FNSETNX     ; end, next statement
 
 ; Return DE at slot 0's value, past its
 ; tag. Only DE changes.
@@ -498,31 +486,7 @@ TRYINPUT:
   jp nz,SYNERR
   inc hl
   push hl        ; the source cursor
-  ld a,$C3       ; JP over the bytes
-  rst $08
-  ld hl,(POS)
-  inc hl
-  inc hl         ; after this word
-  ld (STRADDR),hl
-  ld a,(LITLEN)
-  ld e,a
-  ld d,0
-  add hl,de      ; after the bytes
-  ex de,hl
-  rst $10        ; the JP's target
-  ld a,(LITLEN)
-  or a           ; empty?
-  jr z,INPRLD
-  ld b,a
-  ld hl,(LITPTR)
-
-INPRB:
-  ld a,(hl)      ; prompt byte
-  rst $08
-  inc hl
-  djnz INPRB
-
-INPRLD:
+  call LITJP     ; JP over the bytes
   ld de,(STRADDR)
   rst $28        ; LD HL,prompt
   ld a,$06       ; LD B,length

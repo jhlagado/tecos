@@ -5,6 +5,7 @@ import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {resolve,basename} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHarness,sha} from './tec-os-harness.mjs';
+import {unpackFile} from './pack-com.mjs';
 const [root,packet,baseline,out,baselineCommit='b7eca11fef3620501d1487f3b5a54485174bc565',mode='declarations']=process.argv.slice(2),h=await createHarness(root,packet);
 assert.ok(['declarations','comments'].includes(mode));
 const {parseLine}=await import(pathToFileURL(resolve(root,'tools/lib/style.mjs')));
@@ -16,7 +17,7 @@ const sourceRows=[];
 for(const p of Object.keys(owned)){const before=readFileSync(resolve(beforeRoot,p),'latin1'),after=readFileSync(resolve(afterRoot,p),'latin1');assert.deepEqual(normalise(after),normalise(before),'parsed declarations/instructions/literals/comments '+p);sourceRows.push({path:p,beforeSha256:sha(Buffer.from(before,'latin1')),afterSha256:sha(Buffer.from(after,'latin1')),changed:before!==after,parsedFieldsEqual:true});}
 function tree(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?tree(resolve(dir,e.name)):[resolve(dir,e.name)]);}
 function input(base){const byName=new Map();for(const p of tree(resolve(base,'src'))){const n=basename(p).toUpperCase();assert.ok(!byName.has(n),'unique source basename '+n);byName.set(n,p);}byName.set('RT.INC',resolve(base,'src/generated/runtime.inc'));const includes={};function collect(s){for(const m of s.matchAll(/^%include\s+"([^"]+)"/gim)){const n=m[1];if(n in includes)continue;assert.ok(byName.has(n),'include '+n);includes[n]=readFileSync(byName.get(n),'utf8');collect(includes[n]);}}const source=readFileSync(resolve(base,'src/baza.asm'),'utf8');collect(source);return{source,includes};}
-const before=input(beforeRoot),after=input(afterRoot),a=h.assemble(before.source,'DFOLD',before.includes),b=h.assemble(after.source,'DFNEW',after.includes);assert.deepEqual(b.bytes,a.bytes,'whole compiler byte identity');assert.equal(sha(b.bytes),sha(readFileSync(new URL('../dist/BAZA.COM',import.meta.url))),'distributed compiler identity');
+const before=input(beforeRoot),after=input(afterRoot),a=h.assemble(before.source,'DFOLD',before.includes),b=h.assemble(after.source,'DFNEW',after.includes);assert.deepEqual(b.bytes,a.bytes,'whole compiler byte identity');assert.equal(sha(b.bytes),sha(unpackFile(readFileSync(new URL('../dist/BAZA.COM',import.meta.url)))),'distributed compiler identity');
 function expand(s,files){return s.replace(/^%include\s+"([^"]+)"[^\n]*/gim,(_,n)=>expand(files[n],files));}
 function symbols(x){return[...new Set([...expand(x.source,x.includes).matchAll(/^([A-Z_][A-Z_0-9]*)(?::|\s+EQU\b)/gm)].map(m=>m[1]))].sort();}
 const names=symbols(before);assert.deepEqual(symbols(after),names);let receipt='\n  DB "DFSY"\n';for(let i=0;i<names.length;i+=4)receipt+='  DW '+names.slice(i,i+4).join(',')+'\n';

@@ -174,9 +174,7 @@ CMDEND:
   ret nz         ; then keep it
   ld hl,BASTYPE
   ld de,SRCFCB+9
-  ld bc,3        ; the type BAS
-  ldir
-  ret
+  jp COPY3       ; copy three bytes
 
 ; Accept a folded name or type byte in
 ; A: a letter, a digit, an underscore, a
@@ -218,6 +216,4 @@ FINALNAM:
   ldir
   ld hl,COMTYPE
   ld de,FINFCB+9
-  ld bc,3        ; then the type COM
-  ldir
-  ret
+  jp COPY3       ; copy three bytes

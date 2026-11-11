@@ -180,6 +180,8 @@ LRESET:
 LCLOSE:
   ld hl,(LCURSOR)
   ld de,(NEND)
+
+CHKSAME:
   or a
   sbc hl,de      ; every entry met?
   jp nz,CHANGED  ; one was not

@@ -16,6 +16,17 @@
 ; and record state that a fresh open or
 ; make needs zeroed.
 
+; Reset the FCB at HL and open it.
+; Returns Z when the open failed. All
+; registers change.
+
+OPENFCB:
+  push hl        ; the FCB
+  call INITFCB   ; a fresh open
+  pop de
+  ld c,15        ; BDOS open
+  jp BDOSFF      ; Z: it failed
+
 ; Reset the FCB at HL before an open or
 ; make: keep its drive and name, the
 ; first 12 bytes, and zero the other 24.
@@ -48,10 +59,7 @@ INITLOOP:
 
 NOFINAL:
   ld hl,FINFCB
-  call INITFCB   ; probe has no position
-  ld de,FINFCB
-  ld c,15        ; BDOS open
-  call BDOSFF    ; Z: it failed
+  call OPENFCB   ; Z: it failed
   ret z          ; no COM yet
   ld de,FINFCB
   ld c,16        ; BDOS close
@@ -91,10 +99,7 @@ CLRALOOP:
 
 OPENSRC:
   ld hl,SRCFCB
-  call INITFCB   ; reopen at file start
-  ld de,SRCFCB
-  ld c,15        ; BDOS open
-  call BDOSFF    ; Z: it failed
+  call OPENFCB   ; Z: it failed
   jr nz,SRCOK
   ld a,(EXPLICIT)
   or a           ; type fixed already?

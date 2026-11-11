@@ -16,6 +16,7 @@ import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHarness,sha} from './tec-os-harness.mjs';
+import {packCompiler,unpackFile} from './pack-com.mjs';
 
 const [root,packet,out,report]=process.argv.slice(2);
 assert.ok(out.endsWith('.COM'),'compiler output path ends in .COM');
@@ -89,6 +90,13 @@ assert.equal(numericAddresses.bodyEnd,addresses.entry);
 
 const receiptEnd=pb.lastIndexOf(Buffer.from('BINT'))+4+5*2,bssBase=numericAddresses.work;
 const allocation={fileBytes:result.bytes.length,codeAndDataBytes:tag,receiptBytes:receiptEnd-tag,workspaceBase:bssBase,workspaceBytes:addresses.stackBase-bssBase,reservedStack:addresses.stackTop-addresses.stackBase,memoryImageBytes:addresses.imageEnd-0x100,gapBeforeWorkspace:bssBase-(0x100+receiptEnd)};
-writeFileSync(out,result.bytes);
-writeFileSync(report,JSON.stringify({kind:'native-TECOS-TAS-Baza-build',sourceSha256:sha(Buffer.from(source)),includeSourceHashes:sourceHashes,compilerSha256:sha(result.bytes),compilerFileBytes:result.bytes.length,librarySha256:sha(library),libraryFileBytes:library.length,addresses,numericAddresses,arithmeticAddresses,integerAddresses,allocation,templates,templateAddresses,cycles:result.cycles,repeatCycles:repeat.cycles,reproducibleCompilerBuilds:true,stdout:result.stdout,pins:h.pins},null,2)+'\n');
-console.log(JSON.stringify({compilerFileBytes:result.bytes.length,compilerSha256:sha(result.bytes),libraryFileBytes:library.length,librarySha256:sha(library)}));
+// BAZA.COM ships packed: a loader, the packed image and its decoder, all
+// natively assembled. Booted under TEC-OS it must rebuild the image above
+// exactly and reach START with it, entering 0100h only once.
+const packed=packCompiler(h,result.bytes,{stackTop:addresses.stackTop,stackBase:addresses.stackBase}),shipped=packed.file;
+assert.deepEqual(Buffer.from(unpackFile(shipped)),Buffer.from(result.bytes),'the packed file holds the image');
+{const card=h.card(),v=h.volume(card);v.write('BAZA.COM',shipped);const m=h.boot(card),step=m.step.bind(m);let entries=0,rebuilt=null;m.step=()=>{if(m.pc===0x100)entries++;if(m.pc===addresses.entry&&!rebuilt)rebuilt=Buffer.from(Uint8Array.from({length:result.bytes.length},(_,i)=>m.read(0x100+i)));return step();};m.command('BAZA',{maxCycles:60000000});assert.equal(entries,1,'0100h entered once');assert.deepEqual(rebuilt,Buffer.from(result.bytes),'the rebuilt image at START');assert.equal(m.violations.length,0);}
+allocation.imageFileBytes=result.bytes.length;allocation.fileBytes=shipped.length;
+writeFileSync(out,shipped);
+writeFileSync(report,JSON.stringify({kind:'native-TECOS-TAS-Baza-build',sourceSha256:sha(Buffer.from(source)),includeSourceHashes:sourceHashes,compilerSha256:sha(shipped),compilerFileBytes:shipped.length,imageSha256:sha(result.bytes),imageFileBytes:result.bytes.length,packing:packed.layout,librarySha256:sha(library),libraryFileBytes:library.length,addresses,numericAddresses,arithmeticAddresses,integerAddresses,allocation,templates,templateAddresses,cycles:result.cycles,repeatCycles:repeat.cycles,reproducibleCompilerBuilds:true,stdout:result.stdout,pins:h.pins},null,2)+'\n');
+console.log(JSON.stringify({compilerFileBytes:shipped.length,compilerSha256:sha(shipped),imageFileBytes:result.bytes.length,libraryFileBytes:library.length,librarySha256:sha(library)}));

@@ -96,20 +96,16 @@ DCROM:
   call CNUM      ; E = n, 0 to 255
   ld (CLNUM),a
   push hl        ; the source cursor
-  ld hl,(POS)
-  ld de,17       ; the stub follows
-  add hl,de      ; 17 bytes of code
-  ex de,hl
+  ld a,17
+  call POSFWD    ; the stub follows
   rst $28        ; LD HL,stub
   ld de,(CLCELL)
   inc de         ; the cell's word
   ld a,$22       ; LD (cell+1),HL
   rst $30
   call DCJP      ; the cell's JP
-  ld hl,(POS)
-  ld de,8        ; past this JP and
-  add hl,de      ; the 5-byte stub
-  ex de,hl
+  ld a,8         ; past the JP and
+  call POSFWD    ; the 5-byte stub
   ld a,$C3       ; JP past the stub
   rst $30
   ld a,$0E       ; LD C,n
@@ -151,10 +147,8 @@ DCNAME:
   jp nc,SYNERR
   ld (CLENT),a
   push hl        ; the source cursor
-  ld hl,(POS)
-  ld de,35       ; the name follows
-  add hl,de      ; 35 bytes of code
-  ex de,hl
+  ld a,35
+  call POSFWD    ; the name follows
   call LDDEW     ; LD DE,name
   ld a,$06       ; LD B,version
   rst $08
@@ -185,10 +179,8 @@ DCNAME:
   ld a,$22       ; LD (cell+1),HL
   rst $30
   call DCJP      ; the cell's JP
-  ld hl,(POS)
-  ld de,11       ; past this JP and
-  add hl,de      ; the 8-byte name
-  ex de,hl
+  ld a,11        ; past the JP and
+  call POSFWD    ; the 8-byte name
   ld a,$C3       ; JP past the name
   rst $30
 
@@ -362,6 +354,8 @@ CLCPUT:
   ld a,(CLROFF)
   ld c,a         ; the argument's place
   pop af
+
+CLSTORE:
   call CSEMW
   pop hl
   jp CLLOOP
@@ -429,9 +423,7 @@ CLBYTE:
   ld a,(CLROFF)
   ld c,a         ; its argument byte
   ld a,$32       ; LD (byte),A
-  call CSEMW
-  pop hl
-  jp CLLOOP
+  jp CLSTORE     ; store, next argument
 
 ; Read a whole number at HL, after
 ; spaces: digits alone, up to 65535, or
@@ -712,11 +704,8 @@ CSADDR:
 CLADR:
   ld a,$CD       ; CALL
   rst $08
-  ld hl,(NOUTI16)
   ld de,I6_ADR
-  add hl,de      ; F32ADR, relocated
-  ex de,hl
-  rst $10
+  call I16WORD   ; its address
   ret
 
 ; REG("name") in an expression, with HL
@@ -865,13 +854,9 @@ CSGO:
 ; The two error hooks, at the line
 ; running.
 
-  ld a,$2A       ; LD HL,(line)
-  ld de,RT_CTX
   ld hl,CUFMSG   ; UNDEF'D FUNCTION
   ld b,CUFLEN
   call NGENHED
-  ld a,$2A       ; LD HL,(line)
-  ld de,RT_CTX
   ld hl,NIQMSG   ; ILLEGAL QUANTITY
   ld b,NIQLEN
   call NGENHED
@@ -1030,8 +1015,7 @@ XPAVARR:
   jp XPAOPEN2
 
 XPAVBAD:
-  ld a,1         ; SYNTAX
-  jp XPCBRET
+  jp XPCBSYN     ; status 1, SYNTAX
 
 ; An array element inside VARPTR(:
 ; AR_ADR left its address in HL. Publish
@@ -1061,12 +1045,10 @@ XPSFVAR:
   dec a          ; its slot
   call XPSLOTV
   xor a          ; a number
-  call XPPUBT
-  jp XPCBOK
+  jp XPSFPUB     ; publish, success
 
 XPSFVBD:
   xor a
   ld (VPDONE),a
-  ld a,1         ; SYNTAX
-  jp XPCBRET
+  jp XPCBSYN     ; status 1, SYNTAX
 

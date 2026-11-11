@@ -79,20 +79,15 @@ XPLOOP:
   ld a,(XPWANT)  ; a value due?
   or a
   jp z,XPOPER    ; no: an operator
+
+; The span's end, a closing bracket, a
+; statement's end, a PRINT or list
+; separator, and TAB( or SPC(, which
+; belong to PRINT alone, are SYNTAX.
+
   ld a,c
-  or a           ; the span's end
-  jp z,XPSYNT
-  cp ')'         ; a closing bracket
-  jp z,XPSYNT
-  cp ':'         ; a statement's end
-  jp z,XPSYNT
-  cp ';'         ; a PRINT separator
-  jp z,XPSYNT
-  cp ','         ; a list separator
-  jp z,XPSYNT
-  cp $A3         ; TAB( and SPC( belong
-  jp z,XPSYNT
-  cp $A6         ; to PRINT alone
+  call INSET
+  DB 7,0,41,58,59,44,$A3,$A6
   jp z,XPSYNT
   call ISUNFN    ; a numeric function?
   jp c,XPFUNC
@@ -101,26 +96,9 @@ XPLOOP:
 ; and INP, take their arguments through
 ; XPSFUNC.
 
-  cp $C2         ; PEEK
-  jp z,XPSFUNC
-  cp $DB         ; VARPTR
-  jp z,XPSFUNC
-  cp $B8         ; FRE
-  jp z,XPSFUNC
-  cp $B9         ; POS
-  jp z,XPSFUNC
-  cp $C3         ; below LEN
-  jr c,XPNOFUN
-  cp $CB         ; LEN to MID$
+  call ISSFN
   jp c,XPSFUNC
-  cp $CE         ; INP
-  jp z,XPSFUNC
-  cp $D1         ; STRING$
-  jp z,XPSFUNC
-  cp 222         ; HEX$, DEh
-  jp z,XPSFUNC
 
-XPNOFUN:
   cp '('         ; a group
   jr z,XPOPEN
   cp $AA         ; unary plus does
@@ -183,6 +161,8 @@ XPATOK:
 
 XPGOT:
   xor a          ; an operator is due
+
+XPVALUE:
   ld (XPWANT),a
   jp XPLOOP
 
@@ -328,8 +308,7 @@ XPINSERT:
   or a           ; the stack full?
   jr nz,XPRESULT
   ld a,1         ; its value is due
-  ld (XPWANT),a
-  jp XPLOOP
+  jp XPVALUE     ; a value is due
 
 ; A closing bracket emits the operators
 ; back to its barrier. With no bracket
@@ -534,8 +513,7 @@ XPCOMMN:
   inc (hl)
   call XPTAKE    ; past the comma
   ld a,1         ; the next one is due
-  ld (XPWANT),a
-  jp XPLOOP
+  jp XPVALUE     ; a value is due
 
 ; FN's closing bracket: pop its entry.
 ; XPFNCALL makes its one argument the
@@ -719,67 +697,48 @@ XPBADDEP:
 ; A: ^ 127, unary minus 125, * and /
 ; 123, \ 122, MOD 121, + and - 119,
 ; relations 100, NOT 90, AND 80, OR 70
-; and XOR 60. Only A and F change.
+; and XOR 60. A, B and F change.
 
 XPPREC:
-  cp $5C         ; the \ operator
-  jr z,XPPIDV
-  cp $DD         ; MOD
-  jr z,XPPMOD
-  cp $DC         ; XOR
-  jr z,XPPXOR
-  cp $D0         ; unary minus
-  jr z,XPPNEG
-  cp $E0         ; a relation mask
-  jr nc,XPPREL
-  cp $A8         ; NOT
-  jr z,XPPNOT
-  cp $AE         ; ^
-  jr z,XPPPOWER
-  jr nc,XPPLOGIC
-  cp $AC         ; * or /
-  jr nc,XPPMUL
+  cp $E0         ; a relation mask?
+  jr c,XPPLOOK
+  ld a,$E0       ; all share one
+
+XPPLOOK:
+  push hl
+  ld hl,XPPTAB
+  ld b,XPPTABN   ; the operators
+
+XPPLOOP:
+  cp (hl)        ; this one?
+  inc hl
+  jr z,XPPHIT
+  inc hl         ; past its priority
+  djnz XPPLOOP
   ld a,119       ; + or -
+  pop hl
   ret
 
-XPPIDV:
-  ld a,122       ; \
+XPPHIT:
+  ld a,(hl)      ; its priority
+  pop hl
   ret
 
-XPPMOD:
-  ld a,121       ; MOD
-  ret
+; Each operator and its priority.
 
-XPPXOR:
-  ld a,60        ; XOR
-  ret
-
-XPPNEG:
-  ld a,125       ; unary minus
-  ret
-
-XPPREL:
-  ld a,100       ; relations
-  ret
-
-XPPNOT:
-  ld a,90        ; NOT
-  ret
-
-XPPPOWER:
-  ld a,127       ; ^
-  ret
-
-XPPLOGIC:
-  cp 175         ; AND, AFh
-  ld a,80        ; AND
-  ret z
-  ld a,70        ; OR
-  ret
-
-XPPMUL:
-  ld a,123       ; * and /
-  ret
+XPPTAB:
+  DB $5C,122     ; \
+  DB $DD,121     ; MOD
+  DB $DC,60      ; XOR
+  DB $D0,125     ; unary minus
+  DB $E0,100     ; relations
+  DB $A8,90      ; NOT
+  DB $AE,127     ; ^
+  DB 175,80      ; AND, AFh
+  DB $B0,70      ; OR
+  DB $AC,123     ; *
+  DB $AD,123     ; /
+XPPTABN   EQU   ($-XPPTAB)/2
 
 ; The parser's state, 11 bytes, just
 ; after its code: XPCEND marks where the

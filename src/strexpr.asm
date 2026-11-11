@@ -109,9 +109,8 @@ XPSFTY:
   pop bc
   inc c          ; the next argument
   djnz XPSFTY
-  ld a,1         ; strings selected
-  ld (MODSTR),a
-  ld (MODGO),a   ; errors use transfer
+  call SETGO     ; transfer for errors
+  ld (MODSTR),a  ; and this one
 
 ; XPARGCV has already made each numeric
 ; argument a checked byte.
@@ -198,8 +197,7 @@ XPSFPUB:
   jp XPCBOK      ; success
 
 XPSFBAD:
-  ld a,1         ; SYNTAX
-  jp XPCBRET
+  jp XPCBSYN     ; status 1, SYNTAX
 
 ; STRING$(n,c): a count, then a code or
 ; a string. A numeric count or code is
@@ -241,6 +239,8 @@ XPSFINP:
 
   rst $18
   DB 3,$4E,$ED,$78
+
+XPSFBYT:
   ld de,SR_BYT   ; the byte as f32
   jp XPSFCALL
 
@@ -261,11 +261,8 @@ XPSFPEK:
 
   rst $18
   DB 3,$54,$5D,$CD
-  ld hl,(NOUTI16)
   ld de,I6_ADR
-  add hl,de      ; relocated entry
-  ex de,hl
-  rst $10
+  call I16WORD   ; its address
   pop de
   ld a,$2A       ; LD HL,(slot)
   rst $30
@@ -275,8 +272,7 @@ XPSFPEK:
   rst $18
   DB 2,$7E,$21
   rst $10
-  ld de,SR_BYT   ; the byte as f32
-  jp XPSFCALL
+  jp XPSFBYT     ; the byte functions
 
 ; POS(x): PRINT's column. x is ignored.
 
@@ -289,8 +285,7 @@ XPSFPOS:
   ld a,(XPSFS)
   call XPSLOT    ; DE = its slot
   rst $28        ; LD HL,slot
-  ld de,SR_BYT   ; the column as f32
-  jp XPSFCALL
+  jp XPSFBYT     ; the byte functions
 
 ; FRE(x): the free bytes between the
 ; arrays and the strings. x is ignored.
@@ -342,9 +337,8 @@ XPSFAOK:
   ld a,(XPDEPTH)
   sub b          ; the first
   ld (XPSFS),a
-  ld a,1         ; strings selected
-  ld (MODSTR),a
-  ld (MODGO),a   ; errors use transfer
+  call SETGO     ; transfer for errors
+  ld (MODSTR),a  ; and this one
   ld a,(XPSFS)
   call XPTYGET
   or a           ; Z: a number
@@ -488,11 +482,8 @@ XPBYTE:
   rst $18
   DB 3,$54,$5D,$CD
   push de        ; slot
-  ld hl,(NOUTI16)
   ld de,I6_TOI
-  add hl,de      ; conversion entry
-  ex de,hl
-  rst $10
+  call I16WORD   ; its address
   pop de
   ld a,$3A       ; LD A,(slot+1)
   rst $08
@@ -513,37 +504,45 @@ XPBYTE:
 ; A survives.
 
 ISFUNC:
-  cp $A5         ; FN
-  jr z,ISFYES
-  cp $CD         ; INKEY$
-  jr z,ISFYES
-  cp $D3         ; ERR
-  jr z,ISFYES
-  cp $D4         ; ERL
-  jr z,ISFYES
-  cp $D9         ; REG
-  jr z,ISFYES
-  cp $DB         ; VARPTR
-  jr z,ISFYES
-  cp 222         ; HEX$, DEh
-  jr z,ISFYES
-  cp $C2         ; PEEK
-  jr z,ISFYES
-  cp $B8         ; FRE
-  jr z,ISFYES
-  cp $B9         ; POS
-  jr z,ISFYES
+  call INSET     ; FN, INKEY$, ERR, ERL
+  DB 5,$A5,$CD,$D3,$D4,$D9
+  jr z,ISFYES    ; or REG
   call ISUNFN    ; a unary function?
   ret c
+
+; Return carry when token A is a
+; function whose arguments XPSFUNC
+; takes: LEN to MID$, PEEK, VARPTR, FRE,
+; POS, INP, STRING$ or HEX$. A
+; survives.
+
+ISSFN:
+  call INSET     ; PEEK, VARPTR, FRE,
+  DB 7,$C2,$DB,$B8,$B9,$CE,$D1,222
+  jr z,ISFYES    ; POS, INP, STRING$
   cp $C3         ; before LEN
   jr c,ISFNO
-  cp $CB         ; LEN to MID$
-  ret c
-  cp $CE         ; INP
-  jr z,ISFYES
-  cp $D1         ; STRING$
-  jr z,ISFYES
-  or a           ; no carry
+  cp $CB         ; carry: LEN to MID$
+  ret
+
+; Return Z when A is one of the bytes
+; listed after the CALL: a count, then
+; the bytes. Returns past the list. A,
+; BC, DE and HL survive.
+
+INSET:
+  ex (sp),hl     ; HL = the list
+  push bc
+  ld c,(hl)      ; its count
+  ld b,0
+  inc hl
+  push hl        ; its first byte
+  add hl,bc      ; past it
+  ex (sp),hl     ; the return address
+  cpir           ; Z: found
+  pop hl         ; the return
+  pop bc
+  ex (sp),hl     ; HL as it was
   ret
 
 ISFNO:

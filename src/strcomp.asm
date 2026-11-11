@@ -314,27 +314,4 @@ VSTRPTR:
   ld de,(TARGCELL)
   inc de         ; after the length
   rst $10
-  ld a,$C3       ; JP past the bytes
-  rst $08
-
-; The address after them.
-
-  ld hl,(STRADDR)
-  ld a,(LITLEN)
-  ld e,a         ; DE = the length
-  ld d,0
-  add hl,de
-  jp c,CAPACITY
-  ex de,hl
-  rst $10        ; the JP's target
-  ld a,(LITLEN)
-  or a           ; no bytes to copy?
-  ret z
-  ld b,a
-
-; The literal's bytes, from the source
-; line.
-
-  ld hl,(LITPTR)
-
-  jp EMITHB      ; the bytes
+  jp LITJP       ; JP past the bytes

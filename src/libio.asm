@@ -32,10 +32,7 @@ LIBOPEN:
   ld bc,12       ; drive and 8.3 name
   ldir
   ld hl,LIBFCB
-  call INITFCB   ; clear extent state
-  ld de,LIBFCB
-  ld c,15        ; BDOS open
-  call BDOSFF    ; Z: not there
+  call OPENFCB   ; Z: not there
   jr nz,LIBFOUND
 
 ; Not on the current drive: try the
@@ -49,10 +46,7 @@ LIBOPEN:
   jp z,LIBMISS
   ld (LIBFCB),a
   ld hl,LIBFCB
-  call INITFCB   ; clear extent state
-  ld de,LIBFCB
-  ld c,15        ; BDOS open
-  call BDOSFF    ; Z: not there either
+  call OPENFCB   ; Z: not there either
   jp z,LIBMISS
 
 LIBFOUND:
