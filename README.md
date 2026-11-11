@@ -132,9 +132,9 @@ results stay at their own inputs.
 Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core
 `@jhlagado/debug80-runtime`.
 
-`TAS` builds `TAS` and `TED`: [dist/TAS.COM](dist/TAS.COM), the committed build,
-runs on the host under [tools/tas.mjs](tools/tas.mjs), a plain CP/M BDOS served
-from a folder.
+`TAS` builds `TAS`, `TED` and `TDB`: [dist/TAS.COM](dist/TAS.COM), the committed
+build, runs on the host under [tools/tas.mjs](tools/tas.mjs), a plain CP/M BDOS
+served from a folder.
 
 1. `tools/build-tas.sh` builds `build/tas/TAS.COM` from `tas/src` and checks the
    fixed point: the new `TAS.COM`, run on a small CP/M, assembles its own source to
@@ -152,22 +152,13 @@ from a folder.
    cases on TEC-OS, `ted/test/langos.mjs` its build, run and debug keys
    for `.ASM`, `.BAS` and text, with a stand-in `BAZA.COM`, and
    `ted/test/loados.mjs` where its loader ends a file and places a bad byte.
+3. `node tools/build-tdb.mjs` builds `build/tdb/TDB.COM`: the body at two pages,
+   the relocation bitmap between them, and the loader, as
+   [docs/tdb.md](docs/tdb.md) describes.
 
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
-writes new figures after a change to the source.
-
-Desktop Atom is still the reference and builds `TDB.COM`. With `upstream/atom` at
-the commit [build.json](build.json) names, its dependencies installed (`npm ci` in
-the clone), and `tools/prepare-atom.sh` run to extract it into
-`build/atom-pinned`:
-
-- `tools/build-tas.sh --atom` and `tools/build-ted.sh --atom` also assemble with
-  desktop Atom into `build/atom-ref/`, with its listings, and fail if a byte, or one of
-  `TED`'s symbols, differs. T7's gates read `build/atom-ref/tas/TAS.LST` until their
-  reference is frozen.
-- `node tools/build-tdb.mjs` builds `build/tdb/TDB.COM`.
-
-The published `atom-z80` 0.3.7 has too small an execution budget for these sources.
+writes new figures after a change to the source. `npm run build` runs steps 1
+and 3.
 
 ## Layout
 
@@ -181,7 +172,7 @@ for [TAS](docs/readtas.md), [TED](docs/readted.md) and [TDB](docs/readtdb.md).
 | `ted/src/` | The editor: 27 local source/include files, root `ted.asm`, with frozen Edit derivation provenance. Owned tests are in `ted/test/` |
 | `tools/` | The build |
 | `docs/` | The language, the debug-file format, the source style and how `TDB` is built |
-| `upstream/` | The clones the build uses (not tracked) |
+| `upstream/` | Edit's clone, provenance only (not tracked); the build uses none |
 
 Current CP/M source payload basenames are lowercase 8.3 on the host. Runtime CP/M
 FCB/map keys and commands remain uppercase (for example `THOR.PRJ`). The host demo

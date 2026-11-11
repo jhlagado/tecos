@@ -1,12 +1,6 @@
 {
   "format": "thorium-build-v1",
   "recorded": "2026-11-01",
-  "atom": {
-    "repository": "~/projects/atom",
-    "commit": "505cee164816845e78f3549ad16a138eeb596f0e",
-    "clone": "upstream/atom: Atom's clone, holding the commit",
-    "assembler": "desktop Atom at the commit, extracted to build/atom-pinned by tools/prepare-atom.sh with the clone's installed dependencies"
-  },
   "edit": {
     "repository": "~/projects/edit",
     "commit": "ca9a00fefbc32684d595094206315ee6ef0f6e69",
