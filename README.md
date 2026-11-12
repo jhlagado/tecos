@@ -48,8 +48,11 @@ ARGS   LEVEL1.DAT
 ```
 
 `MAIN` is what `^T B` builds, with a drive if it is on another, and `ARGS` the tail `^T R` gives
-the program. `MAIN` may be a `.BAS`; one project is in one language. `MAIN` must be one of the
-table's types: any other, such as `GAME.Z80`, gives `No source`, where TED before the table
+the program. `ARGS` ends at a `;` comment, at the line's end, or where TEC-OS's shell would split
+TED's line: at a `!`, or at an `&` after a blank, so `ARGS X &Y` gives the tail ` X`. An `&` inside
+a word, as in `/M:&HE000`, is kept. A name that would split the line, with a `!` in it or an `&`
+straight after the tool's blank, as `&X.ASM`, is not chained. `MAIN` may be a `.BAS`; one project
+is in one language. `MAIN` must be one of the table's types: any other, such as `GAME.Z80`, gives `No source`, where TED before the table
 chained `TAS`. Any other key is an error, shown with its line, `OUT` and `DEBUG` among them.
 `MAIN` is learned from the first good build when the file lacks it, with a comment naming the
 tool.

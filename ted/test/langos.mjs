@@ -2,7 +2,9 @@
 // Usage: TECOS=/path/to/tec-os [BAZA=/path/to/baza/dist] node ted/test/langos.mjs TED.COM...
 // TECOS is a TEC-OS checkout with build/tecos/tecos.rom built. Each
 // TED.COM given runs every case on a fresh card; one JSON line per case
-// reports what the card and screen show. Exit 1 if a case fails.
+// reports what the card and screen show. Exit 1 if a case fails. Where
+// TEC-OS has SHELL.SVC, the card boots with it, since TED's chained lines
+// come back to TED only under the shell.
 //
 // BAZA.COM here is a stand-in, assembled by dist/TAS.COM from the source
 // below: it writes THOR.ERR, or deletes it and writes NAME.COM, as the
@@ -20,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const TECOS = process.env.TECOS;
 if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
-const { boot, standardCard, volume } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
+const { boot, standardCard, volume, withShell } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 const { assemble } = await import(pathToFileURL(resolve(ROOT, "tools/tas.mjs")));
 
 const LIMIT = 100_000_000; // each step's cycles
@@ -34,6 +36,28 @@ const LINE3 = '10 print "HI"\r\n20 a = 1\r\n'.length; // TED keeps the card's CR
 // The assembler round of TEC-OS's test/ted.test.mjs: line 2 fails.
 const BAD = ' ORG 100H\n LD A,256\n LD DE,MSG\n LD C,9\n CALL 5\n RET\nMSG: DB "HI",13,10,"$"\n';
 const NOTES = "hello\nsecond line\n";
+// A program that prints its tail between brackets, so that the tail's
+// blanks show.
+const ECHO = ` ORG 100H
+ LD HL,80H
+ LD B,(HL)
+ LD E,'['
+ CALL PUT
+ INC B
+ JR NEXT
+LOOP: INC HL
+ LD E,(HL)
+ CALL PUT
+NEXT: DJNZ LOOP
+ LD E,']'
+PUT: PUSH HL
+ PUSH BC
+ LD C,2
+ CALL 5
+ POP BC
+ POP HL
+ RET
+`;
 
 // The stand-in's two ways out. Each deletes THOR.ERR first, as a
 // compile does; a failure then writes its own record, and a success
@@ -127,6 +151,7 @@ function start(ted, name, files, baza = STAND.good, extra = {}) {
   if (baza) a.write("BAZA.COM", baza);
   for (const [n, b] of Object.entries(extra)) a.write(n, b);
   for (const [n, body] of Object.entries(files)) a.write(n, Buffer.from(body, "latin1"), { text: true });
+  if (withShell) withShell(image);
   const m = boot(image, { tms: true, width: 80, matrix: true });
   current = m;
   const r = { m, image, mark: 0 };
@@ -331,6 +356,51 @@ cases.push({
     return { tdb: /A>A:TDB HELLO\r\nA:TDB\?\r\n\r\nA>A:TED\r\n/.test(r.since()), status: r.status().trim() };
   },
   expect: (x) => x.tdb,
+});
+
+// 7d. ^T R with an ARGS holding a blank and an &: TED cuts ARGS there, as
+// TEC-OS's shell would split the line, so the program gets the tail
+// before it, with no blank at its end, and runs once. Uncut, the shell
+// would run the rest, here the program again with Z.
+cases.push({
+  id: "args-amp",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO, "THOR.PRJ": "MAIN   HELLO.ASM\nARGS   X &HELLO Z\n" });
+    r.at();
+    keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
+    const out = r.since();
+    keys(r.m, " ", "TED again", () => /TED +HELLO\.ASM/.test(r.status()));
+    return { ran: /A>HELLO X\r\n\[ X\]\r\n/.test(out), runs: out.match(/A>HELLO/g)?.length ?? 0, z: /Z/.test(out) };
+  },
+  expect: (x) => x.ran && x.runs === 1 && !x.z,
+});
+
+// 7e. An & inside a word is text, after a letter or a colon: ARGS goes on
+// the line whole.
+cases.push({
+  id: "args-amp-word",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO, "THOR.PRJ": "MAIN   HELLO.ASM\nARGS   /M:&HE000 Q&R\n" });
+    r.at();
+    keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
+    const out = r.since();
+    keys(r.m, " ", "TED again", () => /TED +HELLO\.ASM/.test(r.status()));
+    return { ran: /A>HELLO \/M:&HE000 Q&R\r\n\[ \/M:&HE000 Q&R\]\r\n/.test(out) };
+  },
+  expect: (x) => x.ran,
+});
+
+// 7f. A MAIN whose name starts with an & would follow TAS's blank on the
+// build line and split it: ^T B stays on No source and chains nothing.
+cases.push({
+  id: "main-amp",
+  run(ted) {
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "&X.ASM": BAD, "THOR.PRJ": "MAIN   &X.ASM\n" });
+    r.at();
+    keys(r.m, "\x14b", "^T B", () => /No source/.test(r.status()) || back(r));
+    return { status: r.status().trim(), chained: /A>/.test(r.since()) };
+  },
+  expect: (x) => /No source/.test(x.status) && !x.chained,
 });
 
 // 8. The real BAZA's dist/ files, if BAZA names their folder: a good

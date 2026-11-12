@@ -282,8 +282,10 @@ STRUN:
   ret
 
 ; Adds ARGS after the program's name: up
-; to a comment, a ! or a control, 100 at
-; most, with no blanks left at the end.
+; to a comment, a control, or a ! or an
+; & after a blank, which would split the
+; line. 100 at most, with no blanks left
+; at the end.
 ; Takes DE at the line's end so far.
 ; Returns DE after what it added.
 ; Changes A, B, DE, HL.
@@ -314,14 +316,16 @@ STARG1:
   cp ';'         ; A comment.
   jr z,STARG2    ; Ends the value, and
                  ; so do the next two.
-  cp '!'         ; This would split the
-                 ; chained line.
-  jr z,STARG2
   cp ' '         ; CR, LF or ^Z: the
                  ; value's line has
                  ; ended.
   jr c,STARG2
-  ld (de),a
+  ld (de),a      ; DE passes it only if
+                 ; it stays.
+  call BLDSEP    ; A ! or an & after a
+                 ; blank would split the
+                 ; chained line.
+  jr z,STARG2
   inc de
   inc hl
   djnz STARG1    ; Stops at 100 even in

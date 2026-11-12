@@ -27,8 +27,8 @@ COMDBG:
   ld de,DMA
   call BLDTXT    ; The name alone, since
                  ; TDB takes no type.
-  jp c,BLDNOQ    ; A ! in the name would
-                 ; split the line.
+  jp c,BLDNOQ    ; A ! or & in the name
+                 ; would split the line.
   call SESWRI
   jp BLDCHN      ; Chained like a build.
 
@@ -82,8 +82,8 @@ COMOPN:
   call BLDTXT    ; Chained line at the
                  ; DMA, the FCB still
                  ; new.
-  jr c,OPNBAD    ; A ! would split the
-                 ; chained line.
+  jr c,OPNBAD    ; A ! or & would split
+                 ; the chained line.
   call OPNFCB    ; From here the buffer
                  ; is the FCB's name
                  ; again.
@@ -223,8 +223,9 @@ COMFLP:
   ld hl,TPLTED
   ld de,DMA
   call BLDTXT
-  jp c,BLDNOQ    ; A ! in the target's
-                 ; name stops the flip.
+  jp c,BLDNOQ    ; A ! or & in the
+                 ; target's name stops
+                 ; the flip.
   call KEYPRV    ; The buffer goes into
                  ; the previous slot.
   ld a,2         ; Chained, with no
@@ -271,8 +272,9 @@ FLPTXT:
 ; drive TED was loaded from. Takes HL,
 ; DE, SCRATCHA and LDRVL. Returns DE at
 ; the copied 0, carry clear, or carry at
-; a ! in the name, which would split the
-; chained line. Changes A, BC, DE, HL.
+; a ! or an & in the name that would
+; split the chained line. Changes A, BC,
+; DE, HL.
 
 BLDTXT:
   ld a,(hl)
@@ -337,8 +339,8 @@ BLDTX1:
   ld b,8
   call BLDCPY    ; The name, HL then at
                  ; the type.
-  jr c,BLDFAI    ; A ! can't go on a
-                 ; line.
+  jr c,BLDFAI    ; A separator can't go
+                 ; on a line.
   dec c          ; Code 1 goes to zero:
                  ; the type is wanted.
   jr nz,BLDDON   ; Code 2: the name
@@ -354,7 +356,7 @@ BLDTX1:
   ld b,3         ; Copy the three-byte
                  ; type field.
   call BLDCPY
-  jr c,BLDFAI    ; A ! in the type. Back
+  jr c,BLDFAI    ; One in the type. Back
                  ; to the template's
                  ; next byte.
 
@@ -373,8 +375,9 @@ BLDFAI:
 ; DE up to its first blank. Takes HL, DE
 ; and B. Returns HL after the field, DE
 ; after what was copied, carry clear, or
-; carry at a !, which can't go on a
-; line. Changes A, B, DE, HL.
+; carry at a byte that would split the
+; line, as BLDSEP finds. Changes A, B,
+; DE, HL.
 
 BLDCPY:
   ld a,(hl)
@@ -382,16 +385,38 @@ BLDCPY:
   cp ' '
   jr z,BLDSKP    ; The rest of the field
                  ; is blank.
-  cp '!'
+  ld (de),a      ; DE passes it only if
+                 ; it stays.
+  call BLDSEP
   scf            ; SCF keeps the zero
-                 ; flag of the compare.
-  ret z          ; A ! in the name.
-  ld (de),a
+                 ; flag of BLDSEP.
+  ret z          ; A separator in the
+                 ; name.
   inc de
   djnz BLDCPY    ; The field's next
                  ; byte.
   or a           ; A letter: clears the
                  ; carry.
+  ret
+
+; Sets zero at a byte that would split a
+; chained line under the shell: a !, or
+; an & after a blank. An & inside a word
+; is text. Takes A, the byte, and DE at
+; its place on the line. Changes A.
+
+BLDSEP:
+  cp '!'
+  ret z          ; A ! always splits.
+  cp '&'
+  ret nz         ; Any other byte is
+                 ; text.
+  dec de         ; Reads the byte before
+                 ; the &, DE kept.
+  ld a,(de)
+  inc de
+  cp ' '         ; A blank before it:
+                 ; zero, a split.
   ret
 
 ; HL past this blank: B less 1 more to

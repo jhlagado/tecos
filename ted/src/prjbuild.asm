@@ -487,8 +487,8 @@ BLDGO:
                  ; line from the DMA.
   call BLDTXT    ; The chained line, now
                  ; at the DMA.
-  jp c,BLDNOQ    ; A ! in the name would
-                 ; split the line.
+  jp c,BLDNOQ    ; A ! or & in the name
+                 ; would split the line.
   xor a          ; Clear, so that STATUS
                  ; reports this write.
   ld (STATUS),a
