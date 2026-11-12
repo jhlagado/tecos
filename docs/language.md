@@ -18,7 +18,7 @@ file would take its place. The debug file goes on the source's drive under the s
 Output and debug file are built under work names, `NAME.$$$` and `NAME.$$D`, and
 renamed at the end. Apart from the known limits below, a failed build leaves
 earlier outputs in place and no work file, and ends with FF00h by BDOS function
-108, so a `:` piece of a chained line stops. A read-only output or debug file is
+108, so an `&` piece of a chained line is skipped. A read-only output or debug file is
 refused with `read-only`, and earlier files stay. With `THOR.SES` in the area, a
 failure writes its printed line to `THOR.ERR`, one record, and a good build
 deletes that file. A read-only `THOR.ERR` stays as it is. With no `THOR.SES`,

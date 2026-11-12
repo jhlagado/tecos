@@ -132,7 +132,7 @@
       "path": "tas/src/win.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "4716c144ef72e91c8ddfc7de9192509e5395f77b8b112e8edf3bc74a58ef6fe7"
+      "sha256": "941cb5dbfeebbe4da22b928d25d133097ba9d21a2d436196889a5ed5c678b8f8"
     }
   ],
   "protectedRows": [

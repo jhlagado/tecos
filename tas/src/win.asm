@@ -660,7 +660,7 @@ ERREXIT:
   call .del
   ld de,DBGFCB
   call .del
-  ld de,$FF00    ; The code a : piece
+  ld de,$FF00    ; The code an & piece
                  ; tests. It goes first.
   ld c,FBCODE
   call BDOS
