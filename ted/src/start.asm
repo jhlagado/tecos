@@ -320,8 +320,8 @@ STARG1:
                  ; value's line has
                  ; ended.
   jr c,STARG2
-  ld (de),a      ; DE passes it only if
-                 ; it stays.
+  ld (de),a      ; Kept only if DE then
+                 ; moves past it.
   call BLDSEP    ; A ! or an & after a
                  ; blank would split the
                  ; chained line.

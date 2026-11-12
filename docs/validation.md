@@ -13,12 +13,12 @@ The SAVE repair is qualified in emulation only. These source states matter:
 | `73f6122` | `4f62239086e63c8dcf8c4b574f4998891fb38568181b83defb07d8cf0526fc69` (12334 bytes) | `00h` padding in the last record ends a file, and error 03 gives the bad byte's line and column. Superseded. |
 | current | `c6c8374a8f3499e974503083e543738db4ad13aff96a7ae3c52c717d220a5573` (12335 bytes) | A name or `ARGS` stops at an `&` after a blank, as at a `!`, where TEC-OS's shell would split the build line |
 
-The current image is `c6c8374a…`. `4f622390…`, before the `&` stop, was the
-release 1 TED candidate. `build.json` and `dist/TED.COM` record the current
-image; `tools/build-ted.sh` builds it with `TAS` and
-fails on any other bytes. It is evidenced in emulation only, on
+`4f622390…` (`73f6122`) is the release 1 TED candidate. The current image
+`c6c8374a…` adds the `&` stop. `build.json` and `dist/TED.COM` record the
+current image; `tools/build-ted.sh` builds it with `TAS` and fails on any
+other bytes. It is evidenced in emulation only, on
 TEC-OS: `ted/test/saveos.mjs` passes 7 cases, `ted/test/loados.mjs` 20, and
-`ted/test/langos.mjs` 14 with a stand-in `BAZA.COM` and one more that records
+`ted/test/langos.mjs` 15 with a stand-in `BAZA.COM` and one more that records
 a real BAZA. With Baza `ae6a00d`'s `dist/` that one builds and runs under
 `^T R`. `150a19bd…` fails `loados.mjs`'s first six `00h` cases with a bare
 `EDIT error 03` and passes its three `^Z` cases; its 11 edge cases were added
@@ -32,8 +32,9 @@ the startup overlay, which it alone uses: the resident part had one byte left
 below the workspace at `2400h`. The resident code ends at `239Ah`, 102 bytes
 short of `2400h`; the loader's `00h` rule and error place added nothing to it,
 and the `&` stop 13 bytes. The overlay ends at `312Fh`, and THOR.PRJ's
-1,024-byte room after it at `352Fh`, 187 bytes below the text at `35EAh`. `RUNERROR` prints the place
-from `LOAWHR` in the overlay, which is intact when a start fails.
+1,024-byte room after it at `352Fh`, 187 bytes below the text at `35EAh`.
+`RUNERROR` prints the place from `LOAWHR` in the overlay, which is intact when
+a start fails.
 The workspace, and so `CURSOR` and the text's room, did not move.
 `tools/check-build.mjs TED` reads `build/ted/ted.sym` and fails the build,
 before any record, if `RESEND` passes `CODLIM` or `STPLIM` passes `TEXTBASE`.

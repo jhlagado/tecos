@@ -385,8 +385,8 @@ BLDCPY:
   cp ' '
   jr z,BLDSKP    ; The rest of the field
                  ; is blank.
-  ld (de),a      ; DE passes it only if
-                 ; it stays.
+  ld (de),a      ; Kept only if DE then
+                 ; moves past it.
   call BLDSEP
   scf            ; SCF keeps the zero
                  ; flag of BLDSEP.
@@ -402,8 +402,11 @@ BLDCPY:
 ; Sets zero at a byte that would split a
 ; chained line under the shell: a !, or
 ; an & after a blank. An & inside a word
-; is text. Takes A, the byte, and DE at
-; its place on the line. Changes A.
+; is text. The byte before DE is on the
+; line, except for ^T R's name, which a
+; build has already passed. Takes A, the
+; byte, and DE at its place on the line.
+; Changes A.
 
 BLDSEP:
   cp '!'

@@ -390,6 +390,21 @@ cases.push({
   expect: (x) => x.ran,
 });
 
+// 7e2. An & straight after the blank TED puts before ARGS: the program
+// gets an empty tail, and nothing of ARGS runs.
+cases.push({
+  id: "args-amp-lead",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO, "THOR.PRJ": "MAIN   HELLO.ASM\nARGS   &X Y\n" });
+    r.at();
+    keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
+    const out = r.since();
+    keys(r.m, " ", "TED again", () => /TED +HELLO\.ASM/.test(r.status()));
+    return { ran: /A>HELLO\r\n\[\]\r\n/.test(out), refused: /X\?/.test(out) };
+  },
+  expect: (x) => x.ran && !x.refused,
+});
+
 // 7f. A MAIN whose name starts with an & would follow TAS's blank on the
 // build line and split it: ^T B stays on No source and chains nothing.
 cases.push({
