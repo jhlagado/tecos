@@ -33,9 +33,11 @@ over the last one. The marks go to the console only, never into
 writes `HELLO.COM` on the same drive. The program is written under a
 temporary name and replaces an existing `HELLO.COM` only when the compile
 succeeds, so a failed compile leaves the old one. A read-only `HELLO.COM`
-is not replaced. A failure sets the return code FF00h, as TAS does, so a
-`!:` piece of a chained command line is skipped. The compiler needs two files, on the current
-drive or on the drive `BAZA.COM` was loaded from:
+is not replaced. A failure sets the return code FF00h, as TAS does, so in
+a TEC-OS command line an `&` piece after it is skipped: `BAZA BAD &TIMES`
+runs `TIMES` only when the compile succeeds. A `!` piece always runs. The
+compiler needs two files, on the current drive or on the drive `BAZA.COM`
+was loaded from:
 
 | File | Holds |
 | --- | --- |

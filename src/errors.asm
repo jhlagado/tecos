@@ -186,8 +186,8 @@ ERRTEMP:
 
 ; FF00h, as TAS gives. Under TEC-OS, as
 ; under CP/M 3, a code from FF00h to
-; FFFEh is a failure, so the CCP skips
-; a ! : piece after it. Lower codes are
+; FFFEh is a failure, so the shell skips
+; an & piece after it. Lower codes are
 ; successes.
 
 ERRDONE:
