@@ -290,6 +290,17 @@ RDSCAL:
 ; of either kind.
 
 RDITEM:
+  ld a,(RDMODE)
+  cp 1           ; INPUT, not READ/GET
+  jr nz,RDVALUE
+  ld a,(TARGTYPE)
+  cp 2           ; string target?
+  jr z,RDVALUE
+  ld a,1         ; numeric INPUT variant
+  ld (MODIN),a
+  ld (MODVAL),a  ; and its parser
+
+RDVALUE:
   push hl        ; the source cursor
   ld a,$11       ; LD DE,slot 0
   rst $08
@@ -530,16 +541,19 @@ TRYGET:
 
 ; Select the INPUT module and what it
 ; uses: the slot arena, transfer, the
-; string module for its ST_MAKE and
-; VAL's parser for numbers. HL
-; survives, A changes.
+; string module for its ST_MAKE. The
+; numeric target in RDLOOP alone adds
+; VAL's parser. HL survives, A changes.
 
 INUSE:
   call SLOTUSE   ; slots and transfer
   ld a,1
-  ld (MODIN),a
   ld (MODSTR),a  ; strings are made
-  ld (MODVAL),a  ; numbers are parsed
+  ld a,(MODIN)
+  or a           ; keep a numeric choice
+  ret nz
+  ld a,2         ; strings first
+  ld (MODIN),a
   ret
 
 ; Emit a CALL to the INPUT module's

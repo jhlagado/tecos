@@ -212,6 +212,7 @@ NEXTPASS:
 %include "MATHOUT.ASM"
 %include "EXPR.ASM"
 %include "EXPRCOMP.ASM"
+%include "MATHCOMP.ASM"
 %include "STREXPR.ASM"
 %include "LEX.ASM"
 %include "KEYWORDS.INC"

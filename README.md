@@ -42,7 +42,7 @@ was loaded from:
 | File | Holds |
 | --- | --- |
 | `BAZA.COM` | The compiler, 13,184 bytes, self-extracting |
-| `BAZA.RTL` | The runtime library the compiler copies into programs, 12,032 bytes |
+| `BAZA.RTL` | The runtime library the compiler copies into programs, 12,800 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.
@@ -136,3 +136,6 @@ The study records, decisions, gates and review findings are in
 Some documents in `docs/` describe the BZ1 specification and BZ2 design
 history; Origo P7 BZ-22 and BZ-25 record where the current design departs
 from them.
+
+[Runtime linking and measured size reductions](docs/runtime-linking.md) describes
+the separate RND and string-input modules and their native regression checks.

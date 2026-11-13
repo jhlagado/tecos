@@ -237,7 +237,7 @@ TRYRANDZ:
   call FXPR      ; the seed to slot 0
   push hl        ; the source cursor
   push de        ; the slot's value
-  call MFUSE     ; the maths module
+  call RNDUSE    ; RND alone
   pop de
   ld a,$21       ; LD HL,slot+3
   rst $08
@@ -260,8 +260,8 @@ TRYRANDZ:
 
   rst $18
   DB 3,$3E,1,$CD
-  ld hl,(NOUTMF)
-  ld de,MF_ENT
+  ld hl,(NOUTRND)
+  ld de,RN_ENT
   add hl,de      ; MF_FN, relocated
   ex de,hl
   rst $10

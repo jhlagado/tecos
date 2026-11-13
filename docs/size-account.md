@@ -3,20 +3,20 @@
 ## Current: 13,184 file bytes
 
 `BAZA.COM` is 13,184 file bytes. It is self-extracting: a 43-byte loader,
-the compiler image packed into 12,985 bytes, and an 82-byte decoder, all
+the compiler image packed into 13,043 bytes, and an 82-byte decoder, all
 from `src/unpack.asm` and assembled by native TAS. The loader moves the
 packed bytes and the decoder up to their working place, and the decoder
 rebuilds the image at 0100h and enters it at `START`. The image is the
-compiler as it was built before packing: 17,152 file bytes, 17,058 of
+compiler as it was built before packing: 17,280 file bytes, 17,157 of
 code and initialised data. `tools/pack-com.mjs` chooses the packed
 stream, and `tools/build-native.mjs` boots the packed file under TEC-OS
 and requires the exact image at `START`, with 0100h entered once.
-The runtime library `BAZA.RTL` is 12,032 bytes. The 130-byte build
+The runtime library `BAZA.RTL` is 12,800 bytes. The 142-byte build
 receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped file
 does not hold it. The zero-filled workspace starts at `BSSBASE`, 4700h:
-1,988 bytes of numeric work, the operator and type stacks, FCBs, buffers
+1,991 bytes of numeric work, the operator and type stacks, FCBs, buffers
 and compiler state, then the 768-byte stack. The compiler's memory image
-is 20,676 bytes, which is what limits the size of the program it can
+is 20,679 bytes, which is what limits the size of the program it can
 compile. The packed bytes and the decoder are rebuilt within it, so
 packing needs no more memory. When the BDOS sits below the end of that
 image the loader warm boots before anything is unpacked, so no `NOMEM`
@@ -27,8 +27,9 @@ Unpacking takes about 0.8 seconds at 4 MHz, once per compile, and the
 smaller file loads about 0.6 seconds sooner, so a compile takes about a
 quarter of a second longer: `BOUNCE.BAS` compiled in 24.2 seconds instead
 of 24.0, and the progress mark adds 0.2 more.
-Compiled programs are byte for byte the same, so they run at the same
-speed.
+That packing change preserved generated code. The subsequent runtime
+linking changes select smaller RND and string-input modules; see
+[runtime linking](runtime-linking.md) for current measurements.
 
 Bytes of the image by source file, measured by `tools/measure-sources.mjs`
 from the TAS debug file:

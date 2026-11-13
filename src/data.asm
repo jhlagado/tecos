@@ -194,14 +194,18 @@ MODTAB:
   DB $FF
   DW NOUTDT,RL_DT
   DB 3,20,12,13
-  DW MODIN       ; INPUT and GET
-  DB $FF
+  DW MODIN       ; numeric INPUT
+  DB 1
   DW NOUTIN,RL_IN
 
 ; Itself, console, transfer, strings
 ; and the decimal parser.
 
   DB 5,21,12,13,17,18
+  DW MODIN       ; string INPUT and GET
+  DB 2
+  DW NOUTIN,RL_IS
+  DB 4,21,12,13,17
   DW MODFN       ; DEF FN calls
   DB $FF
   DW NOUTFN,RL_FN
@@ -214,6 +218,10 @@ MODTAB:
 ; floor and conversions.
 
   DB 6,23,12,13,15,6,8
+  DW MODRND      ; RND without trig/log
+  DB $FF
+  DW NOUTRND,RL_RN
+  DB 4,24,12,15,6
   DW 0           ; the table's end
 
 ; MCLTAB has one record per relocation
@@ -254,6 +262,7 @@ MCLTAB:
   DW NOUTIN,CB_IN
   DW NOUTFN,CB_FN
   DW NOUTMF,CB_MF
+  DW NOUTRND,CB_RND
 
 ; The reference's error texts, which
 ; compile-time errors print and the
@@ -553,7 +562,9 @@ INTB      EQU   INTA+6
 INTV      EQU   INTB+6
 INTOP     EQU   INTV+6
 MODIDIV   EQU   INTOP+1
-STKBASE   EQU   MODIDIV+1
+MODRND    EQU   MODIDIV+1
+NOUTRND   EQU   MODRND+1
+STKBASE   EQU   NOUTRND+2
 STKTOP    EQU   STKBASE+768
 COMEND    EQU   STKTOP
 BSSLEN    EQU   STKBASE-BSSBASE
@@ -585,7 +596,7 @@ RECEIPT:
   DB "BINT"
   DW 0,MODARR,MODVAL,MODSTR
   DW NOUTFLO,MODDATA,MODIN,MODFN,FNACC
-  DW MODMF
+  DW MODMF,MODRND
 %ENDIF
 
 ; The guard: this DS is empty while the

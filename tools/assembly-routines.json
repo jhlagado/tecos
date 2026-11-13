@@ -603,8 +603,6 @@
     "MTSHL",
     "MSUB4",
     "MADD4",
-    "FRND",
-    "MRSHL",
     "FEXP",
     "FLOG",
     "FATN",
@@ -680,5 +678,16 @@
     "DEPACK",
     "DPGAMMA",
     "DPBIT"
+  ],
+  "src/runtime/rnd.asm": [
+    "RN_FN",
+    "MFRUN",
+    "MVADDR",
+    "MFTST",
+    "FRND",
+    "MRSHL"
+  ],
+  "src/mathcomp.asm": [
+    "RNDUSE"
   ]
 }

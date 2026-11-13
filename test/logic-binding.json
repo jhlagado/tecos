@@ -18,10 +18,11 @@
     "src/runtime/strings.asm": "fc347cc5dd2158b72273ebfa3b4c01bf44a559607bded70eea5b516457fe4f6c",
     "src/runtime/valtrap.asm": "1a2c702e813cdfc3d344a480db6af9237cd73952ae3118f608be805958154825",
     "src/runtime/rtdata.asm": "5a5ffecb34213510d5059ebdcb1532c92c2fa06a4b036031839b21ed83a29b00",
-    "src/runtime/input.asm": "36d8bf65b43eb7c18aa4dfb69d09f3abb7114d74e5d853a5c7f15bf509efcd0c",
+    "src/runtime/input.asm": "970b6a8b0aa88df62e6a557b199bc72526bff75cc8265ffbf0739947ab254d64",
     "src/runtime/fncall.asm": "c1892b9056ae708a801d28cd4175ebd81f79b8b97d7be478b3ff879717a9e0a9",
-    "src/runtime/mathfn.asm": "3f8e937f25b3f49233f9b30deb09b42dfbed14a944c908852b6b1dcaac296e54",
-    "src/runtime/mathfn2.asm": "e70c04527707934a5f905b304549262df442a87325676e59bfb02ddbdd560b79",
+    "src/runtime/mathfn.asm": "0f2872b1fa31402e624e4ad904d693e7932083711c3201880622aa5ad1864ed8",
+    "src/runtime/mathfn2.asm": "5c2b0e2167b6767d1d031510c8fb5a41be7a6f20535d087f6d5b6581079724fb",
+    "src/runtime/rnd.asm": "4532226312fc1b08d9893e431ee5e3e54f678c2ba2776e908f55e60acfda8c5d",
     "src/generated/runtime.inc": "dd45acd564f4cf5aeb20490c41d422a7c3fb7688dfdca974c3c88de6f479b6a6",
     "src/generated/goto.inc": "6339939737177b4c7cafff21b2f8638baf279f2d4cbf2a7c0a96e2ae2c78c9da",
     "src/generated/control.inc": "51f5a35c1c8978860bdc89cef45ed02f2f515ad4dbed08d3fdd2ec0f27f5f54e",
@@ -42,6 +43,7 @@
     "in": 21504,
     "fn": 22528,
     "mf": 23552,
+    "rnd": 26624,
     "work": 24832,
     "loader": 1024,
     "quantity": 112,
@@ -2880,109 +2882,114 @@
         "str",
         "dec"
       ],
-      "bytes": 620,
-      "canonicalBytesHex": "af321956220556ed53095678321356d1ed530756ed730b56d5cd1f54c33a552a05563a135647b7c4050121cc550602cd05013e50321a56111a560e0adde5fde5cd0500fde1dde121d1550601cd0501211b567e23220d56321456af321756c9ed531156321656cd1e553a1756b72816cd53552809fe2c200dcd6b55180821ce550603cd2f543e01321756cd53552a0d56220f56fe22283a06003a1456b828097efe2c2804230418f178321556cd6d553a1656b720552a0f563a155647ed5b11560e00cd934478b7c87efe20204b230518f4cd6b552a0d56220f5606003a1456b828097efe222804230418f178321556cd6d55cd5355fe22cc6b55cd53552805fe2cc227553a1656b7281d2a0f563a155647ed5b1156c3413d3e01321956c93a1956b7c8af32195621d2550612cd0501cd1f54ed7b0b562a0756e53a1456b7c0e12a0956e9cd1e55cd5355c821e4550610c305013a1456b7c82a0d567efe202005cd6b5518eeb7c03c3e00c906012a0d5658160019220d563a145690321456c9ed5311563216561eff0e06dde5fde5cd0500fde1dde1321856473a1656b7281278b7211856ed5b1156060120020600c3413d78b72806d630fe0a30062a1156c3533c2a3c0211f4550611c374023f203f3f200a3f5245444f2046524f4d2053544152540d0a3f45585452412049474e4f5245440d0a3f53594e544158204552524f5220494e2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-      "sha256": "ec8d4c8e0d6e46f8ad35b5752c77fbe230fb4c8b8917400801f153a6cb9e4f02",
+      "bytes": 632,
+      "canonicalBytesHex": "c30c54c36b54c35055c38b55af322556221156ed53155678321f56d1ed531356ed731756d5cd2b54c346552a11563a1f5647b7c4050121d8550602cd05013e503226561126560e0adde5fde5cd0500fde1dde121dd550601cd05012127567e23221956322056af322356c9ed531d56322256cd2a553a2356b72816cd5f552809fe2c200dcd7755180821da550603cd3b543e01322356cd5f552a1956221b56fe22283a06003a2056b828097efe2c2804230418f178322156cd79553a2256b720552a1b563a215647ed5b1d560e00cd934478b7c87efe20204b230518f4cd77552a1956221b5606003a2056b828097efe222804230418f178322156cd7955cd5f55fe22cc7755cd5f552805fe2cc233553a2256b7281d2a1b563a215647ed5b1d56c3413d3e01322556c93a2556b7c8af32255621de550612cd0501cd2b54ed7b17562a1356e53a2056b7c0e12a1556e9cd2a55cd5f55c821f0550610c305013a2056b7c82a19567efe202005cd775518eeb7c03c3e00c906012a1956581600192219563a205690322056c9ed531d563222561eff0e06dde5fde5cd0500fde1dde1322456473a2256b7281278b7212456ed5b1d56060120020600c3413d78b72806d630fe0a30062a1d56c3533c2a3c021100560611c374023f203f3f200a3f5245444f2046524f4d2053544152540d0a3f45585452412049474e4f5245440d0a3f53594e544158204552524f5220494e2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "b00e12eaa84f9fd3f5e6f59f77c18cecb0d726807f06e3b53ce9663045ac254f",
       "fixups": [
         {
-          "offset": 2,
+          "offset": 1,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 5,
+          "offset": 4,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 9,
+          "offset": 7,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 13,
+          "offset": 10,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 18,
+          "offset": 14,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 22,
+          "offset": 17,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 26,
+          "offset": 21,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 29,
+          "offset": 25,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 32,
+          "offset": 30,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 35,
+          "offset": 34,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 40,
+          "offset": 38,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 41,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 44,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 47,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 52,
           "kind": 1,
           "class": "console"
         },
         {
-          "offset": 43,
+          "offset": 55,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 48,
+          "offset": 60,
           "kind": 1,
           "class": "console"
         },
         {
-          "offset": 53,
+          "offset": 65,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 56,
+          "offset": 68,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 72,
+          "offset": 84,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 77,
+          "offset": 89,
           "kind": 1,
           "class": "console"
-        },
-        {
-          "offset": 80,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 85,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 88,
-          "kind": 0,
-          "class": "in"
         },
         {
           "offset": 92,
@@ -3000,12 +3007,12 @@
           "class": "in"
         },
         {
-          "offset": 103,
+          "offset": 104,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 106,
+          "offset": 109,
           "kind": 0,
           "class": "in"
         },
@@ -3015,37 +3022,42 @@
           "class": "in"
         },
         {
-          "offset": 121,
+          "offset": 115,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 126,
+          "offset": 118,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 131,
+          "offset": 124,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 136,
+          "offset": 133,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 139,
+          "offset": 138,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 142,
+          "offset": 143,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 145,
+          "offset": 148,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 151,
           "kind": 0,
           "class": "in"
         },
@@ -3055,17 +3067,12 @@
           "class": "in"
         },
         {
-          "offset": 170,
+          "offset": 157,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 173,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 176,
+          "offset": 166,
           "kind": 0,
           "class": "in"
         },
@@ -3080,72 +3087,72 @@
           "class": "in"
         },
         {
-          "offset": 190,
+          "offset": 188,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 195,
+          "offset": 194,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 197,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 202,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 207,
           "kind": 4,
           "class": "dec"
         },
         {
-          "offset": 210,
+          "offset": 222,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 213,
+          "offset": 225,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 216,
+          "offset": 228,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 221,
+          "offset": 233,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 237,
+          "offset": 249,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 240,
+          "offset": 252,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 243,
+          "offset": 255,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 248,
+          "offset": 260,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 251,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 258,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 261,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 267,
+          "offset": 263,
           "kind": 0,
           "class": "in"
         },
@@ -3155,17 +3162,17 @@
           "class": "in"
         },
         {
-          "offset": 275,
+          "offset": 273,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 278,
-          "kind": 3,
-          "class": "str"
+          "offset": 279,
+          "kind": 0,
+          "class": "in"
         },
         {
-          "offset": 283,
+          "offset": 282,
           "kind": 0,
           "class": "in"
         },
@@ -3175,22 +3182,22 @@
           "class": "in"
         },
         {
-          "offset": 293,
+          "offset": 290,
+          "kind": 3,
+          "class": "str"
+        },
+        {
+          "offset": 295,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 296,
+          "offset": 299,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 301,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 304,
+          "offset": 305,
           "kind": 0,
           "class": "in"
         },
@@ -3200,39 +3207,39 @@
           "class": "in"
         },
         {
-          "offset": 311,
+          "offset": 313,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 316,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 315,
+          "offset": 320,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 321,
+          "offset": 323,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 325,
+          "offset": 327,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 328,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 332,
+          "offset": 333,
           "kind": 0,
           "class": "in"
         },
         {
           "offset": 337,
-          "kind": 1,
-          "class": "console"
+          "kind": 0,
+          "class": "in"
         },
         {
           "offset": 340,
@@ -3240,32 +3247,32 @@
           "class": "in"
         },
         {
-          "offset": 345,
+          "offset": 344,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 353,
+          "offset": 349,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 352,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 366,
+          "offset": 357,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 373,
+          "offset": 365,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 376,
-          "kind": 0,
-          "class": "in"
-        },
-        {
-          "offset": 380,
+          "offset": 378,
           "kind": 0,
           "class": "in"
         },
@@ -3280,12 +3287,17 @@
           "class": "in"
         },
         {
-          "offset": 406,
+          "offset": 392,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 410,
+          "offset": 397,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 400,
           "kind": 0,
           "class": "in"
         },
@@ -3300,41 +3312,521 @@
           "class": "in"
         },
         {
-          "offset": 431,
-          "kind": 3,
-          "class": "str"
-        },
-        {
-          "offset": 444,
+          "offset": 430,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 447,
+          "offset": 434,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 443,
           "kind": 3,
           "class": "str"
         },
         {
-          "offset": 450,
+          "offset": 456,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 459,
+          "kind": 3,
+          "class": "str"
+        },
+        {
+          "offset": 462,
           "kind": 1,
           "class": "console"
         },
         {
-          "offset": 453,
+          "offset": 465,
           "kind": 0,
           "class": "in"
         },
         {
-          "offset": 458,
+          "offset": 470,
           "kind": 2,
           "class": "transfer"
         }
       ],
       "exports": {
         "IN_START": 0,
-        "IN_ITEM": 95,
-        "IN_END": 324,
-        "IN_GET": 383
+        "IN_ITEM": 3,
+        "IN_END": 6,
+        "IN_GET": 9
+      }
+    },
+    {
+      "name": "ins",
+      "classes": [
+        "in",
+        "console",
+        "transfer",
+        "str"
+      ],
+      "bytes": 607,
+      "canonicalBytesHex": "c30c54c36b54c33755c37255af320c5622f855ed53fc5578320656d1ed53fa55ed73fe55d5cd2b54c32d552af8553a065647b7c4050121bf550602cd05013e50320d56110d560e0adde5fde5cd0500fde1dde121c4550601cd0501210e567e23220056320756af320a56c9ed530456320956cd11553a0a56b72816cd46552809fe2c200dcd5e55180821c1550603cd3b543e01320a56cd46552a0056220256fe22282106003a0756b828097efe2c2804230418f178320856cd60553a0956b7203cc3fd54cd5e552a005622025606003a0756b828097efe222804230418f178320856cd6055cd4655fe22cc5e55cd46552805fe2cc21a553a0956b7281d2a02563a085647ed5b0456c3413d3e01320c56c93a0c56b7c8af320c5621c5550612cd0501cd2b54ed7bfe552afa55e53a0756b7c0e12afc55e9cd1155cd4655c821d7550610c305013a0756b7c82a00567efe202005cd5e5518eeb7c03c3e00c906012a0056581600192200563a075690320756c9ed5304563209561eff0e06dde5fde5cd0500fde1dde1320b56473a0956b7281278b7210b56ed5b0456060120020600c3413d78b72806d630fe0a30062a0456c3533c2a3c0211e7550611c374023f203f3f200a3f5245444f2046524f4d2053544152540d0a3f45585452412049474e4f5245440d0a3f53594e544158204552524f5220494e2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "bf8c977d1d7699fd0979a4ff81d5df20fabd5f2c0d53d1547f78dd2769317209",
+      "fixups": [
+        {
+          "offset": 1,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 4,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 7,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 10,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 14,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 17,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 21,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 25,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 30,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 34,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 38,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 41,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 44,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 47,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 52,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 55,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 60,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 65,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 68,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 84,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 89,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 92,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 97,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 100,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 104,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 109,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 112,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 115,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 118,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 124,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 133,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 138,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 143,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 148,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 151,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 154,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 157,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 166,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 182,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 185,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 188,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 194,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 197,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 200,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 203,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 208,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 224,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 227,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 230,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 235,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 238,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 245,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 248,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 254,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 257,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 262,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 265,
+          "kind": 3,
+          "class": "str"
+        },
+        {
+          "offset": 270,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 274,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 280,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 283,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 288,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 291,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 295,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 298,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 302,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 308,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 312,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 315,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 319,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 324,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 327,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 332,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 340,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 353,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 360,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 363,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 367,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 372,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 375,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 393,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 397,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 405,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 409,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 418,
+          "kind": 3,
+          "class": "str"
+        },
+        {
+          "offset": 431,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 434,
+          "kind": 3,
+          "class": "str"
+        },
+        {
+          "offset": 437,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 440,
+          "kind": 0,
+          "class": "in"
+        },
+        {
+          "offset": 445,
+          "kind": 2,
+          "class": "transfer"
+        }
+      ],
+      "exports": {
+        "IN_START": 0,
+        "IN_ITEM": 3,
+        "IN_END": 6,
+        "IN_GET": 9
       }
     },
     {
@@ -3408,9 +3900,9 @@
         "floor",
         "i16"
       ],
-      "bytes": 2185,
-      "canonicalBytesHex": "228264f511f963010400edb0f1211b63875f1600195e2356ebcd295c210164ed5b8264010400edb0c9e9228264d511f963010400edb0e111fd63010400edb0cddd6118d87efeffc8234e234623e5f578cd755ce579cd755cd1f1fe042809fe05280dcd0014180beb010400edb01803cd0010e118cf6f2600292911f96319c9cd755c23237ee68047237e4fe67fb0c879079ff601c93284644623110164c5010400edb0c105c5e53a8464cd755ceb2101643e02cd0014d1d52101643e00cd0014e111040019c110ddc93e00cd7f5cb7caf6623cca0263216d64af060d772310fc21f9637e327064237e327164237e4ff680327264237ecb11176f2600117f0019cb3ccb1d227e641f300b2172640606b7cb1e2b10fb0618c5cdac5dcdac5d217364117a64010300edb0af12cdc25dcdc25d217a64cbc6217664117a64b7cdce5d300c217664117a64cdda5db71801372173640603cb162310fbc110bb217364117a64010300edb0af12217664117a6437cdce5d3817217364060334200f2310fa3e803275642a7e6423227e642173641101647e1223137e1223133a7e644f7ee67fcb193002f68012137912c9216d640606b7cb162310fb2176640604cb162310fbc9217a640604b7cb162310fbc906041a4f7e9977231310f7c90604b71a4f7e8977231310f7c93e00cd7f5cb728203c202421fc637ef5cbbe21f96311540206047eeea512231310f8f132fc631807ed5f215702ae772a54027cb52a5602b4b520053e01325402060dcd775e0611cd8d5e0605cd775e2a55023a57024f067e79b4b5280acb79200929cb110518f606004822016479e67fcb383002f6803203647832046421bf5ecd445c3e04cd7f5c3dc021c65ec3445ccdb15e217a64b7cb1623cb1623cb1623cb1610ef1814cdb15e217d64b7cb1e2bcb1e2bcb1e2bcb1e10ef217a6411540206041aae12231310f9c9c5215402117a64010400edb0c1c9040400010408ff040300050300020203050200000208ff213a5fcd445c3e04cd7f5c3dca096321415fcd445c3e04cd7f5c3ccaf66221485fcd445c210564118064cd03243e05217463cd955c2103647e17237e175f16002a8064197cb7faf662c209637db7caf6623cca09633d210364cb3f320464cbbed0cbfec9040400010416ff040400010417ff04030002030b00030905030004040302040c04050001050404040302040d010504ff3e00cd7f5c3dc2026321fb637e17237e176f26001181ff192280643e3f32fc6321fb63cbfe21c65fcd445c3e04cd7f5c3d200c21fb63cbbe2a80642322806421cd5fcd445c3e06219563cd955c218064110964cda22421e65fc3445c04040001040eff04030001030804040300040a040703030704040607020607ff02020704050402050d00020504050402050c000205ff21fc637ee680328564cbbeaf328664328764216b60cd445c3e04cd7f5c3d200b3e01328664217260cd445c217c60cd445c3e04cd7f5c3d200b3e01328764218360cd445c219960cd445c3e0621ae63cd955c21a060cd445c3a8764b721a460c4445c3a8664b721a860c4445cc3b260040400010408ff040408030400040004ff04040001040fff040300020310010308040400000410030304040003ff040600020600ff020200ff000211ff040412010402040204ff3e02cd7f5cb7c83a8564210464ae77c9cd08611804cd08613cf51fdc6961f1f51fd45561f1e602c83e80328564c3b260cd0861f5cd556121cb61cd445ccd6961f11f21cf61d2445c21d961cd445c3e80328564c3b260af3288643e08328664217761cd445c211564118064cd03243a8064218864867721b461cd445c210c64cbbe21b861cd445c3e04cd7f5c3d200e21866435280821bc61cd445c18c23a8864e603c921c061cd445c3e0621cb63cd955c21c761c3445c21c061cd445c3e0621e063c3955c04030002031300030905030004050004040302041801050404040302041901050404040302041a010504040403020414050400020415040703010704ff040405ff01041bff040005ff040605020605ff020205ff040102ff040401030402040204ff030201ffaf32856421a162cd445c3e04cd7f5cb7c26d6221ab62cd445c210c64cbbe21af62cd445c3e04cd7f5c3dca4b623e01cd7f5c3c200b21d962cd445c210064cbbe21e362cd445c3e01cd7f5cb7c821c362cd445c3e04cd7f5cb721e762c4445c3e01cd7f5cb7c821eb62cd445c18d83e00cd7f5c3c202321b362cd445c3e04cd7f5cb728053e8032856421fc63cbbe18093e00cd7f5c3cca02633e00cd7f5cb7200c3e01cd7f5c3cca1063c3f6623a8564f5cd6a5f21ef62cd445ccdd65ef1328564c3b260040401050400010401ff040401ff01041cff04040102040905040002040a010401ff04030102030905030004040302040a010401040103ff040408030400040004ff040208ff020200ff020000ff020201040002ff210164af77237723772377c9112b63061b180c11466306131805115963061b2a3c02c37402c95ce75d6a5fd65ec760c260e260fc5f3f494c4c4547414c205155414e54495459204552524f5220494e203f4f564552464c4f57204552524f5220494e203f4449564953494f4e204259205a45524f204552524f5220494e2008010d5039610bb63a8988083cabaa2a3dabaa2a3e0000003f0000803f0000803f068c2e3a3e398e633e2549923ecdcccc3eabaa2a3f0000004007d9899d3d8c2ebabd398ee33d254912becdcc4c3eabaaaabe0000803f051def3836010d50b98988083cabaa2abe0000803f067ef293b4010dd037610bb6baabaa2a3d000000bf0000803f00000000000000000000000000000000000000000000000000000000000000000000803f0000003f000000403baab83f0080313f83805eb9f304b53fa330893ed7b3dd3f920a063fdb0fc93f83f9223f0000803e000080401772b142aaf1cfc20000c93f00b0fd392ebd3bb34c37493f0000804200000000000000000000000000000000000000000000000000000000",
-      "sha256": "1f75eeca3a62bf88f741f2b6deb3c3f3ca454b49e3258eb42022f72954e66b4c",
+      "bytes": 1946,
+      "canonicalBytesHex": "229363f5110a63010400edb0f1212c62875f1600195e2356ebcd295c211263ed5b9363010400edb0c9e9229363d5110a63010400edb0e1110e63010400edb0cdee6018d87efeffc8234e234623e5f578cd755ce579cd755cd1f1fe042809fe05280dcd0014180beb010400edb01803cd0010e118cf6f26002929110a6319c9cd755c23237ee68047237e4fe67fb0c879079ff601c93295634623111263c5010400edb0c105c5e53a9563cd755ceb2112633e02cd0014d1d52112633e00cd0014e111040019c110ddc93e00cd7f5cb7ca07623cca1362217e63af060d772310fc210a637e328163237e328263237e4ff680328363237ecb11176f2600117f0019cb3ccb1d228f631f300b2183630606b7cb1e2b10fb0618c5cdac5dcdac5d218463118b63010300edb0af12cdc25dcdc25d218b63cbc6218763118b63b7cdce5d300c218763118b63cdda5db71801372184630603cb162310fbc110bb218463118b63010300edb0af12218763118b6337cdce5d3817218463060334200f2310fa3e803286632a8f6323228f632184631112637e1223137e1223133a8f634f7ee67fcb193002f68012137912c9217e630606b7cb162310fb2187630604cb162310fbc9218b630604b7cb162310fbc906041a4f7e9977231310f7c90604b71a4f7e8977231310f7c9214b5ecd445c3e04cd7f5c3dca1a6221525ecd445c3e04cd7f5c3cca076221595ecd445c211663119163cd03243e05218562cd955c2114637e17237e175f16002a9163197cb7fa0762c21a627db7ca07623cca1a623d211463cb3f321563cbbed0cbfec9040400010416ff040400010417ff04030002030b00030905030004040302040c04050001050404040302040d010504ff3e00cd7f5c3dc21362210c637e17237e176f26001181ff192291633e3f320d63210c63cbfe21d75ecd445c3e04cd7f5c3d200c210c63cbbe2a91632322916321de5ecd445c3e0621a662cd955c219163111a63cda22421f75ec3445c04040001040eff04030001030804040300040a040703030704040607020607ff02020704050402050d00020504050402050c000205ff210d637ee680329663cbbeaf329763329863217c5fcd445c3e04cd7f5c3d200b3e0132976321835fcd445c218d5fcd445c3e04cd7f5c3d200b3e0132986321945fcd445c21aa5fcd445c3e0621bf62cd955c21b15fcd445c3a9863b721b55fc4445c3a9763b721b95fc4445cc3c35f040400010408ff040408030400040004ff04040001040fff040300020310010308040400000410030304040003ff040600020600ff020200ff000211ff040412010402040204ff3e02cd7f5cb7c83a9663211563ae77c9cd19601804cd19603cf51fdc7a60f1f51fd46660f1e602c83e80329663c3c35fcd1960f5cd666021dc60cd445ccd7a60f11f21e060d2445c21ea60cd445c3e80329663c3c35faf3299633e08329763218860cd445c212663119163cd03243a9163219963867721c560cd445c211d63cbbe21c960cd445c3e04cd7f5c3d200e21976335280821cd60cd445c18c23a9963e603c921d160cd445c3e0621dc62cd955c21d860c3445c21d160cd445c3e0621f162c3955c04030002031300030905030004050004040302041801050404040302041901050404040302041a010504040403020414050400020415040703010704ff040405ff01041bff040005ff040605020605ff020205ff040102ff040401030402040204ff030201ffaf32966321b261cd445c3e04cd7f5cb7c27e6121bc61cd445c211d63cbbe21c061cd445c3e04cd7f5c3dca5c613e01cd7f5c3c200b21ea61cd445c211163cbbe21f461cd445c3e01cd7f5cb7c821d461cd445c3e04cd7f5cb721f861c4445c3e01cd7f5cb7c821fc61cd445c18d83e00cd7f5c3c202321c461cd445c3e04cd7f5cb728053e80329663210d63cbbe18093e00cd7f5c3cca13623e00cd7f5cb7200c3e01cd7f5c3cca2162c307623a9663f5cd7b5e210062cd445ccde75df1329663c3c35f040401050400010401ff040401ff01041cff04040102040905040002040a010401ff04030102030905030004040302040a010401040103ff040408030400040004ff040208ff020200ff020000ff020201040002ff211263af77237723772377c9113c62061b180c11576206131805116a62061b2a3c02c37402c95c13627b5ee75dd85fd35ff35f0d5f3f494c4c4547414c205155414e54495459204552524f5220494e203f4f564552464c4f57204552524f5220494e203f4449564953494f4e204259205a45524f204552524f5220494e2008010d5039610bb63a8988083cabaa2a3dabaa2a3e0000003f0000803f0000803f068c2e3a3e398e633e2549923ecdcccc3eabaa2a3f0000004007d9899d3d8c2ebabd398ee33d254912becdcc4c3eabaaaabe0000803f051def3836010d50b98988083cabaa2abe0000803f067ef293b4010dd037610bb6baabaa2a3d000000bf0000803f00000000000000000000000000000000000000000000000000000000000000000000803f0000003f000000403baab83f0080313f83805eb9f304b53fa330893ed7b3dd3f920a063fdb0fc93f83f9223f0000803e000080401772b142aaf1cfc20000c93f00b0fd392ebd3bb34c37493f0000804200000000000000000000000000000000000000000000000000000000",
+      "sha256": "6ea3176f2fa7121dbaf8a67eb77221c664510035552851063efebb9ac04272a8",
       "fixups": [
         {
           "offset": 1,
@@ -3728,12 +4220,27 @@
           "class": "mf"
         },
         {
-          "offset": 490,
+          "offset": 488,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 499,
+          "offset": 491,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 496,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 500,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 503,
           "kind": 0,
           "class": "mf"
         },
@@ -3743,222 +4250,207 @@
           "class": "mf"
         },
         {
-          "offset": 509,
-          "kind": 1,
-          "class": "console"
+          "offset": 511,
+          "kind": 0,
+          "class": "mf"
         },
         {
-          "offset": 523,
+          "offset": 515,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 518,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 521,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 524,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 527,
           "kind": 0,
           "class": "mf"
         },
         {
           "offset": 530,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 535,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 540,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 549,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 554,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 559,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 564,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 567,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 570,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 594,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 606,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 610,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 613,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 616,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 621,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 626,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 629,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 632,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 635,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 654,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 657,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 674,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 677,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 691,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 694,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 727,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 730,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 735,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 739,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 742,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 745,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 750,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 754,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 757,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 760,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 763,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 766,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 769,
           "kind": 5,
           "class": "i16"
         },
         {
-          "offset": 774,
+          "offset": 535,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 777,
+          "offset": 538,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 780,
+          "offset": 541,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 791,
+          "offset": 552,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 558,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 561,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 566,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 570,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 574,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 579,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 638,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 642,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 645,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 660,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 665,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 668,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 673,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 676,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 681,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 687,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 692,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 696,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 699,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 702,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 707,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 710,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 713,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 716,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 719,
+          "kind": 5,
+          "class": "i16"
+        },
+        {
+          "offset": 722,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 725,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 782,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 788,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 794,
           "kind": 0,
           "class": "mf"
         },
@@ -3973,22 +4465,97 @@
           "class": "mf"
         },
         {
-          "offset": 805,
+          "offset": 803,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 809,
+          "offset": 808,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 813,
+          "offset": 816,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 818,
+          "offset": 819,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 822,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 825,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 828,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 833,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 841,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 844,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 847,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 850,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 853,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 858,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 861,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 864,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 867,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 870,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 874,
           "kind": 0,
           "class": "mf"
         },
@@ -3998,7 +4565,7 @@
           "class": "mf"
         },
         {
-          "offset": 881,
+          "offset": 880,
           "kind": 0,
           "class": "mf"
         },
@@ -4008,102 +4575,87 @@
           "class": "mf"
         },
         {
-          "offset": 899,
+          "offset": 887,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 904,
+          "offset": 890,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 907,
+          "offset": 966,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 912,
+          "offset": 971,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 915,
+          "offset": 974,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 920,
+          "offset": 980,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 926,
+          "offset": 985,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 931,
+          "offset": 991,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 935,
+          "offset": 997,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 938,
+          "offset": 1006,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 941,
+          "offset": 1009,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 946,
+          "offset": 1012,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 949,
+          "offset": 1016,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 952,
+          "offset": 1019,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 955,
+          "offset": 1022,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 958,
-          "kind": 5,
-          "class": "i16"
-        },
-        {
-          "offset": 961,
+          "offset": 1025,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 964,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1021,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1027,
+          "offset": 1030,
           "kind": 0,
           "class": "mf"
         },
@@ -4123,7 +4675,7 @@
           "class": "mf"
         },
         {
-          "offset": 1042,
+          "offset": 1044,
           "kind": 0,
           "class": "mf"
         },
@@ -4133,82 +4685,82 @@
           "class": "mf"
         },
         {
-          "offset": 1055,
+          "offset": 1051,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1058,
+          "offset": 1056,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1061,
+          "offset": 1059,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1064,
+          "offset": 1062,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1067,
+          "offset": 1065,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1072,
+          "offset": 1068,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1080,
+          "offset": 1071,
+          "kind": 5,
+          "class": "i16"
+        },
+        {
+          "offset": 1074,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1083,
+          "offset": 1077,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1086,
+          "offset": 1082,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1089,
+          "offset": 1085,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1092,
+          "offset": 1088,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1097,
+          "offset": 1093,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1100,
+          "offset": 1096,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1103,
+          "offset": 1101,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1106,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1109,
+          "offset": 1107,
           "kind": 0,
           "class": "mf"
         },
@@ -4223,87 +4775,57 @@
           "class": "mf"
         },
         {
-          "offset": 1119,
+          "offset": 1121,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1123,
+          "offset": 1127,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1126,
+          "offset": 1130,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1129,
+          "offset": 1135,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1205,
+          "offset": 1138,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1210,
+          "offset": 1141,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1213,
+          "offset": 1144,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1219,
+          "offset": 1147,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1224,
+          "offset": 1150,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1230,
+          "offset": 1155,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1236,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1245,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1248,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1251,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1255,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1258,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1261,
+          "offset": 1158,
           "kind": 0,
           "class": "mf"
         },
@@ -4313,12 +4835,12 @@
           "class": "mf"
         },
         {
-          "offset": 1269,
+          "offset": 1267,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1272,
+          "offset": 1270,
           "kind": 0,
           "class": "mf"
         },
@@ -4328,32 +4850,32 @@
           "class": "mf"
         },
         {
-          "offset": 1278,
+          "offset": 1279,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1283,
+          "offset": 1282,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1286,
+          "offset": 1285,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1290,
+          "offset": 1288,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1295,
+          "offset": 1293,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1298,
+          "offset": 1296,
           "kind": 0,
           "class": "mf"
         },
@@ -4363,22 +4885,12 @@
           "class": "mf"
         },
         {
-          "offset": 1304,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1307,
+          "offset": 1305,
           "kind": 0,
           "class": "mf"
         },
         {
           "offset": 1310,
-          "kind": 5,
-          "class": "i16"
-        },
-        {
-          "offset": 1313,
           "kind": 0,
           "class": "mf"
         },
@@ -4388,12 +4900,12 @@
           "class": "mf"
         },
         {
-          "offset": 1321,
+          "offset": 1319,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1324,
+          "offset": 1322,
           "kind": 0,
           "class": "mf"
         },
@@ -4403,7 +4915,7 @@
           "class": "mf"
         },
         {
-          "offset": 1332,
+          "offset": 1330,
           "kind": 0,
           "class": "mf"
         },
@@ -4418,7 +4930,12 @@
           "class": "mf"
         },
         {
-          "offset": 1346,
+          "offset": 1343,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1348,
           "kind": 0,
           "class": "mf"
         },
@@ -4438,37 +4955,27 @@
           "class": "mf"
         },
         {
-          "offset": 1366,
+          "offset": 1365,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1369,
+          "offset": 1368,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1374,
+          "offset": 1375,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1377,
+          "offset": 1381,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1380,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1383,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1386,
+          "offset": 1384,
           "kind": 0,
           "class": "mf"
         },
@@ -4478,67 +4985,77 @@
           "class": "mf"
         },
         {
-          "offset": 1394,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
           "offset": 1397,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1503,
+          "offset": 1400,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1506,
+          "offset": 1409,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1509,
+          "offset": 1413,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1514,
+          "offset": 1418,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1518,
+          "offset": 1426,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1521,
+          "offset": 1430,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1524,
+          "offset": 1433,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1527,
+          "offset": 1436,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1532,
+          "offset": 1440,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1535,
+          "offset": 1443,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1540,
+          "offset": 1446,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1449,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1453,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1456,
           "kind": 0,
           "class": "mf"
         },
@@ -4548,42 +5065,32 @@
           "class": "mf"
         },
         {
-          "offset": 1549,
+          "offset": 1556,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1555,
+          "offset": 1563,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1558,
+          "offset": 1570,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1561,
-          "kind": 0,
-          "class": "mf"
+          "offset": 1575,
+          "kind": 1,
+          "class": "console"
         },
         {
-          "offset": 1566,
-          "kind": 0,
-          "class": "mf"
+          "offset": 1578,
+          "kind": 2,
+          "class": "transfer"
         },
         {
-          "offset": 1569,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1574,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1579,
+          "offset": 1580,
           "kind": 0,
           "class": "mf"
         },
@@ -4593,12 +5100,27 @@
           "class": "mf"
         },
         {
-          "offset": 1587,
+          "offset": 1584,
           "kind": 0,
           "class": "mf"
         },
         {
-          "offset": 1591,
+          "offset": 1586,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1588,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1590,
+          "kind": 0,
+          "class": "mf"
+        },
+        {
+          "offset": 1592,
           "kind": 0,
           "class": "mf"
         },
@@ -4606,191 +5128,233 @@
           "offset": 1594,
           "kind": 0,
           "class": "mf"
-        },
-        {
-          "offset": 1599,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1604,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1607,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1614,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1620,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1623,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1628,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1636,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1639,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1648,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1652,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1657,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1665,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1669,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1672,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1675,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1679,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1682,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1685,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1688,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1692,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1695,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1783,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1795,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1802,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1809,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1814,
-          "kind": 1,
-          "class": "console"
-        },
-        {
-          "offset": 1817,
-          "kind": 2,
-          "class": "transfer"
-        },
-        {
-          "offset": 1819,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1821,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1823,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1825,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1827,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1829,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1831,
-          "kind": 0,
-          "class": "mf"
-        },
-        {
-          "offset": 1833,
-          "kind": 0,
-          "class": "mf"
         }
       ],
       "exports": {
         "MF_FN": 0,
         "MF_POW": 42
+      }
+    },
+    {
+      "name": "rnd",
+      "classes": [
+        "rnd",
+        "console",
+        "binary",
+        "floor"
+      ],
+      "bytes": 389,
+      "canonicalBytesHex": "228369115b69010400edb0cd6c68216369ed5b8369010400edb0c97efeffc8234e234623e5f578cd4c68e579cd4c68d1f1fe042809fe05280dcd0014180beb010400edb01803cd0010e118cf6f26002929115b6919c9cd4c6823237ee68047237e4fe67fb0c879079ff601c93e00cd5668b728203c2024215e697ef5cbbe215b6911540206047eeea512231310f8f1325e691807ed5f215702ae772a54027cb52a5602b4b520053e01325402060dcdfc680611cd12690605cdfc682a55023a57024f067e79b4b5280acb79200929cb110518f606004822636979e67fcb383002f68032656978326669214469cd1b683e04cd56683dc0214b69c31b68cd3669217f69b7cb1623cb1623cb1623cb1610ef1814cd3669218269b7cb1e2bcb1e2bcb1e2bcb1e10ef217f6911540206041aae12231310f9c9c5215402117f69010400edb0c1c9040400010408ff040300050300020203050200000208ff00000000000000000000000000000000000000000000000000000000000000000000803f000000000000",
+      "sha256": "90a022278f1db1fa2385b5e23bb7a791913bc92b50b1f194f5ed8f34b9fa1069",
+      "fixups": [
+        {
+          "offset": 1,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 4,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 12,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 15,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 19,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 40,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 45,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 58,
+          "kind": 2,
+          "class": "binary"
+        },
+        {
+          "offset": 71,
+          "kind": 3,
+          "class": "floor"
+        },
+        {
+          "offset": 82,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 87,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 111,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 120,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 127,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 130,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 144,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 151,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 156,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 161,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 170,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 175,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 180,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 185,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 188,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 191,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 215,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 227,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 231,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 234,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 237,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 242,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 247,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 250,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 253,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 256,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 275,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 278,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 295,
+          "kind": 0,
+          "class": "rnd"
+        },
+        {
+          "offset": 298,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 312,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 315,
+          "kind": 0,
+          "class": "rnd"
+        }
+      ],
+      "exports": {
+        "RN_FN": 0
       }
     }
   ],

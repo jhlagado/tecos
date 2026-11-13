@@ -376,7 +376,7 @@ MFRAISE:
 
 ; MF_FN's routines, in its numbering.
 
-MFTAB:    DW    FSQR,FRND,FLOG,FEXP
+MFTAB:    DW    FSQR,MFIQ,FLOG,FEXP
           DW    FCOS,FSIN,FTAN,FATN
 MFIQM:    DB    "?ILLEGAL QUANTITY"
           DB    " ERROR IN "

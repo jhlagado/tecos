@@ -32,6 +32,27 @@
 ; change.
 
 IN_START:
+  jp I_START
+
+; Take the next INPUT item.
+
+IN_ITEM:
+  jp I_ITEM
+
+; Finish INPUT and check trailing text.
+
+IN_END:
+  jp I_END
+
+; Read a key without waiting.
+
+IN_GET:
+  jp I_GET
+
+; The implementations below have the
+; same public offsets in both variants.
+
+I_START:
   xor a          ; no REDO pending
   ld (INRPEND),a
   ld (INPROMP),hl
@@ -94,7 +115,7 @@ INREAD:
 ; in the reference. A pending REDO is
 ; taken first. Main registers change.
 
-IN_ITEM:
+I_ITEM:
   ld (INSLOT),de
   ld (INKIND),a  ; kind wanted
   call INRCHK    ; a REDO pending?
@@ -147,6 +168,7 @@ INUEND:
 ; A number: the whole item must parse,
 ; trailing spaces aside.
 
+%IF INNUMS
   ld hl,(INTEXT)
   ld a,(INLEN)   ; its length
   ld b,a
@@ -164,6 +186,10 @@ INNUMSP:
   inc hl         ; skip it
   dec b
   jr INNUMSP
+
+%ELSE
+  jp INSTR       ; string-only INPUT
+%ENDIF
 
 ; Quoted: up to the closing quote, or
 ; the end if there is none.
@@ -267,7 +293,7 @@ INBLANK:
 ; and anything left on the line is
 ; EXTRA IGNORED. Main registers change.
 
-IN_END:
+I_END:
   call INRCHK    ; a REDO pending?
   call INSKIP    ; A = next byte
   ret z          ; nothing left
@@ -323,7 +349,7 @@ INTAKE:
 ; 0 with no key, and any other key is
 ; SYNTAX. Main registers change.
 
-IN_GET:
+I_GET:
   ld (INSLOT),de
   ld (INKIND),a  ; kind wanted
   ld e,$FF       ; a key, without wait
