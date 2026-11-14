@@ -68,7 +68,8 @@ A>TAS NAME [OUT.TYP]
 ```
 
 assembles `NAME.ASM` to `NAME.COM`, or to `OUT.TYP`: a type of `SVC` makes a
-TEC-OS driver and any other type a flat image, except `DBG` and types starting with `$`, which are refused.
+TEC-OS driver, `HEX` writes Intel HEX with logical addresses and reserved gaps,
+and other types make flat images, except `DBG` and types starting with `$`, which are refused.
 `NAME.DBG` goes on the source's drive under the source's name, in the format of
 [docs/format.md](docs/format.md). `TAS` is a one-pass assembler of about
 10K with the image in memory, for the documented Z80 instructions; its language

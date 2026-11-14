@@ -176,6 +176,9 @@ OUTCLOSE:
   inc a          ; FFh: the close
                  ; failed.
   jp z,ERDISK
+  ld a,(HEXMODE)
+  or a
+  call nz,HXWRITE
   call ERRCLR    ; A good build leaves
                  ; no record.
   call WORKNM    ; ERRCLR used the work
@@ -221,9 +224,17 @@ TXTOK:    ISTR  " written\r\n"
 ; flags; A is kept.
 
 WORKNM:
+  push af
   ld hl,OUTFCB
   ld de,TMPFCB
   ld bc,TXTWORK
+  ld a,(HXREADY)
+  or a
+  jr z,.name
+  ld bc,HXWORK
+
+.name:
+  pop af
   jp NAMTYP
 
 ; ROQ opens the file named at HL with

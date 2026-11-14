@@ -6,7 +6,7 @@
 ; A page past the code:
 ; the root checks it.
 
-BSS0      EQU   $2A00
+BSS0      EQU   $3000
 
 ; The class table: a page.
 
@@ -430,7 +430,25 @@ SBINS     EQU   DBGFCB+36
 
 ; The image starts here.
 
-IMAGE     EQU   SBINS+2*SBINCNT
+HEXMODE   EQU   SBINS+2*SBINCNT
+HXREADY   EQU   HEXMODE+1
+HXHEAD    EQU   HXREADY+1
+HXTAIL    EQU   HXHEAD+2
+HXENDAD   EQU   HXTAIL+2
+HXADDR    EQU   HXENDAD+2
+HXLEFT    EQU   HXADDR+2
+HXPOS     EQU   HXLEFT+2
+HXGAPP    EQU   HXPOS+2
+HXREC     EQU   HXGAPP+2
+HXROW     EQU   HXREC+2
+HXCOUNT   EQU   HXROW+2
+HXSUM     EQU   HXCOUNT+1
+HXOP      EQU   HXSUM+1
+HXFCB     EQU   HXOP+2
+HXIN      EQU   HXFCB+36
+HXOUT     EQU   HXIN+128
+HXDATA    EQU   HXOUT+128
+IMAGE     EQU   HXDATA+16
 
 ; Memory less address, at 0100h.
 

@@ -11,12 +11,14 @@ A>TAS NAME            NAME.ASM to NAME.COM and NAME.DBG
 A>TAS NAME OUT.TYP    NAME.ASM to OUT.TYP and NAME.DBG
 ```
 
-A type of `SVC` makes a service for TEC-OS; any type but `COM` and `SVC` makes a
-flat image. A source of type `DBG`, or an output of type `DBG` or of a type
+A type of `SVC` makes a service for TEC-OS. An explicit `HEX` output writes
+Intel HEX; other types except `COM` and `SVC` make a flat image. A source of
+type `DBG`, or an output of type `DBG` or of a type
 starting with `$`, is refused with the usage line, since the debug file or a work
 file would take its place. The debug file goes on the source's drive under the source's name.
 Output and debug file are built under work names, `NAME.$$$` and `NAME.$$D`, and
-renamed at the end. Apart from the known limits below, a failed build leaves
+renamed at the end. HEX conversion also uses `NAME.$$H`, after the complete
+image and its forward references have been settled. Apart from the known limits below, a failed build leaves
 earlier outputs in place and no work file, and ends with FF00h by BDOS function
 108, so an `&` piece of a chained line is skipped. A read-only output or debug
 file is refused with `read-only`, and earlier files stay. With `THOR.SES` in
@@ -28,7 +30,7 @@ Known limits, kept in release 1:
 
 - An output named `THOR.ERR` is not kept by a failed build when `THOR.SES`
   is present: the failure's record replaces it. Name outputs otherwise.
-- A work file left as `NAME.$$$` or `NAME.$$D` and marked read-only stops
+- A work file left as `NAME.$$$`, `NAME.$$D` or `NAME.$$H` and marked read-only stops
   the build at the BDOS's `File R/O` message; a key then warm boots to the
   CCP, not FF00h, and a `NAME.$$D` can be left behind. Remove the read-only
   mark or the files and build again.
@@ -161,6 +163,30 @@ refused as `invalid string or character`.
 A `.COM` must start at 0100h: an image that starts elsewhere is refused as
 `output must start at 0100h`, and a flat image may start where its first `ORG`
 puts it. No image may pass the top of memory.
+
+### Intel HEX output
+
+`TAS NAME OUT.HEX` writes uppercase Intel HEX data records (type 00), at most
+sixteen data bytes per record, with 16-bit addresses and correct checksums,
+CR/LF line ends and one final `:00000001FF` EOF record (type 01). CP/M pads
+the last file record with `^Z`. An empty or entirely reserved image has only
+EOF. There are no extended-address or entry records: TAS has no `END entry`
+directive, and a data origin does not invent an execution entry address.
+
+The usual origin rules apply, including several ORGs before any bytes and
+forward-only ORG after bytes or reservations. In HEX, a forward ORG, `DS count`
+without a fill and implicit `ALIGN n` padding leave addresses absent from the
+data records. `DS count,fill`, including an explicit zero fill, remains data.
+ALIGN has only its existing boundary operand; it does not accept a fill.
+Raw COM/BIN and service output keep their existing zero-filled image rules.
+The debug file retains that logical image's addresses, reserved spans and sum;
+its checksum is not a checksum of the ASCII HEX file.
+
+HEX uses the ordinary sliding image and fixup machinery, so a reference can
+be patched after its raw record has slid to disk. Sparse gaps still consume
+logical image space and raw work-file records. Each nonempty gap additionally
+needs a six-byte heap descriptor for HEX; it is not a large-address format.
+Existing arena and 16-bit overflow refusals still apply.
 
 ## Conditional source and includes
 
