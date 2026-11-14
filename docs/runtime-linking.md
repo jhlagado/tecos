@@ -81,3 +81,18 @@ node tools/build-native.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM build/runtim
 node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM build/runtime-build.json build/native-all.json all
 node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM build/runtime-build.json build/native-linking.json linking
 ```
+
+## Source metadata and REM
+
+The statement scanner skips REM before emitting a source-context record or
+statement code (`src/scan.asm`, STATEMEN). Numbered comment lines still take
+four-byte entries in the compiler's line table (`src/lines.asm`, LNOTE), and
+source-line length and compilation capacity limits still apply.
+
+The author-refined TEC-OS Caverns source expanded its compact copyright,
+provenance and recovery header from three to seven REM lines. Native rebuilding
+with this compiler produced the identical 39,680-byte executable (SHA-256
+`b18a568223a9862117db8c815504e1a43038a9765c0e815a5c59d940874dbf8d`).
+The remarks themselves are therefore not a reason to omit essential credits
+from a distributed BASIC source. Longer commentary can remain in accompanying
+documentation so the source stays comfortable to edit on the target machine.
