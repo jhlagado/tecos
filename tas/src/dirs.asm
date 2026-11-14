@@ -124,6 +124,7 @@ DODS:
 ; starts a new region after it.
 
 GAP:
+  call HXGAP
   ld a,$FF       ; No kind can follow
                  ; this one.
   ld (DBGKIND),a
@@ -255,7 +256,9 @@ DOALIGN:
   xor a          ; The padding is
                  ; zeros, and is
                  ; emitted.
-  jr FILLD
+  call HXGAP     ; HEX reserves this
+                 ; implicit padding.
+  jp FILLD
 
 ; MODU16 sets HL to DE modulo BC, both
 ; unsigned, by restoring division.

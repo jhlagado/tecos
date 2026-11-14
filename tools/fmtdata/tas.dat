@@ -18,7 +18,7 @@
       "path": "tas/src/data.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "9616b7916ceee3e12bebb904b9e8710dd262c82bfd1a0b74d9685678f0d27021"
+      "sha256": "627d1edf4944ac9bb808377053766c5dcd33fe781198b731ad3eb1cf21684105"
     },
     {
       "path": "tas/src/debug.asm",
@@ -30,7 +30,7 @@
       "path": "tas/src/dirs.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "d02f434007fad3566a557aab4934bdb226e3754318479926c4bc1f0372a40e7a"
+      "sha256": "2672746aef9b990cdb85ec85d1934f7af20fa8adb150f8f55fd1ef46315e969c"
     },
     {
       "path": "tas/src/drv.asm",
@@ -69,6 +69,12 @@
       "sha256": "7928d1ae08893a41138d6703020b265954ddef583c940c8489a199f0ed8bea09"
     },
     {
+      "path": "tas/src/hex.asm",
+      "namespace": "tas",
+      "kind": "source",
+      "sha256": "4477bf83b8f18aefe182863ebb27972f3e5302cc19fc7dfbd5ed942a6cfe34b1"
+    },
+    {
       "path": "tas/src/lex.asm",
       "namespace": "tas",
       "kind": "source",
@@ -78,7 +84,7 @@
       "path": "tas/src/main.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "c341a785f07b84433f8fb1cc7a616980d7915803cf6af547dd9b2184c69b3051"
+      "sha256": "c05b86554c64317cf1aeb8435e03fb9fff8a6c325166bae7c12f3e01a319584f"
     },
     {
       "path": "tas/src/msg.asm",
@@ -96,7 +102,7 @@
       "path": "tas/src/out.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "bea7d6ae0e0ad37e1b4b2eda675ae4c745f75248143b782ed713f5bbc3dadd39"
+      "sha256": "7836a0a4b41dac92b2ffae3a568af8c22d64f6f391adba3d1b4b060569000cd2"
     },
     {
       "path": "tas/src/src.asm",
@@ -126,13 +132,13 @@
       "path": "tas/src/tas.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "754b94477fd2af4b626d9902d633e89febaa30d4d720271fa06c74cc3d8210aa"
+      "sha256": "b4c243e5175f2a1994d4dcabdae9c84a54c071ba7d78a90f58d89fbb842cb0a4"
     },
     {
       "path": "tas/src/win.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "941cb5dbfeebbe4da22b928d25d133097ba9d21a2d436196889a5ed5c678b8f8"
+      "sha256": "670f35652ba4dda3af8e0e79ebf27f4b130034a8ce0131a259b108f6c092fa69"
     }
   ],
   "protectedRows": [
@@ -286,8 +292,8 @@
     {
       "path": "tas/src/data.asm",
       "line": 9,
-      "text": "BSS0      EQU   $2A00",
-      "sha256": "5f47715adbc14ca79b46721ba93a2be4931b7c2ab2bb72681e350bb8f095e427",
+      "text": "BSS0      EQU   $3000",
+      "sha256": "ed34ec054bf878ac3be87b0102b072a5827b1c427adee0a2bcd89b917204ba9c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
@@ -1021,27 +1027,153 @@
     {
       "path": "tas/src/data.asm",
       "line": 433,
-      "text": "IMAGE     EQU   SBINS+2*SBINCNT",
-      "sha256": "dd81685c8cdf2397dcd3e8aa3eefc19890a5329599ae035f83c60b64be8bceb8",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+      "text": "HEXMODE   EQU   SBINS+2*SBINCNT",
+      "sha256": "9a22228fb8973d33752a9c649ff697fd087cf5002809c05f2f7a23ffc88196c2",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 434,
+      "text": "HXREADY   EQU   HEXMODE+1",
+      "sha256": "dfd88b900dd616396a0b803891b35cb019a1b76a895d7c3b20fd5bbcff395a43",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 435,
+      "text": "HXHEAD    EQU   HXREADY+1",
+      "sha256": "2bd661324d04929cb9e99990c6911c14d5e78ae1cd1c0feaf9c7bd3931069a99",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 436,
+      "text": "HXTAIL    EQU   HXHEAD+2",
+      "sha256": "e94757855832c396c5bf3cfd23aaf3421b0d56b21385bc307e1a8ee1bfd15cf5",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
       "line": 437,
+      "text": "HXENDAD   EQU   HXTAIL+2",
+      "sha256": "4448e82c851ad025ac87198d4dbd7a42dbf06e79e17349512e3a9e626f0e16a8",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 438,
+      "text": "HXADDR    EQU   HXENDAD+2",
+      "sha256": "eaca7d1fd96c77e073868a47ce9a5ac3601cb461a13061b47b2aea3c7c95e7c8",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 439,
+      "text": "HXLEFT    EQU   HXADDR+2",
+      "sha256": "67fa2fd9f6dbcc4ab436c3019e027774e631a22d969bb0a4f043387cc521ea2d",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 440,
+      "text": "HXPOS     EQU   HXLEFT+2",
+      "sha256": "abd671233fae04f90373b4fb56fa0dca81f2c97742adc00b1bc0ad0766abc9c5",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 441,
+      "text": "HXGAPP    EQU   HXPOS+2",
+      "sha256": "dfc0c7e17b96321ac4ece08e140d727a21499395c1c4089c0dc1818ab9e2b82b",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 442,
+      "text": "HXREC     EQU   HXGAPP+2",
+      "sha256": "cf4201d7fc3d11fa58e4dea38e560f6c140deb1780a53e2052363c97541a2d73",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 443,
+      "text": "HXROW     EQU   HXREC+2",
+      "sha256": "398744ad27c68929f33937265518a58e06cc1b5a2887e1c03b169266fa437161",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 444,
+      "text": "HXCOUNT   EQU   HXROW+2",
+      "sha256": "17b1de3983aa23971a531404c3ed13fc03a67cbe900449935841c53530da7ebc",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 445,
+      "text": "HXSUM     EQU   HXCOUNT+1",
+      "sha256": "f5fd29023abe29885c1f8bf854bcf5995e883ff1c348d6ae0e8ab56b0066c080",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 446,
+      "text": "HXOP      EQU   HXSUM+1",
+      "sha256": "5df8f709b527112abde35ab65dbe44a2489f1cec6d3fc796ce60237c58086e74",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 447,
+      "text": "HXFCB     EQU   HXOP+2",
+      "sha256": "8844681236d13bbda2bda61d1db886b39b2701c827840780320629e8c4fbc82b",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 448,
+      "text": "HXIN      EQU   HXFCB+36",
+      "sha256": "8420f9bbc7fbd85be2fd37991699247dac89266d71b45076d8d6cd433eb661bc",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 449,
+      "text": "HXOUT     EQU   HXIN+128",
+      "sha256": "aeba50543cbc6063f1ea5c00283190f739f9aba58434f4df562c485329dad2f6",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 450,
+      "text": "HXDATA    EQU   HXOUT+128",
+      "sha256": "eebc7e8e724ca5cccddf2f0094be8dbc4f262cdd2520621cf2de3b8b165b9131",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 451,
+      "text": "IMAGE     EQU   HXDATA+16",
+      "sha256": "824d626de19dd59d300123831ec21a7ba9c9fbc38cee8f13f16b15775d4a1024",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 455,
       "text": "IMGD100   EQU   IMAGE-$0100",
       "sha256": "1842c7988e54644f8f1868b22fe8aacf97a768643f10d1dd1b7c38667ff19e99",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 441,
+      "line": 459,
       "text": "BSSLEN    EQU   IMAGE-BSS0",
       "sha256": "aac6ae881dab0fd1551e26c2232150347a39df3fb19b8584d8954b5411793650",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 445,
+      "line": 463,
       "text": "IMGNEG    EQU   0-IMAGE",
       "sha256": "b7834c61a02f78664978826283d4940f78f4e2306626fd3a34b24fc5d190522a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -2615,6 +2747,20 @@
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
+      "path": "tas/src/hex.asm",
+      "line": 393,
+      "text": "HXWORK:   DB    \"$$H\"",
+      "sha256": "8f8b5d8f62ae0dfc6217e096366f6fb02b583838f9f8f52cc48a9d6478dbf688",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/hex.asm",
+      "line": 394,
+      "text": "HXEOF:    DB    \":00000001FF\",13,10,0",
+      "sha256": "8ae5ff185cdf8e02335075354a7f7771c5afdfab0e4d682ee1ff2c9424b1a29f",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
       "path": "tas/src/lex.asm",
       "line": 341,
       "text": "ESCTAB:   DB    '0',0,'n',LF",
@@ -2651,56 +2797,63 @@
     },
     {
       "path": "tas/src/main.asm",
-      "line": 267,
+      "line": 274,
       "text": "TXTASM:   DB    \"ASM\"",
       "sha256": "13af66cdc48d93f82c366dceb9f07764ab3e72cbfd99bba84d620e3248ba6687",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/main.asm",
-      "line": 268,
+      "line": 275,
       "text": "TXTCOM:   DB    \"COM\"",
       "sha256": "24d49b04ee3d79dfe23f2e60c77472ab7e16c291bd242105459c92a4ceed4f35",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/main.asm",
-      "line": 269,
+      "line": 276,
       "text": "TXTDRV:   DB    \"SVC\"",
       "sha256": "9b8901bf7e0034c1e75eb68bcf6f416f863d4e429724aef8d065a98a56ca7677",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/main.asm",
-      "line": 272,
+      "line": 277,
+      "text": "TXTHEX:   DB    \"HEX\"",
+      "sha256": "e7c5ace6b5553d32d6b3c9f2bc4672e950c22ccca69afe44de1b3d4a182a9201",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/main.asm",
+      "line": 280,
       "text": "  DB '0',10,0    ; Name characters:",
       "sha256": "8d3d23b25b1130c6696fb987926d8b0834e968af9dd3b24994afaca08b123b2e",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/main.asm",
-      "line": 275,
+      "line": 283,
       "text": "  DB 'A',26,0",
       "sha256": "6397694c2fb0d3bea2c2dcb8f68f9f5be1e4b7196deb45a9579e76a59284b060",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/main.asm",
-      "line": 279,
+      "line": 287,
       "text": "  DB 'a',26,0-32",
       "sha256": "89bac97fa66b716dac4b2612e53374e2df7a67fd5a2ef84712eecd135b84034c",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/main.asm",
-      "line": 280,
+      "line": 288,
       "text": "  DB '_',1,0     ; Names compare without",
       "sha256": "f9c2f314ab97cc3cc3f50f84003fccd2e1a15b208ecb56c7a8534861e566f110",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/main.asm",
-      "line": 282,
+      "line": 290,
       "text": "  DB 255",
       "sha256": "ae3a65e2cb179e76ac1a47292708fc71ab4f4a4c7ba14cb866a38ad30dd6a38a",
       "reason": "Exact current unlabelled directive/data continuation bytes"
@@ -2938,35 +3091,35 @@
     },
     {
       "path": "tas/src/out.asm",
-      "line": 211,
+      "line": 214,
       "text": "  DB \"$$$\"",
       "sha256": "62af7db4c01fd8a47cbf5b72aa350336fe94457851cda543d1667551fe2af2a9",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 216,
+      "line": 219,
       "text": "TXTOK:    ISTR  \" written\\r\\n\"",
       "sha256": "f7e480cd6eeb9c408f91cbe00a83ff7d06656b313dda038e23f08e59c8a79338",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 365,
+      "line": 376,
       "text": "TXTTHO:   DB    0,\"THOR    \"",
       "sha256": "657c5c582b2d2b0b1c507557c89448768c98d863bb79be88cffa561b846eea92",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 369,
+      "line": 380,
       "text": "TXTSES:   DB    \"SES\"",
       "sha256": "4b68d301ecee6597924909a64efd8ce3ada0609cf9a6b16c52d4c757ead39bcd",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 373,
+      "line": 384,
       "text": "TXTERR:   DB    \"ERR\"",
       "sha256": "2617582fb658cc8e4c6861df99d5e725234e63428d8738b690a321164bf102cb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -5339,7 +5492,161 @@
     },
     {
       "path": "tas/src/tas.asm",
-      "line": 48,
+      "line": 19,
+      "text": "%INCLUDE \"equs.asm\"",
+      "sha256": "0c8d5cc51398b27f7a066dc09ab3529b95027039f380de54421d7834377ddda6",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 20,
+      "text": "%INCLUDE \"data.asm\"",
+      "sha256": "533fd6fc74611000c48127abf4e5e2f81387c4bf74e41a5d751a47d127d42dbd",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 21,
+      "text": "%INCLUDE \"main.asm\"",
+      "sha256": "757759e8973520752d67b0cdc5ea06ff08bfa07f887dd1e23cba7fa60a8e705d",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 22,
+      "text": "%INCLUDE \"stmt.asm\"",
+      "sha256": "8507bae01c87df4bcbf9a7220f3ea4e479392b07b39acaa245feb73f3f6b4e05",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 23,
+      "text": "%INCLUDE \"dirs.asm\"",
+      "sha256": "62f4dc81c7ca1fd651fcfbfb7eacd77cfed2a92f486d5c7ccbd7fa95294e9129",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 24,
+      "text": "%INCLUDE \"encode.asm\"",
+      "sha256": "b72397423a916dcdaec595c135f70c52ad5cfb3e57b84c6f5066618a990d3dbf",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 25,
+      "text": "%INCLUDE \"fits.asm\"",
+      "sha256": "768bb26c1f76d894c08e6cbc178ab82f41cd084fbe9505bb3ba87593b4f37b38",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 26,
+      "text": "%INCLUDE \"operand.asm\"",
+      "sha256": "e8c15fa7e6823ca0061e021b98ca8763173d92a0ccf2413b0cfa2eecb2f2c151",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 27,
+      "text": "%INCLUDE \"expr.asm\"",
+      "sha256": "d11c2595e9d65072cbd4da7700ecc349d9d779f65efdac7d096938f06a630da8",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 28,
+      "text": "%INCLUDE \"arith.asm\"",
+      "sha256": "cedfd8624e173da30b2223239387c76aaac591d6733067e498a3046991a1d0df",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 29,
+      "text": "%INCLUDE \"lex.asm\"",
+      "sha256": "7335dfc945f23edc12bf10e028027d80277e378137c3e5abf73794e0ff35f11c",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 30,
+      "text": "%INCLUDE \"sym.asm\"",
+      "sha256": "c6fb8e6db904670de91855eb2a73fa4de276886f23480642e648f586bc0f7f7e",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 31,
+      "text": "%INCLUDE \"src.asm\"",
+      "sha256": "bc837ca1eeb970320f672aea518b72d9465e694b7725b29bc5829b0a1fd242bd",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 32,
+      "text": "%INCLUDE \"out.asm\"",
+      "sha256": "92c5bc312674bd690abe23fff711d8729de130903bd98b86ed67bc9f8caa5023",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 33,
+      "text": "%INCLUDE \"hex.asm\"",
+      "sha256": "5b2e26026dd44ba9d4ceb934f873a9ee059696891f812e88800e5917ce142978",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 34,
+      "text": "%INCLUDE \"drv.asm\"",
+      "sha256": "b548a3935acd22a0cf3a16b5d2b1e5fff30e70b29b0775bd98f57a2a84480cc2",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 35,
+      "text": "%INCLUDE \"debug.asm\"",
+      "sha256": "a5cc0fe1f4470b8dc369a1de7f16e48657e03dd98e3464cba6959ab6495c0635",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 36,
+      "text": "%INCLUDE \"err.asm\"",
+      "sha256": "6a6989a5cfbce32825469045e9d9ad38edff15473728201b7e053df59406fb6a",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 37,
+      "text": "%INCLUDE \"cond.asm\"",
+      "sha256": "1052fc84ca74faa1bc66bbc7916164e63fbc3f6e83183517dcbeebdb8f2dd7c1",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 38,
+      "text": "%INCLUDE \"msg.asm\"",
+      "sha256": "471723db7282571b74c83546972b8d132ac4ff4a30381b091d5c5db36de8f6c0",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 39,
+      "text": "%INCLUDE \"win.asm\"",
+      "sha256": "de19d70653845417a1b578746dbf050dff4990733ef725664bf4fe6356c1b36b",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 40,
+      "text": "%INCLUDE \"table.asm\"",
+      "sha256": "3b962fe668ab1c4aca7a68404eeef72427a61425695731d58ca33244a0838ded",
+      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
+    },
+    {
+      "path": "tas/src/tas.asm",
+      "line": 49,
       "text": "  DS (BSS0-$)>>15",
       "sha256": "74bf105caadde8e20af1fbb312b397b510e8b7992f3e71484e917c5a8f5805ef",
       "reason": "Exact current unlabelled directive/data continuation bytes"
@@ -5418,9 +5725,9 @@
     }
   ],
   "rowHashFormat": "SHA256 of Latin1 text plus LF; whole-file hashes bind actual line endings",
-  "sourceFiles": 22,
+  "sourceFiles": 23,
   "descriptorFiles": 0,
-  "sameLineDeclarations": 287,
+  "sameLineDeclarations": 308,
   "annotations": 0,
   "layoutCatalogRecords": 7,
   "expectedUnresolvedGeneratedInputs": [],

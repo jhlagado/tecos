@@ -80,7 +80,8 @@ function rewrite(text, map, dir, incbin) {
   return out;
 }
 
-export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.COM"), incbin = false }) {
+export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.COM"), incbin = false,
+  initialFiles = {}, readOnly = [], failWrite = () => false, failRead = () => false }) {
   const { createZ80Runtime } = await import(pathToFileURL(CORE).href);
   const names = readdirSync(dir).filter((n) => statSync(join(dir, n)).isFile() && /\.(asm|inc|bin)$/i.test(n));
   const map = cpmNames(names);
@@ -89,6 +90,8 @@ export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.C
     const raw = readFileSync(join(dir, n));
     files.set(map.get(n), /\.bin$/i.test(n) ? new Uint8Array(raw) : new Uint8Array(Buffer.from(rewrite(raw.toString("latin1"), map, dir, incbin), "latin1")));
   }
+  for (const [name, bytes] of Object.entries(initialFiles)) files.set(name.toUpperCase(), new Uint8Array(bytes));
+  const protectedFiles = new Set(readOnly.map(n => n.toUpperCase()));
   const rootName = map.get(names.find((n) => n.toLowerCase() === root.toLowerCase()));
   if (!rootName) throw new Error(`${root} is not in ${dir}`);
   const stem = rootName.replace(/\.ASM$/i, "");
@@ -129,17 +132,25 @@ export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.C
       case 2: text += String.fromCharCode(cpu.e); break;
       case 9: { let p = at; while (mem[p] !== 36) text += String.fromCharCode(mem[p++]); break; }
       case 12: result = 0x22; break;
-      case 15: if (files.has(name)) place.set(name, 0); else result = 255; break;
+      case 15:
+        if (files.has(name)) {
+          place.set(name, 0);
+          if (protectedFiles.has(name)) mem[at + 9] |= 0x80;
+        } else result = 255;
+        break;
       case 16: break;
       case 19: files.delete(name); break;
       case 20: {
         const file = padded(files.get(name) ?? new Uint8Array(0));
         const offset = place.get(name) ?? 0;
-        if (offset + RECORD > file.length) result = 1;
+        if (failRead({ name, offset }) || offset + RECORD > file.length) result = 1;
         else { mem.set(file.subarray(offset, offset + RECORD), dma); place.set(name, offset + RECORD); }
         break;
       }
-      case 21: put(name, (files.get(name) ?? []).length); break;
+      case 21:
+        if (failWrite({ name, offset: (files.get(name) ?? []).length })) result = 1;
+        else put(name, (files.get(name) ?? []).length);
+        break;
       case 22: files.set(name, new Uint8Array(0)); break;
       case 23: { const bytes = files.get(name); files.delete(name); files.set(fcbName(mem, at + 16), bytes); break; }
       case 25: result = 0; break;
@@ -148,11 +159,14 @@ export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.C
         const file = padded(files.get(name) ?? new Uint8Array(0));
         const offset = record(at);
         place.set(name, offset);
-        if (offset + RECORD > file.length) result = 1;
+        if (failRead({ name, offset }) || offset + RECORD > file.length) result = 1;
         else mem.set(file.subarray(offset, offset + RECORD), dma);
         break;
       }
-      case 34: put(name, record(at)); break;
+      case 34:
+        if (failWrite({ name, offset: record(at) })) result = 1;
+        else put(name, record(at));
+        break;
       case 108: if (at !== 0xffff) code = at; break;
       default: throw new Error(`BDOS call ${cpu.c}`);
     }
@@ -165,12 +179,15 @@ export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.C
   let bytes = files.get(output) ?? null;
   // CP/M keeps whole records; the debug file's header gives the image's end,
   // so the COM is cut there, as an assembler on the host writes it.
-  if (bytes && dbg && dbg.length >= RECORD) {
+  if (bytes && output.endsWith(".HEX")) {
+    const sub = bytes.indexOf(0x1a);
+    if (sub >= 0) bytes = bytes.subarray(0, sub);
+  } else if (bytes && dbg && dbg.length >= RECORD) {
     const head = dbg.subarray(dbg.length - RECORD);
     const end = (head[8] | (head[9] << 8)) || 0x10000;
     if (String.fromCharCode(...head.subarray(0, 4)) === "TDBG" && end - 0x100 <= bytes.length) bytes = bytes.subarray(0, end - 0x100);
   }
-  return { bytes, dbg, output, console: text, code, names: map, seconds, tstates };
+  return { bytes, dbg, output, console: text, code, names: map, files, seconds, tstates };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

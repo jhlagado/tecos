@@ -179,6 +179,13 @@ START:
   sbc a,a        ; A driver: FFh.
                  ; Anything else: 0.
   ld (DRVMODE),a
+  ld hl,OUTFCB+9
+  ld de,TXTHEX
+  call TYPEQ
+  ld a,b
+  sub 1
+  sbc a,a
+  ld (HEXMODE),a
 
 ; Record the root file for
 ; error messages.
@@ -267,6 +274,7 @@ TYPEQ:
 TXTASM:   DB    "ASM"
 TXTCOM:   DB    "COM"
 TXTDRV:   DB    "SVC"
+TXTHEX:   DB    "HEX"
 
 CLSINIT:
   DB '0',10,0    ; Name characters:

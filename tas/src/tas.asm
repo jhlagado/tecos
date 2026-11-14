@@ -13,8 +13,8 @@
 ; TAS NAME OUT.TYP
 ;   NAME.ASM to OUT.TYP and NAME.DBG
 ;
-; A type of SVC makes a driver. Any type
-; but COM and SVC is a flat image.
+; SVC makes a driver; HEX writes Intel
+; HEX records. Other types are flat.
 
 %INCLUDE "equs.asm"
 %INCLUDE "data.asm"
@@ -30,6 +30,7 @@
 %INCLUDE "sym.asm"
 %INCLUDE "src.asm"
 %INCLUDE "out.asm"
+%INCLUDE "hex.asm"
 %INCLUDE "drv.asm"
 %INCLUDE "debug.asm"
 %INCLUDE "err.asm"

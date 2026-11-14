@@ -590,6 +590,8 @@ FULLFIL:
 ; file's start.
 
 OUTHOOK:
+  call HXEND     ; Before DELTA or final
+                 ; record padding moves.
   ld hl,(WRECN)  ; Records written?
   ld a,h
   or l
@@ -659,6 +661,8 @@ ERREXIT:
                  ; got a name.
   call .del
   ld de,DBGFCB
+  call .del
+  ld de,HXFCB
   call .del
   ld de,$FF00    ; The code an & piece
                  ; tests. It goes first.
