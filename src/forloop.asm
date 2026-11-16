@@ -73,8 +73,11 @@ FORSTI:
   ld de,I6_TOI   ; CALL F32I16
   call I16CALL
 
+; The limit's parse resets the slot top
+; before it, so the start's slot needs
+; no reset of its own.
+
 FORSTD:
-  call XPEMPTY   ; reset the slot top
   pop hl
   call EXPECT    ; the TO token
   DB $A4
@@ -83,12 +86,13 @@ FORSTD:
 
 ; FORLIM copies the limit out of the
 ; slot at run time, so the step can
-; use slot 0 after it.
+; use slot 0 after it. The step's parse,
+; or FORPUSHE without one, resets the
+; slot top.
 
   rst $28        ; LD HL,limit slot
   ld de,FR_LIM   ; CALL FORLIM
   call FORCALL
-  call XPEMPTY   ; reset the slot top
   pop hl
   rst $20
   ld de,0        ; zero means STEP 1

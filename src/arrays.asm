@@ -37,9 +37,16 @@ TRYDIM:
   call VCELL     ; a plain scalar
   jr DIMNEXT
 
+; Another array's subscripts reset the
+; slot top as they are parsed, so only
+; the last item resets it.
+
 DIMARR:
   ld a,2         ; dimension mode
   call ARPARSE   ; emits CALL AR_DIM
+  rst $20
+  cp ','         ; another item?
+  jr z,DIMMORE
   push hl
   call XPEMPTY   ; reset the slot top
   pop hl
@@ -48,6 +55,8 @@ DIMNEXT:
   rst $20
   cp ','         ; another item?
   jp nz,NEXTSTMT
+
+DIMMORE:
   inc hl         ; past the comma
   jr TRYDIM
 
