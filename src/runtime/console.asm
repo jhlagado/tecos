@@ -71,6 +71,30 @@ PRNEW:
 
 CRLF:     DB    13,10
 
+; Put a number constant in a slot: the
+; CALL is followed by the slot's tag
+; address and the four f32 bytes. The
+; value goes in first, then the tag
+; and then evalTop, past the slot, as
+; the inline stores did. Returns past
+; the bytes. A, BC, DE and HL change.
+
+NUMLIT:
+  pop hl         ; the tag address
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  inc hl         ; the value
+  push de        ; the tag
+  inc de         ; the payload
+  ld bc,4
+  ldir           ; the value first
+  ex (sp),hl     ; HL = the tag
+  xor a
+  ld (hl),a      ; a number
+  ld (CONTEXT+8),de
+  ret            ; past the bytes
+
 ; Print the B bytes at HL, a zero byte
 ; included, through OUTBYTE. Return HL
 ; past them and B zero. C survives, A,
@@ -353,3 +377,4 @@ APPSTART:
   DW APPSTART,PRBYTES,REXIT,RFOOT,START
   DW FAIL,APPJUMP+1,COLUMN
   DW CONTEXT,SETSRC,INLPRINT,PRNEW
+  DW NUMLIT

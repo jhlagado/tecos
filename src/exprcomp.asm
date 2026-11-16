@@ -322,16 +322,14 @@ XPATOM:
   cp 2           ; not a literal
   jr z,XPANAME
 
-; A literal: store its f32 value in the
-; slot.
+; A literal: CALL NUMLIT puts its f32
+; value in the slot and publishes it.
 
   ld (XPTAIL),hl
   ld a,b
   ld (XPREST),a  ; the tail
   call XPDVAL    ; DE = the free slot
-  ld (TARGCELL),de
-  call NGENVAL   ; store the value
-  call XPPUBL    ; publish it
+  call NGENNUM   ; the value, published
   jr XPATOMOK
 
 ; A name. An integer is read through the

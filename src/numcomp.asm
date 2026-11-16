@@ -381,6 +381,25 @@ NGENHED:
   ld b,ERRINLEN
   jp EMITHB
 
+; Emit CALL NUMLIT, the slot's tag
+; address and the literal's four f32
+; bytes from NLVALUE, and record the
+; slot as a number. Main registers
+; change.
+
+NGENNUM:
+  ld a,$CD       ; CALL NUMLIT
+  ld de,RT_NUM
+  call EMITRT    ; with the console
+  ld de,(XPVALADR)
+  dec de         ; the slot's tag
+  rst $10
+  ld hl,NLVALUE  ; the f32 bytes
+  ld b,4
+  call EMITHB
+  xor a          ; a number
+  jp XPTYSET     ; in XPTYPES
+
 ; Emit the twelve bytes that store the
 ; f32 in NLVALUE at TARGCELL through
 ; HL, low word first. HL and BC

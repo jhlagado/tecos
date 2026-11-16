@@ -356,7 +356,8 @@
     "NGENLIT",
     "NGENVAL",
     "NCOPYVAL",
-    "NGENHED"
+    "NGENHED",
+    "NGENNUM"
   ],
   "src/runtime/f32/f32una.asm": [
     "F32UNA"
