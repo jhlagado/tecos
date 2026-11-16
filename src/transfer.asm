@@ -74,15 +74,21 @@ TRYGO:
 BADGO:
   jp SYNERR      ; GO without TO
 
-; Emit the transfer. The stack holds the
-; source cursor after the keyword.
+; Emit the transfer, a JP straight to
+; the target line's code. Pass 2 has
+; every line's address, and a missing
+; one is UNDEF'D STATEMENT here, so the
+; jump needs no run-time check. GOSUB
+; first pushes its frame. The stack
+; holds the source cursor after the
+; keyword.
 
 GENXFER:
   ld (GODEST),de
   ld a,(GSFLAG)
   or a           ; GOTO: no frame
   jr z,XFERJUMP
-  ld a,18
+  ld a,12
   call POSFWD    ; past both sequences
   rst $28        ; LD HL,continuation
   ld de,(NUMBER)
@@ -92,13 +98,10 @@ GENXFER:
   call EMITCT
 
 XFERJUMP:
-  ld de,(NUMBER)
-  rst $28        ; LD HL,this line
+  ld a,$C3       ; JP the target
+  rst $08
   ld de,(GODEST)
-  call LDDEW     ; LD DE,the target
-  ld a,$C3       ; JP to the transfer
-  ld de,GOTOADDR
-  call EMITGO
+  rst $10        ; its address
   pop hl         ; the source cursor
   ld a,(GSFLAG)
   or a           ; GOTO: the rest is
