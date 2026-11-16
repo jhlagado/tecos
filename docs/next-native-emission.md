@@ -1,44 +1,63 @@
-# Next native emission increment: implementation under qualification
+# Compact literal and newline emission: under qualification
 
-The qualified first increment remains unchanged. The next targets are small
-shared native print helpers, not an interpreter or compressed BASIC listing.
-The [binary scan](evidence/compact-emission/next-opportunities.json) checks the
-qualified game and compiler identities before counting the actual call sites.
-Reproduce it with `node tools/caverns-emission-opportunities.mjs` beside TEC-OS.
+The candidate keeps native machine code and unchanged BASIC semantics. Its
+seven-byte inline-print helper pops the address of an inline length byte,
+loads that count, calls PRBYTES, then jumps through HL past the printed text.
+PRBYTES already returns HL at that continuation, including for an empty string.
+Popping the inline address before the call retains the previous peak stack
+usage. A separate nine-byte helper prints the shared CR/LF pair.
 
-Caverns contains 194 eleven-byte literal-print setups, including 96 CR/LF
-newlines. A CALL plus inline length/text can replace the eleven setup/jump
-bytes with four. A seven-byte helper can use PRBYTES returning HL past its text and then JP (HL),
-saving 1,351 logical bytes. Popping the inline address before calling PRBYTES
-keeps the previous peak stack depth.
-A dedicated newline call would save another three bytes at each of 96 sites;
-a nine-byte helper would leave another 279-byte net saving. Combined estimate:
-1,630 logical bytes, for a 36,618-byte image and 36,736-byte COM. These are
-estimates to test by native assembly and execution, not achieved results.
-The console core grows by 16 bytes in every compiled program, including those
-that never print. A one-literal/one-newline program saves only one logical byte;
-a no-print program grows by 16. Each helper adds a small execution cost which
-will be measured separately from console I/O. Matching templates, fixups and
-BAZA.RTL must be rebuilt together; consumers of old print patterns must update.
+The [original scan](evidence/compact-emission/next-opportunities.json) recorded
+194 eleven-byte literal-print setups in the qualified Caverns baseline, of
+which 96 printed CR/LF. Its twelve-byte generic helper estimate was conservative.
+The implementation uses seven bytes and measures exactly the revised saving:
 
-There are only four existing sixteen-byte numeric-print setups in this game;
-that sharing opportunity is smaller than the literal/newline work. Integer
-arithmetic and array setup need separate measurements. The previously quoted 528-byte integer DATA opportunity is unmeasured here;
-it needs a reproducible inventory and must preserve READ-to-string spelling. The game prose and rules stay fixed.
+| Measurement | Baseline | Candidate |
+|---|---:|---:|
+| COM file | 38,272 | 36,736 |
+| Logical image | 38,248 | 36,618 |
+| Console core | 354 | 370 |
+| Old literal-print setups | 194 | 0 |
+| Inline literal calls | 0 | 98 |
+| Shared newline calls | 0 | 96 |
 
-The next validation must preserve empty literals, separators, 80-column wrapping,
-newlines, strings containing code-like text, diagnostics, registers, return
-continuations and exact allocation boundaries. Recalibrate only output-size
-fixture padding; keep the same free-space, cache-write and speed gates.
+Net logical saving: 1,630 bytes. Disk saving: 1,536 bytes after 128-byte record
+rounding. The BASIC source, game prose, rules and DATA representation stay fixed.
+The [native audit](evidence/print-helpers/caverns-prints.json) records identities
+and counts. Reproduce it using `tools/print-helper-audit.mjs OLD.COM
+OLD-BUILD.json NEW.COM NEW-BUILD.json OLD-CONSOLE.json`; the last argument
+supplies canonical START/print coordinates absent from the older build report.
+Unlike the original estimate's scan, it includes the final application bytes.
 
-The development scenario launcher should first be decoupled from banner size.
-The qualified TEC-OS development launcher now appends its code before a relocated runtime footer, updates
-the checked footer pointer/end, and patches a three-byte jump at the banner.
-It would preserve public game code/data/scalar addresses and the CVB2 semantic
-state while consuming extra memory only in the development executable. Its footer guards, memory checks, 480-command differential comparison and
-fresh-browser restoration passed before the compiler work. Exact records live
-in TEC-OS docs/evidence/caverns-appended-loader/. Do not
-pad the production game or shrink its descriptions to make room for the loader.
+Every compiled program carries the 16-byte core increase, even without prints.
+A program with one literal and one newline saves only one logical byte; a
+no-print program grows by 16. In native HELLO, the image shrank from 423 to
+422 bytes, the file stayed 512 bytes, measured stack minimum stayed identical,
+and execution increased by 19 cycles. Character output dominates the cost.
+The helpers preserve C, index and alternate registers; inline output leaves
+HL at the continuation and B zero. Native observers check these contracts.
 
-Implement and qualify one bounded increment at a time, publish each completed
-increment on main, and obey the owner's 30-minute remote-checkpoint policy.
+Templates, relocation tables and the matching BAZA.RTL identity were rebuilt
+with native TAS. Consumers that inspect emitted print patterns must use the
+new helper coordinates instead of assuming the old setup. The public COM
+still runs without the compiler, runtime library or BASIC source present.
+
+Qualification covers empty literals, separators, wrapping at 80 columns,
+newlines, code-like text, diagnostics, continuation/stack/register contracts,
+and exact allocation boundaries. Only size-dependent fixture padding changes;
+free-space, cache-write and speed limits remain unchanged. Full qualification
+is in progress; the candidate must not be represented as a completed release.
+
+The development checkpoint loader prerequisite is qualified separately in
+TEC-OS main: it appends its code before a relocated runtime footer and patches
+only a three-byte banner jump plus the footer pointer. Public game addresses
+stay fixed; only the development executable pays for the loader. Footer guards,
+memory checks, the 480-command comparison and fresh-browser restoration passed.
+Records are in TEC-OS `docs/evidence/caverns-appended-loader/`. No production
+padding or prose shortening was used to make space for a checkpoint loader.
+
+Further opportunities remain separate. There are only four sixteen-byte
+numeric-print setups in this game. Integer/array setup needs its own native
+measurement. The previously quoted 528-byte integer DATA opportunity is
+unmeasured here; a reproducible inventory and preservation of READ-to-string
+spelling are prerequisites before adopting it.

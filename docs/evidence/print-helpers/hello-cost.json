@@ -1,0 +1,17 @@
+{
+  "scope": "Native HELLO comparison on the pinned TEC-OS harness; includes console and OS work",
+  "baseline": {
+    "logicalImageBytes": 423,
+    "recordBytes": 512,
+    "executionCycles": 762961
+  },
+  "candidate": {
+    "logicalImageBytes": 422,
+    "recordBytes": 512,
+    "executionCycles": 762980
+  },
+  "baselineApplicationStackMinimum": 47502,
+  "candidateApplicationStackMinimum": 47502,
+  "candidatePrintHelperABIChecks": 2,
+  "executionCycleIncrease": 19
+}

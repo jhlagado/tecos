@@ -1,8 +1,12 @@
 {
-  "status": "WIP: native focused print checks pass; complete regression and retained proof regeneration pending",
+  "status": "WIP: focused print, exact-memory boundaries and 49 compatibility oracles pass; full regression pending",
   "focusedCases": 10,
   "logicalCavernsSaving": 1630,
   "fileCavernsSaving": 1536,
   "candidateCOMBytes": 36736,
-  "publicReleaseQualified": false
+  "publicReleaseQualified": false,
+  "memoryBoundaryCases": 4,
+  "compatibilityOracles": 49,
+  "helloExecutionCycleIncrease": 19,
+  "helloStackMinimumUnchanged": true
 }
