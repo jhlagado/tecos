@@ -17,7 +17,7 @@
     "src/runtime/arrays.asm": "51ac9edf92563c2d9354c006193eb6b6c2eccf01d94fab0dee3035245ea4dd65",
     "src/runtime/strings.asm": "fc347cc5dd2158b72273ebfa3b4c01bf44a559607bded70eea5b516457fe4f6c",
     "src/runtime/valtrap.asm": "1a2c702e813cdfc3d344a480db6af9237cd73952ae3118f608be805958154825",
-    "src/runtime/rtdata.asm": "5a5ffecb34213510d5059ebdcb1532c92c2fa06a4b036031839b21ed83a29b00",
+    "src/runtime/rtdata.asm": "a84daf9fe9e4b662c18bbc41cda6dbe267f6daca1b6dc2613af8df54b700f713",
     "src/runtime/input.asm": "970b6a8b0aa88df62e6a557b199bc72526bff75cc8265ffbf0739947ab254d64",
     "src/runtime/fncall.asm": "c1892b9056ae708a801d28cd4175ebd81f79b8b97d7be478b3ff879717a9e0a9",
     "src/runtime/mathfn.asm": "0f2872b1fa31402e624e4ad904d693e7932083711c3201880622aa5ad1864ed8",
@@ -2742,9 +2742,9 @@
         "console",
         "transfer"
       ],
-      "bytes": 258,
-      "canonicalBytesHex": "1100007cb5280b4e2346722b73eb606918f1ed53f9502af95022fb501104001922fd50c9ed53ff503201512afb507cb528662afd507eb720132afb505e2356eb22fb501104001922fd5018df4f2346233a0151b72814ed5bff50eb7023d578b72002575f732372e1181d79fe032834fe02203be558160019ed5bff50010400edb0e12b46230e025816001979fe0220041104001922fd50c92a6a0211bf500616c3a2022a6a0211d5500613c3a2022afb5023237e23666f11e8500611c3a2023f4f5554204f462044415441204552524f5220494e203f4f564552464c4f57204552524f5220494e203f53594e544158204552524f5220494e20000000000000000000",
-      "sha256": "eba79588feadfbde46210166487733df35ad646e79e1a99ca35a9aed77f9c800",
+      "bytes": 353,
+      "canonicalBytesHex": "1100007cb5280b4e2346722b73eb606918f1ed5358512a5851225a5111040019225c51c9ed535e513260512a5a517cb5286b2a5c517eb720132a5a515e2356eb225a5111040019225c5118df4f2346233a6051b72814ed5b5e51eb7023d578b72002575f732372e1182279fe04cac450fe032834fe02203be558160019ed5b5e51010400edb0e12b46230e025816001979fe02200411040019225c51c92a6a02111e510616c3a2022a6a021134510613c3a2022a5a5123237e23666f1147510611c3a202e5c51100004a78b7281c7efe2d20040e8023057ed630e5626b292919295f160019ebe12310ed2a5e513600237ab328203e8ecb7a2007cb23cb123d18f57323477ae67fcb383002f680772378b17718057723772377c1e1c38c503f4f5554204f462044415441204552524f5220494e203f4f564552464c4f57204552524f5220494e203f53594e544158204552524f5220494e20000000000000000000",
+      "sha256": "4eebb369b5102af8a8ed2dfa6138346c28c4d7138c0f7a6bf92f29ecf706402b",
       "fixups": [
         {
           "offset": 20,
@@ -2812,59 +2812,74 @@
           "class": "dt"
         },
         {
-          "offset": 122,
+          "offset": 110,
           "kind": 0,
           "class": "dt"
         },
         {
-          "offset": 149,
+          "offset": 127,
           "kind": 0,
           "class": "dt"
         },
         {
-          "offset": 153,
+          "offset": 154,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 158,
           "kind": 1,
           "class": "console"
-        },
-        {
-          "offset": 156,
-          "kind": 0,
-          "class": "dt"
         },
         {
           "offset": 161,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 166,
           "kind": 2,
           "class": "transfer"
         },
         {
-          "offset": 164,
+          "offset": 169,
           "kind": 1,
           "class": "console"
         },
         {
-          "offset": 167,
+          "offset": 172,
           "kind": 0,
           "class": "dt"
         },
         {
-          "offset": 172,
+          "offset": 177,
           "kind": 2,
           "class": "transfer"
         },
         {
-          "offset": 175,
-          "kind": 0,
-          "class": "dt"
-        },
-        {
-          "offset": 184,
+          "offset": 180,
           "kind": 0,
           "class": "dt"
         },
         {
           "offset": 189,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 194,
           "kind": 2,
           "class": "transfer"
+        },
+        {
+          "offset": 235,
+          "kind": 0,
+          "class": "dt"
+        },
+        {
+          "offset": 284,
+          "kind": 0,
+          "class": "dt"
         }
       ],
       "exports": {

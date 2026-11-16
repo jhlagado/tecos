@@ -569,7 +569,8 @@
     "INUSE",
     "INCALL",
     "INKEY",
-    "SKEY"
+    "SKEY",
+    "DTISINT"
   ],
   "src/runtime/input.asm": [
     "IN_START",

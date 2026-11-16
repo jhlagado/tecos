@@ -11,9 +11,13 @@
 ; its text without quotes, then for tag
 ; 2 its f32 value. Tag 1 is text that is
 ; not a number, tag 2 a number and tag 3
-; a number too large for f32. Numbers
-; are converted while compiling, so
-; READ needs no run-time number parser.
+; a number too large for f32. Tag 4 is
+; a whole number of up to four digits,
+; perhaps after a minus sign, or an
+; empty item: READ makes its value from
+; the digits, so it needs no f32. Other
+; numbers are converted while compiling,
+; so READ needs no decimal parser.
 
 ; Each target gets one run-time call
 ; that leaves the item in slot 0, then
@@ -175,8 +179,7 @@ DTISNUM:
 DTISP:
   ld a,b         ; bytes left
   or a           ; all consumed?
-  ld a,2         ; a number
-  ret z
+  jr z,DTISINT   ; a number
   ld a,(hl)      ; next byte
   cp 32          ; a trailing space
   ld a,1         ; text alone
@@ -184,6 +187,57 @@ DTISP:
   inc hl         ; skip the space
   dec b
   jr DTISP
+
+; A number is tag 4 when its text is
+; digits alone, perhaps after a minus
+; sign, and else tag 2. A minus needs a
+; digit other than 0, so -0 keeps its
+; sign in an f32.
+
+DTISINT:
+  ld hl,(DTTEXT)
+  ld a,(DTLEN)
+  ld b,a
+  or a           ; empty is 0
+  jr z,DTISI4
+  ld c,0         ; no minus
+  ld a,(hl)
+  cp '-'         ; a minus sign?
+  jr nz,DTISIL
+  ld c,a         ; one was taken
+  inc hl
+  dec b
+  jr z,DTISI2    ; a minus alone
+
+DTISIL:
+  ld a,b
+  cp 5           ; four digits at most
+  jr nc,DTISI2
+
+DTISID:
+  ld a,(hl)
+  cp '0'         ; a digit?
+  jr c,DTISI2
+  cp '9'+1
+  jr nc,DTISI2
+  sub '0'        ; nonzero clears C
+  jr z,DTISIZ
+  ld c,0         ; the minus is fine
+
+DTISIZ:
+  inc hl
+  djnz DTISID
+  ld a,c
+  or a           ; a minus on 0?
+  jr nz,DTISI2
+
+DTISI4:
+  ld a,4         ; digits alone
+  ret
+
+DTISI2:
+  ld a,2         ; with its f32
+  ret
 
 ; Parse a number from the B bytes at HL
 ; into NLVALUE with F32DEC, taking ASCII

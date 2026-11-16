@@ -12,7 +12,9 @@
 ; tag 2 its f32 value. Tag 1 is text
 ; that is not a number, tag 2 text that
 ; is one and tag 3 a number too large
-; for f32.
+; for f32. Tag 4 is a whole number's
+; digits, perhaps after a minus sign,
+; whose value READ makes from them.
 ;
 ; The compiler links each block to the
 ; one before it, and DT_INIT reverses
@@ -130,6 +132,8 @@ DTRADDR:
 
 DTRNUM:
   ld a,c         ; the tag
+  cp 4           ; digits alone?
+  jp z,DTRINT
   cp 3           ; too large?
   jr z,DTOVER
   cp 2           ; a number?
@@ -187,6 +191,92 @@ DTSYN:
   ld de,DTSYNM   ; SYNTAX
   ld b,DTSYNN
   jp GORAIS      ; never returns
+
+; Make the f32 of a tag 4 item from its
+; B bytes of text at HL: a minus sign
+; and up to four digits, or none for 0.
+; The value normalised to bit 15 of DE
+; gives the fraction and the exponent.
+
+DTRINT:
+  push hl        ; the text
+  push bc        ; length and tag
+  ld de,0        ; the value
+  ld c,d         ; the sign, so far +
+  ld a,b
+  or a           ; empty is 0
+  jr z,DTRIF
+  ld a,(hl)
+  cp '-'         ; negative?
+  jr nz,DTRID
+  ld c,$80       ; the sign bit
+  inc hl
+  dec b
+
+DTRID:
+  ld a,(hl)
+  sub '0'        ; the digit
+  push hl        ; the text
+  ld h,d
+  ld l,e         ; HL = the value
+  add hl,hl      ; times 2
+  add hl,hl      ; times 4
+  add hl,de      ; times 5
+  add hl,hl      ; times 10
+  ld e,a
+  ld d,0
+  add hl,de      ; plus the digit
+  ex de,hl       ; DE = the value
+  pop hl         ; the text
+  inc hl
+  djnz DTRID
+
+DTRIF:
+  ld hl,(DTSLOT)
+  ld (hl),0      ; the low byte
+  inc hl
+  ld a,d         ; the value
+  or e           ; zero?
+  jr z,DTRIZ
+  ld a,127+15    ; 2 to the 15
+
+DTRIN:
+  bit 7,d        ; normalised?
+  jr nz,DTRIS
+  sla e
+  rl d           ; DE times 2
+  dec a          ; exponent less one
+  jr DTRIN
+
+DTRIS:
+  ld (hl),e      ; fraction's low bits
+  inc hl
+  ld b,a         ; the exponent
+  ld a,d
+  and $7F        ; less its leading 1
+  srl b          ; its low bit out
+  jr nc,DTRIH
+  or $80         ; into bit 7
+
+DTRIH:
+  ld (hl),a      ; the next byte
+  inc hl
+  ld a,b
+  or c           ; and the sign
+  ld (hl),a      ; the top byte
+  jr DTRIX
+
+DTRIZ:
+  ld (hl),a      ; zero: A is 0
+  inc hl
+  ld (hl),a      ; the next byte
+  inc hl
+  ld (hl),a      ; the top byte
+
+DTRIX:
+  pop bc         ; length and tag
+  pop hl         ; the text
+  jp DTRSKIP
 
 DTOUTM:   DB    "?OUT OF DATA"
           DB    " ERROR IN "
