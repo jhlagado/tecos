@@ -227,17 +227,15 @@ PRBOUND:
   call ENDST     ; PRINT ends here?
   jp nz,SLICE
 
-; The newline is printed as a two-byte
-; literal, CR LF, from CRLF, which
-; needs no source line.
+; A shared helper prints CR LF. Keep
+; the source cursor across emission.
 
 NEWLINE:
   push hl        ; keep line boundary
-  ld hl,CRLF
-  ld (LITPTR),hl
-  ld a,2         ; CR LF
-  ld (LITLEN),a
-  call GENLIT
+  ld a,$CD       ; CALL RT_EOL
+  rst $08
+  ld de,RT_EOL
+  call RTWORD    ; relocated helper
   pop hl
   jr NEXTSTMT
 

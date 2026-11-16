@@ -55,5 +55,5 @@ export function decodeImage(bytes){
   if(same(bytes,p,relocated(ct.bytes,fix.CT_FIX,[rt,goDelta,ctDelta]))){control=true;ct_=ctDelta;p+=ct.bytes.length;
    assert.ok(same(bytes,p,Buffer.from([0xc3,0x03,0x01])),'control continues to the application');p+=3;}}
  return{start,consoleDelta:rt,transferDelta:go_,controlDelta:ct_,applicationEnd:appEnd,entry,footer,transfer,control,numericBase:p,
-  addresses:{print:C.RT_PRINT+rt,exit:C.RT_EXIT+rt,context:C.RT_CTX+rt,setSource:C.RT_SRC+rt,fail:C.RT_FAIL+rt,error:transfer?G.GORAIS+go_:null,controlBoot:control?T.CT_BOOT+ct_:null,controlNext:control?T.CT_NEXT+ct_:null,controlApp:control?T.CT_APP+ct_:null}};
+  addresses:{print:C.RT_PRINT+rt,printInline:C.RT_LIT+rt,printNewline:C.RT_EOL+rt,exit:C.RT_EXIT+rt,context:C.RT_CTX+rt,setSource:C.RT_SRC+rt,fail:C.RT_FAIL+rt,error:transfer?G.GORAIS+go_:null,controlBoot:control?T.CT_BOOT+ct_:null,controlNext:control?T.CT_NEXT+ct_:null,controlApp:control?T.CT_APP+ct_:null}};
 }

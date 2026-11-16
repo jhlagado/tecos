@@ -45,13 +45,11 @@ RSTIMG:   DB    $C3
           DB    $C3
           DW    EMITW
 
-; CRLF is the counted text PRINT emits
-; for its newline. Each "$" message is
-; printed by BDOS function 9. MEMLEN is
+; Each "$" message is printed by BDOS
+; function 9. MEMLEN is
 ; the TPA message without its "$", the
 ; record THOR.ERR receives.
 
-CRLF:     DB    13,10
 OKMSG:    DB    "COM written",13,10,"$"
 USEMSG:   DB    "Usage: BAZA [d:]name",13,10,"$"
 MEMMSG:   DB    "TPA too small",13,10,"$"

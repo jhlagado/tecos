@@ -43,6 +43,34 @@
   jp START
 RFOOT:    DW    0
 
+; Print inline text after a CALL:
+; length byte, then that many bytes.
+; PRBYTES leaves HL past the text, so
+; jump there after it returns. Popping
+; the inline address before the call
+; keeps the old peak stack depth. HL
+; ends at the continuation, B is zero;
+; C, IX, IY and alternates survive.
+; A, DE and flags change.
+
+INLPRINT:
+  pop hl         ; inline length
+  ld b,(hl)
+  inc hl         ; start of text
+  call PRBYTES   ; HL ends past text
+  jp (hl)        ; inline continuation
+
+; Print CR LF through the same console
+; path, including column accounting.
+; The PRBYTES register contract holds.
+
+PRNEW:
+  ld hl,CRLF
+  ld b,2         ; CR LF
+  jr PRBYTES
+
+CRLF:     DB    13,10
+
 ; Print the B bytes at HL, a zero byte
 ; included, through OUTBYTE. Return HL
 ; past them and B zero. C survives, A,
@@ -324,4 +352,4 @@ APPSTART:
   DB "BZRT"
   DW APPSTART,PRBYTES,REXIT,RFOOT,START
   DW FAIL,APPJUMP+1,COLUMN
-  DW CONTEXT,SETSRC
+  DW CONTEXT,SETSRC,INLPRINT,PRNEW

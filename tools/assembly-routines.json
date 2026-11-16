@@ -97,7 +97,9 @@
     "START",
     "FAIL",
     "BCALL",
-    "SETSRC"
+    "SETSRC",
+    "INLPRINT",
+    "PRNEW"
   ],
   "test/programs/probe.asm": [],
   "src/editor.asm": [

@@ -53,7 +53,7 @@ assert.equal(readFileSync(freshInc,'utf8'),includes['RTL.INC'],'src/generated/rt
 const library=readFileSync(libraryOut);
 
 const equ=name=>{const match=includes['RTL.INC'].match(new RegExp('^'+name+' EQU \\$([0-9A-F]+)$','m'));assert.ok(match,'library constant '+name);return parseInt(match[1],16);};
-const templates={console:equ('RTLEN'),goto:equ('GOLEN'),control:equ('CTLEN')},templateAddresses={app:equ('RT_APP'),extendedApp:equ('GOAPP'),error:equ('GORAIS'),entryPointerOffset:equ('RTENTRY'),context:equ('RT_CTX'),setSource:equ('RT_SRC'),controlBoot:equ('CT_BOOT'),controlApp:equ('CT_APP'),controlNext:equ('CT_NEXT')};
+const templates={console:equ('RTLEN'),goto:equ('GOLEN'),control:equ('CTLEN')},templateAddresses={start:equ('RTSTART'),app:equ('RT_APP'),print:equ('RT_PRINT'),extendedApp:equ('GOAPP'),error:equ('GORAIS'),entryPointerOffset:equ('RTENTRY'),context:equ('RT_CTX'),setSource:equ('RT_SRC'),printInline:equ('RT_LIT'),printNewline:equ('RT_EOL'),controlBoot:equ('CT_BOOT'),controlApp:equ('CT_APP'),controlNext:equ('CT_NEXT')};
 
 const result=h.assemble(source,'BAZA',includes),repeat=h.assemble(source,'BAZA',includes);
 assert.deepEqual(result.bytes,repeat.bytes,'two clean native compiler builds');

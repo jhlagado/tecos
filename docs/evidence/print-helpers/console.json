@@ -1,0 +1,23 @@
+{
+  "kind": "native-TAS-console-runtime-template",
+  "sourceSha256": "f26ad3d7db80bb274516fb9a5819004de8c5da486a4396556129ce80f90fc09c",
+  "templateSha256": "1e5e717031e0ce58603df264c121b95e585d939cb04168567741e4102afa54ed",
+  "templateBytes": 370,
+  "addresses": {
+    "app": 626,
+    "print": 277,
+    "exit": 349,
+    "pointer": 259,
+    "start": 368,
+    "fail": 527,
+    "entryPointer": 525,
+    "column": 616,
+    "context": 598,
+    "setSource": 574,
+    "printInline": 261,
+    "printNewline": 268
+  },
+  "nativeAssemblyCycles": 17298680,
+  "stdout": "TAS RTCON\r\r\nRTCON.COM written\r\n\r\nA>",
+  "scope": "Development packaging of native-assembled immutable bytes; delivered BAZA.COM contains the template and needs no host tool."
+}

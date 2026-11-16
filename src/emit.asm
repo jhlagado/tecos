@@ -244,29 +244,24 @@ GENCTX:
   pop af         ; token and flags
   ret
 
-; Emit the print of the literal at
-; LITPTR, LITLEN bytes long: LD HL,text,
-; LD B,length, CALL RT_PRINT and a JP
-; over the text, eleven bytes, then the
-; text. An empty literal has the eleven
-; bytes and no text. LITPTR may point
-; into LINEBUF, which writing a record
-; leaves alone. AF, BC, DE and HL
-; change.
+; Emit CALL RT_LIT, the length and the
+; literal bytes. The helper returns
+; past the inline bytes. Empty text
+; still emits the call and zero length.
+; LITPTR may point into LINEBUF, which
+; output record writes leave alone.
+; AF, BC, DE and HL change.
 
 GENLIT:
-  ld a,11
-  call POSFWD    ; the code before it
-  rst $28        ; LD HL,text
-  ld a,6         ; LD B,length
+  ld a,$CD       ; CALL RT_LIT
   rst $08
-  ld a,(LITLEN)  ; the length
-  rst $08
-  ld a,$CD       ; CALL RT_PRINT
-  rst $08
-
-  ld de,RT_PRINT
-  call RTWORD
+  ld de,RT_LIT
+  call RTWORD    ; relocated helper
+  ld a,(LITLEN)
+  rst $08        ; inline length
+  ld hl,(POS)
+  ld (STRADDR),hl
+  jr LITBYTES    ; inline text
 
 ; Emit JP past the literal, then its
 ; LITLEN bytes from LITPTR, a source
@@ -288,6 +283,8 @@ LITJP:
   call MADD      ; past the text
   ex de,hl       ; the JP's target
   rst $10
+
+LITBYTES:
   ld a,(LITLEN)
   or a           ; no text to copy?
   ret z
