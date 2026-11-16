@@ -3,15 +3,13 @@
 ; line table: pass 1 leaves a line not
 ; yet read as zero, and in pass 2 a
 ; missing line is UNDEF'D STATEMENT at
-; compile time. A GOTO emits nine
-; bytes, LD HL,line, LD DE,target and
-; JP to the transfer module's GOTO,
-; which names the line in any fault.
-; A GOSUB first emits nine more: LD HL
-; with its continuation, LD DE,line and
-; CALL to the control module's push of
-; a seven-byte frame. The continuation
-; is the code just after, 18 bytes on.
+; compile time. A GOTO emits a JP to
+; the target, three bytes. A GOSUB
+; first emits nine more: LD HL with its
+; continuation, LD DE,line and CALL to
+; the control module's push of a
+; seven-byte frame. The continuation is
+; the code just after, 12 bytes on.
 ; RETURN calls the control module's
 ; RETURN, which gives that address in
 ; HL, and jumps to it.
