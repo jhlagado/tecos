@@ -379,12 +379,30 @@ INTCGO:
 INTCSWAP:
   ex de,hl       ; the other way round
 
+; An order needs the sign bits turned,
+; so that the unsigned SBC orders signed
+; values. = and <> compare the bits as
+; they are, and need no turn.
+
 INTCEMIT:
+  ld b,$80       ; turned for an order
+  ld a,c
+  cp 2           ; =?
+  jr z,INTCEQ
+  cp 5           ; <>?
+  jr nz,INTCLOAD
+
+INTCEQ:
+  ld b,0         ; as they are
+
+INTCLOAD:
   push de        ; Y
-  ld bc,$8000    ; X into HL, turned
+  push bc        ; the turn
+  ld c,0         ; X into HL
   call INTLOAD
+  pop bc         ; the turn
   pop hl
-  ld bc,$8001    ; Y into DE, turned
+  ld c,1         ; Y into DE
   call INTLOAD
   rst $18        ; OR A: SBC HL,DE
   DB 3,$B7,$ED,$52
