@@ -11,6 +11,10 @@ assert.ok(root&&packet&&compilerPath&&out,'usage: qualify-call-demo.mjs TECOS_RO
 const h=await createHarness(root,packet),image=h.card(),v=h.volume(image);
 v.write('BAZA.COM',readFileSync(compilerPath));v.write('BAZA.RTL',readFileSync(compilerPath.replace(/\.COM$/,'.RTL')));
 v.write('BOUNCE.BAS',readFileSync(new URL('../examples/BOUNCE.BAS',import.meta.url)),{text:true});
+// The later program goes on the card before boot: a host write into the
+// image under a running TEC-OS bypasses its disk cache, and can collide
+// with blocks the cache holds, depending on the layout BOUNCE.COM leaves.
+v.write('CLAIMERR.BAS',Buffer.from('10 def call vi = rom 3: call vi, b = 1\n20 print 1 / 0\n'),{text:true});
 const m=h.boot(image,{tms:true,matrix:true});
 const vdp=()=>m.tec1g.state.display.tms9918.stateSnapshot();
 const run=c=>{const end=m.cycles+c;m.runUntil(()=>m.cycles>=end,c+1000000,'the demonstration running');};
@@ -33,7 +37,6 @@ m.typeMatrix('Q');const text=m.expect(/A>$/,{maxCycles:400000000});
 assert.match(text,/THANKS FOR PLAYING\. SCORE -?\d+ \r\n/,'Q gives the display back');
 // A program that holds the display and stops on an error: the message
 // must reach the console, so the display is given back first.
-v.write('CLAIMERR.BAS',Buffer.from('10 def call vi = rom 3: call vi, b = 1\n20 print 1 / 0\n'),{text:true});
 m.type('BAZA CLAIMERR\r');assert.match(m.expect(/A>$/,{maxCycles:600000000}),/COM written\r\n/);
 m.type('CLAIMERR\r');assert.match(m.expect(/A>$/,{maxCycles:200000000}),/\?DIVISION BY ZERO ERROR IN 20\r\n/);
 const screen=m.screen().join('\n');
