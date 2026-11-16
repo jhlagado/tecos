@@ -1,0 +1,16 @@
+{
+  "scope": "Native byte-pattern counts; helper sizes and savings are design estimates, not implemented or qualified output",
+  "gameSha256": "4c2a29c643dc13999cebcddf45f5743bfb025e060185b0327b5929468a3677b8",
+  "fileBytes": 38272,
+  "logicalBytes": 38248,
+  "legacyLiteralPrintSites": 194,
+  "legacyNewlineSites": 96,
+  "sixteenByteNumericPrintSites": 4,
+  "estimatedGenericHelperBytes": 12,
+  "estimatedNewlineHelperBytes": 9,
+  "estimatedGenericOnlyLogicalSaving": 1346,
+  "estimatedAdditionalNewlineLogicalSaving": 279,
+  "estimatedCombinedLogicalSaving": 1625,
+  "estimatedCombinedLogicalBytes": 36623,
+  "estimatedCombinedComBytes": 36736
+}
