@@ -38,23 +38,24 @@ TRYDIM:
   jr DIMNEXT
 
 ; Another array's subscripts reset the
-; slot top as they are parsed, so only
-; the last item resets it.
+; slot top as they are parsed, so an
+; array before a comma needs no reset.
+; The statement's last item resets it,
+; so the top is back at the arena's
+; base when the next statement starts.
 
 DIMARR:
   ld a,2         ; dimension mode
   call ARPARSE   ; emits CALL AR_DIM
+
+DIMNEXT:
   rst $20
   cp ','         ; another item?
   jr z,DIMMORE
   push hl
   call XPEMPTY   ; reset the slot top
   pop hl
-
-DIMNEXT:
-  rst $20
-  cp ','         ; another item?
-  jp nz,NEXTSTMT
+  jp NEXTSTMT
 
 DIMMORE:
   inc hl         ; past the comma

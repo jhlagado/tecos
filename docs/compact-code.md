@@ -27,7 +27,10 @@ smaller.
    as they are, so the four bytes that turn each operand are left out.
 3. **Slot-top resets.** Every expression parse resets the slot top as it
    starts. `FOR` reset it again after the start and after the limit, and
-   `DIM` between subscripts, each straight before such a parse.
+   `DIM` after each array before a comma, each straight before such a
+   parse. `DIM` still resets once at the end of the statement, so the next
+   statement starts with the arena empty; a `DIM` of plain variables
+   alone gains that 6-byte reset.
 4. **Numeric literals.** A literal took 22 bytes: two stores of its value,
    the tag and the new slot top. The console core's `NUMLIT` takes the
    tag address and the four f32 bytes inline after the `CALL`, 9 bytes in
@@ -64,3 +67,6 @@ smaller.
 - Caverns with `RANDOMIZE` given a fixed seed, five seeds, plays the same
   163 commands to the same transcript under both compilers.
 - The arena-free fixture's padding counts `GOSUB` as 29 bytes, not 35.
+- Qualification cases for these forms, with outputs from the compiler
+  before this round: `data-whole-forms`, `control-direct-jumps`,
+  `control-int-equality`, `math-literal-contexts` and `array-dim-mixed`.
