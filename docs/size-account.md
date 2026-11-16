@@ -3,15 +3,15 @@
 ## Current: 13,184 file bytes
 
 `BAZA.COM` is 13,184 file bytes. It is self-extracting: a 43-byte loader,
-the compiler image packed into 13,043 bytes, and an 82-byte decoder, all
+the compiler image packed into 13,040 bytes, and an 82-byte decoder, all
 from `src/unpack.asm` and assembled by native TAS. The loader moves the
 packed bytes and the decoder up to their working place, and the decoder
 rebuilds the image at 0100h and enters it at `START`. The image is the
-compiler as it was built before packing: 17,280 file bytes, 17,157 of
+compiler as it was built before packing: 17,280 file bytes, 17,153 of
 code and initialised data. `tools/pack-com.mjs` chooses the packed
 stream, and `tools/build-native.mjs` boots the packed file under TEC-OS
 and requires the exact image at `START`, with 0100h entered once.
-The runtime library `BAZA.RTL` is 12,800 bytes. The 142-byte build
+The runtime library `BAZA.RTL` is 12,928 bytes. The 142-byte build
 receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped file
 does not hold it. The zero-filled workspace starts at `BSSBASE`, 4700h:
 1,991 bytes of numeric work, the operator and type stacks, FCBs, buffers

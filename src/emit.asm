@@ -221,29 +221,27 @@ DWORD:
   pop hl         ; caller state
   ret
 
-; Emit the nine bytes that record the
-; BASIC line and statement for a run
-; time error: LD DE,NUMBER, LD BC,STMTID
-; and CALL RT_SRC, which returns before
-; the statement runs. STMTID then counts
-; on. AF, BC and HL survive for the
-; token dispatch. DE changes.
+; Emit CALL RT_SRC followed by the
+; line and statement words: seven
+; bytes. The helper consumes the words
+; before returning to the statement.
+; STMTID then counts on. AF, BC and HL
+; survive token dispatch; DE changes.
 
 GENCTX:
-  push af        ; keep token and flags
+  push af        ; token and flags
   push hl        ; source body cursor
-  ld de,(NUMBER)
-  call LDDEW     ; LD DE,BASIC line
-  ld a,1         ; LD BC,statement ID
-  ld de,(STMTID)
-  rst $30
-  inc de         ; the next statement
-  ld (STMTID),de
-  ld a,$CD       ; CALL source recorder
+  ld a,$CD       ; shared source reader
   ld de,RT_SRC
   call EMITRT
-  pop hl         ; resume token dispatch
-  pop af         ; original token flags
+  ld de,(NUMBER)
+  rst $10        ; inline BASIC line
+  ld de,(STMTID)
+  rst $10        ; inline statement ID
+  inc de         ; next statement
+  ld (STMTID),de
+  pop hl         ; source body cursor
+  pop af         ; token and flags
   ret
 
 ; Emit the print of the literal at

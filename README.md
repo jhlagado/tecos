@@ -42,7 +42,7 @@ was loaded from:
 | File | Holds |
 | --- | --- |
 | `BAZA.COM` | The compiler, 13,184 bytes, self-extracting |
-| `BAZA.RTL` | The runtime library the compiler copies into programs, 12,800 bytes |
+| `BAZA.RTL` | The runtime library the compiler copies into programs, 12,928 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.
@@ -101,7 +101,10 @@ particular machines.
 A compiled program starts with a jump to the runtime's startup code. The
 application follows at `0103h`, and only the runtime modules it uses come
 after it: the console core always, the transfer, control and numeric modules
-when the program needs them. A `PRINT`-only program is 418 logical bytes in a 512-byte file.
+when the program needs them. `examples/HELLO.BAS` is 423 logical bytes in a 512-byte file.
+
+[Compact native emission](docs/compact-emission.md) records the source-location
+encoding change and paired Caverns size, behaviour and collection measurements.
 
 ## Building and testing
 

@@ -6,10 +6,15 @@ restart at zero for each canonical line and advance once per nonempty statement,
 not once per PRINT item or literal/newline helper call. REM emits no effects or
 stamp. These are internal compiler coordinates, not new language syntax.
 
-The generated sequence is nine bytes: LD DE,line; LD BC,statement; CALL SETSRC.
-The helper is nine bytes and writes only runtime context bytes0..3. All registers
-and flags survive; there is no allocation, OS call or dynamic stack reservation.
-The CALL return word is transient CPU-stack use. Statements that transfer control
+The current generated sequence is seven bytes: CALL SETSRC followed by a
+16-bit BASIC line and a 16-bit statement identifier. The helper reads those
+inline words and advances the return address past them. It is nineteen bytes,
+ten more than its former implementation, while saving two bytes at every site.
+DE and BC receive the line and statement just as the former caller-side loads
+did; HL, AF, flags, index and alternate registers survive. It writes runtime
+context bytes0..3 and borrows the existing CALL return word on the CPU stack;
+there is no allocation, OS call or additional stack reservation.
+Statements that transfer control
 or terminate record their own source before the effect. Line-table addresses bind
 before this prefix, so a GOTO enters the target's context update. Literal and raw
 REM/DATA bytes cannot create spurious statement identities.
@@ -19,7 +24,7 @@ source and template digests bind both addresses, and the optional transfer templ
 is regenerated against the changed console core. Generated programs remain
 standalone; no host or compiler state is consulted at execution.
 
-The console core grows336to345bytes. HELLO's PRINT and END add18statement bytes,
+Historical first source-context integration: the console core grew336to345bytes. HELLO's PRINT and END add18statement bytes,
 so its logical image grows391to418bytes and its file remains512bytes. At that integration milestone the compiler
 was6021logical/6144file bytes:3131instructions,528stored templates,808constants,
 786workspace and768reserved stack. Those are this limited slice's measurements,

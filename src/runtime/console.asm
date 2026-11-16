@@ -288,13 +288,26 @@ BCALL:
   pop ix
   ret
 
-; Record where the program is: line DE
-; and statement BC, numbered from zero
-; within the line, for error messages.
-; Each statement calls this first.
-; Every register and flag survives.
+; Read inline line/statement words
+; after CALL, then return past them.
+; DE and BC receive those words, just
+; as the former caller loads did. HL,
+; AF, flags and other registers survive.
+; Only context bytes 0..3 are written.
+; No extra stack space is required:
+; EX (SP),HL borrows the return word.
 
 SETSRC:
+  ex (sp),hl     ; inline data cursor
+  ld e,(hl)
+  inc hl         ; line high byte
+  ld d,(hl)
+  inc hl         ; statement low byte
+  ld c,(hl)
+  inc hl         ; statement high byte
+  ld b,(hl)
+  inc hl         ; next instruction
+  ex (sp),hl     ; HL back, skip data
   ld (CONTEXT),de
   ld (CONTEXT+2),bc
   ret

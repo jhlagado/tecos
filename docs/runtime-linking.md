@@ -96,3 +96,18 @@ with this compiler produced the identical 39,680-byte executable (SHA-256
 The remarks themselves are therefore not a reason to omit essential credits
 from a distributed BASIC source. Longer commentary can remain in accompanying
 documentation so the source stays comfortable to edit on the target machine.
+
+## Compact source-location emission, 16 November 2026
+
+The current recorder uses a seven-byte CALL/inline-word prefix rather than
+nine caller-side instruction bytes. It adds ten bytes to the selected console
+module and removes two bytes at every statement. The qualified source used for
+the current investigation has 669 sites: the Caverns logical image decreases
+by 1,328 bytes and its COM file by 1,408 bytes, to 38,272. The BASIC source and
+game rules are unchanged. These numbers belong to the current rewritten game,
+not the earlier 38,272-byte historical trial above.
+
+The complete RTL file crosses a CP/M record boundary and becomes 12,928 bytes;
+the generated game only pays the ten-byte helper increase, not that record
+padding or the whole library. See [compact emission](compact-emission.md) for
+behaviour, memory, speed and collection evidence.
