@@ -141,10 +141,6 @@
   ],
   "runtimeSources": [
     {
-      "path": "AGENTS.md",
-      "sha": "9cedeb0ca172853073737e75aa607767b31ef175"
-    },
-    {
       "path": "LICENSE",
       "sha": "b5b1cd5cd55081923f42aafc98d7bd925075f6b7"
     },

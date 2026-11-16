@@ -67,7 +67,7 @@ console.log("packet artifacts verified: "+Object.keys(m).length);')
 git -C "$WORK/tec-os" archive HEAD | tar -x -C "$WORK/tecos-root"
 cp -R "$WORK/packet/output/artifacts/build" "$WORK/packet/output/artifacts/dist" "$WORK/tecos-root/"
 
-git -C "$WORK/debug80-runtime" archive HEAD src package.json LICENSE AGENTS.md |
+git -C "$WORK/debug80-runtime" archive HEAD src package.json LICENSE |
   tar -x -C "$WORK/runtime-src"
 node "$BAZA/tools/prepare-debug80-study.mjs" "$WORK/runtime-src" "$WORK/runtime-src/dist" >/dev/null
 mkdir -p "$WORK/tecos-root/node_modules/@jhlagado"
