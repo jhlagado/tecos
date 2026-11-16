@@ -15,7 +15,7 @@
     "source.asm": "b2523257f1f31c9633cdd9194f1d2ba2569abdb48130e39ff9c8f8131b85f273",
     "scan.asm": "4dfac858b93468447b249fb84c69a190ba706c36634023e42e68952f4b416060",
     "space.asm": "7810c7839564cc7abe7aa2a51d74a4dfa8875bd1cded66da2f56513ce9e3c2ad",
-    "emit.asm": "ecba62e3253741c3d3db9716db8d1860236e783406dd0bbf52ea965248babeb7",
+    "emit.asm": "7da4d77dde41a88842e3446d613ae929ee89647dada85ab9b5188ecd89ecafe4",
     "files.asm": "6b6aeb33429f3454074e4dbe3d15dcd4021960ab499fa245d768e461e4ee70d2",
     "libio.asm": "a6e1bb0df32514b366cc4892dbaa524ec3e1d46720f9a1ce452a0644d75ff2b1",
     "errors.asm": "f58f4740c9dcfd8d92ac2b1e126acfadf92c3c6b20b186f59b7219a6dcfda91e",
@@ -166,8 +166,8 @@
     "controlApp": 1481,
     "controlNext": 1424
   },
-  "cycles": 575171501,
-  "repeatCycles": 575171501,
+  "cycles": 575165130,
+  "repeatCycles": 575165130,
   "reproducibleCompilerBuilds": true,
   "stdout": "TAS BAZA\r\r\nBAZA.COM written\r\n\r\nA>",
   "pins": {

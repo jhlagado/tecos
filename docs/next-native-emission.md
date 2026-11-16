@@ -1,6 +1,6 @@
-# Compact literal and newline emission: under qualification
+# Compact literal and newline native emission
 
-The candidate keeps native machine code and unchanged BASIC semantics. Its
+The qualified increment keeps native machine code and unchanged BASIC semantics. Its
 seven-byte inline-print helper pops the address of an inline length byte,
 loads that count, calls PRBYTES, then jumps through HL past the printed text.
 PRBYTES already returns HL at that continuation, including for an empty string.
@@ -45,8 +45,13 @@ still runs without the compiler, runtime library or BASIC source present.
 Qualification covers empty literals, separators, wrapping at 80 columns,
 newlines, code-like text, diagnostics, continuation/stack/register contracts,
 and exact allocation boundaries. Only size-dependent fixture padding changes;
-free-space, cache-write and speed limits remain unchanged. Full qualification
-is in progress; the candidate must not be represented as a completed release.
+free-space, cache-write and speed limits remain unchanged. Native qualification
+passed 714 cases, including 552 successful native compilations, plus all 49
+independent control/arithmetic expectations. Retained proof artifacts and host
+checks passed. A comment-only follow-up rebuilt the identical compiler.
+See the [qualification record](evidence/print-helpers/qualification.json) and
+[full native report](evidence/print-helpers/native-all.json.gz). Physical board
+testing and public release are separate from this compiler qualification.
 
 The development checkpoint loader prerequisite is qualified separately in
 TEC-OS main: it appends its code before a relocated runtime footer and patches

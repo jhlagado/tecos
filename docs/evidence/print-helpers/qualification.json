@@ -1,5 +1,5 @@
 {
-  "status": "WIP: focused print, exact-memory boundaries and 49 compatibility oracles pass; full regression pending",
+  "status": "Qualified native compiler increment",
   "focusedCases": 10,
   "logicalCavernsSaving": 1630,
   "fileCavernsSaving": 1536,
@@ -8,5 +8,13 @@
   "memoryBoundaryCases": 4,
   "compatibilityOracles": 49,
   "helloExecutionCycleIncrease": 19,
-  "helloStackMinimumUnchanged": true
+  "helloStackMinimumUnchanged": true,
+  "nativeCases": 714,
+  "successfulNativeCompilations": 552,
+  "hostTestsPassed": true,
+  "commentOnlyRebuildMatchesQualifiedCompiler": true,
+  "compilerSha256": "c9625842dceee5f68361cbb14c43c2aecbe65defd49536880d1613159a29d123",
+  "librarySha256": "64510ae26d654bcc4329f302b184ff507ee164bee905aa17d35eb3cac018ce9e",
+  "basicSourceUnchanged": true,
+  "physicalHardwareTested": false
 }
