@@ -264,9 +264,9 @@ GENLIT:
   jr LITBYTES    ; inline text
 
 ; Emit JP past the literal, then its
-; LITLEN bytes from LITPTR, a source
-; line or the static CR LF pair, and
-; leave the bytes' address in STRADDR.
+; LITLEN bytes from LITPTR, in the
+; source line, and leave the bytes'
+; address in STRADDR.
 ; CAPACITY if they pass the top of
 ; memory. AF, B, DE and HL change.
 
