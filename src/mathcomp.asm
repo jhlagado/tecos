@@ -50,7 +50,7 @@ MFUSE:
 RNDUSE:
   call SETGO
   ld (MODRND),a  ; the RNG module
-  ld a,1+8+64
+  ld a,1+8       ; arithmetic, floor
   jp XPSELECT
 
 ; Emit LD A,XPHSEL and CALL the selected

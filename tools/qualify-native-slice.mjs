@@ -764,7 +764,7 @@ run({id:'numeric-unary-string-mismatch',source:'10 PRINT --"X"\n',compileError:'
 
 let independentNumericFixtureSha256;if(group==='numeric-review'||group==='all'){const raw=readFileSync(new URL('../test/numeric-integration-review.json',import.meta.url));independentNumericFixtureSha256=sha(raw);for(const c of JSON.parse(raw).rows)run(c);}
 // Link selection must reflect the entire source, including later INPUTs.
-run({id:'link-rnd-only',source:'10 A=RND(-7):B=RND(1):PRINT "OK"\n',expected:'OK\r\n',mustLink:['rnd'],mustOmit:['mf','dec','in','ins']});
+run({id:'link-rnd-only',source:'10 A=RND(-7):B=RND(1):PRINT "OK"\n',expected:'OK\r\n',mustLink:['rnd'],mustOmit:['mf','dec','in','ins','i16']});
 run({id:'link-rnd-with-transcendental',source:'10 A=RND(-7):B=SIN(0):PRINT "OK"\n',expected:'OK\r\n',mustLink:['rnd','mf'],mustOmit:['dec']});
 run({id:'link-string-input',source:'10 INPUT A$:PRINT A$\n',input:'HELLO\r',expected:'? HELLO\r\nHELLO\r\n',mustLink:['ins'],mustOmit:['in','dec','mf','rnd']});
 run({id:'link-later-numeric-input',source:'10 INPUT A$:INPUT B:PRINT A$;B\n',input:'HELLO\r7\r',expected:'? HELLO\r\n? 7\r\nHELLO 7 \r\n',mustLink:['in','dec'],mustOmit:['ins','mf','rnd']});
