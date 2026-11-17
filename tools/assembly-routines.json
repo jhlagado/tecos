@@ -137,8 +137,12 @@
     "TAILCOL",
     "GOSKIP"
   ],
+  "src/runtime/intpub.asm": [
+    "I16PUB"
+  ],
   "src/runtime/control.asm": [
     "CTINIT",
+    "GSUBCTX",
     "GSUBPUSH",
     "RRETURN",
     "CSPAN",

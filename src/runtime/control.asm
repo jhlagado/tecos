@@ -62,6 +62,23 @@ CTIBAD:
   scf            ; refused
   ret
 
+; GOSUB as compiled: CALL GSUBCTX, then
+; JP the target. The continuation is
+; the code after the JP, and the line
+; is the context's, which the GOSUB's
+; source record has just set. Push the
+; frame as GSUBPUSH does, with DE the
+; context's line word, then return to
+; the JP.
+
+GSUBCTX:
+  pop hl         ; HL = the JP
+  push hl        ; the return
+  inc hl
+  inc hl
+  inc hl         ; past the JP
+  ld de,(RT_CTX)
+
 ; GOSUB: push a frame for continuation
 ; HL and BASIC line DE. The whole frame
 ; is checked for room before any byte

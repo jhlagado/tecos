@@ -1035,18 +1035,20 @@ XPTOPCD:
   ld de,RT_CTX+8
   jp EMITRT      ; with the console
 
-; An integer variable: CALL I16F32 with
-; HL at its cell and DE at the slot,
-; then publish the f32 value.
+; An integer variable: CALL I16PUB, its
+; cell and the slot, 7 bytes, which
+; converts and publishes the value.
 
 XPAINT:
-  ld de,(SRCCELL)
-  rst $28        ; LD HL,cell
-  ld de,(XPVALADR)
-  call LDDEW     ; LD DE,slot
-  ld de,I6_TOF   ; I16F32
+  ld de,I6_PUB   ; CALL I16PUB
   call I16CALL
-  jp XPAPUB
+  ld de,(SRCCELL)
+  rst $10        ; the cell
+  ld de,(XPVALADR)
+  rst $10        ; the slot
+  xor a          ; a number
+  call XPTYSET   ; in XPTYPES
+  jp XPATOMOK
 
 ; LET into an integer, from EXPRLET with
 ; the value in the slot at SRCCELL, the

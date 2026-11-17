@@ -5,11 +5,11 @@
 ; missing line is UNDEF'D STATEMENT at
 ; compile time. A GOTO emits a JP to
 ; the target, three bytes. A GOSUB
-; first emits nine more: LD HL with its
-; continuation, LD DE,line and CALL to
-; the control module's push of a
-; seven-byte frame. The continuation is
-; the code just after, 12 bytes on.
+; first emits a CALL to the control
+; module's push of a seven-byte frame,
+; three more, which takes the line from
+; the context and the continuation, the
+; code after the JP, from its return.
 ; RETURN calls the control module's
 ; RETURN, which gives that address in
 ; HL, and jumps to it.
@@ -92,11 +92,6 @@ GENXFER:
   ld a,(GSFLAG)
   or a           ; GOTO: no frame
   jr z,XFERJUMP
-  ld a,12
-  call POSFWD    ; past both sequences
-  rst $28        ; LD HL,continuation
-  ld de,(NUMBER)
-  call LDDEW     ; LD DE,this line
   ld a,$CD       ; CALL the frame push
   ld de,CT_PUSH
   call EMITCT

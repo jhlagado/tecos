@@ -331,11 +331,12 @@ ONGSUB:
   ld de,(NUMBER)
   call LDDEW     ; LD DE,this line
 
-; CALL CT_PUSH pushes the GOSUB frame,
+; CALL CT_PSR, the push that takes the
+; return point and line in HL and DE,
 ; then JP to the line's code.
 
   ld a,$CD       ; CALL
-  ld de,CT_PUSH
+  ld de,CT_PSR
   call EMITCT
   pop de         ; the line's code
   ld a,$C3       ; JP line

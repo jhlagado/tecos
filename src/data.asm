@@ -151,7 +151,7 @@ MODTAB:
   DW MODMATH     ; 16-bit conversions,
   DB 96          ; for logic as well
   DW NOUTI16,RL_I6
-  DB 3,8,6,1     ; itself, floor, hook
+  DB 4,8,6,1,12  ; and the console
   DW MODMATH     ; logic
   DB 32
   DW NOUTLOG,RL_LG

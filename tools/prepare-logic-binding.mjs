@@ -33,7 +33,7 @@ function assemble(name,text,base,imports){
 function moved(a,b){assert.equal(a.length,b.length);const w=[];for(let i=0;i<a.length;i++){if(a[i]===b[i])continue;assert.ok(i>0&&b[i]===((a[i]+1)&255)&&a[i-1]===b[i-1],'whole words only at '+i);w.push(i-1);}return w;}
 function exportsOf(text,base,imports,name){
  // Offsets of each public entry, from the assembler's own symbol values.
- const labels=[...text.matchAll(/^([A-Z][A-Z0-9_]*):/gm)].map(m=>m[1]).filter(l=>/^(F32CMP|F32LOG|F32I16|F32ADR|I16F32|I16MUL|I16DIV|I16IDV|I16MOD|F32IDM|F32HEX|FORLIM|FORCONST|FORPUSH|FORPUSHI|FORNEXT|AR_DIM|AR_GET|AR_ADR|AR_ONE|AR_SUB|ST_INIT|ST_CAT|ST_CMP|ST_LEN|ST_ASC|ST_CHR|ST_STG|ST_KEY|ST_SUB|ST_MAKE|F32DEC|DT_INIT|DT_REST|DT_READ|ST_BYTE|IN_START|IN_ITEM|IN_END|IN_GET|FN_CALL|MF_FN|MF_POW|RN_FN)$/.test(l));
+ const labels=[...text.matchAll(/^([A-Z][A-Z0-9_]*):/gm)].map(m=>m[1]).filter(l=>/^(F32CMP|F32LOG|F32I16|F32ADR|I16F32|I16PUB|I16MUL|I16DIV|I16IDV|I16MOD|F32IDM|F32HEX|FORLIM|FORCONST|FORPUSH|FORPUSHI|FORNEXT|AR_DIM|AR_GET|AR_ADR|AR_ONE|AR_SUB|ST_INIT|ST_CAT|ST_CMP|ST_LEN|ST_ASC|ST_CHR|ST_STG|ST_KEY|ST_SUB|ST_MAKE|F32DEC|DT_INIT|DT_REST|DT_READ|ST_BYTE|IN_START|IN_ITEM|IN_END|IN_GET|FN_CALL|MF_FN|MF_POW|RN_FN)$/.test(l));
  const inc=Object.entries(imports).map(([n,v])=>`${n} EQU ${hex(v)}`).join('\n')+'\n';
  const wrapper=`%include "IMPORTS.INC"\n  ORG $0100\n  DS ${hex(base)}-$0100\n%include "MODULE.ASM"\n  DB "BZEX"\n`+labels.map(l=>`  DW ${l}`).join('\n')+'\n';
  const a=h.assemble(wrapper,'LX'+name.toUpperCase(),{'IMPORTS.INC':inc,'MODULE.ASM':text}),at=Buffer.from(a.bytes).indexOf('BZEX');
@@ -54,12 +54,13 @@ function group(name,text,classes){
 }
 const qty={name:'quantity',symbols:{TRAP_IQ:canon.quantity}};
 const cmp=group('cmp',f32('f32cmp.asm'),[{name:'cmp'},{name:'loader',symbols:{F32LOAD:canon.loader+arith.groups.find(g=>g.name==='loader').exports.F32LOAD}},qty]);
-const i16=group('i16',i16text,[{name:'i16'},{name:'floor',symbols:{FLCALC:canon.floor+floorExports.FLCALC,FLSTORE:canon.floor+floorExports.FLSTORE}},qty]);
-const log=group('log',f32('f32log.asm'),[{name:'log'},{name:'i16',symbols:{F32I16:canon.i16+i16.exports.F32I16,I16F32:canon.i16+i16.exports.I16F32}},{name:'work',symbols:{LOGWORK:canon.work}},qty]);
-// FOR/NEXT imports the templates at their own origins, so its console,
-// transfer and control deltas are the template module deltas.
+// FOR/NEXT, the conversions and others import the templates at their
+// own origins, so their console, transfer and control deltas are the
+// template module deltas.
 const tpl=f=>Object.fromEntries([...readFileSync(new URL('../src/generated/'+f,import.meta.url),'utf8').matchAll(/^(\w+) EQU \$([0-9A-F]+)$/gm)].map(m=>[m[1],parseInt(m[2],16)]));
 const con=tpl('runtime.inc'),go=tpl('goto.inc'),ct=tpl('control.inc');
+const i16=group('i16',i16text+readFileSync(new URL('../src/runtime/intpub.asm',import.meta.url),'utf8'),[{name:'i16'},{name:'floor',symbols:{FLCALC:canon.floor+floorExports.FLCALC,FLSTORE:canon.floor+floorExports.FLSTORE}},qty,{name:'console',symbols:{RT_CTX:con.RT_CTX}}]);
+const log=group('log',f32('f32log.asm'),[{name:'log'},{name:'i16',symbols:{F32I16:canon.i16+i16.exports.F32I16,I16F32:canon.i16+i16.exports.I16F32}},{name:'work',symbols:{LOGWORK:canon.work}},qty]);
 canon.binary=arith.canonicalBindings.binary;
 const forText=readFileSync(new URL('../src/runtime/fornext.asm',import.meta.url),'utf8');
 const fornext=group('for',forText,[{name:'for'},{name:'console',symbols:{RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}},{name:'control',symbols:{CT_NEXT:ct.CT_NEXT}},{name:'binary',symbols:{F32BIN:canon.binary+arith.groups.find(g=>g.name==='binary').exports.F32BIN}},{name:'cmp',symbols:{F32CMP:canon.cmp+cmp.exports.F32CMP}},{name:'i16',symbols:{F32I16:canon.i16+i16.exports.F32I16,I16F32:canon.i16+i16.exports.I16F32}}]);

@@ -185,11 +185,25 @@ makes most are:
 | `GOSUB`'s push | 35 | 15 with its record and jump |
 | one subscript of an array | 34 | about 14 |
 
-Two of these could shrink further. An integer variable read as a value
-could be one call with the variable and the slot inline, 8 bytes
-instead of 15, about 340 bytes in Caverns. `GOSUB`'s push could take its
-line from the context, which the record before it has just set, and its
-return address from its own return, 9 bytes instead of 15, about 210
-bytes. Packing the text would save more, perhaps a quarter of its 8,000
-bytes, at the cost of unpacking it each time it is printed or read.
+The fourth round below shrinks the integer read and `GOSUB`. Packing the
+text would save more, perhaps a quarter of its 8,000 bytes, at the cost
+of unpacking it each time it is printed or read.
+
+# Fourth round: integer reads and GOSUB
+
+- **An integer variable read as a value** was `LD HL,cell`, `LD DE,slot`,
+  `CALL I16F32` and the publish, 14 bytes. It is now `CALL I16PUB`, the
+  cell and the slot, 7 bytes. `I16PUB`, in the conversion module, which
+  now imports the console's context, converts and publishes, leaving A
+  zero and Z. The module grows by 29 bytes.
+- **`GOSUB`** was `LD HL,continuation`, `LD DE,line`, `CALL` the push
+  and the `JP`, 12 bytes. It is now `CALL GSUBCTX` and the `JP`, 6.
+  `GSUBCTX` takes the continuation from its own return, past the `JP`,
+  and the line from the context: every statement but `REM` has its
+  source record, so the context holds the `GOSUB`'s line, the constant
+  the old code loaded. `ON n GOSUB`, whose continuation follows its
+  table, keeps the push that takes both in registers. The control
+  module grows by 9 bytes.
+
+Caverns is 28,544 file bytes, 28,431 logical, after 29,056 and 28,946.
 
