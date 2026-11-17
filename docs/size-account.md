@@ -3,11 +3,11 @@
 ## Current: 13,312 file bytes
 
 `BAZA.COM` is 13,312 file bytes. It is self-extracting: a 43-byte loader,
-the compiler image packed into 13,103 bytes, and an 82-byte decoder, all
+the compiler image packed into 13,126 bytes, and an 82-byte decoder, all
 from `src/unpack.asm` and assembled by native TAS. The loader moves the
 packed bytes and the decoder up to their working place, and the decoder
 rebuilds the image at 0100h and enters it at `START`. The image is the
-compiler as it was built before packing: 17,280 file bytes, 17,218 of
+compiler as it was built before packing: 17,280 file bytes, 17,230 of
 code and initialised data. `tools/pack-com.mjs` chooses the packed
 stream, and `tools/build-native.mjs` boots the packed file under TEC-OS
 and requires the exact image at `START`, with 0100h entered once.
@@ -23,8 +23,8 @@ image the loader warm boots before anything is unpacked, so no `NOMEM`
 message or `THOR.ERR` is written. The TEC-OS TPA is more than twice that
 size, so the case does not arise there.
 
-[compact-code.md](compact-code.md) records the latest round on the
-code the compiler emits: Caverns 3,359 logical bytes smaller.
+[compact-code.md](compact-code.md) records the two latest rounds on
+the code the compiler emits: Caverns 6,751 logical bytes smaller.
 
 Unpacking takes about 0.8 seconds at 4 MHz, once per compile, and the
 smaller file loads about 0.6 seconds sooner, so a compile takes about a

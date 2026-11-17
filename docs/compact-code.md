@@ -70,3 +70,42 @@ smaller.
 - Qualification cases for these forms, with outputs from the compiler
   before this round: `data-whole-forms`, `control-direct-jumps`,
   `control-int-equality`, `math-literal-contexts` and `array-dim-mixed`.
+
+# Second round: restart vectors
+
+RST 1 to 5 (0008h to 0028h) are free to any COM file that saves the three
+bytes of each vector it takes and puts them back on every exit (Origo
+KD-434). RST 6 is kept for the debugger's breakpoints and RST 7 is the
+interrupt vector. A compiled program now claims RST 1 to 5 for its most
+repeated calls:
+
+| Vector | Call | Before | Now |
+| --- | --- | ---: | ---: |
+| RST 1 | source record, a line's first statement: line word | 7 | 3 |
+| RST 2 | source record, a later statement: line word, statement byte | 7 | 4 |
+| RST 3 | inline print: length and text | 3 | 1 |
+| RST 4 | newline | 3 | 1 |
+| RST 5 | free every evaluation slot | 6 | 1 |
+
+`START` swaps the five vectors in just before it enters the program, so
+its own checks of the image touch nothing. `REXIT` and `FAIL`, which every
+end of a program reaches, swap them back before the warm boot. RST 5 sets
+evalTop to the arena's base, which the compiler writes into the console's
+copy as it writes the footer pointer and the entry word. `NUMLIT` stays a
+`CALL`. The RND module no longer selects the 16-bit conversions, which it
+never calls.
+
+Caverns is 29,952 file bytes, 29,867 logical, after 33,280 and 33,259. The
+console core is 461 bytes, 71 more, which every program carries: HELLO is
+504 logical bytes, still a 512-byte file. A program that crosses a
+128-byte record boundary loads one record more, about 230,000 cycles in
+the emulator; Caverns, 26 records shorter, loads faster. Run speed is
+within 1.2% of the round before on b1 to b9, and BOUNCE runs at the same
+48.5 passes a second.
+
+The qualifier requires a compiled program that passes `START` to write
+exactly the fifteen vector bytes, each once to claim it and once to give
+it back unchanged, and never RST 6. The strict run passed: 720 native
+cases, 558 compiled and run, the corpus's 49 oracles, the call
+demonstration and two identical builds. The 381 corpus and sample
+programs print as before, but for the five that print layout or timing.

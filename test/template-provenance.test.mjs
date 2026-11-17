@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {verifyTemplates,verifyControlTemplate} from '../tools/template-provenance.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),core=read('src/generated/runtime.inc'),go=read('src/generated/goto.inc'),consoleSource=read('src/runtime/console.asm'),gotoSource=read('src/runtime/goto.asm');
-const verified=verifyTemplates(core,go,consoleSource,gotoSource);assert.equal(verified.consoleBytes,464);assert.ok(verified.gotoBytes>0);
+const verified=verifyTemplates(core,go,consoleSource,gotoSource);assert.equal(verified.consoleBytes,461);assert.ok(verified.gotoBytes>0);
 assert.throws(()=>verifyTemplates(core,go,consoleSource+'\n; unbuilt source edit\n',gotoSource),/source changed/);
 assert.throws(()=>verifyTemplates(core,go,consoleSource,gotoSource+'\n; unbuilt source edit\n'),/source changed/);
 const flip=text=>text.replace(/(  DB \$)([0-9A-F]{2})/,(_,a,b)=>a+(parseInt(b,16)^1).toString(16).padStart(2,'0').toUpperCase());
