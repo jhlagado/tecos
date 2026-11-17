@@ -48,7 +48,7 @@ export function decodeImage(bytes){
  // The console table's offsets count from offset 3, where copying starts.
  const span=relocated(con.bytes.subarray(3),fix.RT_FIX,[rt]);
  span.writeUInt16LE(footer,C.RTPTR-3);span.writeUInt16LE(entry,C.RTENTRY-3);span.writeUInt16LE(arenaBase,C.RT_EVB-3);
- assert.ok(arenaBase===0||(arenaBase>=consoleBase+C.RTLEN-3&&arenaBase<footer),'arena base inside the image');
+ assert.ok(arenaBase===0||(arenaBase>=consoleBase+C.RTLEN&&arenaBase<footer),'arena base inside the image');
  const diff=[];for(let i=0;i<span.length;i++)if(bytes[appEnd-0x100+i]!==span[i])diff.push(i+3);
  assert.equal(diff.length,0,'relocated console template differs at template offsets '+diff.slice(0,12).join(','));
  let p=consoleBase+C.RTLEN,transfer=false,control=false,go_=null,ct_=null;

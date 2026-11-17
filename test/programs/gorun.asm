@@ -1,5 +1,5 @@
-; Test program for RGOTO, the runtime's
-; optional transfer helper in
+; Test program for RGERROR, the error
+; raise of the transfer module in
 ; src/runtime/goto.asm. Run by
 ; tools/qualify-goto-runtime.mjs, which
 ; links in the console runtime with its
@@ -10,9 +10,11 @@
 ; DESTARG and an optional console
 ; prefix. A target of VALID must arrive
 ; with IX and IY kept and print PASS.
-; Zero or FFFFh must print the error
-; for that line. Each run ends in warm
-; boot with its exit status checked.
+; Zero or FFFFh is raised through
+; RGERROR as UNDEF'D STATEMENT or
+; SYNTAX for that line. Each run ends in
+; warm boot with its exit status
+; checked.
 
 %include "GOADDR.INC"
 %include "CONSOLE.ASM"
@@ -35,7 +37,25 @@ TESTAPP:
 NOPREFIX:
   ld hl,(LINEARG)
   ld de,(DESTARG)
-  jp RGOTO       ; DE is the target
+  ld a,d         ; the target
+  and e
+  inc a          ; FFFFh?
+  jr z,TSYNTAX
+  ld a,d
+  or e           ; zero?
+  jr z,TUNDEF
+  ex de,hl
+  jp (hl)        ; the target
+
+TSYNTAX:
+  ld de,SYNTMSG
+  ld b,SYNTLEN   ; its length
+  jp RGERROR
+
+TUNDEF:
+  ld de,UNDEFMSG
+  ld b,UNDEFLEN  ; its length
+  jp RGERROR
 
 ; The transfer worked.
 
@@ -45,6 +65,15 @@ VALID:
   call RT_PRINT
   jp REXIT       ; exit with status 0
 TEXT:     DB    "PASS"
+UNDEFMSG: DB    "?UNDEF'D STATEMENT"
+  DB " ERROR IN "
+
+UNDEFEND:
+UNDEFLEN  EQU   UNDEFEND-UNDEFMSG
+SYNTMSG:  DB    "?SYNTAX ERROR IN "
+
+SYNTEND:
+SYNTLEN   EQU   SYNTEND-SYNTMSG
 LINEARG:  DW    0
 DESTARG:  DW    0
 PREFLEN:  DB    0
@@ -63,5 +92,5 @@ FOOTER:   DB    "BZ01"
 PROGEND:
   DB "BZGT"
   DW TESTAPP,VALID,LINEARG,DESTARG
-  DW RGOTO,DECBUF,CONTEXT,START
+  DW GOBASE,DECBUF,CONTEXT,START
   DW PREFLEN,PREFBUF

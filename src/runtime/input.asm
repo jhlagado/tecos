@@ -85,11 +85,7 @@ INREAD:
   ld (INBUF),a
   ld de,INBUF
   ld c,10        ; read a console line
-  push ix        ; the BDOS may change
-  push iy        ; them
-  call 5
-  pop iy
-  pop ix
+  call RT_BDS    ; ^C, with RST 1-5 back
 
 ; The BDOS echoed the CR. The LF, sent
 ; through the console, also sets the

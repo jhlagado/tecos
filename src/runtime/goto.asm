@@ -1,9 +1,11 @@
-; The transfer module: GOTO's jump, the
-; error raise that every other module
-; reaches as GORAIS, ON ERROR's trap
-; and ERR and ERL. A program that
-; transfers, raises a run-time error or
-; uses the control module includes it.
+; The transfer module: the error raise
+; that every other module reaches as
+; GORAIS, ON ERROR's trap and ERR and
+; ERL. A program that raises a run-time
+; error or uses the control module
+; includes it. GOTO and GOSUB compile
+; to a JP straight to the target line,
+; which the compiler has checked.
 ; The template builder assembles it at
 ; a fixed origin after the console
 ; core, whose addresses it supplies.
@@ -12,38 +14,8 @@
 ; ERROR IN ", given as its address and
 ; length. The raise adds the line.
 
-; GOTO: jump to the native address DE.
-; HL is the BASIC line, for an error.
-; A zero target is UNDEF'D STATEMENT
-; and FFFFh is SYNTAX. The compiler
-; refuses a missing line itself, so
-; these are guards. The jump pushes
-; nothing, and keeps IX, IY and the
-; alternates. A, DE and HL change.
-
-RGOTO:
-  ld a,d
-  cp $FF         ; no code lives here
-  jr nz,RGCHECK
-  ld a,e
-  cp $FF         ; FFFFh: SYNTAX
-  jr z,RGSYNTAX
-
-RGCHECK:
-  ld a,d
-  or e           ; no such line?
-  jr z,RGUNDEF
-  ex de,hl
-  jp (hl)        ; the target
-
-RGSYNTAX:
-  ld de,SYNTMSG
-  ld b,SYNTLEN   ; its length
-  jr RGERROR
-
-RGUNDEF:
-  ld de,UNDEFMSG
-  ld b,UNDEFLEN  ; its length
+; GOBASE, the module's first address,
+; comes from the template builder.
 
 ; Raise the error whose message is the
 ; B bytes at DE, at BASIC line HL. With
@@ -360,15 +332,6 @@ GOTRAP:   DW    0
 GOEVL:    DW    0
 GOERL:    DW    0
 GOERR:    DB    0
-UNDEFMSG: DB    "?UNDEF'D STATEMENT"
-  DB " ERROR IN "
-
-UNDEFEND:
-UNDEFLEN  EQU   UNDEFEND-UNDEFMSG
-SYNTMSG:  DB    "?SYNTAX ERROR IN "
-
-SYNTEND:
-SYNTLEN   EQU   SYNTEND-SYNTMSG
 GOCRLF:   DB    13,10
 DIVISORS: DW    10000,1000,100,10,1
 DECBUF:   DS    5
@@ -378,5 +341,5 @@ DECBUF:   DS    5
 
 GOEND:
   DB "BZGO"
-  DW RGOTO,GOSTATE,GOEND,RGERROR
+  DW GOBASE,GOSTATE,GOEND,RGERROR
   DW GOTRAP,GOERRF,GOERLF,GOWORDF

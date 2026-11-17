@@ -46,8 +46,15 @@ TRYGSUB:
 ; Shared by both: the source cursor
 ; after the keyword stays on the stack.
 
+; GOSUB's frame push is in the control
+; module, which needs the transfer
+; module. A GOTO is a plain JP and
+; needs neither.
+
 XFER:
-  call SETGO     ; the transfer module
+  ld a,(GSFLAG)
+  or a           ; GOSUB?
+  call nz,SETGO  ; the transfer module
   push hl        ; the source cursor
   call ONDEST    ; DE = the target
   jr GENXFER
@@ -60,7 +67,6 @@ XFER:
 TRYGO:
   xor a          ; no frame
   ld (GSFLAG),a  ; 0 GOTO, 1 GOSUB
-  call SETGO     ; the transfer module
   push hl        ; as XFER keeps it
   rst $20
   cp $A4         ; the TO token

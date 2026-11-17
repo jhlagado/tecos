@@ -62,8 +62,8 @@ TRYIF:
   rst $18
   DB 3,$E6,$80,$B0
 
-; The slot top's reset is two loads,
-; which leave the flags for the jump.
+; The slot top's reset, RST 5, keeps
+; the flags for the jump.
 ; ELPUSH returns Z, so NEXTLINE runs
 ; only when there is no ELSE.
 

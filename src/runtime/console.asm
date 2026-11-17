@@ -99,7 +99,9 @@ NUMLIT:
 ; back to the arena's base, which the
 ; compiler writes into this LD when it
 ; copies the core into a program. HL
-; changes.
+; changes. A and the flags survive: a
+; compiled IF tests the flags after a
+; reset, and OUT sends A.
 
 EVEMPTY:
   ld hl,0        ; the arena's base
@@ -142,15 +144,13 @@ OUTBYTE:
 ; Function 6 sends TAB as one byte where
 ; function 2 would expand it. But to
 ; function 6, FFh asks for a key, so
-; FFh goes through function 2.
+; FFh goes through function 2, by way
+; of BDOS2, which returns Z.
 
   ld c,6         ; direct output
   cp $FF
-  jr nz,OUTCALL
-  ld c,2         ; console output
-
-OUTCALL:
-  call BCALL
+  call z,BDOS2   ; FFh
+  call nz,BCALL  ; any other byte
   ld a,(SAVCHAR)
   cp 13          ; CR?
   jr z,COLZERO   ; a new line
@@ -175,21 +175,6 @@ COLZERO:
   xor a          ; column 0
   ld (COLUMN),a
   ret
-
-; END, or the end of the program: set
-; the DMA back to 0080h, give TEC-OS
-; status 0 and warm boot. Never
-; returns.
-
-REXIT:
-  call RSTSWAP   ; RST 1 to 5 back
-  ld de,$0080
-  ld c,26        ; set the DMA address
-  call BCALL
-  ld de,0        ; success
-  ld c,108       ; set the return code
-  call BCALL
-  jp 0           ; warm boot
 
 ; The COM's entry. Put the stack at the
 ; ceiling, the word at 0006h, then check
@@ -237,14 +222,14 @@ CHKMAGIC:
   add hl,bc      ; just past the footer
   or a           ; clear borrow
   sbc hl,de      ; the same?
-  jp nz,STFAIL
+  jr nz,STFAIL
   pop hl
   ld c,(hl)      ; BC = bytes needed
   inc hl
   ld b,(hl)
   ld a,b
   cp 3           ; at least 768?
-  jp c,STFAIL
+  jr c,STFAIL
   push de        ; the image end
   inc hl
   ld e,(hl)      ; DE = the entry
@@ -253,17 +238,17 @@ CHKMAGIC:
   ld hl,START
   or a           ; clear borrow
   sbc hl,de      ; this START?
-  jp nz,STFAIL
+  jr nz,STFAIL
   pop de         ; the image end
   push de
   pop hl
   add hl,bc      ; plus the bytes needed
-  jp c,STFAIL    ; past FFFFh
+  jr c,STFAIL    ; past FFFFh
   ex de,hl
   ld hl,(6)      ; the ceiling
   or a           ; clear borrow
   sbc hl,de      ; room below it?
-  jp c,STFAIL
+  jr c,STFAIL
   ld hl,CONTEXT
   ld b,28        ; the context's size
   xor a
@@ -310,24 +295,40 @@ CLRCTX:
 APPJUMP:
   jp APPSTART    ; patched: the program
 
+; END, or the end of the program: give
+; RST 1 to 5 back, then set the DMA
+; back to 0080h, give TEC-OS status 0
+; and warm boot. Never returns.
+
+REXIT:
+  call RSTSWAP   ; RST 1 to 5 back
+  ld hl,0        ; success
+  jr EXCODE
+
 ; Refuse an image that fails START's
 ; checks, before any of the program
-; runs: set the DMA back to 0080h, give
-; TEC-OS status 1 and warm boot. FAIL,
-; the exit after a run-time error
-; message, first gives RST 1 to 5 back;
-; START's own checks use STFAIL, as
-; nothing is claimed yet. Never
+; runs, as REXIT does but with status
+; 1. FAIL, the exit after a run-time
+; error message, first gives RST 1 to 5
+; back; START's own checks use STFAIL,
+; as nothing is claimed yet. Never
 ; returns.
 
 FAIL:
   call RSTSWAP   ; RST 1 to 5 back
 
 STFAIL:
+  ld hl,1        ; failure
+
+; Set the DMA back, give TEC-OS status
+; HL and warm boot.
+
+EXCODE:
+  push hl        ; the status
   ld de,$0080
   ld c,26        ; set the DMA address
   call BCALL
-  ld de,1        ; failure
+  pop de         ; the status
   ld c,108       ; set the return code
   call BCALL
   jp 0           ; warm boot
@@ -403,14 +404,38 @@ SRCSET:
   ld (CONTEXT+2),bc
   ret
 
+; Send byte E, FFh, through function 2.
+
+BDOS2:
+  ld c,2         ; console output
+
+; Make BDOS call C with argument DE, as
+; BCALL does, with the old RST 1 to 5
+; back in place across it. A ^C typed
+; in a console line read, function 10,
+; or after ^S in function 2's output,
+; warm boots straight from the BDOS,
+; never reaching REXIT or FAIL. Then
+; the program's vectors go back, as
+; this runs on into RSTSWAP. Return Z
+; and A zero, the BDOS's results lost.
+; The other main registers change.
+
+BSAFE:
+  call RSTSWAP   ; the old vectors
+  call BCALL
+  xor a          ; Z, for OUTBYTE
+
 ; Exchange RST 1 to 5, 0008h to 0028h,
 ; with RSTVEC: at the start this puts
 ; the program's jumps in place and keeps
 ; the old vectors here, and at an exit
-; it puts the old ones back. All main
-; registers change.
+; it puts the old ones back. BC, DE and
+; the Z flag survive. A and HL change.
 
 RSTSWAP:
+  push bc
+  push de
   ld hl,8        ; RST 1
   ld de,RSTVEC
   ld b,5         ; vectors
@@ -432,6 +457,8 @@ RSWBYTE:
   add hl,bc
   pop bc
   djnz RSWVEC
+  pop de         ; the caller's
+  pop bc
   ret
 
 ; The program's vectors, RST 1 to 5.
@@ -463,4 +490,4 @@ APPSTART:
   DW APPSTART,PRBYTES,REXIT,RFOOT,START
   DW FAIL,APPJUMP+1,COLUMN
   DW CONTEXT,SRCLINE,INLPRINT,PRNEW
-  DW NUMLIT,SRCSTMT,EVEMPTY+1
+  DW NUMLIT,SRCSTMT,EVEMPTY+1,BSAFE

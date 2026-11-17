@@ -88,8 +88,10 @@ repeated calls:
 | RST 5 | free every evaluation slot | 6 | 1 |
 
 `START` swaps the five vectors in just before it enters the program, so
-its own checks of the image touch nothing. `REXIT` and `FAIL`, which every
-end of a program reaches, swap them back before the warm boot. RST 5 sets
+its own checks of the image touch nothing. `REXIT` and `FAIL` swap them
+back before the warm boot. A ^C that the BDOS acts on itself never
+reaches either, so the BDOS calls that can warm boot get the old vectors
+back across them; the third round below adds this. RST 5 sets
 evalTop to the arena's base, which the compiler writes into the console's
 copy as it writes the footer pointer and the entry word. `NUMLIT` stays a
 `CALL`. The RND module no longer selects the 16-bit conversions, which it
@@ -109,3 +111,32 @@ it back unchanged, and never RST 6. The strict run passed: 720 native
 cases, 558 compiled and run, the corpus's 49 oracles, the call
 demonstration and two identical builds. The 381 corpus and sample
 programs print as before, but for the five that print layout or timing.
+
+# Third round: the jump check, and ^C
+
+- **The transfer module's jump check is gone.** `GOTO` and `THEN n` have
+  been direct jumps since the first round, so its check of the target
+  could no longer run. The module keeps the error raise, `ON ERROR` and
+  `ERR` and `ERL`, 73 bytes smaller. It is now selected by `GOSUB`, by
+  `ON ERROR` and by any runtime module that can raise an error, but no
+  longer by a `GOTO` or `THEN n`: a program whose only jumps are those,
+  and which uses no such module, carries the console core alone. Such a program of four lines falls from 933 logical bytes to
+  496, a 512-byte file instead of 1,024.
+- **^C gives the vectors back.** TEC-OS warm boots straight from the
+  BDOS on a ^C typed at the start of an `INPUT` line, function 10, and on
+  ^S then ^C in function 2's output, which the console uses for byte
+  FFh. Neither reaches `REXIT` or `FAIL`, so the old RST 1 to 5 were
+  lost. The console's `BSAFE` makes these two calls with the old vectors
+  in place and puts the program's back after. Function 6, for all other
+  output and for `GET`, does not look for ^C. Machine code that a
+  program calls and that warm boots itself is still the caller's to
+  handle.
+- **The two exits share one tail.** `REXIT` and `FAIL` differ only in
+  the status they give TEC-OS, and START's later checks use short jumps.
+  This pays for `BSAFE`: the console core is 456 bytes, 5 fewer.
+
+Caverns is 29,824 file bytes, 29,781 logical, after 29,952 and 29,867.
+HELLO is 496 logical bytes. The qualifier now checks that a compiled
+program has the old vectors in place at every function 2 and function 10
+call, that a vector byte is claimed and given back in pairs, and that an
+image `START` refuses writes no vector at all.

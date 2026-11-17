@@ -76,9 +76,9 @@ const dtText=readFileSync(new URL('../src/runtime/rtdata.asm',import.meta.url),'
 const dt=group('dt',dtText,[{name:'dt'},{name:'console',symbols:{RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}}]);
 const inputSource=readFileSync(new URL('../src/runtime/input.asm',import.meta.url),'utf8');
 const inText='INNUMS EQU 1\n'+inputSource;
-const input=group('in',inText,[{name:'in'},{name:'console',symbols:{RT_PRINT:con.RT_PRINT,RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}},{name:'str',symbols:{ST_MAKE:canon.str+strings.exports.ST_MAKE,ST_BYTE:canon.str+strings.exports.ST_BYTE}},{name:'dec',symbols:{F32DEC:canon.dec+dec.exports.F32DEC}}]);
+const input=group('in',inText,[{name:'in'},{name:'console',symbols:{RT_PRINT:con.RT_PRINT,RT_CTX:con.RT_CTX,RT_BDS:con.RT_BDS}},{name:'transfer',symbols:{GORAIS:go.GORAIS}},{name:'str',symbols:{ST_MAKE:canon.str+strings.exports.ST_MAKE,ST_BYTE:canon.str+strings.exports.ST_BYTE}},{name:'dec',symbols:{F32DEC:canon.dec+dec.exports.F32DEC}}]);
 // Public INPUT offsets are identical even when its parser is absent.
-const inputString=group('ins','INNUMS EQU 0\n'+inputSource,[{name:'in'},{name:'console',symbols:{RT_PRINT:con.RT_PRINT,RT_CTX:con.RT_CTX}},{name:'transfer',symbols:{GORAIS:go.GORAIS}},{name:'str',symbols:{ST_MAKE:canon.str+strings.exports.ST_MAKE,ST_BYTE:canon.str+strings.exports.ST_BYTE}}]);
+const inputString=group('ins','INNUMS EQU 0\n'+inputSource,[{name:'in'},{name:'console',symbols:{RT_PRINT:con.RT_PRINT,RT_CTX:con.RT_CTX,RT_BDS:con.RT_BDS}},{name:'transfer',symbols:{GORAIS:go.GORAIS}},{name:'str',symbols:{ST_MAKE:canon.str+strings.exports.ST_MAKE,ST_BYTE:canon.str+strings.exports.ST_BYTE}}]);
 assert.deepEqual(inputString.exports,input.exports,'fixed INPUT entry offsets');
 const rndText=readFileSync(new URL('../src/runtime/rnd.asm',import.meta.url),'utf8');
 const rnd=group('rnd',rndText,[{name:'rnd'},{name:'console',symbols:{RT_CTX:con.RT_CTX}},{name:'binary',symbols:{F32BIN:canon.binary+arith.groups.find(g=>g.name==='binary').exports.F32BIN}},{name:'floor',symbols:{F32FLO:canon.floor+floorExports.F32FLO}}]);

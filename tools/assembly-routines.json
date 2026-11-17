@@ -120,7 +120,6 @@
     "LCLOSE"
   ],
   "src/runtime/goto.asm": [
-    "RGOTO",
     "RGERROR",
     "RGTRAP",
     "GOERRF",

@@ -217,8 +217,8 @@ OUTEXPR:
   call XPSLOT    ; DE = its value
   rst $10
 
-; The slot top's reset is two loads,
-; which leave A alone.
+; The slot top's reset, RST 5, leaves
+; A alone.
 
   call XPEMPTY
   pop hl
