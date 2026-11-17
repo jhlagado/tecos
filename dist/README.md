@@ -10,9 +10,9 @@ release.
 
 | File | Bytes | Notes |
 | --- | ---: | --- |
-| `BAZA.COM` | 13,312 | workspace and stack outside the file |
+| `BAZA.COM` | 13,440 | workspace and stack outside the file |
 | `BAZA.RTL` | 13,056 | library format 1 |
-| `HELLO.COM` | 512 | 496 logical bytes |
+| `HELLO.COM` | 512 | 509 logical bytes |
 
 The supported language and sizes are in [the README](../README.md) and
 [docs/size-account.md](../docs/size-account.md).

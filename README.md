@@ -41,7 +41,7 @@ was loaded from:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 13,312 bytes, self-extracting |
+| `BAZA.COM` | The compiler, 13,440 bytes, self-extracting |
 | `BAZA.RTL` | The runtime library the compiler copies into programs, 13,056 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as

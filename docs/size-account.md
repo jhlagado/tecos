@@ -1,13 +1,13 @@
 # Compiler size account
 
-## Current: 13,312 file bytes
+## Current: 13,440 file bytes
 
-`BAZA.COM` is 13,312 file bytes. It is self-extracting: a 43-byte loader,
-the compiler image packed into 13,126 bytes, and an 82-byte decoder, all
+`BAZA.COM` is 13,440 file bytes. It is self-extracting: a 43-byte loader,
+the compiler image packed into 13,203 bytes, and an 82-byte decoder, all
 from `src/unpack.asm` and assembled by native TAS. The loader moves the
 packed bytes and the decoder up to their working place, and the decoder
 rebuilds the image at 0100h and enters it at `START`. The image is the
-compiler as it was built before packing: 17,280 file bytes, 17,230 of
+compiler as it was built before packing: 17,408 file bytes, 17,330 of
 code and initialised data. `tools/pack-com.mjs` chooses the packed
 stream, and `tools/build-native.mjs` boots the packed file under TEC-OS
 and requires the exact image at `START`, with 0100h entered once.
