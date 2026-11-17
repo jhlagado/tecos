@@ -40,7 +40,7 @@ export function decodeImage(bytes){
  const start=bytes[1]|bytes[2]<<8,rt=start-C.RTSTART,appEnd=0x103+rt;
  assert.ok(appEnd>0x103&&appEnd-0x100+C.RTLEN-3<=bytes.length,'console follows the application');
  const footer=Buffer.from(bytes).lastIndexOf(Buffer.from('BZ01'))+0x100;
- // The footer pointer, entry word and the arena's base that RST 6
+ // The footer pointer, entry word and the arena's base that RST 5
  // restores are written by the compiler after relocation, so they are read
  // from the image and checked separately. The base is 0 without an arena,
  // else inside the image, past the console and before the footer.

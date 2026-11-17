@@ -182,7 +182,7 @@ COLZERO:
 ; returns.
 
 REXIT:
-  call RSTSWAP   ; RST 1 to 6 back
+  call RSTSWAP   ; RST 1 to 5 back
   ld de,$0080
   ld c,26        ; set the DMA address
   call BCALL
@@ -301,7 +301,7 @@ CLRCTX:
   ld hl,$5A4A    ; the high word
   ld (CONTEXT+26),hl
 
-; The program claims RST 1 to 6 for its
+; The program claims RST 1 to 5 for its
 ; most repeated calls, and every exit
 ; gives the old vectors back.
 
@@ -315,13 +315,13 @@ APPJUMP:
 ; runs: set the DMA back to 0080h, give
 ; TEC-OS status 1 and warm boot. FAIL,
 ; the exit after a run-time error
-; message, first gives RST 1 to 6 back;
+; message, first gives RST 1 to 5 back;
 ; START's own checks use STFAIL, as
 ; nothing is claimed yet. Never
 ; returns.
 
 FAIL:
-  call RSTSWAP   ; RST 1 to 6 back
+  call RSTSWAP   ; RST 1 to 5 back
 
 STFAIL:
   ld de,$0080
@@ -403,7 +403,7 @@ SRCSET:
   ld (CONTEXT+2),bc
   ret
 
-; Exchange RST 1 to 6, 0008h to 0030h,
+; Exchange RST 1 to 5, 0008h to 0028h,
 ; with RSTVEC: at the start this puts
 ; the program's jumps in place and keeps
 ; the old vectors here, and at an exit
@@ -413,7 +413,7 @@ SRCSET:
 RSTSWAP:
   ld hl,8        ; RST 1
   ld de,RSTVEC
-  ld b,6         ; vectors
+  ld b,5         ; vectors
 
 RSWVEC:
   push bc
@@ -434,14 +434,15 @@ RSWBYTE:
   djnz RSWVEC
   ret
 
-; The program's vectors, RST 1 to 6.
+; The program's vectors, RST 1 to 5.
+; RST 6 is left alone: TDB, which runs
+; a program under it, keeps its
+; breakpoints there.
 
 RSTVEC:   DB    $C3
           DW    SRCLINE
           DB    $C3
           DW    SRCSTMT
-          DB    $C3
-          DW    NUMLIT
           DB    $C3
           DW    INLPRINT
           DB    $C3

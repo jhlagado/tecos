@@ -227,12 +227,12 @@ PRBOUND:
   call ENDST     ; PRINT ends here?
   jp nz,SLICE
 
-; RST 5 prints CR LF. Keep the source
+; RST 4 prints CR LF. Keep the source
 ; cursor across emission.
 
 NEWLINE:
   push hl        ; keep line boundary
-  ld a,$EF       ; RST 5
+  ld a,$E7       ; RST 4
   rst $08
   pop hl
   jr NEXTSTMT

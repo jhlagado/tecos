@@ -121,7 +121,7 @@ RTENTRY1:
 
 ; Patch the loaded copy's footer
 ; pointer, entry word and the arena's
-; base that RST 6 restores, then
+; base that RST 5 restores, then
 ; relocate it. The base is not a fixup,
 ; as the template holds 0 there.
 
@@ -271,7 +271,7 @@ GENCTXN:
   pop af         ; token and flags
   ret
 
-; Emit RST 4, the inline print, then
+; Emit RST 3, the inline print, then
 ; the length and the literal bytes. The
 ; helper returns past the inline bytes.
 ; Empty text still emits the RST and a
@@ -281,7 +281,7 @@ GENCTXN:
 ; AF, BC, DE and HL change.
 
 GENLIT:
-  ld a,$E7       ; RST 4
+  ld a,$DF       ; RST 3
   rst $08
   ld a,(LITLEN)
   rst $08        ; inline length

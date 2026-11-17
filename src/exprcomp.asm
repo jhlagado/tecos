@@ -1008,12 +1008,12 @@ XPSETTOP:
   call MADD      ; the next slot's tag
   jr XPTOPCD
 
-; Emit RST 6, which sets evalTop to the
+; Emit RST 5, which sets evalTop to the
 ; arena's base and so frees every slot.
 ; A changes.
 
 XPEMPTY:
-  ld a,$F7       ; RST 6
+  ld a,$EF       ; RST 5
   rst $08
   ret
 

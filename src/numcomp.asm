@@ -381,15 +381,16 @@ NGENHED:
   ld b,ERRINLEN
   jp EMITHB
 
-; Emit RST 3, NUMLIT, the slot's tag
+; Emit CALL NUMLIT, the slot's tag
 ; address and the literal's four f32
 ; bytes from NLVALUE, and record the
 ; slot as a number. Main registers
 ; change.
 
 NGENNUM:
-  ld a,$DF       ; RST 3
-  rst $08
+  ld a,$CD       ; CALL NUMLIT
+  ld de,RT_NUM
+  call EMITRT    ; with the console
   ld de,(XPVALADR)
   dec de         ; the slot's tag
   rst $10
