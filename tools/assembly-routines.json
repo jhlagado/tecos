@@ -97,9 +97,11 @@
     "START",
     "FAIL",
     "BCALL",
-    "SETSRC",
+    "SRCLINE",
+    "RSTSWAP",
     "INLPRINT",
-    "PRNEW"
+    "PRNEW",
+    "EVEMPTY"
   ],
   "test/programs/probe.asm": [],
   "src/editor.asm": [

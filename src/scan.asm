@@ -227,15 +227,13 @@ PRBOUND:
   call ENDST     ; PRINT ends here?
   jp nz,SLICE
 
-; A shared helper prints CR LF. Keep
-; the source cursor across emission.
+; RST 5 prints CR LF. Keep the source
+; cursor across emission.
 
 NEWLINE:
   push hl        ; keep line boundary
-  ld a,$CD       ; CALL RT_EOL
+  ld a,$EF       ; RST 5
   rst $08
-  ld de,RT_EOL
-  call RTWORD    ; relocated helper
   pop hl
   jr NEXTSTMT
 

@@ -119,8 +119,11 @@ RTENTRY1:
   call LIBGET
   jr c,RTGO      ; pass1 has counted
 
-; Patch the loaded copy's footer pointer
-; and entry word, then relocate it.
+; Patch the loaded copy's footer
+; pointer, entry word and the arena's
+; base that RST 6 restores, then
+; relocate it. The base is not a fixup,
+; as the template holds 0 there.
 
   push hl        ; console bytes
   ld de,RTPTR-3
@@ -135,6 +138,14 @@ RTENTRY1:
   add hl,de      ; entry word
   ld de,(RTENTW)
   ld (hl),e      ; biased entry
+  inc hl
+  ld (hl),d
+  pop hl         ; console bytes
+  push hl
+  ld de,RT_EVB-3
+  add hl,de      ; the base's word
+  ld de,(NOUTEVL)
+  ld (hl),e      ; the arena's base
   inc hl
   ld (hl),d
   pop hl         ; console bytes
@@ -221,42 +232,57 @@ DWORD:
   pop hl         ; caller state
   ret
 
-; Emit CALL RT_SRC followed by the
-; line and statement words: seven
-; bytes. The helper consumes the words
-; before returning to the statement.
-; STMTID then counts on. AF, BC and HL
-; survive token dispatch; DE changes.
+; Emit the source record: RST 1 and the
+; line word for a line's first
+; statement, three bytes, or RST 2, the
+; line word and the statement byte for
+; a later one, four. The helper reads
+; them and returns past them. STMTID
+; then counts on. A statement past 255
+; is CAPACITY. AF, BC and HL survive
+; token dispatch; DE changes.
 
 GENCTX:
   push af        ; token and flags
   push hl        ; source body cursor
-  ld a,$CD       ; shared source reader
-  ld de,RT_SRC
-  call EMITRT
+  ld de,(STMTID)
+  ld a,d
+  or a           ; past 255?
+  jp nz,CAPACITY
+  or e           ; the line's first?
+  ld a,$CF       ; RST 1
+  jr z,GENCTXR
+  ld a,$D7       ; RST 2
+
+GENCTXR:
+  rst $08
   ld de,(NUMBER)
   rst $10        ; inline BASIC line
   ld de,(STMTID)
-  rst $10        ; inline statement ID
+  ld a,e
+  or a           ; statement 0?
+  jr z,GENCTXN
+  rst $08        ; the statement byte
+
+GENCTXN:
   inc de         ; next statement
   ld (STMTID),de
   pop hl         ; source body cursor
   pop af         ; token and flags
   ret
 
-; Emit CALL RT_LIT, the length and the
-; literal bytes. The helper returns
-; past the inline bytes. Empty text
-; still emits the call and zero length.
+; Emit RST 4, the inline print, then
+; the length and the literal bytes. The
+; helper returns past the inline bytes.
+; Empty text still emits the RST and a
+; zero length.
 ; LITPTR may point into LINEBUF, which
 ; output record writes leave alone.
 ; AF, BC, DE and HL change.
 
 GENLIT:
-  ld a,$CD       ; CALL RT_LIT
+  ld a,$E7       ; RST 4
   rst $08
-  ld de,RT_LIT
-  call RTWORD    ; relocated helper
   ld a,(LITLEN)
   rst $08        ; inline length
   ld hl,(POS)

@@ -40,12 +40,15 @@ export function decodeImage(bytes){
  const start=bytes[1]|bytes[2]<<8,rt=start-C.RTSTART,appEnd=0x103+rt;
  assert.ok(appEnd>0x103&&appEnd-0x100+C.RTLEN-3<=bytes.length,'console follows the application');
  const footer=Buffer.from(bytes).lastIndexOf(Buffer.from('BZ01'))+0x100;
- // The footer pointer and entry word are written by the compiler after
- // relocation, so they are read from the image and checked separately.
- const consoleBase=0x100+rt,entry=word(bytes,consoleBase+C.RTENTRY);
+ // The footer pointer, entry word and the arena's base that RST 6
+ // restores are written by the compiler after relocation, so they are read
+ // from the image and checked separately. The base is 0 without an arena,
+ // else inside the image, past the console and before the footer.
+ const consoleBase=0x100+rt,entry=word(bytes,consoleBase+C.RTENTRY),arenaBase=word(bytes,consoleBase+C.RT_EVB);
  // The console table's offsets count from offset 3, where copying starts.
  const span=relocated(con.bytes.subarray(3),fix.RT_FIX,[rt]);
- span.writeUInt16LE(footer,C.RTPTR-3);span.writeUInt16LE(entry,C.RTENTRY-3);
+ span.writeUInt16LE(footer,C.RTPTR-3);span.writeUInt16LE(entry,C.RTENTRY-3);span.writeUInt16LE(arenaBase,C.RT_EVB-3);
+ assert.ok(arenaBase===0||(arenaBase>=consoleBase+C.RTLEN-3&&arenaBase<footer),'arena base inside the image');
  const diff=[];for(let i=0;i<span.length;i++)if(bytes[appEnd-0x100+i]!==span[i])diff.push(i+3);
  assert.equal(diff.length,0,'relocated console template differs at template offsets '+diff.slice(0,12).join(','));
  let p=consoleBase+C.RTLEN,transfer=false,control=false,go_=null,ct_=null;
@@ -55,5 +58,5 @@ export function decodeImage(bytes){
   if(same(bytes,p,relocated(ct.bytes,fix.CT_FIX,[rt,goDelta,ctDelta]))){control=true;ct_=ctDelta;p+=ct.bytes.length;
    assert.ok(same(bytes,p,Buffer.from([0xc3,0x03,0x01])),'control continues to the application');p+=3;}}
  return{start,consoleDelta:rt,transferDelta:go_,controlDelta:ct_,applicationEnd:appEnd,entry,footer,transfer,control,numericBase:p,
-  addresses:{print:C.RT_PRINT+rt,printInline:C.RT_LIT+rt,printNewline:C.RT_EOL+rt,exit:C.RT_EXIT+rt,context:C.RT_CTX+rt,setSource:C.RT_SRC+rt,fail:C.RT_FAIL+rt,error:transfer?G.GORAIS+go_:null,controlBoot:control?T.CT_BOOT+ct_:null,controlNext:control?T.CT_NEXT+ct_:null,controlApp:control?T.CT_APP+ct_:null}};
+  addresses:{print:C.RT_PRINT+rt,printInline:C.RT_LIT+rt,printNewline:C.RT_EOL+rt,exit:C.RT_EXIT+rt,context:C.RT_CTX+rt,setSource:C.RT_SRC+rt,setStatement:C.RT_SRS+rt,arenaBase,fail:C.RT_FAIL+rt,error:transfer?G.GORAIS+go_:null,controlBoot:control?T.CT_BOOT+ct_:null,controlNext:control?T.CT_NEXT+ct_:null,controlApp:control?T.CT_APP+ct_:null}};
 }

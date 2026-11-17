@@ -95,6 +95,17 @@ NUMLIT:
   ld (CONTEXT+8),de
   ret            ; past the bytes
 
+; Free every evaluation slot: evalTop
+; back to the arena's base, which the
+; compiler writes into this LD when it
+; copies the core into a program. HL
+; changes.
+
+EVEMPTY:
+  ld hl,0        ; the arena's base
+  ld (CONTEXT+8),hl
+  ret
+
 ; Print the B bytes at HL, a zero byte
 ; included, through OUTBYTE. Return HL
 ; past them and B zero. C survives, A,
@@ -171,6 +182,7 @@ COLZERO:
 ; returns.
 
 REXIT:
+  call RSTSWAP   ; RST 1 to 6 back
   ld de,$0080
   ld c,26        ; set the DMA address
   call BCALL
@@ -197,13 +209,13 @@ START:
   ld de,(RFOOT)  ; not yet trusted
   ld a,d
   or a           ; in page zero?
-  jp z,FAIL      ; carry is clear
+  jp z,STFAIL    ; carry is clear
   sbc hl,de      ; above the ceiling?
-  jp c,FAIL
+  jp c,STFAIL
   ld bc,10       ; the footer's size
   or a           ; clear borrow
   sbc hl,bc      ; all of it below?
-  jp c,FAIL
+  jp c,STFAIL
   ld hl,(RFOOT)
   ld de,MAGIC
   ld b,4         ; "BZ01"
@@ -211,7 +223,7 @@ START:
 CHKMAGIC:
   ld a,(de)
   cp (hl)        ; the magic?
-  jp nz,FAIL
+  jp nz,STFAIL
   inc hl
   inc de
   djnz CHKMAGIC
@@ -225,14 +237,14 @@ CHKMAGIC:
   add hl,bc      ; just past the footer
   or a           ; clear borrow
   sbc hl,de      ; the same?
-  jp nz,FAIL
+  jp nz,STFAIL
   pop hl
   ld c,(hl)      ; BC = bytes needed
   inc hl
   ld b,(hl)
   ld a,b
   cp 3           ; at least 768?
-  jp c,FAIL
+  jp c,STFAIL
   push de        ; the image end
   inc hl
   ld e,(hl)      ; DE = the entry
@@ -241,17 +253,17 @@ CHKMAGIC:
   ld hl,START
   or a           ; clear borrow
   sbc hl,de      ; this START?
-  jp nz,FAIL
+  jp nz,STFAIL
   pop de         ; the image end
   push de
   pop hl
   add hl,bc      ; plus the bytes needed
-  jp c,FAIL      ; past FFFFh
+  jp c,STFAIL    ; past FFFFh
   ex de,hl
   ld hl,(6)      ; the ceiling
   or a           ; clear borrow
   sbc hl,de      ; room below it?
-  jp c,FAIL
+  jp c,STFAIL
   ld hl,CONTEXT
   ld b,28        ; the context's size
   xor a
@@ -289,17 +301,29 @@ CLRCTX:
   ld hl,$5A4A    ; the high word
   ld (CONTEXT+26),hl
 
+; The program claims RST 1 to 6 for its
+; most repeated calls, and every exit
+; gives the old vectors back.
+
+  call RSTSWAP
+
 APPJUMP:
   jp APPSTART    ; patched: the program
 
 ; Refuse an image that fails START's
 ; checks, before any of the program
 ; runs: set the DMA back to 0080h, give
-; TEC-OS status 1 and warm boot. Also
+; TEC-OS status 1 and warm boot. FAIL,
 ; the exit after a run-time error
-; message. Never returns.
+; message, first gives RST 1 to 6 back;
+; START's own checks use STFAIL, as
+; nothing is claimed yet. Never
+; returns.
 
 FAIL:
+  call RSTSWAP   ; RST 1 to 6 back
+
+STFAIL:
   ld de,$0080
   ld c,26        ; set the DMA address
   call BCALL
@@ -340,29 +364,90 @@ BCALL:
   pop ix
   ret
 
-; Read inline line/statement words
-; after CALL, then return past them.
-; DE and BC receive those words, just
-; as the former caller loads did. HL,
-; AF, flags and other registers survive.
-; Only context bytes 0..3 are written.
-; No extra stack space is required:
-; EX (SP),HL borrows the return word.
+; Record the source context. A line's
+; first statement is RST 1 and the line
+; word, so its statement is 0; a later
+; statement is RST 2, the line word and
+; the statement byte. Return past them.
+; DE and BC receive the line and the
+; statement. HL, AF and the flags, and
+; the other registers, survive. Only
+; context bytes 0 to 3 are written. EX
+; (SP),HL borrows the return word.
 
-SETSRC:
+SRCLINE:
+  ex (sp),hl     ; inline data cursor
+  ld bc,0        ; statement 0
+  jr SRCWORD
+
+SRCSTMT:
   ex (sp),hl     ; inline data cursor
   ld e,(hl)
   inc hl         ; line high byte
   ld d,(hl)
-  inc hl         ; statement low byte
+  inc hl         ; the statement
   ld c,(hl)
-  inc hl         ; statement high byte
-  ld b,(hl)
+  ld b,0
   inc hl         ; next instruction
+  jr SRCSET
+
+SRCWORD:
+  ld e,(hl)
+  inc hl         ; line high byte
+  ld d,(hl)
+  inc hl         ; next instruction
+
+SRCSET:
   ex (sp),hl     ; HL back, skip data
   ld (CONTEXT),de
   ld (CONTEXT+2),bc
   ret
+
+; Exchange RST 1 to 6, 0008h to 0030h,
+; with RSTVEC: at the start this puts
+; the program's jumps in place and keeps
+; the old vectors here, and at an exit
+; it puts the old ones back. All main
+; registers change.
+
+RSTSWAP:
+  ld hl,8        ; RST 1
+  ld de,RSTVEC
+  ld b,6         ; vectors
+
+RSWVEC:
+  push bc
+  ld b,3         ; a JP's bytes
+
+RSWBYTE:
+  ld a,(de)
+  ld c,(hl)
+  ld (hl),a      ; the new byte
+  ld a,c
+  ld (de),a      ; the old one kept
+  inc hl
+  inc de
+  djnz RSWBYTE
+  ld bc,5        ; to the next vector
+  add hl,bc
+  pop bc
+  djnz RSWVEC
+  ret
+
+; The program's vectors, RST 1 to 6.
+
+RSTVEC:   DB    $C3
+          DW    SRCLINE
+          DB    $C3
+          DW    SRCSTMT
+          DB    $C3
+          DW    NUMLIT
+          DB    $C3
+          DW    INLPRINT
+          DB    $C3
+          DW    PRNEW
+          DB    $C3
+          DW    EVEMPTY
 MAGIC:    DB    "BZ01"
 SAVCHAR:  DB    0
 CONTEXT:  DS    28
@@ -376,5 +461,5 @@ APPSTART:
   DB "BZRT"
   DW APPSTART,PRBYTES,REXIT,RFOOT,START
   DW FAIL,APPJUMP+1,COLUMN
-  DW CONTEXT,SETSRC,INLPRINT,PRNEW
-  DW NUMLIT
+  DW CONTEXT,SRCLINE,INLPRINT,PRNEW
+  DW NUMLIT,SRCSTMT,EVEMPTY+1
