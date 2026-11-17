@@ -206,4 +206,7 @@ of unpacking it each time it is printed or read.
   module grows by 9 bytes.
 
 Caverns is 28,544 file bytes, 28,431 logical, after 29,056 and 28,946.
+Against the third round, b6, `GOSUB` and `RETURN`, is 0.8% slower and
+b2 0.6%. The rest are within 0.1%, and BOUNCE runs at the same 48.5
+passes a second.
 
