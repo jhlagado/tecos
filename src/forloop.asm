@@ -50,6 +50,7 @@ TRYFOR:
   ld (FORCELL),de
   call FORUSE    ; the FOR module
   inc hl         ; past =
+  call FORSHRT   ; a constant FOR?
   call FXPR      ; the start in slot 0
   ld (SRCCELL),de
   ld de,(FORCELL)
@@ -123,6 +124,73 @@ FORPUSHE:
 FORPSHE:
   call FORCALL
   jp POPNXT      ; next statement
+
+; The short form, for an integer
+; variable whose start is digits up to
+; 32767, then TO and a limit of digits
+; that ends the statement: the slot
+; reset, CALL FORCONST, the cell, the
+; start and the limit's f32, 12 bytes
+; where the long form takes 45. The
+; same values reach the same frame.
+; Any other FOR returns with HL after
+; the =, for the long form. Main
+; registers change.
+
+FORSHRT:
+  ld a,(FORKIND)
+  or a           ; an f32 variable?
+  ret z
+  push hl        ; the cursor after =
+  rst $20
+  call INTDIGS   ; DE = the start
+  jr c,FSNO
+  bit 7,d        ; past 32767?
+  jr nz,FSNO
+  ld (SRCCELL),de
+  rst $20
+  cp $A4         ; the TO token?
+  jr nz,FSNO
+  inc hl
+  rst $20
+  push hl        ; the limit's digits
+  call INTDIGS
+  pop de         ; DE = the first
+  jr c,FSNO
+  ld a,l
+  sub e          ; their count
+  ld b,a
+  rst $20        ; the byte after
+  or a           ; the line's end?
+  jr z,FSYES
+  cp ':'         ; the next statement?
+  jr z,FSYES
+  cp $CC         ; ELSE?
+  jr nz,FSNO
+
+; This is the whole statement: drop
+; the cursor and the return, and keep
+; the statement's end for POPNXT.
+
+FSYES:
+  pop af         ; the cursor after =
+  pop af         ; TRYFOR's return
+  push hl        ; the statement's end
+  ex de,hl       ; HL = the limit
+  call NLPARSE   ; NLVALUE = its f32
+  call XPEMPTY   ; the slot reset
+  ld de,FR_CON   ; CALL FORCONST
+  call FORCALL
+  ld de,(FORCELL)
+  rst $10        ; the cell
+  ld de,(SRCCELL)
+  rst $10        ; the start
+  call NLVOUT    ; the limit
+  jp POPNXT      ; next statement
+
+FSNO:
+  pop hl         ; the cursor after =
+  ret
 
 ; Compile NEXT with HL after its token.
 ; Bare NEXT closes the innermost loop.

@@ -641,6 +641,8 @@ run({id:'array-gosub-frames',source:'10 DIM A(100):FOR I=1 TO 3:GOSUB 30:NEXT:PR
 run({id:'array-syntax',source:'10 PRINT A(1\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'array-empty',source:'10 PRINT A()\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'array-string-value',source:'10 A=1:PRINT A$(1);"|"\n',expected:'|\r\n'});
+run({id:'for-constant-forms',source:"10 FOR I%=1 TO 3:PRINT I%;:NEXT:PRINT\n20 FOR J%=5 TO 2:PRINT \"ONCE\";J%:NEXT\n40 FOR L%=0 TO 0:PRINT \"Z\";L%:NEXT\n80 FOR N%=2 TO 4 STEP 2:PRINT N%;:NEXT:PRINT\n90 FOR O%=1 TO 2.5:PRINT O%;:NEXT:PRINT\n100 FOR P%= 3 TO  4 :PRINT P%;:NEXT:PRINT\n110 FOR Q%=1TO2:PRINT Q%;:NEXT Q%:PRINT\n120 FOR R=1 TO 2:PRINT R;:NEXT:PRINT\n130 IF 1 THEN FOR S%=1 TO 2:PRINT S%;:NEXT:PRINT\n140 FOR T%=1 TO 3:FOR U%=1 TO 2:PRINT T%*U%;:NEXT U%,T%:PRINT\n150 FOR V%=7 TO 9\n160 PRINT V%;\n170 NEXT V%:PRINT V%\n",expected:" 1  2  3 \r\nONCE 5 \r\nZ 0 \r\n 2  4 \r\n 1  2 \r\n 3  4 \r\n 1  2 \r\n 1  2 \r\n 1  2 \r\n 1  2  2  4  3  6 \r\n 7  8  9  10 \r\n"});
+run({id:'for-constant-start-range',source:"10 FOR I%=40000 TO 1:NEXT\n",expected:"?ILLEGAL QUANTITY ERROR IN 10\r\n",runtimeError:true});
 run({id:'for-once',source:'10 FOR I=2 TO 1:PRINT I:NEXT\n',expected:' 2 \r\n'});
 run({id:'for-final-value',source:'10 FOR I=1 TO 2:NEXT I:PRINT I\n',expected:' 3 \r\n'});
 run({id:'for-count',source:'10 FOR I=1 TO 3\n20 PRINT I;\n30 NEXT\n',expected:' 1  2  3 '});

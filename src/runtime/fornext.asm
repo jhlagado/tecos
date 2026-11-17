@@ -55,6 +55,35 @@ FORLIM:
   ldir
   ret
 
+; A FOR whose integer variable runs
+; from a constant to a constant limit,
+; STEP 1. The CALL is followed by the
+; variable's cell, its start as a word
+; and the limit's four f32 bytes, then
+; the body. Store the start, keep the
+; limit and run on into FORPUSHI, as
+; the long form does. Main registers
+; change.
+
+FORCONST:
+  pop hl         ; the inline words
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; DE = the cell
+  inc hl
+  ld a,(hl)
+  ld (de),a      ; the start's low byte
+  inc hl
+  inc de
+  ld a,(hl)
+  ld (de),a      ; and its high byte
+  inc hl         ; HL = the limit
+  dec de
+  push de        ; the cell
+  call FORLIM    ; HL = the body
+  ex (sp),hl     ; HL = the cell
+  ld de,0        ; STEP 1
+
 ; Push a FOR frame and run the body. HL
 ; is the variable's cell, DE the step's
 ; f32 slot, or zero for STEP 1, and the
