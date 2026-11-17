@@ -135,8 +135,61 @@ programs print as before, but for the five that print layout or timing.
   the status they give TEC-OS, and START's later checks use short jumps.
   This pays for `BSAFE`: the console core is 456 bytes, 5 fewer.
 
-Caverns is 29,824 file bytes, 29,781 logical, after 29,952 and 29,867.
-HELLO is 496 logical bytes. The qualifier now checks that a compiled
-program has the old vectors in place at every function 2 and function 10
-call, that a vector byte is claimed and given back in pairs, and that an
-image `START` refuses writes no vector at all.
+- **A short FOR.** A FOR whose integer variable runs from digits up to
+  32767 to a limit of digits that ends the statement, with no `STEP`,
+  is the slot reset, `CALL FORCONST`, the cell, the start and the
+  limit's f32: 12 bytes where the long form takes 45. `FORCONST` stores
+  the start, keeps the limit and runs on into `FORPUSHI`, so the frame
+  is the one the long form builds. The FOR module grows by 21 bytes.
+  Caverns has 17 such loops among its 21.
+- **A shared publish.** A computed number in its slot was published by
+  four stores, 10 bytes: `XOR A`, the tag, the new slot top and its
+  store. It is now `CALL PUBNUM` and the tag's address, 5 bytes.
+  `PUBNUM` shares `NUMLIT`'s tail and leaves A zero and Z as the stores
+  did. The code after any value relies on no other register, since
+  `NUMLIT` has always changed them. The core grows by 13 bytes, and
+  each such value takes about 100 cycles more.
+
+| Step | Caverns logical bytes | Saved |
+| --- | ---: | ---: |
+| Before | 29,867 | |
+| The jump check, ^C and the shared exit | 29,781 | 86 |
+| The short FOR | 29,208 | 573 |
+| The shared publish | 28,946 | 262 |
+
+Caverns is 29,056 file bytes, 28,946 logical, after 29,952 and 29,867.
+HELLO is 509 logical bytes, still a 512-byte file. `BAZA.COM` is 13,440
+file bytes, a record more. Against the round before, b1 to b4, b6 and b7
+are the same or a little faster, b5, a loop of f32 arithmetic on
+variables, is 2.2% slower, and b8 and b9 0.1% and 0.3% slower. BOUNCE
+runs at the same 48.5 passes a second. The qualifier now checks that a
+compiled program has the old vectors in place at every function 2 and
+function 10 call, that a vector byte is claimed and given back in pairs,
+and that an image `START` refuses writes no vector at all.
+
+## Where Caverns' bytes go
+
+Of the 28,946 logical bytes, 20,930 are the program's own code and data
+and the rest the runtime modules it uses. About 8,000 of the 20,930 are
+text: 4,499 bytes of strings in `DATA` and 2,996 in `PRINT` literals,
+with their length bytes. String work itself is small: 11 calls compare
+strings, 4 join them, 4 take `LEN` and 4 `MID$`. The calls the code
+makes most are:
+
+| Call | Sites | Bytes at each site |
+| --- | ---: | ---: |
+| `RETURN` | 77 | 3 |
+| `PUBNUM`, a computed value | 55 | 5 |
+| `I16F32`, an integer variable read as a value | 49 | 15 with its publish |
+| `NUMLIT`, a literal | 46 | 9 |
+| `GOSUB`'s push | 35 | 15 with its record and jump |
+| one subscript of an array | 34 | about 14 |
+
+Two of these could shrink further. An integer variable read as a value
+could be one call with the variable and the slot inline, 8 bytes
+instead of 15, about 340 bytes in Caverns. `GOSUB`'s push could take its
+line from the context, which the record before it has just set, and its
+return address from its own return, 9 bytes instead of 15, about 210
+bytes. Packing the text would save more, perhaps a quarter of its 8,000
+bytes, at the cost of unpacking it each time it is printed or read.
+

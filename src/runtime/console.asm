@@ -90,10 +90,31 @@ NUMLIT:
   ld bc,4
   ldir           ; the value first
   ex (sp),hl     ; HL = the tag
+
+NUMTAG:
   xor a
   ld (hl),a      ; a number
   ld (CONTEXT+8),de
   ret            ; past the bytes
+
+; Publish a computed number already in
+; its slot: the CALL is followed by the
+; slot's tag address. Store tag 0, then
+; evalTop past the slot, as NUMLIT
+; does, leaving A zero and Z. Returns
+; past the word. BC, DE and HL change.
+
+PUBNUM:
+  pop hl         ; the tag address
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; DE = the tag
+  inc hl
+  push hl        ; the return
+  ld hl,5        ; a slot's size
+  add hl,de      ; past the slot
+  ex de,hl       ; HL = the tag
+  jr NUMTAG
 
 ; Free every evaluation slot: evalTop
 ; back to the arena's base, which the
@@ -491,3 +512,4 @@ APPSTART:
   DW FAIL,APPJUMP+1,COLUMN
   DW CONTEXT,SRCLINE,INLPRINT,PRNEW
   DW NUMLIT,SRCSTMT,EVEMPTY+1,BSAFE
+  DW PUBNUM

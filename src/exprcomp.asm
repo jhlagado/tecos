@@ -974,8 +974,10 @@ XSAVE:
 ; XPVALADR: emit the store of its tag,
 ; then evalTop past it. XPPUBL makes it
 ; a number and XPPUBT type A, 1 for a
-; string, also recorded in XPTYPES. Main
-; registers change.
+; string, also recorded in XPTYPES. A
+; number is CALL PUBNUM and the tag's
+; address, 5 bytes where the stores
+; take 10. Main registers change.
 
 XPPUBL:
   xor a          ; a number
@@ -983,13 +985,22 @@ XPPUBL:
 XPPUBT:
   call XPTYSET   ; its type in XPTYPES
   or a
-  ld a,175       ; XOR A, tag 0
-  jr z,XPPTAG
+  jr nz,XPPSTR
+  ld a,$CD       ; CALL PUBNUM
+  ld de,RT_PUB
+  call EMITRT    ; with the console
+  ld de,(XPVALADR)
+  dec de         ; the tag byte
+  rst $10
+  ret
+
+; A string: LD A,1, LD (tag),A, then
+; evalTop.
+
+XPPSTR:
   ld a,$3E       ; LD A,1, tag 1
   rst $08
   ld a,1
-
-XPPTAG:
   rst $08
   ld a,$32       ; LD (tag),A
   rst $08
