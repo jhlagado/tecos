@@ -15,15 +15,20 @@ these tools accept, rather than impose a 20–25 KiB document ceiling.
 
 ## Order and compatibility
 
-1. Address TAS's known reliability issues while retaining its current capacity
-   architecture, now accepted as adequate for practical use. Preserve language
-   and self-hosting checks. Capacity redesign/extra capacity benchmarks are
-   deferred unless real workloads demonstrate a need. Do not resume Baza squeezing.
-2. Prototype disk-backed TED document storage, block-file operations and a safe
-   maximal-TPA launch/return path. Measure memory, I/O and edit response before
-   choosing window sizes or additional overlays.
+1. Develop the experimental paged TED successor now, with a minimum 64 KiB
+   document target. PG1's native read cache is implemented under
+   `experimental/ted-paged`; editable pages and safe Save are next. Retain the
+   existing TED executable and source until comparison and review.
+2. Measure memory, I/O and edit response before choosing the working-set size
+   or additional overlays. TEC-OS eviction/recovery work is separate and is
+   not a dependency of this editor prototype.
 3. Add the complete selection/undo/navigation/help workflow on all required
    consoles, then source-editing conveniences.
+
+TAS capacity is accepted as adequate. Its known reliability issues remain
+separate backlog; capacity redesign and further Baza squeezing are deferred.
+The active [Origo tracker](https://github.com/jhlagado/origo/blob/777a2e3a4bc58252d9c25b11480d8af52cd90a6c/studies/p2-thorium/stages/ted-paged/plan.md)
+records the owner direction and implementation stages.
 
 Required: **PICO9918 at 32/40/80 columns, serial ANSI and HD44780 character
 LCD 20x4**. Optional: GLCD 21x8. Required-console behavior is part of completion,

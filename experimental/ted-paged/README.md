@@ -1,7 +1,7 @@
 # Experimental paged TED
 
-Owner authorization: 18 November 2026. Tracking lives in Origo
-`studies/p2-thorium/stages/ted-paged/plan.md`. TEC-OS eviction design is parked in
+Owner authorization: 18 November 2026. Tracking lives in the
+[Origo project plan](https://github.com/jhlagado/origo/blob/777a2e3a4bc58252d9c25b11480d8af52cd90a6c/studies/p2-thorium/stages/ted-paged/plan.md). TEC-OS eviction design is parked in
 P3 and is not a dependency. Existing `ted/src`, `dist/TED.COM`, build pins and
 TDB remain unchanged.
 

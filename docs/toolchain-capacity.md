@@ -15,7 +15,8 @@ not start a disk-backed symbol/fixup or two-pass redesign merely to maximize
 capacity. Retain existing evidence and limits. Revisit capacity if an actual
 useful workload fails or source organization becomes an unreasonable burden.
 This is a practical scope decision, not a claim that all possible programs fit.
-Prioritize the known TAS reliability repairs, then the disk-backed editor.
+The latest owner direction prioritizes the experimental disk-backed TED
+successor now. Known TAS reliability repairs remain separate backlog.
 The capacity investigations below remain optional background, not committed
 implementation work.
 

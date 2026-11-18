@@ -1,9 +1,13 @@
-# Agreed launch, eviction and recovery plan
+# Parked launch, eviction and recovery design
 
 18 November 2026. Design decisions from the subsequent discussion; not an
 implemented loader/ABI or a measured ROM/RAM allocation. This records the
 chosen suspend/resume approach and supersedes the tentative recommendation
 to move chain parsing into the ROM CCP.
+
+This speculative OS direction is handed off to
+[Origo P3](https://github.com/jhlagado/origo/blob/777a2e3a4bc58252d9c25b11480d8af52cd90a6c/studies/p3-tec-os/drafts/eviction-continuations.md).
+It is not a dependency of the active experimental TED successor.
 
 ## Program contract
 
