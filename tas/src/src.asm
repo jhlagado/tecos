@@ -66,6 +66,8 @@ FILLW:
                  ; BDOS: no more
                  ; records.
   jr nz,.eof
+  call SPINSTEP  ; One tick per source
+                 ; record read.
   ld hl,(RECS)   ; RECS counts records
                  ; read from this file.
   inc hl
@@ -555,3 +557,76 @@ FILEEND:
   add hl,de
   jp NEWLINE     ; HL is the parent's
                  ; next line.
+
+; SPINSTEP turns the mark on the first
+; source record and each eighth after.
+; It preserves the main registers and
+; IX/IY even across console BDOS calls.
+; No clock, interrupt or RST is needed.
+
+SPINSTEP:
+  push af        ; The caller's flags.
+  ld a,(SPINTICK)
+  inc a          ; Eight-bit wrap keeps
+                 ; the same cadence.
+  ld (SPINTICK),a
+  and 7          ; Only one in eight
+                 ; records prints.
+  cp 1
+  jr nz,.done
+  push bc        ; BDOS may change the
+                 ; main registers.
+  push de
+  push hl
+  ld a,(SPINTICK)
+  rrca           ; Record eighths select
+                 ; the next mark.
+  rrca
+  rrca
+  and 3
+  ld e,a
+  ld d,0
+  ld hl,SPINMARK
+  add hl,de      ; The mark's address.
+  ld e,(hl)
+  call SPINCHAR
+  ld e,8         ; Leave the cursor on
+                 ; the mark.
+  call SPINCHAR
+  ld a,1
+  ld (SPINON),a  ; SPINCLR now owns a
+                 ; visible character.
+  pop hl
+  pop de
+  pop bc
+
+.done:
+  pop af
+  ret
+
+; SPINCLR erases only a shown mark.
+; Call before messages, and before
+; ERROR enables the diagnostic recorder.
+; All main registers may change.
+
+SPINCLR:
+  ld a,(SPINON)
+  or a           ; Usage/open failures
+                 ; may have no mark.
+  ret z
+  xor a
+  ld (SPINON),a
+  ld e,' '       ; Erase and return the
+                 ; cursor to its place.
+  call SPINCHAR
+  ld e,8
+
+; SPINCHAR bypasses PRCH and THOR.ERR.
+; WBDOS preserves IX and IY. Function 6
+; avoids console echo and flow control.
+
+SPINCHAR:
+  ld c,6         ; Direct console.
+  jp WBDOS
+
+SPINMARK: DB    124,47,45,92

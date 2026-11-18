@@ -129,6 +129,7 @@ export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.C
     const name = fcbName(mem, at);
     let result = 0;
     switch (cpu.c) {
+      case 6: // TAS only uses direct console output, never input.
       case 2: text += String.fromCharCode(cpu.e); break;
       case 9: { let p = at; while (mem[p] !== 36) text += String.fromCharCode(mem[p++]); break; }
       case 12: result = 0x22; break;
