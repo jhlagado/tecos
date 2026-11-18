@@ -1,0 +1,77 @@
+{
+  "compiler": "f8d4b8944be95451faa7aa0bc99e611f6793b7d4a8e413344e951e26ede07498",
+  "library": "29c07740630069921f93581c8527d5db057c63a073a95b37c7a020df92ae5e38",
+  "rows": [
+    {
+      "name": "HELLO",
+      "shell": true,
+      "bdosEntry": 43008,
+      "tpaBytes": 42752,
+      "sourceBytes": 34,
+      "lines": 2,
+      "compiled": true,
+      "recordBytes": 512,
+      "sha256": "7e716a0e8bc371c6703e27f665f189fc9d93ffdcf30683924cb935b2b53d54ff",
+      "cycles": 14726936,
+      "hostSeconds": 0.2800405269999999,
+      "stdout": "BAZA T\r\r\nCOM written\r\n\r\nA:SYSTEM>",
+      "logicalBytes": 509,
+      "dynamicBudget": 41475,
+      "run": "T\r\r\nHELLO FROM BAZA\r\n\r\nA:SYSTEM>",
+      "violations": []
+    },
+    {
+      "name": "large source, 2048 REM lines",
+      "shell": false,
+      "bdosEntry": 47496,
+      "tpaBytes": 47240,
+      "sourceBytes": 224211,
+      "lines": 2050,
+      "compiled": true,
+      "recordBytes": 512,
+      "sha256": "7a902b5d5d054736bfc2221fa65d004c694b0f12897a465a8c298aec14eb9948",
+      "cycles": 732748719,
+      "hostSeconds": 12.871722765000001,
+      "stdout": "BAZA T\r\r\nCOM written\r\n\r\nA>",
+      "logicalBytes": 509,
+      "dynamicBudget": 45963,
+      "run": "T\r\r\nLARGE SOURCE OK\r\n\r\nA>",
+      "violations": []
+    },
+    {
+      "name": "Caverns with shell",
+      "shell": true,
+      "bdosEntry": 43008,
+      "tpaBytes": 42752,
+      "sourceBytes": 18405,
+      "lines": 285,
+      "compiled": true,
+      "recordBytes": 29056,
+      "sha256": "0c0d74e09bbb0bafee43a22e75d2dab3c3fa69071c96cd94e77a4e6d9464117e",
+      "cycles": 188634228,
+      "hostSeconds": 3.433373846000002,
+      "stdout": "BAZA T\r\r\nCOM written\r\n\r\nA:SYSTEM>",
+      "logicalBytes": 28946,
+      "dynamicBudget": 13038,
+      "play": [
+        "T\r\r\n\u001b[2J\u001b[HDREAMCARDS presents...\r\nCAVERNS by [author] (c) 1983\r\nGNU Public License, 2019\r\nBring treasure home for double points. Take the compass!\r\nLOOK describes, INVENTORY lists, SCORE totals, QUIT finishes.\r\n\r\nInside the bark hut. The door leads north to the clearing.\r\nYou can also see...\r\na useful looking compass , \r\n? ",
+        "LOOK\r\n\r\nInside the bark hut. The door leads north to the clearing.\r\nYou can also see...\r\na useful looking compass , \r\n? ",
+        "QUIT\r\n\r\nScore: 4  out of a possible 126 points in 0  moves.\r\nRanking:\r\nHopeless beginner\r\nAnother adventure?\r\n? ",
+        "N\r\n\r\nA:SYSTEM>"
+      ],
+      "violations": []
+    },
+    {
+      "name": "TAS native self assembly",
+      "sourceBytes": 253611,
+      "files": 23,
+      "outputBytes": 11098,
+      "recordBytes": 11136,
+      "cycles": 281170587,
+      "stdout": "TAS TAS OUT.COM\r\r\nOUT.COM written\r\n\r\nA>",
+      "violations": []
+    }
+  ],
+  "tecOSRom": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "tas": "00e34db203603062c985c31ee53bdd21cb505281d388c8d64155d31cd9b6ccc4"
+}
