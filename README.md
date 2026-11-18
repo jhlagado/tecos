@@ -63,6 +63,11 @@ at that place. From Baza `ae6a00d`, `BAZA` writes and deletes `THOR.ERR` as `TAS
 
 ## TAS
 
+While assembling, TAS turns `|`, `/`, `-` and `\\` on the console, once
+per eight source records (1 KiB), starting at the first record. It clears
+the mark before completion or a diagnostic. No mark enters `THOR.ERR`
+or the generated files. See [the review and validation](docs/tas-review.md).
+
 ```
 A>TAS NAME [OUT.TYP]
 ```

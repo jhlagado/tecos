@@ -30,7 +30,7 @@ export async function build(text, com = DIST, name = "T.ASM") {
   try {
     writeFileSync(join(dir, name), Buffer.from(text.replace(/\r?\n/g, "\r\n") + "\x1a", "latin1"));
     const r = await assemble({ dir, root: name, com });
-    if (r.code === 0xff00 || !r.bytes) return { error: r.console.replace(/\s+/g, " ").trim() };
+    if (r.code === 0xff00 || !r.bytes) return { error: r.console.replace(/[|/\\-]\x08| \x08/g, "").replace(/\s+/g, " ").trim() };
     return { bytes: Buffer.from(r.bytes), dbg: Buffer.from(r.dbg) };
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
