@@ -32,7 +32,8 @@ MSGS:
 
 ; 1: ERUSE
 
-  DB "usage: TAS NAME [OUT.TYP",']'+$80
+  DB "usage: TAS INPUT.ASM [OUTPUT.TYP"
+  DB ']'+$80
 
 ; 2: ERBEG
 

@@ -163,6 +163,7 @@ refused as `invalid string or character`.
 
 A `.COM` must start at 0100h: an image that starts elsewhere is refused as
 `COM output selected. COM must start at 0100H.`
+With no input, TAS prints `usage: TAS INPUT.ASM [OUTPUT.TYP]`.
 Without a second filename, TAS selects COM even when the source name ends in
 `.ASM`. An explicit BIN output, such as `TAS SNAKE9.ASM SNAKE9.BIN`, permits
 a flat image to start where its first `ORG` puts it. No image may pass the top

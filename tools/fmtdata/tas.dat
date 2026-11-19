@@ -90,7 +90,7 @@
       "path": "tas/src/msg.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "64a7f72865616b3fbf31c5291debea9afd57f185ca9d2b25332b80acf22620d7"
+      "sha256": "8ff06149a847344e81e3364b262435cf6bd3f06f123a4cb4800f83e38bb628eb"
     },
     {
       "path": "tas/src/operand.asm",
@@ -2881,224 +2881,217 @@
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 35,
-      "text": "  DB \"usage: TAS NAME [OUT.TYP\",']'+$80",
-      "sha256": "881876e6f45f7a4152e67f427b7deb5b37a1691297e58cfff6a6241622bfad3a",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
-    },
-    {
-      "path": "tas/src/msg.asm",
-      "line": 39,
+      "line": 40,
       "text": "  DB \"expected a label, instruction or directiv\",'e'+$80",
       "sha256": "881f4bc593738e6a2fa00d31b1e7d98092d36ef391d02f98a039d404031223f3",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 43,
+      "line": 44,
       "text": "  DB \"unknown instruction or directiv\",'e'+$80",
       "sha256": "7cd30fc13e933afd40b67decb2d70b325c248df6d008e3c667bee54af1eecf89",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 47,
+      "line": 48,
       "text": "  DB \"name too lon\",'g'+$80",
       "sha256": "409141d4675ae1f3aea9e98c84ef6a512d4719467944a43567b41c6830f422a1",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 51,
+      "line": 52,
       "text": "  DB \"invalid numbe\",'r'+$80",
       "sha256": "2c94920843bdccc34478f02cc266f504387d41092554b149de07eaa06022d4c3",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 55,
+      "line": 56,
       "text": "  DB \"invalid string or characte\",'r'+$80",
       "sha256": "62b7e0c3b22b12350f9febabfc3efc4323aa5a5b761bdb33792640a06ef9fff7",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 59,
+      "line": 60,
       "text": "  DB \"expected an expressio\",'n'+$80",
       "sha256": "0753834ac2768f622c7c09e1ff95867057b8dc7fb9fbcf82c4bc722ece3c4b77",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 63,
+      "line": 64,
       "text": "  DB \"value out of rang\",'e'+$80",
       "sha256": "4c2b7e71ed2d3503c4a07e00a20f0f2ea8bb7c4092d67c39a141a67b539338d1",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 67,
+      "line": 68,
       "text": "  DB \"forward reference too comple\",'x'+$80",
       "sha256": "b42ec10e0c6f70996308bb27b55a525b8ffd280b282ba14ab76c1845a874ed6b",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 71,
+      "line": 72,
       "text": "  DB \"must be known her\",'e'+$80",
       "sha256": "1f55350128b336b46fccdd0029b9e03767c4047c7886e748758333806b7ee42a",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 75,
+      "line": 76,
       "text": "  DB \"symbol already define\",'d'+$80",
       "sha256": "d613d74eb0564100e8748c851c185ab5a82d3cf212c0bfda3b5f0f30361e4884",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 79,
+      "line": 80,
       "text": "  DB \"undefined symbo\",'l'+$80",
       "sha256": "f894325621c3f723b7e8b0bb59a7eccaa3c643ca2494e10700712633845fa706",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 83,
+      "line": 84,
       "text": "  DB \"private label not defined before this global labe\",'l'+$80",
       "sha256": "75ebf908a4f1c4a9f8ea28fcefbdf3ef820304c667500be88d0d8968ce3efae5",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 87,
+      "line": 88,
       "text": "  DB \"private label before any global labe\",'l'+$80",
       "sha256": "3361a18b5c4c21396950605aa261052c7c93f355034f702efe88ee68a541699d",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 91,
+      "line": 92,
       "text": "  DB \"relative jump out of rang\",'e'+$80",
       "sha256": "001b10a45f18dffbc76b40bb4e92c458c3358fedd55dc6533e8efbc323b1313c",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 95,
+      "line": 96,
       "text": "  DB \"unexpected tex\",'t'+$80",
       "sha256": "3509d43b7cf48db3bcdffd611b3048df3deaed032e801401d484b514724e4225",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 99,
+      "line": 100,
       "text": "  DB \"out of memor\",'y'+$80",
       "sha256": "5ee3d9cd8ab23bbf33099369f1a818fb0dcb882077ef914579f49580c472ca03",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 103,
+      "line": 104,
       "text": "  DB \"line too lon\",'g'+$80",
       "sha256": "3f21d1890ab1da857d125ea829086c7892eed0dc98a9574e915ea6f5c241eedc",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 107,
+      "line": 108,
       "text": "  DB \"cannot read fil\",'e'+$80",
       "sha256": "7e46e6aeb91ecdb36c1027398a05388b0369aeb3eff9690b6d88d92eb61535e0",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 111,
+      "line": 112,
       "text": "  DB \"invalid %INCLUD\",'E'+$80",
       "sha256": "b93cd08d09b634279a7c3344cc8377af4b4c7b5ad294800100987f852f9739e4",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 115,
+      "line": 116,
       "text": "  DB \"include cycl\",'e'+$80",
       "sha256": "ef9404d1b40163ca882eb2c1039606ee59933db15266e2304cb2a4f1a62ba7fe",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 119,
+      "line": 120,
       "text": "  DB \"includes too dee\",'p'+$80",
       "sha256": "039708d744a8d5af81c29399738062b0438c83e4e5dfd30c7b5498a788e8c8b6",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 123,
+      "line": 124,
       "text": "  DB \"directive not supporte\",'d'+$80",
       "sha256": "b4d5cb0227751acec5845a5c9328165d376f2d4236cee9c45bf4ef66d569ad51",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 127,
+      "line": 128,
       "text": "  DB \"division by zer\",'o'+$80",
       "sha256": "360b14e9987913af0dcd6eb20fb58f19fa4c873e2bda7b8b082d821183bc8cc1",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 131,
+      "line": 132,
       "text": "  DB \"expression too dee\",'p'+$80",
       "sha256": "8253ece63e7e19a432d738a7d5f698c7d930e6aa065c48fef73b68cee88408de",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 135,
+      "line": 136,
       "text": "  DB \"disk write faile\",'d'+$80",
       "sha256": "94448665c6ff52db76a63fd2edf2b2616a793c3ae33688c02e4839a75420cfca",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 139,
+      "line": 140,
       "text": "  DB \"not relocatabl\",'e'+$80",
       "sha256": "b73357cbc00a5be89868fa64e7c522756e8e24f75cde5fa05d2ea66c1ec2cfd9",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 148,
+      "line": 149,
       "text": "  DB \"ORG goes backwar\",'d'+$80",
       "sha256": "ec56631d3b75c273c43b03b0daeb4e8ce0a7b6cab3ebaea355dd022ff27b6501",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 152,
+      "line": 153,
       "text": "  DB \"INIT and REMOVE require\",'d'+$80",
       "sha256": "64188e478bdfb8a21f0b76114b4de67c134c7c75d6be0984556d236df8a479db",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 156,
+      "line": 157,
       "text": "  DB \"operands are not vali\",'d'+$80",
       "sha256": "92c1900a7254603461e3ff956788ff4c5a4d41f0fad15b2416f66fa6936e9a1c",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 160,
+      "line": 161,
       "text": "  DB \"unbalanced %I\",'F'+$80",
       "sha256": "70df5277676366ec916680a9c78cc048efeeb642c04ee82d072c1b8cbb810e50",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 165,
+      "line": 166,
       "text": "  DB \"read-onl\",'y'+$80",
       "sha256": "a7c2670b01807b51f3b328df07af8d5c8a99ce9fe60e41ebe32e4d7497839556",
       "reason": "Exact current unlabelled directive/data continuation bytes"
@@ -5702,16 +5695,30 @@
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 143,
+      "line": 144,
       "text": "  DB \"COM output selected. \"",
       "sha256": "da61a799fab762ecf36794472706568588141a9e7ebce7b174e4fccf5bb76837",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 144,
+      "line": 145,
       "text": "  DB \"COM must start at 0100H\",'.'+$80",
       "sha256": "ab53562e89b829bd5ed307a30f2c12955f4ad2a258e6b991864ada21bcdcc8ff",
+      "reason": "Exact current unlabelled directive/data continuation bytes"
+    },
+    {
+      "path": "tas/src/msg.asm",
+      "line": 35,
+      "text": "  DB \"usage: TAS INPUT.ASM [OUTPUT.TYP\"",
+      "sha256": "bfa9f29477472d0eb13089a0450324a6d7540dff7b84a35ba82233b5a9d06818",
+      "reason": "Exact current unlabelled directive/data continuation bytes"
+    },
+    {
+      "path": "tas/src/msg.asm",
+      "line": 36,
+      "text": "  DB ']'+$80",
+      "sha256": "4e66d92a46ea2cc63826f30bbebb848261d0499238cc0d86dd6f6ef0ad9ab96d",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     }
   ],
@@ -5726,7 +5733,7 @@
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 39,
+      "line": 40,
       "text": "  DB \"expected a label, instruction or directiv\",'e'+$80",
       "sha256": "881f4bc593738e6a2fa00d31b1e7d98092d36ef391d02f98a039d404031223f3",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns",
@@ -5734,7 +5741,7 @@
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 43,
+      "line": 44,
       "text": "  DB \"unknown instruction or directiv\",'e'+$80",
       "sha256": "7cd30fc13e933afd40b67decb2d70b325c248df6d008e3c667bee54af1eecf89",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns",
@@ -5742,7 +5749,7 @@
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 55,
+      "line": 56,
       "text": "  DB \"invalid string or characte\",'r'+$80",
       "sha256": "62b7e0c3b22b12350f9febabfc3efc4323aa5a5b761bdb33792640a06ef9fff7",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns",
@@ -5750,7 +5757,7 @@
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 67,
+      "line": 68,
       "text": "  DB \"forward reference too comple\",'x'+$80",
       "sha256": "b42ec10e0c6f70996308bb27b55a525b8ffd280b282ba14ab76c1845a874ed6b",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns",
@@ -5758,7 +5765,7 @@
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 83,
+      "line": 84,
       "text": "  DB \"private label not defined before this global labe\",'l'+$80",
       "sha256": "75ebf908a4f1c4a9f8ea28fcefbdf3ef820304c667500be88d0d8968ce3efae5",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns",
@@ -5766,7 +5773,7 @@
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 87,
+      "line": 88,
       "text": "  DB \"private label before any global labe\",'l'+$80",
       "sha256": "3361a18b5c4c21396950605aa261052c7c93f355034f702efe88ee68a541699d",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns",
