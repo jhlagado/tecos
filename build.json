@@ -9,8 +9,8 @@
   "artifacts": {
     "TAS.COM": {
       "built": "tools/build-tas.sh",
-      "bytes": 11123,
-      "sha256": "63c2c96dc7be5dce6cbbb605d16edc8f84c275524b616d0316c90b41be2e4802"
+      "bytes": 11131,
+      "sha256": "b77762f7c2172def224c45b0ab88035d95532309b0522349e6bcf1f5a16f3af3"
     },
     "TDB.COM": {
       "built": "tools/build-tdb.mjs",
