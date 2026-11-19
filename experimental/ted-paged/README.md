@@ -12,9 +12,9 @@ explicitly rejects offsets >=16 MiB. Cache-page IDs are 16-bit. No whole-file
 RAM copy is retained. The native program uses real TEC-OS BDOS open/sequential
 read/random read; the host only prepares cards and calls exported probe entries.
 
-Next slices add editable/versioned pages, split/merge and safe Save, then
-integrate the existing presentation/command structure into a separate TED
-candidate. Do not promote a read cache as proof of insertion/undo/save behavior.
+PG2 now adds the native span-edit prototype described below. Safe Save, working
+store reclamation and interactive integration remain later slices. Do not
+promote the read cache or this editing probe as a complete editor.
 
 Owner clarification, 20 November: read/write efficiency is a continuing design
 requirement, not work deferred until the editor functions. Measure native
@@ -63,3 +63,56 @@ file. This sparse test layout is not the successor editor's final RAM budget.
 No editable pages, gap movement, split/merge, undo or Save is implemented in
 PG1. The exact existing text before the first SUB is read without newline
 normalization; text validation/import policy belongs to the next slices.
+
+## Native I/O baseline and PG2 editing probe
+
+The owner ranks correctness/data preservation first and efficiency second.
+`test/native-io.mjs` runs native sequential reads and copies at 64/128/256 KiB,
+with 128/512/2048-byte batching but the same reserved 2048-byte buffer. It
+observes actual ROM BDOS calls and sector-routine entries, verifies every
+successful read and completed output, and measures through close and function
+48 flush. It includes failure returns after real I/O, actual disk-full,
+existing-target preservation, a partial final record, and fragmented input.
+It is a copy-to-new-file baseline, not safe replacement or hardware timing.
+
+`src/edit.asm` combines PG1 with `src/spans.asm`. PG2 references unchanged
+source spans and appends inserted bytes to an owned `EDIT.$$$`. A separate
+staging map is published only after append/close/flush succeeds. Deletions
+trim spans without copying the remaining file. Adjacent spans from contiguous
+backing bytes merge. The two maps are bounded at 64 nine-byte descriptors;
+capacity rejection happens before insertion I/O. Each insert accepts at most
+1024 bytes; positions/lengths are 32-bit with an explicit <16 MiB bound.
+
+Twenty native assertion cases cover growth beyond 64 KiB, record/page/CRLF
+boundaries, full byte comparisons against an independent model, seeded mixed
+edits, range/capacity rejection, working-store offsets beyond 64 KiB, existing
+workspace preservation, disk-full, returned read/write/close/flush failures
+and retry. The original source stays unchanged. These are explicit harness
+assertions, not the zero-test summary emitted by imported Node fixtures.
+
+The first correct reader took 39.795 emulated seconds at 4 MHz to validate a
+65,557-byte edited document. Bounded range copies from cached pages reduce
+that to 10.294 seconds with the same document and correctness checks. Both
+results are retained in `evidence/pg2-byte-read.json` and `evidence/pg2.json`.
+This is a native-cycle comparison, not host wall time or a physical board test.
+
+This is still a probe called at exported native entry points, not a user
+command. It has no Save, undo, compaction or restart recovery; metadata lives
+in RAM. Close retains scratch for inspection, not a recoverable session.
+Original input ends at the first SUB; inserted bytes are byte-oriented with
+no text validation yet. Small synchronous inserts can be expensive and consume
+a whole 128-byte record; buffered typing and fragment/reclamation policy are
+required before interactive adoption. See [engine contract](engine.md).
+
+With prepared TEC-OS fixtures and their pinned host runner:
+
+```sh
+node tools/fmtcheck.mjs experimental/ted-paged/io-style.dat
+node tools/fmtcheck.mjs experimental/ted-paged/edit-style.dat
+TECOS=/path/to/tec-os TECOS_TAS_HOST=/path/to/tas-host node experimental/ted-paged/test/native-io.mjs
+TECOS=/path/to/tec-os TECOS_TAS_HOST=/path/to/tas-host node experimental/ted-paged/test/native-edit.mjs
+```
+
+`IO_SMOKE=1` selects a smaller timing matrix; correctness/failure checks still
+run. Full I/O results are `build/ted-paged/io.json`; PG2 results are
+`build/ted-paged/pg2.json`. Selected results are retained under `evidence/`.

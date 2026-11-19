@@ -523,75 +523,114 @@ EDREAD:
   or a
   sbc hl,de
   jp nc,EDRANGE
+  ld hl,(READLEN)
+  ld (READLEFT),hl
   ld hl,RPOS
   ld de,EDITPOS
   call COPY32
   ld hl,READBUF
   ld (READAT),hl
-  xor a
-  ld (READNODE),a
 
-.byte:
-  ld hl,(RCOUNT)
-  ld de,(READLEN)
-  or a
-  sbc hl,de
+.range:
+  ld hl,(READLEFT)
+  ld a,h
+  or l
   ret z
+  ld (CHUNK),hl
   ld hl,RPOS
   ld de,DOCLEN
   call CMP32
   ret z
-  ld a,(READNODE)
-  or a
-  jr z,.find
-  ld hl,RPOS
-  ld de,NODEEND
-  call CMP32
-  jr c,.find
-  jr z,.find
-  jr .mapped
-
-.find:
   call FINDSPAN
   ld a,(EDERR)
   or a
   ret nz
-  ld a,1
-  ld (READNODE),a
+  ld hl,PART
+  ld de,NODEEND
+  call COPY32
+  ld hl,PART
+  ld de,RPOS
+  call SUB32
+  ld hl,(PART+2)
+  ld a,h
+  or l
+  jr nz,.kind
+  ld hl,(PART)
+  call MINCHUNK
 
-.mapped:
+.kind:
   ld a,(NODE)
   or a
   jr nz,.log
+  ld hl,(OFFSET)
+  ld a,h
+  and 3
+  ld h,a
+  ex de,hl
+  ld hl,1024
+  or a
+  sbc hl,de
+  call MINCHUNK
   call PGGET
-  ld b,a
+  ld (SPANPTR),hl
   ld a,(ERROR)
   or a
   jp nz,EDIO
-  ld a,b
-  jr .take
+  jr .copy
 
 .log:
+  ld a,(OFFSET)
+  and 127
+  ld e,a
+  ld d,0
+  ld hl,128
+  or a
+  sbc hl,de
+  call MINCHUNK
   call LOGGET
-  ld b,a
+  ld (SPANPTR),hl
   ld a,(EDERR)
   or a
   ret nz
-  ld a,b
 
-.take:
-  ld hl,(READAT)
-  ld (hl),a
-  inc hl
-  ld (READAT),hl
+.copy:
+
+; PGGET/LOGGET return HL at the cached
+; byte. CHUNK cannot cross its page or
+; record, the span, request or EOF.
+; This internal contract is bound to
+; the retained cache source identity.
+
+  ld hl,(SPANPTR)
+  ld de,(READAT)
+  ld bc,(CHUNK)
+  ldir
+  ld (READAT),de
   ld hl,(RCOUNT)
-  inc hl
+  ld de,(CHUNK)
+  add hl,de
   ld (RCOUNT),hl
+  ld hl,(READLEFT)
+  or a
+  sbc hl,de
+  ld (READLEFT),hl
+  ld hl,PART
+  call ZERO32
+  ld hl,(CHUNK)
+  ld (PART),hl
   ld hl,RPOS
-  call COUNT
-  ld hl,OFFSET
-  call COUNT
-  jr .byte
+  ld de,PART
+  call ADD32
+  jp .range
+
+MINCHUNK:
+  ld de,(CHUNK)
+  or a
+  sbc hl,de
+  ret nc
+  add hl,de
+  ld (CHUNK),hl
+  ret
 
 FINDSPAN:
   ld hl,CURPOS
@@ -818,7 +857,6 @@ INSERT:   DB    0
 PLACED:   DB    0
 SCANLEFT: DB    0
 LOGVALID: DB    0
-READNODE: DB    0
 EDITPOS:  DS    4
 DELETE:   DS    4
 DOCLEN:   DS    4
@@ -843,6 +881,9 @@ APPAT:    DW    0
 APPENDAT: DW    0
 APPBYTES: DW    0
 READAT:   DW    0
+READLEFT: DW    0
+CHUNK:    DW    0
+SPANPTR:  DW    0
 PREV:     DW    0
 NODE:     DS    SPANLEN
 TEMP:     DS    SPANLEN

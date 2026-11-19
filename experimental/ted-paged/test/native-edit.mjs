@@ -21,6 +21,7 @@ const set32 = (m, at, value) => { for (let i = 0; i < 4; i++) m.write(at + i, va
 const bytes = (m, at, length) => Buffer.from(Array.from({ length }, (_, i) => m.read(at + i)));
 const cases = [];
 const readComparisons = [];
+const openMeasurements = [];
 
 function rig(length = 65536, existing = false, fullDisk = false) {
   const source = Buffer.from(Array.from({ length }, (_, i) => i % 2048 === 2047 ? 13 : i % 2048 === 0 && i ? 10 : 65 + i % 26));
@@ -32,7 +33,12 @@ function rig(length = 65536, existing = false, fullDisk = false) {
   const sourceFile = Buffer.from(a.read('SOURCE.TXT'));
   const m = boot(image), cpu = m.cpu.cpu;
   m.type('PGEDIT\r');
+  m.runUntil(() => m.pc === names.START, 1_000_000_000, 'PG2 COM load');
+  const openStart = m.cycles;
   m.runUntil(() => m.pc === names.PARK, 1_000_000_000, 'PG2 source scan');
+  openMeasurements.push({ bytes: length, cycles: m.cycles - openStart,
+    secondsAt4MHz: (m.cycles - openStart) / 4_000_000,
+    scope: 'PG1 source length scan through SUB, excluding COM load and workspace creation' });
   assert.equal(get32(m, names.LENGTH), source.length);
   const call = entry => {
     cpu.sp = names.STACK - 2;
@@ -163,8 +169,10 @@ for (let i = 0; i < 64; i++) {
     assert.deepEqual(full.image, image, 'capacity rejection happens before disk I/O');
     rejected = true; break;
   }
+  full.model = Buffer.concat([full.model.subarray(0, i * 30), Buffer.from('X'), full.model.subarray(i * 30)]);
 }
 assert.ok(rejected);
+full.check(full.model);
 cases.push({ case: 'bounded descriptor capacity rejects before I/O without changing live document' });
 const existing = rig(0, true);
 assert.match(Buffer.from(volume(existing.image, 'A').read('EDIT.$$$')).toString('latin1'), /^keep existing workspace/);
@@ -205,6 +213,17 @@ assert.deepEqual(readFault.snapshot(), accepted);
 assert.deepEqual(readFault.read(1023, 8), Buffer.from('log read'));
 cases.push({ case: 'working-record read failure preserves document; retry reloads invalid cache' });
 
+const append = rig(0);
+for (let i = 0; i < 65; i++) {
+  const data = Buffer.alloc(1024, 33 + i);
+  assert.equal(append.insert(append.model.length, data).error, 0);
+  append.model = Buffer.concat([append.model, data]);
+}
+assert.equal(append.m.read(names.NODES), 1, 'contiguous log appends merge without growing the map');
+assert.equal(get32(append.m, names.TAIL), 66560, 'append offsets cross 64 KiB without wrap');
+append.check(append.model);
+cases.push({ case: '65 maximum-size appends cross 64 KiB in the edit store, coalesce and compare every byte' });
+
 const out = resolve(process.argv[2] ?? join(root, 'build/ted-paged/pg2.json'));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify({ kind: 'PG2 native span-edit prototype', scope: 'No UI, Save, undo, power-loss recovery or adoption claim',
@@ -212,5 +231,5 @@ writeFileSync(out, JSON.stringify({ kind: 'PG2 native span-edit prototype', scop
   runnerSha256: sha(readFileSync(fileURLToPath(import.meta.url))), binaryBytes: bin.bytes.length, binarySha256: sha(bin.bytes),
   tasSha256: sha(readFileSync(join(root, 'dist/TAS.COM'))), romSha256: sha(readFileSync(join(tecos, 'build/tecos/tecos.rom'))),
   descriptorBytes: 2 * 64 * 9, originalCacheBytes: 2048, insertBufferBytes: 1024, readBuffersBytes: 256,
-  stackReservationBytes: 256, addressSpanEnd: names.LOGBUF + 128, cases: cases.length, readComparisons, rows: cases }, null, 2) + '\n');
+  stackReservationBytes: 256, addressSpanEnd: names.LOGBUF + 128, cases: cases.length, openMeasurements, readComparisons, rows: cases }, null, 2) + '\n');
 console.log(`PG2: ${cases.length} native edit cases passed; ${out}`);
