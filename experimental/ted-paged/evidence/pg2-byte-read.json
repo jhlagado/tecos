@@ -1,0 +1,193 @@
+{
+  "kind": "PG2 native span-edit prototype",
+  "scope": "No UI, Save, undo, power-loss recovery or adoption claim",
+  "sources": {
+    "edit.asm": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1",
+    "spans.asm": "87227d3e4a134f61e6475ed6cf8a93f86ba1f2436f6cfcb484219a22ba3cc55f",
+    "cache.asm": "cb92d345450ea21904f3e58974863e415e5ef2a855f3c526952f71aa437e548b"
+  },
+  "runnerSha256": "2624a03ca5f3f071486bc4eef0b0d1ddfde93c89c9932f914af1d3f8b33146b3",
+  "binaryBytes": 3567,
+  "binarySha256": "8a18384c5ff5062b56ecce34f944f9816c0640899156349324959d93d768b2ba",
+  "tasSha256": "00e34db203603062c985c31ee53bdd21cb505281d388c8d64155d31cd9b6ccc4",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "descriptorBytes": 1152,
+  "originalCacheBytes": 2048,
+  "insertBufferBytes": 1024,
+  "readBuffersBytes": 256,
+  "stackReservationBytes": 256,
+  "addressSpanEnd": 21760,
+  "cases": 19,
+  "readComparisons": [
+    {
+      "bytes": 65557,
+      "cycles": 159179691,
+      "secondsAt4MHz": 39.79492275,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 62474,
+      "cycles": 157641438,
+      "secondsAt4MHz": 39.4103595,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 53374,
+      "cycles": 142764688,
+      "secondsAt4MHz": 35.691172,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 0,
+      "cycles": 1120,
+      "secondsAt4MHz": 0.00028,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 12,
+      "cycles": 35278,
+      "secondsAt4MHz": 0.0088195,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 4096,
+      "cycles": 8887947,
+      "secondsAt4MHz": 2.22198675,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 4101,
+      "cycles": 8780530,
+      "secondsAt4MHz": 2.1951325,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 4096,
+      "cycles": 8669561,
+      "secondsAt4MHz": 2.16739025,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 4101,
+      "cycles": 8780530,
+      "secondsAt4MHz": 2.1951325,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 4096,
+      "cycles": 8669561,
+      "secondsAt4MHz": 2.16739025,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 4101,
+      "cycles": 8780530,
+      "secondsAt4MHz": 2.1951325,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 4096,
+      "cycles": 8669561,
+      "secondsAt4MHz": 2.16739025,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    },
+    {
+      "bytes": 4096,
+      "cycles": 8669561,
+      "secondsAt4MHz": 2.16739025,
+      "scope": "full validation read through the public 128-byte API, including span lookup and page misses"
+    }
+  ],
+  "rows": [
+    {
+      "case": "insert at record/page/64K boundary or start",
+      "pos": 1023,
+      "bytes": 8,
+      "error": 0,
+      "cycles": 532159
+    },
+    {
+      "case": "insert at record/page/64K boundary or start",
+      "pos": 65535,
+      "bytes": 8,
+      "error": 0,
+      "cycles": 522912
+    },
+    {
+      "case": "insert at record/page/64K boundary or start",
+      "pos": 0,
+      "bytes": 5,
+      "error": 0,
+      "cycles": 526580
+    },
+    {
+      "case": "complete grown document byte comparison",
+      "bytes": 65557,
+      "sha256": "e75d118fc67b75e6741299993bbced4e77810ad1d296b7948c778fb981123882"
+    },
+    {
+      "case": "delete across pages or at document ends",
+      "pos": 1000,
+      "count": 3073,
+      "error": 0,
+      "cycles": 22956
+    },
+    {
+      "case": "delete across pages or at document ends",
+      "pos": 62479,
+      "count": 5,
+      "error": 0,
+      "cycles": 22410
+    },
+    {
+      "case": "delete across pages or at document ends",
+      "pos": 0,
+      "count": 5,
+      "error": 0,
+      "cycles": 19291
+    },
+    {
+      "case": "complete document after multi-page deletion",
+      "bytes": 62474,
+      "sha256": "669f425d44d0887a2c8f00920c19da3a8924489829a1558e9363d96aadeccee9"
+    },
+    {
+      "case": "16 seeded mixed edits with full independent comparison",
+      "bytes": 53374,
+      "sha256": "66523968b15ec0afab7d8c69e3c9f13f877faf7058b1049b0d5b013e45712c68"
+    },
+    {
+      "case": "out-of-range edits preserve active map, length and log tail"
+    },
+    {
+      "case": "zero edits, EOF insertion, delete all, insert into empty and close"
+    },
+    {
+      "case": "returned write/close/flush failure leaves edit uncommitted; retry works",
+      "fn": 34
+    },
+    {
+      "case": "returned write/close/flush failure leaves edit uncommitted; retry works",
+      "fn": 16
+    },
+    {
+      "case": "returned write/close/flush failure leaves edit uncommitted; retry works",
+      "fn": 48
+    },
+    {
+      "case": "bounded descriptor capacity rejects before I/O without changing live document"
+    },
+    {
+      "case": "pre-existing workspace refused and preserved"
+    },
+    {
+      "case": "delete inserted span rejoins contiguous original spans"
+    },
+    {
+      "case": "actual disk-full insertion preserves accepted map and document"
+    },
+    {
+      "case": "working-record read failure preserves document; retry reloads invalid cache"
+    }
+  ]
+}
