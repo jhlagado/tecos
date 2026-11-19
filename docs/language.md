@@ -162,10 +162,11 @@ A string is in double quotes. Its escapes, which a character takes too, are
 refused as `invalid string or character`.
 
 A `.COM` must start at 0100h: an image that starts elsewhere is refused as
-`COM output must start at 0100H (COM is the default). For BIN: TAS NAME NAME.BIN`.
+`COM output selected. COM must start at 0100H.`
 Without a second filename, TAS selects COM even when the source name ends in
 `.ASM`. An explicit BIN output, such as `TAS SNAKE9.ASM SNAKE9.BIN`, permits
-a flat image to start where its first `ORG` puts it. No image may pass the top of memory.
+a flat image to start where its first `ORG` puts it. No image may pass the top
+of memory.
 
 ### Intel HEX output
 

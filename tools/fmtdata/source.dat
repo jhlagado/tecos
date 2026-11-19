@@ -96,7 +96,7 @@
       "path": "tas/src/msg.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "bc8e55ffd3014c11d32f74d9cf594ade6706b95b28b9bafeb932b110a75edfba"
+      "sha256": "64a7f72865616b3fbf31c5291debea9afd57f185ca9d2b25332b80acf22620d7"
     },
     {
       "path": "tas/src/operand.asm",
@@ -3217,42 +3217,35 @@
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 143,
-      "text": "  DB \"COM output must start at 0100H\"",
-      "sha256": "a32d9fcbc914143e54840e098cf0f7ef89a6d0abd6b8308531e2ec089c221a6c",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
-    },
-    {
-      "path": "tas/src/msg.asm",
-      "line": 149,
+      "line": 148,
       "text": "  DB \"ORG goes backwar\",'d'+$80",
       "sha256": "ec56631d3b75c273c43b03b0daeb4e8ce0a7b6cab3ebaea355dd022ff27b6501",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 153,
+      "line": 152,
       "text": "  DB \"INIT and REMOVE require\",'d'+$80",
       "sha256": "64188e478bdfb8a21f0b76114b4de67c134c7c75d6be0984556d236df8a479db",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 157,
+      "line": 156,
       "text": "  DB \"operands are not vali\",'d'+$80",
       "sha256": "92c1900a7254603461e3ff956788ff4c5a4d41f0fad15b2416f66fa6936e9a1c",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 161,
+      "line": 160,
       "text": "  DB \"unbalanced %I\",'F'+$80",
       "sha256": "70df5277676366ec916680a9c78cc048efeeb642c04ee82d072c1b8cbb810e50",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 166,
+      "line": 165,
       "text": "  DB \"read-onl\",'y'+$80",
       "sha256": "a7c2670b01807b51f3b328df07af8d5c8a99ce9fe60e41ebe32e4d7497839556",
       "reason": "Exact current unlabelled directive/data continuation bytes"
@@ -13962,16 +13955,16 @@
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 144,
-      "text": "  DB \" (COM is the default). For BIN: \"",
-      "sha256": "fbb91e2f6789e8799806738d5f6d3b5eff499333719120af2564c7735e21a417",
+      "line": 143,
+      "text": "  DB \"COM output selected. \"",
+      "sha256": "da61a799fab762ecf36794472706568588141a9e7ebce7b174e4fccf5bb76837",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/msg.asm",
-      "line": 145,
-      "text": "  DB \"TAS NAME NAME.BI\",'N'+$80",
-      "sha256": "4082b6239822e62c28756e9bda7caae6ed783a3c8937a16a01d6ef7265a18be7",
+      "line": 144,
+      "text": "  DB \"COM must start at 0100H\",'.'+$80",
+      "sha256": "ab53562e89b829bd5ed307a30f2c12955f4ad2a258e6b991864ada21bcdcc8ff",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     }
   ],

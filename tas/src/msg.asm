@@ -140,9 +140,8 @@ MSGS:
 
 ; 28: ERBASE
 
-  DB "COM output must start at 0100H"
-  DB " (COM is the default). For BIN: "
-  DB "TAS NAME NAME.BI",'N'+$80
+  DB "COM output selected. "
+  DB "COM must start at 0100H",'.'+$80
 
 ; 29: ERBACK
 

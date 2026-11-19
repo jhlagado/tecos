@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assemble } from '../tas.mjs';
 
-const message = 'COM output must start at 0100H (COM is the default). For BIN: TAS NAME NAME.BIN';
+const message = 'COM output selected. COM must start at 0100H.';
 
-test('COM origin diagnostic explains the default and explicit BIN syntax without losing old outputs', async () => {
+test('COM origin diagnostic names COM output and its origin requirement without losing old outputs', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'tas-origin-'));
   try {
     writeFileSync(join(dir, 'T.ASM'), 'ORG 4000H\n RET\n');
@@ -25,7 +25,7 @@ test('COM origin diagnostic explains the default and explicit BIN syntax without
     }
     const bin = await assemble({ dir, root: 'T.ASM', out: 'T.BIN' });
     assert.equal(bin.code, 0, bin.console);
-    assert.doesNotMatch(bin.console, /COM output must start/);
+    assert.doesNotMatch(bin.console, /COM output selected/);
     // BIN padding and extent are covered by the native HEX/BIN tests.
     assert.equal(bin.bytes[0], 0xc9);
     writeFileSync(join(dir, 'T.ASM'), 'ORG 100H\n RET\n');
