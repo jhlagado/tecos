@@ -154,6 +154,7 @@ In a driver, any address arithmetic the relocation can't follow is refused:
 | `PSTR "text"` | A count byte, then the text |
 | `ISTR "text"` | The text, bit 7 set on its last byte |
 | `NAME EQU value` | An equate, as above |
+| `END` | Compatibility no-op: emits no bytes and continues assembly, including the current include file. Takes no operand; comments and chained statements are allowed |
 | `INCBIN` | Refused |
 
 A string is in double quotes. Its escapes, which a character takes too, are
@@ -170,8 +171,9 @@ puts it. No image may pass the top of memory.
 sixteen data bytes per record, with 16-bit addresses and correct checksums,
 CR/LF line ends and one final `:00000001FF` EOF record (type 01). CP/M pads
 the last file record with `^Z`. An empty or entirely reserved image has only
-EOF. There are no extended-address or entry records: TAS has no `END entry`
-directive, and a data origin does not invent an execution entry address.
+EOF. There are no extended-address or entry records: TAS accepts bare `END`
+only, not `END entry`, and a data origin does not invent an execution entry
+address.
 
 The usual origin rules apply, including several ORGs before any bytes and
 forward-only ORG after bytes or reservations. In HEX, a forward ORG, `DS count`

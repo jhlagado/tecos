@@ -210,6 +210,8 @@ MNLE:     ISTR  "EI"
 ; EI
 
   DB $00,$00,$FB
+  ISTR "END"
+  DB $8A         ; Directive 10: no-op.
   ISTR "EQU"
   DB $80         ; A directive, number
                  ; 0.
