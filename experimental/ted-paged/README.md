@@ -16,6 +16,18 @@ Next slices add editable/versioned pages, split/merge and safe Save, then
 integrate the existing presentation/command structure into a separate TED
 candidate. Do not promote a read cache as proof of insertion/undo/save behavior.
 
+Owner clarification, 20 November: read/write efficiency is a continuing design
+requirement, not work deferred until the editor functions. Measure native
+sequential read/copy baselines before settling the editable-page layout, then
+benchmark full document export including close, flush and replacement costs.
+Use 64/128/256 KiB workloads and equal total RAM when comparing caches or
+transfer buffers. Retain I/O counts, write amplification, temporary storage,
+failure behavior and alternatives such as span-based or versioned working
+storage. A full sequential export is the safety baseline, not a fixed final
+architecture. No save timings or accepted latency target exist yet.
+The detailed [benchmark/design plan](https://github.com/jhlagado/origo/blob/ted-paged-io-design/studies/p2-thorium/stages/ted-paged/io-plan.md)
+tracks comparisons and their practical consequences. Existing TED is unchanged.
+
 Run from Thorium (Node >=20, prepared sibling TEC-OS or `TECOS=/path`):
 
 ```sh
