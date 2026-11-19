@@ -1,0 +1,7463 @@
+{
+  "kind": "PG I/O native baseline",
+  "smoke": false,
+  "clockHz": 4000000,
+  "scope": "Sequential read/copy only; no replacement, editing, power-loss or physical-board guarantee",
+  "sourceSha256": "30af6c99aca16e3e1038fe3bde4aef1b96e1af662bca2c41affd5d327f1df075",
+  "runnerSha256": "dfd57347f9ce7b53c341f2e3727640cf388ae06ba6035c7c3321b7a57e7945a8",
+  "tasSha256": "00e34db203603062c985c31ee53bdd21cb505281d388c8d64155d31cd9b6ccc4",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "binaryBytes": 521,
+  "binarySha256": "704d55a7c61e19ec2e52ecad0004f88d1474442f90136187ce264c3e41cff31f",
+  "bufferBytes": 2048,
+  "stateAndCodeBytes": 521,
+  "stackReservationBytes": 256,
+  "addressSpanEnd": 18432,
+  "checks": [
+    {
+      "case": "read returned failure preserves source and removes owned scratch",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 4096,
+      "recordBytes": 4096,
+      "verifiedReadBytes": 128,
+      "error": 3,
+      "cleanupError": 0,
+      "injected": true,
+      "cycles": 783894,
+      "hostWallMs": 40.58298099999979,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 37017
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 2740
+        },
+        "19": {
+          "calls": 1,
+          "cycles": 254800
+        },
+        "20": {
+          "calls": 1,
+          "cycles": 230968
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 253760
+        },
+        "26": {
+          "calls": 1,
+          "cycles": 1060
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 291287,
+        "1": 232028,
+        "5": 258556
+      },
+      "sectors": {
+        "read": 1,
+        "write": 2
+      },
+      "bdosCalls": 10,
+      "sourceRuns": 1,
+      "initialFreeBytes": 1034240,
+      "secondsAt4MHz": 0.1959735,
+      "nativeOutsideBdosCycles": 2023
+    },
+    {
+      "case": "write returned failure preserves source and removes owned scratch",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 4096,
+      "recordBytes": 4096,
+      "verifiedReadBytes": 512,
+      "error": 4,
+      "cleanupError": 0,
+      "injected": true,
+      "cycles": 1316799,
+      "hostWallMs": 58.57703400000014,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 37017
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 473934
+        },
+        "19": {
+          "calls": 1,
+          "cycles": 255210
+        },
+        "20": {
+          "calls": 4,
+          "cycles": 261625
+        },
+        "21": {
+          "calls": 1,
+          "cycles": 25415
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 253760
+        },
+        "26": {
+          "calls": 5,
+          "cycles": 5300
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 291287,
+        "1": 265865,
+        "2": 26475,
+        "5": 730160
+      },
+      "sectors": {
+        "read": 1,
+        "write": 4
+      },
+      "bdosCalls": 18,
+      "sourceRuns": 1,
+      "initialFreeBytes": 1034240,
+      "secondsAt4MHz": 0.32919975,
+      "nativeOutsideBdosCycles": 3012
+    },
+    {
+      "case": "close returned failure preserves source and removes owned scratch",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 4096,
+      "recordBytes": 4096,
+      "verifiedReadBytes": 4096,
+      "error": 5,
+      "cleanupError": 0,
+      "injected": true,
+      "cycles": 10669126,
+      "hostWallMs": 410.16329399999995,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 37017
+        },
+        "16": {
+          "calls": 3,
+          "cycles": 478965
+        },
+        "19": {
+          "calls": 1,
+          "cycles": 255965
+        },
+        "20": {
+          "calls": 33,
+          "cycles": 2093635
+        },
+        "21": {
+          "calls": 32,
+          "cycles": 472987
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 253760
+        },
+        "26": {
+          "calls": 65,
+          "cycles": 7057252
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 291287,
+        "1": 3875703,
+        "2": 5748171,
+        "3": 1370,
+        "5": 734576
+      },
+      "sectors": {
+        "read": 9,
+        "write": 35
+      },
+      "bdosCalls": 139,
+      "sourceRuns": 1,
+      "initialFreeBytes": 1034240,
+      "secondsAt4MHz": 2.6672815,
+      "nativeOutsideBdosCycles": 18019
+    },
+    {
+      "case": "flush returned failure preserves source and removes owned scratch",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 4096,
+      "recordBytes": 4096,
+      "verifiedReadBytes": 4096,
+      "error": 6,
+      "cleanupError": 0,
+      "injected": true,
+      "cycles": 10923399,
+      "hostWallMs": 382.5030190000002,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 37017
+        },
+        "16": {
+          "calls": 3,
+          "cycles": 732102
+        },
+        "19": {
+          "calls": 1,
+          "cycles": 255965
+        },
+        "20": {
+          "calls": 33,
+          "cycles": 2093635
+        },
+        "21": {
+          "calls": 32,
+          "cycles": 472987
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 253760
+        },
+        "26": {
+          "calls": 65,
+          "cycles": 7057252
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 2,
+          "cycles": 2032
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 291287,
+        "1": 3875703,
+        "2": 5748171,
+        "3": 477595,
+        "4": 1016,
+        "5": 511488
+      },
+      "sectors": {
+        "read": 9,
+        "write": 36
+      },
+      "bdosCalls": 140,
+      "sourceRuns": 1,
+      "initialFreeBytes": 1034240,
+      "secondsAt4MHz": 2.73084975,
+      "nativeOutsideBdosCycles": 18139
+    },
+    {
+      "case": "existing output",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 4096,
+      "recordBytes": 4096,
+      "verifiedReadBytes": 0,
+      "error": 8,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 43866,
+      "hostWallMs": 2.785643999999593,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 39323
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 39833,
+        "5": 2386
+      },
+      "sectors": {
+        "read": 0,
+        "write": 0
+      },
+      "bdosCalls": 5,
+      "sourceRuns": 1,
+      "initialFreeBytes": 1032192,
+      "secondsAt4MHz": 0.0109665,
+      "nativeOutsideBdosCycles": 1647
+    },
+    {
+      "case": "missing source",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 4096,
+      "recordBytes": 0,
+      "verifiedReadBytes": 0,
+      "error": 1,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 20138,
+      "hostWallMs": 0.9659159999996518,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 17106
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 17616,
+        "5": 1016
+      },
+      "sectors": {
+        "read": 0,
+        "write": 0
+      },
+      "bdosCalls": 3,
+      "sourceRuns": 0,
+      "initialFreeBytes": 1038336,
+      "secondsAt4MHz": 0.0050345,
+      "nativeOutsideBdosCycles": 1506
+    },
+    {
+      "case": "actual full disk",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 4096,
+      "recordBytes": 4096,
+      "verifiedReadBytes": 512,
+      "error": 4,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 1686996,
+      "hostWallMs": 75.33418000000029,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 311207
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 2740
+        },
+        "19": {
+          "calls": 1,
+          "cycles": 529192
+        },
+        "20": {
+          "calls": 4,
+          "cycles": 261625
+        },
+        "21": {
+          "calls": 1,
+          "cycles": 50258
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 522136
+        },
+        "26": {
+          "calls": 5,
+          "cycles": 5300
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 833853,
+        "1": 265865,
+        "2": 51318,
+        "5": 532948
+      },
+      "sectors": {
+        "read": 1,
+        "write": 2
+      },
+      "bdosCalls": 18,
+      "sourceRuns": 1,
+      "initialFreeBytes": 0,
+      "secondsAt4MHz": 0.421749,
+      "nativeOutsideBdosCycles": 3012
+    },
+    {
+      "case": "empty or partial final batch and record padding",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 0,
+      "recordBytes": 0,
+      "verifiedReadBytes": 0,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 299550,
+      "hostWallMs": 11.083611000000019,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 37017
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 2740
+        },
+        "20": {
+          "calls": 1,
+          "cycles": 1368
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 253760
+        },
+        "26": {
+          "calls": 1,
+          "cycles": 1060
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 291287,
+        "1": 2428,
+        "3": 2740,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 0,
+        "write": 1
+      },
+      "bdosCalls": 9,
+      "sourceRuns": 0,
+      "initialFreeBytes": 1038336,
+      "secondsAt4MHz": 0.0748875,
+      "nativeOutsideBdosCycles": 2079,
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "empty or partial final batch and record padding",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65537,
+      "recordBytes": 65664,
+      "verifiedReadBytes": 65664,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 158753226,
+      "hostWallMs": 5398.516483,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 54065
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 513634
+        },
+        "20": {
+          "calls": 514,
+          "cycles": 34621038
+        },
+        "21": {
+          "calls": 513,
+          "cycles": 10140729
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 270432
+        },
+        "26": {
+          "calls": 1027,
+          "cycles": 112902252
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 325007,
+        "1": 42154230,
+        "2": 115509789,
+        "3": 513634,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 133,
+        "write": 523
+      },
+      "bdosCalls": 2061,
+      "sourceRuns": 1,
+      "initialFreeBytes": 970752,
+      "secondsAt4MHz": 39.6883065,
+      "nativeOutsideBdosCycles": 249550,
+      "sourceSha256": "da987c5e4da9d1b5e0a44476e5a88db24ba27e22096c3d2a4c8fe3d651fd1720",
+      "outputSha256": "da987c5e4da9d1b5e0a44476e5a88db24ba27e22096c3d2a4c8fe3d651fd1720"
+    }
+  ],
+  "rows": [
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35107280,
+      "hostWallMs": 1139.5333549999996,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402095
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 34945875,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.77682,
+      "nativeOutsideBdosCycles": 139097,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35107280,
+      "hostWallMs": 1062.237787,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402095
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 34945875,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.77682,
+      "nativeOutsideBdosCycles": 139097,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35107280,
+      "hostWallMs": 1120.903608999999,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402095
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 34945875,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.77682,
+      "nativeOutsideBdosCycles": 139097,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35080480,
+      "hostWallMs": 1044.2025970000013,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19329
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34375378
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19839,
+        "1": 34919158,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.77012,
+      "nativeOutsideBdosCycles": 139097,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35080480,
+      "hostWallMs": 1071.128392999999,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19329
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34375378
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19839,
+        "1": 34919158,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.77012,
+      "nativeOutsideBdosCycles": 139097,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35080480,
+      "hostWallMs": 1119.829450000001,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19329
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34375378
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19839,
+        "1": 34919158,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.77012,
+      "nativeOutsideBdosCycles": 139097,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157620264,
+      "hostWallMs": 5277.956864,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53566
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 293254
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34407226
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9419558
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 270027
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 324103,
+        "1": 146764638,
+        "2": 9962278,
+        "3": 293254,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.405066,
+      "nativeOutsideBdosCycles": 274975,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157620264,
+      "hostWallMs": 5329.591829000001,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53566
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 293254
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34407226
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9419558
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 270027
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 324103,
+        "1": 146764638,
+        "2": 9962278,
+        "3": 293254,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.405066,
+      "nativeOutsideBdosCycles": 274975,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157620264,
+      "hostWallMs": 6595.697074000003,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53566
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 293254
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34407226
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9419558
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 270027
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 324103,
+        "1": 146764638,
+        "2": 9962278,
+        "3": 293254,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.405066,
+      "nativeOutsideBdosCycles": 274975,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157599571,
+      "hostWallMs": 5198.711155999998,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53317
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 296182
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34399541
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9404120
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 269778
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 323605,
+        "1": 146756953,
+        "2": 9946840,
+        "3": 296182,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.39989275,
+      "nativeOutsideBdosCycles": 274975,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157599571,
+      "hostWallMs": 5695.518972000005,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53317
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 296182
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34399541
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9404120
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 269778
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 323605,
+        "1": 146756953,
+        "2": 9946840,
+        "3": 296182,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.39989275,
+      "nativeOutsideBdosCycles": 274975,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157599571,
+      "hostWallMs": 6045.792668999995,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53317
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 296182
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34399541
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9404120
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 269778
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 323605,
+        "1": 146756953,
+        "2": 9946840,
+        "3": 296182,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.39989275,
+      "nativeOutsideBdosCycles": 274975,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35101904,
+      "hostWallMs": 1186.5277609999976,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402095
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 34945875,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.775476,
+      "nativeOutsideBdosCycles": 133721,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35101904,
+      "hostWallMs": 1121.6135399999985,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402095
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 34945875,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.775476,
+      "nativeOutsideBdosCycles": 133721,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35101904,
+      "hostWallMs": 1128.4001690000005,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402095
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 34945875,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.775476,
+      "nativeOutsideBdosCycles": 133721,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35075104,
+      "hostWallMs": 1172.7837670000008,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19329
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34375378
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19839,
+        "1": 34919158,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.768776,
+      "nativeOutsideBdosCycles": 133721,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35075104,
+      "hostWallMs": 1183.8001150000055,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19329
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34375378
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19839,
+        "1": 34919158,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.768776,
+      "nativeOutsideBdosCycles": 133721,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35075104,
+      "hostWallMs": 1229.090221999999,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19329
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34375378
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19839,
+        "1": 34919158,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.768776,
+      "nativeOutsideBdosCycles": 133721,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157599528,
+      "hostWallMs": 5475.612195000009,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53566
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 293254
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34407226
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9419558
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 270027
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 324103,
+        "1": 62904414,
+        "2": 93822502,
+        "3": 293254,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.399882,
+      "nativeOutsideBdosCycles": 254239,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157599528,
+      "hostWallMs": 5590.750771999999,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53566
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 293254
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34407226
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9419558
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 270027
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 324103,
+        "1": 62904414,
+        "2": 93822502,
+        "3": 293254,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.399882,
+      "nativeOutsideBdosCycles": 254239,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157599528,
+      "hostWallMs": 5576.92184000001,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53566
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 293254
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34407226
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9419558
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 270027
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 324103,
+        "1": 62904414,
+        "2": 93822502,
+        "3": 293254,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.399882,
+      "nativeOutsideBdosCycles": 254239,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157578835,
+      "hostWallMs": 5568.807237000001,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53317
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 296182
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34399541
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9404120
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 269778
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 323605,
+        "1": 62896729,
+        "2": 93807064,
+        "3": 296182,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.39470875,
+      "nativeOutsideBdosCycles": 254239,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157578835,
+      "hostWallMs": 5623.862332999997,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53317
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 296182
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34399541
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9404120
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 269778
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 323605,
+        "1": 62896729,
+        "2": 93807064,
+        "3": 296182,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.39470875,
+      "nativeOutsideBdosCycles": 254239,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157578835,
+      "hostWallMs": 7446.055997999996,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53317
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 296182
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34399541
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9404120
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 269778
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 323605,
+        "1": 62896729,
+        "2": 93807064,
+        "3": 296182,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.39470875,
+      "nativeOutsideBdosCycles": 254239,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35100560,
+      "hostWallMs": 1586.1191459999973,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402095
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 34945875,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.77514,
+      "nativeOutsideBdosCycles": 132377,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35100560,
+      "hostWallMs": 1568.6115529999952,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402095
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 34945875,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.77514,
+      "nativeOutsideBdosCycles": 132377,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35100560,
+      "hostWallMs": 1200.6954699999915,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402095
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 34945875,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.77514,
+      "nativeOutsideBdosCycles": 132377,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35073760,
+      "hostWallMs": 1626.262315,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19329
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34375378
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19839,
+        "1": 34919158,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.76844,
+      "nativeOutsideBdosCycles": 132377,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35073760,
+      "hostWallMs": 1432.4221859999961,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19329
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34375378
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19839,
+        "1": 34919158,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.76844,
+      "nativeOutsideBdosCycles": 132377,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 35073760,
+      "hostWallMs": 1562.2577149999997,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19329
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34375378
+        },
+        "26": {
+          "calls": 513,
+          "cycles": 543780
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19839,
+        "1": 34919158,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 0
+      },
+      "bdosCalls": 1030,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 8.76844,
+      "nativeOutsideBdosCycles": 132377,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157594278,
+      "hostWallMs": 6795.2743509999855,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53566
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 293254
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34405030
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9421688
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 270027
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 324103,
+        "1": 41937162,
+        "2": 114789688,
+        "3": 293254,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.3985695,
+      "nativeOutsideBdosCycles": 249055,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157594278,
+      "hostWallMs": 6532.980982999987,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53566
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 293254
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34405030
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9421688
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 270027
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 324103,
+        "1": 41937162,
+        "2": 114789688,
+        "3": 293254,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.3985695,
+      "nativeOutsideBdosCycles": 249055,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157594278,
+      "hostWallMs": 5892.346388999984,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53566
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 293254
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34405030
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9421688
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 270027
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 324103,
+        "1": 41937162,
+        "2": 114789688,
+        "3": 293254,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.3985695,
+      "nativeOutsideBdosCycles": 249055,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157573651,
+      "hostWallMs": 6342.200638999988,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53317
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 296182
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402835
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9400826
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 269778
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 323605,
+        "1": 41934967,
+        "2": 114768826,
+        "3": 296182,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.39341275,
+      "nativeOutsideBdosCycles": 249055,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157573651,
+      "hostWallMs": 5763.4511559999955,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53317
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 296182
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402835
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9400826
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 269778
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 323605,
+        "1": 41934967,
+        "2": 114768826,
+        "3": 296182,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.39341275,
+      "nativeOutsideBdosCycles": 249055,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 65536,
+      "recordBytes": 65536,
+      "verifiedReadBytes": 65536,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 157573651,
+      "hostWallMs": 6263.190571000014,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 53317
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 296182
+        },
+        "20": {
+          "calls": 513,
+          "cycles": 34402835
+        },
+        "21": {
+          "calls": 512,
+          "cycles": 9400826
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 269778
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 112900132
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 323605,
+        "1": 41934967,
+        "2": 114768826,
+        "3": 296182,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 132,
+        "write": 520
+      },
+      "bdosCalls": 2057,
+      "sourceRuns": 1,
+      "initialFreeBytes": 972800,
+      "secondsAt4MHz": 39.39341275,
+      "nativeOutsideBdosCycles": 249055,
+      "sourceSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179",
+      "outputSha256": "b439702873939580f6634da7ea5b00e4466f91f9a498c45df199946b92139179"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70246869,
+      "hostWallMs": 2839.206963000004,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68861748
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 69948248,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.56171725,
+      "nativeOutsideBdosCycles": 276313,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70246869,
+      "hostWallMs": 2442.377720999997,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68861748
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 69948248,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.56171725,
+      "nativeOutsideBdosCycles": 276313,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70246869,
+      "hostWallMs": 2272.286830999976,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68861748
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 69948248,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.56171725,
+      "nativeOutsideBdosCycles": 276313,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70252642,
+      "hostWallMs": 2335.7471950000036,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 20061
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68866872
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20571,
+        "1": 69953372,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.5631605,
+      "nativeOutsideBdosCycles": 276313,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70252642,
+      "hostWallMs": 2387.5204270000104,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 20061
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68866872
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20571,
+        "1": 69953372,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.5631605,
+      "nativeOutsideBdosCycles": 276313,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70252642,
+      "hostWallMs": 2212.332744000014,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 20061
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68866872
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20571,
+        "1": 69953372,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.5631605,
+      "nativeOutsideBdosCycles": 276313,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316693847,
+      "hostWallMs": 11345.652474000002,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 70614
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 336344
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69135323
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20516266
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 286699
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 357823,
+        "1": 293849087,
+        "2": 21601706,
+        "3": 336344,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.17346175,
+      "nativeOutsideBdosCycles": 547871,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316693847,
+      "hostWallMs": 11779.19006600001,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 70614
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 336344
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69135323
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20516266
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 286699
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 357823,
+        "1": 293849087,
+        "2": 21601706,
+        "3": 336344,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.17346175,
+      "nativeOutsideBdosCycles": 547871,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316693847,
+      "hostWallMs": 11054.078976000019,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 70614
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 336344
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69135323
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20516266
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 286699
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 357823,
+        "1": 293849087,
+        "2": 21601706,
+        "3": 336344,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.17346175,
+      "nativeOutsideBdosCycles": 547871,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316680374,
+      "hostWallMs": 11533.797653999995,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 73210
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 337808
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69127207
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20504253
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 289295
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 363015,
+        "1": 293840971,
+        "2": 21589693,
+        "3": 337808,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.1700935,
+      "nativeOutsideBdosCycles": 547871,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316680374,
+      "hostWallMs": 11085.26479700001,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 73210
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 337808
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69127207
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20504253
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 289295
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 363015,
+        "1": 293840971,
+        "2": 21589693,
+        "3": 337808,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.1700935,
+      "nativeOutsideBdosCycles": 547871,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316680374,
+      "hostWallMs": 11515.14069,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 73210
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 337808
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69127207
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20504253
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 289295
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 363015,
+        "1": 293840971,
+        "2": 21589693,
+        "3": 337808,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.1700935,
+      "nativeOutsideBdosCycles": 547871,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70236117,
+      "hostWallMs": 2427.7882759999484,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68861748
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 69948248,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.55902925,
+      "nativeOutsideBdosCycles": 265561,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70236117,
+      "hostWallMs": 2568.489200000011,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68861748
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 69948248,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.55902925,
+      "nativeOutsideBdosCycles": 265561,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70236117,
+      "hostWallMs": 2803.8342149999808,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68861748
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 69948248,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.55902925,
+      "nativeOutsideBdosCycles": 265561,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70241890,
+      "hostWallMs": 2516.734706999967,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 20061
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68866872
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20571,
+        "1": 69953372,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.5604725,
+      "nativeOutsideBdosCycles": 265561,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70241890,
+      "hostWallMs": 2362.7946349999984,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 20061
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68866872
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20571,
+        "1": 69953372,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.5604725,
+      "nativeOutsideBdosCycles": 265561,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70241890,
+      "hostWallMs": 2662.2016459999722,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 20061
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68866872
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20571,
+        "1": 69953372,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.5604725,
+      "nativeOutsideBdosCycles": 265561,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316651649,
+      "hostWallMs": 11403.900772999972,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 70614
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 336344
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69134597
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20516266
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 286699
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 357823,
+        "1": 126127913,
+        "2": 189322154,
+        "3": 336344,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.16291225,
+      "nativeOutsideBdosCycles": 506399,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316651649,
+      "hostWallMs": 11700.387564999983,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 70614
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 336344
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69134597
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20516266
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 286699
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 357823,
+        "1": 126127913,
+        "2": 189322154,
+        "3": 336344,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.16291225,
+      "nativeOutsideBdosCycles": 506399,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316651649,
+      "hostWallMs": 11240.834348000004,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 70614
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 336344
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69134597
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20516266
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 286699
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 357823,
+        "1": 126127913,
+        "2": 189322154,
+        "3": 336344,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.16291225,
+      "nativeOutsideBdosCycles": 506399,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316638242,
+      "hostWallMs": 11796.556469000003,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 73210
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 337808
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69126547
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20504253
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 289295
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 363015,
+        "1": 126119863,
+        "2": 189310141,
+        "3": 337808,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.1595605,
+      "nativeOutsideBdosCycles": 506399,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316638242,
+      "hostWallMs": 12052.439486000047,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 73210
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 337808
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69126547
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20504253
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 289295
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 363015,
+        "1": 126119863,
+        "2": 189310141,
+        "3": 337808,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.1595605,
+      "nativeOutsideBdosCycles": 506399,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316638242,
+      "hostWallMs": 11482.920795999991,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 73210
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 337808
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69126547
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20504253
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 289295
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 363015,
+        "1": 126119863,
+        "2": 189310141,
+        "3": 337808,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.1595605,
+      "nativeOutsideBdosCycles": 506399,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70233429,
+      "hostWallMs": 2265.019762000011,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68861748
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 69948248,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.55835725,
+      "nativeOutsideBdosCycles": 262873,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70233429,
+      "hostWallMs": 2354.0239040000015,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68861748
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 69948248,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.55835725,
+      "nativeOutsideBdosCycles": 262873,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70233429,
+      "hostWallMs": 2275.988457999949,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68861748
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 69948248,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.55835725,
+      "nativeOutsideBdosCycles": 262873,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70239202,
+      "hostWallMs": 2289.920798999956,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 20061
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68866872
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20571,
+        "1": 69953372,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.5598005,
+      "nativeOutsideBdosCycles": 262873,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70239202,
+      "hostWallMs": 2323.0039080000133,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 20061
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68866872
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20571,
+        "1": 69953372,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.5598005,
+      "nativeOutsideBdosCycles": 262873,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 70239202,
+      "hostWallMs": 2337.7748790000333,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 20061
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 68866872
+        },
+        "26": {
+          "calls": 1025,
+          "cycles": 1086500
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20571,
+        "1": 69953372,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 264,
+        "write": 0
+      },
+      "bdosCalls": 2054,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 17.5598005,
+      "nativeOutsideBdosCycles": 262873,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316639331,
+      "hostWallMs": 11792.217168000003,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 70614
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 336344
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69129658
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20519255
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 286699
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 357823,
+        "1": 84192862,
+        "2": 231255255,
+        "3": 336344,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.15983275,
+      "nativeOutsideBdosCycles": 496031,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316639331,
+      "hostWallMs": 12030.828683,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 70614
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 336344
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69129658
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20519255
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 286699
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 357823,
+        "1": 84192862,
+        "2": 231255255,
+        "3": 336344,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.15983275,
+      "nativeOutsideBdosCycles": 496031,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316639331,
+      "hostWallMs": 12006.183842999977,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 70614
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 336344
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69129658
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20519255
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 286699
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 357823,
+        "1": 84192862,
+        "2": 231255255,
+        "3": 336344,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.15983275,
+      "nativeOutsideBdosCycles": 496031,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316626056,
+      "hostWallMs": 12454.02164599998,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 73210
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 337808
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69116116
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20512866
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 289295
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 363015,
+        "1": 84179320,
+        "2": 231248866,
+        "3": 337808,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.156514,
+      "nativeOutsideBdosCycles": 496031,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316626056,
+      "hostWallMs": 12767.191845000023,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 73210
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 337808
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69116116
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20512866
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 289295
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 363015,
+        "1": 84179320,
+        "2": 231248866,
+        "3": 337808,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.156514,
+      "nativeOutsideBdosCycles": 496031,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 131072,
+      "recordBytes": 131072,
+      "verifiedReadBytes": 131072,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 316626056,
+      "hostWallMs": 11469.148546000011,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 73210
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 337808
+        },
+        "20": {
+          "calls": 1025,
+          "cycles": 69116116
+        },
+        "21": {
+          "calls": 1024,
+          "cycles": 20512866
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 289295
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 225799204
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 363015,
+        "1": 84179320,
+        "2": 231248866,
+        "3": 337808,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 266,
+        "write": 1040
+      },
+      "bdosCalls": 4105,
+      "sourceRuns": 1,
+      "initialFreeBytes": 907264,
+      "secondsAt4MHz": 79.156514,
+      "nativeOutsideBdosCycles": 496031,
+      "sourceSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22",
+      "outputSha256": "ea13d4e40471b8d13b809620fb41f48c7e327723c702713217b00e45978b6e22"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141262098,
+      "hostWallMs": 5434.349638000014,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138517105
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 140689045,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.3155245,
+      "nativeOutsideBdosCycles": 550745,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141262098,
+      "hostWallMs": 4776.118304999953,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138517105
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 140689045,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.3155245,
+      "nativeOutsideBdosCycles": 550745,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141262098,
+      "hostWallMs": 5304.344886999985,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138517105
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 140689045,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.3155245,
+      "nativeOutsideBdosCycles": 550745,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141265971,
+      "hostWallMs": 4635.681013000023,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19756
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138520634
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20266,
+        "1": 140692574,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.31649275,
+      "nativeOutsideBdosCycles": 550745,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141265971,
+      "hostWallMs": 4669.707444,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19756
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138520634
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20266,
+        "1": 140692574,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.31649275,
+      "nativeOutsideBdosCycles": 550745,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141265971,
+      "hostWallMs": 4527.914949000056,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19756
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138520634
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20266,
+        "1": 140692574,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.31649275,
+      "nativeOutsideBdosCycles": 550745,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640452549,
+      "hostWallMs": 23818.06449399999,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 104749
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 420224
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138848029
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48066909
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 320101
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 425360,
+        "1": 588274497,
+        "2": 50237789,
+        "3": 420224,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.11313725,
+      "nativeOutsideBdosCycles": 1093663,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640452549,
+      "hostWallMs": 23926.939920000033,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 104749
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 420224
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138848029
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48066909
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 320101
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 425360,
+        "1": 588274497,
+        "2": 50237789,
+        "3": 420224,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.11313725,
+      "nativeOutsideBdosCycles": 1093663,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640452549,
+      "hostWallMs": 24456.203702999977,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 104749
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 420224
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138848029
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48066909
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 320101
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 425360,
+        "1": 588274497,
+        "2": 50237789,
+        "3": 420224,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.11313725,
+      "nativeOutsideBdosCycles": 1093663,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640409641,
+      "hostWallMs": 25296.825254000025,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 106835
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 414124
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138846331
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48027605
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 322209
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 429554,
+        "1": 588272799,
+        "2": 50198485,
+        "3": 414124,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.10241025,
+      "nativeOutsideBdosCycles": 1093663,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640409641,
+      "hostWallMs": 24772.845250000013,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 106835
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 414124
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138846331
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48027605
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 322209
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 429554,
+        "1": 588272799,
+        "2": 50198485,
+        "3": 414124,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.10241025,
+      "nativeOutsideBdosCycles": 1093663,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640409641,
+      "hostWallMs": 25633.595442000078,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 106835
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 414124
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138846331
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48027605
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 322209
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 429554,
+        "1": 588272799,
+        "2": 50198485,
+        "3": 414124,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.10241025,
+      "nativeOutsideBdosCycles": 1093663,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141240594,
+      "hostWallMs": 4926.402703,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138517105
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 140689045,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.3101485,
+      "nativeOutsideBdosCycles": 529241,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141240594,
+      "hostWallMs": 4713.262947999989,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138517105
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 140689045,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.3101485,
+      "nativeOutsideBdosCycles": 529241,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141240594,
+      "hostWallMs": 4856.034617000027,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138517105
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 140689045,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.3101485,
+      "nativeOutsideBdosCycles": 529241,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141244467,
+      "hostWallMs": 4682.401072999928,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19756
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138520634
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20266,
+        "1": 140692574,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.31111675,
+      "nativeOutsideBdosCycles": 529241,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141244467,
+      "hostWallMs": 4919.0044569999445,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19756
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138520634
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20266,
+        "1": 140692574,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.31111675,
+      "nativeOutsideBdosCycles": 529241,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141244467,
+      "hostWallMs": 4883.804621999967,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19756
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138520634
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20266,
+        "1": 140692574,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.31111675,
+      "nativeOutsideBdosCycles": 529241,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640367625,
+      "hostWallMs": 29413.134584999993,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 104749
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 420224
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138846049
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48066909
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 320101
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 425360,
+        "1": 252831621,
+        "2": 385678685,
+        "3": 420224,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.09190625,
+      "nativeOutsideBdosCycles": 1010719,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640367625,
+      "hostWallMs": 27413.889697000035,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 104749
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 420224
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138846049
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48066909
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 320101
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 425360,
+        "1": 252831621,
+        "2": 385678685,
+        "3": 420224,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.09190625,
+      "nativeOutsideBdosCycles": 1010719,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640367625,
+      "hostWallMs": 24446.630756000057,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 104749
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 420224
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138846049
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48066909
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 320101
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 425360,
+        "1": 252831621,
+        "2": 385678685,
+        "3": 420224,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.09190625,
+      "nativeOutsideBdosCycles": 1010719,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640324519,
+      "hostWallMs": 24528.883761000005,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 106835
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 414124
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138844153
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48027605
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 322209
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 429554,
+        "1": 252829725,
+        "2": 385639381,
+        "3": 414124,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.08112975,
+      "nativeOutsideBdosCycles": 1010719,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640324519,
+      "hostWallMs": 24771.77205499995,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 106835
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 414124
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138844153
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48027605
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 322209
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 429554,
+        "1": 252829725,
+        "2": 385639381,
+        "3": 414124,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.08112975,
+      "nativeOutsideBdosCycles": 1010719,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640324519,
+      "hostWallMs": 24194.865613,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 106835
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 414124
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138844153
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48027605
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 322209
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 429554,
+        "1": 252829725,
+        "2": 385639381,
+        "3": 414124,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.08112975,
+      "nativeOutsideBdosCycles": 1010719,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141235218,
+      "hostWallMs": 4455.78655999992,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138517105
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 140689045,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.3088045,
+      "nativeOutsideBdosCycles": 523865,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141235218,
+      "hostWallMs": 4605.461012999993,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138517105
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 140689045,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.3088045,
+      "nativeOutsideBdosCycles": 523865,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141235218,
+      "hostWallMs": 4573.533968999982,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19412
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138517105
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 19922,
+        "1": 140689045,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.3088045,
+      "nativeOutsideBdosCycles": 523865,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141239091,
+      "hostWallMs": 4511.083473999985,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19756
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138520634
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20266,
+        "1": 140692574,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.30977275,
+      "nativeOutsideBdosCycles": 523865,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141239091,
+      "hostWallMs": 4512.1819179999875,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19756
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138520634
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20266,
+        "1": 140692574,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.30977275,
+      "nativeOutsideBdosCycles": 523865,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "read",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 141239091,
+      "hostWallMs": 4673.477998999995,
+      "service": {
+        "15": {
+          "calls": 1,
+          "cycles": 19756
+        },
+        "16": {
+          "calls": 1,
+          "cycles": 1370
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138520634
+        },
+        "26": {
+          "calls": 2049,
+          "cycles": 2171940
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 20266,
+        "1": 140692574,
+        "3": 1370,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 530,
+        "write": 0
+      },
+      "bdosCalls": 4102,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 35.30977275,
+      "nativeOutsideBdosCycles": 523865,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640358545,
+      "hostWallMs": 24681.287050999934,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 104749
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 420224
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138801594
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48123020
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 320101
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 425360,
+        "1": 168926942,
+        "2": 469595020,
+        "3": 420224,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.08963625,
+      "nativeOutsideBdosCycles": 989983,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640358545,
+      "hostWallMs": 22805.38534899999,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 104749
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 420224
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138801594
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48123020
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 320101
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 425360,
+        "1": 168926942,
+        "2": 469595020,
+        "3": 420224,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.08963625,
+      "nativeOutsideBdosCycles": 989983,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "source cold after COM load",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640358545,
+      "hostWallMs": 22555.04489000002,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 104749
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 420224
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138801594
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48123020
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 320101
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 425360,
+        "1": 168926942,
+        "2": 469595020,
+        "3": 420224,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.08963625,
+      "nativeOutsideBdosCycles": 989983,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640280669,
+      "hostWallMs": 25828.2616020001,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 106835
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 414124
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138810677
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48037967
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 322209
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 429554,
+        "1": 168936025,
+        "2": 469509967,
+        "3": 414124,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.07016725,
+      "nativeOutsideBdosCycles": 989983,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 1,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640280669,
+      "hostWallMs": 25109.19281100016,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 106835
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 414124
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138810677
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48037967
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 322209
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 429554,
+        "1": 168936025,
+        "2": 469509967,
+        "3": 414124,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.07016725,
+      "nativeOutsideBdosCycles": 989983,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 2,
+      "cache": "after complete read pass",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 640280669,
+      "hostWallMs": 23836.88795500016,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 106835
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 414124
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 138810677
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 48037967
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 322209
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 429554,
+        "1": 168936025,
+        "2": 469509967,
+        "3": 414124,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 546,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 1,
+      "initialFreeBytes": 776192,
+      "secondsAt4MHz": 160.07016725,
+      "nativeOutsideBdosCycles": 989983,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "fragmented source cold",
+      "mode": "copy",
+      "batchBytes": 128,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 649431484,
+      "hostWallMs": 26959.82212100015,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 173158
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 481740
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 141149252
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 54547730
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 387067
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 560735,
+        "1": 590575720,
+        "2": 56718610,
+        "3": 481740,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 562,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 16,
+      "initialFreeBytes": 514048,
+      "secondsAt4MHz": 162.357871,
+      "nativeOutsideBdosCycles": 1093663,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "fragmented source cold",
+      "mode": "copy",
+      "batchBytes": 512,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 649348276,
+      "hostWallMs": 24375.52403099998,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 173158
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 481740
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 141148988
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 54547730
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 387067
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 560735,
+        "1": 255134560,
+        "2": 392159506,
+        "3": 481740,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 562,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 16,
+      "initialFreeBytes": 514048,
+      "secondsAt4MHz": 162.337069,
+      "nativeOutsideBdosCycles": 1010719,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    },
+    {
+      "sample": 0,
+      "cache": "fragmented source cold",
+      "mode": "copy",
+      "batchBytes": 2048,
+      "reservedBufferBytes": 2048,
+      "logicalBytes": 262144,
+      "recordBytes": 262144,
+      "verifiedReadBytes": 262144,
+      "error": 0,
+      "cleanupError": 0,
+      "injected": false,
+      "cycles": 649322291,
+      "hostWallMs": 24594.332422999898,
+      "service": {
+        "15": {
+          "calls": 2,
+          "cycles": 173158
+        },
+        "16": {
+          "calls": 2,
+          "cycles": 481740
+        },
+        "20": {
+          "calls": 2049,
+          "cycles": 141138559
+        },
+        "21": {
+          "calls": 2048,
+          "cycles": 54552910
+        },
+        "22": {
+          "calls": 1,
+          "cycles": 387067
+        },
+        "26": {
+          "calls": 4097,
+          "cycles": 451597348
+        },
+        "45": {
+          "calls": 1,
+          "cycles": 510
+        },
+        "48": {
+          "calls": 1,
+          "cycles": 1016
+        }
+      },
+      "servicePhaseCycles": {
+        "0": 560735,
+        "1": 171263907,
+        "2": 476024910,
+        "3": 481740,
+        "4": 1016
+      },
+      "sectors": {
+        "read": 562,
+        "write": 2080
+      },
+      "bdosCalls": 8201,
+      "sourceRuns": 16,
+      "initialFreeBytes": 514048,
+      "secondsAt4MHz": 162.33057275,
+      "nativeOutsideBdosCycles": 989983,
+      "sourceSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f",
+      "outputSha256": "9729dbcd2ce2dd6b5771802adf2ce2a70f45495cf5b2cc4895b10dd42232c67f"
+    }
+  ]
+}

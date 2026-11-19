@@ -1,0 +1,14 @@
+{
+  "scope": "Supplement to recorded source/runner/binary/ROM hashes; identifies prepared firmware/model dependencies, not physical hardware",
+  "node": "v24.22.1",
+  "tecosCommit": "a6ece5a9e774fe2383877fa4918745394ad833f6",
+  "tecosLockSha256": "8d6e9e10ac2c585791bdf4bb8a4eeafce89a39a851bd0a071eac0a91d3736f05",
+  "tecosMachineSha256": "d292432243a7af1882962a24fa27d420da6ae01692c435fb7b7db7f288b7cef2",
+  "tecosFixturesSha256": "177644611cf800cb1943e177144c4d61c84b31e8e7c62c7fea289614a30604f8",
+  "tecosMapSha256": "0572c28955db8d97381e4e560fbdcac2e8985e85ba85af3cb0fff051a976cf17",
+  "thoriumLockSha256": "fc8bcae3046fa185048627e0df26c602772cfb3b190a54089e2fe6764839bf2a",
+  "modelVersion": "0.3.3",
+  "assemblerRuntimeVersion": "0.2.0",
+  "observer": "JS observes native CALL 5 returns and SDREAD/SDWRITE entries; target cycles unchanged; observer and byte verification cost host wall time",
+  "hostWallTimeCaution": "Native PG2 validation ran concurrently for part of the benchmark. Host wall times are not comparable board latency. Native cycles are the comparison metric."
+}
