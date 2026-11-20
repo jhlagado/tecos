@@ -47,13 +47,25 @@
       "path": "src/vprobe.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "d67876262c54049cbad9e853b0858f03ca41090d4be031a0cafb2580472e201e"
+      "sha256": "4bcd2fd5cc91483da436a41c0eac5b0a05aa926501bc595eb316343788ea9331"
     },
     {
       "path": "src/vsplice.asm",
       "namespace": "vindex",
       "kind": "source",
       "sha256": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e"
+    },
+    {
+      "path": "src/vavl.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "48c5e968af10737fd217b66645d1490a2d086ff7d60571b50c52d6ff8c889970"
+    },
+    {
+      "path": "src/vstruct.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300"
     }
   ],
   "protectedRows": [
@@ -577,9 +589,9 @@
     },
     {
       "path": "src/vprobe.asm",
-      "line": 14,
-      "text": "  DS (STACK-256-$)>>15",
-      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "line": 16,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
       "reason": "Localized-index candidate data/layout"
     },
     {
@@ -587,6 +599,90 @@
       "line": 246,
       "text": "VZSTART:  DB    0",
       "sha256": "f693db9a7e06367f0a1df30d37bf62af97e0a9143dceebe0f54ae942259a8d46",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vavl.asm",
+      "line": 328,
+      "text": "VJDEP:    DB    0",
+      "sha256": "cde617a43fb2851434c5ac55f871f89d732ed292c17adb9a6d0699aac773e8ec",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vavl.asm",
+      "line": 329,
+      "text": "VJFIRST:  DW    0",
+      "sha256": "bd7411135efc279e2a0d4a1ee02ed419dc2be5aa3a0eb12f181a5a3a1575942d",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vavl.asm",
+      "line": 330,
+      "text": "VJH0:     DB    0",
+      "sha256": "b93d539b98f4cf26ee49e88d190d2484369f9bf32b9495433db54a62bdb6be10",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vavl.asm",
+      "line": 331,
+      "text": "VJH1:     DB    0",
+      "sha256": "df11c8164b75d70170617d1f4fb823ab2d8ee192914e8effef9bcee0c600d01a",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vavl.asm",
+      "line": 332,
+      "text": "VJLEN:    DS    8",
+      "sha256": "48d8945e7c550433d57cbdc4847556d9dffefccc93815a4a72dce13bcc271231",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vavl.asm",
+      "line": 333,
+      "text": "VJA:      DW    0",
+      "sha256": "9adc39631711675c0a4e8946f42b223464c4c547d550f7d699fb62cd00ecf2ea",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vavl.asm",
+      "line": 334,
+      "text": "VJB:      DW    0",
+      "sha256": "75f959d538e948019c4f612aa4e5d50422467e262b97728ed3bc8831340d758d",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vavl.asm",
+      "line": 335,
+      "text": "VJC:      DW    0",
+      "sha256": "0e1ca5b94b78ff94cbabbc7f316e4e826217b129169dac1cf570061b05753285",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vavl.asm",
+      "line": 336,
+      "text": "VJD:      DW    0",
+      "sha256": "9a18706d38c161a9d713ab702f2e794caf36849a0913ad1915336d8bbfd81a16",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vstruct.asm",
+      "line": 7,
+      "text": "VXSAVE    EQU   $4200",
+      "sha256": "9fa96bceae6b9f65d8fc41ab259fcd258897ecb2cd582504659e29629c5039f5",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vstruct.asm",
+      "line": 260,
+      "text": "VXOFFSET: DW    0",
+      "sha256": "a7a2a4bd7aa67abecd183c277079d4c43d676578bd0acfeff1b1cfad36382434",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vstruct.asm",
+      "line": 261,
+      "text": "VXLEFT:   DW    0",
+      "sha256": "f2841c26b4a5d66026c9bc50f5b6fc5cdffc89bc6956f41120d21d46e4052d16",
       "reason": "Localized-index candidate data/layout"
     }
   ],

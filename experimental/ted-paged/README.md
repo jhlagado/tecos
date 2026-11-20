@@ -200,3 +200,9 @@ complete general splicing, byte integration, compaction or editor qualification.
 within a packed leaf, including inclusive insertion EOF and empty roots. Older
 roots stay immutable; leaf overflow and nonroot underflow refuse before writes.
 General splicing/rebalancing, byte backing and full qualification remain open.
+
+[Structural descriptor edits](vstruct.md) add immutable AVL join, full-leaf
+splitting and parent removal/rebalancing. Structural operations use verified
+per-node barriers; normal within-leaf changes retain whole-path batching.
+Actual text backing, arbitrary byte/range splicing, coalescing and broader
+qualification remain open; no incumbent or distribution change.

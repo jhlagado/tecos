@@ -11,7 +11,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
 const tecos=resolve(process.env.TECOS??join(root,'../tec-os'));
 const {boot,standardCard,volume}=await import(pathToFileURL(join(tecos,'test/lib/fixtures.mjs')));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm','vsplice.asm'];
+const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm','vsplice.asm','vavl.asm','vstruct.asm'];
 const sources=Object.fromEntries(files.map(f=>[f,sha(readFileSync(join(root,'experimental/ted-paged/src',f)))]));
 const fixtureSha256=sha(readFileSync(fileURLToPath(import.meta.url)));
 const bin=await assemble({dir:join(root,'experimental/ted-paged/src'),root:'vprobe.asm',out:'VX.COM'});assert.equal(bin.code,0,bin.console);
@@ -37,7 +37,7 @@ function rig({foreign=false,full=false}={}) {
   const result=step();if(pending&&m.pc===pending.pc&&cpu.sp===pending.sp){
    if(pending.mode==='valid'||pending.mode==='damage'){
     const data=Buffer.from(Array.from({length:128},(_,i)=>m.read(s.VBUF+i)));
-    if(pending.mode==='valid'){assert.ok(data[0]===0||data[0]===2);const at=data[0]===2?13:12;data.writeUInt32LE(data.readUInt32LE(at)+1,at);data.writeUInt32LE(crc32(data.subarray(0,124)),124);}else data[17]^=1;
+    if(pending.mode==='valid'){assert.ok(data[0]===0||data[0]===1||data[0]===2);const at=data[0]===2?13:12;data.writeUInt32LE(data.readUInt32LE(at)+1,at);data.writeUInt32LE(crc32(data.subarray(0,124)),124);}else data[17]^=1;
     data.forEach((b,i)=>m.write(s.VBUF+i,b));
    }else{cpu.a=cpu.l=255;cpu.h=cpu.b=1;}pending=null;
   }return result;
@@ -57,8 +57,11 @@ function rig({foreign=false,full=false}={}) {
  const replace=(pos,span)=>{spec(span);put(m,s.VPOS,pos);return call('VREPL');};
  const insert=(pos,span)=>{spec(span);put(m,s.VPOS,pos);return call('VINSERT');};
  const remove=pos=>{put(m,s.VPOS,pos);return call('VDELETE');};
+ const join=(l,r)=>{setword(m,s.VLEFT,l);setword(m,s.VRIGHT,r);return call('VJOIN');};
+ const xinsert=(pos,span)=>{spec(span);put(m,s.VPOS,pos);return call('VXINSERT');};
+ const xremove=pos=>{put(m,s.VPOS,pos);return call('VXDELETE');};
  const init=call('VINIT');if(!foreign){assert.equal(init.error,0,JSON.stringify(init));}
- return {m,cpu,image,trace,call,fault,spec,leaf,packed,branch,select,seek,replace,insert,remove,init,watch:fn=>{observer=fn;}};
+ return {m,cpu,image,trace,call,fault,spec,leaf,packed,branch,select,seek,replace,insert,remove,join,xinsert,xremove,init,watch:fn=>{observer=fn;}};
 }
 function decode(r) {
  const b=Buffer.from(volume(r.image,'B').read('VINDEX.VXP'));assert.equal(b.length%128,0);
