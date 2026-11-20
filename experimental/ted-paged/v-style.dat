@@ -144,6 +144,24 @@
       "namespace": "vindex",
       "kind": "source",
       "sha256": "0aa8b8314abbca2052767d130b4bc38f10b66f5647533645d5b297bdcc59b4f0"
+    },
+    {
+      "path": "src/vdprobe.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "eb68df21fd09fbf2bff1dc48ffb04557e0126c4cadd7218c6d370af60f2527f6"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "f2f8c1d508f1fb879d63fd4de7e7323e2e8745ed1c0b9b8277bd692ac02410d4"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "04ad7236c850409ab18edeb0c6da6a0e80ea6d4c3c9017a23806ab5247842861"
     }
   ],
   "protectedRows": [
@@ -2001,6 +2019,251 @@
       "text": "  DS (STACK-256-$)>>15",
       "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
       "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vdprobe.asm",
+      "line": 10,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 6,
+      "text": "DOCLEN    EQU   VDOC",
+      "sha256": "e8f26d11edf73092d04ea94ce0c91883c84cafe1f8ba408aecf6f48ad557a487",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 7,
+      "text": "EDITPOS   EQU   VPOS",
+      "sha256": "fc64f6f680c5e28c3085a1a4235cc758ec6a48a77bd04f5ebbd872c00c7ecc51",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 8,
+      "text": "READLEN   EQU   VTREQ",
+      "sha256": "08ca6a3ea6980a99f2ada05439ee4df6fd6400d21a6779623143c849dede3195",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 9,
+      "text": "READBUF   EQU   $4880",
+      "sha256": "a2c828c947b711fc470ed0f6037fc43c26f69e1d02345d595c20641dc36aae81",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 10,
+      "text": "PUTBUF    EQU   VAPUT",
+      "sha256": "20eb7a6aa9b6ea6099e9c5eda133830e9ec367bcf8ca3d12eb751e22cc6e913b",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 11,
+      "text": "DELETE    EQU   VECUT",
+      "sha256": "4e1acd967093c34066610c889c469bf5b68d9a7c07cd37f6371e7532dbd8cc9d",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 12,
+      "text": "PUTLEN    EQU   VACOUNT",
+      "sha256": "e3a420d2d0d5da17e9743452cc16569dc1a2d1c3c818b0c7a3f1f84187f3afe3",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 184,
+      "text": "EDERR:    DB    0",
+      "sha256": "6776010b9a9420a5e1b370e3453f50bf1a0849700bcd8f03ab8ae201cd552413",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 185,
+      "text": "RCOUNT:   DW    0",
+      "sha256": "f05090b8bb7164c6330e4ab2a63025150c89856e9a16b9d9b60c87bd2b94a3b1",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 186,
+      "text": "VWREQ:    DW    0",
+      "sha256": "0f55d1ad39cec4428578fcb2ef4e5e330874a7428cdfdf9f3f1476ccc70a86ab",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 187,
+      "text": "VWLEFT:   DW    0",
+      "sha256": "17b3263d9b52269487e3b7d38ef413937107e2067b1864cb79c9dfd5c163d69b",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 188,
+      "text": "VWOUT:    DW    0",
+      "sha256": "a3f64a6662b9b0bc41b1186386b259ee39ca93d64d98226cc3baeb2f5fb89638",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 189,
+      "text": "VWCHUNK:  DW    0",
+      "sha256": "28ab54c2b1194d9038c88f020982183a00e029e29887c6cf647f94840673a196",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 190,
+      "text": "VWRPOS:   DS    4",
+      "sha256": "decea8137ccd14f7ec4733fc35ab0dba0c87ea317cdb8abdb0934fc9eb993641",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 191,
+      "text": "VWRAT:    DS    4",
+      "sha256": "ee6ffde611c147e226d2b2a21dd14afc576d73a8bc80d5c9877b8d7969026044",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 192,
+      "text": "VWPART:   DS    4",
+      "sha256": "a1c831eccc4b3779be0529945e56897b2edde321637f9d5793a2706e496e2857",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdadapt.asm",
+      "line": 193,
+      "text": "VWMAX:    DB    $FF,$FF,$FF,0",
+      "sha256": "29f032bee822784058127403134228c9b4d625475f1ea8663cb13b2f09a7d763",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 6,
+      "text": "VDBUF     EQU   $6000",
+      "sha256": "a1a480515e2ba8063948706ca3d373b9852199e40f2c4857fca1e7868def5183",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 473,
+      "text": "VDMODE:   DB    0",
+      "sha256": "b30d903e284ee4fc88e34e7e203e8a64c04ff647a0ee0f451f2f866ddcba48d1",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 474,
+      "text": "VDPOL:    DB    0",
+      "sha256": "fb2d845b8254b556bc4a4023ad79d754b88b32261be4120138cc45cda76128ef",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 475,
+      "text": "VDOWN:    DB    0",
+      "sha256": "6a2b1f313894c0e69e311ceb20c77794b87f25fd4d6a6f23a57d1fa18dc862ee",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 476,
+      "text": "VDVALID:  DB    0",
+      "sha256": "1b18a878fb8c32da4a1b20277fcdc94a19dcea86b6042699a4cb392242709009",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 477,
+      "text": "VDBLEN:   DW    0",
+      "sha256": "a7d2c8732ab5d50812b3d91deed6e9a6c6ab6230720df6ad9c64a7fd796fcf84",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 478,
+      "text": "VDBROOT:  DW    0",
+      "sha256": "40169402cd4ebc0443a54eac6dfe5225687aa4213bb73e2eda3a6843a7901cf4",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 479,
+      "text": "VDBPOS:   DS    4",
+      "sha256": "b0f3cbfd8e049fe6a8dd51bd15d5c52cfb40075121c0c002ca2911f525314c9a",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 480,
+      "text": "VDBDOC:   DS    4",
+      "sha256": "708b448e1073adf30d45fdd5b55f63b79db8282e42a327c9dad21d026e877270",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 481,
+      "text": "VDPOS:    DS    4",
+      "sha256": "ce6f4034d0bfc9c054f31c1e8d69dc269b750d576e72ba8b1162dd35b3f5a0d7",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 482,
+      "text": "VDCUT:    DS    4",
+      "sha256": "9904aa70f98bd8f7ec98ec3c9866ad08fb80793ee060ae2e2f401fe21b912276",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 483,
+      "text": "VDCNT:    DW    0",
+      "sha256": "12e9f4447d13d8b29a857054aec100c04fc758d9c1a491a9f4be9b21fc86c266",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 484,
+      "text": "VDPRE:    DW    0",
+      "sha256": "cdcf6d37a168b6a4e3d332a984b703227af397bb08108b3779f8af15d45cf06c",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 485,
+      "text": "VDOLD:    DW    0",
+      "sha256": "fab7b2279314103a8e20dfa0fc3375abb9578b9dd384fdf048e649bf12803fd1",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 486,
+      "text": "VDNEW:    DW    0",
+      "sha256": "f03214a452af332a4662669cf3c51ffbe06b4659e82ddf7399a9bf385b0b21b0",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 487,
+      "text": "VDSMAX:   DW    0",
+      "sha256": "c130b1c8fb8ed65a91358d79f46359384ebce2d16f4ff3f19cfb30bd9141fcf0",
+      "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vdiff.asm",
+      "line": 488,
+      "text": "VDOFF:    DS    4",
+      "sha256": "1d5bbcc79ffc49ff8f49c82430f53aadee72dfa75ad47399c78cda0ae5eec197",
+      "reason": "Changed-range comparison diagnostic data/layout"
     }
   ],
   "exceptions": []

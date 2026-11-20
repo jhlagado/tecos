@@ -247,3 +247,8 @@ bytes on selected failures. Integration, admission/reclamation and Save stay ope
 The [owned-map RAM window](vwwindow.md) now binds the unchanged W03 window to
 verified byte appends, with bounded contiguous-read adaptation and a disjoint
 16,682-byte declaration. Source Save, lifecycle and full qualification stay open.
+
+The [changed-range spill comparison](vdiff.md) measures whole-window versus
+checked prefix/suffix trimming with the same binary and 18,628-byte RAM budget.
+Insert/delete/no-op benefits and replacement overhead remain separate evidence;
+the default stays whole-window and no production adoption is claimed.
