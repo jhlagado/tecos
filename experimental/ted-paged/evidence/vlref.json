@@ -1,0 +1,746 @@
+{
+  "scope": "Optional seven-node bound only for validated single-span roots and optional directory scan elision when no file needs a new extent entry. Other roots retain conservative bound. Same-media nonreentrant two-file workload, no physical reservation, source Save/recovery, general memory/geometry corruption, human review, hardware or adoption qualification.",
+  "node": "v24.22.1",
+  "binaryBytes": 13553,
+  "binarySha256": "9dfdcacb1e696ef7269102850bf77bab9a53a5d65376b6da56f1b78a69b5c89f",
+  "externalPriorArenasBytes": 6229,
+  "externalDirectoryBufferBytes": 128,
+  "sources": {
+    "vprobe.asm": "3f9f63c0380070bbca8b24464cb69d4aecc767303048054f4a14439cafd48696",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "v32.asm": "7b7d613afd009ab88b57eebc0acb39c00de22e657f79ea5f2c76c926c368bedb",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "vcore.asm": "3a3e6b07a264e0d589b0e425707a680ab90f3cf607d731585401db61629721af",
+    "vnode.asm": "503f8e02e6a9ba2b7e64d69c2a46f87d094e5d78ea676899c40aa8cff4b28cfe",
+    "vbatch.asm": "6250597abf1bc17ab6362f28419e81dcd07c64af24c1b33bc791effb134721ce",
+    "vpack.asm": "377ceae14cd3bf8f99f32009bb9f99afa98b373be32bc7b26751e7c7c6e14036",
+    "vsplice.asm": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e",
+    "vavl.asm": "ce8172f0317a3f52918d127523425d3f84744c5f0bb072593ca56c45821e0fe6",
+    "vstruct.asm": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300",
+    "vsplit.asm": "557c141033abe8b7ea8a7d8132549829a2eebab805a44e591c2aa23c694cb0f8",
+    "vrange.asm": "f6ecd531b58e5bff735a63a644f49f4d191b067f1146861d3f29a17e2a9ed72c",
+    "vcoal.asm": "3e92947d68714a3a581e3769bd7df3950e49202b87e6aa17899d4a50f29e39b2",
+    "vchunk.asm": "5473d7e0ace6093bc5dc94a0f6d65afed20ba6e33b1dd0bb17bc93daac5def4c",
+    "vtprobe.asm": "b4e9573bd598edea3e83da146da94614c7a10d43d48c1cff006b0fabf4e24c18",
+    "vtext.asm": "d23a7cdb7d848126a4518c74d90b9eca4a2ead7787b0e4ba00a0ad090697177b",
+    "vtfast.asm": "c02f9a25e2467e6cb158b959eb32ea0a6717f71e278782b5de2254567f016694",
+    "vhread.asm": "f08e0a9cfb5445886eb3ec0feef0f047d7388a98eb96e84b8765f245b5acc4fe",
+    "vsappend.asm": "4fb00e07da86ba73efdc288fcafe39a63665c9d4f174bd8e5d2d675ec706babb",
+    "vlprobe.asm": "d9dff7f3f89d507436f658d60cec092a2cedfe1aafc0d2e508d366f352fa1dd3",
+    "vdadapt.asm": "f2f8c1d508f1fb879d63fd4de7e7323e2e8745ed1c0b9b8277bd692ac02410d4",
+    "window.asm": "0aa8b8314abbca2052767d130b4bc38f10b66f5647533645d5b297bdcc59b4f0",
+    "vdiff.asm": "04ad7236c850409ab18edeb0c6da6a0e80ea6d4c3c9017a23806ab5247842861",
+    "vlspace.asm": "788a7f6c58c002d2e3203ffc585c8060103ab24efc3c9fce7be4530830c65127"
+  },
+  "runnerSha256": "2df8ff037af71e888cd5ad457c63bd3badf73cdd7911e90e9a54d9b7822caf1a",
+  "fixtureSha256": "823a95297d62ec13282d84734529972c531818052f216394991c6ae662486c64",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 48,
+  "rows": [
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 1,
+      "plan": 0,
+      "dir": 0,
+      "coalesce": 0,
+      "secondsAt4MHz": 2.34133975,
+      "cycles": 9365359,
+      "nodes": 5,
+      "directoryCalls": 257,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 1,
+        "VSBSH": 4,
+        "VSENDIDX": 111,
+        "VSINDEX": 1,
+        "VSBNEED": 7,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 1,
+      "plan": 0,
+      "dir": 0,
+      "coalesce": 1,
+      "secondsAt4MHz": 2.31361325,
+      "cycles": 9254453,
+      "nodes": 5,
+      "directoryCalls": 257,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 1,
+        "VSBSH": 4,
+        "VSENDIDX": 427,
+        "VSINDEX": 1,
+        "VSBNEED": 27,
+        "VSNEDIR": 3
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 1,
+      "plan": 0,
+      "dir": 1,
+      "coalesce": 0,
+      "secondsAt4MHz": 0.97455925,
+      "cycles": 3898237,
+      "nodes": 5,
+      "directoryCalls": 0,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 0,
+        "VSBSH": 4,
+        "VSENDIDX": 111,
+        "VSINDEX": 1,
+        "VSBNEED": 7,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 1,
+      "plan": 0,
+      "dir": 1,
+      "coalesce": 1,
+      "secondsAt4MHz": 2.3136505,
+      "cycles": 9254602,
+      "nodes": 5,
+      "directoryCalls": 257,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 1,
+        "VSBSH": 4,
+        "VSENDIDX": 427,
+        "VSINDEX": 1,
+        "VSBNEED": 27,
+        "VSNEDIR": 3
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 1,
+      "plan": 1,
+      "dir": 0,
+      "coalesce": 0,
+      "secondsAt4MHz": 2.3413795,
+      "cycles": 9365518,
+      "nodes": 5,
+      "directoryCalls": 257,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 1,
+        "VSBSH": 4,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 1,
+      "plan": 1,
+      "dir": 0,
+      "coalesce": 1,
+      "secondsAt4MHz": 2.313653,
+      "cycles": 9254612,
+      "nodes": 5,
+      "directoryCalls": 257,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 1,
+        "VSBSH": 4,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 1,
+      "plan": 1,
+      "dir": 1,
+      "coalesce": 0,
+      "secondsAt4MHz": 0.974599,
+      "cycles": 3898396,
+      "nodes": 5,
+      "directoryCalls": 0,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 4,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 1,
+      "plan": 1,
+      "dir": 1,
+      "coalesce": 1,
+      "secondsAt4MHz": 0.94710125,
+      "cycles": 3788405,
+      "nodes": 5,
+      "directoryCalls": 0,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 4,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 2,
+      "plan": 0,
+      "dir": 0,
+      "coalesce": 0,
+      "secondsAt4MHz": 3.944872,
+      "cycles": 15779488,
+      "nodes": 5,
+      "directoryCalls": 513,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 1,
+        "VSBSH": 5,
+        "VSENDIDX": 111,
+        "VSINDEX": 1,
+        "VSBNEED": 4,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 2,
+      "plan": 0,
+      "dir": 0,
+      "coalesce": 1,
+      "secondsAt4MHz": 3.918863,
+      "cycles": 15675452,
+      "nodes": 5,
+      "directoryCalls": 513,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 1,
+        "VSBSH": 5,
+        "VSENDIDX": 427,
+        "VSINDEX": 1,
+        "VSBNEED": 14,
+        "VSNEDIR": 1
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 2,
+      "plan": 0,
+      "dir": 1,
+      "coalesce": 0,
+      "secondsAt4MHz": 1.04226675,
+      "cycles": 4169067,
+      "nodes": 5,
+      "directoryCalls": 0,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 111,
+        "VSINDEX": 1,
+        "VSBNEED": 4,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 2,
+      "plan": 0,
+      "dir": 1,
+      "coalesce": 1,
+      "secondsAt4MHz": 3.91890025,
+      "cycles": 15675601,
+      "nodes": 5,
+      "directoryCalls": 513,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 1,
+        "VSBSH": 5,
+        "VSENDIDX": 427,
+        "VSINDEX": 1,
+        "VSBNEED": 14,
+        "VSNEDIR": 1
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 2,
+      "plan": 1,
+      "dir": 0,
+      "coalesce": 0,
+      "secondsAt4MHz": 3.94491175,
+      "cycles": 15779647,
+      "nodes": 5,
+      "directoryCalls": 513,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 1,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 2,
+      "plan": 1,
+      "dir": 0,
+      "coalesce": 1,
+      "secondsAt4MHz": 3.91890275,
+      "cycles": 15675611,
+      "nodes": 5,
+      "directoryCalls": 513,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 1,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 2,
+      "plan": 1,
+      "dir": 1,
+      "coalesce": 0,
+      "secondsAt4MHz": 1.0423065,
+      "cycles": 4169226,
+      "nodes": 5,
+      "directoryCalls": 0,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "paired same-budget single-span edit and independent complete bytes",
+      "work": 2,
+      "plan": 1,
+      "dir": 1,
+      "coalesce": 1,
+      "secondsAt4MHz": 1.01472675,
+      "cycles": 4058907,
+      "nodes": 5,
+      "directoryCalls": 0,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 0,
+      "pos": 0,
+      "cut": 0,
+      "payload": 1,
+      "nodes": 2,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 0,
+      "pos": 4096,
+      "cut": 0,
+      "payload": 1,
+      "nodes": 2,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 0,
+      "pos": 512,
+      "cut": 3000,
+      "payload": 1024,
+      "nodes": 7,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 0,
+      "pos": 512,
+      "cut": 3000,
+      "payload": 0,
+      "nodes": 5,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 0,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 0,
+      "pos": 0,
+      "cut": 4096,
+      "payload": 0,
+      "nodes": 0,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 0,
+        "VSBSH": 0,
+        "VSENDIDX": 0,
+        "VSINDEX": 0,
+        "VSBNEED": 0,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 0,
+      "pos": 0,
+      "cut": 4096,
+      "payload": 1024,
+      "nodes": 1,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 2,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 0,
+      "pos": 0,
+      "cut": 1,
+      "payload": 1,
+      "nodes": 4,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 0,
+      "pos": 0,
+      "cut": 0,
+      "payload": 0,
+      "nodes": 0,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 0,
+        "VSBSH": 0,
+        "VSENDIDX": 0,
+        "VSINDEX": 0,
+        "VSBNEED": 0,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 1,
+      "pos": 0,
+      "cut": 0,
+      "payload": 1,
+      "nodes": 2,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 1,
+      "pos": 4096,
+      "cut": 0,
+      "payload": 1,
+      "nodes": 2,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 1,
+      "pos": 512,
+      "cut": 3000,
+      "payload": 1024,
+      "nodes": 7,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 1,
+      "pos": 512,
+      "cut": 3000,
+      "payload": 0,
+      "nodes": 5,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 0,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 1,
+      "pos": 0,
+      "cut": 4096,
+      "payload": 0,
+      "nodes": 0,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 0,
+        "VSBSH": 0,
+        "VSENDIDX": 0,
+        "VSINDEX": 0,
+        "VSBNEED": 0,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 1,
+      "pos": 0,
+      "cut": 4096,
+      "payload": 1024,
+      "nodes": 1,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 2,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 1,
+      "pos": 0,
+      "cut": 1,
+      "payload": 1,
+      "nodes": 4,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "single-span endpoint/interior/full replacement/deletion/no-op",
+      "coalesce": 1,
+      "pos": 0,
+      "cut": 0,
+      "payload": 0,
+      "nodes": 0,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 0,
+        "VSBSH": 0,
+        "VSENDIDX": 0,
+        "VSINDEX": 0,
+        "VSBNEED": 0,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "tighter bound admits real edit refused by conservative bound on 8-KiB headroom card",
+      "plan": 0,
+      "error": 9,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 1,
+        "VSBSH": 5,
+        "VSENDIDX": 427,
+        "VSINDEX": 1,
+        "VSBNEED": 14,
+        "VSNEDIR": 1
+      }
+    },
+    {
+      "case": "tighter bound admits real edit refused by conservative bound on 8-KiB headroom card",
+      "plan": 1,
+      "error": 0,
+      "stats": {
+        "VBTIGHT": 1,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 8,
+        "VSINDEX": 1,
+        "VSBNEED": 1,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "full directory permits growth inside both existing file entries"
+    },
+    {
+      "case": "packed or branch root falls back to original conservative bound",
+      "coalesce": 0,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 0,
+        "VSBSH": 5,
+        "VSENDIDX": 228,
+        "VSINDEX": 6,
+        "VSBNEED": 7,
+        "VSNEDIR": 0
+      }
+    },
+    {
+      "case": "packed or branch root falls back to original conservative bound",
+      "coalesce": 1,
+      "stats": {
+        "VBTIGHT": 0,
+        "VBSCAN": 1,
+        "VSBSH": 5,
+        "VSENDIDX": 432,
+        "VSINDEX": 6,
+        "VSBNEED": 13,
+        "VSNEDIR": 1
+      }
+    },
+    {
+      "case": "invalid comparison policy refuses before mutation",
+      "name": "VBPLAN"
+    },
+    {
+      "case": "invalid comparison policy refuses before mutation",
+      "name": "VBDIR"
+    },
+    {
+      "case": "selected nonmutating query failure and retry with directory elision",
+      "fn": 46,
+      "target": null,
+      "timing": "before"
+    },
+    {
+      "case": "selected nonmutating query failure and retry with directory elision",
+      "fn": 46,
+      "target": null,
+      "timing": "after"
+    },
+    {
+      "case": "selected nonmutating query failure and retry with directory elision",
+      "fn": 35,
+      "target": "VAFCB",
+      "timing": "before"
+    },
+    {
+      "case": "selected nonmutating query failure and retry with directory elision",
+      "fn": 35,
+      "target": "VAFCB",
+      "timing": "after"
+    },
+    {
+      "case": "64-KiB boundary full native byte oracle with growing single-span edit",
+      "nodes": 7
+    },
+    {
+      "case": "32 consecutive mixed edits retain correct nonempty-log admission and full independent bytes",
+      "coalesce": 0,
+      "finalBytes": 5119,
+      "tail": 5120
+    },
+    {
+      "case": "32 consecutive mixed edits retain correct nonempty-log admission and full independent bytes",
+      "coalesce": 1,
+      "finalBytes": 5119,
+      "tail": 5120
+    },
+    {
+      "case": "synthetic near-ID ceiling retains original planner guard before private append",
+      "plan": 0
+    },
+    {
+      "case": "synthetic near-ID ceiling retains original planner guard before private append",
+      "plan": 1
+    }
+  ]
+}

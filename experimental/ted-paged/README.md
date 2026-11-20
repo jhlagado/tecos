@@ -262,3 +262,7 @@ The [single-span budget comparison](vbudget.md) corrects the optional preflight'
 nonempty-log refusal and compares a restricted seven-node allocation bound
 with conditional directory scan elision. Packed/branch roots keep the coarse
 bound; complete production admission and Save qualification remain open.
+
+The [small packed-leaf admission comparison](vleafbd.md) extends the restricted
+seven-node bound to validated leaves of at most nine spans, with explicit
+count/branch fallbacks and identical RAM. General-tree admission stays open.

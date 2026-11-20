@@ -192,6 +192,18 @@
       "namespace": "vindex",
       "kind": "source",
       "sha256": "04b6eed35b960bff8b8783501867264cf36412a14eb827b0244ffa14dc64043a"
+    },
+    {
+      "path": "src/vlprobe.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "d9dff7f3f89d507436f658d60cec092a2cedfe1aafc0d2e508d366f352fa1dd3"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "788a7f6c58c002d2e3203ffc585c8060103ab24efc3c9fce7be4530830c65127"
     }
   ],
   "protectedRows": [
@@ -2896,6 +2908,265 @@
       "text": "VBSCAN:   DB    0",
       "sha256": "0580e56918c418e2660b7eda97cd8d9f79720a099a75371ac4145c6ccce5603f",
       "reason": "Single-span budget comparison data/layout"
+    },
+    {
+      "path": "src/vlprobe.asm",
+      "line": 11,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 8,
+      "text": "VSDBUF    EQU   $6480",
+      "sha256": "cdbd19141b08d944f1f3e76b468b854a5d7e7b6485f529d89d396aa06b734f19",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 517,
+      "text": "VSPEND:   DB    0",
+      "sha256": "1f33f20df46896c23e0ead705ae817a6117c076cce1ad3e9f0a16304c367e395",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 518,
+      "text": "VSMODE:   DB    0",
+      "sha256": "72c51134b06b44e083cba3f4245e753391392d092106e38f6a36140194b776d4",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 519,
+      "text": "VSPASS:   DB    0",
+      "sha256": "1f7100edcd28d64dc02ffe409e6a10932dd4171c85906168277c11b6d78bf911",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 520,
+      "text": "VSDEF:    DB    0",
+      "sha256": "b7457bd281e27d039239e2d035b89b94adb7be56b20169747643b01f5ecb91b3",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 521,
+      "text": "VSBSH:    DB    0",
+      "sha256": "f9b22ba9f32a36dc4955b04966b5adc4fa0bd2292b82d6b15bf4ad90cce970cf",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 522,
+      "text": "VSSH:     DB    0",
+      "sha256": "d0957fef02f8286b05b17aa209614998b9cab2081d27f2cfe93d6ab0e4bd66c7",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 523,
+      "text": "VSDPB:    DW    0",
+      "sha256": "0d44ba33d7557e5cae0a8cd03b17277de16a46e82ceee4e919988e76dfd44a61",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 524,
+      "text": "VSDSM:    DW    0",
+      "sha256": "e0fd845ed95f7c26a743d7b6bd96f224f3f856cd81df6b1fc426f8233284c4e3",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 525,
+      "text": "VSDRM:    DW    0",
+      "sha256": "77b57e02db93b6fca5b2482d91c0d7b1951d9fd10ed4f0e5aa309f84c9f72af0",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 526,
+      "text": "VSDIRTOT: DW    0",
+      "sha256": "c5a18f17c4a3bafdb36f01a10fb32f0f11a6b008badaaf56650c46f5abcd5ef5",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 527,
+      "text": "VSDIRAT:  DW    0",
+      "sha256": "01326ec242be32e105360a75546c9389b591e834cfb80f15cdb3b1371f72ac82",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 528,
+      "text": "VSFREE:   DS    4",
+      "sha256": "e14766cb245520985957f7063f9802722b06e488629c87058a7f9aefc594b3e1",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 529,
+      "text": "VSDFREE:  DS    4",
+      "sha256": "6b7eed1b2c10b637acb5b3dae58e1819f0b0a1a446cb74f9ae3c10ddf4e253b5",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 530,
+      "text": "VSLOG:    DS    4",
+      "sha256": "85925931736e12e95a6641f493838e4092a809fd761a4f84b47d3c4aff55c921",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 531,
+      "text": "VSENDLOG: DS    4",
+      "sha256": "6ea888ca3862c22027abccfcfcb21f43a386c62c2eefab8afea739b7f1c068e6",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 532,
+      "text": "VSINDEX:  DS    4",
+      "sha256": "a7c93b1b0be75237d77db1ac9dc449b1168a3319c986fad5d673fee5e1ba36de",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 533,
+      "text": "VSENDIDX: DS    4",
+      "sha256": "6aa427e9bc1565a64510ff06fbd9a485d74822249c98df405dc9c6381dff4c2f",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 534,
+      "text": "VSOLD:    DS    4",
+      "sha256": "4ccf48b370207f33a4e75d389d87e0868e83ed045bc15143a6627f1b6373ba6f",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 535,
+      "text": "VSEND:    DS    4",
+      "sha256": "32f2a14e6b7064dba040dfd54f7eb099087cde2799bc22fba4add779f8d77d09",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 536,
+      "text": "VSACUR:   DS    4",
+      "sha256": "f4fd79cf76c13039d8491afe742020578ea3e7cb83c59a658be97775931581c2",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 537,
+      "text": "VSTEMP:   DS    4",
+      "sha256": "788e658e6f3b06fbed95ea29d13f8d844c9212aa7210da7c98aa7bfed5e3b0a5",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 538,
+      "text": "VSBIAS:   DS    4",
+      "sha256": "09d34b1712853d8e37b5357d84cc61005e4a0ba395136d6ebd244e9f34f35ca6",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 539,
+      "text": "VSADD:    DS    4",
+      "sha256": "2f55813919a355987b224867c75990e221f2abcc838256e029bbc63421ba3695",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 540,
+      "text": "VSONE:    DB    1,0,0,0",
+      "sha256": "0917a20b2f2ee2f7309a0405d3d31b55756e565259d0427d2a833950a7c80b98",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 541,
+      "text": "VSLIMIT:  DB    0,0,1,0",
+      "sha256": "eabb882796d49ed3d4760514e18f2479ea03c831e86fe02477266f69d2593ade",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 543,
+      "text": "VSBNEED:  DS    4",
+      "sha256": "460a3a3d8c3e906eaee0f8e4a657a79b4fd3a9a6a92b4db4df8e1396bd68f24a",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 544,
+      "text": "VSNEDIR:  DS    4",
+      "sha256": "c7a58b70a4116d1d589933abea873f7963c11953cdb1f1aa098c7fc0a6487fa7",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 545,
+      "text": "VSSFCB:   DB    '?'",
+      "sha256": "ede6b18a98e8f9ecd306f10cc5887fa0f7fd7c903b0040ee85ff5ea1e601323d",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 546,
+      "text": "  DS 35",
+      "sha256": "706d9becd134c79b6d89deb4e73cb22c4678d87920a2bcd1723fa7d7c74e9145",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 548,
+      "text": "VBPLAN:   DB    0",
+      "sha256": "304d37ccb08234cde3a2ef93c66ac979e2ae8d33c8519ed26919a99ba670dbe9",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 549,
+      "text": "VBDIR:    DB    0",
+      "sha256": "ccc4fbbbc8a5abfe8a1074ed2056cce0a6f0a952d352fe6dd91faafc573eb18e",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 550,
+      "text": "VBTIGHT:  DB    0",
+      "sha256": "21b797393a64668477ab7bb936be2c007b4c778cd1d69efc20c0421330b223a4",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 551,
+      "text": "VBSCAN:   DB    0",
+      "sha256": "0580e56918c418e2660b7eda97cd8d9f79720a099a75371ac4145c6ccce5603f",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 553,
+      "text": "VLPLAN:   DB    0",
+      "sha256": "934981c06920b0cd00896c91a08131f7e910d725268208a7e7f62f1dfe1213e2",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/vlspace.asm",
+      "line": 554,
+      "text": "VLPACK:   DB    0",
+      "sha256": "6d2c2f7e069b1df64c7fbf9b0e062451f28acae1aa3abd0003e0fc39ea64dffc",
+      "reason": "Small packed-leaf admission diagnostic data/layout"
     }
   ],
   "exceptions": []

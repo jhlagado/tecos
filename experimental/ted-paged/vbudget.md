@@ -156,3 +156,7 @@ Undo-aware reclamation, lifecycle, source identity/before-images, size-changing
 ordinary-text Save, all required consoles, practical hardware evidence,
 independent review and controlled distribution remain open. No public bundle or
 incumbent TED change is included; the full roadmap remains unfinished.
+
+The separate [small packed-leaf extension](vleafbd.md) evaluates the same bound
+for validated packed roots of at most nine spans. This candidate's original
+single-span-only classification and reports remain unchanged.
