@@ -131,7 +131,11 @@ function plan(f, expectedClass, name) {
   assert.equal(calls[22] ?? 0, 0); assert.equal(calls[19] ?? 0, 0); assert.equal(calls[23] ?? 0, 0);
   assert.deepEqual(f.snapshot(), snapshot);
   assert.deepEqual(f.image, beforeImage, 'dry run leaves the whole card byte-identical');
-  cases.push({ case: name, class: expectedClass, bytes: f.current.length, dirtyRecords: expected.dirty,
+  cases.push({ case: name, class: expectedClass, sourceLogicalBytes: f.model.length,
+    sourcePhysicalRecords: volume(f.image, 'A').read('SOURCE.TXT').length / 128,
+    lastOutputRecordChanged: f.current.length > 0 && expected.rows.some(row =>
+      row.at === Math.floor((f.current.length - 1) / 128) * 128 && row.changed),
+    bytes: f.current.length, dirtyRecords: expected.dirty,
     dataRecordWrites: expected.writes, logical512ByteSectors: expected.sectors, removedRecords: expected.removed,
     firstDifferentByte: expected.first, cycles, secondsAt4MHz: cycles / 4_000_000, bdosCalls: calls });
 }
@@ -168,6 +172,8 @@ const restored = edited(4097); insert(restored, 100, Buffer.from('temporary')); 
 plan(restored, 0, 'effective unchanged history plans no data writes');
 const partial = edited(255); replace(partial, 254, 1, Buffer.from('!'));
 plan(partial, 1, 'partial final record is exposed with SUB fill');
+const early = edited(254); replace(early, 0, 1, Buffer.from('!'));
+plan(early, 1, 'early replacement leaves final logical record unchanged; Save must still budget canonical padding');
 const directImage = Uint8Array.from(partial.image);
 partial.call('SVPLAN'); assert.equal(partial.m.read(names.SVERR), 0);
 assert.equal(partial.m.read(names.SVDONE), 1);

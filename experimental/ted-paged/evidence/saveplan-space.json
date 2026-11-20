@@ -1,0 +1,264 @@
+{
+  "scope": "Native read-only byte/record planning reference, not implemented Save or recovery",
+  "costModelLimits": "Logical record/sector lower bounds only; allocation, fragmented physical mapping, source validation, recovery, close/flush traffic not included",
+  "binaryBytes": 4019,
+  "binarySha256": "6a6d2124a4e970dc7f2c789c38fda46ee088ea33c9fe901a4f009ace8dbb1884",
+  "plannerExternalBufferBytes": 256,
+  "sources": {
+    "svprobe.asm": "d854fe133bbc89e89e43dd7a095dadf8b3c7917ff67f16282d52f6b2428343f0",
+    "saveplan.asm": "762d4b1e70e0925a2725d13e311d028385dc141f5f11a8f3aa5cb3072ac116ca",
+    "index.asm": "8c8b3906cc5f6e841ed5a6a3caa7bd4e49264ad9906b9f7eccd722b65cf3bab1",
+    "spans.asm": "6a70f6d74ed2b6836ee4718b3717bea7280d3fa16a7b1d28431d7be6fe286665",
+    "cache.asm": "cb92d345450ea21904f3e58974863e415e5ef2a855f3c526952f71aa437e548b",
+    "edit.asm": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1"
+  },
+  "runnerSha256": "23bac08d7f3350c58f22ff0b5fad86af400f3251242b28a0b26defa95d46af2e",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 13,
+  "rows": [
+    {
+      "case": "unchanged exact 64 KiB plans no source writes",
+      "class": 0,
+      "sourceLogicalBytes": 65536,
+      "sourcePhysicalRecords": 513,
+      "lastOutputRecordChanged": false,
+      "bytes": 65536,
+      "dirtyRecords": 0,
+      "dataRecordWrites": 0,
+      "logical512ByteSectors": 0,
+      "removedRecords": 0,
+      "firstDifferentByte": 4294967295,
+      "cycles": 56533617,
+      "secondsAt4MHz": 14.13340425,
+      "bdosCalls": {
+        "26": 512,
+        "33": 512
+      }
+    },
+    {
+      "case": "same-offset replacements across page/record boundaries",
+      "class": 1,
+      "sourceLogicalBytes": 65536,
+      "sourcePhysicalRecords": 513,
+      "lastOutputRecordChanged": true,
+      "bytes": 65536,
+      "dirtyRecords": 3,
+      "dataRecordWrites": 3,
+      "logical512ByteSectors": 3,
+      "removedRecords": 0,
+      "firstDifferentByte": 1023,
+      "cycles": 56844465,
+      "secondsAt4MHz": 14.21111625,
+      "bdosCalls": {
+        "26": 515,
+        "33": 515
+      }
+    },
+    {
+      "case": "append grows beyond 64 KiB",
+      "class": 2,
+      "sourceLogicalBytes": 65536,
+      "sourcePhysicalRecords": 513,
+      "lastOutputRecordChanged": true,
+      "bytes": 65537,
+      "dirtyRecords": 1,
+      "dataRecordWrites": 1,
+      "logical512ByteSectors": 1,
+      "removedRecords": 0,
+      "firstDifferentByte": 65536,
+      "cycles": 56799676,
+      "secondsAt4MHz": 14.199919,
+      "bdosCalls": {
+        "26": 514,
+        "33": 514
+      }
+    },
+    {
+      "case": "middle insertion identifies affected suffix",
+      "class": 3,
+      "sourceLogicalBytes": 65536,
+      "sourcePhysicalRecords": 513,
+      "lastOutputRecordChanged": true,
+      "bytes": 65542,
+      "dirtyRecords": 505,
+      "dataRecordWrites": 505,
+      "logical512ByteSectors": 127,
+      "removedRecords": 0,
+      "firstDifferentByte": 1024,
+      "cycles": 60260327,
+      "secondsAt4MHz": 15.06508175,
+      "bdosCalls": {
+        "26": 514,
+        "33": 514
+      }
+    },
+    {
+      "case": "deletion shifts suffix and requires smaller logical file",
+      "class": 4,
+      "sourceLogicalBytes": 8193,
+      "sourcePhysicalRecords": 65,
+      "lastOutputRecordChanged": true,
+      "bytes": 8190,
+      "dirtyRecords": 65,
+      "dataRecordWrites": 64,
+      "logical512ByteSectors": 16,
+      "removedRecords": 1,
+      "firstDifferentByte": 0,
+      "cycles": 3988791,
+      "secondsAt4MHz": 0.99719775,
+      "bdosCalls": {
+        "26": 66,
+        "33": 66
+      }
+    },
+    {
+      "case": "balanced size hides shifted original spans",
+      "class": 5,
+      "sourceLogicalBytes": 8193,
+      "sourcePhysicalRecords": 65,
+      "lastOutputRecordChanged": false,
+      "bytes": 8193,
+      "dirtyRecords": 40,
+      "dataRecordWrites": 40,
+      "logical512ByteSectors": 10,
+      "removedRecords": 0,
+      "firstDifferentByte": 100,
+      "cycles": 3842175,
+      "secondsAt4MHz": 0.96054375,
+      "bdosCalls": {
+        "26": 67,
+        "33": 67
+      }
+    },
+    {
+      "case": "effective unchanged history plans no data writes",
+      "class": 0,
+      "sourceLogicalBytes": 4097,
+      "sourcePhysicalRecords": 33,
+      "lastOutputRecordChanged": false,
+      "bytes": 4097,
+      "dirtyRecords": 0,
+      "dataRecordWrites": 0,
+      "logical512ByteSectors": 0,
+      "removedRecords": 0,
+      "firstDifferentByte": 4294967295,
+      "cycles": 1808785,
+      "secondsAt4MHz": 0.45219625,
+      "bdosCalls": {
+        "26": 34,
+        "33": 34
+      }
+    },
+    {
+      "case": "partial final record is exposed with SUB fill",
+      "class": 1,
+      "sourceLogicalBytes": 255,
+      "sourcePhysicalRecords": 2,
+      "lastOutputRecordChanged": true,
+      "bytes": 255,
+      "dirtyRecords": 1,
+      "dataRecordWrites": 1,
+      "logical512ByteSectors": 1,
+      "removedRecords": 0,
+      "firstDifferentByte": 254,
+      "cycles": 174339,
+      "secondsAt4MHz": 0.04358475,
+      "bdosCalls": {
+        "26": 4,
+        "33": 4
+      }
+    },
+    {
+      "case": "early replacement leaves final logical record unchanged; Save must still budget canonical padding",
+      "class": 1,
+      "sourceLogicalBytes": 254,
+      "sourcePhysicalRecords": 2,
+      "lastOutputRecordChanged": false,
+      "bytes": 254,
+      "dirtyRecords": 1,
+      "dataRecordWrites": 1,
+      "logical512ByteSectors": 1,
+      "removedRecords": 0,
+      "firstDifferentByte": 0,
+      "cycles": 174127,
+      "secondsAt4MHz": 0.04353175,
+      "bdosCalls": {
+        "26": 4,
+        "33": 4
+      }
+    },
+    {
+      "case": "delete all: no output records, all old records removed",
+      "class": 4,
+      "sourceLogicalBytes": 4097,
+      "sourcePhysicalRecords": 33,
+      "lastOutputRecordChanged": false,
+      "bytes": 0,
+      "dirtyRecords": 33,
+      "dataRecordWrites": 0,
+      "logical512ByteSectors": 0,
+      "removedRecords": 33,
+      "firstDifferentByte": 0,
+      "cycles": 1646536,
+      "secondsAt4MHz": 0.411634,
+      "bdosCalls": {
+        "26": 33,
+        "33": 33
+      }
+    },
+    {
+      "case": "empty unchanged file",
+      "class": 0,
+      "sourceLogicalBytes": 0,
+      "sourcePhysicalRecords": 1,
+      "lastOutputRecordChanged": false,
+      "bytes": 0,
+      "dirtyRecords": 0,
+      "dataRecordWrites": 0,
+      "logical512ByteSectors": 0,
+      "removedRecords": 0,
+      "firstDifferentByte": 4294967295,
+      "cycles": 3153,
+      "secondsAt4MHz": 0.00078825,
+      "bdosCalls": {}
+    },
+    {
+      "case": "empty document becomes ordinary text",
+      "class": 2,
+      "sourceLogicalBytes": 0,
+      "sourcePhysicalRecords": 1,
+      "lastOutputRecordChanged": true,
+      "bytes": 5,
+      "dirtyRecords": 1,
+      "dataRecordWrites": 1,
+      "logical512ByteSectors": 1,
+      "removedRecords": 0,
+      "firstDifferentByte": 0,
+      "cycles": 47034,
+      "secondsAt4MHz": 0.0117585,
+      "bdosCalls": {
+        "26": 2,
+        "33": 2
+      }
+    },
+    {
+      "case": "read failure invalidates incomplete plan; complete retry preserves document",
+      "class": 1,
+      "sourceLogicalBytes": 8192,
+      "sourcePhysicalRecords": 65,
+      "lastOutputRecordChanged": false,
+      "bytes": 8192,
+      "dirtyRecords": 1,
+      "dataRecordWrites": 1,
+      "logical512ByteSectors": 1,
+      "removedRecords": 0,
+      "firstDifferentByte": 100,
+      "cycles": 3498841,
+      "secondsAt4MHz": 0.87471025,
+      "bdosCalls": {
+        "26": 66,
+        "33": 66
+      }
+    }
+  ]
+}
