@@ -149,9 +149,10 @@ node tools/fmtcheck.mjs experimental/ted-paged/v-style.dat
 
 ## Remaining gates
 
-No new cold-boot recovery check has been run against this linked executable's
-transactions. The preserved disk formats are a basis for testing, not a substitute
-for it. Source-data tear/reset, directory/controller/power faults, private/session
+The separate [cold-reader compatibility checks](vjcold.md) now exercise selected
+transactions produced by this linked executable, with a fresh recovery process.
+Cold code is still not linked into this hot probe; preserved formats alone are
+not a substitute for broader recovery qualification. Source-data tear/reset, directory/controller/power faults, private/session
 ownership, cleanup/retry, complete capacity accounting, undo/GC, size-changing
 Save, larger Save qualification, required-console UI, hardware performance,
 independent review and controlled distribution remain open. Preserve the older

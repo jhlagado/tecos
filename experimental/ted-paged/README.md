@@ -278,5 +278,10 @@ identity capture while retaining both full physical identity scans. Equal-RAM
 
 The [localized fixed-size Save link](vjsave.md) now connects the owned map to
 hot journal/rollback/witness code, with physical source and retained-root byte
-oracles. It uses a checked high-code layout; cold recovery, resize, UI and
+oracles. It uses a checked high-code layout; broader recovery, resize, UI and
 practical performance remain unqualified.
+
+[Cold-reader compatibility](vjcold.md) now checks cards produced by the localized
+Save link using the separate frozen recovery executable. Selected fresh-boot
+source repair passes; unsaved editor-session recovery and broad qualification
+remain open.
