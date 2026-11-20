@@ -114,6 +114,18 @@
       "namespace": "vindex",
       "kind": "source",
       "sha256": "f08e0a9cfb5445886eb3ec0feef0f047d7388a98eb96e84b8765f245b5acc4fe"
+    },
+    {
+      "path": "src/vaprobe.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "b202a5df9cce95853b9f749e27d964c4c0ed79c6703dba48bcb91afd9bf6b256"
+    },
+    {
+      "path": "src/vappend.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "7316c314bdadd8ed1641221cfc6614001317ca8ee2c30d4c7d341a0328bbfd40"
     }
   ],
   "protectedRows": [
@@ -1467,6 +1479,153 @@
       "text": "VHFPTR:   DW    0",
       "sha256": "d9313d84f58d3a67ab395cf0f4836db22c7afa861405d5ffc314741cfb67c80e",
       "reason": "Read-only scoped backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vaprobe.asm",
+      "line": 7,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 6,
+      "text": "VAPUT     EQU   $4400",
+      "sha256": "d74c143278c5e1020ed8ed9812194b6b5c5eda3839acc16b086d8bc6abd0cff7",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 7,
+      "text": "VABUF     EQU   $4800",
+      "sha256": "eda2f01c61b852cec9532e902b17ef1a90e3272038196f88e8265328052b8a7b",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 482,
+      "text": "VAREADY:  DB    0",
+      "sha256": "c6a5992832f79a6753f67e43bb67857e9b8a687de04a31c03e40943bd47d646b",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 483,
+      "text": "VAACT:    DB    0",
+      "sha256": "687e5a17b40b9cf66bf815da674a91039941090dc33a2cd9aab04dbc15749de6",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 484,
+      "text": "VAWORK:   DB    0",
+      "sha256": "e47c8e464780d2eae02eb861978e5c25f4481e97f1da2abe64126c6b838ffa9d",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 485,
+      "text": "VAUSER:   DB    0",
+      "sha256": "e8ba03326545ad792bdb14094eec8ce23b812ebf5ed0eea8dd3499715448468c",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 486,
+      "text": "VACOUNT:  DW    0",
+      "sha256": "8587fd3f5e37f2a6c0c159e0ba9f09403d57574067a637c6bc91a215fc837e86",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 487,
+      "text": "VALEFT:   DW    0",
+      "sha256": "443f7b2d6f12f681233337b24e9aab646945f71ad854d1a7f5090e1c0081cae2",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 488,
+      "text": "VACHUNK:  DW    0",
+      "sha256": "4e5d8be15ac1b33949c869c344dbb66b886e11b8aca405ebdb7798f196321224",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 489,
+      "text": "VAINPTR:  DW    0",
+      "sha256": "c3f4f0aa3b49026cba1ddf33ce9b181122e735ba5cfafcf15719ddca5c30f570",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 490,
+      "text": "VATAIL:   DS    4",
+      "sha256": "97fe7da953e6c8d131d261ae31fc8fb3e79737d3124393c9f4ff19ef7e3018cc",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 491,
+      "text": "VABASE:   DS    4",
+      "sha256": "7de5378c5364fcd21e38ec21aa792b38292b90db6db8ef45ac0ced070ea196a2",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 492,
+      "text": "VAPOS:    DS    4",
+      "sha256": "d35f91215091e3792464c1f1a4dfea2604c829fd245c9c5aff41270050071bb0",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 493,
+      "text": "VATEMP:   DS    4",
+      "sha256": "ff5a7ecf361f596260277f193211575e3468c51334f18575fcb4c8b786a157c9",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 494,
+      "text": "VAADD:    DS    4",
+      "sha256": "228cf6a839ed662feb5f5c7721f907369df02dbae09ce081d144f06b8b2201cc",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 495,
+      "text": "VASTEP:   DB    128,0,0,0",
+      "sha256": "710023aeb43b461ad4cda166bc0b6076b8648b0e83df2ce4bd2eb9ca83b60e6b",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 496,
+      "text": "VALIMIT:  DB    0,0,$80,0",
+      "sha256": "f07babd2a8a559d75fba04eb8f8bfaace01754b93d89e8d4e44ba903cb658e02",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 497,
+      "text": "VANAME:   DB    \"VLOG    VXP\"",
+      "sha256": "841f8a2549dd18a1ecee86889ec3b74fb01339719f1dac435e3945a938541021",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 498,
+      "text": "VAFCB:    DB    2,\"VLOG    VXP\"",
+      "sha256": "aded8f4e6587d21ac41f5eff4bd8cd70ddec9e549049b1e744b2e2bf08634682",
+      "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vappend.asm",
+      "line": 499,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Owned append diagnostic data/layout"
     }
   ],
   "exceptions": []

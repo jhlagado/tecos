@@ -239,3 +239,7 @@ Mode zero remains the default; complete editor/Save qualification stays open.
 [Explicit retained reader scopes](vhread.md) compare backing open/close reuse
 with the per-read reference, including final checked cleanup. Retained chunks
 remain provisional until end; no Save or incumbent promotion is included.
+
+The separate [owned append candidate](vappend.md) now accepts new RAM text,
+verifies private log records before range publication, and preserves accepted
+bytes on selected failures. Integration, admission/reclamation and Save stay open.
