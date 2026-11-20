@@ -106,6 +106,21 @@ assert.ok(bind.call(15).a < 4); assert.equal(bind.call(20).a, 0);
 assert.equal(bind.m.read(BUF), 65); assert.equal(bind.call(25, 0).a, 1);
 checks.push({ case: 'explicit A file binding leaves logical default B unchanged' });
 
+const space = rig();
+space.call(26, BUF);
+for (const [drive, letter, blockRecords] of [[0, 'A', 16], [1, 'B', 32]]) {
+  const expectedRecords = volume(space.image, letter).freeBytes() / 128;
+  assert.equal(space.call(46, drive).a, 0);
+  assert.equal(get24(space.m, BUF), expectedRecords);
+  assert.equal(space.call(25, 0).a, 0, 'explicit free-space query preserves logical default A');
+  assert.equal(space.call(14, drive).a, 0);
+  const dpb = space.call(31, 0).hl;
+  assert.equal(1 << space.m.read(dpb + 2), blockRecords);
+  assert.equal(space.call(14, 0).a, 0);
+  checks.push({ case: 'free-record count and selected default DPB match actual allocation geometry',
+    drive: letter, expectedRecords, blockRecords, blockBytes: blockRecords * 128 });
+}
+
 const out = resolve(process.argv[2] ?? join(root, 'build/ted-paged/services.json'));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify({ scope: 'Native capabilities on recorded ROM, not atomic replacement or physical-power qualification',

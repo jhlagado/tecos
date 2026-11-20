@@ -1,0 +1,870 @@
+{
+  "root": ".",
+  "files": [
+    {
+      "path": "src/cache.asm",
+      "namespace": "pg2",
+      "kind": "source",
+      "sha256": "cb92d345450ea21904f3e58974863e415e5ef2a855f3c526952f71aa437e548b"
+    },
+    {
+      "path": "src/edit.asm",
+      "namespace": "pg2",
+      "kind": "source",
+      "sha256": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1"
+    },
+    {
+      "path": "src/spans.asm",
+      "namespace": "pg2",
+      "kind": "source",
+      "sha256": "6a70f6d74ed2b6836ee4718b3717bea7280d3fa16a7b1d28431d7be6fe286665"
+    },
+    {
+      "path": "src/index.asm",
+      "namespace": "pg2",
+      "kind": "source",
+      "sha256": "c4a49a6a8f51a483988eab0d8da8c563d032e43d0361696efd539c6f09e57826"
+    },
+    {
+      "path": "src/svprobe.asm",
+      "namespace": "pg2",
+      "kind": "source",
+      "sha256": "d854fe133bbc89e89e43dd7a095dadf8b3c7917ff67f16282d52f6b2428343f0"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "namespace": "pg2",
+      "kind": "source",
+      "sha256": "762d4b1e70e0925a2725d13e311d028385dc141f5f11a8f3aa5cb3072ac116ca"
+    }
+  ],
+  "protectedRows": [
+    {
+      "path": "src/cache.asm",
+      "line": 16,
+      "text": "PAGESIZE  EQU   1<<PAGEBITS",
+      "sha256": "6751630519b4f494c1540a4d1785a057abb81add0b7c8d998a55e2153dea22fb",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 17,
+      "text": "RECORDS   EQU   PAGESIZE/128",
+      "sha256": "368012baa1fc561154d5bad31dc6dd43cab5be355a87ab9118b77f031a80c024",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 18,
+      "text": "CACHE0    EQU   $4000",
+      "sha256": "49b55d5f8bf69efb511f1b98b00ea5aa8edf0d70cf0c703909521c18fdffb0c4",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 19,
+      "text": "CACHE1    EQU   CACHE0+PAGESIZE",
+      "sha256": "ccbd5e82033b50d4cc565ccde15fa375f5e50fc1bcb934c9fa16ddc343497c5c",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 20,
+      "text": "STACK     EQU   $3F00",
+      "sha256": "f551df8b5cec671f45165cb339fc1f3612f0aae866d5c80bccf8101b960b25a1",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 22,
+      "text": "  ORG $100",
+      "sha256": "91f07922fec7956013b43aab87662aba247baf5aaf759d5dac6780da67ef0388",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 390,
+      "text": "BDOS      EQU   5",
+      "sha256": "cae9e5bf7551f303b5c2ffa5b1e7befcc1f03f1baab7f665388beedeb3e3a3aa",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 395,
+      "text": "OFFSET:   DS    4",
+      "sha256": "4a66181e9d15e8230383fa35c24ebbbfd616285e6b73d939a531bd620bbd801c",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 396,
+      "text": "LENGTH:   DS    4",
+      "sha256": "54918f657836c994a29478d4b2de10dcf3485cab6d97681a88ca426b7d080f25",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 397,
+      "text": "HITS:     DS    4",
+      "sha256": "36a06af4adac1dc58f3ca183ad017e30ca97cd8bf0d0b67047ef134a032a9d70",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 398,
+      "text": "MISSES:   DS    4",
+      "sha256": "82c526c6d2a4fd78d496785b4eb948559b34e2ce20ae098d6c5413a332a940bd",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 399,
+      "text": "READS:    DS    4",
+      "sha256": "779b2365b237de43128a12748eda03778cf8efb03ac90dc253c4eef8074cc788",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 400,
+      "text": "RESERVE:  DS    4",
+      "sha256": "9f49e5c050ddd110b5746ea285f678e6b7f0ab20ec242a6c769ac506a6a47565",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 401,
+      "text": "ERROR:    DB    0",
+      "sha256": "bca9257ab09d00cff40db290b6a8648fd229832609ae79392f482eb2f0721be4",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 402,
+      "text": "OPENED:   DB    0",
+      "sha256": "1429bd077cc654a468b218c8b85f572330fd77f56cc51375eb690ff6a4d1745b",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 403,
+      "text": "VALID0:   DB    0",
+      "sha256": "84a7fbfc5f0d3ee1ebd72fbe0c30e5228eecefaa63b217c571a47002c1f2e81b",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 404,
+      "text": "VALID1:   DB    0",
+      "sha256": "ae94968ad892b7e258d6f71a1039065458999ad7f876327110d8daddc6b05f3d",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 405,
+      "text": "NEXT:     DB    0",
+      "sha256": "ce5961db7913523607a12821b3a7eff4b8a0da732382200937b139ef703357a5",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 406,
+      "text": "SLOT:     DB    0",
+      "sha256": "4b39dc3e8b4f5011daaa21915d5a7eaf110cba37303f07b2f7f8a6dbabc4cb81",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 407,
+      "text": "LEFT:     DB    0",
+      "sha256": "746df9c05fea1d829f479e317a21d1e5d3103e3544f7de2a45ae712a0b7cc840",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 408,
+      "text": "PAGEID:   DW    0",
+      "sha256": "e3add6a4b5cd3af4f71602239fd1a52d60f19bd4de4ce96964d4748f16957737",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 409,
+      "text": "TAG0:     DW    0",
+      "sha256": "9eab5f4e5333a8bfff749d62710251c6a334ae939edcb3ca64a4db7e3ab03490",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 410,
+      "text": "TAG1:     DW    0",
+      "sha256": "8c6e38120fa525241a43d3efe7e53c4a7eaf148c5944f2bcd24dad900f152c9f",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 411,
+      "text": "WITHIN:   DW    0",
+      "sha256": "ed4c25a6fb019537729dc8ed856a991c610255c7c0a220c7865cb138fe1bbe2d",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 412,
+      "text": "BASE:     DW    0",
+      "sha256": "91fa24a77737fc3909b21aea5b18f68db93d0c778d18fe87f897c5a8997ec47f",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 413,
+      "text": "DEST:     DW    0",
+      "sha256": "5a74ec07634c10877e5d74a488a649ab7939fe0763ab3976423e79f7abd63d62",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 414,
+      "text": "CURREAD:  DS    4",
+      "sha256": "388889934469c4b2ad2b8e4a56d4ab4ff713f40a1f740c3eda87cf875ebea643",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 415,
+      "text": "FCB:      DB    0,\"SOURCE  TXT\"",
+      "sha256": "2842f9e5c10d9bf648ae9e14de086ed24003484594f9ee54b71d609590412135",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 416,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 417,
+      "text": "SCANBUF:  DS    128",
+      "sha256": "b80798e561b6f844669370fa3cf27f1e43974159b92dac731326c289d903ca35",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 420,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/edit.asm",
+      "line": 3,
+      "text": "PAGEBITS  EQU   10",
+      "sha256": "4d25179ad2c0836b1cff8a95226e6b4482805be8132ee6fb2c74f039f54c9444",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 13,
+      "text": "SPANLEN   EQU   9",
+      "sha256": "8b269793c08a5beb27d4f8de4c8b70b419300dd6bc7d0e9fffe52a1223d26210",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 14,
+      "text": "PUTBUF    EQU   $5000",
+      "sha256": "395c5898fea2c1364c3cf861ffa1cf84c315374635a21000c55956d328469113",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 15,
+      "text": "READBUF   EQU   $5400",
+      "sha256": "3a5d1144f9867e7d2e638eff119c9d4059fb985d70d48b0bce5852485455dae3",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 16,
+      "text": "LOGBUF    EQU   $5480",
+      "sha256": "9e1b67ee06ea19726eec7d478e68190b5c7c5b1b7d9d3d65493c09d40062b289",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 864,
+      "text": "EDERR:    DB    0",
+      "sha256": "6776010b9a9420a5e1b370e3453f50bf1a0849700bcd8f03ab8ae201cd552413",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 865,
+      "text": "EDOPEN:   DB    0",
+      "sha256": "b48f92e76aec36cb03fe5fdd9802294e9786aff1df02b2aba791f1fe8b753deb",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 866,
+      "text": "NODES:    DS    4",
+      "sha256": "db88f23c974b4167d19bd65fd302fa785a3c47c466918d6b7e00c781a71cc357",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 867,
+      "text": "NEWCOUNT: DS    4",
+      "sha256": "2d6f5f8f399f18b0fda7e2eab6feda9b79ed600950f09f4ed8088d543155ac58",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 868,
+      "text": "INSERT:   DB    0",
+      "sha256": "ea781d73412d1acacdc865d580ecb46979531a7f31637b27872a5616752d539b",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 869,
+      "text": "PLACED:   DB    0",
+      "sha256": "e33f2e464b117dd05d8072b600a0312f3967c4e466b4344c7cacef06febd86e3",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 870,
+      "text": "SCANLEFT: DS    4",
+      "sha256": "f0a58836c0a4d22ba2904cf9bd01296aa36521028a1bd15c9f6ff6002cfb1e8d",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 871,
+      "text": "FINGER:   DB    0",
+      "sha256": "3ff01e602e13ef2f4c2680016b9ab9a3a7bf606b6709ce9a65e3fe650221f0d5",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 872,
+      "text": "LOGVALID: DB    0",
+      "sha256": "6a1f7ae7ab566b48e429c84467871cf0a39d9cb1ae8787d3f313e604ef8dbc27",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 873,
+      "text": "EDITPOS:  DS    4",
+      "sha256": "f2c33fe8cce5ef9c7f7b1539b46638006d605c31bdbca76f033b9ef1bddd58e4",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 874,
+      "text": "DELETE:   DS    4",
+      "sha256": "bff8451b55d3efdc174d257e37d698e2ff944ad74b9186bab8ffee60f8e4158f",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 875,
+      "text": "DOCLEN:   DS    4",
+      "sha256": "49aa358639b6e049a5ac77ad176d7b8298b1a36632c90a2a5d16a0de1f3986f4",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 876,
+      "text": "NEWLEN:   DS    4",
+      "sha256": "07f2a3d97a8a51a53f355ed361ed1c74e8ca397e0ae5d00305201b920b6419ad",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 877,
+      "text": "CUTEND:   DS    4",
+      "sha256": "2c36fe265d8012c4c43cb3f6e082e1c2efb30b60de5e0cf292248dfd95a56f3c",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 878,
+      "text": "TAIL:     DS    4",
+      "sha256": "faa534b3b2144294c6b0baab07f401d3fe2d7c5a9b30b72b55adfa76b2e98a0e",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 879,
+      "text": "NEXTTAIL: DS    4",
+      "sha256": "79287b3aed25bdb48233529290ce589cd774005f4e3ffb1cafcb1738c71c2cb9",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 880,
+      "text": "ADDLEN:   DS    4",
+      "sha256": "9bf33267a65ab9e34a7748246af2ce2bb38e36bb19bb02170bf4bb121a173262",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 881,
+      "text": "CURPOS:   DS    4",
+      "sha256": "e69726b00a799c8c7c2e365a26a2505f84dc6c8dbcd3d71d28b168d6d0f9e7ee",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 882,
+      "text": "NODEEND:  DS    4",
+      "sha256": "3981c840aa952900a348b78fa3cb0a3034547067c3cb1fb7a37add4cc6471116",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 883,
+      "text": "PART:     DS    4",
+      "sha256": "187fc6e107920c441b7502a94b12400ab9e5c36fd587f2a6d91004da2d931095",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 884,
+      "text": "RPOS:     DS    4",
+      "sha256": "2078968b2fd0e31c42acea3b37b4b68fdafb462f12977def462e192b7b38373b",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 885,
+      "text": "LOGREC:   DS    4",
+      "sha256": "8b4cf8b3e4ee72f014552eb12a829bfd60dccad99e2f8196d49b9215d7ff461f",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 886,
+      "text": "LOGTAG:   DS    4",
+      "sha256": "1b9f1ad465b99f5108c9cbe0e98e5e1a7949ccca18ac7e4782199798905f84fe",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 887,
+      "text": "JOINEND:  DS    4",
+      "sha256": "d0baa0ae71ca4a2774bb1cb44a5d5bb4c07cb2458de34ce1d93f23e117bafbb1",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 888,
+      "text": "PUTLEN:   DW    0",
+      "sha256": "3631feadf9a5a3a0b0ec3991887460d17040477cda2680acc6802dc057895fdc",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 889,
+      "text": "READLEN:  DW    0",
+      "sha256": "b69bf0743d3195387576ecc30eb07551af5c40a2bea84aa720e393be3dded229",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 890,
+      "text": "RCOUNT:   DW    0",
+      "sha256": "f05090b8bb7164c6330e4ab2a63025150c89856e9a16b9d9b60c87bd2b94a3b1",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 891,
+      "text": "SCANAT:   DW    0",
+      "sha256": "61fe18ee3f6edb0e1ac3be4b16c8f600b92dadfe5e760a331a2bd932b1d6a675",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 892,
+      "text": "STAGEAT:  DW    0",
+      "sha256": "85299847bfb4080ff3b44987d09e3fc8d7e4bfc12466c19aa3e734252bb0e2ed",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 893,
+      "text": "APPAT:    DW    0",
+      "sha256": "0d052444a8d6dc512b523c3a011cd6d5a21f704c296838609948a8ef17b8d56d",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 894,
+      "text": "APPENDAT: DW    0",
+      "sha256": "1b2cd5e037dcfc7c5fabc40e97476236de56109845ecda56e56d9a904f7b79fe",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 895,
+      "text": "APPBYTES: DW    0",
+      "sha256": "204da914c19d96078372b3425c5eff1857204e2a2282ba2d23ced512d9dda2a2",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 896,
+      "text": "READAT:   DW    0",
+      "sha256": "6b9edda9a46c1b26254a156743f7444fee2336a525ed2a3f9d66e472d1589eb3",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 897,
+      "text": "READLEFT: DW    0",
+      "sha256": "ad250616d446e44cd853006faa5a23f190f8a8852af5706d65ef4a674baa1671",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 898,
+      "text": "CHUNK:    DW    0",
+      "sha256": "b1fbfc51954e4c6a215417beb13e689ab3760ea2984487839cfcb94fae9e60e2",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 899,
+      "text": "SPANPTR:  DW    0",
+      "sha256": "9ad5ae61643e4fa028ced4b52b951c4fb17a32a31c3c4e70b2f999770ff7916b",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 900,
+      "text": "PREV:     DW    0",
+      "sha256": "444ac5c4fbf43d0ace5cbff85c63ce17c0946eca69bf4dd7845ea3a176321130",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 901,
+      "text": "NODE:     DS    SPANLEN",
+      "sha256": "c7b02cef4a4996c1a2ef65554f9d42c9118851c7a9d615a5bcf189fe0a1b859c",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 902,
+      "text": "TEMP:     DS    SPANLEN",
+      "sha256": "9720b8956ae7a28b829447c3c4d1735389b4da767d77def8b2486025a8ad08cc",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 903,
+      "text": "LIVE:     DS    128",
+      "sha256": "836c632883d27e5b7b0eb99058488c0f541c63da1f45bb15acfffc17f5123a9b",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 904,
+      "text": "STAGE:    DS    128",
+      "sha256": "152e46c60086372918f8ebc5cc4c14cf69cdec6ae397df431e6c23214068a4f4",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 905,
+      "text": "WORKFCB:  DB    0,\"EDIT    $$$\"",
+      "sha256": "ca8bcdad4e3af2b52dbc35fbb2af5397937b46c89365d3259c719f6ae6acd36b",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 906,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/spans.asm",
+      "line": 911,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 272,
+      "text": "IXACTIVE: DW    0",
+      "sha256": "9ac848fac91ac691871a342c8f4370c84f80fcbb93e687cd0d5659c7fb93d6fd",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 273,
+      "text": "IXSPARE:  DW    0",
+      "sha256": "9838c18396368b6161cca47670ef215c44035e2d9e25923a06b5541c3bff0170",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 274,
+      "text": "IXVALID:  DB    0",
+      "sha256": "ce8c99ecbbad405f8e90786c3e32ea477f771a80ece98e5bd38310a13817f48b",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 275,
+      "text": "IXFIRST:  DB    0",
+      "sha256": "eab15477e6f3a144ea010773a8428a85af9738b585615e11d3b24d48e4c57a1d",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 276,
+      "text": "IXOFF:    DB    0",
+      "sha256": "e492d941abf0c6e89b20554ab5d3e8146bf0084ce127bdaff320f29934006352",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 277,
+      "text": "IXSLOTS:  DB    0",
+      "sha256": "83a644e7948aec1475dcc99d27ea0a4b8cb24d16c0db9f0b44ad4556e5f0673f",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 278,
+      "text": "IXRNUM:   DS    4",
+      "sha256": "628cea01b8648a8449d0565e59abfa8f401542992d22aeccb9046e9be2ec5c01",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 279,
+      "text": "IXWNUM:   DS    4",
+      "sha256": "0687728894f4ddc936f15787bdc68947d5b9ed271d331b0f52379bea6e381f6f",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 280,
+      "text": "IXTAG:    DS    4",
+      "sha256": "f5a3083fe560b45405ed0c5999fe2811d547667c9e8947d91c34863bef6f5bde",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 281,
+      "text": "IXFCB1:   DB    0,\"EDIT    IXA\"",
+      "sha256": "7e8f0a6f070ceae99aaa72c58049acfdfb0002c1e37fad47021be6bcb5cbf4c2",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 282,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 283,
+      "text": "IXFCB2:   DB    0,\"EDIT    IXB\"",
+      "sha256": "04a4dc9eaa213c6ecc07ec20290f1fa969854cc3485c208285457db887253719",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/index.asm",
+      "line": 284,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 9,
+      "text": "SVNEW     EQU   $5D00",
+      "sha256": "c922fe85d7d303823a7e4078a55eb297efe1d3f19a9c924c44540aa185166d3b",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 10,
+      "text": "SVOLD     EQU   $5D80",
+      "sha256": "f3194b3acec795be767391d8796b1fe5027c29c403df6e7d4abe95b8c769832e",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 11,
+      "text": "SVSIZE    EQU   39",
+      "sha256": "7c6ee6171dcd95c125ae49d29fe89d1d6e24dd1c42b970dedc8028e697b06eb4",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 326,
+      "text": "SVERR:    DB    0",
+      "sha256": "fa14d9ac6644d50eaca0f6cc65fb2a31819a63d264f264052a29c84655749d67",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 327,
+      "text": "SVREADY:  DB    0",
+      "sha256": "9b41be44c7ace63a4831a82869a4957a083fd8a3c3dcd69fe779235064c91eea",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 328,
+      "text": "SVDONE:   DB    0",
+      "sha256": "ddd6cc8720001d2856193f9302ec643cdaabceda144f1fc2a0c3ee3c2ec20714",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 331,
+      "text": "SVSHIFT:  DB    0",
+      "sha256": "7151375caccfee17b42c57864333367291a4a488c66b2eedaafbc7e8acb0ead2",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 332,
+      "text": "SVCLASS:  DB    0",
+      "sha256": "1f5e0ac7895aa977bd41d72bf03ab452d01f153d1ed2da650616758792878ddb",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 333,
+      "text": "SVCHANGE: DB    0",
+      "sha256": "f448d1664e949bf4fc2a6736f3c446f7297f74d4acfe2b346872da3945d189ec",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 334,
+      "text": "SVCUR:    DS    4",
+      "sha256": "25f548de4c02b6dc51f358415858fa27e2b944cdd28383614048e72b63b3ab93",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 335,
+      "text": "SVRECS:   DS    4",
+      "sha256": "f144d7db2f2a442fbf95a754a65594a1bf2f3018cc0c7420e8e0cbb334a7977a",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 336,
+      "text": "SVDIRTY:  DS    4",
+      "sha256": "6c6d04da3279c8eed1b16aa725c3021b4b45e30dc14876373e309607d3690527",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 337,
+      "text": "SVWRITES: DS    4",
+      "sha256": "54238073b76332cbb18f43397dab314d9efe6b16d206391ef75552d99c8e0d9f",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 338,
+      "text": "SVREMOVE: DS    4",
+      "sha256": "919a12bb945e4a46f44f0e61b262d6c04a79b51675fa0e605a283d4c31320809",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 339,
+      "text": "SVSECTS:  DS    4",
+      "sha256": "dbde15179325b21e4cf606941e15ac2ca5871df6ce24104fc85a2e57d50d51dd",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 340,
+      "text": "SVMAX:    DS    4",
+      "sha256": "632eabbc325d2a99882208ee5d702b13e69f7bb1382f3dd74ae1cccc65027621",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 341,
+      "text": "SVFIRST:  DS    4",
+      "sha256": "434a1795155154f1eac6de9c2924d5f781bd3511628c73453bd5403b37bf4ca5",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 342,
+      "text": "SVLSECT:  DS    4",
+      "sha256": "96a02190d055f8b342a3b6b487f8c7126b1ccfdfcf2ed832f54bb81004947909",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 345,
+      "text": "SVSECTAG: DS    4",
+      "sha256": "151b457d64c2e06b0a2a85316654392b694853e4c7c6946489b60fb6d3af2e5d",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 346,
+      "text": "SVREMAIN: DS    4",
+      "sha256": "138909138d6d2ac33d7e89c0a1e44ff20ca6e53118bde939f8df2b6b438e59c6",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 347,
+      "text": "SVSTEP:   DS    4",
+      "sha256": "d7cac7755b453c377e32e2f217ba0775c702e2e5983feff003bd4e8655574a56",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 348,
+      "text": "SVBYTE:   DS    4",
+      "sha256": "4b72d59c25e25e813106d670ba7bf33caac5e55539dc9f5b8887816cc703bec6",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 349,
+      "text": "SVNC:     DW    0",
+      "sha256": "57b24ff1348fd7e24c8b4e427e5b700f9a85d5a4a31e12fc78de8075d894ff77",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 350,
+      "text": "SVOC:     DW    0",
+      "sha256": "9dd89868220bfaef25a16e55a7831afe1f48cd1608277b1dc21b9bf5f1c06d79",
+      "reason": "Native dry-run planner data/layout"
+    },
+    {
+      "path": "src/saveplan.asm",
+      "line": 353,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Native dry-run planner data/layout"
+    }
+  ],
+  "exceptions": []
+}
