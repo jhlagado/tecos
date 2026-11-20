@@ -67,8 +67,8 @@ reconstructed original header independently with zlib CRC32.
 
 The writer borrows `JPACK` and `JBEFORE` only after all journal bodies are checked;
 it does not borrow accepted window/edit buffers. No additional buffer reservation
-is needed. The live-only probe is 13,211 bytes (20,379 including buffers/table/stack).
-The cold probe is 15,182 bytes (23,374 including buffers/table/stack), before window/UI/
+is needed. The live-only probe is 11,163 bytes (20,379 including buffers/table/hints/stack).
+The cold probe is 13,134 bytes (23,374 including buffers/table/hints/stack), before window/UI/
 undo. Its diagnostic buffers end at 6E00h; the CRC table extends reservation to 7400h.
 
 ## Cold fallback and fault scope
@@ -161,3 +161,8 @@ CPU cost while keeping the file format and fresh scans. Current regressions use
 [Selective live record replay](skip.md) now omits identical before/after source
 records while retaining complete journals, rollback and cold repair. Current
 combined regressions use `*-skip.json`; prior reports keep their original hashes.
+
+[Compact hint layout](layout.md) relocates the existing 2-KiB hints to the
+cache/insert gap, reducing COM size without increasing total RAM or address
+span. Current regressions use `*-layout.json`; prior footprints/hashes remain
+historical. The linked window/live/cold probe is still an engine diagnostic.

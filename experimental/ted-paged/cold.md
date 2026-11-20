@@ -89,8 +89,8 @@ are deleted; production ownership and private creation intent remain open. Full
 allocation/failure matrices, changed Save on a full data area, W08 resizing,
 production lifecycle, independent review and promotion remain open.
 
-The current combined probe is 15,182 bytes; external buffers/table total 7,936 bytes
-(core 3,328 + journal 2,560 + cold 1,024 + CRC 1,024), plus 256 stack = 23,374 reserved bytes
+The current combined probe is 13,134 bytes; external buffers/table/hints total 9,984 bytes
+(core 3,328 + journal 2,560 + cold 1,024 + CRC 1,024 + hints 2,048), plus 256 stack = 23,374 reserved bytes
 before window/UI/undo. The diagnostic address span extends to 7400h including the CRC table. Cold
 validation scans full source data and CRCs; it is a correctness baseline with
 known efficiency costs, not the selected final interactive design.
@@ -128,3 +128,8 @@ CPU cost while keeping the file format and fresh scans. Current regressions use
 [Selective live record replay](skip.md) now omits identical before/after source
 records while retaining complete journals, rollback and cold repair. Current
 combined regressions use `*-skip.json`; prior reports keep their original hashes.
+
+[Compact hint layout](layout.md) relocates the existing 2-KiB hints to the
+cache/insert gap, reducing COM size without increasing total RAM or address
+span. Current regressions use `*-layout.json`; prior footprints/hashes remain
+historical. The linked window/live/cold probe is still an engine diagnostic.

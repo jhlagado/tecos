@@ -84,8 +84,9 @@ baseline while comparing equal-RAM CRC acceleration, fused passes, localized
 indexing and a verified source ownership/change-generation mechanism. A failed
 freshness check cannot be skipped to obtain better timing.
 
-RAM for the current 13211-byte combined probe includes 3328 external core-buffer
-bytes, 2560 additional journal-buffer bytes, 1024 CRC-table bytes and 256 stack bytes: 20379 reserved
+RAM for the current 11163-byte combined probe includes 3328 external core-buffer
+bytes, 2560 journal-buffer bytes, 2048 external hint bytes, 1024 CRC-table bytes
+and 256 stack bytes: 20379 reserved
 bytes total, before editable-window/UI/undo state. Sparse addresses extend to
 7400h including the CRC table; this is not the final editor memory map. The earlier W05 record-packet
 proposal is not the group writer's budget. [Actual group accounting](group-cost.md)
@@ -111,3 +112,8 @@ CPU cost while keeping the file format and fresh scans. Current regressions use
 [Selective live record replay](skip.md) now omits identical before/after source
 records while retaining complete journals, rollback and cold repair. Current
 combined regressions use `*-skip.json`; prior reports keep their original hashes.
+
+[Compact hint layout](layout.md) relocates the existing 2-KiB hints to the
+cache/insert gap, reducing COM size without increasing total RAM or address
+span. Current regressions use `*-layout.json`; prior footprints/hashes remain
+historical. The linked window/live/cold probe is still an engine diagnostic.

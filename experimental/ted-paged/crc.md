@@ -123,3 +123,8 @@ UI readiness or incumbent promotion follows from this improvement.
 [Selective live record replay](skip.md) now omits identical before/after source
 records while retaining complete journals, rollback and cold repair. Current
 combined regressions use `*-skip.json`; prior reports keep their original hashes.
+
+[Compact hint layout](layout.md) relocates the existing 2-KiB hints to the
+cache/insert gap, reducing COM size without increasing total RAM or address
+span. Current regressions use `*-layout.json`; prior footprints/hashes remain
+historical. The linked window/live/cold probe is still an engine diagnostic.

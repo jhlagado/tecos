@@ -195,7 +195,7 @@ const out = resolve(process.argv[2] ?? join(root, 'build/ted-paged/cold.json'));
 
 for (const [f, hash] of Object.entries(sourceHashes)) assert.equal(sha(readFileSync(join(root, 'experimental/ted-paged/src', f))), hash, `changed during run: ${f}`);
 assert.equal(sha(readFileSync(fileURLToPath(import.meta.url))), runnerHash, 'runner changed during run');
-writeFileSync(out, JSON.stringify({ scope: 'Cold fixed-size validation/repair with explicit fixture transaction pins. No unsaved-session, arbitrary torn-sector/directory/controller power-loss or hardware guarantee; production ownership is open.', externalCrcTableBytes: 1024, binaryBytes: bin.bytes.length, binarySha256: sha(bin.bytes),
+writeFileSync(out, JSON.stringify({ scope: 'Cold fixed-size validation/repair with explicit fixture transaction pins. No unsaved-session, arbitrary torn-sector/directory/controller power-loss or hardware guarantee; production ownership is open.', externalHintBytes: 2048, externalCrcTableBytes: 1024, binaryBytes: bin.bytes.length, binarySha256: sha(bin.bytes),
   externalCoreBuffersBytes: 3328, externalJournalBuffersBytes: 2560, externalColdBuffersBytes: 1024, stackReservationBytes: 256,
   sources: sourceHashes, runnerSha256: runnerHash,
   romSha256: sha(readFileSync(join(tecos, 'build/tecos/tecos.rom'))), measurementScope: 'Single native functional-case samples excluding boot/program load; ROM lower caches are not normalized; no hardware/statistical latency claim.', cases: rows.length, rows, measurements }, null, 2) + '\n');

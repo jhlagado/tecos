@@ -174,3 +174,8 @@ These are improvements to the baseline, not accepted interactive latency.
 keeping complete recovery images. Same-binary/RAM dirty-mask cases verify source
 sector callbacks and all physical bytes; rollback and cold repair keep complete
 groups. Journal/backing space is unchanged, and broad qualification remains open.
+
+[Compact hint layout and linked engine](layout.md) move the existing 2-KiB hint
+array into the cache/insert gap. Total RAM and the 7400h span stay unchanged;
+live/cold COM files shrink by 2,048 bytes. The linked window/live/cold diagnostic
+now fits, with native typing/spill/Save/recovery checks and explicit later gates.

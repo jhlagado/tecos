@@ -149,3 +149,8 @@ CPU cost while keeping the file format and fresh scans. Current regressions use
 The v2 accounting and current `*-skip.json` evidence distinguish selective live
 source writes from full-group reference/rollback counts. Storage sizes above
 remain unchanged; earlier reports retain their v1 model/source identities.
+
+[Compact hint layout](layout.md) relocates the existing 2-KiB hints to the
+cache/insert gap, reducing COM size without increasing total RAM or address
+span. Current regressions use `*-layout.json`; prior footprints/hashes remain
+historical. The linked window/live/cold probe is still an engine diagnostic.

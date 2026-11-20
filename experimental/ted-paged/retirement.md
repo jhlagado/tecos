@@ -67,9 +67,9 @@ TECOS=/path/to/tec-os TECOS_TAS_HOST=$PWD \
 The existing 31 live Save and 30 cold-recovery cases are rerun after the helper
 change. Retain the original `save.json`/`cold.json` evidence as history; current
 regressions use `save-retire.json`/`cold-retire.json`, with retirement-specific
-cases in `retire.json`. The current combined probe is 15,182 bytes; external
-buffers/table and stack add 8,192 bytes (23,374 reserved bytes before window/UI/undo).
-The live-only probe is 13,211 bytes, 20,379 including buffers/table/stack. The
+cases in `retire.json`. The current combined probe is 13,134 bytes; external
+buffers/table/hints and stack add 10,240 bytes (23,374 reserved bytes before window/UI/undo).
+The live-only probe is 11,163 bytes, 20,379 including buffers/table/hints/stack. The
 native instruction/SPI samples are not physical hardware or statistical latency.
 
 ## Boundaries still open
@@ -111,3 +111,8 @@ CPU cost while keeping the file format and fresh scans. Current regressions use
 [Selective live record replay](skip.md) now omits identical before/after source
 records while retaining complete journals, rollback and cold repair. Current
 combined regressions use `*-skip.json`; prior reports keep their original hashes.
+
+[Compact hint layout](layout.md) relocates the existing 2-KiB hints to the
+cache/insert gap, reducing COM size without increasing total RAM or address
+span. Current regressions use `*-layout.json`; prior footprints/hashes remain
+historical. The linked window/live/cold probe is still an engine diagnostic.

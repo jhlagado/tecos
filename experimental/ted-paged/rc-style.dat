@@ -41,7 +41,7 @@
       "path": "src/orig.asm",
       "namespace": "rc",
       "kind": "source",
-      "sha256": "f8dbcc6354e52ea2777614bb80175d8c3b3fe2bdca38ac97e18b651c21031a0f"
+      "sha256": "8e3ebc84f0d90ae587eeb5feb6046f5a76fc1f2a8241d53c45aa82e8f7a1f241"
     },
     {
       "path": "src/ovprobe.asm",
@@ -882,226 +882,240 @@
     },
     {
       "path": "src/orig.asm",
-      "line": 626,
+      "line": 14,
+      "text": "OVHINT    EQU   CACHE1+PAGESIZE",
+      "sha256": "61584362b6a6265a71e40577486b165e06a4d98b7415b0b4c6c8ca8a2249a9ec",
+      "reason": "Native original-view external hint layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 15,
+      "text": "OVHEND    EQU   OVHINT+2048",
+      "sha256": "1bd07f5e197df243d63c7e9a117154408b9a541d69f7f01ef51316b1b041fd46",
+      "reason": "Native original-view external hint layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 16,
+      "text": "  DS (PUTBUF-OVHEND)>>15",
+      "sha256": "a88c5aca9dff506897ea91fc969487d089f456ef9095f251b2d405ddd553333b",
+      "reason": "Native original-view external hint layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 635,
       "text": "OVERR:    DB    0",
       "sha256": "36dc1adc776ab684014d8ab7ee1dbcfdfba36e0a2370dbd100c42d2478b64505",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 627,
+      "line": 636,
       "text": "OVREADY:  DB    0",
       "sha256": "2ef7899018840c31d695e2d81247b7830696e3c3375e15235b4c43c55aa84fbb",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 628,
+      "line": 637,
       "text": "OVWORK:   DB    1",
       "sha256": "6e84f3ad86f8d364ea86e31a7a5ef8621a9cec1d7ff4e0349f11c776a7493c70",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 629,
+      "line": 638,
       "text": "OVUSER:   DB    0",
       "sha256": "082027a1a9fedd8941fed5c11a699eff3e5feddc37fc4325b5f6f0e6d0ae8178",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 630,
+      "line": 639,
       "text": "OVCVALID: DB    0",
       "sha256": "1abf5e7fbc9931ea3c1576439e52b26d8ea6f4d150548b1623193e33806759fd",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 631,
+      "line": 640,
       "text": "OVFOUND:  DB    0",
       "sha256": "7c95931b20f196b2c64f99ca04dafc8d3032488b117c7c1b17a1ef9849264ceb",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 632,
+      "line": 641,
       "text": "OVLEFT:   DB    0",
       "sha256": "697f3fff33e98854e0c9f796e35d780566f9045cc8d776f4b8e4f4a03002266b",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 633,
+      "line": 642,
       "text": "OVFAST:   DB    1",
       "sha256": "7dc94515393f904e71c98e0043370e7afdb1c2d84141c2d41bae9153da7b70de",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 634,
+      "line": 643,
       "text": "OVREC:    DS    4",
       "sha256": "85cef261fd9ec45f7f26e4343cc9a3b14fc61b0b431576a3c88e4a5d7b0c33ac",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 635,
+      "line": 644,
       "text": "OVCNT:    DS    4",
       "sha256": "db62320d266916ea29882d8eb0cd3b535fae6374a291702945976352b64b5fae",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 636,
+      "line": 645,
       "text": "OVTAIL:   DS    4",
       "sha256": "8b355ace2060989a506026073387dd6c1fb2c951a3d5faade650ecfcd505ab53",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 637,
+      "line": 646,
       "text": "OVNEXT:   DS    4",
       "sha256": "f22288c94de5dd527045e100d92b3f2ed92bfb82592cbd6db3356138c84992cc",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 638,
+      "line": 647,
       "text": "OVSIZE:   DS    4",
       "sha256": "7ef051737507cf92788f36edf9025b713cfc8cf1fc20c59872d005c79edce53b",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 639,
+      "line": 648,
       "text": "OVOWNER:  DS    4",
       "sha256": "734e19ef2438ce86b8519c30f644dc491e39d45b4a315bb5d45f83404ef88b99",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 640,
+      "line": 649,
       "text": "OVAT:     DS    4",
       "sha256": "c194f981d35bfd526b122c9c8317d40ce2d23ac0333f32fafb4e26a18336e193",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 641,
+      "line": 650,
       "text": "OVWREC:   DS    4",
       "sha256": "12ef75cbe8ae47b7d89b2b84cef0c832e5c2778b08817cb1f899062ec8d2945d",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 642,
+      "line": 651,
       "text": "OVCTAG:   DS    4",
       "sha256": "d902bbd7fd9d68928997aa706a7339649d6685f2ef3f175d45f4b7f2cfc5f9ce",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 643,
+      "line": 652,
       "text": "OVEXPECT: DS    4",
       "sha256": "d0d8d00423f375823f82f4b46af41d326b53c8e232a15fbc1e0161fe0277a835",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 644,
+      "line": 653,
       "text": "OVHASHED: DS    4",
       "sha256": "f970e108875391928b34d405bf58b6ecd8b19f0ed9bc0693789fef70d28d1d07",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 645,
+      "line": 654,
       "text": "OVHVAL:   DS    4",
       "sha256": "855ff73b3656d3b8673ad537fd43fd9cc4af4088b984ed45ede819058b91ec36",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 646,
+      "line": 655,
       "text": "OVIOPTR:  DW    0",
       "sha256": "1c79caf47da10dcbcbd1135a5a51891a675f4131cdc67925c29c34942d17a227",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 647,
+      "line": 656,
       "text": "OVDST:    DW    0",
       "sha256": "1db656293b5c26905ae082487101c62b28463808ce79b482d65b3dbe78159f97",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 648,
+      "line": 657,
       "text": "OVMAGIC:  DB    \"OVB1\"",
       "sha256": "b462b04f8cac3c1600db96cb489202c42dbcb42bf2bc6dc0fe4e201a553b80d2",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 649,
+      "line": 658,
       "text": "OVDFCB:   DB    1,\"EDIT    OVB\"",
       "sha256": "9370020fa183ea99475d1546342a6e8f8ec067b9bc21f9155eaae19db6563b6c",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 650,
+      "line": 659,
       "text": "  DS 24",
       "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 651,
+      "line": 660,
       "text": "OVSFCB:   DS    36",
       "sha256": "ede2649c872aed3c5c8507b9802236874bb23a2172fbefc6a941460341a9cdaa",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 652,
+      "line": 661,
       "text": "OVBUF:    DS    128",
       "sha256": "3c889dab6ec09bce8e8f2248faaf896344b31b13872d2cd0ecc05ada7c26b32d",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 653,
+      "line": 662,
       "text": "OVPAY:    DS    128",
       "sha256": "3049d05dd2a384f20b938977842f30f13415311399cdad541979d0a4695a9857",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 654,
+      "line": 663,
       "text": "  DS 256",
       "sha256": "4f129347adefff2a34ccfb897c40073b26e9bd22bfab46ef184f155f68686606",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 655,
+      "line": 664,
       "text": "OVBLOOM:  DS    128",
       "sha256": "410faa26cd8001d169ca960b52023ef5c3c1401bfd6c3e8dba9253d0082e86f4",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/orig.asm",
-      "line": 656,
+      "line": 665,
       "text": "OVCACHE:  DS    128",
       "sha256": "bf4799e95450038ac445a175efdc97ca8f20bf56d3c0ca6110a7a7d7067ac4e3",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/orig.asm",
-      "line": 657,
-      "text": "OVHINT:   DS    2048",
-      "sha256": "c1bac4a00a88637795b837fb798ffa3d80bfc799c1b5ae8718d0d4368995cd4d",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {

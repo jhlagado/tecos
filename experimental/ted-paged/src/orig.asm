@@ -6,6 +6,15 @@
 ; Private log, not Save or recovery.
 ; No source data writes in this module.
 
+; The two 1-KiB source slots end here.
+; Hint arena must fit before PUTBUF.
+; Reject a larger cache without a new
+; layout, rather than aliasing buffers.
+
+OVHINT    EQU   CACHE1+PAGESIZE
+OVHEND    EQU   OVHINT+2048
+  DS (PUTBUF-OVHEND)>>15
+
 OVINIT:
   xor a
   ld (OVERR),a
@@ -654,4 +663,3 @@ OVPAY:    DS    128
   DS 256
 OVBLOOM:  DS    128
 OVCACHE:  DS    128
-OVHINT:   DS    2048

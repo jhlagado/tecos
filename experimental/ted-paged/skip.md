@@ -25,9 +25,9 @@ freezes under the existing rules; this optimization grants no source lease.
 
 `JSKIP=0` keeps the group-write reference path in the **same binary and total
 RAM**. The implementation adds 95 code/state bytes, including four scalar state
-bytes, with no extra external buffer reservation. The live probe is 13,211 bytes
+bytes, with no extra external buffer reservation. At the selective-write slice, the live probe is 13,211 bytes
 (20,379 with existing buffers/table/stack); combined cold is 15,182 (23,374).
-External address span stays 7400h; only 434 low-code bytes remain before the
+External address span stays 7400h; only 434 low-code bytes remained before the
 3E00h guard. Layout redesign is still required for later integration.
 
 ## Native checks
@@ -107,3 +107,8 @@ Production ownership/creation intent, admission/reservation and broad failure
 coverage remain open. W08 resizing, W09 undo/lifecycle/blocks, required-console
 UI, hardware, independent review and controlled distribution remain separate
 roadmap gates. Ordinary source files remain directly readable text.
+
+[Compact hint layout](layout.md) relocates the existing 2-KiB hints to the
+cache/insert gap, reducing COM size without increasing total RAM or address
+span. Current regressions use `*-layout.json`; prior footprints/hashes remain
+historical. The linked window/live/cold probe is still an engine diagnostic.

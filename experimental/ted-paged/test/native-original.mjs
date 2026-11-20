@@ -213,7 +213,7 @@ rows.push({ case: 'closed editor rejects backup; new source open clears the old 
 const out = resolve(process.argv[2] ?? join(root, 'build/ted-paged/original.json'));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify({ scope: 'Native immutable original-record view only; no source Save, current-before-image journal, restart recovery or hardware qualification',
-  externalCrcTableBytes: 1024, binaryBytes: bin.bytes.length, binarySha256: sha(bin.bytes), externalCoreBuffersBytes: 3328, stackReservationBytes: 256,
+  externalHintBytes: 2048, externalCrcTableBytes: 1024, binaryBytes: bin.bytes.length, binarySha256: sha(bin.bytes), externalCoreBuffersBytes: 3328, stackReservationBytes: 256,
   sources: Object.fromEntries(['ovprobe.asm', 'orig.asm', 'edit.asm', 'cache.asm', 'spans.asm', 'index.asm', 'idcore.asm', 'crc32.asm'].map(f => [f, sha(readFileSync(join(root, 'experimental/ted-paged/src', f)))])),
   runnerSha256: sha(readFileSync(fileURLToPath(import.meta.url))), romSha256: sha(readFileSync(join(tecos, 'build/tecos/tecos.rom'))),
   cases: rows.length, rows }, null, 2) + '\n');
