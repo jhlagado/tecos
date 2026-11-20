@@ -163,3 +163,9 @@ with native allocations through preparation, commitment, witness peak and
 retirement. Dense Save's roughly ten-times-text private peak and slow CRC/
 verification baseline require redesign; historical W05 packet proposals remain
 separate comparisons.
+
+[Measured planar CRC](crc.md) keeps the bitwise reference in the same binary
+and reserves 1 KiB explicitly for both modes. Source freshness and serialized
+checksums stay unchanged. Full source verification improves 21.438 to 11.945
+emulated seconds; sparse 65,537-byte Save improves 78.074 to 47.549 seconds.
+These are improvements to the baseline, not accepted interactive latency.

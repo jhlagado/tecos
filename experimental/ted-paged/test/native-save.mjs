@@ -192,7 +192,7 @@ assert.equal(growth.call('EDINSERT').error, 0); result = growth.call('JSAVE'); a
 rows.push({ case: 'size-changing document explicitly refused by first fixed-size Save scope', ...result });
 const out = resolve(process.argv[2] ?? join(root, 'build/ted-paged/save.json')); mkdirSync(dirname(out), { recursive: true });
 const files = ['jsprobe.asm', 'jio.asm', 'jprep.asm', 'jcheck.asm', 'japply.asm', 'jwcore.asm', 'ovprobe.asm', 'orig.asm', 'edit.asm', 'cache.asm', 'spans.asm', 'index.asm', 'idcore.asm', 'crc32.asm'];
-writeFileSync(out, JSON.stringify({ scope: 'Live fixed-size journaled Save only; API errors after effects are not power-loss tests. No cold restart, resizing, undo, hardware or independent review qualification.', binaryBytes: bin.bytes.length, binarySha256: sha(bin.bytes),
+writeFileSync(out, JSON.stringify({ scope: 'Live fixed-size journaled Save only; API errors after effects are not power-loss tests. No cold restart, resizing, undo, hardware or independent review qualification.', externalCrcTableBytes: 1024, binaryBytes: bin.bytes.length, binarySha256: sha(bin.bytes),
   externalCoreBuffersBytes: 3328, externalJournalBuffersBytes: 2560, stackReservationBytes: 256,
   sources: Object.fromEntries(files.map(f => [f, sha(readFileSync(join(root, 'experimental/ted-paged/src', f)))])), runnerSha256: sha(readFileSync(fileURLToPath(import.meta.url))),
   romSha256: sha(readFileSync(join(tecos, 'build/tecos/tecos.rom'))), cases: rows.length, rows }, null, 2) + '\n');

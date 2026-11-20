@@ -43,3 +43,9 @@ remain unqualified.
 node tools/fmtcheck.mjs experimental/ted-paged/id-style.dat
 TECOS=/path/to/tec-os TECOS_TAS_HOST=/path/to/tas-host node experimental/ted-paged/test/native-identity.mjs
 ```
+
+The shared routine now defaults to a checked [planar-table update](crc.md). It
+adds 113 code/state bytes and a separately reserved 1-KiB table. The same-binary/
+RAM 65,537-byte comparison verifies source in 21.438 versus 11.945 emulated
+seconds, retaining all 514 fresh reads. Earlier table-free figures above remain
+historical. Current identity regressions are `evidence/identity-crc.json`.

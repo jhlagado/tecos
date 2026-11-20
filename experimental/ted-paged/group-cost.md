@@ -140,3 +140,7 @@ Native code/RAM and incumbent TED are unchanged by this accounting slice. Timing
 samples describe the existing correctness baseline, not accepted latency or a
 hardware result. W08 resizing, undo, console UI, independent review and controlled
 distribution remain separate gates.
+
+[Planar CRC](crc.md) adds an explicit 1-KiB RAM reservation and reduces checksum
+CPU cost while keeping the file format and fresh scans. Current regressions use
+`*-crc.json`; earlier measurements and identities remain historical.

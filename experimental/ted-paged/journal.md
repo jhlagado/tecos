@@ -84,10 +84,10 @@ baseline while comparing equal-RAM CRC acceleration, fused passes, localized
 indexing and a verified source ownership/change-generation mechanism. A failed
 freshness check cannot be skipped to obtain better timing.
 
-RAM for the current 13003-byte combined probe includes 3328 external core-buffer
-bytes, 2560 additional journal-buffer bytes and 256 stack bytes: 19147 reserved
+RAM for the current 13116-byte combined probe includes 3328 external core-buffer
+bytes, 2560 additional journal-buffer bytes, 1024 CRC-table bytes and 256 stack bytes: 20284 reserved
 bytes total, before editable-window/UI/undo state. Sparse addresses extend to
-6A00h; this is not the final editor memory map. The earlier W05 record-packet
+7400h including the CRC table; this is not the final editor memory map. The earlier W05 record-packet
 proposal is not the group writer's budget. [Actual group accounting](group-cost.md)
 now checks successful file/allocation/write counts; full failure storage bounds
 and production admission/reservation remain open before W06/W07 qualification.
@@ -103,3 +103,7 @@ reports retain their original source and binary identities.
 Current-source regressions after [unchanged Save](noop.md) use `*-noop.json`;
 earlier reports/timings retain their original identities. Current probe sizes
 and unchanged-save behavior are specified in `noop.md`.
+
+[Planar CRC](crc.md) adds an explicit 1-KiB RAM reservation and reduces checksum
+CPU cost while keeping the file format and fresh scans. Current regressions use
+`*-crc.json`; earlier measurements and identities remain historical.

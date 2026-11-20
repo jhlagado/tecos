@@ -92,3 +92,7 @@ TECOS=/path/to/tec-os TECOS_TAS_HOST=$PWD \
 Retain prior reports as history; current proof is `evidence/noop.json` and
 regressions use the `*-noop.json` reports. Static identities and native byte
 oracles are not independent human review or permission to promote the fixture.
+
+[Planar CRC](crc.md) adds an explicit 1-KiB RAM reservation and reduces checksum
+CPU cost while keeping the file format and fresh scans. Current regressions use
+`*-crc.json`; earlier measurements and identities remain historical.

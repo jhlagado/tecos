@@ -23,7 +23,7 @@
       "path": "src/crc32.asm",
       "namespace": "ident",
       "kind": "source",
-      "sha256": "39d4697f61e7cf824a4413dafc6c4583580843dd368377a10e6cb51749118f57"
+      "sha256": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74"
     }
   ],
   "protectedRows": [
@@ -187,6 +187,41 @@
       "text": "IDBUF:    DS    128",
       "sha256": "468c2c32e74bfb0bec51d3a1bb2205ccea87b9751821be201a9ef93ed2281c05",
       "reason": "Native immutable original-view data/layout"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 9,
+      "text": "CRCTAB    EQU   $7000",
+      "sha256": "67644bb552414291d8f8b4c3be951bf26e57b71d91b7e482128223a2b0081d44",
+      "reason": "Native CRC mode/table layout"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 90,
+      "text": "CRCFAST:  DB    1",
+      "sha256": "ee8243ed17847d94b1107f880a22c197a12929a1bcc672d3110f950ee5143972",
+      "reason": "Native CRC mode/table layout"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 91,
+      "text": "CRCSET:   DB    0",
+      "sha256": "0b420ab5b2e7403a7c66cbf49a04ce103a7353a6b38eccb0ab5b74f8dae84c92",
+      "reason": "Native CRC mode/table layout"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 92,
+      "text": "CRCZERO:  DB    0",
+      "sha256": "ab5ba899a2b1ee514983a6c741b03766bb17910f95de0a9cd2d9d6ac859ca401",
+      "reason": "Native CRC mode/table layout"
+    },
+    {
+      "path": "src/crc32.asm",
+      "line": 93,
+      "text": "CRCPTR:   DW    0",
+      "sha256": "1bbb6e945cfa9ec314699f1d65e071456b091c15ecb57e6f729ac1e185c9c2b8",
+      "reason": "Native CRC mode/table layout"
     }
   ],
   "exceptions": []

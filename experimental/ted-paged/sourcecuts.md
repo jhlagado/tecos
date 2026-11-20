@@ -107,3 +107,7 @@ equal-RAM CRC/bulk-I/O strategies. The source format stays ordinary text.
 Current-source regressions after [unchanged Save](noop.md) use `*-noop.json`;
 earlier reports/timings retain their original identities. Current probe sizes
 and unchanged-save behavior are specified in `noop.md`.
+
+[Planar CRC](crc.md) adds an explicit 1-KiB RAM reservation and reduces checksum
+CPU cost while keeping the file format and fresh scans. Current regressions use
+`*-crc.json`; earlier measurements and identities remain historical.

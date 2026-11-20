@@ -67,9 +67,9 @@ reconstructed original header independently with zlib CRC32.
 
 The writer borrows `JPACK` and `JBEFORE` only after all journal bodies are checked;
 it does not borrow accepted window/edit buffers. No additional buffer reservation
-is needed. The live-only probe is 13,003 bytes (19,147 including buffers/stack).
-The cold probe is 14,974 bytes (22,142 including buffers/stack), before window/UI/
-undo. Its diagnostic layout still ends external buffers at 6E00h.
+is needed. The live-only probe is 13,116 bytes (20,284 including buffers/table/stack).
+The cold probe is 15,087 bytes (23,279 including buffers/table/stack), before window/UI/
+undo. Its diagnostic buffers end at 6E00h; the CRC table extends reservation to 7400h.
 
 ## Cold fallback and fault scope
 
@@ -153,3 +153,7 @@ Historical `witness.json` retains its exact source identity.
 Current-source regressions after [unchanged Save](noop.md) use `*-noop.json`;
 earlier reports/timings retain their original identities. Current probe sizes
 and unchanged-save behavior are specified in `noop.md`.
+
+[Planar CRC](crc.md) adds an explicit 1-KiB RAM reservation and reduces checksum
+CPU cost while keeping the file format and fresh scans. Current regressions use
+`*-crc.json`; earlier measurements and identities remain historical.

@@ -67,9 +67,9 @@ TECOS=/path/to/tec-os TECOS_TAS_HOST=$PWD \
 The existing 31 live Save and 30 cold-recovery cases are rerun after the helper
 change. Retain the original `save.json`/`cold.json` evidence as history; current
 regressions use `save-retire.json`/`cold-retire.json`, with retirement-specific
-cases in `retire.json`. The current combined probe is 14,974 bytes; external
-buffers and stack add 7,168 bytes (22,142 reserved bytes before window/UI/undo).
-The live-only probe is 13,003 bytes, 19,147 including its buffers/stack. The
+cases in `retire.json`. The current combined probe is 15,087 bytes; external
+buffers/table and stack add 8,192 bytes (23,279 reserved bytes before window/UI/undo).
+The live-only probe is 13,116 bytes, 20,284 including buffers/table/stack. The
 native instruction/SPI samples are not physical hardware or statistical latency.
 
 ## Boundaries still open
@@ -103,3 +103,7 @@ retirement evidence remains unchanged. See [sourcecuts.md](sourcecuts.md).
 Current-source regressions after [unchanged Save](noop.md) use `*-noop.json`;
 earlier reports/timings retain their original identities. Current probe sizes
 and unchanged-save behavior are specified in `noop.md`.
+
+[Planar CRC](crc.md) adds an explicit 1-KiB RAM reservation and reduces checksum
+CPU cost while keeping the file format and fresh scans. Current regressions use
+`*-crc.json`; earlier measurements and identities remain historical.
