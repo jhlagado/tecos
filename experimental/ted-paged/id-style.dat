@@ -1,0 +1,181 @@
+{
+  "root": ".",
+  "files": [
+    {
+      "path": "src/bdprobe.asm",
+      "namespace": "ident",
+      "kind": "source",
+      "sha256": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2"
+    },
+    {
+      "path": "src/ident.asm",
+      "namespace": "ident",
+      "kind": "source",
+      "sha256": "7af2605b8b7df2df91ca8273778970e713d091a12c1d9d56509cef53d607b9b9"
+    }
+  ],
+  "protectedRows": [
+    {
+      "path": "src/bdprobe.asm",
+      "line": 5,
+      "text": "BDOS      EQU   5",
+      "sha256": "cae9e5bf7551f303b5c2ffa5b1e7befcc1f03f1baab7f665388beedeb3e3a3aa",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 6,
+      "text": "STACK     EQU   $3F00",
+      "sha256": "f551df8b5cec671f45165cb339fc1f3612f0aae866d5c80bccf8101b960b25a1",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 8,
+      "text": "  ORG $100",
+      "sha256": "91f07922fec7956013b43aab87662aba247baf5aaf759d5dac6780da67ef0388",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 27,
+      "text": "FN:       DB    0",
+      "sha256": "bd49d4dcc93371e70910e0faa701e618d1b881a417689e73b7800b2c6ff7d382",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 28,
+      "text": "PARAM:    DW    0",
+      "sha256": "e75e4e158dd7051272e2341342c269462c0e960e9ba2fb1747db4394cb1bd0f3",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 29,
+      "text": "RESULT:   DB    0",
+      "sha256": "db47799167a43ad82a94457befd6add2023e0ed3ab36231aeaa702506bc30df5",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 30,
+      "text": "WORDRES:  DW    0",
+      "sha256": "386e13b2da8c518d295f4bf8b352f451a1bf7485488f28a01b597b8531dc6bf1",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 31,
+      "text": "BCRES:    DW    0",
+      "sha256": "6083d8770d40237ac585752308d40eebf4e33a3a9a6406bc39a538223d17d515",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 32,
+      "text": "FLAGS:    DW    0",
+      "sha256": "7d185480c0e87a7ed670c374d57f8c9aaf876988c598a32ccabc73b19d285abd",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 299,
+      "text": "IDERR:    DB    0",
+      "sha256": "ec7392d181f24b11a17a4428886183c707b0ff0572c81c082fdeaf3acfe817d7",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 300,
+      "text": "IDOK:     DB    0",
+      "sha256": "8c93fc352cb19b657589dc31918ff58e0a4a5d92d0e63c1d8a2553cc32f44c21",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 301,
+      "text": "IDREADY:  DB    0",
+      "sha256": "cde1150f50d335a13a4ab3e354a17537ca6e51d9abb6f6e018e512032aef7f6a",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 302,
+      "text": "IDFOUND:  DB    0",
+      "sha256": "0df28ab57bc0eef456de1502b459870dda45537032cab49ca6ddc5a237160d24",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 303,
+      "text": "IDBYTES:  DS    4",
+      "sha256": "f370b8b327f82f1c15949dd63dc6772d0b75ac03247e609921c2041c6ecf1358",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 306,
+      "text": "IDCRC:    DS    4",
+      "sha256": "d03e810b26d16b66933d9f95481c6e9fdd31402569105656f4ca1124db487942",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 307,
+      "text": "IDREC:    DS    4",
+      "sha256": "8659113403fd45e1ec72ebd0831fe091392a80c7085e03c3b319349daf919943",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 308,
+      "text": "IDLEN:    DS    4",
+      "sha256": "1b15c7f64c137ae13a98b087d73a69f487092fe9b6bd3100e2829817711b491a",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 309,
+      "text": "IDUSER:   DB    0",
+      "sha256": "6363b87f54f9fc0b87db68b927b47d133c90d0f6b2a5af337a598baadbf64603",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 310,
+      "text": "IDDRIVE:  DB    1",
+      "sha256": "9a827d8dda16364fc28f79c4755508a469174dc1fe2ffa48970ef8499fbdf88f",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 311,
+      "text": "IDNAME:   DB    \"SOURCE  TXT\"",
+      "sha256": "eb39c4793428d4110522ad90653e99a75a2ef9e8013356ec4e9956bbdf05c298",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 312,
+      "text": "IDBASE:   DS    25",
+      "sha256": "57abf55d0f8ec01806b44c1f7796dce30e948b17bfffab5e12ebb8546aa48ddd",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 313,
+      "text": "IDFCB:    DS    36",
+      "sha256": "75c5d4ee69f27e7ede85bb3380b6a85d0d7febeb335446d5a33164a28e83a0d1",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/ident.asm",
+      "line": 314,
+      "text": "IDBUF:    DS    128",
+      "sha256": "468c2c32e74bfb0bec51d3a1bb2205ccea87b9751821be201a9ef93ed2281c05",
+      "reason": "Native bounded-workspace probe data/layout"
+    }
+  ],
+  "exceptions": []
+}
