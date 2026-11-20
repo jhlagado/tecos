@@ -2,15 +2,14 @@
 ; Source uses PG1's cache. Inserts
 ; append
 ; records to an owned EDIT.$$$ file.
-; Metadata is rebuilt in a second table
-; and published only after I/O succeeds.
+; Metadata streams to a spare index
+; file; publish only after I/O succeeds.
 ; No Save, undo or power-loss recovery.
-; 64 descriptors, 1024 bytes per insert.
+; Disk-paged index; 1024-byte inserts.
 ; EDERR: 0 OK, 1 range, 2 I/O, 3 map
 ; full, 4 workspace exists, 5 not open.
 ; 6 rejects inserted SUB text EOF.
 
-MAXSPAN   EQU   64
 SPANLEN   EQU   9
 PUTBUF    EQU   $5000
 READBUF   EQU   $5400
@@ -32,54 +31,18 @@ EDINIT:
   ld a,(LENGTH+3)
   or a
   jp nz,EDRANGE
-  ld hl,WORKFCB+12
-  ld (hl),0
-  ld de,WORKFCB+13
-  ld bc,23
-  ldir
-  ld de,WORKFCB
-  ld c,15
-  call BDOS
-  inc a
-  jp nz,EDBUSY
-  ld de,WORKFCB
-  ld c,22
-  call BDOS
-  inc a
-  jp z,EDIO
-  ld de,WORKFCB
-  ld c,16
-  call BDOS
-  inc a
-  jp z,EDIO
-  ld e,0
-  ld c,48
-  call BDOS
+  call IXINIT
+  ld a,(EDERR)
   or a
-  jp nz,EDIO
+  ret nz
   xor a
   ld (LOGVALID),a
+  ld (FINGER),a
   ld hl,TAIL
   call ZERO32
   ld hl,DOCLEN
   ld de,LENGTH
   call COPY32
-  ld hl,LIVE
-  ld de,LIVE+1
-  ld bc,8
-  ld (hl),0
-  ldir
-  ld hl,LIVE+5
-  ld de,LENGTH
-  call COPY32
-  ld hl,LENGTH
-  call NONZERO
-  ld a,0
-  jr z,.count
-  inc a
-
-.count:
-  ld (NODES),a
   ld a,1
   ld (EDOPEN),a
   ret
@@ -235,31 +198,27 @@ EDCLOSE:
   ld (EDOPEN),a
   ret
 
-; Rebuild prefix, optional insertion,
-; suffix in a bounded staging map.
-; Rejection never changes LIVE.
+; Stream prefix, replacement and suffix
+; to the inactive index. Failure leaves
+; the active file and count unchanged.
 
 REBUILD:
   xor a
-  ld (NEWCOUNT),a
   ld (PLACED),a
+  ld (FINGER),a
   ld hl,CURPOS
   call ZERO32
-  ld hl,STAGE
-  ld (STAGEAT),hl
-  ld hl,LIVE
-  ld (SCANAT),hl
-  ld a,(NODES)
-  ld (SCANLEFT),a
-  or a
+  call IXBUILD
+  call IXSCAN
+  ld hl,SCANLEFT
+  call NONZERO
   jr z,.tail
 
 .node:
-  ld hl,(SCANAT)
-  ld de,NODE
-  ld bc,SPANLEN
-  ldir
-  ld (SCANAT),hl
+  call IXNEXT
+  ld a,(EDERR)
+  or a
+  ret nz
   ld hl,NODEEND
   ld de,CURPOS
   call COPY32
@@ -293,17 +252,22 @@ REBUILD:
   ld de,NODEEND
   call COPY32
   ld hl,SCANLEFT
-  dec (hl)
+  call NONZERO
   jr nz,.node
 
 .tail:
   ld a,(INSERT)
   or a
-  ret z
+  jr z,.finish
   ld a,(PLACED)
   or a
+  call z,PUTSPAN
+  ld a,(EDERR)
+  or a
   ret nz
-  jp PUTSPAN
+
+.finish:
+  jp IXFINISH
 
 PREFIX:
   ld hl,CURPOS
@@ -384,7 +348,7 @@ EMIT:
   ld hl,TEMP+5
   call NONZERO
   ret z
-  ld a,(NEWCOUNT)
+  ld a,(IXSLOTS)
   or a
   jr z,.new
   ld hl,(STAGEAT)
@@ -416,11 +380,19 @@ EMIT:
   ret
 
 .new:
-  ld a,(NEWCOUNT)
-  cp MAXSPAN
-  jp nc,EDFULL
-  inc a
-  ld (NEWCOUNT),a
+  ld a,(IXSLOTS)
+  cp 14
+  jr nz,.room
+  call IXFLUSH
+  ld a,(EDERR)
+  or a
+  ret nz
+
+.room:
+  ld hl,NEWCOUNT
+  call INC32
+  ld hl,IXSLOTS
+  inc (hl)
   ld hl,TEMP
   ld de,(STAGEAT)
   ld bc,SPANLEN
@@ -507,25 +479,10 @@ APPEND:
   ret
 
 PUBLISH:
-  ld a,(NEWCOUNT)
-  ld (NODES),a
-  or a
-  jr z,.length
-  ld l,a
-  ld h,0
-  ld c,l
-  ld b,h
-  add hl,hl
-  add hl,hl
-  add hl,hl
-  add hl,bc
-  ld c,l
-  ld b,h
-  ld hl,STAGE
-  ld de,LIVE
-  ldir
-
-.length:
+  call IXSWAP
+  ld hl,NODES
+  ld de,NEWCOUNT
+  call COPY32
   ld hl,DOCLEN
   ld de,NEWLEN
   call COPY32
@@ -661,19 +618,39 @@ MINCHUNK:
   ret
 
 FINDSPAN:
+  ld a,(FINGER)
+  or a
+  jr z,.restart
+  ld hl,RPOS
+  ld de,CURPOS
+  call CMP32
+  jr c,.testend
+  jr z,.testend
+
+.restart:
+  xor a
+  ld (FINGER),a
   ld hl,CURPOS
   call ZERO32
-  ld hl,LIVE
-  ld (SCANAT),hl
-  ld a,(NODES)
-  ld (SCANLEFT),a
+  call IXSCAN
+  jr .node
+
+.testend:
+  ld hl,RPOS
+  ld de,NODEEND
+  call CMP32
+  jr c,.next
+  jr z,.next
+  jr .found
 
 .node:
-  ld hl,(SCANAT)
-  ld de,NODE
-  ld bc,SPANLEN
-  ldir
-  ld (SCANAT),hl
+  ld hl,SCANLEFT
+  call NONZERO
+  jp z,EDIO
+  call IXNEXT
+  ld a,(EDERR)
+  or a
+  ret nz
   ld hl,NODEEND
   ld de,CURPOS
   call COPY32
@@ -685,6 +662,10 @@ FINDSPAN:
   call CMP32
   jr c,.next
   jr z,.next
+
+.found:
+  ld a,1
+  ld (FINGER),a
   ld hl,OFFSET
   ld de,RPOS
   call COPY32
@@ -697,13 +678,12 @@ FINDSPAN:
   ret
 
 .next:
+  xor a
+  ld (FINGER),a
   ld hl,CURPOS
   ld de,NODEEND
   call COPY32
-  ld hl,SCANLEFT
-  dec (hl)
-  jr nz,.node
-  jp EDIO
+  jr .node
 
 ; Cache one inserted-file record.
 ; GET preserves no caller registers.
@@ -883,11 +863,12 @@ EDFAIL:
 
 EDERR:    DB    0
 EDOPEN:   DB    0
-NODES:    DB    0
-NEWCOUNT: DB    0
+NODES:    DS    4
+NEWCOUNT: DS    4
 INSERT:   DB    0
 PLACED:   DB    0
-SCANLEFT: DB    0
+SCANLEFT: DS    4
+FINGER:   DB    0
 LOGVALID: DB    0
 EDITPOS:  DS    4
 DELETE:   DS    4
@@ -919,10 +900,12 @@ SPANPTR:  DW    0
 PREV:     DW    0
 NODE:     DS    SPANLEN
 TEMP:     DS    SPANLEN
-LIVE:     DS    SPANLEN*MAXSPAN
-STAGE:    DS    SPANLEN*MAXSPAN
+LIVE:     DS    128
+STAGE:    DS    128
 WORKFCB:  DB    0,"EDIT    $$$"
   DS 24
+
+%INCLUDE "index.asm"
 
 EDCODE:
   DS (STACK-256-$)>>15

@@ -1,8 +1,8 @@
 # Experimental paged TED
 
-Execution order: [W01–W12 work-item roadmap](https://github.com/jhlagado/origo/blob/ted-paged-roadmap/studies/p2-thorium/stages/ted-paged/roadmap.md).
-Next: ordinary-text invariants and verified I/O/save capabilities, then buffered
-local edits. Saved files stay plain text; block/sector access is the I/O model.
+Execution order: [W01–W12 work-item roadmap](https://github.com/jhlagado/origo/blob/ted-paged-complete/studies/p2-thorium/stages/ted-paged/roadmap.md).
+Current execution evidence: [progress](https://github.com/jhlagado/origo/blob/ted-paged-complete/studies/p2-thorium/stages/ted-paged/progress.md).
+W01–W03 cover the contract, platform audit and buffered native window. Saved files stay plain text; block/sector access is the I/O model.
 
 Owner authorization: 18 November 2026. Tracking lives in the
 [Origo project plan](https://github.com/jhlagado/origo/blob/ted-paged-io-native/studies/p2-thorium/stages/ted-paged/plan.md). TEC-OS eviction design is parked in
@@ -81,15 +81,15 @@ It is a copy-to-new-file baseline, not safe replacement or hardware timing.
 
 `src/edit.asm` combines PG1 with `src/spans.asm`. PG2 references unchanged
 source spans and appends inserted bytes to an owned `EDIT.$$$`. A separate
-staging map is published only after append/close/flush succeeds. Deletions
+inactive on-disk map is published only after index/data close and flush succeed. Deletions
 trim spans without copying the remaining file. Adjacent spans from contiguous
-backing bytes merge. The two maps are bounded at 64 nine-byte descriptors;
-capacity rejection happens before insertion I/O. Each insert accepts at most
+backing bytes merge. W04 streams descriptors through two 128-byte pages and alternates two
+owned index files; there is no 64-descriptor RAM ceiling. Each insert accepts at most
 1024 bytes; positions/lengths are 32-bit with an explicit <16 MiB bound.
 
-Twenty native assertion cases cover growth beyond 64 KiB, record/page/CRLF
+Twenty-seven native assertion cases cover growth beyond 64 KiB, record/page/CRLF
 boundaries, full byte comparisons against an independent model, seeded mixed
-edits, range/capacity rejection, working-store offsets beyond 64 KiB, existing
+edits, range rejection and growth beyond 64 descriptors, working-store offsets beyond 64 KiB, existing
 workspace preservation, disk-full, returned read/write/close/flush failures
 and retry. The original source stays unchanged. These are explicit harness
 assertions, not the zero-test summary emitted by imported Node fixtures.
@@ -101,12 +101,13 @@ results are retained in `evidence/pg2-byte-read.json` and `evidence/pg2.json`.
 This is a native-cycle comparison, not host wall time or a physical board test.
 
 This is still a probe called at exported native entry points, not a user
-command. It has no Save, undo, compaction or restart recovery; metadata lives
-in RAM. Close retains scratch for inspection, not a recoverable session.
-Original input ends at the first SUB; inserted bytes are byte-oriented with
-no text validation yet. Small synchronous inserts can be expensive and consume
-a whole 128-byte record; buffered typing and fragment/reclamation policy are
-required before interactive adoption. See [engine contract](engine.md).
+command. It has no Save, undo or restart recovery; the active index identity
+and accepted counts still live in RAM. Close retains scratch for inspection,
+not a recoverable session. Original input ends at the first SUB; direct
+insertion rejects SUB and preserves all other bytes. W03's private editable
+window coalesces ordinary typing, including a 100-character burst without
+BDOS calls. W04 reuses inactive index records, but insertion-store compaction
+and persistent version ownership remain work. See [engine contract](engine.md).
 
 With prepared TEC-OS fixtures and their pinned host runner:
 
@@ -120,3 +121,17 @@ TECOS=/path/to/tec-os TECOS_TAS_HOST=/path/to/tas-host node experimental/ted-pag
 `IO_SMOKE=1` selects a smaller timing matrix; correctness/failure checks still
 run. Full I/O results are `build/ted-paged/io.json`; PG2 results are
 `build/ted-paged/pg2.json`. Selected results are retained under `evidence/`.
+
+Run the bounded editable window and paged-index probes separately:
+
+```sh
+node tools/fmtcheck.mjs experimental/ted-paged/win-style.dat
+TECOS=/path/to/tec-os TECOS_TAS_HOST=/path/to/tas-host node experimental/ted-paged/test/native-window.mjs
+TECOS=/path/to/tec-os TECOS_TAS_HOST=/path/to/tas-host node experimental/ted-paged/test/native-index.mjs
+```
+
+The index stress probe performs 2048 mixed edits with fixed descriptor-buffer
+RAM, verifies every final byte, and checks independent index/data failure
+boundaries. Its whole-index rebuild is deliberately reported as a performance
+limitation rather than adopted silently. Saved documents must remain ordinary
+text; neither the index nor working data is a new public document format.

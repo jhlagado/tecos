@@ -55,8 +55,8 @@ function rig(length = 65536, existing = false, fullDisk = false, suppliedSource 
   };
   const initial = call('EDINIT');
   assert.equal(initial.error, existing ? 4 : 0);
-  const snapshot = () => ({ length: get32(m, names.DOCLEN), count: m.read(names.NODES),
-    tail: get32(m, names.TAIL), live: bytes(m, names.LIVE, 64 * 9) });
+  const snapshot = () => ({ length: get32(m, names.DOCLEN), count: get32(m, names.NODES),
+    tail: get32(m, names.TAIL), active: get16(m, names.IXACTIVE), implicit: m.read(names.IXFIRST) });
   const insert = (pos, data) => {
     set32(m, names.EDITPOS, pos);
     m.write(names.PUTLEN, data.length & 255); m.write(names.PUTLEN + 1, data.length >> 8);
@@ -163,20 +163,14 @@ for (const fn of [34, 16, 48]) {
 }
 
 const full = rig(4096);
-let rejected = false;
-for (let i = 0; i < 64; i++) {
-  const before = full.snapshot(), image = Uint8Array.from(full.image);
-  const result = full.insert(i * 30, Buffer.from('X'));
-  if (result.error) {
-    assert.equal(result.error, 3); assert.deepEqual(full.snapshot(), before);
-    assert.deepEqual(full.image, image, 'capacity rejection happens before disk I/O');
-    rejected = true; break;
-  }
-  full.model = Buffer.concat([full.model.subarray(0, i * 30), Buffer.from('X'), full.model.subarray(i * 30)]);
+for (let i = 0; i < 80; i++) {
+  const pos = i * 30;
+  assert.equal(full.insert(pos, Buffer.from('X')).error, 0);
+  full.model = Buffer.concat([full.model.subarray(0, pos), Buffer.from('X'), full.model.subarray(pos)]);
 }
-assert.ok(rejected);
+assert.ok(get32(full.m, names.NODES) > 64);
 full.check(full.model);
-cases.push({ case: 'bounded descriptor capacity rejects before I/O without changing live document' });
+cases.push({ case: 'paged descriptors exceed former 64-span limit and compare every byte' });
 const existing = rig(0, true);
 assert.match(Buffer.from(volume(existing.image, 'A').read('EDIT.$$$')).toString('latin1'), /^keep existing workspace/);
 cases.push({ case: 'pre-existing workspace refused and preserved' });
@@ -184,7 +178,7 @@ cases.push({ case: 'pre-existing workspace refused and preserved' });
 const merge = rig(4096);
 assert.equal(merge.insert(1024, Buffer.from('split')).error, 0);
 assert.equal(merge.remove(1024, 5).error, 0);
-assert.equal(merge.m.read(names.NODES), 1, 'adjacent original spans coalesce');
+assert.equal(get32(merge.m, names.NODES), 1, 'adjacent original spans coalesce');
 merge.check(merge.model);
 cases.push({ case: 'delete inserted span rejoins contiguous original spans' });
 
@@ -222,7 +216,7 @@ for (let i = 0; i < 65; i++) {
   assert.equal(append.insert(append.model.length, data).error, 0);
   append.model = Buffer.concat([append.model, data]);
 }
-assert.equal(append.m.read(names.NODES), 1, 'contiguous log appends merge without growing the map');
+assert.equal(get32(append.m, names.NODES), 1, 'contiguous log appends merge without growing the map');
 assert.equal(get32(append.m, names.TAIL), 66560, 'append offsets cross 64 KiB without wrap');
 append.check(append.model);
 cases.push({ case: '65 maximum-size appends cross 64 KiB in the edit store, coalesce and compare every byte' });
@@ -249,9 +243,9 @@ cases.push({ case: 'text contract: inserted SUB is rejected before I/O and leave
 const out = resolve(process.argv[2] ?? join(root, 'build/ted-paged/pg2.json'));
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify({ kind: 'PG2 native span-edit prototype', scope: 'No UI, Save, undo, power-loss recovery or adoption claim',
-  sources: Object.fromEntries(['edit.asm', 'spans.asm', 'cache.asm'].map(f => [f, sha(readFileSync(join(root, 'experimental/ted-paged/src', f)))])),
+  sources: Object.fromEntries(['edit.asm', 'spans.asm', 'index.asm', 'cache.asm'].map(f => [f, sha(readFileSync(join(root, 'experimental/ted-paged/src', f)))])),
   runnerSha256: sha(readFileSync(fileURLToPath(import.meta.url))), binaryBytes: bin.bytes.length, binarySha256: sha(bin.bytes),
   tasSha256: sha(readFileSync(join(root, 'dist/TAS.COM'))), romSha256: sha(readFileSync(join(tecos, 'build/tecos/tecos.rom'))),
-  descriptorBytes: 2 * 64 * 9, originalCacheBytes: 2048, insertBufferBytes: 1024, readBuffersBytes: 256,
+  descriptorPageBytes: 256, originalCacheBytes: 2048, insertBufferBytes: 1024, readBuffersBytes: 256,
   stackReservationBytes: 256, addressSpanEnd: names.LOGBUF + 128, cases: cases.length, openMeasurements, readComparisons, rows: cases }, null, 2) + '\n');
 console.log(`PG2: ${cases.length} native edit cases passed; ${out}`);

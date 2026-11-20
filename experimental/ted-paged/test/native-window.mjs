@@ -53,7 +53,8 @@ function rig(length = 65536, fullDisk = false) {
   };
   const snapshot = () => ({ base: u32(m, s.WBASE), len: u32(m, s.WLEN), old: u32(m, s.WOLD),
     cursor: u32(m, s.WCPOS), off: u16(m, s.WOFF), dirty: m.read(s.WDIRTY), unsaved: m.read(s.WUNSAVE),
-    data: ram(m, s.WBUF, 1024), rawLength: u32(m, s.DOCLEN), tail: u32(m, s.TAIL), live: ram(m, s.LIVE, 64 * 9) });
+    data: ram(m, s.WBUF, 1024), rawLength: u32(m, s.DOCLEN), tail: u32(m, s.TAIL),
+    nodes: u32(m, s.NODES), activeIndex: u16(m, s.IXACTIVE), implicitIndex: m.read(s.IXFIRST) });
   const fault = fn => {
     const old = m.step.bind(m); let pending = null, injected = false;
     m.step = () => {
@@ -140,6 +141,6 @@ const out = resolve(process.argv[2] ?? join(root, 'build/ted-paged/window.json')
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify({ scope: 'Native private buffered edits; no Save, persistent index or hardware/review qualification',
   binaryBytes: bin.bytes.length, binarySha256: sha(bin.bytes), runnerSha256: sha(readFileSync(fileURLToPath(import.meta.url))),
-  sources: Object.fromEntries(['window.asm', 'winprobe.asm', 'spans.asm', 'cache.asm'].map(f => [f, sha(readFileSync(join(root, 'experimental/ted-paged/src', f)))])),
+  sources: Object.fromEntries(['window.asm', 'winprobe.asm', 'spans.asm', 'index.asm', 'edit.asm', 'cache.asm'].map(f => [f, sha(readFileSync(join(root, 'experimental/ted-paged/src', f)))])),
   romSha256: sha(readFileSync(join(tecos, 'build/tecos/tecos.rom'))), cases: cases.length, rows: cases }, null, 2) + '\n');
 console.log(`W03: ${cases.length} native window cases passed; ${out}`);
