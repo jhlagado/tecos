@@ -140,5 +140,8 @@ W05 now includes the [read-only record planner](saveplan.md) and design-time
 [cost/reservation comparison](cost.md), checked against native allocations on
 both A and B. W06 starts with a [fresh physical-source identity primitive](identity.md).
 These are references/building blocks; source Save, original-view preservation
-and restart recovery remain unimplemented. Full roadmap execution status is
+and restart recovery remain unimplemented. W06 also has a tested [original-record
+view](original.md) that protects individual records before controlled source
+overwrites, with a fixed-RAM lookup cache. It is not a source Save entry.
+Full roadmap execution status is
 kept in Origo, including the measured index/fingerprint performance limits.

@@ -31,13 +31,16 @@ retains the first original bytes, even after a second source overwrite or a
 refresh of the current-source identity baseline.
 
 The 128-byte negative filter uses record number modulo 1024. A clear bit skips
-log I/O; collisions require a checked header scan. One verified 128-byte payload
-cache accelerates repeated access. A failed/corrupt header cannot be treated as
+log I/O. A fixed 2-KiB direct-mapped hint table holds 512 packet references;
+each candidate must pass header/sequence/owner/key and payload checks. Collisions
+fall back to a complete checked scan, so 512 entries are not a document-size or
+fragment ceiling. One verified 128-byte payload cache accelerates repeated
+access. A failed/corrupt header cannot be treated as
 absence and fall through to a source that may already have changed. The PG1
 provider reads the protected payload when present, otherwise the bound source.
 Private edits still combine original spans and inserted working bytes normally.
 
-Twenty-four native cases verify whole 64-KiB original views after actual ROM
+The retained linear baseline has 24 cases; 26 current native cases verify whole 64-KiB original views after actual ROM
 source overwrites, private insertion beyond 64 KiB, repeated overwrite, identity
 refresh, filter collisions above 128 KiB, 129 backups crossing the log's 64-KiB
 boundary, source/log read/write/close/flush errors, corrupt returned header/
@@ -45,20 +48,30 @@ payload, actual full-card, foreign names, B-backed/A-source access, context
 conflicts and closed/reopened source behavior. Corruption injection changes a
 returned RAM buffer; it is not physical torn-sector or controller evidence.
 
-The baseline probe is 6157 bytes including code/state/buffers, plus 3328 external
+The baseline probe was 6157 bytes including code/state/buffers, plus 3328 external
 core-buffer bytes and a 256-byte stack: **9741 total**, without window/UI.
 Original-view readback is 10.249 emulated seconds unbacked and 11.753 with eight
 backups, at 4 MHz. Eight backups take 3.876 seconds to prepare. The 129-backup
-linear scan takes **538.803 seconds** to read 64 KiB: this is a serious measured
-limitation requiring a lookup redesign before qualification, not an adopted
-interactive backend. These are emulator cycles, not physical-card timings.
+linear scan took **538.803 seconds** to read 64 KiB, which motivated lookup hints.
+
+The current probe is 8341 bytes, including the fixed hint allocation; external
+buffers/stack give **11925 total bytes**, excluding window/UI. A runtime switch
+compares disabled/enabled hints in the same binary and total RAM, after the same
+source/log first/last-record reads and flush. PG1/payload caches are cleared;
+lower ROM caches are not reset. Full 64-KiB readback with 129 protected records
+falls from **536.903 to 20.233 emulated seconds** at 4 MHz (26.54x), with backup
+record reads 8514→258 and SDREAD entries 8190→230. Both comparisons enter SDWRITE
+zero times and verify every byte. The eight-backup read is 10.678 seconds.
+Out-of-order backups and 0/512 hint collisions preserve the original view.
+These are lookup/native-cycle results, not Save or physical-card timings.
 
 Counts/filter/root live in RAM. No session or Save recovery follows merely from
 the existence of these packets. First-original backups cannot substitute for
 the current before-image when rolling back a later Save. Source journal ordering,
 rollback/restart, cleanup, undo retention, medium-change detection and physical
 directory/controller guarantees remain open. No source-write entry is exposed
-by this module. Linear lookup and fixed-RAM alternatives must be measured.
+by this module. Larger colliding workloads can still require linear lookup;
+additional index/reclamation work remains before broader qualification.
 
 `idcore.asm` and register-only `crc32.asm` are shared with the standalone identity
 probe. The retained native reports record actual source/binary hashes. A blank

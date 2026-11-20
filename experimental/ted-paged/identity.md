@@ -24,9 +24,10 @@ context conflicts, failed capture/retry and invalid baseline/name. The identity
 operations leave the whole card byte-identical; competing writes occur only in
 disposable fixtures and use actual ROM services.
 
-Code/state/buffers occupy 772 bytes, plus a reserved 256-byte diagnostic stack.
+The shared-CRC probe's code/state/buffers occupy 776 bytes, plus a reserved 256-byte diagnostic stack.
 The table-free CRC reference verifies 64 KiB plus a SUB record in **21.431
-emulated seconds at 4 MHz**. This is a material Save design cost, not a hardware
+emulated seconds at 4 MHz** in the initial 772-byte reference; sharing the CRC
+routine gives 21.434 seconds. This is a material Save design cost, not a hardware
 measurement or an accepted latency target. Compare a faster CRC at equal RAM
 and fuse validation/planning/preparation reads where correctness permits. Avoiding
 the full check needs a verified ownership/change-generation mechanism, as W01

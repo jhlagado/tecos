@@ -1,8 +1,8 @@
 ; W06 immutable original-record view.
 ; Append-only 512-byte backup packets.
-; Header/payload CRCs; 128-byte negative
-; filter and one verified payload cache.
-; Lookup scans headers on filter hits.
+; Header/payload CRCs; negative filter,
+; payload cache and 2-KiB lookup hints.
+; Checked collisions scan the log.
 ; Private log, not Save or recovery.
 ; No source data writes in this module.
 
@@ -47,6 +47,11 @@ OVINIT:
   ld hl,OVSFCB
   ld de,OVSFCB+1
   ld bc,35
+  ld (hl),0
+  ldir
+  ld hl,OVHINT
+  ld de,OVHINT+1
+  ld bc,2047
   ld (hl),0
   ldir
   ld hl,IDBASE+13
@@ -158,6 +163,40 @@ OVLOOK:
   call OVBIT
   and (hl)
   ret z
+  ld a,(OVFAST)
+  or a
+  jr z,.linear
+  call OVHLOC
+  ex de,hl
+  ld hl,OVAT
+  call COPY32
+  ld hl,OVAT
+  call NONZERO
+  jr z,.linear
+  ld hl,OVAT
+  call DEC32
+  ld hl,OVAT
+  ld de,OVCNT
+  call CMP32
+  jr c,.linear
+  jr z,.linear
+  call OVNUM
+  ld hl,OVBUF
+  ld (OVIOPTR),hl
+  call OVGET
+  ld a,(OVERR)
+  or a
+  ret nz
+  call OVHEADER
+  ld a,(OVERR)
+  or a
+  ret nz
+  ld hl,OVBUF+4
+  ld de,OVREC
+  call CMP32
+  jp z,.payload
+
+.linear:
   ld hl,OVAT
   call ZERO32
 
@@ -487,10 +526,32 @@ OVCACHIT:
   ld hl,OVCTAG
   ld de,OVREC
   call COPY32
+  ld hl,OVHVAL
+  ld de,OVAT
+  call COPY32
+  ld hl,OVHVAL
+  call INC32
+  call OVHLOC
+  ld de,OVHVAL
+  call COPY32
   ld a,1
   ld (OVCVALID),a
   ld (OVFOUND),a
   xor a
+  ret
+
+; A direct-mapped hint, never the map.
+; Collisions fall back to checked scan.
+
+OVHLOC:
+  ld hl,(OVREC)
+  ld a,h
+  and 1
+  ld h,a
+  add hl,hl
+  add hl,hl
+  ld de,OVHINT
+  add hl,de
   ret
 
 OVBIT:
@@ -569,6 +630,7 @@ OVUSER:   DB    0
 OVCVALID: DB    0
 OVFOUND:  DB    0
 OVLEFT:   DB    0
+OVFAST:   DB    1
 OVREC:    DS    4
 OVCNT:    DS    4
 OVTAIL:   DS    4
@@ -580,6 +642,7 @@ OVWREC:   DS    4
 OVCTAG:   DS    4
 OVEXPECT: DS    4
 OVHASHED: DS    4
+OVHVAL:   DS    4
 OVIOPTR:  DW    0
 OVDST:    DW    0
 OVMAGIC:  DB    "OVB1"
@@ -591,3 +654,4 @@ OVPAY:    DS    128
   DS 256
 OVBLOOM:  DS    128
 OVCACHE:  DS    128
+OVHINT:   DS    2048

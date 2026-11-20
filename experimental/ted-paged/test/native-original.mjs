@@ -26,8 +26,19 @@ function rig(length = 65536, { full = false, foreign = false, work = 1 } = {}) {
   if (full) a.write('FILL.BIN', new Uint8Array(a.freeBytes()));
   const m = boot(image), cpu = m.cpu.cpu;
   m.type('OV\r'); m.runUntil(() => m.pc === s.PARK, 1_000_000_000);
-  const calls = {}, step = m.step.bind(m);
-  m.step = () => { if (m.pc === 5) calls[cpu.c] = (calls[cpu.c] ?? 0) + 1; return step(); };
+  const calls = {}, recordReads = { source: 0, backup: 0 }, sectors = { read: 0, write: 0 };
+  const sdread = m.sym('SDREAD'), sdwrite = m.sym('SDWRITE'), step = m.step.bind(m);
+  m.step = () => {
+    if (m.pc === 5) {
+      calls[cpu.c] = (calls[cpu.c] ?? 0) + 1;
+      const de = cpu.d * 256 + cpu.e;
+      if (cpu.c === 33 && de === s.OVSFCB) recordReads.source++;
+      if (cpu.c === 33 && de === s.OVDFCB) recordReads.backup++;
+    }
+    if (m.pc === sdread) sectors.read++;
+    if (m.pc === sdwrite) sectors.write++;
+    return step();
+  };
   const call = name => {
     const source = Buffer.from(volume(image, 'A').read('SOURCE.TXT')), start = m.cycles;
     cpu.sp = s.STACK - 2; m.write(cpu.sp, s.PARK & 255); m.write(cpu.sp + 1, s.PARK >> 8);
@@ -49,10 +60,13 @@ function rig(length = 65536, { full = false, foreign = false, work = 1 } = {}) {
   };
   const check = (expected = model) => {
     assert.equal(wide(m, s.DOCLEN), expected.length);
+    const beforeReads = { ...recordReads }, beforeSectors = { ...sectors };
     cold(); const start = m.cycles, actual = Buffer.alloc(expected.length);
     for (let at = 0; at < actual.length; at += 128) read(at).copy(actual, at);
     assert.deepEqual(actual, expected);
-    return { bytes: expected.length, cycles: m.cycles - start, secondsAt4MHz: (m.cycles - start) / 4_000_000 };
+    return { bytes: expected.length, cycles: m.cycles - start, secondsAt4MHz: (m.cycles - start) / 4_000_000,
+      sourceRecordReads: recordReads.source - beforeReads.source, backupRecordReads: recordReads.backup - beforeReads.backup,
+      sectors: { read: sectors.read - beforeSectors.read, write: sectors.write - beforeSectors.write } };
   };
   const bdos = (fn, param) => {
     m.write(s.OVFN, fn); m.write(s.OVPARAM, param & 255); m.write(s.OVPARAM + 1, param >> 8);
@@ -113,18 +127,45 @@ Buffer.from('xyz').forEach((b, i) => r.m.write(s.PUTBUF + i, b));
 assert.equal(r.call('EDINSERT').error, 0);
 const edited = Buffer.concat([r.model.subarray(0, 1023), Buffer.from('xyz'), r.model.subarray(1023)]);
 rows.push({ case: 'private span insertion combines with original view after source overwrite', ...r.check(edited) });
+assert.equal(r.backup(2).error, 0); r.overwrite(2, 35);
+rows.push({ case: 'out-of-order new original backup retains every original/private-edit byte', ...r.check(edited) });
 console.log('Original view: sparse source overwrites, identity refresh and private editing passed');
 
 const collision = rig(131073); assert.equal(collision.backup(0).error, 0); collision.overwrite(0, 33);
 assert.deepEqual(collision.read(131072), collision.model.subarray(131072));
 assert.equal(wide(collision.m, s.OVCNT), 1);
 rows.push({ case: 'filter collision above 128 KiB scans checked headers then falls through to correct source' });
+const hintCollision = rig(65537);
+for (const rec of [0, 512]) { assert.equal(hintCollision.backup(rec).error, 0); hintCollision.overwrite(rec, 33); }
+rows.push({ case: 'hint collision across 64 KiB falls back to full checked lookup, never to wrong source', ...hintCollision.check() });
 
 const large = rig();
 for (let rec = 0; rec < 129; rec++) { assert.equal(large.backup(rec).error, 0); large.overwrite(rec, 33); }
 assert.equal(wide(large.m, s.OVTAIL), 516);
 assert.equal(volume(large.image, 'A').read('EDIT.OVB').length, 66048);
-rows.push({ case: 'backup packets cross 64 KiB with 32-bit counts and complete original-byte comparison', ...large.check() });
+// Apply the same real-ROM read/drain sequence before both measurements.
+// In particular, reopening a previously modified extent may rewrite its
+// directory entry even after a successful earlier close/flush.
+function precondition(r) {
+  assert.equal(r.bdos(26, s.READBUF), 0);
+  for (const [fcb, last] of [[s.OVDFCB, (wide(r.m, s.OVCNT) - 1) * 4], [s.OVSFCB, wide(r.m, s.OVSIZE) - 1]]) {
+    for (const rec of [0, last]) {
+      r.m.write(fcb + 33, rec & 255); r.m.write(fcb + 34, rec >> 8 & 255); r.m.write(fcb + 35, rec >> 16);
+      assert.equal(r.bdos(33, fcb), 0);
+    }
+  }
+  assert.equal(r.bdos(48, 0), 0);
+}
+large.m.write(s.OVFAST, 0);
+precondition(large);
+const linear = large.check();
+large.m.write(s.OVFAST, 1);
+precondition(large);
+const hinted = large.check();
+assert.ok(hinted.backupRecordReads < linear.backupRecordReads / 8);
+assert.ok(hinted.cycles < linear.cycles);
+rows.push({ case: 'backup packets cross 64 KiB with complete comparison in both equal-RAM modes', linear, hinted,
+  ratio: linear.cycles / hinted.cycles, comparison: 'same native binary and RAM; same source/log first/last-record read and flush preconditioning; only hint flag changes; PG1/payload caches cleared, lower ROM caches not reset' });
 console.log('Original view: 129 backups cross 64 KiB and every original byte matches');
 
 for (const [fn, target, occurrence] of [[33, 'OVSFCB', 1], [34, 'OVDFCB', 1], [34, 'OVDFCB', 4],
