@@ -269,7 +269,7 @@
       "path": "src/vjlayout.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "aeb9343afd128d40bdbc59a92019c75755b3ac84a8069272fdde4d6e22524835"
+      "sha256": "41827392942bc47a1c665d3de6840cee7313fa5d24f42b3492e7279a7581a6bc"
     },
     {
       "path": "src/vjio.asm",

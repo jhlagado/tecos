@@ -157,3 +157,9 @@ Save, larger Save qualification, required-console UI, hardware performance,
 independent review and controlled distribution remain open. Preserve the older
 fixed-size reference and complete these gates before promotion. W06/W07 and the
 full roadmap remain unfinished despite this first localized source-Save link.
+
+The native reports retain execution-source identity at Thorium `d0a0635`.
+A subsequent removal of one final blank line in `vjlayout.asm` is recorded in
+`evidence/vjformat.json`: reassembly yields the identical complete load image
+with unchanged fixture/ROM identities. This is assembly equivalence, not an
+additional native assertion run.
