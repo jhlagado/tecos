@@ -206,3 +206,9 @@ splitting and parent removal/rebalancing. Structural operations use verified
 per-node barriers; normal within-leaf changes retain whole-path batching.
 Actual text backing, arbitrary byte/range splicing, coalescing and broader
 qualification remain open; no incumbent or distribution change.
+
+[Private arbitrary-byte split](vsplit.md) returns verified prefix/suffix roots
+without selecting or changing the active document. It adjusts backing-reference
+intervals inside spans and rejoins AVL paths, reusing endpoint handles without
+allocation. Actual text backing, range composition, coalescing and broader
+qualification remain open.

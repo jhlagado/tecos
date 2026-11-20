@@ -11,7 +11,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
 const tecos=resolve(process.env.TECOS??join(root,'../tec-os'));
 const {boot,standardCard,volume}=await import(pathToFileURL(join(tecos,'test/lib/fixtures.mjs')));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm','vsplice.asm','vavl.asm','vstruct.asm'];
+const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm','vsplice.asm','vavl.asm','vstruct.asm','vsplit.asm'];
 const sources=Object.fromEntries(files.map(f=>[f,sha(readFileSync(join(root,'experimental/ted-paged/src',f)))]));
 const fixtureSha256=sha(readFileSync(fileURLToPath(import.meta.url)));
 const bin=await assemble({dir:join(root,'experimental/ted-paged/src'),root:'vprobe.asm',out:'VX.COM'});assert.equal(bin.code,0,bin.console);
@@ -60,8 +60,9 @@ function rig({foreign=false,full=false}={}) {
  const join=(l,r)=>{setword(m,s.VLEFT,l);setword(m,s.VRIGHT,r);return call('VJOIN');};
  const xinsert=(pos,span)=>{spec(span);put(m,s.VPOS,pos);return call('VXINSERT');};
  const xremove=pos=>{put(m,s.VPOS,pos);return call('VXDELETE');};
+ const split=(id,pos)=>{setword(m,s.VTARGET,id);put(m,s.VPOS,pos);const x=call('VSPLIT');return {...x,left:word(m,s.VSLEFT),right:word(m,s.VSRIGHT)};};
  const init=call('VINIT');if(!foreign){assert.equal(init.error,0,JSON.stringify(init));}
- return {m,cpu,image,trace,call,fault,spec,leaf,packed,branch,select,seek,replace,insert,remove,join,xinsert,xremove,init,watch:fn=>{observer=fn;}};
+ return {m,cpu,image,trace,call,fault,spec,leaf,packed,branch,select,seek,replace,insert,remove,join,xinsert,xremove,split,init,watch:fn=>{observer=fn;}};
 }
 function decode(r) {
  const b=Buffer.from(volume(r.image,'B').read('VINDEX.VXP'));assert.equal(b.length%128,0);

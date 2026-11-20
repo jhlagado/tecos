@@ -181,6 +181,12 @@ VSEARCH:
   ld (VALLOWE),a
 
 VSRUN:
+  ld hl,(VROOT)
+
+; Private-root search, HL input.
+
+VSROOT:
+  ld (VNODE),hl
   xor a
   ld (VDEPTH),a
   ld (VEXPECT),a
@@ -188,11 +194,10 @@ VSRUN:
   ld hl,VREM
   ld de,VPOS
   call COPY32
-  ld hl,(VROOT)
+  ld hl,(VNODE)
   ld a,h
   or l
   jp z,VRANGE
-  ld (VNODE),hl
 
 .node:
   call VGET
