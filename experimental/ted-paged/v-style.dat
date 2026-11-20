@@ -90,6 +90,18 @@
       "namespace": "vindex",
       "kind": "source",
       "sha256": "5473d7e0ace6093bc5dc94a0f6d65afed20ba6e33b1dd0bb17bc93daac5def4c"
+    },
+    {
+      "path": "src/vtprobe.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "55223b988def23d887807bc3411ff5d94f22e2a9769124ade545d1ec3de6a201"
+    },
+    {
+      "path": "src/vtext.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "fb8d42d9cad985bf5e915126f6987b87b3684d905b72efa390b0e2bfc86c97fd"
     }
   ],
   "protectedRows": [
@@ -1135,6 +1147,160 @@
       "text": "VQHI:     DB    $5A",
       "sha256": "f1d2a9346a6c9726e386bc218b42922cb39d9fbffdc7097d7dc9a90cc6a4c55f",
       "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vtprobe.asm",
+      "line": 7,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 7,
+      "text": "VTBUF     EQU   $4300",
+      "sha256": "933d4109b84e16ad0be90972b19bc448380a46cd0e2d6ccfba8f050e35ae83fb",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 8,
+      "text": "VTOUT     EQU   $4380",
+      "sha256": "e0f7052f3fcefd23071d0a5a807c81afbdbc3e284207b73865c01439921662e7",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 317,
+      "text": "VTREADY:  DB    0",
+      "sha256": "d26a5e5acb6d88f71e7fe5beda7999749059ae57a01f2ebf9d6910f49eb0aa84",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 318,
+      "text": "VTREQ:    DW    128",
+      "sha256": "a60f7cacc82b667c4230cda6b26a729db7bb071533a2942aba26c73e7c5313a0",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 319,
+      "text": "VTN:      DB    0",
+      "sha256": "22e41b2fd8a4af2b3b6d7904a27a1d357debf031b9fa2ae786353b55e3fb91d4",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 320,
+      "text": "VTCOPY:   DB    0",
+      "sha256": "a75e7bc3ffaba6e43453df1596bb84c3145ffac2b5243433878a30b5d5d10fa4",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 321,
+      "text": "VTDELTA:  DB    0",
+      "sha256": "f0194a12189417daca2d641e3e8fe11bebe4388c8f9ec43d63511afc80d533b9",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 322,
+      "text": "VTFPTR:   DW    0",
+      "sha256": "26f1e6af8008ba045dbc6d493bc5561ec1d870a7d83dc26ceaf9d06d248301ed",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 323,
+      "text": "VTSPTR:   DW    0",
+      "sha256": "232d43795e2b17b13caa9ce639af54f493c64972de50f6f53f88ec0364bc0ea7",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 324,
+      "text": "VTLIMIT:  DW    0",
+      "sha256": "96f60cac415afab9e81b78c481397176e529c8ee0d56e55d7a64f9df0ae3187e",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 325,
+      "text": "VTOFF:    DS    4",
+      "sha256": "a69b361cc1acf40dd102727600c35c87a9938b4d704ae86c56f2a9d610fcd33f",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 326,
+      "text": "VTREC:    DS    4",
+      "sha256": "5378880b4264093af1ed1fb09cddbdc20653a7f29d71c139cb8b95857eb80d1b",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 327,
+      "text": "VTEND:    DS    4",
+      "sha256": "6b588f745e25e1fe98f3b9a1ea8e0a827c02c32fb4b280917501ed0c2b19ac11",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 328,
+      "text": "VTLEN:    DS    4",
+      "sha256": "1a4513d86eeb09821c34983b204bcb0a6725c97a14243fa60c0dd9888b5ad0db",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 329,
+      "text": "VTLENA:   DS    4",
+      "sha256": "4b2de6ad0f8a9acbd115b5d8ae4bec6884228e6411177e7b584727559f18e13f",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 330,
+      "text": "VTLENB:   DS    4",
+      "sha256": "b14bcebdf8d10f8466013b76d72825838763f54f9e7e24c93806371eadadd3cf",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 331,
+      "text": "VTONE:    DB    1,0,0,0",
+      "sha256": "f7c1f4c4c2606f7e4dc6c5ede4a3d1d63b3a54e322675bf1ccaec8f3cb23c619",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 332,
+      "text": "VTFCA:    DB    1,\"SOURCE  TXT\"",
+      "sha256": "eb86b68a8989ac7e9f6ca35f69549515c0dee186cfb19626af4ff84c00943e02",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 333,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 334,
+      "text": "VTFCB:    DB    2,\"INSERT  TXT\"",
+      "sha256": "110198765e1880b8e43bff8259090f7c9ec9bf07c426a8f2eea04e1a7402216b",
+      "reason": "Read-only text backing diagnostic data/layout"
+    },
+    {
+      "path": "src/vtext.asm",
+      "line": 335,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Read-only text backing diagnostic data/layout"
     }
   ],
   "exceptions": []

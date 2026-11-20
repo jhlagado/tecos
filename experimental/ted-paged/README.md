@@ -226,3 +226,8 @@ with 1–32-node chunks, expected-CRC checks before provisional metadata use and
 native close/flush/readback barriers before publication. Public guards stay busy
 across checkpoints. The default per-node reference remains available at the same
 binary/RAM budget; real text backing and broader qualification remain open.
+
+The separate [read-only byte-backing diagnostic](vtext.md) now follows localized
+index references into ordinary source/insertion text files. It validates backing
+ranges and supports bounded native reads. Append ownership, source identity,
+Save/recovery and integrated editor qualification remain separate open work.
