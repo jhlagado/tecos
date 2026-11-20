@@ -180,6 +180,7 @@ VSEARCH:
   xor a
   ld (VDEPTH),a
   ld (VEXPECT),a
+  ld (VPFMT),a
   ld hl,VREM
   ld de,VPOS
   call COPY32
@@ -221,6 +222,8 @@ VSEARCH:
   ld a,(VBUF)
   or a
   jp z,.leaf
+  cp 2
+  jp z,VPFIND
   ld a,(VDEPTH)
   cp 32
   jp nc,VBAD
@@ -298,8 +301,8 @@ VPATHAT:
   add hl,de
   ret
 
-; Replace exactly one leaf, at its
-; logical start. Height/topology stay.
+; Replace one span at its logical
+; start. Leaf count/topology stay.
 ; General split/delete/join is later.
 
 VREPL:
@@ -323,8 +326,14 @@ VREPL:
   ld de,VBUF+4
   call COPY32
   ld hl,VNEWLEN
-  ld de,VSPEC+5
+  ld de,VBUF+4
   call COPY32
+  ld hl,VNEWLEN
+  ld de,VSPAN+5
+  call SUB32
+  ld hl,VNEWLEN
+  ld de,VSPEC+5
+  call ADD32
   ld hl,VPUBLISH
   ld de,VTOTAL
   call COPY32
@@ -348,7 +357,16 @@ VREPL:
   ld a,(VERR)
   or a
   ret nz
+  ld a,(VPFMT)
+  or a
+  jr z,.single
+  call VPCOPY
+  jr .made
+
+.single:
   call VMAKEL
+
+.made:
   ld a,(VERR)
   or a
   jp nz,VBABORT

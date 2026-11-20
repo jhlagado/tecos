@@ -165,6 +165,8 @@ VGET:
   or a
   jp nz,VBAD
   ld a,(VBUF)
+  cp 2
+  jp z,VPVALID
   or a
   jr nz,.branch
   ld a,(VBUF+1)

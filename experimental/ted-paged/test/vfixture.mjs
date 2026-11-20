@@ -11,7 +11,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
 const tecos=resolve(process.env.TECOS??join(root,'../tec-os'));
 const {boot,standardCard,volume}=await import(pathToFileURL(join(tecos,'test/lib/fixtures.mjs')));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm'];
+const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm'];
 const sources=Object.fromEntries(files.map(f=>[f,sha(readFileSync(join(root,'experimental/ted-paged/src',f)))]));
 const fixtureSha256=sha(readFileSync(fileURLToPath(import.meta.url)));
 const bin=await assemble({dir:join(root,'experimental/ted-paged/src'),root:'vprobe.asm',out:'VX.COM'});assert.equal(bin.code,0,bin.console);
@@ -37,7 +37,7 @@ function rig({foreign=false,full=false}={}) {
   const result=step();if(pending&&m.pc===pending.pc&&cpu.sp===pending.sp){
    if(pending.mode==='valid'||pending.mode==='damage'){
     const data=Buffer.from(Array.from({length:128},(_,i)=>m.read(s.VBUF+i)));
-    if(pending.mode==='valid'){assert.equal(data[0],0);data.writeUInt32LE(data.readUInt32LE(12)+1,12);data.writeUInt32LE(crc32(data.subarray(0,124)),124);}else data[17]^=1;
+    if(pending.mode==='valid'){assert.ok(data[0]===0||data[0]===2);const at=data[0]===2?13:12;data.writeUInt32LE(data.readUInt32LE(at)+1,at);data.writeUInt32LE(crc32(data.subarray(0,124)),124);}else data[17]^=1;
     data.forEach((b,i)=>m.write(s.VBUF+i,b));
    }else{cpu.a=cpu.l=255;cpu.h=cpu.b=1;}pending=null;
   }return result;
@@ -50,12 +50,13 @@ function rig({foreign=false,full=false}={}) {
  const fault=(fn,n=1,options={})=>{injection={fn,left:n,hit:false,mode:'after',...options};return()=>{assert.ok(injection.hit);injection=null;};};
  const spec=({kind=0,offset=0,length})=>{m.write(s.VSPEC,kind);put(m,s.VSPEC+1,offset);put(m,s.VSPEC+5,length);};
  const leaf=span=>{spec(span);const r=call('VLEAF');assert.equal(r.error,0,JSON.stringify(r));return r.result;};
+ const packed=spans=>{assert.ok(spans.length>=1&&spans.length<=12);for(let i=0;i<128;i++)m.write(s.VCHECK+i,0);spans.forEach((x,i)=>{const p=s.VCHECK+i*9;m.write(p,x.kind??0);put(m,p+1,x.offset??0);put(m,p+5,x.length);});m.write(s.VPCOUNT,spans.length);const x=call('VPLEAF');assert.equal(x.error,0,JSON.stringify(x));return x.result;};
  const branch=(l,r)=>{setword(m,s.VLEFT,l);setword(m,s.VRIGHT,r);const x=call('VBRANCH');assert.equal(x.error,0,JSON.stringify(x));return x.result;};
  const select=id=>{setword(m,s.VTARGET,id);const r=call('VSELECT');assert.equal(r.error,0,JSON.stringify(r));};
  const seek=pos=>{put(m,s.VPOS,pos);const r=call('VSEEK');return {...r,span:{kind:m.read(s.VSPAN),offset:wide(m,s.VSPAN+1),length:wide(m,s.VSPAN+5)}};};
  const replace=(pos,span)=>{spec(span);put(m,s.VPOS,pos);return call('VREPL');};
  const init=call('VINIT');if(!foreign){assert.equal(init.error,0,JSON.stringify(init));}
- return {m,cpu,image,trace,call,fault,spec,leaf,branch,select,seek,replace,init,watch:fn=>{observer=fn;}};
+ return {m,cpu,image,trace,call,fault,spec,leaf,packed,branch,select,seek,replace,init,watch:fn=>{observer=fn;}};
 }
 function decode(r) {
  const b=Buffer.from(volume(r.image,'B').read('VINDEX.VXP'));assert.equal(b.length%128,0);
@@ -65,12 +66,13 @@ function decode(r) {
 function treeView(nodes,id){
  const n=nodes.get(id);assert.ok(n,`node ${id}`);
  if(n[0]===0){assert.equal(n[1],1);return {height:1,length:n.readUInt32LE(4),spans:[{kind:n[8],offset:n.readUInt32LE(12),length:n.readUInt32LE(4)}]};}
+ if(n[0]===2){assert.equal(n[1],1);assert.ok(n[8]>=1&&n[8]<=12);const spans=Array.from({length:n[8]},(_,i)=>({kind:n[12+i*9],offset:n.readUInt32LE(13+i*9),length:n.readUInt32LE(17+i*9)}));for(const x of spans){assert.ok(x.kind<2&&x.length>0&&x.offset+x.length<0x1000000);}assert.equal(spans.reduce((sum,x)=>sum+x.length,0),n.readUInt32LE(4));return {height:1,length:n.readUInt32LE(4),spans};}
  assert.equal(n[0],1);const l=n.readUInt16LE(8),r=n.readUInt16LE(10);assert.ok(l<id&&r<id&&l>0&&r>0);
  const a=treeView(nodes,l),b=treeView(nodes,r);assert.ok(Math.abs(a.height-b.height)<=1);assert.equal(n[1],Math.max(a.height,b.height)+1);
  assert.equal(n.readUInt32LE(12),a.length);assert.equal(n.readUInt32LE(4),a.length+b.length);
  return {height:n[1],length:a.length+b.length,spans:[...a.spans,...b.spans]};
 }
-function pathNodes(nodes,id,pos){let count=1;for(;;){const n=nodes.get(id);if(n[0]===0)return count;const left=n.readUInt32LE(12);if(pos<left)id=n.readUInt16LE(8);else{pos-=left;id=n.readUInt16LE(10);}count++;}}
+function pathNodes(nodes,id,pos){let count=1;for(;;){const n=nodes.get(id);if(n[0]!==1)return count;const left=n.readUInt32LE(12);if(pos<left)id=n.readUInt16LE(8);else{pos-=left;id=n.readUInt16LE(10);}count++;}}
 function sample(r,spans){const length=spans.reduce((n,x)=>n+x.length,0);for(const pos of [0,Math.floor(length/2),length-1]){const q=r.seek(pos);assert.equal(q.error,0);assert.deepEqual(q.span,expectedAt(spans,pos));}assert.equal(wide(r.m,s.VDOC),length);}
 function expectedAt(spans,pos){for(const x of spans){if(pos<x.length)return {kind:x.kind,offset:x.offset+pos,length:x.length-pos};pos-=x.length;}return null;}
 function check(r,spans){let at=0;for(const x of spans){for(const delta of new Set([0,Math.floor(x.length/2),x.length-1])){const q=r.seek(at+delta);assert.equal(q.error,0,JSON.stringify(q));assert.deepEqual(q.span,expectedAt(spans,at+delta));}at+=x.length;}assert.equal(r.seek(at).error,1);assert.equal(wide(r.m,s.VDOC),at);return at;}

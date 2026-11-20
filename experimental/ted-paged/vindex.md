@@ -150,3 +150,8 @@ in this slice. Ordinary source files and incumbent TED remain unchanged.
 with the per-node reference in the same 4,002-byte declared budget. It retains
 root deferral and verifies all intended new payloads. Current reports include
 shared fixture identity; earlier source/runner/footprint evidence stays historical.
+
+[Packed leaf comparison](vpack.md) now supports up to twelve descriptors per
+leaf in the same binary/RAM, reducing measured path traffic and retained-node
+space. Current candidate reports include `*-pack-ref.json`; older metrics and
+footprints retain their original identities. General splicing/integration stays open.

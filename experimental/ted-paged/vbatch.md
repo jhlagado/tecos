@@ -122,3 +122,8 @@ complete-operation equal-RAM measurements against the existing engine. Persisten
 root/undo registry, safe compaction, creation/media ownership, source Save/
 recovery integration, required-console UI, hardware, independent review and
 controlled distribution remain open. The public document stays ordinary text.
+
+[Packed leaf comparison](vpack.md) now supports up to twelve descriptors per
+leaf in the same binary/RAM, reducing measured path traffic and retained-node
+space. Current candidate reports include `*-pack-ref.json`; older metrics and
+footprints retain their original identities. General splicing/integration stays open.

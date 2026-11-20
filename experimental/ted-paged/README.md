@@ -190,3 +190,8 @@ barriers and retained-node growth are measured reasons not to adopt it yet.
 median replacement sample from 2.119 to 1.564 emulated seconds with one versus
 nine explicit flushes, at identical binary/RAM. Node images/growth are unchanged;
 packing, general splicing, byte integration and broader qualification stay open.
+
+[Packed immutable leaves](vpack.md) reduce the controlled index median from
+1.632 to 0.885 emulated seconds and allocated history from 120 to 32 KiB after
+32 updates, at the same binary/RAM. The 43 new/100 regression checks do not
+complete general splicing, byte integration, compaction or editor qualification.
