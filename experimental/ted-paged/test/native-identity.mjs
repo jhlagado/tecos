@@ -147,6 +147,6 @@ mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify({ scope: 'Native fresh physical-source identity primitive, not Save, original-view preservation, recovery or hardware qualification',
   oracle: zlib.crc32 ? 'Node zlib CRC32, with canonical check vector' : 'independent table CRC32, with canonical check vector',
   binaryBytes: bin.bytes.length, binarySha256: sha(bin.bytes), runnerSha256: sha(readFileSync(fileURLToPath(import.meta.url))),
-  sources: Object.fromEntries(['ident.asm', 'bdprobe.asm'].map(f => [f, sha(readFileSync(join(root, 'experimental/ted-paged/src', f)))])),
+  sources: Object.fromEntries(['ident.asm', 'idcore.asm', 'crc32.asm', 'bdprobe.asm'].map(f => [f, sha(readFileSync(join(root, 'experimental/ted-paged/src', f)))])),
   romSha256: sha(readFileSync(join(tecos, 'build/tecos/tecos.rom'))), cases: rows.length, rows }, null, 2) + '\n');
 console.log(`Identity: ${rows.length} native cases passed; ${out}`);

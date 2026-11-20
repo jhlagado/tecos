@@ -5,7 +5,7 @@
       "path": "src/cache.asm",
       "namespace": "w03",
       "kind": "source",
-      "sha256": "cb92d345450ea21904f3e58974863e415e5ef2a855f3c526952f71aa437e548b"
+      "sha256": "1045e16691fd5f1d1b5a349ad54486f93ff6a25a4cf0026b169aaae5a4d737d7"
     },
     {
       "path": "src/edit.asm",
@@ -83,175 +83,182 @@
     },
     {
       "path": "src/cache.asm",
-      "line": 390,
+      "line": 407,
       "text": "BDOS      EQU   5",
       "sha256": "cae9e5bf7551f303b5c2ffa5b1e7befcc1f03f1baab7f665388beedeb3e3a3aa",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 395,
+      "line": 412,
       "text": "OFFSET:   DS    4",
       "sha256": "4a66181e9d15e8230383fa35c24ebbbfd616285e6b73d939a531bd620bbd801c",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 396,
+      "line": 413,
       "text": "LENGTH:   DS    4",
       "sha256": "54918f657836c994a29478d4b2de10dcf3485cab6d97681a88ca426b7d080f25",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 397,
+      "line": 414,
       "text": "HITS:     DS    4",
       "sha256": "36a06af4adac1dc58f3ca183ad017e30ca97cd8bf0d0b67047ef134a032a9d70",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 398,
+      "line": 415,
       "text": "MISSES:   DS    4",
       "sha256": "82c526c6d2a4fd78d496785b4eb948559b34e2ce20ae098d6c5413a332a940bd",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 399,
+      "line": 416,
       "text": "READS:    DS    4",
       "sha256": "779b2365b237de43128a12748eda03778cf8efb03ac90dc253c4eef8074cc788",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 400,
+      "line": 417,
       "text": "RESERVE:  DS    4",
       "sha256": "9f49e5c050ddd110b5746ea285f678e6b7f0ab20ec242a6c769ac506a6a47565",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 401,
+      "line": 418,
       "text": "ERROR:    DB    0",
       "sha256": "bca9257ab09d00cff40db290b6a8648fd229832609ae79392f482eb2f0721be4",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 402,
+      "line": 419,
       "text": "OPENED:   DB    0",
       "sha256": "1429bd077cc654a468b218c8b85f572330fd77f56cc51375eb690ff6a4d1745b",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 403,
+      "line": 420,
       "text": "VALID0:   DB    0",
       "sha256": "84a7fbfc5f0d3ee1ebd72fbe0c30e5228eecefaa63b217c571a47002c1f2e81b",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 404,
+      "line": 421,
       "text": "VALID1:   DB    0",
       "sha256": "ae94968ad892b7e258d6f71a1039065458999ad7f876327110d8daddc6b05f3d",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 405,
+      "line": 422,
       "text": "NEXT:     DB    0",
       "sha256": "ce5961db7913523607a12821b3a7eff4b8a0da732382200937b139ef703357a5",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 406,
+      "line": 423,
       "text": "SLOT:     DB    0",
       "sha256": "4b39dc3e8b4f5011daaa21915d5a7eaf110cba37303f07b2f7f8a6dbabc4cb81",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 407,
+      "line": 424,
       "text": "LEFT:     DB    0",
       "sha256": "746df9c05fea1d829f479e317a21d1e5d3103e3544f7de2a45ae712a0b7cc840",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 408,
+      "line": 425,
+      "text": "PGHOOK:   DW    0",
+      "sha256": "9626033593245f712e20e479d3133aa9a7769377ddb4244be87622adec4f7b98",
+      "reason": "Native immutable original-view data/layout"
+    },
+    {
+      "path": "src/cache.asm",
+      "line": 426,
       "text": "PAGEID:   DW    0",
       "sha256": "e3add6a4b5cd3af4f71602239fd1a52d60f19bd4de4ce96964d4748f16957737",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 409,
+      "line": 427,
       "text": "TAG0:     DW    0",
       "sha256": "9eab5f4e5333a8bfff749d62710251c6a334ae939edcb3ca64a4db7e3ab03490",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 410,
+      "line": 428,
       "text": "TAG1:     DW    0",
       "sha256": "8c6e38120fa525241a43d3efe7e53c4a7eaf148c5944f2bcd24dad900f152c9f",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 411,
+      "line": 429,
       "text": "WITHIN:   DW    0",
       "sha256": "ed4c25a6fb019537729dc8ed856a991c610255c7c0a220c7865cb138fe1bbe2d",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 412,
+      "line": 430,
       "text": "BASE:     DW    0",
       "sha256": "91fa24a77737fc3909b21aea5b18f68db93d0c778d18fe87f897c5a8997ec47f",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 413,
+      "line": 431,
       "text": "DEST:     DW    0",
       "sha256": "5a74ec07634c10877e5d74a488a649ab7939fe0763ab3976423e79f7abd63d62",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 414,
+      "line": 432,
       "text": "CURREAD:  DS    4",
       "sha256": "388889934469c4b2ad2b8e4a56d4ab4ff713f40a1f740c3eda87cf875ebea643",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 415,
+      "line": 433,
       "text": "FCB:      DB    0,\"SOURCE  TXT\"",
       "sha256": "2842f9e5c10d9bf648ae9e14de086ed24003484594f9ee54b71d609590412135",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 416,
+      "line": 434,
       "text": "  DS 24",
       "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 417,
+      "line": 435,
       "text": "SCANBUF:  DS    128",
       "sha256": "b80798e561b6f844669370fa3cf27f1e43974159b92dac731326c289d903ca35",
       "reason": "Native paged-index data/layout"
     },
     {
       "path": "src/cache.asm",
-      "line": 420,
+      "line": 438,
       "text": "  DS (STACK-256-$)>>15",
       "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
       "reason": "Native paged-index data/layout"

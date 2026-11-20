@@ -11,7 +11,19 @@
       "path": "src/ident.asm",
       "namespace": "ident",
       "kind": "source",
-      "sha256": "7af2605b8b7df2df91ca8273778970e713d091a12c1d9d56509cef53d607b9b9"
+      "sha256": "6423f8723ed6d2b420749ff17fdd98d3f652bbfc82be7bbbb4a64d5c35e07e0e"
+    },
+    {
+      "path": "src/idcore.asm",
+      "namespace": "ident",
+      "kind": "source",
+      "sha256": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7"
+    },
+    {
+      "path": "src/crc32.asm",
+      "namespace": "ident",
+      "kind": "source",
+      "sha256": "39d4697f61e7cf824a4413dafc6c4583580843dd368377a10e6cb51749118f57"
     }
   ],
   "protectedRows": [
@@ -79,102 +91,102 @@
       "reason": "Native bounded-workspace probe data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 299,
+      "path": "src/idcore.asm",
+      "line": 267,
       "text": "IDERR:    DB    0",
       "sha256": "ec7392d181f24b11a17a4428886183c707b0ff0572c81c082fdeaf3acfe817d7",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 300,
+      "path": "src/idcore.asm",
+      "line": 268,
       "text": "IDOK:     DB    0",
       "sha256": "8c93fc352cb19b657589dc31918ff58e0a4a5d92d0e63c1d8a2553cc32f44c21",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 301,
+      "path": "src/idcore.asm",
+      "line": 269,
       "text": "IDREADY:  DB    0",
       "sha256": "cde1150f50d335a13a4ab3e354a17537ca6e51d9abb6f6e018e512032aef7f6a",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 302,
+      "path": "src/idcore.asm",
+      "line": 270,
       "text": "IDFOUND:  DB    0",
       "sha256": "0df28ab57bc0eef456de1502b459870dda45537032cab49ca6ddc5a237160d24",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 303,
+      "path": "src/idcore.asm",
+      "line": 271,
       "text": "IDBYTES:  DS    4",
       "sha256": "f370b8b327f82f1c15949dd63dc6772d0b75ac03247e609921c2041c6ecf1358",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 306,
+      "path": "src/idcore.asm",
+      "line": 274,
       "text": "IDCRC:    DS    4",
       "sha256": "d03e810b26d16b66933d9f95481c6e9fdd31402569105656f4ca1124db487942",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 307,
+      "path": "src/idcore.asm",
+      "line": 275,
       "text": "IDREC:    DS    4",
       "sha256": "8659113403fd45e1ec72ebd0831fe091392a80c7085e03c3b319349daf919943",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 308,
+      "path": "src/idcore.asm",
+      "line": 276,
       "text": "IDLEN:    DS    4",
       "sha256": "1b15c7f64c137ae13a98b087d73a69f487092fe9b6bd3100e2829817711b491a",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 309,
+      "path": "src/idcore.asm",
+      "line": 277,
       "text": "IDUSER:   DB    0",
       "sha256": "6363b87f54f9fc0b87db68b927b47d133c90d0f6b2a5af337a598baadbf64603",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 310,
+      "path": "src/idcore.asm",
+      "line": 278,
       "text": "IDDRIVE:  DB    1",
       "sha256": "9a827d8dda16364fc28f79c4755508a469174dc1fe2ffa48970ef8499fbdf88f",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 311,
+      "path": "src/idcore.asm",
+      "line": 279,
       "text": "IDNAME:   DB    \"SOURCE  TXT\"",
       "sha256": "eb39c4793428d4110522ad90653e99a75a2ef9e8013356ec4e9956bbdf05c298",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 312,
+      "path": "src/idcore.asm",
+      "line": 280,
       "text": "IDBASE:   DS    25",
       "sha256": "57abf55d0f8ec01806b44c1f7796dce30e948b17bfffab5e12ebb8546aa48ddd",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 313,
+      "path": "src/idcore.asm",
+      "line": 281,
       "text": "IDFCB:    DS    36",
       "sha256": "75c5d4ee69f27e7ede85bb3380b6a85d0d7febeb335446d5a33164a28e83a0d1",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     },
     {
-      "path": "src/ident.asm",
-      "line": 314,
+      "path": "src/idcore.asm",
+      "line": 282,
       "text": "IDBUF:    DS    128",
       "sha256": "468c2c32e74bfb0bec51d3a1bb2205ccea87b9751821be201a9ef93ed2281c05",
-      "reason": "Native bounded-workspace probe data/layout"
+      "reason": "Native immutable original-view data/layout"
     }
   ],
   "exceptions": []

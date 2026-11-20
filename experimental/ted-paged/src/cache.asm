@@ -42,6 +42,8 @@ PGOPEN:
   ret nz
   xor a
   ld (OPENED),a
+  ld hl,0
+  ld (PGHOOK),hl
   ld (VALID0),a
   ld (VALID1),a
   ld (NEXT),a
@@ -309,7 +311,7 @@ FETCH:
   call BDOS
   ld de,FCB
   ld c,33
-  call BDOS
+  call PGRECORD
   or a
   jp nz,IOERROR
   jr .ok
@@ -356,6 +358,21 @@ FETCH:
   dec (hl)
   jr nz,.read
   ret
+
+; Optional immutable-source provider.
+; It receives the FCB random record and
+; DEST. The zero hook uses ordinary
+; BDOS; a new PGOPEN clears the hook.
+
+PGRECORD:
+  ld hl,(PGHOOK)
+  ld a,h
+  or l
+  jr z,.bdos
+  jp (hl)
+
+.bdos:
+  jp BDOS
 
 ; Preserve BC/DE. u32 counter at HL,
 ; little endian.
@@ -405,6 +422,7 @@ VALID1:   DB    0
 NEXT:     DB    0
 SLOT:     DB    0
 LEFT:     DB    0
+PGHOOK:   DW    0
 PAGEID:   DW    0
 TAG0:     DW    0
 TAG1:     DW    0
