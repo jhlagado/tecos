@@ -312,3 +312,9 @@ through preallocation, persisted readback, map audit and typed-cookie checks.
 Block-start allocation reduces A/B sector writes from 69/134 to 9/10 at equal
 RAM, preserving uncertain partial files. Prepared intent and source replacement
 remain open; a reservation cookie is not a Save receipt.
+
+[A persisted catalog seal](cseal.md) now binds the snapshot body to a distinct
+checked header and verifies it on a fresh boot independently of unrelated
+current directory changes. The cold path performs no mutating service calls.
+Source/output identities, redundant intent and native partition recovery remain
+open; a catalog seal does not authorize source publication.

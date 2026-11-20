@@ -37,6 +37,13 @@ prepared replacement intent or an authority to rename source files. The next
 slice must bind complete old/new identities and catalog ownership into a distinct
 persistent intent and cold native inspector before source publication.
 
+[Persisted catalog seals](cseal.md) now provide a distinct body/header CRC and
+fresh read-only checker independent of unrelated current catalog bytes. They
+bind the captured/current owner entry bytes/map, not its slot position, and do
+not bind old/new contents or authorize recovery. Use this as a checked snapshot
+primitive while adding exact slot/file identities, redundant prepared copies and
+a native partition inspector; do not promote DCS1 into transaction authority.
+
 1. **Specify and natively capture immutable intent.** Use a distinct versioned
    format binding owner/session/sequence, drive/user/canonical names, old and new
    logical/physical lengths and complete content fingerprints, geometry and
