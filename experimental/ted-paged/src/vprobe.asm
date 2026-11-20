@@ -12,6 +12,8 @@
 %INCLUDE "vavl.asm"
 %INCLUDE "vstruct.asm"
 %INCLUDE "vsplit.asm"
+%INCLUDE "vrange.asm"
+%INCLUDE "vcoal.asm"
 
 VCODE:
   DS (STACK-512-$)>>15

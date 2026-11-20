@@ -212,3 +212,11 @@ without selecting or changing the active document. It adjusts backing-reference
 intervals inside spans and rejoins AVL paths, reusing endpoint handles without
 allocation. Actual text backing, range composition, coalescing and broader
 qualification remain open.
+
+[Atomic range metadata edits](vrange.md) compose byte-range insertion/deletion/
+replacement with private splits/joins and optional packing/boundary coalescing.
+The paired workload restores one descriptor instead of 65 and saves 7.5% of
+allocated history, but its coalescing mode is slower; per-node barriers remain
+an adoption blocker. [Same-writer provisional reads](vstaged.md) work on the
+pinned ROM as a capability experiment; a checked native staging path is not
+implemented. Real text backing and broader qualification remain open.
