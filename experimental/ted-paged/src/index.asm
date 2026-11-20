@@ -64,6 +64,9 @@ IXABSENT:
   call BDOS
   inc a
   jp nz,EDBUSY
+  ld a,h
+  or a
+  jp nz,EDIO
   xor a
   ret
 
