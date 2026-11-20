@@ -275,3 +275,8 @@ redesign before practical adoption.
 The [optional open-pass fusion](vfopen.md) reuses the logical length from fresh
 identity capture while retaining both full physical identity scans. Equal-RAM
 64/128/256-KiB opens improve about 37%; remaining latency still blocks adoption.
+
+The [localized fixed-size Save link](vjsave.md) now connects the owned map to
+hot journal/rollback/witness code, with physical source and retained-root byte
+oracles. It uses a checked high-code layout; cold recovery, resize, UI and
+practical performance remain unqualified.

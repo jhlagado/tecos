@@ -252,6 +252,66 @@
       "namespace": "vindex",
       "kind": "source",
       "sha256": "2445bf025c69d389857fc2e58e8fede186f95c48a48e45e8b27a30bbda5e45eb"
+    },
+    {
+      "path": "src/vjprobe.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "3e639dd9f378060cdfffd8b8a6329745fffe42a576954ca04bc46946b334869f"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "138222d4346774c05b8ef3700df995d3c8523ff8a9e6654bdc3f4a860751ea36"
+    },
+    {
+      "path": "src/vjlayout.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "aeb9343afd128d40bdbc59a92019c75755b3ac84a8069272fdde4d6e22524835"
+    },
+    {
+      "path": "src/vjio.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "4e4e7c37ed2b8d0bec3327082020d904b27054f1ee46e8e78c609ea6b3859453"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "68474e670cbebba1e6fa3d5995b7bcffc4ffbb23f67528f3e2ca3eae0b181181"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "a7eac3ab51a41d7509fa1f77d5e6f9a5d73689fb3edce2599237bd6dd17d5c06"
+    },
+    {
+      "path": "src/jprep.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "d7e964fb19034e9962d49bf16b9a0c0999e31ece6a0b71624bb17ac69f8ca98a"
+    },
+    {
+      "path": "src/jcheck.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058"
+    },
+    {
+      "path": "src/japply.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "d611d0b0660e9322b2f3f7dcbeb74e1d79c9cd73a6a45bc048ce74a9dbab99a3"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "a8de68b4303547e6349b5a00dc0d6abefad8caf1b391002c134e1221a921374b"
     }
   ],
   "protectedRows": [
@@ -3992,6 +4052,1070 @@
       "text": "VFUSED:   DB    0",
       "sha256": "5e8abdfefd6eec28901d4675f1d9d979e4f3a1e5750f847b95cc5732ff89021b",
       "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vjprobe.asm",
+      "line": 18,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjprobe.asm",
+      "line": 19,
+      "text": "  DS $7400-$",
+      "sha256": "2cb2d37bc7622633b495a1992b3c2401e9c7782bbbd2e4d711262de9c893c1e3",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjprobe.asm",
+      "line": 26,
+      "text": "  DS ($8000-$)>>15",
+      "sha256": "f6dd54f5b0098ce019b3d2ce97a6e0683c4fd261bc3d6b6cc9d9a17d8493b576",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 4,
+      "text": "CACHE1    EQU   $6400",
+      "sha256": "c54652fc109cee042f4b08397898edebe2174410698f885b47a1c102c824a49e",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 5,
+      "text": "PAGESIZE  EQU   $0400",
+      "sha256": "07bb8f0af3bf0109aaaaf95e61af8223ba4519a9fd1ee5951951eb15c01e00bf",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 6,
+      "text": "PUTBUF    EQU   $7400",
+      "sha256": "e95c38af49e666392d84b992514af48ca3e0cefb1ef007a5ccb7001cbe19fc95",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 7,
+      "text": "EDOPEN    EQU   VTREADY",
+      "sha256": "5046e6625d6fb86ff665b88938fd3cfd0ef804d25de1d9f08c99e8cb40b72119",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 8,
+      "text": "LENGTH    EQU   VTLENA",
+      "sha256": "de06e78f56d81d7977a70e6cf7ef49b9eed0080a32b3f890036e731dff8fe880",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 9,
+      "text": "FCB       EQU   VTFCA",
+      "sha256": "33e0bd5206f5ef53dcb15014453ec64000b108408a0753326892a763dd49a875",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 154,
+      "text": "PGHOOK:   DW    0",
+      "sha256": "9626033593245f712e20e479d3133aa9a7769377ddb4244be87622adec4f7b98",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 155,
+      "text": "DEST:     DW    VTBUF",
+      "sha256": "de64e8a4fff5f023b4078c429a0471a4d8c06a304993e7d7b254257acf1b0ddf",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 156,
+      "text": "VOREC:    DS    4",
+      "sha256": "370db29743a8648c35ba553f3e7058b8a3f78424b69ca02b00161da447905e03",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 164,
+      "text": "VOWBUF    EQU   $4A00",
+      "sha256": "11f79eed32b1daaf574fc0b1dbe568cfc2f43272b415623476b353a64a763004",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 165,
+      "text": "VOWFCB:   DB    1,\"SOURCE  TXT\"",
+      "sha256": "75590535d65ebf4dc3d0c20e39c85ccffc78db885259f0a97bbf73dd6b9a4cc1",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 166,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 168,
+      "text": "VOARM:    DB    0",
+      "sha256": "92549c7b79e07e3d16d06578c5d004550872bc4e2216b1cc8dcdb87339b9d852",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 212,
+      "text": "VFMODE:   DB    0",
+      "sha256": "08ced99d1e921fd525740b909bdc1778058c2ed4674144923e61f4eea448a862",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 213,
+      "text": "VFCAP:    DB    0",
+      "sha256": "87aa56b26386bd409da9e78774271841b9eae5354c80ca3612c809346b8697b2",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 214,
+      "text": "VFARM:    DB    0",
+      "sha256": "4ccc45f798dd9c2c3a77339cf7d64ce4716b8125900270a067f5a94fb9622e3d",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjbridge.asm",
+      "line": 215,
+      "text": "VFUSED:   DB    0",
+      "sha256": "5e8abdfefd6eec28901d4675f1d9d979e4f3a1e5750f847b95cc5732ff89021b",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjlayout.asm",
+      "line": 3,
+      "text": "JBEFORE   EQU   $5000",
+      "sha256": "8afa27a8799b14ed479084fdad9abd133765c90838a0a12230f0d9c2290ef0e6",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjlayout.asm",
+      "line": 4,
+      "text": "JAFTER    EQU   $5200",
+      "sha256": "a9605cc2717727f253a8f130867c2bfe10d5d0e9e69df187377c3e5589a036dd",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjlayout.asm",
+      "line": 5,
+      "text": "JPACK     EQU   $5400",
+      "sha256": "8f993a915ea3bce8bdae494e019daf0e7f1c06c6e5789ea6cd3c4296a1c65bb5",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjlayout.asm",
+      "line": 6,
+      "text": "JHEAD     EQU   $5600",
+      "sha256": "05db62edbcb75bc51f69af50fd7b01c3b4a53e8cd72fb956690ee72ae369d8d7",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjlayout.asm",
+      "line": 7,
+      "text": "JMARK     EQU   $5800",
+      "sha256": "a149392dcf6cab834349b623360f208d855460416fae90cff9d4d36e541be43e",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjlayout.asm",
+      "line": 8,
+      "text": "JHCRC     EQU   JHEAD+508",
+      "sha256": "2a82c529a87b2c5961ee50274903b95e8ad5f3eb92cefa889b8cbbd3d9c3e03a",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjlayout.asm",
+      "line": 9,
+      "text": "JPCRC     EQU   JPACK+508",
+      "sha256": "55e95ed7ff54b99ff58c5058029cc6c0e193aa1553281b98954101c844806462",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjlayout.asm",
+      "line": 10,
+      "text": "JMCRC     EQU   JMARK+508",
+      "sha256": "a2268b47e117a6757d42d905b379fb26d9e69f371b4d8da18c2969cf8f4c87ef",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 249,
+      "text": "JERR:     DB    0",
+      "sha256": "1430039ec7bd21f003a3628671d39b3c8a37329662f327b1dc870793b7eeaa5f",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 250,
+      "text": "JWORK:    DB    1",
+      "sha256": "29472b3d47dc8e44e085e122ca0bc941eac7788e66a18ed9b3705979cda77e4e",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 251,
+      "text": "JCREATED: DB    0",
+      "sha256": "9544b6096b660b922e81c4e94342582436e9272885b70dea2aa466d1b7129d60",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 252,
+      "text": "JREADY:   DB    0",
+      "sha256": "d20d034190792acd5f5358d83c88e1cd2298fb1fb10256d2c9906ef6fae2c00e",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 253,
+      "text": "JNOOP:    DB    0",
+      "sha256": "32e3105c79f923266d8b73fe547ee508390b0f39d92aa67a1c862ec093b5f460",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 254,
+      "text": "JCHANGED: DB    0",
+      "sha256": "1cca7711786c65bc2da54bba538837a9df9c83a816ebbf509f10e7fa7f1085ea",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 255,
+      "text": "JDIRTY:   DB    0",
+      "sha256": "d5c2a19b4549bd35d247da9b713e110ccc8ac2654cfe59a745ef6888d2611073",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 256,
+      "text": "JCLEFT:   DB    0",
+      "sha256": "54229d0574a8fc7b0515c367521ab6d8b93c25274ba33d68bbbd2fc82ef68e75",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 257,
+      "text": "JRECS:    DB    0",
+      "sha256": "aef7edbbc394920043fd244a6b87e23434c9d568d246ed8243f3ee46e47aa71f",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 258,
+      "text": "JNVALID:  DB    0",
+      "sha256": "cceb3a877e4b71889cb1d786e862269d1fc31f81370fb33994b26c2584caeaf9",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 259,
+      "text": "JNLEFT:   DB    0",
+      "sha256": "8d9f4cce2f7b6d479444a87fe36ed39d66cdb53ea4b02a52e76f951e45525042",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 260,
+      "text": "JFN:      DB    0",
+      "sha256": "b1516f75684a3ada8036109ef14d4ff94450f8479e49a695d7348f2359c08cd7",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 261,
+      "text": "JCOPY:    DB    0",
+      "sha256": "0aba0d75de4c1c934ea99c857f10b6799c44b8b37a8615118c4e534ad78aca59",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 262,
+      "text": "JPHASE:   DB    0",
+      "sha256": "e689b932742d2bcc3fbb8cdba5ea9c0d674e0af73d6601a2bddabaf7e8ff889f",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 263,
+      "text": "JRESULT:  DB    0",
+      "sha256": "d77dceec4dfd7979e090a0cc7bf092703c98a5bb7570fa5946fa5e5a66c5cdc7",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 264,
+      "text": "JNONCE:   DW    $9BDF,$1357",
+      "sha256": "a46e638aef1b6aa2603311424c4a13595286549957e10eeed4c1fe4d1e5b0504",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 265,
+      "text": "JSEQ:     DW    1,0",
+      "sha256": "cbc9eb73b3a126392ea42868aeabf3fa0b5f0ab64ef6022f966738a6d71b15d2",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 266,
+      "text": "JRNUM:    DS    4",
+      "sha256": "7fd67a69bab8b5f70983ca84c9837293126224f2178081f0b63c3bd6dead51b2",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 267,
+      "text": "JSRCPOS:  DS    4",
+      "sha256": "88028a1e58d9160ec338093064a047a6956f14295d8145c3ab90fabba0e429ba",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 268,
+      "text": "JSRCNEXT: DS    4",
+      "sha256": "5693fd934ea71b4f0c736d0126a992599b63abd5366e7857e9fb3b31421eed63",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 269,
+      "text": "JPHYS:    DS    4",
+      "sha256": "9830c2b312439a962eb9a2c987512852cc769b821074ec69e22e516571757d12",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 270,
+      "text": "JLEN:     DS    4",
+      "sha256": "11a3d411f1618ff850ee3afcd7fbd7e289bda51f214263fccd2e34e08cc05e19",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 271,
+      "text": "JCOUNT:   DS    4",
+      "sha256": "16b11a8931304623279e09d6b013d7882e25411d2f6a20ccf2c691e49bb098bb",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 272,
+      "text": "JINDEX:   DS    4",
+      "sha256": "4ecdbdf7f86fda7ef391cb3170abeefa2c95ac72148367b4ad1126fc3552da17",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 273,
+      "text": "JAPOS:    DS    4",
+      "sha256": "4757147f4c221eb4ae1fc2ecab907a90531939490c2f3789ed5b0a2ecaaf42be",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 274,
+      "text": "JRECI:    DS    4",
+      "sha256": "038a090440fa409a723d2a01294080cfb33ecc58a211670a93ce2359479cbd5b",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 275,
+      "text": "JBYTE:    DS    4",
+      "sha256": "d78b1ea57d86f25320551aaa48cee18673a1f6086e050eac2582d6a0aaf94973",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 276,
+      "text": "JNEWCRC:  DS    4",
+      "sha256": "c5d7bc9de985393554fb62708a598d353b21a6b60058513a0978a56365860c00",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 277,
+      "text": "JBODYCRC: DS    4",
+      "sha256": "1b055207b95ed7d717d073d876f61ac9a07d8d588ebf2e0b32df450386d6f995",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 278,
+      "text": "JTEMP:    DS    4",
+      "sha256": "b668b11f5ac7dd0eda5da8079eff63fe6ad5a9ddccd61dbf61380d29ab637f9d",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 279,
+      "text": "JEXPECT:  DS    4",
+      "sha256": "fefe2a861de29e8dc063a12c0d0a4388272dbc5309eca7246e40beae51085934",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 280,
+      "text": "JLASTCRC: DS    4",
+      "sha256": "15c0a68e67b4fe4d9829c1146c4f68230f84da82d0ce158eb0372bd4903d2b65",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 281,
+      "text": "JLASTREC: DS    4",
+      "sha256": "0d3a69dc14454732a01f8e268ca1e45ede9cff1511f4f916e910b141364796f4",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 282,
+      "text": "JFILE:    DW    0",
+      "sha256": "d557a72db66feae072a42ab25e76b31c8fef8a9c50dbc6971009ba66707f21d9",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 283,
+      "text": "JBUF:     DW    0",
+      "sha256": "7357e7e2dc3e4ea008cc9987b28ce31c31e8027748140c43038ed72c3bdcaa3c",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 284,
+      "text": "JFROM:    DW    0",
+      "sha256": "23e1f63fd21eb6aa6f9d7216302ab97878cbbcbb55eea8de437a374bf71be450",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 285,
+      "text": "JTO:      DW    0",
+      "sha256": "d4c6ff7de05d09ff265aaafc010f947f1f6947e7f88416ec8838760de2c15a97",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 286,
+      "text": "JSHIFTAT: DW    0",
+      "sha256": "7be987222c1d0309d98daece3a599aa27fc63566fd8608e7d9a55e15766969d5",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 287,
+      "text": "JFCB0:    DB    1,\"EDIT    JA0\"",
+      "sha256": "dae4968d259ed1157c11c48f2f3322d5e8a22af5a7d96c975aaf2810eee77fbe",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 288,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 289,
+      "text": "JFCB1:    DB    1,\"EDIT    JA1\"",
+      "sha256": "fb95453fcfbb91f025aa084a872f6e0ca701a22b6f290ff0ebbb6b332940ab6c",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 290,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjio.asm",
+      "line": 291,
+      "text": "JSRCFCB:  DS    36",
+      "sha256": "04eb0b604b122272bd53e5e99368ad0f8aa2a746a93488aa21cab055899ea3fb",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 14,
+      "text": "OVHINT    EQU   CACHE1+PAGESIZE",
+      "sha256": "61584362b6a6265a71e40577486b165e06a4d98b7415b0b4c6c8ca8a2249a9ec",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 15,
+      "text": "OVHEND    EQU   OVHINT+2048",
+      "sha256": "1bd07f5e197df243d63c7e9a117154408b9a541d69f7f01ef51316b1b041fd46",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 16,
+      "text": "  DS (PUTBUF-OVHEND)>>15",
+      "sha256": "a88c5aca9dff506897ea91fc969487d089f456ef9095f251b2d405ddd553333b",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 635,
+      "text": "OVERR:    DB    0",
+      "sha256": "36dc1adc776ab684014d8ab7ee1dbcfdfba36e0a2370dbd100c42d2478b64505",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 636,
+      "text": "OVREADY:  DB    0",
+      "sha256": "2ef7899018840c31d695e2d81247b7830696e3c3375e15235b4c43c55aa84fbb",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 637,
+      "text": "OVWORK:   DB    1",
+      "sha256": "6e84f3ad86f8d364ea86e31a7a5ef8621a9cec1d7ff4e0349f11c776a7493c70",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 638,
+      "text": "OVUSER:   DB    0",
+      "sha256": "082027a1a9fedd8941fed5c11a699eff3e5feddc37fc4325b5f6f0e6d0ae8178",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 639,
+      "text": "OVCVALID: DB    0",
+      "sha256": "1abf5e7fbc9931ea3c1576439e52b26d8ea6f4d150548b1623193e33806759fd",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 640,
+      "text": "OVFOUND:  DB    0",
+      "sha256": "7c95931b20f196b2c64f99ca04dafc8d3032488b117c7c1b17a1ef9849264ceb",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 641,
+      "text": "OVLEFT:   DB    0",
+      "sha256": "697f3fff33e98854e0c9f796e35d780566f9045cc8d776f4b8e4f4a03002266b",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 642,
+      "text": "OVFAST:   DB    1",
+      "sha256": "7dc94515393f904e71c98e0043370e7afdb1c2d84141c2d41bae9153da7b70de",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 643,
+      "text": "OVREC:    DS    4",
+      "sha256": "85cef261fd9ec45f7f26e4343cc9a3b14fc61b0b431576a3c88e4a5d7b0c33ac",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 644,
+      "text": "OVCNT:    DS    4",
+      "sha256": "db62320d266916ea29882d8eb0cd3b535fae6374a291702945976352b64b5fae",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 645,
+      "text": "OVTAIL:   DS    4",
+      "sha256": "8b355ace2060989a506026073387dd6c1fb2c951a3d5faade650ecfcd505ab53",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 646,
+      "text": "OVNEXT:   DS    4",
+      "sha256": "f22288c94de5dd527045e100d92b3f2ed92bfb82592cbd6db3356138c84992cc",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 647,
+      "text": "OVSIZE:   DS    4",
+      "sha256": "7ef051737507cf92788f36edf9025b713cfc8cf1fc20c59872d005c79edce53b",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 648,
+      "text": "OVOWNER:  DS    4",
+      "sha256": "734e19ef2438ce86b8519c30f644dc491e39d45b4a315bb5d45f83404ef88b99",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 649,
+      "text": "OVAT:     DS    4",
+      "sha256": "c194f981d35bfd526b122c9c8317d40ce2d23ac0333f32fafb4e26a18336e193",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 650,
+      "text": "OVWREC:   DS    4",
+      "sha256": "12ef75cbe8ae47b7d89b2b84cef0c832e5c2778b08817cb1f899062ec8d2945d",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 651,
+      "text": "OVCTAG:   DS    4",
+      "sha256": "d902bbd7fd9d68928997aa706a7339649d6685f2ef3f175d45f4b7f2cfc5f9ce",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 652,
+      "text": "OVEXPECT: DS    4",
+      "sha256": "d0d8d00423f375823f82f4b46af41d326b53c8e232a15fbc1e0161fe0277a835",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 653,
+      "text": "OVHASHED: DS    4",
+      "sha256": "f970e108875391928b34d405bf58b6ecd8b19f0ed9bc0693789fef70d28d1d07",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 654,
+      "text": "OVHVAL:   DS    4",
+      "sha256": "855ff73b3656d3b8673ad537fd43fd9cc4af4088b984ed45ede819058b91ec36",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 655,
+      "text": "OVIOPTR:  DW    0",
+      "sha256": "1c79caf47da10dcbcbd1135a5a51891a675f4131cdc67925c29c34942d17a227",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 656,
+      "text": "OVDST:    DW    0",
+      "sha256": "1db656293b5c26905ae082487101c62b28463808ce79b482d65b3dbe78159f97",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 657,
+      "text": "OVMAGIC:  DB    \"OVB1\"",
+      "sha256": "b462b04f8cac3c1600db96cb489202c42dbcb42bf2bc6dc0fe4e201a553b80d2",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 658,
+      "text": "OVDFCB:   DB    1,\"EDIT    OVB\"",
+      "sha256": "9370020fa183ea99475d1546342a6e8f8ec067b9bc21f9155eaae19db6563b6c",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 659,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 660,
+      "text": "OVSFCB:   DS    36",
+      "sha256": "ede2649c872aed3c5c8507b9802236874bb23a2172fbefc6a941460341a9cdaa",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 661,
+      "text": "OVBUF     EQU   $5A00",
+      "sha256": "a5c539afa4cae0449722dc99459d7dc282d8601aae15f9170e1494437f8e53ee",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 662,
+      "text": "OVPAY     EQU   OVBUF+128",
+      "sha256": "c6d7be5491fb42b3d129304a9b2657e02632a6485b38be4e10c698e53d39db89",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 663,
+      "text": "OVBLOOM   EQU   $5C00",
+      "sha256": "7eac640239d355c7531c2544380ac08a53609de4aafebdbc1944c945c74c724a",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjorig.asm",
+      "line": 664,
+      "text": "OVCACHE   EQU   $5C80",
+      "sha256": "f58f61b185943615fd043247ed551a910fd2abd81f557607ded4b71e6926aef9",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 5,
+      "text": "DOCLEN    EQU   VDOC",
+      "sha256": "e8f26d11edf73092d04ea94ce0c91883c84cafe1f8ba408aecf6f48ad557a487",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 6,
+      "text": "EDITPOS   EQU   VPOS",
+      "sha256": "fc64f6f680c5e28c3085a1a4235cc758ec6a48a77bd04f5ebbd872c00c7ecc51",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 7,
+      "text": "READBUF   EQU   $4B00",
+      "sha256": "6fd7e3b32758862f78a29d90df5dd47de582368a1edb974832397391d43cdc5e",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 117,
+      "text": "EDERR:    DB    0",
+      "sha256": "6776010b9a9420a5e1b370e3453f50bf1a0849700bcd8f03ab8ae201cd552413",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 118,
+      "text": "EDDIRTY:  DB    1",
+      "sha256": "ec3b471328f46a5e4e8ced099e3228e0b002e7672c67f336d0707ae7698762ce",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 119,
+      "text": "READLEN:  DW    128",
+      "sha256": "8be2e80d480850f1fa4ad99e3335c28c8cb1ed4fd077bef969185185540d84d7",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 120,
+      "text": "RCOUNT:   DW    0",
+      "sha256": "f05090b8bb7164c6330e4ab2a63025150c89856e9a16b9d9b60c87bd2b94a3b1",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 121,
+      "text": "VJRLEFT:  DW    0",
+      "sha256": "f09df14818db63491bd32ba0948b847b97d23afb2521f639901c2add1c0b0bfb",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 122,
+      "text": "VJROUT:   DW    0",
+      "sha256": "bd1a189d2aea5a2bc5e5938f589f63c2cfa90e773dee9a2f97605016ae80e9b0",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 123,
+      "text": "VJRP:     DS    4",
+      "sha256": "8bb43d22864a75f69dbb5c25a1db48af95146f6d6761f0edcbd70341a9d5ad4e",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 124,
+      "text": "VJRADD:   DS    4",
+      "sha256": "8988ecd17a5ad835aac51de572b2c85494ee9649cc0646ac68a9116c80119cdb",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/vjsave.asm",
+      "line": 126,
+      "text": "VJSPOS:   DS    4",
+      "sha256": "b53667182809a090b674758d92fe619b8a83b20391f4ef26354402e78d68f080",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jprep.asm",
+      "line": 601,
+      "text": "JHMAGIC:  DB    \"TJH1\"",
+      "sha256": "d4a7e3c28388cb4dd2ba2a8dd746d1ca244e7a5f2dc1c7aa96c9c950a27fac58",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jprep.asm",
+      "line": 602,
+      "text": "JPMAGIC:  DB    \"TJG1\"",
+      "sha256": "b184d1b8a6c34d621da516461ff52f1a920ff6d6a3673f27fd9b559a87c3c01f",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 274,
+      "text": "JPREVOK:  DB    0",
+      "sha256": "48f2b2c9f3fde7a5f12327bcbe859b63c45f92b067852106cc9e6aafbfd9c5c2",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 275,
+      "text": "JPREV:    DS    4",
+      "sha256": "d5c638128b418450a33d4e8c0fd9080abd5a1af1f6f6bb2a142f9bd59ee47b49",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 276,
+      "text": "JENDREC:  DS    4",
+      "sha256": "b2e19389153495dca673321df1e2c6ebaee9fce3f06f162bc0ab486f2a27a169",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 277,
+      "text": "JALLOW:   DB    0",
+      "sha256": "4121e6249b04e62b23717bc9389692168e1650aec96c67c1755ab3338739083d",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 279,
+      "text": "JNEED:    DB    0",
+      "sha256": "46b039275db8335f34c4cb722a56f8e3c24dbe7e81872eb813b82b73f9a40af0",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 619,
+      "text": "JCMAGIC:  DB    \"TJC1\"",
+      "sha256": "15b10f1266c6594f2f0424c34be7d5411327f8101d73872172ab8462192cb70b",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 620,
+      "text": "JAMAGIC:  DB    \"TJA1\"",
+      "sha256": "0a107d84d6d716c213be508dd7cc9447dc75e7a38119355bb6cc44a2ff68129e",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 621,
+      "text": "JOWN:     DB    0",
+      "sha256": "4eb6531691fe4d2d34777ec158d657d480753d81fa13fb87079032d96830f079",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 622,
+      "text": "JTERM:    DB    0",
+      "sha256": "84781d63a7b72ea38e5c06ff6c57270c170410d5948b82cfea16a710b8f18ee4",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 623,
+      "text": "JPOINT:   DB    0",
+      "sha256": "fbd9a0cd727a789fc52f2d948d3effd6ed94df9c4a54425cc0d7e1a34ade4023",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 624,
+      "text": "JMKIND:   DB    0",
+      "sha256": "c0f1caa6b4e458f6576167c4ecd50162734781fc17d1fa888b3630e67f07a5b0",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 625,
+      "text": "JDEGRADE: DB    0",
+      "sha256": "58f5c17882ed11387000579436e5238a68e81682f6aa6a3e6d707ce8e61951a1",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 626,
+      "text": "JAFMODE:  DB    0",
+      "sha256": "3fc6cf090f2cb2673df8fa1adf0bdf21f8355f565ad5f318c4efedc5e1fc04d3",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 627,
+      "text": "JREADPOS: DS    4",
+      "sha256": "6cbfa83cbd75f4be084cdd8863ae52698e3017d83c5bd71dde6a080b601cf937",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 628,
+      "text": "JPOPT:    DB    1",
+      "sha256": "2a6225e232903ce3ad3a0ca435926bd04a0c96f1acea48a11697a1303bf6eb4a",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 629,
+      "text": "JSYNC:    DB    0",
+      "sha256": "e911a2059a1d47d77d6d8e9ce6b80c3f50d6253ca75ef09c79240fd0fc28dad9",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 630,
+      "text": "JSBASE:   DS    25",
+      "sha256": "00568f7d7a36c216057121e536c6fa888845816f138b9ff6321b7e0589a818da",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 631,
+      "text": "JSKIP:    DB    1",
+      "sha256": "c0aeaa575adcbf1562d751974a8d4339f9366fd7c5700972bb3e61df3703829f",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 632,
+      "text": "JLEFT:    DB    0",
+      "sha256": "abb089ccac14722b52105890d5e24f55ab78e42510d69a03aef2a5c888cdb509",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 633,
+      "text": "JOLDPTR:  DW    0",
+      "sha256": "4a1ab71004b8927a7c5ee0dff13df3765a9488ed6d6481ffea360ac6b2f7af40",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 7,
+      "text": "JWBUF     EQU   JPACK",
+      "sha256": "87573176957ca88aa6012d87a918775dcdc46f92d4dcb7e4ab9ff7f72dfa3343",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 8,
+      "text": "JWOLD     EQU   JBEFORE",
+      "sha256": "ce97f489c63791d57f95bd85b4eab8b982a3d760000fd377b167091ea6cad6be",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 372,
+      "text": "JWMAGIC:  DB    \"WIT1\"",
+      "sha256": "4e9becdd94f818829979b0de7f8f4121143f66cedd141d0e1b01e3b8af58911d",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 373,
+      "text": "JWCOPY:   DB    0",
+      "sha256": "e7d53596d060c47c1e00d1f3fd20c6cfb902180fc265ddd12c9d380623c9be16",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 374,
+      "text": "JWEXIST:  DB    0",
+      "sha256": "94f508df97779786faa3d7d2b9dc2b8a8dfb5e928b34f0202012fe4ba76213ea",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 375,
+      "text": "JWOUT:    DB    0",
+      "sha256": "41c068986b2eb6af15edb09e4e926527bb80695dc50d134bd73fee16bc0fc727",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 376,
+      "text": "JWST0:    DB    0",
+      "sha256": "9005212739c9e81709c21c49ef76c18040fda017d57e05e33421d5f50545909e",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 377,
+      "text": "JWST1:    DB    0",
+      "sha256": "b60391ae45a44862b9273867c063b44115553ccc583f3edaf4a1a30a2c1566b9",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 378,
+      "text": "JWCRC:    DS    4",
+      "sha256": "003c0673e9ede48f2053d6340dce8f7b4d445c18966a52709b371350dca65bd3",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 379,
+      "text": "JWRCRC:   DS    4",
+      "sha256": "b18dad71cb9da660dd9662341dbc15d12d2eb5c2310d0dd70fdf386cd39354c9",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 380,
+      "text": "JWFCB0:   DB    1,\"EDIT    WT0\"",
+      "sha256": "9dfe0fd7c895821fa7b54fd678c89c61a1e6eafe81a8b92cc11f0fa2c36adbf2",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 381,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 382,
+      "text": "JWFCB1:   DB    1,\"EDIT    WT1\"",
+      "sha256": "ea9c08d302082c532b8adbebc41078c7b7d2522df0add9beedef87e72d8fafcd",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/jwcore.asm",
+      "line": 383,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Localized hot Save link and disjoint data layout"
     }
   ],
   "exceptions": []
