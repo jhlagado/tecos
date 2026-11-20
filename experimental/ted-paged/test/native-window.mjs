@@ -19,10 +19,11 @@ const put32 = (m, p, n) => { for (let i = 0; i < 4; i++) m.write(p + i, n >>> i 
 const ram = (m, p, n) => Buffer.from(Array.from({ length: n }, (_, i) => m.read(p + i)));
 const cases = [];
 
-function rig(length = 65536) {
+function rig(length = 65536, fullDisk = false) {
   const model = Buffer.from(Array.from({ length }, (_, i) => 65 + i % 26));
   const image = standardCard(), a = volume(image, 'A');
   a.write('WIN.COM', bin.bytes); a.write('SOURCE.TXT', Buffer.concat([model, Buffer.from([26])]));
+  if (fullDisk) a.write('FILL.BIN', new Uint8Array(a.freeBytes()));
   const original = Buffer.from(a.read('SOURCE.TXT'));
   const m = boot(image), cpu = m.cpu.cpu;
   m.type('WIN\r'); m.runUntil(() => m.pc === s.PARK, 1_000_000_000, 'window source open');
@@ -108,6 +109,15 @@ const load = rig(8192), old = load.snapshot(), stop = load.fault(33);
 assert.equal(load.move(4096).error, 2); stop();
 assert.deepEqual(load.snapshot(), old); assert.equal(load.move(4096).error, 0); load.check(load.model);
 cases.push({ case: 'failed source-page load keeps prior resident window and cursor; retry succeeds' });
+
+const full = rig(8192, true); assert.equal(full.move(100).error, 0);
+for (const byte of Buffer.from('accepted')) assert.equal(full.insert(byte).error, 0);
+full.model = Buffer.concat([full.model.subarray(0, 100), Buffer.from('accepted'), full.model.subarray(100)]);
+const fullSnapshot = full.snapshot();
+assert.equal(full.move(4096).error, 2);
+assert.deepEqual(full.snapshot(), fullSnapshot, 'actual disk-full spill retains accepted RAM state');
+full.check(full.model);
+cases.push({ case: 'actual full-card spill rejection preserves accepted text, cursor and source' });
 
 const del = rig(4096); assert.equal(del.move(512).error, 0); assert.equal(del.call('WDEL').error, 0);
 del.model = Buffer.concat([del.model.subarray(0, 512), del.model.subarray(513)]);

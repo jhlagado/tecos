@@ -2,7 +2,7 @@
   "scope": "Native private buffered edits; no Save, persistent index or hardware/review qualification",
   "binaryBytes": 4910,
   "binarySha256": "adce18c39ca20065050dab80f450df921f6e691977d065d287d26750e9bbd560",
-  "runnerSha256": "572542a8d016d71b58038051fbbeff7493425645bcd8c730d6db8e2ff7781232",
+  "runnerSha256": "cf0731c96db2f4720256a497a2dbb865982e1bc9d3bfc512bc2950183d962785",
   "sources": {
     "window.asm": "0aa8b8314abbca2052767d130b4bc38f10b66f5647533645d5b297bdcc59b4f0",
     "winprobe.asm": "d7295f07b67c8f84ae86ee74cc33b94ba0f244e506d66fe698f27063849617e2",
@@ -10,7 +10,7 @@
     "cache.asm": "cb92d345450ea21904f3e58974863e415e5ef2a855f3c526952f71aa437e548b"
   },
   "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
-  "cases": 10,
+  "cases": 11,
   "rows": [
     {
       "case": "100-character burst remains in RAM and full unified document matches",
@@ -40,6 +40,9 @@
     },
     {
       "case": "failed source-page load keeps prior resident window and cursor; retry succeeds"
+    },
+    {
+      "case": "actual full-card spill rejection preserves accepted text, cursor and source"
     },
     {
       "case": "Delete/Backspace across window edges and insertion/removal at EOF"
