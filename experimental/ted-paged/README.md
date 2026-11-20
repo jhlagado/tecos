@@ -29,6 +29,9 @@ reader. Do not promote the read cache or this editing probe as a complete editor
 A [new-file text export reference](xport.md) now renders growing/shrinking owned
 documents and verifies every output byte. It preserves source names/content and
 does not yet implement size-changing Save or recoverable replacement.
+[Multi-entry rename checks](renparts.md) now characterize split namespaces and
+controlled continuation; [replacement intent work](replace-next.md) remains
+separate from that capability audit.
 
 Owner clarification, 20 November: read/write efficiency is a continuing design
 requirement, not work deferred until the editor functions. Measure native

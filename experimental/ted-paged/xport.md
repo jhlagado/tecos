@@ -129,6 +129,11 @@ console memory maps or interactive integration.
 
 ## Remaining W08 work
 
+The [native rename capability audit](renparts.md) now checks split directory
+partitions. The [replacement implementation brief](replace-next.md) defines
+persistent intent, native inspection, ordered moves and original-view binding;
+those are requirements, not implemented source replacement.
+
 Compare suffix updating with this complete-to-new-file reference at equal total
 RAM and identical final text. Design persistent replacement ownership/intent,
 source freshness, old-source/original-backing preservation and cold recovery
