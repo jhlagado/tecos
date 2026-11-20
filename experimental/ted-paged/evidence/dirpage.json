@@ -1,0 +1,395 @@
+{
+  "scope": "Independent native read-only raw-directory bounded restarted-page primitive on explicit A/B, high resident DPB pointers and at most 4096 slots; caller default restoration and selected failure/no-prefix checks. Not persistent intent capture, catalog snapshot isolation, ownership/alias validation, rename or source resize Save, arbitrary physical faults, consoles/hardware/review/promotion.",
+  "node": "v24.22.1",
+  "binaryBytes": 504,
+  "binarySha256": "3254a532bdb61c1d49dd7eef67ba6e1cbdf96c5a65ebc0c3dd1674bb76ce8da3",
+  "bufferBytes": 640,
+  "stackBytes": 512,
+  "sources": {
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "dirpage.asm": "10eb5e461888bc6d93d394c79cd1f5c6afed639a944b50d33b4c19e1c723ede2",
+    "dprobe.asm": "b616e307b6cf5905dfe0767c07136d432c9e4d4f47a14e1a2098bd6e53c243ee"
+  },
+  "runnerSha256": "50b72e2c15f2ebeb17166e52cb11a2b033acb4e3487801620b2746d55f1571b7",
+  "runtimeHashes": {
+    "test/lib/fixtures.mjs": "177644611cf800cb1943e177144c4d61c84b31e8e7c62c7fea289614a30604f8",
+    "host/machine.mjs": "d292432243a7af1882962a24fa27d420da6ae01692c435fb7b7db7f288b7cef2",
+    "tools/lib/cpmfs.mjs": "b419ab23343ed5f98c70d847819137475f5245078d10d93423a7fba0ee7798dd",
+    "node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js": "43fe5744cfe3e1a3349d66eb3d36c08822cbfda1d0883824d43882843f2163fb"
+  },
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 32,
+  "rows": [
+    {
+      "case": "entire raw catalog via native bounded restarted pages, exact all-user/deleted-slot bytes and default restoration",
+      "drive": 1,
+      "totalSlots": 256,
+      "pages": 16,
+      "cycles": 22091772,
+      "secondsAt4MHz": 5.522943,
+      "searchCalls": 2177
+    },
+    {
+      "case": "entire raw catalog via native bounded restarted pages, exact all-user/deleted-slot bytes and default restoration",
+      "drive": 2,
+      "totalSlots": 512,
+      "pages": 32,
+      "cycles": 94014034,
+      "secondsAt4MHz": 23.5035085,
+      "searchCalls": 8449
+    },
+    {
+      "case": "unaligned/record/last-slot page",
+      "drive": 1,
+      "first": 3,
+      "count": 1,
+      "cycles": 40573,
+      "secondsAt4MHz": 0.01014325,
+      "error": 0,
+      "pending": 0,
+      "searchCalls": 4
+    },
+    {
+      "case": "unaligned/record/last-slot page",
+      "drive": 1,
+      "first": 7,
+      "count": 16,
+      "cycles": 209598,
+      "secondsAt4MHz": 0.0523995,
+      "error": 0,
+      "pending": 0,
+      "searchCalls": 23
+    },
+    {
+      "case": "unaligned/record/last-slot page",
+      "drive": 1,
+      "first": 255,
+      "count": 1,
+      "cycles": 2103538,
+      "secondsAt4MHz": 0.5258845,
+      "error": 0,
+      "pending": 0,
+      "searchCalls": 257
+    },
+    {
+      "case": "unaligned/record/last-slot page",
+      "drive": 2,
+      "first": 127,
+      "count": 3,
+      "cycles": 12395904,
+      "secondsAt4MHz": 3.098976,
+      "error": 0,
+      "pending": 0,
+      "searchCalls": 130
+    },
+    {
+      "case": "unaligned/record/last-slot page",
+      "drive": 2,
+      "first": 511,
+      "count": 1,
+      "cycles": 20619769,
+      "secondsAt4MHz": 5.15494225,
+      "error": 0,
+      "pending": 0,
+      "searchCalls": 513
+    },
+    {
+      "case": "invalid request refuses without publishing a prefix",
+      "drive": 0,
+      "first": 0,
+      "count": 0,
+      "cycles": 287,
+      "secondsAt4MHz": 0.00007175,
+      "error": 1,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "invalid request refuses without publishing a prefix",
+      "drive": 3,
+      "first": 0,
+      "count": 0,
+      "cycles": 287,
+      "secondsAt4MHz": 0.00007175,
+      "error": 1,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "invalid request refuses without publishing a prefix",
+      "drive": 1,
+      "first": 0,
+      "count": 0,
+      "cycles": 327,
+      "secondsAt4MHz": 0.00008175,
+      "error": 1,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "invalid request refuses without publishing a prefix",
+      "drive": 1,
+      "first": 0,
+      "count": 0,
+      "cycles": 348,
+      "secondsAt4MHz": 0.000087,
+      "error": 1,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "invalid request refuses without publishing a prefix",
+      "drive": 1,
+      "first": 256,
+      "count": 0,
+      "cycles": 4716,
+      "secondsAt4MHz": 0.001179,
+      "error": 1,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "invalid request refuses without publishing a prefix",
+      "drive": 1,
+      "first": 65535,
+      "count": 0,
+      "cycles": 4644,
+      "secondsAt4MHz": 0.001161,
+      "error": 1,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "invalid request refuses without publishing a prefix",
+      "drive": 2,
+      "first": 512,
+      "count": 0,
+      "cycles": 9305137,
+      "secondsAt4MHz": 2.32628425,
+      "error": 1,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 14,
+      "n": 1,
+      "mode": "before",
+      "cycles": 2531,
+      "secondsAt4MHz": 0.00063275,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 14,
+      "n": 1,
+      "mode": "after",
+      "cycles": 9304012,
+      "secondsAt4MHz": 2.326003,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 31,
+      "n": 1,
+      "mode": "before",
+      "cycles": 9304067,
+      "secondsAt4MHz": 2.32601675,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 31,
+      "n": 1,
+      "mode": "after",
+      "cycles": 9304856,
+      "secondsAt4MHz": 2.326214,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 26,
+      "n": 1,
+      "mode": "before",
+      "cycles": 9306010,
+      "secondsAt4MHz": 2.3265025,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 26,
+      "n": 1,
+      "mode": "after",
+      "cycles": 9307070,
+      "secondsAt4MHz": 2.3267675,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 0
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 17,
+      "n": 1,
+      "mode": "before",
+      "cycles": 9307126,
+      "secondsAt4MHz": 2.3267815,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 1
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 17,
+      "n": 1,
+      "mode": "after",
+      "cycles": 9548808,
+      "secondsAt4MHz": 2.387202,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 1
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 18,
+      "n": 1,
+      "mode": "before",
+      "cycles": 9549080,
+      "secondsAt4MHz": 2.38727,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 2
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 18,
+      "n": 1,
+      "mode": "after",
+      "cycles": 9553116,
+      "secondsAt4MHz": 2.388279,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 2
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 18,
+      "n": 10,
+      "mode": "before",
+      "cycles": 9625753,
+      "secondsAt4MHz": 2.40643825,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 11
+    },
+    {
+      "case": "selected returned read/setup failure publishes no page; next full restart succeeds",
+      "fn": 18,
+      "n": 10,
+      "mode": "after",
+      "cycles": 9629789,
+      "secondsAt4MHz": 2.40744725,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 11
+    },
+    {
+      "case": "early silent EOF, wrong slot order or extra end slot refuses publication",
+      "n": 1,
+      "a": 255,
+      "h": 0,
+      "cycles": 31657,
+      "secondsAt4MHz": 0.00791425,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 2
+    },
+    {
+      "case": "early silent EOF, wrong slot order or extra end slot refuses publication",
+      "n": 1,
+      "a": 3,
+      "h": 0,
+      "cycles": 31691,
+      "secondsAt4MHz": 0.00792275,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 2
+    },
+    {
+      "case": "early silent EOF, wrong slot order or extra end slot refuses publication",
+      "n": 256,
+      "a": 0,
+      "h": 0,
+      "cycles": 2115330,
+      "secondsAt4MHz": 0.5288325,
+      "error": 2,
+      "count": 0,
+      "pending": 0,
+      "searchCalls": 257
+    },
+    {
+      "case": "ambiguous restore keeps cleanup pending; invalid next request cannot bypass restoration",
+      "first": {
+        "cycles": 9674912,
+        "secondsAt4MHz": 2.418728,
+        "error": 2,
+        "count": 0,
+        "pending": 1,
+        "searchCalls": 16
+      },
+      "next": {
+        "cycles": 1427,
+        "secondsAt4MHz": 0.00035675,
+        "error": 1,
+        "count": 0,
+        "pending": 0,
+        "searchCalls": 0
+      }
+    },
+    {
+      "case": "repeated restoration failure blocks new scan until default context recovers",
+      "first": {
+        "cycles": 9672589,
+        "secondsAt4MHz": 2.41814725,
+        "error": 2,
+        "count": 0,
+        "pending": 1,
+        "searchCalls": 16
+      },
+      "next": {
+        "cycles": 264,
+        "secondsAt4MHz": 0.000066,
+        "error": 2,
+        "count": 0,
+        "pending": 1,
+        "searchCalls": 0
+      }
+    },
+    {
+      "case": "existing busy ownership is not released"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "scope": "Native DPREAD pages called by host pipeline, interleaved actual BDOS writes/close/flush to trusted fixture-preallocated other-drive file, complete host and native byte oracles. Equal 512-byte reserved output for 4/16-slot requests; DMA buffer reused by caller. Not an autonomous native intent writer, persistent ownership, snapshot isolation, source replacement, arbitrary physical faults/hardware/review/promotion.",
+  "node": "v24.22.1",
+  "binaryBytes": 504,
+  "binarySha256": "3254a532bdb61c1d49dd7eef67ba6e1cbdf96c5a65ebc0c3dd1674bb76ce8da3",
+  "bufferBytes": 640,
+  "callerWriterFcbBytes": 36,
+  "stackBytes": 512,
+  "sources": {
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "dirpage.asm": "10eb5e461888bc6d93d394c79cd1f5c6afed639a944b50d33b4c19e1c723ede2",
+    "dprobe.asm": "b616e307b6cf5905dfe0767c07136d432c9e4d4f47a14e1a2098bd6e53c243ee"
+  },
+  "runnerSha256": "6856364e749ac44dc7d8a6db0e2c8ba058241caf9f92786bdbdbdbe2dfa07f18",
+  "runtimeHashes": {
+    "test/lib/fixtures.mjs": "177644611cf800cb1943e177144c4d61c84b31e8e7c62c7fea289614a30604f8",
+    "host/machine.mjs": "d292432243a7af1882962a24fa27d420da6ae01692c435fb7b7db7f288b7cef2",
+    "tools/lib/cpmfs.mjs": "b419ab23343ed5f98c70d847819137475f5245078d10d93423a7fba0ee7798dd",
+    "node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js": "43fe5744cfe3e1a3349d66eb3d36c08822cbfda1d0883824d43882843f2163fb"
+  },
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 4,
+  "rows": [
+    {
+      "case": "native restarted pages interleaved with native random writes, close/flush every page, complete native readback",
+      "drive": 1,
+      "work": 2,
+      "pageSlots": 4,
+      "reservedPageSlots": 16,
+      "totalSlots": 256,
+      "records": 64,
+      "searchCalls": 8321,
+      "pageCycles": 74108972,
+      "pageSecondsAt4MHz": 18.527243,
+      "pipelineCycles": 123082791,
+      "pipelineSecondsAt4MHz": 30.77069775,
+      "actualCardSectorWrites": 128
+    },
+    {
+      "case": "native restarted pages interleaved with native random writes, close/flush every page, complete native readback",
+      "drive": 1,
+      "work": 2,
+      "pageSlots": 16,
+      "reservedPageSlots": 16,
+      "totalSlots": 256,
+      "records": 64,
+      "searchCalls": 2177,
+      "pageCycles": 22345030,
+      "pageSecondsAt4MHz": 5.5862575,
+      "pipelineCycles": 49036715,
+      "pipelineSecondsAt4MHz": 12.25917875,
+      "actualCardSectorWrites": 80
+    },
+    {
+      "case": "native restarted pages interleaved with native random writes, close/flush every page, complete native readback",
+      "drive": 2,
+      "work": 1,
+      "pageSlots": 4,
+      "reservedPageSlots": 16,
+      "totalSlots": 512,
+      "records": 128,
+      "searchCalls": 33025,
+      "pageCycles": 337883722,
+      "pageSecondsAt4MHz": 84.4709305,
+      "pipelineCycles": 438957071,
+      "pipelineSecondsAt4MHz": 109.73926775,
+      "actualCardSectorWrites": 256
+    },
+    {
+      "case": "native restarted pages interleaved with native random writes, close/flush every page, complete native readback",
+      "drive": 2,
+      "work": 1,
+      "pageSlots": 16,
+      "reservedPageSlots": 16,
+      "totalSlots": 512,
+      "records": 128,
+      "searchCalls": 8449,
+      "pageCycles": 107912566,
+      "pageSecondsAt4MHz": 26.9781415,
+      "pipelineCycles": 162168377,
+      "pipelineSecondsAt4MHz": 40.54209425,
+      "actualCardSectorWrites": 160
+    }
+  ]
+}

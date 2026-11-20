@@ -59,6 +59,11 @@ The roughly 90-second 64-KiB export reference is not a practical adoption result
    Characterize directory-search continuation across file writes/drive changes;
    do not assume BDOS keeps an independent cursor per FCB. Measure bounded-chunk
    capture/rescan costs before choosing a streaming strategy.
+   [Native restarted pages](dirpage.md) now provide a checked bounded primitive,
+   with 32 page cases, four caller-write pipelines and eight cursor capability
+   checks. Capture remains host-driven and restart cost is high. Compare a
+   fully preallocated same-volume single-pass body writer with explicit extent
+   and post-enumeration seal/verification checks before adopting either path.
 4. **Implement the ordered native moves.** Finish old-to-prior only from a
    fully checked old partition; certify all old extents under prior before
    starting new-to-source. Resume partial moves only with exact disjoint manifest

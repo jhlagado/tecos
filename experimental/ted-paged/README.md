@@ -32,6 +32,9 @@ does not yet implement size-changing Save or recoverable replacement.
 [Multi-entry rename checks](renparts.md) now characterize split namespaces and
 controlled continuation; [replacement intent work](replace-next.md) remains
 separate from that capability audit.
+[Native catalog pages](dirpage.md) now avoid shared-search-cursor loss with
+bounded restarted reads, selected failure checks and equal-RAM capture timings.
+Persistent replacement intent remains unimplemented.
 
 Owner clarification, 20 November: read/write efficiency is a continuing design
 requirement, not work deferred until the editor functions. Measure native
