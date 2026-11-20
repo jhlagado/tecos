@@ -64,6 +64,10 @@ The roughly 90-second 64-KiB export reference is not a practical adoption result
    checks. Capture remains host-driven and restart cost is high. Compare a
    fully preallocated same-volume single-pass body writer with explicit extent
    and post-enumeration seal/verification checks before adopting either path.
+   [Native same-volume capture](dstream.md) now implements and verifies the
+   body producer, with a diagnostic reservation header and 37 driver cases.
+   It reduces equal-RAM capture cost by 30.8%/46.8%, but does not implement
+   production reservation ownership or prepared replacement intent.
 4. **Implement the ordered native moves.** Finish old-to-prior only from a
    fully checked old partition; certify all old extents under prior before
    starting new-to-source. Resume partial moves only with exact disjoint manifest

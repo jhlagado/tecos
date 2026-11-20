@@ -35,6 +35,9 @@ separate from that capability audit.
 [Native catalog pages](dirpage.md) now avoid shared-search-cursor loss with
 bounded restarted reads, selected failure checks and equal-RAM capture timings.
 Persistent replacement intent remains unimplemented.
+A [native same-volume catalog stream](dstream.md) now captures and verifies a
+reserved diagnostic body without rescanning each page. Its checked reservation
+header is not prepared replacement intent.
 
 Owner clarification, 20 November: read/write efficiency is a continuing design
 requirement, not work deferred until the editor functions. Measure native
