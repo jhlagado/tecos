@@ -1,5 +1,12 @@
 # TED after the toolchain-capacity investigation
 
+20 November execution update: [current work-item roadmap](https://github.com/jhlagado/origo/blob/ted-paged-roadmap/studies/p2-thorium/stages/ted-paged/roadmap.md).
+PG1 and the first PG2 native span prototype have retained evidence. Saved
+documents must remain ordinary text files; private working/index state is not
+a new required document format. Compare selective block and affected-suffix
+saves with full replacement using verified platform capabilities and recovery
+tests. Current TED remains unchanged.
+
 Updated 18 November 2026. This replaces the earlier proposal to retain the
 whole-file gap buffer and an in-RAM clipboard. It records the subsequent user
 direction: a CP/M file-oriented workflow, larger documents, TAS improvement

@@ -1,5 +1,9 @@
 # Experimental paged TED
 
+Execution order: [W01–W12 work-item roadmap](https://github.com/jhlagado/origo/blob/ted-paged-roadmap/studies/p2-thorium/stages/ted-paged/roadmap.md).
+Next: ordinary-text invariants and verified I/O/save capabilities, then buffered
+local edits. Saved files stay plain text; block/sector access is the I/O model.
+
 Owner authorization: 18 November 2026. Tracking lives in the
 [Origo project plan](https://github.com/jhlagado/origo/blob/ted-paged-io-native/studies/p2-thorium/stages/ted-paged/plan.md). TEC-OS eviction design is parked in
 P3 and is not a dependency. Existing `ted/src`, `dist/TED.COM`, build pins and
