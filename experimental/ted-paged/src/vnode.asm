@@ -14,6 +14,8 @@ VLEAF:
   ld a,(VERR)
   or a
   ret nz
+
+VILEAF:
   call VSPECOK
   ld a,(VERR)
   or a
@@ -67,6 +69,8 @@ VBRANCH:
   ld a,(VERR)
   or a
   ret nz
+
+VIBRANCH:
   ld hl,(VLEFT)
   ld (VNODE),hl
   call VGET

@@ -11,7 +11,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
 const tecos=resolve(process.env.TECOS??join(root,'../tec-os'));
 const {boot,standardCard,volume}=await import(pathToFileURL(join(tecos,'test/lib/fixtures.mjs')));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm','vsplice.asm','vavl.asm','vstruct.asm','vsplit.asm','vrange.asm','vcoal.asm'];
+const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm','vsplice.asm','vavl.asm','vstruct.asm','vsplit.asm','vrange.asm','vcoal.asm','vchunk.asm'];
 const sources=Object.fromEntries(files.map(f=>[f,sha(readFileSync(join(root,'experimental/ted-paged/src',f)))]));
 const fixtureSha256=sha(readFileSync(fileURLToPath(import.meta.url)));
 const bin=await assemble({dir:join(root,'experimental/ted-paged/src'),root:'vprobe.asm',out:'VX.COM'});assert.equal(bin.code,0,bin.console);
@@ -19,8 +19,9 @@ const s=Object.fromEntries(symbols(bin.dbg));
 const word=(m,p)=>m.read(p)|m.read(p+1)<<8,wide=(m,p)=>word(m,p)+word(m,p+2)*65536;
 const put=(m,p,n)=>{for(let i=0;i<4;i++)m.write(p+i,n>>>i*8&255);};
 const setword=(m,p,n)=>{m.write(p,n&255);m.write(p+1,n>>8);};
-function rig({foreign=false,full=false}={}) {
+function rig({foreign=false,full=false,userFiles=[]}={}) {
  const image=standardCard(),a=volume(image,'A'),b=volume(image,'B');a.write('VX.COM',bin.bytes);a.write('SOURCE.TXT',Buffer.from('ordinary original text\r\n\x1a'));const source=Buffer.from(a.read('SOURCE.TXT'));
+ for(const f of userFiles)b.write(f.name,Buffer.from(f.bytes),{user:f.user});
  if(foreign)b.write('VINDEX.VXP',Buffer.from('foreign workspace'));
  if(full)b.write('FILL.BIN',Buffer.alloc(b.freeBytes()));
  const m=boot(image),cpu=m.cpu.cpu;m.type('VX\r');m.runUntil(()=>m.pc===s.PARK,1_000_000_000);

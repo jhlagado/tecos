@@ -25,6 +25,17 @@ VEDIT:
   ld a,(VEMODE)
   cp 2
   jp nc,VEBADIN
+  ld a,(VQMODE)
+  cp 2
+  jp nc,VEBADIN
+  or a
+  jr z,.qdone
+  ld a,(VQSIZE)
+  dec a
+  cp 32
+  jp nc,VEBADIN
+
+.qdone:
   ld a,(VEHAS)
   cp 2
   jp nc,VEBADIN
@@ -115,7 +126,11 @@ VEDIT:
   ld de,VEOLDLEN
   call CMP32
   jr nz,.admit
-  call VLEAF
+  call VQSTART
+  ld a,(VERR)
+  or a
+  jp nz,VEFAIL
+  call VILEAF
   ld a,(VERR)
   or a
   jp nz,VEFAIL
@@ -126,9 +141,13 @@ VEDIT:
   ld a,(VERR)
   or a
   jp nz,VEFAIL
+  call VQSTART
+  ld a,(VERR)
+  or a
+  jp nz,VEFAIL
   ld hl,(VROOT)
   ld (VTARGET),hl
-  call VSPLIT
+  call VISPLIT
   ld a,(VERR)
   or a
   jp nz,VEFAIL
@@ -139,7 +158,7 @@ VEDIT:
   ld hl,VPOS
   ld de,VECUT
   call COPY32
-  call VSPLIT
+  call VISPLIT
   ld a,(VERR)
   or a
   jp nz,VEFAIL
@@ -148,7 +167,7 @@ VEDIT:
   ld a,(VEHAS)
   or a
   jr z,.after
-  call VLEAF
+  call VILEAF
   ld a,(VERR)
   or a
   jp nz,VEFAIL
@@ -177,8 +196,8 @@ VEDIT:
 VEJOIN:
   ld a,(VEMODE)
   or a
-  jp z,VJOIN
-  jp VCJOIN
+  jp z,VIJOIN
+  jp VICJOIN
 
 ; Conservative compound ID reserve.
 ; B=min(old height+2,32). Reference:
@@ -233,6 +252,10 @@ VEBUDGET:
   ret
 
 VECERT:
+  call VQFIN
+  ld a,(VERR)
+  or a
+  jp nz,VEFAIL
   ld hl,VSNEED
   ld de,VENEWLEN
   call COPY32
@@ -250,6 +273,10 @@ VEPUB:
   call COPY32
 
 VERETURN:
+  call VEPOSRET
+  jp VQDONE
+
+VEPOSRET:
   ld hl,VPOS
   ld de,VEPOS
   jp COPY32
@@ -262,8 +289,9 @@ VEBADIN:
   call VRANGE
 
 VEFAIL:
+  call VQABORT
   call VEZERO
-  call VERETURN
+  call VEPOSRET
   ld hl,(VNEXT)
   ld de,(VEFIRST)
   or a

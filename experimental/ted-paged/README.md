@@ -220,3 +220,9 @@ allocated history, but its coalescing mode is slower; per-node barriers remain
 an adoption blocker. [Same-writer provisional reads](vstaged.md) work on the
 pinned ROM as a capability experiment; a checked native staging path is not
 implemented. Real text backing and broader qualification remain open.
+
+[Checked bounded staging](vchunk.md) adds an optional owned range-operation mode
+with 1–32-node chunks, expected-CRC checks before provisional metadata use and
+native close/flush/readback barriers before publication. Public guards stay busy
+across checkpoints. The default per-node reference remains available at the same
+binary/RAM budget; real text backing and broader qualification remain open.

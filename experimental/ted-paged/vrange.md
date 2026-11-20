@@ -1,5 +1,9 @@
 # Atomic byte-range metadata edits and optional coalescing
 
+This records the `f2987d6` reference/capability slice. Later optional
+[checked bounded staging](vchunk.md) implements owned range chunks; the
+per-node reference and the legacy characterization remain available.
+
 `VEDIT` adds insertion, deletion and replacement at arbitrary byte offsets in
 the isolated immutable-index candidate. It composes private split/join operations,
 checks the complete result, and then publishes one active root and length. It

@@ -23,31 +23,31 @@
       "path": "src/vcore.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "0b3e42b896ede8a84f5ee31534daddf1de061276bde09c75d79835f18bedef10"
+      "sha256": "3a3e6b07a264e0d589b0e425707a680ab90f3cf607d731585401db61629721af"
     },
     {
       "path": "src/vnode.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "50e6fd55a1babd3e471f9f028aa53da9438aa706aa0d35db20bc4db6dc10c8d8"
+      "sha256": "503f8e02e6a9ba2b7e64d69c2a46f87d094e5d78ea676899c40aa8cff4b28cfe"
     },
     {
       "path": "src/vbatch.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "bf0d925188a6e144d07fb53bd7ff4a1d22b0d63a8889f5b6db11a2dec0b4aacc"
+      "sha256": "6250597abf1bc17ab6362f28419e81dcd07c64af24c1b33bc791effb134721ce"
     },
     {
       "path": "src/vpack.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "c0b5a1e7d07924df54718852cbfe68ecf52dfeea1384ff3ad78567bb28f0af4a"
+      "sha256": "377ceae14cd3bf8f99f32009bb9f99afa98b373be32bc7b26751e7c7c6e14036"
     },
     {
       "path": "src/vprobe.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "2b5fb2dc22e695e8a6a0b8a4c9ba36bf7788841f91baebb88b5980d191a35b83"
+      "sha256": "3f9f63c0380070bbca8b24464cb69d4aecc767303048054f4a14439cafd48696"
     },
     {
       "path": "src/vsplice.asm",
@@ -59,7 +59,7 @@
       "path": "src/vavl.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "48c5e968af10737fd217b66645d1490a2d086ff7d60571b50c52d6ff8c889970"
+      "sha256": "ce8172f0317a3f52918d127523425d3f84744c5f0bb072593ca56c45821e0fe6"
     },
     {
       "path": "src/vstruct.asm",
@@ -71,19 +71,25 @@
       "path": "src/vsplit.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "eb17ade8a43369908dd2bef9648935844efa0b8d452f3c10b83040c55b75ba90"
+      "sha256": "557c141033abe8b7ea8a7d8132549829a2eebab805a44e591c2aa23c694cb0f8"
     },
     {
       "path": "src/vrange.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "e1d010ffb95b5eb32e8923039c2a62a95bbd4112ebaf646b1db3fdc1e1a730c4"
+      "sha256": "f6ecd531b58e5bff735a63a644f49f4d191b067f1146861d3f29a17e2a9ed72c"
     },
     {
       "path": "src/vcoal.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "e9ba1088bc3bf9374c7e81c4df55f8bda98727c133a1c9c1964df021b0e7d1aa"
+      "sha256": "3e92947d68714a3a581e3769bd7df3950e49202b87e6aa17899d4a50f29e39b2"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "5473d7e0ace6093bc5dc94a0f6d65afed20ba6e33b1dd0bb17bc93daac5def4c"
     }
   ],
   "protectedRows": [
@@ -208,406 +214,406 @@
     },
     {
       "path": "src/vcore.asm",
-      "line": 376,
+      "line": 408,
       "text": "VERR:     DB    0",
       "sha256": "0f07f38f77ed8fbd0d97c045710d95205cc7627e978d478a66460b4694911a45",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 377,
+      "line": 409,
       "text": "VREADY:   DB    0",
       "sha256": "4c6607ea6133615d4635308fbe08bd5c1ab84a819e605e58a5eacf29bd7c35ac",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 378,
+      "line": 410,
       "text": "VDISK:    DB    2",
       "sha256": "2fe1a2ac578b086b723b2502859954f557fa9099f7e73615e03bae9bb11795d5",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 379,
+      "line": 411,
       "text": "VWORK:    DB    0",
       "sha256": "bb9a5eaae4d23bd5ea6da5e1db421ad7cc1f65f0bef33c66ffb1460127d1e951",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 380,
+      "line": 412,
       "text": "VUSER:    DB    0",
       "sha256": "a1a407573425c4b2249514911a087820f89aed76455194a241e4b6b6392cb8bd",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 381,
+      "line": 413,
       "text": "VWANT:    DB    0",
       "sha256": "d0c53e464b204e29d3a3a0b2e4faaf7d811de6ce60118083b4fef3f68f60939a",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 382,
+      "line": 414,
       "text": "VIORES:   DB    0",
       "sha256": "a61223642c60827cf1f549e3f19a72978bc23837f3370793a33cac4444a317aa",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 383,
+      "line": 415,
       "text": "VNEXT:    DW    1",
       "sha256": "74fc5a4b5af4fadc33805bb4e08ce026e9c42a38a3fbfdb8ad20a44c6a008088",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 384,
+      "line": 416,
       "text": "VROOT:    DW    0",
       "sha256": "9f3afce9597fb549dd5483a0f99e889220275d5b2dad66f91867d2c3441ab2e5",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 385,
+      "line": 417,
       "text": "VRESULT:  DW    0",
       "sha256": "36b9ada4fda683260a5d85fdc32f2b1927569dd009691153a1ec8014e570e478",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 386,
+      "line": 418,
       "text": "VNODE:    DW    0",
       "sha256": "e6f10863ba2c04885860b37b8e204db67d4875679fe099cb779df972ce03d053",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 387,
+      "line": 419,
       "text": "VRESERV:  DW    0",
       "sha256": "95ef1d85ee079337eaab533a4eb7f00f7628550435ad1630e526ac3d3dad108f",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 388,
+      "line": 420,
       "text": "VDOC:     DS    4",
       "sha256": "d3ad06d47be4d36f3576228529f8833a308da29e836ef9786938e922621dcbb1",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 389,
+      "line": 421,
       "text": "VCALC:    DS    4",
       "sha256": "481d7a54255d3da987ff159a87f9123d4ae11a3dfed5dc08cf458926351f3fb4",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 390,
+      "line": 422,
       "text": "VVALID:   DS    4",
       "sha256": "6a47641bf16ac90a2cb7729685388844ce13d6c1c3c4dd4a83eb9bee6c72275a",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 391,
+      "line": 423,
       "text": "VFCB:     DB    2,\"VINDEX  VXP\"",
       "sha256": "055b4331e154f59e847dee53ec3a471c7a66a6510f3ee042929af92b111d4fe2",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vcore.asm",
-      "line": 392,
+      "line": 424,
       "text": "  DS 24",
       "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 481,
+      "line": 485,
       "text": "VALLOWE:  DB    0",
       "sha256": "9a74c81ead959839267b5c976d35fbbe2ffbba9c03a04d1478593a59d1488d89",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 482,
+      "line": 486,
       "text": "VSPEC:    DS    9",
       "sha256": "e8306445969e4ab1a4b9695886918eda053ef71e41cb4bfbb48f9a7c1880cfc3",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 483,
+      "line": 487,
       "text": "VPOS:     DS    4",
       "sha256": "3ac337c830449eebb1f3305b88a037e56a44044fc941e6b9132f77516039c92f",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 484,
+      "line": 488,
       "text": "VSPAN:    DS    9",
       "sha256": "156dfb3a5ff02e08f782d6fed978546bd47cc08e5e5d2ee68135b556a1233f92",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 485,
+      "line": 489,
       "text": "VLEFT:    DW    0",
       "sha256": "83005ada5a9a9523f6843632226e5f9d3034ae91673f75853634ebd5af92177f",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 486,
+      "line": 490,
       "text": "VRIGHT:   DW    0",
       "sha256": "b5479a9a314f648f96276bb29f7e660e43e658059b18a904306255ac9e16b4e2",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 487,
+      "line": 491,
       "text": "VTARGET:  DW    0",
       "sha256": "41af78c788a59a4bb59a893faa156db9dc840a10d79d341adc4707194f3e2f3e",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 488,
+      "line": 492,
       "text": "VHL:      DB    0",
       "sha256": "dbf83a5463f2ae54cac3796f4b67b8feb041ad97d2060f1f6c27d6795375c7aa",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 489,
+      "line": 493,
       "text": "VHEIGHT:  DB    0",
       "sha256": "ad08fdb766e653354534e0364fb522db665aff20ebb77792b923ba30c462e893",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 490,
+      "line": 494,
       "text": "VDEPTH:   DB    0",
       "sha256": "d2235a9e0cc8274109bf95bb018f9d5fc2eb8a5047285dd0804b5461b7006138",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 491,
+      "line": 495,
       "text": "VEXPECT:  DB    0",
       "sha256": "8ab3e370901e510fd320f60d862c2dd0d39b08a5d474ac22770646eae6102465",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 492,
+      "line": 496,
       "text": "VPHEIGHT: DB    0",
       "sha256": "4cc8e03a6f4e55a3e4cc6a16c0999364557e4d1847277730cac41525f324d8f9",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 493,
+      "line": 497,
       "text": "VSIDE:    DB    0",
       "sha256": "9736863b1cda8f94fcc164f7e099978afe1a0474a35bcfcd3a38d9a3b8154eb6",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 494,
+      "line": 498,
       "text": "VPTR:     DW    0",
       "sha256": "e6e093b4be121be3551f44b9d34844b1beed1a725892488942d3727781ac53f7",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 495,
+      "line": 499,
       "text": "VLLEN:    DS    4",
       "sha256": "989270da3af41d57b831e9eda1be67d75b29023b57fda94a2330a21c6aeb7e4a",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 496,
+      "line": 500,
       "text": "VTEMP:    DS    4",
       "sha256": "d71c44410f6e91fbda951f3a7f6ea3c5d58151bc8c39291aec2860a24bb238d9",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 497,
+      "line": 501,
       "text": "VREM:     DS    4",
       "sha256": "5b66df6cdcc8967238ef2dcb2ca783aaacf211eea626712518027f3c1c910b3e",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 498,
+      "line": 502,
       "text": "VEXLEN:   DS    4",
       "sha256": "3b104fb2058073b5813728f36876afd7f1b00ca149d83329097cb855038fc6dc",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 499,
+      "line": 503,
       "text": "VTOTAL:   DS    4",
       "sha256": "84c5ed6b33cadce68c83cd8b18d7111114e5c5c0a120c161c7098631fcf0533b",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 500,
+      "line": 504,
       "text": "VOLDLEN:  DS    4",
       "sha256": "96da4162dd8c51fbb459e207467c7085cdd05884d0af460317e0e471ff548ef5",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 501,
+      "line": 505,
       "text": "VNEWLEN:  DS    4",
       "sha256": "1d1216e5c111b91775ca95a6d21199ff9d0afc649b425f318c2d9cb6d67b74de",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 502,
+      "line": 506,
       "text": "VPARLEN:  DS    4",
       "sha256": "b7bc42ef7395ebf9cad3026b85585339fd082f6e2a5fc30d991e2ae6e592d3a6",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vnode.asm",
-      "line": 503,
+      "line": 507,
       "text": "VPUBLISH: DS    4",
       "sha256": "bfc0c896792fb3002525f3f81fa9a5aab1f13f6923333b7219bd5c30393f5a5a",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vbatch.asm",
-      "line": 149,
+      "line": 164,
       "text": "VBMODE:   DB    0",
       "sha256": "129c0d2acbb1fe1d0948698c5576a5a1165078e8d11e5749442962a596b715eb",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vbatch.asm",
-      "line": 150,
+      "line": 165,
       "text": "VBACT:    DB    0",
       "sha256": "448a4cbae1ea54479f01c5e869cc495d66f6ff892978669767f5b28bd1a3834c",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vbatch.asm",
-      "line": 151,
+      "line": 166,
       "text": "VBPHASE:  DB    0",
       "sha256": "2df968fe2feedb690c9998c59e539608dcb486c78d4132edb1217b7348d5e641",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vbatch.asm",
-      "line": 152,
+      "line": 167,
       "text": "VBFIRST:  DW    0",
       "sha256": "982b20bb214a97bb975dd217e325e3e3286a704a3ec881352c73722c357d0d05",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vbatch.asm",
-      "line": 153,
+      "line": 168,
       "text": "VBVERIFY: DW    0",
       "sha256": "1811f991ed2b1379d3945adbd82cb81fb09357b2087652e92d2d62e2dec0649f",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vbatch.asm",
-      "line": 154,
+      "line": 169,
       "text": "VBWCRC:   DS    4",
       "sha256": "498957d7b43087b473143ef6c4b57247d386d7fec773ad03d4cb48a0d902ed30",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vbatch.asm",
-      "line": 155,
+      "line": 170,
       "text": "VBRCRC:   DS    4",
       "sha256": "5b05f942498b035248f2664f744be86f82c51aaf08c7250dba2555c1b5de5272",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vbatch.asm",
-      "line": 156,
+      "line": 171,
       "text": "VWFCB:    DB    2,\"VINDEX  VXP\"",
       "sha256": "b9e3d6ac0c9861e8c8957c7112545732b11851b73d6cdfea6ae02dcbcd265322",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vbatch.asm",
-      "line": 157,
+      "line": 172,
       "text": "  DS 24",
       "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vpack.asm",
-      "line": 186,
+      "line": 188,
       "text": "VPCOUNT:  DB    0",
       "sha256": "e8612af09dabeb3116494d23897223a16a11eeca336f133ea884625300635c75",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vpack.asm",
-      "line": 187,
+      "line": 189,
       "text": "VPFMT:    DB    0",
       "sha256": "4b3104ff7f158c9577c80e4a1aead09b936aa6d8a0e168e484a146e2b0a04f51",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vpack.asm",
-      "line": 188,
+      "line": 190,
       "text": "VPLOOP:   DB    0",
       "sha256": "5c37d48e00e27504a9aebd49e883982ca8eed02e0cd98371d5f81d7c54ee6f19",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vpack.asm",
-      "line": 189,
+      "line": 191,
       "text": "VPPTR:    DW    0",
       "sha256": "d88370376236dd6ecb341f2365f99f79e083fac8a8dd2ea7183f9a22bd72a0c1",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vpack.asm",
-      "line": 190,
+      "line": 192,
       "text": "VPITEM:   DW    0",
       "sha256": "ddfe85b7452365b4dab01cd01bce8c0940f4c8025e9719c0bdd5194ba89699ee",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vpack.asm",
-      "line": 191,
+      "line": 193,
       "text": "VPSUM:    DS    4",
       "sha256": "54735ea624325c8552c599dbae3b8fa4902663a36bdb4d58bdfb7049696d1ea9",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vpack.asm",
-      "line": 192,
+      "line": 194,
       "text": "VPTEMP:   DS    4",
       "sha256": "11952037f44765853bfb54553885943319e939838bca19db02de1cd1df052ca8",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vpack.asm",
-      "line": 193,
+      "line": 195,
       "text": "VPREF:    DS    9",
       "sha256": "9949251828a92ff1fe81c990963d934200b15914c6e9fabcbd9a77faf5cf8431",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vprobe.asm",
-      "line": 19,
+      "line": 20,
       "text": "  DS (STACK-512-$)>>15",
       "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
       "reason": "Localized-index candidate data/layout"
@@ -621,63 +627,63 @@
     },
     {
       "path": "src/vavl.asm",
-      "line": 328,
+      "line": 330,
       "text": "VJDEP:    DB    0",
       "sha256": "cde617a43fb2851434c5ac55f871f89d732ed292c17adb9a6d0699aac773e8ec",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vavl.asm",
-      "line": 329,
+      "line": 331,
       "text": "VJFIRST:  DW    0",
       "sha256": "bd7411135efc279e2a0d4a1ee02ed419dc2be5aa3a0eb12f181a5a3a1575942d",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vavl.asm",
-      "line": 330,
+      "line": 332,
       "text": "VJH0:     DB    0",
       "sha256": "b93d539b98f4cf26ee49e88d190d2484369f9bf32b9495433db54a62bdb6be10",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vavl.asm",
-      "line": 331,
+      "line": 333,
       "text": "VJH1:     DB    0",
       "sha256": "df11c8164b75d70170617d1f4fb823ab2d8ee192914e8effef9bcee0c600d01a",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vavl.asm",
-      "line": 332,
+      "line": 334,
       "text": "VJLEN:    DS    8",
       "sha256": "48d8945e7c550433d57cbdc4847556d9dffefccc93815a4a72dce13bcc271231",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vavl.asm",
-      "line": 333,
+      "line": 335,
       "text": "VJA:      DW    0",
       "sha256": "9adc39631711675c0a4e8946f42b223464c4c547d550f7d699fb62cd00ecf2ea",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vavl.asm",
-      "line": 334,
+      "line": 336,
       "text": "VJB:      DW    0",
       "sha256": "75f959d538e948019c4f612aa4e5d50422467e262b97728ed3bc8831340d758d",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vavl.asm",
-      "line": 335,
+      "line": 337,
       "text": "VJC:      DW    0",
       "sha256": "0e1ca5b94b78ff94cbabbc7f316e4e826217b129169dac1cf570061b05753285",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vavl.asm",
-      "line": 336,
+      "line": 338,
       "text": "VJD:      DW    0",
       "sha256": "9a18706d38c161a9d713ab702f2e794caf36849a0913ad1915336d8bbfd81a16",
       "reason": "Localized-index candidate data/layout"
@@ -810,84 +816,84 @@
     },
     {
       "path": "src/vrange.asm",
-      "line": 279,
+      "line": 307,
       "text": "VECUT:    DS    4",
       "sha256": "7e2e6acfe945113092bb584ad80e23ef3d903ab3945274a4850ea117b4c4886b",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 280,
+      "line": 308,
       "text": "VEHAS:    DB    0",
       "sha256": "70c3e04e185054b483c072db9cf4f2f61d681f8f0d52ffc0fa9eaed0399725ef",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 281,
+      "line": 309,
       "text": "VEMODE:   DB    0",
       "sha256": "41edd62536414d0abb199f35488dfe1bd523ccb93d54a3f45071188507689d69",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 282,
+      "line": 310,
       "text": "VEFIRST:  DW    0",
       "sha256": "219b6898daed10166e5034e3d259842c163414b47385ee2a394a4a72b753dd77",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 283,
+      "line": 311,
       "text": "VEBEFORE: DW    0",
       "sha256": "da7e3d08a73046a4e9a57a89d462bf3111b6f6a128db9981efd245d15a0e7ca2",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 284,
+      "line": 312,
       "text": "VEAFTER:  DW    0",
       "sha256": "418c2e0117d18c43a4c852c9ef053528fb880ed41fe1f33bf090c07f3bb5d063",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 285,
+      "line": 313,
       "text": "VEPOS:    DS    4",
       "sha256": "6a8b53a8944de707a1a194f34e0416c02bcbe0cf73457e877b0309f62ea7803c",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 286,
+      "line": 314,
       "text": "VEOLDLEN: DS    4",
       "sha256": "1fde6eb6b1e50dd63e9bf5be1db2abc5eb584a64e4cbd9d81d19b218f653d4b2",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 287,
+      "line": 315,
       "text": "VENEWLEN: DS    4",
       "sha256": "c0ef8d9626bee8126b9114657c914044d1c7c3bda012aed7ff5310b0de888a83",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 288,
+      "line": 316,
       "text": "VEINLEN:  DS    4",
       "sha256": "336890640bc197cc63d143dc90177d300236b97427346261c80871c2d6971df0",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 289,
+      "line": 317,
       "text": "VEHEIGHT: DB    0",
       "sha256": "b0d4c498dbf3eb40f41a027b8349f19716819ab8deedee616f697155a5fb9844",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/vrange.asm",
-      "line": 290,
+      "line": 318,
       "text": "VEBH:     DB    0",
       "sha256": "2510648432d963dc95d0846b4e1451c3bbbda3865b6dadedd539761b3f571fb0",
       "reason": "Localized-index candidate data/layout"
@@ -1051,6 +1057,83 @@
       "line": 408,
       "text": "VCRREF:   DS    9",
       "sha256": "37d5aa19630bb81dda1cb74e00856960c502b3c6177a21dc4153f7dbd07e5fa0",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 254,
+      "text": "VQMODE:   DB    0",
+      "sha256": "9a61defbd5407b4951400c159698fd77b807218fb086144e32a61061ff6e1611",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 255,
+      "text": "VQSIZE:   DB    8",
+      "sha256": "b38837ee0aff804a5e00e2889504f0ce7482eedcbcfdc17fb257309f58fffa1a",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 256,
+      "text": "VQCAP:    DB    8",
+      "sha256": "dcc2278e766fb0b877a9ba687fa9778e8627fda462a624e34b63100daa888b3d",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 257,
+      "text": "VQFIRST:  DW    0",
+      "sha256": "892c9d59bea75493eeee28df24567c9534e4347a5a0575feca6c7e690ebac2b0",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 258,
+      "text": "VQOWNER:  DB    0",
+      "sha256": "a2466088fc9999405fd5bc210fda963cc5bb6d7d3cf653f5a90963ec1f923805",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 259,
+      "text": "VQCOUNT:  DB    0",
+      "sha256": "33ef071203c28c4e5604ccf393d37ca8cae8bcbfd7e2bd5332a03d54a10fafcd",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 260,
+      "text": "VQINDEX:  DW    0",
+      "sha256": "2d8c010042c427e731775a27b96363f43c81026795ee15b86a8d172e0f5edb8c",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 261,
+      "text": "VQCURUSR: DB    0",
+      "sha256": "dffafa65f551dd930a050dfa7bdf768e11a62bf058512b6352e5f744a2b1598b",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 262,
+      "text": "VQLO:     DB    $A5",
+      "sha256": "77afd90af20de1f13181de8bd44c6317b20e1c556119a85f7b49709eb13d1486",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 263,
+      "text": "VQCRC:    DS    128",
+      "sha256": "a702a2df5f2636470266665f6747f7f0bf63195b3db2da07f21df9013fb0a539",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/vchunk.asm",
+      "line": 264,
+      "text": "VQHI:     DB    $5A",
+      "sha256": "f1d2a9346a6c9726e386bc218b42922cb39d9fbffdc7097d7dc9a90cc6a4c55f",
       "reason": "Localized-index candidate data/layout"
     }
   ],

@@ -1,5 +1,9 @@
 # Same-writer provisional reads: pinned-ROM characterization
 
+This records the `f2987d6` reference/capability slice. Later optional
+[checked bounded staging](vchunk.md) implements owned range chunks; the
+per-node reference and the legacy characterization remain available.
+
 `test/native-vstaged.mjs` passes **32 capability checks** without changing the
 candidate runtime. It uses trusted private diagnostic entries to stage nodes
 under the existing batch writer and reads them through BDOS random-read using

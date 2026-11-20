@@ -10,6 +10,8 @@ VJOIN:
   ld a,(VERR)
   or a
   ret nz
+
+VIJOIN:
   call VJINFO
   ld a,(VERR)
   or a
@@ -147,7 +149,7 @@ VJSTEP:
   sub b
   jr c,.right
   cp 2
-  jp c,VBRANCH
+  jp c,VIBRANCH
   ld hl,(VLEFT)
   ld (VNODE),hl
   call VGET
@@ -171,7 +173,7 @@ VJSTEP:
 .right:
   neg
   cp 2
-  jp c,VBRANCH
+  jp c,VIBRANCH
   ld hl,(VRIGHT)
   ld (VNODE),hl
   call VGET
@@ -206,7 +208,7 @@ VJBAL:
   sub b
   jr c,.right
   cp 2
-  jp c,VBRANCH
+  jp c,VIBRANCH
   jp nz,VBAD
   ld hl,(VRIGHT)
   ld (VJD),hl
@@ -235,7 +237,7 @@ VJBAL:
   ld (VLEFT),hl
   ld hl,(VJD)
   ld (VRIGHT),hl
-  call VBRANCH
+  call VIBRANCH
   ld a,(VERR)
   or a
   ret nz
@@ -243,12 +245,12 @@ VJBAL:
   ld (VLEFT),hl
   ld hl,(VRESULT)
   ld (VRIGHT),hl
-  jp VBRANCH
+  jp VIBRANCH
 
 .right:
   neg
   cp 2
-  jp c,VBRANCH
+  jp c,VIBRANCH
   jp nz,VBAD
   ld hl,(VLEFT)
   ld (VJA),hl
@@ -277,7 +279,7 @@ VJBAL:
   ld (VLEFT),hl
   ld hl,(VJB)
   ld (VRIGHT),hl
-  call VBRANCH
+  call VIBRANCH
   ld a,(VERR)
   or a
   ret nz
@@ -285,7 +287,7 @@ VJBAL:
   ld (VLEFT),hl
   ld hl,(VJD)
   ld (VRIGHT),hl
-  jp VBRANCH
+  jp VIBRANCH
 
 ; Both double rotations have order:
 ; A, B.left, B.right, D.
@@ -305,7 +307,7 @@ VJDOUBLE:
   ld (VLEFT),hl
   ld hl,(VJB)
   ld (VRIGHT),hl
-  call VBRANCH
+  call VIBRANCH
   ld a,(VERR)
   or a
   ret nz
@@ -315,7 +317,7 @@ VJDOUBLE:
   ld (VLEFT),hl
   ld hl,(VJD)
   ld (VRIGHT),hl
-  call VBRANCH
+  call VIBRANCH
   ld a,(VERR)
   or a
   ret nz
@@ -323,7 +325,7 @@ VJDOUBLE:
   ld (VRIGHT),hl
   ld hl,(VJA)
   ld (VLEFT),hl
-  jp VBRANCH
+  jp VIBRANCH
 
 VJDEP:    DB    0
 VJFIRST:  DW    0

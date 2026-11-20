@@ -8,12 +8,12 @@ VCJOIN:
   call VGUARD
   ld a,(VERR)
   or a
-  jr z,.allowed
+  jr z,VICJOIN
   cp 4
   ret z
   jp VEZERO
 
-.allowed:
+VICJOIN:
   call VEZERO
   ld hl,(VNEXT)
   ld (VCFIRST),hl
@@ -107,7 +107,7 @@ VCJOIN:
   cp 13
   jp nc,VCFALL
   ld (VPCOUNT),a
-  call VPLEAF
+  call VIPLEAF
   ld a,(VERR)
   or a
   jp nz,VCFAIL
@@ -282,7 +282,7 @@ VCEDGE:
   call COPY32
   ld hl,(VCLEFT)
   ld (VTARGET),hl
-  call VSPLIT
+  call VISPLIT
   ld a,(VERR)
   or a
   jp nz,VCFAIL
@@ -293,7 +293,7 @@ VCEDGE:
   call COPY32
   ld hl,(VCRIGHT)
   ld (VTARGET),hl
-  call VSPLIT
+  call VISPLIT
   ld a,(VERR)
   or a
   jp nz,VCFAIL
@@ -305,7 +305,7 @@ VCEDGE:
   ldir
   ld a,1
   ld (VPCOUNT),a
-  call VPLEAF
+  call VIPLEAF
   ld a,(VERR)
   or a
   jp nz,VCFAIL
@@ -313,7 +313,7 @@ VCEDGE:
   ld (VLEFT),hl
   ld hl,(VRESULT)
   ld (VRIGHT),hl
-  call VJOIN
+  call VIJOIN
   ld a,(VERR)
   or a
   jp nz,VCFAIL
@@ -321,7 +321,7 @@ VCEDGE:
   ld (VLEFT),hl
   ld hl,(VCSUF)
   ld (VRIGHT),hl
-  call VJOIN
+  call VIJOIN
   ld a,(VERR)
   or a
   jp nz,VCFAIL
@@ -332,7 +332,7 @@ VCFALL:
   ld (VLEFT),hl
   ld hl,(VCRIGHT)
   ld (VRIGHT),hl
-  call VJOIN
+  call VIJOIN
   ld a,(VERR)
   or a
   jp nz,VCFAIL

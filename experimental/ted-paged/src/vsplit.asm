@@ -9,12 +9,12 @@ VSPLIT:
   call VGUARD
   ld a,(VERR)
   or a
-  jr z,.allowed
+  jr z,VISPLIT
   cp 4
   ret z
   jp VSCLEAR
 
-.allowed:
+VISPLIT:
   call VSCLEAR
 
 VSBEGIN:
@@ -163,7 +163,7 @@ VSBEGIN:
   ld hl,VXSAVE
   ld de,VCHECK
   ldir
-  call VPLEAF
+  call VIPLEAF
   ld a,(VERR)
   or a
   jp nz,VSFAIL
@@ -177,7 +177,7 @@ VSBEGIN:
   ld hl,(VSRPOS)
   ld de,VCHECK
   ldir
-  call VPLEAF
+  call VIPLEAF
   ld a,(VERR)
   or a
   jp nz,VSFAIL
@@ -228,7 +228,7 @@ VSASCEND:
   ld (VLEFT),hl
   ld hl,(VBUF+10)
   ld (VRIGHT),hl
-  call VJOIN
+  call VIJOIN
   ld a,(VERR)
   or a
   jp nz,VSFAIL
@@ -241,7 +241,7 @@ VSASCEND:
   ld (VLEFT),hl
   ld hl,(VSLWORK)
   ld (VRIGHT),hl
-  call VJOIN
+  call VIJOIN
   ld a,(VERR)
   or a
   jp nz,VSFAIL

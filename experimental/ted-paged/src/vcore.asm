@@ -63,6 +63,9 @@ VGUARD:
   ld (VWANT),a
   xor a
   ld (VERR),a
+  ld a,(VQOWNER)
+  or a
+  jp nz,VBUSY
   ld a,(VBPHASE)
   or a
   jp nz,VBUSY
@@ -131,6 +134,28 @@ VGET:
   or a
   sbc hl,de
   jp nc,VBAD
+  ld a,(VQOWNER)
+  or a
+  jr z,.normal
+  call VQCTX
+  ld a,(VERR)
+  or a
+  ret nz
+  ld a,(VBACT)
+  or a
+  jr z,.normal
+  ld hl,(VNODE)
+  ld de,(VBFIRST)
+  or a
+  sbc hl,de
+  jr c,.normal
+  call VQREAD
+  ld a,(VERR)
+  or a
+  ret nz
+  jp VGCHECK
+
+.normal:
   call VOPENF
   ld a,(VERR)
   or a
@@ -148,6 +173,8 @@ VGET:
   ld a,(VIORES)
   or a
   jp nz,VIO
+
+VGCHECK:
   call VCRC
   ld hl,VCALC
   ld de,VBUF+124
@@ -237,6 +264,11 @@ VPUT:
   and l
   cp $FF
   jp z,VRANGE
+  call VQROOM
+  ld a,(VERR)
+  or a
+  ret nz
+  ld hl,(VNEXT)
   ld (VNODE),hl
   ld (VRESERV),hl
   inc hl

@@ -11,6 +11,8 @@ VPLEAF:
   ld a,(VERR)
   or a
   ret nz
+
+VIPLEAF:
   ld a,(VPCOUNT)
   cp 1
   jp c,VRANGE

@@ -8,6 +8,8 @@ VBSTART:
   ld a,(VBMODE)
   or a
   ret z
+
+VBOPEN:
   ld hl,(VNEXT)
   ld (VBFIRST),hl
   ld hl,VBWCRC
@@ -37,6 +39,10 @@ VBSTART:
 ; CRC codewords with fixed residue.
 
 VBWRITE:
+  call VQNOTE
+  ld a,(VERR)
+  or a
+  jp nz,VBABORT
   ld hl,(VBWCRC)
   ld de,(VBWCRC+2)
   call VBUPDATE
@@ -57,6 +63,10 @@ VBWRITE:
   jp nz,VBABORT
   ld hl,(VRESERV)
   ld (VRESULT),hl
+  call VQSEAL
+  ld a,(VERR)
+  or a
+  jp nz,VBABORT
   ret
 
 VBUPDATE:
@@ -133,6 +143,11 @@ VBDRAIN:
 ; Never return a provisional result.
 
 VBABORT:
+  ld a,(VQOWNER)
+  or a
+  jp nz,VQABORT
+
+VBSTOP:
   ld a,(VBACT)
   or a
   jr z,.closed
