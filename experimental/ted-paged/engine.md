@@ -22,7 +22,13 @@ Do not assume arbitrary truncation or atomic sector writes/rename.
 All entry points return at the caller's stack address. The harness calls them
 from PARK, with the prototype's stack at 3F00h. Registers are caller-clobbered.
 Errors are in `EDERR`: 0 success, 1 range, 2 I/O, 3 descriptor capacity,
-4 active/existing workspace, 5 no active editing session.
+4 active/existing workspace, 5 no active editing session, 6 inserted SUB.
+
+The [W01 text/operation contract](https://github.com/jhlagado/origo/blob/ted-paged-complete/studies/p2-thorium/stages/ted-paged/text-contract.md)
+defines preserved byte/newline/EOF behavior and the requirements for future Save.
+Direct insertion rejects SUB before I/O; it cannot truncate the logical document
+accidentally by inserting an EOF marker. W01 native evidence adds seven cases
+to the original 20, including mixed newlines, a long line and opaque bytes.
 
 | Entry | Inputs | Result |
 | --- | --- | --- |
@@ -57,7 +63,8 @@ original-cache slots, a 1024-byte input buffer, 128-byte output and 128-byte
 working-record cache, plus code/state and a 256-byte stack reservation. The COM
 already contains both maps: do not add descriptor bytes again when counting
 the COM's footprint. Code/state plus external buffers and stack total 7242
-bytes for the retained 3658-byte COM. The sparse diagnostic address layout
+bytes for the retained PG2 baseline 3658-byte COM (the W01 guard adds 24 bytes).
+The sparse diagnostic address layout
 reaches 5500h; this is not the final editor layout or screen/UI budget.
 
 Remaining before adoption: fragment scaling/reclamation, buffered local edits
