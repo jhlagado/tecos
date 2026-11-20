@@ -16,8 +16,8 @@ explicitly rejects offsets >=16 MiB. Cache-page IDs are 16-bit. No whole-file
 RAM copy is retained. The native program uses real TEC-OS BDOS open/sequential
 read/random read; the host only prepares cards and calls exported probe entries.
 
-PG2 now adds the native span-edit prototype described below. Safe Save, working
-store reclamation and interactive integration remain later slices. Do not
+PG2 now adds the native span-edit prototype described below. A live fixed-size [journaled Save probe](journal.md) now exists; cold recovery,
+working-store reclamation and interactive integration remain later slices. Do not
 promote the read cache or this editing probe as a complete editor.
 
 Owner clarification, 20 November: read/write efficiency is a continuing design
@@ -28,7 +28,7 @@ Use 64/128/256 KiB workloads and equal total RAM when comparing caches or
 transfer buffers. Retain I/O counts, write amplification, temporary storage,
 failure behavior and alternatives such as span-based or versioned working
 storage. A full sequential export is the safety baseline, not a fixed final
-architecture. No save timings or accepted latency target exist yet.
+architecture. Save timings below are provisional; no accepted latency target exists yet.
 The detailed [benchmark/design plan](https://github.com/jhlagado/origo/blob/ted-paged-io-design/studies/p2-thorium/stages/ted-paged/io-plan.md)
 tracks comparisons and their practical consequences. Existing TED is unchanged.
 
@@ -101,7 +101,7 @@ results are retained in `evidence/pg2-byte-read.json` and `evidence/pg2.json`.
 This is a native-cycle comparison, not host wall time or a physical board test.
 
 This is still a probe called at exported native entry points, not a user
-command. It has no Save, undo or restart recovery; the active index identity
+command. PG2 alone has no Save, undo or restart recovery; the active index identity
 and accepted counts still live in RAM. Close retains scratch for inspection,
 not a recoverable session. Original input ends at the first SUB; direct
 insertion rejects SUB and preserves all other bytes. W03's private editable
@@ -139,8 +139,8 @@ text; neither the index nor working data is a new public document format.
 W05 now includes the [read-only record planner](saveplan.md) and design-time
 [cost/reservation comparison](cost.md), checked against native allocations on
 both A and B. W06 starts with a [fresh physical-source identity primitive](identity.md).
-These are references/building blocks; source Save and restart recovery remain
-unimplemented. W06 also has a tested [original-record
+These are references/building blocks; the combined [journaled Save probe](journal.md)
+adds live fixed-size transactions. Cold restart recovery remains unimplemented. W06 also has a tested [original-record
 view](original.md) that protects individual records before controlled source
 overwrites, with a fixed-RAM lookup cache. It is not a source Save entry.
 Full roadmap execution status is
