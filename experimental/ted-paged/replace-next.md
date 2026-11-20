@@ -44,6 +44,14 @@ not bind old/new contents or authorize recovery. Use this as a checked snapshot
 primitive while adding exact slot/file identities, redundant prepared copies and
 a native partition inspector; do not promote DCS1 into transaction authority.
 
+[Native proposed identity binding](ribind.md) now constructs old/new physical
+identities in RAM, checks selected dense extent coverage and global allocation/
+ALV agreement, and requires a complete current-catalog fingerprint match to the
+sealed snapshot. Both files are freshly reread before success. It does not yet
+compare editor expectations or serialize authority; costly full scans reject
+practical adoption. The prepared format and cold inspector must add those
+remaining bindings and qualify redundant/terminal ordering before any moves.
+
 1. **Specify and natively capture immutable intent.** Use a distinct versioned
    format binding owner/session/sequence, drive/user/canonical names, old and new
    logical/physical lengths and complete content fingerprints, geometry and

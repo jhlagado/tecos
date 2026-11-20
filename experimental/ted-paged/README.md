@@ -318,3 +318,9 @@ checked header and verifies it on a fresh boot independently of unrelated
 current directory changes. The cold path performs no mutating service calls.
 Source/output identities, redundant intent and native partition recovery remain
 open; a catalog seal does not authorize source publication.
+
+[Proposed old/new identity binding](ribind.md) now checks a sealed/current
+catalog fingerprint, global allocation/ALV agreement, dense selected families
+and fresh physical identities/rereads without card changes. The result is RAM
+only. Full scans cost 41–153 emulated seconds in the representative samples,
+rejecting practical adoption; persistent intent and native recovery stay open.
