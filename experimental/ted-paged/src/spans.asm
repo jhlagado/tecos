@@ -8,6 +8,7 @@
 ; 64 descriptors, 1024 bytes per insert.
 ; EDERR: 0 OK, 1 range, 2 I/O, 3 map
 ; full, 4 workspace exists, 5 not open.
+; 6 rejects inserted SUB text EOF.
 
 MAXSPAN   EQU   64
 SPANLEN   EQU   9
@@ -98,6 +99,20 @@ EDINSERT:
   ld a,h
   or l
   ret z
+  ld b,h
+  ld c,l
+  ld hl,PUTBUF
+
+.text:
+  ld a,(hl)
+  cp $1A
+  jp z,EDTEXT
+  inc hl
+  dec bc
+  ld a,b
+  or c
+  jr nz,.text
+  ld hl,(PUTLEN)
   ld (ADDLEN),hl
   xor a
   ld (ADDLEN+2),a
@@ -843,6 +858,10 @@ EDBUSY:
 
 EDCLOSED:
   ld a,5
+  jr EDFAIL
+
+EDTEXT:
+  ld a,6
 
 EDFAIL:
   ld (EDERR),a

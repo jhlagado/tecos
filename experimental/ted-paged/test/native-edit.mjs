@@ -23,8 +23,11 @@ const cases = [];
 const readComparisons = [];
 const openMeasurements = [];
 
-function rig(length = 65536, existing = false, fullDisk = false) {
-  const source = Buffer.from(Array.from({ length }, (_, i) => i % 2048 === 2047 ? 13 : i % 2048 === 0 && i ? 10 : 65 + i % 26));
+function rig(length = 65536, existing = false, fullDisk = false, suppliedSource = null) {
+  const source = suppliedSource === null
+    ? Buffer.from(Array.from({ length }, (_, i) => i % 2048 === 2047 ? 13 : i % 2048 === 0 && i ? 10 : 65 + i % 26))
+    : Buffer.from(suppliedSource);
+  length = source.length;
   const image = standardCard(), a = volume(image, 'A');
   a.write('PGEDIT.COM', bin.bytes);
   a.write('SOURCE.TXT', Buffer.concat([source, Buffer.from([26])]));
@@ -223,6 +226,25 @@ assert.equal(append.m.read(names.NODES), 1, 'contiguous log appends merge withou
 assert.equal(get32(append.m, names.TAIL), 66560, 'append offsets cross 64 KiB without wrap');
 append.check(append.model);
 cases.push({ case: '65 maximum-size appends cross 64 KiB in the edit store, coalesce and compare every byte' });
+
+for (const [name, text] of [
+  ['CRLF and final newline', Buffer.from('one\r\ntwo\r\n')],
+  ['LF with no final newline', Buffer.from('one\ntwo')],
+  ['bare CR preserved', Buffer.from('one\rtwo\r')],
+  ['mixed newlines preserved', Buffer.from('one\r\ntwo\nthree\rfour')],
+  ['long line has no record width limit', Buffer.alloc(8193, 65)],
+  ['tabs and opaque 8-bit/control bytes preserved', Buffer.from([9, 65, 0, 128, 255, 13, 10])],
+]) {
+  const textRig = rig(0, false, false, text);
+  assert.equal(textRig.check(text), sha(text));
+  cases.push({ case: `text contract: ${name}` });
+}
+const sub = rig(128), subBefore = sub.snapshot(), subImage = Uint8Array.from(sub.image);
+assert.equal(sub.insert(1, Buffer.from([65, 26, 66])).error, 6);
+assert.deepEqual(sub.snapshot(), subBefore);
+assert.deepEqual(sub.image, subImage, 'reserved text EOF rejected before any file operation');
+sub.check(sub.model);
+cases.push({ case: 'text contract: inserted SUB is rejected before I/O and leaves accepted document intact' });
 
 const out = resolve(process.argv[2] ?? join(root, 'build/ted-paged/pg2.json'));
 mkdirSync(dirname(out), { recursive: true });
