@@ -6,6 +6,19 @@ Each descriptor is backing-kind (one byte), start (u32), length (u32). Original
 spans use PG1's immutable source cache; inserted spans use an append-only file.
 The RAM index is per span, not per line or byte, and has a fixed capacity.
 
+Owner clarification: saved source documents must remain ordinary text files,
+readable directly by TAS and other existing tools. Fixed-size blocks/sectors
+are I/O and cache units, not a new document encoding. The span map and append
+store are private editing state; persisting them must not make a managed
+document format the required normal file. No Save is implemented yet.
+
+For same-length replacements, dirty records can be written at existing offsets
+with a recovery protocol. Byte insertions/deletions may shift the remaining
+plain-text suffix; fixed-size I/O does not eliminate that work. Compare safe
+dirty-sector/suffix updates against temporary-file replacement, measuring
+metadata, growth/shrink handling and recovery on actual TEC-OS services.
+Do not assume arbitrary truncation or atomic sector writes/rename.
+
 All entry points return at the caller's stack address. The harness calls them
 from PARK, with the prototype's stack at 3F00h. Registers are caller-clobbered.
 Errors are in `EDERR`: 0 success, 1 range, 2 I/O, 3 descriptor capacity,
