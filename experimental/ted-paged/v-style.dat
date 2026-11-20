@@ -126,6 +126,24 @@
       "namespace": "vindex",
       "kind": "source",
       "sha256": "7316c314bdadd8ed1641221cfc6614001317ca8ee2c30d4c7d341a0328bbfd40"
+    },
+    {
+      "path": "src/vwprobe.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "e55ea38395f966132dacabba44b7b06e88944c047fed1ac0b7ecabb30e4b606d"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "67a4bf26288f1e37d640405dffeb3ea06e3e6f8f62a18d435e62d39f66e525d8"
+    },
+    {
+      "path": "src/window.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "0aa8b8314abbca2052767d130b4bc38f10b66f5647533645d5b297bdcc59b4f0"
     }
   ],
   "protectedRows": [
@@ -1626,6 +1644,363 @@
       "text": "  DS 24",
       "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
       "reason": "Owned append diagnostic data/layout"
+    },
+    {
+      "path": "src/vwprobe.asm",
+      "line": 9,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 6,
+      "text": "DOCLEN    EQU   VDOC",
+      "sha256": "e8f26d11edf73092d04ea94ce0c91883c84cafe1f8ba408aecf6f48ad557a487",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 7,
+      "text": "EDITPOS   EQU   VPOS",
+      "sha256": "fc64f6f680c5e28c3085a1a4235cc758ec6a48a77bd04f5ebbd872c00c7ecc51",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 8,
+      "text": "READLEN   EQU   VTREQ",
+      "sha256": "08ca6a3ea6980a99f2ada05439ee4df6fd6400d21a6779623143c849dede3195",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 9,
+      "text": "READBUF   EQU   $4880",
+      "sha256": "a2c828c947b711fc470ed0f6037fc43c26f69e1d02345d595c20641dc36aae81",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 10,
+      "text": "PUTBUF    EQU   VAPUT",
+      "sha256": "20eb7a6aa9b6ea6099e9c5eda133830e9ec367bcf8ca3d12eb751e22cc6e913b",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 11,
+      "text": "DELETE    EQU   VECUT",
+      "sha256": "4e1acd967093c34066610c889c469bf5b68d9a7c07cd37f6371e7532dbd8cc9d",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 12,
+      "text": "PUTLEN    EQU   VACOUNT",
+      "sha256": "e3a420d2d0d5da17e9743452cc16569dc1a2d1c3c818b0c7a3f1f84187f3afe3",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 184,
+      "text": "EDERR:    DB    0",
+      "sha256": "6776010b9a9420a5e1b370e3453f50bf1a0849700bcd8f03ab8ae201cd552413",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 185,
+      "text": "RCOUNT:   DW    0",
+      "sha256": "f05090b8bb7164c6330e4ab2a63025150c89856e9a16b9d9b60c87bd2b94a3b1",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 186,
+      "text": "VWREQ:    DW    0",
+      "sha256": "0f55d1ad39cec4428578fcb2ef4e5e330874a7428cdfdf9f3f1476ccc70a86ab",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 187,
+      "text": "VWLEFT:   DW    0",
+      "sha256": "17b3263d9b52269487e3b7d38ef413937107e2067b1864cb79c9dfd5c163d69b",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 188,
+      "text": "VWOUT:    DW    0",
+      "sha256": "a3f64a6662b9b0bc41b1186386b259ee39ca93d64d98226cc3baeb2f5fb89638",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 189,
+      "text": "VWCHUNK:  DW    0",
+      "sha256": "28ab54c2b1194d9038c88f020982183a00e029e29887c6cf647f94840673a196",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 190,
+      "text": "VWRPOS:   DS    4",
+      "sha256": "decea8137ccd14f7ec4733fc35ab0dba0c87ea317cdb8abdb0934fc9eb993641",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 191,
+      "text": "VWRAT:    DS    4",
+      "sha256": "ee6ffde611c147e226d2b2a21dd14afc576d73a8bc80d5c9877b8d7969026044",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 192,
+      "text": "VWPART:   DS    4",
+      "sha256": "a1c831eccc4b3779be0529945e56897b2edde321637f9d5793a2706e496e2857",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/vwadapt.asm",
+      "line": 193,
+      "text": "VWMAX:    DB    $FF,$FF,$FF,0",
+      "sha256": "29f032bee822784058127403134228c9b4d625475f1ea8663cb13b2f09a7d763",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 9,
+      "text": "WBUF      EQU   $5600",
+      "sha256": "94f0be3f16a6a1abd6545776d18b57f3ebb41b5ee9927e8bcba4f154a4acc00d",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 10,
+      "text": "WSTAGE    EQU   $5A00",
+      "sha256": "e320a0c6be61fc5c8bc0594b12ec3dd151e0dab1bcef7679808c18523b0d0cd6",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 11,
+      "text": "WOUT      EQU   $5C00",
+      "sha256": "e6c4082103549d84b17eed4144abaeb02f1b9d05cbdd7068b54389e0785c2dda",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 546,
+      "text": "WOPENED:  DB    0",
+      "sha256": "7ed492dd742f16509f4488d4293ff60b067284d10bd812da38c10591471e8893",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 547,
+      "text": "WERR:     DB    0",
+      "sha256": "a3435f7a6cf1fd047b2a50d4ca6c0e7e1f1a8ff91971dba0fafb4a34509421fd",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 548,
+      "text": "WVALID:   DB    0",
+      "sha256": "d60f24df024ed8c7a13eaab2b541795ce788f9f7270141b2992b4b9d30a56cdc",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 549,
+      "text": "WDIRTY:   DB    0",
+      "sha256": "3ecf16b9e1b0999dd64853f365fb5016c980c1353f8dc6eb38f8da9deba3df14",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 550,
+      "text": "WUNSAVE:  DB    0",
+      "sha256": "10d4f0bab6192e62bd0b64234881ede62996d5dfa24fe1695576d5c0028e0c70",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 551,
+      "text": "WCHAR:    DB    0",
+      "sha256": "14308a94260506b7cfd97e8abe2ac04bbe5d3610e76b02ecee8d00d0d7efc8d6",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 552,
+      "text": "WONE:     DB    1,0,0,0",
+      "sha256": "fc702f74336651d41e187957fc7a9b37ab0b474fa6b41f9717273af08aea792a",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 553,
+      "text": "WBASE:    DS    4",
+      "sha256": "410330a5e5f2e7f8da3802d036b15f47d5d7dedc9711b59bcff58923e6315b5b",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 554,
+      "text": "WLEN:     DS    4",
+      "sha256": "ecb8cfc9381c059196cc4e9b5ba1e659079ff660b73a890269ad65e1d6283332",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 555,
+      "text": "WOLD:     DS    4",
+      "sha256": "d4c2077c99f6fb74cf17912569532378e32bb004aa4eeaa5d29e3c1b212a4579",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 556,
+      "text": "WCPOS:    DS    4",
+      "sha256": "0acbed2ae9bd95806465800616d962f0889f392c199d774b340c654d91c6bb38",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 557,
+      "text": "WREQ:     DS    4",
+      "sha256": "b67b7802b3b6ad9c878c955eb9cec79af49d34c43f00b5a8a7fbf56892e33f4d",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 558,
+      "text": "WDOC:     DS    4",
+      "sha256": "c848a0f2ac7347237d52d7f6e3f303067e147a6d3fb288f889d5fae22869eb82",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 559,
+      "text": "WDPOS:    DS    4",
+      "sha256": "eaffd81d7aa055b3ea22fc602ead83568d5a25c6a4535a2336bf5318b3a7b8dd",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 560,
+      "text": "WRP:      DS    4",
+      "sha256": "4dd9d85aa072e828f012f6820d8eb3e6c9a108c9ecf022dc9d37661a46f0813a",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 561,
+      "text": "WRAW:     DS    4",
+      "sha256": "fb8dd00b8d24108c687b3312f3812d079c1e125a1de3430b7471e78493bee4f8",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 562,
+      "text": "WEND:     DS    4",
+      "sha256": "aaaf48ded9ffc7f811ef697f1ced4285a332ab6e41fa5048b7349a127ca34953",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 563,
+      "text": "WBOUND:   DS    4",
+      "sha256": "f43ea5286d7bfc0f25d461784e46fc6b7a27a24b4fcf184db6885e05e669d4cc",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 564,
+      "text": "WSHIFT:   DS    4",
+      "sha256": "dd63f3d8df798b30b356c921b43204e3f5b3bad0c9c097118e673a2df15dca4c",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 565,
+      "text": "WNEWBASE: DS    4",
+      "sha256": "51635278f9930d2387ae388426d1c76f9edca047dee198152e38be05dfa7bf86",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 566,
+      "text": "WOFF:     DW    0",
+      "sha256": "75bf1c6c9042893cf865ed31424c7196da829b0c176bcca0d9e32ea2a2c54b92",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 567,
+      "text": "WLOADED:  DW    0",
+      "sha256": "735dbd8e4d860743d46a4787a16bd15637c1b6a83f38727c7eb88c4aa408f3a6",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 568,
+      "text": "WSTPTR:   DW    0",
+      "sha256": "e7426f21e3a3ec669d343ac52602a3629152ea18df02000733224eb3e9a5de81",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 569,
+      "text": "WREADLEN: DW    0",
+      "sha256": "1129198120aacd87bf3aa60d70e8d69c362b5bc47d06bd812a116c3973dd952c",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 570,
+      "text": "WCOUNT:   DW    0",
+      "sha256": "fce322423869ef0f85fd30c3356d947bb630307e8363c41fef68de6658d92e94",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 571,
+      "text": "WLEFT:    DW    0",
+      "sha256": "1974913a4b1e3206fea13e172de5b8bee4184b093b360cbba416838a06fd4e44",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 572,
+      "text": "WCHUNK:   DW    0",
+      "sha256": "1d86776742dbb3f514f676b610a50a7416409432afba602a92860f9cc476fe9c",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 573,
+      "text": "WOUTAT:   DW    0",
+      "sha256": "9ab14c877fb981ca864d44c7e120acb6579f23b3dd7c18afdfa7e12932ff61aa",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 574,
+      "text": "WSRCPTR:  DW    0",
+      "sha256": "47c510ce669c63054e16f7ef91b2dd75f27ccdd509c77687378459904b9b57fb",
+      "reason": "Frozen-window adapter diagnostic data/layout"
+    },
+    {
+      "path": "src/window.asm",
+      "line": 577,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Frozen-window adapter diagnostic data/layout"
     }
   ],
   "exceptions": []

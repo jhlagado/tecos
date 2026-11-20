@@ -243,3 +243,7 @@ remain provisional until end; no Save or incumbent promotion is included.
 The separate [owned append candidate](vappend.md) now accepts new RAM text,
 verifies private log records before range publication, and preserves accepted
 bytes on selected failures. Integration, admission/reclamation and Save stay open.
+
+The [owned-map RAM window](vwwindow.md) now binds the unchanged W03 window to
+verified byte appends, with bounded contiguous-read adaptation and a disjoint
+16,682-byte declaration. Source Save, lifecycle and full qualification stay open.
