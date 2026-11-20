@@ -125,3 +125,14 @@ general session lifecycle, fresh source identity/before-image and size-changing
 Save integration, required-console UI, practical hardware evidence, independent
 review and controlled distribution. Ordinary source text, incumbent TED and
 public bundles remain unchanged; this slice does not complete W01–W12.
+
+## Follow-up: nonempty-log refusal
+
+Repeated-edit coverage subsequently found that this historical probe shifts
+the scratch word after `VSLOG` because `COPY32` advances HL. The first empty-log
+operation is covered here; later nonempty-log edits can refuse with context
+error 6 before writes. The 61 retained cases did not cover consecutive
+successful admissions. The corrected separate single-span budget candidate
+reloads the log address and adds consecutive-edit byte checks; see
+[the follow-up](vbudget.md). This optional probe remains disabled and is retained to reproduce
+its original evidence, not as a qualified admission implementation.

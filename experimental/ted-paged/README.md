@@ -257,3 +257,8 @@ The [optional private-spill space preflight](vspace.md) measures per-file block
 and directory rounding before append/index writes. It preserves accepted state
 on selected failures, but full directory scans and coarse early refusals make
 it unsuitable for default adoption; production admission stays open.
+
+The [single-span budget comparison](vbudget.md) corrects the optional preflight's
+nonempty-log refusal and compares a restricted seven-node allocation bound
+with conditional directory scan elision. Packed/branch roots keep the coarse
+bound; complete production admission and Save qualification remain open.
