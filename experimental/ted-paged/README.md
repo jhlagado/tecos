@@ -16,7 +16,8 @@ explicitly rejects offsets >=16 MiB. Cache-page IDs are 16-bit. No whole-file
 RAM copy is retained. The native program uses real TEC-OS BDOS open/sequential
 read/random read; the host only prepares cards and calls exported probe entries.
 
-PG2 now adds the native span-edit prototype described below. A live fixed-size [journaled Save probe](journal.md) now exists; cold recovery,
+PG2 now adds the native span-edit prototype described below. A live fixed-size [journaled Save probe](journal.md) and a separate
+[cold validation/repair fixture](cold.md) now exist. Full recovery qualification,
 working-store reclamation and interactive integration remain later slices. Do not
 promote the read cache or this editing probe as a complete editor.
 
@@ -140,7 +141,8 @@ W05 now includes the [read-only record planner](saveplan.md) and design-time
 [cost/reservation comparison](cost.md), checked against native allocations on
 both A and B. W06 starts with a [fresh physical-source identity primitive](identity.md).
 These are references/building blocks; the combined [journaled Save probe](journal.md)
-adds live fixed-size transactions. Cold restart recovery remains unimplemented. W06 also has a tested [original-record
+adds live fixed-size transactions. The [cold fixture](cold.md) validates and
+repairs selected persisted states; full restart/fault qualification remains open. W06 also has a tested [original-record
 view](original.md) that protects individual records before controlled source
 overwrites, with a fixed-RAM lookup cache. It is not a source Save entry.
 Full roadmap execution status is

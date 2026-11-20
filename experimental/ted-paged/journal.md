@@ -66,10 +66,11 @@ are counted separately in that report.
 This is **live-session API-error qualification**, including errors returned after
 real operations took effect. It does not prove restart recovery, physical
 persistence after a failed barrier, atomic sectors, filesystem directory
-power-loss safety, controller behavior or hardware timing. FCB/drive/user binding
-for the entire edit lifecycle, cold journal arbitration and recovery twice,
-size-changing transactions, full interruption/failure matrices and independent
-review remain open. The fixed nonce is a diagnostic default, not a production
+power-loss safety, controller behavior or hardware timing. A separate [cold fixture](cold.md) now validates and repairs selected persisted
+states across fresh boots with explicit fixture pins. FCB/drive/user binding
+for the entire edit lifecycle, production session ownership, size-changing
+transactions, full interruption/failure matrices and independent review remain
+open. The fixed nonce is a diagnostic default, not a production
 session ownership protocol. Recovery must not infer ownership from filenames.
 
 The current source guard, preparation/comparison and final verification scan
