@@ -29,7 +29,8 @@ The routine uses only its declared table/state and existing reserved stack; it
 performs no BDOS calls or card I/O. Initialization of the table plus a 17-byte
 update costs 0.060 emulated seconds at the illustrative 4 MHz.
 
-The new code/state adds 113 bytes. Current reserved totals, before window/UI/undo:
+The CRC slice adds 113 code/state bytes. Reserved totals at that slice, before
+window/UI/undo (see [selective replay](skip.md) for later combined footprints):
 
 | Probe | Code/state bytes | CRC table | Other external buffers/stack | Total reserved bytes |
 | --- | ---: | ---: | ---: | ---: |
@@ -39,7 +40,7 @@ The new code/state adds 113 bytes. Current reserved totals, before window/UI/und
 
 The previous table-free implementation uses less total RAM. The same-binary
 comparison gives both modes this new budget so the CPU strategy is isolated;
-it does not claim the extra KiB is costless. The current low-code fixture has
+it does not claim the extra KiB is costless. At the CRC slice, the low-code fixture has
 only 529 bytes before its 3E00h guard, so more engine/UI work needs an explicit
 layout redesign. The high-address reservation is not yet a final editor map.
 
@@ -118,3 +119,7 @@ W06/W07 failure and lifecycle qualification, W08 resizing, persistent undo,
 required-console UI, actual hardware, independent review and controlled
 publication remain open. No accepted latency target, hardware power-loss claim,
 UI readiness or incumbent promotion follows from this improvement.
+
+[Selective live record replay](skip.md) now omits identical before/after source
+records while retaining complete journals, rollback and cold repair. Current
+combined regressions use `*-skip.json`; prior reports keep their original hashes.

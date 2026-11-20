@@ -128,7 +128,7 @@ rows.push({ case: 'unchanged second Save performs zero source-data writes', ...r
 r.edit(1023, 'ABC'); result = r.call('JSAVE'); assert.equal(result.error, 0, JSON.stringify(result));
 const second = journals(r, saved).expected; assert.deepEqual(r.source(), second); r.check();
 rows.push({ case: 'later Save before-images are latest saved bytes rather than session original', ...result }); saved = second;
-for (const [fn, target, occurrence] of [[34, 'JSRCFCB', 1], [34, 'JSRCFCB', 4], [16, 'JSRCFCB', 1], [48, null, 1]]) {
+for (const [fn, target, occurrence] of [[34, 'JSRCFCB', 1], [34, 'JSRCFCB', 2], [16, 'JSRCFCB', 1], [48, null, 1]]) {
   const f = rig(); f.edit(0, '!'); assert.equal(f.call('JSAVE').error, 0);
   const prior = f.source(); f.edit(0, '?'); f.edit(2048, '#');
   const stop = f.fault(fn, target, occurrence, 2); result = f.call('JSAVE'); stop();

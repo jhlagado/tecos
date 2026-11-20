@@ -169,3 +169,8 @@ and reserves 1 KiB explicitly for both modes. Source freshness and serialized
 checksums stay unchanged. Full source verification improves 21.438 to 11.945
 emulated seconds; sparse 65,537-byte Save improves 78.074 to 47.549 seconds.
 These are improvements to the baseline, not accepted interactive latency.
+
+[Selective live record replay](skip.md) avoids unchanged source neighbors while
+keeping complete recovery images. Same-binary/RAM dirty-mask cases verify source
+sector callbacks and all physical bytes; rollback and cold repair keep complete
+groups. Journal/backing space is unchanged, and broad qualification remains open.

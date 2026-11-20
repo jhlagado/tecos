@@ -111,3 +111,7 @@ and unchanged-save behavior are specified in `noop.md`.
 [Planar CRC](crc.md) adds an explicit 1-KiB RAM reservation and reduces checksum
 CPU cost while keeping the file format and fresh scans. Current regressions use
 `*-crc.json`; earlier measurements and identities remain historical.
+
+[Selective live record replay](skip.md) now omits identical before/after source
+records while retaining complete journals, rollback and cold repair. Current
+combined regressions use `*-skip.json`; prior reports keep their original hashes.

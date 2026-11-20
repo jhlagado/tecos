@@ -57,10 +57,10 @@ export function groupCost({ physicalRecords, dirtyRecords, backedRecords = [],
   for (const [d, t] of Object.entries(retirementPeak.byDrive)) additionalPeakByDrive[d] = {
     allocatedRecords:t.allocatedRecords-before.byDrive[d].allocatedRecords,
     directoryEntries:t.directoryEntries-before.byDrive[d].directoryEntries};
-  return {model:'fixed-group-v1', implementationQualified:false, physicalRecords,
+  return {model:'fixed-group-v2', implementationQualified:false, physicalRecords,
     dirtyRecords:[...dirty].sort((a,b)=>a-b), groups, touchedRecords:touched,
     newBackupRecords:touched.filter(n=>!backed.has(n)), retainedBackupRecords:[...finalBacked].sort((a,b)=>a-b),
-    journalRecordsEach, sourceRecordWrites:touched.length, before, prepared,
+    journalRecordsEach, sourceRecordWrites:dirty.size, rollbackRecordWrites:touched.length, referenceSourceRecordWrites:touched.length, before, prepared,
     committed:prepared, retirementPeak, retired, additionalPeakByDrive,
     assumptions:['successful new transaction after prior journals were retired; no pre-existing unknown names',
       'accepted edit-store/index high-water lengths supplied, not predicted',

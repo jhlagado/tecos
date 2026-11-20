@@ -77,7 +77,7 @@
       "path": "src/japply.asm",
       "namespace": "js",
       "kind": "source",
-      "sha256": "d2adaec570088fd71cf62ca120d920416c4b539ed0838550c4cf0f2eebc5c1e0"
+      "sha256": "d611d0b0660e9322b2f3f7dcbeb74e1d79c9cd73a6a45bc048ce74a9dbab99a3"
     },
     {
       "path": "src/jwcore.asm",
@@ -1524,87 +1524,108 @@
     },
     {
       "path": "src/japply.asm",
-      "line": 564,
+      "line": 619,
       "text": "JCMAGIC:  DB    \"TJC1\"",
       "sha256": "15b10f1266c6594f2f0424c34be7d5411327f8101d73872172ab8462192cb70b",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 565,
+      "line": 620,
       "text": "JAMAGIC:  DB    \"TJA1\"",
       "sha256": "0a107d84d6d716c213be508dd7cc9447dc75e7a38119355bb6cc44a2ff68129e",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 566,
+      "line": 621,
       "text": "JOWN:     DB    0",
       "sha256": "4eb6531691fe4d2d34777ec158d657d480753d81fa13fb87079032d96830f079",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 567,
+      "line": 622,
       "text": "JTERM:    DB    0",
       "sha256": "84781d63a7b72ea38e5c06ff6c57270c170410d5948b82cfea16a710b8f18ee4",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 568,
+      "line": 623,
       "text": "JPOINT:   DB    0",
       "sha256": "fbd9a0cd727a789fc52f2d948d3effd6ed94df9c4a54425cc0d7e1a34ade4023",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 569,
+      "line": 624,
       "text": "JMKIND:   DB    0",
       "sha256": "c0f1caa6b4e458f6576167c4ecd50162734781fc17d1fa888b3630e67f07a5b0",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 570,
+      "line": 625,
       "text": "JDEGRADE: DB    0",
       "sha256": "58f5c17882ed11387000579436e5238a68e81682f6aa6a3e6d707ce8e61951a1",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 571,
+      "line": 626,
       "text": "JAFMODE:  DB    0",
       "sha256": "3fc6cf090f2cb2673df8fa1adf0bdf21f8355f565ad5f318c4efedc5e1fc04d3",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 572,
+      "line": 627,
       "text": "JREADPOS: DS    4",
       "sha256": "6cbfa83cbd75f4be084cdd8863ae52698e3017d83c5bd71dde6a080b601cf937",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 573,
+      "line": 628,
       "text": "JPOPT:    DB    1",
       "sha256": "2a6225e232903ce3ad3a0ca435926bd04a0c96f1acea48a11697a1303bf6eb4a",
       "reason": "Saved-document proof state; native qualification is separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 574,
+      "line": 629,
       "text": "JSYNC:    DB    0",
       "sha256": "e911a2059a1d47d77d6d8e9ce6b80c3f50d6253ca75ef09c79240fd0fc28dad9",
       "reason": "Saved-document proof state; native qualification is separate."
     },
     {
       "path": "src/japply.asm",
-      "line": 575,
+      "line": 630,
       "text": "JSBASE:   DS    25",
       "sha256": "00568f7d7a36c216057121e536c6fa888845816f138b9ff6321b7e0589a818da",
       "reason": "Saved-document proof state; native qualification is separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 631,
+      "text": "JSKIP:    DB    1",
+      "sha256": "c0aeaa575adcbf1562d751974a8d4339f9366fd7c5700972bb3e61df3703829f",
+      "reason": "Native selective replay state/layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 632,
+      "text": "JLEFT:    DB    0",
+      "sha256": "abb089ccac14722b52105890d5e24f55ab78e42510d69a03aef2a5c888cdb509",
+      "reason": "Native selective replay state/layout"
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 633,
+      "text": "JOLDPTR:  DW    0",
+      "sha256": "4a1ab71004b8927a7c5ee0dff13df3765a9488ed6d6481ffea360ac6b2f7af40",
+      "reason": "Native selective replay state/layout"
     },
     {
       "path": "src/jwcore.asm",

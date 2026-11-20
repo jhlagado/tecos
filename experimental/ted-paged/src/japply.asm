@@ -209,7 +209,19 @@ JREPLAY:
 
 .buffer:
   ld (JBUF),hl
+  ld a,(JAFMODE)
+  or a
+  jr z,.whole
+  ld a,(JSKIP)
+  or a
+  jr z,.whole
+  call JSPARSE
+  jr .written
+
+.whole:
   call JWRITE
+
+.written:
   ld a,(JERR)
   or a
   ret nz
@@ -221,6 +233,49 @@ JREPLAY:
   ld hl,JSRCFCB
   ld (JFILE),hl
   jp JDRAIN
+
+; Only forward live replay can omit
+; identical before/after records.
+; Rollback and cold repair keep all
+; valid records in each checked group.
+
+JSPARSE:
+  ld a,(JRECS)
+  ld (JLEFT),a
+  ld hl,JBEFORE
+  ld (JOLDPTR),hl
+
+.record:
+  ld hl,(JOLDPTR)
+  ld de,(JBUF)
+  ld b,128
+  call IDCMP
+  jr z,.skip
+  ld a,1
+  ld (JRECS),a
+  call JWRITE
+  ld a,(JERR)
+  or a
+  ret nz
+  jr .next
+
+.skip:
+  ld hl,JRNUM
+  call INC32
+  ld hl,(JBUF)
+  ld de,128
+  add hl,de
+  ld (JBUF),hl
+
+.next:
+  ld hl,(JOLDPTR)
+  ld de,128
+  add hl,de
+  ld (JOLDPTR),hl
+  ld hl,JLEFT
+  dec (hl)
+  jr nz,.record
+  ret
 
 JROLL:
   ld a,(JPOINT)
@@ -573,3 +628,6 @@ JREADPOS: DS    4
 JPOPT:    DB    1
 JSYNC:    DB    0
 JSBASE:   DS    25
+JSKIP:    DB    1
+JLEFT:    DB    0
+JOLDPTR:  DW    0

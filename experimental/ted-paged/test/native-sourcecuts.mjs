@@ -192,7 +192,7 @@ const foreign=setup();assert.equal(foreign.call('JPREP').error,0);const h=Buffer
 marker.writeUInt32LE(9,4);h.copy(marker,8,24,28);h.copy(marker,12,508,512);h.copy(marker,16,52,56);h.copy(marker,20,44,48);h.copy(marker,24,28,32);marker.writeUInt32LE(crc32(marker.subarray(0,508)),508);
 for(let i=0;i<4;i++)foreign.write('EDIT.JA0',wide(foreign.m,s.JLASTREC)+i,marker.subarray(i*128,(i+1)*128));
 rows.push({case:'checksum-valid terminal with different transaction binding is refused rather than overwritten',...refuse(foreign,3)});
-const bigConfig={phase:2,occurrence:13,mode:'alternate'},big=cutSave(bigConfig,65537);assert.equal(big.events.at(-1).firstRecord,512);rows.push({case:'source-sector cut beyond 64 KiB with partial final group restores all prior 65,537 logical bytes',...bigConfig,recovery:recover(big.r,big.r.before)});
+const bigConfig={phase:2,occurrence:6,mode:'alternate'},big=cutSave(bigConfig,65537);assert.equal(big.events.at(-1).firstRecord,512);rows.push({case:'source-sector cut beyond 64 KiB with partial final group restores all prior 65,537 logical bytes',...bigConfig,recovery:recover(big.r,big.r.before)});
 const out=resolve(process.argv[2]??join(root,'build/ted-paged/source-cuts.json'));mkdirSync(dirname(out),{recursive:true});
 for(const[f,h]of Object.entries(sourceHashes))assert.equal(sha(readFileSync(join(root,'experimental/ted-paged/src',f))),h,`source changed ${f}`);
 for(const[f,h]of Object.entries(runtimeHashes))assert.equal(sha(readFileSync(join(tecos,f))),h,`runtime changed ${f}`);

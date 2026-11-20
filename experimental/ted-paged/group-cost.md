@@ -53,8 +53,9 @@ Record 512 is valid beyond 64 KiB and counters must not wrap there.
 
 For a 513-record source and one changed full group, new private peak demand is
 14 KiB on A (2-KiB blocks): originals 2 KiB, two journals 8 KiB, two witnesses
-4 KiB. This excludes already allocated source/edit scratch. The source writer
-currently makes four record writes even if only one record differs. For a short
+4 KiB. This excludes already allocated source/edit scratch. The historical group-write reference makes four source writes for one dirty
+record. [Selective live replay](skip.md) now writes only physically different
+records, while rollback/cold repair retain whole-group restoration. For a short
 one-record final group, it backs/writes only that existing record, while keeping
 the fixed 12-record serialized journal group size.
 
@@ -144,3 +145,7 @@ distribution remain separate gates.
 [Planar CRC](crc.md) adds an explicit 1-KiB RAM reservation and reduces checksum
 CPU cost while keeping the file format and fresh scans. Current regressions use
 `*-crc.json`; earlier measurements and identities remain historical.
+
+The v2 accounting and current `*-skip.json` evidence distinguish selective live
+source writes from full-group reference/rollback counts. Storage sizes above
+remain unchanged; earlier reports retain their v1 model/source identities.

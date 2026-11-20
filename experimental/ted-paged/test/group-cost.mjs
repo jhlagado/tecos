@@ -10,7 +10,8 @@ const options={physicalRecords:513,dirtyRecords:[0],sourceDrive:'A',workDrive:'A
 const sparse=groupCost(options),byName=(phase,name)=>phase.files.find(f=>f.name===name);
 assert.equal(sparse.journalRecordsEach,20); // Header4 + group12 + terminal4.
 assert.equal(byName(sparse.prepared,'EDIT.OVB').records,16); // Four originals, four records each.
-assert.equal(sparse.sourceRecordWrites,4); // Current implementation writes unchanged neighbors too.
+assert.equal(sparse.sourceRecordWrites,1); // Only the changed live record is written.
+assert.equal(sparse.rollbackRecordWrites,4);assert.equal(sparse.referenceSourceRecordWrites,4);
 assert.equal(sparse.additionalPeakByDrive.A.allocatedRecords*128,14336);
 assert.equal(sparse.additionalPeakByDrive.A.directoryEntries,4); // Two journals plus two witnesses.
 assert.equal(byName(sparse.retirementPeak,'EDIT.WT0').allocatedRecords,16);
@@ -20,7 +21,7 @@ const last=groupCost({...options,dirtyRecords:[512]});
 assert.equal(last.sourceRecordWrites,1);assert.deepEqual(last.newBackupRecords,[512]);
 assert.equal(byName(last.prepared,'EDIT.OVB').records,4);
 const repeat=groupCost({...options,dirtyRecords:[0,512],backedRecords:[0,1,2,3],witnessesPresent:true});
-assert.deepEqual(repeat.newBackupRecords,[512]);assert.equal(repeat.sourceRecordWrites,5);
+assert.deepEqual(repeat.newBackupRecords,[512]);assert.equal(repeat.sourceRecordWrites,2);assert.equal(repeat.rollbackRecordWrites,5);
 assert.equal(repeat.journalRecordsEach,32);assert.equal(repeat.additionalPeakByDrive.A.directoryEntries,2);
 const none=groupCost({...options,dirtyRecords:[],backedRecords:repeat.retainedBackupRecords,witnessesPresent:true});
 assert.equal(none.journalRecordsEach,0);assert.deepEqual(none.before,none.retired);

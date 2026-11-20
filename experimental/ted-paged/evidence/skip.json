@@ -1,0 +1,823 @@
+{
+  "scope": "Same binary/total-RAM JSKIP comparison for live source writes; complete recovery packets retained; rollback/cold writes unoptimized. Selected API/data-sector/reset coverage is separate, not arbitrary directory/controller/hardware qualification.",
+  "node": "v24.22.1",
+  "externalCrcTableBytes": 1024,
+  "binaryBytes": 13211,
+  "binarySha256": "8d43e7f29ce8b2f7b8fbad8281924ea5077b0fa6e97f3f2b6f299ee76b29ca75",
+  "sources": {
+    "jsprobe.asm": "e3a3e082f881a55cf99f04a80107a27f48ec488cb1e470e8caddf46b8da11a31",
+    "jio.asm": "bab9203c828915ff55c05199bccd0c86906d3fde75a89e21e345d0f3c6ee6b67",
+    "jprep.asm": "d7e964fb19034e9962d49bf16b9a0c0999e31ece6a0b71624bb17ac69f8ca98a",
+    "jcheck.asm": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058",
+    "japply.asm": "d611d0b0660e9322b2f3f7dcbeb74e1d79c9cd73a6a45bc048ce74a9dbab99a3",
+    "jwcore.asm": "a8de68b4303547e6349b5a00dc0d6abefad8caf1b391002c134e1221a921374b",
+    "ovprobe.asm": "530a58c50fde0cb6af4d0fb9f391f2acc99a88eaa627398dc7918b5964687c6d",
+    "orig.asm": "f8dbcc6354e52ea2777614bb80175d8c3b3fe2bdca38ac97e18b651c21031a0f",
+    "edit.asm": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1",
+    "cache.asm": "1045e16691fd5f1d1b5a349ad54486f93ff6a25a4cf0026b169aaae5a4d737d7",
+    "spans.asm": "0ae52e75bbb6859623e39be5a635f7c1846cc9fe928791c3865ade54b8406d90",
+    "index.asm": "8c8b3906cc5f6e841ed5a6a3caa7bd4e49264ad9906b9f7eccd722b65cf3bab1",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74"
+  },
+  "runnerSha256": "607f5f29570b25c7974509ca27208e02a07c2154e3bc805881b4ee2d1d1cdda0",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 21,
+  "rows": [
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 0,
+      "dirtyRecords": 0,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 0,
+          "error": 0,
+          "result": 1,
+          "phase": 0,
+          "cycles": 563347,
+          "secondsAt4MHz": 0.14083675,
+          "sourceRecordWrites": 0,
+          "writtenRecords": [],
+          "physicalSourceSectorWrites": 0,
+          "sourceSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+          "journalSha256": null
+        },
+        {
+          "skip": 1,
+          "mask": 0,
+          "error": 0,
+          "result": 1,
+          "phase": 0,
+          "cycles": 563347,
+          "secondsAt4MHz": 0.14083675,
+          "sourceRecordWrites": 0,
+          "writtenRecords": [],
+          "physicalSourceSectorWrites": 0,
+          "sourceSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+          "journalSha256": null
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 1,
+      "dirtyRecords": 1,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 1,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27216041,
+          "secondsAt4MHz": 6.80401025,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "2b0ba7348cf0466e2812dcef0bdbfe24abdaf81b13f5f041bb85ff823135c5b6",
+          "journalSha256": "f83c2058d1c716f59542424d5e2bca0667d05bca30e41d05a2b10d0338bd308a"
+        },
+        {
+          "skip": 1,
+          "mask": 1,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 26541250,
+          "secondsAt4MHz": 6.6353125,
+          "sourceRecordWrites": 1,
+          "writtenRecords": [
+            0
+          ],
+          "physicalSourceSectorWrites": 1,
+          "sourceSha256": "2b0ba7348cf0466e2812dcef0bdbfe24abdaf81b13f5f041bb85ff823135c5b6",
+          "journalSha256": "f83c2058d1c716f59542424d5e2bca0667d05bca30e41d05a2b10d0338bd308a"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 2,
+      "dirtyRecords": 1,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 2,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27224279,
+          "secondsAt4MHz": 6.80606975,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "e821134512b4010a1e07e5175e561d838022f2be5dd0e99ab86a81e50220c90a",
+          "journalSha256": "71a69c4c021b89203ad673d4c5edbe9f1d10da37bc1d955b5488baac6cccbeae"
+        },
+        {
+          "skip": 1,
+          "mask": 2,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 26549488,
+          "secondsAt4MHz": 6.637372,
+          "sourceRecordWrites": 1,
+          "writtenRecords": [
+            1
+          ],
+          "physicalSourceSectorWrites": 1,
+          "sourceSha256": "e821134512b4010a1e07e5175e561d838022f2be5dd0e99ab86a81e50220c90a",
+          "journalSha256": "71a69c4c021b89203ad673d4c5edbe9f1d10da37bc1d955b5488baac6cccbeae"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 3,
+      "dirtyRecords": 2,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 3,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27222223,
+          "secondsAt4MHz": 6.80555575,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "566e4427f3c26ed3b8bbc41381b4a05a70961b10f35fbaf811a48307d0afa8c8",
+          "journalSha256": "818a3f8b9c6c15e6e6ec9b196ae94e11c139cf46a9015ea81d50b988ed83ee76"
+        },
+        {
+          "skip": 1,
+          "mask": 3,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 26776436,
+          "secondsAt4MHz": 6.694109,
+          "sourceRecordWrites": 2,
+          "writtenRecords": [
+            0,
+            1
+          ],
+          "physicalSourceSectorWrites": 2,
+          "sourceSha256": "566e4427f3c26ed3b8bbc41381b4a05a70961b10f35fbaf811a48307d0afa8c8",
+          "journalSha256": "818a3f8b9c6c15e6e6ec9b196ae94e11c139cf46a9015ea81d50b988ed83ee76"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 4,
+      "dirtyRecords": 1,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 4,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27232425,
+          "secondsAt4MHz": 6.80810625,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "6ce5662515b60726621cb37d8dfab06419ce1f1916b7c1076253e00914e7f78e",
+          "journalSha256": "d169575335b4845db32c48a3db38651b9d1299472d298c1c61de2282cc8b3858"
+        },
+        {
+          "skip": 1,
+          "mask": 4,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 26557634,
+          "secondsAt4MHz": 6.6394085,
+          "sourceRecordWrites": 1,
+          "writtenRecords": [
+            2
+          ],
+          "physicalSourceSectorWrites": 1,
+          "sourceSha256": "6ce5662515b60726621cb37d8dfab06419ce1f1916b7c1076253e00914e7f78e",
+          "journalSha256": "d169575335b4845db32c48a3db38651b9d1299472d298c1c61de2282cc8b3858"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 5,
+      "dirtyRecords": 2,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 5,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27222177,
+          "secondsAt4MHz": 6.80554425,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "f6f01428ee54c75ee542609bf963aade783d83adc73331e59efcbb9ccf89b764",
+          "journalSha256": "5f2d181e3a44b36646f8661a416876f60c81d3c2c4a2b70f0a0df35f36980487"
+        },
+        {
+          "skip": 1,
+          "mask": 5,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 26776390,
+          "secondsAt4MHz": 6.6940975,
+          "sourceRecordWrites": 2,
+          "writtenRecords": [
+            0,
+            2
+          ],
+          "physicalSourceSectorWrites": 2,
+          "sourceSha256": "f6f01428ee54c75ee542609bf963aade783d83adc73331e59efcbb9ccf89b764",
+          "journalSha256": "5f2d181e3a44b36646f8661a416876f60c81d3c2c4a2b70f0a0df35f36980487"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 6,
+      "dirtyRecords": 2,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 6,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27230415,
+          "secondsAt4MHz": 6.80760375,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "2915fee34128e14095ac53e8e0cd139e4888bba8e3a1bcd8035a3d83418af60d",
+          "journalSha256": "043b9334517497c5a1a2fb476cedb5b02924fccbec760538da5dcc65ea36cc90"
+        },
+        {
+          "skip": 1,
+          "mask": 6,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 26784628,
+          "secondsAt4MHz": 6.696157,
+          "sourceRecordWrites": 2,
+          "writtenRecords": [
+            1,
+            2
+          ],
+          "physicalSourceSectorWrites": 2,
+          "sourceSha256": "2915fee34128e14095ac53e8e0cd139e4888bba8e3a1bcd8035a3d83418af60d",
+          "journalSha256": "043b9334517497c5a1a2fb476cedb5b02924fccbec760538da5dcc65ea36cc90"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 7,
+      "dirtyRecords": 3,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 7,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27246714,
+          "secondsAt4MHz": 6.8116785,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "c95269c94d8fd3aff7e0a29d87220dd9406fb0e391fde5df343b89f9e0c6c495",
+          "journalSha256": "e87fba33704262d48cc9a9b4449fff749ec2dbfc1e1b810e05cc0c053cb747c4"
+        },
+        {
+          "skip": 1,
+          "mask": 7,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27029931,
+          "secondsAt4MHz": 6.75748275,
+          "sourceRecordWrites": 3,
+          "writtenRecords": [
+            0,
+            1,
+            2
+          ],
+          "physicalSourceSectorWrites": 3,
+          "sourceSha256": "c95269c94d8fd3aff7e0a29d87220dd9406fb0e391fde5df343b89f9e0c6c495",
+          "journalSha256": "e87fba33704262d48cc9a9b4449fff749ec2dbfc1e1b810e05cc0c053cb747c4"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 8,
+      "dirtyRecords": 1,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 8,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27240617,
+          "secondsAt4MHz": 6.81015425,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "b73212ce639c5d2542a03655d069ff1f70efd57688b97082ad096025a2db40f2",
+          "journalSha256": "98d0e475170b63b431ec92ad599d8caea1f8dbe7b659b31021430d51f75c9496"
+        },
+        {
+          "skip": 1,
+          "mask": 8,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 26565828,
+          "secondsAt4MHz": 6.641457,
+          "sourceRecordWrites": 1,
+          "writtenRecords": [
+            3
+          ],
+          "physicalSourceSectorWrites": 1,
+          "sourceSha256": "b73212ce639c5d2542a03655d069ff1f70efd57688b97082ad096025a2db40f2",
+          "journalSha256": "98d0e475170b63b431ec92ad599d8caea1f8dbe7b659b31021430d51f75c9496"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 9,
+      "dirtyRecords": 2,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 9,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27222177,
+          "secondsAt4MHz": 6.80554425,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "ba6650ab4c0e5fe9750c686b7a551434b04e9128c21c773b2f63c23335f882aa",
+          "journalSha256": "40148a78507b6c4d90fd1d3573e9e6f45fe0ce940e67e7b0da0ae469eecce1d0"
+        },
+        {
+          "skip": 1,
+          "mask": 9,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 26776392,
+          "secondsAt4MHz": 6.694098,
+          "sourceRecordWrites": 2,
+          "writtenRecords": [
+            0,
+            3
+          ],
+          "physicalSourceSectorWrites": 2,
+          "sourceSha256": "ba6650ab4c0e5fe9750c686b7a551434b04e9128c21c773b2f63c23335f882aa",
+          "journalSha256": "40148a78507b6c4d90fd1d3573e9e6f45fe0ce940e67e7b0da0ae469eecce1d0"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 10,
+      "dirtyRecords": 2,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 10,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27230415,
+          "secondsAt4MHz": 6.80760375,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "66131bab140b1a0876727a3fb77657277086e35fd3da94b0dd7c9ca591f92730",
+          "journalSha256": "e9caa31487650ef080a9ae29b1caac3a8fbeb549a21a0b19c91481bd06b288b5"
+        },
+        {
+          "skip": 1,
+          "mask": 10,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 26784630,
+          "secondsAt4MHz": 6.6961575,
+          "sourceRecordWrites": 2,
+          "writtenRecords": [
+            1,
+            3
+          ],
+          "physicalSourceSectorWrites": 2,
+          "sourceSha256": "66131bab140b1a0876727a3fb77657277086e35fd3da94b0dd7c9ca591f92730",
+          "journalSha256": "e9caa31487650ef080a9ae29b1caac3a8fbeb549a21a0b19c91481bd06b288b5"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 11,
+      "dirtyRecords": 3,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 11,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27246714,
+          "secondsAt4MHz": 6.8116785,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "7167422f50ebeca01f8d05476204e9ad0d0797d43fd13d3fed39fa440078b05a",
+          "journalSha256": "dc6c76d48926e456aadb5ea7c098f71da148a2cde9177b10a67b36d637601fee"
+        },
+        {
+          "skip": 1,
+          "mask": 11,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27029933,
+          "secondsAt4MHz": 6.75748325,
+          "sourceRecordWrites": 3,
+          "writtenRecords": [
+            0,
+            1,
+            3
+          ],
+          "physicalSourceSectorWrites": 3,
+          "sourceSha256": "7167422f50ebeca01f8d05476204e9ad0d0797d43fd13d3fed39fa440078b05a",
+          "journalSha256": "dc6c76d48926e456aadb5ea7c098f71da148a2cde9177b10a67b36d637601fee"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 12,
+      "dirtyRecords": 2,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 12,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27238607,
+          "secondsAt4MHz": 6.80965175,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "22161e88d88bd0400b10da1c2556f1c1f8c6eb4ab1462b27cec3a7bbe57a36aa",
+          "journalSha256": "973e4d4b9a9b4cc166763c2bf7e120e0d8b6bb4d7e234d58ffe0a53b301b57f8"
+        },
+        {
+          "skip": 1,
+          "mask": 12,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 26792822,
+          "secondsAt4MHz": 6.6982055,
+          "sourceRecordWrites": 2,
+          "writtenRecords": [
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 2,
+          "sourceSha256": "22161e88d88bd0400b10da1c2556f1c1f8c6eb4ab1462b27cec3a7bbe57a36aa",
+          "journalSha256": "973e4d4b9a9b4cc166763c2bf7e120e0d8b6bb4d7e234d58ffe0a53b301b57f8"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 13,
+      "dirtyRecords": 3,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 13,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27246714,
+          "secondsAt4MHz": 6.8116785,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "855b221e3d19e13bfc11721ef27c47596c903525c90cfe0814ae11073c8160e2",
+          "journalSha256": "19dceb235cebf0237e443404852778de50a65f1975e9f6eb8550c26f0e634fbc"
+        },
+        {
+          "skip": 1,
+          "mask": 13,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27029933,
+          "secondsAt4MHz": 6.75748325,
+          "sourceRecordWrites": 3,
+          "writtenRecords": [
+            0,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 3,
+          "sourceSha256": "855b221e3d19e13bfc11721ef27c47596c903525c90cfe0814ae11073c8160e2",
+          "journalSha256": "19dceb235cebf0237e443404852778de50a65f1975e9f6eb8550c26f0e634fbc"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 14,
+      "dirtyRecords": 3,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 14,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27254952,
+          "secondsAt4MHz": 6.813738,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "e558787fe892e3e1dd0796316b6bbdbffbb8bb668497668054a35194e9de9759",
+          "journalSha256": "0def0f15385177b63c19ec1f3ba781d9d49ffaf81821642b2aabab8c1c5f2c28"
+        },
+        {
+          "skip": 1,
+          "mask": 14,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27038171,
+          "secondsAt4MHz": 6.75954275,
+          "sourceRecordWrites": 3,
+          "writtenRecords": [
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 3,
+          "sourceSha256": "e558787fe892e3e1dd0796316b6bbdbffbb8bb668497668054a35194e9de9759",
+          "journalSha256": "0def0f15385177b63c19ec1f3ba781d9d49ffaf81821642b2aabab8c1c5f2c28"
+        }
+      ]
+    },
+    {
+      "case": "all sixteen full-group dirty masks, exact source attempts/device writes and unchanged complete serialized recovery images",
+      "mask": 15,
+      "dirtyRecords": 4,
+      "samples": [
+        {
+          "skip": 0,
+          "mask": 15,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27271541,
+          "secondsAt4MHz": 6.81788525,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "65e563ec1119c119ecda7a14468285aebe8e7f29df664ae0a7043aef022289c9",
+          "journalSha256": "90676ecacf84c8c299af2a980677ae7b9fc5acae21e1820f2ac7ba546856f10e"
+        },
+        {
+          "skip": 1,
+          "mask": 15,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 27283764,
+          "secondsAt4MHz": 6.820941,
+          "sourceRecordWrites": 4,
+          "writtenRecords": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "physicalSourceSectorWrites": 4,
+          "sourceSha256": "65e563ec1119c119ecda7a14468285aebe8e7f29df664ae0a7043aef022289c9",
+          "journalSha256": "90676ecacf84c8c299af2a980677ae7b9fc5acae21e1820f2ac7ba546856f10e"
+        }
+      ]
+    },
+    {
+      "case": "returned write error after first/last dirty record restores every group record, preserving accepted edits for retry",
+      "occurrence": 1,
+      "error": 2,
+      "result": 3,
+      "phase": 7,
+      "cycles": 28025405,
+      "secondsAt4MHz": 7.00635125,
+      "sourceRecordWrites": 5,
+      "rollbackRecords": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "retry": {
+        "error": 0,
+        "result": 2,
+        "phase": 5,
+        "cycles": 24834908,
+        "secondsAt4MHz": 6.208727,
+        "sourceRecordWrites": 2
+      }
+    },
+    {
+      "case": "returned write error after first/last dirty record restores every group record, preserving accepted edits for retry",
+      "occurrence": 2,
+      "error": 2,
+      "result": 3,
+      "phase": 7,
+      "cycles": 28272123,
+      "secondsAt4MHz": 7.06803075,
+      "sourceRecordWrites": 6,
+      "rollbackRecords": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "retry": {
+        "error": 0,
+        "result": 2,
+        "phase": 5,
+        "cycles": 24834908,
+        "secondsAt4MHz": 6.208727,
+        "sourceRecordWrites": 2
+      }
+    },
+    {
+      "case": "damaged replay packet is rejected before selective source writes",
+      "error": 2,
+      "result": 3,
+      "phase": 7,
+      "cycles": 25867236,
+      "secondsAt4MHz": 6.466809,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "short final existing group including beyond 64 KiB never grows physical source",
+      "length": 1025,
+      "samples": [
+        {
+          "skip": 0,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 22620313,
+          "secondsAt4MHz": 5.65507825,
+          "sourceRecordWrites": 1,
+          "sourceSha256": "b76156c3ecb8320e4101d26499ce42c70baae0996df1ae2e507a7843072350f2",
+          "journalSha256": "0e0f69a1a06478223e58537d74b3e3d1a9687189a9bd8848515329c69ab94628"
+        },
+        {
+          "skip": 1,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 22620626,
+          "secondsAt4MHz": 5.6551565,
+          "sourceRecordWrites": 1,
+          "sourceSha256": "b76156c3ecb8320e4101d26499ce42c70baae0996df1ae2e507a7843072350f2",
+          "journalSha256": "0e0f69a1a06478223e58537d74b3e3d1a9687189a9bd8848515329c69ab94628"
+        }
+      ]
+    },
+    {
+      "case": "short final existing group including beyond 64 KiB never grows physical source",
+      "length": 65537,
+      "samples": [
+        {
+          "skip": 0,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 190111168,
+          "secondsAt4MHz": 47.527792,
+          "sourceRecordWrites": 1,
+          "sourceSha256": "c6f7c481a3ea3619a55afeb191c2343f0b383f7d9b3339b2e214c6d9848aa3a2",
+          "journalSha256": "0fbc677a3e55a56c2a8cd60c1ba8a3936af5fd3ae54c2fe58a3366c20988a3b3"
+        },
+        {
+          "skip": 1,
+          "error": 0,
+          "result": 2,
+          "phase": 5,
+          "cycles": 190111481,
+          "secondsAt4MHz": 47.52787025,
+          "sourceRecordWrites": 1,
+          "sourceSha256": "c6f7c481a3ea3619a55afeb191c2343f0b383f7d9b3339b2e214c6d9848aa3a2",
+          "journalSha256": "0fbc677a3e55a56c2a8cd60c1ba8a3936af5fd3ae54c2fe58a3366c20988a3b3"
+        }
+      ]
+    }
+  ]
+}
