@@ -7,7 +7,12 @@ model**, not a native Save implementation or a writer authorization token.
 Fifty-two native-plan/layout/drive combinations cover all thirteen planning
 cases on same/separate A/B drives, with exact-capacity and invalid-input checks.
 
-Both layouts are proposals whose recovery protocol remains unproved:
+Both layouts below are historical proposals whose recovery protocol remains
+unproved. They do **not** describe the implemented group writer. Its separately
+checked [actual allocation model](group-cost.md) includes current-before/after
+groups, retained original packets and completion-witness peak allocation.
+
+The proposal comparison remains:
 
 | Private file | Split markers | Append markers |
 | --- | --- | --- |

@@ -157,3 +157,9 @@ after a fresh full-source fingerprint. Twelve new cases and the `*-noop.json`
 regressions retain exact identities. The 65,537-byte comparison improves from
 54.535 to 21.423 emulated seconds at 4 MHz with equal binary/RAM; this remains
 a performance problem, not practical latency acceptance.
+
+[Actual journal budgets](group-cost.md) now reconcile the implemented file format
+with native allocations through preparation, commitment, witness peak and
+retirement. Dense Save's roughly ten-times-text private peak and slow CRC/
+verification baseline require redesign; historical W05 packet proposals remain
+separate comparisons.
