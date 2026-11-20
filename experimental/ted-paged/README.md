@@ -22,8 +22,9 @@ PG2 now adds the native span-edit prototype described below. A live fixed-size [
 mate-sector cuts. [Completion witnesses](witness.md) survive deletion of both
 journals. [Source-sector interruption checks](sourcecuts.md) cover selected
 write/rollback/repair boundaries; persistent creation ownership, reclamation and
-interactive integration remain later slices. Do not
-promote the read cache or this editing probe as a complete editor.
+interactive integration remain later slices. [Localized writer sector cuts](vjcuts.md)
+check selected persisted old/new data-sector subsets with a separate fresh cold
+reader. Do not promote the read cache or this editing probe as a complete editor.
 
 Owner clarification, 20 November: read/write efficiency is a continuing design
 requirement, not work deferred until the editor functions. Measure native

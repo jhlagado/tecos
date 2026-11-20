@@ -1,0 +1,1822 @@
+{
+  "scope": "Localized public fixed-size Save persisted source-data-sector prefix/alternating old-new model at actual CMD24 writes; unknown bytes refuse. Fresh separate recovery with explicit caller pins. Not arbitrary directory/controller tears, hardware power-loss, unsaved-session recovery, independent review or promotion.",
+  "node": "v24.22.1",
+  "hotLoadImageBytes": 31957,
+  "hotLoadImageSha256": "151a26854c9f0e057085131df9005ab089304ee3d311d68a9c518bf5adf9314d",
+  "coldBinaryBytes": 13134,
+  "coldBinarySha256": "f2b03723d16422c13c2f636bbb15e692202379961e8d92c863708eb9377bb19a",
+  "hotSources": {
+    "vprobe.asm": "3f9f63c0380070bbca8b24464cb69d4aecc767303048054f4a14439cafd48696",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "v32.asm": "7b7d613afd009ab88b57eebc0acb39c00de22e657f79ea5f2c76c926c368bedb",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "vcore.asm": "3a3e6b07a264e0d589b0e425707a680ab90f3cf607d731585401db61629721af",
+    "vnode.asm": "503f8e02e6a9ba2b7e64d69c2a46f87d094e5d78ea676899c40aa8cff4b28cfe",
+    "vbatch.asm": "6250597abf1bc17ab6362f28419e81dcd07c64af24c1b33bc791effb134721ce",
+    "vpack.asm": "377ceae14cd3bf8f99f32009bb9f99afa98b373be32bc7b26751e7c7c6e14036",
+    "vsplice.asm": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e",
+    "vavl.asm": "ce8172f0317a3f52918d127523425d3f84744c5f0bb072593ca56c45821e0fe6",
+    "vstruct.asm": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300",
+    "vsplit.asm": "557c141033abe8b7ea8a7d8132549829a2eebab805a44e591c2aa23c694cb0f8",
+    "vrange.asm": "f6ecd531b58e5bff735a63a644f49f4d191b067f1146861d3f29a17e2a9ed72c",
+    "vcoal.asm": "3e92947d68714a3a581e3769bd7df3950e49202b87e6aa17899d4a50f29e39b2",
+    "vchunk.asm": "5473d7e0ace6093bc5dc94a0f6d65afed20ba6e33b1dd0bb17bc93daac5def4c",
+    "vtext.asm": "d23a7cdb7d848126a4518c74d90b9eca4a2ead7787b0e4ba00a0ad090697177b",
+    "vofast.asm": "201fd48dec703e9649c0a7a01c4db6f4ca76957bceada063e01cebb6d14f1843",
+    "vhread.asm": "f08e0a9cfb5445886eb3ec0feef0f047d7388a98eb96e84b8765f245b5acc4fe",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "vjbridge.asm": "138222d4346774c05b8ef3700df995d3c8523ff8a9e6654bdc3f4a860751ea36",
+    "vjorig.asm": "68474e670cbebba1e6fa3d5995b7bcffc4ffbb23f67528f3e2ca3eae0b181181",
+    "vjlayout.asm": "41827392942bc47a1c665d3de6840cee7313fa5d24f42b3492e7279a7581a6bc",
+    "vjio.asm": "4e4e7c37ed2b8d0bec3327082020d904b27054f1ee46e8e78c609ea6b3859453",
+    "jprep.asm": "d7e964fb19034e9962d49bf16b9a0c0999e31ece6a0b71624bb17ac69f8ca98a",
+    "jcheck.asm": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058",
+    "japply.asm": "d611d0b0660e9322b2f3f7dcbeb74e1d79c9cd73a6a45bc048ce74a9dbab99a3",
+    "jwcore.asm": "a8de68b4303547e6349b5a00dc0d6abefad8caf1b391002c134e1221a921374b",
+    "vjsave.asm": "a7eac3ab51a41d7509fa1f77d5e6f9a5d73689fb3edce2599237bd6dd17d5c06",
+    "vjprobe.asm": "3e639dd9f378060cdfffd8b8a6329745fffe42a576954ca04bc46946b334869f",
+    "vfappend.asm": "e78d5a259b9cfa7a96203e4a694431269c953450f4fe50aa71aef0655d26715d"
+  },
+  "coldSources": {
+    "rprobe.asm": "b1dccb5bdffa92732606abd9fd3a8bcc2eb773b0b1d13952274a1e1deb6da737",
+    "rcparse.asm": "20fddd563df479203817cce3fa97f70e96bc9a991d051ea31195d5c3bfd0ece9",
+    "rcsource.asm": "266dec03747f4f547fcfecb1e15f4b1db7454381db74c49dfd192bf21bc6f1c1",
+    "rcrepair.asm": "cd26155f4d97b760fcbe242003763e606d0801b6d2ce09e2e80a5d6b44ed3259",
+    "jsprobe.asm": "e3a3e082f881a55cf99f04a80107a27f48ec488cb1e470e8caddf46b8da11a31",
+    "jio.asm": "bab9203c828915ff55c05199bccd0c86906d3fde75a89e21e345d0f3c6ee6b67",
+    "jprep.asm": "d7e964fb19034e9962d49bf16b9a0c0999e31ece6a0b71624bb17ac69f8ca98a",
+    "jcheck.asm": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058",
+    "japply.asm": "d611d0b0660e9322b2f3f7dcbeb74e1d79c9cd73a6a45bc048ce74a9dbab99a3",
+    "jwcore.asm": "a8de68b4303547e6349b5a00dc0d6abefad8caf1b391002c134e1221a921374b",
+    "jwcold.asm": "f457a2d32643fea0fc201926cf47e29718c5c7170aa6db5476c257046c311a3e",
+    "ovprobe.asm": "530a58c50fde0cb6af4d0fb9f391f2acc99a88eaa627398dc7918b5964687c6d",
+    "orig.asm": "8e3ebc84f0d90ae587eeb5feb6046f5a76fc1f2a8241d53c45aa82e8f7a1f241",
+    "edit.asm": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1",
+    "cache.asm": "1045e16691fd5f1d1b5a349ad54486f93ff6a25a4cf0026b169aaae5a4d737d7",
+    "spans.asm": "0ae52e75bbb6859623e39be5a635f7c1846cc9fe928791c3865ade54b8406d90",
+    "index.asm": "8c8b3906cc5f6e841ed5a6a3caa7bd4e49264ad9906b9f7eccd722b65cf3bab1",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74"
+  },
+  "runnerSha256": "9b8f0f3e40bc1f516486274ee1ac1e02d3cfe8f9b14268e8b84a67774bc555bb",
+  "fixtureSha256": "e62e78b5bed3502b39e9b998444af6a993896ca30feec8fbdcb3b0625682f1a0",
+  "runtimeHashes": {
+    "test/lib/fixtures.mjs": "177644611cf800cb1943e177144c4d61c84b31e8e7c62c7fea289614a30604f8",
+    "host/machine.mjs": "d292432243a7af1882962a24fa27d420da6ae01692c435fb7b7db7f288b7cef2",
+    "tools/lib/cpmfs.mjs": "b419ab23343ed5f98c70d847819137475f5245078d10d93423a7fba0ee7798dd",
+    "node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js": "43fe5744cfe3e1a3349d66eb3d36c08822cbfda1d0883824d43882843f2163fb"
+  },
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 28,
+  "rows": [
+    {
+      "case": "complete localized public Save with exact source and independent journal oracle",
+      "result": {
+        "error": 0,
+        "result": 16,
+        "root": 16,
+        "next": 17,
+        "ready": 1,
+        "cycles": 55109219,
+        "secondsAt4MHz": 13.77730475,
+        "nodeWrites": 143,
+        "nodeReads": 201,
+        "flushes": 16
+      },
+      "sourceSectorWrites": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2130,
+          "firstRecord": 8,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ]
+    },
+    {
+      "case": "alternating persisted bytes at each actual source-sector write",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "alternate",
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "4e87990abc23f0fbc514587cce29d0b5582fdf02f150466108870b1e7b55bf34",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21940151,
+        "secondsAt4MHz": 5.48503775,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28559836,
+          "secondsAt4MHz": 7.139959,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "alternating persisted bytes at each actual source-sector write",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 2,
+      "mode": "alternate",
+      "hit": true,
+      "oldSha256": "e29e129e653f2e424baf34f06f122816534df384a02c57c78adeb3ba14395a35",
+      "newSha256": "1f87d6c635481784cbbefa24e92cdf27e68a6a853b26266e40cc982938f5eba0",
+      "persistedSha256": "c5ab8b3327dde6f65314143b677460894f46746b5d7e7da033842788282c705d",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21943607,
+        "secondsAt4MHz": 5.48590175,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28563292,
+          "secondsAt4MHz": 7.140823,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "alternating persisted bytes at each actual source-sector write",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 3,
+      "mode": "alternate",
+      "hit": true,
+      "oldSha256": "4410843779c53e0c7bfd482eb3f1f08778b564da4fa1ba4a879b3fc0204a0b1a",
+      "newSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "persistedSha256": "5d2fba6b6a17439dddc5d6a25f4596df5be681748da9e4c2b30cafeeb62f8488",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2130,
+          "firstRecord": 8,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21947063,
+        "secondsAt4MHz": 5.48676575,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28566748,
+          "secondsAt4MHz": 7.141687,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 0,
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "classification": "old",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21937847,
+        "secondsAt4MHz": 5.48446175,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 24701029,
+          "secondsAt4MHz": 6.17525725,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 10
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 1,
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "79e6f6710698ff6a761b1efe56280f77dc624ff084396d03a8328f159f863eea",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21937883,
+        "secondsAt4MHz": 5.48447075,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28557568,
+          "secondsAt4MHz": 7.139392,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 31,
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "7d344fdceb0ae5ec7001c4f73b18de82161888d1de75d0238a475de4ec68c9ab",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21938963,
+        "secondsAt4MHz": 5.48474075,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28558648,
+          "secondsAt4MHz": 7.139662,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 127,
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "c62fefe909ee370828ce567a4ce0cb4ad95e528c4ce07e01e3991525dd0e0f30",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21942419,
+        "secondsAt4MHz": 5.48560475,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28562104,
+          "secondsAt4MHz": 7.140526,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 128,
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "classification": "new",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21942455,
+        "secondsAt4MHz": 5.48561375,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28562140,
+          "secondsAt4MHz": 7.140535,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 255,
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "classification": "new",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21942455,
+        "secondsAt4MHz": 5.48561375,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28562140,
+          "secondsAt4MHz": 7.140535,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 511,
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "classification": "new",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21942455,
+        "secondsAt4MHz": 5.48561375,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28562140,
+          "secondsAt4MHz": 7.140535,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 512,
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "classification": "new",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21942455,
+        "secondsAt4MHz": 5.48561375,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28562140,
+          "secondsAt4MHz": 7.140535,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 3,
+      "mode": "prefix",
+      "prefix": 0,
+      "hit": true,
+      "oldSha256": "4410843779c53e0c7bfd482eb3f1f08778b564da4fa1ba4a879b3fc0204a0b1a",
+      "newSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "persistedSha256": "4410843779c53e0c7bfd482eb3f1f08778b564da4fa1ba4a879b3fc0204a0b1a",
+      "classification": "old",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2130,
+          "firstRecord": 8,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21944759,
+        "secondsAt4MHz": 5.48618975,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28564444,
+          "secondsAt4MHz": 7.141111,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 3,
+      "mode": "prefix",
+      "prefix": 1,
+      "hit": true,
+      "oldSha256": "4410843779c53e0c7bfd482eb3f1f08778b564da4fa1ba4a879b3fc0204a0b1a",
+      "newSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "persistedSha256": "1105a79ba67b2f3ab69a4e954429baeae5a5bfb297c8fff730015eccf0245d6d",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2130,
+          "firstRecord": 8,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21944795,
+        "secondsAt4MHz": 5.48619875,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28564480,
+          "secondsAt4MHz": 7.14112,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 3,
+      "mode": "prefix",
+      "prefix": 31,
+      "hit": true,
+      "oldSha256": "4410843779c53e0c7bfd482eb3f1f08778b564da4fa1ba4a879b3fc0204a0b1a",
+      "newSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "persistedSha256": "3d95d666d31ddb321d188d1ab1069ed5af9f35d6d2b4a89158b5d0ed51eaa149",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2130,
+          "firstRecord": 8,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21945839,
+        "secondsAt4MHz": 5.48645975,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28565524,
+          "secondsAt4MHz": 7.141381,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 3,
+      "mode": "prefix",
+      "prefix": 127,
+      "hit": true,
+      "oldSha256": "4410843779c53e0c7bfd482eb3f1f08778b564da4fa1ba4a879b3fc0204a0b1a",
+      "newSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "persistedSha256": "14d9eea5e6744923168de1b2fe1bb3fe8fcb3972e169676db8bcdff410c102ec",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2130,
+          "firstRecord": 8,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21949295,
+        "secondsAt4MHz": 5.48732375,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28568980,
+          "secondsAt4MHz": 7.142245,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 3,
+      "mode": "prefix",
+      "prefix": 128,
+      "hit": true,
+      "oldSha256": "4410843779c53e0c7bfd482eb3f1f08778b564da4fa1ba4a879b3fc0204a0b1a",
+      "newSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "persistedSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "classification": "new",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2130,
+          "firstRecord": 8,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21949331,
+        "secondsAt4MHz": 5.48733275,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28569016,
+          "secondsAt4MHz": 7.142254,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 3,
+      "mode": "prefix",
+      "prefix": 255,
+      "hit": true,
+      "oldSha256": "4410843779c53e0c7bfd482eb3f1f08778b564da4fa1ba4a879b3fc0204a0b1a",
+      "newSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "persistedSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "classification": "new",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2130,
+          "firstRecord": 8,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21949331,
+        "secondsAt4MHz": 5.48733275,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28569016,
+          "secondsAt4MHz": 7.142254,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 3,
+      "mode": "prefix",
+      "prefix": 511,
+      "hit": true,
+      "oldSha256": "4410843779c53e0c7bfd482eb3f1f08778b564da4fa1ba4a879b3fc0204a0b1a",
+      "newSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "persistedSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "classification": "new",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2130,
+          "firstRecord": 8,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21949331,
+        "secondsAt4MHz": 5.48733275,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28569016,
+          "secondsAt4MHz": 7.142254,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-sector prefix at first/last apply writes",
+      "size": 1025,
+      "seq": 1,
+      "phase": 2,
+      "occurrence": 3,
+      "mode": "prefix",
+      "prefix": 512,
+      "hit": true,
+      "oldSha256": "4410843779c53e0c7bfd482eb3f1f08778b564da4fa1ba4a879b3fc0204a0b1a",
+      "newSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "persistedSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "classification": "new",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2130,
+          "firstRecord": 8,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21949331,
+        "secondsAt4MHz": 5.48733275,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28569016,
+          "secondsAt4MHz": 7.142254,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "third-value source byte refuses inspection and recovery without any card mutation",
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "damage",
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "c036c0f1ba8f0b995801705ca19121b4b24ece18192600dc8206731bfea38b16",
+      "classification": "unknown byte",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 3,
+        "action": 0,
+        "witness": 0,
+        "cycles": 20170325,
+        "secondsAt4MHz": 5.04258125,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 57,
+          "write": 0
+        }
+      },
+      "recovery": {
+        "error": 3,
+        "action": 0,
+        "witness": 0,
+        "cycles": 20170387,
+        "secondsAt4MHz": 5.04259675,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 57,
+          "write": 0
+        }
+      }
+    },
+    {
+      "case": "second Save cut restores latest saved bytes rather than initial originals",
+      "size": 1025,
+      "seq": 2,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 31,
+      "hit": true,
+      "oldSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "newSha256": "2224d60fce5e40dea3ef70245f6ff73b885a411ef3893dce9fc17387c0f0f605",
+      "persistedSha256": "520ea72f663a3fcfdbc0e7f997412eff7d172f271a1969f47e9b682eaa29655f",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 18980668,
+        "secondsAt4MHz": 4.745167,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 53,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 24978129,
+          "secondsAt4MHz": 6.24453225,
+          "sourceWrites": 8,
+          "sectors": {
+            "read": 53,
+            "write": 19
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 18936259,
+          "secondsAt4MHz": 4.73406475,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 53,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "second Save cut restores latest saved bytes rather than initial originals",
+      "size": 1025,
+      "seq": 2,
+      "phase": 2,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 512,
+      "hit": true,
+      "oldSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "newSha256": "2224d60fce5e40dea3ef70245f6ff73b885a411ef3893dce9fc17387c0f0f605",
+      "persistedSha256": "2224d60fce5e40dea3ef70245f6ff73b885a411ef3893dce9fc17387c0f0f605",
+      "classification": "new",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 18984160,
+        "secondsAt4MHz": 4.74604,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 53,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 24981621,
+          "secondsAt4MHz": 6.24540525,
+          "sourceWrites": 8,
+          "sectors": {
+            "read": 53,
+            "write": 19
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 18936259,
+          "secondsAt4MHz": 4.73406475,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 53,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "reset during live rollback repairs from fresh cold state",
+      "size": 1025,
+      "seq": 1,
+      "phase": 6,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 31,
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "7d344fdceb0ae5ec7001c4f73b18de82161888d1de75d0238a475de4ec68c9ab",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 6,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21938963,
+        "secondsAt4MHz": 5.48474075,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28558648,
+          "secondsAt4MHz": 7.139662,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "reset during live rollback repairs from fresh cold state",
+      "size": 1025,
+      "seq": 1,
+      "phase": 6,
+      "occurrence": 1,
+      "mode": "prefix",
+      "prefix": 512,
+      "hit": true,
+      "oldSha256": "9ebfa315139153fc0c07b78515e6078416f44bfb6afb88284338a7b0ae63a248",
+      "newSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "persistedSha256": "bacacb0f6e099fc09226c0e31b8a39509b2fa9aca7160244c30eac224d1a4d32",
+      "classification": "new",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 6,
+          "differingBytes": 128
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 21942455,
+        "secondsAt4MHz": 5.48561375,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 59,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28562140,
+          "secondsAt4MHz": 7.140535,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "second reset during cold repair, two further fresh boots restore exact source",
+      "prefix": 31,
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 28561024,
+          "secondsAt4MHz": 7.140256,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 59,
+            "write": 20
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "second reset during cold repair, two further fresh boots restore exact source",
+      "prefix": 512,
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 24701029,
+          "secondsAt4MHz": 6.17525725,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 10
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 21894554,
+          "secondsAt4MHz": 5.4736385,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 59,
+            "write": 0
+          }
+        }
+      ]
+    },
+    {
+      "case": "beyond 64 KiB partial final source group alternating cut",
+      "size": 65537,
+      "seq": 1,
+      "phase": 2,
+      "firstRecord": 512,
+      "mode": "alternate",
+      "hit": true,
+      "oldSha256": "14b14fc7b50ac886c36b92dc7d9f5292559983ba55c3c342f85102d20991561b",
+      "newSha256": "570e7d5b8c58e58179ef0e6640900a4f01fe869da4ae676625f3311353e55235",
+      "persistedSha256": "5d2fba6b6a17439dddc5d6a25f4596df5be681748da9e4c2b30cafeeb62f8488",
+      "classification": "old/new mixture",
+      "events": [
+        {
+          "lba": 2128,
+          "firstRecord": 0,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 128
+        },
+        {
+          "lba": 2129,
+          "firstRecord": 4,
+          "validRecords": 4,
+          "phase": 2,
+          "differingBytes": 64
+        },
+        {
+          "lba": 2256,
+          "firstRecord": 512,
+          "validRecords": 1,
+          "phase": 2,
+          "differingBytes": 127
+        }
+      ],
+      "pre": {
+        "error": 0,
+        "action": 1,
+        "witness": 0,
+        "cycles": 78844816,
+        "secondsAt4MHz": 19.711204,
+        "sourceWrites": 0,
+        "sectors": {
+          "read": 189,
+          "write": 0
+        }
+      },
+      "recovery": [
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 135933491,
+          "secondsAt4MHz": 33.98337275,
+          "sourceWrites": 9,
+          "sectors": {
+            "read": 334,
+            "write": 21
+          }
+        },
+        {
+          "error": 0,
+          "action": 3,
+          "witness": 0,
+          "cycles": 78792307,
+          "secondsAt4MHz": 19.69807675,
+          "sourceWrites": 0,
+          "sectors": {
+            "read": 189,
+            "write": 0
+          }
+        }
+      ]
+    }
+  ]
+}

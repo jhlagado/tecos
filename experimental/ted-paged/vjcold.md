@@ -100,6 +100,10 @@ node tools/fmtcheck.mjs experimental/ted-paged/rc-style.dat
 
 ## Remaining qualification
 
+Follow-up [localized source-sector cuts](vjcuts.md) test selected persisted
+old/new subsets during apply, rollback and cold repair. The complete-sector
+snapshots above remain historical evidence with their original runner hashes.
+
 This qualifies selected source-file recovery paths for the localized hot writer's
 unchanged serialization. No implementation change to the cold reader is claimed.
 It does not finish arbitrary source-data tear/reset, directory/controller/power
