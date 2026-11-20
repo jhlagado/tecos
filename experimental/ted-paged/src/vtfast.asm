@@ -86,7 +86,8 @@ VFSAVE:
 ; One backing-record cache in VTBUF.
 ; Tag with aligned offset and FCB.
 ; Invalidate before every miss read.
-; Publish only after successful close.
+; Reference waits for successful close.
+; Scoped chunks await final VHEND.
 
 VTLOAD:
   ld hl,VCCUR
@@ -114,14 +115,7 @@ VTLOAD:
 .miss:
   xor a
   ld (VCHAVE),a
-  call VTFOPEN
-  ld a,(VERR)
-  or a
-  ret nz
-  call VTFREAD
-  or a
-  call nz,VIO
-  call VTFCLOSE
+  call VHLOAD
   ld a,(VERR)
   or a
   ret nz

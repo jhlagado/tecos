@@ -235,3 +235,7 @@ Save/recovery and integrated editor qualification remain separate open work.
 [Optional bounded read caches](vtcache.md) compare a checked immutable-root span
 finger and one backing record with the uncached reference at identical RAM.
 Mode zero remains the default; complete editor/Save qualification stays open.
+
+[Explicit retained reader scopes](vhread.md) compare backing open/close reuse
+with the per-read reference, including final checked cleanup. Retained chunks
+remain provisional until end; no Save or incumbent promotion is included.

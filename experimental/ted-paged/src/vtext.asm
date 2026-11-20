@@ -161,7 +161,7 @@ VTGUARD:
   ld a,(VTREADY)
   cp 1
   jp nz,VCLOSED
-  ret
+  jp VHCHK
 
 ; Validate kind/offset/length against
 ; the scanned backing, without I/O.
@@ -222,6 +222,7 @@ VTEDIT:
 ; VTN bytes in VTOUT, at most one span
 ; and backing record. EOF = 0, no I/O.
 ; Error exposes zero bytes. VPOS stays.
+; Scoped chunks await final VHEND.
 
 VTREAD:
   xor a

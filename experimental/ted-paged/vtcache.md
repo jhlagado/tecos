@@ -1,5 +1,9 @@
 # Bounded read acceleration for fixed text backings
 
+This records `6dcd7e7`. [Optional retained-reader scopes](vhread.md) now compare
+per-read and retained FCB lifetimes; outside a scope the reference stays closed
+between chunks. Retained chunks require a successful final `VHEND`.
+
 The separate byte-backed candidate now offers `VTMODE` bits 1 (span finger) and
 2 (one backing record). Modes 0/1/2/3 share exactly the same binary and reserved
 RAM. Mode zero remains the uncached reference/default. This remains a diagnostic
