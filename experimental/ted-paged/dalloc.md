@@ -116,12 +116,10 @@ node tools/fmtcheck.mjs experimental/ted-paged/al-style.dat
 
 ## Next work
 
-Native creation/preallocation still needs implementation. Keep the verified name/
-allocator context through MAKE and allocation, retain uncertain partial files,
-prove complete map/size/readback and only then publish a valid reservation header.
-Compare one-write-per-block allocation with complete filling under identical
-safety obligations. Existing unmarked/foreign files must never be erased or
-silently reused. [Replacement work](replace-next.md) still requires session/
-creation ownership, prepared copies, source/new-output identities and native
-partition recovery before any source publication. Existing TED and public
-TEC-OS/Viewer bundles remain unchanged; W08 and the roadmap remain open.
+[Native reservation creation](dcreate.md) now implements checked MAKE,
+preallocation, allocation/size/initialized-byte readback, ownership audit and
+reservation-header certification. Existing unmarked/foreign files are never
+erased or silently reused. [Replacement work](replace-next.md) still requires
+prepared copies, source/new-output identities and native partition recovery
+before source publication. Existing TED and public TEC-OS/Viewer bundles remain
+unchanged; W08 and the roadmap remain open.

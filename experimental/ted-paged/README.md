@@ -39,11 +39,12 @@ A [native same-volume catalog stream](dstream.md) now captures and verifies a
 reserved diagnostic body without rescanning each page. Its checked reservation
 header is not prepared replacement intent.
 [Guarded capture entries](dguard.md) now audit the reservation's complete
-allocation against every live directory entry before body writes. Native
-creation and durable replacement intent remain open.
+allocation against every live directory entry before body writes.
+[Native creation](dcreate.md) now certifies the diagnostic reservation; durable
+replacement intent remains open.
 A [read-only creation preflight](dalloc.md) now proves current-user name absence
-and reconciles the complete allocation bitmap before reservation creation. It
-does not yet create a file.
+and reconciles the complete allocation bitmap before reservation creation. The
+factory consumes that gate through allocation/readback and header verification.
 
 Owner clarification, 20 November: read/write efficiency is a continuing design
 requirement, not work deferred until the editor functions. Measure native
@@ -305,3 +306,9 @@ practical performance remain unqualified.
 Save link using the separate frozen recovery executable. Selected fresh-boot
 source repair passes; unsaved editor-session recovery and broad qualification
 remain open.
+
+[Native reservation creation](dcreate.md) now completes the diagnostic factory
+through preallocation, persisted readback, map audit and typed-cookie checks.
+Block-start allocation reduces A/B sector writes from 69/134 to 9/10 at equal
+RAM, preserving uncertain partial files. Prepared intent and source replacement
+remain open; a reservation cookie is not a Save receipt.

@@ -27,20 +27,15 @@ The roughly 90-second 64-KiB export reference is not a practical adoption result
 
 ## Implementation slices and acceptance
 
-[Native creation preflight](dalloc.md) now checks name absence, raw-directory
-allocation structure, logged-vector/free-space agreement and admission with 54
-native-driver cases. No file is created. The next implementation must consume
-that checked context through creation/preallocation and header certification;
-partial unmarked files remain unknown and cannot be deleted by assumption.
-
-[Guarded native capture](dguard.md) now audits the reserved target's map against
-the complete raw directory before body writes, with selected alias/failure cases.
-The next slice is native reservation creation: prove exact-name absence through
-complete checked enumeration, validate allocator assumptions before allocating,
-retain uncertain partial files, and certify allocation/size before publishing a
-valid reservation header. Compare per-block preallocation with complete filling
-under identical safety/readback obligations; neither private-name suffixes nor
-a single failed normal search establish ownership. Prepared intent remains open.
+[Native reservation creation](dcreate.md) now consumes the checked absence/
+allocator context through MAKE, preallocation, size/initialized-byte readback,
+complete map ownership audit, typed-cookie write and fresh native verification.
+Block-start allocation reduces writes under the same ownership/header checks;
+untouched body bytes remain unspecified until full capture. Existing names and
+uncertain partial files are preserved. This is a diagnostic reservation, not a
+prepared replacement intent or an authority to rename source files. The next
+slice must bind complete old/new identities and catalog ownership into a distinct
+persistent intent and cold native inspector before source publication.
 
 1. **Specify and natively capture immutable intent.** Use a distinct versioned
    format binding owner/session/sequence, drive/user/canonical names, old and new
