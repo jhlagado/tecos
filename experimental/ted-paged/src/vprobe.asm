@@ -8,6 +8,7 @@
 %INCLUDE "vnode.asm"
 %INCLUDE "vbatch.asm"
 %INCLUDE "vpack.asm"
+%INCLUDE "vsplice.asm"
 
 VCODE:
   DS (STACK-256-$)>>15

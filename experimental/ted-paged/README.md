@@ -195,3 +195,8 @@ packing, general splicing, byte integration and broader qualification stay open.
 1.632 to 0.885 emulated seconds and allocated history from 120 to 32 KiB after
 32 updates, at the same binary/RAM. The 43 new/100 regression checks do not
 complete general splicing, byte integration, compaction or editor qualification.
+
+[Local descriptor-count edits](vsplice.md) now insert/delete at known boundaries
+within a packed leaf, including inclusive insertion EOF and empty roots. Older
+roots stay immutable; leaf overflow and nonroot underflow refuse before writes.
+General splicing/rebalancing, byte backing and full qualification remain open.

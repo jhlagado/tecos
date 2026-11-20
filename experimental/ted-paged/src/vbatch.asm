@@ -1,5 +1,5 @@
 ; Optional operation-wide node barrier.
-; Only VREPL enters a batch. Provisional
+; Mutations enter a batch. Provisional
 ; IDs stay internal until full verified
 ; publication. Reference mode reserves
 ; the identical code and state budget.

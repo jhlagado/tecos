@@ -159,7 +159,16 @@ VPFIND:
   ld hl,VPLOOP
   dec (hl)
   jr nz,.record
-  jp VBAD
+  ld a,(VALLOWE)
+  or a
+  jp z,VBAD
+  ld hl,VREM
+  call NONZERO
+  jp nz,VBAD
+  ld hl,(VPPTR)
+  ld (VPITEM),hl
+  ld hl,VSPAN+5
+  jp ZERO32
 
 ; VBUF still holds verified old leaf.
 ; Other descriptors remain identical.

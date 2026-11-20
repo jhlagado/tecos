@@ -178,6 +178,10 @@ VSEEK:
 
 VSEARCH:
   xor a
+  ld (VALLOWE),a
+
+VSRUN:
+  xor a
   ld (VDEPTH),a
   ld (VEXPECT),a
   ld (VPFMT),a
@@ -218,7 +222,12 @@ VSEARCH:
   ld de,VBUF+4
   call CMP32
   jp c,VRANGE
+  jr nz,.inside
+  ld a,(VALLOWE)
+  or a
   jp z,VRANGE
+
+.inside:
   ld a,(VBUF)
   or a
   jp z,.leaf
@@ -334,26 +343,7 @@ VREPL:
   ld hl,VNEWLEN
   ld de,VSPEC+5
   call ADD32
-  ld hl,VPUBLISH
-  ld de,VTOTAL
-  call COPY32
-  ld hl,VPUBLISH
-  ld de,VOLDLEN
-  call SUB32
-  ld hl,VPUBLISH
-  ld de,VNEWLEN
-  call ADD32
-  ld a,(VPUBLISH+3)
-  or a
-  jp nz,VRANGE
-  ld a,(VDEPTH)
-  inc a
-  ld e,a
-  ld d,0
-  ld hl,(VNEXT)
-  add hl,de
-  jp c,VRANGE
-  call VBSTART
+  call VBEGIN
   ld a,(VERR)
   or a
   ret nz
@@ -370,6 +360,8 @@ VREPL:
   ld a,(VERR)
   or a
   jp nz,VBABORT
+
+VASCEND:
 
 .parent:
   ld a,(VDEPTH)
@@ -453,6 +445,35 @@ VREPL:
   call VBAD
   jp VBABORT
 
+; Check full operation before writes.
+
+VBEGIN:
+  ld hl,VPUBLISH
+  ld de,VTOTAL
+  call COPY32
+  ld hl,VPUBLISH
+  ld de,VOLDLEN
+  call SUB32
+  ld hl,VPUBLISH
+  ld de,VNEWLEN
+  call ADD32
+  ld a,(VPUBLISH+3)
+  or a
+  jp nz,VRANGE
+  ld a,(VDEPTH)
+  inc a
+  ld e,a
+  ld d,0
+  ld hl,(VNEXT)
+  add hl,de
+  jp c,VRANGE
+  call VBSTART
+  ld a,(VERR)
+  or a
+  ret nz
+  ret
+
+VALLOWE:  DB    0
 VSPEC:    DS    9
 VPOS:     DS    4
 VSPAN:    DS    9
