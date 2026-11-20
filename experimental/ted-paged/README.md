@@ -41,6 +41,9 @@ header is not prepared replacement intent.
 [Guarded capture entries](dguard.md) now audit the reservation's complete
 allocation against every live directory entry before body writes. Native
 creation and durable replacement intent remain open.
+A [read-only creation preflight](dalloc.md) now proves current-user name absence
+and reconciles the complete allocation bitmap before reservation creation. It
+does not yet create a file.
 
 Owner clarification, 20 November: read/write efficiency is a continuing design
 requirement, not work deferred until the editor functions. Measure native

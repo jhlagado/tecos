@@ -27,6 +27,12 @@ The roughly 90-second 64-KiB export reference is not a practical adoption result
 
 ## Implementation slices and acceptance
 
+[Native creation preflight](dalloc.md) now checks name absence, raw-directory
+allocation structure, logged-vector/free-space agreement and admission with 54
+native-driver cases. No file is created. The next implementation must consume
+that checked context through creation/preallocation and header certification;
+partial unmarked files remain unknown and cannot be deleted by assumption.
+
 [Guarded native capture](dguard.md) now audits the reserved target's map against
 the complete raw directory before body writes, with selected alias/failure cases.
 The next slice is native reservation creation: prove exact-name absence through
