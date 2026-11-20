@@ -27,6 +27,15 @@ The roughly 90-second 64-KiB export reference is not a practical adoption result
 
 ## Implementation slices and acceptance
 
+[Guarded native capture](dguard.md) now audits the reserved target's map against
+the complete raw directory before body writes, with selected alias/failure cases.
+The next slice is native reservation creation: prove exact-name absence through
+complete checked enumeration, validate allocator assumptions before allocating,
+retain uncertain partial files, and certify allocation/size before publishing a
+valid reservation header. Compare per-block preallocation with complete filling
+under identical safety/readback obligations; neither private-name suffixes nor
+a single failed normal search establish ownership. Prepared intent remains open.
+
 1. **Specify and natively capture immutable intent.** Use a distinct versioned
    format binding owner/session/sequence, drive/user/canonical names, old and new
    logical/physical lengths and complete content fingerprints, geometry and

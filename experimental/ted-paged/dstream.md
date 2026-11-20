@@ -119,6 +119,10 @@ node tools/fmtcheck.mjs experimental/ted-paged/s-style.dat
 
 ## Remaining W08 work
 
+[New guarded entries](dguard.md) now check reserved-target block ownership
+before invoking this frozen producer. This original entry and its report retain
+their stated preconditions; applications must not bypass the new guard.
+
 [Replacement work](replace-next.md) still needs safe native reservation/creation,
 allocation ownership/alias validation, source/new-output fingerprints, bound
 extent-role serialization, independently checked prepared copies and native cold

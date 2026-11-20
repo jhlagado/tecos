@@ -38,6 +38,9 @@ Persistent replacement intent remains unimplemented.
 A [native same-volume catalog stream](dstream.md) now captures and verifies a
 reserved diagnostic body without rescanning each page. Its checked reservation
 header is not prepared replacement intent.
+[Guarded capture entries](dguard.md) now audit the reservation's complete
+allocation against every live directory entry before body writes. Native
+creation and durable replacement intent remain open.
 
 Owner clarification, 20 November: read/write efficiency is a continuing design
 requirement, not work deferred until the editor functions. Measure native
