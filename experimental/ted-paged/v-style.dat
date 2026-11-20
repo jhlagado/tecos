@@ -162,6 +162,24 @@
       "namespace": "vindex",
       "kind": "source",
       "sha256": "04ad7236c850409ab18edeb0c6da6a0e80ea6d4c3c9017a23806ab5247842861"
+    },
+    {
+      "path": "src/vsprobe.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "68f93bc40581ffc6db6c2d12906b022786b29dc9b0406ac6fc54531b90bb9ed1"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "4fb00e07da86ba73efdc288fcafe39a63665c9d4f174bd8e5d2d675ec706babb"
+    },
+    {
+      "path": "src/vspace.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "0458aae29e30014456bee42ff39011cffdb1eda4da31ff040c914c7ac8abb292"
     }
   ],
   "protectedRows": [
@@ -2264,6 +2282,363 @@
       "text": "VDOFF:    DS    4",
       "sha256": "1d5bbcc79ffc49ff8f49c82430f53aadee72dfa75ad47399c78cda0ae5eec197",
       "reason": "Changed-range comparison diagnostic data/layout"
+    },
+    {
+      "path": "src/vsprobe.asm",
+      "line": 11,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 6,
+      "text": "VAPUT     EQU   $4400",
+      "sha256": "d74c143278c5e1020ed8ed9812194b6b5c5eda3839acc16b086d8bc6abd0cff7",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 7,
+      "text": "VABUF     EQU   $4800",
+      "sha256": "eda2f01c61b852cec9532e902b17ef1a90e3272038196f88e8265328052b8a7b",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 486,
+      "text": "VAREADY:  DB    0",
+      "sha256": "c6a5992832f79a6753f67e43bb67857e9b8a687de04a31c03e40943bd47d646b",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 487,
+      "text": "VAACT:    DB    0",
+      "sha256": "687e5a17b40b9cf66bf815da674a91039941090dc33a2cd9aab04dbc15749de6",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 488,
+      "text": "VAWORK:   DB    0",
+      "sha256": "e47c8e464780d2eae02eb861978e5c25f4481e97f1da2abe64126c6b838ffa9d",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 489,
+      "text": "VAUSER:   DB    0",
+      "sha256": "e8ba03326545ad792bdb14094eec8ce23b812ebf5ed0eea8dd3499715448468c",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 490,
+      "text": "VACOUNT:  DW    0",
+      "sha256": "8587fd3f5e37f2a6c0c159e0ba9f09403d57574067a637c6bc91a215fc837e86",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 491,
+      "text": "VALEFT:   DW    0",
+      "sha256": "443f7b2d6f12f681233337b24e9aab646945f71ad854d1a7f5090e1c0081cae2",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 492,
+      "text": "VACHUNK:  DW    0",
+      "sha256": "4e5d8be15ac1b33949c869c344dbb66b886e11b8aca405ebdb7798f196321224",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 493,
+      "text": "VAINPTR:  DW    0",
+      "sha256": "c3f4f0aa3b49026cba1ddf33ce9b181122e735ba5cfafcf15719ddca5c30f570",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 494,
+      "text": "VATAIL:   DS    4",
+      "sha256": "97fe7da953e6c8d131d261ae31fc8fb3e79737d3124393c9f4ff19ef7e3018cc",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 495,
+      "text": "VABASE:   DS    4",
+      "sha256": "7de5378c5364fcd21e38ec21aa792b38292b90db6db8ef45ac0ced070ea196a2",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 496,
+      "text": "VAPOS:    DS    4",
+      "sha256": "d35f91215091e3792464c1f1a4dfea2604c829fd245c9c5aff41270050071bb0",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 497,
+      "text": "VATEMP:   DS    4",
+      "sha256": "ff5a7ecf361f596260277f193211575e3468c51334f18575fcb4c8b786a157c9",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 498,
+      "text": "VAADD:    DS    4",
+      "sha256": "228cf6a839ed662feb5f5c7721f907369df02dbae09ce081d144f06b8b2201cc",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 499,
+      "text": "VASTEP:   DB    128,0,0,0",
+      "sha256": "710023aeb43b461ad4cda166bc0b6076b8648b0e83df2ce4bd2eb9ca83b60e6b",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 500,
+      "text": "VALIMIT:  DB    0,0,$80,0",
+      "sha256": "f07babd2a8a559d75fba04eb8f8bfaace01754b93d89e8d4e44ba903cb658e02",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 501,
+      "text": "VANAME:   DB    \"VLOG    VXP\"",
+      "sha256": "841f8a2549dd18a1ecee86889ec3b74fb01339719f1dac435e3945a938541021",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 502,
+      "text": "VAFCB:    DB    2,\"VLOG    VXP\"",
+      "sha256": "aded8f4e6587d21ac41f5eff4bd8cd70ddec9e549049b1e744b2e2bf08634682",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vsappend.asm",
+      "line": 503,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 8,
+      "text": "VSDBUF    EQU   $6480",
+      "sha256": "cdbd19141b08d944f1f3e76b468b854a5d7e7b6485f529d89d396aa06b734f19",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 448,
+      "text": "VSPEND:   DB    0",
+      "sha256": "1f33f20df46896c23e0ead705ae817a6117c076cce1ad3e9f0a16304c367e395",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 449,
+      "text": "VSMODE:   DB    0",
+      "sha256": "72c51134b06b44e083cba3f4245e753391392d092106e38f6a36140194b776d4",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 450,
+      "text": "VSPASS:   DB    0",
+      "sha256": "1f7100edcd28d64dc02ffe409e6a10932dd4171c85906168277c11b6d78bf911",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 451,
+      "text": "VSDEF:    DB    0",
+      "sha256": "b7457bd281e27d039239e2d035b89b94adb7be56b20169747643b01f5ecb91b3",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 452,
+      "text": "VSBSH:    DB    0",
+      "sha256": "f9b22ba9f32a36dc4955b04966b5adc4fa0bd2292b82d6b15bf4ad90cce970cf",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 453,
+      "text": "VSSH:     DB    0",
+      "sha256": "d0957fef02f8286b05b17aa209614998b9cab2081d27f2cfe93d6ab0e4bd66c7",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 454,
+      "text": "VSDPB:    DW    0",
+      "sha256": "0d44ba33d7557e5cae0a8cd03b17277de16a46e82ceee4e919988e76dfd44a61",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 455,
+      "text": "VSDSM:    DW    0",
+      "sha256": "e0fd845ed95f7c26a743d7b6bd96f224f3f856cd81df6b1fc426f8233284c4e3",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 456,
+      "text": "VSDRM:    DW    0",
+      "sha256": "77b57e02db93b6fca5b2482d91c0d7b1951d9fd10ed4f0e5aa309f84c9f72af0",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 457,
+      "text": "VSDIRTOT: DW    0",
+      "sha256": "c5a18f17c4a3bafdb36f01a10fb32f0f11a6b008badaaf56650c46f5abcd5ef5",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 458,
+      "text": "VSDIRAT:  DW    0",
+      "sha256": "01326ec242be32e105360a75546c9389b591e834cfb80f15cdb3b1371f72ac82",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 459,
+      "text": "VSFREE:   DS    4",
+      "sha256": "e14766cb245520985957f7063f9802722b06e488629c87058a7f9aefc594b3e1",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 460,
+      "text": "VSDFREE:  DS    4",
+      "sha256": "6b7eed1b2c10b637acb5b3dae58e1819f0b0a1a446cb74f9ae3c10ddf4e253b5",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 461,
+      "text": "VSLOG:    DS    4",
+      "sha256": "85925931736e12e95a6641f493838e4092a809fd761a4f84b47d3c4aff55c921",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 462,
+      "text": "VSENDLOG: DS    4",
+      "sha256": "6ea888ca3862c22027abccfcfcb21f43a386c62c2eefab8afea739b7f1c068e6",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 463,
+      "text": "VSINDEX:  DS    4",
+      "sha256": "a7c93b1b0be75237d77db1ac9dc449b1168a3319c986fad5d673fee5e1ba36de",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 464,
+      "text": "VSENDIDX: DS    4",
+      "sha256": "6aa427e9bc1565a64510ff06fbd9a485d74822249c98df405dc9c6381dff4c2f",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 465,
+      "text": "VSOLD:    DS    4",
+      "sha256": "4ccf48b370207f33a4e75d389d87e0868e83ed045bc15143a6627f1b6373ba6f",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 466,
+      "text": "VSEND:    DS    4",
+      "sha256": "32f2a14e6b7064dba040dfd54f7eb099087cde2799bc22fba4add779f8d77d09",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 467,
+      "text": "VSACUR:   DS    4",
+      "sha256": "f4fd79cf76c13039d8491afe742020578ea3e7cb83c59a658be97775931581c2",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 468,
+      "text": "VSTEMP:   DS    4",
+      "sha256": "788e658e6f3b06fbed95ea29d13f8d844c9212aa7210da7c98aa7bfed5e3b0a5",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 469,
+      "text": "VSBIAS:   DS    4",
+      "sha256": "09d34b1712853d8e37b5357d84cc61005e4a0ba395136d6ebd244e9f34f35ca6",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 470,
+      "text": "VSADD:    DS    4",
+      "sha256": "2f55813919a355987b224867c75990e221f2abcc838256e029bbc63421ba3695",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 471,
+      "text": "VSONE:    DB    1,0,0,0",
+      "sha256": "0917a20b2f2ee2f7309a0405d3d31b55756e565259d0427d2a833950a7c80b98",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 472,
+      "text": "VSLIMIT:  DB    0,0,1,0",
+      "sha256": "eabb882796d49ed3d4760514e18f2479ea03c831e86fe02477266f69d2593ade",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 474,
+      "text": "VSBNEED:  DS    4",
+      "sha256": "460a3a3d8c3e906eaee0f8e4a657a79b4fd3a9a6a92b4db4df8e1396bd68f24a",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 475,
+      "text": "VSNEDIR:  DS    4",
+      "sha256": "c7a58b70a4116d1d589933abea873f7963c11953cdb1f1aa098c7fc0a6487fa7",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 476,
+      "text": "VSSFCB:   DB    '?'",
+      "sha256": "ede6b18a98e8f9ecd306f10cc5887fa0f7fd7c903b0040ee85ff5ea1e601323d",
+      "reason": "Optional space preflight diagnostic data/layout"
+    },
+    {
+      "path": "src/vspace.asm",
+      "line": 477,
+      "text": "  DS 35",
+      "sha256": "706d9becd134c79b6d89deb4e73cb22c4678d87920a2bcd1723fa7d7c74e9145",
+      "reason": "Optional space preflight diagnostic data/layout"
     }
   ],
   "exceptions": []

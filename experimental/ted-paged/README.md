@@ -252,3 +252,8 @@ The [changed-range spill comparison](vdiff.md) measures whole-window versus
 checked prefix/suffix trimming with the same binary and 18,628-byte RAM budget.
 Insert/delete/no-op benefits and replacement overhead remain separate evidence;
 the default stays whole-window and no production adoption is claimed.
+
+The [optional private-spill space preflight](vspace.md) measures per-file block
+and directory rounding before append/index writes. It preserves accepted state
+on selected failures, but full directory scans and coarse early refusals make
+it unsuitable for default adoption; production admission stays open.
