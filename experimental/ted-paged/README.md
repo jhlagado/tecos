@@ -231,3 +231,7 @@ The separate [read-only byte-backing diagnostic](vtext.md) now follows localized
 index references into ordinary source/insertion text files. It validates backing
 ranges and supports bounded native reads. Append ownership, source identity,
 Save/recovery and integrated editor qualification remain separate open work.
+
+[Optional bounded read caches](vtcache.md) compare a checked immutable-root span
+finger and one backing record with the uncached reference at identical RAM.
+Mode zero remains the default; complete editor/Save qualification stays open.

@@ -20,6 +20,7 @@ VTOPEN:
   ld a,(VTREADY)
   or a
   jp nz,VBUSY
+  call VTDROP
   ld a,(VWORK)
   ld (VTFCB),a
   ld hl,VTFCA
@@ -229,6 +230,9 @@ VTREAD:
   ld a,(VERR)
   or a
   ret nz
+  ld a,(VTMODE)
+  cp 4
+  jp nc,VRANGE
   ld hl,(VTREQ)
   dec hl
   ld a,h
@@ -242,7 +246,7 @@ VTREAD:
   call CMP32
   jp c,VRANGE
   ret z
-  call VSEEK
+  call VTFIND
   ld a,(VERR)
   or a
   ret nz
@@ -251,6 +255,7 @@ VTREAD:
   ld a,(VERR)
   or a
   ret nz
+  call VFSAVE
   ld hl,VTOFF
   ld de,VSPAN+1
   call COPY32
@@ -289,14 +294,7 @@ VTREAD:
 .count:
   ld a,b
   ld (VTCOPY),a
-  call VTFOPEN
-  ld a,(VERR)
-  or a
-  ret nz
-  call VTFREAD
-  or a
-  call nz,VIO
-  call VTFCLOSE
+  call VTLOAD
   ld a,(VERR)
   or a
   ret nz

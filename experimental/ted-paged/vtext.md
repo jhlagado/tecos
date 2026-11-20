@@ -1,5 +1,8 @@
 # Read-only byte backing for the localized candidate
 
+This records the `160ebbe` baseline. [Optional bounded caches](vtcache.md) now
+provide a same-binary/RAM comparison; mode zero remains the uncached default.
+
 `vtprobe.asm` links the existing metadata candidate with `vtext.asm` as a
 separate diagnostic. Existing `vprobe.asm`, its fixture and prior reports stay
 unchanged. This slice follows index references into actual ordinary text files;
