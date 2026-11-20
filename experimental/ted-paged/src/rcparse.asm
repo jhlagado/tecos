@@ -14,6 +14,7 @@ RCINSPEC:
   ld (RCROOT),a
   ld (RCHAD),a
   ld (RCWIT),a
+  ld (RCCERT),a
   ld (RCGOOD),a
   ld (RCBODIES),a
   ld (RCBADMRK),a
@@ -58,9 +59,6 @@ RCINSPEC:
   ld a,(RCBODIES)
   cp 2
   jp nz,JUNSURE
-  ld a,(RCBADMRK)
-  or a
-  jp nz,JUNSURE
 
 .terminal:
   ld hl,RCHEAD
@@ -74,6 +72,22 @@ RCINSPEC:
   ret nz
   ld a,(RCFLAGS)
   inc a
+  ld (RCACTION),a
+  ld a,(RCFLAGS)
+  or a
+  ret nz
+  ld a,(RCBADMRK)
+  or a
+  ret z
+  ld a,(RCMATCH)
+  and 1
+  ret nz
+  ld a,(RCMATCH)
+  and 2
+  jp z,JUNSURE
+  ld a,1
+  ld (RCCERT),a
+  ld a,2
   ld (RCACTION),a
   ret
 
@@ -261,6 +275,12 @@ RCTERMIN:
   jr z,.abort
   xor a
   ld (JERR),a
+  ld ix,JMARK
+  call JCRC508
+  ld hl,JMCRC
+  ld de,JTEMP
+  call CMP32
+  jp z,JCONFL
   ld hl,JMARK
   ld bc,512
   ld d,0
@@ -417,3 +437,5 @@ RCOFFSET: DW    4,0
 
 RCHAD:    DB    0
 RCWIT:    DB    0
+
+RCCERT:   DB    0

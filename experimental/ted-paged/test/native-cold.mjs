@@ -168,8 +168,9 @@ for (const [fn, target] of [[34, 'JSRCFCB'], [16, 'JSRCFCB'], [20, 'IDFCB'], [16
 const uncertainMarker = machine(Buffer.from(original));
 const markerRecord = volume(uncertainMarker.image, 'A').read('EDIT.JA0').length / 128 - 4;
 const junk = Buffer.alloc(128); junk[0] = 84;
-uncertainMarker.write('EDIT.JA0', markerRecord, junk); inspect(Buffer.from(uncertainMarker.image), 6);
-rows.push({ case: 'nonblank invalid terminal with no surviving receipt freezes rather than guessing rollback' });
+uncertainMarker.write('EDIT.JA0', markerRecord, junk); inspect(Buffer.from(uncertainMarker.image), 0, 1);
+assert.equal(recoverTwice(Buffer.from(uncertainMarker.image),physicalBefore,3),false);
+rows.push({ case: 'invalid terminal with exact before snapshot certifies abort without source writes' });
 // Build an individually valid contradictory abort receipt through native CRC.
 p.m.write(s.JMKIND, 2); assert.equal(p.call('JBUILDM').error, 0);
 const abortMarker = Buffer.from(Array.from({length:512}, (_, i) => p.m.read(s.JMARK + i)));

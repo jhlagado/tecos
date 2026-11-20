@@ -100,21 +100,27 @@ RCRECOV:
   ld (RCFIXED),a
 
 .receipt:
+  ld a,(RCCERT)
+  or a
+  ld a,1
+  jr nz,.publish
   ld a,(RCACTION)
   cp 1
   ret nz
-
-; Only two complete blank-marker
-; copies can reach uncommitted repair.
-; Never replace a known valid commit.
-
   ld a,2
+
+; No valid receipt is overwritten. An
+; invalid marker permits certification
+; only for an exact checked snapshot.
+
+.publish:
   ld (JMKIND),a
   call JTERMIN
   ld a,(JERR)
   or a
   jp nz,JUNSURE
-  ld a,3
+  ld a,(JMKIND)
+  inc a
   ld (RCACTION),a
   ret
 

@@ -20,7 +20,8 @@ PG2 now adds the native span-edit prototype described below. A live fixed-size [
 [cold validation/repair fixture](cold.md) now exist. Full recovery qualification,
 [Live retirement hardening](retirement.md) preserves terminal proof during
 mate-sector cuts. [Completion witnesses](witness.md) survive deletion of both
-journals; persistent creation ownership, working-store reclamation and
+journals. [Source-sector interruption checks](sourcecuts.md) cover selected
+write/rollback/repair boundaries; persistent creation ownership, reclamation and
 interactive integration remain later slices. Do not
 promote the read cache or this editing probe as a complete editor.
 

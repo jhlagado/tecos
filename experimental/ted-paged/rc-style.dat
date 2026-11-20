@@ -89,7 +89,7 @@
       "path": "src/rcparse.asm",
       "namespace": "rc",
       "kind": "source",
-      "sha256": "db663f31aafeb8046f67bbfbac993e53dcf16fa824f9865232b10463225926fc"
+      "sha256": "20fddd563df479203817cce3fa97f70e96bc9a991d051ea31195d5c3bfd0ece9"
     },
     {
       "path": "src/rcsource.asm",
@@ -101,7 +101,7 @@
       "path": "src/rcrepair.asm",
       "namespace": "rc",
       "kind": "source",
-      "sha256": "26d12fae445ed6b802eb2f95b33555e3b1e3062ed3aff22ef6dce159da85aab6"
+      "sha256": "cd26155f4d97b760fcbe242003763e606d0801b6d2ce09e2e80a5d6b44ed3259"
     },
     {
       "path": "src/jwcore.asm",
@@ -1616,104 +1616,6 @@
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
-      "path": "src/rcparse.asm",
-      "line": 8,
-      "text": "RCHEAD    EQU   $6A00",
-      "sha256": "41f0daddecac49e8c32aae30f37e75f857617fdc8f25ac5a1832935e8b3b15f5",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 9,
-      "text": "RCCUR     EQU   $6C00",
-      "sha256": "b23c6c5f28ed1059f1537c960984e96eb155fb68d0426728588f796c00f01e89",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 405,
-      "text": "RCSEQ:    DW    1,0",
-      "sha256": "c8ec0e508f73d4cd68da05c15cac8e3cb7a713e1af875ead9eb707d683e47445",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 406,
-      "text": "RCNONCE:  DW    $9BDF,$1357",
-      "sha256": "dc7d1e6d2f97f01e22273a6a8d7df5f1c473adc47f0a754c152d0128ba88f282",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 407,
-      "text": "RCROOT:   DB    0",
-      "sha256": "a8ed028c457ef22a675873ce20135aad1690aeabd1cae7a0f269eba96638e273",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 408,
-      "text": "RCGOOD:   DB    0",
-      "sha256": "6c1b5b96532964a6cc38bc4bdddce7b9726d8b684f40c07758a33cda74d5860c",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 409,
-      "text": "RCFLAGS:  DB    0",
-      "sha256": "d6356e7141277dbfc5f70bf4932ed6bc9dcc38e85600b15a96c025e80bb6b384",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 410,
-      "text": "RCPICK:   DB    0",
-      "sha256": "3c2c82f255d6748d70b651071ecea62f778eaf753788028b03b59dd39f4938bd",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 411,
-      "text": "RCACTION: DB    0",
-      "sha256": "dd8ffe657c42c58f25f5b20403389f56553d6e32ccfdc90dea278e802531cccd",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 413,
-      "text": "RCBODIES: DB    0",
-      "sha256": "3a4b7a4c44cf5d5d562991319434c180ee5bcac3269c1a55a365de6e0fd0a98d",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 414,
-      "text": "RCBADMRK: DB    0",
-      "sha256": "09808f75cae694b063c3de7fa17a7907639f07e9afc6824593ec2b639fe98d2c",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 416,
-      "text": "RCOFFSET: DW    4,0",
-      "sha256": "8bcc047b88d5a903bd1e54da81249acbdb9c49e825921e026cfe8e7b7e631e43",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 418,
-      "text": "RCHAD:    DB    0",
-      "sha256": "c70402b67238e07f75db6b9565c250af042ea64b2333f0ac861b1a96ea36bdaa",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcparse.asm",
-      "line": 419,
-      "text": "RCWIT:    DB    0",
-      "sha256": "31a0a428d4c54453610fd94f5a13fe966bf63d653e2f07e571f1eb8cc6d582fd",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
       "path": "src/rcsource.asm",
       "line": 230,
       "text": "RCREC:    DS    4",
@@ -1781,13 +1683,6 @@
       "line": 240,
       "text": "RCMATCH:  DB    0",
       "sha256": "8cc65abe53b086009b4342ff5642d45fbf0f8d5ba08daabc81b9e203dc2e6651",
-      "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
-    },
-    {
-      "path": "src/rcrepair.asm",
-      "line": 121,
-      "text": "RCFIXED:  DB    0",
-      "sha256": "87291cd198d5f6d8a37473494152ba83604a058087663e41d210ea9b874dc277",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
     },
     {
@@ -1901,6 +1796,118 @@
       "text": "JWTERM:   DB    0",
       "sha256": "bd8193a77fab947b507cdedf27054da8847b060e2e469baa48014d9bd691b98f",
       "reason": "Explicit native journal/witness layout; independent review and qualification are separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 8,
+      "text": "RCHEAD    EQU   $6A00",
+      "sha256": "41f0daddecac49e8c32aae30f37e75f857617fdc8f25ac5a1832935e8b3b15f5",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 9,
+      "text": "RCCUR     EQU   $6C00",
+      "sha256": "b23c6c5f28ed1059f1537c960984e96eb155fb68d0426728588f796c00f01e89",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 425,
+      "text": "RCSEQ:    DW    1,0",
+      "sha256": "c8ec0e508f73d4cd68da05c15cac8e3cb7a713e1af875ead9eb707d683e47445",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 426,
+      "text": "RCNONCE:  DW    $9BDF,$1357",
+      "sha256": "dc7d1e6d2f97f01e22273a6a8d7df5f1c473adc47f0a754c152d0128ba88f282",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 427,
+      "text": "RCROOT:   DB    0",
+      "sha256": "a8ed028c457ef22a675873ce20135aad1690aeabd1cae7a0f269eba96638e273",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 428,
+      "text": "RCGOOD:   DB    0",
+      "sha256": "6c1b5b96532964a6cc38bc4bdddce7b9726d8b684f40c07758a33cda74d5860c",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 429,
+      "text": "RCFLAGS:  DB    0",
+      "sha256": "d6356e7141277dbfc5f70bf4932ed6bc9dcc38e85600b15a96c025e80bb6b384",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 430,
+      "text": "RCPICK:   DB    0",
+      "sha256": "3c2c82f255d6748d70b651071ecea62f778eaf753788028b03b59dd39f4938bd",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 431,
+      "text": "RCACTION: DB    0",
+      "sha256": "dd8ffe657c42c58f25f5b20403389f56553d6e32ccfdc90dea278e802531cccd",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 433,
+      "text": "RCBODIES: DB    0",
+      "sha256": "3a4b7a4c44cf5d5d562991319434c180ee5bcac3269c1a55a365de6e0fd0a98d",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 434,
+      "text": "RCBADMRK: DB    0",
+      "sha256": "09808f75cae694b063c3de7fa17a7907639f07e9afc6824593ec2b639fe98d2c",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 436,
+      "text": "RCOFFSET: DW    4,0",
+      "sha256": "8bcc047b88d5a903bd1e54da81249acbdb9c49e825921e026cfe8e7b7e631e43",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 438,
+      "text": "RCHAD:    DB    0",
+      "sha256": "c70402b67238e07f75db6b9565c250af042ea64b2333f0ac861b1a96ea36bdaa",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 439,
+      "text": "RCWIT:    DB    0",
+      "sha256": "31a0a428d4c54453610fd94f5a13fe966bf63d653e2f07e571f1eb8cc6d582fd",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcparse.asm",
+      "line": 441,
+      "text": "RCCERT:   DB    0",
+      "sha256": "adcba1111ed137719641f71a017ec3c6b2012b3532552fa1e214641bfc3de387",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
+    },
+    {
+      "path": "src/rcrepair.asm",
+      "line": 127,
+      "text": "RCFIXED:  DB    0",
+      "sha256": "87291cd198d5f6d8a37473494152ba83604a058087663e41d210ea9b874dc277",
+      "reason": "Explicit cold certification state; independent qualification remains separate."
     }
   ],
   "exceptions": []

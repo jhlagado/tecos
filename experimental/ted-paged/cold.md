@@ -21,8 +21,8 @@ Two complete copies with blank terminal slots permit a rollback decision. One
 surviving valid commit or abort receipt can select its bound target despite an
 unavailable mate. If a copy is unavailable and there is no surviving terminal
 receipt, the missing copy might have recorded commitment: inspection reports
-uncertainty. A nonblank invalid marker with no surviving valid receipt also
-freezes. This is intentionally conservative; the expected transaction pin alone
+uncertainty. A nonblank invalid marker with no surviving valid receipt requires
+[exact-snapshot certification](sourcecuts.md) or remains frozen if source is mixed. This is intentionally conservative; the expected transaction pin alone
 cannot prove that lost terminal information was never committed.
 
 The inspector reads every current physical source record without using live
@@ -89,8 +89,8 @@ are deleted; production ownership and private creation intent remain open. Full
 allocation/failure matrices, changed Save on a full data area, W08 resizing,
 production lifecycle, independent review and promotion remain open.
 
-The current combined probe is 14,767 bytes; external buffers total 6,912 bytes
-(core 3,328 + journal 2,560 + cold 1,024), plus 256 stack = 21,935 reserved bytes
+The current combined probe is 14,827 bytes; external buffers total 6,912 bytes
+(core 3,328 + journal 2,560 + cold 1,024), plus 256 stack = 21,995 reserved bytes
 before window/UI/undo. The diagnostic address span extends to 6E00h. Cold
 validation scans full source data and CRCs; it is a correctness baseline with
 known efficiency costs, not the selected final interactive design.
@@ -112,3 +112,7 @@ Current helper regressions are retained in `evidence/cold-retire.json` (30 cases
 
 Current witness-enabled helper regression is `evidence/cold-witness.json`. The
 explicit-pin completion fallback and its limits are described in [witness.md](witness.md).
+
+[Source-sector qualification](sourcecuts.md) adds the exact-snapshot receipt rule
+and valid-but-unbound terminal refusal. Current regressions are retained as
+`cold-sourcecuts.json`, `retire-sourcecuts.json` and `witness-sourcecuts.json`.
