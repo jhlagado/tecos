@@ -185,3 +185,8 @@ u32 seek and exact-leaf path replacement with retained roots. Forty-seven native
 checks pass; general splicing, compaction, full-engine integration and an
 equivalent RAM-controlled performance comparison remain open. Its per-node
 barriers and retained-node growth are measured reasons not to adopt it yet.
+
+[Whole-path publication comparison](vbatch.md) reduces the isolated candidate's
+median replacement sample from 2.119 to 1.564 emulated seconds with one versus
+nine explicit flushes, at identical binary/RAM. Node images/growth are unchanged;
+packing, general splicing, byte integration and broader qualification stay open.

@@ -45,7 +45,8 @@ This component returns mappings and does **not** read/materialize their text.
 Its u32 tests therefore prove index addressing/length arithmetic, not a new
 complete text-file editor or replacement for existing byte-read evidence.
 
-`VREPL` reads/verifies the chosen path before allocation, validates the new total,
+In default per-node reference mode, `VREPL` reads/verifies the chosen path before
+allocation, validates the new total,
 creates a replacement leaf and clones each ancestor with updated lengths. Only
 after every new node has closed, flushed and read back exactly does it publish
 `VROOT`. It never rewrites an older node. A failure leaves the accepted root
@@ -92,7 +93,7 @@ not the root's maximum height for every leaf. An earlier fixture made that
 incorrect assumption. Intermediate runs while adding validation were discarded;
 only the final source/runner/ROM-identified report is passing evidence.
 
-The isolated probe is **1,972 bytes**, plus 256 node-buffer bytes, 96 path bytes,
+At the first reference slice, the isolated probe is **1,972 bytes**, plus 256 node-buffer bytes, 96 path bytes,
 1,024 CRC-table bytes and 256 stack bytes: **3,604 reserved bytes**. The standalone
 arenas are 4000h–40FFh for two records, 4100h–415Fh for the path, and 7000h–73FFh
 for CRC. These overlap reference engine regions and are **not an integration
@@ -144,3 +145,8 @@ TECOS=/path/to/tec-os TECOS_TAS_HOST=$PWD \
 There is no unsaved-session restart recovery, disk-backed user undo, file block
 UI, size-changing source Save, required-console editor or controlled release
 in this slice. Ordinary source files and incumbent TED remain unchanged.
+
+[Whole-path batching](vbatch.md) now compares an opt-in single explicit barrier
+with the per-node reference in the same 4,002-byte declared budget. It retains
+root deferral and verifies all intended new payloads. Current reports include
+shared fixture identity; earlier source/runner/footprint evidence stays historical.

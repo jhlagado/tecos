@@ -63,6 +63,9 @@ VGUARD:
   ld (VWANT),a
   xor a
   ld (VERR),a
+  ld a,(VBPHASE)
+  or a
+  jp nz,VBUSY
   ld a,(VREADY)
   or a
   jp z,VCLOSED
@@ -219,8 +222,9 @@ VCHILD:
   xor a
   ret
 
-; Reserve before the first write. Only
-; full drain/readback may return an ID.
+; Reserve before the first write.
+; Batch results are provisional until
+; the public operation verifies them.
 ; VROOT is never published here.
 
 VPUT:
@@ -242,6 +246,9 @@ VPUT:
   ld de,VBUF+124
   ld bc,4
   ldir
+  ld a,(VBACT)
+  or a
+  jp nz,VBWRITE
   ld hl,VBUF
   ld de,VCHECK
   ld bc,128

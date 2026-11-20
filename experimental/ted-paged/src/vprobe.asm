@@ -6,6 +6,7 @@
 %INCLUDE "crc32.asm"
 %INCLUDE "vcore.asm"
 %INCLUDE "vnode.asm"
+%INCLUDE "vbatch.asm"
 
 VCODE:
   DS (STACK-256-$)>>15

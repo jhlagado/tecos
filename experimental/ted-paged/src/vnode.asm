@@ -337,10 +337,21 @@ VREPL:
   ld a,(VPUBLISH+3)
   or a
   jp nz,VRANGE
-  call VMAKEL
+  ld a,(VDEPTH)
+  inc a
+  ld e,a
+  ld d,0
+  ld hl,(VNEXT)
+  add hl,de
+  jp c,VRANGE
+  call VBSTART
   ld a,(VERR)
   or a
   ret nz
+  call VMAKEL
+  ld a,(VERR)
+  or a
+  jp nz,VBABORT
 
 .parent:
   ld a,(VDEPTH)
@@ -359,7 +370,7 @@ VREPL:
   call VGET
   ld a,(VERR)
   or a
-  ret nz
+  jp nz,VBABORT
   ld hl,VPARLEN
   ld de,VBUF+4
   call COPY32
@@ -374,7 +385,7 @@ VREPL:
   call ADD32
   ld a,(VTEMP+3)
   or a
-  jp nz,VBAD
+  jp nz,.bad
   ld a,(VSIDE)
   or a
   jr nz,.right
@@ -396,7 +407,7 @@ VREPL:
   call VPUT
   ld a,(VERR)
   or a
-  ret nz
+  jp nz,VBABORT
   ld hl,VOLDLEN
   ld de,VPARLEN
   call COPY32
@@ -409,12 +420,20 @@ VREPL:
   ld hl,VNEWLEN
   ld de,VPUBLISH
   call CMP32
-  jp nz,VBAD
+  jp nz,.bad
+  call VBFIN
+  ld a,(VERR)
+  or a
+  ret nz
   ld hl,(VRESULT)
   ld (VROOT),hl
   ld hl,VDOC
   ld de,VNEWLEN
   jp COPY32
+
+.bad:
+  call VBAD
+  jp VBABORT
 
 VSPEC:    DS    9
 VPOS:     DS    4
