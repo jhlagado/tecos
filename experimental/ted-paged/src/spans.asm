@@ -88,6 +88,22 @@ EDINIT:
 ; at PUTBUF. No input/output aliasing.
 
 EDINSERT:
+  ld hl,DELETE
+  call ZERO32
+  jp EDREPL
+
+EDDELETE:
+  ld hl,0
+  ld (PUTLEN),hl
+  jp EDREPL
+
+; Atomic logical replace is also the
+; private buffered-window spill entry.
+; DELETE bytes are replaced by PUTLEN
+; bytes at PUTBUF; neither side alone
+; is published if append I/O fails.
+
+EDREPL:
   call EDREADY
   ret nz
   ld hl,(PUTLEN)
@@ -98,7 +114,7 @@ EDINSERT:
   ld hl,(PUTLEN)
   ld a,h
   or l
-  ret z
+  jr z,.valid
   ld b,h
   ld c,l
   ld hl,PUTBUF
@@ -112,44 +128,13 @@ EDINSERT:
   ld a,b
   or c
   jr nz,.text
+
+.valid:
   ld hl,(PUTLEN)
   ld (ADDLEN),hl
   xor a
   ld (ADDLEN+2),a
   ld (ADDLEN+3),a
-  ld hl,CUTEND
-  ld de,EDITPOS
-  call COPY32
-  ld hl,NEWLEN
-  ld de,DOCLEN
-  call COPY32
-  ld hl,NEWLEN
-  ld de,ADDLEN
-  call ADD32
-  ld a,(NEWLEN+3)
-  or a
-  jp nz,EDRANGE
-  ld a,1
-  ld (INSERT),a
-  call REBUILD
-  ld a,(EDERR)
-  or a
-  ret nz
-  call APPEND
-  ld a,(EDERR)
-  or a
-  ret nz
-  jp PUBLISH
-
-; DELETE u32 bytes from EDITPOS. Empty
-; deletes are valid without using space.
-
-EDDELETE:
-  call EDREADY
-  ret nz
-  ld hl,DELETE
-  call NONZERO
-  ret z
   ld hl,NEWLEN
   ld de,DOCLEN
   call COPY32
@@ -166,18 +151,46 @@ EDDELETE:
   ld hl,NEWLEN
   ld de,DELETE
   call SUB32
+  ld hl,NEWLEN
+  ld de,ADDLEN
+  call ADD32
+  ld a,(NEWLEN+3)
+  or a
+  jp nz,EDRANGE
   ld hl,CUTEND
   ld de,EDITPOS
   call COPY32
   ld hl,CUTEND
   ld de,DELETE
   call ADD32
-  xor a
+  ld hl,ADDLEN
+  call NONZERO
+  ld a,0
+  jr z,.flag
+  inc a
+
+.flag:
   ld (INSERT),a
+  or a
+  jr nz,.build
+  ld hl,DELETE
+  call NONZERO
+  ret z
+
+.build:
   call REBUILD
   ld a,(EDERR)
   or a
   ret nz
+  ld a,(INSERT)
+  or a
+  jr z,.publish
+  call APPEND
+  ld a,(EDERR)
+  or a
+  ret nz
+
+.publish:
   jp PUBLISH
 
 EDREADY:
