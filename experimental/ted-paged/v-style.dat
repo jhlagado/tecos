@@ -204,6 +204,36 @@
       "namespace": "vindex",
       "kind": "source",
       "sha256": "788a7f6c58c002d2e3203ffc585c8060103ab24efc3c9fce7be4530830c65127"
+    },
+    {
+      "path": "src/voprobe.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "a6484563768e8ae96ace216ff2bc92bf78f64a18ba7cb2ffa527a93bae430076"
+    },
+    {
+      "path": "src/vofast.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "201fd48dec703e9649c0a7a01c4db6f4ca76957bceada063e01cebb6d14f1843"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "a3c4ce209da2fd268aefeecd94fe3c073ed5e54379cb9247da9d2448b70abb56"
+    },
+    {
+      "path": "src/idcore.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7"
+    },
+    {
+      "path": "src/orig.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "8e3ebc84f0d90ae587eeb5feb6046f5a76fc1f2a8241d53c45aa82e8f7a1f241"
     }
   ],
   "protectedRows": [
@@ -3167,6 +3197,517 @@
       "text": "VLPACK:   DB    0",
       "sha256": "6d2c2f7e069b1df64c7fbf9b0e062451f28acae1aa3abd0003e0fc39ea64dffc",
       "reason": "Small packed-leaf admission diagnostic data/layout"
+    },
+    {
+      "path": "src/voprobe.asm",
+      "line": 14,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 138,
+      "text": "VTMODE:   DB    0",
+      "sha256": "d59624fc3a3b057180da689fcf928cd91a15360af4a095c980284f02d2cc78ae",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 139,
+      "text": "VFHAVE:   DB    0",
+      "sha256": "440f3c102b22a7a65156dc9cea8d79240ef896ea6c9a34f5cec28e358486aeed",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 140,
+      "text": "VFRESH:   DB    0",
+      "sha256": "ebd6764bad0a5222bfab26b8599eb88e3a309c8e06a62bbe3521afa194d27df9",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 141,
+      "text": "VFROOT:   DW    0",
+      "sha256": "70a8da7b81a3c31d6de9aec1026a8fd1ffbc78d07eb70ec511d0aaf5fa46d3a0",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 142,
+      "text": "VFPOS:    DS    4",
+      "sha256": "c3a5e898c4674b29369d9d75a8896afddb485fadc9d2dc263c13b7dae8fbc398",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 143,
+      "text": "VFSPAN:   DS    9",
+      "sha256": "ff5e4556d2abbd8304489fe931ab439e98271b8165258d74a83d1c7c93fff45f",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 144,
+      "text": "VFDEL:    DS    4",
+      "sha256": "47f65e6f603b1b6fff00b46997c103c3d8ce3ace664dbeeafadb76c50f785083",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 145,
+      "text": "VCHAVE:   DB    0",
+      "sha256": "7a43263be4eb15d0419d3a3937a34349987b1d701e0ce2a9918d373acd17e849",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 146,
+      "text": "VCFILE:   DW    0",
+      "sha256": "f7350f66a87d26d78b5dacadcee5eb9368f4e3ca0500de78c256e19f5e9d6f9c",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 147,
+      "text": "VCTAG:    DS    4",
+      "sha256": "1bf922b966f14d6a7330500ce4cbd9760d4052fa8bec9a2db3b5593500dc50cd",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vofast.asm",
+      "line": 148,
+      "text": "VCCUR:    DS    4",
+      "sha256": "d3d1f04c1e80f738afad9a694e3a79f3f1297566281af5969ebe8713f692cf4f",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 4,
+      "text": "CACHE1    EQU   $6400",
+      "sha256": "c54652fc109cee042f4b08397898edebe2174410698f885b47a1c102c824a49e",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 5,
+      "text": "PAGESIZE  EQU   $0400",
+      "sha256": "07bb8f0af3bf0109aaaaf95e61af8223ba4519a9fd1ee5951951eb15c01e00bf",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 6,
+      "text": "PUTBUF    EQU   $7400",
+      "sha256": "e95c38af49e666392d84b992514af48ca3e0cefb1ef007a5ccb7001cbe19fc95",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 7,
+      "text": "EDOPEN    EQU   VTREADY",
+      "sha256": "5046e6625d6fb86ff665b88938fd3cfd0ef804d25de1d9f08c99e8cb40b72119",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 8,
+      "text": "LENGTH    EQU   VTLENA",
+      "sha256": "de06e78f56d81d7977a70e6cf7ef49b9eed0080a32b3f890036e731dff8fe880",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 9,
+      "text": "FCB       EQU   VTFCA",
+      "sha256": "33e0bd5206f5ef53dcb15014453ec64000b108408a0753326892a763dd49a875",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 141,
+      "text": "PGHOOK:   DW    0",
+      "sha256": "9626033593245f712e20e479d3133aa9a7769377ddb4244be87622adec4f7b98",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 142,
+      "text": "DEST:     DW    VTBUF",
+      "sha256": "de64e8a4fff5f023b4078c429a0471a4d8c06a304993e7d7b254257acf1b0ddf",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 143,
+      "text": "VOREC:    DS    4",
+      "sha256": "370db29743a8648c35ba553f3e7058b8a3f78424b69ca02b00161da447905e03",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 151,
+      "text": "VOWBUF    EQU   $5000",
+      "sha256": "27a1843532a65b427a33672a67647531d1d0e1cf7a69ad2c7a395e9dd979e972",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 152,
+      "text": "VOWFCB:   DB    1,\"SOURCE  TXT\"",
+      "sha256": "75590535d65ebf4dc3d0c20e39c85ccffc78db885259f0a97bbf73dd6b9a4cc1",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 153,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vobridge.asm",
+      "line": 155,
+      "text": "VOARM:    DB    0",
+      "sha256": "92549c7b79e07e3d16d06578c5d004550872bc4e2216b1cc8dcdb87339b9d852",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 267,
+      "text": "IDERR:    DB    0",
+      "sha256": "ec7392d181f24b11a17a4428886183c707b0ff0572c81c082fdeaf3acfe817d7",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 268,
+      "text": "IDOK:     DB    0",
+      "sha256": "8c93fc352cb19b657589dc31918ff58e0a4a5d92d0e63c1d8a2553cc32f44c21",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 269,
+      "text": "IDREADY:  DB    0",
+      "sha256": "cde1150f50d335a13a4ab3e354a17537ca6e51d9abb6f6e018e512032aef7f6a",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 270,
+      "text": "IDFOUND:  DB    0",
+      "sha256": "0df28ab57bc0eef456de1502b459870dda45537032cab49ca6ddc5a237160d24",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 271,
+      "text": "IDBYTES:  DS    4",
+      "sha256": "f370b8b327f82f1c15949dd63dc6772d0b75ac03247e609921c2041c6ecf1358",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 274,
+      "text": "IDCRC:    DS    4",
+      "sha256": "d03e810b26d16b66933d9f95481c6e9fdd31402569105656f4ca1124db487942",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 275,
+      "text": "IDREC:    DS    4",
+      "sha256": "8659113403fd45e1ec72ebd0831fe091392a80c7085e03c3b319349daf919943",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 276,
+      "text": "IDLEN:    DS    4",
+      "sha256": "1b15c7f64c137ae13a98b087d73a69f487092fe9b6bd3100e2829817711b491a",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 277,
+      "text": "IDUSER:   DB    0",
+      "sha256": "6363b87f54f9fc0b87db68b927b47d133c90d0f6b2a5af337a598baadbf64603",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 278,
+      "text": "IDDRIVE:  DB    1",
+      "sha256": "9a827d8dda16364fc28f79c4755508a469174dc1fe2ffa48970ef8499fbdf88f",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 279,
+      "text": "IDNAME:   DB    \"SOURCE  TXT\"",
+      "sha256": "eb39c4793428d4110522ad90653e99a75a2ef9e8013356ec4e9956bbdf05c298",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 280,
+      "text": "IDBASE:   DS    25",
+      "sha256": "57abf55d0f8ec01806b44c1f7796dce30e948b17bfffab5e12ebb8546aa48ddd",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 281,
+      "text": "IDFCB:    DS    36",
+      "sha256": "75c5d4ee69f27e7ede85bb3380b6a85d0d7febeb335446d5a33164a28e83a0d1",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/idcore.asm",
+      "line": 282,
+      "text": "IDBUF:    DS    128",
+      "sha256": "468c2c32e74bfb0bec51d3a1bb2205ccea87b9751821be201a9ef93ed2281c05",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 14,
+      "text": "OVHINT    EQU   CACHE1+PAGESIZE",
+      "sha256": "61584362b6a6265a71e40577486b165e06a4d98b7415b0b4c6c8ca8a2249a9ec",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 15,
+      "text": "OVHEND    EQU   OVHINT+2048",
+      "sha256": "1bd07f5e197df243d63c7e9a117154408b9a541d69f7f01ef51316b1b041fd46",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 16,
+      "text": "  DS (PUTBUF-OVHEND)>>15",
+      "sha256": "a88c5aca9dff506897ea91fc969487d089f456ef9095f251b2d405ddd553333b",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 635,
+      "text": "OVERR:    DB    0",
+      "sha256": "36dc1adc776ab684014d8ab7ee1dbcfdfba36e0a2370dbd100c42d2478b64505",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 636,
+      "text": "OVREADY:  DB    0",
+      "sha256": "2ef7899018840c31d695e2d81247b7830696e3c3375e15235b4c43c55aa84fbb",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 637,
+      "text": "OVWORK:   DB    1",
+      "sha256": "6e84f3ad86f8d364ea86e31a7a5ef8621a9cec1d7ff4e0349f11c776a7493c70",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 638,
+      "text": "OVUSER:   DB    0",
+      "sha256": "082027a1a9fedd8941fed5c11a699eff3e5feddc37fc4325b5f6f0e6d0ae8178",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 639,
+      "text": "OVCVALID: DB    0",
+      "sha256": "1abf5e7fbc9931ea3c1576439e52b26d8ea6f4d150548b1623193e33806759fd",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 640,
+      "text": "OVFOUND:  DB    0",
+      "sha256": "7c95931b20f196b2c64f99ca04dafc8d3032488b117c7c1b17a1ef9849264ceb",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 641,
+      "text": "OVLEFT:   DB    0",
+      "sha256": "697f3fff33e98854e0c9f796e35d780566f9045cc8d776f4b8e4f4a03002266b",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 642,
+      "text": "OVFAST:   DB    1",
+      "sha256": "7dc94515393f904e71c98e0043370e7afdb1c2d84141c2d41bae9153da7b70de",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 643,
+      "text": "OVREC:    DS    4",
+      "sha256": "85cef261fd9ec45f7f26e4343cc9a3b14fc61b0b431576a3c88e4a5d7b0c33ac",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 644,
+      "text": "OVCNT:    DS    4",
+      "sha256": "db62320d266916ea29882d8eb0cd3b535fae6374a291702945976352b64b5fae",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 645,
+      "text": "OVTAIL:   DS    4",
+      "sha256": "8b355ace2060989a506026073387dd6c1fb2c951a3d5faade650ecfcd505ab53",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 646,
+      "text": "OVNEXT:   DS    4",
+      "sha256": "f22288c94de5dd527045e100d92b3f2ed92bfb82592cbd6db3356138c84992cc",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 647,
+      "text": "OVSIZE:   DS    4",
+      "sha256": "7ef051737507cf92788f36edf9025b713cfc8cf1fc20c59872d005c79edce53b",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 648,
+      "text": "OVOWNER:  DS    4",
+      "sha256": "734e19ef2438ce86b8519c30f644dc491e39d45b4a315bb5d45f83404ef88b99",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 649,
+      "text": "OVAT:     DS    4",
+      "sha256": "c194f981d35bfd526b122c9c8317d40ce2d23ac0333f32fafb4e26a18336e193",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 650,
+      "text": "OVWREC:   DS    4",
+      "sha256": "12ef75cbe8ae47b7d89b2b84cef0c832e5c2778b08817cb1f899062ec8d2945d",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 651,
+      "text": "OVCTAG:   DS    4",
+      "sha256": "d902bbd7fd9d68928997aa706a7339649d6685f2ef3f175d45f4b7f2cfc5f9ce",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 652,
+      "text": "OVEXPECT: DS    4",
+      "sha256": "d0d8d00423f375823f82f4b46af41d326b53c8e232a15fbc1e0161fe0277a835",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 653,
+      "text": "OVHASHED: DS    4",
+      "sha256": "f970e108875391928b34d405bf58b6ecd8b19f0ed9bc0693789fef70d28d1d07",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 654,
+      "text": "OVHVAL:   DS    4",
+      "sha256": "855ff73b3656d3b8673ad537fd43fd9cc4af4088b984ed45ede819058b91ec36",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 655,
+      "text": "OVIOPTR:  DW    0",
+      "sha256": "1c79caf47da10dcbcbd1135a5a51891a675f4131cdc67925c29c34942d17a227",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 656,
+      "text": "OVDST:    DW    0",
+      "sha256": "1db656293b5c26905ae082487101c62b28463808ce79b482d65b3dbe78159f97",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 657,
+      "text": "OVMAGIC:  DB    \"OVB1\"",
+      "sha256": "b462b04f8cac3c1600db96cb489202c42dbcb42bf2bc6dc0fe4e201a553b80d2",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 658,
+      "text": "OVDFCB:   DB    1,\"EDIT    OVB\"",
+      "sha256": "9370020fa183ea99475d1546342a6e8f8ec067b9bc21f9155eaae19db6563b6c",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 659,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 660,
+      "text": "OVSFCB:   DS    36",
+      "sha256": "ede2649c872aed3c5c8507b9802236874bb23a2172fbefc6a941460341a9cdaa",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 661,
+      "text": "OVBUF:    DS    128",
+      "sha256": "3c889dab6ec09bce8e8f2248faaf896344b31b13872d2cd0ecc05ada7c26b32d",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 662,
+      "text": "OVPAY:    DS    128",
+      "sha256": "3049d05dd2a384f20b938977842f30f13415311399cdad541979d0a4695a9857",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 663,
+      "text": "  DS 256",
+      "sha256": "4f129347adefff2a34ccfb897c40073b26e9bd22bfab46ef184f155f68686606",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 664,
+      "text": "OVBLOOM:  DS    128",
+      "sha256": "410faa26cd8001d169ca960b52023ef5c3c1401bfd6c3e8dba9253d0082e86f4",
+      "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/orig.asm",
+      "line": 665,
+      "text": "OVCACHE:  DS    128",
+      "sha256": "bf4799e95450038ac445a175efdc97ca8f20bf56d3c0ca6110a7a7d7067ac4e3",
+      "reason": "Localized original-provider bridge data/layout"
     }
   ],
   "exceptions": []

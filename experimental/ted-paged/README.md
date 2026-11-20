@@ -266,3 +266,8 @@ bound; complete production admission and Save qualification remain open.
 The [small packed-leaf admission comparison](vleafbd.md) extends the restricted
 seven-node bound to validated leaves of at most nine spans, with explicit
 count/branch fallbacks and identical RAM. General-tree admission stays open.
+
+The [localized original-record bridge](voriginal.md) now preserves retained
+source references across controlled source overwrites and current-identity
+refreshes. Source Save remains unconnected; measured 39/77-second opens require
+redesign before practical adoption.

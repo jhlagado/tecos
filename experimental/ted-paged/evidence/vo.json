@@ -1,0 +1,284 @@
+{
+  "scope": "Localized owned-text map with frozen first-original provider, initial fresh source identity, controlled native source overwrites, retained roots and byte oracles. Not source Save, journal/rollback, arbitrary external modification, session reset/lifecycle, physical power loss or adoption qualification.",
+  "node": "v24.22.1",
+  "binaryBytes": 13061,
+  "binarySha256": "e7b0ff4599eed54646dec663352912301f3ea0fc0dc23d1cbe12f2486d21e927",
+  "externalAppendArenasBytes": 3413,
+  "externalOriginalHintsBytes": 2048,
+  "externalFixtureWriterBufferBytes": 128,
+  "sources": {
+    "vprobe.asm": "3f9f63c0380070bbca8b24464cb69d4aecc767303048054f4a14439cafd48696",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "v32.asm": "7b7d613afd009ab88b57eebc0acb39c00de22e657f79ea5f2c76c926c368bedb",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "vcore.asm": "3a3e6b07a264e0d589b0e425707a680ab90f3cf607d731585401db61629721af",
+    "vnode.asm": "503f8e02e6a9ba2b7e64d69c2a46f87d094e5d78ea676899c40aa8cff4b28cfe",
+    "vbatch.asm": "6250597abf1bc17ab6362f28419e81dcd07c64af24c1b33bc791effb134721ce",
+    "vpack.asm": "377ceae14cd3bf8f99f32009bb9f99afa98b373be32bc7b26751e7c7c6e14036",
+    "vsplice.asm": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e",
+    "vavl.asm": "ce8172f0317a3f52918d127523425d3f84744c5f0bb072593ca56c45821e0fe6",
+    "vstruct.asm": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300",
+    "vsplit.asm": "557c141033abe8b7ea8a7d8132549829a2eebab805a44e591c2aa23c694cb0f8",
+    "vrange.asm": "f6ecd531b58e5bff735a63a644f49f4d191b067f1146861d3f29a17e2a9ed72c",
+    "vcoal.asm": "3e92947d68714a3a581e3769bd7df3950e49202b87e6aa17899d4a50f29e39b2",
+    "vchunk.asm": "5473d7e0ace6093bc5dc94a0f6d65afed20ba6e33b1dd0bb17bc93daac5def4c",
+    "vtext.asm": "d23a7cdb7d848126a4518c74d90b9eca4a2ead7787b0e4ba00a0ad090697177b",
+    "vofast.asm": "201fd48dec703e9649c0a7a01c4db6f4ca76957bceada063e01cebb6d14f1843",
+    "vhread.asm": "f08e0a9cfb5445886eb3ec0feef0f047d7388a98eb96e84b8765f245b5acc4fe",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "vobridge.asm": "a3c4ce209da2fd268aefeecd94fe3c073ed5e54379cb9247da9d2448b70abb56",
+    "orig.asm": "8e3ebc84f0d90ae587eeb5feb6046f5a76fc1f2a8241d53c45aa82e8f7a1f241",
+    "voprobe.asm": "a6484563768e8ae96ace216ff2bc92bf78f64a18ba7cb2ffa527a93bae430076",
+    "vappend.asm": "7316c314bdadd8ed1641221cfc6614001317ca8ee2c30d4c7d341a0328bbfd40"
+  },
+  "runnerSha256": "6ae2091c0c13a5801f654fa9c2349f9f71e81347e7612eee102fa840ed3105e3",
+  "fixtureSha256": "80ce8d676829a16be27a4a73b4497a03b08f8eabe58f4c334bfec83843e1f7f1",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 43,
+  "rows": [
+    {
+      "case": "localized owned edits and retained roots survive two controlled source epochs",
+      "size": 65536,
+      "cache": 0,
+      "reader": 0,
+      "openSeconds": 38.788737,
+      "first": {
+        "cycles": 77714643,
+        "secondsAt4MHz": 19.42866075
+      },
+      "second": {
+        "cycles": 77647577,
+        "secondsAt4MHz": 19.41189425
+      },
+      "originalRecords": 6
+    },
+    {
+      "case": "localized owned edits and retained roots survive two controlled source epochs",
+      "size": 65536,
+      "cache": 3,
+      "reader": 1,
+      "openSeconds": 38.788737,
+      "first": {
+        "cycles": 44816718,
+        "secondsAt4MHz": 11.2041795
+      },
+      "second": {
+        "cycles": 45059600,
+        "secondsAt4MHz": 11.2649
+      },
+      "originalRecords": 6
+    },
+    {
+      "case": "localized owned edits and retained roots survive two controlled source epochs",
+      "size": 131072,
+      "cache": 3,
+      "reader": 1,
+      "openSeconds": 77.02311775,
+      "first": {
+        "cycles": 87414572,
+        "secondsAt4MHz": 21.853643
+      },
+      "second": {
+        "cycles": 87661208,
+        "secondsAt4MHz": 21.915302
+      },
+      "originalRecords": 6
+    },
+    {
+      "case": "first-SUB/partial/record-boundary original view",
+      "size": 0
+    },
+    {
+      "case": "first-SUB/partial/record-boundary original view",
+      "size": 1
+    },
+    {
+      "case": "first-SUB/partial/record-boundary original view",
+      "size": 127
+    },
+    {
+      "case": "first-SUB/partial/record-boundary original view",
+      "size": 128
+    },
+    {
+      "case": "first-SUB/partial/record-boundary original view",
+      "size": 129
+    },
+    {
+      "case": "first-SUB/partial/record-boundary original view",
+      "size": 256
+    },
+    {
+      "case": "selected backup failure precedes source mutation and retries",
+      "fn": 34,
+      "target": "OVDFCB",
+      "timing": "before"
+    },
+    {
+      "case": "selected backup failure precedes source mutation and retries",
+      "fn": 34,
+      "target": "OVDFCB",
+      "timing": "after"
+    },
+    {
+      "case": "selected backup failure precedes source mutation and retries",
+      "fn": 16,
+      "target": "OVDFCB",
+      "timing": "before"
+    },
+    {
+      "case": "selected backup failure precedes source mutation and retries",
+      "fn": 16,
+      "target": "OVDFCB",
+      "timing": "after"
+    },
+    {
+      "case": "selected backup failure precedes source mutation and retries",
+      "fn": 48,
+      "target": null,
+      "timing": "before"
+    },
+    {
+      "case": "selected backup failure precedes source mutation and retries",
+      "fn": 48,
+      "target": null,
+      "timing": "after"
+    },
+    {
+      "case": "selected backup failure precedes source mutation and retries",
+      "fn": 33,
+      "target": "OVDFCB",
+      "timing": "before"
+    },
+    {
+      "case": "selected backup failure precedes source mutation and retries",
+      "fn": 33,
+      "target": "OVDFCB",
+      "timing": "after"
+    },
+    {
+      "case": "provider read failure withholds bytes/cache and retries",
+      "target": "OVDFCB",
+      "n": 1,
+      "timing": "before"
+    },
+    {
+      "case": "provider read failure withholds bytes/cache and retries",
+      "target": "OVDFCB",
+      "n": 1,
+      "timing": "after"
+    },
+    {
+      "case": "provider read failure withholds bytes/cache and retries",
+      "target": "OVDFCB",
+      "n": 2,
+      "timing": "before"
+    },
+    {
+      "case": "provider read failure withholds bytes/cache and retries",
+      "target": "OVDFCB",
+      "n": 2,
+      "timing": "after"
+    },
+    {
+      "case": "provider read failure withholds bytes/cache and retries",
+      "target": "OVSFCB",
+      "n": 1,
+      "timing": "before"
+    },
+    {
+      "case": "provider read failure withholds bytes/cache and retries",
+      "target": "OVSFCB",
+      "n": 1,
+      "timing": "after"
+    },
+    {
+      "case": "corrupt returned original header/payload refuses changed-source fallback",
+      "n": 1
+    },
+    {
+      "case": "corrupt returned original header/payload refuses changed-source fallback",
+      "n": 2
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 0,
+      "field": "OVREADY"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 0,
+      "field": "OVWORK"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 0,
+      "field": "OVUSER"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 0,
+      "field": "OVDFCB"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 0,
+      "field": "OVSFCB"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 0,
+      "field": "VTFCA"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 3,
+      "field": "OVREADY"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 3,
+      "field": "OVWORK"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 3,
+      "field": "OVUSER"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 3,
+      "field": "OVDFCB"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 3,
+      "field": "OVSFCB"
+    },
+    {
+      "case": "provider binding rejects before cache hit or fallback",
+      "cache": 3,
+      "field": "VTFCA"
+    },
+    {
+      "case": "foreign original log preserved; partial initialization is not silently retried"
+    },
+    {
+      "case": "actual full work drive backup failure leaves source and accepted view intact"
+    },
+    {
+      "case": "directory exhaustion preserves source and exposes partial initialization"
+    },
+    {
+      "case": "source and original backing both on A, foreign B index retained"
+    },
+    {
+      "case": "initial fresh identity read failure occurs before private-log creation and retries",
+      "timing": "before"
+    },
+    {
+      "case": "initial fresh identity read failure occurs before private-log creation and retries",
+      "timing": "after"
+    }
+  ]
+}
