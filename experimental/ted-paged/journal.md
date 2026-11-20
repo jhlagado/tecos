@@ -34,8 +34,9 @@ abort receipt. Accepted edits and the immutable original remain readable. If
 rollback cannot be verified, destructive retry freezes. If the first terminal
 write/barrier is uncertain, no blind rollback is allowed; recovery is required.
 One successfully drained and checked commit copy permits completed Save with
-cleanup pending when the second marker copy fails. The next live Save repairs,
-checks and retires this session's terminal journal pair before name reuse.
+cleanup pending when the second marker copy fails. A later changed/unsynchronized Save repairs, checks and retires this session's
+terminal journal pair before name reuse. A synchronized unchanged repeat instead
+uses the fresh-source proof in [noop.md](noop.md) and retains the pair.
 
 `JERR`: 0 success, 1 outside fixed-size scope, 2 I/O, 3 identity/context conflict,
 4 busy/foreign, 5 closed, 6 recovery required, 7 journal integrity, 8 read-only.
@@ -83,8 +84,8 @@ baseline while comparing equal-RAM CRC acceleration, fused passes, localized
 indexing and a verified source ownership/change-generation mechanism. A failed
 freshness check cannot be skipped to obtain better timing.
 
-RAM for the current 12856-byte combined probe includes 3328 external core-buffer
-bytes, 2560 additional journal-buffer bytes and 256 stack bytes: 19000 reserved
+RAM for the current 13003-byte combined probe includes 3328 external core-buffer
+bytes, 2560 additional journal-buffer bytes and 256 stack bytes: 19147 reserved
 bytes total, before editable-window/UI/undo state. Sparse addresses extend to
 6A00h; this is not the final editor memory map. The earlier W05 record-packet
 budget model is not the exact space/I/O model for this group-packet writer and
@@ -97,3 +98,7 @@ sector-cut tests. Current 31-case Save regression is retained separately in
 [Durable completion records](witness.md) are now published before deleting the
 journal pair. Current Save regression is `evidence/save-witness.json`; prior
 reports retain their original source and binary identities.
+
+Current-source regressions after [unchanged Save](noop.md) use `*-noop.json`;
+earlier reports/timings retain their original identities. Current probe sizes
+and unchanged-save behavior are specified in `noop.md`.

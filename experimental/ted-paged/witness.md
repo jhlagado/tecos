@@ -67,8 +67,8 @@ reconstructed original header independently with zlib CRC32.
 
 The writer borrows `JPACK` and `JBEFORE` only after all journal bodies are checked;
 it does not borrow accepted window/edit buffers. No additional buffer reservation
-is needed. The live-only probe is 12,856 bytes (19,000 including buffers/stack).
-The cold probe is 14,827 bytes (21,995 including buffers/stack), before window/UI/
+is needed. The live-only probe is 13,003 bytes (19,147 including buffers/stack).
+The cold probe is 14,974 bytes (22,142 including buffers/stack), before window/UI/
 undo. Its diagnostic layout still ends external buffers at 6E00h.
 
 ## Cold fallback and fault scope
@@ -103,9 +103,10 @@ Persistent creation intent and safe reclamation remain W09 work.
 
 Root publication consumes space on first retirement. If that space is unavailable,
 journals remain and source stays saved; a later Save can be blocked on cleanup.
-The current unchanged-Save path retires an owned prior pair before classifying
-text. Deferring retirement for unchanged text and/or safely reserving witness
-storage earlier requires separate W07/W09 qualification. No fast/practical Save
+A synchronized unchanged repeat Save now keeps the pair and verifies fresh source
+identity without mutation, including full-card/directory cases; see [noop.md](noop.md).
+Initial/edited/unsynchronized Save still uses the complete comparison path. Safe
+reservation and lifecycle qualification remain W07/W09 work. No fast/practical Save
 claim follows from compact metadata: full-source checks and the measured index
 rebuild costs remain efficiency gates.
 
@@ -148,3 +149,7 @@ problem. A future same-RAM comparison must preserve current freshness checks.
 The cold-only [source-sector recovery rule](sourcecuts.md) is now qualified
 separately; `witness-sourcecuts.json` reruns these 37 cases on the current binary.
 Historical `witness.json` retains its exact source identity.
+
+Current-source regressions after [unchanged Save](noop.md) use `*-noop.json`;
+earlier reports/timings retain their original identities. Current probe sizes
+and unchanged-save behavior are specified in `noop.md`.

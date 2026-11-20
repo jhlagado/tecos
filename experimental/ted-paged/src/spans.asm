@@ -45,6 +45,7 @@ EDINIT:
   call COPY32
   ld a,1
   ld (EDOPEN),a
+  ld (EDDIRTY),a
   ret
 
 ; EDITPOS u32, PUTLEN 0..1024 and bytes
@@ -480,6 +481,8 @@ APPEND:
 
 PUBLISH:
   call IXSWAP
+  ld a,1
+  ld (EDDIRTY),a
   ld hl,NODES
   ld de,NEWCOUNT
   call COPY32
@@ -863,6 +866,7 @@ EDFAIL:
 
 EDERR:    DB    0
 EDOPEN:   DB    0
+EDDIRTY:  DB    1
 NODES:    DS    4
 NEWCOUNT: DS    4
 INSERT:   DB    0

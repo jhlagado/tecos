@@ -103,3 +103,7 @@ writes change no sector bytes. These measured costs are design inputs, not
 practical-latency acceptance. Compare logical dirty-record apply masks while
 retaining full 512-byte before/after protection and whole-group rollback, plus
 equal-RAM CRC/bulk-I/O strategies. The source format stays ordinary text.
+
+Current-source regressions after [unchanged Save](noop.md) use `*-noop.json`;
+earlier reports/timings retain their original identities. Current probe sizes
+and unchanged-save behavior are specified in `noop.md`.

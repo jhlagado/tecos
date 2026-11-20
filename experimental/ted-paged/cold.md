@@ -89,8 +89,8 @@ are deleted; production ownership and private creation intent remain open. Full
 allocation/failure matrices, changed Save on a full data area, W08 resizing,
 production lifecycle, independent review and promotion remain open.
 
-The current combined probe is 14,827 bytes; external buffers total 6,912 bytes
-(core 3,328 + journal 2,560 + cold 1,024), plus 256 stack = 21,995 reserved bytes
+The current combined probe is 14,974 bytes; external buffers total 6,912 bytes
+(core 3,328 + journal 2,560 + cold 1,024), plus 256 stack = 22,142 reserved bytes
 before window/UI/undo. The diagnostic address span extends to 6E00h. Cold
 validation scans full source data and CRCs; it is a correctness baseline with
 known efficiency costs, not the selected final interactive design.
@@ -116,3 +116,7 @@ explicit-pin completion fallback and its limits are described in [witness.md](wi
 [Source-sector qualification](sourcecuts.md) adds the exact-snapshot receipt rule
 and valid-but-unbound terminal refusal. Current regressions are retained as
 `cold-sourcecuts.json`, `retire-sourcecuts.json` and `witness-sourcecuts.json`.
+
+Current-source regressions after [unchanged Save](noop.md) use `*-noop.json`;
+earlier reports/timings retain their original identities. Current probe sizes
+and unchanged-save behavior are specified in `noop.md`.

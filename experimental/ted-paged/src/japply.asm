@@ -5,13 +5,17 @@ JSAVE:
   xor a
   ld (JERR),a
   ld (JRESULT),a
-  ld (JDEGRADE),a
+  ld (JNOOP),a
   ld a,(EDOPEN)
   or a
   jp z,JCLOSED
   ld a,(OVREADY)
   or a
   jp z,JCLOSED
+  ld a,(OVWORK)
+  ld hl,OVDFCB
+  cp (hl)
+  jp nz,JCONFL
   ld e,$FF
   ld c,32
   call BDOS
@@ -27,6 +31,41 @@ JSAVE:
   jp z,JUNSURE
   cp 6
   jp z,JUNSURE
+  ld a,(JPOPT)
+  or a
+  jr z,.prepare
+  ld a,(EDDIRTY)
+  or a
+  jr nz,.prepare
+  ld a,(JSYNC)
+  or a
+  jr z,.prepare
+  ld hl,IDBASE
+  ld de,JSBASE
+  ld b,25
+  call IDCMP
+  jr nz,.prepare
+  ld hl,DOCLEN
+  ld de,JSBASE+8
+  call CMP32
+  jr nz,.prepare
+  call IDVERIFY
+  ld a,(IDERR)
+  or a
+  jr z,.noop
+  cp 3
+  jp z,JCONFL
+  jp JIOERR
+
+.noop:
+  ld a,1
+  ld (JNOOP),a
+  ld (JRESULT),a
+  ret
+
+.prepare:
+  xor a
+  ld (JDEGRADE),a
   ld a,(JOWN)
   or a
   call nz,JRETIRE
@@ -39,7 +78,7 @@ JSAVE:
   ret nz
   ld a,(JNOOP)
   or a
-  ret nz
+  jp nz,JSSYNC
   ld a,(JREADY)
   or a
   jp z,JBAD
@@ -95,6 +134,7 @@ JSAVE:
   ld (JRESULT),a
   xor a
   ld (JERR),a
+  call JSSYNC
   ret
 
 .rollback:
@@ -105,6 +145,21 @@ JSAVE:
   ld a,3
   ld (JRESULT),a
   jp JIOERR
+
+; Called only after verified commitment
+; or complete logical no-op comparison.
+; A later accepted edit invalidates it.
+
+JSSYNC:
+  ld hl,IDBASE
+  ld de,JSBASE
+  ld bc,25
+  ldir
+  ld a,1
+  ld (JSYNC),a
+  xor a
+  ld (EDDIRTY),a
+  ret
 
 ; Replay all already verified packets.
 ; JAFMODE 0 before, 1 after. No growth.
@@ -501,6 +556,7 @@ JRETIRE:
   ld (JOWN),a
   ld (JPHASE),a
   ld (JPOINT),a
+  ld (JDEGRADE),a
   ld hl,JSEQ
   call INC32
   ret
@@ -514,3 +570,6 @@ JMKIND:   DB    0
 JDEGRADE: DB    0
 JAFMODE:  DB    0
 JREADPOS: DS    4
+JPOPT:    DB    1
+JSYNC:    DB    0
+JSBASE:   DS    25

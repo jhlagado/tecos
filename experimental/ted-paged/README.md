@@ -151,3 +151,9 @@ view](original.md) that protects individual records before controlled source
 overwrites, with a fixed-RAM lookup cache. It is not a source Save entry.
 Full roadmap execution status is
 kept in Origo, including the measured index/fingerprint performance limits.
+
+[Live unchanged-save proof](noop.md) retains completed journals without mutation
+after a fresh full-source fingerprint. Twelve new cases and the `*-noop.json`
+regressions retain exact identities. The 65,537-byte comparison improves from
+54.535 to 21.423 emulated seconds at 4 MHz with equal binary/RAM; this remains
+a performance problem, not practical latency acceptance.
