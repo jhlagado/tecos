@@ -19,7 +19,8 @@ read/random read; the host only prepares cards and calls exported probe entries.
 PG2 now adds the native span-edit prototype described below. A live fixed-size [journaled Save probe](journal.md) and a separate
 [cold validation/repair fixture](cold.md) now exist. Full recovery qualification,
 [Live retirement hardening](retirement.md) preserves terminal proof during
-mate-sector cuts; persistent cleanup ownership, working-store reclamation and
+mate-sector cuts. [Completion witnesses](witness.md) survive deletion of both
+journals; persistent creation ownership, working-store reclamation and
 interactive integration remain later slices. Do not
 promote the read cache or this editing probe as a complete editor.
 

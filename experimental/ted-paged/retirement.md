@@ -67,9 +67,9 @@ TECOS=/path/to/tec-os TECOS_TAS_HOST=$PWD \
 The existing 31 live Save and 30 cold-recovery cases are rerun after the helper
 change. Retain the original `save.json`/`cold.json` evidence as history; current
 regressions use `save-retire.json`/`cold-retire.json`, with retirement-specific
-cases in `retire.json`. The current combined probe is 13,614 bytes; external
-buffers and stack add 7,168 bytes (20,782 reserved bytes before window/UI/undo).
-The live-only probe is 12,004 bytes, 18,148 including its buffers/stack. The
+cases in `retire.json`. The current combined probe is 14,767 bytes; external
+buffers and stack add 7,168 bytes (21,935 reserved bytes before window/UI/undo).
+The live-only probe is 12,856 bytes, 19,000 including its buffers/stack. The
 native instruction/SPI samples are not physical hardware or statistical latency.
 
 ## Boundaries still open
@@ -81,16 +81,14 @@ persistence, hardware power loss or every native interruption boundary. The
 card model's successful response/flush is not proof of a real controller's
 persistence contract. No production or independent-review gate is complete.
 
-If the last deletion succeeds but reports an error, both journal files can be
-gone. The source remains verified/correct in this test, but an explicit cold
-transaction pin can no longer find a receipt. The fixture reports missing proof
-rather than inferring completion. Before production cleanup/reuse, persist a
-checked completion/idle ownership witness **before** deleting journals and
-qualify its update/restart protocol. This overlaps W06 and W09; it is the next
-native correctness slice. Unsaved-session recovery and old scratch reclamation
-remain separate promises.
+The earlier `retire.json` report demonstrates the last-deletion gap: source is
+correct but both receipts can be absent after an error. [Completion witnesses](witness.md)
+now close that selected case before deletion; `retire-witness.json` reruns the
+36 cases with completion proof. Production ownership/creation intent and safe
+partial-file reclamation remain open. Source completion is not unsaved-session
+recovery or a physical power-loss guarantee.
 
-For the 1,025-byte source fixture, complete healthy retirement takes 12,517,317
+In the earlier `retire.json` run, for the 1,025-byte source fixture, healthy retirement takes 12,517,317
 cycles (3.129 emulated seconds at 4 MHz), with zero journal/source record-write
 attempts. Degraded retirement takes 25,572,507 cycles (6.393 seconds) and four
 journal record writes/four physical mate-sector writes, with no source writes.

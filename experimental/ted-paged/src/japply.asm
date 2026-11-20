@@ -478,6 +478,10 @@ JRETIRE:
   ret nz
 
 .delete:
+  call JWPUB
+  ld a,(JERR)
+  or a
+  ret nz
   ld de,JFCB0
   ld c,19
   call BDOS

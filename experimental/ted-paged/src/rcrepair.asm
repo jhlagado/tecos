@@ -10,6 +10,9 @@ RCRECOV:
   ld a,(JERR)
   or a
   ret nz
+  ld a,(RCWIT)
+  or a
+  ret nz
   ld a,(RCACTION)
   cp 2
   ld a,1

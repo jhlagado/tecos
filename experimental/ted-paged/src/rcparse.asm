@@ -12,6 +12,8 @@ RCINSPEC:
   xor a
   ld (JERR),a
   ld (RCROOT),a
+  ld (RCHAD),a
+  ld (RCWIT),a
   ld (RCGOOD),a
   ld (RCBODIES),a
   ld (RCBADMRK),a
@@ -41,7 +43,13 @@ RCINSPEC:
   jr nz,.copy
   ld a,(RCGOOD)
   or a
-  jp z,JBAD
+  jr nz,.journals
+  ld a,(RCHAD)
+  or a
+  jp nz,JBAD
+  jp JWCOLD
+
+.journals:
   ld a,(RCFLAGS)
   cp 3
   jp z,JCONFL
@@ -89,6 +97,8 @@ RCPARSE:
   ret
 
 .open:
+  ld hl,RCHAD
+  inc (hl)
   ld hl,JRNUM
   call ZERO32
   ld hl,JHEAD
@@ -404,3 +414,6 @@ RCBODIES: DB    0
 RCBADMRK: DB    0
 
 RCOFFSET: DW    4,0
+
+RCHAD:    DB    0
+RCWIT:    DB    0

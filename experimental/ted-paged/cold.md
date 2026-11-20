@@ -84,13 +84,13 @@ not proof of a physical controller's flush semantics.
 
 [Live retirement](retirement.md) now preserves the verified receipt and has
 selected allocated marker-sector cut qualification. Raw source-data-sector and
-arbitrary directory/controller faults remain separate work. A completion/idle
-ownership witness is still needed before deleting both journals. Full
+arbitrary directory/controller faults remain separate work. [Completion records](witness.md) now verify the exact source after both journals
+are deleted; production ownership and private creation intent remain open. Full
 allocation/failure matrices, changed Save on a full data area, W08 resizing,
 production lifecycle, independent review and promotion remain open.
 
-The current combined probe is 13,614 bytes; external buffers total 6,912 bytes
-(core 3,328 + journal 2,560 + cold 1,024), plus 256 stack = 20,782 reserved bytes
+The current combined probe is 14,767 bytes; external buffers total 6,912 bytes
+(core 3,328 + journal 2,560 + cold 1,024), plus 256 stack = 21,935 reserved bytes
 before window/UI/undo. The diagnostic address span extends to 6E00h. Cold
 validation scans full source data and CRCs; it is a correctness baseline with
 known efficiency costs, not the selected final interactive design.
@@ -109,3 +109,6 @@ zero writes on repeated recovery establish practical interactive latency.
 
 Current helper regressions are retained in `evidence/cold-retire.json` (30 cases);
 `evidence/cold.json` preserves the earlier exact source/binary run.
+
+Current witness-enabled helper regression is `evidence/cold-witness.json`. The
+explicit-pin completion fallback and its limits are described in [witness.md](witness.md).

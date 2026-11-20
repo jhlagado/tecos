@@ -83,8 +83,8 @@ baseline while comparing equal-RAM CRC acceleration, fused passes, localized
 indexing and a verified source ownership/change-generation mechanism. A failed
 freshness check cannot be skipped to obtain better timing.
 
-RAM for the current 12004-byte combined probe includes 3328 external core-buffer
-bytes, 2560 additional journal-buffer bytes and 256 stack bytes: 18148 reserved
+RAM for the current 12856-byte combined probe includes 3328 external core-buffer
+bytes, 2560 additional journal-buffer bytes and 256 stack bytes: 19000 reserved
 bytes total, before editable-window/UI/undo state. Sparse addresses extend to
 6A00h; this is not the final editor memory map. The earlier W05 record-packet
 budget model is not the exact space/I/O model for this group-packet writer and
@@ -93,3 +93,7 @@ must be updated before W06/W07 qualification.
 [Retirement hardening](retirement.md) adds checked mate-only repair and explicit
 sector-cut tests. Current 31-case Save regression is retained separately in
 `evidence/save-retire.json`; `save.json` preserves the original run.
+
+[Durable completion records](witness.md) are now published before deleting the
+journal pair. Current Save regression is `evidence/save-witness.json`; prior
+reports retain their original source and binary identities.
