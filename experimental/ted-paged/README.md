@@ -271,3 +271,7 @@ The [localized original-record bridge](voriginal.md) now preserves retained
 source references across controlled source overwrites and current-identity
 refreshes. Source Save remains unconnected; measured 39/77-second opens require
 redesign before practical adoption.
+
+The [optional open-pass fusion](vfopen.md) reuses the logical length from fresh
+identity capture while retaining both full physical identity scans. Equal-RAM
+64/128/256-KiB opens improve about 37%; remaining latency still blocks adoption.

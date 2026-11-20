@@ -155,3 +155,7 @@ source Save with freshness, original protection, current journal, apply,
 verification and retirement charged to it; original-view timings alone cannot
 establish practical Save speed. Required consoles, hardware, independent review
 and controlled distribution remain open; no public bundle is changed.
+
+The separate [open-pass fusion comparison](vfopen.md) removes the redundant
+logical scan while retaining both physical identity passes. This bridge's
+original source and recorded three-pass timings remain historical evidence.

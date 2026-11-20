@@ -234,6 +234,24 @@
       "namespace": "vindex",
       "kind": "source",
       "sha256": "8e3ebc84f0d90ae587eeb5feb6046f5a76fc1f2a8241d53c45aa82e8f7a1f241"
+    },
+    {
+      "path": "src/vfprobe.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "6a2001dbb043ab3f58f1f96d696edeb4181d4deaf827605ec631171fd5c49ca9"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "e78d5a259b9cfa7a96203e4a694431269c953450f4fe50aa71aef0655d26715d"
+    },
+    {
+      "path": "src/vffused.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "2445bf025c69d389857fc2e58e8fede186f95c48a48e45e8b27a30bbda5e45eb"
     }
   ],
   "protectedRows": [
@@ -3708,6 +3726,272 @@
       "text": "OVCACHE:  DS    128",
       "sha256": "bf4799e95450038ac445a175efdc97ca8f20bf56d3c0ca6110a7a7d7067ac4e3",
       "reason": "Localized original-provider bridge data/layout"
+    },
+    {
+      "path": "src/vfprobe.asm",
+      "line": 14,
+      "text": "  DS (STACK-512-$)>>15",
+      "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 6,
+      "text": "VAPUT     EQU   $4400",
+      "sha256": "d74c143278c5e1020ed8ed9812194b6b5c5eda3839acc16b086d8bc6abd0cff7",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 7,
+      "text": "VABUF     EQU   $4800",
+      "sha256": "eda2f01c61b852cec9532e902b17ef1a90e3272038196f88e8265328052b8a7b",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 482,
+      "text": "VAREADY:  DB    0",
+      "sha256": "c6a5992832f79a6753f67e43bb67857e9b8a687de04a31c03e40943bd47d646b",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 483,
+      "text": "VAACT:    DB    0",
+      "sha256": "687e5a17b40b9cf66bf815da674a91039941090dc33a2cd9aab04dbc15749de6",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 484,
+      "text": "VAWORK:   DB    0",
+      "sha256": "e47c8e464780d2eae02eb861978e5c25f4481e97f1da2abe64126c6b838ffa9d",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 485,
+      "text": "VAUSER:   DB    0",
+      "sha256": "e8ba03326545ad792bdb14094eec8ce23b812ebf5ed0eea8dd3499715448468c",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 486,
+      "text": "VACOUNT:  DW    0",
+      "sha256": "8587fd3f5e37f2a6c0c159e0ba9f09403d57574067a637c6bc91a215fc837e86",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 487,
+      "text": "VALEFT:   DW    0",
+      "sha256": "443f7b2d6f12f681233337b24e9aab646945f71ad854d1a7f5090e1c0081cae2",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 488,
+      "text": "VACHUNK:  DW    0",
+      "sha256": "4e5d8be15ac1b33949c869c344dbb66b886e11b8aca405ebdb7798f196321224",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 489,
+      "text": "VAINPTR:  DW    0",
+      "sha256": "c3f4f0aa3b49026cba1ddf33ce9b181122e735ba5cfafcf15719ddca5c30f570",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 490,
+      "text": "VATAIL:   DS    4",
+      "sha256": "97fe7da953e6c8d131d261ae31fc8fb3e79737d3124393c9f4ff19ef7e3018cc",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 491,
+      "text": "VABASE:   DS    4",
+      "sha256": "7de5378c5364fcd21e38ec21aa792b38292b90db6db8ef45ac0ced070ea196a2",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 492,
+      "text": "VAPOS:    DS    4",
+      "sha256": "d35f91215091e3792464c1f1a4dfea2604c829fd245c9c5aff41270050071bb0",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 493,
+      "text": "VATEMP:   DS    4",
+      "sha256": "ff5a7ecf361f596260277f193211575e3468c51334f18575fcb4c8b786a157c9",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 494,
+      "text": "VAADD:    DS    4",
+      "sha256": "228cf6a839ed662feb5f5c7721f907369df02dbae09ce081d144f06b8b2201cc",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 495,
+      "text": "VASTEP:   DB    128,0,0,0",
+      "sha256": "710023aeb43b461ad4cda166bc0b6076b8648b0e83df2ce4bd2eb9ca83b60e6b",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 496,
+      "text": "VALIMIT:  DB    0,0,$80,0",
+      "sha256": "f07babd2a8a559d75fba04eb8f8bfaace01754b93d89e8d4e44ba903cb658e02",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 497,
+      "text": "VANAME:   DB    \"VLOG    VXP\"",
+      "sha256": "841f8a2549dd18a1ecee86889ec3b74fb01339719f1dac435e3945a938541021",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 498,
+      "text": "VAFCB:    DB    2,\"VLOG    VXP\"",
+      "sha256": "aded8f4e6587d21ac41f5eff4bd8cd70ddec9e549049b1e744b2e2bf08634682",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vfappend.asm",
+      "line": 499,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 4,
+      "text": "CACHE1    EQU   $6400",
+      "sha256": "c54652fc109cee042f4b08397898edebe2174410698f885b47a1c102c824a49e",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 5,
+      "text": "PAGESIZE  EQU   $0400",
+      "sha256": "07bb8f0af3bf0109aaaaf95e61af8223ba4519a9fd1ee5951951eb15c01e00bf",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 6,
+      "text": "PUTBUF    EQU   $7400",
+      "sha256": "e95c38af49e666392d84b992514af48ca3e0cefb1ef007a5ccb7001cbe19fc95",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 7,
+      "text": "EDOPEN    EQU   VTREADY",
+      "sha256": "5046e6625d6fb86ff665b88938fd3cfd0ef804d25de1d9f08c99e8cb40b72119",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 8,
+      "text": "LENGTH    EQU   VTLENA",
+      "sha256": "de06e78f56d81d7977a70e6cf7ef49b9eed0080a32b3f890036e731dff8fe880",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 9,
+      "text": "FCB       EQU   VTFCA",
+      "sha256": "33e0bd5206f5ef53dcb15014453ec64000b108408a0753326892a763dd49a875",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 154,
+      "text": "PGHOOK:   DW    0",
+      "sha256": "9626033593245f712e20e479d3133aa9a7769377ddb4244be87622adec4f7b98",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 155,
+      "text": "DEST:     DW    VTBUF",
+      "sha256": "de64e8a4fff5f023b4078c429a0471a4d8c06a304993e7d7b254257acf1b0ddf",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 156,
+      "text": "VOREC:    DS    4",
+      "sha256": "370db29743a8648c35ba553f3e7058b8a3f78424b69ca02b00161da447905e03",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 164,
+      "text": "VOWBUF    EQU   $5000",
+      "sha256": "27a1843532a65b427a33672a67647531d1d0e1cf7a69ad2c7a395e9dd979e972",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 165,
+      "text": "VOWFCB:   DB    1,\"SOURCE  TXT\"",
+      "sha256": "75590535d65ebf4dc3d0c20e39c85ccffc78db885259f0a97bbf73dd6b9a4cc1",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 166,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 168,
+      "text": "VOARM:    DB    0",
+      "sha256": "92549c7b79e07e3d16d06578c5d004550872bc4e2216b1cc8dcdb87339b9d852",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 212,
+      "text": "VFMODE:   DB    0",
+      "sha256": "08ced99d1e921fd525740b909bdc1778058c2ed4674144923e61f4eea448a862",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 213,
+      "text": "VFCAP:    DB    0",
+      "sha256": "87aa56b26386bd409da9e78774271841b9eae5354c80ca3612c809346b8697b2",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 214,
+      "text": "VFARM:    DB    0",
+      "sha256": "4ccc45f798dd9c2c3a77339cf7d64ce4716b8125900270a067f5a94fb9622e3d",
+      "reason": "Optional open-pass fusion data/layout"
+    },
+    {
+      "path": "src/vffused.asm",
+      "line": 215,
+      "text": "VFUSED:   DB    0",
+      "sha256": "5e8abdfefd6eec28901d4675f1d9d979e4f3a1e5750f847b95cc5732ff89021b",
+      "reason": "Optional open-pass fusion data/layout"
     }
   ],
   "exceptions": []
