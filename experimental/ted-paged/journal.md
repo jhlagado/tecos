@@ -76,16 +76,20 @@ session ownership protocol. Recovery must not infer ownership from filenames.
 The current source guard, preparation/comparison and final verification scan
 whole-file data. Selective source writes therefore do **not** imply fast saves.
 First measurements put sparse 64 KiB Save near 98 emulated seconds at 4 MHz,
-and unchanged second Save near 59 seconds including journal retirement. These
+and unchanged second Save near 58 seconds including journal retirement. These
 are unacceptable as an adopted interactive design; no latency target or hardware
 result is claimed. Retain this checked implementation as the correctness
 baseline while comparing equal-RAM CRC acceleration, fused passes, localized
 indexing and a verified source ownership/change-generation mechanism. A failed
 freshness check cannot be skipped to obtain better timing.
 
-RAM for the current 11843-byte combined probe includes 3328 external core-buffer
-bytes, 2560 additional journal-buffer bytes and 256 stack bytes: 17987 reserved
+RAM for the current 12004-byte combined probe includes 3328 external core-buffer
+bytes, 2560 additional journal-buffer bytes and 256 stack bytes: 18148 reserved
 bytes total, before editable-window/UI/undo state. Sparse addresses extend to
 6A00h; this is not the final editor memory map. The earlier W05 record-packet
 budget model is not the exact space/I/O model for this group-packet writer and
 must be updated before W06/W07 qualification.
+
+[Retirement hardening](retirement.md) adds checked mate-only repair and explicit
+sector-cut tests. Current 31-case Save regression is retained separately in
+`evidence/save-retire.json`; `save.json` preserves the original run.

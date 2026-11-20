@@ -71,13 +71,13 @@
       "path": "src/jcheck.asm",
       "namespace": "rc",
       "kind": "source",
-      "sha256": "d4f29b8b176f59a8532843bcb4f23ecd8c3dcb95d195251f24b4082fdc2852bd"
+      "sha256": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058"
     },
     {
       "path": "src/japply.asm",
       "namespace": "rc",
       "kind": "source",
-      "sha256": "9c65089e491249487b03b230b79a12e7de1fe2205933c49be9e9e67a80719262"
+      "sha256": "9debe3b335951862bddd81198fc94e68999c3039ac15acb4f2e1a9ada2b9d00b"
     },
     {
       "path": "src/rprobe.asm",
@@ -1499,97 +1499,6 @@
       "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
     },
     {
-      "path": "src/jcheck.asm",
-      "line": 234,
-      "text": "JPREVOK:  DB    0",
-      "sha256": "48f2b2c9f3fde7a5f12327bcbe859b63c45f92b067852106cc9e6aafbfd9c5c2",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/jcheck.asm",
-      "line": 235,
-      "text": "JPREV:    DS    4",
-      "sha256": "d5c638128b418450a33d4e8c0fd9080abd5a1af1f6f6bb2a142f9bd59ee47b49",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/jcheck.asm",
-      "line": 236,
-      "text": "JENDREC:  DS    4",
-      "sha256": "b2e19389153495dca673321df1e2c6ebaee9fce3f06f162bc0ab486f2a27a169",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/jcheck.asm",
-      "line": 237,
-      "text": "JALLOW:   DB    0",
-      "sha256": "4121e6249b04e62b23717bc9389692168e1650aec96c67c1755ab3338739083d",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/japply.asm",
-      "line": 463,
-      "text": "JCMAGIC:  DB    \"TJC1\"",
-      "sha256": "15b10f1266c6594f2f0424c34be7d5411327f8101d73872172ab8462192cb70b",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/japply.asm",
-      "line": 464,
-      "text": "JAMAGIC:  DB    \"TJA1\"",
-      "sha256": "0a107d84d6d716c213be508dd7cc9447dc75e7a38119355bb6cc44a2ff68129e",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/japply.asm",
-      "line": 465,
-      "text": "JOWN:     DB    0",
-      "sha256": "4eb6531691fe4d2d34777ec158d657d480753d81fa13fb87079032d96830f079",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/japply.asm",
-      "line": 466,
-      "text": "JTERM:    DB    0",
-      "sha256": "84781d63a7b72ea38e5c06ff6c57270c170410d5948b82cfea16a710b8f18ee4",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/japply.asm",
-      "line": 467,
-      "text": "JPOINT:   DB    0",
-      "sha256": "fbd9a0cd727a789fc52f2d948d3effd6ed94df9c4a54425cc0d7e1a34ade4023",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/japply.asm",
-      "line": 468,
-      "text": "JMKIND:   DB    0",
-      "sha256": "c0f1caa6b4e458f6576167c4ecd50162734781fc17d1fa888b3630e67f07a5b0",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/japply.asm",
-      "line": 469,
-      "text": "JDEGRADE: DB    0",
-      "sha256": "58f5c17882ed11387000579436e5238a68e81682f6aa6a3e6d707ce8e61951a1",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/japply.asm",
-      "line": 470,
-      "text": "JAFMODE:  DB    0",
-      "sha256": "3fc6cf090f2cb2673df8fa1adf0bdf21f8355f565ad5f318c4efedc5e1fc04d3",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
-      "path": "src/japply.asm",
-      "line": 471,
-      "text": "JREADPOS: DS    4",
-      "sha256": "6cbfa83cbd75f4be084cdd8863ae52698e3017d83c5bd71dde6a080b601cf937",
-      "reason": "Explicit experimental journal layout; native integration proof is separate from static identity."
-    },
-    {
       "path": "src/rprobe.asm",
       "line": 9,
       "text": "  DS (STACK-256-$)>>15",
@@ -1756,6 +1665,104 @@
       "text": "RCFIXED:  DB    0",
       "sha256": "87291cd198d5f6d8a37473494152ba83604a058087663e41d210ea9b874dc277",
       "reason": "Explicit cold-recovery diagnostic layout; independent review remains open."
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 274,
+      "text": "JPREVOK:  DB    0",
+      "sha256": "48f2b2c9f3fde7a5f12327bcbe859b63c45f92b067852106cc9e6aafbfd9c5c2",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 275,
+      "text": "JPREV:    DS    4",
+      "sha256": "d5c638128b418450a33d4e8c0fd9080abd5a1af1f6f6bb2a142f9bd59ee47b49",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 276,
+      "text": "JENDREC:  DS    4",
+      "sha256": "b2e19389153495dca673321df1e2c6ebaee9fce3f06f162bc0ab486f2a27a169",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 277,
+      "text": "JALLOW:   DB    0",
+      "sha256": "4121e6249b04e62b23717bc9389692168e1650aec96c67c1755ab3338739083d",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/jcheck.asm",
+      "line": 279,
+      "text": "JNEED:    DB    0",
+      "sha256": "46b039275db8335f34c4cb722a56f8e3c24dbe7e81872eb813b82b73f9a40af0",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 504,
+      "text": "JCMAGIC:  DB    \"TJC1\"",
+      "sha256": "15b10f1266c6594f2f0424c34be7d5411327f8101d73872172ab8462192cb70b",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 505,
+      "text": "JAMAGIC:  DB    \"TJA1\"",
+      "sha256": "0a107d84d6d716c213be508dd7cc9447dc75e7a38119355bb6cc44a2ff68129e",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 506,
+      "text": "JOWN:     DB    0",
+      "sha256": "4eb6531691fe4d2d34777ec158d657d480753d81fa13fb87079032d96830f079",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 507,
+      "text": "JTERM:    DB    0",
+      "sha256": "84781d63a7b72ea38e5c06ff6c57270c170410d5948b82cfea16a710b8f18ee4",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 508,
+      "text": "JPOINT:   DB    0",
+      "sha256": "fbd9a0cd727a789fc52f2d948d3effd6ed94df9c4a54425cc0d7e1a34ade4023",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 509,
+      "text": "JMKIND:   DB    0",
+      "sha256": "c0f1caa6b4e458f6576167c4ecd50162734781fc17d1fa888b3630e67f07a5b0",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 510,
+      "text": "JDEGRADE: DB    0",
+      "sha256": "58f5c17882ed11387000579436e5238a68e81682f6aa6a3e6d707ce8e61951a1",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 511,
+      "text": "JAFMODE:  DB    0",
+      "sha256": "3fc6cf090f2cb2673df8fa1adf0bdf21f8355f565ad5f318c4efedc5e1fc04d3",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
+    },
+    {
+      "path": "src/japply.asm",
+      "line": 512,
+      "text": "JREADPOS: DS    4",
+      "sha256": "6cbfa83cbd75f4be084cdd8863ae52698e3017d83c5bd71dde6a080b601cf937",
+      "reason": "Explicit journal layout; independent review and qualification remain separate."
     }
   ],
   "exceptions": []

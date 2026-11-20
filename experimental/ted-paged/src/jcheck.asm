@@ -1,4 +1,4 @@
-; Live prepared-copy readback. Expected
+; Live checked journal readback.
 ; Expected CRC/count are from prep.
 ; Cold-restart parsing is separate work.
 
@@ -59,6 +59,10 @@ JCHKPAIR:
   ld de,JHEAD+52
   call CMP32
   jp nz,JBAD
+  ld hl,JRNUM
+  ld de,JLASTREC
+  call CMP32
+  jp nz,JBAD
   ld hl,JMARK
   ld (JBUF),hl
   call JREAD512
@@ -68,10 +72,46 @@ JCHKPAIR:
   ld a,(JALLOW)
   or a
   jr z,.blank
+  cp 2
+  jr z,.retire
+  cp 1
+  jp nz,JBAD
   call JMARKOK
   ld a,(JERR)
   or a
   ret nz
+  jr .size
+
+.retire:
+  ld a,(JCOPY)
+  or a
+  jr nz,.mate
+  call JMARKOK
+  ld a,(JERR)
+  or a
+  ret nz
+  jr .size
+
+.mate:
+  call JMARKOK
+  ld a,(JERR)
+  or a
+  jr z,.size
+  xor a
+  ld (JERR),a
+  ld a,(JMKIND)
+  xor 3
+  ld (JMKIND),a
+  call JMARKOK
+  ld a,(JTERM)
+  ld (JMKIND),a
+  ld a,(JERR)
+  or a
+  jp z,JCONFL
+  xor a
+  ld (JERR),a
+  ld a,1
+  ld (JNEED),a
   jr .size
 
 .blank:
@@ -235,3 +275,5 @@ JPREVOK:  DB    0
 JPREV:    DS    4
 JENDREC:  DS    4
 JALLOW:   DB    0
+
+JNEED:    DB    0

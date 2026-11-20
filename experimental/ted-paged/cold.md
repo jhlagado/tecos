@@ -82,20 +82,20 @@ file damage, controller persistence or hardware power loss. A valid marker
 observed on a fresh emulator boot is evidence for this persisted-card model,
 not proof of a physical controller's flush semantics.
 
-Live journal retirement's terminal-marker repair order still needs explicit
-hardening/qualification before torn-marker coverage; it must preserve the sole
-known valid receipt while repairing its mate. Cold repair avoids rewriting valid
-receipts, but that does not qualify the separate live retirement path. Full
-allocation/failure matrices, full data area changed Save, W08 resizing, production
-ownership/lifecycle, independent review and promotion remain open.
+[Live retirement](retirement.md) now preserves the verified receipt and has
+selected allocated marker-sector cut qualification. Raw source-data-sector and
+arbitrary directory/controller faults remain separate work. A completion/idle
+ownership witness is still needed before deleting both journals. Full
+allocation/failure matrices, changed Save on a full data area, W08 resizing,
+production lifecycle, independent review and promotion remain open.
 
-The current combined probe is 13,453 bytes; external buffers total 6,912 bytes
-(core 3,328 + journal 2,560 + cold 1,024), plus 256 stack = 20,621 reserved bytes
+The current combined probe is 13,614 bytes; external buffers total 6,912 bytes
+(core 3,328 + journal 2,560 + cold 1,024), plus 256 stack = 20,782 reserved bytes
 before window/UI/undo. The diagnostic address span extends to 6E00h. Cold
 validation scans full source data and CRCs; it is a correctness baseline with
 known efficiency costs, not the selected final interactive design.
 
-Retained single functional-case samples (illustrative 4 MHz, excluding boot and
+Retained initial `cold.json` functional-case samples (illustrative 4 MHz, excluding boot and
 program load; lower ROM caches not normalized):
 
 | Operation | Emulated seconds | Source record writes | SDREAD / SDWRITE entries |
@@ -106,3 +106,6 @@ program load; lower ROM caches not normalized):
 
 These full scans and checks are still costly. Neither sparse source writes nor
 zero writes on repeated recovery establish practical interactive latency.
+
+Current helper regressions are retained in `evidence/cold-retire.json` (30 cases);
+`evidence/cold.json` preserves the earlier exact source/binary run.

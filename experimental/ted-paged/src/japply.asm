@@ -240,6 +240,21 @@ JTERMIN:
   ld (JCOPY),a
 
 .copy:
+  call JTERMONE
+  ld a,(JERR)
+  or a
+  ret nz
+  ld hl,JCOPY
+  inc (hl)
+  ld a,(hl)
+  cp 2
+  jr nz,.copy
+  ret
+
+; Write one selected receipt. Retirement
+; Keep receipt 0 while repairing mate 1.
+
+JTERMONE:
   call JSELECT
   ld hl,JRNUM
   ld de,JLASTREC
@@ -269,11 +284,6 @@ JTERMIN:
   ret nz
   ld a,1
   ld (JPOINT),a
-  ld hl,JCOPY
-  inc (hl)
-  ld a,(hl)
-  cp 2
-  jr nz,.copy
   ret
 
 JBUILDM:
@@ -383,6 +393,19 @@ JRETIRE:
   ld a,(JPHASE)
   cp 4
   jp z,JUNSURE
+  ld e,$FF
+  ld c,32
+  call BDOS
+  ld hl,OVUSER
+  cp (hl)
+  jp nz,JCONFL
+  ld a,(OVDFCB)
+  ld hl,JFCB0
+  cp (hl)
+  jp nz,JCONFL
+  ld hl,JFCB1
+  cp (hl)
+  jp nz,JCONFL
   ld hl,JFCB0
   call JCLEAR
   ld de,JFCB0
@@ -425,7 +448,23 @@ JRETIRE:
   call COPY32
   ld a,(JTERM)
   ld (JMKIND),a
-  call JTERMIN
+  xor a
+  ld (JNEED),a
+  ld a,2
+  ld (JALLOW),a
+  call JCHKPAIR
+  xor a
+  ld (JALLOW),a
+  ld a,(JERR)
+  or a
+  ret nz
+  ld a,(JNEED)
+  or a
+  jr z,.delete
+  call JBUILDM
+  ld a,1
+  ld (JCOPY),a
+  call JTERMONE
   ld a,(JERR)
   or a
   ret nz
@@ -437,6 +476,8 @@ JRETIRE:
   ld a,(JERR)
   or a
   ret nz
+
+.delete:
   ld de,JFCB0
   ld c,19
   call BDOS
