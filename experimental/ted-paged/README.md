@@ -179,3 +179,9 @@ groups. Journal/backing space is unchanged, and broad qualification remains open
 array into the cache/insert gap. Total RAM and the 7400h span stay unchanged;
 live/cold COM files shrink by 2,048 bytes. The linked window/live/cold diagnostic
 now fits, with native typing/spill/Save/recovery checks and explicit later gates.
+
+[Isolated localized index reference](vindex.md) now checks immutable chunk nodes,
+u32 seek and exact-leaf path replacement with retained roots. Forty-seven native
+checks pass; general splicing, compaction, full-engine integration and an
+equivalent RAM-controlled performance comparison remain open. Its per-node
+barriers and retained-node growth are measured reasons not to adopt it yet.
