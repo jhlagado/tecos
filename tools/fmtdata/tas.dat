@@ -24,7 +24,7 @@
       "path": "tas/src/debug.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "b204b08a9c61a8910cf873c0edc624c549f38e6af37471f5ff525d6e6b6cba03"
+      "sha256": "1c454c2b477442a28044dcc2130c2b0af6ebb2ea0eaef7cc0a7a02d2cbc3b12b"
     },
     {
       "path": "tas/src/dirs.asm",
@@ -132,7 +132,7 @@
       "path": "tas/src/tas.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "b4c243e5175f2a1994d4dcabdae9c84a54c071ba7d78a90f58d89fbb842cb0a4"
+      "sha256": "5a49dc37e229dd60bd8043029a57a2ebd11b6edce6cadf6b147c4271b1d8fca3"
     },
     {
       "path": "tas/src/win.asm",
@@ -1188,8 +1188,8 @@
     {
       "path": "tas/src/debug.asm",
       "line": 51,
-      "text": "  DB \"DBG\"",
-      "sha256": "781d562a511d5a7f740b4785ebf7db1355309181854d85cd6fdbb88bc558f22c",
+      "text": "  DB \"TBG\"",
+      "sha256": "13b184b5cef277235a288721fef29eec15c3c0348289d81e728f0de26edf8011",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {

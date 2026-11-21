@@ -7,8 +7,8 @@ page is the whole language.
 ## Command line
 
 ```
-A>TAS NAME            NAME.ASM to NAME.COM and NAME.DBG
-A>TAS NAME OUT.TYP    NAME.ASM to OUT.TYP and NAME.DBG
+A>TAS NAME            NAME.ASM to NAME.COM and NAME.TBG
+A>TAS NAME OUT.TYP    NAME.ASM to OUT.TYP and NAME.TBG
 ```
 
 A type of `SVC` makes a service for TEC-OS. An explicit `HEX` output writes

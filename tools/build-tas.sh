@@ -16,7 +16,7 @@ done
 node tools/fmtcheck.mjs tools/fmtdata/tas.dat
 mkdir -p build/tas dist
 node tools/tas.mjs tas/src tas.asm TAS.COM --to build/tas
-node tools/dbg-sym.mjs build/tas/TAS.DBG build/tas/TAS.SYM
+node tools/dbg-sym.mjs build/tas/TAS.TBG build/tas/TAS.SYM
 node tools/tas-self.mjs
 cp build/tas/TAS.COM dist/TAS.COM
 node tools/check-build.mjs TAS $RECORD

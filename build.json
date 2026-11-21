@@ -10,7 +10,7 @@
     "TAS.COM": {
       "built": "tools/build-tas.sh",
       "bytes": 11013,
-      "sha256": "8e1f0efb662e5d6bab5e2b7f9479bc60d6f989d07fb22d11c9ffc70e2f5ed359"
+      "sha256": "8373f19c1562a706ff6724895f96996614e494cf2f1a37a02b658a4b92322773"
     },
     "TDB.COM": {
       "built": "tools/build-tdb.mjs",
