@@ -28,7 +28,11 @@ if (service) {
   sidecar.writeUInt16LE(0x100 + fixture.length, 136);
   sidecar.writeUInt16LE(fixture.reduce((sum, byte) => sum + byte, 0), 138);
   sidecar.writeUInt16LE(1, 142);
-  files["STEP.TBG"] = sidecar;
+  delete files["STEP.COM"];
+  files["TAS.COM"] = readFileSync(new URL("../../dist/TAS.COM", import.meta.url));
+  files["STEP.ASM"] = Buffer.from(
+    "        ORG $0100\r\nSTART:  LD HL,$1234\r\n        PUSH HL\r\nTAKE:   POP DE\r\n        RET\r\n\x1a",
+  );
   files["STALE.COM"] = Buffer.from(fixture);
   files["STALE.COM"][1] ^= 1; // Same length, different checksum.
   files["STALE.TBG"] = sidecar;
@@ -56,6 +60,12 @@ function key(column, row = 6) {
   runFor(m, 250_000);
 }
 
+if (service) {
+  m.command("TAS STEP");
+  const disk = volume(m.sdImage, "A");
+  assert.deepEqual(Buffer.from(disk.read("STEP.COM")).subarray(0, fixture.length), fixture);
+  assert.ok(disk.read("STEP.TBG").length >= 256, "guest TAS writes the sidecar");
+}
 m.type(service ? "TBG.SVC STEP\r" : "TDB STEP\r");
 m.runUntil(() => row(3).includes("HL: 0000"),
   45_000_000, "the first LCD register page");
@@ -71,9 +81,10 @@ assert.match(row(2), /^0104: POP +DE/);
 assert.match(row(3), /^0105: RET/);
 if (service) {
   key(6, 0); // Right in Code opens the symbol browser.
-  assert.match(row(0), /^0104   A /);
+  assert.match(row(0), /^0100   START /);
+  key(4, 0); // Down selects TAKE.
   key(5, 4); // B sets the named breakpoint.
-  assert.match(row(0), /^0104 \* A /);
+  assert.match(row(0), /^0104 \* TAKE /);
   key(5, 0); // Left returns to Code.
 }
 key(4, 0);
