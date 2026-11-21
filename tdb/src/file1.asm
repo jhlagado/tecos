@@ -379,6 +379,10 @@ fcbName:
 
 dfLoad:
 %IF TBGSVC
+  ld e,$FF
+  ld c,32
+  call bdos
+  ld (symUser),a
   ld a,'T'
 %ELSE
   ld a,'D'       ; NAME.DBG.
@@ -563,4 +567,5 @@ dbgSig:   DB    "TDBG",1
 %IF TBGSVC
 dbgSig:   DB    "TDBG",2
 tbgHdr: DW 0
+symUser: DB 0
 %ENDIF

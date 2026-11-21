@@ -20,6 +20,7 @@ const files = { [name]: tdb, "STEP.COM": fixture };
 if (service) {
   const sidecar = Buffer.alloc(256);
   sidecar.writeUInt16LE(1600, 0); // A, packed in the first global symbol.
+  sidecar[5] = 0x50; // Defined label.
   sidecar.writeUInt16LE(0x104, 6);
   sidecar.write("TDBG", 128);
   sidecar[132] = 2;
@@ -62,11 +63,18 @@ assert.match(row(0), /^0100:>LD +HL,\$1234/);
 assert.match(row(1), /^0103: PUSH +HL/);
 assert.match(row(2), /^0104: POP +DE/);
 assert.match(row(3), /^0105: RET/);
+if (service) {
+  key(6, 0); // Right in Code opens the symbol browser.
+  assert.match(row(0), /^0104   A /);
+  key(5, 4); // B sets the named breakpoint.
+  assert.match(row(0), /^0104 \* A /);
+  key(5, 0); // Left returns to Code.
+}
 key(4, 0);
 assert.match(row(0), /^0103:>PUSH/);
 key(4, 0);
-assert.match(row(0), /^0104:>POP/);
-key(5, 4);
+assert.match(row(0), service ? /^0104:\*POP/ : /^0104:>POP/);
+if (!service) key(5, 4);
 assert.match(row(0), /^0104:\*POP/);
 key(5, 4);
 assert.match(row(0), /^0104:>POP/);

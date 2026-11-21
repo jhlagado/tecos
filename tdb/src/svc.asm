@@ -112,4 +112,4 @@ keyTop:
 
 ; TDB's scratch offsets are relative
 ; to the body, so the arena is adjacent.
-svcArena: DS 4096
+svcArena: DS ARENA

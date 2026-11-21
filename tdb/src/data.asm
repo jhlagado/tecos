@@ -4,10 +4,6 @@
 ; the body sets them, so the loader
 ; clears them.
 
-; The default arena.
-
-ARENA     EQU   4096
-
 ; Buffers at the arena's top, directly
 ; below the body: they hold nothing
 ; between commands, so they take arena

@@ -13,6 +13,11 @@
 
 %INCLUDE "bodyorg.asm"
 %IF TBGSVC
+ARENA EQU 3584
+%ELSE
+ARENA EQU 4096
+%ENDIF
+%IF TBGSVC
 %INCLUDE "svc.asm"
 %ENDIF
 %INCLUDE "main.asm"

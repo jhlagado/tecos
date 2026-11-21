@@ -28,6 +28,10 @@ lcdStop:
   jp z,lcdCode
   dec a
   jp z,lcdBytes
+%IF TBGSVC
+  dec a
+  jp z,lcdSym
+%ENDIF
 .regs:
 %ENDIF
   ld ix,lcdRegs
@@ -192,6 +196,10 @@ lcdKey:
   ld a,(lcdView)
   cp 2
   jp z,lcdCNav
+%IF TBGSVC
+  cp 4
+  jp z,symNav
+%ENDIF
   cp 3
   ret nz
   ld a,(lcdNav)
@@ -338,6 +346,10 @@ lcdRun:
 ; boundaries from the current stop, and Left recenters.
 lcdCNav:
   ld a,(lcdNav)
+%IF TBGSVC
+  bit 6,a
+  jp nz,symOpen
+%ENDIF
   bit 5,a
   jr nz,.reset
   bit 4,a
@@ -507,6 +519,10 @@ lcdBreak:
   ld a,(lcdView)
   cp 2
   jr z,.code
+%IF TBGSVC
+  cp 4
+  jr z,.symbol
+%ENDIF
   ld hl,(rPC)
   push hl
   ld ix,decRec
@@ -520,6 +536,18 @@ lcdBreak:
   jr .check
 .code:
   call lcdStart
+  jr .same
+%IF TBGSVC
+.symbol:
+  call symRead
+  ret c
+  bit 4,(hl)     ; Only labels mark instruction addresses.
+  ret z
+  inc hl
+  call ldDE
+  ex de,hl
+%ENDIF
+.same:
   ld de,(rPC)
   or a
   sbc hl,de
@@ -552,6 +580,136 @@ lcdBreak:
   inc hl
   ld (hl),d
   jp lcdStop
+
+%IF TBGSVC
+; Browse global symbols without using the terminal or source stream.
+symOpen:
+  ld hl,(hdN)
+  ld a,h
+  or l
+  ret z
+  ld hl,0
+  ld (symIndex),hl
+  ld a,4
+  ld (lcdView),a
+  jp lcdStop
+
+symNav:
+  ld a,(lcdNav)
+  bit 5,a
+  jr nz,.back
+  ld hl,(symIndex)
+  bit 3,a
+  jr nz,.up
+  bit 4,a
+  ret z
+  inc hl
+  ld de,(hdN)
+  or a
+  sbc hl,de
+  ret nc
+  add hl,de
+  jr .set
+.up:
+  ld a,h
+  or l
+  ret z
+  dec hl
+.set:
+  ld (symIndex),hl
+  jp lcdStop
+.back:
+  ld a,2
+  ld (lcdView),a
+  jp lcdStop
+
+; Return HL at the selected symbol's flags, or carry on a read error.
+symRead:
+  ld e,$FF
+  ld c,32
+  call bdos
+  push af
+  ld a,(symUser)
+  ld e,a
+  ld c,32
+  call bdos
+  ld hl,(symIndex)
+  ld b,4
+.shift:
+  srl h
+  rr l
+  djnz .shift
+  ld de,(hdGRec)
+  add hl,de
+  call cRec
+  push hl
+  push af
+  ld de,(pDma)
+  ld c,26
+  call bdos
+  pop bc
+  pop hl
+  pop af
+  push hl
+  push bc
+  ld e,a
+  ld c,32
+  call bdos
+  pop af
+  pop hl
+  ret c
+  ld a,(symIndex)
+  and 15
+  add a,a
+  add a,a
+  add a,a
+  add a,5
+  jp addA
+
+lcdSym:
+  call lcdClear
+  call symRead
+  jr c,.draw
+  push hl
+  inc hl
+  call ldDE
+  ex de,hl
+  push hl
+  ld de,lcdMem
+  ld a,h
+  call lcdHex
+  ld a,l
+  call lcdHex
+  pop hl
+  call bpFind
+  jr c,.name
+  ld a,'*'
+  ld (lcdMem+5),a
+.name:
+  pop hl
+  ld de,5
+  or a
+  sbc hl,de
+  ld de,lcdMem+7
+  ld (lcdOut),de
+  ld de,lcdMem+20
+  ld (lcdEnd),de
+  call nmPrint
+  ld hl,0
+  ld (lcdOut),hl
+  ld hl,symHelp
+  ld de,lcdMem+20
+  ld bc,40
+  ldir
+.draw:
+  ld hl,lcdMem
+  jp lcdDraw
+
+symIndex: DW 0
+symHelp:
+  DB "Up/Dn browse symbols"
+  DB "B toggle  Left back "
+%ENDIF
 
 ; Write one CP/M record at an ordinary stop. Never replace an
 ; existing snapshot. The keyboard handoff has its own loop.
