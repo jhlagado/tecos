@@ -29,6 +29,7 @@ if (service) {
   sidecar.writeUInt16LE(fixture.reduce((sum, byte) => sum + byte, 0), 138);
   sidecar.writeUInt16LE(1, 142);
   delete files["STEP.COM"];
+  files["TED.COM"] = readFileSync(new URL("../../dist/TED.COM", import.meta.url));
   files["TAS.COM"] = readFileSync(new URL("../../dist/TAS.COM", import.meta.url));
   files["STEP.ASM"] = Buffer.from(
     "        ORG $0100\r\nSTART:  LD HL,$1234\r\n        PUSH HL\r\nTAKE:   POP DE\r\n        RET\r\n\x1a",
@@ -61,6 +62,16 @@ function key(column, row = 6) {
 }
 
 if (service) {
+  m.typeMatrix("ted step.asm\r");
+  m.runUntil(() => m.waitingForInput() && m.screen()[0]?.includes("ORG $0100"),
+    100_000_000, "TED opens the manual example");
+  m.typeMatrix("; TED\r");
+  m.typeMatrix("\x13"); // Ctrl-S saves the edit.
+  m.runUntil(() => m.waitingForInput() && Buffer.from(
+    volume(m.sdImage, "A").read("STEP.ASM", { text: true }),
+  ).toString().startsWith("; TED\n"), 100_000_000, "TED saved the source");
+  m.typeMatrix("\x11"); // Ctrl-Q quits to the CCP.
+  m.runUntil(() => m.ready(), 100_000_000, "return after TED");
   m.command("TAS STEP");
   const disk = volume(m.sdImage, "A");
   assert.deepEqual(Buffer.from(disk.read("STEP.COM")).subarray(0, fixture.length), fixture);
