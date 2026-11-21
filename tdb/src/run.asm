@@ -323,9 +323,13 @@ outside:
   scf            ; Outside.
   jr z,.out      ; Yes.
 
-; At or above the arena?
+; At or above the resident image or the standalone arena?
 
+%IF TBGSVC
+  ld de,hdr-SVCGAP
+%ELSE
   ld de,(arBase)
+%ENDIF
   ld a,l         ; Compare HL
   sub e          ; with it.
   ld a,h         ; High byte.

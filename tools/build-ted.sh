@@ -22,7 +22,7 @@ cp ted/src/*.asm ted/src/*.inc "$STAGE/"
 if [ -n "${TECOS_ABI:-}" ]; then cp "$TECOS_ABI" "$STAGE/abi.inc"; fi
 mkdir -p build/ted
 node tools/tas.mjs "$STAGE" ted.asm TED.COM --to build/ted
-node tools/dbg-sym.mjs build/ted/TED.DBG build/ted/ted.sym
+node tools/dbg-sym.mjs build/ted/TED.TBG build/ted/ted.sym
 cp build/ted/TED.COM dist/TED.COM
 node tools/check-build.mjs TED $RECORD
 echo "TED source stage retained: $STAGE"

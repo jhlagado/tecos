@@ -175,7 +175,7 @@ export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.C
     cpu.sp = (cpu.sp + 2) & 0xffff;
   }
   const seconds = Number(process.hrtime.bigint() - t0) / 1e9;
-  const dbg = files.get(`${stem}.DBG`) ?? null;
+  const dbg = files.get(`${stem}.TBG`) ?? null;
   let bytes = files.get(output) ?? null;
   // CP/M keeps whole records; the debug file's header gives the image's end,
   // so the COM is cut there, as an assembler on the host writes it.
@@ -202,7 +202,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dest = resolve(to ?? dir);
   mkdirSync(dest, { recursive: true });
   if (r.bytes) writeFileSync(join(dest, r.output), r.bytes);
-  if (r.dbg) writeFileSync(join(dest, basename(r.output).replace(/\.[^.]*$/, ".DBG")), r.dbg);
+  if (r.dbg) writeFileSync(join(dest, basename(r.output).replace(/\.[^.]*$/, ".TBG")), r.dbg);
   console.error(`tas.mjs: ${r.output}, ${r.bytes?.length ?? 0} bytes, ${(r.tstates / 1e6).toFixed(1)} million T-states, ${r.seconds.toFixed(2)} s`);
   process.exit(r.code === 0xff00 || !r.bytes ? 1 : 0);
 }

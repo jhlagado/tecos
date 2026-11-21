@@ -8,14 +8,18 @@
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { assemble } from "./tas.mjs";
 import { symbols as dbgSymbols } from "./dbg-sym.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const RECORD = 128;
 
-const out = resolve(ROOT, "build/tdb");
+const svcArg = process.argv.indexOf("--service");
+const service = svcArg >= 0;
+const matrix = service || process.argv.includes("--lcd-matrix");
+const lcd = matrix || process.argv.includes("--lcd-prototype");
+const out = resolve(ROOT, service ? "build/tbg" : matrix ? "build/tdb-matrix" : lcd ? "build/tdb-lcd" : "build/tdb");
 
 /** TAS's flat image of DIR's ROOT as OUT, cut at its end, and its globals by name. */
 async function tas(dir, root, output, incbin = false) {
@@ -27,7 +31,7 @@ async function tas(dir, root, output, incbin = false) {
   const bytes = Buffer.from(r.bytes.subarray(0, end - origin));
   if (bytes.length !== end - origin) throw new Error(`${output}: ${bytes.length} bytes, the debug file has ${end - origin}`);
   writeFileSync(resolve(out, output), bytes);
-  writeFileSync(resolve(out, output.replace(/\.[^.]*$/, ".DBG")), r.dbg);
+  writeFileSync(resolve(out, output.replace(/\.[^.]*$/, ".TBG")), r.dbg);
   return { bytes, symbols: new Map(dbgSymbols(r.dbg)) };
 }
 
@@ -37,7 +41,7 @@ async function body(high) {
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
   for (const f of readdirSync(resolve(ROOT, "tdb/src")).filter((f) => f.endsWith(".asm") && f !== "loader.asm" && f !== "reloc.asm")) cpSync(resolve(ROOT, "tdb/src", f), resolve(stage, f));
-  writeFileSync(resolve(stage, "bodyorg.asm"), `    ORG  $${(0x200 + high * 256).toString(16).toUpperCase().padStart(4, "0")}\n`);
+  writeFileSync(resolve(stage, "bodyorg.asm"), `    ORG  $${((service ? 0x100 : 0x200) + high * 256).toString(16).toUpperCase().padStart(4, "0")}\nLCDPROT EQU ${Number(lcd)}\nLCDMATR EQU ${Number(matrix)}\nTBGSVC EQU ${Number(service)}\n`);
   return tas(stage, "tdb.asm", `B${high}.BIN`);
 }
 
@@ -104,8 +108,36 @@ export async function buildTdb() {
   return { patches: patches.length, bodyLen, varLen, resident: bodyLen + varLen, mapLen: map.length, relocs, comLen: com.length, com, symbols: s0 };
 }
 
+async function buildService(tecosPath) {
+  if (!tecosPath) throw new Error("pass a TEC-OS checkout after --service");
+  const { DHLEN, packSvc } = await import(pathToFileURL(resolve(tecosPath, "tools/lib/svc.mjs")));
+  const { bytes: first, symbols } = await body(0);
+  const { bytes: next } = await body(1);
+  if (first.length !== next.length) throw new Error("service images differ in length");
+  const pageZero = Uint8Array.from(first);
+  const fixups = [];
+  for (let i = DHLEN; i < first.length; i += 1) {
+    const delta = (next[i] - first[i]) & 255;
+    if (!delta) continue;
+    if (delta !== 1) throw new Error(`invalid relocation at image offset ${i}`);
+    pageZero[i] -= 1;
+    fixups.push(i - DHLEN);
+  }
+  const { file, image } = packSvc(pageZero, Object.fromEntries(symbols), fixups);
+  writeFileSync(resolve(out, "TBG.SVC"), file);
+  console.log(`TBG.SVC: ${file.length} bytes, ${image} resident`);
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
+  if (service) {
+    await buildService(process.argv[svcArg + 1]);
+    process.exit(0);
+  }
   const r = await buildTdb();
+  if (lcd) {
+    console.log(`LCD prototype: ${r.com.length} bytes, ${r.resident} resident`);
+    process.exit(0);
+  }
   const path = resolve(ROOT, "build.json");
   const build = JSON.parse(readFileSync(path, "utf8"));
   const row = build.artifacts["TDB.COM"];

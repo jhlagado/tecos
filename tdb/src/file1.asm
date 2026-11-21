@@ -67,6 +67,9 @@ ldAll:
 ; Its registers.
 
 .loaded:
+%IF TBGSVC
+ldImage EQU $
+%ENDIF
 
 ; The COM's end, by whole records.
 
@@ -89,9 +92,13 @@ ldAll:
   ld (pDma),hl   ; 0080h, as the CCP
                  ; leaves it.
 
-; SP: below the arena,
+; SP: below the resident image, or below the standalone arena.
 
+%IF TBGSVC
+  ld hl,hdr
+%ELSE
   ld hl,(arBase)
+%ENDIF
   dec hl         ; with the return
   ld de,tdbRet   ; into TDB
   ld (hl),d      ; on it,
@@ -102,6 +109,12 @@ ldAll:
   ld (why),a     ; Kept.
   call dfClear   ; No symbols until one
                  ; is read.
+%IF TBGSVC
+  ld hl,(svcEnd)
+  ld a,h
+  or l
+  ret nz         ; A prepared launch has no debugger filename.
+%ENDIF
   jp dfLoad      ; Then the debug file.
 
 ; No program.
@@ -365,7 +378,11 @@ fcbName:
 ; The debug file.
 
 dfLoad:
+%IF TBGSVC
+  ld a,'T'
+%ELSE
   ld a,'D'       ; NAME.DBG.
+%ENDIF
 
 ; The type.
 
@@ -385,9 +402,25 @@ dfLoad:
 ; The record count.
 
   ld hl,(dbgFcb+33)
+%IF TBGSVC
+  ld a,(dbgFcb+35)
+  or a
+  ret nz
+  ld a,h
+  or l
+  ret z
+  bit 7,h
+  ret nz
+%ENDIF
   dec hl         ; The last record, the
                  ; header.
+%IF TBGSVC
+  ld (tbgHdr),hl
+%ENDIF
   call cRec      ; Read.
+%IF TBGSVC
+  ret c
+%ENDIF
   push hl        ; Keep it.
   ld de,dbgSig   ; TDBG and version 1.
   ld b,5         ; Five bytes.
@@ -397,7 +430,7 @@ dfLoad:
 .sig:
   ld a,(de)      ; Expected.
   cp (hl)        ; Same?
-  jr nz,.bad     ; Not a debug file of
+  jp nz,.bad     ; Not a debug file of
                  ; ours.
   inc hl         ; Next.
   inc de         ; Next.
@@ -409,6 +442,23 @@ dfLoad:
   ld de,hdOrg    ; record and
   ld bc,10       ; global count.
   ldir           ; Kept.
+%IF TBGSVC
+  ld hl,(hdOrg)
+  ld de,TPA
+  or a
+  sbc hl,de
+  jr nz,.stale
+  ld hl,(hdEnd)
+  or a
+  sbc hl,de
+  jr c,.stale
+  jr z,.stale
+  ld hl,(comEnd)
+  ld de,(hdEnd)
+  or a
+  sbc hl,de
+  jr c,.stale
+%ENDIF
   ld hl,(hdOrg)  ; Sum the image
   ld de,0        ; from origin
 
@@ -460,7 +510,29 @@ dfLoad:
                  ; the header's?
   or a           ; Clear carry.
   sbc hl,de      ; Compare.
+%IF TBGSVC
+  jr nz,.stale
+  ; The global table must fit entirely before the header.
+  ld hl,(hdN)
+  ld de,15
+  add hl,de
+  jr c,.stale
+  ld b,4
+.records:
+  srl h
+  rr l
+  djnz .records
+  ld de,(hdGRec)
+  add hl,de
+  jr c,.stale
+  ld de,(tbgHdr)
+  or a
+  sbc hl,de
+  ret c
+  ret z
+%ELSE
   jr z,dfScan    ; Good: scan it.
+%ENDIF
 
 ; The image is not the debug file's.
 
@@ -471,6 +543,12 @@ dfLoad:
 
 .bad:
   pop hl         ; Drop the header.
+%IF TBGSVC
+  xor a
+  ld (hdN),a
+  ld (hdN+1),a
+  ret
+%ELSE
   call say       ; Say so.
 
 ; The message.
@@ -481,3 +559,8 @@ dfLoad:
 ; The signature.
 
 dbgSig:   DB    "TDBG",1
+%ENDIF
+%IF TBGSVC
+dbgSig:   DB    "TDBG",2
+tbgHdr: DW 0
+%ENDIF

@@ -32,6 +32,13 @@ showStop:
 ; An exit?
 
 .kept:
+%IF LCDPROT
+  call lcdStop
+%ENDIF
+%IF LCDMATR
+  call lcdAbi
+  ret z          ; Keep the VDP alone.
+%ENDIF
   ld a,(why)     ; An exit?
   or a           ; whyBp is 0.
 

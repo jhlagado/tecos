@@ -9,9 +9,9 @@
 ; at the end.
 ;
 ; TAS NAME
-;   NAME.ASM to NAME.COM and NAME.DBG
+;   NAME.ASM to NAME.COM and NAME.TBG
 ; TAS NAME OUT.TYP
-;   NAME.ASM to OUT.TYP and NAME.DBG
+;   NAME.ASM to OUT.TYP and NAME.TBG
 ;
 ; SVC makes a driver; HEX writes Intel
 ; HEX records. Other types are flat.

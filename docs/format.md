@@ -1,20 +1,10 @@
-# The debug file, format version 2
+# The TBG symbol file
 
-Provisional, 31 October 2026. This is the contract between the writer in
-`TAS.COM` and the readers of the file. A reader decodes a whole file from this
-document alone. `TDB` reads version 1 ([format-1.md](format-1.md)) until its
-own stage, which may still change this format; the writer follows if it does.
-It is fixed when `TDB` has read it.
-
-`TAS` writes one file, `NAME.DBG`, on the source's drive under the source's name,
+`TAS` writes one file, `NAME.TBG`, on the source's drive under the source's name,
 whatever the output is called and wherever it goes. It is a CP/M file of whole
 128-byte records: a stream of entries in source order, the global symbols sorted
 by value from a record boundary, and a header in the last record. Multi-byte
 values are little-endian.
-
-Against version 1 the operand hints and comment pointers are gone. A source map
-takes their place, so a reader takes comments and line text from the source
-itself, and names an operand by its value.
 
 ## Header: the last record
 

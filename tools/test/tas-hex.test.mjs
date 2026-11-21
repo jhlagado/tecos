@@ -103,14 +103,14 @@ test("native HEX reads patched bytes across a large streamed gap", async () => {
 
 test("native HEX preserves prior output/debug and cleans both work files on refusals", async () => {
   const oldHex = Buffer.from(":00000001FF\r\n"), oldDbg = Buffer.from("old debug");
-  const initialFiles = { "T.HEX": oldHex, "T.DBG": oldDbg };
+  const initialFiles = { "T.HEX": oldHex, "T.TBG": oldDbg };
   const cases = [
     ["ORG $4000\nDB 1\nORG $3FFF\n", {}],
     ["ORG $FFFF\nDB 1,2\n", {}],
     ["ORG $10000\nDB 1\n", {}],
     ["ORG $4000\nDB 1\nEND $4000\n", {}],
     ["ORG $4000\nDB 1\n", { readOnly: ["T.HEX"] }],
-    ["ORG $4000\nDB 1\n", { readOnly: ["T.DBG"] }],
+    ["ORG $4000\nDB 1\n", { readOnly: ["T.TBG"] }],
     ["ORG $4000\nDS 100,1\n", { failWrite: ({ name }) => name === "T.$$H" }],
     ["ORG $4000\nDS 100,1\n", { failWrite: ({ name, offset }) => name === "T.$$H" && offset >= 128 }],
     ["ORG $4000\nDS 200,1\n", { failRead: ({ name, offset }) => name === "T.$$$" && offset >= 128 }],
@@ -119,7 +119,7 @@ test("native HEX preserves prior output/debug and cleans both work files on refu
     const r = await run(source, "T.HEX", { initialFiles, ...options });
     assert.equal(r.code, 0xff00, r.console);
     assert.deepEqual(r.files.get("T.HEX"), new Uint8Array(oldHex));
-    assert.deepEqual(r.files.get("T.DBG"), new Uint8Array(oldDbg));
+    assert.deepEqual(r.files.get("T.TBG"), new Uint8Array(oldDbg));
     for (const name of ["T.$$$", "T.$$H", "T.$$D"]) assert.equal(r.files.has(name), false, name);
   }
 });
@@ -142,7 +142,7 @@ test("COM, BIN and SVC output/debug match the shipped native assembler", async (
       const actual = await run(source, out), old = await run(source, out, { com: baseline });
       assert.equal(actual.code, 0, actual.console); assert.equal(old.code, 0, old.console);
       assert.deepEqual(actual.files.get(out), old.files.get(out), out);
-      assert.deepEqual(actual.dbg, old.dbg, `${out} debug`);
+      assert.deepEqual(actual.dbg, old.files.get("T.DBG"), `${out} debug`);
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

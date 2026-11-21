@@ -117,6 +117,12 @@ putc:
   push de        ; Keep DE.
   push hl        ; Keep HL.
   ld e,a         ; The character.
+%IF LCDMATR
+  ld hl,(lcdOut)
+  ld a,h
+  or l
+  jp nz,lcdPut
+%ENDIF
   ld a,(wnLeft)  ; Into the listing's
                  ; window?
   or a           ; Test.

@@ -48,7 +48,7 @@ TXTDBGW:
   DB "$$D"
 
 TXTDBG:
-  DB "DBG"
+  DB "TBG"
 
 ; DBGPUT adds A to the stream. A full
 ; record goes to the work file; DBGBUF
@@ -863,12 +863,12 @@ TXTTDBG:
   DB "TDBG",2,0
 
 ; DBGSHIP renames the work file to
-; NAME.DBG once the output is in place.
+; NAME.TBG once the output is in place.
 
 DBGSHIP:
   call DBGTGT
 
-; An earlier NAME.DBG goes only now.
+; An earlier NAME.TBG goes only now.
 
   ld de,DBGFCB+16
   ld c,FBDEL
@@ -879,7 +879,7 @@ DBGSHIP:
   jp BDOS        ; The final name is on
                  ; the disk.
 
-; DBGTGT names NAME.DBG at offset 16,
+; DBGTGT names NAME.TBG at offset 16,
 ; where a rename FCB has the new name.
 
 DBGTGT:
