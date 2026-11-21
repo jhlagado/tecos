@@ -29,6 +29,12 @@ if (service) {
   sidecar.writeUInt16LE(fixture.reduce((sum, byte) => sum + byte, 0), 138);
   sidecar.writeUInt16LE(1, 142);
   files["STEP.TBG"] = sidecar;
+  files["STALE.COM"] = Buffer.from(fixture);
+  files["STALE.COM"][1] ^= 1; // Same length, different checksum.
+  files["STALE.TBG"] = sidecar;
+  files["ALIAS.COM"] = fixture;
+  files["MATCHED.COM"] = fixture;
+  files["MATCHED.TBG"] = sidecar;
 }
 const m = machine(card(files),
   { tms: true, matrix: true });
@@ -170,5 +176,17 @@ if (service && m.symbols.has("COMHOOK")) {
   m.runUntil(() => m.ready(), 45_000_000, "return after armed launch");
   m.command("STEP ARG");
   assert.match(row(0), /^PC: ----.*EX$/, "the next COM runs normally");
+}
+if (service) {
+  for (const [target, symbols] of [["STALE", false], ["ALIAS", false], ["MATCHED", true]]) {
+    m.type(`TBG.SVC ${target}\r`);
+    m.runUntil(() => /^PC: 0100/.test(row(0)), 45_000_000, `${target} entry stop`);
+    runFor(m, 250_000);
+    assert.equal(row(0).startsWith("PC: 0100SY"), symbols, `${target} symbol availability`);
+    key(6); // Numeric stepping works with or without symbols.
+    assert.match(row(0), /^PC: 0103/);
+    key(4);
+    m.runUntil(() => m.ready(), 45_000_000, `return from ${target}`);
+  }
 }
 console.log("LCD matrix probe passed: step, run, quit and unchanged 9918.");
