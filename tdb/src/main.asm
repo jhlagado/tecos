@@ -170,6 +170,29 @@ tdbOnce:
   or l
   jr z,.load
   call ldImage
+  ld hl,(svcName)
+  ld a,h
+  or l
+  jr z,.stop
+  ld de,nameFcb
+  ld bc,9
+  ldir
+  ld e,$FF
+  ld c,32
+  call bdos
+  push af
+  ld a,(svcUser)
+  ld e,a
+  ld c,32
+  call bdos
+  call dfLoad
+  pop af
+  ld e,a
+  ld c,32
+  call bdos
+  ld de,(pDma)
+  ld c,26
+  call bdos
   jr .stop
 .load:
 %ENDIF

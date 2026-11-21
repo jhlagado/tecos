@@ -36,9 +36,13 @@ idleRst:
   ret
 
 comRec:
-  DW keyRec
+  DW fileRec
   DB "COMSTART",1
   DW comStart
+fileRec:
+  DW keyRec
+  DB "COMFILE ",1
+  DW comFile
 keyRec:
   DW 0
   DB "KEYBREAK",1
@@ -46,6 +50,8 @@ keyRec:
 
 svcArm: DB 0
 svcEnd: DW 0
+svcName: DW 0
+svcUser: DB 0
 
 ; Leave a stack gap below the service when taking over an image.
 SVCGAP EQU 128
@@ -53,6 +59,10 @@ SVCGAP EQU 128
 ; Take over the prepared launch once. The regular entry sets
 ; svcEnd to zero and uses TDB's own file loader.
 comStart:
+  ld bc,0
+comFile:
+  ld (svcName),bc
+  ld (svcUser),a
   ld a,(svcArm)
   or a
   ret z

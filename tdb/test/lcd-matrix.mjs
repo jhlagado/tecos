@@ -152,6 +152,7 @@ if (service && m.symbols.has("COMHOOK")) {
     45_000_000, "armed COM stops at its entry");
   runFor(m, 250_000);
   assert.equal(targetTail(), " ARG");
+  assert.match(row(0), /^PC: 0100SY/, "armed launch finds the COM sidecar");
   assert.equal(m.read(0x100), fixture[0]);
   key(6);
   assert.match(row(0), /^PC: 0103/);
