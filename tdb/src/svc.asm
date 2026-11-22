@@ -44,9 +44,14 @@ fileRec:
   DB "COMFILE ",1
   DW comFile
 keyRec:
-  DW 0
+  DW parkRec
   DB "KEYBREAK",1
   DW keyBreak
+
+parkRec:
+  DW 0
+  DB "KEYPARK ",1
+  DW keyPark
 
 svcArm: DB 0
 svcEnd: DW 0
@@ -76,8 +81,18 @@ comFile:
   jp svcBegin
 
 ; Claim a blocked read only while TBG owns the program's BDOS
-; vector. The read and its stack stay live. Hardware I/O only.
+; vector. Plain KEYBREAK resumes the live read. KEYPARK may
+; temporarily save that read around a disk operation.
 keyBreak:
+  ld bc,0
+  jr keyOwn
+keyPark:
+  ld hl,193
+  or a
+  sbc hl,de
+  jr c,keyBreak
+  jr z,keyBreak
+keyOwn:
   ld hl,($0006)
   ld de,svcArena
   or a
@@ -86,19 +101,50 @@ keyBreak:
   or a
   ret
 .own:
+  ld (parkCall),bc
   ld (keySP),sp
   ld sp,keyTop
+  ld hl,(parkCall)
+  ld a,h
+  or l
+  jr z,.draw
+  ld hl,parkHelp
+  ld de,keyRows+40
+  ld bc,20
+  ldir
+.draw:
   ld hl,keyRows
   call lcdDraw
 .wait:
   call lcdPoll
+  cp 4
+  jr z,.save
   cp $20
   jr nz,.wait
 .release:
   call lcdPoll
   jr nz,.release
+  ld hl,keyHelp
+  ld de,keyRows+40
+  ld bc,20
+  ldir
+  ld hl,0
+  ld (parkCall),hl
   ld sp,(keySP)
   scf
+  ret
+.save:
+  call lcdPoll
+  jr nz,.save
+  ld hl,(parkCall)
+  ld a,h
+  or l
+  jr z,.wait
+  ld de,.wait
+  push de
+  push hl
+  ld hl,lcdSave
+  ld de,parkBuf
   ret
 
 keyRows:
@@ -106,6 +152,10 @@ keyRows:
   DB "INPUT READ PENDING  "
   DB "R  Resume input     "
   DB "                    "
+keyHelp: DB "R  Resume input     "
+parkHelp: DB "W Save  R Resume    "
+parkCall: DW 0
+parkBuf: DS 192
 keySP: DW 0
        DS 64
 keyTop:

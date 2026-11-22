@@ -766,7 +766,20 @@ lcdSave:
   ld a,b
   or a
   ld hl,saveDone
-  jr z,.status
+  jr nz,.error
+%IF TBGSVC
+  ld hl,(parkCall)
+  ld a,h
+  or l
+  jr z,.done
+  ld c,48
+  call bdos
+  or a
+  jr nz,.error
+.done:
+%ENDIF
+  ld hl,saveDone
+  jr .status
 .error:
   ld hl,saveFail
 .status:

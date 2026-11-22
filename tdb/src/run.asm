@@ -47,6 +47,13 @@ whyFn0    EQU   3
 ; Filter a BDOS call.
 
 tdbFilt:
+%IF TBGSVC
+  push af
+  ld a,c
+  cp 10
+  jr z,saveLine
+  pop af
+%ENDIF
   ld a,c         ; The function.
   or a           ; Zero?
   jr z,filtZ     ; The program ends
@@ -77,6 +84,46 @@ tdbFilt:
 ; set at load.
 
 filtTo:   DW    0
+
+%IF TBGSVC
+; Snapshot the target at entry to BDOS 10. The OS owns the live
+; CPU registers by the time the keyboard pause is requested.
+saveLine:
+  ld (rHL),hl
+  ld (rDE),de
+  ld (rBC),bc
+  ld (rIX),ix
+  ld (rIY),iy
+  pop hl
+  ld (rAF),hl
+  pop de
+  ld (rPC),de
+  ld (rSP),sp
+  push de
+  exx
+  ld (rBC2),bc
+  ld (rDE2),de
+  ld (rHL2),hl
+  exx
+  ex af,af'
+  push af
+  pop hl
+  ld (rAF2),hl
+  ex af,af'
+  ld a,i
+  ld (rI),a
+  ld a,0
+  jp po,.iff
+  inc a
+.iff:
+  ld (rIFF),a
+  ld hl,(rAF)
+  push hl
+  pop af
+  ld hl,(rHL)
+  ld de,(rDE)
+  jp filtTo-1
+%ENDIF
 
 ; BDOS function 0: stop with PC at the
 ; call's return.
