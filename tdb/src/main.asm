@@ -1,13 +1,11 @@
-; Entry, page zero and the command loop.
+; Entry, page zero and the key loop.
 ;
-; The loader enters at tdbBody with HL
+; The service enters at tdbBody with HL
 ; the arena's base. The body takes over
 ; page zero's BDOS vector and the
 ; restart vector, loads the program and
-; its debug file, and reads commands
-; until Q. The code that runs once, from
-; tdbBody to tdbOnce, is then the
-; command line's buffer.
+; its symbols, and reads LCD keys until
+; Q.
 
 ; The program's BDOS entry.
 
@@ -207,75 +205,10 @@ tdbOnce:
 cmdLoop:
   ld sp,tdbStk   ; A fresh stack each
                  ; time.
-  call lcdAbi
-  jp z,lcdKey
-  call crlf      ; A new line,
-  ld a,'>'       ; the prompt.
-  call putc      ; Show it.
-  call getLine   ; Read a line.
-  call skipSp    ; The command letter.
-  or a           ; An empty line?
-  jr z,cmdLoop   ; Nothing to do.
-  inc hl         ; Past it.
-  ld (inPtr),hl  ; The arguments follow.
-  ld hl,cmdTab   ; Find the letter.
-
-; One entry: the letter and its routine.
-
-.find:
-  ld b,(hl)      ; The letter.
-  inc b          ; $FF ends the table.
-  jr z,cmdBad    ; Unknown.
-  dec b          ; Restore it.
-  inc hl         ; The routine.
-  call ldDE      ; Low byte.
-  cp b           ; This letter?
-  jr nz,.find    ; No.
-  ex de,hl       ; The routine.
-  ld de,cmdLoop  ; It returns to the
-                 ; loop.
-  push de        ; As its return
-                 ; address.
-  jp (hl)        ; Run it.
-
-; A command not understood.
-
-cmdBad:
-  ld a,'?'       ; Say so.
-  call putc      ; Show it.
-  jr cmdLoop     ; Again.
-
-; Command letters and routines.
-
-cmdTab:
-  DB 'G'         ; Go.
-  DW cmdGo       ; Run.
-  DB 'T'         ; Trace.
-  DW cmdT        ; Step into calls.
-  DB 'U'         ; Untrace.
-  DW cmdU        ; Step over calls.
-  DB 'B'         ; Breakpoints.
-  DW cmdB        ; Set, clear, list.
-  DB 'L'         ; List.
-  DW cmdL        ; The rebuilt listing.
-  DB 'D'         ; Dump.
-  DW cmdD        ; Memory with ASCII.
-  DB 'S'         ; Substitute.
-  DW cmdS        ; Change memory.
-  DB 'X'         ; Registers.
-  DW cmdX        ; Show or set.
-  DB 'F'         ; Find.
-  DW cmdF        ; A symbol either way.
-  DB 'R'         ; Reload.
-  DW cmdR        ; The program and its
-                 ; debug file.
-  DB 'Q'         ; Quit.
-  DW cmdQ        ; Restore and warm
-                 ; boot.
-  DB $FF         ; The end.
+  jp lcdKey      ; The next LCD key.
 
 ;@ROUTINE
-; Q: put back everything TDB changed,
+; Q: put back everything TBG changed,
 ; then warm boot to the CCP.
 ;
 ; Leave.
@@ -299,17 +232,3 @@ vPat4     EQU   $+1
 
   ld (BDOSV+1),hl
   jp $0000       ; Warm boot.
-
-;@ROUTINE
-; R: reload the program and its debug
-; file, keeping breakpoints by label.
-;
-; Reload.
-
-cmdR:
-  call bpNames   ; Remember each
-                 ; breakpoint's label.
-  call ldAll     ; Load again.
-  call bpPlace   ; Find the labels
-                 ; again.
-  jp showStop    ; Show the start.

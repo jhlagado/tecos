@@ -62,7 +62,7 @@ svcUser: DB 0
 SVCGAP EQU 128
 
 ; Take over the prepared launch once. The regular entry sets
-; svcEnd to zero and uses TDB's own file loader.
+; svcEnd to zero and uses TBG's own file loader.
 comStart:
   ld bc,0
 comFile:
@@ -160,6 +160,6 @@ keySP: DW 0
        DS 64
 keyTop:
 
-; TDB's scratch offsets are relative
+; TBG's scratch offsets are relative
 ; to the body, so the arena is adjacent.
 svcArena: DS ARENA

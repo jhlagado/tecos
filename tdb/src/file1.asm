@@ -4,7 +4,7 @@
 ; listing reads hints and comments with.
 ;
 ; The arena, from its base: a jump to
-; the filter, TDB's own command tail
+; the filter, TBG's own command tail
 ; (129 bytes), the block table and the
 ; regions growing up, then the resident
 ; globals when they fit, and the scratch
@@ -94,7 +94,7 @@ ldImage EQU $
 
   ld hl,hdr
   dec hl         ; with the return
-  ld de,tdbRet   ; into TDB
+  ld de,tdbRet   ; into TBG
   ld (hl),d      ; on it,
   dec hl         ; as the CCP's
   ld (hl),e      ; return would be.
@@ -112,8 +112,11 @@ ldImage EQU $
 ; No program.
 
 .noCom:
-  call say       ; Say so.
-  DB "no COM",0  ; The message.
+  call say       ; Say so on the LCD.
+  DB "TBG: no COM",0
+  call lcdClear  ; Nothing else on it.
+  ld hl,lcdMem   ; Draw the blank rows
+  call lcdDraw   ; and the message.
   jp cmdQ        ; Nothing to debug:
                  ; leave.
 
@@ -171,7 +174,7 @@ fOpen:
 ;@ROUTINE
 ; The program's command tail at 0080h
 ; and its FCBs at 005Ch and 006Ch, from
-; what followed its name in TDB's own
+; what followed its name in TBG's own
 ; tail, as the CCP builds them.
 ;
 ; Page zero for the program.
@@ -231,7 +234,7 @@ setPage0:
   jr fcbName     ; into 006Ch.
 
 ;@ROUTINE OUT HL
-; TDB's own command tail, kept in the
+; TBG's own command tail, kept in the
 ; arena at tailCp: HL its text, ended by
 ; a zero.
 ;

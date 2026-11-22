@@ -1,111 +1,8 @@
-; Console output and input, through the
-; real BDOS.
-
-;@ROUTINE
-; The listing's window: a line is held
-; in wnBuf and drawn at its row with
-; PUTAT, hardware service 16 through
-; FF0Bh, at its line feed. When PUTAT
-; refuses (status 2: the console is not
-; the video, or the video is claimed),
-; the line goes to the BDOS and so does
-; the rest.
-
-; A row's cells.
-
-WNLEN     EQU   80
-
-; TEC-OS's hardware services.
-
-HWSVC     EQU   $FF0B
-
-; E is the character.
-
-wnPut:
-  ld a,e         ; It.
-  cp 10          ; A line feed
-  jr z,.draw     ; draws the line.
-  cp 13          ; A return
-  jr z,pcRet     ; is the row's start
-                 ; already.
-  ld hl,wnCnt    ; Held so far.
-  ld a,(hl)      ; The count.
-  cp WNLEN       ; Past the row?
-  jr nc,pcRet    ; Clipped.
-  inc (hl)       ; One more.
-  ld hl,wnBuf    ; Its place:
-  add a,l        ; the buffer
-  ld l,a         ; plus
-  jr nc,.in      ; the
-  inc h          ; count.
-
-; There.
-
-.in:
-  ld (hl),e      ; Held.
-  jr pcRet       ; Done.
-
-; The line, padded with spaces.
-
-.draw:
-  ld hl,wnRow    ; Its row,
-  ld d,(hl)      ; then the next.
-  inc (hl)       ; Moved on.
-  ld hl,wnLeft   ; One row
-  dec (hl)       ; fewer.
-  ld e,0         ; From column 0,
-  ld b,WNLEN     ; the row's cells,
-  ld hl,wnBuf    ; from the buffer.
-  ld c,16        ; PUTAT.
-  push ix        ; Keep IX
-  push iy        ; and IY.
-  call HWSVC     ; Drawn.
-  pop iy         ; Restore IY
-  pop ix         ; and IX.
-  jr nc,.next    ; Drawn: the next line.
-  xor a          ; Refused: the BDOS
-  ld (wnLeft),a  ; from here on.
-  ld hl,wnBuf    ; The line held
-  ld a,(wnCnt)   ; so far.
-  ld b,a         ; Its count,
-  inc b          ; one more for the
-                 ; first
-  jr .end        ; test.
-
-; One character.
-
-.out:
-  ld a,(hl)      ; It.
-  inc hl         ; Past it.
-  call putc      ; Printed.
-
-; Any more?
-
-.end:
-  djnz .out      ; Yes.
-  call crlf      ; The line's end.
-
-; An empty line.
-
-.next:
-  call wnClr     ; Cleared.
-  jr pcRet       ; Done.
-
-;@ROUTINE
-; Fill the window's line with spaces,
-; none held.
-;
-; Clear.
-
-wnClr:
-  ld hl,wnBuf    ; The buffer:
-  ld (hl),' '    ; a space,
-  ld de,wnBuf+1  ; then
-  ld bc,WNLEN-1  ; the rest
-  ldir           ; the same.
-  xor a          ; None
-  ld (wnCnt),a   ; held.
-  ret            ; Return.
+; Character output and the BDOS call.
+; TBG prints nothing to the console:
+; putc writes into a formatted LCD row
+; while lcdOut is set, and into the LCD
+; message row otherwise.
 
 ;@ROUTINE IN A PRESERVES BC,DE,HL
 ; Print the character in A.
@@ -120,13 +17,8 @@ putc:
   ld hl,(lcdOut)
   ld a,h
   or l
-  jp nz,lcdPut
-  ld a,(wnLeft)  ; Into the listing's
-                 ; window?
-  or a           ; Test.
-  jr nz,wnPut    ; Yes.
-  ld c,2         ; Console output.
-  call bdos      ; Print it.
+  jp nz,lcdPut   ; Into a formatted row,
+  jp msgPut      ; else the message row.
 
 ; Done.
 
@@ -157,14 +49,6 @@ bdos:
 
 .go:
   jp (hl)        ; Enter the BDOS.
-
-; A new line.
-
-crlf:
-  ld a,13        ; CR.
-  call putc      ; Print it.
-  ld a,10        ; LF.
-  jr putc        ; Print it.
 
 ; A space.
 
@@ -298,62 +182,6 @@ dec16:
   inc b          ; Digits from now on.
   add a,'0'      ; As ASCII.
   jp putc        ; Print it.
-
-;@ROUTINE OUT A,HL
-; Read a line into lineBuf, uppercase,
-; ended by zero. HL is its start and A
-; its first character.
-;
-; Read a line.
-
-getLine:
-
-; BDOS's buffer: size, count, text.
-
-  ld de,lineBuf-2
-  ld a,LINELEN   ; Its size.
-  ld (de),a      ; Set it.
-  ld c,10        ; Read a console line.
-  call bdos      ; Read it.
-
-; The count.
-
-  ld hl,lineBuf-1
-  ld e,(hl)      ; Characters read.
-  ld d,0         ; As a word.
-  inc hl         ; The text.
-  push hl        ; Keep its start.
-  add hl,de      ; Its end.
-  ld (hl),0      ; Ended by zero.
-  pop hl         ; The start.
-  push hl        ; Keep it.
-
-; Uppercase each character.
-
-.up:
-  ld a,(hl)      ; One.
-  or a           ; The end?
-  jr z,.done     ; Yes.
-  cp 'a'         ; Lowercase?
-  jr c,.next     ; No.
-  cp 'z'+1       ; Still lowercase?
-  jr nc,.next    ; No.
-  sub $20        ; Uppercase.
-  ld (hl),a      ; Keep it.
-
-; The next.
-
-.next:
-  inc hl         ; Advance.
-  jr .up         ; Again.
-
-; Return the start.
-
-.done:
-  call crlf      ; End the echoed line.
-  pop hl         ; The start.
-  ld a,(hl)      ; Its first character.
-  ret            ; Return.
 
 ;@ROUTINE IN HL OUT A,HL
 ; Skip spaces at HL. A is the first

@@ -165,7 +165,7 @@ tdbHold:
 
 ;@ROUTINE
 ; The program returned through the
-; address TDB put on its stack.
+; address TBG put on its stack.
 ;
 ; The program returned.
 
@@ -284,7 +284,7 @@ vPat8     EQU   $+1
                  ; would not stop.
   ld de,(pDma)   ; The program's DMA
                  ; address,
-  ld c,26        ; which TDB's own reads
+  ld c,26        ; which TBG's own reads
   call bdos      ; moved.
   call bpIn      ; Write the
                  ; breakpoints.
@@ -592,25 +592,14 @@ bpAtPc:
   ret            ; No carry.
 
 ;@ROUTINE
-; G [addr] [,bp...]: run from PC, or
-; addr, with temporary breakpoints.
+; Run from PC to a permanent breakpoint
+; or an exit, stepping off a breakpoint
+; at PC first. R on the LCD.
 ;
 ; Go.
 
 cmdGo:
-  call argPeek   ; A start, unless the
-                 ; first
-  cp ','         ; is a comma's
-                 ; breakpoint.
-  jr z,.off      ; No start.
-  call getAddr   ; A start?
-  jr c,.off      ; None.
-  ld (rPC),hl    ; Run from there.
-
-; Step off a breakpoint at PC first.
-
-.off:
-  call bpAtPc    ; One here?
+  call bpAtPc    ; A breakpoint at PC?
   jr nc,.bps     ; No.
   ld a,1         ; Into calls.
   call step1     ; One step, off the
@@ -618,24 +607,11 @@ cmdGo:
   jp c,showStop  ; The step stopped
                  ; elsewhere.
 
-; The temporary breakpoints, after
-; the step's.
+; Only the permanent breakpoints.
 
 .bps:
   xor a          ; None yet.
   ld (actN),a    ; Empty.
-
-; One?
-
-.bp:
-  call getAddr   ; Its address.
-  jr c,.go       ; No more.
-  call actAdd    ; Add it.
-  jr .bp         ; More.
-
-; Run.
-
-.go:
   call actPerm   ; With the permanent
                  ; breakpoints.
   ld hl,afterGo  ; A stop comes back
@@ -654,8 +630,8 @@ afterGo:
   jp cmdLoop     ; And on.
 
 ;@ROUTINE
-; T [n] and U [n]: n steps, into calls
-; or over them.
+; One step into calls, then the stop
+; display. S on the LCD.
 ;
 ; Into calls.
 
@@ -663,41 +639,12 @@ cmdT:
   ld a,1         ; Into.
   jr steps       ; Step.
 
-; Over calls.
-
-cmdU:
-  xor a          ; Over.
-
-; Step n times, A the mode.
+; One step in mode A, then show where
+; the program stands.
 
 steps:
-  ld (stepIn),a  ; Keep the mode.
-  call getAddr   ; A count?
-  jr nc,.n       ; Yes.
-  ld hl,1        ; One.
-
-; Count them.
-
-.n:
-  ld (stepN),hl  ; Kept.
-
-; One step.
-
-.loop:
-  ld a,(stepIn)  ; The mode.
   call step1     ; Step.
-  jp c,showStop  ; It stopped for
-                 ; another reason.
-  ld hl,(stepN)  ; Count.
-  dec hl         ; One done.
-  ld (stepN),hl  ; Kept.
-  ld a,h         ; Any left?
-  or l           ; Test.
-  jp z,showStop  ; Done: show where.
-  ld hl,(rPC)    ; Show this line
-  ld b,1         ; as one listed line.
-  call listN     ; Show it.
-  jr .loop       ; The next.
+  jp showStop    ; Show where.
 
 ;@ROUTINE IN A OUT CARRY
 ; One step, into calls when A is 1.

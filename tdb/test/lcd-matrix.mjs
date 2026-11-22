@@ -78,6 +78,8 @@ m.runUntil(() => row(3).includes("HL: 0000"),
   45_000_000, "the first LCD register page");
 assert.match(row(0), /^PC: 0100/);
 assert.match(row(0), /^PC: 0100SY/, "matching sidecar loads automatically");
+// TBG shows everything on the LCD: the console stays as the launch left it.
+const consoleAt = m.output.length;
 const sp = Number.parseInt(row(1).slice(4, 8), 16);
 const before = video();
 key(0);
@@ -154,6 +156,7 @@ key(5); // R
 assert.match(row(0), /^PC: ----.*EX$/);
 assert.match(row(2), /DE: 1234/);
 assert.deepEqual(video(), before);
+assert.equal(m.output.length, consoleAt, "TBG wrote nothing to the console");
 key(4); // Q
 m.runUntil(() => m.ready(), 45_000_000, "return to the CCP");
 const snapshot = Buffer.from(volume(m.sdImage, "A").read("TBGSTATE.BIN"));

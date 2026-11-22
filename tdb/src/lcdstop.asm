@@ -101,7 +101,54 @@ lcdDraw:
   ld a,b
   cp 4
   jr nz,.lcdRow
-  ret
+
+; Text printed outside a formatted row, such as a step refusal,
+; replaces the last row until the next redraw.
+
+lcdMsg:
+  ld hl,(msgAt)
+  ld a,h
+  or l
+  ret z          ; No message.
+  ld bc,msgBuf+20
+.pad:
+  or a
+  sbc hl,bc
+  jr nc,.show
+  add hl,bc
+  ld (hl),' '
+  inc hl
+  jr .pad
+.show:
+  ld hl,0
+  ld (msgAt),hl  ; Shown once.
+  ld hl,msgBuf
+  ld b,3
+  ld c,2         ; TNLCD
+  jp $C008
+
+; Called from putc with its registers saved and the character in E.
+; Keep printable characters for the message row and drop the rest.
+
+msgPut:
+  ld a,e
+  cp ' '
+  jp c,pcRet
+  ld hl,(msgAt)
+  ld a,h
+  or l
+  jr nz,.at
+  ld hl,msgBuf   ; A new message.
+.at:
+  ld bc,msgBuf+20
+  or a
+  sbc hl,bc
+  jp nc,pcRet    ; The row is full.
+  add hl,bc
+  ld (hl),e
+  inc hl
+  ld (msgAt),hl
+  jp pcRet
 
 lcdHex:
   push af
@@ -144,8 +191,6 @@ lcdKey:
   call lcdPoll
   jr nz,.wait
   pop de
-  ld hl,lcdEmpty
-  ld (inPtr),hl
   ld hl,cmdLoop
   push hl
   ld a,d

@@ -1,22 +1,20 @@
-; TDB: a debugger for TEC-OS programs,
-; from the CCP: TDB NAME [tail].
-;
-; This is the body, assembled at 0200h
-; and moved by the loader to the top of
-; the TPA below the BDOS, under its
-; debug arena. docs/tdb.md describes it.
+; TBG: the TEC-OS debugger service. It
+; shows the stopped program on the
+; character LCD and takes keys from the
+; matrix, leaving the console and the
+; 9918 to the program. From the CCP:
+; TBG.SVC NAME [tail], or TBG.SVC ARM to
+; stop the next COM launched.
 
 ; The origin, which tools/build-tdb.mjs
-; writes: 0200h; 0300h for the bitmap;
-; the loader's base, to check
-; the relocation.
+; writes: 0100h, and 0200h to find the
+; bytes the service loader relocates.
 
 %INCLUDE "bodyorg.asm"
 ARENA EQU 2304
 %INCLUDE "svc.asm"
 %INCLUDE "main.asm"
 %INCLUDE "con.asm"
-%INCLUDE "expr.asm"
 %INCLUDE "run.asm"
 %INCLUDE "cmds.asm"
 %INCLUDE "file.asm"

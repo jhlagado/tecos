@@ -76,6 +76,8 @@ lcdMem:   DS 80
 lcdRowAt: DS 2
 lcdOut:   DS 2
 lcdEnd: DS 2
+msgAt:    DS 2
+msgBuf:   DS 20
 
 ; Memory and page zero.
 
@@ -107,41 +109,11 @@ wbAt:     DS    2
 
 wnRows:   DS    1
 
-; Its rows left while listing; 0, off.
-
-wnLeft:   DS    1
-
-; The next row drawn.
-
-wnRow:    DS    1
-
-; Characters held for it.
-
-wnCnt:    DS    1
-
 ; Files.
 
-; TDB's own command tail, in the arena.
+; TBG's own command tail, in the arena.
 
 tailCp:   DS    2
-
-; The console.
-
-; The line read, over the code that ran
-; once; the BDOS's size and count are
-; the two bytes before it.
-
-; Keep the entry code intact in the
-; matrix build as it moves to a service.
-lineBuf:  DS    LINELEN+3
-
-; R's labels: its line is read by then.
-
-bpKeep    EQU   lineBuf
-
-; The next argument.
-
-inPtr:    DS    2
 
 ; The program's registers: rImg to rIFF
 ; are cleared together.
@@ -236,10 +208,6 @@ stepSP:   DS    2
 
 stepIn:   DS    1
 
-; Steps left.
-
-stepN:    DS    2
-
 ; Breakpoints written.
 
 actN:     DS    1
@@ -251,14 +219,6 @@ owAt:     DS    2
 ; The permanent breakpoints.
 
 bpTab:    DS    NBP*2
-
-; bpWalk keeping or placing.
-
-bpMode:   DS    1
-
-; Where D goes on.
-
-dumpAt:   DS    2
 
 ; The debug file. The header's words, as
 ; the file has them: origin, end, sum,
@@ -295,25 +255,13 @@ hdN:      DS    2
 
 gRecs:    DS    2
 
-; The stream's blocks.
-
-nBlk:     DS    2
-
 ; The privates held.
 
 scN:      DS    2
 
-; The parts.
-
-nParts:   DS    1
-
 ; Resident.
 
 gRes:     DS    1
-
-; Loaded and matching.
-
-dbgOk:    DS    1
 
 ; The bytes cleared.
 
@@ -347,14 +295,6 @@ downPtr:  DS    2
 
 downEnd:  DS    2
 
-; Their table.
-
-blkTab:   DS    2
-
-; The block being scanned.
-
-curBlk:   DS    2
-
 ; The regions.
 
 rgTab:    DS    2
@@ -363,37 +303,9 @@ rgTab:    DS    2
 
 rgEnd:    DS    2
 
-; A group's lowest label.
-
-gLow:     DS    2
-
-; Its records' place:
-
-grRec:    DS    2
-
-; record and offset.
-
-grOff:    DS    1
-
-; The load scan is running.
-
-scanOn:   DS    1
-
-; Where their names are:
-
-partRec:  DS    2
-
-; record and offset.
-
-partOff:  DS    1
-
 ; The part open, FFh none.
 
 cPart:    DS    1
-
-; A part's recorded length.
-
-pLen:     DS    2
 
 ; The stream's cursor.
 
@@ -429,26 +341,6 @@ svOff:    DS    1
 
 svLast:   DS    2
 
-; The pending entry's address.
-
-pAddr:    DS    2
-
-; Its flags.
-
-pFlags:   DS    1
-
-; The stream's end.
-
-pEof:     DS    1
-
-; The address gathered.
-
-gAt:      DS    2
-
-; An entry's body.
-
-eTmp:     DS    5
-
 ; Symbols.
 
 ; A value searched for.
@@ -462,18 +354,6 @@ rnV:      DS    2
 ; Its next index.
 
 rnI:      DS    2
-
-; A value named.
-
-nmWant:   DS    2
-
-; Any name printed for it.
-
-nmAny:    DS    1
-
-; A packed name.
-
-keyBuf:   DS    6
 
 ; The scope whose privates are held,
 
@@ -509,30 +389,6 @@ lbMask:   DS    1
 
 lsAt:     DS    2
 
-; Where L goes on.
-
-lsNext:   DS    2
-
-; Statements left.
-
-lsN:      DS    1
-
-; The image's end.
-
-lsEnd:    DS    2
-
-; The region's kind.
-
-lsKind:   DS    1
-
-; The next region.
-
-lsReg:    DS    2
-
-; The block the stream starts in.
-
-lsBlk:    DS    2
-
 ; The scope.
 
 lsScope:  DS    2
@@ -540,10 +396,6 @@ lsScope:  DS    2
 ; The room to the next stop.
 
 lsLim:    DS    2
-
-; A data item as an operand.
-
-opRec:    DS    4
 
 ; The operand's kind.
 
