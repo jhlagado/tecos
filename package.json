@@ -8,8 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tools/build-tas.sh",
-    "build:tbg": "node tools/build-tdb.mjs --service ../tec-os"
+    "build": "tools/build-tas.sh"
   },
   "dependencies": {
     "@jhlagado/debug80-runtime": "0.2.0"
