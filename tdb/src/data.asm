@@ -66,7 +66,6 @@ wnBuf     EQU   cTab+NCMT*4
 ; The first variable.
 
 varBase:
-%IF LCDMATR
 saveBuf:  DS 128
 lcdView:  DS 1
 lcdPtr:   DS 1
@@ -77,7 +76,6 @@ lcdMem:   DS 80
 lcdRowAt: DS 2
 lcdOut:   DS 2
 lcdEnd: DS 2
-%ENDIF
 
 ; Memory and page zero.
 
@@ -133,13 +131,9 @@ tailCp:   DS    2
 ; once; the BDOS's size and count are
 ; the two bytes before it.
 
-%IF LCDMATR
 ; Keep the entry code intact in the
 ; matrix build as it moves to a service.
 lineBuf:  DS    LINELEN+3
-%ELSE
-lineBuf   EQU   tdbBody+2
-%ENDIF
 
 ; R's labels: its line is read by then.
 

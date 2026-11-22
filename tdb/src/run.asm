@@ -47,13 +47,11 @@ whyFn0    EQU   3
 ; Filter a BDOS call.
 
 tdbFilt:
-%IF TBGSVC
   push af
   ld a,c
   cp 10
   jr z,saveLine
   pop af
-%ENDIF
   ld a,c         ; The function.
   or a           ; Zero?
   jr z,filtZ     ; The program ends
@@ -85,7 +83,6 @@ tdbFilt:
 
 filtTo:   DW    0
 
-%IF TBGSVC
 ; Snapshot the target at entry to BDOS 10. The OS owns the live
 ; CPU registers by the time the keyboard pause is requested.
 saveLine:
@@ -123,7 +120,6 @@ saveLine:
   ld hl,(rHL)
   ld de,(rDE)
   jp filtTo-1
-%ENDIF
 
 ; BDOS function 0: stop with PC at the
 ; call's return.
@@ -372,11 +368,7 @@ outside:
 
 ; At or above the resident image or the standalone arena?
 
-%IF TBGSVC
   ld de,hdr-SVCGAP
-%ELSE
-  ld de,(arBase)
-%ENDIF
   ld a,l         ; Compare HL
   sub e          ; with it.
   ld a,h         ; High byte.

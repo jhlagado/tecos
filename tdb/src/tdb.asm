@@ -12,14 +12,8 @@
 ; the relocation.
 
 %INCLUDE "bodyorg.asm"
-%IF TBGSVC
 ARENA EQU 2304
-%ELSE
-ARENA EQU 4096
-%ENDIF
-%IF TBGSVC
 %INCLUDE "svc.asm"
-%ENDIF
 %INCLUDE "main.asm"
 %INCLUDE "con.asm"
 %INCLUDE "expr.asm"
@@ -31,12 +25,9 @@ ARENA EQU 4096
 %INCLUDE "oper.asm"
 %INCLUDE "decode.asm"
 %INCLUDE "succ.asm"
-%IF LCDPROT
 %INCLUDE "lcdstop.asm"
-%ENDIF
 %INCLUDE "data.asm"
 
-%IF TBGSVC
 entry:
   ld hl,DEFTAIL
   ld b,(hl)
@@ -97,4 +88,3 @@ svcBegin:
   jp tdbBody
 
 armWord: DB "ARM"
-%ENDIF

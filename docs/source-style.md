@@ -75,7 +75,7 @@ actual line endings and all other bytes.
 CP/M source payloads use lowercase 8.3 basenames: one to eight ASCII letters,
 digits or underscores, a dot and a one-to-three-character lowercase extension.
 This includes source INCLUDE targets, associated INCBIN payloads and copied TED
-dependencies. TAS, TED and TDB sources are in `tas/src/`, `ted/src/` and `tdb/src/`.
+dependencies. TAS, TED and TBG sources are in `tas/src/`, `ted/src/` and `tdb/src/`.
 The host project descriptor is `demo/project/thor.prj`. CP/M command
 and FCB/map spelling remains uppercase, including `THOR.PRJ`.
 

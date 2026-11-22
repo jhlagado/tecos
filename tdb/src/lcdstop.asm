@@ -17,7 +17,6 @@ lcdAbi:
 lcdStop:
   call lcdAbi
   ret nz
-%IF LCDMATR
   ld a,(why)
   or a
   jr nz,.regs
@@ -28,12 +27,9 @@ lcdStop:
   jp z,lcdCode
   dec a
   jp z,lcdBytes
-%IF TBGSVC
   dec a
   jp z,lcdSym
-%ENDIF
 .regs:
-%ENDIF
   ld ix,lcdRegs
   ld de,lcdRows
 
@@ -76,17 +72,14 @@ lcdStop:
   ld (lcdRows+6),hl
   jr .status
 .state:
-%IF LCDMATR
   push hl
   call bpAtPc
   pop hl
   jr nc,.mark
   ld hl,$5042    ; BP: PC is marked
 .mark:
-%ENDIF
   ld (lcdRows+18),hl
 .status:
-%IF TBGSVC
   ld hl,(hdN)
   ld a,h
   or l
@@ -95,7 +88,6 @@ lcdStop:
   ld hl,$5953    ; SY: symbols available
 .sym:
   ld (lcdRows+8),hl
-%ENDIF
   ld hl,lcdRows
 lcdDraw:
   ld b,0
@@ -139,7 +131,6 @@ lcdRows:
   DB "  : 0000    : 0000  "
   DB "  : 0000    : 0000  "
 
-%IF LCDMATR
 ; Use complete matrix reads while the
 ; debugger owns input. Wait for release
 ; before executing a command.
@@ -196,10 +187,8 @@ lcdKey:
   ld a,(lcdView)
   cp 2
   jp z,lcdCNav
-%IF TBGSVC
   cp 4
   jp z,symNav
-%ENDIF
   cp 3
   ret nz
   ld a,(lcdNav)
@@ -346,10 +335,8 @@ lcdRun:
 ; boundaries from the current stop, and Left recenters.
 lcdCNav:
   ld a,(lcdNav)
-%IF TBGSVC
   bit 6,a
   jp nz,symOpen
-%ENDIF
   bit 5,a
   jr nz,.reset
   bit 4,a
@@ -519,10 +506,8 @@ lcdBreak:
   ld a,(lcdView)
   cp 2
   jr z,.code
-%IF TBGSVC
   cp 4
   jr z,.symbol
-%ENDIF
   ld hl,(rPC)
   push hl
   ld ix,decRec
@@ -537,7 +522,6 @@ lcdBreak:
 .code:
   call lcdStart
   jr .same
-%IF TBGSVC
 .symbol:
   call symRead
   ret c
@@ -546,7 +530,6 @@ lcdBreak:
   inc hl
   call ldDE
   ex de,hl
-%ENDIF
 .same:
   ld de,(rPC)
   or a
@@ -581,7 +564,6 @@ lcdBreak:
   ld (hl),d
   jp lcdStop
 
-%IF TBGSVC
 ; Browse global symbols without using the terminal or source stream.
 symOpen:
   ld hl,(hdN)
@@ -709,7 +691,6 @@ symIndex: DW 0
 symHelp:
   DB "Up/Dn browse symbols"
   DB "B toggle  Left back "
-%ENDIF
 
 ; Write one CP/M record at an ordinary stop. Never replace an
 ; existing snapshot. The keyboard handoff has its own loop.
@@ -767,7 +748,6 @@ lcdSave:
   or a
   ld hl,saveDone
   jr nz,.error
-%IF TBGSVC
   ld hl,(parkCall)
   ld a,h
   or l
@@ -777,7 +757,6 @@ lcdSave:
   or a
   jr nz,.error
 .done:
-%ENDIF
   ld hl,saveDone
   jr .status
 .error:
@@ -799,4 +778,3 @@ saveFail: DB "Snapshot write error"
 
 lcdEmpty: DB 0
 lcdKeys: DS 8
-%ENDIF

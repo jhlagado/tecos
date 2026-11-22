@@ -1,13 +1,14 @@
 # Thorium
 
-Assembly tools for TEC-OS on the TEC-1G: assemble, run and debug Z80
-programs on the machine itself, from the CCP.
+Assembly tools for TEC-OS on the TEC-1G: assemble, edit and run Z80
+programs on the machine itself, from the CCP. The TBG debugger's source is
+here for now.
 
 | Program | What it is |
 | --- | --- |
 | `TAS.COM` | A one-pass Z80 assembler, with a writer for debug files |
-| `TDB.COM` | A debugger that loads a `.COM` and its debug file and lists the program rebuilt from its bytes |
 | `TED.COM` | Edit with a line argument, a project file and keys that build, run and come back, for `.ASM` and `.BAS` |
+| `TBG.SVC` | The TEC-OS debugger service, which uses the 20×4 LCD and the matrix keyboard |
 
 ## TED
 
@@ -33,7 +34,7 @@ The source's type picks the tools, from a table in TED:
 
 | Type | `^T B` and `^T R` build with | `^T D` |
 | --- | --- | --- |
-| `.ASM` | `TAS NAME.ASM` | `TDB NAME` |
+| `.ASM` | `TAS NAME.ASM` | `TDB NAME`, which reports `TDB?` now that TDB is retired |
 | `.BAS` | `BAZA NAME.BAS` | `No debugger`, nothing chained |
 
 Any other type is plain text: the keys build the project's source if there is one, else they say
@@ -96,47 +97,33 @@ can leave `NAME.$$D`; and a full disk or directory can lose the error record.
 
 [docs/language.md](docs/language.md) has all of it.
 
-## TDB
+## TBG
 
 ```
-A>TDB NAME [tail]
+A>TBG.SVC NAME [tail]
+A>TBG.SVC ARM
 ```
 
-loads `NAME.COM` at `0100h` and `NAME.DBG`, gives the program `tail` as its
-command tail and default FCBs, and stops at `0100h`. `TDB` reads format 1 and
-refuses the format 2 that `TAS` now writes, until its own move to format 2.
+TBG loads `NAME.COM` with its tail and stops at `0100h` on the LCD. With
+`ARM` it stops the next COM the CCP launches, on firmware that provides the
+launch interface. It reads a matching `NAME.TBG` from TAS for symbols. TBG
+uses only the LCD and the matrix keyboard and leaves the console to the
+program. The TBG book in TEC-OS's documentation describes its keys.
 
-| Command | Action |
-| --- | --- |
-| `G [addr] [,bp...]` | Run from PC or addr, with temporary breakpoints |
-| `T [n]`, `U [n]` | Step n instructions, into or over calls |
-| `B addr`, `B -addr`, `B` | Set, clear, list breakpoints |
-| `L [addr] [,n]` | The rebuilt listing, with labels, operand names and source comments |
-| `D [addr] [,n]` | Memory in hex and ASCII |
-| `S addr` | Substitute memory |
-| `X [rr=value]` | Show the registers, or set a pair |
-| `F name`, `F addr` | A symbol's value, or the symbols with a value |
-| `R` | Reload the program and its debug file, keeping breakpoints by label |
-| `Q` | Leave, restoring page zero and the BIOS table |
-
-Addresses are names, `.private` and `Owner.private`, `$hex` or decimal, and
-one `+` or `-` constant. Before the name, `/Vnn` takes `RST nnh` (one of
-`08h`-`30h`) as the breakpoint vector in place of `30h`, and `/Ahhhh` sizes
-the debug arena below `TDB` (default `1000h`). [docs/tdb.md](docs/tdb.md)
-is how `TDB` is built.
+TDB, the earlier console debugger, is retired and its source is removed.
 
 ## Build
 
 The compact lowercase sources build the same TAS bytes as before, and the
-same TED and TDB bytes apart from the reviewed SAVE and DBE-53 repairs (Origo
-P2 `mainident01`) and TED's language table (Origo P3 KD-262). Historical
-results stay at their own inputs.
+same TED bytes apart from the reviewed SAVE repair (Origo P2 `mainident01`)
+and TED's language table (Origo P3 KD-262). Historical results stay at their
+own inputs.
 
 
 Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core
 `@jhlagado/debug80-runtime`.
 
-`TAS` builds `TAS`, `TED` and `TDB`: [dist/TAS.COM](dist/TAS.COM), the committed
+`TAS` builds `TAS`, `TED` and `TBG`: [dist/TAS.COM](dist/TAS.COM), the committed
 build, runs on the host under [tools/tas.mjs](tools/tas.mjs), a plain CP/M BDOS
 served from a folder.
 
@@ -154,26 +141,27 @@ served from a folder.
    cases on TEC-OS, `ted/test/langos.mjs` its build, run and debug keys
    for `.ASM`, `.BAS` and text, with a stand-in `BAZA.COM`, and
    `ted/test/loados.mjs` where its loader ends a file and places a bad byte.
-3. `node tools/build-tdb.mjs` builds `build/tdb/TDB.COM`: the body at two pages,
-   the relocation bitmap between them, and the loader, as
-   [docs/tdb.md](docs/tdb.md) describes.
+3. `node tools/build-tdb.mjs --service ../tec-os` builds `build/tbg/TBG.SVC`
+   from `tdb/src`, packed by the TEC-OS checkout beside this one. Its tests are
+   `node tdb/test/execution-parity.mjs ../tec-os` and
+   `node tdb/test/lcd-matrix.mjs ../tec-os`.
 
-Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
-writes new figures after a change to the source. `npm run build` runs steps 1
-and 3.
+Steps 1 and 2 check their COM against the SHA-256 in [build.json](build.json);
+`--record` writes new figures after a change to the source. `npm run build`
+runs step 1 and `npm run build:tbg` step 3.
 
 ## Layout
 
 Separate reading guides explain the file order, call paths and label prefixes
-for [TAS](docs/readtas.md), [TED](docs/readted.md) and [TDB](docs/readtdb.md).
+for [TAS](docs/readtas.md) and [TED](docs/readted.md).
 
 | Path | Holds |
 | --- | --- |
 | `tas/src/` | The assembler's source; `tas.asm` is the root |
-| `tdb/src/` | The debugger's source |
+| `tdb/src/` | TBG's source, under its old directory name |
 | `ted/src/` | The editor: 27 local source/include files, root `ted.asm`, with frozen Edit derivation provenance. Owned tests are in `ted/test/` |
 | `tools/` | The build |
-| `docs/` | The language, the debug-file format, the source style and how `TDB` is built |
+| `docs/` | The language, the debug-file format and the source style |
 | `upstream/` | Edit's clone, provenance only (not tracked); the build uses none |
 
 Current CP/M source payload basenames are lowercase 8.3 on the host. Runtime CP/M
@@ -181,5 +169,4 @@ FCB/map keys and commands remain uppercase (for example `THOR.PRJ`). The host de
 descriptor is `demo/project/thor.prj`. Static manifests in `tools/fmtdata/` resolve
 relative to this clone; they need no Origo checkout or preview directory. See
 [the current source style](docs/source-style.md) for declaration columns and the
-separate legacy-checker scope. Missing generated TDB inputs remain unresolved
-until their reviewed build produces them; they are not replaced with placeholders.
+separate legacy-checker scope.

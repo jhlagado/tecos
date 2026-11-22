@@ -164,7 +164,6 @@ tnaSig:   DB    "TNA",2
 ; stays starts.
 
 tdbOnce:
-%IF TBGSVC
   ld hl,(svcEnd)
   ld a,h
   or l
@@ -195,12 +194,9 @@ tdbOnce:
   call bdos
   jr .stop
 .load:
-%ENDIF
   call ldAll     ; Load the program and
                  ; its debug file.
-%IF TBGSVC
 .stop:
-%ENDIF
   call showStop  ; Show where it stands.
 
 ;@ROUTINE
@@ -211,10 +207,8 @@ tdbOnce:
 cmdLoop:
   ld sp,tdbStk   ; A fresh stack each
                  ; time.
-%IF LCDMATR
   call lcdAbi
   jp z,lcdKey
-%ENDIF
   call crlf      ; A new line,
   ld a,'>'       ; the prompt.
   call putc      ; Show it.
