@@ -12,12 +12,6 @@
       "bytes": 11013,
       "sha256": "8373f19c1562a706ff6724895f96996614e494cf2f1a37a02b658a4b92322773"
     },
-    "TDB.COM": {
-      "built": "tools/build-tdb.mjs",
-      "bytes": 9221,
-      "sha256": "5fce23d59419b40eac0c23a5fe6441aac19de2a4cf9ad87e764be394a37e1c39",
-      "resident": 8184
-    },
     "TED.COM": {
       "built": "tools/build-ted.sh",
       "bytes": 12335,
