@@ -1,14 +1,13 @@
 # Thorium
 
 Assembly tools for TEC-OS on the TEC-1G: assemble, edit and run Z80
-programs on the machine itself, from the CCP. The TBG debugger's source is
-here for now.
+programs on the machine itself, from the CCP. The TBG debugger is in its
+own repository, [jhlagado/tbg](https://github.com/jhlagado/tbg).
 
 | Program | What it is |
 | --- | --- |
 | `TAS.COM` | A one-pass Z80 assembler, with a writer for debug files |
 | `TED.COM` | Edit with a line argument, a project file and keys that build, run and come back, for `.ASM` and `.BAS` |
-| `TBG.SVC` | The TEC-OS debugger service, which uses the 20×4 LCD and the matrix keyboard |
 
 ## TED
 
@@ -99,18 +98,11 @@ can leave `NAME.$$D`; and a full disk or directory can lose the error record.
 
 ## TBG
 
-```
-A>TBG.SVC NAME [tail]
-A>TBG.SVC ARM
-```
-
-TBG loads `NAME.COM` with its tail and stops at `0100h` on the LCD. With
-`ARM` it stops the next COM the CCP launches, on firmware that provides the
-launch interface. It reads a matching `NAME.TBG` from TAS for symbols. TBG
-uses only the LCD and the matrix keyboard and leaves the console to the
-program. The TBG book in TEC-OS's documentation describes its keys.
-
-TDB, the earlier console debugger, is retired and its source is removed.
+TBG, the TEC-OS debugger, moved to [jhlagado/tbg](https://github.com/jhlagado/tbg)
+with its history. It builds with this repository's `TAS` and reads the
+`NAME.TBG` sidecar that `TAS` writes, in the format of
+[docs/format.md](docs/format.md). TDB, the earlier console debugger, is
+retired.
 
 ## Build
 
@@ -123,7 +115,7 @@ own inputs.
 Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core
 `@jhlagado/debug80-runtime`.
 
-`TAS` builds `TAS`, `TED` and `TBG`: [dist/TAS.COM](dist/TAS.COM), the committed
+`TAS` builds `TAS` and `TED`, and TBG in its own repository: [dist/TAS.COM](dist/TAS.COM), the committed
 build, runs on the host under [tools/tas.mjs](tools/tas.mjs), a plain CP/M BDOS
 served from a folder.
 
@@ -141,14 +133,8 @@ served from a folder.
    cases on TEC-OS, `ted/test/langos.mjs` its build, run and debug keys
    for `.ASM`, `.BAS` and text, with a stand-in `BAZA.COM`, and
    `ted/test/loados.mjs` where its loader ends a file and places a bad byte.
-3. `node tools/build-tdb.mjs --service ../tec-os` builds `build/tbg/TBG.SVC`
-   from `tdb/src`, packed by the TEC-OS checkout beside this one. Its tests are
-   `node tdb/test/execution-parity.mjs ../tec-os` and
-   `node tdb/test/lcd-matrix.mjs ../tec-os`.
-
-Steps 1 and 2 check their COM against the SHA-256 in [build.json](build.json);
-`--record` writes new figures after a change to the source. `npm run build`
-runs step 1 and `npm run build:tbg` step 3.
+Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
+writes new figures after a change to the source. `npm run build` runs step 1.
 
 ## Layout
 
@@ -158,7 +144,6 @@ for [TAS](docs/readtas.md) and [TED](docs/readted.md).
 | Path | Holds |
 | --- | --- |
 | `tas/src/` | The assembler's source; `tas.asm` is the root |
-| `tdb/src/` | TBG's source, under its old directory name |
 | `ted/src/` | The editor: 27 local source/include files, root `ted.asm`, with frozen Edit derivation provenance. Owned tests are in `ted/test/` |
 | `tools/` | The build |
 | `docs/` | The language, the debug-file format and the source style |
