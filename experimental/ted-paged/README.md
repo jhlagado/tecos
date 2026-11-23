@@ -1,5 +1,9 @@
 # Experimental paged TED
 
+**Close-out, 23 November 2026:** [handover and actual status](HANDOVER.md).
+This run is rounded off at the owner’s request. The W01–W12 roadmap remains
+unfinished; no interactive successor or resizing source Save is released.
+
 Execution order: [W01–W12 work-item roadmap](https://github.com/jhlagado/origo/blob/ted-paged-complete/studies/p2-thorium/stages/ted-paged/roadmap.md).
 Current execution evidence: [progress](https://github.com/jhlagado/origo/blob/ted-paged-complete/studies/p2-thorium/stages/ted-paged/progress.md).
 W01–W03 cover the contract, platform audit and buffered native window. Saved files stay plain text; block/sector access is the I/O model.
@@ -324,3 +328,9 @@ catalog fingerprint, global allocation/ALV agreement, dense selected families
 and fresh physical identities/rereads without card changes. The result is RAM
 only. Full scans cost 41–153 emulated seconds in the representative samples,
 rejecting practical adoption; persistent intent and native recovery stay open.
+
+[Recorded requests and pristine inspection](rrecord.md) now persist caller-pinned
+old/new identities in single-copy RPI1 metadata and read them on a fresh boot.
+All 107 native cases pass. Flag 0 grants no replay authority; redundant proof,
+partial-partition recovery and source publication remain open. See the handover
+before continuing development.

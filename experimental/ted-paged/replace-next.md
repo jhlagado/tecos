@@ -52,6 +52,15 @@ compare editor expectations or serialize authority; costly full scans reject
 practical adoption. The prepared format and cold inspector must add those
 remaining bindings and qualify redundant/terminal ordering before any moves.
 
+[Recorded RPI1 requests](rrecord.md) now persist caller-pinned old/new identities,
+geometry and the exact catalog-carrier slot with 107 native cases. Fresh metadata
+loading and pristine-state inspection derive expectations from the record; they
+do not rely on retained expected-ID RAM. This is one immutable recorded request,
+flag 0, not a qualified prepared/terminal protocol or permission to replay moves.
+The [close-out handover](HANDOVER.md) identifies the next read-only native
+partial-partition inspector and performance experiments. No new development
+stage was started during close-out.
+
 1. **Specify and natively capture immutable intent.** Use a distinct versioned
    format binding owner/session/sequence, drive/user/canonical names, old and new
    logical/physical lengths and complete content fingerprints, geometry and
