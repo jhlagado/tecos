@@ -102,6 +102,11 @@ stage was started during close-out.
    body producer, with a diagnostic reservation header and 37 driver cases.
    It reduces equal-RAM capture cost by 30.8%/46.8%, but does not implement
    production reservation ownership or prepared replacement intent.
+   [Native partial-partition inspection](ppart.md) now implements this item's
+   read-only reconstruction over one RPI1 record: exact captured slots/maps,
+   BIOS record reads instead of name lookup or BDOS search, the five ordered
+   partition states and refusal of conflicting/unknown/damaged ones, with 114
+   native cases. It binds no prepared/terminal proof and authorizes no moves.
 4. **Implement the ordered native moves.** Finish old-to-prior only from a
    fully checked old partition; certify all old extents under prior before
    starting new-to-source. Resume partial moves only with exact disjoint manifest

@@ -1,5 +1,10 @@
 # TED successor handover — 23 November 2026
 
+> **Continued after handover:** the read-only native partial-partition
+> inspector named under "Precise continuation boundary" now exists; see
+> [ppart.md](ppart.md). The redundant prepared/terminal proof, native moves and
+> every later item below remain open.
+
 This is the close-out requested by the owner on 23 November 2026
 (Australia/Melbourne): round off current work, push it, and hand it over.
 The current development run ends here. **The W01–W12 roadmap is not complete.**

@@ -334,3 +334,11 @@ old/new identities in single-copy RPI1 metadata and read them on a fresh boot.
 All 107 native cases pass. Flag 0 grants no replay authority; redundant proof,
 partial-partition recovery and source publication remain open. See the handover
 before continuing development.
+
+[Partial-partition inspection](ppart.md) now rebuilds both recorded versions from
+exact captured slots and block maps through BIOS record reads, after renames have
+split extent zero or later extents across names. All 114 native cases pass with
+zero card writes, including native renames stopped mid-way and refusal of two
+SOURCE families, aliases, damaged rows and changed content. It classifies the
+ordered partition but grants no replay authority; redundant prepared/terminal
+proof, native moves and source publication remain open.
