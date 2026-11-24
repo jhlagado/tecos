@@ -12,7 +12,11 @@
 ; flag 0 and the pristine partition.
 ; PPMOVE needs flag 1 or 2 and finishes
 ; the moves from whatever recognised
-; state it finds.
+; state it finds. PPRETIRE needs flag 2
+; and the complete partition, fully
+; read, and deletes the record. PRIOR
+; stays as the previous version's
+; backup.
 
 PPMAIN:
   ld a,7         ; All three flags read.
@@ -24,6 +28,8 @@ PPMAIN:
   ld a,(PPOPX)
   or a
   ret z          ; PPCHECK: read only.
+  cp 3
+  jp z,PPRET
   dec a
   jr nz,.move
   ld a,(PPFLAG)
@@ -92,6 +98,50 @@ PPMAIN:
 .mark:
   ld a,2
   jp PPMARK
+
+; Retire a complete request: delete the
+; record once a full inspection has
+; read both versions. A later Save can
+; then make a new one. A fresh search
+; must no longer find it.
+
+PPRET:
+  ld a,(PPFLAG)
+  cp 2
+  jp nz,DSFOREIG
+  ld a,(PPSTATE)
+  cp 5
+  jp nz,DSFOREIG
+  ld a,1
+  ld (PPWSTATE),a
+  ld hl,PPFCB
+  ld de,PPFCB+1
+  ld bc,35
+  ld (hl),0
+  ldir
+  ld a,(DPDRIVE)
+  ld (PPFCB),a
+  ld hl,RPCAT
+  ld de,PPFCB+1
+  ld bc,11
+  ldir
+  ld de,PPFCB
+  ld c,19
+  call BDOS
+  ld (PPRRES),a
+  ld de,0
+  ld c,48
+  call BDOS
+  or a
+  jp nz,DSIO
+  ld de,PPFCB
+  ld c,17
+  call BDOS
+  inc a
+  jp nz,DSIO     ; Still there.
+  ld a,2
+  ld (PPWSTATE),a
+  ret
 
 ; Rename the next family: states 1-2
 ; move old SOURCE to PRIOR, 3-4 move new

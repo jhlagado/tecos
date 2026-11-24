@@ -1,8 +1,8 @@
 {
   "scope": "Native read-only partial-partition inspector over one RPI1 recorded request. Reconstructs old and new versions from exact captured slots and block maps through BIOS record reads, classifies the ordered old-to-prior then new-to-source partition, and refuses unknown, conflicting or damaged states. No namespace mutation, redundant prepared/terminal protocol, replay authority, editor integration, arbitrary controller/hardware faults, review or promotion.",
   "node": "v22.23.5",
-  "binaryBytes": 10972,
-  "binarySha256": "1e6356b387557cd21f9389e68b6938a17f4d2cc43c015bcc7d608f72d8a768ab",
+  "binaryBytes": 11073,
+  "binarySha256": "d903c7f63ae7865c08dace7fa719c454c3a03a7237d370e4f272eeaabd961a61",
   "buffersBytes": 640,
   "crcTableBytes": 1024,
   "stackBytes": 512,
@@ -21,8 +21,8 @@
     "ribind.asm": "218638eb369f607ae19c12d2b7f62f7cf94dbe35e93a87acceb788711e91d3b4",
     "rbprobe.asm": "a545d15c6ac1d52ab9885547f1fa862b924df2c3a46dbbbee4d619c933fc2c64",
     "rrecord.asm": "df0a2fd7587c08fa4227a25cc18098888e73c29c69339a2811b3665c4269fc56",
-    "ppart.asm": "edbaaf3411cb4675c3cf7bdfc927063f25ac56123d281038e9067b2faced26d7",
-    "ppmove.asm": "e2b4c3463f8e354bab6cd044fd0944b3835c5cc605dedaf2d54916e8c6f4edba",
+    "ppart.asm": "4805f75a649456295c500432142ecdd9c154aef50d4ced4844b4a1db490fb7a6",
+    "ppmove.asm": "55c2f8459da49a9af990c0df8ec9820b9733615e90091b0840cded329a13b0ff",
     "ppprobe.asm": "de088c4e81bba9d5dc7103457cc1d7b95b73807bbcfdd59c26025c1ec4054122"
   },
   "runnerSha256": "fd7ab4f2ab161ef9c04759671b7acebc1631575c591a6083438254d712e1d1bf",

@@ -117,9 +117,51 @@ TECOS=../tec-os TECOS_TAS_HOST=<pinned host> node experimental/ted-paged/test/na
 node tools/fmtcheck.mjs experimental/ted-paged/pp-style.dat
 ```
 
+## Repeated Saves: retirement and the lifecycle
+
+`PPRETIRE` ends a Save. It needs flag 2 and the complete partition, read in
+full by its own inspection. It then deletes `CATALOG.DAT`, flushes, and
+checks that a fresh search no longer finds it. `PRIOR` stays as the backup of
+the version before the Save. The next Save deletes that backup first, as an
+editor replaces its `.BAK`, because binding a new request requires `PRIOR` to
+be absent. A stop after retirement's one directory write leaves `SOURCE` new,
+`PRIOR` old and no record; a later `PPRETIRE` refuses (there is no record) and
+changes nothing, and the next Save works from there.
+
+A full Save is then, all through native entries:
+
+1. delete the previous `PRIOR` backup, if there is one;
+2. write `EXPORT.TXT` (supplied by the host in these tests; the
+   [checked export](xport.md) is qualified separately);
+3. `DCCREATE`, `DGCAP`, `SCSEAL`: reserve, capture and seal the catalog;
+4. `RPWRITE` with the caller's expected old and new identities;
+5. `PPPREP`, `PPMOVE`, `PPRETIRE`.
+
+[The lifecycle report](evidence/pplife.json) records **12 passing native
+cases**: three resizing Saves in a row on each drive (A: 64→32→96→1 KiB;
+B: 64→32→128→1 KiB), each on a freshly booted machine and checked on the host
+byte for byte (`SOURCE` new, `PRIOR` previous, no `EXPORT` or `CATALOG.DAT`,
+the other user's file untouched); `PPRETIRE` refusing flag 0 and flag 1 records
+with no write; and a stop after retirement's write on each drive, followed by a
+cold check and a further Save.
+
+| Save | A seconds | B seconds |
+| --- | ---: | ---: |
+| 64 → 32 KiB | 165.2 | 254.1 |
+| 32 → 96 (A) / 128 (B) KiB | 200.0 | 320.1 |
+| 96 / 128 → 1 KiB | 166.4 | 286.8 |
+
+These are guest-cycle seconds at 4 MHz for the whole native sequence above,
+excluding the export. Recording (`RPWRITE`) and moving (`PPMOVE`) dominate,
+because each reads both versions in full; reservation, capture and sealing
+take 16 seconds on A and 50 on B. A practical Save needs these full reads cut
+down; that is the next measured redesign, not a qualification gap.
+
 ## Next
 
-Wire the Save path to these entries: export, record, prepare, move. Bind the
+Wire the live editor's Save path to the lifecycle above: its own export, the
+expected identities from the editor's source version, and the entries in
+order. Bind the
 live engine's original backing to the first original, distinct from `PRIOR`
 and the new `SOURCE`, and prove retained roots across two resizing Saves. Then
 qualify cleanup of `PRIOR`. Latency must come down before any of this is

@@ -17,6 +17,10 @@ PPPREP:
 
 PPMOVE:
   ld a,2
+  jr PPSTART
+
+PPRETIRE:
+  ld a,3
 
 PPSTART:
   ld b,a

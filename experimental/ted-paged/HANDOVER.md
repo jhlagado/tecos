@@ -6,7 +6,7 @@
 > [ppmove.md](ppmove.md), which argues why one header copy suffices. Editor
 > integration and every later item below remain open.
 
-This is the close-out requested by the owner on 23 November 2026
+This is the close-out I requested on 23 November 2026
 (Australia/Melbourne): round off current work, push it, and hand it over.
 The current development run ends here. **The W01–W12 roadmap is not complete.**
 

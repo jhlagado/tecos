@@ -1,7 +1,7 @@
 # Experimental paged TED
 
 **Close-out, 23 November 2026:** [handover and actual status](HANDOVER.md).
-This run is rounded off at the owner’s request. The W01–W12 roadmap remains
+This run is rounded off at my request. The W01–W12 roadmap remains
 unfinished; no interactive successor or resizing source Save is released.
 
 Execution order: [W01–W12 work-item roadmap](https://github.com/jhlagado/origo/blob/ted-paged-complete/studies/p2-thorium/stages/ted-paged/roadmap.md).
@@ -100,7 +100,7 @@ normalization; text validation/import policy belongs to the next slices.
 
 ## Native I/O baseline and PG2 editing probe
 
-The owner ranks correctness/data preservation first and efficiency second.
+Correctness and data preservation rank first, efficiency second.
 `test/native-io.mjs` runs native sequential reads and copies at 64/128/256 KiB,
 with 128/512/2048-byte batching but the same reserved 2048-byte buffer. It
 observes actual ROM BDOS calls and sector-routine entries, verifies every
