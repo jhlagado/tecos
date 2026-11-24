@@ -26,6 +26,7 @@ on the card.
 - [docs/readtas.md](docs/readtas.md): a reading order for the source.
 - [docs/source-style.md](docs/source-style.md): the assembly source style.
 - [demo/chain](demo/chain): several statements on a line.
+- [docs/handover.md](docs/handover.md): state at the move, dependents, open work and where it is recorded.
 
 ## Build and test
 
