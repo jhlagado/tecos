@@ -58,10 +58,6 @@ DOINS:
   call OPER
 
 .match:
-  xor a          ; Debug kind 0: this
-                 ; line's bytes are
-                 ; code.
-  call DBGITEM
   ld (SRCP),hl   ; The source waits: HL
                  ; walks the forms now.
 

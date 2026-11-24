@@ -33,8 +33,8 @@ from its entry point to its output, so it differs from the include order.
    separate from the source window in [src.asm](../tas/src/src.asm).
 6. Finish with [out.asm](../tas/src/out.asm), [drv.asm](../tas/src/drv.asm) and
    [debug.asm](../tas/src/debug.asm). They cover final output, service-image
-   relocation and debug records. Read the writer alongside
-   [the debug format](format.md). [err.asm](../tas/src/err.asm) and
+   relocation and the symbol file. Read the writer alongside
+   [the symbol file's format](format.md). [err.asm](../tas/src/err.asm) and
    [msg.asm](../tas/src/msg.asm) connect failure branches to printed diagnostics.
 
 For a first trace, follow `LD A,1` through `STMT`, `MNLOOK`, `OPERATE` and

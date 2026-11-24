@@ -119,37 +119,17 @@ DODS:
   jr FILLD       ; Emit BC copies of the
                  ; low byte.
 
-; GAP reserves BC bytes of zeros, with
-; no statement, then ends the statement.
-; The break it leaves in the addresses
-; starts a new region after it.
+; GAP reserves BC bytes of zeros.
 
 GAP:
   call HXGAP
-  ld a,$FF       ; No kind can follow
-                 ; this one.
-  ld (DBGKIND),a
   xor a          ; Zero is the gap's
                  ; byte.
-
-; Bytes after the gap on the same line
-; start a statement of their own.
-
-  ld (DBGDONE),a
   jr FILL
 
-; FILLD emits BC copies of A and records
-; them as data in the debug stream.
+; FILLD emits BC copies of A.
 
 FILLD:
-  push af        ; The byte waits for
-                 ; the region's entry.
-  ld a,b         ; Nothing to record for
-                 ; no bytes.
-  or c
-  ld a,1         ; Kind 1: bytes.
-  call nz,DBGITEM
-  pop af
 
 ; FILL emits BC bytes of A at the
 ; cursor, then ends the statement. A run
@@ -341,9 +321,6 @@ DODB:
 
 .value:
   call EXPR      ; A value item.
-  ld a,1         ; Kind 1 for the debug
-                 ; file: bytes.
-  call DBGITEM
   push hl        ; HL is kept while the
                  ; field is made.
   bit 7,b        ; Bit 7 of the kind: a
@@ -405,9 +382,6 @@ DODW:
                  ; room item by item.
   call EXPR      ; Each value of the
                  ; list in turn.
-  ld a,2         ; Kind 2 for the debug
-                 ; file: words.
-  call DBGITEM
   push hl
   bit 7,b        ; Bit 7 of the kind: a
                  ; forward reference.
