@@ -3,7 +3,7 @@
 ## Current: 13,440 file bytes
 
 `BAZA.COM` is 13,440 file bytes. It is self-extracting: a 43-byte loader,
-the compiler image packed into 13,196 bytes, and an 82-byte decoder, all
+the compiler image packed into 13,195 bytes, and an 82-byte decoder, all
 from `src/unpack.asm` and assembled by native TAS. The loader moves the
 packed bytes and the decoder up to their working place, and the decoder
 rebuilds the image at 0100h and enters it at `START`. The image is the
