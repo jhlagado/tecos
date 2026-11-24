@@ -126,6 +126,109 @@ RDNEXT:
   inc hl
   jr XREAD
 
+; INPUT, with or without a prompt and
+; its semicolon: the input module's
+; IN_START, then IN_ITEM for each
+; target and IN_END, as BAZA's code
+; calls them. A bad item restarts at
+; the return from IN_START, so the
+; targets are read again from INLIST.
+; A blank line leaves at INSKIP.
+
+XINPUT:
+  ld b,0         ; no prompt
+  ld a,(hl)
+  cp BZSTR       ; a prompt?
+  jr nz,XINNOPR
+  inc hl
+  ld b,(hl)      ; its length
+  inc hl
+  ld (INPRM),hl  ; its bytes
+  ld e,b
+  ld d,0
+  add hl,de      ; past them
+  ld a,(hl)
+  cp ';'         ; required after it
+  jp nz,SYNERR
+  inc hl
+
+XINNOPR:
+  ld (INLIST),hl
+  ld hl,(INPRM)
+  ld de,INSKIP   ; a blank line's exit
+  call IN_START  ; a line read
+  ld hl,(INLIST)
+
+XINLOOP:
+  call TARGET    ; RDADR and RDKIND
+  ld (INCUR),hl
+  ld hl,VSTK     ; one slot
+  ld (RT_CTX+8),hl
+  ld a,(RDKIND)
+  cp 2           ; a string?
+  push af
+  call z,NEWSTR  ; DE = its slot
+  pop af
+  call nz,NEWNUM
+  ld a,(RDKIND)
+  cp 2           ; 2 for a string
+  jr z,XINKIND
+  xor a          ; 0 for a number
+
+XINKIND:
+  call IN_ITEM   ; into the slot
+  call TOPPAY    ; DE = it
+  ex de,hl       ; HL = the item
+  ld de,(RDADR)  ; the target
+  ld a,(RDKIND)
+  cp 1           ; an integer?
+  jr z,XININT
+  ld bc,4        ; an f32's bytes
+  or a           ; an f32?
+  jr z,XINCOPY
+  dec c          ; a descriptor's 3
+
+XINCOPY:
+  ldir           ; stored
+  jr XINNEXT
+
+XININT:
+  call F32I16    ; floored, stored
+
+XINNEXT:
+  ld hl,VSTK     ; the slot freed
+  ld (RT_CTX+8),hl
+  ld hl,(INCUR)
+  ld a,(hl)
+  cp ','         ; another target?
+  jr nz,XINEND
+  inc hl
+  jr XINLOOP
+
+XINEND:
+  call IN_END    ; extra ignored
+  ld hl,(INCUR)
+  jp STMTEND
+
+; A blank line: on past the targets to
+; the statement's end.
+
+INSKIP:
+  ld hl,VSTK     ; no values
+  ld (RT_CTX+8),hl
+  ld hl,(INLIST)
+
+INSLOOP:
+  ld a,(hl)
+  or a           ; the line's end?
+  jp z,STMTEND
+  cp ':'         ; the statement's?
+  jp z,STMTEND
+  cp $CC         ; ELSE?
+  jp z,STMTEND
+  call TOKSKIP   ; past a token
+  jr INSLOOP
+
 ; The target at HL, a variable or an
 ; element: its address in RDADR, its
 ; kind in RDKIND, 0 for an f32, 1 an
@@ -385,3 +488,6 @@ DTCURN:   DW    0
 DTLNUM:   DW    0
 RDADR:    DW    0
 RDVAL:    DS    4
+INPRM:    DW    0
+INLIST:   DW    0
+INCUR:    DW    0

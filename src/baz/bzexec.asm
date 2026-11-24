@@ -74,6 +74,8 @@ RUNSTMT:
   jp z,XREST
   cp $91         ; ON
   jp z,XON
+  cp $85         ; INPUT
+  jp z,XINPUT
   cp $D2         ; CLS
   jp z,XCLS
   cp $D6         ; RANDOMIZE

@@ -88,6 +88,9 @@ a.rnd=next;next+=lg('rnd').bytes;put(a.rnd,bindGroup(lg('rnd'),{rnd:a.rnd,consol
 
 // The decimal parser, for numbers kept as text, and its work.
 a.dec=next;next+=lg('dec').bytes;a.dwork=next;next+=400;put(a.dec,bindGroup(lg('dec'),{dec:a.dec,dwork:a.dwork,console:0,transfer:0},zero));
+
+// INPUT and GET, with the decimal parser and the string module.
+a.in=next;next+=lg('in').bytes;put(a.in,bindGroup(lg('in'),{in:a.in,console:0,dec:a.dec,str:a.str,transfer:0},zero));
 top=Math.max(top,next);
 
 // RSTSWAP is not exported, but BSAFE, which is, begins by calling it.
@@ -104,6 +107,7 @@ const entries={RT_RSW:rstswap,
  F32LOG:a.log+lg('log').exports.F32LOG,F32DEC:a.dec+lg('dec').exports.F32DEC,DWORK:a.dwork,
  F32IDM:a.i16+lg('i16').exports.F32IDM,
  ...Object.fromEntries(Object.entries(lg('str').exports).map(([k,v])=>[k,a.str+v])),
+ ...Object.fromEntries(Object.entries(lg('in').exports).map(([k,v])=>[k,a.in+v])),
  ...Object.fromEntries(Object.entries(lg('arr').exports).map(([k,v])=>[k,a.arr+v])),
  MF_FN:a.mf+lg('mf').exports.MF_FN,MF_POW:a.mf+lg('mf').exports.MF_POW,RN_FN:a.rnd+lg('rnd').exports.RN_FN,
  CT_BOOT:T.CT_BOOT,CT_PSR:T.CT_PSR,CT_RET:T.CT_RET,
