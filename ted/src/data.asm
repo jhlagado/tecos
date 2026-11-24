@@ -245,6 +245,12 @@ TPLBAZ:   DB    3,"BAZA ",1
 
 TPLTED:   DB    3,"TED ",1,0
 
+; A bare TED, for F5 when the build is
+; current.
+
+TPLAGN:   DB    3,"TED",0
+COMTYP:   DB    "COM"
+
 ; The ^T O prompt, read the way Save
 ; as: is.
 

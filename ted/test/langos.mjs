@@ -147,6 +147,7 @@ function keys(m, s, what, done = () => true) {
  * BDOS 6 reads takes the next byte at once, as a serial terminal or TEC-OS's
  * queued key tail delivers it. Then run as keys() does.
  */
+const F5 = "\x1b[15~";
 function burst(m, s, what, done = () => true) {
   const q = [...s].map((c) => c.charCodeAt(0)), cpu = m.cpu.cpu, step = m.step.bind(m);
   m.step = () => {
@@ -317,6 +318,74 @@ cases.push({
     return { names: names(r.image), prj: text(r.image, "TED.PRJ") };
   },
   expect: (x) => !x.names.includes("TED.PR$") && /MAIN +HELLO\.ASM/.test(x.prj),
+});
+// 3d. F5 skips the build when the last build of this source was good,
+// nothing has been saved since and NAME.COM is there: a bare TED runs it.
+// An edit, a saved other source, or a missing NAME.COM brings the build
+// back. F7 always builds.
+function f5run(r, what) {
+  r.at();
+  burst(r.m, F5, what, () => /Press a key/.test(r.since()));
+  const out = r.since();
+  keys(r.m, " ", "TED again", () => /TED +HELLO\.BAS/.test(r.status()));
+  return { built: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(out), ran: /A(?::[^>\r\n]*)?>HELLO\r\nHI FROM BAS\r\n/.test(out) };
+}
+cases.push({
+  id: "f5-skips-current-build",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    return { first: f5run(r, "the first run"), second: f5run(r, "the second run") };
+  },
+  expect: (x) => x.first.built && x.first.ran && !x.second.built && x.second.ran,
+});
+cases.push({
+  id: "f5-builds-after-edit",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    const first = f5run(r, "the first run");
+    keys(r.m, "\x05", "the line end", () => /C\d+/.test(r.status()));
+    keys(r.m, " ", "an edit");
+    return { first, second: f5run(r, "the run after the edit") };
+  },
+  expect: (x) => x.first.built && x.second.built && x.second.ran,
+});
+cases.push({
+  id: "f5-builds-after-other-source-saved",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD, "OTHER.BAS": GOOD });
+    const first = f5run(r, "the first run");
+    keys(r.m, "\x14o", "the prompt", () => /Open:/.test(r.status()));
+    keys(r.m, "other.bas\r", "OTHER.BAS", () => /TED +OTHER\.BAS/.test(r.status()));
+    keys(r.m, " ", "an edit");
+    keys(r.m, "\x13", "the save", () => !/\*/.test(r.status().slice(0, 20)));
+    keys(r.m, "\x14f", "the flip", () => /TED +HELLO\.BAS/.test(r.status()));
+    return { first, second: f5run(r, "the run after the save"), names: names(r.image) };
+  },
+  expect: (x) => x.first.built && x.second.built && x.second.ran,
+});
+cases.push({
+  id: "f5-builds-without-com",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    const first = f5run(r, "the first run");
+    keys(r.m, "\x11", "the prompt", () => prompt(r));
+    keys(r.m, "era hello.com\r", "the erase", () => /A(?::[^>\r\n]*)?>$/.test(r.m.screen().filter((l) => l.trim()).at(-1) ?? ""));
+    r.at();
+    keys(r.m, "ted\r", "a bare TED", () => /TED +HELLO\.BAS/.test(r.status()));
+    return { first, second: f5run(r, "the run without HELLO.COM") };
+  },
+  expect: (x) => x.first.built && x.second.built && x.second.ran,
+});
+cases.push({
+  id: "f7-builds-when-current",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    const first = f5run(r, "the first run");
+    r.at();
+    burst(r.m, "\x1b[18~", "the build's return", () => back(r));
+    return { first, built: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()) };
+  },
+  expect: (x) => x.first.built && x.built,
 });
 cases.push({
   id: "f9-not-build",

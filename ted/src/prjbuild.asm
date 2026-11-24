@@ -447,11 +447,69 @@ BLDSTA:
   jp COMREN      ; Redraws with it and
                  ; waits for a key.
 
-; ^T R: a build with the run-pending
-; flag, for the start after the build.
-; Takes nothing. Leaves as COMBLD does.
+; ^T R and F5: build, then run. When the
+; buffer has no unsaved edits, the last
+; build of this same source was good,
+; nothing has been saved since and
+; NAME.COM is there, the build is
+; skipped: the session records a good
+; build with the run pending, and a bare
+; TED's start runs the program as it
+; does after a build. Takes nothing.
+; Leaves as COMBLD does.
 
 COMRUN:
+  ld a,(FLAGS)
+  and FLADIR     ; Unsaved edits: save
+                 ; and build.
+  jr nz,RUNBLD
+  call BLDSEL    ; HL at the build word,
+                 ; SCRATCHA at the name.
+  ld a,(SESFLG)
+  and SFOK+SFCHG
+  cp SFOK        ; Good, and unchanged
+                 ; since?
+  jr nz,RUNBLD
+  ld hl,(SCRATCHA)
+  ld de,SESGOD   ; The last build's
+                 ; source.
+  ld b,11
+  call COMEXTLO  ; Zero if all 11 agree.
+  jr nz,RUNBLD
+  ld hl,(SCRATCHA)
+
+; NAME.COM, on the current drive.
+
+  ld de,TRAFCB+1
+  ld bc,8
+  ldir
+  ld hl,COMTYP
+  ld bc,3
+  ldir
+  xor a
+  ld (TRAFCB),a
+  ld b,24
+  call CLEFCBTA
+  ld c,15        ; Open: is it there?
+  call TRACAL
+  inc a
+  jr z,RUNBLD    ; No NAME.COM.
+
+; SESBLT is that good build's NAME.COM:
+; the start runs it.
+
+  ld hl,SESFLG
+  ld a,(hl)
+  or SFOK+SFBLD+SFRUN
+  ld (hl),a
+  call SESWRI
+  ld hl,TPLAGN   ; A bare TED, which
+                 ; runs the program.
+  ld de,DMA
+  call BLDTXT
+  jp BLDCHN
+
+RUNBLD:
   ld a,SFRUN     ; The flag BLDGO adds
                  ; to the session's.
   jr BLDGO       ; The rest of the key
@@ -534,6 +592,12 @@ BLDNA1:
   ld (hl),'O'
   inc hl
   ld (hl),'M'
+  ld hl,(SCRATCHA)
+  ld de,SESGOD   ; The source, for F5's
+                 ; test of a current
+                 ; build.
+  ld bc,11
+  ldir
   xor a          ; An old message goes
                  ; with the old build.
   ld (SESTLN),a

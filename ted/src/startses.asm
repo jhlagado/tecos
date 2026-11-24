@@ -263,10 +263,6 @@ STRE5:
   or SFOK+SFBLD  ; A good build, and
                  ; held.
   ld (hl),a      ; The flags for a good
-                 ; build.
-  ld hl,SESBLT   ; The last build is the
-                 ; last good build.
-  ld de,SESGOD
-  ld bc,11
-  ldir
+                 ; build. SESGOD already
+                 ; names its source.
   ret

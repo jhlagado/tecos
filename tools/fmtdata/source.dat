@@ -42,7 +42,7 @@
       "path": "ted/src/data.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "b2c4c8543a306ec3d4f16585b794c69452696de90e3e415077e0158477c53ca2"
+      "sha256": "f0d201afa81d66cef94b1f7bfd58caa0ceed1510982d62505fb7056819a3ecdd"
     },
     {
       "path": "ted/src/document.asm",
@@ -84,13 +84,13 @@
       "path": "ted/src/prjbuild.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "e450a976e5b57aec8feff18642ea3c1ca63f7604b33bfe7be583dba15b501f95"
+      "sha256": "6e1d1d315ad344c58495b5bc9afd65cec76ea6ade1e5802461dd724013d16962"
     },
     {
       "path": "ted/src/prjfiles.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "1ceb789880cba46e2686bc251c6c86375a6e2e17eb5fd2123230b76ed0a17038"
+      "sha256": "d944caa56d75a1f53869ddffa5e417c2a706d53af885449683391fa205f67ea5"
     },
     {
       "path": "ted/src/project.asm",
@@ -162,7 +162,7 @@
       "path": "ted/src/startses.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "7776bfcc5658fd150b695c70249edb94cfcb3812bdab8b6907023a4c92a93b86"
+      "sha256": "94a0afc6be99edb5b26897ae11a63e92bfb5b27c5d51d66424b720f8ae61d8c1"
     },
     {
       "path": "ted/src/ted.asm",
@@ -844,112 +844,112 @@
     },
     {
       "path": "ted/src/data.asm",
-      "line": 251,
+      "line": 257,
       "text": "OPNPRO:   DB    \"Open: \",0",
       "sha256": "ddc9b59ca0927523aaabb2e52ad6fcd7cfe524308fe22a02c299514718bd649b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 257,
+      "line": 263,
       "text": "PRETAB:   DB    'b'",
       "sha256": "ec1e8bd1966ac1df94af5aa8d8467ffdf59732c81bc179e118053336fef9afe8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 258,
+      "line": 264,
       "text": "  DW COMBLD      ; Build the source.",
       "sha256": "75d8aed3fe8e4dda9f475ceb4b035a2c607abadfd07c256b42219889ec38c451",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 259,
+      "line": 265,
       "text": "  DB 'r'",
       "sha256": "85c4124ef6e4b4ad3a34d0ac947bfc9a8e6599ff2829b25742bea3c9beebe37a",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 260,
+      "line": 266,
       "text": "  DW COMRUN      ; Build, then run what",
       "sha256": "fdb4d8b8b03e10a952611604dbfd9f5d75cfad0ce4d25e40117be4913644a1fe",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 262,
+      "line": 268,
       "text": "  DB 'o'",
       "sha256": "883b768b4609b180d0bc790dcbf3a7abbd548cd4503ef7854e3e7d32a56bc8a4",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 263,
+      "line": 269,
       "text": "  DW COMOPN      ; Ask for a file and",
       "sha256": "b59227473cfcc3763a2c9dac2c180aed0121771ad583292036f8c393ddd04b4a",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 265,
+      "line": 271,
       "text": "  DB 'f'",
       "sha256": "c0282f3a97d1ef2b676ba63e0a234799c5fc5c9bc71f3017297b4b8c684883a5",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 266,
+      "line": 272,
       "text": "  DW COMFLP      ; Chain to the previous",
       "sha256": "a552bc0245c35e410c70f8f8f01d15c77462d8182bd548a38576903e54d41e4c",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 268,
+      "line": 274,
       "text": "  DB 0",
       "sha256": "ed7878297523ef115d0c3a34d614e02eee667460cfafad8875b212b832f32b07",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 273,
+      "line": 279,
       "text": "STASPT:   DB    0",
       "sha256": "7f5fd695075e9699510c44fa4535146587c66b3f298ce1d7d67ca4ef88eccb1b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 280,
+      "line": 286,
       "text": "  DB \"No session\",0",
       "sha256": "c8538744f436d7652b3ef02d547a3bd91b583e68853b3f064a4a9944ab5a7e22",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 287,
+      "line": 293,
       "text": "  DB \"No source\",0",
       "sha256": "2f75aff877a5cba14f16895c69eefb4e4c68d823d2405a03ef4d70c4d3022b93",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 295,
+      "line": 301,
       "text": "BLDNOT:   DB    \"build did not finish\",13,10",
       "sha256": "e2856aedb887bfeb5819e859147703017ddf744fbb8d6abf2367c7430102d204",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 301,
+      "line": 307,
       "text": "ERRTYP:   DB    \"ERR\"",
       "sha256": "64c5b71af51fbae881ae00e9659b65533ce5508976bace8e67f3645212b05a40",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/data.asm",
-      "line": 308,
+      "line": 314,
       "text": "  DB \"Chain refused\",0",
       "sha256": "08f9e6b7813fa91e2c0e46da4331f8be8c6465fbade097a9cb2ebd024be943b2",
       "reason": "Exact current unlabelled directive/data continuation bytes"
@@ -3623,10 +3623,24 @@
     },
     {
       "path": "ted/src/data.asm",
-      "line": 315,
+      "line": 321,
       "text": "  DB \"Check TED.PRJ\",0",
       "sha256": "adc1989d8deea32132c0fa1877d12eb482fc1d87ac3218a831bb0c2029e2dc7e",
       "reason": "Exact current unlabelled directive/data continuation bytes"
+    },
+    {
+      "path": "ted/src/startplc.asm",
+      "line": 462,
+      "text": "STPNAM:   DB    \"TED     PRJ\"",
+      "sha256": "8a24480a19121b79e212889ba515d42a76697bd0c6d53d506ddcdda6a95ee065",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/startplc.asm",
+      "line": 485,
+      "text": "STANT:    DB    \"TED.PRJ: \"",
+      "sha256": "d9c852b8a510bfadf329e047df31c14df8b026c3a024f4a9422296ff66300ae3",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "ted/src/data.asm",
@@ -3650,18 +3664,18 @@
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
-      "path": "ted/src/startplc.asm",
-      "line": 462,
-      "text": "STPNAM:   DB    \"TED     PRJ\"",
-      "sha256": "8a24480a19121b79e212889ba515d42a76697bd0c6d53d506ddcdda6a95ee065",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+      "path": "ted/src/data.asm",
+      "line": 251,
+      "text": "TPLAGN:   DB    3,\"TED\",0",
+      "sha256": "fb74ffddc284efd200aed96676224f6d89df6c3eb9926d007577794a3b8afc9f",
+      "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
-      "path": "ted/src/startplc.asm",
-      "line": 485,
-      "text": "STANT:    DB    \"TED.PRJ: \"",
-      "sha256": "d9c852b8a510bfadf329e047df31c14df8b026c3a024f4a9422296ff66300ae3",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+      "path": "ted/src/data.asm",
+      "line": 252,
+      "text": "COMTYP:   DB    \"COM\"",
+      "sha256": "45c35b136c6dbe9271e42a8f264d01df5ee6a361b48a84808df906395e99ef54",
+      "reason": "Exact current unlabelled directive/data continuation bytes"
     }
   ],
   "exceptions": [
@@ -3835,7 +3849,7 @@
     },
     {
       "path": "ted/src/data.asm",
-      "line": 295,
+      "line": 301,
       "text": "BLDNOT:   DB    \"build did not finish\",13,10",
       "sha256": "e2856aedb887bfeb5819e859147703017ddf744fbb8d6abf2367c7430102d204",
       "reason": "exact data operand/literal payload exceeds width40; declaration spacing uses current11/17 columns",

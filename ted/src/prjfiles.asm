@@ -15,18 +15,18 @@ COMFKEY:
   call REAESCBY  ; Changes BC, DE and
                  ; HL.
   pop de
-  jp c,COMUNS
+  jr c,.uns
   cp '~'
   jr z,.end
   sub '0'
-  jp c,COMUNS
+  jr c,.uns
   cp 10
-  jp nc,COMUNS
+  jr nc,.uns
   ld d,a
   ld a,e
   cp 25          ; A third digit would
                  ; pass 255.
-  jp nc,COMUNS
+  jr nc,.uns
   add a,a
   ld c,a         ; Twice the number.
   add a,a
@@ -42,6 +42,8 @@ COMFKEY:
   jp z,COMRUN
   cp 18
   jp z,COMBLD
+
+.uns:
   jp COMUNS
 
 ; ^T O: saves, asks, and chains TED
