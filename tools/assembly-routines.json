@@ -722,6 +722,7 @@
     "TKCOPY",
     "TKHIGH",
     "TKALPHA",
+    "TKBODY",
     "TKCTRL",
     "BADCTRL",
     "TKEOL",
@@ -768,6 +769,14 @@
     "XIFFALSE",
     "TOKSKIP",
     "VARINIT",
+    "CTXINIT",
+    "XFOR",
+    "XFPUSH",
+    "BODYSET",
+    "FORRES",
+    "XNEXT",
+    "XGOSUB",
+    "XRETURN",
     "UNDEFERR"
   ],
   "src/baz/bzexpr.asm": [

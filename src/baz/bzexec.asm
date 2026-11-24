@@ -23,6 +23,7 @@ BZLADDR   EQU   $0D
 RUNPROG:
   call RT_RSW    ; claim RST 1 to 5
   call VARINIT   ; the cells, zeroed
+  call CTXINIT   ; the context, frames
   ld hl,PROGBASE
 
 ; Start the line whose header is at HL.
@@ -66,6 +67,14 @@ RUNSTMT:
   jp z,XIF
   cp $CC         ; ELSE ends a THEN
   jp z,NEXTLINE
+  cp $81         ; FOR
+  jp z,XFOR
+  cp $82         ; NEXT
+  jp z,XNEXT
+  cp $8D         ; GOSUB
+  jp z,XGOSUB
+  cp $8E         ; RETURN
+  jp z,XRETURN
   cp $99         ; PRINT
   jp z,XPRINT
   cp $89         ; GOTO
@@ -93,7 +102,7 @@ NEXTLINE:
   ld d,(hl)
   dec hl
   add hl,de      ; the next header
-  jr RUNLINE     ; and run it
+  jp RUNLINE     ; and run it
 
 ; At the end of a statement, HL at what
 ; follows it: go on, end THEN's branch
@@ -125,7 +134,7 @@ XGO:
 
 XGOTO:
   call LINEREF   ; HL = the line
-  jr RUNLINE     ; run it
+  jp RUNLINE     ; run it
 
 ; Take the line reference at HL: an
 ; address already found, or a whole
@@ -415,6 +424,10 @@ XIFHIT:
 TOKSKIP:
   ld a,(hl)
   inc hl         ; past the token
+  cp $81         ; FOR and GOSUB keep
+  jr z,TSBODY    ; nine bytes after
+  cp $8D
+  jr z,TSBODY
   cp BZVAR       ; a name: its slot
   ret c
   cp BZINT       ; 01h to 07h
@@ -431,6 +444,13 @@ TOKSKIP:
   ld d,0
   inc hl
   add hl,de      ; past the bytes
+  pop de
+  ret
+
+TSBODY:
+  push de
+  ld de,9        ; past the nine
+  add hl,de
   pop de
   ret
 
@@ -475,6 +495,220 @@ VIZERO:
   ld (VSP),hl    ; no values yet
   ret
 
+; Set the context as a compiled START
+; does: the ceiling, the strings' top
+; 768 bytes below it, and the image's
+; end after the variable cells. Then
+; the control module's startup makes
+; the frame arena there and returns
+; through the RET at its CTAPP. Main
+; registers change.
+
+CTXINIT:
+  ld hl,(6)      ; the ceiling
+  ld (RT_CTX+16),hl
+  ld de,-768     ; the stack's share
+  add hl,de
+  ld (RT_CTX+12),hl
+  ld hl,(VARBASE)
+  ld de,1020     ; past the cells
+  add hl,de
+  ld (RT_CTX+14),hl
+  ld (RT_CTX+10),hl
+  ld (RT_CTX+8),hl
+  jp CT_BOOT     ; frames, and back
+
+; FOR: the variable, =, the start, TO,
+; the limit and an optional STEP. The
+; start is stored, the limit handed to
+; FORLIM, and the frame pushed by the
+; runtime's FORPUSH, or FORPUSHI for an
+; integer, as BAZA's code does. The
+; body FORPUSH records is the code
+; written in the nine bytes after FOR:
+; LD HL with the statement's end, LD DE
+; with this line and JP FORRES, so NEXT
+; resumes BAZ there.
+
+XFOR:
+  ld (BODYAT),hl
+  ld de,9
+  add hl,de      ; the variable
+  ld a,(hl)
+  cp BZVAR       ; an f32
+  jr z,XFKIND
+  cp BZVAR+1     ; or an integer
+  jp nz,SYNERR   ; nothing else
+
+XFKIND:
+  ld (FORKIND),a
+  inc hl
+  ld a,(hl)      ; its slot
+  inc hl
+  push hl
+  call VARCELL   ; HL = its cell
+  ld (FORCELL),hl
+  pop hl
+  ld a,(hl)
+  cp $B2         ; =
+  jp nz,SYNERR
+  inc hl
+  call EXPR      ; DE = the start
+  push hl
+  ld hl,(FORCELL)
+  ex de,hl       ; DE cell, HL start
+  ld a,(FORKIND)
+  cp BZVAR       ; an f32?
+  jr nz,XFSTI
+  ld bc,4
+  ldir           ; stored
+  jr XFSTD
+
+XFSTI:
+  call F32I16    ; floored, stored
+
+XFSTD:
+  pop hl
+  call DROPSLOT
+  ld a,(hl)
+  cp $A4         ; TO
+  jp nz,SYNERR
+  inc hl
+  call EXPR      ; DE = the limit
+  push hl
+  ex de,hl
+  call FORLIM    ; kept by the runtime
+  pop hl
+  call DROPSLOT
+  ld de,0        ; STEP 1
+  ld a,(hl)
+  cp $A9         ; STEP?
+  jr nz,XFPUSH
+  inc hl
+  call EXPR      ; DE = the step
+
+; Write the body's code, then push the
+; frame. FORPUSH takes its return as
+; the body, and runs it.
+
+XFPUSH:
+  push de        ; the step or zero
+  ld de,FORRES
+  call BODYSET   ; the nine bytes
+  ld hl,(FORCELL)
+  pop de         ; the step
+  ld bc,(BODYAT)
+  push bc        ; the body
+  ld a,(FORKIND)
+  cp BZVAR       ; an f32?
+  jp z,FORPUSH
+  jp FORPUSHI    ; an integer
+
+; Write at BODYAT: LD HL,HL, LD DE with
+; this line's header, JP DE. Main
+; registers change, but HL.
+
+BODYSET:
+  push hl
+  push de        ; the target
+  ld de,(BODYAT)
+  ex de,hl       ; HL at the bytes
+  ld (hl),$21    ; LD HL,
+  inc hl
+  ld (hl),e      ; the token
+  inc hl
+  ld (hl),d
+  inc hl
+  ld (hl),$11    ; LD DE,
+  inc hl
+  ld de,(CURLINE)
+  ld (hl),e      ; this line
+  inc hl
+  ld (hl),d
+  inc hl
+  ld (hl),$C3    ; JP
+  inc hl
+  pop de         ; the target
+  ld (hl),e
+  inc hl
+  ld (hl),d      ; the JP's target
+  pop hl
+  ret
+
+; A frame's body, entered with HL at the
+; token to resume at and DE at its
+; line's header: no values held.
+
+FORRES:
+  ld (CURLINE),de
+  push hl        ; the token
+  ld hl,VSTK
+  ld (VSP),hl    ; no values
+  pop hl
+  jp STMTEND     ; and on
+
+; NEXT, with no name or a list of them:
+; the runtime's FORNEXT for each, with
+; the cell or zero. A loop still going
+; jumps to its body; a finished one
+; returns here.
+
+XNEXT:
+  ld de,0        ; the newest loop
+  ld a,(hl)
+  cp BZVAR       ; a name?
+  jr z,XNNAME
+  cp BZVAR+1
+  jr nz,XNCALL
+
+XNNAME:
+  inc hl
+  ld a,(hl)      ; its slot
+  inc hl
+  push hl
+  call VARCELL   ; HL = its cell
+  ex de,hl       ; DE = it
+  pop hl
+
+XNCALL:
+  ld (NXPTR),hl  ; kept over FORNEXT
+  ex de,hl       ; HL = cell or zero
+  call FORNEXT   ; done: returns
+  ld hl,(NXPTR)
+  ld a,(hl)
+  cp ','         ; another name?
+  jp nz,STMTEND
+  inc hl
+  jr XNEXT
+
+; GOSUB: the nine bytes return to the
+; token after the line, then the
+; runtime's GSUBPUSH pushes the frame
+; with that return and this line, and
+; the line runs.
+
+XGOSUB:
+  ld (BODYAT),hl
+  ld de,12       ; past them and the
+  add hl,de      ; line, to return to
+  ld de,FORRES
+  call BODYSET
+  ld de,(RT_CTX)
+  ld hl,(BODYAT)
+  call CT_PSR    ; the frame
+  ld hl,(BODYAT)
+  ld de,9
+  add hl,de      ; the line
+  call LINEREF   ; HL = its header
+  jp RUNLINE
+
+; RETURN: the runtime's RRETURN gives
+; the newest GOSUB's return in HL.
+
+XRETURN:
+  call CT_RET    ; HL = the return
+  jp (hl)        ; FORRES, through it
+
 ; Run-time errors, raised as BAZA's
 ; code raises them: HL the line, DE the
 ; message and B its length, then the
@@ -517,3 +751,7 @@ MSGOUTM:  DB    "?OUT OF MEMORY ERROR"
 MSGOUTLN  EQU   $-MSGOUTM
 SPACE:    DB    " "
 CURLINE:  DW    0
+BODYAT:   DW    0
+FORCELL:  DW    0
+NXPTR:    DW    0
+FORKIND:  DB    0

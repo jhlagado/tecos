@@ -18,6 +18,8 @@
 ;     items as written
 ;   0Ch, a length and bytes: any other
 ;     number as written, read when run
+;   FOR and GOSUB: their token, then
+;     nine bytes for the executor
 
 ; Spaces go, and so does a REM and the
 ; rest of its line. A D0h before a
@@ -429,6 +431,24 @@ TKALPHA:
   jp z,TKFN
   ld (de),a      ; the keyword
   inc de
+  cp $81         ; FOR
+  jr z,TKBODY
+  cp $8D         ; GOSUB
+  jp nz,TKLOOP
+
+; FOR and GOSUB keep nine bytes after
+; their token, where the executor
+; writes the code their frame returns
+; to: LD HL, LD DE and a JP.
+
+TKBODY:
+  ld b,9         ; the bytes
+  xor a
+
+TKBZERO:
+  ld (de),a      ; zero until used
+  inc de
+  djnz TKBZERO
   jp TKLOOP
 
 TKNAMEA:

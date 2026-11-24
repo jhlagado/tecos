@@ -27,9 +27,9 @@ function template(file,label){
  const bytes=[];for(const line of text.slice(at).split('\n').slice(1)){if(!line.startsWith('  DB '))break;for(const b of line.slice(5).split(','))bytes.push(parseInt(b.slice(1),16));}
  return{symbols,bytes:Buffer.from(bytes)};
 }
-const con=template('runtime.inc','RTDATA'),go=template('goto.inc','GODATA');
+const con=template('runtime.inc','RTDATA'),go=template('goto.inc','GODATA'),ct=template('control.inc','CTDATA');
 const numeric=json('numeric-binding.json'),arithmetic=json('arithmetic-binding.json'),floor=json('floor-binding.json'),logic=json('logic-binding.json');
-const C=con.symbols,G=go.symbols;
+const C=con.symbols,G=go.symbols,T=ct.symbols;
 
 // The image from 0100h: the console template, then the transfer module
 // at its own origin, each with delta 0, so neither needs relocating.
@@ -38,7 +38,14 @@ const put=(at,bytes)=>{bytes.copy(image,at);top=Math.max(top,at+bytes.length);};
 put(0x100,con.bytes);
 assert.equal(0x100+C.RTLEN,G.GOTOADDR,'the transfer module follows the console');
 put(G.GOTOADDR,go.bytes);
-let next=G.GOTOADDR+G.GOLEN;
+// The control module, for GOSUB and FOR frames, at its own origin too.
+// Its startup ends by jumping to CTAPP, the program's code in a compiled
+// program: here a RET, so BAZ can call CT_BOOT and come back.
+assert.equal(G.GOAPP,T.CT_BOOT,'the control module follows the transfer module');
+put(T.CT_BOOT,ct.bytes);
+assert.equal(T.CT_BOOT+T.CTLEN,T.CT_APP,'CTAPP ends the control module');
+put(T.CT_APP,Buffer.from([0xc9]));
+let next=T.CT_APP+1;
 const word=n=>[n&255,n>>8];
 
 // The error hooks, as BAZA emits them: LD HL,(line), LD DE,message,
@@ -65,6 +72,10 @@ a.cmp=next;next+=lg('cmp').bytes;put(a.cmp,bindGroup(lg('cmp'),{cmp:a.cmp,loader
 a.i16=next;next+=lg('i16').bytes;put(a.i16,bindGroup(lg('i16'),{i16:a.i16,floor:a.floor,quantity:a.quantity,console:0},zero));
 a.log=next;next+=lg('log').bytes;a.logWork=next;next+=4;put(a.log,bindGroup(lg('log'),{log:a.log,i16:a.i16,work:a.logWork,quantity:a.quantity},logic.canonicalBindings));
 
+// FOR and NEXT, with the console, transfer and control modules at
+// their own origins.
+a.for=next;next+=lg('for').bytes;put(a.for,bindGroup(lg('for'),{for:a.for,console:0,transfer:0,control:0,binary:a.binary,cmp:a.cmp,i16:a.i16},zero));
+
 // The decimal parser, for numbers kept as text, and its work.
 a.dec=next;next+=lg('dec').bytes;a.dwork=next;next+=400;put(a.dec,bindGroup(lg('dec'),{dec:a.dec,dwork:a.dwork,console:0,transfer:0},zero));
 top=Math.max(top,next);
@@ -81,7 +92,9 @@ const entries={RT_RSW:rstswap,
  F32LOAD:a.loader,F32UNA:a.unary,F32BIN:a.binary,F32FLO:a.floor,
  F32CMP:a.cmp+lg('cmp').exports.F32CMP,F32I16:a.i16+lg('i16').exports.F32I16,I16F32:a.i16+lg('i16').exports.I16F32,
  F32LOG:a.log+lg('log').exports.F32LOG,F32DEC:a.dec+lg('dec').exports.F32DEC,DWORK:a.dwork,
- F32IDM:a.i16+lg('i16').exports.F32IDM,QHOOK:a.quantity,DHOOK:a.division,OHOOK:a.overflow,
+ F32IDM:a.i16+lg('i16').exports.F32IDM,
+ CT_BOOT:T.CT_BOOT,CT_PSR:T.CT_PSR,CT_RET:T.CT_RET,
+ FORLIM:a.for+lg('for').exports.FORLIM,FORPUSH:a.for+lg('for').exports.FORPUSH,FORPUSHI:a.for+lg('for').exports.FORPUSHI,FORNEXT:a.for+lg('for').exports.FORNEXT,QHOOK:a.quantity,DHOOK:a.division,OHOOK:a.overflow,
  BZRTEND:top};
 for(const [k,v]of Object.entries(entries))assert.ok(Number.isInteger(v)&&v>=0&&v<0x10000,k);
 
