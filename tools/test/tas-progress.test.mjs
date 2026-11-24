@@ -17,7 +17,7 @@ async function compare(source, out, initialFiles = {}, options = {}) {
     writeFileSync(join(dir, 'T.ASM'), source);
     const baseline = join(dir, 'OLD.COM');
     // Freeze the pre-animation image, independently of the candidate build.
-    writeFileSync(baseline, execFileSync('git', ['show', '78c224edbca7b158ade224cb4e247e3f8672e64d:dist/TAS.COM'], { cwd: root }));
+    writeFileSync(baseline, execFileSync('git', ['show', '2c915733cbf7cca622495e69e84d644bfdfdca68:dist/TAS.COM'], { cwd: root }));
     const old = await assemble({ dir, root: 'T.ASM', out, initialFiles, com: baseline, ...options });
     const now = await assemble({ dir, root: 'T.ASM', out, initialFiles, ...options });
     assert.equal(now.code, old.code);
@@ -40,7 +40,7 @@ for (const out of ['T.COM', 'T.BIN', 'T.HEX']) {
 }
 test('progress leaves failure records, prior outputs and cleanup unchanged', async () => {
   const { now } = await compare(long + ' LD A,256\n', 'T.COM', {
-    'THOR.SES': Buffer.from('session'), 'T.COM': Buffer.from('previous'), 'T.DBG': Buffer.from('debug')
+    'THOR.SES': Buffer.from('session'), 'T.COM': Buffer.from('previous'), 'T.TBG': Buffer.from('debug')
   });
   assert.equal(now.code, 0xff00);
   assert.ok(!Buffer.from(now.files.get('THOR.ERR')).includes(8));
