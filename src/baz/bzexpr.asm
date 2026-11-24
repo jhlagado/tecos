@@ -156,7 +156,7 @@ APPLY:
   jr c,APIDM
   cp $AE         ; + - * / ?
   jr c,APBIN
-  jr z,APNOTI    ; ^ needs the maths
+  jr z,APPOW     ; ^
   cp 175         ; AND, AFh
   ld a,1
   jr z,APLOG
@@ -201,9 +201,10 @@ APLOG:
   pop hl
   ret
 
-APNOTI:
+APPOW:
+  call MF_POW    ; HL to the power DE
   pop hl
-  jp NOTIMPL     ; ^ comes later
+  ret
 
 ; One operand at HL into a new slot: a
 ; constant, a variable, a bracket, a
@@ -237,6 +238,12 @@ PRIMARY:
   jp z,PRFUNC
   cp $B6         ; ABS
   jp z,PRFUNC
+  cp $BA         ; SQR to ATN, with
+  jr c,PRNOMF    ; RND among them
+  cp $C2
+  jp c,PRMATH
+
+PRNOMF:
   cp BZSTR       ; a string: later
   jp z,NOTIMPL
   cp BZVAR+2
@@ -396,6 +403,36 @@ PRFLOOR:
   push hl
   ex de,hl       ; HL = the slot
   call F32FLO    ; floored
+  pop hl
+  ret
+
+; SQR, RND, LOG, EXP, COS, SIN, TAN and
+; ATN: the argument in brackets, then
+; the maths module's MF_FN, or RND's
+; module, with A the function's number
+; from 0, as BAZA's code calls them.
+
+PRMATH:
+  sub $BA        ; 0 to 7
+  ld b,a
+  inc hl
+  ld a,(hl)
+  cp '('         ; its bracket
+  jp nz,SYNERR
+  push bc
+  call PRBRACK   ; DE = the argument
+  pop bc
+  push hl
+  ex de,hl       ; HL = the slot
+  ld a,b
+  cp 1           ; RND?
+  jr z,PRRND
+  call MF_FN     ; the function
+  pop hl
+  ret
+
+PRRND:
+  call RN_FN     ; A is 1
   pop hl
   ret
 

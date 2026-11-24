@@ -76,6 +76,10 @@ a.log=next;next+=lg('log').bytes;a.logWork=next;next+=4;put(a.log,bindGroup(lg('
 // their own origins.
 a.for=next;next+=lg('for').bytes;put(a.for,bindGroup(lg('for'),{for:a.for,console:0,transfer:0,control:0,binary:a.binary,cmp:a.cmp,i16:a.i16},zero));
 
+// The maths functions and ^, then RND, as BAZA links them.
+a.mf=next;next+=lg('mf').bytes;put(a.mf,bindGroup(lg('mf'),{mf:a.mf,console:0,transfer:0,binary:a.binary,floor:a.floor,i16:a.i16},zero));
+a.rnd=next;next+=lg('rnd').bytes;put(a.rnd,bindGroup(lg('rnd'),{rnd:a.rnd,console:0,binary:a.binary,floor:a.floor},{...logic.canonicalBindings,console:0}));
+
 // The decimal parser, for numbers kept as text, and its work.
 a.dec=next;next+=lg('dec').bytes;a.dwork=next;next+=400;put(a.dec,bindGroup(lg('dec'),{dec:a.dec,dwork:a.dwork,console:0,transfer:0},zero));
 top=Math.max(top,next);
@@ -93,6 +97,7 @@ const entries={RT_RSW:rstswap,
  F32CMP:a.cmp+lg('cmp').exports.F32CMP,F32I16:a.i16+lg('i16').exports.F32I16,I16F32:a.i16+lg('i16').exports.I16F32,
  F32LOG:a.log+lg('log').exports.F32LOG,F32DEC:a.dec+lg('dec').exports.F32DEC,DWORK:a.dwork,
  F32IDM:a.i16+lg('i16').exports.F32IDM,
+ MF_FN:a.mf+lg('mf').exports.MF_FN,MF_POW:a.mf+lg('mf').exports.MF_POW,RN_FN:a.rnd+lg('rnd').exports.RN_FN,
  CT_BOOT:T.CT_BOOT,CT_PSR:T.CT_PSR,CT_RET:T.CT_RET,
  FORLIM:a.for+lg('for').exports.FORLIM,FORPUSH:a.for+lg('for').exports.FORPUSH,FORPUSHI:a.for+lg('for').exports.FORPUSHI,FORNEXT:a.for+lg('for').exports.FORNEXT,QHOOK:a.quantity,DHOOK:a.division,OHOOK:a.overflow,
  BZRTEND:top};
