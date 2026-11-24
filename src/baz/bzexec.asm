@@ -72,6 +72,14 @@ RUNSTMT:
   jp z,XDATA
   cp $8C         ; RESTORE
   jp z,XREST
+  cp $91         ; ON
+  jp z,XON
+  cp $D2         ; CLS
+  jp z,XCLS
+  cp $D6         ; RANDOMIZE
+  jp z,XRANDZ
+  cp $D7         ; RANDOM
+  jp z,XRAND
   cp $8B         ; IF
   jp z,XIF
   cp $CC         ; ELSE ends a THEN
@@ -849,6 +857,144 @@ XGOSUB:
   call LINEREF   ; HL = its header
   jp RUNLINE
 
+; ON n GOTO or GOSUB a list of lines:
+; n a checked byte, as BAZA's code has
+; it, then the nth line, or the next
+; statement when there is none. GOSUB
+; returns after the list.
+
+XON:
+  ld a,(hl)
+  cp $D3         ; ON ERROR, later
+  jp z,NOTIMPL
+  call EXPR      ; DE = the selector
+  call NUMTOP    ; a number
+  call CHKBYTE   ; 0 to 255
+  ld a,(de)      ; its value
+  push af
+  call DROPSLOT
+  pop af
+  ld c,a         ; C = the selector
+  ld a,(hl)
+  inc hl         ; past the keyword
+  cp $89         ; GOTO
+  jr z,ONGOTO
+  cp $8D         ; GOSUB
+  jp nz,SYNERR
+  ld (BODYAT),hl
+  ld de,9
+  add hl,de      ; the list
+  call ONPICK    ; HL line, DE after
+  ld a,h
+  or l           ; none chosen?
+  jr z,ONNONE
+  push hl        ; the line chosen
+  ex de,hl       ; return after it
+  ld de,FORRES
+  call BODYSET
+  ld de,(RT_CTX)
+  ld hl,(BODYAT)
+  call CT_PSR    ; the frame
+  pop hl
+  jp XGOTO       ; and the line
+
+ONGOTO:
+  call ONPICK    ; HL line, DE after
+  ld a,h
+  or l           ; one chosen?
+  jp nz,XGOTO
+
+ONNONE:
+  ex de,hl       ; after the list
+  jp STMTEND
+
+; The list of lines at HL: HL the
+; reference chosen by C, from 1, or 0
+; for none, and DE after the list. A
+; reference that is not a line is
+; SYNTAX. AF, C, DE and HL change.
+
+ONPICK:
+  ld de,0        ; none chosen
+
+ONPLP:
+  ld a,(hl)
+  cp BZINT       ; a line number
+  jr z,ONPREF
+  cp BZLADDR     ; or its address
+  jp nz,SYNERR
+
+ONPREF:
+  dec c          ; this one?
+  jr nz,ONPSKIP
+  ld d,h
+  ld e,l         ; chosen
+
+ONPSKIP:
+  call TOKSKIP   ; past it
+  ld a,(hl)
+  cp ','         ; another?
+  jr nz,ONPEND
+  inc hl
+  jr ONPLP
+
+ONPEND:
+  ex de,hl       ; HL chosen, DE after
+  ret
+
+; CLS: ESC [2J ESC [H, as BAZA's code
+; prints, then column 0.
+
+XCLS:
+  push hl
+  ld hl,CLSSEQ   ; the sequence
+  ld b,CLSLEN
+  call RT_PRINT
+  xor a          ; column 0
+  ld (RT_COL),a
+  pop hl
+  jp STMTEND
+
+; RANDOMIZE n seeds RND from n made
+; negative, as BAZA's code does it, and
+; RANDOMIZE alone is RANDOM.
+
+XRANDZ:
+  ld a,(hl)
+  or a           ; the line's end?
+  jr z,XRAND
+  cp ':'         ; the statement's?
+  jr z,XRAND
+  cp $CC         ; ELSE?
+  jr z,XRAND
+  call EXPR      ; DE = the seed
+  call NUMTOP    ; a number
+  push hl
+  ex de,hl       ; HL = it
+  push hl
+  inc hl
+  inc hl
+  inc hl         ; sign and exponent
+  set 7,(hl)     ; made negative
+  pop hl
+  ld a,1         ; RND
+  call RN_FN     ; seeded
+  pop hl
+  call DROPSLOT
+  jp STMTEND
+
+; RANDOM: the R register mixed into the
+; top byte of RND's state.
+
+XRAND:
+  ld a,r         ; a varying byte
+  push hl
+  ld hl,RT_CTX+27
+  xor (hl)       ; mixed in
+  ld (hl),a
+  pop hl
+  jp STMTEND
+
 ; RETURN: the runtime's RRETURN gives
 ; the newest GOSUB's return in HL.
 
@@ -905,6 +1051,8 @@ MSGTYPE:  DB    "?TYPE MISMATCH"
           DB    " ERROR IN "
 MSGTYPLN  EQU   $-MSGTYPE
 SPACE:    DB    " "
+CLSSEQ:   DB    27,"[2J",27,"[H"
+CLSLEN    EQU   $-CLSSEQ
 VAREND:   DW    0
 LETSRC:   DW    0
 CURLINE:  DW    0
