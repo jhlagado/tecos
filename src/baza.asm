@@ -94,21 +94,22 @@ START:
 ; A = FFh, instead of ending the program
 ; by warm boot. So every failure comes
 ; back here and leaves through FINISH,
-; which gives back RST 1 to RST 6. Warm
+; which gives back RST 1 to RST 5. Warm
 ; boot sets the default mode again.
 
   ld e,$FE       ; display and return
   ld c,45        ; BDOS error mode
   call 5
 
-; Claim RST 1 to RST 6: each becomes a
-; JP to one of the six routines the code
-; calls most, so each call is one byte.
+; Claim RST 1 to RST 5: each becomes a
+; JP to one of the five routines the
+; code calls most, so each call is one
+; byte. RST 6 is left to the debugger.
 ; They belong to the running program, so
 ; whatever they hold, even a service's
 ; jump, is kept and FINISH puts it back.
 
-  call RSTSWAP   ; claim all six
+  call RSTSWAP   ; claim all five
 
 ; The tail is read before anything sets
 ; the DMA over 0080h. A read-only COM of

@@ -82,7 +82,7 @@ IFJUMP:
   call nz,NEXTLINE
   pop hl         ; after the condition
   pop af
-  rst $30        ; the jump
+  call EMITW     ; the jump
   rst $20
   cp $A7         ; THEN
   jr z,IFTHEN
@@ -120,7 +120,7 @@ TRYELSE:
   push hl
   call NEXTLINE  ; DE = next line
   ld a,$C3       ; JP: the branch ends
-  rst $30
+  call EMITW
   ld a,(ELSDEP)
   or a           ; an IF to pair with?
   jr z,ELSKIP
@@ -280,7 +280,7 @@ TRYON:
   call I16WORD   ; its address
   pop de
   ld a,$2A       ; LD HL,(slot)
-  rst $30
+  call EMITW
 
 ; LD A,H, OR A and JP NZ to ILLEGAL
 ; QUANTITY refuse a high byte, so a
@@ -340,7 +340,7 @@ ONGSUB:
   call EMITCT
   pop de         ; the line's code
   ld a,$C3       ; JP line
-  rst $30
+  call EMITW
   pop hl
   call ONNEXT    ; another line?
   jr z,ONGSUB

@@ -219,7 +219,7 @@ VPSCAL:
   jp z,NPRINTC
   inc de         ; the pointer word
   ld a,$2A       ; LD HL,(cell+1)
-  rst $30
+  call EMITW
   ld a,$3A       ; LD A,(cell)
   rst $08
   dec de         ; the length byte

@@ -214,7 +214,7 @@ EXPRPST:
   rst $10
   dec de         ; the length byte
   ld a,$3A       ; LD A,(slot)
-  rst $30
+  call EMITW
 
 ; LD B,A then CALL RT_PRINT, which
 ; prints B bytes from HL.
@@ -711,7 +711,7 @@ XPRFLOOR:
   rst $28        ; LD HL,slot
   ld a,$CD       ; CALL the floor
   ld de,(NOUTFLO)
-  rst $30
+  call EMITW
   jp XPCBOK      ; the depth stays
 
 ; A relation compares the two top values

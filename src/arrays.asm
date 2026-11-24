@@ -134,7 +134,7 @@ ARLINT:
   rst $08
   pop de         ; the slot
   ld a,$2A       ; LD HL,(slot)
-  rst $30
+  call EMITW
 
 ; EX DE,HL, LD (HL),E, INC HL and LD
 ; (HL),D store the integer.

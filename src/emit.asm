@@ -180,7 +180,7 @@ RTGO:
 
   ld a,$C3       ; JP application
   ld de,$0103
-  rst $30
+  call EMITW
 
 RTNUM:
   ld hl,(POS)    ; numeric groups next
@@ -459,9 +459,8 @@ LDHLW:
 LDDEW:
   ld a,$11       ; LD DE,word
 
-; Emit opcode A, then the word DE, for
-; RST 6. Registers other than AF
-; survive.
+; Emit opcode A, then the word DE.
+; Registers other than AF survive.
 
 EMITW:
   rst $08

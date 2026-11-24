@@ -210,3 +210,6 @@ Against the third round, b6, `GOSUB` and `RETURN`, is 0.8% slower and
 b2 0.6%. The rest are within 0.1%, and BOUNCE runs at the same 48.5
 passes a second.
 
+The compiler itself now leaves RST 6 to the debugger as well. It claims
+RST 1 to 5 while it runs, and its 40 calls of `EMITW`, which were RST 6,
+are `CALL`s. The code it emits is unchanged, byte for byte.

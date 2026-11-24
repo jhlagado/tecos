@@ -8,7 +8,7 @@
 ; warning after the first message, which
 ; stays the error reported. Every exit
 ; ends in FINISH, which gives back RST 1
-; to RST 6, settles THOR.ERR and warm
+; to RST 5, settles THOR.ERR and warm
 ; boots with a return code.
 
 ; THOR.ERR is the one-record file TED
@@ -236,7 +236,7 @@ ERRCHAR:
   ret
 
 ; Exit with the return code in DE. Give
-; back RST 1 to RST 6, settle THOR.ERR,
+; back RST 1 to RST 5, settle THOR.ERR,
 ; set the DMA back to 80h, set the code
 ; through BDOS 108 and jump to 0000h,
 ; the warm boot, wherever it leads.
@@ -264,8 +264,8 @@ FINDMA:
   jp 0
 
 ; Exchange the three bytes at each of
-; RST 1 to RST 6, 0008h to 0030h, with
-; the six JPs in RSTIMG. START's call
+; RST 1 to RST 5, 0008h to 0028h, with
+; the five JPs in RSTIMG. START's call
 ; claims the vectors and keeps what they
 ; held, and FINISH's puts that back,
 ; even a service's jump. AF, BC, DE and
@@ -274,7 +274,7 @@ FINDMA:
 RSTSWAP:
   ld hl,RSTIMG
   ld de,8        ; RST 1's vector
-  ld b,6         ; six vectors
+  ld b,5         ; five vectors
 
 RSWVEC:
   ld c,3         ; JP and its target

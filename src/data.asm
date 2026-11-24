@@ -25,12 +25,13 @@ TEMPNAME: DB    "BZ000000$$$"
 MAGIC:    DB    "BZ01"
 
 ; The RST image: a JP for each of RST 1
-; to RST 6, at 0008h to 0030h, to EMIT,
-; WORDOUT, EMITS, SPACES, LDHLW and
-; EMITW. RSTSWAP exchanges the six with
-; the vectors, so while the compiler
-; runs this image holds the old ones,
-; and FINISH swaps them back.
+; to RST 5, at 0008h to 0028h, to EMIT,
+; WORDOUT, EMITS, SPACES and LDHLW. RST
+; 6 is left to the debugger, so EMITW
+; is a CALL. RSTSWAP exchanges the five
+; with the vectors, so while the
+; compiler runs this image holds the
+; old ones, and FINISH swaps them back.
 
 RSTIMG:   DB    $C3
           DW    EMIT
@@ -42,8 +43,6 @@ RSTIMG:   DB    $C3
           DW    SPACES
           DB    $C3
           DW    LDHLW
-          DB    $C3
-          DW    EMITW
 
 ; Each "$" message is printed by BDOS
 ; function 9. MEMLEN is

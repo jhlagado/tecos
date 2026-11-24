@@ -265,7 +265,7 @@ XPSFPEK:
   call I16WORD   ; its address
   pop de
   ld a,$2A       ; LD HL,(slot)
-  rst $30
+  call EMITW
 
 ; Emit LD A,(HL), LD HL,slot.
 
@@ -408,7 +408,7 @@ XPSFVAL:
   rst $10
   dec de
   ld a,$3A       ; LD A,(slot)
-  rst $30
+  call EMITW
 
 ; Emit LD B,A, LD DE,slot.
 

@@ -52,7 +52,7 @@ INTLET:
   call INTEMITV  ; the value in HL
   ld a,$22       ; LD (target),HL
   ld de,(TARGCELL)
-  rst $30        ; the store
+  call EMITW     ; the store
   pop hl
   jp NEXTSTMT
 
@@ -177,7 +177,7 @@ INTSUM:
   rst $08
   ld a,$EA       ; JP PE,hook
   ld de,(NOUTERR)
-  rst $30        ; the jump
+  call EMITW     ; the jump
   ret
 
 ; AND, OR and XOR work on each byte: LD
@@ -280,7 +280,7 @@ XPRIDMOP:
   call XPRCALL   ; LD A,n: CALL it
   ld a,$DA       ; JP C,hook
   ld de,(NOUTDIV)
-  rst $30
+  call EMITW
   jp XPSETOK     ; free the right slot
 
 ; The operators a 16-bit value may
@@ -454,7 +454,7 @@ INTLOAD:
   ld a,$11       ; LD DE,n
 
 INTLNUM:
-  rst $30        ; opcode and word
+  call EMITW     ; opcode and word
   ret
 
 INTLVAR:
@@ -467,7 +467,7 @@ INTLVAR:
   ld a,$5B
 
 INTLCELL:
-  rst $30        ; opcode and word
+  call EMITW     ; opcode and word
   jr INTLTURN
 
 ; An element: PUSH HL when DE is

@@ -102,19 +102,19 @@ DCROM:
   ld de,(CLCELL)
   inc de         ; the cell's word
   ld a,$22       ; LD (cell+1),HL
-  rst $30
+  call EMITW
   call DCJP      ; the cell's JP
   ld a,8         ; past the JP and
   call POSFWD    ; the 5-byte stub
   ld a,$C3       ; JP past the stub
-  rst $30
+  call EMITW
   ld a,$0E       ; LD C,n
   rst $08
   ld a,(CLNUM)
   rst $08
   ld a,$C3       ; JP ABICALL
   ld de,$C008
-  rst $30
+  call EMITW
 
 DCEND:
   pop hl         ; the source cursor
@@ -177,12 +177,12 @@ DCNAME:
   ld de,(CLCELL)
   inc de         ; the cell's word
   ld a,$22       ; LD (cell+1),HL
-  rst $30
+  call EMITW
   call DCJP      ; the cell's JP
   ld a,11        ; past the JP and
   call POSFWD    ; the 8-byte name
   ld a,$C3       ; JP past the name
-  rst $30
+  call EMITW
 
 ; The name's bytes, then spaces to
 ; eight.
@@ -213,7 +213,7 @@ DCJP:
   DB 2,$3E,$C3
   ld de,(CLCELL)
   ld a,$32       ; LD (cell),A
-  rst $30
+  call EMITW
 
 ; LD (context byte 19),A: the program
 ; may claim the display now, so a fatal
@@ -467,7 +467,7 @@ CLEMIT:
   push hl        ; the source cursor
   ld de,(CLCELL)
   ld a,$3A       ; LD A,(cell)
-  rst $30
+  call EMITW
   rst $18        ; CP C3h: a JP there?
   DB 2,$FE,$C3
   ld c,CSUF      ; else UNDEF'D
@@ -498,12 +498,12 @@ CLALOOP:
   jr nz,CLAARR
   inc de         ; its bytes' pointer
   ld a,$2A       ; LD HL,(pointer)
-  rst $30
+  call EMITW
   jr CLASTO
 
 CLAARR:
   ld a,$2A       ; LD HL,(cell)
-  rst $30
+  call EMITW
   ld c,CSARR     ; HL to its elements
   ld a,$CD       ; CALL ARRADR
   call CSEMW
@@ -545,7 +545,7 @@ CLLOADS:
   call c,CSEMW
   ld de,(CLCELL)
   ld a,$CD       ; CALL the cell
-  rst $30
+  call EMITW
   ld c,CSREGS    ; then keep the result
   ld a,$CD       ; CALL REGSAVE
   call CSEMW
@@ -681,7 +681,7 @@ CSEMW:
   ld a,c
   call CSADDR    ; DE = the address
   pop af
-  rst $30        ; opcode and word
+  call EMITW     ; opcode and word
   ret
 
 ; DE = the support block's address plus
@@ -998,7 +998,7 @@ XPAVPUB:
   inc de         ; the payload's top
   ld (SRCCELL),de
   ld a,$22       ; LD (slot+2),HL
-  rst $30
+  call EMITW
   ld a,1         ; an address is given
   ld (VPDONE),a
   jp XPAINT      ; convert and publish

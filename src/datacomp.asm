@@ -45,7 +45,7 @@ TRYDATA:
   add hl,de      ; after the block
   ex de,hl       ; DE = jump target
   ld a,$C3       ; JP after the block
-  rst $30
+  call EMITW
   ld de,(LASTDT)
   ld hl,(POS)    ; the block's start
   ld (LASTDT),hl
@@ -444,7 +444,7 @@ RDINT:
   jr nz,RDIELEM
   ld a,$22       ; LD (cell),HL
   ld de,(TARGCELL)
-  rst $30
+  call EMITW
   jr RDNEXT
 
 ; POP DE, the element, then EX DE,HL,

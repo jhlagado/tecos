@@ -98,7 +98,7 @@ TRYDEF:
   rst $10
   ld a,$22       ; LD (cell),HL
   ld de,(FNCELL)
-  rst $30
+  call EMITW
   ld a,$C3       ; JP past the body
   rst $08
   call FNEND     ; DE = recorded end
@@ -113,13 +113,13 @@ TRYDEF:
   rst $08
   ld de,(FNPCELL)
   ld a,$2A       ; LD HL,(param)
-  rst $30
+  call EMITW
   ld a,$E5       ; PUSH HL
   rst $08
   inc de         ; DE = param+2
   inc de         ; its high word
   ld a,$2A       ; LD HL,(param+2)
-  rst $30
+  call EMITW
 
 ; PUSH HL, then EX DE,HL puts the
 ; argument slot in HL for the copy.
@@ -174,12 +174,12 @@ TRYDEF:
   inc de         ; DE = param+2
   inc de         ; its high word
   ld a,$22       ; LD (param+2),HL
-  rst $30
+  call EMITW
   ld a,$E1       ; POP HL
   rst $08
   ld de,(FNPCELL)
   ld a,$22       ; LD (param),HL
-  rst $30
+  call EMITW
   ld a,$D1       ; POP DE: result slot
   rst $08
   ld de,(FNRES)  ; its slot

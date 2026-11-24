@@ -291,7 +291,7 @@ NGENDISP:
   rst $28        ; LD HL,the value
   ld a,$CD       ; CALL the formatter
   ld de,(NOUTFMT)
-  rst $30
+  call EMITW
 
 ; CALL RT_PRINT, relocated with the
 ; console.
@@ -411,7 +411,7 @@ NGENVAL:
   rst $28        ; LD HL,low word
   ld a,$22       ; LD (cell),HL
   ld de,(TARGCELL)
-  rst $30
+  call EMITW
   ld de,(NLVALUE+2)
   rst $28        ; LD HL,high word
 
@@ -441,7 +441,7 @@ NCOPYVAL:
   rst $10
   ld a,$22       ; LD (cell),HL
   ld de,(TARGCELL)
-  rst $30
+  call EMITW
   ld a,$2A       ; LD HL,(slot+2)
   rst $08
   ld de,(SRCCELL)

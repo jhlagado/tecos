@@ -138,7 +138,7 @@ MPZERO:
   call LDDEW     ; LD DE,their bytes
   ld a,$01       ; LD BC,the slots
   ld de,(NOUTEVL)
-  rst $30
+  call EMITW
   ld hl,(NOUTSTR)
   ld de,SR_INIT  ; its offset
   call CALLREL   ; relocated entry

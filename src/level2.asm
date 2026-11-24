@@ -479,7 +479,7 @@ PKEXPR:
   call I16WORD   ; its address
   pop de
   ld a,$2A       ; LD HL,(slot)
-  rst $30
+  call EMITW
 
 ; The address waits on the stack while
 ; the value is computed.
