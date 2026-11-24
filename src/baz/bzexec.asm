@@ -58,15 +58,13 @@ RUNSTMT:
   jr z,NEXTLINE
   cp ':'         ; an empty statement
   jr z,RUNNEXT
-  cp BZVAR       ; LET, implied
-  jp z,XLETV
-  cp BZVAR+1     ; an integer
-  jp z,XLETV
-  cp BZVAR+2     ; a string
-  jp z,XLETV
+  cp BZVAR+6     ; LET, implied
+  jp c,XLETV
   inc hl         ; past its token
   cp $88         ; LET
   jp z,XLETV
+  cp $86         ; DIM
+  jp z,XDIM
   cp $8B         ; IF
   jp z,XIF
   cp $CC         ; ELSE ends a THEN
@@ -322,6 +320,8 @@ XLETV:
   ld a,(hl)      ; the name's kind
   cp BZVAR+2     ; a string?
   jr z,XLSTR
+  cp BZVAR+3     ; an array?
+  jr nc,XLARR
   cp BZVAR       ; an f32
   jr z,XLKIND
   cp BZVAR+1     ; or an integer
@@ -381,6 +381,97 @@ XLSTR:
   ld bc,3
   ldir           ; the descriptor
   jr XLDONE
+
+; An array element: the subscripts, =
+; and the value, then AR_ADR's element,
+; as BAZA's code stores one, an integer
+; through F32I16.
+
+XLARR:
+  sub BZVAR+3    ; 0 f32, 1 int, 2 str
+  cp 3           ; not an array?
+  jp nc,SYNERR
+  ld c,a
+  inc hl
+  ld a,(hl)      ; its slot
+  inc hl
+  push hl
+  call VARCELL   ; HL = its cell
+  ex (sp),hl     ; kept, HL = source
+  ld a,c
+  push af        ; the kind
+  call SUBS      ; B, DE = the first
+  ld a,(hl)
+  cp $B2         ; =
+  jp nz,SYNERR
+  inc hl         ; past =
+  pop af
+  push de        ; the first
+  push bc        ; the count
+  push af        ; the kind
+  call EXPR      ; DE = the value
+  pop af
+  push af
+  cp 2           ; a string?
+  call z,STRTOP
+  call nz,NUMTOP
+  ld (LETSRC),hl
+  pop af
+  pop bc         ; B = the count
+  call ELSIZE    ; C = the size
+  pop de         ; the first
+  pop hl         ; the cell
+  push bc
+  call AR_ADR    ; HL = the element
+  pop bc
+  call TOPPAY    ; DE = the value
+  ex de,hl       ; DE element
+  ld a,c
+  cp 2           ; an integer?
+  jr z,XLAINT
+  ld b,0         ; 4 or 3 bytes
+  ldir           ; stored
+  jr XLAEND
+
+XLAINT:
+  call F32I16    ; floored, stored
+
+XLAEND:
+  ld hl,VSTK     ; no values
+  ld (RT_CTX+8),hl
+  ld hl,(LETSRC)
+  jp STMTEND     ; and on
+
+; DIM: each array and its bounds, made
+; by the array module's AR_DIM.
+
+XDIM:
+  ld a,(hl)
+  sub BZVAR+3    ; 0 f32, 1 int, 2 str
+  cp 3           ; not an array?
+  jp nc,SYNERR
+  ld c,a
+  inc hl
+  ld a,(hl)      ; its slot
+  inc hl
+  push hl
+  call VARCELL   ; HL = its cell
+  ex (sp),hl     ; kept, HL = source
+  ld a,c
+  push af        ; the kind
+  call SUBS      ; B, DE = the first
+  pop af
+  call ELSIZE    ; C = the size
+  ex (sp),hl     ; HL = the cell
+  call AR_DIM    ; made
+  ld hl,VSTK     ; no values
+  ld (RT_CTX+8),hl
+  pop hl         ; the source
+  ld a,(hl)
+  cp ','         ; another?
+  jp nz,STMTEND
+  inc hl
+  jr XDIM
 
 ; IF: a false condition, a value of
 ; zero, skips to its ELSE, or to the
@@ -808,6 +899,7 @@ MSGTYPE:  DB    "?TYPE MISMATCH"
 MSGTYPLN  EQU   $-MSGTYPE
 SPACE:    DB    " "
 VAREND:   DW    0
+LETSRC:   DW    0
 CURLINE:  DW    0
 BODYAT:   DW    0
 FORCELL:  DW    0

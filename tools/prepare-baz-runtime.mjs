@@ -79,6 +79,9 @@ a.for=next;next+=lg('for').bytes;put(a.for,bindGroup(lg('for'),{for:a.for,consol
 // The strings and their collector.
 a.str=next;next+=lg('str').bytes;put(a.str,bindGroup(lg('str'),{str:a.str,console:0,transfer:0},zero));
 
+// The arrays, whose blocks the collector also walks.
+a.arr=next;next+=lg('arr').bytes;put(a.arr,bindGroup(lg('arr'),{arr:a.arr,i16:a.i16,console:0,transfer:0},zero));
+
 // The maths functions and ^, then RND, as BAZA links them.
 a.mf=next;next+=lg('mf').bytes;put(a.mf,bindGroup(lg('mf'),{mf:a.mf,console:0,transfer:0,binary:a.binary,floor:a.floor,i16:a.i16},zero));
 a.rnd=next;next+=lg('rnd').bytes;put(a.rnd,bindGroup(lg('rnd'),{rnd:a.rnd,console:0,binary:a.binary,floor:a.floor},{...logic.canonicalBindings,console:0}));
@@ -101,6 +104,7 @@ const entries={RT_RSW:rstswap,
  F32LOG:a.log+lg('log').exports.F32LOG,F32DEC:a.dec+lg('dec').exports.F32DEC,DWORK:a.dwork,
  F32IDM:a.i16+lg('i16').exports.F32IDM,
  ...Object.fromEntries(Object.entries(lg('str').exports).map(([k,v])=>[k,a.str+v])),
+ ...Object.fromEntries(Object.entries(lg('arr').exports).map(([k,v])=>[k,a.arr+v])),
  MF_FN:a.mf+lg('mf').exports.MF_FN,MF_POW:a.mf+lg('mf').exports.MF_POW,RN_FN:a.rnd+lg('rnd').exports.RN_FN,
  CT_BOOT:T.CT_BOOT,CT_PSR:T.CT_PSR,CT_RET:T.CT_RET,
  FORLIM:a.for+lg('for').exports.FORLIM,FORPUSH:a.for+lg('for').exports.FORPUSH,FORPUSHI:a.for+lg('for').exports.FORPUSHI,FORNEXT:a.for+lg('for').exports.FORNEXT,QHOOK:a.quantity,DHOOK:a.division,OHOOK:a.overflow,

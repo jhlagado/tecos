@@ -279,6 +279,8 @@ PRIMARY:
   jp z,PRIVAR
   cp BZVAR+2     ; a string one
   jp z,PRSVAR
+  cp BZVAR+6     ; an array
+  jp c,PRARR
   cp '('         ; a bracket
   jp z,PRBRACK
   cp $AB         ; minus
@@ -404,6 +406,105 @@ PRSVAR:
   call NEWSTR    ; DE = a slot
   ld bc,3
   ldir           ; the descriptor
+  pop hl
+  ret
+
+; An array's element: the subscripts,
+; then the array module's AR_GET, as
+; BAZA's code calls it, which loads the
+; element into the first subscript's
+; slot. An integer becomes an f32 there.
+
+PRARR:
+  sub BZVAR+3    ; 0 f32, 1 int, 2 str
+  ld c,a
+  inc hl
+  ld a,(hl)      ; its slot
+  inc hl
+  push hl
+  call VARCELL   ; HL = its cell
+  ex (sp),hl     ; kept, HL = source
+  ld a,c
+  push af        ; the kind
+  call SUBS      ; B, DE = the first
+  pop af
+  ex (sp),hl     ; HL = the cell
+  push af
+  push de        ; the first slot
+  call ELSIZE    ; C = the size
+  call AR_GET    ; into the first
+  pop de
+  pop af         ; the kind
+  ld hl,4
+  add hl,de      ; past the first
+  ld (RT_CTX+8),hl
+  ex de,hl
+  dec hl         ; its tag
+  sub 2          ; a string?
+  ld (hl),0      ; else a number
+  jr nz,PRAOK
+  inc (hl)       ; 1, a string
+
+PRAOK:
+  pop hl         ; the source
+  ret
+
+; The size of an element of kind A, 0
+; to 2, in C: 4 for an f32, 2 for an
+; integer and 3 for a string. Only AF
+; and C change.
+
+ELSIZE:
+  ld c,4         ; an f32
+  or a
+  ret z
+  ld c,2         ; an integer
+  dec a
+  ret z
+  inc c          ; 3, a string
+  ret
+
+; The bracketed subscripts at HL into
+; new slots, each floored to a word by
+; AR_SUB. Return B their count, DE the
+; first's payload and HL after ). Main
+; registers change.
+
+SUBS:
+  ld a,(hl)
+  cp '('         ; the bracket
+  jp nz,SYNERR
+  ld b,0         ; none yet
+
+SUBLOOP:
+  inc hl         ; past ( or ,
+  push bc
+  call EXPR      ; DE = the subscript
+  call NUMTOP    ; a number
+  push hl
+  ex de,hl
+  call AR_SUB    ; a word, in place
+  pop hl
+  pop bc
+  inc b          ; one more
+  ld a,(hl)
+  cp ','         ; another?
+  jr z,SUBLOOP
+  call CLOSE     ; the ) after them
+  push hl
+  call TOPPAY    ; DE = the last
+  ex de,hl
+  ld de,-5       ; back a slot
+  ld a,b         ; the count
+
+SUBBACK:
+  dec a          ; at the first?
+  jr z,SUBDONE
+  add hl,de      ; back one
+  jr SUBBACK
+
+SUBDONE:
+  ex de,hl       ; DE = the first
   pop hl
   ret
 
