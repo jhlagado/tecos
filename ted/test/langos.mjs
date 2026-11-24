@@ -387,6 +387,37 @@ cases.push({
   },
   expect: (x) => x.first.built && x.built,
 });
+// 3e. The same keys pressed as Fn+7 and Fn+5 on the TEC-1G's matrix
+// keyboard, which TEC-OS sends as ESC [ 18 ~ and ESC [ 15 ~.
+function fnDigit(r, d, what, done) {
+  const m = r.m, key = 0x13 + d, kblast = m.sym("KBLAST");
+  m.tec1g.applyMatrixKey(0, 2, true);
+  m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
+  m.runUntil(() => m.read(kblast) === key, LIMIT, `Fn+${d}`);
+  m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
+  m.tec1g.applyMatrixKey(0, 2, false);
+  m.runUntil(() => m.waitingForInput() && done(), LIMIT, what);
+}
+cases.push({
+  id: "matrix-fn7-build",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    r.at();
+    fnDigit(r, 7, "the build's return", () => back(r) && /TED\.PRJ: HELLO\.BAS/.test(r.status()));
+    return { line: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()), names: names(r.image) };
+  },
+  expect: (x) => x.line && x.names.includes("HELLO.COM"),
+});
+cases.push({
+  id: "matrix-fn5-run",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    r.at();
+    fnDigit(r, 5, "the program and the wait", () => /Press a key/.test(r.since()));
+    return { ran: /A(?::[^>\r\n]*)?>HELLO\r\nHI FROM BAS\r\n/.test(r.since()) };
+  },
+  expect: (x) => x.ran,
+});
 cases.push({
   id: "f9-not-build",
   run(ted) {
