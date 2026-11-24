@@ -352,9 +352,17 @@ DBGGREC   EQU   DBGRECS+2
 
 DBGNGL    EQU   DBGGREC+2
 
+; The last statement's address.
+
+DBGADDR   EQU   DBGNGL+2
+
+; Its line.
+
+DBGLINE   EQU   DBGADDR+2
+
 ; The image's sum so far.
 
-DBGSUM    EQU   DBGNGL+2
+DBGSUM    EQU   DBGLINE+2
 
 ; The image's end.
 
@@ -368,9 +376,21 @@ MHEAD     EQU   DBGENDA+2
 
 MTAIL     EQU   MHEAD+2
 
+; The last byte's kind, FFh for a break.
+
+DBGKIND   EQU   MTAIL+2
+
+; The last statement's part.
+
+DBGPART   EQU   DBGKIND+1
+
+; This line has its statement.
+
+DBGDONE   EQU   DBGPART+1
+
 ; A symbol's format flags.
 
-DBGFLG    EQU   MTAIL+2
+DBGFLG    EQU   DBGDONE+1
 
 ; Files met so far.
 

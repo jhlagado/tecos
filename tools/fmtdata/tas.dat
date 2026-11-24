@@ -18,19 +18,19 @@
       "path": "tas/src/data.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "135126ca018d4c9545caa1c0c57107f6e9f6090101fbbd3835fe025614a84cc8"
+      "sha256": "3d9c1bbbf4bd48fb8b56f27cf0aab51c241c0851a142cb8153c063a626451959"
     },
     {
       "path": "tas/src/debug.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "7e8c3e462bc60f48710c9f71398c3059a6d3327e1c9efe860950da528251cdb3"
+      "sha256": "1c454c2b477442a28044dcc2130c2b0af6ebb2ea0eaef7cc0a7a02d2cbc3b12b"
     },
     {
       "path": "tas/src/dirs.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "7a39aa0af88004d30b8ee285543312338c22eaf5594d11ba63b57d31ca5d4d71"
+      "sha256": "ddf3c9366f9d05190cf8ed0c127a7e08de5fd2b539ffa4faba39b82b9cc050ac"
     },
     {
       "path": "tas/src/drv.asm",
@@ -42,13 +42,13 @@
       "path": "tas/src/encode.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "96199fe880acbf7fcc13997f4a83f784ba2c0fbfbd4cf0bd49394d4aa62b9cbf"
+      "sha256": "91f972007185e2aab971bdad5fb95202451354204f49274464615fd9688f4b4e"
     },
     {
       "path": "tas/src/equs.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "2f96d8702d69adadfbc150f4d905e920d6ccd4282b1e11cf4eb3cd5d99003551"
+      "sha256": "e32e192948c1938acec1fce8db486bfb6773ce77fa845aef39cfa2c78457216c"
     },
     {
       "path": "tas/src/err.asm",
@@ -78,7 +78,7 @@
       "path": "tas/src/lex.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "131061c3e34c417b5f2fa29f85d60377e209f737146f0e2bbab40b137c74c680"
+      "sha256": "f68ac00c359ee433eb294c5a463b9da830068753852238358372d36fbca9b089"
     },
     {
       "path": "tas/src/main.asm",
@@ -108,19 +108,19 @@
       "path": "tas/src/src.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "4e0df54ef60508d7de6545b24dc64a307f045eb06c5f54d3842fe793a151c058"
+      "sha256": "92299c6ebec324e27451cb78ca7b186078511b8dbe7df6dd2ded82471504f563"
     },
     {
       "path": "tas/src/stmt.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "6242d2bc29ff317e2bc580fe5bed2a8e068041a7628bae946684d9fde88dd5a7"
+      "sha256": "eb694c7626368739c7b19e059ac7c99a855cb7aa2bfeab9ee22737eb852629a4"
     },
     {
       "path": "tas/src/sym.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "86544f2d61dfdab3fef0e85adf624ec145257e1241748fdee981eaba147171f7"
+      "sha256": "8d795bb94c5984ff333d853483c7a583aaea624b218b3a8c8d2dc73f999acf07"
     },
     {
       "path": "tas/src/table.asm",
@@ -893,273 +893,322 @@
     },
     {
       "path": "tas/src/data.asm",
+      "line": 357,
+      "text": "DBGADDR   EQU   DBGNGL+2",
+      "sha256": "c619924bd837fc1082afffa8df630f460cf021429599017649d69e5635522e30",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "tas/src/data.asm",
       "line": 361,
+      "text": "DBGLINE   EQU   DBGADDR+2",
+      "sha256": "b5ca9dd5c56e9b222d1c9086bccc131fa6114670df2d9188f91dcf6c4e08dc14",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 365,
+      "text": "DBGSUM    EQU   DBGLINE+2",
+      "sha256": "3e1b66aa5d3fc13eb099415abd038f424e515486628dc2b71eb1ff23828fffa9",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 369,
       "text": "DBGENDA   EQU   DBGSUM+2",
       "sha256": "1e7eb90b5ceaa5699ccb96ed5abd48eab5c849faf58c5d182c2eaca2693f7445",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 365,
+      "line": 373,
       "text": "MHEAD     EQU   DBGENDA+2",
       "sha256": "01da988d3e47daa3bcda20e75309dadef9061ca9a2fc525f79927477af2e21f2",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 369,
+      "line": 377,
       "text": "MTAIL     EQU   MHEAD+2",
       "sha256": "3ea445b82d4545f774d292f2b2ef6acf08f673d793c30179ae34c0b1c3fe8613",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 377,
+      "line": 381,
+      "text": "DBGKIND   EQU   MTAIL+2",
+      "sha256": "d33fd46ba93a9d91df2c2f8f5573a32424d640abaf5e01a288c433300476e3ce",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 385,
+      "text": "DBGPART   EQU   DBGKIND+1",
+      "sha256": "41664f0f3a8ac7b54d68d6c611f5b468bea40ec527d4cf6a7fc932ea968b2a3e",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 389,
+      "text": "DBGDONE   EQU   DBGPART+1",
+      "sha256": "15a7b1497c6418dde1db3dcfde533c3fd3097809d14c46b0519fe50a26bc4e52",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 393,
+      "text": "DBGFLG    EQU   DBGDONE+1",
+      "sha256": "b2aa71f922ed71e25fd992c735ef170dc0da3ee17f4e47048c93bd2f093aac22",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 397,
       "text": "NPARTS    EQU   DBGFLG+1",
       "sha256": "d073995d55e4c7bd11772b1debf964636a16c49695ca6aaeb7f7e7b86553bf78",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 381,
+      "line": 401,
       "text": "NAMBUF    EQU   WTOP+$F8",
       "sha256": "9ab57c747610848870ddbcb0eb5451306c0c7d2c6b389ea00c734203e8a869f7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 385,
+      "line": 405,
       "text": "INCFCB    EQU   NAMBUF+8",
       "sha256": "4610e7285d79deb0127e69f2310f6bbdb6a331bb978ef652ae03184ef9cceac5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 389,
+      "line": 409,
       "text": "OUTFCB    EQU   INCFCB+12",
       "sha256": "061962fd9465723e9cdf40174bff5bc2ea8d67069ee3fdb5b956b71a9de19aa0",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 393,
+      "line": 413,
       "text": "TMPFCB    EQU   OUTFCB+12",
       "sha256": "b0011434aaf9318f3d021e15ce8c6a8b9a8a9b5b6dbafaf71bea3f9e4c62c98f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 397,
+      "line": 417,
       "text": "FRAMES    EQU   TMPFCB+36",
       "sha256": "5ae46e52e869f9989409dcd9c94571e4a2a92c9b14d16edd6a9c512b565c88d8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 401,
+      "line": 421,
       "text": "FRAMEB    EQU   MAXDEEP*FRAMESZ",
       "sha256": "a9c9c61df76e3591cad83f36aeb54fcf44b4f977e3cd4a99e7524b8e235a1aec",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 405,
+      "line": 425,
       "text": "DBGFCB    EQU   FRAMES+FRAMEB",
       "sha256": "c53a7b56a7bad5c6ef446adeb0cf692a5d3c76bb4f2c0a2f15b1073af2b66b2a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 409,
+      "line": 429,
       "text": "SBINS     EQU   DBGFCB+36",
       "sha256": "33ba2b67294ac2bc4ce0cbec468d84e2f5433f25450cd3bb22bd5d1ad0c098be",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 413,
+      "line": 433,
       "text": "HEXMODE   EQU   SBINS+2*SBINCNT",
       "sha256": "9a22228fb8973d33752a9c649ff697fd087cf5002809c05f2f7a23ffc88196c2",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 414,
+      "line": 434,
       "text": "HXREADY   EQU   HEXMODE+1",
       "sha256": "dfd88b900dd616396a0b803891b35cb019a1b76a895d7c3b20fd5bbcff395a43",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 415,
+      "line": 435,
       "text": "HXHEAD    EQU   HXREADY+1",
       "sha256": "2bd661324d04929cb9e99990c6911c14d5e78ae1cd1c0feaf9c7bd3931069a99",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 416,
+      "line": 436,
       "text": "HXTAIL    EQU   HXHEAD+2",
       "sha256": "e94757855832c396c5bf3cfd23aaf3421b0d56b21385bc307e1a8ee1bfd15cf5",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 417,
+      "line": 437,
       "text": "HXENDAD   EQU   HXTAIL+2",
       "sha256": "4448e82c851ad025ac87198d4dbd7a42dbf06e79e17349512e3a9e626f0e16a8",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 418,
+      "line": 438,
       "text": "HXADDR    EQU   HXENDAD+2",
       "sha256": "eaca7d1fd96c77e073868a47ce9a5ac3601cb461a13061b47b2aea3c7c95e7c8",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 419,
+      "line": 439,
       "text": "HXLEFT    EQU   HXADDR+2",
       "sha256": "67fa2fd9f6dbcc4ab436c3019e027774e631a22d969bb0a4f043387cc521ea2d",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 420,
+      "line": 440,
       "text": "HXPOS     EQU   HXLEFT+2",
       "sha256": "abd671233fae04f90373b4fb56fa0dca81f2c97742adc00b1bc0ad0766abc9c5",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 421,
+      "line": 441,
       "text": "HXGAPP    EQU   HXPOS+2",
       "sha256": "dfc0c7e17b96321ac4ece08e140d727a21499395c1c4089c0dc1818ab9e2b82b",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 422,
+      "line": 442,
       "text": "HXREC     EQU   HXGAPP+2",
       "sha256": "cf4201d7fc3d11fa58e4dea38e560f6c140deb1780a53e2052363c97541a2d73",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 423,
+      "line": 443,
       "text": "HXROW     EQU   HXREC+2",
       "sha256": "398744ad27c68929f33937265518a58e06cc1b5a2887e1c03b169266fa437161",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 424,
+      "line": 444,
       "text": "HXCOUNT   EQU   HXROW+2",
       "sha256": "17b1de3983aa23971a531404c3ed13fc03a67cbe900449935841c53530da7ebc",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 425,
+      "line": 445,
       "text": "HXSUM     EQU   HXCOUNT+1",
       "sha256": "f5fd29023abe29885c1f8bf854bcf5995e883ff1c348d6ae0e8ab56b0066c080",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 426,
+      "line": 446,
       "text": "HXOP      EQU   HXSUM+1",
       "sha256": "5df8f709b527112abde35ab65dbe44a2489f1cec6d3fc796ce60237c58086e74",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 427,
+      "line": 447,
       "text": "HXFCB     EQU   HXOP+2",
       "sha256": "8844681236d13bbda2bda61d1db886b39b2701c827840780320629e8c4fbc82b",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 428,
+      "line": 448,
       "text": "HXIN      EQU   HXFCB+36",
       "sha256": "8420f9bbc7fbd85be2fd37991699247dac89266d71b45076d8d6cd433eb661bc",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 429,
+      "line": 449,
       "text": "HXOUT     EQU   HXIN+128",
       "sha256": "aeba50543cbc6063f1ea5c00283190f739f9aba58434f4df562c485329dad2f6",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 430,
+      "line": 450,
       "text": "HXDATA    EQU   HXOUT+128",
       "sha256": "eebc7e8e724ca5cccddf2f0094be8dbc4f262cdd2520621cf2de3b8b165b9131",
       "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 434,
+      "line": 454,
       "text": "SPINTICK  EQU   HXDATA+16",
       "sha256": "7ef82b0c6b0d688b4bc0cbcfd73d534e9e8fb76104687290de888c8fd6a9ab9e",
       "reason": "Progress workspace/table declaration; reviewed with animation change"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 435,
+      "line": 455,
       "text": "SPINON    EQU   SPINTICK+1",
       "sha256": "30d9775f9d22ba07e1cffd9ce1be0905ef4095405c4f5813a61d1dca06649442",
       "reason": "Progress workspace/table declaration; reviewed with animation change"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 436,
+      "line": 456,
       "text": "IMAGE     EQU   SPINON+1",
       "sha256": "fb496cf74a2390e56f16bc29b8becc258fbbce4f244487ca60968939aeda6a8b",
       "reason": "Progress workspace/table declaration; reviewed with animation change"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 440,
+      "line": 460,
       "text": "IMGD100   EQU   IMAGE-$0100",
       "sha256": "1842c7988e54644f8f1868b22fe8aacf97a768643f10d1dd1b7c38667ff19e99",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 444,
+      "line": 464,
       "text": "BSSLEN    EQU   IMAGE-BSS0",
       "sha256": "aac6ae881dab0fd1551e26c2232150347a39df3fb19b8584d8954b5411793650",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 448,
+      "line": 468,
       "text": "IMGNEG    EQU   0-IMAGE",
       "sha256": "b7834c61a02f78664978826283d4940f78f4e2306626fd3a34b24fc5d190522a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/debug.asm",
-      "line": 38,
+      "line": 48,
       "text": "  DB \"$$D\"",
       "sha256": "13bea16ad394cb51e58c57ccf211994b2ffd43cde8d55577b9d27b866b43a881",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/debug.asm",
-      "line": 41,
+      "line": 51,
       "text": "  DB \"TBG\"",
       "sha256": "13b184b5cef277235a288721fef29eec15c3c0348289d81e728f0de26edf8011",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/debug.asm",
-      "line": 494,
+      "line": 863,
       "text": "  DB \"TDBG\",2,0",
       "sha256": "0a152a5b390ea8f34693ae4e5aab96600301d7a4b14ce9702635d65e2aec9c88",
       "reason": "Exact current unlabelled directive/data continuation bytes"
@@ -1642,658 +1691,658 @@
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 209,
+      "line": 208,
       "text": "NPART     EQU   3",
       "sha256": "14b1df5555eb8b799ab0c9dcc501dc29fee0ef8a4d648dfff98d167c034d9ef4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 213,
+      "line": 212,
       "text": "NNAME     EQU   4",
       "sha256": "1c4576844e5e75133a7f9b817f0ac91ca2040817ff33cf0a31a342c323f4a308",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 217,
+      "line": 216,
       "text": "NAMESZ    EQU   15",
       "sha256": "4e52fa0b1915ae73785e63002c5bbb9998fe94c7a024e65b4e7ac0933a2a39b7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 223,
+      "line": 222,
       "text": "FFCB      EQU   0",
       "sha256": "62d5a9e0993c61d3a4730dbc5bfbf08c2e90061999a40ba5b05b8c3efc9a763b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 227,
+      "line": 226,
       "text": "FRECS     EQU   36",
       "sha256": "4adeef935a82fae39b1f456bd17670adc3ba6a9e026680db430c0c7051287734",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 231,
+      "line": 230,
       "text": "FOFF      EQU   38",
       "sha256": "8c343c707a30a45251852c32e3a754d807ee1871b95013bf762bc30eeb5b69da",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 235,
+      "line": 234,
       "text": "FNAMEP    EQU   39",
       "sha256": "60ee69bddee8621cd31a0c659cc8ce90a3808cf02f60f875a0205e182721cfa5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 239,
+      "line": 238,
       "text": "FLINE     EQU   41",
       "sha256": "b262818789ccd290603e30546c8f1594c101299f914c7bb4b603ae3dd5516bea",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 243,
+      "line": 242,
       "text": "FIFB      EQU   43",
       "sha256": "377bc888d30cdf3d92cf8ad294bd8c619402268acb48e3ddb69b0449d7c4ffe4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 247,
+      "line": 246,
       "text": "FRAMESZ   EQU   44",
       "sha256": "e632655f369851b94a58724360cbfd9cf33ae7337893fa8aee8b07982d6360d5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 251,
+      "line": 250,
       "text": "MAXDEEP   EQU   9",
       "sha256": "5524af475d80a6456aaf105f4cdb9f5dc888505fcd4121d43697485b9b91fbd1",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 257,
+      "line": 256,
       "text": "OKND      EQU   0",
       "sha256": "db7d7d685bc373e18a1081c976bf5c0351eaf7df538b93ff476b08593fb3db03",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 261,
+      "line": 260,
       "text": "OCODE     EQU   1",
       "sha256": "400435cc1047ca7c780fd65703827a7ac257f8e6e329b79375bd5c87e7175370",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 265,
+      "line": 264,
       "text": "OIXP      EQU   2",
       "sha256": "bb10e6834355c021ac16d7c9854121a561e2c420374bea85c7ae4c3d8b3ca84c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 269,
+      "line": 268,
       "text": "OBARE     EQU   3",
       "sha256": "7494e40e5b08a483871a71ba050501ed167015f99d5d13934ad29c44001d3d85",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 273,
+      "line": 272,
       "text": "OVAL      EQU   4",
       "sha256": "229e229ed776fb642660f336c308940cccce23c2396171f097700daed9b96a72",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 277,
+      "line": 276,
       "text": "OEXT      EQU   6",
       "sha256": "7f9549a37a7ca9a2de6f8c59f0d09c902fbcc7294f8174655f262dc461d0c35b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 281,
+      "line": 280,
       "text": "OVK       EQU   7",
       "sha256": "ed7e31e63361c6829b5506997ed1caa2312fa953cb531be57f2b111c35155189",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 285,
+      "line": 284,
       "text": "OSYM      EQU   8",
       "sha256": "34747aa68f39b6dceb56afc80770ccdb98e1d42453f14967344ce2ca7d6877df",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 289,
+      "line": 288,
       "text": "OCOL      EQU   10",
       "sha256": "faf015e6830b676f2e504a106d5cd36080e5493ea9b30bde9ec673a0b60c4407",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 293,
+      "line": 292,
       "text": "OPSIZE    EQU   11",
       "sha256": "e6cd6a931bedfc2e89f05e2dda4fe0ef707e867f65a252b5013a1eab40f78b23",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 297,
+      "line": 296,
       "text": "K_NONE    EQU   0",
       "sha256": "ddc5e397325fbf91ae46a9a4577b519ca5d5e8426aa02924dc7af9ba4f17238b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 301,
+      "line": 300,
       "text": "K_R8      EQU   1",
       "sha256": "f2edb6a84f253247a4d0b66498455ef3f8e916c4313b9b2ce10e09f8bd553865",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 305,
+      "line": 304,
       "text": "K_RR      EQU   2",
       "sha256": "71ce5f1fcab53dc0caeabd75b6ead97c9c76d4691540e27dbc397affdd64b9eb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 309,
+      "line": 308,
       "text": "K_AF      EQU   3",
       "sha256": "6a1ca1d53bfee12921eb2361b4457b99ea168fdcf7e98d9bfa0df082522fd0d4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 313,
+      "line": 312,
       "text": "K_AFP     EQU   4",
       "sha256": "638d6a2eac6a592f6f402726bdc3d91d44b74cc446cd4398c41fd2df99f7c59b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 317,
+      "line": 316,
       "text": "K_CC      EQU   5",
       "sha256": "0ba205461a0ebe9fe5ba47371a8e5e2f552df5633f971178a78dfb5c8b2d6df6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 321,
+      "line": 320,
       "text": "K_I       EQU   6",
       "sha256": "718265aa7672bcc9136700ee3f30770bacf5f1c2d3532643c109f8bdf5351a12",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 325,
+      "line": 324,
       "text": "K_R       EQU   7",
       "sha256": "29dd6f40b022426799db471caf25657986b1f0af19305b3b9c24e124b594a943",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 329,
+      "line": 328,
       "text": "K_MBC     EQU   8",
       "sha256": "923ce9853a27262fd96868b8e08a255ffecda2c69de5099e829e720a0b82a628",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 333,
+      "line": 332,
       "text": "K_MDE     EQU   9",
       "sha256": "06f385dacc7a2f5d9d3d77c512fe6d7fef978ffb3fa0160a1bc3e1c2def244d4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 337,
+      "line": 336,
       "text": "K_MSP     EQU   10",
       "sha256": "b2b3f24dce7aadc6563a8d6da16fd11da61ec518cb6a89d62f288434ada02352",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 341,
+      "line": 340,
       "text": "K_MC      EQU   11",
       "sha256": "49484eb13c03d24efd5fb6cc6f89df830bd791d35ed0c136010d0dcd7518ed4a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 345,
+      "line": 344,
       "text": "K_MEM     EQU   12",
       "sha256": "fe843874211534a97fae6da0dd8668273a58b1adc1f4e7849933b20711d6b34f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 349,
+      "line": 348,
       "text": "K_NUM     EQU   13",
       "sha256": "5a752ce26a08fafc52e415dfc910bd7b25648c73b0f605df874f38f9a1ba2f2f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 353,
+      "line": 352,
       "text": "K_BAD     EQU   14",
       "sha256": "6100e53f48b251df937888ce183b0766d58f58351d4744437360516fe24fcaf8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 364,
+      "line": 363,
       "text": "VK_ABS    EQU   0",
       "sha256": "b5546846a2a537283d98e843470e5e7b4f6bdf2268930ce9076e597beb9e08a3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 368,
+      "line": 367,
       "text": "VK_REL    EQU   1",
       "sha256": "eb5931fde75f93b0c1c6f41b2fab5e7536890d8cebda31bb36fd0eff96663397",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 372,
+      "line": 371,
       "text": "VK_HIGH   EQU   2",
       "sha256": "d559a2d7c79c7c0e32a2f558c04f48880d59483ead5218d0139072d54d6c21d4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 376,
+      "line": 375,
       "text": "VK_ERR    EQU   3",
       "sha256": "f4b7e19657646bec25270cafafdad019c02290fa261e5a963a8f2f5a3016aabe",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 380,
+      "line": 379,
       "text": "VK_FWD    EQU   $80",
       "sha256": "fc4c6444a9333f86bc64269fdff269316245994b5ec277a67e8867eda2a328b3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 384,
+      "line": 383,
       "text": "VK_LOW    EQU   $40",
       "sha256": "387f6b92549f13cfee8b0f2be92f3ca30b938cc947661a6db282d393ee5fa877",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 388,
+      "line": 387,
       "text": "VK_HI     EQU   $20",
       "sha256": "d07d0912e4b613883d902d60a7d8a5e58e5746f9a3158932bdd77601700b523c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 395,
+      "line": 394,
       "text": "FK_BYTE   EQU   1",
       "sha256": "977392a12e136bbfe56736e94d933ad41d05d6e82cc9ca1e5b4e751f0a804634",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 399,
+      "line": 398,
       "text": "FK_WORD   EQU   2",
       "sha256": "81c12f987c1824fa7c405ccd54f7a61e67831b7b54a30bb17ecbe0bf4edac723",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 403,
+      "line": 402,
       "text": "FK_REL    EQU   3",
       "sha256": "e556d623503a785988be2c44a2d709f82f863be8fed9b863e14c93f9ee7ec6d3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 407,
+      "line": 406,
       "text": "FK_DISP   EQU   4",
       "sha256": "86da472cd35d8983ffae2992c809c8218a08168cd0ffe00fe349eae65aa89e1a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 411,
+      "line": 410,
       "text": "FK_TRNC   EQU   5",
       "sha256": "ba2f45e0c2cd44231f61251069e2f0aacbea6d9e3b7c458b6f719481594d1d51",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 415,
+      "line": 414,
       "text": "FK_LOW    EQU   6",
       "sha256": "963a20922e1dbff6526e95fae54d3d15ff1d55db6a6e346941e5308cba756da8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 419,
+      "line": 418,
       "text": "FK_HIGH   EQU   7",
       "sha256": "c80c1c1dc83ca3db97f8e4c888e64f4faa7132708c1474dd854ae4693be8f6df",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 428,
+      "line": 427,
       "text": "W_C       EQU   K_R8*16+1",
       "sha256": "965355919f0689ef959757667c0b89f5b8d41b4b5665e5832b1ac72925c3ac88",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 432,
+      "line": 431,
       "text": "W_BC      EQU   K_RR*16+0",
       "sha256": "c91d0e571eb6136273e8785e61397151a1b59751fa8995b185fba55081e73d45",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 436,
+      "line": 435,
       "text": "W_DE      EQU   K_RR*16+1",
       "sha256": "0a620d7a41450c35beaccb44695d8586c82190a4cebd5a6f9edaa9c227ffe814",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 440,
+      "line": 439,
       "text": "W_HL      EQU   K_RR*16+2",
       "sha256": "ff460c18afc9e56681d1748f34865573461dbcddea33142d5c57c3da9f65df5b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 444,
+      "line": 443,
       "text": "W_SP      EQU   K_RR*16+3",
       "sha256": "8859c8e7d5a4de2944408ef0f1e66e5422c89c2d579d052273402198b0103253",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 448,
+      "line": 447,
       "text": "W_IX      EQU   K_RR*16+10",
       "sha256": "f74fc27abf6d0d6e1fefc5f6e2f42fc8ca1c09f7937a1fdf4de4c9a6799ab898",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 452,
+      "line": 451,
       "text": "W_IY      EQU   K_RR*16+14",
       "sha256": "3c27699bb801edb740f1d975e69fb235d51385e88d3a3a19a6514456f52df423",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 461,
+      "line": 460,
       "text": "C_NONE    EQU   0",
       "sha256": "f615b4caad08d04d71b9fa1fb191e16b485827ece74fbc75f29c468a79bf32c7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 465,
+      "line": 464,
       "text": "C_R8      EQU   1",
       "sha256": "3f203d07d00aa3ff90028a375d76e8cca3dd812a837e691461e7eeafa54defb2",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 469,
+      "line": 468,
       "text": "C_A       EQU   2",
       "sha256": "e7ed51dd83c08662a38d435b02d539a02341fece323d67e96e34e8a21f6577d6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 473,
+      "line": 472,
       "text": "C_HLX     EQU   3",
       "sha256": "c7378ffff56518ccb6e7306f377a92badaee39817c85eb121551702b86976f69",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 477,
+      "line": 476,
       "text": "C_RR      EQU   4",
       "sha256": "e79348370bf01f7119bdce3b00c15337a291d80c61010da6a66090f449f170b5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 481,
+      "line": 480,
       "text": "C_SP      EQU   5",
       "sha256": "149f35fef4ea0793259d6efdf19f5fd5a792aa6aaf15dbe0ab95ea0c34f3662f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 485,
+      "line": 484,
       "text": "C_DE      EQU   6",
       "sha256": "665a9d83e87f9d8cc97536928046636b673ea4b68a2282de852d73d645042f16",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 489,
+      "line": 488,
       "text": "C_MBC     EQU   7",
       "sha256": "1aabad2e722ba6507bb7734af3b511f2e0e45a295ece48a3f0335b69a36211c5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 493,
+      "line": 492,
       "text": "C_MDE     EQU   8",
       "sha256": "fce291f790ccff41ceaaef9a9e0a2e98c7dedfc853c07c4752eca77a193a80dd",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 497,
+      "line": 496,
       "text": "C_MSP     EQU   9",
       "sha256": "8d1a70e5b2769d6bc5a6367e999b5e0ab1d6f248aa7301162fe1cf2f29e6e1ea",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 501,
+      "line": 500,
       "text": "C_MC      EQU   10",
       "sha256": "3ab32fed12238d8f7e6407a3a01281e227278478558406a592aa4fcf0ed54d9f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 505,
+      "line": 504,
       "text": "C_AF      EQU   11",
       "sha256": "4c96fe1eee9a9de16080051a666fd31bc1e5fa7edf3d4c1ec97c3d434548350c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 509,
+      "line": 508,
       "text": "C_AFP     EQU   12",
       "sha256": "db1708cc5552f322e0e188295d79acd84d281e955eacff9512b7b6782047a05e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 513,
+      "line": 512,
       "text": "C_I       EQU   13",
       "sha256": "3abbfa05b1d23c1164e88fc3a646dee954bc6070426c73d487a34d42f8454a11",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 517,
+      "line": 516,
       "text": "C_R       EQU   14",
       "sha256": "5602fcd48a53b9ceb4b7037c542d52e89c0e0530b2915ad85d35fc81fd9599ef",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 521,
+      "line": 520,
       "text": "C_HL      EQU   15",
       "sha256": "6fb652c0a80ae59e7d3d5d2844d72a472d89235ff4df273cac90e9e2f9ce0d5a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 525,
+      "line": 524,
       "text": "C_RRP     EQU   16",
       "sha256": "c8239cca378bf128f884870ffdf4813e5842e164f4aee89e819f031a74578894",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 529,
+      "line": 528,
       "text": "C_CC      EQU   17",
       "sha256": "072eb4bcab0c442bde49aff9cecaf3b2b630fea3b96b3a20814afd477df075ef",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 533,
+      "line": 532,
       "text": "C_CC4     EQU   18",
       "sha256": "bcd9d650a6ed6dd6c87026269f974eb8515568df12be35763070473d9a68d033",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 537,
+      "line": 536,
       "text": "C_MHLX    EQU   19",
       "sha256": "4ca6e44dc6870246e44d9b1fe38e9f95de388b2ed487a6859d7ecec5ed544dd9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 541,
+      "line": 540,
       "text": "C_R8C     EQU   20",
       "sha256": "dabb6dbaeda32af1840253e5c33a317e4b3843902e13d41458c120471066c22e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 545,
+      "line": 544,
       "text": "C_N       EQU   21",
       "sha256": "69bb016235417ae00d67cdd7a4d38d5e72837265d8835303dc0630df359e8edb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 549,
+      "line": 548,
       "text": "C_NN      EQU   22",
       "sha256": "d99541e24a515a5b45e958d98c2dd879325612821c16685184b34f548245efd4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 553,
+      "line": 552,
       "text": "C_MNN     EQU   23",
       "sha256": "db352cd5cb57e880dc396e777c535b77dd3a017330022a446bf870439b5c0250",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 557,
+      "line": 556,
       "text": "C_PN      EQU   24",
       "sha256": "3c21c37a1e73c4629768676b091589f3d45b53cc4506a6072e6f7cb0af4b0a50",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 561,
+      "line": 560,
       "text": "C_E       EQU   25",
       "sha256": "e58063a006bee779a304e3c42060c4a16f006f8dd35460f0f6e3618a10515198",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 565,
+      "line": 564,
       "text": "C_BIT     EQU   26",
       "sha256": "2b272412b4accaa80bdec5b0c2e0c791d16509bf783a547883c19d096b820baa",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 569,
+      "line": 568,
       "text": "C_RST     EQU   27",
       "sha256": "b55d8178823dc0b1d685340df1f5c6e65250eb0f197089d221ed9631004079bd",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 573,
+      "line": 572,
       "text": "C_IM0     EQU   28",
       "sha256": "e5f027d4f9fc34e24f075da30082e0f8efbc43a015d63e274cfa5753c0f2abb7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 577,
+      "line": 576,
       "text": "C_IM1     EQU   29",
       "sha256": "cb20f8fe7d45dda78b8f7a7ed12779ff493e2ce8601407ff096024c371e5e336",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 581,
+      "line": 580,
       "text": "C_IM2     EQU   30",
       "sha256": "123c327ddf578f3637bab15c25a34d5e230ff010eabd86241ef7d11ef0b08ede",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 586,
+      "line": 585,
       "text": "DBGBUF    EQU   $0080",
       "sha256": "4336fd1faa8fae6a73414f754a313a55ae4cd6337c7f58ca5a6c0493ffd287f9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 590,
+      "line": 589,
       "text": "SBINCNT   EQU   16",
       "sha256": "4152ea576cc6b24ff58b9d2aca8060a1b8af13ce5b16c8d4e95ebd82787a5d53",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 594,
+      "line": 593,
       "text": "DHLEN     EQU   25",
       "sha256": "71a7c5187b74e99b68bc8e65633b447ffac33d25d9c5ecde53e9c920326b0bb4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 598,
+      "line": 597,
       "text": "DEPLEN    EQU   9",
       "sha256": "433c1a3b8ccb83f291b18b478365fcc455e44438a9eff93c1e0189b82b8559c6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 602,
+      "line": 601,
       "text": "HASHMSK   EQU   127",
       "sha256": "17b5fb5b4fcf1f9d1696ad77d3e9a4bdbc9f40855c46a7448c6388b97ca80e7d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 606,
+      "line": 605,
       "text": "WORDCNT   EQU   23",
       "sha256": "28d26e9b946e0205ab12206faed5b21c18a200f834ed0db806843426d8e5cc72",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -3084,14 +3133,14 @@
     },
     {
       "path": "tas/src/src.asm",
-      "line": 630,
+      "line": 632,
       "text": "SPINMARK: DB    124,47,45,92",
       "sha256": "c26db46369d297aed6d6fcd5b0578bc289d2d414ce8cdeb4d66c1de5fd1bfd10",
       "reason": "Progress workspace/table declaration; reviewed with animation change"
     },
     {
       "path": "tas/src/stmt.asm",
-      "line": 592,
+      "line": 595,
       "text": "TXTEQU:   DB    \"EQU\",0",
       "sha256": "d25c3e8810c064d8a3de3ec05193d455e7419166bf6e17767555095a6448805e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -5671,20 +5720,6 @@
       "text": "  DB ']'+$80",
       "sha256": "4e66d92a46ea2cc63826f30bbebb848261d0499238cc0d86dd6f6ef0ad9ab96d",
       "reason": "Exact current unlabelled directive/data continuation bytes"
-    },
-    {
-      "path": "tas/src/data.asm",
-      "line": 357,
-      "text": "DBGSUM    EQU   DBGNGL+2",
-      "sha256": "9518c1244f865640c6c8c13d8a6859decf76e6fb63855944347dcd6eb04e2133",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "tas/src/data.asm",
-      "line": 373,
-      "text": "DBGFLG    EQU   MTAIL+2",
-      "sha256": "8de8618fb9fe8a07180c0190bd1b30deef9d3fddff5e11224605e96ce87cbccb",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     }
   ],
   "exceptions": [
