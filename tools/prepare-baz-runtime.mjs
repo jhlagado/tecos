@@ -81,6 +81,7 @@ const entries={RT_RSW:rstswap,
  F32LOAD:a.loader,F32UNA:a.unary,F32BIN:a.binary,F32FLO:a.floor,
  F32CMP:a.cmp+lg('cmp').exports.F32CMP,F32I16:a.i16+lg('i16').exports.F32I16,I16F32:a.i16+lg('i16').exports.I16F32,
  F32LOG:a.log+lg('log').exports.F32LOG,F32DEC:a.dec+lg('dec').exports.F32DEC,DWORK:a.dwork,
+ F32IDM:a.i16+lg('i16').exports.F32IDM,QHOOK:a.quantity,DHOOK:a.division,OHOOK:a.overflow,
  BZRTEND:top};
 for(const [k,v]of Object.entries(entries))assert.ok(Number.isInteger(v)&&v>=0&&v<0x10000,k);
 

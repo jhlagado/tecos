@@ -22,6 +22,7 @@ BZLADDR   EQU   $0D
 
 RUNPROG:
   call RT_RSW    ; claim RST 1 to 5
+  call VARINIT   ; the cells, zeroed
   ld hl,PROGBASE
 
 ; Start the line whose header is at HL.
@@ -54,7 +55,17 @@ RUNSTMT:
   jr z,NEXTLINE
   cp ':'         ; an empty statement
   jr z,RUNNEXT
+  cp BZVAR       ; LET, implied
+  jp z,XLETV
+  cp BZVAR+1
+  jp z,XLETV
   inc hl         ; past its token
+  cp $88         ; LET
+  jp z,XLETV
+  cp $8B         ; IF
+  jp z,XIF
+  cp $CC         ; ELSE ends a THEN
+  jp z,NEXTLINE
   cp $99         ; PRINT
   jp z,XPRINT
   cp $89         ; GOTO
@@ -85,7 +96,8 @@ NEXTLINE:
   jr RUNLINE     ; and run it
 
 ; At the end of a statement, HL at what
-; follows it: go on, or fail SYNTAX if
+; follows it: go on, end THEN's branch
+; at an ELSE, or fail SYNTAX if
 ; anything else is there.
 
 STMTEND:
@@ -94,6 +106,8 @@ STMTEND:
   jr z,NEXTLINE
   cp ':'         ; or a colon
   jr z,RUNNEXT
+  cp $CC         ; ELSE: THEN's end
+  jr z,NEXTLINE
   jp SYNERR      ; anything else
 
 ; GO, then TO: as GOTO.
@@ -209,11 +223,28 @@ XPRINT:
   cp ','         ; the next zone
   jr z,XPCOMMA
   cp BZSTR       ; a string
-  jp nz,NOTIMPL  ; expressions later
+  jr nz,XPNUM    ; else a number
   inc hl         ; past the marker
   ld b,(hl)      ; its length
   inc hl
   call RT_PRINT  ; its bytes
+  jr XPRINT      ; the next item
+
+; A number, as BAZA's code prints it:
+; the formatter's text, then a space
+; written after it.
+
+XPNUM:
+  call EXPR      ; DE = its slot
+  push hl
+  ex de,hl       ; HL = the slot
+  call F32FMT    ; HL text, B length
+  call RT_PRINT  ; HL after the text
+  ld (hl),32     ; a space after it
+  ld b,1
+  call RT_PRINT
+  pop hl
+  call DROPSLOT  ; the slot freed
   jr XPRINT      ; the next item
 
 XPNL:
@@ -258,6 +289,192 @@ XPSPACE:
   djnz XPSPACE   ; all of them
   jr XPAFTER     ; what follows
 
+; LET, or a name that starts a
+; statement: the name, =, and an
+; expression stored in its cell, an
+; integer through F32I16, which floors
+; it and raises ILLEGAL QUANTITY out of
+; range, as BAZA's code does.
+
+XLETV:
+  ld a,(hl)      ; the name's kind
+  cp BZVAR       ; an f32
+  jr z,XLKIND
+  cp BZVAR+1     ; or an integer
+  jp nz,NOTIMPL  ; strings later
+
+XLKIND:
+  ld b,a         ; the kind
+  inc hl
+  ld c,(hl)      ; its slot
+  inc hl
+  ld a,(hl)
+  cp $B2         ; =
+  jp nz,SYNERR
+  inc hl         ; past =
+  push bc        ; kind and slot
+  call EXPR      ; DE = the value
+  pop bc
+  push hl        ; the source
+  ld a,c
+  call VARCELL   ; HL = the cell
+  ex de,hl       ; DE cell, HL value
+  ld a,b
+  cp BZVAR       ; an f32?
+  jr nz,XLINT
+  ld bc,4
+  ldir           ; the value stored
+  jr XLDONE
+
+XLINT:
+  call F32I16    ; floored, stored
+
+XLDONE:
+  pop hl         ; the source
+  call DROPSLOT
+  jp STMTEND     ; and on
+
+; IF: a false condition, a value of
+; zero, skips to its ELSE, or to the
+; next line. A true one runs THEN's
+; line or statement, or GOTO's line.
+
+XIF:
+  call EXPR      ; DE = the value
+  push hl
+  ex de,hl
+  inc hl
+  inc hl
+  ld a,(hl)      ; its exponent's low
+  rla            ; bit, into carry
+  inc hl
+  ld a,(hl)      ; and the rest
+  rla            ; the exponent in A
+  pop hl
+  push af
+  call DROPSLOT
+  pop af
+  or a           ; zero: false
+  jr z,XIFFALSE
+  ld a,(hl)
+  cp $89         ; GOTO
+  jr z,XIFGOTO
+  cp $A7         ; THEN
+  jp nz,SYNERR
+  inc hl         ; past THEN
+  ld a,(hl)
+  cp BZINT       ; a line number?
+  jp nz,RUNSTMT  ; else a statement
+  jp XGOTO
+
+XIFGOTO:
+  inc hl         ; past GOTO
+  jp XGOTO
+
+; False: the ELSE at this depth, nested
+; IFs counted, then its line or its
+; statement; else the next line.
+
+XIFFALSE:
+  ld b,0         ; IFs inside
+
+XIFSCAN:
+  ld a,(hl)
+  or a           ; the line's end
+  jp z,NEXTLINE
+  cp $8B         ; an IF inside
+  jr z,XIFIN
+  cp $CC         ; an ELSE
+  jr z,XIFELSE
+
+XIFSKIP:
+  call TOKSKIP   ; past this token
+  jr XIFSCAN
+
+XIFIN:
+  inc b          ; one deeper
+  jr XIFSKIP
+
+XIFELSE:
+  ld a,b
+  or a           ; this IF's ELSE?
+  jr z,XIFHIT
+  dec b          ; an inner one's
+  jr XIFSKIP
+
+XIFHIT:
+  inc hl         ; past ELSE
+  ld a,(hl)
+  cp BZINT       ; a line number?
+  jp nz,RUNSTMT  ; else a statement
+  jp XGOTO
+
+; Step HL past the token there, with its
+; operands. Only AF and HL change.
+
+TOKSKIP:
+  ld a,(hl)
+  inc hl         ; past the token
+  cp BZVAR       ; a name: its slot
+  ret c
+  cp BZINT       ; 01h to 07h
+  jr c,TSONE
+  jr z,TSTWO     ; a whole number
+  cp BZLADDR     ; a line's address
+  jr z,TSTWO
+  cp BZSTR       ; 0Ah to 0Ch: a
+  ret c          ; length and bytes
+  cp BZNUM+1
+  ret nc         ; any other byte
+  push de
+  ld e,(hl)      ; the length
+  ld d,0
+  inc hl
+  add hl,de      ; past the bytes
+  pop de
+  ret
+
+TSTWO:
+  inc hl         ; two bytes
+
+TSONE:
+  inc hl         ; one byte
+  ret
+
+; Set up the variable cells after the
+; program, four bytes a slot, zeroed,
+; below the stack. Main registers
+; change.
+
+VARINIT:
+  ld hl,(PEND)
+  inc hl         ; past the end word
+  inc hl
+  ld (VARBASE),hl
+  ld bc,1020     ; 255 cells
+  push hl
+  add hl,bc
+  ex de,hl       ; DE = their end
+  ld hl,(6)      ; the ceiling
+  ld bc,-768     ; less the stack
+  add hl,bc
+  or a           ; clear borrow
+  sbc hl,de      ; room for them?
+  jp c,OUTMEM
+  pop hl
+  ld bc,1020
+
+VIZERO:
+  ld (hl),0      ; zero
+  inc hl
+  dec bc
+  ld a,b
+  or c           ; all done?
+  jr nz,VIZERO
+  ld hl,VSTK
+  ld (VSP),hl    ; no values yet
+  ret
+
 ; Run-time errors, raised as BAZA's
 ; code raises them: HL the line, DE the
 ; message and B its length, then the
@@ -272,6 +489,11 @@ UNDEFERR:
 SYNERR:
   ld de,MSGSYNT
   ld b,MSGSYNLN
+  jr RTERROR     ; raise it
+
+OUTMEM:
+  ld de,MSGOUTM
+  ld b,MSGOUTLN
   jr RTERROR     ; raise it
 
 NOTIMPL:
@@ -290,5 +512,8 @@ MSGSYNLN  EQU   $-MSGSYNT
 MSGNOTI:  DB    "?NOT IMPLEMENTED"
           DB    " ERROR IN "
 MSGNOTLN  EQU   $-MSGNOTI
+MSGOUTM:  DB    "?OUT OF MEMORY ERROR"
+          DB    " IN "
+MSGOUTLN  EQU   $-MSGOUTM
 SPACE:    DB    " "
 CURLINE:  DW    0
