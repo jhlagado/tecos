@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assemble } from '../tas.mjs';
+import { symbolContent } from '../dbg-sym.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const strip = text => text.replace(/[|/\\-]\x08/g, '').replace(/ \x08/g, '');
@@ -22,7 +23,9 @@ async function compare(source, out, initialFiles = {}, options = {}) {
     const now = await assemble({ dir, root: 'T.ASM', out, initialFiles, ...options });
     assert.equal(now.code, old.code);
     assert.equal(strip(now.console), old.console);
-    assert.deepEqual(now.files, old.files, 'all artifacts and diagnostic records are byte identical');
+    // The baseline's .TBG still carries the statement stream; its symbols must match.
+    const sym = files => new Map([...files].map(([n, b]) => [n, /\.TBG$/.test(n) && b.length >= 128 && Buffer.from(b.subarray(-128, -124)).toString() === 'TDBG' ? symbolContent(b) : b]));
+    assert.deepEqual(sym(now.files), sym(old.files), 'all artifacts, symbols and diagnostic records are identical');
     const marks = [...now.console.matchAll(/([|/\\-])\x08/g)].map(m => m[1]);
     assert.ok(marks.length > 32, 'counter wraps and continues');
     assert.deepEqual(marks, marks.map((_, i) => '|/-\\'[i % 4]));

@@ -9,8 +9,8 @@
   "artifacts": {
     "TAS.COM": {
       "built": "tools/build-tas.sh",
-      "bytes": 11131,
-      "sha256": "343526f04800206d53df6aedc5706e7efb85e64cc313832eeb0946810299dc46"
+      "bytes": 10725,
+      "sha256": "ed6c00ca8f18ce112bee6657cb505c0a3bcdf711e995a03e8f9fcc81ff5049a7"
     },
     "TED.COM": {
       "built": "tools/build-ted.sh",
