@@ -89,6 +89,10 @@ It requires exactly one captured carrier owner with the same complete entry
 bytes/map as the currently audited file, at the header's pinned slot. Moving the
 current carrier to another slot or altering only the recorded slot refuses.
 
+Byte 7 later gained flags 1 (prepared) and 2 (complete), written only by
+[the forward mover](ppmove.md). `RPHEAD` admits them only when `RPFMASK`
+allows; the entries here set it to flag 0 alone, so they still refuse them.
+
 CRC32 is an accidental-corruption fingerprint, not a security signature. The
 caller explicitly pins the transaction nonce/sequence and current context.
 Private suffixes and cached RAM flags do not establish authority. Legacy DCB1/
@@ -167,8 +171,10 @@ replacement comparisons remain mandatory before adoption. No hardware latency,
 arbitrary torn-sector/controller/power-loss, independent-review or promotion
 criterion is complete from these bounded native/emulator cases.
 
-The standalone image is **8,665 bytes**, SHA-256
-`605a0e29baa9c8291127bed9b2f3ce3738a7b974ab9c04b8f21add85aaa7066d`. Its **10,841-byte** total reserved
+The standalone image was **8,665 bytes** at RPI1's landing (SHA-256
+`605a0e29baa9c8291127bed9b2f3ce3738a7b974ab9c04b8f21add85aaa7066d`). The flag
+mask added later makes it 8,683 bytes; the 107 cases pass unchanged against
+that image, whose hash is in the report. Its **10,841-byte** total reserved
 footprint is recorded in the JSON. Its external arenas remain 640 scratch, 1,024 CRC-table and 512
 stack bytes. The added 128-byte header, 50 caller expectation bytes and 32-byte
 owner copy are inside the image. Body reads reuse the frozen identity buffer,

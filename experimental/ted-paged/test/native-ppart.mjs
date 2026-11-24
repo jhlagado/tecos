@@ -14,7 +14,7 @@ const tecos = resolve(process.env.TECOS ?? join(root, '../tec-os'));
 const {boot, standardCard, volume} = await import(pathToFileURL(join(tecos, 'test/lib/fixtures.mjs')));
 const sha = b => createHash('sha256').update(b).digest('hex');
 const rows = [];
-const files = ['bdprobe.asm', 'dirpage.asm', 'crc32.asm', 'dstream.asm', 'dguard.asm', 'dalloc.asm', 'dcreate.asm', 'crprobe.asm', 'cseal.asm', 'csprobe.asm', 'idcore.asm', 'ribind.asm', 'rbprobe.asm', 'rrecord.asm', 'ppart.asm', 'ppprobe.asm'];
+const files = ['bdprobe.asm', 'dirpage.asm', 'crc32.asm', 'dstream.asm', 'dguard.asm', 'dalloc.asm', 'dcreate.asm', 'crprobe.asm', 'cseal.asm', 'csprobe.asm', 'idcore.asm', 'ribind.asm', 'rbprobe.asm', 'rrecord.asm', 'ppart.asm', 'ppmove.asm', 'ppprobe.asm'];
 const sources = Object.fromEntries(files.map(f => [f, sha(readFileSync(join(root, 'experimental/ted-paged/src', f)))]));
 const runnerSha256 = sha(readFileSync(fileURLToPath(import.meta.url)));
 const runtimePaths = ['test/lib/fixtures.mjs', 'host/machine.mjs', 'tools/lib/cpmfs.mjs', 'node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js'];

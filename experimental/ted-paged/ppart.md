@@ -96,6 +96,12 @@ the caller's default drive is restored. On any error both are cleared. `PPCNT`
 holds the four counts as diagnostic scratch. `DPERR` keeps the 1 range,
 2 I/O/context, 3 foreign/integrity and 4 busy classes.
 
+## Flags
+
+`PPCHECK` accepts an RPI1 record with header flag 0, 1 or 2 and reports it in
+`PPFLAG`. The prepared and complete flags are written only by
+[the forward mover](ppmove.md); the RPI1 entries still accept flag 0 alone.
+
 ## What a result means
 
 A result says that, under the exclusive-caller contract, the current namespace
@@ -159,10 +165,10 @@ RPI1 metadata load. On pristine cards the inspector is 46.6%/36.6% cheaper than
 complete named identity passes. It is still a correctness reference, not a
 practical Save path. Actual SD read command counts are not collected.
 
-The standalone image is **10,519 bytes**, SHA-256
-`0d33b7afd72b73116b4eaa358795556f357f084f2ebf4e27dd750fca7825f911`. With
-the external 640 scratch, 1,024 CRC-table and 512 stack bytes it reserves
-**12,695 bytes**. The inspector adds 1,854 image bytes over RPI1, including
+The inspector's first image was **10,519 bytes**. It now links with the
+[forward mover](ppmove.md) in one 10,972-byte image (SHA-256 in the report),
+and the 114 cases pass unchanged against it. With the external 640 scratch,
+1,024 CRC-table and 512 stack bytes the first image reserved **12,695 bytes**. The inspector adds 1,854 image bytes over RPI1, including
 two 128-byte entry tables, a 128-byte captured-record copy and a 128-byte BIOS
 buffer. Static checks cover seventeen sources without exceptions. These are
 bounded emulator observations on the pinned ROM. They do not qualify arbitrary

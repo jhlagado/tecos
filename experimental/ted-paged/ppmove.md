@@ -1,0 +1,126 @@
+# Prepared forward replacement
+
+`PPPREP` and `PPMOVE` complete the name changes of a growing or shrinking Save,
+over one [RPI1 recorded request](rrecord.md) and the
+[partial-partition inspector](ppart.md). After `PPMOVE` succeeds, `SOURCE` holds
+the new version, `PRIOR` holds the old one, and `EXPORT` is gone. Both versions
+are verified byte for byte at their captured locations.
+
+A reset at any point is recoverable: a fresh `PPMOVE` finds the recognised
+partition and finishes. Nothing is deleted. `PRIOR` stays as the retained old
+version. Editor integration, cleanup of `PRIOR`, and engine rebinding remain
+open. Existing TED and public bundles are unchanged.
+
+## The record's flag
+
+Header byte 7 of the RPI1 record now carries a lifecycle:
+
+| Flag | Meaning | Written by |
+| ---: | --- | --- |
+| 0 | Recorded request. No authority to change names | `RPWRITE` |
+| 1 | Prepared: the moves are authorised | `PPPREP` |
+| 2 | Complete: both moves done and verified | `PPMOVE` |
+
+The RPI1 entries (`RPWRITE`, `RPLOAD`, `RPFRESH`) still accept flag 0 only, so
+they refuse a prepared or complete record. `RPHEAD` checks the flag against
+`RPFMASK`, which the RPI1 entries set to flag 0 alone. The partition entries
+widen it to all three for their own run and restore it afterwards. `PPCHECK`
+reports the flag in `PPFLAG`.
+
+## Why one header copy is enough
+
+The handover asked for redundant prepared and terminal proof. This design avoids
+needing a second copy by ordering the writes so that losing the header is always
+safe:
+
+- The flag 0→1 write happens before any name changes. If it tears, the record
+  is unreadable and `PPMOVE` refuses, but the namespace is pristine: `SOURCE` is
+  the old version and `EXPORT` the new, both intact. Save has simply not
+  happened.
+- No header write happens while names are moving. The header stays flag 1, and
+  every reset during the moves resumes forward.
+- The flag 1→2 write happens after the moves are complete and verified. If it
+  tears, the namespace is already complete: `SOURCE` is new and `PRIOR` old.
+
+So a lost header never leaves names in a state that needs the record to
+interpret them. That holds under the stated model: a header write lands whole or
+leaves an invalid CRC. It does not cover controller faults that corrupt other
+sectors.
+
+## Ordering
+
+`PPPREP` runs the full inspection. It needs flag 0 and the pristine partition
+(state 1). It then writes the header with flag 1, closes and flushes, and
+reloads the record to confirm flag 1.
+
+`PPMOVE` runs the full inspection, then:
+
+1. Flag 0 refuses: no authority. Flag 2 needs state 5 and changes nothing.
+2. With flag 1, in state 1 or 2, it renames `SOURCE` to `PRIOR` (BDOS 23). In
+   state 3 or 4 it renames `EXPORT` to `SOURCE`. TEC-OS renames each matching
+   entry in turn, so the same call also finishes a partial move. A BDOS 48 flush
+   follows each rename.
+3. It re-inspects after each rename, and the state must advance. A rename's
+   return code is not trusted either way. If the state did not advance, a
+   returned error gives `DPERR` 2 and silence gives 3. If it did advance despite
+   a returned error, the move counts, because the inspection proved it.
+4. Intermediate inspections skip the content reread. A rename changes only name
+   bytes, and the partition pass proves every other byte of every slot
+   unchanged.
+5. At state 5, if any rename happened, a full inspection rereads both versions.
+   Then it writes flag 2 and reloads the record to confirm it.
+
+`PPWSTATE` is 0 when nothing was written, 1 when effects may exist, and 2 after
+the final write was verified. `PPRENS` counts renames.
+
+## Retained checks and cost
+
+[Native report](evidence/ppmove.json) records **56 passing native cases** with
+exact source, runner, image, ROM and runtime identities:
+
+- Prepare and move on both EXM layouts, with host checks that `SOURCE` and
+  `PRIOR` hold exactly the new and old bytes, `EXPORT` is gone, and the other
+  user's `SOURCE` is untouched. A successful prepare or move changes only the
+  directory and the carrier's header record. A repeated `PPMOVE` issues no
+  rename and no write.
+- Refusals: flag 0, prepare twice, prepare from a split partition, two
+  `SOURCE` families, and busy owners. Every one makes no write.
+- **A stop after every completed sector write** of a prepare (2 on each drive)
+  and of a full move (10 on A, 7 on B), each followed by a cold `PPMOVE` on a
+  fresh machine. Every move cut finishes correctly. The prepare cuts showed
+  flag 1, since the header lands in the first write.
+- Invalid header records (simulated tears) before the moves and after them:
+  `PPCHECK` and `PPMOVE` refuse, and the namespace is pristine or complete,
+  with both versions intact.
+- Resume from split partitions under a prepared record (extent zero, later
+  extents, new partly moved, all moved but unmarked).
+- Rename and flush errors returned before and after their effects, then a
+  fresh `PPMOVE`.
+- A B 128/256-KiB pair.
+
+| Layout | Old/new logical bytes | `PPPREP` s | `PPMOVE` s | Sector writes (move) | Repeat `PPMOVE` s |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A | 65,537 / 32,769 | 25.34 | 55.47 | 10 | 21.94 |
+| B | 65,537 / 32,769 | 36.67 | 87.12 | 7 | 30.39 |
+| B | 131,073 / 262,145 | 87.52 | 186.98 | — | — |
+
+These are guest-cycle seconds at 4 MHz on freshly booted machines. They include
+two full inspections in a move with renames: at the start and before the flag 2
+write. That is the correctness reference, not a practical Save path. Each full
+inspection rereads both versions completely.
+
+The standalone image is **10,972 bytes** (SHA-256 in the report). Static checks
+cover eighteen sources without exceptions.
+
+```sh
+TECOS=../tec-os TECOS_TAS_HOST=<pinned host> node experimental/ted-paged/test/native-ppmove.mjs
+node tools/fmtcheck.mjs experimental/ted-paged/pp-style.dat
+```
+
+## Next
+
+Wire the Save path to these entries: export, record, prepare, move. Bind the
+live engine's original backing to the first original, distinct from `PRIOR`
+and the new `SOURCE`, and prove retained roots across two resizing Saves. Then
+qualify cleanup of `PRIOR`. Latency must come down before any of this is
+practical: the full inspections dominate.

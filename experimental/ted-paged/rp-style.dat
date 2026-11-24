@@ -83,7 +83,7 @@
       "path": "src/rrecord.asm",
       "namespace": "rrecord",
       "kind": "source",
-      "sha256": "4221ddcc78dab710ecdb352b0ce13ea0233d17f34cbeaa75f6d94bc97baaf129"
+      "sha256": "df0a2fd7587c08fa4227a25cc18098888e73c29c69339a2811b3665c4269fc56"
     },
     {
       "path": "src/rpprobe.asm",
@@ -1033,119 +1033,119 @@
     },
     {
       "path": "src/rrecord.asm",
-      "line": 700,
+      "line": 716,
       "text": "RPMAGIC:  DB    \"RPI1\",1",
       "sha256": "9329535599bcbbf9a701d32872f0b90bfb3aa92bc9352f742024d1006d1457ff",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 701,
+      "line": 717,
       "text": "RPCAT:    DB    \"CATALOG DAT\"",
       "sha256": "00c71b9b3f3eca7b3e6b6c1db688bf683353a9525309518af4efa744a1c3a7d2",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 702,
+      "line": 718,
       "text": "RPOP:     DB    0",
       "sha256": "900c88361537e0b0d7ce879f9a5993f5b476acc15413e91ecee23e951015bfdb",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 703,
+      "line": 719,
       "text": "RPACT:    DB    0",
       "sha256": "5649b7e94e860fcf902dacea8991da130921d6340d29be12943afec7046417c4",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 704,
+      "line": 720,
       "text": "RPOK:     DB    0",
       "sha256": "12969ff8f82546c7cb20b396d796513938f13706bbf294d19e70dcdd04cbf32a",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 705,
+      "line": 721,
       "text": "RPFOK:    DB    0",
       "sha256": "4cf2f1e9687195cbe87ae26327ae032d6499c785a55f80d835e06caf5f59acc2",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 706,
+      "line": 722,
       "text": "RPSTATE:  DB    0",
       "sha256": "c2a335fa7cf99bf354c4cabccc30a5cceffa484843d479f65b1be49194a6668d",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 707,
+      "line": 724,
       "text": "RPFIND:   DB    0",
       "sha256": "5ec0d3767c0d942f8deabdc3fc8c63b6c741125b5ea8c68ff70743566684fbac",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 708,
+      "line": 725,
       "text": "RPSEEN:   DB    0",
       "sha256": "bf781d7ff1060075603c57b27b637be52a7e31efbe5090b36bdb006f3da51a09",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 709,
+      "line": 726,
       "text": "RPROWS:   DB    0",
       "sha256": "979a6f88c563787288ffe7ea607646142e12f89d899167fc6919f659143dce23",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 710,
+      "line": 727,
       "text": "RPSLOT:   DW    0",
       "sha256": "4b14ac0e64714550b2dd97ab9c14102c6d9189fabc057d0d1cbb4fd23a42fbf3",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 711,
+      "line": 728,
       "text": "RPIDPTR:  DW    0",
       "sha256": "e942698aed38c6ee05a4f1e4fdd8055f165ec7645981bffc5abac94d63ed0301",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 712,
+      "line": 729,
       "text": "RPLIMIT:  DS    4",
       "sha256": "e746609e624bb7b604da2a7bf96cb12303669d0a97e52d0bc0a8c0dc52cb0c31",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 713,
+      "line": 730,
       "text": "RPINOLD:  DS    25",
       "sha256": "993a4c4523ebae03a7bb3961b0aadc359f92171bb63de6647783dc26d8903e26",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 714,
+      "line": 731,
       "text": "RPINNEW:  DS    25",
       "sha256": "d93779abf0cd74cdce03d4a67d96b62671d5db3b52268ca87591e4931c34dc93",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 715,
+      "line": 732,
       "text": "RPHOLD:   DS    128",
       "sha256": "fce90244b7a31724b691dd3a91c7610a077d22896eb2916585b8caefad396e9f",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 716,
+      "line": 733,
       "text": "RPROW:    DS    32",
       "sha256": "8e5c8f19bc16b23ab1d0ca76bddde5d79888689ac1c52d035b5f2b51c26d528b",
       "reason": "Native recorded request fixed layout and private state"
@@ -1155,6 +1155,13 @@
       "line": 7,
       "text": "  DS (STACK-512-$)>>15",
       "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Native recorded request fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 723,
+      "text": "RPFMASK:  DB    1",
+      "sha256": "045f8207eec06235056fbc8297f6ad1feabd98f1290e2733e45e55af093ee190",
       "reason": "Native recorded request fixed layout and private state"
     }
   ],

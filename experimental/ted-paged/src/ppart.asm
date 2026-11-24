@@ -1,15 +1,29 @@
-; Read-only partial-partition inspector.
-; One RPI1 record supplies captured
-; slots, maps and both identities.
-; Versions are rebuilt from captured
-; block maps by BIOS record reads, never
-; by name lookup or directory search.
-; No state grants replay authority.
+; Partial-partition inspector. One RPI1
+; record supplies captured slots, maps
+; and both identities. Versions are
+; rebuilt from captured block maps by
+; BIOS record reads, never by name
+; lookup or directory search. PPCHECK
+; only reads; PPPREP and PPMOVE are in
+; ppmove.asm.
 
 PPCHECK:
   xor a
+  jr PPSTART
+
+PPPREP:
+  ld a,1
+  jr PPSTART
+
+PPMOVE:
+  ld a,2
+
+PPSTART:
+  ld b,a
+  xor a
   ld (PPOK),a
   ld (PPSTATE),a
+  ld (PPFLAG),a
   ld (RPOK),a
   ld (RPFOK),a
   ld a,(PPACT)
@@ -33,11 +47,16 @@ PPCHECK:
   ld a,(DGACT)
   or a
   jp nz,DPLOCK
+  ld a,b
+  ld (PPOPX),a
   xor a
   ld (RPOP),a
   ld (RPSTATE),a
   ld (RPFIND),a
   ld (DPERR),a
+  ld (PPQUICK),a
+  ld (PPWSTATE),a
+  ld (PPRENS),a
   ld a,1
   ld (PPACT),a
   ld (RPACT),a
@@ -46,7 +65,7 @@ PPCHECK:
   ld a,(DPPEND)
   or a
   jr nz,PPFIN
-  call PPRUN
+  call PPMAIN
 
 PPFIN:
   call DPREST
@@ -60,8 +79,14 @@ PPFIN:
 .bad:
   xor a
   ld (PPSTATE),a
+  ld (PPFLAG),a
 
 .done:
+
+; RPI1's strict default again.
+
+  ld a,1
+  ld (RPFMASK),a
   xor a
   ld (PPACT),a
   ld (RPACT),a
@@ -108,6 +133,15 @@ PPRUN:
   ret nz
   call PPCLASS
   ld a,(DPERR)
+  or a
+  ret nz
+  ld a,(RPHOLD+7)
+  ld (PPFLAG),a
+
+; A rename changes only names, which the
+; pass has checked.
+
+  ld a,(PPQUICK)
   or a
   ret nz
   xor a
@@ -728,6 +762,13 @@ PPTEXT:
   ret
 
 PPACT:    DB    0
+PPOPX:    DB    0
+PPFLAG:   DB    0
+PPQUICK:  DB    0
+PPWSTATE: DB    0
+PPRENS:   DB    0
+PPLAST:   DB    0
+PPRRES:   DB    0
 PPOK:     DB    0
 PPSTATE:  DB    0
 PPFAMI:   DB    0

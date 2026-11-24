@@ -1,5 +1,7 @@
-; Single immutable recorded request.
-; Flag zero grants no replay authority.
+; Single recorded request. Flag zero
+; grants no replay authority. RPFMASK
+; admits only flag zero unless the
+; partition entries widen it.
 ; Expected old/new identities required
 ; before the sole private-header write.
 
@@ -39,6 +41,8 @@ RPSTART:
   jp nz,DPLOCK
   ld a,b
   ld (RPOP),a
+  ld a,1         ; Flag zero alone.
+  ld (RPFMASK),a
   xor a
   ld (RPSTATE),a
   ld (RPFIND),a
@@ -358,9 +362,21 @@ RPHEAD:
   ld hl,RPHOLD+6
   cp (hl)
   jp nz,DSFOREIG
+
+; Flag 0 recorded, 1 prepared, 2
+; complete. Bit n of RPFMASK admits n.
+
   ld a,(RPHOLD+7)
-  or a
-  jp nz,DSFOREIG
+  cp 3
+  jp nc,DSFOREIG
+  ld b,a
+  inc b
+  ld a,(RPFMASK)
+
+.flag:
+  rrca
+  djnz .flag
+  jp nc,DSFOREIG
   ld hl,RPHOLD+8
   ld de,DSNONCE
   ld b,8
@@ -704,6 +720,7 @@ RPACT:    DB    0
 RPOK:     DB    0
 RPFOK:    DB    0
 RPSTATE:  DB    0
+RPFMASK:  DB    1
 RPFIND:   DB    0
 RPSEEN:   DB    0
 RPROWS:   DB    0

@@ -83,7 +83,7 @@
       "path": "src/rrecord.asm",
       "namespace": "ppart",
       "kind": "source",
-      "sha256": "4221ddcc78dab710ecdb352b0ce13ea0233d17f34cbeaa75f6d94bc97baaf129"
+      "sha256": "df0a2fd7587c08fa4227a25cc18098888e73c29c69339a2811b3665c4269fc56"
     },
     {
       "path": "src/rpprobe.asm",
@@ -95,13 +95,19 @@
       "path": "src/ppart.asm",
       "namespace": "ppart",
       "kind": "source",
-      "sha256": "0205d18ea34cc3112c47052362e07e035bae02c9e90a50fe595ab73ce6c1d819"
+      "sha256": "edbaaf3411cb4675c3cf7bdfc927063f25ac56123d281038e9067b2faced26d7"
+    },
+    {
+      "path": "src/ppmove.asm",
+      "namespace": "ppart",
+      "kind": "source",
+      "sha256": "e2b4c3463f8e354bab6cd044fd0944b3835c5cc605dedaf2d54916e8c6f4edba"
     },
     {
       "path": "src/ppprobe.asm",
       "namespace": "ppart",
       "kind": "source",
-      "sha256": "77c86e571a5030dd5537d9cf22fc73dc6fbbe23a80358f6aafa62c24273578d7"
+      "sha256": "de088c4e81bba9d5dc7103457cc1d7b95b73807bbcfdd59c26025c1ec4054122"
     }
   ],
   "protectedRows": [
@@ -1045,119 +1051,119 @@
     },
     {
       "path": "src/rrecord.asm",
-      "line": 700,
+      "line": 716,
       "text": "RPMAGIC:  DB    \"RPI1\",1",
       "sha256": "9329535599bcbbf9a701d32872f0b90bfb3aa92bc9352f742024d1006d1457ff",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 701,
+      "line": 717,
       "text": "RPCAT:    DB    \"CATALOG DAT\"",
       "sha256": "00c71b9b3f3eca7b3e6b6c1db688bf683353a9525309518af4efa744a1c3a7d2",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 702,
+      "line": 718,
       "text": "RPOP:     DB    0",
       "sha256": "900c88361537e0b0d7ce879f9a5993f5b476acc15413e91ecee23e951015bfdb",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 703,
+      "line": 719,
       "text": "RPACT:    DB    0",
       "sha256": "5649b7e94e860fcf902dacea8991da130921d6340d29be12943afec7046417c4",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 704,
+      "line": 720,
       "text": "RPOK:     DB    0",
       "sha256": "12969ff8f82546c7cb20b396d796513938f13706bbf294d19e70dcdd04cbf32a",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 705,
+      "line": 721,
       "text": "RPFOK:    DB    0",
       "sha256": "4cf2f1e9687195cbe87ae26327ae032d6499c785a55f80d835e06caf5f59acc2",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 706,
+      "line": 722,
       "text": "RPSTATE:  DB    0",
       "sha256": "c2a335fa7cf99bf354c4cabccc30a5cceffa484843d479f65b1be49194a6668d",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 707,
+      "line": 724,
       "text": "RPFIND:   DB    0",
       "sha256": "5ec0d3767c0d942f8deabdc3fc8c63b6c741125b5ea8c68ff70743566684fbac",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 708,
+      "line": 725,
       "text": "RPSEEN:   DB    0",
       "sha256": "bf781d7ff1060075603c57b27b637be52a7e31efbe5090b36bdb006f3da51a09",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 709,
+      "line": 726,
       "text": "RPROWS:   DB    0",
       "sha256": "979a6f88c563787288ffe7ea607646142e12f89d899167fc6919f659143dce23",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 710,
+      "line": 727,
       "text": "RPSLOT:   DW    0",
       "sha256": "4b14ac0e64714550b2dd97ab9c14102c6d9189fabc057d0d1cbb4fd23a42fbf3",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 711,
+      "line": 728,
       "text": "RPIDPTR:  DW    0",
       "sha256": "e942698aed38c6ee05a4f1e4fdd8055f165ec7645981bffc5abac94d63ed0301",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 712,
+      "line": 729,
       "text": "RPLIMIT:  DS    4",
       "sha256": "e746609e624bb7b604da2a7bf96cb12303669d0a97e52d0bc0a8c0dc52cb0c31",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 713,
+      "line": 730,
       "text": "RPINOLD:  DS    25",
       "sha256": "993a4c4523ebae03a7bb3961b0aadc359f92171bb63de6647783dc26d8903e26",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 714,
+      "line": 731,
       "text": "RPINNEW:  DS    25",
       "sha256": "d93779abf0cd74cdce03d4a67d96b62671d5db3b52268ca87591e4931c34dc93",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 715,
+      "line": 732,
       "text": "RPHOLD:   DS    128",
       "sha256": "fce90244b7a31724b691dd3a91c7610a077d22896eb2916585b8caefad396e9f",
       "reason": "Native recorded request fixed layout and private state"
     },
     {
       "path": "src/rrecord.asm",
-      "line": 716,
+      "line": 733,
       "text": "RPROW:    DS    32",
       "sha256": "8e5c8f19bc16b23ab1d0ca76bddde5d79888689ac1c52d035b5f2b51c26d528b",
       "reason": "Native recorded request fixed layout and private state"
@@ -1171,191 +1177,261 @@
     },
     {
       "path": "src/ppart.asm",
-      "line": 730,
+      "line": 764,
       "text": "PPACT:    DB    0",
       "sha256": "4900f969854acc3f5276b6c68e1f196c9140db29f2e20bc02cc4ea23111f84db",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 731,
+      "line": 772,
       "text": "PPOK:     DB    0",
       "sha256": "00b43b3e98d506125aac20b74cb870d50f922549280acf5a7548a4ff4660959e",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 732,
+      "line": 773,
       "text": "PPSTATE:  DB    0",
       "sha256": "82d0e04ef6de561a95625c5415bd6271bde34ee878ff88c8c62ede5e92be7219",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 733,
+      "line": 774,
       "text": "PPFAMI:   DB    0",
       "sha256": "8f8d3ca047d4a351c93dc8d9d90b58b6a3b436a0c3dc82ef520297260094120c",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 734,
+      "line": 775,
       "text": "PPROWS:   DB    0",
       "sha256": "c1848c8a15351b249cfbc44ed35a84f3a2a24227b7982c7e6cf7fa7e914b0c67",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 735,
+      "line": 776,
       "text": "PPROWI:   DB    0",
       "sha256": "8479f36269b4f650af433d9c3d428023dbb76164bf62e45ac6c7103bdd5b720e",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 736,
+      "line": 777,
       "text": "PPEXM:    DB    0",
       "sha256": "5c40bc5a4e7d047707691402485b59a1ced79e65705f193bd51c7260d6dae5e9",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 737,
+      "line": 778,
       "text": "PPBLM:    DB    0",
       "sha256": "ef86163291c5341a01ac8a13a315b9d734c7daaf39a2e18e8a50a9aa18eee0ee",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 738,
+      "line": 779,
       "text": "PPN:      DB    0",
       "sha256": "62fd9eed0e128c30e8658209b3a60d44f4b62dd26924185df2b00535e9219f2c",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 739,
+      "line": 780,
       "text": "PPP:      DB    0",
       "sha256": "aa5103c3029ddd2ccf0f97cf1576a88c1ed05ef3e05c54a3b6c3255d305db114",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 740,
+      "line": 781,
       "text": "PPSUB:    DB    0",
       "sha256": "d6c0eb38ce72e5c6bb0c0d207ac7aa4d4d10058866e10e881a06bf2c8ffa7548",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 741,
+      "line": 782,
       "text": "PPCNT:    DS    4",
       "sha256": "2cc4748fa7ae231c6306078aad542873d882ed745b29f6c534d302b77831d033",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 742,
+      "line": 783,
       "text": "PPSLOT:   DW    0",
       "sha256": "03fb526fece179635ac7f03eda4c7471fb7ae24521eb71b808f01aaa6d18d9b5",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 743,
+      "line": 784,
       "text": "PPCPTR:   DW    0",
       "sha256": "36bd5c3cee6acbcceb2f663dd609bd42a5c7ef7dcd1d275b18c64ebe7bed17c4",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 744,
+      "line": 785,
       "text": "PPRPTR:   DW    0",
       "sha256": "a853c09ae38c51d73deb613b812c00e730873f6f51f26c763de265b3c7981356",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 745,
+      "line": 786,
       "text": "PPDEST:   DW    0",
       "sha256": "452df11634effee0f4da162208348b92a381be742c1a8494bd4457f2fa387f53",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 746,
+      "line": 787,
       "text": "PPTAB:    DW    0",
       "sha256": "b541200f218d3c6f741ec34bc6989e3df4aa1d456cf1342df8615d70f84e4270",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 747,
+      "line": 788,
       "text": "PPER:     DW    0",
       "sha256": "3d51d79e08fe99b09a53d1a35ead571fb570e85a7f103a5f5476b4154d64e306",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 748,
+      "line": 789,
       "text": "PPQ:      DW    0",
       "sha256": "6a721d2b731ed625a33dcb9d9a5dcaf607608226a6cad8f2ac2c382f5a7c374f",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 749,
+      "line": 790,
       "text": "PPRECS:   DS    4",
       "sha256": "c809059f599e02ca6b7752147ac18fed30bbb6a1bdbc1665cde457cb1552a418",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 750,
+      "line": 791,
       "text": "PPLOG:    DS    4",
       "sha256": "8a552322a023c55ded9d67eb8e04b8ec25566b1db58a057624c42d4c3bf1718d",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 751,
+      "line": 792,
       "text": "PPROW:    DS    32",
       "sha256": "2ef28060724fefbc53278c4ac104b76ec17b341b8bf16f700a861062d59d79d1",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 752,
+      "line": 793,
       "text": "PPOLDT:   DS    128",
       "sha256": "ab975ae3facf8ea7f91674cf2c3bccb1e64e4cb07980c3188d5741909d4a9a64",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 753,
+      "line": 794,
       "text": "PPNEWT:   DS    128",
       "sha256": "81e23ef42dcaa672ada2418c3c254ab96aa9be99d9213cb63aa49a9a8627b2bc",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 754,
+      "line": 795,
       "text": "PPCAP:    DS    128",
       "sha256": "54bca1b1778283ef4315f362d2ea766466635ecc0adbe32fead980a8276b904d",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppart.asm",
-      "line": 755,
+      "line": 796,
       "text": "PPBUF:    DS    128",
       "sha256": "5cf5702afd966343be250406fd00ab37a9637fb23e0f76a7e387755637c2921d",
       "reason": "Native partial-partition inspector fixed layout and private state"
     },
     {
       "path": "src/ppprobe.asm",
-      "line": 8,
+      "line": 10,
       "text": "  DS (STACK-512-$)>>15",
       "sha256": "198aa1bad759e70dd4ccfe098278d8f4afe43cf8bfe0aa02c8285e8e444e85f5",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppmove.asm",
+      "line": 199,
+      "text": "PPNEWF:   DB    0",
+      "sha256": "4eb28c06af37b7dec3bccb428c59bdae21851f0f0291c74e9dbef7c96e12d3d3",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppmove.asm",
+      "line": 200,
+      "text": "PPFCB:    DS    36",
+      "sha256": "7462f083d48d80b4a1091f0ace846454381d6488c6b2406a1d7b88a55989cae2",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 765,
+      "text": "PPOPX:    DB    0",
+      "sha256": "0ec4220e7efa12788d835ad5cd9e22e618cfea3f512edf9d9d0f12dcb5802df6",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 766,
+      "text": "PPFLAG:   DB    0",
+      "sha256": "9751a322ce7f26807a62945fcda95c99fd5372c9a43377125d1fbab1f240e6cc",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 767,
+      "text": "PPQUICK:  DB    0",
+      "sha256": "c3d60b90c8a2396c2fe7e676a916a31881c4a30905b10794ca4bbad323b37898",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 768,
+      "text": "PPWSTATE: DB    0",
+      "sha256": "9ad6ad557a3ccb7dc6d355c7e32b3949ba50eaaaccedcdab28ffba63a3014ed1",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 769,
+      "text": "PPRENS:   DB    0",
+      "sha256": "9a11d5d7faf066bf7204fc4ff3f2637a860503455c058dba4310f5184e192236",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 770,
+      "text": "PPLAST:   DB    0",
+      "sha256": "76c29fdfa158eb908b47c31b81e0a8170ba5584e86799e4a4a4dbd21217b9460",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/ppart.asm",
+      "line": 771,
+      "text": "PPRRES:   DB    0",
+      "sha256": "7ae6044ebfbfccc5d738248cb77e1459cf9e55e1aa781000a43bd8407ce6fbea",
+      "reason": "Native partial-partition inspector fixed layout and private state"
+    },
+    {
+      "path": "src/rrecord.asm",
+      "line": 723,
+      "text": "RPFMASK:  DB    1",
+      "sha256": "045f8207eec06235056fbc8297f6ad1feabd98f1290e2733e45e55af093ee190",
       "reason": "Native partial-partition inspector fixed layout and private state"
     }
   ],

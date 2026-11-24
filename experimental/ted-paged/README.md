@@ -342,3 +342,10 @@ zero card writes, including native renames stopped mid-way and refusal of two
 SOURCE families, aliases, damaged rows and changed content. It classifies the
 ordered partition but grants no replay authority; redundant prepared/terminal
 proof, native moves and source publication remain open.
+
+[Prepared forward replacement](ppmove.md) now adds the moves. `PPPREP` flags a
+pristine request prepared; `PPMOVE` renames old SOURCE to PRIOR and new EXPORT to
+SOURCE, re-inspecting after each, and marks the record complete after full
+verification. All 56 native cases pass, including a cold resume after every
+completed sector write of a move. Editor integration and PRIOR cleanup remain
+open.
