@@ -700,7 +700,7 @@
     "RNDUSE"
   ],
   "src/baz/baz.asm": [
-    "START",
+    "BZMAIN",
     "LINES",
     "LOADED",
     "REFILL",
@@ -762,13 +762,6 @@
     "FINDLINE",
     "XPRINT",
     "XPSEMI",
-    "PRBYTES",
-    "PRNEW",
-    "OUTBYTE",
-    "UNDEFERR",
-    "RTERROR",
-    "EXITOK",
-    "EXITCODE",
-    "PRNUM"
+    "UNDEFERR"
   ]
 }

@@ -13,12 +13,18 @@
 ; window, from the top down.
 
   ORG $0100
+  jp BZMAIN      ; past the runtime
+
+; The compiled runtime, bound for BAZ,
+; from 0103h: see BAZRT.INC.
+
+%include "BAZRT.INC"
 
 ; Set the stack and the tables, then
 ; open the file the command line names:
 ; NAME.BAS when no type is given.
 
-START:
+BZMAIN:
   ld hl,(6)      ; the ceiling
   ld sp,hl       ; the stack
   call BZTINIT   ; the tables

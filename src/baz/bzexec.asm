@@ -4,43 +4,52 @@
 ; a zero byte, which never appears
 ; where a token is expected.
 
-; Output follows the compiled runtime's
-; console: bytes go through BDOS 6, or
-; function 2 for FFh, COLUMN counts the
-; bytes since the last CR or LF, and the
-; line wraps after the 80th. Errors
-; print "?NAME ERROR IN n" and end with
-; status 1, as a compiled program does.
+; Output, errors and the exit are the
+; compiled runtime's own, from BAZRT:
+; the console's RT_PRINT, RT_EOL and
+; column, the transfer module's error
+; raise and RT_EXIT. So a program prints
+; and fails under BAZ as it does when
+; BAZA compiles it.
 
 BZLADDR   EQU   $0D
 
-; Run the program from its first line.
-; Never returns.
+; Run the program from its first line,
+; with RST 1 to 5 claimed as a compiled
+; program's START claims them, so the
+; runtime's exits give them back. Never
+; returns.
 
 RUNPROG:
+  call RT_RSW    ; claim RST 1 to 5
   ld hl,PROGBASE
 
 ; Start the line whose header is at HL.
-; A zero length ends the program.
+; A zero length ends the program. The
+; context gets the line's number, for
+; errors and ERL.
 
 RUNLINE:
   ld e,(hl)      ; its length
   inc hl
-  ld d,(hl)      ; DE = its length
+  ld d,(hl)
   ld a,d
   or e           ; the program's end?
-  jp z,EXITOK    ; none: the end
+  jp z,RT_EXIT   ; status 0
   dec hl
   ld (CURLINE),hl
   inc hl
   inc hl         ; past the length
-  inc hl         ; past the number
+  ld e,(hl)
   inc hl
+  ld d,(hl)      ; the line's number
+  ld (RT_CTX),de
+  inc hl         ; the first token
 
 ; Run the statement at HL.
 
 RUNSTMT:
-  ld a,(hl)      ; the first token
+  ld a,(hl)      ; its first token
   or a           ; the line's end
   jr z,NEXTLINE
   cp ':'         ; an empty statement
@@ -53,9 +62,9 @@ RUNSTMT:
   cp $CB         ; GO
   jp z,XGO
   cp $80         ; END
-  jp z,EXITOK
+  jp z,RT_EXIT
   cp $90         ; STOP ends as END
-  jp z,EXITOK
+  jp z,RT_EXIT
   jp NOTIMPL     ; not yet run by BAZ
 
 ; Past a colon to the next statement.
@@ -70,21 +79,21 @@ NEXTLINE:
   ld hl,(CURLINE)
   ld e,(hl)      ; its length
   inc hl
-  ld d,(hl)      ; its length
+  ld d,(hl)
   dec hl
   add hl,de      ; the next header
   jr RUNLINE     ; and run it
 
-; At the end of a statement, HL at its
-; last byte: go on, or fail SYNTAX if
-; anything else follows.
+; At the end of a statement, HL at what
+; follows it: go on, or fail SYNTAX if
+; anything else is there.
 
 STMTEND:
   ld a,(hl)      ; what follows
-  or a           ; the line's end
-  jr z,NEXTLINE  ; the line ends
-  cp ':'         ; the next statement
-  jr z,RUNNEXT   ; or a colon
+  or a           ; the line ends
+  jr z,NEXTLINE
+  cp ':'         ; or a colon
+  jr z,RUNNEXT
   jp SYNERR      ; anything else
 
 ; GO, then TO: as GOTO.
@@ -92,7 +101,7 @@ STMTEND:
 XGO:
   ld a,(hl)      ; after GO
   cp $A4         ; TO
-  jp nz,SYNERR
+  jp nz,SYNERR   ; nothing else
   inc hl         ; past TO
 
 ; GOTO and its line. The first time, the
@@ -114,14 +123,14 @@ XGOTO:
 LINEREF:
   ld a,(hl)      ; the reference
   cp BZLADDR     ; found already?
-  jr z,LRADDR    ; an address
+  jr z,LRADDR
   cp BZINT       ; a line number?
-  jp nz,SYNERR
+  jp nz,SYNERR   ; nor a number
   push hl        ; the reference
   inc hl
-  ld e,(hl)
+  ld e,(hl)      ; DE = the number
   inc hl
-  ld d,(hl)      ; DE = the number
+  ld d,(hl)
   call FINDLINE  ; HL = its header
   jp c,UNDEFERR  ; not found
   ex de,hl       ; DE = the header
@@ -153,18 +162,18 @@ FINDLINE:
 FLLOOP:
   ld c,(hl)      ; its length
   inc hl
-  ld b,(hl)      ; BC = its length
+  ld b,(hl)
   ld a,b
   or c           ; the program's end?
   jr z,FLNONE
   inc hl
   ld a,(hl)      ; its number, low
   inc hl
-  cp e           ; the low byte?
-  jr nz,FLNEXT   ; no
+  cp e           ; the same?
+  jr nz,FLNEXT
   ld a,(hl)      ; and high
-  cp d           ; the high byte?
-  jr nz,FLNEXT   ; no
+  cp d           ; the same?
+  jr nz,FLNEXT
   dec hl         ; back to the header
   dec hl
   dec hl
@@ -193,23 +202,23 @@ XPRINT:
   jr z,XPNL
   cp ':'         ; the statement end
   jr z,XPNL
-  cp $CC         ; ELSE
-  jr z,XPNL      ; or ELSE
+  cp $CC         ; or ELSE
+  jr z,XPNL
   cp ';'         ; joins items
-  jr z,XPSEMI    ; a semicolon
+  jr z,XPSEMI
   cp ','         ; the next zone
-  jr z,XPCOMMA   ; a comma
+  jr z,XPCOMMA
   cp BZSTR       ; a string
   jp nz,NOTIMPL  ; expressions later
   inc hl         ; past the marker
   ld b,(hl)      ; its length
-  inc hl         ; past the length
-  call PRBYTES   ; its bytes
+  inc hl
+  call RT_PRINT  ; its bytes
   jr XPRINT      ; the next item
 
 XPNL:
-  push hl        ; the BDOS loses it
-  call PRNEW     ; CR LF
+  push hl        ; RT_EOL loses it
+  call RT_EOL    ; CR LF
   pop hl
   jp STMTEND     ; and on
 
@@ -221,16 +230,16 @@ XPSEMI:
 XPAFTER:
   ld a,(hl)      ; what follows
   or a           ; the line's end
-  jp z,NEXTLINE  ; the line ends
+  jp z,NEXTLINE
   cp ':'         ; the statement's
-  jp z,RUNNEXT   ; the statement ends
-  cp $CC         ; ELSE
-  jp z,STMTEND   ; ELSE ends it
+  jp z,RUNNEXT
+  cp $CC         ; ELSE ends it
+  jp z,STMTEND
   jr XPRINT      ; another item
 
 XPCOMMA:
   inc hl         ; past the ,
-  ld a,(COLUMN)  ; the column
+  ld a,(RT_COL)  ; the column
 
 XPZONE:
   sub 16         ; within the zone
@@ -240,195 +249,46 @@ XPZONE:
 
 XPSPACE:
   push bc
-  push hl        ; the BDOS loses it
-  ld a,' '
-  call OUTBYTE   ; a space
+  push hl
+  ld hl,SPACE    ; one space
+  ld b,1
+  call RT_PRINT
   pop hl
   pop bc
   djnz XPSPACE   ; all of them
   jr XPAFTER     ; what follows
 
-; Print the B bytes at HL, B may be
-; zero. Return HL past them. Main
-; registers change, but HL.
-
-PRBYTES:
-  ld a,b         ; the count
-  or a           ; none?
-  ret z          ; none
-
-PRLOOP:
-  push bc        ; the count
-  push hl        ; the cursor
-  ld a,(hl)      ; the byte
-  call OUTBYTE   ; one byte
-  pop hl
-  inc hl         ; the next
-  pop bc
-  djnz PRLOOP
-  ret
-
-; Print CR LF. Main registers change,
-; HL among them, as for OUTBYTE.
-
-PRNEW:
-  ld a,13        ; CR
-  call OUTBYTE
-  ld a,10        ; LF
-  jr OUTBYTE     ; and LF
-
-; Send byte A to the console. COLUMN
-; counts the bytes since the last CR or
-; LF, and after the 80th the line wraps
-; with CR LF. Function 6 sends TAB as
-; one byte, but takes FFh as a request
-; for a key, so FFh goes through
-; function 2. Main registers change.
-
-OUTBYTE:
-  ld (SAVCHAR),a
-  ld e,a         ; the byte to send
-  ld c,6         ; direct output
-  cp $FF         ; FFh?
-  jr nz,OUTCALL  ; no: function 6
-  ld c,2         ; console output
-
-OUTCALL:
-  call 5         ; BDOS
-  ld a,(SAVCHAR)
-  cp 13          ; CR?
-  jr z,COLZERO   ; a new line
-  cp 10          ; LF?
-  jr z,COLZERO
-  ld a,(COLUMN)
-  inc a          ; one more on the line
-  cp 80          ; the screen is full?
-  jr nc,WRAPLINE
-  ld (COLUMN),a
-  ret
-
-WRAPLINE:
-  ld e,13        ; CR
-  ld c,6         ; direct output
-  call 5
-  ld e,10        ; LF
-  ld c,6         ; direct output
-  call 5
-
-COLZERO:
-  xor a          ; column 0
-  ld (COLUMN),a
-  ret
-
-; Run-time errors: the message, then
-; " ERROR IN " and the line, as BAZA's
-; runtime prints them.
+; Run-time errors, raised as BAZA's
+; code raises them: HL the line, DE the
+; message and B its length, then the
+; transfer module's GORAIS, which
+; prints it, or takes ON ERROR's path.
 
 UNDEFERR:
   ld de,MSGUNDEF
-  jr RTERROR     ; print and end
+  ld b,MSGUNDLN
+  jr RTERROR     ; raise it
 
 SYNERR:
-  ld de,MSGSYNT  ; the message
-  jr RTERROR     ; print and end
+  ld de,MSGSYNT
+  ld b,MSGSYNLN
+  jr RTERROR     ; raise it
 
 NOTIMPL:
-  ld de,MSGNOTI  ; the message
-
-; End a part-printed line, print "?",
-; the $-ended name at DE, " ERROR IN "
-; and the current line, then CR LF, and
-; end with status 1.
+  ld de,MSGNOTI
+  ld b,MSGNOTLN
 
 RTERROR:
-  push de        ; the message
-  ld a,(COLUMN)  ; the column
-  or a           ; mid-line?
-  call nz,PRNEW
-  ld a,'?'       ; the mark
-  call OUTBYTE
-  pop hl         ; the name
+  ld hl,(RT_CTX)
+  jp GORAIS      ; never returns
 
-RTENAME:
-  ld a,(hl)      ; a byte
-  cp '$'         ; its end?
-  jr z,RTEIN     ; its end
-  push hl
-  call OUTBYTE   ; one byte
-  pop hl
-  inc hl         ; the next
-  jr RTENAME     ; and on
-
-RTEIN:
-  ld hl,MSGIN    ; " ERROR IN "
-  ld b,10        ; ten bytes
-  call PRBYTES
-  ld hl,(CURLINE)
-  inc hl         ; past the length
-  inc hl         ; past the length
-  ld e,(hl)
-  inc hl
-  ld d,(hl)      ; the line's number
-  ex de,hl       ; HL = it
-  call PRNUM     ; in decimal
-  call PRNEW     ; CR LF
-  ld de,1        ; failure
-  jr EXITCODE    ; and end
-
-; The program ends: status 0.
-
-EXITOK:
-  ld de,0        ; success
-
-; Set the DMA back, give TEC-OS status
-; DE and warm boot.
-
-EXITCODE:
-  push de        ; the status
-  ld de,$0080    ; the DMA
-  ld c,26        ; set the DMA address
-  call 5         ; BDOS
-  pop de         ; the status
-  ld c,108       ; the return code
-  call 5         ; BDOS
-  jp 0           ; warm boot
-
-; Print HL in decimal through OUTBYTE,
-; without leading zeros. Main registers
-; change.
-
-PRNUM:
-  ld de,DECBUF+5
-  ld a,'$'       ; the end mark
-  ld (de),a      ; the string's end
-
-PRNLOOP:
-  dec de         ; one place up
-  push de
-  ld e,10        ; the divisor
-  call DIV16     ; HL / 10, A = rest
-  pop de         ; the place
-  add a,'0'      ; the digit
-  ld (de),a      ; the digit
-  ld a,h         ; the quotient
-  or l           ; more digits?
-  jr nz,PRNLOOP
-  ex de,hl       ; HL = the first
-
-PRNOUT:
-  ld a,(hl)      ; a digit
-  cp '$'         ; the end?
-  ret z          ; the end
-  push hl
-  call OUTBYTE   ; one digit
-  pop hl
-  inc hl         ; the next
-  jr PRNOUT      ; and on
-
-MSGUNDEF: DB    "UNDEF'D STATEMENT$"
-MSGSYNT:  DB    "SYNTAX$"
-MSGNOTI:  DB    "NOT IMPLEMENTED$"
-MSGIN:    DB    " ERROR IN "
+MSGUNDEF: DB    "?UNDEF'D STATEMENT"
+          DB    " ERROR IN "
+MSGUNDLN  EQU   $-MSGUNDEF
+MSGSYNT:  DB    "?SYNTAX ERROR IN "
+MSGSYNLN  EQU   $-MSGSYNT
+MSGNOTI:  DB    "?NOT IMPLEMENTED"
+          DB    " ERROR IN "
+MSGNOTLN  EQU   $-MSGNOTI
+SPACE:    DB    " "
 CURLINE:  DW    0
-COLUMN:   DB    0
-SAVCHAR:  DB    0
