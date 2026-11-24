@@ -63,6 +63,8 @@ XREAD:
   ld a,b
   or a           ; empty is 0
   jr z,RDZERO
+  call RDWHOLE   ; digits alone?
+  jr nc,RDSTORE  ; converted
   ld de,RDVAL    ; the value
   ld c,0         ; ASCII signs
   call F32DEC    ; HL, B after it
@@ -228,6 +230,89 @@ INSLOOP:
   jp z,STMTEND
   call TOKSKIP   ; past a token
   jr INSLOOP
+
+; A whole number of up to four digits,
+; perhaps after a minus sign, is BAZA's
+; tag 4 item: its value is made from
+; the digits, exactly as the parser
+; would make it, without the parser.
+; -0 is left to the parser, which keeps
+; its sign. Given HL at the B bytes of
+; the item, return NC with RDVAL set,
+; or C with HL and B kept. AF, C and DE
+; change.
+
+RDWHOLE:
+  push hl
+  push bc
+  ld de,0        ; the value
+  ld c,d         ; no minus
+  ld a,(hl)
+  cp '-'         ; a minus sign?
+  jr nz,RWCOUNT
+  ld c,a         ; one, so far on 0
+  inc hl
+  dec b
+  jr z,RWNO      ; a minus alone
+
+RWCOUNT:
+  ld a,b
+  cp 5           ; four digits at most
+  jr nc,RWNO
+
+RWDIGIT:
+  ld a,(hl)
+  sub '0'        ; a digit?
+  jr c,RWNO
+  cp 10          ; or above 9
+  jr nc,RWNO
+  push hl        ; the text
+  ld h,d
+  ld l,e         ; HL = the value
+  add hl,hl      ; times 2
+  add hl,hl      ; times 4
+  add hl,de      ; times 5
+  add hl,hl      ; times 10
+  ld e,a
+  ld d,0         ; DE = the digit
+  add hl,de      ; plus the digit
+  ex de,hl       ; DE = the value
+  pop hl         ; the text again
+  inc hl
+  djnz RWDIGIT
+  ld a,d
+  or e           ; zero?
+  jr nz,RWSIGN
+  ld a,c
+  or a           ; -0?
+  jr nz,RWNO
+
+RWSIGN:
+  ld a,c
+  or a           ; negative?
+  jr z,RWMAKE
+  xor a
+  sub e          ; 0 - DE
+  ld e,a
+  sbc a,a        ; less the borrow
+  sub d
+  ld d,a         ; DE = -DE
+
+RWMAKE:
+  ld (RDWORD),de
+  ld hl,RDWORD   ; the word
+  ld de,RDVAL    ; as an f32
+  call I16F32    ; exactly
+  pop bc         ; B kept
+  pop hl
+  or a           ; NC: done
+  ret
+
+RWNO:
+  pop bc
+  pop hl
+  scf            ; C: the parser's
+  ret
 
 ; The target at HL, a variable or an
 ; element: its address in RDADR, its
@@ -488,6 +573,7 @@ DTCURN:   DW    0
 DTLNUM:   DW    0
 RDADR:    DW    0
 RDVAL:    DS    4
+RDWORD:   DW    0
 INPRM:    DW    0
 INLIST:   DW    0
 INCUR:    DW    0
