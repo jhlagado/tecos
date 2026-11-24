@@ -163,10 +163,10 @@ OUTREC:
   jr .rec
 
 ; OUTCLOSE closes the work file and
-; clears THOR.ERR before replacing the
+; clears TED.ERR before replacing the
 ; old output with the work file. This
 ; order preserves an output named
-; THOR.ERR. It then prints the output
+; TED.ERR. It then prints the output
 ; name. A failed close is a disk error.
 ; The rename status is not checked.
 
@@ -276,14 +276,14 @@ ROTEST:
                  ; this.
   jp ERROR
 
-; THORF names THOR.xxx in the work
+; TEDF names TED.xxx in the work
 ; file's FCB, BC at the type. A closed
 ; NAME.$$$ may still be on the disk:
 ; its FCB is free once it is closed.
 ; Changes all registers.
 
-THORF:
-  ld hl,TXTTHO
+TEDF:
+  ld hl,TXTTED
 
 ; FCBSET makes the work file's FCB
 ; fresh, the name at HL, the type at BC.
@@ -310,24 +310,24 @@ TBD:
   jp WBDOS       ; From a slide, IX and
                  ; IY are in use.
 
-; ERRCLR deletes THOR.ERR, TED's record,
-; only if THOR.SES is there. With no
+; ERRCLR deletes TED.ERR, TED's record,
+; only if TED.SES is there. With no
 ; session TAS behaves as it always has.
-; A read-only THOR.ERR stays, since the
+; A read-only TED.ERR stays, since the
 ; BDOS would stop for a key at deleting
 ; it. Returns carry if no new record may
 ; be written. Changes all registers.
 
 ERRCLR:
   ld bc,TXTSES
-  call THORF
+  call TEDF
   ld c,FBOPEN
   call TBD
   inc a          ; FFh: no session.
   scf            ; SCF leaves Z as it
                  ; was.
   ret z
-  ld hl,TXTTHO
+  ld hl,TXTTED
   ld bc,TXTERR
   call ROQ
   ret z          ; Not there: nothing to
@@ -342,7 +342,7 @@ ERRCLR:
   ret
 
 ; ERRREC writes the printed line to
-; THOR.ERR, one record, if ERRCLR clears
+; TED.ERR, one record, if ERRCLR clears
 ; the way for it. The line runs from
 ; DEFDMA to ERRTP; the record is padded
 ; with ^Z. Changes all registers.
@@ -352,7 +352,7 @@ ERRREC:
   ret c
   ld bc,TXTERR   ; A fresh FCB for the
                  ; make.
-  call THORF
+  call TEDF
   ld c,FBMAKE
   call TBD
   ld hl,(ERRTP)  ; The line's end.
@@ -375,7 +375,7 @@ ERRREC:
 
 ; Drive, then eight of name.
 
-TXTTHO:   DB    0,"THOR    "
+TXTTED:   DB    0,"TED     "
 
 ; The session, TED's.
 

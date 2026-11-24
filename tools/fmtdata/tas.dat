@@ -54,7 +54,7 @@
       "path": "tas/src/err.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "05a7a9beab320c243f4ec4bcea7622ef070ca42b1751a480ff6d53da506881fd"
+      "sha256": "5fd58f163dd0ff25aef370493b494f6d76e7ed44004c698ccc8c33fd87c66f20"
     },
     {
       "path": "tas/src/expr.asm",
@@ -102,13 +102,13 @@
       "path": "tas/src/out.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "3fcd498550b799c5c3f87d8b11fe461e24159df1364de60672668ea4c26c6662"
+      "sha256": "6e194c91eedcf454bb4cc1e942752bc78d727c9245f2fd4b7af7ea77a5c93396"
     },
     {
       "path": "tas/src/src.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "4e0df54ef60508d7de6545b24dc64a307f045eb06c5f54d3842fe793a151c058"
+      "sha256": "b45488a38e1b60aa3f759d7f562b8c897528e0f07272c185a599d5a45dc16969"
     },
     {
       "path": "tas/src/stmt.asm",
@@ -3063,13 +3063,6 @@
     },
     {
       "path": "tas/src/out.asm",
-      "line": 378,
-      "text": "TXTTHO:   DB    0,\"THOR    \"",
-      "sha256": "657c5c582b2d2b0b1c507557c89448768c98d863bb79be88cffa561b846eea92",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "tas/src/out.asm",
       "line": 382,
       "text": "TXTSES:   DB    \"SES\"",
       "sha256": "4b68d301ecee6597924909a64efd8ce3ada0609cf9a6b16c52d4c757ead39bcd",
@@ -5685,6 +5678,13 @@
       "text": "DBGFLG    EQU   MTAIL+2",
       "sha256": "8de8618fb9fe8a07180c0190bd1b30deef9d3fddff5e11224605e96ce87cbccb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "tas/src/out.asm",
+      "line": 378,
+      "text": "TXTTED:   DB    0,\"TED     \"",
+      "sha256": "e39083855009f17ccca1a264a6cce0bfac3f4fbeb83e59f2bae62eb06e57ac87",
+      "reason": "Exact current unlabelled directive/data continuation bytes"
     }
   ],
   "exceptions": [

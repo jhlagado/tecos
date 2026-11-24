@@ -619,7 +619,7 @@ SPINCLR:
   call SPINCHAR
   ld e,8
 
-; SPINCHAR bypasses PRCH and THOR.ERR.
+; SPINCHAR bypasses PRCH and TED.ERR.
 ; WBDOS preserves IX and IY. Function 6
 ; avoids console echo and flow control.
 

@@ -14,13 +14,13 @@ test('COM origin diagnostic names COM output and its origin requirement without 
     const previous = Buffer.from('previous');
     for (const out of [undefined, 'T.COM']) {
       const result = await assemble({ dir, root: 'T.ASM', out,
-        initialFiles: { 'THOR.SES': Buffer.from('session'), 'T.COM': previous, 'T.DBG': previous } });
+        initialFiles: { 'TED.SES': Buffer.from('session'), 'T.COM': previous, 'T.DBG': previous } });
       assert.equal(result.code, 0xff00);
       assert.ok(result.console.includes(message), result.console);
       assert.deepEqual(Buffer.from(result.files.get('T.COM')), previous);
       assert.deepEqual(Buffer.from(result.files.get('T.DBG')), previous);
-      assert.ok(Buffer.from(result.files.get('THOR.ERR')).toString('latin1').includes(message));
-      assert.equal(Buffer.from(result.files.get('THOR.ERR')).includes(8), false);
+      assert.ok(Buffer.from(result.files.get('TED.ERR')).toString('latin1').includes(message));
+      assert.equal(Buffer.from(result.files.get('TED.ERR')).includes(8), false);
       assert.equal(result.files.has('T.$$$'), false);
     }
     const bin = await assemble({ dir, root: 'T.ASM', out: 'T.BIN' });

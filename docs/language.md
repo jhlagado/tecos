@@ -21,21 +21,21 @@ renamed at the end. HEX conversion also uses `NAME.$$H`, after the complete
 image and its forward references have been settled. Apart from the known limits below, a failed build leaves
 earlier outputs in place and no work file, and ends with FF00h by BDOS function
 108, so an `&` piece of a chained line is skipped. A read-only output or debug
-file is refused with `read-only`, and earlier files stay. With `THOR.SES` in
-the area, a failure writes its printed line to `THOR.ERR`, one record, and a
-good build deletes that file. A read-only `THOR.ERR` stays as it is. With no
-`THOR.SES`, `THOR.ERR` is not touched.
+file is refused with `read-only`, and earlier files stay. With `TED.SES` in
+the area, a failure writes its printed line to `TED.ERR`, one record, and a
+good build deletes that file. A read-only `TED.ERR` stays as it is. With no
+`TED.SES`, `TED.ERR` is not touched.
 
 Known limits, kept in release 1:
 
-- An output named `THOR.ERR` is not kept by a failed build when `THOR.SES`
+- An output named `TED.ERR` is not kept by a failed build when `TED.SES`
   is present: the failure's record replaces it. Name outputs otherwise.
 - A work file left as `NAME.$$$`, `NAME.$$D` or `NAME.$$H` and marked read-only stops
   the build at the BDOS's `File R/O` message; a key then warm boots to the
   CCP, not FF00h, and a `NAME.$$D` can be left behind. Remove the read-only
   mark or the files and build again.
-- On a full disk the record can't be written, and `THOR.ERR` can be left
-  empty. With a full directory no `THOR.ERR` is made and the record is lost.
+- On a full disk the record can't be written, and `TED.ERR` can be left
+  empty. With a full directory no `TED.ERR` is made and the record is lost.
   Either way the build still ends with FF00h.
 
 An error names the file, the line and the column, in `TAS`'s own words, as

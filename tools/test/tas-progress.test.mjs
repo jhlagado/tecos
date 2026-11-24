@@ -19,7 +19,10 @@ async function compare(source, out, initialFiles = {}, options = {}) {
     const baseline = join(dir, 'OLD.COM');
     // Freeze the pre-animation image, independently of the candidate build.
     writeFileSync(baseline, execFileSync('git', ['show', 'bad5195f0cfccdc613aceee9996fa09d22416ee4:dist/TAS.COM'], { cwd: root }));
-    const old = await assemble({ dir, root: 'T.ASM', out, initialFiles, com: baseline, ...options });
+    // The baseline still names TED's files THOR.*; give each its own names, then compare as TED.*.
+    const thor = files => Object.fromEntries(Object.entries(files).map(([n, b]) => [n.replace(/^TED\./, 'THOR.'), b]));
+    const old = await assemble({ dir, root: 'T.ASM', out, initialFiles: thor(initialFiles), com: baseline, ...options });
+    old.files = new Map([...old.files].map(([n, b]) => [n.replace(/^THOR\./, 'TED.'), b]));
     const now = await assemble({ dir, root: 'T.ASM', out, initialFiles, ...options });
     assert.equal(now.code, old.code);
     assert.equal(strip(now.console), old.console);
@@ -43,10 +46,10 @@ for (const out of ['T.COM', 'T.BIN', 'T.HEX']) {
 }
 test('progress leaves failure records, prior outputs and cleanup unchanged', async () => {
   const { now } = await compare(long + ' LD A,256\n', 'T.COM', {
-    'THOR.SES': Buffer.from('session'), 'T.COM': Buffer.from('previous'), 'T.TBG': Buffer.from('debug')
+    'TED.SES': Buffer.from('session'), 'T.COM': Buffer.from('previous'), 'T.TBG': Buffer.from('debug')
   });
   assert.equal(now.code, 0xff00);
-  assert.ok(!Buffer.from(now.files.get('THOR.ERR')).includes(8));
+  assert.ok(!Buffer.from(now.files.get('TED.ERR')).includes(8));
 });
 test('read-only publication clears the mark and preserves files', async () => {
   await compare(long + ' RET\n', 'T.COM', { 'T.COM': Buffer.from('previous') }, { readOnly: ['T.COM'] });
@@ -61,7 +64,7 @@ test('progress spans includes without restarting its sequence', async () => {
   await compare(long + '%INCLUDE "I.ASM"\n RET\n', 'T.COM', { 'I.ASM': Buffer.from(' LD HL,LAST\nLAST: NOP\n') });
 });
 test('output-write failure clears the mark without changing the diagnostic', async () => {
-  await compare(long + ' RET\n', 'T.COM', { 'THOR.SES': Buffer.from('session') }, { failWrite: ({ name }) => name === 'T.$$$' });
+  await compare(long + ' RET\n', 'T.COM', { 'TED.SES': Buffer.from('session') }, { failWrite: ({ name }) => name === 'T.$$$' });
 });
 
 test('console BDOS may clobber main registers and IX/IY', async () => {

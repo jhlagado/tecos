@@ -319,7 +319,7 @@ ERROR:
                  ; diagnostic line.
   ld hl,DEFDMA   ; What prints now is
                  ; also kept, for
-                 ; THOR.ERR.
+                 ; TED.ERR.
   ld (ERRTP),hl
 
 ; Line 0: no source reading has begun.

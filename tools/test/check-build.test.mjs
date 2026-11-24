@@ -37,7 +37,7 @@ test("a resident part past CODLIM fails", () => {
   assert.match(got[0], /RESEND 2401h is past CODLIM 2400h/);
 });
 
-test("THOR.PRJ's room past TEXTBASE fails", () => {
+test("TED.PRJ's room past TEXTBASE fails", () => {
   assert.match(limits(sym("238D", "35EB"))[0], /STPLIM 35EBh is past TEXTBASE 35EAh/);
 });
 

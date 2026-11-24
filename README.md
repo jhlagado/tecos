@@ -11,7 +11,7 @@ A>TAS NAME OUT.TYP   NAME.ASM to OUT.TYP and NAME.TBG
 ```
 
 When a build fails and TED's session is present, TAS writes its diagnostic to
-`THOR.ERR` as `NAME.EXT:line:col: text`, so that TED opens the source at the
+`TED.ERR` as `NAME.EXT:line:col: text`, so that TED opens the source at the
 error.
 
 TAS moved here from [jhlagado/thorium](https://github.com/jhlagado/thorium),
