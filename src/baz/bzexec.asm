@@ -519,6 +519,8 @@ XIF:
   inc hl         ; past THEN
   ld a,(hl)
   cp BZINT       ; a line number?
+  jp z,XGOTO
+  cp BZLADDR     ; or its address?
   jp nz,RUNSTMT  ; else a statement
   jp XGOTO
 
@@ -561,6 +563,8 @@ XIFHIT:
   inc hl         ; past ELSE
   ld a,(hl)
   cp BZINT       ; a line number?
+  jp z,XGOTO
+  cp BZLADDR     ; or its address?
   jp nz,RUNSTMT  ; else a statement
   jp XGOTO
 
