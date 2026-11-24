@@ -2,7 +2,7 @@
 ; ESC [ n ~, as terminals send F5 to F12
 ; and TEC-OS sends Fn with a digit. A is
 ; n's first digit. F5 (15) builds and
-; runs, as ^T R; F9 (20) builds, as
+; runs, as ^T R; F7 (18) builds, as
 ; ^T B. Any other key is read to its ~
 ; and rings. Leaves as those keys do.
 
@@ -40,7 +40,7 @@ COMFKEY:
   ld a,e
   cp 15
   jp z,COMRUN
-  cp 20
+  cp 18
   jp z,COMBLD
   jp COMUNS
 

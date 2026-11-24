@@ -262,26 +262,26 @@ cases.push({
   expect: (x) => x.ran && !x.names.includes("THOR.ERR"),
 });
 
-// 3b. F9 builds as ^T B does, F5 builds and runs as ^T R does: the
-// terminal sequences ESC [ 20 ~ and ESC [ 15 ~, which TEC-OS also sends
-// for Fn 9 and Fn 5. Another function key, here Delete's ESC [ 3 ~, is
+// 3b. F7 builds as ^T B does, F5 builds and runs as ^T R does: the
+// terminal sequences ESC [ 18 ~ and ESC [ 15 ~, which TEC-OS also sends
+// for Fn 7 and Fn 5. F9, ESC [ 20 ~, is not a TED key. Another function key, here Delete's ESC [ 3 ~, is
 // read to its end and rings, changing nothing.
 cases.push({
-  id: "f9-build",
+  id: "f7-build",
   run(ted) {
     const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
     r.at();
-    burst(r.m, "\x1b[20~", "the build's return", () => back(r) && /THOR\.PRJ: HELLO\.BAS/.test(r.status()));
+    burst(r.m, "\x1b[18~", "the build's return", () => back(r) && /THOR\.PRJ: HELLO\.BAS/.test(r.status()));
     return { line: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()), status: r.status().trim(), names: names(r.image) };
   },
   expect: (x) => x.line && x.names.includes("HELLO.COM") && !x.names.includes("THOR.ERR"),
 });
 cases.push({
-  id: "f9-build-error",
+  id: "f7-build-error",
   run(ted) {
     const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
     r.at();
-    burst(r.m, "\x1b[20~", "the failed build's return", () => back(r) && /operands are not valid/.test(r.status()));
+    burst(r.m, "\x1b[18~", "the failed build's return", () => back(r) && /operands are not valid/.test(r.status()));
     return { tas: /A(?::[^>\r\n]*)?>A:TAS HELLO\.ASM\r\n/.test(r.since()), cursor: word(r.m, CURSOR) };
   },
   expect: (x) => x.tas && x.cursor === 12,
@@ -297,6 +297,17 @@ cases.push({
     return { ran, status: r.status().trim() };
   },
   expect: (x) => x.ran,
+});
+cases.push({
+  id: "f9-not-build",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
+    const namesBefore = names(r.image);
+    r.at();
+    burst(r.m, "\x1b[20~", "the ring");
+    return { bell: r.since().includes("\x07"), chained: /A(?::[^>\r\n]*)?>/.test(r.since()), namesBefore, names: names(r.image) };
+  },
+  expect: (x) => x.bell && !x.chained && JSON.stringify(x.names) === JSON.stringify(x.namesBefore),
 });
 cases.push({
   id: "other-fkey",
