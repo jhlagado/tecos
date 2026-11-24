@@ -105,13 +105,13 @@ function runCase({id,source,name='HELLO.BAS',argument='HELLO',output='HELLO.COM'
 const first=run({id:'hello',source:'10 PRINT "HELLO FROM BAZA"\n20 END\n',expected:'HELLO FROM BAZA\r\n',expectedContexts:[{line:10,statement:0},{line:20,statement:0}]});
 run({id:'context-many-statements',source:'10 '+Array(126).fill('?').join(':')+'\n20 END\n',expected:'\r\n'.repeat(126),expectedContexts:[...Array.from({length:126},(_,statement)=>({line:10,statement})),{line:20,statement:0}]});
 const repeat=run({id:'hello-repeat',source:first.source,expected:'HELLO FROM BAZA\r\n'});if(repeat)assert.equal(first.generatedSha256,repeat.generatedSha256);
-run({id:'different-input',name:'SECOND.BAZ',argument:'SECOND',output:'SECOND.COM',source:'7 PRINT "CHANGED INPUT"\n9 END\n',expected:'CHANGED INPUT\r\n'});
+run({id:'different-input',name:'SECOND.BAS',argument:'SECOND',output:'SECOND.COM',source:'7 PRINT "CHANGED INPUT"\n9 END\n',expected:'CHANGED INPUT\r\n'});
 run({id:'colon-and-separator',source:'10 PRINT "A";"B":PRINT "C"\n20 END:PRINT "BAD"\n',expected:'AB\r\nC\r\n'});
 run({id:'print-helper-inline-continuations',source:'10 PRINT "";"CALL JP RET";"":PRINT:PRINT "AFTER":END\n',expected:'CALL JP RET\r\n\r\nAFTER\r\n'});
 run({id:'print-helper-wrap-boundary',source:'10 PRINT "'+'X'.repeat(79)+'";"YZ":PRINT "'+'Q'.repeat(80)+'";:PRINT "!"\n',expected:'X'.repeat(79)+'Y\r\nZ\r\n'+'Q'.repeat(80)+'\r\n!\r\n'});
 run({id:'lowercase-cr-empty',source:'1 print "mixed";\r2 print "Case":print ""\r',expected:'mixedCase\r\n\r\n'});
-run({id:'lookup-prefers-BAS',source:'10 PRINT "BAS FIRST"\n',extra:{'HELLO.BAZ':'10 PRINT "WRONG"\n'},expected:'BAS FIRST\r\n'});
-run({id:'explicit-BAZ',name:'HELLO.BAZ',argument:'HELLO.BAZ',source:'10 PRINT "EXPLICIT"\n',extra:{'HELLO.BAS':'10 PRINT "WRONG"\n'},expected:'EXPLICIT\r\n'});
+run({id:'lookup-BAS-only',name:'HELLO.BAZ',argument:'HELLO',source:'10 PRINT "WRONG"\n',failure:'File I/O failed'});
+run({id:'explicit-type',name:'HELLO.TXT',argument:'HELLO.TXT',source:'10 PRINT "EXPLICIT"\n',extra:{'HELLO.BAS':'10 PRINT "WRONG"\n'},expected:'EXPLICIT\r\n'});
 run({id:'existing-temp-preserved',source:'10 PRINT \"TEMP SAFE\"\n',extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},expected:'TEMP SAFE\r\n'});
 // BAZA.RTL failures (RV01-04): each ends compilation with its diagnostic and
 // leaves no output. The read fault comes during pass2 module copying, after

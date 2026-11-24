@@ -89,36 +89,22 @@ CLRALOOP:
   djnz CLRALOOP
   ret
 
-; Open SRCFCB from its start. With no
-; type given, BAS is tried and then BAZ,
-; once. The first open that succeeds
-; fixes the name, through EXPLICIT, so
-; a later pass tries nothing else. Sets
-; SRCOPEN. A failed open is IOERR. All
-; registers may change.
+; Open SRCFCB from its start: the name
+; as given, or with BAS when no type
+; was given. Sets SRCOPEN. A failed open
+; is IOERR. All registers may change.
 
 OPENSRC:
   ld hl,SRCFCB
   call OPENFCB   ; Z: it failed
-  jr nz,SRCOK
-  ld a,(EXPLICIT)
-  or a           ; type fixed already?
-  jp nz,IOERR    ; no other file lookup
-  ld a,(SRCFCB+11)
-  cp 'S'         ; BAS may retry as BAZ
-  jp nz,IOERR    ; BAZ failed too
-  ld a,'Z'       ; try BAZ once
-  ld (SRCFCB+11),a
-  jr OPENSRC     ; and open again
+  jp z,IOERR
 
 ; ERROR closes the source while
 ; SRCOPEN is set.
 
-SRCOK:
   ld a,1
   ld (SRCOPEN),a
-  ld (EXPLICIT),a
-  ret            ; the name is fixed
+  ret
 
 ; Close the source. A failure is IOERR
 ; and leaves SRCOPEN set, so ERROR tries

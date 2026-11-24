@@ -11,10 +11,9 @@
 ; base name of one to eight bytes and an
 ; optional type of one to three, folded
 ; to upper case. With no type, BAS is
-; filled in and EXPLICIT stays zero, so
-; OPENSRC may still try BAZ. Only spaces
-; may surround the name. Anything else
-; is USAGE. Main registers change.
+; filled in. Only spaces may surround
+; the name. Anything else is USAGE.
+; Main registers change.
 
 CMDLINE:
   ld hl,SRCFCB
@@ -102,9 +101,7 @@ CMDCHAR:
   dec b          ; tail bytes left
   jr CMDCHAR
 
-; An explicit type rules out the BAZ
-; fallback, even when that file is
-; absent.
+; A type given is taken as it is.
 
 CMDEXT:
   ld a,c

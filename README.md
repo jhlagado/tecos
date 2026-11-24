@@ -29,7 +29,7 @@ Each mark is followed by a backspace, so the compiler's message writes
 over the last one. The marks go to the console only, never into
 `THOR.ERR`, and the compiled program is the same with or without them.
 
-`BAZA HELLO` reads `HELLO.BAS`, or `HELLO.BAZ` when there is no `.BAS`, and
+`BAZA HELLO` reads `HELLO.BAS` and
 writes `HELLO.COM` on the same drive. The program is written under a
 temporary name and replaces an existing `HELLO.COM` only when the compile
 succeeds, so a failed compile leaves the old one. A read-only `HELLO.COM`
