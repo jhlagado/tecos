@@ -1,0 +1,33 @@
+// Build BAZ.COM, the interpreter, with native TAS under the TEC-OS
+// harness. Usage: build-baz.mjs TECOS_ROOT PACKET OUT.COM
+// The source is src/baz/baz.asm. Its includes come from src/baz,
+// then src, then src/generated for .INC files.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {createHarness,sha} from './tec-os-harness.mjs';
+
+const [root,packet,out]=process.argv.slice(2);
+assert.ok(out,'usage: build-baz.mjs TECOS_ROOT PACKET OUT.COM');
+const src=p=>new URL('../src/'+p,import.meta.url);
+const read=p=>readFileSync(src(p),'utf8');
+const main=read('baz/baz.asm');
+
+// Gather every %include, recursively, from the three places.
+const includes={};
+function gather(text){
+ for(const m of text.matchAll(/^%include "([^"]+)"/gm)){
+  const name=m[1];if(includes[name]!==undefined)continue;
+  const lower=name.toLowerCase();
+  const path=[`baz/${lower}`,lower,`generated/${lower}`].find(p=>existsSync(src(p)));
+  assert.ok(path,'include not found: '+name);
+  includes[name]=read(path);gather(includes[name]);
+ }
+}
+gather(main);
+
+const h=await createHarness(root,packet);
+const a=h.assemble(main,'BAZ',includes),b=h.assemble(main,'BAZ',includes);
+assert.deepEqual(a.bytes,b.bytes,'a repeat build gives the same bytes');
+const bytes=Buffer.from(a.bytes);
+writeFileSync(out,bytes);
+console.log(JSON.stringify({file:out,bytes:bytes.length,sha256:sha(bytes)}));

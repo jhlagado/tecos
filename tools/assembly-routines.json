@@ -698,5 +698,42 @@
   ],
   "src/mathcomp.asm": [
     "RNDUSE"
+  ],
+  "src/baz/baz.asm": [
+    "START",
+    "NEXTREC",
+    "GATHER",
+    "CONTROL",
+    "ENDLINE",
+    "EOF",
+    "FLUSH",
+    "REPORT",
+    "USAGE",
+    "FAIL",
+    "PRMSG",
+    "PRDEC",
+    "DIV16",
+    "RETNZ1"
+  ],
+  "src/baz/bztoken.asm": [
+    "BZTINIT",
+    "BZLINE",
+    "CVLOOP",
+    "CVCOPY",
+    "CVEND",
+    "CVSTR",
+    "CVDATA",
+    "CVFN",
+    "CVNAME",
+    "CVSLOT",
+    "CVNUM",
+    "CVNBIG",
+    "CVNEND",
+    "CVNTEXT",
+    "CVTEXP",
+    "BZTFIND",
+    "BZTNEW",
+    "BZTNAME",
+    "NONUMBER"
   ]
 }
