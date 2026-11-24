@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {createHarness,sha} from './tec-os-harness.mjs';
+import {checkAssemblyStyle} from './check-assembly-style.mjs';
 
 const [root,packet,out]=process.argv.slice(2);
 assert.ok(out,'usage: build-baz.mjs TECOS_ROOT PACKET OUT.COM');
@@ -25,6 +26,7 @@ function gather(text){
 }
 gather(main);
 
+await checkAssemblyStyle(root);   // every owned source keeps the rules
 const h=await createHarness(root,packet);
 const a=h.assemble(main,'BAZ',includes),b=h.assemble(main,'BAZ',includes);
 assert.deepEqual(a.bytes,b.bytes,'a repeat build gives the same bytes');
