@@ -25,7 +25,10 @@ chained by TEC-OS's function 47.
 **F5** builds and runs and **F7** builds, as `^T R` and `^T B` do: Visual Studio's keys, with F5
 also QuickBASIC's and Visual Basic's run. TED reads them as a terminal sends them, `ESC [ 15 ~`
 and `ESC [ 18 ~`; on the TEC-1G's matrix keyboard they are Fn 5 and Fn 7, once TEC-OS sends
-those keys that way. Other function keys ring and change nothing.
+those keys that way. Other function keys ring and change nothing. F5 skips the build when it is current: the buffer has no unsaved
+edits, the last build of the same source was good, no source has been saved since, and
+`NAME.COM` is there. TED then runs the program at once. CP/M keeps no file dates, so a source
+changed by another program is not noticed: F7 always builds.
 
 A file ends at its first `^Z`, or at a run of `00h` that fills the rest of its last record, as a
 file copied without a `^Z` is padded. A byte TED refuses stops TED with `EDIT error 03` and the
