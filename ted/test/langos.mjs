@@ -162,7 +162,7 @@ function start(ted, name, files, baza = STAND.good, extra = {}) {
   return r;
 }
 const back = (r) => /TED\r\n/.test(r.since()); // the chained !TED has run
-const prompt = (r) => r.m.screen().some((l) => l.startsWith("A>"));
+const prompt = (r) => r.m.screen().some((l) => /^A(?::[^>\r\n]*)?>/.test(l));
 
 const cases = [];
 
@@ -175,7 +175,7 @@ cases.push({
     r.at();
     keys(r.m, "\x14b", "the build's return", () => back(r) && /THOR\.PRJ: HELLO\.BAS/.test(r.status()));
     return {
-      line: /A>A:BAZA HELLO\.BAS\r\n/.test(r.since()),
+      line: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()),
       written: /COM written/.test(r.since()),
       status: r.status().trim(),
       prj: text(r.image, "THOR.PRJ"),
@@ -237,44 +237,43 @@ cases.push({
     const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
     r.at();
     keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
-    const ran = /A>A:BAZA HELLO\.BAS\r\n/.test(r.since()) && /A>HELLO\r\nHI FROM BAS\r\n/.test(r.since());
+    const ran = /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()) && /A(?::[^>\r\n]*)?>HELLO\r\nHI FROM BAS\r\n/.test(r.since());
     keys(r.m, " ", "TED again", () => /TED +HELLO\.BAS/.test(r.status()));
     return { ran, status: r.status().trim(), names: names(r.image) };
   },
   expect: (x) => x.ran && !x.names.includes("THOR.ERR"),
 });
 
-// 4. ^T D on a .BAS shows No debugger and chains nothing.
-cases.push({
-  id: "bas-debug",
+// 4. ^T D is gone: on an .ASM or a .BAS it rings as any unsupported
+// ^T key does, chains nothing and writes no file.
+for (const [name, body] of [["HELLO.ASM", BAD], ["HELLO.BAS", GOOD]]) cases.push({
+  id: `no-debug-key-${name.slice(-3).toLowerCase()}`,
   run(ted) {
-    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    const r = start(ted, name, { [name]: body });
+    const before = r.status().trim(), namesBefore = names(r.image);
     r.at();
-    keys(r.m, "\x14d", "the message", () => /No debugger/.test(r.status()));
-    return { status: r.status().trim(), chained: /A>/.test(r.since()) || /TDB/.test(r.since()), prompt: prompt(r), names: names(r.image) };
+    keys(r.m, "\x14d", "the ring");
+    return { before, status: r.status().trim(), bell: r.since().includes("\x07"), chained: /A(?::[^>\r\n]*)?>/.test(r.since()) || /TDB|TBG/.test(r.since()), prompt: prompt(r), namesBefore, names: names(r.image) };
   },
-  expect: (x) => !x.chained && !x.prompt && !x.names.includes("THOR.ERR"),
+  expect: (x) => x.bell && x.status === x.before && !x.chained && !x.prompt && JSON.stringify(x.names) === JSON.stringify(x.namesBefore),
 });
 
 // 5. A THOR.PRJ whose MAIN is a .BAS: ^T B from a text file builds it
-// with BAZA, and ^T D says No debugger. The bare TED after the build
-// opens MAIN, as for an .ASM MAIN.
+// with BAZA. The bare TED after the build opens MAIN, as for an .ASM
+// MAIN.
 cases.push({
   id: "bas-main",
   run(ted) {
     const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "HELLO.BAS": GOOD, "THOR.PRJ": "MAIN   HELLO.BAS\n" });
     r.at();
-    keys(r.m, "\x14d", "the message", () => /No debugger/.test(r.status()));
-    const debug = r.status().trim();
-    r.at();
     keys(r.m, "\x14b", "the build's return", () => back(r));
-    return { debug, line: /A>A:BAZA HELLO\.BAS\r\n/.test(r.since()), status: r.status().trim(), names: names(r.image) };
+    return { line: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()), status: r.status().trim(), names: names(r.image) };
   },
-  expect: (x) => /No debugger/.test(x.debug) && x.line && / HELLO\.BAS /.test(x.status) && x.names.includes("HELLO.COM"),
+  expect: (x) => x.line && / HELLO\.BAS /.test(x.status) && x.names.includes("HELLO.COM"),
 });
 
-// 6. The .ASM round of TEC-OS's test/ted.test.mjs, unchanged: ^T B at
-// the error, ^T D's TDB? and back, the fix, ^T B, ^T R.
+// 6. The .ASM round of TEC-OS's test/ted.test.mjs, less its retired
+// ^T D step: ^T B at the error, the fix, ^T B, ^T R.
 cases.push({
   id: "asm-round",
   run(ted) {
@@ -282,11 +281,8 @@ cases.push({
     const x = {};
     r.at();
     keys(r.m, "\x14b", "the failed build's return", () => back(r) && /operands are not valid/.test(r.status()));
-    x.tasLine = /A>A:TAS HELLO\.ASM\r\n/.test(r.since());
+    x.tasLine = /A(?::[^>\r\n]*)?>A:TAS HELLO\.ASM\r\n/.test(r.since());
     x.errCursor = word(r.m, CURSOR);
-    r.at();
-    keys(r.m, "\x14d", "TED after TDB?", () => back(r) && /L2 C2/.test(r.status()));
-    x.tdb = /A>A:TDB HELLO\r\nA:TDB\?\r\n\r\nA>A:TED\r\n/.test(r.since());
     keys(r.m, ";", "the fix", () => /L2 C3/.test(r.status()));
     r.at();
     keys(r.m, "\x14b", "the good build's return", () => back(r) && /THOR\.PRJ: HELLO\.ASM/.test(r.status()));
@@ -294,18 +290,18 @@ cases.push({
     x.goodCursor = word(r.m, CURSOR);
     r.at();
     keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
-    x.ran = /A>HELLO\r\nHI\r\n/.test(r.since());
+    x.ran = /A(?::[^>\r\n]*)?>HELLO\r\nHI\r\n/.test(r.since());
     keys(r.m, " ", "TED again", () => /L2 C3/.test(r.status()));
     x.backCursor = word(r.m, CURSOR);
     x.prj = text(r.image, "THOR.PRJ");
     x.violations = r.m.violations;
     return x;
   },
-  expect: (x) => x.tasLine && x.errCursor === 12 && x.tdb && x.written && x.goodCursor === 13 && x.ran && x.backCursor === 13
+  expect: (x) => x.tasLine && x.errCursor === 12 && x.written && x.goodCursor === 13 && x.ran && x.backCursor === 13
     && /MAIN +HELLO\.ASM ; learned from TAS\r?\n/.test(x.prj) && !x.violations.length,
 });
 
-// 7. A plain .TXT has nothing to build, run or debug: each key stays on
+// 7. A plain .TXT has nothing to build or run: each key stays on
 // No source and chains nothing.
 cases.push({
   id: "txt-none",
@@ -313,15 +309,15 @@ cases.push({
     const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES });
     const x = { statuses: [] };
     r.at();
-    for (const k of "brd") {
+    for (const k of "br") {
       keys(r.m, `\x14${k}`, `^T ${k}`, () => /No source/.test(r.status()));
       x.statuses.push(r.status().trim());
     }
-    x.chained = /A>/.test(r.since());
+    x.chained = /A(?::[^>\r\n]*)?>/.test(r.since());
     x.names = names(r.image);
     return x;
   },
-  expect: (x) => x.statuses.length === 3 && !x.chained && !x.names.includes("THOR.ERR") && !x.names.includes("THOR.PRJ"),
+  expect: (x) => x.statuses.length === 2 && !x.chained && !x.names.includes("THOR.ERR") && !x.names.includes("THOR.PRJ"),
 });
 
 // 7b. A MAIN of a type outside the table, GAME.Z80, is no source: each
@@ -333,29 +329,29 @@ cases.push({
     const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "GAME.Z80": BAD, "THOR.PRJ": "MAIN   GAME.Z80\n" });
     const x = { statuses: [] };
     r.at();
-    for (const k of "brd") {
+    for (const k of "br") {
       keys(r.m, `\x14${k}`, `^T ${k}`, () => /No source/.test(r.status()));
       x.statuses.push(r.status().trim());
     }
-    x.chained = /A>/.test(r.since());
+    x.chained = /A(?::[^>\r\n]*)?>/.test(r.since());
     x.names = names(r.image);
     return x;
   },
-  expect: (x) => x.statuses.length === 3 && !x.chained && !x.names.includes("THOR.ERR") && !x.names.includes("GAME.COM"),
+  expect: (x) => x.statuses.length === 2 && !x.chained && !x.names.includes("THOR.ERR") && !x.names.includes("GAME.COM"),
 });
 
-// 7c. A text buffer whose MAIN is an .ASM: ^T D still chains TDB with
-// MAIN's name, and TDB? and !TED bring TED back, on MAIN by the bare
-// rule.
+// 7c. A text buffer whose MAIN is an .ASM: ^T D no longer chains a
+// debugger for MAIN; it rings and stays.
 cases.push({
-  id: "asm-main-debug",
+  id: "asm-main-no-debug",
   run(ted) {
     const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "HELLO.ASM": BAD, "THOR.PRJ": "MAIN   HELLO.ASM\n" });
+    const before = r.status().trim();
     r.at();
-    keys(r.m, "\x14d", "TED after TDB?", () => back(r) && /TED +HELLO\.ASM/.test(r.status()));
-    return { tdb: /A>A:TDB HELLO\r\nA:TDB\?\r\n\r\nA>A:TED\r\n/.test(r.since()), status: r.status().trim() };
+    keys(r.m, "\x14d", "the ring");
+    return { before, status: r.status().trim(), bell: r.since().includes("\x07"), chained: /A(?::[^>\r\n]*)?>/.test(r.since()) };
   },
-  expect: (x) => x.tdb,
+  expect: (x) => x.bell && x.status === x.before && !x.chained,
 });
 
 // 7d. ^T R with an ARGS holding a blank and an &: TED cuts ARGS there, as
@@ -370,7 +366,7 @@ cases.push({
     keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
     const out = r.since();
     keys(r.m, " ", "TED again", () => /TED +HELLO\.ASM/.test(r.status()));
-    return { ran: /A>HELLO X\r\n\[ X\]\r\n/.test(out), runs: out.match(/A>HELLO/g)?.length ?? 0, z: /Z/.test(out) };
+    return { ran: /A(?::[^>\r\n]*)?>HELLO X\r\n\[ X\]\r\n/.test(out), runs: out.match(/A(?::[^>\r\n]*)?>HELLO/g)?.length ?? 0, z: /Z/.test(out) };
   },
   expect: (x) => x.ran && x.runs === 1 && !x.z,
 });
@@ -385,7 +381,7 @@ cases.push({
     keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
     const out = r.since();
     keys(r.m, " ", "TED again", () => /TED +HELLO\.ASM/.test(r.status()));
-    return { ran: /A>HELLO \/M:&HE000 Q&R\r\n\[ \/M:&HE000 Q&R\]\r\n/.test(out) };
+    return { ran: /A(?::[^>\r\n]*)?>HELLO \/M:&HE000 Q&R\r\n\[ \/M:&HE000 Q&R\]\r\n/.test(out) };
   },
   expect: (x) => x.ran,
 });
@@ -400,7 +396,7 @@ cases.push({
     keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
     const out = r.since();
     keys(r.m, " ", "TED again", () => /TED +HELLO\.ASM/.test(r.status()));
-    return { ran: /A>HELLO\r\n\[\]\r\n/.test(out), refused: /X\?/.test(out) };
+    return { ran: /A(?::[^>\r\n]*)?>HELLO\r\n\[\]\r\n/.test(out), refused: /X\?/.test(out) };
   },
   expect: (x) => x.ran && !x.refused,
 });
@@ -413,7 +409,7 @@ cases.push({
     const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "&X.ASM": BAD, "THOR.PRJ": "MAIN   &X.ASM\n" });
     r.at();
     keys(r.m, "\x14b", "^T B", () => /No source/.test(r.status()) || back(r));
-    return { status: r.status().trim(), chained: /A>/.test(r.since()) };
+    return { status: r.status().trim(), chained: /A(?::[^>\r\n]*)?>/.test(r.since()) };
   },
   expect: (x) => /No source/.test(x.status) && !x.chained,
 });
@@ -434,18 +430,18 @@ if (process.env.BAZA) {
       const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, real, { "BAZA.RTL": rtl });
       r.at();
       keys(r.m, "\x14b", "the compile's return", () => back(r));
-      const x = { line: /A>A:BAZA HELLO\.BAS\r\n/.test(r.since()), compiled: /COM written/.test(r.since()), status: r.status().trim(), names: names(r.image) };
+      const x = { line: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()), compiled: /COM written/.test(r.since()), status: r.status().trim(), names: names(r.image) };
       x.good = /THOR\.PRJ: HELLO\.BAS/.test(x.status);
       if (x.good) {
         r.at();
         keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
-        x.run = r.since().replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").split("\r\n").filter((l) => !/^A>|Press a key|COM written/.test(l) && l.trim());
+        x.run = r.since().replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").split("\r\n").filter((l) => !/^A(?::[^>\r\n]*)?>|Press a key|COM written/.test(l) && l.trim());
         keys(r.m, " ", "TED again", () => /TED +HELLO\.BAS/.test(r.status()));
         return x;
       }
       keys(r.m, "\x11", "the prompt", () => prompt(r));
       r.at();
-      keys(r.m, "hello\r", "the program", () => r.since().endsWith("A>"));
+      keys(r.m, "hello\r", "the program", () => /A(?::[^>\r\n]*)?>$/.test(r.since()));
       x.output = r.since().split("\r\n").slice(1, -1);
       return x;
     },

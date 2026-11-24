@@ -39,7 +39,7 @@ to recognise.
    uses temporary and backup names, so read its error branches alongside the
    rename sequence. [data.asm](../ted/src/data.asm) holds resident strings and
    tables, including status text, the language table `LANTAB` and the build
-   and debug templates. Workspace addresses are in `memory.asm`.
+   templates. Workspace addresses are in `memory.asm`.
 6. Return to `STARTUP` in [start.asm](../ted/src/start.asm), then read
    [startprj.asm](../ted/src/startprj.asm),
    [startses.asm](../ted/src/startses.asm),
@@ -53,10 +53,9 @@ to recognise.
    [prjfiles.asm](../ted/src/prjfiles.asm). Follow `COMBLD` and `BLDGO` to see
    how a build key saves the buffer, records the pending build and chains the
    next program. `BLDSEL` chooses the source, and `LANFND` looks up its type
-   in `LANTAB`, a row for each language with its build line and its debug
-   line, or none. `SESLAN` asks the same of the buffer, since only a source
-   becomes the work file. `COMDBG` takes the debug line, or shows
-   `No debugger`. These resident routines remain available after startup.
+   in `LANTAB`, a row for each language with its build line. `SESLAN` asks
+   the same of the buffer, since only a source becomes the work file. These
+   resident routines remain available after startup.
 
 For a small end-to-end trace, follow an ordinary character from `COMINS` in
 `main.asm` to `SESEXE`, `SESINS` and `BUFINSBY`, then into `DOCSPL`. On return,

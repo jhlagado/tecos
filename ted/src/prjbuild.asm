@@ -31,8 +31,8 @@ SESLAN:
 LANFND:
   ld hl,LANTAB
 
-; Each row is the type, then the words
-; of its build and debug lines.
+; Each row is the type, then the word
+; of its build line.
 
 LANLOO:
   ld a,(hl)
@@ -58,10 +58,8 @@ LANCMP:
   pop de
   ret z          ; All three matched. HL
                  ; at the build word.
-  inc hl         ; Over the two words to
-                 ; the next row.
-  inc hl
-  inc hl
+  inc hl         ; Over the word to the
+                 ; next row.
   inc hl
   jr LANLOO
 

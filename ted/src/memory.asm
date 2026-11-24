@@ -800,7 +800,6 @@ STASES    EQU   7
 STANOS    EQU   8
 STACHA    EQU   9
 STAPRJ    EQU   10
-STANDB    EQU   11
 
 ; EditorStatusSaveConflict
 

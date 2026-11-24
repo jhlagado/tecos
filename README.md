@@ -19,7 +19,7 @@ opens `NAME.EXT` at `LINE`, or with no name the project's file: the last build's
 and column if it failed, else the file being worked on at its place, else `MAIN`, else the area's
 only `.ASM`. It is Edit, and its keys are Edit's, with `^T` and a letter for the cycle: `B` builds
 and comes back to the error or the place, `R` builds and runs the program and comes back after a
-key, `D` debugs, `O` opens another file and `F` flips back. Each is a line the CCP could take,
+key, `O` opens another file and `F` flips back. Each is a line the CCP could take,
 chained by TEC-OS's function 47.
 
 A file ends at its first `^Z`, or at a run of `00h` that fills the rest of its last record, as a
@@ -31,10 +31,13 @@ byte counts as one column, a tab too, unlike the status row's `C`.
 
 The source's type picks the tools, from a table in TED:
 
-| Type | `^T B` and `^T R` build with | `^T D` |
-| --- | --- | --- |
-| `.ASM` | `TAS NAME.ASM` | `TDB NAME`, which reports `TDB?` now that TDB is retired |
-| `.BAS` | `BAZA NAME.BAS` | `No debugger`, nothing chained |
+| Type | `^T B` and `^T R` build with |
+| --- | --- |
+| `.ASM` | `TAS NAME.ASM` |
+| `.BAS` | `BAZA NAME.BAS` |
+
+`^T D`, which chained the retired TDB, is gone; it rings as any other unsupported key does.
+Debugging is TBG's, outside TED.
 
 Any other type is plain text: the keys build the project's source if there is one, else they say
 `No source`. Editing is the same for every type. The tools go on the drive TED was loaded from;
@@ -135,7 +138,7 @@ served from a folder.
    cleans or overlays an upstream Edit checkout. `TECOS_ABI` overrides only the
    staged copy. `ted/test/fixtures/` is Edit-derived and kept as the
    historical baseline. `ted/test/saveos.mjs` runs TED's SAVE
-   cases on TEC-OS, `ted/test/langos.mjs` its build, run and debug keys
+   cases on TEC-OS, `ted/test/langos.mjs` its build and run keys, and that `^T D` is gone,
    for `.ASM`, `.BAS` and text, with a stand-in `BAZA.COM`, and
    `ted/test/loados.mjs` where its loader ends a file and places a bad byte.
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`

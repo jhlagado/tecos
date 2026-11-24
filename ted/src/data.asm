@@ -209,17 +209,14 @@ THONAM:   DB    0,"THOR    "
 SESTYP:   DB    "SES"
 
 ; The languages: a source's type, then
-; the words of its build line and its
-; debug line, 0 for no debugger. A new
+; the word of its build line. A new
 ; language is one more row. A 0 ends
 ; the table. Any other type is text.
 
 LANTAB:   DB    "ASM"
   DW TPLBLD      ; TAS builds it.
-  DW TPLDBG      ; TDB debugs it.
   DB "BAS"
   DW TPLBAZ      ; BAZA compiles it.
-  DW 0           ; No debugger.
   DB 0
 
 ; Command lines for function 47. Byte 1
@@ -232,7 +229,6 @@ LANTAB:   DB    "ASM"
 ; comment.
 
 TPLBLD:   DB    3,"TAS ",1,"!",3,"TED",0
-TPLDBG:   DB    3,"TDB ",2,"!",3,"TED",0
 TPLBAZ:   DB    3,"BAZA ",1
   DB "!",3,"TED",0
 
@@ -255,9 +251,6 @@ PRETAB:   DB    'b'
   DB 'r'
   DW COMRUN      ; Build, then run what
                  ; was built.
-  DB 'd'
-  DW COMDBG      ; The program under the
-                 ; debugger, no build.
   DB 'o'
   DW COMOPN      ; Ask for a file and
                  ; chain to it.
@@ -312,13 +305,6 @@ STAPRJT:
 ; be rewritten.
 
   DB "Check THOR.PRJ",0
-
-STANDBT:
-
-; The debug key on a language with
-; no debugger.
-
-  DB "No debugger",0
 
 ; EditorImmutableEnd
 

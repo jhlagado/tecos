@@ -1,37 +1,4 @@
 
-; ^T D: the program under its
-; language's debugger, TDB for an .ASM.
-; Nothing is built, so no record and no
-; flag. A language with no debugger
-; stays on No debugger, chaining
-; nothing. Takes nothing. Leaves as
-; COMBLD does.
-
-COMDBG:
-  call KEYSAV
-  call BLDSEL    ; HL at the build word,
-                 ; SCRATCHA at the name.
-  inc hl         ; The debug word comes
-                 ; next.
-  inc hl
-  ld a,(hl)      ; The debug line's
-                 ; template.
-  inc hl
-  ld h,(hl)
-  ld l,a
-  or h           ; 0 for a language with
-                 ; no debugger.
-  ld a,STANDB
-  jp z,BLDSTA    ; Shows the message,
-                 ; writing the session.
-  ld de,DMA
-  call BLDTXT    ; The name alone, since
-                 ; TDB takes no type.
-  jp c,BLDNOQ    ; A ! or & in the name
-                 ; would split the line.
-  call SESWRI
-  jp BLDCHN      ; Chained like a build.
-
 ; ^T O: saves, asks, and chains TED
 ; NAME, the buffer becoming the previous
 ; file. One buffer stays. Takes nothing.
