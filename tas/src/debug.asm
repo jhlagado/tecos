@@ -1,17 +1,14 @@
-; The debug file, format 2, described in
-; docs/format.md. Statements and regions
-; are streamed to a work file as they
-; are assembled, private groups as
-; scopes close and part lengths as files
-; end. At the end come the part names,
-; the sorted globals and the header. The
-; work file is renamed only with
-; the output.
+; The symbol file, format 2, described
+; in docs/format.md: the globals sorted
+; by value from record 0, then the
+; header. It is written to a work file
+; at the end of assembly and renamed
+; only with the output.
 
 ; DBGOPEN makes the work file NAME.$$D,
-; using the source basename, and opens
-; the stream. Called once the source has
-; opened. Changes all registers but HL.
+; using the source basename. Called once
+; the source has opened. Changes all
+; registers but HL.
 
 DBGOPEN:
   push hl
@@ -33,13 +30,6 @@ DBGOPEN:
   jp z,ERDISK
   ld hl,DBGBUF   ; An empty buffer.
   ld (DBGP),hl
-  ld a,$FF       ; FFh is no kind and no
-                 ; part yet.
-
-; The first byte will start a region.
-
-  ld (DBGKIND),a
-  ld (DBGPART),a
   pop hl         ; The caller's place in
                  ; the source.
   ret
@@ -50,7 +40,7 @@ TXTDBGW:
 TXTDBG:
   DB "TBG"
 
-; DBGPUT adds A to the stream. A full
+; DBGPUT adds A to the file. A full
 ; record goes to the work file; DBGBUF
 ; ends page 0, so a low byte of zero
 ; shows when it is full. Keeps all
@@ -99,7 +89,7 @@ DBGPUT:
   ret
 
 ; DBGWORD adds the word HL to the
-; stream, low byte first. Keeps HL.
+; file, low byte first. Keeps HL.
 
 DBGWORD:
   ld a,l         ; The low byte first.
@@ -108,202 +98,10 @@ DBGWORD:
                  ; a tail call.
   jr DBGPUT
 
-; DBGTAG adds a tagged entry's opening:
-; 00h, then the tag in A.
-
-DBGTAG:
-  push af        ; The tag waits for the
-                 ; zero.
-  xor a          ; The opening zero.
-  call DBGPUT
-  pop af
-  jr DBGPUT      ; Sent by a tail call.
-
-; DBGITEM records that bytes of kind A
-; are about to be emitted at the cursor.
-; A new kind, or a break in the
-; addresses, starts a region, and the
-; first bytes of a line start a
-; statement. Keeps BC, DE and HL.
-
-DBGITEM:
-  push hl
-  push de
-  push bc
-  ld hl,DBGKIND
-  cp (hl)        ; The same kind, going
-                 ; on from the last?
-  ld (hl),a
-  push af        ; The answer waits;
-                 ; HERE changes the
-                 ; flags.
-  call HERE
-  ex de,hl       ; HL is the address of
-                 ; the first byte.
-  pop af
-  jr z,.state
-  add a,$20      ; Tag 20h + kind, then
-                 ; the address.
-  call DBGTAG
-  call DBGWORD
-
-.state:
-
-; This line has its statement already?
-
-  ld a,(DBGDONE)
-  or a
-  jr nz,.out
-  inc a          ; Now it will have.
-  ld (DBGDONE),a
-  call DBGSTMT
-
-.out:
-  pop bc         ; The caller's
-                 ; registers are
-                 ; unchanged.
-  pop de
-  pop hl
-  ret
-
-; DBGSTMT writes a statement at address
-; HL, for the current line: one byte if
-; address and line each move by 1 to 15,
-; longer if not, and an entry of its own
-; if the part has changed. Changes
-; all registers.
-
-DBGSTMT:
-
-; The step from the last
-; statement's address.
-
-  ld de,(DBGADDR)
-
-; The next step counts from this one.
-
-  ld (DBGADDR),hl
-  or a
-  sbc hl,de      ; The difference, in
-                 ; HL.
-  ex de,hl       ; NIBBLE takes it in
-                 ; DE.
-  call NIBBLE    ; A is the step, or 0
-                 ; if it does not fit.
-  add a,a        ; It makes the byte's
-                 ; high half.
-  add a,a
-  add a,a
-  add a,a
-  ld c,a
-
-; The same for the line.
-
-  ld hl,(LINENO)
-  ld de,(DBGLINE)
-  ld (DBGLINE),hl
-  or a
-  sbc hl,de      ; The line's step this
-                 ; time.
-  ex de,hl
-  call NIBBLE    ; A is that step, or 0.
-  ld b,a         ; The low half, kept
-                 ; apart for the test
-                 ; below.
-
-; This file's part number, in
-; its record.
-
-  ld hl,(CURNAME)
-  inc hl         ; Past the record's
-                 ; link and state.
-  inc hl
-  inc hl
-  ld e,(hl)
-
-; The part of the last statement.
-
-  ld a,(DBGPART)
-  cp e           ; A change of part has
-                 ; its own form.
-  jr nz,.part
-  ld a,b         ; The statement byte,
-                 ; both halves.
-  or c
-  jr z,.tag      ; Neither fits: the
-                 ; tagged form.
-  call DBGPUT    ; The byte itself.
-
-; An address that did not fit follows.
-
-  ld hl,(DBGADDR)
-  inc c          ; A zero high half
-                 ; means no address
-                 ; fitted.
-  dec c
-  call z,DBGWORD
-
-; So does a line that did not fit.
-
-  ld hl,(DBGLINE)
-  inc b          ; A zero low half means
-                 ; no line fitted.
-  dec b
-  call z,DBGWORD
-  ret
-
-.part:
-  ld a,e         ; Tag 10h carries part,
-                 ; address and line.
-  ld (DBGPART),a
-  ld a,$10
-  call DBGTAG    ; The tag's opening.
-
-; Then the part's number.
-
-  ld a,(DBGPART)
-  call DBGPUT
-  jr .both       ; The address and line
-                 ; are the common tail.
-
-.tag:
-  ld a,$01       ; Tag 01h carries
-                 ; address and line.
-  call DBGTAG    ; The tag's opening.
-
-.both:
-  ld hl,(DBGADDR)
-  call DBGWORD   ; The address, in full.
-
-; The line, in full.
-
-  ld hl,(DBGLINE)
-  jp DBGWORD
-
-; NIBBLE tests the step DE: A is its
-; value if it is from 1 to 15,
-; otherwise 0.
-
-NIBBLE:
-  ld a,d         ; A high byte means a
-                 ; step above 15.
-  or a
-  jr nz,.far
-  ld a,e         ; The low byte must
-                 ; be below 16.
-  cp 16          ; A step of 1 to 15 is
-                 ; returned as it is.
-  ret c
-
-.far:
-  xor a          ; Zero steps and long
-                 ; ones both give 0.
-  ret
-
 ; DBGSYM adds an 8-byte symbol record
 ; for the record at HL, its name packed
 ; in RADIX-40. Takes A the format's
-; flags, bit 7 for a private. Keeps HL.
+; flags, 0 for a global. Keeps HL.
 
 DBGSYM:
   push hl
@@ -427,182 +225,15 @@ DBGSYM:
   jr nz,.char
   ret
 
-; DBGPRIV writes the private group of
-; the scope closing: a count, then a
-; record for each. Called only with at
-; least one private. Changes
-; all registers.
-
-DBGPRIV:
-  ld a,$30       ; The group's tag.
-  call DBGTAG
-  ld hl,(PRIVH)  ; Count along the list.
-  ld de,0
-
-.cnt:
-  inc de
-  ld a,(hl)      ; The record's link,
-                 ; low byte.
-  inc hl
-  ld h,(hl)      ; And its high byte.
-  ld l,a
-  or h           ; A zero link ends the
-                 ; scope's list?
-  jr nz,.cnt
-  ex de,hl
-  call DBGWORD   ; The count first.
-  ld hl,(PRIVH)
-
-.rec:
-  ld a,$80       ; The format's private
-                 ; bit.
-  call DBGSYM
-  ld a,(hl)      ; The next private.
-  inc hl         ; Its link, high byte.
-  ld h,(hl)
-  ld l,a
-  or h           ; A zero link ends the
-                 ; group.
-  jr nz,.rec
-  ret
-
-; DBGLEN writes a file's length as the
-; file ends: the records read less what
-; lies after the first ^Z in the window
-; still held. A ^Z in an earlier window,
-; or padding skipped inside a comment,
-; is not subtracted from the length.
-; The recorded length is then too large.
-; Takes the file's place from RECS and
-; the window. Changes all registers.
-
-DBGLEN:
-  ld a,$60
-  call DBGTAG    ; The tag of a part's
-                 ; length.
-
-; This file's number is in its record.
-
-  ld hl,(CURNAME)
-  inc hl
-  inc hl
-  inc hl
-  ld a,(hl)
-  call DBGPUT    ; The part's number.
-  ld hl,WBUF     ; The first ^Z; the
-                 ; sentinel stops the
-                 ; search.
-  ld a,EOFCH     ; What CPIR looks for.
-  ld bc,0        ; A count that cannot
-                 ; run out first.
-  cpir
-  dec hl         ; HL is at it.
-  ex de,hl
-  ld hl,(WEND)   ; The sentinel's
-                 ; address.
-  or a
-  sbc hl,de      ; Bytes from the ^Z to
-                 ; the window's end.
-  jr nc,.in
-  ld hl,0
-
-.in:
-  ex de,hl
-  ld hl,(RECS)   ; A:HL becomes
-                 ; RECS*128: the file so
-                 ; far.
-  xor a          ; A collects the bit
-                 ; shifted out.
-  srl h
-  rr l
-  rra            ; Bit 0 of RECS lands
-                 ; in bit 7.
-  ld c,h         ; The top byte.
-  ld h,l         ; The middle byte.
-  ld l,a         ; The low byte.
-  or a
-  sbc hl,de      ; Less what lies past
-                 ; the end of text.
-  ld a,c
-  sbc a,0
-  ld c,a
-  call DBGWORD   ; Three bytes, low
-                 ; first.
-  ld a,c
-  jp DBGPUT
-
-; SEAL ends the source. The last private
-; group, the part names and the end
-; entry finish the stream. The image's
-; sum and end are taken now, before a
+; SEAL ends the source. The image's sum
+; and end are taken now, before a
 ; driver's bytes change. Goes on to
 ; the output.
 
 SEAL:
-  ld hl,(PRIVH)  ; The last scope's
-                 ; privates, if any.
-  ld a,h
-  or l
 
-; Written while the scope's list is
-; still whole.
-
-  call nz,DBGPRIV
-  ld a,$50       ; The parts, by number.
-  call DBGTAG
-  ld a,(NPARTS)  ; The number of names
-                 ; to come.
-  call DBGPUT
-  ld hl,(NAMEL)  ; Newest first: turn
-                 ; the list round.
-  ld de,0        ; The new list starts
-                 ; empty.
-
-.turn:
-  ld c,(hl)      ; The next file.
-  inc hl         ; Link's high byte; BC
-                 ; keeps the old link.
-  ld b,(hl)
-  ld (hl),d      ; This file's link goes
-                 ; backward.
-  dec hl
-  ld (hl),e
-  ex de,hl
-  ld h,b         ; On to the next file.
-  ld l,c
-  ld a,h         ; A zero link ends the
-                 ; old list.
-  or l
-  jr nz,.turn
-  ex de,hl       ; HL is the root now.
-
-.part:
-  push hl
-  ld de,NNAME    ; Eleven bytes of name
-                 ; and type.
-  add hl,de      ; HL at the name.
-  ld b,11
-
-.nm:
-  ld a,(hl)
-  call DBGPUT
-  inc hl
-  djnz .nm       ; The name goes out
-                 ; whole, with its type.
-  pop hl
-  ld a,(hl)      ; The next file along.
-  inc hl
-  ld h,(hl)
-  ld l,a
-  or h           ; A zero link ends the
-                 ; list.
-  jr nz,.part
-  ld a,$FF       ; The end entry.
-  call DBGTAG
-  call DBGPAD    ; The globals start on
-                 ; a record.
-
-; The header records which one.
+; Nothing precedes the globals, so the
+; header's record field is 0.
 
   ld hl,(DBGRECS)
   ld (DBGGREC),hl

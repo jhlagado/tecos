@@ -185,8 +185,8 @@ without a fill and implicit `ALIGN n` padding leave addresses absent from the
 data records. `DS count,fill`, including an explicit zero fill, remains data.
 ALIGN has only its existing boundary operand; it does not accept a fill.
 Raw COM/BIN and service output keep their existing zero-filled image rules.
-The debug file retains that logical image's addresses, reserved spans and sum;
-its checksum is not a checksum of the ASCII HEX file.
+The symbol file's header describes that logical image, reserved spans
+included: its sum is not a checksum of the ASCII HEX file.
 
 HEX uses the ordinary sliding image and fixup machinery, so a reference can
 be patched after its raw record has slid to disk. Sparse gaps still consume
@@ -272,7 +272,7 @@ LOOP:
 | Includes | 9 files deep: the root and eight |
 | Source files | 255 in a build; the 256th is refused as `includes too deep` |
 | A file | Any size; over 65,535 bytes is taken |
-| Lines | 65,535 in a file; past that the debug file's line numbers wrap |
+| Lines | 65,535 in a file; past that line numbers wrap |
 | Conditions | 16 deep where read; 255 in a branch not taken |
 | A line's code, before its comment | 128 characters, blanks counted: those before the comment, trailing ones and a line of blanks only. The 129th is refused as `line too long` at column 129. A line in a branch not taken, a `%INCLUDE` line, a false `%IF` and an active `%ELSE` aren't measured. A line much longer than 128 can be cut by the source window first and gives the error of its cut text instead; either way it is refused. A comment may be any length |
 
