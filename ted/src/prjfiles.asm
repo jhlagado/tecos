@@ -1,4 +1,49 @@
 
+; ESC [ n ~, as terminals send F5 to F12
+; and TEC-OS sends Fn with a digit. A is
+; n's first digit. F5 (15) builds and
+; runs, as ^T R; F9 (20) builds, as
+; ^T B. Any other key is read to its ~
+; and rings. Leaves as those keys do.
+
+COMFKEY:
+  sub '0'
+  ld e,a         ; The number so far.
+
+.digit:
+  push de
+  call REAESCBY  ; Changes BC, DE and
+                 ; HL.
+  pop de
+  jp c,COMUNS
+  cp '~'
+  jr z,.end
+  sub '0'
+  jp c,COMUNS
+  cp 10
+  jp nc,COMUNS
+  ld d,a
+  ld a,e
+  cp 25          ; A third digit would
+                 ; pass 255.
+  jp nc,COMUNS
+  add a,a
+  ld c,a         ; Twice the number.
+  add a,a
+  add a,a
+  add a,c        ; Ten times.
+  add a,d
+  ld e,a
+  jr .digit
+
+.end:
+  ld a,e
+  cp 15
+  jp z,COMRUN
+  cp 20
+  jp z,COMBLD
+  jp COMUNS
+
 ; ^T O: saves, asks, and chains TED
 ; NAME, the buffer becoming the previous
 ; file. One buffer stays. Takes nothing.

@@ -22,6 +22,10 @@ and comes back to the error or the place, `R` builds and runs the program and co
 key, `O` opens another file and `F` flips back. Each is a line the CCP could take,
 chained by TEC-OS's function 47.
 
+**F9** builds and **F5** builds and runs, as `^T B` and `^T R` do. TED reads them as a terminal
+sends them, `ESC [ 20 ~` and `ESC [ 15 ~`; on the TEC-1G's matrix keyboard they are Fn 9 and Fn 5,
+once TEC-OS sends those keys that way. Other function keys ring and change nothing.
+
 A file ends at its first `^Z`, or at a run of `00h` that fills the rest of its last record, as a
 file copied without a `^Z` is padded. A byte TED refuses stops TED with `EDIT error 03` and the
 byte's line and column, as `EDIT error 03 L3 C5`. It refuses a control other than tab, LF and a CR

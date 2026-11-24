@@ -173,6 +173,12 @@ COMESC:
   jr nz,COMUNS
   call REAESCBY
   jr c,COMUNS
+  cp '0'         ; A digit starts a
+                 ; function key's
+                 ; ESC [ n ~.
+  jr c,COMUNS
+  cp '9'+1
+  jp c,COMFKEY
   cp 'A'
   jr z,COMUP
   cp 'B'

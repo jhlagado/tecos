@@ -142,6 +142,24 @@ function keys(m, s, what, done = () => true) {
   m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), LIMIT, what);
 }
 
+/**
+ * S as a terminal sends a function key: every byte at once. Each of TED's
+ * BDOS 6 reads takes the next byte at once, as a serial terminal or TEC-OS's
+ * queued key tail delivers it. Then run as keys() does.
+ */
+function burst(m, s, what, done = () => true) {
+  const q = [...s].map((c) => c.charCodeAt(0)), cpu = m.cpu.cpu, step = m.step.bind(m);
+  m.step = () => {
+    if (q.length && m.pc === 5 && cpu.c === 6 && cpu.e === 0xff) {
+      cpu.pc = m.read(cpu.sp) | (m.read(cpu.sp + 1) << 8);
+      cpu.sp += 2;
+      cpu.a = cpu.l = q.shift();
+    }
+    return step();
+  };
+  try { m.runUntil(() => !q.length && m.waitingForInput() && done(), LIMIT, what); } finally { m.step = step; }
+}
+
 /** A card with TED, TAS, BAZA and FILES on A:, booted, with TED started on NAME. */
 function start(ted, name, files, baza = STAND.good, extra = {}) {
   const image = standardCard();
@@ -242,6 +260,55 @@ cases.push({
     return { ran, status: r.status().trim(), names: names(r.image) };
   },
   expect: (x) => x.ran && !x.names.includes("THOR.ERR"),
+});
+
+// 3b. F9 builds as ^T B does, F5 builds and runs as ^T R does: the
+// terminal sequences ESC [ 20 ~ and ESC [ 15 ~, which TEC-OS also sends
+// for Fn 9 and Fn 5. Another function key, here Delete's ESC [ 3 ~, is
+// read to its end and rings, changing nothing.
+cases.push({
+  id: "f9-build",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    r.at();
+    burst(r.m, "\x1b[20~", "the build's return", () => back(r) && /THOR\.PRJ: HELLO\.BAS/.test(r.status()));
+    return { line: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()), status: r.status().trim(), names: names(r.image) };
+  },
+  expect: (x) => x.line && x.names.includes("HELLO.COM") && !x.names.includes("THOR.ERR"),
+});
+cases.push({
+  id: "f9-build-error",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
+    r.at();
+    burst(r.m, "\x1b[20~", "the failed build's return", () => back(r) && /operands are not valid/.test(r.status()));
+    return { tas: /A(?::[^>\r\n]*)?>A:TAS HELLO\.ASM\r\n/.test(r.since()), cursor: word(r.m, CURSOR) };
+  },
+  expect: (x) => x.tas && x.cursor === 12,
+});
+cases.push({
+  id: "f5-run",
+  run(ted) {
+    const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
+    r.at();
+    burst(r.m, "\x1b[15~", "the program and the wait", () => /Press a key/.test(r.since()));
+    const ran = /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()) && /A(?::[^>\r\n]*)?>HELLO\r\nHI FROM BAS\r\n/.test(r.since());
+    keys(r.m, " ", "TED again", () => /TED +HELLO\.BAS/.test(r.status()));
+    return { ran, status: r.status().trim() };
+  },
+  expect: (x) => x.ran,
+});
+cases.push({
+  id: "other-fkey",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
+    const before = r.status().trim(), namesBefore = names(r.image), cursor = word(r.m, CURSOR);
+    r.at();
+    burst(r.m, "\x1b[3~", "the ring");
+    keys(r.m, "x", "a typed x", () => /L1 C2/.test(r.status()));
+    return { before, bell: r.since().includes("\x07"), chained: /A(?::[^>\r\n]*)?>/.test(r.since()), namesBefore, names: names(r.image), cursor, after: word(r.m, CURSOR) };
+  },
+  expect: (x) => x.bell && !x.chained && JSON.stringify(x.names) === JSON.stringify(x.namesBefore) && x.after === x.cursor + 1,
 });
 
 // 4. ^T D is gone: on an .ASM or a .BAS it rings as any unsupported
