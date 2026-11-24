@@ -13,6 +13,8 @@
 ; BAZA compiles it.
 
 BZLADDR   EQU   $0D
+STRLEN    EQU   765
+VARLEN    EQU   1785
 
 ; Run the program from its first line,
 ; with RST 1 to 5 claimed as a compiled
@@ -58,7 +60,9 @@ RUNSTMT:
   jr z,RUNNEXT
   cp BZVAR       ; LET, implied
   jp z,XLETV
-  cp BZVAR+1
+  cp BZVAR+1     ; an integer
+  jp z,XLETV
+  cp BZVAR+2     ; a string
   jp z,XLETV
   inc hl         ; past its token
   cp $88         ; LET
@@ -214,8 +218,8 @@ FLNONE:
   scf            ; none
   ret
 
-; PRINT: strings, ; and , for now. A
-; comma moves to the next 16-column
+; PRINT: expressions, ; and , for now.
+; A comma moves to the next 16-column
 ; zone. A newline follows unless ; or ,
 ; ends the list.
 
@@ -231,27 +235,36 @@ XPRINT:
   jr z,XPSEMI
   cp ','         ; the next zone
   jr z,XPCOMMA
-  cp BZSTR       ; a string
-  jr nz,XPNUM    ; else a number
-  inc hl         ; past the marker
+  call EXPR      ; DE = its slot
+  push hl
+  call TOPTAG
+  or a           ; a number?
+  jr z,XPNUM
+  ex de,hl       ; HL = the string
   ld b,(hl)      ; its length
   inc hl
-  call RT_PRINT  ; its bytes
-  jr XPRINT      ; the next item
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ex de,hl       ; HL = its bytes
+  inc b
+  dec b          ; empty?
+  call nz,RT_PRINT
+  jr XPDROP      ; the slot freed
 
 ; A number, as BAZA's code prints it:
 ; the formatter's text, then a space
 ; written after it.
 
 XPNUM:
-  call EXPR      ; DE = its slot
-  push hl
   ex de,hl       ; HL = the slot
   call F32FMT    ; HL text, B length
   call RT_PRINT  ; HL after the text
   ld (hl),32     ; a space after it
   ld b,1
   call RT_PRINT
+
+XPDROP:
   pop hl
   call DROPSLOT  ; the slot freed
   jr XPRINT      ; the next item
@@ -307,10 +320,12 @@ XPSPACE:
 
 XLETV:
   ld a,(hl)      ; the name's kind
+  cp BZVAR+2     ; a string?
+  jr z,XLSTR
   cp BZVAR       ; an f32
   jr z,XLKIND
   cp BZVAR+1     ; or an integer
-  jp nz,NOTIMPL  ; strings later
+  jp nz,SYNERR
 
 XLKIND:
   ld b,a         ; the kind
@@ -323,6 +338,7 @@ XLKIND:
   inc hl         ; past =
   push bc        ; kind and slot
   call EXPR      ; DE = the value
+  call NUMTOP    ; a number
   pop bc
   push hl        ; the source
   ld a,c
@@ -343,6 +359,29 @@ XLDONE:
   call DROPSLOT
   jp STMTEND     ; and on
 
+; A string: its descriptor copied to the
+; variable's cell.
+
+XLSTR:
+  inc hl
+  ld c,(hl)      ; its slot
+  inc hl
+  ld a,(hl)
+  cp $B2         ; =
+  jp nz,SYNERR
+  inc hl         ; past =
+  push bc
+  call EXPR      ; DE = the value
+  call STRTOP    ; a string
+  pop bc
+  push hl        ; the source
+  ld a,c
+  call STRCELL   ; HL = the cell
+  ex de,hl       ; DE cell, HL value
+  ld bc,3
+  ldir           ; the descriptor
+  jr XLDONE
+
 ; IF: a false condition, a value of
 ; zero, skips to its ELSE, or to the
 ; next line. A true one runs THEN's
@@ -350,6 +389,7 @@ XLDONE:
 
 XIF:
   call EXPR      ; DE = the value
+  call NUMTOP    ; a number
   push hl
   ex de,hl
   inc hl
@@ -471,7 +511,14 @@ VARINIT:
   inc hl         ; past the end word
   inc hl
   ld (VARBASE),hl
-  ld bc,1020     ; 255 cells
+  ld bc,1020     ; 255 number cells
+  add hl,bc      ; past them
+  ld (STRBASE),hl
+  ld bc,STRLEN
+  add hl,bc      ; past the strings'
+  ld (VAREND),hl
+  ld hl,(VARBASE)
+  ld bc,VARLEN   ; and the strings'
   push hl
   add hl,bc
   ex de,hl       ; DE = their end
@@ -482,7 +529,7 @@ VARINIT:
   sbc hl,de      ; room for them?
   jp c,OUTMEM
   pop hl
-  ld bc,1020
+  ld bc,VARLEN
 
 VIZERO:
   ld (hl),0      ; zero
@@ -491,32 +538,34 @@ VIZERO:
   ld a,b
   or c           ; all done?
   jr nz,VIZERO
-  ld hl,VSTK
-  ld (VSP),hl    ; no values yet
   ret
 
 ; Set the context as a compiled START
 ; does: the ceiling, the strings' top
-; 768 bytes below it, and the image's
-; end after the variable cells. Then
-; the control module's startup makes
-; the frame arena there and returns
-; through the RET at its CTAPP. Main
-; registers change.
+; 768 bytes below it, the image's end
+; after the variable cells and no
+; values. Then the control module's
+; startup makes the frame arena there
+; and returns through the RET at its
+; CTAPP, and the string module learns
+; its roots. Main registers change.
 
 CTXINIT:
   ld hl,(6)      ; the ceiling
   ld (RT_CTX+16),hl
   ld de,-768     ; the stack's share
-  add hl,de
+  add hl,de      ; its low end
   ld (RT_CTX+12),hl
-  ld hl,(VARBASE)
-  ld de,1020     ; past the cells
-  add hl,de
+  ld hl,(VAREND)
   ld (RT_CTX+14),hl
   ld (RT_CTX+10),hl
+  ld hl,VSTK     ; no values
   ld (RT_CTX+8),hl
-  jp CT_BOOT     ; frames, and back
+  call CT_BOOT   ; frames, and back
+  ld hl,(STRBASE)
+  ld de,STRLEN
+  ld bc,VSTK     ; the slots' base
+  jp ST_INIT     ; the roots
 
 ; FOR: the variable, =, the start, TO,
 ; the limit and an optional STEP. The
@@ -643,7 +692,7 @@ FORRES:
   ld (CURLINE),de
   push hl        ; the token
   ld hl,VSTK
-  ld (VSP),hl    ; no values
+  ld (RT_CTX+8),hl
   pop hl
   jp STMTEND     ; and on
 
@@ -725,6 +774,11 @@ SYNERR:
   ld b,MSGSYNLN
   jr RTERROR     ; raise it
 
+TYPEERR:
+  ld de,MSGTYPE
+  ld b,MSGTYPLN
+  jr RTERROR     ; raise it
+
 OUTMEM:
   ld de,MSGOUTM
   ld b,MSGOUTLN
@@ -749,7 +803,11 @@ MSGNOTLN  EQU   $-MSGNOTI
 MSGOUTM:  DB    "?OUT OF MEMORY ERROR"
           DB    " IN "
 MSGOUTLN  EQU   $-MSGOUTM
+MSGTYPE:  DB    "?TYPE MISMATCH"
+          DB    " ERROR IN "
+MSGTYPLN  EQU   $-MSGTYPE
 SPACE:    DB    " "
+VAREND:   DW    0
 CURLINE:  DW    0
 BODYAT:   DW    0
 FORCELL:  DW    0
