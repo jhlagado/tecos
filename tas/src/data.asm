@@ -448,7 +448,12 @@ HXFCB     EQU   HXOP+2
 HXIN      EQU   HXFCB+36
 HXOUT     EQU   HXIN+128
 HXDATA    EQU   HXOUT+128
-IMAGE     EQU   HXDATA+16
+
+; Source records and a visible mark.
+
+SPINTICK  EQU   HXDATA+16
+SPINON    EQU   SPINTICK+1
+IMAGE     EQU   SPINON+1
 
 ; Memory less address, at 0100h.
 
