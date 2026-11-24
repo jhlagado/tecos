@@ -1,0 +1,26 @@
+// Window-specific error mapping and retained RAM edits after frozen private spill.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {resolve,join,dirname} from 'node:path';
+import {root,tecos,sha,sources,fixtureSha256,bin,s,wide,put,setword,rig} from './vwfixture.mjs';
+const runnerSha256=sha(readFileSync(fileURLToPath(import.meta.url))),rows=[],original=Buffer.from(Array.from({length:4096},(_,i)=>65+i%26));
+function make(){const r=rig({text:original});r.m.write(s.VQMODE,1);r.m.write(s.VQSIZE,32);r.m.write(s.VEMODE,1);r.m.write(s.VTMODE,3);r.call('WOPEN');assert.equal(r.m.read(s.WERR),0);return r;}
+function call(r,name){r.call(name);return r.m.read(s.WERR);}
+function type(r,byte){r.m.write(s.WCHAR,byte);return call(r,'VWINS');}
+function read(r,pos,n=128){put(r.m,s.WDPOS,pos);setword(r.m,s.WREADLEN,n);const error=call(r,'WREAD'),count=r.m.read(s.WCOUNT)|r.m.read(s.WCOUNT+1)<<8;return {error,count,bytes:Buffer.from(Array.from({length:count},(_,i)=>r.m.read(s.WOUT+i)))};}
+function all(r,expected){for(let at=0;at<expected.length;){const q=read(r,at);assert.equal(q.error,0);assert.ok(q.count>0);assert.deepEqual(q.bytes,expected.subarray(at,at+q.count));at+=q.count;}}
+{
+ const r=make();assert.equal(type(r,90),0);const cursor=wide(r.m,s.WCPOS);r.m.write(s.VDISK,3);assert.equal(call(r,'WSPILL'),8);assert.equal(r.m.read(s.VERR),6);assert.equal(r.m.read(s.WDIRTY),1);assert.equal(wide(r.m,s.WCPOS),cursor);assert.equal(read(r,3000).error,8);const at=r.trace.length;assert.equal(type(r,26),6);assert.equal(r.trace.length,at);r.m.write(s.VDISK,2);assert.equal(call(r,'WSPILL'),0);all(r,Buffer.concat([Buffer.from([90]),original]));rows.push({case:'backend context is window code 8 while inserted SUB remains 6, state retained and clean retry allowed'});
+}
+{
+ const r=make();assert.equal(type(r,90),0);const done=r.fault(34,1,{target:'VAFCB',mode:'after'});assert.equal(call(r,'WSPILL'),2);done();assert.equal(r.m.read(s.VAREADY),2);const at=r.trace.length;assert.equal(type(r,89),0);assert.equal(r.trace.length,at);const expected=Buffer.concat([Buffer.from([90,89]),original]);assert.equal(call(r,'WGETLEN'),0);assert.equal(wide(r.m,s.WDOC),expected.length);all(r,expected);assert.equal(call(r,'WCLOSE'),7);assert.equal(r.m.read(s.WOPENED),1);assert.equal(r.m.read(s.WDIRTY),1);rows.push({case:'additional accepted RAM typing survives frozen spill, overlay stays complete and close refuses data loss'});
+}
+{
+ const r=rig({text:original});r.m.write(s.FN,32);setword(r.m,s.PARAM,7);r.call('INVOKE');r.call('WOPEN');assert.equal(r.m.read(s.WERR),8);assert.equal(r.m.read(s.WOPENED),0);assert.equal(r.m.read(s.VAREADY),0);assert.equal(r.m.read(s.VTREADY),0);rows.push({case:'wrong-user startup fails before private ownership/window publication'});
+}
+{
+ const r=make();assert.equal(type(r,90),0);const expected=Buffer.concat([Buffer.from([90]),original]),cursor=wide(r.m,s.WCPOS),before=Buffer.from(Array.from({length:1024},(_,i)=>r.m.read(s.WBUF+i))),done=r.fault(33,1,{target:'VTFCA',mode:'after'});put(r.m,s.WREQ,2048);assert.equal(call(r,'WMOVE'),2);done();assert.equal(wide(r.m,s.WCPOS),cursor);assert.deepEqual(Buffer.from(Array.from({length:1024},(_,i)=>r.m.read(s.WBUF+i))),before);assert.equal(r.m.read(s.WDIRTY),0);assert.equal(r.m.read(s.WUNSAVE),1);assert.equal(wide(r.m,s.VDOC),expected.length);const tail=wide(r.m,s.VATAIL);assert.equal(tail,640);all(r,expected);put(r.m,s.WREQ,2048);assert.equal(call(r,'WMOVE'),0);assert.equal(wide(r.m,s.VATAIL),tail);all(r,expected);rows.push({case:'load failure after certified spill retains same accepted text/cursor, retry does not append again'});
+}
+for(const[f,h]of Object.entries(sources))assert.equal(sha(readFileSync(join(root,'experimental/ted-paged/src',f))),h);assert.equal(sha(readFileSync(fileURLToPath(import.meta.url))),runnerSha256);assert.equal(sha(readFileSync(join(root,'experimental/ted-paged/test/vwfixture.mjs'))),fixtureSha256);
+const out=resolve(process.argv[2]??join(root,'build/ted-paged/vwcontext.json'));mkdirSync(dirname(out),{recursive:true});writeFileSync(out,JSON.stringify({scope:'Window load retry after successful private spill and error namespace separates SUB from captured-context conflict; dirty RAM and additional zero-I/O typing remain complete after selected frozen private-write failure, close refuses dirty data loss. Wrong-user startup refusal. No general spill retry/recovery, external source/media change, Save/UI or adoption qualification.',node:process.version,binaryBytes:bin.bytes.length,binarySha256:sha(bin.bytes),baselinePrefixBytes:9898,baselinePrefixSha256:sha(bin.bytes.subarray(0,9898)),externalNodeBuffersBytes:256,externalPathBytes:96,externalStructuralBytes:117,externalCrcTableBytes:1024,externalTextBuffersBytes:256,externalAppendInputBytes:1024,externalAppendRecordBytes:128,externalWindowBytes:1024,externalWindowStageBytes:512,externalWindowOutputBytes:128,externalReadAccumulationBytes:128,stackBytes:512,sources,runnerSha256,fixtureSha256,romSha256:sha(readFileSync(join(tecos,'build/tecos/tecos.rom'))),cases:rows.length,rows},null,2)+'\n');console.log(`Window context: ${rows.length} native cases passed; ${out}`);

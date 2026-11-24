@@ -18,7 +18,7 @@
       "path": "tas/src/data.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "627d1edf4944ac9bb808377053766c5dcd33fe781198b731ad3eb1cf21684105"
+      "sha256": "3d9c1bbbf4bd48fb8b56f27cf0aab51c241c0851a142cb8153c063a626451959"
     },
     {
       "path": "tas/src/debug.asm",
@@ -54,7 +54,7 @@
       "path": "tas/src/err.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "0c1b686fe1825cce11613a1aef4e4fa97662f4f1e6ddf8c1e1e26198ec9d96f3"
+      "sha256": "05a7a9beab320c243f4ec4bcea7622ef070ca42b1751a480ff6d53da506881fd"
     },
     {
       "path": "tas/src/expr.asm",
@@ -102,13 +102,13 @@
       "path": "tas/src/out.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "7836a0a4b41dac92b2ffae3a568af8c22d64f6f391adba3d1b4b060569000cd2"
+      "sha256": "3fcd498550b799c5c3f87d8b11fe461e24159df1364de60672668ea4c26c6662"
     },
     {
       "path": "tas/src/src.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "f11159f5869547acd5f52e8e302a36320de2dd8ec7475dbc897844a39e2379d5"
+      "sha256": "92299c6ebec324e27451cb78ca7b186078511b8dbe7df6dd2ded82471504f563"
     },
     {
       "path": "tas/src/stmt.asm",
@@ -1152,28 +1152,21 @@
     },
     {
       "path": "tas/src/data.asm",
-      "line": 451,
-      "text": "IMAGE     EQU   HXDATA+16",
-      "sha256": "824d626de19dd59d300123831ec21a7ba9c9fbc38cee8f13f16b15775d4a1024",
-      "reason": "Exact current directive/data declaration; native HEX source remains unqualified"
-    },
-    {
-      "path": "tas/src/data.asm",
-      "line": 455,
+      "line": 460,
       "text": "IMGD100   EQU   IMAGE-$0100",
       "sha256": "1842c7988e54644f8f1868b22fe8aacf97a768643f10d1dd1b7c38667ff19e99",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 459,
+      "line": 464,
       "text": "BSSLEN    EQU   IMAGE-BSS0",
       "sha256": "aac6ae881dab0fd1551e26c2232150347a39df3fb19b8584d8954b5411793650",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/data.asm",
-      "line": 463,
+      "line": 468,
       "text": "IMGNEG    EQU   0-IMAGE",
       "sha256": "b7834c61a02f78664978826283d4940f78f4e2306626fd3a34b24fc5d190522a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -2538,7 +2531,7 @@
     },
     {
       "path": "tas/src/err.asm",
-      "line": 412,
+      "line": 414,
       "text": "TXTNL:    ISTR  \"\\r\\n\"",
       "sha256": "3f4a0280ac8f714973bafdbca9596a23295158938f2f1768b337494aad61dbc4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -3091,35 +3084,35 @@
     },
     {
       "path": "tas/src/out.asm",
-      "line": 214,
+      "line": 216,
       "text": "  DB \"$$$\"",
       "sha256": "62af7db4c01fd8a47cbf5b72aa350336fe94457851cda543d1667551fe2af2a9",
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 219,
+      "line": 221,
       "text": "TXTOK:    ISTR  \" written\\r\\n\"",
       "sha256": "f7e480cd6eeb9c408f91cbe00a83ff7d06656b313dda038e23f08e59c8a79338",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 376,
+      "line": 378,
       "text": "TXTTHO:   DB    0,\"THOR    \"",
       "sha256": "657c5c582b2d2b0b1c507557c89448768c98d863bb79be88cffa561b846eea92",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 380,
+      "line": 382,
       "text": "TXTSES:   DB    \"SES\"",
       "sha256": "4b68d301ecee6597924909a64efd8ce3ada0609cf9a6b16c52d4c757ead39bcd",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 384,
+      "line": 386,
       "text": "TXTERR:   DB    \"ERR\"",
       "sha256": "2617582fb658cc8e4c6861df99d5e725234e63428d8738b690a321164bf102cb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
@@ -5664,6 +5657,34 @@
       "text": "FULLAL    EQU   SLIDE",
       "sha256": "af21a4fbc6544b20304d53c1c8140315bd023b5e6310f162ddb47bfaf2e03517",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 454,
+      "text": "SPINTICK  EQU   HXDATA+16",
+      "sha256": "7ef82b0c6b0d688b4bc0cbcfd73d534e9e8fb76104687290de888c8fd6a9ab9e",
+      "reason": "Progress workspace/table declaration; reviewed with animation change"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 455,
+      "text": "SPINON    EQU   SPINTICK+1",
+      "sha256": "30d9775f9d22ba07e1cffd9ce1be0905ef4095405c4f5813a61d1dca06649442",
+      "reason": "Progress workspace/table declaration; reviewed with animation change"
+    },
+    {
+      "path": "tas/src/data.asm",
+      "line": 456,
+      "text": "IMAGE     EQU   SPINON+1",
+      "sha256": "fb496cf74a2390e56f16bc29b8becc258fbbce4f244487ca60968939aeda6a8b",
+      "reason": "Progress workspace/table declaration; reviewed with animation change"
+    },
+    {
+      "path": "tas/src/src.asm",
+      "line": 632,
+      "text": "SPINMARK: DB    124,47,45,92",
+      "sha256": "c26db46369d297aed6d6fcd5b0578bc289d2d414ce8cdeb4d66c1de5fd1bfd10",
+      "reason": "Progress workspace/table declaration; reviewed with animation change"
     }
   ],
   "exceptions": [
@@ -5727,7 +5748,7 @@
   "rowHashFormat": "SHA256 of Latin1 text plus LF; whole-file hashes bind actual line endings",
   "sourceFiles": 23,
   "descriptorFiles": 0,
-  "sameLineDeclarations": 308,
+  "sameLineDeclarations": 311,
   "annotations": 0,
   "layoutCatalogRecords": 7,
   "expectedUnresolvedGeneratedInputs": [],

@@ -1,0 +1,200 @@
+{
+  "scope": "Native immutable original-record view only; no source Save, current-before-image journal, restart recovery or hardware qualification",
+  "externalCrcTableBytes": 1024,
+  "binaryBytes": 8463,
+  "binarySha256": "2a8187cfe49850b67a505ad932328a3973cdeb5a882fe24f862922c5502333fc",
+  "externalCoreBuffersBytes": 3328,
+  "stackReservationBytes": 256,
+  "sources": {
+    "ovprobe.asm": "530a58c50fde0cb6af4d0fb9f391f2acc99a88eaa627398dc7918b5964687c6d",
+    "orig.asm": "f8dbcc6354e52ea2777614bb80175d8c3b3fe2bdca38ac97e18b651c21031a0f",
+    "edit.asm": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1",
+    "cache.asm": "1045e16691fd5f1d1b5a349ad54486f93ff6a25a4cf0026b169aaae5a4d737d7",
+    "spans.asm": "0ae52e75bbb6859623e39be5a635f7c1846cc9fe928791c3865ade54b8406d90",
+    "index.asm": "8c8b3906cc5f6e841ed5a6a3caa7bd4e49264ad9906b9f7eccd722b65cf3bab1",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74"
+  },
+  "runnerSha256": "75a9a8e02ec98b6c6fe420f66307b1d4e141a848a035d5beeced75c36e27e206",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 26,
+  "rows": [
+    {
+      "case": "unbacked whole 64 KiB source uses negative filter and remains ordinary text",
+      "bytes": 65536,
+      "cycles": 41002336,
+      "secondsAt4MHz": 10.250584,
+      "sourceRecordReads": 512,
+      "backupRecordReads": 0,
+      "sectors": {
+        "read": 131,
+        "write": 0
+      }
+    },
+    {
+      "case": "eight guarded records survive real source overwrites and cold original-view reads",
+      "backupCycles": 14068625,
+      "backupSecondsAt4MHz": 3.51715625,
+      "bytes": 65536,
+      "cycles": 41991228,
+      "secondsAt4MHz": 10.497807,
+      "sourceRecordReads": 504,
+      "backupRecordReads": 16,
+      "sectors": {
+        "read": 133,
+        "write": 0
+      }
+    },
+    {
+      "case": "repeated source overwrite retains first original before-image without another backup write"
+    },
+    {
+      "case": "refreshing current-source identity leaves original owner and bytes intact"
+    },
+    {
+      "case": "private span insertion combines with original view after source overwrite",
+      "bytes": 65539,
+      "cycles": 43602682,
+      "secondsAt4MHz": 10.9006705,
+      "sourceRecordReads": 504,
+      "backupRecordReads": 16,
+      "sectors": {
+        "read": 139,
+        "write": 0
+      }
+    },
+    {
+      "case": "out-of-order new original backup retains every original/private-edit byte",
+      "bytes": 65539,
+      "cycles": 43385163,
+      "secondsAt4MHz": 10.84629075,
+      "sourceRecordReads": 503,
+      "backupRecordReads": 18,
+      "sectors": {
+        "read": 138,
+        "write": 0
+      }
+    },
+    {
+      "case": "filter collision above 128 KiB scans checked headers then falls through to correct source"
+    },
+    {
+      "case": "hint collision across 64 KiB falls back to full checked lookup, never to wrong source",
+      "bytes": 65537,
+      "cycles": 41591135,
+      "secondsAt4MHz": 10.39778375,
+      "sourceRecordReads": 511,
+      "backupRecordReads": 7,
+      "sectors": {
+        "read": 132,
+        "write": 0
+      }
+    },
+    {
+      "case": "backup packets cross 64 KiB with complete comparison in both equal-RAM modes",
+      "linear": {
+        "bytes": 65536,
+        "cycles": 2004087699,
+        "secondsAt4MHz": 501.02192475,
+        "sourceRecordReads": 383,
+        "backupRecordReads": 8514,
+        "sectors": {
+          "read": 8190,
+          "write": 0
+        }
+      },
+      "hinted": {
+        "bytes": 65536,
+        "cycles": 69324966,
+        "secondsAt4MHz": 17.3312415,
+        "sourceRecordReads": 383,
+        "backupRecordReads": 258,
+        "sectors": {
+          "read": 230,
+          "write": 0
+        }
+      },
+      "ratio": 28.90859981092526,
+      "comparison": "same native binary and RAM; same source/log first/last-record read and flush preconditioning; only hint flag changes; PG1/payload caches cleared, lower ROM caches not reset"
+    },
+    {
+      "case": "failed private append preserves accepted original view; retry succeeds",
+      "fn": 33,
+      "target": "OVSFCB",
+      "occurrence": 1
+    },
+    {
+      "case": "failed private append preserves accepted original view; retry succeeds",
+      "fn": 34,
+      "target": "OVDFCB",
+      "occurrence": 1
+    },
+    {
+      "case": "failed private append preserves accepted original view; retry succeeds",
+      "fn": 34,
+      "target": "OVDFCB",
+      "occurrence": 4
+    },
+    {
+      "case": "failed private append preserves accepted original view; retry succeeds",
+      "fn": 16,
+      "target": "OVDFCB",
+      "occurrence": 1
+    },
+    {
+      "case": "failed private append preserves accepted original view; retry succeeds",
+      "fn": 48,
+      "target": null,
+      "occurrence": 1
+    },
+    {
+      "case": "failed private append preserves accepted original view; retry succeeds",
+      "fn": 33,
+      "target": "OVDFCB",
+      "occurrence": 1
+    },
+    {
+      "case": "failed private append preserves accepted original view; retry succeeds",
+      "fn": 33,
+      "target": "OVDFCB",
+      "occurrence": 2
+    },
+    {
+      "case": "failed private append preserves accepted original view; retry succeeds",
+      "fn": 33,
+      "target": "OVDFCB",
+      "occurrence": 4
+    },
+    {
+      "case": "corrupt returned backup header/payload fails readback before publication",
+      "occurrence": 1
+    },
+    {
+      "case": "corrupt returned backup header/payload fails readback before publication",
+      "occurrence": 2
+    },
+    {
+      "case": "corrupt returned header/payload refuses wrong fallback to changed source; retry succeeds",
+      "occurrence": 1
+    },
+    {
+      "case": "corrupt returned header/payload refuses wrong fallback to changed source; retry succeeds",
+      "occurrence": 2
+    },
+    {
+      "case": "actual full-card backup failure retains accepted state and readable source"
+    },
+    {
+      "case": "foreign backup file refused and no source hook installed"
+    },
+    {
+      "case": "explicit B backup with source A preserves ordinary source and original view"
+    },
+    {
+      "case": "changed user/work drive rejected without reading wrong backing; original view survives restoration"
+    },
+    {
+      "case": "closed editor rejects backup; new source open clears the old provider hook"
+    }
+  ]
+}

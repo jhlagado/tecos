@@ -1,0 +1,111 @@
+{
+  "scope": "Native fresh physical-source identity primitive, not Save, original-view preservation, recovery or hardware qualification",
+  "oracle": "Node zlib CRC32, with canonical check vector",
+  "binaryBytes": 772,
+  "binarySha256": "12612034fd25ec18d8ad4a6aeeef692441413200247b6a6c92d212ad3b6a42f2",
+  "runnerSha256": "f4e38c8fd314ba0cda48d9264a2347c20b61922e15aa50b2550b1e6c28d9bab9",
+  "sources": {
+    "ident.asm": "7af2605b8b7df2df91ca8273778970e713d091a12c1d9d56509cef53d607b9b9",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2"
+  },
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 17,
+  "rows": [
+    {
+      "case": "zero physical records",
+      "physicalRecords": 0,
+      "logicalBytes": 0,
+      "crc32": 0,
+      "captureCycles": 28041,
+      "verifyCycles": 30314,
+      "verifySecondsAt4MHz": 0.0075785
+    },
+    {
+      "case": "empty SUB record",
+      "physicalRecords": 1,
+      "logicalBytes": 0,
+      "crc32": 3170916154,
+      "captureCycles": 353553,
+      "verifyCycles": 135077,
+      "verifySecondsAt4MHz": 0.03376925
+    },
+    {
+      "case": "exact 64 KiB physical EOF",
+      "physicalRecords": 512,
+      "logicalBytes": 65536,
+      "crc32": 2694514304,
+      "captureCycles": 85419746,
+      "verifyCycles": 85395219,
+      "verifySecondsAt4MHz": 21.34880475
+    },
+    {
+      "case": "64 KiB text plus physical SUB/padding",
+      "physicalRecords": 513,
+      "logicalBytes": 65536,
+      "crc32": 1891181540,
+      "captureCycles": 85746211,
+      "verifyCycles": 85723270,
+      "verifySecondsAt4MHz": 21.4308175
+    },
+    {
+      "case": "SUB at 128-byte boundary",
+      "physicalRecords": 2,
+      "logicalBytes": 128,
+      "crc32": 1396450132,
+      "captureCycles": 463236,
+      "verifyCycles": 244760,
+      "verifySecondsAt4MHz": 0.06119
+    },
+    {
+      "case": "opaque and mixed newline bytes",
+      "physicalRecords": 1,
+      "logicalBytes": 8,
+      "crc32": 3777733763,
+      "captureCycles": 354007,
+      "verifyCycles": 135531,
+      "verifySecondsAt4MHz": 0.03388275
+    },
+    {
+      "case": "explicit B binding with default A",
+      "physicalRecords": 1,
+      "logicalBytes": 8,
+      "crc32": 1353390536,
+      "captureCycles": 9830765,
+      "verifyCycles": 134743,
+      "verifySecondsAt4MHz": 0.03368575
+    },
+    {
+      "case": "external real-BDOS modification detected without replacing old baseline"
+    },
+    {
+      "case": "padding change detected even with unchanged logical text"
+    },
+    {
+      "case": "physical extension change detected even with unchanged logical text"
+    },
+    {
+      "case": "name mismatch rejected before source I/O"
+    },
+    {
+      "case": "drive mismatch rejected before source I/O"
+    },
+    {
+      "case": "user mismatch rejected before source I/O"
+    },
+    {
+      "case": "open/read/close returned error leaves baseline intact; retry succeeds",
+      "fn": 15
+    },
+    {
+      "case": "open/read/close returned error leaves baseline intact; retry succeeds",
+      "fn": 20
+    },
+    {
+      "case": "open/read/close returned error leaves baseline intact; retry succeeds",
+      "fn": 16
+    },
+    {
+      "case": "missing baseline and wildcard name refused"
+    }
+  ]
+}

@@ -1,0 +1,1291 @@
+{
+  "scope": "Same-binary/RAM isolated single-span vs 12-span leaf layouts, identical logical view/edits and selected packed-node boundary/integrity/error checks. No general splice/rebalance, text backing, production root/undo/GC/restart or hardware/review acceptance.",
+  "node": "v24.22.1",
+  "binaryBytes": 5269,
+  "binarySha256": "80b14938e231ffe4344d36a9836049109e22964e2a9ec7602d91e7a8d84ea108",
+  "externalNodeBuffersBytes": 256,
+  "externalPathBytes": 96,
+  "externalStructuralBytes": 117,
+  "externalCrcTableBytes": 1024,
+  "stackBytes": 512,
+  "sources": {
+    "vprobe.asm": "3b61aa3c6e42b686805eda9aa5efe6da5ec26e3ce2efd283682e3b90361c6314",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "v32.asm": "7b7d613afd009ab88b57eebc0acb39c00de22e657f79ea5f2c76c926c368bedb",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "vcore.asm": "0b3e42b896ede8a84f5ee31534daddf1de061276bde09c75d79835f18bedef10",
+    "vnode.asm": "50e6fd55a1babd3e471f9f028aa53da9438aa706aa0d35db20bc4db6dc10c8d8",
+    "vbatch.asm": "bf0d925188a6e144d07fb53bd7ff4a1d22b0d63a8889f5b6db11a2dec0b4aacc",
+    "vpack.asm": "c0b5a1e7d07924df54718852cbfe68ecf52dfeea1384ff3ad78567bb28f0af4a",
+    "vsplice.asm": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e",
+    "vavl.asm": "48c5e968af10737fd217b66645d1490a2d086ff7d60571b50c52d6ff8c889970",
+    "vstruct.asm": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300",
+    "vsplit.asm": "eb17ade8a43369908dd2bef9648935844efa0b8d452f3c10b83040c55b75ba90"
+  },
+  "runnerSha256": "60bb0082fdae176227043dd06392923c15276e05761bada4e919a46d1669f443",
+  "fixtureSha256": "e774826fb1ff6e6b90ef125c498337a9fe8cba49aced2af04bd455d09f98506c",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "comparison": "Independent native machines with identical binary/RAM/logical descriptors and edits, both using whole-path barrier. Physical tree shape/layout and warmed ROM cache state differ by design; cache capacity is unchanged, not independently cold-normalized. Setup/model checking excluded.",
+  "summary": [
+    {
+      "packed": false,
+      "medianSecondsAt4MHz": 1.6376772499999999,
+      "medianCycles": 6550709,
+      "medianNodeReads": 26,
+      "medianNodeWrites": 9,
+      "medianFlushes": 1,
+      "before": {
+        "logicalBytes": 81792,
+        "allocatedBytes": 81920,
+        "directoryEntries": 3,
+        "nodes": 639
+      },
+      "after": {
+        "logicalBytes": 120064,
+        "allocatedBytes": 122880,
+        "directoryEntries": 4,
+        "nodes": 938
+      }
+    },
+    {
+      "packed": true,
+      "medianSecondsAt4MHz": 0.8726745,
+      "medianCycles": 3490698,
+      "medianNodeReads": 17,
+      "medianNodeWrites": 6,
+      "medianFlushes": 1,
+      "before": {
+        "logicalBytes": 6784,
+        "allocatedBytes": 8192,
+        "directoryEntries": 1,
+        "nodes": 53
+      },
+      "after": {
+        "logicalBytes": 30848,
+        "allocatedBytes": 32768,
+        "directoryEntries": 1,
+        "nodes": 241
+      }
+    }
+  ],
+  "cases": 43,
+  "rows": [
+    {
+      "case": "native construction and complete seek oracle for identical 320-span/65,595-byte logical view",
+      "layouts": [
+        {
+          "logicalBytes": 81792,
+          "allocatedBytes": 81920,
+          "directoryEntries": 3,
+          "nodes": 639
+        },
+        {
+          "logicalBytes": 6784,
+          "allocatedBytes": 8192,
+          "directoryEntries": 1,
+          "nodes": 53
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 157,
+      "position": 32173,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 648,
+          "root": 648,
+          "next": 649,
+          "ready": 1,
+          "cycles": 5876165,
+          "secondsAt4MHz": 1.46904125,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 5,
+          "error": 0,
+          "result": 58,
+          "root": 58,
+          "next": 59,
+          "ready": 1,
+          "cycles": 2748891,
+          "secondsAt4MHz": 0.68722275,
+          "nodeWrites": 5,
+          "nodeReads": 14,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 157,
+      "position": 32173,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 657,
+          "root": 657,
+          "next": 658,
+          "ready": 1,
+          "cycles": 5610955,
+          "secondsAt4MHz": 1.40273875,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 5,
+          "error": 0,
+          "result": 63,
+          "root": 63,
+          "next": 64,
+          "ready": 1,
+          "cycles": 2751148,
+          "secondsAt4MHz": 0.687787,
+          "nodeWrites": 5,
+          "nodeReads": 14,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 168,
+      "position": 34530,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 667,
+          "root": 667,
+          "next": 668,
+          "ready": 1,
+          "cycles": 6112316,
+          "secondsAt4MHz": 1.528079,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 69,
+          "root": 69,
+          "next": 70,
+          "ready": 1,
+          "cycles": 3011732,
+          "secondsAt4MHz": 0.752933,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 66,
+      "position": 13530,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 676,
+          "root": 676,
+          "next": 677,
+          "ready": 1,
+          "cycles": 5788639,
+          "secondsAt4MHz": 1.44715975,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 75,
+          "root": 75,
+          "next": 76,
+          "ready": 1,
+          "cycles": 3209509,
+          "secondsAt4MHz": 0.80237725,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 253,
+      "position": 51995,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 686,
+          "root": 686,
+          "next": 687,
+          "ready": 1,
+          "cycles": 7454077,
+          "secondsAt4MHz": 1.86351925,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 81,
+          "root": 81,
+          "next": 82,
+          "ready": 1,
+          "cycles": 3429457,
+          "secondsAt4MHz": 0.85736425,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 117,
+      "position": 23962,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 695,
+          "root": 695,
+          "next": 696,
+          "ready": 1,
+          "cycles": 6233183,
+          "secondsAt4MHz": 1.55829575,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 87,
+          "root": 87,
+          "next": 88,
+          "ready": 1,
+          "cycles": 3215958,
+          "secondsAt4MHz": 0.8039895,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 290,
+      "position": 59590,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 704,
+          "root": 704,
+          "next": 705,
+          "ready": 1,
+          "cycles": 6263591,
+          "secondsAt4MHz": 1.56589775,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 93,
+          "root": 93,
+          "next": 94,
+          "ready": 1,
+          "cycles": 3434251,
+          "secondsAt4MHz": 0.85856275,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 128,
+      "position": 26162,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 714,
+          "root": 714,
+          "next": 715,
+          "ready": 1,
+          "cycles": 6606155,
+          "secondsAt4MHz": 1.65153875,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 99,
+          "root": 99,
+          "next": 100,
+          "ready": 1,
+          "cycles": 3015809,
+          "secondsAt4MHz": 0.75395225,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 85,
+      "position": 17404,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 723,
+          "root": 723,
+          "next": 724,
+          "ready": 1,
+          "cycles": 6454407,
+          "secondsAt4MHz": 1.61360175,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 105,
+          "root": 105,
+          "next": 106,
+          "ready": 1,
+          "cycles": 3435009,
+          "secondsAt4MHz": 0.85875225,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 104,
+      "position": 21328,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 733,
+          "root": 733,
+          "next": 734,
+          "ready": 1,
+          "cycles": 6756276,
+          "secondsAt4MHz": 1.689069,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 111,
+          "root": 111,
+          "next": 112,
+          "ready": 1,
+          "cycles": 3226929,
+          "secondsAt4MHz": 0.80673225,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 126,
+      "position": 25691,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 742,
+          "root": 742,
+          "next": 743,
+          "ready": 1,
+          "cycles": 5850255,
+          "secondsAt4MHz": 1.46256375,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 117,
+          "root": 117,
+          "next": 118,
+          "ready": 1,
+          "cycles": 3668180,
+          "secondsAt4MHz": 0.917045,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 60,
+      "position": 12285,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 751,
+          "root": 751,
+          "next": 752,
+          "ready": 1,
+          "cycles": 6250905,
+          "secondsAt4MHz": 1.56272625,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 123,
+          "root": 123,
+          "next": 124,
+          "ready": 1,
+          "cycles": 3198657,
+          "secondsAt4MHz": 0.79966425,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 164,
+      "position": 33338,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 761,
+          "root": 761,
+          "next": 762,
+          "ready": 1,
+          "cycles": 6566295,
+          "secondsAt4MHz": 1.64157375,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 5,
+          "error": 0,
+          "result": 128,
+          "root": 128,
+          "next": 129,
+          "ready": 1,
+          "cycles": 2752227,
+          "secondsAt4MHz": 0.68805675,
+          "nodeWrites": 5,
+          "nodeReads": 14,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 232,
+      "position": 47181,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 770,
+          "root": 770,
+          "next": 771,
+          "ready": 1,
+          "cycles": 6625888,
+          "secondsAt4MHz": 1.656472,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 134,
+          "root": 134,
+          "next": 135,
+          "ready": 1,
+          "cycles": 3134331,
+          "secondsAt4MHz": 0.78358275,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 172,
+      "position": 34872,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 779,
+          "root": 779,
+          "next": 780,
+          "ready": 1,
+          "cycles": 6070617,
+          "secondsAt4MHz": 1.51765425,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 140,
+          "root": 140,
+          "next": 141,
+          "ready": 1,
+          "cycles": 3439012,
+          "secondsAt4MHz": 0.859753,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 116,
+      "position": 23609,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 788,
+          "root": 788,
+          "next": 789,
+          "ready": 1,
+          "cycles": 6939436,
+          "secondsAt4MHz": 1.734859,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 146,
+          "root": 146,
+          "next": 147,
+          "ready": 1,
+          "cycles": 3600382,
+          "secondsAt4MHz": 0.9000955,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 147,
+      "position": 29736,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 797,
+          "root": 797,
+          "next": 798,
+          "ready": 1,
+          "cycles": 6535123,
+          "secondsAt4MHz": 1.63378075,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 152,
+          "root": 152,
+          "next": 153,
+          "ready": 1,
+          "cycles": 3922660,
+          "secondsAt4MHz": 0.980665,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 128,
+      "position": 25910,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 807,
+          "root": 807,
+          "next": 808,
+          "ready": 1,
+          "cycles": 5976970,
+          "secondsAt4MHz": 1.4942425,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 158,
+          "root": 158,
+          "next": 159,
+          "ready": 1,
+          "cycles": 3747127,
+          "secondsAt4MHz": 0.93678175,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 281,
+      "position": 57252,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 816,
+          "root": 816,
+          "next": 817,
+          "ready": 1,
+          "cycles": 6978655,
+          "secondsAt4MHz": 1.74466375,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 164,
+          "root": 164,
+          "next": 165,
+          "ready": 1,
+          "cycles": 3432970,
+          "secondsAt4MHz": 0.8582425,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 89,
+      "position": 18176,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 826,
+          "root": 826,
+          "next": 827,
+          "ready": 1,
+          "cycles": 7027454,
+          "secondsAt4MHz": 1.7568635,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 170,
+          "root": 170,
+          "next": 171,
+          "ready": 1,
+          "cycles": 3678569,
+          "secondsAt4MHz": 0.91964225,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 174,
+      "position": 35475,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 836,
+          "root": 836,
+          "next": 837,
+          "ready": 1,
+          "cycles": 7316359,
+          "secondsAt4MHz": 1.82908975,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 176,
+          "root": 176,
+          "next": 177,
+          "ready": 1,
+          "cycles": 3543920,
+          "secondsAt4MHz": 0.88598,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 281,
+      "position": 57369,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 845,
+          "root": 845,
+          "next": 846,
+          "ready": 1,
+          "cycles": 6133329,
+          "secondsAt4MHz": 1.53333225,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 182,
+          "root": 182,
+          "next": 183,
+          "ready": 1,
+          "cycles": 3770348,
+          "secondsAt4MHz": 0.942587,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 142,
+      "position": 28836,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 854,
+          "root": 854,
+          "next": 855,
+          "ready": 1,
+          "cycles": 7191083,
+          "secondsAt4MHz": 1.79777075,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 188,
+          "root": 188,
+          "next": 189,
+          "ready": 1,
+          "cycles": 3757239,
+          "secondsAt4MHz": 0.93930975,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 266,
+      "position": 54243,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 863,
+          "root": 863,
+          "next": 864,
+          "ready": 1,
+          "cycles": 6779810,
+          "secondsAt4MHz": 1.6949525,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 194,
+          "root": 194,
+          "next": 195,
+          "ready": 1,
+          "cycles": 3697359,
+          "secondsAt4MHz": 0.92433975,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 146,
+      "position": 29592,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 872,
+          "root": 872,
+          "next": 873,
+          "ready": 1,
+          "cycles": 5916006,
+          "secondsAt4MHz": 1.4790015,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 200,
+          "root": 200,
+          "next": 201,
+          "ready": 1,
+          "cycles": 3542384,
+          "secondsAt4MHz": 0.885596,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 142,
+      "position": 28836,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 881,
+          "root": 881,
+          "next": 882,
+          "ready": 1,
+          "cycles": 5896552,
+          "secondsAt4MHz": 1.474138,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 206,
+          "root": 206,
+          "next": 207,
+          "ready": 1,
+          "cycles": 3976637,
+          "secondsAt4MHz": 0.99415925,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 270,
+      "position": 55031,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 890,
+          "root": 890,
+          "next": 891,
+          "ready": 1,
+          "cycles": 6769381,
+          "secondsAt4MHz": 1.69234525,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 212,
+          "root": 212,
+          "next": 213,
+          "ready": 1,
+          "cycles": 3543716,
+          "secondsAt4MHz": 0.885929,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 294,
+      "position": 60150,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 900,
+          "root": 900,
+          "next": 901,
+          "ready": 1,
+          "cycles": 6932541,
+          "secondsAt4MHz": 1.73313525,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 218,
+          "root": 218,
+          "next": 219,
+          "ready": 1,
+          "cycles": 3962950,
+          "secondsAt4MHz": 0.9907375,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 211,
+      "position": 43116,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 909,
+          "root": 909,
+          "next": 910,
+          "ready": 1,
+          "cycles": 6981181,
+          "secondsAt4MHz": 1.74529525,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 224,
+          "root": 224,
+          "next": 225,
+          "ready": 1,
+          "cycles": 4150408,
+          "secondsAt4MHz": 1.037602,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 39,
+      "position": 7980,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 919,
+          "root": 919,
+          "next": 920,
+          "ready": 1,
+          "cycles": 6373097,
+          "secondsAt4MHz": 1.59327425,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 5,
+          "error": 0,
+          "result": 229,
+          "root": 229,
+          "next": 230,
+          "ready": 1,
+          "cycles": 2965586,
+          "secondsAt4MHz": 0.7413965,
+          "nodeWrites": 5,
+          "nodeReads": 14,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 294,
+      "position": 59976,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 10,
+          "error": 0,
+          "result": 929,
+          "root": 929,
+          "next": 930,
+          "ready": 1,
+          "cycles": 6682450,
+          "secondsAt4MHz": 1.6706125,
+          "nodeWrites": 10,
+          "nodeReads": 29,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 235,
+          "root": 235,
+          "next": 236,
+          "ready": 1,
+          "cycles": 3545030,
+          "secondsAt4MHz": 0.8862575,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "identical seeded descriptor replacement, independent native mappings/prefixes and full decoded model",
+      "index": 190,
+      "position": 38697,
+      "samples": [
+        {
+          "packed": false,
+          "pathLength": 9,
+          "error": 0,
+          "result": 938,
+          "root": 938,
+          "next": 939,
+          "ready": 1,
+          "cycles": 6764252,
+          "secondsAt4MHz": 1.691063,
+          "nodeWrites": 9,
+          "nodeReads": 26,
+          "flushes": 1
+        },
+        {
+          "packed": true,
+          "pathLength": 6,
+          "error": 0,
+          "result": 241,
+          "root": 241,
+          "next": 242,
+          "ready": 1,
+          "cycles": 4420212,
+          "secondsAt4MHz": 1.105053,
+          "nodeWrites": 6,
+          "nodeReads": 17,
+          "flushes": 1
+        }
+      ]
+    },
+    {
+      "case": "complete final seek checks and retained prior roots for both layouts",
+      "retainedRootsPerLayout": 4,
+      "layouts": [
+        {
+          "logicalBytes": 120064,
+          "allocatedBytes": 122880,
+          "directoryEntries": 4,
+          "nodes": 938
+        },
+        {
+          "logicalBytes": 30848,
+          "allocatedBytes": 32768,
+          "directoryEntries": 1,
+          "nodes": 241
+        }
+      ]
+    },
+    {
+      "case": "packed u32 descriptor boundary and variable length across 64/128 KiB",
+      "error": 0,
+      "result": 2,
+      "root": 2,
+      "next": 3,
+      "ready": 1,
+      "cycles": 682421,
+      "secondsAt4MHz": 0.17060525,
+      "nodeWrites": 1,
+      "nodeReads": 2,
+      "flushes": 1
+    },
+    {
+      "case": "single-span and packed leaf types coexist in one checked tree"
+    },
+    {
+      "case": "all twelve packed descriptor slots replace at exact starts without touching neighbors"
+    },
+    {
+      "case": "packed count, per-reference and summed-length invalid inputs refuse before node allocation"
+    },
+    {
+      "case": "checksum-valid malformed packed node refuses before use, including an unselected descriptor",
+      "change": "count"
+    },
+    {
+      "case": "checksum-valid malformed packed node refuses before use, including an unselected descriptor",
+      "change": "unselected kind"
+    },
+    {
+      "case": "checksum-valid malformed packed node refuses before use, including an unselected descriptor",
+      "change": "sum"
+    },
+    {
+      "case": "packed mutation write/readback uncertainty retains accepted root and freezes",
+      "mode": "after",
+      "error": 2,
+      "result": 0,
+      "root": 3,
+      "next": 5,
+      "ready": 2,
+      "cycles": 673631,
+      "secondsAt4MHz": 0.16840775,
+      "nodeWrites": 1,
+      "nodeReads": 2,
+      "flushes": 1
+    },
+    {
+      "case": "packed mutation write/readback uncertainty retains accepted root and freezes",
+      "mode": "valid",
+      "error": 2,
+      "result": 0,
+      "root": 3,
+      "next": 6,
+      "ready": 2,
+      "cycles": 1381087,
+      "secondsAt4MHz": 0.34527175,
+      "nodeWrites": 2,
+      "nodeReads": 5,
+      "flushes": 1
+    }
+  ]
+}

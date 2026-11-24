@@ -203,6 +203,8 @@ OUTCLOSE:
 
 ; Tell the user it worked.
 
+  call SPINCLR   ; Completion overwrites
+                 ; a cleared mark.
   ld hl,OUTFCB+1
   call PRNAME
   ld hl,TXTOK

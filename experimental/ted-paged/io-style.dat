@@ -1,0 +1,154 @@
+{
+  "root": ".",
+  "files": [
+    {
+      "path": "src/ioprobe.asm",
+      "namespace": "pgio",
+      "kind": "source",
+      "sha256": "30af6c99aca16e3e1038fe3bde4aef1b96e1af662bca2c41affd5d327f1df075"
+    }
+  ],
+  "protectedRows": [
+    {
+      "path": "src/ioprobe.asm",
+      "line": 10,
+      "text": "BDOS      EQU   5",
+      "sha256": "cae9e5bf7551f303b5c2ffa5b1e7befcc1f03f1baab7f665388beedeb3e3a3aa",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 11,
+      "text": "STACK     EQU   $3F00",
+      "sha256": "f551df8b5cec671f45165cb339fc1f3612f0aae866d5c80bccf8101b960b25a1",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 12,
+      "text": "BUFFER    EQU   $4000",
+      "sha256": "879888006c95ffb20cade8048ecb7f914a5b84d3e20ad43a62bb5a0ef71c8e2d",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 13,
+      "text": "BUFEND    EQU   BUFFER+2048",
+      "sha256": "752ac3dc207c5729927aca2397db88b3eeee7817726a3fc854c3d93a7f915dbf",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 15,
+      "text": "  ORG $100",
+      "sha256": "91f07922fec7956013b43aab87662aba247baf5aaf759d5dac6780da67ef0388",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 271,
+      "text": "MODE:     DB    1",
+      "sha256": "f1e73de9b06c832ae4af81732d1da9a9a7565580dea1816c9f2854b9fe363f95",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 272,
+      "text": "BATCH:    DB    1",
+      "sha256": "2c8b77df92597c55638de040ef1eb8dd6bfed3be00a0a6d82bc7cf420612f235",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 273,
+      "text": "ERROR:    DB    0",
+      "sha256": "bca9257ab09d00cff40db290b6a8648fd229832609ae79392f482eb2f0721be4",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 274,
+      "text": "CLEANERR: DB    0",
+      "sha256": "9c62457f1f43297f0205a197e18b672c5a857a1fc27898ecad75f7c0aecf6d9d",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 275,
+      "text": "SRCOPEN:  DB    0",
+      "sha256": "b3c44a8d04848e2fefbda5dcde97d09deae4d8a874578594996d491d43a8250b",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 276,
+      "text": "OWNED:    DB    0",
+      "sha256": "5e2b9aa0012e53853efee64b882aedc96ebcb60e5813cb259305f8f695776386",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 277,
+      "text": "ATEND:    DB    0",
+      "sha256": "a3ef6da8f156ece1b26f7eb8df2fe53bbb01a93bfd86a7b967806df3722b2550",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 278,
+      "text": "FILLED:   DB    0",
+      "sha256": "32da60d9285de6fba513ee7dc41fd3e18d349fea01668ae15c1edf72c82cf094",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 279,
+      "text": "PHASE:    DB    0",
+      "sha256": "1d251c65d6e00afe8fe2b2284eda6bde9868fbbae90ccbdf8d8ed546ba0fe25a",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 280,
+      "text": "BUFAT:    DW    BUFFER",
+      "sha256": "a2476a451d3820738cd759ade74eedf3d91385334bd9039b821d00c24a170a47",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 281,
+      "text": "SRCFCB:   DB    0,\"SOURCE  TXT\"",
+      "sha256": "042610687e3fc7ca0890937f2ca8cfd395d7ae7fec41910c38500813568c4c7a",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 282,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 283,
+      "text": "OUTFCB:   DB    0,\"WORK    TMP\"",
+      "sha256": "3bd0eab9e2426d51a373027b59bf61317eb8d18639217a5532d2192fea56b646",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 284,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    },
+    {
+      "path": "src/ioprobe.asm",
+      "line": 287,
+      "text": "  DS (STACK-256-$)>>15",
+      "sha256": "7ca22e5302a5afca4d50328e8592c66101f0191d44787df15bef57126f86c75e",
+      "reason": "Native experimental I/O probe data/layout, not independent acceptance"
+    }
+  ],
+  "exceptions": []
+}

@@ -1,0 +1,394 @@
+{
+  "scope": "Optional conservative pre-mutation budget using existing node-ID bound, dense file-size checks, supported wide-map 2/4-KiB DPBs, per-file block/extent rounding, free records and full raw-directory enumeration. Same-media nonreentrant two-file workload, no physical space lock/reservation, no complete bound proof, sparse/external file mutation, recovery/compaction/Save/UI or adoption qualification. Deliberate early refusal and query overhead retained.",
+  "node": "v24.22.1",
+  "binaryBytes": 13518,
+  "binarySha256": "56bdef49215aa0ce71b1a97a44a8e772e9f59276b1cb54cdeb54993465dc1c4b",
+  "externalPriorArenasBytes": 6229,
+  "externalDirectoryBufferBytes": 128,
+  "sources": {
+    "vprobe.asm": "3f9f63c0380070bbca8b24464cb69d4aecc767303048054f4a14439cafd48696",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "v32.asm": "7b7d613afd009ab88b57eebc0acb39c00de22e657f79ea5f2c76c926c368bedb",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "vcore.asm": "3a3e6b07a264e0d589b0e425707a680ab90f3cf607d731585401db61629721af",
+    "vnode.asm": "503f8e02e6a9ba2b7e64d69c2a46f87d094e5d78ea676899c40aa8cff4b28cfe",
+    "vbatch.asm": "6250597abf1bc17ab6362f28419e81dcd07c64af24c1b33bc791effb134721ce",
+    "vpack.asm": "377ceae14cd3bf8f99f32009bb9f99afa98b373be32bc7b26751e7c7c6e14036",
+    "vsplice.asm": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e",
+    "vavl.asm": "ce8172f0317a3f52918d127523425d3f84744c5f0bb072593ca56c45821e0fe6",
+    "vstruct.asm": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300",
+    "vsplit.asm": "557c141033abe8b7ea8a7d8132549829a2eebab805a44e591c2aa23c694cb0f8",
+    "vrange.asm": "f6ecd531b58e5bff735a63a644f49f4d191b067f1146861d3f29a17e2a9ed72c",
+    "vcoal.asm": "3e92947d68714a3a581e3769bd7df3950e49202b87e6aa17899d4a50f29e39b2",
+    "vchunk.asm": "5473d7e0ace6093bc5dc94a0f6d65afed20ba6e33b1dd0bb17bc93daac5def4c",
+    "vtprobe.asm": "b4e9573bd598edea3e83da146da94614c7a10d43d48c1cff006b0fabf4e24c18",
+    "vtext.asm": "d23a7cdb7d848126a4518c74d90b9eca4a2ead7787b0e4ba00a0ad090697177b",
+    "vtfast.asm": "c02f9a25e2467e6cb158b959eb32ea0a6717f71e278782b5de2254567f016694",
+    "vhread.asm": "f08e0a9cfb5445886eb3ec0feef0f047d7388a98eb96e84b8765f245b5acc4fe",
+    "vsappend.asm": "4fb00e07da86ba73efdc288fcafe39a63665c9d4f174bd8e5d2d675ec706babb",
+    "vbprobe.asm": "7b0050655cd8de8d255a814a650839ac9dfd185b4c2a77882ab5d233ee779752",
+    "vdadapt.asm": "f2f8c1d508f1fb879d63fd4de7e7323e2e8745ed1c0b9b8277bd692ac02410d4",
+    "window.asm": "0aa8b8314abbca2052767d130b4bc38f10b66f5647533645d5b297bdcc59b4f0",
+    "vdiff.asm": "04ad7236c850409ab18edeb0c6da6a0e80ea6d4c3c9017a23806ab5247842861",
+    "vbspace.asm": "04b6eed35b960bff8b8783501867264cf36412a14eb827b0244ffa14dc64043a"
+  },
+  "runnerSha256": "b7c69893199e34732864f72b5df7538e5e1cab9c228f39adfc593ea3856468bf",
+  "fixtureSha256": "9a2671fa293de0cbfd6b16ea1a3ce34783134861b51526ac97ff1f041d6eb089",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 40,
+  "rows": [
+    {
+      "case": "admitted spill, exact conservative rounding, actual allocation within bound and default restored",
+      "work": 1,
+      "policy": 0,
+      "mode": 0,
+      "cycles": 4281299,
+      "secondsAt4MHz": 1.07032475,
+      "actualBlocks": 1,
+      "actualDir": 0,
+      "stats": null
+    },
+    {
+      "case": "admitted spill, exact conservative rounding, actual allocation within bound and default restored",
+      "work": 1,
+      "policy": 0,
+      "mode": 1,
+      "cycles": 9926903,
+      "secondsAt4MHz": 2.48172575,
+      "actualBlocks": 1,
+      "actualDir": 0,
+      "stats": {
+        "VSLOG": 0,
+        "VSENDLOG": 5,
+        "VSINDEX": 1,
+        "VSENDIDX": 427,
+        "VSFREE": 7968,
+        "VSDFREE": 252,
+        "VSBNEED": 27,
+        "VSNEDIR": 3
+      }
+    },
+    {
+      "case": "admitted spill, exact conservative rounding, actual allocation within bound and default restored",
+      "work": 1,
+      "policy": 1,
+      "mode": 0,
+      "cycles": 3679532,
+      "secondsAt4MHz": 0.919883,
+      "actualBlocks": 1,
+      "actualDir": 0,
+      "stats": null
+    },
+    {
+      "case": "admitted spill, exact conservative rounding, actual allocation within bound and default restored",
+      "work": 1,
+      "policy": 1,
+      "mode": 1,
+      "cycles": 9326965,
+      "secondsAt4MHz": 2.33174125,
+      "actualBlocks": 1,
+      "actualDir": 0,
+      "stats": {
+        "VSLOG": 0,
+        "VSENDLOG": 1,
+        "VSINDEX": 1,
+        "VSENDIDX": 427,
+        "VSFREE": 7968,
+        "VSDFREE": 252,
+        "VSBNEED": 27,
+        "VSNEDIR": 3
+      }
+    },
+    {
+      "case": "admitted spill, exact conservative rounding, actual allocation within bound and default restored",
+      "work": 2,
+      "policy": 0,
+      "mode": 0,
+      "cycles": 4275458,
+      "secondsAt4MHz": 1.0688645,
+      "actualBlocks": 1,
+      "actualDir": 0,
+      "stats": null
+    },
+    {
+      "case": "admitted spill, exact conservative rounding, actual allocation within bound and default restored",
+      "work": 2,
+      "policy": 0,
+      "mode": 1,
+      "cycles": 16359419,
+      "secondsAt4MHz": 4.08985475,
+      "actualBlocks": 1,
+      "actualDir": 0,
+      "stats": {
+        "VSLOG": 0,
+        "VSENDLOG": 5,
+        "VSINDEX": 1,
+        "VSENDIDX": 427,
+        "VSFREE": 65344,
+        "VSDFREE": 509,
+        "VSBNEED": 14,
+        "VSNEDIR": 1
+      }
+    },
+    {
+      "case": "admitted spill, exact conservative rounding, actual allocation within bound and default restored",
+      "work": 2,
+      "policy": 1,
+      "mode": 0,
+      "cycles": 3673265,
+      "secondsAt4MHz": 0.91831625,
+      "actualBlocks": 1,
+      "actualDir": 0,
+      "stats": null
+    },
+    {
+      "case": "admitted spill, exact conservative rounding, actual allocation within bound and default restored",
+      "work": 2,
+      "policy": 1,
+      "mode": 1,
+      "cycles": 15749227,
+      "secondsAt4MHz": 3.93730675,
+      "actualBlocks": 1,
+      "actualDir": 0,
+      "stats": {
+        "VSLOG": 0,
+        "VSENDLOG": 1,
+        "VSINDEX": 1,
+        "VSENDIDX": 427,
+        "VSFREE": 65344,
+        "VSDFREE": 509,
+        "VSBNEED": 14,
+        "VSNEDIR": 1
+      }
+    },
+    {
+      "case": "conservative early refusal versus successful reference on same 8-KiB headroom",
+      "mode": 0,
+      "error": 0,
+      "stats": null
+    },
+    {
+      "case": "conservative early refusal versus successful reference on same 8-KiB headroom",
+      "mode": 1,
+      "error": 9,
+      "stats": {
+        "VSLOG": 0,
+        "VSENDLOG": 1,
+        "VSINDEX": 1,
+        "VSENDIDX": 427,
+        "VSFREE": 32,
+        "VSDFREE": 253,
+        "VSBNEED": 14,
+        "VSNEDIR": 1
+      }
+    },
+    {
+      "case": "actual full directory rejects budget growth before mutation",
+      "stats": {
+        "VSLOG": 0,
+        "VSENDLOG": 1,
+        "VSINDEX": 1,
+        "VSENDIDX": 427,
+        "VSFREE": 65344,
+        "VSDFREE": 0,
+        "VSBNEED": 14,
+        "VSNEDIR": 1
+      }
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 14,
+      "n": 1,
+      "target": null,
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 14,
+      "n": 1,
+      "target": null,
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 14,
+      "n": 2,
+      "target": null,
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 14,
+      "n": 2,
+      "target": null,
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 31,
+      "n": 1,
+      "target": null,
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 31,
+      "n": 1,
+      "target": null,
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 46,
+      "n": 1,
+      "target": null,
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 46,
+      "n": 1,
+      "target": null,
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 17,
+      "n": 1,
+      "target": null,
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 17,
+      "n": 1,
+      "target": null,
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 18,
+      "n": 1,
+      "target": null,
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 18,
+      "n": 1,
+      "target": null,
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 18,
+      "n": 512,
+      "target": null,
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 18,
+      "n": 512,
+      "target": null,
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 15,
+      "n": 1,
+      "target": "VFCB",
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 15,
+      "n": 1,
+      "target": "VFCB",
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 35,
+      "n": 1,
+      "target": "VFCB",
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 35,
+      "n": 1,
+      "target": "VFCB",
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 16,
+      "n": 1,
+      "target": "VFCB",
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 16,
+      "n": 1,
+      "target": "VFCB",
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 15,
+      "n": 1,
+      "target": "VAFCB",
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 15,
+      "n": 1,
+      "target": "VAFCB",
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 35,
+      "n": 1,
+      "target": "VAFCB",
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 35,
+      "n": 1,
+      "target": "VAFCB",
+      "timing": "after"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 16,
+      "n": 1,
+      "target": "VAFCB",
+      "timing": "before"
+    },
+    {
+      "case": "selected preflight failure retains RAM/map and retries without mutation",
+      "fn": 16,
+      "n": 1,
+      "target": "VAFCB",
+      "timing": "after"
+    },
+    {
+      "case": "restored-window no-op remains local without space refusal"
+    },
+    {
+      "case": "deletion accounts for metadata, complete deletion skips allocation queries",
+      "cut": 1,
+      "error": 9
+    },
+    {
+      "case": "deletion accounts for metadata, complete deletion skips allocation queries",
+      "cut": 4096,
+      "error": 0
+    }
+  ]
+}

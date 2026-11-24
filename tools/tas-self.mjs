@@ -70,6 +70,7 @@ function run(com, args, files) {
     const name = fcbName(mem, at);
     let result = 0;
     switch (cpu.c) {
+      case 6: // TAS only uses direct console output, never input.
       case 2: console += String.fromCharCode(cpu.e); break;
       case 15: if (files.has(name)) place.set(name, 0); else result = 255; break;
       case 16: break;

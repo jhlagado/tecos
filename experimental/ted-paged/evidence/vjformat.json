@@ -1,0 +1,13 @@
+{
+  "executionCommit": "d0a063531af6c2e1386d4bc02040c67b4f67d1be",
+  "path": "experimental/ted-paged/src/vjlayout.asm",
+  "beforeSourceSha256": "aeb9343afd128d40bdbc59a92019c75755b3ac84a8069272fdde4d6e22524835",
+  "afterSourceSha256": "41827392942bc47a1c665d3de6840cee7313fa5d24f42b3492e7279a7581a6bc",
+  "change": "Remove one final blank line only; declarations, labels and token lines unchanged.",
+  "loadImageBytes": 31957,
+  "beforeLoadImageSha256": "151a26854c9f0e057085131df9005ab089304ee3d311d68a9c518bf5adf9314d",
+  "afterLoadImageSha256": "151a26854c9f0e057085131df9005ab089304ee3d311d68a9c518bf5adf9314d",
+  "fixtureSha256": "e62e78b5bed3502b39e9b998444af6a993896ca30feec8fbdcb3b0625682f1a0",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "scope": "Assembly equivalence only. Native reports retain d0a0635 source identity; not a rerun of native assertions."
+}

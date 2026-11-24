@@ -1,0 +1,1012 @@
+{
+  "scope": "Read-only fixed ordinary-text backing adapter and validated metadata edit wrapper. First SUB/physical EOF, mixed terminators/NUL/high-bit preservation, materialized native bytes for 64/128/256 KiB and selected returned I/O failures. Fixed diagnostic names, caller excludes external changes. No insertion append, durable session identity, source-change verification, Save/recovery, integrated UI/RAM layout, hardware, independent review or adoption acceptance.",
+  "node": "v24.22.1",
+  "binaryBytes": 8432,
+  "binarySha256": "6cbdebc54e410c3359c94466ccc2a6c998a4d98cddb17594b059e8e69e329fb8",
+  "externalNodeBuffersBytes": 256,
+  "externalPathBytes": 96,
+  "externalStructuralBytes": 117,
+  "externalCrcTableBytes": 1024,
+  "externalTextBuffersBytes": 256,
+  "stackBytes": 512,
+  "sources": {
+    "vprobe.asm": "3f9f63c0380070bbca8b24464cb69d4aecc767303048054f4a14439cafd48696",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "v32.asm": "7b7d613afd009ab88b57eebc0acb39c00de22e657f79ea5f2c76c926c368bedb",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "vcore.asm": "3a3e6b07a264e0d589b0e425707a680ab90f3cf607d731585401db61629721af",
+    "vnode.asm": "503f8e02e6a9ba2b7e64d69c2a46f87d094e5d78ea676899c40aa8cff4b28cfe",
+    "vbatch.asm": "6250597abf1bc17ab6362f28419e81dcd07c64af24c1b33bc791effb134721ce",
+    "vpack.asm": "377ceae14cd3bf8f99f32009bb9f99afa98b373be32bc7b26751e7c7c6e14036",
+    "vsplice.asm": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e",
+    "vavl.asm": "ce8172f0317a3f52918d127523425d3f84744c5f0bb072593ca56c45821e0fe6",
+    "vstruct.asm": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300",
+    "vsplit.asm": "557c141033abe8b7ea8a7d8132549829a2eebab805a44e591c2aa23c694cb0f8",
+    "vrange.asm": "f6ecd531b58e5bff735a63a644f49f4d191b067f1146861d3f29a17e2a9ed72c",
+    "vcoal.asm": "3e92947d68714a3a581e3769bd7df3950e49202b87e6aa17899d4a50f29e39b2",
+    "vchunk.asm": "5473d7e0ace6093bc5dc94a0f6d65afed20ba6e33b1dd0bb17bc93daac5def4c",
+    "vtprobe.asm": "1bec6bc85b2d74907cf33b29c9b9fab61a71935a071113bf7b16cb7e626f64a4",
+    "vtext.asm": "c50856a8da991e399791ada66add58eb74dce607d2323ebd0ff7fef7ed073e2b",
+    "vtfast.asm": "5db96978d53a9036234d2800db664f4de7e9ce95d6b87891e3b6fc9f4b81ca77"
+  },
+  "runnerSha256": "2147d171c8a5fdcd993f8bffffa0db7e317b92487408a271a8de68ca973c59a3",
+  "fixtureSha256": "752aeacddfc5c03817ae860743c5f9111fbcc07859fea24859349b6296f3f5ef",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 23,
+  "rows": [
+    {
+      "case": "first SUB or physical EOF, preserve all other bytes",
+      "logicalBytes": 0,
+      "bytes": 0,
+      "cycles": 0,
+      "secondsAt4MHz": 0,
+      "allRandomReads": 0
+    },
+    {
+      "case": "first SUB or physical EOF, preserve all other bytes",
+      "logicalBytes": 0,
+      "bytes": 0,
+      "cycles": 0,
+      "secondsAt4MHz": 0,
+      "allRandomReads": 0
+    },
+    {
+      "case": "first SUB or physical EOF, preserve all other bytes",
+      "logicalBytes": 10,
+      "bytes": 10,
+      "cycles": 97111,
+      "secondsAt4MHz": 0.02427775,
+      "allRandomReads": 2
+    },
+    {
+      "case": "first SUB or physical EOF, preserve all other bytes",
+      "logicalBytes": 128,
+      "bytes": 128,
+      "cycles": 99590,
+      "secondsAt4MHz": 0.0248975,
+      "allRandomReads": 2
+    },
+    {
+      "case": "first SUB or physical EOF, preserve all other bytes",
+      "logicalBytes": 129,
+      "bytes": 129,
+      "cycles": 197775,
+      "secondsAt4MHz": 0.04944375,
+      "allRandomReads": 4
+    },
+    {
+      "case": "first SUB or physical EOF, preserve all other bytes",
+      "logicalBytes": 65536,
+      "bytes": 65536,
+      "cycles": 94902534,
+      "secondsAt4MHz": 23.7256335,
+      "allRandomReads": 1024
+    },
+    {
+      "case": "real 64/128/256 KiB backing, mixed range edits, sampled bytes each operation and full snapshots",
+      "size": 65536,
+      "operations": [
+        {
+          "operation": 0,
+          "position": 127,
+          "cut": 0,
+          "inserted": 149,
+          "cycles": 2942525,
+          "secondsAt4MHz": 0.73563125
+        },
+        {
+          "operation": 1,
+          "position": 65530,
+          "cut": 78,
+          "inserted": 86,
+          "cycles": 4027959,
+          "secondsAt4MHz": 1.00698975
+        },
+        {
+          "operation": 2,
+          "position": 13391,
+          "cut": 14,
+          "inserted": 114,
+          "cycles": 3860136,
+          "secondsAt4MHz": 0.965034
+        },
+        {
+          "operation": 3,
+          "position": 33019,
+          "cut": 0,
+          "inserted": 23,
+          "cycles": 3307992,
+          "secondsAt4MHz": 0.826998
+        },
+        {
+          "operation": 4,
+          "position": 18938,
+          "cut": 103,
+          "inserted": 0,
+          "cycles": 3073336,
+          "secondsAt4MHz": 0.768334
+        },
+        {
+          "operation": 5,
+          "position": 14367,
+          "cut": 32,
+          "inserted": 12,
+          "cycles": 3808042,
+          "secondsAt4MHz": 0.9520105
+        },
+        {
+          "operation": 6,
+          "position": 31277,
+          "cut": 0,
+          "inserted": 9,
+          "cycles": 3491686,
+          "secondsAt4MHz": 0.8729215
+        },
+        {
+          "operation": 7,
+          "position": 55520,
+          "cut": 125,
+          "inserted": 165,
+          "cycles": 6012749,
+          "secondsAt4MHz": 1.50318725
+        },
+        {
+          "operation": 8,
+          "position": 35857,
+          "cut": 237,
+          "inserted": 17,
+          "cycles": 7328578,
+          "secondsAt4MHz": 1.8321445
+        },
+        {
+          "operation": 9,
+          "position": 35719,
+          "cut": 0,
+          "inserted": 0,
+          "cycles": 64265,
+          "secondsAt4MHz": 0.01606625
+        },
+        {
+          "operation": 10,
+          "position": 18119,
+          "cut": 231,
+          "inserted": 55,
+          "cycles": 10841524,
+          "secondsAt4MHz": 2.710381
+        },
+        {
+          "operation": 11,
+          "position": 21970,
+          "cut": 195,
+          "inserted": 115,
+          "cycles": 8518043,
+          "secondsAt4MHz": 2.12951075
+        },
+        {
+          "operation": 12,
+          "position": 27146,
+          "cut": 0,
+          "inserted": 180,
+          "cycles": 7233219,
+          "secondsAt4MHz": 1.80830475
+        },
+        {
+          "operation": 13,
+          "position": 40282,
+          "cut": 64,
+          "inserted": 120,
+          "cycles": 12020870,
+          "secondsAt4MHz": 3.0052175
+        },
+        {
+          "operation": 14,
+          "position": 29779,
+          "cut": 128,
+          "inserted": 0,
+          "cycles": 11500145,
+          "secondsAt4MHz": 2.87503625
+        },
+        {
+          "operation": 15,
+          "position": 50887,
+          "cut": 0,
+          "inserted": 22,
+          "cycles": 11615839,
+          "secondsAt4MHz": 2.90395975
+        },
+        {
+          "operation": 16,
+          "position": 3431,
+          "cut": 110,
+          "inserted": 122,
+          "cycles": 11997852,
+          "secondsAt4MHz": 2.999463
+        },
+        {
+          "operation": 17,
+          "position": 61585,
+          "cut": 110,
+          "inserted": 54,
+          "cycles": 14327792,
+          "secondsAt4MHz": 3.581948
+        },
+        {
+          "operation": 18,
+          "position": 63516,
+          "cut": 0,
+          "inserted": 147,
+          "cycles": 13988867,
+          "secondsAt4MHz": 3.49721675
+        },
+        {
+          "operation": 19,
+          "position": 32384,
+          "cut": 7,
+          "inserted": 0,
+          "cycles": 11808459,
+          "secondsAt4MHz": 2.95211475
+        },
+        {
+          "operation": 20,
+          "position": 44807,
+          "cut": 168,
+          "inserted": 80,
+          "cycles": 14690000,
+          "secondsAt4MHz": 3.6725
+        },
+        {
+          "operation": 21,
+          "position": 8462,
+          "cut": 0,
+          "inserted": 181,
+          "cycles": 12893821,
+          "secondsAt4MHz": 3.22345525
+        },
+        {
+          "operation": 22,
+          "position": 21118,
+          "cut": 237,
+          "inserted": 121,
+          "cycles": 16978577,
+          "secondsAt4MHz": 4.24464425
+        },
+        {
+          "operation": 23,
+          "position": 8926,
+          "cut": 157,
+          "inserted": 165,
+          "cycles": 19244131,
+          "secondsAt4MHz": 4.81103275
+        },
+        {
+          "operation": 24,
+          "position": 56530,
+          "cut": 0,
+          "inserted": 0,
+          "cycles": 81794,
+          "secondsAt4MHz": 0.0204485
+        },
+        {
+          "operation": 25,
+          "position": 34032,
+          "cut": 51,
+          "inserted": 115,
+          "cycles": 17156673,
+          "secondsAt4MHz": 4.28916825
+        },
+        {
+          "operation": 26,
+          "position": 64686,
+          "cut": 203,
+          "inserted": 23,
+          "cycles": 14981320,
+          "secondsAt4MHz": 3.74533
+        },
+        {
+          "operation": 27,
+          "position": 16326,
+          "cut": 0,
+          "inserted": 136,
+          "cycles": 16153615,
+          "secondsAt4MHz": 4.03840375
+        },
+        {
+          "operation": 28,
+          "position": 28635,
+          "cut": 132,
+          "inserted": 124,
+          "cycles": 18256516,
+          "secondsAt4MHz": 4.564129
+        },
+        {
+          "operation": 29,
+          "position": 27221,
+          "cut": 232,
+          "inserted": 0,
+          "cycles": 21251677,
+          "secondsAt4MHz": 5.31291925
+        },
+        {
+          "operation": 30,
+          "position": 46126,
+          "cut": 0,
+          "inserted": 66,
+          "cycles": 18193157,
+          "secondsAt4MHz": 4.54828925
+        },
+        {
+          "operation": 31,
+          "position": 42459,
+          "cut": 246,
+          "inserted": 198,
+          "cycles": 18571532,
+          "secondsAt4MHz": 4.642883
+        }
+      ],
+      "snapshots": [
+        {
+          "bytes": 65536,
+          "cycles": 94953421,
+          "secondsAt4MHz": 23.73835525,
+          "allRandomReads": 1024
+        },
+        {
+          "bytes": 65396,
+          "cycles": 257535218,
+          "secondsAt4MHz": 64.3838045,
+          "allRandomReads": 3191
+        },
+        {
+          "bytes": 65275,
+          "cycles": 386466441,
+          "secondsAt4MHz": 96.61661025,
+          "allRandomReads": 4387
+        }
+      ],
+      "finalBytes": 65275
+    },
+    {
+      "case": "real 64/128/256 KiB backing, mixed range edits, sampled bytes each operation and full snapshots",
+      "size": 131072,
+      "operations": [
+        {
+          "operation": 0,
+          "position": 127,
+          "cut": 0,
+          "inserted": 53,
+          "cycles": 2950241,
+          "secondsAt4MHz": 0.73756025
+        },
+        {
+          "operation": 1,
+          "position": 65530,
+          "cut": 2,
+          "inserted": 6,
+          "cycles": 4021079,
+          "secondsAt4MHz": 1.00526975
+        },
+        {
+          "operation": 2,
+          "position": 129199,
+          "cut": 118,
+          "inserted": 2,
+          "cycles": 3858792,
+          "secondsAt4MHz": 0.964698
+        },
+        {
+          "operation": 3,
+          "position": 112637,
+          "cut": 0,
+          "inserted": 23,
+          "cycles": 3305308,
+          "secondsAt4MHz": 0.826327
+        },
+        {
+          "operation": 4,
+          "position": 86144,
+          "cut": 211,
+          "inserted": 0,
+          "cycles": 3071216,
+          "secondsAt4MHz": 0.767804
+        },
+        {
+          "operation": 5,
+          "position": 72157,
+          "cut": 188,
+          "inserted": 172,
+          "cycles": 3807874,
+          "secondsAt4MHz": 0.9519685
+        },
+        {
+          "operation": 6,
+          "position": 92543,
+          "cut": 0,
+          "inserted": 65,
+          "cycles": 3493104,
+          "secondsAt4MHz": 0.873276
+        },
+        {
+          "operation": 7,
+          "position": 118143,
+          "cut": 257,
+          "inserted": 69,
+          "cycles": 6016810,
+          "secondsAt4MHz": 1.5042025
+        },
+        {
+          "operation": 8,
+          "position": 58514,
+          "cut": 137,
+          "inserted": 177,
+          "cycles": 8196462,
+          "secondsAt4MHz": 2.0491155
+        },
+        {
+          "operation": 9,
+          "position": 24785,
+          "cut": 0,
+          "inserted": 0,
+          "cycles": 61650,
+          "secondsAt4MHz": 0.0154125
+        },
+        {
+          "operation": 10,
+          "position": 56382,
+          "cut": 179,
+          "inserted": 143,
+          "cycles": 8108481,
+          "secondsAt4MHz": 2.02712025
+        },
+        {
+          "operation": 11,
+          "position": 126185,
+          "cut": 51,
+          "inserted": 43,
+          "cycles": 8461758,
+          "secondsAt4MHz": 2.1154395
+        },
+        {
+          "operation": 12,
+          "position": 58199,
+          "cut": 0,
+          "inserted": 196,
+          "cycles": 6043881,
+          "secondsAt4MHz": 1.51097025
+        },
+        {
+          "operation": 13,
+          "position": 58200,
+          "cut": 188,
+          "inserted": 128,
+          "cycles": 9959503,
+          "secondsAt4MHz": 2.48987575
+        },
+        {
+          "operation": 14,
+          "position": 130770,
+          "cut": 48,
+          "inserted": 0,
+          "cycles": 4844490,
+          "secondsAt4MHz": 1.2111225
+        },
+        {
+          "operation": 15,
+          "position": 26780,
+          "cut": 0,
+          "inserted": 142,
+          "cycles": 7085690,
+          "secondsAt4MHz": 1.7714225
+        },
+        {
+          "operation": 16,
+          "position": 21403,
+          "cut": 158,
+          "inserted": 18,
+          "cycles": 12809417,
+          "secondsAt4MHz": 3.20235425
+        },
+        {
+          "operation": 17,
+          "position": 94963,
+          "cut": 50,
+          "inserted": 86,
+          "cycles": 13333754,
+          "secondsAt4MHz": 3.3334385
+        },
+        {
+          "operation": 18,
+          "position": 29301,
+          "cut": 0,
+          "inserted": 171,
+          "cycles": 10159851,
+          "secondsAt4MHz": 2.53996275
+        },
+        {
+          "operation": 19,
+          "position": 3072,
+          "cut": 35,
+          "inserted": 0,
+          "cycles": 16387443,
+          "secondsAt4MHz": 4.09686075
+        },
+        {
+          "operation": 20,
+          "position": 23390,
+          "cut": 184,
+          "inserted": 48,
+          "cycles": 13817132,
+          "secondsAt4MHz": 3.454283
+        },
+        {
+          "operation": 21,
+          "position": 60696,
+          "cut": 0,
+          "inserted": 125,
+          "cycles": 14502434,
+          "secondsAt4MHz": 3.6256085
+        },
+        {
+          "operation": 22,
+          "position": 4398,
+          "cut": 73,
+          "inserted": 153,
+          "cycles": 14945926,
+          "secondsAt4MHz": 3.7364815
+        },
+        {
+          "operation": 23,
+          "position": 27564,
+          "cut": 17,
+          "inserted": 157,
+          "cycles": 19423267,
+          "secondsAt4MHz": 4.85581675
+        },
+        {
+          "operation": 24,
+          "position": 24738,
+          "cut": 0,
+          "inserted": 0,
+          "cycles": 86031,
+          "secondsAt4MHz": 0.02150775
+        },
+        {
+          "operation": 25,
+          "position": 38638,
+          "cut": 187,
+          "inserted": 171,
+          "cycles": 18882135,
+          "secondsAt4MHz": 4.72053375
+        },
+        {
+          "operation": 26,
+          "position": 98026,
+          "cut": 155,
+          "inserted": 95,
+          "cycles": 15044030,
+          "secondsAt4MHz": 3.7610075
+        },
+        {
+          "operation": 27,
+          "position": 60570,
+          "cut": 0,
+          "inserted": 184,
+          "cycles": 12990666,
+          "secondsAt4MHz": 3.2476665
+        },
+        {
+          "operation": 28,
+          "position": 9899,
+          "cut": 212,
+          "inserted": 196,
+          "cycles": 18585701,
+          "secondsAt4MHz": 4.64642525
+        },
+        {
+          "operation": 29,
+          "position": 64551,
+          "cut": 188,
+          "inserted": 0,
+          "cycles": 15180793,
+          "secondsAt4MHz": 3.79519825
+        },
+        {
+          "operation": 30,
+          "position": 44126,
+          "cut": 0,
+          "inserted": 74,
+          "cycles": 16552927,
+          "secondsAt4MHz": 4.13823175
+        },
+        {
+          "operation": 31,
+          "position": 39115,
+          "cut": 238,
+          "inserted": 22,
+          "cycles": 22339480,
+          "secondsAt4MHz": 5.58487
+        }
+      ],
+      "snapshots": [
+        {
+          "bytes": 131072,
+          "cycles": 201065186,
+          "secondsAt4MHz": 50.2662965,
+          "allRandomReads": 2048
+        },
+        {
+          "bytes": 130912,
+          "cycles": 449969278,
+          "secondsAt4MHz": 112.4923195,
+          "allRandomReads": 6078
+        },
+        {
+          "bytes": 130915,
+          "cycles": 688396993,
+          "secondsAt4MHz": 172.09924825,
+          "allRandomReads": 7774
+        }
+      ],
+      "finalBytes": 130915
+    },
+    {
+      "case": "real 64/128/256 KiB backing, mixed range edits, sampled bytes each operation and full snapshots",
+      "size": 262144,
+      "operations": [
+        {
+          "operation": 0,
+          "position": 127,
+          "cut": 0,
+          "inserted": 53,
+          "cycles": 2934693,
+          "secondsAt4MHz": 0.73367325
+        },
+        {
+          "operation": 1,
+          "position": 65530,
+          "cut": 110,
+          "inserted": 142,
+          "cycles": 4048407,
+          "secondsAt4MHz": 1.01210175
+        },
+        {
+          "operation": 2,
+          "position": 199457,
+          "cut": 70,
+          "inserted": 178,
+          "cycles": 3888719,
+          "secondsAt4MHz": 0.97217975
+        },
+        {
+          "operation": 3,
+          "position": 28911,
+          "cut": 0,
+          "inserted": 15,
+          "cycles": 3309299,
+          "secondsAt4MHz": 0.82732475
+        },
+        {
+          "operation": 4,
+          "position": 59430,
+          "cut": 171,
+          "inserted": 0,
+          "cycles": 3078764,
+          "secondsAt4MHz": 0.769691
+        },
+        {
+          "operation": 5,
+          "position": 12557,
+          "cut": 240,
+          "inserted": 196,
+          "cycles": 3775675,
+          "secondsAt4MHz": 0.94391875
+        },
+        {
+          "operation": 6,
+          "position": 9411,
+          "cut": 0,
+          "inserted": 177,
+          "cycles": 3417495,
+          "secondsAt4MHz": 0.85437375
+        },
+        {
+          "operation": 7,
+          "position": 97845,
+          "cut": 5,
+          "inserted": 77,
+          "cycles": 5999550,
+          "secondsAt4MHz": 1.4998875
+        },
+        {
+          "operation": 8,
+          "position": 197380,
+          "cut": 197,
+          "inserted": 193,
+          "cycles": 8470648,
+          "secondsAt4MHz": 2.117662
+        },
+        {
+          "operation": 9,
+          "position": 108450,
+          "cut": 0,
+          "inserted": 0,
+          "cycles": 62985,
+          "secondsAt4MHz": 0.01574625
+        },
+        {
+          "operation": 10,
+          "position": 144837,
+          "cut": 79,
+          "inserted": 119,
+          "cycles": 7866047,
+          "secondsAt4MHz": 1.96651175
+        },
+        {
+          "operation": 11,
+          "position": 250955,
+          "cut": 19,
+          "inserted": 195,
+          "cycles": 10861080,
+          "secondsAt4MHz": 2.71527
+        },
+        {
+          "operation": 12,
+          "position": 108818,
+          "cut": 0,
+          "inserted": 124,
+          "cycles": 7961490,
+          "secondsAt4MHz": 1.9903725
+        },
+        {
+          "operation": 13,
+          "position": 197466,
+          "cut": 180,
+          "inserted": 40,
+          "cycles": 13389714,
+          "secondsAt4MHz": 3.3474285
+        },
+        {
+          "operation": 14,
+          "position": 209216,
+          "cut": 8,
+          "inserted": 0,
+          "cycles": 8843359,
+          "secondsAt4MHz": 2.21083975
+        },
+        {
+          "operation": 15,
+          "position": 159419,
+          "cut": 0,
+          "inserted": 190,
+          "cycles": 9685279,
+          "secondsAt4MHz": 2.42131975
+        },
+        {
+          "operation": 16,
+          "position": 155501,
+          "cut": 258,
+          "inserted": 106,
+          "cycles": 14130693,
+          "secondsAt4MHz": 3.53267325
+        },
+        {
+          "operation": 17,
+          "position": 116902,
+          "cut": 186,
+          "inserted": 54,
+          "cycles": 17799917,
+          "secondsAt4MHz": 4.44997925
+        },
+        {
+          "operation": 18,
+          "position": 41078,
+          "cut": 0,
+          "inserted": 123,
+          "cycles": 8080178,
+          "secondsAt4MHz": 2.0200445
+        },
+        {
+          "operation": 19,
+          "position": 165032,
+          "cut": 91,
+          "inserted": 0,
+          "cycles": 12952955,
+          "secondsAt4MHz": 3.23823875
+        },
+        {
+          "operation": 20,
+          "position": 50177,
+          "cut": 212,
+          "inserted": 192,
+          "cycles": 13449213,
+          "secondsAt4MHz": 3.36230325
+        },
+        {
+          "operation": 21,
+          "position": 99761,
+          "cut": 0,
+          "inserted": 109,
+          "cycles": 15356227,
+          "secondsAt4MHz": 3.83905675
+        },
+        {
+          "operation": 22,
+          "position": 186544,
+          "cut": 5,
+          "inserted": 17,
+          "cycles": 22764168,
+          "secondsAt4MHz": 5.691042
+        },
+        {
+          "operation": 23,
+          "position": 164390,
+          "cut": 253,
+          "inserted": 133,
+          "cycles": 15676039,
+          "secondsAt4MHz": 3.91900975
+        },
+        {
+          "operation": 24,
+          "position": 231694,
+          "cut": 0,
+          "inserted": 0,
+          "cycles": 84264,
+          "secondsAt4MHz": 0.021066
+        },
+        {
+          "operation": 25,
+          "position": 188798,
+          "cut": 203,
+          "inserted": 83,
+          "cycles": 19552685,
+          "secondsAt4MHz": 4.88817125
+        },
+        {
+          "operation": 26,
+          "position": 236984,
+          "cut": 55,
+          "inserted": 39,
+          "cycles": 17243055,
+          "secondsAt4MHz": 4.31076375
+        },
+        {
+          "operation": 27,
+          "position": 6120,
+          "cut": 0,
+          "inserted": 80,
+          "cycles": 11416067,
+          "secondsAt4MHz": 2.85401675
+        },
+        {
+          "operation": 28,
+          "position": 250301,
+          "cut": 112,
+          "inserted": 36,
+          "cycles": 16015364,
+          "secondsAt4MHz": 4.003841
+        },
+        {
+          "operation": 29,
+          "position": 64541,
+          "cut": 100,
+          "inserted": 0,
+          "cycles": 21449713,
+          "secondsAt4MHz": 5.36242825
+        },
+        {
+          "operation": 30,
+          "position": 134360,
+          "cut": 0,
+          "inserted": 90,
+          "cycles": 16735278,
+          "secondsAt4MHz": 4.1838195
+        },
+        {
+          "operation": 31,
+          "position": 30515,
+          "cut": 218,
+          "inserted": 78,
+          "cycles": 17705411,
+          "secondsAt4MHz": 4.42635275
+        }
+      ],
+      "snapshots": [
+        {
+          "bytes": 262144,
+          "cycles": 449848777,
+          "secondsAt4MHz": 112.46219425,
+          "allRandomReads": 4096
+        },
+        {
+          "bytes": 262764,
+          "cycles": 1068852289,
+          "secondsAt4MHz": 267.21307225,
+          "allRandomReads": 12229
+        },
+        {
+          "bytes": 262211,
+          "cycles": 1432190571,
+          "secondsAt4MHz": 358.04764275,
+          "allRandomReads": 15731
+        }
+      ],
+      "finalBytes": 262211
+    },
+    {
+      "case": "out-of-backing edit rejected before allocation",
+      "span": {
+        "kind": 0,
+        "offset": 4,
+        "length": 2
+      }
+    },
+    {
+      "case": "out-of-backing edit rejected before allocation",
+      "span": {
+        "kind": 1,
+        "offset": 5,
+        "length": 1
+      }
+    },
+    {
+      "case": "out-of-backing edit rejected before allocation",
+      "span": {
+        "kind": 2,
+        "offset": 0,
+        "length": 1
+      }
+    },
+    {
+      "case": "out-of-backing edit rejected before allocation",
+      "span": {
+        "kind": 1,
+        "offset": 16777215,
+        "length": 2
+      }
+    },
+    {
+      "case": "invalid read size",
+      "req": 0
+    },
+    {
+      "case": "invalid read size",
+      "req": 129
+    },
+    {
+      "case": "invalid read size",
+      "req": 256
+    },
+    {
+      "case": "reader rejects unvalidated metadata beyond backing"
+    },
+    {
+      "case": "selected returned read-path failure with unpublished output",
+      "fn": 15,
+      "mode": "before"
+    },
+    {
+      "case": "selected returned read-path failure with unpublished output",
+      "fn": 15,
+      "mode": "after"
+    },
+    {
+      "case": "selected returned read-path failure with unpublished output",
+      "fn": 33,
+      "mode": "before"
+    },
+    {
+      "case": "selected returned read-path failure with unpublished output",
+      "fn": 33,
+      "mode": "after"
+    },
+    {
+      "case": "selected returned read-path failure with unpublished output",
+      "fn": 16,
+      "mode": "before"
+    },
+    {
+      "case": "selected returned read-path failure with unpublished output",
+      "fn": 16,
+      "mode": "after"
+    }
+  ]
+}

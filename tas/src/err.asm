@@ -315,6 +315,8 @@ ERROR:
 
   ld hl,(TPATOP)
   ld sp,hl
+  call SPINCLR   ; Before recording the
+                 ; diagnostic line.
   ld hl,DEFDMA   ; What prints now is
                  ; also kept, for
                  ; THOR.ERR.

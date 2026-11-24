@@ -1,0 +1,86 @@
+{
+  "scope": "host BDOS shim at B806h; no disk timing or physical-machine claim",
+  "tasSha256": "00e34db203603062c985c31ee53bdd21cb505281d388c8d64155d31cd9b6ccc4",
+  "rows": [
+    {
+      "name": "15000 real instructions",
+      "sourceBytes": 420005,
+      "lines": 15001,
+      "output": "T.COM",
+      "code": 0,
+      "outputBytes": 15001,
+      "tstates": 76779817,
+      "console": "T.COM written\r\n"
+    },
+    {
+      "name": "near address ceiling",
+      "sourceBytes": 23,
+      "lines": 2,
+      "output": "T.BIN",
+      "code": 0,
+      "outputBytes": 65279,
+      "tstates": 6262154,
+      "console": "T.BIN written\r\n"
+    },
+    {
+      "name": "address wrap refused",
+      "sourceBytes": 23,
+      "lines": 2,
+      "output": "T.BIN",
+      "code": 65280,
+      "outputBytes": null,
+      "tstates": 6218107,
+      "console": "T.ASM:3:1: out of memory\r\n"
+    },
+    {
+      "name": "1000 eight-character globals",
+      "sourceBytes": 14000,
+      "lines": 1000,
+      "output": "T.COM",
+      "code": 0,
+      "outputBytes": 1000,
+      "tstates": 17686793,
+      "console": "T.COM written\r\n"
+    },
+    {
+      "name": "2000 eight-character globals",
+      "sourceBytes": 28000,
+      "lines": 2000,
+      "output": "T.COM",
+      "code": 0,
+      "outputBytes": 2000,
+      "tstates": 43989868,
+      "console": "T.COM written\r\n"
+    },
+    {
+      "name": "2500 eight-character globals",
+      "sourceBytes": 35000,
+      "lines": 2500,
+      "output": "T.COM",
+      "code": 65280,
+      "outputBytes": null,
+      "tstates": 37985928,
+      "console": "T.ASM:2234:1: out of memory\r\n"
+    },
+    {
+      "name": "3000 eight-character globals",
+      "sourceBytes": 42000,
+      "lines": 3000,
+      "output": "T.COM",
+      "code": 65280,
+      "outputBytes": null,
+      "tstates": 37985928,
+      "console": "T.ASM:2234:1: out of memory\r\n"
+    },
+    {
+      "name": "1500 unresolved word references",
+      "sourceBytes": 40500,
+      "lines": 3000,
+      "output": "T.COM",
+      "code": 65280,
+      "outputBytes": null,
+      "tstates": 15144995,
+      "console": "T.ASM:1210:5: out of memory\r\n"
+    }
+  ]
+}

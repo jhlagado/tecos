@@ -1,0 +1,339 @@
+{
+  "scope": "Live fixed-size journaled Save only; API errors after effects are not power-loss tests. No cold restart, resizing, undo, hardware or independent review qualification.",
+  "externalCrcTableBytes": 1024,
+  "binaryBytes": 13116,
+  "binarySha256": "c0ee958fc6716db44220612cc17e4233aa7f41457e6cde49e8b5114c1f627d97",
+  "externalCoreBuffersBytes": 3328,
+  "externalJournalBuffersBytes": 2560,
+  "stackReservationBytes": 256,
+  "sources": {
+    "jsprobe.asm": "e3a3e082f881a55cf99f04a80107a27f48ec488cb1e470e8caddf46b8da11a31",
+    "jio.asm": "bab9203c828915ff55c05199bccd0c86906d3fde75a89e21e345d0f3c6ee6b67",
+    "jprep.asm": "d7e964fb19034e9962d49bf16b9a0c0999e31ece6a0b71624bb17ac69f8ca98a",
+    "jcheck.asm": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058",
+    "japply.asm": "d2adaec570088fd71cf62ca120d920416c4b539ed0838550c4cf0f2eebc5c1e0",
+    "jwcore.asm": "a8de68b4303547e6349b5a00dc0d6abefad8caf1b391002c134e1221a921374b",
+    "ovprobe.asm": "530a58c50fde0cb6af4d0fb9f391f2acc99a88eaa627398dc7918b5964687c6d",
+    "orig.asm": "f8dbcc6354e52ea2777614bb80175d8c3b3fe2bdca38ac97e18b651c21031a0f",
+    "edit.asm": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1",
+    "cache.asm": "1045e16691fd5f1d1b5a349ad54486f93ff6a25a4cf0026b169aaae5a4d737d7",
+    "spans.asm": "0ae52e75bbb6859623e39be5a635f7c1846cc9fe928791c3865ade54b8406d90",
+    "index.asm": "8c8b3906cc5f6e841ed5a6a3caa7bd4e49264ad9906b9f7eccd722b65cf3bab1",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74"
+  },
+  "runnerSha256": "b8112bf5dc5cc612e13e8f3240a9d3a227293c90501067e0ed472cc27f654c95",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 31,
+  "rows": [
+    {
+      "case": "two prepared journals independently decoded against current physical before and target bytes; source unchanged",
+      "error": 0,
+      "result": 0,
+      "phase": 1,
+      "cycles": 190231267,
+      "secondsAt4MHz": 47.55781675,
+      "sourceRecordWrites": 0,
+      "groups": 4,
+      "journalBytesEach": 7168
+    },
+    {
+      "case": "first sparse 64 KiB Save preserves every target byte, advances identity and retains original span view",
+      "error": 0,
+      "result": 2,
+      "phase": 5,
+      "cycles": 247990249,
+      "secondsAt4MHz": 61.99756225,
+      "sourceRecordWrites": 16
+    },
+    {
+      "case": "unchanged second Save performs zero source-data writes",
+      "error": 0,
+      "result": 1,
+      "phase": 5,
+      "cycles": 48025076,
+      "secondsAt4MHz": 12.006269,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "later Save before-images are latest saved bytes rather than session original",
+      "error": 0,
+      "result": 2,
+      "phase": 5,
+      "cycles": 222637684,
+      "secondsAt4MHz": 55.659421,
+      "sourceRecordWrites": 8
+    },
+    {
+      "case": "native API error after effects restores latest saved source; accepted edits remain retryable",
+      "fn": 34,
+      "target": "JSRCFCB",
+      "occurrence": 1,
+      "error": 2,
+      "result": 3,
+      "phase": 7,
+      "cycles": 66088247,
+      "secondsAt4MHz": 16.52206175,
+      "sourceRecordWrites": 9
+    },
+    {
+      "case": "native API error after effects restores latest saved source; accepted edits remain retryable",
+      "fn": 34,
+      "target": "JSRCFCB",
+      "occurrence": 4,
+      "error": 2,
+      "result": 3,
+      "phase": 7,
+      "cycles": 66781271,
+      "secondsAt4MHz": 16.69531775,
+      "sourceRecordWrites": 12
+    },
+    {
+      "case": "native API error after effects restores latest saved source; accepted edits remain retryable",
+      "fn": 16,
+      "target": "JSRCFCB",
+      "occurrence": 1,
+      "error": 2,
+      "result": 3,
+      "phase": 7,
+      "cycles": 68345145,
+      "secondsAt4MHz": 17.08628625,
+      "sourceRecordWrites": 16
+    },
+    {
+      "case": "native API error after effects restores latest saved source; accepted edits remain retryable",
+      "fn": 48,
+      "target": null,
+      "occurrence": 1,
+      "error": 2,
+      "result": 3,
+      "phase": 7,
+      "cycles": 68346206,
+      "secondsAt4MHz": 17.0865515,
+      "sourceRecordWrites": 16
+    },
+    {
+      "case": "terminal uncertainty freezes instead of rollback; one verified durable commit permits degraded success",
+      "copy": "JFCB0",
+      "error": 6,
+      "result": 4,
+      "phase": 4,
+      "cycles": 39150420,
+      "secondsAt4MHz": 9.787605,
+      "sourceRecordWrites": 4
+    },
+    {
+      "case": "terminal uncertainty freezes instead of rollback; one verified durable commit permits degraded success",
+      "copy": "JFCB1",
+      "error": 0,
+      "result": 2,
+      "phase": 5,
+      "cycles": 40490472,
+      "secondsAt4MHz": 10.122618,
+      "sourceRecordWrites": 4
+    },
+    {
+      "case": "foreign journal refused without source mutation or foreign overwrite"
+    },
+    {
+      "case": "partial logical EOF canonicalized only on changed Save; short final physical group never extended",
+      "length": 1,
+      "error": 0,
+      "result": 2,
+      "phase": 5,
+      "cycles": 21366953,
+      "secondsAt4MHz": 5.34173825,
+      "sourceRecordWrites": 1
+    },
+    {
+      "case": "partial logical EOF canonicalized only on changed Save; short final physical group never extended",
+      "length": 127,
+      "error": 0,
+      "result": 2,
+      "phase": 5,
+      "cycles": 21394195,
+      "secondsAt4MHz": 5.34854875,
+      "sourceRecordWrites": 1
+    },
+    {
+      "case": "partial logical EOF canonicalized only on changed Save; short final physical group never extended",
+      "length": 129,
+      "error": 0,
+      "result": 2,
+      "phase": 5,
+      "cycles": 23293273,
+      "secondsAt4MHz": 5.82331825,
+      "sourceRecordWrites": 2
+    },
+    {
+      "case": "partial logical EOF canonicalized only on changed Save; short final physical group never extended",
+      "length": 1025,
+      "error": 0,
+      "result": 2,
+      "phase": 5,
+      "cycles": 37545473,
+      "secondsAt4MHz": 9.38636825,
+      "sourceRecordWrites": 5
+    },
+    {
+      "case": "aligned no-SUB physical EOF remains ordinary text without adding terminator",
+      "error": 0,
+      "result": 2,
+      "phase": 5,
+      "cycles": 27238433,
+      "secondsAt4MHz": 6.80960825,
+      "sourceRecordWrites": 4
+    },
+    {
+      "case": "corrupt returned prepared header/group/before/after record prevents source mutation",
+      "occurrence": 1,
+      "error": 7,
+      "result": 0,
+      "phase": 0,
+      "cycles": 29535742,
+      "secondsAt4MHz": 7.3839355,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "corrupt returned prepared header/group/before/after record prevents source mutation",
+      "occurrence": 5,
+      "error": 7,
+      "result": 0,
+      "phase": 0,
+      "cycles": 29771682,
+      "secondsAt4MHz": 7.4429205,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "corrupt returned prepared header/group/before/after record prevents source mutation",
+      "occurrence": 9,
+      "error": 7,
+      "result": 0,
+      "phase": 0,
+      "cycles": 29854497,
+      "secondsAt4MHz": 7.46362425,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "corrupt returned prepared header/group/before/after record prevents source mutation",
+      "occurrence": 13,
+      "error": 7,
+      "result": 0,
+      "phase": 0,
+      "cycles": 29934799,
+      "secondsAt4MHz": 7.48369975,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "preparation API failure after effects never authorizes source mutation",
+      "fn": 22,
+      "target": "JFCB0",
+      "occurrence": 1,
+      "error": 2,
+      "result": 0,
+      "phase": 0,
+      "cycles": 1132936,
+      "secondsAt4MHz": 0.283234,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "preparation API failure after effects never authorizes source mutation",
+      "fn": 22,
+      "target": "JFCB1",
+      "occurrence": 1,
+      "error": 2,
+      "result": 0,
+      "phase": 0,
+      "cycles": 2363266,
+      "secondsAt4MHz": 0.5908165,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "preparation API failure after effects never authorizes source mutation",
+      "fn": 34,
+      "target": "JFCB0",
+      "occurrence": 1,
+      "error": 2,
+      "result": 0,
+      "phase": 0,
+      "cycles": 1174574,
+      "secondsAt4MHz": 0.2936435,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "preparation API failure after effects never authorizes source mutation",
+      "fn": 34,
+      "target": "JFCB1",
+      "occurrence": 5,
+      "error": 2,
+      "result": 0,
+      "phase": 0,
+      "cycles": 13530949,
+      "secondsAt4MHz": 3.38273725,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "preparation API failure after effects never authorizes source mutation",
+      "fn": 16,
+      "target": "JFCB0",
+      "occurrence": 1,
+      "error": 2,
+      "result": 0,
+      "phase": 0,
+      "cycles": 1134370,
+      "secondsAt4MHz": 0.2835925,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "preparation API failure after effects never authorizes source mutation",
+      "fn": 48,
+      "target": null,
+      "occurrence": 1,
+      "error": 2,
+      "result": 0,
+      "phase": 0,
+      "cycles": 1135431,
+      "secondsAt4MHz": 0.28385775,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "unchanged Save needs no additional card allocation even on full data area"
+    },
+    {
+      "case": "actual full directory rejects journal creation and preserves accepted edits",
+      "error": 2,
+      "result": 0,
+      "phase": 0,
+      "cycles": 4233735,
+      "secondsAt4MHz": 1.05843375,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "read-only source refused before any source data write",
+      "error": 8,
+      "result": 0,
+      "phase": 0,
+      "cycles": 370544,
+      "secondsAt4MHz": 0.092636,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "competing real-ROM source write is detected by fresh identity check",
+      "error": 3,
+      "result": 0,
+      "phase": 0,
+      "cycles": 346609,
+      "secondsAt4MHz": 0.08665225,
+      "sourceRecordWrites": 0
+    },
+    {
+      "case": "size-changing document explicitly refused by first fixed-size Save scope",
+      "error": 1,
+      "result": 0,
+      "phase": 0,
+      "cycles": 347970,
+      "secondsAt4MHz": 0.0869925,
+      "sourceRecordWrites": 0
+    }
+  ]
+}

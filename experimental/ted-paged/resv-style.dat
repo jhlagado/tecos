@@ -1,0 +1,244 @@
+{
+  "root": ".",
+  "files": [
+    {
+      "path": "src/bdprobe.asm",
+      "namespace": "resv",
+      "kind": "source",
+      "sha256": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2"
+    },
+    {
+      "path": "src/resv.asm",
+      "namespace": "resv",
+      "kind": "source",
+      "sha256": "c6a9a70df86b981314f9a7cd653aa55737a7995170b06c0f9a919ccd08ebbf9f"
+    }
+  ],
+  "protectedRows": [
+    {
+      "path": "src/bdprobe.asm",
+      "line": 5,
+      "text": "BDOS      EQU   5",
+      "sha256": "cae9e5bf7551f303b5c2ffa5b1e7befcc1f03f1baab7f665388beedeb3e3a3aa",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 6,
+      "text": "STACK     EQU   $3F00",
+      "sha256": "f551df8b5cec671f45165cb339fc1f3612f0aae866d5c80bccf8101b960b25a1",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 8,
+      "text": "  ORG $100",
+      "sha256": "91f07922fec7956013b43aab87662aba247baf5aaf759d5dac6780da67ef0388",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 27,
+      "text": "FN:       DB    0",
+      "sha256": "bd49d4dcc93371e70910e0faa701e618d1b881a417689e73b7800b2c6ff7d382",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 28,
+      "text": "PARAM:    DW    0",
+      "sha256": "e75e4e158dd7051272e2341342c269462c0e960e9ba2fb1747db4394cb1bd0f3",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 29,
+      "text": "RESULT:   DB    0",
+      "sha256": "db47799167a43ad82a94457befd6add2023e0ed3ab36231aeaa702506bc30df5",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 30,
+      "text": "WORDRES:  DW    0",
+      "sha256": "386e13b2da8c518d295f4bf8b352f451a1bf7485488f28a01b597b8531dc6bf1",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 31,
+      "text": "BCRES:    DW    0",
+      "sha256": "6083d8770d40237ac585752308d40eebf4e33a3a9a6406bc39a538223d17d515",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/bdprobe.asm",
+      "line": 32,
+      "text": "FLAGS:    DW    0",
+      "sha256": "7d185480c0e87a7ed670c374d57f8c9aaf876988c598a32ccabc73b19d285abd",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 342,
+      "text": "RERR:     DB    0",
+      "sha256": "d4b73bea5bf0ff2ce4107a3c035bfec98ccb39ac843bb8b09a690e2319e76ddf",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 343,
+      "text": "RVALID:   DB    0",
+      "sha256": "f76c69a67d3fe337af5025e7a57cd348513f9fe1fc30d6f621d36b32a744d044",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 344,
+      "text": "RKNOWN:   DB    0",
+      "sha256": "32148c2222884d4bb39a6c25bf684fc4365e7d0b219dd2f0f532baf98a3af1b6",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 345,
+      "text": "RWDRV:    DB    1",
+      "sha256": "a309c138da16ce9a262f4138afb163701f00590c574945c7f487a2dc18807400",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 346,
+      "text": "RSRC:     DB    1",
+      "sha256": "99195f0302690e33b1857116654677416bd5a667353a0656549f2c1011890da4",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 347,
+      "text": "RINFDRV:  DB    0",
+      "sha256": "fce3bc4e72b8ac30385cd40970b51092f7c50199eb4960588873108c0f8fd4bb",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 348,
+      "text": "RDEFAULT: DB    0",
+      "sha256": "328474e625c632faf19fd9b0664bcb996998e97632bd85d38fa4098a0e4a3af2",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 349,
+      "text": "RUSER:    DB    0",
+      "sha256": "b39c380b6d94d8ad97fcba917a3a01cfd5b3ff620d8d20bda04ba206abea69d9",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 350,
+      "text": "RFILES:   DB    8",
+      "sha256": "38100e04aff1d4c147546405d07c17d86c4233f83bfafb34494939615ff32abb",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 351,
+      "text": "RINDEX:   DB    0",
+      "sha256": "053a1049c468e8b6b7a65b2cab90909ede6f061b15e0d8f07f871cbbe0caee6e",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 352,
+      "text": "RBSH:     DB    0",
+      "sha256": "15b3c88b851a138f2c01a181564f0e00d682c00a7b9effa2c19543d1b1c35942",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 353,
+      "text": "REXM:     DB    0",
+      "sha256": "fb546cbbe212f9f54e635d6794d16789e9bff16ae7a46b1dfdb587f69f957655",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 354,
+      "text": "RDSM:     DS    2",
+      "sha256": "d1cd34f2d762e910dd34b69db2a99c7c2da5744034dab7bbb1c257515fc84f88",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 355,
+      "text": "RDRM:     DS    2",
+      "sha256": "1a5c1c8ffab006d9f30d57fe8f2212cf03bd1fcc11b62c411ca180d1a013105e",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 356,
+      "text": "RPHYS:    DS    4",
+      "sha256": "4426d4771086717f1b014783a8829f5d2af634e41b310e055e71bad419f45bc3",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 357,
+      "text": "RDFREE:   DS    4",
+      "sha256": "44ec2136a7b8df5ad4848efdf4c34b1b96f41931f00ad66341243a2c4ec0e695",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 358,
+      "text": "RLEFT:    DS    4",
+      "sha256": "39d7047673e530aec1461368abf543eae2098d86b3950dd61bbdac92d6a5ca52",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 359,
+      "text": "RLENS:    DS    32",
+      "sha256": "3e84ed42882a00370ac4f6a0be58170d3d5b1fe86972243b00911db2acaa4bd9",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 360,
+      "text": "RBUF:     DS    128",
+      "sha256": "414aa5901b4bd45142d315c274636179828a7aa92226d34a3f635900444531d6",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 361,
+      "text": "RTEXT:    DB    \"RSV0    $$$\"",
+      "sha256": "8883dac92da57fa7f20c8d78a0ed017bacf157b8d20e45f8eb06a208e74199b8",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 362,
+      "text": "RFCB:     DS    36",
+      "sha256": "8ac5a96bb8f9d107b693391d134b1d38fcd34e36e0a56b2365786a97644e7d1c",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 363,
+      "text": "RSCFCB:   DB    1,\"SOURCE  TXT\"",
+      "sha256": "08ccf8f999bb0e69a9917264988db1dba1cdc2ca281e6e3ea0d1b3ba3becd9ee",
+      "reason": "Native bounded-workspace probe data/layout"
+    },
+    {
+      "path": "src/resv.asm",
+      "line": 364,
+      "text": "  DS 24",
+      "sha256": "81d08b76a43a7935690b5e68dcf740cc9407f9a18e36389b9316a37556f10675",
+      "reason": "Native bounded-workspace probe data/layout"
+    }
+  ],
+  "exceptions": []
+}

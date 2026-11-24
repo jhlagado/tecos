@@ -1,0 +1,3483 @@
+{
+  "scope": "Native read-only partial-partition inspector over one RPI1 recorded request. Reconstructs old and new versions from exact captured slots and block maps through BIOS record reads, classifies the ordered old-to-prior then new-to-source partition, and refuses unknown, conflicting or damaged states. No namespace mutation, redundant prepared/terminal protocol, replay authority, editor integration, arbitrary controller/hardware faults, review or promotion.",
+  "node": "v22.23.5",
+  "binaryBytes": 10519,
+  "binarySha256": "0d33b7afd72b73116b4eaa358795556f357f084f2ebf4e27dd750fca7825f911",
+  "buffersBytes": 640,
+  "crcTableBytes": 1024,
+  "stackBytes": 512,
+  "sources": {
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "dirpage.asm": "10eb5e461888bc6d93d394c79cd1f5c6afed639a944b50d33b4c19e1c723ede2",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "dstream.asm": "e11d912711fc1bed91ea42e4aaadbaf1af76ff94dc779eb76216591e623b25ba",
+    "dguard.asm": "21f313abcb5e3ea954161b4da63058534f6b3879c0bdfc03f6f6a3076793de6c",
+    "dalloc.asm": "d6fdc432775424ce34bcb7f9e53b263de697b91b851bc2dcad49d05888c66665",
+    "dcreate.asm": "e116da3ee1221811633f0ca31608a31acea0dc73256f5a9d1eb016be3fc212d9",
+    "crprobe.asm": "46c45d90a738ea5a6b16f70d6c2f1117fb96d8fa4fa3a1cd42471372fbbc10a4",
+    "cseal.asm": "fb1aea12f80f3e8bffee7abac85c4237158c68d6699bd9da19d18ccf2edf8509",
+    "csprobe.asm": "3f4f276a66ce3bbb55a3b26e4306fee3620e5f2292951ddd62aa2a4328e56ac4",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "ribind.asm": "218638eb369f607ae19c12d2b7f62f7cf94dbe35e93a87acceb788711e91d3b4",
+    "rbprobe.asm": "a545d15c6ac1d52ab9885547f1fa862b924df2c3a46dbbbee4d619c933fc2c64",
+    "rrecord.asm": "4221ddcc78dab710ecdb352b0ce13ea0233d17f34cbeaa75f6d94bc97baaf129",
+    "ppart.asm": "0205d18ea34cc3112c47052362e07e035bae02c9e90a50fe595ab73ce6c1d819",
+    "ppprobe.asm": "77c86e571a5030dd5537d9cf22fc73dc6fbbe23a80358f6aafa62c24273578d7"
+  },
+  "runnerSha256": "09cf2c2ac76cc5e1f760d95d613ff18995268deafe7ccbba576854fb222d2ab7",
+  "runtimeHashes": {
+    "test/lib/fixtures.mjs": "177644611cf800cb1943e177144c4d61c84b31e8e7c62c7fea289614a30604f8",
+    "host/machine.mjs": "d292432243a7af1882962a24fa27d420da6ae01692c435fb7b7db7f288b7cef2",
+    "tools/lib/cpmfs.mjs": "b419ab23343ed5f98c70d847819137475f5245078d10d93423a7fba0ee7798dd",
+    "node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js": "43fe5744cfe3e1a3349d66eb3d36c08822cbfda1d0883824d43882843f2163fb"
+  },
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 114,
+  "rows": [
+    {
+      "case": "allowed partition reconstructs both complete versions: pristine",
+      "drive": 1,
+      "oracle": {
+        "state": 1,
+        "counts": [
+          5,
+          0,
+          3,
+          0
+        ]
+      },
+      "shape": {},
+      "error": 0,
+      "ok": 1,
+      "state": 1,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87775464,
+      "secondsAt4MHz": 21.943866,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 1,
+      "label": "pristine",
+      "error": 0,
+      "ok": 1,
+      "state": 1,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87343276,
+      "secondsAt4MHz": 21.835819,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old extent zero under PRIOR, later extents under SOURCE",
+      "drive": 1,
+      "oracle": {
+        "state": 2,
+        "counts": [
+          4,
+          1,
+          3,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          0
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87775581,
+      "secondsAt4MHz": 21.94389525,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 1,
+      "label": "old extent zero under PRIOR, later extents under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87343393,
+      "secondsAt4MHz": 21.83584825,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old last extent under PRIOR, extent zero under SOURCE",
+      "drive": 1,
+      "oracle": {
+        "state": 2,
+        "counts": [
+          4,
+          1,
+          3,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          4
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87775581,
+      "secondsAt4MHz": 21.94389525,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 1,
+      "label": "old last extent under PRIOR, extent zero under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87343393,
+      "secondsAt4MHz": 21.83584825,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old later extents under PRIOR, extent zero under SOURCE",
+      "drive": 1,
+      "oracle": {
+        "state": 2,
+        "counts": [
+          1,
+          4,
+          3,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        1,
+        4,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87775890,
+      "secondsAt4MHz": 21.9439725,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 1,
+      "label": "old later extents under PRIOR, extent zero under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        1,
+        4,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87343702,
+      "secondsAt4MHz": 21.8359255,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old complete under PRIOR, new complete under EXPORT",
+      "drive": 1,
+      "oracle": {
+        "state": 3,
+        "counts": [
+          0,
+          5,
+          3,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 3,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87775984,
+      "secondsAt4MHz": 21.943996,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 1,
+      "label": "old complete under PRIOR, new complete under EXPORT",
+      "error": 0,
+      "ok": 1,
+      "state": 3,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87343796,
+      "secondsAt4MHz": 21.835949,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old under PRIOR, new extent zero under SOURCE",
+      "drive": 1,
+      "oracle": {
+        "state": 4,
+        "counts": [
+          0,
+          5,
+          2,
+          1
+        ]
+      },
+      "shape": {
+        "old": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "neu": [
+          0
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        2,
+        1
+      ],
+      "pending": 0,
+      "cycles": 87776120,
+      "secondsAt4MHz": 21.94403,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 1,
+      "label": "old under PRIOR, new extent zero under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        2,
+        1
+      ],
+      "pending": 0,
+      "cycles": 87343932,
+      "secondsAt4MHz": 21.835983,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old under PRIOR, new last extent under SOURCE",
+      "drive": 1,
+      "oracle": {
+        "state": 4,
+        "counts": [
+          0,
+          5,
+          2,
+          1
+        ]
+      },
+      "shape": {
+        "old": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "neu": [
+          2
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        2,
+        1
+      ],
+      "pending": 0,
+      "cycles": 87776120,
+      "secondsAt4MHz": 21.94403,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 1,
+      "label": "old under PRIOR, new last extent under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        2,
+        1
+      ],
+      "pending": 0,
+      "cycles": 87343932,
+      "secondsAt4MHz": 21.835983,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old under PRIOR, new complete under SOURCE",
+      "drive": 1,
+      "oracle": {
+        "state": 5,
+        "counts": [
+          0,
+          5,
+          0,
+          3
+        ]
+      },
+      "shape": {
+        "old": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "neu": [
+          0,
+          1,
+          2
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 5,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        0,
+        3
+      ],
+      "pending": 0,
+      "cycles": 87776324,
+      "secondsAt4MHz": 21.944081,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 1,
+      "label": "old under PRIOR, new complete under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 5,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        0,
+        3
+      ],
+      "pending": 0,
+      "cycles": 87344136,
+      "secondsAt4MHz": 21.836034,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old sparse extents under PRIOR",
+      "drive": 1,
+      "oracle": {
+        "state": 2,
+        "counts": [
+          3,
+          2,
+          3,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          1,
+          3
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        3,
+        2,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87775684,
+      "secondsAt4MHz": 21.943921,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 1,
+      "label": "old sparse extents under PRIOR",
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        3,
+        2,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87343496,
+      "secondsAt4MHz": 21.835874,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "physically empty old/new files: pristine",
+      "drive": 1,
+      "oracle": {
+        "state": 1,
+        "counts": [
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "shape": {},
+      "error": 0,
+      "ok": 1,
+      "state": 1,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "pending": 0,
+      "cycles": 19316163,
+      "secondsAt4MHz": 4.82904075,
+      "biosRecordReads": 130,
+      "bdosRecordReads": 65,
+      "searchCalls": 271,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "physically empty old/new files: old moved",
+      "drive": 1,
+      "oracle": {
+        "state": 3,
+        "counts": [
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          0
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 3,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "pending": 0,
+      "cycles": 19316271,
+      "secondsAt4MHz": 4.82906775,
+      "biosRecordReads": 130,
+      "bdosRecordReads": 65,
+      "searchCalls": 271,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "physically empty old/new files: both moved",
+      "drive": 1,
+      "oracle": {
+        "state": 5,
+        "counts": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "shape": {
+        "old": [
+          0
+        ],
+        "neu": [
+          0
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 5,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "pending": 0,
+      "cycles": 19316405,
+      "secondsAt4MHz": 4.82910125,
+      "biosRecordReads": 130,
+      "bdosRecordReads": 65,
+      "searchCalls": 271,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: pristine",
+      "drive": 2,
+      "oracle": {
+        "state": 1,
+        "counts": [
+          3,
+          0,
+          2,
+          0
+        ]
+      },
+      "shape": {},
+      "error": 0,
+      "ok": 1,
+      "state": 1,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 121547132,
+      "secondsAt4MHz": 30.386783,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 2,
+      "label": "pristine",
+      "error": 0,
+      "ok": 1,
+      "state": 1,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 112011085,
+      "secondsAt4MHz": 28.00277125,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old extent zero under PRIOR, later extents under SOURCE",
+      "drive": 2,
+      "oracle": {
+        "state": 2,
+        "counts": [
+          2,
+          1,
+          2,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          0
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 121547249,
+      "secondsAt4MHz": 30.38681225,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 2,
+      "label": "old extent zero under PRIOR, later extents under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 112011202,
+      "secondsAt4MHz": 28.0028005,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old last extent under PRIOR, extent zero under SOURCE",
+      "drive": 2,
+      "oracle": {
+        "state": 2,
+        "counts": [
+          2,
+          1,
+          2,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          2
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 121547249,
+      "secondsAt4MHz": 30.38681225,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 2,
+      "label": "old last extent under PRIOR, extent zero under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 112011202,
+      "secondsAt4MHz": 28.0028005,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old later extents under PRIOR, extent zero under SOURCE",
+      "drive": 2,
+      "oracle": {
+        "state": 2,
+        "counts": [
+          1,
+          2,
+          2,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          1,
+          2
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 121547352,
+      "secondsAt4MHz": 30.386838,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 2,
+      "label": "old later extents under PRIOR, extent zero under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 112011305,
+      "secondsAt4MHz": 28.00282625,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old complete under PRIOR, new complete under EXPORT",
+      "drive": 2,
+      "oracle": {
+        "state": 3,
+        "counts": [
+          0,
+          3,
+          2,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          0,
+          1,
+          2
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 3,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 121547446,
+      "secondsAt4MHz": 30.3868615,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 2,
+      "label": "old complete under PRIOR, new complete under EXPORT",
+      "error": 0,
+      "ok": 1,
+      "state": 3,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 112011399,
+      "secondsAt4MHz": 28.00284975,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old under PRIOR, new extent zero under SOURCE",
+      "drive": 2,
+      "oracle": {
+        "state": 4,
+        "counts": [
+          0,
+          3,
+          1,
+          1
+        ]
+      },
+      "shape": {
+        "old": [
+          0,
+          1,
+          2
+        ],
+        "neu": [
+          0
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        1,
+        1
+      ],
+      "pending": 0,
+      "cycles": 121547582,
+      "secondsAt4MHz": 30.3868955,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 2,
+      "label": "old under PRIOR, new extent zero under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        1,
+        1
+      ],
+      "pending": 0,
+      "cycles": 112011535,
+      "secondsAt4MHz": 28.00288375,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old under PRIOR, new last extent under SOURCE",
+      "drive": 2,
+      "oracle": {
+        "state": 4,
+        "counts": [
+          0,
+          3,
+          1,
+          1
+        ]
+      },
+      "shape": {
+        "old": [
+          0,
+          1,
+          2
+        ],
+        "neu": [
+          1
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        1,
+        1
+      ],
+      "pending": 0,
+      "cycles": 121547582,
+      "secondsAt4MHz": 30.3868955,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 2,
+      "label": "old under PRIOR, new last extent under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        1,
+        1
+      ],
+      "pending": 0,
+      "cycles": 112011535,
+      "secondsAt4MHz": 28.00288375,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "allowed partition reconstructs both complete versions: old under PRIOR, new complete under SOURCE",
+      "drive": 2,
+      "oracle": {
+        "state": 5,
+        "counts": [
+          0,
+          3,
+          0,
+          2
+        ]
+      },
+      "shape": {
+        "old": [
+          0,
+          1,
+          2
+        ],
+        "neu": [
+          0,
+          1
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 5,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        0,
+        2
+      ],
+      "pending": 0,
+      "cycles": 121547683,
+      "secondsAt4MHz": 30.38692075,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "repeated inspection on the same machine gives the same partition result",
+      "drive": 2,
+      "label": "old under PRIOR, new complete under SOURCE",
+      "error": 0,
+      "ok": 1,
+      "state": 5,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        0,
+        2
+      ],
+      "pending": 0,
+      "cycles": 112011636,
+      "secondsAt4MHz": 28.002909,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "physically empty old/new files: pristine",
+      "drive": 2,
+      "oracle": {
+        "state": 1,
+        "counts": [
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "shape": {},
+      "error": 0,
+      "ok": 1,
+      "state": 1,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "pending": 0,
+      "cycles": 53874298,
+      "secondsAt4MHz": 13.4685745,
+      "biosRecordReads": 258,
+      "bdosRecordReads": 129,
+      "searchCalls": 526,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "physically empty old/new files: old moved",
+      "drive": 2,
+      "oracle": {
+        "state": 3,
+        "counts": [
+          0,
+          1,
+          1,
+          0
+        ]
+      },
+      "shape": {
+        "old": [
+          0
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 3,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "pending": 0,
+      "cycles": 53874406,
+      "secondsAt4MHz": 13.4686015,
+      "biosRecordReads": 258,
+      "bdosRecordReads": 129,
+      "searchCalls": 526,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "physically empty old/new files: both moved",
+      "drive": 2,
+      "oracle": {
+        "state": 5,
+        "counts": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "shape": {
+        "old": [
+          0
+        ],
+        "neu": [
+          0
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 5,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "pending": 0,
+      "cycles": 53874540,
+      "secondsAt4MHz": 13.468635,
+      "biosRecordReads": 258,
+      "bdosRecordReads": 129,
+      "searchCalls": 526,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "pristine cost: partition inspector versus pristine whole-file inspector",
+      "drive": 1,
+      "part": {
+        "error": 0,
+        "ok": 1,
+        "state": 1,
+        "rpok": 0,
+        "rfresh": 0,
+        "counts": [
+          5,
+          0,
+          3,
+          0
+        ],
+        "pending": 0,
+        "cycles": 87775464,
+        "secondsAt4MHz": 21.943866,
+        "biosRecordReads": 906,
+        "bdosRecordReads": 65,
+        "searchCalls": 277,
+        "actualSectorWrites": 0,
+        "stopped": false
+      },
+      "fresh": {
+        "error": 0,
+        "ok": 0,
+        "state": 0,
+        "rpok": 1,
+        "rfresh": 1,
+        "counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": 0,
+        "cycles": 164339587,
+        "secondsAt4MHz": 41.08489675,
+        "bdosRecordReads": 65,
+        "searchCalls": 534,
+        "actualSectorWrites": 0,
+        "stopped": false
+      }
+    },
+    {
+      "case": "pristine cost: partition inspector versus pristine whole-file inspector",
+      "drive": 2,
+      "part": {
+        "error": 0,
+        "ok": 1,
+        "state": 1,
+        "rpok": 0,
+        "rfresh": 0,
+        "counts": [
+          3,
+          0,
+          2,
+          0
+        ],
+        "pending": 0,
+        "cycles": 121547132,
+        "secondsAt4MHz": 30.386783,
+        "biosRecordReads": 1031,
+        "bdosRecordReads": 129,
+        "searchCalls": 529,
+        "actualSectorWrites": 0,
+        "stopped": false
+      },
+      "fresh": {
+        "error": 0,
+        "ok": 0,
+        "state": 0,
+        "rpok": 1,
+        "rfresh": 1,
+        "counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": 0,
+        "cycles": 191867917,
+        "secondsAt4MHz": 47.96697925,
+        "bdosRecordReads": 129,
+        "searchCalls": 1042,
+        "actualSectorWrites": 0,
+        "stopped": false
+      }
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: two SOURCE families: old partly moved and new extent under SOURCE",
+      "drive": 1,
+      "oracle": {
+        "refuse": "two SOURCE families"
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        2,
+        1
+      ],
+      "pending": 0,
+      "cycles": 19308489,
+      "secondsAt4MHz": 4.82712225,
+      "biosRecordReads": 128,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: two SOURCE families: old unmoved and new extent under SOURCE",
+      "drive": 1,
+      "oracle": {
+        "refuse": "two SOURCE families"
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        2,
+        1
+      ],
+      "pending": 0,
+      "cycles": 19308386,
+      "secondsAt4MHz": 4.8270965,
+      "biosRecordReads": 128,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: new extent under PRIOR",
+      "drive": 1,
+      "oracle": {
+        "refuse": "family name not allowed",
+        "slot": 6
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13359843,
+      "secondsAt4MHz": 3.33996075,
+      "biosRecordReads": 4,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: old extent under EXPORT alias",
+      "drive": 1,
+      "oracle": {
+        "refuse": "family name not allowed",
+        "slot": 1
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13306083,
+      "secondsAt4MHz": 3.32652075,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: old extent under unknown name",
+      "drive": 1,
+      "oracle": {
+        "refuse": "family name not allowed",
+        "slot": 5
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13356875,
+      "secondsAt4MHz": 3.33921875,
+      "biosRecordReads": 4,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: renamed old extent carries read-only attribute",
+      "drive": 1,
+      "oracle": {
+        "refuse": "family name not allowed",
+        "slot": 1
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13306435,
+      "secondsAt4MHz": 3.32660875,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: family block map cells swapped",
+      "drive": 1,
+      "oracle": {
+        "refuse": "family row bytes changed",
+        "slot": 1
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13305140,
+      "secondsAt4MHz": 3.326285,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: family record count changed",
+      "drive": 1,
+      "oracle": {
+        "refuse": "family row bytes changed",
+        "slot": 5
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13355888,
+      "secondsAt4MHz": 3.338972,
+      "biosRecordReads": 4,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: family extent byte changed",
+      "drive": 1,
+      "oracle": {
+        "refuse": "family row bytes changed",
+        "slot": 5
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13355756,
+      "secondsAt4MHz": 3.338939,
+      "biosRecordReads": 4,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: family user byte changed",
+      "drive": 1,
+      "oracle": {
+        "refuse": "family row bytes changed",
+        "slot": 1
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13304230,
+      "secondsAt4MHz": 3.3260575,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: unrelated slot renamed",
+      "drive": 1,
+      "oracle": {
+        "refuse": "unrelated slot changed",
+        "slot": 9
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13406574,
+      "secondsAt4MHz": 3.3516435,
+      "biosRecordReads": 6,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: deleted slot now aliases an old extent under PRIOR",
+      "drive": 1,
+      "oracle": {
+        "refuse": "unrelated slot changed",
+        "slot": 20
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13596783,
+      "secondsAt4MHz": 3.39919575,
+      "biosRecordReads": 12,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: old content byte changed while partly moved",
+      "drive": 1,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 64938577,
+      "secondsAt4MHz": 16.23464425,
+      "biosRecordReads": 646,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: new content byte after SUB changed while moving",
+      "drive": 1,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 1
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        2,
+        1
+      ],
+      "pending": 0,
+      "cycles": 87775573,
+      "secondsAt4MHz": 21.94389325,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "resealed stored identity differs from captured-map content: old CRC",
+      "drive": 1,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 64938577,
+      "secondsAt4MHz": 16.23464425,
+      "biosRecordReads": 646,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "resealed stored identity differs from captured-map content: old record count",
+      "drive": 1,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 1128344,
+      "secondsAt4MHz": 0.282086,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 1,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "resealed stored identity differs from captured-map content: old logical length",
+      "drive": 1,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 64938978,
+      "secondsAt4MHz": 16.2347445,
+      "biosRecordReads": 646,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "resealed stored identity differs from captured-map content: new CRC",
+      "drive": 1,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 1
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87775034,
+      "secondsAt4MHz": 21.9437585,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "resealed stored identity differs from captured-map content: new logical length",
+      "drive": 1,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 1
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87775435,
+      "secondsAt4MHz": 21.94385875,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: two SOURCE families: old partly moved and new extent under SOURCE",
+      "drive": 2,
+      "oracle": {
+        "refuse": "two SOURCE families"
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "pending": 0,
+      "cycles": 53715868,
+      "secondsAt4MHz": 13.428967,
+      "biosRecordReads": 256,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: two SOURCE families: old unmoved and new extent under SOURCE",
+      "drive": 2,
+      "oracle": {
+        "refuse": "two SOURCE families"
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        3,
+        0,
+        1,
+        1
+      ],
+      "pending": 0,
+      "cycles": 53715765,
+      "secondsAt4MHz": 13.42894125,
+      "biosRecordReads": 256,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: new extent under PRIOR",
+      "drive": 2,
+      "oracle": {
+        "refuse": "family name not allowed",
+        "slot": 3
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 34166493,
+      "secondsAt4MHz": 8.54162325,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: old extent under EXPORT alias",
+      "drive": 2,
+      "oracle": {
+        "refuse": "family name not allowed",
+        "slot": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 34157704,
+      "secondsAt4MHz": 8.539426,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: old extent under unknown name",
+      "drive": 2,
+      "oracle": {
+        "refuse": "family name not allowed",
+        "slot": 2
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 34163490,
+      "secondsAt4MHz": 8.5408725,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: renamed old extent carries read-only attribute",
+      "drive": 2,
+      "oracle": {
+        "refuse": "family name not allowed",
+        "slot": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 34158056,
+      "secondsAt4MHz": 8.539514,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: family block map cells swapped",
+      "drive": 2,
+      "oracle": {
+        "refuse": "family row bytes changed",
+        "slot": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 34156761,
+      "secondsAt4MHz": 8.53919025,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: family record count changed",
+      "drive": 2,
+      "oracle": {
+        "refuse": "family row bytes changed",
+        "slot": 2
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 34162503,
+      "secondsAt4MHz": 8.54062575,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: family extent byte changed",
+      "drive": 2,
+      "oracle": {
+        "refuse": "family row bytes changed",
+        "slot": 2
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 34162371,
+      "secondsAt4MHz": 8.54059275,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: family user byte changed",
+      "drive": 2,
+      "oracle": {
+        "refuse": "family row bytes changed",
+        "slot": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 34155755,
+      "secondsAt4MHz": 8.53893875,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: unrelated slot renamed",
+      "drive": 2,
+      "oracle": {
+        "refuse": "unrelated slot changed",
+        "slot": 5
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 34210193,
+      "secondsAt4MHz": 8.55254825,
+      "biosRecordReads": 4,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: deleted slot now aliases an old extent under PRIOR",
+      "drive": 2,
+      "oracle": {
+        "refuse": "unrelated slot changed",
+        "slot": 16
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 35068785,
+      "secondsAt4MHz": 8.76719625,
+      "biosRecordReads": 10,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: old content byte changed while partly moved",
+      "drive": 2,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 98934190,
+      "secondsAt4MHz": 24.7335475,
+      "biosRecordReads": 772,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "refuse unknown, conflicting or damaged partition: new content byte after SUB changed while moving",
+      "drive": 2,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 1
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        1,
+        1
+      ],
+      "pending": 0,
+      "cycles": 121547035,
+      "secondsAt4MHz": 30.38675875,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "resealed stored identity differs from captured-map content: old CRC",
+      "drive": 2,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 98934190,
+      "secondsAt4MHz": 24.7335475,
+      "biosRecordReads": 772,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "resealed stored identity differs from captured-map content: old record count",
+      "drive": 2,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 10237717,
+      "secondsAt4MHz": 2.55942925,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 1,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "resealed stored identity differs from captured-map content: old logical length",
+      "drive": 2,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 0
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 98934591,
+      "secondsAt4MHz": 24.73364775,
+      "biosRecordReads": 772,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "resealed stored identity differs from captured-map content: new CRC",
+      "drive": 2,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 1
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 121546702,
+      "secondsAt4MHz": 30.3866755,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "resealed stored identity differs from captured-map content: new logical length",
+      "drive": 2,
+      "oracle": {
+        "refuse": "version content differs",
+        "family": 1
+      },
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 121547103,
+      "secondsAt4MHz": 30.38677575,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native SOURCE to PRIOR rename complete",
+      "drive": 1,
+      "oracle": {
+        "state": 3,
+        "counts": [
+          0,
+          5,
+          3,
+          0
+        ]
+      },
+      "move": {
+        "error": 0,
+        "ok": 0,
+        "state": 0,
+        "rpok": 0,
+        "rfresh": 0,
+        "counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": 0,
+        "cycles": 1710973,
+        "secondsAt4MHz": 0.42774325,
+        "bdosRecordReads": 0,
+        "searchCalls": 0,
+        "actualSectorWrites": 5,
+        "stopped": false
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 3,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87775984,
+      "secondsAt4MHz": 21.943996,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native EXPORT to SOURCE rename after complete prior move complete",
+      "drive": 1,
+      "oracle": {
+        "state": 5,
+        "counts": [
+          0,
+          5,
+          0,
+          3
+        ]
+      },
+      "move": {
+        "error": 0,
+        "ok": 0,
+        "state": 0,
+        "rpok": 0,
+        "rfresh": 0,
+        "counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": 0,
+        "cycles": 1239395,
+        "secondsAt4MHz": 0.30984875,
+        "bdosRecordReads": 0,
+        "searchCalls": 0,
+        "actualSectorWrites": 3,
+        "stopped": false
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 5,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        0,
+        3
+      ],
+      "pending": 0,
+      "cycles": 87776324,
+      "secondsAt4MHz": 21.944081,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native EXPORT to SOURCE rename after complete prior move stopped at first sector write",
+      "drive": 1,
+      "oracle": {
+        "state": 4,
+        "counts": [
+          0,
+          5,
+          2,
+          1
+        ]
+      },
+      "move": {
+        "error": 0,
+        "ok": 0,
+        "state": 0,
+        "rpok": 0,
+        "rfresh": 0,
+        "counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": 0,
+        "cycles": 489122,
+        "secondsAt4MHz": 0.1222805,
+        "bdosRecordReads": 0,
+        "searchCalls": 0,
+        "actualSectorWrites": 1,
+        "stopped": true
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        2,
+        1
+      ],
+      "pending": 0,
+      "cycles": 87776120,
+      "secondsAt4MHz": 21.94403,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native SOURCE to PRIOR rename stopped at first sector write",
+      "drive": 1,
+      "oracle": {
+        "state": 2,
+        "counts": [
+          4,
+          1,
+          3,
+          0
+        ]
+      },
+      "move": {
+        "error": 0,
+        "ok": 0,
+        "state": 0,
+        "rpok": 0,
+        "rfresh": 0,
+        "counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": 0,
+        "cycles": 471170,
+        "secondsAt4MHz": 0.1177925,
+        "bdosRecordReads": 0,
+        "searchCalls": 0,
+        "actualSectorWrites": 1,
+        "stopped": true
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 87775581,
+      "secondsAt4MHz": 21.94389525,
+      "biosRecordReads": 906,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native SOURCE to PRIOR rename complete",
+      "drive": 2,
+      "oracle": {
+        "state": 3,
+        "counts": [
+          0,
+          3,
+          2,
+          0
+        ]
+      },
+      "move": {
+        "error": 0,
+        "ok": 0,
+        "state": 0,
+        "rpok": 0,
+        "rfresh": 0,
+        "counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": 0,
+        "cycles": 10291887,
+        "secondsAt4MHz": 2.57297175,
+        "bdosRecordReads": 0,
+        "searchCalls": 0,
+        "actualSectorWrites": 3,
+        "stopped": false
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 3,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 121547446,
+      "secondsAt4MHz": 30.3868615,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native EXPORT to SOURCE rename after complete prior move complete",
+      "drive": 2,
+      "oracle": {
+        "state": 5,
+        "counts": [
+          0,
+          3,
+          0,
+          2
+        ]
+      },
+      "move": {
+        "error": 0,
+        "ok": 0,
+        "state": 0,
+        "rpok": 0,
+        "rfresh": 0,
+        "counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": 0,
+        "cycles": 10055937,
+        "secondsAt4MHz": 2.51398425,
+        "bdosRecordReads": 0,
+        "searchCalls": 0,
+        "actualSectorWrites": 2,
+        "stopped": false
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 5,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        0,
+        2
+      ],
+      "pending": 0,
+      "cycles": 121547683,
+      "secondsAt4MHz": 30.38692075,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native EXPORT to SOURCE rename after complete prior move stopped at first sector write",
+      "drive": 2,
+      "oracle": {
+        "state": 4,
+        "counts": [
+          0,
+          3,
+          1,
+          1
+        ]
+      },
+      "move": {
+        "error": 0,
+        "ok": 0,
+        "state": 0,
+        "rpok": 0,
+        "rfresh": 0,
+        "counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": 0,
+        "cycles": 9762845,
+        "secondsAt4MHz": 2.44071125,
+        "bdosRecordReads": 0,
+        "searchCalls": 0,
+        "actualSectorWrites": 1,
+        "stopped": true
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        3,
+        1,
+        1
+      ],
+      "pending": 0,
+      "cycles": 121547582,
+      "secondsAt4MHz": 30.3868955,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native SOURCE to PRIOR rename stopped at first sector write",
+      "drive": 2,
+      "oracle": {
+        "state": 2,
+        "counts": [
+          2,
+          1,
+          2,
+          0
+        ]
+      },
+      "move": {
+        "error": 0,
+        "ok": 0,
+        "state": 0,
+        "rpok": 0,
+        "rfresh": 0,
+        "counts": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pending": 0,
+        "cycles": 9761348,
+        "secondsAt4MHz": 2.440337,
+        "bdosRecordReads": 0,
+        "searchCalls": 0,
+        "actualSectorWrites": 1,
+        "stopped": true
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "pending": 0,
+      "cycles": 121547249,
+      "secondsAt4MHz": 30.38681225,
+      "biosRecordReads": 1031,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native BIOS record-read error withholds the partition result and restores context",
+      "at": 1,
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13271976,
+      "secondsAt4MHz": 3.317994,
+      "biosRecordReads": 1,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native BIOS record-read error withholds the partition result and restores context",
+      "at": 2,
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13302176,
+      "secondsAt4MHz": 3.325544,
+      "biosRecordReads": 2,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native BIOS record-read error withholds the partition result and restores context",
+      "at": 3,
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 13321929,
+      "secondsAt4MHz": 3.33048225,
+      "biosRecordReads": 3,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native BIOS record-read error withholds the partition result and restores context",
+      "at": 70,
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 16424803,
+      "secondsAt4MHz": 4.10620075,
+      "biosRecordReads": 70,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "native BIOS record-read error withholds the partition result and restores context",
+      "at": 200,
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        3,
+        0
+      ],
+      "pending": 0,
+      "cycles": 25690327,
+      "secondsAt4MHz": 6.42258175,
+      "biosRecordReads": 200,
+      "bdosRecordReads": 65,
+      "searchCalls": 277,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "selected native BDOS rebind/geometry/DMA errors before BIOS reads",
+      "fn": 14,
+      "n": 3,
+      "mode": "before",
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 10242265,
+      "secondsAt4MHz": 2.56056625,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 1,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "selected native BDOS rebind/geometry/DMA errors before BIOS reads",
+      "fn": 14,
+      "n": 3,
+      "mode": "after",
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 10245874,
+      "secondsAt4MHz": 2.5614685,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 1,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "selected native BDOS rebind/geometry/DMA errors before BIOS reads",
+      "fn": 31,
+      "n": 2,
+      "mode": "before",
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 10245919,
+      "secondsAt4MHz": 2.56147975,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 1,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "selected native BDOS rebind/geometry/DMA errors before BIOS reads",
+      "fn": 31,
+      "n": 2,
+      "mode": "after",
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 10246708,
+      "secondsAt4MHz": 2.561677,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 1,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "selected native BDOS rebind/geometry/DMA errors before BIOS reads",
+      "fn": 26,
+      "n": 1,
+      "mode": "before",
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 9669085,
+      "secondsAt4MHz": 2.41727125,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "selected native BDOS rebind/geometry/DMA errors before BIOS reads",
+      "fn": 26,
+      "n": 1,
+      "mode": "after",
+      "error": 2,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 9670145,
+      "secondsAt4MHz": 2.41753625,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "after B inspection, default A directory search uses A, not stale BIOS selection",
+      "found": 0
+    },
+    {
+      "case": "invalid input refuses",
+      "label": "zero nonce",
+      "error": 1,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 872,
+      "secondsAt4MHz": 0.000218,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "invalid input refuses",
+      "label": "drive C",
+      "error": 1,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 1777,
+      "secondsAt4MHz": 0.00044425,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "invalid input refuses",
+      "label": "other carrier name",
+      "error": 1,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 1075,
+      "secondsAt4MHz": 0.00026875,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "invalid input refuses",
+      "label": "wrong pinned nonce",
+      "error": 3,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pending": 0,
+      "cycles": 1124672,
+      "secondsAt4MHz": 0.281168,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 1,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "busy owner and pending default context survive refusal; stale result cleared",
+      "owner": "PPACT",
+      "error": 4,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "pending": 1,
+      "cycles": 130,
+      "secondsAt4MHz": 0.0000325,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "busy owner and pending default context survive refusal; stale result cleared",
+      "owner": "RPACT",
+      "error": 4,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "pending": 1,
+      "cycles": 157,
+      "secondsAt4MHz": 0.00003925,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "busy owner and pending default context survive refusal; stale result cleared",
+      "owner": "RIACT",
+      "error": 4,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "pending": 1,
+      "cycles": 184,
+      "secondsAt4MHz": 0.000046,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "busy owner and pending default context survive refusal; stale result cleared",
+      "owner": "DPBUSY",
+      "error": 4,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "pending": 1,
+      "cycles": 211,
+      "secondsAt4MHz": 0.00005275,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "busy owner and pending default context survive refusal; stale result cleared",
+      "owner": "SCACT",
+      "error": 4,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "pending": 1,
+      "cycles": 238,
+      "secondsAt4MHz": 0.0000595,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "busy owner and pending default context survive refusal; stale result cleared",
+      "owner": "DCACT",
+      "error": 4,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "pending": 1,
+      "cycles": 265,
+      "secondsAt4MHz": 0.00006625,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "busy owner and pending default context survive refusal; stale result cleared",
+      "owner": "DGACT",
+      "error": 4,
+      "ok": 0,
+      "state": 0,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        5,
+        0,
+        3,
+        0
+      ],
+      "pending": 1,
+      "cycles": 292,
+      "secondsAt4MHz": 0.000073,
+      "biosRecordReads": 0,
+      "bdosRecordReads": 0,
+      "searchCalls": 0,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "B 128/256-KiB pair with new extents 0 and 2 under SOURCE",
+      "drive": 2,
+      "oracle": {
+        "state": 4,
+        "counts": [
+          0,
+          5,
+          7,
+          2
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        5,
+        7,
+        2
+      ],
+      "pending": 0,
+      "cycles": 323622772,
+      "secondsAt4MHz": 80.905693,
+      "biosRecordReads": 3344,
+      "bdosRecordReads": 129,
+      "searchCalls": 538,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "B 128/256-KiB pair with old extent 1 under PRIOR",
+      "drive": 2,
+      "oracle": {
+        "state": 2,
+        "counts": [
+          4,
+          1,
+          9,
+          0
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 2,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        4,
+        1,
+        9,
+        0
+      ],
+      "pending": 0,
+      "cycles": 323622130,
+      "secondsAt4MHz": 80.9055325,
+      "biosRecordReads": 3344,
+      "bdosRecordReads": 129,
+      "searchCalls": 538,
+      "actualSectorWrites": 0,
+      "stopped": false
+    },
+    {
+      "case": "user 15 partition beside user 0 PRIOR and user 1 SOURCE",
+      "drive": 2,
+      "oracle": {
+        "state": 4,
+        "counts": [
+          0,
+          2,
+          2,
+          1
+        ]
+      },
+      "error": 0,
+      "ok": 1,
+      "state": 4,
+      "rpok": 0,
+      "rfresh": 0,
+      "counts": [
+        0,
+        2,
+        2,
+        1
+      ],
+      "pending": 0,
+      "cycles": 129489925,
+      "secondsAt4MHz": 32.37248125,
+      "biosRecordReads": 1121,
+      "bdosRecordReads": 129,
+      "searchCalls": 529,
+      "actualSectorWrites": 0,
+      "stopped": false
+    }
+  ]
+}

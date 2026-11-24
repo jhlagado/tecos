@@ -1,0 +1,1671 @@
+{
+  "scope": "Planar CRC independent raw oracle plus same-binary/declared-RAM identity and Save comparisons; all source freshness/serialization unchanged. No latency target, hardware, arbitrary RAM damage or review acceptance.",
+  "node": "v24.22.1",
+  "externalCrcTableBytes": 1024,
+  "crcTableStart": 28672,
+  "crcTableEnd": 29696,
+  "binaries": {
+    "identity": {
+      "bytes": 889,
+      "sha256": "fb49da58487d53b903de8637a3766112ae53295638f9ba95475ae005da2f8856"
+    },
+    "save": {
+      "bytes": 13116,
+      "sha256": "c0ee958fc6716db44220612cc17e4233aa7f41457e6cde49e8b5114c1f627d97"
+    }
+  },
+  "sources": {
+    "ident.asm": "6423f8723ed6d2b420749ff17fdd98d3f652bbfc82be7bbbb4a64d5c35e07e0e",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "jsprobe.asm": "e3a3e082f881a55cf99f04a80107a27f48ec488cb1e470e8caddf46b8da11a31",
+    "jio.asm": "bab9203c828915ff55c05199bccd0c86906d3fde75a89e21e345d0f3c6ee6b67",
+    "jprep.asm": "d7e964fb19034e9962d49bf16b9a0c0999e31ece6a0b71624bb17ac69f8ca98a",
+    "jcheck.asm": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058",
+    "japply.asm": "d2adaec570088fd71cf62ca120d920416c4b539ed0838550c4cf0f2eebc5c1e0",
+    "jwcore.asm": "a8de68b4303547e6349b5a00dc0d6abefad8caf1b391002c134e1221a921374b",
+    "ovprobe.asm": "530a58c50fde0cb6af4d0fb9f391f2acc99a88eaa627398dc7918b5964687c6d",
+    "orig.asm": "f8dbcc6354e52ea2777614bb80175d8c3b3fe2bdca38ac97e18b651c21031a0f",
+    "edit.asm": "4e508e7719f87cad0c9863734766657a983cd5990f79a3be49ff9b2f88ee15c1",
+    "cache.asm": "1045e16691fd5f1d1b5a349ad54486f93ff6a25a4cf0026b169aaae5a4d737d7",
+    "spans.asm": "0ae52e75bbb6859623e39be5a635f7c1846cc9fe928791c3865ade54b8406d90",
+    "index.asm": "8c8b3906cc5f6e841ed5a6a3caa7bd4e49264ad9906b9f7eccd722b65cf3bab1",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74"
+  },
+  "runnerSha256": "5a7b357231be76e3272cbc4d3795ac25b3476424c85f159666eb689fc8a35cfd",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 45,
+  "rows": [
+    {
+      "case": "cold initialization preserves nondefault running CRC/count/input and generates every planar entry",
+      "fast": 1,
+      "cold": true,
+      "bytes": 17,
+      "initial": 305419896,
+      "rawCrc32": 4025844924,
+      "error": 0,
+      "cycles": 240641,
+      "secondsAt4MHz": 0.06016025,
+      "sourceWrites": 0,
+      "privateWrites": 0,
+      "sequentialReads": 0,
+      "mutationCalls": 0
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 1,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 1,
+          "initial": 0,
+          "rawCrc32": 3624741850,
+          "error": 0,
+          "cycles": 708,
+          "secondsAt4MHz": 0.000177,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 1,
+          "initial": 0,
+          "rawCrc32": 3624741850,
+          "error": 0,
+          "cycles": 219,
+          "secondsAt4MHz": 0.00005475,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 3.232876712328767
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 2,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 2,
+          "initial": 0,
+          "rawCrc32": 4207489466,
+          "error": 0,
+          "cycles": 1604,
+          "secondsAt4MHz": 0.000401,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 2,
+          "initial": 0,
+          "rawCrc32": 4207489466,
+          "error": 0,
+          "cycles": 372,
+          "secondsAt4MHz": 0.000093,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.311827956989247
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 3,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 3,
+          "initial": 0,
+          "rawCrc32": 2467850564,
+          "error": 0,
+          "cycles": 2335,
+          "secondsAt4MHz": 0.00058375,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 3,
+          "initial": 0,
+          "rawCrc32": 2467850564,
+          "error": 0,
+          "cycles": 525,
+          "secondsAt4MHz": 0.00013125,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.447619047619048
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 7,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 7,
+          "initial": 0,
+          "rawCrc32": 2203362669,
+          "error": 0,
+          "cycles": 5149,
+          "secondsAt4MHz": 0.00128725,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 7,
+          "initial": 0,
+          "rawCrc32": 2203362669,
+          "error": 0,
+          "cycles": 1137,
+          "secondsAt4MHz": 0.00028425,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.52858399296394
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 15,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 15,
+          "initial": 0,
+          "rawCrc32": 2789876771,
+          "error": 0,
+          "cycles": 11052,
+          "secondsAt4MHz": 0.002763,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 15,
+          "initial": 0,
+          "rawCrc32": 2789876771,
+          "error": 0,
+          "cycles": 2361,
+          "secondsAt4MHz": 0.00059025,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.6810673443456166
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 16,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 16,
+          "initial": 0,
+          "rawCrc32": 2119169408,
+          "error": 0,
+          "cycles": 11563,
+          "secondsAt4MHz": 0.00289075,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 16,
+          "initial": 0,
+          "rawCrc32": 2119169408,
+          "error": 0,
+          "cycles": 2514,
+          "secondsAt4MHz": 0.0006285,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.599443118536198
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 31,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 31,
+          "initial": 0,
+          "rawCrc32": 231618525,
+          "error": 0,
+          "cycles": 22748,
+          "secondsAt4MHz": 0.005687,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 31,
+          "initial": 0,
+          "rawCrc32": 231618525,
+          "error": 0,
+          "cycles": 4809,
+          "secondsAt4MHz": 0.00120225,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.73029735911832
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 32,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 32,
+          "initial": 0,
+          "rawCrc32": 1441625198,
+          "error": 0,
+          "cycles": 23204,
+          "secondsAt4MHz": 0.005801,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 32,
+          "initial": 0,
+          "rawCrc32": 1441625198,
+          "error": 0,
+          "cycles": 4962,
+          "secondsAt4MHz": 0.0012405,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.676340185409109
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 127,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 127,
+          "initial": 0,
+          "rawCrc32": 2599162602,
+          "error": 0,
+          "cycles": 92979,
+          "secondsAt4MHz": 0.02324475,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 127,
+          "initial": 0,
+          "rawCrc32": 2599162602,
+          "error": 0,
+          "cycles": 19497,
+          "secondsAt4MHz": 0.00487425,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.768887521157101
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 128,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 128,
+          "initial": 0,
+          "rawCrc32": 1662238530,
+          "error": 0,
+          "cycles": 92445,
+          "secondsAt4MHz": 0.02311125,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 128,
+          "initial": 0,
+          "rawCrc32": 1662238530,
+          "error": 0,
+          "cycles": 19650,
+          "secondsAt4MHz": 0.0049125,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.704580152671756
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 129,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 129,
+          "initial": 0,
+          "rawCrc32": 1789240382,
+          "error": 0,
+          "cycles": 94496,
+          "secondsAt4MHz": 0.023624,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 129,
+          "initial": 0,
+          "rawCrc32": 1789240382,
+          "error": 0,
+          "cycles": 19803,
+          "secondsAt4MHz": 0.00495075,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.771802252184012
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 255,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 255,
+          "initial": 0,
+          "rawCrc32": 1799151053,
+          "error": 0,
+          "cycles": 188527,
+          "secondsAt4MHz": 0.04713175,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 255,
+          "initial": 0,
+          "rawCrc32": 1799151053,
+          "error": 0,
+          "cycles": 39081,
+          "secondsAt4MHz": 0.00977025,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.824006550497685
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 256,
+      "initial": 0,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 256,
+          "initial": 0,
+          "rawCrc32": 266387020,
+          "error": 0,
+          "cycles": 187058,
+          "secondsAt4MHz": 0.0467645,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 256,
+          "initial": 0,
+          "rawCrc32": 266387020,
+          "error": 0,
+          "cycles": 39234,
+          "secondsAt4MHz": 0.0098085,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.7677524596013665
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 1,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 1,
+          "initial": 4294967295,
+          "rawCrc32": 4264289417,
+          "error": 0,
+          "cycles": 708,
+          "secondsAt4MHz": 0.000177,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 1,
+          "initial": 4294967295,
+          "rawCrc32": 4264289417,
+          "error": 0,
+          "cycles": 219,
+          "secondsAt4MHz": 0.00005475,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 3.232876712328767
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 2,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 2,
+          "initial": 4294967295,
+          "rawCrc32": 2357429885,
+          "error": 0,
+          "cycles": 1549,
+          "secondsAt4MHz": 0.00038725,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 2,
+          "initial": 4294967295,
+          "rawCrc32": 2357429885,
+          "error": 0,
+          "cycles": 372,
+          "secondsAt4MHz": 0.000093,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.163978494623656
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 3,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 3,
+          "initial": 4294967295,
+          "rawCrc32": 541263628,
+          "error": 0,
+          "cycles": 2445,
+          "secondsAt4MHz": 0.00061125,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 3,
+          "initial": 4294967295,
+          "rawCrc32": 541263628,
+          "error": 0,
+          "cycles": 525,
+          "secondsAt4MHz": 0.00013125,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.6571428571428575
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 7,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 7,
+          "initial": 4294967295,
+          "rawCrc32": 3938487875,
+          "error": 0,
+          "cycles": 4874,
+          "secondsAt4MHz": 0.0012185,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 7,
+          "initial": 4294967295,
+          "rawCrc32": 3938487875,
+          "error": 0,
+          "cycles": 1137,
+          "secondsAt4MHz": 0.00028425,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.286719437115216
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 15,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 15,
+          "initial": 4294967295,
+          "rawCrc32": 2952301055,
+          "error": 0,
+          "cycles": 11327,
+          "secondsAt4MHz": 0.00283175,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 15,
+          "initial": 4294967295,
+          "rawCrc32": 2952301055,
+          "error": 0,
+          "cycles": 2361,
+          "secondsAt4MHz": 0.00059025,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.797543413807708
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 16,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 16,
+          "initial": 4294967295,
+          "rawCrc32": 2742404343,
+          "error": 0,
+          "cycles": 11618,
+          "secondsAt4MHz": 0.0029045,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 16,
+          "initial": 4294967295,
+          "rawCrc32": 2742404343,
+          "error": 0,
+          "cycles": 2514,
+          "secondsAt4MHz": 0.0006285,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.62132060461416
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 31,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 31,
+          "initial": 4294967295,
+          "rawCrc32": 3849432825,
+          "error": 0,
+          "cycles": 22308,
+          "secondsAt4MHz": 0.005577,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 31,
+          "initial": 4294967295,
+          "rawCrc32": 3849432825,
+          "error": 0,
+          "cycles": 4809,
+          "secondsAt4MHz": 0.00120225,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.638802245789146
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 32,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 32,
+          "initial": 4294967295,
+          "rawCrc32": 2789174970,
+          "error": 0,
+          "cycles": 23699,
+          "secondsAt4MHz": 0.00592475,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 32,
+          "initial": 4294967295,
+          "rawCrc32": 2789174970,
+          "error": 0,
+          "cycles": 4962,
+          "secondsAt4MHz": 0.0012405,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.7760983474405485
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 127,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 127,
+          "initial": 4294967295,
+          "rawCrc32": 3378041897,
+          "error": 0,
+          "cycles": 92594,
+          "secondsAt4MHz": 0.0231485,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 127,
+          "initial": 4294967295,
+          "rawCrc32": 3378041897,
+          "error": 0,
+          "cycles": 19497,
+          "secondsAt4MHz": 0.00487425,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.74914089347079
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 128,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 128,
+          "initial": 4294967295,
+          "rawCrc32": 1326427236,
+          "error": 0,
+          "cycles": 93765,
+          "secondsAt4MHz": 0.02344125,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 128,
+          "initial": 4294967295,
+          "rawCrc32": 1326427236,
+          "error": 0,
+          "cycles": 19650,
+          "secondsAt4MHz": 0.0049125,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.77175572519084
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 129,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 129,
+          "initial": 4294967295,
+          "rawCrc32": 2927726228,
+          "error": 0,
+          "cycles": 94826,
+          "secondsAt4MHz": 0.0237065,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 129,
+          "initial": 4294967295,
+          "rawCrc32": 2927726228,
+          "error": 0,
+          "cycles": 19803,
+          "secondsAt4MHz": 0.00495075,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.78846639398071
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 255,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 255,
+          "initial": 4294967295,
+          "rawCrc32": 1298586112,
+          "error": 0,
+          "cycles": 185612,
+          "secondsAt4MHz": 0.046403,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 255,
+          "initial": 4294967295,
+          "rawCrc32": 1298586112,
+          "error": 0,
+          "cycles": 39081,
+          "secondsAt4MHz": 0.00977025,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.749417875694071
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 256,
+      "initial": 4294967295,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 256,
+          "initial": 4294967295,
+          "rawCrc32": 3707138985,
+          "error": 0,
+          "cycles": 188213,
+          "secondsAt4MHz": 0.04705325,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 256,
+          "initial": 4294967295,
+          "rawCrc32": 3707138985,
+          "error": 0,
+          "cycles": 39234,
+          "secondsAt4MHz": 0.0098085,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.797191211704134
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 1,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 1,
+          "initial": 305419896,
+          "rawCrc32": 3368379862,
+          "error": 0,
+          "cycles": 763,
+          "secondsAt4MHz": 0.00019075,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 1,
+          "initial": 305419896,
+          "rawCrc32": 3368379862,
+          "error": 0,
+          "cycles": 219,
+          "secondsAt4MHz": 0.00005475,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 3.4840182648401825
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 2,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 2,
+          "initial": 305419896,
+          "rawCrc32": 1032729639,
+          "error": 0,
+          "cycles": 1494,
+          "secondsAt4MHz": 0.0003735,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 2,
+          "initial": 305419896,
+          "rawCrc32": 1032729639,
+          "error": 0,
+          "cycles": 372,
+          "secondsAt4MHz": 0.000093,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.016129032258065
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 3,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 3,
+          "initial": 305419896,
+          "rawCrc32": 474765126,
+          "error": 0,
+          "cycles": 2170,
+          "secondsAt4MHz": 0.0005425,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 3,
+          "initial": 305419896,
+          "rawCrc32": 474765126,
+          "error": 0,
+          "cycles": 525,
+          "secondsAt4MHz": 0.00013125,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.133333333333334
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 7,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 7,
+          "initial": 305419896,
+          "rawCrc32": 764966573,
+          "error": 0,
+          "cycles": 5094,
+          "secondsAt4MHz": 0.0012735,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 7,
+          "initial": 305419896,
+          "rawCrc32": 764966573,
+          "error": 0,
+          "cycles": 1137,
+          "secondsAt4MHz": 0.00028425,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.480211081794195
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 15,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 15,
+          "initial": 305419896,
+          "rawCrc32": 4138756808,
+          "error": 0,
+          "cycles": 10832,
+          "secondsAt4MHz": 0.002708,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 15,
+          "initial": 305419896,
+          "rawCrc32": 4138756808,
+          "error": 0,
+          "cycles": 2361,
+          "secondsAt4MHz": 0.00059025,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.5878864887759425
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 16,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 16,
+          "initial": 305419896,
+          "rawCrc32": 1815607299,
+          "error": 0,
+          "cycles": 11673,
+          "secondsAt4MHz": 0.00291825,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 16,
+          "initial": 305419896,
+          "rawCrc32": 1815607299,
+          "error": 0,
+          "cycles": 2514,
+          "secondsAt4MHz": 0.0006285,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.643198090692124
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 31,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 31,
+          "initial": 305419896,
+          "rawCrc32": 3531063406,
+          "error": 0,
+          "cycles": 22858,
+          "secondsAt4MHz": 0.0057145,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 31,
+          "initial": 305419896,
+          "rawCrc32": 3531063406,
+          "error": 0,
+          "cycles": 4809,
+          "secondsAt4MHz": 0.00120225,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.753171137450614
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 32,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 32,
+          "initial": 305419896,
+          "rawCrc32": 2673422428,
+          "error": 0,
+          "cycles": 23369,
+          "secondsAt4MHz": 0.00584225,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 32,
+          "initial": 305419896,
+          "rawCrc32": 2673422428,
+          "error": 0,
+          "cycles": 4962,
+          "secondsAt4MHz": 0.0012405,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.709592906086256
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 127,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 127,
+          "initial": 305419896,
+          "rawCrc32": 3833768535,
+          "error": 0,
+          "cycles": 95234,
+          "secondsAt4MHz": 0.0238085,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 127,
+          "initial": 305419896,
+          "rawCrc32": 3833768535,
+          "error": 0,
+          "cycles": 19497,
+          "secondsAt4MHz": 0.00487425,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.884546340462635
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 128,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 128,
+          "initial": 305419896,
+          "rawCrc32": 212756442,
+          "error": 0,
+          "cycles": 92610,
+          "secondsAt4MHz": 0.0231525,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 128,
+          "initial": 305419896,
+          "rawCrc32": 212756442,
+          "error": 0,
+          "cycles": 19650,
+          "secondsAt4MHz": 0.0049125,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.7129770992366415
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 129,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 129,
+          "initial": 305419896,
+          "rawCrc32": 4111743708,
+          "error": 0,
+          "cycles": 94111,
+          "secondsAt4MHz": 0.02352775,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 129,
+          "initial": 305419896,
+          "rawCrc32": 4111743708,
+          "error": 0,
+          "cycles": 19803,
+          "secondsAt4MHz": 0.00495075,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.752360753421199
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 255,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 255,
+          "initial": 305419896,
+          "rawCrc32": 4138868693,
+          "error": 0,
+          "cycles": 184787,
+          "secondsAt4MHz": 0.04619675,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 255,
+          "initial": 305419896,
+          "rawCrc32": 4138868693,
+          "error": 0,
+          "cycles": 39081,
+          "secondsAt4MHz": 0.00977025,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.728307873391162
+    },
+    {
+      "case": "raw update and exact count/register/input/table bounds against independent zlib",
+      "bytes": 256,
+      "initial": 305419896,
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 256,
+          "initial": 305419896,
+          "rawCrc32": 2867877770,
+          "error": 0,
+          "cycles": 186948,
+          "secondsAt4MHz": 0.046737,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 256,
+          "initial": 305419896,
+          "rawCrc32": 2867877770,
+          "error": 0,
+          "cycles": 39234,
+          "secondsAt4MHz": 0.0098085,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ],
+      "ratio": 4.764948768924912
+    },
+    {
+      "case": "canonical check vector and lazy reinitialization",
+      "fast": 1,
+      "cold": true,
+      "bytes": 9,
+      "initial": 4294967295,
+      "rawCrc32": 873187033,
+      "error": 0,
+      "cycles": 239417,
+      "secondsAt4MHz": 0.05985425,
+      "sourceWrites": 0,
+      "privateWrites": 0,
+      "sequentialReads": 0,
+      "mutationCalls": 0
+    },
+    {
+      "case": "all byte values, C=0 means 256",
+      "samples": [
+        {
+          "fast": 0,
+          "cold": false,
+          "bytes": 256,
+          "initial": 4294967295,
+          "rawCrc32": 3606737804,
+          "error": 0,
+          "cycles": 188983,
+          "secondsAt4MHz": 0.04724575,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        },
+        {
+          "fast": 1,
+          "cold": false,
+          "bytes": 256,
+          "initial": 4294967295,
+          "rawCrc32": 3606737804,
+          "error": 0,
+          "cycles": 39234,
+          "secondsAt4MHz": 0.0098085,
+          "sourceWrites": 0,
+          "privateWrites": 0,
+          "sequentialReads": 0,
+          "mutationCalls": 0
+        }
+      ]
+    },
+    {
+      "case": "whole-source capture/verification independent machines same binary and total RAM; cold initialization included only in capture",
+      "samples": [
+        {
+          "fast": 0,
+          "capture": {
+            "error": 0,
+            "cycles": 85775716,
+            "secondsAt4MHz": 21.443929,
+            "sourceWrites": 0,
+            "privateWrites": 0,
+            "sequentialReads": 514,
+            "mutationCalls": 0
+          },
+          "verify": {
+            "error": 0,
+            "cycles": 85752775,
+            "secondsAt4MHz": 21.43819375,
+            "sourceWrites": 0,
+            "privateWrites": 0,
+            "sequentialReads": 514,
+            "mutationCalls": 0
+          },
+          "identity": "993aa08901020000010001000001534f555243452020545854"
+        },
+        {
+          "fast": 1,
+          "capture": {
+            "error": 0,
+            "cycles": 48039610,
+            "secondsAt4MHz": 12.0099025,
+            "sourceWrites": 0,
+            "privateWrites": 0,
+            "sequentialReads": 514,
+            "mutationCalls": 0
+          },
+          "verify": {
+            "error": 0,
+            "cycles": 47778695,
+            "secondsAt4MHz": 11.94467375,
+            "sourceWrites": 0,
+            "privateWrites": 0,
+            "sequentialReads": 514,
+            "mutationCalls": 0
+          },
+          "identity": "993aa08901020000010001000001534f555243452020545854"
+        }
+      ],
+      "verifyRatio": 1.7947910674412517
+    },
+    {
+      "case": "complete native Save and retirement, independent machines same binary/total RAM; prior setup includes table initialization",
+      "length": 65537,
+      "dense": false,
+      "samples": [
+        {
+          "fast": 0,
+          "saved": {
+            "error": 0,
+            "result": 2,
+            "cycles": 312295287,
+            "secondsAt4MHz": 78.07382175,
+            "sourceWrites": 1,
+            "privateWrites": 60,
+            "sequentialReads": 1028,
+            "mutationCalls": 63
+          },
+          "retired": {
+            "error": 0,
+            "result": 2,
+            "cycles": 12902644,
+            "secondsAt4MHz": 3.225661,
+            "sourceWrites": 0,
+            "privateWrites": 2,
+            "sequentialReads": 0,
+            "mutationCalls": 6
+          },
+          "sourceSha256": "38c18171ea7619605bff2869c7510343367388e57dd899ad43ff29fddfcdbb73"
+        },
+        {
+          "fast": 1,
+          "saved": {
+            "error": 0,
+            "result": 2,
+            "cycles": 190197687,
+            "secondsAt4MHz": 47.54942175,
+            "sourceWrites": 1,
+            "privateWrites": 60,
+            "sequentialReads": 1028,
+            "mutationCalls": 63
+          },
+          "retired": {
+            "error": 0,
+            "result": 2,
+            "cycles": 7431684,
+            "secondsAt4MHz": 1.857921,
+            "sourceWrites": 0,
+            "privateWrites": 2,
+            "sequentialReads": 0,
+            "mutationCalls": 6
+          },
+          "sourceSha256": "38c18171ea7619605bff2869c7510343367388e57dd899ad43ff29fddfcdbb73"
+        }
+      ],
+      "saveRatio": 1.6419510243570943,
+      "retirementRatio": 1.7361669306714334
+    },
+    {
+      "case": "complete native Save and retirement, independent machines same binary/total RAM; prior setup includes table initialization",
+      "length": 8192,
+      "dense": true,
+      "samples": [
+        {
+          "fast": 0,
+          "saved": {
+            "error": 0,
+            "result": 2,
+            "cycles": 450278217,
+            "secondsAt4MHz": 112.56955425,
+            "sourceWrites": 64,
+            "privateWrites": 672,
+            "sequentialReads": 132,
+            "mutationCalls": 738
+          },
+          "retired": {
+            "error": 0,
+            "result": 2,
+            "cycles": 106265076,
+            "secondsAt4MHz": 26.566269,
+            "sourceWrites": 0,
+            "privateWrites": 2,
+            "sequentialReads": 0,
+            "mutationCalls": 6
+          },
+          "sourceSha256": "0280120508aa682f8043cb65834ec8b926f8d25321f29891a0c850ef9f89b12e"
+        },
+        {
+          "fast": 1,
+          "saved": {
+            "error": 0,
+            "result": 2,
+            "cycles": 323218302,
+            "secondsAt4MHz": 80.8045755,
+            "sourceWrites": 64,
+            "privateWrites": 672,
+            "sequentialReads": 132,
+            "mutationCalls": 738
+          },
+          "retired": {
+            "error": 0,
+            "result": 2,
+            "cycles": 47629706,
+            "secondsAt4MHz": 11.9074265,
+            "sourceWrites": 0,
+            "privateWrites": 2,
+            "sequentialReads": 0,
+            "mutationCalls": 6
+          },
+          "sourceSha256": "0280120508aa682f8043cb65834ec8b926f8d25321f29891a0c850ef9f89b12e"
+        }
+      ],
+      "saveRatio": 1.393108664372601,
+      "retirementRatio": 2.2310672251472643
+    }
+  ]
+}

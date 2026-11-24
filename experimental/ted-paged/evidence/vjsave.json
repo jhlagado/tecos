@@ -1,0 +1,363 @@
+{
+  "scope": "Hot fixed-size journal/witness linked to localized owned-text map and original provider; native source commits, selected preparation/apply/commit faults and retained-root byte oracles. No cold recovery, size-changing Save, public editor, full lifecycle/undo, arbitrary physical fault, independent review or promotion qualification.",
+  "node": "v24.22.1",
+  "loadImageBytes": 31957,
+  "loadImageSha256": "151a26854c9f0e057085131df9005ab089304ee3d311d68a9c518bf5adf9314d",
+  "lowLiveBytes": 14898,
+  "highLiveBytes": 2517,
+  "lowEnd": 15154,
+  "highStart": 29696,
+  "highEnd": 32213,
+  "externalPriorArenasBytes": 3413,
+  "externalOriginalHintsBytes": 2048,
+  "externalWriterBufferBytes": 128,
+  "externalReadAccumulationBytes": 128,
+  "externalOriginalPacketBuffersBytes": 768,
+  "externalJournalBuffersBytes": 2560,
+  "sources": {
+    "vprobe.asm": "3f9f63c0380070bbca8b24464cb69d4aecc767303048054f4a14439cafd48696",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "v32.asm": "7b7d613afd009ab88b57eebc0acb39c00de22e657f79ea5f2c76c926c368bedb",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "vcore.asm": "3a3e6b07a264e0d589b0e425707a680ab90f3cf607d731585401db61629721af",
+    "vnode.asm": "503f8e02e6a9ba2b7e64d69c2a46f87d094e5d78ea676899c40aa8cff4b28cfe",
+    "vbatch.asm": "6250597abf1bc17ab6362f28419e81dcd07c64af24c1b33bc791effb134721ce",
+    "vpack.asm": "377ceae14cd3bf8f99f32009bb9f99afa98b373be32bc7b26751e7c7c6e14036",
+    "vsplice.asm": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e",
+    "vavl.asm": "ce8172f0317a3f52918d127523425d3f84744c5f0bb072593ca56c45821e0fe6",
+    "vstruct.asm": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300",
+    "vsplit.asm": "557c141033abe8b7ea8a7d8132549829a2eebab805a44e591c2aa23c694cb0f8",
+    "vrange.asm": "f6ecd531b58e5bff735a63a644f49f4d191b067f1146861d3f29a17e2a9ed72c",
+    "vcoal.asm": "3e92947d68714a3a581e3769bd7df3950e49202b87e6aa17899d4a50f29e39b2",
+    "vchunk.asm": "5473d7e0ace6093bc5dc94a0f6d65afed20ba6e33b1dd0bb17bc93daac5def4c",
+    "vtext.asm": "d23a7cdb7d848126a4518c74d90b9eca4a2ead7787b0e4ba00a0ad090697177b",
+    "vofast.asm": "201fd48dec703e9649c0a7a01c4db6f4ca76957bceada063e01cebb6d14f1843",
+    "vhread.asm": "f08e0a9cfb5445886eb3ec0feef0f047d7388a98eb96e84b8765f245b5acc4fe",
+    "idcore.asm": "3ad6b63b1fc02a8abed96fa8c0bb956dea5f400e824b6962eba564124620ffb7",
+    "vjbridge.asm": "138222d4346774c05b8ef3700df995d3c8523ff8a9e6654bdc3f4a860751ea36",
+    "vjorig.asm": "68474e670cbebba1e6fa3d5995b7bcffc4ffbb23f67528f3e2ca3eae0b181181",
+    "vjlayout.asm": "aeb9343afd128d40bdbc59a92019c75755b3ac84a8069272fdde4d6e22524835",
+    "vjio.asm": "4e4e7c37ed2b8d0bec3327082020d904b27054f1ee46e8e78c609ea6b3859453",
+    "jprep.asm": "d7e964fb19034e9962d49bf16b9a0c0999e31ece6a0b71624bb17ac69f8ca98a",
+    "jcheck.asm": "256065de2528cce7820d6b39b464fc2c065ab95430283003e8c4da0090d20058",
+    "japply.asm": "d611d0b0660e9322b2f3f7dcbeb74e1d79c9cd73a6a45bc048ce74a9dbab99a3",
+    "jwcore.asm": "a8de68b4303547e6349b5a00dc0d6abefad8caf1b391002c134e1221a921374b",
+    "vjsave.asm": "a7eac3ab51a41d7509fa1f77d5e6f9a5d73689fb3edce2599237bd6dd17d5c06",
+    "vjprobe.asm": "3e639dd9f378060cdfffd8b8a6329745fffe42a576954ca04bc46946b334869f",
+    "vfappend.asm": "e78d5a259b9cfa7a96203e4a694431269c953450f4fe50aa71aef0655d26715d"
+  },
+  "runnerSha256": "c6188bcecf7239d098aaab0b8a58073392fb182a010336f2032b39168d25d240",
+  "fixtureSha256": "e62e78b5bed3502b39e9b998444af6a993896ca30feec8fbdcb3b0625682f1a0",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 25,
+  "rows": [
+    {
+      "case": "two fixed-size commits, unchanged save and retained roots; stale clean flag cannot hide later edit",
+      "size": 4096,
+      "skip": 0,
+      "first": {
+        "error": 0,
+        "result": 2,
+        "root": 15,
+        "next": 16,
+        "ready": 1,
+        "cycles": 51318617,
+        "secondsAt4MHz": 12.82965425,
+        "nodeWrites": 120,
+        "nodeReads": 209,
+        "flushes": 15,
+        "phase": 5,
+        "sourceWrites": 8
+      },
+      "noop": {
+        "error": 0,
+        "result": 1,
+        "root": 15,
+        "next": 16,
+        "ready": 1,
+        "cycles": 17747216,
+        "secondsAt4MHz": 4.436804,
+        "nodeWrites": 2,
+        "nodeReads": 152,
+        "flushes": 5,
+        "phase": 0,
+        "sourceWrites": 0
+      },
+      "second": {
+        "error": 0,
+        "result": 2,
+        "root": 22,
+        "next": 23,
+        "ready": 1,
+        "cycles": 50987632,
+        "secondsAt4MHz": 12.746908,
+        "nodeWrites": 104,
+        "nodeReads": 207,
+        "flushes": 11,
+        "phase": 5,
+        "sourceWrites": 8
+      },
+      "originalRecords": 12
+    },
+    {
+      "case": "two fixed-size commits, unchanged save and retained roots; stale clean flag cannot hide later edit",
+      "size": 4096,
+      "skip": 1,
+      "first": {
+        "error": 0,
+        "result": 2,
+        "root": 15,
+        "next": 16,
+        "ready": 1,
+        "cycles": 50203712,
+        "secondsAt4MHz": 12.550928,
+        "nodeWrites": 115,
+        "nodeReads": 209,
+        "flushes": 15,
+        "phase": 5,
+        "sourceWrites": 3
+      },
+      "noop": {
+        "error": 0,
+        "result": 1,
+        "root": 15,
+        "next": 16,
+        "ready": 1,
+        "cycles": 17747216,
+        "secondsAt4MHz": 4.436804,
+        "nodeWrites": 2,
+        "nodeReads": 152,
+        "flushes": 5,
+        "phase": 0,
+        "sourceWrites": 0
+      },
+      "second": {
+        "error": 0,
+        "result": 2,
+        "root": 22,
+        "next": 23,
+        "ready": 1,
+        "cycles": 49638500,
+        "secondsAt4MHz": 12.409625,
+        "nodeWrites": 98,
+        "nodeReads": 207,
+        "flushes": 11,
+        "phase": 5,
+        "sourceWrites": 2
+      },
+      "originalRecords": 12
+    },
+    {
+      "case": "two fixed-size commits, unchanged save and retained roots; stale clean flag cannot hide later edit",
+      "size": 65536,
+      "skip": 0,
+      "first": {
+        "error": 0,
+        "result": 2,
+        "root": 15,
+        "next": 16,
+        "ready": 1,
+        "cycles": 218218845,
+        "secondsAt4MHz": 54.55471125,
+        "nodeWrites": 120,
+        "nodeReads": 1169,
+        "flushes": 15,
+        "phase": 5,
+        "sourceWrites": 8
+      },
+      "noop": {
+        "error": 0,
+        "result": 1,
+        "root": 15,
+        "next": 16,
+        "ready": 1,
+        "cycles": 137122154,
+        "secondsAt4MHz": 34.2805385,
+        "nodeWrites": 2,
+        "nodeReads": 1112,
+        "flushes": 5,
+        "phase": 0,
+        "sourceWrites": 0
+      },
+      "second": {
+        "error": 0,
+        "result": 2,
+        "root": 22,
+        "next": 23,
+        "ready": 1,
+        "cycles": 215627472,
+        "secondsAt4MHz": 53.906868,
+        "nodeWrites": 104,
+        "nodeReads": 1167,
+        "flushes": 11,
+        "phase": 5,
+        "sourceWrites": 8
+      },
+      "originalRecords": 12
+    },
+    {
+      "case": "two fixed-size commits, unchanged save and retained roots; stale clean flag cannot hide later edit",
+      "size": 65536,
+      "skip": 1,
+      "first": {
+        "error": 0,
+        "result": 2,
+        "root": 15,
+        "next": 16,
+        "ready": 1,
+        "cycles": 217104001,
+        "secondsAt4MHz": 54.27600025,
+        "nodeWrites": 115,
+        "nodeReads": 1169,
+        "flushes": 15,
+        "phase": 5,
+        "sourceWrites": 3
+      },
+      "noop": {
+        "error": 0,
+        "result": 1,
+        "root": 15,
+        "next": 16,
+        "ready": 1,
+        "cycles": 137122154,
+        "secondsAt4MHz": 34.2805385,
+        "nodeWrites": 2,
+        "nodeReads": 1112,
+        "flushes": 5,
+        "phase": 0,
+        "sourceWrites": 0
+      },
+      "second": {
+        "error": 0,
+        "result": 2,
+        "root": 22,
+        "next": 23,
+        "ready": 1,
+        "cycles": 214277059,
+        "secondsAt4MHz": 53.56926475,
+        "nodeWrites": 98,
+        "nodeReads": 1167,
+        "flushes": 11,
+        "phase": 5,
+        "sourceWrites": 2
+      },
+      "originalRecords": 12
+    },
+    {
+      "case": "empty/partial/record-aligned fixed-size save and exact physical EOF padding",
+      "size": 0,
+      "sourceWrites": 0
+    },
+    {
+      "case": "empty/partial/record-aligned fixed-size save and exact physical EOF padding",
+      "size": 1,
+      "sourceWrites": 1
+    },
+    {
+      "case": "empty/partial/record-aligned fixed-size save and exact physical EOF padding",
+      "size": 127,
+      "sourceWrites": 1
+    },
+    {
+      "case": "empty/partial/record-aligned fixed-size save and exact physical EOF padding",
+      "size": 128,
+      "sourceWrites": 1
+    },
+    {
+      "case": "empty/partial/record-aligned fixed-size save and exact physical EOF padding",
+      "size": 129,
+      "sourceWrites": 1
+    },
+    {
+      "case": "selected preparation/original-backup failure preserves source and accepted localized bytes",
+      "fn": 34,
+      "target": "JFCB0",
+      "timing": "before",
+      "error": 2
+    },
+    {
+      "case": "selected preparation/original-backup failure preserves source and accepted localized bytes",
+      "fn": 34,
+      "target": "JFCB0",
+      "timing": "after",
+      "error": 2
+    },
+    {
+      "case": "selected preparation/original-backup failure preserves source and accepted localized bytes",
+      "fn": 34,
+      "target": "JFCB1",
+      "timing": "before",
+      "error": 2
+    },
+    {
+      "case": "selected preparation/original-backup failure preserves source and accepted localized bytes",
+      "fn": 34,
+      "target": "JFCB1",
+      "timing": "after",
+      "error": 2
+    },
+    {
+      "case": "selected preparation/original-backup failure preserves source and accepted localized bytes",
+      "fn": 33,
+      "target": "JFCB0",
+      "timing": "before",
+      "error": 2
+    },
+    {
+      "case": "selected preparation/original-backup failure preserves source and accepted localized bytes",
+      "fn": 33,
+      "target": "JFCB0",
+      "timing": "after",
+      "error": 2
+    },
+    {
+      "case": "selected preparation/original-backup failure preserves source and accepted localized bytes",
+      "fn": 34,
+      "target": "OVDFCB",
+      "timing": "before",
+      "error": 2
+    },
+    {
+      "case": "selected preparation/original-backup failure preserves source and accepted localized bytes",
+      "fn": 34,
+      "target": "OVDFCB",
+      "timing": "after",
+      "error": 2
+    },
+    {
+      "case": "apply failure rolls back to latest saved source, retaining newer accepted document",
+      "timing": "before",
+      "sourceWrites": 1
+    },
+    {
+      "case": "apply failure rolls back to latest saved source, retaining newer accepted document",
+      "timing": "after",
+      "sourceWrites": 5
+    },
+    {
+      "case": "commit barrier uncertainty versus verified first-copy degraded commitment",
+      "target": "JFCB0",
+      "error": 6,
+      "phase": 4
+    },
+    {
+      "case": "commit barrier uncertainty versus verified first-copy degraded commitment",
+      "target": "JFCB1",
+      "error": 0,
+      "phase": 5
+    },
+    {
+      "case": "size-changing document refuses fixed-size Save without losing edits"
+    },
+    {
+      "case": "actual full work drive prevents changed Save without source mutation",
+      "error": 2
+    },
+    {
+      "case": "foreign journal is not overwritten or deleted"
+    },
+    {
+      "case": "Save refuses existing append/read ownership without releasing caller flags"
+    }
+  ]
+}

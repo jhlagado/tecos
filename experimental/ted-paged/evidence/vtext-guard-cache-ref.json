@@ -1,0 +1,191 @@
+{
+  "scope": "Read-only fixed byte-backing diagnostic boundary/context and selected returned-error retries. No complete lifecycle, raw read authentication, source-change detection, Save, reset/hardware or adoption qualification.",
+  "node": "v24.22.1",
+  "binaryBytes": 8432,
+  "binarySha256": "6cbdebc54e410c3359c94466ccc2a6c998a4d98cddb17594b059e8e69e329fb8",
+  "externalNodeBuffersBytes": 256,
+  "externalPathBytes": 96,
+  "externalStructuralBytes": 117,
+  "externalCrcTableBytes": 1024,
+  "externalTextBuffersBytes": 256,
+  "stackBytes": 512,
+  "sources": {
+    "vprobe.asm": "3f9f63c0380070bbca8b24464cb69d4aecc767303048054f4a14439cafd48696",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "v32.asm": "7b7d613afd009ab88b57eebc0acb39c00de22e657f79ea5f2c76c926c368bedb",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "vcore.asm": "3a3e6b07a264e0d589b0e425707a680ab90f3cf607d731585401db61629721af",
+    "vnode.asm": "503f8e02e6a9ba2b7e64d69c2a46f87d094e5d78ea676899c40aa8cff4b28cfe",
+    "vbatch.asm": "6250597abf1bc17ab6362f28419e81dcd07c64af24c1b33bc791effb134721ce",
+    "vpack.asm": "377ceae14cd3bf8f99f32009bb9f99afa98b373be32bc7b26751e7c7c6e14036",
+    "vsplice.asm": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e",
+    "vavl.asm": "ce8172f0317a3f52918d127523425d3f84744c5f0bb072593ca56c45821e0fe6",
+    "vstruct.asm": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300",
+    "vsplit.asm": "557c141033abe8b7ea8a7d8132549829a2eebab805a44e591c2aa23c694cb0f8",
+    "vrange.asm": "f6ecd531b58e5bff735a63a644f49f4d191b067f1146861d3f29a17e2a9ed72c",
+    "vcoal.asm": "3e92947d68714a3a581e3769bd7df3950e49202b87e6aa17899d4a50f29e39b2",
+    "vchunk.asm": "5473d7e0ace6093bc5dc94a0f6d65afed20ba6e33b1dd0bb17bc93daac5def4c",
+    "vtprobe.asm": "1bec6bc85b2d74907cf33b29c9b9fab61a71935a071113bf7b16cb7e626f64a4",
+    "vtext.asm": "c50856a8da991e399791ada66add58eb74dce607d2323ebd0ff7fef7ed073e2b",
+    "vtfast.asm": "5db96978d53a9036234d2800db664f4de7e9ce95d6b87891e3b6fc9f4b81ca77"
+  },
+  "runnerSha256": "741b1f2211e017e8ac04c25f402087be0c103b55f8ccb387117b2cbd56044e74",
+  "fixtureSha256": "752aeacddfc5c03817ae860743c5f9111fbcc07859fea24859349b6296f3f5ef",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 27,
+  "rows": [
+    {
+      "case": "read before backing open refuses without random I/O"
+    },
+    {
+      "case": "explicit EOF, clipping and invalid request status",
+      "pos": 0,
+      "req": 128,
+      "error": 0,
+      "count": 5
+    },
+    {
+      "case": "explicit EOF, clipping and invalid request status",
+      "pos": 4,
+      "req": 128,
+      "error": 0,
+      "count": 1
+    },
+    {
+      "case": "explicit EOF, clipping and invalid request status",
+      "pos": 5,
+      "req": 128,
+      "error": 0,
+      "count": 0
+    },
+    {
+      "case": "explicit EOF, clipping and invalid request status",
+      "pos": 6,
+      "req": 128,
+      "error": 1,
+      "count": 0
+    },
+    {
+      "case": "explicit EOF, clipping and invalid request status",
+      "pos": 0,
+      "req": 0,
+      "error": 1,
+      "count": 0
+    },
+    {
+      "case": "explicit EOF, clipping and invalid request status",
+      "pos": 5,
+      "req": 129,
+      "error": 1,
+      "count": 0
+    },
+    {
+      "case": "changed captured work drive refuses before random I/O"
+    },
+    {
+      "case": "changed current user refuses before random I/O"
+    },
+    {
+      "case": "retry after selected read-path failure retains accepted text",
+      "fn": 15,
+      "mode": "before"
+    },
+    {
+      "case": "retry after selected read-path failure retains accepted text",
+      "fn": 15,
+      "mode": "after"
+    },
+    {
+      "case": "retry after selected read-path failure retains accepted text",
+      "fn": 33,
+      "mode": "before"
+    },
+    {
+      "case": "retry after selected read-path failure retains accepted text",
+      "fn": 33,
+      "mode": "after"
+    },
+    {
+      "case": "retry after selected read-path failure retains accepted text",
+      "fn": 16,
+      "mode": "before"
+    },
+    {
+      "case": "retry after selected read-path failure retains accepted text",
+      "fn": 16,
+      "mode": "after"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 15,
+      "target": "VTFCA",
+      "mode": "before"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 15,
+      "target": "VTFCA",
+      "mode": "after"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 20,
+      "target": "VTFCA",
+      "mode": "before"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 20,
+      "target": "VTFCA",
+      "mode": "after"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 16,
+      "target": "VTFCA",
+      "mode": "before"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 16,
+      "target": "VTFCA",
+      "mode": "after"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 15,
+      "target": "VTFCB",
+      "mode": "before"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 15,
+      "target": "VTFCB",
+      "mode": "after"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 20,
+      "target": "VTFCB",
+      "mode": "before"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 20,
+      "target": "VTFCB",
+      "mode": "after"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 16,
+      "target": "VTFCB",
+      "mode": "before"
+    },
+    {
+      "case": "selected scan failure withholds backing-ready and retries without writes",
+      "fn": 16,
+      "target": "VTFCB",
+      "mode": "after"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+// Small boundary/context checks kept separate from the long byte workload.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {resolve,join,dirname} from 'node:path';
+import {root,tecos,sha,sources,fixtureSha256,bin,s,word,wide,put,setword,rig} from './vtfixture.mjs';
+const runnerSha256=sha(readFileSync(fileURLToPath(import.meta.url))),rows=[];
+const text=Buffer.from('hello\x1a'),r=rig({text,insertBytes:Buffer.from('world\x1a')});
+function read(pos=0,req=128){put(r.m,s.VPOS,pos);setword(r.m,s.VTREQ,req);return {...r.call('VTREAD'),count:r.m.read(s.VTN)};}
+let q=read();assert.equal(q.error,5);assert.equal(q.count,0);assert.equal(q.nodeReads,0);rows.push({case:'read before backing open refuses without random I/O'});
+assert.equal(r.call('VTOPEN').error,0);r.select(r.leaf({kind:0,offset:0,length:5}));
+for(const [pos,req,error,count]of [[0,128,0,5],[4,128,0,1],[5,128,0,0],[6,128,1,0],[0,0,1,0],[5,129,1,0]]){q=read(pos,req);assert.equal(q.error,error);assert.equal(q.count,count);if(pos>=5||!req)assert.equal(q.nodeReads,0);rows.push({case:'explicit EOF, clipping and invalid request status',pos,req,error,count});}
+const rootId=word(r.m,s.VROOT),length=wide(r.m,s.VDOC);
+r.m.write(s.VDISK,3);q=read();assert.equal(q.error,6);assert.equal(q.count,0);assert.equal(q.nodeReads,0);assert.equal(word(r.m,s.VROOT),rootId);r.m.write(s.VDISK,2);rows.push({case:'changed captured work drive refuses before random I/O'});
+r.cpu.e=7;r.cpu.c=32; // Use the public BDOS diagnostic for a user change.
+r.m.write(s.FN,32);setword(r.m,s.PARAM,7);r.call('INVOKE');q=read();assert.equal(q.error,6);assert.equal(q.count,0);assert.equal(q.nodeReads,0);setword(r.m,s.PARAM,0);r.call('INVOKE');rows.push({case:'changed current user refuses before random I/O'});
+for(const[fn,target]of[[15,'VTFCA'],[33,'VTFCA'],[16,'VTFCA']])for(const mode of ['before','after']){const done=r.fault(fn,1,{target,mode});q=read();done();assert.equal(q.error,2);assert.equal(q.count,0);q=read();assert.equal(q.error,0);assert.equal(q.count,5);assert.deepEqual(Buffer.from(Array.from({length:5},(_,i)=>r.m.read(s.VTOUT+i))),Buffer.from('hello'));assert.equal(word(r.m,s.VROOT),rootId);assert.equal(wide(r.m,s.VDOC),length);rows.push({case:'retry after selected read-path failure retains accepted text',fn,mode});}
+for(const target of ['VTFCA','VTFCB'])for(const fn of [15,20,16])for(const mode of ['before','after']){const x=rig({text,insertBytes:Buffer.from('world\x1a')}),done=x.fault(fn,1,{target,mode});const failed=x.call('VTOPEN');done();assert.equal(failed.error,2);assert.equal(x.m.read(s.VTREADY),0);assert.equal(word(x.m,s.VROOT),0);assert.equal(word(x.m,s.VNEXT),1);assert.equal(x.call('VTOPEN').error,0);assert.equal(wide(x.m,s.VTLENA),5);assert.equal(wide(x.m,s.VTLENB),5);assert.equal(x.trace.filter(t=>t.fn===34).length,0);rows.push({case:'selected scan failure withholds backing-ready and retries without writes',fn,target,mode});}
+for(const[f,h]of Object.entries(sources))assert.equal(sha(readFileSync(join(root,'experimental/ted-paged/src',f))),h);assert.equal(sha(readFileSync(fileURLToPath(import.meta.url))),runnerSha256);assert.equal(sha(readFileSync(join(root,'experimental/ted-paged/test/vtfixture.mjs'))),fixtureSha256);
+const out=resolve(process.argv[2]??join(root,'build/ted-paged/vtext-guard.json'));mkdirSync(dirname(out),{recursive:true});writeFileSync(out,JSON.stringify({scope:'Read-only fixed byte-backing diagnostic boundary/context and selected returned-error retries. No complete lifecycle, raw read authentication, source-change detection, Save, reset/hardware or adoption qualification.',node:process.version,binaryBytes:bin.bytes.length,binarySha256:sha(bin.bytes),externalNodeBuffersBytes:256,externalPathBytes:96,externalStructuralBytes:117,externalCrcTableBytes:1024,externalTextBuffersBytes:256,stackBytes:512,sources,runnerSha256,fixtureSha256,romSha256:sha(readFileSync(join(tecos,'build/tecos/tecos.rom'))),cases:rows.length,rows},null,2)+'\n');console.log(`Text backing guards: ${rows.length} native checks passed; ${out}`);

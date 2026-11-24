@@ -1,0 +1,904 @@
+{
+  "scope": "Optional immutable-root span finger and one-record backing cache over fixed read-only ordinary-text backings. Equal binary/RAM same-root mode 0/1/2/3 complete byte reads after 32 mixed edits each at 64/128/256 KiB. Guard, selected returned miss failure/retry, root and mode switches only. Backings/session exclude external changes. No retained FCBs, append, Save, source-change authentication, full editor, hardware, independent review or adoption acceptance.",
+  "node": "v24.22.1",
+  "binaryBytes": 8432,
+  "binarySha256": "6cbdebc54e410c3359c94466ccc2a6c998a4d98cddb17594b059e8e69e329fb8",
+  "externalNodeBuffersBytes": 256,
+  "externalPathBytes": 96,
+  "externalStructuralBytes": 117,
+  "externalCrcTableBytes": 1024,
+  "externalTextBuffersBytes": 256,
+  "stackBytes": 512,
+  "sources": {
+    "vprobe.asm": "3f9f63c0380070bbca8b24464cb69d4aecc767303048054f4a14439cafd48696",
+    "bdprobe.asm": "3ae8b0c5cc32c6e2605a7bff2a8dc91cc2d524c8bcfafdb0dc6b593ff3208ef2",
+    "v32.asm": "7b7d613afd009ab88b57eebc0acb39c00de22e657f79ea5f2c76c926c368bedb",
+    "crc32.asm": "ae4f41f4ab5854212f9610d719d0482a8aaa59440de20d7de1c2df054457da74",
+    "vcore.asm": "3a3e6b07a264e0d589b0e425707a680ab90f3cf607d731585401db61629721af",
+    "vnode.asm": "503f8e02e6a9ba2b7e64d69c2a46f87d094e5d78ea676899c40aa8cff4b28cfe",
+    "vbatch.asm": "6250597abf1bc17ab6362f28419e81dcd07c64af24c1b33bc791effb134721ce",
+    "vpack.asm": "377ceae14cd3bf8f99f32009bb9f99afa98b373be32bc7b26751e7c7c6e14036",
+    "vsplice.asm": "1b90f942a15aab190cf7d7e55eb21c8c3e601fe5032729c248dcbcee6fcaa25e",
+    "vavl.asm": "ce8172f0317a3f52918d127523425d3f84744c5f0bb072593ca56c45821e0fe6",
+    "vstruct.asm": "9dd40aa5ef0393e4f03e9eecb931e26c29dc24e53ac9f3c44c41675d2f2e9300",
+    "vsplit.asm": "557c141033abe8b7ea8a7d8132549829a2eebab805a44e591c2aa23c694cb0f8",
+    "vrange.asm": "f6ecd531b58e5bff735a63a644f49f4d191b067f1146861d3f29a17e2a9ed72c",
+    "vcoal.asm": "3e92947d68714a3a581e3769bd7df3950e49202b87e6aa17899d4a50f29e39b2",
+    "vchunk.asm": "5473d7e0ace6093bc5dc94a0f6d65afed20ba6e33b1dd0bb17bc93daac5def4c",
+    "vtprobe.asm": "1bec6bc85b2d74907cf33b29c9b9fab61a71935a071113bf7b16cb7e626f64a4",
+    "vtext.asm": "c50856a8da991e399791ada66add58eb74dce607d2323ebd0ff7fef7ed073e2b",
+    "vtfast.asm": "5db96978d53a9036234d2800db664f4de7e9ce95d6b87891e3b6fc9f4b81ca77"
+  },
+  "runnerSha256": "6d316c24ff2f3a9b3fe339800d14d012cfc33f1dbc7f1a246da4618ee48ffcdf",
+  "fixtureSha256": "752aeacddfc5c03817ae860743c5f9111fbcc07859fea24859349b6296f3f5ef",
+  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "cases": 30,
+  "rows": [
+    {
+      "case": "same-root full native bytes at equal binary/RAM after 32 mixed edits",
+      "originalBytes": 65536,
+      "finalBytes": 65275,
+      "ops": [
+        {
+          "pos": 127,
+          "cut": 0,
+          "n": 149,
+          "off": 7433
+        },
+        {
+          "pos": 65530,
+          "cut": 78,
+          "n": 86,
+          "off": 5602
+        },
+        {
+          "pos": 13391,
+          "cut": 14,
+          "n": 114,
+          "off": 4210
+        },
+        {
+          "pos": 33019,
+          "cut": 0,
+          "n": 23,
+          "off": 4534
+        },
+        {
+          "pos": 18938,
+          "cut": 103,
+          "n": 0,
+          "off": 6992
+        },
+        {
+          "pos": 14367,
+          "cut": 32,
+          "n": 12,
+          "off": 4946
+        },
+        {
+          "pos": 31277,
+          "cut": 0,
+          "n": 9,
+          "off": 3080
+        },
+        {
+          "pos": 55520,
+          "cut": 125,
+          "n": 165,
+          "off": 7822
+        },
+        {
+          "pos": 35857,
+          "cut": 237,
+          "n": 17,
+          "off": 6279
+        },
+        {
+          "pos": 35719,
+          "cut": 0,
+          "n": 0,
+          "off": 1924
+        },
+        {
+          "pos": 18119,
+          "cut": 231,
+          "n": 55,
+          "off": 7972
+        },
+        {
+          "pos": 21970,
+          "cut": 195,
+          "n": 115,
+          "off": 3906
+        },
+        {
+          "pos": 27146,
+          "cut": 0,
+          "n": 180,
+          "off": 3958
+        },
+        {
+          "pos": 40282,
+          "cut": 64,
+          "n": 120,
+          "off": 682
+        },
+        {
+          "pos": 29779,
+          "cut": 128,
+          "n": 0,
+          "off": 5409
+        },
+        {
+          "pos": 50887,
+          "cut": 0,
+          "n": 22,
+          "off": 7302
+        },
+        {
+          "pos": 3431,
+          "cut": 110,
+          "n": 122,
+          "off": 7340
+        },
+        {
+          "pos": 61585,
+          "cut": 110,
+          "n": 54,
+          "off": 3214
+        },
+        {
+          "pos": 63516,
+          "cut": 0,
+          "n": 147,
+          "off": 7919
+        },
+        {
+          "pos": 32384,
+          "cut": 7,
+          "n": 0,
+          "off": 6677
+        },
+        {
+          "pos": 44807,
+          "cut": 168,
+          "n": 80,
+          "off": 5298
+        },
+        {
+          "pos": 8462,
+          "cut": 0,
+          "n": 181,
+          "off": 1797
+        },
+        {
+          "pos": 21118,
+          "cut": 237,
+          "n": 121,
+          "off": 1547
+        },
+        {
+          "pos": 8926,
+          "cut": 157,
+          "n": 165,
+          "off": 6473
+        },
+        {
+          "pos": 56530,
+          "cut": 0,
+          "n": 0,
+          "off": 753
+        },
+        {
+          "pos": 34032,
+          "cut": 51,
+          "n": 115,
+          "off": 1663
+        },
+        {
+          "pos": 64686,
+          "cut": 203,
+          "n": 23,
+          "off": 1204
+        },
+        {
+          "pos": 16326,
+          "cut": 0,
+          "n": 136,
+          "off": 1202
+        },
+        {
+          "pos": 28635,
+          "cut": 132,
+          "n": 124,
+          "off": 7730
+        },
+        {
+          "pos": 27221,
+          "cut": 232,
+          "n": 0,
+          "off": 6882
+        },
+        {
+          "pos": 46126,
+          "cut": 0,
+          "n": 66,
+          "off": 1766
+        },
+        {
+          "pos": 42459,
+          "cut": 246,
+          "n": 198,
+          "off": 3158
+        }
+      ],
+      "profiles": [
+        {
+          "mode": 0,
+          "bytes": 65275,
+          "cycles": 388525364,
+          "indexReads": 3821,
+          "backingReads": 566,
+          "opens": 4387,
+          "closes": 4387,
+          "secondsAt4MHz": 97.131341
+        },
+        {
+          "mode": 1,
+          "bytes": 65275,
+          "cycles": 118144629,
+          "indexReads": 371,
+          "backingReads": 566,
+          "opens": 937,
+          "closes": 937,
+          "secondsAt4MHz": 29.53615725
+        },
+        {
+          "mode": 2,
+          "bytes": 65275,
+          "cycles": 391159014,
+          "indexReads": 3821,
+          "backingReads": 564,
+          "opens": 4385,
+          "closes": 4385,
+          "secondsAt4MHz": 97.7897535
+        },
+        {
+          "mode": 3,
+          "bytes": 65275,
+          "cycles": 117939479,
+          "indexReads": 371,
+          "backingReads": 564,
+          "opens": 935,
+          "closes": 935,
+          "secondsAt4MHz": 29.48486975
+        }
+      ]
+    },
+    {
+      "case": "same-root full native bytes at equal binary/RAM after 32 mixed edits",
+      "originalBytes": 131072,
+      "finalBytes": 130915,
+      "ops": [
+        {
+          "pos": 127,
+          "cut": 0,
+          "n": 53,
+          "off": 2228
+        },
+        {
+          "pos": 65530,
+          "cut": 2,
+          "n": 6,
+          "off": 706
+        },
+        {
+          "pos": 129199,
+          "cut": 118,
+          "n": 2,
+          "off": 5680
+        },
+        {
+          "pos": 112637,
+          "cut": 0,
+          "n": 23,
+          "off": 5395
+        },
+        {
+          "pos": 86144,
+          "cut": 211,
+          "n": 0,
+          "off": 2912
+        },
+        {
+          "pos": 72157,
+          "cut": 188,
+          "n": 172,
+          "off": 5382
+        },
+        {
+          "pos": 92543,
+          "cut": 0,
+          "n": 65,
+          "off": 7424
+        },
+        {
+          "pos": 118143,
+          "cut": 257,
+          "n": 69,
+          "off": 2580
+        },
+        {
+          "pos": 58514,
+          "cut": 137,
+          "n": 177,
+          "off": 1138
+        },
+        {
+          "pos": 24785,
+          "cut": 0,
+          "n": 0,
+          "off": 2962
+        },
+        {
+          "pos": 56382,
+          "cut": 179,
+          "n": 143,
+          "off": 2708
+        },
+        {
+          "pos": 126185,
+          "cut": 51,
+          "n": 43,
+          "off": 2266
+        },
+        {
+          "pos": 58199,
+          "cut": 0,
+          "n": 196,
+          "off": 7706
+        },
+        {
+          "pos": 58200,
+          "cut": 188,
+          "n": 128,
+          "off": 1770
+        },
+        {
+          "pos": 130770,
+          "cut": 48,
+          "n": 0,
+          "off": 4231
+        },
+        {
+          "pos": 26780,
+          "cut": 0,
+          "n": 142,
+          "off": 3010
+        },
+        {
+          "pos": 21403,
+          "cut": 158,
+          "n": 18,
+          "off": 5128
+        },
+        {
+          "pos": 94963,
+          "cut": 50,
+          "n": 86,
+          "off": 2470
+        },
+        {
+          "pos": 29301,
+          "cut": 0,
+          "n": 171,
+          "off": 621
+        },
+        {
+          "pos": 3072,
+          "cut": 35,
+          "n": 0,
+          "off": 5809
+        },
+        {
+          "pos": 23390,
+          "cut": 184,
+          "n": 48,
+          "off": 1682
+        },
+        {
+          "pos": 60696,
+          "cut": 0,
+          "n": 125,
+          "off": 7575
+        },
+        {
+          "pos": 4398,
+          "cut": 73,
+          "n": 153,
+          "off": 2706
+        },
+        {
+          "pos": 27564,
+          "cut": 17,
+          "n": 157,
+          "off": 4293
+        },
+        {
+          "pos": 24738,
+          "cut": 0,
+          "n": 0,
+          "off": 2445
+        },
+        {
+          "pos": 38638,
+          "cut": 187,
+          "n": 171,
+          "off": 3015
+        },
+        {
+          "pos": 98026,
+          "cut": 155,
+          "n": 95,
+          "off": 4833
+        },
+        {
+          "pos": 60570,
+          "cut": 0,
+          "n": 184,
+          "off": 3082
+        },
+        {
+          "pos": 9899,
+          "cut": 212,
+          "n": 196,
+          "off": 5018
+        },
+        {
+          "pos": 64551,
+          "cut": 188,
+          "n": 0,
+          "off": 7328
+        },
+        {
+          "pos": 44126,
+          "cut": 0,
+          "n": 74,
+          "off": 5822
+        },
+        {
+          "pos": 39115,
+          "cut": 238,
+          "n": 22,
+          "off": 3398
+        }
+      ],
+      "profiles": [
+        {
+          "mode": 0,
+          "bytes": 130915,
+          "cycles": 694208443,
+          "indexReads": 6701,
+          "backingReads": 1073,
+          "opens": 7774,
+          "closes": 7774,
+          "secondsAt4MHz": 173.55211075
+        },
+        {
+          "mode": 1,
+          "bytes": 130915,
+          "cycles": 195206337,
+          "indexReads": 355,
+          "backingReads": 1073,
+          "opens": 1428,
+          "closes": 1428,
+          "secondsAt4MHz": 48.80158425
+        },
+        {
+          "mode": 2,
+          "bytes": 130915,
+          "cycles": 697019972,
+          "indexReads": 6701,
+          "backingReads": 1072,
+          "opens": 7773,
+          "closes": 7773,
+          "secondsAt4MHz": 174.254993
+        },
+        {
+          "mode": 3,
+          "bytes": 130915,
+          "cycles": 195403741,
+          "indexReads": 355,
+          "backingReads": 1072,
+          "opens": 1427,
+          "closes": 1427,
+          "secondsAt4MHz": 48.85093525
+        }
+      ]
+    },
+    {
+      "case": "same-root full native bytes at equal binary/RAM after 32 mixed edits",
+      "originalBytes": 262144,
+      "finalBytes": 262211,
+      "ops": [
+        {
+          "pos": 127,
+          "cut": 0,
+          "n": 53,
+          "off": 5449
+        },
+        {
+          "pos": 65530,
+          "cut": 110,
+          "n": 142,
+          "off": 3722
+        },
+        {
+          "pos": 199457,
+          "cut": 70,
+          "n": 178,
+          "off": 528
+        },
+        {
+          "pos": 28911,
+          "cut": 0,
+          "n": 15,
+          "off": 3146
+        },
+        {
+          "pos": 59430,
+          "cut": 171,
+          "n": 0,
+          "off": 3007
+        },
+        {
+          "pos": 12557,
+          "cut": 240,
+          "n": 196,
+          "off": 6886
+        },
+        {
+          "pos": 9411,
+          "cut": 0,
+          "n": 177,
+          "off": 5021
+        },
+        {
+          "pos": 97845,
+          "cut": 5,
+          "n": 77,
+          "off": 7573
+        },
+        {
+          "pos": 197380,
+          "cut": 197,
+          "n": 193,
+          "off": 4064
+        },
+        {
+          "pos": 108450,
+          "cut": 0,
+          "n": 0,
+          "off": 4974
+        },
+        {
+          "pos": 144837,
+          "cut": 79,
+          "n": 119,
+          "off": 881
+        },
+        {
+          "pos": 250955,
+          "cut": 19,
+          "n": 195,
+          "off": 6507
+        },
+        {
+          "pos": 108818,
+          "cut": 0,
+          "n": 124,
+          "off": 5906
+        },
+        {
+          "pos": 197466,
+          "cut": 180,
+          "n": 40,
+          "off": 3234
+        },
+        {
+          "pos": 209216,
+          "cut": 8,
+          "n": 0,
+          "off": 1811
+        },
+        {
+          "pos": 159419,
+          "cut": 0,
+          "n": 190,
+          "off": 3662
+        },
+        {
+          "pos": 155501,
+          "cut": 258,
+          "n": 106,
+          "off": 2110
+        },
+        {
+          "pos": 116902,
+          "cut": 186,
+          "n": 54,
+          "off": 4234
+        },
+        {
+          "pos": 41078,
+          "cut": 0,
+          "n": 123,
+          "off": 3477
+        },
+        {
+          "pos": 165032,
+          "cut": 91,
+          "n": 0,
+          "off": 4137
+        },
+        {
+          "pos": 50177,
+          "cut": 212,
+          "n": 192,
+          "off": 3362
+        },
+        {
+          "pos": 99761,
+          "cut": 0,
+          "n": 109,
+          "off": 4057
+        },
+        {
+          "pos": 186544,
+          "cut": 5,
+          "n": 17,
+          "off": 547
+        },
+        {
+          "pos": 164390,
+          "cut": 253,
+          "n": 133,
+          "off": 5996
+        },
+        {
+          "pos": 231694,
+          "cut": 0,
+          "n": 0,
+          "off": 5765
+        },
+        {
+          "pos": 188798,
+          "cut": 203,
+          "n": 83,
+          "off": 3861
+        },
+        {
+          "pos": 236984,
+          "cut": 55,
+          "n": 39,
+          "off": 7568
+        },
+        {
+          "pos": 6120,
+          "cut": 0,
+          "n": 80,
+          "off": 3290
+        },
+        {
+          "pos": 250301,
+          "cut": 112,
+          "n": 36,
+          "off": 1498
+        },
+        {
+          "pos": 64541,
+          "cut": 100,
+          "n": 0,
+          "off": 93
+        },
+        {
+          "pos": 134360,
+          "cut": 0,
+          "n": 90,
+          "off": 2970
+        },
+        {
+          "pos": 30515,
+          "cut": 218,
+          "n": 78,
+          "off": 3064
+        }
+      ],
+      "profiles": [
+        {
+          "mode": 0,
+          "bytes": 262211,
+          "cycles": 1431260508,
+          "indexReads": 13630,
+          "backingReads": 2101,
+          "opens": 15731,
+          "closes": 15731,
+          "secondsAt4MHz": 357.815127
+        },
+        {
+          "mode": 1,
+          "bytes": 262211,
+          "cycles": 385844410,
+          "indexReads": 361,
+          "backingReads": 2101,
+          "opens": 2462,
+          "closes": 2462,
+          "secondsAt4MHz": 96.4611025
+        },
+        {
+          "mode": 2,
+          "bytes": 262211,
+          "cycles": 1436458119,
+          "indexReads": 13630,
+          "backingReads": 2100,
+          "opens": 15730,
+          "closes": 15730,
+          "secondsAt4MHz": 359.11452975
+        },
+        {
+          "mode": 3,
+          "bytes": 262211,
+          "cycles": 385871580,
+          "indexReads": 361,
+          "backingReads": 2100,
+          "opens": 2461,
+          "closes": 2461,
+          "secondsAt4MHz": 96.467895
+        }
+      ]
+    },
+    {
+      "case": "forward/backward record and mode changes, guards before cache hits",
+      "mode": 1
+    },
+    {
+      "case": "forward/backward record and mode changes, guards before cache hits",
+      "mode": 2
+    },
+    {
+      "case": "forward/backward record and mode changes, guards before cache hits",
+      "mode": 3
+    },
+    {
+      "case": "root selection, same-length edit and failed edit cannot reuse wrong span/file",
+      "mode": 1
+    },
+    {
+      "case": "root selection, same-length edit and failed edit cannot reuse wrong span/file",
+      "mode": 2
+    },
+    {
+      "case": "root selection, same-length edit and failed edit cannot reuse wrong span/file",
+      "mode": 3
+    },
+    {
+      "case": "same offset in different backing files has distinct cache identity"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 1,
+      "fn": 15,
+      "timing": "before"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 1,
+      "fn": 15,
+      "timing": "after"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 1,
+      "fn": 33,
+      "timing": "before"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 1,
+      "fn": 33,
+      "timing": "after"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 1,
+      "fn": 16,
+      "timing": "before"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 1,
+      "fn": 16,
+      "timing": "after"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 2,
+      "fn": 15,
+      "timing": "before"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 2,
+      "fn": 15,
+      "timing": "after"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 2,
+      "fn": 33,
+      "timing": "before"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 2,
+      "fn": 33,
+      "timing": "after"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 2,
+      "fn": 16,
+      "timing": "before"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 2,
+      "fn": 16,
+      "timing": "after"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 3,
+      "fn": 15,
+      "timing": "before"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 3,
+      "fn": 15,
+      "timing": "after"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 3,
+      "fn": 33,
+      "timing": "before"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 3,
+      "fn": 33,
+      "timing": "after"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 3,
+      "fn": 16,
+      "timing": "before"
+    },
+    {
+      "case": "failed cache miss is never published and retry reads backing",
+      "mode": 3,
+      "fn": 16,
+      "timing": "after"
+    },
+    {
+      "case": "invalid mode rejected before random I/O",
+      "mode": 4
+    },
+    {
+      "case": "invalid mode rejected before random I/O",
+      "mode": 255
+    }
+  ]
+}
