@@ -1,18 +1,18 @@
 ; Startup promotes the source of the
 ; last successful build to MAIN in
-; THOR.PRJ. The rewrite uses temporary
+; TED.PRJ. The rewrite uses temporary
 ; and backup files like a buffer save.
 
 ; Deferred promotion: a pending MAIN the
-; file lacks is appended, and THOR.PRJ
-; rewritten by way of THOR.$$$ and
-; THOR.BAK. Only MAIN is promoted. Its
+; file lacks is appended, and TED.PRJ
+; rewritten by way of TED.PR$ and
+; TED.PRB. Only MAIN is promoted. Its
 ; pending name is cleared and reported
 ; after the new file is installed. A
 ; failure leaves MAIN pending. Startup
 ; recovery examines files left between
 ; renames.
-; Takes THOR.PRJ's text in the room
+; Takes TED.PRJ's text in the room
 ; after the overlay. Changes all.
 
 STPROM:
@@ -76,7 +76,7 @@ STPM2:
   jp nc,STPFAI   ; Over 1,024 bytes: the
                  ; keys stay pending.
   ld a,(STPHAS)  ; Is there an old
-                 ; THOR.PRJ?
+                 ; TED.PRJ?
   or a
   jr z,STPM20    ; No file yet, so none
                  ; to protect.
@@ -85,13 +85,13 @@ STPM2:
                  ; attributes.
   ld a,(TRAFCB+9)
   rlca           ; The top bit marks a
-                 ; read-only THOR.PRJ.
+                 ; read-only TED.PRJ.
   jp c,STPFAI    ; It isn't touched.
-                 ; THOR.$$$ takes the
+                 ; TED.PR$ takes the
                  ; whole text first.
 
 STPM20:
-  ld hl,TEMEXT   ; The new file's FCB.
+  ld hl,PRTEMP   ; The new file's FCB.
   call THOFCB
   ld c,22        ; Make the file.
   call TRACAL
@@ -122,7 +122,7 @@ STPM3:
   pop hl
   or a
   jr nz,STPFA1   ; A failed write loses
-                 ; THOR.$$$.
+                 ; TED.PR$.
   ld de,128      ; The next record's
                  ; place.
   add hl,de
@@ -138,32 +138,32 @@ STPM4:
   ld c,16        ; Close.
   call TRACAL
   inc a          ; 255: a failed close.
-  jr z,STPFA1    ; THOR.$$$ is no use
+  jr z,STPFA1    ; TED.PR$ is no use
                  ; now.
   ld a,(STPHAS)  ; Is there an old
-                 ; THOR.PRJ to keep?
+                 ; TED.PRJ to keep?
   or a
   jr z,STPM5     ; A new file has no old
                  ; one to keep.
   ld hl,PRJTYP   ; The old file's FCB.
   call THOFCB
-  ld de,BACEXT   ; Its new type.
-  call STREN     ; THOR.PRJ to THOR.BAK.
+  ld de,PRBACK   ; Its new type.
+  call STREN     ; TED.PRJ to TED.PRB.
   inc a          ; 255: a failed rename.
-  jr z,STPFA1    ; THOR.PRJ still
-                 ; stands, so THOR.$$$
+  jr z,STPFA1    ; TED.PRJ still
+                 ; stands, so TED.PR$
                  ; goes. The new file
                  ; takes its name.
 
 STPM5:
-  ld hl,TEMEXT   ; The new file's FCB.
+  ld hl,PRTEMP   ; The new file's FCB.
   call THOFCB
   ld de,PRJTYP   ; Its final type.
-  call STREN     ; THOR.$$$ to THOR.PRJ.
+  call STREN     ; TED.PR$ to TED.PRJ.
   inc a          ; 255: a failed rename.
   jr z,STPFAI    ; Left for the next
                  ; start's recovery.
-  ld hl,BACEXT   ; The last step: the
+  ld hl,PRBACK   ; The last step: the
                  ; old copy goes.
   call STDEL
   ld hl,SESPMN   ; The file is whole:
@@ -184,15 +184,15 @@ STPM5:
   jp STCLRN      ; No longer pending;
                  ; back to STARTUP.
                  ; After a failure with
-                 ; THOR.$$$ made.
+                 ; TED.PR$ made.
 
 STPFA1:
   ld de,DMA      ; The DMA may still be
                  ; in the text.
   call SETDMA
-  ld hl,TEMEXT
-  call STDEL     ; THOR.PRJ stands, so
-                 ; THOR.$$$ goes.
+  ld hl,PRTEMP
+  call STDEL     ; TED.PRJ stands, so
+                 ; TED.PR$ goes.
                  ; Failed: keys stay
                  ; pending, none
                  ; announced.
@@ -333,7 +333,7 @@ STPNL:
   inc de
   ret            ; DE after the CRLF.
 
-; STANN writes THOR.PRJ: and the name
+; STANN writes TED.PRJ: and the name
 ; at HL into the session text. A later
 ; announcement replaces the earlier one.
 ; Takes HL. Changes A, BC, DE, HL.
@@ -344,7 +344,7 @@ STANN:
   push hl        ; The name's address,
                  ; kept.
   ld hl,STANT
-  ld bc,10       ; THOR.PRJ: and its
+  ld bc,9        ; TED.PRJ: and its
                  ; blank.
   ldir
   pop hl

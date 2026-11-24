@@ -1,9 +1,9 @@
-; Start-up, recovery and THOR.PRJ: a
+; Start-up, recovery and TED.PRJ: a
 ; rewrite cut short is put right, then
 ; the file is read whole and its keys
 ; checked by Edit's rules.
 
-; Tells whether THOR.xxx is there,
+; Tells whether TED.xxx is there,
 ; leaving it open in the transaction FCB
 ; with its attributes. Takes HL at the
 ; type. Returns zero when it isn't.
@@ -19,19 +19,19 @@ STHAS:
                  ; to zero.
   ret
 
-; Puts right a rewrite of THOR.PRJ that
+; Puts right a rewrite of TED.PRJ that
 ; was cut short. There are four states:
-; THOR.$$$ with THOR.PRJ stopped before
-; the renames, so THOR.$$$ goes.
-; THOR.$$$ and THOR.BAK with no THOR.PRJ
+; TED.PR$ with TED.PRJ stopped before
+; the renames, so TED.PR$ goes.
+; TED.PR$ and TED.PRB with no TED.PRJ
 ; stopped between them, so the rename is
-; finished and THOR.BAK goes. THOR.BAK
-; with THOR.PRJ stopped before the last
-; delete, so THOR.BAK goes. THOR.$$$
+; finished and TED.PRB goes. TED.PRB
+; with TED.PRJ stopped before the last
+; delete, so TED.PRB goes. TED.PR$
 ; alone was a new file, so it goes, the
 ; keys still pending in the session. One
-; search of THOR.??? first tells whether
-; THOR.$$$ or THOR.BAK is there at all,
+; search of TED.??? first tells whether
+; TED.PR$ or TED.PRB is there at all,
 ; so a start with neither opens nothing
 ; here. Takes nothing. Changes A, BC,
 ; DE, HL.
@@ -40,7 +40,7 @@ STRECV:
   ld de,DMA      ; The search's entries
                  ; come to the DMA.
   call SETDMA
-  ld hl,STQTYP   ; Any type: THOR.???.
+  ld hl,STQTYP   ; Any type: TED.???.
   call THOFCB
   ld c,17        ; Search for the first.
                  ; Each entry found, or
@@ -66,32 +66,19 @@ STREC3:
   jr nc,STREC4
   inc h
 
-; HL at the type: $$$ or BAK
-; means recovery.
+; HL at the type: PR$ or PRB means
+; recovery. Any other TED file, or TED's
+; own SAVE files, does not.
 
 STREC4:
-  ld a,(hl)
-  and $7F        ; Without the read-only
-                 ; bit.
-  cp '$'         ; Only THOR.$$$ starts
-                 ; with a $.
-  jr z,STREC5
-  cp 'B'         ; THOR.BAK is the
-                 ; other.
-  jr nz,STREC6
-  inc hl
-  ld a,(hl)
-  and $7F        ; Its second letter,
-                 ; without the
-                 ; attribute.
-  cp 'A'
-  jr nz,STREC6
-  inc hl         ; On to the last
-                 ; letter.
-  ld a,(hl)
-  and $7F
-  cp 'K'
-  jr z,STREC5    ; THOR.BAK: the
+  push hl
+  ld de,PRTEMP
+  call STTYPQ
+  pop hl
+  jr z,STREC5    ; TED.PR$.
+  ld de,PRBACK
+  call STTYPQ
+  jr z,STREC5    ; TED.PRB: the
                  ; recovery runs. Not
                  ; one of them: the next
                  ; entry.
@@ -104,53 +91,72 @@ STREC6:
 ; by opens.
 
 STREC5:
-  ld hl,TEMEXT
+  ld hl,PRTEMP
   call STHAS
-  jr z,STREC2    ; No THOR.$$$: only
-                 ; THOR.BAK can be left.
+  jr z,STREC2    ; No TED.PR$: only
+                 ; TED.PRB can be left.
   ld hl,PRJTYP
   call STHAS
-  jr nz,STREC1   ; THOR.PRJ is whole, so
-                 ; THOR.$$$ is waste.
-  ld hl,BACEXT
+  jr nz,STREC1   ; TED.PRJ is whole, so
+                 ; TED.PR$ is waste.
+  ld hl,PRBACK
   call STHAS
-  jr z,STREC1    ; THOR.$$$ alone, a new
+  jr z,STREC1    ; TED.PR$ alone, a new
                  ; file not finished.
-  ld hl,TEMEXT   ; Between the renames:
-                 ; THOR.$$$ is the new
+  ld hl,PRTEMP   ; Between the renames:
+                 ; TED.PR$ is the new
                  ; file.
   call THOFCB
   ld de,PRJTYP
-  call STREN     ; THOR.$$$ takes its
+  call STREN     ; TED.PR$ takes its
                  ; name, the new file
                  ; whole.
-  jr STREC2      ; THOR.BAK is what's
+  jr STREC2      ; TED.PRB is what's
                  ; left now. A file that
                  ; didn't finish is
                  ; thrown away.
 
 STREC1:
-  ld hl,TEMEXT   ; The unfinished file's
+  ld hl,PRTEMP   ; The unfinished file's
                  ; type.
   call STDEL
 
 ; Stopped before the last delete,
-; THOR.BAK goes.
+; TED.PRB goes.
 
 STREC2:
-  ld hl,BACEXT   ; THOR.BAK's turn,
+  ld hl,PRBACK   ; TED.PRB's turn,
                  ; whichever state came
                  ; before.
   call STHAS
   ret z
-  ld hl,PRJTYP   ; THOR.BAK with no
-                 ; THOR.PRJ is kept.
+  ld hl,PRJTYP   ; TED.PRB with no
+                 ; TED.PRJ is kept.
   call STHAS
   ret z
-  ld hl,BACEXT   ; Falls into the
+  ld hl,PRBACK   ; Falls into the
                  ; delete.
 
-; Deletes THOR.xxx, unless it's
+; Zero if the directory type at HL,
+; attributes aside, is the type at DE.
+; Changes A, B, DE, HL.
+
+STTYPQ:
+  ld b,3
+
+STTYP1:
+  ld a,(hl)
+  and $7F
+  ex de,hl
+  cp (hl)
+  ex de,hl
+  ret nz
+  inc hl
+  inc de
+  djnz STTYP1
+  ret
+
+; Deletes TED.xxx, unless it's
 ; read-only, where the BDOS would end
 ; the program. Takes HL at the type.
 ; Changes A, BC, DE, HL.
@@ -173,7 +179,7 @@ STDEL:
                  ; result.
 
 ; Renames the file in the transaction
-; FCB to THOR.xxx. Takes DE at the new
+; FCB to TED.xxx. Takes DE at the new
 ; type, with the old name in the FCB.
 ; Returns A 255 on a failure. Changes A,
 ; BC, DE, HL.
@@ -197,7 +203,7 @@ STREN:
   jp TRACAL      ; Returns A 255 if the
                  ; BDOS found no file.
 
-; Reads THOR.PRJ whole into the room
+; Reads TED.PRJ whole into the room
 ; after the overlay, then checks its
 ; lines. A file over 1,024 bytes is
 ; invalid at line 1. Takes nothing.
@@ -226,7 +232,7 @@ STPR0:
 
   ld (STPEND),hl
   ld hl,PRJTYP
-  call STHAS     ; Is THOR.PRJ there?
+  call STHAS     ; Is TED.PRJ there?
   ret z          ; No project file is a
                  ; valid state.
   ld a,1
@@ -394,7 +400,7 @@ STKE2:
   jr z,STKE3     ; The key's 0: all of
                  ; it matched.
   ld a,(hl)
-  call STFOLD    ; THOR.PRJ's case
+  call STFOLD    ; TED.PRJ's case
                  ; doesn't matter.
   ex de,hl       ; CP takes only (HL),
                  ; and DE has the key's
@@ -475,7 +481,7 @@ STKE5:
   ret
 
 ; STVAL parses the value of MAIN or
-; ARGS, the two THOR.PRJ keys. MAIN
+; ARGS, the two TED.PRJ keys. MAIN
 ; requires a filename, optionally with
 ; a drive. The stored name must pass
 ; the editor's filename rules. ARGS
@@ -755,7 +761,7 @@ STNAMC:
   call STFOLD    ; Name characters are
                  ; folded to upper case.
   cp ':'         ; Ends a name in
-                 ; THOR.ERR's
+                 ; TED.ERR's
                  ; NAME.EXT:line.
   ret z          ; Zero: STNAME's caller
                  ; sees the colon.
@@ -763,7 +769,7 @@ STNAMC:
   jr c,STNAMZ    ; A blank or a control
                  ; ends it too.
   cp ';'         ; A semicolon ends a
-                 ; name in THOR.PRJ.
+                 ; name in TED.PRJ.
   ret nz         ; Any other byte is
                  ; part of the name. A
                  ; blank, a control or a

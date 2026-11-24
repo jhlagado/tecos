@@ -24,6 +24,14 @@ BACEXT:   DB    "BAK"
 
 TEMEXT:   DB    "$$$"
 
+; The types of TED.PRJ's own rewrite
+; files, apart from SAVE's $$$ and BAK,
+; so that a source named TED keeps its
+; own.
+
+PRTEMP:   DB    "PR$"
+PRBACK:   DB    "PRB"
+
 ; Printed by a failed start, ahead of
 ; the two-digit code.
 ; EditorErrorPrefix
@@ -199,10 +207,10 @@ REPPRO:   DB    "Replace: ",0
 
 SAVPRO:   DB    "Save as: ",0
 
-; The front of every THOR.xxx FCB: the
+; The front of every TED.xxx FCB: the
 ; current drive and the name.
 
-THONAM:   DB    0,"THOR    "
+THONAM:   DB    0,"TED     "
 
 ; The session file's type.
 
@@ -225,7 +233,7 @@ LANTAB:   DB    "ASM"
 ; byte 3 for the drive TED was loaded
 ; from and its colon. !TED brings the
 ; editor back afterwards. A build line
-; names its tool first, for THOR.PRJ's
+; names its tool first, for TED.PRJ's
 ; comment.
 
 TPLBLD:   DB    3,"TAS ",1,"!",3,"TED",0
@@ -266,7 +274,7 @@ STASPT:   DB    0
 
 STASEST:
 
-; THOR.ERR or THOR.SES could not
+; TED.ERR or TED.SES could not
 ; be written.
 
   DB "No session",0
@@ -278,7 +286,7 @@ STANOST:
 
   DB "No source",0
 
-; TED's own THOR.ERR, written before a
+; TED's own TED.ERR, written before a
 ; build is chained, so that a build
 ; which never finishes reads as a
 ; failure. Only the text up to the CR is
@@ -301,10 +309,10 @@ STACHAT:
 
 STAPRJT:
 
-; THOR.PRJ is invalid or could not
+; TED.PRJ is invalid or could not
 ; be rewritten.
 
-  DB "Check THOR.PRJ",0
+  DB "Check TED.PRJ",0
 
 ; EditorImmutableEnd
 

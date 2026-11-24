@@ -70,7 +70,7 @@ LANNON:
   ret
 
 ;@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
-; Builds THOR.xxx in the transaction
+; Builds TED.xxx in the transaction
 ; FCB. Takes HL at the three-byte type.
 ; Returns the FCB ready to open and A 0.
 ; Changes A, BC, DE, HL.
@@ -137,7 +137,7 @@ SESWRF:
   ld de,SESREC   ; THOWRI takes the type
                  ; and the record.
 
-; Writes one record to THOR.xxx, over
+; Writes one record to TED.xxx, over
 ; any record it holds. Takes HL at the
 ; type and DE at the 128 bytes. Returns
 ; STATUS at STASES on any failure, with
@@ -224,7 +224,7 @@ SESWRX:
                  ; before returning.
 
 SESWR2:
-  ld de,DMA      ; THOR.PRJ's room and
+  ld de,DMA      ; TED.PRJ's room and
                  ; DMA reads need it
                  ; back.
   jp SETDMA
@@ -385,7 +385,7 @@ KEYSA1:
 ; A, BC, DE, HL.
 
 BLDSEL:
-  ld hl,MAINNM   ; THOR.PRJ's MAIN, as
+  ld hl,MAINNM   ; TED.PRJ's MAIN, as
                  ; read at start-up.
   ld a,(hl)
   cp ' '         ; An absent name is 11
@@ -457,9 +457,9 @@ COMRUN:
   jr BLDGO       ; The rest of the key
                  ; is the same.
 
-; ^T B: saves, writes THOR.ERR then the
+; ^T B: saves, writes TED.ERR then the
 ; session, and chains the build.
-; THOR.ERR comes first: a session saying
+; TED.ERR comes first: a session saying
 ; a build runs with no record would read
 ; as a good build. Takes nothing. Leaves
 ; by the chain, or to the main loop with
@@ -506,7 +506,7 @@ BLDGO:
   ld hl,(SCRATCHA)
   ld a,(MAINNM)
   cp ' '         ; Blanks mean no MAIN
-                 ; in THOR.PRJ.
+                 ; in TED.PRJ.
   jr nz,BLDNA1   ; MAIN stands, so there
                  ; is no pending name
                  ; to promote.
@@ -591,7 +591,7 @@ BLDNOQ:
 ; chains. Takes the line at DMA. Returns
 ; only on a refusal, with the building
 ; and run-pending flags cleared in
-; memory, and THOR.ERR left so the next
+; memory, and TED.ERR left so the next
 ; start says the build didn't finish.
 ; Changes all.
 

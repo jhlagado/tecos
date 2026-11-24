@@ -22,16 +22,16 @@
 
 STWEND:   DW    0
 
-; THOR.PRJ's bad line,
+; TED.PRJ's bad line,
 ; 0 while it is valid.
 
 STBAD:    DW    0
 
-; The line being read in THOR.PRJ.
+; The line being read in TED.PRJ.
 
 STPNO:    DW    0
 
-; The end of THOR.PRJ's text in memory.
+; The end of TED.PRJ's text in memory.
 
 STPEND:   DW    0
 
@@ -43,7 +43,7 @@ STCOL:    DB    0
 
 STSEEN:   DB    0
 
-; 1 when THOR.PRJ exists.
+; 1 when TED.PRJ exists.
 
 STPHAS:   DB    0
 
@@ -56,7 +56,7 @@ STREST:   DB    0
 
 STCOUN:   DB    0
 
-; 1 when THOR.ERR was there to read.
+; 1 when TED.ERR was there to read.
 
 STERRF:   DB    0
 
@@ -68,7 +68,7 @@ STTAIL0:
   DB 0           ; 1 when the tail named
                  ; a file.
 
-; THOR.PRJ's ARGS value, 0 for none.
+; TED.PRJ's ARGS value, 0 for none.
 
 STARGS:   DW    0
 
@@ -85,7 +85,7 @@ STMDRV:   DB    0
 ; before file access or build-result
 ; processing. An invalid tail ends the
 ; run at that point. Recovery runs
-; before THOR.PRJ is read. Takes the
+; before TED.PRJ is read. Takes the
 ; command tail. Returns carry with an
 ; error code in A on failure, or carry
 ; clear with the file loaded. Changes
@@ -101,16 +101,16 @@ STARTUP:
                  ; touched.
   call STRECV    ; A rewrite cut short
                  ; is finished here.
-  call STPRJ     ; THOR.PRJ's keys, read
+  call STPRJ     ; TED.PRJ's keys, read
                  ; before the session.
   call STSES     ; The record every
                  ; later step reads.
   call STRES     ; After the session,
                  ; whose flags it
                  ; changes.
-  ld hl,(STBAD)  ; Set when THOR.PRJ has
+  ld hl,(STBAD)  ; Set when TED.PRJ has
                  ; a bad line.
-  ld a,h         ; Invalid THOR.PRJ
+  ld a,h         ; Invalid TED.PRJ
                  ; blocks pending-MAIN
                  ; promotion.
   or l
@@ -142,13 +142,13 @@ STARTUP:
   call STZFIL    ; The record's bytes in
                  ; their final form.
   call STSWER    ; Writes the session,
-                 ; then drops THOR.ERR.
+                 ; then drops TED.ERR.
   or a
   ret
 
 ; STSWER writes the session before
-; deleting THOR.ERR. If the write fails,
-; THOR.ERR remains for the next startup.
+; deleting TED.ERR. If the write fails,
+; TED.ERR remains for the next startup.
 ; Deleting it first could make the saved
 ; building flag indicate success after
 ; a reset. Takes nothing. Changes A,
@@ -162,15 +162,15 @@ STSWER:
   cp STASES      ; The write's failure
                  ; shows as this
                  ; message.
-  ret z          ; THOR.ERR stays, read
+  ret z          ; TED.ERR stays, read
                  ; again at the next
                  ; start.
   ld a,(STERRF)
-  or a           ; No THOR.ERR this
+  or a           ; No TED.ERR this
                  ; start, so nothing to
                  ; delete.
   ret z
-  ld hl,ERRTYP   ; THOR.ERR, whose
+  ld hl,ERRTYP   ; TED.ERR, whose
                  ; result the session
                  ; now holds.
   jp STDEL       ; Returns to STSWER's
@@ -208,7 +208,7 @@ STZFI1:
 
 ; A run key's build came back good: the
 ; program runs, then TED. A name on the
-; tail, a bad THOR.PRJ or a failed build
+; tail, a bad TED.PRJ or a failed build
 ; ends the run key. Takes nothing.
 ; Returns only if the run isn't due or
 ; the chain was refused, with STSTA set
@@ -228,9 +228,9 @@ STRUN:
                  ; named file opens.
   ld de,(STBAD)
   ld a,d         ; So does a bad
-                 ; THOR.PRJ.
+                 ; TED.PRJ.
   or e
-  ret nz         ; Invalid THOR.PRJ
+  ret nz         ; Invalid TED.PRJ
                  ; blocks use of ARGS.
   bit 0,(hl)     ; The result: a failed
                  ; build shows its
@@ -254,7 +254,7 @@ STRUN:
                  ; line from the DMA.
   call BLDTXT
   call STARG     ; After the name,
-                 ; THOR.PRJ's ARGS.
+                 ; TED.PRJ's ARGS.
   ld hl,STTPLT   ; The way back after
                  ; the program.
   call BLDTXT    ; Then !TED, to come
@@ -297,7 +297,7 @@ STARG:
   ld hl,(STARGS)
   ld a,h         ; The address is 0 with
                  ; no ARGS line.
-  or l           ; Zero if THOR.PRJ gave
+  or l           ; Zero if TED.PRJ gave
                  ; no ARGS.
   ret z
   ld a,' '       ; The blank between the
@@ -438,7 +438,7 @@ STLOF2:
   call STZFIL    ; The record's bytes in
                  ; their final form.
   call STSWER    ; The session, and
-                 ; THOR.ERR's delete
+                 ; TED.ERR's delete
                  ; after it.
   pop af         ; The error's code, for
                  ; RUNERROR.
@@ -471,7 +471,7 @@ STBLK:
   cp ' '
   jr z,STBLK1    ; A blank: one more to
                  ; pass.
-  cp 9           ; Tab, which THOR.PRJ
+  cp 9           ; Tab, which TED.PRJ
                  ; may use for a blank.
   ret nz         ; Any byte but a tab
                  ; stops the scan. On to
@@ -701,9 +701,9 @@ STDRS1:
   ld hl,(STBAD)
   ld a,h
   or l
-  jr nz,STDRS3   ; A bad THOR.PRJ gives
+  jr nz,STDRS3   ; A bad TED.PRJ gives
                  ; no drive.
-  ld a,(STMDRV)  ; MAIN's, if THOR.PRJ
+  ld a,(STMDRV)  ; MAIN's, if TED.PRJ
                  ; gave one. The drive
                  ; chosen becomes the
                  ; session's.
@@ -724,10 +724,10 @@ STDRS3:
   ld hl,(STBAD)
   ld a,h
   or l
-  ret z          ; THOR.PRJ is valid:
+  ret z          ; TED.PRJ is valid:
                  ; nothing more.
   xor a          ; A bare start opens a
-                 ; bad THOR.PRJ,
+                 ; bad TED.PRJ,
   ld (FCB),a     ; which is on the
                  ; current drive.
   ret

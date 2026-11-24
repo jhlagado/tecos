@@ -1,14 +1,14 @@
 {
-  "name": "thorium",
+  "name": "ted",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Assembly tools for TEC-OS on the TEC-1G",
+  "description": "TED, the editor for TEC-OS on the TEC-1G",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "tools/build-tas.sh"
+    "build": "tools/build-ted.sh"
   },
   "dependencies": {
     "@jhlagado/debug80-runtime": "0.2.0"

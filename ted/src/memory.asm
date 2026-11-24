@@ -628,7 +628,7 @@ STLINE    EQU   MAINNM+11
 LDRVL     EQU   STLINE+1
 WOREND    EQU   STLINE+2
 
-; THOR.SES's fields and flags.
+; TED.SES's fields and flags.
 
 SESVER    EQU   3
 SOWORK    EQU   1

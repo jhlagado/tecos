@@ -1,13 +1,13 @@
-# Thorium
+# TED
 
-Assembly tools for TEC-OS on the TEC-1G: assemble, edit and run Z80
-programs on the machine itself, from the CCP. The TBG debugger is in its
-own repository, [jhlagado/tbg](https://github.com/jhlagado/tbg).
+TED, the editor for TEC-OS on the TEC-1G: edit, build and run programs on the
+machine itself, from the CCP. It is Edit with a line argument, a project file
+and keys that build, run and come back, for `.ASM` and `.BAS`.
 
-| Program | What it is |
-| --- | --- |
-| `TAS.COM` | A one-pass Z80 assembler, writing a `.TBG` symbol file for TBG |
-| `TED.COM` | Edit with a line argument, a project file and keys that build, run and come back, for `.ASM` and `.BAS` |
+The assembler, TAS, is in its own repository,
+[jhlagado/tas](https://github.com/jhlagado/tas), and the TBG debugger in
+[jhlagado/tbg](https://github.com/jhlagado/tbg). This repository was Thorium,
+which held both; the name is retired.
 
 ## TED
 
@@ -48,7 +48,7 @@ Any other type is plain text: the keys build the project's source if there is on
 `No source`. Editing is the same for every type. The tools go on the drive TED was loaded from;
 `BAZA` finds `BAZA.RTL` on the current drive, or else on that drive.
 
-`THOR.PRJ`, optional, plain text, in the drive and user area:
+`TED.PRJ`, optional, plain text, in the drive and user area:
 
 ```
 MAIN   GAME.ASM
@@ -64,78 +64,36 @@ one project is in one language. `MAIN` must be one of the table's types: any oth
 `GAME.Z80`, gives `No source`, where TED before the table chained `TAS`. Any other key is an
 error, shown with its line, `OUT` and `DEBUG` among them. `MAIN` is learned from the first good
 build when the file lacks it, with a comment naming the tool.
-`TED` keeps its place and the build's result in `THOR.SES`; the build tool writes its diagnostic
-to `THOR.ERR`, as `NAME.EXT:line:col: text`, when a session is there, and TED opens that file
-at that place. From Baza `ae6a00d`, `BAZA` writes and deletes `THOR.ERR` as `TAS` does; under
+`TED` keeps its place and the build's result in `TED.SES`; the build tool writes its diagnostic
+to `TED.ERR`, as `NAME.EXT:line:col: text`, when a session is there, and TED opens that file
+at that place. From Baza `ae6a00d`, `BAZA` writes and deletes `TED.ERR` as `TAS` does; under
 `BAZA` 1.0.0 a build reads as `build did not finish`.
 
-## TAS
+## TAS and TBG
 
-While assembling, TAS turns `|`, `/`, `-` and `\\` on the console, once
-per eight source records (1 KiB), starting at the first record. It clears
-the mark before completion or a diagnostic. No mark enters `THOR.ERR`
-or the generated files. See [the review and validation](docs/tas-review.md).
-
-```
-A>TAS NAME [OUT.TYP]
-```
-
-assembles `NAME.ASM` to `NAME.COM`, or to `OUT.TYP`: a type of `SVC` makes a
-TEC-OS driver, `HEX` writes Intel HEX with logical addresses and reserved gaps,
-and other types make flat images, except `DBG` and types starting with `$`, which are refused.
-`NAME.TBG` goes on the source's drive under the source's name, in the format of
-[docs/format.md](docs/format.md). `TAS` is a one-pass assembler of about
-10K with the image in memory, for the documented Z80 instructions; its language
-is [docs/language.md](docs/language.md). A failed build
-normally keeps earlier outputs and leaves no work file. Its known limits are in
-[docs/language.md](docs/language.md): with `THOR.SES` present, a failure replaces
-an output named `THOR.ERR`; a read-only work file stops the build at the BDOS and
-can leave `NAME.$$D`; and a full disk or directory can lose the error record.
-
-- **Limits:** names of 8 characters, 9 include levels,
-  images to the top of memory, 65,279 bytes from `0100h`, with old records on disk
-  once the arena fills, and about 2,750 symbols alone on the full TPA.
-- **Refused:** `IN A,n`, `OUT n,A`, `LD BC,DE` and undocumented
-  instructions, `INCBIN`, `%DEFINE`, `%LINE` and a backward `ORG`.
-  `%INCLUDE` is taken at any line start and `%IF` with any known expression and an
-  optional `==`.
-- **Several statements on a line:** `ld a,1 \ inc b \ ret`, a backslash between
-  each two; a line's code is at most 128 characters. [demo/chain](demo/chain/)
-  is an example.
-- **A driver's width:** a root file of a few `EQU`s and an `%INCLUDE` of the driver,
-  one for each build, stands in for a command-line definition.
-- **`DEPS`:** a label after the image; what follows it, whole 9-byte entries, is
-  the driver's dependency list.
-
-[docs/language.md](docs/language.md) has all of it.
-
-## TBG
-
-TBG, the TEC-OS debugger, moved to [jhlagado/tbg](https://github.com/jhlagado/tbg)
-with its history. It builds with this repository's `TAS` and reads the
-`NAME.TBG` sidecar that `TAS` writes, in the format of
-[docs/format.md](docs/format.md). TDB, the earlier console debugger, is
-retired.
+TAS builds TED and is the `.ASM` tool on the card. It lives in
+[jhlagado/tas](https://github.com/jhlagado/tas), with its language and its
+`.TBG` symbol file format. This repository keeps a pinned copy,
+`dist/TAS.COM`, and the host runner `tools/tas.mjs`, to build TED. TBG reads
+the `.TBG` files TAS writes. TDB, the earlier console debugger, is retired.
 
 ## Build
 
-The compact lowercase sources build the same TAS bytes as before, and the
-same TED bytes apart from the reviewed SAVE repair (Origo P2 `mainident01`)
-and TED's language table (Origo P3 KD-262). Historical results stay at their
-own inputs.
+The compact lowercase sources build the same TED bytes as before, apart from
+the reviewed SAVE repair (Origo P2 `mainident01`), TED's language table (Origo
+P3 KD-262) and later recorded changes. Historical results stay at their own
+inputs.
 
 
 Node 20 or later and git. `npm ci` installs the one dependency, the Z80 core
 `@jhlagado/debug80-runtime`.
 
-`TAS` builds `TAS` and `TED`, and TBG in its own repository: [dist/TAS.COM](dist/TAS.COM), the committed
-build, runs on the host under [tools/tas.mjs](tools/tas.mjs), a plain CP/M BDOS
-served from a folder.
+`TAS` builds TED: [dist/TAS.COM](dist/TAS.COM), pinned from
+[jhlagado/tas](https://github.com/jhlagado/tas) as [build.json](build.json)
+records, runs on the host under [tools/tas.mjs](tools/tas.mjs), a plain CP/M
+BDOS served from a folder.
 
-1. `tools/build-tas.sh` builds `build/tas/TAS.COM` from `tas/src` and checks the
-   fixed point: the new `TAS.COM`, run on a small CP/M, assembles its own source to
-   its own bytes. It copies the result to `dist/TAS.COM`.
-2. `tools/build-ted.sh` copies the 27 local source/include files in `ted/src/`
+1. `tools/build-ted.sh` copies the 27 local source/include files in `ted/src/`
    into a fresh, retained private `build/ted-src.*` stage and builds `ted.asm`
    there. It produces `build/ted/TED.COM` and `build/ted/ted.sym` from `TAS`'s
    debug file ([tools/dbg-sym.mjs](tools/dbg-sym.mjs)). Frozen Edit at the
@@ -147,23 +105,24 @@ served from a folder.
    for `.ASM`, `.BAS` and text, with a stand-in `BAZA.COM`, and
    `ted/test/loados.mjs` where its loader ends a file and places a bad byte.
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
-writes new figures after a change to the source. `npm run build` runs step 1.
+writes new figures after a change to the source. `npm run build` runs it.
 
 ## Layout
 
-Separate reading guides explain the file order, call paths and label prefixes
-for [TAS](docs/readtas.md) and [TED](docs/readted.md).
+A reading guide explains TED's file order, call paths and label prefixes:
+[docs/readted.md](docs/readted.md).
 
 | Path | Holds |
 | --- | --- |
-| `tas/src/` | The assembler's source; `tas.asm` is the root |
 | `ted/src/` | The editor: 27 local source/include files, root `ted.asm`, with frozen Edit derivation provenance. Owned tests are in `ted/test/` |
 | `tools/` | The build |
-| `docs/` | The language, the debug-file format and the source style |
+| `dist/` | `TED.COM`, built here, and the pinned `TAS.COM` that builds it |
+| `docs/` | TED's reading guide, the source style and design notes |
+| `experimental/ted-paged/` | The disk-backed successor in progress |
 | `upstream/` | Edit's clone, provenance only (not tracked); the build uses none |
 
 Current CP/M source payload basenames are lowercase 8.3 on the host. Runtime CP/M
-FCB/map keys and commands remain uppercase (for example `THOR.PRJ`). The host demo
+FCB/map keys and commands remain uppercase (for example `TED.PRJ`). The host demo
 descriptor is `demo/project/thor.prj`. Static manifests in `tools/fmtdata/` resolve
 relative to this clone; they need no Origo checkout or preview directory. See
 [the current source style](docs/source-style.md) for declaration columns and the

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A symbol file from TAS's .TBG file: one line a global, its value in four
 // hex digits and its name, for the tools that read TED's addresses by name.
-// It reads format 2 (docs/format.md): the globals sorted by value, then the
+// It reads format 2 (jhlagado/tas, docs/format.md): the globals sorted by value, then the
 // header in the last record. It follows the header's globals record, so it
 // also reads older files whose statement stream came first.
 //

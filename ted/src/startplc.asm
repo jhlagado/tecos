@@ -1,11 +1,11 @@
 ; Start-up, the choice of file and the
 ; cursor's place, then the overlay's
-; text and its end, after which THOR.PRJ
+; text and its end, after which TED.PRJ
 ; is read and rewritten.
 
 ; Selects the file, line and
 ; message: a name on the tail first,
-; then the bare rule: a bad THOR.PRJ, an
+; then the bare rule: a bad TED.PRJ, an
 ; error not yet shown, the work file,
 ; MAIN, then the area's only .ASM. With
 ; none of those the buffer starts
@@ -21,7 +21,7 @@ STCHOS:
                  ; rule.
   ld a,1         ; Marks a named start.
   ld (STTAIL0),a
-  ld a,(MAINNM)  ; Did THOR.PRJ give a
+  ld a,(MAINNM)  ; Did TED.PRJ give a
                  ; MAIN?
   cp ' '
   jr nz,STCH02   ; MAIN stands, so
@@ -66,11 +66,11 @@ STCH04:
                  ; saved place.
   ld (STREST),a
 
-; With a name, a bad THOR.PRJ is only
+; With a name, a bad TED.PRJ is only
 ; a message.
 
 STCH03:
-  ld hl,(STBAD)  ; Was THOR.PRJ bad?
+  ld hl,(STBAD)  ; Was TED.PRJ bad?
   ld a,h
   or l
   ret z          ; Valid: nothing to
@@ -78,7 +78,7 @@ STCH03:
   jr STCHBT      ; Shared with the bare
                  ; rule. The bare rule
                  ; starts with a bad
-                 ; THOR.PRJ.
+                 ; TED.PRJ.
 
 STCH0:
   ld hl,(STBAD)
@@ -182,7 +182,7 @@ STNOTE:
 STCH3:
   call STNOTE    ; The text shows here
                  ; too, and only here.
-  ld hl,MAINNM   ; THOR.PRJ's MAIN.
+  ld hl,MAINNM   ; TED.PRJ's MAIN.
   ld a,(hl)
   cp ' '
   jr nz,STSETF   ; MAIN is the file.
@@ -451,18 +451,18 @@ STTPLT:   DB    "!",3,"TED",0
 
 STWATX:   DB    "Press a key$"
 
-; THOR.PRJ's keys in number order, each
+; TED.PRJ's keys in number order, each
 ; with its 0, and a 0 to end them.
 
 STKEYS:   DB    "MAIN",0,"ARGS",0,0
 
-; THOR.PRJ as the file to open, in
+; TED.PRJ as the file to open, in
 ; FCB form.
 
-STPNAM:   DB    "THOR    PRJ"
+STPNAM:   DB    "TED     PRJ"
 PRJTYP:   DB    "PRJ"
 
-; Any type, for the search of THOR.???
+; Any type, for the search of TED.???
 ; before the recovery.
 
 STQTYP:   DB    "???"
@@ -482,7 +482,7 @@ STLEND:   DB    13,10,0
 ; The announcement's front: 10 bytes,
 ; with no 0.
 
-STANT:    DB    "THOR.PRJ: "
+STANT:    DB    "TED.PRJ: "
 
 ; EditorStartEnd
 

@@ -1,9 +1,9 @@
 ; Start-up, the session and the build's
-; result: THOR.SES into its record, then
-; what THOR.ERR, or its absence, says
+; result: TED.SES into its record, then
+; what TED.ERR, or its absence, says
 ; about the last build.
 
-; Reads THOR.SES into its record. A
+; Reads TED.SES into its record. A
 ; missing file, a failed read or a
 ; version that isn't the module's gives
 ; a fresh record. Takes nothing. Changes
@@ -81,7 +81,7 @@ STSE2:
                  ; chain.
   ret
 
-; Takes the build's result: THOR.ERR
+; Takes the build's result: TED.ERR
 ; there means it failed, wherever TAS
 ; was run from. With no file the
 ; building flag means it was good, and
@@ -171,7 +171,7 @@ STRE3:
   ret
 
 ; Parses NAME.EXT:line:col: text from
-; THOR.ERR's record. A record naming no
+; TED.ERR's record. A record naming no
 ; place is a failed build with nothing
 ; to open. Takes the record at DMA.
 ; Returns HL at the text with the place
@@ -244,7 +244,7 @@ STRPA1:
                  ; caller.
   ret
 
-; Without THOR.ERR, a set building flag
+; Without TED.ERR, a set building flag
 ; records a successful completed build.
 
 STRE5:

@@ -7,12 +7,12 @@
 // come back to TED only under the shell.
 //
 // BAZA.COM here is a stand-in, assembled by dist/TAS.COM from the source
-// below: it writes THOR.ERR, or deletes it and writes NAME.COM, as the
+// below: it writes TED.ERR, or deletes it and writes NAME.COM, as the
 // real BAZA does for TED.
 // With BAZA set to a folder holding the real BAZA.COM and BAZA.RTL, one
 // more case compiles a good program with them and, when the build reads
 // as good, runs it with ^T R. It is recorded, not judged: BAZA 1.0.0
-// does not delete THOR.ERR, and a later BAZA does.
+// does not delete TED.ERR, and a later BAZA does.
 
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -59,7 +59,7 @@ PUT: PUSH HL
  RET
 `;
 
-// The stand-in's two ways out. Each deletes THOR.ERR first, as a
+// The stand-in's two ways out. Each deletes TED.ERR first, as a
 // compile does; a failure then writes its own record, and a success
 // writes NAME.COM, a program that prints HI FROM BAS.
 const head = `; Stand-in BAZA for TED's tests
@@ -73,7 +73,7 @@ const tail = `
  LD C,9
  CALL 5
  RET
-ERRFCB: DB 0,"THOR    ERR"
+ERRFCB: DB 0,"TED     ERR"
  DS 24
 OUTFCB: DS 36
 `;
@@ -185,25 +185,25 @@ const prompt = (r) => r.m.screen().some((l) => /^A(?::[^>\r\n]*)?>/.test(l));
 const cases = [];
 
 // 1. ^T B on a .BAS chains BAZA with the name and its type, as for TAS,
-// and the good build teaches THOR.PRJ its MAIN, learned from BAZA.
+// and the good build teaches TED.PRJ its MAIN, learned from BAZA.
 cases.push({
   id: "bas-build",
   run(ted) {
     const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
     r.at();
-    keys(r.m, "\x14b", "the build's return", () => back(r) && /THOR\.PRJ: HELLO\.BAS/.test(r.status()));
+    keys(r.m, "\x14b", "the build's return", () => back(r) && /TED\.PRJ: HELLO\.BAS/.test(r.status()));
     return {
       line: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()),
       written: /COM written/.test(r.since()),
       status: r.status().trim(),
-      prj: text(r.image, "THOR.PRJ"),
+      prj: text(r.image, "TED.PRJ"),
       names: names(r.image),
     };
   },
-  expect: (x) => x.line && x.written && /MAIN +HELLO\.BAS ; learned from BAZA\r?\n/.test(x.prj) && x.names.includes("HELLO.COM") && !x.names.includes("THOR.ERR"),
+  expect: (x) => x.line && x.written && /MAIN +HELLO\.BAS ; learned from BAZA\r?\n/.test(x.prj) && x.names.includes("HELLO.COM") && !x.names.includes("TED.ERR"),
 });
 
-// 2. A failed compile's THOR.ERR names HELLO.BAS:3:1. TED comes back on
+// 2. A failed compile's TED.ERR names HELLO.BAS:3:1. TED comes back on
 // line 3 of the .BAS, column 1, with the message in place of the place.
 cases.push({
   id: "bas-error",
@@ -217,7 +217,7 @@ cases.push({
 });
 
 // 2b. The same error after ^Q: a bare TED opens the .BAS at the place
-// THOR.ERR named.
+// TED.ERR named.
 cases.push({
   id: "bas-error-opens",
   run(ted) {
@@ -247,7 +247,7 @@ cases.push({
   expect: (x) => /L3 C1/.test(x.status) && x.cursor === LINE3,
 });
 
-// 3. With no THOR.ERR after the compile, ^T R runs NAME.COM, then a key
+// 3. With no TED.ERR after the compile, ^T R runs NAME.COM, then a key
 // brings TED back.
 cases.push({
   id: "bas-run",
@@ -259,7 +259,7 @@ cases.push({
     keys(r.m, " ", "TED again", () => /TED +HELLO\.BAS/.test(r.status()));
     return { ran, status: r.status().trim(), names: names(r.image) };
   },
-  expect: (x) => x.ran && !x.names.includes("THOR.ERR"),
+  expect: (x) => x.ran && !x.names.includes("TED.ERR"),
 });
 
 // 3b. F7 builds as ^T B does, F5 builds and runs as ^T R does: the
@@ -271,10 +271,10 @@ cases.push({
   run(ted) {
     const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
     r.at();
-    burst(r.m, "\x1b[18~", "the build's return", () => back(r) && /THOR\.PRJ: HELLO\.BAS/.test(r.status()));
+    burst(r.m, "\x1b[18~", "the build's return", () => back(r) && /TED\.PRJ: HELLO\.BAS/.test(r.status()));
     return { line: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()), status: r.status().trim(), names: names(r.image) };
   },
-  expect: (x) => x.line && x.names.includes("HELLO.COM") && !x.names.includes("THOR.ERR"),
+  expect: (x) => x.line && x.names.includes("HELLO.COM") && !x.names.includes("TED.ERR"),
 });
 cases.push({
   id: "f7-build-error",
@@ -297,6 +297,26 @@ cases.push({
     return { ran, status: r.status().trim() };
   },
   expect: (x) => x.ran,
+});
+// 3c. A source named TED keeps its SAVE files: TED.BAK and TED.$$$ are
+// SAVE's, not the project file's, whose own rewrite files are TED.PR$ and
+// TED.PRB. A TED.PR$ beside a whole TED.PRJ is an unfinished rewrite and
+// goes.
+cases.push({
+  id: "ted-named-source",
+  run(ted) {
+    const r = start(ted, "TED.ASM", { "TED.ASM": BAD, "TED.BAK": "old", "TED.$$$": "temp", "TED.PRJ": "MAIN   TED.ASM\n" });
+    return { names: names(r.image), prj: text(r.image, "TED.PRJ"), status: r.status().trim() };
+  },
+  expect: (x) => x.names.includes("TED.BAK") && x.names.includes("TED.$$$") && /MAIN +TED\.ASM/.test(x.prj) && /TED +TED\.ASM/.test(x.status),
+});
+cases.push({
+  id: "project-rewrite-recovery",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD, "TED.PRJ": "MAIN   HELLO.ASM\n", "TED.PR$": "MAIN   HALF\n" });
+    return { names: names(r.image), prj: text(r.image, "TED.PRJ") };
+  },
+  expect: (x) => !x.names.includes("TED.PR$") && /MAIN +HELLO\.ASM/.test(x.prj),
 });
 cases.push({
   id: "f9-not-build",
@@ -336,13 +356,13 @@ for (const [name, body] of [["HELLO.ASM", BAD], ["HELLO.BAS", GOOD]]) cases.push
   expect: (x) => x.bell && x.status === x.before && !x.chained && !x.prompt && JSON.stringify(x.names) === JSON.stringify(x.namesBefore),
 });
 
-// 5. A THOR.PRJ whose MAIN is a .BAS: ^T B from a text file builds it
+// 5. A TED.PRJ whose MAIN is a .BAS: ^T B from a text file builds it
 // with BAZA. The bare TED after the build opens MAIN, as for an .ASM
 // MAIN.
 cases.push({
   id: "bas-main",
   run(ted) {
-    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "HELLO.BAS": GOOD, "THOR.PRJ": "MAIN   HELLO.BAS\n" });
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "HELLO.BAS": GOOD, "TED.PRJ": "MAIN   HELLO.BAS\n" });
     r.at();
     keys(r.m, "\x14b", "the build's return", () => back(r));
     return { line: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()), status: r.status().trim(), names: names(r.image) };
@@ -363,7 +383,7 @@ cases.push({
     x.errCursor = word(r.m, CURSOR);
     keys(r.m, ";", "the fix", () => /L2 C3/.test(r.status()));
     r.at();
-    keys(r.m, "\x14b", "the good build's return", () => back(r) && /THOR\.PRJ: HELLO\.ASM/.test(r.status()));
+    keys(r.m, "\x14b", "the good build's return", () => back(r) && /TED\.PRJ: HELLO\.ASM/.test(r.status()));
     x.written = /HELLO\.COM written/.test(r.since());
     x.goodCursor = word(r.m, CURSOR);
     r.at();
@@ -371,7 +391,7 @@ cases.push({
     x.ran = /A(?::[^>\r\n]*)?>HELLO\r\nHI\r\n/.test(r.since());
     keys(r.m, " ", "TED again", () => /L2 C3/.test(r.status()));
     x.backCursor = word(r.m, CURSOR);
-    x.prj = text(r.image, "THOR.PRJ");
+    x.prj = text(r.image, "TED.PRJ");
     x.violations = r.m.violations;
     return x;
   },
@@ -395,7 +415,7 @@ cases.push({
     x.names = names(r.image);
     return x;
   },
-  expect: (x) => x.statuses.length === 2 && !x.chained && !x.names.includes("THOR.ERR") && !x.names.includes("THOR.PRJ"),
+  expect: (x) => x.statuses.length === 2 && !x.chained && !x.names.includes("TED.ERR") && !x.names.includes("TED.PRJ"),
 });
 
 // 7b. A MAIN of a type outside the table, GAME.Z80, is no source: each
@@ -404,7 +424,7 @@ cases.push({
 cases.push({
   id: "main-other",
   run(ted) {
-    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "GAME.Z80": BAD, "THOR.PRJ": "MAIN   GAME.Z80\n" });
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "GAME.Z80": BAD, "TED.PRJ": "MAIN   GAME.Z80\n" });
     const x = { statuses: [] };
     r.at();
     for (const k of "br") {
@@ -415,7 +435,7 @@ cases.push({
     x.names = names(r.image);
     return x;
   },
-  expect: (x) => x.statuses.length === 2 && !x.chained && !x.names.includes("THOR.ERR") && !x.names.includes("GAME.COM"),
+  expect: (x) => x.statuses.length === 2 && !x.chained && !x.names.includes("TED.ERR") && !x.names.includes("GAME.COM"),
 });
 
 // 7c. A text buffer whose MAIN is an .ASM: ^T D no longer chains a
@@ -423,7 +443,7 @@ cases.push({
 cases.push({
   id: "asm-main-no-debug",
   run(ted) {
-    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "HELLO.ASM": BAD, "THOR.PRJ": "MAIN   HELLO.ASM\n" });
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "HELLO.ASM": BAD, "TED.PRJ": "MAIN   HELLO.ASM\n" });
     const before = r.status().trim();
     r.at();
     keys(r.m, "\x14d", "the ring");
@@ -439,7 +459,7 @@ cases.push({
 cases.push({
   id: "args-amp",
   run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO, "THOR.PRJ": "MAIN   HELLO.ASM\nARGS   X &HELLO Z\n" });
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO, "TED.PRJ": "MAIN   HELLO.ASM\nARGS   X &HELLO Z\n" });
     r.at();
     keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
     const out = r.since();
@@ -454,7 +474,7 @@ cases.push({
 cases.push({
   id: "args-amp-word",
   run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO, "THOR.PRJ": "MAIN   HELLO.ASM\nARGS   /M:&HE000 Q&R\n" });
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO, "TED.PRJ": "MAIN   HELLO.ASM\nARGS   /M:&HE000 Q&R\n" });
     r.at();
     keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
     const out = r.since();
@@ -469,7 +489,7 @@ cases.push({
 cases.push({
   id: "args-amp-lead",
   run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO, "THOR.PRJ": "MAIN   HELLO.ASM\nARGS   &X Y\n" });
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": ECHO, "TED.PRJ": "MAIN   HELLO.ASM\nARGS   &X Y\n" });
     r.at();
     keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));
     const out = r.since();
@@ -484,7 +504,7 @@ cases.push({
 cases.push({
   id: "main-amp",
   run(ted) {
-    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "&X.ASM": BAD, "THOR.PRJ": "MAIN   &X.ASM\n" });
+    const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "&X.ASM": BAD, "TED.PRJ": "MAIN   &X.ASM\n" });
     r.at();
     keys(r.m, "\x14b", "^T B", () => /No source/.test(r.status()) || back(r));
     return { status: r.status().trim(), chained: /A(?::[^>\r\n]*)?>/.test(r.since()) };
@@ -494,8 +514,8 @@ cases.push({
 
 // 8. The real BAZA's dist/ files, if BAZA names their folder: a good
 // program compiles under TED's chain with no NAME.COM there. A BAZA that
-// deletes THOR.ERR gives a good build, and ^T R then compiles again over
-// NAME.COM and runs it. BAZA 1.0.0 leaves TED's own THOR.ERR, so TED
+// deletes TED.ERR gives a good build, and ^T R then compiles again over
+// NAME.COM and runs it. BAZA 1.0.0 leaves TED's own TED.ERR, so TED
 // reads the build as unfinished; the program then runs from the CCP.
 if (process.env.BAZA) {
   const dist = process.env.BAZA;
@@ -509,7 +529,7 @@ if (process.env.BAZA) {
       r.at();
       keys(r.m, "\x14b", "the compile's return", () => back(r));
       const x = { line: /A(?::[^>\r\n]*)?>A:BAZA HELLO\.BAS\r\n/.test(r.since()), compiled: /COM written/.test(r.since()), status: r.status().trim(), names: names(r.image) };
-      x.good = /THOR\.PRJ: HELLO\.BAS/.test(x.status);
+      x.good = /TED\.PRJ: HELLO\.BAS/.test(x.status);
       if (x.good) {
         r.at();
         keys(r.m, "\x14r", "the program and the wait", () => /Press a key/.test(r.since()));

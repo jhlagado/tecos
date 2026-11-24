@@ -8,14 +8,15 @@
   },
   "artifacts": {
     "TAS.COM": {
-      "built": "tools/build-tas.sh",
+      "from": "jhlagado/tas fdd21f53c9fa13742eccc9f30339403c080ccfd1, dist/TAS.COM",
+      "pinned": "built there; used here only to build TED",
       "bytes": 10725,
-      "sha256": "ed6c00ca8f18ce112bee6657cb505c0a3bcdf711e995a03e8f9fcc81ff5049a7"
+      "sha256": "78541bbd3a66b8a832bba1f04ed48c3b174c98322fe8aabd57a2079bf1564ab1"
     },
     "TED.COM": {
       "built": "tools/build-ted.sh",
-      "bytes": 12335,
-      "sha256": "b1764f540d24d35a8552c8c029876376e94a97837a48381b89ed41ede23a6cfa"
+      "bytes": 12339,
+      "sha256": "f74203a1d76e55e29c7427eb0c7302f40ebd7b8506d2cf3279da66da7cb0cb06"
     }
   },
   "tecosAbi": {
