@@ -24,9 +24,6 @@ NEWLINE:
                  ; from this address.
   ld (ERRP),hl   ; An error now points
                  ; at the line's start.
-  xor a          ; This line has no
-                 ; debug statement yet.
-  ld (DBGDONE),a
 
 ; LINENO counts every source line.
 
