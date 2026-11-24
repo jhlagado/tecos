@@ -27,7 +27,7 @@ While it works, `BAZA` turns a progress mark, `|`, `/`, `-` and `\` in
 turn, at the start of the line, about twice a second on BOUNCE's compile.
 Each mark is followed by a backspace, so the compiler's message writes
 over the last one. The marks go to the console only, never into
-`THOR.ERR`, and the compiled program is the same with or without them.
+`TED.ERR`, and the compiled program is the same with or without them.
 
 `BAZA HELLO` reads `HELLO.BAS` and
 writes `HELLO.COM` on the same drive. The program is written under a
@@ -50,11 +50,11 @@ written, so a repeated or out-of-order line is an error, not an edit.
 ### Under TED
 
 TED's build key runs `BAZA NAME.BAS` for a `.BAS` file. When TED's session
-file `THOR.SES` is on the current drive, a failed compile writes `THOR.ERR`
+file `TED.SES` is on the current drive, a failed compile writes `TED.ERR`
 as TAS does: one record holding the printed line, with the place in front,
 `NAME.BAS:line:1: message`, where the line is the one in the file, counted
 from 1. TED opens the source at that line. A good compile deletes
-`THOR.ERR`. A read-only `THOR.ERR` is left as it is, and without `THOR.SES`
+`TED.ERR`. A read-only `TED.ERR` is left as it is, and without `TED.SES`
 the file is not touched.
 
 ## What it compiles

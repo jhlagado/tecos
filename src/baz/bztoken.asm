@@ -614,7 +614,7 @@ TKFNSP:
   ld a,(hl)
   cp 32          ; spaces before it
   jr z,TKFNSKIP
-  cp 9
+  cp 9           ; or tabs
   jr nz,TKFNAME
 
 TKFNSKIP:
@@ -729,7 +729,7 @@ TKNSP:
   ld a,(hl)
   cp 32          ; spaces after it
   jr z,TKNSPI
-  cp 9
+  cp 9           ; or tabs
   jr nz,TKNARR
 
 TKNSPI:
@@ -1002,7 +1002,7 @@ THDONE:
   xor a
   sub e          ; DE = its size
   ld e,a
-  sbc a,a
+  sbc a,a        ; the borrow
   sub d
   ld d,a
 

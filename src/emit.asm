@@ -606,7 +606,7 @@ CLEAROUT:
 ; backspace, so the cursor stays on it
 ; and the next mark or message covers
 ; it. Marks go straight to the console
-; through BDOS function 6, so THOR.ERR
+; through BDOS function 6, so TED.ERR
 ; never holds one. The loader shows |
 ; first, so the marks here start at /.
 ; All main registers may change.

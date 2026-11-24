@@ -8,10 +8,10 @@
 ; warning after the first message, which
 ; stays the error reported. Every exit
 ; ends in FINISH, which gives back RST 1
-; to RST 5, settles THOR.ERR and warm
+; to RST 5, settles TED.ERR and warm
 ; boots with a return code.
 
-; THOR.ERR is the one-record file TED
+; TED.ERR is the one-record file TED
 ; reads after a failed build: the place,
 ; NAME.BAS:line:1:, then the first line
 ; of the message. ERRCH keeps those
@@ -34,16 +34,16 @@ USAGE:
 ; and its workspace. START has not yet
 ; cleared the workspace or moved the
 ; stack, so the message is printed and
-; THOR.ERR written from page zero alone,
+; TED.ERR written from page zero alone,
 ; and FINISHX exits without the RST
 ; vectors, which are not claimed yet.
 
 NOMEM:
   ld de,MEMMSG
   call PR9       ; print the message
-  ld hl,MEMMSG   ; THOR.ERR's record,
+  ld hl,MEMMSG   ; TED.ERR's record,
   ld c,MEMLEN    ; with no place
-  call THORREC
+  call TEDREC
   ld de,$FF00    ; failure return code
   jp FINISHX     ; nothing claimed yet
 
@@ -127,7 +127,7 @@ PR9:
   jp 5
 
 ; Fail with the dollar-ended message at
-; DE. Begin THOR.ERR's record with the
+; DE. Begin TED.ERR's record with the
 ; place, then print the message and keep
 ; it. Warn if the probe of the final COM
 ; failed to close. Close the source and
@@ -138,7 +138,7 @@ PR9:
 ; Never returns.
 
 ERROR:
-  call ERRPRE    ; THOR.ERR's place
+  call ERRPRE    ; TED.ERR's place
   call ERRSTR    ; print and keep it
   ld a,(FINFAIL)
   or a           ; the probe close?
@@ -199,7 +199,7 @@ ERRDONE:
 ; HL as NAME.TYP, then a newline. The
 ; caller passes only a file this run
 ; made and keeps. Printed only, not kept
-; for THOR.ERR. All registers may
+; for TED.ERR. All registers may
 ; change.
 
 REPORTMP:
@@ -236,19 +236,19 @@ ERRCHAR:
   ret
 
 ; Exit with the return code in DE. Give
-; back RST 1 to RST 5, settle THOR.ERR,
+; back RST 1 to RST 5, settle TED.ERR,
 ; set the DMA back to 80h, set the code
 ; through BDOS 108 and jump to 0000h,
 ; the warm boot, wherever it leads.
 ; FINISHX is the same exit for NOMEM,
 ; which has claimed no vectors and has
-; written its own THOR.ERR. Never
+; written its own TED.ERR. Never
 ; returns.
 
 FINISH:
   push de        ; the return code
   call RSTSWAP   ; the old vectors
-  call THORDO    ; TED's THOR.ERR
+  call TEDDO     ; TED.ERR
   jr FINDMA
 
 FINISHX:
@@ -325,7 +325,7 @@ OVERR:
   ld hl,NOVMSG   ; ?OVERFLOW
   ld b,NOVLEN
 
-; Print and keep, after THOR.ERR's
+; Print and keep, after TED.ERR's
 ; place, the error text at HL, B bytes
 ; with ERRIN's, and then NUMBER, the
 ; BASIC line. Erase the temporary, then
@@ -333,7 +333,7 @@ OVERR:
 ; returns.
 
 CERROR:
-  call ERRPRE    ; THOR.ERR's place
+  call ERRPRE    ; TED.ERR's place
   ld a,b
   sub ERRINLEN   ; the text's own part
   ld b,a
@@ -385,7 +385,7 @@ CERRTXT:
 
 ; Print HL, 0 to 65535, in decimal with
 ; no leading zeros, through ERRCH, so it
-; is kept for THOR.ERR as well. AF, BC,
+; is kept for TED.ERR as well. AF, BC,
 ; DE and HL change.
 
 PRDEC:
@@ -427,7 +427,7 @@ PRCHAR:
   jp ERRCH       ; HL and BC survive
 
 ; Print the character in E and keep it
-; for THOR.ERR, up to the first line's
+; for TED.ERR, up to the first line's
 ; LF, in SRCBUF, which no failure reads
 ; again. ERRQT set keeps it without
 ; printing. ERRLEN counts the bytes
@@ -484,7 +484,7 @@ ERRSTR:
   inc de         ; the next
   jr ERRSTR
 
-; Begin THOR.ERR's record with the place
+; Begin TED.ERR's record with the place
 ; TED opens, NAME.BAS:line:1:, before
 ; the first error text. The line is the
 ; one in the file, from 1, and the
@@ -540,19 +540,19 @@ ERPDONE:
   pop hl
   ret
 
-; Settle THOR.ERR at the exit: a
+; Settle TED.ERR at the exit: a
 ; failure's record is the line ERRCH
 ; kept, and a good compile has none, so
 ; only the old one is removed. Falls
-; into THORREC.
+; into TEDREC.
 
-THORDO:
+TEDDO:
   ld a,(ERRLEN)
   and $7F        ; bytes kept
   ld c,a
   ld hl,SRCBUF
 
-; Settle THOR.ERR, only when THOR.SES is
+; Settle TED.ERR, only when TED.SES is
 ; on the current drive. The old one is
 ; deleted unless it is read-only, which
 ; keeps it and writes nothing. HL is the
@@ -565,13 +565,13 @@ THORDO:
 ; code says how the build went. All
 ; registers change.
 
-THORREC:
+TEDREC:
   push hl        ; the text
   push bc        ; its length
-  ld hl,THORSES
+  ld hl,TEDSES
   call THOPEN    ; Z: no session
   jr z,THDONE
-  ld hl,THORERR
+  ld hl,TEDERR
   call THOPEN
   jr z,THNEW     ; none to remove
   ld a,(DEFFCB+9)
@@ -598,9 +598,9 @@ THFILL:
   ld a,e
   or a           ; reached 0100h?
   jr nz,THFILL
-  ld hl,THORERR
+  ld hl,TEDERR
   call THNAME    ; a fresh FCB
-  ld c,22        ; make THOR.ERR
+  ld c,22        ; make TED.ERR
   call 5
   ld de,DEFDMA
   ld c,26        ; the record's DMA

@@ -20,7 +20,7 @@ is 20,679 bytes, which is what limits the size of the program it can
 compile. The packed bytes and the decoder are rebuilt within it, so
 packing needs no more memory. When the BDOS sits below the end of that
 image the loader warm boots before anything is unpacked, so no `NOMEM`
-message or `THOR.ERR` is written. The TEC-OS TPA is more than twice that
+message or `TED.ERR` is written. The TEC-OS TPA is more than twice that
 size, so the case does not arise there.
 
 [compact-code.md](compact-code.md) records the two latest rounds on

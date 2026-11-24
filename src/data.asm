@@ -47,7 +47,7 @@ RSTIMG:   DB    $C3
 ; Each "$" message is printed by BDOS
 ; function 9. MEMLEN is
 ; the TPA message without its "$", the
-; record THOR.ERR receives.
+; record TED.ERR receives.
 
 OKMSG:    DB    "COM written",13,10,"$"
 USEMSG:   DB    "Usage: BAZA [d:]name",13,10,"$"
@@ -56,7 +56,7 @@ MEMLEN    EQU   $-MEMMSG-1
 
 ; The backup's type while an old COM is
 ; replaced, and CP/M's default FCB and
-; record buffer, which the THOR.ERR
+; record buffer, which the TED.ERR
 ; code uses.
 
 BAKTYPE:  DB    "$$B"
@@ -83,14 +83,14 @@ CLOSEF:   DB    " close failed"
 ENDMSG:   DB    13,10,"$"
 
 ; ERPTAIL follows the line number in a
-; THOR.ERR record: column 1, then the
-; message. THORSES and THORERR are
+; TED.ERR record: column 1, then the
+; message. TEDSES and TEDERR are
 ; TED's session and error files, as a
 ; drive byte and an 8.3 name.
 
 ERPTAIL:  DB    ":1: $"
-THORSES:  DB    0,"THOR    SES"
-THORERR:  DB    0,"THOR    ERR"
+TEDSES:   DB    0,"TED     SES"
+TEDERR:   DB    0,"TED     ERR"
 
 ; MODTAB lists the optional runtime
 ; modules and work areas, in the order
@@ -518,7 +518,7 @@ LIBPOS    EQU   LIBREC+1
 LIBLEN    EQU   LIBPOS+2
 
 ; Physical lines for diagnostics, the
-; THOR.ERR record kept, and the final
+; TED.ERR record kept, and the final
 ; COM and its backup.
 
 NLCOUNT   EQU   LIBLEN+2
