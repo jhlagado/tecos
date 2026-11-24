@@ -32,7 +32,8 @@ MSGS:
 
 ; 1: ERUSE
 
-  DB "usage: TAS NAME [OUT.TYP",']'+$80
+  DB "usage: TAS INPUT.ASM [OUTPUT.TYP"
+  DB ']'+$80
 
 ; 2: ERBEG
 
@@ -140,7 +141,8 @@ MSGS:
 
 ; 28: ERBASE
 
-  DB "output must start at 0100",'h'+$80
+  DB "COM output selected. "
+  DB "COM must start at 0100H",'.'+$80
 
 ; 29: ERBACK
 

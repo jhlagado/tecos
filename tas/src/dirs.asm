@@ -1,5 +1,5 @@
 ; The directives: ORG, DS, ALIGN, DB, DW
-; and the string forms. Each handler is
+; and strings, plus END. Each handler is
 ; entered from OPERATE with HL at its
 ; operands and ends at STMTEND.
 
@@ -16,6 +16,7 @@ DIRTAB:   DW    DOBAD
   DW DOPSTR      ; 7, PSTR.
   DW DOISTR      ; 8, ISTR.
   DW DOINCB      ; 9, INCBIN.
+  DW STMTEND     ; 10, END: no output.
 
 ; DOBAD: EQU with no name before it
 ; reaches the directive table.
