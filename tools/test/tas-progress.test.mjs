@@ -18,7 +18,7 @@ async function compare(source, out, initialFiles = {}, options = {}) {
     writeFileSync(join(dir, 'T.ASM'), source);
     const baseline = join(dir, 'OLD.COM');
     // Freeze the pre-animation image, independently of the candidate build.
-    writeFileSync(baseline, execFileSync('git', ['show', '2c915733cbf7cca622495e69e84d644bfdfdca68:dist/TAS.COM'], { cwd: root }));
+    writeFileSync(baseline, execFileSync('git', ['show', 'bad5195f0cfccdc613aceee9996fa09d22416ee4:dist/TAS.COM'], { cwd: root }));
     const old = await assemble({ dir, root: 'T.ASM', out, initialFiles, com: baseline, ...options });
     const now = await assemble({ dir, root: 'T.ASM', out, initialFiles, ...options });
     assert.equal(now.code, old.code);

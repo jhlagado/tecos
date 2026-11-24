@@ -13,7 +13,7 @@ import { symbolContent, symbols } from "../dbg-sym.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const candidate = resolve(process.env.TAS_HEX_COM ?? join(ROOT, "build/tas/TAS.COM"));
-const baselineCommit = "3d1e2c0ea5269e1dfa4138671fab850c158f1670";
+const baselineCommit = "1d093a088535ff1e30e7659e9a5ed116edbd338f";
 const baselineSha256 = "e648a1d0eb5d725105a29bd42e2a035c9b5802a7e7b86e09bb599bb42216db9c";
 
 function shippedBaseline() {
