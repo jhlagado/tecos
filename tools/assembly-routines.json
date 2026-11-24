@@ -705,11 +705,9 @@
     "LOADED",
     "REFILL",
     "SHIFT",
-    "REPORT",
     "USAGE",
     "FAIL",
     "PRMSG",
-    "PRDEC",
     "DIV16"
   ],
   "src/baz/bztoken.asm": [
@@ -750,5 +748,27 @@
     "BZTNEW",
     "BZTNAME",
     "NONUMBER"
+  ],
+  "src/baz/bzexec.asm": [
+    "RUNPROG",
+    "RUNLINE",
+    "RUNSTMT",
+    "RUNNEXT",
+    "NEXTLINE",
+    "STMTEND",
+    "XGO",
+    "XGOTO",
+    "LINEREF",
+    "FINDLINE",
+    "XPRINT",
+    "XPSEMI",
+    "PRBYTES",
+    "PRNEW",
+    "OUTBYTE",
+    "UNDEFERR",
+    "RTERROR",
+    "EXITOK",
+    "EXITCODE",
+    "PRNUM"
   ]
 }

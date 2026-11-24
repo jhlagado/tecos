@@ -2,8 +2,8 @@
 ; it lies in the read window, becomes a
 ; program line in one pass. A program
 ; line is a word, its length with this
-; header, a word, its number, then its
-; tokens. Keywords and operators are
+; header, a word, its number, its tokens
+; and a zero. Keywords and operators are
 ; the compiler's tokens, 80h and up, so
 ; BAZ and BAZA read a file alike. Bytes
 ; below 20h mark the rest:
@@ -472,6 +472,10 @@ BADCTRL:
 ; end the text.
 
 TKEOL:
+  xor a
+  ld (de),a      ; the line's end
+  inc de
+  ld a,(hl)      ; its end byte again
   push hl        ; the end byte
   push af
   ld bc,(LSTART)

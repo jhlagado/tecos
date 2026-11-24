@@ -1,7 +1,7 @@
-; BAZ, the interpreter (P7 BZ-38). This
-; part loads a .BAS file into the
-; program area as tokens and reports its
-; size. Load speed comes first: records
+; BAZ, the interpreter (P7 BZ-38). It
+; loads a .BAS file into the program
+; area as tokens, then runs it. Load
+; speed comes first: records
 ; are read straight into a 4 KB window,
 ; and each line is tokenized where it
 ; lies, in one pass, by BZTOKEN.
@@ -80,14 +80,14 @@ LNOW:
   jr LINES
 
 ; The text is loaded: end the program
-; and report.
+; and run it.
 
 LOADED:
   ld hl,(PEND)
   ld (hl),0      ; the program's end
   inc hl
   ld (hl),0
-  jp REPORT
+  jp RUNPROG     ; and run it
 
 ; Read records into the window at WEND
 ; until it is full or the file ends.
@@ -162,26 +162,6 @@ SHDONE:
   ld (WPTR),hl   ; read from the start
   ret
 
-; Print "BAZ: n lines, m bytes" and end.
-
-REPORT:
-  ld de,MSGBAZ
-  call PRMSG     ; BAZ:
-  ld hl,(NLINES)
-  call PRDEC     ; the line count
-  ld de,MSGLINES
-  call PRMSG     ; lines,
-  ld hl,(PEND)
-  ld de,PROGBASE
-  or a           ; clear borrow
-  sbc hl,de      ; the program's size
-  inc hl         ; and its end word
-  inc hl
-  call PRDEC     ; the byte count
-  ld de,MSGBYTES
-  call PRMSG     ; bytes
-  jp 0           ; warm boot
-
 ; Errors: print the message and end.
 
 USAGE:
@@ -213,27 +193,6 @@ PRMSG:
   ld c,9         ; print a string
   jp 5
 
-; Print HL in decimal, without leading
-; zeros. Main registers change.
-
-PRDEC:
-  ld de,DECBUF+5
-  ld a,'$'
-  ld (de),a      ; the string's end
-
-PRDLOOP:
-  dec de         ; one place up
-  push de
-  ld e,10        ; the divisor
-  call DIV16     ; HL / 10, A = rest
-  pop de         ; the place
-  add a,'0'      ; the digit
-  ld (de),a
-  ld a,h
-  or l           ; more digits?
-  jr nz,PRDLOOP
-  jp PRMSG       ; DE at the first
-
 ; Divide HL by E, unsigned: HL = the
 ; quotient, A = the remainder. E must
 ; be below 128. B changes.
@@ -255,14 +214,12 @@ DIVNO:
   ret
 
 %include "BZTOKEN.ASM"
+%include "BZEXEC.ASM"
 %include "LEX.ASM"
 %include "UPPER.ASM"
 %include "KEYWORDS.INC"
 
 BASTYPE:  DB    "BAS"
-MSGBAZ:   DB    "BAZ: $"
-MSGLINES: DB    " lines, $"
-MSGBYTES: DB    " bytes",13,10,"$"
 MSGUSE:   DB    "Usage: BAZ [d:]name"
           DB    13,10,"$"
 MSGNOF:   DB    "File not found"
