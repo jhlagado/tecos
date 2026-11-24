@@ -1,19 +1,19 @@
 // Several statements on a line, a backslash between them: what dist/TAS.COM
-// takes, what it refuses and where, the bound on a line's code, and the
-// demo. The expected results are in tools/test/chain/*.out; each case is a
-// whole source in the .txt beside it.
+// takes, what it refuses and where, the debug file's statements, the bound
+// on a line's code, and the demo. The expected results are in
+// tools/test/chain/*.out; each case is a whole source in the .txt beside it.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { ROOT, build, cases, chain, expected, result, worst } from "./chain-lib.mjs";
+import { ROOT, build, cases, chain, decode, expected, result, worst } from "./chain-lib.mjs";
 
-for (const [file, out] of [["cases.txt", "cases.out"], ["lines.txt", "lines.out"]]) {
+for (const [file, out, dbg] of [["cases.txt", "cases.out", false], ["debug.txt", "debug.out", true], ["lines.txt", "lines.out", false]]) {
   test(`${file}: each case as ${out} records it`, async () => {
     const want = expected(out);
     for (const c of cases(file)) {
       const r = await build(c.text);
-      assert.equal(result(r), want.get(c.name), c.name);
+      assert.equal(dbg && !r.error ? decode(r.dbg) : result(r), want.get(c.name), c.name);
     }
   });
 }

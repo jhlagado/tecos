@@ -9,7 +9,7 @@ import { resolve, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { assemble } from "../tas.mjs";
-import { symbolContent, symbols } from "../dbg-sym.mjs";
+import { symbols } from "../dbg-sym.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const candidate = resolve(process.env.TAS_HEX_COM ?? join(ROOT, "build/tas/TAS.COM"));
@@ -130,7 +130,7 @@ test("native HEX removes a stale conversion work file before making new text", a
   assert.equal(r.files.has("T.$$H"), false);
 });
 
-test("COM, BIN and SVC output and symbols match the shipped native assembler", async () => {
+test("COM, BIN and SVC output/debug match the shipped native assembler", async () => {
   const bytes = shippedBaseline();
   const dir = mkdtempSync(join(tmpdir(), "tas-shipped-control-"));
   const baseline = join(dir, "TAS.COM");
@@ -142,8 +142,7 @@ test("COM, BIN and SVC output and symbols match the shipped native assembler", a
       const actual = await run(source, out), old = await run(source, out, { com: baseline });
       assert.equal(actual.code, 0, actual.console); assert.equal(old.code, 0, old.console);
       assert.deepEqual(actual.files.get(out), old.files.get(out), out);
-      // The baseline still writes the statement stream before the globals.
-      assert.deepEqual(symbolContent(actual.dbg), symbolContent(old.files.get("T.DBG")), `${out} symbols`);
+      assert.deepEqual(actual.dbg, old.files.get("T.DBG"), `${out} debug`);
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

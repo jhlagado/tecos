@@ -679,6 +679,8 @@ CLOSESC:
                  ; nothing to free.
   or l
   ret z
+  call DBGPRIV   ; The debug file gets
+                 ; the scope's symbols.
   ld de,(VFREE)  ; The whole list joins
                  ; the free list.
   ld hl,(PRIVT)  ; The scope's first

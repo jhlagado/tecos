@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { assemble } from "../tas.mjs";
-import { DIST, ROOT, build, cases, chain, expected, result } from "./chain-lib.mjs";
+import { DIST, ROOT, build, cases, chain, decode, expected, result } from "./chain-lib.mjs";
 
 async function mutant(file, from, to) {
   const dir = mkdtempSync(join(tmpdir(), "chain-mut-"));
@@ -32,12 +32,12 @@ async function mutant(file, from, to) {
 }
 
 /** How many of the named cases give other than their recorded result. */
-async function killed(com, file, out, names) {
+async function killed(com, file, out, names, dbg = false) {
   const want = expected(out);
   let n = 0;
   for (const c of cases(file).filter((x) => names.includes(x.name.split(" ")[0]))) {
     const r = await build(c.text, com);
-    if (result(r) !== want.get(c.name)) n += 1;
+    if ((dbg && !r.error ? decode(r.dbg) : result(r)) !== want.get(c.name)) n += 1;
   }
   return n;
 }
@@ -46,15 +46,16 @@ const MUTANTS = [
   ["M1: STMTEND takes no backslash", "stmt.asm", "  jr nz,ONEEND\n", "  jr ONEEND\n", ["cases.txt", "cases.out", ["C01", "C02", "C04"]]],
   ["M2: an instruction doesn't stop at a backslash", "encode.asm", "  cp '\\\\'        ; Nor before a\n                 ; backslash.\n  jr z,.match\n", "", ["cases.txt", "cases.out", ["C04", "C05", "C34"]]],
   ["M3: % lines end at STMTEND", "cond.asm", "jp ONEEND ", "jp STMTEND", ["cases.txt", "cases.out", ["R07", "R16", "R17"]]],
+  ["M4: no new statement after a gap", "dirs.asm", "  ld (DBGDONE),a\n  jr FILL", "  jr FILL", ["debug.txt", "debug.out", ["D03", "D04", "E03"], true]],
   ["M6: an empty statement is taken", "stmt.asm", "  call SKIPB\n  jr PIECE", "  call SKIPB\n  call EOLQ\n  jp z,LINEEND\n  cp '\\\\'\n  jr z,STMTEND\n  jr PIECE", ["cases.txt", "cases.out", ["R01", "R02", "R19"]]],
   ["M9: no bound on a line's code", "stmt.asm", "  jr c,LONG\n", "", ["lines.txt", "lines.out", ["B14", "B21", "F01"]]],
   ["M10: a colon no longer ends a first name's label", "stmt.asm", "  cp ':'         ; A colon makes it a", "  cp 0           ; A colon makes it a", ["cases.txt", "cases.out", ["L01", "L05", "C03"]]],
 ];
 
-for (const [name, file, from, to, [cf, of, names]] of MUTANTS) {
+for (const [name, file, from, to, [cf, of, names, dbg]] of MUTANTS) {
   test(`${name}: fails its cases`, async () => {
     const m = await mutant(file, from, to);
-    try { assert.equal(await killed(m.com, cf, of, names), names.length); } finally { m.done(); }
+    try { assert.equal(await killed(m.com, cf, of, names, dbg), names.length); } finally { m.done(); }
   });
 }
 
@@ -66,7 +67,7 @@ test("M9 also takes 129 characters where the window allows", async () => {
 test("M8, no room check after a backslash: every case as recorded, since an overrun before a refusal is not observable", async () => {
   const m = await mutant("stmt.asm", "  call ROOMQ     ; Room for its bytes,\n                 ; as for a new line.\n", "");
   try {
-    for (const [cf, of] of [["cases.txt", "cases.out"], ["lines.txt", "lines.out"]])
-      assert.equal(await killed(m.com, cf, of, cases(cf).map((c) => c.name.split(" ")[0])), 0, cf);
+    for (const [cf, of, dbg] of [["cases.txt", "cases.out"], ["debug.txt", "debug.out", true], ["lines.txt", "lines.out"]])
+      assert.equal(await killed(m.com, cf, of, cases(cf).map((c) => c.name.split(" ")[0]), dbg), 0, cf);
   } finally { m.done(); }
 });

@@ -482,6 +482,8 @@ PUSHFILE:
 ; on there.
 
 FILEEND:
+  call DBGLEN    ; The debug file
+                 ; records its length.
   ld hl,(CURNAME)
   inc hl         ; HL at the record's
                  ; state.

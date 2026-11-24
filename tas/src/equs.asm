@@ -203,8 +203,7 @@ NNEXT     EQU   0
 
 NSTATE    EQU   2
 
-; Its part number, which bounds the
-; files at 255.
+; Its part number in the debug file.
 
 NPART     EQU   3
 
@@ -580,7 +579,7 @@ C_IM1     EQU   29
 
 C_IM2     EQU   30
 
-; The symbol file's record: CP/M's
+; The debug stream's record: CP/M's
 ; own buffer.
 
 DBGBUF    EQU   $0080

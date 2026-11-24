@@ -449,6 +449,25 @@ STRING:
   inc de
 
 .done:
+  ld a,e         ; E is the string's
+                 ; end, low byte.
+  push hl        ; An empty string stays
+                 ; out of the debug
+                 ; file.
+  ld hl,PTR      ; Against where the
+                 ; string began.
+  cp (hl)
+  jr nz,.text    ; The low bytes alone
+                 ; can tell them apart.
+  ld a,d
+  inc hl
+  cp (hl)
+
+.text:
+  ld a,3         ; Kind 3 for the debug
+                 ; file: text.
+  call nz,DBGITEM
+  pop hl
   ld (PTR),de    ; The cursor moves past
                  ; all of it.
   ret

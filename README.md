@@ -6,7 +6,7 @@ own repository, [jhlagado/tbg](https://github.com/jhlagado/tbg).
 
 | Program | What it is |
 | --- | --- |
-| `TAS.COM` | A one-pass Z80 assembler, writing a `.TBG` symbol file for TBG |
+| `TAS.COM` | A one-pass Z80 assembler, with a writer for debug files |
 | `TED.COM` | Edit with a line argument, a project file and keys that build, run and come back, for `.ASM` and `.BAS` |
 
 ## TED
