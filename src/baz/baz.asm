@@ -222,6 +222,7 @@ DIVNO:
 %include "BZTOKEN.ASM"
 %include "BZEXEC.ASM"
 %include "BZEXPR.ASM"
+%include "BZDATA.ASM"
 %include "LEX.ASM"
 %include "UPPER.ASM"
 %include "KEYWORDS.INC"

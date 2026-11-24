@@ -802,5 +802,15 @@
     "NEWSLOT",
     "VARCELL",
     "DROPSLOT"
+  ],
+  "src/baz/bzdata.asm": [
+    "XDATA",
+    "XREST",
+    "DTRESET",
+    "XREAD",
+    "TARGET",
+    "DTITEM",
+    "DTFIND",
+    "DTSYN"
   ]
 }

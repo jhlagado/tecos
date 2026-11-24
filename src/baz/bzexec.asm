@@ -26,6 +26,7 @@ RUNPROG:
   call RT_RSW    ; claim RST 1 to 5
   call VARINIT   ; the cells, zeroed
   call CTXINIT   ; the context, frames
+  call DTRESET   ; READ from the start
   ld hl,PROGBASE
 
 ; Start the line whose header is at HL.
@@ -65,6 +66,12 @@ RUNSTMT:
   jp z,XLETV
   cp $86         ; DIM
   jp z,XDIM
+  cp $87         ; READ
+  jp z,XREAD
+  cp $83         ; DATA
+  jp z,XDATA
+  cp $8C         ; RESTORE
+  jp z,XREST
   cp $8B         ; IF
   jp z,XIF
   cp $CC         ; ELSE ends a THEN
