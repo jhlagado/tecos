@@ -63,6 +63,21 @@ Save writes one card sector per 128-byte record, as TEC-OS writes today.
 Typing 600 bytes into one line of a 19 KB file takes TED 84.3 s and TEDP
 89.0 s: each key redraws the line, which grows as it is typed, in both.
 
+Each key on its own, in guest milliseconds, from `ted/test/feelos.mjs` on a
+source file of 640 lines, 19 KB, and for TEDP 1,150 lines, 34 KB; the median,
+and the slowest in brackets:
+
+| Key | TED, 19 KB | TEDP, 19 KB | TEDP, 34 KB |
+| --- | ---: | ---: | ---: |
+| A character typed in a line | 48 (98) | 52 (55) | 52 (55) |
+| Left or right | 27 (30) | 27 (30) | 27 (30) |
+| Down, scrolling | 84 (95) | 84 (215) | 84 (217) |
+| Up, scrolling | 79 (86) | 89 (117) | 90 (118) |
+| Enter in the middle of the file | 863 | 742 | 726 |
+
+The slowest Down in TEDP is the one that reads the next four records from
+the card. Enter redraws every row below the cursor, in TED as in TEDP.
+
 ## Tests
 
 TEDP passes TED's suites, `loados`, `saveos` and `langos`; loados' file
