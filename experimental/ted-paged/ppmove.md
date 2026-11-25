@@ -177,7 +177,5 @@ expected identities from the editor's source version, and the entries in
 order. Bind the
 live engine's original backing to the first original, distinct from `PRIOR`
 and the new `SOURCE`, and prove retained roots across two resizing Saves. Then
-qualify cleanup of `PRIOR`. Latency is still the blocker. The editor reads
-the whole file at load and nothing else runs while it does, so rereading the
-old version at Save adds nothing; a simpler `$$$`/`BAK` Save, as current TED
-has, is being weighed against this lifecycle.
+qualify cleanup of `PRIOR`. I have since chosen the simpler
+[classic Save](clsave.md) for the editor; this lifecycle stays as a reference.

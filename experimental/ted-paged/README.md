@@ -1,6 +1,8 @@
 # Experimental paged TED
 
 **Close-out, 23 November 2026:** [handover and actual status](HANDOVER.md).
+Since then: the editor's Save is the [classic `$$$`/`BAK` Save](clsave.md),
+30 KiB in 28 s at 4 MHz with recovery after any reset.
 This run is rounded off at my request. The W01–W12 roadmap remains
 unfinished; no interactive successor or resizing source Save is released.
 
