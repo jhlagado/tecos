@@ -811,7 +811,10 @@
     "TARGET",
     "DTITEM",
     "DTFIND",
-    "DTSYN"
+    "DTSYN",
+    "XGET",
+    "INSLOT",
+    "INSTORE"
   ],
   "src/baz/bzted.asm": [
     "TEDINIT",
@@ -849,7 +852,8 @@
     "ONESTUB",
     "XRESUME",
     "PRERR",
-    "PRERL"
+    "PRERL",
+    "XSWAP"
   ],
   "src/baz/bzfn.asm": [
     "XDEF",

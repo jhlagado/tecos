@@ -263,4 +263,41 @@ PRERL:
   pop hl
   ret
 
+; SWAP a,b: two variables or elements of
+; one kind, else TYPE MISMATCH, their
+; values exchanged a byte at a time:
+; four for an f32, two for an integer
+; and three for a string's descriptor.
+
+XSWAP:
+  call TARGET    ; the first
+  ld de,(RDADR)
+  ld a,(RDKIND)
+  push de        ; its address
+  push af        ; its kind
+  call COMMA     ; then the second
+  call TARGET
+  pop af
+  ld b,a         ; the first's kind
+  ld a,(RDKIND)
+  cp b           ; the same kind?
+  jp nz,TYPEERR
+  call ELSIZE    ; C = the size
+  ld b,c
+  pop de         ; the first
+  push hl        ; the source
+  ld hl,(RDADR)  ; the second
+
+XSWLOOP:
+  ld a,(de)
+  ld c,(hl)
+  ld (hl),a      ; exchanged
+  ld a,c
+  ld (de),a
+  inc hl
+  inc de
+  djnz XSWLOOP   ; each byte
+  pop hl
+  jp STMTEND
+
 ONERRLN:  DW    0

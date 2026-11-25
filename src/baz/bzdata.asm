@@ -164,42 +164,11 @@ XINNOPR:
 XINLOOP:
   call TARGET    ; RDADR and RDKIND
   ld (INCUR),hl
-  ld hl,VSTK     ; one slot
-  ld (RT_CTX+8),hl
-  ld a,(RDKIND)
-  cp 2           ; a string?
-  push af
-  call z,NEWSTR  ; DE = its slot
-  pop af
-  call nz,NEWNUM
-  ld a,(RDKIND)
-  cp 2           ; 2 for a string
-  jr z,XINKIND
-  xor a          ; 0 for a number
-
-XINKIND:
+  call INSLOT    ; DE, A for the call
   call IN_ITEM   ; into the slot
-  call TOPPAY    ; DE = it
-  ex de,hl       ; HL = the item
-  ld de,(RDADR)  ; the target
-  ld a,(RDKIND)
-  cp 1           ; an integer?
-  jr z,XININT
-  ld bc,4        ; an f32's bytes
-  or a           ; an f32?
-  jr z,XINCOPY
-  dec c          ; a descriptor's 3
-
-XINCOPY:
-  ldir           ; stored
-  jr XINNEXT
-
-XININT:
-  call F32I16    ; floored, stored
+  call INSTORE   ; and to the target
 
 XINNEXT:
-  ld hl,VSTK     ; the slot freed
-  ld (RT_CTX+8),hl
   ld hl,(INCUR)
   ld a,(hl)
   cp ','         ; another target?
@@ -211,6 +180,76 @@ XINEND:
   call IN_END    ; extra ignored
   ld hl,(INCUR)
   jp STMTEND
+
+; GET, each target taking the key
+; waiting, or none, by the input
+; module's IN_GET, as BAZA's code has
+; it: a string the key or "", a number
+; its digit or 0.
+
+XGET:
+  call TARGET    ; RDADR and RDKIND
+  push hl
+  call INSLOT    ; DE, A for the call
+  call IN_GET    ; into the slot
+  call INSTORE   ; and to the target
+  pop hl
+  ld a,(hl)
+  cp ','         ; another target?
+  jp nz,STMTEND
+  inc hl
+  jr XGET
+
+; A new slot for an item of RDKIND: DE
+; at it, A 2 for a string or 0 for a
+; number, as the input module takes
+; them. Main registers change, but HL.
+
+INSLOT:
+  push hl
+  ld hl,VSTK     ; one slot
+  ld (RT_CTX+8),hl
+  pop hl
+  ld a,(RDKIND)
+  cp 2           ; a string?
+  push af
+  call z,NEWSTR  ; DE = its slot
+  pop af
+  call nz,NEWNUM
+  ld a,(RDKIND)
+  cp 2           ; 2 for a string
+  ret z
+  xor a          ; 0 for a number
+  ret
+
+; Store the item in the top slot at
+; RDADR as RDKIND has it, an integer
+; floored by F32I16, and free the slot.
+; Main registers change.
+
+INSTORE:
+  call TOPPAY    ; DE = it
+  ex de,hl       ; HL = the item
+  ld de,(RDADR)  ; the target
+  ld a,(RDKIND)
+  cp 1           ; an integer?
+  jr z,ISINT
+  ld bc,4        ; an f32's bytes
+  or a           ; an f32?
+  jr z,ISCOPY
+  dec c          ; a descriptor's 3
+
+ISCOPY:
+  ldir           ; stored
+  jr ISDONE
+
+ISINT:
+  call F32I16    ; floored, stored
+
+ISDONE:
+  ld hl,VSTK     ; the slot freed
+  ld (RT_CTX+8),hl
+  ret
 
 ; A blank line: on past the targets to
 ; the statement's end.

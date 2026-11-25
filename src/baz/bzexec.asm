@@ -75,6 +75,10 @@ RUNSTMT:
   jp z,XON
   cp $85         ; INPUT
   jp z,XINPUT
+  cp $A1         ; GET
+  jp z,XGET
+  cp $DF         ; SWAP
+  jp z,XSWAP
   cp $D2         ; CLS
   jp z,XCLS
   cp $D6         ; RANDOMIZE
