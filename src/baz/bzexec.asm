@@ -23,6 +23,7 @@ VARLEN    EQU   1785
 ; returns.
 
 RUNPROG:
+  call TEDHOOK   ; TED.ERR on failure
   call RT_RSW    ; claim RST 1 to 5
   call VARINIT   ; the cells, zeroed
   call CTXINIT   ; the context, frames

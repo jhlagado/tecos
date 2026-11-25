@@ -97,6 +97,12 @@ top=Math.max(top,next);
 assert.equal(image[C.RT_BDS],0xcd,'BSAFE begins with CALL RSTSWAP');
 const rstswap=image[C.RT_BDS+1]|image[C.RT_BDS+2]<<8;
 
+// BAZ's TED.ERR hooks jump over the first instructions of GORAIS and
+// RT_FAIL, so those must stay what BAZ copies and replaces: PUSH HL and
+// LD HL,(nn), four bytes, and CALL RSTSWAP.
+assert.deepEqual([image[G.GORAIS],image[G.GORAIS+1]],[0xe5,0x2a],'GORAIS begins PUSH HL, LD HL,(nn)');
+assert.deepEqual([...image.subarray(C.RT_FAIL,C.RT_FAIL+3)],[0xcd,rstswap&255,rstswap>>8],'RT_FAIL begins CALL RSTSWAP');
+
 // The entry points BAZ calls.
 const entries={RT_RSW:rstswap,
  RT_PRINT:C.RT_PRINT,RT_EOL:C.RT_EOL,RT_CTX:C.RT_CTX,RT_COL:C.RT_COL,RT_FAIL:C.RT_FAIL,RT_EXIT:C.RT_EXIT,RT_BDS:C.RT_BDS,

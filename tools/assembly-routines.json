@@ -812,5 +812,18 @@
     "DTITEM",
     "DTFIND",
     "DTSYN"
+  ],
+  "src/baz/bzted.asm": [
+    "TEDINIT",
+    "TEDHOOK",
+    "BZRAISE",
+    "BZFAIL",
+    "TEDLOAD",
+    "TEDPUT",
+    "TEDPLACE",
+    "PHYSFIND",
+    "PFBYTE",
+    "TOPEN",
+    "TNAME"
   ]
 }

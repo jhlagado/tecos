@@ -27,6 +27,7 @@
 BZMAIN:
   ld hl,(6)      ; the ceiling
   ld sp,hl       ; the stack
+  call TEDINIT   ; a TED session?
   call BZTINIT   ; the tables
   call BZKINIT   ; the keyword table
   ld a,($5D)     ; the name's first
@@ -81,6 +82,10 @@ LNOW:
   ld a,(hl)
   cp 26          ; the text's end?
   jr z,LOADED
+  ld hl,(PHYS)
+  inc hl         ; the file's next line
+  ld (PHYS),hl
+  ld hl,(WPTR)
   call BZLINE    ; HL past the line
   ld (WPTR),hl
   jr LINES
@@ -185,11 +190,15 @@ BADBYTE:
 LONGLINE:
   ld de,MSGLONG
 
-; Print the message at DE and end with
-; a warm boot.
+; Print the message at DE, write it to
+; TED.ERR for a TED session, and end
+; with a warm boot.
 
 FAIL:
+  push de
   call PRMSG     ; the message
+  pop hl
+  call TEDLOAD   ; and for TED
   jp 0           ; warm boot
 
 ; Print the $-ended message at DE. Main
@@ -223,6 +232,7 @@ DIVNO:
 %include "BZEXEC.ASM"
 %include "BZEXPR.ASM"
 %include "BZDATA.ASM"
+%include "BZTED.ASM"
 %include "LEX.ASM"
 %include "UPPER.ASM"
 %include "KEYWORDS.INC"
