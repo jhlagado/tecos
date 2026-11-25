@@ -8,10 +8,10 @@
   },
   "artifacts": {
     "TAS.COM": {
-      "from": "jhlagado/tas 2d39b8231b47dce00a5a17a90ac377a99ba91070, dist/TAS.COM",
+      "from": "jhlagado/tas bf0c151f62fe5b0a8cc09a3bf1d7109567948fbd, dist/TAS.COM",
       "pinned": "built there; used here only to build TED",
-      "bytes": 10779,
-      "sha256": "5b01d11e1dd1d1ced979265aeaebff844c512dfe29f7ea1a95ed7ff8438792c1"
+      "bytes": 10788,
+      "sha256": "0ceacfa1d33436a9413bd3469233403bb3355c92aa4631f7188e31f94cef25f3"
     },
     "TED.COM": {
       "built": "tools/build-ted.sh",
