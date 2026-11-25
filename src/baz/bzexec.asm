@@ -120,6 +120,8 @@ RUNSTMT:
   jp z,XEND
   cp $90         ; STOP ends as END
   jp z,XEND
+  cp $A4         ; a function or an
+  jp nc,SYNERR   ; operator: SYNTAX
   jp NOTIMPL     ; not yet run by BAZ
 
 ; Past a colon to the next statement.
