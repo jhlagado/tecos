@@ -17,12 +17,19 @@ harness's own TAS gives the same bytes. It runs a `.BAS` file straight from disk
 `PEEK`, `TAB`, `SPC`, `CALL` and the other statements it does not yet
 run stop the program with NOT IMPLEMENTED.
 
+With `SHELL.SVC` resident, a TPA of 41,984 bytes, BAZ loads and runs the
+card's 26,804-byte `CAVERNS.BAS` with a few hundred bytes to spare. A
+program that uses `SQR`, `LOG`, `EXP`, `COS`, `SIN`, `TAN`, `ATN` or `^`
+keeps the 1,946-byte maths module and so has that much less room. BAZ
+gives `FOR` and `GOSUB` frames 512 bytes, about 73 deep, where a
+compiled program has 1,024.
+
 | File | Bytes | Notes |
 | --- | ---: | --- |
 | `BAZA.COM` | 13,440 | workspace and stack outside the file |
 | `BAZA.RTL` | 13,056 | library format 1 |
 | `HELLO.COM` | 512 | 509 logical bytes |
-| `BAZ.COM` | 18,048 | the interpreter, a preview |
+| `BAZ.COM` | 18,304 | the interpreter, a preview |
 
 The supported language and sizes are in [the README](../README.md) and
 [docs/size-account.md](../docs/size-account.md).
