@@ -113,14 +113,14 @@ test("native HEX preserves prior output/debug and cleans both work files on refu
     ["ORG $4000\nDB 1\n", { readOnly: ["T.TBG"] }],
     ["ORG $4000\nDS 100,1\n", { failWrite: ({ name }) => name === "T.$$H" }],
     ["ORG $4000\nDS 100,1\n", { failWrite: ({ name, offset }) => name === "T.$$H" && offset >= 128 }],
-    ["ORG $4000\nDS 200,1\n", { failRead: ({ name, offset }) => name === "T.$$$" && offset >= 128 }],
+    ["ORG $4000\nDS 200,1\n", { failRead: ({ name, offset }) => name === "T.$$O" && offset >= 128 }],
   ];
   for (const [source, options] of cases) {
     const r = await run(source, "T.HEX", { initialFiles, ...options });
     assert.equal(r.code, 0xff00, r.console);
     assert.deepEqual(r.files.get("T.HEX"), new Uint8Array(oldHex));
     assert.deepEqual(r.files.get("T.TBG"), new Uint8Array(oldDbg));
-    for (const name of ["T.$$$", "T.$$H", "T.$$D"]) assert.equal(r.files.has(name), false, name);
+    for (const name of ["T.$$O", "T.$$H", "T.$$D"]) assert.equal(r.files.has(name), false, name);
   }
 });
 

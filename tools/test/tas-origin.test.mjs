@@ -21,7 +21,7 @@ test('COM origin diagnostic names COM output and its origin requirement without 
       assert.deepEqual(Buffer.from(result.files.get('T.DBG')), previous);
       assert.ok(Buffer.from(result.files.get('TED.ERR')).toString('latin1').includes(message));
       assert.equal(Buffer.from(result.files.get('TED.ERR')).includes(8), false);
-      assert.equal(result.files.has('T.$$$'), false);
+      assert.equal(result.files.has('T.$$O'), false);
     }
     const bin = await assemble({ dir, root: 'T.ASM', out: 'T.BIN' });
     assert.equal(bin.code, 0, bin.console);

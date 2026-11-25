@@ -64,7 +64,7 @@ test('progress spans includes without restarting its sequence', async () => {
   await compare(long + '%INCLUDE "I.ASM"\n RET\n', 'T.COM', { 'I.ASM': Buffer.from(' LD HL,LAST\nLAST: NOP\n') });
 });
 test('output-write failure clears the mark without changing the diagnostic', async () => {
-  await compare(long + ' RET\n', 'T.COM', { 'TED.SES': Buffer.from('session') }, { failWrite: ({ name }) => name === 'T.$$$' });
+  await compare(long + ' RET\n', 'T.COM', { 'TED.SES': Buffer.from('session') }, { failWrite: ({ name }) => name === 'T.$$O' || name === 'T.$$$' });
 });
 
 test('console BDOS may clobber main registers and IX/IY', async () => {
