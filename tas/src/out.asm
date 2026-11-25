@@ -184,6 +184,43 @@ OUTCLOSE:
   call ERRCLR    ; A good build leaves
                  ; no record.
 
+; A holding file from an interrupted
+; build is restored if the output is
+; missing, else dropped: the new output
+; is then in place.
+
+  ld hl,OUTFCB
+  ld bc,TXTHOLD
+  call ROQ
+  push af        ; Close, keeping flags.
+  call TBD0
+  pop af
+  jr z,.noold
+  ld hl,OUTFCB
+  ld bc,OUTFCB+9
+  call ROQ
+  push af        ; Close, keeping flags.
+  call TBD0
+  pop af
+  jr nz,.dropold
+
+; The holding file is the old output,
+; so it goes back.
+
+  call RESTORE
+  inc a          ; FFh: it failed.
+  jp z,ERRWORK
+  jr .noold
+
+.dropold:
+  call HOLDNM
+  ld c,FBDEL
+  call TBD
+  inc a          ; FFh: it failed.
+  jp z,ERRWORK
+
+.noold:
+
 ; An old output moves aside first, so a
 ; failed rename keeps it. Z: none there.
 

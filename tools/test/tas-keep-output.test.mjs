@@ -21,6 +21,8 @@ src = replaceOnce(src, 'const ROOT = resolve(dirname(fileURLToPath(import.meta.u
   `const ROOT = ${JSON.stringify(root)};`);
 src = replaceOnce(src, "      case 23: { const bytes = files.get(name);",
   "      case 23: { if (globalThis.__failRename?.(name, fcbName(mem, at + 16))) { result = 255; break; } const bytes = files.get(name);");
+src = replaceOnce(src, "      case 19: files.delete(name); break;",
+  "      case 19: if (globalThis.__failDelete?.(name)) { result = 255; break; } files.delete(name); break;");
 const host = join(work, "host.mjs");
 writeFileSync(host, src);
 const { assemble } = await import(pathToFileURL(host).href);
@@ -28,14 +30,16 @@ const { assemble } = await import(pathToFileURL(host).href);
 const OLD = Buffer.from("OLD OUTPUT\r\n");
 const source = " DB 1\n RET\n";
 
-async function build(failRename, initialFiles) {
+async function build(failRename, initialFiles, failDelete) {
   const dir = mkdtempSync(join(work, "src-"));
   writeFileSync(join(dir, "T.ASM"), source);
   globalThis.__failRename = failRename;
+  globalThis.__failDelete = failDelete;
   try {
     return await assemble({ dir, root: "T.ASM", out: "T.COM", initialFiles });
   } finally {
     globalThis.__failRename = undefined;
+    globalThis.__failDelete = undefined;
   }
 }
 
@@ -68,4 +72,34 @@ test("a failed placing restores the old output from its holding name", async () 
   assert.ok(r.console.includes("rename failed"), r.console);
   assert.deepEqual(Buffer.from(r.files.get("T.COM")), OLD, "old output restored");
   assert.equal(r.files.has("T.$$P"), false, "holding name gone after restore");
+});
+
+const NEWER = Buffer.from("NEWER OUTPUT\r\n");
+
+test("a reset after the move-aside: the holding file is restored, then replaced", async () => {
+  const r = await build(undefined, { "T.$$P": OLD });
+  assert.equal(r.code, 0);
+  assert.ok(!Buffer.from(r.files.get("T.COM")).equals(OLD), "new output in place");
+  assert.equal(r.files.has("T.$$P"), false, "holding file removed");
+});
+
+test("a reset after placing: the stale holding file is dropped", async () => {
+  const r = await build(undefined, { "T.COM": NEWER, "T.$$P": OLD });
+  assert.equal(r.code, 0);
+  assert.ok(!Buffer.from(r.files.get("T.COM")).equals(NEWER), "new output in place, not the stale copy");
+  assert.equal(r.files.has("T.$$P"), false, "stale holding file removed");
+});
+
+test("a failed restore keeps the holding file and fails the build", async () => {
+  const r = await build((from) => from === "T.$$P", { "T.$$P": OLD });
+  assert.equal(r.code, 0xff00);
+  assert.ok(r.console.includes("rename failed"), r.console);
+  assert.deepEqual(Buffer.from(r.files.get("T.$$P")), OLD, "old output still held");
+});
+
+test("a failed delete of a stale holding file fails the build", async () => {
+  const r = await build(undefined, { "T.COM": NEWER, "T.$$P": OLD }, (name) => name === "T.$$P");
+  assert.equal(r.code, 0xff00);
+  assert.deepEqual(Buffer.from(r.files.get("T.COM")), NEWER, "output left as placed");
+  assert.ok(r.files.has("T.$$P"), "holding file still there to report");
 });
