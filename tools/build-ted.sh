@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the local, self-contained TED source using committed TAS. Upstream Edit
 # is provenance, never reset, cleaned or overlaid by this build. Fresh source
-# stages are retained. --paged builds TEDP, the paged TED, from tedp.asm.
+# stages are retained.
 set -e
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
@@ -10,8 +10,7 @@ NAME=TED
 for a in "$@"; do
   case "$a" in
     --record) RECORD=--record ;;
-    --paged) NAME=TEDP ;;
-    *) echo "usage: tools/build-ted.sh [--paged] [--record]" >&2; exit 64 ;;
+    *) echo "usage: tools/build-ted.sh [--record]" >&2; exit 64 ;;
   esac
 done
 LOWER=$(echo "$NAME" | tr A-Z a-z)

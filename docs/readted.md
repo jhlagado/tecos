@@ -16,9 +16,10 @@ to recognise.
    [session.asm](../ted/src/session.asm). `SESEXE` accepts one semantic command,
    dispatches it through `SESDIS` and records what changed. Console input,
    rendering and file operations sit outside that command boundary.
-3. Read [document.asm](../ted/src/document.asm) before
+3. Read [pdoc.asm](../ted/src/pdoc.asm) before
    [buffer.asm](../ted/src/buffer.asm) and [navigate.asm](../ted/src/navigate.asm).
-   The document uses logical offsets over a gap buffer. `DOCSPL` validates and
+   The document uses logical offsets over a piece table, the file on the card
+   and the added text in RAM ([document.md](document.md)). `DOCSPL` validates and
    applies a splice, while the buffer routines add cursor and editor-state
    policy. Navigation uses document reads and layout information to find the
    next position. Follow [search.asm](../ted/src/search.asm) and

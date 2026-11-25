@@ -26,17 +26,11 @@ WORLIM    EQU   $2684
 
 STASIZ    EQU   256
 
-; EditorTextMinimum
-
-%IF PAGED
-
-; TEDP's arena holds the pieces and the
-; page slots before any added text.
+; EditorTextMinimum: the arena holds the
+; pieces and the page slots before any
+; added text.
 
 TEXMIN    EQU   PDFIX+1024
-%ELSE
-TEXMIN    EQU   1024
-%ENDIF
 
 ; Supported screen sizes. Selected sizes
 ; outside them are clamped.
@@ -62,17 +56,11 @@ MAXROW    EQU   24
 ; written-since-flush flag per row, and
 ; the shadow screen's state, which does
 ; not fit the fixed workspace.
-; EditorScreenWant
-
-%IF PAGED
-
-; TEDP's document code follows the
-; workspace, so the screens come after.
+; EditorScreenWant. The document code
+; follows the workspace, so the screens
+; come after it.
 
 SCRWAN    EQU   WORLIM+PDSIZE
-%ELSE
-SCRWAN    EQU   WORLIM
-%ENDIF
 
 ; EditorScreenDirty
 

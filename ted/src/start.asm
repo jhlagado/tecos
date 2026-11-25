@@ -5,15 +5,13 @@
   DS WORLIM-$    ; The COM's filler, up
                  ; to the workspace's
                  ; end.
-%IF PAGED
 
-; TEDP's resident document code, past
-; the workspace and before the screens.
+; The resident document code, past the
+; workspace and before the screens.
 
 %INCLUDE "pdoc.asm"
   DS (WORLIM+PDSIZE-$)>>15
   DS WORLIM+PDSIZE-$
-%ENDIF
 
 ; The startup overlay uses the future
 ; shadow-screen storage. RUN calls it
@@ -191,10 +189,8 @@ STARTUP:
                  ; an empty buffer.
   jp c,STLOAF    ; Message and session
                  ; are dealt with there.
-%IF PAGED
   call PDBIND    ; The loaded file is
                  ; the document's piece.
-%ENDIF
   ld a,(STSTA)   ; The message chosen
                  ; above, the file now
                  ; in.

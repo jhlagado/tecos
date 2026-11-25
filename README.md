@@ -84,13 +84,9 @@ to `TED.ERR`, as `NAME.EXT:line:col: text`, when a session is there, and TED ope
 at that place. From Baza `ae6a00d`, `BAZA` writes and deletes `TED.ERR` as `TAS` does; under
 `BAZA` 1.0.0 a build reads as `build did not finish`.
 
-### TEDP, for files past TED's room
-
-`TEDP.COM` is TED, built from the same sources, with its document kept on
-the card: it reads the file in place and keeps only the edits in RAM, so a
-file can be up to 65,535 bytes where TED takes about 27 KB. Its keys and
-cycle are TED's; copy it to `TED.COM` to use it in TED's place.
-`tools/build-ted.sh --paged` builds it. See [docs/tedp.md](docs/tedp.md).
+TED keeps its document on the card: it reads the file in place and keeps
+only the edits in RAM, so a file can be up to 65,535 bytes, past the RAM
+the shell leaves. See [docs/document.md](docs/document.md).
 
 ## TAS and TBG
 

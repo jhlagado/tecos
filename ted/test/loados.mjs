@@ -158,20 +158,20 @@ const edges = [
   ["crlf-split-across-records", Buffer.concat([B("x".repeat(127) + "\r"), B("\nend\n")]), { length: 133 }],
   ["tab-counts-one-column", B("\t\tab\x01\n"), { error: "EDIT error 03 L1 C5" }],
   ["line-10001", Buffer.concat([B("\n".repeat(10000)), B("ab\x02\n")]), { error: "EDIT error 03 L10001 C3" }],
-  // Past TED's arena, so TED refuses it; TEDP keeps the text in the file and
-  // opens it whole.
-  ["too-big-has-no-place", B(("w".repeat(63) + "\n").repeat(1000)), { error: "EDIT error 04", paged: { length: 64000 } }],
+  // Past the arena: the text stays in the file and opens whole, up to 65,535
+  // bytes; one more record is refused.
+  ["past-the-arena-opens-whole", B(("w".repeat(63) + "\n").repeat(1000)), { length: 64000 }],
+  ["past-64k-has-no-place", B(("w".repeat(63) + "\n").repeat(1026)), { error: "EDIT error 04" }],
 ];
 for (const [id, body, want] of edges) {
   cases.push({
     id,
     run(ted, path) {
       const r = start(ted, "T.TXT", body);
-      return { bytes: body.length, error: r.error, length: r.length, paged: /TEDP/i.test(basename(path)) };
+      return { bytes: body.length, error: r.error, length: r.length };
     },
     expect: (x) => {
-      const w = x.paged && want.paged ? want.paged : want;
-      return "error" in w ? x.error === w.error : !x.error && x.length === w.length;
+      return "error" in want ? x.error === want.error : !x.error && x.length === want.length;
     },
   });
 }

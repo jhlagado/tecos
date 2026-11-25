@@ -1,5 +1,4 @@
-; TEDP's document: the same calls as
-; document.asm, over a piece table. The
+; The document, over a piece table. The
 ; original file stays on the card, read
 ; through a four-page cache; added text
 ; is kept in RAM. A piece is the kind,
@@ -8,12 +7,11 @@
 ; writes the whole document, and the new
 ; file becomes the one piece.
 
-; Offsets are logical and 16-bit, as in
-; document.asm, so a document holds at
-; most 65,535 bytes.
+; Offsets are logical and 16-bit, so a
+; document holds at most 65,535 bytes.
 
 ; PDMAX, PDPAGE and PDSLOTS are in
-; tedp.asm, ahead of memory.asm. The
+; ted.asm, ahead of memory.asm. The
 ; added text starts at PDADD0.
 
 PDTAB0    EQU   TEXTBASE+PDMAX*5
@@ -763,9 +761,8 @@ DOCMATNO:
   ret
 
 ; Atomic validated splice using four
-; request words, as document.asm's: the
-; same checks, then the piece table
-; changes instead of the gap.
+; request words: the checks, then the
+; piece table changes.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorDocumentSplice
 
