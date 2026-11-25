@@ -41,3 +41,59 @@ RSTEND:
 
 RSTTAB:   DW    EXPR,NUMTOP,VARCELL
           DW    DROPSLOT,RSTEND
+
+; CLS: ESC [2J ESC [H, as BAZA's code
+; prints, then column 0.
+
+XCLS:
+  push hl
+  ld hl,CLSSEQ   ; the sequence
+  ld b,CLSLEN
+  call RT_PRINT
+  xor a          ; column 0
+  ld (RT_COL),a
+  pop hl
+  rst $28
+
+; RANDOMIZE n seeds RND from n made
+; negative, as BAZA's code does it, and
+; RANDOMIZE alone is RANDOM.
+
+XRANDZ:
+  ld a,(hl)
+  or a           ; the line's end?
+  jr z,XRAND
+  cp ':'         ; the statement's?
+  jr z,XRAND
+  cp $CC         ; ELSE?
+  jr z,XRAND
+  rst $08        ; DE = the seed
+  rst $10        ; a number
+  push hl
+  ex de,hl       ; HL = it
+  push hl
+  inc hl
+  inc hl
+  inc hl         ; sign and exponent
+  set 7,(hl)     ; made negative
+  pop hl
+  ld a,1         ; RND
+  call RN_FN     ; seeded
+  pop hl
+  rst $20
+  rst $28
+
+; RANDOM: the R register mixed into the
+; top byte of RND's state.
+
+XRAND:
+  ld a,r         ; a varying byte
+  push hl
+  ld hl,RT_CTX+27
+  xor (hl)       ; mixed in
+  ld (hl),a
+  pop hl
+  rst $28
+
+CLSSEQ:   DB    27,"[2J",27,"[H"
+CLSLEN    EQU   $-CLSSEQ

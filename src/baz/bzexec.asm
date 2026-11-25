@@ -80,6 +80,8 @@ RUNSTMT:
   jp z,XGET
   cp $DF         ; SWAP
   jp z,XSWAP
+  cp $D8         ; CALL
+  jp z,XCALL
   cp $D2         ; CLS
   jp z,XCLS
   cp $D6         ; RANDOMIZE
@@ -633,6 +635,8 @@ TOKSKIP:
   jr z,TSBODY
   cp $96         ; DEF keeps 18
   jr z,TSDEF
+  cp 9           ; a register, one
+  jr z,TSONE     ; byte after it
   cp BZVAR       ; a name: its slot
   ret c
   cp BZINT       ; 01h to 07h
@@ -683,7 +687,7 @@ TSONE:
 ; stack. Main registers change.
 
 VARINIT:
-  ld a,(NSLOTS)  ; the names used
+  ld a,(NNAMES)  ; the names used
   ld l,a
   ld h,0
   ld d,h
@@ -703,23 +707,29 @@ VARINIT:
   inc hl
   ld (VAREND),hl
 
-; Over the tokenizer when they fit,
-; which only loading uses, else after
-; the tokens.
+; Over the tokenizer when it is still
+; free and they fit, else after the
+; tokens.
 
   push hl
+  ld a,(LDFREE)
+  or a           ; the tokenizer free?
+  scf            ; no: after the
+  jr z,VIFIT     ; tokens
   ld hl,LOADEND
   ld de,LOADBASE
   or a           ; clear borrow
   sbc hl,de      ; its bytes
   sbc hl,bc      ; room for them?
+
+VIFIT:
   pop hl         ; the tokens' end
   jr c,VIAFTER   ; no: after them
   ld hl,LOADBASE
 
 VIAFTER:
   ld (VARBASE),hl
-  ld a,(NSLOTS)
+  ld a,(NNAMES)
   ld e,a         ; E = their count
   ld d,0         ; DE = the names
   add hl,de      ; four bytes a name
@@ -1081,59 +1091,6 @@ ONPEND:
   ex de,hl       ; HL chosen, DE after
   ret
 
-; CLS: ESC [2J ESC [H, as BAZA's code
-; prints, then column 0.
-
-XCLS:
-  push hl
-  ld hl,CLSSEQ   ; the sequence
-  ld b,CLSLEN
-  call RT_PRINT
-  xor a          ; column 0
-  ld (RT_COL),a
-  pop hl
-  rst $28
-
-; RANDOMIZE n seeds RND from n made
-; negative, as BAZA's code does it, and
-; RANDOMIZE alone is RANDOM.
-
-XRANDZ:
-  ld a,(hl)
-  or a           ; the line's end?
-  jr z,XRAND
-  cp ':'         ; the statement's?
-  jr z,XRAND
-  cp $CC         ; ELSE?
-  jr z,XRAND
-  rst $08        ; DE = the seed
-  rst $10        ; a number
-  push hl
-  ex de,hl       ; HL = it
-  push hl
-  inc hl
-  inc hl
-  inc hl         ; sign and exponent
-  set 7,(hl)     ; made negative
-  pop hl
-  ld a,1         ; RND
-  call RN_FN     ; seeded
-  pop hl
-  rst $20
-  rst $28
-
-; RANDOM: the R register mixed into the
-; top byte of RND's state.
-
-XRAND:
-  ld a,r         ; a varying byte
-  push hl
-  ld hl,RT_CTX+27
-  xor (hl)       ; mixed in
-  ld (hl),a
-  pop hl
-  rst $28
-
 ; RETURN: the runtime's RRETURN gives
 ; the newest GOSUB's return in HL.
 
@@ -1190,8 +1147,6 @@ MSGTYPE:  DB    "?TYPE MISMATCH"
           DB    " ERROR IN "
 MSGTYPLN  EQU   $-MSGTYPE
 SPACE:    DB    " "
-CLSSEQ:   DB    27,"[2J",27,"[H"
-CLSLEN    EQU   $-CLSSEQ
 VAREND:   DW    0
 LETSRC:   DW    0
 VARLEN:   DW    0

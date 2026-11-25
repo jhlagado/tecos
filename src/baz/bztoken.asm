@@ -182,6 +182,8 @@ KMLET:
 
 BZLINE:
   ld (LSTART),hl
+  xor a          ; no CALL yet
+  ld (CALLMD),a
 
 BLSPACE:
   ld a,(hl)
@@ -324,6 +326,8 @@ TKLOOP:
 TKMID:
   cp '9'+1       ; a digit
   jp c,TKNUM
+  cp ':'         ; a statement ends
+  jp z,TKCOLON
   cp '<'         ; : and ;
   jr c,TKCOPY
   ld c,$99       ; PRINT
@@ -652,7 +656,7 @@ TKNAME:
   ld (CVOUT),de  ; the writer
   ld e,a         ; the first
   ld d,0         ; no second yet
-  ld a,c
+  call TKCNAME   ; 7 for CALL's
   ld (FKIND),a   ; 6 for FN
   inc hl
 
@@ -755,10 +759,17 @@ TKNKIND:
 ; name's slot.
 
 TKNSLOT:
+  call TKREG     ; a CALL register?
+  jp z,TKLOOP
   push hl        ; the source
   call BZTFIND   ; A = its slot
   ld b,a
   ld a,(FKIND)
+  cp 7           ; a call name is
+  jr nz,TKNMARK  ; marked as FN's
+  dec a
+
+TKNMARK:
   inc a          ; the marker, 1 to 7
   ld de,(CVOUT)
   ld (de),a

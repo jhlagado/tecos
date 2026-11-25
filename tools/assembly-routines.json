@@ -837,7 +837,12 @@
     "TKDEFTY",
     "TDSPACE",
     "TDLETTER",
-    "CVBAD"
+    "CVBAD",
+    "TKISCALL",
+    "TKNOCALL",
+    "TKCOLON",
+    "TKCNAME",
+    "TKREG"
   ],
   "src/baz/bzmisc.asm": [
     "PRPEEK",
@@ -869,6 +874,19 @@
   ],
   "src/baz/bzrst.asm": [
     "RSTSET",
-    "RSTEND"
+    "RSTEND",
+    "XCLS",
+    "XRANDZ",
+    "XRAND"
+  ],
+  "src/baz/bzcall.asm": [
+    "XDCALL",
+    "XCALL",
+    "CLNAME",
+    "CLNUM",
+    "CLARGW",
+    "CLADDR",
+    "CLADRS",
+    "PRREG"
   ]
 }

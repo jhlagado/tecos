@@ -24,8 +24,10 @@ XDEF:
   ld de,18
   add hl,de      ; past it
   ld a,(hl)
+  cp $D8         ; DEF CALL
+  jp z,XDCALL
   cp $A5         ; FN?
-  jp nz,NOTIMPL
+  jp nz,SYNERR
   inc hl
   ld a,(hl)
   cp BZVAR+6     ; the function

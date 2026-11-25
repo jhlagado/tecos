@@ -46,6 +46,10 @@ KTBIT:
 TKMATH:
   push hl
   push bc
+  cp $CC         ; ELSE ends CALL's
+  call z,TKNOCALL
+  cp $D8         ; CALL
+  call z,TKISCALL
   ld hl,TAILTOK
   ld b,TAILTKN   ; the list's tokens
 
@@ -74,12 +78,13 @@ TKMDONE:
 
 ; The tail's other keywords: PEEK, POKE,
 ; OUT, WAIT, INP, FRE, POS, ERR, ERL,
-; RESUME, DEF, FN, SWAP, HEX$ and
-; VARPTR.
+; RESUME, DEF, FN, SWAP, HEX$, VARPTR,
+; CALL and REG.
 
 TAILTOK:  DB    $C2,$97,$CF,$92,$CE
           DB    $B8,$B9,$D3,$D4,$D5
           DB    $96,$A5,$DF,222,$DB
+          DB    $D8,$D9
 TAILTKN   EQU   $-TAILTOK
 
 ; DEFINT, DEFSNG and DEFSTR, at HL after
@@ -259,6 +264,126 @@ CVBAD:
 MSGSYB:   DB    "?SYNTAX ERROR IN "
 MSGSYBN   EQU   $-MSGSYB
 MSGSYN:   DS    26
+
+; CALL: its name next, then registers
+; until the statement ends. Only F
+; changes.
+
+TKISCALL:
+  push af
+  ld a,1
+  ld (CALLMD),a  ; registers may come
+  ld (CALLNM),a  ; the name first
+  pop af
+  ret
+
+; The statement's end: no more CALL
+; registers. Only F changes.
+
+TKNOCALL:
+  push af        ; the token kept
+  xor a          ; off
+  ld (CALLMD),a
+  pop af         ; the token again
+  ret
+
+; A colon: the statement ends.
+
+TKCOLON:
+  call TKNOCALL
+  ld a,':'
+  jp TKCOPY      ; written
+
+; A name's kind, from C, 0 or FN's 6:
+; 7 for the name after CALL, in its own
+; name space. Return it in A. Only AF
+; changes.
+
+TKCNAME:
+  ld a,(CALLNM)  ; after CALL?
+  or a           ; CALL's name?
+  ld a,c
+  ret z
+  xor a
+  ld (CALLNM),a  ; just the one
+  ld a,7         ; its own kind
+  ret
+
+; In a CALL, a register name before =,
+; A, B, C, D, E, H, L, BC, DE or HL,
+; with no suffix, is written as 09h and
+; its number, 0 to 9, instead of as a
+; variable. HL is at what follows the
+; name, E and D its letters, CVOUT the
+; writer. Return Z with it written and
+; DE after it, or NZ. AF and BC change.
+
+TKREG:
+  ld a,(CALLMD)
+  or a           ; in a CALL?
+  jr z,TKRNO
+  ld a,(FKIND)
+  cp 3           ; an array, a call
+  jr nc,TKRNO    ; name or FN: no
+  ld a,(hl)
+  cp '='         ; before =?
+  jr nz,TKRNO
+  push hl        ; the source
+  dec hl         ; before the =
+
+TKRBACK:
+  ld a,(hl)      ; a byte before it
+  dec hl
+  cp 32          ; spaces after it
+  jr z,TKRBACK
+  cp 9
+  jr z,TKRBACK
+  pop hl
+  and $DF        ; a letter, not $ or %
+  sub 'A'
+  cp 26
+  jr nc,TKRNO
+  push hl
+  ld hl,TKRTAB   ; the register names
+  ld b,10
+  ld c,0         ; its number
+
+TKRLOOP:
+  ld a,(hl)
+  inc hl
+  cp e           ; the first letter?
+  ld a,(hl)
+  inc hl
+  jr nz,TKRNEXT
+  cp d           ; and the second?
+  jr z,TKRHIT
+
+TKRNEXT:
+  inc c
+  djnz TKRLOOP
+  pop hl
+
+TKRNO:
+  or 1           ; NZ: not one
+  ret
+
+TKRHIT:
+  pop hl
+  ld de,(CVOUT)
+  ld a,9         ; a register
+  ld (de),a
+  inc de
+  ld a,c         ; its number
+  ld (de),a
+  inc de
+  xor a          ; Z: written
+  ret
+
+TKRTAB:   DB    "A",0,"B",0,"C",0
+          DB    "D",0,"E",0,"H",0
+          DB    "L",0,"BC","DE","HL"
+CALLMD:   DB    0
+CALLNM:   DB    0
 
 KTMASK:   DB    1,2,4,8,16,32,64,128
 KTAB      EQU   VSTK

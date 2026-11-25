@@ -318,6 +318,8 @@ PRNOMF:
   jp z,PRHEX
   cp $DB         ; VARPTR
   jp z,PRVPTR
+  cp $D9         ; REG
+  jp z,PRREG
   cp $D3         ; ERR
   jp z,PRERR
   cp $D4         ; ERL

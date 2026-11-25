@@ -100,10 +100,39 @@ LOADED:
   ld (hl),0      ; the program's end
   inc hl
   ld (hl),0
-  ld hl,TAILBASE
+  ld a,(NSLOTS)  ; kept, before the
+  ld (NNAMES),a  ; tokenizer goes
   ld a,(TAILUSED)
   or a           ; the tail needed?
-  jr z,LDRUN
+  jr nz,LDTAIL
+
+; No tail: the tokens move down over the
+; tokenizer and the tail, and hold no
+; address yet.
+
+  ld hl,(PEND)
+  inc hl
+  inc hl         ; past the end word
+  ld de,TAILBASE
+  or a           ; clear borrow
+  sbc hl,de      ; the tokens' bytes
+  ld b,h
+  ld c,l
+  ex de,hl       ; HL = TAILBASE
+  ld de,LOADBASE
+  ldir
+  ld hl,(PEND)
+  ld de,TAILBASE
+  or a           ; clear borrow
+  sbc hl,de      ; from the tokens'
+  ld de,LOADBASE
+  add hl,de      ; to the new start
+  ld (PEND),hl
+  ld hl,LOADBASE
+  jr LDRUN       ; and run them
+
+LDTAIL:
+  ld (LDFREE),a  ; the tokenizer free
 
 ; The program uses the tail: the tokens,
 ; which hold no address yet, move up
@@ -443,19 +472,6 @@ DIVNO:
 %include "BZTED.ASM"
 %include "BZRST.ASM"
 
-; The tokenizer and its tables, which
-; only loading uses: the run keeps its
-; variable cells over them when they
-; fit.
-
-LOADBASE:
-%include "BZTOKEN.ASM"
-%include "BZKTAB.ASM"
-%include "LEX.ASM"
-%include "UPPER.ASM"
-%include "KEYWORDS.INC"
-LOADEND:
-
 BASTYPE:  DB    "BAS"
 MSGUSE:   DB    "Usage: BAZ [d:]name"
           DB    13,10,"$"
@@ -477,10 +493,27 @@ EOFF:     DB    0
 DECBUF:   DS    6
 PROG:     DW    0
 TAILUSED: DB    0
+LDFREE:   DB    0
+NNAMES:   DB    0
 TROFF:    DB    0
 TAILLN:   DW    0
 TRDST:    DW    0
 BAZCOM:   DB    0,"BAZ     COM"
+
+; The tokenizer and its tables, which
+; only loading uses, just before the
+; tail: a program that needs no tail
+; has its tokens moved down over both,
+; and one that does keeps its variable
+; cells here when they fit.
+
+LOADBASE:
+%include "BZTOKEN.ASM"
+%include "BZKTAB.ASM"
+%include "LEX.ASM"
+%include "UPPER.ASM"
+%include "KEYWORDS.INC"
+LOADEND:
 
 ; The tail: the statements and functions
 ; few programs use, and the maths module
@@ -491,6 +524,7 @@ BAZCOM:   DB    0,"BAZ     COM"
 TAILBASE:
 %include "BZMISC.ASM"
 %include "BZFN.ASM"
+%include "BZCALL.ASM"
 MFBASE:
 %include "BAZMF.INC"
 PROGBASE:
