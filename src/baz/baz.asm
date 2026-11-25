@@ -493,6 +493,7 @@ EOFF:     DB    0
 DECBUF:   DS    6
 PROG:     DW    0
 TAILUSED: DB    0
+FIRSTD:   DW    $FFFF
 LDFREE:   DB    0
 NNAMES:   DB    0
 TROFF:    DB    0

@@ -38,54 +38,87 @@ KTBIT:
   ret
 
 
-; Note the tail needed for keyword A:
-; SQR, LOG, EXP, COS, SIN, TAN and ATN,
-; BAh to C1h but for RND, or one listed
-; in TAILTOK. Only F changes.
+; Keep the first DATA line's place, as
+; its offset from TAILBASE, where the
+; tokens load: PEND is its header. So
+; READ need not look for it from the
+; first line. Only F changes.
+
+TKDFIRST:
+  push hl
+  push de
+  push af
+  ld hl,(FIRSTD)
+  inc hl         ; FFFFh: none yet?
+  ld a,h
+  or l
+  jr nz,TKDFDONE
+  ld hl,(PEND)   ; this line
+  ld de,TAILBASE
+  or a           ; clear borrow
+  sbc hl,de      ; its offset
+  ld (FIRSTD),hl
+
+TKDFDONE:
+  pop af
+  pop de         ; the writer
+  pop hl
+  ret
+
+; Note the tail needed for keyword A,
+; by its bit in TAILBM, one for each
+; token from 80h. Only F changes.
 
 TKMATH:
   push hl
+  push de
   push bc
   cp $CC         ; ELSE ends CALL's
   call z,TKNOCALL
   cp $D8         ; CALL
   call z,TKISCALL
-  ld hl,TAILTOK
-  ld b,TAILTKN   ; the list's tokens
-
-TKMLOOP:
-  cp (hl)        ; this one?
-  jr z,TKMUSE
-  inc hl
-  djnz TKMLOOP
-  cp $BA         ; below SQR?
+  ld c,a         ; the token
+  sub $80        ; from 80h?
   jr c,TKMDONE
-  cp $C2         ; above ATN?
-  jr nc,TKMDONE
-  cp $BB         ; RND is its own
+  ld b,a
+  rrca           ; over eight
+  rrca
+  rrca
+  and 15         ; its byte
+  ld e,a
+  ld d,0
+  ld hl,TAILBM
+  add hl,de      ; HL = the byte
+  ld a,b
+  and 7          ; its bit
+  ld e,a
+  push hl
+  ld hl,KTMASK
+  add hl,de      ; the bit's mask
+  ld a,(hl)
+  pop hl
+  and (hl)       ; set?
   jr z,TKMDONE
-
-TKMUSE:
-  push af        ; the token kept
   ld a,1         ; the tail needed
   ld (TAILUSED),a
-  pop af         ; the token again
 
 TKMDONE:
-  pop bc         ; theirs back
+  ld a,c         ; the token again
+  pop bc
+  pop de
   pop hl
   ret
 
-; The tail's other keywords: PEEK, POKE,
-; OUT, WAIT, INP, FRE, POS, ERR, ERL,
-; RESUME, DEF, FN, SWAP, HEX$, VARPTR,
-; CALL and REG.
+; The tail's keywords, a bit each from
+; 80h: PEEK, POKE, OUT, WAIT, INP, FRE,
+; POS, ERR, ERL, RESUME, DEF, FN, SWAP,
+; HEX$, VARPTR, CALL and REG, and SQR,
+; LOG, EXP, COS, SIN, TAN and ATN.
 
-TAILTOK:  DB    $C2,$97,$CF,$92,$CE
-          DB    $B8,$B9,$D3,$D4,$D5
-          DB    $96,$A5,$DF,222,$DB
-          DB    $D8,$D9
-TAILTKN   EQU   $-TAILTOK
+TAILBM:   DB    $00,$00,$C4,$00
+          DB    $20,$00,$00,$F7
+          DB    $07,$C0,$38,$CB
+          DB    $00,$00,$00,$00
 
 ; DEFINT, DEFSNG and DEFSTR, at HL after
 ; DEF, with letters and ranges such as

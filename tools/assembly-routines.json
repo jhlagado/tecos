@@ -842,7 +842,8 @@
     "TKNOCALL",
     "TKCOLON",
     "TKCNAME",
-    "TKREG"
+    "TKREG",
+    "TKDFIRST"
   ],
   "src/baz/bzmisc.asm": [
     "PRPEEK",

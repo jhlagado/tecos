@@ -43,7 +43,7 @@ BZNUM     EQU   $0C
 
 ; Set up the tables: 256 bytes of stack
 ; under the ceiling while loading, the
-; 384-byte read window and its end byte
+; 768-byte read window and its end byte
 ; below it, then the names, four bytes
 ; each, growing down as they are added.
 ; The tokens must stay below the names.
@@ -66,13 +66,13 @@ BZTCLR:
   ld hl,(6)      ; the ceiling
   dec h          ; the load's stack
   ld l,0         ; down to a page
-  ld de,385      ; the window and end
+  ld de,769      ; the window and end
   or a           ; clear borrow
   sbc hl,de
   ld (WIN),hl
   ld (NAMEBASE),hl
   ld (MEMTOP),hl
-  ld de,384      ; the window's size
+  ld de,768      ; the window's size
   add hl,de
   ld (WLIM),hl   ; its end
   xor a          ; no names yet
@@ -574,6 +574,7 @@ TKREM:
 ; end. READ takes the items apart.
 
 TKDATA:
+  call TKDFIRST  ; the first DATA?
   ld (de),a      ; the DATA token
   inc de
   ld a,BZDATA

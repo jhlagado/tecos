@@ -35,7 +35,18 @@ XREST:
 ; first line. Main registers change.
 
 DTRESET:
-  ld hl,(PROG)
+  ld hl,(FIRSTD)
+  ld de,(PROG)   ; the first DATA's
+  inc hl         ; offset, FFFFh if
+  ld a,h
+  or l           ; there is none
+  ex de,hl       ; HL = the first line
+  jr z,DTRSALL
+  ex de,hl
+  dec hl
+  add hl,de      ; its line
+
+DTRSALL:
   ld (DTNEXTL),hl
   ld hl,DTZERO   ; that line next
   ld (DTSCAN),hl
