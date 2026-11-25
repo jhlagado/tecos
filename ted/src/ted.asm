@@ -4,6 +4,8 @@
 ; the start-up overlay, before
 ; startplc.asm's end of the overlay.
 
+PAGED     EQU   0
+
 %INCLUDE "abi.inc"
 %INCLUDE "memory.asm"
 %INCLUDE "prologue.asm"

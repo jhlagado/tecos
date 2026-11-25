@@ -177,6 +177,44 @@ NAVNEXLI:
 ; EditorNavigationNextLineScan
 
 NAVNEXL1:
+%IF PAGED
+
+; TEDP searches each span for the LF
+; with CPIR, where TED reads byte by
+; byte. BC survives, as in TED.
+
+  push bc
+  call NAVNEXL3
+  pop bc
+  ret
+
+NAVNEXL3:
+  push hl
+  call DOCREASP
+  pop de
+  ex de,hl
+  ret c          ; EOF: HL there, carry.
+  push hl
+  push bc
+  ex de,hl
+  ld a,10
+  cpir
+  pop hl         ; The span's count.
+  jr z,NAVNEXL2
+  pop de
+  add hl,de      ; Past the whole span.
+  jr NAVNEXL3
+
+; Found: HL after the LF.
+
+NAVNEXL2:
+  or a
+  sbc hl,bc      ; Bytes taken.
+  pop de
+  add hl,de
+  or a
+  ret
+%ELSE
 
   push hl
   call BUFBYTAT
@@ -187,6 +225,7 @@ NAVNEXL1:
   jr nz,NAVNEXL1
   or a
   ret
+%ENDIF
 
 ; Return the visual column
 ; in A:HL (24 bits).

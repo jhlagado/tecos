@@ -115,6 +115,10 @@ SAVINSTE:
 ; EditorSaveSuccess
 
 SAVSUC:
+%IF PAGED
+  call PDREBAS   ; The saved file is
+                 ; now the document.
+%ENDIF
   call SAVROLDO
   ld hl,FLAGS
   ld a,(hl)

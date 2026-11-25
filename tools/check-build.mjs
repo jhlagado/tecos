@@ -6,7 +6,7 @@
 // CODLIM, and THOR.PRJ's room after the start-up overlay by the text, STPLIM
 // <= TEXTBASE.
 //
-//   node tools/check-build.mjs [TAS|TED] [--record]
+//   node tools/check-build.mjs [TAS|TED|TEDP] [--record]
 
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -40,11 +40,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const path = resolve(ROOT, "build.json");
   const build = JSON.parse(readFileSync(path, "utf8"));
-  const name = process.argv.includes("TED") ? "TED" : "TAS";
+  const name = process.argv.includes("TEDP") ? "TEDP" : process.argv.includes("TED") ? "TED" : "TAS";
   const row = (build.artifacts[`${name}.COM`] ??= { built: `tools/build-${name.toLowerCase()}.sh`, bytes: 0, sha256: "" });
   const files = [`build/${name.toLowerCase()}/${name}.COM`, `dist/${name}.COM`].map((n) => [n, readFileSync(resolve(ROOT, n))]);
   // A partition past its limits is never recorded.
-  const broken = name === "TED" ? limits(readFileSync(resolve(ROOT, "build/ted/ted.sym"), "latin1")) : [];
+  const broken = name.startsWith("TED") ? limits(readFileSync(resolve(ROOT, `build/${name.toLowerCase()}/${name.toLowerCase()}.sym`), "latin1")) : [];
   for (const f of broken) console.error(f);
   if (broken.length) process.exit(1);
   if (process.argv.includes("--record")) {

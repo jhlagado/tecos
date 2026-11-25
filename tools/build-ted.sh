@@ -1,17 +1,20 @@
 #!/bin/sh
 # Build the local, self-contained TED source using committed TAS. Upstream Edit
 # is provenance, never reset, cleaned or overlaid by this build. Fresh source
-# stages are retained.
+# stages are retained. --paged builds TEDP, the paged TED, from tedp.asm.
 set -e
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 RECORD=
+NAME=TED
 for a in "$@"; do
   case "$a" in
     --record) RECORD=--record ;;
-    *) echo "usage: tools/build-ted.sh [--record]" >&2; exit 64 ;;
+    --paged) NAME=TEDP ;;
+    *) echo "usage: tools/build-ted.sh [--paged] [--record]" >&2; exit 64 ;;
   esac
 done
+LOWER=$(echo "$NAME" | tr A-Z a-z)
 # Current compact checker; its source/control qualification is still pending.
 # A failed static check is not bypassed by the retained legacy tabbed checker.
 node tools/fmtcheck.mjs tools/fmtdata/ted.dat
@@ -20,9 +23,9 @@ STAGE=$(mktemp -d "$ROOT/build/ted-src.XXXXXX")
 cp ted/src/*.asm ted/src/*.inc "$STAGE/"
 # Override only the private stage, never local or upstream ABI source.
 if [ -n "${TECOS_ABI:-}" ]; then cp "$TECOS_ABI" "$STAGE/abi.inc"; fi
-mkdir -p build/ted
-node tools/tas.mjs "$STAGE" ted.asm TED.COM --to build/ted
-node tools/dbg-sym.mjs build/ted/TED.TBG build/ted/ted.sym
-cp build/ted/TED.COM dist/TED.COM
-node tools/check-build.mjs TED $RECORD
-echo "TED source stage retained: $STAGE"
+mkdir -p "build/$LOWER"
+node tools/tas.mjs "$STAGE" "$LOWER.asm" "$NAME.COM" --to "build/$LOWER"
+node tools/dbg-sym.mjs "build/$LOWER/$NAME.TBG" "build/$LOWER/$LOWER.sym"
+cp "build/$LOWER/$NAME.COM" "dist/$NAME.COM"
+node tools/check-build.mjs "$NAME" $RECORD
+echo "$NAME source stage retained: $STAGE"
