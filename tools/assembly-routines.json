@@ -833,7 +833,11 @@
   ],
   "src/baz/bzktab.asm": [
     "KTBIT",
-    "TKMATH"
+    "TKMATH",
+    "TKDEFTY",
+    "TDSPACE",
+    "TDLETTER",
+    "CVBAD"
   ],
   "src/baz/bzmisc.asm": [
     "PRPEEK",

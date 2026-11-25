@@ -265,9 +265,9 @@ BLNEND:
 BLFIRST:
   pop hl         ; the body
   push hl
+  ld (LASTNO),de
   call BLBODY    ; any text after?
   jp z,CVBAD     ; none: SYNTAX
-  ld (LASTNO),de
   call LRESERVE  ; HL = the line's end
   ld bc,(MEMTOP)
   or a           ; clear borrow
@@ -400,6 +400,9 @@ TKALPHA:
   jp z,TKREM
   cp $A5         ; FN
   jp z,TKFN
+  cp $96         ; DEF: DEFINT and
+  call z,TKDEFTY
+  jp z,TKLOOP
   call TKMATH    ; the maths needed?
   ld (de),a      ; the keyword
   inc de
@@ -1189,17 +1192,11 @@ NOMEM:
   ld de,MSGMEM
   jp FAIL        ; print and end
 
-CVBAD:
-  ld de,MSGSYN
-  jp FAIL        ; print and end
-
 MSGNUM:   DB    "Line number expected"
           DB    13,10,"$"
 MSGORD:   DB    "Line numbers must"
           DB    " ascend",13,10,"$"
 MSGMEM:   DB    "Out of memory"
-          DB    13,10,"$"
-MSGSYN:   DB    "Syntax error"
           DB    13,10,"$"
 DEFTAB:   DS    26
 LASTNO:   DW    0

@@ -81,5 +81,183 @@ TAILTOK:  DB    $C2,$97,$CF,$92,$CE
           DB    $96,$A5,$DF
 TAILTKN   EQU   $-TAILTOK
 
+; DEFINT, DEFSNG and DEFSTR, at HL after
+; DEF, with letters and ranges such as
+; A-C: as BAZA has them, later names
+; take the kind given their first
+; letter, and nothing is kept. Return Z
+; with HL at the statement's end, or NZ
+; with HL and A kept for any other DEF.
+; A bad letter or range is SYNTAX. BC
+; changes.
+
+TKDEFTY:
+  push hl        ; at the type
+  push de        ; the writer
+  call TDSPACE   ; spaces go
+  push hl        ; before the type
+  call KWORD     ; INT?
+  pop bc         ; BC = there
+  jr c,TDNOINT   ; no keyword
+  cp $B5         ; INT?
+  jr nz,TDNOINT
+  ld c,1         ; an integer
+  jr TDLIST
+
+TDNOINT:
+  ld h,b         ; back to the type
+  ld l,c
+  ld a,(hl)      ; its first letter
+  or 32          ; folded
+  cp 's'         ; SNG or STR?
+  jr nz,TDOTHER
+  inc hl
+  ld a,(hl)      ; its second
+  or 32
+  ld c,0         ; SNG: f32
+  cp 'n'
+  jr z,TDS2
+  ld c,2         ; STR: a string
+  cp 't'
+  jr nz,TDOTHER
+
+TDS2:
+  inc hl
+  ld a,(hl)      ; its third
+  or 32
+  cp 'g'         ; SNG's G
+  jr z,TDS3
+  cp 'r'         ; STR's R
+  jr nz,TDOTHER
+
+TDS3:
+  inc hl         ; past the type
+
+; Each letter or range: DEFTAB's entry
+; for each letter is the kind C.
+
+TDLIST:
+  call TDSPACE
+  call TDLETTER  ; B = the first
+  jp c,CVBAD     ; none: SYNTAX
+  ld e,b         ; and the last
+  call TDSPACE
+  ld a,(hl)      ; what follows
+  cp '-'         ; a range?
+  jr nz,TDSET
+  inc hl         ; past the -
+  call TDSPACE
+  push bc
+  call TDLETTER  ; B = its last
+  ld a,b
+  pop bc
+  jp c,CVBAD     ; none: SYNTAX
+  ld e,a         ; E = the last
+  cp b           ; not below the first?
+  jp c,CVBAD     ; SYNTAX
+
+TDSET:
+  push hl        ; the source
+  ld a,b
+  sub 'A'        ; its letter
+  ld l,a
+  ld h,0
+  push de        ; the writer
+  ld de,DEFTAB
+  add hl,de      ; the first's entry
+  pop de
+
+TDSLOOP:
+  ld (hl),c      ; its kind
+  inc hl         ; the next entry
+  ld a,b
+  inc b          ; the next letter
+  cp e           ; the last done?
+  jr nz,TDSLOOP
+  pop hl         ; the source
+  call TDSPACE
+  ld a,(hl)      ; what follows
+  cp ','         ; another?
+  jr nz,TDEND
+  inc hl         ; past the comma
+  jr TDLIST
+
+; Only the statement's end may follow.
+
+TDEND:
+  cp ':'         ; the statement's end?
+  jr z,TDDONE
+  cp 32          ; a control: the end
+  jp nc,CVBAD
+
+TDDONE:
+  pop de         ; the writer
+  pop bc         ; drop the start
+  xor a          ; Z: done
+  ret
+
+TDOTHER:
+  pop de         ; the writer
+  pop hl         ; at the type again
+  ld a,$96       ; DEF
+  or a           ; NZ
+  ret
+
+; Skip spaces and tabs at HL. Only AF
+; and HL change.
+
+TDSPACE:
+  ld a,(hl)      ; the byte
+  cp 32          ; a space?
+  jr z,TDSPC
+  cp 9           ; or a tab
+  ret nz
+
+TDSPC:
+  inc hl         ; past it
+  jr TDSPACE
+
+; The letter at HL, folded, into B, with
+; HL past it and carry clear, or carry
+; set when there is none.
+
+TDLETTER:
+  ld a,(hl)      ; the byte
+  and $DF        ; folded to upper
+  cp 'A'         ; below A?
+  ret c          ; not a letter
+  cp 'Z'+1       ; past Z?
+  ccf            ; carry: not one
+  ret c
+  ld b,a         ; the letter
+  inc hl         ; past it
+  ret
+
+; A syntax error found while loading,
+; in the line being read: its message
+; as BAZA and the runtime give it,
+; ?SYNTAX ERROR IN and the line number.
+; Never returns.
+
+CVBAD:
+  ld hl,MSGSYB   ; the message's text
+  ld de,MSGSYN
+  ld bc,MSGSYBN
+  ldir
+  ld hl,(LASTNO)
+  call WDEC      ; its digits
+  ex de,hl
+  ld (hl),13     ; CR LF and $
+  inc hl         ; then LF
+  ld (hl),10
+  inc hl         ; then the end
+  ld (hl),'$'
+  ld de,MSGSYN   ; the message
+  jp FAIL        ; print and end
+
+MSGSYB:   DB    "?SYNTAX ERROR IN "
+MSGSYBN   EQU   $-MSGSYB
+MSGSYN:   DS    26
+
 KTMASK:   DB    1,2,4,8,16,32,64,128
 KTAB      EQU   VSTK
