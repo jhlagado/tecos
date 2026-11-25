@@ -131,7 +131,7 @@
       "path": "src/clsave.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "8fb4291983b5810478dc0ad2ae8eeeb3300eca406d72acf903c0a8742daca6ef"
+      "sha256": "7df355609ccd97dae3217de5827cad0632655f2ed020bde3d24f92fcc6d52562"
     },
     {
       "path": "src/clprobe.asm",
@@ -149,7 +149,7 @@
       "path": "src/clbridge.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "15a12bc84f92415bc7b11b4364a89972bd9e4b82a1f138394aabb63ba3b0d585"
+      "sha256": "34565fcfcc9b00e96265adfca44cc20f135a977ba12494a3201f851cfb3b5a76"
     }
   ],
   "protectedRows": [
@@ -1820,104 +1820,6 @@
       "reason": "New-file ordinary-text export reference layout"
     },
     {
-      "path": "src/clsave.asm",
-      "line": 608,
-      "text": "CLERR:    DB    0",
-      "sha256": "b461784e06003a05a9f7002c02069b3171744167675ceb5679c5bc9dcf7ba085",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 609,
-      "text": "CLSTATE:  DB    0",
-      "sha256": "956b39172b29f7cbf360cdc34b5c3164b2873f938f0a489901cd3989641e7590",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 610,
-      "text": "CLRRES:   DB    0",
-      "sha256": "a7faa65ee081eb3ffd01a360d0ab8e580af8345626509d04615ce41a7fda732e",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 611,
-      "text": "CLNAME:   DB    1,\"SOURCE  \"",
-      "sha256": "18d1c88ed86d0412b66a10ce495f602d8cb2a43dc1dd15ec2826da0a4c7df1cc",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 612,
-      "text": "CLTYPES:  DB    \"TXTBAK$$$$SV\"",
-      "sha256": "7a69fb38aef1c713327e33e086fe4ef17421922bf2718e91a2809393363a5cae",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 613,
-      "text": "CLMAGIC:  DB    \"CLS1\"",
-      "sha256": "f93b751b6002dedbee9fa02da5b0a3b7963b08058d25bc4a5d09c2ad08ee5ef2",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 614,
-      "text": "CLCRC:    DS    4",
-      "sha256": "fbcf18e08c6bdece1433aaa4b677561b6ab2e9b52af98a03d7d634be76999a17",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 615,
-      "text": "CLWCRC:   DS    4",
-      "sha256": "1602a18eed01a12312ce4c45f64ce9ae2593942db7cc289c652680746bc10ed8",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 616,
-      "text": "CLRECS:   DS    4",
-      "sha256": "ec4a4f2a50cc46f98d3389bef778d132aefef632b94c38cb606ca5728ef4aba0",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 617,
-      "text": "CLTEMP:   DS    4",
-      "sha256": "ae39f6c9cc5e76b2af1ba1ee089d9fb23d9549e2005d17d0e7662f560b142953",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 618,
-      "text": "CLID:     DS    12",
-      "sha256": "fd85beacc3ea1cf4d52a420b395eb223f631ba860db10ff2e51ee94f3e6a07a3",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 619,
-      "text": "CLIDSV:   DS    12",
-      "sha256": "466d45e61e3c38ccf357f695070e29f4e2cddb4a20a0060017cd3485a583b934",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 620,
-      "text": "CLFCB:    DS    36",
-      "sha256": "a4bdd550a05c93a47f563ddcdd8d75fc4aa2c3e575e7ed049a8d2e8f5611e817",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
-      "path": "src/clsave.asm",
-      "line": 621,
-      "text": "CLMREC:   DS    128",
-      "sha256": "22009d560595c39ebdd01f192187521069964fbc69003ee152fd5537f598e5c6",
-      "reason": "Localized-index candidate data/layout"
-    },
-    {
       "path": "src/clprobe.asm",
       "line": 13,
       "text": "  DS (STACK-512-$)>>15",
@@ -1957,6 +1859,118 @@
       "line": 220,
       "text": "CLPOS:    DS    4",
       "sha256": "15b04e322d6ba6ab9ff2f39c3e2ca676aa4be8a5979175b62be8e1203808020f",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 621,
+      "text": "CLERR:    DB    0",
+      "sha256": "b461784e06003a05a9f7002c02069b3171744167675ceb5679c5bc9dcf7ba085",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 622,
+      "text": "CLSTATE:  DB    0",
+      "sha256": "956b39172b29f7cbf360cdc34b5c3164b2873f938f0a489901cd3989641e7590",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 623,
+      "text": "CLRRES:   DB    0",
+      "sha256": "a7faa65ee081eb3ffd01a360d0ab8e580af8345626509d04615ce41a7fda732e",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 624,
+      "text": "CLNAME:   DB    1,\"SOURCE  \"",
+      "sha256": "18d1c88ed86d0412b66a10ce495f602d8cb2a43dc1dd15ec2826da0a4c7df1cc",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 625,
+      "text": "CLTYPES:  DB    \"TXTBAK$$$$SV\"",
+      "sha256": "7a69fb38aef1c713327e33e086fe4ef17421922bf2718e91a2809393363a5cae",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 626,
+      "text": "CLMAGIC:  DB    \"CLS1\"",
+      "sha256": "f93b751b6002dedbee9fa02da5b0a3b7963b08058d25bc4a5d09c2ad08ee5ef2",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 627,
+      "text": "CLCRC:    DS    4",
+      "sha256": "fbcf18e08c6bdece1433aaa4b677561b6ab2e9b52af98a03d7d634be76999a17",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 628,
+      "text": "CLWCRC:   DS    4",
+      "sha256": "1602a18eed01a12312ce4c45f64ce9ae2593942db7cc289c652680746bc10ed8",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 629,
+      "text": "CLRECS:   DS    4",
+      "sha256": "ec4a4f2a50cc46f98d3389bef778d132aefef632b94c38cb606ca5728ef4aba0",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 630,
+      "text": "CLTEMP:   DS    4",
+      "sha256": "ae39f6c9cc5e76b2af1ba1ee089d9fb23d9549e2005d17d0e7662f560b142953",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 631,
+      "text": "CLID:     DS    12",
+      "sha256": "fd85beacc3ea1cf4d52a420b395eb223f631ba860db10ff2e51ee94f3e6a07a3",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 632,
+      "text": "CLIDOK:   DB    0",
+      "sha256": "347c7e4766df8a7548974e8afb49b1cca77095fc7a094d44c39a9008812b9ff9",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 633,
+      "text": "CLIDF:    DB    0",
+      "sha256": "1bab07254fda35e5e70b4cf3c1afe768214e1ecbd0dc11b457ed7648417c2ca8",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 634,
+      "text": "CLIDSV:   DS    12",
+      "sha256": "466d45e61e3c38ccf357f695070e29f4e2cddb4a20a0060017cd3485a583b934",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 635,
+      "text": "CLFCB:    DS    36",
+      "sha256": "a4bdd550a05c93a47f563ddcdd8d75fc4aa2c3e575e7ed049a8d2e8f5611e817",
+      "reason": "Localized-index candidate data/layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 636,
+      "text": "CLMREC:   DS    128",
+      "sha256": "22009d560595c39ebdd01f192187521069964fbc69003ee152fd5537f598e5c6",
       "reason": "Localized-index candidate data/layout"
     },
     {
@@ -2003,119 +2017,119 @@
     },
     {
       "path": "src/clbridge.asm",
-      "line": 95,
+      "line": 136,
       "text": "PGHOOK:   DW    0",
       "sha256": "9626033593245f712e20e479d3133aa9a7769377ddb4244be87622adec4f7b98",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 96,
+      "line": 137,
       "text": "DEST:     DW    VTBUF",
       "sha256": "de64e8a4fff5f023b4078c429a0471a4d8c06a304993e7d7b254257acf1b0ddf",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 97,
+      "line": 138,
       "text": "VOREC:    DS    4",
       "sha256": "370db29743a8648c35ba553f3e7058b8a3f78424b69ca02b00161da447905e03",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 98,
+      "line": 139,
       "text": "VOARM:    DB    0",
       "sha256": "92549c7b79e07e3d16d06578c5d004550872bc4e2216b1cc8dcdb87339b9d852",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 141,
+      "line": 182,
       "text": "VFMODE:   DB    0",
       "sha256": "08ced99d1e921fd525740b909bdc1778058c2ed4674144923e61f4eea448a862",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 142,
+      "line": 183,
       "text": "VFCAP:    DB    0",
       "sha256": "87aa56b26386bd409da9e78774271841b9eae5354c80ca3612c809346b8697b2",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 143,
+      "line": 184,
       "text": "VFARM:    DB    0",
       "sha256": "4ccc45f798dd9c2c3a77339cf7d64ce4716b8125900270a067f5a94fb9622e3d",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 144,
+      "line": 185,
       "text": "VFUSED:   DB    0",
       "sha256": "5e8abdfefd6eec28901d4675f1d9d979e4f3a1e5750f847b95cc5732ff89021b",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 149,
+      "line": 190,
       "text": "READBUF   EQU   $4B00",
       "sha256": "6fd7e3b32758862f78a29d90df5dd47de582368a1edb974832397391d43cdc5e",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 225,
+      "line": 266,
       "text": "EDERR:    DB    0",
       "sha256": "6776010b9a9420a5e1b370e3453f50bf1a0849700bcd8f03ab8ae201cd552413",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 226,
+      "line": 267,
       "text": "EDDIRTY:  DB    1",
       "sha256": "ec3b471328f46a5e4e8ced099e3228e0b002e7672c67f336d0707ae7698762ce",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 227,
+      "line": 268,
       "text": "READLEN:  DW    128",
       "sha256": "8be2e80d480850f1fa4ad99e3335c28c8cb1ed4fd077bef969185185540d84d7",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 228,
+      "line": 269,
       "text": "RCOUNT:   DW    0",
       "sha256": "f05090b8bb7164c6330e4ab2a63025150c89856e9a16b9d9b60c87bd2b94a3b1",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 229,
+      "line": 270,
       "text": "VJRLEFT:  DW    0",
       "sha256": "f09df14818db63491bd32ba0948b847b97d23afb2521f639901c2add1c0b0bfb",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 230,
+      "line": 271,
       "text": "VJROUT:   DW    0",
       "sha256": "bd1a189d2aea5a2bc5e5938f589f63c2cfa90e773dee9a2f97605016ae80e9b0",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 231,
+      "line": 272,
       "text": "VJRP:     DS    4",
       "sha256": "8bb43d22864a75f69dbb5c25a1db48af95146f6d6761f0edcbd70341a9d5ad4e",
       "reason": "Localized-index candidate data/layout"
     },
     {
       "path": "src/clbridge.asm",
-      "line": 232,
+      "line": 273,
       "text": "VJRADD:   DS    4",
       "sha256": "8988ecd17a5ad835aac51de572b2c85494ee9649cc0646ac68a9116c80119cdb",
       "reason": "Localized-index candidate data/layout"

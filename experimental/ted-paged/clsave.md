@@ -108,16 +108,18 @@ other difference fails the test.
 
 Three Saves in a row, each followed by a reopen, read the whole document
 back through the engine, and each Save keeps the one before as `NAME.BAK`.
-A reopen of 30 KiB takes 6.2 s, including one full read of the new file
-for its identity. Dropping the backup and the journals took the image
+A reopen of 30 KiB takes 0.58 s and reads none of the new file. The Save
+reads `NAME.$$$` back through the engine's own identity reader, so what it
+checks is the identity `NAME.TXT` has once the names move. When that Save
+completed, the reopen's `VOOPEN` takes that identity, once, for the same
+drive and name, in place of a full read; otherwise it reads the source as
+before. The test counts the reopen's reads of the source and requires none. Dropping the backup and the journals took the image
 from 31,957 to 25,920 bytes.
 
 ## Not yet
 
 - A Save of 30 KiB is about 2 s slower than with the backup layer, which
   cached one source record; not yet looked into.
-- The identity the Save just read back is not yet reused by the reopen,
-  which reads the source again.
 - The marker and the files are on the source's drive; the name is the
   fixture's `SOURCE`.
 

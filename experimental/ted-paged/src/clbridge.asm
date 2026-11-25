@@ -28,7 +28,7 @@ VOOPEN:
   cp 2
   jp nc,VRANGE
   ld (VFCAP),a
-  call IDCAP
+  call CLIDCAP
   ld a,(IDERR)
   or a
   jp nz,VOERROR
@@ -45,6 +45,47 @@ VOOPEN:
   ret
 
 VOCHK:
+  ret
+
+; IDCAP, unless a Save just read this
+; source back: its identity stands in
+; for the full read, once.
+
+CLIDCAP:
+  ld a,(CLIDOK)
+  or a
+  jp z,IDCAP
+  xor a
+  ld (CLIDOK),a
+  ld hl,CLNAME
+  ld de,IDDRIVE
+  ld b,9
+  call IDCMP
+  jp nz,IDCAP
+  ld hl,CLTYPES
+  ld de,IDNAME+8
+  ld b,3
+  call IDCMP
+  jp nz,IDCAP
+  xor a
+  ld (IDERR),a
+  ld a,(CLIDF)
+  ld (IDFOUND),a
+  ld e,$FF
+  ld c,32
+  call BDOS
+  ld (IDUSER),a
+  ld hl,CLID
+  ld de,IDDATA
+  ld bc,12
+  ldir
+  ld hl,IDDATA
+  ld de,IDBASE
+  ld bc,25
+  ldir
+  ld a,1
+  ld (IDREADY),a
+  ld (IDOK),a
   ret
 
 ; Source records come from the source.

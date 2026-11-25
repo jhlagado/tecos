@@ -21,6 +21,7 @@ CLSAVE:
   xor a
   ld (CLERR),a
   ld (CLSTATE),a
+  ld (CLIDOK),a
   call VAGUARD
   ld a,(VERR)
   or a
@@ -156,6 +157,8 @@ CLSAVE:
   ld de,CLID
   ld bc,12
   ldir
+  ld a,(IDFOUND)
+  ld (CLIDF),a
   ld a,2
   ld (CLSTATE),a
 
@@ -209,7 +212,17 @@ CLSAVE:
   jp nz,CLIO
   ld a,3
   ld (CLSTATE),a
-  jp CLRUN
+  call CLRUN
+
+; Only a Save that finished here leaves
+; NAME.TXT's identity for the reopen.
+
+  ld a,(CLSTATE)
+  cp 4
+  ret nz
+  ld a,1
+  ld (CLIDOK),a
+  ret
 
 ; Finishes a Save the marker names.
 ; Without a marker, a NAME.$$$ goes.
@@ -616,6 +629,8 @@ CLWCRC:   DS    4
 CLRECS:   DS    4
 CLTEMP:   DS    4
 CLID:     DS    12
+CLIDOK:   DB    0
+CLIDF:    DB    0
 CLIDSV:   DS    12
 CLFCB:    DS    36
 CLMREC:   DS    128

@@ -104,12 +104,13 @@ const DATA=(()=>{const names=new Set();for(const f of Object.keys(sources))for(c
  const at=[...new Set(Object.entries(s).filter(([n,a])=>!n.includes('.')&&a>=0x100&&a<0x8000).map(([,a])=>a))].sort((a,b)=>a-b);
  return [...names].filter(n=>s[n]!==undefined).map(n=>{const next=at.find(a=>a>s[n])??s[n]+1;return {name:n,at:s[n],size:Math.min(next-s[n],256)};});})();
 const snap=r=>Object.fromEntries(DATA.map(v=>[v.name,ram(r,v.at,v.size).toString('hex')]));
-// 7. Save, CLAGAIN, edit, Save, CLAGAIN: the engine reads the saved file, the
+// 7. Save, CLAGAIN, edit, Save, CLAGAIN: the reopen takes the identity the
+// Save read back, with no read of the source, the engine reads the saved file, the
 // second Save keeps the first as NAME.BAK, and each reopened document reads
 // back whole through the engine.
 const ram=(r,p,n)=>Buffer.from(Array.from({length:n},(_,i)=>r.m.read(p+i)));
 function full(r){r.call('VTDROP');assert.equal(r.call('VABEGIN').error,0);for(let at=0;at<r.expected.length;){put(r.m,s.VPOS,at);setword(r.m,s.VTREQ,128);assert.equal(r.call('VAREAD').error,0);const n=r.m.read(s.VTN);assert.ok(n>0);assert.deepEqual(ram(r,s.VTOUT,n),r.expected.subarray(at,at+n));at+=n;}assert.equal(r.call('VAEND').error,0);}
-function again(r,name){const q=r.call('CLAGAIN');assert.equal(q.error,0,JSON.stringify({q,verr:r.m.read(s.VERR)}));assert.equal(wide(r.m,s.VDOC),r.expected.length);full(r);rows.push({case:name,drive:DRIVES[r.drive],bytes:r.expected.length,...q});console.log(`${rows.length}: ${name} ${q.secondsAt4MHz.toFixed(2)} s`);}
+function again(r,name){const at=r.trace.length;const q=r.call('CLAGAIN');q.identityReads=r.trace.slice(at).filter(x=>x.fn===20&&x.de===s.IDFCB).length;assert.equal(q.identityReads,0,'the reopen reread the source');assert.equal(q.error,0,JSON.stringify({q,verr:r.m.read(s.VERR)}));assert.equal(wide(r.m,s.VDOC),r.expected.length);full(r);rows.push({case:name,drive:DRIVES[r.drive],bytes:r.expected.length,...q});console.log(`${rows.length}: ${name} ${q.secondsAt4MHz.toFixed(2)} s`);}
 for(const drive of [1]){
   const r=setup({size:30720,drive,bak:Buffer.from('previous backup\r\n\x1a')});edits(r);
   let q=save(r);assert.equal(q.error,0);complete(r.image,r);row('first of two Saves, 30 KiB',r,q);
@@ -134,7 +135,7 @@ for(const drive of [1]){
   // engine does next.
   const ALLOWED={
     'the cursor, kept by CLAGAIN':['VPOS'],
-    'the Save and the export: their own working values, written afresh by the next Save':['XSPOS','XPOS','CLCRC','CLWCRC','CLRECS','CLID','CLIDSV','CLMREC','CLPOS'],
+    'the Save and the export: their own working values, written afresh by the next Save':['XSPOS','XPOS','CLCRC','CLWCRC','CLRECS','CLID','CLIDF','CLIDSV','CLMREC','CLPOS'],
     'read accelerators, ignored while VFHAVE and VCHAVE are 0, which the close sets':['VFROOT','VFPOS','VFSPAN','VFDEL','VCFILE','VCTAG','VCCUR'],
     'the CRC cache: VQCAP is set from VQSIZE as a batch opens, and only VQCOUNT entries, 0 after the close, are read':['VQCAP','VQCRC'],
     'file control blocks whose drive and bytes 12 to 35 are cleared before each open':['VWFCB','VTFCA','VTFCB','IDFCB'],
