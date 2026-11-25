@@ -4,23 +4,23 @@
 ; Edit runtime sources, not these bytes.
 
 ; Console SHA256 (include file):
-; b1bfc34cff3e4b94a42218022925f687
-; cc9915824ae419f0d1112cb577784177
+; f70409831d37075a06d1034ad3a5f1cc
+; 66599ae969d70ccc743a59d7c8dce35f
 
 ; Transfer SHA256 (include file):
-; 01f9ef7e2078c45d42ea7b8f583fdd04
-; 0f9dcaf21dd1a0210dda99dc715b2b81
+; 9dd965e21c3f0915655cf00b3c38aabf
+; 1d5e9580c26a3efaa971356d04746abd
 
 ; Control SHA256 (include file):
-; 0c7ea366fec1598864a1d9c6c7edeb21
-; 3cedac27681003b8e3ac4836f2efe24b
+; af05f8a8b61edad98940135a73415baf
+; 925fc6338cfa6ce4beea9ec182a8eba1
 
 RT_FIX:
   DB $06,$04,$19,$14,$0A,$09,$08,$03
   DB $03,$0B,$08,$08,$07,$04,$09,$05
   DB $05,$09,$03,$03,$07,$0C,$1A,$17
   DB $0D,$09,$03,$07,$03,$03,$06,$06
-  DB $03,$03,$03,$08,$0C,$06,$39,$04
+  DB $03,$03,$03,$08,$08,$08,$3B,$04
   DB $06,$03,$09,$1B,$03,$03,$03,$03
   DB $00
 

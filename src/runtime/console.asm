@@ -317,13 +317,13 @@ APPJUMP:
   jp APPSTART    ; patched: the program
 
 ; END, or the end of the program: give
-; RST 1 to 5 back, then set the DMA
-; back to 0080h, give TEC-OS status 0
+; RST 1 to 5 back, then give TEC-OS
+; status 0, set the DMA back to 0080h
 ; and warm boot. Never returns.
 
 REXIT:
   call RSTSWAP   ; RST 1 to 5 back
-  ld hl,0        ; success
+  ld de,0        ; success
   jr EXCODE
 
 ; Refuse an image that fails START's
@@ -339,20 +339,21 @@ FAIL:
   call RSTSWAP   ; RST 1 to 5 back
 
 STFAIL:
-  ld hl,1        ; failure
+  ld de,1        ; failure
 
-; Set the DMA back, give TEC-OS status
-; HL and warm boot.
+; Give TEC-OS status DE, set the DMA
+; back and leave by BDOS 0. Warm boot
+; rebuilds page zero, so a program that
+; poked 0000h still gets back.
 
 EXCODE:
-  push hl        ; the status
+  ld c,108       ; set the return code
+  call BCALL
   ld de,$0080
   ld c,26        ; set the DMA address
   call BCALL
-  pop de         ; the status
-  ld c,108       ; set the return code
-  call BCALL
-  jp 0           ; warm boot
+  ld c,0         ; BDOS 0: warm boot
+  jp 5
 
 ; Call the BDOS with the function in C
 ; and its argument in DE. The main

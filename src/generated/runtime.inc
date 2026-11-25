@@ -6,12 +6,12 @@
 ; RTDATA is compiler-owned template data.
 
 ; Source SHA256:
-; e90ab68cd6dd75ad9ca85a68eddfdeaa
-; 08dc93b562c1b4d7c94faa3270eb9ab0
+; 26932f736241b2eac6de84d61fd3ef3c
+; e1042672ddf9118a87edc3146a7ba247
 
 ; Template SHA256:
-; 38ee566fce9c45b81ff7d2d20bc48bdc
-; 6c19d2f7bab8b6ffbd29b12654de5d98
+; 62a95160c33e053f250b24cbe9620f65
+; 427ed740a7af4571651c0165e574cfe4
 
 RT_APP EQU $2D5
 RT_PRINT EQU $13D
@@ -68,10 +68,10 @@ RTDATA:
   DB $02,$22,$C3,$02,$22,$C1,$02,$21
   DB $34,$12,$22,$D1,$02,$21,$4A,$5A
   DB $22,$D3,$02,$CD,$85,$02,$C3,$D5
-  DB $02,$CD,$85,$02,$21,$00,$00,$18
-  DB $06,$CD,$85,$02,$21,$01,$00,$E5
-  DB $11,$80,$00,$0E,$1A,$CD,$41,$02
-  DB $D1,$0E,$6C,$CD,$41,$02,$C3,$00
+  DB $02,$CD,$85,$02,$11,$00,$00,$18
+  DB $06,$CD,$85,$02,$11,$01,$00,$0E
+  DB $6C,$CD,$41,$02,$11,$80,$00,$0E
+  DB $1A,$CD,$41,$02,$0E,$00,$C3,$05
   DB $00,$DD,$E5,$FD,$E5,$08,$F5,$08
   DB $D9,$C5,$D5,$E5,$D9,$CD,$05,$00
   DB $D9,$E1,$D1,$C1,$D9,$08,$F1,$08
@@ -93,5 +93,5 @@ RTDATA:
   DB $00,$00,$00,$00,$00
 
 ; Payload SHA256:
-; 4d27e49ac703209b5ed87f0ea76f919e
-; c6689028754c273fcec5240652b9bc73
+; cda7e60e79207395a1088edac61fd6f7
+; 827eeacebee6c5cd462126423f972e8a

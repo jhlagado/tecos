@@ -24,9 +24,9 @@
     "src/runtime/mathfn.asm": "0f2872b1fa31402e624e4ad904d693e7932083711c3201880622aa5ad1864ed8",
     "src/runtime/mathfn2.asm": "5c2b0e2167b6767d1d031510c8fb5a41be7a6f20535d087f6d5b6581079724fb",
     "src/runtime/rnd.asm": "4532226312fc1b08d9893e431ee5e3e54f678c2ba2776e908f55e60acfda8c5d",
-    "src/generated/runtime.inc": "b1bfc34cff3e4b94a42218022925f687cc9915824ae419f0d1112cb577784177",
-    "src/generated/goto.inc": "01f9ef7e2078c45d42ea7b8f583fdd040f9dcaf21dd1a0210dda99dc715b2b81",
-    "src/generated/control.inc": "0c7ea366fec1598864a1d9c6c7edeb213cedac27681003b8e3ac4836f2efe24b",
+    "src/generated/runtime.inc": "f70409831d37075a06d1034ad3a5f1cc66599ae969d70ccc743a59d7c8dce35f",
+    "src/generated/goto.inc": "9dd965e21c3f0915655cf00b3c38aabf1d5e9580c26a3efaa971356d04746abd",
+    "src/generated/control.inc": "af05f8a8b61edad98940135a73415baf925fc6338cfa6ce4beea9ec182a8eba1",
     "test/arithmetic-binding.json": "7dfe12da8a940fe3670b5182257182fadd801c21a89442bbd12503b19c6f860d",
     "test/floor-binding.json": "806f7cf9173930a3003cb5b370ae54758cc6c0d77bde14d4337da9938ece5658",
     "test/numeric-binding.json": "adee1bea03154cc6611d9373316a66315165aaf9b529b65ca90f2ad9d8f8b59b"

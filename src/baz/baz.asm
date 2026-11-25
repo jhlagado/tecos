@@ -437,7 +437,8 @@ FAIL:
   call PRMSG     ; the message
   pop hl
   call TEDLOAD   ; and for TED
-  jp 0           ; warm boot
+  ld c,0         ; BDOS 0: warm boot,
+  jp 5           ; as the runtime does
 
 ; Print the $-ended message at DE. Main
 ; registers change.
