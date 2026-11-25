@@ -1,5 +1,7 @@
 // Build BAZ.COM, the interpreter, with native TAS under the TEC-OS
-// harness. Usage: build-baz.mjs TECOS_ROOT PACKET OUT.COM
+// harness. Usage: build-baz.mjs TECOS_ROOT PACKET OUT.COM [TAS.COM]
+// With TAS.COM, that assembler replaces the harness card's own, so
+// BAZ.COM can be built with the TAS the TEC-OS card carries.
 // The source is src/baz/baz.asm. Its includes come from src/baz,
 // then src, then src/generated for .INC files.
 import assert from 'node:assert/strict';
@@ -7,7 +9,7 @@ import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {createHarness,sha} from './tec-os-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 
-const [root,packet,out]=process.argv.slice(2);
+const [root,packet,out,tasPath]=process.argv.slice(2);
 assert.ok(out,'usage: build-baz.mjs TECOS_ROOT PACKET OUT.COM');
 const src=p=>new URL('../src/'+p,import.meta.url);
 const read=p=>readFileSync(src(p),'utf8');
@@ -28,8 +30,9 @@ gather(main);
 
 await checkAssemblyStyle(root);   // every owned source keeps the rules
 const h=await createHarness(root,packet);
-const a=h.assemble(main,'BAZ',includes),b=h.assemble(main,'BAZ',includes);
+const tas=tasPath?readFileSync(tasPath):undefined;
+const a=h.assemble(main,'BAZ',includes,{tas}),b=h.assemble(main,'BAZ',includes,{tas});
 assert.deepEqual(a.bytes,b.bytes,'a repeat build gives the same bytes');
 const bytes=Buffer.from(a.bytes);
 writeFileSync(out,bytes);
-console.log(JSON.stringify({file:out,bytes:bytes.length,sha256:sha(bytes)}));
+console.log(JSON.stringify({file:out,bytes:bytes.length,sha256:sha(bytes),...(tas?{tasSha256:sha(tas)}:{})}));

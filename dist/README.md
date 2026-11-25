@@ -9,7 +9,9 @@ host compiler produced any of them. They are development builds, not a
 release.
 
 `BAZ.COM` is the interpreter, built by `tools/build-baz.mjs` from
-`src/baz` with the same TAS. It runs a `.BAS` file straight from disk,
+`src/baz` with the TAS the TEC-OS card carries, TAS `fdd21f5`
+(`dist/TAS.COM`, SHA-256 `78541bbd…`), given as its fourth argument. The
+harness's own TAS gives the same bytes. It runs a `.BAS` file straight from disk,
 `BAZ NAME`, with the runtime library built in, so it needs no
 `BAZA.RTL`. It is a preview: `DEF FN`, `ON ERROR`, `GET`, `POKE`,
 `PEEK`, `TAB`, `SPC`, `CALL` and the other statements it does not yet
