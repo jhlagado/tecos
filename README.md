@@ -14,8 +14,8 @@ When a build fails and TED's session is present, TAS writes its diagnostic to
 `TED.ERR` as `NAME.EXT:line:col: text`, so that TED opens the source at the
 error.
 
-TAS moved here from [jhlagado/thorium](https://github.com/jhlagado/thorium),
-now TED's repository, with its history. TED, the editor, builds with a pinned
+TAS moved here from Thorium, now TED's repository,
+[jhlagado/ted](https://github.com/jhlagado/ted), with its history. TED, the editor, builds with a pinned
 `TAS.COM` from this repository; TEC-OS assembles its ROM with it and carries it
 on the card.
 
