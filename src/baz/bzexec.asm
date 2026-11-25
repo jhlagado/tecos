@@ -251,6 +251,10 @@ XPRINT:
   jr z,XPSEMI
   cp ','         ; the next zone
   jr z,XPCOMMA
+  cp $A3         ; TAB(
+  jr z,XPTAB
+  cp $A6         ; SPC(
+  jr z,XPTAB
   call EXPR      ; DE = its slot
   push hl
   call TOPTAG
@@ -326,6 +330,39 @@ XPSPACE:
   pop bc
   djnz XPSPACE   ; all of them
   jr XPAFTER     ; what follows
+
+; TAB(n) and SPC(n), n a checked byte,
+; as BAZA's code has them: TAB moves to
+; column n, printing nothing when PRINT
+; is there or past it, and SPC prints n
+; spaces. A semicolon is implied after
+; either.
+
+XPTAB:
+  push af        ; TAB or SPC
+  inc hl         ; past it
+  call EXPR      ; DE = n
+  call NUMTOP    ; a number
+  call CHKBYTE   ; 0 to 255
+  call CLOSE     ; its bracket
+  ld a,(de)
+  ld b,a         ; B = n
+  call DROPSLOT
+  pop af
+  cp $A6         ; SPC?
+  jr z,XPSPC
+  ld a,(RT_COL)  ; the column
+  sub b          ; at or past n?
+  jr nc,XPAFTER
+  neg            ; the spaces to n
+  ld b,a
+  jr XPSPACE
+
+XPSPC:
+  ld a,b
+  or a           ; no spaces?
+  jr z,XPAFTER
+  jr XPSPACE     ; B of them
 
 ; LET, or a name that starts a
 ; statement: the name, =, and an

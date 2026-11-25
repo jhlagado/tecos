@@ -1,8 +1,8 @@
-; BAZ, the interpreter (P7 BZ-38). It
+; BAZ, the interpreter. It
 ; loads a .BAS file into the program
 ; area as tokens, then runs it. Load
 ; speed comes first: records
-; are read straight into a 4 KB window,
+; are read straight into a 1 KB window,
 ; and each line is tokenized where it
 ; lies, in one pass, by BZTOKEN.
 

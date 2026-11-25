@@ -45,7 +45,7 @@ BZNUM     EQU   $0C
 ; 768 bytes of stack under the ceiling,
 ; the hash page of slot numbers, the
 ; four pages of KTAB, four bytes a name
-; for 255 names, then the 4 KB read
+; for 255 names, then the 1 KB read
 ; window and its end byte. The tokens
 ; must stay below the window. Main
 ; registers change.
@@ -78,12 +78,12 @@ BZTCLR:
   or a           ; clear borrow
   sbc hl,de
   ld (NAMEBASE),hl
-  ld de,4097     ; the window and end
+  ld de,1025     ; the window and end
   or a           ; clear borrow
   sbc hl,de
   ld (WIN),hl
   ld (MEMTOP),hl
-  ld de,4096     ; the window's size
+  ld de,1024     ; the window's size
   add hl,de
   ld (WLIM),hl   ; its end
   xor a          ; no names yet
