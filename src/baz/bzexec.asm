@@ -803,23 +803,34 @@ CTXINIT:
   ld hl,VSTK     ; no values
   ld (RT_CTX+8),hl
 
-; BAZ gives the frames 512 bytes, about
-; 73 FOR and GOSUB frames, where a
-; compiled program has 1,024: for the
-; time of CT_BOOT the strings' low end
-; is put where those 512 bytes end, so
-; the control module takes no more.
+; A compiled program gives the frames
+; 1,024 bytes, about 146 FOR and GOSUB
+; frames. BAZ gives that when 8 KB or
+; more are free above the cells, else
+; 512, about 73: for the time of CT_BOOT
+; the strings' low end is put where the
+; frames end, so the control module
+; takes no more.
 
-  ld de,(RT_CTX+12)
-  push de        ; the strings' top
-  ld hl,(VAREND)
-  ld bc,512      ; the frames' bytes
-  add hl,bc      ; where they end
-  ex de,hl       ; DE = there
+  ld hl,(RT_CTX+12)
+  push hl        ; the strings' top
+  ld de,(VAREND)
   or a           ; clear borrow
-  sbc hl,de      ; room above them?
+  sbc hl,de      ; the bytes free
+  jr c,CTXBOOT   ; none at all
+  ld bc,512      ; the frames' bytes
+  ld a,h         ; free over 256
+  cp 32          ; 8 KB or more?
+  jr c,CTXHALF   ; no: 512
+  ld b,4         ; yes: 1,024
+
+CTXHALF:
+  or a           ; clear borrow
+  sbc hl,bc      ; room for them?
   jr c,CTXBOOT   ; else all there is
-  ld (RT_CTX+12),de
+  ex de,hl       ; HL = the cells' end
+  add hl,bc      ; where frames end
+  ld (RT_CTX+12),hl
 
 CTXBOOT:
   call CT_BOOT   ; frames, and back
