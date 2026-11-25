@@ -16,7 +16,7 @@ Intel HEX; other types except `COM` and `SVC` make a flat image. A source of
 type `DBG`, or an output of type `DBG` or of a type
 starting with `$`, is refused with the usage line, since the debug file or a work
 file would take its place. The debug file goes on the source's drive under the source's name.
-Output and debug file are built under work names, `NAME.$$$` and `NAME.$$D`, and
+Output and debug file are built under work names, `NAME.$$O` and `NAME.$$D`, and
 renamed at the end. HEX conversion also uses `NAME.$$H`, after the complete
 image and its forward references have been settled. Apart from the known limits below, a failed build leaves
 earlier outputs in place and no work file, and ends with FF00h by BDOS function
@@ -30,7 +30,7 @@ Known limits, kept in release 1:
 
 - An output named `TED.ERR` is not kept by a failed build when `TED.SES`
   is present: the failure's record replaces it. Name outputs otherwise.
-- A work file left as `NAME.$$$`, `NAME.$$D` or `NAME.$$H` and marked read-only stops
+- A work file left as `NAME.$$O`, `NAME.$$D` or `NAME.$$H` and marked read-only stops
   the build at the BDOS's `File R/O` message; a key then warm boots to the
   CCP, not FF00h, and a `NAME.$$D` can be left behind. Remove the read-only
   mark or the files and build again.

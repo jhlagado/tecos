@@ -54,7 +54,7 @@
       "path": "tas/src/err.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "5fd58f163dd0ff25aef370493b494f6d76e7ed44004c698ccc8c33fd87c66f20"
+      "sha256": "cdbe484c1b25b661265ead3c9857d27e9ec1baee621b2ac0c1840c683c1eaf44"
     },
     {
       "path": "tas/src/expr.asm",
@@ -84,13 +84,13 @@
       "path": "tas/src/main.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "c05b86554c64317cf1aeb8435e03fb9fff8a6c325166bae7c12f3e01a319584f"
+      "sha256": "8be7f2b1d449efbf898a7363f4b6f5031e012408dc0c1c3bab7897650da50109"
     },
     {
       "path": "tas/src/msg.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "8ff06149a847344e81e3364b262435cf6bd3f06f123a4cb4800f83e38bb628eb"
+      "sha256": "a0eb42b0cc8b7d57956ed982a19df149fe28a25399cde16755949c6687ebfb4e"
     },
     {
       "path": "tas/src/operand.asm",
@@ -102,13 +102,13 @@
       "path": "tas/src/out.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "6e194c91eedcf454bb4cc1e942752bc78d727c9245f2fd4b7af7ea77a5c93396"
+      "sha256": "e9299138c54329cb8ce380b45df2d7d48dfac49544aeeca649d47c579e2ec2de"
     },
     {
       "path": "tas/src/src.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "b45488a38e1b60aa3f759d7f562b8c897528e0f07272c185a599d5a45dc16969"
+      "sha256": "c6c6568c2b9c3cdb266f587b9bee186b6b8ef088005efdccd61d27042c18d884"
     },
     {
       "path": "tas/src/stmt.asm",
@@ -3048,39 +3048,53 @@
       "reason": "Exact current unlabelled directive/data continuation bytes"
     },
     {
-      "path": "tas/src/out.asm",
-      "line": 216,
-      "text": "  DB \"$$$\"",
-      "sha256": "62af7db4c01fd8a47cbf5b72aa350336fe94457851cda543d1667551fe2af2a9",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "path": "tas/src/msg.asm",
+      "line": 170,
+      "text": "  DB \"source read faile\",'d'+$80",
+      "sha256": "785f2b5f5edd15d426387832c4e986a93e1c95554f00431434ab636f67301ce1",
+      "reason": "Exact new message 34 data row: source read failed, reviewed with the read-status change"
+    },
+    {
+      "path": "tas/src/msg.asm",
+      "line": 174,
+      "text": "  DB \"rename faile\",'d'+$80",
+      "sha256": "cc00e7d4c808081f05fcf96af8b16cb8e4157af93d3186f0a9a019e76ff4d233",
+      "reason": "Exact new message 35 data row: rename failed, reviewed with the rename status change"
     },
     {
       "path": "tas/src/out.asm",
-      "line": 221,
+      "line": 223,
+      "text": "  DB \"$$O\"",
+      "sha256": "ff83a8af0cfdb3f882b8f6627c2eff897067cafb996f5aa70d787f18f4fd5708",
+      "reason": "Exact changed work-file name row: NAME.$$O, reviewed with the rename status change"
+    },
+    {
+      "path": "tas/src/out.asm",
+      "line": 228,
       "text": "TXTOK:    ISTR  \" written\\r\\n\"",
       "sha256": "f7e480cd6eeb9c408f91cbe00a83ff7d06656b313dda038e23f08e59c8a79338",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the rename and read-status change; text unchanged."
     },
     {
       "path": "tas/src/out.asm",
-      "line": 382,
+      "line": 389,
       "text": "TXTSES:   DB    \"SES\"",
       "sha256": "4b68d301ecee6597924909a64efd8ce3ada0609cf9a6b16c52d4c757ead39bcd",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the rename and read-status change; text unchanged."
     },
     {
       "path": "tas/src/out.asm",
-      "line": 386,
+      "line": 393,
       "text": "TXTERR:   DB    \"ERR\"",
       "sha256": "2617582fb658cc8e4c6861df99d5e725234e63428d8738b690a321164bf102cb",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the rename and read-status change; text unchanged."
     },
     {
       "path": "tas/src/src.asm",
-      "line": 630,
+      "line": 633,
       "text": "SPINMARK: DB    124,47,45,92",
       "sha256": "c26db46369d297aed6d6fcd5b0578bc289d2d414ce8cdeb4d66c1de5fd1bfd10",
-      "reason": "Progress workspace/table declaration; reviewed with animation change"
+      "reason": "Progress workspace/table declaration; reviewed with animation change. Line moved by the rename and read-status change; text unchanged."
     },
     {
       "path": "tas/src/stmt.asm",
@@ -5681,10 +5695,10 @@
     },
     {
       "path": "tas/src/out.asm",
-      "line": 378,
+      "line": 385,
       "text": "TXTTED:   DB    0,\"TED     \"",
       "sha256": "e39083855009f17ccca1a264a6cce0bfac3f4fbeb83e59f2bae62eb06e57ac87",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "reason": "Exact current unlabelled directive/data continuation bytes. Line moved by the rename and read-status change; text unchanged."
     }
   ],
   "exceptions": [
