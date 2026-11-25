@@ -60,6 +60,9 @@ one match test per position, then the cursor's walk to the match; TEDP
 searches each span for line ends with `CPIR` where TED reads byte by byte.
 Save writes one card sector per 128-byte record, as TEC-OS writes today.
 
+Typing 600 bytes into one line of a 19 KB file takes TED 84.3 s and TEDP
+89.0 s: each key redraws the line, which grows as it is typed, in both.
+
 ## Tests
 
 TEDP passes TED's suites, `loados`, `saveos` and `langos`; loados' file
