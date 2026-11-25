@@ -8,11 +8,19 @@ TEC-OS. `BAZA.RTL` must be on the current drive or on the drive
 host compiler produced any of them. They are development builds, not a
 release.
 
+`BAZ.COM` is the interpreter, built by `tools/build-baz.mjs` from
+`src/baz` with the same TAS. It runs a `.BAS` file straight from disk,
+`BAZ NAME`, with the runtime library built in, so it needs no
+`BAZA.RTL`. It is a preview: `DEF FN`, `ON ERROR`, `GET`, `POKE`,
+`PEEK`, `TAB`, `SPC`, `CALL` and the other statements it does not yet
+run stop the program with NOT IMPLEMENTED.
+
 | File | Bytes | Notes |
 | --- | ---: | --- |
 | `BAZA.COM` | 13,440 | workspace and stack outside the file |
 | `BAZA.RTL` | 13,056 | library format 1 |
 | `HELLO.COM` | 512 | 509 logical bytes |
+| `BAZ.COM` | 18,048 | the interpreter, a preview |
 
 The supported language and sizes are in [the README](../README.md) and
 [docs/size-account.md](../docs/size-account.md).
