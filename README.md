@@ -2,8 +2,11 @@
 
 A one-pass Z80 assembler for TEC-OS on the TEC-1G. It runs on the machine
 itself, from the CCP, and assembles a source with its includes to a `.COM`,
-`.BIN`, `.SVC` service, `.DRV` driver or Intel `.HEX` file. It also writes a
-`NAME.TBG` symbol file for the TBUG debugger.
+`.BIN`, `.SVC` service, `.DRV` driver or Intel `.HEX` file. Intel HEX output
+(`TAS NAME OUT.HEX`) is supported, with the limits in
+[docs/language.md](docs/language.md). It also writes a `NAME.TBG` symbol file for
+the TBUG debugger, beside the COM: on the output's drive when one is named,
+otherwise on the source's.
 
 ```
 A>TAS NAME           NAME.ASM to NAME.COM and NAME.TBG

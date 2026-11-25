@@ -18,6 +18,13 @@ DBGOPEN:
   ld bc,TXTDBGW  ; With the work file's
                  ; type.
   call NAMTYP
+  ld a,(OUTFCB)  ; A named output drive
+  or a           ; is the debug file's
+  jr z,.drv      ; too: NAME.TBG sits
+  ld (DBGFCB),a  ; by the COM. Else the
+                 ; source's drive stays.
+
+.drv:
   ld de,DBGFCB   ; An old one left by a
                  ; reset goes.
   ld c,FBDEL

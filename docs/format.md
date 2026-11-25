@@ -1,7 +1,8 @@
 # The symbol file, NAME.TBG
 
-`TAS` writes one file, `NAME.TBG`, on the source's drive under the source's name,
-whatever the output is called and wherever it goes. The debugger, TBUG, reads
+`TAS` writes one file, `NAME.TBG`, under the source's name, beside the COM: on the
+output's drive when the command names one, otherwise on the source's drive. It is
+written for every output type, the same as the COM. The debugger, TBUG, reads
 it; the extension and format are unchanged. It is a CP/M file of whole
 128-byte records: the global symbols sorted by value from record 0, then a header
 in the last record. Multi-byte values are little-endian. `tools/dbg-sym.mjs`
