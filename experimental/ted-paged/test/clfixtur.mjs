@@ -11,7 +11,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
 const tecos=resolve(process.env.TECOS??join(root,'../tec-os'));
 const {boot,standardCard,volume}=await import(pathToFileURL(join(tecos,'test/lib/fixtures.mjs')));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm','vsplice.asm','vavl.asm','vstruct.asm','vsplit.asm','vrange.asm','vcoal.asm','vchunk.asm','vtext.asm','vofast.asm','vhread.asm','idcore.asm','vjbridge.asm','vjorig.asm','vjlayout.asm','vjio.asm','jprep.asm','jcheck.asm','japply.asm','jwcore.asm','vjsave.asm','vjprobe.asm','vfappend.asm','xport.asm','clsave.asm','clagain.asm','clprobe.asm'];
+const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm','vsplice.asm','vavl.asm','vstruct.asm','vsplit.asm','vrange.asm','vcoal.asm','vchunk.asm','vtext.asm','vofast.asm','vhread.asm','vfappend.asm','idcore.asm','clbridge.asm','xport.asm','clsave.asm','clagain.asm','clprobe.asm'];
 const sources=Object.fromEntries(files.map(f=>[f,sha(readFileSync(join(root,'experimental/ted-paged/src',f)))]));
 const fixtureSha256=sha(readFileSync(fileURLToPath(import.meta.url)));
 const bin=await assemble({dir:join(root,'experimental/ted-paged/src'),root:'clprobe.asm',out:'CL.COM'});assert.equal(bin.code,0,bin.console);
@@ -33,8 +33,8 @@ function rig({card=null,foreign=false,full=false,reserveBytes=null,directoryFree
  let observer=null;
  m.step=()=>{
   if(observer)observer(m);
-  if(m.pc===5){const de=cpu.d*256+cpu.e,phase=m.read(s.VBPHASE);trace.push({fn:cpu.c,de,phase,jphase:m.read(s.JPHASE),xphase:m.read(s.XPHASE),record:wide(m,s.JRNUM),node:word(m,s.VNODE)});
-   if(injection&&!injection.hit&&cpu.c===injection.fn&&(injection.target===undefined||de===s[injection.target])&&(injection.phase===undefined||phase===injection.phase)&&(injection.jphase===undefined||m.read(s.JPHASE)===injection.jphase)&&(injection.xphase===undefined||m.read(s.XPHASE)===injection.xphase)&&--injection.left===0){
+  if(m.pc===5){const de=cpu.d*256+cpu.e,phase=m.read(s.VBPHASE);trace.push({fn:cpu.c,de,phase,xphase:m.read(s.XPHASE),node:word(m,s.VNODE)});
+   if(injection&&!injection.hit&&cpu.c===injection.fn&&(injection.target===undefined||de===s[injection.target])&&(injection.phase===undefined||phase===injection.phase)&&(injection.xphase===undefined||m.read(s.XPHASE)===injection.xphase)&&--injection.left===0){
     injection.hit=true;const ret={pc:word(m,cpu.sp),sp:cpu.sp+2,mode:injection.mode};
     if(ret.mode==='before'){cpu.pc=ret.pc;cpu.sp=ret.sp;cpu.a=cpu.l=255;cpu.h=cpu.b=1;}else pending=ret;
    }
@@ -68,7 +68,7 @@ function rig({card=null,foreign=false,full=false,reserveBytes=null,directoryFree
  const split=(id,pos)=>{setword(m,s.VTARGET,id);put(m,s.VPOS,pos);const x=call('VSPLIT');return {...x,left:word(m,s.VSLEFT),right:word(m,s.VSRIGHT)};};
  const edit=(pos,count,span=null)=>{put(m,s.VPOS,pos);put(m,s.VECUT,count);m.write(s.VEHAS,span===null?0:1);if(span!==null)spec(span);return call('VEDIT');};
  const cjoin=(l,r)=>{setword(m,s.VLEFT,l);setword(m,s.VRIGHT,r);return call('VCJOIN');};
- const init=call('VINIT');if(!foreign&&!card){assert.equal(init.error,0,JSON.stringify(init));}
+ const init=null;
  return {m,cpu,image,trace,call,fault,spec,leaf,packed,branch,select,seek,replace,insert,remove,join,xinsert,xremove,split,edit,cjoin,init,watch:fn=>{observer=fn;}};
 }
 function decode(r) {

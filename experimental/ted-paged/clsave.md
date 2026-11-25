@@ -50,13 +50,13 @@ entries under one name. The cut tests below found exactly that.
 
 ## Results
 
-[The report](evidence/clsave.json) records **10 passing native cases**. The
+[The report](evidence/clsave.json) records **16 passing native cases**. The
 host checks every file byte for byte.
 
 | Save | A seconds | B seconds | Sector writes |
 | --- | ---: | ---: | ---: |
-| 30 KiB, with a previous backup | 28.35 | 28.21 | 259 / 256 |
-| 64 KiB, with a previous backup | 59.07 | 59.03 | 543 / 537 |
+| 30 KiB, with a previous backup | 30.58 | 30.55 | 259 / 256 |
+| 64 KiB, with a previous backup | 65.62 | 65.63 | 543 / 537 |
 
 These are guest-cycle seconds at 4 MHz, from the document in the engine to
 the marker deleted. They include the edited document's rendering, which reads
@@ -77,26 +77,47 @@ the dirty line at once. A Save of 30 KiB writes about 243 records and 259
 sectors. Writes held until a line fills would cut that about fourfold. It is
 a ROM decision, with TEC-OS.
 
-## Reopening after a Save
+## Opening, closing and reopening
+
+The classic Save never writes into the source while it is open, so this
+build has no original-record backup and no journal: `clbridge.asm` opens the
+source and reads its unchanged spans straight from it. The session's two
+private files on the work drive are `TED.IDX`, the node index, and
+`TED.ADD`, the added text.
+
+`CLOPEN` opens `NAME.TXT`: `CLRECOV` finishes or drops an interrupted Save,
+the last session's private files go, the index and the added text open, and
+the whole file becomes one span.
 
 After a Save the engine still reads unchanged spans from the old file, now
-`NAME.BAK`, which the next Save deletes. `CLAGAIN` reopens on the new
-`NAME.TXT`. For now it reloads the program from its COM file, which puts every
-variable back as loaded, through a 62-byte loader copied to 8000h. It then
-deletes the session's private files and opens the document again. Three
-Saves in a row, with a reopen after each, read the whole document back
-through the engine, and each Save keeps the one before as `NAME.BAK`. A
-reopen of 30 KiB takes 16.6 s: the reload, and two full reads of the new
-file as it opens.
+`NAME.BAK`, which the next Save deletes. `CLAGAIN` closes and opens again on
+the new `NAME.TXT`, keeping the cursor. `CLCLOSE` puts each module's state
+back as a fresh load has it, one section per module: the node store, the
+batch writer, the CRC cache, the text reads and their read accelerators, the
+file handles, the added text, the identity and the binding. Scratch written
+before it is read in each call is left.
 
-The loader is a stopgap. It is replaced next by an explicit close in each
-module, private files named `TED.xxx`, and no original-record backup or
-journal, which the classic Save does not need because it never writes into
-the source.
+A host test checks the close. One machine edits, saves, closes and reopens;
+another boots fresh and opens the same saved file. Every engine variable is
+compared: every `DB`, `DS` and `DW` label in the build's sources, each up to
+the next symbol. The ones that differ must each be in a named group with its
+reason: the kept cursor, the Save's and export's own working values, read
+accelerators the close marks empty, a CRC cache whose count the close zeroes,
+file control blocks cleared before each open, and per-call scratch. Any
+other difference fails the test.
+
+Three Saves in a row, each followed by a reopen, read the whole document
+back through the engine, and each Save keeps the one before as `NAME.BAK`.
+A reopen of 30 KiB takes 6.2 s, including one full read of the new file
+for its identity. Dropping the backup and the journals took the image
+from 31,957 to 25,920 bytes.
 
 ## Not yet
 
-- `CLRECOV` is a separate entry, not yet called when the editor opens.
+- A Save of 30 KiB is about 2 s slower than with the backup layer, which
+  cached one source record; not yet looked into.
+- The identity the Save just read back is not yet reused by the reopen,
+  which reads the source again.
 - The marker and the files are on the source's drive; the name is the
   fixture's `SOURCE`.
 

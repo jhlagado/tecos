@@ -1,195 +1,53 @@
-; After a classic Save the engine still
-; reads unchanged spans from the old
-; file, now NAME.BAK. CLAGAIN reopens on
-; the new NAME.TXT the way a fresh start
-; would: it reloads this program from
-; its COM file, which restores every
-; variable, keeps the settings below,
-; deletes the session's private files
-; and opens the document again.
+; Opening, closing and reopening the
+; engine around the classic Save. Each
+; module's close below puts its state
+; back as a fresh load has it: flags,
+; caches and counters. Scratch that is
+; always written before it is read is
+; left. A host test compares every
+; variable after a close and reopen
+; with a fresh start on the same file.
 
-; The loader runs from CLHIGH, above
-; the image, and uses only relative
-; jumps inside itself.
+; The session's private files on the
+; work drive: the node index and the
+; added text.
 
-CLHIGH    EQU   $8000
-CLHFCB    EQU   CLHIGH+$60
-CLHRET    EQU   CLHIGH+$90
-CLHSV     EQU   CLHIGH+$92
-CLHKEEP   EQU   CLHIGH+$A0
-CLHSP     EQU   CLHIGH+$200
+CLIDX:    DB    "TED     IDX"
+CLADD:    DB    "TED     ADD"
 
-CLAGAIN:
+; Opens NAME.TXT: an unfinished Save is
+; finished first, the last session's
+; private files go, then the index, the
+; added text and the source open, and
+; the whole file is one span.
+
+CLOPEN:
   xor a
   ld (CLERR),a
-  ld hl,(6)      ; The loader needs the
-  ld de,CLHSP+1  ; room up to CLHSP.
+  call CLRECOV
+  ld a,(CLERR)
   or a
-  sbc hl,de
-  jp c,CLCONF
-  pop hl
-  ld (CLHRET),hl
-  ld (CLHSV),sp
-  ld de,CLHKEEP
-  ld hl,CLKEEPT
-
-.out:
-  ld c,(hl)
-  inc hl
-  ld b,(hl)
-  inc hl
-  ld a,(hl)
-  inc hl
+  ret nz
+  call CLDROPP
+  ld a,(CLERR)
   or a
-  jr z,.load
-  push hl
-  ld h,b
-  ld l,c
-  ld c,a
-  ld b,0
+  ret nz
+  ld hl,CLIDX
+  ld de,VFCB+1
+  ld bc,11
   ldir
-  pop hl
-  jr .out
-
-.load:
-  ld hl,CLSELF
-  ld de,CLHFCB
-  ld bc,12
+  ld hl,CLIDX
+  ld de,VWFCB+1
+  ld bc,11
   ldir
-  ld h,d
-  ld l,e
-  inc de
-  ld (hl),0
-  ld bc,23
+  ld hl,CLADD
+  ld de,VANAME
+  ld bc,11
   ldir
-  ld hl,CLLOAD
-  ld de,CLHIGH
-  ld bc,CLLSIZE
+  ld hl,CLADD
+  ld de,VAFCB+1
+  ld bc,11
   ldir
-  jp CLHIGH
-
-; Copied to CLHIGH. A failed open leaves
-; the image whole, so it returns with
-; CLERR set.
-
-CLLOAD:
-  ld sp,CLHSP
-  ld de,CLHFCB
-  ld c,15
-  call BDOS
-  inc a
-  jr z,.fail
-  ld de,$0100
-
-.next:
-  push de
-  ld c,26
-  call BDOS
-  ld de,CLHFCB
-  ld c,20
-  call BDOS
-  pop de
-  or a
-  jr nz,.done
-  ld hl,128
-  add hl,de
-  ex de,hl
-  jr .next
-
-.done:
-  cp 1           ; 1 is the end. Any
-                 ; other is a broken
-                 ; image: stop here.
-
-.stop:
-  jr nz,.stop
-  jp CLAFTER
-
-.fail:
-  ld a,2
-  ld (CLERR),a
-  ld sp,(CLHSV)
-  ld hl,(CLHRET)
-  jp (hl)
-
-CLLEND:
-CLLSIZE   EQU   CLLEND-CLLOAD
-
-; In the fresh image: the caller's
-; return, the kept settings, then the
-; session again.
-
-CLAFTER:
-  ld sp,(CLHSV)
-  ld hl,(CLHRET)
-  push hl
-  ld de,CLHKEEP
-  ld hl,CLKEEPT
-
-.in:
-  ld c,(hl)
-  inc hl
-  ld b,(hl)
-  inc hl
-  ld a,(hl)
-  inc hl
-  or a
-  jr z,.files
-  push hl
-  ex de,hl
-  ld d,b
-  ld e,c
-  ld c,a
-  ld b,0
-  ldir
-  ex de,hl
-  pop hl
-  jr .in
-
-; The private files belong to the
-; session that ended with the Save.
-
-.files:
-  ld hl,CLPRIV
-
-.drop:
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  inc hl
-  ld a,d
-  or e
-  jr z,.open
-  push hl
-  ex de,hl
-  ld de,CLFCB
-  ld bc,12
-  ldir
-  ld h,d
-  ld l,e
-  inc de
-  ld (hl),0
-  ld bc,23
-  ldir
-  ld a,1         ; A file's drive is set
-                 ; as it is opened, so
-                 ; both drives are
-                 ; cleared.
-  ld (CLFCB),a
-  ld de,CLFCB
-  ld c,19
-  call BDOS
-  ld a,2
-  ld (CLFCB),a
-  ld de,CLFCB
-  ld c,19
-  call BDOS
-  pop hl
-  jr .drop
-
-.open:
-  call CLFLUSH
-  jp nz,CLIO
   call VINIT
   call CLVOK
   ret nz
@@ -227,40 +85,136 @@ CLVOK:
   ld (CLERR),a
   ret
 
-; Kept over the reload: address, length.
+; After a Save: close, then open the
+; saved NAME.TXT. The cursor is kept.
 
-CLKEEPT:
-  DW CRCFAST
-  DB 1
-  DW VFMODE
-  DB 1
-  DW VTMODE
-  DB 1
-  DW VQMODE
-  DB 2
-  DW VEMODE
-  DB 1
-  DW JSKIP
-  DB 1
-  DW VDISK
-  DB 1
-  DW CLNAME
-  DB 9
-  DW VPOS
-  DB 4
-  DW 0
-  DB 0
+CLAGAIN:
+  ld hl,VPOS
+  ld de,CLPOS
+  ld bc,4
+  ldir
+  call CLCLOSE
+  call CLOPEN
+  ld hl,CLPOS
+  ld de,VPOS
+  ld bc,4
+  ldir
+  ret
 
-; The session's private files.
+; Deletes the private files.
 
-CLPRIV:
-  DW VFCB
-  DW VAFCB
-  DW OVDFCB
-  DW JFCB0
-  DW JFCB1
-  DW JWFCB0
-  DW JWFCB1
-  DW 0
+CLDROPP:
+  ld hl,CLIDX
+  call CLDEL1
+  ld hl,CLADD
+  call CLDEL1
+  call CLFLUSH
+  ret z
+  jp CLIO
 
-CLSELF:   DB    0,"CL      COM"
+CLDEL1:
+  push hl
+  ld hl,CLFCB
+  ld de,CLFCB+1
+  ld bc,35
+  ld (hl),0
+  ldir
+  pop hl
+  ld de,CLFCB+1
+  ld bc,11
+  ldir
+  ld a,(VDISK)
+  ld (CLFCB),a
+  ld de,CLFCB
+  ld c,19
+  jp BDOS
+
+; The close, module by module.
+
+CLCLOSE:
+
+; vcore: the node store.
+
+  xor a
+  ld (VERR),a
+  ld (VREADY),a
+  ld (VWORK),a
+  ld (VUSER),a
+  ld (VIORES),a
+  ld hl,1
+  ld (VNEXT),hl
+  ld hl,0
+  ld (VROOT),hl
+  ld (VRESULT),hl
+  ld (VNODE),hl
+  ld (VRESERV),hl
+  ld hl,VDOC
+  call ZERO32
+  ld hl,VCALC
+  call ZERO32
+  ld hl,VVALID
+  call ZERO32
+
+; vbatch: no batch active.
+
+  xor a
+  ld (VBACT),a
+  ld (VBPHASE),a
+
+; vchunk: no owner, no cached CRCs.
+
+  ld (VQOWNER),a
+  ld (VQCOUNT),a
+  ld hl,0
+  ld (VQFIRST),hl
+  ld (VQINDEX),hl
+
+; vtext and vofast: closed, the read
+; accelerators empty.
+
+  xor a
+  ld (VTREADY),a
+  ld (VFRESH),a
+  ld hl,VTLEN
+  call ZERO32
+  ld hl,VTLENA
+  call ZERO32
+  ld hl,VTLENB
+  call ZERO32
+  call VTDROP
+
+; vhread: no handle open.
+
+  xor a
+  ld (VHACT),a
+  ld (VHAOPEN),a
+  ld (VHBOPEN),a
+  ld (VHERR),a
+
+; vfappend: the added text closed.
+
+  ld (VAREADY),a
+  ld (VAACT),a
+  ld (VAWORK),a
+  ld (VAUSER),a
+  ld hl,VATAIL
+  call ZERO32
+  ld hl,VABASE
+  call ZERO32
+
+; idcore: no identity held.
+
+  xor a
+  ld (IDERR),a
+  ld (IDOK),a
+  ld (IDREADY),a
+  ld (IDFOUND),a
+
+; clbridge: not armed.
+
+  ld (VOARM),a
+  ld (VFARM),a
+  ld (VFUSED),a
+  ret
+
+CLPOS:    DS    4
