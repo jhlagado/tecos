@@ -79,6 +79,9 @@ a.for=next;next+=lg('for').bytes;put(a.for,bindGroup(lg('for'),{for:a.for,consol
 // The strings and their collector.
 a.str=next;next+=lg('str').bytes;put(a.str,bindGroup(lg('str'),{str:a.str,console:0,transfer:0},zero));
 
+// DEF FN's calls.
+a.fn=next;next+=lg('fn').bytes;put(a.fn,bindGroup(lg('fn'),{fn:a.fn,console:0,transfer:0},zero));
+
 // The arrays, whose blocks the collector also walks.
 a.arr=next;next+=lg('arr').bytes;put(a.arr,bindGroup(lg('arr'),{arr:a.arr,i16:a.i16,console:0,transfer:0},zero));
 
@@ -108,13 +111,14 @@ assert.deepEqual([...image.subarray(C.RT_FAIL,C.RT_FAIL+3)],[0xcd,rstswap&255,rs
 // The entry points BAZ calls.
 const entries={RT_RSW:rstswap,
  RT_PRINT:C.RT_PRINT,RT_EOL:C.RT_EOL,RT_CTX:C.RT_CTX,RT_COL:C.RT_COL,RT_FAIL:C.RT_FAIL,RT_EXIT:C.RT_EXIT,RT_BDS:C.RT_BDS,
- RT_EVB:0x100+C.RT_EVB,GORAIS:G.GORAIS,
+ RT_EVB:0x100+C.RT_EVB,GORAIS:G.GORAIS,GOTRAP:G.GOTRAP,GOERRF:G.GOERRF,GOERLF:G.GOERLF,GOWRDF:G.GOWRDF,
  F32FMT:a.formatter+numeric.groups.find(g=>g.name==='formatter').exports.F32FMT,
  F32LOAD:a.loader,F32UNA:a.unary,F32BIN:a.binary,F32FLO:a.floor,
- F32CMP:a.cmp+lg('cmp').exports.F32CMP,F32I16:a.i16+lg('i16').exports.F32I16,I16F32:a.i16+lg('i16').exports.I16F32,
+ F32CMP:a.cmp+lg('cmp').exports.F32CMP,F32I16:a.i16+lg('i16').exports.F32I16,F32ADR:a.i16+lg('i16').exports.F32ADR,I16F32:a.i16+lg('i16').exports.I16F32,
  F32LOG:a.log+lg('log').exports.F32LOG,F32DEC:a.dec+lg('dec').exports.F32DEC,DWORK:a.dwork,
  F32IDM:a.i16+lg('i16').exports.F32IDM,
  ...Object.fromEntries(Object.entries(lg('str').exports).map(([k,v])=>[k,a.str+v])),
+ FN_CALL:a.fn+lg('fn').exports.FN_CALL,
  ...Object.fromEntries(Object.entries(lg('in').exports).map(([k,v])=>[k,a.in+v])),
  ...Object.fromEntries(Object.entries(lg('arr').exports).map(([k,v])=>[k,a.arr+v])),
  MFBINARY:a.binary,MFFLOOR:a.floor,MFI16:a.i16,RN_FN:a.rnd+lg('rnd').exports.RN_FN,

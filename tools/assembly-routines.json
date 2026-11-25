@@ -709,7 +709,8 @@
     "FAIL",
     "PRMSG",
     "DIV16",
-    "LRESERVE"
+    "LRESERVE",
+    "TAILREAD"
   ],
   "src/baz/bztoken.asm": [
     "BZTINIT",
@@ -743,8 +744,6 @@
     "TKHEX",
     "THDONE",
     "THTEXT",
-    "WDEC",
-    "WDPLACE",
     "BLBODY",
     "BZTFIND",
     "BZTNEW",
@@ -825,10 +824,37 @@
     "PHYSFIND",
     "PFBYTE",
     "TOPEN",
-    "TNAME"
+    "TNAME",
+    "WDEC",
+    "WDPLACE"
   ],
   "src/baz/bzktab.asm": [
     "KTBIT",
     "TKMATH"
+  ],
+  "src/baz/bzmisc.asm": [
+    "PRPEEK",
+    "PRBYTE",
+    "PRPOS",
+    "PRFRE",
+    "PRINP",
+    "ANYARG",
+    "CHKADR",
+    "XPOKE",
+    "XOUT",
+    "XWAIT",
+    "BYTEARG",
+    "COMMA",
+    "XONERR",
+    "ONESTUB",
+    "XRESUME",
+    "PRERR",
+    "PRERL"
+  ],
+  "src/baz/bzfn.asm": [
+    "XDEF",
+    "FNLDHL",
+    "PRFN",
+    "FNBODY"
   ]
 }

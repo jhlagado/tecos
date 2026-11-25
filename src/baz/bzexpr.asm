@@ -301,11 +301,23 @@ PRIMARY:
   jr c,PRNOMF    ; RND among them
   cp $C2
   jp c,PRMATH
-  jp z,NOTIMPL   ; PEEK
+  jp z,PRPEEK    ; PEEK
   cp $CB         ; LEN to MID$
   jp c,PRSFN
 
 PRNOMF:
+  cp $B8         ; FRE
+  jp z,PRFRE
+  cp $B9         ; POS
+  jp z,PRPOS
+  cp $CE         ; INP
+  jp z,PRINP
+  cp $A5         ; FN
+  jp z,PRFN
+  cp $D3         ; ERR
+  jp z,PRERR
+  cp $D4         ; ERL
+  jp z,PRERL
   cp $D1         ; STRING$
   jp z,PRSTG
   cp $CD         ; INKEY$

@@ -55,9 +55,9 @@ RUNLINE:
 RUNSTMT:
   ld a,(hl)      ; its first token
   or a           ; the line's end
-  jr z,NEXTLINE
+  jp z,NEXTLINE
   cp ':'         ; an empty statement
-  jr z,RUNNEXT
+  jp z,RUNNEXT
   cp BZVAR+6     ; LET, implied
   jp c,XLETV
   inc hl         ; past its token
@@ -81,6 +81,16 @@ RUNSTMT:
   jp z,XRANDZ
   cp $D7         ; RANDOM
   jp z,XRAND
+  cp $97         ; POKE
+  jp z,XPOKE
+  cp $D5         ; RESUME
+  jp z,XRESUME
+  cp $96         ; DEF
+  jp z,XDEF
+  cp $CF         ; OUT
+  jp z,XOUT
+  cp $92         ; WAIT
+  jp z,XWAIT
   cp $8B         ; IF
   jp z,XIF
   cp $CC         ; ELSE ends a THEN
@@ -109,7 +119,7 @@ RUNSTMT:
 
 RUNNEXT:
   inc hl         ; past the colon
-  jr RUNSTMT     ; and on
+  jp RUNSTMT     ; and on
 
 ; The next line follows this one.
 
@@ -616,6 +626,8 @@ TOKSKIP:
   jr z,TSBODY    ; nine bytes after
   cp $8D
   jr z,TSBODY
+  cp $96         ; DEF keeps 18
+  jr z,TSDEF
   cp BZVAR       ; a name: its slot
   ret c
   cp BZINT       ; 01h to 07h
@@ -642,6 +654,13 @@ TSBODY:
   pop de
   ret
 
+TSDEF:
+  push de
+  ld de,18       ; past the eighteen
+  add hl,de
+  pop de
+  ret
+
 TSTWO:
   inc hl         ; two bytes
 
@@ -649,12 +668,14 @@ TSONE:
   inc hl         ; one byte
   ret
 
-; Set up the variable cells after the
-; program, zeroed, below the stack: for
-; each name used, four bytes from
+; Set up the variable cells, zeroed:
+; for each name used, four bytes from
 ; VARBASE for a number and three from
-; STRBASE for a string. Main registers
-; change.
+; STRBASE for a string. They go over the
+; tokenizer, LOADBASE to LOADEND, when
+; they fit, or else after the program.
+; VAREND is the image's end, below the
+; stack. Main registers change.
 
 VARINIT:
   ld a,(NSLOTS)  ; the names used
@@ -670,10 +691,32 @@ VARINIT:
   add hl,de
   add hl,de
   ld (VARLEN),hl
+  ld b,h
+  ld c,l         ; BC = their bytes
   ld hl,(PEND)
   inc hl         ; past the end word
   inc hl
+  ld (VAREND),hl
+
+; Over the tokenizer when they fit,
+; which only loading uses, else after
+; the tokens.
+
+  push hl
+  ld hl,LOADEND
+  ld de,LOADBASE
+  or a           ; clear borrow
+  sbc hl,de      ; its bytes
+  sbc hl,bc      ; room for them?
+  pop hl         ; the tokens' end
+  jr c,VIAFTER   ; no: after them
+  ld hl,LOADBASE
+
+VIAFTER:
   ld (VARBASE),hl
+  ld a,(NSLOTS)
+  ld e,a         ; E = their count
+  ld d,0         ; DE = the names
   add hl,de      ; four bytes a name
   add hl,de
   add hl,de      ; by the names'
@@ -681,10 +724,18 @@ VARINIT:
   ld (STRBASE),hl
   ld de,(STRLEN)
   add hl,de      ; past the strings'
-  ld (VAREND),hl
   ex de,hl       ; DE = their end
   ld hl,(VARBASE)
-  push hl
+  ld bc,LOADBASE
+  or a           ; clear borrow
+  sbc hl,bc      ; over the tokenizer?
+  jr z,VIROOM    ; yes: the end kept
+  ld (VAREND),de
+
+VIROOM:
+  ld de,(VAREND)
+  ld hl,(VARBASE)
+  push hl        ; their start
   ld hl,(6)      ; the ceiling
   ld bc,-768     ; less the stack
   add hl,bc
@@ -944,8 +995,8 @@ XGOSUB:
 
 XON:
   ld a,(hl)
-  cp $D3         ; ON ERROR, later
-  jp z,NOTIMPL
+  cp $D3         ; ON ERROR
+  jp z,XONERR
   call EXPR      ; DE = the selector
   call NUMTOP    ; a number
   call CHKBYTE   ; 0 to 255

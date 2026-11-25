@@ -384,6 +384,58 @@ TNZERO:
   ld de,TFCB
   ret
 
+; Write HL in decimal at DE, without
+; leading zeros, and return C the count
+; of digits. AF, B and HL change.
+
+WDEC:
+  xor a
+  ld (WDCNT),a   ; no digit yet
+  ld bc,-10000
+  call WDPLACE   ; ten thousands
+  ld bc,-1000
+  call WDPLACE   ; thousands
+  ld bc,-100
+  call WDPLACE   ; hundreds
+  ld bc,-10
+  call WDPLACE   ; tens
+  ld a,l
+  add a,'0'      ; units always
+  ld (de),a
+  inc de
+  ld a,(WDCNT)
+  inc a          ; and counted
+  ld c,a
+  ret
+
+; One decimal digit of HL, for the
+; place whose negated value is BC. A
+; leading zero is skipped.
+
+WDPLACE:
+  ld a,'0'-1     ; counts the place
+
+WDSUB:
+  inc a
+  add hl,bc      ; one less of it
+  jr c,WDSUB     ; until it goes under
+  sbc hl,bc      ; put the last back
+  cp '0'         ; a zero digit?
+  jr nz,WDPUT
+  ld c,a
+  ld a,(WDCNT)
+  or a           ; a leading zero?
+  ld a,c
+  ret z          ; skipped
+
+WDPUT:
+  ld (de),a      ; the digit
+  inc de
+  ld a,(WDCNT)
+  inc a          ; one more
+  ld (WDCNT),a
+  ret
+
 ; GORAIS's first four bytes, copied in
 ; by TEDHOOK, then a jump to the rest.
 
@@ -394,6 +446,7 @@ TEDSES:   DB    0,"TED     SES"
 TEDERR:   DB    0,"TED     ERR"
 TPTAIL:   DB    ":1: "
 TEDON:    DB    0
+WDCNT:    DB    0
 ERRMLEN:  DB    0
 PFPOS:    DB    0
 PFHELD:   DB    0

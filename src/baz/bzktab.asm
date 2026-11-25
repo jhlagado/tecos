@@ -38,22 +38,48 @@ KTBIT:
   ret
 
 
+; Note the tail needed for keyword A:
 ; SQR, LOG, EXP, COS, SIN, TAN and ATN,
-; BAh to C1h but for RND, need the maths
-; module: note it. Only F changes.
+; BAh to C1h but for RND, or one listed
+; in TAILTOK. Only F changes.
 
 TKMATH:
+  push hl
+  push bc
+  ld hl,TAILTOK
+  ld b,TAILTKN   ; the list's tokens
+
+TKMLOOP:
+  cp (hl)        ; this one?
+  jr z,TKMUSE
+  inc hl
+  djnz TKMLOOP
   cp $BA         ; below SQR?
-  ret c
+  jr c,TKMDONE
   cp $C2         ; above ATN?
-  ret nc
+  jr nc,TKMDONE
   cp $BB         ; RND is its own
-  ret z
-  push af
-  ld a,1
-  ld (MFUSED),a  ; needed
-  pop af
+  jr z,TKMDONE
+
+TKMUSE:
+  push af        ; the token kept
+  ld a,1         ; the tail needed
+  ld (TAILUSED),a
+  pop af         ; the token again
+
+TKMDONE:
+  pop bc         ; theirs back
+  pop hl
   ret
+
+; The tail's other keywords: PEEK, POKE,
+; OUT, WAIT, INP, FRE, POS, ERR, ERL,
+; RESUME, DEF and FN.
+
+TAILTOK:  DB    $C2,$97,$CF,$92,$CE
+          DB    $B8,$B9,$D3,$D4,$D5
+          DB    $96,$A5
+TAILTKN   EQU   $-TAILTOK
 
 KTMASK:   DB    1,2,4,8,16,32,64,128
 KTAB      EQU   VSTK
