@@ -94,7 +94,7 @@ STPM20:
   ld hl,PRTEMP   ; The new file's FCB.
   call THOFCB
   ld c,22        ; Make the file.
-  call TRACAL
+  rst $18
   inc a          ; 255: no directory
                  ; room.
   jp z,STPFAI
@@ -118,7 +118,7 @@ STPM3:
                  ; becomes the DMA.
   call SETDMA    ; DMA at this record.
   ld c,21        ; Write it.
-  call TRACAL
+  rst $18
   pop hl
   or a
   jr nz,STPFA1   ; A failed write loses
@@ -136,7 +136,7 @@ STPM4:
                  ; the close.
   call SETDMA
   ld c,16        ; Close.
-  call TRACAL
+  rst $18
   inc a          ; 255: a failed close.
   jr z,STPFA1    ; TED.PR$ is no use
                  ; now.

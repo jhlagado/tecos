@@ -17,7 +17,7 @@ STSES:
                  ; straight in place.
   call SETDMA
   ld c,20        ; Read it.
-  call TRACAL
+  rst $18
   ld b,a         ; The read's result,
                  ; over the DMA's reset.
   ld de,DMA      ; The DMA goes back
@@ -102,7 +102,7 @@ STRES:
                  ; leaves this: no text.
   ld (DMA),a
   ld c,20
-  call TRACAL    ; The first record, if
+  rst $18        ; The first record, if
                  ; the file has one.
   ld a,1         ; The file goes after
                  ; the session is

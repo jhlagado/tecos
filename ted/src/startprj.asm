@@ -14,7 +14,7 @@ STHAS:
   ld c,15        ; Open. Nothing is
                  ; written, so no close
                  ; is due.
-  call TRACAL
+  rst $18
   inc a          ; 255, not found, goes
                  ; to zero.
   ret
@@ -47,7 +47,7 @@ STRECV:
                  ; 255 at the end.
 
 STREC3:
-  call TRACAL
+  rst $18
   inc a          ; 255, no more, goes to
                  ; zero.
   ret z          ; Neither file: nothing
@@ -175,8 +175,9 @@ STDEL:
   ret c          ; Read-only: left where
                  ; it is.
   ld c,19        ; Delete.
-  jp TRACAL      ; A is the delete's
+  rst $18        ; A is the delete's
                  ; result.
+  ret
 
 ; Renames the file in the transaction
 ; FCB to TED.xxx. Takes DE at the new
@@ -200,8 +201,9 @@ STREN:
   ldir           ; Its three bytes,
                  ; after the eight.
   ld c,23        ; Rename.
-  jp TRACAL      ; Returns A 255 if the
+  rst $18        ; Returns A 255 if the
                  ; BDOS found no file.
+  ret
 
 ; Reads TED.PRJ whole into the room
 ; after the overlay, then checks its
@@ -264,7 +266,7 @@ STPR1:
   call SETDMA    ; Keeps the DMA away
                  ; from the room.
   ld c,20        ; Read one record.
-  call TRACAL
+  rst $18
   pop hl
   or a           ; Zero means there was
                  ; another record.
@@ -284,7 +286,7 @@ STPR10:
                  ; as the DMA.
   call SETDMA
   ld c,20        ; Read the next record.
-  call TRACAL
+  rst $18
   pop hl
   or a
   jr nz,STPR2    ; The end: HL is after

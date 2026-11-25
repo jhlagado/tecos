@@ -478,8 +478,7 @@ ENSNOHOR:
 ENSCOLRE:
   ld a,l
   ld (CURSCRCO),a
-  call LAYTOPUP
-  ret
+  jp LAYTOPUP
 
 ; Render one visual cell in A when it
 ; lies in the horizontal viewport.
@@ -994,9 +993,10 @@ STATEX:
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusByte
 
+; RST 2's slot holds LD C,A and LD
+; A,(COLUMNS), then jumps here.
+
 STABYT:
-  ld c,a
-  ld a,(COLUMNS)
   ld hl,RENCOU
   cp (hl)
   ret z
@@ -1015,9 +1015,12 @@ STAHEXNI:
   and $0F
   add a,'0'
   cp '9'+1
-  jr c,STABYT
+  jr c,STAHEXOU
   add a,7
-  jr STABYT
+
+STAHEXOU:
+  rst $10
+  ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorPositionCursor

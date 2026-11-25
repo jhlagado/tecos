@@ -168,11 +168,10 @@ LAYTOPSE:
 ;@ROUTINE in A out A,HL clobbers carry,zero,sign,parity,halfCarry,DE
 ; EditorLayoutBoundary
 
-LAYBOU1:
+; RST 5's slot holds ADD A,A, LD E,A
+; and LD D,0, then jumps here.
 
-  add a,a
-  ld e,a
-  ld d,0
+LAYBOU1:
   ld hl,LAYBOU
   add hl,de
   ld e,(hl)

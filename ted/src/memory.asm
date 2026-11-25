@@ -12,15 +12,15 @@ CODEBASE  EQU   $0100
 
 ; EditorCodeLimit
 
-CODLIM    EQU   $2500
+CODLIM    EQU   $2400
 
 ; EditorWorkspaceBase
 
-WORBAS    EQU   $2500
+WORBAS    EQU   $2400
 
 ; EditorWorkspaceLimit
 
-WORLIM    EQU   $2784
+WORLIM    EQU   $2684
 
 ; EditorStackSize
 

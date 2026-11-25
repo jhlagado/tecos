@@ -214,7 +214,7 @@ STCH4:
   inc hl
   ld (hl),'M'
   ld c,17        ; Search for the first.
-  call TRACAL    ; A is entry 0 to 3, or
+  rst $18        ; A is entry 0 to 3, or
                  ; 255.
   cp 4           ; 255 for none: the
                  ; buffer stays unnamed.
@@ -223,7 +223,7 @@ STCH4:
                  ; the DMA's four
                  ; entries.
   ld c,18        ; Search for the next.
-  call TRACAL
+  rst $18
   inc a          ; 255 means there was
                  ; no second.
   pop bc         ; B is the first's

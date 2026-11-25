@@ -28,7 +28,7 @@ const { assemble } = await import(pathToFileURL(resolve(ROOT, "tools/tas.mjs")))
 
 const LIMIT = 100_000_000; // each step's cycles
 const TAS = new Uint8Array(readFileSync(resolve(ROOT, "dist/TAS.COM")));
-const CURSOR = 0x25ca; // the cursor's offset in the text: TED's workspace is fixed at 2500h
+const CURSOR = 0x24ca; // the cursor's offset in the text: TED's workspace is fixed at 2400h
 
 // A BASIC program; line 3 is the one the failing stand-in names.
 // BASIC samples are lowercase and spaced out; quoted strings stay as written.
@@ -535,21 +535,25 @@ cases.push({
 
 // 3i. RST 1 to RST 5 (0008h to 002Fh) are the running program's: TED writes
 // its five jumps at its start and saves nothing, and the warm boot it ends
-// with sweeps them (Origo KD-434). RST 6, the debugger's, stays as it was:
-// a marker put there at the prompt is still there while TED edits, and
-// after a chain the TED that comes back has written its jumps again.
+// with sweeps them (Origo KD-434). Each slot holds its routine's first
+// instructions and a jump on. RST 6, the debugger's, stays as it was: a
+// marker put there at the prompt is still there while TED edits, and after
+// a chain the TED that comes back has written its slots again.
 const slots = (m) => Array.from({ length: 40 }, (_, i) => m.read(8 + i));
-const jumps = (m) => [0, 8, 16, 24, 32].every((o) => slots(m)[o] === 0xc3);
+// TED's five slots are copied whole from its own image, so the 40 bytes
+// appear there as one run, and they are not the swept defaults.
+const SWEPT = Array.from({ length: 40 }, (_, i) => (i % 8 === 7 ? 0xc9 : 0));
+const jumps = (m, ted) => { const b = slots(m); return JSON.stringify(b) !== JSON.stringify(SWEPT) && Buffer.from(ted).includes(Buffer.from(b)); };
 const RST6 = [0xc3, 0x34, 0x12, 0, 0, 0, 0, 0xc9];
 const rst6 = (m) => Array.from({ length: 8 }, (_, i) => m.read(0x30 + i));
 cases.push({
   id: "rst-vectors",
   run(ted) {
     const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM }, STAND.good, {}, (m) => RST6.forEach((b, i) => m.write(0x30 + i, b)));
-    const x = { during: jumps(r.m), rst6: JSON.stringify(rst6(r.m)) === JSON.stringify(RST6) };
+    const x = { during: jumps(r.m, ted), rst6: JSON.stringify(rst6(r.m)) === JSON.stringify(RST6) };
     r.at();
     burst(r.m, F9, "the build's return", () => back(r));
-    x.again = jumps(r.m);
+    x.again = jumps(r.m, ted);
     return x;
   },
   expect: (x) => x.during && x.rst6 && x.again,

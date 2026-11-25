@@ -44,11 +44,14 @@ called routines, `TRMRAW`, `STABYT`, `TRACAL`, `DOCREABY` and `LAYBOU1`:
 as I relaxed it, these five are the running program's: TED writes them in
 `ENTRY`, before any code that uses them, and saves nothing, since every
 program on TEC-OS starts after a warm boot with them at their defaults and
-the warm boot it ends with sweeps them. The resident code ends at `2416h`,
-151 bytes lower, 22 above `2400h`; the workspace and the text base are
-unchanged. The extra jump costs under half a percent: opening a 400-line
-file 0.08%, 60 lines of scrolling 0.43%, 40 typed keys 0.48%, in guest
-cycles.
+the warm boot it ends with sweeps them. Each slot holds its routine's first
+instructions, all of `TRACAL`, then a jump on, so those bytes leave the
+resident part too, and the start-up overlay's `TRACAL` calls are `RST 3`
+as well. The resident code ends at `23FFh`, one byte below `2400h`, so the
+code limit and the workspace are back at `2400h` to `2684h`, and the text
+at `35EAh`, as before the function keys. The extra jump costs under one
+percent: opening a 400-line file 0.03%, 60 lines of scrolling 0.76%, 40
+typed keys 0.61%, in guest cycles.
 `RUNERROR` prints the place from `LOAWHR` in the overlay, which is intact when
 a start fails.
 The workspace, and so `CURSOR` and the text's room, did not move.

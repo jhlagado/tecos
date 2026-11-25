@@ -95,7 +95,8 @@ TRMREG:
   ld a,(TEXROWS)
   call TRMDEC
   ld a,'r'
-  jp TRMRAW
+  rst $08
+  ret
 
 ; Zero B bytes from HL. Returns A = 0.
 ;@ROUTINE in B,HL out A,B,HL clobbers carry,zero,sign,parity,halfCarry
@@ -738,7 +739,8 @@ TRMLINE:
   ld a,'['
   rst $08
   ld a,(TRMKK)
-  jp TRMRAW
+  rst $08
+  ret
 
 ; One marked row: F is the first
 ; differing cell, L1 one past the last,
@@ -1116,7 +1118,8 @@ TRMGOSE:
   inc a
   call TRMDEC
   ld a,'H'
-  jr TRMRAW
+  rst $08
+  ret
 
 ; Select reverse video when A is 80h,
 ; normal when 0,
@@ -1149,7 +1152,8 @@ TRMATRS:
   pop af
   rst $08
   ld a,'m'
-  jr TRMRAW
+  rst $08
+  ret
 
 ; Send A (1-99) in decimal.
 ;@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC
@@ -1170,17 +1174,25 @@ TRMDECTE:
   ld c,a
   ld a,b
   cp '0'
-  call nz,TRMRAW
+  jr z,TRMDECLO  ; A leading zero is
+                 ; left out.
+  rst $08
+
+TRMDECLO:
   ld a,c
+  rst $08        ; Then the last digit.
+  ret
 
 ; Send A to the console now. Preserves
 ; BC, DE, HL in TRMSAV.
 ;@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry
 ; EditorTerminalRaw
 
-TRMRAW:
+; RST 1's slot holds its first
+; instruction, LD (TRMSAV),HL, then
+; jumps here.
 
-  ld (TRMSAV),hl
+TRMRAW:
   ld (TRMSAV+2),de
   ld (TRMSAV+4),bc
   ld e,a

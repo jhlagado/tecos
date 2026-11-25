@@ -51,10 +51,8 @@ SETDMA:
 ;@ROUTINE in C out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTransactionCall
 
-TRACAL:
-
-  ld de,TRAFCB
-  jr CALLBDOS
+; TRACAL, RST 3: LD DE,TRAFCB and JP
+; CALLBDOS, both in the slot.
 
 ;@ROUTINE in C out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorSelectedCall

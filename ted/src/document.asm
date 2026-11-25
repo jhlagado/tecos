@@ -89,10 +89,10 @@ DOCAPPFU:
 ;@ROUTINE in HL out A,HL,carry,zero clobbers sign,parity,halfCarry,DE
 ; EditorDocumentReadByte
 
-DOCREABY:
+; RST 4's slot holds LD DE,(LENGTH)
+; and OR A, then jumps here.
 
-  ld de,(LENGTH)
-  or a
+DOCREABY:
   sbc hl,de
   jr nc,DOCREAB1
   add hl,de

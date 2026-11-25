@@ -173,7 +173,8 @@ BUFBOU:
 
 BUFBYTAT:
 
-  jp DOCREABY
+  rst $20
+  ret
 
 ; EditorBufferCodeEnd
 

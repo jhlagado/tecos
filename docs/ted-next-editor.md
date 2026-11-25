@@ -176,10 +176,10 @@ is reliable and measured.
 
 ## Full TPA and executable/overlay trade-offs
 
-Current TED's built boundaries are resident end 2416h below 2500h (234 bytes
-spare), workspace end 2784h at its limit, and the text base at 36EAh. The
-function keys moved the workspace up 256 bytes; RST 1 to RST 5 took 151
-resident bytes back. They require a
+Current TED's built boundaries are resident end 23FFh below 2400h (one byte
+spare), workspace end 2684h at its limit, and the text base at 35EAh. RST 1
+to RST 5, with each routine's first instructions in its slot, paid for the
+function keys and put the workspace back at 2400h. They require a
 planned re-layout; they are not evidence that the machine is out of all RAM.
 The old whole-document capacity is no longer the design objective.
 

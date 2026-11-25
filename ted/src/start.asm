@@ -98,24 +98,45 @@ RSTIN:
   ldir
   ret
 
-; The five slots as TED puts them: a
-; jump in each, the rest zero.
+; The five slots as TED puts them: each
+; routine's first instructions, or all
+; of TRACAL, then a jump on.
 
-RSTIMG:   DB    $C3
-  DW TRMRAW      ; RST 1, 0008h.
-  DS 5
-  DB $C3
-  DW STABYT      ; RST 2, 0010h.
-  DS 5
-  DB $C3
-  DW TRACAL      ; RST 3, 0018h.
-  DS 5
-  DB $C3
-  DW DOCREABY    ; RST 4, 0020h.
-  DS 5
-  DB $C3
-  DW LAYBOU1     ; RST 5, 0028h.
-  DS 5
+RSTIMG:
+
+; RST 1, 0008h: TRMRAW.
+
+  ld (TRMSAV),hl
+  jp TRMRAW
+  DS RSTIMG+8-$
+
+; RST 2, 0010h: STABYT.
+
+  ld c,a
+  ld a,(COLUMNS)
+  jp STABYT
+  DS RSTIMG+16-$
+
+; RST 3, 0018h: TRACAL, whole.
+
+  ld de,TRAFCB
+  jp CALLBDOS
+  DS RSTIMG+24-$
+
+; RST 4, 0020h: DOCREABY.
+
+  ld de,(LENGTH)
+  or a
+  jp DOCREABY
+  DS RSTIMG+32-$
+
+; RST 5, 0028h: LAYBOU1.
+
+  add a,a
+  ld e,a
+  ld d,0
+  jp LAYBOU1
+  DS RSTIMG+40-$
 
 ; STARTUP validates the command tail
 ; before file access or build-result
