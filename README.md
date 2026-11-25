@@ -29,7 +29,8 @@ only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cyc
 | `^F` `^N` `^R` | Find, find next, replace |
 
 Each key that leaves TED saves the buffer first, then chains a line the CCP could take, by
-TEC-OS's function 47. After a program or `BAZ` runs, TED waits for a key so its output can be
+TEC-OS's function 47. TED uses `RST 1` to `RST 5` while it runs and gives the caller's back before it chains or
+exits; `RST 6`, the debugger's, and `RST 7` are left alone. After a program or `BAZ` runs, TED waits for a key so its output can be
 read. TED reads the keys as a terminal sends them: F1 and F3 as `ESC O P` and `ESC O R`, F5 and
 F9 as `ESC [ 15 ~` and `ESC [ 20 ~`. On the TEC-1G's matrix keyboard they are Fn with the digit.
 F5 and F9 follow Visual Studio's run and build, F1 is help as in most programs, and TBUG keeps

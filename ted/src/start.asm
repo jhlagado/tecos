@@ -81,6 +81,39 @@ STDRVT:   DB    0
 
 STMDRV:   DB    0
 
+; Takes RST 1 to RST 5 for TED's most
+; called routines, each call one byte
+; where a CALL is three. The caller's
+; five slots wait in RSTBUF. Runs from
+; ENTRY, while this overlay is whole.
+; Changes A, BC, DE, HL.
+
+RSTIN:
+  ld hl,RSTIMG
+  ld de,RSTBUF
+  ld bc,40
+  ldir
+  jp RSTSWP
+
+; The five slots as TED puts them: a
+; jump in each, the rest zero.
+
+RSTIMG:   DB    $C3
+  DW TRMRAW      ; RST 1, 0008h.
+  DS 5
+  DB $C3
+  DW STABYT      ; RST 2, 0010h.
+  DS 5
+  DB $C3
+  DW TRACAL      ; RST 3, 0018h.
+  DS 5
+  DB $C3
+  DW DOCREABY    ; RST 4, 0020h.
+  DS 5
+  DB $C3
+  DW LAYBOU1     ; RST 5, 0028h.
+  DS 5
+
 ; STARTUP validates the command tail
 ; before file access or build-result
 ; processing. An invalid tail ends the
@@ -259,10 +292,13 @@ STRUN:
                  ; the program.
   call BLDTXT    ; Then !TED, to come
                  ; back.
+  call RSTSWP    ; The caller's restart
+                 ; vectors back.
   ld c,47        ; Doesn't return unless
                  ; it refuses.
   call CALLBDOS  ; Function 47 uses the
                  ; line at the DMA.
+  call RSTSWP    ; TED's again.
 
 ; Refused: the work file opens, with
 ; the message.

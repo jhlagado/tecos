@@ -56,6 +56,33 @@ TRACAL:
   ld de,TRAFCB
   jr CALLBDOS
 
+; Exchanges RST 1 to RST 5, 0008h to
+; 002Fh, with RSTBUF: TED's vectors in
+; and the caller's held, or back. TED
+; takes them at its start, gives them
+; back before it exits or chains, and
+; takes them again if a chain is
+; refused (Origo KD-434). RST 6 and
+; RST 7 are left alone.
+;@ROUTINE clobbers A,carry,zero,BC,DE,HL
+; EditorRestartSwap
+
+RSTSWP:
+  ld hl,$0008
+  ld de,RSTBUF
+  ld b,40
+
+RSTSW1:
+  ld c,(hl)
+  ld a,(de)
+  ld (hl),a
+  ld a,c
+  ld (de),a
+  inc hl
+  inc de
+  djnz RSTSW1
+  ret
+
 ;@ROUTINE in C out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorSelectedCall
 

@@ -55,7 +55,7 @@ BUFBAC:
   jp z,BUFBOU
   dec hl
   push hl
-  call DOCREABY
+  rst $20
   pop hl
   cp 10
   jr nz,BUFBACON
@@ -64,7 +64,7 @@ BUFBAC:
   jr z,BUFBACON
   dec hl
   push hl
-  call DOCREABY
+  rst $20
   pop hl
   cp 13
   jr z,BUFBACTW
@@ -101,7 +101,7 @@ BUFBACAP:
 BUFDEL:
 
   ld hl,(CURSOR)
-  call DOCREABY
+  rst $20
   jp c,BUFBOU
   cp 13
   ld a,1

@@ -85,13 +85,13 @@ TRMONMP:
 TRMREG:
 
   ld a,27
-  call TRMRAW
+  rst $08
   ld a,'['
-  call TRMRAW
+  rst $08
   ld a,'1'
-  call TRMRAW
+  rst $08
   ld a,';'
-  call TRMRAW
+  rst $08
   ld a,(TEXROWS)
   call TRMDEC
   ld a,'r'
@@ -734,9 +734,9 @@ TRMLINE:
   ld c,0
   call TRMGO
   ld a,27
-  call TRMRAW
+  rst $08
   ld a,'['
-  call TRMRAW
+  rst $08
   ld a,(TRMKK)
   jp TRMRAW
 
@@ -875,7 +875,7 @@ TRMWRLO:
   pop af
   ld (de),a
   and $7F
-  call TRMRAW
+  rst $08
   inc hl
   inc de
   djnz TRMWRLO
@@ -907,11 +907,11 @@ TRMTAILP:
   xor a
   call TRMATR
   ld a,27
-  call TRMRAW
+  rst $08
   ld a,'['
-  call TRMRAW
+  rst $08
   ld a,'K'
-  call TRMRAW
+  rst $08
   ld a,(PHYCOL)
   ld c,a
   ld a,(COLUMNS)
@@ -990,11 +990,11 @@ TRMSHGO:
   ld c,a
   call TRMGO
   ld a,27
-  call TRMRAW
+  rst $08
   ld a,'['
-  call TRMRAW
+  rst $08
   ld a,(TRMKB)
-  call TRMRAW
+  rst $08
   ld a,(TRMFC)
   ld c,a
   ld a,(COLUMNS)
@@ -1104,14 +1104,14 @@ TRMGOSE:
   ld a,c
   ld (PHYCOL),a
   ld a,27
-  call TRMRAW
+  rst $08
   ld a,'['
-  call TRMRAW
+  rst $08
   ld a,(PHYROW)
   inc a
   call TRMDEC
   ld a,';'
-  call TRMRAW
+  rst $08
   ld a,(PHYCOL)
   inc a
   call TRMDEC
@@ -1143,11 +1143,11 @@ TRMATRS:
 
   push af
   ld a,27
-  call TRMRAW
+  rst $08
   ld a,'['
-  call TRMRAW
+  rst $08
   pop af
-  call TRMRAW
+  rst $08
   ld a,'m'
   jr TRMRAW
 

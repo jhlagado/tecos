@@ -276,7 +276,7 @@ DISPAILI:
   sbc hl,de
   ret nc
   ld hl,(RENPOI)
-  call DOCREABY
+  rst $20
   ret c
   cp 9
   jr z,DISTAB
@@ -341,7 +341,7 @@ ENSVIE:
   ld hl,TEXROWS
   cp (hl)
   jr nz,ENSLOOK
-  call LAYBOU1
+  rst $28
   ld de,(LENGTH)
   or a
   sbc hl,de
@@ -634,7 +634,7 @@ STAPRERE:
   cp ' '
   jr z,STANAMSP
   ld a,'.'
-  call STABYT
+  rst $10
   ld hl,FCB+9
   ld b,3
   ld c,255
@@ -644,7 +644,7 @@ STAPRERE:
 
 STANAMSP:
   ld a,' '
-  call STABYT
+  rst $10
 
 ; EditorStatusNameDone
 
@@ -658,14 +658,14 @@ STANAMDO:
 ; EditorStatusDirtyReady
 
 STADIRRE:
-  call STABYT
+  rst $10
   ld a,(STAMESCE)
   or a
   jr nz,STAMESSH
   ld a,' '
-  call STABYT
+  rst $10
   ld a,' '
-  call STABYT
+  rst $10
   call STAPOSN
   jr STAHINCH
 
@@ -728,7 +728,7 @@ STANAMPA:
   ld a,(hl)
   push hl
   push bc
-  call STABYT
+  rst $10
   pop bc
   pop hl
 
@@ -751,7 +751,7 @@ STANAMSK:
 
 STAPOSN:
   ld a,'L'
-  call STABYT
+  rst $10
   ld hl,(LAYTOPLI)
   ld a,(CURSCRRO)
   ld e,a
@@ -761,9 +761,9 @@ STAPOSN:
   xor a
   call STADEC24
   ld a,' '
-  call STABYT
+  rst $10
   ld a,'C'
-  call STABYT
+  rst $10
   ld hl,(LAYCOL)
   inc hl
   ld a,h
@@ -845,7 +845,7 @@ STADECDI:
 STADECOU:
   ld a,b
   add a,'0'
-  call STABYT
+  rst $10
   ld a,1
   ld (SCRATCHC+1),a
   ret
@@ -859,7 +859,7 @@ STAFIL:
   cp (hl)
   jr z,STAFIL1
   ld a,' '
-  call STABYT
+  rst $10
   jr STAFIL
 
 ; EditorStatusFilled
@@ -968,9 +968,9 @@ STASEAME:
 STASEPTE:
   push de
   ld a,' '
-  call STABYT
+  rst $10
   ld a,' '
-  call STABYT
+  rst $10
   pop de
   jr STATEX
 
@@ -983,7 +983,7 @@ STATEX:
   ret z
   inc de
   push de
-  call STABYT
+  rst $10
   pop de
   jr STATEX
 

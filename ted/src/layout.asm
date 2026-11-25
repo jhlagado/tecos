@@ -84,7 +84,7 @@ LAYCTLO:
   sbc hl,de
   ret z
   ld hl,(SCRATCHA)
-  call DOCREABY
+  rst $20
   jr c,LAYCTEN
   cp 10
   jr nz,LAYCTNX
@@ -227,7 +227,7 @@ LAYFINOL:
 LAYFINLO:
 
   ld a,(LAYIND)
-  call LAYBOU1
+  rst $28
   ld de,(LAYSCAPO)
   or a
   sbc hl,de
@@ -240,7 +240,7 @@ LAYFINNE:
 
   ld a,(LAYIND)
   inc a
-  call LAYBOU1
+  rst $28
   ld de,(LAYSCAPO)
   or a
   sbc hl,de
@@ -257,14 +257,14 @@ LAYFINNE:
   cp b
   jr nz,LAYFINAD
   ld a,(LAYIND)
-  call LAYBOU1
+  rst $28
   ld de,(LAYSCAPO)
   or a
   sbc hl,de
   jr z,LAYFINHI
   ld hl,(LAYSCAPO)
   dec hl
-  call DOCREABY
+  rst $20
   cp 10
   jr z,LAYFINMI
   jr LAYFINHI
@@ -300,7 +300,7 @@ LAYFINIM:
 LAYFINHI:
 
   ld a,(LAYIND)
-  call LAYBOU1
+  rst $28
   ld a,(LAYIND)
   pop bc
   or a
@@ -336,7 +336,7 @@ LAYNEXLO:
   call LAYFINLI
   jr c,LAYNEXMI
   inc a
-  call LAYBOU1
+  rst $28
   push hl
   ld de,(LENGTH)
   or a
@@ -348,7 +348,7 @@ LAYNEXLO:
   jr z,LAYNEXEN
   push hl
   dec hl
-  call DOCREABY
+  rst $20
   cp 10
   pop hl
   jr nz,LAYNEXEN
@@ -448,11 +448,11 @@ LAYGETRO:
   jp z,LAYBLAAB
   jp c,LAYBLAAB
   ld a,b
-  call LAYBOU1
+  rst $28
   ld (SCRATCHA),hl
   ld a,(LAYIND)
   inc a
-  call LAYBOU1
+  rst $28
   ld (LAYROWEN),hl
   ld de,(SCRATCHA)
   or a
@@ -461,7 +461,7 @@ LAYGETRO:
   ld hl,(LAYROWEN)
   dec hl
   push hl
-  call DOCREABY
+  rst $20
   pop hl
   cp 10
   jr nz,LAYENDRE
@@ -473,7 +473,7 @@ LAYGETRO:
   ld hl,(LAYROWEN)
   dec hl
   push hl
-  call DOCREABY
+  rst $20
   pop hl
   cp 13
   jr nz,LAYENDRE
@@ -543,7 +543,7 @@ LAYSEEBA:
   ld hl,(LAYSCAPO)
   dec hl
   ld (LAYSCAPO),hl
-  call DOCREABY
+  rst $20
   cp 9
   jr z,LAYBACTA
   ld hl,(LAYSCACO)
@@ -580,7 +580,7 @@ LAYBACT2:
   jr z,LAYBACT1
   dec hl
   push hl
-  call DOCREABY
+  rst $20
   pop hl
   cp 9
   jr z,LAYBACT1
@@ -632,7 +632,7 @@ LAYSEEFO:
   ld a,(LAYSCACO+2)
   push af
   ld hl,(LAYSCAPO)
-  call DOCREABY
+  rst $20
   call LAYADVCO
   call LAYCOMHO
   jr c,LAYSEETA
@@ -761,7 +761,7 @@ LAYCURSC:
   sbc hl,de
   jr z,LAYCURS1
   ld hl,(LAYSCAPO)
-  call DOCREABY
+  rst $20
   call LAYADVCO
   ld hl,(LAYSCAPO)
   inc hl
@@ -848,7 +848,7 @@ LAYBUI:
 LAYBUIRO:
 
   ld a,(LAYIND)
-  call LAYBOU1
+  rst $28
   call NAVNEXLI
   push af
   ex de,hl
@@ -916,7 +916,7 @@ LAYADJSI:
 LAYADJBO:
 
   ld a,(LAYIND)
-  call LAYBOU1
+  rst $28
   ld de,(LAYDEL)
   add hl,de
   ex de,hl
@@ -1043,7 +1043,7 @@ LAYSCRL:
   ld hl,TEXROWS
   cp (hl)
   jr nz,LAYSCUP
-  call LAYBOU1
+  rst $28
   ld de,(SCRATCHA)
   or a
   sbc hl,de
@@ -1068,7 +1068,7 @@ LAYSCRL:
   ld a,(TEXROWS)
   dec a
   push af
-  call LAYBOU1
+  rst $28
   ld de,LAYFLA   ; the half-shifted
                  ; cache must not
                  ; supply lookups

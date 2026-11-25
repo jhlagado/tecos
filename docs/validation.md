@@ -38,6 +38,16 @@ fit: retiring `^T` freed about 60 bytes, and the resident code came to `24ADh`.
 The code limit and the workspace moved up 256 bytes, to `2500h` and `2784h`,
 so the resident part has 83 bytes spare and the text starts at `36EAh`, 256
 bytes later.
+TED then took `RST 1` to `RST 5` (`0008h` to `002Fh`) for its five most
+called routines, `TRMRAW`, `STABYT`, `TRACAL`, `DOCREABY` and `LAYBOU1`:
+77 resident calls became one-byte `RST`s, as in BAZA (Origo KD-434). The
+resident code ends at `2431h`, 124 bytes lower, with 207 spare. The
+caller's five slots wait in a 40-byte workspace buffer, so the workspace
+ends at `27ACh` and the text starts at `3712h`, 40 bytes later. TED takes
+the vectors in `ENTRY`, before any code that uses them, and gives them back
+before its warm boot and around every chain. The extra jump costs under half
+a percent: opening a 400-line file 0.08%, 60 lines of scrolling 0.43%, 40
+typed keys 0.48%, in guest cycles.
 `RUNERROR` prints the place from `LOAWHR` in the overlay, which is intact when
 a start fails.
 The workspace, and so `CURSOR` and the text's room, did not move.

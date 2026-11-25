@@ -166,7 +166,7 @@ function burst(m, s, what, done = () => true) {
 }
 
 /** A card with TED, TAS, BAZA and FILES on A:, booted, with TED started on NAME. */
-function start(ted, name, files, baza = STAND.good, extra = {}) {
+function start(ted, name, files, baza = STAND.good, extra = {}, prep = () => {}) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("TED.COM", ted);
@@ -182,6 +182,7 @@ function start(ted, name, files, baza = STAND.good, extra = {}) {
   r.since = () => m.text(r.mark);
   r.status = () => m.screen()[23];
   r.at = () => { r.mark = m.output.length; };
+  prep(m);
   keys(m, `ted ${name.toLowerCase()}\r`, "TED", () => new RegExp(`TED +${name.replace(".", "\\.")}`).test(r.status()));
   return r;
 }
@@ -530,6 +531,33 @@ cases.push({
     return { help, open: r.status().trim() };
   },
   expect: (x) => /F5 Run  F9 Build/.test(x.help) && /^Open:/.test(x.open),
+});
+
+// 3i. TED takes RST 1 to RST 5 (0008h to 002Fh) while it runs and gives the
+// caller's back before it chains and before its warm boot (Origo KD-434).
+// Marker bytes go into the five slots at the prompt; the chain must find
+// them there.
+const MARKS = Array.from({ length: 40 }, (_, i) => 0x40 + i);
+const slots = (m) => Array.from({ length: 40 }, (_, i) => m.read(8 + i));
+cases.push({
+  id: "rst-vectors",
+  run(ted) {
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM }, STAND.good, {}, (m) => MARKS.forEach((b, i) => m.write(8 + i, b)));
+    const x = { during: [0, 8, 16, 24, 32].every((o) => slots(r.m)[o] === 0xc3) };
+    const cpu = r.m.cpu.cpu, step = r.m.step.bind(r.m);
+    r.m.step = () => { if (r.m.pc === 5 && cpu.c === 47 && x.atChain === undefined) x.atChain = JSON.stringify(slots(r.m)) === JSON.stringify(MARKS); return step(); };
+    try { burst(r.m, F9, "the build's return", () => back(r)); } finally { r.m.step = step; }
+    x.again = [0, 8, 16, 24, 32].every((o) => slots(r.m)[o] === 0xc3);
+    // The TED that came back started after the chain's warm boots, which
+    // leave each slot seven zeros and a RET: those it must give back.
+    const swept = Array.from({ length: 40 }, (_, i) => (i % 8 === 7 ? 0xc9 : 0));
+    r.m.enqueueInput("\x11", "matrix");
+    r.m.runUntil(() => { r.m.pumpInput(); if (r.m.pc === 0 && x.atBoot === undefined) x.atBoot = slots(r.m); return x.atBoot !== undefined; }, LIMIT, "the quit");
+    x.atBootBack = JSON.stringify(x.atBoot) === JSON.stringify(swept);
+    delete x.atBoot;
+    return x;
+  },
+  expect: (x) => x.during && x.atChain && x.again && x.atBootBack,
 });
 
 // 4. ^T D is gone with the rest of ^T: on a .BAS ^T rings, chains

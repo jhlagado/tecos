@@ -157,7 +157,7 @@ THOWRI:
   ld c,15        ; Open: an old file is
                  ; written from record
                  ; 0.
-  call TRACAL
+  rst $18
   inc a          ; 255, no such file,
                  ; goes to zero.
   jr z,SESWR3    ; No file: make one.
@@ -183,7 +183,7 @@ THOWRI:
 
 SESWR3:
   ld c,22        ; Make the file.
-  call TRACAL
+  rst $18
   inc a          ; 255 again: the
                  ; directory is full.
   jr z,SESWRX
@@ -197,7 +197,7 @@ SESWR1:
   push af        ; The old file's record
                  ; count, or 0.
   ld c,21        ; One sequential write.
-  call TRACAL
+  rst $18
   or a           ; Any nonzero result
                  ; means it wasn't
                  ; written.
@@ -210,7 +210,7 @@ SESWR1:
   jr nz,SESWR2   ; Rewritten in place:
                  ; the directory stands.
   ld c,16        ; The close.
-  call TRACAL
+  rst $18
   inc a          ; 255: the close
                  ; failed, with the same
                  ; message.
@@ -428,7 +428,7 @@ COMRUN:
   ld b,24
   call CLEFCBTA
   ld c,15        ; Open: is it there?
-  call TRACAL
+  rst $18
   inc a
   jr z,RUNBLD    ; No NAME.COM.
 
@@ -642,11 +642,14 @@ BLDCH0:
   call COMEX1    ; Restore console
                  ; state before the
                  ; CCP command chain.
+  call RSTSWP    ; The caller's restart
+                 ; vectors back.
   ld c,47        ; On success nothing
                  ; here runs again.
   call CALLBDOS  ; Still here: a
                  ; refusal, or no
                  ; function 47.
+  call RSTSWP    ; TED's again.
   ld hl,SESFLG
   ld a,(hl)
   and $9F        ; Clears bits 5 and 6,

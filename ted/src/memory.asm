@@ -20,7 +20,7 @@ WORBAS    EQU   $2500
 
 ; EditorWorkspaceLimit
 
-WORLIM    EQU   $2784
+WORLIM    EQU   $27AC
 
 ; EditorStackSize
 
@@ -631,7 +631,15 @@ SESREC    EQU   HELPPG+1
 MAINNM    EQU   SESREC+128
 STLINE    EQU   MAINNM+11
 LDRVL     EQU   STLINE+1
-WOREND    EQU   STLINE+2
+
+; The restart vectors RST 1 to RST 5
+; whole, 0008h to 002Fh: the program's
+; while it runs, the caller's held here,
+; swapped by RSTSWP.
+; EditorRestartBuffer
+
+RSTBUF    EQU   STLINE+2
+WOREND    EQU   RSTBUF+40
 
 ; TED.SES's fields and flags.
 

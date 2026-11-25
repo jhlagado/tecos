@@ -184,7 +184,7 @@ RENLITBY:
 
   push hl
   push bc
-  call STABYT
+  rst $10
   pop bc
   pop hl
   inc hl

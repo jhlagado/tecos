@@ -33,7 +33,11 @@ ENTRY:
   ld de,STASIZ
   sbc hl,de
   call DOCSETLI
+  call RSTIN     ; TED's RST vectors,
+                 ; before any code that
+                 ; uses them.
   call RUN
+  call RSTSWP    ; The caller's back.
   jp WARMBOOT
 
 ; EditorEntryMemory

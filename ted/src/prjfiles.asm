@@ -499,7 +499,7 @@ STAERL:
                  ; from the record.
   push hl        ; STABYT uses both.
   push bc
-  call STABYT    ; Prints it, stopping
+  rst $10        ; Prints it, stopping
                  ; at the row's end.
   pop bc         ; The count and the
                  ; place, back from the

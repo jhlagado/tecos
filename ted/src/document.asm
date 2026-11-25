@@ -835,7 +835,7 @@ DOCCHEEN:
   or l
   ret z
   dec hl
-  call DOCREABY
+  rst $20
   cp 13
   jp z,DOCTEXER
   or a

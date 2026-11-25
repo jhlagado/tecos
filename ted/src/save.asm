@@ -55,7 +55,7 @@ SAVCON:
 SAVPRERE:
   call SAVSETTE
   ld c,22
-  call TRACAL
+  rst $18
   inc a
   ld a,STASAVCR
   jr z,SAVEFAIL
@@ -65,7 +65,7 @@ SAVPRERE:
   ld a,STASAVWR
   jr c,SAVEFAIL
   ld c,16
-  call TRACAL
+  rst $18
   inc a
   ld a,STASAVCL
   jr z,SAVEFAIL
@@ -80,7 +80,7 @@ SAVPRERE:
   ld a,'K'
   ld (TRAFCB+27),a
   ld c,23
-  call TRACAL
+  rst $18
   inc a
   jr z,SAVRENFA
   ld a,3
@@ -93,7 +93,7 @@ SAVINSTE:
   ld hl,FCB
   call SAVBUIRE
   ld c,23
-  call TRACAL
+  rst $18
   inc a
   jr z,SAVRENFA
   ld a,(SAVSTA)
@@ -103,7 +103,7 @@ SAVINSTE:
   ld (SAVSTA),a
   call SAVSETBA
   ld c,19
-  call TRACAL
+  rst $18
 
 ; The new file is installed, so the
 ; save has succeeded. Delete returns
@@ -184,7 +184,7 @@ SAVUNCAN:
 
 SAVREQAB:
   ld c,15
-  call TRACAL
+  rst $18
   add a,1
   ccf
   ret
@@ -275,7 +275,7 @@ SAVRECRE:
 
 SAVWRIRE:
   ld c,21
-  call TRACAL
+  rst $18
   or a
   ret z
   scf
@@ -292,16 +292,16 @@ SAVROL:
   jr z,SAVROLTE
   call SAVCOPSE
   ld c,19
-  call TRACAL
+  rst $18
 
 ; EditorSaveRollbackTemporary
 
 SAVROLTE:
   call SAVSETTE
   ld c,16
-  call TRACAL
+  rst $18
   ld c,19
-  call TRACAL
+  rst $18
   ld a,(SAVSTA)
   and 2
   jr z,SAVROLDO
@@ -309,7 +309,7 @@ SAVROLTE:
   ld hl,FCB
   call SAVBUIRE
   ld c,23
-  call TRACAL
+  rst $18
   inc a
   jr nz,SAVROLDO
   ld a,STASAVRO
