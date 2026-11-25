@@ -97,3 +97,60 @@ XRAND:
 
 CLSSEQ:   DB    27,"[2J",27,"[H"
 CLSLEN    EQU   $-CLSSEQ
+
+; END and STOP, with nothing after them,
+; else SYNTAX, as BAZA has it.
+
+XEND:
+  call ATEND     ; the statement's end?
+  jp nz,SYNERR
+  jp RT_EXIT     ; status 0
+
+; Z when HL is at the statement's end:
+; the line's, a colon or ELSE. Only AF
+; changes.
+
+ATEND:
+  ld a,(hl)
+  or a           ; the line's end?
+  ret z
+  cp ':'         ; a colon?
+  ret z
+  cp $CC         ; ELSE?
+  ret
+
+; A line number above 32767, kept as
+; text after 0Ch and its length: its
+; line found each time, as it is not
+; written over. Return HL at its header.
+; No such line, or text that is not
+; digits, is UNDEF'D STATEMENT. AF, BC
+; and DE change.
+
+LRTEXT:
+  inc hl
+  ld b,(hl)      ; its length
+  ld de,0        ; the number
+
+LRTLOOP:
+  inc hl
+  ld a,(hl)
+  sub '0'        ; a digit?
+  cp 10
+  jp nc,UNDEFERR
+  push hl
+  ld h,d
+  ld l,e         ; HL = the number
+  add hl,hl      ; times 2
+  add hl,hl      ; times 4
+  add hl,de      ; times 5
+  add hl,hl      ; times 10
+  ld e,a
+  ld d,0
+  add hl,de      ; plus the digit
+  ex de,hl       ; DE = the number
+  pop hl
+  djnz LRTLOOP
+  call FINDLINE  ; HL = its header
+  jp c,UNDEFERR
+  ret

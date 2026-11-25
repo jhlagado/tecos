@@ -117,9 +117,9 @@ RUNSTMT:
   cp $CB         ; GO
   jp z,XGO
   cp $80         ; END
-  jp z,RT_EXIT
+  jp z,XEND
   cp $90         ; STOP ends as END
-  jp z,RT_EXIT
+  jp z,XEND
   jp NOTIMPL     ; not yet run by BAZ
 
 ; Past a colon to the next statement.
@@ -182,8 +182,10 @@ LINEREF:
   ld a,(hl)      ; the reference
   cp BZLADDR     ; found already?
   jr z,LRADDR
+  cp BZNUM       ; one above 32767,
+  jp z,LRTEXT    ; kept as text
   cp BZINT       ; a line number?
-  jp nz,SYNERR   ; nor a number
+  jp nz,UNDEFERR
   push hl        ; the reference
   inc hl
   ld e,(hl)      ; DE = the number
@@ -576,6 +578,8 @@ XIF:
   cp BZINT       ; a line number?
   jp z,XGOTO
   cp BZLADDR     ; or its address?
+  jp z,XGOTO
+  cp BZNUM       ; or one as text?
   jp nz,RUNSTMT  ; else a statement
   jp XGOTO
 
@@ -620,6 +624,8 @@ XIFHIT:
   cp BZINT       ; a line number?
   jp z,XGOTO
   cp BZLADDR     ; or its address?
+  jp z,XGOTO
+  cp BZNUM       ; or one as text?
   jp nz,RUNSTMT  ; else a statement
   jp XGOTO
 
@@ -963,7 +969,10 @@ XNEXT:
   cp BZVAR       ; a name?
   jr z,XNNAME
   cp BZVAR+1
-  jr nz,XNCALL
+  jr z,XNNAME
+  call ATEND     ; or nothing
+  jp nz,SYNERR
+  jr XNCALL
 
 XNNAME:
   inc hl
@@ -993,10 +1002,11 @@ XNCALL:
 
 XGOSUB:
   ld (BODYAT),hl
-  ld de,12       ; past them and the
+  ld de,9        ; past them and the
   add hl,de      ; line, to return to
+  call TOKSKIP   ; past the line
   ld de,FORRES
-  call BODYSET
+  call BODYSET   ; the nine bytes
   ld de,(RT_CTX)
   ld hl,(BODYAT)
   call CT_PSR    ; the frame
@@ -1071,6 +1081,8 @@ ONPLP:
   cp BZINT       ; a line number
   jr z,ONPREF
   cp BZLADDR     ; or its address
+  jr z,ONPREF
+  cp BZNUM       ; or one as text
   jp nz,SYNERR
 
 ONPREF:
@@ -1095,6 +1107,8 @@ ONPEND:
 ; the newest GOSUB's return in HL.
 
 XRETURN:
+  call ATEND     ; nothing after it
+  jp nz,SYNERR
   call CT_RET    ; HL = the return
   jp (hl)        ; FORRES, through it
 

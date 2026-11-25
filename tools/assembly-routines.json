@@ -877,7 +877,10 @@
     "RSTEND",
     "XCLS",
     "XRANDZ",
-    "XRAND"
+    "XRAND",
+    "XEND",
+    "ATEND",
+    "LRTEXT"
   ],
   "src/baz/bzcall.asm": [
     "XDCALL",
