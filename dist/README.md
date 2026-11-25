@@ -13,7 +13,7 @@ release.
 (`dist/TAS.COM`, SHA-256 `78541bbd…`), given as its fourth argument. The
 harness's own TAS gives the same bytes. It runs a `.BAS` file straight from disk,
 `BAZ NAME`, with the runtime library built in, so it needs no
-`BAZA.RTL`. It is a preview: `DEF CALL`, `CALL`, `VARPTR`, `HEX$`
+`BAZA.RTL`. It is a preview: `DEF CALL`, `CALL`, `REG`
 and the other statements and functions it does not yet run stop the
 program with NOT IMPLEMENTED.
 
