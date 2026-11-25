@@ -4,8 +4,8 @@
   "artifacts": {
     "TAS.COM": {
       "built": "tools/build-tas.sh",
-      "bytes": 10788,
-      "sha256": "0ceacfa1d33436a9413bd3469233403bb3355c92aa4631f7188e31f94cef25f3"
+      "bytes": 10923,
+      "sha256": "efc4ee2a77f5f005c88e3fe0965034175461b3e619a8951cd2f84f665f3734f4"
     }
   }
 }

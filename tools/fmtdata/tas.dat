@@ -102,7 +102,7 @@
       "path": "tas/src/out.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "e9299138c54329cb8ce380b45df2d7d48dfac49544aeeca649d47c579e2ec2de"
+      "sha256": "a07309ad82deb0b88875e776ebb00d05e308447fd7ceacf64a693e016801bc8b"
     },
     {
       "path": "tas/src/src.asm",
@@ -3063,31 +3063,38 @@
     },
     {
       "path": "tas/src/out.asm",
-      "line": 223,
+      "line": 238,
       "text": "  DB \"$$O\"",
       "sha256": "ff83a8af0cfdb3f882b8f6627c2eff897067cafb996f5aa70d787f18f4fd5708",
-      "reason": "Exact changed work-file name row: NAME.$$O, reviewed with the rename status change"
+      "reason": "Exact changed work-file name row: NAME.$$O, reviewed with the rename status change Line moved by the move-aside change; text unchanged."
     },
     {
       "path": "tas/src/out.asm",
-      "line": 228,
+      "line": 265,
+      "text": "  DB \"$$P\"",
+      "sha256": "8c5046d521e7e71d8a321848e7cede81f85ffcdd5cb0dac7f145134fb4357b4c",
+      "reason": "Exact new holding-name row: NAME.$$P (TXTHOLD), reviewed with the move-aside change"
+    },
+    {
+      "path": "tas/src/out.asm",
+      "line": 243,
       "text": "TXTOK:    ISTR  \" written\\r\\n\"",
       "sha256": "f7e480cd6eeb9c408f91cbe00a83ff7d06656b313dda038e23f08e59c8a79338",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the rename and read-status change; text unchanged."
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the rename and read-status change; text unchanged. Line moved by the move-aside change; text unchanged."
     },
     {
       "path": "tas/src/out.asm",
-      "line": 389,
+      "line": 488,
       "text": "TXTSES:   DB    \"SES\"",
       "sha256": "4b68d301ecee6597924909a64efd8ce3ada0609cf9a6b16c52d4c757ead39bcd",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the rename and read-status change; text unchanged."
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the rename and read-status change; text unchanged. Line moved by the move-aside change; text unchanged."
     },
     {
       "path": "tas/src/out.asm",
-      "line": 393,
+      "line": 492,
       "text": "TXTERR:   DB    \"ERR\"",
       "sha256": "2617582fb658cc8e4c6861df99d5e725234e63428d8738b690a321164bf102cb",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the rename and read-status change; text unchanged."
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the rename and read-status change; text unchanged. Line moved by the move-aside change; text unchanged."
     },
     {
       "path": "tas/src/src.asm",
@@ -5695,10 +5702,10 @@
     },
     {
       "path": "tas/src/out.asm",
-      "line": 385,
+      "line": 484,
       "text": "TXTTED:   DB    0,\"TED     \"",
       "sha256": "e39083855009f17ccca1a264a6cce0bfac3f4fbeb83e59f2bae62eb06e57ac87",
-      "reason": "Exact current unlabelled directive/data continuation bytes. Line moved by the rename and read-status change; text unchanged."
+      "reason": "Exact current unlabelled directive/data continuation bytes. Line moved by the rename and read-status change; text unchanged. Line moved by the move-aside change; text unchanged."
     }
   ],
   "exceptions": [
