@@ -55,12 +55,14 @@ host checks every file byte for byte.
 
 | Save | A seconds | B seconds | Sector writes |
 | --- | ---: | ---: | ---: |
-| 30 KiB, with a previous backup | 30.58 | 30.55 | 259 / 256 |
-| 64 KiB, with a previous backup | 65.62 | 65.63 | 543 / 537 |
+| 30 KiB, with a previous backup | 28.49 | 28.46 | 259 / 256 |
+| 64 KiB, with a previous backup | 59.38 | 59.37 | 543 / 537 |
 
 These are guest-cycle seconds at 4 MHz, from the document in the engine to
 the marker deleted. They include the edited document's rendering, which reads
-the source's unchanged spans. A first Save, with no old file, and the
+the source's unchanged spans. The render runs in one read scope, so the
+source stays open throughout: without it the reader opened and closed the
+source for every record, 240 more open and close pairs for 30 KiB, 2 s. A first Save, with no old file, and the
 refusal with a marker present pass too. So does a stale `NAME.$$$` with no
 marker, which a Save replaces.
 
@@ -118,8 +120,6 @@ from 31,957 to 25,920 bytes.
 
 ## Not yet
 
-- A Save of 30 KiB is about 2 s slower than with the backup layer, which
-  cached one source record; not yet looked into.
 - The marker and the files are on the source's drive; the name is the
   fixture's `SOURCE`.
 

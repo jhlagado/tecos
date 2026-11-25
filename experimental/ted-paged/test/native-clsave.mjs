@@ -56,6 +56,7 @@ const row=(name,r,q)=>{const {cuts,...rest}=q;rows.push({case:name,drive:DRIVES[
 for(const drive of [1,2])for(const size of [30720,65536]){
   const r=setup({size,drive,bak:Buffer.from('previous backup\r\n\x1a')});edits(r);
   const q=save(r);assert.equal(q.error,0,JSON.stringify(q));assert.equal(q.state,4);complete(r.image,r);
+  assert.ok(q.bdos[15]<20,`the render reopened the source: ${q.bdos[15]} opens`);
   row(`Save ${size/1024} KiB with a previous backup`,r,q);
 }
 
@@ -140,6 +141,7 @@ for(const drive of [1]){
     'the CRC cache: VQCAP is set from VQSIZE as a batch opens, and only VQCOUNT entries, 0 after the close, are read':['VQCAP','VQCRC'],
     'file control blocks whose drive and bytes 12 to 35 are cleared before each open':['VWFCB','VTFCA','VTFCB','IDFCB'],
     'per-call scratch of the tree, batch, split, range, coalesce and pack code, set before it is read in each call':['VSPAN','VLEFT','VTOTAL','VBFIRST','VBVERIFY','VBWCRC','VBRCRC','VPCOUNT','VPFMT','VPLOOP','VPPTR','VPITEM','VPSUM','VPTEMP','VPREF','VJH0','VJLEN','VSFIRST','VSLEAF','VSRPOS','VSHGT','VSCNT','VSLNUM','VSRNUM','VSLEN','VSNEED','VEHAS','VEFIRST','VEBEFORE','VEPOS','VEOLDLEN','VENEWLEN','VEINLEN','VEHEIGHT','VEBH','VCFIRST','VCLEFT','VCREND','VCPTR','VCITEM','VCHGT','VCNL','VCNR','VCNCNT','VCCOUNT','VCLLEN','VCFULL','VCREF'],
+    'the read scope: VHBEGIN sets them, and they are read only while VHACT, 0 after the close, is set':['VHMODE','VHFPTR'],
     'per-call scratch of text reads, appends and the document reader':['VTCOPY','VTSPTR','VTLIMIT','VTOFF','VTREC','VTEND','VACOUNT','VACHUNK','VAINPTR','VAPOS','VATEMP','VAADD','VJRLEFT','VJROUT','VJRP','VJRADD'],
   };
   const allowed=new Set(Object.values(ALLOWED).flat()),unexplained=differ.filter(n=>!allowed.has(n));

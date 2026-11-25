@@ -62,6 +62,22 @@ CLSAVE:
   jp z,CLIO
   ld a,1
   ld (CLSTATE),a
+
+; One read scope for the whole render,
+; so the source stays open instead of
+; opening and closing for each record.
+
+  ld a,(VHPOL)
+  push af
+  ld a,1
+  ld (VHPOL),a
+  call VHBEGIN
+  pop af
+  ld (VHPOL),a
+  ld a,(VERR)
+  or a
+  jp nz,CLIO
+  ld a,1
   ld (VAACT),a
   ld hl,XSPOS
   ld de,VPOS
@@ -97,6 +113,9 @@ CLSAVE:
 
 .written:
   call CLEND
+  ld a,(VERR)
+  or a
+  jp nz,CLIO
   ld c,16
   call CLFILE
   cp 4
@@ -596,13 +615,17 @@ CLFLUSH:
   or a
   ret
 
+; Ends the render: the cursor back, the
+; busy flag down, the read scope closed.
+; VERR reports the scope's close.
+
 CLEND:
   ld hl,VPOS
   ld de,XSPOS
   call COPY32
   xor a
   ld (VAACT),a
-  ret
+  jp VHEND
 
 CLIOX:
   call CLEND
