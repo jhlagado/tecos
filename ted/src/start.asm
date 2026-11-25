@@ -81,19 +81,22 @@ STDRVT:   DB    0
 
 STMDRV:   DB    0
 
-; Takes RST 1 to RST 5 for TED's most
+; Writes RST 1 to RST 5 for TED's most
 ; called routines, each call one byte
-; where a CALL is three. The caller's
-; five slots wait in RSTBUF. Runs from
-; ENTRY, while this overlay is whole.
-; Changes A, BC, DE, HL.
+; where a CALL is three. They are the
+; running program's: TED saves nothing,
+; and the warm boot it ends with, or
+; the one a chain goes through, sweeps
+; them (Origo KD-434). Runs from ENTRY,
+; while this overlay is whole. Changes
+; BC, DE, HL.
 
 RSTIN:
   ld hl,RSTIMG
-  ld de,RSTBUF
+  ld de,$0008
   ld bc,40
   ldir
-  jp RSTSWP
+  ret
 
 ; The five slots as TED puts them: a
 ; jump in each, the rest zero.
@@ -292,13 +295,10 @@ STRUN:
                  ; the program.
   call BLDTXT    ; Then !TED, to come
                  ; back.
-  call RSTSWP    ; The caller's restart
-                 ; vectors back.
   ld c,47        ; Doesn't return unless
                  ; it refuses.
   call CALLBDOS  ; Function 47 uses the
                  ; line at the DMA.
-  call RSTSWP    ; TED's again.
 
 ; Refused: the work file opens, with
 ; the message.

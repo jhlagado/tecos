@@ -533,31 +533,26 @@ cases.push({
   expect: (x) => /F5 Run  F9 Build/.test(x.help) && /^Open:/.test(x.open),
 });
 
-// 3i. TED takes RST 1 to RST 5 (0008h to 002Fh) while it runs and gives the
-// caller's back before it chains and before its warm boot (Origo KD-434).
-// Marker bytes go into the five slots at the prompt; the chain must find
-// them there.
-const MARKS = Array.from({ length: 40 }, (_, i) => 0x40 + i);
+// 3i. RST 1 to RST 5 (0008h to 002Fh) are the running program's: TED writes
+// its five jumps at its start and saves nothing, and the warm boot it ends
+// with sweeps them (Origo KD-434). RST 6, the debugger's, stays as it was:
+// a marker put there at the prompt is still there while TED edits, and
+// after a chain the TED that comes back has written its jumps again.
 const slots = (m) => Array.from({ length: 40 }, (_, i) => m.read(8 + i));
+const jumps = (m) => [0, 8, 16, 24, 32].every((o) => slots(m)[o] === 0xc3);
+const RST6 = [0xc3, 0x34, 0x12, 0, 0, 0, 0, 0xc9];
+const rst6 = (m) => Array.from({ length: 8 }, (_, i) => m.read(0x30 + i));
 cases.push({
   id: "rst-vectors",
   run(ted) {
-    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM }, STAND.good, {}, (m) => MARKS.forEach((b, i) => m.write(8 + i, b)));
-    const x = { during: [0, 8, 16, 24, 32].every((o) => slots(r.m)[o] === 0xc3) };
-    const cpu = r.m.cpu.cpu, step = r.m.step.bind(r.m);
-    r.m.step = () => { if (r.m.pc === 5 && cpu.c === 47 && x.atChain === undefined) x.atChain = JSON.stringify(slots(r.m)) === JSON.stringify(MARKS); return step(); };
-    try { burst(r.m, F9, "the build's return", () => back(r)); } finally { r.m.step = step; }
-    x.again = [0, 8, 16, 24, 32].every((o) => slots(r.m)[o] === 0xc3);
-    // The TED that came back started after the chain's warm boots, which
-    // leave each slot seven zeros and a RET: those it must give back.
-    const swept = Array.from({ length: 40 }, (_, i) => (i % 8 === 7 ? 0xc9 : 0));
-    r.m.enqueueInput("\x11", "matrix");
-    r.m.runUntil(() => { r.m.pumpInput(); if (r.m.pc === 0 && x.atBoot === undefined) x.atBoot = slots(r.m); return x.atBoot !== undefined; }, LIMIT, "the quit");
-    x.atBootBack = JSON.stringify(x.atBoot) === JSON.stringify(swept);
-    delete x.atBoot;
+    const r = start(ted, "HELLO.ASM", { "HELLO.ASM": GOODASM }, STAND.good, {}, (m) => RST6.forEach((b, i) => m.write(0x30 + i, b)));
+    const x = { during: jumps(r.m), rst6: JSON.stringify(rst6(r.m)) === JSON.stringify(RST6) };
+    r.at();
+    burst(r.m, F9, "the build's return", () => back(r));
+    x.again = jumps(r.m);
     return x;
   },
-  expect: (x) => x.during && x.atChain && x.again && x.atBootBack,
+  expect: (x) => x.during && x.rst6 && x.again,
 });
 
 // 4. ^T D is gone with the rest of ^T: on a .BAS ^T rings, chains

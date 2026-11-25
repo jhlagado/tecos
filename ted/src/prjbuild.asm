@@ -642,14 +642,11 @@ BLDCH0:
   call COMEX1    ; Restore console
                  ; state before the
                  ; CCP command chain.
-  call RSTSWP    ; The caller's restart
-                 ; vectors back.
   ld c,47        ; On success nothing
                  ; here runs again.
   call CALLBDOS  ; Still here: a
                  ; refusal, or no
                  ; function 47.
-  call RSTSWP    ; TED's again.
   ld hl,SESFLG
   ld a,(hl)
   and $9F        ; Clears bits 5 and 6,

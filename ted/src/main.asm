@@ -37,7 +37,6 @@ ENTRY:
                  ; before any code that
                  ; uses them.
   call RUN
-  call RSTSWP    ; The caller's back.
   jp WARMBOOT
 
 ; EditorEntryMemory
