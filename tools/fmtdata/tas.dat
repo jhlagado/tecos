@@ -24,7 +24,7 @@
       "path": "tas/src/debug.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "7e8c3e462bc60f48710c9f71398c3059a6d3327e1c9efe860950da528251cdb3"
+      "sha256": "b11d2ca5766d499461c436e1e017022b52fffefa2148d2d9846394dcb145a35d"
     },
     {
       "path": "tas/src/dirs.asm",
@@ -1145,24 +1145,24 @@
     },
     {
       "path": "tas/src/debug.asm",
-      "line": 38,
+      "line": 45,
       "text": "  DB \"$$D\"",
       "sha256": "13bea16ad394cb51e58c57ccf211994b2ffd43cde8d55577b9d27b866b43a881",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "reason": "Exact current unlabelled directive/data continuation bytes; line moved by the drive change; text unchanged."
     },
     {
       "path": "tas/src/debug.asm",
-      "line": 41,
+      "line": 48,
       "text": "  DB \"TBG\"",
       "sha256": "13b184b5cef277235a288721fef29eec15c3c0348289d81e728f0de26edf8011",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "reason": "Exact current unlabelled directive/data continuation bytes; line moved by the drive change; text unchanged."
     },
     {
       "path": "tas/src/debug.asm",
-      "line": 494,
+      "line": 501,
       "text": "  DB \"TDBG\",2,0",
       "sha256": "0a152a5b390ea8f34693ae4e5aab96600301d7a4b14ce9702635d65e2aec9c88",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "reason": "Exact current unlabelled directive/data continuation bytes; line moved by the drive change; text unchanged."
     },
     {
       "path": "tas/src/dirs.asm",
