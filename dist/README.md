@@ -13,23 +13,27 @@ release.
 (`dist/TAS.COM`, SHA-256 `78541bbd…`), given as its fourth argument. The
 harness's own TAS gives the same bytes. It runs a `.BAS` file straight from disk,
 `BAZ NAME`, with the runtime library built in, so it needs no
-`BAZA.RTL`. It is a preview: `DEF FN`, `ON ERROR`, `GET`, `POKE`,
-`PEEK`, `TAB`, `SPC`, `CALL` and the other statements it does not yet
-run stop the program with NOT IMPLEMENTED.
+`BAZA.RTL`. It is a preview: `DEF CALL`, `CALL`, `VARPTR`, `HEX$`
+and the other statements and functions it does not yet run stop the
+program with NOT IMPLEMENTED.
 
 With `SHELL.SVC` resident, a TPA of 41,984 bytes, BAZ loads and runs the
-card's 26,804-byte `CAVERNS.BAS` with a few hundred bytes to spare. A
-program that uses `SQR`, `LOG`, `EXP`, `COS`, `SIN`, `TAN`, `ATN` or `^`
-keeps the 1,946-byte maths module and so has that much less room. BAZ
-gives `FOR` and `GOSUB` frames 512 bytes, about 73 deep, where a
-compiled program has 1,024.
+card's 26,804-byte `CAVERNS.BAS` with a few hundred bytes to spare. The
+statements and functions few programs use are in a tail at the end of
+`BAZ.COM`: the maths functions and `^`, `DEF FN`, `PEEK`, `POKE`,
+`OUT`, `WAIT`, `INP`, `FRE`, `POS`, `ON ERROR`, `RESUME`, `ERR`, `ERL`
+and `SWAP`. A program that uses none of them loads over the tail; one
+that uses any has the tail read back from `BAZ.COM`, on the drive it was
+loaded from, so `BAZ.COM` must keep that name. BAZ gives `FOR` and
+`GOSUB` frames 512 bytes, about 73 deep, where a compiled program has
+1,024.
 
 | File | Bytes | Notes |
 | --- | ---: | --- |
 | `BAZA.COM` | 13,440 | workspace and stack outside the file |
 | `BAZA.RTL` | 13,056 | library format 1 |
 | `HELLO.COM` | 512 | 509 logical bytes |
-| `BAZ.COM` | 18,304 | the interpreter, a preview |
+| `BAZ.COM` | 19,584 | the interpreter, a preview |
 
 The supported language and sizes are in [the README](../README.md) and
 [docs/size-account.md](../docs/size-account.md).
