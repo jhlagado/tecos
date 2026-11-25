@@ -62,10 +62,13 @@ FILLW:
                  ; frame's FCB.
   call BDOS
   pop de
-  or a           ; Non-zero from the
-                 ; BDOS: no more
-                 ; records.
-  jr nz,.eof
+  cp 1           ; 1 is the end of the
+                 ; file. Any other
+                 ; non-zero is a read
+                 ; error, not an end.
+  jr z,.eof
+  or a
+  jp nz,ERREAD
   call SPINSTEP  ; One tick per source
                  ; record read.
   ld hl,(RECS)   ; RECS counts records

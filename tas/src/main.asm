@@ -221,8 +221,8 @@ START:
 
 NOTYPE:
   ld a,(hl)
-  cp '$'         ; $$$ and $$D are both
-                 ; work files.
+  cp '$'         ; $$O, $$D, $$H: work
+                 ; files.
   jr z,.bad
   ld de,TXTDBG
   call TYPEQ     ; NZ: not the debug

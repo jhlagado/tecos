@@ -68,7 +68,7 @@ OUTPUT:
 
 .fits:
 
-; OUTMK makes the work file NAME.$$$,
+; OUTMK makes the work file NAME.$$O,
 ; removing any left from an earlier
 ; build. The window calls this part on
 ; its own, with a return in place
@@ -168,7 +168,8 @@ OUTREC:
 ; order preserves an output named
 ; TED.ERR. It then prints the output
 ; name. A failed close is a disk error.
-; The rename status is not checked.
+; A failed rename is one too, and no
+; success is printed.
 
 OUTCLOSE:
   ld c,FBCLOSE   ; Closes the work file.
@@ -198,8 +199,14 @@ OUTCLOSE:
   ld c,FBREN     ; The work file takes
                  ; the output's name.
   call TBD
+  inc a          ; FFh: the rename
+                 ; failed.
+  jp z,ERRENAME
   call DBGSHIP   ; The debug file goes
                  ; with it.
+  inc a          ; FFh: its rename
+                 ; failed.
+  jp z,ERRENAME
 
 ; Tell the user it worked.
 
@@ -213,14 +220,14 @@ OUTCLOSE:
                  ; back to the CCP.
 
 TXTWORK:
-  DB "$$$"
+  DB "$$O"
 
 ; What a good build prints after
 ; the name.
 
 TXTOK:    ISTR  " written\r\n"
 
-; WORKNM names NAME.$$$ in the work
+; WORKNM names NAME.$$O in the work
 ; file's FCB, the output's drive
 ; and name. Changes BC, DE, HL and
 ; flags; A is kept.
@@ -278,7 +285,7 @@ ROTEST:
 
 ; TEDF names TED.xxx in the work
 ; file's FCB, BC at the type. A closed
-; NAME.$$$ may still be on the disk:
+; NAME.$$O may still be on the disk:
 ; its FCB is free once it is closed.
 ; Changes all registers.
 

@@ -413,6 +413,20 @@ ERROR:
 
 TXTNL:    ISTR  "\r\n"
 
+; ERREAD: a source read gave a status
+; other than the end of the file.
+
+ERREAD:
+  ld a,34
+  jp ERROR
+
+; ERRENAME: the output or the debug
+; file could not take its name.
+
+ERRENAME:
+  ld a,35
+  jp ERROR
+
 ; PRCOLON prints a colon, then HL in
 ; decimal with no leading zeros.
 

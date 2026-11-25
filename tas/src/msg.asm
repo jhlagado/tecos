@@ -164,3 +164,11 @@ MSGS:
 ; marked read-only
 
   DB "read-onl",'y'+$80
+
+; 34: a source read failed
+
+  DB "source read faile",'d'+$80
+
+; 35: a rename failed
+
+  DB "rename faile",'d'+$80
