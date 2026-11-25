@@ -103,51 +103,59 @@ CLSAVE:
   call CLFLUSH
   jp nz,CLIO
 
-; Read it back: the same count and CRC.
+; Read it back by the engine's own
+; identity reader, IDSCAN, aimed at
+; NAME.$$$: the same count and CRC. Its
+; result is NAME.TXT's identity once
+; the names move, which CLAGAIN uses.
 
   ld hl,CLCRC
   ld de,CLWCRC
   ld bc,4
   ldir
-  call CLCRC0
-  ld hl,CLTEMP
-  call ZERO32
+  ld hl,IDDRIVE
+  ld de,CLIDSV
+  ld bc,12
+  ldir
+  ld hl,CLNAME
+  ld de,IDDRIVE
+  ld bc,9
+  ldir
   ld a,2
-  call CLSET
-  ld c,15
-  call CLFILE
-  inc a
-  jp z,CLIO
-  ld de,XBUF
-  ld c,26
-  call BDOS
-
-.back:
-  ld c,20
-  call CLFILE
-  cp 1
-  jr z,.eof
+  call CLTYPE
+  ld de,IDNAME+8
+  ld bc,3
+  ldir
+  call IDSCAN
+  ld hl,CLIDSV
+  ld de,IDDRIVE
+  ld bc,12
+  ldir
+  ld a,(IDERR)
   or a
   jp nz,CLIO
-  ld ix,XBUF
-  ld c,128
-  call CLCRCU
-  ld hl,CLTEMP
-  call INC32
-  jr .back
-
-.eof:
-  ld c,16
-  call CLFILE
-  ld hl,CLTEMP
+  ld hl,IDREC
   ld de,CLRECS
   call CMP32
   jp nz,CLIO
-  ld hl,CLCRC
+  ld hl,CLWCRC
+  ld b,4
+
+.invert:
+  ld a,(hl)
+  cpl
+  ld (hl),a
+  inc hl
+  djnz .invert
+  ld hl,IDCRC
   ld de,CLWCRC
   ld b,4
   call IDCMP
   jp nz,CLIO
+  ld hl,IDDATA
+  ld de,CLID
+  ld bc,12
+  ldir
   ld a,2
   ld (CLSTATE),a
 
@@ -607,5 +615,7 @@ CLCRC:    DS    4
 CLWCRC:   DS    4
 CLRECS:   DS    4
 CLTEMP:   DS    4
+CLID:     DS    12
+CLIDSV:   DS    12
 CLFCB:    DS    36
 CLMREC:   DS    128

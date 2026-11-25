@@ -2,12 +2,14 @@
 // read-back, then NAME.BAK out, NAME.TXT to NAME.BAK and NAME.$$$ to
 // NAME.TXT, a two-copy phase marker in NAME.$SV between them. Cold CLRECOV
 // after a stop at every sector write of the marker and the names, and at
-// sampled writes of NAME.$$$.
+// sampled writes of NAME.$$$. CLAGAIN reopens the engine on the saved file:
+// two resizing Saves in a row, the whole document read back through the
+// engine after each.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,join,dirname} from 'node:path';
-import {root,tecos,sha,sources,fixtureSha256,bin,s,wide,put,setword,rig} from './clfixtur.mjs';
+import {root,tecos,sha,sources,fixtureSha256,bin,s,word,wide,put,setword,rig} from './clfixtur.mjs';
 const {volume}=await import(pathToFileURL(join(tecos,'test/lib/fixtures.mjs')));
 const runnerSha256=sha(readFileSync(fileURLToPath(import.meta.url))),rows=[];
 const canonical=b=>{const out=Buffer.alloc(Math.ceil(b.length/128)*128,26);b.copy(out);return out;};
@@ -88,6 +90,24 @@ for(const drive of [1,2]){
 // it and NAME.$$$, leaving the old file.
 {const r=setup({size:1024,extra:[{drive:'A',name:'SOURCE.$$$',bytes:Buffer.from('new\x1a')},{drive:'A',name:'SOURCE.$SV',bytes:Buffer.alloc(256,7)}]});
  const c=recover(r.image,1);assert.equal(c.error,0);untouched(c.image,r,null);rows.push({case:'torn marker dropped',error:c.error});console.log(`${rows.length}: torn marker dropped`);}
+
+// 7. Save, CLAGAIN, edit, Save, CLAGAIN: the engine reads the saved file, the
+// second Save keeps the first as NAME.BAK, and each reopened document reads
+// back whole through the engine.
+const ram=(r,p,n)=>Buffer.from(Array.from({length:n},(_,i)=>r.m.read(p+i)));
+function full(r){r.call('VTDROP');r.m.write(s.OVCVALID,0);assert.equal(r.call('VABEGIN').error,0);for(let at=0;at<r.expected.length;){put(r.m,s.VPOS,at);setword(r.m,s.VTREQ,128);assert.equal(r.call('VAREAD').error,0);const n=r.m.read(s.VTN);assert.ok(n>0);assert.deepEqual(ram(r,s.VTOUT,n),r.expected.subarray(at,at+n));at+=n;}assert.equal(r.call('VAEND').error,0);}
+function again(r,name){const q=r.call('CLAGAIN');assert.equal(q.error,0,JSON.stringify({q,verr:r.m.read(s.VERR)}));assert.equal(wide(r.m,s.VDOC),r.expected.length);full(r);rows.push({case:name,drive:DRIVES[r.drive],bytes:r.expected.length,...q});console.log(`${rows.length}: ${name} ${q.secondsAt4MHz.toFixed(2)} s`);}
+for(const drive of [1]){
+  const r=setup({size:30720,drive,bak:Buffer.from('previous backup\r\n\x1a')});edits(r);
+  let q=save(r);assert.equal(q.error,0);complete(r.image,r);row('first of two Saves, 30 KiB',r,q);
+  again(r,'CLAGAIN after the first Save');
+  const first=canonical(r.expected);r.old=read(r.image,drive,'SOURCE.TXT');assert.deepEqual(r.old,first);
+  edit(r,100,4000,Buffer.from('shrunk\r\n'));for(let i=0;i<9;i++)edit(r,r.expected.length,0,Buffer.alloc(1000,0x41+i));
+  q=save(r);assert.equal(q.error,0);complete(r.image,r);assert.deepEqual(read(r.image,drive,'SOURCE.BAK'),first);row('second Save after the reopen',r,q);
+  again(r,'CLAGAIN after the second Save');
+  r.old=read(r.image,drive,'SOURCE.TXT');
+  edit(r,0,0,Buffer.from('third\r\n'));q=save(r);assert.equal(q.error,0);complete(r.image,r);row('third Save after the reopen',r,q);
+}
 
 for(const [f,h] of Object.entries(sources))assert.equal(sha(readFileSync(join(root,'experimental/ted-paged/src',f))),h);
 assert.equal(sha(readFileSync(fileURLToPath(import.meta.url))),runnerSha256);

@@ -20,6 +20,7 @@ VJLOWEND:
 
 %INCLUDE "xport.asm"
 %INCLUDE "clsave.asm"
+%INCLUDE "clagain.asm"
 
 VXEND:
   DS ($6700-$)>>15

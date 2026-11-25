@@ -77,11 +77,25 @@ the dirty line at once. A Save of 30 KiB writes about 243 records and 259
 sectors. Writes held until a line fills would cut that about fourfold. It is
 a ROM decision, with TEC-OS.
 
+## Reopening after a Save
+
+After a Save the engine still reads unchanged spans from the old file, now
+`NAME.BAK`, which the next Save deletes. `CLAGAIN` reopens on the new
+`NAME.TXT`. For now it reloads the program from its COM file, which puts every
+variable back as loaded, through a 62-byte loader copied to 8000h. It then
+deletes the session's private files and opens the document again. Three
+Saves in a row, with a reopen after each, read the whole document back
+through the engine, and each Save keeps the one before as `NAME.BAK`. A
+reopen of 30 KiB takes 16.6 s: the reload, and two full reads of the new
+file as it opens.
+
+The loader is a stopgap. It is replaced next by an explicit close in each
+module, private files named `TED.xxx`, and no original-record backup or
+journal, which the classic Save does not need because it never writes into
+the source.
+
 ## Not yet
 
-- After a Save the engine still reads unchanged text from the old file, now
-  `NAME.BAK`, and the next Save deletes it. The editor must reopen on the new
-  `NAME.TXT` after each Save. That is the next slice.
 - `CLRECOV` is a separate entry, not yet called when the editor opens.
 - The marker and the files are on the source's drive; the name is the
   fixture's `SOURCE`.

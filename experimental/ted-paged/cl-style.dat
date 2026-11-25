@@ -329,13 +329,19 @@
       "path": "src/clsave.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "6307ce5914be4c5f548f5e49c151b808ce4721a6770e471501fdac2420daab33"
+      "sha256": "8fb4291983b5810478dc0ad2ae8eeeb3300eca406d72acf903c0a8742daca6ef"
     },
     {
       "path": "src/clprobe.asm",
       "namespace": "vindex",
       "kind": "source",
-      "sha256": "d2c96a8bee54f9dfca202224dabb5df19d3146aa43c65e3d67fbada3088e2fab"
+      "sha256": "27eab84fd6ceff096874474db326a3f84dfd561a368ff75e0f6dac041f4d588e"
+    },
+    {
+      "path": "src/clagain.asm",
+      "namespace": "vindex",
+      "kind": "source",
+      "sha256": "f00334230ea858b648d65dba4ba73fbb1d530407a6b2a2e5722a78e2674c13fc"
     }
   ],
   "protectedRows": [
@@ -5262,84 +5268,98 @@
     },
     {
       "path": "src/clsave.asm",
-      "line": 600,
+      "line": 608,
       "text": "CLERR:    DB    0",
       "sha256": "b461784e06003a05a9f7002c02069b3171744167675ceb5679c5bc9dcf7ba085",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 601,
+      "line": 609,
       "text": "CLSTATE:  DB    0",
       "sha256": "956b39172b29f7cbf360cdc34b5c3164b2873f938f0a489901cd3989641e7590",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 602,
+      "line": 610,
       "text": "CLRRES:   DB    0",
       "sha256": "a7faa65ee081eb3ffd01a360d0ab8e580af8345626509d04615ce41a7fda732e",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 603,
+      "line": 611,
       "text": "CLNAME:   DB    1,\"SOURCE  \"",
       "sha256": "18d1c88ed86d0412b66a10ce495f602d8cb2a43dc1dd15ec2826da0a4c7df1cc",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 604,
+      "line": 612,
       "text": "CLTYPES:  DB    \"TXTBAK$$$$SV\"",
       "sha256": "7a69fb38aef1c713327e33e086fe4ef17421922bf2718e91a2809393363a5cae",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 605,
+      "line": 613,
       "text": "CLMAGIC:  DB    \"CLS1\"",
       "sha256": "f93b751b6002dedbee9fa02da5b0a3b7963b08058d25bc4a5d09c2ad08ee5ef2",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 606,
+      "line": 614,
       "text": "CLCRC:    DS    4",
       "sha256": "fbcf18e08c6bdece1433aaa4b677561b6ab2e9b52af98a03d7d634be76999a17",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 607,
+      "line": 615,
       "text": "CLWCRC:   DS    4",
       "sha256": "1602a18eed01a12312ce4c45f64ce9ae2593942db7cc289c652680746bc10ed8",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 608,
+      "line": 616,
       "text": "CLRECS:   DS    4",
       "sha256": "ec4a4f2a50cc46f98d3389bef778d132aefef632b94c38cb606ca5728ef4aba0",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 609,
+      "line": 617,
       "text": "CLTEMP:   DS    4",
       "sha256": "ae39f6c9cc5e76b2af1ba1ee089d9fb23d9549e2005d17d0e7662f560b142953",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 610,
+      "line": 618,
+      "text": "CLID:     DS    12",
+      "sha256": "fd85beacc3ea1cf4d52a420b395eb223f631ba860db10ff2e51ee94f3e6a07a3",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 619,
+      "text": "CLIDSV:   DS    12",
+      "sha256": "466d45e61e3c38ccf357f695070e29f4e2cddb4a20a0060017cd3485a583b934",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clsave.asm",
+      "line": 620,
       "text": "CLFCB:    DS    36",
       "sha256": "a4bdd550a05c93a47f563ddcdd8d75fc4aa2c3e575e7ed049a8d2e8f5611e817",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clsave.asm",
-      "line": 611,
+      "line": 621,
       "text": "CLMREC:   DS    128",
       "sha256": "22009d560595c39ebdd01f192187521069964fbc69003ee152fd5537f598e5c6",
       "reason": "Localized hot Save link and disjoint data layout"
@@ -5360,23 +5380,275 @@
     },
     {
       "path": "src/clprobe.asm",
-      "line": 25,
+      "line": 26,
       "text": "  DS ($6700-$)>>15",
       "sha256": "b4a416692eaac7238d352ac05178b9cdb01e5c236406ef39b172ac282f756bab",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clprobe.asm",
-      "line": 26,
+      "line": 27,
       "text": "  DS $7400-$",
       "sha256": "2cb2d37bc7622633b495a1992b3c2401e9c7782bbbd2e4d711262de9c893c1e3",
       "reason": "Localized hot Save link and disjoint data layout"
     },
     {
       "path": "src/clprobe.asm",
-      "line": 33,
+      "line": 34,
       "text": "  DS ($8000-$)>>15",
       "sha256": "f6dd54f5b0098ce019b3d2ce97a6e0683c4fd261bc3d6b6cc9d9a17d8493b576",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 15,
+      "text": "CLHIGH    EQU   $8000",
+      "sha256": "f4c672d18e9bb81dc830919047712732e11db9a6b94191202808fcb9efe78196",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 16,
+      "text": "CLHFCB    EQU   CLHIGH+$60",
+      "sha256": "01244cc2e91492f4b4c05e41fe04ad9e1ba019407af7f1c05ec7a3a1772a9ce6",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 17,
+      "text": "CLHRET    EQU   CLHIGH+$90",
+      "sha256": "5cd1450175d4088cc0e0cc7ee610cab17dc83d87b1d15104943c106bc3cc04c0",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 18,
+      "text": "CLHSV     EQU   CLHIGH+$92",
+      "sha256": "7abc7b7e84b3931278e8022c812df1a3f3b1f97e80f76faa7a446dd96d6eea96",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 19,
+      "text": "CLHKEEP   EQU   CLHIGH+$A0",
+      "sha256": "7757db44c50ac875158195a032a0225938040c4e398e51c1a95569079572efb0",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 20,
+      "text": "CLHSP     EQU   CLHIGH+$200",
+      "sha256": "fb9bb14289676055e3428076f1dd8ae6dec8e8e3e8928856dba33f6f5315de93",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 116,
+      "text": "CLLSIZE   EQU   CLLEND-CLLOAD",
+      "sha256": "886a72c16bad1cc5544dcf3874f49883075c7bd9cb0a4c0883ae653d07834a9b",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 233,
+      "text": "  DW CRCFAST",
+      "sha256": "161ae5b3ad8a9512c051d1d1f13936c23f61805066b6f274965cc0e130d91337",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 234,
+      "text": "  DB 1",
+      "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 235,
+      "text": "  DW VFMODE",
+      "sha256": "876c023e80025adb4d6fc994d251c3c8df25b94aee858ded6141368c799c1078",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 236,
+      "text": "  DB 1",
+      "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 237,
+      "text": "  DW VTMODE",
+      "sha256": "215aace3e8daa067d6522bd844f3ee9f8420015b115d6852013b1a5bc67937b4",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 238,
+      "text": "  DB 1",
+      "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 239,
+      "text": "  DW VQMODE",
+      "sha256": "be25f5bad41376409c9fd860f42c49a8922d9432eeedf3e56edcd2fe1af61bff",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 240,
+      "text": "  DB 2",
+      "sha256": "bfaa180c89134b7eacdacc16a63128ef794551496b2ab06e704908c25eb00828",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 241,
+      "text": "  DW VEMODE",
+      "sha256": "0a1e2d144df93b9dd9e04bda07f706b3669f2d55e67c464e49c267f89376c2a0",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 242,
+      "text": "  DB 1",
+      "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 243,
+      "text": "  DW JSKIP",
+      "sha256": "5163bec4d547ff2db1b7a539a3b8cab41fe2157b5af9e981fd62b3e67e97d64a",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 244,
+      "text": "  DB 1",
+      "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 245,
+      "text": "  DW VDISK",
+      "sha256": "a5d9ee2f8e9302d14b897959020f897855a889995500297e96b6507af906e438",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 246,
+      "text": "  DB 1",
+      "sha256": "1ec7ba049d9c315ab7fe462a4ccf980a3868e20cdd840e7d8b048015347abbba",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 247,
+      "text": "  DW CLNAME",
+      "sha256": "598d2750fbdcf01ab503a00aaa2fe6759904869e0d5e4b92b3ddeca3d7f9ee09",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 248,
+      "text": "  DB 9",
+      "sha256": "a654434feb84c3c2efda830d7b0ea171ab9a0c4186b7970d3466ffa10a6781a0",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 249,
+      "text": "  DW VPOS",
+      "sha256": "980de740436932c1c54ef7f83e1660fb9a9129326780f4699330515fd476c2ab",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 250,
+      "text": "  DB 4",
+      "sha256": "237232c112c0408e1f8836743ef0a573adf961471ad5a8cae8b6e24ea4b45db8",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 251,
+      "text": "  DW 0",
+      "sha256": "96176ed98b805691304a4ca2e564a0b22dc8eae54af7f9d3989b424e9465b746",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 252,
+      "text": "  DB 0",
+      "sha256": "ed7878297523ef115d0c3a34d614e02eee667460cfafad8875b212b832f32b07",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 257,
+      "text": "  DW VFCB",
+      "sha256": "84972338e8a508f399852550cbc7212432cdc5dcf703ca48fab1c6a3eeb02848",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 258,
+      "text": "  DW VAFCB",
+      "sha256": "f8abef27c40d3a574473401d1066df66a8faf970225a013ca416292581c78fc2",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 259,
+      "text": "  DW OVDFCB",
+      "sha256": "cf64650062888ecfe0f298a092941d6618300204a84a56662a998e6194b734e7",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 260,
+      "text": "  DW JFCB0",
+      "sha256": "3be722d670af743d03d1229a4a99640e7695021775e23f1444f7a8e372af4d01",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 261,
+      "text": "  DW JFCB1",
+      "sha256": "a0d14d836628aeaa5ba954daeb9b88baeb3469b7a9c893f118271fd35d7344b9",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 262,
+      "text": "  DW JWFCB0",
+      "sha256": "9b498b3ae1129e4d0078b57ca47f87b35911599376514d652181f6267c480c17",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 263,
+      "text": "  DW JWFCB1",
+      "sha256": "401782238d5958986755c1785edbbe094cc57481dbcdcf1371f48e47d4f9b4ed",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 264,
+      "text": "  DW 0",
+      "sha256": "96176ed98b805691304a4ca2e564a0b22dc8eae54af7f9d3989b424e9465b746",
+      "reason": "Localized hot Save link and disjoint data layout"
+    },
+    {
+      "path": "src/clagain.asm",
+      "line": 266,
+      "text": "CLSELF:   DB    0,\"CL      COM\"",
+      "sha256": "0d8db72f7c0048d7b1ff5a909f020c8735c60866dc34274007e60f25566b445c",
       "reason": "Localized hot Save link and disjoint data layout"
     }
   ],

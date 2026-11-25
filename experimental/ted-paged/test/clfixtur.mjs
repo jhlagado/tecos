@@ -11,7 +11,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
 const tecos=resolve(process.env.TECOS??join(root,'../tec-os'));
 const {boot,standardCard,volume}=await import(pathToFileURL(join(tecos,'test/lib/fixtures.mjs')));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm','vsplice.asm','vavl.asm','vstruct.asm','vsplit.asm','vrange.asm','vcoal.asm','vchunk.asm','vtext.asm','vofast.asm','vhread.asm','idcore.asm','vjbridge.asm','vjorig.asm','vjlayout.asm','vjio.asm','jprep.asm','jcheck.asm','japply.asm','jwcore.asm','vjsave.asm','vjprobe.asm','vfappend.asm','xport.asm','clsave.asm','clprobe.asm'];
+const files=['vprobe.asm','bdprobe.asm','v32.asm','crc32.asm','vcore.asm','vnode.asm','vbatch.asm','vpack.asm','vsplice.asm','vavl.asm','vstruct.asm','vsplit.asm','vrange.asm','vcoal.asm','vchunk.asm','vtext.asm','vofast.asm','vhread.asm','idcore.asm','vjbridge.asm','vjorig.asm','vjlayout.asm','vjio.asm','jprep.asm','jcheck.asm','japply.asm','jwcore.asm','vjsave.asm','vjprobe.asm','vfappend.asm','xport.asm','clsave.asm','clagain.asm','clprobe.asm'];
 const sources=Object.fromEntries(files.map(f=>[f,sha(readFileSync(join(root,'experimental/ted-paged/src',f)))]));
 const fixtureSha256=sha(readFileSync(fileURLToPath(import.meta.url)));
 const bin=await assemble({dir:join(root,'experimental/ted-paged/src'),root:'clprobe.asm',out:'CL.COM'});assert.equal(bin.code,0,bin.console);
@@ -49,7 +49,7 @@ function rig({card=null,foreign=false,full=false,reserveBytes=null,directoryFree
  };
  function call(name) {
   const at=trace.length,start=m.cycles;cpu.sp=s.STACK-2;m.write(cpu.sp,s.PARK&255);m.write(cpu.sp+1,s.PARK>>8);cpu.pc=s[name];
-  m.runUntil(()=>m.pc===s.PARK,6_000_000_000,name);assert.deepEqual(m.violations,[]);if(name.startsWith('CL')||card){}else if(name==='VOCTRL'||name==='VJSAVE')source=Buffer.from(volume(image,'A').read('SOURCE.TXT'));else assert.deepEqual(Buffer.from(volume(image,'A').read('SOURCE.TXT')),source);assert.deepEqual(Buffer.from(volume(image,'B').read('INSERT.TXT')),insertion);
+  m.runUntil(()=>m.pc===s.PARK,6_000_000_000,name);assert.deepEqual(m.violations,[]);if(card){}else if(name.startsWith('CL')){try{source=Buffer.from(volume(image,'A').read('SOURCE.TXT'));}catch{}}else if(name==='VOCTRL'||name==='VJSAVE')source=Buffer.from(volume(image,'A').read('SOURCE.TXT'));else assert.deepEqual(Buffer.from(volume(image,'A').read('SOURCE.TXT')),source);assert.deepEqual(Buffer.from(volume(image,'B').read('INSERT.TXT')),insertion);
   const t=trace.slice(at);return {error:m.read(name.startsWith('CL')?s.CLERR:name==='XPORT'?s.XERR:name==='VJSAVE'||name.startsWith('J')?s.JERR:name.startsWith('OV')?s.OVERR:name.startsWith('ID')?s.IDERR:s.VERR),result:word(m,s.VRESULT),root:word(m,s.VROOT),next:word(m,s.VNEXT),ready:m.read(s.VREADY),cycles:m.cycles-start,secondsAt4MHz:(m.cycles-start)/4_000_000,nodeWrites:t.filter(x=>x.fn===34).length,nodeReads:t.filter(x=>x.fn===33).length,flushes:t.filter(x=>x.fn===48).length};
  }
  const fault=(fn,n=1,options={})=>{injection={fn,left:n,hit:false,mode:'after',...options};return()=>{assert.ok(injection.hit);injection=null;};};
