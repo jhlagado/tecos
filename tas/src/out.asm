@@ -163,11 +163,12 @@ OUTREC:
   jr .rec
 
 ; OUTCLOSE closes the work file and
-; clears TED.ERR before replacing the
-; old output with the work file. This
-; order preserves an output named
-; TED.ERR. It then prints the output
-; name. A failed close is a disk error.
+; clears TED.ERR, then moves the old
+; output aside and places the work
+; file. This order preserves an output
+; named TED.ERR. It then prints the
+; output name. A failed close is a disk
+; error.
 ; A failed rename is one too, and no
 ; success is printed.
 
@@ -182,31 +183,45 @@ OUTCLOSE:
   call nz,HXWRITE
   call ERRCLR    ; A good build leaves
                  ; no record.
-  call WORKNM    ; ERRCLR used the work
-                 ; file's FCB.
-  ld de,OUTFCB   ; Only now does the
-                 ; earlier output go.
+
+; An old output moves aside first, so a
+; failed rename keeps it. Z: none there.
+
+  ld hl,OUTFCB
+  ld bc,OUTFCB+9
+  call ROQ
+  push af        ; Close, keeping flags.
+  call TBD0
+  pop af
+  jr z,.put
+  call ASIDE     ; The old output takes
+                 ; NAME.$$P.
+  call PUTOUT
+  inc a          ; FFh: placing failed.
+  jr z,.undo
+  call HOLDNM    ; The old output goes.
   ld c,FBDEL
-  call BDOS      ; A missing file is not
-                 ; an error here.
-  ld hl,OUTFCB   ; A rename FCB has the
-                 ; new name at offset
-                 ; 16.
-  ld de,TMPFCB+16
-  ld bc,12       ; Twelve bytes: drive,
-                 ; name, type.
-  ldir
-  ld c,FBREN     ; The work file takes
-                 ; the output's name.
   call TBD
+  jr .placed
+
+.undo:
+  call RESTORE   ; The old output comes
+                 ; back, as far as the
+                 ; disk allows.
+  jp ERRWORK
+
+.put:
+  call PUTOUT
   inc a          ; FFh: the rename
                  ; failed.
   jp z,ERRENAME
+
+.placed:
   call DBGSHIP   ; The debug file goes
                  ; with it.
   inc a          ; FFh: its rename
                  ; failed.
-  jp z,ERRENAME
+  jp z,ERRWORK
 
 ; Tell the user it worked.
 
@@ -226,6 +241,90 @@ TXTWORK:
 ; the name.
 
 TXTOK:    ISTR  " written\r\n"
+
+; ERRWORK fails the build with TMPFCB
+; made the work file, so the cleanup
+; deletes only the work file, never the
+; old output or its holding name.
+
+ERRWORK:
+  call WORKNM
+  jp ERRENAME
+
+; TBD0 closes TMPFCB, the FCB ROQ
+; opened. It changes all registers.
+
+TBD0:
+  ld c,FBCLOSE
+  jp TBD
+
+; TXTHOLD is the old output's holding
+; type, NAME.$$P.
+
+TXTHOLD:
+  DB "$$P"
+
+; HOLDNM makes TMPFCB the old output's
+; holding name, NAME.$$P, from OUTFCB.
+
+HOLDNM:
+  ld hl,OUTFCB
+  ld de,TMPFCB
+  ld bc,12
+  ldir
+  ld hl,TXTHOLD
+  ld de,TMPFCB+9
+  ld bc,3
+  ldir
+  ret
+
+; ASIDE renames the old output,
+; NAME.EXT, to NAME.$$P. Failure ends
+; the build
+; with the old output in place.
+
+ASIDE:
+  ld hl,OUTFCB
+  ld de,TMPFCB
+  ld bc,12
+  ldir
+  ld hl,OUTFCB
+  ld de,TMPFCB+16
+  ld bc,12
+  ldir
+  ld hl,TXTHOLD
+  ld de,TMPFCB+25
+  ld bc,3
+  ldir
+  ld c,FBREN
+  call TBD
+  inc a          ; FFh: it failed.
+  jp z,ERRWORK
+  ret
+
+; RESTORE renames NAME.$$P back to
+; NAME.EXT after a failed placing.
+
+RESTORE:
+  call HOLDNM
+  ld hl,OUTFCB
+  ld de,TMPFCB+16
+  ld bc,12
+  ldir
+  ld c,FBREN
+  jp TBD
+
+; PUTOUT renames the work file to the
+; output's name. A returns the answer.
+
+PUTOUT:
+  call WORKNM
+  ld hl,OUTFCB
+  ld de,TMPFCB+16
+  ld bc,12
+  ldir
+  ld c,FBREN
+  jp TBD
 
 ; WORKNM names NAME.$$O in the work
 ; file's FCB, the output's drive
