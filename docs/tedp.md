@@ -46,14 +46,14 @@ TEDP keeps TED's workspace at 2400h. Its document code follows the workspace
 
 ## Speed
 
-Guest seconds at 4 MHz on TEC-OS with the shell, a 48 KB file of 1,000 lines:
+Guest seconds at 4 MHz on TEC-OS with the shell:
 
-| Step | Seconds |
-| --- | ---: |
-| Open | 15.2 |
-| A key typed | 0.05 |
-| ^F to a match 990 lines down | 45.8 |
-| Save | 30.7 |
+| Step | 36 KB, 750 lines | 48 KB, 1,000 lines |
+| --- | ---: | ---: |
+| Open | 12.2 | 15.2 |
+| A key typed | 0.05 | 0.05 |
+| ^F to a match near the end | 34.2 | 45.8 |
+| Save | 23.3 | 30.7 |
 
 The open is TED's loader, which checks every byte. The find is TED's search,
 one match test per position, then the cursor's walk to the match; TEDP
@@ -63,9 +63,10 @@ Save writes one card sector per 128-byte record, as TEC-OS writes today.
 ## Tests
 
 TEDP passes TED's suites, `loados`, `saveos` and `langos`; loados' file
-too big for TED opens whole in TEDP. `ted/test/bigos.mjs` edits a 48 KB
-file at its top, middle and end, saves, checks the file byte for byte,
-edits and saves again, and types 600 bytes in one place.
+too big for TED opens whole in TEDP. `ted/test/bigos.mjs` edits a 36 KB
+file at its top and near its end, saves, checks the file byte for byte,
+edits and saves again with no `$$$` or `BAK` left, and types 600 bytes in
+one place. `CASE=big-edit-save` or `CASE=big-typing` runs one case.
 
 ```sh
 tools/build-ted.sh --paged
