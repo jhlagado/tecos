@@ -300,4 +300,40 @@ XSWLOOP:
   pop hl
   rst $28
 
+; HEX$(n): n floored to a word as an
+; address is, its hex digits by the
+; conversions' F32HEX, made a string.
+
+PRHEX:
+  call FNARG     ; DE = a number
+  push hl
+  push de        ; the slot
+  ex de,hl
+  call F32HEX    ; HL digits, B count
+  pop de
+  call ST_MAKE   ; into the slot
+  pop hl
+  jp TAGSTR      ; a string now
+
+; VARPTR(v): the address of variable v
+; or of an element, as a number from
+; -32768 to 32767. The address is BAZ's
+; cell, which a POKE may write as a
+; compiled program's.
+
+PRVPTR:
+  inc hl         ; past VARPTR
+  ld a,(hl)
+  cp '('         ; its bracket
+  jp nz,SYNERR
+  inc hl
+  call TARGET    ; RDADR, the address
+  call CLOSE
+  call NEWNUM    ; DE = a slot
+  push hl
+  ld hl,RDADR    ; the word
+  call I16F32    ; as a number
+  pop hl
+  ret
+
 ONERRLN:  DW    0

@@ -770,6 +770,10 @@ VIZERO:
 ; its roots. Main registers change.
 
 CTXINIT:
+  ld hl,$1234    ; RND's seed,
+  ld (RT_CTX+24),hl
+  ld hl,$5A4A    ; 5A4A1234h, as START
+  ld (RT_CTX+26),hl
   ld hl,(6)      ; the ceiling
   ld (RT_CTX+16),hl
   ld de,-768     ; the stack's share

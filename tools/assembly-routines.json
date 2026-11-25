@@ -857,7 +857,9 @@
     "XRESUME",
     "PRERR",
     "PRERL",
-    "XSWAP"
+    "XSWAP",
+    "PRHEX",
+    "PRVPTR"
   ],
   "src/baz/bzfn.asm": [
     "XDEF",

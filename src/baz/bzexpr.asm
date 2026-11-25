@@ -314,6 +314,10 @@ PRNOMF:
   jp z,PRINP
   cp $A5         ; FN
   jp z,PRFN
+  cp 222         ; HEX$, DEh
+  jp z,PRHEX
+  cp $DB         ; VARPTR
+  jp z,PRVPTR
   cp $D3         ; ERR
   jp z,PRERR
   cp $D4         ; ERL

@@ -74,11 +74,12 @@ TKMDONE:
 
 ; The tail's other keywords: PEEK, POKE,
 ; OUT, WAIT, INP, FRE, POS, ERR, ERL,
-; RESUME, DEF, FN and SWAP.
+; RESUME, DEF, FN, SWAP, HEX$ and
+; VARPTR.
 
 TAILTOK:  DB    $C2,$97,$CF,$92,$CE
           DB    $B8,$B9,$D3,$D4,$D5
-          DB    $96,$A5,$DF
+          DB    $96,$A5,$DF,222,$DB
 TAILTKN   EQU   $-TAILTOK
 
 ; DEFINT, DEFSNG and DEFSTR, at HL after

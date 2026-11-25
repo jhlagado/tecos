@@ -394,6 +394,8 @@ TGSET:
 TGARR:
   sub 3          ; 0 to 2
   ld (RDKIND),a
+  ld de,(RT_CTX+8)
+  ld (TGTOP),de  ; the slots in use
   ld a,(hl)      ; its slot
   inc hl
   push hl
@@ -405,7 +407,7 @@ TGARR:
   ex (sp),hl     ; HL = the cell
   call AR_ADR    ; HL = the element
   ld (RDADR),hl
-  ld hl,VSTK     ; no values
+  ld hl,(TGTOP)  ; the subscripts'
   ld (RT_CTX+8),hl
   pop hl         ; the source
   ret
@@ -613,6 +615,7 @@ DTLNUM:   DW    0
 RDADR:    DW    0
 RDVAL:    DS    4
 RDWORD:   DW    0
+TGTOP:    DW    0
 INPRM:    DW    0
 INLIST:   DW    0
 INCUR:    DW    0
