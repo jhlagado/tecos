@@ -10,30 +10,31 @@ release.
 
 `BAZ.COM` is the interpreter, built by `tools/build-baz.mjs` from
 `src/baz` with the TAS the TEC-OS card carries, TAS `fdd21f5`
-(`dist/TAS.COM`, SHA-256 `78541bbd…`), given as its fourth argument. The
-harness's own TAS gives the same bytes. It runs a `.BAS` file straight from disk,
+(SHA-256 `78541bbd…`), given as its fourth argument. The harness's own
+TAS gives the same bytes. It runs a `.BAS` file straight from disk,
 `BAZ NAME`, with the runtime library built in, so it needs no
-`BAZA.RTL`. It is a preview: `DEF CALL`, `CALL`, `REG`
-and the other statements and functions it does not yet run stop the
-program with NOT IMPLEMENTED.
+`BAZA.RTL`. It runs every statement and function BAZA compiles,
+`DEF CALL`, `CALL` and `REG` included. What BAZA refuses as not
+implemented BAZ refuses too.
 
-With `SHELL.SVC` resident, a TPA of 41,984 bytes, BAZ loads and runs the
-card's 26,804-byte `CAVERNS.BAS` with a few hundred bytes to spare. The
+With `SHELL.SVC` resident, BAZ loads and runs the card's 26,804-byte
+`CAVERNS.BAS`, which still plays with the ceiling lowered to A200h. The
 statements and functions few programs use are in a tail at the end of
-`BAZ.COM`: the maths functions and `^`, `DEF FN`, `PEEK`, `POKE`,
-`OUT`, `WAIT`, `INP`, `FRE`, `POS`, `ON ERROR`, `RESUME`, `ERR`, `ERL`
-and `SWAP`. A program that uses none of them loads over the tail; one
-that uses any has the tail read back from `BAZ.COM`, on the drive it was
-loaded from, so `BAZ.COM` must keep that name. BAZ gives `FOR` and
-`GOSUB` frames 512 bytes, about 73 deep, where a compiled program has
-1,024.
+`BAZ.COM`: the maths functions and `^`, `DEF FN`, `DEF CALL`, `CALL`,
+`REG`, `PEEK`, `POKE`, `OUT`, `WAIT`, `INP`, `FRE`, `POS`, `ON ERROR`,
+`RESUME`, `ERR`, `ERL`, `SWAP`, `HEX$` and `VARPTR`. A program that uses
+none of them loads over the tail; one that uses any has the tail read
+back from `BAZ.COM`, on the drive it was loaded from, so `BAZ.COM` must
+keep that name. `FOR` and `GOSUB` frames have 1,024 bytes, about 146
+deep, as a compiled program has, when 8 KB or more are free above the
+variable cells, and 512 otherwise.
 
 | File | Bytes | Notes |
 | --- | ---: | --- |
 | `BAZA.COM` | 13,440 | workspace and stack outside the file |
 | `BAZA.RTL` | 13,056 | library format 1 |
 | `HELLO.COM` | 512 | 509 logical bytes |
-| `BAZ.COM` | 19,584 | the interpreter, a preview |
+| `BAZ.COM` | 20,864 | the interpreter |
 
 The supported language and sizes are in [the README](../README.md) and
 [docs/size-account.md](../docs/size-account.md).
