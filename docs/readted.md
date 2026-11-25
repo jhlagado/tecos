@@ -53,7 +53,9 @@ to recognise.
    [prjfiles.asm](../ted/src/prjfiles.asm). Follow `COMBLD` and `BLDGO` to see
    how a build key saves the buffer, records the pending build and chains the
    next program. `BLDSEL` chooses the source, and `LANFND` looks up its type
-   in `LANTAB`, a row for each language with its build line. `SESLAN` asks
+   in `LANTAB`, a row for each language with its build line and, for an
+   interpreted one, its run line. `COMRUN` is F5, and `RUNINT` chains the
+   run line. `SESLAN` asks
    the same of the buffer, since only a source becomes the work file. These
    resident routines remain available after startup.
 

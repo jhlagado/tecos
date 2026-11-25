@@ -33,6 +33,11 @@ below the workspace at `2400h`. The resident code ends at `239Ah`, 102 bytes
 short of `2400h`; the loader's `00h` rule and error place added nothing to it,
 and the `&` stop 13 bytes. The overlay ends at `312Fh`, and THOR.PRJ's
 1,024-byte room after it at `352Fh`, 187 bytes below the text at `35EAh`.
+The function keys (F1 help pages, F3's offered name, F5 under `BAZ`) did not
+fit: retiring `^T` freed about 60 bytes, and the resident code came to `24ADh`.
+The code limit and the workspace moved up 256 bytes, to `2500h` and `2784h`,
+so the resident part has 83 bytes spare and the text starts at `36EAh`, 256
+bytes later.
 `RUNERROR` prints the place from `LOAWHR` in the overlay, which is intact when
 a start fails.
 The workspace, and so `CURSOR` and the text's room, did not move.

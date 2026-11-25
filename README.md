@@ -17,18 +17,30 @@ A>TED [NAME.EXT [LINE]]
 
 opens `NAME.EXT` at `LINE`, or with no name the project's file: the last build's error at its line
 and column if it failed, else the file being worked on at its place, else `MAIN`, else the area's
-only `.ASM`. It is Edit, and its keys are Edit's, with `^T` and a letter for the cycle: `B` builds
-and comes back to the error or the place, `R` builds and runs the program and comes back after a
-key, `O` opens another file and `F` flips back. Each is a line the CCP could take,
-chained by TEC-OS's function 47.
+only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cycle:
 
-**F5** builds and runs and **F7** builds, as `^T R` and `^T B` do: Visual Studio's keys, with F5
-also QuickBASIC's and Visual Basic's run. TED reads them as a terminal sends them, `ESC [ 15 ~`
-and `ESC [ 18 ~`; on the TEC-1G's matrix keyboard they are Fn 5 and Fn 7, once TEC-OS sends
-those keys that way. Other function keys ring and change nothing. F5 skips the build when it is current: the buffer has no unsaved
-edits, the last build of the same source was good, no source has been saved since, and
-`NAME.COM` is there. TED then runs the program at once. CP/M keeps no file dates, so a source
-changed by another program is not noticed: F7 always builds.
+| Key | Does |
+| --- | --- |
+| F1 | Help on the status row: four pages in turn, then none. Any other key clears it |
+| F3 | Open another file. The prompt offers the previous file's name: Enter flips back to it at its place, or type another name |
+| F5 | Run. A `.BAS` runs under `BAZ`, the interpreter. An `.ASM` builds if it needs to, then runs |
+| F9 | Build, and come back to the error or the place |
+| `^S` `^Q` | Save, quit |
+| `^F` `^N` `^R` | Find, find next, replace |
+
+Each key that leaves TED saves the buffer first, then chains a line the CCP could take, by
+TEC-OS's function 47. After a program or `BAZ` runs, TED waits for a key so its output can be
+read. TED reads the keys as a terminal sends them: F1 and F3 as `ESC O P` and `ESC O R`, F5 and
+F9 as `ESC [ 15 ~` and `ESC [ 20 ~`. On the TEC-1G's matrix keyboard they are Fn with the digit.
+F5 and F9 follow Visual Studio's run and build, F1 is help as in most programs, and TBUG keeps
+F6 to F8 for stepping, so F7 rings in TED. Other function keys ring and change nothing, and so
+does `^T`, whose letters drove these commands before the function keys.
+
+F5 skips the build when it is current: the buffer has no unsaved edits, the last build of the
+same source was good, no source has been saved since, and `NAME.COM` is there. TED then runs the
+program at once. CP/M keeps no file dates, so a source changed by another program is not noticed:
+F9 always builds. F5 never runs a compiled `.BAS`; F9 compiles one with `BAZA`, and the program
+then runs from the CCP.
 
 A file ends at its first `^Z`, or at a run of `00h` that fills the rest of its last record, as a
 file copied without a `^Z` is padded. A byte TED refuses stops TED with `EDIT error 03` and the
@@ -39,13 +51,12 @@ byte counts as one column, a tab too, unlike the status row's `C`.
 
 The source's type picks the tools, from a table in TED:
 
-| Type | `^T B` and `^T R` build with |
-| --- | --- |
-| `.ASM` | `TAS NAME.ASM` |
-| `.BAS` | `BAZA NAME.BAS` |
+| Type | F9 builds with | F5 runs |
+| --- | --- | --- |
+| `.ASM` | `TAS NAME.ASM` | `NAME`, after the build |
+| `.BAS` | `BAZA NAME.BAS` | `BAZ NAME.BAS` |
 
-`^T D`, which chained the retired TDB, is gone; it rings as any other unsupported key does.
-Debugging is TBG's, outside TED.
+Debugging is TBUG's, outside TED.
 
 Any other type is plain text: the keys build the project's source if there is one, else they say
 `No source`. Editing is the same for every type. The tools go on the drive TED was loaded from;
@@ -58,8 +69,8 @@ MAIN   GAME.ASM
 ARGS   LEVEL1.DAT
 ```
 
-`MAIN` is what `^T B` builds, with a drive if it is on another, and `ARGS` the tail `^T R` gives
-the program. `ARGS` ends at a `;` comment, at a tab, at the line's end, or where TEC-OS's shell
+`MAIN` is what F9 builds and F5 runs, with a drive if it is on another, and `ARGS` the tail F5
+gives a built program. `ARGS` ends at a `;` comment, at a tab, at the line's end, or where TEC-OS's shell
 would split TED's line: at a `!`, or at an `&` after a blank, so `ARGS X &Y` gives the tail ` X`.
 An `&` inside a word, as in `/M:&HE000`, is kept. A name that would split the line, with a `!` in
 it or an `&` straight after the tool's blank, as `&X.ASM`, is not chained. `MAIN` may be a `.BAS`;
@@ -104,8 +115,8 @@ BDOS served from a folder.
    cleans or overlays an upstream Edit checkout. `TECOS_ABI` overrides only the
    staged copy. `ted/test/fixtures/` is Edit-derived and kept as the
    historical baseline. `ted/test/saveos.mjs` runs TED's SAVE
-   cases on TEC-OS, `ted/test/langos.mjs` its build and run keys, and that `^T D` is gone,
-   for `.ASM`, `.BAS` and text, with a stand-in `BAZA.COM`, and
+   cases on TEC-OS, `ted/test/langos.mjs` its function keys and that `^T` is retired,
+   for `.ASM`, `.BAS` and text, with stand-in `BAZA.COM` and `BAZ.COM`, and
    `ted/test/loados.mjs` where its loader ends a file and places a bad byte.
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
 writes new figures after a change to the source. `npm run build` runs it.

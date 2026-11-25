@@ -1,10 +1,10 @@
 
 ; ESC [ n ~, as terminals send F5 to F12
 ; and TEC-OS sends Fn with a digit. A is
-; n's first digit. F5 (15) builds and
-; runs, as ^T R; F7 (18) builds, as
-; ^T B. Any other key is read to its ~
-; and rings. Leaves as those keys do.
+; n's first digit. F5 (15) runs and F9
+; (20) builds. Any other key is read to
+; its ~ and rings. Leaves as those keys
+; do.
 
 COMFKEY:
   sub '0'
@@ -40,17 +40,20 @@ COMFKEY:
   ld a,e
   cp 15
   jp z,COMRUN
-  cp 18
+  cp 20
   jp z,COMBLD
 
 .uns:
   jp COMUNS
 
-; ^T O: saves, asks, and chains TED
-; NAME, the buffer becoming the previous
-; file. One buffer stays. Takes nothing.
-; Leaves by the chain, or to the main
-; loop with a message. Changes all.
+; F3: saves, asks, and chains TED NAME,
+; the buffer becoming the previous file.
+; The answer starts as the previous
+; file's name, and that name unchanged
+; flips back to it at its place. One
+; buffer stays. Takes nothing. Leaves by
+; the chain, or to the main loop with a
+; message. Changes all.
 
 COMOPN:
   call KEYSAV
@@ -67,8 +70,32 @@ COMOPN:
   ld bc,11
   ldir
   ld hl,DMA
-  ld (hl),0      ; The prompt starts
-                 ; with an empty answer.
+  ld (hl),0      ; With no previous
+                 ; file, an empty
+                 ; answer.
+  ld a,(SESPRV)
+  cp ' '
+  jr z,OPNASK
+  ld hl,SESPRV
+  ld (SCRATCHA),hl
+
+; TPLTED's code 1 and its 0: the name
+; and its type.
+
+  ld hl,TPLTED+5
+  ld de,DMA+1
+  call BLDTXT
+  jr c,OPNASK    ; A name the line
+                 ; can't take.
+  ex de,hl
+  ld de,DMA+1
+  or a
+  sbc hl,de
+  ld a,l         ; The text's length.
+  ld (DMA),a
+
+OPNASK:
+  ld hl,DMA
   ld de,OPNPRO
   call LITINP    ; Fills the DMA with
                  ; the answer.
@@ -86,6 +113,16 @@ COMOPN:
                  ; into the FCB.
   jr c,OPNBAD    ; A name Edit's rule
                  ; refuses.
+  ld hl,FCB+1
+  ld de,SESPRV
+  ld b,11
+  call COMEXTLO  ; Zero if the previous
+                 ; file's name.
+  jr nz,OPNNEW
+  call OPNFCB
+  jr COMFLP      ; Back to it.
+
+OPNNEW:
   ld hl,FCB+1
 
 ; The new name goes on the line.
@@ -200,24 +237,17 @@ KEYPRV:
   ld (hl),d
   ret
 
-; ^T F: the previous file by chain, the
-; buffer taking its record. A source
-; comes back at its place, as the place
-; flag and the tail's name agree; a text
-; file opens at the top. Takes nothing.
-; Leaves by the chain, or to the main
-; loop with a message. Changes all.
+; F3 with the name unchanged: the
+; previous file by chain, the buffer
+; taking its record. A source comes
+; back at its place, as the place flag
+; and the tail's name agree; a text file
+; opens at the top. Takes the buffer
+; saved and the session written. Leaves
+; by the chain, or to the main loop with
+; a message. Changes all.
 
 COMFLP:
-  ld a,(SESPRV)  ; An empty slot holds a
-                 ; blank first byte.
-  cp ' '
-  jp z,BLDNOQ    ; No previous file: No
-                 ; source.
-  call KEYSAV
-  call SESWRI    ; The buffer's place,
-                 ; before it is
-                 ; overwritten.
   call KEYHLD    ; The target's record,
                  ; safe at DMA+64.
   ld hl,SESWRK   ; The work file, its

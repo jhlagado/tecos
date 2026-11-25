@@ -1,5 +1,5 @@
 ; The project module's resident part:
-; session writes, the keys after ^T
+; session writes, the project keys
 ; and the session message on the
 ; status row. The start-up overlay is
 ; gone by the time these run, so all
@@ -32,7 +32,9 @@ LANFND:
   ld hl,LANTAB
 
 ; Each row is the type, then the word
-; of its build line.
+; of its build line and the word of
+; its run line, 0 for a program that
+; is built and then run.
 
 LANLOO:
   ld a,(hl)
@@ -58,8 +60,10 @@ LANCMP:
   pop de
   ret z          ; All three matched. HL
                  ; at the build word.
-  inc hl         ; Over the word to the
-                 ; next row.
+  inc hl         ; Over the two words to
+                 ; the next row.
+  inc hl
+  inc hl
   inc hl
   jr LANLOO
 
@@ -256,80 +260,6 @@ SESSA1:
                  ; session itself.
   jr SESWRI
 
-; COMPRE dispatches the key after ^T
-; to a project command. Those commands
-; use CCP command lines to chain tools.
-; Entered by a jump from the main
-; loop. Takes nothing. Leaves through
-; the key's routine, or rings and
-; redraws for any other key.
-; Changes all.
-
-COMPRE:
-  call READBYTE  ; The key named by the
-                 ; prefix.
-  cp 27          ; An arrow or other
-                 ; sequence begins with
-                 ; Esc.
-  jr z,PREESC
-  or $20         ; Folded, so ^T B and
-                 ; ^T b are the same
-                 ; key.
-  ld hl,PRETAB
-
-; Each entry is a key and its
-; routine's address.
-
-PRELOO:
-  ld b,(hl)
-  inc hl
-  inc b          ; Tests B for the
-                 ; table's 0, leaving A
-                 ; alone.
-  dec b          ; Back again: zero if B
-                 ; was 0.
-  jp z,COMUNS    ; Not a key: ring as
-                 ; any unsupported key
-                 ; does.
-  cp b
-  jr z,PREHIT
-  inc hl         ; Over the address of a
-                 ; key that didn't
-                 ; match.
-  inc hl
-  jr PRELOO
-
-; A match: HL is at its
-; routine's address.
-
-PREHIT:
-  ld a,(hl)      ; The low byte waits in
-                 ; A while H is loaded.
-  inc hl
-  ld h,(hl)
-  ld l,a
-  jp (hl)        ; The keys leave by the
-                 ; chain or the main
-                 ; loop.
-
-; An escape sequence after the prefix is
-; taken whole and rings, so none of it
-; is typed into the buffer. Takes
-; nothing. Leaves through COMUNS.
-
-PREESC:
-  call REAESCBY
-  jp c,COMUNS    ; Carry: nothing
-                 ; followed, so it was a
-                 ; bare Esc.
-  cp '['
-  jp nz,COMUNS   ; Not a sequence with a
-                 ; final byte.
-  call REAESCBY  ; The final byte, not
-                 ; to be taken as a key.
-  jp COMUNS      ; Rings, the sequence
-                 ; used up.
-
 ; Saves the buffer for a key. Called
 ; from the key's routine, and if the
 ; save fails or is cancelled it drops
@@ -447,16 +377,20 @@ BLDSTA:
   jp COMREN      ; Redraws with it and
                  ; waits for a key.
 
-; ^T R and F5: build, then run. When the
-; buffer has no unsaved edits, the last
-; build of this same source was good,
-; nothing has been saved since and
-; NAME.COM is there, the build is
-; skipped: the session records a good
-; build with the run pending, and a bare
-; TED's start runs the program as it
-; does after a build. Takes nothing.
-; Leaves as COMBLD does.
+; F5: run. A source with a run line,
+; BASIC, is saved and run by its
+; interpreter, and the next TED waits
+; for a key. Otherwise it is built,
+; then run. When the buffer has no
+; unsaved edits, the last build of this
+; same source was good, nothing has
+; been saved since and NAME.COM is
+; there, the build is skipped: the
+; session records a good build with the
+; run pending, and a bare TED's start
+; runs the program as it does after a
+; build. Takes nothing. Leaves as COMBLD
+; does.
 
 COMRUN:
   ld a,(FLAGS)
@@ -465,6 +399,9 @@ COMRUN:
   jr nz,RUNBLD
   call BLDSEL    ; HL at the build word,
                  ; SCRATCHA at the name.
+  call RUNWRD
+  jr nz,RUNINT   ; Interpreted: nothing
+                 ; to build.
   ld a,(SESFLG)
   and SFOK+SFCHG
   cp SFOK        ; Good, and unchanged
@@ -515,7 +452,44 @@ RUNBLD:
   jr BLDGO       ; The rest of the key
                  ; is the same.
 
-; ^T B: saves, writes TED.ERR then the
+; Tests the row whose build word is at
+; HL for a run line. Takes HL. Returns
+; zero clear if it has one, HL kept.
+; Changes A.
+
+RUNWRD:
+  push hl
+  inc hl         ; Over the build word.
+  inc hl
+  ld a,(hl)
+  inc hl
+  or (hl)
+  pop hl
+  ret
+
+; Chains the run line of the row whose
+; build word is at HL. Takes HL and
+; SCRATCHA. Leaves by the chain, or to
+; the main loop with a message.
+
+RUNINT:
+  inc hl
+  inc hl
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a
+  ld de,DMA
+  call BLDTXT
+  jp c,BLDNOQ    ; A ! or & in the name.
+  ld hl,SESFLG
+  set 7,(hl)     ; The next TED waits
+                 ; for a key, so the
+                 ; output can be read.
+  call SESWRI
+  jp BLDCHN
+
+; F9: saves, writes TED.ERR then the
 ; session, and chains the build.
 ; TED.ERR comes first: a session saying
 ; a build runs with no record would read
@@ -534,6 +508,11 @@ BLDGO:
   call KEYSAV
   call BLDSEL    ; HL at the build word,
                  ; SCRATCHA at the name.
+  ld a,(STLINE)
+  or a           ; F9 builds whatever
+                 ; the row.
+  call nz,RUNWRD
+  jr nz,RUNINT   ; F5 on BASIC, saved.
   ld a,(hl)      ; The build line's
                  ; template.
   inc hl

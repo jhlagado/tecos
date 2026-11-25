@@ -80,11 +80,26 @@ MAINLOOP:
   ld a,(FLAGS)
   and $FD
   ld (FLAGS),a
+  ld hl,STATUS
+  ld a,(hl)
+  cp STAHLP      ; A help page goes at
+                 ; the next key, and F1
+                 ; shows the one after.
+  jr c,MAINHL
+  ld (hl),STAREA
+  jr MAINKE
+
+; No page shown: F1 starts at the
+; first.
+
+MAINHL:
+  xor a
+  ld (HELPPG),a
+
+MAINKE:
   pop af
   cp 19
   jr z,COMSAV
-  cp 20
-  jp z,COMPRE
   cp 6
   jr z,COMSEA
   cp 14
@@ -169,6 +184,9 @@ COMREP:
 COMESC:
   call REAESCBY
   jr c,COMUNS
+  cp 'O'         ; ESC O, as terminals
+                 ; send F1 to F4.
+  jr z,COMSS3
   cp '['
   jr nz,COMUNS
   call REAESCBY
@@ -179,6 +197,11 @@ COMESC:
   jr c,COMUNS
   cp '9'+1
   jp c,COMFKEY
+
+; The arrows, as ESC [ or ESC O sends
+; them.
+
+COMARR:
   cp 'A'
   jr z,COMUP
   cp 'B'
@@ -229,6 +252,41 @@ COMCOM:
 COMREN:
   call PRESENT
   jp MAINLOOP
+
+; ESC O: F1 is help and F3 open. An
+; arrow in this form moves as usual.
+
+COMSS3:
+  call REAESCBY
+  jr c,COMUNS
+  cp 'P'
+  jr z,COMHLP
+  cp 'R'
+  jp z,COMOPN
+  jr COMARR
+
+; F1: the next help page on the status
+; row, and after the last none. Each
+; page's code is nine past the one
+; before.
+
+COMHLP:
+  ld hl,HELPPG
+  ld a,(hl)
+  or a
+  jr nz,HLPNXT
+  ld a,STAHLP-9  ; Before the first.
+
+HLPNXT:
+  add a,9
+  cp STAHLP+36   ; Past the fourth.
+  jr c,HLPSHO
+  xor a
+
+HLPSHO:
+  ld (hl),a
+  ld (STATUS),a
+  jr COMREN
 
 ; EditorCommandQuit
 

@@ -126,8 +126,8 @@ selection in either direction, across cache boundaries and past the viewport.
 Whole-line selection and Select All are conveniences over the same range model.
 Never split a CRLF pair; keep tabs as bytes and support an unterminated last line.
 
-Proposed control surface, preserving current save/quit/find/replace and Ctrl-T
-project keys:
+Proposed control surface, preserving current save/quit/find/replace and the
+function keys (F1 help, F3 open, F5 run, F9 build; `^T` is retired):
 
 | Input | Action |
 | --- | --- |
@@ -138,9 +138,8 @@ project keys:
 | Delete / Backspace | Delete selection, or ordinary character operation |
 | Ctrl-Z / Ctrl-U | Undo / redo |
 | Ctrl-Y | Delete current logical line |
-| Ctrl-T G | Go to source line; `$` for end of document |
-| Ctrl-T H/E, P/N | Line home/end and page up/down fallbacks |
-| Ctrl-T ? | Paged help, restoring editing position afterward |
+| Go-to key, to choose | Go to source line; `$` for end of document |
+| Keys to choose | Line home/end and page up/down fallbacks |
 | Escape | Cancel prompt or selection; preserve document and clipboard |
 
 The Ctrl-U redo choice keeps TECM8's useful Ctrl-Y delete-line convention.
@@ -177,9 +176,9 @@ is reliable and measured.
 
 ## Full TPA and executable/overlay trade-offs
 
-Current TED's built boundaries are resident end 239Ah below 2400h (102 bytes
-spare), workspace end 2683h below 2684h (one byte spare), and startup/project
-staging end 352Fh below text base 35EAh (187 bytes spare). They require a
+Current TED's built boundaries are resident end 24ADh below 2500h (83 bytes
+spare), workspace end 2784h at its limit, and the text base at 36EAh. The
+function keys moved the workspace up 256 bytes. They require a
 planned re-layout; they are not evidence that the machine is out of all RAM.
 The old whole-document capacity is no longer the design objective.
 

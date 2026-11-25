@@ -1,8 +1,9 @@
 ; Resident read-only data follows the
 ; code: file types, terminal sequences,
-; messages and the ^T key table. Strings
-; use their output routine's terminator:
-; $ for console text, 0 for status text.
+; messages and the language table.
+; Strings use their output routine's
+; terminator: $ for console text, 0 for
+; status text.
 
 ; EditorCodeEnd
 
@@ -98,7 +99,7 @@ STAPRE:   DB    "TED  ",0
 ; status row, cells allowing.
 ; EditorStatusHints
 
-STAHIN:   DB    "  ^S Save  ^Q Quit",0
+STAHIN:   DB    "  F1 Help  ^Q Quit",0
 
 ; STAHINLE in memory.asm defines the
 ; 18-cell hint length.
@@ -178,16 +179,22 @@ STANOSE1:
 
   DB "No search",0
 
-; The default FCB's leading drive byte
-; also terminates the
-; replacement status.
 ; EditorStatusReplacedText
 
 STAREPTE:
 
-; DEFNAM's first byte ends this string.
+  DB "Replaced",0,0
 
-  DB "Replaced"
+; The help pages F1 shows in turn, each
+; nine codes after the one before:
+; seventeen bytes and a pad.
+; EditorStatusHelpText
+
+STAHLPTE:
+  DB "F5 Run  F9 Build",0,0
+  DB "F3 Open  ^S Save",0,0
+  DB "^F Find  ^N Next",0,0
+  DB "^R Repl  ^Q Quit",0,0
 
 ; With no name on the command line the
 ; buffer starts new and unnamed.
@@ -222,9 +229,12 @@ SESTYP:   DB    "SES"
 ; the table. Any other type is text.
 
 LANTAB:   DB    "ASM"
-  DW TPLBLD      ; TAS builds it.
+  DW TPLBLD      ; TAS builds it,
+  DW 0           ; and F5 runs the
+                 ; program.
   DB "BAS"
-  DW TPLBAZ      ; BAZA compiles it.
+  DW TPLBAZ      ; BAZA compiles it,
+  DW TPLBZR      ; and BAZ runs it.
   DB 0
 
 ; Command lines for function 47. Byte 1
@@ -240,6 +250,11 @@ TPLBLD:   DB    3,"TAS ",1,"!",3,"TED",0
 TPLBAZ:   DB    3,"BAZA ",1
   DB "!",3,"TED",0
 
+; F5 on BASIC: the interpreter runs the
+; source and TED comes back.
+
+TPLBZR:   DB    3,"BAZ ",1,"!",3,"TED",0
+
 ; Open and flip end here: the chained
 ; editor stays until the user quits.
 
@@ -251,27 +266,10 @@ TPLTED:   DB    3,"TED ",1,0
 TPLAGN:   DB    3,"TED",0
 COMTYP:   DB    "COM"
 
-; The ^T O prompt, read the way Save
-; as: is.
+; The F3 prompt, read the way Save as:
+; is.
 
 OPNPRO:   DB    "Open: ",0
-
-; The keys after ^T, folded to lower
-; case, each with its routine. A 0
-; ends it.
-
-PRETAB:   DB    'b'
-  DW COMBLD      ; Build the source.
-  DB 'r'
-  DW COMRUN      ; Build, then run what
-                 ; was built.
-  DB 'o'
-  DW COMOPN      ; Ask for a file and
-                 ; chain to it.
-  DB 'f'
-  DW COMFLP      ; Chain to the previous
-                 ; file.
-  DB 0
 
 ; The empty text that lets the session's
 ; own text use the separated print.

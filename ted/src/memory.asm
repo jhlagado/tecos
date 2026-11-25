@@ -12,15 +12,15 @@ CODEBASE  EQU   $0100
 
 ; EditorCodeLimit
 
-CODLIM    EQU   $2400
+CODLIM    EQU   $2500
 
 ; EditorWorkspaceBase
 
-WORBAS    EQU   $2400
+WORBAS    EQU   $2500
 
 ; EditorWorkspaceLimit
 
-WORLIM    EQU   $2684
+WORLIM    EQU   $2784
 
 ; EditorStackSize
 
@@ -622,7 +622,12 @@ LAYSCRMV  EQU   STAMESCE+1
 
 ; EditorWorkspaceEnd
 
-SESREC    EQU   LAYSCRMV+1
+; The help page shown, by its status
+; code, or 0.
+; EditorHelpPage
+
+HELPPG    EQU   LAYSCRMV+1
+SESREC    EQU   HELPPG+1
 MAINNM    EQU   SESREC+128
 STLINE    EQU   MAINNM+11
 LDRVL     EQU   STLINE+1
@@ -795,6 +800,13 @@ STANOSEA  EQU   $8C
 ; EditorStatusReplaced
 
 STAREP    EQU   $91
+
+; The first help page, after Replaced
+; and its pad. The others follow nine
+; codes apart.
+; EditorStatusHelp
+
+STAHLP    EQU   $96
 STAERR    EQU   6
 STASES    EQU   7
 STANOS    EQU   8

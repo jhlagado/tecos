@@ -2,8 +2,8 @@
 // The TED and TAS loop logged on to B:, on the card tools/demo-card.sh makes
 // with PROJECT_DRIVE=B: TED.COM and TAS.COM on A: alone, the project on B:, and
 // every chained line found by the CCP's search of A: (TEC-OS's KS36a). A:TED
-// HELLO.ASM, an error typed, ^T B back at its line and column, the fix, ^T B,
-// ^T R running HELLO and waiting for a key, TED back at the same place, then
+// HELLO.ASM, an error typed, F9 back at its line and column, the fix, F9,
+// F5 running HELLO and waiting for a key, TED back at the same place, then
 // the files on B: and A:. On a TEC-OS without the search it stops at TAS?, and
 // says so. It drives TEC-OS's own Machine, with the PICO9918
 // and the matrix keyboard, as tools/capture.mjs --board pico does; capture.mjs
@@ -37,6 +37,17 @@ const screen = () => m.screen(m.read(0x48) || 80).map((r) => r.trimEnd()).join("
 const settle = () => { m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput()), LIMIT, "input"); const end = m.cycles + 8_000_000; m.runUntil(() => m.cycles >= end, LIMIT, "a pause"); };
 const until = (what, test) => m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && test()), LIMIT, what);
 const type = (s) => { m.enqueueInput(s, via()); settle(); };
+// Fn with a digit on the matrix keyboard, which TEC-OS sends as that
+// function key: Fn+9 is F9, Fn+5 F5.
+const fn = (d) => {
+  const key = 0x13 + d;
+  m.tec1g.applyMatrixKey(0, 2, true);
+  m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
+  m.runUntil(() => m.read(m.sym("KBLAST")) === key, LIMIT, `Fn+${d}`);
+  m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
+  m.tec1g.applyMatrixKey(0, 2, false);
+  settle();
+};
 process.on("uncaughtException", (e) => {
   console.log(`=== stopped: ${String(e.message).split("\n")[0]}\n${screen()}\n`);
   process.exit(1);
@@ -56,32 +67,32 @@ show("TED HELLO.ASM");
 type(" LD A,256\r");
 show("an error typed at the top");
 let mark = m.output.length;
-type("\x14b");
+fn(9);
 m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && ((/:\d+:\d+:/.test(m.text(mark)) && inTed() && /operands/.test(status())) || /[A-Z]+\?[\s\S]*B>$/.test(m.text(mark)))), LIMIT, "the failed build's return");
 const missing = /([A-Z]+)\?[\s\S]*B>$/.exec(m.text(mark));
 if (missing) {
-  console.log(`=== ^T B: the CCP can't find ${missing[1]} on B:, and this TEC-OS doesn't look on A:\n${m.text(mark).replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").slice(-400)}\n`);
+  console.log(`=== F9: the CCP can't find ${missing[1]} on B:, and this TEC-OS doesn't look on A:\n${m.text(mark).replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").slice(-400)}\n`);
   console.log("The loop stops here: the known limit until KS36a.");
   process.exit(0);
 }
-show("^T B: back at the error's line and column, with TAS's message");
+show("F9: back at the error's line and column, with TAS's message");
 // The matrix keyboard has no Delete key, so the fix is a ; at the cursor, which
 // TED left on the bad operand's column: the line becomes a comment.
 type(";");
 show("the fix: a ; at the cursor makes the line a comment");
 mark = m.output.length;
-type("\x14b");
+fn(9);
 until("the good build's return", () => /written/.test(m.text(mark)) && inTed());
-show("^T B: a good build, back at the place");
+show("F9: a good build, back at the place");
 const before = place();
 mark = m.output.length;
-type("\x14r");
+fn(5);
 until("the program and the wait", () => /Press a key/.test(m.text(mark)));
-console.log(`=== ^T R: HELLO ran, and TED waits for a key\n${screen()}\n`);
+console.log(`=== F5: HELLO ran, and TED waits for a key\n${screen()}\n`);
 type(" ");
 until("TED again", inTed);
 show("a key: TED back");
-console.log(place() === before ? `The same place as before ^T R: ${before}.` : `NOT the same place: ${before} before, ${place()} after.`);
+console.log(place() === before ? `The same place as before F5: ${before}.` : `NOT the same place: ${before} before, ${place()} after.`);
 type("\x11");
 m.runUntil(() => m.ready() && /B>$/.test(m.text(0)), LIMIT, "B:'s prompt after TED");
 mark = m.output.length;

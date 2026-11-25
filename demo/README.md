@@ -15,13 +15,15 @@ with its `tools/tecvol.mjs`. The card stays out of git; [card.txt](card.txt) giv
 hash of the one made here.
 
 The second runs the loop on TEC-OS's emulator with the PICO9918 and the matrix keyboard and
-prints each screen: `TED HELLO.ASM`, an error typed at the top, `^T B` back at the error's
-line and column with `TAS`'s message, the fix, `^T B` again, `^T R` running `HELLO` and
-waiting for a key, and `TED` back at the same place. [loop.txt](loop.txt) is its output.
+prints each screen: `TED HELLO.ASM`, an error typed at the top, F9 (Fn+9) back at the error's
+line and column with `TAS`'s message, the fix, F9 again, F5 (Fn+5) running `HELLO` and
+waiting for a key, and `TED` back at the same place. [loop.txt](loop.txt) is its output,
+recorded with an earlier TED that took `^T B` and `^T R` for these keys; the scripts now press
+the function keys and have not been recorded again since.
 
 It drives TEC-OS's `Machine` directly, as `tools/capture.mjs --board pico --screen` does.
-`capture.mjs` itself waits for the CCP's prompt after every line it types, `^T` included, and
-`TED` shows none. The matrix keyboard has no Delete key, so the fix is a `;` typed at the
+`capture.mjs` itself waits for the CCP's prompt after every line it types, and `TED` shows
+none. The matrix keyboard has no Delete key, so the fix is a `;` typed at the
 cursor, which makes the bad line a comment. `TED`'s status row still says `EDIT`, Edit's own
 prefix.
 

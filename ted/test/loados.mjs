@@ -17,7 +17,7 @@ if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
 const { boot, standardCard, volume } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 
 const LIMIT = 400_000_000;
-const LENGTH = 0x24c8; // the text's length: TED's workspace is fixed at 2400h
+const LENGTH = 0x25c8; // the text's length: TED's workspace is fixed at 2500h
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 
 // A 12,593-byte LF text, as in the report, whose last record is part full.
