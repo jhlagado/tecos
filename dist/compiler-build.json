@@ -2,7 +2,7 @@
   "kind": "native-TECOS-TAS-Baza-build",
   "sourceSha256": "75efc388d77fd71a7906d8bb8f0e9c2ea70bcce2e73b6ff66b90e2f5a2908335",
   "includeSourceHashes": {
-    "generated/rtl.inc": "00f55f2573b9d76abd92f7999c9f03622ba74cb6ae1ae5c8f725894ded51d6ca",
+    "generated/rtl.inc": "0632c9198cbb9abbb8b2ef4aeb940c02b1000b119e6a0983971d9fad2367791e",
     "numbody.asm": "762588563d59c835bd349c015288ebda130570df448701b70873394849881a1a",
     "runtime/f32/decstate.asm": "8c5b75b11d29922aa90cf289db9841019220b0f59ac593f7677b1ac25002eebc",
     "runtime/f32/decwide.asm": "97735f7df1733fba9ecf94f555d11f2d4d4141d7d3dc38d728673252bbd16616",
@@ -44,9 +44,9 @@
     "generated/keywords.inc": "ec95dd2b39fce49a5ad0312934661a6e0f2c6724f9206753a878e16551089fbc",
     "data.asm": "735364c2c8426a8f12dcb92cc2d75e4f5a5a7cff564805d0f952562b89c32226"
   },
-  "compilerSha256": "6af11dc2733468c796079f45368d1678d204177da2a4a08fa852cefb1e50ef72",
+  "compilerSha256": "2ff0cabe4bb96f0339915d7b6de870668ecb50541faa0f0645b0e15a2548cea1",
   "compilerFileBytes": 13440,
-  "imageSha256": "b97a60e358797df2cbdb37127a778b7d3e2f4c0ec36124350efc82dd6e266150",
+  "imageSha256": "3f779741e9f696e09f7a2c536e7fa6ae4a2444063ecd317b4f9ce58ef876745a",
   "imageFileBytes": 17408,
   "packing": {
     "STKTOP": 20935,
@@ -62,7 +62,7 @@
     "tokens": 5514,
     "inPlaceMargin": 0
   },
-  "librarySha256": "421a43b94ef6b1ac2c0024ee5ef5317e0eb56428a40472c39f28f670b80111a8",
+  "librarySha256": "d64b80244995be3dc46acb8614fe7ef7babc5d0671189c3ce818dccc4c8a9376",
   "libraryFileBytes": 13056,
   "addresses": {
     "imageEnd": 20935,
@@ -167,8 +167,8 @@
     "controlApp": 1516,
     "controlNext": 1459
   },
-  "cycles": 574725018,
-  "repeatCycles": 574725018,
+  "cycles": 574724977,
+  "repeatCycles": 574724977,
   "reproducibleCompilerBuilds": true,
   "stdout": "TAS BAZA\r\r\nBAZA.COM written\r\n\r\nA>",
   "pins": {
