@@ -13,8 +13,6 @@
 ; BAZA compiles it.
 
 BZLADDR   EQU   $0D
-STRLEN    EQU   765
-VARLEN    EQU   1785
 
 ; Run the program from its first line,
 ; with RST 1 to 5 claimed as a compiled
@@ -28,7 +26,7 @@ RUNPROG:
   call VARINIT   ; the cells, zeroed
   call CTXINIT   ; the context, frames
   call DTRESET   ; READ from the start
-  ld hl,PROGBASE
+  ld hl,(PROG)   ; the first line
 
 ; Start the line whose header is at HL.
 ; A zero length ends the program. The
@@ -200,7 +198,7 @@ LRADDR:
 ; BC change.
 
 FINDLINE:
-  ld hl,PROGBASE
+  ld hl,(PROG)
 
 FLLOOP:
   ld c,(hl)      ; its length
@@ -652,26 +650,41 @@ TSONE:
   ret
 
 ; Set up the variable cells after the
-; program, four bytes a slot, zeroed,
-; below the stack. Main registers
+; program, zeroed, below the stack: for
+; each name used, four bytes from
+; VARBASE for a number and three from
+; STRBASE for a string. Main registers
 ; change.
 
 VARINIT:
+  ld a,(NSLOTS)  ; the names used
+  ld l,a
+  ld h,0
+  ld d,h
+  ld e,l
+  add hl,hl      ; three a name
+  add hl,de
+  ld (STRLEN),hl
+  add hl,de      ; and four more, for
+  add hl,de      ; a number's cell
+  add hl,de
+  add hl,de
+  ld (VARLEN),hl
   ld hl,(PEND)
   inc hl         ; past the end word
   inc hl
   ld (VARBASE),hl
-  ld bc,1020     ; 255 number cells
-  add hl,bc      ; past them
+  add hl,de      ; four bytes a name
+  add hl,de
+  add hl,de      ; by the names'
+  add hl,de
   ld (STRBASE),hl
-  ld bc,STRLEN
-  add hl,bc      ; past the strings'
+  ld de,(STRLEN)
+  add hl,de      ; past the strings'
   ld (VAREND),hl
-  ld hl,(VARBASE)
-  ld bc,VARLEN   ; and the strings'
-  push hl
-  add hl,bc
   ex de,hl       ; DE = their end
+  ld hl,(VARBASE)
+  push hl
   ld hl,(6)      ; the ceiling
   ld bc,-768     ; less the stack
   add hl,bc
@@ -679,16 +692,16 @@ VARINIT:
   sbc hl,de      ; room for them?
   jp c,OUTMEM
   pop hl
-  ld bc,VARLEN
+  ld bc,(VARLEN)
 
 VIZERO:
+  ld a,b
+  or c           ; all done?
+  ret z
   ld (hl),0      ; zero
   inc hl
   dec bc
-  ld a,b
-  or c           ; all done?
-  jr nz,VIZERO
-  ret
+  jr VIZERO
 
 ; Set the context as a compiled START
 ; does: the ceiling, the strings' top
@@ -711,9 +724,31 @@ CTXINIT:
   ld (RT_CTX+10),hl
   ld hl,VSTK     ; no values
   ld (RT_CTX+8),hl
+
+; BAZ gives the frames 512 bytes, about
+; 73 FOR and GOSUB frames, where a
+; compiled program has 1,024: for the
+; time of CT_BOOT the strings' low end
+; is put where those 512 bytes end, so
+; the control module takes no more.
+
+  ld de,(RT_CTX+12)
+  push de        ; the strings' top
+  ld hl,(VAREND)
+  ld bc,512      ; the frames' bytes
+  add hl,bc      ; where they end
+  ex de,hl       ; DE = there
+  or a           ; clear borrow
+  sbc hl,de      ; room above them?
+  jr c,CTXBOOT   ; else all there is
+  ld (RT_CTX+12),de
+
+CTXBOOT:
   call CT_BOOT   ; frames, and back
+  pop hl         ; the top again
+  ld (RT_CTX+12),hl
   ld hl,(STRBASE)
-  ld de,STRLEN
+  ld de,(STRLEN)
   ld bc,VSTK     ; the slots' base
   jp ST_INIT     ; the roots
 
@@ -1099,6 +1134,8 @@ CLSSEQ:   DB    27,"[2J",27,"[H"
 CLSLEN    EQU   $-CLSSEQ
 VAREND:   DW    0
 LETSRC:   DW    0
+VARLEN:   DW    0
+STRLEN:   DW    0
 CURLINE:  DW    0
 BODYAT:   DW    0
 FORCELL:  DW    0

@@ -708,7 +708,8 @@
     "USAGE",
     "FAIL",
     "PRMSG",
-    "DIV16"
+    "DIV16",
+    "LRESERVE"
   ],
   "src/baz/bztoken.asm": [
     "BZTINIT",
@@ -825,5 +826,9 @@
     "PFBYTE",
     "TOPEN",
     "TNAME"
+  ],
+  "src/baz/bzktab.asm": [
+    "KTBIT",
+    "TKMATH"
   ]
 }

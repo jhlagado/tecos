@@ -6,7 +6,8 @@
 ; and each line is tokenized where it
 ; lies, in one pass, by BZTOKEN.
 
-; The program area starts at PROGBASE.
+; The program area starts at PROGBASE,
+; or at MFBASE without the maths module.
 ; Below the ceiling at 0006h are the
 ; stack, the hash page of names, the
 ; keyword table, the names and the read
@@ -98,6 +99,35 @@ LOADED:
   ld (hl),0      ; the program's end
   inc hl
   ld (hl),0
+  ld hl,PROGBASE
+  ld a,(MFUSED)
+  or a           ; the maths needed?
+  jr nz,LDRUN
+
+; None of the maths module is used: the
+; tokens move down over it, which holds
+; no address yet, and it is gone.
+
+  ld hl,(PEND)
+  inc hl
+  inc hl         ; past the end word
+  ld de,PROGBASE
+  or a           ; clear borrow
+  sbc hl,de      ; the tokens' bytes
+  ld b,h
+  ld c,l
+  ex de,hl       ; HL = PROGBASE
+  ld de,MFBASE   ; down to here
+  ldir
+  ld hl,(PEND)
+  ld de,MFLEN    ; as far down
+  or a           ; clear borrow
+  sbc hl,de
+  ld (PEND),hl
+  ld hl,MFBASE   ; the tokens now
+
+LDRUN:
+  ld (PROG),hl   ; the first line
   jp RUNPROG     ; and run it
 
 ; Read records into the window at WEND
@@ -173,6 +203,80 @@ SHDONE:
   ld (WPTR),hl   ; read from the start
   ret
 
+; The most this line's tokens may reach,
+; from PEND: two bytes for each byte of
+; its text from HL, two more for a
+; digit, as a one-digit number takes
+; three, and nine more for an F or a G,
+; as FOR and GOSUB keep nine bytes, plus
+; eight. No other text grows more, so
+; 255 bytes make at most 1,100. Return
+; HL = that address, also kept in
+; LRESV. AF and BC change.
+
+LRESERVE:
+  push hl
+
+; Far from the names, the scan is not
+; needed: no line can reach past 1,100
+; bytes, the most its 255 bytes may
+; make.
+
+  ld hl,(PEND)
+  ld bc,1100     ; the most a line takes
+  add hl,bc
+  ld bc,(MEMTOP)
+  or a           ; clear borrow
+  sbc hl,bc      ; still below?
+  add hl,bc      ; HL = that end
+  jr c,LRFAR
+  pop hl
+  push hl
+  ld bc,8        ; header and end
+
+LRLOOP:
+  ld a,(hl)
+  inc hl
+  cp 9           ; a tab is text
+  jr z,LRCOUNT
+  cp 32          ; a control ends it
+  jr c,LRDONE
+
+LRCOUNT:
+  inc bc         ; two for each
+  inc bc
+  sub '0'
+  cp 10          ; a digit?
+  jr nc,LRFG
+  inc bc         ; two more
+  inc bc
+
+LRFG:
+  add a,'0'      ; the byte again
+  or 32          ; folded
+  cp 'f'         ; F, for FOR?
+  jr z,LRBODY
+  cp 'g'         ; G, for GOSUB?
+  jr nz,LRLOOP
+
+LRBODY:
+  push hl
+  ld hl,9        ; nine more
+  add hl,bc      ; BC = the count
+  ld b,h
+  ld c,l
+  pop hl
+  jr LRLOOP      ; the next byte
+
+LRDONE:
+  ld hl,(PEND)   ; from the line
+  add hl,bc      ; the worst end
+
+LRFAR:
+  ld (LRESV),hl
+  pop bc         ; the text
+  ret
+
 ; Errors: print the message and end.
 
 USAGE:
@@ -231,6 +335,7 @@ DIVNO:
 %include "BZTOKEN.ASM"
 %include "BZEXEC.ASM"
 %include "BZEXPR.ASM"
+%include "BZKTAB.ASM"
 %include "BZDATA.ASM"
 %include "BZTED.ASM"
 %include "LEX.ASM"
@@ -254,4 +359,13 @@ WPTR:     DW    0
 WEND:     DW    0
 EOFF:     DB    0
 DECBUF:   DS    6
+PROG:     DW    0
+MFUSED:   DB    0
+
+; The maths module, last, so that a
+; program using none of it runs with
+; its tokens moved down over it.
+
+MFBASE:
+%include "BAZMF.INC"
 PROGBASE:

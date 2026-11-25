@@ -41,49 +41,38 @@ BZSTR     EQU   $0A
 BZDATA    EQU   $0B
 BZNUM     EQU   $0C
 
-; Set up the tables below the stack:
-; 768 bytes of stack under the ceiling,
-; the hash page of slot numbers, the
-; four pages of KTAB, four bytes a name
-; for 255 names, then the 1 KB read
-; window and its end byte. The tokens
-; must stay below the window. Main
-; registers change.
+; Set up the tables: 256 bytes of stack
+; under the ceiling while loading, the
+; 384-byte read window and its end byte
+; below it, then the names, four bytes
+; each, growing down as they are added.
+; The tokens must stay below the names.
+; The hash table of slot numbers is in
+; the decimal parser's work, and KTAB
+; in the evaluation slots, neither used
+; until the program runs. The run takes
+; 768 bytes of stack, over tables it no
+; longer needs. Main registers change.
 
 BZTINIT:
-  ld hl,(6)      ; the ceiling
-  ld de,768      ; the stack's share
-  or a           ; clear borrow
-  sbc hl,de
-  ld l,0         ; down to a page
-  dec h          ; the hash page
-  ld a,h
-  ld (HASHPG),a  ; kept
-  sub 4          ; KTAB's four pages
-  ld (KTABPG),a
-  ld b,5         ; pages to clear
-  ld h,a
+  ld hl,DWORK    ; the hash table
+  ld b,0         ; 256 entries
   xor a
 
 BZTCLR:
   ld (hl),a      ; all zero
-  inc l
-  jr nz,BZTCLR
-  inc h          ; the next page
+  inc hl
   djnz BZTCLR
-  ld a,(KTABPG)
-  ld h,a
-  ld l,0         ; KTAB's start
-  ld de,1020     ; 255 names below it
-  or a           ; clear borrow
-  sbc hl,de
-  ld (NAMEBASE),hl
-  ld de,1025     ; the window and end
+  ld hl,(6)      ; the ceiling
+  dec h          ; the load's stack
+  ld l,0         ; down to a page
+  ld de,385      ; the window and end
   or a           ; clear borrow
   sbc hl,de
   ld (WIN),hl
+  ld (NAMEBASE),hl
   ld (MEMTOP),hl
-  ld de,1024     ; the window's size
+  ld de,384      ; the window's size
   add hl,de
   ld (WLIM),hl   ; its end
   xor a          ; no names yet
@@ -92,12 +81,20 @@ BZTCLR:
 
 ; Fill KTAB from the keyword lists. For
 ; each first letter, a keyword's second
-; letter sets its byte; a second byte
-; that is not a letter sets byte 26,
+; letter sets its bit; a second byte
+; that is not a letter sets bit 26,
 ; which then always allows a try. Main
 ; registers change.
 
 BZKINIT:
+  ld hl,KTAB
+  ld b,104       ; its bytes
+  xor a
+
+BKZERO:
+  ld (hl),a      ; all clear
+  inc hl
+  djnz BKZERO
   ld c,0         ; the first letter
 
 BKLETTER:
@@ -124,24 +121,12 @@ BKENTRY:
   ld a,26        ; any second byte
 
 BKSET:
-  ld l,a         ; the second's place
-  ld a,c
-  and 7          ; eight letters a page
-  rrca           ; times 32
-  rrca
-  rrca
-  add a,l
-  ld l,a         ; within the page
-  ld a,c
-  rrca           ; the letter's page
-  rrca
-  rrca
-  and 3          ; 0 to 3
-  ld h,a
-  ld a,(KTABPG)
-  add a,h        ; KTAB's page for it
-  ld h,a
-  ld (hl),1      ; a keyword starts so
+  ld b,a         ; the second's place
+  push de
+  call KTBIT     ; HL = its byte
+  or (hl)        ; its bit set
+  ld (hl),a
+  pop de
 
 BKSKIP:
   ld a,(de)      ; past the spelling
@@ -182,26 +167,12 @@ KMUP:
 
 KMLET:
   ld b,a         ; the second's place
-  ld a,c
-  and 7          ; the place in page
-  rrca           ; times 32
-  rrca
-  rrca
-  add a,b        ; and the second's
-  ld l,a
-  ld a,c
-  rrca           ; the letter's page
-  rrca
-  rrca
-  and 3          ; 0 to 3
-  ld b,a
-  ld a,(KTABPG)
-  add a,b        ; KTAB's page for it
-  ld h,a
-  ld a,(hl)      ; 1: a keyword may
+  push de
+  call KTBIT     ; HL = its byte
+  pop de
+  and (hl)       ; its bit
   pop hl
-  or a           ; Z: none can
-  ret
+  ret            ; Z: none can
 
 ; Store the line at HL, in the window,
 ; and return HL past its end. A blank
@@ -297,9 +268,7 @@ BLFIRST:
   call BLBODY    ; any text after?
   jp z,CVBAD     ; none: SYNTAX
   ld (LASTNO),de
-  ld hl,(PEND)
-  ld bc,520      ; the worst line
-  add hl,bc
+  call LRESERVE  ; HL = the line's end
   ld bc,(MEMTOP)
   or a           ; clear borrow
   sbc hl,bc      ; still below?
@@ -401,10 +370,12 @@ TKHIGH:
   jr TKALPHA
 
 TKPUNCT:
-  ld c,$AE       ; the ^ token
   cp '^'
-  jr z,TKOP
-  jr TKCOPY      ; [ \ ] _ `
+  jr nz,TKCOPY   ; [ \ ] _ `
+  ld a,1         ; ^ needs the maths
+  ld (MFUSED),a
+  ld c,$AE       ; the ^ token
+  jr TKOP
 
 TKTOP:
   or a           ; from 80h?
@@ -429,6 +400,7 @@ TKALPHA:
   jp z,TKREM
   cp $A5         ; FN
   jp z,TKFN
+  call TKMATH    ; the maths needed?
   ld (de),a      ; the keyword
   inc de
   cp $81         ; FOR
@@ -1159,15 +1131,20 @@ BZTFIND:
   rrca
   rrca
   add a,b        ; the hash
-  ld l,a
-  ld a,(HASHPG)
-  ld h,a         ; its entry
+  ld c,a         ; C = the entry
 
 BZTPROBE:
+  ld l,c
+  ld h,0
+  push de
+  ld de,DWORK    ; the table
+  add hl,de      ; its entry
+  pop de
   ld a,(hl)      ; slot plus one
   or a           ; an empty entry?
   jr z,BZTNEW
   dec a          ; the slot there
+  push bc
   push hl
   call BZTNAME   ; HL = its name
   ld a,(hl)
@@ -1182,14 +1159,16 @@ BZTPROBE:
   cp (hl)        ; the same kind?
   jr nz,BZTNEXT
   pop hl
+  pop bc
   ld a,(hl)      ; slot plus one
   dec a          ; found: its slot
   ret
 
 BZTNEXT:
   pop hl         ; the entry
-  inc l          ; the next,
-  jr BZTPROBE    ; round the page
+  pop bc
+  inc c          ; the next,
+  jr BZTPROBE    ; round the table
 
 ; A new name: the next slot, unless all
 ; 255 are taken.
@@ -1204,6 +1183,18 @@ BZTNEW:
   dec a          ; the slot
   push af
   call BZTNAME   ; HL = its name
+  ld (MEMTOP),hl
+  push de
+  push hl
+  ld hl,(LRESV)  ; this line's worst
+  pop de
+  push de
+  ex de,hl       ; HL = the bottom
+  or a           ; clear borrow
+  sbc hl,de      ; still above?
+  pop hl
+  pop de
+  jp c,NOMEM
   ld (hl),e      ; the first
   inc hl
   ld (hl),d      ; the second
@@ -1214,15 +1205,19 @@ BZTNEW:
   ret
 
 ; HL = the name for slot A, four bytes
-; each from NAMEBASE. BC changes.
+; each down from NAMEBASE. BC changes.
 
 BZTNAME:
   ld l,a
   ld h,0         ; the slot
+  inc hl         ; slot plus one
   add hl,hl      ; times four
   add hl,hl
-  ld bc,(NAMEBASE)
-  add hl,bc      ; its name
+  ld b,h
+  ld c,l
+  ld hl,(NAMEBASE)
+  or a           ; clear borrow
+  sbc hl,bc      ; its name
   ret
 
 ; Load errors: print and end.
@@ -1260,7 +1255,6 @@ LENPL:    DW    0
 FKIND:    DB    0
 NSLOTS:   DB    0
 WDCNT:    DB    0
-HASHPG:   DB    0
-KTABPG:   DB    0
 NAMEBASE: DW    0
 MEMTOP:   DW    0
+LRESV:    DW    0

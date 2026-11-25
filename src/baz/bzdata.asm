@@ -35,7 +35,7 @@ XREST:
 ; first line. Main registers change.
 
 DTRESET:
-  ld hl,PROGBASE
+  ld hl,(PROG)
   ld (DTNEXTL),hl
   ld hl,DTZERO   ; that line next
   ld (DTSCAN),hl
