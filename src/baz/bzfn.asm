@@ -34,7 +34,7 @@ XDEF:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   ld (FNCELLV),hl
   pop hl
   ld a,(hl)
@@ -50,7 +50,7 @@ XDEF:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   ld (FNPARV),hl
   pop hl
   call CLOSE     ; the bracket
@@ -136,13 +136,13 @@ PRFN:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   ex (sp),hl     ; kept, HL = source
   ld a,(hl)
   cp '('         ; its bracket
   jp nz,SYNERR
   call PRBRACK   ; DE = the argument
-  call NUMTOP    ; a number
+  rst $10        ; a number
   ex (sp),hl     ; HL = the cell
   call FN_CALL   ; the value in DE's
   pop hl         ; the source
@@ -171,8 +171,8 @@ FNBODY:
   ld bc,4
   ldir           ; the argument in it
   pop hl         ; the expression
-  call EXPR      ; DE = its value
-  call NUMTOP    ; a number
+  rst $08        ; DE = its value
+  rst $10        ; a number
   ld hl,6
   add hl,sp      ; the argument's slot
   ld a,(hl)
@@ -182,7 +182,7 @@ FNBODY:
   ex de,hl       ; DE = it, HL = value
   ld bc,4
   ldir           ; the value there
-  call DROPSLOT  ; its own slot freed
+  rst $20        ; its own slot freed
   pop bc         ; the parameter
   pop hl         ; its high word
   inc bc

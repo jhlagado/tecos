@@ -23,6 +23,7 @@ BZLADDR   EQU   $0D
 RUNPROG:
   call TEDHOOK   ; TED.ERR on failure
   call RT_RSW    ; claim RST 1 to 5
+  call RSTSET    ; and point them here
   call VARINIT   ; the cells, zeroed
   call CTXINIT   ; the context, frames
   call DTRESET   ; READ from the start
@@ -267,7 +268,7 @@ XPRINT:
   jr z,XPTAB
   cp $A6         ; SPC(
   jr z,XPTAB
-  call EXPR      ; DE = its slot
+  rst $08        ; DE = its slot
   push hl
   call TOPTAG
   or a           ; a number?
@@ -298,14 +299,14 @@ XPNUM:
 
 XPDROP:
   pop hl
-  call DROPSLOT  ; the slot freed
+  rst $20        ; the slot freed
   jr XPRINT      ; the next item
 
 XPNL:
   push hl        ; RT_EOL loses it
   call RT_EOL    ; CR LF
   pop hl
-  jp STMTEND     ; and on
+  rst $28        ; and on
 
 ; ; or , then the end: no newline.
 
@@ -353,13 +354,13 @@ XPSPACE:
 XPTAB:
   push af        ; TAB or SPC
   inc hl         ; past it
-  call EXPR      ; DE = n
-  call NUMTOP    ; a number
+  rst $08        ; DE = n
+  rst $10        ; a number
   call CHKBYTE   ; 0 to 255
   call CLOSE     ; its bracket
   ld a,(de)
   ld b,a         ; B = n
-  call DROPSLOT
+  rst $20
   pop af
   cp $A6         ; SPC?
   jr z,XPSPC
@@ -404,12 +405,12 @@ XLKIND:
   jp nz,SYNERR
   inc hl         ; past =
   push bc        ; kind and slot
-  call EXPR      ; DE = the value
-  call NUMTOP    ; a number
+  rst $08        ; DE = the value
+  rst $10        ; a number
   pop bc
   push hl        ; the source
   ld a,c
-  call VARCELL   ; HL = the cell
+  rst $18        ; HL = the cell
   ex de,hl       ; DE cell, HL value
   ld a,b
   cp BZVAR       ; an f32?
@@ -423,8 +424,8 @@ XLINT:
 
 XLDONE:
   pop hl         ; the source
-  call DROPSLOT
-  jp STMTEND     ; and on
+  rst $20
+  rst $28        ; and on
 
 ; A string: its descriptor copied to the
 ; variable's cell.
@@ -438,7 +439,7 @@ XLSTR:
   jp nz,SYNERR
   inc hl         ; past =
   push bc
-  call EXPR      ; DE = the value
+  rst $08        ; DE = the value
   call STRTOP    ; a string
   pop bc
   push hl        ; the source
@@ -463,7 +464,7 @@ XLARR:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   ex (sp),hl     ; kept, HL = source
   ld a,c
   push af        ; the kind
@@ -476,7 +477,7 @@ XLARR:
   push de        ; the first
   push bc        ; the count
   push af        ; the kind
-  call EXPR      ; DE = the value
+  rst $08        ; DE = the value
   pop af
   push af
   cp 2           ; a string?
@@ -507,7 +508,7 @@ XLAEND:
   ld hl,VSTK     ; no values
   ld (RT_CTX+8),hl
   ld hl,(LETSRC)
-  jp STMTEND     ; and on
+  rst $28        ; and on
 
 ; DIM: each array and its bounds, made
 ; by the array module's AR_DIM.
@@ -522,7 +523,7 @@ XDIM:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   ex (sp),hl     ; kept, HL = source
   ld a,c
   push af        ; the kind
@@ -546,8 +547,8 @@ XDIM:
 ; line or statement, or GOTO's line.
 
 XIF:
-  call EXPR      ; DE = the value
-  call NUMTOP    ; a number
+  rst $08        ; DE = the value
+  rst $10        ; a number
   push hl
   ex de,hl
   inc hl
@@ -559,7 +560,7 @@ XIF:
   rla            ; the exponent in A
   pop hl
   push af
-  call DROPSLOT
+  rst $20
   pop af
   or a           ; zero: false
   jr z,XIFFALSE
@@ -835,14 +836,14 @@ XFKIND:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   ld (FORCELL),hl
   pop hl
   ld a,(hl)
   cp $B2         ; =
   jp nz,SYNERR
   inc hl
-  call EXPR      ; DE = the start
+  rst $08        ; DE = the start
   push hl
   ld hl,(FORCELL)
   ex de,hl       ; DE cell, HL start
@@ -858,23 +859,23 @@ XFSTI:
 
 XFSTD:
   pop hl
-  call DROPSLOT
+  rst $20
   ld a,(hl)
   cp $A4         ; TO
   jp nz,SYNERR
   inc hl
-  call EXPR      ; DE = the limit
+  rst $08        ; DE = the limit
   push hl
   ex de,hl
   call FORLIM    ; kept by the runtime
   pop hl
-  call DROPSLOT
+  rst $20
   ld de,0        ; STEP 1
   ld a,(hl)
   cp $A9         ; STEP?
   jr nz,XFPUSH
   inc hl
-  call EXPR      ; DE = the step
+  rst $08        ; DE = the step
 
 ; Write the body's code, then push the
 ; frame. FORPUSH takes its return as
@@ -934,7 +935,7 @@ FORRES:
   ld hl,VSTK
   ld (RT_CTX+8),hl
   pop hl
-  jp STMTEND     ; and on
+  rst $28        ; and on
 
 ; NEXT, with no name or a list of them:
 ; the runtime's FORNEXT for each, with
@@ -955,7 +956,7 @@ XNNAME:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   ex de,hl       ; DE = it
   pop hl
 
@@ -1001,12 +1002,12 @@ XON:
   ld a,(hl)
   cp $D3         ; ON ERROR
   jp z,XONERR
-  call EXPR      ; DE = the selector
-  call NUMTOP    ; a number
+  rst $08        ; DE = the selector
+  rst $10        ; a number
   call CHKBYTE   ; 0 to 255
   ld a,(de)      ; its value
   push af
-  call DROPSLOT
+  rst $20
   pop af
   ld c,a         ; C = the selector
   ld a,(hl)
@@ -1040,7 +1041,7 @@ ONGOTO:
 
 ONNONE:
   ex de,hl       ; after the list
-  jp STMTEND
+  rst $28
 
 ; The list of lines at HL: HL the
 ; reference chosen by C, from 1, or 0
@@ -1087,7 +1088,7 @@ XCLS:
   xor a          ; column 0
   ld (RT_COL),a
   pop hl
-  jp STMTEND
+  rst $28
 
 ; RANDOMIZE n seeds RND from n made
 ; negative, as BAZA's code does it, and
@@ -1101,8 +1102,8 @@ XRANDZ:
   jr z,XRAND
   cp $CC         ; ELSE?
   jr z,XRAND
-  call EXPR      ; DE = the seed
-  call NUMTOP    ; a number
+  rst $08        ; DE = the seed
+  rst $10        ; a number
   push hl
   ex de,hl       ; HL = it
   push hl
@@ -1114,8 +1115,8 @@ XRANDZ:
   ld a,1         ; RND
   call RN_FN     ; seeded
   pop hl
-  call DROPSLOT
-  jp STMTEND
+  rst $20
+  rst $28
 
 ; RANDOM: the R register mixed into the
 ; top byte of RND's state.
@@ -1127,7 +1128,7 @@ XRAND:
   xor (hl)       ; mixed in
   ld (hl),a
   pop hl
-  jp STMTEND
+  rst $28
 
 ; RETURN: the runtime's RRETURN gives
 ; the newest GOSUB's return in HL.

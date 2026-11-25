@@ -386,7 +386,7 @@ PRVAR:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   call NEWNUM    ; DE = a slot
   ld bc,4
   ldir           ; the value
@@ -401,7 +401,7 @@ PRIVAR:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   call NEWNUM    ; DE = a slot
   call I16F32    ; exactly
   pop hl
@@ -434,7 +434,7 @@ PRARR:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   ex (sp),hl     ; kept, HL = source
   ld a,c
   push af        ; the kind
@@ -491,8 +491,8 @@ SUBS:
 SUBLOOP:
   inc hl         ; past ( or ,
   push bc
-  call EXPR      ; DE = the subscript
-  call NUMTOP    ; a number
+  rst $08        ; DE = the subscript
+  rst $10        ; a number
   push hl
   ex de,hl
   call AR_SUB    ; a word, in place
@@ -524,7 +524,7 @@ SUBDONE:
 
 PRBRACK:
   inc hl         ; past (
-  call EXPR      ; inside it
+  rst $08        ; inside it
 
 ; Expect ) at HL and step past it.
 
@@ -543,7 +543,7 @@ PRMINUS:
   inc hl         ; past -
   ld c,125       ; unary minus
   call EXPRP     ; DE = the operand
-  call NUMTOP    ; a number
+  rst $10        ; a number
   xor a          ; negate
   jr PRUNA
 
@@ -560,7 +560,7 @@ PRNOT:
   inc hl         ; past NOT
   ld c,90        ; NOT's priority
   call EXPRP     ; DE = the operand
-  call NUMTOP    ; a number
+  rst $10        ; a number
   push hl
   ex de,hl       ; HL = it
   xor a          ; NOT
@@ -674,7 +674,7 @@ PRSFN:
   jp nz,SYNERR
   inc hl
   push bc
-  call EXPR      ; DE = the first
+  rst $08        ; DE = the first
   pop bc
   ld a,b
   cp $C8         ; LEFT$ to MID$
@@ -692,7 +692,7 @@ PRSFN:
 
 ; CHR$: a checked byte, then the string.
 
-  call NUMTOP
+  rst $10
   call CHKBYTE   ; 0 to 255
   push hl
   ex de,hl       ; HL = the slot
@@ -720,7 +720,7 @@ PRASC:
 ; less the space after, made a string.
 
 PRSTRS:
-  call NUMTOP
+  rst $10
   push hl
   push de        ; the slot
   ex de,hl
@@ -788,8 +788,8 @@ PRSUB:
   jp nz,SYNERR
   inc hl
   push bc
-  call EXPR      ; DE = the count
-  call NUMTOP
+  rst $08        ; DE = the count
+  rst $10
   call CHKBYTE
   pop bc
   ld c,1         ; one count so far
@@ -801,8 +801,8 @@ PRSUB:
   jp nz,SYNERR
   inc hl
   push bc
-  call EXPR      ; DE = the length
-  call NUMTOP
+  rst $08        ; DE = the length
+  rst $10
   call CHKBYTE
   pop bc
   inc c          ; two counts
@@ -847,7 +847,7 @@ PRSSTR:
   pop bc
   dec c          ; two counts?
   call nz,DROPSLOT
-  call DROPSLOT  ; the counts freed
+  rst $20        ; the counts freed
   pop hl
   ret
 
@@ -862,15 +862,15 @@ PRSTG:
   cp '('         ; its bracket
   jp nz,SYNERR
   inc hl
-  call EXPR      ; DE = the count
-  call NUMTOP    ; a number
+  rst $08        ; DE = the count
+  rst $10        ; a number
   call CHKBYTE   ; 0 to 255
   ld a,(hl)
   cp ','         ; then the other
   jp nz,SYNERR
   inc hl         ; past ,
   push de        ; the count's slot
-  call EXPR      ; DE = the character
+  rst $08        ; DE = the character
   call TOPTAG
   or a           ; a number?
   push af
@@ -882,7 +882,7 @@ PRSTG:
   ld h,b
   ld l,c         ; HL = the count
   call ST_STG    ; A 0 number, 1 text
-  call DROPSLOT  ; the character
+  rst $20        ; the character
   pop hl
   jp TAGSTR
 

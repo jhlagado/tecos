@@ -20,7 +20,7 @@ XDATA:
   ld d,0
   inc hl
   add hl,de      ; past the items
-  jp STMTEND     ; and on
+  rst $28        ; and on
 
 ; RESTORE: the next READ takes the
 ; first item of the first DATA.
@@ -29,7 +29,7 @@ XREST:
   push hl
   call DTRESET   ; from the start
   pop hl
-  jp STMTEND
+  rst $28
 
 ; The search for DATA restarts at the
 ; first line. Main registers change.
@@ -179,7 +179,7 @@ XINNEXT:
 XINEND:
   call IN_END    ; extra ignored
   ld hl,(INCUR)
-  jp STMTEND
+  rst $28
 
 ; GET, each target taking the key
 ; waiting, or none, by the input
@@ -377,7 +377,7 @@ TARGET:
   cp 2           ; a string?
   ld a,b
   jr z,TGSTR
-  call VARCELL   ; a number's cell
+  rst $18        ; a number's cell
   jr TGSET
 
 TGSTR:
@@ -397,7 +397,7 @@ TGARR:
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call VARCELL   ; HL = its cell
+  rst $18        ; HL = its cell
   ex (sp),hl     ; kept, HL = source
   call SUBS      ; B, DE = the first
   ld a,(RDKIND)

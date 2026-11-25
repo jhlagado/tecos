@@ -864,5 +864,9 @@
     "FNLDHL",
     "PRFN",
     "FNBODY"
+  ],
+  "src/baz/bzrst.asm": [
+    "RSTSET",
+    "RSTEND"
   ]
 }

@@ -100,17 +100,17 @@ CHKADR:
 ; address taken first.
 
 XPOKE:
-  call EXPR      ; DE = the address
-  call NUMTOP    ; a number
+  rst $08        ; DE = the address
+  rst $10        ; a number
   push hl        ; the source
   call CHKADR    ; HL = the address
-  call DROPSLOT  ; its slot freed
+  rst $20        ; its slot freed
   ex (sp),hl     ; kept, HL = source
   call COMMA     ; then the value
   call BYTEARG   ; A = the value
   pop de         ; the address
   ld (de),a      ; stored
-  jp STMTEND
+  rst $28
 
 ; OUT p,v: the byte v to port p, which
 ; is on the high address lines too.
@@ -123,7 +123,7 @@ XOUT:
   pop bc         ; B = the port
   ld c,b
   out (c),a      ; written
-  jp STMTEND
+  rst $28
 
 ; WAIT p,m or WAIT p,m,f: read port p
 ; until its byte, exclusive-ORed with f,
@@ -156,7 +156,7 @@ XWLOOP:
   xor d          ; flipped
   and e          ; masked
   jr z,XWLOOP    ; until not zero
-  jp STMTEND
+  rst $28
 
 ; A byte argument at HL: an expression,
 ; a number, checked 0 to 255. Return A
@@ -164,12 +164,12 @@ XWLOOP:
 ; freed. Main registers change.
 
 BYTEARG:
-  call EXPR      ; DE = the value
-  call NUMTOP    ; a number
+  rst $08        ; DE = the value
+  rst $10        ; a number
   call CHKBYTE   ; 0 to 255
   ld a,(de)
   push af
-  call DROPSLOT  ; freed
+  rst $20        ; freed
   pop af
   ret
 
@@ -227,7 +227,7 @@ XOELINE:
 
 XOEDONE:
   call TOKSKIP   ; past the line
-  jp STMTEND
+  rst $28
 
 ; The trap: run the ON ERROR line.
 
@@ -298,6 +298,6 @@ XSWLOOP:
   inc de
   djnz XSWLOOP   ; each byte
   pop hl
-  jp STMTEND
+  rst $28
 
 ONERRLN:  DW    0

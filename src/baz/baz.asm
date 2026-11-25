@@ -441,6 +441,7 @@ DIVNO:
 %include "BZEXPR.ASM"
 %include "BZDATA.ASM"
 %include "BZTED.ASM"
+%include "BZRST.ASM"
 
 ; The tokenizer and its tables, which
 ; only loading uses: the run keeps its
