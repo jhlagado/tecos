@@ -3,7 +3,7 @@
 A one-pass Z80 assembler for TEC-OS on the TEC-1G. It runs on the machine
 itself, from the CCP, and assembles a source with its includes to a `.COM`,
 `.BIN`, `.SVC` service, `.DRV` driver or Intel `.HEX` file. It also writes a
-`NAME.TBG` symbol file for the TBG debugger.
+`NAME.TBG` symbol file for the TBUG debugger.
 
 ```
 A>TAS NAME           NAME.ASM to NAME.COM and NAME.TBG
@@ -22,7 +22,7 @@ on the card.
 ## Documents
 
 - [docs/language.md](docs/language.md): the source language, directives and limits.
-- [docs/format.md](docs/format.md): the `.TBG` symbol file.
+- [docs/format.md](docs/format.md): the `.TBG` symbol file, read by TBUG.
 - [docs/readtas.md](docs/readtas.md): a reading order for the source.
 - [docs/source-style.md](docs/source-style.md): the assembly source style.
 - [demo/chain](demo/chain): several statements on a line.
