@@ -176,6 +176,10 @@ DISPAR:
 
 DISENDRE:
   ld (DISENDRO),a
+  ld a,c
+  cp 2
+  call z,RMPRES  ; rows that only moved
+                 ; are not rendered
 
 ; EditorDisplayRowLoop
 
@@ -219,6 +223,8 @@ DISNEXRO:
   ld a,(DISENDRO)
   cp (hl)
   jr nz,DISROWLO
+  call RMBOTR    ; a new bottom row
+  jr nc,DISROWLO
 
 ; EditorDisplayStatus
 

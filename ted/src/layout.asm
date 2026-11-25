@@ -1263,6 +1263,8 @@ LAYPRESU:
 
   ld a,2
   ld (LAYDAM),a
+  call LAYSAV    ; the old rows, for
+                 ; rows that only move
   jr LAYPRECO
 
 ; EditorLayoutPrepareFull
@@ -1285,6 +1287,10 @@ LAYPRECO:
   or a
   sbc hl,de
   jr z,LAYCOLBU
+  call RMSCRL    ; one line, as Enter on
+                 ; the bottom row moves
+                 ; it
+  jr nc,LAYCOLBU
   ld a,3
   ld (LAYDAM),a
 

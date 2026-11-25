@@ -545,6 +545,7 @@ TRMFLU:
   or a
   ret z
   call TRMSCRL
+  call TRMLMV
   xor a
   ld (TRMFR),a
 
@@ -721,6 +722,167 @@ TRMRCLO:
   inc d
   inc e
   djnz TRMRCLO
+  xor a          ; every row the same
+  ret
+
+; On TEC-OS's console, when a line came
+; or went inside the text rows, as Enter
+; or joining two lines does, move the
+; terminal's rows below it with one
+; line insert or delete, as TRMSCRL does
+; for the whole screen. The first marked
+; row F and the one after are tried as
+; the row K where it happened; the last
+; text row must be marked, as a moved
+; picture marks it.
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; EditorTerminalLineMove
+
+TRMLMV:
+
+  ld a,(TRMICH)
+  or a
+  ret z
+  ld a,(TEXROWS)
+  cp 3
+  ret c
+  ld b,a
+  ld c,0
+  ld hl,SCRDIR
+
+; EditorTerminalLineMoveFirst
+
+TRMLMF1:
+
+  ld a,(hl)
+  or a
+  jr nz,TRMLMF2
+  inc hl
+  inc c
+  djnz TRMLMF1
+  ret            ; no row marked
+
+; EditorTerminalLineMoveFound
+
+TRMLMF2:
+
+  ld a,(TEXROWS)
+  dec a
+  ld e,a
+  ld d,0
+  ld hl,SCRDIR
+  add hl,de
+  ld a,(hl)
+  or a
+  ret z          ; last row not written
+  push bc
+  ld a,c
+  call TRMLMK
+  pop bc
+  ret c
+  ld a,c
+  inc a
+
+; Try row A as K: carry when the rows
+; from K were moved.
+;@ROUTINE in A out A,carry clobbers zero,sign,parity,halfCarry,BC,DE,HL
+; EditorTerminalLineMoveAt
+
+TRMLMK:
+
+  ld (TRMFR),a
+  ld b,a
+  ld a,(TEXROWS)
+  dec a
+  sub b
+  jr z,TRMLMNO
+  jr c,TRMLMNO
+  ld b,a         ; rows below K
+  push bc
+  ld a,(TRMFR)
+  ld c,0
+  call TRMRWS
+  ld a,(COLUMNS)
+  ld b,a
+  call TRMSAMB
+  pop bc
+  jr z,TRMLMNO   ; row K is shown as
+                 ; wanted: no move
+  push bc
+  ld a,(TRMFR)
+  ld e,a
+  ld d,a
+  inc d          ; wanted K+1.. against
+  call TRMRCLO   ; shown K..: inserted
+  pop bc
+  ld a,'L'
+  jr z,TRMLMGO
+  ld a,(TRMFR)
+  ld d,a
+  ld e,a
+  inc e          ; wanted K.. against
+  call TRMRCLO   ; shown K+1..: deleted
+  jr nz,TRMLMNO
+  ld a,'M'
+
+; EditorTerminalLineMoveGo
+
+TRMLMGO:
+
+  ld (TRMKB),a
+  ld a,(TRMFR)
+  ld b,a
+  ld a,(TRMKB)
+  call TRMLINE
+  ld a,(TRMFR)
+  ld e,a
+  ld d,0
+  ld hl,TRMSMAP
+  add hl,de      ; the shown map at K
+  ld a,(TEXROWS)
+  dec a
+  sub e
+  ld c,a
+  ld b,0
+  ld a,(TRMKB)
+  cp 'M'
+  jr z,TRMLMUP
+  add hl,bc      ; inserted: the last
+  ld a,(hl)      ; row's slot comes to
+  ld d,h         ; K, blank
+  ld e,l
+  dec hl
+  lddr
+  ld (de),a
+  ld a,(TRMFR)
+  jr TRMLMBL
+
+; EditorTerminalLineMoveUp
+
+TRMLMUP:
+
+  ld a,(hl)      ; deleted: K's slot
+  ld d,h         ; goes last, blank
+  ld e,l
+  inc hl
+  ldir
+  ld (de),a
+  ld a,(TEXROWS)
+  dec a
+
+; EditorTerminalLineMoveBlank
+
+TRMLMBL:
+
+  call TRMSCBR
+  scf
+  ret
+
+; EditorTerminalLineMoveNo
+
+TRMLMNO:
+
+  or a
   ret
 
 ; Send ESC [ A at row B, column 1:

@@ -1,10 +1,11 @@
 // How editing feels: each key timed on its own, on TEC-OS, in emulation.
 // Usage: TECOS=/path/to/tec-os [LINES=n] node ted/test/feelos.mjs TED.COM...
 // Opens a source file of LINES lines (640 by default, about 20 KB), arrows
-// down half of them, types a 40-character line and Enter, moves left and
-// right, arrows down to the end and back up 100 lines. Prints one JSON line
-// per COM with guest milliseconds at 4 MHz for each kind of key: the
-// median, the slowest tenth and the slowest, and the total.
+// down half of them, types a 40-character line and Enter on the bottom row,
+// then Enter and joins in mid-screen, moves left and right, arrows down to
+// the end and back up 100 lines. Prints one JSON line per COM with guest
+// milliseconds at 4 MHz for each kind of key: the median, the slowest tenth
+// and the slowest, and the total.
 
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
@@ -59,8 +60,11 @@ function run(ted) {
   };
   timed("downHalf", Array(HALF).fill(DOWN));
   timed("typeLine", [..."  ld hl,(TABLE)  ; a line typed in full"]);
-  timed("enter", ["\r"]);
+  timed("enterAtBottom", ["\r"]);
   timed("typeNext", [..."  ret"]);
+  burst(m, UP.repeat(10));
+  timed("enterMid", ["\r", "\r", "\r"]);
+  timed("joinMid", ["\b", "\b", "\b"]);
   timed("left20", Array(20).fill(LEFT));
   timed("right20", Array(20).fill(RIGHT));
   timed("downToEnd", Array(LINES - HALF).fill(DOWN));

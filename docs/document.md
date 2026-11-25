@@ -57,24 +57,34 @@ Typing 600 bytes into one line of a 19 KB file takes 89.0 s, and took the
 gap-buffer TED 84.3 s: each key redraws the line, which grows as it is
 typed.
 
-Each key on its own, in guest milliseconds, from `ted/test/feelos.mjs` on a
-source file of 640 lines, 19 KB, and of 1,150 lines, 34 KB, beside the
-gap-buffer TED on the smaller; the median, and the slowest in brackets:
+Each key on its own, in guest milliseconds at 40 columns, from
+`ted/test/feelos.mjs` on a source file of 640 lines, 19 KB; the median, and
+the slowest in brackets. The gap-buffer TED is beside it, and the piece
+table before rows were moved (`444cf3e`):
 
-| Key | Gap buffer, 19 KB | 19 KB | 34 KB |
+| Key | Gap buffer | `444cf3e` | Now |
 | --- | ---: | ---: | ---: |
-| A character typed in a line | 48 (98) | 52 (55) | 52 (55) |
-| Left or right | 27 (30) | 27 (30) | 27 (30) |
-| Down, scrolling | 84 (95) | 84 (215) | 84 (217) |
-| Up, scrolling | 79 (86) | 89 (117) | 90 (118) |
-| Enter in the middle of the file | 863 | 742 | 726 |
+| A character typed in a line | 48 (98) | 52 (55) | 52 (56) |
+| Left or right | 27 (30) | 24 (28) | 24 (29) |
+| Down, scrolling | 84 (95) | 84 (161) | 84 (161) |
+| Up, scrolling | 79 (86) | 91 (118) | 92 (118) |
+| Enter on the bottom row | 863 | 742 | 160 |
+| Enter in mid-screen | | 318 | 94 |
+| Joining two lines in mid-screen | | 345 | 144 |
 
 The slowest Down is the one that reads the next four records from the card.
-Enter redraws every row below the cursor.
+An edit that adds or takes away a line moves the rows below it with one
+line insert or delete on TEC-OS's console, `ESC [ L` or `ESC [ M`, and
+renders only the rows that changed (`ted/src/rowmove.asm`); Enter on the
+bottom row scrolls the picture a line the same way.
 
 ## Tests
 
 `loados` opens a 64,000-byte file whole and refuses one past 65,535 bytes.
+`ted/test/drawos.mjs` runs 409 keys of edits in mid-screen, on the bottom
+and top rows and at the end of the file on a reference TED and on the one
+built, and every screen must be the reference's; the reference is a COM or
+a git revision, as `node ted/test/drawos.mjs 444cf3e dist/TED.COM`.
 `ted/test/bigos.mjs` edits a 36 KB file at its top and near its end, saves,
 checks the file byte for byte, edits and saves again with no `$$$` or `BAK`
 left, and types 600 bytes in one place. `CASE=big-edit-save` or
