@@ -166,7 +166,7 @@ complete named identity passes. It is still a correctness reference, not a
 practical Save path. Actual SD read command counts are not collected.
 
 The inspector's first image was **10,519 bytes**. It now links with the
-[forward mover](ppmove.md) in one 10,972-byte image (SHA-256 in the report),
+[forward mover](ppmove.md) in one 11,056-byte image (SHA-256 in the report),
 and the 114 cases pass unchanged against it. With the external 640 scratch,
 1,024 CRC-table and 512 stack bytes the first image reserved **12,695 bytes**. The inspector adds 1,854 image bytes over RPI1, including
 two 128-byte entry tables, a 128-byte captured-record copy and a 128-byte BIOS

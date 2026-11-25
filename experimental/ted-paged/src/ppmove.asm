@@ -4,19 +4,22 @@
 ; the moves, 2 marks it complete. Only
 ; this file writes flags 1 and 2.
 ; Every phase starts from a fresh
-; inspection; a torn header write
-; leaves either the pristine or the
-; complete namespace.
+; inspection of names and maps; a torn
+; header write leaves either the
+; pristine or the complete namespace.
+; Contents are read once, by RPWRITE:
+; after it only names and the header
+; change, and each pass proves every
+; map, count and other slot unchanged.
 
 ; PPCHECK reads any flag. PPPREP needs
 ; flag 0 and the pristine partition.
 ; PPMOVE needs flag 1 or 2 and finishes
 ; the moves from whatever recognised
 ; state it finds. PPRETIRE needs flag 2
-; and the complete partition, fully
-; read, and deletes the record. PRIOR
-; stays as the previous version's
-; backup.
+; and the complete partition, and
+; deletes the record. PRIOR stays as
+; the previous version's backup.
 
 PPMAIN:
   ld a,7         ; All three flags read.
@@ -82,28 +85,14 @@ PPMAIN:
   jp DSFOREIG
 
 .term:
-  ld a,(PPRENS)
-  or a
-  jr z,.mark     ; Fully read already.
-  xor a
-  ld (PPQUICK),a
-  call PPRUN
-  ld a,(DPERR)
-  or a
-  ret nz
-  ld a,(PPSTATE)
-  cp 5
-  jp nz,DSFOREIG
-
-.mark:
   ld a,2
   jp PPMARK
 
 ; Retire a complete request: delete the
-; record once a full inspection has
-; read both versions. A later Save can
-; then make a new one. A fresh search
-; must no longer find it.
+; record once the complete partition is
+; found. A later Save can then make a
+; new one. A fresh search must no longer
+; find it.
 
 PPRET:
   ld a,(PPFLAG)

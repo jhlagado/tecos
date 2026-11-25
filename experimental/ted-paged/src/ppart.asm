@@ -61,6 +61,13 @@ PPSTART:
   ld (PPQUICK),a
   ld (PPWSTATE),a
   ld (PPRENS),a
+  ld a,b         ; PPCHECK reads both
+  or a           ; versions; the
+  jr z,.full     ; writers read names.
+  ld a,1
+  ld (PPQUICK),a
+
+.full:
   ld a,1
   ld (PPACT),a
   ld (RPACT),a

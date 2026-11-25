@@ -1,8 +1,8 @@
 {
   "scope": "Native Save lifecycle: repeated growing and shrinking Saves, each removing the previous PRIOR backup, reserving/capturing/sealing a catalog, recording the request with caller identities, preparing, moving and retiring it, all through native entries on freshly booted machines; retire refusals and cold resumption after every completed retire sector write. Export is supplied by the host; no live-editor integration, arbitrary controller/hardware faults, review or promotion.",
   "node": "v22.23.5",
-  "binaryBytes": 11073,
-  "binarySha256": "d903c7f63ae7865c08dace7fa719c454c3a03a7237d370e4f272eeaabd961a61",
+  "binaryBytes": 11056,
+  "binarySha256": "66427dccadf4f6129ce1c94f3bf83283ec3758a393d805cc0784c5b07a9a56d2",
   "buffersBytes": 640,
   "crcTableBytes": 1024,
   "stackBytes": 512,
@@ -21,18 +21,18 @@
     "ribind.asm": "218638eb369f607ae19c12d2b7f62f7cf94dbe35e93a87acceb788711e91d3b4",
     "rbprobe.asm": "a545d15c6ac1d52ab9885547f1fa862b924df2c3a46dbbbee4d619c933fc2c64",
     "rrecord.asm": "df0a2fd7587c08fa4227a25cc18098888e73c29c69339a2811b3665c4269fc56",
-    "ppart.asm": "4805f75a649456295c500432142ecdd9c154aef50d4ced4844b4a1db490fb7a6",
-    "ppmove.asm": "55c2f8459da49a9af990c0df8ec9820b9733615e90091b0840cded329a13b0ff",
+    "ppart.asm": "9cb84834fd370c106b136ec9f2664bd71d501b984a140718d8b0412449c15f36",
+    "ppmove.asm": "e664b4d0d1fc301fd74028d4c74b782630671524e3a6be1166666ced662d3d69",
     "ppprobe.asm": "de088c4e81bba9d5dc7103457cc1d7b95b73807bbcfdd59c26025c1ec4054122"
   },
   "runnerSha256": "9b7a0f35208252b7f2c62db8159e12bd4ccbaca3f26631a5e6ae567119635ad9",
   "runtimeHashes": {
-    "test/lib/fixtures.mjs": "177644611cf800cb1943e177144c4d61c84b31e8e7c62c7fea289614a30604f8",
-    "host/machine.mjs": "d292432243a7af1882962a24fa27d420da6ae01692c435fb7b7db7f288b7cef2",
+    "test/lib/fixtures.mjs": "0912252d93309cddaed8bd0dafa8ff80fd92b4844579757f54e8ae4ac29a87e4",
+    "host/machine.mjs": "51eebe012bca9e1f3f46979ae88231c9745bc8dc1a90fcc7bb20922c4f399064",
     "tools/lib/cpmfs.mjs": "b419ab23343ed5f98c70d847819137475f5245078d10d93423a7fba0ee7798dd",
     "node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js": "43fe5744cfe3e1a3349d66eb3d36c08822cbfda1d0883824d43882843f2163fb"
   },
-  "romSha256": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+  "romSha256": "06e8c0f1dcb8eea2a9b91936f4a2b6c98b2ea8b8b51c2fd8ba1388d47087f28a",
   "cases": 12,
   "rows": [
     {
@@ -45,10 +45,10 @@
         "DGCAP": 8.48358125,
         "SCSEAL": 4.40449925,
         "RPWRITE": 46.99299025,
-        "PPPREP": 25.03052075,
-        "PPMOVE": 54.977702,
-        "PPRETIRE": 21.93420025,
-        "total": 165.1774265
+        "PPPREP": 7.0943875,
+        "PPMOVE": 15.19426475,
+        "PPRETIRE": 4.695066,
+        "total": 90.21872175
       }
     },
     {
@@ -62,10 +62,10 @@
         "DGCAP": 8.47328375,
         "SCSEAL": 4.394186,
         "RPWRITE": 59.19386425,
-        "PPPREP": 30.60959825,
-        "PPMOVE": 66.42256925,
-        "PPRETIRE": 27.67149825,
-        "total": 199.97943775
+        "PPPREP": 7.01238975,
+        "PPMOVE": 15.30027375,
+        "PPRETIRE": 4.75405875,
+        "total": 102.34249424999999
       }
     },
     {
@@ -79,10 +79,10 @@
         "DGCAP": 8.47218175,
         "SCSEAL": 4.3916465,
         "RPWRITE": 47.57874375,
-        "PPPREP": 25.13202475,
-        "PPMOVE": 55.4062535,
-        "PPRETIRE": 22.25145625,
-        "total": 166.44197724999998
+        "PPPREP": 7.00433375,
+        "PPMOVE": 15.19206275,
+        "PPRETIRE": 4.73848275,
+        "total": 90.58712200000001
       }
     },
     {
@@ -95,10 +95,10 @@
         "DGCAP": 22.64854125,
         "SCSEAL": 15.676875,
         "RPWRITE": 57.43122925,
-        "PPPREP": 34.10004575,
-        "PPMOVE": 84.3502035,
-        "PPRETIRE": 28.04408075,
-        "total": 254.11484
+        "PPPREP": 17.1352965,
+        "PPMOVE": 39.447194,
+        "PPRETIRE": 11.08782925,
+        "total": 175.29082975
       }
     },
     {
@@ -112,10 +112,10 @@
         "DGCAP": 22.61097725,
         "SCSEAL": 15.62313025,
         "RPWRITE": 81.26254575,
-        "PPPREP": 45.2174165,
-        "PPMOVE": 106.69109475,
-        "PPRETIRE": 39.19819475,
-        "total": 320.05592125
+        "PPPREP": 17.082508,
+        "PPMOVE": 39.44725325,
+        "PPRETIRE": 11.059124,
+        "total": 196.53810049999998
       }
     },
     {
@@ -129,10 +129,10 @@
         "DGCAP": 22.61106525,
         "SCSEAL": 15.622879,
         "RPWRITE": 69.7190325,
-        "PPPREP": 39.78738825,
-        "PPMOVE": 95.793663,
-        "PPRETIRE": 33.78443375,
-        "total": 286.76972075
+        "PPPREP": 17.069728,
+        "PPMOVE": 39.3917635,
+        "PPRETIRE": 11.05785275,
+        "total": 184.92358
       }
     },
     {
@@ -155,8 +155,8 @@
       "renameCalls": 0,
       "flushCalls": 0,
       "pending": 0,
-      "cycles": 87474917,
-      "secondsAt4MHz": 21.86872925,
+      "cycles": 19011043,
+      "secondsAt4MHz": 4.75276075,
       "bdosRecordReads": 65,
       "searchCalls": 269,
       "actualSectorWrites": 0,
@@ -182,8 +182,8 @@
       "renameCalls": 0,
       "flushCalls": 0,
       "pending": 0,
-      "cycles": 87056594,
-      "secondsAt4MHz": 21.7641485,
+      "cycles": 18330874,
+      "secondsAt4MHz": 4.5827185,
       "bdosRecordReads": 65,
       "searchCalls": 269,
       "actualSectorWrites": 0,
@@ -198,7 +198,7 @@
       "again": {
         "error": 3
       },
-      "next": 137.48643425
+      "next": 80.20047375
     },
     {
       "case": "PPRETIRE refuses a request that is not complete, with no write",
@@ -220,8 +220,8 @@
       "renameCalls": 0,
       "flushCalls": 0,
       "pending": 0,
-      "cycles": 121196167,
-      "secondsAt4MHz": 30.29904175,
+      "cycles": 53368004,
+      "secondsAt4MHz": 13.342001,
       "bdosRecordReads": 129,
       "searchCalls": 521,
       "actualSectorWrites": 0,
@@ -247,8 +247,8 @@
       "renameCalls": 0,
       "flushCalls": 0,
       "pending": 0,
-      "cycles": 111569396,
-      "secondsAt4MHz": 27.892349,
+      "cycles": 43736596,
+      "secondsAt4MHz": 10.934149,
       "bdosRecordReads": 129,
       "searchCalls": 521,
       "actualSectorWrites": 0,
@@ -263,7 +263,7 @@
       "again": {
         "error": 3
       },
-      "next": 224.324671
+      "next": 163.05853224999998
     }
   ]
 }
