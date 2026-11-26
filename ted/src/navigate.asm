@@ -110,6 +110,192 @@ MOVEDOWN:
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; EditorMoveHome: the start of the line.
+
+MOVHOME:
+
+  ld hl,(CURSOR)
+  call NAVLINST
+  ld (CURSOR),hl
+  jp NAVHORDO
+
+; End: before the line's LF, or its CR
+; LF; on the last line, the end.
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; EditorMoveEnd
+
+MOVEND:
+
+  ld hl,(CURSOR)
+  call NAVLINST
+  push hl        ; the line's start
+  call NAVNEXLI
+  pop de
+  jr c,MOVEND2
+  dec hl         ; the LF
+  push hl
+  or a
+  sbc hl,de
+  pop hl
+  jr z,MOVEND1   ; an empty line
+  dec hl
+  push hl
+  call BUFBYTAT
+  pop hl
+  cp 13
+  jr z,MOVEND1
+  inc hl
+
+; EditorMoveEndAt
+
+MOVEND1:
+
+  ld (CURSOR),hl
+  jp NAVHORDO
+
+; EditorMoveEndLast
+
+MOVEND2:
+
+  ld hl,(LENGTH)
+  jr MOVEND1
+
+; Page Down and Page Up: TOP and the
+; cursor move a screen less one row, the
+; cursor keeping its column, as far as
+; the document goes. TOP stops where the
+; last line is on the last row, and
+; never moves back.
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; EditorMovePageDown
+
+MOVPGDN:
+
+  call NAVPREVE
+  ld hl,(TOP)
+  call NAVPGFW
+  push hl
+  ld hl,(LENGTH)
+  call NAVLINST
+  call NAVPGBK   ; the last page's top
+  pop de
+  or a
+  sbc hl,de
+  add hl,de
+  jr nc,MOVPGD2  ; before it: a page
+  ld de,(TOP)
+  push hl
+  or a
+  sbc hl,de
+  pop hl
+  jr nc,MOVPGD1
+  ex de,hl       ; TOP was past it
+
+; EditorMovePageDownTop
+
+MOVPGD1:
+
+  ld (TOP),hl
+  jr MOVPGD3
+
+; EditorMovePageDownPage
+
+MOVPGD2:
+
+  ld (TOP),de
+
+; EditorMovePageDownCursor
+
+MOVPGD3:
+
+  ld hl,(CURSOR)
+  call NAVLINST
+  call NAVPGFW
+  jr NAVPGCOL
+
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; EditorMovePageUp
+
+MOVPGUP:
+
+  call NAVPREVE
+  ld hl,(TOP)
+  call NAVPGBK
+  ld (TOP),hl
+  ld hl,(CURSOR)
+  call NAVLINST
+  call NAVPGBK
+
+; The cursor on line HL, at the wanted
+; column.
+
+NAVPGCOL:
+
+  ld de,(DESCOL)
+  ld a,(DESCOLHI)
+  call NAVOFFFO
+  ld (CURSOR),hl
+  xor a
+  ld (STATUS),a
+  ret
+
+; HL, a line start, a page of lines on,
+; or the last line.
+;@ROUTINE in HL out HL clobbers A,carry,zero,sign,parity,halfCarry,BC,DE
+
+NAVPGFW:
+
+  ld a,(TEXROWS)
+  dec a
+  ret z
+  ld b,a
+
+; EditorNavigationPageForward
+
+NAVPGF1:
+
+  push hl
+  push bc
+  call NAVNEXLI
+  pop bc
+  jr c,NAVPGF2
+  pop de
+  djnz NAVPGF1
+  ret
+
+; EditorNavigationPageForwardLast
+
+NAVPGF2:
+
+  pop hl
+  ret
+
+; HL, a line start, a page of lines
+; back, or the first line.
+;@ROUTINE in HL out HL clobbers A,carry,zero,sign,parity,halfCarry,BC,DE
+
+NAVPGBK:
+
+  ld a,(TEXROWS)
+  dec a
+  ret z
+  ld b,a
+
+; EditorNavigationPageBack
+
+NAVPGB1:
+
+  ld a,h
+  or l
+  ret z
+  dec hl
+  push bc
+  call NAVLINST
+  pop bc
+  djnz NAVPGB1
+  ret
+
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorNavigationPrepareVertical
 
 NAVPREVE:

@@ -368,7 +368,7 @@ for (const [id, k] of [["f7-not-build", F7], ["ctrl-t-retired", "\x14"], ["other
   expect: (x) => x.bell && !x.chained && x.status === x.before && JSON.stringify(x.names) === JSON.stringify(x.namesBefore) && x.after === x.cursor + 1,
 });
 
-// 3e. F1 shows four help pages in turn on the status row, then none;
+// 3e. F1 shows six help pages in turn on the status row, then none;
 // any other key takes the page away.
 cases.push({
   id: "f1-help",
@@ -376,7 +376,7 @@ cases.push({
     const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
     const x = { pages: [] };
     r.at();
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 7; i++) {
       burst(r.m, F1, `F1 ${i + 1}`);
       x.pages.push(r.status().trim());
     }
@@ -389,7 +389,8 @@ cases.push({
   },
   expect: (x) => /F5 Run  F9 Build/.test(x.pages[0]) && /F3 Open  \^S Save/.test(x.pages[1])
     && /\^F Find  \^N Next/.test(x.pages[2]) && /\^R Repl  \^Q Quit/.test(x.pages[3])
-    && /L1 C1/.test(x.pages[4]) && /F5 Run/.test(x.again) && !/F5 Run/.test(x.moved) && /L1 C2/.test(x.moved)
+    && /Fn\+Up\/Dn  Pages/.test(x.pages[4]) && /Fn\+< >  Home End/.test(x.pages[5])
+    && /L1 C1/.test(x.pages[6]) && /F5 Run/.test(x.again) && !/F5 Run/.test(x.moved) && /L1 C2/.test(x.moved)
     && !x.chained,
 });
 

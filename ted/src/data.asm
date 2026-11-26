@@ -195,6 +195,8 @@ STAHLPTE:
   DB "F3 Open  ^S Save",0,0
   DB "^F Find  ^N Next",0,0
   DB "^R Repl  ^Q Quit",0,0
+  DB "Fn+Up/Dn  Pages",0,0,0
+  DB "Fn+< >  Home End",0,0
 
 ; With no name on the command line the
 ; buffer starts new and unnamed.

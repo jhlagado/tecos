@@ -104,6 +104,14 @@ SESDIS:
   jp z,SEAREP
   dec a
   jr z,SESREP
+  dec a
+  jp z,MOVHOME
+  dec a
+  jp z,MOVEND
+  dec a
+  jp z,MOVPGUP
+  dec a
+  jp z,MOVPGDN
   jp BUFBOU
 
 ; EditorSessionInsert

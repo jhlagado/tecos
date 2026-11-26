@@ -740,6 +740,13 @@ OPFINNEX  EQU   9
 
 OPREP     EQU   10
 
+; EditorOpHome, End, PageUp and PageDown
+
+OPHOME    EQU   11
+OPEND     EQU   12
+OPPGUP    EQU   13
+OPPGDN    EQU   14
+
 ; EditorFlagDirty
 
 FLADIR    EQU   1

@@ -18,6 +18,8 @@ COMFKEY:
   jr c,.uns
   cp '~'
   jr z,.end
+  cp ';'         ; A modifier: Shift,
+  jr z,.mod      ; Ctrl and the like.
   sub '0'
   jr c,.uns
   cp 10
@@ -42,6 +44,45 @@ COMFKEY:
   jp z,COMRUN
   cp 20
   jp z,COMBLD
+  ld e,OPPGUP    ; ESC [ 5 ~ and 6 ~,
+  cp 5           ; Page Up and Down;
+  jr z,.op       ; 1 or 7 Home, 4 or 8
+  ld e,OPPGDN    ; End.
+  cp 6
+  jr z,.op
+  ld e,OPHOME
+  cp 1
+  jr z,.op
+  cp 7
+  jr z,.op
+  ld e,OPEND
+  cp 4
+  jr z,.op
+  cp 8
+  jr nz,.uns
+
+.op:
+  jp COMOPE
+
+; The modifier's digits are passed over:
+; ESC [ 1 ; 2 A, Shift with an arrow,
+; moves as the arrow does, and ESC [ 5 ;
+; 2 ~ as ESC [ 5 ~.
+
+.mod:
+  push de
+  call REAESCBY
+  pop de
+  jr c,.uns
+  cp '0'
+  jr c,.modend
+  cp '9'+1
+  jr c,.mod
+
+.modend:
+  cp '~'
+  jr z,.end
+  jp COMARR
 
 .uns:
   jp COMUNS

@@ -205,36 +205,29 @@ COMESC:
 ; them.
 
 COMARR:
+  ld e,OPUP
   cp 'A'
-  jr z,COMUP
+  jr z,COMOPE
+  ld e,OPDOWN
   cp 'B'
-  jr z,COMDOW
+  jr z,COMOPE
+  ld e,OPRIGHT
   cp 'C'
-  jr z,COMRIG
+  jr z,COMOPE
+  ld e,OPLEFT
   cp 'D'
+  jr z,COMOPE
+  ld e,OPHOME    ; Home and End, as
+  cp 'H'         ; ESC [ H and ESC [ F
+  jr z,COMOPE
+  ld e,OPEND
+  cp 'F'
   jr nz,COMUNS
-  ld a,OPLEFT
-  call SESEXE
-  jr COMCOM
 
-; EditorCommandUp
+; A key's operation in E.
 
-COMUP:
-  ld a,OPUP
-  call SESEXE
-  jr COMCOM
-
-; EditorCommandDown
-
-COMDOW:
-  ld a,OPDOWN
-  call SESEXE
-  jr COMCOM
-
-; EditorCommandRight
-
-COMRIG:
-  ld a,OPRIGHT
+COMOPE:
+  ld a,e
   call SESEXE
   jr COMCOM
 
@@ -282,7 +275,7 @@ COMHLP:
 
 HLPNXT:
   add a,9
-  cp STAHLP+36   ; Past the fourth.
+  cp STAHLP+54   ; Past the sixth.
   jr c,HLPSHO
   xor a
 

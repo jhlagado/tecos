@@ -3,7 +3,7 @@
 // Opens a source file of LINES lines (640 by default, about 20 KB), arrows
 // down half of them, types a 40-character line and Enter on the bottom row,
 // then Enter and joins in mid-screen, moves left and right, arrows down to
-// the end and back up 100 lines. Prints one JSON line per COM with guest
+// the end and back up 100 lines, then pages down and up. Prints one JSON line per COM with guest
 // milliseconds at 4 MHz for each kind of key: the median, the slowest tenth
 // and the slowest, and the total.
 
@@ -69,6 +69,8 @@ function run(ted) {
   timed("right20", Array(20).fill(RIGHT));
   timed("downToEnd", Array(LINES - HALF).fill(DOWN));
   timed("up100", Array(100).fill(UP));
+  timed("pageDown", Array(4).fill("\x1b[6~"));
+  timed("pageUp", Array(4).fill("\x1b[5~"));
   out.status = m.screen()[23].trim();
   return out;
 }

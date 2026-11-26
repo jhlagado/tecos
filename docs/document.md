@@ -71,12 +71,14 @@ table before rows were moved (`444cf3e`):
 | Enter on the bottom row | 863 | 742 | 160 |
 | Enter in mid-screen | | 318 | 94 |
 | Joining two lines in mid-screen | | 345 | 144 |
+| Page Down, Page Up | | | 1,236, 1,437 |
 
 The slowest Down is the one that reads the next four records from the card.
 An edit that adds or takes away a line moves the rows below it with one
 line insert or delete on TEC-OS's console, `ESC [ L` or `ESC [ M`, and
 renders only the rows that changed (`ted/src/rowmove.asm`); Enter on the
-bottom row scrolls the picture a line the same way.
+bottom row scrolls the picture a line the same way. A page repaints all
+23 text rows, which is the cost of rendering them.
 
 ## Tests
 
