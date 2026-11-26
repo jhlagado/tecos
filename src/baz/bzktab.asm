@@ -2,8 +2,8 @@
 ; is the table of the first two
 ; letters that may begin a keyword: a
 ; bit for each pair, four bytes a first
-; letter, filled by BZKINIT and read by
-; KWMAY. It lies in the evaluation
+; letter, filled by bzKInit and read by
+; kwMay. It lies in the evaluation
 ; slots, unused until the program runs.
 
 ; KTAB's byte and bit for first letter C
@@ -11,7 +11,7 @@
 ; A the bit's mask. Four bytes a letter.
 ; AF, DE and HL change.
 
-KTBIT:
+ktBit:
   ld a,b         ; the second
   rrca           ; the second over 8
   rrca
@@ -31,7 +31,7 @@ KTBIT:
   ld e,a
   ld d,0         ; DE = the bit
   push hl
-  ld hl,KTMASK   ; the masks
+  ld hl,KtMask   ; the masks
   add hl,de      ; its mask
   ld a,(hl)      ; A = the mask
   pop hl         ; the byte again
@@ -39,47 +39,47 @@ KTBIT:
 
 
 ; Keep the first DATA line's place, as
-; its offset from TAILBASE, where the
-; tokens load: PEND is its header. So
+; its offset from TailBase, where the
+; tokens load: PEnd is its header. So
 ; READ need not look for it from the
 ; first line. Only F changes.
 
-TKDFIRST:
+tkDFirst:
   push hl
   push de
   push af
-  ld hl,(FIRSTD)
+  ld hl,(FirstD)
   inc hl         ; FFFFh: none yet?
   ld a,h
   or l
-  jr nz,TKDFDONE
-  ld hl,(PEND)   ; this line
-  ld de,TAILBASE
+  jr nz,tkDfDone
+  ld hl,(PEnd)   ; this line
+  ld de,TailBase
   or a           ; clear borrow
   sbc hl,de      ; its offset
-  ld (FIRSTD),hl
+  ld (FirstD),hl
 
-TKDFDONE:
+tkDfDone:
   pop af
   pop de         ; the writer
   pop hl
   ret
 
 ; Note the tail needed for keyword A,
-; by its bit in TAILBM, one for each
+; by its bit in TailBm, one for each
 ; token from 80h. Only F changes.
 
-TKMATH:
+tkMath:
   push hl
   push de
   push bc
   cp $CC         ; ELSE ends CALL's
-  call z,TKNOCALL
+  call z,tkNoCall
   cp $D8         ; CALL
-  call z,TKISCALL
+  call z,tkIsCall
   ld c,a         ; the token
   sub $80        ; from 80h?
-  jr c,TKMDONE
+  jr c,tkMDone
   ld b,a
   rrca           ; over eight
   rrca
@@ -87,22 +87,22 @@ TKMATH:
   and 15         ; its byte
   ld e,a
   ld d,0
-  ld hl,TAILBM
+  ld hl,TailBm
   add hl,de      ; HL = the byte
   ld a,b
   and 7          ; its bit
   ld e,a
   push hl
-  ld hl,KTMASK
+  ld hl,KtMask
   add hl,de      ; the bit's mask
   ld a,(hl)
   pop hl
   and (hl)       ; set?
-  jr z,TKMDONE
+  jr z,tkMDone
   ld a,1         ; the tail needed
-  ld (TAILUSED),a
+  ld (TailUsed),a
 
-TKMDONE:
+tkMDone:
   ld a,c         ; the token again
   pop bc
   pop de
@@ -115,7 +115,7 @@ TKMDONE:
 ; HEX$, VARPTR, CALL and REG, and SQR,
 ; LOG, EXP, COS, SIN, TAN and ATN.
 
-TAILBM:   DB    $00,$00,$C4,$00
+TailBm:   DB    $00,$00,$C4,$00
           DB    $20,$00,$00,$F7
           DB    $07,$C0,$38,$CB
           DB    $00,$00,$00,$00
@@ -130,112 +130,112 @@ TAILBM:   DB    $00,$00,$C4,$00
 ; A bad letter or range is SYNTAX. BC
 ; changes.
 
-TKDEFTY:
+tkDefTy:
   push hl        ; at the type
   push de        ; the writer
-  call TDSPACE   ; spaces go
+  call tdSpace   ; spaces go
   push hl        ; before the type
   call KWORD     ; INT?
   pop bc         ; BC = there
-  jr c,TDNOINT   ; no keyword
+  jr c,tdNoInt   ; no keyword
   cp $B5         ; INT?
-  jr nz,TDNOINT
+  jr nz,tdNoInt
   ld c,1         ; an integer
-  jr TDLIST
+  jr tdList
 
-TDNOINT:
+tdNoInt:
   ld h,b         ; back to the type
   ld l,c
   ld a,(hl)      ; its first letter
   or 32          ; folded
   cp 's'         ; SNG or STR?
-  jr nz,TDOTHER
+  jr nz,tdOther
   inc hl
   ld a,(hl)      ; its second
   or 32
   ld c,0         ; SNG: f32
   cp 'n'
-  jr z,TDS2
+  jr z,tds2
   ld c,2         ; STR: a string
   cp 't'
-  jr nz,TDOTHER
+  jr nz,tdOther
 
-TDS2:
+tds2:
   inc hl
   ld a,(hl)      ; its third
   or 32
   cp 'g'         ; SNG's G
-  jr z,TDS3
+  jr z,tds3
   cp 'r'         ; STR's R
-  jr nz,TDOTHER
+  jr nz,tdOther
 
-TDS3:
+tds3:
   inc hl         ; past the type
 
-; Each letter or range: DEFTAB's entry
+; Each letter or range: DefTab's entry
 ; for each letter is the kind C.
 
-TDLIST:
-  call TDSPACE
-  call TDLETTER  ; B = the first
-  jp c,CVBAD     ; none: SYNTAX
+tdList:
+  call tdSpace
+  call tdLetter  ; B = the first
+  jp c,cvBad     ; none: SYNTAX
   ld e,b         ; and the last
-  call TDSPACE
+  call tdSpace
   ld a,(hl)      ; what follows
   cp '-'         ; a range?
-  jr nz,TDSET
+  jr nz,tdSet
   inc hl         ; past the -
-  call TDSPACE
+  call tdSpace
   push bc
-  call TDLETTER  ; B = its last
+  call tdLetter  ; B = its last
   ld a,b
   pop bc
-  jp c,CVBAD     ; none: SYNTAX
+  jp c,cvBad     ; none: SYNTAX
   ld e,a         ; E = the last
   cp b           ; not below the first?
-  jp c,CVBAD     ; SYNTAX
+  jp c,cvBad     ; SYNTAX
 
-TDSET:
+tdSet:
   push hl        ; the source
   ld a,b
   sub 'A'        ; its letter
   ld l,a
   ld h,0
   push de        ; the writer
-  ld de,DEFTAB
+  ld de,DefTab
   add hl,de      ; the first's entry
   pop de
 
-TDSLOOP:
+tdsLoop:
   ld (hl),c      ; its kind
   inc hl         ; the next entry
   ld a,b
   inc b          ; the next letter
   cp e           ; the last done?
-  jr nz,TDSLOOP
+  jr nz,tdsLoop
   pop hl         ; the source
-  call TDSPACE
+  call tdSpace
   ld a,(hl)      ; what follows
   cp ','         ; another?
-  jr nz,TDEND
+  jr nz,tdEnd
   inc hl         ; past the comma
-  jr TDLIST
+  jr tdList
 
 ; Only the statement's end may follow.
 
-TDEND:
+tdEnd:
   cp ':'         ; the statement's end?
-  jr z,TDDONE
+  jr z,tdDone
   cp 32          ; a control: the end
-  jp nc,CVBAD
+  jp nc,cvBad
 
-TDDONE:
+tdDone:
   pop de         ; the writer
   pop bc         ; drop the start
   xor a          ; Z: done
   ret
 
-TDOTHER:
+tdOther:
   pop de         ; the writer
   pop hl         ; at the type again
   ld a,$96       ; DEF
@@ -245,22 +245,22 @@ TDOTHER:
 ; Skip spaces and tabs at HL. Only AF
 ; and HL change.
 
-TDSPACE:
+tdSpace:
   ld a,(hl)      ; the byte
   cp 32          ; a space?
-  jr z,TDSPC
+  jr z,tdspc
   cp 9           ; or a tab
   ret nz
 
-TDSPC:
+tdspc:
   inc hl         ; past it
-  jr TDSPACE
+  jr tdSpace
 
 ; The letter at HL, folded, into B, with
 ; HL past it and carry clear, or carry
 ; set when there is none.
 
-TDLETTER:
+tdLetter:
   ld a,(hl)      ; the byte
   and $DF        ; folded to upper
   cp 'A'         ; below A?
@@ -278,67 +278,67 @@ TDLETTER:
 ; ?SYNTAX ERROR IN and the line number.
 ; Never returns.
 
-CVBAD:
-  ld hl,MSGSYB   ; the message's text
-  ld de,MSGSYN
+cvBad:
+  ld hl,MsgSyb   ; the message's text
+  ld de,MsgSyn
   ld bc,MSGSYBN
   ldir
-  ld hl,(LASTNO)
-  call WDEC      ; its digits
+  ld hl,(LastNo)
+  call wDec      ; its digits
   ex de,hl
   ld (hl),13     ; CR LF and $
   inc hl         ; then LF
   ld (hl),10
   inc hl         ; then the end
   ld (hl),'$'
-  ld de,MSGSYN   ; the message
-  jp FAIL        ; print and end
+  ld de,MsgSyn   ; the message
+  jp fail        ; print and end
 
-MSGSYB:   DB    "?SYNTAX ERROR IN "
-MSGSYBN   EQU   $-MSGSYB
-MSGSYN:   DS    26
+MsgSyb:   DB    "?SYNTAX ERROR IN "
+MSGSYBN   EQU   $-MsgSyb
+MsgSyn:   DS    26
 
 ; CALL: its name next, then registers
 ; until the statement ends. Only F
 ; changes.
 
-TKISCALL:
+tkIsCall:
   push af
   ld a,1
-  ld (CALLMD),a  ; registers may come
-  ld (CALLNM),a  ; the name first
+  ld (CallMd),a  ; registers may come
+  ld (CallNm),a  ; the name first
   pop af
   ret
 
 ; The statement's end: no more CALL
 ; registers. Only F changes.
 
-TKNOCALL:
+tkNoCall:
   push af        ; the token kept
   xor a          ; off
-  ld (CALLMD),a
+  ld (CallMd),a
   pop af         ; the token again
   ret
 
 ; A colon: the statement ends.
 
-TKCOLON:
-  call TKNOCALL
+tkColon:
+  call tkNoCall
   ld a,':'
-  jp TKCOPY      ; written
+  jp tkCopy      ; written
 
 ; A name's kind, from C, 0 or FN's 6:
 ; 7 for the name after CALL, in its own
 ; name space. Return it in A. Only AF
 ; changes.
 
-TKCNAME:
-  ld a,(CALLNM)  ; after CALL?
+tkCName:
+  ld a,(CallNm)  ; after CALL?
   or a           ; CALL's name?
   ld a,c
   ret z
   xor a
-  ld (CALLNM),a  ; just the one
+  ld (CallNm),a  ; just the one
   ld a,7         ; its own kind
   ret
 
@@ -347,62 +347,62 @@ TKCNAME:
 ; with no suffix, is written as 09h and
 ; its number, 0 to 9, instead of as a
 ; variable. HL is at what follows the
-; name, E and D its letters, CVOUT the
+; name, E and D its letters, CvOut the
 ; writer. Return Z with it written and
 ; DE after it, or NZ. AF and BC change.
 
-TKREG:
-  ld a,(CALLMD)
+tkReg:
+  ld a,(CallMd)
   or a           ; in a CALL?
-  jr z,TKRNO
-  ld a,(FKIND)
+  jr z,tkRNo
+  ld a,(FKind)
   cp 3           ; an array, a call
-  jr nc,TKRNO    ; name or FN: no
+  jr nc,tkRNo    ; name or FN: no
   ld a,(hl)
   cp '='         ; before =?
-  jr nz,TKRNO
+  jr nz,tkRNo
   push hl        ; the source
   dec hl         ; before the =
 
-TKRBACK:
+tkRBack:
   ld a,(hl)      ; a byte before it
   dec hl
   cp 32          ; spaces after it
-  jr z,TKRBACK
+  jr z,tkRBack
   cp 9
-  jr z,TKRBACK
+  jr z,tkRBack
   pop hl
   and $DF        ; a letter, not $ or %
   sub 'A'
   cp 26
-  jr nc,TKRNO
+  jr nc,tkRNo
   push hl
-  ld hl,TKRTAB   ; the register names
+  ld hl,TkRTab   ; the register names
   ld b,10
   ld c,0         ; its number
 
-TKRLOOP:
+tkRLoop:
   ld a,(hl)
   inc hl
   cp e           ; the first letter?
   ld a,(hl)
   inc hl
-  jr nz,TKRNEXT
+  jr nz,tkRNext
   cp d           ; and the second?
-  jr z,TKRHIT
+  jr z,tkRHit
 
-TKRNEXT:
+tkRNext:
   inc c
-  djnz TKRLOOP
+  djnz tkRLoop
   pop hl
 
-TKRNO:
+tkRNo:
   or 1           ; NZ: not one
   ret
 
-TKRHIT:
+tkRHit:
   pop hl
-  ld de,(CVOUT)
+  ld de,(CvOut)
   ld a,9         ; a register
   ld (de),a
   inc de
@@ -412,11 +412,11 @@ TKRHIT:
   xor a          ; Z: written
   ret
 
-TKRTAB:   DB    "A",0,"B",0,"C",0
+TkRTab:   DB    "A",0,"B",0,"C",0
           DB    "D",0,"E",0,"H",0
           DB    "L",0,"BC","DE","HL"
-CALLMD:   DB    0
-CALLNM:   DB    0
+CallMd:   DB    0
+CallNm:   DB    0
 
-KTMASK:   DB    1,2,4,8,16,32,64,128
-KTAB      EQU   VSTK
+KtMask:   DB    1,2,4,8,16,32,64,128
+KTAB      EQU   VStk

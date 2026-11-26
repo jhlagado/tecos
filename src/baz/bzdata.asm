@@ -14,7 +14,7 @@
 ; DATA run as a statement: its items
 ; are passed over.
 
-XDATA:
+xData:
   inc hl         ; past 0Bh
   ld e,(hl)      ; the length
   ld d,0
@@ -25,33 +25,33 @@ XDATA:
 ; RESTORE: the next READ takes the
 ; first item of the first DATA.
 
-XREST:
+xRest:
   push hl
-  call DTRESET   ; from the start
+  call dtReset   ; from the start
   pop hl
   rst $28
 
 ; The search for DATA restarts at the
 ; first line. Main registers change.
 
-DTRESET:
-  ld hl,(FIRSTD)
-  ld de,(PROG)   ; the first DATA's
+dtReset:
+  ld hl,(FirstD)
+  ld de,(Prog)   ; the first DATA's
   inc hl         ; offset, FFFFh if
   ld a,h
   or l           ; there is none
   ex de,hl       ; HL = the first line
-  jr z,DTRSALL
+  jr z,dtRsAll
   ex de,hl
   dec hl
   add hl,de      ; its line
 
-DTRSALL:
-  ld (DTNEXTL),hl
-  ld hl,DTZERO   ; that line next
-  ld (DTSCAN),hl
+dtRsAll:
+  ld (DtNextL),hl
+  ld hl,DtZero   ; that line next
+  ld (DtScan),hl
   ld hl,0        ; no items in hand
-  ld (DTPTR),hl
+  ld (DtPtr),hl
   ret
 
 ; READ: each target in turn takes the
@@ -60,84 +60,84 @@ DTRSALL:
 ; number its value, an integer floored
 ; by F32I16 as BAZA's code does.
 
-XREAD:
-  call TARGET    ; RDADR and RDKIND
+xRead:
+  call target    ; Rdadr and RdKind
   push hl        ; the source
-  call DTITEM    ; HL text, B length
+  call dtItem    ; HL text, B length
   ld c,a         ; quoted or not
-  ld a,(RDKIND)
+  ld a,(RdKind)
   cp 2           ; a string?
-  jr z,RDSTR
+  jr z,rdStr
   ld a,c
   or a           ; quoted is text
-  jp nz,DTSYN
+  jp nz,dtSyn
   ld a,b
   or a           ; empty is 0
-  jr z,RDZERO
-  call RDWHOLE   ; digits alone?
-  jr nc,RDSTORE  ; converted
-  ld de,RDVAL    ; the value
+  jr z,rdZero
+  call rdWhole   ; digits alone?
+  jr nc,rdStore  ; converted
+  ld de,RdVal    ; the value
   ld c,0         ; ASCII signs
   call F32DEC    ; HL, B after it
 
 ; Only spaces may follow the number.
 
-RDSPACE:
+rdSpace:
   ld a,b
   or a           ; all of it read?
-  jr z,RDSTORE
+  jr z,rdStore
   ld a,(hl)
   cp 32          ; a space?
-  jp nz,DTSYN    ; else not a number
+  jp nz,dtSyn    ; else not a number
   inc hl
   dec b          ; one fewer
-  jr RDSPACE
+  jr rdSpace
 
-RDZERO:
+rdZero:
   ld hl,0        ; the value 0
-  ld (RDVAL),hl
-  ld (RDVAL+2),hl
+  ld (RdVal),hl
+  ld (RdVal+2),hl
 
-RDSTORE:
-  ld hl,RDVAL
-  ld de,(RDADR)  ; the target
-  ld a,(RDKIND)
+rdStore:
+  ld hl,RdVal
+  ld de,(Rdadr)  ; the target
+  ld a,(RdKind)
   or a           ; an f32?
-  jr nz,RDINT
+  jr nz,rdInt
   ld bc,4
   ldir           ; stored
-  jr RDNEXT
+  jr rdNext
 
-RDINT:
+rdInt:
   call F32I16    ; floored, stored
-  jr RDNEXT
+  jr rdNext
 
 ; A string: a descriptor of the text,
 ; address 0 when it is empty.
 
-RDSTR:
-  ld de,(RDADR)
+rdStr:
+  ld de,(Rdadr)
   ex de,hl       ; HL = the target
   ld (hl),b      ; the length
   inc hl
   ld a,b
   or a           ; empty?
-  jr nz,RDSADR
+  jr nz,rdsadr
   ld d,a         ; address 0
   ld e,a
 
-RDSADR:
+rdsadr:
   ld (hl),e      ; the address
   inc hl
   ld (hl),d
 
-RDNEXT:
+rdNext:
   pop hl         ; the source
   ld a,(hl)
   cp ','         ; another target?
-  jp nz,STMTEND
+  jp nz,stmtEnd
   inc hl
-  jr XREAD
+  jr xRead
 
 ; INPUT, with or without a prompt and
 ; its semicolon: the input module's
@@ -145,51 +145,51 @@ RDNEXT:
 ; target and IN_END, as BAZA's code
 ; calls them. A bad item restarts at
 ; the return from IN_START, so the
-; targets are read again from INLIST.
-; A blank line leaves at INSKIP.
+; targets are read again from InList.
+; A blank line leaves at inSkip.
 
-XINPUT:
+xInput:
   ld b,0         ; no prompt
   ld a,(hl)
   cp BZSTR       ; a prompt?
-  jr nz,XINNOPR
+  jr nz,xInNoPr
   inc hl
   ld b,(hl)      ; its length
   inc hl
-  ld (INPRM),hl  ; its bytes
+  ld (InPrm),hl  ; its bytes
   ld e,b
   ld d,0
   add hl,de      ; past them
   ld a,(hl)
   cp ';'         ; required after it
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
 
-XINNOPR:
-  ld (INLIST),hl
-  ld hl,(INPRM)
-  ld de,INSKIP   ; a blank line's exit
+xInNoPr:
+  ld (InList),hl
+  ld hl,(InPrm)
+  ld de,inSkip   ; a blank line's exit
   call IN_START  ; a line read
-  ld hl,(INLIST)
+  ld hl,(InList)
 
-XINLOOP:
-  call TARGET    ; RDADR and RDKIND
-  ld (INCUR),hl
-  call INSLOT    ; DE, A for the call
+xInLoop:
+  call target    ; Rdadr and RdKind
+  ld (Incur),hl
+  call inSlot    ; DE, A for the call
   call IN_ITEM   ; into the slot
-  call INSTORE   ; and to the target
+  call inStore   ; and to the target
 
-XINNEXT:
-  ld hl,(INCUR)
+xInNext:
+  ld hl,(Incur)
   ld a,(hl)
   cp ','         ; another target?
-  jr nz,XINEND
+  jr nz,xInEnd
   inc hl
-  jr XINLOOP
+  jr xInLoop
 
-XINEND:
+xInEnd:
   call IN_END    ; extra ignored
-  ld hl,(INCUR)
+  ld hl,(Incur)
   rst $28
 
 ; GET, each target taking the key
@@ -198,88 +198,88 @@ XINEND:
 ; it: a string the key or "", a number
 ; its digit or 0.
 
-XGET:
-  call TARGET    ; RDADR and RDKIND
+xGet:
+  call target    ; Rdadr and RdKind
   push hl
-  call INSLOT    ; DE, A for the call
+  call inSlot    ; DE, A for the call
   call IN_GET    ; into the slot
-  call INSTORE   ; and to the target
+  call inStore   ; and to the target
   pop hl
   ld a,(hl)
   cp ','         ; another target?
-  jp nz,STMTEND
+  jp nz,stmtEnd
   inc hl
-  jr XGET
+  jr xGet
 
-; A new slot for an item of RDKIND: DE
+; A new slot for an item of RdKind: DE
 ; at it, A 2 for a string or 0 for a
 ; number, as the input module takes
 ; them. Main registers change, but HL.
 
-INSLOT:
+inSlot:
   push hl
-  ld hl,VSTK     ; one slot
+  ld hl,VStk     ; one slot
   ld (RT_CTX+8),hl
   pop hl
-  ld a,(RDKIND)
+  ld a,(RdKind)
   cp 2           ; a string?
   push af
-  call z,NEWSTR  ; DE = its slot
+  call z,newStr  ; DE = its slot
   pop af
-  call nz,NEWNUM
-  ld a,(RDKIND)
+  call nz,newNum
+  ld a,(RdKind)
   cp 2           ; 2 for a string
   ret z
   xor a          ; 0 for a number
   ret
 
 ; Store the item in the top slot at
-; RDADR as RDKIND has it, an integer
+; Rdadr as RdKind has it, an integer
 ; floored by F32I16, and free the slot.
 ; Main registers change.
 
-INSTORE:
-  call TOPPAY    ; DE = it
+inStore:
+  call topPay    ; DE = it
   ex de,hl       ; HL = the item
-  ld de,(RDADR)  ; the target
-  ld a,(RDKIND)
+  ld de,(Rdadr)  ; the target
+  ld a,(RdKind)
   cp 1           ; an integer?
-  jr z,ISINT
+  jr z,isInt
   ld bc,4        ; an f32's bytes
   or a           ; an f32?
-  jr z,ISCOPY
+  jr z,isCopy
   dec c          ; a descriptor's 3
 
-ISCOPY:
+isCopy:
   ldir           ; stored
-  jr ISDONE
+  jr isDone
 
-ISINT:
+isInt:
   call F32I16    ; floored, stored
 
-ISDONE:
-  ld hl,VSTK     ; the slot freed
+isDone:
+  ld hl,VStk     ; the slot freed
   ld (RT_CTX+8),hl
   ret
 
 ; A blank line: on past the targets to
 ; the statement's end.
 
-INSKIP:
-  ld hl,VSTK     ; no values
+inSkip:
+  ld hl,VStk     ; no values
   ld (RT_CTX+8),hl
-  ld hl,(INLIST)
+  ld hl,(InList)
 
-INSLOOP:
+inSLoop:
   ld a,(hl)
   or a           ; the line's end?
-  jp z,STMTEND
+  jp z,stmtEnd
   cp ':'         ; the statement's?
-  jp z,STMTEND
+  jp z,stmtEnd
   cp $CC         ; ELSE?
-  jp z,STMTEND
-  call TOKSKIP   ; past a token
-  jr INSLOOP
+  jp z,stmtEnd
+  call tokSkip   ; past a token
+  jr inSLoop
 
 ; A whole number of up to four digits,
 ; perhaps after a minus sign, is BAZA's
@@ -288,34 +288,34 @@ INSLOOP:
 ; would make it, without the parser.
 ; -0 is left to the parser, which keeps
 ; its sign. Given HL at the B bytes of
-; the item, return NC with RDVAL set,
+; the item, return NC with RdVal set,
 ; or C with HL and B kept. AF, C and DE
 ; change.
 
-RDWHOLE:
+rdWhole:
   push hl
   push bc
   ld de,0        ; the value
   ld c,d         ; no minus
   ld a,(hl)
   cp '-'         ; a minus sign?
-  jr nz,RWCOUNT
+  jr nz,rwCount
   ld c,a         ; one, so far on 0
   inc hl
   dec b
-  jr z,RWNO      ; a minus alone
+  jr z,rwNo      ; a minus alone
 
-RWCOUNT:
+rwCount:
   ld a,b
   cp 5           ; four digits at most
-  jr nc,RWNO
+  jr nc,rwNo
 
-RWDIGIT:
+rwDigit:
   ld a,(hl)
   sub '0'        ; a digit?
-  jr c,RWNO
+  jr c,rwNo
   cp 10          ; or above 9
-  jr nc,RWNO
+  jr nc,rwNo
   push hl        ; the text
   ld h,d
   ld l,e         ; HL = the value
@@ -329,18 +329,18 @@ RWDIGIT:
   ex de,hl       ; DE = the value
   pop hl         ; the text again
   inc hl
-  djnz RWDIGIT
+  djnz rwDigit
   ld a,d
   or e           ; zero?
-  jr nz,RWSIGN
+  jr nz,rwSign
   ld a,c
   or a           ; -0?
-  jr nz,RWNO
+  jr nz,rwNo
 
-RWSIGN:
+rwSign:
   ld a,c
   or a           ; negative?
-  jr z,RWMAKE
+  jr z,rwMake
   xor a
   sub e          ; 0 - DE
   ld e,a
@@ -348,37 +348,37 @@ RWSIGN:
   sub d
   ld d,a         ; DE = -DE
 
-RWMAKE:
-  ld (RDWORD),de
-  ld hl,RDWORD   ; the word
-  ld de,RDVAL    ; as an f32
+rwMake:
+  ld (RdWord),de
+  ld hl,RdWord   ; the word
+  ld de,RdVal    ; as an f32
   call I16F32    ; exactly
   pop bc         ; B kept
   pop hl
   or a           ; NC: done
   ret
 
-RWNO:
+rwNo:
   pop bc
   pop hl
   scf            ; C: the parser's
   ret
 
 ; The target at HL, a variable or an
-; element: its address in RDADR, its
-; kind in RDKIND, 0 for an f32, 1 an
+; element: its address in Rdadr, its
+; kind in RdKind, 0 for an f32, 1 an
 ; integer and 2 a string. Return HL
 ; after it. Main registers change.
 
-TARGET:
+target:
   ld a,(hl)
   sub BZVAR      ; 0 to 5
   cp 6           ; a name?
-  jp nc,SYNERR
+  jp nc,synErr
   inc hl
   cp 3           ; an array?
-  jr nc,TGARR
-  ld (RDKIND),a
+  jr nc,tgArr
+  ld (RdKind),a
   ld c,a         ; the kind
   ld a,(hl)      ; its slot
   inc hl
@@ -387,38 +387,38 @@ TARGET:
   ld a,c
   cp 2           ; a string?
   ld a,b
-  jr z,TGSTR
+  jr z,tgStr
   rst $18        ; a number's cell
-  jr TGSET
+  jr tgSet
 
-TGSTR:
-  call STRCELL   ; a string's cell
+tgStr:
+  call strCell   ; a string's cell
 
-TGSET:
-  ld (RDADR),hl
+tgSet:
+  ld (Rdadr),hl
   pop hl
   ret
 
 ; An element: its subscripts and the
 ; array module's AR_ADR.
 
-TGARR:
+tgArr:
   sub 3          ; 0 to 2
-  ld (RDKIND),a
+  ld (RdKind),a
   ld de,(RT_CTX+8)
-  ld (TGTOP),de  ; the slots in use
+  ld (TgTop),de  ; the slots in use
   ld a,(hl)      ; its slot
   inc hl
   push hl
   rst $18        ; HL = its cell
   ex (sp),hl     ; kept, HL = source
-  call SUBS      ; B, DE = the first
-  ld a,(RDKIND)
-  call ELSIZE    ; C = the size
+  call subS      ; B, DE = the first
+  ld a,(RdKind)
+  call elSize    ; C = the size
   ex (sp),hl     ; HL = the cell
   call AR_ADR    ; HL = the element
-  ld (RDADR),hl
-  ld hl,(TGTOP)  ; the subscripts'
+  ld (Rdadr),hl
+  ld hl,(TgTop)  ; the subscripts'
   ld (RT_CTX+8),hl
   pop hl         ; the source
   ret
@@ -432,85 +432,85 @@ TGARR:
 ; spaces may come. Main registers
 ; change.
 
-DTITEM:
-  ld hl,(DTPTR)
+dtItem:
+  ld hl,(DtPtr)
   ld a,h
   or l           ; items in hand?
-  call z,DTFIND  ; else the next DATA
-  ld a,(DTLEFT)
+  call z,dtFind  ; else the next DATA
+  ld a,(DtLeft)
   ld c,a         ; bytes left
 
-DISKIP:
+diSkip:
   ld a,c
   or a           ; none left?
-  jr z,DIUNQ     ; an empty item
+  jr z,diunq     ; an empty item
   ld a,(hl)
   cp 32          ; a space before?
-  jr nz,DIQUOTE
+  jr nz,diQuote
   inc hl
   dec c          ; one fewer
-  jr DISKIP
+  jr diSkip
 
-DIQUOTE:
+diQuote:
   cp 34          ; quoted?
-  jr z,DIQUOT
+  jr z,diquot
 
-DIUNQ:
+diunq:
   ld d,h
   ld e,l         ; DE = its text
   ld b,0         ; its length
 
-DIULP:
+diuLp:
   ld a,c
   or a           ; the DATA's end?
-  jr z,DIUEND
+  jr z,diuEnd
   ld a,(hl)
   cp ','         ; the next item?
-  jr z,DIUEND
+  jr z,diuEnd
   inc hl
   inc b          ; part of it
   dec c
-  jr DIULP
+  jr diuLp
 
-DIUEND:
+diuEnd:
   xor a          ; unquoted
-  jr DIDONE
+  jr didOne
 
-DIQUOT:
+diquot:
   inc hl         ; past the quote
   dec c
   ld d,h
   ld e,l         ; DE = its text
   ld b,0
 
-DIQLP:
+diqLp:
   ld a,c
   or a           ; left open?
-  jr z,DIQSK
+  jr z,diqsk
   ld a,(hl)
   inc hl
   dec c
   cp 34          ; the closing quote?
-  jr z,DIQSK
+  jr z,diqsk
   inc b          ; part of the text
-  jr DIQLP
+  jr diqLp
 
 ; Only spaces before the delimiter.
 
-DIQSK:
+diqsk:
   ld a,c
   or a           ; the DATA's end?
-  jr z,DIQOK
+  jr z,diqOk
   ld a,(hl)
   cp ','         ; the next item?
-  jr z,DIQOK
+  jr z,diqOk
   cp 32          ; a space?
-  jp nz,DTSYN
+  jp nz,dtSyn
   inc hl
   dec c          ; one fewer
-  jr DIQSK
+  jr diqsk
 
-DIQOK:
+diqOk:
   ld a,1         ; quoted
 
 ; HL is at a comma, or C is 0 at the
@@ -518,115 +518,115 @@ DIQOK:
 ; item is in this DATA, empty if none
 ; follows it.
 
-DIDONE:
+didOne:
   push af
   ld a,c
   or a           ; the DATA's end?
-  jr z,DILAST
+  jr z,diLast
   inc hl         ; past the comma
   dec c
-  ld (DTPTR),hl  ; the next item
+  ld (DtPtr),hl  ; the next item
   ld a,c
-  ld (DTLEFT),a
-  jr DIRET
+  ld (DtLeft),a
+  jr diRet
 
-DILAST:
+diLast:
   ld hl,0        ; none in hand
-  ld (DTPTR),hl
+  ld (DtPtr),hl
 
-DIRET:
+diRet:
   ex de,hl       ; HL = the text
   pop af
   ret
 
-; Find the next DATA, from DTSCAN in
-; the line before DTNEXTL. Return HL
-; at its items, with DTLEFT their
+; Find the next DATA, from DtScan in
+; the line before DtNextL. Return HL
+; at its items, with DtLeft their
 ; length. None left is OUT OF DATA.
 ; Main registers change.
 
-DTFIND:
-  ld hl,(DTSCAN)
+dtFind:
+  ld hl,(DtScan)
 
-DFLOOP:
+dfLoop:
   ld a,(hl)
   or a           ; the line's end?
-  jr z,DFLINE
+  jr z,dfLine
   cp $83         ; DATA?
-  jr z,DFHIT
-  call TOKSKIP   ; past this token
-  jr DFLOOP
+  jr z,dfHit
+  call tokSkip   ; past this token
+  jr dfLoop
 
-DFLINE:
-  ld hl,(DTNEXTL)
+dfLine:
+  ld hl,(DtNextL)
   ld e,(hl)      ; its length
   inc hl
   ld d,(hl)
   ld a,d
   or e           ; the program's end?
-  jr z,DFOUT
+  jr z,dfOut
   inc hl
   ld c,(hl)      ; its number
   inc hl
   ld b,(hl)
   inc hl         ; its first token
-  ld (DTCURN),bc
+  ld (DtCurN),bc
   push hl
-  ld hl,(DTNEXTL)
+  ld hl,(DtNextL)
   add hl,de      ; the line after
-  ld (DTNEXTL),hl
+  ld (DtNextL),hl
   pop hl         ; HL again
-  jr DFLOOP
+  jr dfLoop
 
-DFHIT:
-  ld de,(DTCURN)
-  ld (DTLNUM),de
+dfHit:
+  ld de,(DtCurN)
+  ld (DtLNum),de
   inc hl         ; past DATA
   inc hl         ; past 0Bh
   ld a,(hl)      ; the length
-  ld (DTLEFT),a
+  ld (DtLeft),a
   inc hl         ; the items
   ld e,a
   ld d,0
   push hl
   add hl,de      ; past them
-  ld (DTSCAN),hl
+  ld (DtScan),hl
   pop hl
   ret
 
 ; None left: so too for later READs.
 
-DFOUT:
-  ld hl,DTZERO
-  ld (DTSCAN),hl
-  ld de,MSGOOD   ; OUT OF DATA
+dfOut:
+  ld hl,DtZero
+  ld (DtScan),hl
+  ld de,MsGood   ; OUT OF DATA
   ld b,MSGOODLN
-  jp RTERROR     ; at the READ
+  jp rtError     ; at the READ
 
 ; SYNTAX at the DATA's line, as BAZA's
 ; READ reports text that is no number.
 
-DTSYN:
-  ld hl,(DTLNUM)
-  ld de,MSGSYNT
+dtSyn:
+  ld hl,(DtLNum)
+  ld de,MsgSynt
   ld b,MSGSYNLN
   jp GORAIS      ; never returns
 
-MSGOOD:   DB    "?OUT OF DATA"
+MsGood:   DB    "?OUT OF DATA"
           DB    " ERROR IN "
-MSGOODLN  EQU   $-MSGOOD
-DTZERO:   DB    0
-DTLEFT:   DB    0
-RDKIND:   DB    0
-DTPTR:    DW    0
-DTSCAN:   DW    0
-DTNEXTL:  DW    0
-DTCURN:   DW    0
-DTLNUM:   DW    0
-RDADR:    DW    0
-RDVAL:    DS    4
-RDWORD:   DW    0
-TGTOP:    DW    0
-INPRM:    DW    0
-INLIST:   DW    0
-INCUR:    DW    0
+MSGOODLN  EQU   $-MsGood
+DtZero:   DB    0
+DtLeft:   DB    0
+RdKind:   DB    0
+DtPtr:    DW    0
+DtScan:   DW    0
+DtNextL:  DW    0
+DtCurN:   DW    0
+DtLNum:   DW    0
+Rdadr:    DW    0
+RdVal:    DS    4
+RdWord:   DW    0
+TgTop:    DW    0
+InPrm:    DW    0
+InList:   DW    0
+Incur:    DW    0

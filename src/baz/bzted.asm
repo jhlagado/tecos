@@ -14,23 +14,23 @@
 ; delete an old TED.ERR. Main registers
 ; change.
 
-TEDINIT:
-  ld hl,TEDSES   ; the session file
-  call TOPEN     ; Z: no session
+tedInit:
+  ld hl,Tedses   ; the session file
+  call tOpen     ; Z: no session
   ret z
-  ld hl,TEDERR   ; the error file
-  call TOPEN     ; an old one?
-  jr z,TION
-  ld a,(TFCB+9)
+  ld hl,TedErr   ; the error file
+  call tOpen     ; an old one?
+  jr z,tiOn
+  ld a,(Tfcb+9)
   rlca           ; t1 bit 7: read-only
   ret c          ; kept, none written
-  ld de,TFCB     ; the old one
+  ld de,Tfcb     ; the old one
   ld c,19        ; delete it
   call 5
 
-TION:
+tiOn:
   ld a,1         ; write one on failure
-  ld (TEDON),a
+  ld (TeDon),a
   ret
 
 ; With a session, put BAZ between the
@@ -38,35 +38,35 @@ TION:
 ; raise first records the message and
 ; line, and its failure exit writes
 ; TED.ERR. The four bytes the jump
-; covers run from RAISE0. Main
+; covers run from Raise0. Main
 ; registers change.
 
-TEDHOOK:
-  ld a,(TEDON)
+tedHook:
+  ld a,(TeDon)
   or a           ; a session?
   ret z
   ld hl,GORAIS   ; the raise
-  ld de,RAISE0   ; its first bytes
+  ld de,Raise0   ; its first bytes
   ld bc,4        ; whole instructions
   ldir
   ld a,$C3       ; JP
   ld (GORAIS),a  ; jumps to BAZ
-  ld hl,BZRAISE
+  ld hl,bzRaise
   ld (GORAIS+1),hl
   ld (RT_FAIL),a
-  ld hl,BZFAIL   ; as does the exit
+  ld hl,bzFail   ; as does the exit
   ld (RT_FAIL+1),hl
   ret
 
 ; The error raise: keep the line, the
 ; message and its length, then raise.
 
-BZRAISE:
-  ld (ERRLN),hl  ; the line
-  ld (ERRMSG),de
+bzRaise:
+  ld (ErrLn),hl  ; the line
+  ld (ErrMsg),de
   ld a,b         ; the length
-  ld (ERRMLEN),a
-  jp RAISE0      ; as the runtime has it
+  ld (ErrMLen),a
+  jp Raise0      ; as the runtime has it
 
 ; The failure exit, after the message is
 ; printed: give back RST 1 to 5, which
@@ -75,25 +75,25 @@ BZRAISE:
 ; go on with the rest of RT_FAIL. Never
 ; returns.
 
-BZFAIL:
+bzFail:
   call RT_RSW    ; RST 1 to 5 back
-  ld hl,(ERRMSG)
+  ld hl,(ErrMsg)
   ld a,h
   or l           ; an error kept?
-  jr z,BFEXIT
-  ld de,(ERRLN)  ; the BASIC line
-  call PHYSFIND  ; HL = its file line
+  jr z,bfExit
+  ld de,(ErrLn)  ; the BASIC line
+  call physFind  ; HL = its file line
   ld de,$80      ; the record
   ld a,h
   or l           ; found?
-  call nz,TEDPLACE
-  ld hl,(ERRMSG)
-  ld a,(ERRMLEN)
+  call nz,tedPlace
+  ld hl,(ErrMsg)
+  ld a,(ErrMLen)
   ld c,a
   ld b,0         ; BC = its length
   ldir           ; the message
-  ld hl,(ERRLN)  ; the line again
-  call WDEC      ; and its line
+  ld hl,(ErrLn)  ; the line again
+  call wDec      ; and its line
   ld a,13        ; CR LF
   ld (de),a
   inc de         ; then LF
@@ -103,34 +103,34 @@ BZFAIL:
   ld a,e         ; past the record's
   sub $80        ; the length
   ld c,a
-  call TEDPUT
+  call tedPut
 
-BFEXIT:
+bfExit:
   jp RT_FAIL+3   ; status 1, warm boot
 
 ; A load error: the message at HL, up
 ; to its $, after the place when a line
 ; is being read. Main registers change.
 
-TEDLOAD:
+tedLoad:
   ld de,$80      ; the record
   push hl
-  ld hl,(PHYS)   ; the file line
+  ld hl,(Phys)   ; the file line
   ld a,h
   or l           ; reading a line?
-  call nz,TEDPLACE
+  call nz,tedPlace
   pop hl
 
-TLCOPY:
+tlCopy:
   ld a,(hl)
   cp '$'         ; its end?
-  jr z,TLDONE
+  jr z,tlDone
   ld (de),a      ; a byte of it
   inc de         ; on
   inc hl         ; the next byte
-  jr TLCOPY
+  jr tlCopy
 
-TLDONE:
+tlDone:
   ld a,e
   sub $80        ; the length
   ld c,a
@@ -141,8 +141,8 @@ TLDONE:
 ; BDOS statuses are not checked. Main
 ; registers change.
 
-TEDPUT:
-  ld a,(TEDON)
+tedPut:
+  ld a,(TeDon)
   or a           ; a session?
   ret z
   ld a,c
@@ -150,21 +150,21 @@ TEDPUT:
   ld l,a
   ld h,0         ; HL in the record
 
-TPFILL:
+tpFill:
   ld (hl),$1A    ; ^Z to the end
   inc l          ; the next byte
-  jr nz,TPFILL   ; up to 0100h
-  ld hl,TEDERR
-  call TNAME     ; a fresh FCB
+  jr nz,tpFill   ; up to 0100h
+  ld hl,TedErr
+  call tName     ; a fresh FCB
   ld c,22        ; make TED.ERR
   call 5
   ld de,$80      ; the record
   ld c,26        ; the record's DMA
   call 5
-  ld de,TFCB     ; the file
+  ld de,Tfcb     ; the file
   ld c,21        ; write it
   call 5
-  ld de,TFCB     ; the file
+  ld de,Tfcb     ; the file
   ld c,16        ; close it
   jp 5
 
@@ -174,36 +174,36 @@ TPFILL:
 ; has it. Return DE past it. Main
 ; registers change.
 
-TEDPLACE:
+tedPlace:
   push hl        ; the line
   ld hl,$5D      ; the name
   ld b,11        ; name and type
 
-TPNAME:
+tpName:
   ld a,b
   cp 3           ; the type next?
-  jr nz,TPCHAR
+  jr nz,tpChar
   ld a,'.'
   ld (de),a      ; a dot before it
   inc de         ; after it
 
-TPCHAR:
+tpChar:
   ld a,(hl)
   and $7F        ; no attribute bit
   cp ' '         ; a blank pads it
-  jr z,TPSKIP
+  jr z,tpSkip
   ld (de),a      ; a byte of it
   inc de
 
-TPSKIP:
+tpSkip:
   inc hl         ; the next byte
-  djnz TPNAME    ; all eleven
+  djnz tpName    ; all eleven
   ld a,':'       ; then the line
   ld (de),a
   inc de         ; after it
   pop hl         ; the file line
-  call WDEC      ; its digits
-  ld hl,TPTAIL   ; and column 1
+  call wDec      ; its digits
+  ld hl,TpTail   ; and column 1
   ld bc,4        ; four bytes
   ldir
   ret
@@ -216,43 +216,43 @@ TPSKIP:
 ; it, and its number is read as BAZ
 ; reads it. Main registers change.
 
-PHYSFIND:
-  ld (PFWANT),de
+physFind:
+  ld (PfWant),de
   xor a          ; from the start
   ld ($68),a     ; the extent
   ld ($6A),a     ; its s2
   ld ($7C),a     ; the record
-  ld (PFHELD),a  ; no byte held
+  ld (PfHeld),a  ; no byte held
   ld de,$5C      ; the source's FCB
   ld c,15        ; open it again
   call 5
   inc a          ; FFh: not there
-  jr z,PFNONE
+  jr z,pfNone
   ld de,$80      ; the record
   ld c,26        ; records at 0080h
   call 5
   ld a,128       ; none read yet
-  ld (PFPOS),a
+  ld (PfPos),a
   ld hl,0
-  ld (PFCOUNT),hl
+  ld (PfCount),hl
 
-PFLINE:
-  ld hl,(PFCOUNT)
+pfLine:
+  ld hl,(PfCount)
   inc hl         ; one more line
-  ld (PFCOUNT),hl
+  ld (PfCount),hl
   ld de,0        ; its number
   ld c,d         ; no digit yet
 
-PFDIGIT:
-  call PFBYTE
+pfDigit:
+  call pfByte
   cp 32          ; spaces skipped
-  jr z,PFDIGIT
+  jr z,pfDigit
   cp 9           ; and tabs
-  jr z,PFDIGIT
+  jr z,pfDigit
   ld b,a         ; the byte
   sub '0'
   cp 10          ; a digit?
-  jr nc,PFNUMBER
+  jr nc,pfNumber
   ld h,d
   ld l,e         ; HL = the number
   add hl,hl      ; times 2
@@ -264,146 +264,146 @@ PFDIGIT:
   add hl,de      ; plus the digit
   ex de,hl       ; DE = the number
   ld c,1         ; one seen
-  jr PFDIGIT
+  jr pfDigit
 
-PFNUMBER:
+pfNumber:
   ld a,c
   or a           ; a number?
-  jr z,PFREST
-  ld hl,(PFWANT)
+  jr z,pfRest
+  ld hl,(PfWant)
   or a           ; clear borrow
   sbc hl,de      ; the one wanted?
-  jr z,PFHIT
+  jr z,pfHit
 
 ; On to the line's end, B its byte so
 ; far.
 
-PFREST:
+pfRest:
   ld a,b
   cp 26          ; the text's end
-  jr z,PFNONE
+  jr z,pfNone
   cp 10          ; LF ends it
-  jr z,PFLINE
+  jr z,pfLine
   cp 13          ; and CR
-  jr z,PFCR
-  call PFBYTE
+  jr z,pfcr
+  call pfByte
   ld b,a         ; the next
-  jr PFREST
+  jr pfRest
 
 ; CR, perhaps with LF after: a byte
 ; other than LF starts the next line.
 
-PFCR:
-  call PFBYTE
+pfcr:
+  call pfByte
   cp 10          ; CR LF?
-  jr z,PFLINE
+  jr z,pfLine
   inc a          ; held, plus one
-  ld (PFHELD),a
-  jr PFLINE
+  ld (PfHeld),a
+  jr pfLine
 
-PFHIT:
-  ld hl,(PFCOUNT)
+pfHit:
+  ld hl,(PfCount)
   ret
 
-PFNONE:
+pfNone:
   ld hl,0        ; no such line
   ret
 
 ; The source's next byte in A, or ^Z at
 ; its end. Only AF changes.
 
-PFBYTE:
-  ld a,(PFHELD)
+pfByte:
+  ld a,(PfHeld)
   or a           ; one held?
-  jr z,PFBREAD
+  jr z,pfbRead
   dec a          ; its value
   push af
   xor a
-  ld (PFHELD),a  ; none now
+  ld (PfHeld),a  ; none now
   pop af
   ret
 
-PFBREAD:
+pfbRead:
   push hl        ; all kept
   push de
   push bc
-  ld a,(PFPOS)   ; where we are
+  ld a,(PfPos)   ; where we are
   cp 128         ; a record left?
-  jr c,PFBGET
+  jr c,pfbGet
   ld de,$5C
   ld c,20        ; read the next
   call 5
   or a           ; the file's end?
   ld a,26        ; ^Z
-  jr nz,PFBRET
+  jr nz,pfbRet
   xor a          ; at its start
 
-PFBGET:
+pfbGet:
   ld l,a
   inc a          ; the byte after
-  ld (PFPOS),a
+  ld (PfPos),a
   ld h,0
   ld de,$80
   add hl,de      ; this byte
   ld a,(hl)
 
-PFBRET:
+pfbRet:
   pop bc         ; theirs back
   pop de
   pop hl
   ret
 
 ; Open the file named at HL, a drive
-; byte and 8.3 name, in TFCB. Z when it
+; byte and 8.3 name, in Tfcb. Z when it
 ; is absent. Neither file it opens is
 ; written, so it is not closed. AF, BC,
 ; DE and HL change.
 
-TOPEN:
-  call TNAME     ; DE = TFCB
+tOpen:
+  call tName     ; DE = Tfcb
   ld c,15        ; open
   call 5
   inc a          ; FFh: absent
   ret
 
 ; Copy the drive and 8.3 name at HL to
-; TFCB, with the rest zero. Return DE
-; at TFCB. AF, BC and HL change.
+; Tfcb, with the rest zero. Return DE
+; at Tfcb. AF, BC and HL change.
 
-TNAME:
-  ld de,TFCB
+tName:
+  ld de,Tfcb
   ld bc,12       ; drive and 8.3 name
   ldir
   xor a
   ld b,24        ; the rest
 
-TNZERO:
+tnZero:
   ld (de),a      ; zeroed
   inc de
-  djnz TNZERO
-  ld de,TFCB
+  djnz tnZero
+  ld de,Tfcb
   ret
 
 ; Write HL in decimal at DE, without
 ; leading zeros, and return C the count
 ; of digits. AF, B and HL change.
 
-WDEC:
+wDec:
   xor a
-  ld (WDCNT),a   ; no digit yet
+  ld (WdCnt),a   ; no digit yet
   ld bc,-10000
-  call WDPLACE   ; ten thousands
+  call wdPlace   ; ten thousands
   ld bc,-1000
-  call WDPLACE   ; thousands
+  call wdPlace   ; thousands
   ld bc,-100
-  call WDPLACE   ; hundreds
+  call wdPlace   ; hundreds
   ld bc,-10
-  call WDPLACE   ; tens
+  call wdPlace   ; tens
   ld a,l
   add a,'0'      ; units always
   ld (de),a
   inc de
-  ld a,(WDCNT)
+  ld a,(WdCnt)
   inc a          ; and counted
   ld c,a
   ret
@@ -412,47 +412,47 @@ WDEC:
 ; place whose negated value is BC. A
 ; leading zero is skipped.
 
-WDPLACE:
+wdPlace:
   ld a,'0'-1     ; counts the place
 
-WDSUB:
+wdSub:
   inc a
   add hl,bc      ; one less of it
-  jr c,WDSUB     ; until it goes under
+  jr c,wdSub     ; until it goes under
   sbc hl,bc      ; put the last back
   cp '0'         ; a zero digit?
-  jr nz,WDPUT
+  jr nz,wdPut
   ld c,a
-  ld a,(WDCNT)
+  ld a,(WdCnt)
   or a           ; a leading zero?
   ld a,c
   ret z          ; skipped
 
-WDPUT:
+wdPut:
   ld (de),a      ; the digit
   inc de
-  ld a,(WDCNT)
+  ld a,(WdCnt)
   inc a          ; one more
-  ld (WDCNT),a
+  ld (WdCnt),a
   ret
 
 ; GORAIS's first four bytes, copied in
-; by TEDHOOK, then a jump to the rest.
+; by tedHook, then a jump to the rest.
 
-RAISE0:   DS    4
+Raise0:   DS    4
           DB    $C3
           DW    GORAIS+4
-TEDSES:   DB    0,"TED     SES"
-TEDERR:   DB    0,"TED     ERR"
-TPTAIL:   DB    ":1: "
-TEDON:    DB    0
-WDCNT:    DB    0
-ERRMLEN:  DB    0
-PFPOS:    DB    0
-PFHELD:   DB    0
-ERRLN:    DW    0
-ERRMSG:   DW    0
-PFWANT:   DW    0
-PFCOUNT:  DW    0
-PHYS:     DW    0
-TFCB:     DS    36
+Tedses:   DB    0,"TED     SES"
+TedErr:   DB    0,"TED     ERR"
+TpTail:   DB    ":1: "
+TeDon:    DB    0
+WdCnt:    DB    0
+ErrMLen:  DB    0
+PfPos:    DB    0
+PfHeld:   DB    0
+ErrLn:    DW    0
+ErrMsg:   DW    0
+PfWant:   DW    0
+PfCount:  DW    0
+Phys:     DW    0
+Tfcb:     DS    36

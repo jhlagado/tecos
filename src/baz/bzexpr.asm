@@ -4,58 +4,58 @@
 ; number and 1 for a string, then an
 ; f32 or a string's descriptor. The
 ; slots are the runtime's arena, from
-; VSTK up to context word 8, so the
+; VStk up to context word 8, so the
 ; string collector sees them. Operators
 ; take BAZA's priorities, from the
 ; compiler's XPPTAB, and each operation
 ; is the runtime call BAZA's code makes,
 ; so a value comes out the same under
 ; both. A number's cell is four bytes
-; for each slot from VARBASE, a
-; string's three from STRBASE.
+; for each slot from VarBase, a
+; string's three from StrBase.
 
 ; Evaluate the expression at HL into a
 ; new slot. Return HL after it and DE at
 ; the slot's payload. Main registers
 ; change.
 
-EXPR:
+expr:
   ld a,2         ; words preferred
-  ld (LASTTAG),a
+  ld (LastTag),a
   ld c,0         ; any priority
 
-; As EXPR, taking operators of priority
+; As expr, taking operators of priority
 ; C or above only.
 
-EXPRP:
+exprP:
   push bc        ; the least priority
-  call PRIMARY   ; the first operand
+  call primary   ; the first operand
 
-EXLOOP:
-  call OPPEEK    ; A priority, E op
+exLoop:
+  call opPeek    ; A priority, E op
   pop bc
   push bc
   or a           ; no operator?
-  jr z,EXDONE
+  jr z,exDone
   cp c           ; below the least?
-  jr c,EXDONE
+  jr c,exDone
   push de        ; the operator
   ld c,a
   inc c          ; tighter on the right
   ld a,d         ; its bytes
-  call SKIPN     ; past it
-  call EXPRP     ; the right operand
+  call skipN     ; past it
+  call exprP     ; the right operand
   pop de         ; the operator
-  call APPLY     ; left op right
-  jr EXLOOP
+  call apply     ; left op right
+  jr exLoop
 
-EXDONE:
+exDone:
   pop bc
 
 ; DE = the top slot's payload. Only DE
 ; changes.
 
-TOPPAY:
+topPay:
   ld de,(RT_CTX+8)
   dec de         ; back four bytes
   dec de
@@ -66,16 +66,16 @@ TOPPAY:
 ; A = the top slot's tag. Only AF
 ; changes.
 
-TOPTAG:
+topTag:
   push hl
   ld hl,(RT_CTX+8)
   ld a,l
   sub 5          ; back five bytes
   ld l,a
-  jr nc,TTHAVE
+  jr nc,ttHave
   dec h
 
-TTHAVE:
+ttHave:
   ld a,(hl)      ; the tag
   pop hl
   ret
@@ -83,12 +83,12 @@ TTHAVE:
 ; Step HL forward A bytes. Only HL and
 ; A change.
 
-SKIPN:
+skipN:
   or a           ; none left?
   ret z
   inc hl
   dec a
-  jr SKIPN
+  jr skipN
 
 ; The operator at HL, without taking it:
 ; A its priority, or 0 for none, E its
@@ -98,43 +98,43 @@ SKIPN:
 ; for <. A sign twice is SYNTAX. Only
 ; AF, BC and DE change.
 
-OPPEEK:
+opPeek:
   ld a,(hl)      ; the next byte
   ld e,a
   ld d,1         ; one byte
   cp $B1         ; below > ?
-  jr c,OPTABLE
+  jr c,opTable
   cp $B4         ; >, = or < ?
-  jr nc,OPTABLE
+  jr nc,opTable
   push hl
   ld e,$E0       ; a relation mask
 
-OPRLOOP:
+opRLoop:
   sub $B1        ; 0, 1 or 2
   ld b,1         ; > is bit 0
-  jr z,OPRBIT
+  jr z,opRBit
   ld b,2         ; = is bit 1
   dec a
-  jr z,OPRBIT
+  jr z,opRBit
   ld b,4         ; < is bit 2
 
-OPRBIT:
+opRBit:
   ld a,e
   and b          ; seen already?
-  jp nz,SYNERR
+  jp nz,synErr
   ld a,e
   or b           ; add the sign
   ld e,a
   inc hl
   ld a,(hl)      ; another sign?
   cp $B1
-  jr c,OPRDONE
+  jr c,opRDone
   cp $B4
-  jr nc,OPRDONE
+  jr nc,opRDone
   inc d          ; one more byte
-  jr OPRLOOP
+  jr opRLoop
 
-OPRDONE:
+opRDone:
   pop hl
   ld a,100       ; relations' priority
   ret
@@ -145,29 +145,29 @@ OPRDONE:
 ; \, as the ends of a statement or an
 ; expression are, is found at once.
 
-OPTABLE:
+opTable:
   cp $AA         ; below + ?
-  jr c,OPTLOW
+  jr c,opTLow
   cp $B1         ; past OR?
-  jr nc,OPTHIGH
+  jr nc,opTHigh
   push hl
   sub $AA        ; 0 to 6
   ld l,a
   ld h,0
-  ld bc,OPPRI
+  ld bc,OpPri
   add hl,bc
   ld a,(hl)      ; its priority
   pop hl
   ret
 
-OPTLOW:
+opTLow:
   cp $5C         ; \ ?
   ld a,122       ; its priority
   ret z
   xor a          ; not an operator
   ret
 
-OPTHIGH:
+opTHigh:
   cp $DC         ; XOR?
   ld a,60
   ret z
@@ -187,7 +187,7 @@ OPTHIGH:
 ; are BAZA's. Main registers change,
 ; but HL.
 
-APPLY:
+apply:
   push hl        ; the source
   ld b,e         ; the operation
   ld hl,(RT_CTX+8)
@@ -202,21 +202,21 @@ APPLY:
   ld a,(hl)
   inc hl         ; HL = its payload
   cp c           ; the same types?
-  jr nz,APMIX
+  jr nz,apMix
   cp 2           ; two words?
-  jr z,APWORD
+  jr z,apWord
   or a           ; numbers?
-  jr z,APNUM
+  jr z,apNum
   ld a,b
   cp $E0         ; a relation?
-  jr nc,APSCMP
+  jr nc,apSCmp
   cp $AA         ; + joins
-  jp nz,TYPEERR
+  jp nz,typeErr
   call ST_CAT    ; the left joined
   pop hl
   ret
 
-APSCMP:
+apSCmp:
   and 7          ; the mask
   call ST_CMP    ; -1 or 0, tagged
   pop hl
@@ -226,12 +226,12 @@ APSCMP:
 ; words do. A string with a number is
 ; TYPE MISMATCH.
 
-APMIX:
+apMix:
   cp 1           ; a string left?
-  jp z,TYPEERR
+  jp z,typeErr
   ld a,c
   cp 1           ; or right?
-  jp z,TYPEERR
+  jp z,typeErr
 
 ; The runtime's WD_OP works a word
 ; operation as compiled code does: in
@@ -239,83 +239,83 @@ APMIX:
 ; result fits, else the f32 way. / and
 ; ^ are always f32.
 
-APWORD:
+apWord:
   ld a,b
   cp $AD         ; /
-  jr z,APTOF
+  jr z,aptOf
   cp $AE         ; ^
-  jr z,APTOF
+  jr z,aptOf
   call WD_OP     ; carry: by zero
   jp c,DHOOK
   ld a,2         ; most likely a word
-  ld (LASTTAG),a
+  ld (LastTag),a
   pop hl
   ret
 
 ; Make both f32, then as two numbers.
 
-APTOF:
+aptOf:
   call WD_F32    ; the left
   ex de,hl
   call WD_F32    ; the right
   ex de,hl
 
-APNUM:
+apNum:
   xor a          ; an f32 comes out
-  ld (LASTTAG),a
+  ld (LastTag),a
   ld a,b
   cp $E0         ; a relation?
-  jr nc,APREL
+  jr nc,apRel
   cp $AA         ; below + ?
-  jr c,APIDM
+  jr c,apIdm
   cp $AE         ; + - * / ?
-  jr c,APBIN
-  jr z,APPOW     ; ^
+  jr c,apbIn
+  jr z,appOw     ; ^
   cp 175         ; AND, AFh
   ld a,1
-  jr z,APLOG
+  jr z,apLog
   ld a,b
   cp $B0         ; OR
   ld a,2
-  jr z,APLOG
+  jr z,apLog
   ld a,b
   cp $DC         ; XOR
   ld a,3
-  jr z,APLOG
+  jr z,apLog
   ld a,b
   cp $DD         ; MOD
   ld a,1
-  jr z,APDIV
+  jr z,apDiv
 
 ; \ is the rest, 5Ch.
 
-APIDM:
+apIdm:
   xor a          ; \ divides
 
-APDIV:
+apDiv:
   call F32IDM    ; carry: by zero
   jp c,DHOOK
   pop hl
   ret
 
-APBIN:
+apbIn:
   sub $AA        ; 0 to 3
   call F32BIN
   pop hl
   ret
 
-APREL:
+apRel:
   and 7          ; the mask
   call F32CMP    ; -1 or 0
   pop hl
   ret
 
-APLOG:
+apLog:
   call F32LOG    ; AND, OR or XOR
   pop hl
   ret
 
-APPOW:
+appOw:
   call MF_POW    ; HL to the power DE
   pop hl
   ret
@@ -326,72 +326,72 @@ APPOW:
 ; function. Return HL after it. Main
 ; registers change.
 
-PRIMARY:
+primary:
   ld a,(hl)      ; what it starts with
   cp BZINT       ; a whole number
-  jp z,PRINT16
+  jp z,print16
   cp BZNUM       ; a number as text
-  jp z,PRTEXT
+  jp z,prText
   cp BZSTR       ; a string
-  jp z,PRSTR
+  jp z,prStr
   cp BZVAR       ; an f32 variable
-  jp z,PRVAR
+  jp z,prVar
   cp BZVAR+1     ; an integer one
-  jp z,PRIVAR
+  jp z,priVar
   cp BZVAR+2     ; a string one
-  jp z,PRSVAR
+  jp z,prsVar
   cp BZVAR+6     ; an array
-  jp c,PRARR
+  jp c,prArr
   cp '('         ; a bracket
-  jp z,PRBRACK
+  jp z,prbrack
   cp $AB         ; minus
-  jp z,PRMINUS
+  jp z,prMinus
   cp $AA         ; plus
-  jp z,PRPLUS
+  jp z,prPlus
   cp $A8         ; NOT
-  jp z,PRNOT
+  jp z,prNot
   cp $D0         ; a negative &H
-  jp z,PRNEGC
+  jp z,prNegC
   cp $B4         ; SGN
-  jp z,PRFUNC
+  jp z,prfunc
   cp $B5         ; INT
-  jp z,PRFUNC
+  jp z,prfunc
   cp $B6         ; ABS
-  jp z,PRFUNC
+  jp z,prfunc
   cp $BA         ; SQR to ATN, with
-  jr c,PRNOMF    ; RND among them
+  jr c,prNoMf    ; RND among them
   cp $C2
-  jp c,PRMATH
-  jp z,PRPEEK    ; PEEK
+  jp c,prMath
+  jp z,prpeek    ; PEEK
   cp $CB         ; LEN to MID$
-  jp c,PRSFN
+  jp c,prsFn
 
-PRNOMF:
+prNoMf:
   cp $B8         ; FRE
-  jp z,PRFRE
+  jp z,prFre
   cp $B9         ; POS
-  jp z,PRPOS
+  jp z,prPos
   cp $CE         ; INP
-  jp z,PRINP
+  jp z,prInp
   cp $A5         ; FN
-  jp z,PRFN
+  jp z,prFn
   cp 222         ; HEX$, DEh
-  jp z,PRHEX
+  jp z,prHex
   cp $DB         ; VARPTR
-  jp z,PRVPTR
+  jp z,prvPtr
   cp $D9         ; REG
-  jp z,PRREG
+  jp z,prReg
   cp $D3         ; ERR
-  jp z,PRERR
+  jp z,prErr
   cp $D4         ; ERL
-  jp z,PRERL
+  jp z,preRl
   cp $D1         ; STRING$
-  jp z,PRSTG
+  jp z,prStg
   cp $CD         ; INKEY$
-  jp z,PRKEY
+  jp z,prKey
   cp $80         ; another keyword
-  jp nc,NOTIMPL
-  jp SYNERR      ; nothing else
+  jp nc,notImpl
+  jp synErr      ; nothing else
 
 ; A whole number: its word in a new
 ; slot, tagged a word, or an f32 when
@@ -399,18 +399,18 @@ PRNOMF:
 ; K + 1, which would only make it f32
 ; later.
 
-PRINT16:
+print16:
   inc hl         ; the word
-  ld a,(LASTTAG)
+  ld a,(LastTag)
   or a           ; after an f32?
-  jr z,PRI16F
-  call NEWWORD   ; DE = the slot
+  jr z,pri16F
+  call newWord   ; DE = the slot
   ldi            ; copied
   ldi
   ret
 
-PRI16F:
-  call NEWNUM    ; DE = the slot
+pri16F:
+  call newNum    ; DE = the slot
   push hl
   call I16F32    ; exactly
   pop hl
@@ -421,11 +421,11 @@ PRI16F:
 ; A number kept as text, read by the
 ; decimal parser BAZA reads it with.
 
-PRTEXT:
+prText:
   inc hl
   ld b,(hl)      ; its length
   inc hl
-  call NEWNUM    ; DE = the slot
+  call newNum    ; DE = the slot
   push hl
   push bc
   ld c,3         ; tokens and TABs
@@ -441,9 +441,9 @@ PRTEXT:
 ; for its bytes where they lie, which
 ; never move.
 
-PRSTR:
+prStr:
   inc hl         ; its length
-  call NEWSTR    ; DE = the slot
+  call newStr    ; DE = the slot
   ld a,(hl)
   ld (de),a      ; the length
   ld c,a
@@ -460,13 +460,13 @@ PRSTR:
 
 ; An f32 variable: its cell copied.
 
-PRVAR:
+prVar:
   inc hl
   ld a,(hl)      ; its slot
   inc hl
   push hl
   rst $18        ; HL = its cell
-  call NEWNUM    ; DE = a slot
+  call newNum    ; DE = a slot
   ld bc,4
   ldir           ; the value
   pop hl
@@ -474,36 +474,36 @@ PRVAR:
 
 ; An integer variable: its word.
 
-PRIVAR:
+priVar:
   inc hl
   ld a,(hl)      ; its slot
   inc hl
   push hl
   rst $18        ; HL = its cell
-  ld a,(LASTTAG)
+  ld a,(LastTag)
   or a           ; after an f32?
-  jr z,PRIVF
-  call NEWWORD   ; DE = a slot
+  jr z,privf
+  call newWord   ; DE = a slot
   ldi            ; the word
   ldi
   pop hl
   ret
 
-PRIVF:
-  call NEWNUM    ; DE = a slot
+privf:
+  call newNum    ; DE = a slot
   call I16F32    ; exactly
   pop hl
   ret
 
 ; A string variable: its descriptor.
 
-PRSVAR:
+prsVar:
   inc hl
   ld a,(hl)      ; its slot
   inc hl
   push hl
-  call STRCELL   ; HL = its cell
-  call NEWSTR    ; DE = a slot
+  call strCell   ; HL = its cell
+  call newStr    ; DE = a slot
   ld bc,3
   ldir           ; the descriptor
   pop hl
@@ -516,7 +516,7 @@ PRSVAR:
 ; slot. An integer element is copied
 ; there as a word, from AR_ADR.
 
-PRARR:
+prArr:
   sub BZVAR+3    ; 0 f32, 1 int, 2 str
   ld c,a
   inc hl
@@ -527,26 +527,26 @@ PRARR:
   ex (sp),hl     ; kept, HL = source
   ld a,c
   push af        ; the kind
-  call SUBS      ; B, DE = the first
+  call subS      ; B, DE = the first
   pop af
   ex (sp),hl     ; HL = the cell
   push af
   push de        ; the first slot
-  call ELSIZE    ; C = the size
+  call elSize    ; C = the size
   ld a,c
   cp 2           ; an integer?
-  jr z,PRAINT
+  jr z,praInt
   call AR_GET    ; into the first
-  jr PRAGOT
+  jr praGot
 
-PRAINT:
+praInt:
   call AR_ADR    ; HL = the element
   pop de
   push de
   ldi            ; its word
   ldi
 
-PRAGOT:
+praGot:
   pop de
   pop af         ; the kind
   ld hl,4
@@ -556,17 +556,17 @@ PRAGOT:
   dec hl         ; its tag
   ld (hl),0      ; 0, an f32
   or a
-  jr z,PRAOK
+  jr z,praOk
   ld (hl),2      ; 2, a word
   dec a
-  jr z,PRAOK
+  jr z,praOk
   ld (hl),1      ; 1, a string
 
-; The last made, for PRINT16.
+; The last made, for print16.
 
-PRAOK:
+praOk:
   ld a,(hl)
-  ld (LASTTAG),a
+  ld (LastTag),a
 
   pop hl         ; the source
   ret
@@ -576,7 +576,7 @@ PRAOK:
 ; integer and 3 for a string. Only AF
 ; and C change.
 
-ELSIZE:
+elSize:
   ld c,4         ; an f32
   or a
   ret z
@@ -592,68 +592,68 @@ ELSIZE:
 ; first's payload and HL after ). Main
 ; registers change.
 
-SUBS:
+subS:
   ld a,(hl)
   cp '('         ; the bracket
-  jp nz,SYNERR
+  jp nz,synErr
   ld b,0         ; none yet
 
-SUBLOOP:
+subLoop:
   inc hl         ; past ( or ,
   push bc
   rst $08        ; DE = the subscript
-  call TOPTAG
+  call topTag
   cp 2           ; a word?
-  jr nz,SUBF32
+  jr nz,subF32
   inc de
   ld a,(de)      ; its high byte
   dec de
   rla            ; not negative:
-  jr nc,SUBWORD  ; as it is
+  jr nc,subWord  ; as it is
 
-SUBF32:
+subF32:
   rst $10        ; a number
   push hl
   ex de,hl
   call AR_SUB    ; a word, in place
   pop hl
 
-SUBWORD:
+subWord:
   pop bc
   inc b          ; one more
   ld a,(hl)
   cp ','         ; another?
-  jr z,SUBLOOP
-  call CLOSE     ; the ) after them
+  jr z,subLoop
+  call close     ; the ) after them
   push hl
-  call TOPPAY    ; DE = the last
+  call topPay    ; DE = the last
   ex de,hl
   ld de,-5       ; back a slot
   ld a,b         ; the count
 
-SUBBACK:
+subBack:
   dec a          ; at the first?
-  jr z,SUBDONE
+  jr z,subDone
   add hl,de      ; back one
-  jr SUBBACK
+  jr subBack
 
-SUBDONE:
+subDone:
   ex de,hl       ; DE = the first
   pop hl
   ret
 
 ; A bracketed expression.
 
-PRBRACK:
+prbrack:
   inc hl         ; past (
   rst $08        ; inside it
 
 ; Expect ) at HL and step past it.
 
-CLOSE:
+close:
   ld a,(hl)
   cp ')'         ; closed?
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; past )
   ret
 
@@ -661,31 +661,31 @@ CLOSE:
 ; above every operator but ^, so -2^2
 ; is -4.
 
-PRMINUS:
+prMinus:
   inc hl         ; past -
   ld c,125       ; unary minus
-  call EXPRP     ; DE = the operand
-  call NUMWORD   ; a number
+  call exprP     ; DE = the operand
+  call numWord   ; a number
   push hl
   ex de,hl       ; HL = it
   call WD_NEG    ; a word or an f32
   pop hl
   ret
 
-PRPLUS:
+prPlus:
   inc hl         ; past +
   ld c,125
-  call EXPRP
-  jp NUMWORD     ; a number
+  call exprP
+  jp numWord     ; a number
 
 ; NOT and its operand, below the
 ; relations, so NOT A=B is NOT (A=B).
 
-PRNOT:
+prNot:
   inc hl         ; past NOT
   ld c,90        ; NOT's priority
-  call EXPRP     ; DE = the operand
-  call NUMWORD   ; a number
+  call exprP     ; DE = the operand
+  call numWord   ; a number
   push hl
   ex de,hl       ; HL = it
   call WD_NOT    ; a word or an f32
@@ -695,16 +695,16 @@ PRNOT:
 ; D0h: a negative &H constant, one
 ; value.
 
-PRNEGC:
+prNegC:
   inc hl         ; past the mark
-  call PRIMARY   ; its size
-  call TOPPAY    ; DE = it
+  call primary   ; its size
+  call topPay    ; DE = it
   rst $10        ; an f32
   xor a          ; negate
 
 ; Apply unary operation A to slot DE.
 
-PRUNA:
+prUna:
   push hl
   ex de,hl       ; HL = the slot
   call F32UNA
@@ -713,19 +713,19 @@ PRUNA:
 
 ; SGN, INT and ABS, with their bracket.
 
-PRFUNC:
+prfunc:
   ld b,a         ; the function
-  call FNARG     ; DE = a number
+  call fnArg     ; DE = a number
   ld a,b
   cp $B5         ; INT
-  jr z,PRFLOOR
+  jr z,prFloor
   cp $B4         ; SGN is 2
   ld a,2
-  jr z,PRUNA
+  jr z,prUna
   ld a,1         ; ABS is 1
-  jr PRUNA
+  jr prUna
 
-PRFLOOR:
+prFloor:
   push hl
   ex de,hl       ; HL = the slot
   call F32FLO    ; floored
@@ -738,20 +738,20 @@ PRFLOOR:
 ; module, with A the function's number
 ; from 0, as BAZA's code calls them.
 
-PRMATH:
+prMath:
   sub $BA        ; 0 to 7
   ld b,a
-  call FNARG     ; DE = a number
+  call fnArg     ; DE = a number
   push hl
   ex de,hl       ; HL = the slot
   ld a,b
   cp 1           ; RND?
-  jr z,PRRND
+  jr z,prRnd
   call MF_FN     ; the function
   pop hl
   ret
 
-PRRND:
+prRnd:
   call RN_FN     ; A is 1
   pop hl
   ret
@@ -760,34 +760,34 @@ PRRND:
 ; return DE at it, HL after ). B
 ; survives. Main registers change.
 
-FNARG:
+fnArg:
   inc hl         ; past the token
   ld a,(hl)
   cp '('         ; its bracket
-  jp nz,SYNERR
+  jp nz,synErr
   push bc
-  call PRBRACK   ; DE = the argument
+  call prbrack   ; DE = the argument
   pop bc
 
 ; The top slot must be a number, DE at
 ; it. A word is made an f32 in place.
 ; Only AF changes.
 
-NUMTOP:
-  call TOPTAG
+numTop:
+  call topTag
   or a           ; an f32?
   ret z
   cp 2           ; a word?
-  jp nz,TYPEERR
+  jp nz,typeErr
 
 ; Make the top slot an f32 if it is a
 ; word. Returns A zero. Only AF
 ; changes.
 
-TOPF32:
+topF32:
   push de
   push hl
-  call TOPPAY    ; DE = its payload
+  call topPay    ; DE = its payload
   ex de,hl
   call WD_F32    ; made f32
   pop hl
@@ -799,90 +799,90 @@ TOPF32:
 ; or a word, left as it is. Only AF
 ; changes.
 
-NUMWORD:
-  call TOPTAG
+numWord:
+  call topTag
   or a           ; an f32?
   ret z
   cp 2           ; a word?
   ret z
-  jp TYPEERR
+  jp typeErr
 
 ; A = the top slot's tag, 0 or 1, a word
 ; made an f32 first. Only AF changes.
 
-NUMTAG:
-  call TOPTAG
+numTag:
+  call topTag
   cp 2           ; a word?
   ret nz
-  jr TOPF32
+  jr topF32
 
 ; The top slot must be a string. Only
 ; AF changes.
 
-STRTOP:
-  call TOPTAG
+strTop:
+  call topTag
   dec a          ; a string?
   ret z
-  jp TYPEERR
+  jp typeErr
 
 ; LEN, STR$, VAL, ASC, CHR$, LEFT$,
 ; RIGHT$ and MID$, C3h to CAh, as BAZA's
 ; code calls the string module.
 
-PRSFN:
+prsFn:
   ld b,a         ; the function
   inc hl
   ld a,(hl)
   cp '('         ; its bracket
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   push bc
   rst $08        ; DE = the first
   pop bc
   ld a,b
   cp $C8         ; LEFT$ to MID$
-  jp nc,PRSUB
-  call CLOSE     ; one argument
+  jp nc,prSub
+  call close     ; one argument
   ld a,b
   cp $C3         ; LEN
-  jr z,PRLEN
+  jr z,prLen
   cp $C6         ; ASC
-  jr z,PRASC
+  jr z,prAsc
   cp $C4         ; STR$
-  jr z,PRSTRS
+  jr z,prStrS
   cp $C5         ; VAL
-  jr z,PRVAL
+  jr z,prVal
 
 ; CHR$: a checked byte, then the string.
 
-  call NUMWORD   ; a number
-  call CHKBYTE   ; 0 to 255
+  call numWord   ; a number
+  call chkByte   ; 0 to 255
   push hl
   ex de,hl       ; HL = the slot
   call ST_CHR
   pop hl
-  jr TAGSTR      ; now a string
+  jr tagStr      ; now a string
 
-PRLEN:
-  call STRTOP
+prLen:
+  call strTop
   push hl
   ex de,hl
   call ST_LEN    ; its length
   pop hl
-  jr TAGNUM      ; now a number
+  jr tagNum      ; now a number
 
-PRASC:
-  call STRTOP
+prAsc:
+  call strTop
   push hl
   ex de,hl
   call ST_ASC    ; its first byte
   pop hl
-  jr TAGNUM
+  jr tagNum
 
 ; STR$: the number as PRINT writes it,
 ; less the space after, made a string.
 
-PRSTRS:
+prStrS:
   rst $10
   push hl
   push de        ; the slot
@@ -891,13 +891,13 @@ PRSTRS:
   pop de
   call ST_MAKE   ; into the slot
   pop hl
-  jr TAGSTR
+  jr tagStr
 
 ; VAL: the string's bytes parsed, with
 ; plain ASCII signs.
 
-PRVAL:
-  call STRTOP
+prVal:
+  call strTop
   push hl
   ld a,(de)      ; the length
   ld b,a         ; its length
@@ -914,26 +914,26 @@ PRVAL:
   pop hl
 
 ; Tag the top slot a number, or with
-; TAGSTR a string. Only AF changes.
+; tagStr a string. Only AF changes.
 
-TAGNUM:
+tagNum:
   xor a          ; 0, a number
-  jr TAGSET
+  jr tagSet
 
-TAGSTR:
+tagStr:
   ld a,1         ; 1, a string
 
-TAGSET:
+tagSet:
   push hl
   push af
   ld hl,(RT_CTX+8)
   ld a,l
   sub 5          ; the top's tag
   ld l,a
-  jr nc,TSHAVE
+  jr nc,tsHave
   dec h
 
-TSHAVE:
+tsHave:
   pop af
   ld (hl),a      ; set
   pop hl
@@ -944,56 +944,56 @@ TSHAVE:
 ; in the next slot, then ST_SUB with A
 ; 0, 1, 2 or 3, as BAZA's code has it.
 
-PRSUB:
-  call STRTOP
+prSub:
+  call strTop
   ld a,(hl)
   cp ','         ; its count follows
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   push bc
   rst $08        ; DE = the count
-  call NUMWORD   ; a number
-  call CHKBYTE
+  call numWord   ; a number
+  call chkByte
   pop bc
   ld c,1         ; one count so far
   ld a,(hl)
   cp ','         ; a second?
-  jr nz,PRSONE
+  jr nz,prsOne
   ld a,b
   cp $CA         ; only MID$ has one
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   push bc
   rst $08        ; DE = the length
-  call NUMWORD   ; a number
-  call CHKBYTE
+  call numWord   ; a number
+  call chkByte
   pop bc
   inc c          ; two counts
 
-PRSONE:
-  call CLOSE
+prsOne:
+  call close
   push hl
   push bc
   ld a,b
   sub $C8        ; 0, 1 or 2
   cp 2           ; MID$?
-  jr nz,PRSOP
+  jr nz,prsOp
   ld a,c
   cp 2           ; with a length: 2
   ld a,2
-  jr z,PRSOP
+  jr z,prsOp
   inc a          ; without: 3
 
-PRSOP:
+prsOp:
   push af
   ld hl,(RT_CTX+8)
   ld de,-5       ; back a slot
   add hl,de
   dec c          ; one count?
-  jr z,PRSSTR
+  jr z,prsStr
   add hl,de      ; past two slots
 
-PRSSTR:
+prsStr:
   add hl,de      ; the string's slot
   inc hl         ; its payload
   ld d,h         ; DE = HL
@@ -1009,7 +1009,7 @@ PRSSTR:
   pop de         ; the string's
   pop bc
   dec c          ; two counts?
-  call nz,DROPSLOT
+  call nz,dropSlot
   rst $20        ; the counts freed
   pop hl
   ret
@@ -1019,26 +1019,26 @@ PRSSTR:
 ; or a string. ST_SUB's neighbour
 ; ST_STG makes it in the count's slot.
 
-PRSTG:
+prStg:
   inc hl         ; past STRING$
   ld a,(hl)      ; what follows
   cp '('         ; its bracket
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   rst $08        ; DE = the count
-  call NUMWORD   ; a number
-  call CHKBYTE   ; 0 to 255
+  call numWord   ; a number
+  call chkByte   ; 0 to 255
   ld a,(hl)
   cp ','         ; then the other
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; past ,
   push de        ; the count's slot
   rst $08        ; DE = the character
-  call NUMTAG
+  call numTag
   or a           ; a number?
   push af
-  call z,CHKBYTE
-  call CLOSE
+  call z,chkByte
+  call close
   pop af         ; its tag
   pop bc         ; the count's slot
   push hl
@@ -1047,13 +1047,13 @@ PRSTG:
   call ST_STG    ; A 0 number, 1 text
   rst $20        ; the character
   pop hl
-  jp TAGSTR
+  jp tagStr
 
 ; INKEY$: the next key, or "".
 
-PRKEY:
+prKey:
   inc hl         ; past INKEY$
-  call NEWSTR    ; DE = the slot
+  call newStr    ; DE = the slot
   push hl
   call ST_KEY
   pop hl
@@ -1066,12 +1066,12 @@ PRKEY:
 ; byte is 0, as BAZA's code does. DE
 ; and HL survive.
 
-CHKBYTE:
+chkByte:
   dec de
   ld a,(de)      ; its tag
   inc de
   cp 2           ; a word already?
-  jr z,CHKWORD
+  jr z,chkWord
   push hl
   push de
   ld h,d
@@ -1080,7 +1080,7 @@ CHKBYTE:
   pop de
   pop hl
 
-CHKWORD:
+chkWord:
   inc de
   ld a,(de)      ; the high byte
   dec de
@@ -1089,33 +1089,33 @@ CHKWORD:
   jp QHOOK       ; ILLEGAL QUANTITY
 
 ; Take a new slot, a number's or with
-; NEWSTR a string's: DE = its payload,
+; newStr a string's: DE = its payload,
 ; context word 8 past it. Too many is
 ; OUT OF MEMORY. Only AF and DE change.
 
-NEWNUM:
+newNum:
   xor a          ; tag 0
-  jr NEWSLOT
+  jr newSlot
 
-NEWSTR:
+newStr:
   ld a,1         ; tag 1
-  jr NEWSLOT
+  jr newSlot
 
-NEWWORD:
+newWord:
   ld a,2         ; tag 2, a word
 
 ; Take a new slot tagged A.
 
-NEWSLOT:
+newSlot:
   ld de,(RT_CTX+8)
   push hl
-  ld hl,VSTKEND
+  ld hl,VStkEnd
   or a           ; clear borrow
   sbc hl,de      ; room for one?
   pop hl
-  jp z,OUTMEM    ; no room
+  jp z,outMem    ; no room
   ld (de),a      ; the tag
-  ld (LASTTAG),a
+  ld (LastTag),a
   inc de         ; the payload
   push de
   inc de         ; four bytes
@@ -1127,21 +1127,21 @@ NEWSLOT:
   ret
 
 ; HL = the f32 or integer cell of slot
-; A, or with STRCELL the string cell.
+; A, or with strCell the string cell.
 ; Only AF and HL change.
 
-VARCELL:
+varCell:
   push de
   ld l,a         ; the slot
   ld h,0
   add hl,hl      ; times four
   add hl,hl
-  ld de,(VARBASE)
+  ld de,(VarBase)
   add hl,de      ; its cell
   pop de
   ret
 
-STRCELL:
+strCell:
   push de
   ld l,a         ; the slot
   ld h,0
@@ -1149,7 +1149,7 @@ STRCELL:
   ld e,l
   add hl,hl      ; times three
   add hl,de
-  ld de,(STRBASE)
+  ld de,(StrBase)
   add hl,de      ; its cell
   pop de
   ret
@@ -1157,7 +1157,7 @@ STRCELL:
 ; Free the top slot. Only AF and DE
 ; change.
 
-DROPSLOT:
+dropSlot:
   ld de,(RT_CTX+8)
   push hl
   ld hl,-5       ; back five bytes
@@ -1169,10 +1169,10 @@ DROPSLOT:
 ; The priorities of + - * / ^ AND and
 ; OR, AAh to B0h.
 
-OPPRI:    DB    119,119,123,123
+OpPri:    DB    119,119,123,123
           DB    127,80,70
-LASTTAG:  DB    0
-VARBASE:  DW    0
-STRBASE:  DW    0
-VSTK:     DS    160
-VSTKEND:
+LastTag:  DB    0
+VarBase:  DW    0
+StrBase:  DW    0
+VStk:     DS    160
+VStkEnd:

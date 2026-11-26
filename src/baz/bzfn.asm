@@ -11,7 +11,7 @@
 ; parameter back as it does in a
 ; compiled program. Then LD HL with the
 ; expression, LD BC with the parameter
-; and JP FNBODY.
+; and JP fnBody.
 
 ; DEF FN name(param) = expression, HL
 ; at the 18 bytes. A string parameter is
@@ -19,57 +19,57 @@
 ; DEFINT, DEFSNG and DEFSTR are not yet
 ; run.
 
-XDEF:
-  ld (FNTPL),hl  ; the body's place
+xDef:
+  ld (FnTpl),hl  ; the body's place
   ld de,18
   add hl,de      ; past it
   ld a,(hl)
   cp $D8         ; DEF CALL
-  jp z,XDCALL
+  jp z,xdCall
   cp $A5         ; FN?
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   ld a,(hl)
   cp BZVAR+6     ; the function
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   ld a,(hl)      ; its slot
   inc hl
   push hl
   rst $18        ; HL = its cell
-  ld (FNCELLV),hl
+  ld (FnCellV),hl
   pop hl
   ld a,(hl)
   cp '('         ; the parameter
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   ld a,(hl)
   cp BZVAR+2     ; a string?
-  jp z,TYPEERR
+  jp z,typeErr
   cp BZVAR       ; an f32 only
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   ld a,(hl)      ; its slot
   inc hl
   push hl
   rst $18        ; HL = its cell
-  ld (FNPARV),hl
+  ld (FnParV),hl
   pop hl
-  call CLOSE     ; the bracket
+  call close     ; the bracket
   ld a,(hl)
   cp $B2         ; =
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; the expression
   push hl
   ex de,hl       ; DE = it
-  ld hl,(FNTPL)  ; the body
-  ld bc,(FNPARV)
+  ld hl,(FnTpl)  ; the body
+  ld bc,(FnParV)
   ld (hl),$D5    ; PUSH DE
   inc hl
-  call FNLDHL    ; LD HL,(param)
+  call fnLdHl    ; LD HL,(param)
   inc bc
   inc bc         ; its high word
-  call FNLDHL    ; LD HL,(param+2)
+  call fnLdHl    ; LD HL,(param+2)
   dec bc
   dec bc         ; the parameter
   ld (hl),$21    ; LD HL,expression
@@ -84,14 +84,14 @@ XDEF:
   inc hl
   ld (hl),b      ; and high
   inc hl
-  ld (hl),$C3    ; JP FNBODY
+  ld (hl),$C3    ; JP fnBody
   inc hl
-  ld de,FNBODY   ; its low byte
+  ld de,fnBody   ; its low byte
   ld (hl),e
   inc hl
   ld (hl),d      ; and high
-  ld hl,(FNCELLV)
-  ld de,(FNTPL)
+  ld hl,(FnCellV)
+  ld de,(FnTpl)
   ld (hl),e      ; the body's address
   inc hl
   ld (hl),d
@@ -99,21 +99,21 @@ XDEF:
 
 ; On past it to the statement's end.
 
-XDSKIP:
+xdSkip:
   ld a,(hl)
   or a           ; the line's end?
-  jp z,STMTEND
+  jp z,stmtEnd
   cp ':'         ; the statement's?
-  jp z,STMTEND
+  jp z,stmtEnd
   cp $CC         ; ELSE?
-  jp z,STMTEND
-  call TOKSKIP   ; past a token
-  jr XDSKIP
+  jp z,stmtEnd
+  call tokSkip   ; past a token
+  jr xdSkip
 
 ; Write LD HL,(BC) then PUSH HL at HL.
 ; Return HL past them. Only HL changes.
 
-FNLDHL:
+fnLdHl:
   ld (hl),$2A    ; LD HL,(nn)
   inc hl
   ld (hl),c
@@ -129,11 +129,11 @@ FNLDHL:
 ; which runs the body and leaves the
 ; value in that slot.
 
-PRFN:
+prFn:
   inc hl         ; past FN
   ld a,(hl)
   cp BZVAR+6     ; the function
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   ld a,(hl)      ; its slot
   inc hl
@@ -142,8 +142,8 @@ PRFN:
   ex (sp),hl     ; kept, HL = source
   ld a,(hl)
   cp '('         ; its bracket
-  jp nz,SYNERR
-  call PRBRACK   ; DE = the argument
+  jp nz,synErr
+  call prbrack   ; DE = the argument
   rst $10        ; a number
   ex (sp),hl     ; HL = the cell
   call FN_CALL   ; the value in DE's
@@ -159,7 +159,7 @@ PRFN:
 ; to the argument's, and the parameter
 ; is put back. Returns to FN_CALL.
 
-FNBODY:
+fnBody:
   push bc        ; the parameter
   push hl        ; the expression
   ld hl,8
@@ -206,6 +206,6 @@ FNBODY:
   pop de         ; the argument's slot
   ret            ; to FN_CALL
 
-FNTPL:    DW    0
-FNCELLV:  DW    0
-FNPARV:   DW    0
+FnTpl:    DW    0
+FnCellV:  DW    0
+FnParV:   DW    0

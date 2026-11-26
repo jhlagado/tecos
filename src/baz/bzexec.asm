@@ -20,21 +20,21 @@ BZLADDR   EQU   $0D
 ; runtime's exits give them back. Never
 ; returns.
 
-RUNPROG:
-  call TEDHOOK   ; TED.ERR on failure
+runProg:
+  call tedHook   ; TED.ERR on failure
   call RT_RSW    ; claim RST 1 to 5
-  call RSTSET    ; and point them here
-  call VARINIT   ; the cells, zeroed
-  call CTXINIT   ; the context, frames
-  call DTRESET   ; READ from the start
-  ld hl,(PROG)   ; the first line
+  call rstSet    ; and point them here
+  call varInit   ; the cells, zeroed
+  call ctxInit   ; the context, frames
+  call dtReset   ; READ from the start
+  ld hl,(Prog)   ; the first line
 
 ; Start the line whose header is at HL.
 ; A zero length ends the program. The
 ; context gets the line's number, for
 ; errors and ERL.
 
-RUNLINE:
+runLine:
   ld e,(hl)      ; its length
   inc hl
   ld d,(hl)
@@ -42,7 +42,7 @@ RUNLINE:
   or e           ; the program's end?
   jp z,RT_EXIT   ; status 0
   dec hl
-  ld (CURLINE),hl
+  ld (CurLine),hl
   inc hl
   inc hl         ; past the length
   ld e,(hl)
@@ -53,27 +53,27 @@ RUNLINE:
 
 ; Run the statement at HL.
 
-RUNSTMT:
+runStmt:
   ld a,(hl)      ; its first token
   or a           ; the line's end
-  jp z,NEXTLINE
+  jp z,nextLine
   cp ':'         ; an empty statement
-  jp z,RUNNEXT
+  jp z,runNext
   cp BZVAR+6     ; LET, implied
-  jp c,XLETV
+  jp c,xLetV
   inc hl         ; past its token
   cp $80         ; not a statement's?
-  jp c,NOTIMPL
+  jp c,notImpl
   cp $A4         ; past the table?
-  jr nc,RUNHIGH
+  jr nc,runHigh
 
-; The token's word in STMTTAB, A kept.
+; The token's word in StmtTab, A kept.
 
   push hl        ; the source
   ld l,a
   ld h,0
   add hl,hl      ; two bytes each
-  ld de,STMTTAB
+  ld de,StmtTab
   add hl,de
   dec h          ; less 80h words
   ld e,(hl)      ; DE = the routine
@@ -86,65 +86,65 @@ RUNSTMT:
 ; The few statements from A4h, where
 ; the functions and operators begin.
 
-RUNHIGH:
+runHigh:
   cp $D7         ; RANDOM
-  jp z,XRAND
+  jp z,xrAnd
   cp $D6         ; RANDOMIZE
-  jp z,XRANDZ
+  jp z,xRandZ
   cp $CC         ; ELSE ends a THEN
-  jp z,NEXTLINE
+  jp z,nextLine
   cp $CB         ; GO
-  jp z,XGO
+  jp z,xGo
   cp $D2         ; CLS
-  jp z,XCLS
+  jp z,xcls
   cp $CF         ; OUT
-  jp z,XOUT
+  jp z,xOut
   cp $D5         ; RESUME
-  jp z,XRESUME
+  jp z,xResume
   cp $D8         ; CALL
-  jp z,XCALL
+  jp z,xCall
   cp $DF         ; SWAP
-  jp z,XSWAP
-  jp SYNERR      ; anything else
+  jp z,xSwap
+  jp synErr      ; anything else
 
 ; Past a colon to the next statement.
 
-RUNNEXT:
+runNext:
   inc hl         ; past the colon
-  jp RUNSTMT     ; and on
+  jp runStmt     ; and on
 
 ; The next line follows this one.
 
-NEXTLINE:
-  ld hl,(CURLINE)
+nextLine:
+  ld hl,(CurLine)
   ld e,(hl)      ; its length
   inc hl
   ld d,(hl)
   dec hl
   add hl,de      ; the next header
-  jp RUNLINE     ; and run it
+  jp runLine     ; and run it
 
 ; At the end of a statement, HL at what
 ; follows it: go on, end THEN's branch
 ; at an ELSE, or fail SYNTAX if
 ; anything else is there.
 
-STMTEND:
+stmtEnd:
   ld a,(hl)      ; what follows
   or a           ; the line ends
-  jr z,NEXTLINE
+  jr z,nextLine
   cp ':'         ; or a colon
-  jr z,RUNNEXT
+  jr z,runNext
   cp $CC         ; ELSE: THEN's end
-  jr z,NEXTLINE
-  jp SYNERR      ; anything else
+  jr z,nextLine
+  jp synErr      ; anything else
 
 ; GO, then TO: as GOTO.
 
-XGO:
+xGo:
   ld a,(hl)      ; after GO
   cp $A4         ; TO
-  jp nz,SYNERR   ; nothing else
+  jp nz,synErr   ; nothing else
   inc hl         ; past TO
 
 ; GOTO and its line. The first time, the
@@ -152,9 +152,9 @@ XGO:
 ; address, in place, so later runs jump
 ; straight to it.
 
-XGOTO:
-  call LINEREF   ; HL = the line
-  jp RUNLINE     ; run it
+xGoto:
+  call lineRef   ; HL = the line
+  jp runLine     ; run it
 
 ; Take the line reference at HL: an
 ; address already found, or a whole
@@ -163,21 +163,21 @@ XGOTO:
 ; header. A missing line is UNDEF'D
 ; STATEMENT. AF, BC and DE change.
 
-LINEREF:
+lineRef:
   ld a,(hl)      ; the reference
   cp BZLADDR     ; found already?
-  jr z,LRADDR
+  jr z,lrAddr
   cp BZNUM       ; one above 32767,
-  jp z,LRTEXT    ; kept as text
+  jp z,lrText    ; kept as text
   cp BZINT       ; a line number?
-  jp nz,UNDEFERR
+  jp nz,unDefErr
   push hl        ; the reference
   inc hl
   ld e,(hl)      ; DE = the number
   inc hl
   ld d,(hl)
-  call FINDLINE  ; HL = its header
-  jp c,UNDEFERR  ; not found
+  call findLine  ; HL = its header
+  jp c,unDefErr  ; not found
   ex de,hl       ; DE = the header
   pop hl         ; the reference
   ld (hl),BZLADDR
@@ -188,7 +188,7 @@ LINEREF:
   ex de,hl       ; HL = the header
   ret
 
-LRADDR:
+lrAddr:
   inc hl
   ld a,(hl)      ; low byte
   inc hl
@@ -201,38 +201,38 @@ LRADDR:
 ; carry set when there is none. AF and
 ; BC change.
 
-FINDLINE:
-  ld hl,(PROG)
+findLine:
+  ld hl,(Prog)
 
-FLLOOP:
+flLoop:
   ld c,(hl)      ; its length
   inc hl
   ld b,(hl)
   ld a,b
   or c           ; the program's end?
-  jr z,FLNONE
+  jr z,flNone
   inc hl
   ld a,(hl)      ; its number, low
   inc hl
   cp e           ; the same?
-  jr nz,FLNEXT
+  jr nz,flNext
   ld a,(hl)      ; and high
   cp d           ; the same?
-  jr nz,FLNEXT
+  jr nz,flNext
   dec hl         ; back to the header
   dec hl
   dec hl
   or a           ; found: carry clear
   ret
 
-FLNEXT:
+flNext:
   dec hl         ; back to the header
   dec hl
   dec hl
   add hl,bc      ; the next line
-  jr FLLOOP      ; and on
+  jr flLoop      ; and on
 
-FLNONE:
+flNone:
   scf            ; none
   ret
 
@@ -241,27 +241,27 @@ FLNONE:
 ; zone. A newline follows unless ; or ,
 ; ends the list.
 
-XPRINT:
+xPrint:
   ld a,(hl)      ; the next item
   or a           ; the end: a newline
-  jr z,XPNL
+  jr z,xpNl
   cp ':'         ; the statement end
-  jr z,XPNL
+  jr z,xpNl
   cp $CC         ; or ELSE
-  jr z,XPNL
+  jr z,xpNl
   cp ';'         ; joins items
-  jr z,XPSEMI
+  jr z,xpSemi
   cp ','         ; the next zone
-  jr z,XPCOMMA
+  jr z,xpComma
   cp $A3         ; TAB(
-  jr z,XPTAB
+  jr z,xpTab
   cp $A6         ; SPC(
-  jr z,XPTAB
+  jr z,xpTab
   rst $08        ; DE = its slot
   push hl
-  call NUMTAG
+  call numTag
   or a           ; a number?
-  jr z,XPNUM
+  jr z,xpNum
   ex de,hl       ; HL = the string
   ld b,(hl)      ; its length
   inc hl
@@ -272,13 +272,13 @@ XPRINT:
   inc b
   dec b          ; empty?
   call nz,RT_PRINT
-  jr XPDROP      ; the slot freed
+  jr xpDrop      ; the slot freed
 
 ; A number, as BAZA's code prints it:
 ; the formatter's text, then a space
 ; written after it.
 
-XPNUM:
+xpNum:
   ex de,hl       ; HL = the slot
   call F32FMT    ; HL text, B length
   call RT_PRINT  ; HL after the text
@@ -286,12 +286,12 @@ XPNUM:
   ld b,1
   call RT_PRINT
 
-XPDROP:
+xpDrop:
   pop hl
   rst $20        ; the slot freed
-  jr XPRINT      ; the next item
+  jr xPrint      ; the next item
 
-XPNL:
+xpNl:
   push hl        ; RT_EOL loses it
   call RT_EOL    ; CR LF
   pop hl
@@ -299,39 +299,39 @@ XPNL:
 
 ; ; or , then the end: no newline.
 
-XPSEMI:
+xpSemi:
   inc hl         ; past the ;
 
-XPAFTER:
+xpAfter:
   ld a,(hl)      ; what follows
   or a           ; the line's end
-  jp z,NEXTLINE
+  jp z,nextLine
   cp ':'         ; the statement's
-  jp z,RUNNEXT
+  jp z,runNext
   cp $CC         ; ELSE ends it
-  jp z,STMTEND
-  jr XPRINT      ; another item
+  jp z,stmtEnd
+  jr xPrint      ; another item
 
-XPCOMMA:
+xpComma:
   inc hl         ; past the ,
   ld a,(RT_COL)  ; the column
 
-XPZONE:
+xpZone:
   sub 16         ; within the zone
-  jr nc,XPZONE
+  jr nc,xpZone
   neg            ; spaces to its end
   ld b,a         ; the count
 
-XPSPACE:
+xpSpace:
   push bc
   push hl
-  ld hl,SPACE    ; one space
+  ld hl,Space    ; one space
   ld b,1
   call RT_PRINT
   pop hl
   pop bc
-  djnz XPSPACE   ; all of them
-  jr XPAFTER     ; what follows
+  djnz xpSpace   ; all of them
+  jr xpAfter     ; what follows
 
 ; TAB(n) and SPC(n), n a checked byte,
 ; as BAZA's code has them: TAB moves to
@@ -340,31 +340,31 @@ XPSPACE:
 ; spaces. A semicolon is implied after
 ; either.
 
-XPTAB:
+xpTab:
   push af        ; TAB or SPC
   inc hl         ; past it
   rst $08        ; DE = n
-  call NUMWORD   ; a number
-  call CHKBYTE   ; 0 to 255
-  call CLOSE     ; its bracket
+  call numWord   ; a number
+  call chkByte   ; 0 to 255
+  call close     ; its bracket
   ld a,(de)
   ld b,a         ; B = n
   rst $20
   pop af
   cp $A6         ; SPC?
-  jr z,XPSPC
+  jr z,xpSpc
   ld a,(RT_COL)  ; the column
   sub b          ; at or past n?
-  jr nc,XPAFTER
+  jr nc,xpAfter
   neg            ; the spaces to n
   ld b,a
-  jr XPSPACE
+  jr xpSpace
 
-XPSPC:
+xpSpc:
   ld a,b
   or a           ; no spaces?
-  jr z,XPAFTER
-  jr XPSPACE     ; B of them
+  jr z,xpAfter
+  jr xpSpace     ; B of them
 
 ; LET, or a name that starts a
 ; statement: the name, =, and an
@@ -373,30 +373,30 @@ XPSPC:
 ; it and raises ILLEGAL QUANTITY out of
 ; range, as BAZA's code does.
 
-XLETV:
+xLetV:
   ld a,(hl)      ; the name's kind
   cp BZVAR+2     ; a string?
-  jr z,XLSTR
+  jr z,xlStr
   cp BZVAR+3     ; an array?
-  jr nc,XLARR
+  jr nc,xlArr
   cp BZVAR       ; an f32
-  jr z,XLKIND
+  jr z,xlKind
   cp BZVAR+1     ; an integer
   jp z,xlIntF
-  jp SYNERR
+  jp synErr
 
-XLKIND:
+xlKind:
   ld b,a         ; the kind
   inc hl
   ld c,(hl)      ; its slot
   inc hl
   ld a,(hl)
   cp $B2         ; =
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; past =
   push bc        ; kind and slot
   rst $08        ; DE = the value
-  call NUMWORD   ; a number
+  call numWord   ; a number
   pop bc
   push hl        ; the source
   ld a,c
@@ -404,24 +404,24 @@ XLKIND:
   ex de,hl       ; DE cell, HL value
   ld a,b
   cp BZVAR       ; an f32?
-  jr nz,XLINT
-  call TOPF32    ; a word made f32
+  jr nz,xlInt
+  call topF32    ; a word made f32
   ld bc,4
   ldir           ; the value stored
-  jr XLDONE
+  jr xlDone
 
-XLINT:
-  call TOPTAG
+xlInt:
+  call topTag
   cp 2           ; a word?
-  jr nz,XLIF32
+  jr nz,xlIf32
   ldi            ; stored as it is
   ldi
-  jr XLDONE
+  jr xlDone
 
-XLIF32:
+xlIf32:
   call F32I16    ; floored, stored
 
-XLDONE:
+xlDone:
   pop hl         ; the source
   rst $20
   rst $28        ; and on
@@ -429,39 +429,39 @@ XLDONE:
 ; A string: its descriptor copied to the
 ; variable's cell.
 
-XLSTR:
+xlStr:
   inc hl
   ld c,(hl)      ; its slot
   inc hl
   ld a,(hl)
   cp $B2         ; =
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; past =
   push bc
   rst $08        ; DE = the value
-  call STRTOP    ; a string
+  call strTop    ; a string
   pop bc
   push hl        ; the source
   ld a,c
-  call STRCELL   ; HL = the cell
+  call strCell   ; HL = the cell
   ex de,hl       ; DE cell, HL value
   ld bc,3
   ldir           ; the descriptor
-  jr XLDONE
+  jr xlDone
 
 ; An array element: the subscripts, =
 ; and the value, then AR_ADR's element,
 ; as BAZA's code stores one, an integer
 ; through F32I16.
 
-XLARR:
+xlArr:
   cp BZVAR+4     ; an integer one
   jp z,xlAIntF
 
-XLARRF:
+xlArrF:
   sub BZVAR+3    ; 0 f32, 1 int, 2 str
   cp 3           ; not an array?
-  jp nc,SYNERR
+  jp nc,synErr
   ld c,a
   inc hl
   ld a,(hl)      ; its slot
@@ -471,10 +471,10 @@ XLARRF:
   ex (sp),hl     ; kept, HL = source
   ld a,c
   push af        ; the kind
-  call SUBS      ; B, DE = the first
+  call subS      ; B, DE = the first
   ld a,(hl)
   cp $B2         ; =
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; past =
   pop af
   push de        ; the first
@@ -484,52 +484,52 @@ XLARRF:
   pop af
   push af
   cp 2           ; a string?
-  call z,STRTOP
-  call nz,NUMWORD
-  ld (LETSRC),hl
+  call z,strTop
+  call nz,numWord
+  ld (LetSrc),hl
   pop af
   pop bc         ; B = the count
-  call ELSIZE    ; C = the size
+  call elSize    ; C = the size
   pop de         ; the first
   pop hl         ; the cell
   push bc
   call AR_ADR    ; HL = the element
   pop bc
-  call TOPPAY    ; DE = the value
+  call topPay    ; DE = the value
   ex de,hl       ; DE element
   ld a,c
   cp 2           ; an integer?
-  jr z,XLAINT
-  call TOPF32    ; a word made f32
+  jr z,xlaInt
+  call topF32    ; a word made f32
   ld b,0         ; 4 or 3 bytes
   ldir           ; stored
-  jr XLAEND
+  jr xlaEnd
 
-XLAINT:
-  call TOPTAG
+xlaInt:
+  call topTag
   cp 2           ; a word?
-  jr nz,XLAIF
+  jr nz,xlaIf
   ldi            ; stored as it is
   ldi
-  jr XLAEND
+  jr xlaEnd
 
-XLAIF:
+xlaIf:
   call F32I16    ; floored, stored
 
-XLAEND:
-  ld hl,VSTK     ; no values
+xlaEnd:
+  ld hl,VStk     ; no values
   ld (RT_CTX+8),hl
-  ld hl,(LETSRC)
+  ld hl,(LetSrc)
   rst $28        ; and on
 
 ; DIM: each array and its bounds, made
 ; by the array module's AR_DIM.
 
-XDIM:
+xDim:
   ld a,(hl)
   sub BZVAR+3    ; 0 f32, 1 int, 2 str
   cp 3           ; not an array?
-  jp nc,SYNERR
+  jp nc,synErr
   ld c,a
   inc hl
   ld a,(hl)      ; its slot
@@ -539,26 +539,26 @@ XDIM:
   ex (sp),hl     ; kept, HL = source
   ld a,c
   push af        ; the kind
-  call SUBS      ; B, DE = the first
+  call subS      ; B, DE = the first
   pop af
-  call ELSIZE    ; C = the size
+  call elSize    ; C = the size
   ex (sp),hl     ; HL = the cell
   call AR_DIM    ; made
-  ld hl,VSTK     ; no values
+  ld hl,VStk     ; no values
   ld (RT_CTX+8),hl
   pop hl         ; the source
   ld a,(hl)
   cp ','         ; another?
-  jp nz,STMTEND
+  jp nz,stmtEnd
   inc hl
-  jr XDIM
+  jr xDim
 
 ; IF: a false condition, a value of
 ; zero, skips to its ELSE, or to the
 ; next line. A true one runs THEN's
 ; line or statement, or GOTO's line.
 
-XIFF32:
+xIfF32:
   rst $08        ; DE = the value
   rst $10        ; a number
   push hl
@@ -575,161 +575,161 @@ XIFF32:
   rst $20
   pop af
 
-XIFDEC:
+xIfDec:
   or a           ; zero: false
-  jr z,XIFFALSE
+  jr z,xIfFalse
   ld a,(hl)
   cp $89         ; GOTO
-  jr z,XIFGOTO
+  jr z,xIfGoto
   cp $A7         ; THEN
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; past THEN
   ld a,(hl)
   cp BZINT       ; a line number?
-  jp z,XGOTO
+  jp z,xGoto
   cp BZLADDR     ; or its address?
-  jp z,XGOTO
+  jp z,xGoto
   cp BZNUM       ; or one as text?
-  jp nz,RUNSTMT  ; else a statement
-  jp XGOTO
+  jp nz,runStmt  ; else a statement
+  jp xGoto
 
-XIFGOTO:
+xIfGoto:
   inc hl         ; past GOTO
-  jp XGOTO
+  jp xGoto
 
 ; False: the ELSE at this depth, nested
 ; IFs counted, then its line or its
 ; statement; else the next line.
 
-XIFFALSE:
+xIfFalse:
   ld b,0         ; IFs inside
 
-XIFSCAN:
+xIfScan:
   ld a,(hl)
   or a           ; the line's end
-  jp z,NEXTLINE
+  jp z,nextLine
   cp $8B         ; an IF inside
-  jr z,XIFIN
+  jr z,xiFin
   cp $CC         ; an ELSE
-  jr z,XIFELSE
+  jr z,xIfElse
 
-XIFSKIP:
-  call TOKSKIP   ; past this token
-  jr XIFSCAN
+xIfSkip:
+  call tokSkip   ; past this token
+  jr xIfScan
 
-XIFIN:
+xiFin:
   inc b          ; one deeper
-  jr XIFSKIP
+  jr xIfSkip
 
-XIFELSE:
+xIfElse:
   ld a,b
   or a           ; this IF's ELSE?
-  jr z,XIFHIT
+  jr z,xIfHit
   dec b          ; an inner one's
-  jr XIFSKIP
+  jr xIfSkip
 
-XIFHIT:
+xIfHit:
   inc hl         ; past ELSE
   ld a,(hl)
   cp BZINT       ; a line number?
-  jp z,XGOTO
+  jp z,xGoto
   cp BZLADDR     ; or its address?
-  jp z,XGOTO
+  jp z,xGoto
   cp BZNUM       ; or one as text?
-  jp nz,RUNSTMT  ; else a statement
-  jp XGOTO
+  jp nz,runStmt  ; else a statement
+  jp xGoto
 
 ; Set up the variable cells, zeroed:
 ; for each name used, four bytes from
-; VARBASE for a number and three from
-; STRBASE for a string. They go over the
-; tokenizer, LOADBASE to LOADEND, when
+; VarBase for a number and three from
+; StrBase for a string. They go over the
+; tokenizer, LoadBase to LoadEnd, when
 ; they fit, or else after the program.
-; VAREND is the image's end, below the
+; Varend is the image's end, below the
 ; stack. Main registers change.
 
-VARINIT:
-  ld a,(NNAMES)  ; the names used
+varInit:
+  ld a,(NNames)  ; the names used
   ld l,a
   ld h,0
   ld d,h
   ld e,l
   add hl,hl      ; three a name
   add hl,de
-  ld (STRLEN),hl
+  ld (StrLen),hl
   add hl,de      ; and four more, for
   add hl,de      ; a number's cell
   add hl,de
   add hl,de
-  ld (VARLEN),hl
+  ld (VarLen),hl
   ld b,h
   ld c,l         ; BC = their bytes
-  ld hl,(PEND)
+  ld hl,(PEnd)
   inc hl         ; past the end word
   inc hl
-  ld (VAREND),hl
+  ld (Varend),hl
 
 ; Over the tokenizer when it is still
 ; free and they fit, else after the
 ; tokens.
 
   push hl
-  ld a,(LDFREE)
+  ld a,(LdFree)
   or a           ; the tokenizer free?
   scf            ; no: after the
-  jr z,VIFIT     ; tokens
-  ld hl,LOADEND
-  ld de,LOADBASE
+  jr z,viFit     ; tokens
+  ld hl,LoadEnd
+  ld de,LoadBase
   or a           ; clear borrow
   sbc hl,de      ; its bytes
   sbc hl,bc      ; room for them?
 
-VIFIT:
+viFit:
   pop hl         ; the tokens' end
-  jr c,VIAFTER   ; no: after them
-  ld hl,LOADBASE
+  jr c,viAfter   ; no: after them
+  ld hl,LoadBase
 
-VIAFTER:
-  ld (VARBASE),hl
-  ld a,(NNAMES)
+viAfter:
+  ld (VarBase),hl
+  ld a,(NNames)
   ld e,a         ; E = their count
   ld d,0         ; DE = the names
   add hl,de      ; four bytes a name
   add hl,de
   add hl,de      ; by the names'
   add hl,de
-  ld (STRBASE),hl
-  ld de,(STRLEN)
+  ld (StrBase),hl
+  ld de,(StrLen)
   add hl,de      ; past the strings'
   ex de,hl       ; DE = their end
-  ld hl,(VARBASE)
-  ld bc,LOADBASE
+  ld hl,(VarBase)
+  ld bc,LoadBase
   or a           ; clear borrow
   sbc hl,bc      ; over the tokenizer?
-  jr z,VIROOM    ; yes: the end kept
-  ld (VAREND),de
+  jr z,viRoom    ; yes: the end kept
+  ld (Varend),de
 
-VIROOM:
-  ld de,(VAREND)
-  ld hl,(VARBASE)
+viRoom:
+  ld de,(Varend)
+  ld hl,(VarBase)
   push hl        ; their start
   ld hl,(6)      ; the ceiling
   ld bc,-768     ; less the stack
   add hl,bc
   or a           ; clear borrow
   sbc hl,de      ; room for them?
-  jp c,OUTMEM
+  jp c,outMem
   pop hl
-  ld bc,(VARLEN)
+  ld bc,(VarLen)
 
-VIZERO:
+viZero:
   ld a,b
   or c           ; all done?
   ret z
   ld (hl),0      ; zero
   inc hl
   dec bc
-  jr VIZERO
+  jr viZero
 
 ; Set the context as a compiled START
 ; does: the ceiling, the strings' top
@@ -741,7 +741,7 @@ VIZERO:
 ; CTAPP, and the string module learns
 ; its roots. Main registers change.
 
-CTXINIT:
+ctxInit:
   ld hl,$1234    ; RND's seed,
   ld (RT_CTX+24),hl
   ld hl,$5A4A    ; 5A4A1234h, as START
@@ -751,10 +751,10 @@ CTXINIT:
   ld de,-768     ; the stack's share
   add hl,de      ; its low end
   ld (RT_CTX+12),hl
-  ld hl,(VAREND)
+  ld hl,(Varend)
   ld (RT_CTX+14),hl
   ld (RT_CTX+10),hl
-  ld hl,VSTK     ; no values
+  ld hl,VStk     ; no values
   ld (RT_CTX+8),hl
 
 ; A compiled program gives the frames
@@ -768,31 +768,31 @@ CTXINIT:
 
   ld hl,(RT_CTX+12)
   push hl        ; the strings' top
-  ld de,(VAREND)
+  ld de,(Varend)
   or a           ; clear borrow
   sbc hl,de      ; the bytes free
-  jr c,CTXBOOT   ; none at all
+  jr c,ctxBoot   ; none at all
   ld bc,512      ; the frames' bytes
   ld a,h         ; free over 256
   cp 32          ; 8 KB or more?
-  jr c,CTXHALF   ; no: 512
+  jr c,ctxHalf   ; no: 512
   ld b,4         ; yes: 1,024
 
-CTXHALF:
+ctxHalf:
   or a           ; clear borrow
   sbc hl,bc      ; room for them?
-  jr c,CTXBOOT   ; else all there is
+  jr c,ctxBoot   ; else all there is
   ex de,hl       ; HL = the cells' end
   add hl,bc      ; where frames end
   ld (RT_CTX+12),hl
 
-CTXBOOT:
+ctxBoot:
   call CT_BOOT   ; frames, and back
   pop hl         ; the top again
   ld (RT_CTX+12),hl
-  ld hl,(STRBASE)
-  ld de,(STRLEN)
-  ld bc,VSTK     ; the slots' base
+  ld hl,(StrBase)
+  ld de,(StrLen)
+  ld bc,VStk     ; the slots' base
   jp ST_INIT     ; the roots
 
 ; FOR: the variable, =, the start, TO,
@@ -804,53 +804,53 @@ CTXBOOT:
 ; body FORPUSH records is the code
 ; written in the nine bytes after FOR:
 ; LD HL with the statement's end, LD DE
-; with this line and JP FORRES, so NEXT
+; with this line and JP forRes, so NEXT
 ; resumes BAZ there.
 
-XFOR:
-  ld (BODYAT),hl
+xFor:
+  ld (BodyAt),hl
   ld de,9
   add hl,de      ; the variable
   ld a,(hl)
   cp BZVAR       ; an f32
-  jr z,XFKIND
+  jr z,xfKind
   cp BZVAR+1     ; or an integer
-  jp nz,SYNERR   ; nothing else
+  jp nz,synErr   ; nothing else
 
-XFKIND:
-  ld (FORKIND),a
+xfKind:
+  ld (ForKind),a
   inc hl
   ld a,(hl)      ; its slot
   inc hl
   push hl
   rst $18        ; HL = its cell
-  ld (FORCELL),hl
+  ld (ForCell),hl
   pop hl
   ld a,(hl)
   cp $B2         ; =
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   rst $08        ; DE = the start
   rst $10        ; an f32
   push hl
-  ld hl,(FORCELL)
+  ld hl,(ForCell)
   ex de,hl       ; DE cell, HL start
-  ld a,(FORKIND)
+  ld a,(ForKind)
   cp BZVAR       ; an f32?
-  jr nz,XFSTI
+  jr nz,xfStI
   ld bc,4
   ldir           ; stored
-  jr XFSTD
+  jr xfStD
 
-XFSTI:
+xfStI:
   call F32I16    ; floored, stored
 
-XFSTD:
+xfStD:
   pop hl
   rst $20
   ld a,(hl)
   cp $A4         ; TO
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   rst $08        ; DE = the limit
   rst $10        ; an f32
@@ -862,7 +862,7 @@ XFSTD:
   ld de,0        ; STEP 1
   ld a,(hl)
   cp $A9         ; STEP?
-  jr nz,XFPUSH
+  jr nz,xfPush
   inc hl
   rst $08        ; DE = the step
   rst $10        ; an f32
@@ -871,27 +871,27 @@ XFSTD:
 ; frame. FORPUSH takes its return as
 ; the body, and runs it.
 
-XFPUSH:
+xfPush:
   push de        ; the step or zero
-  ld de,FORRES
-  call BODYSET   ; the nine bytes
-  ld hl,(FORCELL)
+  ld de,forRes
+  call bodySet   ; the nine bytes
+  ld hl,(ForCell)
   pop de         ; the step
-  ld bc,(BODYAT)
+  ld bc,(BodyAt)
   push bc        ; the body
-  ld a,(FORKIND)
+  ld a,(ForKind)
   cp BZVAR       ; an f32?
   jp z,FORPUSH
   jp FORPUSHI    ; an integer
 
-; Write at BODYAT: LD HL,HL, LD DE with
+; Write at BodyAt: LD HL,HL, LD DE with
 ; this line's header, JP DE. Main
 ; registers change, but HL.
 
-BODYSET:
+bodySet:
   push hl
   push de        ; the target
-  ld de,(BODYAT)
+  ld de,(BodyAt)
   ex de,hl       ; HL at the bytes
   ld (hl),$21    ; LD HL,
   inc hl
@@ -901,7 +901,7 @@ BODYSET:
   inc hl
   ld (hl),$11    ; LD DE,
   inc hl
-  ld de,(CURLINE)
+  ld de,(CurLine)
   ld (hl),e      ; this line
   inc hl
   ld (hl),d
@@ -919,10 +919,10 @@ BODYSET:
 ; token to resume at and DE at its
 ; line's header: no values held.
 
-FORRES:
-  ld (CURLINE),de
+forRes:
+  ld (CurLine),de
   push hl        ; the token
-  ld hl,VSTK
+  ld hl,VStk
   ld (RT_CTX+8),hl
   pop hl
   rst $28        ; and on
@@ -933,18 +933,18 @@ FORRES:
 ; jumps to its body; a finished one
 ; returns here.
 
-XNEXT:
+xNext:
   ld de,0        ; the newest loop
   ld a,(hl)
   cp BZVAR       ; a name?
-  jr z,XNNAME
+  jr z,xnName
   cp BZVAR+1
-  jr z,XNNAME
-  call ATEND     ; or nothing
-  jp nz,SYNERR
-  jr XNCALL
+  jr z,xnName
+  call atEnd     ; or nothing
+  jp nz,synErr
+  jr xnCall
 
-XNNAME:
+xnName:
   inc hl
   ld a,(hl)      ; its slot
   inc hl
@@ -953,16 +953,16 @@ XNNAME:
   ex de,hl       ; DE = it
   pop hl
 
-XNCALL:
-  ld (NXPTR),hl  ; kept over FORNEXT
+xnCall:
+  ld (NxPtr),hl  ; kept over FORNEXT
   ex de,hl       ; HL = cell or zero
   call xnFast    ; done: returns
-  ld hl,(NXPTR)
+  ld hl,(NxPtr)
   ld a,(hl)
   cp ','         ; another name?
-  jp nz,STMTEND
+  jp nz,stmtEnd
   inc hl
-  jr XNEXT
+  jr xNext
 
 ; GOSUB: the nine bytes return to the
 ; token after the line, then the
@@ -970,21 +970,21 @@ XNCALL:
 ; with that return and this line, and
 ; the line runs.
 
-XGOSUB:
-  ld (BODYAT),hl
+xGosub:
+  ld (BodyAt),hl
   ld de,9        ; past them and the
   add hl,de      ; line, to return to
-  call TOKSKIP   ; past the line
-  ld de,FORRES
-  call BODYSET   ; the nine bytes
+  call tokSkip   ; past the line
+  ld de,forRes
+  call bodySet   ; the nine bytes
   ld de,(RT_CTX)
-  ld hl,(BODYAT)
+  ld hl,(BodyAt)
   call CT_PSR    ; the frame
-  ld hl,(BODYAT)
+  ld hl,(BodyAt)
   ld de,9
   add hl,de      ; the line
-  call LINEREF   ; HL = its header
-  jp RUNLINE
+  call lineRef   ; HL = its header
+  jp runLine
 
 ; ON n GOTO or GOSUB a list of lines:
 ; n a checked byte, as BAZA's code has
@@ -992,13 +992,13 @@ XGOSUB:
 ; statement when there is none. GOSUB
 ; returns after the list.
 
-XON:
+xOn:
   ld a,(hl)
   cp $D3         ; ON ERROR
-  jp z,XONERR
+  jp z,xOnErr
   rst $08        ; DE = the selector
-  call NUMWORD   ; a number
-  call CHKBYTE   ; 0 to 255
+  call numWord   ; a number
+  call chkByte   ; 0 to 255
   ld a,(de)      ; its value
   push af
   rst $20
@@ -1007,33 +1007,33 @@ XON:
   ld a,(hl)
   inc hl         ; past the keyword
   cp $89         ; GOTO
-  jr z,ONGOTO
+  jr z,onGoto
   cp $8D         ; GOSUB
-  jp nz,SYNERR
-  ld (BODYAT),hl
+  jp nz,synErr
+  ld (BodyAt),hl
   ld de,9
   add hl,de      ; the list
-  call ONPICK    ; HL line, DE after
+  call onPick    ; HL line, DE after
   ld a,h
   or l           ; none chosen?
-  jr z,ONNONE
+  jr z,onNone
   push hl        ; the line chosen
   ex de,hl       ; return after it
-  ld de,FORRES
-  call BODYSET
+  ld de,forRes
+  call bodySet
   ld de,(RT_CTX)
-  ld hl,(BODYAT)
+  ld hl,(BodyAt)
   call CT_PSR    ; the frame
   pop hl
-  jp XGOTO       ; and the line
+  jp xGoto       ; and the line
 
-ONGOTO:
-  call ONPICK    ; HL line, DE after
+onGoto:
+  call onPick    ; HL line, DE after
   ld a,h
   or l           ; one chosen?
-  jp nz,XGOTO
+  jp nz,xGoto
 
-ONNONE:
+onNone:
   ex de,hl       ; after the list
   rst $28
 
@@ -1043,44 +1043,44 @@ ONNONE:
 ; reference that is not a line is
 ; SYNTAX. AF, C, DE and HL change.
 
-ONPICK:
+onPick:
   ld de,0        ; none chosen
 
-ONPLP:
+onPLp:
   ld a,(hl)
   cp BZINT       ; a line number
-  jr z,ONPREF
+  jr z,onPRef
   cp BZLADDR     ; or its address
-  jr z,ONPREF
+  jr z,onPRef
   cp BZNUM       ; or one as text
-  jp nz,SYNERR
+  jp nz,synErr
 
-ONPREF:
+onPRef:
   dec c          ; this one?
-  jr nz,ONPSKIP
+  jr nz,onPSkip
   ld d,h
   ld e,l         ; chosen
 
-ONPSKIP:
-  call TOKSKIP   ; past it
+onPSkip:
+  call tokSkip   ; past it
   ld a,(hl)
   cp ','         ; another?
-  jr nz,ONPEND
+  jr nz,onPEnd
   inc hl
-  jr ONPLP
+  jr onPLp
 
-ONPEND:
+onPEnd:
   ex de,hl       ; HL chosen, DE after
   ret
 
 ; RETURN: the runtime's RRETURN gives
 ; the newest GOSUB's return in HL.
 
-XRETURN:
-  call ATEND     ; nothing after it
-  jp nz,SYNERR
+xReturn:
+  call atEnd     ; nothing after it
+  jp nz,synErr
   call CT_RET    ; HL = the return
-  jp (hl)        ; FORRES, through it
+  jp (hl)        ; forRes, through it
 
 ; Run-time errors, raised as BAZA's
 ; code raises them: HL the line, DE the
@@ -1088,55 +1088,55 @@ XRETURN:
 ; transfer module's GORAIS, which
 ; prints it, or takes ON ERROR's path.
 
-UNDEFERR:
-  ld de,MSGUNDEF
+unDefErr:
+  ld de,MsgUndef
   ld b,MSGUNDLN
-  jr RTERROR     ; raise it
+  jr rtError     ; raise it
 
-SYNERR:
-  ld de,MSGSYNT
+synErr:
+  ld de,MsgSynt
   ld b,MSGSYNLN
-  jr RTERROR     ; raise it
+  jr rtError     ; raise it
 
-TYPEERR:
-  ld de,MSGTYPE
+typeErr:
+  ld de,MsgType
   ld b,MSGTYPLN
-  jr RTERROR     ; raise it
+  jr rtError     ; raise it
 
-OUTMEM:
-  ld de,MSGOUTM
+outMem:
+  ld de,MsgOutM
   ld b,MSGOUTLN
-  jr RTERROR     ; raise it
+  jr rtError     ; raise it
 
-NOTIMPL:
-  ld de,MSGNOTI
+notImpl:
+  ld de,MsgNotI
   ld b,MSGNOTLN
 
-RTERROR:
+rtError:
   ld hl,(RT_CTX)
   jp GORAIS      ; never returns
 
-MSGUNDEF: DB    "?UNDEF'D STATEMENT"
+MsgUndef: DB    "?UNDEF'D STATEMENT"
           DB    " ERROR IN "
-MSGUNDLN  EQU   $-MSGUNDEF
-MSGSYNT:  DB    "?SYNTAX ERROR IN "
-MSGSYNLN  EQU   $-MSGSYNT
-MSGNOTI:  DB    "?NOT IMPLEMENTED"
+MSGUNDLN  EQU   $-MsgUndef
+MsgSynt:  DB    "?SYNTAX ERROR IN "
+MSGSYNLN  EQU   $-MsgSynt
+MsgNotI:  DB    "?NOT IMPLEMENTED"
           DB    " ERROR IN "
-MSGNOTLN  EQU   $-MSGNOTI
-MSGOUTM:  DB    "?OUT OF MEMORY ERROR"
+MSGNOTLN  EQU   $-MsgNotI
+MsgOutM:  DB    "?OUT OF MEMORY ERROR"
           DB    " IN "
-MSGOUTLN  EQU   $-MSGOUTM
-MSGTYPE:  DB    "?TYPE MISMATCH"
+MSGOUTLN  EQU   $-MsgOutM
+MsgType:  DB    "?TYPE MISMATCH"
           DB    " ERROR IN "
-MSGTYPLN  EQU   $-MSGTYPE
-SPACE:    DB    " "
-VAREND:   DW    0
-LETSRC:   DW    0
-VARLEN:   DW    0
-STRLEN:   DW    0
-CURLINE:  DW    0
-BODYAT:   DW    0
-FORCELL:  DW    0
-NXPTR:    DW    0
-FORKIND:  DB    0
+MSGTYPLN  EQU   $-MsgType
+Space:    DB    " "
+Varend:   DW    0
+LetSrc:   DW    0
+VarLen:   DW    0
+StrLen:   DW    0
+CurLine:  DW    0
+BodyAt:   DW    0
+ForCell:  DW    0
+NxPtr:    DW    0
+ForKind:  DB    0

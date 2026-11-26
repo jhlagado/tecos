@@ -1,1 +1,15 @@
-["src/wordcomp.asm","src/baz/bzint.asm"]
+[
+ "src/wordcomp.asm",
+ "src/baz/bzint.asm",
+ "src/baz/baz.asm",
+ "src/baz/bzcall.asm",
+ "src/baz/bzdata.asm",
+ "src/baz/bzexec.asm",
+ "src/baz/bzexpr.asm",
+ "src/baz/bzfn.asm",
+ "src/baz/bzktab.asm",
+ "src/baz/bzmisc.asm",
+ "src/baz/bzrst.asm",
+ "src/baz/bzted.asm",
+ "src/baz/bztoken.asm"
+]

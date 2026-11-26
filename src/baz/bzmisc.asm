@@ -7,10 +7,10 @@
 
 ; PEEK(a): the byte at address a.
 
-PRPEEK:
-  call FNARG     ; DE = a number
+prpeek:
+  call fnArg     ; DE = a number
   push hl        ; the source
-  call CHKADR    ; HL = the address
+  call chkAdr    ; HL = the address
   ld a,(hl)      ; the byte there
   pop hl
 
@@ -18,63 +18,63 @@ PRPEEK:
 ; slot, as BAZA's code makes it, with
 ; the source kept.
 
-PRBYTE:
+prByte:
   push hl
-  call TOPPAY    ; DE = the slot
+  call topPay    ; DE = the slot
   ex de,hl       ; HL = it
   call ST_BYTE   ; A as f32
   pop hl
-  jp TAGNUM      ; a number now
+  jp tagNum      ; a number now
 
 ; POS(x): PRINT's column. x is not
 ; looked at, of either type.
 
-PRPOS:
-  call ANYARG    ; the bracket's value
+prPos:
+  call anyArg    ; the bracket's value
   ld a,(RT_COL)  ; the column
-  jr PRBYTE
+  jr prByte
 
 ; FRE(x): the free bytes between the
 ; arrays and the strings. x is not
 ; looked at.
 
-PRFRE:
-  call ANYARG    ; the bracket's value
+prFre:
+  call anyArg    ; the bracket's value
   push hl
   ld hl,(RT_CTX+12)
   ld de,(RT_CTX+10)
   or a           ; clear borrow
   sbc hl,de      ; the gap
   push hl
-  call TOPPAY    ; DE = the slot
+  call topPay    ; DE = the slot
   pop hl
   call GOWRDF    ; the word as f32
   pop hl
-  jp TAGNUM      ; a number now
+  jp tagNum      ; a number now
 
 ; INP(p): the byte at port p.
 
-PRINP:
-  call FNARG     ; DE = a number
-  call CHKBYTE   ; 0 to 255
+prInp:
+  call fnArg     ; DE = a number
+  call chkByte   ; 0 to 255
   push hl
   ld a,(de)
   ld c,a         ; the port
   in a,(c)       ; its byte
   pop hl
-  jr PRBYTE
+  jr prByte
 
 ; The bracketed value of any type at
 ; the token at HL, into a new slot.
 ; Return HL after the bracket. Main
 ; registers change.
 
-ANYARG:
+anyArg:
   inc hl         ; past the token
   ld a,(hl)
   cp '('         ; its bracket
-  jp nz,SYNERR
-  jp PRBRACK     ; the value
+  jp nz,synErr
+  jp prbrack     ; the value
 
 ; Make the number in the slot at DE an
 ; address with F32ADR, in place: return
@@ -82,7 +82,7 @@ ANYARG:
 ; registers change, but the source in
 ; HL is lost.
 
-CHKADR:
+chkAdr:
   push de
   ld h,d
   ld l,e         ; in place
@@ -99,15 +99,15 @@ CHKADR:
 ; POKE a,v: the byte v at address a, the
 ; address taken first.
 
-XPOKE:
+xPoke:
   rst $08        ; DE = the address
   rst $10        ; a number
   push hl        ; the source
-  call CHKADR    ; HL = the address
+  call chkAdr    ; HL = the address
   rst $20        ; its slot freed
   ex (sp),hl     ; kept, HL = source
-  call COMMA     ; then the value
-  call BYTEARG   ; A = the value
+  call comma     ; then the value
+  call byteArg   ; A = the value
   pop de         ; the address
   ld (de),a      ; stored
   rst $28
@@ -115,11 +115,11 @@ XPOKE:
 ; OUT p,v: the byte v to port p, which
 ; is on the high address lines too.
 
-XOUT:
-  call BYTEARG   ; A = the port
+xOut:
+  call byteArg   ; A = the port
   push af
-  call COMMA     ; then the value
-  call BYTEARG   ; A = the value
+  call comma     ; then the value
+  call byteArg   ; A = the value
   pop bc         ; B = the port
   ld c,b
   out (c),a      ; written
@@ -130,32 +130,32 @@ XOUT:
 ; or zero, and ANDed with m, is not
 ; zero. Nothing breaks into the wait.
 
-XWAIT:
-  call BYTEARG   ; A = the port
+xWait:
+  call byteArg   ; A = the port
   push af
-  call COMMA     ; then the mask
-  call BYTEARG   ; A = the mask
+  call comma     ; then the mask
+  call byteArg   ; A = the mask
   push af
   xor a          ; no flip
   ld d,a
   ld a,(hl)
   cp ','         ; a flip byte too?
-  jr nz,XWHAVE
+  jr nz,xwHave
   inc hl
-  call BYTEARG   ; A = the flip
+  call byteArg   ; A = the flip
   ld d,a
 
-XWHAVE:
+xwHave:
   pop af
   ld e,a         ; E = the mask
   pop bc         ; B = the port
   ld c,b
 
-XWLOOP:
+xwLoop:
   in a,(c)       ; the port's byte
   xor d          ; flipped
   and e          ; masked
-  jr z,XWLOOP    ; until not zero
+  jr z,xwLoop    ; until not zero
   rst $28
 
 ; A byte argument at HL: an expression,
@@ -163,10 +163,10 @@ XWLOOP:
 ; it and HL after it, with its slot
 ; freed. Main registers change.
 
-BYTEARG:
+byteArg:
   rst $08        ; DE = the value
-  call NUMWORD   ; a number
-  call CHKBYTE   ; 0 to 255
+  call numWord   ; a number
+  call chkByte   ; 0 to 255
   ld a,(de)
   push af
   rst $20        ; freed
@@ -176,10 +176,10 @@ BYTEARG:
 ; Step HL past a comma there, or SYNTAX.
 ; Only AF and HL change.
 
-COMMA:
+comma:
   ld a,(hl)
   cp ','         ; the comma?
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; past it
   ret
 
@@ -188,66 +188,66 @@ COMMA:
 ; transfer module takes is armed, with
 ; the arena's base for it to empty the
 ; slots back to, or disarmed by line 0.
-; The trap is ONESTUB, which runs line
+; The trap is oneStub, which runs line
 ; n. Its frames stay.
 
-XONERR:
+xOnErr:
   inc hl         ; past ERR
   ld a,(hl)
   cp $B0         ; OR
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   ld a,(hl)
   cp $89         ; GOTO
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   ld a,(hl)
   cp BZINT       ; a line number?
-  jr nz,XOELINE
+  jr nz,xoeLine
   inc hl
   ld a,(hl)
   inc hl
   or (hl)        ; line 0?
   dec hl
   dec hl
-  jr nz,XOELINE
+  jr nz,xoeLine
   ld de,0        ; disarmed
   ld (GOTRAP),de
-  jr XOEDONE
+  jr xoeDone
 
-XOELINE:
+xoeLine:
   push hl        ; the reference
-  call LINEREF   ; HL = its header
-  ld (ONERRLN),hl
-  ld hl,ONESTUB  ; the trap
+  call lineRef   ; HL = its header
+  ld (OnErrLn),hl
+  ld hl,oneStub  ; the trap
   ld (GOTRAP),hl
-  ld hl,VSTK     ; the arena's base
+  ld hl,VStk     ; the arena's base
   ld (GOTRAP+2),hl
   pop hl
 
-XOEDONE:
-  call TOKSKIP   ; past the line
+xoeDone:
+  call tokSkip   ; past the line
   rst $28
 
 ; The trap: run the ON ERROR line.
 
-ONESTUB:
-  ld hl,(ONERRLN)
-  jp RUNLINE
+oneStub:
+  ld hl,(OnErrLn)
+  jp runLine
 
 ; RESUME n runs line n, as GOTO n does.
 ; RESUME alone and RESUME NEXT are
 ; SYNTAX, as in BAZA.
 
-XRESUME:
-  jp XGOTO       ; HL at the line
+xResume:
+  jp xGoto       ; HL at the line
 
 ; ERR and ERL: the transfer module's,
 ; each a whole number in a new slot.
 
-PRERR:
+prErr:
   inc hl         ; past ERR
-  call NEWNUM    ; DE = a slot
+  call newNum    ; DE = a slot
   push hl
   call GOERRF    ; ERR
   pop hl
@@ -255,9 +255,9 @@ PRERR:
 
 ; ERL, as ERR.
 
-PRERL:
+preRl:
   inc hl         ; past ERL
-  call NEWNUM    ; DE = a slot
+  call newNum    ; DE = a slot
   push hl
   call GOERLF    ; ERL
   pop hl
@@ -269,26 +269,26 @@ PRERL:
 ; four for an f32, two for an integer
 ; and three for a string's descriptor.
 
-XSWAP:
-  call TARGET    ; the first
-  ld de,(RDADR)
-  ld a,(RDKIND)
+xSwap:
+  call target    ; the first
+  ld de,(Rdadr)
+  ld a,(RdKind)
   push de        ; its address
   push af        ; its kind
-  call COMMA     ; then the second
-  call TARGET
+  call comma     ; then the second
+  call target
   pop af
   ld b,a         ; the first's kind
-  ld a,(RDKIND)
+  ld a,(RdKind)
   cp b           ; the same kind?
-  jp nz,TYPEERR
-  call ELSIZE    ; C = the size
+  jp nz,typeErr
+  call elSize    ; C = the size
   ld b,c
   pop de         ; the first
   push hl        ; the source
-  ld hl,(RDADR)  ; the second
+  ld hl,(Rdadr)  ; the second
 
-XSWLOOP:
+xswLoop:
   ld a,(de)
   ld c,(hl)
   ld (hl),a      ; exchanged
@@ -296,7 +296,7 @@ XSWLOOP:
   ld (de),a
   inc hl
   inc de
-  djnz XSWLOOP   ; each byte
+  djnz xswLoop   ; each byte
   pop hl
   rst $28
 
@@ -304,8 +304,8 @@ XSWLOOP:
 ; address is, its hex digits by the
 ; conversions' F32HEX, made a string.
 
-PRHEX:
-  call FNARG     ; DE = a number
+prHex:
+  call fnArg     ; DE = a number
   push hl
   push de        ; the slot
   ex de,hl
@@ -313,7 +313,7 @@ PRHEX:
   pop de
   call ST_MAKE   ; into the slot
   pop hl
-  jp TAGSTR      ; a string now
+  jp tagStr      ; a string now
 
 ; VARPTR(v): the address of variable v
 ; or of an element, as a number from
@@ -321,19 +321,19 @@ PRHEX:
 ; cell, which a POKE may write as a
 ; compiled program's.
 
-PRVPTR:
+prvPtr:
   inc hl         ; past VARPTR
   ld a,(hl)
   cp '('         ; its bracket
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
-  call TARGET    ; RDADR, the address
-  call CLOSE
-  call NEWNUM    ; DE = a slot
+  call target    ; Rdadr, the address
+  call close
+  call newNum    ; DE = a slot
   push hl
-  ld hl,RDADR    ; the word
+  ld hl,Rdadr    ; the word
   call I16F32    ; as a number
   pop hl
   ret
 
-ONERRLN:  DW    0
+OnErrLn:  DW    0

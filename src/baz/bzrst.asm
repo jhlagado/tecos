@@ -1,21 +1,21 @@
 ; Point RST 1 to 5 at the calls made
 ; most while the program runs, as BAZA
 ; points them at a compiled program's:
-; RST 1 EXPR, RST 2 NUMTOP, RST 3
-; VARCELL, RST 4 DROPSLOT and RST 5 the
-; jump to STMTEND. The runtime gives
+; RST 1 expr, RST 2 numTop, RST 3
+; varCell, RST 4 dropSlot and RST 5 the
+; jump to stmtEnd. The runtime gives
 ; them back at every exit and around
 ; each BDOS call, as for a compiled
 ; program. The tokenizer and TED's file
 ; work use none of them. Main registers
 ; change.
 
-RSTSET:
-  ld hl,RSTTAB   ; the routines
+rstSet:
+  ld hl,RstTab   ; the routines
   ld de,8        ; RST 1
   ld b,5         ; five of them
 
-RSLOOP:
+rsLoop:
   ld a,$C3       ; JP
   ld (de),a      ; then its address
   inc de
@@ -29,42 +29,42 @@ RSLOOP:
   ld a,e
   add a,6        ; the next vector
   ld e,a
-  djnz RSLOOP
+  djnz rsLoop
   ret
 
-; RST 5's routine: the jump to STMTEND,
+; RST 5's routine: the jump to stmtEnd,
 ; the return the RST pushed dropped.
 
-RSTEND:
+rstEnd:
   pop af         ; not returned to
-  jp STMTEND
+  jp stmtEnd
 
-RSTTAB:   DW    EXPR,NUMTOP,VARCELL
-          DW    DROPSLOT,RSTEND
+RstTab:   DW    expr,numTop,varCell
+          DW    dropSlot,rstEnd
 
 ; Each statement's routine, for tokens
-; 80h to A3h, NOTIMPL for those BAZ
+; 80h to A3h, notImpl for those BAZ
 ; does not run.
 
-STMTTAB:  DW    XEND,XFOR,XNEXT,XDATA
-          DW    NOTIMPL,XINPUT,XDIM
-          DW    XREAD,XLETV,XGOTO
-          DW    NOTIMPL,xIfInt,XREST
-          DW    XGOSUB,XRETURN,NOTIMPL
-          DW    XEND,XON,XWAIT,NOTIMPL
-          DW    NOTIMPL,NOTIMPL,XDEF
-          DW    XPOKE,NOTIMPL,XPRINT
-          DW    NOTIMPL,NOTIMPL,NOTIMPL
-          DW    NOTIMPL,NOTIMPL,NOTIMPL
-          DW    NOTIMPL,XGET,NOTIMPL
-          DW    NOTIMPL
+StmtTab:  DW    xEnd,xFor,xNext,xData
+          DW    notImpl,xInput,xDim
+          DW    xRead,xLetV,xGoto
+          DW    notImpl,xIfInt,xRest
+          DW    xGosub,xReturn,notImpl
+          DW    xEnd,xOn,xWait,notImpl
+          DW    notImpl,notImpl,xDef
+          DW    xPoke,notImpl,xPrint
+          DW    notImpl,notImpl,notImpl
+          DW    notImpl,notImpl,notImpl
+          DW    notImpl,xGet,notImpl
+          DW    notImpl
 
 ; CLS: ESC [2J ESC [H, as BAZA's code
 ; prints, then column 0.
 
-XCLS:
+xcls:
   push hl
-  ld hl,CLSSEQ   ; the sequence
+  ld hl,Clsseq   ; the sequence
   ld b,CLSLEN
   call RT_PRINT
   xor a          ; column 0
@@ -76,14 +76,14 @@ XCLS:
 ; negative, as BAZA's code does it, and
 ; RANDOMIZE alone is RANDOM.
 
-XRANDZ:
+xRandZ:
   ld a,(hl)
   or a           ; the line's end?
-  jr z,XRAND
+  jr z,xrAnd
   cp ':'         ; the statement's?
-  jr z,XRAND
+  jr z,xrAnd
   cp $CC         ; ELSE?
-  jr z,XRAND
+  jr z,xrAnd
   rst $08        ; DE = the seed
   rst $10        ; a number
   push hl
@@ -103,7 +103,7 @@ XRANDZ:
 ; RANDOM: the R register mixed into the
 ; top byte of RND's state.
 
-XRAND:
+xrAnd:
   ld a,r         ; a varying byte
   push hl
   ld hl,RT_CTX+27
@@ -112,22 +112,22 @@ XRAND:
   pop hl
   rst $28
 
-CLSSEQ:   DB    27,"[2J",27,"[H"
-CLSLEN    EQU   $-CLSSEQ
+Clsseq:   DB    27,"[2J",27,"[H"
+CLSLEN    EQU   $-Clsseq
 
 ; END and STOP, with nothing after them,
 ; else SYNTAX, as BAZA has it.
 
-XEND:
-  call ATEND     ; the statement's end?
-  jp nz,SYNERR
+xEnd:
+  call atEnd     ; the statement's end?
+  jp nz,synErr
   jp RT_EXIT     ; status 0
 
 ; Z when HL is at the statement's end:
 ; the line's, a colon or ELSE. Only AF
 ; changes.
 
-ATEND:
+atEnd:
   ld a,(hl)
   or a           ; the line's end?
   ret z
@@ -139,24 +139,24 @@ ATEND:
 ; Step HL past the token there, with its
 ; operands. Only AF and HL change.
 
-TOKSKIP:
+tokSkip:
   ld a,(hl)
   inc hl         ; past the token
   cp $81         ; FOR and GOSUB keep
-  jr z,TSBODY    ; nine bytes after
+  jr z,tsBody    ; nine bytes after
   cp $8D
-  jr z,TSBODY
+  jr z,tsBody
   cp $96         ; DEF keeps 18
-  jr z,TSDEF
+  jr z,tsDef
   cp 9           ; a register, one
-  jr z,TSONE     ; byte after it
+  jr z,tsOne     ; byte after it
   cp BZVAR       ; a name: its slot
   ret c
   cp BZINT       ; 01h to 07h
-  jr c,TSONE
-  jr z,TSTWO     ; a whole number
+  jr c,tsOne
+  jr z,tsTwo     ; a whole number
   cp BZLADDR     ; a line's address
-  jr z,TSTWO
+  jr z,tsTwo
   cp BZSTR       ; 0Ah to 0Ch: a
   ret c          ; length and bytes
   cp BZNUM+1
@@ -169,24 +169,24 @@ TOKSKIP:
   pop de
   ret
 
-TSBODY:
+tsBody:
   push de
   ld de,9        ; past the nine
   add hl,de
   pop de
   ret
 
-TSDEF:
+tsDef:
   push de
   ld de,18       ; past the eighteen
   add hl,de
   pop de
   ret
 
-TSTWO:
+tsTwo:
   inc hl         ; two bytes
 
-TSONE:
+tsOne:
   inc hl         ; one byte
   ret
 
@@ -198,17 +198,17 @@ TSONE:
 ; digits, is UNDEF'D STATEMENT. AF, BC
 ; and DE change.
 
-LRTEXT:
+lrText:
   inc hl
   ld b,(hl)      ; its length
   ld de,0        ; the number
 
-LRTLOOP:
+lrtLoop:
   inc hl
   ld a,(hl)
   sub '0'        ; a digit?
   cp 10
-  jp nc,UNDEFERR
+  jp nc,unDefErr
   push hl
   ld h,d
   ld l,e         ; HL = the number
@@ -221,7 +221,7 @@ LRTLOOP:
   add hl,de      ; plus the digit
   ex de,hl       ; DE = the number
   pop hl
-  djnz LRTLOOP
-  call FINDLINE  ; HL = its header
-  jp c,UNDEFERR
+  djnz lrtLoop
+  call findLine  ; HL = its header
+  jp c,unDefErr
   ret

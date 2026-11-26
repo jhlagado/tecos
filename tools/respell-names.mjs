@@ -1,5 +1,11 @@
 // Respell names in the assembly sources, case only, for Origo MD-16's
-// Names: node tools/respell-names.mjs MAP.json
+// Names: node tools/respell-names.mjs MAP.json PATH...
+//
+// The PATHs, files or directories, are the sources of one program,
+// which share its names: src/baz for BAZ, the files directly in src for
+// the compiler, a runtime module's own files. Programs assembled apart
+// may use the same name for different things, so a map applies only to
+// the program that defines its names.
 //
 // MAP holds each name as the sources spell it now and its new spelling,
 // which must differ in case alone. TAS takes names in any case, so the
@@ -10,8 +16,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 
-const [mapPath]=process.argv.slice(2);
-assert.ok(mapPath,'usage: respell-names.mjs MAP.json');
+const [mapPath,...paths]=process.argv.slice(2);
+assert.ok(mapPath&&paths.length,'usage: respell-names.mjs MAP.json PATH...');
 const map=JSON.parse(readFileSync(mapPath,'utf8'));
 for(const [from,to] of Object.entries(map))assert.equal(from.toUpperCase(),to.toUpperCase(),'case only: '+from+' to '+to);
 const byUpper=new Map(Object.entries(map).map(([f,t])=>[f.toUpperCase(),t]));
@@ -48,14 +54,16 @@ function line(text){
   return code(text);
 }
 
-function sources(dir){return readdirSync(new URL('../'+dir,import.meta.url),{withFileTypes:true}).flatMap(e=>e.isDirectory()?sources(dir+'/'+e.name):e.name.endsWith('.asm')?[dir+'/'+e.name]:[]);}
+// A directory gives the sources directly in it, not those below.
+const sources=p=>p.endsWith('.asm')?[p]:readdirSync(new URL('../'+p,import.meta.url),{withFileTypes:true}).filter(e=>e.isFile()&&e.name.endsWith('.asm')).map(e=>p+'/'+e.name);
+const files=paths.flatMap(sources);
 let changed=0;
-for(const p of sources('src')){
+for(const p of files){
   const url=new URL('../'+p,import.meta.url),before=readFileSync(url,'latin1');
   const after=before.split('\n').map(line).join('\n');
   if(after!==before){writeFileSync(url,after,'latin1');changed++;}
 }
 const reg=new URL('./assembly-routines.json',import.meta.url),routines=JSON.parse(readFileSync(reg,'utf8'));
-for(const k of Object.keys(routines))routines[k]=routines[k].map(n=>byUpper.get(n.toUpperCase())??n);
+for(const k of Object.keys(routines))if(files.includes(k))routines[k]=routines[k].map(n=>byUpper.get(n.toUpperCase())??n);
 writeFileSync(reg,JSON.stringify(routines,null,2)+'\n');
 console.log(JSON.stringify({names:Object.keys(map).length,filesChanged:changed}));

@@ -54,29 +54,29 @@ BZNUM     EQU   $0C
 ; 768 bytes of stack, over tables it no
 ; longer needs. Main registers change.
 
-BZTINIT:
+bzTInit:
   ld hl,DWORK    ; the hash table
   ld b,0         ; 256 entries
   xor a
 
-BZTCLR:
+bzTclr:
   ld (hl),a      ; all zero
   inc hl
-  djnz BZTCLR
+  djnz bzTclr
   ld hl,(6)      ; the ceiling
   dec h          ; the load's stack
   ld l,0         ; down to a page
   ld de,769      ; the window and end
   or a           ; clear borrow
   sbc hl,de
-  ld (WIN),hl
-  ld (NAMEBASE),hl
-  ld (MEMTOP),hl
+  ld (Win),hl
+  ld (NameBase),hl
+  ld (MemTop),hl
   ld de,768      ; the window's size
   add hl,de
-  ld (WLIM),hl   ; its end
+  ld (Wlim),hl   ; its end
   xor a          ; no names yet
-  ld (NSLOTS),a
+  ld (NSlots),a
   ret
 
 ; Fill KTAB from the keyword lists. For
@@ -86,18 +86,18 @@ BZTCLR:
 ; which then always allows a try. Main
 ; registers change.
 
-BZKINIT:
+bzKInit:
   ld hl,KTAB
   ld b,104       ; its bytes
   xor a
 
-BKZERO:
+bkZero:
   ld (hl),a      ; all clear
   inc hl
-  djnz BKZERO
+  djnz bkZero
   ld c,0         ; the first letter
 
-BKLETTER:
+bkLetter:
   ld a,c
   add a,a        ; two bytes a list
   ld e,a
@@ -108,38 +108,38 @@ BKLETTER:
   inc hl
   ld d,(hl)      ; DE = its list
 
-BKENTRY:
+bkEntry:
   ld a,(de)      ; a token
   or a           ; the list's end?
-  jr z,BKNEXT
+  jr z,bkNext
   inc de         ; its spelling
   ld a,(de)
   and $7F        ; its second byte
   sub 'A'
   cp 26          ; a letter?
-  jr c,BKSET
+  jr c,bkSet
   ld a,26        ; any second byte
 
-BKSET:
+bkSet:
   ld b,a         ; the second's place
   push de
-  call KTBIT     ; HL = its byte
+  call ktBit     ; HL = its byte
   or (hl)        ; its bit set
   ld (hl),a
   pop de
 
-BKSKIP:
+bkSkip:
   ld a,(de)      ; past the spelling
   inc de
   rla            ; its last byte?
-  jr nc,BKSKIP
-  jr BKENTRY
+  jr nc,bkSkip
+  jr bkEntry
 
-BKNEXT:
+bkNext:
   inc c          ; the next letter
   ld a,c
   cp 26          ; all done?
-  jr nz,BKLETTER
+  jr nz,bkLetter
   ret
 
 ; Return NZ when a keyword may begin at
@@ -147,28 +147,28 @@ BKNEXT:
 ; from KTAB; else Z. HL and DE survive.
 ; BC changes.
 
-KWMAY:
+kwMay:
   sub 'A'
   ld c,a         ; the first letter
   push hl
   inc hl
   ld a,(hl)      ; the second byte
   cp 'a'
-  jr c,KMUP
+  jr c,kmUp
   cp 'z'+1
-  jr nc,KMUP
+  jr nc,kmUp
   sub 32         ; folded
 
-KMUP:
+kmUp:
   sub 'A'
   cp 26          ; a letter?
-  jr c,KMLET
+  jr c,kmLet
   ld a,26        ; any other
 
-KMLET:
+kmLet:
   ld b,a         ; the second's place
   push de
-  call KTBIT     ; HL = its byte
+  call ktBit     ; HL = its byte
   pop de
   and (hl)       ; its bit
   pop hl
@@ -180,54 +180,54 @@ KMLET:
 ; above the last one's. Main registers
 ; change.
 
-BZLINE:
-  ld (LSTART),hl
+bzLine:
+  ld (LStart),hl
   xor a          ; no CALL yet
-  ld (CALLMD),a
+  ld (CallMd),a
 
-BLSPACE:
+blSpace:
   ld a,(hl)
   cp 32          ; leading spaces
-  jr z,BLSKIP
+  jr z,blSkip
   cp 9           ; and tabs
-  jr nz,BLNUMBER
+  jr nz,blNumber
 
-BLSKIP:
+blSkip:
   inc hl
-  jr BLSPACE
+  jr blSpace
 
 ; The line's number: digits, with
 ; spaces and tabs among them skipped,
 ; up to 63999. A blank line has none.
 
-BLNUMBER:
+blNumber:
   cp 32          ; a control byte?
-  jr nc,BLHASNUM
+  jr nc,blHasNum
   cp 13          ; CR, LF or ^Z: a
-  jp z,TKBLANK   ; blank line
+  jp z,tkBlank   ; blank line
   cp 10
-  jp z,TKBLANK
+  jp z,tkBlank
   cp 26
-  jp z,TKBLANK
-  jp BADCTRL     ; any other
+  jp z,tkBlank
+  jp badCtrl     ; any other
 
-BLHASNUM:
+blHasNum:
   ld de,0        ; the number so far
   ld c,0         ; no digit yet
 
-BLDIGIT:
+blDigit:
   ld a,(hl)
   cp 32          ; a space among them
-  jr z,BLDSKIP
+  jr z,blDSkip
   cp 9           ; or a tab
-  jr z,BLDSKIP
+  jr z,blDSkip
   sub '0'
   cp 10          ; a digit?
-  jr nc,BLNEND
+  jr nc,blnEnd
   ld c,a         ; the digit
   ld a,d
   cp $19         ; 6400 or more?
-  jp nc,NONUMBER
+  jp nc,noNumber
   ld a,c
   ld c,1         ; a digit seen
   push hl
@@ -243,39 +243,39 @@ BLDIGIT:
   ex de,hl       ; DE = the number
   pop hl
 
-BLDSKIP:
+blDSkip:
   inc hl
-  jr BLDIGIT
+  jr blDigit
 
-BLNEND:
+blnEnd:
   ld a,c
   or a           ; no digit?
-  jp z,NONUMBER
+  jp z,noNumber
   push hl        ; the body
 
 ; Above the last number, unless first.
 
-  ld hl,(NLINES)
+  ld hl,(NLines)
   ld a,h
   or l           ; a line before?
-  jr z,BLFIRST
-  ld hl,(LASTNO)
+  jr z,blFirst
+  ld hl,(LastNo)
   or a           ; clear borrow
   sbc hl,de      ; last minus this
-  jp nc,ORDER    ; not above it
+  jp nc,order    ; not above it
 
-BLFIRST:
+blFirst:
   pop hl         ; the body
   push hl
-  ld (LASTNO),de
-  call BLBODY    ; any text after?
-  jp z,CVBAD     ; none: SYNTAX
-  call LRESERVE  ; HL = the line's end
-  ld bc,(MEMTOP)
+  ld (LastNo),de
+  call blBody    ; any text after?
+  jp z,cvBad     ; none: SYNTAX
+  call lReserve  ; HL = the line's end
+  ld bc,(MemTop)
   or a           ; clear borrow
   sbc hl,bc      ; still below?
-  jp nc,NOMEM
-  ld hl,(PEND)
+  jp nc,noMem
+  ld hl,(PEnd)
   inc hl         ; past the length
   inc hl
   ld (hl),e      ; the line number
@@ -288,135 +288,135 @@ BLFIRST:
 ; Walk the body, writing each token at
 ; DE, to the line's end.
 
-TKLOOP:
+tkLoop:
   ld a,(hl)
   cp 'A'         ; a letter or above
-  jp nc,TKHIGH
+  jp nc,tkHigh
   cp '0'         ; digits to @
-  jr nc,TKMID
+  jr nc,tkMid
   cp 32          ; a space
-  jr z,TKSKIP
-  jp c,TKCTRL    ; a control byte
+  jr z,tkSkip
+  jp c,tkCtrl    ; a control byte
   cp 34          ; a string
-  jp z,TKSTR
+  jp z,tkStr
   cp '.'         ; a number from its
-  jp z,TKNUM     ; point
+  jp z,tkNum     ; point
   cp '&'         ; &H
-  jp z,TKHEX
+  jp z,tkHex
   cp '*'         ; below the operators
-  jr c,TKCOPY
+  jr c,tkCopy
   cp ','         ; a comma
-  jr z,TKCOPY
+  jr z,tkCopy
   ld c,$AC       ; the * token
   cp '*'
-  jr z,TKOP
+  jr z,tkOp
   ld c,$AA       ; the + token
   cp '+'
-  jr z,TKOP
+  jr z,tkOp
   ld c,$AB       ; the - token
   cp '-'
-  jr z,TKOP
+  jr z,tkOp
   ld c,$AD       ; the / token
-  jr TKOP
+  jr tkOp
 
 ; Digits to @: a number, ? for PRINT,
 ; < = and > as tokens, and the rest
 ; copied.
 
-TKMID:
+tkMid:
   cp '9'+1       ; a digit
-  jp c,TKNUM
+  jp c,tkNum
   cp ':'         ; a statement ends
-  jp z,TKCOLON
+  jp z,tkColon
   cp '<'         ; : and ;
-  jr c,TKCOPY
+  jr c,tkCopy
   ld c,$99       ; PRINT
   cp '?'
-  jr z,TKOP
+  jr z,tkOp
   ld c,$B3       ; <
   cp '<'
-  jr z,TKOP
+  jr z,tkOp
   ld c,$B2       ; =
   cp '='
-  jr z,TKOP
+  jr z,tkOp
   ld c,$B1       ; >
   cp '>'
-  jr nz,TKCOPY   ; @
+  jr nz,tkCopy   ; @
 
 ; Write the token in C.
 
-TKOP:
+tkOp:
   ld a,c         ; the token
 
 ; Write the byte in A as it is.
 
-TKCOPY:
+tkCopy:
   ld (de),a
   inc de         ; written
 
-TKSKIP:
+tkSkip:
   inc hl         ; the next byte
-  jr TKLOOP
+  jr tkLoop
 
 ; A letter and above: letters fold to
 ; upper case, ^ is its token, the rest
 ; are copied, and a byte from 80h is
 ; refused.
 
-TKHIGH:
+tkHigh:
   cp 'Z'+1       ; upper case
-  jr c,TKALPHA
+  jr c,tkAlpha
   cp 'a'         ; [ to `
-  jr c,TKPUNCT
+  jr c,tkPunCt
   cp 'z'+1       ; lower case
-  jr nc,TKTOP
+  jr nc,tkTop
   sub 32         ; folded
-  jr TKALPHA
+  jr tkAlpha
 
-TKPUNCT:
+tkPunCt:
   cp '^'
-  jr nz,TKCOPY   ; [ \ ] _ `
+  jr nz,tkCopy   ; [ \ ] _ `
   ld a,1         ; ^ needs the maths
-  ld (TAILUSED),a
+  ld (TailUsed),a
   ld c,$AE       ; the ^ token
-  jr TKOP
+  jr tkOp
 
-TKTOP:
+tkTop:
   or a           ; from 80h?
-  jp m,BADBYTE
-  jr TKCOPY      ; { | } ~ and DEL
+  jp m,badByte
+  jr tkCopy      ; { | } ~ and DEL
 
 ; A letter, upper case in A: a keyword,
 ; if one begins here, or a name.
 
-TKALPHA:
+tkAlpha:
   push af        ; the letter
-  call KWMAY     ; can one begin?
-  jr z,TKNAMEA
+  call kwMay     ; can one begin?
+  jr z,tkNameA
   push de        ; KWORD uses DE
   call KWORD     ; A = its token
   pop de
-  jr c,TKNAMEA   ; none does
+  jr c,tkNameA   ; none does
   pop bc         ; drop the letter
   cp $83         ; DATA
-  jp z,TKDATA
+  jp z,tkData
   cp $8F         ; REM
-  jp z,TKREM
+  jp z,tkRem
   cp $A5         ; FN
-  jp z,TKFN
+  jp z,tkFn
   cp $96         ; DEF: DEFINT and
-  call z,TKDEFTY
-  jp z,TKLOOP
-  call TKMATH    ; the maths needed?
+  call z,tkDefTy
+  jp z,tkLoop
+  call tkMath    ; the maths needed?
   ld (de),a      ; the keyword
   inc de
   cp $81         ; FOR
-  jr z,TKBODY
+  jr z,tkBody
   ld b,18        ; DEF's body
   cp $96         ; DEF
-  jr z,TKBODYB
+  jr z,tkBodyB
   cp $8D         ; GOSUB
-  jp nz,TKLOOP
+  jp nz,tkLoop
 
 ; FOR and GOSUB keep nine bytes after
 ; their token, where the executor
@@ -424,91 +424,91 @@ TKALPHA:
 ; to: LD HL, LD DE and a JP. DEF keeps
 ; eighteen, for a function's body.
 
-TKBODY:
+tkBody:
   ld b,9         ; the bytes
 
-TKBODYB:
+tkBodyB:
   xor a
 
-TKBZERO:
+tkBZero:
   ld (de),a      ; zero until used
   inc de
-  djnz TKBZERO
-  jp TKLOOP
+  djnz tkBZero
+  jp tkLoop
 
-TKNAMEA:
+tkNameA:
   pop af         ; the letter
   ld c,0         ; a plain name
-  jp TKNAME
+  jp tkName
 
 ; A control byte ends the line: CR, LF
 ; or ^Z. A tab is a space. A zero is the
 ; window's end: the line ran past 255
 ; bytes. Any other is refused.
 
-TKCTRL:
+tkCtrl:
   cp 9           ; a tab
-  jr z,TKSKIP
+  jr z,tkSkip
   cp 13          ; CR
-  jr z,TKEOL
+  jr z,tkEol
   cp 10          ; LF
-  jr z,TKEOL
+  jr z,tkEol
   cp 26          ; ^Z
-  jr z,TKEOL
+  jr z,tkEol
 
 ; A zero at the window's end means the
 ; line ran past 255 bytes; elsewhere it,
 ; like other controls, is refused.
 
-BADCTRL:
+badCtrl:
   or a           ; a zero?
-  jp nz,BADBYTE
+  jp nz,badByte
   push hl
-  ld bc,(WEND)
+  ld bc,(WEnd)
   or a           ; clear borrow
   sbc hl,bc      ; at the window's end?
   pop hl
-  jp z,LONGLINE
-  jp BADBYTE
+  jp z,longLine
+  jp badByte
 
 ; The line's end, A its byte: check its
 ; length, finish its header, and step
 ; past CR, LF or CR LF. A ^Z stays, to
 ; end the text.
 
-TKEOL:
+tkEol:
   xor a
   ld (de),a      ; the line's end
   inc de
   ld a,(hl)      ; its end byte again
   push hl        ; the end byte
   push af
-  ld bc,(LSTART)
+  ld bc,(LStart)
   or a           ; clear borrow
   sbc hl,bc      ; the line's length
   ld a,h
   or a           ; past 255?
-  jp nz,LONGLINE
-  ld hl,(PEND)
+  jp nz,longLine
+  ld hl,(PEnd)
   ex de,hl       ; HL = tokens' end
   push hl
   or a           ; clear borrow
   sbc hl,de      ; the line's size
-  ex de,hl       ; DE = it, HL = PEND
+  ex de,hl       ; DE = it, HL = PEnd
   ld (hl),e
   inc hl
   ld (hl),d      ; in the header
   pop hl
-  ld (PEND),hl   ; the next line's
-  ld hl,(NLINES)
+  ld (PEnd),hl   ; the next line's
+  ld hl,(NLines)
   inc hl         ; one more line
-  ld (NLINES),hl
+  ld (NLines),hl
   pop af
   pop hl         ; the end byte
 
 ; Step past the line's end, A its byte.
 
-TKBLANK:
+tkBlank:
   cp 26          ; ^Z stays
   ret z
   inc hl         ; past CR or LF
@@ -524,7 +524,7 @@ TKBLANK:
 ; bytes, without the quotes. One left
 ; open ends at the line's end.
 
-TKSTR:
+tkStr:
   inc hl         ; past the quote
   ld a,BZSTR
   ld (de),a      ; the marker
@@ -533,48 +533,48 @@ TKSTR:
   inc de
   ld c,0         ; the length so far
 
-TKSLOOP:
+tkSLoop:
   ld a,(hl)
   cp 34          ; the closing quote
-  jr z,TKSCLOSE
+  jr z,tkSClose
   cp 32          ; a control byte
-  jr c,TKSEND    ; ends it
+  jr c,tkSend    ; ends it
   or a           ; from 80h?
-  jp m,BADBYTE
+  jp m,badByte
   ld (de),a      ; a string byte
   inc de
   inc hl
   inc c          ; one more
-  jr TKSLOOP
+  jr tkSLoop
 
-TKSCLOSE:
+tkSClose:
   inc hl         ; past the quote
 
-TKSEND:
+tkSend:
   ex (sp),hl     ; HL = the place
   ld (hl),c      ; the length
   pop hl         ; the source
-  jp TKLOOP
+  jp tkLoop
 
 ; REM: the rest of the line goes, but
 ; its bytes must still be ASCII.
 
-TKREM:
+tkRem:
   ld a,(hl)
   cp 32          ; a control byte:
-  jp c,TKCTRL    ; the line's end
+  jp c,tkCtrl    ; the line's end
   or a           ; from 80h?
-  jp m,BADBYTE
+  jp m,badByte
   inc hl         ; dropped
-  jr TKREM
+  jr tkRem
 
 ; DATA: its token, then 0Bh, a length
 ; and its items as written, up to a
 ; colon outside quotes or the line's
 ; end. READ takes the items apart.
 
-TKDATA:
-  call TKDFIRST  ; the first DATA?
+tkData:
+  call tkDFirst  ; the first DATA?
   ld (de),a      ; the DATA token
   inc de
   ld a,BZDATA
@@ -584,66 +584,66 @@ TKDATA:
   inc de
   ld bc,0        ; C length, B quotes
 
-TKDLOOP:
+tkDLoop:
   ld a,(hl)
   cp 32          ; a control byte
-  jr c,TKDEND    ; ends it
+  jr c,tkDEnd    ; ends it
   or a           ; from 80h?
-  jp m,BADBYTE
+  jp m,badByte
   cp 34          ; a quote flips
-  jr nz,TKDCOLON
+  jr nz,tkDColon
   inc b          ; quoting
-  jr TKDKEEP
+  jr tkDKeep
 
-TKDCOLON:
+tkDColon:
   cp ':'         ; a colon outside
-  jr nz,TKDKEEP  ; quotes ends DATA
+  jr nz,tkDKeep  ; quotes ends DATA
   bit 0,b
-  jr z,TKDEND
+  jr z,tkDEnd
 
-TKDKEEP:
+tkDKeep:
   ld (de),a      ; an item byte
   inc de
   inc hl
   inc c          ; one more
-  jr TKDLOOP
+  jr tkDLoop
 
-TKDEND:
+tkDEnd:
   ex (sp),hl     ; HL = the place
   ld (hl),c      ; the length
   pop hl         ; the source
-  jp TKLOOP
+  jp tkLoop
 
 ; FN, then its name as kind 6.
 
-TKFN:
-  call TKMATH    ; FN needs the tail
+tkFn:
+  call tkMath    ; FN needs the tail
   ld (de),a      ; the FN token
   inc de
 
-TKFNSP:
+tkFnSp:
   ld a,(hl)
   cp 32          ; spaces before it
-  jr z,TKFNSKIP
+  jr z,tkFnSkip
   cp 9           ; or tabs
-  jr nz,TKFNAME
+  jr nz,tkFName
 
-TKFNSKIP:
+tkFnSkip:
   inc hl
-  jr TKFNSP
+  jr tkFnSp
 
-TKFNAME:
+tkFName:
   cp 'a'         ; fold lower case
-  jr c,TKFNUP
+  jr c,tkFnUp
   cp 'z'+1
-  jr nc,TKFNUP
+  jr nc,tkFnUp
   sub 32
 
-TKFNUP:
+tkFnUp:
   cp 'A'         ; a letter?
-  jp c,CVBAD
+  jp c,cvBad
   cp 'Z'+1
-  jp nc,CVBAD
+  jp nc,cvBad
   ld c,6         ; a function
 
 ; A name, its first letter in A, upper
@@ -653,133 +653,133 @@ TKFNUP:
 ; keyword, as CRUNCH and NAMEKEY have
 ; it. Then $ or %, and ( for an array.
 
-TKNAME:
-  ld (CVOUT),de  ; the writer
+tkName:
+  ld (CvOut),de  ; the writer
   ld e,a         ; the first
   ld d,0         ; no second yet
-  call TKCNAME   ; 7 for CALL's
-  ld (FKIND),a   ; 6 for FN
+  call tkCName   ; 7 for CALL's
+  ld (FKind),a   ; 6 for FN
   inc hl
 
-TKNLOOP:
+tkNLoop:
   ld a,(hl)
   cp 32          ; spaces in it go
-  jr z,TKNSKIP
+  jr z,tkNSkip
   cp 9
-  jr z,TKNSKIP
+  jr z,tkNSkip
   cp '0'         ; below the digits
-  jr c,TKNEND
+  jr c,tkNEnd
   cp '9'+1       ; a digit
-  jr c,TKNCHAR
+  jr c,tkNChar
   cp 'a'         ; fold lower case
-  jr c,TKNUP
+  jr c,tkNUp
   cp 'z'+1
-  jr nc,TKNEND
+  jr nc,tkNEnd
   sub 32
 
-TKNUP:
+tkNUp:
   cp 'A'         ; a letter?
-  jr c,TKNEND
+  jr c,tkNEnd
   cp 'Z'+1
-  jr nc,TKNEND
+  jr nc,tkNEnd
   push de        ; the key
   push af
   push hl        ; KWORD moves it
-  call KWMAY     ; a keyword here?
-  jr z,TKNOKW
+  call kwMay     ; a keyword here?
+  jr z,tkNoKw
   call KWORD     ; one begins?
-  jr c,TKNOKW
+  jr c,tkNoKw
   pop hl         ; at the keyword
   pop af
   pop de         ; the key
-  jr TKNEND      ; the name ends
+  jr tkNEnd      ; the name ends
 
-TKNOKW:
+tkNoKw:
   pop hl         ; the letter's place
   pop af         ; the letter
   pop de         ; the key
 
-TKNCHAR:
+tkNChar:
   inc d
   dec d          ; a second yet?
-  jr nz,TKNSKIP
+  jr nz,tkNSkip
   ld d,a         ; the second
 
-TKNSKIP:
+tkNSkip:
   inc hl         ; the next byte
-  jr TKNLOOP
+  jr tkNLoop
 
 ; Its suffix and kind, then the slot.
 
-TKNEND:
-  ld a,(FKIND)
+tkNEnd:
+  ld a,(FKind)
   or a           ; FN's name?
-  jr nz,TKNSLOT
+  jr nz,tkNSlot
   ld a,(hl)
   ld c,2         ; a string
   cp '$'
-  jr z,TKNSUF
+  jr z,tkNsuf
   dec c          ; an integer
   cp '%'
-  jr z,TKNSUF
+  jr z,tkNsuf
   push hl        ; the default kind
   ld a,e
   sub 'A'
   ld l,a         ; its letter
   ld h,0
-  ld bc,DEFTAB
+  ld bc,DefTab
   add hl,bc      ; its letter's entry
   ld c,(hl)
   pop hl
   dec hl         ; no suffix to pass
 
-TKNSUF:
+tkNsuf:
   inc hl         ; past the suffix
 
-TKNSP:
+tkNsp:
   ld a,(hl)
   cp 32          ; spaces after it
-  jr z,TKNSPI
+  jr z,tkNSpI
   cp 9           ; or tabs
-  jr nz,TKNARR
+  jr nz,tkNArr
 
-TKNSPI:
+tkNSpI:
   inc hl
-  jr TKNSP
+  jr tkNsp
 
-TKNARR:
+tkNArr:
   cp '('         ; an array?
   ld a,c         ; the kind
-  jr nz,TKNKIND
+  jr nz,tkNKind
   add a,3        ; kinds 3 to 5
 
-TKNKIND:
-  ld (FKIND),a
+tkNKind:
+  ld (FKind),a
 
 ; Write the marker for the kind and the
 ; name's slot.
 
-TKNSLOT:
-  call TKREG     ; a CALL register?
-  jp z,TKLOOP
+tkNSlot:
+  call tkReg     ; a CALL register?
+  jp z,tkLoop
   push hl        ; the source
-  call BZTFIND   ; A = its slot
+  call bzTFind   ; A = its slot
   ld b,a
-  ld a,(FKIND)
+  ld a,(FKind)
   cp 7           ; a call name is
-  jr nz,TKNMARK  ; marked as FN's
+  jr nz,tkNMark  ; marked as FN's
   dec a
 
-TKNMARK:
+tkNMark:
   inc a          ; the marker, 1 to 7
-  ld de,(CVOUT)
+  ld de,(CvOut)
   ld (de),a
   inc de
   ld a,b         ; the slot
   ld (de),a
   inc de
   pop hl         ; the source
-  jp TKLOOP
+  jp tkLoop
 
 ; A number. A whole one up to 32767
 ; becomes 08h and a word. Any other, one
@@ -790,59 +790,59 @@ TKNMARK:
 ; begins a keyword, such as ELSE, ends
 ; it, as CRUNCH has it.
 
-TKNUM:
-  ld (CVOUT),de  ; the writer
-  ld (NSTART),hl
+tkNum:
+  ld (CvOut),de  ; the writer
+  ld (NStart),hl
   ld de,0        ; the value so far
 
-TKNLP:
+tkNLp:
   ld a,(hl)
   cp 32          ; spaces among the
-  jr z,TKNSPC    ; digits are skipped
+  jr z,tkNspc    ; digits are skipped
   cp 9
-  jr z,TKNSPC
+  jr z,tkNspc
   sub '0'
   cp 10          ; a digit?
-  jr nc,TKNDONE
+  jr nc,tkNDone
   push hl
   ld h,d
   ld l,e         ; the value so far
   add hl,hl      ; times two
-  jr c,TKNBIG
+  jr c,tkNBig
   add hl,hl      ; times four
-  jr c,TKNBIG
+  jr c,tkNBig
   add hl,de      ; times five
-  jr c,TKNBIG
+  jr c,tkNBig
   add hl,hl      ; times ten
-  jr c,TKNBIG
+  jr c,tkNBig
   ld e,a
   ld d,0         ; plus the digit
   add hl,de
-  jr c,TKNBIG
+  jr c,tkNBig
   ex de,hl       ; DE = the value
   pop hl
 
-TKNSPC:
+tkNspc:
   inc hl         ; the next byte
-  jr TKNLP
+  jr tkNLp
 
-TKNBIG:
+tkNBig:
   pop hl         ; past 65535
-  jr TKNTEXT
+  jr tkNText
 
 ; The digits end: a point, an exponent
 ; or a value past 32767 keeps the text.
 
-TKNDONE:
+tkNDone:
   ld a,(hl)
   cp '.'         ; a point
-  jr z,TKNTEXT
-  call TKISE     ; an exponent?
-  jr z,TKNTEXT
+  jr z,tkNText
+  call tkIsE     ; an exponent?
+  jr z,tkNText
   bit 7,d        ; past 32767?
-  jr nz,TKNTEXT
+  jr nz,tkNText
   push hl        ; the source
-  ld hl,(CVOUT)
+  ld hl,(CvOut)
   ld (hl),BZINT  ; the marker
   inc hl
   ld (hl),e      ; the value
@@ -851,18 +851,18 @@ TKNDONE:
   inc hl
   ex de,hl       ; DE writes on
   pop hl         ; the source
-  jp TKLOOP
+  jp tkLoop
 
 ; Keep the number as written, from its
 ; start.
 
-TKNTEXT:
-  ld hl,(NSTART)
-  ld de,(CVOUT)
+tkNText:
+  ld hl,(NStart)
+  ld de,(CvOut)
   ld a,BZNUM
   ld (de),a      ; the marker
   inc de
-  ld (LENPL),de  ; its length's place
+  ld (LenPl),de  ; its length's place
   inc de
   ld c,0         ; the length so far
   ld b,c         ; no point or E yet
@@ -871,18 +871,18 @@ TKNTEXT:
 ; spaces, one point before any E, and
 ; one E with an optional sign.
 
-TKTLOOP:
+tkTLoop:
   ld a,(hl)
   cp 32          ; a space
-  jr z,TKTKEEP
+  jr z,tkTKeep
   cp '0'
-  jr c,TKTPOINT
+  jr c,tkTPoint
   cp '9'+1       ; a digit
-  jr c,TKTKEEP
-  call TKISE     ; an exponent?
-  jr nz,TKTDONE
+  jr c,tkTKeep
+  call tkIsE     ; an exponent?
+  jr nz,tkTDone
   bit 1,b        ; one already?
-  jr nz,TKTDONE
+  jr nz,tkTDone
   set 1,b        ; the E
   ld a,'E'
   ld (de),a      ; written folded
@@ -891,62 +891,62 @@ TKTLOOP:
   inc c          ; one more
   ld a,(hl)
   cp '+'         ; its sign
-  jr z,TKTKEEP
+  jr z,tkTKeep
   cp '-'
-  jr z,TKTKEEP
-  jr TKTLOOP
+  jr z,tkTKeep
+  jr tkTLoop
 
-TKTPOINT:
+tkTPoint:
   cp '.'         ; a point?
-  jr nz,TKTDONE
+  jr nz,tkTDone
   ld a,b
   or a           ; after a point or E?
-  jr nz,TKTDONE
+  jr nz,tkTDone
   set 0,b        ; the point
   ld a,'.'
 
-TKTKEEP:
+tkTKeep:
   ld (de),a      ; kept
   inc de
   inc hl
   inc c          ; one more
-  jr TKTLOOP
+  jr tkTLoop
 
-TKTDONE:
+tkTDone:
   push hl        ; the source
-  ld hl,(LENPL)
+  ld hl,(LenPl)
   ld (hl),c      ; the length
   pop hl
-  jp TKLOOP
+  jp tkLoop
 
 ; Return Z when the byte at HL is E or
 ; e and no keyword begins there, so it
 ; is an exponent. BC, DE and HL
 ; survive; A changes.
 
-TKISE:
+tkIsE:
   ld a,(hl)
   cp 'e'         ; fold lower case
-  jr nz,TKIE1
+  jr nz,tkIe1
   ld a,'E'
 
-TKIE1:
+tkIe1:
   cp 'E'
   ret nz         ; not an E
   push bc
   push de
   push hl
-  call KWMAY     ; can one begin?
-  jr z,TKIENO
+  call kwMay     ; can one begin?
+  jr z,tkIeNo
   call KWORD     ; does one?
-  jr c,TKIEXP    ; no: an exponent
+  jr c,tkIExp    ; no: an exponent
   or $FF         ; a keyword: NZ
-  jr TKIENO
+  jr tkIeNo
 
-TKIEXP:
+tkIExp:
   xor a          ; Z: an exponent
 
-TKIENO:
+tkIeNo:
   pop hl
   pop de
   pop bc
@@ -959,41 +959,41 @@ TKIENO:
 ; written, its digits then the rest. An
 ; & with no H is copied.
 
-TKHEX:
+tkHex:
   inc hl         ; past the &
   ld a,(hl)
   cp 'h'
-  jr z,THVAL     ; an H or h
+  jr z,thVal     ; an H or h
   cp 'H'
-  jr z,THVAL
+  jr z,thVal
   ld a,'&'       ; the & alone
   ld (de),a
   inc de
-  jp TKLOOP
+  jp tkLoop
 
-THVAL:
+thVal:
   inc hl         ; the first digit
-  ld (CVOUT),de  ; the writer
+  ld (CvOut),de  ; the writer
   ld de,0        ; the value so far
 
-THDIGIT:
+thDigit:
   ld a,(hl)
   cp 'a'         ; fold lower case
-  jr c,THUP
+  jr c,thUp
   sub 32
 
-THUP:
+thUp:
   sub '0'
-  jr c,THDONE    ; below the digits
+  jr c,thDone    ; below the digits
   cp 10          ; 0 to 9
-  jr c,THADD
+  jr c,thAdd
   sub 7          ; A follows 9
   cp 10          ; between 9 and A?
-  jr c,THDONE
+  jr c,thDone
   cp 16          ; past F?
-  jr nc,THDONE
+  jr nc,thDone
 
-THADD:
+thAdd:
   ex de,hl       ; HL = the value
   add hl,hl      ; up four bits
   add hl,hl
@@ -1003,19 +1003,19 @@ THADD:
   ld l,a
   ex de,hl
   inc hl         ; the next digit
-  jr THDIGIT
+  jr thDigit
 
 ; A negative word gets the mark and
 ; keeps its size.
 
-THDONE:
+thDone:
   bit 7,d        ; negative?
-  jr z,THPOS
+  jr z,thPos
   push hl
-  ld hl,(CVOUT)
+  ld hl,(CvOut)
   ld (hl),$D0    ; the mark
   inc hl
-  ld (CVOUT),hl
+  ld (CvOut),hl
   pop hl
   xor a
   sub e          ; DE = its size
@@ -1024,14 +1024,14 @@ THDONE:
   sub d
   ld d,a
 
-THPOS:
+thPos:
   ld a,(hl)
   cp '.'         ; a point follows?
-  jr z,THTEXT
+  jr z,thText
   bit 7,d        ; 32768?
-  jr nz,THTEXT
+  jr nz,thText
   push hl        ; the source
-  ld hl,(CVOUT)
+  ld hl,(CvOut)
   ld (hl),BZINT  ; the marker
   inc hl
   ld (hl),e      ; the value
@@ -1040,70 +1040,70 @@ THPOS:
   inc hl
   ex de,hl       ; DE writes on
   pop hl         ; the source
-  jp TKLOOP
+  jp tkLoop
 
 ; As written: the value's digits, then
 ; the rest of the number.
 
-THTEXT:
+thText:
   push hl        ; the source
-  ld hl,(CVOUT)
+  ld hl,(CvOut)
   ld (hl),BZNUM  ; the marker
   inc hl
-  ld (LENPL),hl  ; its length's place
+  ld (LenPl),hl  ; its length's place
   inc hl
   ex de,hl       ; HL = value, DE writes
-  call WDEC      ; its digits, C many
+  call wDec      ; its digits, C many
   pop hl         ; the source
   ld b,0         ; no point or E yet
-  jp TKTLOOP
+  jp tkTLoop
 
 ; Return Z when nothing but spaces and
 ; tabs lies between HL and the line's
 ; end, so the line has no body. AF
 ; changes.
 
-BLBODY:
+blBody:
   push hl
 
-BLBLOOP:
+blbLoop:
   ld a,(hl)
   inc hl
   cp 32          ; a space
-  jr z,BLBLOOP
+  jr z,blbLoop
   cp 9           ; or a tab
-  jr z,BLBLOOP
+  jr z,blbLoop
   pop hl
   cp 32          ; a control: the end
-  jr nc,BLBTEXT
+  jr nc,blbText
   xor a          ; Z: no body
   ret
 
-BLBTEXT:
+blbText:
   or a           ; NZ: text follows
   ret
 
 ; Find the slot of the name with key E,
-; D and kind FKIND, adding it if new.
+; D and kind FKind, adding it if new.
 ; The hash page holds slot plus one, or
 ; zero for an empty entry, probed in
 ; order from the name's hash. Returns
 ; the slot in A. BC, DE and HL change.
 
-BZTFIND:
+bzTFind:
   ld a,d         ; the second
   add a,a        ; twice
   add a,d        ; three times
   xor e          ; with the first
   ld b,a
-  ld a,(FKIND)
+  ld a,(FKind)
   rrca           ; kind times 32
   rrca
   rrca
   add a,b        ; the hash
   ld c,a         ; C = the entry
 
-BZTPROBE:
+bzTProbe:
   ld l,c
   ld h,0
   push de
@@ -1112,51 +1112,51 @@ BZTPROBE:
   pop de
   ld a,(hl)      ; slot plus one
   or a           ; an empty entry?
-  jr z,BZTNEW
+  jr z,bzTNew
   dec a          ; the slot there
   push bc
   push hl
-  call BZTNAME   ; HL = its name
+  call bzTName   ; HL = its name
   ld a,(hl)
   cp e           ; the same first?
-  jr nz,BZTNEXT
+  jr nz,bzTNext
   inc hl
   ld a,(hl)
   cp d           ; the same second?
-  jr nz,BZTNEXT
+  jr nz,bzTNext
   inc hl
-  ld a,(FKIND)
+  ld a,(FKind)
   cp (hl)        ; the same kind?
-  jr nz,BZTNEXT
+  jr nz,bzTNext
   pop hl
   pop bc
   ld a,(hl)      ; slot plus one
   dec a          ; found: its slot
   ret
 
-BZTNEXT:
+bzTNext:
   pop hl         ; the entry
   pop bc
   inc c          ; the next,
-  jr BZTPROBE    ; round the table
+  jr bzTProbe    ; round the table
 
 ; A new name: the next slot, unless all
 ; 255 are taken.
 
-BZTNEW:
-  ld a,(NSLOTS)
+bzTNew:
+  ld a,(NSlots)
   cp 255         ; full?
-  jp z,NOMEM
+  jp z,noMem
   inc a          ; slot plus one
   ld (hl),a
-  ld (NSLOTS),a  ; one more used
+  ld (NSlots),a  ; one more used
   dec a          ; the slot
   push af
-  call BZTNAME   ; HL = its name
-  ld (MEMTOP),hl
+  call bzTName   ; HL = its name
+  ld (MemTop),hl
   push de
   push hl
-  ld hl,(LRESV)  ; this line's worst
+  ld hl,(LResv)  ; this line's worst
   pop de
   push de
   ex de,hl       ; HL = the bottom
@@ -1164,20 +1164,20 @@ BZTNEW:
   sbc hl,de      ; still above?
   pop hl
   pop de
-  jp c,NOMEM
+  jp c,noMem
   ld (hl),e      ; the first
   inc hl
   ld (hl),d      ; the second
   inc hl
-  ld a,(FKIND)
+  ld a,(FKind)
   ld (hl),a      ; the kind
   pop af         ; the slot
   ret
 
 ; HL = the name for slot A, four bytes
-; each down from NAMEBASE. BC changes.
+; each down from NameBase. BC changes.
 
-BZTNAME:
+bzTName:
   ld l,a
   ld h,0         ; the slot
   inc hl         ; slot plus one
@@ -1185,39 +1185,39 @@ BZTNAME:
   add hl,hl
   ld b,h
   ld c,l
-  ld hl,(NAMEBASE)
+  ld hl,(NameBase)
   or a           ; clear borrow
   sbc hl,bc      ; its name
   ret
 
 ; Load errors: print and end.
 
-NONUMBER:
-  ld de,MSGNUM
-  jp FAIL        ; print and end
+noNumber:
+  ld de,MsgNum
+  jp fail        ; print and end
 
-ORDER:
-  ld de,MSGORD
-  jp FAIL        ; print and end
+order:
+  ld de,MsgOrd
+  jp fail        ; print and end
 
-NOMEM:
-  ld de,MSGMEM
-  jp FAIL        ; print and end
+noMem:
+  ld de,MsgMem
+  jp fail        ; print and end
 
-MSGNUM:   DB    "Line number expected"
+MsgNum:   DB    "Line number expected"
           DB    13,10,"$"
-MSGORD:   DB    "Line numbers must"
+MsgOrd:   DB    "Line numbers must"
           DB    " ascend",13,10,"$"
-MSGMEM:   DB    "Out of memory"
+MsgMem:   DB    "Out of memory"
           DB    13,10,"$"
-DEFTAB:   DS    26
-LASTNO:   DW    0
-LSTART:   DW    0
-NSTART:   DW    0
-CVOUT:    DW    0
-LENPL:    DW    0
-FKIND:    DB    0
-NSLOTS:   DB    0
-NAMEBASE: DW    0
-MEMTOP:   DW    0
-LRESV:    DW    0
+DefTab:   DS    26
+LastNo:   DW    0
+LStart:   DW    0
+NStart:   DW    0
+CvOut:    DW    0
+LenPl:    DW    0
+FKind:    DB    0
+NSlots:   DB    0
+NameBase: DW    0
+MemTop:   DW    0
+LResv:    DW    0

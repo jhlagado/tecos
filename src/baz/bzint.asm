@@ -24,7 +24,7 @@
 ; any of it runs: anything else goes the
 ; f32 way, unchanged.
 
-; LET V% = value, entered from XLETV
+; LET V% = value, entered from xLetV
 ; with HL at the integer scalar's token.
 ; The value is read and worked out in
 ; one pass: its operands have no effect
@@ -32,7 +32,7 @@
 ; the f32 way would make too, and any
 ; error they raise is the one the f32
 ; way raises first. Runs it and goes
-; on, or jumps to XLKIND with A the
+; on, or jumps to xlKind with A the
 ; kind when it is not one of the forms.
 
 xlIntF:
@@ -58,12 +58,12 @@ xlIntF:
 xlINo:
   pop hl         ; the statement
   ld a,BZVAR+1   ; an integer scalar
-  jp XLKIND
+  jp xlKind
 
-; LET V%(s) = value, entered from XLETV
+; LET V%(s) = value, entered from xLetV
 ; with HL at the integer array's token.
 ; The element's address comes first, as
-; in BAZA's code. Jumps to XLARRF with A
+; in BAZA's code. Jumps to xlArrF with A
 ; the kind when it is not one of the
 ; forms.
 
@@ -92,15 +92,15 @@ xlAIntF:
 xlAINo:
   pop hl         ; the statement
   ld a,BZVAR+4   ; an integer array
-  jp XLARRF
+  jp xlArrF
 
 ; IF with an integer condition, entered
-; from RUNSTMT with HL after IF, read in
+; from runStmt with HL after IF, read in
 ; one pass as xlIntF reads. The
 ; operands are compared as signed words.
-; Goes to XIFDEC with A zero when the
+; Goes to xIfDec with A zero when the
 ; relation is false and HL at THEN or
-; GOTO, or to XIFF32 with HL unchanged
+; GOTO, or to xIfF32 with HL unchanged
 ; when the condition is not one of the
 ; forms.
 
@@ -148,7 +148,7 @@ xIfIHave:
   and b          ; zero: false
   pop hl         ; at THEN or GOTO
   pop de         ; the start dropped
-  jp XIFDEC
+  jp xIfDec
 
 xIfINq:
   pop bc
@@ -158,7 +158,7 @@ xIfINp:
 
 xIfINo:
   pop hl         ; the condition
-  jp XIFF32
+  jp xIfF32
 
 ; Check the value at HL is one of the
 ; forms: an operand, or two with an
@@ -177,7 +177,7 @@ ivShape:
   ret c
 
 ivsEnd:
-  call ATEND     ; nothing else?
+  call atEnd     ; nothing else?
   ret z          ; carry clear
   scf
   ret
@@ -337,7 +337,7 @@ iValC:
   ret c
   call iOper     ; an operator?
   jr z,ivcOp
-  call ATEND     ; the end?
+  call atEnd     ; the end?
   scf
   ret nz
   or a           ; carry clear
@@ -350,7 +350,7 @@ ivcOp:
   push hl
   call iShape    ; a second operand
   jr c,ivcNot
-  call ATEND     ; and the end?
+  call atEnd     ; and the end?
   jr nz,ivcNot
   pop hl
   call iGet      ; DE = the second

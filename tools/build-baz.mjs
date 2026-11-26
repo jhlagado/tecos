@@ -55,8 +55,9 @@ const build=(text=main)=>Buffer.from(h.assemble(text,'BAZ',includes,{tas}).bytes
 // TAS pads a COM to whole records, so MFBASE is found from a marker put
 // just before it in a build made only to measure: the marker's offset
 // is where MFBASE falls without it.
-assert.ok(main.includes('\nMFBASE:\n'),'baz.asm has MFBASE');
-const where=()=>{const b=build(main.replace('\nMFBASE:\n','\n  DB "BZMFAT"\nMFBASE:\n')),i=b.indexOf('BZMFAT');assert.ok(i>0,'the MFBASE marker');return 0x100+i;};
+// The label may be in any case, as the assembler takes it.
+const mfLabel=(main.match(/\n(MFBASE):\n/i)||[])[1];assert.ok(mfLabel,'baz.asm has MFBASE');
+const where=()=>{const b=build(main.replace('\n'+mfLabel+':\n','\n  DB "BZMFAT"\n'+mfLabel+':\n')),i=b.indexOf('BZMFAT');assert.ok(i>0,'the MFBASE marker');return 0x100+i;};
 let base=where();
 if(base!==at(committed)){includes['BAZMF.INC']=mfText(base);assert.equal(where(),base,'the maths module stays at MFBASE');writeFileSync(mfPath,includes['BAZMF.INC']);console.log('bazmf.inc rebound at '+hex(base));}
 assert.equal(includes['BAZMF.INC'],mfText(base),'bazmf.inc is bound for its address');
