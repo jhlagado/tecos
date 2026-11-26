@@ -24,6 +24,9 @@ PACKET=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 
 TECOS_COMMIT=962853f499f05faf281f6cdff1deca8959f58c2b
 RUNTIME_COMMIT=3e535de64aad36f6d958d45e4d27c28e33658aac
+# The style checker comes from a later TEC-OS commit than the harness:
+# the one with checkNames, for Origo MD-16's Names.
+STYLE_COMMIT=91cc81c6af466342b85fb4412f19d0c6ae78dc6a
 PACKET_SHA256=52c8d0314ad6f1e160327eda9480a60928e07412ae6f2d4f5f20d37bff113494
 
 node -e 'process.exit(process.version==="v24.22.1"?0:1)' || {
@@ -48,6 +51,7 @@ fetch() {
 }
 
 fetch tec-os "$TECOS_COMMIT"
+git -C "$WORK/tec-os" fetch -q --depth=1 origin "$STYLE_COMMIT"
 fetch debug80-runtime "$RUNTIME_COMMIT"
 
 rm -rf "$WORK/packet" "$WORK/tecos-root" "$WORK/runtime-src"
@@ -65,6 +69,9 @@ for(const[p,h]of Object.entries(m)){
 console.log("packet artifacts verified: "+Object.keys(m).length);')
 
 git -C "$WORK/tec-os" archive HEAD | tar -x -C "$WORK/tecos-root"
+mkdir -p "$WORK/tecos-root/style"
+git -C "$WORK/tec-os" archive "$STYLE_COMMIT" tools/lib/style.mjs tools/lib/style-compact.mjs |
+  tar -x -C "$WORK/tecos-root/style"
 cp -R "$WORK/packet/output/artifacts/build" "$WORK/packet/output/artifacts/dist" "$WORK/tecos-root/"
 
 git -C "$WORK/debug80-runtime" archive HEAD src package.json LICENSE |

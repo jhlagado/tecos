@@ -9,20 +9,22 @@ Pascal case (`XpTypes`), and `EQU` constants in capitals with `_`
 (`BSS_BASE`). The first letter tells the kind. A comment goes on nearly
 every code line. New and changed code follows it. Existing sources still
 use capitals and are being swept, module by module; the sweep is a
-standing item in Origo's `studies/p7-baza/status.md`. Until the pinned
-checker below is moved to TEC-OS's version with `checkNames`, it still
-requires capitals, so the sweep waits on that pin.
+standing item in Origo's `studies/p7-baza/status.md`. The checker
+holds every source listed in `tools/names-swept.json` to Names, through
+TEC-OS's `checkNames`, so a swept file can't slip back.
 
 ## Layout
 
 Baza uses the **pinned TEC-OS compact checker and current Origo policy**. The authoritative
 contracts are Origo's [assembly style](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style.md)
 and [compact layout](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style-compact.md).
-The implementation is TEC-OS [`style-compact.mjs`](https://github.com/jhlagado/tec-os/blob/962853f499f05faf281f6cdff1deca8959f58c2b/tools/lib/style-compact.mjs),
-which uses `style.mjs`. Baza verifies both original Git blob hashes before
-importing them. The owner-requested Origo declaration-column refinement is
+The implementation is TEC-OS [`style-compact.mjs`](https://github.com/jhlagado/tec-os/blob/91cc81c6af466342b85fb4412f19d0c6ae78dc6a/tools/lib/style-compact.mjs),
+which uses `style.mjs`, at TEC-OS `91cc81c`, a later commit than the
+harness's: `tools/setup-native.sh` puts the two in the harness root's
+`style/`. Baza verifies both original Git blob hashes, in
+`test/native-inputs.json`, before importing them. The owner-requested Origo declaration-column refinement is
 checked additively by `tools/declaration-columns.mjs`, using that pinned parser;
-the pinned TEC-OS version predates this refinement. No dependency pin moves.
+the pinned TEC-OS checker does not check those columns.
 
 Use two literal spaces before instructions and lowercase mnemonics and
 registers. Preserve literal contents and include paths.

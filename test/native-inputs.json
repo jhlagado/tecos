@@ -621,5 +621,16 @@
     "web/dist/roms/tecos.symbols.json": "347404c149f5d316bdae775b153a5be0fcef258e8c4321ef75b8c09303680995",
     "web/dist/starter.recipe.json": "0bf58428c07cee4d479cca5e858e0de9445e81e0cfce4bcc99a1b884785c92f9",
     "web/dist/style.css": "bb89b6202ab780f4b0ddf6b9862608d7ec55b062a10d96ec72c2ed712e782411"
-  }
+  },
+  "styleCheckerCommit": "91cc81c6af466342b85fb4412f19d0c6ae78dc6a",
+  "styleSources": [
+    {
+      "path": "tools/lib/style-compact.mjs",
+      "sha": "8d2bce38b9b7d95afe1f6388c2d640cdab70996c"
+    },
+    {
+      "path": "tools/lib/style.mjs",
+      "sha": "36b549e0c21a13f88caeb4bca1b6c37358ea8740"
+    }
+  ]
 }
