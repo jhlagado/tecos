@@ -358,7 +358,7 @@ ERROR:
 .msg:
   ld a,(ERRNO)   ; Saved through the
                  ; printing above.
-  call MSGOUT
+  call msgOut
 
 ; An undefined symbol is named as well.
 

@@ -1,16 +1,16 @@
-; The messages. MSGOUT prints number A,
+; The messages. msgOut prints number A,
 ; counting along the list.
 
-; MSGOUT prints message A, from 1.
+; msgOut prints message A, from 1.
 
-MSGOUT:
+msgOut:
   ld b,a
-  ld hl,MSGS
+  ld hl,Msgs
 
-; MSGFIND passes B-1 messages at HL,
+; msgFind passes B-1 messages at HL,
 ; then prints the next.
 
-MSGFIND:
+msgFind:
   dec b
   jr z,.show
 
@@ -19,7 +19,7 @@ MSGFIND:
                  ; message's last byte.
   inc hl
   jr z,.skip
-  jr MSGFIND
+  jr msgFind
 
 .show:
   jp PRTEXT
@@ -28,7 +28,7 @@ MSGFIND:
 ; err.asm. Bit 7 marks the last byte of
 ; each message.
 
-MSGS:
+Msgs:
 
 ; 1: ERUSE
 
