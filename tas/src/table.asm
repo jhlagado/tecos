@@ -710,7 +710,7 @@ CLSTAB:
 
 ; Operand words, likeliest first: two
 ; characters, 0 if one, and the value
-; that OPER takes apart, kind in the
+; that oper takes apart, kind in the
 ; high half.
 
 WORDTAB:

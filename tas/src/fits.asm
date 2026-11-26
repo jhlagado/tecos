@@ -157,7 +157,7 @@ FITRRP:
   ret
 
 ; FITCC accepts a condition. C is read
-; as a register by WORD, so the register
+; as a register by word, so the register
 ; with code 1 also counts, as
 ; condition 3.
 

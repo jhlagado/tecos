@@ -3,7 +3,7 @@
 ; holds the operand kind, register code,
 ; value and value kind.
 
-; OPER parses one operand into IX's
+; oper parses one operand into IX's
 ; record, HL at it. A bracket starts
 ; memory, a port or an index. A register
 ; or condition word is recognised next,
@@ -11,7 +11,7 @@
 ; cannot be used alone as symbols in
 ; an operand.
 
-OPER:
+oper:
   xor a          ; Each operand starts
                  ; clear.
   ld (ix+OBARE),a
@@ -20,12 +20,12 @@ OPER:
   call SKIPB     ; HL at its first byte.
   cp '('         ; Brackets have their
                  ; own parser.
-  jr z,OPPAREN
-  call WORD      ; Z and A the word's
+  jr z,opParen
+  call word      ; Z and A the word's
                  ; value if it is one.
   jr nz,.expr    ; No register word: an
                  ; expression.
-  call SETWORD   ; Fills in kind and
+  call setWord   ; Fills in kind and
                  ; code.
 
 ; AF alone can take an apostrophe.
@@ -52,22 +52,22 @@ OPER:
                  ; expression.
   ld a,K_NUM     ; A number, not a
                  ; bracket.
-  jr SETVAL
+  jr setVal
 
-; OPPAREN parses a bracketed operand, HL
+; opParen parses a bracketed operand, HL
 ; at the bracket: a register inside it,
 ; or an expression. A closing bracket
 ; must follow.
 
-OPPAREN:
+opParen:
   inc hl
   call SKIPB     ; The first byte
                  ; inside.
-  call WORD      ; HL, BC, DE, SP, C, IX
+  call word      ; HL, BC, DE, SP, C, IX
                  ; or IY in brackets.
   jr nz,.mem     ; NZ: not a word, so an
                  ; expression.
-  call INDIR     ; Sets the record, or
+  call indir     ; Sets the record, or
                  ; rejects the word.
   call SKIPB     ; What follows the
                  ; operand.
@@ -86,18 +86,18 @@ OPPAREN:
   ld a,K_MEM     ; A memory address or
                  ; port, checked
                  ; by FITS.
-  call SETVAL    ; The record now holds
+  call setVal    ; The record now holds
                  ; the value.
   call SKIPB     ; What follows the
                  ; operand.
   jr .close      ; It must close.
 
-; SETVAL stores kind A and the value
+; setVal stores kind A and the value
 ; C:DE with its kind B in IX's record,
 ; and for a forward value the symbol and
 ; its column.
 
-SETVAL:
+setVal:
   ld (ix+OKND),a
 
 ; The value goes in the record.
@@ -122,13 +122,13 @@ SETVAL:
   ld (ix+OCOL),a
   ret
 
-; INDIR sets IX's record for a register
+; indir sets IX's record for a register
 ; word in brackets. Takes A the word's
 ; value, HL after it. (A), (NC) and the
 ; like are refused: no instruction
 ; takes them.
 
-INDIR:
+indir:
   ld b,a         ; B keeps the word's
                  ; value.
   cp W_C         ; E is set before each
@@ -181,7 +181,7 @@ INDIR:
 .dsp:
   call EXPR      ; Starts on the sign.
   ld a,K_R8      ; Still a byte operand.
-  jr SETVAL      ; The record now holds
+  jr setVal      ; The record now holds
                  ; the value.
 
 .bare:
@@ -216,13 +216,13 @@ INDIR:
   ld (ix+OKND),e
   ret
 
-; SETWORD sets IX's record from a word's
+; setWord sets IX's record from a word's
 ; value: the kind in the high half, the
 ; code in the low half. Bit 3 of the low
 ; half marks an index pair, and bit 2 of
 ; it says IY. Changes A, B and E.
 
-SETWORD:
+setWord:
   ld b,a
   and $0F        ; The low half is the
                  ; code.
@@ -265,7 +265,7 @@ SETWORD:
   ld (ix+OKND),a
   ret
 
-; WORD reads a register or condition
+; word reads a register or condition
 ; word at HL. Returns Z, A its value and
 ; HL past it, or NZ and HL unchanged. A
 ; word has one to three characters, so
@@ -273,7 +273,7 @@ SETWORD:
 ; check on the fourth without any
 ; table search.
 
-WORD:
+word:
   ld d,HIGH(CLS)
   ld e,(hl)      ; The first byte.
   ld a,(de)      ; Its class: 0 for no

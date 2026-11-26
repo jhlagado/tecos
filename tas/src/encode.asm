@@ -44,9 +44,9 @@ DOINS:
   cp '\\'        ; Nor before a
                  ; backslash.
   jr z,.match
-  ld ix,OP1      ; OPER fills the record
+  ld ix,OP1      ; oper fills the record
                  ; at IX.
-  call OPER
+  call oper
   call SKIPB
   cp ','         ; A comma means a
                  ; second operand.
@@ -55,7 +55,7 @@ DOINS:
   inc hl         ; Past the comma.
   ld ix,OP2      ; The second operand's
                  ; record.
-  call OPER
+  call oper
 
 .match:
   ld (SRCP),hl   ; The source waits: HL
