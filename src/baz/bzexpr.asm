@@ -137,26 +137,43 @@ OPRDONE:
   ld a,100       ; relations' priority
   ret
 
-; Look the operator up in OPTAB.
+; Look the operator up: \ is 5Ch, +
+; to OR are AAh to B0h in a row, XOR
+; DCh and MOD DDh. A byte below AAh but
+; \, as the ends of a statement or an
+; expression are, is found at once.
 
 OPTABLE:
+  cp $AA         ; below + ?
+  jr c,OPTLOW
+  cp $B1         ; past OR?
+  jr nc,OPTHIGH
   push hl
-  ld hl,OPTAB
-  ld b,OPTABN    ; the operators
-
-OPTLOOP:
-  cp (hl)        ; this one?
-  inc hl
-  jr z,OPTHIT
-  inc hl         ; past its priority
-  djnz OPTLOOP
+  sub $AA        ; 0 to 6
+  ld l,a
+  ld h,0
+  ld bc,OPPRI
+  add hl,bc
+  ld a,(hl)      ; its priority
   pop hl
+  ret
+
+OPTLOW:
+  cp $5C         ; \ ?
+  ld a,122       ; its priority
+  ret z
   xor a          ; not an operator
   ret
 
-OPTHIT:
-  ld a,(hl)      ; its priority
-  pop hl
+OPTHIGH:
+  cp $DC         ; XOR?
+  ld a,60
+  ret z
+  ld a,e
+  cp $DD         ; MOD?
+  ld a,121
+  ret z
+  xor a          ; not an operator
   ret
 
 ; Apply operation E to the two slots at
@@ -996,15 +1013,11 @@ DROPSLOT:
   pop hl
   ret
 
-; Each operator and its priority: \,
-; MOD, XOR, ^, AND, OR, * and /, then +
-; and -.
+; The priorities of + - * / ^ AND and
+; OR, AAh to B0h.
 
-OPTAB:    DB    $5C,122,$DD,121,$DC,60
-          DB    $AE,127,175,80,$B0,70
-          DB    $AC,123,$AD,123
-          DB    $AA,119,$AB,119
-OPTABN    EQU   ($-OPTAB)/2
+OPPRI:    DB    119,119,123,123
+          DB    127,80,70
 VARBASE:  DW    0
 STRBASE:  DW    0
 VSTK:     DS    160

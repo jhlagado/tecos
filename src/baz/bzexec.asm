@@ -62,67 +62,50 @@ RUNSTMT:
   cp BZVAR+6     ; LET, implied
   jp c,XLETV
   inc hl         ; past its token
-  cp $88         ; LET
-  jp z,XLETV
-  cp $86         ; DIM
-  jp z,XDIM
-  cp $87         ; READ
-  jp z,XREAD
-  cp $83         ; DATA
-  jp z,XDATA
-  cp $8C         ; RESTORE
-  jp z,XREST
-  cp $91         ; ON
-  jp z,XON
-  cp $85         ; INPUT
-  jp z,XINPUT
-  cp $A1         ; GET
-  jp z,XGET
-  cp $DF         ; SWAP
-  jp z,XSWAP
-  cp $D8         ; CALL
-  jp z,XCALL
-  cp $D2         ; CLS
-  jp z,XCLS
-  cp $D6         ; RANDOMIZE
-  jp z,XRANDZ
+  cp $80         ; not a statement's?
+  jp c,NOTIMPL
+  cp $A4         ; past the table?
+  jr nc,RUNHIGH
+
+; The token's word in STMTTAB, A kept.
+
+  push hl        ; the source
+  ld l,a
+  ld h,0
+  add hl,hl      ; two bytes each
+  ld de,STMTTAB
+  add hl,de
+  dec h          ; less 80h words
+  ld e,(hl)      ; DE = the routine
+  inc hl
+  ld d,(hl)
+  ex de,hl
+  ex (sp),hl     ; HL = the source
+  ret            ; into the routine
+
+; The few statements from A4h, where
+; the functions and operators begin.
+
+RUNHIGH:
   cp $D7         ; RANDOM
   jp z,XRAND
-  cp $97         ; POKE
-  jp z,XPOKE
-  cp $D5         ; RESUME
-  jp z,XRESUME
-  cp $96         ; DEF
-  jp z,XDEF
-  cp $CF         ; OUT
-  jp z,XOUT
-  cp $92         ; WAIT
-  jp z,XWAIT
-  cp $8B         ; IF
-  jp z,XIF
+  cp $D6         ; RANDOMIZE
+  jp z,XRANDZ
   cp $CC         ; ELSE ends a THEN
   jp z,NEXTLINE
-  cp $81         ; FOR
-  jp z,XFOR
-  cp $82         ; NEXT
-  jp z,XNEXT
-  cp $8D         ; GOSUB
-  jp z,XGOSUB
-  cp $8E         ; RETURN
-  jp z,XRETURN
-  cp $99         ; PRINT
-  jp z,XPRINT
-  cp $89         ; GOTO
-  jp z,XGOTO
   cp $CB         ; GO
   jp z,XGO
-  cp $80         ; END
-  jp z,XEND
-  cp $90         ; STOP ends as END
-  jp z,XEND
-  cp $A4         ; a function or an
-  jp nc,SYNERR   ; operator: SYNTAX
-  jp NOTIMPL     ; not yet run by BAZ
+  cp $D2         ; CLS
+  jp z,XCLS
+  cp $CF         ; OUT
+  jp z,XOUT
+  cp $D5         ; RESUME
+  jp z,XRESUME
+  cp $D8         ; CALL
+  jp z,XCALL
+  cp $DF         ; SWAP
+  jp z,XSWAP
+  jp SYNERR      ; anything else
 
 ; Past a colon to the next statement.
 
@@ -398,8 +381,9 @@ XLETV:
   jr nc,XLARR
   cp BZVAR       ; an f32
   jr z,XLKIND
-  cp BZVAR+1     ; or an integer
-  jp nz,SYNERR
+  cp BZVAR+1     ; an integer
+  jp z,XLINTF
+  jp SYNERR
 
 XLKIND:
   ld b,a         ; the kind
@@ -462,6 +446,10 @@ XLSTR:
 ; through F32I16.
 
 XLARR:
+  cp BZVAR+4     ; an integer one
+  jp z,XLAINTF
+
+XLARRF:
   sub BZVAR+3    ; 0 f32, 1 int, 2 str
   cp 3           ; not an array?
   jp nc,SYNERR
@@ -552,7 +540,7 @@ XDIM:
 ; next line. A true one runs THEN's
 ; line or statement, or GOTO's line.
 
-XIF:
+XIFF32:
   rst $08        ; DE = the value
   rst $10        ; a number
   push hl
@@ -568,6 +556,8 @@ XIF:
   push af
   rst $20
   pop af
+
+XIFDEC:
   or a           ; zero: false
   jr z,XIFFALSE
   ld a,(hl)

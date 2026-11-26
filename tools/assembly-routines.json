@@ -765,7 +765,7 @@
     "XPNUM",
     "XPSEMI",
     "XLETV",
-    "XIF",
+    "XIFF32",
     "XIFFALSE",
     "TOKSKIP",
     "VARINIT",
@@ -892,5 +892,18 @@
     "CLADDR",
     "CLADRS",
     "PRREG"
+  ],
+  "src/baz/bzint.asm": [
+    "XLINTF",
+    "XLAINTF",
+    "XIFINT",
+    "IVSHAPE",
+    "IOPER",
+    "ISHAPE",
+    "IREL",
+    "IVALUE",
+    "IAPPLY",
+    "IGET",
+    "IELEM"
   ]
 }

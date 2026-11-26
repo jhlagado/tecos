@@ -469,6 +469,7 @@ DIVNO:
 
 %include "BZEXEC.ASM"
 %include "BZEXPR.ASM"
+%include "BZINT.ASM"
 %include "BZDATA.ASM"
 %include "BZTED.ASM"
 %include "BZRST.ASM"

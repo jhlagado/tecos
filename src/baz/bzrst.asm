@@ -42,6 +42,23 @@ RSTEND:
 RSTTAB:   DW    EXPR,NUMTOP,VARCELL
           DW    DROPSLOT,RSTEND
 
+; Each statement's routine, for tokens
+; 80h to A3h, NOTIMPL for those BAZ
+; does not run.
+
+STMTTAB:  DW    XEND,XFOR,XNEXT,XDATA
+          DW    NOTIMPL,XINPUT,XDIM
+          DW    XREAD,XLETV,XGOTO
+          DW    NOTIMPL,XIFINT,XREST
+          DW    XGOSUB,XRETURN,NOTIMPL
+          DW    XEND,XON,XWAIT,NOTIMPL
+          DW    NOTIMPL,NOTIMPL,XDEF
+          DW    XPOKE,NOTIMPL,XPRINT
+          DW    NOTIMPL,NOTIMPL,NOTIMPL
+          DW    NOTIMPL,NOTIMPL,NOTIMPL
+          DW    NOTIMPL,XGET,NOTIMPL
+          DW    NOTIMPL
+
 ; CLS: ESC [2J ESC [H, as BAZA's code
 ; prints, then column 0.
 
