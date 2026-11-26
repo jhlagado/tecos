@@ -35,16 +35,16 @@
 ; on, or jumps to XLKIND with A the
 ; kind when it is not one of the forms.
 
-XLINTF:
+xlIntF:
   push hl        ; the statement
   inc hl         ; past the token
   inc hl         ; and the slot
   ld a,(hl)
   cp $B2         ; =
-  jr nz,XLINO
+  jr nz,xlINo
   inc hl
-  call IVALC     ; DE = the value
-  jr c,XLINO
+  call iValC     ; DE = the value
+  jr c,xlINo
   ex (sp),hl     ; HL = the statement
   inc hl
   ld a,(hl)      ; the slot
@@ -55,7 +55,7 @@ XLINTF:
   pop hl         ; the source
   rst $28        ; and on
 
-XLINO:
+xlINo:
   pop hl         ; the statement
   ld a,BZVAR+1   ; an integer scalar
   jp XLKIND
@@ -67,21 +67,21 @@ XLINO:
 ; the kind when it is not one of the
 ; forms.
 
-XLAINTF:
+xlAIntF:
   push hl        ; the statement
-  call IESHAPE   ; one subscript?
-  jr c,XLAINO
+  call ieShape   ; one subscript?
+  jr c,xlAINo
   ld a,(hl)
   cp $B2         ; =
-  jr nz,XLAINO
+  jr nz,xlAINo
   inc hl
-  call IVSHAPE   ; one of the forms?
-  jr c,XLAINO
+  call ivShape   ; one of the forms?
+  jr c,xlAINo
   pop hl
-  call IELEM     ; DE = the element
+  call iElem     ; DE = the element
   inc hl         ; past =
   push de
-  call IVALUE    ; DE = the value
+  call iValue    ; DE = the value
   ex (sp),hl     ; HL = the element
   ld (hl),e      ; stored
   inc hl
@@ -89,14 +89,14 @@ XLAINTF:
   pop hl         ; the source
   rst $28        ; and on
 
-XLAINO:
+xlAINo:
   pop hl         ; the statement
   ld a,BZVAR+4   ; an integer array
   jp XLARRF
 
 ; IF with an integer condition, entered
 ; from RUNSTMT with HL after IF, read in
-; one pass as XLINTF reads. The
+; one pass as xlIntF reads. The
 ; operands are compared as signed words.
 ; Goes to XIFDEC with A zero when the
 ; relation is false and HL at THEN or
@@ -104,23 +104,23 @@ XLAINO:
 ; when the condition is not one of the
 ; forms.
 
-XIFINT:
+xIfInt:
   push hl        ; the condition
-  call IGETC     ; DE = the left
-  jr c,XIFINO
+  call iGetC     ; DE = the left
+  jr c,xIfINo
   push de
-  call IREL      ; C = the relation
-  jr c,XIFINP
+  call iRel      ; C = the relation
+  jr c,xIfINp
   push bc
-  call IGETC     ; DE = the right
-  jr c,XIFINQ
+  call iGetC     ; DE = the right
+  jr c,xIfINq
   ld a,(hl)
   cp $A7         ; THEN next?
-  jr z,XIFIGO
+  jr z,xIfIGo
   cp $89         ; or GOTO?
-  jr nz,XIFINQ
+  jr nz,xIfINq
 
-XIFIGO:
+xIfIGo:
   pop bc         ; the relation
   ex (sp),hl     ; HL = the left
 
@@ -138,25 +138,25 @@ XIFIGO:
   or a
   sbc hl,de      ; compared
   ld b,2         ; = holds
-  jr z,XIFIHAVE
+  jr z,xIfIHave
   ld b,4         ; < holds
-  jr c,XIFIHAVE
+  jr c,xIfIHave
   ld b,1         ; > holds
 
-XIFIHAVE:
+xIfIHave:
   ld a,c         ; the relation
   and b          ; zero: false
   pop hl         ; at THEN or GOTO
   pop de         ; the start dropped
   jp XIFDEC
 
-XIFINQ:
+xIfINq:
   pop bc
 
-XIFINP:
+xIfINp:
   pop de
 
-XIFINO:
+xIfINo:
   pop hl         ; the condition
   jp XIFF32
 
@@ -167,16 +167,16 @@ XIFINO:
 ; not. Returns HL after it. AF and HL
 ; change.
 
-IVSHAPE:
-  call ISHAPE    ; the first operand
+ivShape:
+  call iShape    ; the first operand
   ret c
-  call IOPER     ; an operator?
-  jr nz,IVSEND
+  call iOper     ; an operator?
+  jr nz,ivsEnd
   inc hl         ; past it
-  call ISHAPE    ; the second
+  call iShape    ; the second
   ret c
 
-IVSEND:
+ivsEnd:
   call ATEND     ; nothing else?
   ret z          ; carry clear
   scf
@@ -187,28 +187,28 @@ IVSEND:
 ; 5Ch, + to OR AAh to B0h but ^ AEh,
 ; XOR DCh and MOD DDh. Only AF changes.
 
-IOPER:
+iOper:
   ld a,(hl)
   cp $AA         ; below + ?
-  jr c,IOLOW
+  jr c,ioLow
   cp $B1         ; past OR?
-  jr nc,IOHIGH
+  jr nc,ioHigh
   cp $AE         ; ^ is not one
-  jr z,IONOT
+  jr z,ioNot
   cp a           ; Z: it is one
   ret
 
-IOLOW:
+ioLow:
   cp $5C         ; \ ?
   ret
 
-IOHIGH:
+ioHigh:
   cp $DC         ; XOR?
   ret z
   cp $DD         ; MOD?
   ret
 
-IONOT:
+ioNot:
   or a           ; NZ
   ret
 
@@ -219,14 +219,14 @@ IONOT:
 ; scalar. Carry when it is not. Returns
 ; HL after it. AF and HL change.
 
-ISHAPE:
+iShape:
   ld a,(hl)
   cp BZVAR+4     ; an element?
-  jr nz,ISIMPLE
+  jr nz,iSimple
 
-; IESHAPE checks an element alone.
+; ieShape checks an element alone.
 
-IESHAPE:
+ieShape:
   ld a,(hl)
   cp BZVAR+4     ; an integer array?
   scf
@@ -238,7 +238,7 @@ IESHAPE:
   scf
   ret nz
   inc hl
-  call ISIMPLE   ; the subscript
+  call iSimple   ; the subscript
   ret c
   ld a,(hl)
   cp ')'         ; one only
@@ -250,17 +250,17 @@ IESHAPE:
 
 ; A whole number or an integer scalar.
 
-ISIMPLE:
+iSimple:
   ld a,(hl)
   inc hl
   cp BZVAR+1     ; a scalar: two bytes
-  jr z,ISIONE
+  jr z,isiOne
   cp BZINT       ; a number: three
   scf
   ret nz
   inc hl
 
-ISIONE:
+isiOne:
   inc hl
   or a           ; carry clear
   ret
@@ -271,20 +271,20 @@ ISIONE:
 ; all three come. Returns HL after it.
 ; AF, B, C and HL change.
 
-IREL:
+iRel:
   ld c,0         ; none yet
 
-IRLOOP:
+irLoop:
   ld a,(hl)
   sub $B1        ; from the > token
   cp 3           ; one of the three?
-  jr nc,IRDONE
+  jr nc,irDone
   inc a          ; 1, 2 or 3
   cp 3
-  jr nz,IRBIT
+  jr nz,irBit
   inc a          ; < is 4
 
-IRBIT:
+irBit:
   ld b,a
   and c          ; seen already?
   scf
@@ -293,9 +293,9 @@ IRBIT:
   or c
   ld c,a         ; added
   inc hl
-  jr IRLOOP
+  jr irLoop
 
-IRDONE:
+irDone:
   ld a,c
   or a           ; none?
   scf
@@ -307,65 +307,65 @@ IRDONE:
   ret
 
 ; The value at HL, already checked by
-; IVSHAPE, into DE. Returns HL after
+; ivShape, into DE. Returns HL after
 ; it. Main registers change.
 
-IVALUE:
-  call IGET      ; DE = the first
-  call IOPER     ; an operator?
+iValue:
+  call iGet      ; DE = the first
+  call iOper     ; an operator?
   ret nz         ; no: DE it is
   inc hl         ; past it
   push de        ; the first
   push af        ; the operator
-  call IGET      ; DE = the second
+  call iGet      ; DE = the second
   pop af
   ex (sp),hl     ; HL = the first
-  call IAPPLY    ; HL = HL op DE
+  call iApply    ; HL = HL op DE
   ex de,hl       ; DE = the value
   pop hl         ; the source
   ret
 
-; As IVALUE, checking as it reads: the
+; As iValue, checking as it reads: the
 ; value at HL into DE when it is one of
 ; the forms, carry when it is not.
 ; Nothing is worked out before the
 ; statement's end is found. Main
 ; registers change.
 
-IVALC:
-  call IGETC     ; DE = the first
+iValC:
+  call iGetC     ; DE = the first
   ret c
-  call IOPER     ; an operator?
-  jr z,IVCOP
+  call iOper     ; an operator?
+  jr z,ivcOp
   call ATEND     ; the end?
   scf
   ret nz
   or a           ; carry clear
   ret
 
-IVCOP:
+ivcOp:
   inc hl         ; past it
   push de        ; the first
   push af        ; the operator
   push hl
-  call ISHAPE    ; a second operand
-  jr c,IVCNOT
+  call iShape    ; a second operand
+  jr c,ivcNot
   call ATEND     ; and the end?
-  jr nz,IVCNOT
+  jr nz,ivcNot
   pop hl
-  call IGET      ; DE = the second
+  call iGet      ; DE = the second
   pop af
   ex (sp),hl     ; HL = the first
-  call IAPPLY    ; HL = HL op DE
+  call iApply    ; HL = HL op DE
   ex de,hl       ; DE = the value
   pop hl         ; the source
   or a           ; carry clear
   ret
 
-IVCNOT:
+ivcNot:
   pop hl
 
-IVCBAD:
+ivcBad:
   pop af
   pop de
   scf            ; not one of them
@@ -376,19 +376,19 @@ IVCBAD:
 ; which ADD does not. AF, BC and DE
 ; change.
 
-IAPPLY:
+iApply:
   cp $AA         ; +
-  jr z,IAADD
+  jr z,iaAdd
   cp $AB         ; -
-  jr z,IASUB
+  jr z,iaSub
   cp $AC         ; *
   jp z,I16MUL
   cp 175         ; AND
-  jr z,IABITS
+  jr z,iaBits
   cp $B0         ; OR
-  jr z,IAOR
+  jr z,iaOr
   cp $DC         ; XOR
-  jr z,IAXOR
+  jr z,iaXor
 
 ; / \ and MOD: dividing by zero is
 ; DIVISION BY ZERO.
@@ -404,13 +404,13 @@ IAPPLY:
   jp z,I16IDV
   jp I16MOD      ; MOD
 
-IAADD:
+iaAdd:
   or a
   adc hl,de
   jp pe,QHOOK    ; past a word
   ret
 
-IASUB:
+iaSub:
   or a
   sbc hl,de
   jp pe,QHOOK    ; past a word
@@ -418,7 +418,7 @@ IASUB:
 
 ; AND, OR and XOR, byte by byte.
 
-IAOR:
+iaOr:
   ld a,h
   or d           ; the high bytes
   ld h,a
@@ -427,7 +427,7 @@ IAOR:
   ld l,a
   ret
 
-IAXOR:
+iaXor:
   ld a,h
   xor d          ; the high bytes
   ld h,a
@@ -436,7 +436,7 @@ IAXOR:
   ld l,a
   ret
 
-IABITS:
+iaBits:
   ld a,h
   and d          ; the high bytes
   ld h,a
@@ -445,27 +445,27 @@ IABITS:
   ld l,a
   ret
 
-; As IGET, checking the operand: carry
+; As iGet, checking the operand: carry
 ; when it is not one. Main registers
 ; change.
 
-IGETC:
+iGetC:
   ld a,(hl)
   cp BZVAR+4     ; an element?
-  jr z,IGCEL
+  jr z,igcEl
   cp BZVAR+1     ; a scalar?
-  jr z,IGET
+  jr z,iGet
   cp BZINT       ; or a number
   scf
   ret nz
-  jr IGET
+  jr iGet
 
-IGCEL:
+igcEl:
   push hl
-  call IESHAPE   ; one subscript?
+  call ieShape   ; one subscript?
   pop hl
   ret c
-  call IELEM     ; DE = the element
+  call iElem     ; DE = the element
   ex de,hl
   ld a,(hl)      ; its word
   inc hl
@@ -476,16 +476,16 @@ IGCEL:
   ret
 
 ; The operand at HL, already checked by
-; ISHAPE, into DE, carry clear. Returns
+; iShape, into DE, carry clear. Returns
 ; HL after it. Main registers change.
 
-IGET:
+iGet:
   ld a,(hl)
   cp BZVAR+4     ; an element?
-  jr z,IGELEM
+  jr z,igElem
   inc hl
   cp BZINT       ; a number?
-  jr nz,IGVAR
+  jr nz,igVar
   ld e,(hl)      ; its word
   inc hl
   ld d,(hl)
@@ -493,7 +493,7 @@ IGET:
   or a           ; carry clear
   ret
 
-IGVAR:
+igVar:
   ld a,(hl)      ; the slot
   inc hl
   push hl
@@ -505,8 +505,8 @@ IGVAR:
   or a           ; carry clear
   ret
 
-IGELEM:
-  call IELEM     ; DE = the element
+igElem:
+  call iElem     ; DE = the element
   ex de,hl
   ld a,(hl)      ; its word
   inc hl
@@ -516,18 +516,18 @@ IGELEM:
   ret
 
 ; The element at HL, already checked
-; by IESHAPE: DE its address, from the
+; by ieShape: DE its address, from the
 ; array module's AR_ONE, as BAZA's code
 ; finds it. Returns HL after it. Main
 ; registers change.
 
-IELEM:
+iElem:
   inc hl         ; past the token
   ld a,(hl)      ; the array's slot
   inc hl
   inc hl         ; past (
   push af
-  call IGET      ; DE = the subscript
+  call iGet      ; DE = the subscript
   pop af
   inc hl         ; past )
   push hl        ; the source
@@ -550,16 +550,16 @@ IELEM:
 ; unchanged. A loop still going jumps
 ; to its body. Main registers change.
 
-XNFAST:
+xnFast:
   push hl        ; the cell or zero
   ex de,hl       ; DE = it
   ld hl,(RT_CTX+6)
   ld a,h
   or l           ; no frames?
-  jp z,XNSLOW
+  jp z,xnSlow
   ld a,(hl)
   cp 3           ; an integer loop?
-  jp nz,XNSLOW
+  jp nz,xnSlow
   push hl        ; the frame
   inc hl
   inc hl
@@ -569,18 +569,18 @@ XNFAST:
   ld b,(hl)      ; BC = its cell
   ld a,d
   or e           ; any loop will do?
-  jr z,XNTHIS
+  jr z,xnThis
   ld a,c
   cp e           ; this variable's?
-  jr nz,XNSLOWF
+  jr nz,xnSlowF
   ld a,b
   cp d
-  jr nz,XNSLOWF
+  jr nz,xnSlowF
 
 ; The limit at +9 and the step at +13,
 ; both words.
 
-XNTHIS:
+xnThis:
   ld de,5
   add hl,de      ; +9
   ld e,(hl)
@@ -604,7 +604,7 @@ XNTHIS:
   ex de,hl       ; HL = it, DE = step
   or a
   adc hl,de      ; the sum
-  jp pe,XNOVF    ; past a word
+  jp pe,xnOvf    ; past a word
   ld a,l
   ld (bc),a      ; stored
   inc bc
@@ -620,33 +620,33 @@ XNTHIS:
   or a
   sbc hl,bc      ; sum - limit
   ld c,0         ; equal
-  jr z,XNSIGN
+  jr z,xnSign
   ld c,1         ; greater
-  jp pe,XNFLIP
-  jp p,XNSIGN
+  jp pe,xnFlip
+  jp p,xnSign
   ld c,$FF       ; less
-  jr XNSIGN
+  jr xnSign
 
-XNFLIP:
-  jp m,XNSIGN    ; greater after all
+xnFlip:
+  jp m,xnSign    ; greater after all
   ld c,$FF       ; less
 
-XNSIGN:
+xnSign:
   ld a,d
   or e           ; a zero step?
   ld b,0
-  jr z,XNTEST
+  jr z,xnTest
   ld b,1         ; positive
   bit 7,d
-  jr z,XNTEST
+  jr z,xnTest
   ld b,$FF       ; negative
 
-XNTEST:
+xnTest:
   ld a,c
   cp b           ; done?
   pop hl         ; the frame
   pop de         ; the cell dropped
-  jr z,XNDONE
+  jr z,xnDone
 
 ; Again: the arena ends after this
 ; frame, the FOR's line is current, and
@@ -674,7 +674,7 @@ XNTEST:
 
 ; Done: the frame is freed.
 
-XNDONE:
+xnDone:
   ld (CT_NEXT),hl
   inc hl         ; the link at +1
   ld e,(hl)
@@ -683,13 +683,13 @@ XNDONE:
   ld (RT_CTX+6),de
   ret            ; on after the NEXT
 
-XNOVF:
+xnOvf:
   pop hl         ; the step
   pop hl         ; the limit
 
-XNSLOWF:
+xnSlowF:
   pop hl         ; the frame
 
-XNSLOW:
+xnSlow:
   pop hl         ; the cell or zero
   jp FORNEXT

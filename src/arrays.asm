@@ -262,7 +262,7 @@ XPSUBW:
   call XPSLOT    ; DE = its value
   rst $28        ; LD HL,slot
   ld de,WO_SUB
-  call WDCALL    ; CALL WD_SUB
+  call wdCall    ; CALL WD_SUB
   ld hl,(NOUTARR)
   ld de,AR_SBS
   add hl,de      ; AR_SUB, relocated
@@ -316,7 +316,7 @@ XPARNUM:
 XPARTY:
   ld a,(XPDEPTH)
   sub b          ; one subscript
-  call XPTYGETF
+  call xpTyGetF
   or a           ; a number?
   jp nz,TYPERR
   djnz XPARTY
@@ -364,7 +364,7 @@ XPARSZ:
   ld b,a
   ld a,(XPDEPTH)
   sub b          ; the result's slot
-  call XPAEWORD  ; a word, unless an
+  call xpAeWord  ; a word, unless an
   jr nc,XPAROK   ; f32 is wanted
 
 XPARGET:

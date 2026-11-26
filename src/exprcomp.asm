@@ -167,7 +167,7 @@ XPRMAIN:
 ; the first of its region.
 
 XPRREADY:
-  call XPRWEND   ; a word made f32
+  call xpRwEnd   ; a word made f32
   ld a,(XPTYPES)
   ld (XPRTYPE),a
   xor a          ; slot 0
@@ -339,7 +339,7 @@ XPATOM:
   ld a,b
   ld (XPREST),a  ; the tail
   call XPDVAL    ; DE = the free slot
-  call XPLWORD   ; a word, or else the
+  call xpLWord   ; a word, or else the
   call c,NGENNUM
   jr XPATOMOK
 
@@ -604,7 +604,7 @@ XPREDUCE:
   jr nz,XPRBIN
   ld a,c
   cp 2           ; a word?
-  jp z,XPRUWORD
+  jp z,xpRuWord
   or a           ; numbers only
   jp nz,TYPERR
   jr XPRDISP
@@ -613,11 +613,11 @@ XPRBIN:
   ld a,(XPDEPTH)
   call XPTYGET   ; the right one's
   cp c           ; the same?
-  jp nz,XPRMIX
+  jp nz,xpRMix
   or a           ; two numbers?
   jr z,XPRDISP
   cp 2           ; two words?
-  jp z,XPRWORD
+  jp z,xpRWord
   ld a,(XPGOP)
   cp $AA         ; + joins strings
   jp z,XPRCAT
@@ -1055,7 +1055,7 @@ XPTOPCD:
 ; converts and publishes the value.
 
 XPAINT:
-  call XPAWORD   ; a word, unless an
+  call xpAWord   ; a word, unless an
   jp nc,XPATOMOK
 
 ; XPAINTF is always the f32, as VARPTR
@@ -1100,7 +1100,7 @@ EXPRINT:
 
 EXPRIW:
   ld de,WO_INT
-  call WDCALL    ; CALL WD_INT
+  call wdCall    ; CALL WD_INT
   jp XPEMPNX     ; next statement
 
 ; Emit a CALL of the conversion module's

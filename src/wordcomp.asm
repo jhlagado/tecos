@@ -20,7 +20,7 @@
 ; logic and the conversions. A, B, C
 ; and F change.
 
-SELWD:
+selWd:
   ld a,1+2+8+16+32+64
   call XPSELECT
   ld a,1         ; and the words
@@ -31,7 +31,7 @@ SELWD:
 ; entry at offset DE. AF, DE and HL
 ; change.
 
-WDCALL:
+wdCall:
   ld hl,(NOUTWRD)
   jp CALLREL     ; relocated entry
 
@@ -40,17 +40,17 @@ WDCALL:
 ; made an f32 first by the code emitted
 ; here. BC survives; DE and HL change.
 
-XPTYGETF:
+xpTyGetF:
   push bc
   ld b,a         ; the slot
   call XPTYGET
   cp 2           ; a word?
-  jr nz,XPTGFX
+  jr nz,xpTgFx
   ld a,b
-  call XPWF32    ; made an f32
+  call xpWf32    ; made an f32
   xor a          ; a number now
 
-XPTGFX:
+xpTgFx:
   pop bc
   ret
 
@@ -58,12 +58,12 @@ XPTGFX:
 ; slot A, and record it a number. BC
 ; survives; AF, DE and HL change.
 
-XPWF32:
+xpWf32:
   push bc
   call XPSLOT    ; DE = its payload
   rst $28        ; LD HL,slot
   ld de,WO_F32
-  call WDCALL    ; CALL WD_F32
+  call wdCall    ; CALL WD_F32
   xor a          ; a number
   call XPTYSET
   pop bc
@@ -79,56 +79,56 @@ XPWF32:
 ; in FOR I = 1 TO 9, or as an argument.
 ; A, DE and HL change.
 
-XPWANTW:
+xpWantW:
   ld a,(XPDEPTH)
 
-; XPWANTI does the same for the value
+; xpWantI does the same for the value
 ; going to slot A.
 
-XPWANTI:
+xpWantI:
   or a           ; the first value?
-  jr z,XPWLOOK
+  jr z,xpWLook
   dec a          ; the one before
   call XPTYGET
   or a           ; an f32?
-  jr z,XPWNOT
+  jr z,xpWNot
   cp 2           ; a word?
   ret z
 
 ; What follows, at XPTAIL: + - * AND
 ; OR, the relations, XOR, MOD or \.
 
-XPWLOOK:
+xpWLook:
   ld hl,(XPTAIL)
 
-XPWSPACE:
+xpWSpace:
   ld a,(hl)      ; the next byte
   inc hl
   cp 32          ; a space?
-  jr z,XPWSPACE
+  jr z,xpWSpace
   cp $AA         ; below + ?
-  jr c,XPWLOW
+  jr c,xpWLow
   cp $B4         ; past < ?
-  jr nc,XPWHIGH
+  jr nc,xpWHigh
   cp $AD         ; / is f32
-  jr z,XPWNOT
+  jr z,xpWNot
   cp $AE         ; and so is ^
-  jr z,XPWNOT
+  jr z,xpWNot
   cp a           ; Z: a word
   ret
 
-XPWLOW:
+xpWLow:
   cp $5C         ; \ ?
   ret z
-  jr XPWNOT
+  jr xpWNot
 
-XPWHIGH:
+xpWHigh:
   cp $DC         ; XOR?
   ret z
   cp $DD         ; MOD?
   ret z
 
-XPWNOT:
+xpWNot:
   ld a,1
   or a           ; NZ: an f32
   ret
@@ -140,13 +140,13 @@ XPWNOT:
 ; when it should be an f32 instead.
 ; Main registers change.
 
-XPAWORD:
-  call XPWANTW   ; a word wanted?
+xpAWord:
+  call xpWantW   ; a word wanted?
   scf
   ret nz
-  call SELWD
+  call selWd
   ld de,WO_PUB
-  call WDCALL    ; CALL WD_PUB
+  call wdCall    ; CALL WD_PUB
   ld de,(SRCCELL)
   rst $10        ; the cell
   ld de,(XPVALADR)
@@ -164,16 +164,16 @@ XPAWORD:
 ; when it should be an f32 instead.
 ; Main registers change.
 
-XPLWORD:
-  call XPWANTW   ; a word wanted?
+xpLWord:
+  call xpWantW   ; a word wanted?
   scf
   ret nz
-  call NLWORD    ; DE = its word
+  call nlWord    ; DE = its word
   ret c          ; not whole
   push de
-  call SELWD
+  call selWd
   ld de,WO_LIT
-  call WDCALL    ; CALL WD_LIT
+  call wdCall    ; CALL WD_LIT
   pop de
   rst $10        ; the word
   ld de,(XPVALADR)
@@ -190,7 +190,7 @@ XPLWORD:
 ; out to leave the whole part zero.
 ; Main registers change.
 
-NLWORD:
+nlWord:
   ld hl,(NLVALUE)
   ld a,(NLVALUE+2)
   ld c,a
@@ -222,12 +222,12 @@ NLWORD:
   or $80         ; the hidden bit
   ld e,a         ; E H L, the bits
 
-NLWLOOP:
+nlWLoop:
   srl e
   rr h
   rr l           ; one bit out
   ret c          ; a fraction
-  djnz NLWLOOP
+  djnz nlWLoop
   ex de,hl       ; DE = the word
   or a           ; carry clear
   ret
@@ -239,28 +239,28 @@ NLWLOOP:
 ; its operand made an f32 and goes on
 ; as a number.
 
-XPRUWORD:
+xpRuWord:
   ld a,(XPGOP)
   cp $D0         ; minus
   ld de,WO_NEG
-  jr z,XPRUWC
+  jr z,xpRuWc
   cp $A8         ; NOT
   ld de,WO_NOT
-  jr z,XPRUWC
+  jr z,xpRuWc
   ld a,(XPDEPTH)
   dec a          ; the operand
-  call XPWF32    ; made an f32
+  call xpWf32    ; made an f32
   jp XPRDISP
 
-XPRUWC:
+xpRuWc:
   push de        ; the entry
-  call SELWD
+  call selWd
   ld a,(XPDEPTH)
   dec a          ; the operand
   call XPSLOT
   rst $28        ; LD HL,slot
   pop de
-  call WDCALL    ; in place
+  call wdCall    ; in place
   jp XPCBOK      ; the depth stays
 
 ; XPREDUCE's binary operator on two
@@ -269,7 +269,7 @@ XPRUWC:
 ; with a number is TYPE MISMATCH, and a
 ; word with an f32 is made an f32.
 
-XPRMIX:
+xpRMix:
   cp 1           ; a string right?
   jp z,TYPERR
   ld a,c
@@ -277,9 +277,9 @@ XPRMIX:
   jp z,TYPERR
   ld a,(XPDEPTH)
   dec a          ; the left
-  call XPTYGETF
+  call xpTyGetF
   ld a,(XPDEPTH)
-  call XPTYGETF  ; the right
+  call xpTyGetF  ; the right
   jp XPRDISP
 
 ; At an expression's end, through
@@ -290,7 +290,7 @@ XPRMIX:
 ; its address. XPKEEPW is cleared.
 ; Main registers change.
 
-XPRWEND:
+xpRwEnd:
   ld hl,XPKEEPW
   ld a,(hl)
   ld (hl),0      ; cleared
@@ -306,7 +306,7 @@ XPRWEND:
   cp 2           ; a word?
   ret nz
   xor a          ; slot 0
-  jp XPWF32
+  jp xpWf32
 
 ; An integer element in value mode, for
 ; XPARRAY with its result in slot A:
@@ -318,13 +318,13 @@ XPRWEND:
 ; nothing emitted. Main registers
 ; change.
 
-XPAEWORD:
+xpAeWord:
   ld hl,(XPINPUT)
   ld (XPTAIL),hl
-  call XPWANTI   ; a word wanted?
+  call xpWantI   ; a word wanted?
   scf
   ret nz
-  call SELWD
+  call selWd
   ld de,AR_ADR   ; the element
   ld hl,(NOUTARR)
   add hl,de      ; relocated entry
@@ -333,7 +333,7 @@ XPAEWORD:
   ld de,(XPVALADR)
   call LDDEW     ; LD DE,slot
   ld de,WO_ELM
-  call WDCALL    ; CALL WD_ELM
+  call wdCall    ; CALL WD_ELM
   ld a,2         ; a word's type
   call XPTYSET
   or a           ; carry clear
@@ -345,42 +345,42 @@ XPAEWORD:
 ; C to the DIVISION BY ZERO hook, and
 ; the result is type 2.
 
-XPRWORD:
+xpRWord:
   ld a,(XPGOP)
   cp $AD         ; /
-  jr z,XPRWF
+  jr z,xpRwF
   cp $AE         ; ^
-  jr z,XPRWF
-  call SELWD
+  jr z,xpRwF
+  call selWd
   call XPPAIR    ; left and right
   ld a,$3E       ; LD A,op
   rst $08
   ld a,(XPGOP)
   rst $08        ; the operation
   ld de,WO_OP
-  call WDCALL    ; CALL WD_OP
+  call wdCall    ; CALL WD_OP
   ld a,(XPGOP)
   cp $5C         ; \
-  jr z,XPRWDIV
+  jr z,xpRwDiv
   cp $DD         ; MOD
-  jr nz,XPRWTY
+  jr nz,xpRwTy
 
-XPRWDIV:
+xpRwDiv:
   ld a,1         ; brings the hook
   ld (MODIDIV),a
   ld a,$DA       ; JP C,hook
   ld de,(NOUTDIV)
   call EMITW
 
-XPRWTY:
+xpRwTy:
   ld a,2         ; the left: type 2
   call XPTYSET
   jp XPSETOK     ; free the right slot
 
-XPRWF:
+xpRwF:
   ld a,(XPDEPTH)
   dec a          ; the left
-  call XPWF32
+  call xpWf32
   ld a,(XPDEPTH)
-  call XPWF32    ; the right
+  call xpWf32    ; the right
   jp XPRDISP

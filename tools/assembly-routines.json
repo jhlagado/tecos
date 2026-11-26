@@ -896,20 +896,20 @@
     "PRREG"
   ],
   "src/baz/bzint.asm": [
-    "XLINTF",
-    "XLAINTF",
-    "XIFINT",
-    "IVSHAPE",
-    "IOPER",
-    "ISHAPE",
-    "IREL",
-    "IVALUE",
-    "IAPPLY",
-    "IGET",
-    "IELEM",
-    "XNFAST",
-    "IVALC",
-    "IGETC"
+    "xlIntF",
+    "xlAIntF",
+    "xIfInt",
+    "ivShape",
+    "iOper",
+    "iShape",
+    "iRel",
+    "iValue",
+    "iApply",
+    "iGet",
+    "iElem",
+    "xnFast",
+    "iValC",
+    "iGetC"
   ],
   "src/runtime/words.asm": [
     "WD_OP",
@@ -925,18 +925,18 @@
     "WD_ELM"
   ],
   "src/wordcomp.asm": [
-    "SELWD",
-    "WDCALL",
-    "XPTYGETF",
-    "XPWF32",
-    "XPWANTW",
-    "XPAWORD",
-    "XPLWORD",
-    "NLWORD",
-    "XPRUWORD",
-    "XPRMIX",
-    "XPRWEND",
-    "XPRWORD",
-    "XPAEWORD"
+    "selWd",
+    "wdCall",
+    "xpTyGetF",
+    "xpWf32",
+    "xpWantW",
+    "xpAWord",
+    "xpLWord",
+    "nlWord",
+    "xpRuWord",
+    "xpRMix",
+    "xpRwEnd",
+    "xpRWord",
+    "xpAeWord"
   ]
 }

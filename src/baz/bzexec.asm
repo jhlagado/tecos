@@ -382,7 +382,7 @@ XLETV:
   cp BZVAR       ; an f32
   jr z,XLKIND
   cp BZVAR+1     ; an integer
-  jp z,XLINTF
+  jp z,xlIntF
   jp SYNERR
 
 XLKIND:
@@ -456,7 +456,7 @@ XLSTR:
 
 XLARR:
   cp BZVAR+4     ; an integer one
-  jp z,XLAINTF
+  jp z,xlAIntF
 
 XLARRF:
   sub BZVAR+3    ; 0 f32, 1 int, 2 str
@@ -956,7 +956,7 @@ XNNAME:
 XNCALL:
   ld (NXPTR),hl  ; kept over FORNEXT
   ex de,hl       ; HL = cell or zero
-  call XNFAST    ; done: returns
+  call xnFast    ; done: returns
   ld hl,(NXPTR)
   ld a,(hl)
   cp ','         ; another name?
