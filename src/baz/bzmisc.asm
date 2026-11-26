@@ -165,7 +165,7 @@ XWLOOP:
 
 BYTEARG:
   rst $08        ; DE = the value
-  rst $10        ; a number
+  call NUMWORD   ; a number
   call CHKBYTE   ; 0 to 255
   ld a,(de)
   push af

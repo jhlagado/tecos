@@ -20,6 +20,8 @@
 ; change.
 
 EXPR:
+  ld a,2         ; words preferred
+  ld (LASTTAG),a
   ld c,0         ; any priority
 
 ; As EXPR, taking operators of priority
@@ -200,7 +202,9 @@ APPLY:
   ld a,(hl)
   inc hl         ; HL = its payload
   cp c           ; the same types?
-  jp nz,TYPEERR
+  jr nz,APMIX
+  cp 2           ; two words?
+  jp z,APINT
   or a           ; numbers?
   jr z,APNUM
   ld a,b
@@ -218,7 +222,30 @@ APSCMP:
   pop hl
   ret
 
+; A word and an f32 are both made f32.
+; A string with a number is TYPE
+; MISMATCH.
+
+APMIX:
+  cp 1           ; a string left?
+  jp z,TYPEERR
+  ld a,c
+  cp 1           ; or right?
+  jp z,TYPEERR
+
+; Make both f32, then as two numbers.
+; APINT comes here when words will not
+; do, so the result is the f32 one.
+
+APTOF:
+  call SLOTF32   ; the left
+  ex de,hl
+  call SLOTF32   ; the right
+  ex de,hl
+
 APNUM:
+  xor a          ; an f32 comes out
+  ld (LASTTAG),a
   ld a,b
   cp $E0         ; a relation?
   jr nc,APREL
@@ -349,11 +376,23 @@ PRNOMF:
   jp nc,NOTIMPL
   jp SYNERR      ; nothing else
 
-; A whole number: its word becomes an
-; f32 in a new slot.
+; A whole number: its word in a new
+; slot, tagged a word, or an f32 when
+; the value before it is an f32, as in
+; K + 1, which would only make it f32
+; later.
 
 PRINT16:
   inc hl         ; the word
+  ld a,(LASTTAG)
+  or a           ; after an f32?
+  jr z,PRI16F
+  call NEWWORD   ; DE = the slot
+  ldi            ; copied
+  ldi
+  ret
+
+PRI16F:
   call NEWNUM    ; DE = the slot
   push hl
   call I16F32    ; exactly
@@ -416,8 +455,7 @@ PRVAR:
   pop hl
   ret
 
-; An integer variable: its word as an
-; f32.
+; An integer variable: its word.
 
 PRIVAR:
   inc hl
@@ -425,6 +463,16 @@ PRIVAR:
   inc hl
   push hl
   rst $18        ; HL = its cell
+  ld a,(LASTTAG)
+  or a           ; after an f32?
+  jr z,PRIVF
+  call NEWWORD   ; DE = a slot
+  ldi            ; the word
+  ldi
+  pop hl
+  ret
+
+PRIVF:
   call NEWNUM    ; DE = a slot
   call I16F32    ; exactly
   pop hl
@@ -448,7 +496,8 @@ PRSVAR:
 ; then the array module's AR_GET, as
 ; BAZA's code calls it, which loads the
 ; element into the first subscript's
-; slot. An integer becomes an f32 there.
+; slot. An integer element is copied
+; there as a word, from AR_ADR.
 
 PRARR:
   sub BZVAR+3    ; 0 f32, 1 int, 2 str
@@ -467,7 +516,20 @@ PRARR:
   push af
   push de        ; the first slot
   call ELSIZE    ; C = the size
+  ld a,c
+  cp 2           ; an integer?
+  jr z,PRAINT
   call AR_GET    ; into the first
+  jr PRAGOT
+
+PRAINT:
+  call AR_ADR    ; HL = the element
+  pop de
+  push de
+  ldi            ; its word
+  ldi
+
+PRAGOT:
   pop de
   pop af         ; the kind
   ld hl,4
@@ -475,12 +537,20 @@ PRARR:
   ld (RT_CTX+8),hl
   ex de,hl
   dec hl         ; its tag
-  sub 2          ; a string?
-  ld (hl),0      ; else a number
-  jr nz,PRAOK
-  inc (hl)       ; 1, a string
+  ld (hl),0      ; 0, an f32
+  or a
+  jr z,PRAOK
+  ld (hl),2      ; 2, a word
+  dec a
+  jr z,PRAOK
+  ld (hl),1      ; 1, a string
+
+; The last made, for PRINT16.
 
 PRAOK:
+  ld a,(hl)
+  ld (LASTTAG),a
+
   pop hl         ; the source
   ret
 
@@ -515,11 +585,23 @@ SUBLOOP:
   inc hl         ; past ( or ,
   push bc
   rst $08        ; DE = the subscript
+  call TOPTAG
+  cp 2           ; a word?
+  jr nz,SUBF32
+  inc de
+  ld a,(de)      ; its high byte
+  dec de
+  rla            ; not negative:
+  jr nc,SUBWORD  ; as it is
+
+SUBF32:
   rst $10        ; a number
   push hl
   ex de,hl
   call AR_SUB    ; a word, in place
   pop hl
+
+SUBWORD:
   pop bc
   inc b          ; one more
   ld a,(hl)
@@ -566,6 +648,13 @@ PRMINUS:
   inc hl         ; past -
   ld c,125       ; unary minus
   call EXPRP     ; DE = the operand
+  call TOPTAG
+  cp 2           ; a word?
+  jr nz,PRMF32
+  call INEG      ; negated, unless
+  ret nc         ; it is -32768
+
+PRMF32:
   rst $10        ; a number
   xor a          ; negate
   jr PRUNA
@@ -574,7 +663,7 @@ PRPLUS:
   inc hl         ; past +
   ld c,125
   call EXPRP
-  jp NUMTOP      ; a number
+  jp NUMWORD     ; a number
 
 ; NOT and its operand, below the
 ; relations, so NOT A=B is NOT (A=B).
@@ -583,6 +672,9 @@ PRNOT:
   inc hl         ; past NOT
   ld c,90        ; NOT's priority
   call EXPRP     ; DE = the operand
+  call TOPTAG
+  cp 2           ; a word?
+  jp z,INOT      ; its bits turned
   rst $10        ; a number
   push hl
   ex de,hl       ; HL = it
@@ -598,6 +690,7 @@ PRNEGC:
   inc hl         ; past the mark
   call PRIMARY   ; its size
   call TOPPAY    ; DE = it
+  rst $10        ; an f32
   xor a          ; negate
 
 ; Apply unary operation A to slot DE.
@@ -668,13 +761,75 @@ FNARG:
   pop bc
 
 ; The top slot must be a number, DE at
-; it. Only AF changes.
+; it. A word is made an f32 in place.
+; Only AF changes.
 
 NUMTOP:
   call TOPTAG
-  or a           ; a number?
+  or a           ; an f32?
+  ret z
+  cp 2           ; a word?
+  jp nz,TYPEERR
+
+; Make the top slot an f32 if it is a
+; word. Returns A zero. Only AF
+; changes.
+
+TOPF32:
+  push de
+  push hl
+  call TOPPAY    ; DE = its payload
+  ex de,hl
+  call SLOTF32   ; made f32
+  pop hl
+  pop de
+  xor a          ; A zero
+  ret
+
+; The top slot must be a number, an f32
+; or a word, left as it is. Only AF
+; changes.
+
+NUMWORD:
+  call TOPTAG
+  or a           ; an f32?
+  ret z
+  cp 2           ; a word?
   ret z
   jp TYPEERR
+
+; A = the top slot's tag, 0 or 1, a word
+; made an f32 first. Only AF changes.
+
+NUMTAG:
+  call TOPTAG
+  cp 2           ; a word?
+  ret nz
+  jr TOPF32
+
+; Make the slot whose payload is at HL
+; an f32 if it is a word. Only AF
+; changes.
+
+SLOTF32:
+  dec hl
+  ld a,(hl)      ; its tag
+  inc hl
+  cp 2           ; a word?
+  ret nz
+  push bc        ; kept
+  push de
+  push hl
+  dec hl
+  ld (hl),0      ; an f32 now
+  inc hl
+  ld d,h
+  ld e,l         ; in place
+  call I16F32    ; exactly
+  pop hl
+  pop de
+  pop bc
+  ret
 
 ; The top slot must be a string. Only
 ; AF changes.
@@ -715,7 +870,7 @@ PRSFN:
 
 ; CHR$: a checked byte, then the string.
 
-  rst $10
+  call NUMWORD   ; a number
   call CHKBYTE   ; 0 to 255
   push hl
   ex de,hl       ; HL = the slot
@@ -812,7 +967,7 @@ PRSUB:
   inc hl
   push bc
   rst $08        ; DE = the count
-  rst $10
+  call NUMWORD   ; a number
   call CHKBYTE
   pop bc
   ld c,1         ; one count so far
@@ -825,7 +980,7 @@ PRSUB:
   inc hl
   push bc
   rst $08        ; DE = the length
-  rst $10
+  call NUMWORD   ; a number
   call CHKBYTE
   pop bc
   inc c          ; two counts
@@ -886,7 +1041,7 @@ PRSTG:
   jp nz,SYNERR
   inc hl
   rst $08        ; DE = the count
-  rst $10        ; a number
+  call NUMWORD   ; a number
   call CHKBYTE   ; 0 to 255
   ld a,(hl)
   cp ','         ; then the other
@@ -894,7 +1049,7 @@ PRSTG:
   inc hl         ; past ,
   push de        ; the count's slot
   rst $08        ; DE = the character
-  call TOPTAG
+  call NUMTAG
   or a           ; a number?
   push af
   call z,CHKBYTE
@@ -920,12 +1075,18 @@ PRKEY:
   ret
 
 ; Make the number in the slot at DE a
-; checked byte: F32I16 in place, then
-; ILLEGAL QUANTITY unless its high
+; checked byte: a word as it is, an f32
+; by F32I16 in place, then ILLEGAL
+; QUANTITY unless its high
 ; byte is 0, as BAZA's code does. DE
 ; and HL survive.
 
 CHKBYTE:
+  dec de
+  ld a,(de)      ; its tag
+  inc de
+  cp 2           ; a word already?
+  jr z,CHKWORD
   push hl
   push de
   ld h,d
@@ -933,6 +1094,8 @@ CHKBYTE:
   call F32I16
   pop de
   pop hl
+
+CHKWORD:
   inc de
   ld a,(de)      ; the high byte
   dec de
@@ -951,6 +1114,10 @@ NEWNUM:
 
 NEWSTR:
   ld a,1         ; tag 1
+  jr NEWSLOT
+
+NEWWORD:
+  ld a,2         ; tag 2, a word
 
 ; Take a new slot tagged A.
 
@@ -963,6 +1130,7 @@ NEWSLOT:
   pop hl
   jp z,OUTMEM    ; no room
   ld (de),a      ; the tag
+  ld (LASTTAG),a
   inc de         ; the payload
   push de
   inc de         ; four bytes
@@ -1018,6 +1186,7 @@ DROPSLOT:
 
 OPPRI:    DB    119,119,123,123
           DB    127,80,70
+LASTTAG:  DB    0
 VARBASE:  DW    0
 STRBASE:  DW    0
 VSTK:     DS    160

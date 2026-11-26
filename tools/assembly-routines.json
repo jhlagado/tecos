@@ -767,7 +767,6 @@
     "XLETV",
     "XIFF32",
     "XIFFALSE",
-    "TOKSKIP",
     "VARINIT",
     "CTXINIT",
     "XFOR",
@@ -801,7 +800,10 @@
     "PRMATH",
     "NEWSLOT",
     "VARCELL",
-    "DROPSLOT"
+    "DROPSLOT",
+    "NUMWORD",
+    "NUMTAG",
+    "SLOTF32"
   ],
   "src/baz/bzdata.asm": [
     "XDATA",
@@ -881,7 +883,8 @@
     "XRAND",
     "XEND",
     "ATEND",
-    "LRTEXT"
+    "LRTEXT",
+    "TOKSKIP"
   ],
   "src/baz/bzcall.asm": [
     "XDCALL",
@@ -904,6 +907,14 @@
     "IVALUE",
     "IAPPLY",
     "IGET",
-    "IELEM"
+    "IELEM",
+    "APINT",
+    "IMUL",
+    "IABSHL",
+    "INEG",
+    "INOT",
+    "XNFAST",
+    "IVALC",
+    "IGETC"
   ]
 }

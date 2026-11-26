@@ -123,7 +123,7 @@ const entries={RT_RSW:rstswap,
  ...Object.fromEntries(Object.entries(lg('in').exports).map(([k,v])=>[k,a.in+v])),
  ...Object.fromEntries(Object.entries(lg('arr').exports).map(([k,v])=>[k,a.arr+v])),
  MFBINARY:a.binary,MFFLOOR:a.floor,MFI16:a.i16,RN_FN:a.rnd+lg('rnd').exports.RN_FN,
- CT_BOOT:T.CT_BOOT,CT_PSR:T.CT_PSR,CT_RET:T.CT_RET,
+ CT_BOOT:T.CT_BOOT,CT_PSR:T.CT_PSR,CT_RET:T.CT_RET,CT_NEXT:T.CT_NEXT,
  FORLIM:a.for+lg('for').exports.FORLIM,FORPUSH:a.for+lg('for').exports.FORPUSH,FORPUSHI:a.for+lg('for').exports.FORPUSHI,FORNEXT:a.for+lg('for').exports.FORNEXT,QHOOK:a.quantity,DHOOK:a.division,OHOOK:a.overflow,
  BZRTEND:top};
 for(const [k,v]of Object.entries(entries))assert.ok(Number.isInteger(v)&&v>=0&&v<0x10000,k);

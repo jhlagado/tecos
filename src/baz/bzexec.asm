@@ -259,7 +259,7 @@ XPRINT:
   jr z,XPTAB
   rst $08        ; DE = its slot
   push hl
-  call TOPTAG
+  call NUMTAG
   or a           ; a number?
   jr z,XPNUM
   ex de,hl       ; HL = the string
@@ -344,7 +344,7 @@ XPTAB:
   push af        ; TAB or SPC
   inc hl         ; past it
   rst $08        ; DE = n
-  rst $10        ; a number
+  call NUMWORD   ; a number
   call CHKBYTE   ; 0 to 255
   call CLOSE     ; its bracket
   ld a,(de)
@@ -396,7 +396,7 @@ XLKIND:
   inc hl         ; past =
   push bc        ; kind and slot
   rst $08        ; DE = the value
-  rst $10        ; a number
+  call NUMWORD   ; a number
   pop bc
   push hl        ; the source
   ld a,c
@@ -405,11 +405,20 @@ XLKIND:
   ld a,b
   cp BZVAR       ; an f32?
   jr nz,XLINT
+  call TOPF32    ; a word made f32
   ld bc,4
   ldir           ; the value stored
   jr XLDONE
 
 XLINT:
+  call TOPTAG
+  cp 2           ; a word?
+  jr nz,XLIF32
+  ldi            ; stored as it is
+  ldi
+  jr XLDONE
+
+XLIF32:
   call F32I16    ; floored, stored
 
 XLDONE:
@@ -476,7 +485,7 @@ XLARRF:
   push af
   cp 2           ; a string?
   call z,STRTOP
-  call nz,NUMTOP
+  call nz,NUMWORD
   ld (LETSRC),hl
   pop af
   pop bc         ; B = the count
@@ -491,11 +500,20 @@ XLARRF:
   ld a,c
   cp 2           ; an integer?
   jr z,XLAINT
+  call TOPF32    ; a word made f32
   ld b,0         ; 4 or 3 bytes
   ldir           ; stored
   jr XLAEND
 
 XLAINT:
+  call TOPTAG
+  cp 2           ; a word?
+  jr nz,XLAIF
+  ldi            ; stored as it is
+  ldi
+  jr XLAEND
+
+XLAIF:
   call F32I16    ; floored, stored
 
 XLAEND:
@@ -620,60 +638,6 @@ XIFHIT:
   cp BZNUM       ; or one as text?
   jp nz,RUNSTMT  ; else a statement
   jp XGOTO
-
-; Step HL past the token there, with its
-; operands. Only AF and HL change.
-
-TOKSKIP:
-  ld a,(hl)
-  inc hl         ; past the token
-  cp $81         ; FOR and GOSUB keep
-  jr z,TSBODY    ; nine bytes after
-  cp $8D
-  jr z,TSBODY
-  cp $96         ; DEF keeps 18
-  jr z,TSDEF
-  cp 9           ; a register, one
-  jr z,TSONE     ; byte after it
-  cp BZVAR       ; a name: its slot
-  ret c
-  cp BZINT       ; 01h to 07h
-  jr c,TSONE
-  jr z,TSTWO     ; a whole number
-  cp BZLADDR     ; a line's address
-  jr z,TSTWO
-  cp BZSTR       ; 0Ah to 0Ch: a
-  ret c          ; length and bytes
-  cp BZNUM+1
-  ret nc         ; any other byte
-  push de
-  ld e,(hl)      ; the length
-  ld d,0
-  inc hl
-  add hl,de      ; past the bytes
-  pop de
-  ret
-
-TSBODY:
-  push de
-  ld de,9        ; past the nine
-  add hl,de
-  pop de
-  ret
-
-TSDEF:
-  push de
-  ld de,18       ; past the eighteen
-  add hl,de
-  pop de
-  ret
-
-TSTWO:
-  inc hl         ; two bytes
-
-TSONE:
-  inc hl         ; one byte
-  ret
 
 ; Set up the variable cells, zeroed:
 ; for each name used, four bytes from
@@ -867,6 +831,7 @@ XFKIND:
   jp nz,SYNERR
   inc hl
   rst $08        ; DE = the start
+  rst $10        ; an f32
   push hl
   ld hl,(FORCELL)
   ex de,hl       ; DE cell, HL start
@@ -888,6 +853,7 @@ XFSTD:
   jp nz,SYNERR
   inc hl
   rst $08        ; DE = the limit
+  rst $10        ; an f32
   push hl
   ex de,hl
   call FORLIM    ; kept by the runtime
@@ -899,6 +865,7 @@ XFSTD:
   jr nz,XFPUSH
   inc hl
   rst $08        ; DE = the step
+  rst $10        ; an f32
 
 ; Write the body's code, then push the
 ; frame. FORPUSH takes its return as
@@ -989,7 +956,7 @@ XNNAME:
 XNCALL:
   ld (NXPTR),hl  ; kept over FORNEXT
   ex de,hl       ; HL = cell or zero
-  call FORNEXT   ; done: returns
+  call XNFAST    ; done: returns
   ld hl,(NXPTR)
   ld a,(hl)
   cp ','         ; another name?
@@ -1030,7 +997,7 @@ XON:
   cp $D3         ; ON ERROR
   jp z,XONERR
   rst $08        ; DE = the selector
-  rst $10        ; a number
+  call NUMWORD   ; a number
   call CHKBYTE   ; 0 to 255
   ld a,(de)      ; its value
   push af

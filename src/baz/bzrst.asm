@@ -136,6 +136,60 @@ ATEND:
   cp $CC         ; ELSE?
   ret
 
+; Step HL past the token there, with its
+; operands. Only AF and HL change.
+
+TOKSKIP:
+  ld a,(hl)
+  inc hl         ; past the token
+  cp $81         ; FOR and GOSUB keep
+  jr z,TSBODY    ; nine bytes after
+  cp $8D
+  jr z,TSBODY
+  cp $96         ; DEF keeps 18
+  jr z,TSDEF
+  cp 9           ; a register, one
+  jr z,TSONE     ; byte after it
+  cp BZVAR       ; a name: its slot
+  ret c
+  cp BZINT       ; 01h to 07h
+  jr c,TSONE
+  jr z,TSTWO     ; a whole number
+  cp BZLADDR     ; a line's address
+  jr z,TSTWO
+  cp BZSTR       ; 0Ah to 0Ch: a
+  ret c          ; length and bytes
+  cp BZNUM+1
+  ret nc         ; any other byte
+  push de
+  ld e,(hl)      ; the length
+  ld d,0
+  inc hl
+  add hl,de      ; past the bytes
+  pop de
+  ret
+
+TSBODY:
+  push de
+  ld de,9        ; past the nine
+  add hl,de
+  pop de
+  ret
+
+TSDEF:
+  push de
+  ld de,18       ; past the eighteen
+  add hl,de
+  pop de
+  ret
+
+TSTWO:
+  inc hl         ; two bytes
+
+TSONE:
+  inc hl         ; one byte
+  ret
+
 ; A line number above 32767, kept as
 ; text after 0Ch and its length: its
 ; line found each time, as it is not
