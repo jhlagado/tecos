@@ -42,7 +42,7 @@ function start(ted, name, body, { readOnly = false } = {}) {
 }
 
 const status = (m) => m.screen()[23];
-const atPrompt = (m) => m.screen().some((l) => l.startsWith("A>"));
+const atPrompt = (m) => m.screen().some((l) => /^A(:[^>]*)?>/.test(l));
 
 // Press ^S, then wait for either TED's input wait with a changed
 // status row or the CCP prompt (the program ended).
