@@ -1,5 +1,41 @@
 # Assembly source style
 
+## Names
+
+Names lead this guide. Their source of truth is Origo's
+`bindings/z80-cpm/assembly-style.md`, Names (MD-16, as refined at Origo
+`7ad0035`); this is TED's summary of it. A name's case shows what kind of
+thing it names, and its words show what it is.
+
+| Kind of name | Case | Examples |
+| --- | --- | --- |
+| Code: a routine, an entry, a shared tail | camel case, lowercase for one word | `seek`, `selCopy`, `rmPresent` |
+| A branch inside a routine | private, lowercase | `.loop`, `.next`, `.done` |
+| Data: a variable, table, buffer or string | Pascal case | `SelAnchor`, `HelpPage` |
+| A constant defined by `EQU` | capitals, `_` between words | `PAGE_SIZE`, `PD_MAX`, `CR` |
+
+- The first letter tells the kind: lowercase is code, a capital is data, and
+  all capitals is a constant. TED places its workspace variables by `EQU`;
+  they are data, so Pascal case.
+- A code label shared across a module starts with the module's short
+  lowercase prefix. Spend the eight characters on whole short words, and
+  where letters must go, shorten the later words first.
+- Where eight characters can't hold a constant's underscores, drop them and
+  keep the capitals.
+- Names are unique ignoring case, since TAS takes them in any case.
+- Published names, those TEC-OS publishes in `abi.inc`, keep their letters.
+- Directives stay uppercase.
+
+New and changed code follows Names now. The sweep of the existing sources
+is open work until every file is done (`docs/open.md`). A case-only
+respelling must assemble to the same bytes and symbol map; a rename that
+changes letters is its own change, with its callers, tests and documents.
+`tools/fmtnames.mjs` holds every source listed as swept in
+`tools/fmtdata/names.json` to Names, and the build runs it. Until a file is
+swept, preserve its identifier spelling. A label can resemble an opcode or
+register; resolve its role before changing case. An ambiguous role is
+INCOMPLETE.
+
 CP/M assembly source uses compact layout for a 40-column display. Historical
 source and results remain at their original inputs. The current source migration
 and checker still need independent verification before a passing result is recorded.
@@ -49,29 +85,6 @@ Unlabelled data continuations retain their recorded layout. Declaration notes
 use blank-separated margin blocks because a column 17 operand leaves too little
 room for an inline comment. A long data label takes a separate line. A long EQU
 name needs an exact named layout exception.
-
-## Names
-
-Names follow Origo MD-16. A name is never all capitals: TAS takes names in
-any case, so case costs nothing and shows where the words are. A label, an
-address of code or data, is camel case, a short lowercase prefix for its
-module and then capitalised words (`selCopy`, `rmPresent`). A constant
-(`EQU`) is Pascal case (`PageSize`). A routine's own branches use private
-labels (`.loop`, `.done`). Spend the eight characters on words, and keep
-names unique ignoring case. Directives stay uppercase.
-
-New code follows this. Existing code moves when it is next reworked: a
-case-only respelling must assemble to the same bytes and symbol map, and a
-rename that changes letters is its own change, with its callers. Until then,
-preserve existing identifier spelling in declarations and references. A label
-can resemble an opcode or register; resolve its role before changing case. An
-ambiguous role is INCOMPLETE.
-
-Preserve literal contents, escapes, expressions and ordered code. A semicolon
-inside a literal is data. The prime in `af'` belongs to the register token.
-Machine-readable `;@` annotations retain their exact fields and case. Generated
-byte-table layout retains its producer's separate qualification until that
-producer is explicitly migrated.
 
 ## Exact exceptions
 

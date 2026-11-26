@@ -17,6 +17,8 @@ LOWER=$(echo "$NAME" | tr A-Z a-z)
 # Current compact checker; its source/control qualification is still pending.
 # A failed static check is not bypassed by the retained legacy tabbed checker.
 node tools/fmtcheck.mjs tools/fmtdata/ted.dat
+# Names (Origo MD-16) on every source the sweep has reached.
+node tools/fmtnames.mjs tools/fmtdata/names.json
 mkdir -p build dist
 STAGE=$(mktemp -d "$ROOT/build/ted-src.XXXXXX")
 cp ted/src/*.asm ted/src/*.inc "$STAGE/"
