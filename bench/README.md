@@ -21,3 +21,8 @@ path to a copy. Without one, pass `-` and only Baza is timed.
 | `b7.bas` | String slicing and joining |
 | `b8.bas` | `SIN`, `SQR` and `LOG` |
 | `b9.bas` | A sieve of the primes to 1000, in integer arrays |
+| `b10.bas` | An integer expression with `*`, `+` and `AND` |
+| `b11.bas` | Integer array elements added and subtracted |
+| `b12.bas` | An `IF` on an integer `AND` |
+| `b13.bas` | Integer `*`, `\`, `-` and `MOD` |
+| `b14.bas` | Nested integer loops and a `MOD` test |
