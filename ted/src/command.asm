@@ -104,99 +104,99 @@ comParNa:
 
 ; EditorCommandNameByte
 
-comNamBy:
+.namBy:
   ld a,b
   or a
-  jr z,comNamDo
+  jr z,.namDo
   ld a,(hl)
   cp ' '
-  jr z,comNamDo
+  jr z,.namDo
   cp '.'
-  jr nz,comNamDa
+  jr nz,.namDa
   ld a,d
   cp 8
-  jr nz,comNamBa
+  jr nz,.namBa
   ld a,c
   or a
-  jr z,comNamBa
+  jr z,.namBa
   ld ix,Fcb+9
   ld d,3
   ld c,0
-  jr comNamTa
+  jr .namTa
 
 ; EditorCommandNameData
 
-comNamDa:
+.namDa:
   cp 'a'
-  jr c,comNamCh
+  jr c,.namCh
   cp 'z'+1
-  jr nc,comNamCh
+  jr nc,.namCh
   and $DF
 
 ; EditorCommandNameCheck
 
-comNamCh:
+.namCh:
   cp '!'
-  jr c,comNamBa
+  jr c,.namBa
   cp $7F
-  jr nc,comNamBa
+  jr nc,.namBa
   cp '*'
-  jr c,comFilHi
+  jr c,.filHi
   cp '-'
-  jr c,comNamBa
+  jr c,.namBa
   cp '/'
-  jr z,comNamBa
+  jr z,.namBa
   cp ':'
-  jr c,comFilHi
+  jr c,.filHi
   cp '@'
-  jr c,comNamBa
+  jr c,.namBa
 
 ; EditorCommandFilenameHigh
 
-comFilHi:
+.filHi:
   cp '['
-  jr c,comFilRe
+  jr c,.filRe
   cp '^'
-  jr c,comNamBa
+  jr c,.namBa
   cp '_'
-  jr z,comNamBa
+  jr z,.namBa
 
 ; EditorCommandFilenameReady
 
-comFilRe:
+.filRe:
   or a
   inc c
   push af
   ld a,d
   cp c
-  jr c,comNamOv
+  jr c,.namOv
   pop af
   ld (ix+0),a
   inc ix
 
 ; EditorCommandNameTake
 
-comNamTa:
+.namTa:
   inc hl
   dec b
-  jr comNamBy
+  jr .namBy
 
 ; EditorCommandNameDone
 
-comNamDo:
+.namDo:
   ld a,c
   or a
-  jr z,comNamBa
+  jr z,.namBa
   ret
 
 ; EditorCommandNameOverflow
 
-comNamOv:
+.namOv:
   pop af
 
 ; EditorCommandNameBad
 
-comNamBa:
+.namBa:
   scf
   ret
 

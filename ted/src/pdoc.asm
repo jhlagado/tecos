@@ -74,7 +74,7 @@ docApp:
   push af
   ld a,h
   or l
-  jr z,docAppFu
+  jr z,.appFu
   ld (Length),hl
   ld a,2
   ld (DocPenCh),a
@@ -84,7 +84,7 @@ docApp:
 
 ; EditorDocumentAppendFull
 
-docAppFu:
+.appFu:
   pop af
   scf
   ret
@@ -104,7 +104,7 @@ pdBind:
   ld hl,(Length)
   ld a,h
   or l
-  jr z,pdBind1
+  jr z,.bind1
   ld hl,Fcb
   ld de,PdFcb
   ld bc,12
@@ -119,7 +119,7 @@ pdBind:
   ld c,15
   call callBdos
   inc a
-  jr z,pdBind1
+  jr z,.bind1
   ld a,1
   ld (PdOpen),a
   ld (PdNp),a
@@ -136,7 +136,7 @@ pdBind:
   inc hl
   ld (hl),d
 
-pdBind1:
+.bind1:
   pop af
   ret
 
@@ -161,7 +161,7 @@ pdRebas:
 
 docReaBy:
   sbc hl,de
-  jr nc,docReab1
+  jr nc,.reab1
   add hl,de
 
 ; Within the kept span, the byte is at
@@ -170,12 +170,12 @@ docReaBy:
   ld de,(PdLs)
   or a
   sbc hl,de      ; Into the span.
-  jr c,docReab2
+  jr c,.reab2
   ex de,hl
   ld hl,(PdLn)
   scf
   sbc hl,de      ; Past its end?
-  jr c,docReab3
+  jr c,.reab3
   ld hl,(PdLp)
   add hl,de
   ld a,(hl)
@@ -185,28 +185,28 @@ docReaBy:
 ; Before the span: HL back to the
 ; offset.
 
-docReab2:
+.reab2:
   add hl,de
-  jr docReab4
+  jr .reab4
 
 ; After it.
 
-docReab3:
+.reab3:
   ld hl,(PdLs)
   add hl,de
 
-docReab4:
+.reab4:
   push bc
   call pdSlow
   pop bc
-  jr c,docReab1
+  jr c,.reab1
   ld a,(hl)
   or a
   ret
 
 ; EditorDocumentReadByteEnd
 
-docReab1:
+.reab1:
   scf
   ret
 
@@ -224,15 +224,15 @@ docReaSp:
   or a
   sbc hl,de
   pop hl
-  jr nc,docReas3
+  jr nc,.reas3
   call pdSpan
-  jr c,docReas3
+  jr c,.reas3
   xor a
   ret
 
 ; EditorDocumentReadSpanEnd
 
-docReas3:
+.reas3:
   ld bc,0
   scf
   ret
@@ -248,14 +248,14 @@ pdSpan:
   ld de,(PdLs)
   or a
   sbc hl,de      ; Into the kept span.
-  jr c,pdSmiss
+  jr c,.smiss
   ld b,h
   ld c,l
   ld hl,(PdLn)
   or a
   sbc hl,bc      ; Bytes left in it.
-  jr c,pdSmiss
-  jr z,pdSmiss
+  jr c,.smiss
+  jr z,.smiss
   push hl
   ld hl,(PdLp)
   add hl,bc
@@ -264,7 +264,7 @@ pdSpan:
   or a
   ret
 
-pdSmiss:
+.smiss:
   pop hl
 
 ; Find the piece, then its bytes. IX is
@@ -288,7 +288,7 @@ pdSlo1:
   ld ix,(PdFe)
   ld a,(ix+0)
   or a
-  jr z,pdSfile
+  jr z,.sfile
 
 ; Added text: the whole piece is one
 ; span in RAM.
@@ -303,12 +303,12 @@ pdSlo1:
   ld l,(ix+3)
   ld h,(ix+4)
   ld (PdLn),hl
-  jr pdSkeep
+  jr .skeep
 
 ; From the file: the part of the piece
 ; within one page.
 
-pdSfile:
+.sfile:
   ld l,(ix+1)
   ld h,(ix+2)
   ld de,(PdOff)
@@ -341,15 +341,15 @@ pdSfile:
   or a
   sbc hl,de
   pop hl
-  jr c,pdSfil1
+  jr c,.sfil1
   ex de,hl       ; The page ends first.
 
-pdSfil1:
+.sfil1:
   ld (PdLn),hl
   ld hl,(PdP)
   ld (PdLs),hl
 
-pdSkeep:
+.skeep:
   ld hl,(PdLs)
   ld de,(PdP)
   ex de,hl
@@ -377,23 +377,23 @@ pdLoad:
   ld hl,PdTag
   ld b,0
 
-pdLoad1:
+.load1:
   ld a,(PdPg)
   cp (hl)
-  jr nz,pdLoad2
+  jr nz,.load2
   inc hl
   ld a,(hl)
   dec hl
   or a
-  jp z,pdLoadh   ; Already there.
+  jp z,.loadh    ; Already there.
 
-pdLoad2:
+.load2:
   inc hl
   inc hl
   inc b
   ld a,b
   cp PDSLOTS
-  jr nz,pdLoad1
+  jr nz,.load1
   ld a,(PdNext)
   ld b,a
   inc a
@@ -422,7 +422,7 @@ pdLoad2:
   ld (PdFcb+35),a
   ld b,4
 
-pdRead:
+.read:
   push bc
   ld de,(PdT)
   ld c,26
@@ -432,7 +432,7 @@ pdRead:
   call callBdos
   pop bc
   cp 2
-  jr nc,pdRbad   ; 1 is past the file's
+  jr nc,.rbad    ; 1 is past the file's
                  ; end: a page's tail.
   ld hl,(PdT)
   ld de,128
@@ -441,7 +441,7 @@ pdRead:
   ld hl,(PdFcb+33)
   inc hl
   ld (PdFcb+33),hl
-  djnz pdRead
+  djnz .read
   ld de,Dma      ; TED's own Dma again.
   ld c,26
   call callBdos
@@ -456,7 +456,7 @@ pdRead:
   or a
   ret
 
-pdRbad:
+.rbad:
   ld de,Dma
   ld c,26
   call callBdos
@@ -468,7 +468,7 @@ pdRbad:
   scf
   ret
 
-pdLoadh:
+.loadh:
   call pdSlot
   or a
   ret
@@ -494,12 +494,12 @@ pdFind:
   ld de,(PdCs)
   or a
   sbc hl,de
-  jr nc,pdFind1
+  jr nc,.find1
   ld hl,0
   ld (PdCi),hl
   ld (PdCs),hl
 
-pdFind1:
+.find1:
   ld hl,(PdCi)
   ld (PdFi),hl
   call pdEnt
@@ -507,12 +507,12 @@ pdFind1:
   ld hl,(PdCs)
   ld (PdFs),hl
 
-pdFind2:
+.find2:
   ld hl,(PdFi)
   ld de,(PdNp)
   or a
   sbc hl,de
-  jr nc,pdFend   ; Past the last piece.
+  jr nc,.fend    ; Past the last piece.
   ld ix,(PdFe)
   ld l,(ix+3)
   ld h,(ix+4)
@@ -521,10 +521,10 @@ pdFind2:
   ld de,(PdP)
   or a
   sbc hl,de
-  jr z,pdFnext
-  jr nc,pdFhit
+  jr z,.fnext
+  jr nc,.fhit
 
-pdFnext:
+.fnext:
   ld l,(ix+3)
   ld h,(ix+4)
   ld de,(PdFs)
@@ -536,15 +536,15 @@ pdFnext:
   ld de,5
   add ix,de
   ld (PdFe),ix
-  jr pdFind2
+  jr .find2
 
-pdFhit:
+.fhit:
   ld hl,(PdFi)
   ld (PdCi),hl
   ld hl,(PdFs)
   ld (PdCs),hl
 
-pdFend:
+.fend:
   ret
 
 ; HL = the entry of piece HL.
@@ -577,12 +577,12 @@ docReaRa:
   ld de,(Length)
   or a
   sbc hl,de
-  jp c,docRanVa
+  jp c,.ranVa
   jp nz,docRanEr
 
 ; EditorDocumentRangeValid
 
-docRanVa:
+.ranVa:
   ld a,b
   or c
   ret z
@@ -592,7 +592,7 @@ docRanVa:
 
 ; EditorDocumentReadRangeLoop
 
-docRear1:
+.rear1:
   ld hl,(DocRanOf)
   call docReaSp
   jp c,docRanEr
@@ -602,13 +602,13 @@ docRear1:
   ld l,c
   or a
   sbc hl,de
-  jr c,docRear2
+  jr c,.rear2
   ld b,d
   ld c,e
 
 ; EditorDocumentReadRangeSpan
 
-docRear2:
+.rear2:
   pop hl
   push bc
   ld de,(DocRanTa)
@@ -624,7 +624,7 @@ docRear2:
   ld (DocRanCo),hl
   ld a,h
   or l
-  jr nz,docRear1
+  jr nz,.rear1
   ret
 
 ; HL pointer, BC nonzero count. Reject
@@ -638,13 +638,13 @@ docRear2:
 docCheEx:
   push hl
   add hl,bc
-  jr c,docExtWr
+  jr c,.extWr
   ld de,Length
   or a
   sbc hl,de
   pop hl
-  jr c,docExtAr
-  jr z,docExtAr
+  jr c,.extAr
+  jr z,.extAr
   push hl
   ld de,Length+2
   or a
@@ -654,16 +654,16 @@ docCheEx:
 
 ; EditorDocumentExternalArena
 
-docExtAr:
+.extAr:
   push hl
   add hl,bc
-  jr c,docExtWr
+  jr c,.extWr
   ld de,TEXTBASE
   or a
   sbc hl,de
   pop hl
-  jr c,docExtWo
-  jr z,docExtWo
+  jr c,.extWo
+  jr z,.extWo
   push hl
   ld de,(TexLim)
   or a
@@ -673,15 +673,15 @@ docExtAr:
 
 ; EditorDocumentExternalWorkspace
 
-docExtWo:
+.extWo:
   push hl
   add hl,bc
   ld de,DocSta
   or a
   sbc hl,de
   pop hl
-  jr c,docExtRe
-  jr z,docExtRe
+  jr c,.extRe
+  jr z,.extRe
   ld de,DocWorEn
   or a
   sbc hl,de
@@ -689,13 +689,13 @@ docExtWo:
 
 ; EditorDocumentExternalReady
 
-docExtRe:
+.extRe:
   xor a
   ret
 
 ; EditorDocumentExternalWrap
 
-docExtWr:
+.extWr:
   pop hl
   jp docRanEr
 
@@ -715,24 +715,24 @@ docMatLi:
 
 ; EditorDocumentMatchSpan
 
-docMatSp:
+.matSp:
   ld hl,(DocMatOf)
   call docReaSp
-  jr c,docMatNo
+  jr c,.matNo
   ld de,(DocMatIn)
 
 ; EditorDocumentMatchLoop
 
-docMatLo:
+.matLo:
   ld a,(de)
   cp (hl)
-  jr nz,docMatNo
+  jr nz,.matNo
   inc hl
   inc de
   ld a,(DocMatCo)
   dec a
   ld (DocMatCo),a
-  jr z,docMatYe
+  jr z,.matYe
   push hl
   ld hl,(DocMatOf)
   inc hl
@@ -741,20 +741,20 @@ docMatLo:
   dec bc
   ld a,b
   or c
-  jr nz,docMatLo
+  jr nz,.matLo
   ld (DocMatIn),de
-  jr docMatSp
+  jr .matSp
 
 ; EditorDocumentMatchYes
 
-docMatYe:
+.matYe:
   xor a
   pop bc
   ret
 
 ; EditorDocumentMatchNo
 
-docMatNo:
+.matNo:
   ld a,1
   or a
   pop bc
@@ -773,12 +773,12 @@ docSpl:
   ld de,(Length)
   or a
   sbc hl,de
-  jp c,docStaVa
+  jp c,.staVa
   jp nz,docRanEr
 
 ; EditorDocumentStartValid
 
-docStaVa:
+.staVa:
   ld hl,(DocSta)
   ld de,(DocRem)
   add hl,de
@@ -787,12 +787,12 @@ docStaVa:
   ld de,(Length)
   or a
   sbc hl,de
-  jp c,docEndVa
+  jp c,.endVa
   jp nz,docRanEr
 
 ; EditorDocumentEndValid
 
-docEndVa:
+.endVa:
   ld hl,(DocSta)
   call docCheEn
   ret c
@@ -830,7 +830,7 @@ docEndVa:
   ld bc,(DocIns)
   ld a,b
   or c
-  jr z,docInpVa
+  jr z,.inpVa
   ld hl,(DocInp)
   call docCheEx
   ret c
@@ -839,60 +839,60 @@ docEndVa:
 
 ; EditorDocumentValidateInput
 
-docValIn:
+.valIn:
   ld a,(hl)
   ld e,a
   ld a,d
   or a
   ld a,e
-  jr z,docValOr
+  jr z,.valOr
   cp 10
   jp nz,docTexEr
   ld d,0
-  jr docValNe
+  jr .valNe
 
 ; EditorDocumentValidateOrdinary
 
-docValOr:
+.valOr:
   cp 13
-  jr nz,docValNo
+  jr nz,.valNo
   ld d,1
-  jr docValNe
+  jr .valNe
 
 ; EditorDocumentValidateNotCr
 
-docValNo:
+.valNo:
   cp 10
-  jr z,docValNe
+  jr z,.valNe
   cp 9
-  jr z,docValn1
+  jr z,.valn1
   cp 32
   jp c,docTexEr
   cp 127
   jp nc,docTexEr
-  jr docValn1
+  jr .valn1
 
 ; EditorDocumentValidateNewline
 
-docValNe:
+.valNe:
   ld a,3
   ld (DocWorFl),a
 
 ; EditorDocumentValidateNext
 
-docValn1:
+.valn1:
   inc hl
   dec bc
   ld a,b
   or c
-  jr nz,docValIn
+  jr nz,.valIn
   ld a,d
   or a
   jp nz,docTexEr
 
 ; EditorDocumentInputValid
 
-docInpVa:
+.inpVa:
   ld bc,(DocRem)
   ld hl,(DocIns)
   ld a,h
@@ -902,14 +902,14 @@ docInpVa:
   ret z
   ld a,b
   or c
-  jr z,docRemSc
+  jr z,.remSc
   ld (DocRanCo),bc
   ld hl,(DocSta)
   ld (DocRanOf),hl
 
 ; EditorDocumentRemovedSpan
 
-docRemSp:
+.remSp:
   ld hl,(DocRanOf)
   call docReaSp
   jp c,docRanEr
@@ -917,12 +917,12 @@ docRemSp:
   ld hl,(DocRanCo)
   or a
   sbc hl,bc
-  jr nc,docRems1
+  jr nc,.rems1
   ld bc,(DocRanCo)
 
 ; EditorDocumentRemovedSpanCount
 
-docRems1:
+.rems1:
   ld hl,(DocRanOf)
   add hl,bc
   ld (DocRanOf),hl
@@ -934,30 +934,30 @@ docRems1:
 
 ; EditorDocumentScanRemoved
 
-docScaRe:
+.scaRe:
   ld a,(hl)
   cp 10
-  jr nz,docScar1
+  jr nz,.scar1
   ld a,3
   ld (DocWorFl),a
-  jr docRemSc
+  jr .remSc
 
 ; EditorDocumentScanRemovedNext
 
-docScar1:
+.scar1:
   inc hl
   dec bc
   ld a,b
   or c
-  jr nz,docScaRe
+  jr nz,.scaRe
   ld hl,(DocRanCo)
   ld a,h
   or l
-  jr nz,docRemSp
+  jr nz,.remSp
 
 ; EditorDocumentRemovedScanned
 
-docRemSc:
+.remSc:
   call pdEdit
 
 ; EditorDocumentPublish
@@ -975,13 +975,13 @@ docPub:
   ld (DocChaFl),a
   ld a,(DocPenCh)
   cp 2
-  jr nc,docChaCo
+  jr nc,.chaCo
   inc a
   ld (DocPenCh),a
 
 ; EditorDocumentChangeCountReady
 
-docChaCo:
+.chaCo:
   xor a
   ret
 
@@ -1010,7 +1010,7 @@ pdEdit:
   ld hl,(DocRem)
   ld a,h
   or l
-  jr z,pdEins
+  jr z,.eins
   ld hl,(DocEnd)
   call pdSplit
   ld (PdB),hl    ; First piece after.
@@ -1043,7 +1043,7 @@ pdEdit:
   ld (PdCi),hl
   ld (PdCs),hl
 
-pdEins:
+.eins:
   ld hl,(DocIns)
   ld a,h
   or l
@@ -1068,14 +1068,14 @@ pdEins:
   ld hl,(PdA)
   ld a,h
   or l
-  jr z,pdEnew
+  jr z,.enew
   dec hl
   call pdEnt
   push hl
   pop ix
   ld a,(ix+0)
   or a
-  jr z,pdEnew
+  jr z,.enew
   ld l,(ix+1)
   ld h,(ix+2)
   ld e,(ix+3)
@@ -1084,16 +1084,16 @@ pdEins:
   ld de,(PdTop)
   or a
   sbc hl,de
-  jr nz,pdEnew
+  jr nz,.enew
   ld l,(ix+3)
   ld h,(ix+4)
   ld de,(DocIns)
   add hl,de
   ld (ix+3),l
   ld (ix+4),h
-  jr pdEdone
+  jr .edone
 
-pdEnew:
+.enew:
   ld hl,(PdA)
   call pdOpens   ; Room at index PdA.
   ld hl,(PdA)
@@ -1110,7 +1110,7 @@ pdEnew:
   inc hl
   ld (hl),d
 
-pdEdone:
+.edone:
   ld hl,(PdTop)
   ld de,(DocIns)
   add hl,de
@@ -1133,21 +1133,21 @@ pdSplit:
   ld de,(Length)
   or a
   sbc hl,de
-  jr nz,pdSpl1
+  jr nz,.spl1
   ld hl,(PdNp)   ; The end.
   ret
 
-pdSpl1:
+.spl1:
   call pdFind
   ld hl,(PdP)
   ld de,(PdFs)
   or a
   sbc hl,de
-  jr nz,pdSpl2
+  jr nz,.spl2
   ld hl,(PdFi)   ; A piece starts here.
   ret
 
-pdSpl2:
+.spl2:
   ld (PdOff),hl
   ld hl,(PdFi)
   inc hl
@@ -1219,7 +1219,7 @@ pdOpens:
   pop hl
   ld a,b
   or c
-  jr z,pdOpen1
+  jr z,.open1
   ld d,h
   ld e,l
   inc de
@@ -1229,7 +1229,7 @@ pdOpens:
   inc de
   lddr
 
-pdOpen1:
+.open1:
   ld hl,(PdNp)
   inc hl
   ld (PdNp),hl
@@ -1267,10 +1267,10 @@ pdDel:
   pop hl
   ld a,b
   or c
-  jr z,pdDel1
+  jr z,.del1
   ldir
 
-pdDel1:
+.del1:
   ld hl,(PdNp)
   ld bc,(PdN)
   or a

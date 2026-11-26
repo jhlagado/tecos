@@ -4,9 +4,9 @@
 // Usage: node tools/fmtnames.mjs [tools/fmtdata/names.json]
 //
 // In a swept file a code label is camel case (seek, selCopy), a branch a
-// private lowercase label (.loop), a data label (DB, DW, DS) Pascal case
-// (SelAnchor), and an EQU name capitals with _ (PAGE_SIZE) or, for a
-// workspace variable TED places by EQU, Pascal case. Every reference in it to
+// private lowercase label (.loop), a data label (DB, DW or DS on its line
+// or the next) Pascal case (SelAnchor), and an EQU name capitals with _
+// (PAGE_SIZE) or, for a workspace variable TED places by EQU, Pascal case. Every reference in it to
 // a name defined anywhere in TED is spelled as the definition is. Published
 // names (abi.inc's) keep their letters and are not judged. Prints one JSON
 // line; exit 1 when a swept file breaks a rule.
@@ -45,7 +45,13 @@ function definitions(file, lines) {
     if ((m = l.match(/^(\.[A-Za-z_][\w]*):?\s*$/))) out.push({ name: m[1], kind: "private", file, line: i + 1 });
     else if ((m = l.match(/^([A-Za-z_][\w]*)\s+EQU\b/i))) out.push({ name: m[1], kind: "equ", file, line: i + 1 });
     else if ((m = l.match(/^([A-Za-z_][\w]*):\s+(DB|DW|DS)\b/i))) out.push({ name: m[1], kind: "data", file, line: i + 1 });
-    else if ((m = l.match(/^([A-Za-z_][\w]*):\s*$/))) out.push({ name: m[1], kind: "code", file, line: i + 1 });
+    else if ((m = l.match(/^([A-Za-z_][\w]*):\s*$/))) {
+      // A label on its own line names data when its next code line is DB,
+      // DW or DS.
+      let j = i + 1;
+      while (j < lines.length && /^\s*(;.*)?$/.test(lines[j])) j++;
+      out.push({ name: m[1], kind: j < lines.length && /^\s+(DB|DW|DS)\b/i.test(code(lines[j])) ? "data" : "code", file, line: i + 1 });
+    }
   });
   return out;
 }

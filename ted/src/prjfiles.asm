@@ -121,7 +121,7 @@ comOpn:
                  ; answer.
   ld a,(SesPrv)
   cp ' '
-  jr z,opnAsk
+  jr z,.ask
   ld hl,SesPrv
   ld (ScratchA),hl
 
@@ -131,7 +131,7 @@ comOpn:
   ld hl,TplTed+5
   ld de,Dma+1
   call bldTxt
-  jr c,opnAsk    ; A name the line
+  jr c,.ask      ; A name the line
                  ; can't take.
   ex de,hl
   ld de,Dma+1
@@ -140,7 +140,7 @@ comOpn:
   ld a,l         ; The text's length.
   ld (Dma),a
 
-opnAsk:
+.ask:
   ld hl,Dma
   ld de,OpnPro
   call litInp    ; Fills the Dma with
@@ -164,11 +164,11 @@ opnAsk:
   ld b,11
   call comExtLo  ; Zero if the previous
                  ; file's name.
-  jr nz,opnNew
+  jr nz,.new
   call opnFcb
   jr comFlp      ; Back to it.
 
-opnNew:
+.new:
   ld hl,Fcb+1
 
 ; The new name goes on the line.
@@ -327,7 +327,7 @@ comFlp:
 
   ld de,Dma+64+8
   call lanFnd
-  jr nz,flpTxt   ; Only a source is a
+  jr nz,.txt     ; Only a source is a
                  ; work file.
   ld hl,Dma+64   ; The target's record,
                  ; whole.
@@ -341,7 +341,7 @@ comFlp:
 ; Text or source, the chain is the
 ; same.
 
-flpTxt:
+.txt:
   call sesWrf    ; The record, whichever
                  ; way it was set.
   call bldCh0    ; Comes back only on a
@@ -379,7 +379,7 @@ bldTxt:
   jr c,bldTx1    ; 1 or 2 is a name,
                  ; written over this
                  ; byte.
-  jr z,bldLd     ; 3 is the load drive,
+  jr z,.ld       ; 3 is the load drive,
                  ; before a tool's name.
   inc de         ; An ordinary byte of
                  ; the template.
@@ -388,7 +388,7 @@ bldTxt:
 ; The load drive: bldDrv returns
 ; to bldTxt.
 
-bldLd:
+.ld:
   ld bc,bldTxt
   push bc
   ld a,(LdrVl)   ; 1 for A:, set at the
@@ -429,16 +429,16 @@ bldTx1:
   ld b,8
   call bldCpy    ; The name, HL then at
                  ; the type.
-  jr c,bldFai    ; A separator can't go
+  jr c,.fai      ; A separator can't go
                  ; on a line.
   dec c          ; Code 1 goes to zero:
                  ; the type is wanted.
-  jr nz,bldDon   ; Code 2: the name
+  jr nz,.don     ; Code 2: the name
                  ; alone.
   ld a,(hl)
   cp ' '         ; A blank type's first
                  ; byte means no type.
-  jr z,bldDon    ; A typeless name gets
+  jr z,.don      ; A typeless name gets
                  ; no dot.
   ld a,'.'
   ld (de),a
@@ -446,17 +446,17 @@ bldTx1:
   ld b,3         ; Copy the three-byte
                  ; type field.
   call bldCpy
-  jr c,bldFai    ; One in the type. Back
+  jr c,.fai      ; One in the type. Back
                  ; to the template's
                  ; next byte.
 
-bldDon:
+.don:
   pop hl         ; The template's place,
                  ; pushed at bldTx1.
   jr bldTxt      ; Resume the template
                  ; after the name.
 
-bldFai:
+.fai:
   pop hl         ; POP leaves the carry
                  ; for the key.
   ret
@@ -539,7 +539,7 @@ staErm:
                  ; the text follows the
                  ; length.
 
-staErl:
+.erl:
   inc hl
   ld a,(hl)      ; The next character,
                  ; from the record.
@@ -551,7 +551,7 @@ staErl:
                  ; place, back from the
                  ; stack.
   pop hl
-  djnz staErl    ; B bytes in all.
+  djnz .erl      ; B bytes in all.
   ret
 
 ; EditorProjectCodeEnd

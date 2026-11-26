@@ -52,29 +52,29 @@ rmScrl:
 
   ld a,(LayDam)
   cp 2
-  jr nz,rMScNo
+  jr nz,.mScNo
   ld a,(RmOk)
   or a
-  jr z,rMScNo
+  jr z,.mScNo
   ld a,(TrmSha)
   or a
-  jr z,rMScNo
+  jr z,.mScNo
   ld a,(RmOcnt)
   cp 2
-  jr c,rMScNo
+  jr c,.mScNo
   ld a,(LayFir)
   or a
-  jr z,rMScNo    ; the edit on row 0
+  jr z,.mScNo    ; the edit on row 0
   ld hl,(RmOld+2)
   ld de,(Top)
   or a
   sbc hl,de
-  jr nz,rMScNo
+  jr nz,.mScNo
   ld hl,(DocChaSt)
   ld de,(RmOld+2)
   or a
   sbc hl,de
-  jr c,rMScNo    ; the edit above it
+  jr c,.mScNo    ; the edit above it
   ld hl,RmOld+2
   ld de,RmOld
   ld bc,2*MAXROW-2
@@ -90,7 +90,7 @@ rmScrl:
 
 ; EditorRowMoveScrollNo
 
-rMScNo:
+.mScNo:
 
   scf
   ret
@@ -120,7 +120,7 @@ rmPres:
   ld a,(hl)
   ld (hl),0
   or a
-  jr z,rmPrj
+  jr z,.prj
   ld a,(TexRows)
   dec a          ; the view moved a
   ld b,a         ; line first
@@ -130,14 +130,14 @@ rmPres:
 ; J: the first old row from DisRow that
 ; starts at or past the removed bytes.
 
-rmPrj:
+.prj:
 
   ld a,(DisRow)
   ld (RmJ),a
 
 ; EditorRowMoveFindOld
 
-rmFj:
+.fj:
 
   ld a,(RmJ)
   ld hl,RmOcnt
@@ -147,15 +147,15 @@ rmFj:
   ld de,(RmEnd)
   or a
   sbc hl,de
-  jr nc,rmFj1
+  jr nc,.fj1
   ld hl,RmJ
   inc (hl)
-  jr rmFj
+  jr .fj
 
 ; Where it starts now, and the new row
 ; that starts there: J+1, J or J-1.
 
-rmFj1:
+.fj1:
 
   ld a,(RmJ)
   call rmOlda
@@ -166,11 +166,11 @@ rmFj1:
   inc a
   call rmNewt
   ld c,5         ; a line came: rows
-  jr z,rmHit     ; move down
+  jr z,.hit      ; move down
   ld a,(RmJ)
   call rmNewt
   ld c,0
-  jr z,rmHit
+  jr z,.hit
   ld a,(RmJ)
   or a
   ret z
@@ -182,19 +182,19 @@ rmFj1:
 ; Row I = A matches: C 5 down, 4 up, 0
 ; in place.
 
-rmHit:
+.hit:
 
   ld (RmI),a
   ld b,a
   ld a,(DisRow)
   cp b
-  jr z,rmHit1    ; I = DisRow: that row
+  jr z,.hit1     ; I = DisRow: that row
                  ; is still rendered
-  jr nc,rMNone   ; above the damage
+  jr nc,.mNone   ; above the damage
   ld a,b
   dec a
 
-rmHit1:
+.hit1:
 
   inc a
   ld (DisEndRo),a
@@ -203,16 +203,16 @@ rmHit1:
   ret z          ; rows from I as they
                  ; were
   cp 4
-  jr nz,rmDown
+  jr nz,.down
   ld a,1
   ld (RmBot),a
   ld a,(RmI)
-  jr rmRot
+  jr .rot
 
 ; A line came: the rows from J = I-1
 ; move down.
 
-rmDown:
+.down:
 
   ld a,(RmI)
   dec a
@@ -221,7 +221,7 @@ rmDown:
 ; row A to the last text row: C = 4 up,
 ; 5 down. Mark the rows for the flush.
 
-rmRot:
+.rot:
 
   ld (RmJ),a
   ld e,a
@@ -231,7 +231,7 @@ rmRot:
   ld a,(TexRows)
   dec a
   sub e
-  jr z,rmMark
+  jr z,.mark
   ld b,0
   push bc
   ld b,c
@@ -239,7 +239,7 @@ rmRot:
   ld a,b
   ld b,0
   cp 4
-  jr z,rMRUp
+  jr z,.mRUp
   add hl,bc      ; down: the last slot
   ld a,(hl)      ; comes to row J
   ld d,h
@@ -248,11 +248,11 @@ rmRot:
   lddr
   ld (de),a
   pop bc
-  jr rmMark
+  jr .mark
 
 ; EditorRowMoveRotateUp
 
-rMRUp:
+.mRUp:
 
   ld a,(hl)      ; up: row J's slot
   ld d,h         ; goes last
@@ -264,7 +264,7 @@ rMRUp:
 
 ; Mark rows J to the last text row.
 
-rmMark:
+.mark:
 
   ld a,(RmJ)
   ld e,a
@@ -276,17 +276,17 @@ rmMark:
 
 ; EditorRowMoveMarkLoop
 
-rmMklo:
+.mklo:
 
   ld (hl),1
   inc hl
   dec a
-  jr nz,rmMklo
+  jr nz,.mklo
   ret
 
 ; EditorRowMoveNone
 
-rMNone:
+.mNone:
 
   ld a,(TexRows)
   ld (DisEndRo),a
@@ -317,7 +317,7 @@ rmNewt:
   ld b,a
   ld hl,LayRowCo
   cp (hl)
-  jr nc,rmNew1
+  jr nc,.new1
   push bc
   rst $28
   pop bc
@@ -329,7 +329,7 @@ rmNewt:
 
 ; EditorRowMoveNewAbsent
 
-rmNew1:
+.new1:
 
   ld a,b
   or a           ; A < TexRows: NZ

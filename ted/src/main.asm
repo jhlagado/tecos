@@ -27,7 +27,7 @@ entry:
   ld de,MINTOP
   or a
   sbc hl,de
-  jr c,entMem
+  jr c,.mem
   ld sp,(BDOSVEC)
   ld hl,(BDOSVEC)
   ld de,STASIZ
@@ -41,7 +41,7 @@ entry:
 
 ; EditorEntryMemory
 
-entMem:
+.mem:
   ld de,ErrPre
   call entTex
   ld de,MemTex
@@ -88,18 +88,18 @@ mainLoop:
   cp STAHLP      ; A help page goes at
                  ; the next key, and F1
                  ; shows the one after.
-  jr c,mainHl
+  jr c,.hl
   ld (hl),STAREA
-  jr mainKe
+  jr .ke
 
 ; No page shown: F1 starts at the
 ; first.
 
-mainHl:
+.hl:
   xor a
   ld (HelpPg),a
 
-mainKe:
+.ke:
   pop af
   ld hl,SelShf   ; Shift is read again
   ld (hl),0      ; with each key.
@@ -285,7 +285,7 @@ comSs3:
   call reaEscBy
   jr c,comUns
   cp 'P'
-  jr z,comHlp
+  jr z,.hlp
   cp 'R'
   jp z,comOpn
   jr comArr
@@ -295,20 +295,20 @@ comSs3:
 ; page's code is nine past the one
 ; before.
 
-comHlp:
+.hlp:
   ld hl,HelpPg
   ld a,(hl)
   or a
-  jr nz,hlpNxt
+  jr nz,.nxt
   ld a,STAHLP-9  ; Before the first.
 
-hlpNxt:
+.nxt:
   add a,9
   cp STAHLP+90   ; Past the tenth.
-  jr c,hlpSho
+  jr c,.sho
   xor a
 
-hlpSho:
+.sho:
   ld (hl),a
   ld (Status),a
   jr comRen
@@ -318,10 +318,10 @@ hlpSho:
 comQui:
   ld a,(Flags)
   and FLADIR
-  jr z,comExi
+  jr z,.exi
   ld a,(Flags)
   and FLACONQU
-  jr nz,comExi
+  jr nz,.exi
   ld a,(Flags)
   or FLACONQU
   ld (Flags),a
@@ -332,7 +332,7 @@ comQui:
 
 ; EditorCommandExit
 
-comExi:
+.exi:
   call sesWri
 
 ; Callable exit suffix. comExi writes
@@ -404,7 +404,7 @@ reaEscBy:
 
 ; EditorReadEscapeLoop
 
-reaEscLo:
+.escLo:
   ld de,$00FF
   ld c,6
   call callBdos
@@ -415,7 +415,7 @@ reaEscLo:
   ld (ScratchA),hl
   ld a,h
   or l
-  jr nz,reaEscLo
+  jr nz,.escLo
   scf
   ret
 

@@ -17,21 +17,21 @@ stChos:
   ld a,(Fcb+1)
   cp ' '         ; Blank: no name on the
                  ; tail.
-  jr z,stCh0     ; No name: the bare
+  jr z,.ch0      ; No name: the bare
                  ; rule.
   ld a,1         ; Marks a named start.
-  ld (stTail0),a
+  ld (StTail0),a
   ld a,(MainNm)  ; Did TED.PRJ give a
                  ; MAIN?
   cp ' '
-  jr nz,stCh02   ; MAIN stands, so
+  jr nz,.ch02    ; MAIN stands, so
                  ; pending MAIN is not
                  ; used.
   ld a,(SesFl2)
   and 2          ; A chained open or
                  ; flip keeps pending
                  ; MAIN.
-  jr nz,stCh02
+  jr nz,.ch02
   ld hl,SesPmn   ; A name typed on the
                  ; tail clears it.
   call stClrn
@@ -39,14 +39,14 @@ stChos:
 ; A flip back to the work file gets
 ; its place.
 
-stCh02:
+.ch02:
   ld a,(SesFl2)  ; The second flags.
   and 1          ; The place flag.
-  jr z,stCh03
+  jr z,.ch03
   ld hl,(StLine)
   ld a,h
   or l
-  jr nz,stCh03   ; A line on the tail
+  jr nz,.ch03    ; A line on the tail
                  ; wins.
   ld hl,Fcb+1
   ld de,SesWrk
@@ -54,14 +54,14 @@ stCh02:
                  ; The tail's name must
                  ; be the work file's.
 
-stCh04:
+.ch04:
   ld a,(de)
   cp (hl)
-  jr nz,stCh03   ; Different: a plain
+  jr nz,.ch03    ; Different: a plain
                  ; open at the top.
   inc hl
   inc de
-  djnz stCh04
+  djnz .ch04
   ld a,1         ; stPlac restores the
                  ; saved place.
   ld (StRest),a
@@ -69,22 +69,22 @@ stCh04:
 ; With a name, a bad TED.PRJ is only
 ; a message.
 
-stCh03:
+.ch03:
   ld hl,(StBad)  ; Was TED.PRJ bad?
   ld a,h
   or l
   ret z          ; Valid: nothing to
                  ; show.
-  jr stChbt      ; Shared with the bare
+  jr .chbt       ; Shared with the bare
                  ; rule. The bare rule
                  ; starts with a bad
                  ; TED.PRJ.
 
-stCh0:
+.ch0:
   ld hl,(StBad)
   ld a,h
   or l
-  jr z,stCh1     ; Valid: on down the
+  jr z,.ch1      ; Valid: on down the
                  ; rule.
 
 ; Open it at the bad line.
@@ -95,7 +95,7 @@ stCh0:
                  ; message, for either
                  ; kind of start.
 
-stChbt:
+.chbt:
   ld a,STAPRJ
   ld (StSta),a   ; Shown at the first
                  ; draw.
@@ -104,14 +104,14 @@ stChbt:
 ; An error held and not yet shown
 ; comes next.
 
-stCh1:
+.ch1:
   ld a,(SesFlg)
 
 ; Held, and not yet shown?
 
   and SFERR+SFSHO
   cp SFERR
-  jr nz,stCh2    ; No: on down the rule.
+  jr nz,.ch2     ; No: on down the rule.
   ld hl,SesEfl
   call stSetf    ; The error's file is
                  ; the one to open.
@@ -139,7 +139,7 @@ stCh1:
 
 ; Then the work file, at its place.
 
-stCh2:
+.ch2:
   ld hl,SesWrk   ; The work file's name.
   ld a,(hl)
   cp ' '
@@ -203,11 +203,11 @@ stCh3:
 ; ????????.ASM matches every .ASM in
 ; the area.
 
-stCh4:
+.ch4:
   ld (hl),'?'    ; Any character
                  ; matches.
   inc hl
-  djnz stCh4
+  djnz .ch4
   ld (hl),'A'    ; The type is fixed.
   inc hl
   ld (hl),'S'
@@ -268,7 +268,7 @@ stPlac:
                  ; restore.
   dec a          ; Only 1 is a saved
                  ; place.
-  jr nz,stPl1    ; 0 or 2: a line and
+  jr nz,.pl1     ; 0 or 2: a line and
                  ; column.
   ld hl,(SesCur)
   call stClmp    ; A file changed
@@ -286,21 +286,21 @@ stPlac:
   sbc hl,de      ; Compares the two.
   add hl,de      ; HL restored, SBC's
                  ; carry kept.
-  jr c,stPla1    ; A top before the
+  jr c,.pla1     ; A top before the
                  ; cursor stands.
   ex de,hl       ; A top past the cursor
                  ; becomes the cursor.
                  ; The top goes to its
                  ; line's start.
 
-stPla1:
+.pla1:
   call navLinSt
   ld (Top),hl
   ret
 
 ; A line and column, if any.
 
-stPl1:
+.pl1:
 
 ; The line asked for.
 
@@ -314,11 +314,11 @@ stPl1:
                  ; HL at the line's
                  ; start.
 
-stPw1:
+.pw1:
   dec bc         ; Line 1 needs no walk.
   ld a,b
   or c
-  jr z,stPw8     ; At the line asked
+  jr z,.pw8      ; At the line asked
                  ; for.
   push bc
   push hl
@@ -329,7 +329,7 @@ stPw1:
                  ; for a walk past the
                  ; end.
   pop bc
-  jr c,stPw7     ; No next line.
+  jr c,.pw7      ; No next line.
   push de        ; DE holds the line's
                  ; start.
   ld de,(Length)
@@ -339,7 +339,7 @@ stPw1:
   add hl,de      ; Leaves HL and the
                  ; zero flag from SBC.
   pop de
-  jr nz,stPw1    ; Not the end: on to
+  jr nz,.pw1     ; Not the end: on to
                  ; the next line. Past
                  ; the end: the empty
                  ; line after a final LF
@@ -347,25 +347,25 @@ stPw1:
                  ; last real one is
                  ; used.
 
-stPw7:
+.pw7:
   ex de,hl       ; HL at the last line's
                  ; start. Then along the
                  ; line, for a build
                  ; error.
 
-stPw8:
+.pw8:
   ld a,(StCol)   ; The error's column.
   or a
-  jr z,stPw9     ; No column.
+  jr z,.pw9      ; No column.
   ld b,a         ; The count, from 1.
                  ; Column less one
                  ; bytes, to the line's
                  ; end.
 
-stPw2:
+.pw2:
   dec b          ; Column 1 is the
                  ; line's start.
-  jr z,stPw9
+  jr z,.pw9
   push bc
   push hl
   call bufBytAt  ; A the byte at HL,
@@ -373,17 +373,17 @@ stPw2:
                  ; end.
   pop hl
   pop bc
-  jr c,stPw9     ; The text's end.
+  jr c,.pw9      ; The text's end.
   cp 13          ; The CR ends the line.
-  jr z,stPw9
+  jr z,.pw9
   cp 10          ; So does a bare LF.
-  jr z,stPw9
+  jr z,.pw9
   inc hl         ; One byte along.
-  jr stPw2
+  jr .pw2
 
 ; Wherever the walk stopped.
 
-stPw9:
+.pw9:
 
 ; The new cursor.
 

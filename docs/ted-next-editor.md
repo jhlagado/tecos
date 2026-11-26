@@ -145,13 +145,13 @@ function keys (F1 help, F3 open, F5 run, F9 build; `^T` is retired):
 The Ctrl-U redo choice keeps TECM8's useful Ctrl-Y delete-line convention.
 Ctrl-G currently deletes and must not silently become Go To. Copy clears the
 selection after committing its snapshot; subsequent editing cannot change what
-Paste inserts. Typing/newline/paste replace a nonempty selection. An empty
+Paste inserts. Typing/Newline/paste replace a nonempty selection. An empty
 selection is harmless. Keep command policy centralized and discoverable.
 
 Undo belongs in the disk-backed edit history with a bounded RAM cache. Retain
 references to the original/inserted snapshot data rather than duplicating large
 removed text in RAM. Coalesce adjacent typing/backspacing into useful actions;
-break groups at movement, commands, newline and changes of edit kind. Cut,
+break groups at movement, commands, Newline and changes of edit kind. Cut,
 paste, indentation and replacement are atomic history actions. New edits after
 Undo discard the redo branch. Dirty state tracks the saved revision, not just
 whether Undo occurred. Evict/compact complete history actions only, preserving

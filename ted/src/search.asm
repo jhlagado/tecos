@@ -17,14 +17,14 @@ seaBeg:
   ld hl,QueLen
   ld de,SeaPro
   call litInp
-  jr c,seaCan
+  jr c,.can
   ld a,(QueLen)
   or a
   jp nz,seaAcc
 
 ; EditorSearchCancel
 
-seaCan:
+.can:
 
   ld hl,Dma
   ld de,QueLen
@@ -58,69 +58,69 @@ litInp:
 
 ; EditorLiteralInputRender
 
-litInpr1:
+.inpr1:
 
   ld de,(RenCol)
   call renLit
 
 ; EditorLiteralInputRead
 
-litInpRe:
+.inpRe:
 
   call readByte
   cp 27
-  jr z,litInpCa
+  jr z,.inpCa
   cp 13
   ret z
   cp 8
-  jr z,litInpDe
+  jr z,.inpDe
   cp 9
-  jr z,litInpAp
+  jr z,.inpAp
   cp 32
-  jr c,litInpRi
+  jr c,.inpRi
   cp 127
-  jr c,litInpAp
-  jr z,litInpDe
+  jr c,.inpAp
+  jr z,.inpDe
 
 ; EditorLiteralInputRing
 
-litInpRi:
+.inpRi:
 
   ld a,7
   call outByt
-  jr litInpRe
+  jr .inpRe
 
 ; EditorLiteralInputDelete
 
-litInpDe:
+.inpDe:
 
   ld hl,(RenPoi)
   ld a,(hl)
   or a
-  jr z,litInpRi
+  jr z,.inpRi
   dec (hl)
-  jr litInpr1
+  jr .inpr1
 
 ; EditorLiteralInputAppend
 
-litInpAp:
+.inpAp:
 
   ld c,a
   ld hl,(RenPoi)
   ld a,(hl)
   cp QUECAP
-  jr nc,litInpRi
+  jr nc,.inpRi
   inc (hl)
   inc hl
   ld e,a
   ld d,0
   add hl,de
   ld (hl),c
-  jr litInpr1
+  jr .inpr1
 
 ; EditorLiteralInputCancel
 
-litInpCa:
+.inpCa:
 
   scf
   ret
@@ -153,7 +153,7 @@ renLit:
   ld a,(RenCou)
   add a,b
   sub c
-  jr c,renLitVi
+  jr c,.litVi
   ld e,a
   ld d,0
   add hl,de
@@ -163,24 +163,24 @@ renLit:
 
 ; EditorRenderLiteralVisible
 
-renLitVi:
+.litVi:
 
   ld a,b
   or a
-  jr z,renLitFi
+  jr z,.litFi
 
 ; EditorRenderLiteralLoop
 
-renLitLo:
+.litLo:
 
   ld a,(hl)
   cp 9
-  jr nz,renLitBy
+  jr nz,.litBy
   ld a,'>'
 
 ; EditorRenderLiteralByte
 
-renLitBy:
+.litBy:
 
   push hl
   push bc
@@ -188,11 +188,11 @@ renLitBy:
   pop bc
   pop hl
   inc hl
-  djnz renLitLo
+  djnz .litLo
 
 ; EditorRenderLiteralFill
 
-renLitFi:
+.litFi:
 
   ld a,(RenCou)
   ld h,a
@@ -252,14 +252,14 @@ seaNor:
   or a
   sbc hl,de
   pop hl
-  jr c,seaStaRe
+  jr c,.staRe
   sbc hl,hl
   ld a,STAWRA
   ld (Status),a
 
 ; EditorSearchStartReady
 
-seaStaRe:
+.staRe:
 
   ld (ScratchB),hl
 
@@ -337,11 +337,11 @@ seaPrv:
 
 ; EditorSearchPreviousStep
 
-seaPr1:
+.pr1:
 
   ld a,h
   or l
-  jr nz,seaPr2
+  jr nz,.pr2
 
 ; Past the start: on from the end.
 
@@ -351,7 +351,7 @@ seaPr1:
 
 ; EditorSearchPreviousTry
 
-seaPr2:
+.pr2:
 
   dec hl
   ld (ScratchB),hl
@@ -365,7 +365,7 @@ seaPr2:
   call repMatAt
   jr z,seaFou
   ld hl,(ScratchB)
-  jr seaPr1
+  jr .pr1
 
 ; EditorSearchCodeEnd
 

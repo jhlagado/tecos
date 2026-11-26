@@ -34,13 +34,13 @@ selScr:
   ld hl,(CfgCol)
   ld a,(CfgFla)
   and CFGPRO
-  jr z,selScrCl
+  jr z,.scrCl
   push hl
   ld hl,ABIBAS
   ld de,AbiTag
   call comExtEq
   pop hl
-  jr nz,selScrCl
+  jr nz,.scrCl
   ld a,(ABIMAJ)  ; TEC-OS's abi.inc
                  ; names the table's
                  ; bytes
@@ -48,28 +48,28 @@ selScr:
 
 ; only ABI 5: no word is read at C008h
 
-  jr nz,selScrCl
+  jr nz,.scrCl
   push hl
   ld c,TNINFO    ; the service by its
                  ; name in abi.inc
   call ABICALL
   pop de
-  jr c,selScrh6  ; carry: the service
+  jr c,.scrh6    ; carry: the service
                  ; failed
   ld a,l
   or a
-  jr nz,selScrh7
+  jr nz,.scrh7
 
-selScrh6:
+.scrh6:
   ex de,hl
-  jr selScrCl
+  jr .scrCl
 
-selScrh7:
+.scrh7:
   ld (TrmIch),a
 
 ; EditorSelectScreenClamp
 
-selScrCl:
+.scrCl:
   ld a,l
   ld bc,MINCOL*256+MAXCOL
   call claSiz
@@ -87,12 +87,12 @@ selScrCl:
 
 claSiz:
   cp b
-  jr nc,claSizHi
+  jr nc,.sizHi
   ld a,b
 
 ; EditorClampSizeHigh
 
-claSizHi:
+.sizHi:
   cp c
   ret c
   ld a,c
@@ -128,30 +128,30 @@ present:
 presBody:
   ld a,(DocPenCh)
   or a
-  jr z,presNoCh
+  jr z,.noCh
   xor a
   ld (DisStaVa),a
 
 ; EditorPresentNoDocumentChange
 
-presNoCh:
+.noCh:
   call layPre
   call selMrg    ; the selection's rows
   or a
-  jp z,disSta
+  jp z,.sta
   cp 4
-  jr c,presNoSc
+  jr c,.noSc
   call trmMove   ; the view moved a
                  ; line: move the
                  ; picture too
   ld a,1
-  jr disPar
+  jr .par
 
 ; EditorPresentNoScroll
 
-presNoSc:
+.noSc:
   cp 3
-  jr nz,disPar
+  jr nz,.par
   ld de,CleHom
   call outTex
   xor a
@@ -161,7 +161,7 @@ presNoSc:
 
 ; EditorDisplayPartial
 
-disPar:
+.par:
   ld c,a
   ld a,b
   ld (DisRow),a
@@ -170,12 +170,12 @@ disPar:
   ld a,c
   cp 1
   ld a,(TexRows)
-  jr nz,disEndRe
+  jr nz,.endRe
   ld a,d
 
 ; EditorDisplayEndReady
 
-disEndRe:
+.endRe:
   ld (DisEndRo),a
   ld a,c
   cp 2
@@ -184,7 +184,7 @@ disEndRe:
 
 ; EditorDisplayRowLoop
 
-disRowLo:
+.rowLo:
   ld de,CurPre
   call outTex
   ld a,(DisRow)
@@ -198,7 +198,7 @@ disRowLo:
   call outByt
   ld a,(DisRow)
   call layGetRo
-  jr c,disBlaRo
+  jr c,.blaRo
   ld (RenPoi),hl
   ld (RenCol),de
   ld (RenColHi),a
@@ -209,54 +209,54 @@ disRowLo:
   ld a,(Columns)
   ld hl,RenCou
   cp (hl)
-  jr z,disNexRo
+  jr z,.nexRo
 
 ; EditorDisplayBlankRow
 
-disBlaRo:
+.blaRo:
   ld de,EraLin
   call outTex
 
 ; EditorDisplayNextRow
 
-disNexRo:
+.nexRo:
   ld hl,DisRow
   inc (hl)
   ld a,(DisEndRo)
   cp (hl)
-  jr nz,disRowLo
+  jr nz,.rowLo
   call rmBotr    ; a new bottom row
-  jr nc,disRowLo
+  jr nc,.rowLo
 
 ; EditorDisplayStatus
 
-disSta:
+.sta:
   ld a,(DisStaVa)
   or a
-  jr z,disRefSt
+  jr z,.refSt
   ld a,(Flags)
   and FLADIR
   ld b,a
   ld a,(DisLasFl)
   cp b
-  jr nz,disRefSt
+  jr nz,.refSt
   ld a,(Status)
   ld b,a
   ld a,(DisLasSt)
   cp b
-  jr nz,disRefSt
+  jr nz,.refSt
   ld hl,(Cursor)
   ld de,(DisLasCu)
   or a
   sbc hl,de
-  jr nz,disRefSt
+  jr nz,.refSt
   ld de,CurPre
   call outTex
   jp posCur
 
 ; EditorDisplayRefreshStatus
 
-disRefSt:
+.refSt:
   ld a,(Flags)
   and FLADIR
   ld (DisLasFl),a
@@ -287,21 +287,21 @@ disPaiLi:
   rst $20
   ret c
   cp 9
-  jr z,disTab
+  jr z,.tab
   call selAtt
   call renCel
-  jr disAdv
+  jr .adv
 
 ; EditorDisplayTab
 
-disTab:
+.tab:
   ld hl,(RenCol)
   call navNexTa
   ld (ScratchB),hl
 
 ; EditorDisplayTabLoop
 
-disTabLo:
+.tabLo:
   ld a,' '
   call selAtt
   call renCel
@@ -313,11 +313,11 @@ disTabLo:
   ld de,(ScratchB)
   or a
   sbc hl,de
-  jr nz,disTabLo
+  jr nz,.tabLo
 
 ; EditorDisplayAdvance
 
-disAdv:
+.adv:
   ld hl,(RenPoi)
   inc hl
   ld (RenPoi),hl
@@ -337,7 +337,7 @@ ensVie:
   ld de,(LayOriTo)
   or a
   sbc hl,de
-  jr nz,ensDis
+  jr nz,.dis
 
 ; A cursor at or past the start of the
 ; line after a full set of cached rows
@@ -350,31 +350,31 @@ ensVie:
   ld a,(LayRowCo)
   ld hl,TexRows
   cp (hl)
-  jr nz,ensLook
+  jr nz,.look
   rst $28
   ld de,(Length)
   or a
   sbc hl,de
-  jr nc,ensLook
+  jr nc,.look
   add hl,de
   ex de,hl
   ld hl,(Cursor)
   or a
   sbc hl,de
-  jr nc,ensDis
+  jr nc,.dis
 
 ; EditorEnsureLookup
 
-ensLook:
+.look:
   ld hl,(Cursor)
   call layFinLi
-  jr c,ensDis
+  jr c,.dis
   ld b,a
-  jr ensRowRe
+  jr .rowRe
 
 ; EditorEnsureDiscover
 
-ensDis:
+.dis:
 
 ; A move of one line past either end of
 ; the cached rows shifts the cache
@@ -383,13 +383,13 @@ ensDis:
 
   ld a,(TrmSha)
   or a
-  jr z,ensDisco
+  jr z,.disco
   call layScrl
-  jr nc,ensRowRe
+  jr nc,.rowRe
 
 ; EditorEnsureDiscoverCold
 
-ensDisco:
+.disco:
 
 ; Once outside the cached viewport,
 ; repeated lookups cannot help the cold
@@ -403,46 +403,46 @@ ensDisco:
 
 ; EditorEnsureVertical
 
-ensVer:
+.ver:
   ld de,(Top)
   or a
   sbc hl,de
-  jr nc,ensCouRo
+  jr nc,.couRo
   ld hl,(ScratchA)
   ld (Top),hl
 
 ; EditorEnsureCountRows
 
-ensCouRo:
+.couRo:
   ld hl,(Top)
   ld b,0
 
 ; EditorEnsureRowLoop
 
-ensRowLo:
+.rowLo:
   ld de,(ScratchA)
   push hl
   or a
   sbc hl,de
   pop hl
-  jr z,ensRowRe
+  jr z,.rowRe
   call navNexLi
-  jr c,ensRowRe
+  jr c,.rowRe
   inc b
   ld a,(TexRows)
   dec a
   cp b
-  jr nc,ensRowLo
+  jr nc,.rowLo
   ld hl,(Top)
   call navNexLi
-  jr c,ensRowRe
+  jr c,.rowRe
   ld (Top),hl
   ld hl,(ScratchA)
-  jr ensVer
+  jr .ver
 
 ; EditorEnsureRowReady
 
-ensRowRe:
+.rowRe:
   ld a,b
   ld (CurScrRo),a
   call navCurCo
@@ -452,15 +452,15 @@ ensRowRe:
   ld d,0
   ld a,c
   or a
-  jr nz,ensHor
+  jr nz,.hor
   push hl
   sbc hl,de
   pop hl
-  jr c,ensNoHor
+  jr c,.noHor
 
 ; EditorEnsureHorizontal
 
-ensHor:
+.hor:
 
 ; Keep the cursor in the final column:
 ; Hor = column-(width-1).
@@ -473,11 +473,11 @@ ensHor:
   sbc a,0
   ld (HorHig),a
   ex de,hl
-  jr ensColRe
+  jr .colRe
 
 ; EditorEnsureNoHorizontal
 
-ensNoHor:
+.noHor:
   xor a
   ld (HorHig),a
   ld de,0
@@ -485,7 +485,7 @@ ensNoHor:
 
 ; EditorEnsureColumnReady
 
-ensColRe:
+.colRe:
   ld a,l
   ld (CurScrCo),a
   jp layTopup
@@ -501,24 +501,24 @@ renCel:
   ld d,a
   ld a,(RenColHi)
   cp d
-  jr c,renCelAd
-  jr nz,renCelVi
+  jr c,.celAd
+  jr nz,.celVi
   ld hl,(RenCol)
   ld de,(Hor)
   push hl
   or a
   sbc hl,de
   pop hl
-  jr c,renCelAd
+  jr c,.celAd
 
 ; EditorRenderCellVisible
 
-renCelVi:
+.celVi:
   ld a,(Columns)
   ld d,a
   ld a,(RenCou)
   cp d
-  jr nc,renCelAd
+  jr nc,.celAd
   ld a,(ScratchC)
   call outByt
   ld hl,(RenCou)
@@ -527,7 +527,7 @@ renCelVi:
 
 ; EditorRenderCellAdvance
 
-renCelAd:
+.celAd:
   ld hl,(RenCol)
   inc hl
   ld (RenCol),hl
@@ -571,12 +571,12 @@ renSta:
   call staCou
   ld a,c
   or a
-  jr z,staExtRe
+  jr z,.extRe
   inc c
 
 ; EditorStatusExtensionReady
 
-staExtRe:
+.extRe:
 
 ; D is the base length and C the
 ; extension with its dot. E is the
@@ -586,29 +586,29 @@ staExtRe:
   ld e,255
   ld a,(StaMesCe)
   or a
-  jr z,staLayPr
+  jr z,.layPr
   ld b,a
   ld a,(Columns)
   sub b
   ld b,a
   sub 7
-  jr c,staNoNam
+  jr c,.noNam
   sub c
-  jr c,staNoNam
-  jr z,staNoNam
+  jr c,.noNam
+  jr z,.noNam
   cp d
-  jr nc,staLayPr
+  jr nc,.layPr
   ld e,a
 
 ; EditorStatusLayoutPrefix
 
-staLayPr:
+.layPr:
   ld d,1
-  jr staLayRe
+  jr .layRe
 
 ; EditorStatusNoName
 
-staNoNam:
+.noNam:
   ld e,0
   ld a,b
   cp 6
@@ -618,30 +618,30 @@ staNoNam:
 
 ; EditorStatusLayoutReady
 
-staLayRe:
+.layRe:
   ld hl,StaPre
   ld a,d
   or a
-  jr nz,staPreRe
+  jr nz,.preRe
   ld hl,StaPre+5
 
 ; EditorStatusPrefixReady
 
-staPreRe:
+.preRe:
   push de
   ex de,hl
   call staBeg
   pop de
   ld a,e
   or a
-  jr z,staNamDo
+  jr z,.namDo
   ld hl,Fcb+1
   ld b,8
   ld c,e
   call staNamPa
   ld a,(Fcb+9)
   cp ' '
-  jr z,staNamSp
+  jr z,.namSp
   ld a,'.'
   rst $10
   ld hl,Fcb+9
@@ -651,41 +651,41 @@ staPreRe:
 
 ; EditorStatusNameSpace
 
-staNamSp:
+.namSp:
   ld a,' '
   rst $10
 
 ; EditorStatusNameDone
 
-staNamDo:
+.namDo:
   ld a,(Flags)
   and FLADIR
   ld a,' '
-  jr z,staDirRe
+  jr z,.dirRe
   ld a,'*'
 
 ; EditorStatusDirtyReady
 
-staDirRe:
+.dirRe:
   rst $10
   ld a,(StaMesCe)
   or a
-  jr nz,staMesSh
+  jr nz,.mesSh
   ld a,' '
   rst $10
   ld a,' '
   rst $10
   call staPosN
-  jr staHinCh
+  jr .hinCh
 
 ; EditorStatusMessageShown
 
-staMesSh:
+.mesSh:
   call staMes
 
 ; EditorStatusHintsCheck
 
-staHinCh:
+.hinCh:
 
 ; Key hints appear only when they fit in
 ; the remaining cells.
@@ -708,17 +708,17 @@ staCou:
 
 ; EditorStatusCountLoop
 
-staCouLo:
+.couLo:
   ld a,(hl)
   cp ' '
-  jr z,staCouSk
+  jr z,.couSk
   inc c
 
 ; EditorStatusCountSkip
 
-staCouSk:
+.couSk:
   inc hl
-  djnz staCouLo
+  djnz .couLo
   ret
 
 ; Output at most C of the B Fcb name
@@ -729,10 +729,10 @@ staCouSk:
 staNamPa:
   ld a,(hl)
   cp ' '
-  jr z,staNamSk
+  jr z,.namSk
   ld a,c
   or a
-  jr z,staNamSk
+  jr z,.namSk
   dec c
   ld a,(hl)
   push hl
@@ -743,7 +743,7 @@ staNamPa:
 
 ; EditorStatusNameSkip
 
-staNamSk:
+.namSk:
   inc hl
   djnz staNamPa
   ret
@@ -778,12 +778,12 @@ staPosN:
   ld a,h
   or l
   ld a,(LayCol+2)
-  jr nz,staPosC
+  jr nz,.posC
   inc a
 
 ; EditorStatusPositionColumn
 
-staPosC:
+.posC:
   jp staDec24
 
 ; Output an unsigned 24-bit value in
@@ -827,31 +827,31 @@ staDecPl:
 
 ; EditorStatusDecimalSubtract
 
-staDeclo:
+.declo:
   ld a,(ScratchB)
   ld hl,(ScratchA)
   or a
   sbc hl,de
   sbc a,c
-  jr c,staDecDi
+  jr c,.decDi
   inc b
   ld (ScratchA),hl
   ld (ScratchB),a
-  jr staDeclo
+  jr .declo
 
 ; EditorStatusDecimalDigit
 
-staDecDi:
+.decDi:
   ld a,b
   or a
-  jr nz,staDecOu
+  jr nz,.decOu
   ld a,(ScratchC+1)
   or a
   ret z
 
 ; EditorStatusDecimalOutput
 
-staDecOu:
+.decOu:
   ld a,b
   add a,'0'
   rst $10
@@ -866,14 +866,14 @@ staFil:
   ld a,(Columns)
   ld hl,RenCou
   cp (hl)
-  jr z,staFil1
+  jr z,.fil1
   ld a,' '
   rst $10
   jr staFil
 
 ; EditorStatusFilled
 
-staFil1:
+.fil1:
   ld de,RevOff
   call outTex
   jp posCur
@@ -903,36 +903,36 @@ staMes:
   or a
   ret z
   add a,a
-  jr c,staSeaMe
+  jr c,.seaMe
   cp STASAV*2
-  ld de,staSavTe
-  jr z,staMesTe
+  ld de,StaSavTe
+  jr z,.mesTe
   cp STAFUL*2
-  ld de,staFulTe
-  jr z,staMesTe
+  ld de,StaFulTe
+  jr z,.mesTe
   cp STADIS*2
-  ld de,staDisTe
-  jr z,staMesTe
+  ld de,StaDisTe
+  jr z,.mesTe
   cp STAUNNAM*2
-  ld de,staUnnTe
-  jr z,staMesTe
+  ld de,StaUnnTe
+  jr z,.mesTe
   cp STAERR*2
-  jr z,staMese
+  jr z,.mese
   cp STASES*2
-  ld de,staSest
-  jr z,staMesTe
+  ld de,StaSest
+  jr z,.mesTe
   cp STANOS*2
-  ld de,staNost
-  jr z,staMesTe
+  ld de,StaNost
+  jr z,.mesTe
   cp STACHA*2
-  ld de,staChat
-  jr z,staMesTe
+  ld de,StaChat
+  jr z,.mesTe
   cp STAPRJ*2
-  ld de,staPrjt
-  jr z,staMesTe
+  ld de,StaPrjt
+  jr z,.mesTe
   cp STASAVCO*2
-  jr c,staMesDo
-  ld de,staSavFa
+  jr c,.mesDo
+  ld de,StaSavFa
   call staSepTe
   ld a,(Status)
   or a
@@ -947,25 +947,25 @@ staMes:
 
 ; EditorStatusMessageDone
 
-staMesDo:
+.mesDo:
   ret
 
-staMese:
+.mese:
   ld de,StaSpt
   call staSepTe
   jp staErm
 
 ; EditorStatusMessageText
 
-staMesTe:
+.mesTe:
   jr staSepTe
 
 ; EditorStatusSearchMessage
 
-staSeaMe:
+.seaMe:
   ld e,a
   ld d,0
-  ld hl,staFouTe
+  ld hl,StaFouTe
   add hl,de
   ex de,hl
 
@@ -1025,10 +1025,10 @@ staHexNi:
   and $0F
   add a,'0'
   cp '9'+1
-  jr c,staHexou
+  jr c,.hexou
   add a,7
 
-staHexou:
+.hexou:
   rst $10
   ret
 
@@ -1059,26 +1059,26 @@ outDec:
 
 ; EditorOutputDecimalLoop
 
-outDecLo:
+.decLo:
   cp 10
-  jr c,outDecRe
+  jr c,.decRe
   sub 10
   inc b
-  jr outDecLo
+  jr .decLo
 
 ; EditorOutputDecimalReady
 
-outDecRe:
+.decRe:
   ld (ScratchC),a
   ld a,b
   or a
-  jr z,outDecOn
+  jr z,.decOn
   add a,'0'
   call outByt
 
 ; EditorOutputDecimalOnes
 
-outDecOn:
+.decOn:
   ld a,(ScratchC)
   add a,'0'
   jr outByt

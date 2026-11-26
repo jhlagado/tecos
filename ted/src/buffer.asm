@@ -58,34 +58,34 @@ bufBac:
   rst $20
   pop hl
   cp 10
-  jr nz,bufBacOn
+  jr nz,.bacOn
   ld a,h
   or l
-  jr z,bufBacOn
+  jr z,.bacOn
   dec hl
   push hl
   rst $20
   pop hl
   cp 13
-  jr z,bufBacTw
+  jr z,.bacTw
   inc hl
 
 ; EditorBufferBackspaceOne
 
-bufBacOn:
+.bacOn:
 
   ld a,1
-  jr bufBacAp
+  jr .bacAp
 
 ; EditorBufferBackspaceTwo
 
-bufBacTw:
+.bacTw:
 
   ld a,2
 
 ; EditorBufferBackspaceApply
 
-bufBacAp:
+.bacAp:
 
   ld (DocSta),hl
   call bufDelAt

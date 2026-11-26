@@ -12,17 +12,17 @@ savCodSt:
 save:
   ld a,(Fcb+1)
   cp ' '
-  jp z,savUnnam
+  jp z,.unnam
   call savRolDo
   call savCopSe
   call savReqAb
-  jr nc,savWork
+  jr nc,.work
   ld a,(Flags)
   rlca
-  jr nc,savRochk
+  jr nc,.rochk
   ld a,' '
   ld (Fcb+1),a
-  jr savCon
+  jr .con
 
 ; Save read-only check (savRochk).
 ; Open copied the entry's type bytes
@@ -30,48 +30,48 @@ save:
 ; a read-only file. Refuse it with its
 ; own status before creating any file.
 
-savRochk:
+.rochk:
   ld a,(TraFcb+9)
   rlca
   ld a,STASAVRD
-  jp c,saveFail
+  jp c,.fail
 
-savWork:
+.work:
   call savSetTe
   call savReqAb
-  jr c,savCon
+  jr c,.con
   call savSetBa
   call savReqAb
-  jr nc,savPreRe
+  jr nc,.preRe
 
 ; EditorSaveConflict
 
-savCon:
+.con:
   ld a,STASAVCO
-  jp saveFail
+  jp .fail
 
 ; EditorSavePreflightReady
 
-savPreRe:
+.preRe:
   call savSetTe
   ld c,22
   rst $18
   inc a
   ld a,STASAVCR
-  jr z,saveFail
+  jr z,.fail
   ld a,1
   ld (SavSta),a
   call savWriCo
   ld a,STASAVWR
-  jr c,saveFail
+  jr c,.fail
   ld c,16
   rst $18
   inc a
   ld a,STASAVCL
-  jr z,saveFail
+  jr z,.fail
   ld a,(Flags)
   rlca
-  jr c,savInsTe
+  jr c,.insTe
   call savCopSe
   ld hl,TraFcb
   call savBuiRe
@@ -82,23 +82,23 @@ savPreRe:
   ld c,23
   rst $18
   inc a
-  jr z,savRenFa
+  jr z,.renFa
   ld a,3
   ld (SavSta),a
 
 ; EditorSaveInstallTemporary
 
-savInsTe:
+.insTe:
   call savSetTe
   ld hl,Fcb
   call savBuiRe
   ld c,23
   rst $18
   inc a
-  jr z,savRenFa
+  jr z,.renFa
   ld a,(SavSta)
   dec a
-  jr z,savSuc
+  jr z,.suc
   ld a,7
   ld (SavSta),a
   call savSetBa
@@ -114,7 +114,7 @@ savInsTe:
 
 ; EditorSaveSuccess
 
-savSuc:
+.suc:
   call pdRebas   ; The saved file is
                  ; now the document.
   call savRolDo
@@ -130,12 +130,12 @@ savSuc:
 
 ; EditorSaveRenameFailure
 
-savRenFa:
+.renFa:
   ld a,STASAVRE
 
 ; EditorSaveFail
 
-saveFail:
+.fail:
   ld (Status),a
   call savRol
   scf
@@ -150,23 +150,23 @@ saveFail:
 ; No name and rings the bell.
 ; EditorSaveUnnamed
 
-savUnnam:
+.unnam:
   ld hl,Dma
   ld (hl),0
   ld de,SavPro
   call litInp
-  jr c,savUnCan
+  jr c,.unCan
   ld hl,Dma
   ld b,(hl)
   inc hl
   call comSkiSp
-  jr z,savUnBad
+  jr z,.unBad
   call comName
   jp nc,save
 
 ; EditorSaveUnnamedBad
 
-savUnBad:
+.unBad:
   ld a,' '       ; still unnamed
   ld (Fcb+1),a
   ld a,STAUNNAM
@@ -176,7 +176,7 @@ savUnBad:
 
 ; EditorSaveUnnamedCancel
 
-savUnCan:
+.unCan:
   xor a
   ld (Status),a
   ret
@@ -202,45 +202,45 @@ savWriCo:
 
 ; EditorSaveRecordLoop
 
-savRecLo:
+.recLo:
   ld hl,(ScratchB)
   ld a,h
   or l
   ret z
   ld de,128
   sbc hl,de
-  jr c,savShoCo
+  jr c,.shoCo
   ex de,hl
-  jr savCouRe
+  jr .couRe
 
 ; EditorSaveShortCount
 
-savShoCo:
+.shoCo:
   add hl,de
 
 ; EditorSaveCountReady
 
-savCouRe:
+.couRe:
   ld (ScratchC),hl
   ld hl,(ScratchA)
   call docReaSp
   ret c
   ld a,(ScratchC)
   cp 128
-  jr nz,savStaRe
+  jr nz,.staRe
   ld a,b
   or a
-  jr nz,savDir
+  jr nz,.dir
   bit 7,c
-  jr z,savStaRe
+  jr z,.staRe
 
-savDir:
+.dir:
   ex de,hl
-  jr savRecRe
+  jr .recRe
 
 ; EditorSaveStageRecord
 
-savStaRe:
+.staRe:
   ld hl,Dma
   ld de,Dma+1
   ld bc,127
@@ -255,7 +255,7 @@ savStaRe:
 
 ; EditorSaveRecordReady
 
-savRecRe:
+.recRe:
   call setDma
   call savWriRe
   ret c
@@ -270,7 +270,7 @@ savRecRe:
 
   sbc hl,de
   ld (ScratchB),hl
-  jr savRecLo
+  jr .recLo
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveWriteRecord
@@ -291,14 +291,14 @@ savRol:
   or a
   ret z
   and 4
-  jr z,savRolTe
+  jr z,.rolTe
   call savCopSe
   ld c,19
   rst $18
 
 ; EditorSaveRollbackTemporary
 
-savRolTe:
+.rolTe:
   call savSetTe
   ld c,16
   rst $18

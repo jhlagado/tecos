@@ -74,7 +74,7 @@ StErrf:   DB    0
 
 StSta:    DB    0
 
-stTail0:
+StTail0:
   DB 0           ; 1 when the tail named
                  ; a file.
 
@@ -268,11 +268,11 @@ stZfil:
 
 ; One ^Z for each byte left.
 
-stZfi1:
+.zfi1:
   ld (hl),$1A    ; ^Z marks the rest of
                  ; the field as unused.
   inc hl
-  djnz stZfi1
+  djnz .zfi1
   ret
 
 ; A run key's build came back good: the
@@ -290,7 +290,7 @@ stRun:
   ret z          ; No run was asked for.
   res 6,(hl)     ; Used once, whatever
                  ; comes of it.
-  ld a,(stTail0)
+  ld a,(StTail0)
   or a           ; A name on the tail
                  ; ends it.
   ret nz         ; stRun returns and the
@@ -380,35 +380,35 @@ staRg:
                  ; to any byte that ends
                  ; it.
 
-staRg1:
+.rg1:
   ld a,(hl)
   cp ';'         ; A comment.
-  jr z,staRg2    ; Ends the value, and
+  jr z,.rg2      ; Ends the value, and
                  ; so do the next two.
   cp ' '         ; CR, LF or ^Z: the
                  ; value's line has
                  ; ended.
-  jr c,staRg2
+  jr c,.rg2
   ld (de),a      ; Kept only if DE then
                  ; moves past it.
   call bldSep    ; A ! or an & after a
                  ; blank would split the
                  ; chained line.
-  jr z,staRg2
+  jr z,.rg2
   inc de
   inc hl
-  djnz staRg1    ; Stops at 100 even in
+  djnz .rg1      ; Stops at 100 even in
                  ; mid-value. Back over
                  ; blanks, an empty
                  ; value's included.
 
-staRg2:
+.rg2:
   dec de
   ld a,(de)
   cp ' '         ; A blank at the end
                  ; would reach the
                  ; program.
-  jr z,staRg2    ; Keeps going back
+  jr z,.rg2      ; Keeps going back
                  ; while blanks remain.
   inc de         ; After the last byte
                  ; that counts.
@@ -436,19 +436,19 @@ stWait:
 ; Function 6 with E FF: a key, or 0
 ; for none.
 
-stWai1:
+.wai1:
   ld e,$FF
   ld c,6         ; Raw console I/O,
                  ; which doesn't echo.
   call callBdos
   or a
-  jr z,stWai1    ; No key yet.
+  jr z,.wai1     ; No key yet.
   ret            ; The key itself is
                  ; thrown away.
 
 ; A failed load clears SesWrk for
 ; StRest=1 or the error place and text
-; for StRest=2, only with stTail0=0.
+; for StRest=2, only with StTail0=0.
 ; Session persistence is attempted.
 ; staRtup jumps here with an error in A.
 ; Return to run with carry set and the
@@ -460,18 +460,18 @@ stLoaf:
 
 ; Was the file named on the tail?
 
-  ld a,(stTail0)
+  ld a,(StTail0)
   or a
-  jr nz,stLof2   ; A file named on the
+  jr nz,.lof2    ; A file named on the
                  ; tail wasn't the
                  ; session's.
   ld a,(StRest)
   dec a          ; 1, the work file at
                  ; its place.
-  jr z,stLof1    ; StRest 1: the work
+  jr z,.lof1     ; StRest 1: the work
                  ; file is what failed.
   dec a          ; 2, the error's file.
-  jr nz,stLof2   ; StRest 0: nothing of
+  jr nz,.lof2    ; StRest 0: nothing of
                  ; the session's was
                  ; used.
   ld hl,SesFlg   ; StRest 2: the error's
@@ -481,12 +481,12 @@ stLoaf:
   xor a          ; And its text goes
                  ; with it.
   ld (SesTln),a
-  jr stLof2      ; The rest of the flags
+  jr .lof2       ; The rest of the flags
                  ; as for every failure.
                  ; The work file failed:
                  ; it is no longer one.
 
-stLof1:
+.lof1:
   ld hl,SesWrk   ; Blanks make it absent
                  ; for the next start.
   call stClrn
@@ -494,7 +494,7 @@ stLof1:
 ; Every failure drops what was to
 ; happen next.
 
-stLof2:
+.lof2:
   ld hl,SesFlg
   ld a,(hl)
   and $3F        ; Clears bits 6 and 7,
@@ -523,11 +523,11 @@ stClrn:
                  ; bytes in Fcb form.
 
 
-stClr1:
+.clr1:
   ld (hl),' '    ; Blank means absent,
                  ; byte by byte.
   inc hl
-  djnz stClr1
+  djnz .clr1
   ret
 
 ; Passes over the blanks and tabs at HL.
@@ -538,7 +538,7 @@ stBlk:
   ld a,(hl)      ; The byte under the
                  ; scan.
   cp ' '
-  jr z,stBlk1    ; A blank: one more to
+  jr z,.blk1     ; A blank: one more to
                  ; pass.
   cp 9           ; Tab, which TED.PRJ
                  ; may use for a blank.
@@ -546,7 +546,7 @@ stBlk:
                  ; stops the scan. On to
                  ; the next byte.
 
-stBlk1:
+.blk1:
   inc hl
   jr stBlk
 
@@ -561,12 +561,12 @@ stDec:
                  ; One digit each time
                  ; round.
 
-stDec1:
+.dec1:
   ld a,(hl)
   sub '0'
   cp 10          ; A wraps above 9 for
                  ; anything but a digit.
-  jr nc,stDec9   ; Not a digit: the
+  jr nc,.dec9    ; Not a digit: the
                  ; number ends here.
   push hl        ; HL is needed for the
                  ; sum.
@@ -574,19 +574,19 @@ stDec1:
   ld l,e         ; HL is a copy of DE,
                  ; the number so far.
   add hl,hl      ; Times 2, then 4.
-  jr c,stDec8    ; Each carry below
+  jr c,.dec8     ; Each carry below
                  ; means past 65,535.
   add hl,hl
-  jr c,stDec8
+  jr c,.dec8
   add hl,de      ; Times 5, then 10.
-  jr c,stDec8    ; A 16-bit overflow
+  jr c,.dec8     ; A 16-bit overflow
                  ; here too.
   add hl,hl
-  jr c,stDec8    ; Past 65,535.
+  jr c,.dec8     ; Past 65,535.
   ld e,a         ; The digit joins it.
   ld d,0
   add hl,de
-  jr c,stDec8    ; The digit overflowed
+  jr c,.dec8     ; The digit overflowed
                  ; it.
   ex de,hl       ; The total stays in
                  ; DE.
@@ -596,14 +596,14 @@ stDec1:
   ld a,c
   cp 6           ; Under 6 digits so
                  ; far: go on.
-  jr c,stDec1
+  jr c,.dec1
   scf            ; A sixth digit is too
                  ; many.
   ret
 
 ; Too big: the saved pointer goes first.
 
-stDec8:
+.dec8:
   pop hl
   scf            ; Carry set: past
                  ; 65,535.
@@ -611,7 +611,7 @@ stDec8:
 
 ; The first byte past the digits.
 
-stDec9:
+.dec9:
   ld a,c
   cp 1           ; Carry only when there
                  ; were no digits.
@@ -645,7 +645,7 @@ stTail:
                  ; the name.
   call stDrvp    ; A drive before it?
   or a
-  jr z,stTai1    ; None.
+  jr z,.tai1     ; None.
   ld (StDrvt),a  ; Kept for stDrvs.
   dec hl         ; Blanks over the X: so
                  ; preCom
@@ -657,20 +657,20 @@ stTail:
                  ; Scan the first word
                  ; as the filename.
 
-stTai1:
+.tai1:
   ld a,(hl)
   or a
   ret z          ; No more than a name:
                  ; no line to cut.
   cp ' '         ; The blank after the
                  ; name.
-  jr z,stTai2
+  jr z,.tai2
   inc hl
-  jr stTai1
+  jr .tai1
 
 ; Something may follow the name.
 
-stTai2:
+.tai2:
 
 ; The length the tail takes if a
 ; number follows.
@@ -723,12 +723,12 @@ stDrvp:
   dec hl
   cp ':'         ; A colon second: a
                  ; drive letter first.
-  jr nz,stDrp0
+  jr nz,.drp0
   ld a,(hl)
   call stFold
   sub 'A'
   cp 16          ; A to P.
-  jr nc,stDrp0
+  jr nc,.drp0
   inc hl         ; Past the letter and
                  ; the colon.
   inc hl
@@ -737,7 +737,7 @@ stDrvp:
 
 ; Not a drive: the name as it stands.
 
-stDrp0:
+.drp0:
   xor a          ; No drive.
   ret
 
@@ -745,48 +745,48 @@ stDrp0:
 ; name was typed, else MAIN's when the
 ; session has none, else the session's.
 ; Every file TED opens and every chained
-; line takes it. Takes stTail0, StDrvt,
+; line takes it. Takes StTail0, StDrvt,
 ; StMdrv and the session. Returns the
 ; session's drive set and the Fcb's
 ; drive byte. Changes A.
 
 stDrvs:
-  ld a,(stTail0)
+  ld a,(StTail0)
   or a
-  jr z,stDrs1    ; A bare start.
+  jr z,.drs1     ; A bare start.
   ld a,(StDrvt)  ; A typed name: its
                  ; drive, or the
                  ; current.
-  jr stDrs2
+  jr .drs2
 
 ; A bare start keeps what the
 ; session holds.
 
-stDrs1:
+.drs1:
   ld a,(SesDrv)
   or a
-  jr nz,stDrs3   ; The session's drive
+  jr nz,.drs3    ; The session's drive
                  ; stands.
   ld hl,(StBad)
   ld a,h
   or l
-  jr nz,stDrs3   ; A bad TED.PRJ gives
+  jr nz,.drs3    ; A bad TED.PRJ gives
                  ; no drive.
   ld a,(StMdrv)  ; MAIN's, if TED.PRJ
                  ; gave one. The drive
                  ; chosen becomes the
                  ; session's.
 
-stDrs2:
+.drs2:
   ld (SesDrv),a
 
 ; And the Fcb's, whatever opens.
 
-stDrs3:
+.drs3:
   ld a,(SesDrv)
   ld (Fcb),a     ; Read by loadFile and
                  ; by save.
-  ld a,(stTail0)
+  ld a,(StTail0)
   or a
   ret nz         ; A typed name keeps
                  ; its drive.
@@ -812,7 +812,7 @@ stLdrv:
   ld a,($50)     ; The CCP's load drive,
                  ; or 0.
   or a
-  jr nz,stLdr1   ; The CCP named the
+  jr nz,.ldr1    ; The CCP named the
                  ; drive.
   ld c,25        ; The current drive, 0
                  ; for A:.
@@ -822,6 +822,6 @@ stLdrv:
                  ; kept for bldTxt's
                  ; code 3.
 
-stLdr1:
+.ldr1:
   ld (LdrVl),a
   ret

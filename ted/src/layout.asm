@@ -27,8 +27,8 @@ layRes:
 ; at or before Top can shift the byte
 ; offset of the viewport. This includes
 ; ordinary character edits: even without
-; a newline, changing the document
-; length moves every later newline
+; a Newline, changing the document
+; length moves every later Newline
 ; relative to the unchanged Top offset.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,DE,HL
 ; EditorLayoutCheckTopLine
@@ -39,18 +39,18 @@ layTopch:
   or a
   ret z
   cp 2
-  jr nc,layTopIn
+  jr nc,.topIn
   ld hl,(DocChaSt)
   ld de,(Top)
   or a
   sbc hl,de
-  jr c,layTopIn
-  jr z,layTopIn
+  jr c,.topIn
+  jr z,.topIn
   ret
 
 ; EditorLayoutTopLineInvalidate
 
-layTopIn:
+.topIn:
 
   ld a,(LayFla)
   and $FB
@@ -76,7 +76,7 @@ layCount:
 
 ; EditorLayoutCountLinesLoop
 
-layCtlo:
+.ctlo:
 
   ld hl,(ScratchA)
   ld de,(ScratchB)
@@ -85,23 +85,23 @@ layCtlo:
   ret z
   ld hl,(ScratchA)
   rst $20
-  jr c,layCten
+  jr c,.cten
   cp 10
-  jr nz,layCtnx
+  jr nz,.ctnx
   inc bc
 
 ; EditorLayoutCountLinesNext
 
-layCtnx:
+.ctnx:
 
   ld hl,(ScratchA)
   inc hl
   ld (ScratchA),hl
-  jr layCtlo
+  jr .ctlo
 
 ; EditorLayoutCountLinesEnd
 
-layCten:
+.cten:
 
   ret
 
@@ -117,34 +117,34 @@ layTopup:
 
   ld a,(LayFla)
   and 4
-  jr nz,layTopVa
+  jr nz,.topVa
   ld hl,0
   ld de,(Top)
   call layCount
   ld (LayTopLi),bc
-  jr layTopSe
+  jr .topSe
 
 ; EditorLayoutTopLineValid
 
-layTopVa:
+.topVa:
 
   ld hl,(Top)
   ld de,(LayOriTo)
   or a
   sbc hl,de
-  jr z,layTopSe
-  jr c,layTopBa
+  jr z,.topSe
+  jr c,.topBa
   ld hl,(LayOriTo)
   ld de,(Top)
   call layCount
   ld hl,(LayTopLi)
   add hl,bc
   ld (LayTopLi),hl
-  jr layTopSe
+  jr .topSe
 
 ; EditorLayoutTopLineBackward
 
-layTopBa:
+.topBa:
 
   ld hl,(Top)
   ld de,(LayOriTo)
@@ -156,7 +156,7 @@ layTopBa:
 
 ; EditorLayoutTopLineSet
 
-layTopSe:
+.topSe:
 
   ld a,(LayFla)
   or 4
@@ -217,25 +217,25 @@ layFinOl:
   ld (LayScaPo),hl
   ld a,(LayFla)
   and 1
-  jr z,layFinMi
+  jr z,.finMi
   xor a
   ld (LayInd),a
 
 ; EditorLayoutFindLoop
 
-layFinLo:
+.finLo:
 
   ld a,(LayInd)
   rst $28
   ld de,(LayScaPo)
   or a
   sbc hl,de
-  jr c,layFinNe
-  jr nz,layFinMi
+  jr c,.finNe
+  jr nz,.finMi
 
 ; EditorLayoutFindNextBound
 
-layFinNe:
+.finNe:
 
   ld a,(LayInd)
   inc a
@@ -243,7 +243,7 @@ layFinNe:
   ld de,(LayScaPo)
   or a
   sbc hl,de
-  jr c,layFinAd
+  jr c,.finAd
   jr nz,layFinHi
 
 ; Equal next-boundary belongs to the
@@ -254,7 +254,7 @@ layFinNe:
   ld b,a
   ld a,(LayRowCo)
   cp b
-  jr nz,layFinAd
+  jr nz,.finAd
   ld a,(LayInd)
   rst $28
   ld de,(LayScaPo)
@@ -265,12 +265,12 @@ layFinNe:
   dec hl
   rst $20
   cp 10
-  jr z,layFinMi
+  jr z,.finMi
   jr layFinHi
 
 ; EditorLayoutFindAdvance
 
-layFinAd:
+.finAd:
 
   ld a,(LayInd)
   inc a
@@ -278,11 +278,11 @@ layFinAd:
   ld b,a
   ld a,(LayRowCo)
   cp b
-  jr nz,layFinLo
+  jr nz,.finLo
 
 ; EditorLayoutFindMiss
 
-layFinMi:
+.finMi:
 
   ld hl,(LayScaPo)
   pop bc
@@ -324,16 +324,16 @@ layNexLi:
   or a
   sbc hl,de
   pop hl
-  jr c,layNexLo
-  jr nz,layNexMi
-  jr layNexEn
+  jr c,.nexLo
+  jr nz,.nexMi
+  jr .nexEn
 
 ; EditorLayoutNextLookup
 
-layNexLo:
+.nexLo:
 
   call layFinLi
-  jr c,layNexMi
+  jr c,.nexMi
   inc a
   rst $28
   push hl
@@ -341,27 +341,27 @@ layNexLo:
   or a
   sbc hl,de
   pop hl
-  jr nz,layNexHi
+  jr nz,.nexHi
   ld a,h
   or l
-  jr z,layNexEn
+  jr z,.nexEn
   push hl
   dec hl
   rst $20
   cp 10
   pop hl
-  jr nz,layNexEn
+  jr nz,.nexEn
 
 ; EditorLayoutNextHit
 
-layNexHi:
+.nexHi:
 
   xor a
   ret
 
 ; EditorLayoutNextEnd
 
-layNexEn:
+.nexEn:
 
   xor a
   scf
@@ -369,7 +369,7 @@ layNexEn:
 
 ; EditorLayoutNextMiss
 
-layNexMi:
+.nexMi:
 
   ld a,1
   or a
@@ -384,17 +384,17 @@ layAdvCo:
 
   cp 9
   ld hl,(LayScaCo)
-  jr z,layAdvTa
+  jr z,.advTa
   inc hl
   ld (LayScaCo),hl
   ld a,h
   or l
   ret nz
-  jr layAdvCa
+  jr .advCa
 
 ; EditorLayoutAdvanceTab
 
-layAdvTa:
+.advTa:
 
   call navNexTa
   ld (LayScaCo),hl
@@ -402,7 +402,7 @@ layAdvTa:
 
 ; EditorLayoutAdvanceCarry
 
-layAdvCa:
+.advCa:
 
   ld a,(LayScaCo+2)
   inc a
@@ -444,8 +444,8 @@ layGetRo:
   ld b,a
   ld a,(LayRowCo)
   cp b
-  jp z,layBlaAb
-  jp c,layBlaAb
+  jp z,.blaAb
+  jp c,.blaAb
   ld a,b
   rst $28
   ld (ScratchA),hl
@@ -456,31 +456,31 @@ layGetRo:
   ld de,(ScratchA)
   or a
   sbc hl,de
-  jr z,layEndRe
+  jr z,.endRe
   ld hl,(LayRowEn)
   dec hl
   push hl
   rst $20
   pop hl
   cp 10
-  jr nz,layEndRe
+  jr nz,.endRe
   ld (LayRowEn),hl
   ld de,(ScratchA)
   or a
   sbc hl,de
-  jr z,layEndRe
+  jr z,.endRe
   ld hl,(LayRowEn)
   dec hl
   push hl
   rst $20
   pop hl
   cp 13
-  jr nz,layEndRe
+  jr nz,.endRe
   ld (LayRowEn),hl
 
 ; EditorLayoutEndReady
 
-layEndRe:
+.endRe:
 
   ld a,(LayInd)
   call layAncAd
@@ -490,9 +490,9 @@ layEndRe:
   inc hl
   ld a,(hl)
   cp $FF
-  jr z,layAncCo
+  jr z,.ancCo
   bit 7,a
-  jr nz,layAncEn
+  jr nz,.ancEn
   ld (LayScaPo),de
   ld e,a
   ld d,0
@@ -503,22 +503,22 @@ layEndRe:
   ld a,(LayOriHo+2)
   sbc a,0
   ld (LayScaCo+2),a
-  jr laySeeDi
+  jr .seeDi
 
 ; EditorLayoutAnchorEnd
 
-layAncEn:
+.ancEn:
 
   and 7
   ld (LayScaCo+2),a
   ld (LayScaCo),de
   ld hl,(LayRowEn)
   ld (LayScaPo),hl
-  jr laySeeDi
+  jr .seeDi
 
 ; EditorLayoutAnchorCold
 
-layAncCo:
+.ancCo:
 
   ld hl,(ScratchA)
   ld (LayScaPo),hl
@@ -529,22 +529,22 @@ layAncCo:
 
 ; EditorLayoutSeekDirection
 
-laySeeDi:
+.seeDi:
 
   call layComHo
-  jr c,laySeeFo
-  jr z,laySeeFo
+  jr c,.seeFo
+  jr z,.seeFo
 
 ; EditorLayoutSeekBackward
 
-laySeeBa:
+.seeBa:
 
   ld hl,(LayScaPo)
   dec hl
   ld (LayScaPo),hl
   rst $20
   cp 9
-  jr z,layBacTa
+  jr z,.bacTa
   ld hl,(LayScaCo)
   ld de,1
   or a
@@ -553,11 +553,11 @@ laySeeBa:
   ld a,(LayScaCo+2)
   sbc a,0
   ld (LayScaCo+2),a
-  jr layBacCo
+  jr .bacCo
 
 ; EditorLayoutBackTab
 
-layBacTa:
+.bacTa:
 
 ; Recover the tab's start from the
 ; preceding printable run modulo8. This
@@ -569,26 +569,26 @@ layBacTa:
 
 ; EditorLayoutBackTabLoop
 
-layBact2:
+.bact2:
 
   ld de,(ScratchA)
   push hl
   or a
   sbc hl,de
   pop hl
-  jr z,layBact1
+  jr z,.bact1
   dec hl
   push hl
   rst $20
   pop hl
   cp 9
-  jr z,layBact1
+  jr z,.bact1
   inc b
-  jr layBact2
+  jr .bact2
 
 ; EditorLayoutBackTabColumn
 
-layBact1:
+.bact1:
 
   ld a,b
   and 7
@@ -607,21 +607,21 @@ layBact1:
 
 ; EditorLayoutBackCompare
 
-layBacCo:
+.bacCo:
 
   call layComHo
-  jr c,laySeeFo
-  jr nz,laySeeBa
+  jr c,.seeFo
+  jr nz,.seeBa
 
 ; EditorLayoutSeekForward
 
-laySeeFo:
+.seeFo:
 
   ld hl,(LayScaPo)
   ld de,(LayRowEn)
   or a
   sbc hl,de
-  jp z,layStoEn
+  jp z,.stoEn
 
 ; Save the start column; the next
 ; boundary must exceed H to cover it.
@@ -634,28 +634,28 @@ laySeeFo:
   rst $20
   call layAdvCo
   call layComHo
-  jr c,laySeeTa
-  jr z,laySeeTa
+  jr c,.seeTa
+  jr z,.seeTa
   pop af
   ld (LayScaCo+2),a
   pop hl
   ld (LayScaCo),hl
-  jr layStoNo
+  jr .stoNo
 
 ; EditorLayoutSeekTake
 
-laySeeTa:
+.seeTa:
 
   pop af
   pop hl
   ld hl,(LayScaPo)
   inc hl
   ld (LayScaPo),hl
-  jr laySeeFo
+  jr .seeFo
 
 ; EditorLayoutStoreNormal
 
-layStoNo:
+.stoNo:
 
   ld hl,(Hor)
   ld de,(LayScaCo)
@@ -671,11 +671,11 @@ layStoNo:
   inc hl
   ld (hl),b
   or a
-  jr layRowRe
+  jr .rowRe
 
 ; EditorLayoutStoreEnd
 
-layStoEn:
+.stoEn:
 
   ld a,(LayInd)
   call layAncAd
@@ -691,7 +691,7 @@ layStoEn:
 
 ; EditorLayoutRowReturn
 
-layRowRe:
+.rowRe:
 
   ld hl,(LayScaPo)
   ld de,(LayScaCo)
@@ -700,7 +700,7 @@ layRowRe:
 
 ; EditorLayoutBlankAbsent
 
-layBlaAb:
+.blaAb:
 
   ld hl,(Length)
   ld (LayRowEn),hl
@@ -721,23 +721,23 @@ layCurc1:
 
   ld a,(DocPenCh)
   or a
-  jr nz,layCurCo
+  jr nz,.curCo
   ld a,(LayFla)
   and 2
-  jr z,layCurLo
+  jr z,.curLo
   ld hl,(LayCur)
   ld de,(Cursor)
   or a
   sbc hl,de
-  jr z,layCurCa
+  jr z,.curCa
 
 ; EditorLayoutCursorLocate
 
-layCurLo:
+.curLo:
 
   ld hl,(Cursor)
   call layFinLi
-  jr c,layCurCo
+  jr c,.curCo
   ld (LayCurRo),a
   call layGetRo
 
@@ -748,36 +748,36 @@ layCurLo:
   ld de,(LayScaPo)
   or a
   sbc hl,de
-  jr c,layCurCo
+  jr c,.curCo
 
 ; EditorLayoutCursorScan
 
-layCurSc:
+.curSc:
 
   ld hl,(LayScaPo)
   ld de,(Cursor)
   or a
   sbc hl,de
-  jr z,layCurs1
+  jr z,.curs1
   ld hl,(LayScaPo)
   rst $20
   call layAdvCo
   ld hl,(LayScaPo)
   inc hl
   ld (LayScaPo),hl
-  jr layCurSc
+  jr .curSc
 
 ; EditorLayoutCursorScanDone
 
-layCurs1:
+.curs1:
 
   ld hl,(LayScaCo)
   ld a,(LayScaCo+2)
-  jr layCurSt
+  jr .curSt
 
 ; EditorLayoutCursorCold
 
-layCurCo:
+.curCo:
 
   call navCurc1
   push af
@@ -787,7 +787,7 @@ layCurCo:
 
 ; EditorLayoutCursorStore
 
-layCurSt:
+.curSt:
 
   ld (LayCol),hl
   ld (LayCol+2),a
@@ -798,7 +798,7 @@ layCurSt:
 
 ; EditorLayoutCursorCached
 
-layCurCa:
+.curCa:
 
   ld hl,(LayCol)
   ld a,(LayCol+2)
@@ -844,7 +844,7 @@ layBui:
 
 ; EditorLayoutBuildRow
 
-layBuiRo:
+.buiRo:
 
   ld a,(LayInd)
   rst $28
@@ -855,25 +855,25 @@ layBuiRo:
   inc a
   call layWriBo
   pop af
-  jr c,layBuiDo
+  jr c,.buiDo
   ld a,(LayInd)
   inc a
   ld hl,TexRows
   cp (hl)
-  jr z,layBuiFu
+  jr z,.buiFu
   ld (LayInd),a
-  jr layBuiRo
+  jr .buiRo
 
 ; EditorLayoutBuildDone
 
-layBuiDo:
+.buiDo:
 
   ld a,(LayInd)
   inc a
 
 ; EditorLayoutBuildFull
 
-layBuiFu:
+.buiFu:
 
   ld (LayRowCo),a
   ld hl,LayAnc
@@ -889,7 +889,7 @@ layBuiFu:
   ld (LayFla),a
   ret
 
-; Apply one no-newline change to old
+; Apply one no-Newline change to old
 ; byte anchors. The active line start
 ; has left affinity; later boundaries
 ; move by byte delta. END words are
@@ -912,7 +912,7 @@ layAdjSi:
 
 ; EditorLayoutAdjustBoundary
 
-layAdjBo:
+.adjBo:
 
   ld a,(LayInd)
   rst $28
@@ -925,22 +925,22 @@ layAdjBo:
   ld b,a
   ld a,(LayRowCo)
   cp b
-  jr z,layAdja1
+  jr z,.adja1
   ld a,b
   inc a
   ld (LayInd),a
-  jr layAdjBo
+  jr .adjBo
 
 ; EditorLayoutAdjustAnchors
 
-layAdja1:
+.adja1:
 
   ld a,(LayFir)
   ld (LayInd),a
 
 ; EditorLayoutAdjustAnchor
 
-layAdjAn:
+.adjAn:
 
   ld a,(LayInd)
   call layAncAd
@@ -952,31 +952,31 @@ layAdjAn:
   ld b,a
   ld a,(LayFir)
   cp b
-  jr nz,layAdjLa
+  jr nz,.adjLa
   bit 7,(hl)
-  jr nz,layInvAn
+  jr nz,.invAn
   push hl
   ex de,hl
   ld de,(DocChaSt)
   or a
   sbc hl,de
   pop hl
-  jr c,layAdjNe
-  jr z,layAdjNe
+  jr c,.adjNe
+  jr z,.adjNe
 
 ; EditorLayoutInvalidateAnchor
 
-layInvAn:
+.invAn:
 
   ld (hl),$FF
-  jr layAdjNe
+  jr .adjNe
 
 ; EditorLayoutAdjustLater
 
-layAdjLa:
+.adjLa:
 
   bit 7,(hl)
-  jr nz,layAdjNe
+  jr nz,.adjNe
   push hl
   ex de,hl
   ld de,(LayDel)
@@ -990,7 +990,7 @@ layAdjLa:
 
 ; EditorLayoutAdjustNext
 
-layAdjNe:
+.adjNe:
 
   ld a,(LayInd)
   inc a
@@ -998,7 +998,7 @@ layAdjNe:
   ld b,a
   ld a,(LayRowCo)
   cp b
-  jr nz,layAdjAn
+  jr nz,.adjAn
   ld hl,LayFla
   res 1,(hl)
   ret
@@ -1025,28 +1025,28 @@ layScrl:
 
   ld a,(LayFla)
   and 1
-  jp z,layScNo
+  jp z,.scNo
   ld a,(LayDam)
   ld hl,DocPenCh
   or (hl)
-  jp nz,layScNo
+  jp nz,.scNo
   ld hl,(Top)
   ld de,(LayOriTo)
   or a
   sbc hl,de
-  jp nz,layScNo
+  jp nz,.scNo
   ld hl,(Cursor)
   call navLinSt
   ld (ScratchA),hl
   ld a,(LayRowCo)
   ld hl,TexRows
   cp (hl)
-  jr nz,layScUp
+  jr nz,.scUp
   rst $28
   ld de,(ScratchA)
   or a
   sbc hl,de
-  jr nz,layScUp
+  jr nz,.scUp
 
 ; Down: rows 1..T become 0..T-1 and the
 ; line after the last is scanned.
@@ -1086,19 +1086,19 @@ layScrl:
   pop bc         ; B = T-1, the new row
                  ; containing the cursor
   ld a,4
-  jr layScDo
+  jr .scDo
 
 ; EditorLayoutScrollUp
 
-layScUp:
+.scUp:
 
   ld hl,(ScratchA)
   call navNexLi
-  jr c,layScNo
+  jr c,.scNo
   ld de,(Top)
   or a
   sbc hl,de
-  jr nz,layScNo
+  jr nz,.scNo
 
 ; Up: rows 0..n-1 become 1..n, n =
 ; min(RowCount + 1, T).
@@ -1107,12 +1107,12 @@ layScUp:
   inc a
   ld hl,TexRows
   cp (hl)
-  jr c,layScun
+  jr c,.scun
   ld a,(hl)
 
 ; EditorLayoutScrollUpCount
 
-layScun:
+.scun:
 
   ld (LayRowCo),a
   add a,a
@@ -1143,7 +1143,7 @@ layScun:
 
 ; EditorLayoutScrollDone
 
-layScDo:
+.scDo:
 
   ld (Top),hl
   ld (LayScrmv),a
@@ -1154,7 +1154,7 @@ layScDo:
 
 ; EditorLayoutScrollNo
 
-layScNo:
+.scNo:
 
   scf
   ret
@@ -1207,22 +1207,22 @@ layPre:
   ld (LayFir),a
   ld a,(LayFla)
   and 1
-  jp z,layPreFu
+  jp z,.preFu
   ld a,(DocPenCh)
   cp 2
-  jp nc,layPreFu
+  jp nc,.preFu
   or a
-  jr z,layPreVi
+  jr z,.preVi
   ld a,(DocChaFl)
   and 1
-  jp z,layPreFu
+  jp z,.preFu
   ld hl,(DocChaSt)
   call layFinOl
-  jp c,layPreFu
+  jp c,.preFu
   ld (LayFir),a
   ld a,(DocChaFl)
   and 2
-  jr nz,layPreSu
+  jr nz,.preSu
   ld a,1
   ld (LayDam),a
   call layAdjSi
@@ -1230,53 +1230,53 @@ layPre:
 
 ; EditorLayoutPrepareViewport
 
-layPreVi:
+.preVi:
 
   call ensVie
   ld a,(LayScrmv)
   or a
-  jr z,layPrev1
+  jr z,.prev1
   ld (LayDam),a
   xor a
   ld (LayScrmv),a
   ld hl,(Top)
   ld (LayOriTo),hl
-  jr layCheHo
+  jr .cheHo
 
 ; EditorLayoutPrepareViewportMoved
 
-layPrev1:
+.prev1:
 
   ld hl,(Top)
   ld de,(LayOriTo)
   or a
   sbc hl,de
-  jr z,layCheHo
+  jr z,.cheHo
   ld a,3
   ld (LayDam),a
   call layBui
-  jr layNor
+  jr .nor
 
 ; EditorLayoutPrepareSuffix
 
-layPreSu:
+.preSu:
 
   ld a,2
   ld (LayDam),a
   call laySav    ; the old rows, for
                  ; rows that only move
-  jr layPreCo
+  jr .preCo
 
 ; EditorLayoutPrepareFull
 
-layPreFu:
+.preFu:
 
   ld a,3
   ld (LayDam),a
 
 ; EditorLayoutPrepareCold
 
-layPreCo:
+.preCo:
 
   ld a,(LayFla)
   and 4
@@ -1286,70 +1286,70 @@ layPreCo:
   ld de,(LayOriTo)
   or a
   sbc hl,de
-  jr z,layColBu
+  jr z,.colBu
   call rmScrl    ; one line, as Enter on
                  ; the bottom row moves
                  ; it
-  jr nc,layColBu
+  jr nc,.colBu
   ld a,3
   ld (LayDam),a
 
 ; EditorLayoutColdBuild
 
-layColBu:
+.colBu:
 
   call layBui
   call docAckCh
-  jr layNorCh
+  jr .norCh
 
 ; EditorLayoutCheckHorizontal
 
-layCheHo:
+.cheHo:
 
   ld a,(HorHig)
   ld b,a
   ld a,(LayOriHo+2)
   cp b
-  jr nz,layHorCh
+  jr nz,.horCh
   ld hl,(Hor)
   ld de,(LayOriHo)
   or a
   sbc hl,de
-  jr z,layPre1
+  jr z,.pre1
 
 ; EditorLayoutHorizontalChanged
 
-layHorCh:
+.horCh:
 
   ld a,3
   ld (LayDam),a
-  jr layNor
+  jr .nor
 
 ; EditorLayoutNormalizeCheck
 
-layNorCh:
+.norCh:
 
   ld a,(HorHig)
   ld b,a
   ld a,(LayOriHo+2)
   cp b
-  jr nz,layHorCh
+  jr nz,.horCh
   ld hl,(Hor)
   ld de,(LayOriHo)
   or a
   sbc hl,de
-  jr nz,layHorCh
+  jr nz,.horCh
 
 ; EditorLayoutNormalize
 
-layNor:
+.nor:
 
   xor a
   ld (LayInd),a
 
 ; EditorLayoutNormalizeRow
 
-layNorRo:
+.norRo:
 
   ld a,(LayInd)
   call layGetRo
@@ -1359,7 +1359,7 @@ layNorRo:
   ld b,a
   ld a,(LayRowCo)
   cp b
-  jr nz,layNorRo
+  jr nz,.norRo
   ld hl,(Hor)
   ld (LayOriHo),hl
   ld a,(HorHig)
@@ -1367,19 +1367,19 @@ layNorRo:
 
 ; EditorLayoutPrepared
 
-layPre1:
+.pre1:
 
   call docAckCh
   ld a,(LayFir)
   ld b,a
   ld a,(LayDam)
   cp 3
-  jr nz,layPreRe
+  jr nz,.preRe
   ld b,0
 
 ; EditorLayoutPreparedReturn
 
-layPreRe:
+.preRe:
 
   or a
   ret

@@ -79,7 +79,7 @@ selDmg:
   call selOrd
   ld a,(SelDp)
   or a
-  jr z,selDm1
+  jr z,.dm1
   push de
   ld de,(SelDlo)
   call selOrd    ; HL the lower
@@ -91,7 +91,7 @@ selDmg:
 
 ; EditorSelectionDamageSet
 
-selDm1:
+.dm1:
 
   ld (SelDlo),hl
   ld (SelDhi),de
@@ -227,14 +227,14 @@ selWri:
 
 ; Fill a record from the selection.
 
-selWr1:
+.wr1:
 
   ld de,Dma
   ld b,128
 
 ; EditorSelectionWriteByte
 
-selWr2:
+.wr2:
 
   ld hl,(SelP)
   push de
@@ -242,7 +242,7 @@ selWr2:
   or a
   sbc hl,de
   pop de
-  jr nc,selWr4   ; the end: ^Z fills
+  jr nc,.wr4     ; the end: ^Z fills
   push bc
   push de
   ld hl,(SelP)
@@ -254,24 +254,24 @@ selWr2:
   ld hl,(SelP)
   inc hl
   ld (SelP),hl
-  djnz selWr2
+  djnz .wr2
   call selWrr
   ret c
-  jr selWr1
+  jr .wr1
 
 ; EditorSelectionWriteEnd
 
-selWr4:
+.wr4:
 
   ld a,26
 
 ; EditorSelectionWritePad
 
-selWr5:
+.wr5:
 
   ld (de),a
   inc de
-  djnz selWr5
+  djnz .wr5
   call selWrr
   ret c
   ld c,16
@@ -316,7 +316,7 @@ selRea:
 
 ; EditorSelectionReadRecord
 
-selRe1:
+.re1:
 
   ld c,20
   rst $18
@@ -328,47 +328,47 @@ selRe1:
 
 ; EditorSelectionReadCount
 
-selRe2:
+.re2:
 
   ld a,(hl)
   cp 26
-  jr z,selRe3
+  jr z,.re3
   inc hl
   inc c
-  djnz selRe2
+  djnz .re2
 
 ; C bytes before any ^Z; B 0 when the
 ; record has none.
 
-selRe3:
+.re3:
 
   push bc
   ld hl,Dma
   ld a,(SelCr)
   or a
-  jr z,selRe4
+  jr z,.re4
   xor a
   ld (SelCr),a
   ld a,c
   or a
-  jr z,selRe4
+  jr z,.re4
   ld a,(hl)
   cp 10
-  jr nz,selRe4   ; a CR alone is lost
+  jr nz,.re4     ; a CR alone is lost
   push bc
   call bufInsNe  ; the CR and this LF
   pop bc
-  jr c,selReF
+  jr c,.reF
   ld hl,Dma+1
   dec c
 
 ; EditorSelectionReadInsert
 
-selRe4:
+.re4:
 
   ld a,c
   or a
-  jr z,selRe6
+  jr z,.re6
   push hl
   ld e,c
   ld d,0
@@ -377,19 +377,19 @@ selRe4:
   ld a,(hl)
   pop hl
   cp 13
-  jr nz,selRe5
+  jr nz,.re5
   pop af         ; B: 0 when no ^Z
   push af
   or a
-  jr nz,selRe5   ; the end: kept
+  jr nz,.re5     ; the end: kept
   ld a,1
   ld (SelCr),a
   dec c
-  jr z,selRe6
+  jr z,.re6
 
 ; EditorSelectionReadSplice
 
-selRe5:
+.re5:
 
   ld (DocInp),hl
   ld l,c
@@ -400,7 +400,7 @@ selRe5:
   ld hl,(Cursor)
   ld (DocSta),hl
   call docSpl
-  jr c,selReF
+  jr c,.reF
   ld hl,(Cursor)
   ld de,(DocIns)
   add hl,de
@@ -409,18 +409,18 @@ selRe5:
 
 ; EditorSelectionReadNext
 
-selRe6:
+.re6:
 
   pop bc
   ld a,b
   or a
-  jp z,selRe1    ; no ^Z yet
+  jp z,.re1      ; no ^Z yet
   or a
   ret
 
 ; EditorSelectionReadFull
 
-selReF:
+.reF:
 
   pop bc
   scf
@@ -435,17 +435,17 @@ selAtt:
   ld c,a
   ld a,(SelOn)
   or a
-  jr z,selAt1
+  jr z,.at1
   ld hl,(RenPoi)
   call selIn
-  jr nc,selAt1
+  jr nc,.at1
   ld a,c
   or $80
   ret
 
 ; EditorSelectionAttributeNone
 
-selAt1:
+.at1:
 
   ld a,c
   ret
@@ -539,12 +539,12 @@ selRow:
 
 ; EditorSelectionRowLoop
 
-selRw1:
+.rw1:
 
   ld a,c
   inc a
   cp b
-  jr nc,selRw2
+  jr nc,.rw2
   push de
   push bc
   rst $28
@@ -552,19 +552,19 @@ selRw1:
   pop de
   or a
   sbc hl,de
-  jr z,selRw3
-  jr nc,selRw2
+  jr z,.rw3
+  jr nc,.rw2
 
 ; EditorSelectionRowNext
 
-selRw3:
+.rw3:
 
   inc c
-  jr selRw1
+  jr .rw1
 
 ; EditorSelectionRowDone
 
-selRw2:
+.rw2:
 
   ld a,c
   ret
@@ -586,14 +586,14 @@ selXtr:
   ld b,a
   ld a,(SelX1)
   cp b
-  jr z,selXt1
+  jr z,.xt1
   ccf
   ret c          ; nothing after the
                  ; first
 
 ; EditorSelectionExtraSet
 
-selXt1:
+.xt1:
 
   ld (DisRow),a
   ld a,b

@@ -53,7 +53,7 @@ AbiTag:   DB    "TNA"
 
 ; EditorNewline
 
-newline:
+Newline:
 
 ; The line end after a failed
 ; start's message.
@@ -106,7 +106,7 @@ StaHin:   DB    "  F1 Help  ^Q Quit",0
 ; EditorStatusHintsLength
 ; EditorStatusSavedText
 
-staSavTe:
+StaSavTe:
 
 ; Shown after a good save.
 
@@ -114,7 +114,7 @@ staSavTe:
 
 ; EditorStatusFullText
 
-staFulTe:
+StaFulTe:
 
 ; The text area has no room for
 ; the change.
@@ -123,7 +123,7 @@ staFulTe:
 
 ; EditorStatusDiscardText
 
-staDisTe:
+StaDisTe:
 
 ; Prompt for confirmation before
 ; discarding a changed buffer.
@@ -132,7 +132,7 @@ staDisTe:
 
 ; EditorStatusUnnamedText
 
-staUnnTe:
+StaUnnTe:
 
 ; A prompt gave a name that cannot
 ; be used.
@@ -141,7 +141,7 @@ staUnnTe:
 
 ; EditorStatusSaveFailedText
 
-staSavFa:
+StaSavFa:
 
 ; The cause is printed after it.
 
@@ -149,7 +149,7 @@ staSavFa:
 
 ; EditorStatusFoundText
 
-staFouTe:
+StaFouTe:
 
 ; A search stopped on a match.
 
@@ -157,7 +157,7 @@ staFouTe:
 
 ; EditorStatusWrappedText
 
-staWraTe:
+StaWraTe:
 
 ; The match was found from the top.
 
@@ -165,7 +165,7 @@ staWraTe:
 
 ; EditorStatusNotFoundText
 
-staNotf1:
+StaNotf1:
 
 ; The whole text holds no match.
 
@@ -173,7 +173,7 @@ staNotf1:
 
 ; EditorStatusNoSearchText
 
-staNose1:
+StaNose1:
 
 ; Repeat or replace with no query held.
 
@@ -181,7 +181,7 @@ staNose1:
 
 ; EditorStatusReplacedText
 
-staRepTe:
+StaRepTe:
 
   DB "Replaced",0,0
 
@@ -190,7 +190,7 @@ staRepTe:
 ; seventeen bytes and a pad.
 ; EditorStatusHelpText
 
-staHlpte:
+StaHlpte:
   DB "F5 Run  F9 Build",0,0
   DB "F3 Open  ^S Save",0,0
   DB "^F Find  ^N Next",0,0
@@ -282,14 +282,14 @@ OpnPro:   DB    "Open: ",0
 
 StaSpt:   DB    0
 
-staSest:
+StaSest:
 
 ; TED.ERR or TED.SES could not
 ; be written.
 
   DB "No session",0
 
-staNost:
+StaNost:
 
 ; No usable source name was available
 ; for the chained command.
@@ -310,14 +310,14 @@ BldNot:   DB    "build did not finish",13,10
 
 ErrTyp:   DB    "ERR"
 
-staChat:
+StaChat:
 
 ; Function 47 came back instead
 ; of chaining.
 
   DB "Chain refused",0
 
-staPrjt:
+StaPrjt:
 
 ; TED.PRJ is invalid or could not
 ; be rewritten.

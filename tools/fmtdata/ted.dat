@@ -18,37 +18,37 @@
       "path": "ted/src/buffer.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "27e4da7f8714f8fb1791859420804d70d238027d8555108386844ab9126c06d2"
+      "sha256": "15e5afc57ef721eeea34dc57e081d24a19ba0bbe7d24766604214460524a2457"
     },
     {
       "path": "ted/src/command.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "65d215e570e3d0148269ac69dd6380d5ff9807672cdf89434ed8162475c1476b"
+      "sha256": "a393f10440f6474ce488131a7471bb2f6a4da9e316b639c2f5d0c6f0e9997921"
     },
     {
       "path": "ted/src/data.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "3be57d4da51e8e78e3122ab309aa6f2d200b7aead0d257ddb1e13958f0463934"
+      "sha256": "e09695c213cee044dea75575453f2a6dabf8d2f0fc9041312ae97d61fd5cffab"
     },
     {
       "path": "ted/src/layout.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "efb44d73f2d350edcbeda546c55409660c16273c950110764b11d14c0dae1b94"
+      "sha256": "de368d76ed8b78067385f312b9efacf9a1a8e2d8ae28f7fd8386c7931b94b158"
     },
     {
       "path": "ted/src/load.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "9fb137c48acd701661529e67750397a6120e48429cc2878c2ab1a4bd84112c22"
+      "sha256": "841abec5a4ea7f49cbc31196ff709d1cf813d4fc6f946ad95e013857f884bf4a"
     },
     {
       "path": "ted/src/main.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "55c7aa3982c40d0d654f66c8e3a4a5f9b95150cd0f79183179820e7372f384c6"
+      "sha256": "50191771950b828ed4e987ea46ee970869afb6ec4972ee6c7da1c079ba4439b1"
     },
     {
       "path": "ted/src/memory.asm",
@@ -60,19 +60,19 @@
       "path": "ted/src/navigate.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "87fbe3e28d853d5f84c855cd915066e4228560b731f31401e0c3f2d4712032ce"
+      "sha256": "5d3c6448817ae04a49d454379202dbe96623b67919e6cd8dabee9d61887211eb"
     },
     {
       "path": "ted/src/prjbuild.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "74b30f5e953aca6a5e3f1c15017b50edf77ee0358916a4df61bd32e06005db3c"
+      "sha256": "39cb41a2a698854ddffcd006a02b2c4cc2d2c18045c37d993729e5faff6e00e2"
     },
     {
       "path": "ted/src/prjfiles.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "ce181905e9da8de4ba5eb7b2d224cc7046b719ed21785c9e66038be133cb27e8"
+      "sha256": "f74173b7de70c6af731f4d918136d8d766e5923a38583acfeffcf93ee16e80f4"
     },
     {
       "path": "ted/src/project.asm",
@@ -96,55 +96,55 @@
       "path": "ted/src/save.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "199c3f8393995c07d85fcc86a0b19acba96660d34eee03eb64292d5fe422b1f6"
+      "sha256": "7638dc75e8cd628961aaa4945c4a1703b10a5a3f6121ed988edec0622b6809bb"
     },
     {
       "path": "ted/src/screen.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "95d7085fd94f2c281f145ba49e9256b88a71b95bdd2628dd06f8e212bf342e23"
+      "sha256": "352b78e1f2877df8996821c0df4a00a5271a2262db2cb50e60c3395b2c1e0e15"
     },
     {
       "path": "ted/src/search.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "187337f1c52ea58a1639e329f96e153dc5f21d6da0908b2292444bc89aa8eb6d"
+      "sha256": "0cf6f29db51a9a03f65372d6f9c717dafc98dc26c3876f38d3ae957f22b05c9a"
     },
     {
       "path": "ted/src/session.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "61710b4f1368cd4b4e0fb3f1a746da792ecaad5161b934d6deef070665baf92a"
+      "sha256": "d3e3eb2cce4e99982f705cb9d00f7c87bf294877d5d06bbb420ae1250c8525a9"
     },
     {
       "path": "ted/src/start.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "12c8aea6c12e4023e54533faed974047fac3a2dc7026ac8468b5a141d2d2cad5"
+      "sha256": "4d7dff5f811ee31a8d8cdc124e8a19b433d620e7a318e13777b556fd639bba6d"
     },
     {
       "path": "ted/src/startplc.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "e1e6355949dc43623d18dfa4a30449c58d9d30514f99ff9c05c2460cee7513a6"
+      "sha256": "b26020aa02a22f35fac1774c986f158a2f3035d954c05d749c8f8ce51847ff63"
     },
     {
       "path": "ted/src/startprj.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "dcbbf8897023abb3780df47ec0aa819f94094a3a4a82ccc90263f0d27ab9641f"
+      "sha256": "8a1a12ac7814ce658de96d27c78cbfa312891c0104f699860c3232a9ecb4a5bc"
     },
     {
       "path": "ted/src/startpro.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "4f60de24aa36e3b31b2ae3f3cd757975a184644d116c38ed759313bc0f499b30"
+      "sha256": "3c8f40534ef4340afaba65770c522277690f408d525fd4f91b5c7c6224143a9a"
     },
     {
       "path": "ted/src/startses.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "7199dcbbf5db0aaa0dc8605e06e33eaad999b9ff53ef7e31dce1c48d4fb2b3b0"
+      "sha256": "ac3702eb330ac595bf90f5c9568209c8eda747868f3cc81dd36c55ee4a7962e4"
     },
     {
       "path": "ted/src/ted.asm",
@@ -156,31 +156,31 @@
       "path": "ted/src/terminal.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "a7e707c1b56ceab293c966c70a75d776dd29621bb75e6a73d5eb778357b9a8bd"
+      "sha256": "407bb135164f1234fc1b3aec365c679fa2d9048629fd0867268af0b409416220"
     },
     {
       "path": "ted/src/pdoc.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "bb6cc96bf53bf72973f92f0b7d23d01ff6a967419ba316c76c509fff2effdc52"
+      "sha256": "2f3c5ba15d1443219826acc8a562c8383cd795a36d3e4e84abcd4651537739d3"
     },
     {
       "path": "ted/src/rowmove.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "22c3ffbf97e4be444f7ee5ea3842526adb334ea994dd710d73a55c440a77eba5"
+      "sha256": "3e588dd604dc262276c7c712afd45c43f22942230390aee2221aaaa11d006252"
     },
     {
       "path": "ted/src/sel.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "94eaa4e1de1211f8f146fd1ccea7b7deb970bb8c5fe96898b622d0c6a5015933"
+      "sha256": "f24457d2ccecadee9f864bffd921a720d9b01596ef31694bb3109ef9f15b5938"
     },
     {
       "path": "ted/src/edits.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "ff2b0d15ee893f4230d0f5222d7de827b8f692c83105844760eb6b533f1faeb1"
+      "sha256": "fdadbdc583f3a26e9448560f195d5df05608064f7024867034d177fdbff00dc8"
     }
   ],
   "protectedRows": [

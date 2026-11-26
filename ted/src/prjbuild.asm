@@ -36,10 +36,10 @@ lanFnd:
 ; its run line, 0 for a program that
 ; is built and then run.
 
-lanLoo:
+.loo:
   ld a,(hl)
   or a
-  jr z,lanNon    ; The table's 0: not a
+  jr z,.non      ; The table's 0: not a
                  ; source.
   push de        ; The type, for the
                  ; next row.
@@ -47,7 +47,7 @@ lanLoo:
                  ; C gathers the
                  ; differences.
 
-lanCmp:
+.cmp:
   ld a,(de)
   xor (hl)       ; Zero for a byte that
                  ; matches.
@@ -56,7 +56,7 @@ lanCmp:
   inc hl         ; INC and DJNZ keep the
                  ; flags of the OR.
   inc de
-  djnz lanCmp
+  djnz .cmp
   pop de
   ret z          ; All three matched. HL
                  ; at the build word.
@@ -65,11 +65,11 @@ lanCmp:
   inc hl
   inc hl
   inc hl
-  jr lanLoo
+  jr .loo
 
 ; A is 0 here: one makes zero clear.
 
-lanNon:
+.non:
   inc a
   ret
 
@@ -160,14 +160,14 @@ thoWri:
   rst $18
   inc a          ; 255, no such file,
                  ; goes to zero.
-  jr z,sesWr3    ; No file: make one.
+  jr z,.wr3      ; No file: make one.
 
 ; The type's first byte.
 
   ld a,(TraFcb+9)
   rlca           ; Its top bit marks a
                  ; read-only file.
-  jr c,sesWrx    ; Writing it would end
+  jr c,.wrx      ; Writing it would end
                  ; the program in the
                  ; BDOS.
 
@@ -175,25 +175,25 @@ thoWri:
 ; no close.
 
   ld a,(TraFcb+15)
-  jr sesWr1      ; Write the existing
+  jr .wr1        ; Write the existing
                  ; file. Its record
                  ; count controls
                  ; whether close is
                  ; required.
 
-sesWr3:
+.wr3:
   ld c,22        ; Make the file.
   rst $18
   inc a          ; 255 again: the
                  ; directory is full.
-  jr z,sesWrx
+  jr z,.wrx
   xor a          ; A new file: its entry
                  ; needs the close.
                  ; Writes, then closes a
                  ; file that had no
                  ; record.
 
-sesWr1:
+.wr1:
   push af        ; The old file's record
                  ; count, or 0.
   ld c,21        ; One sequential write.
@@ -203,23 +203,23 @@ sesWr1:
                  ; written.
   pop bc         ; B the count; POP
                  ; leaves the flags.
-  jr nz,sesWrx
+  jr nz,.wrx
   inc b          ; Tests B for 0,
                  ; leaving A alone.
   dec b
-  jr nz,sesWr2   ; Rewritten in place:
+  jr nz,.wr2     ; Rewritten in place:
                  ; the directory stands.
   ld c,16        ; The close.
   rst $18
   inc a          ; 255: the close
                  ; failed, with the same
                  ; message.
-  jr nz,sesWr2   ; Closed: the session
+  jr nz,.wr2     ; Closed: the session
                  ; is on disk. Every
                  ; failure ends here, as
                  ; No session.
 
-sesWrx:
+.wrx:
   ld a,STASES
   ld (Status),a  ; Later keys read
                  ; Status for this
@@ -227,7 +227,7 @@ sesWrx:
                  ; the Dma address
                  ; before returning.
 
-sesWr2:
+.wr2:
   ld de,Dma      ; TED.PRJ's room and
                  ; Dma reads need it
                  ; back.
@@ -243,7 +243,7 @@ sesWr2:
 
 sesSav:
   call sesLan
-  jr nz,sesSa1   ; A text file changes
+  jr nz,.sa1     ; A text file changes
                  ; nothing a build uses.
   ld hl,SesFlg
   set 1,(hl)     ; SFCHG: bit 1 of the
@@ -252,7 +252,7 @@ sesSav:
                  ; session after
                  ; its save.
 
-sesSa1:
+.sa1:
   ld a,(LdrVl)
   rla            ; Bit 7, set by keySav
                  ; for the save.
@@ -278,7 +278,7 @@ keySav:
   ld hl,LdrVl    ; The load drive alone
                  ; again; flags kept.
   res 7,(hl)
-  jr c,keySa1
+  jr c,.sa1
   ld a,(Fcb+1)   ; save's prompt puts a
                  ; given name here.
   cp ' '         ; Still unnamed: Esc at
@@ -291,7 +291,7 @@ keySav:
 ; The failed save has set its
 ; own message.
 
-keySa1:
+.sa1:
   pop hl         ; The key won't go on.
   scf            ; Carry makes comCom
                  ; ring the bell.
@@ -320,28 +320,28 @@ bldSel:
   ld a,(hl)
   cp ' '         ; An absent name is 11
                  ; blanks.
-  jr nz,bldLan   ; MAIN wins whenever
+  jr nz,.lan     ; MAIN wins whenever
                  ; the project names
                  ; one.
   ld hl,SesPmn   ; The source the last
                  ; build key used.
   ld a,(hl)
   cp ' '
-  jr nz,bldLan   ; The pending name is
+  jr nz,.lan     ; The pending name is
                  ; the next choice.
   call sesLan
   ld hl,Fcb+1    ; LD keeps the zero
                  ; flag sesLan gave.
-  jr z,bldLan
+  jr z,.lan
   ld hl,SesWrk   ; Last, the work file.
   ld a,(hl)
   cp ' '
-  jr z,bldNos    ; No work file: no
+  jr z,.nos      ; No work file: no
                  ; name at all.
 
 ; The name chosen: its type's row.
 
-bldLan:
+.lan:
   ld (ScratchA),hl
   ld de,8        ; The type follows the
                  ; eight of the name.
@@ -354,7 +354,7 @@ bldLan:
 ; Stays on No source, dropping the key's
 ; return. Takes nothing.
 
-bldNos:
+.nos:
   pop hl         ; The key's return: on
                  ; to the main loop.
   ld a,STANOS    ; The message for no
@@ -396,7 +396,7 @@ comRun:
   ld a,(Flags)
   and FLADIR     ; Unsaved edits: save
                  ; and build.
-  jr nz,runBld
+  jr nz,.bld
   call bldSel    ; HL at the build word,
                  ; ScratchA at the name.
   call runWrd
@@ -406,13 +406,13 @@ comRun:
   and SFOK+SFCHG
   cp SFOK        ; Good, and unchanged
                  ; since?
-  jr nz,runBld
+  jr nz,.bld
   ld hl,(ScratchA)
   ld de,SesGod   ; The last build's
                  ; source.
   ld b,11
   call comExtLo  ; Zero if all 11 agree.
-  jr nz,runBld
+  jr nz,.bld
   ld hl,(ScratchA)
 
 ; NAME.COM, on the current drive.
@@ -430,7 +430,7 @@ comRun:
   ld c,15        ; Open: is it there?
   rst $18
   inc a
-  jr z,runBld    ; No NAME.COM.
+  jr z,.bld      ; No NAME.COM.
 
 ; SesBlt is that good build's NAME.COM:
 ; the start runs it.
@@ -446,7 +446,7 @@ comRun:
   call bldTxt
   jp bldChn
 
-runBld:
+.bld:
   ld a,SFRUN     ; The flag bldGo adds
                  ; to the session's.
   jr bldGo       ; The rest of the key
@@ -544,7 +544,7 @@ bldGo:
   ld a,(MainNm)
   cp ' '         ; Blanks mean no MAIN
                  ; in TED.PRJ.
-  jr nz,bldNa1   ; MAIN stands, so there
+  jr nz,.na1     ; MAIN stands, so there
                  ; is no pending name
                  ; to promote.
   ld de,SesPmn   ; Pending MAIN is
@@ -559,7 +559,7 @@ bldGo:
 
   ld hl,(ScratchA)
 
-bldNa1:
+.na1:
   ld de,SesBlt
   ld bc,8        ; The name part only.
   ldir

@@ -42,7 +42,7 @@ stProm:
 
   ld hl,(StPend)
 
-stPm1:
+.pm1:
   push hl
   ld de,staEnd
   or a
@@ -53,15 +53,15 @@ stPm1:
   pop hl
   and 127        ; Zero on a record's
                  ; boundary.
-  jr z,stPm2
+  jr z,.pm2
   ld (hl),$1A    ; Pads the record.
   inc hl
-  jr stPm1       ; Until the record is
+  jr .pm1        ; Until the record is
                  ; full. The whole text
                  ; is ready: it must fit
                  ; the room.
 
-stPm2:
+.pm2:
 
 ; The end, now on a record's boundary.
 
@@ -73,12 +73,12 @@ stPm2:
   or a
   sbc hl,de      ; 1,024 bytes are
                  ; allowed, no more.
-  jp nc,stPfai   ; Over 1,024 bytes: the
+  jp nc,.pfai    ; Over 1,024 bytes: the
                  ; keys stay pending.
   ld a,(StPhas)  ; Is there an old
                  ; TED.PRJ?
   or a
-  jr z,stPm20    ; No file yet, so none
+  jr z,.pm20     ; No file yet, so none
                  ; to protect.
   ld hl,PrjTyp
   call stHas     ; Opened again for its
@@ -86,24 +86,24 @@ stPm2:
   ld a,(TraFcb+9)
   rlca           ; The top bit marks a
                  ; read-only TED.PRJ.
-  jp c,stPfai    ; It isn't touched.
+  jp c,.pfai     ; It isn't touched.
                  ; TED.PR$ takes the
                  ; whole text first.
 
-stPm20:
+.pm20:
   ld hl,PrTemp   ; The new file's Fcb.
   call thoFcb
   ld c,22        ; Make the file.
   rst $18
   inc a          ; 255: no directory
                  ; room.
-  jp z,stPfai
+  jp z,.pfai
   ld hl,staEnd   ; Writes from the
                  ; text's start. One
                  ; record each time
                  ; round, until StPend.
 
-stPm3:
+.pm3:
 
 ; The end of what's to go.
 
@@ -112,7 +112,7 @@ stPm3:
   sbc hl,de      ; Compares the two.
   add hl,de      ; HL restored, SBC's
                  ; carry kept.
-  jr nc,stPm4    ; All written.
+  jr nc,.pm4     ; All written.
   push hl
   ex de,hl       ; The record's address
                  ; becomes the Dma.
@@ -121,47 +121,47 @@ stPm3:
   rst $18
   pop hl
   or a
-  jr nz,stPfa1   ; A failed write loses
+  jr nz,.pfa1    ; A failed write loses
                  ; TED.PR$.
   ld de,128      ; The next record's
                  ; place.
   add hl,de
-  jr stPm3
+  jr .pm3
 
 ; All written: close, then the
 ; two renames.
 
-stPm4:
+.pm4:
   ld de,Dma      ; The usual Dma before
                  ; the close.
   call setDma
   ld c,16        ; Close.
   rst $18
   inc a          ; 255: a failed close.
-  jr z,stPfa1    ; TED.PR$ is no use
+  jr z,.pfa1     ; TED.PR$ is no use
                  ; now.
   ld a,(StPhas)  ; Is there an old
                  ; TED.PRJ to keep?
   or a
-  jr z,stPm5     ; A new file has no old
+  jr z,.pm5      ; A new file has no old
                  ; one to keep.
   ld hl,PrjTyp   ; The old file's Fcb.
   call thoFcb
   ld de,PrBack   ; Its new type.
   call stRen     ; TED.PRJ to TED.PRB.
   inc a          ; 255: a failed rename.
-  jr z,stPfa1    ; TED.PRJ still
+  jr z,.pfa1     ; TED.PRJ still
                  ; stands, so TED.PR$
                  ; goes. The new file
                  ; takes its name.
 
-stPm5:
+.pm5:
   ld hl,PrTemp   ; The new file's Fcb.
   call thoFcb
   ld de,PrjTyp   ; Its final type.
   call stRen     ; TED.PR$ to TED.PRJ.
   inc a          ; 255: a failed rename.
-  jr z,stPfai    ; Left for the next
+  jr z,.pfai     ; Left for the next
                  ; start's recovery.
   ld hl,PrBack   ; The last step: the
                  ; old copy goes.
@@ -186,7 +186,7 @@ stPm5:
                  ; After a failure with
                  ; TED.PR$ made.
 
-stPfa1:
+.pfa1:
   ld de,Dma      ; The Dma may still be
                  ; in the text.
   call setDma
@@ -197,7 +197,7 @@ stPfa1:
                  ; pending, none
                  ; announced.
 
-stPfai:
+.pfai:
   ld a,STAPRJ    ; The message for the
                  ; first draw.
   ld (StSta),a
@@ -294,7 +294,7 @@ stTool:
 ; Up to the blank after the tool's
 ; name.
 
-stToo1:
+.too1:
   inc hl         ; Over the drive code
                  ; first, then each
                  ; byte copied.
@@ -303,7 +303,7 @@ stToo1:
   ret z
   ld (de),a
   inc de
-  jr stToo1
+  jr .too1
 
 ; Adds a CRLF at DE if the user's last
 ; line has none. Takes DE at the end.
@@ -374,19 +374,19 @@ stUnp:
                  ; byte of the name but
                  ; the blanks.
 
-stUn1:
+.un1:
   ld a,(hl)      ; The next byte of the
                  ; name.
   inc hl
   cp ' '
-  jr z,stUn2     ; A blank is left out.
+  jr z,.un2      ; A blank is left out.
   ld (de),a      ; Part of the name.
   inc de
 
 ; The count runs on for the blanks too.
 
-stUn2:
-  djnz stUn1     ; Eight bytes in all.
+.un2:
+  djnz .un1      ; Eight bytes in all.
   ld a,(hl)      ; HL at the type's
                  ; first byte.
   cp ' '
@@ -399,7 +399,7 @@ stUn2:
                  ; type, up to its first
                  ; blank.
 
-stUn3:
+.un3:
   ld a,(hl)      ; The next byte of the
                  ; type.
   inc hl
@@ -408,5 +408,5 @@ stUn3:
                  ; text.
   ld (de),a
   inc de
-  djnz stUn3     ; Up to three.
+  djnz .un3      ; Up to three.
   ret

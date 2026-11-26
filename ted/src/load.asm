@@ -37,26 +37,26 @@ loadFile:
 
 ; EditorLoadRecord
 
-loaRec:
+.rec:
 
   ld c,20
   call selCal
   or a
-  jr z,loaScaRe
+  jr z,.scaRe
   dec a
   jr z,loaPhyEo
   jr loaSto
 
 ; EditorLoadScanRecord
 
-loaScaRe:
+.scaRe:
 
   ld hl,Dma
   ld b,128
 
 ; EditorLoadByte
 
-loadByte:
+.byte:
 
   ld a,(hl)
   cp $1A
@@ -77,7 +77,7 @@ loadByte:
   ld de,(LoaCol)
   inc de
   cp 10
-  jr nz,loadB1   ; Any other byte is one
+  jr nz,.b1      ; Any other byte is one
                  ; more column.
   ld de,(LoaLin)
   inc de
@@ -85,11 +85,11 @@ loadByte:
   ld de,1        ; The new line's first
                  ; column.
 
-loadB1:
+.b1:
   ld (LoaCol),de
   inc hl
-  djnz loadByte
-  jr loaRec
+  djnz .byte
+  jr .rec
 
 ; EditorLoadTextEof
 
@@ -181,10 +181,10 @@ loaValBy:
   ld c,a
   ld a,(LoaPenCr)
   or a
-  jr z,loaValOr
+  jr z,.valOr
   ld a,c
   cp 10
-  jr nz,loaValBa
+  jr nz,.valBa
   xor a
   ld (LoaPenCr),a
   ld a,c
@@ -192,30 +192,30 @@ loaValBy:
 
 ; EditorLoadValidateOrdinary
 
-loaValOr:
+.valOr:
 
   ld a,c
   cp 13
-  jr z,loaValCr
+  jr z,.valCr
   cp 9
-  jr z,loaValGo
+  jr z,.valGo
   cp 10
-  jr z,loaValGo
+  jr z,.valGo
   cp 32
-  jr c,loaValBa
+  jr c,.valBa
   cp 127
-  jr nc,loaValBa
+  jr nc,.valBa
 
 ; EditorLoadValidateGood
 
-loaValGo:
+.valGo:
 
   or a
   ret
 
 ; EditorLoadValidateCr
 
-loaValCr:
+.valCr:
 
   ld a,1
   ld (LoaPenCr),a
@@ -225,7 +225,7 @@ loaValCr:
 
 ; EditorLoadValidateBad
 
-loaValBa:
+.valBa:
 
   ld a,c
   scf
@@ -249,13 +249,13 @@ loaNul:
   push bc        ; The place, kept for a
                  ; bad byte.
 
-loaNu1:
+.nu1:
   ld a,(hl)
   or a
-  jr nz,loaNu2   ; Something after the
+  jr nz,.nu2     ; Something after the
                  ; 00h: not padding.
   inc hl
-  djnz loaNu1
+  djnz .nu1
   ld c,20        ; Read on: the end of
                  ; the file, or more.
   call selCal
@@ -270,7 +270,7 @@ loaNu1:
   jr loaSto      ; Any other result
                  ; failed to read.
 
-loaNu2:
+.nu2:
   pop bc
   pop hl
   jr loaTexEr
@@ -289,7 +289,7 @@ loaPla:
   ld a,'C'
   ld hl,(LoaCol)
   call loaFld    ; " C" and the column.
-  ld hl,newline
+  ld hl,Newline
   ld bc,3        ; CR, LF and the $.
   ldir
   ret
@@ -332,15 +332,15 @@ loaFld:
 loadIg:
   ld a,'0'-1
 
-loadG1:
+.g1:
   inc a          ; One more of this
                  ; power fits.
   add hl,bc
-  jr c,loadG1
+  jr c,.g1
   sbc hl,bc      ; Carry is clear: the
                  ; last power back.
   cp '0'
-  jr nz,loadG2   ; A digit to write.
+  jr nz,.g2      ; A digit to write.
   dec de
   ld a,(de)      ; The byte before: the
                  ; letter, or a digit.
@@ -350,7 +350,7 @@ loadG1:
                  ; leading zero.
   ld a,'0'
 
-loadG2:
+.g2:
   ld (de),a
   inc de
   ret

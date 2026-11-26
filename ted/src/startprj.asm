@@ -63,14 +63,14 @@ stRec3:
                  ; the low byte,
   ld l,a         ; and any carry goes on
                  ; to H.
-  jr nc,stRec4
+  jr nc,.rec4
   inc h
 
 ; HL at the type: PR$ or PRB means
 ; recovery. Any other TED file, or TED's
 ; own save files, does not.
 
-stRec4:
+.rec4:
   push hl
   ld de,PrTemp
   call stTypq
@@ -93,15 +93,15 @@ stRec6:
 stRec5:
   ld hl,PrTemp
   call stHas
-  jr z,stRec2    ; No TED.PR$: only
+  jr z,.rec2     ; No TED.PR$: only
                  ; TED.PRB can be left.
   ld hl,PrjTyp
   call stHas
-  jr nz,stRec1   ; TED.PRJ is whole, so
+  jr nz,.rec1    ; TED.PRJ is whole, so
                  ; TED.PR$ is waste.
   ld hl,PrBack
   call stHas
-  jr z,stRec1    ; TED.PR$ alone, a new
+  jr z,.rec1     ; TED.PR$ alone, a new
                  ; file not finished.
   ld hl,PrTemp   ; Between the renames:
                  ; TED.PR$ is the new
@@ -111,12 +111,12 @@ stRec5:
   call stRen     ; TED.PR$ takes its
                  ; name, the new file
                  ; whole.
-  jr stRec2      ; TED.PRB is what's
+  jr .rec2       ; TED.PRB is what's
                  ; left now. A file that
                  ; didn't finish is
                  ; thrown away.
 
-stRec1:
+.rec1:
   ld hl,PrTemp   ; The unfinished file's
                  ; type.
   call stDel
@@ -124,7 +124,7 @@ stRec1:
 ; Stopped before the last delete,
 ; TED.PRB goes.
 
-stRec2:
+.rec2:
   ld hl,PrBack   ; TED.PRB's turn,
                  ; whichever state came
                  ; before.
@@ -144,7 +144,7 @@ stRec2:
 stTypq:
   ld b,3
 
-stTyp1:
+.typ1:
   ld a,(hl)
   and $7F
   ex de,hl
@@ -153,7 +153,7 @@ stTyp1:
   ret nz
   inc hl
   inc de
-  djnz stTyp1
+  djnz .typ1
   ret
 
 ; Deletes TED.xxx, unless it's
@@ -221,10 +221,10 @@ stPrj:
 
 ; One blank for each byte of the name.
 
-stPr0:
+.pr0:
   ld (hl),' '
   inc hl
-  djnz stPr0
+  djnz .pr0
   ld hl,staEnd   ; An empty file ends
                  ; where the room
                  ; starts.
@@ -245,7 +245,7 @@ stPr0:
                  ; pass reads a record:
                  ; HL says where.
 
-stPr1:
+.pr1:
   ld de,StPlim   ; The room's limit,
                  ; 1,024 bytes.
   or a
@@ -253,7 +253,7 @@ stPr1:
                  ; limit.
   add hl,de      ; HL restored, SBC's
                  ; carry kept.
-  jr c,stPr10    ; Below the limit: the
+  jr c,.pr10     ; Below the limit: the
                  ; record goes in the
                  ; room.
 
@@ -270,7 +270,7 @@ stPr1:
   pop hl
   or a           ; Zero means there was
                  ; another record.
-  jr nz,stPr2    ; Nonzero is the end of
+  jr nz,.pr2     ; Nonzero is the end of
                  ; the file: it fits.
   ld hl,1        ; Too long: invalid at
                  ; line 1.
@@ -279,7 +279,7 @@ stPr1:
 
 ; There is room for the next record.
 
-stPr10:
+.pr10:
   push hl        ; HL is the next
                  ; record's place.
   ex de,hl       ; The record's place,
@@ -289,16 +289,16 @@ stPr10:
   rst $18
   pop hl
   or a
-  jr nz,stPr2    ; The end: HL is after
+  jr nz,.pr2     ; The end: HL is after
                  ; the last record read.
   ld de,128
   add hl,de
-  jr stPr1
+  jr .pr1
 
 ; All read: a ^Z ends a full
 ; last record.
 
-stPr2:
+.pr2:
   ld (hl),$1A
   ld de,Dma      ; The usual Dma, for
                  ; the session's turn.
@@ -310,53 +310,53 @@ stPr2:
                  ; line starts here, DE
                  ; the line before.
 
-stPl0:
+.pl0:
   inc de
   ld (StPno),de
   call stBlk
   cp $1A         ; The text ends at its
                  ; first ^Z.
-  jr z,stPeof
+  jr z,.peof
   cp 13          ; An empty line.
-  jr z,stPeol
+  jr z,.peol
   cp 10          ; Another, with no CR.
-  jr z,stPeol
+  jr z,.peol
   cp ';'         ; A line that is all
                  ; comment.
-  jr z,stPeol
+  jr z,.peol
   call stKey     ; C is the key's
                  ; number, HL after it.
-  jr c,stPbad    ; An unknown key, or
+  jr c,.pbad     ; An unknown key, or
                  ; one given twice.
   call stVal
-  jr c,stPbad
+  jr c,.pbad
 
 ; To the next line, whatever is left
 ; of this.
 
-stPeol:
+.peol:
   ld a,(hl)
   cp $1A
-  jr z,stPeof    ; The last line had no
+  jr z,.peof     ; The last line had no
                  ; line end.
   inc hl
   cp 10          ; The LF that ends this
                  ; line.
-  jr nz,stPeol
+  jr nz,.peol
   ld de,(StPno)  ; stKey and stVal use
                  ; DE.
-  jr stPl0
+  jr .pl0
 
 ; The rewrite adds new lines from here.
 
-stPeof:
+.peof:
   ld (StPend),hl
   ret
 
 ; The line that failed is what
 ; StBad holds.
 
-stPbad:
+.pbad:
   ld hl,(StPno)  ; The line that was
                  ; being read.
   ld (StBad),hl
@@ -390,16 +390,16 @@ stKey:
                  ; key each time, from
                  ; the word's start.
 
-stKe1:
+.ke1:
   push hl
 
 ; Compares the word with this key, byte
 ; by byte.
 
-stKe2:
+.ke2:
   ld a,(de)
   or a
-  jr z,stKe3     ; The key's 0: all of
+  jr z,.ke3      ; The key's 0: all of
                  ; it matched.
   ld a,(hl)
   call stFold    ; TED.PRJ's case
@@ -409,33 +409,33 @@ stKe2:
                  ; byte.
   cp (hl)
   ex de,hl
-  jr nz,stKe5    ; Not this key.
+  jr nz,.ke5     ; Not this key.
   inc hl
   inc de
-  jr stKe2
+  jr .ke2
 
 ; The word must end, or MAINX would
 ; match MAIN.
 
-stKe3:
+.ke3:
   ld a,(hl)
   cp ' '         ; A blank ends the
                  ; word.
-  jr z,stKe4
+  jr z,.ke4
   cp 9           ; Tab.
-  jr z,stKe4
+  jr z,.ke4
   cp 13          ; CR.
-  jr z,stKe4
+  jr z,.ke4
   cp 10          ; LF.
-  jr z,stKe4
+  jr z,.ke4
   cp $1A         ; The end of the text.
-  jr z,stKe4
+  jr z,.ke4
   cp ';'         ; A comment.
-  jr nz,stKe5
+  jr nz,.ke5
 
 ; A match. HL stays after the key.
 
-stKe4:
+.ke4:
   pop de         ; Drops the word's
                  ; start.
   ld a,1         ; Bit 0, rotated once
@@ -445,9 +445,9 @@ stKe4:
 ; The key's number becomes a bit, MAIN
 ; being 2.
 
-stKe41:
+.ke41:
   rlca
-  djnz stKe41
+  djnz .ke41
   ld b,a         ; The key's bit, in B.
   ld a,(StSeen)
   and b
@@ -466,19 +466,19 @@ stKe41:
 
 ; No match: over this key to the next.
 
-stKe5:
+.ke5:
   ld a,(de)      ; The rest of this
                  ; key's text.
   inc de
   or a
-  jr nz,stKe5
+  jr nz,.ke5
   pop hl         ; Back to the word's
                  ; start.
   inc c
   ld a,(de)
   or a           ; An empty key ends the
                  ; table.
-  jr nz,stKe1
+  jr nz,.ke1
   scf            ; Unknown.
   ret
 
@@ -498,7 +498,7 @@ stVal:
                  ; byte.
   ld a,c
   cp 2           ; ARGS.
-  jr nz,stVal1   ; Not ARGS: it is MAIN.
+  jr nz,.val1    ; Not ARGS: it is MAIN.
 
 ; Read at the run key: HL stays at it.
 
@@ -509,7 +509,7 @@ stVal:
 
 ; MAIN, the one other key.
 
-stVal1:
+.val1:
   ld a,b         ; An empty value is
                  ; invalid.
   cp ' '+1       ; Controls and blanks
@@ -569,7 +569,7 @@ stNchk:
                  ; that isn't a blank
                  ; must pass.
 
-stNch1:
+.nch1:
   ld a,(hl)
   cp ' '         ; Blanks are padding,
                  ; not characters.
@@ -577,7 +577,7 @@ stNch1:
   ret c          ; A character Edit
                  ; refuses.
   inc hl
-  djnz stNch1
+  djnz .nch1
   dec hl         ; Back to the type's
                  ; three bytes.
   dec hl
@@ -618,7 +618,7 @@ stNchr:
   ret nc
   cp '-'
   ret c          ; * + , are refused.
-  jr z,stNch8    ; - is allowed.
+  jr z,.nch8     ; - is allowed.
   cp '0'
   ret c          ; . and / are refused.
   cp ':'
@@ -636,14 +636,14 @@ stNchr:
   ret c          ; [ \ ] are refused.
   cp '_'         ; Only _ remains to
                  ; refuse.
-  jr nz,stNch8   ; ^ and what is past _
+  jr nz,.nch8    ; ^ and what is past _
                  ; are allowed.
   scf            ; _ itself is refused.
   ret
 
 ; Allowed: carry clear.
 
-stNch8:
+.nch8:
   or a
   ret
 
@@ -664,39 +664,39 @@ stName:
 
 ; One blank for each of the 11.
 
-stNam0:
+.nam0:
   ld (de),a      ; The field starts all
                  ; blank.
   inc de
-  djnz stNam0
+  djnz .nam0
   pop de         ; DE back at the start
                  ; of the field.
   ld b,8         ; The name part holds
                  ; eight. One character
                  ; of the name part.
 
-stNam1:
+.nam1:
   call stNamc
-  jr z,stNam3    ; The end, with no
+  jr z,.nam3     ; The end, with no
                  ; type.
   cp '.'         ; A dot ends the name
                  ; part early.
-  jr z,stNam2
+  jr z,.nam2
   ld (de),a      ; Part of the name.
   inc de
   inc hl
-  djnz stNam1
+  djnz .nam1
   ld a,(hl)      ; Eight taken: only a
                  ; dot may follow.
   cp '.'         ; A dot must follow all
                  ; eight.
-  jr nz,stNam8   ; Not a dot: the name
+  jr nz,.nam8    ; Not a dot: the name
                  ; ends, or is too long.
                  ; The type: B name
                  ; bytes are left to
                  ; skip.
 
-stNam2:
+.nam2:
   inc hl         ; Over the dot.
   ld a,e         ; DE plus the B bytes
                  ; left reaches the
@@ -709,7 +709,7 @@ stNam2:
   ld d,a
   ld b,3         ; The type holds three.
   call stNamc
-  jr nz,stNam5   ; A letter of the type:
+  jr nz,.nam5    ; A letter of the type:
                  ; stored at stNam5.
 
 ; A dot with no type: a character the
@@ -721,35 +721,35 @@ stNam2:
                  ; stNchk refuses it.
   ld (de),a
   pop af
-  jr stNam3      ; HL stays on the byte
+  jr .nam3       ; HL stays on the byte
                  ; that ended the name.
                  ; The type's next
                  ; character.
 
-stNam4:
+.nam4:
   call stNamc    ; The type's next byte,
                  ; or its end.
-  jr z,stNam3
+  jr z,.nam3
 
 ; The first of the type joins here.
 
-stNam5:
+.nam5:
   ld (de),a      ; Stored in the type
                  ; field.
   inc de
   inc hl
-  djnz stNam4
+  djnz .nam4
 
 ; Full, or a name too long: A is the
 ; next byte.
 
-stNam8:
+.nam8:
   ld a,(hl)      ; The byte that ended
                  ; it, for the caller.
                  ; Clears carry for
                  ; every way out.
 
-stNam3:
+.nam3:
   or a
   ret
 
@@ -768,7 +768,7 @@ stNamc:
   ret z          ; Zero: stName's caller
                  ; sees the colon.
   cp ' '+1
-  jr c,stNamz    ; A blank or a control
+  jr c,.namz     ; A blank or a control
                  ; ends it too.
   cp ';'         ; A semicolon ends a
                  ; name in TED.PRJ.
@@ -777,7 +777,7 @@ stNamc:
                  ; blank, a control or a
                  ; semicolon ends it.
 
-stNamz:
+.namz:
   cp a           ; Zero set, A
                  ; unchanged.
   ret

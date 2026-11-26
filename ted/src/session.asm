@@ -44,33 +44,33 @@ sesExe:
   ld de,(SesOldCu)
   or a
   sbc hl,de
-  jr z,sesCurSa
+  jr z,.curSa
   set 1,b
 
 ; EditorSessionCursorSame
 
-sesCurSa:
+.curSa:
 
   ld a,(Flags)
   ld c,a
   ld a,(SesOldFl)
   cp c
-  jr nz,sesStaCh
+  jr nz,.staCh
   ld a,(Status)
   ld c,a
   ld a,(SesOldSt)
   cp c
-  jr z,sesResRe
+  jr z,.resRe
 
 ; EditorSessionStatusChanged
 
-sesStaCh:
+.staCh:
 
   set 2,b
 
 ; EditorSessionResultReady
 
-sesResRe:
+.resRe:
 
   ld a,b
   ld (SesResFl),a
@@ -83,7 +83,7 @@ sesDis:
 
   ld a,(SesOpc)
   or a
-  jr z,sesIns
+  jr z,.ins
   dec a
   jp z,edEnter   ; Enter keeps indent
   dec a
@@ -103,7 +103,7 @@ sesDis:
   dec a
   jp z,seaRep
   dec a
-  jr z,sesRep
+  jr z,.rep
   dec a
   jp z,movHome
   dec a
@@ -116,14 +116,14 @@ sesDis:
 
 ; EditorSessionInsert
 
-sesIns:
+.ins:
 
   ld a,(SesByt)
   jp bufInsBy
 
 ; EditorSessionReplace
 
-sesRep:
+.rep:
 
   ld a,(QueLen)
   or a

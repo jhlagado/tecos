@@ -12,7 +12,7 @@
 stSes:
   ld hl,SesTyp
   call stHas
-  jr z,stSe1     ; No session yet.
+  jr z,.se1      ; No session yet.
   ld de,SesRec   ; The one record lands
                  ; straight in place.
   call setDma
@@ -27,7 +27,7 @@ stSes:
   pop af         ; The result, from B to
                  ; A.
   or a
-  jr nz,stSe1    ; An empty file reads
+  jr nz,.se1     ; An empty file reads
                  ; as no session.
   ld a,(SesRec)  ; Offset 0 is the
                  ; record's version.
@@ -38,7 +38,7 @@ stSes:
                  ; name absent, every
                  ; number 0.
 
-stSe1:
+.se1:
   ld hl,SesRec
   ld (hl),SESVER
   inc hl         ; Offset 1, the work
@@ -48,10 +48,10 @@ stSe1:
                  ; among them are put
                  ; right after.
 
-stSe2:
+.se2:
   ld (hl),' '
   inc hl
-  djnz stSe2
+  djnz .se2
   ld (hl),0      ; Offset 79, the second
                  ; flags,
   inc hl         ; 80, the drive,
@@ -119,28 +119,28 @@ stRes:
   ld (hl),a
   call stRpar    ; A place, if the line
                  ; gives one.
-  jr nc,stRe1    ; NC: HL is at the text
+  jr nc,.re1     ; NC: HL is at the text
                  ; after the place.
   ld hl,Dma      ; No place: the whole
                  ; line is the text. Up
                  ; to 46 characters as
                  ; the session's text.
 
-stRe1:
+.re1:
   ld de,SesTxt   ; The session's field
                  ; for the text.
   ld b,0         ; Counts them. Stops at
                  ; a CR or ^Z, or at the
                  ; field's end.
 
-stRe2:
+.re2:
   ld a,(hl)
   cp 13          ; A CR ends the
                  ; diagnostic.
-  jr z,stRe3
+  jr z,.re3
   cp $1A         ; So does ^Z, in a
                  ; record with no CR.
-  jr z,stRe3
+  jr z,.re3
   ld (de),a      ; One character of the
                  ; text.
   inc de
@@ -149,12 +149,12 @@ stRe2:
   ld a,b         ; The count so far.
   cp SOTMAX      ; The field holds no
                  ; more.
-  jr c,stRe2
+  jr c,.re2
 
 ; The text is in: its length, then if
 ; it shows.
 
-stRe3:
+.re3:
   ld a,b
   ld (SesTln),a  ; staErm prints by this
                  ; byte.
@@ -217,13 +217,13 @@ stRpar:
   ld a,d
   or a           ; Under 256 fits as it
                  ; stands.
-  jr z,stRpa1    ; Fits one byte.
+  jr z,.rpa1     ; Fits one byte.
   ld e,255       ; A larger column is
                  ; held as 255. The
                  ; column's byte goes in
                  ; the record.
 
-stRpa1:
+.rpa1:
   ld a,e
   ld (SesEcl),a
   ld a,(hl)

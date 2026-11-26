@@ -19,21 +19,21 @@ moveLeft:
   call bufBytAt
   pop hl
   cp 10
-  jr nz,movLefSt
+  jr nz,.lefSt
   ld a,h
   or l
-  jr z,movLefSt
+  jr z,.lefSt
   dec hl
   push hl
   call bufBytAt
   pop hl
   cp 13
-  jr z,movLefSt
+  jr z,.lefSt
   inc hl
 
 ; EditorMoveLeftStore
 
-movLefSt:
+.lefSt:
 
   ld (Cursor),hl
   jr navHorDo
@@ -50,12 +50,12 @@ movRig:
   jr c,bufBou
   inc hl
   cp 13
-  jr nz,movRigSt
+  jr nz,.rigSt
   inc hl
 
 ; EditorMoveRightStore
 
-movRigSt:
+.rigSt:
 
   ld (Cursor),hl
 
@@ -131,34 +131,34 @@ movEnd:
   push hl        ; the line's start
   call navNexLi
   pop de
-  jr c,movEnd2
+  jr c,.end2
   dec hl         ; the LF
   push hl
   or a
   sbc hl,de
   pop hl
-  jr z,movEnd1   ; an empty line
+  jr z,.end1     ; an empty line
   dec hl
   push hl
   call bufBytAt
   pop hl
   cp 13
-  jr z,movEnd1
+  jr z,.end1
   inc hl
 
 ; EditorMoveEndAt
 
-movEnd1:
+.end1:
 
   ld (Cursor),hl
   jp navHorDo
 
 ; EditorMoveEndLast
 
-movEnd2:
+.end2:
 
   ld hl,(Length)
-  jr movEnd1
+  jr .end1
 
 ; Page Down and Page Up: Top and the
 ; cursor move a screen less one row, the
@@ -182,31 +182,31 @@ movPgdn:
   or a
   sbc hl,de
   add hl,de
-  jr nc,movPgd2  ; before it: a page
+  jr nc,.pgd2    ; before it: a page
   ld de,(Top)
   push hl
   or a
   sbc hl,de
   pop hl
-  jr nc,movPgd1
+  jr nc,.pgd1
   ex de,hl       ; Top was past it
 
 ; EditorMovePageDownTop
 
-movPgd1:
+.pgd1:
 
   ld (Top),hl
-  jr movPgd3
+  jr .pgd3
 
 ; EditorMovePageDownPage
 
-movPgd2:
+.pgd2:
 
   ld (Top),de
 
 ; EditorMovePageDownCursor
 
-movPgd3:
+.pgd3:
 
   ld hl,(Cursor)
   call navLinSt
@@ -252,20 +252,20 @@ navPgfw:
 
 ; EditorNavigationPageForward
 
-navPgf1:
+.pgf1:
 
   push hl
   push bc
   call navNexLi
   pop bc
-  jr c,navPgf2
+  jr c,.pgf2
   pop de
-  djnz navPgf1
+  djnz .pgf1
   ret
 
 ; EditorNavigationPageForwardLast
 
-navPgf2:
+.pgf2:
 
   pop hl
   ret
@@ -283,7 +283,7 @@ navPgbk:
 
 ; EditorNavigationPageBack
 
-navPgb1:
+.pgb1:
 
   ld a,h
   or l
@@ -292,7 +292,7 @@ navPgb1:
   push bc
   call navLinSt
   pop bc
-  djnz navPgb1
+  djnz .pgb1
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
@@ -302,7 +302,7 @@ navPreVe:
 
   ld a,(Flags)
   and FLADESVA
-  jr nz,navVerRe
+  jr nz,.verRe
   call navCurCo
   ld (DesCol),hl
   ld (DesColHi),a
@@ -312,7 +312,7 @@ navPreVe:
 
 ; EditorNavigationVerticalReady
 
-navVerRe:
+.verRe:
 
   ld a,(Flags)
   and $FD
@@ -332,24 +332,24 @@ navLinSt:
 
 ; EditorNavigationLineStartLoop
 
-navLins2:
+.lins2:
 
   dec hl
   push hl
   call bufBytAt
   pop hl
   cp 10
-  jr nz,navLins1
+  jr nz,.lins1
   inc hl
   ret
 
 ; EditorNavigationLineStartContinue
 
-navLins1:
+.lins1:
 
   ld a,h
   or l
-  jr nz,navLins2
+  jr nz,.lins2
   ret
 
 ;@ROUTINE in HL out HL,carry,zero clobbers sign,parity,halfCarry,A,DE
@@ -384,14 +384,14 @@ navNexl3:
   ld a,10
   cpir
   pop hl         ; The span's count.
-  jr z,navNexl2
+  jr z,.nexl2
   pop de
   add hl,de      ; Past the whole span.
   jr navNexl3
 
 ; Found: HL after the LF.
 
-navNexl2:
+.nexl2:
   or a
   sbc hl,bc      ; Bytes taken.
   pop de
@@ -422,40 +422,40 @@ navCurc1:
 
 ; EditorNavigationColumnLoop
 
-navColLo:
+.colLo:
 
   push hl
   ld bc,(ScratchA)
   or a
   sbc hl,bc
   pop hl
-  jr z,navColDo
+  jr z,.colDo
   push hl
   push de
   call bufBytAt
   pop de
   pop hl
-  jr c,navColDo
+  jr c,.colDo
   cp 9
-  jr z,navColTa
+  jr z,.colTa
   inc de
   ld a,d
   or e
-  jr nz,navColNe
-  jr navColCa
+  jr nz,.colNe
+  jr .colCa
 
 ; EditorNavigationColumnTab
 
-navColTa:
+.colTa:
 
   ex de,hl
   call navNexTa
   ex de,hl
-  jr nc,navColNe
+  jr nc,.colNe
 
 ; EditorNavigationColumnCarry
 
-navColCa:
+.colCa:
 
   ld a,(ColHig)
   inc a
@@ -463,14 +463,14 @@ navColCa:
 
 ; EditorNavigationColumnNext
 
-navColNe:
+.colNe:
 
   inc hl
-  jr navColLo
+  jr .colLo
 
 ; EditorNavigationColumnDone
 
-navColDo:
+.colDo:
 
   ex de,hl
   ld a,(ColHig)
@@ -511,7 +511,7 @@ navOffFo:
 
 ; EditorNavigationOffsetLoop
 
-navOffLo:
+.offLo:
 
   ld (ScratchC),hl
   push hl
@@ -523,27 +523,27 @@ navOffLo:
   cp 13
   ret z
   cp 9
-  jr z,navOffTa
+  jr z,.offTa
   inc bc
   ld a,b
   or c
-  jr nz,navOffCo
-  jr navOffCa
+  jr nz,.offCo
+  jr .offCa
 
 ; EditorNavigationOffsetTab
 
-navOffTa:
+.offTa:
 
   ld h,b
   ld l,c
   call navNexTa
   ld b,h
   ld c,l
-  jr nc,navOffCo
+  jr nc,.offCo
 
 ; EditorNavigationOffsetCarry
 
-navOffCa:
+.offCa:
 
   ld a,(ColHig)
   inc a
@@ -551,36 +551,36 @@ navOffCa:
 
 ; EditorNavigationOffsetCompare
 
-navOffCo:
+.offCo:
 
   ld a,(TarColHi)
   ld d,a
   ld a,(ColHig)
   cp d
-  jr c,navOfft1
-  jr nz,navOffRe
+  jr c,.offt1
+  jr nz,.offRe
   ld h,b
   ld l,c
   ld de,(ScratchA)
   or a
   sbc hl,de
-  jr c,navOfft1
-  jr z,navOfft1
+  jr c,.offt1
+  jr z,.offt1
 
 ; EditorNavigationOffsetReject
 
-navOffRe:
+.offRe:
 
   ld hl,(ScratchC)
   ret
 
 ; EditorNavigationOffsetTake
 
-navOfft1:
+.offt1:
 
   ld hl,(ScratchC)
   inc hl
-  jr navOffLo
+  jr .offLo
 
 ; EditorNavigationCodeEnd
 
