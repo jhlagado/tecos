@@ -293,7 +293,7 @@ LINEEND:
                  ; stopped at.
   cp EOFCH       ; Statements stop
                  ; there; comments pass.
-  jp z,EOFHOOK   ; This file is
+  jp z,eofHook   ; This file is
                  ; finished.
   call EOLNEXT   ; Past the line ending.
   jp NEWLINE     ; The next line.
@@ -612,18 +612,18 @@ NAMEQ:
 ; PERCENT handles a directive at a
 ; line's start, HL at the %. %INCLUDE is
 ; done here; any other word goes to
-; PCTOTH with HL after it.
+; pctOth with HL after it.
 
 PERCENT:
   inc hl         ; Past the %.
   call NAMEQ     ; A word must follow.
   call GETNAME   ; NAMBUF holds the
                  ; directive's word.
-  ld de,PPWORDS  ; Find the directive's
+  ld de,PpWords  ; Find the directive's
                  ; word.
-  call WORDNO
+  call wordNo
   cp 4           ; Number 4 is %INCLUDE.
-  jp nz,PCTOTH
+  jp nz,pctOth
   call SKIPB     ; The file's name comes
                  ; next.
   cp '"'         ; In double quotes.

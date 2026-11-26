@@ -3,36 +3,36 @@
 ; single == expression. An inactive
 ; branch is passed a line at a time, so
 ; its text need not assemble, but a %
-; word there must be one of PPWORDS.
+; word there must be one of PpWords.
 
-; PCTOTH handles a % directive other
+; pctOth handles a % directive other
 ; than %INCLUDE, with A its number from
-; WORDNO and HL after its word. %DEFINE,
+; wordNo and HL after its word. %DEFINE,
 ; %LINE and anything unknown
 ; are refused.
 
-PCTOTH:
+pctOth:
   dec a
-  jp z,DOIF      ; WORDNO numbers the
-                 ; words in PPWORDS from
+  jp z,doIf      ; wordNo numbers the
+                 ; words in PpWords from
                  ; 1.
   dec a
-  jp z,DOELSE    ; Number 2 is %ELSE.
+  jp z,doElse    ; Number 2 is %ELSE.
   dec a
   jp nz,ERDIR    ; Any number but 3 is
                  ; no directive here.
-  call CLOSEIF
+  call closeIf
   jp ONEEND      ; Only a comment may
                  ; follow.
 
-PPWORDS:
+PpWords:
   DB "IF",0,"ELSE",0,"ENDIF",0,"INCLUDE",0,0
 
-; WORDNO finds NAMBUF among the words at
+; wordNo finds NAMBUF among the words at
 ; DE. Returns A its number from 1, or 0.
 ; Keeps HL.
 
-WORDNO:
+wordNo:
   push hl
   ld c,0         ; Numbered from 1.
 
@@ -90,12 +90,12 @@ WORDNO:
                  ; for the caller.
   ret
 
-; DOIF handles %IF: one known
+; doIf handles %IF: one known
 ; expression, or two joined by ==, gives
 ; the condition. A false one skips to
 ; its %ELSE or %ENDIF.
 
-DOIF:
+doIf:
   call EXPRCON
   call SKIPB     ; HL at what follows
                  ; the first value.
@@ -171,7 +171,7 @@ DOIF:
   ld a,1         ; A of 1: %ELSE can end
                  ; the skip.
 
-; SKIP passes lines of an inactive
+; skip passes lines of an inactive
 ; branch, HL at the first. Takes A as 1
 ; if an %ELSE at this level ends the
 ; skip, or 0 if only %ENDIF does. Nested
@@ -181,7 +181,7 @@ DOIF:
 ; and any other % word refused. The file
 ; must not end here.
 
-SKIP:
+skip:
   ld c,a         ; C is held on the
                  ; stack across REFILL.
   xor a          ; IFSKIP counts nested
@@ -217,13 +217,13 @@ SKIP:
                  ; or ends this branch.
   inc hl
   push bc
-  call GETNAME   ; Its word, for WORDNO.
-  ld de,PPWORDS
-  call WORDNO    ; The word's number, or
+  call GETNAME   ; Its word, for wordNo.
+  ld de,PpWords
+  call wordNo    ; The word's number, or
                  ; 0.
   pop bc
   or a           ; Number 0, not in
-                 ; PPWORDS, is refused.
+                 ; PpWords, is refused.
   jp z,ERDIR
   dec a          ; Words: 1 is IF, 2
                  ; ELSE, 3 ENDIF, 4 is
@@ -268,7 +268,7 @@ SKIP:
                  ; ordinary source.
 
 .endif:
-  call CLOSEIF
+  call closeIf
   jp ONEEND      ; Only a comment may
                  ; follow.
 
@@ -279,12 +279,12 @@ SKIP:
   pop bc
   jr .line
 
-; IFOPEN requires a condition opened in
+; ifOpen requires a condition opened in
 ; this file, so that a file cannot close
 ; its includer's. Returns A, the level.
 ; Changes B.
 
-IFOPEN:
+ifOpen:
   ld a,(IFBASE)
   ld b,a
 
@@ -297,13 +297,13 @@ IFOPEN:
   jp ERCOND      ; None of this file's
                  ; conditions is open.
 
-; DOELSE handles %ELSE reached in an
+; doElse handles %ELSE reached in an
 ; active branch: the rest is inactive,
 ; up to the matching %ENDIF. A second
 ; %ELSE is an error.
 
-DOELSE:
-  call IFOPEN
+doElse:
+  call ifOpen
   ld a,(IFMASK)  ; Bit 0 records this
                  ; level's %ELSE.
   rrca           ; Bit 0 into carry.
@@ -313,13 +313,13 @@ DOELSE:
   call EOLNEXT
   xor a          ; A of 0: %ELSE no
                  ; longer ends the skip.
-  jp SKIP
+  jp skip
 
-; CLOSEIF handles %ENDIF: one level
+; closeIf handles %ENDIF: one level
 ; fewer, and that level's mask bit goes.
 
-CLOSEIF:
-  call IFOPEN
+closeIf:
+  call ifOpen
   dec a
   ld (IFLEVEL),a
 
@@ -331,10 +331,10 @@ CLOSEIF:
   ld (IFMASK),de
   ret
 
-; EOFHOOK checks a file's end: every
+; eofHook checks a file's end: every
 ; condition it opened must have closed.
 
-EOFHOOK:
+eofHook:
   ld a,(IFBASE)  ; Compare the level
                  ; with this file's
                  ; base.
