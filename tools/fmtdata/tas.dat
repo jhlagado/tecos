@@ -42,7 +42,7 @@
       "path": "tas/src/encode.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "96199fe880acbf7fcc13997f4a83f784ba2c0fbfbd4cf0bd49394d4aa62b9cbf"
+      "sha256": "f2ddc6cc6c62ff8842dc17ba51030950ada0ecf922b321c66d3917a986e3a654"
     },
     {
       "path": "tas/src/equs.asm",
@@ -66,7 +66,7 @@
       "path": "tas/src/fits.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "7928d1ae08893a41138d6703020b265954ddef583c940c8489a199f0ed8bea09"
+      "sha256": "eaeafee8786a2302838b4e00fa480df257a9d32f8e8a4234a25349ce037773d1"
     },
     {
       "path": "tas/src/hex.asm",
@@ -96,7 +96,7 @@
       "path": "tas/src/operand.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "06bcc1e80c2528e810ed70a69bef75d68af069815bd4fb88075d3bd1e8f02dbe"
+      "sha256": "bf4dc9754497a20ccf1b62a9c1a495eb2dce47066dfe08e5b28e36689f86b3e8"
     },
     {
       "path": "tas/src/out.asm",
@@ -126,7 +126,7 @@
       "path": "tas/src/table.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "96b30bd9e6aa45188cef4951f644fe3b01b4025ba87b4e4fd582bcc8348124ba"
+      "sha256": "bad4dcc5c7620d835452676f565937f6ac675c057b2d6640cf12d4cbe9097ea8"
     },
     {
       "path": "tas/src/tas.asm",
