@@ -19,33 +19,33 @@
 ; fold to upper case. Spaces and tabs
 ; stay for the statement compilers.
 ; Returns HL at the start. AF, BC and
-; DE change, and KTOKEN.
+; DE change, and KToken.
 
-CRUNCH:
+crunch:
   push hl        ; the start, returned
   ld d,h         ; DE writes, HL reads
   ld e,l
   ld c,0         ; bit 0: in DATA
 
-LXMAIN:
+lxMain:
   ld a,(hl)
   or a           ; the line's end
-  jp z,LXEND
+  jp z,lxEnd
   cp 34          ; a quote, even in DATA
-  jp z,LXQUOTE
+  jp z,lxQuote
   bit 0,c        ; in DATA's items?
-  jr nz,LXDATA
+  jr nz,lxData
   cp 32          ; a space stays
-  jr z,LXCOPY
+  jr z,lxCopy
   cp 9           ; and so does a tab
-  jr z,LXCOPY
+  jr z,lxCopy
   cp '?'         ; short for PRINT
-  jr z,LXQUERY
+  jr z,lxQuery
   cp '&'         ; a hex constant?
-  jr z,LXHEX
-  call UPPER
+  jr z,lxHex
+  call upper
   cp '0'         ; below the digits?
-  jr nc,LXHIGH
+  jr nc,lxHigh
 
 ; Of the bytes below the digits only
 ; the operators * + - and / are
@@ -53,62 +53,62 @@ LXMAIN:
 ; copied without a search.
 
   cp '*'         ; below the four?
-  jr c,LXCOPY
+  jr c,lxCopy
   cp ','         ; between them
-  jr z,LXCOPY
+  jr z,lxCopy
   cp '.'         ; and again
-  jr z,LXCOPY
-  jr LXLOOK
+  jr z,lxCopy
+  jr lxLook
 
 ; Digits, colon and semicolon begin no
 ; keyword.
 
-LXHIGH:
+lxHigh:
   cp 60          ; below <
-  jr c,LXCOPY
+  jr c,lxCopy
 
-LXLOOK:
+lxLook:
   push bc        ; the DATA flag
   push de        ; the writing cursor
-  call KWORD
+  call kWord
   pop de
   pop bc
-  jr c,LXOTHER   ; not a keyword
+  jr c,lxOther   ; not a keyword
 
 ; DATA keeps its items' bytes up to the
 ; next colon.
 
   cp $83         ; DATA?
-  jr nz,LXNOTDAT
+  jr nz,lxNotDat
   ld c,1         ; its items follow
 
-LXNOTDAT:
+lxNotDat:
   cp $8F         ; REM: the rest stays
-  jp z,LXREM
-  jr LXPUT       ; HL is past the word
+  jp z,lxRem
+  jr lxPut       ; HL is past the word
 
-LXOTHER:
-  ld a,(hl)      ; KWORD lost the byte
-  call UPPER     ; part of a name
+lxOther:
+  ld a,(hl)      ; kWord lost the byte
+  call upper     ; part of a name
 
-LXCOPY:
+lxCopy:
   inc hl         ; one byte as it is
 
-LXPUT:
+lxPut:
   ld (de),a
   inc de
-  jr LXMAIN
+  jr lxMain
 
-LXQUERY:
+lxQuery:
   inc hl         ; past the ?
   ld a,$99       ; the PRINT token
-  jr LXPUT
+  jr lxPut
 
-LXDATA:
+lxData:
   cp ':'         ; DATA ends at a colon
-  jr nz,LXCOPY
+  jr nz,lxCopy
   ld c,0         ; keywords again
-  jr LXCOPY
+  jr lxCopy
 
 ; &H and up to four hex digits become
 ; the same number in decimal, as a
@@ -122,36 +122,36 @@ LXDATA:
 ; constant stays one value, so &HFFFF^2
 ; is (-1)^2. An & without H is copied.
 
-LXHEX:
+lxHex:
   inc hl
   ld a,(hl)
-  call UPPER
+  call upper
   cp 'H'         ; the H of &H?
-  jr z,LXHVAL
+  jr z,lxhVal
   dec hl         ; no: the & alone
   ld a,'&'
-  jr LXCOPY
+  jr lxCopy
 
-LXHVAL:
+lxhVal:
   inc hl         ; the first digit
   push bc        ; the DATA flag
   push de        ; the writing cursor
   ld de,0        ; the value so far
 
-LXHDIG:
+lxhDig:
   ld a,(hl)
-  call UPPER
+  call upper
   sub '0'        ; below the digits?
-  jr c,LXHDONE
+  jr c,lxhDone
   cp 10          ; 0 to 9?
-  jr c,LXHADD
+  jr c,lxhAdd
   sub 7          ; A follows 9
   cp 10          ; between 9 and A?
-  jr c,LXHDONE
+  jr c,lxhDone
   cp 16          ; past F?
-  jr nc,LXHDONE
+  jr nc,lxhDone
 
-LXHADD:
+lxhAdd:
   ex de,hl       ; HL = the value
   add hl,hl
   add hl,hl
@@ -161,12 +161,12 @@ LXHADD:
   ld l,a         ; and the digit in
   ex de,hl
   inc hl         ; past the digit
-  jr LXHDIG
+  jr lxhDig
 
-LXHDONE:
+lxhDone:
   ex (sp),hl     ; HL writes from here
   bit 7,d        ; negative as a word?
-  jr z,LXHPOS
+  jr z,lxhPos
   ld (hl),$D0    ; the negative mark
   inc hl
   xor a
@@ -176,88 +176,88 @@ LXHDONE:
   sub d
   ld d,a
 
-LXHPOS:
+lxhPos:
   ex de,hl       ; HL = value, DE writes
   xor a
-  ld (KTOKEN),a  ; no digit written yet
+  ld (KToken),a  ; no digit written yet
   ld bc,$D8F0    ; -10000
-  call LXHPLACE  ; ten thousands
+  call lxhPlace  ; ten thousands
   ld bc,$FC18    ; -1000
-  call LXHPLACE  ; thousands
+  call lxhPlace  ; thousands
   ld bc,$FF9C    ; -100
-  call LXHPLACE  ; hundreds
+  call lxhPlace  ; hundreds
   ld bc,$FFF6    ; -10
-  call LXHPLACE  ; tens
+  call lxhPlace  ; tens
   ld a,l
   add a,'0'      ; units always
   ld (de),a
   inc de
   pop hl         ; the source
   pop bc         ; the DATA flag
-  jp LXMAIN
+  jp lxMain
 
 ; Write one decimal digit of HL at DE,
 ; for the place whose negated value is
 ; BC, and leave the rest in HL. A zero
 ; before any other digit is skipped.
-; KTOKEN is nonzero once a digit is
+; KToken is nonzero once a digit is
 ; written. AF and C change.
 
-LXHPLACE:
+lxhPlace:
   ld a,'0'-1     ; counts the place
 
-LXHSUB:
+lxhSub:
   inc a
   add hl,bc      ; one less of it
-  jr c,LXHSUB    ; until it goes under
+  jr c,lxhSub    ; until it goes under
   sbc hl,bc      ; put the last back
   cp '0'         ; a zero digit?
-  jr nz,LXHPUT
+  jr nz,lxhPut
   ld c,a
-  ld a,(KTOKEN)
+  ld a,(KToken)
   or a           ; a leading zero?
   ld a,c
   ret z          ; skipped
 
-LXHPUT:
+lxhPut:
   ld (de),a      ; the digit
   inc de
-  ld (KTOKEN),a  ; digits have begun
+  ld (KToken),a  ; digits have begun
   ret
 
 ; Copy a string literal and its quotes.
 ; One left open ends with the line.
 
-LXQUOTE:
+lxQuote:
   ld (de),a      ; the opening quote
   inc de
   inc hl
 
-LXQLOOP:
+lxqLoop:
   ld a,(hl)
   or a           ; open to the end
-  jr z,LXEND
+  jr z,lxEnd
   ld (de),a
   inc de
   inc hl
   cp 34          ; the closing quote?
-  jr nz,LXQLOOP
-  jp LXMAIN
+  jr nz,lxqLoop
+  jp lxMain
 
-LXREM:
+lxRem:
   ld (de),a      ; the REM token
   inc de
 
-LXRAW:
+lxRaw:
   ld a,(hl)
   or a           ; the line's end
-  jr z,LXEND
+  jr z,lxEnd
   ld (de),a      ; REM's text unchanged
   inc de
   inc hl
-  jr LXRAW
+  jr lxRaw
 
-LXEND:
+lxEnd:
   xor a          ; the new end
   ld (de),a
   pop hl         ; the start
@@ -278,18 +278,18 @@ LXEND:
 ; Match a keyword at HL, folding the
 ; source's case. On a match, return
 ; carry clear and the token in A and
-; KTOKEN, with HL past the spelling.
+; KToken, with HL past the spelling.
 ; Otherwise return carry set with HL
 ; unchanged. BC and DE change.
 
-KWORD:
+kWord:
   push hl        ; to restore on a miss
   ld a,(hl)
-  call UPPER
+  call upper
   ld de,KWOTHER  ; not a letter
   sub 'A'
   cp 26          ; a letter?
-  jr nc,KWNEXT
+  jr nc,kwNext
   add a,a        ; two bytes a list
   ld e,a
   ld d,0
@@ -302,46 +302,46 @@ KWORD:
   push hl
   inc hl         ; past the letter
 
-KWNEXT:
+kwNext:
   ld a,(de)
   or a           ; the list's end?
-  jr z,KWNONE
+  jr z,kwNone
   ld b,a         ; this entry's token
   inc de         ; its spelling
   push hl        ; this try's start
 
-KWCHAR:
+kwChar:
   ld a,(hl)
-  call UPPER     ; the source's byte,
+  call upper     ; the source's byte,
   ld c,a         ; folded
   ld a,(de)
   and $7F        ; less the end mark
   cp c           ; the same?
-  jr nz,KWFAIL
+  jr nz,kwFail
   inc hl
   ld a,(de)
   inc de
   rla            ; the last byte?
-  jr nc,KWCHAR
+  jr nc,kwChar
   pop af         ; drop this try's start
   pop af         ; and the original
   ld a,b         ; the token
-  ld (KTOKEN),a
+  ld (KToken),a
   or a           ; matched: carry clear
   ret
 
-KWFAIL:
+kwFail:
   pop hl         ; try the same source
 
-KWSKIP:
+kwSkip:
   ld a,(de)      ; skip the rest of
   inc de         ; this spelling
   rla            ; its last byte?
-  jr nc,KWSKIP
-  jr KWNEXT      ; the next entry
+  jr nc,kwSkip
+  jr kwNext      ; the next entry
 
-KWNONE:
+kwNone:
   pop hl         ; nothing consumed
   scf
   ret
-KTOKEN:   DB    0
+KToken:   DB    0

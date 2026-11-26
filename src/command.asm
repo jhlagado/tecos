@@ -59,7 +59,7 @@ cmdDrive:
   cp ':'         ; a drive prefix?
   jr nz,cmdName
   ld a,(hl)
-  call UPPER
+  call upper
   sub 'A'-1      ; CP/M drives are 1..16
   cp 1
   jp c,usage
@@ -92,7 +92,7 @@ cmdChar:
   cp 8           ; a ninth byte is
   jp nc,usage    ; refused, not cut
   ld a,(hl)
-  call UPPER     ; CP/M names fold case
+  call upper     ; CP/M names fold case
   call fileChar  ; no wildcard names
   ld (de),a      ; into the base name
   inc de
@@ -125,7 +125,7 @@ extChar:
   cp 3           ; a fourth byte is
   jp nc,usage    ; refused, not cut
   ld a,(hl)      ; the type byte
-  call UPPER     ; folded
+  call upper     ; folded
   call fileChar  ; and checked
   ld (de),a      ; into the type
   inc de

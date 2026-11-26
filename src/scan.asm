@@ -79,7 +79,7 @@ firstLin:
   push hl        ; lNote changes HL
   call lNote     ; the line's address
   pop hl
-  call CRUNCH    ; tokenise the body
+  call crunch    ; tokenise the body
   rst $20
   or a           ; nothing but blanks?
   jp z,slice

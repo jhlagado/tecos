@@ -155,12 +155,12 @@
     "RT_FAIL"
   ],
   "src/lex.asm": [
-    "CRUNCH",
-    "KWORD",
-    "LXHPLACE"
+    "crunch",
+    "kWord",
+    "lxhPlace"
   ],
   "src/upper.asm": [
-    "UPPER"
+    "upper"
   ],
   "test/programs/lexrun.asm": [
     "MAIN"

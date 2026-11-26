@@ -89,7 +89,7 @@ nameBad:
 
 nameChr:
   call spaces    ; HL at the next byte
-  jp UPPER       ; folded in A only
+  jp upper       ; folded in A only
 
 ; Set carry when A is an upper case
 ; letter or a digit, which can continue

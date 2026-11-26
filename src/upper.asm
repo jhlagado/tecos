@@ -4,7 +4,7 @@
 ; unchanged. Only AF changes. String
 ; literals never pass through here.
 
-UPPER:
+upper:
   cp 'a'         ; below the letters?
   ret c
   cp 'z'+1       ; past them?

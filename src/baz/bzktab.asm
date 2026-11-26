@@ -135,7 +135,7 @@ tkDefTy:
   push de        ; the writer
   call tdSpace   ; spaces go
   push hl        ; before the type
-  call KWORD     ; INT?
+  call kWord     ; INT?
   pop bc         ; BC = there
   jr c,tdNoInt   ; no keyword
   cp $B5         ; INT?

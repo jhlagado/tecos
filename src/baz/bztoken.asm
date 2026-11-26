@@ -24,9 +24,9 @@
 ; Spaces go, and so does a REM and the
 ; rest of its line. A D0h before a
 ; number marks a negative &H constant,
-; as the compiler's CRUNCH writes it.
+; as the compiler's crunch writes it.
 
-; The rules are CRUNCH's and NAMEKEY's:
+; The rules are crunch's and NAMEKEY's:
 ; a keyword is tried at each letter not
 ; in a string, DATA or REM, even inside
 ; a name, and a name's spaces are
@@ -393,8 +393,8 @@ tkAlpha:
   push af        ; the letter
   call kwMay     ; can one begin?
   jr z,tkNameA
-  push de        ; KWORD uses DE
-  call KWORD     ; A = its token
+  push de        ; kWord uses DE
+  call kWord     ; A = its token
   pop de
   jr c,tkNameA   ; none does
   pop bc         ; drop the letter
@@ -650,7 +650,7 @@ tkFnUp:
 ; case, at HL. C is 6 for FN's, else 0.
 ; Only two characters count, spaces in
 ; it are skipped, and it ends at a
-; keyword, as CRUNCH and NAMEKEY have
+; keyword, as crunch and NAMEKEY have
 ; it. Then $ or %, and ( for an array.
 
 tkName:
@@ -684,10 +684,10 @@ tkNUp:
   jr nc,tkNEnd
   push de        ; the key
   push af
-  push hl        ; KWORD moves it
+  push hl        ; kWord moves it
   call kwMay     ; a keyword here?
   jr z,tkNoKw
-  call KWORD     ; one begins?
+  call kWord     ; one begins?
   jr c,tkNoKw
   pop hl         ; at the keyword
   pop af
@@ -788,7 +788,7 @@ tkNMark:
 ; length. Spaces among the digits are
 ; skipped, as BASIC does. An E that
 ; begins a keyword, such as ELSE, ends
-; it, as CRUNCH has it.
+; it, as crunch has it.
 
 tkNum:
   ld (CvOut),de  ; the writer
@@ -938,7 +938,7 @@ tkIe1:
   push hl
   call kwMay     ; can one begin?
   jr z,tkIeNo
-  call KWORD     ; does one?
+  call kWord     ; does one?
   jr c,tkIExp    ; no: an exponent
   or $FF         ; a keyword: NZ
   jr tkIeNo
@@ -953,7 +953,7 @@ tkIeNo:
   ret
 
 ; &H and hex digits: the value as a
-; signed word, as CRUNCH has it, a
+; signed word, as crunch has it, a
 ; negative one after a D0h mark. A
 ; point after it makes it a number as
 ; written, its digits then the rest. An
