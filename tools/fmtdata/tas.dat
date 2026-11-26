@@ -12,7 +12,7 @@
       "path": "tas/src/cond.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "796e120d4870364c77f8bb679d3290d3fcdd107a5910cb581d5554e55dca16eb"
+      "sha256": "7f644b2de2d1ab9a54327094457eae5e676f091da737ef30a4eab2ccf0b0d71c"
     },
     {
       "path": "tas/src/data.asm",
@@ -114,7 +114,7 @@
       "path": "tas/src/stmt.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "6242d2bc29ff317e2bc580fe5bed2a8e068041a7628bae946684d9fde88dd5a7"
+      "sha256": "878bf8e2820b6fc520f9a18de0f84d5676cc7e8d8cde5e3ba9272974bb5e7cfe"
     },
     {
       "path": "tas/src/sym.asm",
