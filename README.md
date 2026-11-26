@@ -21,12 +21,16 @@ only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cyc
 
 | Key | Does |
 | --- | --- |
-| F1 | Help on the status row: eight pages in turn, then none. Any other key clears it |
+| F1 | Help on the status row: ten pages in turn, then none. Any other key clears it |
 | F3 | Open another file. The prompt offers the previous file's name: Enter flips back to it at its place, or type another name |
 | F5 | Run. A `.BAS` runs under `BAZ`, the interpreter. An `.ASM` builds if it needs to, then runs |
 | F9 | Build, and come back to the error or the place |
 | `^S` `^Q` | Save, quit |
-| `^F` `^N` `^R` | Find, find next, replace |
+| `^F` `^N` `^P` `^R` | Find, find next, find previous, replace. `^N` and `^P` go past the end or start to the other, and say `Wrapped` |
+| `^L` | Go to a line by its number; past the end, the last |
+| `^Y` | Delete the cursor's line |
+| Enter | A new line with the indent of the line it splits |
+| Tab, Shift-Tab | Two spaces; with a selection, indent or outdent its lines by two. Shift-Tab alone outdents the cursor's line |
 | Fn+Up, Fn+Down | Page Up, Page Down: the view and the cursor move a screen less a row |
 | Fn+Left, Fn+Right | Home, End: the line's start and end |
 | Shift with a move key | Select, shown reversed. A plain move or ESC drops the selection; typing, Enter, Backspace and Delete replace it |

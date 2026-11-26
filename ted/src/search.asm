@@ -310,6 +310,63 @@ SEAFAI:
   scf
   ret
 
+; ^P: the last query searched for back
+; from the cursor, past the start to the
+; end, as ^N searches forward.
+
+SEAPRK:
+
+  call SELCLR
+  call SEAPRV
+  jp COMCOM
+
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+; EditorSearchPrevious
+
+SEAPRV:
+
+  ld a,(QUELEN)
+  or a
+  jr z,SEANOQUE
+  ld c,a
+  ld a,STAFOU
+  ld (STATUS),a
+  ld de,(LENGTH)
+  ld (SCRATCHA),de
+  ld hl,(CURSOR)
+
+; EditorSearchPreviousStep
+
+SEAPR1:
+
+  ld a,h
+  or l
+  jr nz,SEAPR2
+
+; Past the start: on from the end.
+
+  ld hl,(LENGTH)
+  ld a,STAWRA
+  ld (STATUS),a
+
+; EditorSearchPreviousTry
+
+SEAPR2:
+
+  dec hl
+  ld (SCRATCHB),hl
+  ld hl,(SCRATCHA)
+  ld a,h
+  or l
+  jr z,SEANOTFO
+  dec hl
+  ld (SCRATCHA),hl
+  ld hl,(SCRATCHB)
+  call REPMATAT
+  jr z,SEAFOU
+  ld hl,(SCRATCHB)
+  jr SEAPR1
+
 ; EditorSearchCodeEnd
 
 SEACODEN:

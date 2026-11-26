@@ -85,7 +85,7 @@ SESDIS:
   or a
   jr z,SESINS
   dec a
-  jp z,BUFINSNE
+  jp z,EDENTER   ; Enter keeps indent
   dec a
   jp z,BUFBAC
   dec a

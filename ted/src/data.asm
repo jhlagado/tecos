@@ -199,6 +199,8 @@ STAHLPTE:
   DB "Fn+< >  Home End",0,0
   DB "^C Copy  ^X Cut",0,0,0
   DB "^V Paste  Sh Sel",0,0
+  DB "^P Prev  ^L Line",0,0
+  DB "^Y Del  Tab Ind",0,0,0
 
 ; With no name on the command line the
 ; buffer starts new and unnamed.

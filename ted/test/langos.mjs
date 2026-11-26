@@ -368,7 +368,7 @@ for (const [id, k] of [["f7-not-build", F7], ["ctrl-t-retired", "\x14"], ["other
   expect: (x) => x.bell && !x.chained && x.status === x.before && JSON.stringify(x.names) === JSON.stringify(x.namesBefore) && x.after === x.cursor + 1,
 });
 
-// 3e. F1 shows eight help pages in turn on the status row, then none;
+// 3e. F1 shows ten help pages in turn on the status row, then none;
 // any other key takes the page away.
 cases.push({
   id: "f1-help",
@@ -376,7 +376,7 @@ cases.push({
     const r = start(ted, "HELLO.ASM", { "HELLO.ASM": BAD });
     const x = { pages: [] };
     r.at();
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 11; i++) {
       burst(r.m, F1, `F1 ${i + 1}`);
       x.pages.push(r.status().trim());
     }
@@ -391,7 +391,8 @@ cases.push({
     && /\^F Find  \^N Next/.test(x.pages[2]) && /\^R Repl  \^Q Quit/.test(x.pages[3])
     && /Fn\+Up\/Dn  Pages/.test(x.pages[4]) && /Fn\+< >  Home End/.test(x.pages[5])
     && /\^C Copy  \^X Cut/.test(x.pages[6]) && /\^V Paste  Sh Sel/.test(x.pages[7])
-    && /L1 C1/.test(x.pages[8]) && /F5 Run/.test(x.again) && !/F5 Run/.test(x.moved) && /L1 C2/.test(x.moved)
+    && /\^P Prev  \^L Line/.test(x.pages[8]) && /\^Y Del  Tab Ind/.test(x.pages[9])
+    && /L1 C1/.test(x.pages[10]) && /F5 Run/.test(x.again) && !/F5 Run/.test(x.moved) && /L1 C2/.test(x.moved)
     && !x.chained,
 });
 

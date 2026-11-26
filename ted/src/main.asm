@@ -109,6 +109,12 @@ MAINKE:
   jp z,SELCUT
   cp 22
   jp z,SELPST
+  cp 25          ; ^Y deletes the line,
+  jp z,EDDLN     ; ^L goes to a line.
+  cp 12
+  jp z,EDGOTO
+  cp 16          ; ^P: find previous.
+  jp z,SEAPRK
   cp 19
   jr z,COMSAV
   cp 6
@@ -129,8 +135,8 @@ MAINKE:
                  ; does, for a keyboard
                  ; without DEL
   jr z,COMDEL
-  cp 9
-  jr z,COMINS
+  cp 9           ; Tab: two spaces, or
+  jp z,EDTAB     ; the lines indented.
   cp 32
   jp c,COMUNS
   cp 127
@@ -160,7 +166,7 @@ COMBAC:
   jp nz,COMCOM   ; instead of a byte
   ld a,OPBAC
   call SESEXE
-  jr COMCOM
+  jp COMCOM
 
 ; EditorCommandDelete
 
@@ -237,6 +243,8 @@ COMARR:
   ld e,OPHOME    ; Home and End, as
   cp 'H'         ; ESC [ H and ESC [ F
   jr z,COMOPE
+  cp 'Z'         ; ESC [ Z, Shift-Tab:
+  jp z,EDOUTD    ; outdent.
   ld e,OPEND
   cp 'F'
   jr nz,COMUNS
@@ -296,7 +304,7 @@ COMHLP:
 
 HLPNXT:
   add a,9
-  cp STAHLP+72   ; Past the eighth.
+  cp STAHLP+90   ; Past the tenth.
   jr c,HLPSHO
   xor a
 

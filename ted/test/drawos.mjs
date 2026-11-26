@@ -22,7 +22,9 @@ const { boot, standardCard, volume, withShell } = await import(pathToFileURL(res
 const LIMIT = 2_000_000_000;
 const LINES = +(process.env.LINES ?? 200);
 const ops = ["ld a,(hl)", "inc hl", "call PRINT", "jr nz,LOOP", "ld (COUNT),de", "push bc"];
-const line = (i) => i % 8 === 0 ? `; Part ${i}, words for a comment line\n` : `  ${ops[i % ops.length].padEnd(16)}; step ${i}\n`;
+// No line starts with a blank, so Enter's indent adds nothing and a TED
+// with it draws as one without.
+const line = (i) => i % 8 === 0 ? `; Part ${i}, words for a comment line\n` : `${ops[i % ops.length].padEnd(16)}; step ${i}\n`;
 let source = "";
 for (let i = 0; i < LINES; i++) source += line(i);
 
@@ -50,7 +52,7 @@ const script = [
   // mid-screen
   ...n(DOWN, 8), "\r", "\r", ..."abc", "\r", BS, BS, BS, BS, BS, ..."xy",
   ...n(RIGHT, 3), "\r", BS, ...n(DOWN, 14), "\r", "\r", BS,
-  ...n(DOWN, 30), "\r", ..."  nop", "\r", UP, UP, ...n(RIGHT, 40), DEL, DEL, ...n(UP, 25), "\r", BS,
+  ...n(DOWN, 30), "\r", ..."nop", "\r", UP, UP, ...n(RIGHT, 40), DEL, DEL, ...n(UP, 25), "\r", BS,
   // the bottom row: Enter, typing and joins there
   ...n(DOWN, 40), "\r", "\r", "\r", "q", "\r", BS, BS, ..."zz", RIGHT, RIGHT, "\r", BS, BS,
   // the top row

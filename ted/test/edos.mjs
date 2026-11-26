@@ -1,0 +1,106 @@
+// TED's editing keys on TEC-OS, in emulation: ^Y deletes the line, Tab
+// inserts two spaces, Enter keeps the line's indent, ^L goes to a line, Tab
+// and Shift-Tab indent and outdent a selection by two spaces, ^P finds the
+// previous match.
+// Usage: TECOS=/path/to/tec-os node ted/test/edos.mjs TED.COM...
+// Each case saves and compares the file, or checks the cursor's line and
+// column on the status row. One JSON line per case; exit 1 if one fails.
+
+import { readFileSync } from "node:fs";
+import { basename, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const TECOS = process.env.TECOS;
+if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+const { boot, standardCard, volume, withShell } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
+
+const LIMIT = 2_000_000_000;
+const D = "\x1b[B", U = "\x1b[A", R = "\x1b[C", SD = "\x1b[1;2B", STAB = "\x1b[Z", ESC = "\x1b";
+const DELLINE = "\x19", GOTO = "\x0c", FIND = "\x06", NEXT = "\x0e", PREV = "\x10", SAVE = "\x13", TAB = "\t";
+const n = (k, c) => k.repeat(c);
+const lines = (k) => Array.from({ length: k }, (_, i) => `line ${i + 1}`).join("\n") + "\n";
+
+function keys(m, s, done) {
+  m.enqueueInput(s, "matrix");
+  m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), LIMIT, JSON.stringify(s));
+}
+function burst(m, s) {
+  const q = [...s].map((c) => c.charCodeAt(0)), cpu = m.cpu.cpu, step = m.step.bind(m);
+  m.step = () => {
+    if (q.length && m.pc === 5 && cpu.c === 6 && cpu.e === 0xff) {
+      cpu.pc = m.read(cpu.sp) | (m.read(cpu.sp + 1) << 8);
+      cpu.sp += 2;
+      cpu.a = cpu.l = q.shift();
+    }
+    return step();
+  };
+  try { m.runUntil(() => !q.length && m.waitingForInput(), LIMIT, JSON.stringify(s)); } finally { m.step = step; }
+}
+function open(ted, body) {
+  const image = standardCard();
+  const a = volume(image, "A");
+  a.write("TED.COM", ted);
+  a.write("T.TXT", Buffer.from(body, "latin1"), { text: true });
+  if (withShell) withShell(image);
+  const m = boot(image, { tms: true, width: 80, matrix: true });
+  m.runUntil(() => m.waitingForInput() && m.screen().some((l) => /A(:[^>]*)?>/.test(l)), LIMIT, "the prompt");
+  keys(m, "ted t.txt\r", () => /L1 C1/.test(m.screen()[23]));
+  const status = () => m.screen()[23];
+  const at = () => { const [, l, c] = status().match(/L(\d+) C(\d+)/) ?? []; return { line: +l, col: +c }; };
+  // TED waits 256 polls for a byte after ESC; ESC alone is past them.
+  const press = (...k) => k.forEach((x) => {
+    burst(m, x);
+    if (x === ESC) { const c = m.cycles; m.runUntil(() => m.cycles > c + 4_000_000 && m.waitingForInput(), LIMIT, "ESC alone"); }
+  });
+  const save = () => {
+    press(SAVE);
+    const v = volume(image, "A");
+    return Buffer.from(v.read("T.TXT", { text: true })).toString("latin1");
+  };
+  // A Go To cancelled with ESC clears a message and leaves the cursor.
+  const line = () => (press(GOTO, ESC), at().line);
+  return { m, at, status, press, save, line };
+}
+const body = lines(40);
+const cut = (s, from, to) => s.slice(0, from) + s.slice(to);
+const lineAt = (s, k) => s.split("\n").slice(0, k - 1).join("\n").length + (k > 1 ? 1 : 0);
+
+const cases = [
+  ["delete-line", (t) => { t.press(D, D, R, R, DELLINE); const at = t.at(); return { at, file: t.save() }; },
+    (x) => x.file === body.replace("line 3\n", "") && x.at.line === 3 && x.at.col === 1],
+  ["delete-the-last-line", (t) => { t.press(n(D, 39), DELLINE); return { file: t.save() }; }, (x) => x.file === body.replace("line 40\n", "")],
+  ["delete-a-last-line-with-no-end", (t) => { t.press(D, DELLINE); return { file: t.save() }; }, (x) => x.file === "a\n", "a\nb"],
+  ["tab-is-two-spaces", (t) => { t.press(R, TAB, "x"); return { file: t.save() }; }, (x) => x.file === "l  xine 1\n" + body.slice(7)],
+  ["enter-keeps-the-indent", (t) => { t.press(D, n(R, 6), "\r", "y"); const at = t.at(); return { at, file: t.save() }; },
+    (x, b) => x.file === b.replace("    if x", "    if\n    y x") && x.at.col === 6, "top\n    if x\nend\n"],
+  ["enter-in-the-indent-keeps-what-is-before", (t) => { t.press(D, R, R, "\r"); return { file: t.save() }; },
+    (x, b) => x.file === b.replace("    if", "  \n    if"), "top\n    if x\nend\n"],
+  ["go-to-a-line", (t) => { t.press(GOTO, "25\r"); const a = t.at(); t.press(GOTO, "3\r"); return { a, b: t.at(), top: t.m.screen()[0] }; },
+    (x) => x.a.line === 25 && x.a.col === 1 && x.b.line === 3 && x.top === "line 1"],
+  ["go-past-the-end", (t) => { t.press(GOTO, "999\r"); return { at: t.at() }; }, (x) => x.at.line === 41],
+  ["go-to-not-a-number-changes-nothing", (t) => { t.press(D, GOTO, "x\r"); const a = t.at(); t.press(GOTO, "12", ESC); return { a, b: t.at() }; },
+    (x) => x.a.line === 2 && x.b.line === 2],
+  ["indent-a-selection", (t) => { t.press(D, SD, SD, SD, TAB); return { file: t.save() }; },
+    (x) => x.file === body.replace("line 2\nline 3\nline 4\n", "  line 2\n  line 3\n  line 4\n")],
+  ["outdent-a-selection", (t) => { t.press(SD, SD, SD, STAB); return { file: t.save() }; },
+    // three lines selected, the fourth left out: two spaces, one, none
+    (x) => x.file === "a\nb\nc\n   d\n", "a\n  b\n c\n   d\n"],
+  ["outdent-the-cursor-line", (t) => { t.press(D, n(R, 5), STAB); const at = t.at(); return { at, file: t.save() }; },
+    (x) => x.file === "top\n  x y\n" && x.at.col === 4, "top\n    x y\n"],
+  // Found and Wrapped take the position's place on the status row.
+  ["find-previous-wraps", (t) => { t.press(FIND, "line 2\r"); const a = t.line(); t.press(PREV); const wrapped = /Wrapped/.test(t.status()), b = t.line(); t.press(PREV); return { a, b, wrapped, c: t.line() }; },
+    // line 2, then back past the start to line 29, then line 28 (each line 2x)
+    (x) => x.a === 2 && x.b === 29 && x.wrapped && x.c === 28],
+];
+
+let failed = 0;
+for (const path of process.argv.slice(2)) {
+  const ted = new Uint8Array(readFileSync(path));
+  for (const [id, run, expect, b = body] of cases) {
+    let x, ok;
+    try { x = run(open(ted, b)); ok = expect(x, b); } catch (error) { x = { error: String(error.message).split("\n")[0] }; ok = false; }
+    if (!ok) failed++;
+    console.log(JSON.stringify({ image: basename(path), case: id, ok, ...x }));
+  }
+}
+process.exit(failed ? 1 : 0);
