@@ -8,7 +8,7 @@
 ; pdoc.asm, after the workspace. The
 ; room it takes there.
 
-PDSIZE    EQU   $0A00
+PDSIZE    EQU   $0D00
 
 ; At most 400 pieces, and four 512-byte
 ; slots of the file.

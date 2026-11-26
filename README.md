@@ -21,12 +21,16 @@ only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cyc
 
 | Key | Does |
 | --- | --- |
-| F1 | Help on the status row: four pages in turn, then none. Any other key clears it |
+| F1 | Help on the status row: eight pages in turn, then none. Any other key clears it |
 | F3 | Open another file. The prompt offers the previous file's name: Enter flips back to it at its place, or type another name |
 | F5 | Run. A `.BAS` runs under `BAZ`, the interpreter. An `.ASM` builds if it needs to, then runs |
 | F9 | Build, and come back to the error or the place |
 | `^S` `^Q` | Save, quit |
 | `^F` `^N` `^R` | Find, find next, replace |
+| Fn+Up, Fn+Down | Page Up, Page Down: the view and the cursor move a screen less a row |
+| Fn+Left, Fn+Right | Home, End: the line's start and end |
+| Shift with a move key | Select, shown reversed. A plain move or ESC drops the selection; typing, Enter, Backspace and Delete replace it |
+| `^C` `^X` `^V` | Copy, cut, paste, through `TED.CLP`, plain text on TED's load drive |
 
 Each key that leaves TED saves the buffer first, then chains a line the CCP could take, by
 TEC-OS's function 47. TED writes `RST 1` to `RST 5` at its start, as the running program's; the warm boot it ends

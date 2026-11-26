@@ -28,14 +28,15 @@ then becomes the one piece, and the added text is emptied.
 
 A document is at most 65,535 bytes, since offsets are 16-bit; a longer file
 is refused at open with `EDIT error 04`. The added text has the rest of the
-arena, about 23 KB with the shell resident; when it or the piece table is
+arena, about 22 KB with the shell resident; when it or the piece table is
 full, TED says `Full`, and a Save empties both.
 
 ## Memory
 
-The workspace is at 2400h. The document code follows the workspace
-(`PDSIZE`, 2.5 KB), the screens come after it, and the arena starts at
-3FEAh: the pieces, the four page slots, then the added text.
+The workspace is at 2400h. The document code follows the workspace, with
+the moved rows (`rowmove.asm`) and the selection and clipboard (`sel.asm`),
+in `PDSIZE`, 3.25 KB; the screens come after it, and the arena starts at
+42EAh: the pieces, the four page slots, then the added text.
 
 ## Speed
 

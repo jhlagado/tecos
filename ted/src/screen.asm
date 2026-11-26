@@ -136,6 +136,7 @@ PRESBODY:
 
 PRESNOCH:
   call LAYPRE
+  call SELMRG    ; the selection's rows
   or a
   jp z,DISSTA
   cp 4
@@ -204,6 +205,7 @@ DISROWLO:
   ld hl,0
   ld (RENCOU),hl
   call DISPAILI
+  call SELEOL
   ld a,(COLUMNS)
   ld hl,RENCOU
   cp (hl)
@@ -286,6 +288,7 @@ DISPAILI:
   ret c
   cp 9
   jr z,DISTAB
+  call SELATT
   call RENCEL
   jr DISADV
 
@@ -300,6 +303,7 @@ DISTAB:
 
 DISTABLO:
   ld a,' '
+  call SELATT
   call RENCEL
   ld a,(COLUMNS)
   ld hl,RENCOU

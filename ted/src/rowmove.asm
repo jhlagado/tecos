@@ -348,8 +348,7 @@ RMBOTR:
 
   ld a,(RMBOT)
   or a
-  scf
-  ret z
+  jp z,SELXTR    ; then the selection's
   xor a
   ld (RMBOT),a
   ld a,(TEXROWS)

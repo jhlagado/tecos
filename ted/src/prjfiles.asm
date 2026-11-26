@@ -64,10 +64,10 @@ COMFKEY:
 .op:
   jp COMOPE
 
-; The modifier's digits are passed over:
-; ESC [ 1 ; 2 A, Shift with an arrow,
-; moves as the arrow does, and ESC [ 5 ;
-; 2 ~ as ESC [ 5 ~.
+; The modifier: ESC [ 1 ; 2 A, Shift
+; with an arrow, moves and selects, and
+; ESC [ 5 ; 2 ~ pages and selects. Other
+; modifiers move as the key does.
 
 .mod:
   push de
@@ -77,7 +77,12 @@ COMFKEY:
   cp '0'
   jr c,.modend
   cp '9'+1
-  jr c,.mod
+  jr nc,.modend
+  cp '2'         ; 2 is Shift: the move
+  jr nz,.mod     ; selects.
+  ld a,1
+  ld (SELSHF),a
+  jr .mod
 
 .modend:
   cp '~'

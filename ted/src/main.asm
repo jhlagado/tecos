@@ -101,6 +101,14 @@ MAINHL:
 
 MAINKE:
   pop af
+  ld hl,SELSHF   ; Shift is read again
+  ld (hl),0      ; with each key.
+  cp 3           ; ^C, ^X and ^V: copy,
+  jp z,SELCPY    ; cut and paste.
+  cp 24
+  jp z,SELCUT
+  cp 22
+  jp z,SELPST
   cp 19
   jr z,COMSAV
   cp 6
@@ -124,28 +132,32 @@ MAINKE:
   cp 9
   jr z,COMINS
   cp 32
-  jr c,COMUNS
+  jp c,COMUNS
   cp 127
-  jr nc,COMUNS
+  jp nc,COMUNS
 
 ; EditorCommandInsert
 
 COMINS:
   ld e,a
+  call SELDEL    ; typing replaces it
   ld a,OPINSERT
   call SESEXE
-  jr COMCOM
+  jp COMCOM
 
 ; EditorCommandNewline
 
 COMNEW:
+  call SELDEL
   ld a,OPNEW
   call SESEXE
-  jr COMCOM
+  jp COMCOM
 
 ; EditorCommandBackspace
 
 COMBAC:
+  call SELDEL    ; a selection goes
+  jp nz,COMCOM   ; instead of a byte
   ld a,OPBAC
   call SESEXE
   jr COMCOM
@@ -153,6 +165,8 @@ COMBAC:
 ; EditorCommandDelete
 
 COMDEL:
+  call SELDEL
+  jr nz,COMCOM
   ld a,OPDELETE
   call SESEXE
   jr COMCOM
@@ -166,12 +180,14 @@ COMSAV:
 ; EditorCommandSearch
 
 COMSEA:
+  call SELCLR
   call SEABEG
   jr COMCOM
 
 ; EditorCommandSearchRepeat
 
 COMSEARE:
+  call SELCLR
   ld a,OPFINNEX
   call SESEXE
   jr COMCOM
@@ -179,6 +195,7 @@ COMSEARE:
 ; EditorCommandReplace
 
 COMREP:
+  call SELCLR
   call REPBEG
   jr COMCOM
 
@@ -186,7 +203,7 @@ COMREP:
 
 COMESC:
   call REAESCBY
-  jr c,COMUNS
+  jp c,SELESC    ; ESC alone
   cp 'O'         ; ESC O, as terminals
                  ; send F1 to F4.
   jr z,COMSS3
@@ -227,8 +244,12 @@ COMARR:
 ; A key's operation in E.
 
 COMOPE:
+  call SELBEF
   ld a,e
   call SESEXE
+  push af
+  call SELAFT
+  pop af
   jr COMCOM
 
 ; EditorCommandUnsupported
@@ -275,7 +296,7 @@ COMHLP:
 
 HLPNXT:
   add a,9
-  cp STAHLP+54   ; Past the sixth.
+  cp STAHLP+72   ; Past the eighth.
   jr c,HLPSHO
   xor a
 

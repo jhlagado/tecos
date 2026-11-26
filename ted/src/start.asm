@@ -11,6 +11,7 @@
 
 %INCLUDE "pdoc.asm"
 %INCLUDE "rowmove.asm"
+%INCLUDE "sel.asm"
   DS (WORLIM+PDSIZE-$)>>15
   DS WORLIM+PDSIZE-$
 

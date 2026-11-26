@@ -197,6 +197,8 @@ STAHLPTE:
   DB "^R Repl  ^Q Quit",0,0
   DB "Fn+Up/Dn  Pages",0,0,0
   DB "Fn+< >  Home End",0,0
+  DB "^C Copy  ^X Cut",0,0,0
+  DB "^V Paste  Sh Sel",0,0
 
 ; With no name on the command line the
 ; buffer starts new and unnamed.
