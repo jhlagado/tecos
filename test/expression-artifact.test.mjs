@@ -8,9 +8,10 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url));
 const f=JSON.parse(read('test/expression-output.json'));
 const numeric=JSON.parse(read('test/numeric-binding.json'));
 const arithmetic=JSON.parse(read('test/arithmetic-binding.json'));
+const floor=JSON.parse(read('test/floor-binding.json')),logic=JSON.parse(read('test/logic-binding.json'));
 const bytes=Buffer.from(f.fileHex,'hex');
 const hash=b=>createHash('sha256').update(b).digest('hex');
-const verify=(b=bytes,selectors=f.selectors)=>verifyGeneratedExpression(b,decodeImage(b),numeric,arithmetic,selectors);
+const verify=(b=bytes,selectors=f.selectors)=>verifyGeneratedExpression(b,decodeImage(b),numeric,arithmetic,selectors,floor,logic);
 assert.equal(hash(read('dist/BAZA.COM')),f.compilerSha256);
 // CP/M text records contain CRLF, EOF and EOF-filled record padding.
 const source=Buffer.from(f.source.replace(/\r?\n/g,'\r\n')+'\x1a','latin1');
