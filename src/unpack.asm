@@ -6,7 +6,7 @@
 ; and the decoder rebuilds the compiler
 ; at 0100h, byte for byte as the plain
 ; BAZA.COM would load, and enters it at
-; its START. tools/pack-com.mjs packs
+; its start. tools/pack-com.mjs packs
 ; the image and sets the constants
 ; below. Its assembly has two parts:
 ; LOADER 1 for the loader, at 0100h,
@@ -41,7 +41,7 @@ FILEEND   EQU   $0200
 ; cursor left on it, as the compiler
 ; shows the next, and run the decoder.
 
-UNLOAD:
+unLoad:
   ld hl,(6)      ; the BDOS's base
   ld de,STKTOP   ; the compiler's top
   or a
@@ -83,29 +83,29 @@ UNLOAD:
 ; writes and A holds the bits not yet
 ; used, with a marker bit after them.
 
-DEPACK:
+dePack:
   ld hl,PACKED   ; the packed bytes
   ld de,$0100    ; the compiler's place
   ld a,$80       ; no bits held
 
-DPNEXT:
+dpNext:
   push hl
   ld hl,OUTEND   ; all rebuilt?
   or a
   sbc hl,de
   pop hl
-  jr z,DPDONE
-  call DPBIT     ; literal or copy?
-  jr c,DPCOPY
-  call DPGAMMA   ; the literal count
+  jr z,dpDone
+  call dpBit     ; literal or copy?
+  jr c,dpCopy
+  call dpGamma   ; the literal count
   ldir           ; the literal bytes
-  jr DPNEXT
+  jr dpNext
 
-DPCOPY:
-  call DPGAMMA   ; the length less one
+dpCopy:
+  call dpGamma   ; the length less one
   inc bc
   push bc
-  call DPGAMMA   ; the high byte plus 1
+  call dpGamma   ; the high byte plus 1
   ld b,c
   dec b
   ld c,(hl)      ; the low byte
@@ -120,14 +120,14 @@ DPCOPY:
   pop bc         ; the length
   ldir           ; copied forward
   pop hl         ; the packed bytes
-  jr DPNEXT
+  jr dpNext
 
 ; The compiler's first instruction
-; jumps to START, so its operand is
-; START's address.
+; jumps to start, so its operand is
+; start's address.
 
-DPDONE:
-  ld hl,($0101)  ; START
+dpDone:
+  ld hl,($0101)  ; start
   jp (hl)
 
 ; Read a gamma code into BC: a 1 bit
@@ -136,23 +136,23 @@ DPDONE:
 ; first, after a leading 1. A and HL
 ; move on, DE survives.
 
-DPGAMMA:
+dpGamma:
   ld bc,1        ; the leading 1
 
-DPGLOOP:
-  call DPBIT     ; the end?
+dpgLoop:
+  call dpBit     ; the end?
   ret c
-  call DPBIT     ; the next bit
+  call dpBit     ; the next bit
   rl c
   rl b
-  jr DPGLOOP
+  jr dpgLoop
 
 ; Return the next bit in carry. Refill A
 ; from (HL) once its marker bit leaves:
 ; RLA brings in the byte's high bit and
 ; puts a new marker at bit 0.
 
-DPBIT:
+dpBit:
   add a,a        ; the next bit
   ret nz
   ld a,(hl)      ; the next byte

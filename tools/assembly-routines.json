@@ -1,93 +1,93 @@
 {
   "src/baza.asm": [
-    "START"
+    "start"
   ],
   "src/command.asm": [
-    "CMDLINE",
-    "FILECHAR",
-    "FINALNAM"
+    "cmdLine",
+    "fileChar",
+    "finalNam"
   ],
   "src/source.asm": [
-    "INITFCB",
-    "NOFINAL",
-    "OPENSRC",
-    "CLOSESRC",
-    "READBYTE",
-    "READLINE",
-    "RESETIN",
-    "CLRATTR",
-    "OPENFCB"
+    "initFcb",
+    "noFinal",
+    "openSrc",
+    "closeSrc",
+    "readByte",
+    "readLine",
+    "resetIn",
+    "clrAttr",
+    "openFcb"
   ],
   "src/scan.asm": [
-    "SCAN",
-    "PRINT",
-    "COMMA",
-    "SPENDST",
-    "SPRUN",
-    "XPEMPNX",
-    "EXPECT",
-    "NAMEKS"
+    "scan",
+    "print",
+    "comma",
+    "spendSt",
+    "spRun",
+    "xpEmpnx",
+    "expect",
+    "nameKs"
   ],
   "src/emit.asm": [
-    "STARTJP",
-    "RUNTIME",
-    "RTCOPY",
-    "RTWORD",
-    "GENLIT",
-    "WORDOUT",
-    "ENDIMAGE",
-    "EMIT",
-    "FLUSH",
-    "GENCTX",
-    "EMITW",
-    "EMITS",
-    "LDHLW",
-    "CALLREL",
-    "EMITRT",
-    "EMITHB",
-    "BDOSFF",
-    "SETGO",
-    "SETARR",
-    "SETCTRL",
-    "I16WORD",
-    "POSFWD",
-    "LITJP",
-    "SETDMA",
-    "CONOUT"
+    "startJp",
+    "runtime",
+    "rtCopy",
+    "rtWord",
+    "genLit",
+    "wordOut",
+    "endImage",
+    "emit",
+    "flush",
+    "genCtx",
+    "emitW",
+    "emits",
+    "ldHlw",
+    "callRel",
+    "emitRt",
+    "emitHb",
+    "bdosFf",
+    "setGo",
+    "setArr",
+    "setCtrl",
+    "i16Word",
+    "posFwd",
+    "litJp",
+    "setDma",
+    "conOut"
   ],
   "src/files.asm": [
-    "MAKETEMP",
-    "PUBLISH",
-    "RENAME",
-    "RENOPEN",
-    "TEMPOPEN",
-    "TEMPTYPE"
+    "makeTemp",
+    "publish",
+    "rename",
+    "reNopen",
+    "tempOpen",
+    "tempType"
   ],
   "src/errors.asm": [
-    "USAGE",
-    "NOMEM",
-    "PROTECT",
-    "IOERR",
-    "CHANGED",
-    "CAPACITY",
-    "BADSRC",
-    "SLICE",
-    "ERROR",
-    "FINISH",
-    "REPORTMP",
-    "SYNERR",
-    "CERROR",
-    "PRDEC",
-    "RSTSWAP",
-    "ERRCH",
-    "ERRSTR",
-    "ERRPRE",
-    "TEDDO",
-    "THOPEN",
-    "THNAME",
-    "TEDREC",
-    "CERRTXT",
-    "PRWARN"
+    "usage",
+    "noMem",
+    "proTecT",
+    "ioErr",
+    "changed",
+    "capacity",
+    "badSrc",
+    "slice",
+    "error",
+    "finish",
+    "reportMp",
+    "synErr",
+    "cError",
+    "prDec",
+    "rstSwap",
+    "errCh",
+    "errStr",
+    "errPre",
+    "tedDo",
+    "thOpen",
+    "thName",
+    "tedrec",
+    "cErrTxt",
+    "prWarn"
   ],
   "src/data.asm": [],
   "src/runtime/console.asm": [
@@ -105,19 +105,19 @@
   ],
   "test/programs/probe.asm": [],
   "src/editor.asm": [
-    "EDLINE",
-    "EDOVER",
-    "EDEMPTY"
+    "edLine",
+    "edOver",
+    "edEmpty"
   ],
   "test/programs/edline.asm": [
     "MAIN"
   ],
   "src/lines.asm": [
-    "STINIT",
-    "LNOTE",
-    "LLOOKUP",
-    "LRESET",
-    "LCLOSE"
+    "stInit",
+    "lNote",
+    "lLookup",
+    "lReset",
+    "lClose"
   ],
   "src/runtime/goto.asm": [
     "RGERROR",
@@ -130,12 +130,12 @@
     "TESTAPP"
   ],
   "src/transfer.asm": [
-    "TRYGOTO",
-    "TRYGSUB",
-    "TRYGO",
-    "TRYRET",
-    "TAILCOL",
-    "GOSKIP"
+    "tryGoto",
+    "tryGsub",
+    "tryGo",
+    "tryRet",
+    "tailCol",
+    "goSkip"
   ],
   "src/runtime/intpub.asm": [
     "I16PUB"
@@ -169,41 +169,41 @@
     "CTRLBOOT"
   ],
   "src/space.asm": [
-    "SPACES"
+    "spaces"
   ],
   "src/names.asm": [
-    "NAMEKEY",
-    "NAMECHR",
-    "ISNCHAR"
+    "nameKey",
+    "nameChr",
+    "isNChar"
   ],
   "test/programs/namrun.asm": [
     "MAIN"
   ],
   "src/symbols.asm": [
-    "SINIT",
-    "SLOOKUP",
-    "SENTER",
-    "SCOPY",
-    "SRANGE",
-    "SLOCATE"
+    "sInit",
+    "sLookup",
+    "sEnter",
+    "sCopy",
+    "sRange",
+    "sLocate"
   ],
   "test/programs/symrun.asm": [
     "MAIN"
   ],
   "src/binding.asm": [
-    "VCELL",
-    "VCELLS",
-    "FCELL",
-    "ICELL",
-    "CCELL"
+    "vCell",
+    "vCells",
+    "fCell",
+    "iCell",
+    "cCell"
   ],
   "src/strcomp.asm": [
-    "QLIT",
-    "TRYLET",
-    "VBOUND",
-    "VPRINT",
-    "GENCOPY",
-    "GENSTORE"
+    "qLit",
+    "tryLet",
+    "vBound",
+    "vPrint",
+    "genCopy",
+    "genStore"
   ],
   "src/runtime/f32/f02a.asm": [
     "CMP32U"
@@ -326,8 +326,8 @@
     "TRAP_IQ"
   ],
   "src/numlit.asm": [
-    "NLPARSE",
-    "NLFOV"
+    "nlParse",
+    "nlFov"
   ],
   "test/programs/litrun.asm": [
     "LPSTART",
@@ -335,9 +335,9 @@
     "TRAP_IQ"
   ],
   "src/numbind.asm": [
-    "NMSTREAM",
-    "NMFREAD",
-    "NMZERO"
+    "nmStream",
+    "nmFRead",
+    "nmZero"
   ],
   "test/programs/bindrun.asm": [
     "QBSTART",
@@ -346,23 +346,23 @@
     "TRAP_IQ"
   ],
   "src/numbody.asm": [
-    "TRAP_DIV",
-    "TRAP_IQ",
-    "TRAP_FOV"
+    "trap_Div",
+    "trap_Iq",
+    "trap_Fov"
   ],
   "src/numcomp.asm": [
-    "NLAYOUT",
-    "NUMPREF",
-    "NM_BYTE",
-    "NGETLIT",
-    "NPRINT",
-    "NPRINTC",
-    "NGENDISP",
-    "NGENLIT",
-    "NGENVAL",
-    "NCOPYVAL",
-    "NGENHED",
-    "NGENNUM"
+    "nLayout",
+    "numPRef",
+    "nm_Byte",
+    "nGetLit",
+    "nPrint",
+    "nPrintC",
+    "nGenDisp",
+    "nGenLit",
+    "nGenVal",
+    "nCopyVal",
+    "ngenhed",
+    "nGenNum"
   ],
   "src/runtime/f32/f32una.asm": [
     "F32UNA"
@@ -372,14 +372,14 @@
     "TRAP_IQ"
   ],
   "src/expr.asm": [
-    "XPPARSE",
-    "XPCHAR",
-    "XPTAKE",
-    "XPPUSH",
-    "XPTOP",
-    "XPPOP",
-    "XPDROP",
-    "XPPREC"
+    "xpParse",
+    "xpChar",
+    "xpTake",
+    "xpPush",
+    "xpTop",
+    "xpPop",
+    "xpDrop",
+    "xpPreC"
   ],
   "test/programs/exprun.asm": [
     "QPSTART",
@@ -403,39 +403,39 @@
     "QB_IQ"
   ],
   "src/mathout.asm": [
-    "MLAYOUT",
-    "MADD",
-    "MSLOTLEN",
-    "MPREF",
-    "MDIFF",
-    "MLRUN",
-    "MPRUN",
-    "MSEL",
-    "MNEXT",
-    "MCLASS",
-    "MLEN",
-    "MHOOKS"
+    "mLayout",
+    "mAdd",
+    "mSlotLen",
+    "mpRef",
+    "mDiff",
+    "mlRun",
+    "mpRun",
+    "msel",
+    "mNext",
+    "mClass",
+    "mLen",
+    "mHooks"
   ],
   "src/exprcomp.asm": [
-    "XPSELECT",
-    "XPHASOP",
-    "XPRUN",
-    "EXPRPNT",
-    "EXPRLET",
-    "XPATOM",
-    "XPREDUCE",
-    "XPSLOT",
-    "XPPUBL",
-    "XPSETTOP",
-    "XPEMPTY",
-    "EXPRINT",
-    "I16CALL",
-    "XPAKEY",
-    "XPAERR",
-    "XPDVAL",
-    "XPPAIR",
-    "XSAVE",
-    "SELCV"
+    "xpSelect",
+    "xpHasOp",
+    "xpRun",
+    "exprPnt",
+    "exprLet",
+    "xpAtom",
+    "xpReduce",
+    "xpSlot",
+    "xpPubL",
+    "xpSetTop",
+    "xpEmpty",
+    "exprInt",
+    "i16Call",
+    "xpAKey",
+    "xpAErr",
+    "xpDVal",
+    "xpPair",
+    "xSave",
+    "selCv"
   ],
   "src/runtime/f32/floorent.asm": [
     "F32FLO"
@@ -456,31 +456,31 @@
     "TRAP_IQ"
   ],
   "src/libio.asm": [
-    "LIBOPEN",
-    "LIBCOPY",
-    "LIBGET",
-    "LIBBYTE",
-    "LIBMISS"
+    "libOpen",
+    "libCopy",
+    "libGet",
+    "libByte",
+    "libMiss"
   ],
   "src/iflow.asm": [
-    "TRYIF",
-    "NEXTLINE",
-    "TRYON",
-    "ONCOUNT",
-    "ONNEXT",
-    "ONDEST",
-    "TRYELSE",
-    "ELMATCH",
-    "ELPUSH",
-    "ELENTRY"
+    "tryIf",
+    "nextLine",
+    "tryOn",
+    "onCount",
+    "onNext",
+    "onDest",
+    "tryElse",
+    "elMatch",
+    "elPush",
+    "elEntry"
   ],
   "src/forloop.asm": [
-    "TRYFOR",
-    "TRYNEXT",
-    "NXEMIT",
-    "FXPR",
-    "FORUSE",
-    "XPSTAT"
+    "tryFor",
+    "tryNext",
+    "nxEmit",
+    "fXpr",
+    "forUse",
+    "xpStat"
   ],
   "src/runtime/fornext.asm": [
     "FORLIM",
@@ -494,11 +494,11 @@
     "FPWHOLE"
   ],
   "src/arrays.asm": [
-    "TRYDIM",
-    "TRYARLET",
-    "ARPARSE",
-    "XPSUBCV",
-    "XPARRAY"
+    "tryDim",
+    "tryArLet",
+    "arParse",
+    "xpSubCv",
+    "xpArray"
   ],
   "src/runtime/arrays.asm": [
     "AR_SUB",
@@ -537,19 +537,19 @@
     "ST_KEY"
   ],
   "src/strexpr.asm": [
-    "XPSFN",
-    "XPARGCV",
-    "XPBYTE",
-    "ISFUNC",
-    "ISUNFN",
-    "XPSFSTG",
-    "XPSFINP",
-    "XPSFARG",
-    "XPSFPEK",
-    "XPSFPOS",
-    "XPSFFRE",
-    "ISSFN",
-    "INSET"
+    "xpSFn",
+    "xpArgCv",
+    "xpByte",
+    "isFunc",
+    "isUnFn",
+    "xpSfStg",
+    "xpSfInp",
+    "xpSfArg",
+    "xpSfpek",
+    "xpSfPos",
+    "xpSfFre",
+    "isSFn",
+    "inSet"
   ],
   "src/runtime/valtrap.asm": [
     "TRAP_FOV"
@@ -559,23 +559,23 @@
     "DT_READ"
   ],
   "src/datacomp.asm": [
-    "TRYDATA",
-    "DTITEMS",
-    "DTISNUM",
-    "DTNUM",
-    "DTPUT",
-    "TRYREAD",
-    "RDSLOT",
-    "TRYREST",
-    "DTUSE",
-    "DTCALL",
-    "TRYINPUT",
-    "TRYGET",
-    "INUSE",
-    "INCALL",
-    "INKEY",
-    "SKEY",
-    "DTISINT"
+    "tryData",
+    "dtItems",
+    "dtIsNum",
+    "dtNum",
+    "dtPut",
+    "tryRead",
+    "rdSlot",
+    "tryRest",
+    "dtUse",
+    "dtCall",
+    "tryInput",
+    "tryGet",
+    "inUse",
+    "inCall",
+    "inKey",
+    "sKey",
+    "dtIsInt"
   ],
   "src/runtime/input.asm": [
     "IN_START",
@@ -591,13 +591,13 @@
     "FN_CALL"
   ],
   "src/fncomp.asm": [
-    "TRYDEF",
-    "FNLDIR4",
-    "FNEND",
-    "FNREROW",
-    "FNSETEND",
-    "XPFNCALL",
-    "LDIRA"
+    "tryDef",
+    "fnLDir4",
+    "fnEnd",
+    "fnReRow",
+    "fnSetEnd",
+    "xpFncall",
+    "lDirA"
   ],
   "src/runtime/mathfn.asm": [
     "MF_FN",
@@ -627,66 +627,66 @@
     "MFZERO"
   ],
   "src/level2.asm": [
-    "TRYCLS",
-    "TRYOUT",
-    "OUTARG",
-    "TRYRANDZ",
-    "DEFINT",
-    "DEFLET",
-    "TRYONERR",
-    "TRYRESUM",
-    "ERLINE",
-    "TRYPOKE",
-    "PRTAB",
-    "TRYWAIT",
-    "TRYSWAP",
-    "SWAPOPER"
+    "tryCls",
+    "tryOut",
+    "outArg",
+    "tryRandZ",
+    "defInt",
+    "defLet",
+    "tryOnErr",
+    "tryResum",
+    "erLine",
+    "tryPoke",
+    "prTab",
+    "tryWait",
+    "trySwap",
+    "swapOper"
   ],
   "src/callcomp.asm": [
-    "TRYDCALL",
-    "DCJP",
-    "TRYCALL",
-    "CNAME",
-    "CNUM",
-    "CLREG",
-    "REGFIND",
-    "CSEMED",
-    "CSEMW",
-    "CSADDR",
-    "CLADR",
-    "XPAREG",
-    "CALLSUP",
-    "VPARG",
-    "XPAVAR",
-    "XPARVP",
-    "XPSFVAR",
-    "CLLIT"
+    "tryDCall",
+    "dcjp",
+    "tryCall",
+    "cName",
+    "cNum",
+    "clReg",
+    "regFind",
+    "csemed",
+    "csemw",
+    "csAddr",
+    "cladr",
+    "xpAReg",
+    "callsUp",
+    "vpArg",
+    "xpAVar",
+    "xpArVp",
+    "xpSfVar",
+    "clLit"
   ],
   "src/intcomp.asm": [
-    "INTLET",
-    "INTARLET",
-    "INTVALUE",
-    "INTEMITV",
-    "INTCOND",
-    "INTLOAD",
-    "INTEADR",
-    "INTOPER",
-    "INTSIMP",
-    "INTKEEP",
-    "INTNUM",
-    "INTFRAC",
-    "INTBYTE",
-    "INTADDR",
-    "INTDIGS",
-    "INTHOOKS",
-    "XPRIDM",
-    "NLMARK"
+    "intLet",
+    "intArLet",
+    "intValue",
+    "intEmitV",
+    "intCond",
+    "intLoad",
+    "intEadr",
+    "intOper",
+    "intSimp",
+    "intKeep",
+    "intNum",
+    "intFrac",
+    "intByte",
+    "intAddr",
+    "intDigS",
+    "intHooks",
+    "xpRidm",
+    "nlMark"
   ],
   "src/unpack.asm": [
-    "UNLOAD",
-    "DEPACK",
-    "DPGAMMA",
-    "DPBIT"
+    "unLoad",
+    "dePack",
+    "dpGamma",
+    "dpBit"
   ],
   "src/runtime/rnd.asm": [
     "RN_FN",
@@ -697,7 +697,7 @@
     "MRSHL"
   ],
   "src/mathcomp.asm": [
-    "RNDUSE"
+    "rndUse"
   ],
   "src/baz/baz.asm": [
     "bzMain",

@@ -1,7 +1,7 @@
 ; Source reading and the FCB helpers.
 ; The source is read one 128-byte
 ; record at a time into SRCBUF and
-; handed to SCAN a line at a time in
+; handed to scan a line at a time in
 ; LINEBUF, at most 255 bytes, ended by a
 ; zero. Each pass reopens it and reads
 ; it again from the start. A CRC of the
@@ -20,12 +20,12 @@
 ; Returns Z when the open failed. All
 ; registers change.
 
-OPENFCB:
+openFcb:
   push hl        ; the FCB
-  call INITFCB   ; a fresh open
+  call initFcb   ; a fresh open
   pop de
   ld c,15        ; BDOS open
-  jp BDOSFF      ; Z: it failed
+  jp bdosFf      ; Z: it failed
 
 ; Reset the FCB at HL before an open or
 ; make: keep its drive and name, the
@@ -33,91 +33,91 @@ OPENFCB:
 ; Returns HL just past the FCB, A zero.
 ; AF, B and DE change. No BDOS call.
 
-INITFCB:
+initFcb:
   ld de,12       ; past the name
   add hl,de
   ld b,24        ; the FCB's state
   xor a
 
-INITLOOP:
+initLoop:
   ld (hl),a
   inc hl
-  djnz INITLOOP  ; no inherited extent
+  djnz initLoop  ; no inherited extent
   ret
 
 ; Check the final COM at FINFCB. An
 ; existing one is replaced when the
 ; compile succeeds, unless it is marked
-; read-only: then PROTECT ends the build
+; read-only: then proTecT ends the build
 ; and it stays. A failed close of the
 ; probe sets FINFAIL and is an I/O
 ; error. The open copies the entry's
 ; attribute bits into the name, so they
 ; are cleared and the new COM carries
-; none. Falls into CLRATTR. All
+; none. Falls into clrAttr. All
 ; registers may change.
 
-NOFINAL:
+noFinal:
   ld hl,FINFCB
-  call OPENFCB   ; Z: it failed
+  call openFcb   ; Z: it failed
   ret z          ; no COM yet
   ld de,FINFCB
   ld c,16        ; BDOS close
-  call BDOSFF    ; Z: it failed
-  jr nz,FINALRO
-  ld a,1         ; ERROR warns that the
+  call bdosFf    ; Z: it failed
+  jr nz,finalRo
+  ld a,1         ; error warns that the
   ld (FINFAIL),a
-  jp IOERR       ; probe close failed
+  jp ioErr       ; probe close failed
 
-FINALRO:
+finalRo:
   ld a,(FINFCB+9)
   rlca           ; t1 bit 7: read-only
-  jp c,PROTECT   ; it stays
-  ld a,1         ; PUBLISH keeps it
+  jp c,proTecT   ; it stays
+  ld a,1         ; publish keeps it
   ld (FINEXIST),a
   ld hl,FINFCB+1
 
 ; Clear the attribute bits of the 8.3
 ; name at HL. B and HL change.
 
-CLRATTR:
+clrAttr:
   ld b,11        ; name and type bytes
 
-CLRALOOP:
+clraLoop:
   res 7,(hl)     ; attribute bit
   inc hl
-  djnz CLRALOOP
+  djnz clraLoop
   ret
 
 ; Open SRCFCB from its start: the name
 ; as given, or with BAS when no type
 ; was given. Sets SRCOPEN. A failed open
-; is IOERR. All registers may change.
+; is ioErr. All registers may change.
 
-OPENSRC:
+openSrc:
   ld hl,SRCFCB
-  call OPENFCB   ; Z: it failed
-  jp z,IOERR
+  call openFcb   ; Z: it failed
+  jp z,ioErr
 
-; ERROR closes the source while
+; error closes the source while
 ; SRCOPEN is set.
 
   ld a,1
   ld (SRCOPEN),a
   ret
 
-; Close the source. A failure is IOERR
-; and leaves SRCOPEN set, so ERROR tries
+; Close the source. A failure is ioErr
+; and leaves SRCOPEN set, so error tries
 ; again and warns if that fails too.
 ; Returns only on success, with SRCOPEN
 ; clear. All registers may change.
 
-CLOSESRC:
+closeSrc:
   ld de,SRCFCB
   ld c,16        ; BDOS close
-  call BDOSFF    ; Z: it failed
-  jp z,IOERR
-  xor a          ; ERROR leaves it be
+  call bdosFf    ; Z: it failed
+  jp z,ioErr
+  xor a          ; error leaves it be
   ld (SRCOPEN),a
   ret
 
@@ -125,36 +125,36 @@ CLOSESRC:
 ; zero at the file's end or at a ^Z, and
 ; zero from then on. Each byte consumed,
 ; the ^Z too, is counted into HASH and
-; SRCCOUNT. A read error is IOERR, a
-; byte that is not text is BADSRC, and a
-; count reaching 2^31 is CAPACITY. BC,
+; SRCCOUNT. A read error is ioErr, a
+; byte that is not text is badSrc, and a
+; count reaching 2^31 is capacity. BC,
 ; DE and HL survive. The flags are not
 ; a result.
 
-READBYTE:
+readByte:
   push bc        ; line length survives
   push de
   push hl        ; line cursor survives
   ld a,(EOFLAG)  ; EOF stays latched
   or a
-  jp nz,READZERO
+  jp nz,readZero
   ld a,(SRCLEFT)
   or a           ; record bytes remain?
-  jr nz,HAVEBYTE
+  jr nz,haveByte
   ld de,SRCBUF
-  call SETDMA    ; select DMA record
+  call setDma    ; select DMA record
   ld de,SRCFCB
   ld c,20        ; sequential read
   call 5
   or a           ; read status, 0 is OK
-  jr z,READOK
+  jr z,readOk
   cp 1           ; only 1 is file EOF
-  jp nz,IOERR
+  jp nz,ioErr
   ld a,1         ; latch physical EOF
   ld (EOFLAG),a  ; EOF stays latched
-  jr READZERO
+  jr readZero
 
-READOK:
+readOk:
   xor a          ; start of fresh record
   ld (SRCIDX),a  ; byte in source record
   ld a,128       ; one record unread
@@ -163,7 +163,7 @@ READOK:
 ; Consume one buffered byte and fold it
 ; into the CRC before testing text EOF.
 
-HAVEBYTE:
+haveByte:
   ld a,(SRCIDX)  ; byte in source record
   ld e,a
   ld d,0         ; unsigned buffer index
@@ -179,9 +179,9 @@ HAVEBYTE:
 ; CRC-16/CCITT: the outgoing high bit
 ; selects polynomial 1021h.
 
-CRCLOOP:
+crcLoop:
   add hl,hl      ; outgoing bit is carry
-  jr nc,CRCNEXT  ; zero carry: no XOR
+  jr nc,crcNext  ; zero carry: no XOR
   ld a,h
   xor $10        ; 1021h high feedback
   ld h,a
@@ -189,8 +189,8 @@ CRCLOOP:
   xor $21        ; 1021h low feedback
   ld l,a
 
-CRCNEXT:
-  djnz CRCLOOP   ; finish this byte CRC
+crcNext:
+  djnz crcLoop   ; finish this byte CRC
   ld (HASH),hl   ; CRC of consumed text
 
 ; Count the byte in 32 bits. A byte's
@@ -204,14 +204,14 @@ CRCNEXT:
   ld (SRCCOUNT),hl
   ld a,h
   or l
-  jr nz,COUNTED  ; no high-word carry
+  jr nz,counted  ; no high-word carry
   ld hl,(SRCCOUNT+2)
   inc hl         ; carry into high word
   ld (SRCCOUNT+2),hl
   bit 7,h        ; 2^31 bytes?
-  jp nz,CAPACITY
+  jp nz,capacity
 
-COUNTED:
+counted:
   ld a,(SRCIDX)  ; byte in source record
   inc a
   ld (SRCIDX),a
@@ -228,27 +228,27 @@ COUNTED:
 
   ld a,(RAWCHAR)
   cp $1A         ; CP/M text ends here
-  jr nz,CHECKCHR
+  jr nz,checkChr
   ld a,1
   ld (EOFLAG),a  ; EOF stays latched
 
-READZERO:
+readZero:
   xor a          ; EOF sentinel, not NUL
-  jr READRET
+  jr readRet
 
-CHECKCHR:
+checkChr:
   cp 9           ; TAB is legal source
-  jr z,READRET
+  jr z,readRet
   cp 10          ; LF ends a fragment
-  jr z,READRET
+  jr z,readRet
   cp 13          ; CR ends a fragment
-  jr z,READRET
+  jr z,readRet
   cp 32          ; below printable text
-  jp c,BADSRC
+  jp c,badSrc
   cp $7F         ; DEL is not source
-  jp nc,BADSRC
+  jp nc,badSrc
 
-READRET:
+readRet:
   pop hl         ; resume line cursor
   pop de
   pop bc         ; restore line count
@@ -261,63 +261,63 @@ READRET:
 ; file, from 1. A CR ends a line, and so
 ; does an LF, except straight after a
 ; CR, where it ends an empty fragment
-; that SCAN skips. EOFLAG tells an empty
+; that scan skips. EOFLAG tells an empty
 ; line from the end. A 256th byte is
-; CAPACITY. AF, B and HL change. C and
+; capacity. AF, B and HL change. C and
 ; DE survive.
 
-READLINE:
+readLine:
   ld hl,(NLCOUNT)
   inc hl         ; this line's number
   ld (PHYSLN),hl
   ld hl,LINEBUF
   ld b,0         ; no line bytes yet
 
-READLIN:
-  call READBYTE
+readLin:
+  call readByte
   or a           ; EOF ends last line
-  jr z,LINEEND
+  jr z,lineEnd
   cp 13          ; CR is not line data
-  jr z,LINEEND
+  jr z,lineEnd
   cp 10          ; LF is not line data
-  jr z,LINEEND
+  jr z,lineEnd
   inc b          ; refuse byte 256
-  jp z,CAPACITY  ; guard before store
+  jp z,capacity  ; guard before store
   ld (hl),a
   inc hl
-  jr READLIN
+  jr readLin
 
-LINEEND:
+lineEnd:
   push hl        ; the buffer cursor
   ld hl,LASTCR
   cp 10          ; an LF?
-  jr z,LINELF
+  jr z,lineLf
   ld (hl),a      ; CR: 13, EOF: 0
   or a           ; EOF ends no line
-  jr z,LINEDONE
-  jr LINECNT
+  jr z,lineDone
+  jr lineCnt
 
 ; An LF straight after a CR, with no
 ; bytes between, ends the same line.
 
-LINELF:
+lineLf:
   ld a,(hl)
   ld (hl),0      ; no CR before now
   or a           ; a CR before it?
-  jr z,LINECNT
+  jr z,lineCnt
   ld a,b
   or a           ; bytes between?
-  jr z,LINEDONE
+  jr z,lineDone
 
-LINECNT:
+lineCnt:
   ld hl,(NLCOUNT)
   inc hl         ; one more line
   ld (NLCOUNT),hl
 
-LINEDONE:
+lineDone:
   pop hl
 
-LINEZERO:
+lineZero:
   ld (hl),0      ; parser stops here
   ld a,b         ; newline not counted
   ld (LINELEN),a
@@ -326,10 +326,10 @@ LINEZERO:
 ; Reset the reader for a pass: its
 ; cursors, the 32-bit byte count, the
 ; line count and the CRC. No file is
-; opened here, so OPENSRC follows. AF
+; opened here, so openSrc follows. AF
 ; and HL change. BC and DE survive.
 
-RESETIN:
+resetIn:
   xor a          ; fresh record cursors
   ld (EOFLAG),a
   ld (LASTCR),a  ; no CR read yet

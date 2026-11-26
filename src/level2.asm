@@ -1,10 +1,10 @@
 ; The Level II statements: CLS, OUT,
-; RANDOMIZE, RANDOM, DEFINT, DEFSNG,
-; DEFSTR, ON ERROR and RESUME, with V2's
+; RANDOMIZE, RANDOM, defInt, DEFSNG,
+; DEFSTR, ON error and RESUME, with V2's
 ; POKE and PRINT's TAB( and SPC(.
 
 ; A byte argument is an expression that
-; OUTARG floors at run time. A value
+; outArg floors at run time. A value
 ; outside 0 to 255 is ILLEGAL QUANTITY,
 ; raised through the transfer module.
 
@@ -16,21 +16,21 @@
 ; 0. Jumps on to the next statement.
 ; Main registers change.
 
-TRYCLS:
-  push hl        ; POPNXT takes it back
-  ld hl,CLSSEQ   ; the sequence
+tryCls:
+  push hl        ; popNxt takes it back
+  ld hl,Clsseq   ; the sequence
   ld (LITPTR),hl
   ld a,CLSLEN    ; its length
   ld (LITLEN),a
-  call GENLIT    ; printed as text
+  call genLit    ; printed as text
 
 ; XOR A then LD (column),A.
 
   rst $18
   DB 2,175,$32
   ld de,RT_COL
-  call RTWORD    ; the console's column
-  jp POPNXT      ; next statement
+  call rtWord    ; the console's column
+  jp popNxt      ; next statement
 
 ; Compile OUT port,value with HL after
 ; OUT, each a byte argument. The code
@@ -40,20 +40,20 @@ TRYCLS:
 ; on to the next statement. Main
 ; registers change.
 
-TRYOUT:
-  call OUTARG    ; A = the port
+tryOut:
+  call outArg    ; A = the port
   ld a,$F5       ; PUSH AF
   rst $08
-  call EXPECT    ; then the value
+  call expect    ; then the value
   DB ','
-  call OUTARG    ; A = the value
+  call outArg    ; A = the value
 
 ; POP BC puts the port in B. LD C,B,
 ; then OUT (C),A.
 
   rst $18
   DB 4,$C1,$48,$ED,$79
-  jp NEXTSTMT
+  jp nextStmt
 
 ; Compile WAIT port,mask or WAIT
 ; port,mask,flip with HL after WAIT,
@@ -66,23 +66,23 @@ TRYOUT:
 ; is SYNTAX. Jumps on to the next
 ; statement. Main registers change.
 
-TRYWAIT:
-  call OUTARG    ; A = the port
+tryWait:
+  call outArg    ; A = the port
   ld a,$F5       ; PUSH AF
   rst $08
-  call EXPECT    ; then the mask
+  call expect    ; then the mask
   DB ','
-  call OUTARG    ; A = the mask
+  call outArg    ; A = the mask
   ld a,$F5       ; PUSH AF
   rst $08
   rst $20
   cp ','         ; a flip byte too?
-  jr nz,WAITNONE
+  jr nz,waitNone
   inc hl         ; past the comma
-  call OUTARG    ; A = the flip byte
-  jr WAITLOOP
+  call outArg    ; A = the flip byte
+  jr waitLoop
 
-WAITNONE:
+waitNone:
   ld a,175       ; XOR A: no flip
   rst $08
 
@@ -91,12 +91,12 @@ WAITNONE:
 ; B. LD C,B, then IN A,(C), XOR D, AND
 ; E and JR Z back to the IN.
 
-WAITLOOP:
+waitLoop:
   rst $18
   DB 5,$57,$F1,$5F,$C1,$48
   rst $18
   DB 6,$ED,$78,$AA,$A3,$28,$FA
-  jp NEXTSTMT
+  jp nextStmt
 
 ; Compile SWAP a,b with HL after SWAP.
 ; Each is a variable or an array
@@ -109,23 +109,23 @@ WAITLOOP:
 ; descriptor. Jumps on to the next
 ; statement. Main registers change.
 
-TRYSWAP:
+trySwap:
   xor a
   ld (INTT),a    ; no element yet
-  call SWAPOPER  ; A = the first's kind
+  call swapOper  ; A = the first's kind
   push af
-  call EXPECT    ; then the second
+  call expect    ; then the second
   DB ','
-  call SWAPOPER
+  call swapOper
   pop bc         ; B = the first's kind
   cp b           ; the same kind?
-  jp nz,TYPERR
+  jp nz,typErr
   ld c,4         ; an f32's bytes
   or a
-  jr z,SWAPSIZE
+  jr z,swapSize
   ld c,2         ; an integer's
   dec a
-  jr z,SWAPSIZE
+  jr z,swapSize
   ld c,3         ; a descriptor's
 
 ; POP DE, POP HL and LD B,size, then
@@ -133,7 +133,7 @@ TRYSWAP:
 ; A,C, LD (DE),A, INC HL, INC DE and
 ; DJNZ for each byte.
 
-SWAPSIZE:
+swapSize:
   rst $18
   DB 3,$D1,$E1,$06
   ld a,c
@@ -144,9 +144,9 @@ SWAPSIZE:
   DB 4,$23,$13,$10,$F7
   ld a,(INTT)
   or a           ; an element was used?
-  jp z,NEXTSTMT
+  jp z,nextStmt
   push hl        ; the source cursor
-  jp XPEMPNX     ; free its slots
+  jp xpEmpnx     ; free its slots
 
 ; Compile one of SWAP's operands at HL:
 ; code that pushes the address of the
@@ -155,29 +155,29 @@ SWAPSIZE:
 ; cannot be one is SYNTAX. Main
 ; registers change.
 
-SWAPOPER:
+swapOper:
   rst $20
   ld (ARSTART),hl
-  call NAMEKS    ; A = its kind
+  call nameKs    ; A = its kind
   ld (TARGTYPE),a
   ld c,a
   ld a,(hl)
   cp '('         ; an element?
-  jr z,SWAPELEM
+  jr z,swapElem
   ld a,c
   push af        ; the kind
-  call VCELL     ; DE = its cell
+  call vCell     ; DE = its cell
   rst $28        ; LD HL,cell
   ld a,$E5       ; PUSH HL
   rst $08
   pop af
   ret
 
-SWAPELEM:
+swapElem:
   push bc        ; the kind
   ld a,1
   ld (INTT),a    ; slots are in use
-  call ARPARSE   ; pushes its address
+  call arParse   ; pushes its address
   pop bc
   ld a,c
   ret
@@ -187,40 +187,40 @@ SWAPELEM:
 ; argument. A string is TYPE MISMATCH.
 ; An integer operand alone, with no
 ; operator after it, is loaded by
-; INTBYTE's code with no f32
+; intByte's code with no f32
 ; arithmetic. Return HL after it. Main
 ; registers change.
 
-OUTARG:
+outArg:
   push hl        ; the argument's start
-  call INTOPER   ; an integer operand?
-  jr c,OUTEXPR
-  call XPHASOP   ; with more to come?
-  jr nz,OUTEXPR
+  call intOper   ; an integer operand?
+  jr c,outExpr
+  call xpHasOp   ; with more to come?
+  jr nz,outExpr
   pop af         ; drop the start
   push hl        ; the source cursor
-  call INTBYTE   ; the byte in A
+  call intByte   ; the byte in A
   pop hl
   ret
 
-OUTEXPR:
+outExpr:
   pop hl         ; from the start
-  call FXPR      ; to slot 0
+  call fXpr      ; to slot 0
   push hl        ; the source cursor
-  call SETGO     ; for the error
-  call SELCV     ; the conversions
+  call setGo     ; for the error
+  call selCv     ; the conversions
   xor a          ; slot 0
-  call XPBYTE    ; checked in place
+  call xpByte    ; checked in place
   ld a,$3A       ; LD A,(slot)
   rst $08
   xor a          ; slot 0
-  call XPSLOT    ; DE = its value
+  call xpSlot    ; DE = its value
   rst $10
 
 ; The slot top's reset, RST 5, leaves
 ; A alone.
 
-  call XPEMPTY
+  call xpEmpty
   pop hl
   ret
 
@@ -231,13 +231,13 @@ OUTEXPR:
 ; RANDOM. Jumps on to the next
 ; statement. Main registers change.
 
-TRYRANDZ:
-  call SPENDST   ; statement end?
-  jr z,TRYRAND
-  call FXPR      ; the seed to slot 0
+tryRandZ:
+  call spendSt   ; statement end?
+  jr z,tryRand
+  call fXpr      ; the seed to slot 0
   push hl        ; the source cursor
   push de        ; the slot's value
-  call RNDUSE    ; RND alone
+  call rndUse    ; RND alone
   pop de
   ld a,$21       ; LD HL,slot+3
   rst $08
@@ -265,7 +265,7 @@ TRYRANDZ:
   add hl,de      ; MF_FN, relocated
   ex de,hl
   rst $10
-  jp XPEMPNX     ; next statement
+  jp xpEmpnx     ; next statement
 
 ; Compile RANDOM, or RANDOMIZE alone,
 ; with HL after it. The code mixes the
@@ -274,24 +274,24 @@ TRYRANDZ:
 ; the next statement. Main registers
 ; change.
 
-TRYRAND:
-  push hl        ; POPNXT takes it back
+tryRand:
+  push hl        ; popNxt takes it back
 
 ; LD A,R then LD HL,state+3.
 
   rst $18
   DB 3,$ED,$5F,$21
   ld de,RT_CTX+27
-  call RTWORD    ; the state's top byte
+  call rtWord    ; the state's top byte
 
 ; XOR (HL) then LD (HL),A.
 
   rst $18
   DB 2,$AE,$77
-  jp POPNXT      ; next statement
+  jp popNxt      ; next statement
 
-; DEFINT, DEFSNG and DEFSTR, from
-; TRYDEF with HL at INT or the S after
+; defInt, DEFSNG and DEFSTR, from
+; tryDef with HL at INT or the S after
 ; DEF, then letters and ranges such as
 ; A-C. Names later in the source take
 ; the kind given their first letter, and
@@ -300,51 +300,51 @@ TRYRAND:
 ; to the next statement. Main registers
 ; change.
 
-DEFINT:
+defInt:
   ld c,1         ; integer
-  jr DEFNEXT
+  jr defNext
 
 ; S then TR or NG. DE holds the second
 ; letter in E and the third in D.
 
-DEFS:
+defS:
   inc hl         ; past the S
   ld c,2         ; STR: a string
   ld de,$5254    ; R and T
   ld a,(hl)
   cp e           ; T?
-  jr z,DEFS2
+  jr z,defS2
   ld c,0         ; SNG: f32
   ld de,$474E    ; G and N
   cp e           ; N?
-  jp nz,SYNERR
+  jp nz,synErr
 
-DEFS2:
+defS2:
   inc hl
   ld a,(hl)
   cp d           ; R or G?
-  jp nz,SYNERR
+  jp nz,synErr
 
-DEFNEXT:
+defNext:
   inc hl         ; past the spelling
 
 ; C is the kind for each range: 0 f32,
 ; 1 integer and 2 string.
 
-DEFLIST:
-  call DEFLET    ; A = first letter
+defList:
+  call defLet    ; A = first letter
   ld b,a
   ld e,a         ; the last, so far
   rst $20
   cp $AB         ; a minus: a range?
-  jr nz,DEFSET
+  jr nz,defSet
   inc hl         ; past the minus
-  call DEFLET    ; A = its last letter
+  call defLet    ; A = its last letter
   ld e,a
   cp b           ; in order?
-  jp c,SYNERR
+  jp c,synErr
 
-DEFSET:
+defSet:
   push hl        ; the source cursor
   ld a,e
   sub b          ; letters in it
@@ -355,34 +355,34 @@ DEFSET:
   add hl,de      ; its entry
   ld b,a         ; letters to set
 
-DEFFILL:
+defFill:
   ld (hl),c      ; the kind
   inc hl
-  djnz DEFFILL
+  djnz defFill
   pop hl
   rst $20
   cp ','         ; another range?
-  jp nz,NEXTSTMT
+  jp nz,nextStmt
   inc hl         ; past the comma
-  jr DEFLIST
+  jr defList
 
 ; Return A, 0 to 25, for the letter at
 ; HL after spaces, and HL past it.
 ; Anything else is SYNTAX. A and HL
 ; change.
 
-DEFLET:
+defLet:
   rst $20
   sub 'A'        ; a letter?
-  jp c,SYNERR
+  jp c,synErr
   cp 26
-  jp nc,SYNERR
+  jp nc,synErr
   inc hl         ; past it
   ret
 
-; Compile ON ERROR GOTO line, from TRYON
+; Compile ON error GOTO line, from tryOn
 ; with HL at the ERR token: the source's
-; ERROR is ERR then OR. The code stores
+; error is ERR then OR. The code stores
 ; the handler's address in GOTRAP, and
 ; line 0 stores zero, which disarms the
 ; trap. In pass 2 any other line must
@@ -392,37 +392,37 @@ DEFLET:
 ; to the next statement. Main registers
 ; change.
 
-TRYONERR:
+tryOnErr:
   inc hl         ; past ERR
-  call EXPECT    ; OR
+  call expect    ; OR
   DB $B0
-  call EXPECT    ; GOTO
+  call expect    ; GOTO
   DB $89
-  call ERLINE    ; DE = the line
+  call erLine    ; DE = the line
   ld a,d
   or e           ; line 0?
-  call nz,ONDLOOK
+  call nz,onDLook
   rst $28        ; LD HL,handler
   ld a,$22       ; LD (GOTRAP),HL
   ld de,GOTRAP
-  call EMITGO
+  call emitGo
   ld de,(NOUTEVL)
   rst $28        ; LD HL,arena base
   ld a,$22       ; LD (GOEVL),HL
   ld de,GOTRAP+2
-  call EMITGO
-  jp NEXTSTMT
+  call emitGo
+  jp nextStmt
 
 ; Compile RESUME line with HL after its
 ; token, as GOTO line. RESUME alone and
 ; RESUME NEXT are SYNTAX. Main registers
 ; change.
 
-TRYRESUM:
+tryResum:
   push hl        ; at the number
-  call ERLINE    ; one is required
-  pop hl         ; TRYGOTO reads it
-  jp TRYGOTO
+  call erLine    ; one is required
+  pop hl         ; tryGoto reads it
+  jp tryGoto
 
 ; Return DE, the line number at HL after
 ; spaces, and HL after it, and select
@@ -430,15 +430,15 @@ TRYRESUM:
 ; number of 64000 or more, is SYNTAX.
 ; Main registers change.
 
-ERLINE:
-  call SETGO     ; transfer selected
+erLine:
+  call setGo     ; transfer selected
   rst $20
   cp '0'         ; a digit?
-  jp c,SYNERR
+  jp c,synErr
   cp '9'+1
-  jp nc,SYNERR
-  call EDLINE    ; DE = the line
-  jp c,SYNERR
+  jp nc,synErr
+  call edLine    ; DE = the line
+  jp c,synErr
   ret
 
 ; Compile POKE address,value with HL
@@ -448,24 +448,24 @@ ERLINE:
 ; ILLEGAL QUANTITY. The value is a byte
 ; argument. A missing comma is SYNTAX.
 ; A whole number or an integer operand
-; alone is loaded by INTADDR's code.
+; alone is loaded by intAddr's code.
 ; Jumps on to the next statement. Main
 ; registers change.
 
-TRYPOKE:
-  call INTADDR   ; the address in HL?
-  jr c,PKEXPR
+tryPoke:
+  call intAddr   ; the address in HL?
+  jr c,pkExpr
   ld a,$E5       ; PUSH HL
   rst $08
-  jr PKVALUE
+  jr pkValue
 
-PKEXPR:
-  call FXPR      ; the address
+pkExpr:
+  call fXpr      ; the address
   push hl
-  call SETGO     ; for the error
-  call SELCV     ; the conversions
+  call setGo     ; for the error
+  call selCv     ; the conversions
   xor a          ; slot 0
-  call XPSLOT    ; DE = its value
+  call xpSlot    ; DE = its value
   push de
   rst $28        ; LD HL,slot
 
@@ -476,29 +476,29 @@ PKEXPR:
   rst $18
   DB 3,$54,$5D,$CD
   ld de,I6_ADR
-  call I16WORD   ; its address
+  call i16Word   ; its address
   pop de
   ld a,$2A       ; LD HL,(slot)
-  call EMITW
+  call emitW
 
 ; The address waits on the stack while
 ; the value is computed.
 
   ld a,$E5       ; PUSH HL
   rst $08
-  call XPEMPTY   ; reset the slot top
+  call xpEmpty   ; reset the slot top
   pop hl
 
-PKVALUE:
-  call EXPECT    ; then the value
+pkValue:
+  call expect    ; then the value
   DB ','
-  call OUTARG    ; A = the value
+  call outArg    ; A = the value
 
 ; POP HL then LD (HL),A.
 
   rst $18
   DB 2,$E1,$77
-  jp NEXTSTMT
+  jp nextStmt
 
 ; Compile TAB(n) or SPC(n) in a PRINT
 ; list, with HL at the token and A the
@@ -511,7 +511,7 @@ PKVALUE:
 ; SYNTAX. Goes on to the rest of the
 ; PRINT list. Main registers change.
 
-PRTAB:
+prTab:
   push af        ; TAB or SPC
   inc hl         ; past the token
   push hl        ; the argument
@@ -519,41 +519,41 @@ PRTAB:
 
 ; Find the matching bracket, skipping
 ; any in string literals, and cut the
-; source there so OUTARG takes only n.
+; source there so outArg takes only n.
 
-PTSCAN:
+ptScan:
   ld a,(hl)
   or a           ; no closing bracket?
-  jp z,SYNERR
+  jp z,synErr
   inc hl
   cp 34          ; a quoted string
-  jr z,PTQUOTE
+  jr z,ptQuote
   cp '('         ; one deeper
-  jr nz,PTCLOSE
+  jr nz,ptClose
   inc b
-  jr PTSCAN
+  jr ptScan
 
-PTQUOTE:
+ptQuote:
   ld a,(hl)
   or a           ; open at the line end?
-  jp z,SYNERR
+  jp z,synErr
   inc hl
   cp 34          ; the closing quote?
-  jr nz,PTQUOTE
-  jr PTSCAN
+  jr nz,ptQuote
+  jr ptScan
 
-PTCLOSE:
+ptClose:
   cp ')'         ; one shallower
-  jr nz,PTSCAN
-  djnz PTSCAN    ; until balanced
+  jr nz,ptScan
+  djnz ptScan    ; until balanced
   dec hl         ; at the bracket
   ld (hl),0      ; cut the source
   ld (PTCUT),hl
   pop hl         ; the argument
-  call OUTARG    ; A = n at run time
+  call outArg    ; A = n at run time
   ld a,(hl)
   or a           ; the whole of it?
-  jp nz,SYNERR
+  jp nz,synErr
   ld hl,(PTCUT)
   ld (hl),')'    ; put the bracket back
   inc hl         ; past it
@@ -565,15 +565,15 @@ PTCLOSE:
 ; first time with a JP over them, which
 ; keeps A.
 
-  call SPRUN
+  call spRun
   ld a,$47       ; LD B,A: n
   rst $08
   pop af
   cp $A6         ; SPC?
-  jr z,PTSPC
+  jr z,ptspc
   ld a,$3A       ; LD A,(column)
   ld de,RT_COL
-  call EMITRT    ; the console's column
+  call emitRt    ; the console's column
 
 ; SUB B, then JR NC over the 15 bytes
 ; to the loop's end when the column is
@@ -582,19 +582,19 @@ PTCLOSE:
 
   rst $18
   DB 6,$90,$30,15,$ED,$44,$47
-  jr PTLOOP      ; the loop follows
+  jr ptLoop      ; the loop follows
 
 ; OR A, then JR Z over the 12 bytes of
 ; the loop when n is zero.
 
-PTSPC:
+ptspc:
   rst $18        ; no spaces?
   DB 3,$B7,$28,12
 
 ; Print B spaces, one at a time: PUSH
 ; BC, LD HL,a space.
 
-PTLOOP:
+ptLoop:
   rst $18
   DB 2,$C5,$21
   ld de,(PRSPACE)
@@ -606,13 +606,13 @@ PTLOOP:
   rst $18
   DB 3,$06,1,$CD
   ld de,RT_PRINT
-  call RTWORD    ; the console's entry
+  call rtWord    ; the console's entry
 
 ; POP BC, then DJNZ back to the PUSH.
 
   rst $18
   DB 3,$C1,$10,$F4
   pop hl         ; the source cursor
-  jp SEMIAFT     ; as after a semicolon
-CLSSEQ:   DB    27,"[2J",27,"[H"
-CLSLEN    EQU   $-CLSSEQ
+  jp semiaft     ; as after a semicolon
+Clsseq:   DB    27,"[2J",27,"[H"
+CLSLEN    EQU   $-Clsseq

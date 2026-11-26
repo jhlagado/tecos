@@ -22,16 +22,16 @@
 ; value and jumps to its ELSE's code,
 ; or the next line's, when it is zero.
 ; A relation between integers is
-; compared by INTCOND's code instead.
+; compared by intCond's code instead.
 ; THEN followed by digits, or GOTO, is
 ; a GOTO. THEN followed by statements
 ; continues the line. Anything else is
 ; SYNTAX. Main registers change.
 
-TRYIF:
-  call INTCOND   ; an integer relation?
-  jr nc,IFJUMP
-  call FXPR      ; condition to slot 0
+tryIf:
+  call intCond   ; an integer relation?
+  jr nc,ifJump
+  call fXpr      ; condition to slot 0
   push hl        ; after the condition
 
 ; An f32 value is zero when its exponent
@@ -64,47 +64,47 @@ TRYIF:
 
 ; The slot top's reset, RST 5, keeps
 ; the flags for the jump.
-; ELPUSH returns Z, so NEXTLINE runs
+; elPush returns Z, so nextLine runs
 ; only when there is no ELSE.
 
-  call XPEMPTY   ; reset the slot top
+  call xpEmpty   ; reset the slot top
   pop hl         ; after the condition
   ld a,$CA       ; JP Z,the false path
 
 ; A is the opcode of the jump taken
 ; when the condition is false.
 
-IFJUMP:
+ifJump:
   push af        ; the jump's opcode
   push hl
-  call ELMATCH   ; an ELSE of its own?
-  call z,ELPUSH  ; DE = its code
-  call nz,NEXTLINE
+  call elMatch   ; an ELSE of its own?
+  call z,elPush  ; DE = its code
+  call nz,nextLine
   pop hl         ; after the condition
   pop af
-  call EMITW     ; the jump
+  call emitW     ; the jump
   rst $20
   cp $A7         ; THEN
-  jr z,IFTHEN
+  jr z,ifThen
   cp $89         ; IF ... GOTO line
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; past GOTO
-  jp TRYGOTO
+  jp tryGoto
 
-IFTHEN:
+ifThen:
   inc hl         ; past THEN
 
 ; After THEN or ELSE: a line number is
 ; a GOTO, and anything else is the
 ; statements of that branch.
 
-IFTAIL:
+ifTail:
   rst $20
   cp '0'         ; a line number?
-  jp c,STATEMEN
+  jp c,statemen
   cp '9'+1
-  jp c,TRYGOTO   ; THEN 100 is GOTO 100
-  jp STATEMEN    ; statements follow
+  jp c,tryGoto   ; THEN 100 is GOTO 100
+  jp statemen    ; statements follow
 
 ; Compile ELSE with HL after its token.
 ; The true branch before it ends with a
@@ -116,30 +116,30 @@ IFTAIL:
 ; after ELSE is a GOTO. Main registers
 ; change.
 
-TRYELSE:
+tryElse:
   push hl
-  call NEXTLINE  ; DE = next line
+  call nextLine  ; DE = next line
   ld a,$C3       ; JP: the branch ends
-  call EMITW
+  call emitW
   ld a,(ELSDEP)
   or a           ; an IF to pair with?
-  jr z,ELSKIP
+  jr z,elSkip
   dec a          ; the nearest one
   ld (ELSDEP),a
-  call ELENTRY   ; HL = its key's entry
+  call elEntry   ; HL = its key's entry
   ld e,(hl)
   inc hl
   ld d,(hl)      ; its key
-  call SKEY
+  call sKey
 
 ; Pass 1 records POS for the IF's jump.
-; Pass 2 checks it, or it is CHANGED.
+; Pass 2 checks it, or it is changed.
 
-  call FNSETEND
+  call fnSetEnd
 
-ELSKIP:
+elSkip:
   pop hl
-  jr IFTAIL
+  jr ifTail
 
 ; Find the ELSE that pairs with an IF,
 ; from HL after its condition. Each IF
@@ -148,30 +148,30 @@ ELSKIP:
 ; or NZ when the line or a REM ends
 ; first. A, B and HL change.
 
-ELMATCH:
+elMatch:
   ld b,0         ; no nested IFs yet
 
-ELMLOOP:
+elmLoop:
   ld a,(hl)
   or a           ; the line's end?
-  jr z,ELMNONE
+  jr z,elmNone
   inc hl
   cp $8F         ; REM: text to the end
-  jr z,ELMNONE
+  jr z,elmNone
   cp $8B         ; a nested IF
-  jr nz,ELMELSE
+  jr nz,elmElse
   inc b
 
-ELMELSE:
+elmElse:
   cp $CC         ; an ELSE?
-  jr nz,ELMLOOP
+  jr nz,elmLoop
   dec b          ; a nested IF's, while
-  jp p,ELMLOOP   ; B stays 0 or more
+  jp p,elmLoop   ; B stays 0 or more
   dec hl         ; back to the ELSE
   xor a          ; Z: found
   ret
 
-ELMNONE:
+elmNone:
   or 1           ; NZ: none
   ret
 
@@ -180,26 +180,26 @@ ELMNONE:
 ; address of the ELSE's code that pass 1
 ; recorded, which is zero in pass 1.
 ; Return Z. A ninth waiting IF is
-; CAPACITY. HL survives, BC and A
+; capacity. HL survives, BC and A
 ; change.
 
-ELPUSH:
+elPush:
   push hl
   ld a,(ELSDEP)
   cp 8           ; ELSTK's eight keys
-  jp nc,CAPACITY
+  jp nc,capacity
   inc a
   ld (ELSDEP),a
   dec a          ; the new entry
-  call ELENTRY   ; HL = its entry
+  call elEntry   ; HL = its entry
   ld de,(INSTMT)
   inc de         ; a new key
   ld (INSTMT),de
   ld (hl),e
   inc hl
   ld (hl),d
-  call SKEY      ; FNEND finds it
-  call FNEND     ; DE = its ELSE's code
+  call sKey      ; fnEnd finds it
+  call fnEnd     ; DE = its ELSE's code
   pop hl
   xor a          ; Z for the caller
   ret
@@ -207,7 +207,7 @@ ELPUSH:
 ; Return HL at ELSTK entry A. DE
 ; changes.
 
-ELENTRY:
+elEntry:
   add a,a        ; two bytes each
   ld l,a
   ld h,0
@@ -223,12 +223,12 @@ ELENTRY:
 ; the exit, which only fills space. HL
 ; and the flags change.
 
-NEXTLINE:
+nextLine:
   ld hl,(LCURSOR)
   ld de,(NEND)   ; the table's low end
   or a
   sbc hl,de      ; any entry below?
-  jr z,NEXTLAST
+  jr z,nextLast
 
 ; Entries are four bytes, the line
 ; number then its code's address, and
@@ -242,13 +242,13 @@ NEXTLINE:
   ld d,(hl)      ; the next line's code
   ret
 
-NEXTLAST:
+nextLast:
   ld de,(APPXIT)
   ret            ; the program's exit
 
 ; Compile ON expr GOTO or GOSUB and its
 ; line list, with HL after ON, or pass
-; ON ERROR to TRYONERR. The code floors
+; ON error to tryOnErr. The code floors
 ; the value to an integer. 1 to n
 ; selects a line, and 0 or more than n
 ; goes on to the next statement. A
@@ -258,14 +258,14 @@ NEXTLAST:
 ; straight to its code. Main registers
 ; change.
 
-TRYON:
+tryOn:
   rst $20
-  cp $D3         ; ON ERROR?
-  jp z,TRYONERR
-  call FXPR      ; selector to slot 0
+  cp $D3         ; ON error?
+  jp z,tryOnErr
+  call fXpr      ; selector to slot 0
   push hl        ; after the selector
   push de        ; the slot's value
-  call SELCV     ; the conversions
+  call selCv     ; the conversions
   pop de
   rst $28        ; LD HL,slot
 
@@ -277,10 +277,10 @@ TRYON:
   DB 3,$54,$5D,$CD
   push de        ; the slot's value
   ld de,I6_TOI
-  call I16WORD   ; its address
+  call i16Word   ; its address
   pop de
   ld a,$2A       ; LD HL,(slot)
-  call EMITW
+  call emitW
 
 ; LD A,H, OR A and JP NZ to ILLEGAL
 ; QUANTITY refuse a high byte, so a
@@ -292,32 +292,32 @@ TRYON:
   rst $10
   ld a,$7D       ; LD A,L: the selector
   rst $08
-  call XPEMPTY   ; reset the slot top
+  call xpEmpty   ; reset the slot top
   pop hl         ; after the selector
   rst $20
   inc hl         ; past GOTO or GOSUB
   cp $89         ; GOTO
-  jr z,ONGOTO
+  jr z,onGoto
   cp $8D         ; GOSUB
-  jp nz,SYNERR
-  call SETCTRL   ; frames need control
+  jp nz,synErr
+  call setCtrl   ; frames need control
 
 ; Each GOSUB entry is 15 bytes, so the
 ; return point after the table follows
 ; from the number of lines listed.
 
-  call ONCOUNT   ; B = lines listed
+  call onCount   ; B = lines listed
   ld hl,(POS)
   ld de,15
 
-ONSIZE:
+onSize:
   add hl,de      ; one entry
-  djnz ONSIZE
+  djnz onSize
   ld (ONCONT),hl
   pop hl         ; the list's start
 
-ONGSUB:
-  call ONDEST    ; DE = line's code
+onGsub:
+  call onDest    ; DE = line's code
   push hl        ; the list cursor
 
 ; DEC A, then JR NZ over the 12 bytes
@@ -329,7 +329,7 @@ ONGSUB:
   ld de,(ONCONT)
   rst $28        ; LD HL,return point
   ld de,(NUMBER)
-  call LDDEW     ; LD DE,this line
+  call ldDew     ; LD DE,this line
 
 ; CALL CT_PSR, the push that takes the
 ; return point and line in HL and DE,
@@ -337,30 +337,30 @@ ONGSUB:
 
   ld a,$CD       ; CALL
   ld de,CT_PSR
-  call EMITCT
+  call emitCt
   pop de         ; the line's code
   ld a,$C3       ; JP line
-  call EMITW
+  call emitW
   pop hl
-  call ONNEXT    ; another line?
-  jr z,ONGSUB
-  jp NEXTSTMT
+  call onNext    ; another line?
+  jr z,onGsub
+  jp nextStmt
 
-ONGOTO:
-  call ONCOUNT   ; the count is unused
+onGoto:
+  call onCount   ; the count is unused
   pop hl         ; the list's start
 
-ONGLOOP:
-  call ONDEST    ; DE = line's code
+onGLoop:
+  call onDest    ; DE = line's code
 
 ; DEC A, then JP Z to the line's code.
 
   rst $18
   DB 2,$3D,$CA
   rst $10        ; the line's code
-  call ONNEXT    ; another line?
-  jr z,ONGLOOP
-  jp NEXTSTMT
+  call onNext    ; another line?
+  jr z,onGLoop
+  jp nextStmt
 
 ; Count the lines listed at HL into B,
 ; one more than the commas before the
@@ -370,23 +370,23 @@ ONGLOOP:
 ; form is checked as it is compiled. A,
 ; B, DE and HL change.
 
-ONCOUNT:
+onCount:
   pop de         ; the return address
   push hl        ; the list's start
   push de
   ld b,1         ; at least one line
 
-ONCLOOP:
+onCLoop:
   ld a,(hl)
-  call ENDST     ; statement end?
+  call endsT     ; statement end?
   ret z
   cp ','         ; another line follows
-  jr nz,ONCSKIP
+  jr nz,onCSkip
   inc b
 
-ONCSKIP:
+onCSkip:
   inc hl
-  jr ONCLOOP
+  jr onCLoop
 
 ; Read the line number at HL, after
 ; spaces, and return DE, the address of
@@ -398,25 +398,25 @@ ONCSKIP:
 ; pass 1 a later line gives zero. Main
 ; registers change.
 
-ONDEST:
+onDest:
   rst $20
   ld de,0        ; no digits: line 0
   cp '0'         ; a digit?
-  jr c,ONDLOOK
+  jr c,onDLook
   cp '9'+1
-  jr nc,ONDLOOK
-  call EDLINE    ; DE = line number
-  jp c,SYNERR    ; 64000 or more
+  jr nc,onDLook
+  call edLine    ; DE = line number
+  jp c,synErr    ; 64000 or more
 
-ONDLOOK:
+onDLook:
   push hl        ; after the digits
-  call LLOOKUP   ; HL = its code
-  jr nc,ONDFOUND
+  call lLookup   ; HL = its code
+  jr nc,onDFound
   ld a,(PASS)
   cp 2           ; pass 2 has every line
-  jp z,UNDERR
+  jp z,underR
 
-ONDFOUND:
+onDFound:
   ex de,hl       ; DE = code address
   pop hl
   ret
@@ -427,17 +427,17 @@ ONDFOUND:
 ; statement's end. Anything else is
 ; SYNTAX. A changes.
 
-ONNEXT:
+onNext:
   rst $20
   cp ','         ; another line?
-  jr nz,ONEND
+  jr nz,onEnd
   inc hl         ; past the comma
   ret            ; Z: another line
 
-ONEND:
-  call ENDST     ; statement end?
-  jp nz,SYNERR
+onEnd:
+  call endsT     ; statement end?
+  jp nz,synErr
 
-ONDONE:
+onDone:
   or $FF         ; NZ: list complete
   ret

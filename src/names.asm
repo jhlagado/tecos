@@ -19,37 +19,37 @@
 ; f32, 1 integer, 2 string) and HL at
 ; the next byte after spaces. With no $
 ; or %, the kind is DEFTAB's for its
-; first letter, as DEFINT and the like
+; first letter, as defInt and the like
 ; set it. A first byte that is not a
 ; letter gives A=3 and carry set, with
 ; HL left at it. The source is not
 ; changed. AF, DE and HL change.
 
-NAMEKEY:
-  call NAMECHR   ; the first character
+nameKey:
+  call nameChr   ; the first character
   cp 'A'         ; names start with a
-  jr c,NAMEBAD   ; letter
+  jr c,nameBad   ; letter
   cp 'Z'+1
-  jr nc,NAMEBAD
+  jr nc,nameBad
   ld e,a         ; the first key byte
   ld d,0         ; no second yet
   inc hl
-  call NAMECHR
-  call ISNCHAR   ; a second character?
-  jr nc,NMSUFFIX
+  call nameChr
+  call isNChar   ; a second character?
+  jr nc,nmSuffix
   ld d,a         ; the second key byte
 
-NAMEEAT:
+nameEat:
   inc hl         ; the rest of the name
-  call NAMECHR   ; is read but does not
-  call ISNCHAR   ; count
-  jr c,NAMEEAT
+  call nameChr   ; is read but does not
+  call isNChar   ; count
+  jr c,nameEat
 
-NMSUFFIX:
+nmSuffix:
   cp '$'         ; a string
-  jr z,NMSTRING
+  jr z,nmString
   cp '%'         ; an integer
-  jr z,NMINT
+  jr z,nmInt
 
 ; No suffix: the default for the first
 ; letter, from DEFTAB.
@@ -65,19 +65,19 @@ NMSUFFIX:
   or a           ; carry clear
   ret
 
-NMSTRING:
+nmString:
   inc hl         ; past the $
-  call SPACES
+  call spaces
   ld a,2         ; a string
   or a           ; carry clear
   ret
 
-NMINT:
+nmInt:
   inc hl         ; past the %
-  call SPACES
-  jp RETNZ1      ; A 1, NZ, NC
+  call spaces
+  jp retNz1      ; A 1, NZ, NC
 
-NAMEBAD:
+nameBad:
   ld a,3         ; not a name
   scf
   ret
@@ -87,8 +87,8 @@ NAMEBAD:
 ; with HL at it. The source is not
 ; changed. Only AF and HL change.
 
-NAMECHR:
-  call SPACES    ; HL at the next byte
+nameChr:
+  call spaces    ; HL at the next byte
   jp UPPER       ; folded in A only
 
 ; Set carry when A is an upper case
@@ -97,18 +97,18 @@ NAMECHR:
 ; keyword token is not one. Only the
 ; flags change.
 
-ISNCHAR:
+isNChar:
   cp '0'
-  jr c,NMNOTDIG
+  jr c,nmNotDig
   cp '9'+1
   ret c          ; a digit
 
-NMNOTDIG:
+nmNotDig:
   cp 'A'
-  jr c,NMNOTCHR
+  jr c,nmNotChr
   cp 'Z'+1       ; carry for A to Z
   ret
 
-NMNOTCHR:
+nmNotChr:
   or a           ; neither: carry clear
   ret

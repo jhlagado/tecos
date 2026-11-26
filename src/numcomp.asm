@@ -9,7 +9,7 @@
 ; an f32, four bytes, low byte first.
 
 ; The GEN routines emit code through
-; EMIT, WORDOUT, EMITS, LDHLW and EMITW
+; emit, wordOut, emits, ldHlw and emitW
 ; (RST 1, 2, 3, 5 and 6). Each advances
 ; POS and the output record, and a full
 ; record is written through the BDOS, so
@@ -25,39 +25,39 @@
 ; the hook, then for printing the wide
 ; helpers, the formatter and its work,
 ; each address in its NOUT word. Then
-; MLAYOUT places the arithmetic. With
+; mLayout places the arithmetic. With
 ; neither selected it returns at once.
-; HL ends past them. CAPACITY if they
+; HL ends past them. capacity if they
 ; pass the top of memory. Main
 ; registers change.
 
-NLAYOUT:
+nLayout:
   ld a,(MODNUM)  ; printing a number?
   ld b,a
   ld a,(MODMATH)
   or b           ; or arithmetic?
   ret z
 
-NLBASE:
+nlBase:
   ld (NOUTERR),hl
   ld de,11+NIQLEN
-  call MADD      ; code and message
+  call mAdd      ; code and message
   ld a,(MODNUM)
   or a           ; nothing printed?
-  jp z,MLAYOUT
+  jp z,mLayout
   ld (NOUTWID),hl
   ld de,147      ; the wide helpers
-  call MADD
+  call mAdd
   ld (NOUTFMT),hl
   ld de,769      ; the formatter
-  call MADD
+  call mAdd
   ld (NOUTWRK),hl
   ld de,128      ; the formatter's work
-  call MADD
-  jp MLAYOUT     ; then the arithmetic
+  call mAdd
+  jp mLayout     ; then the arithmetic
 
-; Emit the group NLAYOUT placed, in the
-; same order, then MPREF's arithmetic.
+; Emit the group nLayout placed, in the
+; same order, then mpRef's arithmetic.
 ; The wide helpers are copied from the
 ; compiler's own, the formatter comes
 ; from the library, and its work is
@@ -65,20 +65,20 @@ NLBASE:
 ; work reaches the file. Main
 ; registers, IX and IY change.
 
-NUMPREF:
+numPRef:
   ld a,(MODNUM)
   ld b,a
   ld a,(MODMATH)
   or b           ; neither selected?
   ret z
 
-NPERROR:
-  ld hl,NIQMSG   ; ILLEGAL QUANTITY
+npError:
+  ld hl,NiqMsg   ; ILLEGAL QUANTITY
   ld b,NIQLEN
-  call NGENHED   ; the hook
+  call ngenhed   ; the hook
   ld a,(MODNUM)
   or a           ; nothing printed?
-  jp z,MPREF
+  jp z,mpRef
 
 ; The formatter's fixups use four class
 ; deltas, each a group's address less
@@ -106,96 +106,96 @@ NPERROR:
   or a
   sbc hl,de      ; class 3
   ld (NDELTAS+6),hl
-  ld hl,NWBASE   ; the wide helpers
+  ld hl,NwBase   ; the wide helpers
   ld bc,147
-  ld ix,NW_FIX   ; with no fixups
+  ld ix,Nw_Fix   ; with no fixups
   ld iy,NWDELTA  ; never read
-  call NMSTREAM
+  call nmStream
   ld hl,RL_NF    ; the formatter
   ld iy,NDELTAS  ; with its classes
-  call LIBCOPY
+  call libCopy
   ld bc,128      ; its work, zeroed
-  call NMZERO
-  jp MPREF       ; then the arithmetic
+  call nmZero
+  jp mpRef       ; then the arithmetic
 
 ; The binder's byte callback: emit A
-; through EMIT with every register
-; kept. EMIT keeps AF and the main
+; through emit with every register
+; kept. emit keeps AF and the main
 ; registers, but a record written
 ; through the BDOS may change IX, IY
-; and the alternates, which NMSTREAM
-; holds live. XSAVE pushes them, twelve
+; and the alternates, which nmStream
+; holds live. xSave pushes them, twelve
 ; bytes with its own IX, and they are
 ; restored here.
 
-NM_BYTE:
-  call XSAVE     ; IX, IY, alternates
+nm_Byte:
+  call xSave     ; IX, IY, alternates
   rst $08        ; the byte
   ex af,af'      ; AF aside
   pop af         ; the saved AF'
   ex af,af'      ; AF back
-  jp XRESTORE    ; restore and return
+  jp xRestore    ; restore and return
 
 ; Read a numeric literal at HL, after
 ; any unary + and - tokens. NUNARY is 1
-; when a sign was read. A 0: NLVALUE is
+; when a sign was read. A 0: NlValue is
 ; the signed f32. A 1: it is too large.
 ; Both leave HL after it. A 2: not a
 ; literal, and HL is as it was. A minus
 ; leaves zero positive. Main registers
 ; change.
 
-NGETLIT:
+nGetLit:
   push hl        ; HL if no literal
   xor a
   ld (NSIGN),a   ; positive
   ld (NUNARY),a  ; and no sign yet
 
-NGSIGN:
+ngSign:
   rst $20        ; A = the next byte
   cp $AA         ; a + token
-  jr z,NGPLUS
+  jr z,ngPlus
   cp $D0         ; a negative constant
-  jr z,NGMINUS
+  jr z,ngMinus
   cp $AB         ; a - token
-  jr nz,NGCOUNT
+  jr nz,ngCount
 
-NGMINUS:
+ngMinus:
   ld a,(NSIGN)
   xor $80        ; flips the sign bit
   ld (NSIGN),a
 
-NGPLUS:
+ngPlus:
   ld a,1         ; a sign was read
   ld (NUNARY),a
   inc hl         ; past it
-  jr NGSIGN
+  jr ngSign
 
-; NLPARSE takes a counted span: the
+; nlParse takes a counted span: the
 ; bytes to the line's zero end.
 
-NGCOUNT:
+ngCount:
   push hl        ; the literal's start
   ld b,0
 
-NGCLOOP:
+ngCLoop:
   ld a,(hl)
   or a           ; the line's end?
-  jr z,NGCONV
+  jr z,ngConv
   inc hl
   inc b
-  jr NGCLOOP
+  jr ngCLoop
 
-NGCONV:
+ngConv:
   pop hl         ; the literal's start
-  call NLPARSE
+  call nlParse
   cp 2           ; not a literal?
-  jr nz,NGVALUE
+  jr nz,ngValue
   pop hl         ; HL as it was
   ld a,2
   ret
 
-NGVALUE:
+ngValue:
   pop de         ; drop the saved HL
   or a           ; too large?
   ret nz
@@ -206,20 +206,20 @@ NGVALUE:
 ; Negate, unless the value is zero:
 ; there is no negative zero.
 
-  ld a,(NLVALUE)
+  ld a,(NlValue)
   ld c,a         ; OR the four bytes
-  ld a,(NLVALUE+1)
+  ld a,(NlValue+1)
   or c
   ld c,a
-  ld a,(NLVALUE+2)
+  ld a,(NlValue+2)
   or c           ; three so far
   ld c,a
-  ld a,(NLVALUE+3)
+  ld a,(NlValue+3)
   or c           ; zero?
   ret z
-  ld a,(NLVALUE+3)
+  ld a,(NlValue+3)
   xor $80        ; the sign bit
-  ld (NLVALUE+3),a
+  ld (NlValue+3),a
   xor a          ; a value
   ret
 
@@ -229,50 +229,50 @@ NGVALUE:
 ; f32 in the program, unless an operator
 ; follows. A sign before a name, a
 ; bracket, NOT, a function or an
-; operator goes to EXPRPNT, and
-; anything else to VPRINT as a
+; operator goes to exprPnt, and
+; anything else to vPrint as a
 ; variable. Each finishes the item. A
 ; literal too large is OVERFLOW. Main
 ; registers change.
 
-NPRINT:
+nPrint:
   ld (XPSOURCE),hl
-  call NGETLIT
+  call nGetLit
   cp 2           ; not a literal?
-  jr z,NPNAME
+  jr z,npName
   or a           ; too large?
-  jp nz,OVERR
-  call XPHASOP   ; an operator follows?
-  jp nz,EXPRPNT
+  jp nz,overR
+  call xpHasOp   ; an operator follows?
+  jp nz,exprPnt
   push hl        ; after the literal
-  call NGENLIT
-  jp PRPOPEND    ; end the PRINT item
+  call nGenLit
+  jp prPopEnd    ; end the PRINT item
 
-NPNAME:
+npName:
   ld a,(NUNARY)  ; a sign was read?
   or a
-  jp nz,EXPRPNT
+  jp nz,exprPnt
   ld a,(hl)
   cp '('         ; a bracket
-  jp z,EXPRPNT
+  jp z,exprPnt
   cp $A8         ; NOT
-  jp z,EXPRPNT
-  call ISFUNC    ; a function?
-  jp c,EXPRPNT
+  jp z,exprPnt
+  call isFunc    ; a function?
+  jp c,exprPnt
 
-NPNOFUNC:
-  jp VPRINT      ; a variable
+npNofUnc:
+  jp vPrint      ; a variable
 
 ; PRINT of the number variable whose
-; cell is at DE, from VPRINT, with HL
+; cell is at DE, from vPrint, with HL
 ; after its name: emit the display,
-; then go on to PRINTEND with HL kept.
+; then go on to printEnd with HL kept.
 ; Main registers change.
 
-NPRINTC:
+nPrintC:
   push hl        ; the source
-  call NGENDISP
-  jp PRPOPEND    ; end the PRINT item
+  call nGenDisp
+  jp prPopEnd    ; end the PRINT item
 
 ; Emit the sixteen bytes that print the
 ; f32 at address DE as PRINT does, with
@@ -285,13 +285,13 @@ NPRINTC:
 ; display group and the transfer
 ; module. Main registers change.
 
-NGENDISP:
-  call SETGO     ; transfer for errors
+nGenDisp:
+  call setGo     ; transfer for errors
   ld (MODNUM),a  ; and this one
   rst $28        ; LD HL,the value
   ld a,$CD       ; CALL the formatter
   ld de,(NOUTFMT)
-  call EMITW
+  call emitW
 
 ; CALL RT_PRINT, relocated with the
 ; console.
@@ -299,7 +299,7 @@ NGENDISP:
   ld a,$CD
   rst $08
   ld de,RT_PRINT
-  call RTWORD
+  call rtWord
 
 ; Emit LD (HL),space, LD B,1.
 
@@ -308,37 +308,37 @@ NGENDISP:
   ld a,$CD       ; CALL RT_PRINT
   rst $08
   ld de,RT_PRINT
-  jp RTWORD
+  jp rtWord
 
 ; Emit the display of the literal in
-; NLVALUE: the sixteen display bytes for
+; NlValue: the sixteen display bytes for
 ; a copy of its f32 placed after them,
 ; a JP over that copy, then its four
-; bytes. CAPACITY if they pass the top
+; bytes. capacity if they pass the top
 ; of memory. Main registers change.
 
-NGENLIT:
+nGenLit:
   ld hl,(POS)    ; this code's address
   ld de,19       ; display and JP come
   add hl,de      ; before the copy
-  jp c,CAPACITY
+  jp c,capacity
   ld (NVALADR),hl
   ex de,hl       ; DE = the copy
-  call NGENDISP
+  call nGenDisp
   ld a,$C3       ; JP past the copy
   rst $08
   ld hl,(NVALADR)
   ld de,4        ; the f32's four bytes
   add hl,de
-  jp c,CAPACITY
+  jp c,capacity
   ex de,hl
   rst $10        ; the JP's target
 
-NLVOUT:
-  ld hl,NLVALUE
+nlVOut:
+  ld hl,NlValue
   ld b,4         ; the f32
 
-  jp EMITHB      ; the bytes
+  jp emitHb      ; the bytes
 
 ; Emit an error hook at POS: eleven
 ; bytes of code, then the message, B
@@ -347,21 +347,21 @@ NLVOUT:
 ; B,its length and JP to the transfer
 ; module's error raise, which reports
 ; it. Selects the transfer module.
-; CAPACITY if the message passes the
+; capacity if the message passes the
 ; top of memory. Main registers change.
 
-NGENHED:
+ngenhed:
   push hl        ; the message
   push bc        ; and its length
-  call SETGO     ; the error raise
+  call setGo     ; the error raise
   ld a,$2A       ; LD HL,(line)
   ld de,RT_CTX   ; in the context
-  call EMITRT    ; relocated with it
+  call emitRt    ; relocated with it
   ld hl,(POS)
   ld de,8        ; the message follows
-  call MADD      ; the next 8 bytes
+  call mAdd      ; the next 8 bytes
   ex de,hl
-  call LDDEW     ; LD DE,message
+  call ldDew     ; LD DE,message
   pop bc
   push bc
   ld a,$06       ; LD B,its length
@@ -370,52 +370,52 @@ NGENHED:
   rst $08
   ld a,$C3       ; JP the error raise
   ld de,GORAIS
-  call EMITGO    ; relocated with it
+  call emitGo    ; relocated with it
   pop bc         ; the length
   pop hl         ; and the message
   ld a,b
   sub ERRINLEN   ; its own part
   ld b,a
-  call EMITHB    ; the bytes
-  ld hl,ERRIN    ; then " ERROR IN "
+  call emitHb    ; the bytes
+  ld hl,ErrIn    ; then " error IN "
   ld b,ERRINLEN
-  jp EMITHB
+  jp emitHb
 
 ; Emit CALL NUMLIT, the slot's tag
 ; address and the literal's four f32
-; bytes from NLVALUE, and record the
+; bytes from NlValue, and record the
 ; slot as a number. Main registers
 ; change.
 
-NGENNUM:
+nGenNum:
   ld a,$CD       ; CALL NUMLIT
   ld de,RT_NUM
-  call EMITRT    ; with the console
+  call emitRt    ; with the console
   ld de,(XPVALADR)
   dec de         ; the slot's tag
   rst $10
-  ld hl,NLVALUE  ; the f32 bytes
+  ld hl,NlValue  ; the f32 bytes
   ld b,4
-  call EMITHB
+  call emitHb
   xor a          ; a number
-  jp XPTYSET     ; in XPTYPES
+  jp xpTySet     ; in XPTYPES
 
 ; Emit the twelve bytes that store the
-; f32 in NLVALUE at TARGCELL through
+; f32 in NlValue at TARGCELL through
 ; HL, low word first. HL and BC
 ; survive. AF and DE change.
 
-NGENVAL:
+nGenVal:
   push hl        ; the source
-  ld de,(NLVALUE)
+  ld de,(NlValue)
   rst $28        ; LD HL,low word
   ld a,$22       ; LD (cell),HL
   ld de,(TARGCELL)
-  call EMITW
-  ld de,(NLVALUE+2)
+  call emitW
+  ld de,(NlValue+2)
   rst $28        ; LD HL,high word
 
-NGSTPTR:
+ngStPtr:
   ld a,$22       ; LD (cell+2),HL
   rst $08
   ld de,(TARGCELL)
@@ -433,7 +433,7 @@ NGSTPTR:
 ; needs no check. HL and BC survive.
 ; AF and DE change.
 
-NCOPYVAL:
+nCopyVal:
   push hl        ; the source
   ld a,$2A       ; LD HL,(slot)
   rst $08
@@ -441,11 +441,11 @@ NCOPYVAL:
   rst $10
   ld a,$22       ; LD (cell),HL
   ld de,(TARGCELL)
-  call EMITW
+  call emitW
   ld a,$2A       ; LD HL,(slot+2)
   rst $08
   ld de,(SRCCELL)
   inc de         ; the high word
   inc de
   rst $10
-  jp NGSTPTR     ; the pointer word
+  jp ngStPtr     ; the pointer word

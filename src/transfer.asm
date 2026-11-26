@@ -22,10 +22,10 @@
 ; open, or at the next line. Main
 ; registers change.
 
-TRYGOTO:
+tryGoto:
   xor a          ; no frame
   ld (GSFLAG),a  ; 0 GOTO, 1 GOSUB
-  jr XFER
+  jr xfer
 
 ; Compile GOSUB, with HL after its
 ; token. The frame is pushed before the
@@ -35,7 +35,7 @@ TRYGOTO:
 ; statement, at its first colon outside
 ; quotes. Main registers change.
 
-TRYGSUB:
+tryGsub:
   ld a,1         ; push a frame
   ld (GSFLAG),a  ; 0 GOTO, 1 GOSUB
 
@@ -51,32 +51,32 @@ TRYGSUB:
 ; module. A GOTO is a plain JP and
 ; needs neither.
 
-XFER:
+xfer:
   ld a,(GSFLAG)
   or a           ; GOSUB?
-  call nz,SETGO  ; the transfer module
+  call nz,setGo  ; the transfer module
   push hl        ; the source cursor
-  call ONDEST    ; DE = the target
-  jr GENXFER
+  call onDest    ; DE = the target
+  jr genxfer
 
 ; Compile GO, with HL after its token:
 ; only GO TO is taken, as GOTO, and GO
 ; followed by anything else is SYNTAX.
 ; Main registers change.
 
-TRYGO:
+tryGo:
   xor a          ; no frame
   ld (GSFLAG),a  ; 0 GOTO, 1 GOSUB
-  push hl        ; as XFER keeps it
+  push hl        ; as xfer keeps it
   rst $20
   cp $A4         ; the TO token
-  jr nz,BADGO
+  jr nz,badGo
   inc hl         ; past TO
-  call ONDEST    ; DE = the target
-  jr GENXFER
+  call onDest    ; DE = the target
+  jr genxfer
 
-BADGO:
-  jp SYNERR      ; GO without TO
+badGo:
+  jp synErr      ; GO without TO
 
 ; Emit the transfer, a JP straight to
 ; the target line's code. Pass 2 has
@@ -87,16 +87,16 @@ BADGO:
 ; holds the source cursor after the
 ; keyword.
 
-GENXFER:
+genxfer:
   ld (GODEST),de
   ld a,(GSFLAG)
   or a           ; GOTO: no frame
-  jr z,XFERJUMP
+  jr z,xferJump
   ld a,$CD       ; CALL the frame push
   ld de,CT_PUSH
-  call EMITCT
+  call emitCt
 
-XFERJUMP:
+xferJump:
   ld a,$C3       ; JP the target
   rst $08
   ld de,(GODEST)
@@ -104,21 +104,21 @@ XFERJUMP:
   pop hl         ; the source cursor
   ld a,(GSFLAG)
   or a           ; GOTO: the rest is
-  jr z,GOSKIP    ; not reached
-  call TAILCOL   ; RETURN resumes here
-  jp NEXTSTMT
+  jr z,goSkip    ; not reached
+  call tailCol   ; RETURN resumes here
+  jp nextStmt
 
 ; A GOTO ends its branch. Compiling
 ; resumes at the ELSE of an IF still
 ; open, or at the next line.
 
-GOSKIP:
+goSkip:
   ld a,(ELSDEP)
   or a           ; an IF awaits ELSE?
-  jp z,SCAN
-  call ELMATCH   ; HL at its ELSE
-  jp z,STATEMEN
-  jp SCAN        ; none on this line
+  jp z,scan
+  call elMatch   ; HL at its ELSE
+  jp z,statemen
+  jp scan        ; none on this line
 
 ; Compile RETURN, with HL after its
 ; token. Text after it in the statement
@@ -131,21 +131,21 @@ GOSKIP:
 ; usual although nothing reaches them.
 ; Main registers change.
 
-TRYRET:
+tryRet:
   ld a,1         ; the control module
 
 ; And the transfer module for its error.
 
   ld (MODCTRL),a
   ld (MODGO),a
-  call SPENDST   ; the statement's end?
-  jp nz,SYNERR   ; text after RETURN
+  call spendSt   ; the statement's end?
+  jp nz,synErr   ; text after RETURN
   ld a,$CD       ; CALL its RETURN
   ld de,CT_RET
-  call EMITCT
+  call emitCt
   ld a,$E9       ; JP (HL)
   rst $08
-  jp NEXTSTMT
+  jp nextStmt
 
 ; Move HL to the end of the statement
 ; at HL: the first colon outside quotes,
@@ -153,28 +153,28 @@ TRYRET:
 ; text is ASCII, so it holds no ELSE
 ; token. AF, B and HL change.
 
-TAILCOL:
+tailCol:
   ld b,0         ; bit 0: in quotes
 
-TAILBYTE:
+tailByte:
   ld a,(hl)
   or a           ; the line's end
   ret z
   cp 34          ; a quote
-  jr z,TAILQUOT
+  jr z,tailQuot
   cp $CC         ; ELSE ends it too
   ret z
   cp ':'
-  jr nz,TAILNEXT
+  jr nz,tailNext
   bit 0,b        ; a colon outside
   ret z          ; quotes ends it
 
-TAILNEXT:
+tailNext:
   inc hl         ; the next byte
-  jr TAILBYTE
+  jr tailByte
 
-TAILQUOT:
+tailQuot:
   ld a,b
   xor 1          ; in or out of quotes
   ld b,a
-  jr TAILNEXT
+  jr tailNext

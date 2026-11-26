@@ -6,13 +6,13 @@
 ; caller uses it inside a literal, so a
 ; tab there is never skipped.
 
-SPACES:
+spaces:
   ld a,(hl)
   cp 32          ; a space?
-  jr z,SPACEINC
+  jr z,spaceInc
   cp 9           ; a tab?
   ret nz
 
-SPACEINC:
+spaceInc:
   inc hl
-  jr SPACES      ; test the next byte
+  jr spaces      ; test the next byte

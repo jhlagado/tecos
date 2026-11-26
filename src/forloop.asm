@@ -1,4 +1,4 @@
-; FOR and NEXT, and FXPR and XPSTAT,
+; FOR and NEXT, and fXpr and xpStat,
 ; the expression entry the other
 ; statements share. The loop state lives
 ; in run-time frames in the control
@@ -10,13 +10,13 @@
 ; and the f32 step, as fornext.asm in
 ; src/runtime describes.
 
-; Code is emitted through EMIT, WORDOUT
-; and LDHLW (RST 1, 2 and 5). Each
+; Code is emitted through emit, wordOut
+; and ldHlw (RST 1, 2 and 5). Each
 ; advances POS and may write a record
 ; through the BDOS, so IX, IY and the
 ; alternates may change. Pass 1 writes
 ; nothing, but every sequence has the
-; same length in both passes. XPEMPTY
+; same length in both passes. xpEmpty
 ; emits the reset of the run-time slot
 ; top, so slot 0 is free again.
 
@@ -32,98 +32,98 @@
 ; Jumps on to the next statement. Main
 ; registers change.
 
-TRYFOR:
-  call NAMEKS    ; A = the kind
+tryFor:
+  call nameKs    ; A = the kind
   ld (TARGTYPE),a
   ld a,(hl)
   cp '('         ; an array element
-  jp z,SYNERR
+  jp z,synErr
   ld a,(TARGTYPE)
   ld (FORKIND),a
   cp 2           ; a string variable
-  jp z,TYPERR
+  jp z,typErr
   ld a,(hl)
   cp $B2         ; the = token
-  jp nz,SYNERR
+  jp nz,synErr
   ld a,(FORKIND)
-  call VCELL     ; DE = its cell
+  call vCell     ; DE = its cell
   ld (FORCELL),de
-  call FORUSE    ; the FOR module
+  call forUse    ; the FOR module
   inc hl         ; past =
-  call FORSHRT   ; a constant FOR?
-  call FXPR      ; the start in slot 0
+  call forShrt   ; a constant FOR?
+  call fXpr      ; the start in slot 0
   ld (SRCCELL),de
   ld de,(FORCELL)
   ld (TARGCELL),de
   push hl        ; the source cursor
   ld a,(FORKIND)
   or a           ; an integer?
-  jr nz,FORSTI
-  call NCOPYVAL  ; variable = start
-  jr FORSTD
+  jr nz,forStI
+  call nCopyVal  ; variable = start
+  jr forStD
 
 ; An integer variable takes the floor
 ; of the start, which must fit 16 bits
 ; or it is ILLEGAL QUANTITY.
 
-FORSTI:
+forStI:
   ld de,(SRCCELL)
   rst $28        ; LD HL,start slot
   ld de,(FORCELL)
-  call LDDEW     ; LD DE,integer cell
+  call ldDew     ; LD DE,integer cell
   ld de,I6_TOI   ; CALL F32I16
-  call I16CALL
+  call i16Call
 
 ; The limit's parse resets the slot top
 ; before it, so the start's slot needs
 ; no reset of its own.
 
-FORSTD:
+forStD:
   pop hl
-  call EXPECT    ; the TO token
+  call expect    ; the TO token
   DB $A4
-  call FXPR      ; the limit in slot 0
+  call fXpr      ; the limit in slot 0
   push hl
 
 ; FORLIM copies the limit out of the
 ; slot at run time, so the step can
 ; use slot 0 after it. The step's parse,
-; or FORPUSHE without one, resets the
+; or forPushE without one, resets the
 ; slot top.
 
   rst $28        ; LD HL,limit slot
   ld de,FR_LIM   ; CALL FORLIM
-  call FORCALL
+  call forCall
   pop hl
   rst $20
   ld de,0        ; zero means STEP 1
   cp $A9         ; the STEP token?
-  jr nz,FORPUSHE
+  jr nz,forPushE
   inc hl         ; past STEP
-  call FXPR      ; the step in slot 0
+  call fXpr      ; the step in slot 0
 
 ; The body starts with no slots in use.
 ; Resetting the slot top leaves the
 ; step's bytes in place for FORPUSH to
 ; copy.
 
-FORPUSHE:
+forPushE:
   push hl
   push de        ; step slot or zero
-  call XPEMPTY
+  call xpEmpty
   pop de
-  call LDDEW     ; LD DE,step or zero
+  call ldDew     ; LD DE,step or zero
   ld de,(FORCELL)
   rst $28        ; LD HL,variable cell
   ld de,FR_PSH   ; CALL FORPUSH
   ld a,(FORKIND)
   or a           ; an f32 variable?
-  jr z,FORPSHE
+  jr z,forPshe
   ld de,FR_PSI   ; CALL FORPUSHI
 
-FORPSHE:
-  call FORCALL
-  jp POPNXT      ; next statement
+forPshe:
+  call forCall
+  jp popNxt      ; next statement
 
 ; The short form, for an integer
 ; variable whose start is digits up to
@@ -137,58 +137,58 @@ FORPSHE:
 ; the =, for the long form. Main
 ; registers change.
 
-FORSHRT:
+forShrt:
   ld a,(FORKIND)
   or a           ; an f32 variable?
   ret z
   push hl        ; the cursor after =
   rst $20
-  call INTDIGS   ; DE = the start
-  jr c,FSNO
+  call intDigS   ; DE = the start
+  jr c,fsNo
   bit 7,d        ; past 32767?
-  jr nz,FSNO
+  jr nz,fsNo
   ld (SRCCELL),de
   rst $20
   cp $A4         ; the TO token?
-  jr nz,FSNO
+  jr nz,fsNo
   inc hl
   rst $20
   push hl        ; the limit's digits
-  call INTDIGS
+  call intDigS
   pop de         ; DE = the first
-  jr c,FSNO
+  jr c,fsNo
   ld a,l
   sub e          ; their count
   ld b,a
   rst $20        ; the byte after
   or a           ; the line's end?
-  jr z,FSYES
+  jr z,fsYes
   cp ':'         ; the next statement?
-  jr z,FSYES
+  jr z,fsYes
   cp $CC         ; ELSE?
-  jr nz,FSNO
+  jr nz,fsNo
 
 ; This is the whole statement: drop
 ; the cursor and the return, and keep
-; the statement's end for POPNXT.
+; the statement's end for popNxt.
 
-FSYES:
+fsYes:
   pop af         ; the cursor after =
-  pop af         ; TRYFOR's return
+  pop af         ; tryFor's return
   push hl        ; the statement's end
   ex de,hl       ; HL = the limit
-  call NLPARSE   ; NLVALUE = its f32
-  call XPEMPTY   ; the slot reset
+  call nlParse   ; NlValue = its f32
+  call xpEmpty   ; the slot reset
   ld de,FR_CON   ; CALL FORCONST
-  call FORCALL
+  call forCall
   ld de,(FORCELL)
   rst $10        ; the cell
   ld de,(SRCCELL)
   rst $10        ; the start
-  call NLVOUT    ; the limit
-  jp POPNXT      ; next statement
+  call nlVOut    ; the limit
+  jp popNxt      ; next statement
 
-FSNO:
+fsNo:
   pop hl         ; the cursor after =
   ret
 
@@ -202,40 +202,40 @@ FSNO:
 ; Jumps on to the next statement. Main
 ; registers change.
 
-TRYNEXT:
-  call FORUSE    ; the FOR module
-  call SPENDST   ; no variable?
-  jr z,NXBARE
+tryNext:
+  call forUse    ; the FOR module
+  call spendSt   ; no variable?
+  jr z,nxBare
 
-NXLOOP:
-  call NAMEKS    ; A = the kind
-  ld b,a         ; kept for VCELL
+nxLoop:
+  call nameKs    ; A = the kind
+  ld b,a         ; kept for vCell
   ld a,(hl)
   cp '('         ; an array element
-  jp z,SYNERR
+  jp z,synErr
   ld a,b         ; the kind
-  call VCELL     ; DE = its cell
+  call vCell     ; DE = its cell
   push hl
-  call NXEMIT    ; NEXT this variable
+  call nxEmit    ; NEXT this variable
   pop hl
   rst $20
   cp ','         ; another variable?
-  jp nz,NEXTSTMT
+  jp nz,nextStmt
   inc hl         ; past the comma
   rst $20
-  jr NXLOOP
+  jr nxLoop
 
-NXBARE:
-  push hl        ; POPNXT takes it back
+nxBare:
+  push hl        ; popNxt takes it back
   ld de,0        ; the innermost loop
-  call NXEMIT
-  jp POPNXT      ; next statement
+  call nxEmit
+  jp popNxt      ; next statement
 
 ; Emit LD HL,DE then CALL FORNEXT. DE is
 ; the variable's cell, or zero for the
 ; innermost loop. Main registers change.
 
-NXEMIT:
+nxEmit:
   rst $28        ; LD HL,cell or zero
   ld de,FR_NXT   ; CALL FORNEXT
 
@@ -243,19 +243,19 @@ NXEMIT:
 ; at offset DE, relocated by its base
 ; in NOUTFOR. Main registers change.
 
-FORCALL:
+forCall:
   ld hl,(NOUTFOR)
-  jp CALLREL     ; CALL base+DE
+  jp callRel     ; CALL base+DE
 
 ; Select the FOR module and what it
 ; needs: control frames, the transfer
 ; module that raises its errors, and the
 ; math groups below. Pass 1 records
 ; them. A later pass that asks for more
-; is CHANGED, as XPSELECT. HL survives.
+; is changed, as xpSelect. HL survives.
 
-FORUSE:
-  call SETCTRL   ; frames need control
+forUse:
+  call setCtrl   ; frames need control
 
 ; FOR 128, conversions 64, compare 16,
 ; floor 8, the slot arena 4 and the
@@ -263,7 +263,7 @@ FORUSE:
 
   push hl        ; the source cursor
   ld a,128+64+16+8+4+1
-  call XPSELECT
+  call xpSelect
   pop hl         ; the source cursor
   ret
 
@@ -272,38 +272,38 @@ FORUSE:
 ; slot's value and HL after the
 ; expression. A string is TYPE MISMATCH,
 ; and a parser failure is its error, as
-; XPSTAT. Main registers change.
+; xpStat. Main registers change.
 
-FXPR:
-  call FXPRANY
+fXpr:
+  call fXprAny
   ld a,(XPRTYPE)
   or a           ; not a number?
-  jp nz,TYPERR
+  jp nz,typErr
   ret
 
-; As FXPR, of either type, leaving the
+; As fXpr, of either type, leaving the
 ; type in XPRTYPE: zero for a number.
 
-FXPRANY:
+fXprAny:
   rst $20
   ld (XPSOURCE),hl
-  call XPRUN     ; A = the status
+  call xpRun     ; A = the status
 
 ; Turn parser status A into its error.
 ; 4 is a literal out of range, OVERFLOW,
 ; 1 SYNTAX and 3 a parser limit,
-; CAPACITY. Any other nonzero status is
+; capacity. Any other nonzero status is
 ; a form this compiler does not take,
-; SLICE's "Not implemented". Zero
+; slice's "Not implemented". Zero
 ; returns with DE and HL unchanged.
 
-XPSTAT:
+xpStat:
   cp 4           ; a literal too large
-  jp z,OVERR
+  jp z,overR
   cp 1
-  jp z,SYNERR
+  jp z,synErr
   cp 3
-  jp z,CAPACITY  ; a parser limit
+  jp z,capacity  ; a parser limit
   or a
-  jp nz,SLICE    ; a form not taken
+  jp nz,slice    ; a form not taken
   ret

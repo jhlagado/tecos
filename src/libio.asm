@@ -12,7 +12,7 @@
 ; Pass 2 loads the module and its fixups
 ; into free memory between the symbols
 ; and the line table, then streams them
-; to the output through NMSTREAM.
+; to the output through nmStream.
 
 ; Open BAZA.RTL on the current drive,
 ; or else on the drive BAZA.COM was
@@ -22,18 +22,18 @@
 ; never closed. The check reads into
 ; SRCBUF, so this runs before the source
 ; is opened, and leaves the DMA there.
-; A missing file is LIBMISS and a
-; foreign one LIBBAD. Main registers
+; A missing file is libMiss and a
+; foreign one libBad. Main registers
 ; change.
 
-LIBOPEN:
-  ld hl,LIBNAME  ; current drive
+libOpen:
+  ld hl,LibName  ; current drive
   ld de,LIBFCB
   ld bc,12       ; drive and 8.3 name
   ldir
   ld hl,LIBFCB
-  call OPENFCB   ; Z: not there
-  jr nz,LIBFOUND
+  call openFcb   ; Z: not there
+  jr nz,libFound
 
 ; Not on the current drive: try the
 ; drive BAZA.COM was loaded from, which
@@ -43,20 +43,20 @@ LIBOPEN:
 
   ld a,($50)     ; the load drive, 1=A
   or a
-  jp z,LIBMISS
+  jp z,libMiss
   ld (LIBFCB),a
   ld hl,LIBFCB
-  call OPENFCB   ; Z: not there either
-  jp z,LIBMISS
+  call openFcb   ; Z: not there either
+  jp z,libMiss
 
-LIBFOUND:
+libFound:
   ld a,$FF       ; nothing buffered, so
   ld (LIBREC),a  ; the first is read
   ld hl,0        ; from the first byte
   ld (LIBPOS),hl
-  ld hl,LIBMAGIC
+  ld hl,LibMagic
   ld b,7         ; magic, version, ID
-  call LIBCHK
+  call libChk
 
 ; Source reads reuse SRCBUF, so the
 ; record read here must not be taken as
@@ -68,46 +68,46 @@ LIBFOUND:
 
 ; Compare the next B library bytes with
 ; the B bytes at HL. Any difference is
-; LIBBAD. Main registers change.
+; libBad. Main registers change.
 
-LIBCHK:
+libChk:
   push bc        ; bytes left
   push hl        ; expected byte
-  call LIBBYTE   ; the file's byte
+  call libByte   ; the file's byte
   pop hl
   pop bc
   cp (hl)        ; the same?
-  jp nz,LIBBAD
+  jp nz,libBad
   inc hl
-  djnz LIBCHK    ; the next byte
+  djnz libChk    ; the next byte
   ret
 
 ; Copy the module whose RTL.INC entry is
 ; at HL to the output, its fixups taking
 ; class deltas from the words at IY. In
 ; pass 1 this only counts its bytes into
-; POS, as LIBGET does. In pass 2 it
-; streams them through NMSTREAM. Main
+; POS, as libGet does. In pass 2 it
+; streams them through nmStream. Main
 ; registers and IX change, and a
-; shortage of memory is CAPACITY.
+; shortage of memory is capacity.
 
-LIBCOPY:
-  call LIBGET
+libCopy:
+  call libGet
   ret c          ; pass 1 has counted
-  jp NMSTREAM    ; the relocated bytes
+  jp nmStream    ; the relocated bytes
 
 ; Prepare the module whose RTL.INC entry
 ; is at HL. It must fit, with its
-; fixups, between SEND and the line
-; table at NEND, or it is CAPACITY. In
+; fixups, between Send and the line
+; table at NEND, or it is capacity. In
 ; pass 1, add its length to POS and
 ; return carry set. In pass 2, load it
-; at SEND and return carry clear with HL
+; at Send and return carry clear with HL
 ; at its bytes, BC their count and IX
 ; its fixups. Main registers change,
 ; and IX in pass 2.
 
-LIBGET:
+libGet:
   ld e,(hl)      ; the file offset
   inc hl
   ld d,(hl)
@@ -126,46 +126,46 @@ LIBGET:
 ; shortage is found in pass 1, before
 ; the temporary exists.
 
-  ld hl,(SEND)   ; free memory start
+  ld hl,(Send)   ; free memory start
   add hl,bc
-  jp c,CAPACITY  ; past the top
+  jp c,capacity  ; past the top
   ex de,hl       ; DE = the load's end
   ld hl,(NEND)   ; line table low end
   or a
   sbc hl,de      ; does it fit below?
-  jp c,CAPACITY
+  jp c,capacity
   ld a,(PASS)
   cp 1           ; pass 1 only counts
-  jr nz,LIBLOAD
+  jr nz,libLoad
   ld hl,(POS)
   ld de,(LIBLEN)
   add hl,de      ; the module's place
-  jp c,CAPACITY  ; past the top
+  jp c,capacity  ; past the top
   ld (POS),hl
   scf            ; nothing to stream
   ret
 
-LIBLOAD:
-  ld de,(SEND)   ; load it here
+libLoad:
+  ld de,(Send)   ; load it here
 
-LIBLOOP:
+libLoop:
   ld a,b
   or c           ; all loaded?
-  jr z,LIBDONE
+  jr z,libDone
   push bc        ; bytes left
   push de        ; destination
-  call LIBBYTE   ; next library byte
+  call libByte   ; next library byte
   pop de
   ld (de),a
   inc de
   pop bc
   dec bc         ; one fewer to load
-  jr LIBLOOP
+  jr libLoop
 
 ; The fixups follow the module's bytes.
 
-LIBDONE:
-  ld hl,(SEND)   ; the module's bytes
+libDone:
+  ld hl,(Send)   ; the module's bytes
   ld bc,(LIBLEN)
   push hl
   add hl,bc      ; past them
@@ -181,9 +181,9 @@ LIBDONE:
 ; random, so the DMA is left at SRCBUF.
 ; The library is under 32 KiB, so its
 ; record number fits one byte. A failed
-; read is IOERR. Main registers change.
+; read is ioErr. Main registers change.
 
-LIBBYTE:
+libByte:
   ld hl,(LIBPOS)
   ld a,l
   rla            ; offset bit 7, then
@@ -191,7 +191,7 @@ LIBBYTE:
   rla            ; byte: LIBPOS/128
   ld hl,LIBREC
   cp (hl)        ; already buffered?
-  jr z,LIBHAVE
+  jr z,libHave
   ld (hl),a      ; it will be
 
 ; The random record number: this byte,
@@ -202,14 +202,14 @@ LIBBYTE:
   ld (LIBFCB+34),a
   ld (LIBFCB+35),a
   ld de,SRCBUF   ; the record buffer
-  call SETDMA    ; BDOS set DMA
+  call setDma    ; BDOS set DMA
   ld de,LIBFCB
   ld c,33        ; BDOS random read
   call 5
   or a           ; only 0 is a read
-  jp nz,IOERR
+  jp nz,ioErr
 
-LIBHAVE:
+libHave:
   ld hl,(LIBPOS)
   ld a,l
   and 127        ; offset in the record
@@ -223,28 +223,28 @@ LIBHAVE:
   ret
 
 ; Refuse a missing library, or with
-; LIBBAD one that is not this
+; libBad one that is not this
 ; compiler's. Both end compilation
-; through ERROR.
+; through error.
 
-LIBMISS:
-  ld de,LIBMMSG  ; BAZA.RTL not found
-  jp ERROR
+libMiss:
+  ld de,LibMMsg  ; BAZA.RTL not found
+  jp error
 
-LIBBAD:
-  ld de,LIBBMSG  ; wrong library
-  jp ERROR
+libBad:
+  ld de,LibBMsg  ; wrong library
+  jp error
 
 ; The library's name, with drive byte 0
 ; for the current drive, and the first
 ; seven bytes it must hold.
 
-LIBNAME:  DB    0,"BAZA    RTL"
-LIBMAGIC: DB    "BZRL",1
+LibName:  DB    0,"BAZA    RTL"
+LibMagic: DB    "BZRL",1
           DW    RL_ID
-LIBMMSG:  DB    "Runtime library"
+LibMMsg:  DB    "Runtime library"
           DB    " BAZA.RTL not"
           DB    " found",13,10,"$"
-LIBBMSG:  DB    "Runtime library"
+LibBMsg:  DB    "Runtime library"
           DB    " BAZA.RTL does"
           DB    " not match",13,10,"$"

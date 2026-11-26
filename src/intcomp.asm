@@ -30,68 +30,68 @@
 ; scalar and 2 for an element, a word,
 ; the number or the cell, and for an
 ; element its subscript's kind and
-; word. INTOPER reads one into INTT.
+; word. intOper reads one into INTT.
 ; INTA and INTB are a statement's two
 ; operands, INTV an element being
 ; assigned and INTOP the operator's
 ; token, or zero.
 
 ; Compile an assignment to an integer
-; scalar, entered by JP from TRYLET
+; scalar, entered by JP from tryLet
 ; with HL at the value, its start in
 ; XPSOURCE and the target's cell in
 ; TARGCELL. Jumps on to the next
-; statement, or to EXPRLET when the
+; statement, or to exprLet when the
 ; value is not one of the forms. Main
 ; registers change.
 
-INTLET:
-  call INTVALUE  ; one of the forms?
-  jp c,EXPRLET   ; no: parsed again
+intLet:
+  call intValue  ; one of the forms?
+  jp c,exprLet   ; no: parsed again
   push hl        ; the source cursor
-  call INTEMITV  ; the value in HL
+  call intEmitV  ; the value in HL
   ld a,$22       ; LD (target),HL
   ld de,(TARGCELL)
-  call EMITW     ; the store
+  call emitW     ; the store
   pop hl
-  jp NEXTSTMT
+  jp nextStmt
 
 ; Compile an assignment to an element
 ; of an integer array, called from
-; TRYARLET with the name at ARSTART.
+; tryArLet with the name at ARSTART.
 ; When the statement is one of the
 ; forms, the code works out the
 ; element's address first and keeps it
 ; on the stack while the value is
 ; formed, and this jumps on to the next
 ; statement, dropping its return and
-; the word TRYARLET pushed. Otherwise it
+; the word tryArLet pushed. Otherwise it
 ; returns with nothing emitted. Main
 ; registers change.
 
-INTARLET:
+intArLet:
   ld hl,(ARSTART)
-  call INTOPER   ; the target
+  call intOper   ; the target
   ret c
   ld a,(INTT)
   cp 2           ; an element?
   ret nz
   ld de,INTV
-  call INTKEEP   ; kept as the target
+  call intKeep   ; kept as the target
   ld a,(hl)
   cp $B2         ; the = token?
   ret nz
   inc hl         ; past it
-  call INTVALUE  ; one of the forms?
+  call intValue  ; one of the forms?
   ret c
   pop af         ; the return
   pop af         ; and the saved cursor
   push hl        ; the source cursor
   ld hl,INTV
-  call INTEADR   ; HL = the element
+  call intEadr   ; HL = the element
   ld a,$E5       ; PUSH HL
   rst $08
-  call INTEMITV  ; the value in HL
+  call intEmitV  ; the value in HL
 
 ; POP DE, EX DE,HL, LD (HL),E, INC HL
 ; and LD (HL),D store it.
@@ -99,10 +99,10 @@ INTARLET:
   rst $18
   DB 5,$D1,$EB,$73,$23,$72
   pop hl         ; the source cursor
-  jp NEXTSTMT
+  jp nextStmt
 
 ; Read a value at HL: one operand, or
-; two with one of INTOPS's operators
+; two with one of IntOps's operators
 ; between them, up to the statement's
 ; end. Returns carry
 ; clear with INTA, INTB and INTOP set
@@ -110,49 +110,49 @@ INTARLET:
 ; it is anything else. Main registers
 ; change.
 
-INTVALUE:
-  call INTOPER   ; the first operand
+intValue:
+  call intOper   ; the first operand
   ret c
   ld de,INTA
-  call INTKEEP   ; kept as the first
+  call intKeep   ; kept as the first
   ld a,(hl)
   push hl
-  ld hl,INTOPS
+  ld hl,IntOps
   ld bc,9        ; nine operators
   cpir           ; Z: it is one
   pop hl
   ld b,0         ; no operator
-  jr nz,INTEND
+  jr nz,intEnd
   ld b,a         ; the operator
   inc hl         ; past it
   push bc
-  call INTOPER   ; the second operand
+  call intOper   ; the second operand
   pop bc
   ret c
   ld de,INTB
-  call INTKEEP   ; kept as the second
+  call intKeep   ; kept as the second
 
-INTEND:
+intEnd:
   ld a,b
   ld (INTOP),a   ; zero for none
-  call SPENDST   ; nothing else follows?
+  call spendSt   ; nothing else follows?
   ret z          ; carry is clear
   scf
   ret
 
-; Emit the code that leaves INTVALUE's
+; Emit the code that leaves intValue's
 ; value in HL. Main registers change.
 
-INTEMITV:
+intEmitV:
   ld hl,INTA
   ld bc,0        ; into HL, as it is
-  call INTLOAD
+  call intLoad
   ld a,(INTOP)
   or a           ; no operator?
   ret z
   ld hl,INTB
   ld bc,1        ; into DE, as it is
-  call INTLOAD
+  call intLoad
 
 ; + and -: OR A, then ADC HL,DE or SBC
 ; HL,DE, which set the overflow flag as
@@ -161,23 +161,23 @@ INTEMITV:
 
   ld a,(INTOP)
   cp $AC         ; + or -?
-  jr nc,INTOTHER
+  jr nc,intOther
   cp $5C         ; and not \
-  jr z,INTOTHER
-  call INTHOOKS
+  jr z,intOther
+  call intHooks
   rst $18
   DB 2,$B7,$ED   ; OR A, the ED prefix
   ld a,(INTOP)
   cp $AA         ; adding?
   ld a,$5A       ; ADC HL,DE
-  jr z,INTSUM
+  jr z,intSum
   ld a,$52       ; SBC HL,DE
 
-INTSUM:
+intSum:
   rst $08
   ld a,$EA       ; JP PE,hook
   ld de,(NOUTERR)
-  call EMITW     ; the jump
+  call emitW     ; the jump
   ret
 
 ; AND, OR and XOR work on each byte: LD
@@ -186,18 +186,18 @@ INTSUM:
 ; opcode for D, and the one for E
 ; follows it.
 
-INTOTHER:
+intOther:
   ld c,$A2       ; AND D
   cp 175         ; the AND token
-  jr z,INTBITS
+  jr z,intBits
   ld c,$B2       ; OR D
   cp $B0
-  jr z,INTBITS
+  jr z,intBits
   ld c,$AA       ; XOR D
   cp $DC
-  jr nz,INTMD
+  jr nz,intMd
 
-INTBITS:
+intBits:
   ld a,$7C       ; LD A,H
   rst $08
   ld a,c
@@ -219,12 +219,12 @@ INTBITS:
 ; the DIVISION BY ZERO hook, then CALL
 ; I16DIV, I16IDV for \ or I16MOD.
 
-INTMD:
-  call INTHOOKS
+intMd:
+  call intHooks
   ld a,(INTOP)
   ld de,I6_MUL
   cp $AC         ; multiplying?
-  jr z,INTMDGO
+  jr z,intMdGo
   ld a,1         ; brings the hook
   ld (MODIDIV),a
   rst $18
@@ -234,14 +234,14 @@ INTMD:
   ld a,(INTOP)
   ld de,I6_DIV
   cp $AD         ; the / token?
-  jr z,INTMDGO
+  jr z,intMdGo
   ld de,I6_IDV
   cp $5C         ; the \ operator?
-  jr z,INTMDGO
+  jr z,intMdGo
   ld de,I6_MOD
 
-INTMDGO:
-  jp I16CALL     ; CALL a conversion
+intMdGo:
+  jp i16Call     ; CALL a conversion
 
 ; The ILLEGAL QUANTITY hook and the
 ; integer routines come with the
@@ -249,9 +249,9 @@ INTMDGO:
 ; the floor and the slots as every
 ; program has them. A, B and C change.
 
-INTHOOKS:
+intHooks:
   ld a,64+8+4
-  jp XPSELECT
+  jp xpSelect
 
 ; \ and MOD: LD HL,left, LD DE,right
 ; and LD A,n, n 0 for \ and 1 for MOD,
@@ -259,9 +259,9 @@ INTHOOKS:
 ; DIVISION BY ZERO hook, which an
 ; integer division brings in.
 
-XPRIDM:
+xpRidm:
   ld a,64+8+4    ; conversions, floor
-  call XPSELECT
+  call xpSelect
   ld a,1         ; and the hooks
   ld (MODIDIV),a
   ld hl,(NOUTI16)
@@ -271,22 +271,22 @@ XPRIDM:
   ld a,(XPGOP)
   cp $DD         ; MOD?
   ld a,0         ; \ is 0
-  jr nz,XPRIDMOP
+  jr nz,xpRidmOp
   inc a          ; MOD is 1
 
-XPRIDMOP:
+xpRidmOp:
   ld (XPHSEL),a  ; its selector
-  call XPPAIR    ; left and right
-  call XPRCALL   ; LD A,n: CALL it
+  call xpPair    ; left and right
+  call xpRCall   ; LD A,n: CALL it
   ld a,$DA       ; JP C,hook
   ld de,(NOUTDIV)
-  call EMITW
-  jp XPSETOK     ; free the right slot
+  call emitW
+  jp xpSetOk     ; free the right slot
 
 ; The operators a 16-bit value may
 ; have: + - * / AND OR XOR MOD and \.
 
-INTOPS:
+IntOps:
   DB $AA,$AB,$AC,$AD,175
   DB $B0,$DC,$DD,$5C
 
@@ -303,54 +303,54 @@ INTOPS:
 ; carry set, HL unchanged and nothing
 ; emitted. Main registers change.
 
-INTCOND:
+intCond:
   push hl        ; the condition's start
-  call INTOPER   ; the left operand
-  jr c,INTCNOT
+  call intOper   ; the left operand
+  jr c,intCNot
   ld de,INTA
-  call INTKEEP   ; kept as the left
+  call intKeep   ; kept as the left
   ld c,0         ; the relation so far
 
 ; The relation's tokens, > = and <,
 ; give mask bits 1, 2 and 4.
 
-INTCREL:
+intCRel:
   ld a,(hl)
   sub $B1        ; from the > token
   cp 3           ; one of the three?
-  jr nc,INTCMASK
+  jr nc,intCMask
   inc a          ; 1, 2 or 3
   cp 3
-  jr nz,INTCBIT
+  jr nz,intCBit
   inc a          ; < is bit 4
 
-INTCBIT:
+intCBit:
   ld b,a
   and c          ; a token twice?
-  jr nz,INTCNOT
+  jr nz,intCNot
   ld a,b
   or c
   ld c,a         ; one more token
   inc hl
-  jr INTCREL
+  jr intCRel
 
-INTCMASK:
+intCMask:
   ld a,c
   or a           ; no relation?
-  jr z,INTCNOT
+  jr z,intCNot
   cp 7           ; all three?
-  jr z,INTCNOT
+  jr z,intCNot
   push bc        ; the mask
-  call INTOPER   ; the right operand
+  call intOper   ; the right operand
   pop bc
-  jr c,INTCNOT
+  jr c,intCNot
   ld de,INTB
-  call INTKEEP   ; kept as the right
+  call intKeep   ; kept as the right
   ld a,(hl)
   cp $A7         ; THEN next?
-  jr z,INTCGO
+  jr z,intCGo
   cp $89         ; or GOTO?
-  jr nz,INTCNOT
+  jr nz,intCNot
 
 ; With X and Y the operands, X - Y
 ; leaves carry when X < Y and zero when
@@ -358,11 +358,11 @@ INTCMASK:
 ; operands the other way round. The
 ; table gives the false jump's opcode.
 
-INTCGO:
+intCGo:
   pop af         ; drop the start
   push hl        ; the source cursor
   ld a,c         ; the mask, 1 to 6
-  ld hl,INTCTAB-1
+  ld hl,IntCTab-1
   ld e,a
   ld d,0         ; DE = the mask
   add hl,de
@@ -372,11 +372,11 @@ INTCGO:
   ld de,INTB     ; Y
   ld a,c
   cp 1           ; >?
-  jr z,INTCSWAP
+  jr z,intCSwap
   cp 6           ; <=?
-  jr nz,INTCEMIT
+  jr nz,intCEmit
 
-INTCSWAP:
+intCSwap:
   ex de,hl       ; the other way round
 
 ; An order needs the sign bits turned,
@@ -384,26 +384,26 @@ INTCSWAP:
 ; values. = and <> compare the bits as
 ; they are, and need no turn.
 
-INTCEMIT:
+intCEmit:
   ld b,$80       ; turned for an order
   ld a,c
   cp 2           ; =?
-  jr z,INTCEQ
+  jr z,intCeq
   cp 5           ; <>?
-  jr nz,INTCLOAD
+  jr nz,intCLoad
 
-INTCEQ:
+intCeq:
   ld b,0         ; as they are
 
-INTCLOAD:
+intCLoad:
   push de        ; Y
   push bc        ; the turn
   ld c,0         ; X into HL
-  call INTLOAD
+  call intLoad
   pop bc         ; the turn
   pop hl
   ld c,1         ; Y into DE
-  call INTLOAD
+  call intLoad
   rst $18        ; OR A: SBC HL,DE
   DB 3,$B7,$ED,$52
   pop af         ; the opcode
@@ -411,7 +411,7 @@ INTCLOAD:
   or a           ; carry clear
   ret
 
-INTCNOT:
+intCNot:
   pop hl         ; back to the start
   scf
   ret
@@ -421,7 +421,7 @@ INTCNOT:
 ; <=. They are JP NC, JP NZ, JP C, JP
 ; NC, JP Z and JP C.
 
-INTCTAB:
+IntCTab:
   DB $D2,$C2,$DA,$D2,$CA,$DA
 
 ; Emit the load of the operand at HL
@@ -434,41 +434,41 @@ INTCTAB:
 ; loaded into DE keeps HL on the stack
 ; meanwhile. Main registers change.
 
-INTLOAD:
+intLoad:
   ld a,(hl)      ; the kind
   cp 2           ; an element?
-  jr z,INTLELEM
+  jr z,intLElem
   inc hl         ; its word
   ld e,(hl)
   inc hl
   ld d,(hl)      ; DE = its word
   or a           ; a variable?
-  jr nz,INTLVAR
+  jr nz,intLVar
   ld a,d
   xor b          ; turned if wanted
   ld d,a
   ld a,c
   or a           ; into HL?
   ld a,$21       ; LD HL,n
-  jr z,INTLNUM
+  jr z,intLNum
   ld a,$11       ; LD DE,n
 
-INTLNUM:
-  call EMITW     ; opcode and word
+intLNum:
+  call emitW     ; opcode and word
   ret
 
-INTLVAR:
+intLVar:
   ld a,c
   or a           ; into HL?
   ld a,$2A       ; LD HL,(cell)
-  jr z,INTLCELL
+  jr z,intLCell
   ld a,$ED       ; LD DE,(cell) is
   rst $08        ; ED 5B
   ld a,$5B
 
-INTLCELL:
-  call EMITW     ; opcode and word
-  jr INTLTURN
+intLCell:
+  call emitW     ; opcode and word
+  jr intLTurn
 
 ; An element: PUSH HL when DE is
 ; wanted, the address, then LD A,(HL),
@@ -476,26 +476,26 @@ INTLCELL:
 ; value, and EX DE,HL and POP HL to put
 ; it in DE.
 
-INTLELEM:
+intLElem:
   ld a,c
   or a           ; into HL?
-  jr z,INTLADR
+  jr z,intLadr
   ld a,$E5       ; PUSH HL
   rst $08
 
-INTLADR:
+intLadr:
   push bc        ; the register, turn
-  call INTEADR   ; HL = the element
+  call intEadr   ; HL = the element
   rst $18
   DB 4,$7E,$23,$66,$6F
   pop bc         ; the register, turn
   ld a,c
   or a           ; into HL?
-  jr z,INTLTURN
+  jr z,intLTurn
   rst $18
   DB 2,$EB,$E1   ; EX DE,HL: POP HL
 
-INTLTURN:
+intLTurn:
   ld a,b
   or a           ; as it is?
   ret z
@@ -522,7 +522,7 @@ INTLTURN:
 ; HL,cell and CALL AR_ONE. Main
 ; registers change.
 
-INTEADR:
+intEadr:
   inc hl         ; past the kind
   ld e,(hl)
   inc hl
@@ -530,12 +530,12 @@ INTEADR:
   inc hl         ; the subscript
   push de
   ld bc,1        ; into DE, as it is
-  call INTLOAD
+  call intLoad
   pop de
   rst $28        ; LD HL,cell
   ld hl,(NOUTARR)
   ld de,AR_ONE
-  jp CALLREL     ; CALL AR_ONE
+  jp callRel     ; CALL AR_ONE
 
 ; Read an operand at HL, after spaces,
 ; into INTT: a whole number, an integer
@@ -547,20 +547,20 @@ INTEADR:
 ; spaces, or carry set when it is
 ; anything else. Main registers change.
 
-INTOPER:
+intOper:
   rst $20
   push hl        ; the operand's start
-  call NAMEKEY   ; a name?
-  jr c,INTOSIMP
+  call nameKey   ; a name?
+  jr c,intOsimp
   dec a          ; an integer?
-  jr nz,INTOSIMP
+  jr nz,intOsimp
   ld a,(hl)
   cp '('         ; an element?
-  jr z,INTOELEM
+  jr z,intOElem
 
-INTOSIMP:
+intOsimp:
   pop hl         ; from the start
-  call INTSIMP   ; a number or scalar
+  call intSimp   ; a number or scalar
   ret c
   ld (INTT),a    ; its kind
   ld (INTT+1),de
@@ -568,11 +568,11 @@ INTOSIMP:
   or a           ; carry clear
   ret
 
-INTOELEM:
+intOElem:
   pop af         ; drop the start
   inc hl         ; past the bracket
   push de        ; the array's name
-  call INTSIMP   ; the subscript
+  call intSimp   ; the subscript
   pop bc
   ret c
   ld (INTT+3),a  ; its kind
@@ -585,7 +585,7 @@ INTOELEM:
   ld d,b
   ld e,c         ; DE = the name
   ld a,1         ; an integer array
-  call ACELL     ; DE = its cell
+  call aCell     ; DE = its cell
   ld (INTT+1),de
   ld a,2         ; kind: an element
   ld (INTT),a
@@ -594,9 +594,9 @@ INTOELEM:
 ; transfer module for errors and the
 ; conversions.
 
-  call SETARR    ; the array module
+  call setArr    ; the array module
   ld a,64+8+4
-  call XPSELECT  ; and the conversions
+  call xpSelect  ; and the conversions
   rst $20
   or a           ; carry clear
   ret
@@ -608,34 +608,34 @@ INTOELEM:
 ; carry set when it is anything else.
 ; AF, BC, DE and HL change.
 
-INTSIMP:
+intSimp:
   rst $20
   push hl        ; the operand's start
-  call NAMEKEY   ; a name?
-  jr c,INTLIT
+  call nameKey   ; a name?
+  jr c,intLit
   cp 1           ; an integer?
-  jr nz,INTBAD
+  jr nz,intBad
   ld a,(hl)
   cp '('         ; an array element?
-  jr z,INTBAD
+  jr z,intBad
   pop af         ; drop the start
   ld a,1         ; an integer scalar
-  call VCELL     ; DE = its cell
-  jp RETNZ1      ; A 1, NZ, NC
+  call vCell     ; DE = its cell
+  jp retNz1      ; A 1, NZ, NC
 
-INTLIT:
+intLit:
   pop hl         ; back to the start
-  call INTNUM    ; DE = the number
+  call intNum    ; DE = the number
   ret c
-  call INTFRAC   ; a point or E next?
+  call intFrac   ; a point or E next?
   ret c
   dec b          ; negative: any word
-  jr z,INTLITOK
+  jr z,intLitOk
   ld a,d
   add a,a        ; past 32767?
   ret c
 
-INTLITOK:
+intLitOk:
   xor a          ; kind: a number
   ret
 
@@ -644,7 +644,7 @@ INTLITOK:
 ; before it are not a whole number.
 ; Only AF changes.
 
-INTFRAC:
+intFrac:
   ld a,(hl)
   cp '.'         ; a fraction follows?
   scf
@@ -655,7 +655,7 @@ INTFRAC:
   or a           ; neither: carry clear
   ret
 
-INTBAD:
+intBad:
   pop hl         ; not an operand
   scf
   ret
@@ -669,27 +669,27 @@ INTBAD:
 ; LD A,L takes it. Main registers
 ; change.
 
-INTBYTE:
+intByte:
   ld a,(INTT)
   or a           ; a number?
-  jr nz,INTBVAR
+  jr nz,intBVar
   ld a,(INTT+2)
   or a           ; past 255?
-  jr nz,INTBVAR
+  jr nz,intBVar
   ld a,$3E       ; LD A,n
   rst $08
   ld a,(INTT+1)
   rst $08        ; the number
   ret
 
-INTBVAR:
+intBVar:
   ld hl,INTT
   ld bc,0        ; into HL, as it is
-  call INTLOAD
+  call intLoad
   rst $18
   DB 3,$7C,$B7,$C2
   ld a,64+8+4
-  call XPSELECT  ; brings the hook
+  call xpSelect  ; brings the hook
   ld de,(NOUTERR)
   rst $10        ; the hook's address
   ld a,$7D       ; LD A,L
@@ -705,37 +705,37 @@ INTBVAR:
 ; unchanged and nothing emitted. Main
 ; registers change.
 
-INTADDR:
+intAddr:
   rst $20
   push hl        ; the address's start
-  call INTNUM    ; DE = a number?
-  jr c,INTAOPER
-  call INTFRAC   ; a point or E next?
-  jr c,INTANOT
-  call XPHASOP   ; with more to come?
-  jr nz,INTANOT
+  call intNum    ; DE = a number?
+  jr c,intAOper
+  call intFrac   ; a point or E next?
+  jr c,intANot
+  call xpHasOp   ; with more to come?
+  jr nz,intANot
   pop af         ; drop the start
   rst $28        ; LD HL,n
   or a           ; carry clear
   ret
 
-INTAOPER:
+intAOper:
   pop hl         ; from the start
   push hl
-  call INTOPER   ; an integer operand?
-  jr c,INTANOT
-  call XPHASOP   ; with more to come?
-  jr nz,INTANOT
+  call intOper   ; an integer operand?
+  jr c,intANot
+  call xpHasOp   ; with more to come?
+  jr nz,intANot
   pop af         ; drop the start
   push hl        ; the source cursor
   ld hl,INTT
   ld bc,0        ; into HL, as it is
-  call INTLOAD
+  call intLoad
   pop hl
   or a           ; carry clear
   ret
 
-INTANOT:
+intANot:
   pop hl         ; back to the start
   scf
   ret
@@ -744,7 +744,7 @@ INTANOT:
 ; bytes at DE. BC and HL survive. DE
 ; changes.
 
-INTKEEP:
+intKeep:
   push hl        ; the source cursor
   push bc
   ld hl,INTT
@@ -755,32 +755,32 @@ INTKEEP:
   ret
 
 ; Read a numeric literal at HL as
-; NLPARSE does, with B the bytes left,
+; nlParse does, with B the bytes left,
 ; for the expression parser. D0h before
 ; it marks a negative &H constant: its
 ; sign belongs to the value, not to an
 ; operator, so it is flipped here and
 ; precedence cannot move it. A, HL, B
-; and NLVALUE are NLPARSE's results.
+; and NlValue are nlParse's results.
 ; Main registers change.
 
-NLMARK:
+nlMark:
   ld c,0         ; no mark
   cp $D0         ; a negative constant?
-  jr nz,NLMLIT
+  jr nz,nlMLit
   inc hl         ; past the mark
   dec b
   ld c,$80       ; the sign to flip
 
-NLMLIT:
+nlMLit:
   ld a,c
   push af        ; the sign
-  call NLPARSE   ; a numeric literal?
+  call nlParse   ; a numeric literal?
   pop de         ; D = the sign
   push af        ; its status
-  ld a,(NLVALUE+3)
+  ld a,(NlValue+3)
   xor d          ; flipped if marked
-  ld (NLVALUE+3),a
+  ld (NlValue+3),a
   pop af
   ret
 
@@ -794,23 +794,23 @@ NLMLIT:
 ; or a negative one -32768, with HL
 ; undefined. AF, BC, DE and HL change.
 
-INTNUM:
+intNum:
   ld a,(hl)
   cp $AB         ; a minus token?
-  jr z,INTNEG
+  jr z,intNeg
   cp $D0         ; or a negative &H?
-  jr z,INTNEG
-  call INTDIGS   ; DE = the number
+  jr z,intNeg
+  call intDigS   ; DE = the number
   ld b,0         ; not negative
   ret
 
-INTNEG:
+intNeg:
   inc hl         ; past the minus
-  call INTDIGS   ; DE = its size
+  call intDigS   ; DE = its size
   ret c
   ld a,d
   cp $80         ; up to 32768?
-  jr c,INTNEGOK
+  jr c,intNegOk
   scf
   ret nz         ; 32769 or more
   ld a,e
@@ -818,7 +818,7 @@ INTNEG:
   scf
   ret nz
 
-INTNEGOK:
+intNegOk:
   xor a
   sub e          ; DE = the number
   ld e,a
@@ -836,7 +836,7 @@ INTNEGOK:
 ; passes 65535, with HL undefined. AF,
 ; BC, DE and HL change.
 
-INTDIGS:
+intDigS:
   ld a,(hl)      ; the first byte
   sub '0'
   cp 10          ; a digit first?
@@ -846,11 +846,11 @@ INTDIGS:
   ld c,l         ; BC reads the digits
   ld hl,0        ; the number so far
 
-INTDIG:
+intDig:
   ld a,(bc)
   sub '0'
   cp 10          ; a digit?
-  jr nc,INTDONE
+  jr nc,intDone
   ld d,h
   ld e,l
   add hl,hl      ; times 2
@@ -866,9 +866,9 @@ INTDIG:
   add hl,de      ; plus the digit
   ret c
   inc bc         ; past the digit
-  jr INTDIG
+  jr intDig
 
-INTDONE:
+intDone:
   ex de,hl       ; DE = the number
   ld h,b
   ld l,c         ; HL = after them

@@ -2,50 +2,50 @@
 ; that follows the numeric display
 ; group when a program computes: the
 ; DIVISION BY ZERO and OVERFLOW hooks,
-; the modules MODTAB selects, the
+; the modules ModTab selects, the
 ; evaluation slots and the startup code
 ; that runs before the application.
-; MLAYOUT places them and MPREF emits
+; mLayout places them and mpRef emits
 ; them, in the same order. A slot is
 ; five bytes, a tag and its payload.
 
 ; Lay out the arithmetic from HL: the
 ; two hooks when the binary core is
-; selected, the MODTAB modules, then
+; selected, the ModTab modules, then
 ; the slots, each address in its NOUT
 ; word. NOUTAPP gets the address after
-; them, where MPREF's startup code
+; them, where mpRef's startup code
 ; goes. With no arithmetic only NOUTAPP
-; is set. CAPACITY if they pass the top
+; is set. capacity if they pass the top
 ; of memory. Main registers and IX
 ; change.
 
-MLAYOUT:
+mLayout:
   ld a,(MODMATH)
   or a           ; no arithmetic?
-  jp z,MLDONE
-  call MHOOKS    ; the two hooks?
-  jr z,MLLOAD
+  jp z,mlDone
+  call mHooks    ; the two hooks?
+  jr z,mlLoad
   ld (NOUTDIV),hl
   ld de,11+NDIVLEN
-  call MADD      ; DIVISION BY ZERO
+  call mAdd      ; DIVISION BY ZERO
   ld (NOUTOV),hl
   ld de,11+NOVLEN
-  call MADD      ; OVERFLOW
+  call mAdd      ; OVERFLOW
 
-MLLOAD:
-  call MLRUN     ; the modules in order
+mlLoad:
+  call mlRun     ; the modules in order
 
-MLSLOTS:
+mlSlots:
   ld (NOUTEVL),hl
   push hl        ; the slots' base
-  call MSLOTLEN  ; BC = their bytes
+  call mSlotLen  ; BC = their bytes
   ld d,b
   ld e,c
   pop hl
-  call MADD      ; past the slots
+  call mAdd      ; past the slots
 
-MLDONE:
+mlDone:
   ld (NOUTAPP),hl
   ret
 
@@ -55,7 +55,7 @@ MLDONE:
 ; A, or for an integer division. A and
 ; B change.
 
-MHOOKS:
+mHooks:
   and 1          ; the binary core?
   ld b,a
   ld a,(MODIDIV)
@@ -63,26 +63,26 @@ MHOOKS:
   ret
 
 ; HL = HL plus DE, an address in the
-; program, or CAPACITY if it passes the
+; program, or capacity if it passes the
 ; top of memory. Only HL and the flags
 ; change.
 
-MADD:
+mAdd:
   add hl,de
-  jp c,CAPACITY  ; past 64K
+  jp c,capacity  ; past 64K
   ret
 
 ; BC = the slots' size: five bytes for
 ; each slot of the deepest expression
 ; and of every DEF body's region.
-; CAPACITY past 255 slots. Main
+; capacity past 255 slots. Main
 ; registers change.
 
-MSLOTLEN:
+mSlotLen:
   ld a,(XPMAXALL)
   ld hl,FNACC    ; and the DEF regions
   add a,(hl)
-  jp c,CAPACITY
+  jp c,capacity
   ld l,a
   ld h,0         ; HL = the slots
   ld e,l
@@ -94,7 +94,7 @@ MSLOTLEN:
   ld c,l
   ret
 
-; Emit what MLAYOUT placed: the hooks,
+; Emit what mLayout placed: the hooks,
 ; which report the running line, the
 ; modules, the zeroed slots, then the
 ; startup code. It empties the slots,
@@ -103,50 +103,50 @@ MSLOTLEN:
 ; are used, then jumps on. Main
 ; registers, IX and IY change.
 
-MPREF:
+mpRef:
   ld a,(MODMATH)
   or a           ; no arithmetic?
   ret z
-  call MHOOKS    ; the two hooks?
-  jr z,MPLOAD
-  ld hl,NDIVMSG  ; DIVISION BY ZERO
+  call mHooks    ; the two hooks?
+  jr z,mpLoad
+  ld hl,NDivMsg  ; DIVISION BY ZERO
   ld b,NDIVLEN
-  call NGENHED
-  ld hl,NOVMSG   ; and OVERFLOW
+  call ngenhed
+  ld hl,NovMsg   ; and OVERFLOW
   ld b,NOVLEN
-  call NGENHED
+  call ngenhed
 
-MPLOAD:
-  call MPRUN     ; the modules in order
+mpLoad:
+  call mpRun     ; the modules in order
 
-MPZERO:
-  call MSLOTLEN
-  call NMZERO    ; the slots, zeroed
+mpZero:
+  call mSlotLen
+  call nmZero    ; the slots, zeroed
 
 ; The startup code, at NOUTAPP.
 
-  call XPEMPTY   ; no live slots
+  call xpEmpty   ; no live slots
   ld a,(MODSTR)
   or a           ; strings used?
-  jr z,MPJUMP
+  jr z,mpJump
 
 ; Hand the collector its roots.
 
   ld de,(STRCELL0)
   rst $28        ; LD HL,string cells
   ld de,(STRCLEN)
-  call LDDEW     ; LD DE,their bytes
+  call ldDew     ; LD DE,their bytes
   ld a,$01       ; LD BC,the slots
   ld de,(NOUTEVL)
-  call EMITW
+  call emitW
   ld hl,(NOUTSTR)
   ld de,SR_INIT  ; its offset
-  call CALLREL   ; relocated entry
+  call callRel   ; relocated entry
 
-MPJUMP:
+mpJump:
   ld a,(MODDATA)
   or a           ; READ used?
-  jr z,MPJMPAPP
+  jr z,mpjmpApp
 
 ; Link the DATA blocks.
 
@@ -154,9 +154,9 @@ MPJUMP:
   rst $28        ; LD HL,last block
   ld hl,(NOUTDT)
   ld de,DT_INIT
-  call CALLREL   ; relocated entry
+  call callRel   ; relocated entry
 
-MPJMPAPP:
+mpjmpApp:
 
 ; The entry runs this initialisation
 ; first, then control's boot if it is
@@ -167,31 +167,31 @@ MPJMPAPP:
   ld a,(MODCTRL)
   or a
   ld de,$0103    ; application entry
-  jp z,WORDOUT
+  jp z,wordOut
   ld de,CT_BOOT  ; control boot
-  jp CTWORD
+  jp ctWord
 
 ; HL = HL less DE, as a class's delta.
 ; Only HL and the flags change.
 
-MDIFF:
+mDiff:
   or a           ; no borrow in
   sbc hl,de
   ret
 
-; Lay out the selected modules of MODTAB
+; Lay out the selected modules of ModTab
 ; in order from HL: each one's address
 ; goes in its NOUT word and HL moves
 ; past it. Main registers and IX
 ; change.
 
-MLRUN:
-  ld ix,MODTAB
+mlRun:
+  ld ix,ModTab
 
-MLRLOOP:
-  call MSEL      ; selected?
+mlrLoop:
+  call msel      ; selected?
   ret c          ; the table's end
-  jr z,MLRSKIP
+  jr z,mlrSkip
   ld e,(ix+3)
   ld d,(ix+4)    ; its NOUT word
   ex de,hl
@@ -199,50 +199,50 @@ MLRLOOP:
   inc hl
   ld (hl),d
   ex de,hl       ; HL = the address
-  call MLEN      ; DE = its length
-  call MADD
+  call mLen      ; DE = its length
+  call mAdd
 
-MLRSKIP:
-  call MNEXT
-  jr MLRLOOP
+mlrSkip:
+  call mNext
+  jr mlrLoop
 
-; Emit the selected modules of MODTAB in
+; Emit the selected modules of ModTab in
 ; the same order: a module is copied
 ; from the library with its class
 ; deltas, a work area is zeroed. A
 ; module has at least one class. Main
 ; registers, IX and IY change.
 
-MPRUN:
-  ld ix,MODTAB
+mpRun:
+  ld ix,ModTab
 
-MPRLOOP:
-  call MSEL      ; selected?
+mprLoop:
+  call msel      ; selected?
   ret c          ; the table's end
-  jr z,MPRSKIP
+  jr z,mprSkip
   push ix        ; the record
-  call MLEN      ; DE = its length
-  jr nc,MPRMOD   ; a library module?
+  call mLen      ; DE = its length
+  jr nc,mprMod   ; a library module?
   ld b,d
   ld c,e         ; a work area's bytes
-  call NMZERO
-  jr MPRDONE
+  call nmZero
+  jr mprDone
 
 ; Fill NDELTAS with the delta of each
 ; class the record lists, in order.
 
-MPRMOD:
+mprMod:
   ld l,(ix+5)
   ld h,(ix+6)    ; its library entry
   push hl
   ld b,(ix+7)    ; its classes
   ld de,NDELTAS
 
-MPRCLS:
+mprcls:
   push de        ; the next delta
   ld a,(ix+8)    ; the next class
   inc ix
-  call MCLASS    ; HL = its delta
+  call mClass    ; HL = its delta
   pop de
   ex de,hl
   ld (hl),e      ; into NDELTAS
@@ -250,23 +250,23 @@ MPRCLS:
   ld (hl),d
   inc hl         ; the next delta
   ex de,hl       ; B is the count
-  djnz MPRCLS
+  djnz mprcls
   pop hl         ; the library entry
   ld iy,NDELTAS  ; the class deltas
-  call LIBCOPY
+  call libCopy
 
-MPRDONE:
+mprDone:
   pop ix         ; the record
 
-MPRSKIP:
-  call MNEXT
-  jr MPRLOOP
+mprSkip:
+  call mNext
+  jr mprLoop
 
-; Test the MODTAB record at IX: carry at
+; Test the ModTab record at IX: carry at
 ; the table's end, else Z when its flag
 ; AND its mask is zero. A, DE change.
 
-MSEL:
+msel:
   ld e,(ix+0)
   ld d,(ix+1)    ; its flag's address
   ld a,d
@@ -280,7 +280,7 @@ MSEL:
 ; Move IX past the record: eight bytes
 ; and its class list. DE changes.
 
-MNEXT:
+mNext:
   ld e,(ix+7)    ; its classes
   ld d,0
   add ix,de      ; one byte each
@@ -293,16 +293,16 @@ MNEXT:
 ; module's from its directory entry,
 ; with carry clear. HL survives.
 
-MLEN:
+mLen:
   ld e,(ix+5)
   ld d,(ix+6)    ; entry or length
   bit 7,d        ; a work area?
-  jr z,MLENLIB
+  jr z,mLenLib
   res 7,d        ; its length
   scf
   ret
 
-MLENLIB:
+mLenLib:
   push hl
   ex de,hl
   ld de,4        ; the length alone
@@ -315,15 +315,15 @@ MLENLIB:
   ret
 
 ; HL = the delta of class A: its word
-; less its base, from MCLTAB. A, DE and
+; less its base, from MclTab. A, DE and
 ; HL change. BC survives.
 
-MCLASS:
+mClass:
   add a,a
   add a,a        ; four bytes each
   ld e,a
   ld d,0
-  ld hl,MCLTAB
+  ld hl,MclTab
   add hl,de      ; its entry
   ld e,(hl)
   inc hl
@@ -338,4 +338,4 @@ MCLASS:
   inc hl
   ld h,(hl)
   ld l,a
-  jp MDIFF       ; less the base
+  jp mDiff       ; less the base

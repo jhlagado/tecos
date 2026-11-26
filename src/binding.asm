@@ -6,7 +6,7 @@
 ; address. Pass 1 enters each name as
 ; it is met. Its cells are only placed
 ; at the end of pass 1, after the
-; runtime, by VCELLS, so in pass 1 every
+; runtime, by vCells, so in pass 1 every
 ; cell address reads as zero. Pass 2
 ; finds each name already there, with
 ; its real address, and a name not
@@ -18,20 +18,20 @@
 ; 2 string. HL is the source cursor
 ; after the name, and survives. A
 ; bracket there is an array, which the
-; callers send to ACELL, so here it is
-; SLICE. Return DE the cell's address,
+; callers send to aCell, so here it is
+; slice. Return DE the cell's address,
 ; zero in pass 1, with its row in
-; CVROW. A full arena is CAPACITY, and a
+; CVROW. A full arena is capacity, and a
 ; kind above 2 or a name new in pass 2
-; is CHANGED. AF and BC change.
+; is changed. AF and BC change.
 
-VCELL:
+vCell:
   cp 3           ; a kind above string
-  jp nc,CHANGED  ; is a compiler fault
+  jp nc,changed  ; is a compiler fault
   ld (CVPACK+2),a
   ld a,(hl)
   cp '('         ; an array element
-  jp z,SLICE
+  jp z,slice
   push hl        ; the source cursor
   ld (CVPACK),de
   xor a          ; the scalar namespace
@@ -40,7 +40,7 @@ VCELL:
 ; A, the cursor on the stack. The
 ; payload starts at zero.
 
-VSPACE:
+vSpace:
   ld (CVPACK+3),a
   ld hl,0        ; a zero payload
   ld (CVPACK+4),hl
@@ -48,16 +48,16 @@ VSPACE:
   ld hl,CVPACK   ; the packet
   ld a,(PASS)
   cp 1           ; pass 1 may enter it
-  jr nz,VFIND
-  call SENTER    ; find or insert
-  jp c,CAPACITY
-  jr VFOUND      ; DE = its cell
+  jr nz,vFind
+  call sEnter    ; find or insert
+  jp c,capacity
+  jr vFound      ; DE = its cell
 
-VFIND:
-  call SLOOKUP   ; it must be there
-  jp c,CHANGED
+vFind:
+  call sLookup   ; it must be there
+  jp c,changed
 
-VFOUND:
+vFound:
   ld (CVROW),hl  ; the symbol's row
   ld de,4        ; the cell word
   add hl,de
@@ -68,59 +68,59 @@ VFOUND:
   ret            ; HL as it was
 
 ; Find the cell of the array named DE of
-; kind A, as VCELL does. Arrays have
+; kind A, as vCell does. Arrays have
 ; their own namespace, 1. The cell holds
 ; the address of the array's block,
 ; zero until DIM or its first use
 ; makes it.
 
-ACELL:
+aCell:
   ld (CVPACK+2),a
   push hl        ; the source cursor
   ld (CVPACK),de
   ld a,1         ; array namespace
-  jr VSPACE
+  jr vSpace
 
 ; Find or enter the row of INPUT
 ; statement number DE, in namespace 5,
-; as VCELL does. It has no cell: its
+; as vCell does. It has no cell: its
 ; auxiliary word records where the
 ; statement ends. The row is left in
 ; CVROW.
 
-ICELL:
+iCell:
   xor a          ; no kind
   ld (CVPACK+2),a
   push hl        ; the source cursor
   ld (CVPACK),de
   ld a,5         ; statement namespace
-  jr VSPACE
+  jr vSpace
 
 ; Find the three-byte cell of the DEF FN
-; function named DE, as VCELL does, in
+; function named DE, as vCell does, in
 ; namespace 4. Its row is left in
 ; CVROW.
 
-FCELL:
+fCell:
   xor a          ; numeric
   ld (CVPACK+2),a
   push hl        ; the source cursor
   ld (CVPACK),de
   ld a,4         ; function namespace
-  jr VSPACE
+  jr vSpace
 
 ; Find the three-byte cell of the call
-; name DE, as FCELL does, with kind 3 in
+; name DE, as fCell does, with kind 3 in
 ; the function namespace, so it never
 ; meets a DEF FN of the same name.
 
-CCELL:
+cCell:
   ld a,3         ; a call name
   ld (CVPACK+2),a
   push hl        ; the source cursor
   ld (CVPACK),de
   ld a,4         ; function namespace
-  jr VSPACE
+  jr vSpace
 
 ; Emit every cell, zeroed, at POS: first
 ; all but the string variables, then the
@@ -128,19 +128,19 @@ CCELL:
 ; STRCELL0 and STRCLEN give the string
 ; collector their address and size.
 ; Pass 1 binds each cell's address and
-; pass 2 checks it, else CHANGED. No
+; pass 2 checks it, else changed. No
 ; name is entered now, so no row moves.
-; Cells go out through EMIT, so IX, IY
+; Cells go out through emit, so IX, IY
 ; and the alternates may change. Main
 ; registers change.
 
-VCELLS:
+vCells:
   xor a          ; all but strings
-  call VCSWEEP
+  call vcSweep
   ld hl,(POS)
   ld (STRCELL0),hl
   ld a,1         ; string variables
-  call VCSWEEP
+  call vcSweep
   ld hl,(POS)
   ld de,(STRCELL0)
   or a
@@ -152,18 +152,18 @@ VCELLS:
 ; arena's order: A is 1 for the string
 ; variables and 0 for the rest.
 
-VCSWEEP:
+vcSweep:
   ld (VCPHASE),a
-  ld hl,(SBASE)  ; the first row
+  ld hl,(SBase)  ; the first row
   ld (CVITER),hl
 
-VCLOOP:
+vcLoop:
   ld hl,(CVITER)
-  ld de,(SEND)   ; past the last row
+  ld de,(Send)   ; past the last row
   or a
   sbc hl,de      ; every row seen?
   ret z          ; then done
-  jp nc,CHANGED  ; past the end
+  jp nc,changed  ; past the end
 
 ; A statement row has no cell. A
 ; string variable is the one row whose
@@ -177,37 +177,37 @@ VCLOOP:
   ld c,a         ; C = the kind
   ld a,(hl)      ; the namespace
   cp 5           ; a statement row?
-  jr z,VCNEXT
+  jr z,vcNext
   or c
   cp 2           ; a string variable?
   ld a,1         ; 1: the string sweep
-  jr z,VCPH
+  jr z,vcph
   xor a          ; 0: the other sweep
 
-VCPH:
+vcph:
   ld hl,VCPHASE
   cp (hl)        ; in this sweep?
-  jr nz,VCNEXT
+  jr nz,vcNext
   ld hl,(CVITER)
   ld de,4        ; the cell word
   add hl,de
   ld a,(PASS)
   cp 1           ; pass 1 binds it
-  jr nz,VCCHECK
+  jr nz,vcCheck
   ld de,(POS)    ; the cell goes here
   ld (hl),e
   inc hl
   ld (hl),d
-  jr VCZERO      ; then zero it
+  jr vcZero      ; then zero it
 
-VCCHECK:
+vcCheck:
   ld e,(hl)      ; DE = pass 1's address
   inc hl
   ld d,(hl)
   ld hl,(POS)
   or a
   sbc hl,de      ; the same here?
-  jp nz,CHANGED
+  jp nz,changed
 
 ; B picks the cell's size: 0 for four
 ; bytes (f32), 1 for two (an integer or
@@ -215,7 +215,7 @@ VCCHECK:
 ; three (a string descriptor or a
 ; function's cell).
 
-VCZERO:
+vcZero:
   ld hl,(CVITER)
   ld de,2        ; the kind
   add hl,de
@@ -223,26 +223,26 @@ VCZERO:
   inc hl
   ld a,(hl)      ; the namespace
   or a           ; a scalar?
-  jr z,VCSCAL
+  jr z,vcscal
   ld b,1         ; a block address
   cp 4           ; a function?
-  jr nz,VCSCAL
+  jr nz,vcscal
   ld b,2         ; its 3-byte cell
 
-VCSCAL:
+vcscal:
   xor a          ; zero cell
   rst $08
   rst $08        ; integers take two
   dec b
-  jr z,VCNEXT    ; two bytes only
+  jr z,vcNext    ; two bytes only
   rst $08        ; descriptors three
   inc b
-  jr nz,VCNEXT   ; three bytes only
+  jr nz,vcNext   ; three bytes only
   rst $08        ; f32 values four
 
-VCNEXT:
+vcNext:
   ld hl,(CVITER)
   ld de,8        ; the next row
   add hl,de
   ld (CVITER),hl
-  jp VCLOOP      ; the next row
+  jp vcLoop      ; the next row

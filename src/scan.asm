@@ -1,4 +1,4 @@
-; The statement scanner. SCAN reads each
+; The statement scanner. scan reads each
 ; source line, checks its number,
 ; tokenises its body and sends each
 ; statement to its compiler. PRINT, END,
@@ -9,10 +9,10 @@
 ; A statement compiler starts with HL
 ; after its keyword, or at the name of
 ; an implied LET, and ends by jumping to
-; NEXTSTMT with HL after the statement,
-; or to POPNXT or XPEMPNX with that
+; nextStmt with HL after the statement,
+; or to popNxt or xpEmpnx with that
 ; cursor on the stack. Its code follows
-; GENCTX's record of the line and
+; genCtx's record of the line and
 ; statement.
 
 ; Compile the lines of the open source
@@ -22,33 +22,33 @@
 ; address go to the line table, and its
 ; body is tokenised in place. No body is
 ; SYNTAX, a number out of order is
-; ORDERERR, and no number, or one past
-; 63999, is SLICE. Main registers
+; orderErr, and no number, or one past
+; 63999, is slice. Main registers
 ; change.
 
-SCAN:
-  call READLINE
+scan:
+  call readLine
 
 ; An empty line needs no number: skip
 ; it, or stop at the end.
 
   ld a,(LINELEN)
   or a           ; empty or the end?
-  jr nz,NONEMPTY
+  jr nz,nonempty
   ld a,(EOFLAG)
   or a           ; the end?
   ret nz
-  jr SCAN
+  jr scan
 
-NONEMPTY:
+nonempty:
   ld hl,LINEBUF
-  call EDLINE    ; DE = the line number
-  jp c,SLICE     ; none, or too big
+  call edLine    ; DE = the line number
+  jp c,slice     ; none, or too big
   cp 2           ; only blanks?
-  jr z,SCAN
+  jr z,scan
   ld (NUMBER),de
   or a           ; no body?
-  jp z,SYNERR
+  jp z,synErr
   ld bc,0        ; IDs restart per line
   ld (STMTID),bc
   xor a          ; no IF awaits an ELSE
@@ -56,64 +56,64 @@ NONEMPTY:
   push hl        ; keep first body byte
   ld a,(LINSEEN)
   or a           ; a line before it?
-  jr z,FIRSTLIN  ; line 0 may be first
+  jr z,firstLin  ; line 0 may be first
 
 ; The number must be above the last
-; one: lower or equal is ORDERERR.
+; one: lower or equal is orderErr.
 
   ld hl,(NUMBER)
   ld de,(LASTLINE)
   or a           ; clear compare borrow
   sbc hl,de
-  jp c,ORDERERR  ; lower
+  jp c,orderErr  ; lower
   ld a,h
   or l
-  jp z,ORDERERR  ; the same number
+  jp z,orderErr  ; the same number
 
-FIRSTLIN:
+firstLin:
   ld hl,(NUMBER)
   ld (LASTLINE),hl
   ld a,1         ; a line is recorded
   ld (LINSEEN),a
   pop hl
-  push hl        ; LNOTE changes HL
-  call LNOTE     ; the line's address
+  push hl        ; lNote changes HL
+  call lNote     ; the line's address
   pop hl
   call CRUNCH    ; tokenise the body
   rst $20
   or a           ; nothing but blanks?
-  jp z,SLICE
+  jp z,slice
 
 ; Dispatch a statement on its first
 ; byte. Bytes in a literal, REM or DATA
 ; stay as written, so they are never
 ; taken for keywords.
 
-STATEMEN:
+statemen:
   rst $20
   or a           ; the line's end
-  jr z,SCAN
+  jr z,scan
   cp $8F         ; REM: skip the line
-  jr z,SCAN
-  call GENCTX    ; record BASIC location
+  jr z,scan
+  call genCtx    ; record BASIC location
   cp 'A'         ; a letter starts an
-  jr c,STKEY     ; implied LET
+  jr c,stKey     ; implied LET
   cp 'Z'+1
-  jp c,TRYLET
+  jp c,tryLet
 
-STKEY:
+stKey:
   inc hl         ; past the token
   push hl        ; the source cursor
-  ld hl,STTAB
+  ld hl,StTab
   ld b,STTABN    ; the statements
 
-STKLOOP:
+stkLoop:
   cp (hl)        ; this one's token?
   inc hl
-  jp z,STKHIT
+  jp z,stkHit
   inc hl         ; past its handler
   inc hl
-  djnz STKLOOP
+  djnz stkLoop
   pop hl         ; none: as it was
 
 ; From + to ABS, $AA to $B6, are the
@@ -122,29 +122,29 @@ STKLOOP:
 ; others are END, STOP or not taken.
 
   cp $AA         ; below +?
-  jr c,STEND
+  jr c,stEnd
   cp $B7         ; up to ABS?
-  jp c,SYNERR
+  jp c,synErr
 
-STEND:
+stEnd:
   cp $90         ; STOP ends as END
-  jr z,STENDS
+  jr z,stEnds
   cp $80         ; END
-  jp nz,SLICE
+  jp nz,slice
 
-STENDS:
-  call SPENDST   ; statement end?
-  jp nz,SYNERR
+stEnds:
+  call spendSt   ; statement end?
+  jp nz,synErr
 
 ; END and STOP jump to the runtime's
 ; exit, so code after them on the line
 ; is never reached.
 
-GENSTOP:
+genStop:
   ld a,$C3       ; JP RT_EXIT
   ld de,RT_EXIT
-  call EMITRT
-  jp NEXTSTMT
+  call emitRt
+  jp nextStmt
 
 ; Compile a PRINT list, with HL after
 ; PRINT or ?. A literal is printed as
@@ -153,152 +153,152 @@ GENSTOP:
 ; moves to the next zone, a semicolon or
 ; nothing joins items, and a newline
 ; follows unless a comma or semicolon
-; ends the list. Jumps on to NEXTSTMT.
+; ends the list. Jumps on to nextStmt.
 ; Uses LITPTR and LITLEN. Main
 ; registers change.
 
-PRINT:
+print:
   rst $20
   cp ';'         ; separator may trail
-  jp z,SEMICOL
+  jp z,semicol
   cp ','         ; to the next zone
-  jp z,COMMA
+  jp z,comma
   or a
-  jr z,NEWLINE
+  jr z,newline
   cp ':'         ; end of this PRINT
-  jr z,NEWLINE
+  jr z,newline
   cp $CC         ; or ELSE
-  jr z,NEWLINE
+  jr z,newline
   cp $A3         ; TAB(
-  jp z,PRTAB
+  jp z,prTab
   cp $A6         ; SPC(
-  jp z,PRTAB
+  jp z,prTab
   cp ')'         ; ) starts no item
-  jp z,SYNERR
+  jp z,synErr
   cp 34          ; a literal?
-  jp nz,NPRINT   ; no: an expression
+  jp nz,nPrint   ; no: an expression
   ld (XPSOURCE),hl
-  call QLIT
+  call qLit
   push hl        ; after the literal
-  call XPHASOP   ; an operator follows?
+  call xpHasOp   ; an operator follows?
   pop hl
-  jp nz,EXPRPNT  ; a string expression
+  jp nz,exprPnt  ; a string expression
   push hl
-  call GENLIT    ; print it as written
+  call genLit    ; print it as written
   pop hl
 
 ; After an item: a separator, another
 ; item straight after it, or the end.
 
-PRINTEND:
+printEnd:
   rst $20
   cp ';'         ; no final newline yet
-  jr z,SEMICOL
+  jr z,semicol
   cp ','         ; to the next zone
-  jp z,COMMA
+  jp z,comma
   cp '('         ; adjacent grouped item
-  jr z,PRINT
-  call ISFUNC    ; adjacent function
-  jr c,PRINT
+  jr z,print
+  call isFunc    ; adjacent function
+  jr c,print
 
-PRNOFUNC:
+prNofUnc:
   cp 34          ; adjacent literal item
-  jr z,PRINT
+  jr z,print
   cp $A3         ; adjacent TAB(
-  jr z,PRINT
+  jr z,print
   cp $A6         ; adjacent SPC(
-  jr z,PRINT
+  jr z,print
   cp 'A'         ; adjacent name
-  jr c,PRINTSEP
+  jr c,printSep
   cp 'Z'+1
-  jr c,PRINT
+  jr c,print
 
-PRINTSEP:
+printSep:
   cp '.'         ; adjacent number
-  jr z,PRINT
+  jr z,print
   cp '0'
-  jr c,PRBOUND
+  jr c,prBound
   cp '9'+1       ; a digit?
-  jr c,PRINT
+  jr c,print
 
-PRBOUND:
+prBound:
   cp ')'         ; unmatched bracket
-  jp z,SYNERR
-  call ENDST     ; PRINT ends here?
-  jp nz,SLICE
+  jp z,synErr
+  call endsT     ; PRINT ends here?
+  jp nz,slice
 
 ; RST 4 prints CR LF. Keep the source
 ; cursor across emission.
 
-NEWLINE:
+newline:
   push hl        ; keep line boundary
   ld a,$E7       ; RST 4
   rst $08
   pop hl
-  jr NEXTSTMT
+  jr nextStmt
 
-SEMICOL:
+semicol:
   inc hl         ; past the semicolon
 
-SEMIAFT:
-  call SPENDST   ; statement end?
-  jp nz,PRINT    ; no: the next item
-  jr NEXTSTMT    ; yes: no newline
+semiaft:
+  call spendSt   ; statement end?
+  jp nz,print    ; no: the next item
+  jr nextStmt    ; yes: no newline
 
 ; Statement ends: release the slots,
 ; take back the saved source cursor,
 ; then go on to the next statement.
 
-XPEMPNX:
-  call XPEMPTY   ; release the slots
+xpEmpnx:
+  call xpEmpty   ; release the slots
 
-POPNXT:
+popNxt:
   pop hl         ; the source cursor
 
-NEXTSTMT:
+nextStmt:
   rst $20
   or a           ; next physical line
-  jp z,SCAN
+  jp z,scan
   cp $CC         ; ELSE is a statement
-  jp z,STATEMEN
+  jp z,statemen
   cp ':'         ; next statement only
-  jp nz,SLICE
+  jp nz,slice
   inc hl         ; skip the colon
-  jp STATEMEN
+  jp statemen
 
-; Read the name at HL as NAMEKEY does,
+; Read the name at HL as nameKey does,
 ; but a byte that cannot start a name
 ; is SYNTAX.
 
-NAMEKS:
-  call NAMEKEY
+nameKs:
+  call nameKey
   ret nc
-  jp SYNERR
+  jp synErr
 
 ; Skip spaces at HL, then require the
 ; byte inline after the CALL and step
 ; past it. Any other byte is SYNTAX. A
 ; holds the byte. AF changes.
 
-EXPECT:
+expect:
   rst $20
   ex (sp),hl     ; HL = the byte wanted
   cp (hl)        ; the source's?
   inc hl         ; return past it
   ex (sp),hl
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; past the source byte
   ret
 
 ; Z when A ends a statement: the line's
-; end, a colon or ELSE. SPENDST skips
+; end, a colon or ELSE. spendSt skips
 ; the spaces at HL first, leaving HL on
 ; the byte. AF changes.
 
-SPENDST:
+spendSt:
   rst $20
 
-ENDST:
+endsT:
   or a           ; the line's end?
   ret z
   cp ':'
@@ -316,19 +316,19 @@ ENDST:
 ; suppresses the final newline. Main
 ; registers change.
 
-COMMA:
+comma:
   inc hl         ; consume the comma
   push hl
-  call SPRUN     ; the spaces
+  call spRun     ; the spaces
   ld a,$3A       ; LD A,(column)
-  jr COMMAZ
+  jr commaZ
 
 ; Emit the run of sixteen spaces that
 ; PRINT uses, once per program, with a
 ; JP over it, and set PRSPACE to its
 ; address. Main registers change.
 
-SPRUN:
+spRun:
   ld hl,(PRSPACE)
   ld a,h
   or l           ; spaces emitted yet?
@@ -345,15 +345,15 @@ SPRUN:
   rst $10
   ld b,16        ; the spaces
 
-COMMASP:
+commasP:
   ld a,' '       ; one space
   rst $08
-  djnz COMMASP
+  djnz commasP
   ret
 
-COMMAZ:
+commaZ:
   ld de,RT_COL
-  call EMITRT    ; LD A,(column)
+  call emitRt    ; LD A,(column)
 
 ; Emit SUB 16, the zone width, JR
 ; NC,back to SUB, four bytes back, NEG:
@@ -366,15 +366,15 @@ COMMAZ:
   rst $10
   ld a,$CD       ; CALL counted print
   ld de,RT_PRINT
-  call EMITRT
+  call emitRt
   pop hl         ; source cursor
-  jp SEMIAFT
+  jp semiaft
 
 ; A statement's handler is entered with
 ; HL after its token, A the token, and
 ; nothing else.
 
-STKHIT:
+stkHit:
   ld e,(hl)      ; DE = its handler
   inc hl
   ld d,(hl)
@@ -384,59 +384,59 @@ STKHIT:
 
 ; Each statement's token and handler.
 
-STTAB:
+StTab:
   DB $88
-  DW TRYLET
+  DW tryLet
   DB $89
-  DW TRYGOTO
+  DW tryGoto
   DB $8B
-  DW TRYIF
+  DW tryIf
   DB $81
-  DW TRYFOR
+  DW tryFor
   DB $82
-  DW TRYNEXT
+  DW tryNext
   DB $86
-  DW TRYDIM
+  DW tryDim
   DB $83
-  DW TRYDATA
+  DW tryData
   DB $87
-  DW TRYREAD
+  DW tryRead
   DB $8C
-  DW TRYREST
+  DW tryRest
   DB $85
-  DW TRYINPUT
+  DW tryInput
   DB $96
-  DW TRYDEF
+  DW tryDef
   DB $A1
-  DW TRYGET
+  DW tryGet
   DB $91
-  DW TRYON
+  DW tryOn
   DB $8D
-  DW TRYGSUB
+  DW tryGsub
   DB $8E
-  DW TRYRET
+  DW tryRet
   DB $CB
-  DW TRYGO
+  DW tryGo
   DB $99
-  DW PRINT
+  DW print
   DB $CC
-  DW TRYELSE
+  DW tryElse
   DB $D2
-  DW TRYCLS
+  DW tryCls
   DB $CF
-  DW TRYOUT
+  DW tryOut
   DB $D6
-  DW TRYRANDZ
+  DW tryRandZ
   DB $D7
-  DW TRYRAND
+  DW tryRand
   DB $D5
-  DW TRYRESUM
+  DW tryResum
   DB $97
-  DW TRYPOKE
+  DW tryPoke
   DB $D8
-  DW TRYCALL
+  DW tryCall
   DB $92
-  DW TRYWAIT
+  DW tryWait
   DB $DF
-  DW TRYSWAP
-STTABN    EQU   ($-STTAB)/3
+  DW trySwap
+STTABN    EQU   ($-StTab)/3

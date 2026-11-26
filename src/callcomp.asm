@@ -15,11 +15,11 @@
 ;
 ; A program that uses any of these gets
 ; one support block, emitted after its
-; code by CALLSUP. Its layout is below.
+; code by callsUp. Its layout is below.
 ; The block's address is fixed in pass
 ; 1, so code in pass 2 refers to it.
-; The routines here emit through EMIT,
-; WORDOUT, EMITW and EMITS, so IX, IY
+; The routines here emit through emit,
+; wordOut, emitW and emits, so IX, IY
 ; and the alternates may change.
 
 ; The support block, by offset:
@@ -61,66 +61,66 @@ CSLEN     EQU   124
 ; Jumps on to the next statement. Main
 ; registers change.
 
-TRYDCALL:
+tryDCall:
   inc hl         ; past CALL
-  call CNAME     ; the name's cell
-  call EXPECT    ; the = token
+  call cName     ; the name's cell
+  call expect    ; the = token
   DB $B2
   rst $20
   cp $DA         ; ROM
-  jr z,DCROM
+  jr z,dcRom
   cp 34          ; a service's name
-  jr z,DCNAME
+  jr z,dcName
 
 ; An address: its value goes in the
 ; cell's word, then the JP.
 
-  call FXPR      ; DE = the value
+  call fXpr      ; DE = the value
   push hl        ; the source cursor
-  call SELCV     ; for F32ADR
+  call selCv     ; for F32ADR
   rst $28        ; LD HL,slot
   ld de,(CLCELL)
   inc de         ; the cell's word
-  call LDDEW     ; LD DE,cell+1
-  call CLADR     ; CALL F32ADR
-  call DCJP      ; then the JP
-  call XPEMPTY   ; reset the slot top
-  jr DCEND
+  call ldDew     ; LD DE,cell+1
+  call cladr     ; CALL F32ADR
+  call dcjp      ; then the JP
+  call xpEmpty   ; reset the slot top
+  jr dcEnd
 
 ; ROM n: a stub LD C,n and JP ABICALL
 ; follows, jumped over. The cell jumps
 ; to the stub.
 
-DCROM:
+dcRom:
   inc hl         ; past ROM
-  call CNUM      ; E = n, 0 to 255
+  call cNum      ; E = n, 0 to 255
   ld (CLNUM),a
   push hl        ; the source cursor
   ld a,17
-  call POSFWD    ; the stub follows
+  call posFwd    ; the stub follows
   rst $28        ; LD HL,stub
   ld de,(CLCELL)
   inc de         ; the cell's word
   ld a,$22       ; LD (cell+1),HL
-  call EMITW
-  call DCJP      ; the cell's JP
+  call emitW
+  call dcjp      ; the cell's JP
   ld a,8         ; past the JP and
-  call POSFWD    ; the 5-byte stub
+  call posFwd    ; the 5-byte stub
   ld a,$C3       ; JP past the stub
-  call EMITW
+  call emitW
   ld a,$0E       ; LD C,n
   rst $08
   ld a,(CLNUM)
   rst $08
   ld a,$C3       ; JP ABICALL
   ld de,$C008
-  call EMITW
+  call emitW
 
-DCEND:
+dcEnd:
   pop hl         ; the source cursor
-  call SPENDST   ; nothing may follow
-  jp nz,SYNERR
-  jp NEXTSTMT
+  call spendSt   ; nothing may follow
+  jp nz,synErr
+  jp nextStmt
 
 ; "NAME",version,entry: TNFIND, ROM
 ; service 13, finds the record by its
@@ -130,26 +130,26 @@ DCEND:
 ; The name follows the code, which
 ; jumps over it.
 
-DCNAME:
-  call QLIT      ; the name, 1 to 8
+dcName:
+  call qLit      ; the name, 1 to 8
   ld a,(LITLEN)
   dec a          ; 0 to 7 is fine
   cp 8
-  jp nc,SYNERR
-  call EXPECT
+  jp nc,synErr
+  call expect
   DB ','
-  call CNUM      ; the least version
+  call cNum      ; the least version
   ld (CLNUM),a
-  call EXPECT
+  call expect
   DB ','
-  call CNUM      ; the entry number
+  call cNum      ; the entry number
   cp 128         ; 0 to 127
-  jp nc,SYNERR
+  jp nc,synErr
   ld (CLENT),a
   push hl        ; the source cursor
   ld a,35
-  call POSFWD    ; the name follows
-  call LDDEW     ; LD DE,name
+  call posFwd    ; the name follows
+  call ldDew     ; LD DE,name
   ld a,$06       ; LD B,version
   rst $08
   ld a,(CLNUM)
@@ -161,12 +161,12 @@ DCNAME:
   DB 5,$0E,13,$CD,$08,$C0
   ld c,CSUF      ; carry: none found
   ld a,$DA       ; JP C,the hook
-  call CSEMW
+  call csemw
   ld a,(CLENT)
   add a,a        ; its word's offset
   ld e,a
   ld d,0
-  call LDDEW     ; LD DE,offset
+  call ldDew     ; LD DE,offset
 
 ; ADD HL,DE, then the word there into
 ; HL: LD E,(HL), INC HL, LD D,(HL) and
@@ -177,12 +177,12 @@ DCNAME:
   ld de,(CLCELL)
   inc de         ; the cell's word
   ld a,$22       ; LD (cell+1),HL
-  call EMITW
-  call DCJP      ; the cell's JP
+  call emitW
+  call dcjp      ; the cell's JP
   ld a,11        ; past the JP and
-  call POSFWD    ; the 8-byte name
+  call posFwd    ; the 8-byte name
   ld a,$C3       ; JP past the name
-  call EMITW
+  call emitW
 
 ; The name's bytes, then spaces to
 ; eight.
@@ -190,30 +190,30 @@ DCNAME:
   ld hl,(LITPTR)
   ld a,(LITLEN)
   ld b,a         ; its length
-  call EMITHB
+  call emitHb
   ld a,(LITLEN)
   sub 8          ; A = minus the pad
-  jp z,DCEND     ; eight: none
+  jp z,dcEnd     ; eight: none
   ld b,a
 
-DCPAD:
+dcPad:
   ld a,' '       ; a padding space
   rst $08
   inc b          ; up to eight
-  jr nz,DCPAD
-  jp DCEND
+  jr nz,dcPad
+  jp dcEnd
 
 ; Emit LD A,C3h then LD (cell),A: the
 ; cell's JP, and the same C3h into
 ; context byte 19, the mark that DEF
 ; CALL ran. A and DE change.
 
-DCJP:
+dcjp:
   rst $18        ; LD A,C3h
   DB 2,$3E,$C3
   ld de,(CLCELL)
   ld a,$32       ; LD (cell),A
-  call EMITW
+  call emitW
 
 ; LD (context byte 19),A: the program
 ; may claim the display now, so a fatal
@@ -221,7 +221,7 @@ DCJP:
 
   ld a,$32
   ld de,RT_COL+1
-  jp EMITRT
+  jp emitRt
 
 ; Compile CALL name with HL after CALL.
 ; Each argument, after a comma, sets a
@@ -237,59 +237,59 @@ DCJP:
 ; on to the next statement. Main
 ; registers change.
 
-TRYCALL:
-  call CNAME     ; the name's cell
+tryCall:
+  call cName     ; the name's cell
   xor a          ; nothing set yet
   ld (CLMASK),a
   ld (CLNADR),a
   ld (CLXPR),a
 
-CLLOOP:
-  call SPENDST   ; the statement's end?
-  jp z,CLEMIT
-  call EXPECT    ; then an argument
+clLoop:
+  call spendSt   ; the statement's end?
+  jp z,clEmit
+  call expect    ; then an argument
   DB ','
   rst $20
-  call CLREG     ; its register
+  call clReg     ; its register
   ld a,(CLRKND)
   or a           ; a byte register?
-  jr z,CLEXPR
+  jr z,clExpr
   rst $20
   push hl        ; the value's start
-  call NAMEKEY   ; a name?
-  jr c,CLNOTA
+  call nameKey   ; a name?
+  jr c,clNotA
   ld (CLANAME),de
   cp 2           ; a string?
-  jr nz,CLARR
-  call SPENDST   ; S$ alone, at the
-  jr z,CLSTR     ; statement's end
+  jr nz,clArr
+  call spendSt   ; S$ alone, at the
+  jr z,clStr     ; statement's end
   cp ','         ; or before a comma
-  jr nz,CLNOTA
+  jr nz,clNotA
 
-CLSTR:
+clStr:
   pop de         ; drop the start
   ld a,2
   ld de,(CLANAME)
-  call VCELL     ; DE = its descriptor
+  call vCell     ; DE = its descriptor
   xor a          ; a string's bytes
-  jr CLADDR
+  jr clAddr
 
 ; T%() or T(): an array's elements.
 
-CLARR:
+clArr:
   ld (CLAKIND),a
   ld a,(hl)
   cp '('         ; a bracket next?
-  jr nz,CLNOTA
+  jr nz,clNotA
   inc hl         ; past the bracket
   rst $20
   cp ')'         ; nothing inside?
-  jr nz,CLNOTA
+  jr nz,clNotA
   inc hl         ; past it
   pop de         ; drop the start
   ld a,(CLAKIND)
   ld de,(CLANAME)
-  call ACELL     ; DE = its cell
+  call aCell     ; DE = its cell
   ld a,1         ; an array's elements
 
 ; Record an address argument: kind A,
@@ -298,14 +298,14 @@ CLARR:
 ; call, after every other argument, so
 ; nothing can move it.
 
-CLADDR:
+clAddr:
   push hl        ; the source cursor
   push de        ; the cell
   ld hl,CLNADR
   ld e,a         ; the kind
   ld a,(hl)
   cp 3           ; room for three
-  jp nc,SYNERR
+  jp nc,synErr
   ld a,e
   ld e,(hl)      ; entries so far
   inc (hl)       ; one more
@@ -325,9 +325,9 @@ CLADDR:
   inc hl
   ld (hl),d
   pop hl         ; the source cursor
-  jr CLLOOP
+  jr clLoop
 
-CLNOTA:
+clNotA:
   pop hl         ; back to its start
 
 ; A plain whole number is stored as a
@@ -336,94 +336,94 @@ CLNOTA:
 ; (word),HL for a word, or LD A,L and
 ; LD (byte),A for a byte.
 
-CLEXPR:
-  call CLLIT     ; DE = a whole number?
-  jr c,CLINT
+clExpr:
+  call clLit     ; DE = a whole number?
+  jr c,clInt
   push hl        ; the source cursor
   rst $28        ; LD HL,n
   ld a,(CLRKND)
   or a           ; a word?
   ld a,$22       ; LD (word),HL
-  jr nz,CLCPUT
+  jr nz,clcPut
   ld a,$7D       ; LD A,L
   rst $08
   ld a,$32       ; LD (byte),A
 
-CLCPUT:
+clcPut:
   push af        ; the store's opcode
   ld a,(CLROFF)
   ld c,a         ; the argument's place
   pop af
 
-CLSTORE:
-  call CSEMW
+clStore:
+  call csemw
   pop hl
-  jp CLLOOP
+  jp clLoop
 
 ; An integer scalar or element alone is
-; loaded by INTLOAD's code, with no f32
+; loaded by intLoad's code, with no f32
 ; arithmetic. For a byte register, LD
 ; A,H, OR A and JP NZ to the ILLEGAL
 ; QUANTITY hook refuse a value past
 ; 255, a negative one too.
 
-CLINT:
+clInt:
   push hl        ; the value's start
-  call INTOPER   ; an integer operand?
-  jr c,CLINTNOT
-  call SPENDST   ; the statement's end?
-  jr z,CLINTYES
+  call intOper   ; an integer operand?
+  jr c,clIntNot
+  call spendSt   ; the statement's end?
+  jr z,clIntYes
   cp ','         ; or a comma?
-  jr nz,CLINTNOT
+  jr nz,clIntNot
 
-CLINTYES:
+clIntYes:
   pop af         ; drop the start
   push hl        ; the source cursor
   ld a,(CLRKND)
   or a           ; a byte?
-  jr z,CLINTB
+  jr z,clIntB
   ld hl,INTT
   ld bc,0        ; into HL, as it is
-  call INTLOAD
+  call intLoad
   ld a,$22       ; LD (word),HL
-  jr CLCPUT
+  jr clcPut
 
-CLINTB:
-  call INTBYTE   ; the byte in A
+clIntB:
+  call intByte   ; the byte in A
   ld a,$32       ; LD (byte),A
-  jr CLCPUT
+  jr clcPut
 
-CLINTNOT:
+clIntNot:
   pop hl         ; back to the start
 
 ; An expression: a word through F32ADR,
 ; -32768 to 65535, or a byte, 0 to 255,
 ; into the register's argument word.
 
-CLVALUE:
+clValue:
   ld a,1         ; slots were used
   ld (CLXPR),a
   ld a,(CLRKND)
   or a           ; a byte?
-  jr z,CLBYTE
-  call FXPR      ; DE = the value
+  jr z,clByte
+  call fXpr      ; DE = the value
   push hl        ; the source cursor
-  call SELCV     ; for F32ADR
+  call selCv     ; for F32ADR
   rst $28        ; LD HL,slot
   ld a,(CLROFF)
-  call CSADDR    ; DE = the word
-  call LDDEW     ; LD DE,word
-  call CLADR     ; CALL F32ADR
+  call csAddr    ; DE = the word
+  call ldDew     ; LD DE,word
+  call cladr     ; CALL F32ADR
   pop hl
-  jp CLLOOP
+  jp clLoop
 
-CLBYTE:
-  call OUTARG    ; A = the byte
+clByte:
+  call outArg    ; A = the byte
   push hl        ; the source cursor
   ld a,(CLROFF)
   ld c,a         ; its argument byte
   ld a,$32       ; LD (byte),A
-  jp CLSTORE     ; store, next argument
+  jp clStore     ; store, next argument
 
 ; Read a whole number at HL, after
 ; spaces: digits alone, up to 65535, or
@@ -434,55 +434,55 @@ CLBYTE:
 ; at the value's start when it is
 ; anything else. AF, BC and DE change.
 
-CLLIT:
+clLit:
   rst $20
   push hl        ; the value's start
-  call INTNUM    ; DE = the number
-  jr c,CLLNOT
-  call SPENDST   ; the statement's end?
-  jr z,CLLSIZE
+  call intNum    ; DE = the number
+  jr c,cllNot
+  call spendSt   ; the statement's end?
+  jr z,cllSize
   cp ','         ; or a comma?
-  jr nz,CLLNOT
+  jr nz,cllNot
 
-CLLSIZE:
+cllSize:
   ld a,(CLRKND)
   or a           ; a word takes it all
-  jr nz,CLLGOOD
+  jr nz,cllGood
   or d           ; a byte past 255 goes
-  jr z,CLLGOOD   ; to the checked path
+  jr z,cllGood   ; to the checked path
 
-CLLNOT:
+cllNot:
   pop hl         ; back to the start
   scf
   ret
 
-CLLGOOD:
+cllGood:
   pop af         ; drop the start
   or a           ; carry clear
   ret
 
 ; Emit the call itself.
 
-CLEMIT:
+clEmit:
   push hl        ; the source cursor
   ld de,(CLCELL)
   ld a,$3A       ; LD A,(cell)
-  call EMITW
+  call emitW
   rst $18        ; CP C3h: a JP there?
   DB 2,$FE,$C3
   ld c,CSUF      ; else UNDEF'D
   ld a,$C2       ; JP NZ,the hook
-  call CSEMW
+  call csemw
 
 ; The address arguments, in order.
 
   ld hl,CLATAB
   ld a,(CLNADR)
   or a           ; any?
-  jr z,CLLOADS
+  jr z,clLoads
   ld b,a
 
-CLALOOP:
+claLoop:
   push bc        ; entries left
   ld a,(hl)      ; the kind
   inc hl
@@ -495,65 +495,65 @@ CLALOOP:
   push hl        ; the next entry
   push bc        ; the word
   or a           ; a string?
-  jr nz,CLAARR
+  jr nz,claArr
   inc de         ; its bytes' pointer
   ld a,$2A       ; LD HL,(pointer)
-  call EMITW
-  jr CLASTO
+  call emitW
+  jr cLastO
 
-CLAARR:
+claArr:
   ld a,$2A       ; LD HL,(cell)
-  call EMITW
+  call emitW
   ld c,CSARR     ; HL to its elements
   ld a,$CD       ; CALL ARRADR
-  call CSEMW
+  call csemw
 
-CLASTO:
+cLastO:
   pop bc         ; C = the word
   ld a,$22       ; LD (word),HL
-  call CSEMW
+  call csemw
   pop hl         ; the next entry
   pop bc
-  djnz CLALOOP
+  djnz claLoop
 
 ; The registers set, from their words:
 ; mask bit 0 A, 1 BC, 2 DE and 3 HL.
 
-CLLOADS:
+clLoads:
   ld a,(CLMASK)
   rra            ; A set?
   push af
   ld c,CTA
   ld a,$3A       ; LD A,(argument A)
-  call c,CSEMW
+  call c,csemw
   pop af
   rra            ; B or C set?
   push af
   ld c,CTBC      ; LD BC,(argument BC)
   ld a,$4B
-  call c,CSEMED
+  call c,csemed
   pop af
   rra            ; D or E set?
   push af
   ld c,CTDE      ; LD DE,(argument DE)
   ld a,$5B
-  call c,CSEMED
+  call c,csemed
   pop af
   rra            ; H or L set?
   ld c,CTHL
   ld a,$2A       ; LD HL,(argument HL)
-  call c,CSEMW
+  call c,csemw
   ld de,(CLCELL)
   ld a,$CD       ; CALL the cell
-  call EMITW
+  call emitW
   ld c,CSREGS    ; then keep the result
   ld a,$CD       ; CALL REGSAVE
-  call CSEMW
+  call csemw
   ld a,(CLXPR)
   or a           ; were slots used?
-  call nz,XPEMPTY
+  call nz,xpEmpty
   pop hl         ; the source cursor
-  jp NEXTSTMT
+  jp nextStmt
 
 ; Read a call name at HL, after spaces,
 ; and find its cell: CLCELL. A string
@@ -562,31 +562,31 @@ CLLOADS:
 ; needed. HL ends after the name. Main
 ; registers change.
 
-CNAME:
+cName:
   rst $20
-  call NAMEKS    ; DE = the name
+  call nameKs    ; DE = the name
   cp 2           ; a string?
-  jp z,SYNERR
-  call CCELL     ; DE = its cell
+  jp z,synErr
+  call cCell     ; DE = its cell
   ld (CLCELL),de
   ld a,(hl)
   cp '('         ; not an array
-  jp z,SYNERR
+  jp z,synErr
   ld a,1         ; the support block
   ld (CALLON),a
-  jp SETGO       ; and the error raise
+  jp setGo       ; and the error raise
 
 ; Read a whole number 0 to 255 at HL:
 ; A and E hold it, HL is after it. No
 ; number, or a larger one, is SYNTAX.
 ; Main registers change.
 
-CNUM:
-  call EDLINE    ; DE = the number
-  jp c,SYNERR
+cNum:
+  call edLine    ; DE = the number
+  jp c,synErr
   ld a,d
   or a           ; above 255?
-  jp nz,SYNERR
+  jp nz,synErr
   ld a,e         ; the number
   ret
 
@@ -598,26 +598,26 @@ CNUM:
 ; Anything else is SYNTAX. Main
 ; registers change.
 
-CLREG:
+clReg:
   ld d,(hl)      ; the first letter
   inc hl
   ld a,(hl)
   cp 'A'         ; a second letter?
-  jr c,CLRONE
+  jr c,clrOne
   cp 'Z'+1
-  jr nc,CLRONE
+  jr nc,clrOne
   ld e,a
   inc hl         ; past it
-  jr CLRFIND
+  jr clrFind
 
-CLRONE:
+clrOne:
   ld e,' '       ; one letter only
 
-CLRFIND:
+clrFind:
   push hl        ; the source cursor
-  ld hl,CARGTAB  ; the argument names
-  call REGFIND   ; HL at its entry
-  jp nz,SYNERR
+  ld hl,CArgTab  ; the argument names
+  call regFind   ; HL at its entry
+  jp nz,synErr
   ld a,(hl)
   ld (CLROFF),a  ; its offset
   inc hl
@@ -628,7 +628,7 @@ CLRFIND:
   or (hl)        ; its mask bit
   ld (CLMASK),a
   pop hl
-  call EXPECT    ; then =
+  call expect    ; then =
   DB $B2
   ret
 
@@ -638,13 +638,13 @@ CLRFIND:
 ; the entry's third byte when found, NZ
 ; when not. A and HL change.
 
-REGFIND:
+regFind:
   ld a,(hl)
   or a           ; the table's end?
-  jr z,REGNONE
+  jr z,regNone
   cp d           ; the first letter?
   inc hl
-  jr nz,REGNEXT
+  jr nz,regNext
   ld a,(hl)
   cp e           ; and the second?
   inc hl
@@ -652,22 +652,22 @@ REGFIND:
 
   dec hl         ; back to the second
 
-REGNEXT:
+regNext:
   inc hl         ; the next entry is
   inc hl         ; four bytes on
   inc hl
   inc hl
-  jr REGFIND
+  jr regFind
 
-REGNONE:
+regNone:
   inc a          ; NZ: not found
   ret
 
 ; Emit EDh, then opcode A and the
 ; support block's address plus C, as
-; CSEMW does. A and DE change.
+; csemw does. A and DE change.
 
-CSEMED:
+csemed:
   push af
   ld a,$ED       ; the prefix
   rst $08
@@ -676,18 +676,18 @@ CSEMED:
 ; Emit opcode A then the support block's
 ; address plus C. A and DE change.
 
-CSEMW:
+csemw:
   push af        ; the opcode
   ld a,c
-  call CSADDR    ; DE = the address
+  call csAddr    ; DE = the address
   pop af
-  call EMITW     ; opcode and word
+  call emitW     ; opcode and word
   ret
 
 ; DE = the support block's address plus
 ; A. Only DE changes.
 
-CSADDR:
+csAddr:
   push hl
   ld hl,(CSBASE)
   ld e,a         ; the offset
@@ -701,11 +701,11 @@ CSADDR:
 ; at HL into a word at DE. Main
 ; registers change.
 
-CLADR:
+cladr:
   ld a,$CD       ; CALL
   rst $08
   ld de,I6_ADR
-  call I16WORD   ; its address
+  call i16Word   ; its address
   ret
 
 ; REG("name") in an expression, with HL
@@ -717,22 +717,22 @@ CLADR:
 ; SYNTAX. It is published as a number,
 ; as an integer variable is.
 
-XPAREG:
+xpAReg:
   inc hl         ; past REG
-  call EXPECT
+  call expect
   DB '('
   rst $20
   cp 34          ; a string literal
-  jp nz,SYNERR
-  call QLIT
-  call EXPECT
+  jp nz,synErr
+  call qLit
+  call expect
   DB ')'
-  call XPATAIL   ; the tail after it
-  call SELCV     ; the conversions
+  call xpATail   ; the tail after it
+  call selCv     ; the conversions
   ld a,(LITLEN)
   dec a          ; one or two letters
   cp 2
-  jp nc,SYNERR
+  jp nc,synErr
   ld hl,(LITPTR)
   ld a,(hl)
   and $DF        ; as a capital
@@ -740,16 +740,16 @@ XPAREG:
   ld e,' '
   ld a,(LITLEN)
   dec a          ; a second letter?
-  jr z,XPRGONE
+  jr z,xpRGone
   inc hl
   ld a,(hl)
   and $DF        ; as a capital
   ld e,a
 
-XPRGONE:
-  ld hl,CREGTAB  ; the result names
-  call REGFIND
-  jp nz,SYNERR
+xpRGone:
+  ld hl,CRegTab  ; the result names
+  call regFind
+  jp nz,synErr
   ld c,(hl)      ; its offset
   inc hl
   ld b,(hl)      ; its kind
@@ -757,7 +757,7 @@ XPRGONE:
   ld (CALLON),a
   ld a,b
   dec a          ; a word?
-  jr z,XPRGWRD
+  jr z,xpRgWrd
 
 ; A byte, or the carry: zero-extend it
 ; into the spare word, LD A,(byte),
@@ -766,73 +766,73 @@ XPRGONE:
 
   push bc
   ld a,$3A       ; LD A,(byte)
-  call CSEMW
+  call csemw
   pop bc
   ld a,b
   cp 2           ; the carry?
-  jr nz,XPRGBYT
+  jr nz,xpRgByt
   rst $18        ; AND 1
   DB 2,$E6,1
 
-XPRGBYT:
+xpRgByt:
   rst $18        ; LD L,A and LD H,0
   DB 3,$6F,$26,0
   ld c,CRTMP
   ld a,$22       ; LD (word),HL
-  call CSEMW
+  call csemw
 
-XPRGWRD:
+xpRgWrd:
   ld a,c         ; the word's offset
-  call CSADDR    ; DE = its address
+  call csAddr    ; DE = its address
   ld (SRCCELL),de
-  call XPDVAL    ; the free slot
-  jp XPAINT      ; convert and publish
+  call xpDVal    ; the free slot
+  jp xpAInt      ; convert and publish
 
 ; Emit the support block, before the
 ; runtime, if anything used it. Pass 1
 ; fixes its address and pass 2 must find
-; it there, else CHANGED, as must its
+; it there, else changed, as must its
 ; size. Main registers change.
 
-CALLSUP:
+callsUp:
   ld a,(CALLON)
   or a           ; anything to emit?
   ret z
   ld hl,(POS)
   ld a,(PASS)
   cp 1           ; pass 1 fixes it
-  jr nz,CSCHK
+  jr nz,csChk
   ld (CSBASE),hl
-  jr CSGO
+  jr csGo
 
-CSCHK:
+csChk:
 
 ; Pass 1's address.
 
   ld de,(CSBASE)
   or a
   sbc hl,de      ; the same address?
-  jp nz,CHANGED
+  jp nz,changed
 
 ; REGSAVE: LD (HL word),HL, PUSH AF, POP
 ; HL, LD (AF word),HL, LD (BC word),BC,
 ; LD (DE word),DE and RET.
 
-CSGO:
+csGo:
   ld c,CRHL
   ld a,$22       ; LD (HL word),HL
-  call CSEMW
+  call csemw
   rst $18        ; PUSH AF, POP HL
   DB 2,$F5,$E1
   ld c,CRAF
   ld a,$22       ; LD (AF word),HL
-  call CSEMW
+  call csemw
   ld c,CRBC
   ld a,$43       ; LD (BC word),BC
-  call CSEMED
+  call csemed
   ld c,CRDE
   ld a,$53       ; LD (DE word),DE
-  call CSEMED
+  call csemed
   ld a,$C9       ; RET
   rst $08
 
@@ -847,28 +847,28 @@ CSGO:
   DB 2,$7C,$B5
   ld c,CSIQ
   ld a,$CA       ; JP Z,the hook
-  call CSEMW
+  call csemw
   rst $18
   DB 9,$7E,$87,$C6,2,$5F,$16,0,$19,$C9
 
 ; The two error hooks, at the line
 ; running.
 
-  ld hl,CUFMSG   ; UNDEF'D FUNCTION
+  ld hl,CufMsg   ; UNDEF'D FUNCTION
   ld b,CUFLEN
-  call NGENHED
-  ld hl,NIQMSG   ; ILLEGAL QUANTITY
+  call ngenhed
+  ld hl,NiqMsg   ; ILLEGAL QUANTITY
   ld b,NIQLEN
-  call NGENHED
+  call ngenhed
 
 ; The register and argument words.
 
   ld b,CSLEN-CRAF
 
-CSZERO:
+csZero:
   xor a          ; a zero byte
   rst $08
-  djnz CSZERO
+  djnz csZero
   ld hl,(POS)    ; the block's end
   ld de,(CSBASE)
   or a
@@ -876,13 +876,13 @@ CSZERO:
   ld de,CSLEN
   sbc hl,de      ; as laid out above?
   ret z
-  jp CHANGED
+  jp changed
 
 ; The argument registers: the name, the
 ; offset of its word or byte, the kind,
 ; 0 byte and 1 word, and its mask bit.
 
-CARGTAB:  DB    "A ",CTA,0,1
+CArgTab:  DB    "A ",CTA,0,1
           DB    "B ",CTBC+1,0,2
           DB    "C ",CTBC,0,2
           DB    "D ",CTDE+1,0,4
@@ -898,7 +898,7 @@ CARGTAB:  DB    "A ",CTA,0,1
 ; offset, the kind, 0 byte, 1 word and
 ; 2 the carry, and a spare byte.
 
-CREGTAB:  DB    "A ",CRAF+1,0,0
+CRegTab:  DB    "A ",CRAF+1,0,0
           DB    "F ",CRAF,0,0
           DB    "B ",CRBC+1,0,0
           DB    "C ",CRBC,0,0
@@ -918,9 +918,9 @@ CREGTAB:  DB    "A ",CRAF+1,0,0
 ; number, -32768 to 32767, as Level II
 ; gives it. The parser opens VARPTR( as
 ; a function; a name directly inside it
-; comes to XPAVAR, and an array's
-; element to XPARVP. VPDONE says one
-; did, so XPSFVAR can refuse any other
+; comes to xpAVar, and an array's
+; element to xpArVp. VPDONE says one
+; did, so xpSfVar can refuse any other
 ; argument.
 
 ; Z when the name at HL is the first
@@ -928,127 +928,127 @@ CREGTAB:  DB    "A ",CRAF+1,0,0
 ; past spaces for ( and the token. Only
 ; A changes.
 
-VPARG:
+vpArg:
   push hl
   dec hl         ; before the name
 
-VPBACK:
+vpBack:
   ld a,(hl)
   dec hl
   cp ' '         ; spaces between
-  jr z,VPBACK
+  jr z,vpBack
   cp '('         ; the bracket?
-  jr nz,VPDONEX
+  jr nz,vpDoneX
   ld a,(hl)
   cp ' '         ; spaces before it
-  jr nz,VPTOK
+  jr nz,vpTok
   dec hl
-  jr VPARG2
+  jr vpArg2
 
-VPTOK:
+vpTok:
   cp $DB         ; VARPTR's token?
 
-VPDONEX:
+vpDoneX:
   pop hl
   ret
 
-VPARG2:
+vpArg2:
   ld a,(hl)
   cp ' '         ; more spaces
-  jr z,VPARG3
+  jr z,vpArg3
   cp $DB         ; then the token?
   pop hl
   ret
 
-VPARG3:
+vpArg3:
   dec hl
-  jr VPARG2
+  jr vpArg2
 
 ; A name inside VARPTR(: a scalar must
 ; be all there is, so ) follows, and its
 ; cell's address is published. An array
 ; opens as usual with its kind marked,
-; for XPARRAY. Anything else is SYNTAX,
+; for xpArray. Anything else is SYNTAX,
 ; status 1.
 
-XPAVAR:
-  call NAMEKEY   ; A = its kind
-  jr c,XPAVBAD
+xpAVar:
+  call nameKey   ; A = its kind
+  jr c,xpAvBad
   ld (XPAKIND),a
   ld a,(hl)
   cp '('         ; an element?
-  jr z,XPAVARR
+  jr z,xpAvArr
   cp ')'         ; the bracket's end
-  jr nz,XPAVBAD
+  jr nz,xpAvBad
   ld a,(XPAKIND)
-  call VCELL     ; DE = its cell
+  call vCell     ; DE = its cell
   push de
-  call XPATAIL   ; the tail at )
-  call SELCV     ; the conversions
-  call XPDVAL    ; DE = the free slot
+  call xpATail   ; the tail at )
+  call selCv     ; the conversions
+  call xpDVal    ; DE = the free slot
   pop de
   rst $28        ; LD HL,cell
 
 ; Then LD (slot+2),HL: the address as an
-; integer, which XPAINTF converts.
+; integer, which xpAIntF converts.
 
-XPAVPUB:
+xpAvPub:
   ld de,(XPVALADR)
   inc de
   inc de         ; the payload's top
   ld (SRCCELL),de
   ld a,$22       ; LD (slot+2),HL
-  call EMITW
+  call emitW
   ld a,1         ; an address is given
   ld (VPDONE),a
-  jp XPAINTF     ; convert and publish
+  jp xpAIntF     ; convert and publish
 
-XPAVARR:
+xpAvArr:
   ld a,(XPAKIND)
-  call ACELL     ; DE = the array's cell
+  call aCell     ; DE = the array's cell
   ld (XPARCEL),de
   ld a,(XPAKIND)
   or $80         ; the address is wanted
   ld (XPAKIND),a
   ld a,$F0       ; an array's marker
   ld (XPAMARK),a
-  jp XPAOPEN2
+  jp xpAOpen2
 
-XPAVBAD:
-  jp XPCBSYN     ; status 1, SYNTAX
+xpAvBad:
+  jp xpCbsyn     ; status 1, SYNTAX
 
 ; An array element inside VARPTR(:
 ; AR_ADR left its address in HL. Publish
 ; it in the first subscript's slot, as
-; XPAVAR does a scalar's.
+; xpAVar does a scalar's.
 
-XPARVP:
+xpArVp:
   xor a          ; this array is done
   ld (VPFLAG),a
-  jr XPAVPUB
+  jr xpAvPub
 
 ; VARPTR's closing bracket: the address
 ; is already its one argument's value.
 ; Another argument, or one that was not
 ; a variable, is SYNTAX, status 1.
 
-XPSFVAR:
+xpSfVar:
   ld a,(XPARN)
   dec a          ; one argument?
-  jr nz,XPSFVBD
+  jr nz,xpSfvbd
   ld a,(VPDONE)
   or a           ; a variable's address?
-  jr z,XPSFVBD
+  jr z,xpSfvbd
   xor a          ; taken
   ld (VPDONE),a
-  ld a,(XPDEPTH)
+  ld a,(XpDepth)
   dec a          ; its slot
-  call XPSLOTV
+  call xpSlotV
   xor a          ; a number
-  jp XPSFPUB     ; publish, success
+  jp xpSfPub     ; publish, success
 
-XPSFVBD:
+xpSfvbd:
   xor a
   ld (VPDONE),a
-  jp XPCBSYN     ; status 1, SYNTAX
+  jp xpCbsyn     ; status 1, SYNTAX
 

@@ -8,7 +8,7 @@
 ; selects the strings module, which
 ; holds most of their helpers. A numeric
 ; argument that must be a byte is made
-; a checked one as it ends, by XPARGCV.
+; a checked one as it ends, by xpArgCv.
 
 ; Their tokens: B8h FRE, B9h POS, C2h
 ; PEEK, C3h LEN, C4h STR$, C5h VAL, C6h
@@ -18,53 +18,53 @@
 ; The parser's callback for function A
 ; at its closing bracket, with XPARN
 ; arguments in the top slots. Status A
-; as XPREDUCE gives it: 0 done, 1 the
+; as xpReduce gives it: 0 done, 1 the
 ; wrong count (SYNTAX) or 2 a string
 ; made in a DEF body (not implemented).
 ; A wrong type is TYPE MISMATCH, which
 ; ends compiling. IX, IY and the
 ; alternates survive.
 
-XPSFN:
-  call XSAVE     ; callback ABI
+xpSFn:
+  call xSave     ; callback ABI
   ld (XPGOP),a   ; the function
   cp $DB         ; VARPTR
-  jp z,XPSFVAR
+  jp z,xpSfVar
   cp $C4         ; STR$ makes a string
-  jr z,XPSFALC
+  jr z,xpSfalc
   cp $CE         ; INP makes none
-  jr z,XPSFOK
+  jr z,xpSfOk
   cp $C7         ; nor any below CHR$
-  jr c,XPSFOK
+  jr c,xpSfOk
 
-XPSFALC:
+xpSfalc:
   ld a,(FNMODE)
   or a           ; a DEF body may not
   ld a,2         ; make strings
-  jp nz,XPCBRET
+  jp nz,xpCbRet
 
-XPSFOK:
+xpSfOk:
   ld a,(XPGOP)
   cp $CE         ; INP
-  jp z,XPSFINP
+  jp z,xpSfInp
   cp $C2         ; PEEK
-  jp z,XPSFPEK
+  jp z,xpSfpek
   cp $B8         ; FRE
-  jp z,XPSFFRE
+  jp z,xpSfFre
   cp $B9         ; POS
-  jp z,XPSFPOS
+  jp z,xpSfPos
   cp $D1         ; STRING$
-  jp z,XPSFSTG
+  jp z,xpSfStg
   cp 222         ; HEX$, DEh
-  jp z,XPSFHEX
+  jp z,xpSfHex
 
 ; LEN to MID$ take their rules from
-; XPSFTAB.
+; XpSfTab.
 
   sub $C3        ; from LEN
   ld c,a
   ld b,0
-  ld hl,XPSFTAB
+  ld hl,XpSfTab
   add hl,bc
   add hl,bc      ; two bytes each
   ld a,(hl)      ; argument types
@@ -72,28 +72,28 @@ XPSFOK:
   inc hl         ; least count
   ld a,(XPARN)
   cp (hl)        ; too few?
-  jp c,XPSFBAD
+  jp c,xpSfBad
   ld d,a         ; D = arguments
   ld a,(XPGOP)
   cp $CA         ; MID$ allows one more
   ld a,(hl)
-  jr nz,XPSFMAX
+  jr nz,xpSfMax
   inc a
 
-XPSFMAX:
+xpSfMax:
   cp d           ; too many?
-  jp c,XPSFBAD
+  jp c,xpSfBad
 
 ; Bit k of XPSFBIT is 1 when argument k
 ; must be a string.
 
-  ld a,(XPDEPTH)
+  ld a,(XpDepth)
   sub d          ; the first argument
   ld (XPSFS),a
   ld c,a         ; C = its slot
   ld b,d         ; B = to check
 
-XPSFTY:
+xpSfty:
   push bc
   ld a,c
   call xpTyGetF  ; its type
@@ -102,30 +102,30 @@ XPSFTY:
   ld b,a
   and 1          ; the type wanted
   cp c
-  jp nz,TYPERR
+  jp nz,typErr
   ld a,b
   rrca           ; the next bit
   ld (XPSFBIT),a
   pop bc
   inc c          ; the next argument
-  djnz XPSFTY
-  call SETGO     ; transfer for errors
+  djnz xpSfty
+  call setGo     ; transfer for errors
   ld (MODSTR),a  ; and this one
 
-; XPARGCV has already made each numeric
+; xpArgCv has already made each numeric
 ; argument a checked byte.
 
   ld a,(XPGOP)
   cp $C4         ; STR$
-  jp z,XPSFSTR
+  jp z,xpSfStr
   cp $C5         ; VAL
-  jp z,XPSFVAL
+  jp z,xpSfVal
   ld a,(XPSFS)
-  call XPSLOTV   ; its slot
+  call xpSlotV   ; its slot
   rst $28        ; LD HL,first slot
   ld a,(XPGOP)
   cp $C8         ; LEN, ASC or CHR$?
-  jr c,XPSFONE
+  jr c,xpSfOne
 
 ; LEFT$, RIGHT$ and MID$: DE is the next
 ; slot and A the mode SR_SUB takes.
@@ -142,97 +142,97 @@ XPSFTY:
   ld a,(XPGOP)
   sub $C8        ; LEFT$ 0, RIGHT$ 1
   cp 2           ; MID$?
-  jr c,XPSFMD
+  jr c,xpSfMd
   ld a,(XPARN)
   cp 3           ; with a length: 2
   ld a,2
-  jr z,XPSFMD
+  jr z,xpSfMd
   inc a          ; to the end: 3
 
-XPSFMD:
+xpSfMd:
   rst $08
   ld de,SR_SUB
-  jr XPSFCALL
+  jr xpSfCall
 
-XPSFONE:
+xpSfOne:
   ld de,SR_SLN
   cp $C3         ; LEN
-  jr z,XPSFCALL
+  jr z,xpSfCall
   ld de,SR_ASC
   cp $C6         ; ASC
-  jr z,XPSFCALL
+  jr z,xpSfCall
   ld de,SR_CHR   ; CHR$
 
 ; CALL entry DE of the strings module.
 
-XPSFCALL:
+xpSfCall:
   ld hl,(NOUTSTR)
-  call CALLREL   ; relocated entry
+  call callRel   ; relocated entry
 
 ; Publish the first slot as the result,
 ; with its type.
 
-XPSFRES:
+xpSfRes:
   ld a,(XPSFS)
-  call XPSLOTV   ; its slot
+  call xpSlotV   ; its slot
   ld a,(XPGOP)
   cp $C3         ; LEN is a number
-  jr z,XPSFNUM
+  jr z,xpSfNum
   cp $C5         ; so is VAL
-  jr z,XPSFNUM
+  jr z,xpSfNum
   cp $C6         ; and ASC
-  jr z,XPSFNUM
+  jr z,xpSfNum
   cp $CE         ; and INP
-  jr z,XPSFNUM
+  jr z,xpSfNum
   cp $C3         ; PEEK, FRE, POS
-  jr c,XPSFNUM
+  jr c,xpSfNum
   ld a,1         ; the rest are strings
-  jr XPSFPUB
+  jr xpSfPub
 
-XPSFNUM:
+xpSfNum:
   xor a
 
-XPSFPUB:
-  call XPPUBT    ; publish the result
-  jp XPCBOK      ; success
+xpSfPub:
+  call xpPubT    ; publish the result
+  jp xpCbOk      ; success
 
-XPSFBAD:
-  jp XPCBSYN     ; status 1, SYNTAX
+xpSfBad:
+  jp xpCbsyn     ; status 1, SYNTAX
 
 ; STRING$(n,c): a count, then a code or
 ; a string. A numeric count or code is
 ; already a checked byte.
 
-XPSFSTG:
+xpSfStg:
   ld a,2         ; two arguments
-  call XPSFARG   ; A = the count's type
-  jp nz,TYPERR
+  call xpSfArg   ; A = the count's type
+  jp nz,typErr
   ld a,(XPSFS)
   inc a          ; the character
   call xpTyGetF  ; a string or a code
   push af
   ld a,(XPSFS)
-  call XPSLOT    ; DE = the count
+  call xpSlot    ; DE = the count
   rst $28        ; LD HL,count
   ld hl,5        ; one slot on
   add hl,de      ; the character
   ex de,hl
-  call LDDEW     ; LD DE,character
+  call ldDew     ; LD DE,character
   ld a,$3E       ; LD A,its type
   rst $08
   pop af
   rst $08        ; 1 for a string
   ld de,SR_STG
-  jr XPSFCALL
+  jr xpSfCall
 
 ; INP(p): the byte at Z80 port p.
 
-XPSFINP:
+xpSfInp:
   ld a,1         ; one argument
-  call XPSFARG
-  jp nz,TYPERR
+  call xpSfArg
+  jp nz,typErr
   ld a,(XPSFS)
-  call XPSLOT    ; DE = the port
+  call xpSlot    ; DE = the port
   rst $28        ; LD HL,slot
 
 ; Emit LD C,(HL) and IN A,(C).
@@ -240,19 +240,19 @@ XPSFINP:
   rst $18
   DB 3,$4E,$ED,$78
 
-XPSFBYT:
+xpSfByt:
   ld de,SR_BYT   ; the byte as f32
-  jp XPSFCALL
+  jp xpSfCall
 
 ; PEEK(a): the byte at address a.
 
-XPSFPEK:
+xpSfpek:
   ld a,1         ; one argument
-  call XPSFARG
-  jp nz,TYPERR
-  call SELCV     ; the conversions
+  call xpSfArg
+  jp nz,typErr
+  call selCv     ; the conversions
   ld a,(XPSFS)
-  call XPSLOT    ; DE = the address
+  call xpSlot    ; DE = the address
   push de
   rst $28        ; LD HL,slot
 
@@ -262,40 +262,40 @@ XPSFPEK:
   rst $18
   DB 3,$54,$5D,$CD
   ld de,I6_ADR
-  call I16WORD   ; its address
+  call i16Word   ; its address
   pop de
   ld a,$2A       ; LD HL,(slot)
-  call EMITW
+  call emitW
 
 ; Emit LD A,(HL), LD HL,slot.
 
   rst $18
   DB 2,$7E,$21
   rst $10
-  jp XPSFBYT     ; the byte functions
+  jp xpSfByt     ; the byte functions
 
 ; POS(x): PRINT's column. x is ignored.
 
-XPSFPOS:
+xpSfPos:
   ld a,1         ; one argument
-  call XPSFARG
+  call xpSfArg
   ld a,$3A       ; LD A,(column)
   ld de,RT_COL
-  call EMITRT
+  call emitRt
   ld a,(XPSFS)
-  call XPSLOT    ; DE = its slot
+  call xpSlot    ; DE = its slot
   rst $28        ; LD HL,slot
-  jp XPSFBYT     ; the byte functions
+  jp xpSfByt     ; the byte functions
 
 ; FRE(x): the free bytes between the
 ; arrays and the strings. x is ignored.
 
-XPSFFRE:
+xpSfFre:
   ld a,1         ; one argument
-  call XPSFARG
+  call xpSfArg
   ld a,$2A       ; LD HL,(string low)
   ld de,RT_CTX+12
-  call EMITRT
+  call emitRt
 
 ; Emit LD DE,(array end), a two-byte
 ; opcode.
@@ -303,41 +303,41 @@ XPSFFRE:
   rst $18
   DB 2,$ED,$5B
   ld de,RT_CTX+10
-  call RTWORD    ; the array end
+  call rtWord    ; the array end
 
 ; Emit OR A, SBC HL,DE.
 
   rst $18
   DB 3,$B7,$ED,$52
   ld a,(XPSFS)
-  call XPSLOT    ; DE = its slot
-  call LDDEW     ; LD DE,slot
+  call xpSlot    ; DE = its slot
+  call ldDew     ; LD DE,slot
   ld a,$CD       ; CALL GOWORDF, the
   ld de,GOWRDF   ; word HL as f32
-  call EMITGO
-  jp XPSFRES
+  call emitGo
+  jp xpSfRes
 
 ; Require A arguments, the first at
-; XPDEPTH less A, which goes in XPSFS.
+; XpDepth less A, which goes in XPSFS.
 ; Select the strings module and return
 ; the first one's type, Z for a number.
 ; A wrong count drops this return and
-; gives the parser status 1 from XPSFN.
+; gives the parser status 1 from xpSFn.
 ; Main registers change.
 
-XPSFARG:
+xpSfArg:
   ld b,a         ; arguments wanted
   ld a,(XPARN)
   cp b           ; the right count?
-  jr z,XPSFAOK
+  jr z,xpSfaOk
   pop af         ; drop the return
-  jp XPSFBAD
+  jp xpSfBad
 
-XPSFAOK:
-  ld a,(XPDEPTH)
+xpSfaOk:
+  ld a,(XpDepth)
   sub b          ; the first
   ld (XPSFS),a
-  call SETGO     ; transfer for errors
+  call setGo     ; transfer for errors
   ld (MODSTR),a  ; and this one
   ld a,(XPSFS)
   call xpTyGetF
@@ -350,11 +350,11 @@ XPSFAOK:
 ; formatter's work, outside string
 ; space, as SR_MAKE requires.
 
-XPSFSTR:
+xpSfStr:
   ld a,1         ; the formatter
   ld (MODNUM),a
   ld a,(XPSFS)
-  call XPSLOT    ; DE = the slot
+  call xpSlot    ; DE = the slot
   rst $28        ; LD HL,slot
   ld a,$CD       ; CALL the formatter
   rst $08
@@ -365,50 +365,50 @@ XPSFSTR:
 ; LD DE,slot and CALL ST_MAKE make the
 ; digits a string. HEX$ shares this.
 
-XPSFMK:
+xpSfmk:
   pop de
-  call LDDEW     ; LD DE,slot
+  call ldDew     ; LD DE,slot
   ld hl,(NOUTSTR)
   ld de,SR_MAKE
-  call CALLREL   ; relocated entry
-  jp XPSFRES
+  call callRel   ; relocated entry
+  jp xpSfRes
 
 ; HEX$(n): CALL F32HEX with HL at the
 ; slot, which gives the digits and
 ; their count, then LD DE,slot and CALL
 ; ST_MAKE, as STR$ does.
 
-XPSFHEX:
+xpSfHex:
   ld a,1         ; one argument
-  call XPSFARG   ; Z: it is a number
-  jp nz,TYPERR
+  call xpSfArg   ; Z: it is a number
+  jp nz,typErr
   ld a,64+8+4    ; the conversions
-  call XPSELECT
+  call xpSelect
   ld a,(XPSFS)
-  call XPSLOT    ; DE = the slot
+  call xpSlot    ; DE = the slot
   rst $28        ; LD HL,slot
   push de
   ld hl,(NOUTI16)
   ld de,I6_HEX
-  call CALLREL   ; CALL F32HEX
-  jr XPSFMK      ; then as STR$
+  call callRel   ; CALL F32HEX
+  jr xpSfmk      ; then as STR$
 
 ; VAL: parse the string's bytes into the
 ; same slot, with the program's copy of
 ; the decimal kernel.
 
-XPSFVAL:
+xpSfVal:
   ld a,1         ; the parser module
   ld (MODVAL),a
   ld a,(XPSFS)
-  call XPSLOT    ; DE = the slot
+  call xpSlot    ; DE = the slot
   ld a,$2A       ; LD HL,(slot+1)
   rst $08
   inc de         ; its address field
   rst $10
   dec de
   ld a,$3A       ; LD A,(slot)
-  call EMITW
+  call emitW
 
 ; Emit LD B,A, LD DE,slot.
 
@@ -421,13 +421,13 @@ XPSFVAL:
   rst $08
   ld hl,(NOUTVAL)
   ld de,DV_DEC
-  call CALLREL   ; relocated entry
-  jp XPSFRES
+  call callRel   ; relocated entry
+  jp xpSfRes
 
 ; LEN to MID$: the argument type bits
 ; and least argument count of each.
 
-XPSFTAB:
+XpSfTab:
   DB 1,1,0,1,1,1,1,1,0,1,1,2,1,2,1,2
 
 ; The parser's callback at each
@@ -436,36 +436,36 @@ XPSFTAB:
 ; PEEK, FRE and POS becomes a checked
 ; byte at once, before the next
 ; argument is evaluated, as the
-; reference does. Status A as XPREDUCE
+; reference does. Status A as xpReduce
 ; gives it. IX, IY and the alternates
 ; survive.
 
-XPARGCV:
-  call XSAVE     ; callback ABI
+xpArgCv:
+  call xSave     ; callback ABI
   cp $C4         ; STR$ keeps its f32
-  jr z,XPACVOK
+  jr z,xpACvOk
   cp $DB         ; as VARPTR does
-  jr z,XPACVOK
+  jr z,xpACvOk
   cp 222         ; and HEX$, DEh
-  jr z,XPACVOK
+  jr z,xpACvOk
   cp $C3         ; so do PEEK, FRE, POS
-  jr c,XPACVOK
-  ld a,(XPDEPTH)
+  jr c,xpACvOk
+  ld a,(XpDepth)
   dec a          ; the argument
   push af
   call xpTyGetF
   or a           ; numeric?
-  jr nz,XPACVS
-  call SELCV     ; the conversions
+  jr nz,xpACvS
+  call selCv     ; the conversions
   pop af
-  call XPBYTE    ; to a checked byte
-  jr XPACVOK
+  call xpByte    ; to a checked byte
+  jr xpACvOk
 
-XPACVS:
+xpACvS:
   pop af         ; a string stays
 
-XPACVOK:
-  jp XPCBOK      ; success
+xpACvOk:
+  jp xpCbOk      ; success
 
 ; Emit the checked byte conversion of
 ; slot A: F32I16 in place, then ILLEGAL
@@ -473,8 +473,8 @@ XPACVOK:
 ; The caller selects the conversions.
 ; Main registers change.
 
-XPBYTE:
-  call XPSLOT    ; DE = its payload
+xpByte:
+  call xpSlot    ; DE = its payload
   rst $28        ; LD HL,slot
 
 ; Emit LD D,H, LD E,L, CALL F32I16.
@@ -483,7 +483,7 @@ XPBYTE:
   DB 3,$54,$5D,$CD
   push de        ; slot
   ld de,I6_TOI
-  call I16WORD   ; its address
+  call i16Word   ; its address
   pop de
   ld a,$3A       ; LD A,(slot+1)
   rst $08
@@ -495,7 +495,7 @@ XPBYTE:
   rst $18
   DB 2,$B7,$C2
   ld de,(NOUTERR)
-  jp WORDOUT
+  jp wordOut
 
 ; Return carry when token A starts a
 ; function call: FN, INKEY$, ERR, ERL,
@@ -503,25 +503,25 @@ XPBYTE:
 ; MID$, INP, STRING$, PEEK, FRE or POS.
 ; A survives.
 
-ISFUNC:
-  call INSET     ; FN, INKEY$, ERR, ERL
+isFunc:
+  call inSet     ; FN, INKEY$, ERR, ERL
   DB 5,$A5,$CD,$D3,$D4,$D9
-  jr z,ISFYES    ; or REG
-  call ISUNFN    ; a unary function?
+  jr z,isFYes    ; or REG
+  call isUnFn    ; a unary function?
   ret c
 
 ; Return carry when token A is a
-; function whose arguments XPSFUNC
+; function whose arguments xpSfunc
 ; takes: LEN to MID$, PEEK, VARPTR, FRE,
 ; POS, INP, STRING$ or HEX$. A
 ; survives.
 
-ISSFN:
-  call INSET     ; PEEK, VARPTR, FRE,
+isSFn:
+  call inSet     ; PEEK, VARPTR, FRE,
   DB 7,$C2,$DB,$B8,$B9,$CE,$D1,222
-  jr z,ISFYES    ; POS, INP, STRING$
+  jr z,isFYes    ; POS, INP, STRING$
   cp $C3         ; before LEN
-  jr c,ISFNO
+  jr c,isFNo
   cp $CB         ; carry: LEN to MID$
   ret
 
@@ -530,7 +530,7 @@ ISSFN:
 ; the bytes. Returns past the list. A,
 ; BC, DE and HL survive.
 
-INSET:
+inSet:
   ex (sp),hl     ; HL = the list
   push bc
   ld c,(hl)      ; its count
@@ -545,7 +545,7 @@ INSET:
   ex (sp),hl     ; HL as it was
   ret
 
-ISFNO:
+isFNo:
   or a           ; no carry
   ret
 
@@ -553,16 +553,16 @@ ISFNO:
 ; numeric function: SGN, INT and ABS, or
 ; SQR to ATN. A survives.
 
-ISUNFN:
+isUnFn:
   cp $B4         ; before SGN
-  jr c,ISFNO
+  jr c,isFNo
   cp $B7         ; SGN, INT or ABS
-  jr c,ISFYES
+  jr c,isFYes
   cp $BA         ; before SQR
-  jr c,ISFNO
+  jr c,isFNo
   cp $C2         ; SQR to ATN
   ret
 
-ISFYES:
+isFYes:
   scf            ; a function
   ret

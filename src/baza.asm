@@ -15,7 +15,7 @@
 ; The workspace is zero-filled memory at
 ; a fixed address after the code, as in
 ; TAS, so BAZA.COM holds none of it.
-; START clears all of it but the stack.
+; start clears all of it but the stack.
 ; The guard at the end of DATA.ASM fails
 ; assembly if the code passes BSSBASE,
 ; which then has to move up.
@@ -60,28 +60,28 @@ DEFTAB    EQU   FORKIND+1
 ; out.
 
   ORG $0100
-  jp START
+  jp start
 %include "RTL.INC"
 %include "NUMBODY.ASM"
 
 ; Start the compiler from the CP/M
 ; command tail. Check that its image and
 ; workspace fit below the BDOS at
-; 0006h, else NOMEM. Clear the
+; 0006h, else noMem. Clear the
 ; workspace and move to the private
 ; stack. Parse the source's name, run
 ; the parser in pass 1 and then pass 2,
 ; and publish the COM. Nothing returns:
-; PUBLISH and every error leave through
-; FINISH, which gives back the RST
+; publish and every error leave through
+; finish, which gives back the RST
 ; vectors and warm boots.
 
-START:
+start:
   ld hl,(6)      ; the BDOS's base
   ld de,COMEND   ; the compiler's top
   or a
   sbc hl,de
-  jp c,NOMEM     ; it does not fit
+  jp c,noMem     ; it does not fit
   ld hl,BSSBASE
   ld de,BSSBASE+1
   ld bc,BSSLEN-1
@@ -93,7 +93,7 @@ START:
 ; error prints its message and returns
 ; A = FFh, instead of ending the program
 ; by warm boot. So every failure comes
-; back here and leaves through FINISH,
+; back here and leaves through finish,
 ; which gives back RST 1 to RST 5. Warm
 ; boot sets the default mode again.
 
@@ -107,20 +107,20 @@ START:
 ; byte. RST 6 is left to the debugger.
 ; They belong to the running program, so
 ; whatever they hold, even a service's
-; jump, is kept and FINISH puts it back.
+; jump, is kept and finish puts it back.
 
-  call RSTSWAP   ; claim all five
+  call rstSwap   ; claim all five
 
 ; The tail is read before anything sets
 ; the DMA over 0080h. A read-only COM of
 ; the same name ends the build here,
 ; before any work.
 
-  call CMDLINE   ; the source's name
-  call FINALNAM  ; NAME.COM
-  call NOFINAL   ; a read-only COM?
-  call LIBOPEN   ; BAZA.RTL
-  call STINIT    ; line and symbol table
+  call cmdLine   ; the source's name
+  call finalNam  ; NAME.COM
+  call noFinal   ; a read-only COM?
+  call libOpen   ; BAZA.RTL
+  call stInit    ; line and symbol table
   ld a,1         ; pass 1 first
   ld (PASS),a
 
@@ -129,9 +129,9 @@ START:
 ; again. The temporary made for pass 2
 ; stays open across the loop.
 
-PASSLOOP:
-  call LRESET    ; the first line entry
-  call RESETIN   ; CRC and cursors
+passLoop:
+  call lReset    ; the first line entry
+  call resetIn   ; CRC and cursors
   ld hl,0        ; no line read yet
   ld (LASTLINE),hl
   xor a
@@ -139,54 +139,54 @@ PASSLOOP:
   ld (OUTIDX),a  ; an empty record
   ld hl,$0100    ; a COM's load address
   ld (POS),hl    ; where code goes next
-  call OPENSRC   ; from its first byte
-  call STARTJP   ; JP to the runtime
-  call SCAN      ; every line
+  call openSrc   ; from its first byte
+  call startJp   ; JP to the runtime
+  call scan      ; every line
 
 ; Errors from here on name no line.
 
   ld hl,0
   ld (PHYSLN),hl
-  call LCLOSE    ; no line went missing
-  call ENDIMAGE  ; runtime and footer
-  call CLOSESRC  ; close must succeed
+  call lClose    ; no line went missing
+  call endImage  ; runtime and footer
+  call closeSrc  ; close must succeed
   ld a,(PASS)
   cp 1           ; pass 1 just ended?
-  jr nz,CHECKIT
+  jr nz,checkIt
   ld hl,(HASH)   ; the source's CRC and
   ld (HASH1),hl  ; the image's size,
   ld hl,(POS)    ; for pass 2 to match
   ld (SIZE1),hl
-  jr NEXTPASS
+  jr nextPass
 
 ; Pass 2 must have read the same text
 ; and reached the same image size, or
 ; the source changed between the passes.
 
-CHECKIT:
+checkIt:
   ld hl,(HASH)   ; the source's CRC
   ld de,(HASH1)
   or a
   sbc hl,de      ; the same as pass 1's?
-  jp nz,CHANGED
+  jp nz,changed
   ld hl,(POS)    ; the image's size
   ld de,(SIZE1)
   or a
   sbc hl,de      ; the same as pass 1's?
-  jp nz,CHANGED
+  jp nz,changed
 
 ; After pass 2 the temporary becomes
 ; the COM. Before it, make the
 ; temporary pass 2 writes.
 
-NEXTPASS:
+nextPass:
   ld a,(PASS)
   cp 2           ; pass 2 just ended?
-  jp z,PUBLISH
+  jp z,publish
   inc a
   ld (PASS),a    ; pass 2
-  call MAKETEMP  ; a free name: old
-  jr PASSLOOP    ; temporaries stay
+  call makeTemp  ; a free name: old
+  jr passLoop    ; temporaries stay
 %include "COMMAND.ASM"
 %include "SOURCE.ASM"
 %include "SCAN.ASM"

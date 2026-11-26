@@ -6,7 +6,7 @@
 ; to NEND, so the first line's entry is
 ; highest and the numbers ascend as the
 ; entries descend. The symbol arena
-; grows up from COMEND, and SLIMIT
+; grows up from COMEND, and SLimit
 ; follows NEND, so one check keeps the
 ; two apart. Pass 1 appends each line
 ; with its address, already final since
@@ -18,45 +18,45 @@
 ; TPA's top and an empty symbol arena
 ; from COMEND up to it. NPHASE, which
 ; only the build tools read, becomes 2.
-; Bounds SINIT refuses are CAPACITY.
+; Bounds sInit refuses are capacity.
 ; Main registers change.
 
-STINIT:
+stInit:
   ld hl,(6)      ; the TPA's top
   ld (NBASE),hl  ; the table's top
   ld (NEND),hl   ; no entries yet
   ex de,hl       ; the symbols' limit
   ld hl,COMEND   ; and their base
-  call SINIT
-  jp c,CAPACITY
+  call sInit
+  jp c,capacity
   ld a,2         ; the tables are set
   ld (NPHASE),a
   ret
 
 ; Note line NUMBER, whose code starts at
-; POS. SCAN has checked that the numbers
+; POS. scan has checked that the numbers
 ; ascend. Pass 1 appends an entry, which
-; is CAPACITY if it would meet the
+; is capacity if it would meet the
 ; symbols. Pass 2 takes the next entry
 ; and requires the same number and
-; address, else CHANGED. Main registers
+; address, else changed. Main registers
 ; change, so the caller keeps its source
 ; cursor.
 
-LNOTE:
+lNote:
   ld a,(PASS)
   cp 1           ; pass 1 appends
-  jr nz,LBOUND
+  jr nz,lBound
   ld hl,(NEND)
   ld de,4        ; one entry
   or a
   sbc hl,de      ; the new entry
-  jp c,CAPACITY  ; below address 0
+  jp c,capacity  ; below address 0
   ld (NNEW),hl
-  ld de,(SEND)   ; the symbols' end
+  ld de,(Send)   ; the symbols' end
   or a
   sbc hl,de      ; still above them?
-  jp c,CAPACITY
+  jp c,capacity
   ld hl,(NNEW)
   ld de,(NUMBER)
   ld (hl),e      ; the line number
@@ -73,20 +73,20 @@ LNOTE:
 
 ; Symbols may grow only up to here.
 
-  ld (SLIMIT),hl
+  ld (SLimit),hl
   ret            ; appended
 
 ; Pass 2 steps down one entry per
 ; numbered line and requires the same
 ; number at the same address.
 
-LBOUND:
+lBound:
   ld hl,(LCURSOR)
   ld de,(NEND)
   or a
   sbc hl,de      ; entries left below?
-  jp z,CHANGED   ; an extra line
-  jp c,CHANGED   ; past the table
+  jp z,changed   ; an extra line
+  jp c,changed   ; past the table
   ld hl,(LCURSOR)
   ld de,4        ; one entry down
   or a
@@ -101,15 +101,15 @@ LBOUND:
   or a
   sbc hl,de      ; the same number?
   pop hl
-  jp nz,CHANGED  ; it changed
+  jp nz,changed  ; it changed
   ld de,(POS)
   ld a,(hl)
   cp e           ; the same address?
-  jp nz,CHANGED
+  jp nz,changed
   inc hl
   ld a,(hl)
   cp d           ; the high bytes?
-  jp nz,CHANGED
+  jp nz,changed
   ret            ; both agree
 
 ; Look up line DE. Return carry clear
@@ -119,17 +119,17 @@ LBOUND:
 ; not in the table. Pass 2 finds every
 ; line. AF, BC, DE and HL change.
 
-LLOOKUP:
+lLookup:
   ld (LTARGET),de
   ld hl,(NBASE)  ; above the first entry
 
-LFIND:
+lFind:
   ld de,(NEND)
   push hl        ; the entry above
   or a
   sbc hl,de      ; past the last entry?
   pop hl
-  jr z,LMISSING  ; then it is absent
+  jr z,lMissing  ; then it is absent
   ld de,4        ; one entry down
   or a
   sbc hl,de      ; the next entry
@@ -142,11 +142,11 @@ LFIND:
   or a
   sbc hl,bc      ; unsigned order
   pop hl
-  jr z,LFOUND
-  jr c,LMISSING  ; past the line wanted
-  jr LFIND       ; try the next line
+  jr z,lFound
+  jr c,lMissing  ; past the line wanted
+  jr lFind       ; try the next line
 
-LFOUND:
+lFound:
   inc hl
   inc hl         ; the address word
   ld e,(hl)      ; DE = the address
@@ -156,7 +156,7 @@ LFOUND:
   or a           ; found: carry clear
   ret
 
-LMISSING:
+lMissing:
   ld hl,0        ; no such line
   scf            ; absent
   ret
@@ -165,7 +165,7 @@ LMISSING:
 ; for the start of a pass. Only HL
 ; changes. The flags survive.
 
-LRESET:
+lReset:
   ld hl,(NBASE)  ; above the first entry
   ld (LCURSOR),hl
   ret            ; LCURSOR = NBASE
@@ -173,16 +173,16 @@ LRESET:
 ; At the end of a pass, require every
 ; entry to have been met: a line pass 2
 ; did not find means the source changed,
-; as an extra line does, so CHANGED. In
+; as an extra line does, so changed. In
 ; pass 1 this always holds. AF, DE and
 ; HL change.
 
-LCLOSE:
+lClose:
   ld hl,(LCURSOR)
   ld de,(NEND)
 
-CHKSAME:
+chkSame:
   or a
   sbc hl,de      ; every entry met?
-  jp nz,CHANGED  ; one was not
+  jp nz,changed  ; one was not
   ret            ; all met

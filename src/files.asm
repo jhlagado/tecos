@@ -6,7 +6,7 @@
 ; is moved aside to BZnnnnnn.$$B first,
 ; so a failed build loses no file.
 ; OUTOPEN, OWNED and BAKOWN say what
-; this run has open or made, for ERROR
+; this run has open or made, for error
 ; to close and name.
 
 ; RENFCB holds a rename's two names: the
@@ -17,13 +17,13 @@
 ; under the first BZnnnnnn.$$$ name not
 ; in use. Returns with it open in
 ; OUTFCB, OUTOPEN and OWNED set. A BDOS
-; failure is IOERR, and all names in use
-; is CAPACITY. All registers may change.
+; failure is ioErr, and all names in use
+; is capacity. All registers may change.
 
-MAKETEMP:
+makeTemp:
   ld a,(SRCFCB)
   ld (OUTFCB),a
-  ld hl,TEMPNAME
+  ld hl,TempName
   ld de,OUTFCB+1
   ld bc,11       ; BZ000000.$$$
   ldir
@@ -32,29 +32,29 @@ MAKETEMP:
 ; an earlier failed build, so it is
 ; skipped, not reused. So is a name
 ; whose backup, type $$B, is left over,
-; as PUBLISH could not move an old COM
+; as publish could not move an old COM
 ; aside under it.
 
-TEMPPROB:
-  call TEMPOPEN  ; NZ: the $$$ is there
-  jr nz,TEMPUSED
-  ld hl,BAKTYPE
-  call TEMPTYPE  ; probe the backup
-  call TEMPOPEN
+tempProb:
+  call tempOpen  ; NZ: the $$$ is there
+  jr nz,tempUsed
+  ld hl,BakType
+  call tempType  ; probe the backup
+  call tempOpen
   push af        ; NZ: it is there
-  ld hl,TEMPNAME+8
-  call TEMPTYPE  ; back to $$$
+  ld hl,TempName+8
+  call tempType  ; back to $$$
   pop af
-  jr z,TEMPMAKE  ; unused name found
+  jr z,tempMake  ; unused name found
 
 ; Open copied the occupied entry's
 ; attribute bits into the name. Clear
 ; them so later probes and the file
 ; made carry no R/O or SYS mark.
 
-TEMPUSED:
+tempUsed:
   ld hl,OUTFCB+1
-  call CLRATTR   ; no R/O or SYS mark
+  call clrAttr   ; no R/O or SYS mark
   ld hl,OUTFCB+8
   ld b,6
 
@@ -62,24 +62,24 @@ TEMPUSED:
 ; the last, and stop rather than wrap
 ; back to BZ000000.
 
-TEMPNEXT:
+tempNext:
   inc (hl)       ; next candidate digit
   ld a,(hl)
   cp '9'+1       ; decimal carry
-  jr c,TEMPPROB
+  jr c,tempProb
   ld (hl),'0'    ; carry into left digit
   dec hl
-  djnz TEMPNEXT
-  jp CAPACITY    ; every name in use
+  djnz tempNext
+  jp capacity    ; every name in use
 
-TEMPMAKE:
+tempMake:
   ld hl,OUTFCB
-  call INITFCB   ; make has fresh state
+  call initFcb   ; make has fresh state
   ld de,OUTFCB
   ld c,22        ; make the file
-  call BDOSFF    ; Z: it failed
-  jp z,IOERR
-  ld a,1         ; ERROR closes it
+  call bdosFf    ; Z: it failed
+  jp z,ioErr
+  ld a,1         ; error closes it
   ld (OUTOPEN),a
   ld (OWNED),a   ; and names it
   ret
@@ -87,25 +87,25 @@ TEMPMAKE:
 ; Open the name in OUTFCB and, when it
 ; is there, close it again. Returns Z
 ; when it is absent. A failed close is
-; IOERR. All registers change.
+; ioErr. All registers change.
 
-TEMPOPEN:
+tempOpen:
   ld hl,OUTFCB
-  call OPENFCB   ; Z: it failed
+  call openFcb   ; Z: it failed
   ret z          ; absent
   ld de,OUTFCB
   ld c,16        ; BDOS close
-  call BDOSFF    ; Z: it failed
-  jp z,IOERR
+  call bdosFf    ; Z: it failed
+  jp z,ioErr
   ret            ; NZ: it is there
 
 ; Copy the three type bytes at HL into
 ; OUTFCB. BC, DE and HL change.
 
-TEMPTYPE:
+tempType:
   ld de,OUTFCB+9
 
-COPY3:
+copy3:
   ld bc,3        ; the type
   ldir
   ret
@@ -120,22 +120,22 @@ COPY3:
 ; is refused, since it could hold an old
 ; COM. The backup is deleted on success,
 ; which prints "COM written" and exits
-; through FINISH with code 0. A failure
-; is IOERR. Never returns.
+; through finish with code 0. A failure
+; is ioErr. Never returns.
 
-PUBLISH:
+publish:
   ld a,(OUTIDX)  ; bytes in the record
   or a
-  call nz,FLUSH  ; write the last one
+  call nz,flush  ; write the last one
   ld de,OUTFCB
   ld c,16        ; BDOS close
-  call BDOSFF    ; Z: it failed
-  jp z,IOERR
-  xor a          ; ERROR leaves it be
+  call bdosFf    ; Z: it failed
+  jp z,ioErr
+  xor a          ; error leaves it be
   ld (OUTOPEN),a
   ld a,(FINEXIST)
   or a           ; an old COM to keep?
-  jr z,PUBNEW
+  jr z,pubNew
 
 ; The backup's name: the temporary's
 ; drive and name, type $$B.
@@ -144,61 +144,61 @@ PUBLISH:
   ld de,BAKNAME
   ld bc,9        ; drive and name
   ldir
-  ld hl,BAKTYPE
+  ld hl,BakType
   ld bc,3        ; type $$B
   ldir
   ld hl,BAKNAME
-  call RENOPEN   ; Z: the name is free
-  jp nz,IOERR
+  call reNopen   ; Z: the name is free
+  jp nz,ioErr
   ld hl,FINFCB
   ld de,BAKNAME
-  call RENAME    ; old COM to backup
-  jp z,IOERR     ; nothing changed
+  call rename    ; old COM to backup
+  jp z,ioErr     ; nothing changed
   ld a,1         ; the backup is ours
   ld (BAKOWN),a
 
-PUBNEW:
+pubNew:
   ld hl,OUTFCB
   ld de,FINFCB
-  call RENAME    ; the new COM in place
-  jr nz,PUBOK
+  call rename    ; the new COM in place
+  jr nz,pubOk
   ld a,(BAKOWN)
   or a           ; an old COM to undo?
-  jp z,IOERR
+  jp z,ioErr
   ld hl,BAKNAME
   ld de,FINFCB
-  call RENAME    ; the old COM back
-  jp z,IOERR     ; ERROR names both
+  call rename    ; the old COM back
+  jp z,ioErr     ; error names both
   xor a          ; restored
   ld (BAKOWN),a
-  jp IOERR
+  jp ioErr
 
-PUBOK:
+pubOk:
   xor a          ; the temporary is now
   ld (OWNED),a   ; the final COM
   ld a,(BAKOWN)
   or a           ; a backup to remove?
-  jr z,PUBMSG
+  jr z,pubMsg
   ld hl,BAKNAME
-  call RENOPEN   ; its FCB, opened
+  call reNopen   ; its FCB, opened
   ld de,RENFCB
   ld c,19        ; delete it
   call 5
   xor a          ; gone
   ld (BAKOWN),a
 
-PUBMSG:
-  ld de,OKMSG
-  call PR9       ; COM written
+pubMsg:
+  ld de,OkMsg
+  call pr9       ; COM written
   ld de,0        ; successful exit code
-  jp FINISH
+  jp finish
 
 ; Rename the file named at HL, a drive
 ; and 8.3 name, to the name at DE.
 ; Returns Z on failure. All registers
 ; change.
 
-RENAME:
+rename:
   push de
   ld de,RENFCB   ; old name first
   ld bc,12
@@ -209,16 +209,16 @@ RENAME:
   ldir
   ld de,RENFCB
   ld c,23        ; BDOS rename
-  jp BDOSFF      ; Z: it failed
+  jp bdosFf      ; Z: it failed
 
 ; Open the file named at HL, a drive and
 ; 8.3 name, in RENFCB. Returns Z when it
 ; is absent. It is not written, so it is
 ; not closed. All registers change.
 
-RENOPEN:
+reNopen:
   ld de,RENFCB
   ld bc,12       ; drive and 8.3 name
   ldir
   ld hl,RENFCB
-  jp OPENFCB     ; Z: it failed
+  jp openFcb     ; Z: it failed

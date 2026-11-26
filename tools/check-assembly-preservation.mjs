@@ -14,7 +14,8 @@ const includes={};
 function collect(s){for(const m of s.matchAll(/^%include\s+"([^"]+)"/gim)){const n=m[1];assert.match(n,/^[A-Z0-9_]{1,8}\.(ASM|INC)$/);if(n in includes)continue;includes[n]=read(new URL('../src/'+(n==='RT.INC'?'generated/runtime.inc':n.toLowerCase()),import.meta.url));collect(includes[n]);}}
 collect(source);
 function expand(s,files){return s.replace(/^%include\s+"([^"]+)"[^\n]*/gim,(_,n)=>expand(files[n],files));}
-function symbols(s){return [...new Set([...s.matchAll(/^([A-Z_][A-Z_0-9]*)(?::|\s+EQU\b)/gm)].map(m=>m[1]))].sort();}
+// Names are taken in any case, as the assembler takes them.
+function symbols(s){return [...new Set([...s.matchAll(/^([A-Za-z_][A-Za-z_0-9]*)(?::|\s+EQU\b)/gim)].map(m=>m[1].toUpperCase()))].sort();}
 function receipt(names){let s='\n  DB "BZSY"\n';for(let i=0;i<names.length;i+=4)s+='  DW '+names.slice(i,i+4).join(',')+'\n';return s;}
 function compare(name,oldText,newText,oldIncludes,newIncludes){
  const names=symbols(expand(oldText,oldIncludes));assert.deepEqual(symbols(expand(newText,newIncludes)),names,name+' symbol inventory');

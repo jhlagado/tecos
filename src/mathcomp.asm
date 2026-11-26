@@ -6,57 +6,57 @@
 ; on the top two, through the maths
 ; module.
 
-XPRMATH:
+xpRMath:
   sub $BA        ; n, SQR 0 to ATN 7
   ld (XPHSEL),a
   cp 1           ; RND is independent
-  jr nz,XPRMF
-  call RNDUSE    ; RND alone
-  jr XPRMFS
+  jr nz,xpRMf
+  call rndUse    ; RND alone
+  jr xpRMfS
 
-XPRMF:
-  call MFUSE
+xpRMf:
+  call mfUse
 
-XPRMFS:
-  ld a,(XPDEPTH)
+xpRMfS:
+  ld a,(XpDepth)
   dec a          ; the argument
-  call XPSLOT
+  call xpSlot
   rst $28        ; LD HL,slot
   ld de,MF_ENT
-  call MFCALLA   ; LD A,n: CALL MF_FN
-  jp XPCBOK      ; the depth stays
+  call mfCallA   ; LD A,n: CALL MF_FN
+  jp xpCbOk      ; the depth stays
 
-XPRPOW:
-  call MFUSE     ; the maths module
-  call XPPAIR    ; left and right
+xpRpow:
+  call mfUse     ; the maths module
+  call xpPair    ; left and right
   ld hl,(NOUTMF)
   ld de,MF_PWR
-  call CALLREL   ; CALL MF_POW
-  jp XPSETOK     ; free the right slot
+  call callRel   ; CALL MF_POW
+  jp xpSetOk     ; free the right slot
 
 ; Select the maths module and the
 ; arithmetic, floor and conversions it
 ; uses. A, B, C and F change.
 
-MFUSE:
-  call SETGO     ; transfer for errors
+mfUse:
+  call setGo     ; transfer for errors
   ld (MODMF),a   ; and this one
   ld a,1+8+64    ; arithmetic, floor
-  jp XPSELECT    ; and conversions
+  jp xpSelect    ; and conversions
 
 ; Select RND with the same numeric ABI,
 ; but none of the other maths routines.
 
-RNDUSE:
-  call SETGO
+rndUse:
+  call setGo
   ld (MODRND),a  ; the RNG module
   ld a,1+8       ; arithmetic, floor
-  jp XPSELECT
+  jp xpSelect
 
 ; Emit LD A,XPHSEL and CALL the selected
 ; maths entry, at offset DE.
 
-MFCALLA:
+mfCallA:
   ld a,$3E       ; LD A,function
   rst $08
   ld a,(XPHSEL)  ; the function number
@@ -64,10 +64,10 @@ MFCALLA:
   ld hl,(NOUTMF)
   ld a,(XPHSEL)
   cp 1           ; the RND entry?
-  jr nz,MFCBASE
+  jr nz,mfCBase
   ld hl,(NOUTRND)
   ld de,RN_ENT
 
-MFCBASE:
-  jp CALLREL     ; relocated entry
+mfCBase:
+  jp callRel     ; relocated entry
 

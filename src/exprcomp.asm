@@ -1,5 +1,5 @@
 ; The expression compiler: the callbacks
-; XPPARSE calls to emit code, and the
+; xpParse calls to emit code, and the
 ; PRINT and LET forms that use them.
 ; Generated code holds every value in a
 ; five-byte slot of the arena at
@@ -21,29 +21,29 @@
 ; moved only once its payload is
 ; written.
 
-; Code goes out through EMIT, WORDOUT,
-; EMITS, LDHLW and EMITW (RST 1, 2, 3, 5
+; Code goes out through emit, wordOut,
+; emits, ldHlw and emitW (RST 1, 2, 3, 5
 ; and 6). Each advances POS, and a full
 ; record is written through the BDOS,
 ; which may change IX, IY and the
 ; alternates. So every callback starts
-; with XSAVE and leaves through XPCBRET,
+; with xSave and leaves through xpCbRet,
 ; which restore them for the parser.
 
 ; A callback returns status A: 0 for
 ; success, 2 for a form not implemented
 ; and 4 for a literal out of range. A
-; type mismatch is TYPERR, a full layout
-; CAPACITY and a module first needed
-; after pass 1 CHANGED, each jumped to
+; type mismatch is typErr, a full layout
+; capacity and a module first needed
+; after pass 1 changed, each jumped to
 ; at once.
 
 ; Select the 16-bit conversions and the
-; floor they use, as XPSELECT does.
+; floor they use, as xpSelect does.
 
-SELCV:
+selCv:
   ld a,64+8      ; conversions, floor
-  jr XPSELECT
+  jr xpSelect
 
 ; Select the runtime modules in mask A,
 ; MODMATH's bits: 1 arithmetic, 2 unary,
@@ -51,9 +51,9 @@ SELCV:
 ; compare, 32 logic and 64 the 16-bit
 ; conversions. Pass 1 adds them. Later
 ; passes have a fixed layout, so a new
-; one is CHANGED. A, B, C and F change.
+; one is changed. A, B, C and F change.
 
-XPSELECT:
+xpSelect:
   ld b,a         ; the request
   ld a,(MODMATH)
   ld c,a
@@ -63,7 +63,7 @@ XPSELECT:
   ld c,a         ; the new mask
   ld a,(PASS)
   cp 1           ; pass 1?
-  jp nz,CHANGED  ; no: too late
+  jp nz,changed  ; no: too late
   ld a,c
   ld (MODMATH),a
   ret
@@ -76,27 +76,27 @@ XPSELECT:
 ; otherwise. HL moves past the spaces.
 ; A changes.
 
-XPHASOP:
+xpHasOp:
   rst $20        ; A = the next byte
   cp $5C         ; the \ operator
-  jr z,XPISOP
+  jr z,xpIsOp
   cp $DC         ; XOR
-  jr z,XPISOP
+  jr z,xpIsOp
   cp $DD         ; MOD
-  jr z,XPISOP
+  jr z,xpIsOp
   cp $AA         ; below +
-  jr c,XPNOOP
+  jr c,xpNoOp
   cp $B4         ; above <
-  jr nc,XPNOOP
+  jr nc,xpNoOp
 
-XPISOP:
+xpIsOp:
 
-RETNZ1:
+retNz1:
   ld a,1         ; NZ: an operator
   or a
   ret
 
-XPNOOP:
+xpNoOp:
   xor a          ; Z: none
   ret
 
@@ -109,69 +109,69 @@ XPNOOP:
 ; body, in FNMODE, records its peak in
 ; FNPEAK. Otherwise pass 1 reserves the
 ; peak in XPMAXALL, and a later pass
-; needing more is CHANGED. Main
+; needing more is changed. Main
 ; registers change.
 
-XPRUN:
+xpRun:
   ld hl,(XPSOURCE)
   push hl        ; the start
   ld b,0         ; its length
 
-XPCOUNTL:
+xpCountL:
   ld a,(hl)
   or a           ; the line's end?
-  jr z,XPSTART
+  jr z,xpStart
   inc hl
   inc b          ; one more byte
-  jr XPCOUNTL
+  jr xpCountL
 
-XPSTART:
+xpStart:
   pop hl         ; the start
   push bc        ; B = the length
   push hl
   ld a,4         ; the slots
-  call XPSELECT
-  call SETGO     ; it raises errors
+  call xpSelect
+  call setGo     ; it raises errors
 
 ; The main parse frees every slot first.
 ; A DEF body keeps the caller's.
 
   ld a,(FNMODE)  ; inside a DEF body?
   or a
-  call z,XPEMPTY
+  call z,xpEmpty
   pop hl
   pop bc         ; HL, B = the span
-  call XPPARSE   ; A = the status
+  call xpParse   ; A = the status
   ld (XPCALLST),a
   ld (XPTAIL),hl
   ld a,b
   ld (XPREST),a  ; the tail
   ld a,(FNMODE)
   or a           ; a DEF body?
-  jr z,XPRMAIN
+  jr z,xpRMain
   ld a,c         ; its own peak
   ld (FNPEAK),a
-  jr XPRREADY
+  jr xpRReady
 
-XPRMAIN:
+xpRMain:
   ld a,(XPMAXALL)
   cp c           ; peak reserved?
-  jr nc,XPRREADY
+  jr nc,xpRReady
   ld a,(PASS)
   cp 1           ; pass 1?
-  jp nz,CHANGED  ; no: too late
+  jp nz,changed  ; no: too late
   ld a,c         ; the new peak
   ld (XPMAXALL),a
 
 ; Slot 0 holds the result, in a DEF body
 ; the first of its region.
 
-XPRREADY:
+xpRReady:
   call xpRwEnd   ; a word made f32
   ld a,(XPTYPES)
   ld (XPRTYPE),a
   xor a          ; slot 0
-  call XPSLOT    ; DE = its payload
+  call xpSlot    ; DE = its payload
   ld hl,(XPTAIL)
   ld a,(XPREST)  ; the tail
   ld b,a
@@ -181,41 +181,41 @@ XPRREADY:
 ; PRINT of an expression, entered by JP
 ; from PRINT's dispatch with the item at
 ; XPSOURCE. Emit the display of its
-; value, a number's through NGENDISP and
+; value, a number's through nGenDisp and
 ; a string's through RT_PRINT, then free
-; the slots and go on through PRINTEND
+; the slots and go on through printEnd
 ; at the tail. A parser failure is its
-; error, through XPSTAT. Main registers
+; error, through xpStat. Main registers
 ; change.
 
-EXPRPNT:
-  call XPRUN     ; compile it
-  call XPSTAT    ; its errors
+exprPnt:
+  call xpRun     ; compile it
+  call xpStat    ; its errors
   push hl        ; the tail
   ld a,(XPRTYPE)
   or a           ; a string?
-  jr nz,EXPRPST
-  call NGENDISP  ; show the number
+  jr nz,exprPSt
+  call nGenDisp  ; show the number
 
-EXPRPEND:
-  call XPEMPTY   ; free the slots
+exprPEnd:
+  call xpEmpty   ; free the slots
 
-PRPOPEND:
+prPopEnd:
   pop hl         ; the tail
-  jp PRINTEND
+  jp printEnd
 
 ; Print the string whose descriptor is
 ; in slot DE: the length, then the
 ; address of its bytes.
 
-EXPRPST:
+exprPSt:
   ld a,$2A       ; LD HL,(slot+1)
   rst $08
   inc de         ; the address field
   rst $10
   dec de         ; the length byte
   ld a,$3A       ; LD A,(slot)
-  call EMITW
+  call emitW
 
 ; LD B,A then CALL RT_PRINT, which
 ; prints B bytes from HL.
@@ -223,86 +223,86 @@ EXPRPST:
   rst $18
   DB 2,$47,$CD
   ld de,RT_PRINT
-  call RTWORD    ; with the console
-  jr EXPRPEND
+  call rtWord    ; with the console
+  jr exprPEnd
 
 ; LET of a value that needs the parser,
-; entered by JP from TRYLET with the
+; entered by JP from tryLet with the
 ; target's cell in TARGCELL, its kind in
 ; TARGTYPE and the value at XPSOURCE.
 ; The callbacks reuse TARGCELL, so the
 ; cell is kept in XPTARGET. A string's
 ; descriptor or a number's four bytes
 ; are copied to the cell, and an integer
-; target goes to EXPRINT. A kind
-; mismatch is TYPERR and anything after
-; the value SLICE. Then free the slots
+; target goes to exprInt. A kind
+; mismatch is typErr and anything after
+; the value slice. Then free the slots
 ; and go on to the next statement. Main
 ; registers change.
 
-EXPRLET:
+exprLet:
   ld hl,(TARGCELL)
   ld (XPTARGET),hl
   ld a,(TARGTYPE)
   cp 1           ; an integer target
   ld a,1         ; takes a word
-  jr z,EXLKW
+  jr z,exlKw
   xor a
 
-EXLKW:
+exlKw:
   ld (XPKEEPW),a
-  call XPRUN     ; compile it
-  call XPSTAT    ; its errors
+  call xpRun     ; compile it
+  call xpStat    ; its errors
 
 ; The result's slot.
 
   ld (SRCCELL),de
-  call VBOUND    ; nothing after it
+  call vBound    ; nothing after it
   ld a,(XPRTYPE)
   and 1          ; a word is a number
   ld c,a         ; the value's type
   ld a,(TARGTYPE)
   cp 2           ; a string target
   ld a,1         ; wants type 1
-  jr z,EXLTYPE
+  jr z,exlType
   xor a          ; a number wants 0
 
-EXLTYPE:
+exlType:
   cp c
-  jp nz,TYPERR   ; the types differ
+  jp nz,typErr   ; the types differ
   or a           ; a string?
-  jr z,EXLNUM
-  push hl        ; for XPEMPNX
+  jr z,exlNum
+  push hl        ; for xpEmpnx
   ld de,(SRCCELL)
   rst $28        ; LD HL,slot
   ld de,(XPTARGET)
   ld (XPVALADR),de
-  call XPCOPY3   ; LD DE,cell: LDIR
-  jp XPEMPNX     ; next statement
+  call xpCopy3   ; LD DE,cell: LDIR
+  jp xpEmpnx     ; next statement
 
-EXLNUM:
+exlNum:
   ld a,(TARGTYPE)
   cp 1           ; an integer target?
-  jp z,EXPRINT
+  jp z,exprInt
   or a           ; only 0 is left
-  jp nz,TYPERR
+  jp nz,typErr
 
-; NCOPYVAL copies SRCCELL to TARGCELL,
+; nCopyVal copies SRCCELL to TARGCELL,
 ; which the callbacks changed.
 
   push hl        ; the tail
   ld hl,(XPTARGET)
   ld (TARGCELL),hl
   pop hl
-  call NCOPYVAL  ; the four bytes
-  push hl        ; for XPEMPNX
-  jp XPEMPNX     ; next statement
+  call nCopyVal  ; the four bytes
+  push hl        ; for xpEmpnx
+  jp xpEmpnx     ; next statement
 
 ; The parser's value callback, with HL
 ; and B at a number, string literal,
 ; variable, INKEY$, ERR, ERL, or an
 ; array or FN name. Emit code that puts
-; it in the next free slot, at XPDEPTH,
+; it in the next free slot, at XpDepth,
 ; and publish it, then return status 0
 ; with HL and B after it. An array or FN
 ; returns status 5, its cell in XPARCEL,
@@ -310,27 +310,27 @@ EXLNUM:
 ; its bracket. A bad FN is 1, a literal
 ; out of range 4 and any other form 2.
 
-XPATOM:
-  call XSAVE     ; the callback ABI
+xpAtom:
+  call xSave     ; the callback ABI
   ld a,(hl)
   cp 34          ; a string literal
-  jp z,XPASTR
+  jp z,xpAStr
   cp $A5         ; FN
-  jp z,XPAFN
+  jp z,xpAFn
   cp $CD         ; INKEY$
-  jp z,XPAKEY
+  jp z,xpAKey
   cp $D3         ; ERR
-  jp z,XPAERR
+  jp z,xpAErr
   cp $D4         ; ERL
-  jp z,XPAERL
+  jp z,xpAerl
   cp $D9         ; REG
-  jp z,XPAREG
+  jp z,xpAReg
 
-  call NLMARK    ; a numeric literal?
+  call nlMark    ; a numeric literal?
   cp 1           ; out of range
-  jp z,XPATOMOV
+  jp z,xpAtomOv
   cp 2           ; not a literal
-  jr z,XPANAME
+  jr z,xpAName
 
 ; A literal: CALL NUMLIT puts its f32
 ; value in the slot and publishes it.
@@ -338,43 +338,43 @@ XPATOM:
   ld (XPTAIL),hl
   ld a,b
   ld (XPREST),a  ; the tail
-  call XPDVAL    ; DE = the free slot
+  call xpDVal    ; DE = the free slot
   call xpLWord   ; a word, or else the
-  call c,NGENNUM
-  jr XPATOMOK
+  call c,nGenNum
+  jr xpAtomOk
 
 ; A name. An integer is read through the
 ; 16-bit conversions, so they are
 ; selected first.
 
-XPANAME:
-  call VPARG     ; inside VARPTR(?
-  jp z,XPAVAR
-  call NAMEKEY   ; A = its kind
-  jp c,XPAUNSUP  ; not a name
+xpAName:
+  call vpArg     ; inside VARPTR(?
+  jp z,xpAVar
+  call nameKey   ; A = its kind
+  jp c,xpAunsUp  ; not a name
   ld (XPAKIND),a
   ld a,(hl)
   cp '('         ; an array element
-  jp z,XPAOPEN
+  jp z,xpAOpen
   ld a,(XPAKIND)
   cp 1           ; an integer?
-  jr nz,XPANUM
-  call SELCV     ; its conversions
-  ld a,1         ; SELCV took A
-  jr XPACELL
+  jr nz,xpANum
+  call selCv     ; its conversions
+  ld a,1         ; selCv took A
+  jr xpACell
 
-XPANUM:
+xpANum:
   or a           ; a number?
-  jp nz,XPASVAR  ; no: a string
+  jp nz,xpAsVar  ; no: a string
 
-XPACELL:
-  call VCELL     ; DE = its cell
+xpACell:
+  call vCell     ; DE = its cell
   ld (SRCCELL),de
-  call XPATAIL   ; the tail after it
-  call XPDVAL    ; DE = the free slot
+  call xpATail   ; the tail after it
+  call xpDVal    ; DE = the free slot
   ld a,(XPAKIND)
   or a           ; an integer?
-  jp nz,XPAINT
+  jp nz,xpAInt
 
 ; An f32 variable: LD HL,cell, then CALL
 ; the loader, which refuses an invalid
@@ -403,185 +403,185 @@ XPACELL:
   inc de         ; slot+2
   rst $10
 
-XPAPUB:
-  call XPPUBL    ; publish a number
-  jr XPATOMOK
+xpAPub:
+  call xpPubL    ; publish a number
+  jr xpAtomOk
 
-XPAPUBT:
-  call XPPUBT    ; publish type A
+xpAPubT:
+  call xpPubT    ; publish type A
 
-XPATOMOK:
+xpAtomOk:
   ld hl,(XPTAIL)
   ld a,(XPREST)  ; the tail
   ld b,a
-  jp XPCBOK      ; success
+  jp xpCbOk      ; success
 
 ; A string literal: store its
 ; descriptor in the slot, then publish
 ; it as a string.
 
-XPASTR:
-  call QLIT      ; HL after the literal
-  call XPATAIL   ; its tail
-  call XPDVAL    ; DE = the free slot
+xpAStr:
+  call qLit      ; HL after the literal
+  call xpATail   ; its tail
+  call xpDVal    ; DE = the free slot
   ld (TARGCELL),de
-  call GENSTORE  ; descriptor and bytes
+  call genStore  ; descriptor and bytes
   ld a,1         ; a string
-  jr XPAPUBT
+  jr xpAPubT
 
 ; INKEY$: ST_KEY puts the key pressed,
 ; or "", in the slot. A DEF body may not
 ; allocate strings, so there it is
 ; status 2.
 
-XPAKEY:
+xpAKey:
   ld a,(FNMODE)
   or a           ; in a DEF body?
-  jp nz,XPAUNSUP
+  jp nz,xpAunsUp
   inc hl         ; past the token
-  call XPATAIL
-  call XPDVAL    ; DE = the free slot
+  call xpATail
+  call xpDVal    ; DE = the free slot
   ld a,1         ; strings selected
   ld (MODSTR),a
-  call LDDEW     ; LD DE,slot
+  call ldDew     ; LD DE,slot
   ld hl,(NOUTSTR)
   ld de,SR_KEY
-  call CALLREL   ; CALL ST_KEY
+  call callRel   ; CALL ST_KEY
   ld a,1         ; a string
-  jr XPAPUBT
+  jr xpAPubT
 
 ; ERR and ERL: the transfer module's
 ; entry puts the last trapped error's
 ; number or line in the slot as an f32
 ; value.
 
-XPAERR:
+xpAErr:
   ld de,GOERRF   ; the number
-  jr XPAERX
+  jr xpAerx
 
-XPAERL:
+xpAerl:
   ld de,GOERLF   ; the line
 
-XPAERX:
+xpAerx:
   push de        ; the entry
   inc hl         ; past the token
-  call XPATAIL
-  call SETGO     ; the transfer module
-  call XPDVAL    ; DE = the free slot
-  call LDDEW     ; LD DE,slot
+  call xpATail
+  call setGo     ; the transfer module
+  call xpDVal    ; DE = the free slot
+  call ldDew     ; LD DE,slot
   ld a,$CD       ; CALL the entry
   rst $08
   pop de
-  call GOWORD    ; relocated with it
+  call goWord    ; relocated with it
   xor a          ; a number
-  jp XPAPUBT
+  jp xpAPubT
 
 ; A string variable: copy its three-byte
 ; descriptor into the slot.
 
-XPASVAR:
+xpAsVar:
   ld a,2         ; a string
-  call VCELL     ; DE = its cell
+  call vCell     ; DE = its cell
   ld (SRCCELL),de
-  call XPATAIL   ; the tail after it
-  call XPDVAL    ; DE = the free slot
+  call xpATail   ; the tail after it
+  call xpDVal    ; DE = the free slot
   ld de,(SRCCELL)
   rst $28        ; LD HL,cell
-  call XPCOPY3   ; LD DE,slot: LDIR
+  call xpCopy3   ; LD DE,slot: LDIR
   ld a,1         ; a string
-  jp XPAPUBT
+  jp xpAPubT
 
 ; Emit LD DE,n, with n the address in
 ; XPVALADR, then LD BC,3 and LDIR, which
 ; copy a descriptor from HL to it. Main
 ; registers change.
 
-XPCOPY3:
+xpCopy3:
   ld de,(XPVALADR)
-  call LDDEW     ; LD DE,n
+  call ldDew     ; LD DE,n
 
   ld a,3         ; a descriptor's size
-  jp LDIRA       ; LD BC,3 and LDIR
+  jp lDirA       ; LD BC,3 and LDIR
 
 ; An array name: return status 5 with
 ; its cell in XPARCEL, marker F0h in
 ; XPAMARK and HL and B at its bracket,
 ; for the parser to push.
 
-XPAOPEN:
+xpAOpen:
   ld a,$F0       ; an array's marker
   ld (XPAMARK),a
   ld a,(XPAKIND)
-  call ACELL     ; DE = the array's cell
+  call aCell     ; DE = the array's cell
   ld (XPARCEL),de
 
-XPAOPEN2:
-  call XPATAIL   ; the tail at (
+xpAOpen2:
+  call xpATail   ; the tail at (
   ld hl,(XPTAIL)
   ld a,(XPREST)
   ld b,a         ; HL, B at it
   ld a,5         ; it opens
-  jp XPCBRET
+  jp xpCbRet
 
 ; FN name( opens as an array does, with
 ; the function's cell and marker F2h. A
 ; string name, or no bracket, is
 ; SYNTAX.
 
-XPAFN:
+xpAFn:
   inc hl         ; past FN
   rst $20        ; spaces may follow
-  call NAMEKEY   ; the function's name
-  jr c,XPAFNBAD
+  call nameKey   ; the function's name
+  jr c,xpAFnBad
   cp 2           ; numeric only
-  jr nc,XPAFNBAD
+  jr nc,xpAFnBad
   ld a,(hl)
   cp '('         ; its argument
-  jr nz,XPAFNBAD
-  call FCELL     ; DE = its cell
+  jr nz,xpAFnBad
+  call fCell     ; DE = its cell
   ld (XPARCEL),de
   ld a,$F2       ; FN's marker
   ld (XPAMARK),a
-  jr XPAOPEN2
+  jr xpAOpen2
 
-XPAFNBAD:
+xpAFnBad:
 
-XPCBSYN:
+xpCbsyn:
   ld a,1         ; SYNTAX
-  jp XPCBRET
+  jp xpCbRet
 
 ; Record the tail at HL in XPTAIL, and
 ; in XPREST its count of bytes left,
 ; from the parser's cursor at this
 ; value. A tail outside the span is
-; CAPACITY. B survives; A, C, DE and HL
+; capacity. B survives; A, C, DE and HL
 ; change.
 
-XPATAIL:
+xpATail:
   ld (XPTAIL),hl
-  ld de,(XPINPUT)
+  ld de,(XpInput)
   or a
   sbc hl,de      ; bytes consumed
   ld a,h
   or a           ; over 255?
-  jp nz,CAPACITY
+  jp nz,capacity
   ld c,l
-  ld a,(XPLEFT)  ; the span left
+  ld a,(XpLeft)  ; the span left
   sub c
-  jp c,CAPACITY  ; past its end
+  jp c,capacity  ; past its end
   ld (XPREST),a  ; the tail's count
   ret
 
-XPATOMOV:
+xpAtomOv:
   ld a,4         ; out of range
-  jp XPCBRET
+  jp xpCbRet
 
-XPAUNSUP:
+xpAunsUp:
   ld a,2         ; not implemented
-  jp XPCBRET
+  jp xpCbRet
 
 ; The parser's operation callback, for
-; operator A, with XPDEPTH already
+; operator A, with XpDepth already
 ; lowered for a binary one. Emit the
 ; operation on the top slots: the result
 ; replaces the left, or only, operand,
@@ -590,88 +590,88 @@ XPAUNSUP:
 ; strings + and the relations, which
 ; give a number. Return status A, 2 for
 ; a form not implemented. A type
-; mismatch is TYPERR.
+; mismatch is typErr.
 
-XPREDUCE:
+xpReduce:
   ld (XPGOP),a   ; the operator
-  call XSAVE     ; the callback ABI
-  ld a,(XPDEPTH)
+  call xSave     ; the callback ABI
+  ld a,(XpDepth)
   dec a          ; left or only one
-  call XPTYGET
+  call xpTyGet
   ld c,a         ; its type
   ld a,(XPGOP)
-  call XPUNOP    ; unary?
-  jr nz,XPRBIN
+  call xpUnOp    ; unary?
+  jr nz,xpRBin
   ld a,c
   cp 2           ; a word?
   jp z,xpRuWord
   or a           ; numbers only
-  jp nz,TYPERR
-  jr XPRDISP
+  jp nz,typErr
+  jr xpRDisp
 
-XPRBIN:
-  ld a,(XPDEPTH)
-  call XPTYGET   ; the right one's
+xpRBin:
+  ld a,(XpDepth)
+  call xpTyGet   ; the right one's
   cp c           ; the same?
   jp nz,xpRMix
   or a           ; two numbers?
-  jr z,XPRDISP
+  jr z,xpRDisp
   cp 2           ; two words?
   jp z,xpRWord
   ld a,(XPGOP)
   cp $AA         ; + joins strings
-  jp z,XPRCAT
+  jp z,xpRCat
   cp $E1         ; relations compare
-  jp nc,XPRSCMP
-  jp TYPERR      ; nothing else does
+  jp nc,xpRSCmp
+  jp typErr      ; nothing else does
 
-XPRDISP:
+xpRDisp:
   ld a,(XPGOP)
   cp $BA         ; below SQR
-  jr c,XPRDSP1
+  jr c,xpRdsp1
   cp $C2         ; SQR to ATN
-  jp c,XPRMATH
+  jp c,xpRMath
 
-XPRDSP1:
+xpRdsp1:
   cp $B5         ; INT
-  jp z,XPRFLOOR
+  jp z,xpRFloor
   cp $B4         ; SGN
-  jr z,XPRNEG
+  jr z,xpRNeg
   cp $B6         ; ABS
-  jr z,XPRNEG
+  jr z,xpRNeg
   cp $D0         ; unary minus
-  jr z,XPRNEG
+  jr z,xpRNeg
   cp $E1         ; a relation
-  jp nc,XPRREL
+  jp nc,xpRRel
   cp $A8         ; NOT
-  jp z,XPRNOT
+  jp z,xpRNot
   cp 175         ; AND, AFh
-  jp z,XPRLOG
+  jp z,xpRLog
   cp $B0         ; OR
-  jp z,XPRLOG
+  jp z,xpRLog
   cp $DC         ; XOR
-  jp z,XPRLOG
+  jp z,xpRLog
   cp $5C         ; the \ operator
-  jp z,XPRIDM
+  jp z,xpRidm
   cp $DD         ; MOD
-  jp z,XPRIDM
+  jp z,xpRidm
 
 ; + - * and / are left, and ^. The
 ; parser gives no other operator.
 
   cp $AA         ; below +
-  jp c,XPAUNSUP
+  jp c,xpAunsUp
   cp $AE         ; ^
-  jp z,XPRPOW
-  jp nc,XPAUNSUP
+  jp z,xpRpow
+  jp nc,xpAunsUp
 
 ; LD HL,left, LD DE,right and LD A,n,
 ; n 0 to 3 for + - * /, then CALL the
 ; binary helper.
 
   ld a,1         ; arithmetic
-  call XPSELECT
-  call XPPAIR    ; LD HL,l: LD DE,r
+  call xpSelect
+  call xpPair    ; LD HL,l: LD DE,r
   ld a,$3E       ; LD A,n
   rst $08
   ld a,(XPGOP)
@@ -681,53 +681,53 @@ XPRDSP1:
   rst $08
   ld de,(NOUTBIN)
   rst $10
-  jp XPSETOK     ; free the right slot
+  jp xpSetOk     ; free the right slot
 
 ; Minus, ABS and SGN: LD HL,slot and LD
 ; A,n, then CALL the unary helper, with
 ; n 0 for minus, 1 ABS and 2 SGN.
 
-XPRNEG:
+xpRNeg:
   ld a,2         ; unary
-  call XPSELECT
-  ld a,(XPDEPTH)
+  call xpSelect
+  ld a,(XpDepth)
   dec a          ; the operand
-  call XPSLOT
+  call xpSlot
   rst $28        ; LD HL,slot
   ld a,$3E       ; LD A,n
   rst $08
   ld a,(XPGOP)
   cp $B4         ; SGN is 2
   ld a,2
-  jr z,XPRUNID
+  jr z,xpRunId
   ld a,(XPGOP)
   cp $B6         ; ABS is 1
   ld a,1
-  jr z,XPRUNID
+  jr z,xpRunId
   xor a          ; minus is 0
 
-XPRUNID:
+xpRunId:
   rst $08        ; n
   ld a,$CD       ; CALL the helper
   rst $08
   ld de,(NOUTUNA)
   rst $10
-  jp XPCBOK      ; the depth stays
+  jp xpCbOk      ; the depth stays
 
 ; INT: CALL the floor helper on the
 ; slot, in place.
 
-XPRFLOOR:
+xpRFloor:
   ld a,8         ; the floor
-  call XPSELECT
-  ld a,(XPDEPTH)
+  call xpSelect
+  ld a,(XpDepth)
   dec a          ; the operand
-  call XPSLOT
+  call xpSlot
   rst $28        ; LD HL,slot
   ld a,$CD       ; CALL the floor
   ld de,(NOUTFLO)
-  call EMITW
-  jp XPCBOK      ; the depth stays
+  call emitW
+  jp xpCbOk      ; the depth stays
 
 ; A relation compares the two top values
 ; and leaves -1 or 0 in the left one;
@@ -735,36 +735,36 @@ XPRFLOOR:
 ; 16-bit integers. Both release the
 ; right value as binary arithmetic does.
 
-XPRREL:
+xpRRel:
   ld a,16        ; comparison
-  call XPSELECT
+  call xpSelect
   ld a,(XPGOP)
   and 7          ; the relation mask
   ld hl,(NOUTCMP)
-  jr XPRPAIR
+  jr xpRPair
 
-XPRLOG:
+xpRLog:
   ld a,32+8      ; logic and floor
-  call XPSELECT
+  call xpSelect
   ld a,(XPGOP)
   ld b,1         ; AND is 1
   cp 175
-  jr z,XPRLOGOP
+  jr z,xpRLogOp
   inc b          ; OR is 2
   cp $B0
-  jr z,XPRLOGOP
+  jr z,xpRLogOp
   inc b          ; XOR is 3
 
-XPRLOGOP:
+xpRLogOp:
   ld a,b
   ld hl,(NOUTLOG)
 
-XPRPAIR:
+xpRPair:
   ld (XPHELP),hl
   ld (XPHSEL),a  ; its selector
-  call XPPAIR    ; left and right
-  call XPRCALL   ; LD A,n: CALL it
-  jp XPSETOK     ; free the right slot
+  call xpPair    ; left and right
+  call xpRCall   ; LD A,n: CALL it
+  jp xpSetOk     ; free the right slot
 
 ; Join two strings, or compare them
 ; into a number. Both leave the result
@@ -772,62 +772,62 @@ XPRPAIR:
 ; right one. A DEF body may not allocate
 ; strings, so a join there is status 2.
 
-XPRCAT:
+xpRCat:
   ld a,(FNMODE)
   or a           ; a DEF body?
   ld a,2         ; not implemented
-  jp nz,XPCBRET
+  jp nz,xpCbRet
   xor a          ; no relation mask
   ld de,SR_CAT   ; ST_CAT's offset
-  jr XPRSTR
+  jr xpRStr
 
-XPRSCMP:
+xpRSCmp:
   and 7          ; the relation mask
   ld de,SR_CMP   ; ST_CMP's offset
 
-XPRSTR:
+xpRStr:
   ld (XPHSEL),a  ; the selector
   ld hl,(NOUTSTR)
   add hl,de      ; relocated entry
   ld (XPHELP),hl
-  call SETGO     ; transfer for errors
+  call setGo     ; transfer for errors
   ld (MODSTR),a  ; and this one
-  call XPPAIR    ; left and right
-  call XPRCALL   ; LD A,n: CALL it
+  call xpPair    ; left and right
+  call xpRCall   ; LD A,n: CALL it
   ld a,(XPGOP)
   cp $AA         ; a join stays string
   ld a,1
-  jr z,XPRSTY
+  jr z,xpRstY
   xor a          ; a comparison is f32
 
-XPRSTY:
-  call XPTYSET   ; the result's type
-  jp XPSETOK     ; free the right slot
+xpRstY:
+  call xpTySet   ; the result's type
+  jp xpSetOk     ; free the right slot
 
 ; Return Z when operator A is unary:
 ; minus, NOT, SGN, INT, ABS or SQR to
 ; ATN. A survives a Z return and is FFh
 ; after NZ.
 
-XPUNOP:
+xpUnOp:
   cp $D0         ; minus
   ret z
   cp $A8         ; NOT
   ret z
-  call ISUNFN    ; a function?
-  jr nc,XPUNO
+  call isUnFn    ; a function?
+  jr nc,xpUNo
   cp a           ; Z: a function
   ret
 
-XPUNO:
+xpUNo:
   or $FF         ; NZ: binary
   ret
 
-; Record type A for the slot XPSLOT last
+; Record type A for the slot xpSlot last
 ; named, by its index in this parse. A
 ; survives; HL and DE change.
 
-XPTYSET:
+xpTySet:
   ld hl,XPTYPES
   ld de,(XPLASTI)
   add hl,de      ; its type byte
@@ -838,7 +838,7 @@ XPTYSET:
 ; a number and 1 for a string. HL and
 ; DE change.
 
-XPTYGET:
+xpTyGet:
   ld hl,XPTYPES
   ld e,a
   ld d,0         ; slot index
@@ -849,24 +849,24 @@ XPTYGET:
 ; NOT: CALL the logic helper, selector
 ; 0, on the top value, in place.
 
-XPRNOT:
+xpRNot:
   ld a,32+8      ; logic and floor
-  call XPSELECT
+  call xpSelect
   xor a          ; NOT is 0
   ld (XPHSEL),a  ; the selector
   ld hl,(NOUTLOG)
   ld (XPHELP),hl
-  ld a,(XPDEPTH)
+  ld a,(XpDepth)
   dec a          ; the operand
-  call XPSLOT
+  call xpSlot
   rst $28        ; LD HL,slot
-  call XPRCALL   ; LD A,0: CALL it
-  jr XPCBOK      ; the depth stays
+  call xpRCall   ; LD A,0: CALL it
+  jr xpCbOk      ; the depth stays
 
 ; Emit LD A,XPHSEL then CALL XPHELP.
 ; Main registers change.
 
-XPRCALL:
+xpRCall:
   ld a,$3E       ; LD A,n
   rst $08
   ld a,(XPHSEL)  ; n
@@ -874,28 +874,28 @@ XPRCALL:
   ld a,$CD       ; CALL the helper
   rst $08
   ld de,(XPHELP)
-  jp WORDOUT     ; its address
+  jp wordOut     ; its address
 
-; The callbacks' exits. XPSETOK first
+; The callbacks' exits. xpSetOk first
 ; moves evalTop past the slot at
-; XPVALADR, freeing any above it. XPCBOK
-; returns success and XPCBRET status A.
-; Each restores what XSAVE saved, with
-; the stack as XSAVE left it, and
+; XPVALADR, freeing any above it. xpCbOk
+; returns success and xpCbRet status A.
+; Each restores what xSave saved, with
+; the stack as xSave left it, and
 ; returns to the parser.
 
-XPSETOK:
-  call XPSETTOP
+xpSetOk:
+  call xpSetTop
 
-XPCBOK:
+xpCbOk:
   xor a          ; success
 
-XPCBRET:
+xpCbRet:
   ex af,af'      ; keep the status
   pop af         ; the saved AF'
   ex af,af'      ; back in place
 
-XRESTORE:
+xRestore:
   exx
   pop hl         ; HL'
   pop de         ; DE'
@@ -907,72 +907,72 @@ XRESTORE:
 
 ; DE = the payload of slot A of this
 ; parse, at NOUTEVL+5*(XPSBASE+A)+1,
-; with XPLASTI = A for XPTYSET. A slot
+; with XPLASTI = A for xpTySet. A slot
 ; past 255 or the top of memory is
-; CAPACITY. BC survives; AF, DE and HL
+; capacity. BC survives; AF, DE and HL
 ; change.
 
-XPSLOT:
+xpSlot:
   ld l,a
   ld h,0         ; HL = the index
   ld (XPLASTI),hl
   ld a,(XPSBASE)
   add a,l        ; a DEF body's region
   ld l,a
-  jp c,CAPACITY  ; past slot 255
+  jp c,capacity  ; past slot 255
   ld e,l
   ld d,h         ; DE = the index
   add hl,hl
   add hl,hl      ; times 4
   add hl,de      ; times 5
   ld de,(NOUTEVL)
-  call MADD      ; the slot's tag
+  call mAdd      ; the slot's tag
   inc hl         ; its payload
   ex de,hl       ; DE = the payload
   ret
 
 ; DE = the payload of the next free
-; slot, at XPDEPTH, where a new value
-; goes, also kept in XPVALADR. XPSLOTV
+; slot, at XpDepth, where a new value
+; goes, also kept in XPVALADR. xpSlotV
 ; does the same for slot A. BC survives.
 
-XPDVAL:
-  ld a,(XPDEPTH)
+xpDVal:
+  ld a,(XpDepth)
 
-XPSLOTV:
-  call XPSLOT    ; DE = its payload
+xpSlotV:
+  call xpSlot    ; DE = its payload
   ld (XPVALADR),de
   ret
 
 ; For the top two values, the right one
-; at XPDEPTH: keep the right payload in
+; at XpDepth: keep the right payload in
 ; XPRIGHT and the left one, which takes
 ; the result, in XPVALADR, then emit LD
-; HL,left and LD DE,right. XPPAIRL stops
+; HL,left and LD DE,right. xpPairL stops
 ; after LD HL. BC survives.
 
-XPPAIR:
-  call XPPAIRL
+xpPair:
+  call xpPairL
   ld de,(XPRIGHT)
-  jp LDDEW       ; LD DE,right
+  jp ldDew       ; LD DE,right
 
-XPPAIRL:
-  ld a,(XPDEPTH)
-  call XPSLOT    ; the right value
+xpPairL:
+  ld a,(XpDepth)
+  call xpSlot    ; the right value
   ld (XPRIGHT),de
-  ld a,(XPDEPTH)
+  ld a,(XpDepth)
   dec a          ; the left one
-  call XPSLOTV   ; also the result
-  jp LDHLW       ; LD HL,left
+  call xpSlotV   ; also the result
+  jp ldHlw       ; LD HL,left
 
 ; Save IX, IY, BC', DE', HL' and AF' in
-; the order XPCBRET restores them, above
+; the order xpCbRet restores them, above
 ; the callback's return to the parser.
-; IX is left holding XSAVE's return
+; IX is left holding xSave's return
 ; address. AF and the main registers
 ; survive.
 
-XSAVE:
+xSave:
   ex (sp),ix     ; IX = the return
   push iy        ; the caller's IY
   exx
@@ -987,23 +987,23 @@ XSAVE:
 
 ; Finish a value in the slot at
 ; XPVALADR: emit the store of its tag,
-; then evalTop past it. XPPUBL makes it
-; a number and XPPUBT type A, 1 for a
+; then evalTop past it. xpPubL makes it
+; a number and xpPubT type A, 1 for a
 ; string, also recorded in XPTYPES. A
 ; number is CALL PUBNUM and the tag's
 ; address, 5 bytes where the stores
 ; take 10. Main registers change.
 
-XPPUBL:
+xpPubL:
   xor a          ; a number
 
-XPPUBT:
-  call XPTYSET   ; its type in XPTYPES
+xpPubT:
+  call xpTySet   ; its type in XPTYPES
   or a
-  jr nz,XPPSTR
+  jr nz,xpPStr
   ld a,$CD       ; CALL PUBNUM
   ld de,RT_PUB
-  call EMITRT    ; with the console
+  call emitRt    ; with the console
   ld de,(XPVALADR)
   dec de         ; the tag byte
   rst $10
@@ -1012,7 +1012,7 @@ XPPUBT:
 ; A string: LD A,1, LD (tag),A, then
 ; evalTop.
 
-XPPSTR:
+xpPStr:
   ld a,$3E       ; LD A,1, tag 1
   rst $08
   ld a,1
@@ -1028,52 +1028,52 @@ XPPSTR:
 ; that it is the last live one. Main
 ; registers change.
 
-XPSETTOP:
+xpSetTop:
   ld hl,(XPVALADR)
   ld de,4        ; a payload's size
-  call MADD      ; the next slot's tag
-  jr XPTOPCD
+  call mAdd      ; the next slot's tag
+  jr xpTopCd
 
 ; Emit RST 5, which sets evalTop to the
 ; arena's base and so frees every slot.
 ; A changes.
 
-XPEMPTY:
+xpEmpty:
   ld a,$EF       ; RST 5
   rst $08
   ret
 
-XPTOPCD:
+xpTopCd:
   ex de,hl
   rst $28        ; LD HL,n
   ld a,$22       ; LD (evalTop),HL
   ld de,RT_CTX+8
-  jp EMITRT      ; with the console
+  jp emitRt      ; with the console
 
 ; An integer variable: CALL I16PUB, its
 ; cell and the slot, 7 bytes, which
 ; converts and publishes the value.
 
-XPAINT:
+xpAInt:
   call xpAWord   ; a word, unless an
-  jp nc,XPATOMOK
+  jp nc,xpAtomOk
 
-; XPAINTF is always the f32, as VARPTR
+; xpAIntF is always the f32, as VARPTR
 ; wants, whose caller then records it a
 ; number.
 
-XPAINTF:
+xpAIntF:
   ld de,I6_PUB   ; CALL I16PUB
-  call I16CALL
+  call i16Call
   ld de,(SRCCELL)
   rst $10        ; the cell
   ld de,(XPVALADR)
   rst $10        ; the slot
   xor a          ; a number
-  call XPTYSET   ; in XPTYPES
-  jp XPATOMOK
+  call xpTySet   ; in XPTYPES
+  jp xpAtomOk
 
-; LET into an integer, from EXPRLET with
+; LET into an integer, from exprLet with
 ; the value in the slot at SRCCELL, the
 ; cell in XPTARGET and HL at the tail.
 ; Emit a CALL of F32I16, which floors
@@ -1081,32 +1081,32 @@ XPAINTF:
 ; outside -32768..32767, then free the
 ; slots and go on to the next statement.
 
-EXPRINT:
-  push hl        ; for XPEMPNX
-  call SELCV     ; the conversions
+exprInt:
+  push hl        ; for xpEmpnx
+  call selCv     ; the conversions
   ld de,(SRCCELL)
   rst $28        ; LD HL,slot
   ld de,(XPTARGET)
-  call LDDEW     ; LD DE,cell
+  call ldDew     ; LD DE,cell
   ld a,(XPRTYPE)
   cp 2           ; a word?
-  jr z,EXPRIW
+  jr z,exprIw
   ld de,I6_TOI   ; F32I16
-  call I16CALL
-  jp XPEMPNX     ; next statement
+  call i16Call
+  jp xpEmpnx     ; next statement
 
 ; A word, or an f32 after an overflow:
 ; CALL WD_INT stores either.
 
-EXPRIW:
+exprIw:
   ld de,WO_INT
   call wdCall    ; CALL WD_INT
-  jp XPEMPNX     ; next statement
+  jp xpEmpnx     ; next statement
 
 ; Emit a CALL of the conversion module's
 ; entry at offset DE. BC survives; A, DE
 ; and HL change.
 
-I16CALL:
+i16Call:
   ld hl,(NOUTI16)
-  jp CALLREL     ; relocated entry
+  jp callRel     ; relocated entry

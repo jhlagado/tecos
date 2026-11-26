@@ -9,8 +9,8 @@
 ; allocates. Every other form goes to
 ; the expression compiler.
 
-; The GEN routines and VPRINT emit code
-; through EMIT, WORDOUT, EMITW and EMITS
+; The GEN routines and vPrint emit code
+; through emit, wordOut, emitW and emits
 ; (RST 1, 2, 6 and 3). Each advances POS
 ; and the output record, and a full
 ; record is written through the BDOS, so
@@ -29,7 +29,7 @@
 ; bytes, so the length fits in B.
 ; A, B and HL change.
 
-QLIT:
+qLit:
   inc hl         ; past the open quote
 
 ; The literal's first byte.
@@ -37,20 +37,20 @@ QLIT:
   ld (LITPTR),hl
   ld b,0         ; no bytes yet
 
-QLSCAN:
+qlScan:
   ld a,(hl)      ; next source byte
   or a           ; the line's end?
-  jr z,QLEND
+  jr z,qlEnd
   cp 34          ; the closing quote?
-  jr z,QLCLOSE
+  jr z,qlClose
   inc hl         ; part of the literal
   inc b
-  jr QLSCAN
+  jr qlScan
 
-QLCLOSE:
+qlClose:
   inc hl         ; past the quote
 
-QLEND:
+qlEnd:
   ld a,b         ; the byte count
   ld (LITLEN),a
   ret
@@ -62,164 +62,164 @@ QLEND:
 ; store directly: a numeric literal, a
 ; signed one too, into a number, and a
 ; literal or variable into a string.
-; Integer targets go to EXPRLET, and so
+; Integer targets go to exprLet, and so
 ; does any value with an operator, a
 ; bracket, NOT, a function or a sign
 ; before a variable.
 ; Jumps on to the next statement. Main
 ; registers change.
 
-TRYLET:
+tryLet:
   ld (ARSTART),hl
-  call NAMEKS    ; A = the target kind
+  call nameKs    ; A = the target kind
   ld (TARGTYPE),a
   ld a,(hl)      ; a bracket makes it
   cp '('         ; an array element
-  jp z,TRYARLET
+  jp z,tryArLet
   ld a,(TARGTYPE)
   ld a,(hl)
   cp $B2         ; the = token
-  jp nz,SLICE
+  jp nz,slice
   ld a,(TARGTYPE)
-  call VCELL     ; DE = the target cell
+  call vCell     ; DE = the target cell
   ld (TARGCELL),de
   inc hl         ; past =
   rst $20
 
-; The value's source, which EXPRLET
+; The value's source, which exprLet
 ; parses again from the start.
 
   ld (XPSOURCE),hl
   cp 34          ; a string literal?
-  jp z,VASSLIT
+  jp z,vAssLit
 
 ; An integer target floors its value,
 ; which only the expression path does,
-; unless INTLET finds a form it can
+; unless intLet finds a form it can
 ; compile as 16-bit code.
 
   ld a,(TARGTYPE)
   cp 1           ; an integer target?
-  jp z,INTLET
-  call NGETLIT   ; a numeric literal?
+  jp z,intLet
+  call nGetLit   ; a numeric literal?
   cp 2           ; no: maybe a name
-  jr z,VASSNAME
+  jr z,vAssName
   or a           ; 1 is out of range
-  jp nz,OVERR
-  call XPHASOP   ; an operator follows,
-  jp nz,EXPRLET  ; so precedence counts
-  call VBOUND    ; nothing else follows
+  jp nz,overR
+  call xpHasOp   ; an operator follows,
+  jp nz,exprLet  ; so precedence counts
+  call vBound    ; nothing else follows
   ld a,(TARGTYPE)
   or a           ; a number into a
-  jp nz,TYPERR   ; string is refused
-  call NGENVAL   ; store the f32 value
-  jp NEXTSTMT
+  jp nz,typErr   ; string is refused
+  call nGenVal   ; store the f32 value
+  jp nextStmt
 
 ; The value is not a literal. A sign
 ; before it, a bracket, NOT or a
 ; function all need the expression
 ; compiler.
 
-VASSNAME:
+vAssName:
   ld a,(NUNARY)  ; a sign was read?
   or a
-  jp nz,EXPRLET
+  jp nz,exprLet
   ld a,(hl)
   cp '('         ; a bracket
-  jp z,EXPRLET
+  jp z,exprLet
   cp $A8         ; NOT
-  jp z,EXPRLET
-  call ISFUNC    ; a function?
-  jp c,EXPRLET
+  jp z,exprLet
+  call isFunc    ; a function?
+  jp c,exprLet
 
 ; A variable. A number goes through the
 ; expression path too, which loads it
 ; with the check for an invalid value.
 ; Only a string variable is copied here.
 
-VANOFUNC:
-  call NAMEKEY   ; A = its kind
-  jp c,SLICE
+vaNofUnc:
+  call nameKey   ; A = its kind
+  jp c,slice
   ld (RHSTYPE),a
   ld a,(hl)
   cp '('         ; an array element
-  jp z,EXPRLET
+  jp z,exprLet
   ld a,(RHSTYPE)
   cp 2           ; a string?
-  jp nz,EXPRLET
-  call VCELL     ; DE = its cell
+  jp nz,exprLet
+  call vCell     ; DE = its cell
   ld (SRCCELL),de
-  call XPHASOP   ; an operator follows?
-  jp nz,EXPRLET
-  call VBOUND    ; nothing else follows
+  call xpHasOp   ; an operator follows?
+  jp nz,exprLet
+  call vBound    ; nothing else follows
   ld a,(RHSTYPE)
   ld c,a
   ld a,(TARGTYPE)
   cp c           ; a string into a
-  jp nz,TYPERR   ; number is refused
-  call GENCOPY   ; copy the descriptor
-  jp NEXTSTMT
+  jp nz,typErr   ; number is refused
+  call genCopy   ; copy the descriptor
+  jp nextStmt
 
 ; A string literal, unless an operator
 ; follows it.
 
-VASSLIT:
-  call QLIT      ; HL after it
+vAssLit:
+  call qLit      ; HL after it
   push hl
-  call XPHASOP   ; an operator follows?
+  call xpHasOp   ; an operator follows?
   pop hl
-  jp nz,EXPRLET
-  call VBOUND    ; nothing else follows
+  jp nz,exprLet
+  call vBound    ; nothing else follows
   ld a,(TARGTYPE)
   cp 2           ; a string into a
-  jp nz,TYPERR   ; number is refused
-  push hl        ; POPNXT takes it back
-  call GENSTORE
-  jp POPNXT      ; next statement
+  jp nz,typErr   ; number is refused
+  push hl        ; popNxt takes it back
+  call genStore
+  jp popNxt      ; next statement
 
 ; Return when the statement ends at HL,
 ; after spaces: the line's end, a colon
 ; or ELSE. Anything else is a form this
-; compiler does not take, SLICE's "Not
+; compiler does not take, slice's "Not
 ; implemented". A and HL change.
 
-VBOUND:
-  call SPENDST   ; the statement's end?
+vBound:
+  call spendSt   ; the statement's end?
   ret z
-  jp SLICE
+  jp slice
 
 ; PRINT of a variable, with HL at its
 ; name. A string variable's descriptor
 ; is loaded and printed by RT_PRINT, in
 ; ten bytes, and returns through
-; PRINTEND with HL after the name. A
-; number goes to NPRINTC, and an
+; printEnd with HL after the name. A
+; number goes to nPrintC, and an
 ; integer, an array element or a value
-; with an operator to EXPRPNT, which
+; with an operator to exprPnt, which
 ; finish the item themselves. Main
 ; registers change.
 
-VPRINT:
-  call NAMEKEY   ; A = its kind
-  jp c,SLICE
+vPrint:
+  call nameKey   ; A = its kind
+  jp c,slice
   ld (RHSTYPE),a
   cp 1           ; an integer?
-  jp z,EXPRPNT
+  jp z,exprPnt
   ld a,(hl)
   cp '('         ; an array element
-  jp z,EXPRPNT
+  jp z,exprPnt
 
-VPSCAL:
+vpscal:
   ld a,(RHSTYPE)
-  call VCELL     ; DE = its cell
-  call XPHASOP   ; an operator follows?
-  jp nz,EXPRPNT
+  call vCell     ; DE = its cell
+  call xpHasOp   ; an operator follows?
+  jp nz,exprPnt
   ld a,(RHSTYPE)
   or a           ; a number?
-  jp z,NPRINTC
+  jp z,nPrintC
   inc de         ; the pointer word
   ld a,$2A       ; LD HL,(cell+1)
-  call EMITW
+  call emitW
   ld a,$3A       ; LD A,(cell)
   rst $08
   dec de         ; the length byte
@@ -234,8 +234,8 @@ VPSCAL:
 ; RT_PRINT, relocated with the console.
 
   ld de,RT_PRINT
-  call RTWORD
-  jp PRINTEND    ; the rest of PRINT
+  call rtWord
+  jp printEnd    ; the rest of PRINT
 
 ; Emit the twelve bytes that copy the
 ; descriptor at SRCCELL to TARGCELL:
@@ -244,7 +244,7 @@ VPSCAL:
 ; safe: a string's bytes never change
 ; once made. HL and BC survive.
 
-GENCOPY:
+genCopy:
   ld a,$3A       ; LD A,(source len)
   rst $08
 
@@ -275,14 +275,14 @@ GENCOPY:
 ; the literal's bytes, which the code
 ; jumps over. An empty literal stores a
 ; zero pointer. A literal past the top
-; of memory is CAPACITY. Main registers
+; of memory is capacity. Main registers
 ; change.
 
-GENSTORE:
+genStore:
   ld hl,(POS)    ; this code's address
   ld de,14       ; the code before the
   add hl,de      ; literal's bytes
-  jp c,CAPACITY
+  jp c,capacity
   ld (STRADDR),hl
   ld a,$3E       ; LD A,length
   rst $08
@@ -303,10 +303,10 @@ GENSTORE:
   ld de,(STRADDR)
   ld a,(LITLEN)
   or a           ; empty?
-  jr nz,VSTRPTR
+  jr nz,vStrPtr
   ld de,0        ; then no pointer
 
-VSTRPTR:
+vStrPtr:
   rst $10
   ld a,$22       ; LD (target ptr),HL
   rst $08
@@ -314,4 +314,4 @@ VSTRPTR:
   ld de,(TARGCELL)
   inc de         ; after the length
   rst $10
-  jp LITJP       ; JP past the bytes
+  jp litJp       ; JP past the bytes

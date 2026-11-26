@@ -38,8 +38,11 @@ function code(text){
 
 // In a comment a name is respelled where it is written as it is now,
 // whole, so that ordinary words are left alone.
+// A name that is also a BASIC word, such as PRINT, is left alone in
+// comments when RESPELL_CODE_ONLY lists it, as PRINT,INKEY.
+const codeOnly=new Set((process.env.RESPELL_CODE_ONLY||'').split(',').filter(Boolean));
 function comment(text){
-  return text.replace(/[A-Za-z_][A-Za-z0-9_]*/g,w=>Object.hasOwn(map,w)?map[w]:w);
+  return text.replace(/[A-Za-z_][A-Za-z0-9_]*/g,w=>Object.hasOwn(map,w)&&!codeOnly.has(w)?map[w]:w);
 }
 
 // The comment starts at the first semicolon outside quotes.

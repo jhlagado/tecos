@@ -31,10 +31,10 @@
 ; is SYNTAX. Jumps on to the next
 ; statement. Main registers change.
 
-TRYDATA:
+tryData:
   ld (DTSRC),hl  ; the raw items
   xor a          ; measure only
-  call DTITEMS   ; DE = item bytes
+  call dtItems   ; DE = item bytes
   ld hl,(POS)    ; at the JP
   add hl,de
 
@@ -45,7 +45,7 @@ TRYDATA:
   add hl,de      ; after the block
   ex de,hl       ; DE = jump target
   ld a,$C3       ; JP after the block
-  call EMITW
+  call emitW
   ld de,(LASTDT)
   ld hl,(POS)    ; the block's start
   ld (LASTDT),hl
@@ -54,10 +54,10 @@ TRYDATA:
   rst $10        ; the DATA line
   ld hl,(DTSRC)  ; the items again
   ld a,1         ; emit
-  call DTITEMS
+  call dtItems
   xor a          ; the end tag
   rst $08
-  jp NEXTSTMT
+  jp nextStmt
 
 ; Walk the items from DTSRC. A is 0 to
 ; measure, returning DE as the bytes
@@ -65,17 +65,17 @@ TRYDATA:
 ; HL at the statement's end. Main
 ; registers change.
 
-DTITEMS:
+dtItems:
   ld (DTMODE),a  ; 0 measure
   ld hl,0        ; no bytes yet
   ld (DTSIZE),hl
   ld hl,(DTSRC)
 
-DTILOOP:
+dtILoop:
   rst $20        ; leading spaces go
   ld (DTTEXT),hl
   cp 34          ; quoted?
-  jr z,DTIQUOT
+  jr z,dtIquot
 
 ; Unquoted text runs to a comma, colon
 ; or the line's end, trailing spaces
@@ -83,110 +83,110 @@ DTILOOP:
 
   ld b,0         ; its length
 
-DTIUNQ:
+dtIunq:
   ld a,(hl)      ; next raw byte
   or a           ; the line's end?
-  jr z,DTIUEND
+  jr z,dtIuEnd
   cp ':'         ; statement end?
-  jr z,DTIUEND
+  jr z,dtIuEnd
   cp ','         ; next item?
-  jr z,DTIUEND
+  jr z,dtIuEnd
   inc hl         ; part of the item
   inc b          ; its length
-  jr DTIUNQ
+  jr dtIunq
 
-DTIUEND:
+dtIuEnd:
   push hl
   ld a,b         ; text length
   ld (DTLEN),a
-  call DTISNUM   ; tag 1, 2 or 3
-  call DTPUT
+  call dtIsNum   ; tag 1, 2 or 3
+  call dtPut
   pop hl         ; the delimiter
-  jr DTINEXT
+  jr dtINext
 
 ; A quoted item is always text, and one
 ; left open ends with the line.
 
-DTIQUOT:
+dtIquot:
   inc hl         ; past the quote
   ld (DTTEXT),hl
   ld b,0         ; text length
 
-DTIQLP:
+dtIqLp:
   ld a,(hl)      ; next quoted byte
   or a           ; open at line end?
-  jr z,DTIQEND
+  jr z,dtIqEnd
   inc hl
   cp 34          ; the closing quote?
-  jr z,DTIQEND
+  jr z,dtIqEnd
   inc b          ; part of the text
-  jr DTIQLP
+  jr dtIqLp
 
-DTIQEND:
+dtIqEnd:
   push hl
   ld a,b         ; text length
   ld (DTLEN),a
   ld a,1         ; text only
-  call DTPUT
+  call dtPut
   pop hl
 
 ; Only spaces may follow the closing
 ; quote before the delimiter.
 
-DTIQSKP:
+dtIqskp:
   ld a,(hl)      ; next raw byte
   or a           ; the line's end?
-  jr z,DTINEXT
+  jr z,dtINext
   cp ':'         ; statement end?
-  jr z,DTINEXT
+  jr z,dtINext
   cp ','         ; next item?
-  jr z,DTINEXT
+  jr z,dtINext
   cp 32          ; a space?
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl         ; skip it
-  jr DTIQSKP
+  jr dtIqskp
 
-DTINEXT:
+dtINext:
   ld a,(hl)      ; the delimiter
   cp ','         ; another item?
-  jr nz,DTIDONE
+  jr nz,dtIDone
   inc hl         ; past the comma
-  jr DTILOOP
+  jr dtILoop
 
-DTIDONE:
+dtIDone:
   ld de,(DTSIZE)
   ret
 
 ; Return A = 2 when the DTLEN bytes at
 ; DTTEXT are a number, its f32 in
-; NLVALUE, 3 when they are a number too
+; NlValue, 3 when they are a number too
 ; large for f32, and else 1. Trailing
 ; spaces are allowed, and an empty item
 ; is the number 0. Main registers
 ; change.
 
-DTISNUM:
+dtIsNum:
   ld hl,(DTTEXT)
   ld a,(DTLEN)   ; text length
   ld b,a
-  call DTNUM     ; parse a prefix
+  call dtNum     ; parse a prefix
   or a           ; overflow?
   ld a,3         ; OVERFLOW if read
   ret nz
 
 ; Only spaces may be left after it.
 
-DTISP:
+dtIsP:
   ld a,b         ; bytes left
   or a           ; all consumed?
-  jr z,DTISINT   ; a number
+  jr z,dtIsInt   ; a number
   ld a,(hl)      ; next byte
   cp 32          ; a trailing space
   ld a,1         ; text alone
   ret nz
   inc hl         ; skip the space
   dec b
-  jr DTISP
+  jr dtIsP
 
 ; A number is tag 4 when its text is
 ; digits alone, perhaps after a minus
@@ -194,64 +194,64 @@ DTISP:
 ; digit other than 0, so -0 keeps its
 ; sign in an f32.
 
-DTISINT:
+dtIsInt:
   ld hl,(DTTEXT)
   ld a,(DTLEN)
   ld b,a
   or a           ; empty is 0
-  jr z,DTISI4
+  jr z,dtIsI4
   ld c,0         ; no minus
   ld a,(hl)
   cp '-'         ; a minus sign?
-  jr nz,DTISIL
+  jr nz,dtIsIl
   ld c,a         ; one was taken
   inc hl
   dec b
-  jr z,DTISI2    ; a minus alone
+  jr z,dtIsI2    ; a minus alone
 
-DTISIL:
+dtIsIl:
   ld a,b
   cp 5           ; four digits at most
-  jr nc,DTISI2
+  jr nc,dtIsI2
 
-DTISID:
+dtIsId:
   ld a,(hl)
   cp '0'         ; a digit?
-  jr c,DTISI2
+  jr c,dtIsI2
   cp '9'+1
-  jr nc,DTISI2
+  jr nc,dtIsI2
   sub '0'        ; nonzero clears C
-  jr z,DTISIZ
+  jr z,dtIsIz
   ld c,0         ; the minus is fine
 
-DTISIZ:
+dtIsIz:
   inc hl
-  djnz DTISID
+  djnz dtIsId
   ld a,c
   or a           ; a minus on 0?
-  jr nz,DTISI2
+  jr nz,dtIsI2
 
-DTISI4:
+dtIsI4:
   ld a,4         ; digits alone
   ret
 
-DTISI2:
+dtIsI2:
   ld a,2         ; with its f32
   ret
 
 ; Parse a number from the B bytes at HL
-; into NLVALUE with F32DEC, taking ASCII
+; into NlValue with F32DEC, taking ASCII
 ; signs. Return A 0, or 1 after an
 ; overflow, with HL and B after what was
 ; read. An overflow comes back through
-; NLFOV in numlit.asm, which restores
+; nlFov in numlit.asm, which restores
 ; the SP and IX saved here. Main
 ; registers change.
 
-DTNUM:
-  ld (NLSP),sp   ; for NLFOV's return
-  ld (NLIX),ix
-  ld de,NLVALUE  ; the value
+dtNum:
+  ld (NlSp),sp   ; for nlFov's return
+  ld (NlIx),ix
+  ld de,NlValue  ; the value
   ld c,0         ; ASCII signs
   call F32DEC
   xor a          ; parsed
@@ -260,9 +260,9 @@ DTNUM:
 ; Count, or in emit mode also emit, one
 ; item of tag A from DTTEXT and DTLEN:
 ; the tag, length, text and, for tag 2,
-; NLVALUE. Main registers change.
+; NlValue. Main registers change.
 
-DTPUT:
+dtPut:
   ld c,a         ; the tag
   ld a,(DTLEN)
   ld e,a         ; text length
@@ -271,13 +271,13 @@ DTPUT:
   inc de         ; tag and length
   ld a,c
   cp 2           ; a number too?
-  jr nz,DTPSZ
+  jr nz,dtPsz
   inc de         ; four more
   inc de
   inc de
   inc de         ; its f32
 
-DTPSZ:
+dtPsz:
   ld hl,(DTSIZE)
   add hl,de
   ld (DTSIZE),hl
@@ -292,195 +292,195 @@ DTPSZ:
   ld hl,(DTTEXT)
   ld a,b
   or a           ; empty?
-  jr z,DTPNUM
+  jr z,dtPNum
 
-DTPTEXT:
+dtPText:
   ld a,(hl)      ; text byte
   rst $08
   inc hl         ; next text byte
-  djnz DTPTEXT
+  djnz dtPText
 
-DTPNUM:
+dtPNum:
   ld a,c
   cp 2           ; a number?
   ret nz
-  jp NLVOUT      ; emit the f32 bytes
+  jp nlVOut      ; emit the f32 bytes
 
 ; Compile READ with HL after its token.
 ; Each variable or element in turn
 ; takes the next item. INPUT and GET
-; join at RDLOOP with RDMODE 1 or 2. An
+; join at rdLoop with RDMODE 1 or 2. An
 ; integer takes the floor of a number.
 ; Jumps on to the next statement. Main
 ; registers change.
 
-TRYREAD:
-  call DTUSE     ; the DT module
+tryRead:
+  call dtUse     ; the DT module
   xor a          ; READ
   ld (RDMODE),a
 
-RDLOOP:
+rdLoop:
   rst $20        ; to the target
   ld (ARSTART),hl
-  call NAMEKS    ; A = the kind
+  call nameKs    ; A = the kind
   ld (TARGTYPE),a
   xor a
   ld (DTARR),a   ; a variable
   ld a,(hl)      ; after the name
   cp '('         ; an element?
-  jr nz,RDSCAL
+  jr nz,rdscal
   ld a,1         ; address mode
   ld (DTARR),a   ; an element
-  call ARPARSE   ; emits PUSH address
-  jr RDITEM
+  call arParse   ; emits PUSH address
+  jr rdItem
 
-RDSCAL:
+rdscal:
   ld a,(TARGTYPE)
-  call VCELL     ; DE = its cell
+  call vCell     ; DE = its cell
   ld (TARGCELL),de
 
 ; LD DE,slot 0 and LD A,kind for the
 ; call: 2 for a string, 0 for a number
 ; of either kind.
 
-RDITEM:
+rdItem:
   ld a,(RDMODE)
   cp 1           ; INPUT, not READ/GET
-  jr nz,RDVALUE
+  jr nz,rdValue
   ld a,(TARGTYPE)
   cp 2           ; string target?
-  jr z,RDVALUE
+  jr z,rdValue
   ld a,1         ; numeric INPUT variant
   ld (MODIN),a
   ld (MODVAL),a  ; and its parser
 
-RDVALUE:
+rdValue:
   push hl        ; the source cursor
   ld a,$11       ; LD DE,slot 0
   rst $08
-  call RDSLOT    ; DE = slot 0
+  call rdSlot    ; DE = slot 0
   rst $10
   ld a,$3E       ; LD A,kind
   rst $08
   ld a,(TARGTYPE)
   cp 2           ; a string?
-  jr z,RDKIND
+  jr z,rdKind
   xor a          ; a number
 
-RDKIND:
+rdKind:
   rst $08
   ld a,(RDMODE)  ; READ, INPUT or GET
   ld de,DT_READ
   or a
-  jr z,RDREAD
+  jr z,rdRead
   ld de,IN_ITM   ; CALL IN_ITEM
   dec a          ; INPUT?
-  jr z,RDIN
+  jr z,rdIn
   ld de,IN_KEY   ; CALL IN_GET
 
-RDIN:
-  call INCALL
-  jr RDSTORE
+rdIn:
+  call inCall
+  jr rdStore
 
-RDREAD:
-  call DTCALL    ; CALL DT_READ
+rdRead:
+  call dtCall    ; CALL DT_READ
 
-RDSTORE:
+rdStore:
   ld a,(TARGTYPE)
   cp 1           ; an integer?
-  jr z,RDINT
+  jr z,rdInt
   ld b,4         ; f32 bytes
   or a           ; f32?
-  jr z,RDCOPY
+  jr z,rdCopy
   ld b,3         ; descriptor bytes
 
 ; DE is the target: POP DE for an
 ; element, whose address was pushed
 ; before the call, or LD DE,cell.
 
-RDCOPY:
+rdCopy:
   ld a,(DTARR)
   or a           ; an element?
-  jr z,RDCSCAL
+  jr z,rdcscal
   ld a,$D1       ; POP DE
   rst $08
-  jr RDCLDIR
+  jr rdClDir
 
-RDCSCAL:
+rdcscal:
   ld de,(TARGCELL)
-  call LDDEW     ; LD DE,cell
+  call ldDew     ; LD DE,cell
 
 ; LD HL,slot 0, LD BC,size and LDIR.
 
-RDCLDIR:
+rdClDir:
   ld a,$21       ; LD HL,slot 0
   rst $08
-  call RDSLOT    ; DE = slot 0
+  call rdSlot    ; DE = slot 0
   rst $10
   ld a,b         ; B = size
-  call LDIRA     ; LD BC,size: LDIR
-  jr RDNEXT
+  call lDirA     ; LD BC,size: LDIR
+  jr rdNext
 
 ; An integer takes the floor of the
 ; number. F32I16 writes it over slot 0,
 ; or raises ILLEGAL QUANTITY.
 
-RDINT:
-  call SELCV     ; the conversions
+rdInt:
+  call selCv     ; the conversions
   ld a,$21       ; LD HL,slot 0
   rst $08
-  call RDSLOT    ; DE = slot 0
+  call rdSlot    ; DE = slot 0
   rst $10
   rst $18        ; LD D,H, LD E,L, CALL
   DB 3,$54,$5D,$CD
   ld de,I6_TOI
-  call I16WORD   ; its address
+  call i16Word   ; its address
   ld a,$2A       ; LD HL,(slot 0)
   rst $08
-  call RDSLOT    ; DE = slot 0
+  call rdSlot    ; DE = slot 0
   rst $10
   ld a,(DTARR)
   or a           ; an element?
-  jr nz,RDIELEM
+  jr nz,rdiElem
   ld a,$22       ; LD (cell),HL
   ld de,(TARGCELL)
-  call EMITW
-  jr RDNEXT
+  call emitW
+  jr rdNext
 
 ; POP DE, the element, then EX DE,HL,
 ; LD (HL),E, INC HL and LD (HL),D.
 
-RDIELEM:
+rdiElem:
   rst $18
   DB 5,$D1,$EB,$73,$23,$72
 
-RDNEXT:
+rdNext:
   pop hl         ; the source cursor
   rst $20
   cp ','         ; another target?
-  jr nz,RDEND
+  jr nz,rdEnd
   inc hl         ; past the comma
-  jp RDLOOP
+  jp rdLoop
 
 ; INPUT ends with CALL IN_END. Its exit,
 ; the address after that call, is where
 ; a blank first line leaves to, and is
 ; recorded under its key.
 
-RDEND:
+rdEnd:
   ld a,(RDMODE)
   cp 1           ; INPUT?
-  jp nz,NEXTSTMT
+  jp nz,nextStmt
   ld de,IN_FIN   ; CALL IN_END
-  call INCALL
-  push hl        ; POPNXT takes it back
-  call INKEY
-  jp FNSETNX     ; end, next statement
+  call inCall
+  push hl        ; popNxt takes it back
+  call inKey
+  jp fnSetNx     ; end, next statement
 
 ; Return DE at slot 0's value, past its
 ; tag. Only DE changes.
 
-RDSLOT:
+rdSlot:
   ld de,(NOUTEVL)
   inc de         ; after its tag
   ret
@@ -490,26 +490,26 @@ RDSLOT:
 ; item. Jumps on to the next statement.
 ; Main registers change.
 
-TRYREST:
-  call DTUSE
+tryRest:
+  call dtUse
   ld de,DT_REST  ; CALL DT_REST
-  call DTCALL
-  jp NEXTSTMT
+  call dtCall
+  jp nextStmt
 
 ; Select the DT module, and with
-; SLOTUSE the slot arena and the
+; slotUse the slot arena and the
 ; transfer module that raises errors.
 ; HL survives, A changes.
 
-DTUSE:
+dtUse:
   ld a,1
   ld (MODDATA),a
 
-SLOTUSE:
+slotUse:
   push hl
-  call SETGO     ; transfer selected
+  call setGo     ; transfer selected
   ld a,4         ; the slot arena
-  call XPSELECT
+  call xpSelect
   pop hl
   ret
 
@@ -517,10 +517,10 @@ SLOTUSE:
 ; at offset DE. HL survives, A and DE
 ; change.
 
-DTCALL:
+dtCall:
   push hl
   ld hl,(NOUTDT)
-  call CALLREL   ; relocated entry
+  call callRel   ; relocated entry
   pop hl
   ret
 
@@ -534,8 +534,8 @@ DTCALL:
 ; are compiled as READ's. Main registers
 ; change.
 
-TRYINPUT:
-  call INUSE
+tryInput:
+  call inUse
   ld a,1         ; INPUT
   ld (RDMODE),a
   ld de,(INSTMT)
@@ -544,14 +544,14 @@ TRYINPUT:
   ld (INNUM),de  ; this INPUT's
   rst $20
   cp 34          ; a prompt?
-  jr nz,INNOPR
-  call QLIT      ; its bytes
+  jr nz,inNoPr
+  call qLit      ; its bytes
   rst $20
   cp ';'         ; required after it
-  jp nz,SYNERR
+  jp nz,synErr
   inc hl
   push hl        ; the source cursor
-  call LITJP     ; JP over the bytes
+  call litJp     ; JP over the bytes
   ld de,(STRADDR)
   rst $28        ; LD HL,prompt
   ld a,$06       ; LD B,length
@@ -559,12 +559,12 @@ TRYINPUT:
   ld a,(LITLEN)
   rst $08        ; prompt length
   pop hl         ; the source cursor
-  jr INBEGIN
+  jr inBegin
 
 ; With B 0, IN_START prints no prompt
 ; and does not read HL.
 
-INNOPR:
+inNoPr:
   ld a,$06       ; LD B,0
   rst $08
   xor a
@@ -573,34 +573,34 @@ INNOPR:
 ; LD DE,exit, recorded in pass 1 and
 ; zero until then, and CALL IN_START.
 
-INBEGIN:
+inBegin:
   ld a,$11       ; LD DE,exit
   rst $08
-  call INKEY     ; this INPUT's row
-  call FNEND     ; DE = the exit
+  call inKey     ; this INPUT's row
+  call fnEnd     ; DE = the exit
   rst $10
   ld de,IN_BEG   ; CALL IN_START
-  call INCALL
-  jp RDLOOP
+  call inCall
+  jp rdLoop
 
 ; Compile GET targets with HL after its
 ; token, as READ's, each taking the next
 ; key or none. Main registers change.
 
-TRYGET:
-  call INUSE
+tryGet:
+  call inUse
   ld a,2         ; GET
   ld (RDMODE),a
-  jp RDLOOP
+  jp rdLoop
 
 ; Select the INPUT module and what it
 ; uses: the slot arena, transfer, the
 ; string module for its ST_MAKE. The
-; numeric target in RDLOOP alone adds
+; numeric target in rdLoop alone adds
 ; VAL's parser. HL survives, A changes.
 
-INUSE:
-  call SLOTUSE   ; slots and transfer
+inUse:
+  call slotUse   ; slots and transfer
   ld a,1
   ld (MODSTR),a  ; strings are made
   ld a,(MODIN)
@@ -614,25 +614,25 @@ INUSE:
 ; entry at offset DE. HL survives, A
 ; and DE change.
 
-INCALL:
+inCall:
   push hl
   ld hl,(NOUTIN)
-  call CALLREL   ; relocated entry
+  call callRel   ; relocated entry
   pop hl
   ret
 
-; Make this INPUT's key the one FNEND
-; and FNSETEND use. HL survives, A and
+; Make this INPUT's key the one fnEnd
+; and fnSetEnd use. HL survives, A and
 ; DE change.
 
-INKEY:
+inKey:
   ld de,(INNUM)
 
-; Make statement key DE the one FNEND
-; and FNSETEND use. HL survives, A
+; Make statement key DE the one fnEnd
+; and fnSetEnd use. HL survives, A
 ; changes.
 
-SKEY:
+sKey:
   ld (FNKEY),de
   ld a,5         ; statement namespace
   ld (FNKEYNS),a

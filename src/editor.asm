@@ -18,90 +18,90 @@
 ; and DE and HL undefined. The text is
 ; not changed. AF, BC, DE and HL change.
 
-EDLINE:
+edLine:
   ld de,0        ; the number so far
   ld c,0         ; no digit yet
 
-EDLEAD:
+edlead:
   ld a,(hl)
   cp 32          ; a leading space
-  jr z,EDSKIP
+  jr z,edSkip
   cp 9           ; or tab
-  jr nz,EDFIRST
+  jr nz,edFirst
 
-EDSKIP:
+edSkip:
   inc hl
-  jr EDLEAD
+  jr edlead
 
-EDFIRST:
+edFirst:
   or a           ; blank text?
-  jr z,EDEMPTY
+  jr z,edEmpty
 
-EDNUM:
+edNum:
   ld a,(hl)
   cp 32          ; a space among the
-  jr z,EDNSPACE  ; digits
+  jr z,ednSpace  ; digits
   cp 9           ; or a tab
-  jr z,EDNSPACE
+  jr z,ednSpace
   sub '0'
   cp 10          ; not a digit: the
-  jr nc,EDEND    ; number ends
+  jr nc,edEnd    ; number ends
   ld b,a         ; the digit's value
   ld c,1         ; a digit was seen
   push hl
   ld h,d
   ld l,e         ; the number so far
   add hl,hl      ; times two
-  jr c,EDOVER
+  jr c,edOver
   add hl,hl      ; times four
-  jr c,EDOVER
+  jr c,edOver
   add hl,de      ; times five
-  jr c,EDOVER
+  jr c,edOver
   add hl,hl      ; times ten
-  jr c,EDOVER
+  jr c,edOver
   ld e,b
   ld d,0
   add hl,de      ; plus the digit
-  jr c,EDOVER
+  jr c,edOver
   ld a,h
   cp $FA         ; 64000 is FA00h, so
-  jr nc,EDOVER   ; at most 63999
+  jr nc,edOver   ; at most 63999
   ex de,hl       ; DE = the number
   pop hl
 
-EDNSPACE:
+ednSpace:
   inc hl         ; the next byte
-  jr EDNUM
+  jr edNum
 
-EDEND:
+edEnd:
   ld a,c
   or a           ; no digit at all?
-  jr z,EDBAD
+  jr z,edBad
 
-; EDNUM has already passed every space
+; edNum has already passed every space
 ; and tab, so the test here never finds
 ; one.
 
-EDBODY:
+edBody:
   ld a,(hl)
   cp 32          ; a space
-  jr z,EDBINC
+  jr z,edbInc
   or a           ; nothing follows?
   ret z          ; A=0, carry clear
-  jp RETNZ1      ; A 1, NZ, NC
+  jp retNz1      ; A 1, NZ, NC
 
-EDBINC:
+edbInc:
   inc hl
-  jr EDBODY
+  jr edBody
 
 ; A number above 63999: drop the
-; cursor EDNUM saved, then refuse it as
-; EDBAD does, A=2 with carry set.
+; cursor edNum saved, then refuse it as
+; edBad does, A=2 with carry set.
 
-EDOVER:
+edOver:
   pop hl         ; the saved cursor
 
-EDBAD:
+edBad:
   ld a,2         ; not a line number
   scf
   ret
@@ -110,7 +110,7 @@ EDBAD:
 ; clear, DE zero and HL at the zero
 ; byte. It names no line.
 
-EDEMPTY:
+edEmpty:
   ld a,2         ; blank
   or a           ; carry clear
   ret

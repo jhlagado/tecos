@@ -22,7 +22,7 @@
 
 selWd:
   ld a,1+2+8+16+32+64
-  call XPSELECT
+  call xpSelect
   ld a,1         ; and the words
   ld (MODWORD),a
   ret
@@ -33,7 +33,7 @@ selWd:
 
 wdCall:
   ld hl,(NOUTWRD)
-  jp CALLREL     ; relocated entry
+  jp callRel     ; relocated entry
 
 ; Return in A the type of slot A, 0 for
 ; a number or 1 for a string, a word
@@ -43,7 +43,7 @@ wdCall:
 xpTyGetF:
   push bc
   ld b,a         ; the slot
-  call XPTYGET
+  call xpTyGet
   cp 2           ; a word?
   jr nz,xpTgFx
   ld a,b
@@ -60,12 +60,12 @@ xpTgFx:
 
 xpWf32:
   push bc
-  call XPSLOT    ; DE = its payload
+  call xpSlot    ; DE = its payload
   rst $28        ; LD HL,slot
   ld de,WO_F32
   call wdCall    ; CALL WD_F32
   xor a          ; a number
-  call XPTYSET
+  call xpTySet
   pop bc
   ret
 
@@ -80,7 +80,7 @@ xpWf32:
 ; A, DE and HL change.
 
 xpWantW:
-  ld a,(XPDEPTH)
+  ld a,(XpDepth)
 
 ; xpWantI does the same for the value
 ; going to slot A.
@@ -89,7 +89,7 @@ xpWantI:
   or a           ; the first value?
   jr z,xpWLook
   dec a          ; the one before
-  call XPTYGET
+  call xpTyGet
   or a           ; an f32?
   jr z,xpWNot
   cp 2           ; a word?
@@ -152,11 +152,11 @@ xpAWord:
   ld de,(XPVALADR)
   rst $10        ; the slot
   ld a,2         ; a word's type
-  call XPTYSET
+  call xpTySet
   or a           ; carry clear
   ret
 
-; A literal whose f32 is in NLVALUE, for
+; A literal whose f32 is in NlValue, for
 ; the slot at XPVALADR: when it is a
 ; whole number from 0 to 32767 and a
 ; word is wanted, CALL WD_LIT with the
@@ -179,11 +179,11 @@ xpLWord:
   ld de,(XPVALADR)
   rst $10        ; the slot
   ld a,2         ; a word's type
-  call XPTYSET
+  call xpTySet
   or a           ; carry clear
   ret
 
-; DE = the f32 in NLVALUE as a word,
+; DE = the f32 in NlValue as a word,
 ; when it is a whole number from 0 to
 ; 32767; else carry. Its exponent must
 ; be 127 to 141, and the bits shifted
@@ -191,10 +191,10 @@ xpLWord:
 ; Main registers change.
 
 nlWord:
-  ld hl,(NLVALUE)
-  ld a,(NLVALUE+2)
+  ld hl,(NlValue)
+  ld a,(NlValue+2)
   ld c,a
-  ld a,(NLVALUE+3)
+  ld a,(NlValue+3)
   ld b,a         ; B C H L, high first
   or c
   or h
@@ -232,7 +232,7 @@ nlWLoop:
   or a           ; carry clear
   ret
 
-; XPREDUCE's unary operator on a word,
+; xpReduce's unary operator on a word,
 ; with XPGOP the operator: minus is
 ; CALL WD_NEG and NOT CALL WD_NOT, in
 ; place, the type kept. A function has
@@ -247,23 +247,23 @@ xpRuWord:
   cp $A8         ; NOT
   ld de,WO_NOT
   jr z,xpRuWc
-  ld a,(XPDEPTH)
+  ld a,(XpDepth)
   dec a          ; the operand
   call xpWf32    ; made an f32
-  jp XPRDISP
+  jp xpRDisp
 
 xpRuWc:
   push de        ; the entry
   call selWd
-  ld a,(XPDEPTH)
+  ld a,(XpDepth)
   dec a          ; the operand
-  call XPSLOT
+  call xpSlot
   rst $28        ; LD HL,slot
   pop de
   call wdCall    ; in place
-  jp XPCBOK      ; the depth stays
+  jp xpCbOk      ; the depth stays
 
-; XPREDUCE's binary operator on two
+; xpReduce's binary operator on two
 ; numbers of different types, A the
 ; right's and C the left's: a string
 ; with a number is TYPE MISMATCH, and a
@@ -271,19 +271,19 @@ xpRuWc:
 
 xpRMix:
   cp 1           ; a string right?
-  jp z,TYPERR
+  jp z,typErr
   ld a,c
   cp 1           ; or left?
-  jp z,TYPERR
-  ld a,(XPDEPTH)
+  jp z,typErr
+  ld a,(XpDepth)
   dec a          ; the left
   call xpTyGetF
-  ld a,(XPDEPTH)
+  ld a,(XpDepth)
   call xpTyGetF  ; the right
-  jp XPRDISP
+  jp xpRDisp
 
 ; At an expression's end, through
-; XPRUN: a word result is made an f32,
+; xpRun: a word result is made an f32,
 ; unless the statement keeps words, as
 ; LET to an integer does, the parse
 ; failed, or an array is compiled for
@@ -309,7 +309,7 @@ xpRwEnd:
   jp xpWf32
 
 ; An integer element in value mode, for
-; XPARRAY with its result in slot A:
+; xpArray with its result in slot A:
 ; when a word is wanted, the CALL of
 ; AR_ADR, then LD DE,slot and CALL
 ; WD_ELM, which copies its word, and
@@ -319,7 +319,7 @@ xpRwEnd:
 ; change.
 
 xpAeWord:
-  ld hl,(XPINPUT)
+  ld hl,(XpInput)
   ld (XPTAIL),hl
   call xpWantI   ; a word wanted?
   scf
@@ -331,11 +331,11 @@ xpAeWord:
   ex de,hl
   rst $10        ; after the CALL
   ld de,(XPVALADR)
-  call LDDEW     ; LD DE,slot
+  call ldDew     ; LD DE,slot
   ld de,WO_ELM
   call wdCall    ; CALL WD_ELM
   ld a,2         ; a word's type
-  call XPTYSET
+  call xpTySet
   or a           ; carry clear
   ret
 
@@ -352,7 +352,7 @@ xpRWord:
   cp $AE         ; ^
   jr z,xpRwF
   call selWd
-  call XPPAIR    ; left and right
+  call xpPair    ; left and right
   ld a,$3E       ; LD A,op
   rst $08
   ld a,(XPGOP)
@@ -370,17 +370,17 @@ xpRwDiv:
   ld (MODIDIV),a
   ld a,$DA       ; JP C,hook
   ld de,(NOUTDIV)
-  call EMITW
+  call emitW
 
 xpRwTy:
   ld a,2         ; the left: type 2
-  call XPTYSET
-  jp XPSETOK     ; free the right slot
+  call xpTySet
+  jp xpSetOk     ; free the right slot
 
 xpRwF:
-  ld a,(XPDEPTH)
+  ld a,(XpDepth)
   dec a          ; the left
   call xpWf32
-  ld a,(XPDEPTH)
+  ld a,(XpDepth)
   call xpWf32    ; the right
-  jp XPRDISP
+  jp xpRDisp

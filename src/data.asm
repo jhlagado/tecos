@@ -1,101 +1,101 @@
 ; Baza's constant data and the layout of
 ; its workspace. BAZA.ASM includes this
-; file last, so CODEEND ends the code
+; file last, so CodeEnd ends the code
 ; and the constants below follow it in
 ; BAZA.COM. The compiler's state is a
 ; chain of EQUs from WORKBASE, in the
 ; zero-filled workspace at BSSBASE that
-; START clears, so none of it is in the
+; start clears, so none of it is in the
 ; file. The 768-byte stack follows it,
 ; and COMEND, its top, is the end of
 ; everything the compiler occupies.
 
-CODEEND:
+CodeEnd:
 
 ; File types and names, in FCB form
 ; with no drive byte. BAS is the default
 ; source type and COM the output's.
-; MAKETEMP steps TEMPNAME's six digits
-; until the name is free. MAGIC begins
+; makeTemp steps TempName's six digits
+; until the name is free. Magic begins
 ; every generated program's footer.
 
-BASTYPE:  DB    "BAS"
-COMTYPE:  DB    "COM"
-TEMPNAME: DB    "BZ000000$$$"
-MAGIC:    DB    "BZ01"
+BasType:  DB    "BAS"
+ComType:  DB    "COM"
+TempName: DB    "BZ000000$$$"
+Magic:    DB    "BZ01"
 
 ; The RST image: a JP for each of RST 1
-; to RST 5, at 0008h to 0028h, to EMIT,
-; WORDOUT, EMITS, SPACES and LDHLW. RST
-; 6 is left to the debugger, so EMITW
-; is a CALL. RSTSWAP exchanges the five
+; to RST 5, at 0008h to 0028h, to emit,
+; wordOut, emits, spaces and ldHlw. RST
+; 6 is left to the debugger, so emitW
+; is a CALL. rstSwap exchanges the five
 ; with the vectors, so while the
 ; compiler runs this image holds the
-; old ones, and FINISH swaps them back.
+; old ones, and finish swaps them back.
 
-RSTIMG:   DB    $C3
-          DW    EMIT
+RstImg:   DB    $C3
+          DW    emit
           DB    $C3
-          DW    WORDOUT
+          DW    wordOut
           DB    $C3
-          DW    EMITS
+          DW    emits
           DB    $C3
-          DW    SPACES
+          DW    spaces
           DB    $C3
-          DW    LDHLW
+          DW    ldHlw
 
 ; Each "$" message is printed by BDOS
 ; function 9. MEMLEN is
 ; the TPA message without its "$", the
 ; record TED.ERR receives.
 
-OKMSG:    DB    "COM written",13,10,"$"
-USEMSG:   DB    "Usage: BAZA [d:]name",13,10,"$"
-MEMMSG:   DB    "TPA too small",13,10,"$"
-MEMLEN    EQU   $-MEMMSG-1
+OkMsg:    DB    "COM written",13,10,"$"
+UseMsg:   DB    "Usage: BAZA [d:]name",13,10,"$"
+MemMsg:   DB    "TPA too small",13,10,"$"
+MEMLEN    EQU   $-MemMsg-1
 
 ; The backup's type while an old COM is
 ; replaced, and CP/M's default FCB and
 ; record buffer, which the TED.ERR
 ; code uses.
 
-BAKTYPE:  DB    "$$B"
+BakType:  DB    "$$B"
 DEFFCB    EQU   $5C
 DEFDMA    EQU   $80
 
 ; The compiler's own failures and the
 ; warnings for a close that fails.
 
-EXISTMSG: DB    "Output is read-only",13,10,"$"
-IOMSG:    DB    "File I/O failed",13,10,"$"
-CHNGMSG:  DB    "Source changed",13,10,"$"
-CAPMSG:   DB    "Capacity exceeded",13,10,"$"
-BADMSG:   DB    "Invalid source byte",13,10,"$"
-ORDMSG:   DB    "Line numbers must"
+ExistMsg: DB    "Output is read-only",13,10,"$"
+IoMsg:    DB    "File I/O failed",13,10,"$"
+ChngMsg:  DB    "Source changed",13,10,"$"
+CapMsg:   DB    "Capacity exceeded",13,10,"$"
+BadMsg:   DB    "Invalid source byte",13,10,"$"
+OrdMsg:   DB    "Line numbers must"
           DB    " ascend",13,10,"$"
-SLICEMSG: DB    "Not implemented",13,10,"$"
-TEMPMSG:  DB    "Temporary retained: $"
-FINWARN:  DB    "Final$"
-SRCWARN:  DB    "Source$"
-OUTWARN:  DB    "Temporary$"
-CLOSEF:   DB    " close failed"
+SliceMsg: DB    "Not implemented",13,10,"$"
+TempMsg:  DB    "Temporary retained: $"
+FinWarn:  DB    "Final$"
+SrcWarn:  DB    "Source$"
+OutWarn:  DB    "Temporary$"
+CloseF:   DB    " close failed"
           DB    13,10,"$"
-ENDMSG:   DB    13,10,"$"
+EndMsg:   DB    13,10,"$"
 
-; ERPTAIL follows the line number in a
+; ErpTail follows the line number in a
 ; TED.ERR record: column 1, then the
-; message. TEDSES and TEDERR are
+; message. Tedses and TedErr are
 ; TED's session and error files, as a
 ; drive byte and an 8.3 name.
 
-ERPTAIL:  DB    ":1: $"
-TEDSES:   DB    0,"TED     SES"
-TEDERR:   DB    0,"TED     ERR"
+ErpTail:  DB    ":1: $"
+Tedses:   DB    0,"TED     SES"
+TedErr:   DB    0,"TED     ERR"
 
-; MODTAB lists the optional runtime
+; ModTab lists the optional runtime
 ; modules and work areas, in the order
-; they follow the application. MLRUN
-; lays them out and MPRUN emits them.
+; they follow the application. mlRun
+; lays them out and mpRun emits them.
 ; A record is:
 ;   DW the MOD byte that selects it
 ;   DB a mask: it is selected when that
@@ -106,7 +106,7 @@ TEDERR:   DB    0,"TED     ERR"
 ;      8000h plus the size of a work
 ;      area, which is zeroed instead
 ;   DB the count of its classes, then
-;      each class's MCLTAB number, in
+;      each class's MclTab number, in
 ;      the order its fixups use them
 ; A zero word ends the table.
 ; MODMATH's bits are 1 the binary core,
@@ -114,7 +114,7 @@ TEDERR:   DB    0,"TED     ERR"
 ; 16 compare, 32 logic, 64 the 16-bit
 ; conversions and 128 FOR.
 
-MODTAB:
+ModTab:
   DW MODMATH     ; the loader, for any
   DB $FF         ; maths at all
   DW NOUTLOAD,RL_AL
@@ -229,20 +229,20 @@ MODTAB:
   DB 7,26,12,15,25,7,9,8
   DW 0           ; the table's end
 
-; MCLTAB has one record per relocation
+; MclTab has one record per relocation
 ; class, numbered from 0 in this order:
 ; DW the word that holds where that code
 ; lies in the program, then DW the
 ; address the library assembled it at.
-; MCLASS gives their difference, which
+; mClass gives their difference, which
 ; a fixup of that class adds. Classes
 ; 12 to 14, the console, transfer and
 ; control modules, hold the delta
 ; itself, so their base is 0. NDELTAS
 ; has room for seven deltas, so no
-; MODTAB record lists more classes.
+; ModTab record lists more classes.
 
-MCLTAB:
+MclTab:
   DW NOUTLOAD,CB_LOAD
   DW NOUTERR,CB_QTY
   DW NOUTCORE,CB_CORE
@@ -274,27 +274,27 @@ MCLTAB:
 ; The reference's error texts, which
 ; compile-time errors print and the
 ; generated error hooks carry. Each is
-; stored without the " ERROR IN " that
-; ends them all, which ERRIN holds
+; stored without the " error IN " that
+; ends them all, which ErrIn holds
 ; once. Each LEN is the whole text's
-; length, ERRIN's included.
+; length, ErrIn's included.
 
-ERRIN:    DB    " ERROR IN "
-ERRINLEN  EQU   $-ERRIN
-CSYNMSG:  DB    "?SYNTAX"
-CSYNLEN   EQU   $-CSYNMSG+ERRINLEN
-CUNDMSG:  DB    "?UNDEF'D STATEMENT"
-CUNDLEN   EQU   $-CUNDMSG+ERRINLEN
-NIQMSG:   DB    "?ILLEGAL QUANTITY"
-NIQLEN    EQU   $-NIQMSG+ERRINLEN
-NOVMSG:   DB    "?OVERFLOW"
-NOVLEN    EQU   $-NOVMSG+ERRINLEN
-CUFMSG:   DB    "?UNDEF'D FUNCTION"
-CUFLEN    EQU   $-CUFMSG+ERRINLEN
-NTYMSG:   DB    "?TYPE MISMATCH"
-NTYLEN    EQU   $-NTYMSG+ERRINLEN
-NDIVMSG:  DB    "?DIVISION BY ZERO"
-NDIVLEN   EQU   $-NDIVMSG+ERRINLEN
+ErrIn:    DB    " ERROR IN "
+ERRINLEN  EQU   $-ErrIn
+CsynMsg:  DB    "?SYNTAX"
+CSYNLEN   EQU   $-CsynMsg+ERRINLEN
+CundMsg:  DB    "?UNDEF'D STATEMENT"
+CUNDLEN   EQU   $-CundMsg+ERRINLEN
+NiqMsg:   DB    "?ILLEGAL QUANTITY"
+NIQLEN    EQU   $-NiqMsg+ERRINLEN
+NovMsg:   DB    "?OVERFLOW"
+NOVLEN    EQU   $-NovMsg+ERRINLEN
+CufMsg:   DB    "?UNDEF'D FUNCTION"
+CUFLEN    EQU   $-CufMsg+ERRINLEN
+NtyMsg:   DB    "?TYPE MISMATCH"
+NTYLEN    EQU   $-NtyMsg+ERRINLEN
+NDivMsg:  DB    "?DIVISION BY ZERO"
+NDIVLEN   EQU   $-NDivMsg+ERRINLEN
 
 ; The compiler's state, every byte of
 ; which starts at zero. It begins after
@@ -303,7 +303,7 @@ NDIVLEN   EQU   $-NDIVMSG+ERRINLEN
 ; module or group, and a NOUT word holds
 ; the address it is given in the
 ; program. MODMATH's bits are listed at
-; MODTAB. XPMAXALL is the deepest
+; ModTab. XPMAXALL is the deepest
 ; expression's slot count and NOUTEVL
 ; the slot arena's address.
 
@@ -517,7 +517,7 @@ RDMODE    EQU   NOUTIN+2
 
 ; The line table's top, low end and next
 ; entry, a source cut, then the library
-; record and position LIBBYTE reads.
+; record and position libByte reads.
 
 NBASE     EQU   RDMODE+1
 NEND      EQU   NBASE+2
@@ -545,7 +545,7 @@ BAKNAME   EQU   BAKOWN+1
 
 TICKS     EQU   BAKNAME+12
 
-; The stack, which START does not clear.
+; The stack, which start does not clear.
 ; BSSLEN is the part it does.
 
 CALLON    EQU   TICKS+1
@@ -586,23 +586,23 @@ BSSLEN    EQU   STKBASE-BSSBASE
 ; has the same addresses.
 
 %IF RECEIPTS
-RECEIPT:
+Receipt:
   DB "BZCM"
-  DW COMEND,STKBASE,STKTOP,0,START,LINEBUF,OUTBUF,SRCBUF,CODEEND,WORKBASE
+  DW COMEND,STKBASE,STKTOP,0,start,LINEBUF,OUTBUF,SRCBUF,CodeEnd,WORKBASE
   DW NPHASE,NEND
-  DW SBASE,SEND,SLIMIT
+  DW SBase,Send,SLimit
   DB "BNUM"
-  DW NUBEGIN,NUEND,NUMWORK,NWBASE
-  DW NPBASE,0,NMSTREAM,NMBEND
-  DW NMVEND,NLPARSE,NLVALUE,NM_BYTE
+  DW NuBegin,NuEnd,NUMWORK,NwBase
+  DW NpBase,0,nmStream,NmBEnd
+  DW NmVEnd,nlParse,NlValue,nm_Byte
   DW MODNUM,NOUTFMT,NOUTWRK,NOUTAPP
   DB "BARI"
   DW 0,0,0,0
-  DW 0,0,XPPARSE,XPCEND
+  DW 0,0,xpParse,XpCEnd
   DW XPEND,MODMATH,XPMAXALL,NOUTLOAD
   DW NOUTCORE,NOUTBIN,NOUTUNA,NOUTDIV
   DW NOUTOV,NOUTMW,NOUTEVL
-  DW XPATOM,XPREDUCE
+  DW xpAtom,xpReduce
   DB "BINT"
   DW 0,MODARR,MODVAL,MODSTR
   DW NOUTFLO,MODDATA,MODIN,MODFN,FNACC
