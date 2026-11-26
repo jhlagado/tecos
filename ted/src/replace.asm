@@ -1,31 +1,31 @@
 ; Single literal replacement at an exact
 ; current query match. The inactive CP/M
-; DMA record stages
+; Dma record stages
 ; the replacement text.
 
 ; EditorReplaceCodeStart
 
-REPCODST:
+repCodSt:
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IXH,IXL,IYH,IYL
 ; EditorReplaceBegin
 
-REPBEG:
+repBeg:
 
-  ld a,(QUELEN)
+  ld a,(QueLen)
   or a
-  jr z,SEANOQUE
+  jr z,seaNoQue
   ld c,a
-  ld hl,(CURSOR)
-  call REPMATAT
-  jr nz,SEANOTFO
-  ld hl,DMA
+  ld hl,(Cursor)
+  call repMatAt
+  jr nz,seaNotFo
+  ld hl,Dma
   ld (hl),0
-  ld de,REPPRO
-  call LITINP
-  jp c,REARET
+  ld de,RepPro
+  call litInp
+  jp c,reaRet
   ld a,OPREP
-  jp SESEXE
+  jp sesExe
 
 ; Apply the staged replacement at the
 ; current exact match as one document
@@ -34,27 +34,27 @@ REPBEG:
 ; editor state changes.
 ; EditorReplaceApply
 
-REPAPP:
+repApp:
 
-  ld hl,(CURSOR)
-  ld (DOCSTA),hl
-  ld a,(QUELEN)
+  ld hl,(Cursor)
+  ld (DocSta),hl
+  ld a,(QueLen)
   ld l,a
   ld h,0
-  ld (DOCREM),hl
-  ld a,(DMA)
+  ld (DocRem),hl
+  ld a,(Dma)
   ld l,a
-  ld (DOCINS),hl
-  ld hl,DMA+1
-  ld (DOCINP),hl
-  call DOCSPL
-  jp c,BUFFUL
+  ld (DocIns),hl
+  ld hl,Dma+1
+  ld (DocInp),hl
+  call docSpl
+  jp c,bufFul
 
 ; EditorReplaceChanged
 
-REPCHA:
+repCha:
 
-  ld hl,FLAGS
+  ld hl,Flags
   set 0,(hl)
   res 2,(hl)
   inc hl
@@ -69,11 +69,11 @@ REPCHA:
 ;@ROUTINE in C,HL out A,carry,zero clobbers sign,parity,halfCarry,B,DE,HL
 ; EditorReplaceMatchAt
 
-REPMATAT:
+repMatAt:
 
-  ld de,QUEBUF
-  jp DOCMATLI
+  ld de,QueBuf
+  jp docMatLi
 
 ; EditorReplaceCodeEnd
 
-REPCODEN:
+repCodEn:

@@ -9,157 +9,157 @@
 
 ; EditorLoadCodeStart
 
-LOACODST:
+loaCodSt:
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorLoadFile
 
-LOADFILE:
+loadFile:
 
   ld hl,1        ; The first byte is at
                  ; line 1, column 1.
-  ld (LOALIN),hl
-  ld (LOACOL),hl
+  ld (LoaLin),hl
+  ld (LoaCol),hl
   xor a
-  ld (LOAPENCR),a
-  call DOCRES
-  ld a,(FCB+1)
+  ld (LoaPenCr),a
+  call docRes
+  ld a,(Fcb+1)
   cp ' '
   ld a,FLAGNEW
-  jr z,LOARES    ; No name: a new,
+  jr z,loaRes    ; No name: a new,
                  ; empty buffer.
   ld c,15
-  call SELCAL
+  call selCal
   inc a
-  jp z,LOANOTFO
-  ld de,DMA
-  call SETDMA
+  jp z,loaNotFo
+  ld de,Dma
+  call setDma
 
 ; EditorLoadRecord
 
-LOAREC:
+loaRec:
 
   ld c,20
-  call SELCAL
+  call selCal
   or a
-  jr z,LOASCARE
+  jr z,loaScaRe
   dec a
-  jr z,LOAPHYEO
-  jr LOASTO
+  jr z,loaPhyEo
+  jr loaSto
 
 ; EditorLoadScanRecord
 
-LOASCARE:
+loaScaRe:
 
-  ld hl,DMA
+  ld hl,Dma
   ld b,128
 
 ; EditorLoadByte
 
-LOADBYTE:
+loadByte:
 
   ld a,(hl)
   cp $1A
-  jr z,LOATEXEO
+  jr z,loaTexEo
   or a
-  jp z,LOANUL    ; 00h may be the
+  jp z,loaNul    ; 00h may be the
                  ; padding at the end.
-  call LOAVALBY
-  jr c,LOATEXER
+  call loaValBy
+  jr c,loaTexEr
   push hl
-  call LOAAPP    ; Keeps A, the byte.
+  call loaApp    ; Keeps A, the byte.
   pop hl
-  jr c,LOACAP
+  jr c,loaCap
 
 ; The place moves on past the byte: an
 ; LF starts the next line.
 
-  ld de,(LOACOL)
+  ld de,(LoaCol)
   inc de
   cp 10
-  jr nz,LOADB1   ; Any other byte is one
+  jr nz,loadB1   ; Any other byte is one
                  ; more column.
-  ld de,(LOALIN)
+  ld de,(LoaLin)
   inc de
-  ld (LOALIN),de
+  ld (LoaLin),de
   ld de,1        ; The new line's first
                  ; column.
 
-LOADB1:
-  ld (LOACOL),de
+loadB1:
+  ld (LoaCol),de
   inc hl
-  djnz LOADBYTE
-  jr LOAREC
+  djnz loadByte
+  jr loaRec
 
 ; EditorLoadTextEof
 
-LOATEXEO:
+loaTexEo:
 
-  ld a,(LOAPENCR)
+  ld a,(LoaPenCr)
   or a
-  jr nz,LOATEXER
-  jr LOACLO
+  jr nz,loaTexEr
+  jr loaClo
 
 ; EditorLoadPhysicalEof
 
-LOAPHYEO:
+loaPhyEo:
 
-  ld a,(LOAPENCR)
+  ld a,(LoaPenCr)
   or a
-  jr nz,LOATEXER
+  jr nz,loaTexEr
 
 ; EditorLoadClose
 
-LOACLO:
+loaClo:
 
   ld c,16
-  call SELCAL
+  call selCal
   inc a
-  jr z,LOASTO
+  jr z,loaSto
   xor a
 
 ; EditorLoadReset
 
-LOARES:
+loaRes:
 
   ld hl,0
 
 ; Adjacent high bytes of horizontal and
 ; desired columns.
 
-  ld (HORHIG),hl
-  ld (CURSOR),hl
-  ld (TOP),hl
-  ld (HOR),hl
-  ld (DESCOL),hl
+  ld (HorHig),hl
+  ld (Cursor),hl
+  ld (Top),hl
+  ld (Hor),hl
+  ld (DesCol),hl
   ld l,a
-  ld (FLAGS),hl
-  ld a,(LAYFLA)
+  ld (Flags),hl
+  ld a,(LayFla)
   and $FB
-  ld (LAYFLA),a
+  ld (LayFla),a
   ret
 
 ; EditorLoadNotFound
 
-LOANOTFO:
+loaNotFo:
 
   ld a,FLADIR|FLAGNEW
   or a
-  jr LOARES
+  jr loaRes
 
 ; EditorLoadTextError
 
-LOATEXER:
+loaTexEr:
 
-  call LOAPLA    ; The bad byte's place,
-                 ; for RUNERROR.
+  call loaPla    ; The bad byte's place,
+                 ; for runError.
   ld a,ERRTEX
   scf
   ret
 
 ; EditorLoadCapacity
 
-LOACAP:
+loaCap:
 
   ld a,ERRCAP
   scf
@@ -167,7 +167,7 @@ LOACAP:
 
 ; EditorLoadStorage
 
-LOASTO:
+loaSto:
 
   ld a,ERRSTO
   scf
@@ -176,56 +176,56 @@ LOASTO:
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,C
 ; EditorLoadValidateByte
 
-LOAVALBY:
+loaValBy:
 
   ld c,a
-  ld a,(LOAPENCR)
+  ld a,(LoaPenCr)
   or a
-  jr z,LOAVALOR
+  jr z,loaValOr
   ld a,c
   cp 10
-  jr nz,LOAVALBA
+  jr nz,loaValBa
   xor a
-  ld (LOAPENCR),a
+  ld (LoaPenCr),a
   ld a,c
   ret
 
 ; EditorLoadValidateOrdinary
 
-LOAVALOR:
+loaValOr:
 
   ld a,c
   cp 13
-  jr z,LOAVALCR
+  jr z,loaValCr
   cp 9
-  jr z,LOAVALGO
+  jr z,loaValGo
   cp 10
-  jr z,LOAVALGO
+  jr z,loaValGo
   cp 32
-  jr c,LOAVALBA
+  jr c,loaValBa
   cp 127
-  jr nc,LOAVALBA
+  jr nc,loaValBa
 
 ; EditorLoadValidateGood
 
-LOAVALGO:
+loaValGo:
 
   or a
   ret
 
 ; EditorLoadValidateCr
 
-LOAVALCR:
+loaValCr:
 
   ld a,1
-  ld (LOAPENCR),a
+  ld (LoaPenCr),a
   ld a,c
   or a
   ret
 
 ; EditorLoadValidateBad
 
-LOAVALBA:
+loaValBa:
 
   ld a,c
   scf
@@ -234,9 +234,9 @@ LOAVALBA:
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,DE,HL
 ; EditorLoadAppend
 
-LOAAPP:
+loaApp:
 
-  jp DOCAPP
+  jp docApp
 
 ; A 00h at HL, B bytes left in the
 ; record with it. It ends the file only
@@ -244,52 +244,52 @@ LOAAPP:
 ; and no record follows; otherwise it is
 ; a bad byte, at this place.
 
-LOANUL:
+loaNul:
   push hl
   push bc        ; The place, kept for a
                  ; bad byte.
 
-LOANU1:
+loaNu1:
   ld a,(hl)
   or a
-  jr nz,LOANU2   ; Something after the
+  jr nz,loaNu2   ; Something after the
                  ; 00h: not padding.
   inc hl
-  djnz LOANU1
+  djnz loaNu1
   ld c,20        ; Read on: the end of
                  ; the file, or more.
-  call SELCAL
+  call selCal
   pop bc
   pop hl
   or a
-  jr z,LOATEXER  ; Another record: the
+  jr z,loaTexEr  ; Another record: the
                  ; 00h was in the text.
   dec a
-  jp z,LOATEXEO  ; 1, the end: the 00h
+  jp z,loaTexEo  ; 1, the end: the 00h
                  ; ended the file.
-  jr LOASTO      ; Any other result
+  jr loaSto      ; Any other result
                  ; failed to read.
 
-LOANU2:
+loaNu2:
   pop bc
   pop hl
-  jr LOATEXER
+  jr loaTexEr
 
 ; Writes the place of the byte being
-; read into LOAWHR, for RUNERROR to
+; read into LoaWhr, for runError to
 ; print after the error's code. Takes
-; LOALIN and LOACOL. Changes A, BC, DE,
+; LoaLin and LoaCol. Changes A, BC, DE,
 ; HL.
 
-LOAPLA:
-  ld de,LOAWHR
+loaPla:
+  ld de,LoaWhr
   ld a,'L'
-  ld hl,(LOALIN)
-  call LOAFLD    ; " L" and the line.
+  ld hl,(LoaLin)
+  call loaFld    ; " L" and the line.
   ld a,'C'
-  ld hl,(LOACOL)
-  call LOAFLD    ; " C" and the column.
-  ld hl,NEWLINE
+  ld hl,(LoaCol)
+  call loaFld    ; " C" and the column.
+  ld hl,newline
   ld bc,3        ; CR, LF and the $.
   ldir
   ret
@@ -299,7 +299,7 @@ LOAPLA:
 ; DE. Returns DE after the digits.
 ; Changes A, BC, DE, HL.
 
-LOAFLD:
+loaFld:
   ex de,hl
   ld (hl),' '
   inc hl
@@ -308,13 +308,13 @@ LOAFLD:
   ex de,hl       ; DE after the letter.
   ld bc,-10000   ; Each power of ten
                  ; gives one digit.
-  call LOADIG
+  call loadIg
   ld bc,-1000
-  call LOADIG
+  call loadIg
   ld bc,-100
-  call LOADIG
+  call loadIg
   ld c,$F6       ; -10, B still FFh.
-  call LOADIG
+  call loadIg
   ld a,l         ; The units are left.
   add a,'0'
   ld (de),a
@@ -329,18 +329,18 @@ LOAFLD:
 ; and DE after any digit. Changes A,
 ; DE, HL.
 
-LOADIG:
+loadIg:
   ld a,'0'-1
 
-LOADG1:
+loadG1:
   inc a          ; One more of this
                  ; power fits.
   add hl,bc
-  jr c,LOADG1
+  jr c,loadG1
   sbc hl,bc      ; Carry is clear: the
                  ; last power back.
   cp '0'
-  jr nz,LOADG2   ; A digit to write.
+  jr nz,loadG2   ; A digit to write.
   dec de
   ld a,(de)      ; The byte before: the
                  ; letter, or a digit.
@@ -350,24 +350,24 @@ LOADG1:
                  ; leading zero.
   ld a,'0'
 
-LOADG2:
+loadG2:
   ld (de),a
   inc de
   ret
 
 ; EditorLoadCodeEnd
 
-LOACODEN:
+loaCodEn:
 
 ; The place of the byte being read.
 
-LOALIN:   DW    0
-LOACOL:   DW    0
+LoaLin:   DW    0
+LoaCol:   DW    0
 
-; What RUNERROR prints after the error's
+; What runError prints after the error's
 ; code: the line's end alone, or a bad
 ; byte's place before it, as
 ; " L12 C5". It holds the longest place.
 
-LOAWHR:   DB    13,10,"$"
+LoaWhr:   DB    13,10,"$"
   DS 15

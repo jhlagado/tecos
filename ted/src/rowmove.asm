@@ -6,232 +6,232 @@
 ; starts before it rebuilds them; the
 ; presenter then moves the wanted rows
 ; below the edit and renders only the
-; rows that changed, and TRMLMV moves
+; rows that changed, and trmLmv moves
 ; the terminal's rows to match.
 
 ; Save the old row starts, the end of
 ; the removed bytes and the length
-; change, before LAYBUI. Layout's
+; change, before layBui. Layout's
 ; suffix damage calls it.
 ;@ROUTINE clobbers A,carry,zero,sign,parity,halfCarry,BC,DE,HL
 
-LAYSAV:
+laySav:
 
-  ld hl,LAYBOU
-  ld de,RMOLD
+  ld hl,LayBou
+  ld de,RmOld
   ld bc,2*MAXROW
   ldir
-  ld a,(LAYROWCO)
-  ld (RMOCNT),a
-  ld hl,(DOCCHAST)
-  ld de,(DOCCHARE)
+  ld a,(LayRowCo)
+  ld (RmOcnt),a
+  ld hl,(DocChaSt)
+  ld de,(DocChaRe)
   add hl,de
-  ld (RMEND),hl
-  ld hl,(DOCCHAIN)
+  ld (RmEnd),hl
+  ld hl,(DocChaIn)
   or a
   sbc hl,de
-  ld (RMDEL),hl
+  ld (RmDel),hl
   ld a,1
-  ld (RMOK),a
+  ld (RmOk),a
   xor a
-  ld (RMSCR),a
+  ld (RmScr),a
   ret
 
-; After ENSVIE moved TOP with suffix
-; damage: when TOP is now the old row
+; After ensVie moved Top with suffix
+; damage: when Top is now the old row
 ; 1's start and the edit is below it,
 ; the view scrolled one line, as Enter
 ; on the bottom row does. The old rows
-; then move up one, LAYFIR with them,
-; and RMSCR has the presenter move the
+; then move up one, LayFir with them,
+; and RmScr has the presenter move the
 ; picture first. NC then; carry leaves
 ; it full damage.
 ;@ROUTINE out A,carry clobbers zero,sign,parity,halfCarry,BC,DE,HL
 
-RMSCRL:
+rmScrl:
 
-  ld a,(LAYDAM)
+  ld a,(LayDam)
   cp 2
-  jr nz,RMSCNO
-  ld a,(RMOK)
+  jr nz,rMScNo
+  ld a,(RmOk)
   or a
-  jr z,RMSCNO
-  ld a,(TRMSHA)
+  jr z,rMScNo
+  ld a,(TrmSha)
   or a
-  jr z,RMSCNO
-  ld a,(RMOCNT)
+  jr z,rMScNo
+  ld a,(RmOcnt)
   cp 2
-  jr c,RMSCNO
-  ld a,(LAYFIR)
+  jr c,rMScNo
+  ld a,(LayFir)
   or a
-  jr z,RMSCNO    ; the edit on row 0
-  ld hl,(RMOLD+2)
-  ld de,(TOP)
+  jr z,rMScNo    ; the edit on row 0
+  ld hl,(RmOld+2)
+  ld de,(Top)
   or a
   sbc hl,de
-  jr nz,RMSCNO
-  ld hl,(DOCCHAST)
-  ld de,(RMOLD+2)
+  jr nz,rMScNo
+  ld hl,(DocChaSt)
+  ld de,(RmOld+2)
   or a
   sbc hl,de
-  jr c,RMSCNO    ; the edit above it
-  ld hl,RMOLD+2
-  ld de,RMOLD
+  jr c,rMScNo    ; the edit above it
+  ld hl,RmOld+2
+  ld de,RmOld
   ld bc,2*MAXROW-2
   ldir
-  ld hl,RMOCNT
+  ld hl,RmOcnt
   dec (hl)
-  ld hl,LAYFIR
+  ld hl,LayFir
   dec (hl)
   ld a,1
-  ld (RMSCR),a
+  ld (RmScr),a
   or a
   ret
 
 ; EditorRowMoveScrollNo
 
-RMSCNO:
+rMScNo:
 
   scf
   ret
 
-; Suffix damage from row DISROW to the
+; Suffix damage from row DisRow to the
 ; end: when the rows from some row I on
 ; are the old rows from J = I-1, I or
 ; I+1, move the wanted rows to match,
 ; mark them for the flush and lower
-; DISENDRO to I. A deleted line leaves
-; the bottom row new: RMBOT is set for
-; RMBOTR. With no shadow screen, or no
+; DisEndRo to I. A deleted line leaves
+; the bottom row new: RmBot is set for
+; rmBotr. With no shadow screen, or no
 ; match, nothing changes.
 ;@ROUTINE clobbers A,carry,zero,sign,parity,halfCarry,BC,DE,HL
 
-RMPRES:
+rmPres:
 
-  ld hl,RMOK
+  ld hl,RmOk
   ld a,(hl)
   ld (hl),0
   or a
   ret z
-  ld a,(TRMSHA)
+  ld a,(TrmSha)
   or a
   ret z
-  ld hl,RMSCR
+  ld hl,RmScr
   ld a,(hl)
   ld (hl),0
   or a
-  jr z,RMPRJ
-  ld a,(TEXROWS)
+  jr z,rmPrj
+  ld a,(TexRows)
   dec a          ; the view moved a
   ld b,a         ; line first
   ld a,4
-  call TRMMOVE
+  call trmMove
 
-; J: the first old row from DISROW that
+; J: the first old row from DisRow that
 ; starts at or past the removed bytes.
 
-RMPRJ:
+rmPrj:
 
-  ld a,(DISROW)
-  ld (RMJ),a
+  ld a,(DisRow)
+  ld (RmJ),a
 
 ; EditorRowMoveFindOld
 
-RMFJ:
+rmFj:
 
-  ld a,(RMJ)
-  ld hl,RMOCNT
+  ld a,(RmJ)
+  ld hl,RmOcnt
   cp (hl)
   ret nc         ; no old row there
-  call RMOLDA
-  ld de,(RMEND)
+  call rmOlda
+  ld de,(RmEnd)
   or a
   sbc hl,de
-  jr nc,RMFJ1
-  ld hl,RMJ
+  jr nc,rmFj1
+  ld hl,RmJ
   inc (hl)
-  jr RMFJ
+  jr rmFj
 
 ; Where it starts now, and the new row
 ; that starts there: J+1, J or J-1.
 
-RMFJ1:
+rmFj1:
 
-  ld a,(RMJ)
-  call RMOLDA
-  ld de,(RMDEL)
+  ld a,(RmJ)
+  call rmOlda
+  ld de,(RmDel)
   add hl,de
-  ld (RMAT),hl
-  ld a,(RMJ)
+  ld (RmAt),hl
+  ld a,(RmJ)
   inc a
-  call RMNEWT
+  call rmNewt
   ld c,5         ; a line came: rows
-  jr z,RMHIT     ; move down
-  ld a,(RMJ)
-  call RMNEWT
+  jr z,rmHit     ; move down
+  ld a,(RmJ)
+  call rmNewt
   ld c,0
-  jr z,RMHIT
-  ld a,(RMJ)
+  jr z,rmHit
+  ld a,(RmJ)
   or a
   ret z
   dec a
-  call RMNEWT
+  call rmNewt
   ld c,4         ; a line went: rows
   ret nz         ; move up
 
 ; Row I = A matches: C 5 down, 4 up, 0
 ; in place.
 
-RMHIT:
+rmHit:
 
-  ld (RMI),a
+  ld (RmI),a
   ld b,a
-  ld a,(DISROW)
+  ld a,(DisRow)
   cp b
-  jr z,RMHIT1    ; I = DISROW: that row
+  jr z,rmHit1    ; I = DisRow: that row
                  ; is still rendered
-  jr nc,RMNONE   ; above the damage
+  jr nc,rMNone   ; above the damage
   ld a,b
   dec a
 
-RMHIT1:
+rmHit1:
 
   inc a
-  ld (DISENDRO),a
+  ld (DisEndRo),a
   ld a,c
   or a
   ret z          ; rows from I as they
                  ; were
   cp 4
-  jr nz,RMDOWN
+  jr nz,rmDown
   ld a,1
-  ld (RMBOT),a
-  ld a,(RMI)
-  jr RMROT
+  ld (RmBot),a
+  ld a,(RmI)
+  jr rmRot
 
 ; A line came: the rows from J = I-1
 ; move down.
 
-RMDOWN:
+rmDown:
 
-  ld a,(RMI)
+  ld a,(RmI)
   dec a
 
 ; Rotate the wanted map's entries from
 ; row A to the last text row: C = 4 up,
 ; 5 down. Mark the rows for the flush.
 
-RMROT:
+rmRot:
 
-  ld (RMJ),a
+  ld (RmJ),a
   ld e,a
   ld d,0
-  ld hl,TRMWMAP
+  ld hl,TrmWmap
   add hl,de
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   dec a
   sub e
-  jr z,RMMARK
+  jr z,rmMark
   ld b,0
   push bc
   ld b,c
@@ -239,7 +239,7 @@ RMROT:
   ld a,b
   ld b,0
   cp 4
-  jr z,RMRUP
+  jr z,rMRUp
   add hl,bc      ; down: the last slot
   ld a,(hl)      ; comes to row J
   ld d,h
@@ -248,11 +248,11 @@ RMROT:
   lddr
   ld (de),a
   pop bc
-  jr RMMARK
+  jr rmMark
 
 ; EditorRowMoveRotateUp
 
-RMRUP:
+rMRUp:
 
   ld a,(hl)      ; up: row J's slot
   ld d,h         ; goes last
@@ -264,43 +264,43 @@ RMRUP:
 
 ; Mark rows J to the last text row.
 
-RMMARK:
+rmMark:
 
-  ld a,(RMJ)
+  ld a,(RmJ)
   ld e,a
   ld d,0
-  ld hl,SCRDIR
+  ld hl,ScrDir
   add hl,de
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   sub e
 
 ; EditorRowMoveMarkLoop
 
-RMMKLO:
+rmMklo:
 
   ld (hl),1
   inc hl
   dec a
-  jr nz,RMMKLO
+  jr nz,rmMklo
   ret
 
 ; EditorRowMoveNone
 
-RMNONE:
+rMNone:
 
-  ld a,(TEXROWS)
-  ld (DISENDRO),a
+  ld a,(TexRows)
+  ld (DisEndRo),a
   ret
 
 ; Old row A's start in HL.
 ;@ROUTINE in A out HL clobbers A,carry,zero,sign,parity,halfCarry,DE
 
-RMOLDA:
+rmOlda:
 
   add a,a
   ld e,a
   ld d,0
-  ld hl,RMOLD
+  ld hl,RmOld
   add hl,de
   ld e,(hl)
   inc hl
@@ -309,19 +309,19 @@ RMOLDA:
   ret
 
 ; Z when new row A exists and starts at
-; RMAT. A is kept.
+; RmAt. A is kept.
 ;@ROUTINE in A out A,zero clobbers carry,sign,parity,halfCarry,BC,DE,HL
 
-RMNEWT:
+rmNewt:
 
   ld b,a
-  ld hl,LAYROWCO
+  ld hl,LayRowCo
   cp (hl)
-  jr nc,RMNEW1
+  jr nc,rmNew1
   push bc
   rst $28
   pop bc
-  ld de,(RMAT)
+  ld de,(RmAt)
   or a
   sbc hl,de
   ld a,b
@@ -329,32 +329,32 @@ RMNEWT:
 
 ; EditorRowMoveNewAbsent
 
-RMNEW1:
+rmNew1:
 
   ld a,b
-  or a           ; A < TEXROWS: NZ
+  or a           ; A < TexRows: NZ
   ret nz
   inc a
   ld a,b
   ret
 
-; After the rows to DISENDRO: when a
+; After the rows to DisEndRo: when a
 ; line went, the bottom row is new, so
 ; it is rendered next. Carry when there
 ; is none.
 ;@ROUTINE out A,carry clobbers zero,sign,parity,halfCarry
 
-RMBOTR:
+rmBotr:
 
-  ld a,(RMBOT)
+  ld a,(RmBot)
   or a
-  jp z,SELXTR    ; then the selection's
+  jp z,selXtr    ; then the selection's
   xor a
-  ld (RMBOT),a
-  ld a,(TEXROWS)
-  ld (DISENDRO),a
+  ld (RmBot),a
+  ld a,(TexRows)
+  ld (DisEndRo),a
   dec a
-  ld (DISROW),a
+  ld (DisRow),a
   or a
   ret
 
@@ -362,13 +362,13 @@ RMBOTR:
 ; the end of the removed bytes, the
 ; length change, and the rows found.
 
-RMOLD:    DS    2*MAXROW
-RMOCNT:   DB    0
-RMOK:     DB    0
-RMSCR:    DB    0
-RMBOT:    DB    0
-RMEND:    DW    0
-RMDEL:    DW    0
-RMAT:     DW    0
-RMI:      DB    0
-RMJ:      DB    0
+RmOld:    DS    2*MAXROW
+RmOcnt:   DB    0
+RmOk:     DB    0
+RmScr:    DB    0
+RmBot:    DB    0
+RmEnd:    DW    0
+RmDel:    DW    0
+RmAt:     DW    0
+RmI:      DB    0
+RmJ:      DB    0

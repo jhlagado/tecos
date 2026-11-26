@@ -39,10 +39,10 @@ The code limit and the workspace moved up 256 bytes, to `2500h` and `2784h`,
 so the resident part has 83 bytes spare and the text starts at `36EAh`, 256
 bytes later.
 TED then took `RST 1` to `RST 5` (`0008h` to `002Fh`) for its five most
-called routines, `TRMRAW`, `STABYT`, `TRACAL`, `DOCREABY` and `LAYBOU1`:
+called routines, `trmRaw`, `staByt`, `TRACAL`, `docReaBy` and `layBou1`:
 77 resident calls became one-byte `RST`s, as in BAZA. Under Origo KD-434
 as I relaxed it, these five are the running program's: TED writes them in
-`ENTRY`, before any code that uses them, and saves nothing, since every
+`entry`, before any code that uses them, and saves nothing, since every
 program on TEC-OS starts after a warm boot with them at their defaults and
 the warm boot it ends with sweeps them. Each slot holds its routine's first
 instructions, all of `TRACAL`, then a jump on, so those bytes leave the
@@ -52,11 +52,11 @@ code limit and the workspace are back at `2400h` to `2684h`, and the text
 at `35EAh`, as before the function keys. The extra jump costs under one
 percent: opening a 400-line file 0.03%, 60 lines of scrolling 0.76%, 40
 typed keys 0.61%, in guest cycles.
-`RUNERROR` prints the place from `LOAWHR` in the overlay, which is intact when
+`runError` prints the place from `LoaWhr` in the overlay, which is intact when
 a start fails.
-The workspace, and so `CURSOR` and the text's room, did not move.
+The workspace, and so `Cursor` and the text's room, did not move.
 `tools/check-build.mjs TED` reads `build/ted/ted.sym` and fails the build,
-before any record, if `RESEND` passes `CODLIM` or `STPLIM` passes `TEXTBASE`.
+before any record, if `resEnd` passes `CODLIM` or `StPlim` passes `TEXTBASE`.
 `ted/test/fixtures/ted-native.json` and the `c5native` packet name `6f0e…`
 as the historical baseline only.
 

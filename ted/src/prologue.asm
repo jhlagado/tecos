@@ -5,9 +5,9 @@
 
 ; EditorTransientStart
 
-TRASTA:
+traSta:
 
-  jp ENTRY
+  jp entry
 
 ; Patchable configuration at $0103: tag,
 ; layout version, columns, rows and
@@ -15,20 +15,20 @@ TRASTA:
 ; TEC-OS console geometry when present.
 ; EditorConfig
 
-CONFIG:   DB    "ECFG",1
+Config:   DB    "ECFG",1
 
 ; EditorConfigColumns
 
-CFGCOL:   DB    80
+CfgCol:   DB    80
 
 ; EditorConfigRows
 
-CFGROW:   DB    24
+CfgRow:   DB    24
 
 ; EditorConfigFlags
 
-CFGFLA:   DB    CFGPRO
+CfgFla:   DB    CFGPRO
 
 ; EditorCodeStart
 
-CODSTA:
+codSta:

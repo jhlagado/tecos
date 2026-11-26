@@ -9,11 +9,11 @@
 ; the old one did. The session's OPNEW.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 
-EDENTER:
+edEnter:
 
-  ld hl,(CURSOR)
-  call NAVLINST
-  ld de,DMA
+  ld hl,(Cursor)
+  call navLinSt
+  ld de,Dma
   ld a,13
   ld (de),a
   inc de
@@ -24,16 +24,16 @@ EDENTER:
 
 ; EditorEnterIndent
 
-EDENT1:
+edEnt1:
 
   push hl
   push de
-  ld de,(CURSOR)
+  ld de,(Cursor)
   or a
   sbc hl,de
   pop de
   pop hl
-  jr nc,EDENT2   ; at the cursor
+  jr nc,edEnt2   ; at the cursor
   push hl
   push de
   push bc
@@ -42,13 +42,13 @@ EDENT1:
   pop de
   pop hl
   cp ' '
-  jr z,EDENT3
+  jr z,edEnt3
   cp 9
-  jr nz,EDENT2
+  jr nz,edEnt2
 
 ; EditorEnterBlank
 
-EDENT3:
+edEnt3:
 
   ld (de),a
   inc de
@@ -56,127 +56,127 @@ EDENT3:
   inc b
   ld a,b
   cp 82          ; at most 80 blanks
-  jr c,EDENT1
+  jr c,edEnt1
 
 ; EditorEnterSplice
 
-EDENT2:
+edEnt2:
 
   ld l,b
   ld h,0
-  ld de,DMA
+  ld de,Dma
 
 ; Insert the HL bytes at DE at the
 ; cursor, which moves past them.
 ;@ROUTINE in DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 
-EDINS:
+edIns:
 
-  ld (DOCINS),hl
-  ld (DOCINP),de
+  ld (DocIns),hl
+  ld (DocInp),de
   ld hl,0
-  ld (DOCREM),hl
-  ld hl,(CURSOR)
-  ld (DOCSTA),hl
-  call DOCSPL
-  jp c,BUFDOCFA
-  ld hl,(CURSOR)
-  ld de,(DOCINS)
+  ld (DocRem),hl
+  ld hl,(Cursor)
+  ld (DocSta),hl
+  call docSpl
+  jp c,bufDocFa
+  ld hl,(Cursor)
+  ld de,(DocIns)
   add hl,de
-  ld (CURSOR),hl
-  jp BUFCHA
+  ld (Cursor),hl
+  jp bufCha
 
 ; Tab: two spaces, or with a selection
 ; its lines indented.
 
-EDTAB:
+edTab:
 
-  ld a,(SELON)
+  ld a,(SelOn)
   or a
-  jp nz,EDIND
+  jp nz,edInd
   ld hl,2
-  ld de,EDTWO
-  call EDINS
-  jp COMCOM
+  ld de,EdTwo
+  call edIns
+  jp comCom
 
 ; ^Y: the cursor's line goes, its line
 ; end with it; the cursor stays at the
 ; start of the line that follows.
 
-EDDLN:
+edDln:
 
-  call SELCLR
-  ld hl,(CURSOR)
-  call NAVLINST
+  call selClr
+  ld hl,(Cursor)
+  call navLinSt
   push hl
-  call NAVNEXLI
-  jr nc,EDDLN1
+  call navNexLi
+  jr nc,edDln1
 
 ; On the last line, to the end.
 
-  ld hl,(LENGTH)
+  ld hl,(Length)
 
 ; EditorDeleteLineRange
 
-EDDLN1:
+edDln1:
 
   pop de
   or a
   sbc hl,de
-  jp z,COMUNS    ; nothing to delete
-  ld (DOCREM),hl
-  ld (DOCSTA),de
+  jp z,comUns    ; nothing to delete
+  ld (DocRem),hl
+  ld (DocSta),de
   push de
   ld hl,0
-  ld (DOCINS),hl
-  ld (DOCINP),hl
-  call DOCSPL
+  ld (DocIns),hl
+  ld (DocInp),hl
+  call docSpl
   pop hl
-  jr c,EDFAIL
-  ld (CURSOR),hl
-  call NAVHORDO
-  call BUFCHA
-  jp COMCOM
+  jr c,edFail
+  ld (Cursor),hl
+  call navHorDo
+  call bufCha
+  jp comCom
 
 ; EditorEditFailed
 
-EDFAIL:
+edFail:
 
-  call BUFDOCFA
-  jp COMCOM
+  call bufDocFa
+  jp comCom
 
 ; ^L: the line number asked on the
 ; status row; Enter goes there, its line
 ; in the middle of the screen, past the
 ; end to the last. A count starts from
-; whichever is nearer, TOP or the start.
+; whichever is nearer, Top or the start.
 
-EDGOTO:
+edGoto:
 
-  call SELCLR
+  call selClr
   xor a
-  ld (DMA),a
-  ld hl,DMA
-  ld de,EDLPRO
-  call LITINP
-  jr c,EDGONO    ; ESC
-  ld hl,DMA
+  ld (Dma),a
+  ld hl,Dma
+  ld de,EdLpro
+  call litInp
+  jr c,edGoNo    ; ESC
+  ld hl,Dma
   ld b,(hl)
   inc hl
   ld de,0
   ld a,b
   or a
-  jr z,EDGONO
+  jr z,edGoNo
 
 ; EditorGotoDigit
 
-EDGO1:
+edGo1:
 
   ld a,(hl)
   sub '0'
-  jr c,EDGOBAD
+  jr c,edGoBad
   cp 10
-  jr nc,EDGOBAD
+  jr nc,edGoBad
   push hl
   ld h,d
   ld l,e
@@ -190,109 +190,109 @@ EDGO1:
   ex de,hl
   pop hl
   inc hl
-  djnz EDGO1
+  djnz edGo1
   ld a,d
   or e
-  jr z,EDGO2
+  jr z,edGo2
   dec de         ; lines count from 0
 
-; DE the line wanted, against TOP's.
+; DE the line wanted, against Top's.
 
-EDGO2:
+edGo2:
 
   push de
-  call LAYTOPUP
+  call layTopup
   pop de
-  ld hl,(LAYTOPLI)
+  ld hl,(LayTopLi)
   or a
   sbc hl,de
-  jr c,EDGOFW    ; below TOP
+  jr c,edGofw    ; below Top
   push hl
   or a
   sbc hl,de
   pop hl
-  jr nc,EDGO0    ; nearer the start
+  jr nc,edGo0    ; nearer the start
   ld b,h
   ld c,l
-  ld hl,(TOP)
-  call EDBACK
-  jr EDGOAT
+  ld hl,(Top)
+  call edBack
+  jr edGoat
 
 ; EditorGotoFromStart
 
-EDGO0:
+edGo0:
 
   ld b,d
   ld c,e
   ld hl,0
-  call EDFWD
-  jr EDGOAT
+  call edFwd
+  jr edGoat
 
 ; EditorGotoForward
 
-EDGOFW:
+edGofw:
 
-  ld hl,(LAYTOPLI)
+  ld hl,(LayTopLi)
   ex de,hl
   or a
   sbc hl,de
   ld b,h
   ld c,l
-  ld hl,(TOP)
-  call EDFWD
+  ld hl,(Top)
+  call edFwd
 
-; The cursor at the line, TOP half a
+; The cursor at the line, Top half a
 ; screen above it.
 
-EDGOAT:
+edGoat:
 
-  ld (CURSOR),hl
-  ld a,(TEXROWS)
+  ld (Cursor),hl
+  ld a,(TexRows)
   srl a
   ld c,a
   ld b,0
-  call EDBACK
-  ld (TOP),hl
-  call NAVHORDO
+  call edBack
+  ld (Top),hl
+  call navHorDo
   or a
-  jp COMCOM
+  jp comCom
 
 ; EditorGotoBad
 
-EDGOBAD:
+edGoBad:
 
   scf
-  jp COMCOM
+  jp comCom
 
 ; EditorGotoNone
 
-EDGONO:
+edGoNo:
 
   xor a
-  ld (STATUS),a
-  jp COMCOM
+  ld (Status),a
+  jp comCom
 
 ; HL, a line start, BC lines on, or the
 ; last line.
 ;@ROUTINE in BC,HL out HL clobbers A,carry,zero,sign,parity,halfCarry,BC,DE
 
-EDFWD:
+edFwd:
 
   ld a,b
   or c
   ret z
   push hl
   push bc
-  call NAVNEXLI
+  call navNexLi
   pop bc
-  jr c,EDFWD1
+  jr c,edFwd1
   pop de
   dec bc
-  jr EDFWD
+  jr edFwd
 
 ; EditorForwardLast
 
-EDFWD1:
+edFwd1:
 
   pop hl
   ret
@@ -301,7 +301,7 @@ EDFWD1:
 ; the first line.
 ;@ROUTINE in BC,HL out HL clobbers A,carry,zero,sign,parity,halfCarry,BC,DE
 
-EDBACK:
+edBack:
 
   ld a,b
   or c
@@ -311,10 +311,10 @@ EDBACK:
   ret z
   dec hl
   push bc
-  call NAVLINST
+  call navLinSt
   pop bc
   dec bc
-  jr EDBACK
+  jr edBack
 
 ; Tab with a selection, and Shift-Tab:
 ; each line from the selection's first
@@ -326,210 +326,210 @@ EDBACK:
 ; the last up, so the earlier offsets
 ; stay; the selection then covers them.
 
-EDIND:
+edInd:
 
   xor a
-  jr EDBLK
+  jr edBlk
 
 ; EditorOutdent
 
-EDOUTD:
+edOutd:
 
   ld a,1
 
 ; EditorBlock
 
-EDBLK:
+edBlk:
 
-  ld (EDOUT),a
-  ld hl,(CURSOR)
-  ld (EDLO),hl
-  ld (EDHI),hl
-  ld a,(SELON)
+  ld (EdOut),a
+  ld hl,(Cursor)
+  ld (EdLo),hl
+  ld (EdHi),hl
+  ld a,(SelOn)
   or a
-  jr z,EDBLK1
-  ld hl,(SELLO)
-  ld (EDLO),hl
-  ld hl,(SELHI)
-  ld (EDHI),hl
+  jr z,edBlk1
+  ld hl,(SelLo)
+  ld (EdLo),hl
+  ld hl,(SelHi)
+  ld (EdHi),hl
 
 ; EditorBlockRange
 
-EDBLK1:
+edBlk1:
 
   ld hl,0
-  ld (EDN),hl
-  ld hl,(EDLO)
-  call NAVLINST
-  ld (EDL1),hl
-  ld hl,(EDHI)
-  ld de,(EDLO)
+  ld (EdN),hl
+  ld hl,(EdLo)
+  call navLinSt
+  ld (EdL1),hl
+  ld hl,(EdHi)
+  ld de,(EdLo)
   or a
   sbc hl,de
-  ld hl,(EDHI)
-  jr z,EDBLK2    ; one place
+  ld hl,(EdHi)
+  jr z,edBlk2    ; one place
   push hl
-  call NAVLINST
+  call navLinSt
   pop de
   or a
   sbc hl,de
   ex de,hl
-  jr nz,EDBLK2
+  jr nz,edBlk2
   dec hl         ; column 1: the line
                  ; before
 
 ; EditorBlockLast
 
-EDBLK2:
+edBlk2:
 
-  call NAVLINST
+  call navLinSt
 
 ; HL: the line to change.
 
-EDBLKLO:
+edBlklo:
 
-  ld (EDP),hl
-  ld a,(EDOUT)
+  ld (EdP),hl
+  ld a,(EdOut)
   or a
-  jr nz,EDBLKOU
-  ld (DOCSTA),hl
+  jr nz,edBlkou
+  ld (DocSta),hl
   ld hl,0
-  ld (DOCREM),hl
+  ld (DocRem),hl
   ld hl,2
-  ld (DOCINS),hl
-  ld hl,EDTWO
-  ld (DOCINP),hl
-  call DOCSPL
-  jr c,EDBLKF
-  ld hl,(EDN)
+  ld (DocIns),hl
+  ld hl,EdTwo
+  ld (DocInp),hl
+  call docSpl
+  jr c,edBlkf
+  ld hl,(EdN)
   inc hl
   inc hl
-  ld (EDN),hl
-  jr EDBLKNX
+  ld (EdN),hl
+  jr edBlknx
 
 ; Up to two leading spaces go.
 
-EDBLKOU:
+edBlkou:
 
   ld b,0
   push hl
   rst $20
   pop hl
   cp ' '
-  jr nz,EDBLKO1
+  jr nz,edBlko1
   inc b
   inc hl
   rst $20
   cp ' '
-  jr nz,EDBLKO1
+  jr nz,edBlko1
   inc b
 
 ; EditorBlockOutdentCount
 
-EDBLKO1:
+edBlko1:
 
   ld a,b
   or a
-  jr z,EDBLKNX
-  ld hl,(EDP)
-  ld (DOCSTA),hl
+  jr z,edBlknx
+  ld hl,(EdP)
+  ld (DocSta),hl
   ld l,b
   ld h,0
-  ld (DOCREM),hl
-  ld de,(EDN)
+  ld (DocRem),hl
+  ld de,(EdN)
   add hl,de
-  ld (EDN),hl
+  ld (EdN),hl
   ld hl,0
-  ld (DOCINS),hl
-  ld (DOCINP),hl
-  call DOCSPL
-  jr c,EDBLKF
+  ld (DocIns),hl
+  ld (DocInp),hl
+  call docSpl
+  jr c,edBlkf
 
 ; The line before, until the first.
 
-EDBLKNX:
+edBlknx:
 
-  ld hl,(EDP)
-  ld de,(EDL1)
+  ld hl,(EdP)
+  ld de,(EdL1)
   or a
   sbc hl,de
-  jr z,EDBLKDO
-  ld hl,(EDP)
+  jr z,edBlkdo
+  ld hl,(EdP)
   dec hl
-  call NAVLINST
-  jr EDBLKLO
+  call navLinSt
+  jr edBlklo
 
 ; EditorBlockFailed
 
-EDBLKF:
+edBlkf:
 
-  call BUFDOCFA
-  jr EDBLKD1
+  call bufDocFa
+  jr edBlkd1
 
 ; EditorBlockDone
 
-EDBLKDO:
+edBlkdo:
 
-  call BUFCHA
+  call bufCha
 
 ; The selection over the lines, or the
 ; cursor back by what its line lost.
 
-EDBLKD1:
+edBlkd1:
 
   push af
-  ld hl,(EDHI)
-  ld de,(EDN)
-  ld a,(EDOUT)
+  ld hl,(EdHi)
+  ld de,(EdN)
+  ld a,(EdOut)
   or a
-  jr nz,EDBLKD2
+  jr nz,edBlkd2
   add hl,de
-  jr EDBLKD3
+  jr edBlkd3
 
 ; EditorBlockLess
 
-EDBLKD2:
+edBlkd2:
 
   or a
   sbc hl,de
-  ld de,(EDL1)
+  ld de,(EdL1)
   push hl
   or a
   sbc hl,de
   pop hl
-  jr nc,EDBLKD3
+  jr nc,edBlkd3
   ex de,hl       ; not before the line
 
 ; EditorBlockCursor
 
-EDBLKD3:
+edBlkd3:
 
-  ld (CURSOR),hl
-  ld a,(SELON)
+  ld (Cursor),hl
+  ld a,(SelOn)
   or a
-  jr z,EDBLKD4
-  ld hl,(EDL1)
-  ld (SELANC),hl
-  ld de,(CURSOR)
-  ld (SELLO),hl
-  ld (SELHI),de
-  call SELDMG
+  jr z,edBlkd4
+  ld hl,(EdL1)
+  ld (SelAnc),hl
+  ld de,(Cursor)
+  ld (SelLo),hl
+  ld (SelHi),de
+  call selDmg
 
 ; EditorBlockEnd
 
-EDBLKD4:
+edBlkd4:
 
   pop af
-  jp COMCOM
+  jp comCom
 
 ; The prompt, Tab's two spaces, and the
 ; block's state.
 
-EDLPRO:   DB    "Line: ",0
-EDTWO:    DB    "  "
-EDOUT:    DB    0
-EDLO:     DW    0
-EDHI:     DW    0
-EDL1:     DW    0
-EDP:      DW    0
-EDN:      DW    0
+EdLpro:   DB    "Line: ",0
+EdTwo:    DB    "  "
+EdOut:    DB    0
+EdLo:     DW    0
+EdHi:     DW    0
+EdL1:     DW    0
+EdP:      DW    0
+EdN:      DW    0

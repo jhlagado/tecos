@@ -52,7 +52,7 @@ MAXROW    EQU   24
 
 ; The wanted and shown screens, MAXCOL
 ; cells a row (the row arithmetic in
-; TRMWAD assumes 80), one
+; trmWad assumes 80), one
 ; written-since-flush flag per row, and
 ; the shadow screen's state, which does
 ; not fit the fixed workspace.
@@ -60,57 +60,57 @@ MAXROW    EQU   24
 ; follows the workspace, so the screens
 ; come after it.
 
-SCRWAN    EQU   WORLIM+PDSIZE
+ScrWan    EQU   WORLIM+PDSIZE
 
 ; EditorScreenDirty
 
-SCRDIR    EQU   SCRWAN+2*MAXCOL*MAXROW
+ScrDir    EQU   ScrWan+2*MAXCOL*MAXROW
 
 ; 1 while presentation output goes
 ; through the shadow screen.
 ; EditorTerminalShadow
 
-TRMSHA    EQU   SCRDIR+MAXROW
+TrmSha    EQU   ScrDir+MAXROW
 
 ; Where the presentation's output cursor
 ; is, and its attribute.
 ; EditorTerminalRow
 
-TRMROW    EQU   TRMSHA+1
+TrmRow    EQU   TrmSha+1
 
 ; EditorTerminalColumn
 
-TRMCOL    EQU   TRMROW+1
+TrmCol    EQU   TrmRow+1
 
 ; EditorTerminalAttr
 
-TRMATT    EQU   TRMCOL+1
+TrmAtt    EQU   TrmCol+1
 
 ; EditorTerminalEscape
 
-TRMESC    EQU   TRMATT+1
+TrmEsc    EQU   TrmAtt+1
 
 ; EditorTerminalParameter
 
-TRMPAR    EQU   TRMESC+1
+TrmPar    EQU   TrmEsc+1
 
 ; EditorTerminalSecond
 
-TRMPA2    EQU   TRMPAR+1
+TrmPa2    EQU   TrmPar+1
 
 ; Where the terminal's cursor is, and
 ; its attribute.
 ; EditorPhysicalRow
 
-PHYROW    EQU   TRMPA2+1
+PhyRow    EQU   TrmPa2+1
 
 ; EditorPhysicalColumn
 
-PHYCOL    EQU   PHYROW+1
+PhyCol    EQU   PhyRow+1
 
 ; EditorPhysicalAttribute
 
-PHYATT    EQU   PHYCOL+1
+PhyAtt    EQU   PhyCol+1
 
 ; Bytes from TerminalRow to
 ; PhysicalAttribute, cleared when the
@@ -125,34 +125,34 @@ TRMSTAN   EQU   9
 ; past the last kept cell.
 ; EditorTerminalFlushRowIndex
 
-TRMFR     EQU   PHYATT+1
+TrmFr     EQU   PhyAtt+1
 
 ; EditorTerminalWantPointer
 
-TRMWP     EQU   TRMFR+1
+TrmWp     EQU   TrmFr+1
 
 ; EditorTerminalFirstCell
 
-TRMFC     EQU   TRMWP+2
+TrmFc     EQU   TrmWp+2
 
 ; EditorTerminalLastLimit
 
-TRMLL     EQU   TRMFC+1
+TrmLl     EQU   TrmFc+1
 
 ; EditorTerminalSendLimit
 
-TRMKK     EQU   TRMLL+1
+TrmKk     EQU   TrmLl+1
 
 ; EditorTerminalKeepLimit
 
-TRMKB     EQU   TRMKK+1
+TrmKb     EQU   TrmKk+1
 
 ; 1 when the terminal is TEC-OS's video
 ; console, which inserts and deletes
 ; characters (ESC [ @ and ESC [ P).
 ; EditorTerminalInsertDelete
 
-TRMICH    EQU   TRMKB+1
+TrmIch    EQU   TrmKb+1
 
 ; Registers kept across a direct console
 ; write, off the stack, so the flush
@@ -160,7 +160,7 @@ TRMICH    EQU   TRMKB+1
 ; editor needs.
 ; EditorTerminalSave
 
-TRMSAV    EQU   TRMICH+1
+TrmSav    EQU   TrmIch+1
 
 ; M or L when the presenter moved the
 ; text up or down a line and the flush
@@ -168,40 +168,40 @@ TRMSAV    EQU   TRMICH+1
 ; without comparing; 0 otherwise.
 ; EditorTerminalMoveHint
 
-TRMHINT   EQU   TRMSAV+6
+TrmHint   EQU   TrmSav+6
 
 ; Which buffer row holds each screen
 ; row: want rows use slots 0-23 and
 ; shown rows 24-47, MAXCOL cells each
-; from SCRWAN. A scroll rotates entries
+; from ScrWan. A scroll rotates entries
 ; instead of copying rows. The shown map
 ; must follow the want map.
 ; EditorTerminalWantMap
 
-TRMWMAP   EQU   TRMHINT+1
+TrmWmap   EQU   TrmHint+1
 
 ; EditorTerminalShownMap
 
-TRMSMAP   EQU   TRMWMAP+MAXROW
+TrmSmap   EQU   TrmWmap+MAXROW
 
 ; The wanted cell the next character
-; goes to, valid while TRMPV is 1.
+; goes to, valid while TrmPv is 1.
 ; EditorTerminalPointer
 
-TRMPTR    EQU   TRMSMAP+MAXROW
+TrmPtr    EQU   TrmSmap+MAXROW
 
 ; EditorTerminalPointerValid
 
-TRMPV     EQU   TRMPTR+2
+TrmPv     EQU   TrmPtr+2
 
 ; The shown row being flushed.
 ; EditorTerminalShownPointer
 
-TRMSP     EQU   TRMPV+1
+TrmSp     EQU   TrmPv+1
 
 ; EditorTextBase
 
-TEXTBASE  EQU   TRMSP+2
+TEXTBASE  EQU   TrmSp+2
 
 ; Lowest BDOS address that leaves the
 ; minimum arena below the private stack.
@@ -215,43 +215,43 @@ CFGPRO    EQU   1
 
 ; EditorFcb
 
-FCB       EQU   WORBAS
+Fcb       EQU   WORBAS
 
 ; EditorTransactionFcb
 
-TRAFCB    EQU   FCB+36
+TraFcb    EQU   Fcb+36
 
 ; EditorDma
 
-DMA       EQU   TRAFCB+36
+Dma       EQU   TraFcb+36
 
 ; EditorLength
 
-LENGTH    EQU   DMA+128
+Length    EQU   Dma+128
 
 ; EditorCursor
 
-CURSOR    EQU   LENGTH+2
+Cursor    EQU   Length+2
 
 ; EditorTop
 
-TOP       EQU   CURSOR+2
+Top       EQU   Cursor+2
 
 ; EditorHorizontal
 
-HOR       EQU   TOP+2
+Hor       EQU   Top+2
 
 ; EditorDesiredColumn
 
-DESCOL    EQU   HOR+2
+DesCol    EQU   Hor+2
 
 ; EditorFlags
 
-FLAGS     EQU   DESCOL+2
+Flags     EQU   DesCol+2
 
 ; EditorStatus
 
-STATUS    EQU   FLAGS+1
+Status    EQU   Flags+1
 
 ; Loading and interactive search never
 ; overlap. A successful load has already
@@ -259,15 +259,15 @@ STATUS    EQU   FLAGS+1
 ; which also resets the committed query.
 ; EditorLoadPendingCr
 
-LOAPENCR  EQU   STATUS+1
+LoaPenCr  EQU   Status+1
 
 ; EditorQueryLength
 
-QUELEN    EQU   LOAPENCR
+QueLen    EQU   LoaPenCr
 
 ; EditorQueryBuffer
 
-QUEBUF    EQU   QUELEN+1
+QueBuf    EQU   QueLen+1
 
 ; EditorQueryCapacity
 
@@ -275,39 +275,39 @@ QUECAP    EQU   64
 
 ; EditorSaveState
 
-SAVSTA    EQU   QUEBUF+QUECAP
+SavSta    EQU   QueBuf+QUECAP
 
 ; EditorScratchA
 
-SCRATCHA  EQU   SAVSTA+1
+ScratchA  EQU   SavSta+1
 
 ; EditorScratchB
 
-SCRATCHB  EQU   SCRATCHA+2
+ScratchB  EQU   ScratchA+2
 
 ; EditorScratchC
 
-SCRATCHC  EQU   SCRATCHB+2
+ScratchC  EQU   ScratchB+2
 
 ; EditorRenderPointer
 
-RENPOI    EQU   SCRATCHC+2
+RenPoi    EQU   ScratchC+2
 
 ; EditorRenderColumn
 
-RENCOL    EQU   RENPOI+2
+RenCol    EQU   RenPoi+2
 
 ; EditorRenderCount
 
-RENCOU    EQU   RENCOL+2
+RenCou    EQU   RenCol+2
 
 ; EditorCursorScreenRow
 
-CURSCRRO  EQU   RENCOU+2
+CurScrRo  EQU   RenCou+2
 
 ; EditorCursorScreenColumn
 
-CURSCRCO  EQU   CURSCRRO+1
+CurScrCo  EQU   CurScrRo+1
 
 ; Visual columns need 19 bits for a
 ; tab-only arena that reaches $FFFF.
@@ -315,130 +315,130 @@ CURSCRCO  EQU   CURSCRRO+1
 ; slots. Byte offsets remain 16-bit.
 ; EditorHorizontalHigh
 
-HORHIG    EQU   CURSCRCO+1
+HorHig    EQU   CurScrCo+1
 
 ; EditorDesiredColumnHigh
 
-DESCOLHI  EQU   HORHIG+1
+DesColHi  EQU   HorHig+1
 
 ; EditorRenderColumnHigh
 
-RENCOLHI  EQU   DESCOLHI+1
+RenColHi  EQU   DesColHi+1
 
 ; EditorColumnHigh
 
-COLHIG    EQU   RENCOLHI+1
+ColHig    EQU   RenColHi+1
 
 ; EditorTargetColumnHigh
 
-TARCOLHI  EQU   COLHIG+1
+TarColHi  EQU   ColHig+1
 
 ; EditorLegacyWorkspaceEnd
 
-LEGWOREN  EQU   TARCOLHI+1
+LegWorEn  EQU   TarColHi+1
 
 ; Document-owned request, result and
 ; scratch. No session scratch
 ; is borrowed.
 ; EditorDocumentStart
 
-DOCSTA    EQU   LEGWOREN
+DocSta    EQU   LegWorEn
 
 ; EditorDocumentRemove
 
-DOCREM    EQU   DOCSTA+2
+DocRem    EQU   DocSta+2
 
 ; EditorDocumentInput
 
-DOCINP    EQU   DOCREM+2
+DocInp    EQU   DocRem+2
 
 ; EditorDocumentInsert
 
-DOCINS    EQU   DOCINP+2
+DocIns    EQU   DocInp+2
 
 ; EditorDocChangeStart
 
-DOCCHAST  EQU   DOCINS+2
+DocChaSt  EQU   DocIns+2
 
 ; EditorDocChangeRemoved
 
-DOCCHARE  EQU   DOCCHAST+2
+DocChaRe  EQU   DocChaSt+2
 
 ; EditorDocChangeInserted
 
-DOCCHAIN  EQU   DOCCHARE+2
+DocChaIn  EQU   DocChaRe+2
 
 ; EditorDocChangeFlags
 
-DOCCHAFL  EQU   DOCCHAIN+2
+DocChaFl  EQU   DocChaIn+2
 
 ; EditorDocumentEnd
 
-DOCEND    EQU   DOCCHAFL+1
+DocEnd    EQU   DocChaFl+1
 
 ; EditorDocumentNewLength
 
-DOCNEWLE  EQU   DOCEND+2
+DocNewLe  EQU   DocEnd+2
 
 ; EditorDocumentTail
 
-DOCTAI    EQU   DOCNEWLE+2
+DocTai    EQU   DocNewLe+2
 
 ; EditorDocumentWorkFlags
 
-DOCWORFL  EQU   DOCTAI+2
+DocWorFl  EQU   DocTai+2
 
 ; EditorDocumentRangeOffset
 
-DOCRANOF  EQU   DOCWORFL+1
+DocRanOf  EQU   DocWorFl+1
 
 ; EditorDocumentRangeTarget
 
-DOCRANTA  EQU   DOCRANOF+2
+DocRanTa  EQU   DocRanOf+2
 
 ; EditorDocumentRangeCount
 
-DOCRANCO  EQU   DOCRANTA+2
+DocRanCo  EQU   DocRanTa+2
 
 ; EditorDocumentMatchOffset
 
-DOCMATOF  EQU   DOCRANCO+2
+DocMatOf  EQU   DocRanCo+2
 
 ; EditorDocumentMatchInput
 
-DOCMATIN  EQU   DOCMATOF+2
+DocMatIn  EQU   DocMatOf+2
 
 ; EditorDocumentMatchCount
 
-DOCMATCO  EQU   DOCMATIN+2
+DocMatCo  EQU   DocMatIn+2
 
 ; Arena-relative gap bounds: [GapStart,
 ; GapEnd) is unused storage.
 ; EditorDocumentGapStart
 
-DOCGAPST  EQU   DOCMATCO+1
+DocGapSt  EQU   DocMatCo+1
 
 ; EditorDocumentGapEnd
 
-DOCGAPEN  EQU   DOCGAPST+2
+DocGapEn  EQU   DocGapSt+2
 
 ; EditorDocumentPendingChanges
 
-DOCPENCH  EQU   DOCGAPEN+2
+DocPenCh  EQU   DocGapEn+2
 
 ; Arena limit and capacity derived from
 ; the BDOS address at entry.
 ; EditorTextLimit
 
-TEXLIM    EQU   DOCPENCH+1
+TexLim    EQU   DocPenCh+1
 
 ; EditorTextCapacity
 
-TEXCAP    EQU   TEXLIM+2
+TexCap    EQU   TexLim+2
 
 ; EditorDocumentWorkspaceEnd
 
-DOCWOREN  EQU   TEXCAP+2
+DocWorEn  EQU   TexCap+2
 
 ; EditorDocumentErrorRange
 
@@ -458,45 +458,45 @@ DOCERRAL  EQU   4
 
 ; EditorSessionOpcode
 
-SESOPC    EQU   DOCWOREN
+SesOpc    EQU   DocWorEn
 
 ; EditorSessionByte
 
-SESBYT    EQU   SESOPC+1
+SesByt    EQU   SesOpc+1
 
 ; EditorSessionOldCursor
 
-SESOLDCU  EQU   SESBYT+1
+SesOldCu  EQU   SesByt+1
 
 ; EditorSessionOldFlags
 
-SESOLDFL  EQU   SESOLDCU+2
+SesOldFl  EQU   SesOldCu+2
 
 ; EditorSessionOldStatus
 
-SESOLDST  EQU   SESOLDFL+1
+SesOldSt  EQU   SesOldFl+1
 
 ; EditorSessionOutcome
 
-SESOUT    EQU   SESOLDST+1
+SesOut    EQU   SesOldSt+1
 
 ; EditorSessionResultFlags
 
-SESRESFL  EQU   SESOUT+1
+SesResFl  EQU   SesOut+1
 
 ; EditorSessionWorkspaceEnd
 
-SESWOREN  EQU   SESRESFL+1
+SesWorEn  EQU   SesResFl+1
 
 ; Bounded viewport cache. No scratch
 ; here is shared with prompts or BDOS.
 ; EditorLayoutBoundaries
 
-LAYBOU    EQU   SESWOREN
+LayBou    EQU   SesWorEn
 
 ; EditorLayoutAnchors
 
-LAYANC    EQU   LAYBOU+48
+LayAnc    EQU   LayBou+48
 
 ; Each anchor: word logical offset +
 ; phase 0..7 relative to
@@ -505,23 +505,23 @@ LAYANC    EQU   LAYBOU+48
 ; undiscovered anchor.
 ; EditorLayoutCursor
 
-LAYCUR    EQU   LAYANC+69
+LayCur    EQU   LayAnc+69
 
 ; EditorLayoutColumn
 
-LAYCOL    EQU   LAYCUR+2
+LayCol    EQU   LayCur+2
 
 ; EditorLayoutCursorRow
 
-LAYCURRO  EQU   LAYCOL+3
+LayCurRo  EQU   LayCol+3
 
 ; EditorLayoutOriginHorizontal
 
-LAYORIHO  EQU   LAYCURRO+1
+LayOriHo  EQU   LayCurRo+1
 
 ; EditorLayoutOriginTop
 
-LAYORITO  EQU   LAYORIHO+3
+LayOriTo  EQU   LayOriHo+3
 
 ; Zero-based number of LF bytes before
 ; OriginTop. Bit 2 of LayoutFlags says
@@ -533,88 +533,88 @@ LAYORITO  EQU   LAYORIHO+3
 ; ordinary keypress.
 ; EditorLayoutTopLine
 
-LAYTOPLI  EQU   LAYORITO+2
+LayTopLi  EQU   LayOriTo+2
 
 ; EditorLayoutRowCount
 
-LAYROWCO  EQU   LAYTOPLI+2
+LayRowCo  EQU   LayTopLi+2
 
 ; EditorLayoutFlags
 
-LAYFLA    EQU   LAYROWCO+1
+LayFla    EQU   LayRowCo+1
 
 ; EditorLayoutRowEnd
 
-LAYROWEN  EQU   LAYFLA+1
+LayRowEn  EQU   LayFla+1
 
 ; EditorLayoutScanPointer
 
-LAYSCAPO  EQU   LAYROWEN+2
+LayScaPo  EQU   LayRowEn+2
 
 ; EditorLayoutScanColumn
 
-LAYSCACO  EQU   LAYSCAPO+2
+LayScaCo  EQU   LayScaPo+2
 
 ; EditorLayoutIndex
 
-LAYIND    EQU   LAYSCACO+3
+LayInd    EQU   LayScaCo+3
 
 ; EditorLayoutDamage
 
-LAYDAM    EQU   LAYIND+1
+LayDam    EQU   LayInd+1
 
 ; EditorLayoutFirst
 
-LAYFIR    EQU   LAYDAM+1
+LayFir    EQU   LayDam+1
 
 ; EditorLayoutDelta
 
-LAYDEL    EQU   LAYFIR+1
+LayDel    EQU   LayFir+1
 
 ; EditorLayoutWorkspaceEnd
 
-LAYWOREN  EQU   LAYDEL+2
+LayWorEn  EQU   LayDel+2
 
 ; EditorDisplayLastFlags
 
-DISLASFL  EQU   LAYWOREN
+DisLasFl  EQU   LayWorEn
 
 ; EditorDisplayLastStatus
 
-DISLASST  EQU   DISLASFL+1
+DisLasSt  EQU   DisLasFl+1
 
 ; EditorDisplayStatusValid
 
-DISSTAVA  EQU   DISLASST+1
+DisStaVa  EQU   DisLasSt+1
 
 ; EditorDisplayLastCursor
 
-DISLASCU  EQU   DISSTAVA+1
+DisLasCu  EQU   DisStaVa+1
 
 ; EditorDisplayRow
 
-DISROW    EQU   DISLASCU+2
+DisRow    EQU   DisLasCu+2
 
 ; EditorDisplayEndRow
 
-DISENDRO  EQU   DISROW+1
+DisEndRo  EQU   DisRow+1
 
 ; Selected screen width and the number
 ; of text rows above the status row.
 ; EditorColumns
 
-COLUMNS   EQU   DISENDRO+1
+Columns   EQU   DisEndRo+1
 
 ; EditorTextRows
 
-TEXROWS   EQU   COLUMNS+1
+TexRows   EQU   Columns+1
 
 ; Cells taken by the pending status
 ; message and its separator; zero
 ; for none.
 ; EditorStatusMessageCells
 
-STAMESCE  EQU   TEXROWS+1
+StaMesCe  EQU   TexRows+1
 
 ; A one-line scroll found by the
 ; viewport check, for Prepare to report:
@@ -622,7 +622,7 @@ STAMESCE  EQU   TEXROWS+1
 ; moved down, 0 for none.
 ; EditorLayoutScrollMove
 
-LAYSCRMV  EQU   STAMESCE+1
+LayScrmv  EQU   StaMesCe+1
 
 ; EditorWorkspaceEnd
 
@@ -630,12 +630,12 @@ LAYSCRMV  EQU   STAMESCE+1
 ; code, or 0.
 ; EditorHelpPage
 
-HELPPG    EQU   LAYSCRMV+1
-SESREC    EQU   HELPPG+1
-MAINNM    EQU   SESREC+128
-STLINE    EQU   MAINNM+11
-LDRVL     EQU   STLINE+1
-WOREND    EQU   STLINE+2
+HelpPg    EQU   LayScrmv+1
+SesRec    EQU   HelpPg+1
+MainNm    EQU   SesRec+128
+StLine    EQU   MainNm+11
+LdrVl     EQU   StLine+1
+WOREND    EQU   StLine+2
 
 ; TED.SES's fields and flags.
 
@@ -668,23 +668,23 @@ SFWAIT    EQU   128
 ; The fields as absolute addresses,
 ; short enough for an operand.
 
-SESWRK    EQU   SESREC+SOWORK
-SESCUR    EQU   SESREC+SOCUR
-SESVTP    EQU   SESREC+SOTOP
-SESEFL    EQU   SESREC+SOERF
-SESELN    EQU   SESREC+SOERL
-SESECL    EQU   SESREC+SOERC
-SESFLG    EQU   SESREC+SOFLG
-SESBLT    EQU   SESREC+SOBLD
-SESGOD    EQU   SESREC+SOGOOD
-SESPMN    EQU   SESREC+SOPMAI
-SESPRV    EQU   SESREC+SOPREV
-SESPCU    EQU   SESPRV+11
-SESPTP    EQU   SESPRV+13
-SESFL2    EQU   SESREC+SOFL2
-SESDRV    EQU   SESREC+SODRV
-SESTLN    EQU   SESREC+SOTLEN
-SESTXT    EQU   SESREC+SOTEXT
+SesWrk    EQU   SesRec+SOWORK
+SesCur    EQU   SesRec+SOCUR
+SesVtp    EQU   SesRec+SOTOP
+SesEfl    EQU   SesRec+SOERF
+SesEln    EQU   SesRec+SOERL
+SesEcl    EQU   SesRec+SOERC
+SesFlg    EQU   SesRec+SOFLG
+SesBlt    EQU   SesRec+SOBLD
+SesGod    EQU   SesRec+SOGOOD
+SesPmn    EQU   SesRec+SOPMAI
+SesPrv    EQU   SesRec+SOPREV
+SesPcu    EQU   SesPrv+11
+SesPtp    EQU   SesPrv+13
+SesFl2    EQU   SesRec+SOFL2
+SesDrv    EQU   SesRec+SODRV
+SesTln    EQU   SesRec+SOTLEN
+SesTxt    EQU   SesRec+SOTEXT
 
 ; Mask for a failed build with text
 ; but no source position to open.

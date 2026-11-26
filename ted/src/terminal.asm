@@ -1,10 +1,10 @@
 ; Shadow screen. While it is on,
 ; presentation output is not sent:
-; OUTBYT feeds this interpreter of the
+; outByt feeds this interpreter of the
 ; editor's own terminal subset, which
 ; draws into the wanted screen and marks
 ; the rows it writes. Before the editor
-; waits for a key, TRMFLU compares each
+; waits for a key, trmFlu compares each
 ; marked row with the shown screen,
 ; sends only the span that differs, uses
 ; ESC [ K for a blank tail, and then
@@ -15,13 +15,13 @@
 ;
 ; Cells hold ASCII with bit 7 set for
 ; reverse video. Each screen row is
-; found through a row map (TRMWMAP,
-; TRMSMAP), so moving rows rotates the
+; found through a row map (TrmWmap,
+; TrmSmap), so moving rows rotates the
 ; maps. The bell is sent at once.
 
 ; EditorTerminalCodeStart
 
-TRMCODST:
+trmCodst:
 
 ; Clear the terminal directly, then
 ; route output through the shadow screen
@@ -30,21 +30,21 @@ TRMCODST:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalOn
 
-TRMON:
+trmOn:
 
-  call TRMOFF
-  ld de,CLEHOM
-  call OUTTEX
+  call trmOff
+  ld de,CleHom
+  call outTex
 
 ; TEC-OS: the text rows are the scroll
 ; region, so moving them never disturbs
 ; the status row
 
-  ld a,(TRMICH)
+  ld a,(TrmIch)
   or a
-  call nz,TRMREG
-  ld hl,SCRWAN
-  ld de,SCRWAN+1
+  call nz,trmReg
+  ld hl,ScrWan
+  ld de,ScrWan+1
   ld bc,2*MAXCOL*MAXROW-1
   ld (hl),' '
   ldir
@@ -52,28 +52,28 @@ TRMON:
 ; rows in order: want
 ; slots, then shown slots
 
-  ld hl,TRMWMAP
+  ld hl,TrmWmap
   xor a
 
 ; EditorTerminalOnMap
 
-TRMONMP:
+trmOnmp:
 
   ld (hl),a
   inc hl
   inc a
   cp 2*MAXROW
-  jr nz,TRMONMP
-  ld hl,SCRDIR
+  jr nz,trmOnmp
+  ld hl,ScrDir
   ld b,MAXROW
-  call TRMZERO
-  ld (TRMPV),a
-  ld hl,TRMROW
+  call trmZero
+  ld (TrmPv),a
+  ld hl,TrmRow
   ld b,TRMSTAN
-  call TRMZERO
-  ld (TRMHINT),a
+  call trmZero
+  ld (TrmHint),a
   inc a
-  ld (TRMSHA),a
+  ld (TrmSha),a
   ret
 
 ; Send ESC [ 1 ; T r: the text rows are
@@ -82,7 +82,7 @@ TRMONMP:
 ;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC
 ; EditorTerminalRegion
 
-TRMREG:
+trmReg:
 
   ld a,27
   rst $08
@@ -92,8 +92,8 @@ TRMREG:
   rst $08
   ld a,';'
   rst $08
-  ld a,(TEXROWS)
-  call TRMDEC
+  ld a,(TexRows)
+  call trmDec
   ld a,'r'
   rst $08
   ret
@@ -102,76 +102,76 @@ TRMREG:
 ;@ROUTINE in B,HL out A,B,HL clobbers carry,zero,sign,parity,halfCarry
 ; EditorTerminalZero
 
-TRMZERO:
+trmZero:
 
   xor a
 
 ; EditorTerminalZeroLoop
 
-TRMZERLO:
+trmZerlo:
 
   ld (hl),a
   inc hl
-  djnz TRMZERLO
+  djnz trmZerlo
   ret
 
 ;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry
 ; EditorTerminalOff
 
-TRMOFF:
+trmOff:
 
   xor a
-  ld (TRMSHA),a
+  ld (TrmSha),a
   ret
 
 ; Interpret one presentation byte in E.
 ;@ROUTINE in E out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalPut
 
-TRMPUT:
+trmPut:
 
-  ld a,(TRMESC)
+  ld a,(TrmEsc)
   or a
-  jr nz,TRMSEQ
+  jr nz,trmSeq
   ld a,e
   cp ' '
-  jr nc,TRMCHR
+  jr nc,trmChr
   cp 27
-  jr z,TRMESCST
+  jr z,trmEscst
   cp 13
-  jr z,TRMCR
+  jr z,trmCr
   cp 10
-  jr z,TRMLF
+  jr z,trmLf
   cp 7
   ret nz
   ld c,6
-  jp CALLBDOS
+  jp callBdos
 
 ; EditorTerminalEscapeStart
 
-TRMESCST:
+trmEscst:
 
   ld a,1
-  ld (TRMESC),a
+  ld (TrmEsc),a
   ret
 
 ; EditorTerminalCarriageReturn
 
-TRMCR:
+trmCr:
 
   xor a
-  ld (TRMCOL),a
-  ld (TRMPV),a
+  ld (TrmCol),a
+  ld (TrmPv),a
   ret
 
 ; EditorTerminalLineFeed
 
-TRMLF:
+trmLf:
 
-  ld hl,TRMROW
+  ld hl,TrmRow
   inc (hl)
   xor a
-  ld (TRMPV),a
+  ld (TrmPv),a
   ret
 
 ; Characters follow each other along a
@@ -180,95 +180,95 @@ TRMLF:
 ; and then advanced.
 ; EditorTerminalCharacter
 
-TRMCHR:
+trmChr:
 
-  ld a,(TRMCOL)
-  ld hl,COLUMNS
+  ld a,(TrmCol)
+  ld hl,Columns
   cp (hl)
   ret nc
   ld c,a
   inc a
-  ld (TRMCOL),a
-  ld a,(TRMATT)
+  ld (TrmCol),a
+  ld a,(TrmAtt)
   or e
   ld e,a
-  ld hl,(TRMPTR)
-  ld a,(TRMPV)
+  ld hl,(TrmPtr)
+  ld a,(TrmPv)
   or a
-  jr nz,TRMCHRP
-  ld a,(TRMROW)
-  call TRMWAD
+  jr nz,trmChrp
+  ld a,(TrmRow)
+  call trmWad
   ld a,1
-  ld (TRMPV),a
+  ld (TrmPv),a
 
 ; EditorTerminalCharacterPointer
 
-TRMCHRP:
+trmChrp:
 
   ld a,(hl)
   inc hl
-  ld (TRMPTR),hl
+  ld (TrmPtr),hl
   cp e
   ret z
   dec hl
   ld (hl),e
-  ld a,(TRMROW)
+  ld a,(TrmRow)
 
 ; Mark row A as written
 ; since the last flush.
 ; EditorTerminalMark
 
-TRMMARK:
+trmMark:
 
   ld e,a
   ld d,0
-  ld hl,SCRDIR
+  ld hl,ScrDir
   add hl,de
   ld (hl),1
   ret
 
-; Escape sequences. TRMESC is 1 after
+; Escape sequences. TrmEsc is 1 after
 ; ESC, 2 in the first parameter
 ; and 3 in the second.
 ; EditorTerminalSequence
 
-TRMSEQ:
+trmSeq:
 
   cp 1
-  jr nz,TRMPARB
+  jr nz,trmParb
   ld a,e
   cp '['
   ld a,0
-  jr nz,TRMSETST
-  ld (TRMPAR),a
-  ld (TRMPA2),a
+  jr nz,trmSetst
+  ld (TrmPar),a
+  ld (TrmPa2),a
   ld a,2
 
 ; EditorTerminalSetState
 
-TRMSETST:
+trmSetst:
 
-  ld (TRMESC),a
+  ld (TrmEsc),a
   ret
 
 ; EditorTerminalParameterByte
 
-TRMPARB:
+trmParb:
 
   ld a,e
   sub '0'
   cp 10
-  jr nc,TRMNODIG
+  jr nc,trmNodig
   ld d,a
-  ld hl,TRMPAR
-  ld a,(TRMESC)
+  ld hl,TrmPar
+  ld a,(TrmEsc)
   cp 2
-  jr z,TRMPARD
+  jr z,trmPard
   inc hl
 
 ; EditorTerminalParameterDigit
 
-TRMPARD:
+trmPard:
 
   ld a,(hl)
   add a,a
@@ -282,119 +282,119 @@ TRMPARD:
 
 ; EditorTerminalNotDigit
 
-TRMNODIG:
+trmNodig:
 
   ld a,e
   cp ';'
   ld a,3
-  jr z,TRMSETST
+  jr z,trmSetst
   xor a
-  ld (TRMESC),a
+  ld (TrmEsc),a
   ld a,e
   cp 'H'
-  jr z,TRMPOS
+  jr z,trmPos
   cp 'J'
-  jr z,TRMCLS
+  jr z,trmCls
   cp 'K'
-  jr z,TRMEL
+  jr z,trmEl
   cp 'm'
   ret nz
-  ld a,(TRMPAR)
+  ld a,(TrmPar)
   cp 7
   ld a,$80
-  jr z,TRMSATT
+  jr z,trmSatt
   xor a
 
 ; EditorTerminalSetAttribute
 
-TRMSATT:
+trmSatt:
 
-  ld (TRMATT),a
+  ld (TrmAtt),a
   ret
 
 ; EditorTerminalPosition
 
-TRMPOS:
+trmPos:
 
-  ld a,(TRMPAR)
+  ld a,(TrmPar)
   or a
-  jr z,TRMPOSR
+  jr z,trmPosr
   dec a
 
 ; EditorTerminalPositionRow
 
-TRMPOSR:
+trmPosr:
 
-  ld (TRMROW),a
-  ld a,(TRMPA2)
+  ld (TrmRow),a
+  ld a,(TrmPa2)
   or a
-  jr z,TRMPOSC
+  jr z,trmPosc
   dec a
 
 ; EditorTerminalPositionColumn
 
-TRMPOSC:
+trmPosc:
 
-  ld (TRMCOL),a
+  ld (TrmCol),a
   xor a
-  ld (TRMPV),a
+  ld (TrmPv),a
   ret
 
 ; EditorTerminalClearScreen
 
-TRMCLS:
+trmCls:
 
-  ld hl,SCRWAN
-  ld de,SCRWAN+1
+  ld hl,ScrWan
+  ld de,ScrWan+1
   ld bc,MAXCOL*MAXROW-1
   ld (hl),' '
   ldir
-  ld hl,SCRDIR
+  ld hl,ScrDir
   ld b,MAXROW
 
 ; EditorTerminalClearMark
 
-TRMCLSMA:
+trmClsma:
 
   ld (hl),1
   inc hl
-  djnz TRMCLSMA
+  djnz trmClsma
   ret
 
 ; EditorTerminalEraseLine
 
-TRMEL:
+trmEl:
 
-  ld a,(TRMCOL)
+  ld a,(TrmCol)
   ld c,a
-  ld a,(COLUMNS)
+  ld a,(Columns)
   sub c
   ret z
   ret c
   ld b,a
-  ld a,(TRMROW)
-  call TRMWAD
+  ld a,(TrmRow)
+  call trmWad
 
 ; EditorTerminalEraseLoop
 
-TRMELLO:
+trmEllo:
 
   ld (hl),' '
   inc hl
-  djnz TRMELLO
-  ld a,(TRMROW)
-  jp TRMMARK
+  djnz trmEllo
+  ld a,(TrmRow)
+  jp trmMark
 
 ; HL = wanted cell and DE = shown cell
 ; at row A, column C. Preserves BC.
 ;@ROUTINE in A,C out HL,DE clobbers A,carry,zero,sign,parity,halfCarry
 ; EditorTerminalBothAddresses
 
-TRMRWS:
+trmRws:
 
   push af
-  ld hl,TRMSMAP
-  call TRMMAPA
+  ld hl,TrmSmap
+  call trmMapa
   ex de,hl
   pop af
 
@@ -403,21 +403,21 @@ TRMRWS:
 ;@ROUTINE in A,C out HL clobbers A,carry,zero,sign,parity,halfCarry
 ; EditorTerminalWantAddress
 
-TRMWAD:
+trmWad:
 
   push de
-  ld hl,TRMWMAP
-  call TRMMAPA
+  ld hl,TrmWmap
+  call trmMapa
   pop de
   ret
 
-; HL = SCRWAN + slot * MAXCOL + C, the
+; HL = ScrWan + slot * MAXCOL + C, the
 ; slot read from the row map at HL for
 ; row A. Preserves BC.
 ;@ROUTINE in A,C,HL out HL clobbers A,carry,zero,sign,parity,halfCarry,DE
 ; EditorTerminalMapAddress
 
-TRMMAPA:
+trmMapa:
 
   ld e,a
   ld d,0
@@ -436,7 +436,7 @@ TRMMAPA:
   ld e,c
   ld d,0
   add hl,de
-  ld de,SCRWAN
+  ld de,ScrWan
   add hl,de
   ret
 
@@ -447,16 +447,16 @@ TRMMAPA:
 ;@ROUTINE in A,HL clobbers A,carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalRotate
 
-TRMROT:
+trmRot:
 
   ld d,a
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   dec a
   ld c,a
   ld b,0
   ld a,d
   cp 4
-  jr nz,TRMRODN
+  jr nz,trmRodn
   ld a,(hl)
   ld d,h
   ld e,l
@@ -467,7 +467,7 @@ TRMROT:
 
 ; EditorTerminalRotateDown
 
-TRMRODN:
+trmRodn:
 
   add hl,bc
   ld a,(hl)
@@ -481,7 +481,7 @@ TRMRODN:
 ; Move the wanted text rows one row up
 ; (A = 4) or down (A = 5) after the view
 ; moved a line. The vacated row is drawn
-; next. On the TEC-OS console, TRMHINT
+; next. On the TEC-OS console, TrmHint
 ; records the same move for the terminal
 ; flush and only the new row is marked.
 ; Elsewhere every text row is marked
@@ -489,48 +489,48 @@ TRMRODN:
 ;@ROUTINE in A clobbers A,carry,zero,sign,parity,halfCarry,C,DE,HL
 ; EditorTerminalMove
 
-TRMMOVE:
+trmMove:
 
   push bc
-  ld hl,TRMWMAP
-  call TRMROT
+  ld hl,TrmWmap
+  call trmRot
   xor a
-  ld (TRMPV),a
+  ld (TrmPv),a
   pop bc         ; B = the new row
-  ld a,(TRMICH)
+  ld a,(TrmIch)
   or a
-  jr z,TRMMVALL
+  jr z,trmMvall
   ld a,b
   or a
   ld a,5         ; new row 0: the text
                  ; moved down
-  jr z,TRMMVHI
+  jr z,trmMvhi
   ld a,4
 
 ; EditorTerminalMoveHintSet
 
-TRMMVHI:
+trmMvhi:
 
-  ld (TRMHINT),a
+  ld (TrmHint),a
   ld a,b
-  jp TRMMARK
+  jp trmMark
 
 ; EditorTerminalMoveAll
 
-TRMMVALL:
+trmMvall:
 
-  ld hl,SCRDIR
-  ld a,(TEXROWS)
+  ld hl,ScrDir
+  ld a,(TexRows)
   ld c,a
 
 ; EditorTerminalMoveMarkLoop
 
-TRMMVML:
+trmMvml:
 
   ld (hl),1
   inc hl
   dec c
-  jr nz,TRMMVML
+  jr nz,trmMvml
   ret
 
 ; Send the differences of every marked
@@ -539,45 +539,45 @@ TRMMVML:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalFlush
 
-TRMFLU:
+trmFlu:
 
-  ld a,(TRMSHA)
+  ld a,(TrmSha)
   or a
   ret z
-  call TRMSCRL
-  call TRMLMV
+  call trmScrl
+  call trmLmv
   xor a
-  ld (TRMFR),a
+  ld (TrmFr),a
 
 ; EditorTerminalFlushRow
 
-TRMFLRO:
+trmFlro:
 
-  ld a,(TRMFR)
+  ld a,(TrmFr)
   ld e,a
   ld d,0
-  ld hl,SCRDIR
+  ld hl,ScrDir
   add hl,de
   ld a,(hl)
   or a
-  jr z,TRMFLNX
+  jr z,trmFlnx
   ld (hl),0
-  call TRMROWF
+  call trmRowf
 
 ; EditorTerminalFlushNext
 
-TRMFLNX:
+trmFlnx:
 
-  ld hl,TRMFR
+  ld hl,TrmFr
   inc (hl)
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   cp (hl)
-  jr nc,TRMFLRO
-  ld a,(TRMROW)
+  jr nc,trmFlro
+  ld a,(TrmRow)
   ld b,a
-  ld a,(TRMCOL)
+  ld a,(TrmCol)
   ld c,a
-  jp TRMGO
+  jp trmGo
 
 ; On TEC-OS's console, when the first
 ; and last text rows were both written
@@ -594,25 +594,25 @@ TRMFLNX:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalScroll
 
-TRMSCRL:
+trmScrl:
 
-  ld a,(TRMICH)
+  ld a,(TrmIch)
   or a
   ret z
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   dec a
   ret z
   ld e,a
   ld d,0
-  ld hl,SCRDIR
+  ld hl,ScrDir
   ld b,(hl)
   add hl,de
   ld a,(hl)
   or b
   ret z          ; neither end written
-  ld a,(TRMHINT)
+  ld a,(TrmHint)
   or a
-  jr nz,TRMSCHI
+  jr nz,trmSchi
   ld a,(hl)
   and b
   ret z          ; a moved picture
@@ -620,73 +620,73 @@ TRMSCRL:
 
 ; EditorTerminalScrollHinted
 
-TRMSCHI:
+trmSchi:
 
-  ld hl,TRMHINT
+  ld hl,TrmHint
   ld a,(hl)
   ld (hl),0
   or a
-  jr nz,TRMSCGO  ; the presenter moved
+  jr nz,trmScgo  ; the presenter moved
                  ; the text itself
   ld de,$0001    ; want rows 0.. against
                  ; shown rows 1..
-  call TRMRCMP
+  call trmRcmp
   ld a,4
-  jr z,TRMSCGO
+  jr z,trmScgo
   ld de,$0100    ; want rows 1.. against
                  ; shown rows 0..
-  call TRMRCMP
+  call trmRcmp
   ret nz
   ld a,5
 
 ; EditorTerminalScrollGo
 
-TRMSCGO:
+trmScgo:
 
-  ld (TRMKB),a   ; 4: text moved up, 5:
+  ld (TrmKb),a   ; 4: text moved up, 5:
                  ; down
   cp 4
   ld a,'M'
-  jr z,TRMSCG1
+  jr z,trmScg1
   ld a,'L'
 
 ; EditorTerminalScrollGoLine
 
-TRMSCG1:
+trmScg1:
 
 ; one line delete or insert at the top
 ; of the scroll region, which ends above
 ; the status row
 
   ld b,0
-  call TRMLINE
-  ld a,(TRMKB)
-  ld hl,TRMSMAP
-  call TRMROT
-  ld a,(TRMKB)   ; the shown row that
+  call trmLine
+  ld a,(TrmKb)
+  ld hl,TrmSmap
+  call trmRot
+  ld a,(TrmKb)   ; the shown row that
                  ; came free is blank
   cp 4
   ld a,0
-  jr nz,TRMSCBR
-  ld a,(TEXROWS)
+  jr nz,trmScbr
+  ld a,(TexRows)
   dec a
 
 ; EditorTerminalScrollBlankRow
 
-TRMSCBR:
+trmScbr:
 
   ld c,0
-  call TRMRWS
+  call trmRws
   ld b,MAXCOL
   ld a,' '
 
 ; EditorTerminalScrollBlankLoop
 
-TRMSCBLO:
+trmScblo:
 
   ld (de),a
   inc de
-  djnz TRMSCBLO
+  djnz trmScblo
   ret
 
 ; Z when the T-1 wanted rows from row D
@@ -694,34 +694,34 @@ TRMSCBLO:
 ;@ROUTINE in DE out A,zero clobbers carry,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalRowsCompare
 
-TRMRCMP:
+trmRcmp:
 
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   dec a
   ld b,a
 
 ; EditorTerminalRowsCompareLoop
 
-TRMRCLO:
+trmRclo:
 
   push bc
   push de
   ld a,e
   ld c,0
-  call TRMRWS    ; DE = shown row E
+  call trmRws    ; DE = shown row E
   pop hl
   push hl
   ld a,h
-  call TRMWAD    ; HL = wanted row D
-  ld a,(COLUMNS)
+  call trmWad    ; HL = wanted row D
+  ld a,(Columns)
   ld b,a
-  call TRMSAMB
+  call trmSamb
   pop de
   pop bc
   ret nz
   inc d
   inc e
-  djnz TRMRCLO
+  djnz trmRclo
   xor a          ; every row the same
   ret
 
@@ -729,7 +729,7 @@ TRMRCLO:
 ; or went inside the text rows, as Enter
 ; or joining two lines does, move the
 ; terminal's rows below it with one
-; line insert or delete, as TRMSCRL does
+; line insert or delete, as trmScrl does
 ; for the whole screen. The first marked
 ; row F and the one after are tried as
 ; the row K where it happened; the last
@@ -738,46 +738,46 @@ TRMRCLO:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalLineMove
 
-TRMLMV:
+trmLmv:
 
-  ld a,(TRMICH)
+  ld a,(TrmIch)
   or a
   ret z
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   cp 3
   ret c
   ld b,a
   ld c,0
-  ld hl,SCRDIR
+  ld hl,ScrDir
 
 ; EditorTerminalLineMoveFirst
 
-TRMLMF1:
+trmLmf1:
 
   ld a,(hl)
   or a
-  jr nz,TRMLMF2
+  jr nz,trmLmf2
   inc hl
   inc c
-  djnz TRMLMF1
+  djnz trmLmf1
   ret            ; no row marked
 
 ; EditorTerminalLineMoveFound
 
-TRMLMF2:
+trmLmf2:
 
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   dec a
   ld e,a
   ld d,0
-  ld hl,SCRDIR
+  ld hl,ScrDir
   add hl,de
   ld a,(hl)
   or a
   ret z          ; last row not written
   push bc
   ld a,c
-  call TRMLMK
+  call trmLmk
   pop bc
   ret c
   ld a,c
@@ -788,65 +788,65 @@ TRMLMF2:
 ;@ROUTINE in A out A,carry clobbers zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalLineMoveAt
 
-TRMLMK:
+trmLmk:
 
-  ld (TRMFR),a
+  ld (TrmFr),a
   ld b,a
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   dec a
   sub b
-  jr z,TRMLMNO
-  jr c,TRMLMNO
+  jr z,trmLmno
+  jr c,trmLmno
   ld b,a         ; rows below K
   push bc
-  ld a,(TRMFR)
+  ld a,(TrmFr)
   ld c,0
-  call TRMRWS
-  ld a,(COLUMNS)
+  call trmRws
+  ld a,(Columns)
   ld b,a
-  call TRMSAMB
+  call trmSamb
   pop bc
-  jr z,TRMLMNO   ; row K is shown as
+  jr z,trmLmno   ; row K is shown as
                  ; wanted: no move
   push bc
-  ld a,(TRMFR)
+  ld a,(TrmFr)
   ld e,a
   ld d,a
   inc d          ; wanted K+1.. against
-  call TRMRCLO   ; shown K..: inserted
+  call trmRclo   ; shown K..: inserted
   pop bc
   ld a,'L'
-  jr z,TRMLMGO
-  ld a,(TRMFR)
+  jr z,trmLmgo
+  ld a,(TrmFr)
   ld d,a
   ld e,a
   inc e          ; wanted K.. against
-  call TRMRCLO   ; shown K+1..: deleted
-  jr nz,TRMLMNO
+  call trmRclo   ; shown K+1..: deleted
+  jr nz,trmLmno
   ld a,'M'
 
 ; EditorTerminalLineMoveGo
 
-TRMLMGO:
+trmLmgo:
 
-  ld (TRMKB),a
-  ld a,(TRMFR)
+  ld (TrmKb),a
+  ld a,(TrmFr)
   ld b,a
-  ld a,(TRMKB)
-  call TRMLINE
-  ld a,(TRMFR)
+  ld a,(TrmKb)
+  call trmLine
+  ld a,(TrmFr)
   ld e,a
   ld d,0
-  ld hl,TRMSMAP
+  ld hl,TrmSmap
   add hl,de      ; the shown map at K
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   dec a
   sub e
   ld c,a
   ld b,0
-  ld a,(TRMKB)
+  ld a,(TrmKb)
   cp 'M'
-  jr z,TRMLMUP
+  jr z,trmLmup
   add hl,bc      ; inserted: the last
   ld a,(hl)      ; row's slot comes to
   ld d,h         ; K, blank
@@ -854,12 +854,12 @@ TRMLMGO:
   dec hl
   lddr
   ld (de),a
-  ld a,(TRMFR)
-  jr TRMLMBL
+  ld a,(TrmFr)
+  jr trmLmbl
 
 ; EditorTerminalLineMoveUp
 
-TRMLMUP:
+trmLmup:
 
   ld a,(hl)      ; deleted: K's slot
   ld d,h         ; goes last, blank
@@ -867,20 +867,20 @@ TRMLMUP:
   inc hl
   ldir
   ld (de),a
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   dec a
 
 ; EditorTerminalLineMoveBlank
 
-TRMLMBL:
+trmLmbl:
 
-  call TRMSCBR
+  call trmScbr
   scf
   ret
 
 ; EditorTerminalLineMoveNo
 
-TRMLMNO:
+trmLmno:
 
   or a
   ret
@@ -891,16 +891,16 @@ TRMLMNO:
 ;@ROUTINE in A,B out A clobbers carry,zero,sign,parity,halfCarry,BC
 ; EditorTerminalLine
 
-TRMLINE:
+trmLine:
 
-  ld (TRMKK),a
+  ld (TrmKk),a
   ld c,0
-  call TRMGO
+  call trmGo
   ld a,27
   rst $08
   ld a,'['
   rst $08
-  ld a,(TRMKK)
+  ld a,(TrmKk)
   rst $08
   ret
 
@@ -915,183 +915,183 @@ TRMLINE:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalRowFlush
 
-TRMROWF:
+trmRowf:
 
-  ld a,(TRMFR)
+  ld a,(TrmFr)
   ld c,0
-  call TRMRWS
-  ld (TRMWP),hl
-  ld (TRMSP),de
-  ld a,(COLUMNS)
+  call trmRws
+  ld (TrmWp),hl
+  ld (TrmSp),de
+  ld a,(Columns)
   ld b,a
   ld c,0
 
 ; EditorTerminalFirstLoop
 
-TRMFIRLO:
+trmFirlo:
 
   ld a,(de)
   cp (hl)
-  jr nz,TRMFIRST
+  jr nz,trmFirst
   inc hl
   inc de
   inc c
-  djnz TRMFIRLO
+  djnz trmFirlo
   ret
 
 ; EditorTerminalFirst
 
-TRMFIRST:
+trmFirst:
 
   ld a,c
-  ld (TRMFC),a
-  ld a,(COLUMNS)
+  ld (TrmFc),a
+  ld a,(Columns)
   ld b,a
   ld e,a
   ld d,0
-  ld hl,(TRMSP)
+  ld hl,(TrmSp)
   add hl,de
   push hl
-  ld hl,(TRMWP)
+  ld hl,(TrmWp)
   add hl,de
   pop de
 
 ; EditorTerminalLastLoop
 
-TRMLASLO:
+trmLaslo:
 
   dec hl
   dec de
   ld a,(de)
   cp (hl)
-  jr nz,TRMLAST
-  djnz TRMLASLO
+  jr nz,trmLast
+  djnz trmLaslo
 
 ; EditorTerminalLast
 
-TRMLAST:
+trmLast:
 
   ld a,b
-  ld (TRMLL),a
-  call TRMSHIFT
-  jp z,TRMROWF
-  ld a,(COLUMNS)
+  ld (TrmLl),a
+  call trmShift
+  jp z,trmRowf
+  ld a,(Columns)
   ld b,a
   ld e,a
   ld d,0
-  ld hl,(TRMWP)
+  ld hl,(TrmWp)
   add hl,de
 
 ; EditorTerminalKeepLoop
 
-TRMKEELO:
+trmKeelo:
 
   dec hl
   ld a,(hl)
   cp ' '
-  jr nz,TRMKEEP
-  djnz TRMKEELO
+  jr nz,trmKeep
+  djnz trmKeelo
 
 ; EditorTerminalKeep
 
-TRMKEEP:
+trmKeep:
 
-  ld a,(TRMLL)
+  ld a,(TrmLl)
   cp b
-  jr c,TRMSPAN
+  jr c,trmSpan
   ld a,b
 
 ; EditorTerminalSpan
 
-TRMSPAN:
+trmSpan:
 
-  ld (TRMKK),a
+  ld (TrmKk),a
   ld a,b
-  ld (TRMKB),a
-  ld a,(TRMKK)
-  ld hl,TRMFC
+  ld (TrmKb),a
+  ld a,(TrmKk)
+  ld hl,TrmFc
   sub (hl)
-  jr z,TRMTAIL
-  jr c,TRMTAIL
-  ld a,(TRMFR)
+  jr z,trmTail
+  jr c,trmTail
+  ld a,(TrmFr)
   ld b,a
   ld c,(hl)
-  call TRMGO
-  ld a,(TRMFR)
-  ld hl,TRMFC
+  call trmGo
+  ld a,(TrmFr)
+  ld hl,TrmFc
   ld c,(hl)
-  call TRMRWS
-  ld a,(TRMFC)
+  call trmRws
+  ld a,(TrmFc)
   ld b,a
-  ld a,(TRMKK)
-  ld (PHYCOL),a
+  ld a,(TrmKk)
+  ld (PhyCol),a
   sub b
   ld b,a
 
 ; EditorTerminalWriteLoop
 
-TRMWRLO:
+trmWrlo:
 
   ld a,(hl)
   push af
   and $80
-  call TRMATR
+  call trmAtr
   pop af
   ld (de),a
   and $7F
   rst $08
   inc hl
   inc de
-  djnz TRMWRLO
+  djnz trmWrlo
 
 ; Differences past the last kept cell
 ; are blank in the wanted row and are
 ; cleared with ESC [ K.
 ; EditorTerminalTail
 
-TRMTAIL:
+trmTail:
 
-  ld a,(TRMKB)
-  ld hl,TRMLL
+  ld a,(TrmKb)
+  ld hl,TrmLl
   cp (hl)
   ret nc
-  ld hl,TRMFC
+  ld hl,TrmFc
   cp (hl)
-  jr nc,TRMTAILP
+  jr nc,trmTailp
   ld a,(hl)
 
 ; EditorTerminalTailPosition
 
-TRMTAILP:
+trmTailp:
 
   ld c,a
-  ld a,(TRMFR)
+  ld a,(TrmFr)
   ld b,a
-  call TRMGO
+  call trmGo
   xor a
-  call TRMATR
+  call trmAtr
   ld a,27
   rst $08
   ld a,'['
   rst $08
   ld a,'K'
   rst $08
-  ld a,(PHYCOL)
+  ld a,(PhyCol)
   ld c,a
-  ld a,(COLUMNS)
+  ld a,(Columns)
   sub c
   ld b,a
-  ld a,(TRMFR)
-  call TRMRWS
+  ld a,(TrmFr)
+  call trmRws
 
 ; EditorTerminalTailLoop
 
-TRMTALO:
+trmTalo:
 
   ld a,' '
   ld (de),a
   inc de
-  djnz TRMTALO
+  djnz trmTalo
   ret
 
 ; On TEC-OS's console, a differing span
@@ -1105,79 +1105,79 @@ TRMTALO:
 ;@ROUTINE out A,zero clobbers carry,sign,parity,halfCarry,BC,DE,HL
 ; EditorTerminalShift
 
-TRMSHIFT:
+trmShift:
 
-  ld a,(TRMICH)
+  ld a,(TrmIch)
   or a
-  jr z,TRMSHNO
-  ld a,(TRMLL)
-  ld hl,TRMFC
+  jr z,trmShno
+  ld a,(TrmLl)
+  ld hl,TrmFc
   sub (hl)
   cp 5
-  jr c,TRMSHNO
+  jr c,trmShno
   dec a
-  ld (TRMKK),a
-  ld a,(TRMFR)
+  ld (TrmKk),a
+  ld a,(TrmFr)
   ld c,(hl)
-  call TRMRWS
+  call trmRws
   push hl
   push de
   inc hl
-  call TRMSAME
+  call trmSame
   pop de
   pop hl
   ld a,'@'
-  jr z,TRMSHGO
+  jr z,trmShgo
   inc de
-  call TRMSAME
+  call trmSame
   ld a,'P'
-  jr z,TRMSHGO
+  jr z,trmShgo
 
 ; EditorTerminalShiftNo
 
-TRMSHNO:
+trmShno:
 
   or 1
   ret
 
 ; EditorTerminalShiftGo
 
-TRMSHGO:
+trmShgo:
 
 ; the final byte, until the row is
 ; compared again
 
-  ld (TRMKB),a
-  ld a,(TRMFR)
+  ld (TrmKb),a
+  ld a,(TrmFr)
   ld b,a
-  ld a,(TRMFC)
+  ld a,(TrmFc)
   ld c,a
-  call TRMGO
+  call trmGo
   ld a,27
   rst $08
   ld a,'['
   rst $08
-  ld a,(TRMKB)
+  ld a,(TrmKb)
   rst $08
-  ld a,(TRMFC)
+  ld a,(TrmFc)
   ld c,a
-  ld a,(COLUMNS)
+  ld a,(Columns)
   dec a
   sub c
   ld b,0
   ld c,a         ; cells that move: F+1
                  ; to the last column
   push bc
-  ld a,(COLUMNS)
+  ld a,(Columns)
   dec a
   ld c,a
-  ld a,(TRMFR)
-  call TRMRWS    ; DE = last shown cell
+  ld a,(TrmFr)
+  call trmRws    ; DE = last shown cell
                  ; of the row
   pop bc
-  ld a,(TRMKB)
+  ld a,(TrmKb)
   cp '@'
-  jr nz,TRMSHDEL
+  jr nz,trmShdel
   ld h,d
   ld l,e
   dec hl
@@ -1190,18 +1190,18 @@ TRMSHGO:
 
 ; EditorTerminalShiftDelete
 
-TRMSHDEL:
+trmShdel:
 
   push de
-  ld a,(TRMFR)
-  ld hl,TRMFC
+  ld a,(TrmFr)
+  ld hl,TrmFc
   ld c,(hl)
-  call TRMRWS
+  call trmRws
   pop hl         ; HL = last shown cell
   push hl
-  ld a,(TRMFC)
+  ld a,(TrmFc)
   ld c,a
-  ld a,(COLUMNS)
+  ld a,(Columns)
   dec a
   sub c
   ld c,a
@@ -1215,70 +1215,70 @@ TRMSHDEL:
   xor a
   ret
 
-; Z when the TRMKK cells at HL equal
-; those at DE; TRMSAMB compares B cells.
+; Z when the TrmKk cells at HL equal
+; those at DE; trmSamb compares B cells.
 ;@ROUTINE in DE,HL out A,zero clobbers carry,sign,parity,halfCarry,B,DE,HL
 ; EditorTerminalSame
 
-TRMSAME:
+trmSame:
 
-  ld a,(TRMKK)
+  ld a,(TrmKk)
   ld b,a
 
 ; EditorTerminalSameCount
 
-TRMSAMB:
+trmSamb:
 
 ; EditorTerminalSameLoop
 
-TRMSAMLO:
+trmSamlo:
 
   ld a,(de)
   cp (hl)
   ret nz
   inc hl
   inc de
-  djnz TRMSAMLO
+  djnz trmSamlo
   ret
 
 ; Move the terminal cursor to row B,
 ; column C unless it is already there.
-; The position is kept in PHYROW and
-; PHYCOL before it is sent, so nothing
+; The position is kept in PhyRow and
+; PhyCol before it is sent, so nothing
 ; here needs the stack
 ; beyond the output call.
 ;@ROUTINE in B,C out A clobbers carry,zero,sign,parity,halfCarry,BC
 ; EditorTerminalGo
 
-TRMGO:
+trmGo:
 
-  ld a,(PHYROW)
+  ld a,(PhyRow)
   cp b
-  jr nz,TRMGOSE
-  ld a,(PHYCOL)
+  jr nz,trmGose
+  ld a,(PhyCol)
   cp c
   ret z
 
 ; EditorTerminalGoSend
 
-TRMGOSE:
+trmGose:
 
   ld a,b
-  ld (PHYROW),a
+  ld (PhyRow),a
   ld a,c
-  ld (PHYCOL),a
+  ld (PhyCol),a
   ld a,27
   rst $08
   ld a,'['
   rst $08
-  ld a,(PHYROW)
+  ld a,(PhyRow)
   inc a
-  call TRMDEC
+  call trmDec
   ld a,';'
   rst $08
-  ld a,(PHYCOL)
+  ld a,(PhyCol)
   inc a
-  call TRMDEC
+  call trmDec
   ld a,'H'
   rst $08
   ret
@@ -1289,22 +1289,22 @@ TRMGOSE:
 ;@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry
 ; EditorTerminalAttribute
 
-TRMATR:
+trmAtr:
 
   push hl
-  ld hl,PHYATT
+  ld hl,PhyAtt
   cp (hl)
   pop hl
   ret z
-  ld (PHYATT),a
+  ld (PhyAtt),a
   or a
   ld a,'0'
-  jr z,TRMATRS
+  jr z,trmAtrs
   ld a,'7'
 
 ; EditorTerminalAttributeSend
 
-TRMATRS:
+trmAtrs:
 
   push af
   ld a,27
@@ -1321,50 +1321,50 @@ TRMATRS:
 ;@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC
 ; EditorTerminalDecimal
 
-TRMDEC:
+trmDec:
 
   ld b,'0'-1
 
 ; EditorTerminalDecimalTens
 
-TRMDECTE:
+trmDecte:
 
   inc b
   sub 10
-  jr nc,TRMDECTE
+  jr nc,trmDecte
   add a,10+'0'
   ld c,a
   ld a,b
   cp '0'
-  jr z,TRMDECLO  ; A leading zero is
+  jr z,trmDeclo  ; A leading zero is
                  ; left out.
   rst $08
 
-TRMDECLO:
+trmDeclo:
   ld a,c
   rst $08        ; Then the last digit.
   ret
 
 ; Send A to the console now. Preserves
-; BC, DE, HL in TRMSAV.
+; BC, DE, HL in TrmSav.
 ;@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry
 ; EditorTerminalRaw
 
 ; RST 1's slot holds its first
-; instruction, LD (TRMSAV),HL, then
+; instruction, LD (TrmSav),HL, then
 ; jumps here.
 
-TRMRAW:
-  ld (TRMSAV+2),de
-  ld (TRMSAV+4),bc
+trmRaw:
+  ld (TrmSav+2),de
+  ld (TrmSav+4),bc
   ld e,a
   ld c,6
-  call CALLBDOS
-  ld hl,(TRMSAV)
-  ld de,(TRMSAV+2)
-  ld bc,(TRMSAV+4)
+  call callBdos
+  ld hl,(TrmSav)
+  ld de,(TrmSav+2)
+  ld bc,(TrmSav+4)
   ret
 
 ; EditorTerminalCodeEnd
 
-TRMCODEN:
+trmCoden:

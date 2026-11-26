@@ -9,27 +9,27 @@
 ; a fresh record. Takes nothing. Changes
 ; A, BC, DE, HL.
 
-STSES:
-  ld hl,SESTYP
-  call STHAS
-  jr z,STSE1     ; No session yet.
-  ld de,SESREC   ; The one record lands
+stSes:
+  ld hl,SesTyp
+  call stHas
+  jr z,stSe1     ; No session yet.
+  ld de,SesRec   ; The one record lands
                  ; straight in place.
-  call SETDMA
+  call setDma
   ld c,20        ; Read it.
   rst $18
   ld b,a         ; The read's result,
-                 ; over the DMA's reset.
-  ld de,DMA      ; The DMA goes back
+                 ; over the Dma's reset.
+  ld de,Dma      ; The Dma goes back
                  ; before the test.
   push bc
-  call SETDMA
+  call setDma
   pop af         ; The result, from B to
                  ; A.
   or a
-  jr nz,STSE1    ; An empty file reads
+  jr nz,stSe1    ; An empty file reads
                  ; as no session.
-  ld a,(SESREC)  ; Offset 0 is the
+  ld a,(SesRec)  ; Offset 0 is the
                  ; record's version.
   cp SESVER      ; The version this
                  ; module writes.
@@ -38,8 +38,8 @@ STSES:
                  ; name absent, every
                  ; number 0.
 
-STSE1:
-  ld hl,SESREC
+stSe1:
+  ld hl,SesRec
   ld (hl),SESVER
   inc hl         ; Offset 1, the work
                  ; file's name.
@@ -48,10 +48,10 @@ STSE1:
                  ; among them are put
                  ; right after.
 
-STSE2:
+stSe2:
   ld (hl),' '
   inc hl
-  djnz STSE2
+  djnz stSe2
   ld (hl),0      ; Offset 79, the second
                  ; flags,
   inc hl         ; 80, the drive,
@@ -61,23 +61,23 @@ STSE2:
   ld (hl),0
   ld hl,0        ; The words start at 0,
                  ; not at blanks.
-  ld (SESCUR),hl
-  ld (SESVTP),hl
-  ld (SESELN),hl
+  ld (SesCur),hl
+  ld (SesVtp),hl
+  ld (SesEln),hl
 
 ; Two bytes: the column, then the flags.
 
-  ld (SESECL),hl
+  ld (SesEcl),hl
 
 ; The previous file's place.
 
-  ld (SESPCU),hl
+  ld (SesPcu),hl
 
 ; Its top.
 
-  ld (SESPTP),hl
+  ld (SesPtp),hl
   xor a          ; The second flags.
-  ld (SESFL2),a  ; No place and no
+  ld (SesFl2),a  ; No place and no
                  ; chain.
   ret
 
@@ -89,26 +89,26 @@ STSE2:
 ; known. A bare start shows the text.
 ; Takes nothing. Changes A, BC, DE, HL.
 
-STRES:
-  ld hl,ERRTYP
-  call STHAS
-  jp z,STRE5     ; No file: the flag
+stRes:
+  ld hl,ErrTyp
+  call stHas
+  jp z,stRe5     ; No file: the flag
                  ; indicates success
                  ; only if a build was
                  ; in progress.
-  ld de,DMA
-  call SETDMA
+  ld de,Dma
+  call setDma
   ld a,$1A       ; An empty file's read
                  ; leaves this: no text.
-  ld (DMA),a
+  ld (Dma),a
   ld c,20
   rst $18        ; The first record, if
                  ; the file has one.
   ld a,1         ; The file goes after
                  ; the session is
                  ; written.
-  ld (STERRF),a
-  ld hl,SESFLG
+  ld (StErrf),a
+  ld hl,SesFlg
   ld a,(hl)      ; The flags as the
                  ; build left them.
   and SFCHG      ; Only the changed flag
@@ -117,30 +117,30 @@ STRES:
   or SFBLD       ; A build is held, its
                  ; result bit clear.
   ld (hl),a
-  call STRPAR    ; A place, if the line
+  call stRpar    ; A place, if the line
                  ; gives one.
-  jr nc,STRE1    ; NC: HL is at the text
+  jr nc,stRe1    ; NC: HL is at the text
                  ; after the place.
-  ld hl,DMA      ; No place: the whole
+  ld hl,Dma      ; No place: the whole
                  ; line is the text. Up
                  ; to 46 characters as
                  ; the session's text.
 
-STRE1:
-  ld de,SESTXT   ; The session's field
+stRe1:
+  ld de,SesTxt   ; The session's field
                  ; for the text.
   ld b,0         ; Counts them. Stops at
                  ; a CR or ^Z, or at the
                  ; field's end.
 
-STRE2:
+stRe2:
   ld a,(hl)
   cp 13          ; A CR ends the
                  ; diagnostic.
-  jr z,STRE3
+  jr z,stRe3
   cp $1A         ; So does ^Z, in a
                  ; record with no CR.
-  jr z,STRE3
+  jr z,stRe3
   ld (de),a      ; One character of the
                  ; text.
   inc de
@@ -149,16 +149,16 @@ STRE2:
   ld a,b         ; The count so far.
   cp SOTMAX      ; The field holds no
                  ; more.
-  jr c,STRE2
+  jr c,stRe2
 
 ; The text is in: its length, then if
 ; it shows.
 
-STRE3:
+stRe3:
   ld a,b
-  ld (SESTLN),a  ; STAERM prints by this
+  ld (SesTln),a  ; staErm prints by this
                  ; byte.
-  ld a,(FCB+1)   ; Blank means a bare
+  ld a,(Fcb+1)   ; Blank means a bare
                  ; start.
   cp ' '
   ret nz         ; A name on the tail:
@@ -166,36 +166,36 @@ STRE3:
                  ; session.
   ld a,STAERR    ; The code that prints
                  ; the session's text.
-  ld (STSTA),a   ; Shown at the first
+  ld (StSta),a   ; Shown at the first
                  ; draw.
   ret
 
 ; Parses NAME.EXT:line:col: text from
 ; TED.ERR's record. A record naming no
 ; place is a failed build with nothing
-; to open. Takes the record at DMA.
+; to open. Takes the record at Dma.
 ; Returns HL at the text with the place
 ; in the session and SFERR set, or carry
 ; for no place. Changes A, BC, DE, HL.
 
-STRPAR:
-  ld hl,DMA      ; The diagnostic's
+stRpar:
+  ld hl,Dma      ; The diagnostic's
                  ; first bytes.
-  ld de,SESEFL   ; The error's file.
-  call STNAME    ; HL after the name.
+  ld de,SesEfl   ; The error's file.
+  call stName    ; HL after the name.
   cp ':'         ; A is the byte that
                  ; ended the name.
   scf
   ret nz         ; No colon: the record
                  ; names no place.
   push hl
-  ld hl,SESEFL
-  call STNCHK    ; The name must pass
+  ld hl,SesEfl
+  call stNchk    ; The name must pass
                  ; Edit's rule.
   pop hl
   ret c          ; Refused: no place.
   inc hl         ; Over the colon.
-  call STDEC     ; The line number.
+  call stDec     ; The line number.
   ret c          ; Not a line number.
   ld a,d
   or e
@@ -204,7 +204,7 @@ STRPAR:
 
 ; The line, into the record.
 
-  ld (SESELN),de
+  ld (SesEln),de
   ld a,(hl)
   cp ':'
   scf            ; The line must end in
@@ -212,20 +212,20 @@ STRPAR:
   ret nz
   inc hl         ; Over the line's
                  ; colon.
-  call STDEC     ; The column.
+  call stDec     ; The column.
   ret c          ; Not a column.
   ld a,d
   or a           ; Under 256 fits as it
                  ; stands.
-  jr z,STRPA1    ; Fits one byte.
+  jr z,stRpa1    ; Fits one byte.
   ld e,255       ; A larger column is
                  ; held as 255. The
                  ; column's byte goes in
                  ; the record.
 
-STRPA1:
+stRpa1:
   ld a,e
-  ld (SESECL),a
+  ld (SesEcl),a
   ld a,(hl)
   cp ':'         ; And its colon before
                  ; the text.
@@ -235,7 +235,7 @@ STRPA1:
   inc hl         ; Over the colon and
                  ; the blank after it.
   inc hl
-  ld de,SESFLG
+  ld de,SesFlg
   ld a,(de)
   or SFERR       ; All parts good: a
                  ; place is held.
@@ -247,8 +247,8 @@ STRPA1:
 ; Without TED.ERR, a set building flag
 ; records a successful completed build.
 
-STRE5:
-  ld hl,SESFLG
+stRe5:
+  ld hl,SesFlg
   bit 5,(hl)
   ret z          ; No build was running,
                  ; so nothing has
@@ -263,6 +263,6 @@ STRE5:
   or SFOK+SFBLD  ; A good build, and
                  ; held.
   ld (hl),a      ; The flags for a good
-                 ; build. SESGOD already
+                 ; build. SesGod already
                  ; names its source.
   ret

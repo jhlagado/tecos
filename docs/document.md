@@ -9,8 +9,8 @@ was then retired.
 
 ## How it keeps the document
 
-`ted/src/pdoc.asm` gives the document calls (`DOCREABY`, `DOCREASP`,
-`DOCREARA`, `DOCMATLI`, `DOCSPL` and the rest) over a piece table:
+`ted/src/pdoc.asm` gives the document calls (`docReaBy`, `docReaSp`,
+`docReaRa`, `docMatLi`, `docSpl` and the rest) over a piece table:
 
 - The file stays as it is, open for reading. Records come in four at a time
   into four 512-byte page slots, the slot read longest ago replaced.

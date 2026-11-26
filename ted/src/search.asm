@@ -3,40 +3,40 @@
 
 ; EditorSearchCodeStart
 
-SEACODST:
+seaCodSt:
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IXH,IXL,IYH,IYL
 ; EditorSearchBegin
 
-SEABEG:
+seaBeg:
 
-  ld hl,QUELEN
-  ld de,DMA
+  ld hl,QueLen
+  ld de,Dma
   ld bc,QUECAP+1
   ldir
-  ld hl,QUELEN
-  ld de,SEAPRO
-  call LITINP
-  jr c,SEACAN
-  ld a,(QUELEN)
+  ld hl,QueLen
+  ld de,SeaPro
+  call litInp
+  jr c,seaCan
+  ld a,(QueLen)
   or a
-  jp nz,SEAACC
+  jp nz,seaAcc
 
 ; EditorSearchCancel
 
-SEACAN:
+seaCan:
 
-  ld hl,DMA
-  ld de,QUELEN
+  ld hl,Dma
+  ld de,QueLen
   ld bc,QUECAP+1
   ldir
 
 ; EditorReadyReturn
 
-REARET:
+reaRet:
 
   xor a
-  ld (STATUS),a
+  ld (Status),a
   ret
 
 ; Read one bounded literal into the
@@ -49,88 +49,88 @@ REARET:
 ;@ROUTINE in DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorLiteralInput
 
-LITINP:
+litInp:
 
   xor a
-  ld (DISSTAVA),a
-  ld (RENPOI),hl
-  ld (RENCOL),de
+  ld (DisStaVa),a
+  ld (RenPoi),hl
+  ld (RenCol),de
 
 ; EditorLiteralInputRender
 
-LITINPR1:
+litInpr1:
 
-  ld de,(RENCOL)
-  call RENLIT
+  ld de,(RenCol)
+  call renLit
 
 ; EditorLiteralInputRead
 
-LITINPRE:
+litInpRe:
 
-  call READBYTE
+  call readByte
   cp 27
-  jr z,LITINPCA
+  jr z,litInpCa
   cp 13
   ret z
   cp 8
-  jr z,LITINPDE
+  jr z,litInpDe
   cp 9
-  jr z,LITINPAP
+  jr z,litInpAp
   cp 32
-  jr c,LITINPRI
+  jr c,litInpRi
   cp 127
-  jr c,LITINPAP
-  jr z,LITINPDE
+  jr c,litInpAp
+  jr z,litInpDe
 
 ; EditorLiteralInputRing
 
-LITINPRI:
+litInpRi:
 
   ld a,7
-  call OUTBYT
-  jr LITINPRE
+  call outByt
+  jr litInpRe
 
 ; EditorLiteralInputDelete
 
-LITINPDE:
+litInpDe:
 
-  ld hl,(RENPOI)
+  ld hl,(RenPoi)
   ld a,(hl)
   or a
-  jr z,LITINPRI
+  jr z,litInpRi
   dec (hl)
-  jr LITINPR1
+  jr litInpr1
 
 ; EditorLiteralInputAppend
 
-LITINPAP:
+litInpAp:
 
   ld c,a
-  ld hl,(RENPOI)
+  ld hl,(RenPoi)
   ld a,(hl)
   cp QUECAP
-  jr nc,LITINPRI
+  jr nc,litInpRi
   inc (hl)
   inc hl
   ld e,a
   ld d,0
   add hl,de
   ld (hl),c
-  jr LITINPR1
+  jr litInpr1
 
 ; EditorLiteralInputCancel
 
-LITINPCA:
+litInpCa:
 
   scf
   ret
 
 ; EditorSearchAccepted
 
-SEAACC:
+seaAcc:
 
   ld a,OPFIND
-  jp SESEXE
+  jp sesExe
 
 ; Render the prompt in DE and the
 ; literal's final bytes on the status
@@ -141,19 +141,19 @@ SEAACC:
 ;@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorRenderLiteral
 
-RENLIT:
+renLit:
 
-  call STABEG
-  ld hl,(RENPOI)
+  call staBeg
+  ld hl,(RenPoi)
   ld b,(hl)
   inc hl
-  ld a,(COLUMNS)
+  ld a,(Columns)
   dec a
   ld c,a
-  ld a,(RENCOU)
+  ld a,(RenCou)
   add a,b
   sub c
-  jr c,RENLITVI
+  jr c,renLitVi
   ld e,a
   ld d,0
   add hl,de
@@ -163,24 +163,24 @@ RENLIT:
 
 ; EditorRenderLiteralVisible
 
-RENLITVI:
+renLitVi:
 
   ld a,b
   or a
-  jr z,RENLITFI
+  jr z,renLitFi
 
 ; EditorRenderLiteralLoop
 
-RENLITLO:
+renLitLo:
 
   ld a,(hl)
   cp 9
-  jr nz,RENLITBY
+  jr nz,renLitBy
   ld a,'>'
 
 ; EditorRenderLiteralByte
 
-RENLITBY:
+renLitBy:
 
   push hl
   push bc
@@ -188,125 +188,125 @@ RENLITBY:
   pop bc
   pop hl
   inc hl
-  djnz RENLITLO
+  djnz renLitLo
 
 ; EditorRenderLiteralFill
 
-RENLITFI:
+renLitFi:
 
-  ld a,(RENCOU)
+  ld a,(RenCou)
   ld h,a
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   ld l,a
-  ld (CURSCRRO),hl
-  jp STAFIL
+  ld (CurScrRo),hl
+  jp staFil
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IXH,IXL,IYH,IYL
 ; EditorSearchInitial
 
-SEAINI:
+seaIni:
 
-  ld hl,(CURSOR)
-  jr SEACHEQU
+  ld hl,(Cursor)
+  jr seaCheQu
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSearchRepeat
 
-SEAREP:
+seaRep:
 
-  ld hl,(CURSOR)
+  ld hl,(Cursor)
   inc hl
 
 ; EditorSearchCheckQuery
 
-SEACHEQU:
+seaCheQu:
 
-  ld a,(QUELEN)
+  ld a,(QueLen)
   or a
-  jr z,SEANOQUE
+  jr z,seaNoQue
   ld c,a
 
 ; EditorSearchStart
 
-SEASTA:
+seaSta:
 
   ld a,STAFOU
-  ld (STATUS),a
-  ld de,(LENGTH)
-  ld (SCRATCHA),de
-  jr SEANOR
+  ld (Status),a
+  ld de,(Length)
+  ld (ScratchA),de
+  jr seaNor
 
 ; EditorSearchAdvance
 
-SEAADV:
+seaAdv:
 
-  ld hl,(SCRATCHB)
+  ld hl,(ScratchB)
   inc hl
-  ld de,(LENGTH)
+  ld de,(Length)
 
 ; EditorSearchNormalize
 
-SEANOR:
+seaNor:
 
   push hl
   or a
   sbc hl,de
   pop hl
-  jr c,SEASTARE
+  jr c,seaStaRe
   sbc hl,hl
   ld a,STAWRA
-  ld (STATUS),a
+  ld (Status),a
 
 ; EditorSearchStartReady
 
-SEASTARE:
+seaStaRe:
 
-  ld (SCRATCHB),hl
+  ld (ScratchB),hl
 
 ; EditorSearchLoop
 
-SEALOO:
+seaLoo:
 
-  ld hl,(SCRATCHA)
+  ld hl,(ScratchA)
   ld a,h
   or l
-  jr z,SEANOTFO
+  jr z,seaNotFo
   dec hl
-  ld (SCRATCHA),hl
-  ld hl,(SCRATCHB)
-  call REPMATAT
-  jr nz,SEAADV
+  ld (ScratchA),hl
+  ld hl,(ScratchB)
+  call repMatAt
+  jr nz,seaAdv
 
 ; EditorSearchFound
 
-SEAFOU:
+seaFou:
 
-  ld hl,(SCRATCHB)
-  ld (CURSOR),hl
-  ld hl,FLAGS
+  ld hl,(ScratchB)
+  ld (Cursor),hl
+  ld hl,Flags
   res 2,(hl)
-  ld a,(STATUS)
+  ld a,(Status)
   or a
   ret
 
 ; EditorSearchNoQuery
 
-SEANOQUE:
+seaNoQue:
 
   ld a,STANOSEA
-  jr SEAFAI
+  jr seaFai
 
 ; EditorSearchNotFound
 
-SEANOTFO:
+seaNotFo:
 
   ld a,STANOTFO
 
 ; EditorSearchFailure
 
-SEAFAI:
+seaFai:
 
-  ld (STATUS),a
+  ld (Status),a
   scf
   ret
 
@@ -314,59 +314,59 @@ SEAFAI:
 ; from the cursor, past the start to the
 ; end, as ^N searches forward.
 
-SEAPRK:
+seaPrk:
 
-  call SELCLR
-  call SEAPRV
-  jp COMCOM
+  call selClr
+  call seaPrv
+  jp comCom
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSearchPrevious
 
-SEAPRV:
+seaPrv:
 
-  ld a,(QUELEN)
+  ld a,(QueLen)
   or a
-  jr z,SEANOQUE
+  jr z,seaNoQue
   ld c,a
   ld a,STAFOU
-  ld (STATUS),a
-  ld de,(LENGTH)
-  ld (SCRATCHA),de
-  ld hl,(CURSOR)
+  ld (Status),a
+  ld de,(Length)
+  ld (ScratchA),de
+  ld hl,(Cursor)
 
 ; EditorSearchPreviousStep
 
-SEAPR1:
+seaPr1:
 
   ld a,h
   or l
-  jr nz,SEAPR2
+  jr nz,seaPr2
 
 ; Past the start: on from the end.
 
-  ld hl,(LENGTH)
+  ld hl,(Length)
   ld a,STAWRA
-  ld (STATUS),a
+  ld (Status),a
 
 ; EditorSearchPreviousTry
 
-SEAPR2:
+seaPr2:
 
   dec hl
-  ld (SCRATCHB),hl
-  ld hl,(SCRATCHA)
+  ld (ScratchB),hl
+  ld hl,(ScratchA)
   ld a,h
   or l
-  jr z,SEANOTFO
+  jr z,seaNotFo
   dec hl
-  ld (SCRATCHA),hl
-  ld hl,(SCRATCHB)
-  call REPMATAT
-  jr z,SEAFOU
-  ld hl,(SCRATCHB)
-  jr SEAPR1
+  ld (ScratchA),hl
+  ld hl,(ScratchB)
+  call repMatAt
+  jr z,seaFou
+  ld hl,(ScratchB)
+  jr seaPr1
 
 ; EditorSearchCodeEnd
 
-SEACODEN:
+seaCodEn:

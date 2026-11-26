@@ -23,43 +23,43 @@ PDADD0    EQU   PDTAB0+PDSLOTS*PDPAGE
 ;@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,DE,HL
 ; EditorDocumentSetLimit
 
-DOCSETLI:
-  ld (TEXLIM),hl
+docSetLi:
+  ld (TexLim),hl
   ld de,PDADD0
   or a
   sbc hl,de
-  ld (TEXCAP),hl
+  ld (TexCap),hl
   ret
 
 ;@ROUTINE out A,HL,carry,zero clobbers sign,parity,halfCarry
 ; EditorDocumentReset
 
-DOCRES:
+docRes:
   ld hl,0
-  ld (LENGTH),hl
-  ld (PDNP),hl
-  ld (PDTOP),hl
+  ld (Length),hl
+  ld (PdNp),hl
+  ld (PdTop),hl
   ld a,2
-  ld (DOCPENCH),a
+  ld (DocPenCh),a
   xor a
-  ld (DOCCHAFL),a
-  ld (PDOPEN),a
+  ld (DocChaFl),a
+  ld (PdOpen),a
 
 ; Nothing cached: no span, no piece
 ; cursor, no page.
 
-PDFORGE:
+pdForge:
   xor a          ; No span kept.
-  ld (PDLN),a
-  ld (PDLN+1),a
+  ld (PdLn),a
+  ld (PdLn+1),a
   ld hl,0
-  ld (PDCI),hl
-  ld (PDCS),hl
+  ld (PdCi),hl
+  ld (PdCs),hl
   ld hl,$FFFF
-  ld (PDTAG),hl
-  ld (PDTAG+2),hl
-  ld (PDTAG+4),hl
-  ld (PDTAG+6),hl
+  ld (PdTag),hl
+  ld (PdTag+2),hl
+  ld (PdTag+4),hl
+  ld (PdTag+6),hl
   ret
 
 ; Loading counts the file's bytes; they
@@ -68,45 +68,45 @@ PDFORGE:
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,DE,HL
 ; EditorDocumentAppend
 
-DOCAPP:
-  ld hl,(LENGTH)
+docApp:
+  ld hl,(Length)
   inc hl
   push af
   ld a,h
   or l
-  jr z,DOCAPPFU
-  ld (LENGTH),hl
+  jr z,docAppFu
+  ld (Length),hl
   ld a,2
-  ld (DOCPENCH),a
+  ld (DocPenCh),a
   pop af
   or a
   ret
 
 ; EditorDocumentAppendFull
 
-DOCAPPFU:
+docAppFu:
   pop af
   scf
   ret
 
-; After a load, the file named in FCB
+; After a load, the file named in Fcb
 ; is the document's one piece; an empty
 ; document has none. A survives.
 
-PDBIND:
+pdBind:
   push af
-  call PDFORGE
+  call pdForge
   ld hl,0
-  ld (PDNP),hl
-  ld (PDTOP),hl
+  ld (PdNp),hl
+  ld (PdTop),hl
   xor a
-  ld (PDOPEN),a
-  ld hl,(LENGTH)
+  ld (PdOpen),a
+  ld hl,(Length)
   ld a,h
   or l
-  jr z,PDBIND1
-  ld hl,FCB
-  ld de,PDFCB
+  jr z,pdBind1
+  ld hl,Fcb
+  ld de,PdFcb
   ld bc,12
   ldir
   ld h,d
@@ -115,15 +115,15 @@ PDBIND:
   ld (hl),0
   ld bc,23
   ldir
-  ld de,PDFCB
+  ld de,PdFcb
   ld c,15
-  call CALLBDOS
+  call callBdos
   inc a
-  jr z,PDBIND1
+  jr z,pdBind1
   ld a,1
-  ld (PDOPEN),a
-  ld (PDNP),a
-  ld hl,(PDTABP)
+  ld (PdOpen),a
+  ld (PdNp),a
+  ld hl,(PdTabp)
   xor a
   ld (hl),a      ; From the file,
   inc hl
@@ -131,12 +131,12 @@ PDBIND:
   inc hl
   ld (hl),a
   inc hl
-  ld de,(LENGTH)
+  ld de,(Length)
   ld (hl),e      ; the whole length.
   inc hl
   ld (hl),d
 
-PDBIND1:
+pdBind1:
   pop af
   ret
 
@@ -145,38 +145,38 @@ PDBIND1:
 ; piece and the added text goes.
 ; Changes all but IX and IY.
 
-PDREBAS:
+pdRebas:
   xor a
-  jp PDBIND
+  jp pdBind
 
-; DOCREABY reads the byte at logical HL.
+; docReaBy reads the byte at logical HL.
 ; On success, A holds the byte and HL
 ; its address in RAM. EOF or a range
 ; error sets carry. BC survives.
 ;@ROUTINE in HL out A,HL,carry,zero clobbers sign,parity,halfCarry,DE
 ; EditorDocumentReadByte
 
-; RST 4's slot holds LD DE,(LENGTH)
+; RST 4's slot holds LD DE,(Length)
 ; and OR A, then jumps here.
 
-DOCREABY:
+docReaBy:
   sbc hl,de
-  jr nc,DOCREAB1
+  jr nc,docReab1
   add hl,de
 
 ; Within the kept span, the byte is at
 ; once: no call, no search.
 
-  ld de,(PDLS)
+  ld de,(PdLs)
   or a
   sbc hl,de      ; Into the span.
-  jr c,DOCREAB2
+  jr c,docReab2
   ex de,hl
-  ld hl,(PDLN)
+  ld hl,(PdLn)
   scf
   sbc hl,de      ; Past its end?
-  jr c,DOCREAB3
-  ld hl,(PDLP)
+  jr c,docReab3
+  ld hl,(PdLp)
   add hl,de
   ld a,(hl)
   or a
@@ -185,28 +185,28 @@ DOCREABY:
 ; Before the span: HL back to the
 ; offset.
 
-DOCREAB2:
+docReab2:
   add hl,de
-  jr DOCREAB4
+  jr docReab4
 
 ; After it.
 
-DOCREAB3:
-  ld hl,(PDLS)
+docReab3:
+  ld hl,(PdLs)
   add hl,de
 
-DOCREAB4:
+docReab4:
   push bc
-  call PDSLOW
+  call pdSlow
   pop bc
-  jr c,DOCREAB1
+  jr c,docReab1
   ld a,(hl)
   or a
   ret
 
 ; EditorDocumentReadByteEnd
 
-DOCREAB1:
+docReab1:
   scf
   ret
 
@@ -218,122 +218,122 @@ DOCREAB1:
 ;@ROUTINE in HL out A,HL,BC,carry,zero clobbers sign,parity,halfCarry,DE
 ; EditorDocumentReadSpan
 
-DOCREASP:
-  ld de,(LENGTH)
+docReaSp:
+  ld de,(Length)
   push hl
   or a
   sbc hl,de
   pop hl
-  jr nc,DOCREAS3
-  call PDSPAN
-  jr c,DOCREAS3
+  jr nc,docReas3
+  call pdSpan
+  jr c,docReas3
   xor a
   ret
 
 ; EditorDocumentReadSpanEnd
 
-DOCREAS3:
+docReas3:
   ld bc,0
   scf
   ret
 
-; The span at logical HL, below LENGTH:
+; The span at logical HL, below Length:
 ; HL its address, BC its count. The
 ; last span found is kept, so reading
 ; on through it costs no search. Carry
 ; for a read that failed.
 
-PDSPAN:
+pdSpan:
   push hl
-  ld de,(PDLS)
+  ld de,(PdLs)
   or a
   sbc hl,de      ; Into the kept span.
-  jr c,PDSMISS
+  jr c,pdSmiss
   ld b,h
   ld c,l
-  ld hl,(PDLN)
+  ld hl,(PdLn)
   or a
   sbc hl,bc      ; Bytes left in it.
-  jr c,PDSMISS
-  jr z,PDSMISS
+  jr c,pdSmiss
+  jr z,pdSmiss
   push hl
-  ld hl,(PDLP)
+  ld hl,(PdLp)
   add hl,bc
   pop bc
   pop de
   or a
   ret
 
-PDSMISS:
+pdSmiss:
   pop hl
 
 ; Find the piece, then its bytes. IX is
 ; the caller's again after.
 
-PDSLOW:
+pdSlow:
   push ix
-  call PDSLO1
+  call pdSlo1
   pop ix
   ret
 
-PDSLO1:
-  ld (PDP),hl
-  call PDFIND
-  ld hl,(PDP)
-  ld de,(PDFS)
+pdSlo1:
+  ld (PdP),hl
+  call pdFind
+  ld hl,(PdP)
+  ld de,(PdFs)
   or a
   sbc hl,de
-  ld (PDOFF),hl  ; The offset in the
+  ld (PdOff),hl  ; The offset in the
                  ; piece.
-  ld ix,(PDFE)
+  ld ix,(PdFe)
   ld a,(ix+0)
   or a
-  jr z,PDSFILE
+  jr z,pdSfile
 
 ; Added text: the whole piece is one
 ; span in RAM.
 
   ld l,(ix+1)
   ld h,(ix+2)
-  ld de,(PDADDP)
+  ld de,(PdAddp)
   add hl,de
-  ld (PDLP),hl
-  ld hl,(PDFS)
-  ld (PDLS),hl
+  ld (PdLp),hl
+  ld hl,(PdFs)
+  ld (PdLs),hl
   ld l,(ix+3)
   ld h,(ix+4)
-  ld (PDLN),hl
-  jr PDSKEEP
+  ld (PdLn),hl
+  jr pdSkeep
 
 ; From the file: the part of the piece
 ; within one page.
 
-PDSFILE:
+pdSfile:
   ld l,(ix+1)
   ld h,(ix+2)
-  ld de,(PDOFF)
+  ld de,(PdOff)
   add hl,de      ; The byte's place in
-  ld (PDFO),hl   ; the file.
+  ld (PdFo),hl   ; the file.
   ld a,h
   srl a          ; Its page: offset/512.
-  call PDLOAD
+  call pdLoad
   ret c
-  ld (PDLP),hl   ; The page's address.
-  ld a,(PDFO+1)
+  ld (PdLp),hl   ; The page's address.
+  ld a,(PdFo+1)
   and 1
   ld d,a
-  ld a,(PDFO)
+  ld a,(PdFo)
   ld e,a         ; Offset in the page.
   add hl,de
-  ld (PDLP),hl   ; The byte's address.
-  ld (PDT),de
+  ld (PdLp),hl   ; The byte's address.
+  ld (PdT),de
   ld hl,PDPAGE
   or a
   sbc hl,de      ; Left in the page.
   push hl
   ld l,(ix+3)
   ld h,(ix+4)
-  ld de,(PDOFF)
+  ld de,(PdOff)
   or a
   sbc hl,de      ; Left in the piece.
   pop de
@@ -341,27 +341,27 @@ PDSFILE:
   or a
   sbc hl,de
   pop hl
-  jr c,PDSFIL1
+  jr c,pdSfil1
   ex de,hl       ; The page ends first.
 
-PDSFIL1:
-  ld (PDLN),hl
-  ld hl,(PDP)
-  ld (PDLS),hl
+pdSfil1:
+  ld (PdLn),hl
+  ld hl,(PdP)
+  ld (PdLs),hl
 
-PDSKEEP:
-  ld hl,(PDLS)
-  ld de,(PDP)
+pdSkeep:
+  ld hl,(PdLs)
+  ld de,(PdP)
   ex de,hl
   or a
   sbc hl,de
   ld b,h
   ld c,l         ; P less the span's
-  ld hl,(PDLN)   ; start.
+  ld hl,(PdLn)   ; start.
   or a
   sbc hl,bc
   push hl
-  ld hl,(PDLP)
+  ld hl,(PdLp)
   add hl,bc
   pop bc
   or a
@@ -372,190 +372,190 @@ PDSKEEP:
 ; records, a slot round, the one read
 ; longest ago replaced.
 
-PDLOAD:
-  ld (PDPG),a
-  ld hl,PDTAG
+pdLoad:
+  ld (PdPg),a
+  ld hl,PdTag
   ld b,0
 
-PDLOAD1:
-  ld a,(PDPG)
+pdLoad1:
+  ld a,(PdPg)
   cp (hl)
-  jr nz,PDLOAD2
+  jr nz,pdLoad2
   inc hl
   ld a,(hl)
   dec hl
   or a
-  jp z,PDLOADH   ; Already there.
+  jp z,pdLoadh   ; Already there.
 
-PDLOAD2:
+pdLoad2:
   inc hl
   inc hl
   inc b
   ld a,b
   cp PDSLOTS
-  jr nz,PDLOAD1
-  ld a,(PDNEXT)
+  jr nz,pdLoad1
+  ld a,(PdNext)
   ld b,a
   inc a
   and PDSLOTS-1
-  ld (PDNEXT),a
+  ld (PdNext),a
   ld a,b
   add a,a
   ld e,a
   ld d,0
-  ld hl,PDTAG
+  ld hl,PdTag
   add hl,de
   ld (hl),$FF    ; Unknown while read.
   inc hl
   ld (hl),$FF
   push hl
   push bc
-  call PDSLOT
-  ld (PDT),hl
-  ld a,(PDPG)
+  call pdSlot
+  ld (PdT),hl
+  ld a,(PdPg)
   ld l,a
   ld h,0
   add hl,hl
   add hl,hl      ; Its first record.
-  ld (PDFCB+33),hl
+  ld (PdFcb+33),hl
   xor a
-  ld (PDFCB+35),a
+  ld (PdFcb+35),a
   ld b,4
 
-PDREAD:
+pdRead:
   push bc
-  ld de,(PDT)
+  ld de,(PdT)
   ld c,26
-  call CALLBDOS
-  ld de,PDFCB
+  call callBdos
+  ld de,PdFcb
   ld c,33
-  call CALLBDOS
+  call callBdos
   pop bc
   cp 2
-  jr nc,PDRBAD   ; 1 is past the file's
+  jr nc,pdRbad   ; 1 is past the file's
                  ; end: a page's tail.
-  ld hl,(PDT)
+  ld hl,(PdT)
   ld de,128
   add hl,de
-  ld (PDT),hl
-  ld hl,(PDFCB+33)
+  ld (PdT),hl
+  ld hl,(PdFcb+33)
   inc hl
-  ld (PDFCB+33),hl
-  djnz PDREAD
-  ld de,DMA      ; TED's own DMA again.
+  ld (PdFcb+33),hl
+  djnz pdRead
+  ld de,Dma      ; TED's own Dma again.
   ld c,26
-  call CALLBDOS
+  call callBdos
   pop bc
   pop hl
-  ld a,(PDPG)
+  ld a,(PdPg)
   dec hl
   ld (hl),a
   inc hl
   ld (hl),0
-  call PDSLOT
+  call pdSlot
   or a
   ret
 
-PDRBAD:
-  ld de,DMA
+pdRbad:
+  ld de,Dma
   ld c,26
-  call CALLBDOS
+  call callBdos
   pop bc
   pop hl
   xor a          ; No span kept.
-  ld (PDLN),a
-  ld (PDLN+1),a
+  ld (PdLn),a
+  ld (PdLn+1),a
   scf
   ret
 
-PDLOADH:
-  call PDSLOT
+pdLoadh:
+  call pdSlot
   or a
   ret
 
 ; The address of slot B.
 
-PDSLOT:
-  ld hl,(PDCBUF)
+pdSlot:
+  ld hl,(PdCbuf)
   ld a,b
   add a,a        ; 512 bytes: B*2 to
   add a,h        ; the high byte.
   ld h,a
   ret
 
-; The piece holding logical (PDP), below
-; LENGTH, or PDNP at the end: index in
-; PDFI, start in PDFS, entry in PDFE.
+; The piece holding logical (PdP), below
+; Length, or PdNp at the end: index in
+; PdFi, start in PdFs, entry in PdFe.
 ; From the last piece found when it lies
 ; before, else from the first.
 
-PDFIND:
-  ld hl,(PDP)
-  ld de,(PDCS)
+pdFind:
+  ld hl,(PdP)
+  ld de,(PdCs)
   or a
   sbc hl,de
-  jr nc,PDFIND1
+  jr nc,pdFind1
   ld hl,0
-  ld (PDCI),hl
-  ld (PDCS),hl
+  ld (PdCi),hl
+  ld (PdCs),hl
 
-PDFIND1:
-  ld hl,(PDCI)
-  ld (PDFI),hl
-  call PDENT
-  ld (PDFE),hl
-  ld hl,(PDCS)
-  ld (PDFS),hl
+pdFind1:
+  ld hl,(PdCi)
+  ld (PdFi),hl
+  call pdEnt
+  ld (PdFe),hl
+  ld hl,(PdCs)
+  ld (PdFs),hl
 
-PDFIND2:
-  ld hl,(PDFI)
-  ld de,(PDNP)
+pdFind2:
+  ld hl,(PdFi)
+  ld de,(PdNp)
   or a
   sbc hl,de
-  jr nc,PDFEND   ; Past the last piece.
-  ld ix,(PDFE)
+  jr nc,pdFend   ; Past the last piece.
+  ld ix,(PdFe)
   ld l,(ix+3)
   ld h,(ix+4)
-  ld de,(PDFS)
+  ld de,(PdFs)
   add hl,de      ; This piece's end.
-  ld de,(PDP)
+  ld de,(PdP)
   or a
   sbc hl,de
-  jr z,PDFNEXT
-  jr nc,PDFHIT
+  jr z,pdFnext
+  jr nc,pdFhit
 
-PDFNEXT:
+pdFnext:
   ld l,(ix+3)
   ld h,(ix+4)
-  ld de,(PDFS)
+  ld de,(PdFs)
   add hl,de
-  ld (PDFS),hl
-  ld hl,(PDFI)
+  ld (PdFs),hl
+  ld hl,(PdFi)
   inc hl
-  ld (PDFI),hl
+  ld (PdFi),hl
   ld de,5
   add ix,de
-  ld (PDFE),ix
-  jr PDFIND2
+  ld (PdFe),ix
+  jr pdFind2
 
-PDFHIT:
-  ld hl,(PDFI)
-  ld (PDCI),hl
-  ld hl,(PDFS)
-  ld (PDCS),hl
+pdFhit:
+  ld hl,(PdFi)
+  ld (PdCi),hl
+  ld hl,(PdFs)
+  ld (PdCs),hl
 
-PDFEND:
+pdFend:
   ret
 
 ; HL = the entry of piece HL.
 
-PDENT:
+pdEnt:
   ld d,h
   ld e,l
   add hl,hl
   add hl,hl
   add hl,de
-  ld de,(PDTABP)
+  ld de,(PdTabp)
   add hl,de
   ret
 
@@ -568,63 +568,63 @@ PDENT:
 ;@ROUTINE in HL,DE,BC out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorDocumentReadRange
 
-DOCREARA:
-  ld (DOCRANOF),hl
-  ld (DOCRANTA),de
-  ld (DOCRANCO),bc
+docReaRa:
+  ld (DocRanOf),hl
+  ld (DocRanTa),de
+  ld (DocRanCo),bc
   add hl,bc
-  jp c,DOCRANER
-  ld de,(LENGTH)
+  jp c,docRanEr
+  ld de,(Length)
   or a
   sbc hl,de
-  jp c,DOCRANVA
-  jp nz,DOCRANER
+  jp c,docRanVa
+  jp nz,docRanEr
 
 ; EditorDocumentRangeValid
 
-DOCRANVA:
+docRanVa:
   ld a,b
   or c
   ret z
-  ld hl,(DOCRANTA)
-  call DOCCHEEX
+  ld hl,(DocRanTa)
+  call docCheEx
   ret c
 
 ; EditorDocumentReadRangeLoop
 
-DOCREAR1:
-  ld hl,(DOCRANOF)
-  call DOCREASP
-  jp c,DOCRANER
-  ld de,(DOCRANCO)
+docRear1:
+  ld hl,(DocRanOf)
+  call docReaSp
+  jp c,docRanEr
+  ld de,(DocRanCo)
   push hl
   ld h,b
   ld l,c
   or a
   sbc hl,de
-  jr c,DOCREAR2
+  jr c,docRear2
   ld b,d
   ld c,e
 
 ; EditorDocumentReadRangeSpan
 
-DOCREAR2:
+docRear2:
   pop hl
   push bc
-  ld de,(DOCRANTA)
+  ld de,(DocRanTa)
   ldir
-  ld (DOCRANTA),de
+  ld (DocRanTa),de
   pop bc
-  ld hl,(DOCRANOF)
+  ld hl,(DocRanOf)
   add hl,bc
-  ld (DOCRANOF),hl
-  ld hl,(DOCRANCO)
+  ld (DocRanOf),hl
+  ld hl,(DocRanCo)
   or a
   sbc hl,bc
-  ld (DOCRANCO),hl
+  ld (DocRanCo),hl
   ld a,h
   or l
-  jr nz,DOCREAR1
+  jr nz,docRear1
   ret
 
 ; HL pointer, BC nonzero count. Reject
@@ -635,69 +635,69 @@ DOCREAR2:
 ;@ROUTINE in HL,BC out A,carry,zero clobbers sign,parity,halfCarry,DE,HL
 ; EditorDocumentCheckExternal
 
-DOCCHEEX:
+docCheEx:
   push hl
   add hl,bc
-  jr c,DOCEXTWR
-  ld de,LENGTH
+  jr c,docExtWr
+  ld de,Length
   or a
   sbc hl,de
   pop hl
-  jr c,DOCEXTAR
-  jr z,DOCEXTAR
+  jr c,docExtAr
+  jr z,docExtAr
   push hl
-  ld de,LENGTH+2
+  ld de,Length+2
   or a
   sbc hl,de
   pop hl
-  jp c,DOCALIER
+  jp c,docAliEr
 
 ; EditorDocumentExternalArena
 
-DOCEXTAR:
+docExtAr:
   push hl
   add hl,bc
-  jr c,DOCEXTWR
+  jr c,docExtWr
   ld de,TEXTBASE
   or a
   sbc hl,de
   pop hl
-  jr c,DOCEXTWO
-  jr z,DOCEXTWO
+  jr c,docExtWo
+  jr z,docExtWo
   push hl
-  ld de,(TEXLIM)
+  ld de,(TexLim)
   or a
   sbc hl,de
   pop hl
-  jp c,DOCALIER
+  jp c,docAliEr
 
 ; EditorDocumentExternalWorkspace
 
-DOCEXTWO:
+docExtWo:
   push hl
   add hl,bc
-  ld de,DOCSTA
+  ld de,DocSta
   or a
   sbc hl,de
   pop hl
-  jr c,DOCEXTRE
-  jr z,DOCEXTRE
-  ld de,DOCWOREN
+  jr c,docExtRe
+  jr z,docExtRe
+  ld de,DocWorEn
   or a
   sbc hl,de
-  jp c,DOCALIER
+  jp c,docAliEr
 
 ; EditorDocumentExternalReady
 
-DOCEXTRE:
+docExtRe:
   xor a
   ret
 
 ; EditorDocumentExternalWrap
 
-DOCEXTWR:
+docExtWr:
   pop hl
-  jp DOCRANER
+  jp docRanEr
 
 ; Exact literal match across spans. C
 ; nonzero (1..64), DE stable query bytes
@@ -706,55 +706,55 @@ DOCEXTWR:
 ;@ROUTINE in HL,DE,C out A,carry,zero clobbers sign,parity,halfCarry,B,DE,HL
 ; EditorDocumentMatchLiteral
 
-DOCMATLI:
+docMatLi:
   push bc
-  ld (DOCMATOF),hl
-  ld (DOCMATIN),de
+  ld (DocMatOf),hl
+  ld (DocMatIn),de
   ld a,c
-  ld (DOCMATCO),a
+  ld (DocMatCo),a
 
 ; EditorDocumentMatchSpan
 
-DOCMATSP:
-  ld hl,(DOCMATOF)
-  call DOCREASP
-  jr c,DOCMATNO
-  ld de,(DOCMATIN)
+docMatSp:
+  ld hl,(DocMatOf)
+  call docReaSp
+  jr c,docMatNo
+  ld de,(DocMatIn)
 
 ; EditorDocumentMatchLoop
 
-DOCMATLO:
+docMatLo:
   ld a,(de)
   cp (hl)
-  jr nz,DOCMATNO
+  jr nz,docMatNo
   inc hl
   inc de
-  ld a,(DOCMATCO)
+  ld a,(DocMatCo)
   dec a
-  ld (DOCMATCO),a
-  jr z,DOCMATYE
+  ld (DocMatCo),a
+  jr z,docMatYe
   push hl
-  ld hl,(DOCMATOF)
+  ld hl,(DocMatOf)
   inc hl
-  ld (DOCMATOF),hl
+  ld (DocMatOf),hl
   pop hl
   dec bc
   ld a,b
   or c
-  jr nz,DOCMATLO
-  ld (DOCMATIN),de
-  jr DOCMATSP
+  jr nz,docMatLo
+  ld (DocMatIn),de
+  jr docMatSp
 
 ; EditorDocumentMatchYes
 
-DOCMATYE:
+docMatYe:
   xor a
   pop bc
   ret
 
 ; EditorDocumentMatchNo
 
-DOCMATNO:
+docMatNo:
   ld a,1
   or a
   pop bc
@@ -766,135 +766,135 @@ DOCMATNO:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorDocumentSplice
 
-DOCSPL:
+docSpl:
   xor a
-  ld (DOCCHAFL),a
-  ld hl,(DOCSTA)
-  ld de,(LENGTH)
+  ld (DocChaFl),a
+  ld hl,(DocSta)
+  ld de,(Length)
   or a
   sbc hl,de
-  jp c,DOCSTAVA
-  jp nz,DOCRANER
+  jp c,docStaVa
+  jp nz,docRanEr
 
 ; EditorDocumentStartValid
 
-DOCSTAVA:
-  ld hl,(DOCSTA)
-  ld de,(DOCREM)
+docStaVa:
+  ld hl,(DocSta)
+  ld de,(DocRem)
   add hl,de
-  jp c,DOCRANER
-  ld (DOCEND),hl
-  ld de,(LENGTH)
+  jp c,docRanEr
+  ld (DocEnd),hl
+  ld de,(Length)
   or a
   sbc hl,de
-  jp c,DOCENDVA
-  jp nz,DOCRANER
+  jp c,docEndVa
+  jp nz,docRanEr
 
 ; EditorDocumentEndValid
 
-DOCENDVA:
-  ld hl,(DOCSTA)
-  call DOCCHEEN
+docEndVa:
+  ld hl,(DocSta)
+  call docCheEn
   ret c
-  ld hl,(DOCEND)
-  call DOCCHEEN
+  ld hl,(DocEnd)
+  call docCheEn
   ret c
-  ld hl,(LENGTH)
-  ld de,(DOCREM)
+  ld hl,(Length)
+  ld de,(DocRem)
   or a
   sbc hl,de
-  ld de,(DOCINS)
+  ld de,(DocIns)
   add hl,de
-  jp c,DOCCAPER
-  ld (DOCNEWLE),hl
+  jp c,docCapEr
+  ld (DocNewLe),hl
 
 ; Room for the added bytes, and for two
 ; more pieces at most.
 
-  ld hl,(PDTOP)
-  ld de,(DOCINS)
+  ld hl,(PdTop)
+  ld de,(DocIns)
   add hl,de
-  jp c,DOCCAPER
-  ld de,(TEXCAP)
+  jp c,docCapEr
+  ld de,(TexCap)
   ex de,hl
   or a
   sbc hl,de
-  jp c,DOCCAPER
-  ld hl,(PDNP)
+  jp c,docCapEr
+  ld hl,(PdNp)
   ld de,PDMAX-2
   or a
   sbc hl,de
-  jp nc,DOCCAPER
+  jp nc,docCapEr
   ld a,1
-  ld (DOCWORFL),a
-  ld bc,(DOCINS)
+  ld (DocWorFl),a
+  ld bc,(DocIns)
   ld a,b
   or c
-  jr z,DOCINPVA
-  ld hl,(DOCINP)
-  call DOCCHEEX
+  jr z,docInpVa
+  ld hl,(DocInp)
+  call docCheEx
   ret c
-  ld hl,(DOCINP)
+  ld hl,(DocInp)
   ld d,0
 
 ; EditorDocumentValidateInput
 
-DOCVALIN:
+docValIn:
   ld a,(hl)
   ld e,a
   ld a,d
   or a
   ld a,e
-  jr z,DOCVALOR
+  jr z,docValOr
   cp 10
-  jp nz,DOCTEXER
+  jp nz,docTexEr
   ld d,0
-  jr DOCVALNE
+  jr docValNe
 
 ; EditorDocumentValidateOrdinary
 
-DOCVALOR:
+docValOr:
   cp 13
-  jr nz,DOCVALNO
+  jr nz,docValNo
   ld d,1
-  jr DOCVALNE
+  jr docValNe
 
 ; EditorDocumentValidateNotCr
 
-DOCVALNO:
+docValNo:
   cp 10
-  jr z,DOCVALNE
+  jr z,docValNe
   cp 9
-  jr z,DOCVALN1
+  jr z,docValn1
   cp 32
-  jp c,DOCTEXER
+  jp c,docTexEr
   cp 127
-  jp nc,DOCTEXER
-  jr DOCVALN1
+  jp nc,docTexEr
+  jr docValn1
 
 ; EditorDocumentValidateNewline
 
-DOCVALNE:
+docValNe:
   ld a,3
-  ld (DOCWORFL),a
+  ld (DocWorFl),a
 
 ; EditorDocumentValidateNext
 
-DOCVALN1:
+docValn1:
   inc hl
   dec bc
   ld a,b
   or c
-  jr nz,DOCVALIN
+  jr nz,docValIn
   ld a,d
   or a
-  jp nz,DOCTEXER
+  jp nz,docTexEr
 
 ; EditorDocumentInputValid
 
-DOCINPVA:
-  ld bc,(DOCREM)
-  ld hl,(DOCINS)
+docInpVa:
+  ld bc,(DocRem)
+  ld hl,(DocIns)
   ld a,h
   or l
   or b
@@ -902,97 +902,97 @@ DOCINPVA:
   ret z
   ld a,b
   or c
-  jr z,DOCREMSC
-  ld (DOCRANCO),bc
-  ld hl,(DOCSTA)
-  ld (DOCRANOF),hl
+  jr z,docRemSc
+  ld (DocRanCo),bc
+  ld hl,(DocSta)
+  ld (DocRanOf),hl
 
 ; EditorDocumentRemovedSpan
 
-DOCREMSP:
-  ld hl,(DOCRANOF)
-  call DOCREASP
-  jp c,DOCRANER
+docRemSp:
+  ld hl,(DocRanOf)
+  call docReaSp
+  jp c,docRanEr
   push hl
-  ld hl,(DOCRANCO)
+  ld hl,(DocRanCo)
   or a
   sbc hl,bc
-  jr nc,DOCREMS1
-  ld bc,(DOCRANCO)
+  jr nc,docRems1
+  ld bc,(DocRanCo)
 
 ; EditorDocumentRemovedSpanCount
 
-DOCREMS1:
-  ld hl,(DOCRANOF)
+docRems1:
+  ld hl,(DocRanOf)
   add hl,bc
-  ld (DOCRANOF),hl
-  ld hl,(DOCRANCO)
+  ld (DocRanOf),hl
+  ld hl,(DocRanCo)
   or a
   sbc hl,bc
-  ld (DOCRANCO),hl
+  ld (DocRanCo),hl
   pop hl
 
 ; EditorDocumentScanRemoved
 
-DOCSCARE:
+docScaRe:
   ld a,(hl)
   cp 10
-  jr nz,DOCSCAR1
+  jr nz,docScar1
   ld a,3
-  ld (DOCWORFL),a
-  jr DOCREMSC
+  ld (DocWorFl),a
+  jr docRemSc
 
 ; EditorDocumentScanRemovedNext
 
-DOCSCAR1:
+docScar1:
   inc hl
   dec bc
   ld a,b
   or c
-  jr nz,DOCSCARE
-  ld hl,(DOCRANCO)
+  jr nz,docScaRe
+  ld hl,(DocRanCo)
   ld a,h
   or l
-  jr nz,DOCREMSP
+  jr nz,docRemSp
 
 ; EditorDocumentRemovedScanned
 
-DOCREMSC:
-  call PDEDIT
+docRemSc:
+  call pdEdit
 
 ; EditorDocumentPublish
 
-DOCPUB:
-  ld hl,(DOCNEWLE)
-  ld (LENGTH),hl
-  ld hl,(DOCSTA)
-  ld (DOCCHAST),hl
-  ld hl,(DOCREM)
-  ld (DOCCHARE),hl
-  ld hl,(DOCINS)
-  ld (DOCCHAIN),hl
-  ld a,(DOCWORFL)
-  ld (DOCCHAFL),a
-  ld a,(DOCPENCH)
+docPub:
+  ld hl,(DocNewLe)
+  ld (Length),hl
+  ld hl,(DocSta)
+  ld (DocChaSt),hl
+  ld hl,(DocRem)
+  ld (DocChaRe),hl
+  ld hl,(DocIns)
+  ld (DocChaIn),hl
+  ld a,(DocWorFl)
+  ld (DocChaFl),a
+  ld a,(DocPenCh)
   cp 2
-  jr nc,DOCCHACO
+  jr nc,docChaCo
   inc a
-  ld (DOCPENCH),a
+  ld (DocPenCh),a
 
 ; EditorDocumentChangeCountReady
 
-DOCCHACO:
+docChaCo:
   xor a
   ret
 
-; DOCACKCH clears the pending-change
+; docAckCh clears the pending-change
 ; count after synchronous consumption.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry
 ; EditorDocumentAcknowledgeChanges
 
-DOCACKCH:
+docAckCh:
   xor a
-  ld (DOCPENCH),a
+  ld (DocPenCh),a
   ret
 
 ; The accepted splice on the pieces: the
@@ -1000,161 +1000,161 @@ DOCACKCH:
 ; bytes join the added text and a piece
 ; names them. Every check has passed.
 
-PDEDIT:
+pdEdit:
   xor a          ; No span kept.
-  ld (PDLN),a
-  ld (PDLN+1),a
+  ld (PdLn),a
+  ld (PdLn+1),a
   ld hl,0
-  ld (PDCI),hl
-  ld (PDCS),hl
-  ld hl,(DOCREM)
+  ld (PdCi),hl
+  ld (PdCs),hl
+  ld hl,(DocRem)
   ld a,h
   or l
-  jr z,PDEINS
-  ld hl,(DOCEND)
-  call PDSPLIT
-  ld (PDB),hl    ; First piece after.
-  ld hl,(PDNP)
-  ld (PDK),hl
-  ld hl,(DOCSTA)
-  call PDSPLIT   ; First piece removed.
-  ld (PDA),hl
+  jr z,pdEins
+  ld hl,(DocEnd)
+  call pdSplit
+  ld (PdB),hl    ; First piece after.
+  ld hl,(PdNp)
+  ld (PdK),hl
+  ld hl,(DocSta)
+  call pdSplit   ; First piece removed.
+  ld (PdA),hl
 
 ; A split at the start moves the end's
 ; piece up by one.
 
-  ld hl,(PDNP)
-  ld de,(PDK)
+  ld hl,(PdNp)
+  ld de,(PdK)
   or a
   sbc hl,de
-  ld de,(PDB)
+  ld de,(PdB)
   add hl,de
-  ld de,(PDA)
+  ld de,(PdA)
   or a
   sbc hl,de
   ld b,h
   ld c,l         ; Pieces to remove.
-  ld hl,(PDA)
-  call PDDEL
+  ld hl,(PdA)
+  call pdDel
   xor a          ; No span kept.
-  ld (PDLN),a
-  ld (PDLN+1),a
+  ld (PdLn),a
+  ld (PdLn+1),a
   ld hl,0
-  ld (PDCI),hl
-  ld (PDCS),hl
+  ld (PdCi),hl
+  ld (PdCs),hl
 
-PDEINS:
-  ld hl,(DOCINS)
+pdEins:
+  ld hl,(DocIns)
   ld a,h
   or l
   ret z
-  ld hl,(DOCSTA)
-  call PDSPLIT
-  ld (PDA),hl
+  ld hl,(DocSta)
+  call pdSplit
+  ld (PdA),hl
 
 ; The bytes go on the added text.
 
-  ld hl,(PDTOP)
-  ld de,(PDADDP)
+  ld hl,(PdTop)
+  ld de,(PdAddp)
   add hl,de
   ex de,hl
-  ld hl,(DOCINP)
-  ld bc,(DOCINS)
+  ld hl,(DocInp)
+  ld bc,(DocIns)
   ldir
 
 ; A piece of added text that ends where
 ; these begin grows instead.
 
-  ld hl,(PDA)
+  ld hl,(PdA)
   ld a,h
   or l
-  jr z,PDENEW
+  jr z,pdEnew
   dec hl
-  call PDENT
+  call pdEnt
   push hl
   pop ix
   ld a,(ix+0)
   or a
-  jr z,PDENEW
+  jr z,pdEnew
   ld l,(ix+1)
   ld h,(ix+2)
   ld e,(ix+3)
   ld d,(ix+4)
   add hl,de
-  ld de,(PDTOP)
+  ld de,(PdTop)
   or a
   sbc hl,de
-  jr nz,PDENEW
+  jr nz,pdEnew
   ld l,(ix+3)
   ld h,(ix+4)
-  ld de,(DOCINS)
+  ld de,(DocIns)
   add hl,de
   ld (ix+3),l
   ld (ix+4),h
-  jr PDEDONE
+  jr pdEdone
 
-PDENEW:
-  ld hl,(PDA)
-  call PDOPENS   ; Room at index PDA.
-  ld hl,(PDA)
-  call PDENT
+pdEnew:
+  ld hl,(PdA)
+  call pdOpens   ; Room at index PdA.
+  ld hl,(PdA)
+  call pdEnt
   ld (hl),1
   inc hl
-  ld de,(PDTOP)
+  ld de,(PdTop)
   ld (hl),e
   inc hl
   ld (hl),d
   inc hl
-  ld de,(DOCINS)
+  ld de,(DocIns)
   ld (hl),e
   inc hl
   ld (hl),d
 
-PDEDONE:
-  ld hl,(PDTOP)
-  ld de,(DOCINS)
+pdEdone:
+  ld hl,(PdTop)
+  ld de,(DocIns)
   add hl,de
-  ld (PDTOP),hl
+  ld (PdTop),hl
   xor a          ; No span kept.
-  ld (PDLN),a
-  ld (PDLN+1),a
+  ld (PdLn),a
+  ld (PdLn+1),a
   ld hl,0
-  ld (PDCI),hl
-  ld (PDCS),hl
+  ld (PdCi),hl
+  ld (PdCs),hl
   ret
 
 ; A piece boundary at logical HL, at
-; most LENGTH: HL the index of the piece
+; most Length: HL the index of the piece
 ; that starts there, splitting one if
 ; need be.
 
-PDSPLIT:
-  ld (PDP),hl
-  ld de,(LENGTH)
+pdSplit:
+  ld (PdP),hl
+  ld de,(Length)
   or a
   sbc hl,de
-  jr nz,PDSPL1
-  ld hl,(PDNP)   ; The end.
+  jr nz,pdSpl1
+  ld hl,(PdNp)   ; The end.
   ret
 
-PDSPL1:
-  call PDFIND
-  ld hl,(PDP)
-  ld de,(PDFS)
+pdSpl1:
+  call pdFind
+  ld hl,(PdP)
+  ld de,(PdFs)
   or a
   sbc hl,de
-  jr nz,PDSPL2
-  ld hl,(PDFI)   ; A piece starts here.
+  jr nz,pdSpl2
+  ld hl,(PdFi)   ; A piece starts here.
   ret
 
-PDSPL2:
-  ld (PDOFF),hl
-  ld hl,(PDFI)
+pdSpl2:
+  ld (PdOff),hl
+  ld hl,(PdFi)
   inc hl
   push hl
-  call PDOPENS   ; Room after it.
-  ld hl,(PDFI)
-  call PDENT
+  call pdOpens   ; Room after it.
+  ld hl,(PdFi)
+  call pdEnt
   push hl
   pop ix         ; The piece cut short,
   ld de,5        ; then the rest.
@@ -1165,7 +1165,7 @@ PDSPL2:
   ld e,(ix+1)
   ld d,(ix+2)
   push hl
-  ld hl,(PDOFF)
+  ld hl,(PdOff)
   add hl,de
   ex de,hl
   pop hl
@@ -1176,7 +1176,7 @@ PDSPL2:
   push hl
   ld l,(ix+3)
   ld h,(ix+4)
-  ld de,(PDOFF)
+  ld de,(PdOff)
   or a
   sbc hl,de
   ex de,hl
@@ -1184,30 +1184,30 @@ PDSPL2:
   ld (hl),e
   inc hl
   ld (hl),d
-  ld hl,(PDOFF)
+  ld hl,(PdOff)
   ld (ix+3),l
   ld (ix+4),h
   xor a          ; No span kept.
-  ld (PDLN),a
-  ld (PDLN+1),a
+  ld (PdLn),a
+  ld (PdLn+1),a
   ld hl,0
-  ld (PDCI),hl
-  ld (PDCS),hl
+  ld (PdCi),hl
+  ld (PdCs),hl
   pop hl
   ret
 
 ; Room for one piece at index HL: those
 ; from it on move up one.
 
-PDOPENS:
+pdOpens:
   push hl
-  ld hl,(PDNP)
-  call PDENT
+  ld hl,(PdNp)
+  call pdEnt
   dec hl         ; The last byte in use.
   pop de
   push hl
   ex de,hl
-  call PDENT     ; The first to move.
+  call pdEnt     ; The first to move.
   ex de,hl
   pop hl
   push hl
@@ -1219,7 +1219,7 @@ PDOPENS:
   pop hl
   ld a,b
   or c
-  jr z,PDOPEN1
+  jr z,pdOpen1
   ld d,h
   ld e,l
   inc de
@@ -1229,32 +1229,32 @@ PDOPENS:
   inc de
   lddr
 
-PDOPEN1:
-  ld hl,(PDNP)
+pdOpen1:
+  ld hl,(PdNp)
   inc hl
-  ld (PDNP),hl
+  ld (PdNp),hl
   ret
 
 ; BC pieces from index HL go: those
 ; after them move down.
 
-PDDEL:
+pdDel:
   ld a,b
   or c
   ret z
-  ld (PDN),bc
-  ld (PDK),hl
+  ld (PdN),bc
+  ld (PdK),hl
   add hl,bc
   push hl        ; The first kept.
-  call PDENT
+  call pdEnt
   push hl        ; Its entry.
-  ld hl,(PDK)
-  call PDENT
+  ld hl,(PdK)
+  call pdEnt
   ex de,hl       ; The first to go.
   pop hl
   pop bc
   push hl
-  ld hl,(PDNP)
+  ld hl,(PdNp)
   or a
   sbc hl,bc      ; Pieces kept after.
   ld b,h
@@ -1267,15 +1267,15 @@ PDDEL:
   pop hl
   ld a,b
   or c
-  jr z,PDDEL1
+  jr z,pdDel1
   ldir
 
-PDDEL1:
-  ld hl,(PDNP)
-  ld bc,(PDN)
+pdDel1:
+  ld hl,(PdNp)
+  ld bc,(PdN)
   or a
   sbc hl,bc
-  ld (PDNP),hl
+  ld (PdNp),hl
   ret
 
 ; A legal cursor/range endpoint cannot
@@ -1283,91 +1283,91 @@ PDDEL1:
 ;@ROUTINE in HL out A,carry,zero clobbers sign,parity,halfCarry,DE,HL
 ; EditorDocumentCheckEndpoint
 
-DOCCHEEN:
+docCheEn:
   ld a,h
   or l
   ret z
   dec hl
   rst $20
   cp 13
-  jp z,DOCTEXER
+  jp z,docTexEr
   or a
   ret
 
 ; EditorDocumentRangeError
 
-DOCRANER:
+docRanEr:
   ld a,DOCERRRA
   scf
   ret
 
 ; EditorDocumentTextError
 
-DOCTEXER:
+docTexEr:
   ld a,DOCERRTE
   scf
   ret
 
 ; EditorDocumentCapacityError
 
-DOCCAPER:
+docCapEr:
   ld a,DOCERRCA
   scf
   ret
 
 ; EditorDocumentAliasError
 
-DOCALIER:
+docAliEr:
   ld a,DOCERRAL
   scf
   ret
 
-; The arena's parts, set by DOCSETLI.
+; The arena's parts, set by docSetLi.
 
-PDTABP:   DW    TEXTBASE
-PDCBUF:   DW    PDTAB0
-PDADDP:   DW    PDADD0
+PdTabp:   DW    TEXTBASE
+PdCbuf:   DW    PDTAB0
+PdAddp:   DW    PDADD0
 
 ; The pieces in use, and the added text.
 
-PDNP:     DW    0
-PDTOP:    DW    0
-PDOPEN:   DB    0
+PdNp:     DW    0
+PdTop:    DW    0
+PdOpen:   DB    0
 
 ; The kept span: logical start, length
 ; and address. Length 0 keeps none.
 
-PDLS:     DW    0
-PDLN:     DW    0
-PDLP:     DW    0
+PdLs:     DW    0
+PdLn:     DW    0
+PdLp:     DW    0
 
 ; The last piece found: index and start.
 
-PDCI:     DW    0
-PDCS:     DW    0
+PdCi:     DW    0
+PdCs:     DW    0
 
 ; Scratch for a search, a split and a
 ; page.
 
-PDP:      DW    0
-PDOFF:    DW    0
-PDFI:     DW    0
-PDFS:     DW    0
-PDFE:     DW    0
-PDFO:     DW    0
-PDT:      DW    0
-PDA:      DW    0
-PDB:      DW    0
-PDK:      DW    0
-PDN:      DW    0
-PDPG:     DB    0
-PDNEXT:   DB    0
+PdP:      DW    0
+PdOff:    DW    0
+PdFi:     DW    0
+PdFs:     DW    0
+PdFe:     DW    0
+PdFo:     DW    0
+PdT:      DW    0
+PdA:      DW    0
+PdB:      DW    0
+PdK:      DW    0
+PdN:      DW    0
+PdPg:     DB    0
+PdNext:   DB    0
 
 ; Each slot's page, high byte FFh for
 ; none.
 
-PDTAG:    DS    8
+PdTag:    DS    8
 
 ; The original file, open for reading.
 
-PDFCB:    DS    36
+PdFcb:    DS    36

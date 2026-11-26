@@ -6,13 +6,13 @@
 ; its ~ and rings. Leaves as those keys
 ; do.
 
-COMFKEY:
+comFkey:
   sub '0'
   ld e,a         ; The number so far.
 
 .digit:
   push de
-  call REAESCBY  ; Changes BC, DE and
+  call reaEscBy  ; Changes BC, DE and
                  ; HL.
   pop de
   jr c,.uns
@@ -41,9 +41,9 @@ COMFKEY:
 .end:
   ld a,e
   cp 15
-  jp z,COMRUN
+  jp z,comRun
   cp 20
-  jp z,COMBLD
+  jp z,comBld
   ld e,OPPGUP    ; ESC [ 5 ~ and 6 ~,
   cp 5           ; Page Up and Down;
   jr z,.op       ; 1 or 7 Home, 4 or 8
@@ -62,7 +62,7 @@ COMFKEY:
   jr nz,.uns
 
 .op:
-  jp COMOPE
+  jp comOpe
 
 ; The modifier: ESC [ 1 ; 2 A, Shift
 ; with an arrow, moves and selects, and
@@ -71,7 +71,7 @@ COMFKEY:
 
 .mod:
   push de
-  call REAESCBY
+  call reaEscBy
   pop de
   jr c,.uns
   cp '0'
@@ -81,16 +81,16 @@ COMFKEY:
   cp '2'         ; 2 is Shift: the move
   jr nz,.mod     ; selects.
   ld a,1
-  ld (SELSHF),a
+  ld (SelShf),a
   jr .mod
 
 .modend:
   cp '~'
   jr z,.end
-  jp COMARR
+  jp comArr
 
 .uns:
-  jp COMUNS
+  jp comUns
 
 ; F3: saves, asks, and chains TED NAME,
 ; the buffer becoming the previous file.
@@ -101,153 +101,153 @@ COMFKEY:
 ; the chain, or to the main loop with a
 ; message. Changes all.
 
-COMOPN:
-  call KEYSAV
-  call SESWRI    ; The buffer's place,
+comOpn:
+  call keySav
+  call sesWri    ; The buffer's place,
                  ; kept before the
                  ; chain.
 
-; COMNAME parses into the FCB, so the
+; comName parses into the Fcb, so the
 ; buffer's name waits here in case it is
 ; needed again.
 
-  ld hl,FCB+1
-  ld de,TRAFCB+1
+  ld hl,Fcb+1
+  ld de,TraFcb+1
   ld bc,11
   ldir
-  ld hl,DMA
+  ld hl,Dma
   ld (hl),0      ; With no previous
                  ; file, an empty
                  ; answer.
-  ld a,(SESPRV)
+  ld a,(SesPrv)
   cp ' '
-  jr z,OPNASK
-  ld hl,SESPRV
-  ld (SCRATCHA),hl
+  jr z,opnAsk
+  ld hl,SesPrv
+  ld (ScratchA),hl
 
-; TPLTED's code 1 and its 0: the name
+; TplTed's code 1 and its 0: the name
 ; and its type.
 
-  ld hl,TPLTED+5
-  ld de,DMA+1
-  call BLDTXT
-  jr c,OPNASK    ; A name the line
+  ld hl,TplTed+5
+  ld de,Dma+1
+  call bldTxt
+  jr c,opnAsk    ; A name the line
                  ; can't take.
   ex de,hl
-  ld de,DMA+1
+  ld de,Dma+1
   or a
   sbc hl,de
   ld a,l         ; The text's length.
-  ld (DMA),a
+  ld (Dma),a
 
-OPNASK:
-  ld hl,DMA
-  ld de,OPNPRO
-  call LITINP    ; Fills the DMA with
+opnAsk:
+  ld hl,Dma
+  ld de,OpnPro
+  call litInp    ; Fills the Dma with
                  ; the answer.
-  jp c,COMREN    ; Esc: the name in the
-                 ; FCB was never
+  jp c,comRen    ; Esc: the name in the
+                 ; Fcb was never
                  ; touched.
-  ld hl,DMA      ; The answer's start,
+  ld hl,Dma      ; The answer's start,
                  ; for the name's parse.
   ld b,(hl)      ; The answer's length,
                  ; its text after it.
   inc hl
-  call COMSKISP
-  jr z,OPNBAD    ; Nothing but blanks.
-  call COMNAME   ; Edit's name rule,
-                 ; into the FCB.
-  jr c,OPNBAD    ; A name Edit's rule
+  call comSkiSp
+  jr z,opnBad    ; Nothing but blanks.
+  call comName   ; Edit's name rule,
+                 ; into the Fcb.
+  jr c,opnBad    ; A name Edit's rule
                  ; refuses.
-  ld hl,FCB+1
-  ld de,SESPRV
+  ld hl,Fcb+1
+  ld de,SesPrv
   ld b,11
-  call COMEXTLO  ; Zero if the previous
+  call comExtLo  ; Zero if the previous
                  ; file's name.
-  jr nz,OPNNEW
-  call OPNFCB
-  jr COMFLP      ; Back to it.
+  jr nz,opnNew
+  call opnFcb
+  jr comFlp      ; Back to it.
 
-OPNNEW:
-  ld hl,FCB+1
+opnNew:
+  ld hl,Fcb+1
 
 ; The new name goes on the line.
 
-  ld (SCRATCHA),hl
-  ld hl,TPLTED
-  ld de,DMA
-  call BLDTXT    ; Chained line at the
-                 ; DMA, the FCB still
+  ld (ScratchA),hl
+  ld hl,TplTed
+  ld de,Dma
+  call bldTxt    ; Chained line at the
+                 ; Dma, the Fcb still
                  ; new.
-  jr c,OPNBAD    ; A ! or & would split
+  jr c,opnBad    ; A ! or & would split
                  ; the chained line.
-  call OPNFCB    ; From here the buffer
-                 ; is the FCB's name
+  call opnFcb    ; From here the buffer
+                 ; is the Fcb's name
                  ; again.
-  call KEYHLD    ; For a refusal, the
+  call keyHld    ; For a refusal, the
                  ; old previous file.
-  call KEYPRV    ; The buffer's name and
+  call keyPrv    ; The buffer's name and
                  ; place replace it.
   ld a,2         ; Chained: the start
                  ; leaves pending MAIN
                  ; alone.
-  ld (SESFL2),a
-  call SESWRF    ; The work file was
+  ld (SesFl2),a
+  call sesWrf    ; The work file was
                  ; written just above.
-  call BLDCH0    ; Comes back only on a
+  call bldCh0    ; Comes back only on a
                  ; refusal.
 
 ; Function 47 refused: the previous file
 ; back as it was, and the chain flag
 ; cleared on disk. Takes the old record
-; at DMA+64. Leaves through BLDFIN.
+; at Dma+64. Leaves through bldFin.
 
-KEYUND:
-  ld hl,DMA+64   ; Where KEYHLD kept it.
-  ld de,SESPRV
+keyUnd:
+  ld hl,Dma+64   ; Where keyHld kept it.
+  ld de,SesPrv
   ld bc,15
   ldir
   xor a          ; Nothing chained, so
                  ; the flag goes.
-  ld (SESFL2),a
-  call SESWRF    ; Persist the restored
+  ld (SesFl2),a
+  call sesWrf    ; Persist the restored
                  ; session record.
-  jp BLDFIN      ; Then the Chain
+  jp bldFin      ; Then the Chain
                  ; refused message.
 
 ; A refused name: the buffer's own name
 ; back, and No name.
 
-OPNBAD:
-  call OPNFCB
+opnBad:
+  call opnFcb
   ld a,STAUNNAM  ; The message for a
                  ; refused name.
-  jp BLDSTA
+  jp bldSta
 
 ; Puts the buffer's name back from the
-; transaction FCB. Takes nothing.
+; transaction Fcb. Takes nothing.
 ; Changes BC, DE, HL.
 
-OPNFCB:
+opnFcb:
 
-; Where COMOPN kept it.
+; Where comOpn kept it.
 
-  ld hl,TRAFCB+1
-  ld de,FCB+1    ; The field the rest of
+  ld hl,TraFcb+1
+  ld de,Fcb+1    ; The field the rest of
                  ; the program reads.
   ld bc,11
   ldir
   ret
 
-; Keeps the previous file at DMA+64,
+; Keeps the previous file at Dma+64,
 ; clear of the chained line, for a
 ; refusal. Takes nothing. Changes BC,
 ; DE, HL.
 
-KEYHLD:
-  ld hl,SESPRV   ; From the session's
+keyHld:
+  ld hl,SesPrv   ; From the session's
                  ; slot.
-  ld de,DMA+64
+  ld de,Dma+64
   ld bc,15       ; Its name, its cursor
                  ; and its top.
   ldir           ; Copied whole, then
@@ -258,9 +258,9 @@ KEYHLD:
 ; the previous file. Takes nothing.
 ; Changes A, BC, DE, HL.
 
-KEYPRV:
-  ld hl,FCB+1
-  ld de,SESPRV
+keyPrv:
+  ld hl,Fcb+1
+  ld de,SesPrv
   ld bc,11
   ldir           ; Its name, and HL ends
                  ; after the field.
@@ -270,13 +270,13 @@ KEYPRV:
 ; Little-endian, as all the record's
 ; words are.
 
-  ld de,(CURSOR)
+  ld de,(Cursor)
   ld (hl),e
   inc hl
   ld (hl),d      ; The cursor's high
                  ; byte.
   inc hl
-  ld de,(TOP)    ; The view's top
+  ld de,(Top)    ; The view's top
                  ; follows the cursor.
   ld (hl),e
   inc hl
@@ -293,80 +293,80 @@ KEYPRV:
 ; by the chain, or to the main loop with
 ; a message. Changes all.
 
-COMFLP:
-  call KEYHLD    ; The target's record,
-                 ; safe at DMA+64.
-  ld hl,SESWRK   ; The work file, its
+comFlp:
+  call keyHld    ; The target's record,
+                 ; safe at Dma+64.
+  ld hl,SesWrk   ; The work file, its
                  ; cursor and top, held
                  ; too:
-  ld de,DMA+96   ; a source target
+  ld de,Dma+96   ; a source target
                  ; overwrites them
                  ; below.
   ld bc,15
   ldir
-  ld hl,DMA+64   ; The held record, for
+  ld hl,Dma+64   ; The held record, for
                  ; the line's name.
 
 ; The target's name goes on the line.
 
-  ld (SCRATCHA),hl
-  ld hl,TPLTED
-  ld de,DMA
-  call BLDTXT
-  jp c,BLDNOQ    ; A ! or & in the
+  ld (ScratchA),hl
+  ld hl,TplTed
+  ld de,Dma
+  call bldTxt
+  jp c,bldNoq    ; A ! or & in the
                  ; target's name stops
                  ; the flip.
-  call KEYPRV    ; The buffer goes into
+  call keyPrv    ; The buffer goes into
                  ; the previous slot.
   ld a,2         ; Chained, with no
                  ; place to restore so
                  ; far.
-  ld (SESFL2),a
+  ld (SesFl2),a
 
 ; The target's type, after its eight.
 
-  ld de,DMA+64+8
-  call LANFND
-  jr nz,FLPTXT   ; Only a source is a
+  ld de,Dma+64+8
+  call lanFnd
+  jr nz,flpTxt   ; Only a source is a
                  ; work file.
-  ld hl,DMA+64   ; The target's record,
+  ld hl,Dma+64   ; The target's record,
                  ; whole.
-  ld de,SESWRK
+  ld de,SesWrk
   ld bc,15
   ldir
   ld a,3         ; Chained, and bit 0:
                  ; restore the place.
-  ld (SESFL2),a
+  ld (SesFl2),a
 
 ; Text or source, the chain is the
 ; same.
 
-FLPTXT:
-  call SESWRF    ; The record, whichever
+flpTxt:
+  call sesWrf    ; The record, whichever
                  ; way it was set.
-  call BLDCH0    ; Comes back only on a
+  call bldCh0    ; Comes back only on a
                  ; refusal.
-  ld hl,DMA+96   ; Refused: the work
+  ld hl,Dma+96   ; Refused: the work
                  ; file as it was,
-  ld de,SESWRK   ; then the rest as for
+  ld de,SesWrk   ; then the rest as for
                  ; open.
   ld bc,15
   ldir
-  jp KEYUND      ; Open's undo finishes
+  jp keyUnd      ; Open's undo finishes
                  ; the job.
 
 ; Expands the template at HL to DE, as
 ; far as its 0. Byte 1 stands for the
-; name at SCRATCHA and its type, byte 2
+; name at ScratchA and its type, byte 2
 ; for the name alone, byte 3 for the
 ; drive TED was loaded from. Takes HL,
-; DE, SCRATCHA and LDRVL. Returns DE at
+; DE, ScratchA and LdrVl. Returns DE at
 ; the copied 0, carry clear, or carry at
 ; a ! or an & in the name that would
 ; split the chained line. Changes A, BC,
 ; DE, HL.
 
-BLDTXT:
+bldTxt:
   ld a,(hl)
   inc hl
   ld (de),a      ; The 0 goes too,
@@ -376,29 +376,29 @@ BLDTXT:
                  ; the OR.
   cp 3           ; Bytes 1 and 2 are the
                  ; codes for a name.
-  jr c,BLDTX1    ; 1 or 2 is a name,
+  jr c,bldTx1    ; 1 or 2 is a name,
                  ; written over this
                  ; byte.
-  jr z,BLDLD     ; 3 is the load drive,
+  jr z,bldLd     ; 3 is the load drive,
                  ; before a tool's name.
   inc de         ; An ordinary byte of
                  ; the template.
-  jr BLDTXT
+  jr bldTxt
 
-; The load drive: BLDDRV returns
-; to BLDTXT.
+; The load drive: bldDrv returns
+; to bldTxt.
 
-BLDLD:
-  ld bc,BLDTXT
+bldLd:
+  ld bc,bldTxt
   push bc
-  ld a,(LDRVL)   ; 1 for A:, set at the
+  ld a,(LdrVl)   ; 1 for A:, set at the
                  ; start.
 
 ; Writes drive A's letter and colon at
 ; DE, or nothing for 0. Takes A and DE.
 ; Returns DE after them. Changes A, DE.
 
-BLDDRV:
+bldDrv:
   or a
   ret z          ; The current drive: no
                  ; letter.
@@ -415,48 +415,48 @@ BLDDRV:
 ; A name: C says which kind, B
 ; counts eight.
 
-BLDTX1:
+bldTx1:
   push hl        ; The template's place.
   ld c,a         ; The code, which
-                 ; BLDDRV leaves.
-  ld a,(SESDRV)  ; The project's drive,
+                 ; bldDrv leaves.
+  ld a,(SesDrv)  ; The project's drive,
                  ; 0 for the current.
-  call BLDDRV    ; Its letter, or none.
+  call bldDrv    ; Its letter, or none.
 
-; The name BLDTXT was given.
+; The name bldTxt was given.
 
-  ld hl,(SCRATCHA)
+  ld hl,(ScratchA)
   ld b,8
-  call BLDCPY    ; The name, HL then at
+  call bldCpy    ; The name, HL then at
                  ; the type.
-  jr c,BLDFAI    ; A separator can't go
+  jr c,bldFai    ; A separator can't go
                  ; on a line.
   dec c          ; Code 1 goes to zero:
                  ; the type is wanted.
-  jr nz,BLDDON   ; Code 2: the name
+  jr nz,bldDon   ; Code 2: the name
                  ; alone.
   ld a,(hl)
   cp ' '         ; A blank type's first
                  ; byte means no type.
-  jr z,BLDDON    ; A typeless name gets
+  jr z,bldDon    ; A typeless name gets
                  ; no dot.
   ld a,'.'
   ld (de),a
   inc de
   ld b,3         ; Copy the three-byte
                  ; type field.
-  call BLDCPY
-  jr c,BLDFAI    ; One in the type. Back
+  call bldCpy
+  jr c,bldFai    ; One in the type. Back
                  ; to the template's
                  ; next byte.
 
-BLDDON:
+bldDon:
   pop hl         ; The template's place,
-                 ; pushed at BLDTX1.
-  jr BLDTXT      ; Resume the template
+                 ; pushed at bldTx1.
+  jr bldTxt      ; Resume the template
                  ; after the name.
 
-BLDFAI:
+bldFai:
   pop hl         ; POP leaves the carry
                  ; for the key.
   ret
@@ -466,24 +466,24 @@ BLDFAI:
 ; and B. Returns HL after the field, DE
 ; after what was copied, carry clear, or
 ; carry at a byte that would split the
-; line, as BLDSEP finds. Changes A, B,
+; line, as bldSep finds. Changes A, B,
 ; DE, HL.
 
-BLDCPY:
+bldCpy:
   ld a,(hl)
   inc hl
   cp ' '
-  jr z,BLDSKP    ; The rest of the field
+  jr z,bldSkp    ; The rest of the field
                  ; is blank.
   ld (de),a      ; Kept only if DE then
                  ; moves past it.
-  call BLDSEP
+  call bldSep
   scf            ; SCF keeps the zero
-                 ; flag of BLDSEP.
+                 ; flag of bldSep.
   ret z          ; A separator in the
                  ; name.
   inc de
-  djnz BLDCPY    ; The field's next
+  djnz bldCpy    ; The field's next
                  ; byte.
   or a           ; A letter: clears the
                  ; carry.
@@ -498,7 +498,7 @@ BLDCPY:
 ; byte, and DE at its place on the line.
 ; Changes A.
 
-BLDSEP:
+bldSep:
   cp '!'
   ret z          ; A ! always splits.
   cp '&'
@@ -515,20 +515,20 @@ BLDSEP:
 ; HL past this blank: B less 1 more to
 ; the end.
 
-BLDSKP:
+bldSkp:
   dec b
   ret z          ; Carry clear from the
                  ; compare with a blank.
   inc hl
-  jr BLDSKP
+  jr bldSkp
 
 ; Prints the session's text on the
 ; status row, by its length, for the
 ; STAERR message. Takes nothing. Changes
 ; A, BC, DE, HL.
 
-STAERM:
-  ld hl,SESTLN   ; The length byte, just
+staErm:
+  ld hl,SesTln   ; The length byte, just
                  ; before the text.
   ld a,(hl)
   or a
@@ -539,11 +539,11 @@ STAERM:
                  ; the text follows the
                  ; length.
 
-STAERL:
+staErl:
   inc hl
   ld a,(hl)      ; The next character,
                  ; from the record.
-  push hl        ; STABYT uses both.
+  push hl        ; staByt uses both.
   push bc
   rst $10        ; Prints it, stopping
                  ; at the row's end.
@@ -551,9 +551,9 @@ STAERL:
                  ; place, back from the
                  ; stack.
   pop hl
-  djnz STAERL    ; B bytes in all.
+  djnz staErl    ; B bytes in all.
   ret
 
 ; EditorProjectCodeEnd
 
-PROCODEN:
+proCodEn:

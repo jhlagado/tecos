@@ -1,22 +1,22 @@
-; CP/M BDOS and FCB helpers. IX and IY
+; CP/M BDOS and Fcb helpers. IX and IY
 ; are not standardised by CP/M, so the
 ; wrapper preserves both around every
 ; guest operating-system call.
 
-CpmBdos   EQU   $0005
+CPMBDOS   EQU   $0005
 
 ; EditorBdosCodeStart
 
-BDOCODST:
+bdoCodSt:
 
 ;@ROUTINE in C,DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorCallBdos
 
-CALLBDOS:
+callBdos:
 
   push ix
   push iy
-  call CpmBdos
+  call CPMBDOS
   pop iy
   pop ix
   ret
@@ -24,7 +24,7 @@ CALLBDOS:
 ;@ROUTINE in DE,HL out A,HL,carry,zero clobbers sign,parity,halfCarry,BC,DE
 ; EditorBuildFcb
 
-BUILDFCB:
+buildFcb:
 
   ld bc,12
   ldir
@@ -33,35 +33,35 @@ BUILDFCB:
 
 ; EditorClearFcbTail
 
-CLEFCBTA:
+cleFcbTa:
 
   ld (de),a
   inc de
-  djnz CLEFCBTA
+  djnz cleFcbTa
   ret
 
 ;@ROUTINE in DE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorSetDma
 
-SETDMA:
+setDma:
 
   ld c,26
-  jr CALLBDOS
+  jr callBdos
 
 ;@ROUTINE in C out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorTransactionCall
 
-; TRACAL, RST 3: LD DE,TRAFCB and JP
-; CALLBDOS, both in the slot.
+; TRACAL, RST 3: LD DE,TraFcb and JP
+; callBdos, both in the slot.
 
 ;@ROUTINE in C out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorSelectedCall
 
-SELCAL:
+selCal:
 
-  ld de,FCB
-  jr CALLBDOS
+  ld de,Fcb
+  jr callBdos
 
 ; EditorBdosCodeEnd
 
-BDOCODEN:
+bdoCodEn:

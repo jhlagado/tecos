@@ -15,21 +15,21 @@
 ; Takes TED.PRJ's text in the room
 ; after the overlay. Changes all.
 
-STPROM:
-  ld a,(SESFLG)
+stProm:
+  ld a,(SesFlg)
   rrca           ; Bit 0 into carry:
                  ; Only a successful
                  ; build permits MAIN
                  ; promotion.
   ret nc
   xor a          ; No keys added yet.
-  ld (STCOUN),a
-  ld hl,SESPMN   ; MAIN's pending name
+  ld (StCoun),a
+  ld hl,SesPmn   ; MAIN's pending name
                  ; and its text.
-  ld bc,STMKEY
-  ld a,2         ; MAIN's bit in STSEEN.
-  call STPKEY
-  ld a,(STCOUN)  ; How many keys were
+  ld bc,StMkey
+  ld a,2         ; MAIN's bit in StSeen.
+  call stPkey
+  ld a,(StCoun)  ; How many keys were
                  ; added?
   or a
   ret z          ; Nothing to add, so
@@ -40,11 +40,11 @@ STPROM:
 ; included. ^Z fills the last record to
 ; its 128 bytes.
 
-  ld hl,(STPEND)
+  ld hl,(StPend)
 
-STPM1:
+stPm1:
   push hl
-  ld de,STAEND
+  ld de,staEnd
   or a
   sbc hl,de      ; The text's length so
                  ; far.
@@ -53,170 +53,170 @@ STPM1:
   pop hl
   and 127        ; Zero on a record's
                  ; boundary.
-  jr z,STPM2
+  jr z,stPm2
   ld (hl),$1A    ; Pads the record.
   inc hl
-  jr STPM1       ; Until the record is
+  jr stPm1       ; Until the record is
                  ; full. The whole text
                  ; is ready: it must fit
                  ; the room.
 
-STPM2:
+stPm2:
 
 ; The end, now on a record's boundary.
 
-  ld (STPEND),hl
+  ld (StPend),hl
 
 ; One more, so carry means it fits.
 
-  ld de,STPLIM+1
+  ld de,StPlim+1
   or a
   sbc hl,de      ; 1,024 bytes are
                  ; allowed, no more.
-  jp nc,STPFAI   ; Over 1,024 bytes: the
+  jp nc,stPfai   ; Over 1,024 bytes: the
                  ; keys stay pending.
-  ld a,(STPHAS)  ; Is there an old
+  ld a,(StPhas)  ; Is there an old
                  ; TED.PRJ?
   or a
-  jr z,STPM20    ; No file yet, so none
+  jr z,stPm20    ; No file yet, so none
                  ; to protect.
-  ld hl,PRJTYP
-  call STHAS     ; Opened again for its
+  ld hl,PrjTyp
+  call stHas     ; Opened again for its
                  ; attributes.
-  ld a,(TRAFCB+9)
+  ld a,(TraFcb+9)
   rlca           ; The top bit marks a
                  ; read-only TED.PRJ.
-  jp c,STPFAI    ; It isn't touched.
+  jp c,stPfai    ; It isn't touched.
                  ; TED.PR$ takes the
                  ; whole text first.
 
-STPM20:
-  ld hl,PRTEMP   ; The new file's FCB.
-  call THOFCB
+stPm20:
+  ld hl,PrTemp   ; The new file's Fcb.
+  call thoFcb
   ld c,22        ; Make the file.
   rst $18
   inc a          ; 255: no directory
                  ; room.
-  jp z,STPFAI
-  ld hl,STAEND   ; Writes from the
+  jp z,stPfai
+  ld hl,staEnd   ; Writes from the
                  ; text's start. One
                  ; record each time
-                 ; round, until STPEND.
+                 ; round, until StPend.
 
-STPM3:
+stPm3:
 
 ; The end of what's to go.
 
-  ld de,(STPEND)
+  ld de,(StPend)
   or a
   sbc hl,de      ; Compares the two.
   add hl,de      ; HL restored, SBC's
                  ; carry kept.
-  jr nc,STPM4    ; All written.
+  jr nc,stPm4    ; All written.
   push hl
   ex de,hl       ; The record's address
-                 ; becomes the DMA.
-  call SETDMA    ; DMA at this record.
+                 ; becomes the Dma.
+  call setDma    ; Dma at this record.
   ld c,21        ; Write it.
   rst $18
   pop hl
   or a
-  jr nz,STPFA1   ; A failed write loses
+  jr nz,stPfa1   ; A failed write loses
                  ; TED.PR$.
   ld de,128      ; The next record's
                  ; place.
   add hl,de
-  jr STPM3
+  jr stPm3
 
 ; All written: close, then the
 ; two renames.
 
-STPM4:
-  ld de,DMA      ; The usual DMA before
+stPm4:
+  ld de,Dma      ; The usual Dma before
                  ; the close.
-  call SETDMA
+  call setDma
   ld c,16        ; Close.
   rst $18
   inc a          ; 255: a failed close.
-  jr z,STPFA1    ; TED.PR$ is no use
+  jr z,stPfa1    ; TED.PR$ is no use
                  ; now.
-  ld a,(STPHAS)  ; Is there an old
+  ld a,(StPhas)  ; Is there an old
                  ; TED.PRJ to keep?
   or a
-  jr z,STPM5     ; A new file has no old
+  jr z,stPm5     ; A new file has no old
                  ; one to keep.
-  ld hl,PRJTYP   ; The old file's FCB.
-  call THOFCB
-  ld de,PRBACK   ; Its new type.
-  call STREN     ; TED.PRJ to TED.PRB.
+  ld hl,PrjTyp   ; The old file's Fcb.
+  call thoFcb
+  ld de,PrBack   ; Its new type.
+  call stRen     ; TED.PRJ to TED.PRB.
   inc a          ; 255: a failed rename.
-  jr z,STPFA1    ; TED.PRJ still
+  jr z,stPfa1    ; TED.PRJ still
                  ; stands, so TED.PR$
                  ; goes. The new file
                  ; takes its name.
 
-STPM5:
-  ld hl,PRTEMP   ; The new file's FCB.
-  call THOFCB
-  ld de,PRJTYP   ; Its final type.
-  call STREN     ; TED.PR$ to TED.PRJ.
+stPm5:
+  ld hl,PrTemp   ; The new file's Fcb.
+  call thoFcb
+  ld de,PrjTyp   ; Its final type.
+  call stRen     ; TED.PR$ to TED.PRJ.
   inc a          ; 255: a failed rename.
-  jr z,STPFAI    ; Left for the next
+  jr z,stPfai    ; Left for the next
                  ; start's recovery.
-  ld hl,PRBACK   ; The last step: the
+  ld hl,PrBack   ; The last step: the
                  ; old copy goes.
-  call STDEL
-  ld hl,SESPMN   ; The file is whole:
+  call stDel
+  ld hl,SesPmn   ; The file is whole:
                  ; the pending key can
                  ; go.
-  push hl        ; The field, for STANN
-                 ; and STCLRN.
-  ld de,MAINNM   ; This run's MAIN is
+  push hl        ; The field, for staNn
+                 ; and stClrn.
+  ld de,MainNm   ; This run's MAIN is
                  ; the promoted source
                  ; name.
   ld bc,11
   ldir
   pop hl
   push hl
-  call STANN     ; Into the session's
+  call staNn     ; Into the session's
                  ; text.
   pop hl
-  jp STCLRN      ; No longer pending;
-                 ; back to STARTUP.
+  jp stClrn      ; No longer pending;
+                 ; back to staRtup.
                  ; After a failure with
                  ; TED.PR$ made.
 
-STPFA1:
-  ld de,DMA      ; The DMA may still be
+stPfa1:
+  ld de,Dma      ; The Dma may still be
                  ; in the text.
-  call SETDMA
-  ld hl,PRTEMP
-  call STDEL     ; TED.PRJ stands, so
+  call setDma
+  ld hl,PrTemp
+  call stDel     ; TED.PRJ stands, so
                  ; TED.PR$ goes.
                  ; Failed: keys stay
                  ; pending, none
                  ; announced.
 
-STPFAI:
+stPfai:
   ld a,STAPRJ    ; The message for the
                  ; first draw.
-  ld (STSTA),a
+  ld (StSta),a
   ret
 
 ; Appends one pending key to the text,
 ; unless the file has that key, which
 ; drops its candidate unwritten. Takes
 ; HL its field, BC its text and A its
-; bit in STSEEN. Returns STPEND moved
-; and STCOUN counted. Changes A, BC,
+; bit in StSeen. Returns StPend moved
+; and StCoun counted. Changes A, BC,
 ; DE, HL.
 
-STPKEY:
+stPkey:
   ld d,a         ; D holds the bit.
-  ld a,(STSEEN)
+  ld a,(StSeen)
   and d          ; Preserve the user's
                  ; existing MAIN entry.
-  jp nz,STCLRN
+  jp nz,stClrn
   ld a,(hl)      ; The pending name's
                  ; first byte.
   cp ' '
@@ -226,32 +226,32 @@ STPKEY:
 
 ; Writes at the text's end.
 
-  ld de,(STPEND)
-  ld a,(STCOUN)
+  ld de,(StPend)
+  ld a,(StCoun)
   or a           ; Only the first new
                  ; line can need a line
                  ; end.
-  call z,STPNL
+  call z,stPnl
   ld h,b         ; The key's text to HL.
   ld l,c
-  call STPCPY    ; The key, padded to
+  call stPcpy    ; The key, padded to
                  ; line up.
   pop hl         ; The pending name's
                  ; field.
   push hl        ; Kept for its type.
-  call STUNP     ; Its value, as text.
-  ld hl,STLEAR   ; " ; learned from ".
-  call STPCPY
+  call stUnp     ; Its value, as text.
+  ld hl,StLear   ; " ; learned from ".
+  call stPcpy
   pop hl
-  call STTOOL    ; TAS or BAZA, by the
+  call stTool    ; TAS or BAZA, by the
                  ; name's type.
-  ld hl,STLEND   ; CRLF.
-  call STPCPY
+  ld hl,StLend   ; CRLF.
+  call stPcpy
 
 ; The new end.
 
-  ld (STPEND),de
-  ld hl,STCOUN
+  ld (StPend),de
+  ld hl,StCoun
   inc (hl)       ; Counted, so that the
                  ; file gets rewritten.
   ret
@@ -260,30 +260,30 @@ STPKEY:
 ; 0. Takes HL and DE. Returns DE after
 ; the copy. Changes A, DE, HL.
 
-STPCPY:
+stPcpy:
   ld a,(hl)
   or a           ; The 0 isn't copied.
   ret z
   ld (de),a      ; A byte of the text.
   inc de
   inc hl
-  jr STPCPY
+  jr stPcpy
 
 ; Copies the name of the tool that
 ; builds the 11-byte name at HL to DE:
 ; its build line's first word, after
 ; the load drive's code. A type not in
-; LANTAB copies nothing. Takes HL and
+; LanTab copies nothing. Takes HL and
 ; DE. Returns DE after the copy.
 ; Changes A, BC, DE, HL.
 
-STTOOL:
-  push de        ; LANFND takes the type
+stTool:
+  push de        ; lanFnd takes the type
                  ; in DE.
   ld de,8
   add hl,de
   ex de,hl
-  call LANFND    ; HL at the build word.
+  call lanFnd    ; HL at the build word.
   pop de
   ret nz         ; Not a source.
   ld a,(hl)
@@ -294,7 +294,7 @@ STTOOL:
 ; Up to the blank after the tool's
 ; name.
 
-STTOO1:
+stToo1:
   inc hl         ; Over the drive code
                  ; first, then each
                  ; byte copied.
@@ -303,15 +303,15 @@ STTOO1:
   ret z
   ld (de),a
   inc de
-  jr STTOO1
+  jr stToo1
 
 ; Adds a CRLF at DE if the user's last
 ; line has none. Takes DE at the end.
 ; Returns DE after anything added.
 ; Changes A, DE, HL.
 
-STPNL:
-  ld hl,STAEND   ; Compares DE with the
+stPnl:
+  ld hl,staEnd   ; Compares DE with the
                  ; room's start.
   or a
   sbc hl,de
@@ -333,34 +333,34 @@ STPNL:
   inc de
   ret            ; DE after the CRLF.
 
-; STANN writes TED.PRJ: and the name
+; staNn writes TED.PRJ: and the name
 ; at HL into the session text. A later
 ; announcement replaces the earlier one.
 ; Takes HL. Changes A, BC, DE, HL.
 
-STANN:
-  ld de,SESTXT   ; The session's text
+staNn:
+  ld de,SesTxt   ; The session's text
                  ; field.
   push hl        ; The name's address,
                  ; kept.
-  ld hl,STANT
+  ld hl,StaNt
   ld bc,9        ; TED.PRJ: and its
                  ; blank.
   ldir
   pop hl
-  call STUNP     ; DE after the name.
+  call stUnp     ; DE after the name.
 
 ; DE less the field's start is
 ; the length.
 
-  ld hl,0-SESTXT
+  ld hl,0-SesTxt
   add hl,de
   ld a,l         ; Under 46, so L is all
                  ; of it.
-  ld (SESTLN),a
+  ld (SesTln),a
   ld a,STAERR    ; The message prints
                  ; the session's text.
-  ld (STSTA),a   ; Shown at the first
+  ld (StSta),a   ; Shown at the first
                  ; draw.
   ret
 
@@ -369,24 +369,24 @@ STANN:
 ; and DE. Returns DE after the text.
 ; Changes A, B, DE, HL.
 
-STUNP:
+stUnp:
   ld b,8         ; The name part. Each
                  ; byte of the name but
                  ; the blanks.
 
-STUN1:
+stUn1:
   ld a,(hl)      ; The next byte of the
                  ; name.
   inc hl
   cp ' '
-  jr z,STUN2     ; A blank is left out.
+  jr z,stUn2     ; A blank is left out.
   ld (de),a      ; Part of the name.
   inc de
 
 ; The count runs on for the blanks too.
 
-STUN2:
-  djnz STUN1     ; Eight bytes in all.
+stUn2:
+  djnz stUn1     ; Eight bytes in all.
   ld a,(hl)      ; HL at the type's
                  ; first byte.
   cp ' '
@@ -399,7 +399,7 @@ STUN2:
                  ; type, up to its first
                  ; blank.
 
-STUN3:
+stUn3:
   ld a,(hl)      ; The next byte of the
                  ; type.
   inc hl
@@ -408,5 +408,5 @@ STUN3:
                  ; text.
   ld (de),a
   inc de
-  djnz STUN3     ; Up to three.
+  djnz stUn3     ; Up to three.
   ret

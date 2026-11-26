@@ -6,134 +6,134 @@
 ; document change record carries ranges.
 ; EditorSessionCodeStart
 
-SESCODST:
+sesCodSt:
 
 ;@ROUTINE in A,E out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSessionExecute
 
-SESEXE:
+sesExe:
 
-  ld (SESOPC),a
+  ld (SesOpc),a
   ld a,e
-  ld (SESBYT),a
-  ld hl,(CURSOR)
-  ld (SESOLDCU),hl
-  ld a,(FLAGS)
-  ld (SESOLDFL),a
+  ld (SesByt),a
+  ld hl,(Cursor)
+  ld (SesOldCu),hl
+  ld a,(Flags)
+  ld (SesOldFl),a
   and $FD
-  ld (FLAGS),a
-  ld a,(STATUS)
-  ld (SESOLDST),a
+  ld (Flags),a
+  ld a,(Status)
+  ld (SesOldSt),a
   xor a
-  ld (DOCCHAFL),a
-  ld (SESRESFL),a
-  call SESDIS
+  ld (DocChaFl),a
+  ld (SesResFl),a
+  call sesDis
   push af
-  ld (SESOUT),a
+  ld (SesOut),a
   ld a,0
   adc a,a
   add a,a
   add a,a
   add a,a
   ld b,a
-  ld a,(DOCCHAFL)
+  ld a,(DocChaFl)
   and 1
   or b
   ld b,a
-  ld hl,(CURSOR)
-  ld de,(SESOLDCU)
+  ld hl,(Cursor)
+  ld de,(SesOldCu)
   or a
   sbc hl,de
-  jr z,SESCURSA
+  jr z,sesCurSa
   set 1,b
 
 ; EditorSessionCursorSame
 
-SESCURSA:
+sesCurSa:
 
-  ld a,(FLAGS)
+  ld a,(Flags)
   ld c,a
-  ld a,(SESOLDFL)
+  ld a,(SesOldFl)
   cp c
-  jr nz,SESSTACH
-  ld a,(STATUS)
+  jr nz,sesStaCh
+  ld a,(Status)
   ld c,a
-  ld a,(SESOLDST)
+  ld a,(SesOldSt)
   cp c
-  jr z,SESRESRE
+  jr z,sesResRe
 
 ; EditorSessionStatusChanged
 
-SESSTACH:
+sesStaCh:
 
   set 2,b
 
 ; EditorSessionResultReady
 
-SESRESRE:
+sesResRe:
 
   ld a,b
-  ld (SESRESFL),a
+  ld (SesResFl),a
   pop af
   ret
 
 ; EditorSessionDispatch
 
-SESDIS:
+sesDis:
 
-  ld a,(SESOPC)
+  ld a,(SesOpc)
   or a
-  jr z,SESINS
+  jr z,sesIns
   dec a
-  jp z,EDENTER   ; Enter keeps indent
+  jp z,edEnter   ; Enter keeps indent
   dec a
-  jp z,BUFBAC
+  jp z,bufBac
   dec a
-  jp z,BUFDEL
+  jp z,bufDel
   dec a
-  jp z,MOVELEFT
+  jp z,moveLeft
   dec a
-  jp z,MOVRIG
+  jp z,movRig
   dec a
-  jp z,MOVEUP
+  jp z,moveUp
   dec a
-  jp z,MOVEDOWN
+  jp z,moveDown
   dec a
-  jp z,SEAINI
+  jp z,seaIni
   dec a
-  jp z,SEAREP
+  jp z,seaRep
   dec a
-  jr z,SESREP
+  jr z,sesRep
   dec a
-  jp z,MOVHOME
+  jp z,movHome
   dec a
-  jp z,MOVEND
+  jp z,movEnd
   dec a
-  jp z,MOVPGUP
+  jp z,movPgup
   dec a
-  jp z,MOVPGDN
-  jp BUFBOU
+  jp z,movPgdn
+  jp bufBou
 
 ; EditorSessionInsert
 
-SESINS:
+sesIns:
 
-  ld a,(SESBYT)
-  jp BUFINSBY
+  ld a,(SesByt)
+  jp bufInsBy
 
 ; EditorSessionReplace
 
-SESREP:
+sesRep:
 
-  ld a,(QUELEN)
+  ld a,(QueLen)
   or a
-  jp z,SEANOQUE
+  jp z,seaNoQue
   ld c,a
-  ld hl,(CURSOR)
-  call REPMATAT
-  jp nz,SEANOTFO
-  jp REPAPP
+  ld hl,(Cursor)
+  call repMatAt
+  jp nz,seaNotFo
+  jp repApp
 
 ; EditorSessionCodeEnd
 
-SESCODEN:
+sesCodEn:

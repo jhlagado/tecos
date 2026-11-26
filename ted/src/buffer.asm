@@ -5,177 +5,177 @@
 ; status separately from document state.
 ; EditorBufferCodeStart
 
-BUFCODST:
+bufCodSt:
 
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorBufferInsertByte
 
-BUFINSBY:
+bufInsBy:
 
-  ld (SCRATCHC),a
+  ld (ScratchC),a
   ld hl,1
-  jr BUFINS
+  jr bufIns
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorBufferInsertNewline
 
-BUFINSNE:
+bufInsNe:
 
   ld hl,$0A0D
-  ld (SCRATCHC),hl
+  ld (ScratchC),hl
   ld hl,2
 
 ; EditorBufferInsert
 
-BUFINS:
+bufIns:
 
-  ld (DOCINS),hl
-  ld hl,SCRATCHC
-  ld (DOCINP),hl
+  ld (DocIns),hl
+  ld hl,ScratchC
+  ld (DocInp),hl
   ld hl,0
-  ld (DOCREM),hl
-  ld hl,(CURSOR)
-  ld (DOCSTA),hl
-  call DOCSPL
-  jr c,BUFDOCFA
-  ld hl,(CURSOR)
-  ld de,(DOCINS)
+  ld (DocRem),hl
+  ld hl,(Cursor)
+  ld (DocSta),hl
+  call docSpl
+  jr c,bufDocFa
+  ld hl,(Cursor)
+  ld de,(DocIns)
   add hl,de
-  ld (CURSOR),hl
-  jp BUFCHA
+  ld (Cursor),hl
+  jp bufCha
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorBufferBackspace
 
-BUFBAC:
+bufBac:
 
-  ld hl,(CURSOR)
+  ld hl,(Cursor)
   ld a,h
   or l
-  jp z,BUFBOU
+  jp z,bufBou
   dec hl
   push hl
   rst $20
   pop hl
   cp 10
-  jr nz,BUFBACON
+  jr nz,bufBacOn
   ld a,h
   or l
-  jr z,BUFBACON
+  jr z,bufBacOn
   dec hl
   push hl
   rst $20
   pop hl
   cp 13
-  jr z,BUFBACTW
+  jr z,bufBacTw
   inc hl
 
 ; EditorBufferBackspaceOne
 
-BUFBACON:
+bufBacOn:
 
   ld a,1
-  jr BUFBACAP
+  jr bufBacAp
 
 ; EditorBufferBackspaceTwo
 
-BUFBACTW:
+bufBacTw:
 
   ld a,2
 
 ; EditorBufferBackspaceApply
 
-BUFBACAP:
+bufBacAp:
 
-  ld (DOCSTA),hl
-  call BUFDELAT
+  ld (DocSta),hl
+  call bufDelAt
   ret c
-  ld hl,(DOCSTA)
-  ld (CURSOR),hl
+  ld hl,(DocSta)
+  ld (Cursor),hl
   or a
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorBufferDelete
 
-BUFDEL:
+bufDel:
 
-  ld hl,(CURSOR)
+  ld hl,(Cursor)
   rst $20
-  jp c,BUFBOU
+  jp c,bufBou
   cp 13
   ld a,1
-  jr nz,BUFDELSP
+  jr nz,bufDelSp
   ld a,2
 
 ; The byte-count deletion command
-; delegates document changes to DOCSPL.
+; delegates document changes to docSpl.
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorBufferDeleteSpan
 
-BUFDELSP:
+bufDelSp:
 
-  ld hl,(CURSOR)
-  ld (DOCSTA),hl
+  ld hl,(Cursor)
+  ld (DocSta),hl
 
 ; EditorBufferDeleteAt
 
-BUFDELAT:
+bufDelAt:
 
   ld l,a
   ld h,0
-  ld (DOCREM),hl
+  ld (DocRem),hl
   ld hl,0
-  ld (DOCINS),hl
-  ld (DOCINP),hl
-  call DOCSPL
-  jr nc,BUFCHA
+  ld (DocIns),hl
+  ld (DocInp),hl
+  call docSpl
+  jr nc,bufCha
 
 ; EditorBufferDocumentFailure
 
-BUFDOCFA:
+bufDocFa:
 
   cp DOCERRCA
-  jp nz,BUFBOU
+  jp nz,bufBou
 
 ; EditorBufferFull
 
-BUFFUL:
+bufFul:
 
   ld a,STAFUL
-  ld (STATUS),a
+  ld (Status),a
   scf
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,HL
 ; EditorBufferChanged
 
-BUFCHA:
+bufCha:
 
-  ld hl,FLAGS
+  ld hl,Flags
   set 0,(hl)
   xor a
-  ld (STATUS),a
+  ld (Status),a
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry
 ; EditorBufferBoundary
 
-BUFBOU:
+bufBou:
 
   ld a,STABOU
-  ld (STATUS),a
+  ld (Status),a
   scf
   ret
 
 ;@ROUTINE in HL out A,HL,carry,zero clobbers sign,parity,halfCarry,DE
 ; EditorBufferByteAt
 
-BUFBYTAT:
+bufBytAt:
 
   rst $20
   ret
 
 ; EditorBufferCodeEnd
 
-BUFCODEN:
+bufCodEn:

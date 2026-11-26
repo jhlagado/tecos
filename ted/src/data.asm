@@ -7,53 +7,53 @@
 
 ; EditorCodeEnd
 
-CODEEND:
+codeEnd:
 
 ; EditorImmutableStart
 
-IMMSTA:
+immSta:
 
 ; The type the old file takes while a
 ; save writes the new one.
 ; EditorBackupExtension
 
-BACEXT:   DB    "BAK"
+BacExt:   DB    "BAK"
 
 ; The type a save writes to, renamed
 ; once the file is whole.
 ; EditorTemporaryExtension
 
-TEMEXT:   DB    "$$$"
+TemExt:   DB    "$$$"
 
 ; The types of TED.PRJ's own rewrite
-; files, apart from SAVE's $$$ and BAK,
+; files, apart from save's $$$ and BAK,
 ; so that a source named TED keeps its
 ; own.
 
-PRTEMP:   DB    "PR$"
-PRBACK:   DB    "PRB"
+PrTemp:   DB    "PR$"
+PrBack:   DB    "PRB"
 
 ; Printed by a failed start, ahead of
 ; the two-digit code.
 ; EditorErrorPrefix
 
-ERRPRE:   DB    13,10,"EDIT error ","$"
+ErrPre:   DB    13,10,"EDIT error ","$"
 
 ; The one failure printed before any
 ; memory is written.
 ; EditorMemoryText
 
-MEMTEX:   DB    "06 TPA too small",13,10,"$"
+MemTex:   DB    "06 TPA too small",13,10,"$"
 
 ; The three bytes that mark TEC-OS's
 ; ABI table.
 ; EditorAbiTag
 
-ABITAG:   DB    "TNA"
+AbiTag:   DB    "TNA"
 
 ; EditorNewline
 
-NEWLINE:
+newline:
 
 ; The line end after a failed
 ; start's message.
@@ -64,49 +64,49 @@ NEWLINE:
 ; the screen cleared, the cursor home.
 ; EditorClearHome
 
-CLEHOM:   DB    27,"[r",27,"[0m",27,"[2J",27,"[H","$"
+CleHom:   DB    27,"[r",27,"[0m",27,"[2J",27,"[H","$"
 
 ; The end of a cursor move to the status
 ; row, and reverse video on.
 ; EditorStatusPosition
 
-STAPOS:   DB    ";1H",27,"[7m","$"
+StaPos:   DB    ";1H",27,"[7m","$"
 
 ; Reverse video off, and the start of
 ; the next cursor move.
 ; EditorReverseOff
 
-REVOFF:   DB    27,"[0m",27,"[","$"
+RevOff:   DB    27,"[0m",27,"[","$"
 
 ; The start of every cursor move.
 ; EditorCursorPrefix
 
-CURPRE:   DB    27,"[","$"
+CurPre:   DB    27,"[","$"
 
 ; Erases from the cursor to the end of
 ; the row.
 ; EditorEraseLine
 
-ERALIN:   DB    27,"[K","$"
+EraLin:   DB    27,"[K","$"
 
 ; Opens the status row. The screen code
 ; skips its five bytes to drop the name.
 ; EditorStatusPrefix
 
-STAPRE:   DB    "TED  ",0
+StaPre:   DB    "TED  ",0
 
 ; The keys named at the right of the
 ; status row, cells allowing.
 ; EditorStatusHints
 
-STAHIN:   DB    "  F1 Help  ^Q Quit",0
+StaHin:   DB    "  F1 Help  ^Q Quit",0
 
 ; STAHINLE in memory.asm defines the
 ; 18-cell hint length.
 ; EditorStatusHintsLength
 ; EditorStatusSavedText
 
-STASAVTE:
+staSavTe:
 
 ; Shown after a good save.
 
@@ -114,7 +114,7 @@ STASAVTE:
 
 ; EditorStatusFullText
 
-STAFULTE:
+staFulTe:
 
 ; The text area has no room for
 ; the change.
@@ -123,7 +123,7 @@ STAFULTE:
 
 ; EditorStatusDiscardText
 
-STADISTE:
+staDisTe:
 
 ; Prompt for confirmation before
 ; discarding a changed buffer.
@@ -132,7 +132,7 @@ STADISTE:
 
 ; EditorStatusUnnamedText
 
-STAUNNTE:
+staUnnTe:
 
 ; A prompt gave a name that cannot
 ; be used.
@@ -141,7 +141,7 @@ STAUNNTE:
 
 ; EditorStatusSaveFailedText
 
-STASAVFA:
+staSavFa:
 
 ; The cause is printed after it.
 
@@ -149,7 +149,7 @@ STASAVFA:
 
 ; EditorStatusFoundText
 
-STAFOUTE:
+staFouTe:
 
 ; A search stopped on a match.
 
@@ -157,7 +157,7 @@ STAFOUTE:
 
 ; EditorStatusWrappedText
 
-STAWRATE:
+staWraTe:
 
 ; The match was found from the top.
 
@@ -165,7 +165,7 @@ STAWRATE:
 
 ; EditorStatusNotFoundText
 
-STANOTF1:
+staNotf1:
 
 ; The whole text holds no match.
 
@@ -173,7 +173,7 @@ STANOTF1:
 
 ; EditorStatusNoSearchText
 
-STANOSE1:
+staNose1:
 
 ; Repeat or replace with no query held.
 
@@ -181,7 +181,7 @@ STANOSE1:
 
 ; EditorStatusReplacedText
 
-STAREPTE:
+staRepTe:
 
   DB "Replaced",0,0
 
@@ -190,7 +190,7 @@ STAREPTE:
 ; seventeen bytes and a pad.
 ; EditorStatusHelpText
 
-STAHLPTE:
+staHlpte:
   DB "F5 Run  F9 Build",0,0
   DB "F3 Open  ^S Save",0,0
   DB "^F Find  ^N Next",0,0
@@ -206,45 +206,45 @@ STAHLPTE:
 ; buffer starts new and unnamed.
 ; EditorDefaultName
 
-DEFNAM:   DB    0,"        ","   "
+DefNam:   DB    0,"        ","   "
 
 ; EditorSearchPrompt
 
-SEAPRO:   DB    "Find: ",0
+SeaPro:   DB    "Find: ",0
 
 ; EditorReplacePrompt
 
-REPPRO:   DB    "Replace: ",0
+RepPro:   DB    "Replace: ",0
 
 ; EditorSavePrompt
 
-SAVPRO:   DB    "Save as: ",0
+SavPro:   DB    "Save as: ",0
 
-; The front of every TED.xxx FCB: the
+; The front of every TED.xxx Fcb: the
 ; current drive and the name.
 
-THONAM:   DB    0,"TED     "
+ThoNam:   DB    0,"TED     "
 
 ; The session file's type.
 
-SESTYP:   DB    "SES"
+SesTyp:   DB    "SES"
 
 ; The languages: a source's type, then
 ; the word of its build line. A new
 ; language is one more row. A 0 ends
 ; the table. Any other type is text.
 
-LANTAB:   DB    "ASM"
-  DW TPLBLD      ; TAS builds it,
+LanTab:   DB    "ASM"
+  DW TplBld      ; TAS builds it,
   DW 0           ; and F5 runs the
                  ; program.
   DB "BAS"
-  DW TPLBAZ      ; BAZA compiles it,
-  DW TPLBZR      ; and BAZ runs it.
+  DW TplBaz      ; BAZA compiles it,
+  DW TplBzr      ; and BAZ runs it.
   DB 0
 
 ; Command lines for function 47. Byte 1
-; stands for the name at SCRATCHA with
+; stands for the name at ScratchA with
 ; its type, byte 2 for the name alone,
 ; byte 3 for the drive TED was loaded
 ; from and its colon. !TED brings the
@@ -252,44 +252,44 @@ LANTAB:   DB    "ASM"
 ; names its tool first, for TED.PRJ's
 ; comment.
 
-TPLBLD:   DB    3,"TAS ",1,"!",3,"TED",0
-TPLBAZ:   DB    3,"BAZA ",1
+TplBld:   DB    3,"TAS ",1,"!",3,"TED",0
+TplBaz:   DB    3,"BAZA ",1
   DB "!",3,"TED",0
 
 ; F5 on BASIC: the interpreter runs the
 ; source and TED comes back.
 
-TPLBZR:   DB    3,"BAZ ",1,"!",3,"TED",0
+TplBzr:   DB    3,"BAZ ",1,"!",3,"TED",0
 
 ; Open and flip end here: the chained
 ; editor stays until the user quits.
 
-TPLTED:   DB    3,"TED ",1,0
+TplTed:   DB    3,"TED ",1,0
 
 ; A bare TED, for F5 when the build is
 ; current.
 
-TPLAGN:   DB    3,"TED",0
-COMTYP:   DB    "COM"
+TplAgn:   DB    3,"TED",0
+ComTyp:   DB    "COM"
 
 ; The F3 prompt, read the way Save as:
 ; is.
 
-OPNPRO:   DB    "Open: ",0
+OpnPro:   DB    "Open: ",0
 
 ; The empty text that lets the session's
 ; own text use the separated print.
 
-STASPT:   DB    0
+StaSpt:   DB    0
 
-STASEST:
+staSest:
 
 ; TED.ERR or TED.SES could not
 ; be written.
 
   DB "No session",0
 
-STANOST:
+staNost:
 
 ; No usable source name was available
 ; for the chained command.
@@ -302,22 +302,22 @@ STANOST:
 ; failure. Only the text up to the CR is
 ; read back.
 
-BLDNOT:   DB    "build did not finish",13,10
+BldNot:   DB    "build did not finish",13,10
 
 ; The result file's type. These bytes
 ; follow the text into the
 ; 128-byte record.
 
-ERRTYP:   DB    "ERR"
+ErrTyp:   DB    "ERR"
 
-STACHAT:
+staChat:
 
 ; Function 47 came back instead
 ; of chaining.
 
   DB "Chain refused",0
 
-STAPRJT:
+staPrjt:
 
 ; TED.PRJ is invalid or could not
 ; be rewritten.
@@ -326,8 +326,8 @@ STAPRJT:
 
 ; EditorImmutableEnd
 
-IMMEND:
+immEnd:
 
 ; EditorResidentEnd
 
-RESEND:
+resEnd:

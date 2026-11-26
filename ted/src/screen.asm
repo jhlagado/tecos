@@ -15,7 +15,7 @@ ABIGEO    EQU   $C008
 
 ; EditorScreenCodeStart
 
-SCRCODST:
+scrCodSt:
 
 ; Select the screen size from the TEC-OS
 ; console geometry when the probe flag
@@ -26,21 +26,21 @@ SCRCODST:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSelectScreen
 
-SELSCR:
+selScr:
   xor a
-  ld (TRMICH),a
-  ld (TRMSHA),a  ; direct output until
+  ld (TrmIch),a
+  ld (TrmSha),a  ; direct output until
                  ; the first screen
-  ld hl,(CFGCOL)
-  ld a,(CFGFLA)
+  ld hl,(CfgCol)
+  ld a,(CfgFla)
   and CFGPRO
-  jr z,SELSCRCL
+  jr z,selScrCl
   push hl
   ld hl,ABIBAS
-  ld de,ABITAG
-  call COMEXTEQ
+  ld de,AbiTag
+  call comExtEq
   pop hl
-  jr nz,SELSCRCL
+  jr nz,selScrCl
   ld a,(ABIMAJ)  ; TEC-OS's abi.inc
                  ; names the table's
                  ; bytes
@@ -48,51 +48,51 @@ SELSCR:
 
 ; only ABI 5: no word is read at C008h
 
-  jr nz,SELSCRCL
+  jr nz,selScrCl
   push hl
   ld c,TNINFO    ; the service by its
                  ; name in abi.inc
   call ABICALL
   pop de
-  jr c,SELSCRH6  ; carry: the service
+  jr c,selScrh6  ; carry: the service
                  ; failed
   ld a,l
   or a
-  jr nz,SELSCRH7
+  jr nz,selScrh7
 
-SELSCRH6:
+selScrh6:
   ex de,hl
-  jr SELSCRCL
+  jr selScrCl
 
-SELSCRH7:
-  ld (TRMICH),a
+selScrh7:
+  ld (TrmIch),a
 
 ; EditorSelectScreenClamp
 
-SELSCRCL:
+selScrCl:
   ld a,l
   ld bc,MINCOL*256+MAXCOL
-  call CLASIZ
-  ld (COLUMNS),a
+  call claSiz
+  ld (Columns),a
   ld a,h
   ld bc,MINROW*256+MAXROW
-  call CLASIZ
+  call claSiz
   dec a
-  ld (TEXROWS),a
+  ld (TexRows),a
   ret
 
 ; Clamp A to the inclusive range B..C.
 ;@ROUTINE in A,BC out A,carry,zero clobbers sign,parity,halfCarry
 ; EditorClampSize
 
-CLASIZ:
+claSiz:
   cp b
-  jr nc,CLASIZHI
+  jr nc,claSizHi
   ld a,b
 
 ; EditorClampSizeHigh
 
-CLASIZHI:
+claSizHi:
   cp c
   ret c
   ld a,c
@@ -101,170 +101,170 @@ CLASIZHI:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorRender
 
-RENDER:
-  call LAYRES
+render:
+  call layRes
   xor a
-  ld (DISSTAVA),a
-  call TRMON     ; A full repaint
+  ld (DisStaVa),a
+  call trmOn     ; A full repaint
                  ; resets the shown
                  ; screen state.
-  jp PRESENT
+  jp present
 
-; PRESENT redraws affected rows after a
+; present redraws affected rows after a
 ; command. Layout reports damage and
 ; invalidates its cache separately from
 ; byte output. The presenter writes into
-; the shadow screen and TRMFLU sends the
+; the shadow screen and trmFlu sends the
 ; differences to the terminal.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorPresent
 
-PRESENT:
-  call PRESBODY
-  jp TRMFLU
+present:
+  call presBody
+  jp trmFlu
 
 ; EditorPresentBody
 
-PRESBODY:
-  ld a,(DOCPENCH)
+presBody:
+  ld a,(DocPenCh)
   or a
-  jr z,PRESNOCH
+  jr z,presNoCh
   xor a
-  ld (DISSTAVA),a
+  ld (DisStaVa),a
 
 ; EditorPresentNoDocumentChange
 
-PRESNOCH:
-  call LAYPRE
-  call SELMRG    ; the selection's rows
+presNoCh:
+  call layPre
+  call selMrg    ; the selection's rows
   or a
-  jp z,DISSTA
+  jp z,disSta
   cp 4
-  jr c,PRESNOSC
-  call TRMMOVE   ; the view moved a
+  jr c,presNoSc
+  call trmMove   ; the view moved a
                  ; line: move the
                  ; picture too
   ld a,1
-  jr DISPAR
+  jr disPar
 
 ; EditorPresentNoScroll
 
-PRESNOSC:
+presNoSc:
   cp 3
-  jr nz,DISPAR
-  ld de,CLEHOM
-  call OUTTEX
+  jr nz,disPar
+  ld de,CleHom
+  call outTex
   xor a
-  ld (DISSTAVA),a
+  ld (DisStaVa),a
   ld b,0
   ld a,3
 
 ; EditorDisplayPartial
 
-DISPAR:
+disPar:
   ld c,a
   ld a,b
-  ld (DISROW),a
+  ld (DisRow),a
   inc a
   ld d,a
   ld a,c
   cp 1
-  ld a,(TEXROWS)
-  jr nz,DISENDRE
+  ld a,(TexRows)
+  jr nz,disEndRe
   ld a,d
 
 ; EditorDisplayEndReady
 
-DISENDRE:
-  ld (DISENDRO),a
+disEndRe:
+  ld (DisEndRo),a
   ld a,c
   cp 2
-  call z,RMPRES  ; rows that only moved
+  call z,rmPres  ; rows that only moved
                  ; are not rendered
 
 ; EditorDisplayRowLoop
 
-DISROWLO:
-  ld de,CURPRE
-  call OUTTEX
-  ld a,(DISROW)
+disRowLo:
+  ld de,CurPre
+  call outTex
+  ld a,(DisRow)
   inc a
-  call OUTDEC
+  call outDec
   ld a,';'
-  call OUTBYT
+  call outByt
   ld a,'1'
-  call OUTBYT
+  call outByt
   ld a,'H'
-  call OUTBYT
-  ld a,(DISROW)
-  call LAYGETRO
-  jr c,DISBLARO
-  ld (RENPOI),hl
-  ld (RENCOL),de
-  ld (RENCOLHI),a
+  call outByt
+  ld a,(DisRow)
+  call layGetRo
+  jr c,disBlaRo
+  ld (RenPoi),hl
+  ld (RenCol),de
+  ld (RenColHi),a
   ld hl,0
-  ld (RENCOU),hl
-  call DISPAILI
-  call SELEOL
-  ld a,(COLUMNS)
-  ld hl,RENCOU
+  ld (RenCou),hl
+  call disPaiLi
+  call selEol
+  ld a,(Columns)
+  ld hl,RenCou
   cp (hl)
-  jr z,DISNEXRO
+  jr z,disNexRo
 
 ; EditorDisplayBlankRow
 
-DISBLARO:
-  ld de,ERALIN
-  call OUTTEX
+disBlaRo:
+  ld de,EraLin
+  call outTex
 
 ; EditorDisplayNextRow
 
-DISNEXRO:
-  ld hl,DISROW
+disNexRo:
+  ld hl,DisRow
   inc (hl)
-  ld a,(DISENDRO)
+  ld a,(DisEndRo)
   cp (hl)
-  jr nz,DISROWLO
-  call RMBOTR    ; a new bottom row
-  jr nc,DISROWLO
+  jr nz,disRowLo
+  call rmBotr    ; a new bottom row
+  jr nc,disRowLo
 
 ; EditorDisplayStatus
 
-DISSTA:
-  ld a,(DISSTAVA)
+disSta:
+  ld a,(DisStaVa)
   or a
-  jr z,DISREFST
-  ld a,(FLAGS)
+  jr z,disRefSt
+  ld a,(Flags)
   and FLADIR
   ld b,a
-  ld a,(DISLASFL)
+  ld a,(DisLasFl)
   cp b
-  jr nz,DISREFST
-  ld a,(STATUS)
+  jr nz,disRefSt
+  ld a,(Status)
   ld b,a
-  ld a,(DISLASST)
+  ld a,(DisLasSt)
   cp b
-  jr nz,DISREFST
-  ld hl,(CURSOR)
-  ld de,(DISLASCU)
+  jr nz,disRefSt
+  ld hl,(Cursor)
+  ld de,(DisLasCu)
   or a
   sbc hl,de
-  jr nz,DISREFST
-  ld de,CURPRE
-  call OUTTEX
-  jp POSCUR
+  jr nz,disRefSt
+  ld de,CurPre
+  call outTex
+  jp posCur
 
 ; EditorDisplayRefreshStatus
 
-DISREFST:
-  ld a,(FLAGS)
+disRefSt:
+  ld a,(Flags)
   and FLADIR
-  ld (DISLASFL),a
-  ld a,(STATUS)
-  ld (DISLASST),a
+  ld (DisLasFl),a
+  ld a,(Status)
+  ld (DisLasSt),a
   ld a,1
-  ld (DISSTAVA),a
-  jp RENSTA
+  ld (DisStaVa),a
+  jp renSta
 
 ; Each row starts from a cached
 ; near-left anchor and stops at its
@@ -273,71 +273,71 @@ DISREFST:
 ; not read.
 ; EditorDisplayPaintLine
 
-DISPAILI:
-  ld a,(COLUMNS)
-  ld hl,RENCOU
+disPaiLi:
+  ld a,(Columns)
+  ld hl,RenCou
   cp (hl)
   ret z
-  ld hl,(RENPOI)
-  ld de,(LAYROWEN)
+  ld hl,(RenPoi)
+  ld de,(LayRowEn)
   or a
   sbc hl,de
   ret nc
-  ld hl,(RENPOI)
+  ld hl,(RenPoi)
   rst $20
   ret c
   cp 9
-  jr z,DISTAB
-  call SELATT
-  call RENCEL
-  jr DISADV
+  jr z,disTab
+  call selAtt
+  call renCel
+  jr disAdv
 
 ; EditorDisplayTab
 
-DISTAB:
-  ld hl,(RENCOL)
-  call NAVNEXTA
-  ld (SCRATCHB),hl
+disTab:
+  ld hl,(RenCol)
+  call navNexTa
+  ld (ScratchB),hl
 
 ; EditorDisplayTabLoop
 
-DISTABLO:
+disTabLo:
   ld a,' '
-  call SELATT
-  call RENCEL
-  ld a,(COLUMNS)
-  ld hl,RENCOU
+  call selAtt
+  call renCel
+  ld a,(Columns)
+  ld hl,RenCou
   cp (hl)
   ret z
-  ld hl,(RENCOL)
-  ld de,(SCRATCHB)
+  ld hl,(RenCol)
+  ld de,(ScratchB)
   or a
   sbc hl,de
-  jr nz,DISTABLO
+  jr nz,disTabLo
 
 ; EditorDisplayAdvance
 
-DISADV:
-  ld hl,(RENPOI)
+disAdv:
+  ld hl,(RenPoi)
   inc hl
-  ld (RENPOI),hl
-  jr DISPAILI
+  ld (RenPoi),hl
+  jr disPaiLi
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorEnsureViewport
 
-ENSVIE:
+ensVie:
 
 ; A valid viewport already records the
 ; cursor's row. Avoid walking the same
 ; row boundaries again through repeated
 ; cache lookups.
 
-  ld hl,(TOP)
-  ld de,(LAYORITO)
+  ld hl,(Top)
+  ld de,(LayOriTo)
   or a
   sbc hl,de
-  jr nz,ENSDIS
+  jr nz,ensDis
 
 ; A cursor at or past the start of the
 ; line after a full set of cached rows
@@ -347,196 +347,196 @@ ENSVIE:
 ; is checked by the lookup, which tests
 ; whether it forms a separate line.
 
-  ld a,(LAYROWCO)
-  ld hl,TEXROWS
+  ld a,(LayRowCo)
+  ld hl,TexRows
   cp (hl)
-  jr nz,ENSLOOK
+  jr nz,ensLook
   rst $28
-  ld de,(LENGTH)
+  ld de,(Length)
   or a
   sbc hl,de
-  jr nc,ENSLOOK
+  jr nc,ensLook
   add hl,de
   ex de,hl
-  ld hl,(CURSOR)
+  ld hl,(Cursor)
   or a
   sbc hl,de
-  jr nc,ENSDIS
+  jr nc,ensDis
 
 ; EditorEnsureLookup
 
-ENSLOOK:
-  ld hl,(CURSOR)
-  call LAYFINLI
-  jr c,ENSDIS
+ensLook:
+  ld hl,(Cursor)
+  call layFinLi
+  jr c,ensDis
   ld b,a
-  jr ENSROWRE
+  jr ensRowRe
 
 ; EditorEnsureDiscover
 
-ENSDIS:
+ensDis:
 
 ; A move of one line past either end of
 ; the cached rows shifts the cache
 ; instead; that needs the shadow screen
 ; to move the picture.
 
-  ld a,(TRMSHA)
+  ld a,(TrmSha)
   or a
-  jr z,ENSDISCO
-  call LAYSCRL
-  jr nc,ENSROWRE
+  jr z,ensDisco
+  call layScrl
+  jr nc,ensRowRe
 
 ; EditorEnsureDiscoverCold
 
-ENSDISCO:
+ensDisco:
 
 ; Once outside the cached viewport,
 ; repeated lookups cannot help the cold
 ; walk. Rebuild after discovery instead
 ; of probing each row.
 
-  call LAYRES
-  ld hl,(CURSOR)
-  call NAVLINST
-  ld (SCRATCHA),hl
+  call layRes
+  ld hl,(Cursor)
+  call navLinSt
+  ld (ScratchA),hl
 
 ; EditorEnsureVertical
 
-ENSVER:
-  ld de,(TOP)
+ensVer:
+  ld de,(Top)
   or a
   sbc hl,de
-  jr nc,ENSCOURO
-  ld hl,(SCRATCHA)
-  ld (TOP),hl
+  jr nc,ensCouRo
+  ld hl,(ScratchA)
+  ld (Top),hl
 
 ; EditorEnsureCountRows
 
-ENSCOURO:
-  ld hl,(TOP)
+ensCouRo:
+  ld hl,(Top)
   ld b,0
 
 ; EditorEnsureRowLoop
 
-ENSROWLO:
-  ld de,(SCRATCHA)
+ensRowLo:
+  ld de,(ScratchA)
   push hl
   or a
   sbc hl,de
   pop hl
-  jr z,ENSROWRE
-  call NAVNEXLI
-  jr c,ENSROWRE
+  jr z,ensRowRe
+  call navNexLi
+  jr c,ensRowRe
   inc b
-  ld a,(TEXROWS)
+  ld a,(TexRows)
   dec a
   cp b
-  jr nc,ENSROWLO
-  ld hl,(TOP)
-  call NAVNEXLI
-  jr c,ENSROWRE
-  ld (TOP),hl
-  ld hl,(SCRATCHA)
-  jr ENSVER
+  jr nc,ensRowLo
+  ld hl,(Top)
+  call navNexLi
+  jr c,ensRowRe
+  ld (Top),hl
+  ld hl,(ScratchA)
+  jr ensVer
 
 ; EditorEnsureRowReady
 
-ENSROWRE:
+ensRowRe:
   ld a,b
-  ld (CURSCRRO),a
-  call NAVCURCO
+  ld (CurScrRo),a
+  call navCurCo
   ld c,a
-  ld a,(COLUMNS)
+  ld a,(Columns)
   ld e,a
   ld d,0
   ld a,c
   or a
-  jr nz,ENSHOR
+  jr nz,ensHor
   push hl
   sbc hl,de
   pop hl
-  jr c,ENSNOHOR
+  jr c,ensNoHor
 
 ; EditorEnsureHorizontal
 
-ENSHOR:
+ensHor:
 
 ; Keep the cursor in the final column:
-; HOR = column-(width-1).
+; Hor = column-(width-1).
 
   dec de
   or a
   sbc hl,de
-  ld (HOR),hl
+  ld (Hor),hl
   ld a,c
   sbc a,0
-  ld (HORHIG),a
+  ld (HorHig),a
   ex de,hl
-  jr ENSCOLRE
+  jr ensColRe
 
 ; EditorEnsureNoHorizontal
 
-ENSNOHOR:
+ensNoHor:
   xor a
-  ld (HORHIG),a
+  ld (HorHig),a
   ld de,0
-  ld (HOR),de
+  ld (Hor),de
 
 ; EditorEnsureColumnReady
 
-ENSCOLRE:
+ensColRe:
   ld a,l
-  ld (CURSCRCO),a
-  jp LAYTOPUP
+  ld (CurScrCo),a
+  jp layTopup
 
 ; Render one visual cell in A when it
 ; lies in the horizontal viewport.
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorRenderCell
 
-RENCEL:
-  ld (SCRATCHC),a
-  ld a,(HORHIG)
+renCel:
+  ld (ScratchC),a
+  ld a,(HorHig)
   ld d,a
-  ld a,(RENCOLHI)
+  ld a,(RenColHi)
   cp d
-  jr c,RENCELAD
-  jr nz,RENCELVI
-  ld hl,(RENCOL)
-  ld de,(HOR)
+  jr c,renCelAd
+  jr nz,renCelVi
+  ld hl,(RenCol)
+  ld de,(Hor)
   push hl
   or a
   sbc hl,de
   pop hl
-  jr c,RENCELAD
+  jr c,renCelAd
 
 ; EditorRenderCellVisible
 
-RENCELVI:
-  ld a,(COLUMNS)
+renCelVi:
+  ld a,(Columns)
   ld d,a
-  ld a,(RENCOU)
+  ld a,(RenCou)
   cp d
-  jr nc,RENCELAD
-  ld a,(SCRATCHC)
-  call OUTBYT
-  ld hl,(RENCOU)
+  jr nc,renCelAd
+  ld a,(ScratchC)
+  call outByt
+  ld hl,(RenCou)
   inc hl
-  ld (RENCOU),hl
+  ld (RenCou),hl
 
 ; EditorRenderCellAdvance
 
-RENCELAD:
-  ld hl,(RENCOL)
+renCelAd:
+  ld hl,(RenCol)
   inc hl
-  ld (RENCOL),hl
+  ld (RenCol),hl
   ld a,h
   or l
   ret nz
-  ld a,(RENCOLHI)
+  ld a,(RenColHi)
   inc a
-  ld (RENCOLHI),a
+  ld (RenColHi),a
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
@@ -550,33 +550,33 @@ RENCELAD:
 ; extension, then the filename is
 ; dropped, then the TED prefix.
 
-RENSTA:
-  ld hl,(CURSOR)
-  ld (DISLASCU),hl
+renSta:
+  ld hl,(Cursor)
+  ld (DisLasCu),hl
 
 ; Measure the message and its separator
 ; by counting cells only.
 
   ld hl,$0100
-  ld (RENCOU),hl
-  call STAMES
-  ld a,(RENCOU)
-  ld (STAMESCE),a
-  ld hl,FCB+1
+  ld (RenCou),hl
+  call staMes
+  ld a,(RenCou)
+  ld (StaMesCe),a
+  ld hl,Fcb+1
   ld b,8
-  call STACOU
+  call staCou
   ld d,c
-  ld hl,FCB+9
+  ld hl,Fcb+9
   ld b,3
-  call STACOU
+  call staCou
   ld a,c
   or a
-  jr z,STAEXTRE
+  jr z,staExtRe
   inc c
 
 ; EditorStatusExtensionReady
 
-STAEXTRE:
+staExtRe:
 
 ; D is the base length and C the
 ; extension with its dot. E is the
@@ -584,31 +584,31 @@ STAEXTRE:
 ; shows them all.
 
   ld e,255
-  ld a,(STAMESCE)
+  ld a,(StaMesCe)
   or a
-  jr z,STALAYPR
+  jr z,staLayPr
   ld b,a
-  ld a,(COLUMNS)
+  ld a,(Columns)
   sub b
   ld b,a
   sub 7
-  jr c,STANONAM
+  jr c,staNoNam
   sub c
-  jr c,STANONAM
-  jr z,STANONAM
+  jr c,staNoNam
+  jr z,staNoNam
   cp d
-  jr nc,STALAYPR
+  jr nc,staLayPr
   ld e,a
 
 ; EditorStatusLayoutPrefix
 
-STALAYPR:
+staLayPr:
   ld d,1
-  jr STALAYRE
+  jr staLayRe
 
 ; EditorStatusNoName
 
-STANONAM:
+staNoNam:
   ld e,0
   ld a,b
   cp 6
@@ -618,121 +618,121 @@ STANONAM:
 
 ; EditorStatusLayoutReady
 
-STALAYRE:
-  ld hl,STAPRE
+staLayRe:
+  ld hl,StaPre
   ld a,d
   or a
-  jr nz,STAPRERE
-  ld hl,STAPRE+5
+  jr nz,staPreRe
+  ld hl,StaPre+5
 
 ; EditorStatusPrefixReady
 
-STAPRERE:
+staPreRe:
   push de
   ex de,hl
-  call STABEG
+  call staBeg
   pop de
   ld a,e
   or a
-  jr z,STANAMDO
-  ld hl,FCB+1
+  jr z,staNamDo
+  ld hl,Fcb+1
   ld b,8
   ld c,e
-  call STANAMPA
-  ld a,(FCB+9)
+  call staNamPa
+  ld a,(Fcb+9)
   cp ' '
-  jr z,STANAMSP
+  jr z,staNamSp
   ld a,'.'
   rst $10
-  ld hl,FCB+9
+  ld hl,Fcb+9
   ld b,3
   ld c,255
-  call STANAMPA
+  call staNamPa
 
 ; EditorStatusNameSpace
 
-STANAMSP:
+staNamSp:
   ld a,' '
   rst $10
 
 ; EditorStatusNameDone
 
-STANAMDO:
-  ld a,(FLAGS)
+staNamDo:
+  ld a,(Flags)
   and FLADIR
   ld a,' '
-  jr z,STADIRRE
+  jr z,staDirRe
   ld a,'*'
 
 ; EditorStatusDirtyReady
 
-STADIRRE:
+staDirRe:
   rst $10
-  ld a,(STAMESCE)
+  ld a,(StaMesCe)
   or a
-  jr nz,STAMESSH
+  jr nz,staMesSh
   ld a,' '
   rst $10
   ld a,' '
   rst $10
-  call STAPOSN
-  jr STAHINCH
+  call staPosN
+  jr staHinCh
 
 ; EditorStatusMessageShown
 
-STAMESSH:
-  call STAMES
+staMesSh:
+  call staMes
 
 ; EditorStatusHintsCheck
 
-STAHINCH:
+staHinCh:
 
 ; Key hints appear only when they fit in
 ; the remaining cells.
 
-  ld a,(COLUMNS)
-  ld hl,RENCOU
+  ld a,(Columns)
+  ld hl,RenCou
   sub (hl)
   cp STAHINLE
-  ld de,STAHIN
-  call nc,STATEX
-  jp STAFIL
+  ld de,StaHin
+  call nc,staTex
+  jp staFil
 
 ; Count the non-space bytes among the B
-; FCB name bytes at HL into C.
+; Fcb name bytes at HL into C.
 ;@ROUTINE in B,HL out A,C,carry,zero clobbers sign,parity,halfCarry,B,HL
 ; EditorStatusCount
 
-STACOU:
+staCou:
   ld c,0
 
 ; EditorStatusCountLoop
 
-STACOULO:
+staCouLo:
   ld a,(hl)
   cp ' '
-  jr z,STACOUSK
+  jr z,staCouSk
   inc c
 
 ; EditorStatusCountSkip
 
-STACOUSK:
+staCouSk:
   inc hl
-  djnz STACOULO
+  djnz staCouLo
   ret
 
-; Output at most C of the B FCB name
+; Output at most C of the B Fcb name
 ; bytes at HL, omitting padding spaces.
 ;@ROUTINE in B,C,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusNamePart
 
-STANAMPA:
+staNamPa:
   ld a,(hl)
   cp ' '
-  jr z,STANAMSK
+  jr z,staNamSk
   ld a,c
   or a
-  jr z,STANAMSK
+  jr z,staNamSk
   dec c
   ld a,(hl)
   push hl
@@ -743,9 +743,9 @@ STANAMPA:
 
 ; EditorStatusNameSkip
 
-STANAMSK:
+staNamSk:
   inc hl
-  djnz STANAMPA
+  djnz staNamPa
   ret
 
 ; Compact absolute source position. Line
@@ -758,214 +758,214 @@ STANAMSK:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusPositionNumber
 
-STAPOSN:
+staPosN:
   ld a,'L'
   rst $10
-  ld hl,(LAYTOPLI)
-  ld a,(CURSCRRO)
+  ld hl,(LayTopLi)
+  ld a,(CurScrRo)
   ld e,a
   ld d,0
   add hl,de
   inc hl
   xor a
-  call STADEC24
+  call staDec24
   ld a,' '
   rst $10
   ld a,'C'
   rst $10
-  ld hl,(LAYCOL)
+  ld hl,(LayCol)
   inc hl
   ld a,h
   or l
-  ld a,(LAYCOL+2)
-  jr nz,STAPOSC
+  ld a,(LayCol+2)
+  jr nz,staPosC
   inc a
 
 ; EditorStatusPositionColumn
 
-STAPOSC:
-  jp STADEC24
+staPosC:
+  jp staDec24
 
 ; Output an unsigned 24-bit value in
 ; decimal without leading zeroes. The
 ; final units place is forced, so zero
-; is rendered as "0". SCRATCHA/B hold
+; is rendered as "0". ScratchA/B hold
 ; the remaining low word/high byte and
-; SCRATCHC+1 is the started flag.
+; ScratchC+1 is the started flag.
 ;@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusDecimal24
 
-STADEC24:
-  ld (SCRATCHA),hl
-  ld (SCRATCHB),a
+staDec24:
+  ld (ScratchA),hl
+  ld (ScratchB),a
   xor a
-  ld (SCRATCHC+1),a
+  ld (ScratchC+1),a
   ld c,1
   ld de,34464
-  call STADECPL
+  call staDecPl
   ld c,0
   ld de,10000
-  call STADECPL
+  call staDecPl
   ld c,0
   ld de,1000
-  call STADECPL
+  call staDecPl
   ld c,0
   ld de,100
-  call STADECPL
+  call staDecPl
   ld c,0
   ld de,10
-  call STADECPL
+  call staDecPl
   ld a,1
-  ld (SCRATCHC+1),a
+  ld (ScratchC+1),a
   ld c,0
   ld de,1
 
 ; EditorStatusDecimalPlace
 
-STADECPL:
+staDecPl:
   ld b,0
 
 ; EditorStatusDecimalSubtract
 
-STADECLO:
-  ld a,(SCRATCHB)
-  ld hl,(SCRATCHA)
+staDeclo:
+  ld a,(ScratchB)
+  ld hl,(ScratchA)
   or a
   sbc hl,de
   sbc a,c
-  jr c,STADECDI
+  jr c,staDecDi
   inc b
-  ld (SCRATCHA),hl
-  ld (SCRATCHB),a
-  jr STADECLO
+  ld (ScratchA),hl
+  ld (ScratchB),a
+  jr staDeclo
 
 ; EditorStatusDecimalDigit
 
-STADECDI:
+staDecDi:
   ld a,b
   or a
-  jr nz,STADECOU
-  ld a,(SCRATCHC+1)
+  jr nz,staDecOu
+  ld a,(ScratchC+1)
   or a
   ret z
 
 ; EditorStatusDecimalOutput
 
-STADECOU:
+staDecOu:
   ld a,b
   add a,'0'
   rst $10
   ld a,1
-  ld (SCRATCHC+1),a
+  ld (ScratchC+1),a
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusFill
 
-STAFIL:
-  ld a,(COLUMNS)
-  ld hl,RENCOU
+staFil:
+  ld a,(Columns)
+  ld hl,RenCou
   cp (hl)
-  jr z,STAFIL1
+  jr z,staFil1
   ld a,' '
   rst $10
-  jr STAFIL
+  jr staFil
 
 ; EditorStatusFilled
 
-STAFIL1:
-  ld de,REVOFF
-  call OUTTEX
-  jp POSCUR
+staFil1:
+  ld de,RevOff
+  call outTex
+  jp posCur
 
 ;@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusBegin
 
-STABEG:
+staBeg:
   push de
-  ld de,CURPRE
-  call OUTTEX
-  ld a,(TEXROWS)
+  ld de,CurPre
+  call outTex
+  ld a,(TexRows)
   inc a
-  call OUTDEC
-  ld de,STAPOS
-  call OUTTEX
+  call outDec
+  ld de,StaPos
+  call outTex
   ld hl,0
-  ld (RENCOU),hl
+  ld (RenCou),hl
   pop de
-  jp STATEX
+  jp staTex
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusMessage
 
-STAMES:
-  ld a,(STATUS)
+staMes:
+  ld a,(Status)
   or a
   ret z
   add a,a
-  jr c,STASEAME
+  jr c,staSeaMe
   cp STASAV*2
-  ld de,STASAVTE
-  jr z,STAMESTE
+  ld de,staSavTe
+  jr z,staMesTe
   cp STAFUL*2
-  ld de,STAFULTE
-  jr z,STAMESTE
+  ld de,staFulTe
+  jr z,staMesTe
   cp STADIS*2
-  ld de,STADISTE
-  jr z,STAMESTE
+  ld de,staDisTe
+  jr z,staMesTe
   cp STAUNNAM*2
-  ld de,STAUNNTE
-  jr z,STAMESTE
+  ld de,staUnnTe
+  jr z,staMesTe
   cp STAERR*2
-  jr z,STAMESE
+  jr z,staMese
   cp STASES*2
-  ld de,STASEST
-  jr z,STAMESTE
+  ld de,staSest
+  jr z,staMesTe
   cp STANOS*2
-  ld de,STANOST
-  jr z,STAMESTE
+  ld de,staNost
+  jr z,staMesTe
   cp STACHA*2
-  ld de,STACHAT
-  jr z,STAMESTE
+  ld de,staChat
+  jr z,staMesTe
   cp STAPRJ*2
-  ld de,STAPRJT
-  jr z,STAMESTE
+  ld de,staPrjt
+  jr z,staMesTe
   cp STASAVCO*2
-  jr c,STAMESDO
-  ld de,STASAVFA
-  call STASEPTE
-  ld a,(STATUS)
+  jr c,staMesDo
+  ld de,staSavFa
+  call staSepTe
+  ld a,(Status)
   or a
   push af
   rrca
   rrca
   rrca
   rrca
-  call STAHEXNI
+  call staHexNi
   pop af
-  call STAHEXNI
+  call staHexNi
 
 ; EditorStatusMessageDone
 
-STAMESDO:
+staMesDo:
   ret
 
-STAMESE:
-  ld de,STASPT
-  call STASEPTE
-  jp STAERM
+staMese:
+  ld de,StaSpt
+  call staSepTe
+  jp staErm
 
 ; EditorStatusMessageText
 
-STAMESTE:
-  jr STASEPTE
+staMesTe:
+  jr staSepTe
 
 ; EditorStatusSearchMessage
 
-STASEAME:
+staSeaMe:
   ld e,a
   ld d,0
-  ld hl,STAFOUTE
+  ld hl,staFouTe
   add hl,de
   ex de,hl
 
@@ -974,19 +974,19 @@ STASEAME:
 ;@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusSeparatedText
 
-STASEPTE:
+staSepTe:
   push de
   ld a,' '
   rst $10
   ld a,' '
   rst $10
   pop de
-  jr STATEX
+  jr staTex
 
 ;@ROUTINE in DE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusText
 
-STATEX:
+staTex:
   ld a,(de)
   or a
   ret z
@@ -994,7 +994,7 @@ STATEX:
   push de
   rst $10
   pop de
-  jr STATEX
+  jr staTex
 
 ; Output one status cell in A. Cells
 ; beyond the screen width are dropped. A
@@ -1004,10 +1004,10 @@ STATEX:
 ; EditorStatusByte
 
 ; RST 2's slot holds LD C,A and LD
-; A,(COLUMNS), then jumps here.
+; A,(Columns), then jumps here.
 
-STABYT:
-  ld hl,RENCOU
+staByt:
+  ld hl,RenCou
   cp (hl)
   ret z
   inc (hl)
@@ -1016,97 +1016,97 @@ STABYT:
   or a
   ret nz
   ld a,c
-  jp OUTBYT
+  jp outByt
 
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorStatusHexNibble
 
-STAHEXNI:
+staHexNi:
   and $0F
   add a,'0'
   cp '9'+1
-  jr c,STAHEXOU
+  jr c,staHexou
   add a,7
 
-STAHEXOU:
+staHexou:
   rst $10
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorPositionCursor
 
-POSCUR:
-  ld a,(CURSCRRO)
+posCur:
+  ld a,(CurScrRo)
   inc a
-  ld (SCRATCHA),a
-  ld a,(CURSCRCO)
+  ld (ScratchA),a
+  ld a,(CurScrCo)
   inc a
-  ld (SCRATCHA+1),a
-  ld a,(SCRATCHA)
-  call OUTDEC
+  ld (ScratchA+1),a
+  ld a,(ScratchA)
+  call outDec
   ld a,';'
-  call OUTBYT
-  ld a,(SCRATCHA+1)
-  call OUTDEC
+  call outByt
+  ld a,(ScratchA+1)
+  call outDec
   ld a,'H'
-  jr OUTBYT
+  jr outByt
 
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorOutputDecimal
 
-OUTDEC:
+outDec:
   ld b,0
 
 ; EditorOutputDecimalLoop
 
-OUTDECLO:
+outDecLo:
   cp 10
-  jr c,OUTDECRE
+  jr c,outDecRe
   sub 10
   inc b
-  jr OUTDECLO
+  jr outDecLo
 
 ; EditorOutputDecimalReady
 
-OUTDECRE:
-  ld (SCRATCHC),a
+outDecRe:
+  ld (ScratchC),a
   ld a,b
   or a
-  jr z,OUTDECON
+  jr z,outDecOn
   add a,'0'
-  call OUTBYT
+  call outByt
 
 ; EditorOutputDecimalOnes
 
-OUTDECON:
-  ld a,(SCRATCHC)
+outDecOn:
+  ld a,(ScratchC)
   add a,'0'
-  jr OUTBYT
+  jr outByt
 
 ;@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorOutputByte
 
-OUTBYT:
+outByt:
   ld e,a
-  ld a,(TRMSHA)
+  ld a,(TrmSha)
   or a
-  jp nz,TRMPUT
+  jp nz,trmPut
   ld c,6
-  jp CALLBDOS
+  jp callBdos
 
 ;@ROUTINE in DE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorOutputText
 
-OUTTEX:
+outTex:
   ld a,(de)
   cp '$'
   ret z
   inc de
   push de
-  call OUTBYT
+  call outByt
   pop de
-  jr OUTTEX
+  jr outTex
 
 ; EditorScreenCodeEnd
 
-SCRCODEN:
+scrCodEn:

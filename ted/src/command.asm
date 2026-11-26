@@ -11,71 +11,71 @@ COMSTA    EQU   $0081
 
 ; EditorCommandCodeStart
 
-COMCODST:
+comCodSt:
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorPrepareCommand
 
-PRECOM:
-  ld hl,DEFNAM
-  ld de,FCB
-  call BUILDFCB
-  ld (SAVSTA),a
+preCom:
+  ld hl,DefNam
+  ld de,Fcb
+  call buildFcb
+  ld (SavSta),a
   ld a,(COMLEN)
   ld b,a
   ld hl,COMSTA
-  call COMSKISP
-  jr z,COMREA
-  ld (SAVSTA),a
+  call comSkiSp
+  jr z,comRea
+  ld (SavSta),a
 
 ; Parse the name in the B bytes at HL
-; (spaces already skipped) into the FCB,
+; (spaces already skipped) into the Fcb,
 ; with the command line's rules. Carry
 ; and A = ERRCOM when it is not one CP/M
 ; 8.3 name with no drive, or names a
-; reserved extension. The FCB's drive is
-; the project's, SESDRV, so a name typed
+; reserved extension. The Fcb's drive is
+; the project's, SesDrv, so a name typed
 ; at a prompt stays on its drive.
 ;@ROUTINE in B,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorCommandName
 
-COMNAME:
+comName:
   push hl
   ld c,b
   push bc
-  ld a,(SESDRV)  ; the project's drive,
+  ld a,(SesDrv)  ; the project's drive,
                  ; 0 for the current
                  ; drive
-  ld (FCB),a
-  ld hl,FCB+1
-  ld de,FCB+2
+  ld (Fcb),a
+  ld hl,Fcb+1
+  ld de,Fcb+2
   ld bc,10
   ld (hl),' '
   ldir
   pop bc
   pop hl
-  call COMPARNA
-  jr c,COMINV
-  call COMSKISP
-  jr nz,COMINV
+  call comParNa
+  jr c,comInv
+  call comSkiSp
+  jr nz,comInv
 
 ; EditorCommandReady
 
-COMREA:
-  ld hl,FCB+9
-  ld de,BACEXT
-  call COMEXTEQ
-  jr z,COMINV
-  ld hl,FCB+9
-  ld de,TEMEXT
-  call COMEXTEQ
-  jr z,COMINV
+comRea:
+  ld hl,Fcb+9
+  ld de,BacExt
+  call comExtEq
+  jr z,comInv
+  ld hl,Fcb+9
+  ld de,TemExt
+  call comExtEq
+  jr z,comInv
   xor a
   ret
 
 ; EditorCommandInvalid
 
-COMINV:
+comInv:
   ld a,ERRCOM
   scf
   ret
@@ -83,7 +83,7 @@ COMINV:
 ;@ROUTINE in B,HL out A,B,HL,zero clobbers carry,sign,parity,halfCarry
 ; EditorCommandSkipSpaces
 
-COMSKISP:
+comSkiSp:
   ld a,b
   or a
   ret z
@@ -92,132 +92,132 @@ COMSKISP:
   ret nz
   inc hl
   dec b
-  jr COMSKISP
+  jr comSkiSp
 
 ;@ROUTINE in B,HL out A,B,HL,carry,zero clobbers sign,parity,halfCarry,C,D,IX
 ; EditorCommandParseName
 
-COMPARNA:
-  ld ix,FCB+1
+comParNa:
+  ld ix,Fcb+1
   ld d,8
   ld c,0
 
 ; EditorCommandNameByte
 
-COMNAMBY:
+comNamBy:
   ld a,b
   or a
-  jr z,COMNAMDO
+  jr z,comNamDo
   ld a,(hl)
   cp ' '
-  jr z,COMNAMDO
+  jr z,comNamDo
   cp '.'
-  jr nz,COMNAMDA
+  jr nz,comNamDa
   ld a,d
   cp 8
-  jr nz,COMNAMBA
+  jr nz,comNamBa
   ld a,c
   or a
-  jr z,COMNAMBA
-  ld ix,FCB+9
+  jr z,comNamBa
+  ld ix,Fcb+9
   ld d,3
   ld c,0
-  jr COMNAMTA
+  jr comNamTa
 
 ; EditorCommandNameData
 
-COMNAMDA:
+comNamDa:
   cp 'a'
-  jr c,COMNAMCH
+  jr c,comNamCh
   cp 'z'+1
-  jr nc,COMNAMCH
+  jr nc,comNamCh
   and $DF
 
 ; EditorCommandNameCheck
 
-COMNAMCH:
+comNamCh:
   cp '!'
-  jr c,COMNAMBA
+  jr c,comNamBa
   cp $7F
-  jr nc,COMNAMBA
+  jr nc,comNamBa
   cp '*'
-  jr c,COMFILHI
+  jr c,comFilHi
   cp '-'
-  jr c,COMNAMBA
+  jr c,comNamBa
   cp '/'
-  jr z,COMNAMBA
+  jr z,comNamBa
   cp ':'
-  jr c,COMFILHI
+  jr c,comFilHi
   cp '@'
-  jr c,COMNAMBA
+  jr c,comNamBa
 
 ; EditorCommandFilenameHigh
 
-COMFILHI:
+comFilHi:
   cp '['
-  jr c,COMFILRE
+  jr c,comFilRe
   cp '^'
-  jr c,COMNAMBA
+  jr c,comNamBa
   cp '_'
-  jr z,COMNAMBA
+  jr z,comNamBa
 
 ; EditorCommandFilenameReady
 
-COMFILRE:
+comFilRe:
   or a
   inc c
   push af
   ld a,d
   cp c
-  jr c,COMNAMOV
+  jr c,comNamOv
   pop af
   ld (ix+0),a
   inc ix
 
 ; EditorCommandNameTake
 
-COMNAMTA:
+comNamTa:
   inc hl
   dec b
-  jr COMNAMBY
+  jr comNamBy
 
 ; EditorCommandNameDone
 
-COMNAMDO:
+comNamDo:
   ld a,c
   or a
-  jr z,COMNAMBA
+  jr z,comNamBa
   ret
 
 ; EditorCommandNameOverflow
 
-COMNAMOV:
+comNamOv:
   pop af
 
 ; EditorCommandNameBad
 
-COMNAMBA:
+comNamBa:
   scf
   ret
 
 ;@ROUTINE in DE,HL out A,zero clobbers carry,sign,parity,halfCarry,B,DE,HL
 ; EditorCommandExtensionEqual
 
-COMEXTEQ:
+comExtEq:
   ld b,3
 
 ; EditorCommandExtensionLoop
 
-COMEXTLO:
+comExtLo:
   ld a,(de)
   cp (hl)
   ret nz
   inc de
   inc hl
-  djnz COMEXTLO
+  djnz comExtLo
   xor a
   ret
 
 ; EditorCommandCodeEnd
 
-COMCODEN:
+comCodEn:

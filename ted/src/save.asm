@@ -4,104 +4,104 @@
 
 ; EditorSaveCodeStart
 
-SAVCODST:
+savCodSt:
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorSave
 
-SAVE:
-  ld a,(FCB+1)
+save:
+  ld a,(Fcb+1)
   cp ' '
-  jp z,SAVUNNAM
-  call SAVROLDO
-  call SAVCOPSE
-  call SAVREQAB
-  jr nc,SAVWORK
-  ld a,(FLAGS)
+  jp z,savUnnam
+  call savRolDo
+  call savCopSe
+  call savReqAb
+  jr nc,savWork
+  ld a,(Flags)
   rlca
-  jr nc,SAVROCHK
+  jr nc,savRochk
   ld a,' '
-  ld (FCB+1),a
-  jr SAVCON
+  ld (Fcb+1),a
+  jr savCon
 
-; Save read-only check (SAVROCHK).
+; Save read-only check (savRochk).
 ; Open copied the entry's type bytes
-; into TRAFCB. Bit 7 of the first marks
+; into TraFcb. Bit 7 of the first marks
 ; a read-only file. Refuse it with its
 ; own status before creating any file.
 
-SAVROCHK:
-  ld a,(TRAFCB+9)
+savRochk:
+  ld a,(TraFcb+9)
   rlca
   ld a,STASAVRD
-  jp c,SAVEFAIL
+  jp c,saveFail
 
-SAVWORK:
-  call SAVSETTE
-  call SAVREQAB
-  jr c,SAVCON
-  call SAVSETBA
-  call SAVREQAB
-  jr nc,SAVPRERE
+savWork:
+  call savSetTe
+  call savReqAb
+  jr c,savCon
+  call savSetBa
+  call savReqAb
+  jr nc,savPreRe
 
 ; EditorSaveConflict
 
-SAVCON:
+savCon:
   ld a,STASAVCO
-  jp SAVEFAIL
+  jp saveFail
 
 ; EditorSavePreflightReady
 
-SAVPRERE:
-  call SAVSETTE
+savPreRe:
+  call savSetTe
   ld c,22
   rst $18
   inc a
   ld a,STASAVCR
-  jr z,SAVEFAIL
+  jr z,saveFail
   ld a,1
-  ld (SAVSTA),a
-  call SAVWRICO
+  ld (SavSta),a
+  call savWriCo
   ld a,STASAVWR
-  jr c,SAVEFAIL
+  jr c,saveFail
   ld c,16
   rst $18
   inc a
   ld a,STASAVCL
-  jr z,SAVEFAIL
-  ld a,(FLAGS)
+  jr z,saveFail
+  ld a,(Flags)
   rlca
-  jr c,SAVINSTE
-  call SAVCOPSE
-  ld hl,TRAFCB
-  call SAVBUIRE
+  jr c,savInsTe
+  call savCopSe
+  ld hl,TraFcb
+  call savBuiRe
   ld hl,$4142
-  ld (TRAFCB+25),hl
+  ld (TraFcb+25),hl
   ld a,'K'
-  ld (TRAFCB+27),a
+  ld (TraFcb+27),a
   ld c,23
   rst $18
   inc a
-  jr z,SAVRENFA
+  jr z,savRenFa
   ld a,3
-  ld (SAVSTA),a
+  ld (SavSta),a
 
 ; EditorSaveInstallTemporary
 
-SAVINSTE:
-  call SAVSETTE
-  ld hl,FCB
-  call SAVBUIRE
+savInsTe:
+  call savSetTe
+  ld hl,Fcb
+  call savBuiRe
   ld c,23
   rst $18
   inc a
-  jr z,SAVRENFA
-  ld a,(SAVSTA)
+  jr z,savRenFa
+  ld a,(SavSta)
   dec a
-  jr z,SAVSUC
+  jr z,savSuc
   ld a,7
-  ld (SAVSTA),a
-  call SAVSETBA
+  ld (SavSta),a
+  call savSetBa
   ld c,19
   rst $18
 
@@ -114,34 +114,34 @@ SAVINSTE:
 
 ; EditorSaveSuccess
 
-SAVSUC:
-  call PDREBAS   ; The saved file is
+savSuc:
+  call pdRebas   ; The saved file is
                  ; now the document.
-  call SAVROLDO
-  ld hl,FLAGS
+  call savRolDo
+  ld hl,Flags
   ld a,(hl)
   and $74
   ld (hl),a
   inc hl
   ld (hl),STASAV
-  call SESSAV
+  call sesSav
   or a
   ret
 
 ; EditorSaveRenameFailure
 
-SAVRENFA:
+savRenFa:
   ld a,STASAVRE
 
 ; EditorSaveFail
 
-SAVEFAIL:
-  ld (STATUS),a
-  call SAVROL
+saveFail:
+  ld (Status),a
+  call savRol
   scf
   ret
 
-; SAVUNNAM prompts for a filename on
+; savUnnam prompts for a filename on
 ; the status row and validates it using
 ; the command-line rules. The save
 ; preserves an existing file of that
@@ -150,41 +150,41 @@ SAVEFAIL:
 ; No name and rings the bell.
 ; EditorSaveUnnamed
 
-SAVUNNAM:
-  ld hl,DMA
+savUnnam:
+  ld hl,Dma
   ld (hl),0
-  ld de,SAVPRO
-  call LITINP
-  jr c,SAVUNCAN
-  ld hl,DMA
+  ld de,SavPro
+  call litInp
+  jr c,savUnCan
+  ld hl,Dma
   ld b,(hl)
   inc hl
-  call COMSKISP
-  jr z,SAVUNBAD
-  call COMNAME
-  jp nc,SAVE
+  call comSkiSp
+  jr z,savUnBad
+  call comName
+  jp nc,save
 
 ; EditorSaveUnnamedBad
 
-SAVUNBAD:
+savUnBad:
   ld a,' '       ; still unnamed
-  ld (FCB+1),a
+  ld (Fcb+1),a
   ld a,STAUNNAM
-  ld (STATUS),a
+  ld (Status),a
   scf
   ret
 
 ; EditorSaveUnnamedCancel
 
-SAVUNCAN:
+savUnCan:
   xor a
-  ld (STATUS),a
+  ld (Status),a
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveRequireAbsent
 
-SAVREQAB:
+savReqAb:
   ld c,15
   rst $18
   add a,1
@@ -194,88 +194,88 @@ SAVREQAB:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveWriteContent
 
-SAVWRICO:
+savWriCo:
   ld hl,0
-  ld (SCRATCHA),hl
-  ld hl,(LENGTH)
-  ld (SCRATCHB),hl
+  ld (ScratchA),hl
+  ld hl,(Length)
+  ld (ScratchB),hl
 
 ; EditorSaveRecordLoop
 
-SAVRECLO:
-  ld hl,(SCRATCHB)
+savRecLo:
+  ld hl,(ScratchB)
   ld a,h
   or l
   ret z
   ld de,128
   sbc hl,de
-  jr c,SAVSHOCO
+  jr c,savShoCo
   ex de,hl
-  jr SAVCOURE
+  jr savCouRe
 
 ; EditorSaveShortCount
 
-SAVSHOCO:
+savShoCo:
   add hl,de
 
 ; EditorSaveCountReady
 
-SAVCOURE:
-  ld (SCRATCHC),hl
-  ld hl,(SCRATCHA)
-  call DOCREASP
+savCouRe:
+  ld (ScratchC),hl
+  ld hl,(ScratchA)
+  call docReaSp
   ret c
-  ld a,(SCRATCHC)
+  ld a,(ScratchC)
   cp 128
-  jr nz,SAVSTARE
+  jr nz,savStaRe
   ld a,b
   or a
-  jr nz,SAVDIR
+  jr nz,savDir
   bit 7,c
-  jr z,SAVSTARE
+  jr z,savStaRe
 
-SAVDIR:
+savDir:
   ex de,hl
-  jr SAVRECRE
+  jr savRecRe
 
 ; EditorSaveStageRecord
 
-SAVSTARE:
-  ld hl,DMA
-  ld de,DMA+1
+savStaRe:
+  ld hl,Dma
+  ld de,Dma+1
   ld bc,127
   ld (hl),$1A
   ldir
-  ld hl,(SCRATCHA)
-  ld de,DMA
-  ld bc,(SCRATCHC)
-  call DOCREARA
+  ld hl,(ScratchA)
+  ld de,Dma
+  ld bc,(ScratchC)
+  call docReaRa
   ret c
-  ld de,DMA
+  ld de,Dma
 
 ; EditorSaveRecordReady
 
-SAVRECRE:
-  call SETDMA
-  call SAVWRIRE
+savRecRe:
+  call setDma
+  call savWriRe
   ret c
-  ld hl,(SCRATCHA)
-  ld de,(SCRATCHC)
+  ld hl,(ScratchA)
+  ld de,(ScratchC)
   add hl,de
-  ld (SCRATCHA),hl
-  ld hl,(SCRATCHB)
+  ld (ScratchA),hl
+  ld hl,(ScratchB)
 
-; Both values are offsets below LENGTH,
+; Both values are offsets below Length,
 ; so the add left carry clear.
 
   sbc hl,de
-  ld (SCRATCHB),hl
-  jr SAVRECLO
+  ld (ScratchB),hl
+  jr savRecLo
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveWriteRecord
 
-SAVWRIRE:
+savWriRe:
   ld c,21
   rst $18
   or a
@@ -286,86 +286,86 @@ SAVWRIRE:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveRollback
 
-SAVROL:
-  ld a,(SAVSTA)
+savRol:
+  ld a,(SavSta)
   or a
   ret z
   and 4
-  jr z,SAVROLTE
-  call SAVCOPSE
+  jr z,savRolTe
+  call savCopSe
   ld c,19
   rst $18
 
 ; EditorSaveRollbackTemporary
 
-SAVROLTE:
-  call SAVSETTE
+savRolTe:
+  call savSetTe
   ld c,16
   rst $18
   ld c,19
   rst $18
-  ld a,(SAVSTA)
+  ld a,(SavSta)
   and 2
-  jr z,SAVROLDO
-  call SAVSETBA
-  ld hl,FCB
-  call SAVBUIRE
+  jr z,savRolDo
+  call savSetBa
+  ld hl,Fcb
+  call savBuiRe
   ld c,23
   rst $18
   inc a
-  jr nz,SAVROLDO
+  jr nz,savRolDo
   ld a,STASAVRO
-  ld (STATUS),a
+  ld (Status),a
 
 ; EditorSaveRollbackDone
 
-SAVROLDO:
+savRolDo:
   xor a
-  ld (SAVSTA),a
+  ld (SavSta),a
   ret
 
 ;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveCopySelected
 
-SAVCOPSE:
-  ld hl,FCB
-  ld de,TRAFCB
-  jp BUILDFCB
+savCopSe:
+  ld hl,Fcb
+  ld de,TraFcb
+  jp buildFcb
 
 ;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveSetTemporary
 
-SAVSETTE:
-  call SAVCOPSE
+savSetTe:
+  call savCopSe
   ld hl,$2424
   ld a,l
-  jr SAVSETEX
+  jr savSetEx
 
 ;@ROUTINE out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveSetBackup
 
-SAVSETBA:
-  call SAVCOPSE
+savSetBa:
+  call savCopSe
   ld hl,$4142
   ld a,'K'
 
 ;@ROUTINE in A,HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveSetExtension
 
-SAVSETEX:
-  ld (TRAFCB+9),hl
-  ld (TRAFCB+11),a
+savSetEx:
+  ld (TraFcb+9),hl
+  ld (TraFcb+11),a
   ret
 
 ;@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 ; EditorSaveBuildRename
 
-SAVBUIRE:
-  ld de,TRAFCB+16
+savBuiRe:
+  ld de,TraFcb+16
   ld bc,12
   ldir
   ret
 
 ; EditorSaveCodeEnd
 
-SAVCODEN:
+savCodEn:

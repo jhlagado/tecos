@@ -11,7 +11,7 @@ BDOSVEC   EQU   $0006
 
 ; EditorMainCodeStart
 
-MAICODST:
+maiCodSt:
 
 ; The private stack ends just below the
 ; BDOS address and may overwrite the
@@ -22,29 +22,29 @@ MAICODST:
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY
 ; EditorEntry
 
-ENTRY:
+entry:
   ld hl,(BDOSVEC)
   ld de,MINTOP
   or a
   sbc hl,de
-  jr c,ENTMEM
+  jr c,entMem
   ld sp,(BDOSVEC)
   ld hl,(BDOSVEC)
   ld de,STASIZ
   sbc hl,de
-  call DOCSETLI
-  call RSTIN     ; TED's RST vectors,
+  call docSetLi
+  call rstIn     ; TED's RST vectors,
                  ; before any code that
                  ; uses them.
-  call RUN
+  call run
   jp WARMBOOT
 
 ; EditorEntryMemory
 
-ENTMEM:
-  ld de,ERRPRE
-  call ENTTEX
-  ld de,MEMTEX
+entMem:
+  ld de,ErrPre
+  call entTex
+  ld de,MemTex
 
 ; Send the text at DE straight to the
 ; console without reading or writing
@@ -52,7 +52,7 @@ ENTMEM:
 ; including the shadow-screen flag.
 ; EditorEntryText
 
-ENTTEX:
+entTex:
   ld a,(de)
   cp '$'
   ret z
@@ -60,376 +60,376 @@ ENTTEX:
   push de
   ld e,a
   ld c,6
-  call CALLBDOS
+  call callBdos
   pop de
-  jr ENTTEX
+  jr entTex
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX,IY
 ; EditorRun
 
-RUN:
-  call SELSCR
-  call STARTUP
-  jp c,RUNERROR
-  call RENDER
+run:
+  call selScr
+  call staRtup
+  jp c,runError
+  call render
 
 ; EditorMainLoop
 
-MAINLOOP:
-  call READBYTE
+mainLoop:
+  call readByte
   cp 17
-  jp z,COMQUI
+  jp z,comQui
   push af
-  ld a,(FLAGS)
+  ld a,(Flags)
   and $FD
-  ld (FLAGS),a
-  ld hl,STATUS
+  ld (Flags),a
+  ld hl,Status
   ld a,(hl)
   cp STAHLP      ; A help page goes at
                  ; the next key, and F1
                  ; shows the one after.
-  jr c,MAINHL
+  jr c,mainHl
   ld (hl),STAREA
-  jr MAINKE
+  jr mainKe
 
 ; No page shown: F1 starts at the
 ; first.
 
-MAINHL:
+mainHl:
   xor a
-  ld (HELPPG),a
+  ld (HelpPg),a
 
-MAINKE:
+mainKe:
   pop af
-  ld hl,SELSHF   ; Shift is read again
+  ld hl,SelShf   ; Shift is read again
   ld (hl),0      ; with each key.
   cp 3           ; ^C, ^X and ^V: copy,
-  jp z,SELCPY    ; cut and paste.
+  jp z,selCpy    ; cut and paste.
   cp 24
-  jp z,SELCUT
+  jp z,selCut
   cp 22
-  jp z,SELPST
+  jp z,selPst
   cp 25          ; ^Y deletes the line,
-  jp z,EDDLN     ; ^L goes to a line.
+  jp z,edDln     ; ^L goes to a line.
   cp 12
-  jp z,EDGOTO
+  jp z,edGoto
   cp 16          ; ^P: find previous.
-  jp z,SEAPRK
+  jp z,seaPrk
   cp 19
-  jr z,COMSAV
+  jr z,comSav
   cp 6
-  jr z,COMSEA
+  jr z,comSea
   cp 14
-  jr z,COMSEARE
+  jr z,comSeaRe
   cp 18
-  jr z,COMREP
+  jr z,comRep
   cp 27
-  jr z,COMESC
+  jr z,comEsc
   cp 13
-  jr z,COMNEW
+  jr z,comNew
   cp 8
-  jr z,COMBAC
+  jr z,comBac
   cp 127
-  jr z,COMDEL
+  jr z,comDel
   cp 7           ; ^G deletes as DEL
                  ; does, for a keyboard
                  ; without DEL
-  jr z,COMDEL
+  jr z,comDel
   cp 9           ; Tab: two spaces, or
-  jp z,EDTAB     ; the lines indented.
+  jp z,edTab     ; the lines indented.
   cp 32
-  jp c,COMUNS
+  jp c,comUns
   cp 127
-  jp nc,COMUNS
+  jp nc,comUns
 
 ; EditorCommandInsert
 
-COMINS:
+comIns:
   ld e,a
-  call SELDEL    ; typing replaces it
+  call selDel    ; typing replaces it
   ld a,OPINSERT
-  call SESEXE
-  jp COMCOM
+  call sesExe
+  jp comCom
 
 ; EditorCommandNewline
 
-COMNEW:
-  call SELDEL
+comNew:
+  call selDel
   ld a,OPNEW
-  call SESEXE
-  jp COMCOM
+  call sesExe
+  jp comCom
 
 ; EditorCommandBackspace
 
-COMBAC:
-  call SELDEL    ; a selection goes
-  jp nz,COMCOM   ; instead of a byte
+comBac:
+  call selDel    ; a selection goes
+  jp nz,comCom   ; instead of a byte
   ld a,OPBAC
-  call SESEXE
-  jp COMCOM
+  call sesExe
+  jp comCom
 
 ; EditorCommandDelete
 
-COMDEL:
-  call SELDEL
-  jr nz,COMCOM
+comDel:
+  call selDel
+  jr nz,comCom
   ld a,OPDELETE
-  call SESEXE
-  jr COMCOM
+  call sesExe
+  jr comCom
 
 ; EditorCommandSave
 
-COMSAV:
-  call SAVE
-  jr COMCOM
+comSav:
+  call save
+  jr comCom
 
 ; EditorCommandSearch
 
-COMSEA:
-  call SELCLR
-  call SEABEG
-  jr COMCOM
+comSea:
+  call selClr
+  call seaBeg
+  jr comCom
 
 ; EditorCommandSearchRepeat
 
-COMSEARE:
-  call SELCLR
+comSeaRe:
+  call selClr
   ld a,OPFINNEX
-  call SESEXE
-  jr COMCOM
+  call sesExe
+  jr comCom
 
 ; EditorCommandReplace
 
-COMREP:
-  call SELCLR
-  call REPBEG
-  jr COMCOM
+comRep:
+  call selClr
+  call repBeg
+  jr comCom
 
 ; EditorCommandEscape
 
-COMESC:
-  call REAESCBY
-  jp c,SELESC    ; ESC alone
+comEsc:
+  call reaEscBy
+  jp c,selEsc    ; ESC alone
   cp 'O'         ; ESC O, as terminals
                  ; send F1 to F4.
-  jr z,COMSS3
+  jr z,comSs3
   cp '['
-  jr nz,COMUNS
-  call REAESCBY
-  jr c,COMUNS
+  jr nz,comUns
+  call reaEscBy
+  jr c,comUns
   cp '0'         ; A digit starts a
                  ; function key's
                  ; ESC [ n ~.
-  jr c,COMUNS
+  jr c,comUns
   cp '9'+1
-  jp c,COMFKEY
+  jp c,comFkey
 
 ; The arrows, as ESC [ or ESC O sends
 ; them.
 
-COMARR:
+comArr:
   ld e,OPUP
   cp 'A'
-  jr z,COMOPE
+  jr z,comOpe
   ld e,OPDOWN
   cp 'B'
-  jr z,COMOPE
+  jr z,comOpe
   ld e,OPRIGHT
   cp 'C'
-  jr z,COMOPE
+  jr z,comOpe
   ld e,OPLEFT
   cp 'D'
-  jr z,COMOPE
+  jr z,comOpe
   ld e,OPHOME    ; Home and End, as
   cp 'H'         ; ESC [ H and ESC [ F
-  jr z,COMOPE
+  jr z,comOpe
   cp 'Z'         ; ESC [ Z, Shift-Tab:
-  jp z,EDOUTD    ; outdent.
+  jp z,edOutd    ; outdent.
   ld e,OPEND
   cp 'F'
-  jr nz,COMUNS
+  jr nz,comUns
 
 ; A key's operation in E.
 
-COMOPE:
-  call SELBEF
+comOpe:
+  call selBef
   ld a,e
-  call SESEXE
+  call sesExe
   push af
-  call SELAFT
+  call selAft
   pop af
-  jr COMCOM
+  jr comCom
 
 ; EditorCommandUnsupported
 
-COMUNS:
-  call BUFBOU
+comUns:
+  call bufBou
 
 ; EditorCommandComplete
 
-COMCOM:
-  jr nc,COMREN
+comCom:
+  jr nc,comRen
   ld a,7
-  call OUTBYT
+  call outByt
 
 ; EditorCommandRender
 
-COMREN:
-  call PRESENT
-  jp MAINLOOP
+comRen:
+  call present
+  jp mainLoop
 
 ; ESC O: F1 is help and F3 open. An
 ; arrow in this form moves as usual.
 
-COMSS3:
-  call REAESCBY
-  jr c,COMUNS
+comSs3:
+  call reaEscBy
+  jr c,comUns
   cp 'P'
-  jr z,COMHLP
+  jr z,comHlp
   cp 'R'
-  jp z,COMOPN
-  jr COMARR
+  jp z,comOpn
+  jr comArr
 
 ; F1: the next help page on the status
 ; row, and after the last none. Each
 ; page's code is nine past the one
 ; before.
 
-COMHLP:
-  ld hl,HELPPG
+comHlp:
+  ld hl,HelpPg
   ld a,(hl)
   or a
-  jr nz,HLPNXT
+  jr nz,hlpNxt
   ld a,STAHLP-9  ; Before the first.
 
-HLPNXT:
+hlpNxt:
   add a,9
   cp STAHLP+90   ; Past the tenth.
-  jr c,HLPSHO
+  jr c,hlpSho
   xor a
 
-HLPSHO:
+hlpSho:
   ld (hl),a
-  ld (STATUS),a
-  jr COMREN
+  ld (Status),a
+  jr comRen
 
 ; EditorCommandQuit
 
-COMQUI:
-  ld a,(FLAGS)
+comQui:
+  ld a,(Flags)
   and FLADIR
-  jr z,COMEXI
-  ld a,(FLAGS)
+  jr z,comExi
+  ld a,(Flags)
   and FLACONQU
-  jr nz,COMEXI
-  ld a,(FLAGS)
+  jr nz,comExi
+  ld a,(Flags)
   or FLACONQU
-  ld (FLAGS),a
+  ld (Flags),a
   ld a,STADIS
-  ld (STATUS),a
-  call PRESENT
-  jp MAINLOOP
+  ld (Status),a
+  call present
+  jp mainLoop
 
 ; EditorCommandExit
 
-COMEXI:
-  call SESWRI
+comExi:
+  call sesWri
 
-; Callable exit suffix. COMEXI writes
+; Callable exit suffix. comExi writes
 ; the session before entering here.
 ; Turns shadow output off, resets the
 ; scroll region and attributes, clears
 ; the display and homes the cursor.
 ; Takes no register inputs; needs BDOS
 ; console output and valid editor state.
-; Returns A = '$', DE at CLEHOM's '$',
+; Returns A = '$', DE at CleHom's '$',
 ; Z set, C, S, P/V, H clear; N set.
 ; Preserves IX, IY; balances the stack.
-; Changes BC, HL and TRMSHA (to zero).
+; Changes BC, HL and TrmSha (to zero).
 ; Does not write the session or chain.
 
-COMEX1:
-  call TRMOFF
-  ld de,CLEHOM
-  jp OUTTEX
+comEx1:
+  call trmOff
+  ld de,CleHom
+  jp outTex
 
 ; EditorRunError
 
-RUNERROR:
+runError:
   push af
   ld de,$FF00
   ld c,108
-  call CALLBDOS
-  ld de,ERRPRE
-  call OUTTEX
+  call callBdos
+  ld de,ErrPre
+  call outTex
   pop af
   push af
   rrca
   rrca
   rrca
   rrca
-  call PRIHEXNI
+  call priHexNi
   pop af
-  call PRIHEXNI
+  call priHexNi
 
 ; The line's end, with a bad byte's
-; place before it. LOAWHR is in the
+; place before it. LoaWhr is in the
 ; start-up overlay, still there here.
 
-  ld de,LOAWHR
-  jp OUTTEX
+  ld de,LoaWhr
+  jp outTex
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorReadByte
 
-READBYTE:
-  call TRMFLU
+readByte:
+  call trmFlu
 
 ; EditorReadByteLoop
 
-REABYTLO:
+reaBytLo:
   ld de,$00FF
   ld c,6
-  call CALLBDOS
+  call callBdos
   or a
-  jr z,REABYTLO
+  jr z,reaBytLo
   ret
 
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorReadEscapeByte
 
-REAESCBY:
+reaEscBy:
   ld hl,256
-  ld (SCRATCHA),hl
+  ld (ScratchA),hl
 
 ; EditorReadEscapeLoop
 
-REAESCLO:
+reaEscLo:
   ld de,$00FF
   ld c,6
-  call CALLBDOS
+  call callBdos
   or a
   ret nz
-  ld hl,(SCRATCHA)
+  ld hl,(ScratchA)
   dec hl
-  ld (SCRATCHA),hl
+  ld (ScratchA),hl
   ld a,h
   or l
-  jr nz,REAESCLO
+  jr nz,reaEscLo
   scf
   ret
 
 ;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorPrintHexNibble
 
-PRIHEXNI:
+priHexNi:
   and $0F
   add a,'0'
   cp '9'+1
-  jp c,OUTBYT
+  jp c,outByt
   add a,7
-  jp OUTBYT
+  jp outByt
 
 ; EditorMainCodeEnd
 
-MAICODEN:
+maiCodEn:

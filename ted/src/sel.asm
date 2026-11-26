@@ -17,36 +17,36 @@
 ; selection on a plain move. E is kept.
 ;@ROUTINE clobbers A,carry,zero,sign,parity,halfCarry,HL
 
-SELBEF:
+selBef:
 
-  ld hl,(CURSOR)
-  ld (SELOLD),hl
-  ld a,(SELSHF)
+  ld hl,(Cursor)
+  ld (SelOld),hl
+  ld a,(SelShf)
   or a
-  jr z,SELCLR
-  ld a,(SELON)
+  jr z,selClr
+  ld a,(SelOn)
   or a
   ret nz
-  ld (SELANC),hl
+  ld (SelAnc),hl
   inc a
-  ld (SELON),a
+  ld (SelOn),a
   ret
 
 ; Drop the selection; its rows are drawn
 ; again. DE is kept.
 ;@ROUTINE clobbers A,carry,zero,sign,parity,halfCarry,HL
 
-SELCLR:
+selClr:
 
-  ld a,(SELON)
+  ld a,(SelOn)
   or a
   ret z
   xor a
-  ld (SELON),a
+  ld (SelOn),a
   push de
-  ld hl,(SELLO)
-  ld de,(SELHI)
-  call SELDMG
+  ld hl,(SelLo)
+  ld de,(SelHi)
+  call selDmg
   pop de
   ret
 
@@ -55,55 +55,55 @@ SELCLR:
 ; new cursor drawn again.
 ;@ROUTINE clobbers A,carry,zero,sign,parity,halfCarry,DE,HL
 
-SELAFT:
+selAft:
 
   xor a
-  ld (SELSHF),a
-  ld a,(SELON)
+  ld (SelShf),a
+  ld a,(SelOn)
   or a
   ret z
-  ld hl,(SELANC)
-  ld de,(CURSOR)
-  call SELORD
-  ld (SELLO),hl
-  ld (SELHI),de
-  ld hl,(SELOLD)
-  ld de,(CURSOR)
+  ld hl,(SelAnc)
+  ld de,(Cursor)
+  call selOrd
+  ld (SelLo),hl
+  ld (SelHi),de
+  ld hl,(SelOld)
+  ld de,(Cursor)
 
 ; Offsets HL to DE, either order, join
 ; the range whose rows are drawn again.
 ;@ROUTINE in DE,HL clobbers A,carry,zero,sign,parity,halfCarry,DE,HL
 
-SELDMG:
+selDmg:
 
-  call SELORD
-  ld a,(SELDP)
+  call selOrd
+  ld a,(SelDp)
   or a
-  jr z,SELDM1
+  jr z,selDm1
   push de
-  ld de,(SELDLO)
-  call SELORD    ; HL the lower
+  ld de,(SelDlo)
+  call selOrd    ; HL the lower
   pop de
   push hl
-  ld hl,(SELDHI)
-  call SELORD    ; DE the higher
+  ld hl,(SelDhi)
+  call selOrd    ; DE the higher
   pop hl
 
 ; EditorSelectionDamageSet
 
-SELDM1:
+selDm1:
 
-  ld (SELDLO),hl
-  ld (SELDHI),de
+  ld (SelDlo),hl
+  ld (SelDhi),de
   ld a,1
-  ld (SELDP),a
+  ld (SelDp),a
   ret
 
 ; HL the lower and DE the higher of the
 ; two.
 ;@ROUTINE in DE,HL out DE,HL clobbers A,carry,zero,sign,parity,halfCarry
 
-SELORD:
+selOrd:
 
   push hl
   or a
@@ -117,87 +117,87 @@ SELORD:
 ; its start. NZ when it did. DE is kept.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,HL
 
-SELDEL:
+selDel:
 
-  ld a,(SELON)
+  ld a,(SelOn)
   or a
   ret z
   push de
-  ld hl,(SELLO)
-  ld (DOCSTA),hl
+  ld hl,(SelLo)
+  ld (DocSta),hl
   ex de,hl
-  ld hl,(SELHI)
+  ld hl,(SelHi)
   or a
   sbc hl,de
-  ld (DOCREM),hl
+  ld (DocRem),hl
   ld hl,0
-  ld (DOCINS),hl
-  ld (DOCINP),hl
-  call DOCSPL
+  ld (DocIns),hl
+  ld (DocInp),hl
+  call docSpl
   pop de
   ret c          ; kept: Z and carry
   xor a
-  ld (SELON),a
-  ld hl,(SELLO)
-  ld (CURSOR),hl
-  call BUFCHA
+  ld (SelOn),a
+  ld hl,(SelLo)
+  ld (Cursor),hl
+  call bufCha
   or 1           ; NZ, no carry
   ret
 
 ; ESC alone drops a selection, and with
 ; none rings as before.
 
-SELESC:
+selEsc:
 
-  ld a,(SELON)
+  ld a,(SelOn)
   or a
-  jp z,COMUNS
-  call SELCLR
+  jp z,comUns
+  call selClr
   or a
-  jp COMCOM
+  jp comCom
 
 ; ^C: the selection to TED.CLP, then
 ; dropped. ^X: to TED.CLP, then deleted.
 ; With none, or failing, the bell.
 
-SELCPY:
+selCpy:
 
-  call SELWRI
-  jp c,COMUNS
-  call SELCLR
+  call selWri
+  jp c,comUns
+  call selClr
   or a
-  jp COMCOM
+  jp comCom
 
 ; EditorSelectionCut
 
-SELCUT:
+selCut:
 
-  call SELWRI
-  jp c,COMUNS
-  call SELDEL
+  call selWri
+  jp c,comUns
+  call selDel
   or a
-  jp COMCOM
+  jp comCom
 
 ; ^V: a selection is replaced by
 ; TED.CLP's text. No file, or no room,
 ; rings.
 
-SELPST:
+selPst:
 
-  call SELDEL
-  call SELREA
-  jp COMCOM
+  call selDel
+  call selRea
+  jp comCom
 
-; The clipboard's FCB: TED.CLP on the
+; The clipboard's Fcb: TED.CLP on the
 ; load drive.
 ;@ROUTINE clobbers A,carry,zero,sign,parity,halfCarry,BC,DE,HL
 
-SELFCB:
+selFcb:
 
-  ld hl,SELTYP
-  call THOFCB
-  ld a,(LDRVL)
-  ld (TRAFCB),a
+  ld hl,SelTyp
+  call thoFcb
+  ld a,(LdrVl)
+  ld (TraFcb),a
   ret
 
 ; Write the selection to TED.CLP, ending
@@ -205,74 +205,74 @@ SELFCB:
 ; when the card refuses.
 ;@ROUTINE out carry clobbers A,zero,sign,parity,halfCarry,BC,DE,HL
 
-SELWRI:
+selWri:
 
-  ld a,(SELON)
+  ld a,(SelOn)
   or a
   scf
   ret z
-  call SELFCB
+  call selFcb
   ld c,19        ; the old one goes
   rst $18
-  call SELFCB
+  call selFcb
   ld c,22
   rst $18
   inc a
   scf
   ret z          ; the directory full
-  ld de,DMA
-  call SETDMA
-  ld hl,(SELLO)
-  ld (SELP),hl
+  ld de,Dma
+  call setDma
+  ld hl,(SelLo)
+  ld (SelP),hl
 
 ; Fill a record from the selection.
 
-SELWR1:
+selWr1:
 
-  ld de,DMA
+  ld de,Dma
   ld b,128
 
 ; EditorSelectionWriteByte
 
-SELWR2:
+selWr2:
 
-  ld hl,(SELP)
+  ld hl,(SelP)
   push de
-  ld de,(SELHI)
+  ld de,(SelHi)
   or a
   sbc hl,de
   pop de
-  jr nc,SELWR4   ; the end: ^Z fills
+  jr nc,selWr4   ; the end: ^Z fills
   push bc
   push de
-  ld hl,(SELP)
+  ld hl,(SelP)
   rst $20
   pop de
   pop bc
   ld (de),a
   inc de
-  ld hl,(SELP)
+  ld hl,(SelP)
   inc hl
-  ld (SELP),hl
-  djnz SELWR2
-  call SELWRR
+  ld (SelP),hl
+  djnz selWr2
+  call selWrr
   ret c
-  jr SELWR1
+  jr selWr1
 
 ; EditorSelectionWriteEnd
 
-SELWR4:
+selWr4:
 
   ld a,26
 
 ; EditorSelectionWritePad
 
-SELWR5:
+selWr5:
 
   ld (de),a
   inc de
-  djnz SELWR5
-  call SELWRR
+  djnz selWr5
+  call selWrr
   ret c
   ld c,16
   rst $18
@@ -285,7 +285,7 @@ SELWR5:
 ; One record written: carry when not.
 ;@ROUTINE out carry clobbers A,zero,sign,parity,halfCarry,BC,DE,HL
 
-SELWRR:
+selWrr:
 
   ld c,21
   rst $18
@@ -301,74 +301,74 @@ SELWRR:
 ; no room.
 ;@ROUTINE out carry clobbers A,zero,sign,parity,halfCarry,BC,DE,HL
 
-SELREA:
+selRea:
 
-  call SELFCB
+  call selFcb
   ld c,15
   rst $18
   inc a
   scf
   ret z          ; no clipboard
-  ld de,DMA
-  call SETDMA
+  ld de,Dma
+  call setDma
   xor a
-  ld (SELCR),a
+  ld (SelCr),a
 
 ; EditorSelectionReadRecord
 
-SELRE1:
+selRe1:
 
   ld c,20
   rst $18
   or a
   ret nz         ; its last record
-  ld hl,DMA
+  ld hl,Dma
   ld b,128
   ld c,0
 
 ; EditorSelectionReadCount
 
-SELRE2:
+selRe2:
 
   ld a,(hl)
   cp 26
-  jr z,SELRE3
+  jr z,selRe3
   inc hl
   inc c
-  djnz SELRE2
+  djnz selRe2
 
 ; C bytes before any ^Z; B 0 when the
 ; record has none.
 
-SELRE3:
+selRe3:
 
   push bc
-  ld hl,DMA
-  ld a,(SELCR)
+  ld hl,Dma
+  ld a,(SelCr)
   or a
-  jr z,SELRE4
+  jr z,selRe4
   xor a
-  ld (SELCR),a
+  ld (SelCr),a
   ld a,c
   or a
-  jr z,SELRE4
+  jr z,selRe4
   ld a,(hl)
   cp 10
-  jr nz,SELRE4   ; a CR alone is lost
+  jr nz,selRe4   ; a CR alone is lost
   push bc
-  call BUFINSNE  ; the CR and this LF
+  call bufInsNe  ; the CR and this LF
   pop bc
-  jr c,SELREF
-  ld hl,DMA+1
+  jr c,selReF
+  ld hl,Dma+1
   dec c
 
 ; EditorSelectionReadInsert
 
-SELRE4:
+selRe4:
 
   ld a,c
   or a
-  jr z,SELRE6
+  jr z,selRe6
   push hl
   ld e,c
   ld d,0
@@ -377,75 +377,75 @@ SELRE4:
   ld a,(hl)
   pop hl
   cp 13
-  jr nz,SELRE5
+  jr nz,selRe5
   pop af         ; B: 0 when no ^Z
   push af
   or a
-  jr nz,SELRE5   ; the end: kept
+  jr nz,selRe5   ; the end: kept
   ld a,1
-  ld (SELCR),a
+  ld (SelCr),a
   dec c
-  jr z,SELRE6
+  jr z,selRe6
 
 ; EditorSelectionReadSplice
 
-SELRE5:
+selRe5:
 
-  ld (DOCINP),hl
+  ld (DocInp),hl
   ld l,c
   ld h,0
-  ld (DOCINS),hl
+  ld (DocIns),hl
   ld hl,0
-  ld (DOCREM),hl
-  ld hl,(CURSOR)
-  ld (DOCSTA),hl
-  call DOCSPL
-  jr c,SELREF
-  ld hl,(CURSOR)
-  ld de,(DOCINS)
+  ld (DocRem),hl
+  ld hl,(Cursor)
+  ld (DocSta),hl
+  call docSpl
+  jr c,selReF
+  ld hl,(Cursor)
+  ld de,(DocIns)
   add hl,de
-  ld (CURSOR),hl
-  call BUFCHA
+  ld (Cursor),hl
+  call bufCha
 
 ; EditorSelectionReadNext
 
-SELRE6:
+selRe6:
 
   pop bc
   ld a,b
   or a
-  jp z,SELRE1    ; no ^Z yet
+  jp z,selRe1    ; no ^Z yet
   or a
   ret
 
 ; EditorSelectionReadFull
 
-SELREF:
+selReF:
 
   pop bc
   scf
   ret
 
 ; The selection in A's cell: bit 7 set
-; when RENPOI is in it. C is used.
+; when RenPoi is in it. C is used.
 ;@ROUTINE in A out A clobbers carry,zero,sign,parity,halfCarry,C,DE,HL
 
-SELATT:
+selAtt:
 
   ld c,a
-  ld a,(SELON)
+  ld a,(SelOn)
   or a
-  jr z,SELAT1
-  ld hl,(RENPOI)
-  call SELIN
-  jr nc,SELAT1
+  jr z,selAt1
+  ld hl,(RenPoi)
+  call selIn
+  jr nc,selAt1
   ld a,c
   or $80
   ret
 
 ; EditorSelectionAttributeNone
 
-SELAT1:
+selAt1:
 
   ld a,c
   ret
@@ -453,16 +453,16 @@ SELAT1:
 ; Carry when offset HL is selected.
 ;@ROUTINE in HL out carry clobbers A,zero,sign,parity,halfCarry,DE,HL
 
-SELIN:
+selIn:
 
   push hl
-  ld de,(SELLO)
+  ld de,(SelLo)
   or a
   sbc hl,de
   pop hl
   ccf
   ret nc         ; before it
-  ld de,(SELHI)
+  ld de,(SelHi)
   or a
   sbc hl,de
   ret
@@ -471,21 +471,21 @@ SELIN:
 ; after the row's text.
 ;@ROUTINE clobbers A,carry,zero,sign,parity,halfCarry,BC,DE,HL
 
-SELEOL:
+selEol:
 
-  ld a,(SELON)
+  ld a,(SelOn)
   or a
   ret z
-  ld hl,(LAYROWEN)
-  ld de,(LENGTH)
+  ld hl,(LayRowEn)
+  ld de,(Length)
   or a
   sbc hl,de
   ret nc         ; the last line's end
-  ld hl,(LAYROWEN)
-  call SELIN
+  ld hl,(LayRowEn)
+  call selIn
   ret nc
   ld a,$A0
-  jp RENCEL
+  jp renCel
 
 ; After Prepare: the rows of the range
 ; to draw again. With no damage they are
@@ -494,35 +494,35 @@ SELEOL:
 ; are Prepare's, or the new ones.
 ;@ROUTINE in A,B out A,B clobbers carry,zero,sign,parity,halfCarry,C,DE,HL
 
-SELMRG:
+selMrg:
 
   ld c,a
-  ld a,(SELDP)
+  ld a,(SelDp)
   or a
   ld a,c
   ret z
   xor a
-  ld (SELDP),a
+  ld (SelDp),a
   ld a,c
   cp 3
   ret z          ; all rows anyway
   push bc
-  ld hl,(SELDLO)
-  call SELROW
-  ld (SELX1),a
-  ld hl,(SELDHI)
-  call SELROW
-  ld (SELX2),a
+  ld hl,(SelDlo)
+  call selRow
+  ld (SelX1),a
+  ld hl,(SelDhi)
+  call selRow
+  ld (SelX2),a
   pop bc
   ld a,1
-  ld (SELXP),a
+  ld (SelXp),a
   ld a,c
   or a
   ret nz
-  ld a,(SELX1)   ; no damage: its first
+  ld a,(SelX1)   ; no damage: its first
   ld b,a         ; row now, the rest
   inc a          ; after
-  ld (SELX1),a
+  ld (SelX1),a
   ld a,1
   ret
 
@@ -530,21 +530,21 @@ SELMRG:
 ; rows shown.
 ;@ROUTINE in HL out A clobbers carry,zero,sign,parity,halfCarry,BC,DE,HL
 
-SELROW:
+selRow:
 
   ex de,hl
   ld c,0
-  ld a,(LAYROWCO)
+  ld a,(LayRowCo)
   ld b,a
 
 ; EditorSelectionRowLoop
 
-SELRW1:
+selRw1:
 
   ld a,c
   inc a
   cp b
-  jr nc,SELRW2
+  jr nc,selRw2
   push de
   push bc
   rst $28
@@ -552,70 +552,70 @@ SELRW1:
   pop de
   or a
   sbc hl,de
-  jr z,SELRW3
-  jr nc,SELRW2
+  jr z,selRw3
+  jr nc,selRw2
 
 ; EditorSelectionRowNext
 
-SELRW3:
+selRw3:
 
   inc c
-  jr SELRW1
+  jr selRw1
 
 ; EditorSelectionRowDone
 
-SELRW2:
+selRw2:
 
   ld a,c
   ret
 
 ; After the damage's rows, the range's:
-; DISROW and DISENDRO set, NC. Carry
+; DisRow and DisEndRo set, NC. Carry
 ; when none is waiting.
 ;@ROUTINE out A,carry clobbers zero,sign,parity,halfCarry,B
 
-SELXTR:
+selXtr:
 
-  ld a,(SELXP)
+  ld a,(SelXp)
   or a
   scf
   ret z
   xor a
-  ld (SELXP),a
-  ld a,(SELX2)
+  ld (SelXp),a
+  ld a,(SelX2)
   ld b,a
-  ld a,(SELX1)
+  ld a,(SelX1)
   cp b
-  jr z,SELXT1
+  jr z,selXt1
   ccf
   ret c          ; nothing after the
                  ; first
 
 ; EditorSelectionExtraSet
 
-SELXT1:
+selXt1:
 
-  ld (DISROW),a
+  ld (DisRow),a
   ld a,b
   inc a
-  ld (DISENDRO),a
+  ld (DisEndRo),a
   or a
   ret
 
 ; The clipboard's type, and the state.
 
-SELTYP:   DB    "CLP"
-SELON:    DB    0
-SELSHF:   DB    0
-SELCR:    DB    0
-SELDP:    DB    0
-SELXP:    DB    0
-SELX1:    DB    0
-SELX2:    DB    0
-SELANC:   DW    0
-SELOLD:   DW    0
-SELLO:    DW    0
-SELHI:    DW    0
-SELDLO:   DW    0
-SELDHI:   DW    0
-SELP:     DW    0
+SelTyp:   DB    "CLP"
+SelOn:    DB    0
+SelShf:   DB    0
+SelCr:    DB    0
+SelDp:    DB    0
+SelXp:    DB    0
+SelX1:    DB    0
+SelX2:    DB    0
+SelAnc:   DW    0
+SelOld:   DW    0
+SelLo:    DW    0
+SelHi:    DW    0
+SelDlo:   DW    0
+SelDhi:   DW    0
+SelP:     DW    0

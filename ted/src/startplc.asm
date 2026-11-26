@@ -10,189 +10,189 @@
 ; MAIN, then the area's only .ASM. With
 ; none of those the buffer starts
 ; unnamed. Takes nothing. Returns the
-; name in the FCB, and STLINE, STREST,
-; STSTA. Changes all.
+; name in the Fcb, and StLine, StRest,
+; StSta. Changes all.
 
-STCHOS:
-  ld a,(FCB+1)
+stChos:
+  ld a,(Fcb+1)
   cp ' '         ; Blank: no name on the
                  ; tail.
-  jr z,STCH0     ; No name: the bare
+  jr z,stCh0     ; No name: the bare
                  ; rule.
   ld a,1         ; Marks a named start.
-  ld (STTAIL0),a
-  ld a,(MAINNM)  ; Did TED.PRJ give a
+  ld (stTail0),a
+  ld a,(MainNm)  ; Did TED.PRJ give a
                  ; MAIN?
   cp ' '
-  jr nz,STCH02   ; MAIN stands, so
+  jr nz,stCh02   ; MAIN stands, so
                  ; pending MAIN is not
                  ; used.
-  ld a,(SESFL2)
+  ld a,(SesFl2)
   and 2          ; A chained open or
                  ; flip keeps pending
                  ; MAIN.
-  jr nz,STCH02
-  ld hl,SESPMN   ; A name typed on the
+  jr nz,stCh02
+  ld hl,SesPmn   ; A name typed on the
                  ; tail clears it.
-  call STCLRN
+  call stClrn
 
 ; A flip back to the work file gets
 ; its place.
 
-STCH02:
-  ld a,(SESFL2)  ; The second flags.
+stCh02:
+  ld a,(SesFl2)  ; The second flags.
   and 1          ; The place flag.
-  jr z,STCH03
-  ld hl,(STLINE)
+  jr z,stCh03
+  ld hl,(StLine)
   ld a,h
   or l
-  jr nz,STCH03   ; A line on the tail
+  jr nz,stCh03   ; A line on the tail
                  ; wins.
-  ld hl,FCB+1
-  ld de,SESWRK
+  ld hl,Fcb+1
+  ld de,SesWrk
   ld b,11        ; All 11 must agree.
                  ; The tail's name must
                  ; be the work file's.
 
-STCH04:
+stCh04:
   ld a,(de)
   cp (hl)
-  jr nz,STCH03   ; Different: a plain
+  jr nz,stCh03   ; Different: a plain
                  ; open at the top.
   inc hl
   inc de
-  djnz STCH04
-  ld a,1         ; STPLAC restores the
+  djnz stCh04
+  ld a,1         ; stPlac restores the
                  ; saved place.
-  ld (STREST),a
+  ld (StRest),a
 
 ; With a name, a bad TED.PRJ is only
 ; a message.
 
-STCH03:
-  ld hl,(STBAD)  ; Was TED.PRJ bad?
+stCh03:
+  ld hl,(StBad)  ; Was TED.PRJ bad?
   ld a,h
   or l
   ret z          ; Valid: nothing to
                  ; show.
-  jr STCHBT      ; Shared with the bare
+  jr stChbt      ; Shared with the bare
                  ; rule. The bare rule
                  ; starts with a bad
                  ; TED.PRJ.
 
-STCH0:
-  ld hl,(STBAD)
+stCh0:
+  ld hl,(StBad)
   ld a,h
   or l
-  jr z,STCH1     ; Valid: on down the
+  jr z,stCh1     ; Valid: on down the
                  ; rule.
 
 ; Open it at the bad line.
 
-  ld (STLINE),hl
-  ld hl,STPNAM
-  call STSETF    ; The file to open. The
+  ld (StLine),hl
+  ld hl,StPnam
+  call stSetf    ; The file to open. The
                  ; message, for either
                  ; kind of start.
 
-STCHBT:
+stChbt:
   ld a,STAPRJ
-  ld (STSTA),a   ; Shown at the first
+  ld (StSta),a   ; Shown at the first
                  ; draw.
   ret
 
 ; An error held and not yet shown
 ; comes next.
 
-STCH1:
-  ld a,(SESFLG)
+stCh1:
+  ld a,(SesFlg)
 
 ; Held, and not yet shown?
 
   and SFERR+SFSHO
   cp SFERR
-  jr nz,STCH2    ; No: on down the rule.
-  ld hl,SESEFL
-  call STSETF    ; The error's file is
+  jr nz,stCh2    ; No: on down the rule.
+  ld hl,SesEfl
+  call stSetf    ; The error's file is
                  ; the one to open.
 
 ; The error's line and column.
 
-  ld hl,(SESELN)
+  ld hl,(SesEln)
 
-; For STPLAC.
+; For stPlac.
 
-  ld (STLINE),hl
-  ld a,(SESECL)
-  ld (STCOL),a   ; For STPLAC too.
+  ld (StLine),hl
+  ld a,(SesEcl)
+  ld (StCol),a   ; For stPlac too.
   ld a,2         ; If the file won't
                  ; load, the error goes.
-  ld (STREST),a
-  ld hl,SESFLG
+  ld (StRest),a
+  ld hl,SesFlg
   set 2,(hl)     ; Shown once. The next
                  ; bare start has the
                  ; place.
   ld a,STAERR
-  ld (STSTA),a   ; Shown at the first
+  ld (StSta),a   ; Shown at the first
                  ; draw.
   ret
 
 ; Then the work file, at its place.
 
-STCH2:
-  ld hl,SESWRK   ; The work file's name.
+stCh2:
+  ld hl,SesWrk   ; The work file's name.
   ld a,(hl)
   cp ' '
-  jr z,STCH3     ; None: on down the
+  jr z,stCh3     ; None: on down the
                  ; rule.
-  call STSETF    ; It reopens.
-  ld a,1         ; STPLAC restores its
+  call stSetf    ; It reopens.
+  ld a,1         ; stPlac restores its
                  ; place.
-  ld (STREST),a
+  ld (StRest),a
 
 ; Shows a failed build's text with no
 ; place, once: on the file that opens,
 ; work file or not, the shown flag set
 ; so the next start doesn't repeat it.
 ; Takes the session. Changes A, HL, the
-; shown flag and STSTA.
+; shown flag and StSta.
 
-STNOTE:
-  ld a,(SESFLG)
+stNote:
+  ld a,(SesFlg)
   and SFNOPL     ; A failed build with
                  ; no place, not yet
                  ; shown?
   cp SFBLD
   ret nz         ; Anything else has no
                  ; message.
-  ld a,(SESTLN)
+  ld a,(SesTln)
   or a
   ret z          ; An empty record has
                  ; no text to show.
-  ld hl,SESFLG
+  ld hl,SesFlg
   set 2,(hl)     ; Shown once, on
                  ; whatever file opens.
   ld a,STAERR
-  ld (STSTA),a
+  ld (StSta),a
   ret
 
 ; No work file: MAIN, then the
 ; only .ASM.
 
-STCH3:
-  call STNOTE    ; The text shows here
+stCh3:
+  call stNote    ; The text shows here
                  ; too, and only here.
-  ld hl,MAINNM   ; TED.PRJ's MAIN.
+  ld hl,MainNm   ; TED.PRJ's MAIN.
   ld a,(hl)
   cp ' '
-  jr nz,STSETF   ; MAIN is the file.
-  ld de,DMA      ; The search returns
+  jr nz,stSetf   ; MAIN is the file.
+  ld de,Dma      ; The search returns
                  ; directory records
                  ; here.
-  call SETDMA    ; The DMA's four
+  call setDma    ; The Dma's four
                  ; directory entries.
-  ld hl,TRAFCB
-  ld a,(SESDRV)  ; The drive STDRVS
+  ld hl,TraFcb
+  ld a,(SesDrv)  ; The drive stDrvs
                  ; opens on for a bare
                  ; start:
   ld (hl),a      ; the session's, 0 for
@@ -203,11 +203,11 @@ STCH3:
 ; ????????.ASM matches every .ASM in
 ; the area.
 
-STCH4:
+stCh4:
   ld (hl),'?'    ; Any character
                  ; matches.
   inc hl
-  djnz STCH4
+  djnz stCh4
   ld (hl),'A'    ; The type is fixed.
   inc hl
   ld (hl),'S'
@@ -220,7 +220,7 @@ STCH4:
                  ; buffer stays unnamed.
   ret nc
   push af        ; The first's place in
-                 ; the DMA's four
+                 ; the Dma's four
                  ; entries.
   ld c,18        ; Search for the next.
   rst $18
@@ -239,17 +239,17 @@ STCH4:
   add a,1        ; Past the entry's user
                  ; byte to its name.
   ld e,a         ; The entry's offset in
-                 ; the DMA.
+                 ; the Dma.
   ld d,0
-  ld hl,DMA
+  ld hl,Dma
   add hl,de      ; HL at the entry's
                  ; 11-byte name.
 
 ; Sets the 11 bytes at HL as the file to
 ; open. Takes HL. Changes BC, DE, HL.
 
-STSETF:
-  ld de,FCB+1    ; The FCB's name field.
+stSetf:
+  ld de,Fcb+1    ; The Fcb's name field.
   ld bc,11
   ldir
   ret
@@ -258,53 +258,53 @@ STSETF:
 ; the saved place, or the line and
 ; column asked for. The view then
 ; follows the cursor at the first draw.
-; Takes STREST, STLINE and STCOL.
-; Returns CURSOR set, and TOP for a
+; Takes StRest, StLine and StCol.
+; Returns Cursor set, and Top for a
 ; saved place. Changes all.
 
-STPLAC:
-  ld a,(STREST)  ; Set by STCHOS, 0 when
+stPlac:
+  ld a,(StRest)  ; Set by stChos, 0 when
                  ; nothing is to
                  ; restore.
   dec a          ; Only 1 is a saved
                  ; place.
-  jr nz,STPL1    ; 0 or 2: a line and
+  jr nz,stPl1    ; 0 or 2: a line and
                  ; column.
-  ld hl,(SESCUR)
-  call STCLMP    ; A file changed
+  ld hl,(SesCur)
+  call stClmp    ; A file changed
                  ; elsewhere may be
                  ; shorter.
-  call STCRLF    ; Never between a CR
+  call stCrlf    ; Never between a CR
                  ; and its LF.
-  ld (CURSOR),hl
+  ld (Cursor),hl
   ex de,hl       ; DE keeps the cursor.
 
 ; The saved top.
 
-  ld hl,(SESVTP)
+  ld hl,(SesVtp)
   or a
   sbc hl,de      ; Compares the two.
   add hl,de      ; HL restored, SBC's
                  ; carry kept.
-  jr c,STPLA1    ; A top before the
+  jr c,stPla1    ; A top before the
                  ; cursor stands.
   ex de,hl       ; A top past the cursor
                  ; becomes the cursor.
                  ; The top goes to its
                  ; line's start.
 
-STPLA1:
-  call NAVLINST
-  ld (TOP),hl
+stPla1:
+  call navLinSt
+  ld (Top),hl
   ret
 
 ; A line and column, if any.
 
-STPL1:
+stPl1:
 
 ; The line asked for.
 
-  ld bc,(STLINE)
+  ld bc,(StLine)
   ld a,b
   or c
   ret z          ; No requested line:
@@ -314,32 +314,32 @@ STPL1:
                  ; HL at the line's
                  ; start.
 
-STPW1:
+stPw1:
   dec bc         ; Line 1 needs no walk.
   ld a,b
   or c
-  jr z,STPW8     ; At the line asked
+  jr z,stPw8     ; At the line asked
                  ; for.
   push bc
   push hl
-  call NAVNEXLI  ; HL the next line,
+  call navNexLi  ; HL the next line,
                  ; carry at the text's
                  ; end.
   pop de         ; This line's start,
                  ; for a walk past the
                  ; end.
   pop bc
-  jr c,STPW7     ; No next line.
+  jr c,stPw7     ; No next line.
   push de        ; DE holds the line's
                  ; start.
-  ld de,(LENGTH)
+  ld de,(Length)
   or a
   sbc hl,de      ; Compares HL with the
                  ; length.
   add hl,de      ; Leaves HL and the
                  ; zero flag from SBC.
   pop de
-  jr nz,STPW1    ; Not the end: on to
+  jr nz,stPw1    ; Not the end: on to
                  ; the next line. Past
                  ; the end: the empty
                  ; line after a final LF
@@ -347,47 +347,47 @@ STPW1:
                  ; last real one is
                  ; used.
 
-STPW7:
+stPw7:
   ex de,hl       ; HL at the last line's
                  ; start. Then along the
                  ; line, for a build
                  ; error.
 
-STPW8:
-  ld a,(STCOL)   ; The error's column.
+stPw8:
+  ld a,(StCol)   ; The error's column.
   or a
-  jr z,STPW9     ; No column.
+  jr z,stPw9     ; No column.
   ld b,a         ; The count, from 1.
                  ; Column less one
                  ; bytes, to the line's
                  ; end.
 
-STPW2:
+stPw2:
   dec b          ; Column 1 is the
                  ; line's start.
-  jr z,STPW9
+  jr z,stPw9
   push bc
   push hl
-  call BUFBYTAT  ; A the byte at HL,
+  call bufBytAt  ; A the byte at HL,
                  ; carry at the text's
                  ; end.
   pop hl
   pop bc
-  jr c,STPW9     ; The text's end.
+  jr c,stPw9     ; The text's end.
   cp 13          ; The CR ends the line.
-  jr z,STPW9
+  jr z,stPw9
   cp 10          ; So does a bare LF.
-  jr z,STPW9
+  jr z,stPw9
   inc hl         ; One byte along.
-  jr STPW2
+  jr stPw2
 
 ; Wherever the walk stopped.
 
-STPW9:
+stPw9:
 
 ; The new cursor.
 
-  ld (CURSOR),hl
+  ld (Cursor),hl
   ret
 
 ; Keeps the cursor from falling between
@@ -395,14 +395,14 @@ STPW9:
 ; the CR. Takes HL. Returns HL. Changes
 ; A, BC, DE.
 
-STCRLF:
+stCrlf:
   ld a,h
   or l
   ret z          ; Offset 0 has nothing
                  ; before it.
-  push hl        ; BUFBYTAT doesn't keep
+  push hl        ; bufBytAt doesn't keep
                  ; HL.
-  call BUFBYTAT  ; A the byte at the
+  call bufBytAt  ; A the byte at the
                  ; cursor.
   pop hl
   cp 10
@@ -410,7 +410,7 @@ STCRLF:
                  ; a CR.
   dec hl         ; The byte before it.
   push hl
-  call BUFBYTAT
+  call bufBytAt
   pop hl
   cp 13
   ret z          ; The LF has its CR: HL
@@ -424,11 +424,11 @@ STCRLF:
 ; the text's length unless it was cut,
 ; then at the old HL. Changes DE, HL.
 
-STCLMP:
+stClmp:
 
 ; The text's length.
 
-  ld de,(LENGTH)
+  ld de,(Length)
   or a
   sbc hl,de      ; Compares the two.
   add hl,de      ; HL restored, SBC's
@@ -440,51 +440,51 @@ STCLMP:
   ret
 
 ; The line a run chains, as templates
-; for BLDTXT: the name alone, the
+; for bldTxt: the name alone, the
 ; way back.
 
-STTPLR:   DB    2,0
-STTPLT:   DB    "!",3,"TED",0
+StTplr:   DB    2,0
+StTplt:   DB    "!",3,"TED",0
 
 ; Printed by function 9, which stops at
 ; the $.
 
-STWATX:   DB    "Press a key$"
+StWatx:   DB    "Press a key$"
 
 ; TED.PRJ's keys in number order, each
 ; with its 0, and a 0 to end them.
 
-STKEYS:   DB    "MAIN",0,"ARGS",0,0
+StKeys:   DB    "MAIN",0,"ARGS",0,0
 
 ; TED.PRJ as the file to open, in
-; FCB form.
+; Fcb form.
 
-STPNAM:   DB    "TED     PRJ"
-PRJTYP:   DB    "PRJ"
+StPnam:   DB    "TED     PRJ"
+PrjTyp:   DB    "PRJ"
 
 ; Any type, for the search of TED.???
 ; before the recovery.
 
-STQTYP:   DB    "???"
+StQtyp:   DB    "???"
 
 ; The keys a rewrite adds, padded so
 ; that their values line up.
 
-STMKEY:   DB    "MAIN   ",0
+StMkey:   DB    "MAIN   ",0
 
 ; Comment appended to a promoted
 ; MAIN entry, the build's tool after
 ; it, then the line's end.
 
-STLEAR:   DB    " ; learned from ",0
-STLEND:   DB    13,10,0
+StLear:   DB    " ; learned from ",0
+StLend:   DB    13,10,0
 
 ; The announcement's front: 10 bytes,
 ; with no 0.
 
-STANT:    DB    "TED.PRJ: "
+StaNt:    DB    "TED.PRJ: "
 
 ; EditorStartEnd
 
-STAEND:
-STPLIM    EQU   STAEND+1024
+staEnd:
+StPlim    EQU   staEnd+1024
