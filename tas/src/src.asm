@@ -8,19 +8,19 @@
 ; the include stack keeps its file's
 ; place as a record and an offset.
 
-; OPENSRC opens the file whose FCB is at
+; openSrc opens the file whose FCB is at
 ; CURF and fills the window. A file that
 ; cannot be opened is an error. Returns
 ; HL at the file's first byte.
 
-OPENSRC:
+openSrc:
   ld de,(CURF)
   ld c,FBOPEN
   call BDOS      ; Open returns FFh if
                  ; the file is not
                  ; there.
   inc a
-  jp z,ERFILE
+  jp z,erFile
   ld hl,0        ; The record count
                  ; identifies the
                  ; resume point.
@@ -31,18 +31,18 @@ OPENSRC:
   ld (EOFF),a    ; EOFF says the window
                  ; holds the file's end.
   ld de,WBUF
-  call FILLW     ; Starting at the
+  call fillW     ; Starting at the
                  ; window's first byte.
   ld hl,WBUF     ; The first line is the
                  ; window's first byte.
   ret
 
-; FILLW reads whole records into the
+; fillW reads whole records into the
 ; window at DE while they fit, then
 ; writes the sentinels after them. Sets
 ; WEND, and EOFF if the file ran out.
 
-FILLW:
+fillW:
 
 ; A record fits if it can start by here.
 
@@ -68,8 +68,8 @@ FILLW:
                  ; error, not an end.
   jr z,.eof
   or a
-  jp nz,ERREAD
-  call SPINSTEP  ; One tick per source
+  jp nz,erRead
+  call spinStep  ; One tick per source
                  ; record read.
   ld hl,(RECS)   ; RECS counts records
                  ; read from this file.
@@ -79,7 +79,7 @@ FILLW:
   add hl,de      ; Advance past the
                  ; record just read.
   ex de,hl
-  jr FILLW
+  jr fillW
 
 .eof:
   ld a,1
@@ -99,7 +99,7 @@ FILLW:
                  ; feed.
   ret
 
-; REFILL slides the window, HL at a
+; refill slides the window, HL at a
 ; line's start in its last part: what
 ; remains moves to the start and more is
 ; read. Returns HL at the same line.
@@ -107,7 +107,7 @@ FILLW:
 ; nothing to do. A line that passed the
 ; sentinel is too long.
 
-REFILL:
+refill:
   ld a,(EOFF)
   or a           ; Reading can stop once
                  ; the file has ended.
@@ -118,7 +118,7 @@ REFILL:
   or a
   sbc hl,de      ; HL is the bytes to
                  ; keep.
-  jp c,ERLINE    ; Past WEND: the line
+  jp c,erLine    ; Past WEND: the line
                  ; ate the sentinel.
   ld b,h
   ld c,l
@@ -133,13 +133,13 @@ REFILL:
                  ; down.
 
 .none:
-  call FILLW     ; DE is now just after
+  call fillW     ; DE is now just after
                  ; it.
   ld hl,WBUF     ; Same line, new
                  ; address.
   ret
 
-; INCNAME reads a quoted file name into
+; incName reads a quoted file name into
 ; INCFCB, HL after the opening quote,
 ; and leaves HL after the closing one. A
 ; directory is dropped: the name after
@@ -147,7 +147,7 @@ REFILL:
 ; current drive. Letters, digits and
 ; _ only.
 
-INCNAME:
+incName:
   ld d,h
   ld e,l
 
@@ -203,7 +203,7 @@ INCNAME:
 
 .close:
   cp '"'
-  jp nz,ERINCL   ; Anything else in the
+  jp nz,erIncl   ; Anything else in the
                  ; name is an error.
   inc hl
 
@@ -212,7 +212,7 @@ INCNAME:
   ld a,(INCFCB+1)
   cp ' '         ; Blank first
                  ; character: no name.
-  jp z,ERINCL
+  jp z,erIncl
   ret
 
 .part:
@@ -231,7 +231,7 @@ INCNAME:
   inc b          ; A ninth character is
                  ; an error.
   dec b
-  jp z,ERINCL
+  jp z,erIncl
   ld (de),a      ; Stored folded to
                  ; upper case.
   inc de
@@ -245,17 +245,17 @@ INCNAME:
                  ; see.
   ret
 
-; NEWNAME records a file at HL's 11
+; newName records a file at HL's 11
 ; bytes: state open, at the head of the
 ; file list. Returns HL at the record.
 ; Error messages and pending references
 ; use it.
 
-NEWNAME:
+newName:
   push hl
   ld bc,NAMESZ   ; File records stay for
                  ; the whole build.
-  call ALLOC
+  call alloc
   ld de,(NAMEL)
   ld (hl),e      ; Link at the head of
                  ; the file list.
@@ -271,7 +271,7 @@ NEWNAME:
   inc a          ; The 256th file does
                  ; not fit the part
                  ; byte.
-  jp z,ERINC2
+  jp z,erInc2
   ld (NPARTS),a
   inc hl
   ex de,hl       ; DE at the record's
@@ -290,7 +290,7 @@ NEWNAME:
                  ; head.
   ret
 
-; PUSHFILE starts the file named in
+; pushFile starts the file named in
 ; INCFCB, HL at the next line of the
 ; current one. A file assembled already
 ; is skipped, one still open is a cycle.
@@ -300,7 +300,7 @@ NEWNAME:
 ; next line to read, in whichever file
 ; that is.
 
-PUSHFILE:
+pushFile:
   ld (SRCP),hl   ; The line to go on
                  ; from, if nothing
                  ; happens.
@@ -337,7 +337,7 @@ PUSHFILE:
   ld a,(hl)      ; State 1 is open, 2
                  ; finished.
   dec a
-  jp z,ERCYC     ; Still open: it is
+  jp z,erCyc     ; Still open: it is
                  ; including itself.
   ld hl,(SRCP)
   ret            ; Finished: skipped, as
@@ -357,7 +357,7 @@ PUSHFILE:
                  ; more.
   cp MAXDEEP-1   ; MAXDEEP-1 includes
                  ; under the root.
-  jp nc,ERINC2
+  jp nc,erInc2
   inc a
   ld (DEPTH),a   ; One level deeper.
   ld ix,(CURF)   ; Fill in the parent's
@@ -456,11 +456,11 @@ PUSHFILE:
   inc de
   djnz .clr
   ld hl,INCFCB+1
-  call NEWNAME   ; Record this file
+  call newName   ; Record this file
                  ; for once-only checks.
   push hl        ; It becomes current
                  ; once it has opened.
-  call OPENSRC   ; An error there names
+  call openSrc   ; An error there names
                  ; the %INCLUDE line.
   ex (sp),hl
 
@@ -477,14 +477,14 @@ PUSHFILE:
                  ; file's first line.
   ret
 
-; FILEEND ends a file. The root's end
+; fileEnd ends a file. The root's end
 ; finishes the build. Otherwise the
 ; parent's frame comes back: its window
 ; is read again from the record holding
 ; its next line, and assembly goes
 ; on there.
 
-FILEEND:
+fileEnd:
   ld hl,(CURNAME)
   inc hl         ; HL at the record's
                  ; state.
@@ -493,7 +493,7 @@ FILEEND:
   ld a,(DEPTH)
   or a           ; The root has no
                  ; parent frame.
-  jp z,FINISH
+  jp z,finish
   dec a
   ld (DEPTH),a   ; One include fewer.
   ld ix,(CURF)
@@ -544,7 +544,7 @@ FILEEND:
                  ; known.
   ld (EOFF),a
   ld de,WBUF
-  call FILLW     ; Fill the window from
+  call fillW     ; Fill the window from
                  ; the resume record.
   ld ix,(CURF)
 
@@ -556,16 +556,16 @@ FILEEND:
   ld hl,WBUF     ; Add the offset to the
                  ; window's start.
   add hl,de
-  jp NEWLINE     ; HL is the parent's
+  jp newLine     ; HL is the parent's
                  ; next line.
 
-; SPINSTEP turns the mark on the first
+; spinStep turns the mark on the first
 ; source record and each eighth after.
 ; It preserves the main registers and
 ; IX/IY even across console BDOS calls.
 ; No clock, interrupt or RST is needed.
 
-SPINSTEP:
+spinStep:
   push af        ; The caller's flags.
   ld a,(SPINTICK)
   inc a          ; Eight-bit wrap keeps
@@ -590,12 +590,12 @@ SPINSTEP:
   ld hl,SPINMARK
   add hl,de      ; The mark's address.
   ld e,(hl)
-  call SPINCHAR
+  call spinChar
   ld e,8         ; Leave the cursor on
                  ; the mark.
-  call SPINCHAR
+  call spinChar
   ld a,1
-  ld (SPINON),a  ; SPINCLR now owns a
+  ld (SPINON),a  ; spinClr now owns a
                  ; visible character.
   pop hl
   pop de
@@ -605,12 +605,12 @@ SPINSTEP:
   pop af
   ret
 
-; SPINCLR erases only a shown mark.
+; spinClr erases only a shown mark.
 ; Call before messages, and before
-; ERROR enables the diagnostic recorder.
+; error enables the diagnostic recorder.
 ; All main registers may change.
 
-SPINCLR:
+spinClr:
   ld a,(SPINON)
   or a           ; Usage/open failures
                  ; may have no mark.
@@ -619,15 +619,15 @@ SPINCLR:
   ld (SPINON),a
   ld e,' '       ; Erase and return the
                  ; cursor to its place.
-  call SPINCHAR
+  call spinChar
   ld e,8
 
-; SPINCHAR bypasses PRCH and TED.ERR.
-; WBDOS preserves IX and IY. Function 6
+; spinChar bypasses prCh and TED.ERR.
+; wBdos preserves IX and IY. Function 6
 ; avoids console echo and flow control.
 
-SPINCHAR:
+spinChar:
   ld c,6         ; Direct console.
-  jp WBDOS
+  jp wBdos
 
 SPINMARK: DB    124,47,45,92

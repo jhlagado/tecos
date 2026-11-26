@@ -4,14 +4,14 @@
 ; source pointer stays in HL throughout
 ; the parser.
 
-; NEWLINE starts a line with HL at its
+; newLine starts a line with HL at its
 ; first byte. It slides the source
 ; window if the line starts too near the
 ; window's end, keeps the line's start
 ; for error columns, counts the line and
 ; checks the room.
 
-NEWLINE:
+newLine:
   ld a,h
   cp WNLIMH      ; Does this line start
                  ; on the last page?
@@ -19,7 +19,7 @@ NEWLINE:
 ; Yes: the window moves on, a
 ; page ahead.
 
-  call nc,REFILL
+  call nc,refill
   ld (LINEP),hl  ; Columns are measured
                  ; from this address.
   ld (ERRP),hl   ; An error now points
@@ -31,11 +31,11 @@ NEWLINE:
   inc de
   ld (LINENO),de
 
-  call ROOMQ     ; Room for the line's
+  call roomQ     ; Room for the line's
                  ; bytes, before it is
                  ; read.
 
-; STMT reads the statement on this line.
+; stmt reads the statement on this line.
 ; It reads the first name and checks
 ; whether it is a label, an instruction,
 ; a directive or the name of an equate,
@@ -43,18 +43,18 @@ NEWLINE:
 ; handles that. A blank line goes
 ; straight on.
 
-STMT:
-  call SKIPB
+stmt:
+  call skipB
   ld (ERRP),hl   ; Errors in this
                  ; statement point here.
   ld (MNPOS),hl  ; Form errors will name
                  ; the operation.
   cp '%'         ; % at a line's start
                  ; is a directive.
-  jp z,PERCENT
-  call EOLQ      ; A comment, or
+  jp z,percent
+  call eolQ      ; A comment, or
                  ; nothing, on the line.
-  jp z,LINEEND   ; On to the next line.
+  jp z,lineEnd   ; On to the next line.
   cp '.'         ; A period starts a
                  ; private name.
   jr z,.priv
@@ -67,7 +67,7 @@ STMT:
   cp 'A'         ; A class of 'A' or
                  ; above is a letter or
                  ; _.
-  jp c,ERBEG     ; Nothing else starts a
+  jp c,erBeg     ; Nothing else starts a
                  ; statement.
   xor a          ; A of zero marks a
                  ; global name.
@@ -75,7 +75,7 @@ STMT:
 
 .priv:
   inc hl         ; Past the period.
-  call NAMEQ     ; A name must follow
+  call nameQ     ; A name must follow
                  ; it.
   ld a,1         ; A of one marks a
                  ; private name.
@@ -83,74 +83,74 @@ STMT:
 .name:
   ld (PRIVF),a   ; PRIVF selects the
                  ; symbol table used
-                 ; by LOOKUP.
-  call GETNAME   ; The name, folded,
+                 ; by lookup.
+  call getName   ; The name, folded,
                  ; into NAMBUF.
-  call SKIPB     ; What follows the
+  call skipB     ; What follows the
                  ; name?
   cp ':'         ; A colon makes it a
                  ; label, whatever it
                  ; spells.
-  jr z,DOLABEL   ; So LD: is a legal
+  jr z,doLabel   ; So LD: is a legal
                  ; label.
   ld a,(PRIVF)   ; A private name cannot
                  ; be an operation.
   or a
   jr nz,.equ
-  call MNLOOK    ; Z and DE at the entry
+  call mnLook    ; Z and DE at the entry
                  ; if it is an
                  ; operation.
-  jr z,OPERATE
+  jr z,operate
 
 .equ:
-  call ISEQU     ; Otherwise only NAME
+  call isEqu     ; Otherwise only NAME
                  ; EQU value is left.
-  jp nz,ERUNK    ; Nothing it could be.
+  jp nz,erUnk    ; Nothing it could be.
 
-; DOEQU finishes NAME EQU value with HL
+; doEqu finishes NAME EQU value with HL
 ; at the value. The symbol record comes
 ; first since evaluating the value
 ; reuses NAMBUF. The value must be known
 ; now; an equate leaves the private
 ; scope open.
 
-DOEQU:
+doEqu:
   push hl        ; The source waits
                  ; while the record is
                  ; found.
-  call LOOKUP    ; HL is the name's
+  call lookup    ; HL is the name's
                  ; record.
   ex (sp),hl     ; The record waits; HL
                  ; is the source again.
-  call EXPR      ; C:DE and B are the
+  call expr      ; C:DE and B are the
                  ; value.
   bit 7,b        ; Bit 7 of the kind:
                  ; not known yet.
-  jp nz,ERKNOW   ; An equate's value
+  jp nz,erKnow   ; An equate's value
                  ; must be known now.
   ex (sp),hl     ; HL is the record, the
                  ; source on the stack.
-  call DEFINE    ; This also patches
+  call define    ; This also patches
                  ; what waits on the
                  ; name.
   pop hl         ; The source again.
-  jr STMTEND     ; The statement ends
+  jr stmtEnd     ; The statement ends
                  ; here.
 
-; DOLABEL defines the name in NAMBUF as
+; doLabel defines the name in NAMBUF as
 ; a label, HL at its colon. LABEL: EQU
 ; value is an equate after all. A global
 ; label closes the private scope first.
 ; If an operation follows the label on
 ; the line it is run from here.
 
-DOLABEL:
+doLabel:
   inc hl         ; Past the colon.
-  call SKIPB     ; What follows the
+  call skipB     ; What follows the
                  ; colon?
-  call ISEQU     ; LABEL: EQU value is
+  call isEqu     ; LABEL: EQU value is
                  ; an equate after all.
-  jr z,DOEQU
+  jr z,doEqu
   push hl        ; The source waits over
                  ; the definition.
   ld a,(PRIVF)
@@ -160,7 +160,7 @@ DOLABEL:
 ; A private label stays in its scope.
 
   jr nz,.private
-  call CLOSESC   ; A global label ends
+  call closeSc   ; A global label ends
                  ; the last scope.
   ld a,1         ; Private labels are
                  ; legal from now on.
@@ -169,10 +169,10 @@ DOLABEL:
                  ; private scope.
 
 .private:
-  call LOOKUP    ; HL is the label's
+  call lookup    ; HL is the label's
                  ; record.
   push hl
-  call HERE      ; DE is the cursor's
+  call here      ; DE is the cursor's
                  ; address: the value.
   pop hl         ; HL is the record.
   ld c,0         ; A label's value is
@@ -181,51 +181,51 @@ DOLABEL:
 ; Relocatable, and bit 7 marks a label.
 
   ld b,VK_REL+$80
-  call DEFINE    ; This also patches
+  call define    ; This also patches
                  ; what waits on the
                  ; name.
   pop hl         ; The source again.
-  call SKIPB     ; Anything after the
+  call skipB     ; Anything after the
                  ; label?
-  call EOLQ
-  jr z,LINEEND   ; A label alone on its
+  call eolQ
+  jr z,lineEnd   ; A label alone on its
                  ; line.
 
-; PIECE reads an operation after a label
+; piece reads an operation after a label
 ; or a backslash, HL at its name. Only
 ; an operation can be here, so a label,
 ; an equate, a % word or nothing is an
 ; error.
 
-PIECE:
+piece:
   ld (ERRP),hl   ; Errors now point at
                  ; the operation.
   ld (MNPOS),hl
-  call NAMEQ     ; Only an operation
+  call nameQ     ; Only an operation
                  ; can be here.
-  call GETNAME   ; The operation's name,
+  call getName   ; The operation's name,
                  ; into NAMBUF.
-  call SKIPB     ; HL at the operands.
-  call MNLOOK    ; Z and DE at the entry
+  call skipB     ; HL at the operands.
+  call mnLook    ; Z and DE at the entry
                  ; if it is an
                  ; operation.
-  jp nz,ERUNK    ; A label or an equate
+  jp nz,erUnk    ; A label or an equate
                  ; cannot be here.
 
-; OPERATE runs what MNLOOK found, with
+; operate runs what mnLook found, with
 ; DE at the entry's count byte and HL at
 ; the operands. The byte is a form count
 ; for an instruction, or 80h plus a
 ; directive's number, which selects a
 ; handler from DIRTAB.
 
-OPERATE:
+operate:
   ld a,(de)      ; The entry's count
                  ; byte.
   or a           ; Bit 7 clear: a count
                  ; of forms.
-  jp p,DOINS     ; An instruction goes
-                 ; to DOINS.
+  jp p,doIns     ; An instruction goes
+                 ; to doIns.
   and $7F        ; The directive's
                  ; number.
   add a,a        ; DIRTAB holds a word
@@ -244,33 +244,33 @@ OPERATE:
                  ; handler.
   ret
 
-; STMTEND is where every statement
+; stmtEnd is where every statement
 ; finishes, with HL after its operands.
 ; A backslash starts the next statement
 ; on the line. Otherwise only a comment
 ; or the line's end may follow.
 
-STMTEND:
-  call SKIPB
+stmtEnd:
+  call skipB
   cp '\\'        ; Another statement
                  ; follows on the line.
-  jr nz,ONEEND
+  jr nz,oneEnd
   inc hl         ; Past the backslash.
-  call ROOMQ     ; Room for its bytes,
+  call roomQ     ; Room for its bytes,
                  ; as for a new line.
-  call SKIPB
-  jr PIECE
+  call skipB
+  jr piece
 
-; ONEEND ends a line that takes no
+; oneEnd ends a line that takes no
 ; backslash: a % line, and the last
 ; statement of any line.
 
-ONEEND:
-  call ENDQ      ; Only a comment or the
+oneEnd:
+  call endQ      ; Only a comment or the
                  ; line's end may
                  ; follow.
 
-; LINEEND takes HL at a line's end:
+; lineEnd takes HL at a line's end:
 ; its comment, or its last byte. A
 ; line's code, with the blanks before
 ; its comment, has at most 128
@@ -279,7 +279,7 @@ ONEEND:
 ; means this file is finished; anything
 ; else moves on to the next line.
 
-LINEEND:
+lineEnd:
   ld de,(LINEP)
   push hl
   or a
@@ -288,26 +288,26 @@ LINEEND:
   ld bc,-129
   add hl,bc      ; Carry: 129 or more.
   pop hl
-  jr c,LONG
+  jr c,long
   ld a,(hl)      ; The byte the line
                  ; stopped at.
   cp EOFCH       ; Statements stop
                  ; there; comments pass.
   jp z,eofHook   ; This file is
                  ; finished.
-  call EOLNEXT   ; Past the line ending.
-  jp NEWLINE     ; The next line.
+  call eolNext   ; Past the line ending.
+  jp newLine     ; The next line.
 
-; LONG refuses a line whose code is too
+; long refuses a line whose code is too
 ; long, at its 129th character.
 
-LONG:
+long:
   ld hl,128
   add hl,de      ; DE is still LINEP.
   ld (ERRP),hl
-  jp ERLINE
+  jp erLine
 
-; ROOMQ maintains a ROOM-page margin
+; roomQ maintains a ROOM-page margin
 ; between the image and heap, at least
 ; 257 bytes: enough for the longest
 ; string, 255 bytes, and for any
@@ -315,11 +315,11 @@ LONG:
 ; before each item of DB and DW, whose
 ; lines can emit far more than that. A
 ; slide repeats if it frees too little.
-; SLIDE reports an error when no records
+; slide reports an error when no records
 ; can move. Keeps HL. Changes A, BC
 ; and DE.
 
-ROOMQ:
+roomQ:
   ld a,(PTR+1)   ; Whole pages are
                  ; enough for this test.
   add a,ROOM     ; The image's page,
@@ -329,30 +329,30 @@ ROOMQ:
   cp d           ; No carry: the heap is
                  ; above the margin.
   ret nc
-  call SLIDE     ; Full: old records go
+  call slide     ; Full: old records go
                  ; to the work file.
-  jr ROOMQ       ; Test again, with what
+  jr roomQ       ; Test again, with what
                  ; that gained.
 
-; ENDQ requires the end of a statement:
+; endQ requires the end of a statement:
 ; past any blanks, only a comment or the
 ; line's end. Leaves HL there, A that
 ; byte; anything else is an error.
 
-ENDQ:
-  call SKIPB
-  call EOLQ      ; Z: nothing else is on
+endQ:
+  call skipB
+  call eolQ      ; Z: nothing else is on
                  ; the line.
   ret z
-  jp ERTEXT      ; Text that does not
+  jp erText      ; Text that does not
                  ; belong.
 
-; EOLQ tests the byte in A: Z if it ends
+; eolQ tests the byte in A: Z if it ends
 ; the code on a line, that is a comment,
 ; a line ending or the text's end.
 ; Changes only the flags.
 
-EOLQ:
+eolQ:
   cp ';'         ; A comment ends the
                  ; code.
   ret z
@@ -364,21 +364,21 @@ EOLQ:
   cp EOFCH       ; The text's end.
   ret
 
-; EOLNEXT moves HL from a line's end to
+; eolNext moves HL from a line's end to
 ; the start of the next line, skipping a
 ; comment. It leaves HL on EOFCH at a
 ; file's end. A bare CR is an error.
 ; Changes A, BC, DE
 ; and HL.
 
-EOLNEXT:
+eolNext:
   ld a,(hl)
   cp EOFCH       ; The file's end stays
                  ; where it is.
   ret z
   cp ';'         ; A comment runs to its
                  ; line feed.
-  jr z,SKIPLN
+  jr z,skipLn
   inc hl         ; Past a line feed, or
                  ; a return.
   cp LF
@@ -387,19 +387,19 @@ EOLNEXT:
   ld a,(hl)      ; A return must have a
                  ; line feed after it.
   cp LF
-  jp nz,ERBEG    ; A bare CR is an
+  jp nz,erBeg    ; A bare CR is an
                  ; error.
   inc hl         ; Past that line feed.
   ret
 
-; SKIPLN passes the rest of a line,
+; skipLn passes the rest of a line,
 ; however long, with HL anywhere in it.
 ; The window always ends in a line feed,
 ; so CPIR needs no count. Stopping on
 ; that sentinel with more file to read
 ; refills the window and carries on.
 
-SKIPLN:
+skipLn:
   ld a,LF        ; CPIR looks for the
                  ; line feed.
   ld bc,0        ; BC of 0 lets CPIR run
@@ -432,18 +432,18 @@ SKIPLN:
   ex de,hl       ; HL is the sentinel:
                  ; reading goes on from
                  ; it.
-  call REFILL    ; The window is read
+  call refill    ; The window is read
                  ; afresh from there.
-  jr SKIPLN      ; The comment goes on.
+  jr skipLn      ; The comment goes on.
 
-; MNLOOK looks up NAMBUF among the
+; mnLook looks up NAMBUF among the
 ; instructions and directives. Entries
 ; for one first letter sit together in
-; MNTAB and MNIDX gives where they
+; MnTab and MnIdx gives where they
 ; start. Returns Z with DE at the
 ; entry's count byte, or NZ. Keeps HL.
 
-MNLOOK:
+mnLook:
   ld a,(NAMLEN)
   cp 7           ; No operation has more
                  ; than six letters.
@@ -456,11 +456,11 @@ MNLOOK:
   jr nc,.none    ; Not a letter: no
                  ; operation.
   push hl        ; The source waits.
-  add a,a        ; MNIDX holds a word
+  add a,a        ; MnIdx holds a word
                  ; for each letter.
   ld e,a
   ld d,0         ; DE is the offset.
-  ld hl,MNIDX
+  ld hl,MnIdx
   add hl,de      ; HL at the letter's
                  ; word.
   ld e,(hl)
@@ -547,12 +547,12 @@ MNLOOK:
   or 1           ; NZ: not an operation.
   ret
 
-; ISEQU tests whether HL is at the word
+; isEqu tests whether HL is at the word
 ; EQU. Z with HL past it if so;
 ; otherwise NZ with HL unchanged.
 ; Changes A, BC and DE.
 
-ISEQU:
+isEqu:
 
 ; D is the class table's page.
 
@@ -591,14 +591,14 @@ ISEQU:
   ret
 TXTEQU:   DB    "EQU",0
 
-; NAMEQ requires HL to be at a name's
+; nameQ requires HL to be at a name's
 ; first character: letter or underscore.
 ; Any other byte is an error, since
 ; nothing else starts a statement here.
 ; Returns with A the character's class.
 ; Changes DE.
 
-NAMEQ:
+nameQ:
   ld d,HIGH(CLS)
   ld e,(hl)
   ld a,(de)      ; The first byte's
@@ -606,40 +606,40 @@ NAMEQ:
   cp 'A'
   ret nc         ; A letter or
                  ; underscore.
-  jp ERBEG       ; Anything else is an
+  jp erBeg       ; Anything else is an
                  ; error.
 
-; PERCENT handles a directive at a
+; percent handles a directive at a
 ; line's start, HL at the %. %INCLUDE is
 ; done here; any other word goes to
 ; pctOth with HL after it.
 
-PERCENT:
+percent:
   inc hl         ; Past the %.
-  call NAMEQ     ; A word must follow.
-  call GETNAME   ; NAMBUF holds the
+  call nameQ     ; A word must follow.
+  call getName   ; NAMBUF holds the
                  ; directive's word.
   ld de,PpWords  ; Find the directive's
                  ; word.
   call wordNo
   cp 4           ; Number 4 is %INCLUDE.
   jp nz,pctOth
-  call SKIPB     ; The file's name comes
+  call skipB     ; The file's name comes
                  ; next.
   cp '"'         ; In double quotes.
-  jp nz,ERINCL   ; The quote is
+  jp nz,erIncl   ; The quote is
                  ; required.
   inc hl         ; Past the quote.
-  call INCNAME   ; Into INCFCB, with any
+  call incName   ; Into INCFCB, with any
                  ; directory dropped.
-  call SKIPB
-  call EOLQ      ; Only a comment may
+  call skipB
+  call eolQ      ; Only a comment may
                  ; follow the name.
-  jp nz,ERINCL   ; Text after the name.
-  call EOLNEXT   ; The parent resumes at
+  jp nz,erIncl   ; Text after the name.
+  call eolNext   ; The parent resumes at
                  ; its next line.
-  call PUSHFILE  ; Starts the file, or
+  call pushFile  ; Starts the file, or
                  ; skips one already
                  ; seen.
-  jp NEWLINE     ; HL is the line to go
+  jp newLine     ; HL is the line to go
                  ; on from.

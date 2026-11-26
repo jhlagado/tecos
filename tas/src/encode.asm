@@ -3,14 +3,14 @@
 ; the first matching form from the
 ; mnemonic's table entry.
 
-; DOINS assembles an instruction. Takes
+; doIns assembles an instruction. Takes
 ; DE at the entry's form count and HL at
 ; the operands. Tries each form in
 ; order. No matching form produces an
 ; error at the mnemonic. Goes on to
-; ENCODE, which ends the statement.
+; encode, which ends the statement.
 
-DOINS:
+doIns:
   ld (FORMP),de  ; The entry waits while
                  ; the operands are
                  ; parsed.
@@ -36,8 +36,8 @@ DOINS:
 
   ld (OP1+OIXP),a
   ld (OP2+OIXP),a
-  call SKIPB
-  call EOLQ      ; An instruction may
+  call skipB
+  call eolQ      ; An instruction may
                  ; have no operands.
   jr z,.match    ; None: go straight to
                  ; the forms.
@@ -47,11 +47,11 @@ DOINS:
   ld ix,OP1      ; oper fills the record
                  ; at IX.
   call oper
-  call SKIPB
+  call skipB
   cp ','         ; A comma means a
                  ; second operand.
   jr nz,.match   ; One operand; a third
-                 ; fails at STMTEND.
+                 ; fails at stmtEnd.
   inc hl         ; Past the comma.
   ld ix,OP2      ; The second operand's
                  ; record.
@@ -79,7 +79,7 @@ DOINS:
 ; IX beside IY or plain HL is
 ; refused now.
 
-  call nz,IXPAIR
+  call nz,ixPair
   ld hl,(FORMP)  ; The mnemonic's table
                  ; entry.
   ld b,(hl)      ; B counts its forms.
@@ -94,10 +94,10 @@ DOINS:
                  ; the class.
   ld ix,OP1      ; The first operand
                  ; against that class.
-  call FITS      ; Carry: this operand
+  call fits      ; Carry: this operand
                  ; does not fit.
   jr c,.nofit    ; Try the next form.
-  ld (K1),a      ; The code FITS
+  ld (K1),a      ; The code fits
                  ; returned, for the
                  ; opcode.
   inc hl         ; Look at the second
@@ -110,7 +110,7 @@ DOINS:
   ld ix,OP2      ; An absent operand
                  ; fits the class for
                  ; none.
-  call FITS      ; Carry: this operand
+  call fits      ; Carry: this operand
                  ; does not fit.
   jr c,.nofit    ; Try the next form.
   ld (K2),a      ; The second code, for
@@ -121,7 +121,7 @@ DOINS:
                  ; code 7 is A.
   jr nz,.cand    ; Any other second code
                  ; cannot be (HL).
-  call HALTQ     ; Carry: both operands
+  call haltQ     ; Carry: both operands
                  ; are (HL).
   jr c,.nofit    ; LD (HL),(HL) would be
                  ; HALT's opcode.
@@ -130,11 +130,11 @@ DOINS:
   ld a,(IXP)     ; The usual case has no
                  ; index register.
   or a
-  jr z,ENCODE    ; No prefix: this form
+  jr z,encode    ; No prefix: this form
                  ; is taken.
-  call IXFORM    ; Some forms have no
+  call ixForm    ; Some forms have no
                  ; indexed version.
-  jr nc,ENCODE   ; No carry: this form
+  jr nc,encode   ; No carry: this form
                  ; is taken.
 
 .nofit:
@@ -144,17 +144,17 @@ DOINS:
   inc hl
   pop bc         ; The form count again.
   djnz .form     ; Each form in turn.
-  jp ERFORM      ; No form fits: the
+  jp erForm      ; No form fits: the
                  ; operands are invalid.
 
-; IXPAIR checks an instruction with an
+; ixPair checks an instruction with an
 ; index register. Takes B and C the two
 ; operands' prefixes, at least one not
 ; zero. IX with IY, or an index register
 ; beside plain HL or (HL), is an error.
 ; Changes A and HL.
 
-IXPAIR:
+ixPair:
   ld a,b         ; The first operand's
                  ; prefix.
   or a
@@ -167,7 +167,7 @@ IXPAIR:
                  ; has one.
   cp b           ; Two prefixes must be
                  ; the same register.
-  jp nz,ERFORM   ; IX beside IY.
+  jp nz,erForm   ; IX beside IY.
   ret            ; The same prefix twice
                  ; is allowed.
 
@@ -190,7 +190,7 @@ IXPAIR:
                  ; it may be a pair.
   ld a,(hl)      ; The register's code.
   cp 6           ; Code 6 is (HL).
-  jp z,ERFORM    ; (HL) cannot stand
+  jp z,erForm    ; (HL) cannot stand
                  ; beside an index
                  ; register.
   ret            ; Any other byte
@@ -202,19 +202,19 @@ IXPAIR:
                  ; pairs are allowed.
   ld a,(hl)      ; The pair's code.
   cp 2           ; Code 2 is HL.
-  jp z,ERFORM    ; HL cannot stand
+  jp z,erForm    ; HL cannot stand
                  ; beside an index
                  ; register.
   ret            ; Any other pair is
                  ; allowed.
 
-; HALTQ returns carry if both operands
+; haltQ returns carry if both operands
 ; are (HL) or the indexed form of it,
 ; the one LD pair that has no
 ; instruction. K2 is known to be 6 or 7.
 ; Keeps HL.
 
-HALTQ:
+haltQ:
   ld a,(K2)      ; The second operand's
                  ; code.
   cp 6           ; 6 is (HL) and 7 is A.
@@ -249,12 +249,12 @@ HALTQ:
                  ; may stand.
   ret
 
-; IXFORM returns carry if the form at HL
+; ixForm returns carry if the form at HL
 ; cannot take an index register: any
 ; with (C), and any with an ED prefix.
 ; Keeps HL.
 
-IXFORM:
+ixForm:
   ld a,(hl)      ; The first class byte.
   and $1F        ; The first operand's
                  ; class.
@@ -287,14 +287,14 @@ IXFORM:
                  ; skipped.
   ret
 
-; ENCODE emits the form at HL, with the
+; encode emits the form at HL, with the
 ; operand codes in K1 and K2. It places
 ; those codes in the opcode, then writes
 ; any prefix, the opcode and the fields
 ; in Z80 order, and ends the statement.
 ; It loads the class bytes into B and C.
 
-ENCODE:
+encode:
   pop bc         ; Drop the form count:
                  ; this form is taken.
   ld b,(hl)      ; B is the first class
@@ -314,7 +314,7 @@ ENCODE:
                  ; code.
   ld e,b         ; E's bits 5-6 say
                  ; where it goes.
-  call PLACE     ; A is the code,
+  call place     ; A is the code,
                  ; shifted to its place.
   or d           ; Merged into the
                  ; opcode.
@@ -324,7 +324,7 @@ ENCODE:
   ld e,c         ; Its place comes from
                  ; the second class
                  ; byte.
-  call PLACE     ; A is that code in its
+  call place     ; A is that code in its
                  ; place.
   or d           ; Merged in too.
   ld d,a         ; D is the whole
@@ -348,8 +348,8 @@ ENCODE:
   ld (PTR),hl    ; The cursor passes the
                  ; prefix and CB.
   push de        ; D keeps the opcode
-                 ; over DISP.
-  call DISP      ; In the CB group the
+                 ; over disp.
+  call disp      ; In the CB group the
                  ; displacement comes
                  ; first.
   pop de         ; D is the opcode
@@ -375,7 +375,7 @@ ENCODE:
   inc hl
   ld (PTR),hl    ; The cursor passes the
                  ; bytes so far.
-  call DISP      ; Any displacement
+  call disp      ; Any displacement
                  ; follows the opcode.
 
 .imm:
@@ -383,25 +383,25 @@ ENCODE:
                  ; follow in operand
                  ; order.
   ld a,(FORM1)
-  call IMMED     ; The first operand's
+  call immed     ; The first operand's
                  ; field, if it has one.
   ld ix,OP2      ; The second operand.
   ld a,(FORM2)
-  call IMMED     ; Its field, if it has
+  call immed     ; Its field, if it has
                  ; one.
   ld hl,(SRCP)   ; Restore the source
                  ; pointer from SRCP.
-  jp STMTEND     ; The statement ends
+  jp stmtEnd     ; The statement ends
                  ; here.
 
-; PLACE shifts a code to its place in
+; place shifts a code to its place in
 ; the opcode. Takes A the code and E a
 ; form byte, whose bits 5-6 say 0 none,
 ; 1 bits 0-2, 2 bits 3-5, 3 bits 4-5.
 ; Returns A. A place of 0 goes with a
 ; code of 0. Changes H.
 
-PLACE:
+place:
   ld h,a         ; H keeps the code.
   ld a,e
   rlca           ; Three rotates bring
@@ -428,13 +428,13 @@ PLACE:
                  ; bits 4-5 for place 3.
   ret
 
-; DISP emits the displacement of an
+; disp emits the displacement of an
 ; indexed operand at the cursor, known
 ; or pending. JP (IX) and instructions
 ; on IX itself have none. Advances
 ; the cursor.
 
-DISP:
+disp:
   ld a,(IXP)     ; The instruction's
                  ; index prefix.
   or a
@@ -479,7 +479,7 @@ DISP:
                  ; repeated: 00h or FFh.
   cp h           ; A signed byte's high
                  ; byte is just that.
-  jp nz,ERRNG    ; It does not fit a
+  jp nz,erRng    ; It does not fit a
                  ; signed byte.
   ld a,l
   ld (de),a      ; The low byte is the
@@ -490,7 +490,7 @@ DISP:
                  ; kind.
   inc b
   dec b          ; Z if absolute.
-  call nz,MARKF  ; A driver refuses a
+  call nz,markF  ; A driver refuses a
                  ; relocatable here.
   jr .next
 
@@ -500,13 +500,13 @@ DISP:
 ; The value's LOW and HIGH bits.
 
   and VK_LOW+VK_HI
-  jp nz,ERKNOW   ; A forward LOW or HIGH
+  jp nz,erKnow   ; A forward LOW or HIGH
                  ; is no displacement.
   xor a          ; A zero waits in the
                  ; field.
   ld (de),a
   ld a,FK_DISP
-  call PENDOP    ; It joins the symbol's
+  call pendOp    ; It joins the symbol's
                  ; pending chain.
 
 .next:
@@ -541,22 +541,22 @@ DISP:
   or 1           ; Clears Z: it is not.
   ret
 
-; ADV1 moves the cursor past a
+; adv1 moves the cursor past a
 ; one-byte field.
 
-ADV1:
+adv1:
   ld hl,(PTR)
   inc hl
   ld (PTR),hl
   ret
 
-; IMMED emits operand IX's value field,
+; immed emits operand IX's value field,
 ; if its class has one. Takes A a form
 ; byte. Classes C_N to C_E are
 ; contiguous and are the only ones with
 ; a field.
 
-IMMED:
+immed:
   and $1F        ; The class.
   sub C_N        ; Value classes count
                  ; from zero.
@@ -567,7 +567,7 @@ IMMED:
   ld de,(PTR)    ; DE at the field.
   cp C_E-C_N     ; C_E is a relative
                  ; target.
-  jr z,RELFLD
+  jr z,relFld
   dec a          ; Class 1 is C_NN.
   jr z,.word     ; A word field.
   dec a          ; Class 2 is C_MNN.
@@ -579,7 +579,7 @@ IMMED:
   jr nz,.bfwd    ; A forward value waits
                  ; in a pending entry.
 
-; FITS has checked the byte range.
+; fits has checked the byte range.
 
   ld a,(ix+OVAL)
   ld (de),a      ; The field gets the
@@ -590,9 +590,9 @@ IMMED:
                  ; kind.
   inc b
   dec b          ; Z if absolute.
-  call nz,MARKF  ; A driver may mark
+  call nz,markF  ; A driver may mark
                  ; this byte.
-  jr ADV1        ; The cursor passes the
+  jr adv1        ; The cursor passes the
                  ; byte.
 
 .bfwd:
@@ -601,9 +601,9 @@ IMMED:
   ld (de),a
   ld a,FK_BYTE   ; The field's kind
                  ; unless LOW or HIGH.
-  call PENDT     ; It joins the symbol's
+  call pendT     ; It joins the symbol's
                  ; pending chain.
-  jr ADV1        ; The cursor passes the
+  jr adv1        ; The cursor passes the
                  ; byte.
 
 .word:
@@ -631,7 +631,7 @@ IMMED:
                  ; kind.
   inc b
   dec b          ; Z if absolute.
-  call nz,MARKF  ; A driver may mark
+  call nz,markF  ; A driver may mark
                  ; this word.
   jr .adv2       ; The cursor passes the
                  ; word.
@@ -645,7 +645,7 @@ IMMED:
   dec de         ; DE back at the field.
   ld a,FK_WORD   ; The field's kind
                  ; unless LOW or HIGH.
-  call PENDT     ; It joins the symbol's
+  call pendT     ; It joins the symbol's
                  ; pending chain.
 
 .adv2:
@@ -657,13 +657,13 @@ IMMED:
   ld (PTR),hl
   ret
 
-; RELFLD emits a relative field at DE
+; relFld emits a relative field at DE
 ; for operand IX. A known target becomes
 ; a distance from the address after the
 ; field; a forward one waits, and cannot
 ; be LOW or HIGH. Advances the cursor.
 
-RELFLD:
+relFld:
 
 ; Bit 7 of the kind: a forward target.
 
@@ -676,7 +676,7 @@ RELFLD:
   ld h,(ix+OVAL+1)
   push de        ; The field waits.
   push hl        ; The target waits.
-  call HERE      ; DE is the field's own
+  call here      ; DE is the field's own
                  ; address.
   pop hl
   inc de         ; A jump counts from
@@ -692,7 +692,7 @@ RELFLD:
                  ; repeated: 00h or FFh.
   cp h           ; A signed byte's high
                  ; byte is just that.
-  jp nz,ERFAR    ; The target is out of
+  jp nz,erFar    ; The target is out of
                  ; range.
   ld a,l
   ld (de),a      ; The distance is the
@@ -701,9 +701,9 @@ RELFLD:
                  ; for a driver's rule.
   ld b,(ix+OVK)  ; B is the target's
                  ; kind.
-  call MARKF     ; A driver requires a
+  call markF     ; A driver requires a
                  ; relocatable target.
-  jp ADV1        ; The cursor passes the
+  jp adv1        ; The cursor passes the
                  ; byte.
 
 .fwd:
@@ -712,24 +712,24 @@ RELFLD:
 ; The value's LOW and HIGH bits.
 
   and VK_LOW+VK_HI
-  jp nz,ERKNOW   ; A forward LOW or HIGH
+  jp nz,erKnow   ; A forward LOW or HIGH
                  ; is no jump target.
   xor a          ; A zero waits in the
                  ; field.
   ld (de),a
   ld a,FK_REL
-  call PENDOP    ; It joins the symbol's
+  call pendOp    ; It joins the symbol's
                  ; pending chain.
-  jp ADV1        ; The cursor passes the
+  jp adv1        ; The cursor passes the
                  ; byte.
 
-; PENDT queues a pending reference for a
+; pendT queues a pending reference for a
 ; field of operand IX. Takes A the
 ; field's kind if plain and DE the
 ; field; LOW(F) or HIGH(F) replaces
 ; the kind.
 
-PENDT:
+pendT:
   ld c,a         ; C keeps the plain
                  ; kind.
   ld a,(ix+OVK)
@@ -750,18 +750,18 @@ PENDT:
   ld a,c         ; A is the field's
                  ; kind.
 
-; PENDOP queues a reference with A the
+; pendOp queues a reference with A the
 ; field kind, DE the field, IX the
 ; operand. Driver mode requires an
-; absolute addend. Goes on to PENDH.
+; absolute addend. Goes on to pendH.
 
-PENDOP:
+pendOp:
   push af        ; The field's kind
                  ; waits.
   ld a,(ix+OVK)
   and 3          ; The addend's kind, in
                  ; the low two bits.
-  call ABSQ      ; Refused in a driver
+  call absQ      ; Refused in a driver
                  ; unless absolute.
   pop af
   ld l,(ix+OSYM)
@@ -778,4 +778,4 @@ PENDOP:
 ; the patch.
 
   ld b,(ix+OCOL)
-  jp PENDH       ; PENDH queues it.
+  jp pendH       ; pendH queues it.

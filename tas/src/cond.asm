@@ -7,7 +7,7 @@
 
 ; pctOth handles a % directive other
 ; than %INCLUDE, with A its number from
-; wordNo and HL after its word. %DEFINE,
+; wordNo and HL after its word. %define,
 ; %LINE and anything unknown
 ; are refused.
 
@@ -19,10 +19,10 @@ pctOth:
   dec a
   jp z,doElse    ; Number 2 is %ELSE.
   dec a
-  jp nz,ERDIR    ; Any number but 3 is
+  jp nz,erDir    ; Any number but 3 is
                  ; no directive here.
   call closeIf
-  jp ONEEND      ; Only a comment may
+  jp oneEnd      ; Only a comment may
                  ; follow.
 
 PpWords:
@@ -96,8 +96,8 @@ wordNo:
 ; its %ELSE or %ENDIF.
 
 doIf:
-  call EXPRCON
-  call SKIPB     ; HL at what follows
+  call exprCon
+  call skipB     ; HL at what follows
                  ; the first value.
   cp '='         ; A single = is an
                  ; error, not a
@@ -107,12 +107,12 @@ doIf:
                  ; sign.
   ld a,(hl)
   cp '='
-  jp nz,EREXPR
+  jp nz,erExpr
   inc hl         ; Past the second.
   push de        ; The first value waits
                  ; on the stack.
   push bc
-  call EXPRCON   ; The second must be
+  call exprCon   ; The second must be
                  ; known too.
   ld a,c         ; The top bytes are
                  ; compared first.
@@ -139,7 +139,7 @@ doIf:
   ld e,a
 
 .have:
-  call ENDQ      ; Text after it is an
+  call endQ      ; Text after it is an
                  ; error in either
                  ; branch.
   ld a,d
@@ -152,7 +152,7 @@ doIf:
   ld (IFLEVEL),a
   cp 17          ; Sixteen levels at
                  ; most.
-  jp nc,ERDEEP
+  jp nc,erDeep
 
 ; A new bit 0: this level has had
 ; no %ELSE.
@@ -165,8 +165,8 @@ doIf:
   ld (IFMASK),de
   pop af         ; True: the branch runs
                  ; as ordinary source.
-  jp nz,ONEEND
-  call EOLNEXT   ; False: the rest of
+  jp nz,oneEnd
+  call eolNext   ; False: the rest of
                  ; this line goes too.
   ld a,1         ; A of 1: %ELSE can end
                  ; the skip.
@@ -183,7 +183,7 @@ doIf:
 
 skip:
   ld c,a         ; C is held on the
-                 ; stack across REFILL.
+                 ; stack across refill.
   xor a          ; IFSKIP counts nested
                  ; conditions.
   ld (IFSKIP),a
@@ -192,10 +192,10 @@ skip:
   ld a,h         ; A line late in the
                  ; window moves it on.
   cp WNLIMH      ; The same test as
-                 ; NEWLINE's.
-  push bc        ; C survives REFILL on
+                 ; newLine's.
+  push bc        ; C survives refill on
                  ; the stack.
-  call nc,REFILL
+  call nc,refill
   pop bc
   ld (LINEP),hl
 
@@ -205,26 +205,26 @@ skip:
   inc de         ; LINENO counts this
                  ; skipped line.
   ld (LINENO),de
-  call SKIPB
+  call skipB
   ld (ERRP),hl   ; Errors point at this
                  ; line's first word.
   cp EOFCH       ; EOFCH here means no
                  ; %ENDIF was found.
-  jp z,ERCOND
+  jp z,erCond
   cp '%'
   jr nz,.pass    ; Only a % directive
                  ; changes skip depth
                  ; or ends this branch.
   inc hl
   push bc
-  call GETNAME   ; Its word, for wordNo.
+  call getName   ; Its word, for wordNo.
   ld de,PpWords
   call wordNo    ; The word's number, or
                  ; 0.
   pop bc
   or a           ; Number 0, not in
                  ; PpWords, is refused.
-  jp z,ERDIR
+  jp z,erDir
   dec a          ; Words: 1 is IF, 2
                  ; ELSE, 3 ENDIF, 4 is
                  ; passed.
@@ -244,7 +244,7 @@ skip:
 .deeper:
   ld a,(IFSKIP)
   inc a          ; A nested %IF.
-  jp z,ERDEEP    ; 255 is the limit: the
+  jp z,erDeep    ; 255 is the limit: the
                  ; count is one byte.
   ld (IFSKIP),a
   jr .pass
@@ -257,24 +257,24 @@ skip:
   inc c          ; %ELSE ends it only if
                  ; none has yet.
   dec c
-  jp z,ERCOND    ; C of 0 means this
+  jp z,erCond    ; C of 0 means this
                  ; branch already had
                  ; one.
   ld a,(IFMASK)  ; This level now has
                  ; its %ELSE.
   or 1
   ld (IFMASK),a
-  jp ONEEND      ; The next line runs as
+  jp oneEnd      ; The next line runs as
                  ; ordinary source.
 
 .endif:
   call closeIf
-  jp ONEEND      ; Only a comment may
+  jp oneEnd      ; Only a comment may
                  ; follow.
 
 .pass:
   push bc
-  call SKIPLN    ; To the next line's
+  call skipLn    ; To the next line's
                  ; start.
   pop bc
   jr .line
@@ -294,7 +294,7 @@ ifOpen:
   cp b
   ret nz         ; Above this file's
                  ; base: fine.
-  jp ERCOND      ; None of this file's
+  jp erCond      ; None of this file's
                  ; conditions is open.
 
 ; doElse handles %ELSE reached in an
@@ -307,10 +307,10 @@ doElse:
   ld a,(IFMASK)  ; Bit 0 records this
                  ; level's %ELSE.
   rrca           ; Bit 0 into carry.
-  jp c,ERCOND
-  call ENDQ      ; A comment may follow,
+  jp c,erCond
+  call endQ      ; A comment may follow,
                  ; as after %ENDIF.
-  call EOLNEXT
+  call eolNext
   xor a          ; A of 0: %ELSE no
                  ; longer ends the skip.
   jp skip
@@ -342,5 +342,5 @@ eofHook:
                  ; base.
   ld a,(IFLEVEL)
   cp b
-  jp nz,ERCOND
-  jp FILEEND
+  jp nz,erCond
+  jp fileEnd

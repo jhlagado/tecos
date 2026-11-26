@@ -9,13 +9,13 @@
 ; word heads a chain of
 ; pending references.
 
-; ALLOCF takes a block from the free
+; allocF takes a block from the free
 ; list whose head is at HL, or from the
 ; heap if the list is empty. Takes BC
 ; the block's size for that case.
 ; Returns HL.
 
-ALLOCF:
+allocF:
   ld e,(hl)      ; DE is the list's
                  ; head.
   inc hl
@@ -23,7 +23,7 @@ ALLOCF:
   ld a,d         ; Zero head: the list
                  ; is empty.
   or e
-  jr z,ALLOC     ; An empty list falls
+  jr z,alloc     ; An empty list falls
                  ; through to the heap.
   ld a,(de)      ; The first block's
                  ; link: its low byte.
@@ -42,12 +42,12 @@ ALLOCF:
                  ; in HL.
   ret
 
-; ALLOC takes BC bytes from the heap.
+; alloc takes BC bytes from the heap.
 ; Returns HL at them. A heap that
 ; reaches the image goes to the window's
 ; hook, which keeps HL.
 
-ALLOC:
+alloc:
 
 ; The heap's low end moves down by BC.
 
@@ -60,21 +60,21 @@ ALLOC:
   ld (HEAPLO),hl
   ld a,(PTR+1)   ; The image's page plus
                  ; one.
-  inc a          ; ROOMQ holds the rest
+  inc a          ; roomQ holds the rest
                  ; back.
   cp h
   jp nc,FULLAL   ; The window's hook
-                 ; keeps HL, so ALLOC
+                 ; keeps HL, so alloc
                  ; returns.
   ret
 
-; LOOKUP finds the name in NAMBUF, in
+; lookup finds the name in NAMBUF, in
 ; the private list if PRIVF says so,
 ; else through the hash index, and makes
 ; a record if it is new. Returns HL at
 ; the record and A its flags.
 
-LOOKUP:
+lookup:
   ld a,(NAMLEN)  ; The key is the length
                  ; less one.
   dec a          ; A record stores it
@@ -83,7 +83,7 @@ LOOKUP:
   ld a,(PRIVF)   ; A private name uses
                  ; its own list.
   or a
-  jr nz,LOOKP
+  jr nz,lookP
   ld a,(HASHV)   ; The hash picks the
                  ; bucket.
   and HASHMSK    ; HASHMSK leaves a
@@ -111,10 +111,10 @@ LOOKUP:
   or h           ; A zero link ends the
                  ; chain.
   jr z,.new
-  call NAMEEQ    ; Z: this record is the
+  call nameEq    ; Z: this record is the
                  ; name.
   jr nz,.walk
-  jr RECFLAG     ; Return the record's
+  jr recFlag     ; Return the record's
                  ; flags in A.
 
 .new:
@@ -124,9 +124,9 @@ LOOKUP:
   ld b,0         ; B is 0: BC is the
                  ; record's size.
   push bc        ; The key is kept over
-                 ; ALLOC.
+                 ; alloc.
   ld c,a
-  call ALLOC
+  call alloc
   pop bc         ; C is the key again.
   ex de,hl       ; The new record goes
                  ; at the bucket's head.
@@ -147,17 +147,17 @@ LOOKUP:
   dec de
   ex de,hl       ; HL is the new record
                  ; again.
-  jr RECFILL
+  jr recFill
 
-; LOOKP does LOOKUP's work for a private
+; lookP does lookup's work for a private
 ; name: a list walked in full, since a
 ; scope holds few names. A private name
 ; before any global label is an error.
 
-LOOKP:
+lookP:
   ld a,(SCOPE)
   or a
-  jp z,ERSCOP    ; No global label yet:
+  jp z,erScop    ; No global label yet:
                  ; refused.
   ld hl,(PRIVH)  ; HL walks the scope's
                  ; private list.
@@ -167,9 +167,9 @@ LOOKP:
   or l           ; A zero link ends the
                  ; list.
   jr z,.new
-  call NAMEEQ    ; Compares length, then
+  call nameEq    ; Compares length, then
                  ; characters.
-  jr z,RECFLAG
+  jr z,recFlag
   ld a,(hl)
   inc hl         ; On to the next
                  ; private record.
@@ -183,7 +183,7 @@ LOOKP:
   ld hl,VFREE
   ld bc,PRIVSZ   ; Blocks have room for
                  ; the longest name.
-  call ALLOCF
+  call allocF
   pop bc         ; C is the key again.
   ld de,(PRIVH)
   ld (hl),e      ; This block's next is
@@ -202,7 +202,7 @@ LOOKP:
                  ; head.
 
 ; The record stays undefined until
-; DEFINE stores its value.
+; define stores its value.
 
   ld de,(PUNDEF)
   inc de
@@ -212,12 +212,12 @@ LOOKP:
   or FLPRIV
   ld c,a
 
-; RECFILL fills a new record at HL with
+; recFill fills a new record at HL with
 ; key C: an empty pending chain and the
 ; name from NAMBUF. Goes on to return
 ; its flags.
 
-RECFILL:
+recFill:
   push hl
   inc hl
   inc hl         ; HL at the value word.
@@ -240,10 +240,10 @@ RECFILL:
   pop hl         ; The record, back in
                  ; HL.
 
-; RECFLAG returns A, the flags of the
+; recFlag returns A, the flags of the
 ; record at HL. Keeps HL.
 
-RECFLAG:
+recFlag:
   push hl        ; HL must come back
                  ; unchanged.
   ld de,RFLAG
@@ -254,12 +254,12 @@ RECFLAG:
                  ; the caller.
   ret
 
-; NAMEEQ compares the record at HL with
+; nameEq compares the record at HL with
 ; NAMBUF: Z if the same. C is the key,
 ; which screens out most records by
 ; length alone. Keeps HL and C.
 
-NAMEEQ:
+nameEq:
   push hl
   ld de,RFLAG
   add hl,de
@@ -291,7 +291,7 @@ NAMEEQ:
                  ; POP.
   ret
 
-; DEFINE gives the record at HL the
+; define gives the record at HL the
 ; value DE, top byte C, and patches
 ; every field waiting on it. B is the
 ; kind, with bit 7 set for a label.
@@ -299,8 +299,8 @@ NAMEEQ:
 ; private definition decrements
 ; PUNDEF, the undefined-private count.
 
-DEFINE:
-  ld (DEFV),de   ; PATCH reads these for
+define:
+  ld (DEFV),de   ; patch reads these for
                  ; every pending entry.
   ld a,c
   ld (DEFX),a
@@ -316,7 +316,7 @@ DEFINE:
                  ; byte past the value
                  ; word.
   bit 7,a
-  jp nz,ERDUP    ; A symbol has one
+  jp nz,erDup    ; A symbol has one
                  ; definition.
   bit 3,a        ; Bit 3 of a new record
                  ; marks a private.
@@ -344,7 +344,7 @@ DEFINE:
   or FLNEG
 
 .pos:
-  bit 7,b        ; DOLABEL sets this; an
+  bit 7,b        ; doLabel sets this; an
                  ; equate does not.
   jr z,.equ
   or FLPRIV
@@ -382,7 +382,7 @@ DEFINE:
   push bc
   pop ix         ; IX addresses the
                  ; pending entry.
-  call PATCHH    ; The window's hook
+  call patchH    ; The window's hook
                  ; finds the field
                  ; first.
   ld c,(ix+PNEXT)
@@ -399,14 +399,14 @@ DEFINE:
                  ; list.
   jr .chain
 
-; PATCH fills the field of the pending
+; patch fills the field of the pending
 ; reference at IX from the symbol's
 ; value plus the addend, with each field
 ; kind's own range check. A failure is
 ; reported at the reference, not at
 ; the definition.
 
-PATCH:
+patch:
 
 ; Sign-extend the addend into DE.
 ; D supplies the sign byte for the
@@ -479,7 +479,7 @@ PATCH:
   ld b,a         ; The value's kind and
                  ; the field's kind.
   ld a,(ix+PKIND)
-  jp MARKF       ; MARKF does nothing
+  jp markF       ; markF does nothing
                  ; unless in a driver.
 
 .byte:
@@ -549,21 +549,21 @@ PATCH:
   ld a,l         ; Keeps Z of the
                  ; compare.
   jr z,.put
-  call ATPLACE   ; Out of range: report
+  call atPlace   ; Out of range: report
                  ; at the reference.
-  jp ERFAR
+  jp erFar
 
 .range:
-  call ATPLACE   ; Out of range: report
+  call atPlace   ; Out of range: report
                  ; at the reference.
-  jp ERRNG
+  jp erRng
 
-; ATPLACE points the error report at the
+; atPlace points the error report at the
 ; pending reference IX: its file, line
 ; and column. LINEP goes to 0 so that
 ; ERRP is the column by itself.
 
-ATPLACE:
+atPlace:
   ld l,(ix+PFILE)
   ld h,(ix+PFILE+1)
 
@@ -579,7 +579,7 @@ ATPLACE:
   ld l,(ix+PCOL)
   ld h,0
   dec hl         ; And this column:
-                 ; ERROR counts from
+                 ; error counts from
                  ; one.
   ld (ERRP),hl
   ld hl,0
@@ -587,14 +587,14 @@ ATPLACE:
                  ; is the column alone.
   ret
 
-; PENDV queues a field on a symbol.
+; pendV queues a field on a symbol.
 ; Takes A the field's kind, DE the
 ; field, HL the symbol, C the addend, B
 ; the column. The current file and line
 ; are stored too, so that an error at
 ; the patch can name this reference.
 
-PENDV:
+pendV:
   push hl
   push bc
   push de
@@ -603,7 +603,7 @@ PENDV:
                  ; the stack for the
                  ; block.
   ld bc,PENDSZ
-  call ALLOCF    ; A block from the free
+  call allocF    ; A block from the free
                  ; list, or the heap.
   push hl
   pop iy         ; IY addresses the new
@@ -662,18 +662,18 @@ PENDV:
                  ; now names this entry.
   ret
 
-; CLOSESC closes the private scope at a
+; closeSc closes the private scope at a
 ; global label. A private still
 ; undefined is an error here. All the
 ; scope's blocks go to the
 ; free pool.
 
-CLOSESC:
+closeSc:
   ld hl,(PUNDEF)
   ld a,h
   or l           ; Any undefined in this
                  ; scope?
-  jp nz,ERPRIV
+  jp nz,erPriv
   ld hl,(PRIVH)
   ld a,h         ; An empty scope has
                  ; nothing to free.
@@ -696,13 +696,13 @@ CLOSESC:
                  ; now.
   ret
 
-; FINISH runs at the root file's end.
+; finish runs at the root file's end.
 ; Anything still undefined is an error
 ; at its first reference, the earliest
 ; symbol first;
 ; otherwise the output is written.
 
-FINISH:
+finish:
   ld hl,(PUNDEF)
   ld a,h
   or l           ; Any private undefined
@@ -711,10 +711,10 @@ FINISH:
   ld hl,(PRIVH)
 
 .pw:
-  call RECFLAG   ; PUNDEF says there is
+  call recFlag   ; PUNDEF says there is
                  ; one: find it.
   bit 7,a
-  jr z,ERUNDEF   ; Report this one at
+  jr z,erUndef   ; Report this one at
                  ; its first reference.
   ld a,(hl)
   inc hl
@@ -750,7 +750,7 @@ FINISH:
                  ; bucket.
   jr z,.nextb    ; End of this bucket's
                  ; chain.
-  call RECFLAG
+  call recFlag
   bit 7,a
   jr nz,.walk    ; Skip defined records.
   ex de,hl       ; Is this one above the
@@ -779,15 +779,15 @@ FINISH:
   ld hl,(BUCKET)
   ld a,h
   or l
-  jp z,SEAL      ; No undefined symbol:
+  jp z,seal      ; No undefined symbol:
                  ; the output is next.
 
-; ERUNDEF reports the undefined symbol
+; erUndef reports the undefined symbol
 ; at HL, at its first reference: chains
 ; grow at the head, so that is the
 ; chain's last entry.
 
-ERUNDEF:
+erUndef:
   ld (UNDEFR),hl
   inc hl
   inc hl
@@ -806,6 +806,6 @@ ERUNDEF:
                  ; first reference.
   jr nz,.tail    ; Until an entry with
                  ; no next.
-  call ATPLACE   ; Point errors at that
+  call atPlace   ; Point errors at that
                  ; first reference.
-  jp ERUND
+  jp erUnd

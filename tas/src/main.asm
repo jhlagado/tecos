@@ -3,17 +3,17 @@
 
   ORG $0100
 
-; START initialises the assembler after
+; start initialises the assembler after
 ; entry from the CCP. It clears the
 ; fixed workspace and reserves stack
 ; space below the BDOS. The symbol heap
-; starts below that reserve. START also
+; starts below that reserve. start also
 ; builds the byte-class table and reads
 ; the source and output names before
 ; opening the first file. Control passes
-; to NEWLINE and ends in the CCP.
+; to newLine and ends in the CCP.
 
-START:
+start:
   ld hl,BSS0     ; Clear the fixed
                  ; workspace to zero.
   ld de,BSS0+1   ; LDIR ripples the zero
@@ -50,10 +50,10 @@ START:
                  ; clear, for BDOS
                  ; calls.
 
-; GUARD compares the stack with this.
+; guard compares the stack with this.
 
   ld (STKLIM),hl
-  ld hl,CLSINIT  ; Each range of bytes
+  ld hl,ClsInit  ; Each range of bytes
                  ; that can be in a
                  ; name.
 
@@ -102,20 +102,20 @@ START:
 
   ld a,(FRAMES+1)
   cp ' '
-  jp z,ERUSE
+  jp z,erUse
 
 ; A source with no type is taken
 ; as .ASM.
 
   ld hl,FRAMES+9
   ld de,TXTASM
-  call DEFTYPE   ; Default if no type
+  call defType   ; Default if no type
                  ; was given.
 
 ; A DBG source would be overwritten.
 
   ld hl,FRAMES+9
-  call NOTYPE
+  call noType
   ld a,(FCB2+1)  ; Is there a second
                  ; name on the line?
   cp ' '
@@ -140,7 +140,7 @@ START:
   jr nz,.typ     ; A second name has its
                  ; own type.
   ld (de),a      ; No second name:
-                 ; blank, for DEFTYPE
+                 ; blank, for defType
                  ; below.
   jr .dflt
 
@@ -156,20 +156,20 @@ START:
 
   ld hl,OUTFCB+9
   ld de,TXTCOM
-  call DEFTYPE   ; Blank becomes COM.
+  call defType   ; Blank becomes COM.
 
 ; DBG or a work type would lose
 ; the output.
 
   ld hl,OUTFCB+9
-  call NOTYPE
+  call noType
 
 ; The type SVC alone selects a
 ; driver build.
 
   ld hl,OUTFCB+9
   ld de,TXTDRV
-  call TYPEQ     ; B is 0 only if all
+  call typeQ     ; B is 0 only if all
                  ; three bytes matched.
   ld a,b         ; Subtracting 1 from
                  ; zero sets carry.
@@ -181,7 +181,7 @@ START:
   ld (DRVMODE),a
   ld hl,OUTFCB+9
   ld de,TXTHEX
-  call TYPEQ
+  call typeQ
   ld a,b
   sub 1
   sbc a,a
@@ -191,7 +191,7 @@ START:
 ; error messages.
 
   ld hl,FRAMES+1
-  call NEWNAME   ; HL is the file's
+  call newName   ; HL is the file's
                  ; record.
   ld (CURNAME),hl
   ld hl,IMAGE    ; The image starts
@@ -208,38 +208,38 @@ START:
                  ; file; read its
                  ; window.
   ld (CURF),hl
-  call OPENSRC
-  call DBGOPEN   ; The debug file starts
+  call openSrc
+  call dbgOpen   ; The debug file starts
                  ; alongside.
-  jr NEWLINE     ; And so to the
+  jr newLine     ; And so to the
                  ; statement loop.
 
-; NOTYPE rejects the type at HL if it is
+; noType rejects the type at HL if it is
 ; DBG or starts with $, the types of the
 ; debug file and of the work files,
 ; which would take the file's place.
 
-NOTYPE:
+noType:
   ld a,(hl)
   cp '$'         ; $$O, $$D, $$H: work
                  ; files.
   jr z,.bad
-  ld de,TXTDBG
-  call TYPEQ     ; NZ: not the debug
+  ld de,TxtDbg
+  call typeQ     ; NZ: not the debug
                  ; file's type.
   ret nz
 
 .bad:
-  jp ERUSE       ; Refused, with the
+  jp erUse       ; Refused, with the
                  ; usage line.
 
-; DEFTYPE gives a three-byte type field
+; defType gives a three-byte type field
 ; a default if it is blank. Takes HL at
 ; the field and DE at the default.
 ; Leaves a given type alone. Changes A,
 ; BC, DE and HL.
 
-DEFTYPE:
+defType:
   ld a,(hl)      ; A given type starts
                  ; with a non-blank.
   cp ' '
@@ -251,12 +251,12 @@ DEFTYPE:
                  ; copied.
   ret
 
-; TYPEQ compares the three-byte type at
+; typeQ compares the three-byte type at
 ; HL with the one at DE. Returns Z if
 ; they are the same, then with B of 0.
 ; Changes A, B, DE and HL.
 
-TYPEQ:
+typeQ:
   ld b,3         ; Three bytes of type
                  ; to compare.
 
@@ -276,7 +276,7 @@ TXTCOM:   DB    "COM"
 TXTDRV:   DB    "SVC"
 TXTHEX:   DB    "HEX"
 
-CLSINIT:
+ClsInit:
   DB '0',10,0    ; Name characters:
                  ; first byte, count,
                  ; fold.

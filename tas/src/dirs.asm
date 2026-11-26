@@ -1,47 +1,47 @@
 ; The directives: ORG, DS, ALIGN, DB, DW
 ; and strings, plus END. Each handler is
-; entered from OPERATE with HL at its
-; operands and ends at STMTEND.
+; entered from operate with HL at its
+; operands and ends at stmtEnd.
 
 ; Handlers by directive number; 0
 ; is EQU.
 
-DIRTAB:   DW    DOBAD
-  DW DOORG
-  DW DODB
-  DW DODW        ; 3, DW.
-  DW DODS        ; 4, DS.
-  DW DOALIGN     ; 5, ALIGN.
-  DW DOCSTR      ; 6, CSTR.
-  DW DOPSTR      ; 7, PSTR.
-  DW DOISTR      ; 8, ISTR.
-  DW DOINCB      ; 9, INCBIN.
-  DW STMTEND     ; 10, END: no output.
+DIRTAB:   DW    doBad
+  DW doOrg
+  DW doDb
+  DW doDw        ; 3, DW.
+  DW doDs        ; 4, DS.
+  DW doAlign     ; 5, ALIGN.
+  DW doCstr      ; 6, CSTR.
+  DW doPstr      ; 7, PSTR.
+  DW doIstr      ; 8, ISTR.
+  DW doIncb      ; 9, INCBIN.
+  DW stmtEnd     ; 10, END: no output.
 
-; DOBAD: EQU with no name before it
+; doBad: EQU with no name before it
 ; reaches the directive table.
 
-DOBAD:
-  jp ERUNK
+doBad:
+  jp erUnk
 
-; DOINCB reports the unsupported
+; doIncb reports the unsupported
 ; directive error for INCBIN.
 
-DOINCB:
-  jp ERDIR
+doIncb:
+  jp erDir
 
-; DOORG sets the cursor. Before any byte
+; doOrg sets the cursor. Before any byte
 ; exists it only moves the base address,
 ; so several ORGs may precede the code.
 ; After bytes exist it may only go
 ; forward, and the gap fills with zeros
 ; in the output.
 
-DOORG:
-  call EXPRCON
+doOrg:
+  call exprCon
   ld a,b         ; A driver cannot move
                  ; by a relocatable.
-  call ABSQ      ; Kinds must be
+  call absQ      ; Kinds must be
                  ; absolute in a driver.
   push hl
   ld hl,(PTR)    ; Has anything been
@@ -66,11 +66,11 @@ DOORG:
   ld (DELTA),hl  ; All later addresses
                  ; follow from this.
   pop hl
-  jp STMTEND
+  jp stmtEnd
 
 .later:
   push de
-  call HERE      ; DE is the cursor's
+  call here      ; DE is the cursor's
                  ; address.
   pop bc         ; BC is the target
                  ; address.
@@ -79,65 +79,65 @@ DOORG:
   or a
   sbc hl,de      ; HL is the gap from
                  ; cursor to target.
-  jp c,ERBACK    ; Backward is refused.
+  jp c,erBack    ; Backward is refused.
   ld b,h
   ld c,l         ; BC is the gap.
   pop hl
-  jr GAP         ; Zeros to the target,
+  jr gap         ; Zeros to the target,
                  ; then the line's end.
 
-; DODS handles DS count and DS
+; doDs handles DS count and DS
 ; count,fill. Without a fill the bytes
 ; are a gap, which is zeros in the file
 ; and no statement. With one they
 ; are emitted.
 
-DODS:
-  call EXPRCON
+doDs:
+  call exprCon
   ld a,b         ; A driver's sizes
                  ; cannot depend on its
                  ; page.
-  call ABSQ      ; A kind is refused in
+  call absQ      ; A kind is refused in
                  ; a driver.
   ld b,d
   ld c,e         ; BC is the count.
-  call SKIPB
+  call skipB
   cp ','         ; A comma means there
                  ; is a fill byte.
-  jr nz,GAP      ; No comma: a gap, with
+  jr nz,gap      ; No comma: a gap, with
                  ; no statement.
   inc hl         ; HL moves to the next
                  ; item.
   push bc
-  call EXPRCON
+  call exprCon
   ld a,b
-  call ABSQ      ; A kind is refused in
+  call absQ      ; A kind is refused in
                  ; a driver.
   ld a,e         ; DS takes the low byte
                  ; of the fill.
   pop bc         ; BC is the count.
-  jr FILLD       ; Emit BC copies of the
+  jr fillD       ; Emit BC copies of the
                  ; low byte.
 
-; GAP reserves BC bytes of zeros.
+; gap reserves BC bytes of zeros.
 
-GAP:
-  call HXGAP
+gap:
+  call hxGap
   xor a          ; Zero is the gap's
                  ; byte.
-  jr FILL
+  jr fill
 
-; FILLD emits BC copies of A.
+; fillD emits BC copies of A.
 
-FILLD:
+fillD:
 
-; FILL emits BC bytes of A at the
+; fill emits BC bytes of A at the
 ; cursor, then ends the statement. A run
 ; that would pass the room left goes to
 ; the window's hook. Takes HL at
 ; the source.
 
-FILL:
+fill:
   ld (FILLB),a
   ld (SRCP),hl   ; HL is needed for
                  ; pointers here.
@@ -148,7 +148,7 @@ FILL:
   ld hl,(PTR)    ; The new cursor,
                  ; unless memory wraps.
   add hl,bc
-  jp c,FULLFIL   ; Past the top of
+  jp c,fullFil   ; Past the top of
                  ; memory.
   ex de,hl
 
@@ -160,7 +160,7 @@ FILL:
                  ; output must remain.
   or a
   sbc hl,de
-  jp c,FULLFIL   ; It would reach the
+  jp c,fullFil   ; It would reach the
                  ; heap.
   ld hl,(PTR)
   ld (PTR),de    ; The cursor moves past
@@ -181,32 +181,32 @@ FILL:
 
 .done:
   ld hl,(SRCP)   ; Back to the source.
-  jp STMTEND
+  jp stmtEnd
 
-; DOALIGN pads with zeros up to the next
+; doAlign pads with zeros up to the next
 ; multiple of the boundary. A boundary
 ; must be positive and a driver's must
 ; be absolute.
 
-DOALIGN:
-  call EXPRCON
+doAlign:
+  call exprCon
   ld a,c
   or a
-  jp nz,ERRNG    ; A negative boundary
+  jp nz,erRng    ; A negative boundary
                  ; is refused.
   ld a,d
   or e
-  jp z,ERRNG     ; So is zero.
+  jp z,erRng     ; So is zero.
   ld a,b
-  call ABSQ      ; A kind is refused in
+  call absQ      ; A kind is refused in
                  ; a driver.
   push hl
   push de
-  call HERE      ; The cursor's address,
+  call here      ; The cursor's address,
                  ; in DE.
   pop bc         ; BC is the boundary.
   push bc
-  call MODU16    ; HL becomes the cursor
+  call modu16    ; HL becomes the cursor
                  ; modulo the boundary.
   pop bc         ; BC is the boundary
                  ; again.
@@ -232,21 +232,21 @@ DOALIGN:
   or l
   pop hl         ; HL returns to the
                  ; source text.
-  jp z,STMTEND   ; No padding: nothing
+  jp z,stmtEnd   ; No padding: nothing
                  ; is emitted.
   xor a          ; The padding is
                  ; zeros, and is
                  ; emitted.
-  call HXGAP     ; HEX reserves this
+  call hxGap     ; HEX reserves this
                  ; implicit padding.
-  jp FILLD
+  jp fillD
 
-; MODU16 sets HL to DE modulo BC, both
+; modu16 sets HL to DE modulo BC, both
 ; unsigned, by restoring division.
 ; Sixteen rounds shift DE's bits into
 ; HL. Changes A and DE; keeps BC.
 
-MODU16:
+modu16:
   ld a,16
   ld hl,0        ; The remainder starts
                  ; empty.
@@ -280,12 +280,12 @@ MODU16:
                  ; division.
   ret
 
-; ABSQ takes a value's kind in A. A
+; absQ takes a value's kind in A. A
 ; driver build refuses anything but
 ; absolute; other builds accept every
 ; kind. Changes A.
 
-ABSQ:
+absQ:
   or a
   ret z          ; Absolute passes
                  ; always.
@@ -293,20 +293,20 @@ ABSQ:
   or a
   ret z          ; Not a driver: any
                  ; kind passes.
-  jp ERREL       ; Refused in a driver.
+  jp erRel       ; Refused in a driver.
 
-; DODB emits a list of bytes and
+; doDb emits a list of bytes and
 ; strings. A forward value leaves a zero
 ; and a pending reference; a known one
 ; gives its low byte. $ moves item
 ; by item.
 
-DODB:
+doDb:
 
 .item:
-  call ROOMQ     ; A long line needs
+  call roomQ     ; A long line needs
                  ; room item by item.
-  call SKIPB     ; Each item starts
+  call skipB     ; Each item starts
                  ; here.
   cp '"'         ; A double quote starts
                  ; a string item.
@@ -314,13 +314,13 @@ DODB:
   xor a          ; Mode 0 is a plain
                  ; string with no
                  ; ending.
-  call STRING    ; STRING emits and
+  call string    ; string emits and
                  ; leaves HL after the
                  ; quote.
   jr .more
 
 .value:
-  call EXPR      ; A value item.
+  call expr      ; A value item.
   push hl        ; HL is kept while the
                  ; field is made.
   bit 7,b        ; Bit 7 of the kind: a
@@ -337,7 +337,7 @@ DODB:
                  ; mark.
   dec b          ; Z if absolute.
   ld a,FK_TRNC
-  call nz,MARKF
+  call nz,markF
   ld de,(PTR)
   inc de
   ld (PTR),de    ; The cursor passes the
@@ -352,7 +352,7 @@ DODB:
   ld (de),a      ; Zero until the symbol
                  ; is defined.
   ld a,FK_TRNC
-  call PENDDATA
+  call pendData
   ld hl,(PTR)
   inc hl
   ld (PTR),hl    ; The cursor passes the
@@ -363,24 +363,24 @@ DODB:
                  ; again.
 
 .more:
-  call SKIPB     ; The next byte after
+  call skipB     ; The next byte after
                  ; the item.
   cp ','         ; A comma means another
                  ; item must follow.
-  jp nz,STMTEND  ; No comma: the
+  jp nz,stmtEnd  ; No comma: the
                  ; statement ends.
   inc hl
   jr .item
 
-; DODW emits a list of words,
+; doDw emits a list of words,
 ; little-endian. No strings; a forward
 ; value leaves two zero bytes and a
 ; pending reference.
 
-DODW:
-  call ROOMQ     ; A long line needs
+doDw:
+  call roomQ     ; A long line needs
                  ; room item by item.
-  call EXPR      ; Each value of the
+  call expr      ; Each value of the
                  ; list in turn.
   push hl
   bit 7,b        ; Bit 7 of the kind: a
@@ -402,7 +402,7 @@ DODW:
                  ; mark.
   dec b          ; Z if absolute.
   ld a,FK_WORD
-  call nz,MARKF
+  call nz,markF
   jr .next
 
 .fwd:
@@ -419,27 +419,27 @@ DODW:
   ld (PTR),hl    ; The cursor moves past
                  ; both.
   ld a,FK_WORD
-  call PENDDATA
+  call pendData
 
 .next:
   pop hl
-  call SKIPB     ; What follows this
+  call skipB     ; What follows this
                  ; value?
   cp ','
-  jp nz,STMTEND  ; No comma: the
+  jp nz,stmtEnd  ; No comma: the
                  ; statement ends.
   inc hl
-  jr DODW        ; The comma is passed:
+  jr doDw        ; The comma is passed:
                  ; the next word
                  ; follows.
 
-; PENDDATA queues a pending reference
+; pendData queues a pending reference
 ; for a data item. Takes A the field's
 ; kind if plain, DE the field, B the
 ; value's kind, and FSYM, FADD and FCOL
-; from EXPR.
+; from expr.
 
-PENDDATA:
+pendData:
   ld c,a         ; In a driver the
                  ; addend must be
                  ; absolute.
@@ -447,7 +447,7 @@ PENDDATA:
   and 3          ; Bits 0 and 1 of the
                  ; kind.
   push bc
-  call ABSQ      ; ABSQ uses A; the kind
+  call absQ      ; absQ uses A; the kind
                  ; is kept.
   pop bc
   ld a,b
@@ -469,44 +469,44 @@ PENDDATA:
   ld bc,(FADD)   ; Addend into C and
                  ; column into B
                  ; together.
-  jp PENDH       ; Queues the reference.
+  jp pendH       ; Queues the reference.
 
-; DOCSTR, DOPSTR and DOISTR handle one
+; doCstr, doPstr and doIstr handle one
 ; string on a statement, each with its
-; own ending mode for STRING: 1 a zero,
+; own ending mode for string: 1 a zero,
 ; 2 a leading count, 3 bit 7 set on
 ; the last byte.
 
-DOCSTR:
-  ld a,1         ; Mode 1 for STRING.
-  jr ALONE
+doCstr:
+  ld a,1         ; Mode 1 for string.
+  jr alone
 
-; DOPSTR is PSTR, with a count before
+; doPstr is PSTR, with a count before
 ; the text.
 
-DOPSTR:
-  ld a,2         ; Mode 2 for STRING.
-  jr ALONE
+doPstr:
+  ld a,2         ; Mode 2 for string.
+  jr alone
 
-; DOISTR is ISTR, with bit 7 on the
+; doIstr is ISTR, with bit 7 on the
 ; last byte.
 
-DOISTR:
-  ld a,3         ; Mode 3 for STRING.
+doIstr:
+  ld a,3         ; Mode 3 for string.
 
-; ALONE requires the one quoted string,
+; alone requires the one quoted string,
 ; A its mode, and ends the statement.
 
-ALONE:
+alone:
   ld b,a         ; B is the mode over
-                 ; SKIPB.
-  call SKIPB     ; The quote must come
+                 ; skipB.
+  call skipB     ; The quote must come
                  ; first.
   cp '"'         ; A string form without
                  ; a string is an error.
-  jp nz,ERSTR
+  jp nz,erStr
   ld a,b
-  call STRING    ; The string's bytes go
+  call string    ; The string's bytes go
                  ; out.
-  jp STMTEND     ; The statement ends
+  jp stmtEnd     ; The statement ends
                  ; here.

@@ -22,7 +22,7 @@ msgFind:
   jr msgFind
 
 .show:
-  jp PRTEXT
+  jp prText
 
 ; Messages follow the error numbers in
 ; err.asm. Bit 7 marks the last byte of
@@ -30,133 +30,133 @@ msgFind:
 
 Msgs:
 
-; 1: ERUSE
+; 1: erUse
 
   DB "usage: TAS INPUT.ASM [OUTPUT.TYP"
   DB ']'+$80
 
-; 2: ERBEG
+; 2: erBeg
 
   DB "expected a label, instruction or directiv",'e'+$80
 
-; 3: ERUNK
+; 3: erUnk
 
   DB "unknown instruction or directiv",'e'+$80
 
-; 4: ERLONG
+; 4: erLong
 
   DB "name too lon",'g'+$80
 
-; 5: ERNUM
+; 5: erNum
 
   DB "invalid numbe",'r'+$80
 
-; 6: ERSTR
+; 6: erStr
 
   DB "invalid string or characte",'r'+$80
 
-; 7: EREXPR
+; 7: erExpr
 
   DB "expected an expressio",'n'+$80
 
-; 8: ERRNG
+; 8: erRng
 
   DB "value out of rang",'e'+$80
 
-; 9: ERFWD
+; 9: erFwd
 
   DB "forward reference too comple",'x'+$80
 
-; 10: ERKNOW
+; 10: erKnow
 
   DB "must be known her",'e'+$80
 
-; 11: ERDUP
+; 11: erDup
 
   DB "symbol already define",'d'+$80
 
-; 12: ERUND
+; 12: erUnd
 
   DB "undefined symbo",'l'+$80
 
-; 13: ERPRIV
+; 13: erPriv
 
   DB "private label not defined before this global labe",'l'+$80
 
-; 14: ERSCOP
+; 14: erScop
 
   DB "private label before any global labe",'l'+$80
 
-; 15: ERFAR
+; 15: erFar
 
   DB "relative jump out of rang",'e'+$80
 
-; 16: ERTEXT
+; 16: erText
 
   DB "unexpected tex",'t'+$80
 
-; 17: ERFULL
+; 17: erFull
 
   DB "out of memor",'y'+$80
 
-; 18: ERLINE
+; 18: erLine
 
   DB "line too lon",'g'+$80
 
-; 19: ERFILE
+; 19: erFile
 
   DB "cannot read fil",'e'+$80
 
-; 20: ERINCL
+; 20: erIncl
 
   DB "invalid %INCLUD",'E'+$80
 
-; 21: ERCYC
+; 21: erCyc
 
   DB "include cycl",'e'+$80
 
-; 22: ERINC2
+; 22: erInc2
 
   DB "includes too dee",'p'+$80
 
-; 23: ERDIR
+; 23: erDir
 
   DB "directive not supporte",'d'+$80
 
-; 24: ERDIV0
+; 24: erDiv0
 
   DB "division by zer",'o'+$80
 
-; 25: ERDEEP
+; 25: erDeep
 
   DB "expression too dee",'p'+$80
 
-; 26: ERDISK
+; 26: erDisk
 
   DB "disk write faile",'d'+$80
 
-; 27: ERREL
+; 27: erRel
 
   DB "not relocatabl",'e'+$80
 
-; 28: ERBASE
+; 28: erBase
 
   DB "COM output selected. "
   DB "COM must start at 0100H",'.'+$80
 
-; 29: ERBACK
+; 29: erBack
 
   DB "ORG goes backwar",'d'+$80
 
-; 30: ERNEED
+; 30: erNeed
 
   DB "INIT and REMOVE require",'d'+$80
 
-; 31: ERFORM
+; 31: erForm
 
   DB "operands are not vali",'d'+$80
 
-; 32: ERCOND
+; 32: erCond
 
   DB "unbalanced %I",'F'+$80
 

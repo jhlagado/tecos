@@ -6,316 +6,316 @@
 ; takes the next entry's load as its
 ; operand. So each entry keeps its
 ; number in A and runs on through the
-; rest into ERROR.
+; rest into error.
 
 ; The command line named no source.
 
-ERUSE:
+erUse:
   ld a,1
 
-; LD BC,nn: passes over ERBEG's load.
+; LD BC,nn: passes over erBeg's load.
 
   DB 1
 
 ; No statement can start with this byte.
 
-ERBEG:
+erBeg:
   ld a,2
 
-; LD BC,nn: passes over ERUNK's load.
+; LD BC,nn: passes over erUnk's load.
 
   DB 1
 
 ; A name that is no operation.
 
-ERUNK:
+erUnk:
   ld a,3
 
-; LD BC,nn: passes over ERLONG's load.
+; LD BC,nn: passes over erLong's load.
 
   DB 1
 
 ; A name past its length.
 
-ERLONG:
+erLong:
   ld a,4
 
-; LD BC,nn: passes over ERNUM's load.
+; LD BC,nn: passes over erNum's load.
 
   DB 1
 
 ; A malformed number.
 
-ERNUM:
+erNum:
   ld a,5
 
-; LD BC,nn: passes over ERSTR's load.
+; LD BC,nn: passes over erStr's load.
 
   DB 1
 
 ; A malformed string or character.
 
-ERSTR:
+erStr:
   ld a,6
 
-; LD BC,nn: passes over EREXPR's load.
+; LD BC,nn: passes over erExpr's load.
 
   DB 1
 
 ; An expression is missing or malformed.
 
-EREXPR:
+erExpr:
   ld a,7
 
-; LD BC,nn: passes over ERRNG's load.
+; LD BC,nn: passes over erRng's load.
 
   DB 1
 
 ; A value that does not fit its place.
 
-ERRNG:
+erRng:
   ld a,8
 
-; LD BC,nn: passes over ERFWD's load.
+; LD BC,nn: passes over erFwd's load.
 
   DB 1
 
 ; A forward expression needs more than a
 ; pending entry holds.
 
-ERFWD:
+erFwd:
   ld a,9
 
-; LD BC,nn: passes over ERKNOW's load.
+; LD BC,nn: passes over erKnow's load.
 
   DB 1
 
 ; This value must be known here.
 
-ERKNOW:
+erKnow:
   ld a,10
 
-; LD BC,nn: passes over ERDUP's load.
+; LD BC,nn: passes over erDup's load.
 
   DB 1
 
 ; A name defined twice.
 
-ERDUP:
+erDup:
   ld a,11
 
-; LD BC,nn: passes over ERUND's load.
+; LD BC,nn: passes over erUnd's load.
 
   DB 1
 
 ; A symbol never defined.
 
-ERUND:
+erUnd:
   ld a,12
 
-; LD BC,nn: passes over ERPRIV's load.
+; LD BC,nn: passes over erPriv's load.
 
   DB 1
 
 ; A private label left undefined as its
 ; scope closed.
 
-ERPRIV:
+erPriv:
   ld a,13
 
-; LD BC,nn: passes over ERSCOP's load.
+; LD BC,nn: passes over erScop's load.
 
   DB 1
 
 ; A private name with no global label
 ; before it.
 
-ERSCOP:
+erScop:
   ld a,14
 
-; LD BC,nn: passes over ERFAR's load.
+; LD BC,nn: passes over erFar's load.
 
   DB 1
 
 ; A jump past a signed byte.
 
-ERFAR:
+erFar:
   ld a,15
 
-; LD BC,nn: passes over ERTEXT's load.
+; LD BC,nn: passes over erText's load.
 
   DB 1
 
 ; Text after a statement.
 
-ERTEXT:
+erText:
   ld a,16
 
-; LD BC,nn: passes over ERFULL's load.
+; LD BC,nn: passes over erFull's load.
 
   DB 1
 
 ; The arena has run out.
 
-ERFULL:
+erFull:
   ld a,17
 
-; LD BC,nn: passes over ERLINE's load.
+; LD BC,nn: passes over erLine's load.
 
   DB 1
 
 ; A line too long: past 128 characters
 ; of code, or past the window.
 
-ERLINE:
+erLine:
   ld a,18
 
-; LD BC,nn: passes over ERFILE's load.
+; LD BC,nn: passes over erFile's load.
 
   DB 1
 
 ; A source file that cannot be opened.
 
-ERFILE:
+erFile:
   ld a,19
 
-; LD BC,nn: passes over ERINCL's load.
+; LD BC,nn: passes over erIncl's load.
 
   DB 1
 
 ; A malformed %INCLUDE.
 
-ERINCL:
+erIncl:
   ld a,20
 
-; LD BC,nn: passes over ERCYC's load.
+; LD BC,nn: passes over erCyc's load.
 
   DB 1
 
 ; A file that includes itself.
 
-ERCYC:
+erCyc:
   ld a,21
 
-; LD BC,nn: passes over ERINC2's load.
+; LD BC,nn: passes over erInc2's load.
 
   DB 1
 
 ; Includes nested past the limit.
 
-ERINC2:
+erInc2:
   ld a,22
 
-; LD BC,nn: passes over ERDIR's load.
+; LD BC,nn: passes over erDir's load.
 
   DB 1
 
 ; A directive this assembler does
 ; not have.
 
-ERDIR:
+erDir:
   ld a,23
 
-; LD BC,nn: passes over ERDIV0's load.
+; LD BC,nn: passes over erDiv0's load.
 
   DB 1
 
 ; Division by zero in an expression.
 
-ERDIV0:
+erDiv0:
   ld a,24
 
-; LD BC,nn: passes over ERDEEP's load.
+; LD BC,nn: passes over erDeep's load.
 
   DB 1
 
 ; An expression nested past the stack.
 
-ERDEEP:
+erDeep:
   ld a,25
 
-; LD BC,nn: passes over ERDISK's load.
+; LD BC,nn: passes over erDisk's load.
 
   DB 1
 
 ; A write that failed: usually a
 ; full disk.
 
-ERDISK:
+erDisk:
   ld a,26
 
-; LD BC,nn: passes over ERREL's load.
+; LD BC,nn: passes over erRel's load.
 
   DB 1
 
 ; A value no page offset can correct.
 
-ERREL:
+erRel:
   ld a,27
 
-; LD BC,nn: passes over ERBASE's load.
+; LD BC,nn: passes over erBase's load.
 
   DB 1
 
 ; A COM or driver that does not start
 ; at 0100h.
 
-ERBASE:
+erBase:
   ld a,28
 
-; LD BC,nn: passes over ERBACK's load.
+; LD BC,nn: passes over erBack's load.
 
   DB 1
 
 ; An ORG below the cursor.
 
-ERBACK:
+erBack:
   ld a,29
 
-; LD BC,nn: passes over ERCOND's load.
+; LD BC,nn: passes over erCond's load.
 
   DB 1
 
 ; A %IF, %ELSE or %ENDIF out of balance
 ; in its file.
 
-ERCOND:
+erCond:
   ld a,32
 
-; LD BC,nn: passes over ERNEED's load.
+; LD BC,nn: passes over erNeed's load.
 
   DB 1
 
 ; A driver with no INIT or REMOVE.
 
-ERNEED:
+erNeed:
   ld a,30
-  jr ERROR       ; This entry is the
+  jr error       ; This entry is the
                  ; last of the run.
 
-; ERFORM reports operands that fit no
+; erForm reports operands that fit no
 ; form, pointing at the mnemonic.
 
-ERFORM:
+erForm:
   ld hl,(MNPOS)  ; A form error points
                  ; at the operation.
   ld (ERRP),hl   ; ERRP had the last
                  ; token read.
   ld a,31
 
-; ERROR prints the place and the message
+; error prints the place and the message
 ; numbered A, then ends the build. No
 ; place is printed before the first
 ; line. Never returns.
 
-ERROR:
+error:
   ld (ERRNO),a
 
 ; Any depth of stack may be left behind.
 
   ld hl,(TPATOP)
   ld sp,hl
-  call SPINCLR   ; Before recording the
+  call spinClr   ; Before recording the
                  ; diagnostic line.
   ld hl,DEFDMA   ; What prints now is
                  ; also kept, for
@@ -335,13 +335,13 @@ ERROR:
   ld hl,(CURNAME)
   ld de,NNAME
   add hl,de
-  call PRNAME    ; NAME.TYP, without its
+  call prName    ; NAME.TYP, without its
                  ; blanks.
 
 ; Then the line.
 
   ld hl,(LINENO)
-  call PRCOLON
+  call prColon
   ld hl,(ERRP)   ; The column is the
                  ; place in the line.
   ld de,(LINEP)  ; Less the line's
@@ -349,11 +349,11 @@ ERROR:
   or a
   sbc hl,de
   inc hl
-  call PRCOLON   ; The column.
+  call prColon   ; The column.
   ld a,':'       ; Then a colon and a
                  ; space.
-  call PRCH
-  call PRSP
+  call prCh
+  call prSp
 
 .msg:
   ld a,(ERRNO)   ; Saved through the
@@ -367,7 +367,7 @@ ERROR:
                  ; set.
   or l
   jr z,.nl
-  call PRSP
+  call prSp
 
 ; Its flags, just before its name.
 
@@ -381,7 +381,7 @@ ERROR:
                  ; with its period.
   push hl
   ld a,'.'
-  call nz,PRCH
+  call nz,prCh
   pop hl
   pop af         ; The flags again.
   and FLLEN      ; The record's length,
@@ -397,7 +397,7 @@ ERROR:
   push hl        ; The BDOS changes all
                  ; registers.
   push bc
-  call PRCH
+  call prCh
   pop bc
   pop hl
   djnz .nm       ; Each character of the
@@ -405,32 +405,32 @@ ERROR:
 
 .nl:
   ld hl,TXTNL
-  call PRTEXT
-  jp ERREXIT     ; Any work file must
+  call prText
+  jp errExit     ; Any work file must
                  ; go.
 
 ; A line's end on the console.
 
 TXTNL:    ISTR  "\r\n"
 
-; ERREAD: a source read gave a status
+; erRead: a source read gave a status
 ; other than the end of the file.
 
-ERREAD:
+erRead:
   ld a,34
-  jp ERROR
+  jp error
 
-; ERRENAME: the output or the debug
+; erRename: the output or the debug
 ; file could not take its name.
 
-ERRENAME:
+erRename:
   ld a,35
-  jp ERROR
+  jp error
 
-; PRCOLON prints a colon, then HL in
+; prColon prints a colon, then HL in
 ; decimal with no leading zeros.
 
-PRCOLON:
+prColon:
   xor a          ; No digit has been
                  ; shown yet.
   ld (PRSEEN),a
@@ -438,7 +438,7 @@ PRCOLON:
                  ; while the colon
                  ; prints.
   ld a,':'
-  call PRCH
+  call prCh
   pop hl
   ld de,10000    ; The ten thousands
                  ; digit.
@@ -453,7 +453,7 @@ PRCOLON:
   ld a,l         ; What remains is the
                  ; units.
   add a,'0'
-  jr PRCH
+  jr prCh
 
 .dig:
   ld a,'0'-1     ; A counts how many DE
@@ -485,20 +485,20 @@ PRCOLON:
   ld a,c
   push hl        ; The rest of the
                  ; number waits.
-  call PRCH
+  call prCh
   pop hl
   ret
 
-; PRSP prints a space.
+; prSp prints a space.
 
-PRSP:
+prSp:
   ld a,' '
 
-; PRCH prints the character in A.
+; prCh prints the character in A.
 ; Changes all registers but those the
 ; BDOS keeps.
 
-PRCH:
+prCh:
   ld e,a
   ld hl,(ERRTP)  ; Bit 7 of L: an
                  ; error's line is being
@@ -515,26 +515,26 @@ PRCH:
   ld c,FBCON
   jp BDOS
 
-; PRTEXT prints the text at HL, which
+; prText prints the text at HL, which
 ; has bit 7 on its last byte.
 
-PRTEXT:
+prText:
   ld a,(hl)
   and $7F        ; The mark is not
                  ; printed.
   push hl        ; The BDOS changes HL.
-  call PRCH
+  call prCh
   pop hl
   bit 7,(hl)     ; Tested before the
                  ; INC, which leaves Z.
   inc hl
-  jr z,PRTEXT
+  jr z,prText
   ret
 
-; PRNAME prints the 11-byte file name at
+; prName prints the 11-byte file name at
 ; HL as NAME.TYP, without its blanks.
 
-PRNAME:
+prName:
   ld b,8         ; Eight of name first.
   call .part
   ld a,(hl)      ; A blank type prints
@@ -544,7 +544,7 @@ PRNAME:
   push hl        ; Kept while the period
                  ; prints.
   ld a,'.'
-  call PRCH
+  call prCh
   pop hl
   ld b,3         ; Then three of type.
 
@@ -560,7 +560,7 @@ PRNAME:
   cp ' '         ; A blank pads the
                  ; field; it is not
                  ; shown.
-  call nz,PRCH
+  call nz,prCh
   pop bc
   pop hl
   djnz .part     ; All B bytes of the

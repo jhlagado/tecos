@@ -164,7 +164,7 @@ PRIVSZ    EQU   RNAME+NAMEMAX
 PNEXT     EQU   0
 
 ; The field's assembled address.
-; PATCHH maps it to memory or patches
+; patchH maps it to memory or patches
 ; its record in the work file.
 
 PADDR     EQU   2
@@ -453,8 +453,8 @@ W_IY      EQU   K_RR*16+14
 
 ; The form table's classes, in the
 ; table's numbering: those below C_HL
-; are a kind and a code in CLSTAB, the
-; rest have tests in FITS.ASM.
+; are a kind and a code in ClsTab, the
+; rest have tests in fits.ASM.
 
 ; No operand.
 

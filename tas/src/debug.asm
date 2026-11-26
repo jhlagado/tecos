@@ -5,19 +5,19 @@
 ; at the end of assembly and renamed
 ; only with the output.
 
-; DBGOPEN makes the work file NAME.$$D,
+; dbgOpen makes the work file NAME.$$D,
 ; using the source basename. Called once
 ; the source has opened. Changes all
 ; registers but HL.
 
-DBGOPEN:
+dbgOpen:
   push hl
   ld hl,FRAMES   ; The root's drive and
                  ; name.
   ld de,DBGFCB
-  ld bc,TXTDBGW  ; With the work file's
+  ld bc,TxtDbgW  ; With the work file's
                  ; type.
-  call NAMTYP
+  call namTyp
   ld a,(OUTFCB)  ; A named output drive
   or a           ; is the debug file's
   jr z,.drv      ; too: NAME.TBG sits
@@ -34,26 +34,26 @@ DBGOPEN:
   call BDOS
   inc a          ; FFh: the directory is
                  ; full.
-  jp z,ERDISK
+  jp z,erDisk
   ld hl,DBGBUF   ; An empty buffer.
   ld (DBGP),hl
   pop hl         ; The caller's place in
                  ; the source.
   ret
 
-TXTDBGW:
+TxtDbgW:
   DB "$$D"
 
-TXTDBG:
+TxtDbg:
   DB "TBG"
 
-; DBGPUT adds A to the file. A full
+; dbgPut adds A to the file. A full
 ; record goes to the work file; DBGBUF
 ; ends page 0, so a low byte of zero
 ; shows when it is full. Keeps all
 ; registers but A and the flags.
 
-DBGPUT:
+dbgPut:
   push hl
   ld hl,(DBGP)   ; The next free byte.
   ld (hl),a
@@ -72,16 +72,16 @@ DBGPUT:
   ld (DBGP),de   ; The buffer starts
                  ; again.
   ld c,FBDMA
-  call WBDOS     ; The record is sent
+  call wBdos     ; The record is sent
                  ; from the buffer's
                  ; start.
   ld de,DBGFCB
   ld c,FBWRITE   ; Sequential, after the
                  ; last record.
-  call WBDOS
+  call wBdos
   or a           ; Non-zero: the disk is
                  ; full.
-  jp nz,ERDISK
+  jp nz,erDisk
 
 ; Counted, for the header.
 
@@ -95,22 +95,22 @@ DBGPUT:
   pop hl
   ret
 
-; DBGWORD adds the word HL to the
+; dbgWord adds the word HL to the
 ; file, low byte first. Keeps HL.
 
-DBGWORD:
+dbgWord:
   ld a,l         ; The low byte first.
-  call DBGPUT
+  call dbgPut
   ld a,h         ; And the high byte, by
                  ; a tail call.
-  jr DBGPUT
+  jr dbgPut
 
-; DBGSYM adds an 8-byte symbol record
+; dbgSym adds an 8-byte symbol record
 ; for the record at HL, its name packed
 ; in RADIX-40. Takes A the format's
 ; flags, 0 for a global. Keeps HL.
 
-DBGSYM:
+dbgSym:
   push hl
   ld de,RFLAG    ; The flags and name
                  ; follow the value.
@@ -124,7 +124,7 @@ DBGSYM:
   or $20
 
 .pos:
-  bit 3,c        ; DEFINE left this bit
+  bit 3,c        ; define left this bit
                  ; for a label.
   jr z,.equ
   or $10
@@ -148,12 +148,12 @@ DBGSYM:
   call .pack
   ld a,e         ; Its high bits share a
                  ; byte with the flags.
-  call DBGPUT
+  call dbgPut
   ld a,(DBGFLG)  ; The record's flags
                  ; byte.
   or d           ; With bits 2 to 0 from
                  ; the word.
-  call DBGPUT
+  call dbgPut
   pop hl         ; The value comes last.
   push hl
   inc hl         ; Past the link to the
@@ -163,7 +163,7 @@ DBGSYM:
   inc hl
   ld h,(hl)      ; Its high byte, in H.
   ld l,a
-  call DBGWORD   ; Two bytes of value
+  call dbgWord   ; Two bytes of value
                  ; end the record.
   pop hl
   ret
@@ -172,7 +172,7 @@ DBGSYM:
   call .pack     ; C characters make the
                  ; word in DE.
   ex de,hl
-  call DBGWORD   ; The word goes out.
+  call dbgWord   ; The word goes out.
   ex de,hl
   ret
 
@@ -232,19 +232,19 @@ DBGSYM:
   jr nz,.char
   ret
 
-; SEAL ends the source. The image's sum
+; seal ends the source. The image's sum
 ; and end are taken now, before a
 ; driver's bytes change. Goes on to
 ; the output.
 
-SEAL:
+seal:
 
 ; Nothing precedes the globals, so the
 ; header's record field is 0.
 
   ld hl,(DBGRECS)
   ld (DBGGREC),hl
-  call HERE      ; The image's end,
+  call here      ; The image's end,
                  ; exclusive.
   ld (DBGENDA),de
   ld hl,(PTR)    ; What is still in
@@ -257,18 +257,18 @@ SEAL:
   sbc hl,de      ; HL is the bytes the
                  ; window still holds.
   ld b,h         ; BC counts them for
-                 ; SUMIMG.
+                 ; sumImg.
   ld c,l
-  call SUMIMG    ; The sum is whole now.
-  jp OUTHOOK     ; A driver's work comes
+  call sumImg    ; The sum is whole now.
+  jp outHook     ; A driver's work comes
                  ; next, then the
                  ; output.
 
-; SUMIMG adds BC bytes at DE to the
+; sumImg adds BC bytes at DE to the
 ; image's sum. Keeps nothing but
 ; the sum.
 
-SUMIMG:
+sumImg:
   ld hl,(DBGSUM)
 
 .loop:
@@ -297,11 +297,11 @@ SUMIMG:
   ld (DBGSUM),hl
   ret
 
-; SUMAT adds the byte at HL to the
+; sumAt adds the byte at HL to the
 ; image's sum: for a field patched in
 ; the file. Keeps HL.
 
-SUMAT:
+sumAt:
   push hl
   ld e,(hl)      ; The byte, widened to
                  ; a word.
@@ -315,28 +315,28 @@ SUMAT:
   pop hl
   ret
 
-; DBGPAD fills the current record
+; dbgPad fills the current record
 ; with zeros.
 
-DBGPAD:
+dbgPad:
   ld a,(DBGP)    ; The buffer's start
                  ; shows it empty.
   cp DBGBUF&255
   ret z          ; An empty buffer needs
                  ; nothing.
   xor a          ; A zero byte.
-  call DBGPUT    ; DBGPUT writes the
+  call dbgPut    ; dbgPut writes the
                  ; record when it fills.
-  jr DBGPAD      ; Until the buffer is
+  jr dbgPad      ; Until the buffer is
                  ; empty again.
 
-; DBGGLOB finishes the file: the globals
+; dbgGlob finishes the file: the globals
 ; sorted by value, then the header, then
 ; the close. Runs after a driver's
 ; labels are read, since it relinks the
 ; symbols. Changes all registers.
 
-DBGGLOB:
+dbgGlob:
   ld hl,HASHT    ; Every chain of the
                  ; hash index.
 
@@ -389,7 +389,7 @@ DBGGLOB:
   ld de,(DBGNGL)
   inc de
   ld (DBGNGL),de
-  call BINADD    ; The record joins the
+  call binAdd    ; The record joins the
                  ; sort.
   pop de         ; DE is the chain's
                  ; next record.
@@ -418,7 +418,7 @@ DBGGLOB:
                  ; place.
   ld h,b
   ld l,c         ; HL is that list.
-  call MERGE
+  call merge
   ex de,hl       ; DE is the list so
                  ; far.
   pop hl
@@ -435,7 +435,7 @@ DBGGLOB:
   jr z,.head
   xor a          ; A global has no
                  ; private bit.
-  call DBGSYM
+  call dbgSym
   ld a,(hl)      ; The next global, by
                  ; its link.
   inc hl
@@ -444,15 +444,15 @@ DBGGLOB:
   jr .out
 
 .head:
-  call DBGPAD    ; The header starts a
+  call dbgPad    ; The header starts a
                  ; record of its own.
-  ld hl,TXTTDBG  ; Signature, version 2,
+  ld hl,TxtTDbg  ; Signature, version 2,
                  ; flags 0.
   ld b,6         ; Six bytes in all.
 
 .sig:
   ld a,(hl)
-  call DBGPUT
+  call dbgPut
   inc hl
   djnz .sig
 
@@ -464,29 +464,29 @@ DBGGLOB:
   or a
   sbc hl,de      ; The window's base
                  ; less the delta.
-  call DBGWORD   ; Header word: first.
+  call dbgWord   ; Header word: first.
 
-; The address SEAL recorded.
+; The address seal recorded.
 
   ld hl,(DBGENDA)
-  call DBGWORD   ; Header word: end.
+  call dbgWord   ; Header word: end.
 
-; The sum SEAL completed.
+; The sum seal completed.
 
   ld hl,(DBGSUM)
-  call DBGWORD   ; Header word: sum.
+  call dbgWord   ; Header word: sum.
 
 ; Where the globals started.
 
   ld hl,(DBGGREC)
-  call DBGWORD   ; Header word: globals
+  call dbgWord   ; Header word: globals
                  ; record.
 
 ; How many went out.
 
   ld hl,(DBGNGL)
-  call DBGWORD   ; Header word: count.
-  call DBGPAD    ; Zeros to the file's
+  call dbgWord   ; Header word: count.
+  call dbgPad    ; Zeros to the file's
                  ; end.
   ld de,DBGFCB
   ld c,FBCLOSE   ; The close puts the
@@ -494,17 +494,17 @@ DBGGLOB:
   call BDOS      ; It answers in A.
   inc a          ; FFh: the close
                  ; failed.
-  jp z,ERDISK
+  jp z,erDisk
   ret
 
-TXTTDBG:
+TxtTDbg:
   DB "TDBG",2,0
 
-; DBGSHIP renames the work file to
+; dbgShip renames the work file to
 ; NAME.TBG once the output is in place.
 
-DBGSHIP:
-  call DBGTGT
+dbgShip:
+  call dbgTgt
 
 ; An earlier NAME.TBG goes only now.
 
@@ -517,18 +517,18 @@ DBGSHIP:
   jp BDOS        ; The final name is on
                  ; the disk.
 
-; DBGTGT names NAME.TBG at offset 16,
+; dbgTgt names NAME.TBG at offset 16,
 ; where a rename FCB has the new name.
 
-DBGTGT:
+dbgTgt:
   ld hl,DBGFCB
   ld de,DBGFCB+16
-  ld bc,TXTDBG
+  ld bc,TxtDbg
 
-; NAMTYP copies the drive and name at HL
+; namTyp copies the drive and name at HL
 ; to DE, then the type at BC.
 
-NAMTYP:
+namTyp:
   push bc
   ld bc,9        ; Drive, then eight of
                  ; name.
@@ -539,14 +539,14 @@ NAMTYP:
   ldir
   ret
 
-; BINADD merges the one record at HL
+; binAdd merges the one record at HL
 ; into the sort's bins, where bin n
 ; holds a sorted list of 2^n records or
 ; nothing: the same steps as adding 1 to
 ; a binary count, each carry being a
 ; merge. Changes all registers.
 
-BINADD:
+binAdd:
   ld (hl),0      ; A list of one.
   inc hl         ; The link's high byte
                  ; too.
@@ -576,7 +576,7 @@ BINADD:
                  ; over the merge.
   ld h,a         ; HL is the bin's list.
   ld l,c
-  call MERGE     ; Merged with the
+  call merge     ; Merged with the
                  ; carry, it is the
                  ; carry.
   ex de,hl       ; DE is the carry.
@@ -592,14 +592,14 @@ BINADD:
   ld (hl),e      ; Low byte too.
   ret
 
-; MERGE merges the sorted lists at HL
+; merge merges the sorted lists at HL
 ; and DE by unsigned value, either of
 ; which may be empty. Returns HL at the
 ; result. It works through the links
 ; alone, so sorting needs no memory but
 ; the bins. Changes A, BC and DE.
 
-MERGE:
+merge:
   ld bc,MHEAD    ; MHEAD acts as a link
                  ; before the first.
   ld (MTAIL),bc  ; The first record

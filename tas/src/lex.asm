@@ -3,10 +3,10 @@
 ; source, and is left after what
 ; was read.
 
-; SKIPB passes spaces and tabs. Returns
+; skipB passes spaces and tabs. Returns
 ; A the first other byte.
 
-SKIPB:
+skipB:
   ld a,(hl)
   cp ' '
   jr z,.on
@@ -16,16 +16,16 @@ SKIPB:
 
 .on:
   inc hl
-  jr SKIPB
+  jr skipB
 
-; GETNAME reads a name at HL into
+; getName reads a name at HL into
 ; NAMBUF, folded to upper case, setting
 ; NAMLEN and HASHV. NAMBUF ends a page,
 ; so the ninth character shows as C
 ; wrapping to zero and needs no counter.
 ; Changes A, BC and DE.
 
-GETNAME:
+getName:
   ld bc,NAMBUF
 
 ; D stays on the class table's page.
@@ -62,7 +62,7 @@ GETNAME:
                  ; the name exactly
                  ; here.
   or a
-  jp nz,ERLONG   ; A ninth character is
+  jp nz,erLong   ; A ninth character is
                  ; too long.
 
 .end:
@@ -78,14 +78,14 @@ GETNAME:
   ld (NAMLEN),a
   ret
 
-; NUMBER reads a literal starting with a
+; number reads a literal starting with a
 ; digit. The whole run of
 ; name characters is one token, and its
 ; last character picks the base: H, B or
 ; none. Returns DE, with BC 0 for an
 ; absolute value that fits 16 bits.
 
-NUMBER:
+number:
   push hl
 
 ; D keeps the class table's page.
@@ -122,13 +122,13 @@ NUMBER:
   cp 'B'         ; B means binary.
   jr z,.suffix
   ld c,10
-  call DIGITS    ; Decimal has no
+  call digits    ; Decimal has no
                  ; suffix.
   jr .check      ; Digits must reach the
                  ; end of the run.
 
 .suffix:
-  call DIGITS
+  call digits
   inc hl         ; Step over the H or B.
 
 .check:
@@ -143,17 +143,17 @@ NUMBER:
   ex de,hl       ; DE back to the value,
                  ; HL at the run's end.
   pop de
-  jp nz,ERNUM
+  jp nz,erNum
   ld bc,0        ; Absolute, top byte
                  ; zero.
   ret
 
-; DIGITS reads digits at HL in radix C,
+; digits reads digits at HL in radix C,
 ; stopping at the first that is not one.
 ; Returns DE the value, refusing more
 ; than 16 bits. Changes A and B.
 
-DIGITS:
+digits:
   ld de,0
 
 .loop:
@@ -193,7 +193,7 @@ DIGITS:
 .mul:
   add hl,de      ; Value times radix
                  ; goes up in HL.
-  jp c,ERNUM     ; Carry: past 16 bits.
+  jp c,erNum     ; Carry: past 16 bits.
   djnz .mul
   add a,l        ; Then add in the
                  ; digit.
@@ -201,7 +201,7 @@ DIGITS:
   jr nc,.nc      ; The digit's carry
                  ; goes to H.
   inc h
-  jp z,ERNUM     ; H wrapping past FFh:
+  jp z,erNum     ; H wrapping past FFh:
                  ; past 16 bits.
 
 .nc:
@@ -211,14 +211,14 @@ DIGITS:
   inc hl         ; Past the digit.
   jr .loop
 
-; CHARLIT reads a character literal, HL
+; charLit reads a character literal, HL
 ; at its apostrophe. Straight after a
 ; name character an apostrophe is
 ; punctuation, so a literal is an
 ; error there. Returns DE the byte and
 ; BC 0.
 
-CHARLIT:
+charLit:
   dec hl         ; Look at the byte
                  ; before the
                  ; apostrophe.
@@ -227,7 +227,7 @@ CHARLIT:
                  ; byte.
   ld a,(de)
   or a
-  jp nz,EREXPR   ; Not zero: it follows
+  jp nz,erExpr   ; Not zero: it follows
                  ; a name.
   inc hl
   inc hl         ; The apostrophe, then
@@ -236,20 +236,20 @@ CHARLIT:
   inc hl
   cp $27         ; An empty literal is
                  ; refused.
-  jp z,ERSTR
+  jp z,erStr
   cp '\\'        ; A backslash starts an
                  ; escape.
   jr nz,.plain
-  call ESCAPE
+  call escape
   jr .close
 
 .plain:
   cp ' '         ; A plain character
                  ; must be printable.
-  jp c,ERSTR
+  jp c,erStr
   cp $7F         ; DEL and above are
                  ; refused.
-  jp nc,ERSTR
+  jp nc,erStr
 
 .close:
   ld e,a         ; The value is one
@@ -260,18 +260,18 @@ CHARLIT:
                  ; character, then the
                  ; apostrophe.
   cp $27
-  jp nz,ERSTR
+  jp nz,erStr
   ld bc,0        ; Absolute, top byte
                  ; zero.
   ret
 
-; ESCAPE decodes the selector at HL,
+; escape decodes the selector at HL,
 ; just after a backslash, into A,
 ; passing it. \xHH takes two hex digits.
 ; An unknown selector is an error. Keeps
 ; B, DE.
 
-ESCAPE:
+escape:
   ld a,(hl)
   inc hl
   cp 'x'         ; \xHH is the two-digit
@@ -293,7 +293,7 @@ ESCAPE:
   inc hl
   dec c          ; Count down the pairs.
   jr nz,.next
-  jp ERSTR
+  jp erStr
 
 .hit:
   ld a,(hl)      ; The byte the selector
@@ -302,26 +302,26 @@ ESCAPE:
   ret
 
 .hex:
-  call HEX1
+  call hex1
   add a,a        ; High digit up to the
                  ; high nibble.
   add a,a
   add a,a
   add a,a
   ld c,a
-  call HEX1      ; Low digit next.
+  call hex1      ; Low digit next.
   or c           ; C is the high nibble.
   ret
 
-; HEX1 reads one hexadecimal digit at HL
+; hex1 reads one hexadecimal digit at HL
 ; into A, or refuses the string.
 
-HEX1:
+hex1:
   ld a,(hl)
   inc hl
   cp ' '         ; Below space is no
                  ; digit.
-  jp c,ERSTR
+  jp c,erStr
   or $20         ; Bit 5 folds letters
                  ; to lower case.
   sub '0'
@@ -331,7 +331,7 @@ HEX1:
   sub 'a'-'0'
   cp 6           ; Six letters are
                  ; valid.
-  jp nc,ERSTR
+  jp nc,erStr
   add a,10
   ret
 
@@ -343,13 +343,13 @@ ESCTAB:   DB    '0',0,'n',LF
   DB $27,$27,'"','"'
   DB '\\','\\'
 
-; STRING emits a quoted string at the
+; string emits a quoted string at the
 ; cursor, HL at the quote, A its mode: 0
 ; plain, 1 ending in zero, 2 led by its
 ; count, 3 with bit 7 on its last byte.
 ; Stops with HL after the closing quote.
 
-STRING:
+string:
   ld (SMODE),a
   ld (ERRP),hl   ; Errors in a string
                  ; point at its start.
@@ -374,18 +374,18 @@ STRING:
   jr z,.end
   dec b          ; B has counted down to
                  ; the limit.
-  jp z,ERSTR
+  jp z,erStr
   cp ' '         ; A control byte, or
                  ; the line's end.
-  jp c,ERSTR     ; Either leaves the
+  jp c,erStr     ; Either leaves the
                  ; string unterminated.
   cp $7F         ; DEL and above are
                  ; refused.
-  jp nc,ERSTR
+  jp nc,erStr
   cp '\\'        ; A backslash starts an
                  ; escape.
   jr nz,.put
-  call ESCAPE
+  call escape
 
 .put:
   ld (de),a      ; Bytes go straight

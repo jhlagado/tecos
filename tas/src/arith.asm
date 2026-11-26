@@ -5,30 +5,30 @@
 ; at the ranges docs/language.md
 ; gives.
 
-; ARITH applies operator OPX. A forward
-; value on either side goes to FWDOP; if
-; either kind is non-absolute, KINDOP
+; arith applies operator OPX. A forward
+; value on either side goes to fwdOp; if
+; either kind is non-absolute, kindOp
 ; sets the result kind. Changes all
 ; registers.
 
-ARITH:
+arith:
   ld a,(KL)
   ld c,a
   ld a,(KR)
   or c           ; Bit 7 of the kinds: a
                  ; forward value.
-  jp m,FWDOP
+  jp m,fwdOp
 
 ; Any kind but absolute has its
 ; own rule.
 
-  call nz,KINDOP
+  call nz,kindOp
   ld a,(OPX)
 
-; ARITH2 runs the routine for operator
+; arith2 runs the routine for operator
 ; number A from .tab.
 
-ARITH2:
+arith2:
   add a,a
   ld e,a         ; The table holds
                  ; words.
@@ -41,28 +41,28 @@ ARITH2:
   ld d,(hl)
   ex de,hl
   jp (hl)        ; The routine returns
-                 ; to ARITH's caller.
+                 ; to arith's caller.
 
 ; 0, or: numbered as OPTAB numbers them.
 
-.tab:     DW    OPOR
-  DW OPXOR       ; 1, exclusive or.
-  DW OPAND       ; 2, and.
-  DW OPSHL       ; 3, left shift.
-  DW OPSHR       ; 4, right shift.
-  DW OPADD       ; 5, add.
-  DW OPSUB       ; 6, subtract.
-  DW OPMUL       ; 7, multiply.
-  DW OPDIV       ; 8, divide.
-  DW OPREM       ; 9, remainder.
+.tab:     DW    opOr
+  DW opXor       ; 1, exclusive or.
+  DW opAnd       ; 2, and.
+  DW opShl       ; 3, left shift.
+  DW opShr       ; 4, right shift.
+  DW opAdd       ; 5, add.
+  DW opSub       ; 6, subtract.
+  DW opMul       ; 7, multiply.
+  DW opDiv       ; 8, divide.
+  DW opRem       ; 9, remainder.
 
-; KINDOP sets KR from the relocation
+; kindOp sets KR from the relocation
 ; rules. Only addition and subtraction
 ; can preserve a value kind corrected
 ; by a page offset. Other operations
 ; produce VK_ERR.
 
-KINDOP:
+kindOp:
   ld a,(KL)
   add a,a        ; Index the pair of
                  ; kinds as
@@ -126,13 +126,13 @@ KTABM:    DB    4,VK_REL
   DB 10,VK_ABS
   DB $FF
 
-; FWDOP combines a forward value with a
+; fwdOp combines a forward value with a
 ; known one. Only symbol+constant,
 ; symbol-constant and constant+symbol
 ; can be held in a pending entry, and
 ; not once LOW or HIGH has been applied.
 
-FWDOP:
+fwdOp:
   ld a,(OPX)     ; B holds the operator
                  ; for all three paths.
   ld b,a
@@ -145,13 +145,13 @@ FWDOP:
 ; LOW(F)+1 needs a tree.
 
   and VK_LOW+VK_HI
-  jp nz,ERFWD
+  jp nz,erFwd
   ld a,b         ; Left forward: + and -
                  ; can keep one symbol.
   cp 5
   jr z,.left
   cp 6
-  jp nz,ERFWD
+  jp nz,erFwd
 
 .left:
   ld a,(KR)      ; The constant's kind,
@@ -164,11 +164,11 @@ FWDOP:
                  ; needs a negative.
   cp 5           ; Only plus has a
                  ; symbol on the right.
-  jp nz,ERFWD
+  jp nz,erFwd
   ld a,(KR)      ; Its transform would
                  ; be lost in a sum.
   and VK_LOW+VK_HI
-  jp nz,ERFWD
+  jp nz,erFwd
   ld a,(KL)
 
 .do:
@@ -176,11 +176,11 @@ FWDOP:
                  ; kind for a driver's
                  ; check.
   or VK_FWD
-  push af        ; ARITH2's routines
+  push af        ; arith2's routines
                  ; change every
                  ; register.
   ld a,b
-  call ARITH2    ; The addend is
+  call arith2    ; The addend is
                  ; ordinary arithmetic.
   pop af
   ld (KR),a      ; The result stays
@@ -188,35 +188,35 @@ FWDOP:
                  ; bits.
   ret
 
-; OPOR, OPXOR and OPAND each pass BYTEOP
+; opOr, opXor and opAnd each pass byteOp
 ; their opcode.
 
-OPOR:
+opOr:
   ld a,$B6       ; OR A,(HL) over each
                  ; byte.
-  jr BYTEOP
+  jr byteOp
 
-; OPXOR passes BYTEOP the opcode of
+; opXor passes byteOp the opcode of
 ; XOR A,(HL).
 
-OPXOR:
+opXor:
   ld a,$AE       ; XOR A,(HL) over each
                  ; byte.
-  jr BYTEOP
+  jr byteOp
 
-; OPAND passes BYTEOP the opcode of
+; opAnd passes byteOp the opcode of
 ; AND A,(HL).
 
-OPAND:
+opAnd:
   ld a,$A6       ; AND A,(HL) over each
                  ; byte.
 
-; BYTEOP sets VR to VL op VR over all
+; byteOp sets VR to VL op VR over all
 ; three bytes. A is the opcode of an
 ; instruction op A,(HL), written into
 ; the loop. Keeps C.
 
-BYTEOP:
+byteOp:
   ld (.op),a     ; The one instruction
                  ; that varies.
   ld hl,VR       ; HL walks the right
@@ -242,37 +242,37 @@ BYTEOP:
   djnz .loop
   ret
 
-; OPADD and OPSUB add and subtract,
+; opAdd and opSub add and subtract,
 ; refusing the result if it overflows 24
 ; signed bits. C gets the sign of the
 ; value that adds, opposite
 ; for subtraction.
 
-OPADD:
+opAdd:
   ld a,(VR+2)
   ld c,a         ; C holds the right
                  ; operand's top byte
                  ; for the sign check.
   ld a,$8E       ; Opcode of ADC A,(HL).
-  jr ADDSUB
+  jr addSub
 
-; OPSUB is OPADD with the right sign
+; opSub is opAdd with the right sign
 ; turned over.
 
-OPSUB:
+opSub:
   ld a,(VR+2)
   cpl            ; Subtracting adds the
                  ; opposite sign.
   ld c,a
   ld a,$9E       ; Opcode of SBC A,(HL).
 
-; ADDSUB runs opcode A and checks the
+; addSub runs opcode A and checks the
 ; sign: only two values of one sign can
 ; overflow, and they do if the result's
 ; sign differs.
 
-ADDSUB:
-  call BYTEOP
+addSub:
+  call byteOp
   ld a,(VL+2)    ; Left sign against the
                  ; other sign.
   xor c          ; Different signs
@@ -285,34 +285,34 @@ ADDSUB:
   xor (hl)       ; Same sign kept: no
                  ; overflow.
   ret p
-  jp ERRNG
+  jp erRng
 
-; SHCNT requires the right value to be a
+; shCnt requires the right value to be a
 ; shift count, 0 to 23.
 ; Returns it in B, with Z if it is 0.
 
-SHCNT:
+shCnt:
   ld hl,(VR+1)   ; Bits 8 to 23 of the
                  ; count must be zero.
   ld a,h
   or l
-  jp nz,ERRNG
+  jp nz,erRng
   ld a,(VR)      ; Then the low byte
                  ; must be below 24.
   cp 24
-  jp nc,ERRNG
+  jp nc,erRng
   ld b,a         ; The caller loops on
                  ; B.
   or a
   ret
 
-; OPSHL shifts left, refusing any step
+; opShl shifts left, refusing any step
 ; that changes the sign.
 
-OPSHL:
-  call SHCNT     ; Zero count: the value
+opShl:
+  call shCnt     ; Zero count: the value
                  ; is unchanged.
-  jr z,COPYV
+  jr z,copyV
 
 .loop:
   ld a,(VL+2)    ; Keep the sign to
@@ -320,37 +320,37 @@ OPSHL:
                  ; shifting.
   ld c,a
   ld hl,VL
-  call SHL3      ; One bit of the left
+  call shl3      ; One bit of the left
                  ; value, in place.
   ld a,(VL+2)
   xor c
-  jp m,ERRNG     ; A shift that changes
+  jp m,erRng     ; A shift that changes
                  ; the sign is
                  ; refused.
   djnz .loop
 
-; COPYV sets VR to VL.
+; copyV sets VR to VL.
 
-COPYV:
+copyV:
   ld hl,VL       ; Then the shared copy
                  ; to the result.
 
-; COPYR sets VR to the three bytes
+; copyR sets VR to the three bytes
 ; at HL.
 
-COPYR:
+copyR:
   ld de,VR
   ld bc,3
   ldir
   ret
 
-; OPSHR shifts right arithmetically: the
+; opShr shifts right arithmetically: the
 ; sign copies down.
 
-OPSHR:
-  call SHCNT     ; Zero count: the value
+opShr:
+  call shCnt     ; Zero count: the value
                  ; is unchanged.
-  jr z,COPYV
+  jr z,copyV
 
 .loop:
   ld hl,VL+2
@@ -363,18 +363,18 @@ OPSHR:
   dec hl
   rr (hl)
   djnz .loop     ; One bit per loop.
-  jr COPYV
+  jr copyV
 
-; SHL3 shifts the three bytes at HL
+; shl3 shifts the three bytes at HL
 ; left, with carry the bit out.
 
-SHL3:
+shl3:
   or a
 
-; RL3 rotates them left through
+; rl3 rotates them left through
 ; carry instead.
 
-RL3:
+rl3:
   rl (hl)
   inc hl
   rl (hl)        ; Middle and top bytes
@@ -383,9 +383,9 @@ RL3:
   rl (hl)
   ret
 
-; NEG3 negates the three bytes at HL.
+; neg3 negates the three bytes at HL.
 
-NEG3:
+neg3:
   ld b,3
   or a
 
@@ -400,12 +400,12 @@ NEG3:
   djnz .loop
   ret
 
-; ABSV turns VL and VR to magnitudes for
+; absV turns VL and VR to magnitudes for
 ; multiply and divide. LSIGN keeps the
 ; left sign, XSIGN the two signs'
 ; exclusive or. Clears VA and VQ.
 
-ABSV:
+absV:
   ld a,(VL+2)
   ld (LSIGN),a   ; Kept because VL is
                  ; about to be negated.
@@ -418,12 +418,12 @@ ABSV:
   or a           ; Negate the left if it
                  ; was negative.
   ld hl,VL
-  call m,NEG3
+  call m,neg3
   ld a,(VR+2)
   or a           ; And the right
                  ; likewise.
   ld hl,VR
-  call m,NEG3
+  call m,neg3
   ld hl,0        ; VA and VQ are next to
                  ; each other.
   ld (VA),hl     ; VA and VQ start at
@@ -432,13 +432,13 @@ ABSV:
   ld (VA+4),hl
   ret
 
-; OPMUL multiplies magnitudes by shift
+; opMul multiplies magnitudes by shift
 ; and add: a carry out of
 ; the sum, or a multiplicand that cannot
 ; double while bits remain, is refused.
 
-OPMUL:
-  call ABSV
+opMul:
+  call absV
 
 .loop:
   ld a,(VR)      ; Bit 0 of the
@@ -463,7 +463,7 @@ OPMUL:
   inc de
   djnz .add      ; All three bytes,
                  ; carrying.
-  jp c,ERRNG     ; Carry past bit 23 of
+  jp c,erRng     ; Carry past bit 23 of
                  ; the sum.
 
 .skip:
@@ -489,68 +489,68 @@ OPMUL:
                  ; top byte.
   rlca           ; Its top bit must be
                  ; clear to double it.
-  jp c,ERRNG
+  jp c,erRng
   ld hl,VL       ; One place left for
                  ; the next multiplier
                  ; bit.
-  call SHL3
+  call shl3
   jr .loop
 
 .done:
   ld hl,VA       ; The sum, signed by
                  ; the operands' signs.
-  call COPYR
+  call copyR
   ld a,(XSIGN)   ; The product is
                  ; negative if signs
                  ; differed.
 
-; SIGNV negates VR if A is negative.
+; signV negates VR if A is negative.
 
-SIGNV:
+signV:
   or a
   ret p
   ld hl,VR       ; Negate the result in
                  ; place.
-  jp NEG3
+  jp neg3
 
-; OPDIV gives the quotient, signed by
+; opDiv gives the quotient, signed by
 ; both operands.
 
-OPDIV:
-  call DIVIDE
+opDiv:
+  call divide
   ld hl,VQ       ; Quotient magnitude to
                  ; the result.
-  call COPYR
+  call copyR
   ld a,(XSIGN)   ; Signed as the two
                  ; operands' signs give.
-  jr SIGNV
+  jr signV
 
-; OPREM gives the remainder, signed by
+; opRem gives the remainder, signed by
 ; the dividend.
 
-OPREM:
-  call DIVIDE
+opRem:
+  call divide
   ld hl,VA       ; Remainder magnitude
                  ; to the result.
-  call COPYR
+  call copyR
   ld a,(LSIGN)   ; Signed as the
                  ; dividend was.
-  jr SIGNV
+  jr signV
 
-; DIVIDE divides magnitudes by 24 rounds
+; divide divides magnitudes by 24 rounds
 ; of restoring division: VQ the
 ; quotient, VA the remainder. Division
 ; by zero is refused.
 
-DIVIDE:
+divide:
   ld hl,(VR)
   ld a,h         ; Is the divisor zero,
                  ; in all three bytes?
   or l
   ld hl,VR+2
   or (hl)
-  jp z,ERDIV0
-  call ABSV      ; Divide magnitudes;
+  jp z,erDiv0
+  call absV      ; Divide magnitudes;
                  ; signs come
                  ; afterwards.
   ld b,24        ; One round for each
@@ -561,13 +561,13 @@ DIVIDE:
                  ; the calls below.
   ld hl,VL       ; VL shifts: its top
                  ; bit goes to carry.
-  call SHL3
+  call shl3
   ld hl,VA       ; That bit enters the
                  ; bottom of VA.
-  call RL3
+  call rl3
   ld hl,VQ       ; VQ makes room for the
                  ; new quotient bit.
-  call SHL3
+  call shl3
   ld hl,VA       ; Trial subtraction
                  ; into VT.
   ld de,VR

@@ -17,7 +17,7 @@ oper:
   ld (ix+OBARE),a
   ld (ix+OCODE),a
   ld (ix+OVK),a
-  call SKIPB     ; HL at its first byte.
+  call skipB     ; HL at its first byte.
   cp '('         ; Brackets have their
                  ; own parser.
   jr z,opParen
@@ -48,7 +48,7 @@ oper:
   ret
 
 .expr:
-  call EXPR      ; Anything else is an
+  call expr      ; Anything else is an
                  ; expression.
   ld a,K_NUM     ; A number, not a
                  ; bracket.
@@ -61,7 +61,7 @@ oper:
 
 opParen:
   inc hl
-  call SKIPB     ; The first byte
+  call skipB     ; The first byte
                  ; inside.
   call word      ; HL, BC, DE, SP, C, IX
                  ; or IY in brackets.
@@ -69,26 +69,26 @@ opParen:
                  ; expression.
   call indir     ; Sets the record, or
                  ; rejects the word.
-  call SKIPB     ; What follows the
+  call skipB     ; What follows the
                  ; operand.
 
 .close:
   cp ')'         ; Every form ends with
                  ; this bracket.
-  jp nz,EREXPR   ; The bracket is
+  jp nz,erExpr   ; The bracket is
                  ; missing.
   inc hl         ; The source moves past
                  ; the bracket.
   ret
 
 .mem:
-  call EXPR      ; The value, in C:DE.
+  call expr      ; The value, in C:DE.
   ld a,K_MEM     ; A memory address or
                  ; port, checked
-                 ; by FITS.
+                 ; by fits.
   call setVal    ; The record now holds
                  ; the value.
-  call SKIPB     ; What follows the
+  call skipB     ; What follows the
                  ; operand.
   jr .close      ; It must close.
 
@@ -153,7 +153,7 @@ indir:
   jr z,.idx
   cp W_IY        ; (IY?
   ld e,$FD
-  jp nz,ERFORM   ; Neither IX nor IY: no
+  jp nz,erForm   ; Neither IX nor IY: no
                  ; such bracket.
 
 .idx:
@@ -167,7 +167,7 @@ indir:
 
   ld (ix+OKND),K_R8
   ld (ix+OCODE),6
-  call SKIPB     ; A sign or a bracket
+  call skipB     ; A sign or a bracket
                  ; comes next.
   cp ')'
   jr z,.bare     ; (IX) has no
@@ -176,10 +176,10 @@ indir:
   jr z,.dsp      ; The expression starts
                  ; on the sign.
   cp '-'         ; Must be + or -.
-  jp nz,EREXPR
+  jp nz,erExpr
 
 .dsp:
-  call EXPR      ; Starts on the sign.
+  call expr      ; Starts on the sign.
   ld a,K_R8      ; Still a byte operand.
   jr setVal      ; The record now holds
                  ; the value.
@@ -349,8 +349,8 @@ word:
 
 .look:
   push hl        ; Compare against each
-                 ; word in WORDTAB.
-  ld hl,WORDTAB  ; The first entry.
+                 ; word in WordTab.
+  ld hl,WordTab  ; The first entry.
   ld e,WORDCNT   ; E counts down the
                  ; entries.
 

@@ -14,7 +14,7 @@
 
 ; The first entry for each letter.
 
-MNIDX:
+MnIdx:
   DW MNLA        ; Names starting A.
   DW MNLB        ; Names starting B.
   DW MNLC        ; Names starting C.
@@ -44,7 +44,7 @@ MNIDX:
 
 ; The entries.
 
-MNTAB:
+MnTab:
 MNLA:     ISTR  "ADD"
   DB 3           ; 3 forms.
 
@@ -691,7 +691,7 @@ MNLZ:     DB    0
 ; For classes below C_HL: the operand's
 ; kind, and its code, or FFh for any.
 
-CLSTAB:
+ClsTab:
   DB K_NONE,$FF  ; C_NONE
   DB K_R8,$FF    ; C_R8
   DB K_R8,7      ; C_A
@@ -713,7 +713,7 @@ CLSTAB:
 ; that oper takes apart, kind in the
 ; high half.
 
-WORDTAB:
+WordTab:
 
 ; The word A.
 

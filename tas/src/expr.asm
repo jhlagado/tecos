@@ -6,7 +6,7 @@
 ; can correct. HL is the
 ; source throughout.
 
-; EXPR evaluates a whole expression at
+; expr evaluates a whole expression at
 ; HL and applies the final checks: a
 ; known result must lie in -32768 to
 ; 65535, a forward addend in -128 to
@@ -14,12 +14,12 @@
 ; value it also sets FSYM, FCOL
 ; and FADD.
 
-EXPR:
+expr:
   xor a          ; FSYM stays zero until
                  ; a forward symbol.
   ld (FSYM+1),a  ; Only its high byte
                  ; needs clearing.
-  call EVAL      ; A is 0, the lowest
+  call eval      ; A is 0, the lowest
                  ; level: all operators.
   bit 7,b        ; Bit 7 of the kind
                  ; marks a forward
@@ -32,11 +32,11 @@ EXPR:
   ret z
   inc a          ; FFh becomes zero if
                  ; it is a negative.
-  jp nz,ERRNG
+  jp nz,erRng
   bit 7,d        ; FFh on top needs bit
                  ; 15: down to -32768.
   ret nz
-  jp ERRNG
+  jp erRng
 
 .fwd:
   ld a,e         ; The pending entry
@@ -48,30 +48,30 @@ EXPR:
   sbc a,a        ; A is the sign, spread
                  ; over a byte.
   cp d
-  jp nz,ERRNG    ; The middle byte must
+  jp nz,erRng    ; The middle byte must
                  ; be the sign.
   cp c
-  jp nz,ERRNG
+  jp nz,erRng
   ret
 
-; EXPRCON evaluates an expression that
+; exprCon evaluates an expression that
 ; must be known now, for ORG, DS, ALIGN
-; and %IF. Returns as EXPR does.
+; and %IF. Returns as expr does.
 
-EXPRCON:
-  call EXPR
+exprCon:
+  call expr
   bit 7,b        ; Forward values cannot
                  ; be used here.
   ret z
-  jp ERKNOW
+  jp erKnow
 
-; GUARD rejects an expression nested
+; guard rejects an expression nested
 ; deep enough to reach the stack's
 ; floor, below which the stack would run
 ; into the heap. Keeps HL and BC.
 ; Changes DE.
 
-GUARD:
+guard:
   push hl
   ld hl,0
   add hl,sp      ; HL now holds SP.
@@ -81,15 +81,15 @@ GUARD:
                  ; STKLIM.
   pop hl
   ret nc
-  jp ERDEEP
+  jp erDeep
 
-; EVAL0 evaluates inside brackets, where
+; eval0 evaluates inside brackets, where
 ; every operator counts.
 
-EVAL0:
+eval0:
   xor a
 
-; EVAL takes A, the precedence level
+; eval takes A, the precedence level
 ; already held, and evaluates operators
 ; above it: a value, then each such
 ; operator with its right side evaluated
@@ -97,17 +97,17 @@ EVAL0:
 ; levels group to the left. Returns C:DE
 ; and B.
 
-EVAL:
+eval:
   push af        ; The level sits on the
                  ; stack over the loop.
-  call GUARD
-  call UNARY
+  call guard
+  call unary
 
 .loop:
-  call SKIPB     ; HL stops at an
+  call skipB     ; HL stops at an
                  ; operator or a
                  ; delimiter.
-  call OPFIND    ; Z: none, and the
+  call opFind    ; Z: none, and the
                  ; value is complete.
   jr z,.done
   pop af         ; Copy the held level
@@ -143,11 +143,11 @@ EVAL:
   push af        ; The operator's number
                  ; waits on top.
   ld a,(OPLV)
-  call EVAL      ; The right side, at
+  call eval      ; The right side, at
                  ; this operator's
                  ; level.
   pop af
-  ld (OPX),a     ; ARITH works on these
+  ld (OPX),a     ; arith works on these
                  ; fixed places.
   ld (VR),de     ; Right value, fixed
                  ; place.
@@ -165,9 +165,9 @@ EVAL:
                  ; place.
   ld a,b
   ld (KL),a
-  push hl        ; ARITH's routines use
+  push hl        ; arith's routines use
                  ; HL.
-  call ARITH
+  call arith
   pop hl
   ld de,(VR)     ; The result continues
                  ; as the left value.
@@ -187,14 +187,14 @@ EVAL:
                  ; here.
   ret
 
-; OPFIND looks up the operator at HL,
+; opFind looks up the operator at HL,
 ; its first byte in A. Returns the level
 ; in A, with NZ, and sets OPLV and OPID;
 ; or Z if it is not an operator. The
 ; usual delimiters are tested first.
 ; Keeps BC, DE and HL.
 
-OPFIND:
+opFind:
   cp ','         ; A comma ends most
                  ; expressions.
   jr z,.none     ; So it is tested
@@ -235,7 +235,7 @@ OPFIND:
 
 .hit:
   ld a,(hl)
-  ld (OPLV),a    ; Level kept for EVAL's
+  ld (OPLV),a    ; Level kept for eval's
                  ; comparison.
   inc hl
   ld c,(hl)
@@ -264,7 +264,7 @@ OPFIND:
   and $FE        ; '0' and '1' differ
                  ; only in bit 0.
   cp '0'
-  jp z,EREXPR    ; A binary digit
+  jp z,erExpr    ; A binary digit
                  ; follows: an error.
 
 .lvl:
@@ -282,7 +282,7 @@ OPFIND:
   inc hl
   cp (hl)
   pop hl
-  jp nz,EREXPR
+  jp nz,erExpr
   jr .lvl        ; Doubled: a shift
                  ; after all.
 
@@ -309,7 +309,7 @@ OPTAB:    DB    '+',5,5
                  ; * does.
   DB '<',4,3     ; Left shift: two
                  ; bytes, checked in
-                 ; OPFIND.
+                 ; opFind.
   DB '>',4,4     ; Right shift,
                  ; likewise.
   DB '^',2,1     ; Exclusive or, above
@@ -317,13 +317,13 @@ OPTAB:    DB    '+',5,5
   DB 0           ; A zero byte ends the
                  ; table.
 
-; UNARY reads prefixes then a value.
+; unary reads prefixes then a value.
 ; Minus and not recurse, so they guard
 ; the stack; plus does nothing and
 ; loops. Returns C:DE and B.
 
-UNARY:
-  call SKIPB
+unary:
+  call skipB
   cp '+'         ; Unary plus is passed
                  ; and has no effect.
   jr z,.plus
@@ -332,15 +332,15 @@ UNARY:
                  ; first.
   jr z,.minus
   cp '~'
-  jr nz,PRIMARY  ; Anything else starts
+  jr nz,primary  ; Anything else starts
                  ; a value.
   inc hl         ; Complement all 24
                  ; bits.
-  call GUARD     ; Deep chains of ~
+  call guard     ; Deep chains of ~
                  ; could reach the heap.
-  call UNARY     ; Its value, itself
+  call unary     ; Its value, itself
                  ; perhaps prefixed.
-  call UNKIND    ; Kind first, as the
+  call unKind    ; Kind first, as the
                  ; value does not affect
                  ; it.
   ld a,e
@@ -359,16 +359,16 @@ UNARY:
 
 .plus:
   inc hl
-  jr UNARY       ; Loop rather than
+  jr unary       ; Loop rather than
                  ; recurse: no stack is
                  ; used.
 
 .minus:
   inc hl         ; Past the minus.
-  call GUARD     ; Deep chains of -
+  call guard     ; Deep chains of -
                  ; could reach the heap.
-  call UNARY
-  call UNKIND    ; As for complement.
+  call unary
+  call unKind    ; As for complement.
   xor a          ; Negate all 24
                  ; bits.
   sub e          ; There is no overflow
@@ -384,16 +384,16 @@ UNARY:
   ld c,a
   ret
 
-; UNKIND sets a value's kind after unary
+; unKind sets a value's kind after unary
 ; minus or not. A forward value cannot
 ; take either, having no tree to keep
 ; them. A relocatable negated or
 ; complemented cannot be corrected by a
 ; page offset.
 
-UNKIND:
+unKind:
   bit 7,b
-  jp nz,ERFWD
+  jp nz,erFwd
   inc b
   dec b          ; Tests B for absolute.
   ret z
@@ -401,12 +401,12 @@ UNKIND:
                  ; will refuse if used.
   ret
 
-; PRIMARY reads one value, A its first
+; primary reads one value, A its first
 ; byte: brackets, here or hexadecimal,
 ; binary, a character, a private name, a
 ; number, LOW or HIGH, or a symbol.
 
-PRIMARY:
+primary:
   ld (ERRP),hl   ; Errors in this value
                  ; point at its start.
   cp '('         ; Each form has a
@@ -422,7 +422,7 @@ PRIMARY:
                  ; leading %.
   cp $27         ; The apostrophe, as a
                  ; number.
-  jp z,CHARLIT
+  jp z,charLit
   cp '.'         ; A period: a private
                  ; name, with its dot.
   jp z,.priv
@@ -433,14 +433,14 @@ PRIMARY:
   ld e,a
   ld a,(de)
   or a
-  jp z,EREXPR
+  jp z,erExpr
   cp 'A'         ; Digits sort below
                  ; letters.
-  jp c,NUMBER
+  jp c,number
   xor a          ; A global name.
   ld (PRIVF),a   ; Select global-symbol
                  ; lookup.
-  call GETNAME   ; Reads the name,
+  call getName   ; Reads the name,
                  ; folded and hashed.
   ld a,(NAMLEN)  ; LOW and HIGH have
                  ; three and four
@@ -450,9 +450,9 @@ PRIMARY:
                  ; symbols.
   jr z,.low
   cp 4
-  jp nz,SYMVAL   ; Other lengths must be
+  jp nz,symVal   ; Other lengths must be
                  ; symbols.
-  ld de,TXTHIGH  ; Length 4: only HIGH
+  ld de,TxtHigh  ; Length 4: only HIGH
                  ; can be a function.
   ld b,VK_HI     ; B carries the
                  ; transform to apply.
@@ -483,19 +483,19 @@ PRIMARY:
   jr nz,.cmp
   pop hl         ; Blanks are allowed
                  ; before the bracket.
-  call SKIPB     ; An opening bracket
+  call skipB     ; An opening bracket
                  ; identifies a LOW or
                  ; HIGH function call.
   cp '('
-  jp nz,SYMVAL
+  jp nz,symVal
   inc hl         ; HL moves inside the
                  ; bracket.
   push bc        ; BC holds the
                  ; transform over the
                  ; argument.
-  call EVAL0     ; Any expression may be
+  call eval0     ; Any expression may be
                  ; the argument.
-  call CLOSEP    ; Its bracket must
+  call closeP    ; Its bracket must
                  ; close.
   pop af         ; A is the transform,
                  ; popped from B.
@@ -552,7 +552,7 @@ PRIMARY:
                  ; plain forward value
                  ; only.
   and VK_LOW+VK_HI
-  jp nz,ERFWD    ; LOW(HIGH(F)) cannot
+  jp nz,erFwd    ; LOW(HIGH(F)) cannot
                  ; be held in an entry.
   ld a,b
   or c           ; The transform joins
@@ -570,25 +570,25 @@ PRIMARY:
 .sym:
   pop hl         ; Drop the source saved
                  ; at the compare.
-  jr SYMVAL
+  jr symVal
 
 .paren:
   inc hl         ; HL moves inside the
                  ; bracket.
-  call EVAL0
-  jr CLOSEP
+  call eval0
+  jr closeP
 
 .priv:
   inc hl         ; HL moves to the name
                  ; itself.
-  call NAMEQ     ; The name after the
+  call nameQ     ; The name after the
                  ; period must start
                  ; well.
   ld a,1
   ld (PRIVF),a   ; Select private-symbol
                  ; lookup.
-  call GETNAME
-  jr SYMVAL
+  call getName
+  jr symVal
 
 .dollar:
   inc hl         ; Past the $.
@@ -601,7 +601,7 @@ PRIMARY:
   or a
   jr nz,.hex     ; A name byte: $ is a
                  ; hex prefix.
-  call HERE      ; $ is relocatable.
+  call here      ; $ is relocatable.
 
 ; B of VK_REL, C of 0.
 
@@ -619,11 +619,11 @@ PRIMARY:
                  ; goes must be binary.
   and $FE
   cp '0'
-  jp nz,EREXPR
+  jp nz,erExpr
   ld c,2         ; Base 2 from here.
 
 .digits:
-  call DIGITS    ; Prefixed digits must
+  call digits    ; Prefixed digits must
                  ; end the name run.
 
 ; BC is the class table entry for
@@ -634,36 +634,36 @@ PRIMARY:
   ld a,(bc)
   or a           ; A letter after digits
                  ; is an error.
-  jp nz,ERNUM
+  jp nz,erNum
   ld bc,0        ; Absolute, top byte
                  ; zero.
   ret
 
-; CLOSEP requires a closing bracket,
+; closeP requires a closing bracket,
 ; then passes it.
 
-CLOSEP:
-  call SKIPB
+closeP:
+  call skipB
   cp ')'
-  jp nz,EREXPR   ; A missing bracket
+  jp nz,erExpr   ; A missing bracket
                  ; fails here.
   inc hl
   ret
 TXTLOW:   DB    "LOW"
 
-TXTHIGH:
+TxtHigh:
   DB "HIGH"
 
-; SYMVAL returns the value of the name
+; symVal returns the value of the name
 ; in NAMBUF. A defined symbol gives its
 ; value, kind and sign; an undefined one
 ; becomes the expression's forward
 ; symbol, of which there can be only
 ; one. Keeps HL.
 
-SYMVAL:
+symVal:
   push hl
-  call LOOKUP    ; Makes the record at
+  call lookup    ; Makes the record at
                  ; first mention.
   bit 7,a        ; Bit 7 of the flags:
                  ; defined.
@@ -700,7 +700,7 @@ SYMVAL:
   ld a,(FSYM+1)  ; Two forward symbols
                  ; can never combine.
   or a
-  jp nz,ERFWD
+  jp nz,erFwd
   ld (FSYM),hl   ; Record the forward
                  ; symbol for this
                  ; expression.
@@ -723,11 +723,11 @@ SYMVAL:
   pop hl
   ret
 
-; HERE returns DE, the address of the
+; here returns DE, the address of the
 ; cursor: memory less DELTA. Keeps
 ; BC, HL.
 
-HERE:
+here:
   ld de,(PTR)
   push hl        ; HL must survive for
                  ; the parser.

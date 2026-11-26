@@ -7,14 +7,14 @@
 ; page 0, and the gaps between marked
 ; bytes are written after the image.
 
-; MARKF applies the relocation rules to
+; markF applies the relocation rules to
 ; one field. Takes A the field's kind, B
 ; its value's kind, DE the field in
 ; memory. Outside a driver it does
 ; nothing. In one it lists a byte to
 ; relocate, or rejects the value.
 
-MARKF:
+markF:
   ld c,a         ; C holds the field
                  ; kind.
   ld a,(DRVMODE)
@@ -53,7 +53,7 @@ MARKF:
   jr z,.mark
   dec a          ; Rule 2 marks the byte
                  ; after it.
-  jp nz,ERREL    ; Rule 3: no page
+  jp nz,erRel    ; Rule 3: no page
                  ; offset can correct
                  ; it.
   inc de         ; The field's high byte
@@ -63,7 +63,7 @@ MARKF:
   ld bc,4        ; A node: the next node
                  ; and the byte's
                  ; address.
-  call ALLOC     ; The heap holds the
+  call alloc     ; The heap holds the
                  ; nodes.
   ld bc,(MARKS)  ; The node links to the
                  ; old head.
@@ -101,17 +101,17 @@ MARKT:    DB    $DC
   DB $F4         ; HIGH of a label is
                  ; marked.
 
-; LOOKSYM finds the name at HL, for the
+; lookSym finds the name at HL, for the
 ; driver's labels. Returns DE its value
 ; less 0100h, an offset from the header.
 ; Carry if it is not defined.
 
-LOOKSYM:
+lookSym:
   xor a
   ld (PRIVF),a   ; Not a private name.
-  call GETNAME   ; The name at HL, as
+  call getName   ; The name at HL, as
                  ; for a statement.
-  call LOOKUP    ; LOOKUP makes it if
+  call lookup    ; lookup makes it if
                  ; absent, then
                  ; undefined.
   bit 7,a        ; Bit 7 of the flags:
@@ -129,21 +129,21 @@ LOOKSYM:
   or a           ; No carry: defined.
   ret
 
-; DRVFIN turns the image into a driver.
+; drvFin turns the image into a driver.
 ; Fills in the header from INIT, REMOVE
 ; and DEPS, builds the bitmap under the
 ; heap, takes 1 from each marked byte,
 ; and leaves the gap list after the
 ; file, with PTR at its end.
 
-DRVFIN:
+drvFin:
   ld hl,(DELTA)  ; A driver is assembled
                  ; at 0100h.
   ld de,IMGD100
   or a
   sbc hl,de      ; DELTA must be its
                  ; value for 0100h.
-  jp nz,ERBASE
+  jp nz,erBase
   ld hl,(PTR)
   ld de,IMAGE    ; IMAGE: nothing has
                  ; slid in a driver.
@@ -156,32 +156,32 @@ DRVFIN:
                  ; a header.
   or a
   sbc hl,de
-  jp c,ERREL     ; Too short to be a
+  jp c,erRel     ; Too short to be a
                  ; driver.
   ld hl,TXTREM
-  call LOOKSYM   ; Offset, in DE.
-  jp c,ERNEED    ; Both labels are
+  call lookSym   ; Offset, in DE.
+  jp c,erNeed    ; Both labels are
                  ; required.
 
 ; Offset 4: REMOVE from the
 ; header's start.
 
   ld (IMAGE+4),de
-  ld hl,TXTINIT
-  call LOOKSYM
-  jp c,ERNEED
+  ld hl,TxtInit
+  call lookSym
+  jp c,erNeed
 
 ; Offset 15: INIT likewise.
 
   ld (IMAGE+15),de
-  ld hl,TXTDEPS
-  call LOOKSYM
+  ld hl,TxtDeps
+  call lookSym
   jr c,.nodep    ; No DEPS label: no
                  ; dependencies.
   ld hl,(DRVN)
   or a
   sbc hl,de
-  jp c,ERREL     ; DEPS must lie inside
+  jp c,erRel     ; DEPS must lie inside
                  ; what was assembled.
   ld (DRVN),de   ; The image ends at
                  ; DEPS.
@@ -200,7 +200,7 @@ DRVFIN:
   jr z,.deps
   add hl,de      ; Carry: a whole entry
                  ; was there.
-  jp nc,ERREL    ; No carry: less than
+  jp nc,erRel    ; No carry: less than
                  ; an entry remained.
   inc c          ; C counts the entries.
   jr .dep
@@ -235,7 +235,7 @@ DRVFIN:
   ld b,h
   ld c,l         ; BC bytes more from
                  ; the heap.
-  call ALLOC     ; The bitmap sits under
+  call alloc     ; The bitmap sits under
                  ; the heap.
 
 ; Gaps grow up from the file towards it.
@@ -284,7 +284,7 @@ DRVFIN:
                  ; header.
   or a
   sbc hl,de
-  jp c,ERREL     ; Header bytes are
+  jp c,erRel     ; Header bytes are
                  ; never relocated.
   pop hl
   push hl
@@ -292,7 +292,7 @@ DRVFIN:
                  ; in the dependencies.
   or a
   sbc hl,de
-  jp nc,ERREL    ; Dependencies are
+  jp nc,erRel    ; Dependencies are
                  ; never relocated.
   pop hl
   ld a,l         ; The bit's number
@@ -434,7 +434,7 @@ DRVFIN:
   dec h
   or a
   sbc hl,de
-  jp c,ERFULL
+  jp c,erFull
   pop hl         ; The offset again.
 
 .nextb:
@@ -458,8 +458,8 @@ DRVFIN:
   ret
 TXTREM:   DB    "REMOVE",0
 
-TXTINIT:
+TxtInit:
   DB "INIT",0
 
-TXTDEPS:
+TxtDeps:
   DB "DEPS",0

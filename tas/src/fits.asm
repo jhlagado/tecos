@@ -3,26 +3,26 @@
 ; addresses the operand record. Carry
 ; indicates failure. On success, carry
 ; is clear and A holds the opcode code.
-; All tests preserve HL, which DOINS
+; All tests preserve HL, which doIns
 ; uses to address the current form.
 
-; FITS tests operand IX against class A.
+; fits tests operand IX against class A.
 ; Classes below C_HL are a pair in
-; CLSTAB, a kind and a code; the rest
+; ClsTab, a kind and a code; the rest
 ; each have a routine, selected
 ; from .tab.
 
-FITS:
+fits:
   cp C_HL        ; Table classes are the
                  ; common ones.
   jr nc,.spec
   push hl        ; HL is kept for the
                  ; caller.
   add a,a        ; Two bytes a class in
-                 ; CLSTAB.
+                 ; ClsTab.
   ld e,a
   ld d,0
-  ld hl,CLSTAB   ; Each class has two
+  ld hl,ClsTab   ; Each class has two
                  ; bytes.
   add hl,de      ; HL at the class's
                  ; pair.
@@ -36,7 +36,7 @@ FITS:
   ld a,(hl)
   pop hl         ; NZ from the kind's
                  ; compare is kept.
-  jr nz,NOFIT    ; The wrong kind: no
+  jr nz,noFit    ; The wrong kind: no
                  ; fit.
   or a           ; Bit 7 set means any
                  ; code: pass it along.
@@ -55,7 +55,7 @@ FITS:
   cp (ix+OCODE)  ; A fixed code must
                  ; match, and places
                  ; nothing.
-  jr nz,NOFIT    ; The wrong code.
+  jr nz,noFit    ; The wrong code.
   xor a
   ret            ; Carry clear says the
                  ; operand fits.
@@ -81,71 +81,71 @@ FITS:
 
 ; In class order from C_HL.
 
-.tab:     DW    FITHL
-  DW FITRRP      ; C_RRP.
-  DW FITCC       ; C_CC.
-  DW FITCC4      ; C_CC4.
-  DW FITMHL      ; C_MHLX.
-  DW FITR8C      ; C_R8C.
-  DW FITN        ; C_N.
-  DW FITNN       ; C_NN.
-  DW FITMNN      ; C_MNN.
-  DW FITPN       ; C_PN.
-  DW FITE        ; C_E.
-  DW FITBIT      ; C_BIT.
-  DW FITRST      ; C_RST.
-  DW FITIM0      ; C_IM0.
-  DW FITIM1      ; C_IM1.
-  DW FITIM2      ; C_IM2.
+.tab:     DW    fitHl
+  DW fitRrp      ; C_RRP.
+  DW fitCc       ; C_CC.
+  DW fitCc4      ; C_CC4.
+  DW fitMhl      ; C_MHLX.
+  DW fitR8c      ; C_R8C.
+  DW fitN        ; C_N.
+  DW fitNn       ; C_NN.
+  DW fitMnn      ; C_MNN.
+  DW fitPn       ; C_PN.
+  DW fitE        ; C_E.
+  DW fitBit      ; C_BIT.
+  DW fitRst      ; C_RST.
+  DW fitIm0      ; C_IM0.
+  DW fitIm1      ; C_IM1.
+  DW fitIm2      ; C_IM2.
 
-; NOFIT is the shared exit for an
+; noFit is the shared exit for an
 ; operand that does not fit.
 
-NOFIT:
+noFit:
   scf
   ret
 
-; FITOK0 is the shared exit for one that
+; fitOk0 is the shared exit for one that
 ; fits with no code to place.
 
-FITOK0:
+fitOk0:
   xor a
   ret
 
-; FITHL accepts HL itself, not IX or IY.
+; fitHl accepts HL itself, not IX or IY.
 
-FITHL:
+fitHl:
 
 ; An index pair has a prefix.
 
   ld a,(ix+OIXP)
   or a           ; Not zero: IX or IY.
-  jr nz,NOFIT
+  jr nz,noFit
   ld a,(ix+OKND)
   cp K_RR
-  jr nz,NOFIT    ; Only a register pair
+  jr nz,noFit    ; Only a register pair
                  ; qualifies.
   ld a,(ix+OCODE)
   cp 2           ; HL has pair code 2.
-  jr nz,NOFIT    ; Any other pair cannot
+  jr nz,noFit    ; Any other pair cannot
                  ; be used here.
-  jr FITOK0
+  jr fitOk0
 
-; FITRRP accepts the pairs of PUSH and
+; fitRrp accepts the pairs of PUSH and
 ; POP: BC, DE, HL, IX, IY and AF.
 
-FITRRP:
+fitRrp:
   ld a,(ix+OKND)
   cp K_AF        ; AF is taken before
                  ; the pairs.
   jr z,.af       ; AF sits where SP
                  ; would be, code 3.
   cp K_RR
-  jr nz,NOFIT    ; Only a register pair
+  jr nz,noFit    ; Only a register pair
                  ; qualifies.
   ld a,(ix+OCODE)
   cp 3           ; SP has code 3.
-  jr z,NOFIT     ; SP has no PUSH.
+  jr z,noFit     ; SP has no PUSH.
   or a           ; Carry clear says the
                  ; operand fits.
   ret
@@ -156,23 +156,23 @@ FITRRP:
                  ; operand fits.
   ret
 
-; FITCC accepts a condition. C is read
+; fitCc accepts a condition. C is read
 ; as a register by word, so the register
 ; with code 1 also counts, as
 ; condition 3.
 
-FITCC:
+fitCc:
   ld a,(ix+OKND)
   cp K_CC        ; NZ, Z, NC and the
                  ; rest.
   jr z,.cc
   cp K_R8
-  jr nz,NOFIT    ; Not a register
+  jr nz,noFit    ; Not a register
                  ; either.
   ld a,(ix+OCODE)
   dec a          ; Register C's code is
                  ; 1.
-  jr nz,NOFIT    ; Any other register is
+  jr nz,noFit    ; Any other register is
                  ; no condition.
   ld a,3         ; Condition C's code in
                  ; the opcode.
@@ -187,11 +187,11 @@ FITCC:
   or a
   ret
 
-; FITCC4 accepts the four conditions JR
+; fitCc4 accepts the four conditions JR
 ; has, those with codes below 4.
 
-FITCC4:
-  call FITCC
+fitCc4:
+  call fitCc
   ret c          ; Not a condition.
   cp 4           ; Carry for 0 to 3.
   ccf            ; CP gives carry for a
@@ -199,27 +199,27 @@ FITCC4:
   ret            ; Now carry means no
                  ; fit.
 
-; FITMHL accepts the operand of JP (HL).
+; fitMhl accepts the operand of JP (HL).
 ; (IX) qualifies only when written with
 ; no displacement at all, so (IX+0) is
 ; rejected here.
 
-FITMHL:
+fitMhl:
   ld a,(ix+OKND)
   cp K_R8        ; Only byte operands
                  ; qualify here.
-  jr nz,NOFIT
+  jr nz,noFit
   ld a,(ix+OCODE)
   cp 6           ; (HL) or an indexed
                  ; form of it.
-  jr nz,NOFIT    ; Any other register
+  jr nz,noFit    ; Any other register
                  ; cannot be indexed.
 
 ; Is it indexed?
 
   ld a,(ix+OIXP)
   or a
-  jr z,FITOK0    ; No index: plain (HL)
+  jr z,fitOk0    ; No index: plain (HL)
                  ; fits as it is.
 
 ; OBARE marks the form with no
@@ -227,99 +227,99 @@ FITMHL:
 
   ld a,(ix+OBARE)
   or a
-  jr z,NOFIT     ; (IX+d) is refused for
+  jr z,noFit     ; (IX+d) is refused for
                  ; JP.
-  jr FITOK0
+  jr fitOk0
 
-; FITR8C accepts a byte register other
+; fitR8c accepts a byte register other
 ; than (HL) for IN r,(C) and OUT (C),r.
 
-FITR8C:
+fitR8c:
   ld a,(ix+OKND)
   cp K_R8        ; Only byte operands
                  ; qualify here.
-  jr nz,NOFIT
+  jr nz,noFit
   ld a,(ix+OCODE)
   cp 6
-  jr z,NOFIT     ; (HL) is refused.
+  jr z,noFit     ; (HL) is refused.
   or a
   ret            ; Carry clear says the
                  ; operand fits.
 
-; FITN accepts a byte immediate.
+; fitN accepts a byte immediate.
 
-FITN:
+fitN:
   ld a,(ix+OKND)
   cp K_NUM       ; This class takes a
                  ; number, not a
                  ; register.
-  jp nz,NOFIT
+  jp nz,noFit
 
-; BYTEQ accepts a value that fits a
+; byteQ accepts a value that fits a
 ; byte. A forward value is checked at
 ; its patch. The range is 0 to 255, so
 ; -1 does not fit.
 
-BYTEQ:
+byteQ:
   bit 7,(ix+OVK)
-  jp nz,FITOK0   ; A forward value fits
+  jp nz,fitOk0   ; A forward value fits
                  ; for now.
 
 ; Negative values all have a high byte.
 
   ld a,(ix+OVAL+1)
   or a
-  jp nz,NOFIT    ; Not zero: not a byte.
-  jp FITOK0      ; It fits, with nothing
+  jp nz,noFit    ; Not zero: not a byte.
+  jp fitOk0      ; It fits, with nothing
                  ; to place.
 
-; FITNN accepts a word immediate,
-; already in range from EXPR.
+; fitNn accepts a word immediate,
+; already in range from expr.
 
-FITNN:
+fitNn:
   ld a,(ix+OKND)
   cp K_NUM       ; This class takes a
                  ; number, not a
                  ; register.
-  jp nz,NOFIT
-  jp FITOK0      ; It fits, with nothing
+  jp nz,noFit
+  jp fitOk0      ; It fits, with nothing
                  ; to place.
 
-; FITMNN accepts a bracketed address.
+; fitMnn accepts a bracketed address.
 
-FITMNN:
+fitMnn:
   ld a,(ix+OKND)
   cp K_MEM       ; This class takes a
                  ; bracketed value.
-  jp nz,NOFIT
-  jp FITOK0      ; It fits, with nothing
+  jp nz,noFit
+  jp fitOk0      ; It fits, with nothing
                  ; to place.
 
-; FITPN accepts a bracketed port, which
+; fitPn accepts a bracketed port, which
 ; must fit a byte.
 
-FITPN:
+fitPn:
   ld a,(ix+OKND)
   cp K_MEM       ; This class takes a
                  ; bracketed value.
-  jp nz,NOFIT
-  jr BYTEQ       ; The rest is as for a
+  jp nz,noFit
+  jr byteQ       ; The rest is as for a
                  ; byte.
 
-; FITE accepts a relative target; RELFLD
+; fitE accepts a relative target; relFld
 ; checks its reach.
 
-FITE:
-  jr FITNN       ; As for a word.
+fitE:
+  jr fitNn       ; As for a word.
 
-; KNOWNN requires a number known now, in
+; knownN requires a number known now, in
 ; 0 to 255, for a bit, restart or mode:
 ; these go in the opcode, so a forward
 ; value cannot wait. In a driver the
 ; value must be absolute too. Returns A
 ; the value, or carry. Changes D.
 
-KNOWNN:
+knownN:
   ld a,(ix+OKND)
   cp K_NUM       ; This class takes a
                  ; number, not a
@@ -352,11 +352,11 @@ KNOWNN:
   scf            ; Carry: no fit.
   ret
 
-; FITBIT accepts a bit number, 0 to 7,
+; fitBit accepts a bit number, 0 to 7,
 ; and places it.
 
-FITBIT:
-  call KNOWNN
+fitBit:
+  call knownN
   ret c          ; Carry came back: this
                  ; form cannot apply.
   cp 8           ; Carry for 0 to 7.
@@ -364,21 +364,21 @@ FITBIT:
                  ; fit.
   ret
 
-; FITRST accepts a restart: 0 to 56 by
+; fitRst accepts a restart: 0 to 56 by
 ; eights. Its code is the address
 ; over 8.
 
-FITRST:
-  call KNOWNN
+fitRst:
+  call knownN
   ret c          ; Carry came back: this
                  ; form cannot apply.
   cp 57          ; Above 56 is no
                  ; restart.
-  jp nc,NOFIT
+  jp nc,noFit
   ld d,a
   and 7          ; Multiples of eight
                  ; only.
-  jp nz,NOFIT    ; Not a multiple of 8.
+  jp nz,noFit    ; Not a multiple of 8.
   ld a,d
   rrca           ; Three shifts divide
                  ; by 8.
@@ -388,33 +388,33 @@ FITRST:
                  ; operand fits.
   ret
 
-; FITIM0, FITIM1 and FITIM2 accept the
+; fitIm0, fitIm1 and fitIm2 accept the
 ; one value each IM form takes.
 
-FITIM0:
+fitIm0:
   ld e,0         ; Mode 0.
-  jr FITIM
+  jr fitIm
 
-; FITIM1 is IM 1's test.
+; fitIm1 is IM 1's test.
 
-FITIM1:
+fitIm1:
   ld e,1         ; Mode 1.
-  jr FITIM
+  jr fitIm
 
-; FITIM2 is IM 2's test.
+; fitIm2 is IM 2's test.
 
-FITIM2:
+fitIm2:
   ld e,2         ; Mode 2.
 
-; FITIM compares a known number with the
+; fitIm compares a known number with the
 ; mode in E.
 
-FITIM:
-  call KNOWNN
+fitIm:
+  call knownN
   ret c          ; Carry came back: this
                  ; form cannot apply.
   cp e           ; The one value this
                  ; form takes.
-  jp nz,NOFIT
-  jp FITOK0      ; Fits, and nothing to
+  jp nz,noFit
+  jp fitOk0      ; Fits, and nothing to
                  ; place.

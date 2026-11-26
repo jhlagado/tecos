@@ -4,11 +4,11 @@
 ; The binary work file stays available
 ; until the text work file is complete.
 
-; HXGAP keeps all registers. Each gap
+; hxGap keeps all registers. Each gap
 ; owns six heap bytes: link, address,
 ; count. Addresses survive a slide.
 
-HXGAP:
+hxGap:
   push af
   ld a,(HEXMODE)
   or a
@@ -20,10 +20,10 @@ HXGAP:
   push de
   push bc
   push bc
-  call HERE
+  call here
   push de
   ld bc,6
-  call ALLOC
+  call alloc
   ld de,(HXTAIL)
   ld a,d
   or e
@@ -62,23 +62,23 @@ HXGAP:
   pop af
   ret
 
-; Save the true end before OUTHOOK
-; rebases DELTA or OUTTAIL pads records.
+; Save the true end before outHook
+; rebases DELTA or outTail pads records.
 
-HXEND:
+hxEnd:
   ld a,(HEXMODE)
   or a
   ret z
-  call HERE
+  call here
   ld (HXENDAD),de
   ret
 
-; HXWRITE replaces the closed binary
+; hxWrite replaces the closed binary
 ; work file with a closed HEX work file.
 ; The public target and DBG stay intact
 ; until this entire conversion succeeds.
 
-HXWRITE:
+hxWrite:
   ld hl,TMPFCB
   ld de,HXFCB
   ld bc,12
@@ -94,16 +94,16 @@ HXWRITE:
   ld c,FBOPEN
   call BDOS
   inc a
-  jp z,ERDISK
+  jp z,erDisk
   ld hl,OUTFCB
   ld bc,HXWORK
-  call FCBSET
+  call fcbSet
   ld c,FBDEL
-  call TBD
+  call tbd
   ld c,FBMAKE
-  call TBD
+  call tbd
   inc a
-  jp z,ERDISK
+  jp z,erDisk
   ld hl,HXOUT
   ld (HXOP),hl
   ld hl,0
@@ -128,7 +128,7 @@ HXWRITE:
   ld a,h
   or l
   jp z,.eof
-  call HXATGAP
+  call hxAtGap
   jr nz,.record
   ld hl,(HXGAPP)
   ld e,(hl)
@@ -160,7 +160,7 @@ HXWRITE:
   ld (HXCOUNT),a
 
 .gather:
-  call HXGET
+  call hxGet
   ld hl,HXDATA
   ld e,a
   ld a,(HXCOUNT)
@@ -185,11 +185,11 @@ HXWRITE:
   ld a,(HXCOUNT)
   cp 16
   jr z,.send
-  call HXATGAP
+  call hxAtGap
   jr nz,.gather
 
 .send:
-  call HXRECORD
+  call hxRecord
   jp .next
 
 .eof:
@@ -199,7 +199,7 @@ HXWRITE:
   ld a,(hl)
   or a
   jr z,.pad
-  call HXPUT
+  call hxPut
   inc hl
   jr .text
 
@@ -210,24 +210,24 @@ HXWRITE:
   sbc hl,de
   jr z,.close
   ld a,$1A
-  call HXPUT
+  call hxPut
   jr .pad
 
 .close:
   ld c,FBCLOSE
-  call TBD
+  call tbd
   inc a
-  jp z,ERDISK
+  jp z,erDisk
   ld de,HXFCB
   ld c,FBCLOSE
   call BDOS
   inc a
-  jp z,ERDISK
+  jp z,erDisk
   ld de,HXFCB
   ld c,FBDEL
   call BDOS
   inc a
-  jp z,ERDISK
+  jp z,erDisk
   xor a
   ld (HXFCB+1),a
   inc a
@@ -236,7 +236,7 @@ HXWRITE:
 
 ; Z means the next gap starts here.
 
-HXATGAP:
+hxAtGap:
   ld hl,(HXGAPP)
   ld a,h
   or l
@@ -258,7 +258,7 @@ HXATGAP:
 ; Read the byte at the raw file offset,
 ; caching one random-access record.
 
-HXGET:
+hxGet:
   ld hl,(HXPOS)
   ld a,l
   and 127
@@ -284,7 +284,7 @@ HXGET:
   ld c,FBRAND
   call BDOS
   or a
-  jp nz,ERDISK
+  jp nz,erDisk
 
 .cached:
   pop af
@@ -299,41 +299,41 @@ HXGET:
 ; The checksum covers count, address,
 ; type zero and all of the data.
 
-HXRECORD:
+hxRecord:
   xor a
   ld (HXSUM),a
   ld a,':'
-  call HXPUT
+  call hxPut
   ld a,(HXCOUNT)
-  call HXBYTE
+  call hxByte
   ld hl,(HXROW)
   ld a,h
-  call HXBYTE
+  call hxByte
   ld a,l
-  call HXBYTE
+  call hxByte
   xor a
-  call HXBYTE
+  call hxByte
   ld hl,HXDATA
   ld a,(HXCOUNT)
   ld b,a
 
 .data:
   ld a,(hl)
-  call HXBYTE
+  call hxByte
   inc hl
   djnz .data
   ld a,(HXSUM)
   neg
-  call HXBYTE
+  call hxByte
   ld a,13
-  call HXPUT
+  call hxPut
   ld a,10
-  jp HXPUT
+  jp hxPut
 
 ; Add A to the checksum and print it.
 ; All other registers are kept.
 
-HXBYTE:
+hxByte:
   push af
   push hl
   ld hl,HXSUM
@@ -357,11 +357,11 @@ HXBYTE:
   add a,7
 
 .put:
-  jp HXPUT
+  jp hxPut
 
 ; Buffered CP/M text. Keep BC, DE, HL.
 
-HXPUT:
+hxPut:
   push hl
   push de
   ld hl,(HXOP)
@@ -382,9 +382,9 @@ HXPUT:
   ld c,FBDMA
   call BDOS
   ld c,FBWRITE
-  call TBD
+  call tbd
   or a
-  jp nz,ERDISK
+  jp nz,erDisk
   pop de
   pop bc
   pop hl

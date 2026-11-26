@@ -16,20 +16,20 @@
 
 WINTAIL   EQU   4096
 
-; SLIDE sends the image's old records to
+; slide sends the image's old records to
 ; the file. It reports an error if the
 ; tail is all there is, which means
 ; symbols and pending entries fill the
 ; arena. Keeps HL.
 
-SLIDE:
+slide:
   push hl
 
 ; Nothing here applies to a driver.
 
   ld a,(DRVMODE)
   or a
-  jp nz,ERFULL
+  jp nz,erFull
   ld hl,(PTR)    ; The window's bytes
                  ; less the tail may go.
 
@@ -42,21 +42,21 @@ SLIDE:
   ld de,0-WINTAIL
   add hl,de      ; Carry set means bytes
                  ; above the tail.
-  jp nc,ERFULL   ; No carry: the image
+  jp nc,erFull   ; No carry: the image
                  ; is under the tail.
   ld a,l         ; Whole records only.
   and $80
   ld l,a
   or h
-  jp z,ERFULL    ; Less than a record:
+  jp z,erFull    ; Less than a record:
                  ; nothing can go.
   push hl
-  ld a,(OUTMK)   ; OUTMK holds a jump
+  ld a,(outMk)   ; outMk holds a jump
                  ; once the file is
                  ; made.
   cp $C3         ; The jump's opcode is
                  ; the mark.
-  call nz,WOPEN
+  call nz,wOpen
   pop bc         ; BC is the bytes to
                  ; send.
   push bc        ; Preserve the byte
@@ -68,7 +68,7 @@ SLIDE:
 
   ld de,(IMGBASE)
   push bc
-  call SUMIMG
+  call sumImg
   pop bc
 
 ; Write from the window's start.
@@ -76,7 +76,7 @@ SLIDE:
   ld de,(IMGBASE)
 
 .rec:
-  call WREC      ; WREC keeps BC and DE.
+  call wRec      ; wRec keeps BC and DE.
   ld hl,RECLEN
   add hl,de      ; DE moves up a record.
   ex de,hl
@@ -131,7 +131,7 @@ SLIDE:
   sbc hl,bc
   add hl,de      ; Carry: the window
                  ; would pass 10000h.
-  jp c,ERFULL
+  jp c,erFull
   ld hl,(DELTA)  ; Memory less address
                  ; falls by the bytes
                  ; moved.
@@ -139,22 +139,22 @@ SLIDE:
   sbc hl,de      ; DE is still the bytes
                  ; that left.
   ld (DELTA),hl
-  call WWRAP     ; The cursor must not
+  call wWrap     ; The cursor must not
                  ; have passed FFFFh.
   pop hl
   ret
 
-; ALLOC's way out: SLIDE keeps the block
+; alloc's way out: slide keeps the block
 ; in HL.
 
-FULLAL    EQU   SLIDE
+FULLAL    EQU   slide
 
-; WWRAP rejects a cursor that has passed
+; wWrap rejects a cursor that has passed
 ; FFFFh, which then lies below
 ; the window.
 
-WWRAP:
-  call HERE      ; DE is the cursor's
+wWrap:
+  call here      ; DE is the cursor's
                  ; address.
 
 ; The window's first address.
@@ -171,17 +171,17 @@ WWRAP:
                  ; window has wrapped.
   ret nc         ; No carry: at or above
                  ; the window.
-  jp ERFULL
+  jp erFull
 
-; WOPEN makes the work file on the first
-; slide, with OUTPUT's own code: a RET
-; put at OUTREC makes OUTMK a
-; subroutine. Then OUTMK is overwritten
-; with a jump to OUTTAIL, so OUTPUT's
+; wOpen makes the work file on the first
+; slide, with output's own code: a RET
+; put at outRec makes outMk a
+; subroutine. Then outMk is overwritten
+; with a jump to outTail, so output's
 ; checks at the end lead to the window's
 ; last writes.
 
-WOPEN:
+wOpen:
 
 ; The file's first byte has
 ; this address.
@@ -192,23 +192,23 @@ WOPEN:
   sbc hl,de
   ld (WBASE),hl  ; WBASE is that address
                  ; for the build.
-  ld hl,OUTREC
+  ld hl,outRec
   ld (hl),$C9    ; C9h is RET.
-  call OUTMK     ; Runs to the RET just
+  call outMk     ; Runs to the RET just
                  ; planted.
   ld a,$C3       ; C3h is JP.
-  ld (OUTMK),a
-  ld hl,OUTTAIL
+  ld (outMk),a
+  ld hl,outTail
 
-; OUTPUT never makes the file again.
+; output never makes the file again.
 
-  ld (OUTMK+1),hl
+  ld (outMk+1),hl
   ret
 
-; WBDOS calls the BDOS keeping IX and
+; wBdos calls the BDOS keeping IX and
 ; IY, which the parser has in use.
 
-WBDOS:
+wBdos:
   push ix
   push iy
   call BDOS      ; Registers go through
@@ -218,13 +218,13 @@ WBDOS:
   ret            ; A has the BDOS's
                  ; answer.
 
-; WRW reads or writes one record by
+; wRw reads or writes one record by
 ; number, for BDOS function C, HL the
 ; record and DE the buffer address. A
 ; nonzero BDOS status ends the build
 ; with a disk error. Keeps DE.
 
-WRW:
+wRw:
   push de
   push bc        ; C is needed after the
                  ; DMA call.
@@ -234,27 +234,27 @@ WRW:
 
   ld (TMPFCB+33),hl
   ld c,FBDMA
-  call WBDOS
+  call wBdos
   pop bc         ; Function C.
   ld de,TMPFCB
-  call WBDOS     ; Function C on the
+  call wBdos     ; Function C on the
                  ; work file.
   pop de
   or a           ; A BDOS status of zero
                  ; means it worked.
   ret z
-  jp ERDISK
+  jp erDisk
 
-; WREC writes the record at DE as the
+; wRec writes the record at DE as the
 ; file's next. Keeps BC and DE.
 
-WREC:
+wRec:
   push bc
   ld hl,(WRECN)  ; The next record
                  ; number.
   ld c,FBRANW    ; Written at its place,
                  ; not after the last.
-  call WRW
+  call wRw
   ld hl,(WRECN)
   inc hl         ; One more record has
                  ; gone.
@@ -262,12 +262,12 @@ WREC:
   pop bc
   ret
 
-; PENDH turns a field's memory place
+; pendH turns a field's memory place
 ; into an address, which a slide cannot
 ; change, and queues the reference.
 ; Keeps HL and A.
 
-PENDH:
+pendH:
   push hl
   ex de,hl       ; HL is the field.
   ld de,(DELTA)
@@ -276,15 +276,15 @@ PENDH:
                  ; its address.
   ex de,hl       ; DE is the address.
   pop hl
-  jp PENDV       ; PENDV takes the
+  jp pendV       ; pendV takes the
                  ; address as it would a
                  ; field.
 
-; PATCHH patches a field with an address
+; patchH patches a field with an address
 ; at IX+PADDR, in the window or in
 ; the file.
 
-PATCHH:
+patchH:
   ld l,(ix+PADDR)
 
 ; HL is the field's address.
@@ -309,7 +309,7 @@ PATCHH:
                  ; are the place inside.
   and RECLEN-1
 
-; WFAR needs this if the field is far.
+; wFar needs this if the field is far.
 
   ld (WFAROFF),a
   add hl,hl      ; Bit 15 and up, into a
@@ -320,7 +320,7 @@ PATCHH:
                  ; offset.
   ld h,a
 
-; WFAR needs this if the field is far.
+; wFar needs this if the field is far.
 
   ld (WFARREC),hl
   or a           ; A record already
@@ -329,7 +329,7 @@ PATCHH:
   sbc hl,de      ; Carry: below the
                  ; records written.
   pop hl
-  jr c,WFAR      ; Carry: the field is
+  jr c,wFar      ; Carry: the field is
                  ; in the file.
 
 .near:
@@ -337,33 +337,33 @@ PATCHH:
   add hl,de      ; Memory is address
                  ; plus DELTA.
 
-; PATCH reads the field's place here.
+; patch reads the field's place here.
 
   ld (ix+PADDR),l
   ld (ix+PADDR+1),h
-  jp PATCH
+  jp patch
 
-; WFAR patches a field in the file. A
+; wFar patches a field in the file. A
 ; relative field this far away is out of
 ; range. The field's record comes in
-; above the cursor, where PATCH can
+; above the cursor, where patch can
 ; change it as usual.
 
-WFAR:
+wFar:
 
-; PATCH could not check this
+; patch could not check this
 ; one properly.
 
   ld a,(ix+PKIND)
   cp FK_REL      ; Past the tail, so out
                  ; of JR's reach too.
   jr nz,.read
-  call ATPLACE   ; Point at the
+  call atPlace   ; Point at the
                  ; reference.
-  jp ERFAR
+  jp erFar
 
 .read:
-  call WRECRD    ; The field's record,
+  call wRecRd    ; The field's record,
                  ; above the cursor.
 
 ; The field's place in the record
@@ -375,7 +375,7 @@ WFAR:
   add hl,de      ; DE is that memory.
   ld (ix+PADDR),l
   ld (ix+PADDR+1),h
-  call PATCH     ; Now the field holds
+  call patch     ; Now the field holds
                  ; its value.
 
 ; The sum had zeros here: add the
@@ -387,7 +387,7 @@ WFAR:
   ld h,0
   ld de,(PTR)
   add hl,de
-  call SUMAT
+  call sumAt
 
 ; A word has a second byte.
 
@@ -401,7 +401,7 @@ WFAR:
   cp RECLEN-1
   jr z,.back
   inc hl
-  call SUMAT
+  call sumAt
 
 .back:
 
@@ -411,7 +411,7 @@ WFAR:
   ld de,(PTR)    ; Written back from the
                  ; same memory.
   ld c,FBRANW
-  call WRW
+  call wRw
 
 ; Was the field the record's last byte?
 
@@ -430,13 +430,13 @@ WFAR:
   ret nz         ; One byte fields are
                  ; done.
 
-; WCROSS finishes a word across two
+; wCross finishes a word across two
 ; records, with its high byte just past
 ; the record in memory. The next record
 ; is in the file, or is the
 ; window's first.
 
-WCROSS:
+wCross:
   ld hl,(PTR)
   ld de,RECLEN
   add hl,de      ; Just past the record
@@ -456,12 +456,12 @@ WCROSS:
   or a
   sbc hl,de      ; Carry: it is in the
                  ; file.
-  jr c,WCFILE
+  jr c,wcFile
 
-; WCBASE: the high byte is the window's
+; wcBase: the high byte is the window's
 ; first, still in memory.
 
-WCBASE:
+wcBase:
   pop af
 
 ; The window starts with that record.
@@ -471,42 +471,42 @@ WCBASE:
                  ; record's first byte.
   ret
 
-; WCFILE: the high byte goes into the
+; wcFile: the high byte goes into the
 ; next record, in the file.
 
-WCFILE:
-  call WRECRD
+wcFile:
+  call wRecRd
   pop af         ; The high byte again.
   ld (de),a      ; The record's first
                  ; byte.
   ex de,hl       ; It joins the sum too.
-  call SUMAT
+  call sumAt
   ex de,hl
 
 ; Then write it back.
 
   ld hl,(WFARREC)
   ld c,FBRANW
-  jp WRW
+  jp wRw
 
-; WRECRD reads record WFARREC to the
+; wRecRd reads record WFARREC to the
 ; cursor. Returns DE at it.
 
-WRECRD:
+wRecRd:
   ld hl,(WFARREC)
   ld de,(PTR)    ; Reads into the free
                  ; memory above the
                  ; cursor.
   ld c,FBRAND    ; Function 33: read by
                  ; number.
-  jp WRW
+  jp wRw
 
-; FULLFIL continues a DS or gap of BC
+; fullFil continues a DS or gap of BC
 ; bytes that would pass the room left:
 ; fill what fits, slide, and go on. Ends
 ; the statement.
 
-FULLFIL:
+fullFil:
 
 .loop:
 
@@ -542,7 +542,7 @@ FULLFIL:
   ld c,l
   ld hl,(PTR)
   ld a,(FILLB)   ; The fill byte, from
-                 ; FILL.
+                 ; fill.
   ld (hl),a      ; First byte, then LDIR
                  ; copies it along.
   ld d,h
@@ -573,31 +573,31 @@ FULLFIL:
 
 .slide:
   push bc
-  call SLIDE     ; Slide to make room
+  call slide     ; Slide to make room
                  ; for the rest.
   pop bc
   jr .loop
 
 .done:
-  ld hl,(SRCP)   ; FILL kept the source
+  ld hl,(SRCP)   ; fill kept the source
                  ; here.
-  jp STMTEND
+  jp stmtEnd
 
-; OUTHOOK runs at the end of the source.
+; outHook runs at the end of the source.
 ; With records written, the address
-; check in OUTPUT needs a DELTA that
+; check in output needs a DELTA that
 ; goes with the window's start at the
 ; file's start.
 
-OUTHOOK:
-  call HXEND     ; Before DELTA or final
+outHook:
+  call hxEnd     ; Before DELTA or final
                  ; record padding moves.
   ld hl,(WRECN)  ; Records written?
   ld a,h
   or l
-  jp z,OUTPUT    ; None: the whole image
+  jp z,output    ; None: the whole image
                  ; is in memory.
-  call WWRAP     ; Check the final
+  call wWrap     ; Check the final
                  ; cursor as well.
   ld hl,(IMGBASE)
   ld de,(WBASE)
@@ -607,13 +607,13 @@ OUTHOOK:
                  ; DELTA is that
                  ; address.
   ld (DELTA),hl
-  jp OUTPUT
+  jp output
 
-; OUTTAIL writes the last records and
+; outTail writes the last records and
 ; goes on to the close. Zeros fill
 ; the last.
 
-OUTTAIL:
+outTail:
 
 ; Whole records from the window's start?
 
@@ -632,7 +632,7 @@ OUTTAIL:
   inc hl
   ld (PTR),hl    ; The cursor moves past
                  ; it.
-  jr OUTTAIL     ; On until whole.
+  jr outTail     ; On until whole.
 
 .go:
 
@@ -644,19 +644,19 @@ OUTTAIL:
   ld hl,(PTR)
   or a
   sbc hl,de
-  jp z,OUTCLOSE  ; All gone: go and
+  jp z,outClose  ; All gone: go and
                  ; close the file.
-  call WREC      ; WREC keeps DE.
+  call wRec      ; wRec keeps DE.
   ld hl,RECLEN
   add hl,de      ; On to the next 128
                  ; bytes.
   ex de,hl
   jr .rec
 
-; ERREXIT ends a failed build: no work
+; errExit ends a failed build: no work
 ; file stays behind.
 
-ERREXIT:
+errExit:
   ld de,TMPFCB   ; Each work file, if it
                  ; got a name.
   call .del
@@ -668,7 +668,7 @@ ERREXIT:
                  ; tests. It goes first.
   ld c,FBCODE
   call BDOS
-  call ERRREC    ; With room freed, the
+  call errRec    ; With room freed, the
                  ; line for TED.
   jp 0           ; The build has failed:
                  ; back to the CCP.
