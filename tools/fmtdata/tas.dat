@@ -6,13 +6,13 @@
       "path": "tas/src/arith.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "da524134724c78fb77bf1fb2d3913cab48d0a085462de741a2cc4979e0179f82"
+      "sha256": "04990c89180ccb074ea068ea83d91426c76fd19be8b3eb1c1313d2b2b5dc73c9"
     },
     {
       "path": "tas/src/cond.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "7f644b2de2d1ab9a54327094457eae5e676f091da737ef30a4eab2ccf0b0d71c"
+      "sha256": "443afde04f2da6e3c8f7f93f4bf39adde24da1cc00816fe1dcd443d370f58007"
     },
     {
       "path": "tas/src/data.asm",
@@ -24,109 +24,109 @@
       "path": "tas/src/debug.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "b11d2ca5766d499461c436e1e017022b52fffefa2148d2d9846394dcb145a35d"
+      "sha256": "7b2334c797d972c19fbaa9d652e5bdc391096f0b7a4fe5307e2b7dc6292530fc"
     },
     {
       "path": "tas/src/dirs.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "7a39aa0af88004d30b8ee285543312338c22eaf5594d11ba63b57d31ca5d4d71"
+      "sha256": "2006e3482e814d20a5882e9ba83dddda3cf74e5f0d767853eb4c836def77e6f4"
     },
     {
       "path": "tas/src/drv.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "eea69144604a962d25f43a3a0f9f3f7143557d9d221b9565296b42f22b0b75a0"
+      "sha256": "954178a93a0e5a68de79751716e47320a531bf3e9bb3eb2d7c8d303a8fb4d486"
     },
     {
       "path": "tas/src/encode.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "f2ddc6cc6c62ff8842dc17ba51030950ada0ecf922b321c66d3917a986e3a654"
+      "sha256": "6a5e71b3eafc1c4db07ab4505284808136854df1410d2073a273bf95db1376ff"
     },
     {
       "path": "tas/src/equs.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "2f96d8702d69adadfbc150f4d905e920d6ccd4282b1e11cf4eb3cd5d99003551"
+      "sha256": "9c4bfa4fda04f27edf45e598986b1552524980764ccd7775017f3f2963ee569d"
     },
     {
       "path": "tas/src/err.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "1f216fd7bce6630ef5a0291cfc33aaa43f20f0615e74f1ae31e92e484ce21959"
+      "sha256": "b60f4d6c111c34988ee3608ec849a053540cd99d74fb947f0de3c64534415da4"
     },
     {
       "path": "tas/src/expr.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "e5979bf9a3de779be96a14d3475dd0aa7176ac16a892cad629ff7e650a292461"
+      "sha256": "359d3eedf799ecc85058841b56616c7579608fed06034fd7572f9b05755c6a12"
     },
     {
       "path": "tas/src/fits.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "eaeafee8786a2302838b4e00fa480df257a9d32f8e8a4234a25349ce037773d1"
+      "sha256": "3b08102d264f04b4b63f1f27f835be418380dd4e519295d5260f2d78bc7e56ca"
     },
     {
       "path": "tas/src/hex.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "4477bf83b8f18aefe182863ebb27972f3e5302cc19fc7dfbd5ed942a6cfe34b1"
+      "sha256": "41556c22cbfdb22f96ad54b628f78a8551dcf167ca229d769c6779984ab42091"
     },
     {
       "path": "tas/src/lex.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "131061c3e34c417b5f2fa29f85d60377e209f737146f0e2bbab40b137c74c680"
+      "sha256": "ace44f36af19e98512e4d13a748a752f578666766cfa767fcd3c5de3b90e50ae"
     },
     {
       "path": "tas/src/main.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "8be7f2b1d449efbf898a7363f4b6f5031e012408dc0c1c3bab7897650da50109"
+      "sha256": "0dc6469864bea9a86192a966b18579fa86426f8d5b33acad97b946f5e0109003"
     },
     {
       "path": "tas/src/msg.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "242e25bf302b09f7e56dfb27f0b4f2c85cb521cf063b5ef11a13f6b790110746"
+      "sha256": "9ed0d968edbc9389a487d0ccb90bd420f0f1ae6c8ee8626ac1688e26a8419bc0"
     },
     {
       "path": "tas/src/operand.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "bf4dc9754497a20ccf1b62a9c1a495eb2dce47066dfe08e5b28e36689f86b3e8"
+      "sha256": "51551621ab4c179b1fc474eec9f5ff097b03fe31279f4e8529e040120b5ba9bb"
     },
     {
       "path": "tas/src/out.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "bcfd9ac1f5d9990d0683f1c2750a3db48155784d0b947340f20afd13d11f2876"
+      "sha256": "8c23d765211ebc27d95d4780eb9f8f477dfe2bec61beb365e6e5a44c71ee6fbd"
     },
     {
       "path": "tas/src/src.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "c6c6568c2b9c3cdb266f587b9bee186b6b8ef088005efdccd61d27042c18d884"
+      "sha256": "30974163711d41c782cfff7aa456ba777dea5f085b3dd9731c25050d3117cfc6"
     },
     {
       "path": "tas/src/stmt.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "878bf8e2820b6fc520f9a18de0f84d5676cc7e8d8cde5e3ba9272974bb5e7cfe"
+      "sha256": "66496e374f562cdc16ccf2ef2fdb34abfd32dab371ad8e4e5e944401636c9cd4"
     },
     {
       "path": "tas/src/sym.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "86544f2d61dfdab3fef0e85adf624ec145257e1241748fdee981eaba147171f7"
+      "sha256": "2e832e1ec494073dae81a8872893689e0bc503a8ce8d26eb129b6881c779be24"
     },
     {
       "path": "tas/src/table.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "bad4dcc5c7620d835452676f565937f6ac675c057b2d6640cf12d4cbe9097ea8"
+      "sha256": "19076a0b87f6ad7b709faf6a653a1a0db2a85d7067651c9ea131e334c32fc3b8"
     },
     {
       "path": "tas/src/tas.asm",
@@ -138,79 +138,79 @@
       "path": "tas/src/win.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "670f35652ba4dda3af8e0e79ebf27f4b130034a8ce0131a259b108f6c092fa69"
+      "sha256": "8a86ac17a4c4b3c78e39254292d46b826c2119b804cb3d9c73a170b98ddcfa7b"
     }
   ],
   "protectedRows": [
     {
       "path": "tas/src/arith.asm",
       "line": 48,
-      "text": ".tab:     DW    OPOR",
-      "sha256": "632211bc3d0a60f2c84039b070adf4100321127fe96b473b32ec29deba458b49",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+      "text": ".tab:     DW    opOr",
+      "sha256": "2c9ad37599b53808b9542a120276f8ebd410d15f0dc1abf5da1717d07a2a30a1",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/arith.asm",
       "line": 49,
-      "text": "  DW OPXOR       ; 1, exclusive or.",
-      "sha256": "f8acc943482f8e8527fa1d76ce23cd563d7d539fc24d7e99736cb13b08dcd3e2",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW opXor       ; 1, exclusive or.",
+      "sha256": "a6efbe811797d38a8c3363003878a285bd440e7d32ac92355dc71dfea7a67d49",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/arith.asm",
       "line": 50,
-      "text": "  DW OPAND       ; 2, and.",
-      "sha256": "626f249b9719fcb8d8b4fdf7a587f253d2df4b4d71ebced5db174d416fddb4e6",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW opAnd       ; 2, and.",
+      "sha256": "fee6f709e229496cc7e71c946094b7c594d7a969993dc95180b8df7c8e391214",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/arith.asm",
       "line": 51,
-      "text": "  DW OPSHL       ; 3, left shift.",
-      "sha256": "0617efa50556cbaf0e29e56096292893cf85e6136f89c6fedf0bede80b222379",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW opShl       ; 3, left shift.",
+      "sha256": "2ef137165119f220ea5bfdb60337512e05ec82576fc8e19076659f6d544d3fca",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/arith.asm",
       "line": 52,
-      "text": "  DW OPSHR       ; 4, right shift.",
-      "sha256": "26951fd080856534552bb02ca4b1c20e04bf926ea4b5c4b63920238df70fc1b0",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW opShr       ; 4, right shift.",
+      "sha256": "6a2b216a71f1aa789d95559af1915e96dd2f7ff203a294664f31a4078573680e",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/arith.asm",
       "line": 53,
-      "text": "  DW OPADD       ; 5, add.",
-      "sha256": "c006be5cd55c05693f2f13f3d8171095dcf8991e93a455d60ca1f71c2ae2d4e2",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW opAdd       ; 5, add.",
+      "sha256": "d834b981670ba549e5ebb3cb8fd6d63edf6a2df54556b433af1972659ac351e0",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/arith.asm",
       "line": 54,
-      "text": "  DW OPSUB       ; 6, subtract.",
-      "sha256": "17c3c86bd24897fa19ecb7fe7df18b54b01fc6a494a92a5746976992d005e180",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW opSub       ; 6, subtract.",
+      "sha256": "78a1c5aea8407b79afec2182f6f2a552e7e51bb6715b460a9197a03c26db97d6",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/arith.asm",
       "line": 55,
-      "text": "  DW OPMUL       ; 7, multiply.",
-      "sha256": "0fac2278fb47f8012dad741d5879ed09e43c774e4b32191780e12b936357be8f",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW opMul       ; 7, multiply.",
+      "sha256": "7e93a74a7418fb4332e301bb90aff611f7691169d1ebef59063e06de8ec1bfa0",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/arith.asm",
       "line": 56,
-      "text": "  DW OPDIV       ; 8, divide.",
-      "sha256": "ccadc9f388ce9c624da9ac2a0ffb1118ddfc623c43c4fad6dfa479ca504d53ad",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW opDiv       ; 8, divide.",
+      "sha256": "a3a5d1592d6d4ffb425597ca659d286ce1dde50a23a788f7a869ca51ba91baf1",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/arith.asm",
       "line": 57,
-      "text": "  DW OPREM       ; 9, remainder.",
-      "sha256": "257cb67497b219e3947b469994d9b1da0c576fbb69a95e5a4f1a2eb4a622ebc5",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW opRem       ; 9, remainder.",
+      "sha256": "36f43980c9175df1a133ad5ad04c37af88a7a308bc806485cadfa2047cdf2a0e",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/arith.asm",
@@ -1167,79 +1167,79 @@
     {
       "path": "tas/src/dirs.asm",
       "line": 9,
-      "text": "DIRTAB:   DW    DOBAD",
-      "sha256": "8249fdd9d26c3cda3257cb712bc40987683293fd2e2333c96d0d5b888f8cd15a",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+      "text": "DIRTAB:   DW    doBad",
+      "sha256": "53bfb5ca2acee3336670f9c46eab81a8daa04dd4067fd68f3455650313f05c96",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/dirs.asm",
       "line": 10,
-      "text": "  DW DOORG",
-      "sha256": "450202ae8b83b443f1395afd296dbe714f98b5123fecc047f49eea9ab9aa1b91",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW doOrg",
+      "sha256": "7d1cce65cded3e8b8990db7ab11ae23e0ff4da356c1a324b52f9e075b5b201fc",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/dirs.asm",
       "line": 11,
-      "text": "  DW DODB",
-      "sha256": "8f1cc4402bc704db977c22e11d930531769b8e074d00902182ec2eb43f1ee4fb",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW doDb",
+      "sha256": "c46c8eb6ffbf098442ae81c049bcf12e8a8c0ca60b10324b3859fd208bf98915",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/dirs.asm",
       "line": 12,
-      "text": "  DW DODW        ; 3, DW.",
-      "sha256": "79c353f2b6ef331de055839307eb5f1014ad77cb9f1e6bd94a75651e1f620f23",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW doDw        ; 3, DW.",
+      "sha256": "abc507da65b4c44a3809f4e2afbd0591d2eb2750e9af05056069a6f7d69b6ef3",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/dirs.asm",
       "line": 13,
-      "text": "  DW DODS        ; 4, DS.",
-      "sha256": "b3e6543edd19e7f8b3cc6e599baaa5d23e446527f9c14849d381783ee2a111bd",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW doDs        ; 4, DS.",
+      "sha256": "25443b2579b606d0e74ef1ca580a89fd9a7f712b39d460a0c2e23cdca648e225",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/dirs.asm",
       "line": 14,
-      "text": "  DW DOALIGN     ; 5, ALIGN.",
-      "sha256": "6d62d191d4a5ff8a0b9a9dba8d131623d19491164de90e42f312f9e14a60fce9",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW doAlign     ; 5, ALIGN.",
+      "sha256": "972ba7c3e9383a1d94a7694d8d2fd7b8d860e59635b58a6050c8374094b5cc29",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/dirs.asm",
       "line": 15,
-      "text": "  DW DOCSTR      ; 6, CSTR.",
-      "sha256": "39280deb8da1b8611a67ada6d005066c45a356bff0638baa45d4a21013d6cd8c",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW doCstr      ; 6, CSTR.",
+      "sha256": "ad517efd9677dbcde4275ba11a2cb881457f224d0c5ea6ffc475ca593f60470a",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/dirs.asm",
       "line": 16,
-      "text": "  DW DOPSTR      ; 7, PSTR.",
-      "sha256": "516cef4c2e25f19add4cf783d9a762273f793a16c3ca9afcfac3c8eab7f4a6bc",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW doPstr      ; 7, PSTR.",
+      "sha256": "06aa7d303b9de681c01f367a7335c6747c57ab088a81de649dedf8735d11f7e6",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/dirs.asm",
       "line": 17,
-      "text": "  DW DOISTR      ; 8, ISTR.",
-      "sha256": "f81334ff2fac10529ac29d13b73bd7caf837d53351c32ce8cb3465aac449a1f3",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW doIstr      ; 8, ISTR.",
+      "sha256": "1145f2b729540bb5609d942ddf8c0ae864c9242a5504bb4791ca22124361ea04",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/dirs.asm",
       "line": 18,
-      "text": "  DW DOINCB      ; 9, INCBIN.",
-      "sha256": "1866956dc3d6cbe56152a9296541da149d31de39c77c458baafe4b60a4e1dd84",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW doIncb      ; 9, INCBIN.",
+      "sha256": "620f32fed276f26a42ab5f49a3b81f337e8e2eb0417ee3e9814236f43928963d",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/dirs.asm",
       "line": 19,
-      "text": "  DW STMTEND     ; 10, END: no output.",
-      "sha256": "767eab51b4dcfdc9c84ed4325e5908bd90826f5508fad83bd7bdce20928f6616",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW stmtEnd     ; 10, END: no output.",
+      "sha256": "9afe0439713719d47f8f4d2ab15d9bc60e25d9edd7f769616640744a0195ac6a",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/drv.asm",
@@ -2609,114 +2609,114 @@
     {
       "path": "tas/src/fits.asm",
       "line": 84,
-      "text": ".tab:     DW    FITHL",
-      "sha256": "46bc6cd6fddd926ef0fcedcf720fb57dd9b89b0ca5b14cf14171b4633f9a5e33",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+      "text": ".tab:     DW    fitHl",
+      "sha256": "53f775f68be8cdaa91ef37bffb4ec11833e632d1ec01d4578c58bc1edb28d54e",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 85,
-      "text": "  DW FITRRP      ; C_RRP.",
-      "sha256": "80359e6e80f8d4caea36e65213651c11e4379602378c2ca2d36cada58c95446b",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitRrp      ; C_RRP.",
+      "sha256": "769b8facf504e1841ecaabc4896b5022f5985bea0e712c953438b03343042b12",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 86,
-      "text": "  DW FITCC       ; C_CC.",
-      "sha256": "087c966ec7d0aa49c1f703707ae44d3762664638f33091c399137e73b37a6736",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitCc       ; C_CC.",
+      "sha256": "818c72e6ebaf6ad9feda51c9d1c867e42eff7ca471fc63946b5667e92509305d",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 87,
-      "text": "  DW FITCC4      ; C_CC4.",
-      "sha256": "ab0beac4e6324c343bcbea9000503308f8d6318a0706eec976f53bd34bb03884",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitCc4      ; C_CC4.",
+      "sha256": "988b0000e741d6ef62b49ae72f9495590574d4c7bf5d6420b3eac4f2ef7284fa",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 88,
-      "text": "  DW FITMHL      ; C_MHLX.",
-      "sha256": "0d18f22aad4cb43879d517f1f2c5647b1acc1931f86e244ed43f16286315eb0b",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitMhl      ; C_MHLX.",
+      "sha256": "4ea88fb6457201d5c342271b59c6b36fc2e5216d94fe6d8938b844a9e549b3a7",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 89,
-      "text": "  DW FITR8C      ; C_R8C.",
-      "sha256": "13a8f1f9c8e8999f160606606390d6ece8da5f444ab6acee796dd05f2f72cc88",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitR8c      ; C_R8C.",
+      "sha256": "f1371f033ddf8675783d394701aa15e40f845b3b121bfa7bb447b77c3ae7a22f",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 90,
-      "text": "  DW FITN        ; C_N.",
-      "sha256": "52ed40bbf26772544c8910a6561c9aae5951fc01ba7a61b230dac5b66b18da61",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitN        ; C_N.",
+      "sha256": "c0930883cb279d5555c99f2e0e3969587f819b25fc67d76c6155ce52bb454d5d",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 91,
-      "text": "  DW FITNN       ; C_NN.",
-      "sha256": "9678098b697e15dbff153581d9ba07eabe4bbe65f493dfaa4edc06f44cac9e4e",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitNn       ; C_NN.",
+      "sha256": "8ac5ed061088ffe9b07b6c77908a8008a25c2906d1ae86089c3f4d8e8720acef",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 92,
-      "text": "  DW FITMNN      ; C_MNN.",
-      "sha256": "b08dba6f4eab4535fbf4e60fa6e7d08964d7aaf71896116f4ecfe9eb0183d498",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitMnn      ; C_MNN.",
+      "sha256": "c4f0ccaa1feda8a0863a3b63615707c8441352ce1c8caa4936fd64afe1fcabb8",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 93,
-      "text": "  DW FITPN       ; C_PN.",
-      "sha256": "b886e4f59ee72f17beb0f381411712bddf1e6174cd893279ca97c2dc894c5344",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitPn       ; C_PN.",
+      "sha256": "66026306c3808d8171417bc1ba181fc59ba6f3ad7051fb0064189f88c3e7f0d5",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 94,
-      "text": "  DW FITE        ; C_E.",
-      "sha256": "e61ee8818dd1088baf7e4b5ee150f9eae63b7d8a69b925c3f5dbe731df0f7bb2",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitE        ; C_E.",
+      "sha256": "0c995509d42ad64b3598db405999ebce47ed960d6480c0e3ae9065d8c5aa427b",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 95,
-      "text": "  DW FITBIT      ; C_BIT.",
-      "sha256": "08c8085cf6c6e48b7e82970e3731ea57849e92bb54d51ec0775574cfe9bdd36c",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitBit      ; C_BIT.",
+      "sha256": "7a3df6d7f59a5e37507f9959e2fbeb0824445d18a0d0694bab8b6d7d25cfb35d",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 96,
-      "text": "  DW FITRST      ; C_RST.",
-      "sha256": "0cf412617e3b9bc918e09b9b9457e01e507acda495fee5e2bf7c856fc7a9f6db",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitRst      ; C_RST.",
+      "sha256": "ea4ebdd972f11a6f4d0345b260abf81bea3d7c51df151ae652276d720e98c56b",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 97,
-      "text": "  DW FITIM0      ; C_IM0.",
-      "sha256": "58df0c2bb4e2ab79674ddf1fdbe1bb9f6148b948afaf1211fa0100a61f357edc",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitIm0      ; C_IM0.",
+      "sha256": "5b0fdeaaae4e582015c91828b399b11d3a3939382e6a94976a6cf9ed9c35982b",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 98,
-      "text": "  DW FITIM1      ; C_IM1.",
-      "sha256": "e56c76440e82c21859e0da265b5dbe8c731bf3bf25b53995817b329b9bc3d1dc",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitIm1      ; C_IM1.",
+      "sha256": "abf55a91ea4be7182b8d1d2e9beb2dd1f22ea682f6d4bf8d2a1cf0536bcb80b3",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/fits.asm",
       "line": 99,
-      "text": "  DW FITIM2      ; C_IM2.",
-      "sha256": "c7e9df83f61a8d0db8d80ab6c23b4d430f66cb07448d8acd1a50e3fd74cd49ba",
-      "reason": "Exact current unlabelled directive/data continuation bytes"
+      "text": "  DW fitIm2      ; C_IM2.",
+      "sha256": "5cea060be20ffa2a9c799545758275fd888be699af6f9049639ac8e24bc58dc9",
+      "reason": "Exact current unlabelled directive/data continuation bytes Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/hex.asm",
@@ -5654,9 +5654,9 @@
     {
       "path": "tas/src/win.asm",
       "line": 150,
-      "text": "FULLAL    EQU   SLIDE",
-      "sha256": "af21a4fbc6544b20304d53c1c8140315bd023b5e6310f162ddb47bfaf2e03517",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+      "text": "FULLAL    EQU   slide",
+      "sha256": "bdd40d9c64ab5b9f34d29fa8950f42e491847d808f9a5cc187211b9f73d5a577",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately Respelled by the names sweep (MD-16); case only."
     },
     {
       "path": "tas/src/msg.asm",
