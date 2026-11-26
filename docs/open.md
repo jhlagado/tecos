@@ -14,8 +14,11 @@ run by the build, keeps it there.
   same symbol map, checked against the build before it.
 - A rename that changes letters is its own change, with its callers, the
   tests that use the name and the documents that quote it.
-- TEC-OS's cost harness reads names from TED's symbol file; a renamed
-  routine it uses is told to TEC-OS with the pin.
+- TEC-OS's tests read TED by address from `build/ted/ted.sym` at each pin,
+  keyed to three names: `REABYTLO` (the read loop, whose 12 bytes S2-11
+  checks), `CURSOR` (with the document length the word before it) and
+  `TEXCAP`. A rename of any of them goes to TEC-OS with the pin; a case-only
+  sweep changes nothing for them.
 
 Swept: none yet. To sweep: all 30 sources.
 
