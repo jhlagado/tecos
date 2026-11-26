@@ -10,7 +10,10 @@ A routine header explains its purpose, inputs, results and changes in plain
 English. Keep details beside the operation they explain. Delete a header that
 adds no useful information rather than expanding it into a mechanical template.
 Comment decisions, state, order and assumptions instead of restating opcodes.
-There is no comment-density quota or permission to add filler.
+Aim for a comment on nearly every code line, saying what it does in the
+program's terms (Origo MD-16); a line with nothing to add beyond its
+neighbour's may go without. A checker's floor is a minimum, never a reason
+for filler.
 
 Ordinary prose fits within 40 columns, including the semicolon and indentation.
 Break at phrases that read sensibly alone. Margin blocks start with `;` in column 1
@@ -47,9 +50,22 @@ use blank-separated margin blocks because a column 17 operand leaves too little
 room for an inline comment. A long data label takes a separate line. A long EQU
 name needs an exact named layout exception.
 
-Preserve existing identifier spelling in declarations and references, including
-mixed-case and local names. A label can resemble an opcode or register. Resolve
-its role before changing case. An ambiguous role is INCOMPLETE.
+## Names
+
+Names follow Origo MD-16. A name is never all capitals: TAS takes names in
+any case, so case costs nothing and shows where the words are. A label, an
+address of code or data, is camel case, a short lowercase prefix for its
+module and then capitalised words (`selCopy`, `rmPresent`). A constant
+(`EQU`) is Pascal case (`PageSize`). A routine's own branches use private
+labels (`.loop`, `.done`). Spend the eight characters on words, and keep
+names unique ignoring case. Directives stay uppercase.
+
+New code follows this. Existing code moves when it is next reworked: a
+case-only respelling must assemble to the same bytes and symbol map, and a
+rename that changes letters is its own change, with its callers. Until then,
+preserve existing identifier spelling in declarations and references. A label
+can resemble an opcode or register; resolve its role before changing case. An
+ambiguous role is INCOMPLETE.
 
 Preserve literal contents, escapes, expressions and ordered code. A semicolon
 inside a literal is data. The prime in `af'` belongs to the register token.
