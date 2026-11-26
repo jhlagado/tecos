@@ -96,6 +96,10 @@ a.dec=next;next+=lg('dec').bytes;a.dwork=next;next+=400;put(a.dec,bindGroup(lg('
 
 // INPUT and GET, with the decimal parser and the string module.
 a.in=next;next+=lg('in').bytes;put(a.in,bindGroup(lg('in'),{in:a.in,console:0,dec:a.dec,str:a.str,transfer:0},zero));
+
+// Integer values in expressions, with the f32 operations they fall
+// back to.
+a.wrd=next;next+=lg('wrd').bytes;put(a.wrd,bindGroup(lg('wrd'),{wrd:a.wrd,console:0,binary:a.binary,unary:a.unary,cmp:a.cmp,log:a.log,i16:a.i16},zero));
 top=Math.max(top,next);
 
 // RSTSWAP is not exported, but BSAFE, which is, begins by calling it.
@@ -120,6 +124,7 @@ const entries={RT_RSW:rstswap,
  I16MUL:a.i16+lg('i16').exports.I16MUL,I16DIV:a.i16+lg('i16').exports.I16DIV,I16IDV:a.i16+lg('i16').exports.I16IDV,I16MOD:a.i16+lg('i16').exports.I16MOD,
  ...Object.fromEntries(Object.entries(lg('str').exports).map(([k,v])=>[k,a.str+v])),
  FN_CALL:a.fn+lg('fn').exports.FN_CALL,
+ ...Object.fromEntries(Object.entries(lg('wrd').exports).map(([k,v])=>[k,a.wrd+v])),
  ...Object.fromEntries(Object.entries(lg('in').exports).map(([k,v])=>[k,a.in+v])),
  ...Object.fromEntries(Object.entries(lg('arr').exports).map(([k,v])=>[k,a.arr+v])),
  MFBINARY:a.binary,MFFLOOR:a.floor,MFI16:a.i16,RN_FN:a.rnd+lg('rnd').exports.RN_FN,

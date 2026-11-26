@@ -24,6 +24,7 @@
     "src/runtime/mathfn.asm": "0f2872b1fa31402e624e4ad904d693e7932083711c3201880622aa5ad1864ed8",
     "src/runtime/mathfn2.asm": "5c2b0e2167b6767d1d031510c8fb5a41be7a6f20535d087f6d5b6581079724fb",
     "src/runtime/rnd.asm": "4532226312fc1b08d9893e431ee5e3e54f678c2ba2776e908f55e60acfda8c5d",
+    "src/runtime/words.asm": "c179b3a53eaa13890f493b7806e16a39cef28a474172b786f7691ef9b98c3a31",
     "src/generated/runtime.inc": "f70409831d37075a06d1034ad3a5f1cc66599ae969d70ccc743a59d7c8dce35f",
     "src/generated/goto.inc": "9dd965e21c3f0915655cf00b3c38aabf1d5e9580c26a3efaa971356d04746abd",
     "src/generated/control.inc": "af05f8a8b61edad98940135a73415baf925fc6338cfa6ce4beea9ec182a8eba1",
@@ -45,11 +46,13 @@
     "fn": 22528,
     "mf": 23552,
     "rnd": 26624,
+    "wrd": 28672,
     "work": 24832,
     "loader": 1024,
     "quantity": 112,
     "floor": 4096,
-    "binary": 5120
+    "binary": 5120,
+    "unary": 1280
   },
   "groups": [
     {
@@ -5399,6 +5402,152 @@
       ],
       "exports": {
         "RN_FN": 0
+      }
+    },
+    {
+      "name": "wrd",
+      "classes": [
+        "wrd",
+        "console",
+        "binary",
+        "unary",
+        "cmp",
+        "log",
+        "i16"
+      ],
+      "bytes": 453,
+      "canonicalBytesHex": "472b4e231b1a13a1fe02c2b570c5e5d51a4f131a57597e23666f78fee03065feaa284afeab284efeac2852feaf2826feb0282afedc282e7ab328727aa33c20067cee80b5286c78fe5c2805cd69251854cd6025184f7ca2677da36f18477cb2677db36f183f7caa677dab6f1837b7ed5aeab270182fb7ed52eab2701827cd737138301820e6074f7cee80677aee8057b7ed520602280606043802060179a021000028012bd1d1c1eb732372b7c9d1e1c137c9d1e1c1cdf870ebcdf870eb78fee03807e607cd0020182dd6aafe033005cd0014182278feaf0e012817feb00e022811fedc0e03280bfedd3e01ca7225afc3722579cd0028b7c92b7e23fe02c0c5d5e52b360023545dcda224e1d1c1c92b7e23fe02c20324eda0eda0c92b7e23fe0220135e23562b7aee80b32809ebcdbe71eb732372c9cdf870afc300052b7e23fe023e00c200287e2f77237e2f77c9e15e2356231805e1545d23234e234623e51a0213031a0260692b2b36021105001922c102c97caaf5cdbb71ebcdbb717cb72801eb424beb2100003e1014152003533e08293824eb29eb300309381c3d20f2f1faa971cb7c37c0b7c9cb7c28067cee80b537c0cdbe71b7c9f137c9cb7cc8af956f9f9467c9",
+      "sha256": "5fd228d14383a8ea18af13d797c5eae0932057734377b99434d34d38014ec4e6",
+      "fixups": [
+        {
+          "offset": 11,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 76,
+          "kind": 6,
+          "class": "i16"
+        },
+        {
+          "offset": 81,
+          "kind": 6,
+          "class": "i16"
+        },
+        {
+          "offset": 113,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 121,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 126,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 182,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 186,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 197,
+          "kind": 4,
+          "class": "cmp"
+        },
+        {
+          "offset": 208,
+          "kind": 2,
+          "class": "binary"
+        },
+        {
+          "offset": 236,
+          "kind": 6,
+          "class": "i16"
+        },
+        {
+          "offset": 240,
+          "kind": 6,
+          "class": "i16"
+        },
+        {
+          "offset": 244,
+          "kind": 5,
+          "class": "log"
+        },
+        {
+          "offset": 264,
+          "kind": 6,
+          "class": "i16"
+        },
+        {
+          "offset": 276,
+          "kind": 6,
+          "class": "i16"
+        },
+        {
+          "offset": 302,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 310,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 314,
+          "kind": 3,
+          "class": "unary"
+        },
+        {
+          "offset": 324,
+          "kind": 5,
+          "class": "log"
+        },
+        {
+          "offset": 368,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 375,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 379,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 417,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 436,
+          "kind": 0,
+          "class": "wrd"
+        }
+      ],
+      "exports": {
+        "WD_OP": 0,
+        "WD_F32": 248,
+        "WD_INT": 270,
+        "WD_NEG": 283,
+        "WD_NOT": 316,
+        "WD_PUB": 334,
+        "WD_LIT": 341
       }
     }
   ],

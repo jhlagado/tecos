@@ -9,7 +9,7 @@ import {createHash} from 'node:crypto';
 export const logicSources=[
  'src/runtime/f32/f32cmp.asm','src/runtime/f32/f32int.asm','src/runtime/f32/f32log.asm',
  'src/runtime/f32/decwide.asm','src/runtime/f32/decstate.asm','src/runtime/f32/decparse.asm','src/runtime/f32/decf32.asm',
- 'src/runtime/intpub.asm','src/runtime/fornext.asm','src/runtime/arrays.asm','src/runtime/strings.asm','src/runtime/valtrap.asm','src/runtime/rtdata.asm','src/runtime/input.asm','src/runtime/fncall.asm','src/runtime/mathfn.asm','src/runtime/mathfn2.asm','src/runtime/rnd.asm',
+ 'src/runtime/intpub.asm','src/runtime/fornext.asm','src/runtime/arrays.asm','src/runtime/strings.asm','src/runtime/valtrap.asm','src/runtime/rtdata.asm','src/runtime/input.asm','src/runtime/fncall.asm','src/runtime/mathfn.asm','src/runtime/mathfn2.asm','src/runtime/rnd.asm','src/runtime/words.asm',
  'src/generated/runtime.inc','src/generated/goto.inc','src/generated/control.inc',
  'test/arithmetic-binding.json','test/floor-binding.json','test/numeric-binding.json'];
 const sha=b=>createHash('sha256').update(b).digest('hex');

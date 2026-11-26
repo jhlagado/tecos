@@ -802,8 +802,7 @@
     "VARCELL",
     "DROPSLOT",
     "NUMWORD",
-    "NUMTAG",
-    "SLOTF32"
+    "NUMTAG"
   ],
   "src/baz/bzdata.asm": [
     "XDATA",
@@ -908,13 +907,19 @@
     "IAPPLY",
     "IGET",
     "IELEM",
-    "APINT",
-    "IMUL",
-    "IABSHL",
-    "INEG",
-    "INOT",
     "XNFAST",
     "IVALC",
     "IGETC"
+  ],
+  "src/runtime/words.asm": [
+    "WD_OP",
+    "WD_F32",
+    "WD_INT",
+    "WD_NEG",
+    "WD_NOT",
+    "WD_PUB",
+    "WD_LIT",
+    "WDIMUL",
+    "WDABSHL"
   ]
 }

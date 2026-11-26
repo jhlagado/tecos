@@ -204,7 +204,7 @@ APPLY:
   cp c           ; the same types?
   jr nz,APMIX
   cp 2           ; two words?
-  jp z,APINT
+  jr z,APWORD
   or a           ; numbers?
   jr z,APNUM
   ld a,b
@@ -222,9 +222,9 @@ APSCMP:
   pop hl
   ret
 
-; A word and an f32 are both made f32.
-; A string with a number is TYPE
-; MISMATCH.
+; A word and an f32 go to WD_OP, as two
+; words do. A string with a number is
+; TYPE MISMATCH.
 
 APMIX:
   cp 1           ; a string left?
@@ -233,14 +233,31 @@ APMIX:
   cp 1           ; or right?
   jp z,TYPEERR
 
+; The runtime's WD_OP works a word
+; operation as compiled code does: in
+; words when both are words and the
+; result fits, else the f32 way. / and
+; ^ are always f32.
+
+APWORD:
+  ld a,b
+  cp $AD         ; /
+  jr z,APTOF
+  cp $AE         ; ^
+  jr z,APTOF
+  call WD_OP     ; carry: by zero
+  jp c,DHOOK
+  ld a,2         ; most likely a word
+  ld (LASTTAG),a
+  pop hl
+  ret
+
 ; Make both f32, then as two numbers.
-; APINT comes here when words will not
-; do, so the result is the f32 one.
 
 APTOF:
-  call SLOTF32   ; the left
+  call WD_F32    ; the left
   ex de,hl
-  call SLOTF32   ; the right
+  call WD_F32    ; the right
   ex de,hl
 
 APNUM:
@@ -648,16 +665,12 @@ PRMINUS:
   inc hl         ; past -
   ld c,125       ; unary minus
   call EXPRP     ; DE = the operand
-  call TOPTAG
-  cp 2           ; a word?
-  jr nz,PRMF32
-  call INEG      ; negated, unless
-  ret nc         ; it is -32768
-
-PRMF32:
-  rst $10        ; a number
-  xor a          ; negate
-  jr PRUNA
+  call NUMWORD   ; a number
+  push hl
+  ex de,hl       ; HL = it
+  call WD_NEG    ; a word or an f32
+  pop hl
+  ret
 
 PRPLUS:
   inc hl         ; past +
@@ -672,14 +685,10 @@ PRNOT:
   inc hl         ; past NOT
   ld c,90        ; NOT's priority
   call EXPRP     ; DE = the operand
-  call TOPTAG
-  cp 2           ; a word?
-  jp z,INOT      ; its bits turned
-  rst $10        ; a number
+  call NUMWORD   ; a number
   push hl
   ex de,hl       ; HL = it
-  xor a          ; NOT
-  call F32LOG
+  call WD_NOT    ; a word or an f32
   pop hl
   ret
 
@@ -780,7 +789,7 @@ TOPF32:
   push hl
   call TOPPAY    ; DE = its payload
   ex de,hl
-  call SLOTF32   ; made f32
+  call WD_F32    ; made f32
   pop hl
   pop de
   xor a          ; A zero
@@ -806,30 +815,6 @@ NUMTAG:
   cp 2           ; a word?
   ret nz
   jr TOPF32
-
-; Make the slot whose payload is at HL
-; an f32 if it is a word. Only AF
-; changes.
-
-SLOTF32:
-  dec hl
-  ld a,(hl)      ; its tag
-  inc hl
-  cp 2           ; a word?
-  ret nz
-  push bc        ; kept
-  push de
-  push hl
-  dec hl
-  ld (hl),0      ; an f32 now
-  inc hl
-  ld d,h
-  ld e,l         ; in place
-  call I16F32    ; exactly
-  pop hl
-  pop de
-  pop bc
-  ret
 
 ; The top slot must be a string. Only
 ; AF changes.
