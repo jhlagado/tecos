@@ -33,7 +33,7 @@ function assemble(name,text,base,imports){
 function moved(a,b){assert.equal(a.length,b.length);const w=[];for(let i=0;i<a.length;i++){if(a[i]===b[i])continue;assert.ok(i>0&&b[i]===((a[i]+1)&255)&&a[i-1]===b[i-1],'whole words only at '+i);w.push(i-1);}return w;}
 function exportsOf(text,base,imports,name){
  // Offsets of each public entry, from the assembler's own symbol values.
- const labels=[...text.matchAll(/^([A-Z][A-Z0-9_]*):/gm)].map(m=>m[1]).filter(l=>/^(F32CMP|F32LOG|F32I16|F32ADR|I16F32|I16PUB|I16MUL|I16DIV|I16IDV|I16MOD|F32IDM|F32HEX|FORLIM|FORCONST|FORPUSH|FORPUSHI|FORNEXT|AR_DIM|AR_GET|AR_ADR|AR_ONE|AR_SUB|ST_INIT|ST_CAT|ST_CMP|ST_LEN|ST_ASC|ST_CHR|ST_STG|ST_KEY|ST_SUB|ST_MAKE|F32DEC|DT_INIT|DT_REST|DT_READ|ST_BYTE|IN_START|IN_ITEM|IN_END|IN_GET|FN_CALL|MF_FN|MF_POW|RN_FN|WD_OP|WD_F32|WD_INT|WD_NEG|WD_NOT|WD_PUB|WD_LIT)$/.test(l));
+ const labels=[...text.matchAll(/^([A-Z][A-Z0-9_]*):/gm)].map(m=>m[1]).filter(l=>/^(F32CMP|F32LOG|F32I16|F32ADR|I16F32|I16PUB|I16MUL|I16DIV|I16IDV|I16MOD|F32IDM|F32HEX|FORLIM|FORCONST|FORPUSH|FORPUSHI|FORNEXT|AR_DIM|AR_GET|AR_ADR|AR_ONE|AR_SUB|ST_INIT|ST_CAT|ST_CMP|ST_LEN|ST_ASC|ST_CHR|ST_STG|ST_KEY|ST_SUB|ST_MAKE|F32DEC|DT_INIT|DT_REST|DT_READ|ST_BYTE|IN_START|IN_ITEM|IN_END|IN_GET|FN_CALL|MF_FN|MF_POW|RN_FN|WD_OP|WD_F32|WD_INT|WD_NEG|WD_NOT|WD_PUB|WD_LIT|WD_SUB|WD_ELM)$/.test(l));
  const inc=Object.entries(imports).map(([n,v])=>`${n} EQU ${hex(v)}`).join('\n')+'\n';
  const wrapper=`%include "IMPORTS.INC"\n  ORG $0100\n  DS ${hex(base)}-$0100\n%include "MODULE.ASM"\n  DB "BZEX"\n`+labels.map(l=>`  DW ${l}`).join('\n')+'\n';
  const a=h.assemble(wrapper,'LX'+name.toUpperCase(),{'IMPORTS.INC':inc,'MODULE.ASM':text}),at=Buffer.from(a.bytes).indexOf('BZEX');

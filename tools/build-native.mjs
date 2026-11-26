@@ -76,7 +76,7 @@ const nnames=['bodyStart','bodyEnd','work','wide','decimal','formatter','binder'
 const atag=tag+70;assert.equal(pb.subarray(atag,atag+4).toString(),'BARI','arithmetic build receipt');
 const anames=['core','loader','binary','unary','metadata','end','parser','parserStateStart','parserStateEnd','selectionWord','depthWord','outputLoaderWord','outputCoreWord','outputBinaryWord','outputUnaryWord','outputDivisionWord','outputOverflowWord','outputWorkWord','outputArenaWord','atomCallback','reduceCallback'],arithmeticAddresses=Object.fromEntries(anames.map((n,i)=>[n,word(atag,i)]));
 const itag=tag+116;assert.equal(pb.subarray(itag,itag+4).toString(),'BINT','integer build receipt');
-const integerAddresses=Object.fromEntries(['floor','arraySelection','valSelection','stringSelection','outputFloorWord','dataSelection','inputSelection','fnSelection','fnSlotWord','mfSelection','rndSelection'].map((n,i)=>[n,word(itag,i)]));
+const integerAddresses=Object.fromEntries(['floor','arraySelection','valSelection','stringSelection','outputFloorWord','dataSelection','inputSelection','fnSelection','fnSlotWord','mfSelection','rndSelection','wordSelection'].map((n,i)=>[n,word(itag,i)]));
 // No runtime arithmetic or formatter remains in the compiler image.
 for(const n of ['core','loader','binary','unary','metadata','end'])assert.equal(arithmeticAddresses[n],0,'no resident arithmetic '+n);
 assert.equal(numericAddresses.formatter,0,'no resident formatter');

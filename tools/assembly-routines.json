@@ -920,6 +920,23 @@
     "WD_PUB",
     "WD_LIT",
     "WDIMUL",
-    "WDABSHL"
+    "WDABSHL",
+    "WD_SUB",
+    "WD_ELM"
+  ],
+  "src/wordcomp.asm": [
+    "SELWD",
+    "WDCALL",
+    "XPTYGETF",
+    "XPWF32",
+    "XPWANTW",
+    "XPAWORD",
+    "XPLWORD",
+    "NLWORD",
+    "XPRUWORD",
+    "XPRMIX",
+    "XPRWEND",
+    "XPRWORD",
+    "XPAEWORD"
   ]
 }

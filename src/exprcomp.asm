@@ -167,6 +167,7 @@ XPRMAIN:
 ; the first of its region.
 
 XPRREADY:
+  call XPRWEND   ; a word made f32
   ld a,(XPTYPES)
   ld (XPRTYPE),a
   xor a          ; slot 0
@@ -242,6 +243,14 @@ EXPRPST:
 EXPRLET:
   ld hl,(TARGCELL)
   ld (XPTARGET),hl
+  ld a,(TARGTYPE)
+  cp 1           ; an integer target
+  ld a,1         ; takes a word
+  jr z,EXLKW
+  xor a
+
+EXLKW:
+  ld (XPKEEPW),a
   call XPRUN     ; compile it
   call XPSTAT    ; its errors
 
@@ -250,6 +259,7 @@ EXPRLET:
   ld (SRCCELL),de
   call VBOUND    ; nothing after it
   ld a,(XPRTYPE)
+  and 1          ; a word is a number
   ld c,a         ; the value's type
   ld a,(TARGTYPE)
   cp 2           ; a string target
@@ -329,7 +339,8 @@ XPATOM:
   ld a,b
   ld (XPREST),a  ; the tail
   call XPDVAL    ; DE = the free slot
-  call NGENNUM   ; the value, published
+  call XPLWORD   ; a word, or else the
+  call c,NGENNUM
   jr XPATOMOK
 
 ; A name. An integer is read through the
@@ -592,6 +603,8 @@ XPREDUCE:
   call XPUNOP    ; unary?
   jr nz,XPRBIN
   ld a,c
+  cp 2           ; a word?
+  jp z,XPRUWORD
   or a           ; numbers only
   jp nz,TYPERR
   jr XPRDISP
@@ -600,9 +613,11 @@ XPRBIN:
   ld a,(XPDEPTH)
   call XPTYGET   ; the right one's
   cp c           ; the same?
-  jp nz,TYPERR
+  jp nz,XPRMIX
   or a           ; two numbers?
   jr z,XPRDISP
+  cp 2           ; two words?
+  jp z,XPRWORD
   ld a,(XPGOP)
   cp $AA         ; + joins strings
   jp z,XPRCAT
@@ -1040,6 +1055,14 @@ XPTOPCD:
 ; converts and publishes the value.
 
 XPAINT:
+  call XPAWORD   ; a word, unless an
+  jp nc,XPATOMOK
+
+; XPAINTF is always the f32, as VARPTR
+; wants, whose caller then records it a
+; number.
+
+XPAINTF:
   ld de,I6_PUB   ; CALL I16PUB
   call I16CALL
   ld de,(SRCCELL)
@@ -1065,8 +1088,19 @@ EXPRINT:
   rst $28        ; LD HL,slot
   ld de,(XPTARGET)
   call LDDEW     ; LD DE,cell
+  ld a,(XPRTYPE)
+  cp 2           ; a word?
+  jr z,EXPRIW
   ld de,I6_TOI   ; F32I16
   call I16CALL
+  jp XPEMPNX     ; next statement
+
+; A word, or an f32 after an overflow:
+; CALL WD_INT stores either.
+
+EXPRIW:
+  ld de,WO_INT
+  call WDCALL    ; CALL WD_INT
   jp XPEMPNX     ; next statement
 
 ; Emit a CALL of the conversion module's

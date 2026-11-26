@@ -96,7 +96,7 @@ XPSFMAX:
 XPSFTY:
   push bc
   ld a,c
-  call XPTYGET   ; its type
+  call XPTYGETF  ; its type
   ld c,a
   ld a,(XPSFBIT)
   ld b,a
@@ -209,7 +209,7 @@ XPSFSTG:
   jp nz,TYPERR
   ld a,(XPSFS)
   inc a          ; the character
-  call XPTYGET   ; a string or a code
+  call XPTYGETF  ; a string or a code
   push af
   ld a,(XPSFS)
   call XPSLOT    ; DE = the count
@@ -340,7 +340,7 @@ XPSFAOK:
   call SETGO     ; transfer for errors
   ld (MODSTR),a  ; and this one
   ld a,(XPSFS)
-  call XPTYGET
+  call XPTYGETF
   or a           ; Z: a number
   ret
 
@@ -453,7 +453,7 @@ XPARGCV:
   ld a,(XPDEPTH)
   dec a          ; the argument
   push af
-  call XPTYGET
+  call XPTYGETF
   or a           ; numeric?
   jr nz,XPACVS
   call SELCV     ; the conversions

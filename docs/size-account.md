@@ -1,22 +1,22 @@
 # Compiler size account
 
-## Current: 13,440 file bytes
+## Current: 13,824 file bytes
 
-`BAZA.COM` is 13,440 file bytes. It is self-extracting: a 43-byte loader,
-the compiler image packed into 13,195 bytes, and an 82-byte decoder, all
+`BAZA.COM` is 13,824 file bytes. It is self-extracting: a 43-byte loader,
+the compiler image packed into 13,617 bytes, and an 82-byte decoder, all
 from `src/unpack.asm` and assembled by native TAS. The loader moves the
 packed bytes and the decoder up to their working place, and the decoder
 rebuilds the image at 0100h and enters it at `START`. The image is the
-compiler as it was built before packing: 17,408 file bytes, 17,373 of
+compiler as it was built before packing: 18,048 file bytes, 17,969 of
 code and initialised data. `tools/pack-com.mjs` chooses the packed
 stream, and `tools/build-native.mjs` boots the packed file under TEC-OS
 and requires the exact image at `START`, with 0100h entered once.
-The runtime library `BAZA.RTL` is 13,056 bytes. The 142-byte build
+The runtime library `BAZA.RTL` is 13,568 bytes. The 144-byte build
 receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped file
-does not hold it. The zero-filled workspace starts at `BSSBASE`, 4700h:
-1,991 bytes of numeric work, the operator and type stacks, FCBs, buffers
+does not hold it. The zero-filled workspace starts at `BSSBASE`, 4800h:
+1,995 bytes of numeric work, the operator and type stacks, FCBs, buffers
 and compiler state, then the 768-byte stack. The compiler's memory image
-is 20,679 bytes, which is what limits the size of the program it can
+is 20,939 bytes, which is what limits the size of the program it can
 compile. The packed bytes and the decoder are rebuilt within it, so
 packing needs no more memory. When the BDOS sits below the end of that
 image the loader warm boots before anything is unpacked, so no `NOMEM`
@@ -87,6 +87,7 @@ to 4300h. Integer multiply and divide took it 10 bytes past that, so the
 workspace is at 4400h. The `OUT` and `POKE` shortcut used 129 of the
 252 bytes that left spare, and the five additions from BASIC-80 moved
 the workspace to 4600h, and the fixes from their review to 4700h.
+Integer values in expressions, `src/wordcomp.asm`, moved it to 4800h.
 `tools/compress-report.mjs` finds the repeats and shared tails that remain.
 
 ## History

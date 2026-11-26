@@ -229,6 +229,8 @@ XPSUBCV:
   dec a          ; the subscript
   push af
   call XPTYGET
+  cp 2           ; a word?
+  jr z,XPSUBW
   or a           ; a number?
   jp nz,TYPERR
 
@@ -245,6 +247,30 @@ XPSUBCV:
   ld hl,(NOUTARR)
   ld de,AR_SBS
   call CALLREL   ; CALL AR_SUB
+  jp XPCBOK      ; success
+
+; A word subscript: LD HL,slot, CALL
+; WD_SUB, which leaves a word not
+; negative as it is, then CALL C,AR_SUB
+; for anything else, as for an f32. The
+; slot is a number after it.
+
+XPSUBW:
+  call SETARR    ; as for an f32
+  call SELCV
+  pop af
+  call XPSLOT    ; DE = its value
+  rst $28        ; LD HL,slot
+  ld de,WO_SUB
+  call WDCALL    ; CALL WD_SUB
+  ld hl,(NOUTARR)
+  ld de,AR_SBS
+  add hl,de      ; AR_SUB, relocated
+  ex de,hl
+  ld a,$DC       ; CALL C,AR_SUB
+  call EMITW
+  xor a          ; a number now
+  call XPTYSET
   jp XPCBOK      ; success
 
 ; Parser callback at an array's closing
@@ -290,7 +316,7 @@ XPARNUM:
 XPARTY:
   ld a,(XPDEPTH)
   sub b          ; one subscript
-  call XPTYGET
+  call XPTYGETF
   or a           ; a number?
   jp nz,TYPERR
   djnz XPARTY
@@ -329,9 +355,25 @@ XPARSZ:
   ld a,$CD       ; CALL the entry
   rst $08
   ld a,(XPAEM)   ; mode picks entry
+  or a           ; a value?
+  jr nz,XPARNVAL
+  ld a,(XPARKND)
+  dec a          ; an integer's?
+  jr nz,XPARGET
+  ld a,(XPARN)
+  ld b,a
+  ld a,(XPDEPTH)
+  sub b          ; the result's slot
+  call XPAEWORD  ; a word, unless an
+  jr nc,XPAROK   ; f32 is wanted
+
+XPARGET:
+  xor a          ; value mode
   ld de,AR_GET   ; value
-  or a
-  jr z,XPARCALL
+  jr XPARCALL
+
+XPARNVAL:
+  ld a,(XPAEM)
   ld de,AR_ADR   ; address
   dec a
   jr z,XPARCALL

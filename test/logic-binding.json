@@ -24,7 +24,7 @@
     "src/runtime/mathfn.asm": "0f2872b1fa31402e624e4ad904d693e7932083711c3201880622aa5ad1864ed8",
     "src/runtime/mathfn2.asm": "5c2b0e2167b6767d1d031510c8fb5a41be7a6f20535d087f6d5b6581079724fb",
     "src/runtime/rnd.asm": "4532226312fc1b08d9893e431ee5e3e54f678c2ba2776e908f55e60acfda8c5d",
-    "src/runtime/words.asm": "c179b3a53eaa13890f493b7806e16a39cef28a474172b786f7691ef9b98c3a31",
+    "src/runtime/words.asm": "43d5c7d819fc0e43ae7a20a92c361d6a32aa2b9ea7d3205add58ac98fc53308d",
     "src/generated/runtime.inc": "f70409831d37075a06d1034ad3a5f1cc66599ae969d70ccc743a59d7c8dce35f",
     "src/generated/goto.inc": "9dd965e21c3f0915655cf00b3c38aabf1d5e9580c26a3efaa971356d04746abd",
     "src/generated/control.inc": "af05f8a8b61edad98940135a73415baf925fc6338cfa6ce4beea9ec182a8eba1",
@@ -5415,9 +5415,9 @@
         "log",
         "i16"
       ],
-      "bytes": 453,
-      "canonicalBytesHex": "472b4e231b1a13a1fe02c2b570c5e5d51a4f131a57597e23666f78fee03065feaa284afeab284efeac2852feaf2826feb0282afedc282e7ab328727aa33c20067cee80b5286c78fe5c2805cd69251854cd6025184f7ca2677da36f18477cb2677db36f183f7caa677dab6f1837b7ed5aeab270182fb7ed52eab2701827cd737138301820e6074f7cee80677aee8057b7ed520602280606043802060179a021000028012bd1d1c1eb732372b7c9d1e1c137c9d1e1c1cdf870ebcdf870eb78fee03807e607cd0020182dd6aafe033005cd0014182278feaf0e012817feb00e022811fedc0e03280bfedd3e01ca7225afc3722579cd0028b7c92b7e23fe02c0c5d5e52b360023545dcda224e1d1c1c92b7e23fe02c20324eda0eda0c92b7e23fe0220135e23562b7aee80b32809ebcdbe71eb732372c9cdf870afc300052b7e23fe023e00c200287e2f77237e2f77c9e15e2356231805e1545d23234e234623e51a0213031a0260692b2b36021105001922c102c97caaf5cdbb71ebcdbb717cb72801eb424beb2100003e1014152003533e08293824eb29eb300309381c3d20f2f1faa971cb7c37c0b7c9cb7c28067cee80b537c0cdbe71b7c9f137c9cb7cc8af956f9f9467c9",
-      "sha256": "5fd228d14383a8ea18af13d797c5eae0932057734377b99434d34d38014ec4e6",
+      "bytes": 489,
+      "canonicalBytesHex": "472b4e231b1a13a1fe02c2b570c5e5d51a4f131a57597e23666f78fee03065feaa284afeab284efeac2852feaf2826feb0282afedc282e7ab328727aa33c20067cee80b5286c78fe5c2805cd69251854cd6025184f7ca2677da36f18477cb2677db36f183f7caa677dab6f1837b7ed5aeab270182fb7ed52eab2701827cd977138301820e6074f7cee80677aee8057b7ed520602280606043802060179a021000028012bd1d1c1eb732372b7c9d1e1c137c9d1e1c1cdf870ebcdf870eb78fee03807e607cd0020182dd6aafe033005cd0014182278feaf0e012817feb00e022811fedc0e03280bfedd3e01ca7225afc3722579cd0028b7c92b7e23fe02c0c5d5e52b360023545dcda224e1d1c1c92b7e23fe022005237e2b17d0cdf87037c92b7e23fe02c20324eda0eda0c92b7e23fe0220135e23562b7aee80b32809ebcde271eb732372c9cdf870afc300052b7e23fe023e00c200287e2f77237e2f77c9e15e2356231805e1545d23234e234623e51a0213031a0260692b2b36021105001922c102c97e1223137e12eb2b2b36021105001922c102c97caaf5cddf71ebcddf717cb72801eb424beb2100003e1014152003533e08293824eb29eb300309381c3d20f2f1facd71cb7c37c0b7c9cb7c28067cee80b537c0cde271b7c9f137c9cb7cc8af956f9f9467c9",
+      "sha256": "a29537f1563eff6f06841e088edf7b180c95dcd3abed77d62161d6ff70b05d53",
       "fixups": [
         {
           "offset": 11,
@@ -5490,52 +5490,62 @@
           "class": "i16"
         },
         {
-          "offset": 276,
+          "offset": 283,
+          "kind": 0,
+          "class": "wrd"
+        },
+        {
+          "offset": 293,
           "kind": 6,
           "class": "i16"
         },
         {
-          "offset": 302,
+          "offset": 319,
           "kind": 0,
           "class": "wrd"
         },
         {
-          "offset": 310,
+          "offset": 327,
           "kind": 0,
           "class": "wrd"
         },
         {
-          "offset": 314,
+          "offset": 331,
           "kind": 3,
           "class": "unary"
         },
         {
-          "offset": 324,
+          "offset": 341,
           "kind": 5,
           "class": "log"
         },
         {
-          "offset": 368,
+          "offset": 385,
           "kind": 1,
           "class": "console"
         },
         {
-          "offset": 375,
+          "offset": 404,
+          "kind": 1,
+          "class": "console"
+        },
+        {
+          "offset": 411,
           "kind": 0,
           "class": "wrd"
         },
         {
-          "offset": 379,
+          "offset": 415,
           "kind": 0,
           "class": "wrd"
         },
         {
-          "offset": 417,
+          "offset": 453,
           "kind": 0,
           "class": "wrd"
         },
         {
-          "offset": 436,
+          "offset": 472,
           "kind": 0,
           "class": "wrd"
         }
@@ -5543,11 +5553,13 @@
       "exports": {
         "WD_OP": 0,
         "WD_F32": 248,
-        "WD_INT": 270,
-        "WD_NEG": 283,
-        "WD_NOT": 316,
-        "WD_PUB": 334,
-        "WD_LIT": 341
+        "WD_SUB": 270,
+        "WD_INT": 287,
+        "WD_NEG": 300,
+        "WD_NOT": 333,
+        "WD_PUB": 351,
+        "WD_LIT": 358,
+        "WD_ELM": 388
       }
     }
   ],

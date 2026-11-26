@@ -219,6 +219,14 @@ MODTAB:
   DB $FF
   DW NOUTRND,RL_RN
   DB 4,24,12,15,6
+  DW MODWORD     ; integer values
+  DB $FF
+  DW NOUTWRD,RL_WD
+
+; Itself, console, binary, unary,
+; compare, logic and conversions.
+
+  DB 7,26,12,15,25,7,9,8
   DW 0           ; the table's end
 
 ; MCLTAB has one record per relocation
@@ -260,6 +268,8 @@ MCLTAB:
   DW NOUTFN,CB_FN
   DW NOUTMF,CB_MF
   DW NOUTRND,CB_RND
+  DW NOUTUNA,CB_UNA
+  DW NOUTWRD,CB_WRD
 
 ; The reference's error texts, which
 ; compile-time errors print and the
@@ -561,7 +571,10 @@ INTOP     EQU   INTV+6
 MODIDIV   EQU   INTOP+1
 MODRND    EQU   MODIDIV+1
 NOUTRND   EQU   MODRND+1
-STKBASE   EQU   NOUTRND+2
+MODWORD   EQU   NOUTRND+2
+NOUTWRD   EQU   MODWORD+1
+XPKEEPW   EQU   NOUTWRD+2
+STKBASE   EQU   XPKEEPW+1
 STKTOP    EQU   STKBASE+768
 COMEND    EQU   STKTOP
 BSSLEN    EQU   STKBASE-BSSBASE
@@ -593,7 +606,7 @@ RECEIPT:
   DB "BINT"
   DW 0,MODARR,MODVAL,MODSTR
   DW NOUTFLO,MODDATA,MODIN,MODFN,FNACC
-  DW MODMF,MODRND
+  DW MODMF,MODRND,MODWORD
 %ENDIF
 
 ; The guard: this DS is empty while the

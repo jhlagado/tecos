@@ -294,7 +294,7 @@ XPFNCALL:
   ld a,(XPDEPTH)
   dec a          ; the argument
   push af
-  call XPTYGET   ; argument type
+  call XPTYGETF  ; argument type
   or a           ; a number?
   jp nz,TYPERR
   call SETGO     ; transfer for errors

@@ -274,6 +274,32 @@ WD_F32:
   pop bc
   ret
 
+; Ready the subscript in the slot whose
+; payload is at HL for the array
+; module: a word not negative is used
+; as it is, with carry clear.
+; Otherwise it is made an f32 and carry
+; is set, for AR_SUB to floor and
+; check, as for any f32. HL is kept.
+; Only AF changes.
+
+WD_SUB:
+  dec hl
+  ld a,(hl)      ; its tag
+  inc hl
+  cp 2           ; a word?
+  jr nz,WDSUBF
+  inc hl
+  ld a,(hl)      ; its high byte
+  dec hl
+  rla            ; the sign
+  ret nc         ; not negative
+
+WDSUBF:
+  call WD_F32    ; an f32
+  scf            ; for AR_SUB
+  ret
+
 ; Store the number in the slot whose
 ; payload is at HL in the integer cell
 ; at DE: a word as it is, an f32
@@ -385,6 +411,29 @@ WDPUBS:
   ld (bc),a
   ld h,b
   ld l,c         ; HL at that byte
+  dec hl
+  dec hl         ; the tag
+  ld (hl),2      ; a word
+  ld de,5        ; tag and payload
+  add hl,de      ; past the slot
+  ld (RT_CTX+8),hl
+  ret
+
+; An integer array's element read as a
+; value: HL is the element, from
+; AR_ADR, and DE the slot's payload.
+; Copy its word there, tag it a word
+; and set evalTop past it. Other
+; registers change.
+
+WD_ELM:
+  ld a,(hl)      ; the word copied
+  ld (de),a
+  inc hl
+  inc de
+  ld a,(hl)      ; its high byte
+  ld (de),a
+  ex de,hl       ; HL at that byte
   dec hl
   dec hl         ; the tag
   ld (hl),2      ; a word

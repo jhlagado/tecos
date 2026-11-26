@@ -26,10 +26,18 @@ A result outside -32768 to 32767 is ILLEGAL QUANTITY, as it is whenever a
 value too large is stored in an integer. A quotient is rounded down, as
 storing one in an integer always rounds it, so `-7 / 2` is -4.
 
-Anything else still works but goes through f32: more than one operator,
-an f32 variable, an array with two subscripts, a function. So a longer
-calculation is faster as several short statements, and
-`examples/BOUNCE.BAS` keeps its loop to these forms:
+A longer integer expression keeps its values as 16-bit words too, through
+the runtime's words module: `x% = (i% * 3 + 7) AND 255`, `c% = c% +
+a%(i%) - a%(i%-1)` or `IF (i% AND 3) = 0 THEN`. `+`, `-`, `*`, the
+relations, `AND`, `OR`, `XOR`, `NOT`, `\` and `MOD` on two integer values
+give an integer value. A result that would pass a word is worked out in
+f32 instead, as Microsoft BASIC does, so `a% * b% \ c%` is right even when
+`a% * b%` is past 32767; only storing a result too large in an integer is
+ILLEGAL QUANTITY. An f32 operand, `/`, `^` or a function makes that part
+f32. These cost more than the statement forms above, since every operator
+is a call: `x% = i% + i% + i%` takes about 1,750 T-states, against 5,500
+through f32. So the shortest loops still keep to the forms above, as
+`examples/BOUNCE.BAS` does:
 
 ```basic
 570 x%(i%) = x%(i%) + dx%(i%)

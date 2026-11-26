@@ -990,7 +990,7 @@ XPAVAR:
   rst $28        ; LD HL,cell
 
 ; Then LD (slot+2),HL: the address as an
-; integer, which XPAINT converts.
+; integer, which XPAINTF converts.
 
 XPAVPUB:
   ld de,(XPVALADR)
@@ -1001,7 +1001,7 @@ XPAVPUB:
   call EMITW
   ld a,1         ; an address is given
   ld (VPDONE),a
-  jp XPAINT      ; convert and publish
+  jp XPAINTF     ; convert and publish
 
 XPAVARR:
   ld a,(XPAKIND)
