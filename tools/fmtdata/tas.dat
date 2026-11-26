@@ -54,7 +54,7 @@
       "path": "tas/src/err.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "cdbe484c1b25b661265ead3c9857d27e9ec1baee621b2ac0c1840c683c1eaf44"
+      "sha256": "1f216fd7bce6630ef5a0291cfc33aaa43f20f0615e74f1ae31e92e484ce21959"
     },
     {
       "path": "tas/src/expr.asm",
@@ -90,7 +90,7 @@
       "path": "tas/src/msg.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "a0eb42b0cc8b7d57956ed982a19df149fe28a25399cde16755949c6687ebfb4e"
+      "sha256": "242e25bf302b09f7e56dfb27f0b4f2c85cb521cf063b5ef11a13f6b790110746"
     },
     {
       "path": "tas/src/operand.asm",
