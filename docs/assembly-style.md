@@ -1,5 +1,20 @@
 # Assembly source policy
 
+## Names
+
+Names follow Origo's [Names](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style.md#names)
+(MD-16), the source of truth: code labels in camel case (`seek`,
+`xpSlot`), a routine's branches as private labels (`.loop`), data in
+Pascal case (`XpTypes`), and `EQU` constants in capitals with `_`
+(`BSS_BASE`). The first letter tells the kind. A comment goes on nearly
+every code line. New and changed code follows it. Existing sources still
+use capitals and are being swept, module by module; the sweep is a
+standing item in Origo's `studies/p7-baza/status.md`. Until the pinned
+checker below is moved to TEC-OS's version with `checkNames`, it still
+requires capitals, so the sweep waits on that pin.
+
+## Layout
+
 Baza uses the **pinned TEC-OS compact checker and current Origo policy**. The authoritative
 contracts are Origo's [assembly style](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style.md)
 and [compact layout](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style-compact.md).
@@ -9,8 +24,8 @@ importing them. The owner-requested Origo declaration-column refinement is
 checked additively by `tools/declaration-columns.mjs`, using that pinned parser;
 the pinned TEC-OS version predates this refinement. No dependency pin moves.
 
-Use two literal spaces before instructions, lowercase mnemonics/registers
-and uppercase identifiers. Preserve literal contents and include paths.
+Use two literal spaces before instructions and lowercase mnemonics and
+registers. Preserve literal contents and include paths.
 Use 40 columns, with inline comment semicolons at column 18. Give code
 labels their own line and a preceding blank. Separate margin comment blocks
 from surrounding source with blanks. Wrap prose at meaningful boundaries.
