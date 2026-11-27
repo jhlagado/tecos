@@ -42,7 +42,7 @@
       "path": "ted/src/data.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "e09695c213cee044dea75575453f2a6dabf8d2f0fc9041312ae97d61fd5cffab"
+      "sha256": "ddd4eeff9aa6c843739a162270dce8707db83d6a47f696a7b046f30df243cccc"
     },
     {
       "path": "ted/src/layout.asm",
@@ -150,7 +150,7 @@
       "path": "ted/src/startpro.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "3c8f40534ef4340afaba65770c522277690f408d525fd4f91b5c7c6224143a9a"
+      "sha256": "d4c6bec943a012dc8226d0aedb1c32c4a2ae72a6a6c10fbb45d8a2b3290f814b"
     },
     {
       "path": "ted/src/startses.asm",
@@ -809,13 +809,6 @@
       "line": 255,
       "text": "TplBld:   DB    3,\"TAS \",1,\"!\",3,\"TED\",0",
       "sha256": "09ba13dc1ce6497e170b9c073761709e166f3310df0c4a9407aefa0642a54a88",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "ted/src/data.asm",
-      "line": 256,
-      "text": "TplBaz:   DB    3,\"BAZA \",1",
-      "sha256": "4072bc8722bc73d73084750b269d173a2e6ca62c78693a2111338c55cdc4806e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
@@ -4340,6 +4333,13 @@
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
+      "path": "ted/src/search.asm",
+      "line": 323,
+      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
+      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
+      "reason": "exact original machine annotation"
+    },
+    {
       "path": "ted/src/data.asm",
       "line": 33,
       "text": "PrTemp:   DB    \"PR$\"",
@@ -4461,8 +4461,8 @@
     {
       "path": "ted/src/data.asm",
       "line": 242,
-      "text": "  DW TplBaz      ; BAZA compiles it,",
-      "sha256": "151bddf78ddb50842a37c402abfb00d950a04dae5c4297e492a596a62c88bded",
+      "text": "  DW TplBaz      ; BAZC compiles it,",
+      "sha256": "5c7dd9369e3f4b2b755cc23ba21b8b7a74b9bed47dff513b7905143f1ddcd661",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
@@ -4470,6 +4470,13 @@
       "line": 243,
       "text": "  DW TplBzr      ; and BAZ runs it.",
       "sha256": "d85e138052b9e5f99134c1670cd39c5b3951d1c1398eb510953c655a49a49d5a",
+      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
+    },
+    {
+      "path": "ted/src/data.asm",
+      "line": 256,
+      "text": "TplBaz:   DB    3,\"BAZC \",1",
+      "sha256": "16df6de18870869947ef2675a32aad42d96db7b451caaafd024608af8aecfd4d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
@@ -4492,13 +4499,6 @@
       "text": "ComTyp:   DB    \"COM\"",
       "sha256": "e268bbef2467f67f0d95a834932f59b07438a603b096ad052c06c1272bdd01a1",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
-    },
-    {
-      "path": "ted/src/search.asm",
-      "line": 323,
-      "text": ";@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL",
-      "sha256": "cfd23178c813ce75e0def6c3bfecdbf3365ee43115733a40d453792bef892a8c",
-      "reason": "exact original machine annotation"
     }
   ],
   "exceptions": [

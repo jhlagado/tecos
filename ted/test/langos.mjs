@@ -1,19 +1,19 @@
 // TED's language table on TEC-OS, in emulation.
-// Usage: TECOS=/path/to/tec-os [BAZA=/path/to/baza/dist] node ted/test/langos.mjs TED.COM...
+// Usage: TECOS=/path/to/tec-os [BAZC=/path/to/baza/dist] node ted/test/langos.mjs TED.COM...
 // TECOS is a TEC-OS checkout with build/tecos/tecos.rom built. Each
 // TED.COM given runs every case on a fresh card; one JSON line per case
 // reports what the card and screen show. Exit 1 if a case fails. Where
 // TEC-OS has SHELL.SVC, the card boots with it, since TED's chained lines
 // come back to TED only under the shell.
 //
-// BAZA.COM here is a stand-in, assembled by dist/TAS.COM from the source
+// BAZC.COM here is a stand-in, assembled by dist/TAS.COM from the source
 // below: it writes TED.ERR, or deletes it and writes NAME.COM, as the
-// real BAZA does for TED. BAZ.COM, the interpreter F5 runs a .BAS with,
+// real BAZC does for TED. BAZ.COM, the interpreter F5 runs a .BAS with,
 // is a stand-in too: it prints a line, or writes TED.ERR.
-// With BAZA set to a folder holding the real BAZA.COM and BAZA.RTL, one
+// With BAZC set to a folder holding the real BAZC.COM and BAZC.RTL, one
 // more case compiles a good program with them with F9 and runs it from
-// the CCP. It is recorded, not judged: BAZA 1.0.0
-// does not delete TED.ERR, and a later BAZA does.
+// the CCP. It is recorded, not judged: BAZA 1.0.0, as the compiler was
+// named then, does not delete TED.ERR, and a later one does.
 
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -64,7 +64,7 @@ PUT: PUSH HL
 // The stand-in's two ways out. Each deletes TED.ERR first, as a
 // compile does; a failure then writes its own record, and a success
 // writes NAME.COM, a program that prints HI FROM BAS.
-const head = `; Stand-in BAZA for TED's tests
+const head = `; Stand-in BAZC for TED's tests
  ORG 100H
  LD DE,ERRFCB
  LD C,19
@@ -117,7 +117,7 @@ PROG: DB 11H,09H,01H,0EH,09H,0CDH,05H,00H,0C9H
  DB "HI FROM BAS",13,10,"$"
  DS 128-23
 `;
-async function stand(src, tool = "BAZA") {
+async function stand(src, tool = "BAZC") {
   const dir = mkdtempSync(join(tmpdir(), "bazastub-"));
   writeFileSync(join(dir, `${tool}.ASM`), src.replace(/\n/g, "\r\n") + "\x1a", "latin1");
   const r = await assemble({ dir, root: `${tool}.ASM`, out: `${tool}.COM` });
@@ -165,13 +165,13 @@ function burst(m, s, what, done = () => true) {
   try { m.runUntil(() => !q.length && m.waitingForInput() && done(), LIMIT, what); } finally { m.step = step; }
 }
 
-/** A card with TED, TAS, BAZA and FILES on A:, booted, with TED started on NAME. */
+/** A card with TED, TAS, BAZC and FILES on A:, booted, with TED started on NAME. */
 function start(ted, name, files, baza = STAND.good, extra = {}, prep = () => {}) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("TED.COM", ted);
   a.write("TAS.COM", TAS);
-  if (baza) a.write("BAZA.COM", baza);
+  if (baza) a.write("BAZC.COM", baza);
   a.write("BAZ.COM", STAND.baz);
   for (const [n, b] of Object.entries(extra)) a.write(n, b);
   for (const [n, body] of Object.entries(files)) a.write(n, Buffer.from(body, "latin1"), { text: true });
@@ -200,8 +200,8 @@ function open(r, name, done) {
   burst(r.m, name ? "\b".repeat(16) + name + "\r" : "\r", "the open", done);
 }
 
-// 1. F9 on a .BAS chains BAZA with the name and its type, as for TAS,
-// and the good build teaches TED.PRJ its MAIN, learned from BAZA.
+// 1. F9 on a .BAS chains BAZC with the name and its type, as for TAS,
+// and the good build teaches TED.PRJ its MAIN, learned from BAZC.
 cases.push({
   id: "bas-build",
   run(ted) {
@@ -209,14 +209,14 @@ cases.push({
     r.at();
     burst(r.m, F9, "the build's return", () => back(r) && /TED\.PRJ: HELLO\.BAS/.test(r.status()));
     return {
-      line: chainedTo(r, "A:BAZA HELLO\\.BAS"),
+      line: chainedTo(r, "A:BAZC HELLO\\.BAS"),
       written: /COM written/.test(r.since()),
       status: r.status().trim(),
       prj: text(r.image, "TED.PRJ"),
       names: names(r.image),
     };
   },
-  expect: (x) => x.line && x.written && /MAIN +HELLO\.BAS ; learned from BAZA\r?\n/.test(x.prj) && x.names.includes("HELLO.COM") && !x.names.includes("TED.ERR"),
+  expect: (x) => x.line && x.written && /MAIN +HELLO\.BAS ; learned from BAZC\r?\n/.test(x.prj) && x.names.includes("HELLO.COM") && !x.names.includes("TED.ERR"),
 });
 
 // 2. A failed compile's TED.ERR names HELLO.BAS:3:1. TED comes back on
@@ -296,7 +296,7 @@ cases.push({
     burst(r.m, F5, "the program and the wait", () => /Press a key/.test(r.since()));
     const out = r.since();
     keys(r.m, " ", "TED again", () => /TED +HELLO\.BAS/.test(r.status()));
-    return { baz: new RegExp(`${CCP}A:BAZ HELLO\\.BAS\\r\\n`).test(out), ran: /HI FROM BAZ\r\n/.test(out), baza: /BAZA/.test(out), names: names(r.image) };
+    return { baz: new RegExp(`${CCP}A:BAZ HELLO\\.BAS\\r\\n`).test(out), ran: /HI FROM BAZ\r\n/.test(out), baza: /BAZC/.test(out), names: names(r.image) };
   },
   expect: (x) => x.baz && x.ran && !x.baza && !x.names.includes("HELLO.COM") && !x.names.includes("TED.ERR"),
 });
@@ -336,7 +336,7 @@ cases.push({
     const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
     r.at();
     burst(r.m, F9, "the build's return", () => back(r) && /TED\.PRJ: HELLO\.BAS/.test(r.status()));
-    return { line: chainedTo(r, "A:BAZA HELLO\\.BAS"), names: names(r.image) };
+    return { line: chainedTo(r, "A:BAZC HELLO\\.BAS"), names: names(r.image) };
   },
   expect: (x) => x.line && x.names.includes("HELLO.COM") && !x.names.includes("TED.ERR"),
 });
@@ -510,7 +510,7 @@ cases.push({
     const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD });
     r.at();
     fnDigit(r, 9, "the build's return", () => back(r) && /TED\.PRJ: HELLO\.BAS/.test(r.status()));
-    return { line: chainedTo(r, "A:BAZA HELLO\\.BAS"), names: names(r.image) };
+    return { line: chainedTo(r, "A:BAZC HELLO\\.BAS"), names: names(r.image) };
   },
   expect: (x) => x.line && x.names.includes("HELLO.COM"),
 });
@@ -577,7 +577,7 @@ cases.push({
 });
 
 // 5. A TED.PRJ whose MAIN is a .BAS: F9 from a text file builds it
-// with BAZA. The bare TED after the build opens MAIN, as for an .ASM
+// with BAZC. The bare TED after the build opens MAIN, as for an .ASM
 // MAIN.
 cases.push({
   id: "bas-main",
@@ -585,7 +585,7 @@ cases.push({
     const r = start(ted, "NOTES.TXT", { "NOTES.TXT": NOTES, "HELLO.BAS": GOOD, "TED.PRJ": "MAIN   HELLO.BAS\n" });
     r.at();
     burst(r.m, F9, "the build's return", () => back(r));
-    return { line: chainedTo(r, "A:BAZA HELLO\\.BAS"), status: r.status().trim(), names: names(r.image) };
+    return { line: chainedTo(r, "A:BAZC HELLO\\.BAS"), status: r.status().trim(), names: names(r.image) };
   },
   expect: (x) => x.line && / HELLO\.BAS /.test(x.status) && x.names.includes("HELLO.COM"),
 });
@@ -705,20 +705,20 @@ cases.push({
   expect: (x) => /No source/.test(x.status) && !x.chained,
 });
 
-// 8. The real BAZA's dist/ files, if BAZA names their folder: a good
+// 8. The real BAZC's dist/ files, if BAZC names their folder: a good
 // program compiles with F9 under TED's chain, then runs from the CCP.
-if (process.env.BAZA) {
-  const dist = process.env.BAZA;
+if (process.env.BAZC) {
+  const dist = process.env.BAZC;
   cases.push({
     id: "baza-real",
     recordOnly: true,
     run(ted) {
-      const real = new Uint8Array(readFileSync(join(dist, "BAZA.COM")));
-      const rtl = new Uint8Array(readFileSync(join(dist, "BAZA.RTL")));
-      const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, real, { "BAZA.RTL": rtl });
+      const real = new Uint8Array(readFileSync(join(dist, "BAZC.COM")));
+      const rtl = new Uint8Array(readFileSync(join(dist, "BAZC.RTL")));
+      const r = start(ted, "HELLO.BAS", { "HELLO.BAS": GOOD }, real, { "BAZC.RTL": rtl });
       r.at();
       burst(r.m, F9, "the compile's return", () => back(r));
-      const x = { line: chainedTo(r, "A:BAZA HELLO\\.BAS"), compiled: /COM written/.test(r.since()), status: r.status().trim(), names: names(r.image) };
+      const x = { line: chainedTo(r, "A:BAZC HELLO\\.BAS"), compiled: /COM written/.test(r.since()), status: r.status().trim(), names: names(r.image) };
       x.good = /TED\.PRJ: HELLO\.BAS/.test(x.status);
       keys(r.m, "\x11", "the prompt", () => prompt(r));
       r.at();

@@ -243,7 +243,7 @@ stPkey:
   ld hl,StLear   ; " ; learned from ".
   call stPcpy
   pop hl
-  call stTool    ; TAS or BAZA, by the
+  call stTool    ; TAS or BAZC, by the
                  ; name's type.
   ld hl,StLend   ; CRLF.
   call stPcpy

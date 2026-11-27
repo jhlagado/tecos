@@ -48,7 +48,7 @@ does `^T`, whose letters drove these commands before the function keys.
 F5 skips the build when it is current: the buffer has no unsaved edits, the last build of the
 same source was good, no source has been saved since, and `NAME.COM` is there. TED then runs the
 program at once. CP/M keeps no file dates, so a source changed by another program is not noticed:
-F9 always builds. F5 never runs a compiled `.BAS`; F9 compiles one with `BAZA`, and the program
+F9 always builds. F5 never runs a compiled `.BAS`; F9 compiles one with `BAZC`, and the program
 then runs from the CCP.
 
 A file ends at its first `^Z`, or at a run of `00h` that fills the rest of its last record, as a
@@ -63,13 +63,13 @@ The source's type picks the tools, from a table in TED:
 | Type | F9 builds with | F5 runs |
 | --- | --- | --- |
 | `.ASM` | `TAS NAME.ASM` | `NAME`, after the build |
-| `.BAS` | `BAZA NAME.BAS` | `BAZ NAME.BAS` |
+| `.BAS` | `BAZC NAME.BAS` | `BAZ NAME.BAS` |
 
 Debugging is TBUG's, outside TED.
 
 Any other type is plain text: the keys build the project's source if there is one, else they say
 `No source`. Editing is the same for every type. The tools go on the drive TED was loaded from;
-`BAZA` finds `BAZA.RTL` on the current drive, or else on that drive.
+`BAZC` finds `BAZC.RTL` on the current drive, or else on that drive.
 
 `TED.PRJ`, optional, plain text, in the drive and user area:
 
@@ -89,8 +89,8 @@ error, shown with its line, `OUT` and `DEBUG` among them. `MAIN` is learned from
 build when the file lacks it, with a comment naming the tool.
 `TED` keeps its place and the build's result in `TED.SES`; the build tool writes its diagnostic
 to `TED.ERR`, as `NAME.EXT:line:col: text`, when a session is there, and TED opens that file
-at that place. From Baza `ae6a00d`, `BAZA` writes and deletes `TED.ERR` as `TAS` does; under
-`BAZA` 1.0.0 a build reads as `build did not finish`.
+at that place. `BAZC`, the compiler (named `BAZA` before Baza `3f31488`), writes and deletes
+`TED.ERR` as `TAS` does; under `BAZA` 1.0.0 a build reads as `build did not finish`.
 
 TED keeps its document on the card: it reads the file in place and keeps
 only the edits in RAM, so a file can be up to 65,535 bytes, past the RAM
@@ -129,7 +129,7 @@ BDOS served from a folder.
    staged copy. `ted/test/fixtures/` is Edit-derived and kept as the
    historical baseline. `ted/test/saveos.mjs` runs TED's SAVE
    cases on TEC-OS, `ted/test/langos.mjs` its function keys and that `^T` is retired,
-   for `.ASM`, `.BAS` and text, with stand-in `BAZA.COM` and `BAZ.COM`, and
+   for `.ASM`, `.BAS` and text, with stand-in `BAZC.COM` and `BAZ.COM`, and
    `ted/test/loados.mjs` where its loader ends a file and places a bad byte.
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`
 writes new figures after a change to the source. `npm run build` runs it.

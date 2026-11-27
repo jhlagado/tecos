@@ -239,7 +239,7 @@ LanTab:   DB    "ASM"
   DW 0           ; and F5 runs the
                  ; program.
   DB "BAS"
-  DW TplBaz      ; BAZA compiles it,
+  DW TplBaz      ; BAZC compiles it,
   DW TplBzr      ; and BAZ runs it.
   DB 0
 
@@ -253,7 +253,7 @@ LanTab:   DB    "ASM"
 ; comment.
 
 TplBld:   DB    3,"TAS ",1,"!",3,"TED",0
-TplBaz:   DB    3,"BAZA ",1
+TplBaz:   DB    3,"BAZC ",1
   DB "!",3,"TED",0
 
 ; F5 on BASIC: the interpreter runs the
