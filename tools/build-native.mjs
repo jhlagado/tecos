@@ -1,5 +1,5 @@
 // Bootstrap by executing native TAS.COM under real TEC-OS, not host assembly.
-// BZ4c: the runtime is in BAZA.RTL, built from natively assembled templates
+// BZ4c: the runtime is in BAZC.RTL, built from natively assembled templates
 // and native binding manifests by build-rtl.mjs and written beside the
 // compiler. The compiler carries only the library directory, rtl.inc, which
 // must match the library built here.
@@ -24,7 +24,7 @@ const libraryOut=out.slice(0,-4)+'.RTL';
 await checkAssemblyStyle(root);
 const h=await createHarness(root,packet);
 const src=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
-const source=src('baza.asm'),includes={},sourceHashes={};
+const source=src('bazc.asm'),includes={},sourceHashes={};
 const f32=['DECSTATE.ASM','DECWIDE.ASM','DECPARSE.ASM','DECF32.ASM'];
 function collect(text){for(const m of text.matchAll(/^%include\s+"([^"]+)"/gim)){const name=m[1];assert.match(name,/^[A-Z0-9_]{1,8}\.(ASM|INC)$/);if(includes[name]!==undefined)continue;const path=f32.includes(name)?'runtime/f32/'+name.toLowerCase():name.endsWith('.INC')?'generated/'+name.toLowerCase():name.toLowerCase();const body=src(path);includes[name]=body;sourceHashes[path]=sha(Buffer.from(body));collect(body);}}
 collect(source);
@@ -55,21 +55,21 @@ const library=readFileSync(libraryOut);
 const equ=name=>{const match=includes['RTL.INC'].match(new RegExp('^'+name+' EQU \\$([0-9A-F]+)$','m'));assert.ok(match,'library constant '+name);return parseInt(match[1],16);};
 const templates={console:equ('RTLEN'),goto:equ('GOLEN'),control:equ('CTLEN')},templateAddresses={start:equ('RTSTART'),app:equ('RT_APP'),print:equ('RT_PRINT'),extendedApp:equ('GOAPP'),error:equ('GORAIS'),entryPointerOffset:equ('RTENTRY'),context:equ('RT_CTX'),setSource:equ('RT_SRC'),setStatement:equ('RT_SRS'),printInline:equ('RT_LIT'),printNewline:equ('RT_EOL'),controlBoot:equ('CT_BOOT'),controlApp:equ('CT_APP'),controlNext:equ('CT_NEXT')};
 
-const result=h.assemble(source,'BAZA',includes),repeat=h.assemble(source,'BAZA',includes);
+const result=h.assemble(source,'BAZC',includes),repeat=h.assemble(source,'BAZC',includes);
 assert.deepEqual(result.bytes,repeat.bytes,'two clean native compiler builds');
-// BAZA.COM ships without the build receipt. A probe assembly with RECEIPTS
+// BAZC.COM ships without the build receipt. A probe assembly with RECEIPTS
 // set appends it after the last data; up to there both are byte-identical,
 // so its addresses are the shipped compiler's.
-const probe=h.assemble(source.replace(/^RECEIPTS  EQU   0$/m,'RECEIPTS  EQU   1'),'BAZA',includes),pb=Buffer.from(probe.bytes);
+const probe=h.assemble(source.replace(/^RECEIPTS  EQU   0$/m,'RECEIPTS  EQU   1'),'BAZC',includes),pb=Buffer.from(probe.bytes);
 const word=(at,i)=>pb[at+4+i*2]|pb[at+5+i*2]<<8;
 const tag=pb.indexOf(Buffer.from('BZCM'));assert.ok(tag>=0);
-assert.equal(Buffer.from(result.bytes).indexOf(Buffer.from('BZCM')),-1,'no receipt in BAZA.COM');
-assert.ok(result.bytes.length>=tag&&result.bytes.length<tag+128,'BAZA.COM ends at the receipt');
-assert.deepEqual(Buffer.from(result.bytes.subarray(0,tag)),pb.subarray(0,tag),'probe and BAZA.COM agree up to the receipt');
+assert.equal(Buffer.from(result.bytes).indexOf(Buffer.from('BZCM')),-1,'no receipt in BAZC.COM');
+assert.ok(result.bytes.length>=tag&&result.bytes.length<tag+128,'BAZC.COM ends at the receipt');
+assert.deepEqual(Buffer.from(result.bytes.subarray(0,tag)),pb.subarray(0,tag),'probe and BAZC.COM agree up to the receipt');
 const names=['imageEnd','stackBase','stackTop','runtimeTemplate','entry','lineBuffer','outputBuffer','sourceBuffer','codeEnd','workBase','normalizationPhase','normalizationIndexEnd','symbolBaseWord','symbolEndWord','symbolLimitWord'];
 const addresses=Object.fromEntries(names.map((n,i)=>[n,word(tag,i)]));
 // The workspace follows the file at BSSBASE, so the compiler's memory image
-// (imageEnd) reaches past the last byte stored in BAZA.COM.
+// (imageEnd) reaches past the last byte stored in BAZC.COM.
 assert.ok(addresses.imageEnd>0x100+result.bytes.length,'workspace lies beyond the file');assert.equal(addresses.stackTop,addresses.imageEnd);
 const ntag=tag+34;assert.equal(pb.subarray(ntag,ntag+4).toString(),'BNUM','numeric build receipt');
 const nnames=['bodyStart','bodyEnd','work','wide','decimal','formatter','binder','binderEnd','binderStateEnd','literal','literalValue','byteCallback','selectionWord','outputFormatterWord','outputWorkWord','outputAppWord'],numericAddresses=Object.fromEntries(nnames.map((n,i)=>[n,word(ntag,i)]));
@@ -90,12 +90,12 @@ assert.equal(numericAddresses.bodyEnd,addresses.entry);
 
 const receiptEnd=pb.lastIndexOf(Buffer.from('BINT'))+4+Object.keys(integerAddresses).length*2,bssBase=numericAddresses.work;
 const allocation={fileBytes:result.bytes.length,codeAndDataBytes:tag,receiptBytes:receiptEnd-tag,workspaceBase:bssBase,workspaceBytes:addresses.stackBase-bssBase,reservedStack:addresses.stackTop-addresses.stackBase,memoryImageBytes:addresses.imageEnd-0x100,gapBeforeWorkspace:bssBase-(0x100+receiptEnd)};
-// BAZA.COM ships packed: a loader, the packed image and its decoder, all
+// BAZC.COM ships packed: a loader, the packed image and its decoder, all
 // natively assembled. Booted under TEC-OS it must rebuild the image above
 // exactly and reach START with it, entering 0100h only once.
 const packed=packCompiler(h,result.bytes,{stackTop:addresses.stackTop,stackBase:addresses.stackBase}),shipped=packed.file;
 assert.deepEqual(Buffer.from(unpackFile(shipped)),Buffer.from(result.bytes),'the packed file holds the image');
-{const card=h.card(),v=h.volume(card);v.write('BAZA.COM',shipped);const m=h.boot(card),step=m.step.bind(m);let entries=0,rebuilt=null;m.step=()=>{if(m.pc===0x100)entries++;if(m.pc===addresses.entry&&!rebuilt)rebuilt=Buffer.from(Uint8Array.from({length:result.bytes.length},(_,i)=>m.read(0x100+i)));return step();};m.command('BAZA',{maxCycles:60000000});assert.equal(entries,1,'0100h entered once');assert.deepEqual(rebuilt,Buffer.from(result.bytes),'the rebuilt image at START');assert.equal(m.violations.length,0);}
+{const card=h.card(),v=h.volume(card);v.write('BAZC.COM',shipped);const m=h.boot(card),step=m.step.bind(m);let entries=0,rebuilt=null;m.step=()=>{if(m.pc===0x100)entries++;if(m.pc===addresses.entry&&!rebuilt)rebuilt=Buffer.from(Uint8Array.from({length:result.bytes.length},(_,i)=>m.read(0x100+i)));return step();};m.command('BAZC',{maxCycles:60000000});assert.equal(entries,1,'0100h entered once');assert.deepEqual(rebuilt,Buffer.from(result.bytes),'the rebuilt image at START');assert.equal(m.violations.length,0);}
 allocation.imageFileBytes=result.bytes.length;allocation.fileBytes=shipped.length;
 writeFileSync(out,shipped);
 writeFileSync(report,JSON.stringify({kind:'native-TECOS-TAS-Baza-build',sourceSha256:sha(Buffer.from(source)),includeSourceHashes:sourceHashes,compilerSha256:sha(shipped),compilerFileBytes:shipped.length,imageSha256:sha(result.bytes),imageFileBytes:result.bytes.length,packing:packed.layout,librarySha256:sha(library),libraryFileBytes:library.length,addresses,numericAddresses,arithmeticAddresses,integerAddresses,allocation,templates,templateAddresses,cycles:result.cycles,repeatCycles:repeat.cycles,reproducibleCompilerBuilds:true,stdout:result.stdout,pins:h.pins},null,2)+'\n');

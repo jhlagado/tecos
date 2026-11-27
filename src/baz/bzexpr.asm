@@ -6,9 +6,9 @@
 ; slots are the runtime's arena, from
 ; VStk up to context word 8, so the
 ; string collector sees them. Operators
-; take BAZA's priorities, from the
+; take BAZC's priorities, from the
 ; compiler's XPPTAB, and each operation
-; is the runtime call BAZA's code makes,
+; is the runtime call BAZC's code makes,
 ; so a value comes out the same under
 ; both. A number's cell is four bytes
 ; for each slot from VarBase, a
@@ -184,7 +184,7 @@ opTHigh:
 ; strings take + and the relations,
 ; two numbers every operator, and a mix
 ; is TYPE MISMATCH. The runtime calls
-; are BAZA's. Main registers change,
+; are BAZC's. Main registers change,
 ; but HL.
 
 apply:
@@ -419,7 +419,7 @@ pri16F:
   ret
 
 ; A number kept as text, read by the
-; decimal parser BAZA reads it with.
+; decimal parser BAZC reads it with.
 
 prText:
   inc hl
@@ -511,7 +511,7 @@ prsVar:
 
 ; An array's element: the subscripts,
 ; then the array module's AR_GET, as
-; BAZA's code calls it, which loads the
+; BAZC's code calls it, which loads the
 ; element into the first subscript's
 ; slot. An integer element is copied
 ; there as a word, from AR_ADR.
@@ -736,7 +736,7 @@ prFloor:
 ; ATN: the argument in brackets, then
 ; the maths module's MF_FN, or RND's
 ; module, with A the function's number
-; from 0, as BAZA's code calls them.
+; from 0, as BAZC's code calls them.
 
 prMath:
   sub $BA        ; 0 to 7
@@ -826,7 +826,7 @@ strTop:
   jp typeErr
 
 ; LEN, STR$, VAL, ASC, CHR$, LEFT$,
-; RIGHT$ and MID$, C3h to CAh, as BAZA's
+; RIGHT$ and MID$, C3h to CAh, as BAZC's
 ; code calls the string module.
 
 prsFn:
@@ -942,7 +942,7 @@ tsHave:
 ; LEFT$, RIGHT$ and MID$: the string,
 ; then one or two checked bytes, each
 ; in the next slot, then ST_SUB with A
-; 0, 1, 2 or 3, as BAZA's code has it.
+; 0, 1, 2 or 3, as BAZC's code has it.
 
 prSub:
   call strTop
@@ -1063,7 +1063,7 @@ prKey:
 ; checked byte: a word as it is, an f32
 ; by F32I16 in place, then ILLEGAL
 ; QUANTITY unless its high
-; byte is 0, as BAZA's code does. DE
+; byte is 0, as BAZC's code does. DE
 ; and HL survive.
 
 chkByte:

@@ -1,4 +1,4 @@
-; Reading the runtime library. BAZA.RTL
+; Reading the runtime library. BAZC.RTL
 ; holds the runtime modules a generated
 ; program carries. Its directory is
 ; RTL.INC, assembled into the compiler:
@@ -14,8 +14,8 @@
 ; and the line table, then streams them
 ; to the output through nmStream.
 
-; Open BAZA.RTL on the current drive,
-; or else on the drive BAZA.COM was
+; Open BAZC.RTL on the current drive,
+; or else on the drive BAZC.COM was
 ; loaded from, and check its first
 ; bytes: BZRL, version 1 and the word
 ; RL_ID. The file is only read, so it is
@@ -36,7 +36,7 @@ libOpen:
   jr nz,libFound
 
 ; Not on the current drive: try the
-; drive BAZA.COM was loaded from, which
+; drive BAZC.COM was loaded from, which
 ; TEC-OS's CCP leaves at 0050h, as CP/M
 ; 3's does. Zero means the current one,
 ; already tried.
@@ -228,7 +228,7 @@ libHave:
 ; through error.
 
 libMiss:
-  ld de,LibMMsg  ; BAZA.RTL not found
+  ld de,LibMMsg  ; BAZC.RTL not found
   jp error
 
 libBad:
@@ -239,12 +239,12 @@ libBad:
 ; for the current drive, and the first
 ; seven bytes it must hold.
 
-LibName:  DB    0,"BAZA    RTL"
+LibName:  DB    0,"BAZC    RTL"
 LibMagic: DB    "BZRL",1
           DW    RL_ID
 LibMMsg:  DB    "Runtime library"
-          DB    " BAZA.RTL not"
+          DB    " BAZC.RTL not"
           DB    " found",13,10,"$"
 LibBMsg:  DB    "Runtime library"
-          DB    " BAZA.RTL does"
+          DB    " BAZC.RTL does"
           DB    " not match",13,10,"$"

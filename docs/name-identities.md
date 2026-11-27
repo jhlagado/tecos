@@ -43,7 +43,7 @@ kind combinations,152token-boundary cases and12profile/buffer cases. Source
 and guards remain unchanged, reads stop at the first zero, BC/index/alternate
 registers and alternate flags survive, and CPU stack is balanced. The helper is
 85instruction bytes with zero scratch; observed helper stack use is6bytes.
-The shared SPACES/UPPER routines are already resident in BAZA. Factoring SPACES
+The shared SPACES/UPPER routines are already resident in BAZC. Factoring SPACES
 into space.asm retains its original link position and compiler bytes exactly.
 
 This is an unlinked parser component. Delivered compiler6632logical/6784file and

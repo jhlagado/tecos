@@ -1,6 +1,6 @@
 # Smaller linked runtimes
 
-BAZA selects separate runtime modules for random numbers and for string-only
+BAZC selects separate runtime modules for random numbers and for string-only
 console input. A program using RND no longer links the trigonometry, logarithm,
 exponential, power and square-root routines. A program with only string INPUT
 no longer links the decimal input parser or its 400-byte workspace.
@@ -67,7 +67,7 @@ INPUT plus VAL. Their ordinary execution checks are accompanied by positive
 and negative assertions about which modules were actually linked.
 
 The native harness runs real CCP, BDOS, BIOS and SD file operations. It removes
-BAZA.COM, BAZA.RTL and the source before executing each generated program, and
+BAZC.COM, BAZC.RTL and the source before executing each generated program, and
 checks register contracts, memory bounds, errors and artifact identity. These
 checks establish the tested behaviour; they do not claim complete Microsoft
 BASIC compatibility or physical hardware qualification.
@@ -76,10 +76,10 @@ Reproduce the build using the pinned harness in `docs/native-harness.md`, then:
 
 ```
 node tools/prepare-logic-binding.mjs TECOS_ROOT PACKET_OUTPUT test/logic-binding.json
-node tools/build-rtl.mjs build/BAZA.RTL src/generated/rtl.inc
-node tools/build-native.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM build/runtime-build.json
-node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM build/runtime-build.json build/native-all.json all
-node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZA.COM build/runtime-build.json build/native-linking.json linking
+node tools/build-rtl.mjs build/BAZC.RTL src/generated/rtl.inc
+node tools/build-native.mjs TECOS_ROOT PACKET_OUTPUT build/BAZC.COM build/runtime-build.json
+node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZC.COM build/runtime-build.json build/native-all.json all
+node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZC.COM build/runtime-build.json build/native-linking.json linking
 ```
 
 ## Source metadata and REM

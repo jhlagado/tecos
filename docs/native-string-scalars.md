@@ -1,6 +1,6 @@
 # Native literal-backed scalar strings
 
-BAZA now compiles implicit/explicit LET for scalar string variables, assignment
+BAZC now compiles implicit/explicit LET for scalar string variables, assignment
 from a quoted literal or another scalar string, and PRINT of those variables
 alongside the existing literal/semicolon/colon forms. Canonical identity remains
 the first two alphanumerics plus kind, with selected ASCII case/space/TAB rules.

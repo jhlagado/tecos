@@ -1,5 +1,5 @@
 ; PEEK, POS, FRE and INP, and POKE, OUT
-; and WAIT, each as BAZA's code does
+; and WAIT, each as BAZC's code does
 ; them: a byte argument is checked, 0 to
 ; 255, and an address is floored to a
 ; word by F32ADR, -32768 to 65535, so -1
@@ -15,7 +15,7 @@ prpeek:
   pop hl
 
 ; The byte A as a number in the top
-; slot, as BAZA's code makes it, with
+; slot, as BAZC's code makes it, with
 ; the source kept.
 
 prByte:
@@ -184,7 +184,7 @@ comma:
   ret
 
 ; ON ERROR GOTO n, tokens ERR and OR: as
-; BAZA's code does, the trap the
+; BAZC's code does, the trap the
 ; transfer module takes is armed, with
 ; the arena's base for it to empty the
 ; slots back to, or disarmed by line 0.
@@ -237,7 +237,7 @@ oneStub:
 
 ; RESUME n runs line n, as GOTO n does.
 ; RESUME alone and RESUME NEXT are
-; SYNTAX, as in BAZA.
+; SYNTAX, as in BAZC.
 
 xResume:
   jp xGoto       ; HL at the line

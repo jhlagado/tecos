@@ -4,7 +4,7 @@ SGN()/ABS() and current compiler/coverage figures extend this completed incremen
 see [native functions](native-functions.md). Figures below retain this baseline.
 
 The distributed compiler now lowers numeric scalar expressions through native
-BAZA.COM under pinned TEC-OS. It supports binary +, -, *, /, unary + and -,
+BAZC.COM under pinned TEC-OS. It supports binary +, -, *, /, unary + and -,
 parentheses and numeric scalar operands in LET and PRINT. Multiplication and
 division bind before addition and subtraction; intermediate operations round
 according to the approved finite binary32 contract. Existing literal/scalar
@@ -27,7 +27,7 @@ Tests clobber those registers after real BDOS returns and inject a write failure
 inside expression lowering. Assignment preserves its target across callbacks;
 errors remain deferred to reached BASIC code, preserving executed-prefix order.
 Generated error hooks read the current BASIC source context. Persisted output
-is executed afresh without BAZA.COM, source or assembler present.
+is executed afresh without BAZC.COM, source or assembler present.
 
 Two clean native TAS builds reproduce SHA256
 `39c2a08c5943c52602c8bb9c139d949867344fb48e0c95e2fff1457d04b4df78`.

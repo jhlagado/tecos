@@ -1,6 +1,6 @@
 // Run the bench/ programs compiled by Baza and interpreted by MBASIC on the
 // emulated TEC-1G, and print the cycles each takes less its start-up cost.
-// node tools/bench-mbasic.mjs TECOS-ROOT PACKET BAZA.COM MBASIC.COM|- [names]
+// node tools/bench-mbasic.mjs TECOS-ROOT PACKET BAZC.COM MBASIC.COM|- [names]
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHarness} from './tec-os-harness.mjs';
 const [root,packet,bazaPath,mbasicPath,...only]=process.argv.slice(2);
@@ -17,10 +17,10 @@ function interpreted(text){
 }
 function compiled(text){
   const image=h.card('starter'),v=h.volume(image);
-  v.write('BAZA.COM',readFileSync(bazaPath));
-  v.write('BAZA.RTL',readFileSync(bazaPath.replace(/\.COM$/,'.RTL')));
+  v.write('BAZC.COM',readFileSync(bazaPath));
+  v.write('BAZC.RTL',readFileSync(bazaPath.replace(/\.COM$/,'.RTL')));
   v.write('T.BAS',Buffer.from(text),{text:true});
-  const m=h.boot(image),built=m.command('BAZA T',{maxCycles:limit});
+  const m=h.boot(image),built=m.command('BAZC T',{maxCycles:limit});
   if(!/COM written/.test(built))throw new Error('compile failed: '+built);
   const start=m.cycles,out=m.command('T',{maxCycles:limit});
   return{out:out.replace(/^T\r\r\n/,'').replace(/\r\n\r\nA>$/,'').trim(),cycles:m.cycles-start};

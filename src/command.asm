@@ -1,5 +1,5 @@
 ; The command line and the output's
-; name. BAZA takes one argument, the
+; name. BAZC takes one argument, the
 ; source's name, as [d:]name[.typ].
 ; These routines only build FCB names
 ; and open no file. Anything else on

@@ -1,6 +1,6 @@
 // Generate src/generated/bazrt.inc: the runtime image BAZ, the
 // interpreter, runs its programs with. It is the compiled runtime,
-// bound as BAZA binds it into a program, so a program means the same
+// bound as BAZC binds it into a program, so a program means the same
 // under both: the console template and the transfer module at their
 // own origins from 0100h, then the error hooks and the numeric modules,
 // in the order and with the bindings tools/expression-artifact.mjs
@@ -48,7 +48,7 @@ put(T.CT_APP,Buffer.from([0xc9]));
 let next=T.CT_APP+1;
 const word=n=>[n&255,n>>8];
 
-// The error hooks, as BAZA emits them: LD HL,(line), LD DE,message,
+// The error hooks, as BAZC emits them: LD HL,(line), LD DE,message,
 // LD B,length, JP GORAIS, then the message.
 const a={};
 const hook=(name,message)=>{a[name]=next;const text=Buffer.from(message,'ascii');put(next,Buffer.concat([Buffer.from([0x2a,...word(C.RT_CTX),0x11,...word(next+11),0x06,text.length,0xc3,...word(G.GORAIS)]),text]));next+=11+text.length;};

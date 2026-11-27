@@ -12,7 +12,7 @@ const floor=JSON.parse(read('test/floor-binding.json')),logic=JSON.parse(read('t
 const bytes=Buffer.from(f.fileHex,'hex');
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const verify=(b=bytes,selectors=f.selectors)=>verifyGeneratedExpression(b,decodeImage(b),numeric,arithmetic,selectors,floor,logic);
-assert.equal(hash(read('dist/BAZA.COM')),f.compilerSha256);
+assert.equal(hash(read('dist/BAZC.COM')),f.compilerSha256);
 // CP/M text records contain CRLF, EOF and EOF-filled record padding.
 const source=Buffer.from(f.source.replace(/\r?\n/g,'\r\n')+'\x1a','latin1');
 const sourceRecord=Buffer.alloc(Math.ceil(source.length/128)*128,26);

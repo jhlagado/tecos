@@ -58,7 +58,7 @@ checks every resulting record; native watches enforce owned writes, index reads
 within live rows, legal packet reads during SCOPY, register banks, stack balance
 and canaries. Synthetic identity keys do not override keyword legality.
 
-The component is unlinked. BAZA remains6632logical/6784file bytes and HELLO
+The component is unlinked. BAZC remains6632logical/6784file bytes and HELLO
 418logical/512file. Integrating the table with line-table lifetimes, scalar-cell
 binding and expression lowering remains implementation work; component tests
 are not formal native BASIC corpus qualification.

@@ -37,7 +37,7 @@ and execution increased by 19 cycles. Character output dominates the cost.
 The helpers preserve C, index and alternate registers; inline output leaves
 HL at the continuation and B zero. Native observers check these contracts.
 
-Templates, relocation tables and the matching BAZA.RTL identity were rebuilt
+Templates, relocation tables and the matching BAZC.RTL identity were rebuilt
 with native TAS. Consumers that inspect emitted print patterns must use the
 new helper coordinates instead of assuming the old setup. The public COM
 still runs without the compiler, runtime library or BASIC source present.

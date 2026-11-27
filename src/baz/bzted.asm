@@ -4,7 +4,7 @@
 ; an old TED.ERR at the start and, if
 ; the program fails to load or stops
 ; with an error, writes the one record
-; BAZA writes: NAME.BAS:line:1: and the
+; BAZC writes: NAME.BAS:line:1: and the
 ; message, then CR LF, the line being
 ; the one in the file, from 1. TED then
 ; opens the source there. A read-only
@@ -136,7 +136,7 @@ tlDone:
   ld c,a
 
 ; Write TED.ERR: its record is the C
-; bytes at 0080h, then ^Z, as BAZA
+; bytes at 0080h, then ^Z, as BAZC
 ; writes it. Nothing without a session.
 ; BDOS statuses are not checked. Main
 ; registers change.
@@ -170,7 +170,7 @@ tpFill:
 
 ; Write the place at DE: the source's
 ; name, a dot and its type, then :, the
-; file line HL and :1: as BAZA's TED.ERR
+; file line HL and :1: as BAZC's TED.ERR
 ; has it. Return DE past it. Main
 ; registers change.
 

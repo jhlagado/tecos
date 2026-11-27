@@ -1,5 +1,5 @@
 // Measure the compiler's bytes by source file, for compression work. Native
-// TAS assembles baza.asm once; its debug file (format 2) gives each
+// TAS assembles bazc.asm once; its debug file (format 2) gives each
 // statement's file and address, and a statement's bytes run to the next
 // statement or the end of the image.
 import assert from 'node:assert/strict';
@@ -12,8 +12,8 @@ const src=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
 const f32=['DECSTATE.ASM','DECWIDE.ASM','DECPARSE.ASM','DECF32.ASM'];
 const path=n=>f32.includes(n)?'runtime/f32/'+n.toLowerCase():n.endsWith('.INC')?'generated/'+n.toLowerCase():n.toLowerCase();
 const includes={};
-(function collect(text){for(const m of text.matchAll(/^%include\s+"([^"]+)"/gim)){if(includes[m[1]]!==undefined)continue;includes[m[1]]=src(path(m[1]));collect(includes[m[1]]);}})(src('baza.asm'));
-const a=h.assemble(src('baza.asm'),'BAZA',includes),image=Buffer.from(a.bytes),dbg=Buffer.from(h.volume(a.image).read('BAZA.DBG'));
+(function collect(text){for(const m of text.matchAll(/^%include\s+"([^"]+)"/gim)){if(includes[m[1]]!==undefined)continue;includes[m[1]]=src(path(m[1]));collect(includes[m[1]]);}})(src('bazc.asm'));
+const a=h.assemble(src('bazc.asm'),'BAZC',includes),image=Buffer.from(a.bytes),dbg=Buffer.from(h.volume(a.image).read('BAZC.DBG'));
 const word=(b,i)=>b[i]|b[i+1]<<8;
 const stmts=[],parts=[];let i=0,addr=0,line=0,part=0;
 for(;;){const b=dbg[i++];if(b!==0){const hi=b>>4,lo=b&15;if(hi)addr+=hi;else{addr=word(dbg,i);i+=2;}if(lo)line+=lo;else{line=word(dbg,i);i+=2;}stmts.push({part,addr});continue;}

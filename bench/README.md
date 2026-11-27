@@ -5,7 +5,7 @@ These programs run unchanged under Baza and under Microsoft BASIC-80
 runs each one both ways on the emulated TEC-1G under TEC-OS and prints the
 cycles each took, less the time to load and print a single line.
 
-    node tools/bench-mbasic.mjs TECOS-ROOT PACKET BAZA.COM MBASIC.COM [names]
+    node tools/bench-mbasic.mjs TECOS-ROOT PACKET BAZC.COM MBASIC.COM [names]
 
 `MBASIC.COM` is Microsoft's and is not kept in this repository. Give the
 path to a copy. Without one, pass `-` and only Baza is timed.

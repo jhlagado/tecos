@@ -17,7 +17,7 @@ if [ $# -ne 2 ]; then
   exit 2
 fi
 
-BAZA=$(cd "$(dirname "$0")/.." && pwd)
+BAZC=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$1"
 WORK=$(cd "$1" && pwd)
 PACKET=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
@@ -76,12 +76,12 @@ cp -R "$WORK/packet/output/artifacts/build" "$WORK/packet/output/artifacts/dist"
 
 git -C "$WORK/debug80-runtime" archive HEAD src package.json LICENSE |
   tar -x -C "$WORK/runtime-src"
-node "$BAZA/tools/prepare-debug80-study.mjs" "$WORK/runtime-src" "$WORK/runtime-src/dist" >/dev/null
+node "$BAZC/tools/prepare-debug80-study.mjs" "$WORK/runtime-src" "$WORK/runtime-src/dist" >/dev/null
 mkdir -p "$WORK/tecos-root/node_modules/@jhlagado"
 ln -sfn "$WORK/runtime-src" "$WORK/tecos-root/node_modules/@jhlagado/debug80-runtime"
 
 # The qualification tools write proof programs here.
-mkdir -p "$BAZA/build"
+mkdir -p "$BAZC/build"
 
 echo "TECOS_ROOT=$WORK/tecos-root"
 echo "PACKET_OUTPUT=$WORK/packet/output"

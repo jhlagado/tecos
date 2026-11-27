@@ -1,11 +1,11 @@
 ; DEF FN and FN, the one-argument
 ; numeric form, through the runtime's
-; FN_CALL, as BAZA's code calls it.
+; FN_CALL, as BAZC's code calls it.
 ; Running DEF writes a body in the 18
 ; bytes the tokenizer keeps after DEF,
 ; and puts its address in the
 ; function's cell. The body begins as
-; BAZA's does, PUSH DE, LD HL,(param),
+; BAZC's does, PUSH DE, LD HL,(param),
 ; PUSH HL, LD HL,(param+2), PUSH HL, so
 ; that an ON ERROR trap puts the
 ; parameter back as it does in a

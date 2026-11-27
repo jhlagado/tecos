@@ -1,10 +1,10 @@
 # Development artifacts
 
-`BAZA.COM` and `BAZA.RTL` are the current native compiler and its runtime
+`BAZC.COM` and `BAZC.RTL` are the current native compiler and its runtime
 library, built by `tools/build-native.mjs` with the pinned TAS under
-TEC-OS. `BAZA.RTL` must be on the current drive or on the drive
-`BAZA.COM` was loaded from. `HELLO.COM` is
-`examples/HELLO.BAS` compiled by this `BAZA.COM` in the native harness. No
+TEC-OS. `BAZC.RTL` must be on the current drive or on the drive
+`BAZC.COM` was loaded from. `HELLO.COM` is
+`examples/HELLO.BAS` compiled by this `BAZC.COM` in the native harness. No
 host compiler produced any of them. They are development builds, not a
 release.
 
@@ -13,8 +13,8 @@ release.
 (SHA-256 `78541bbd…`), given as its fourth argument. The harness's own
 TAS gives the same bytes. It runs a `.BAS` file straight from disk,
 `BAZ NAME`, with the runtime library built in, so it needs no
-`BAZA.RTL`. It runs every statement and function BAZA compiles,
-`DEF CALL`, `CALL` and `REG` included. What BAZA refuses as not
+`BAZC.RTL`. It runs every statement and function BAZC compiles,
+`DEF CALL`, `CALL` and `REG` included. What BAZC refuses as not
 implemented BAZ refuses too. Integer values stay 16-bit words in
 expressions, BAZ's and compiled ones alike, through the runtime's words
 module, falling back to f32 where a result would pass a word, so every
@@ -37,8 +37,8 @@ variable cells, and 512 otherwise.
 
 | File | Bytes | Notes |
 | --- | ---: | --- |
-| `BAZA.COM` | 13,824 | workspace and stack outside the file |
-| `BAZA.RTL` | 13,568 | library format 1 |
+| `BAZC.COM` | 13,824 | workspace and stack outside the file |
+| `BAZC.RTL` | 13,568 | library format 1 |
 | `HELLO.COM` | 512 | 509 logical bytes |
 | `BAZ.COM` | 22,272 | the interpreter |
 

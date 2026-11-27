@@ -1,5 +1,5 @@
 ; Integer statements run as 16-bit
-; words, the forms BAZA compiles as
+; words, the forms BAZC compiles as
 ; 16-bit code (INTCOMP.ASM), so the two
 ; agree. An assignment to an integer
 ; scalar or to an element of an integer
@@ -16,7 +16,7 @@
 ; 32767, or integer scalars, and A% and
 ; B% may also be elements as V% may.
 ; The runtime's I16 routines do * and
-; the divisions, as BAZA's code calls
+; the divisions, as BAZC's code calls
 ; them, and a result past -32768 or
 ; 32767 is ILLEGAL QUANTITY, as storing
 ; the f32 result is. A statement is
@@ -63,7 +63,7 @@ xlINo:
 ; LET V%(s) = value, entered from xLetV
 ; with HL at the integer array's token.
 ; The element's address comes first, as
-; in BAZA's code. Jumps to xlArrF with A
+; in BAZC's code. Jumps to xlArrF with A
 ; the kind when it is not one of the
 ; forms.
 
@@ -517,7 +517,7 @@ igElem:
 
 ; The element at HL, already checked
 ; by ieShape: DE its address, from the
-; array module's AR_ONE, as BAZA's code
+; array module's AR_ONE, as BAZC's code
 ; finds it. Returns HL after it. Main
 ; registers change.
 

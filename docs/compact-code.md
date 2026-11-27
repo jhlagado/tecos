@@ -46,7 +46,7 @@ smaller.
 
 - The console core is 390 bytes, 20 more. HELLO is 442 logical bytes
   instead of 422, in the same 512-byte file.
-- `BAZA.COM` is 13,312 file bytes, a record more, and `BAZA.RTL` 13,056.
+- `BAZC.COM` is 13,312 file bytes, a record more, and `BAZC.RTL` 13,056.
 - Speed, in cycles against the previous compiler: b1, b3 and b4 are the
   same; b2 and b5, with an f32 constant in the loop, are 2.8% slower; b7
   1.3% slower; b6, `GOSUB` and `RETURN`, 1.2% faster; b8 and b9 a little
@@ -158,7 +158,7 @@ programs print as before, but for the five that print layout or timing.
 | The shared publish | 28,946 | 262 |
 
 Caverns is 29,056 file bytes, 28,946 logical, after 29,952 and 29,867.
-HELLO is 509 logical bytes, still a 512-byte file. `BAZA.COM` is 13,440
+HELLO is 509 logical bytes, still a 512-byte file. `BAZC.COM` is 13,440
 file bytes, a record more. Against the round before, b1 to b4, b6 and b7
 are the same or a little faster, b5, a loop of f32 arithmetic on
 variables, is 2.2% slower, and b8 and b9 0.1% and 0.3% slower. BOUNCE

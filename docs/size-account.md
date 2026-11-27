@@ -2,7 +2,7 @@
 
 ## Current: 13,824 file bytes
 
-`BAZA.COM` is 13,824 file bytes. It is self-extracting: a 43-byte loader,
+`BAZC.COM` is 13,824 file bytes. It is self-extracting: a 43-byte loader,
 the compiler image packed into 13,617 bytes, and an 82-byte decoder, all
 from `src/unpack.asm` and assembled by native TAS. The loader moves the
 packed bytes and the decoder up to their working place, and the decoder
@@ -11,7 +11,7 @@ compiler as it was built before packing: 18,048 file bytes, 17,969 of
 code and initialised data. `tools/pack-com.mjs` chooses the packed
 stream, and `tools/build-native.mjs` boots the packed file under TEC-OS
 and requires the exact image at `START`, with 0100h entered once.
-The runtime library `BAZA.RTL` is 13,568 bytes. The 144-byte build
+The runtime library `BAZC.RTL` is 13,568 bytes. The 144-byte build
 receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped file
 does not hold it. The zero-filled workspace starts at `BSSBASE`, 4800h:
 1,995 bytes of numeric work, the operator and type stacks, FCBs, buffers
@@ -74,7 +74,7 @@ variables goes through the checked loader, and `INPUT` stores a number's
 parsed prefix before it asks again.
 TED's build interface (Origo P3 KD-262) added 384 file bytes and moved the
 workspace up a page, to 3A00h: the line counted in the file, `THOR.ERR`,
-replacing `NAME.COM`, and `BAZA.RTL` from the load drive.
+replacing `NAME.COM`, and `BAZC.RTL` from the load drive.
 Its review's fixes added 128 more and moved the workspace to 3B00h: the old
 `NAME.COM` kept as a backup until the new one is in place, BDOS error mode
 FEh, CR-only line ends counted, and `THOR.ERR` written when the TPA is too
@@ -97,7 +97,7 @@ is kept as a record.
 
 Current native compiler: **9,984 file bytes**, SHA256
 `4f0ed0efced95527887c85aaafcd0621d5ca1245ba591b69017aa2993593ab02`, with a
-3,456-byte runtime library `BAZA.RTL`. The file holds 9,749 bytes of code
+3,456-byte runtime library `BAZC.RTL`. The file holds 9,749 bytes of code
 and initialised data and the 130-byte build receipt. Like TAS, the
 compiler keeps its zero-filled workspace outside the file: 1,348 bytes of
 buffers, FCBs, numeric work and the operator stack, then the 768-byte
@@ -124,7 +124,7 @@ HELLO output has418logical bytes and512record bytes,including its selected conso
 
 TAS's10295bytes are a useful compactness reference,not a Baza ceiling. An assembler's instruction catalogue is broad;BASIC also needs expression precedence,types,strings,arrays and runtime control state. The current4272instruction bytes establish a small I/O/parser/emitter skeleton. They do not price those missing features.
 
-The851-byte existing f32 core is measured external helper code;complete numerical-code allocation9235and complete-runtime-code allocation17427remain BZ1 estimates. Decimal conversion,formatting,trig and other numerical functions can outweigh the compiler skeleton. Selective inclusion saves generated-program bytes;templates carried inside BAZA still consume compiler residency.
+The851-byte existing f32 core is measured external helper code;complete numerical-code allocation9235and complete-runtime-code allocation17427remain BZ1 estimates. Decimal conversion,formatting,trig and other numerical functions can outweigh the compiler skeleton. Selective inclusion saves generated-program bytes;templates carried inside BAZC still consume compiler residency.
 
 Illustrative risk calculation,not a target:if non-template resident compiler code/tables total8KiB and all runtime templates match the17427allocation,resident bytes become25619. Adding normalizer index8*2048 plus fixed2688 yields44691,leaving1873of46564. At12KiB non-template residency,the same calculation is48787,2223overTPA. These figures assume every estimated template allocation and are not native full-compiler measurements. The earlier28KiB resident/2048-line model failure remains valid.
 

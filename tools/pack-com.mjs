@@ -1,4 +1,4 @@
-// Pack the compiler image into a self-extracting BAZA.COM. The loader and
+// Pack the compiler image into a self-extracting BAZC.COM. The loader and
 // decoder in src/unpack.asm are assembled by native TAS; this module only
 // chooses the packed bit stream and the addresses. The stream format:
 //   0, gamma(n), n literal bytes
@@ -61,7 +61,7 @@ export function decode(p,n){
 
 const constant=(s,name,v)=>{const re=new RegExp('^'+name+'( +)EQU   \\S+$','m');assert.match(s,re,'unpack.asm constant '+name);return s.replace(re,(_,gap)=>name+gap+'EQU   $'+v.toString(16).toUpperCase().padStart(4,'0'));};
 
-// The packed BAZA.COM for image, a TAS-built compiler that loads at 0100h,
+// The packed BAZC.COM for image, a TAS-built compiler that loads at 0100h,
 // whose stack ends at stackTop and starts at stackBase.
 export function packCompiler(h,image,{stackTop,stackBase}){
   const src=readFileSync(new URL('../src/unpack.asm',import.meta.url),'utf8');
@@ -85,12 +85,12 @@ export function packCompiler(h,image,{stackTop,stackBase}){
   return {file,layout:{...v,loaderBytes:loaderLength,packedBytes:packed.length,decoderBytes:decoderLength,tokens:tokens.length,inPlaceMargin:packedAt-0x100-deficit}};
 }
 
-// The compiler image inside a packed BAZA.COM, read through the loader's
+// The compiler image inside a packed BAZC.COM, read through the loader's
 // constants: LDDR's destination end at offset 19, the decoder's address at
 // 41, after the first progress mark, and, in the decoder, OUTEND at 10.
 export function unpackFile(file){
   const f=Buffer.from(file),w=i=>f[i]|f[i+1]<<8;
-  assert.deepEqual([f[0],f[15],f[18],f[21],f[24],f[25],f[40]],[0x2a,0x21,0x11,0x01,0xed,0xb8,0xc3],'a packed BAZA.COM loader');
+  assert.deepEqual([f[0],f[15],f[18],f[21],f[24],f[25],f[40]],[0x2a,0x21,0x11,0x01,0xed,0xb8,0xc3],'a packed BAZC.COM loader');
   const fileEnd=w(16)+1,decEnd=w(19)+1,decAddr=w(41),body=w(22),at=fileEnd-0x100-(decEnd-decAddr);
   assert.equal(f[at],0x21);const outEnd=w(at+10);
   return decode(f.subarray(fileEnd-0x100-body),outEnd-0x100);

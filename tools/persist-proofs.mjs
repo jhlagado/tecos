@@ -10,7 +10,7 @@ import {verifyGeneratedNumeric} from './numeric-provenance.mjs';
 import {verifyGeneratedExpression} from './expression-artifact.mjs';
 
 const [reportPath,compilerPath]=process.argv.slice(2);
-assert.ok(reportPath&&compilerPath,'usage: persist-proofs.mjs NATIVE_REPORT BAZA.COM');
+assert.ok(reportPath&&compilerPath,'usage: persist-proofs.mjs NATIVE_REPORT BAZC.COM');
 const sha=b=>createHash('sha256').update(b).digest('hex'),rel=p=>new URL('../'+p,import.meta.url);
 const report=JSON.parse(readFileSync(reportPath)),compiler=sha(readFileSync(compilerPath));
 assert.equal(report.compilerSha256,compiler,'report names this compiler');

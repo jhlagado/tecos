@@ -89,7 +89,7 @@ first.
 
 The compiler writes its output a record at a time. On TEC-OS drive `A:`
 every record goes straight to the card. Drive `B:` gathers them, so
-compiling there, with `BAZA B:NAME`, is quicker.
+compiling there, with `BAZC B:NAME`, is quicker.
 
 ## Against an interpreter
 

@@ -9,12 +9,12 @@
 ; size. Only a temporary that closed
 ; and passed those checks becomes the
 ; final COM. The runtime modules come
-; from BAZA.RTL and follow the
+; from BAZC.RTL and follow the
 ; application in the generated program.
 
 ; The workspace is zero-filled memory at
 ; a fixed address after the code, as in
-; TAS, so BAZA.COM holds none of it.
+; TAS, so BAZC.COM holds none of it.
 ; start clears all of it but the stack.
 ; The guard at the end of DATA.ASM fails
 ; assembly if the code passes BSSBASE,
@@ -24,7 +24,7 @@ BSSBASE   EQU   $4800
 
 ; The build tools set RECEIPTS to 1 in a
 ; probe assembly that appends the
-; receipt. BAZA.COM is built without.
+; receipt. BAZC.COM is built without.
 
 RECEIPTS  EQU   0
 
@@ -119,7 +119,7 @@ start:
   call cmdLine   ; the source's name
   call finalNam  ; NAME.COM
   call noFinal   ; a read-only COM?
-  call libOpen   ; BAZA.RTL
+  call libOpen   ; BAZC.RTL
   call stInit    ; line and symbol table
   ld a,1         ; pass 1 first
   ld (PASS),a

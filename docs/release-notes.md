@@ -35,10 +35,10 @@ behaviour, and the README lists what is not included.
 
 | File | Bytes |
 | --- | ---: |
-| `BAZA.COM` | 13,184 |
-| `BAZA.RTL` | 12,032 |
+| `BAZC.COM` | 13,184 |
+| `BAZC.RTL` | 12,032 |
 
-`BAZA.COM` is self-extracting: it unpacks the 17,152-byte compiler image
+`BAZC.COM` is self-extracting: it unpacks the 17,152-byte compiler image
 in place before it starts. The
 compiler occupies 20,676 bytes of memory when it runs, its zero-filled
 workspace included. A compiled program holds only the runtime modules it
@@ -46,7 +46,7 @@ uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
 
 ### Requirements and limits
 
-- `BAZA.RTL` must be on the current drive or on the drive `BAZA.COM` was
+- `BAZC.RTL` must be on the current drive or on the drive `BAZC.COM` was
   loaded from, which TEC-OS's CCP records at `0050h` as CP/M 3's does.
   Source lines must ascend; a program is compiled as written.
 - A good compile replaces `NAME.COM`; a failed one leaves it, and a
@@ -54,7 +54,7 @@ uses: a `PRINT`-only program is 418 logical bytes in a 512-byte file.
   old one is renamed to `BZnnnnnn.$$B`, and it gets its name back if the
   new one can't take it.
 - A disk error, such as a read-only drive, prints the BDOS's message and
-  ends the compile as a failure. BAZA sets CP/M 3's error mode FEh, so the
+  ends the compile as a failure. BAZC sets CP/M 3's error mode FEh, so the
   compiler always leaves through its own exit, which restores `RST 1` to
   `RST 6`. Under TED, with `THOR.SES` present, a
   failure writes `THOR.ERR` with the line in the file, and a good compile

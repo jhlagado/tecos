@@ -18,7 +18,7 @@ Results:2130boundary/conversion/deterministic normal-value cases passed,with non
 
 A separate40-case off-domain probe found8comparison disagreements for raw positive/negative subnormals:arithmetic treats them as zero but FCMP compares their raw bits. This confirms the domain invariant is essential,not merely commentary. The proposed boundary policy is to canonicalise exponent0 payloads (including nonzero fraction and signed zero) to positive zero at every numeric load/store boundary;reject exponent255 raw payloads with ILLEGAL QUANTITY. Arithmetic overflow remains OVERFLOW at the operation. These adapters are required before the core is admitted as a BASIC helper. A POKE-modified numeric cell cannot silently be admitted as an ordinary valid operand. Direct unadapted FCMP is unsuitable for a profile promising arbitrary IEEE subnormals.
 
-The linked nine-operation closure occupies851stored code bytes plus24BSS scratch bytes,including required comparison/negation/shared helpers. It excludes trap diagnostic bodies,decimal parsing/formatting,transcendentals,RND,BASIC adapters and the rest of the runtime. Runtime template bytes carried by BAZA still count against compiler size. The whole compiler is not thereby851bytes or proven to fit10KB.
+The linked nine-operation closure occupies851stored code bytes plus24BSS scratch bytes,including required comparison/negation/shared helpers. It excludes trap diagnostic bodies,decimal parsing/formatting,transcendentals,RND,BASIC adapters and the rest of the runtime. Runtime template bytes carried by BAZC still count against compiler size. The whole compiler is not thereby851bytes or proven to fit10KB.
 
 | Operation | Observed T-states,including early/trap paths | Max extra stack below entrySP |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ At2^24,f32's nearest-even `x+1` returnsx;the historical-range/24-bit half-up var
 
 The owner has authorised numerical redesign;the design can move away from f40 where evidence supports it. Keep f32 as the leading reusable-core candidate,record known behavioural differences,and freeze the complete numerical/ABI/formatting contract only after remaining adapter costs and required BASIC workloads are evaluated. No compiler implementation begins during BZ1.
 
-Reproduce with Node24:materialise the pinned emulator source and released VRL,run `node tools/prepare-f32-study.mjs EMULATOR_SOURCE GENERATED_DIR`,then `node tools/f32-study.mjs CPM22.VRL GENERATED_DIR/z80/cpu.js`;run `node tools/basic-number-formats.mjs` for format trade-offs. Evidence manifests pin input hashes. This is isolated Z80-helper execution,not the BAZA.COM→generatedCOM→TEC-OS acceptance path.
+Reproduce with Node24:materialise the pinned emulator source and released VRL,run `node tools/prepare-f32-study.mjs EMULATOR_SOURCE GENERATED_DIR`,then `node tools/f32-study.mjs CPM22.VRL GENERATED_DIR/z80/cpu.js`;run `node tools/basic-number-formats.mjs` for format trade-offs. Evidence manifests pin input hashes. This is isolated Z80-helper execution,not the BAZC.COM→generatedCOM→TEC-OS acceptance path.
 
 Independent critical review reproduced the2130passing cases and identified the subnormal comparison invariant,ABI/scratch adaptation and artifact/source limits. All are explicitly carried into the recommendation;no unchanged Vea helper is declared a drop-in BASIC runtime. Shared24-byte scratch makes helpers non-reentrant;evaluate/finish nested operands before entering a helper,and prohibit interrupt/FN reentry into the numeric core or save its complete scratch state with priced overhead.
 

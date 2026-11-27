@@ -81,7 +81,7 @@ routine boundaries. Native TAS compared every compiler and runtime symbol
 against corrected, unformatted commit `6049a21f723bd05182a7b92240a800e5c0c12f56`:
 161 compiler symbols and 18 runtime symbols are identical, as are production
 bytes. `tools/check-assembly-preservation.mjs` repeats that comparison against
-a directory containing that commit's `baza.asm`, `console.asm`, `runtime.inc`.
+a directory containing that commit's `bazc.asm`, `console.asm`, `runtime.inc`.
 The compiler SHA-256 is
 `78b8a979005fd5bfab1f3bf9adacfefe0d9922435f9ae2be3570b70a5e232da8`.
 A runtime pointer-borrow correction was committed separately before this

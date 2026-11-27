@@ -1,11 +1,11 @@
-; The self-extracting front of BAZA.COM.
+; The self-extracting front of BAZC.COM.
 ; The file holds this loader, then the
 ; packed compiler, then the decoder.
 ; The loader moves the packed bytes and
 ; the decoder up to their working place,
 ; and the decoder rebuilds the compiler
 ; at 0100h, byte for byte as the plain
-; BAZA.COM would load, and enters it at
+; BAZC.COM would load, and enters it at
 ; its start. tools/pack-com.mjs packs
 ; the image and sets the constants
 ; below. Its assembly has two parts:

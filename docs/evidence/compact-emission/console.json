@@ -17,5 +17,5 @@
   },
   "nativeAssemblyCycles": 16443933,
   "stdout": "TAS RTCON\r\r\nRTCON.COM written\r\n\r\nA>",
-  "scope": "Development packaging of native-assembled immutable bytes; delivered BAZA.COM contains the template and needs no host tool."
+  "scope": "Development packaging of native-assembled immutable bytes; delivered BAZC.COM contains the template and needs no host tool."
 }

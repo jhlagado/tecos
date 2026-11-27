@@ -58,4 +58,4 @@ controls do not close the full compiler mutation gate.
 Run `tools/qualify-literal-bridge.mjs TECOS_ROOT PACKET REPORT.json`; a final
 `vectors:PATH.json` selects independent rows, or a named mutation requests an
 expected-failing native control. This does not yet compile BASIC expressions,
-change BAZA.COM or increase formal language coverage.
+change BAZC.COM or increase formal language coverage.

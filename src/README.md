@@ -1,6 +1,6 @@
 # Native compiler source
 
-`baza.asm` is the root of `BAZA.COM`. It includes the compiler's modules in
+`bazc.asm` is the root of `BAZC.COM`. It includes the compiler's modules in
 link order, and `tools/build-native.mjs` assembles it with the pinned TAS
 running under TEC-OS. `runtime/` holds the code copied into generated
 programs: the console, transfer and control helpers and the f32 library.

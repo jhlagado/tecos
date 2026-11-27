@@ -1,5 +1,5 @@
 {
-  "src/baza.asm": [
+  "src/bazc.asm": [
     "start"
   ],
   "src/command.asm": [

@@ -1,4 +1,4 @@
-# Baza engineering notes
+# BAZ engineering notes
 
 The authoritative study, decisions, architecture gates and specification live in [Origo P7](https://github.com/jhlagado/origo/tree/main/studies/p7-baza). This repository contains product source, tools and tests. No compiler has been implemented yet.
 

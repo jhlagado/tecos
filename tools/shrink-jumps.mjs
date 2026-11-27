@@ -16,8 +16,8 @@ const src=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
 const f32=['DECSTATE.ASM','DECWIDE.ASM','DECPARSE.ASM','DECF32.ASM'];
 const path=n=>f32.includes(n)?'runtime/f32/'+n.toLowerCase():n.endsWith('.INC')?'generated/'+n.toLowerCase():n.toLowerCase();
 const includes={};
-(function collect(text){for(const m of text.matchAll(/^%include\s+"([^"]+)"/gim)){if(includes[m[1]]!==undefined)continue;includes[m[1]]=src(path(m[1]));collect(includes[m[1]]);}})(src('baza.asm'));
-const a=h.assemble(src('baza.asm'),'BAZA',includes),dbg=Buffer.from(h.volume(a.image).read('BAZA.DBG'));
+(function collect(text){for(const m of text.matchAll(/^%include\s+"([^"]+)"/gim)){if(includes[m[1]]!==undefined)continue;includes[m[1]]=src(path(m[1]));collect(includes[m[1]]);}})(src('bazc.asm'));
+const a=h.assemble(src('bazc.asm'),'BAZC',includes),dbg=Buffer.from(h.volume(a.image).read('BAZC.DBG'));
 const RADIX=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_',word=(b,i)=>b[i]|b[i+1]<<8;
 const head=dbg.subarray(dbg.length-128);assert.equal(head.toString('latin1',0,4),'TDBG');assert.equal(head[4],2,'debug format 2');
 const globals=new Map();{const at=word(head,12)*128,n=word(head,14);for(let i=0;i<n;i++){const r=at+i*8,w=[word(dbg,r),word(dbg,r+2),word(dbg,r+4)&0x7ff],c=[Math.floor(w[0]/1600),Math.floor(w[0]/40)%40,w[0]%40,Math.floor(w[1]/1600),Math.floor(w[1]/40)%40,w[1]%40,Math.floor(w[2]/40),w[2]%40];const name=c.map(x=>RADIX[x]).join('').trim();if(dbg[r+5]&0x10)globals.set(name,word(dbg,r+6));}}
@@ -35,8 +35,8 @@ for(;;){const b=dbg[i++];if(b!==0){const hi=b>>4,lo=b&15;if(hi)addr+=hi;else{add
 const at=new Map(stmts.map(s=>[s.part+':'+s.line,s.addr]));
 const report={};let total=0;
 parts.forEach((name,p)=>{
- if(!(name in includes)&&name!=='BAZA.ASM')return;
- const file=name==='BAZA.ASM'?'baza.asm':path(name);if(file.startsWith('generated/'))return;
+ if(!(name in includes)&&name!=='BAZC.ASM')return;
+ const file=name==='BAZC.ASM'?'bazc.asm':path(name);if(file.startsWith('generated/'))return;
  const lines=src(file).split('\n');let n=0;
  lines.forEach((l,k)=>{const m=l.match(/^(  )jp (?:(z|nz|c|nc),)?([A-Z_][A-Z0-9_]*)(\s|$)/);if(!m)return;
   const from=at.get(p+':'+(k+1)),to=globals.get(m[3]);if(from===undefined||to===undefined)return;

@@ -31,7 +31,7 @@ Nw_Fix:   DB    0
 
 ; Division by zero. Nothing assembled
 ; into the compiler jumps here, as the
-; division routine is only in BAZA.RTL.
+; division routine is only in BAZC.RTL.
 ; Reaching it would be a compiler
 ; fault, so it is reported as changed.
 

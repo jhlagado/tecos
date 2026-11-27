@@ -13,7 +13,7 @@
  "src/baz/bzted.asm",
  "src/baz/bztoken.asm",
  "src/arrays.asm",
- "src/baza.asm",
+ "src/bazc.asm",
  "src/binding.asm",
  "src/callcomp.asm",
  "src/command.asm",

@@ -165,7 +165,7 @@
   "cycles": 577471420,
   "repeatCycles": 577471420,
   "reproducibleCompilerBuilds": true,
-  "stdout": "TAS BAZA\r\r\nBAZA.COM written\r\n\r\nA>",
+  "stdout": "TAS BAZC\r\r\nBAZC.COM written\r\n\r\nA>",
   "pins": {
     "tecOS": "962853f499f05faf281f6cdff1deca8959f58c2b",
     "runtime": "3e535de64aad36f6d958d45e4d27c28e33658aac",

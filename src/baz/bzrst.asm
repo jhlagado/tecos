@@ -1,5 +1,5 @@
 ; Point RST 1 to 5 at the calls made
-; most while the program runs, as BAZA
+; most while the program runs, as BAZC
 ; points them at a compiled program's:
 ; RST 1 expr, RST 2 numTop, RST 3
 ; varCell, RST 4 dropSlot and RST 5 the
@@ -59,7 +59,7 @@ StmtTab:  DW    xEnd,xFor,xNext,xData
           DW    notImpl,xGet,notImpl
           DW    notImpl
 
-; CLS: ESC [2J ESC [H, as BAZA's code
+; CLS: ESC [2J ESC [H, as BAZC's code
 ; prints, then column 0.
 
 xcls:
@@ -73,7 +73,7 @@ xcls:
   rst $28
 
 ; RANDOMIZE n seeds RND from n made
-; negative, as BAZA's code does it, and
+; negative, as BAZC's code does it, and
 ; RANDOMIZE alone is RANDOM.
 
 xRandZ:
@@ -116,7 +116,7 @@ Clsseq:   DB    27,"[2J",27,"[H"
 CLSLEN    EQU   $-Clsseq
 
 ; END and STOP, with nothing after them,
-; else SYNTAX, as BAZA has it.
+; else SYNTAX, as BAZC has it.
 
 xEnd:
   call atEnd     ; the statement's end?

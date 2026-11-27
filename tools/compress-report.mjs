@@ -19,8 +19,8 @@ const src=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
 const f32=['DECSTATE.ASM','DECWIDE.ASM','DECPARSE.ASM','DECF32.ASM'];
 const path=n=>f32.includes(n)?'runtime/f32/'+n.toLowerCase():n.endsWith('.INC')?'generated/'+n.toLowerCase():n.toLowerCase();
 const includes={};
-(function collect(text){for(const m of text.matchAll(/^%include\s+"([^"]+)"/gim)){if(includes[m[1]]!==undefined)continue;includes[m[1]]=src(path(m[1]));collect(includes[m[1]]);}})(src('baza.asm'));
-const a=h.assemble(src('baza.asm'),'BAZA',includes),image=Buffer.from(a.bytes),dbg=Buffer.from(h.volume(a.image).read('BAZA.DBG'));
+(function collect(text){for(const m of text.matchAll(/^%include\s+"([^"]+)"/gim)){if(includes[m[1]]!==undefined)continue;includes[m[1]]=src(path(m[1]));collect(includes[m[1]]);}})(src('bazc.asm'));
+const a=h.assemble(src('bazc.asm'),'BAZC',includes),image=Buffer.from(a.bytes),dbg=Buffer.from(h.volume(a.image).read('BAZC.DBG'));
 const RADIX=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_',word=(b,i)=>b[i]|b[i+1]<<8;
 const head=dbg.subarray(dbg.length-128);assert.equal(head.toString('latin1',0,4),'TDBG');assert.equal(head[4],2);
 const labels=[];{const at=word(head,12)*128,n=word(head,14);for(let i=0;i<n;i++){const r=at+i*8,w=[word(dbg,r),word(dbg,r+2),word(dbg,r+4)&0x7ff],c=[Math.floor(w[0]/1600),Math.floor(w[0]/40)%40,w[0]%40,Math.floor(w[1]/1600),Math.floor(w[1]/40)%40,w[1]%40,Math.floor(w[2]/40),w[2]%40];if(dbg[r+5]&0x10)labels.push({name:c.map(x=>RADIX[x]).join('').trim(),addr:word(dbg,r+6)});}}
@@ -35,12 +35,12 @@ for(;;){const b=dbg[i++];if(b!==0){const hi=b>>4,lo=b&15;if(hi)addr+=hi;else{add
  else if(t===0x60)i+=4;else if(t===0xff)break;else assert.fail('tag '+t);}
 const end=0x100+image.length,kindAt=ad=>{let k=1;for(const r of regions){if(r.addr>ad)break;k=r.kind;}return k;};
 const code=stmts.filter(s=>kindAt(s.addr)===0).sort((x,y)=>x.addr-y.addr);
-code.forEach((s,k)=>{const next=k+1<code.length?code[k+1].addr:end;s.bytes=image.subarray(s.addr-0x100,Math.min(next,s.addr+4)-0x100);s.file=parts[s.part];s.text=(src(s.file==='BAZA.ASM'?'baza.asm':path(s.file)).split('\n')[s.line-1]||'').split(';')[0].trim();});
+code.forEach((s,k)=>{const next=k+1<code.length?code[k+1].addr:end;s.bytes=image.subarray(s.addr-0x100,Math.min(next,s.addr+4)-0x100);s.file=parts[s.part];s.text=(src(s.file==='BAZC.ASM'?'bazc.asm':path(s.file)).split('\n')[s.line-1]||'').split(';')[0].trim();});
 const labelAt=new Map();for(const l of labels){if(!labelAt.has(l.addr))labelAt.set(l.addr,[]);labelAt.get(l.addr).push(l.name);}
 // Routine spans.
 const routines=labels.map((l,k)=>({name:l.name,addr:l.addr,bytes:(k+1<labels.length?labels[k+1].addr:end)-l.addr})).filter(r=>r.addr>=0x100&&r.addr<end).sort((x,y)=>y.bytes-x.bytes);
 // Dead labels: named nowhere but their definition.
-const all=[src('baza.asm'),...Object.values(includes)].join('\n');
+const all=[src('bazc.asm'),...Object.values(includes)].join('\n');
 const dead=labels.filter(l=>l.addr>=0x100&&l.addr<end).map(l=>l.name).filter(n=>{const re=new RegExp('\\b'+n+'\\b','g');return (all.match(re)||[]).length<=1;});
 // Tails: for each RET or JP nn, the statements before it back to a label.
 const enders=code.map((s,k)=>({s,k})).filter(({s})=>s.bytes.length&&(s.bytes[0]===0xc9&&s.bytes.length===1||s.bytes[0]===0xc3&&s.bytes.length===3));

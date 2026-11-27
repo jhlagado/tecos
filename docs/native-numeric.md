@@ -3,7 +3,7 @@
 Current integration supersedes the unlinked status and compiler/coverage figures
 in this historical component record; see [native expressions](native-expressions.md).
 
-BAZA.COM now compiles finite-f32 literals and default numeric scalar LET/copy/
+BAZC.COM now compiles finite-f32 literals and default numeric scalar LET/copy/
 PRINT under the pinned TEC-OS harness. The compiler executes native Z80 code;
 its generated COM includes selected helpers and runs without compiler/source.
 The approved complete BASIC contract remains controlling. This increment does
@@ -73,7 +73,7 @@ a COM, preserves unrelated files and reports both owned recovery temporaries.
 | Logical total | 11,314 |
 | Development receipt outside logical image | 70 |
 | Record padding | 8 |
-| BAZA.COM file | 11,392 |
+| BAZC.COM file | 11,392 |
 
 Growth from the prior delivered compiler is3,682logical/3,712file bytes.
 No numerical compiler-size ceiling is selected. The packed binder itself costs

@@ -1,8 +1,8 @@
 ; Baza's constant data and the layout of
-; its workspace. BAZA.ASM includes this
+; its workspace. BAZC.ASM includes this
 ; file last, so CodeEnd ends the code
 ; and the constants below follow it in
-; BAZA.COM. The compiler's state is a
+; BAZC.COM. The compiler's state is a
 ; chain of EQUs from WORKBASE, in the
 ; zero-filled workspace at BSSBASE that
 ; start clears, so none of it is in the
@@ -50,7 +50,7 @@ RstImg:   DB    $C3
 ; record TED.ERR receives.
 
 OkMsg:    DB    "COM written",13,10,"$"
-UseMsg:   DB    "Usage: BAZA [d:]name",13,10,"$"
+UseMsg:   DB    "Usage: BAZC [d:]name",13,10,"$"
 MemMsg:   DB    "TPA too small",13,10,"$"
 MEMLEN    EQU   $-MemMsg-1
 
@@ -102,7 +102,7 @@ TedErr:   DB    0,"TED     ERR"
 ;      byte AND the mask is not zero
 ;   DW the NOUT word that gets its
 ;      address in the program
-;   DW its BAZA.RTL directory entry, or
+;   DW its BAZC.RTL directory entry, or
 ;      8000h plus the size of a work
 ;      area, which is zeroed instead
 ;   DB the count of its classes, then
@@ -582,7 +582,7 @@ BSSLEN    EQU   STKBASE-BSSBASE
 ; The receipt: addresses the native
 ; build tools read from a probe build,
 ; which sets RECEIPTS. It is the last
-; data, so BAZA.COM, built without it,
+; data, so BAZC.COM, built without it,
 ; has the same addresses.
 
 %IF RECEIPTS

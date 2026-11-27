@@ -1,15 +1,19 @@
-# Baza
+# BAZ
 
-Baza is a native Z80 compiler for programs in Microsoft BASIC. It runs on
-TEC-OS, or a CP/M 2.2 system with the same BDOS behaviour that lets the
-running program use the restart vectors `RST 1` to `RST 5`, and turns a
-numbered BASIC source file into a standalone `.COM` program that loads at
-`0100h`. The compiled program needs neither the compiler nor its library.
+BAZ is a BASIC for TEC-OS, in two parts that run the same language the
+same way. `BAZ` is the interpreter: a program is written in TED and run at
+once, as often as it takes to get it right. `BAZC` is the compiler, the
+step after that: it turns the finished program into a standalone `.COM`
+that loads at `0100h` and runs faster, needing neither the compiler nor
+its library. Both run on TEC-OS, or a CP/M 2.2 system with the same BDOS
+behaviour that lets the running program use the restart vectors `RST 1`
+to `RST 5`. The project was called Baza until November 2026, and its
+compiler BAZA, so older records use those names.
 
 The language is the classic 8K Microsoft BASIC of the late 1970s, version
 2 of the 6502 line: the dialect that Microsoft licensed to Commodore for
 the PET and the C64, to Apple as Applesoft, and in its Z80 form to Tandy
-for the TRS-80. Baza implements that common language, not any one
+for the TRS-80. BAZ implements that common language, not any one
 machine, with a few TRS-80 Level II additions that game programs use. Its behaviour is checked against a pinned source of Commodore
 BASIC V2, chosen as the reference only because it is a complete and
 readable implementation of the dialect. Graphics, sound, cassette and disk
@@ -17,39 +21,39 @@ commands of those machines are not part of it; programs run on a Z80
 CP/M system and use its console.
 
 ```
-A>BAZA HELLO
+A>BAZC HELLO
 COM written
 A>HELLO
-HELLO FROM BAZA
+HELLO FROM BAZC
 ```
 
-While it works, `BAZA` turns a progress mark, `|`, `/`, `-` and `\` in
+While it works, `BAZC` turns a progress mark, `|`, `/`, `-` and `\` in
 turn, at the start of the line, about twice a second on BOUNCE's compile.
 Each mark is followed by a backspace, so the compiler's message writes
 over the last one. The marks go to the console only, never into
 `TED.ERR`, and the compiled program is the same with or without them.
 
-`BAZA HELLO` reads `HELLO.BAS` and
+`BAZC HELLO` reads `HELLO.BAS` and
 writes `HELLO.COM` on the same drive. The program is written under a
 temporary name and replaces an existing `HELLO.COM` only when the compile
 succeeds, so a failed compile leaves the old one. A read-only `HELLO.COM`
 is not replaced. A failure sets the return code FF00h, as TAS does, so in
-a TEC-OS command line an `&` piece after it is skipped: `BAZA BAD &TIMES`
+a TEC-OS command line an `&` piece after it is skipped: `BAZC BAD &TIMES`
 runs `TIMES` only when the compile succeeds. A `!` piece always runs. The
-compiler needs two files, on the current drive or on the drive `BAZA.COM`
+compiler needs two files, on the current drive or on the drive `BAZC.COM`
 was loaded from:
 
 | File | Holds |
 | --- | --- |
-| `BAZA.COM` | The compiler, 13,824 bytes, self-extracting |
-| `BAZA.RTL` | The runtime library the compiler copies into programs, 13,568 bytes |
+| `BAZC.COM` | The compiler, 13,824 bytes, self-extracting |
+| `BAZC.RTL` | The runtime library the compiler copies into programs, 13,568 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.
 
 ### Under TED
 
-TED's build key runs `BAZA NAME.BAS` for a `.BAS` file. When TED's session
+TED's build key runs `BAZC NAME.BAS` for a `.BAS` file. When TED's session
 file `TED.SES` is on the current drive, a failed compile writes `TED.ERR`
 as TAS does: one record holding the printed line, with the place in front,
 `NAME.BAS:line:1: message`, where the line is the one in the file, counted
@@ -119,14 +123,14 @@ an emulator. Prepare them once with Node 24.22.1 first on `PATH`:
 tools/setup-native.sh WORK path/to/complete-output.tar.gz
 ```
 
-then build `BAZA.COM` and `BAZA.RTL` and run the native qualification:
+then build `BAZC.COM` and `BAZC.RTL` and run the native qualification:
 
 ```bash
-node tools/build-native.mjs WORK/tecos-root WORK/packet/output dist/BAZA.COM build.json
+node tools/build-native.mjs WORK/tecos-root WORK/packet/output dist/BAZC.COM build.json
 ```
 
 ```bash
-node tools/qualify-native-slice.mjs WORK/tecos-root WORK/packet/output dist/BAZA.COM build.json report.json all
+node tools/qualify-native-slice.mjs WORK/tecos-root WORK/packet/output dist/BAZC.COM build.json report.json all
 ```
 
 [docs/native-harness.md](docs/native-harness.md) describes the harness and

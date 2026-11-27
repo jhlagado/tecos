@@ -1,6 +1,6 @@
 # Native compiler architecture comparison
 
-> Historical: this is the BZ1 design, which assumed three source scans, editor normalisation, deferred syntax lowering and runtime templates carried in the compiler. The current design is Origo P7 BZ-22 and BZ-25: two passes over source compiled as written, static errors reported by the compiler, and a postfix program with its runtime copied from `BAZA.RTL`. [The README](../README.md) and [differences.md](differences.md) describe the compiler as built.
+> Historical: this is the BZ1 design, which assumed three source scans, editor normalisation, deferred syntax lowering and runtime templates carried in the compiler. The current design is Origo P7 BZ-22 and BZ-25: two passes over source compiled as written, static errors reported by the compiler, and a postfix program with its runtime copied from `BAZC.RTL`. [The README](../README.md) and [differences.md](differences.md) describe the compiler as built.
 
 > Approved under BZ-14; see [approval.md](approval.md). The selected package supersedes historical pending-approval labels and alternative recommendations below. Estimates and unexecuted qualification remain explicitly unmeasured.
 
@@ -28,7 +28,7 @@ Compatibility extension to model: optional source normalisation precedes the thr
 
 ## Compiler size objective — owner requirement, threshold open
 
-Keep BAZA.COM and its resident memory footprint as small as practical while preserving the selected BASIC semantics, robustness and predictable capacity. Thorium's published TAS.COM size is 10,295 bytes (build.json at the investigation pin), a comparative engineering reference rather than a Baza size ceiling or proof of equivalent complexity. No Baza byte limit is yet chosen. The 12/16/20KiB resident values in the model are sensitivity inputs, not an approved target or permission to grow to 20KiB.
+Keep BAZC.COM and its resident memory footprint as small as practical while preserving the selected BASIC semantics, robustness and predictable capacity. Thorium's published TAS.COM size is 10,295 bytes (build.json at the investigation pin), a comparative engineering reference rather than a Baza size ceiling or proof of equivalent complexity. No Baza byte limit is yet chosen. The 12/16/20KiB resident values in the model are sensitivity inputs, not an approved target or permission to grow to 20KiB.
 
 Report separately: logical/padded COM file bytes; loaded code and immutable tables/runtime templates; zero-initialised static workspace; stack peak; buffers and live symbol/metadata allocations; minimum remaining TPA at each phase. Templates carried inside the compiler count against its footprint even if used only to generate output. Judge compactness alongside capacity, correctness, maintainability and additional scans/I/O; do not sacrifice BASIC compatibility or introduce overlays/compression solely to meet an invented limit. Bring a recommended numerical ceiling with measured bytes and priced alternatives to the consolidated owner report.
 

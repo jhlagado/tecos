@@ -5,7 +5,7 @@
 ; header, a word, its number, its tokens
 ; and a zero. Keywords and operators are
 ; the compiler's tokens, 80h and up, so
-; BAZ and BAZA read a file alike. Bytes
+; BAZ and BAZC read a file alike. Bytes
 ; below 20h mark the rest:
 
 ;   01h to 07h and a slot: a name, by

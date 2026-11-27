@@ -2,9 +2,9 @@
 ; statement stays as written, after its
 ; token and 0Bh and a length, and READ
 ; takes its items apart one at a time,
-; by the rules BAZA's compiler splits
+; by the rules BAZC's compiler splits
 ; them by. A number item is read by the
-; decimal parser BAZA uses, so a value
+; decimal parser BAZC uses, so a value
 ; is the same under both. Text that is
 ; not a number is SYNTAX at the DATA
 ; line, a number too large OVERFLOW at
@@ -58,7 +58,7 @@ dtRsAll:
 ; next item, a string its text where
 ; it lies, which never moves, and a
 ; number its value, an integer floored
-; by F32I16 as BAZA's code does.
+; by F32I16 as BAZC's code does.
 
 xRead:
   call target    ; Rdadr and RdKind
@@ -142,7 +142,7 @@ rdNext:
 ; INPUT, with or without a prompt and
 ; its semicolon: the input module's
 ; IN_START, then IN_ITEM for each
-; target and IN_END, as BAZA's code
+; target and IN_END, as BAZC's code
 ; calls them. A bad item restarts at
 ; the return from IN_START, so the
 ; targets are read again from InList.
@@ -194,7 +194,7 @@ xInEnd:
 
 ; GET, each target taking the key
 ; waiting, or none, by the input
-; module's IN_GET, as BAZA's code has
+; module's IN_GET, as BAZC's code has
 ; it: a string the key or "", a number
 ; its digit or 0.
 
@@ -282,7 +282,7 @@ inSLoop:
   jr inSLoop
 
 ; A whole number of up to four digits,
-; perhaps after a minus sign, is BAZA's
+; perhaps after a minus sign, is BAZC's
 ; tag 4 item: its value is made from
 ; the digits, exactly as the parser
 ; would make it, without the parser.
@@ -603,7 +603,7 @@ dfOut:
   ld b,MSGOODLN
   jp rtError     ; at the READ
 
-; SYNTAX at the DATA's line, as BAZA's
+; SYNTAX at the DATA's line, as BAZC's
 ; READ reports text that is no number.
 
 dtSyn:

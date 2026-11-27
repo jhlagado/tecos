@@ -83,7 +83,7 @@ first decoder call. These retained failures do not represent passing evidence.
 
 The callback in this component proof captures RAM and counts record crossings.
 It does not qualify BDOS output. Emitted code runs in the fixture's machine,
-with fixture fatal hooks; this is not fresh standalone BAZA compilation.
+with fixture fatal hooks; this is not fresh standalone BAZC compilation.
 Production EMIT only promises main-register preservation across BDOS, so
 NM_BYTE must save index/alternate registers around it. Real file flushes,
 three-scan layout consistency, error timing, fresh COM execution and unchanged

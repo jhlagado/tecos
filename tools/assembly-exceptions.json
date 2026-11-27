@@ -2,7 +2,7 @@
   "src/data.asm": {
     "reason": "Existing literal/receipt data preserved exactly; fixed declaration columns may exceed40. Exact data-only exceptions; no instruction exceptions.",
     "lines": [
-      "UseMsg:   DB    \"Usage: BAZA [d:]name\",13,10,\"$\"",
+      "UseMsg:   DB    \"Usage: BAZC [d:]name\",13,10,\"$\"",
       "MemMsg:   DB    \"TPA too small\",13,10,\"$\"",
       "ExistMsg: DB    \"Output is read-only\",13,10,\"$\"",
       "IoMsg:    DB    \"File I/O failed\",13,10,\"$\"",

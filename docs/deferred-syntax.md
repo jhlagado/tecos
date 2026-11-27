@@ -17,7 +17,7 @@ expressions still receive incomplete-slice refusal rather than invented
 semantics. Full deferred grammar qualification remains open.
 
 The compiler adds 26 logical instruction bytes, reaching 7,632 logical bytes.
-Record rounding absorbs this increment: BAZA.COM remains 7,680 file bytes.
+Record rounding absorbs this increment: BAZC.COM remains 7,680 file bytes.
 Programs using a new fault site include the 183-byte shared error module
 unless already selected, plus the nine-byte site and existing source stamp.
 Valid HELLO bytes remain unchanged.

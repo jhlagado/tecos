@@ -1,4 +1,4 @@
-; DEF CALL, CALL and REG, as BAZA's
+; DEF CALL, CALL and REG, as BAZC's
 ; code runs them. A call name's cell,
 ; in its own name space, holds a JP to
 ; the routine once its DEF CALL has

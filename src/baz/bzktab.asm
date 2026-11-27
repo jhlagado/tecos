@@ -122,7 +122,7 @@ TailBm:   DB    $00,$00,$C4,$00
 
 ; DEFINT, DEFSNG and DEFSTR, at HL after
 ; DEF, with letters and ranges such as
-; A-C: as BAZA has them, later names
+; A-C: as BAZC has them, later names
 ; take the kind given their first
 ; letter, and nothing is kept. Return Z
 ; with HL at the statement's end, or NZ
@@ -274,7 +274,7 @@ tdLetter:
 
 ; A syntax error found while loading,
 ; in the line being read: its message
-; as BAZA and the runtime give it,
+; as BAZC and the runtime give it,
 ; ?SYNTAX ERROR IN and the line number.
 ; Never returns.
 

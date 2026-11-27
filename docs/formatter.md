@@ -72,7 +72,7 @@ execute the components together, select a linker or prove BASIC integration.
 The review caught and corrected the formatter's FDIV name collision with the
 private arithmetic core; the loop is now FQDIV.
 
-These components remain unlinked. Delivered BAZA.COM stays 7,680 file bytes /
+These components remain unlinked. Delivered BAZC.COM stays 7,680 file bytes /
 7,632 logical bytes; active native language coverage remains 22/233. Numeric
 expressions, conversions, math functions and selective runtime inclusion still
 require implementation and native BASIC acceptance.

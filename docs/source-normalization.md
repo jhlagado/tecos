@@ -2,7 +2,7 @@
 
 The BZ-14 loading policy treats source text as successive numbered line
 insertions, replacements and deletions, then compiles the final logical program
-in numeric order. BAZA.COM now performs this phase before its three compiler
+in numeric order. BAZC.COM now performs this phase before its three compiler
 scans. Statement syntax remains for the compiler, so a deleted/replaced line's
 unsupported statement does not become an unconditional error.
 
@@ -59,14 +59,14 @@ peak and later semantic tables rather than summing disjoint lifetimes.
 Native qualification covers standalone index/header components and integrated
 Baza compilation/fresh execution. Component tests use host-supplied records with
 native Z80 arithmetic/moves; integrated tests use real source files and native
-BAZA.COM. They are reported separately. Full parser, runtime and numerical
+BAZC.COM. They are reported separately. Full parser, runtime and numerical
 capacity-gate closure remain open.
 
 ```sh
 node tools/qualify-normal-index.mjs TECOS_ROOT PACKET_OUTPUT INDEX_REPORT.json
 node tools/qualify-editor-line.mjs TECOS_ROOT PACKET_OUTPUT HEADER_REPORT.json
-node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT BAZA.COM BUILD.json CORE.json core
-node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT BAZA.COM BUILD.json NORMAL.json normalization
+node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT BAZC.COM BUILD.json CORE.json core
+node tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT BAZC.COM BUILD.json NORMAL.json normalization
 ```
 
 Use the bounded resource adapter for each integration group. Groups keep one

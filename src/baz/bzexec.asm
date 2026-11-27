@@ -10,7 +10,7 @@
 ; column, the transfer module's error
 ; raise and RT_EXIT. So a program prints
 ; and fails under BAZ as it does when
-; BAZA compiles it.
+; BAZC compiles it.
 
 BZLADDR   EQU   $0D
 
@@ -274,7 +274,7 @@ xPrint:
   call nz,RT_PRINT
   jr xpDrop      ; the slot freed
 
-; A number, as BAZA's code prints it:
+; A number, as BAZC's code prints it:
 ; the formatter's text, then a space
 ; written after it.
 
@@ -334,7 +334,7 @@ xpSpace:
   jr xpAfter     ; what follows
 
 ; TAB(n) and SPC(n), n a checked byte,
-; as BAZA's code has them: TAB moves to
+; as BAZC's code has them: TAB moves to
 ; column n, printing nothing when PRINT
 ; is there or past it, and SPC prints n
 ; spaces. A semicolon is implied after
@@ -371,7 +371,7 @@ xpSpc:
 ; expression stored in its cell, an
 ; integer through F32I16, which floors
 ; it and raises ILLEGAL QUANTITY out of
-; range, as BAZA's code does.
+; range, as BAZC's code does.
 
 xLetV:
   ld a,(hl)      ; the name's kind
@@ -451,7 +451,7 @@ xlStr:
 
 ; An array element: the subscripts, =
 ; and the value, then AR_ADR's element,
-; as BAZA's code stores one, an integer
+; as BAZC's code stores one, an integer
 ; through F32I16.
 
 xlArr:
@@ -800,7 +800,7 @@ ctxBoot:
 ; start is stored, the limit handed to
 ; FORLIM, and the frame pushed by the
 ; runtime's FORPUSH, or FORPUSHI for an
-; integer, as BAZA's code does. The
+; integer, as BAZC's code does. The
 ; body FORPUSH records is the code
 ; written in the nine bytes after FOR:
 ; LD HL with the statement's end, LD DE
@@ -987,7 +987,7 @@ xGosub:
   jp runLine
 
 ; ON n GOTO or GOSUB a list of lines:
-; n a checked byte, as BAZA's code has
+; n a checked byte, as BAZC's code has
 ; it, then the nth line, or the next
 ; statement when there is none. GOSUB
 ; returns after the list.
@@ -1082,7 +1082,7 @@ xReturn:
   call CT_RET    ; HL = the return
   jp (hl)        ; forRes, through it
 
-; Run-time errors, raised as BAZA's
+; Run-time errors, raised as BAZC's
 ; code raises them: HL the line, DE the
 ; message and B its length, then the
 ; transfer module's GORAIS, which
