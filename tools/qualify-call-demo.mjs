@@ -22,7 +22,7 @@ m.type('BAZC BOUNCE\r');assert.match(m.expect(/A>$/,{maxCycles:600000000}),/COM 
 m.type('BOUNCE\r');run(150000000);
 let s=vdp();
 assert.deepEqual(Array.from(s.registers.slice(0,8)),[0,0xc2,6,0x80,0,0x36,7,1],'Graphics I with 16x16 sprites');
-const title=' BAZC BASIC ON THE PICO9918 ';
+const title=' BAZ BASIC ON THE PICO9918 ';
 assert.equal(Buffer.from(s.vram.slice(0x1802,0x1802+title.length)).toString('latin1'),title,'the title in the name table');
 assert.equal(s.vram[0x1800],8,'the brick wall');
 const attrs=a=>Array.from(a.slice(0x1b00,0x1b18));

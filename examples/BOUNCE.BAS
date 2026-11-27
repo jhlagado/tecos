@@ -1,4 +1,4 @@
-10 REM Bounce: sprites on the PICO9918 from BAZC BASIC
+10 REM Bounce: sprites on the PICO9918 from BAZ BASIC
 20 REM Tap A left, D right, W up or S down, or use the
 25 REM arrow keys. Q quits
 30 REM The ROM services: video claims the screen,
@@ -33,7 +33,7 @@
 320 CALL vf, hl = l, de = 1, a = 8: CALL vf, hl = l + 31, de = 1, a = 8: NEXT
 330 FOR i = 1 TO 40: r = 2 + INT(RND(1) * 20): c = 1 + INT(RND(1) * 30)
 340 CALL vf, hl = 6144 + 32 * r + c, de = 1, a = 1 + INT(RND(1) * 2): NEXT
-350 t$ = " BAZC BASIC ON THE PICO9918 "
+350 t$ = " BAZ BASIC ON THE PICO9918 "
 360 CALL vw, hl = 6146, de = t$, bc = LEN(t$)
 370 REM Sprite patterns: a ball and a ship
 380 s$ = "": FOR i = 1 TO 64: READ v: s$ = s$ + CHR$(v): NEXT
