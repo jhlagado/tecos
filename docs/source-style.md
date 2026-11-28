@@ -56,8 +56,10 @@ Break at phrases that read sensibly alone. Margin blocks start with `;` in colum
 and have a blank line on both sides. File boundaries need no extra blank line.
 A code label has its own blank line above, including after a routine header.
 
-An inline comment starts with `;` at column 18. Leave at least two spaces after
-the code and a space after the semicolon. Attached continuation comments start
+An inline comment starts with `;` at column 18. Where the code runs past column
+15, so two spaces before 18 can't be had, it starts at column 21 instead, and
+code past column 18 takes no inline comment (Origo MD-19). Leave at least two
+spaces after the code and a space after the semicolon. Attached continuation comments start
 at the same column. Move a note to preceding margin prose when the code leaves
 too little room. Preserve its attachment and meaning.
 

@@ -113,10 +113,11 @@ export function checkBundle(entries, exceptions = [], protectedRows = []) {
       if (line.startsWith(';@') && !exactProtected) fail(e.path, n, 'protected-row', 'annotation needs exact reviewed row identity');
       if (!t.length) {
         if (row.comment < 0) continue;
-        if (row.comment !== 0 && row.comment !== 17) issue('inline-column', 'comment starts at column1 or18');
-        if (row.comment === 17) {
-          const prior = rows[i - 1];
-          if (!prior || prior.comment !== 17 || (!prior.tokens.length && !lines[i - 1].startsWith('                 ;'))) fail(e.path, n, 'continuation', 'column18 continuation needs attached preceding inline comment');
+        if (row.comment !== 0 && row.comment !== 17 && row.comment !== 20) issue('inline-column', 'comment starts at column1, 18 or 21 (MD-19)');
+        if (row.comment === 17 || row.comment === 20) {
+          // A continuation keeps the column of the inline comment above it.
+          const prior = rows[i - 1], lead = ' '.repeat(row.comment) + ';';
+          if (!prior || prior.comment !== row.comment || (!prior.tokens.length && !lines[i - 1].startsWith(lead))) fail(e.path, n, 'continuation', 'continuation needs the attached inline comment above at its column');
         } else {
           const margin = k => k >= 0 && k < lines.length && lines[k].startsWith(';');
           if (!margin(i - 1) && i > 0 && lines[i - 1] !== '') issue('prose-boundary', 'margin prose block needs blank above');
@@ -124,7 +125,10 @@ export function checkBundle(entries, exceptions = [], protectedRows = []) {
         }
         continue;
       }
-      if (row.comment >= 0 && row.comment !== 17) issue('inline-column', 'inline semicolon must be column18; use preceding prose if code cannot fit');
+      // MD-19: column 18 when the code ends by column 15, column 21 when it
+      // ends by 18, and none past 18.
+      const codeEnd = row.body.trimEnd().length, want = codeEnd <= 15 ? 17 : codeEnd <= 18 ? 20 : -1;
+      if (row.comment >= 0 && row.comment !== want) issue('inline-column', want < 0 ? 'code past column 18 takes no inline comment; use preceding prose' : `inline semicolon must be column${want + 1} (MD-19); use preceding prose if code cannot fit`);
       if (row.comment >= 0 && row.body.length - row.body.trimEnd().length < 2) fail(e.path, n, 'inline-gap', 'at least two spaces between code and inline semicolon');
       if (row.comment >= 0 && line.length > row.comment + 1 && line[row.comment + 1] !== ' ') fail(e.path, n, 'comment-gap', 'space after inline semicolon');
       let op = 0;
