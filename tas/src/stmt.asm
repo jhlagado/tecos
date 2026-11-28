@@ -175,6 +175,8 @@ doLabel:
   call here      ; DE is the cursor's
                  ; address: the value.
   pop hl         ; HL is the record.
+  call waitAdd   ; A global label waits
+                 ; for its class.
   ld c,0         ; A label's value is
                  ; never negative.
 

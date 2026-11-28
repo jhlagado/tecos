@@ -131,6 +131,9 @@ dbgSym:
                  ; for a label.
   jr z,.equ
   or $10
+  bit 0,c        ; A data label sets bit
+  jr z,.equ      ; file bit 3.
+  or $08
 
 .equ:
   ld (DBGFLG),a

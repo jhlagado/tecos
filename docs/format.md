@@ -56,8 +56,15 @@ equate, has one. Private (local) names are not in the file.
 | 6 | Defined, always set |
 | 5 | A negative equate: the value is less 65,536 |
 | 4 | A label; clear for an equate |
-| 3 | Zero |
+| 3 | A data label: its bytes are data. Clear for code, unclassified labels and equates |
 | 2–0 | The name's high bits |
+
+A label is data when the next statement that places bytes is a data directive
+(`DB`, `DW`, `DS`, `ISTR`, `CSTR`, `PSTR`), across any `ORG`. An instruction
+makes its labels code, and a label with no such statement after it, such as one
+at the end of the file, stays clear, which reads as code. A run of more than
+eight labels with no statement between them reads as code past the eighth. An
+equate is never data. Earlier files, which have bit 3 clear, read as all code.
 
 The name is three RADIX-40 words over ` ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_`,
 in that order from 0: characters 1–3, 4–6, and 7–8 in the third word, each word

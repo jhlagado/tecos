@@ -141,9 +141,20 @@ FLNEG     EQU   $40
 
 FLKIND    EQU   $30
 
+; A data label: the bytes after it are
+; data. The name's end bit replaced the
+; length, so bit 0 is free.
+
+FLDATA    EQU   $01
+
 ; Undefined: private. Defined: a label.
 
 FLPRIV    EQU   $08
+
+; The most labels that wait for their
+; class at once: a longer run is code.
+
+WAIT_MAX  EQU   8
 
 ; The longest name.
 

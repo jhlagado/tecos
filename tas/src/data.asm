@@ -410,7 +410,13 @@ SBINS     EQU   DBGFCB+36
 
 ; The image starts here.
 
-HEXMODE   EQU   SBINS+2*SBINCNT
+; The labels waiting for their class:
+; the count, then their records.
+
+WAITC     EQU   SBINS+2*SBINCNT
+WAITN     EQU   WAITC+1
+
+HEXMODE   EQU   WAITN+2*WAIT_MAX
 HXREADY   EQU   HEXMODE+1
 HXHEAD    EQU   HXREADY+1
 HXTAIL    EQU   HXHEAD+2

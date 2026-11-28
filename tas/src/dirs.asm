@@ -93,6 +93,8 @@ doOrg:
 ; are emitted.
 
 doDs:
+  call waitData  ; The waiting labels
+                 ; are data.
   call exprCon
   ld a,b         ; A driver's sizes
                  ; cannot depend on its
@@ -302,6 +304,8 @@ absQ:
 ; by item.
 
 doDb:
+  call waitData  ; The waiting labels
+                 ; are data.
 
 .item:
   call roomQ     ; A long line needs
@@ -378,6 +382,8 @@ doDb:
 ; pending reference.
 
 doDw:
+  call waitData  ; The waiting labels
+                 ; are data.
   call roomQ     ; A long line needs
                  ; room item by item.
   call expr      ; Each value of the
@@ -478,6 +484,8 @@ pendData:
 ; the last byte.
 
 doCstr:
+  call waitData  ; The waiting labels
+                 ; are data.
   ld a,1         ; Mode 1 for string.
   jr alone
 
@@ -485,6 +493,8 @@ doCstr:
 ; the text.
 
 doPstr:
+  call waitData  ; The waiting labels
+                 ; are data.
   ld a,2         ; Mode 2 for string.
   jr alone
 
@@ -492,6 +502,8 @@ doPstr:
 ; last byte.
 
 doIstr:
+  call waitData  ; The waiting labels
+                 ; are data.
   ld a,3         ; Mode 3 for string.
 
 ; alone requires the one quoted string,
@@ -510,3 +522,88 @@ alone:
                  ; out.
   jp stmtEnd     ; The statement ends
                  ; here.
+
+; waitAdd makes the global label whose
+; record is HL wait for its class. A
+; private label is not in the file. HL
+; and the other registers are kept.
+
+waitAdd:
+  push af
+  push bc
+  push de
+  ld b,h         ; BC is the record.
+  ld c,l
+  ld a,(PRIVF)
+  or a
+  jr nz,.keep    ; Private: no class.
+  ld a,(WAITC)
+  cp WAIT_MAX
+  jr nc,.keep    ; A full run: the rest
+                 ; read as code.
+  add a,a        ; Two bytes an entry.
+  ld e,a
+  ld d,0
+  ld hl,WAITN
+  add hl,de      ; HL at the new entry.
+  ld (hl),c
+  inc hl
+  ld (hl),b
+  ld hl,WAITC
+  inc (hl)       ; One more label waits.
+
+.keep:
+  ld h,b         ; HL is the record.
+  ld l,c
+  pop de
+  pop bc
+  pop af
+  ret
+
+; waitCode ends every wait: the labels
+; before an instruction are code. A is
+; kept.
+
+waitCode:
+  push af
+  xor a
+  ld (WAITC),a
+  pop af
+  ret
+
+; waitData marks the labels waiting for
+; their class as data, and ends the
+; wait. Every register is kept.
+
+waitData:
+  push af
+  push bc
+  push de
+  push hl
+  ld a,(WAITC)
+  or a
+  jr z,.done
+  ld b,a         ; B counts the entries.
+  ld hl,WAITN
+
+.loop:
+  ld e,(hl)      ; DE is the record.
+  inc hl
+  ld d,(hl)
+  inc hl
+  push hl        ; The next entry waits.
+  ex de,hl       ; HL is the record.
+  ld de,RFLAG
+  add hl,de      ; HL at its flags.
+  set 0,(hl)     ; FLDATA: data.
+  pop hl         ; The next entry.
+  djnz .loop
+  xor a
+  ld (WAITC),a
+
+.done:
+  pop hl
+  pop de
+  pop bc
+  pop af
+  ret

@@ -11,6 +11,8 @@
 ; encode, which ends the statement.
 
 doIns:
+  call waitCode  ; An instruction ends
+                 ; any wait: code.
   ld (FORMP),de  ; The entry waits while
                  ; the operands are
                  ; parsed.
