@@ -1,7 +1,7 @@
 // Native-TAS differential binding for compact arithmetic dependency groups.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {encodeFixups,decodeFixups} from './numeric-binding-format.mjs';
 import {arithmeticBindingInclude,arithmeticTrials} from './arithmetic-binding-format.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';

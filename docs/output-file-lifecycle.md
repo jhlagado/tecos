@@ -15,7 +15,7 @@ ends compilation with the capacity diagnostic. Success returns an open
 flushes any partial output record then checks the output close. It clears
 `OUTOPEN` before further cleanup to prevent a second close. `NOFINAL` checks
 that the COM name is still absent. A successful rename clears `OWNED` and
-prints the success message. `FINISH` restores DMA and exits to TEC-OS with
+prints the success message. `FINISH` restores DMA and exits to Tecos with
 status0. `PUBLISH` always ends compilation.
 
 I/O failures enter `ERROR`. The primary diagnostic is printed before any

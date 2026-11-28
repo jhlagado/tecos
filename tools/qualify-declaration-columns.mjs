@@ -1,10 +1,10 @@
 // Pure formatting proof: unchanged parsed fields, native bytes and every
-// compiler symbol. Both sides assemble with native TAS under pinned TEC-OS.
+// compiler symbol. Both sides assemble with native TAS under pinned Tecos.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {resolve,basename} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {unpackFile} from './pack-com.mjs';
 const [root,packet,baseline,out,baselineCommit='b7eca11fef3620501d1487f3b5a54485174bc565',mode='declarations']=process.argv.slice(2),h=await createHarness(root,packet);
 assert.ok(['declarations','comments'].includes(mode));

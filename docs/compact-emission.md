@@ -14,9 +14,9 @@ helper grows from 9 to 19 bytes; it uses no additional CPU stack space.
 
 The baseline is compiler commit `70ba7db` and the qualified game whose SHA-256 is
 `841e208da7603054ed3e86d9f52a58c7de87f0a7a4c29e5d1f41599971733ee0`.
-Both builds compile the identical `programs/CAVBASIC.BAS` from TEC-OS audit
+Both builds compile the identical `programs/CAVBASIC.BAS` from Tecos audit
 commit `eb546f9`. Native TAS assembles the compiler and runtime templates; the
-compiler executes under the pinned TEC-OS harness.
+compiler executes under the pinned Tecos harness.
 
 | Measurement | Baseline | Compact source coordinates |
 |---|---:|---:|
@@ -40,7 +40,7 @@ The old recorder prefix and helper cost 87 Z80 T-states. The compact prefix and
 helper cost 157: 70 more per executed statement, before platform wait states.
 This is an explicit size/speed trade-off.
 
-A paired 16-command walk under the current TEC-OS emulator produced identical
+A paired 16-command walk under the current Tecos emulator produced identical
 output and used 35,699,876 cycles before and 33,378,301 afterward, a 6.5% reduction.
 The string collector ran 31 times before and five afterward. Extra free memory
 reduces collection pressure on this route, despite the slower individual stamp.
@@ -55,7 +55,7 @@ includes both string functions and collection; 920 is not the collector alone.
 
 ## Qualification
 
-The separate TEC-OS candidate checkout passed the existing differential test:
+The separate Tecos candidate checkout passed the existing differential test:
 480 commands in 36 scenarios, comparing output, all 24 object locations, all
 persistent scalar fields and RNG state after each command, including a complete
 full-score treasure-return route. Its scenario loader recognises the compact

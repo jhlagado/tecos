@@ -1,5 +1,5 @@
 // Origo's fixed columns for handwritten labelled data/EQU declarations.
-// The caller supplies the pinned TEC-OS parseLine result; quoted text is never
+// The caller supplies the pinned Tecos parseLine result; quoted text is never
 // split on semicolons or rewritten here. Columns are one-based, spaces only.
 export const declarationColumns={label:1,directive:11,operand:17};
 const data=new Set(['DB','DW','DS','DEFB','DEFW','DEFS','DEFM']);

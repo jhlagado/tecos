@@ -2,7 +2,7 @@
 // emulated TEC-1G, and print the cycles each takes less its start-up cost.
 // node tools/bench-mbasic.mjs TECOS-ROOT PACKET BAZC.COM MBASIC.COM|- [names]
 import {readFileSync,readdirSync} from 'node:fs';
-import {createHarness} from './tec-os-harness.mjs';
+import {createHarness} from './tecos-harness.mjs';
 const [root,packet,bazaPath,mbasicPath,...only]=process.argv.slice(2);
 const h=await createHarness(root,packet),dir=new URL('../bench/',import.meta.url);
 const limit=30000000000;

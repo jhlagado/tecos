@@ -2,7 +2,7 @@
 // The RAM callback is separate from the compiler's real BDOS writer gate.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 import {verifyArithmeticMetadata,boundArithmeticGroup,arithmeticSources} from './arithmetic-binding-format.mjs';
 import {encodeFixups} from './numeric-binding-format.mjs';

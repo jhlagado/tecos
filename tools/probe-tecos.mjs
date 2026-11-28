@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,verifyRom,sha} from './tec-os-harness.mjs';
+import {createHarness,verifyRom,sha} from './tecos-harness.mjs';
 const [root,packet,out]=process.argv.slice(2),h=await createHarness(root,packet);
 const bad=Uint8Array.from(h.rom);bad[0]^=1;assert.throws(()=>verifyRom(bad));
 const source=readFileSync(new URL('../test/programs/probe.asm',import.meta.url),'utf8');

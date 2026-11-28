@@ -2,7 +2,7 @@
 // inspection protocol, never the production BASIC error implementation.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 const [root,packet,out]=process.argv.slice(2);await checkAssemblyStyle(root);const h=await createHarness(root,packet),source=readFileSync(new URL('../test/programs/ctrun.asm',import.meta.url),'utf8'),library=readFileSync(new URL('../src/runtime/control.asm',import.meta.url),'utf8');const native=h.assemble(source,'CTFRAME',{'CONTROL.ASM':library}),repeat=h.assemble(source,'CTFRAME',{'CONTROL.ASM':library});assert.deepEqual(native.bytes,repeat.bytes);const tag=Buffer.from(native.bytes).indexOf('BZCT');assert.ok(tag>0);const names=['MAIN','TICK','CHECK','MODE','LASTERR','BASEARG','LIMITARG','CONTARG','LINEARG','RT_CTX','CTBASE','CTLIMIT','CTNEXT','CTOOM','CTRETMSG','TARGETA','TARGETB','STKBASE','STKTOP'],a=Object.fromEntries(names.map((n,i)=>[n,native.bytes[tag+4+i*2]|native.bytes[tag+5+i*2]<<8]));
 const rows=[];let operations=0;

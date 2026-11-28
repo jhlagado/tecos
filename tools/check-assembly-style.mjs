@@ -1,6 +1,6 @@
 import {declarationFaults} from './declaration-columns.mjs';
-// Apply pinned TEC-OS checks plus the Origo declaration-column refinement.
-// The checker is TEC-OS's at styleCheckerCommit, placed in the harness
+// Apply pinned Tecos checks plus the Origo declaration-column refinement.
+// The checker is Tecos's at styleCheckerCommit, placed in the harness
 // root's style/ by tools/setup-native.sh, and Names (Origo MD-16) holds
 // every source listed in tools/names-swept.json.
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import {createHash} from 'node:crypto';
 export async function checkAssemblyStyle(root,reportPath){
 if(!root)throw Error('usage: check-assembly-style.mjs TECOS_ROOT [REPORT.json]');
 const inputs=JSON.parse(readFileSync(new URL('../test/native-inputs.json',import.meta.url)));
-for(const path of ['tools/lib/style.mjs','tools/lib/style-compact.mjs']){const bytes=readFileSync(resolve(root,'style',path)),actual=createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex');assert.equal(actual,inputs.styleSources.find(f=>f.path===path)?.sha,'pinned TEC-OS checker '+path);}
+for(const path of ['tools/lib/style.mjs','tools/lib/style-compact.mjs']){const bytes=readFileSync(resolve(root,'style',path)),actual=createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex');assert.equal(actual,inputs.styleSources.find(f=>f.path===path)?.sha,'pinned Tecos checker '+path);}
 const {checkCompactSource,checkNames}=await import(pathToFileURL(resolve(root,'style/tools/lib/style-compact.mjs'))),{parseLine}=await import(pathToFileURL(resolve(root,'style/tools/lib/style.mjs')));
 const swept=JSON.parse(readFileSync(new URL('./names-swept.json',import.meta.url)));
 const entries=JSON.parse(readFileSync(new URL('./assembly-routines.json',import.meta.url))),exceptions=JSON.parse(readFileSync(new URL('./assembly-exceptions.json',import.meta.url)));

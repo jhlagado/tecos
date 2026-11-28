@@ -2,7 +2,7 @@
 // reference. Separate profile/structural cases do not claim historical identity.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 import {keywordTable} from './keyword-table.mjs';
 const [root,packet,referencePath,out]=process.argv.slice(2);await checkAssemblyStyle(root);const h=await createHarness(root,packet),source=readFileSync(new URL('../test/programs/lexrun.asm',import.meta.url),'utf8'),library=readFileSync(new URL('../src/lex.asm',import.meta.url),'utf8'),vocabulary=readFileSync(new URL('../test/token-spellings.json',import.meta.url),'utf8'),table=readFileSync(new URL('../src/generated/keywords.inc',import.meta.url),'utf8');assert.equal(table,keywordTable(vocabulary),'exact approved generated vocabulary');const includes={'LEX.ASM':library,'UPPER.ASM':readFileSync(new URL('../src/upper.asm',import.meta.url),'utf8'),'KEYWORDS.INC':table};const native=h.assemble(source,'LEXTEST',includes),repeat=h.assemble(source,'LEXTEST',includes);assert.deepEqual(native.bytes,repeat.bytes);const tag=Buffer.from(native.bytes).indexOf('BZLX');assert.ok(tag>0);const names=['MAIN','TICK','CHECK','INPUT','KTOKEN','GUARDLO','GUARDHI','STKBASE','STKTOP','UPPER','KEYWORDS'],a=Object.fromEntries(names.map((n,i)=>[n,native.bytes[tag+4+i*2]|native.bytes[tag+5+i*2]<<8]));

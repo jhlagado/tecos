@@ -1,11 +1,11 @@
 # BAZ
 
-BAZ is a BASIC for TEC-OS, in two parts that run the same language the
+BAZ is a BASIC for Tecos, in two parts that run the same language the
 same way. `BAZ` is the interpreter: a program is written in TED and run at
 once, as often as it takes to get it right. `BAZC` is the compiler, the
 step after that: it turns the finished program into a standalone `.COM`
 that loads at `0100h` and runs faster, needing neither the compiler nor
-its library. Both run on TEC-OS, or a CP/M 2.2 system with the same BDOS
+its library. Both run on Tecos, or a CP/M 2.2 system with the same BDOS
 behaviour that lets the running program use the restart vectors `RST 1`
 to `RST 5`. The project was called Baza until November 2026, and its
 compiler BAZA, so older records use those names.
@@ -38,7 +38,7 @@ writes `HELLO.COM` on the same drive. The program is written under a
 temporary name and replaces an existing `HELLO.COM` only when the compile
 succeeds, so a failed compile leaves the old one. A read-only `HELLO.COM`
 is not replaced. A failure sets the return code FF00h, as TAS does, so in
-a TEC-OS command line an `&` piece after it is skipped: `BAZC BAD &TIMES`
+a Tecos command line an `&` piece after it is skipped: `BAZC BAD &TIMES`
 runs `TIMES` only when the compile succeeds. A `!` piece always runs. The
 compiler needs two files, on the current drive or on the drive `BAZC.COM`
 was loaded from:
@@ -84,7 +84,7 @@ every departure from the reference, and
   compacting collector.
 - **Arrays** of numbers, integers and strings with any number of
   subscripts.
-- **Machine code:** `DEF CALL` names a TEC-OS ROM service, an entry of a
+- **Machine code:** `DEF CALL` names a Tecos ROM service, an entry of a
   service in memory or an address, `CALL` runs it with registers loaded
   and `REG` reads what it returned. `VARPTR` gives a variable's address. This is how a program drives the
   PICO9918 or makes a sound. See [docs/call.md](docs/call.md) and
@@ -116,7 +116,7 @@ Host checks need Node 20 or later and no packages: `npm test` and
 `npm run check`. They check the specification, the stored evidence and the
 persisted native outputs; they do not run the compiler.
 
-The native build and tests run the pinned TEC-OS ROM and TAS assembler in
+The native build and tests run the pinned Tecos ROM and TAS assembler in
 an emulator. Prepare them once with Node 24.22.1 first on `PATH`:
 
 ```bash
@@ -134,7 +134,7 @@ node tools/qualify-native-slice.mjs WORK/tecos-root WORK/packet/output dist/BAZC
 ```
 
 [docs/native-harness.md](docs/native-harness.md) describes the harness and
-the archive it needs. Assembly follows the compact TEC-OS style that
+the archive it needs. Assembly follows the compact Tecos style that
 `npm run check:asm` enforces, described in
 [docs/assembly-style.md](docs/assembly-style.md).
 

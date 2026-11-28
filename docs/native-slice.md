@@ -1,6 +1,6 @@
 # BZ2 first native slice
 
-This development implementation compiles numbered PRINT quoted strings, semicolon concatenation, colon sequencing, END, GOTO/GO TO, GOSUB/RETURN, scalar-string LET/assignment/PRINT and REM through native BAZC.COM under TEC-OS. Editor-stream normalization first sorts/replaces/deletes numbered lines into an owned canonical temporary. Three compiler scans then validate/count, confirm layout and stream native Z80 output; runtime templates use absolute addresses. BAS-first/BAZ-fallback and explicit extensions, source-drive output, independent FCB/DMA state, unique temporary names, checked writes/closes and final rename are implemented. Changed-source CRC16/layout checks precede publication. CRC16 is a finite change detector, not collision-proof source authentication.
+This development implementation compiles numbered PRINT quoted strings, semicolon concatenation, colon sequencing, END, GOTO/GO TO, GOSUB/RETURN, scalar-string LET/assignment/PRINT and REM through native BAZC.COM under Tecos. Editor-stream normalization first sorts/replaces/deletes numbered lines into an owned canonical temporary. Three compiler scans then validate/count, confirm layout and stream native Z80 output; runtime templates use absolute addresses. BAS-first/BAZ-fallback and explicit extensions, source-drive output, independent FCB/DMA state, unique temporary names, checked writes/closes and final rename are implemented. Changed-source CRC16/layout checks precede publication. CRC16 is a finite change detector, not collision-proof source authentication.
 
 The compiler does not yet implement numeric variables, general expressions, numerical functions, arrays, loops, IF/ON, DATA, general strings or BASIC file channels. Unsupported constructs in the retained logical program diagnose the incomplete slice. This is an implementation milestone of the approved language, not a reduced replacement dialect or full compatibility claim. Historical deferred-error lowering remains required for the complete parser.
 
@@ -16,9 +16,9 @@ node tools/build-native.mjs TECOS_ROOT PACKET_OUTPUT build/BAZC.COM BUILD_REPORT
 python tools/run-bounded.py --limit-mb 640 --seconds 60 --report RESOURCE_REPORT.json --lock HEAVY_LOCK -- node --max-old-space-size=480 tools/qualify-native-slice.mjs TECOS_ROOT PACKET_OUTPUT build/BAZC.COM BUILD_REPORT.json CORE_REPORT.json core
 ```
 
-TAS and Baza execute Z80 instructions under the actual pinned TEC-OS ROM and card/BDOS model. Host tools package already native-assembled template bytes, prepare cards, inspect results and validate evidence; they are not a host BASIC compiler. Delivered BAZC.COM needs no host tooling or external Baza runtime. The implementation uses TEC-OS function108 for status; pure CP/M2.2 portability is not yet qualified.
+TAS and Baza execute Z80 instructions under the actual pinned Tecos ROM and card/BDOS model. Host tools package already native-assembled template bytes, prepare cards, inspect results and validate evidence; they are not a host BASIC compiler. Delivered BAZC.COM needs no host tooling or external Baza runtime. The implementation uses Tecos function108 for status; pure CP/M2.2 portability is not yet qualified.
 
-Private dist/BAZC.COM and dist/HELLO.COM are development artifacts, not a release. Copy BAZC.COM and examples/HELLO.BAS onto TEC-OS media, invoke BAZC HELLO and then HELLO. The compiler refuses an existing HELLO.COM; use fresh media or a new source stem rather than overwrite it.
+Private dist/BAZC.COM and dist/HELLO.COM are development artifacts, not a release. Copy BAZC.COM and examples/HELLO.BAS onto Tecos media, invoke BAZC HELLO and then HELLO. The compiler refuses an existing HELLO.COM; use fresh media or a new source stem rather than overwrite it.
 
 ## Executed qualification and limits
 
@@ -36,9 +36,9 @@ A post-review source-format escape was corrected: READBYTE now admits only print
 
 ## Assembly source discipline
 
-The handwritten sources follow the pinned TEC-OS compact layout and caller
+The handwritten sources follow the pinned Tecos compact layout and caller
 contracts; see [assembly-style.md](assembly-style.md). Native builds enforce
-the original TEC-OS checker. The source-only migration preserves every
+the original Tecos checker. The source-only migration preserves every
 compiler/runtime symbol and production byte against the separately corrected
 footer-bounds baseline. Native source includes use flat 8.3 names.
 

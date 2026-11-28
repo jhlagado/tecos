@@ -1,7 +1,7 @@
 // Independent native TAS origins identify every selected INT address word.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {encodeFixups} from './numeric-binding-format.mjs';
 import {floorCanonical,floorTrials,floorSources,floorBindingInclude,verifyFloorMetadata} from './floor-binding-format.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';

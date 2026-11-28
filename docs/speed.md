@@ -87,7 +87,7 @@ first.
 
 ## Compiling
 
-The compiler writes its output a record at a time. On TEC-OS drive `A:`
+The compiler writes its output a record at a time. On Tecos drive `A:`
 every record goes straight to the card. Drive `B:` gathers them, so
 compiling there, with `BAZC B:NAME`, is quicker.
 

@@ -1,4 +1,4 @@
-// Column-layout units; integration uses the actual pinned TEC-OS parser.
+// Column-layout units; integration uses the actual pinned Tecos parser.
 import assert from 'node:assert/strict';
 import {declarationCode,declarationFaults} from '../tools/declaration-columns.mjs';
 const parsed=(label,mnemonic,operand,code)=>({label,mnemonic,operand,code:code??label+' '+mnemonic+' '+operand});

@@ -47,7 +47,7 @@ preserves IY/alternate registers. DM128 remains the fixed128-byte entry with
 the same contract as before; its reordered entry has no size increase. The
 formatter uses DMCOUNT with B=32. All existing fixed helpers remain available.
 
-Qualification uses real pinned TEC-OS ROM/CCP/BDOS and native TAS builds, with
+Qualification uses real pinned Tecos ROM/CCP/BDOS and native TAS builds, with
 host-seeded raw values only. `tools/qualify-formatter.mjs TECOS_ROOT PACKET OUT
 all` executes 2,110 cases: normal exponent boundaries, both signs, raw zeros,
 subnormals, invalid values, rounding/notation edges and seeded random normals.

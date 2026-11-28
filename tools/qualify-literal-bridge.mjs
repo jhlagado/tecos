@@ -1,7 +1,7 @@
 // Compiler-only overflow recovery; no BASIC expression acceptance claim.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 import {parseDecimal} from './numeric-reference.mjs';
 const [root,packet,out,argument]=process.argv.slice(2);

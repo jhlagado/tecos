@@ -2,7 +2,7 @@
 // code generation. Its origin follows the separately assembled console core.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 const [root,packet,coreReport,out,report]=process.argv.slice(2),h=await createHarness(root,packet),core=JSON.parse(readFileSync(coreReport));
 const source=readFileSync(new URL('../src/runtime/goto.asm',import.meta.url),'utf8'),addressSource=`GOBASE EQU $${core.addresses.app.toString(16)}\nRT_PRINT EQU $${core.addresses.print.toString(16)}\nRT_FAIL EQU $${core.addresses.fail.toString(16)}\nRT_COL EQU $${core.addresses.column.toString(16)}\nRT_CTX EQU $${core.addresses.context.toString(16)}\n`;
 assert.ok(Number.isInteger(core.addresses.fail));const wrapper='%include \"GOADDR.INC\"\n  ORG $0100\n  DS GOBASE-$0100\n%include \"GOTO.ASM\"\n',includes={'GOADDR.INC':addressSource,'GOTO.ASM':source};const a=h.assemble(wrapper,'RTGOTO',includes),b=h.assemble(wrapper,'RTGOTO',includes);assert.deepEqual(a.bytes,b.bytes);

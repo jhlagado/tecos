@@ -1,7 +1,7 @@
 // Native identity scanner, compared with actual historical scalar cell names.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 const [root,packet,referencePath,out]=process.argv.slice(2);
 await checkAssemblyStyle(root);const h=await createHarness(root,packet),read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),library=read('src/names.asm'),source=read('test/programs/namrun.asm'),includes={'NAMES.ASM':library,'SPACE.ASM':read('src/space.asm'),'UPPER.ASM':read('src/upper.asm')};

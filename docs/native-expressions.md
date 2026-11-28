@@ -4,7 +4,7 @@ SGN()/ABS() and current compiler/coverage figures extend this completed incremen
 see [native functions](native-functions.md). Figures below retain this baseline.
 
 The distributed compiler now lowers numeric scalar expressions through native
-BAZC.COM under pinned TEC-OS. It supports binary +, -, *, /, unary + and -,
+BAZC.COM under pinned Tecos. It supports binary +, -, *, /, unary + and -,
 parentheses and numeric scalar operands in LET and PRINT. Multiplication and
 division bind before addition and subtraction; intermediate operations round
 according to the approved finite binary32 contract. Existing literal/scalar

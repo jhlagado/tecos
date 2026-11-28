@@ -52,7 +52,7 @@ uses subnormal precision and retains the smallest normal only if rounding
 reaches it. Signed zero is always canonicalized positive.
 
 `tools/qualify-decimal.mjs TECOS_ROOT PACKET_OUTPUT REPORT.json` assembles the
-fixture twice using native TAS and executes it under real TEC-OS. The168root
+fixture twice using native TAS and executes it under real Tecos. The168root
 cases check exact values, cursor consumption, lexical options, long fields,
 exponent saturation, ties, overflow thresholds and the smallest-normal boundary.
 They also check source immutability, counted reads, the full400-byte work bound,

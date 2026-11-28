@@ -48,7 +48,7 @@ exact rules.
 
 Graphics, sound and the devices of the machines Microsoft BASIC shipped on
 are not provided. Console
-input and output use TEC-OS services.
+input and output use Tecos services.
 
 ## D5: dialect (BZ-31)
 
@@ -102,14 +102,14 @@ does.
   `IF A THEN IF B THEN X ELSE Y ELSE Z` works as in Level II. `ELSE`
   followed by a line number is a `GOTO`. IFs on one line nest eight
   deep.
-- `CLS` sends `ESC [2J ESC [H`, which the TEC-OS video terminal and a
+- `CLS` sends `ESC [2J ESC [H`, which the Tecos video terminal and a
   serial terminal both take as clear and home, then starts PRINT's
   column again.
 - `INKEY$` is the key waiting, or `""`, without waiting.
 - `INP(p)` reads Z80 port `p` and `OUT p,v` writes `v` to it. Both are
   bytes, checked as for `CHR$`. Ports belong to the machine: on a
   TEC-1G, `OUT` to port FFh changes the system latch and can stop
-  TEC-OS.
+  Tecos.
 - `STRING$(n,c)` repeats a character `n` times, from 0 to 255; `c` is a
   code or a string whose first character is used.
 - `RANDOMIZE n` seeds `RND` as `RND(-n)` does. `RANDOM`, and
@@ -137,7 +137,7 @@ does.
 - `PEEK(a)` and `POKE a,v` read and write Z80 memory. The address may be
   -32768 to 65535, as in Level II, so `PEEK(-1)` reads FFFFh; the
   reference takes 0 to 65535 only. A `POKE` can overwrite the program,
-  its variables or TEC-OS, as on the reference.
+  its variables or Tecos, as on the reference.
 - `TAB(n)`, `SPC(n)` and `POS(x)` behave as in the reference. A
   semicolon is implied after `TAB(` and `SPC(`. `POS` ignores its
   argument.

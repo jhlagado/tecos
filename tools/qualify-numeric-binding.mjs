@@ -1,7 +1,7 @@
 // Native stream binding and execution; RAM callback is not BDOS file acceptance.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {encodeFixups,decodeFixups} from './numeric-binding-format.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 import {format} from './numeric-reference.mjs';

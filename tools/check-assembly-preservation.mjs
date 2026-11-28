@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 const [root,packet,baseline,out]=process.argv.slice(2);
 if(!out)throw Error('usage: check-assembly-preservation.mjs TECOS_ROOT PACKET BASELINE_DIR REPORT');
 const h=await createHarness(root,packet),read=p=>readFileSync(p,'utf8');

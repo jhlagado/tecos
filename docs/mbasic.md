@@ -1,7 +1,7 @@
 # Baza and Microsoft BASIC-80
 
 Microsoft BASIC-80 (`MBASIC.COM`) is the usual interpreted BASIC for CP/M.
-It runs under TEC-OS on the emulated TEC-1G, so it serves as a baseline
+It runs under Tecos on the emulated TEC-1G, so it serves as a baseline
 for Baza: for speed, with the programs in `bench/`, and for the language.
 This page records the comparison made for the first release and what was
 decided from it. The copy used reports itself as BASIC-85 Rev. 5.29. It is
@@ -21,7 +21,7 @@ emulated machine:
 | Port input and output | `INP`, `OUT`, `WAIT` | `INP`, `OUT`, `WAIT` |
 | Memory | `PEEK`, `POKE`, `VARPTR` | `PEEK`, `POKE`, `VARPTR` |
 | Machine code at an address | `CALL name(arguments)`, `USR` | `DEF CALL name = address`, `CALL` |
-| A TEC-OS ROM service | Only through a routine poked into memory | `DEF CALL name = ROM n` |
+| A Tecos ROM service | Only through a routine poked into memory | `DEF CALL name = ROM n` |
 | A named service's entry | Only through a poked routine | `DEF CALL name = "SERVICE", version, entry` |
 | Registers in | Pointers to the arguments in HL, DE and BC | Any of A, B, C, D, E, H, L, BC, DE, HL by name |
 | Registers out | Stored by the routine, read with `PEEK` | `REG("HL")` and the rest |

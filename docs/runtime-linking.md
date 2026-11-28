@@ -38,7 +38,7 @@ The packed compiler remains 13,184 bytes.
 ## Measured applications
 
 With the same initial Caverns BASIC source, the COM decreased from 42,240 to
-38,912 bytes. It compiles and runs with the normal TEC-OS shell resident.
+38,912 bytes. It compiles and runs with the normal Tecos shell resident.
 BOUNCE.BAS decreased from 20,736 to 18,944 bytes and retains its sprite controls.
 TIMES.BAS stays within its previous 9,600-byte record-padded file size.
 The subsequent Caverns BASIC table caching and gameplay trial is 38,272 bytes;
@@ -89,7 +89,7 @@ statement code (`src/scan.asm`, STATEMEN). Numbered comment lines still take
 four-byte entries in the compiler's line table (`src/lines.asm`, LNOTE), and
 source-line length and compilation capacity limits still apply.
 
-The author-refined TEC-OS Caverns source expanded its compact copyright,
+The author-refined Tecos Caverns source expanded its compact copyright,
 provenance and recovery header from three to seven REM lines. Native rebuilding
 with this compiler produced the identical 39,680-byte executable (SHA-256
 `b18a568223a9862117db8c815504e1a43038a9765c0e815a5c59d940874dbf8d`).

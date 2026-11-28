@@ -6,7 +6,7 @@
 // The first assembly must reproduce the template the compiler carries now.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 
 const [root,packet,out]=process.argv.slice(2);
 assert.ok(root&&packet&&out,'usage: measure-layout.mjs TECOS_ROOT PACKET_OUTPUT REPORT.json');

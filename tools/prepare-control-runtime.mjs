@@ -1,7 +1,7 @@
 // Package a selectively linked native control module; no host Z80 emission.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from '../tools/tec-os-harness.mjs';
+import {createHarness,sha} from '../tools/tecos-harness.mjs';
 const [root,packet,corePath,goPath,out,report]=process.argv.slice(2);
 const h=await createHarness(root,packet),core=JSON.parse(readFileSync(corePath)),go=JSON.parse(readFileSync(goPath));
 assert.equal(core.templateSha256,go.consoleTemplateSha256);

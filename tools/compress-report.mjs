@@ -11,7 +11,7 @@
 // build.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness} from './tec-os-harness.mjs';
+import {createHarness} from './tecos-harness.mjs';
 const [root,packet,out]=process.argv.slice(2);
 assert.ok(root&&packet&&out,'usage: compress-report.mjs TECOS_ROOT PACKET_OUTPUT OUT.json');
 const h=await createHarness(root,packet);

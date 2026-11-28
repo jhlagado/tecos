@@ -59,7 +59,7 @@ smaller.
   oracles and two identical builds.
 - The call demonstration passes. Its second program is now written to the
   card before boot: written from the host into the image under a running
-  TEC-OS, it could collide with blocks in the disk cache, depending on
+  Tecos, it could collide with blocks in the disk cache, depending on
   the layout `BOUNCE.COM` leaves.
 - The 381 corpus and sample programs compiled and run by both compilers
   print the same, except five that print layout or timing: `FRE`,
@@ -122,7 +122,7 @@ programs print as before, but for the five that print layout or timing.
   longer by a `GOTO` or `THEN n`: a program whose only jumps are those,
   and which uses no such module, carries the console core alone. Such a program of four lines falls from 933 logical bytes to
   496, a 512-byte file instead of 1,024.
-- **^C gives the vectors back.** TEC-OS warm boots straight from the
+- **^C gives the vectors back.** Tecos warm boots straight from the
   BDOS on a ^C typed at the start of an `INPUT` line, function 10, and on
   ^S then ^C in function 2's output, which the console uses for byte
   FFh. Neither reaches `REXIT` or `FAIL`, so the old RST 1 to 5 were
@@ -132,7 +132,7 @@ programs print as before, but for the five that print layout or timing.
   program calls and that warm boots itself is still the caller's to
   handle.
 - **The two exits share one tail.** `REXIT` and `FAIL` differ only in
-  the status they give TEC-OS, and START's later checks use short jumps.
+  the status they give Tecos, and START's later checks use short jumps.
   This pays for `BSAFE`: the console core is 456 bytes, 5 fewer.
 
 - **A short FOR.** A FOR whose integer variable runs from digits up to

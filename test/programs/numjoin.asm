@@ -38,7 +38,7 @@ NJEND:
 ; entry just warm boots if it is run.
 
 NJSTART:
-  jp 0           ; back to TEC-OS
+  jp 0           ; back to Tecos
 
 ; The fatal hooks the modules jump to.
 ; Nothing here calls them.

@@ -9,7 +9,7 @@ packed bytes and the decoder up to their working place, and the decoder
 rebuilds the image at 0100h and enters it at `START`. The image is the
 compiler as it was built before packing: 18,048 file bytes, 17,969 of
 code and initialised data. `tools/pack-com.mjs` chooses the packed
-stream, and `tools/build-native.mjs` boots the packed file under TEC-OS
+stream, and `tools/build-native.mjs` boots the packed file under Tecos
 and requires the exact image at `START`, with 0100h entered once.
 The runtime library `BAZC.RTL` is 13,568 bytes. The 144-byte build
 receipt is kept to a probe assembly (`RECEIPTS` set), so the shipped file
@@ -20,7 +20,7 @@ is 20,939 bytes, which is what limits the size of the program it can
 compile. The packed bytes and the decoder are rebuilt within it, so
 packing needs no more memory. When the BDOS sits below the end of that
 image the loader warm boots before anything is unpacked, so no `NOMEM`
-message or `TED.ERR` is written. The TEC-OS TPA is more than twice that
+message or `TED.ERR` is written. The Tecos TPA is more than twice that
 size, so the case does not arise there.
 
 [compact-code.md](compact-code.md) records the two latest rounds on

@@ -41,7 +41,7 @@ only exact -32768; smaller integral exponents fit and larger ones fail. Thus
 promotion takes the unsigned magnitude, normalizes it into a 24-bit significand
 and packs the exact exponent/sign, including -32768 and canonical zero.
 
-Qualification uses pinned TEC-OS native TAS builds and execution through the
+Qualification uses pinned Tecos native TAS builds and execution through the
 real ROM/CCP/BDOS harness. Root tests exercise 6,763 cases with all normal
 exponents, signed boundaries, random raw inputs, invalid/FTZ representations,
 and complete source/destination view combinations in an eight-byte arena.

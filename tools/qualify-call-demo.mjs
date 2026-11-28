@@ -5,14 +5,14 @@
 // the display back on Q.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness} from './tec-os-harness.mjs';
+import {createHarness} from './tecos-harness.mjs';
 const [root,packet,compilerPath,out]=process.argv.slice(2);
 assert.ok(root&&packet&&compilerPath&&out,'usage: qualify-call-demo.mjs TECOS_ROOT PACKET_OUTPUT BAZC.COM REPORT.json');
 const h=await createHarness(root,packet),image=h.card(),v=h.volume(image);
 v.write('BAZC.COM',readFileSync(compilerPath));v.write('BAZC.RTL',readFileSync(compilerPath.replace(/\.COM$/,'.RTL')));
 v.write('BOUNCE.BAS',readFileSync(new URL('../examples/BOUNCE.BAS',import.meta.url)),{text:true});
 // The later program goes on the card before boot: a host write into the
-// image under a running TEC-OS bypasses its disk cache, and can collide
+// image under a running Tecos bypasses its disk cache, and can collide
 // with blocks the cache holds, depending on the layout BOUNCE.COM leaves.
 v.write('CLAIMERR.BAS',Buffer.from('10 def call vi = rom 3: call vi, b = 1\n20 print 1 / 0\n'),{text:true});
 const m=h.boot(image,{tms:true,matrix:true});

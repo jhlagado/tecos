@@ -1,6 +1,6 @@
 ; Console probe for the native harness.
-; tools/probe-tec-os.mjs assembles this
-; twice with TAS under TEC-OS, checks
+; tools/probe-tecos.mjs assembles this
+; twice with TAS under Tecos, checks
 ; the two builds agree, then deletes the
 ; source and TAS.COM and runs NPROBE.
 ; It passes when the console shows the
@@ -11,6 +11,6 @@
   ORG $0100
   ld de,MESSAGE  ; dollar-ended text
   ld c,9         ; BDOS string output
-  call 5         ; the real TEC-OS BDOS
+  call 5         ; the real Tecos BDOS
   jp 0           ; warm boot to the CCP
 MESSAGE:  DB    "BZ2 NATIVE",13,10,"$"

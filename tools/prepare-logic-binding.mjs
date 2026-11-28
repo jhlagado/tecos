@@ -6,7 +6,7 @@
 // same form as the other binding manifests, so build-rtl.mjs packs it.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {logicSourceHashes} from './logic-provenance.mjs';
 
 const [root,packet,out]=process.argv.slice(2);

@@ -1,7 +1,7 @@
 // Native parser-component events, never a host BASIC compiler substitute.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 const [root,packet,out,mode]=process.argv.slice(2);
 await checkAssemblyStyle(root);

@@ -1,7 +1,7 @@
 // Native TAS builds the immutable template; host tooling only packages bytes.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 const [root,packet,source,out,report]=process.argv.slice(2),h=await createHarness(root,packet),input=readFileSync(source,'utf8'),a=h.assemble(input,'RTCON');
 const marker=Buffer.from(a.bytes).indexOf(Buffer.from('BZRT'));assert.ok(marker>=0);
 const words=Array.from({length:17},(_,i)=>a.bytes[marker+4+i*2]|a.bytes[marker+5+i*2]<<8),[app,print,exit,pointer,start,fail,entryPointer,column,context,setSource,printInline,printNewline,numberLiteral,setStatement,arenaBase,bdosSafe,pubNumber]=words;assert.equal(app,0x100+marker);assert.equal(a.bytes[0],0xc3);assert.equal(a.bytes[1]|a.bytes[2]<<8,start);

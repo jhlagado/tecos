@@ -48,7 +48,7 @@ fixture includes the checked loader34bytes and full conversion closure259bytes.
 Those293dependency bytes are not a final selective-linking budget. Maximum
 observed stack use is16bytes including CALL. Private Boolean work is4bytes.
 
-Root qualification runs11,085raw-input cases under pinned TEC-OS with native
+Root qualification runs11,085raw-input cases under pinned Tecos with native
 TAS builds and execution. The cases cover all seven relation masks, normal and
 invalid representations, zero canonicalisation, floor/range boundaries and
 unaligned or overlapping views. A separate script computed expected results for34 independent cases with

@@ -2,7 +2,7 @@
 
 These programs run unchanged under Baza and under Microsoft BASIC-80
 (`MBASIC.COM`), the usual interpreted BASIC for CP/M. `tools/bench-mbasic.mjs`
-runs each one both ways on the emulated TEC-1G under TEC-OS and prints the
+runs each one both ways on the emulated TEC-1G under Tecos and prints the
 cycles each took, less the time to load and print a single line.
 
     node tools/bench-mbasic.mjs TECOS-ROOT PACKET BAZC.COM MBASIC.COM [names]

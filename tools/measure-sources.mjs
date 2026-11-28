@@ -4,7 +4,7 @@
 // statement or the end of the image.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness} from './tec-os-harness.mjs';
+import {createHarness} from './tecos-harness.mjs';
 const [root,packet,out]=process.argv.slice(2);
 assert.ok(root&&packet&&out,'usage: measure-sources.mjs TECOS_ROOT PACKET_OUTPUT OUT.json');
 const h=await createHarness(root,packet);

@@ -317,7 +317,7 @@ APPJUMP:
   jp APPSTART    ; patched: the program
 
 ; END, or the end of the program: give
-; RST 1 to 5 back, then give TEC-OS
+; RST 1 to 5 back, then give Tecos
 ; status 0, set the DMA back to 0080h
 ; and warm boot. Never returns.
 
@@ -341,7 +341,7 @@ FAIL:
 STFAIL:
   ld de,1        ; failure
 
-; Give TEC-OS status DE, set the DMA
+; Give Tecos status DE, set the DMA
 ; back and leave by BDOS 0. Warm boot
 ; rebuilds page zero, so a program that
 ; poked 0000h still gets back.

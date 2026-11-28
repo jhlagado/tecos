@@ -1,7 +1,7 @@
 // Exact native INT and signed16 component tests, not BASIC statement coverage.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 import {floorInteger,signed16,rounded} from './numeric-reference.mjs';
 const [root,packet,out,group='all',mutation]=process.argv.slice(2);

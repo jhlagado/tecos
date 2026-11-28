@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Prepare the pinned native TEC-OS harness in WORK, ready for
+# Prepare the pinned native Tecos harness in WORK, ready for
 # build-native.mjs and the qualify-*.mjs tools. PACKET is the reviewed
-# TEC-OS output archive kept in Origo at
+# Tecos output archive kept in Origo at
 # studies/p3-tec-os/evidence/ks48-strict-successor-result/complete-output.tar.gz.
 # Node 24.22.1 must be first on PATH: the generated runtime hashes in
 # test/native-inputs.json were made with it.
@@ -24,7 +24,7 @@ PACKET=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 
 TECOS_COMMIT=962853f499f05faf281f6cdff1deca8959f58c2b
 RUNTIME_COMMIT=3e535de64aad36f6d958d45e4d27c28e33658aac
-# The style checker comes from a later TEC-OS commit than the harness:
+# The style checker comes from a later Tecos commit than the harness:
 # the one with checkNames, for Origo MD-16's Names, and comments at
 # column 21 for code past column 15, for MD-19.
 STYLE_COMMIT=f1a3ce3fbec5b82ee51eccfb031be7cea05689e2

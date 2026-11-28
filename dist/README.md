@@ -2,14 +2,14 @@
 
 `BAZC.COM` and `BAZC.RTL` are the current native compiler and its runtime
 library, built by `tools/build-native.mjs` with the pinned TAS under
-TEC-OS. `BAZC.RTL` must be on the current drive or on the drive
+Tecos. `BAZC.RTL` must be on the current drive or on the drive
 `BAZC.COM` was loaded from. `HELLO.COM` is
 `examples/HELLO.BAS` compiled by this `BAZC.COM` in the native harness. No
 host compiler produced any of them. They are development builds, not a
 release.
 
 `BAZ.COM` is the interpreter, built by `tools/build-baz.mjs` from
-`src/baz` with the TAS the TEC-OS card carries, TAS `fdd21f5`
+`src/baz` with the TAS the Tecos card carries, TAS `fdd21f5`
 (SHA-256 `78541bbd…`), given as its fourth argument. The harness's own
 TAS gives the same bytes. It runs a `.BAS` file straight from disk,
 `BAZ NAME`, with the runtime library built in, so it needs no

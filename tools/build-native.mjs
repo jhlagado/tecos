@@ -1,4 +1,4 @@
-// Bootstrap by executing native TAS.COM under real TEC-OS, not host assembly.
+// Bootstrap by executing native TAS.COM under real Tecos, not host assembly.
 // BZ4c: the runtime is in BAZC.RTL, built from natively assembled templates
 // and native binding manifests by build-rtl.mjs and written beside the
 // compiler. The compiler carries only the library directory, rtl.inc, which
@@ -15,7 +15,7 @@ import {readFileSync,writeFileSync,mkdtempSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {packCompiler,unpackFile} from './pack-com.mjs';
 
 const [root,packet,out,report]=process.argv.slice(2);
@@ -91,7 +91,7 @@ assert.equal(numericAddresses.bodyEnd,addresses.entry);
 const receiptEnd=pb.lastIndexOf(Buffer.from('BINT'))+4+Object.keys(integerAddresses).length*2,bssBase=numericAddresses.work;
 const allocation={fileBytes:result.bytes.length,codeAndDataBytes:tag,receiptBytes:receiptEnd-tag,workspaceBase:bssBase,workspaceBytes:addresses.stackBase-bssBase,reservedStack:addresses.stackTop-addresses.stackBase,memoryImageBytes:addresses.imageEnd-0x100,gapBeforeWorkspace:bssBase-(0x100+receiptEnd)};
 // BAZC.COM ships packed: a loader, the packed image and its decoder, all
-// natively assembled. Booted under TEC-OS it must rebuild the image above
+// natively assembled. Booted under Tecos it must rebuild the image above
 // exactly and reach START with it, entering 0100h only once.
 const packed=packCompiler(h,result.bytes,{stackTop:addresses.stackTop,stackBase:addresses.stackBase}),shipped=packed.file;
 assert.deepEqual(Buffer.from(unpackFile(shipped)),Buffer.from(result.bytes),'the packed file holds the image');

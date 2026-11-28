@@ -4,7 +4,7 @@ Current integration supersedes the unlinked status and compiler/coverage figures
 in this historical component record; see [native expressions](native-expressions.md).
 
 BAZC.COM now compiles finite-f32 literals and default numeric scalar LET/copy/
-PRINT under the pinned TEC-OS harness. The compiler executes native Z80 code;
+PRINT under the pinned Tecos harness. The compiler executes native Z80 code;
 its generated COM includes selected helpers and runs without compiler/source.
 The approved complete BASIC contract remains controlling. This increment does
 not implement general expressions or the remaining language/runtime gates.

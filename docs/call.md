@@ -1,6 +1,6 @@
 # Calling machine code: CALL, DEF CALL and REG
 
-A Baza program can call machine code: the TEC-OS ROM's services, a service
+A Baza program can call machine code: the Tecos ROM's services, a service
 loaded into memory, or a routine at an address. This is how a BASIC program
 reaches hardware such as the PICO9918 video processor without new graphics
 statements in the language. `examples/BOUNCE.BAS` is a complete example.
@@ -14,8 +14,8 @@ statements in the language. `examples/BOUNCE.BAS` is a complete example.
 ```
 
 - **`ROM n`** is the ROM service numbered n, 0 to 255, called through the
-  ROM's entry at C008h with n in C. The TEC-OS services include 3 `VIDEO`,
-  4 `TONE`, 5 `JOY`, 6 `KEYS` and 15 `TNFONT` (TEC-OS
+  ROM's entry at C008h with n in C. The Tecos services include 3 `VIDEO`,
+  4 `TONE`, 5 `JOY`, 6 `KEYS` and 15 `TNFONT` (Tecos
   `docs/rom-services.md`).
 - **`"NAME",version,entry`** is entry number `entry`, counting from 0, in
   the entry table of the service record NAME, of that version or later.
@@ -63,9 +63,9 @@ argument, so nothing moves them first. Registers not named hold no
 particular value. The routine may change any register but must return
 with the stack as it found it.
 
-A program that has run `DEF CALL` may hold the display: TEC-OS hides the
+A program that has run `DEF CALL` may hold the display: Tecos hides the
 console while the PICO9918 is claimed. So when such a program stops on a
-run-time error, the error exit asks TEC-OS whether the display is claimed
+run-time error, the error exit asks Tecos whether the display is claimed
 and, if it is, gives it back before printing the message, so the message is
 seen. An error that `ON ERROR` traps changes nothing.
 

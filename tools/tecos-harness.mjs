@@ -1,4 +1,4 @@
-// External pinned TEC-OS model and real ROM/BDOS, never a BDOS stub.
+// External pinned Tecos model and real ROM/BDOS, never a BDOS stub.
 import assert from 'node:assert/strict';
 import {readFileSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -12,7 +12,7 @@ export async function createHarness(root,packet){
  const inputs=JSON.parse(readFileSync(new URL('../test/native-inputs.json',import.meta.url)));assert.deepEqual(hashes,inputs.qualifiedArtifactHashes,'pinned qualified artifact manifest');
  const runtime=realpathSync(resolve(root,'node_modules/@jhlagado/debug80-runtime'));
  const gitHash=b=>createHash('sha1').update(Buffer.from('blob '+b.length+'\0')).update(b).digest('hex');
- for(const f of inputs.tecHarnessSources)assert.equal(gitHash(readFileSync(resolve(root,f.path))),f.sha,'TEC-OS source '+f.path);
+ for(const f of inputs.tecHarnessSources)assert.equal(gitHash(readFileSync(resolve(root,f.path))),f.sha,'Tecos source '+f.path);
  for(const f of inputs.runtimeSources)assert.equal(gitHash(readFileSync(resolve(runtime,f.path))),f.sha,'runtime source '+f.path);
  for(const f of inputs.generatedRuntime)assert.equal(sha(readFileSync(resolve(runtime,'dist',f.path))),f.generatedSha256,'generated runtime '+f.path);
  for(const p of ['dist/tecos.rom','dist/tecos.d8.json','dist/starter.img','dist/files/TAS.COM'])assert.equal(sha(readFileSync(resolve(root,p))),hashes[p],'working artifact '+p);

@@ -10,7 +10,7 @@
 
 ; Compile CLS. The code clears the
 ; screen and homes the cursor with ESC
-; [2J ESC [H, which the TEC-OS video
+; [2J ESC [H, which the Tecos video
 ; terminal and a serial terminal both
 ; obey, then puts PRINT's column back to
 ; 0. Jumps on to the next statement.

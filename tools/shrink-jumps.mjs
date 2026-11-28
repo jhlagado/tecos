@@ -7,7 +7,7 @@
 // no source changes.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness} from './tec-os-harness.mjs';
+import {createHarness} from './tecos-harness.mjs';
 const [root,packet,...flags]=process.argv.slice(2);
 assert.ok(root&&packet,'usage: shrink-jumps.mjs TECOS_ROOT PACKET_OUTPUT [--dry]');
 const dry=flags.includes('--dry');

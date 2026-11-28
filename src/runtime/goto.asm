@@ -106,7 +106,7 @@ RGPRINT:
   jp RT_FAIL     ; status 1, warm boot
 
 ; Give back the PICO9918 if the program
-; holds it: TEC-OS's INFO service, ROM
+; holds it: Tecos's INFO service, ROM
 ; service 0, sets bit 4 of B while it is
 ; claimed, and VIDEO, service 3, with B
 ; 0 releases it, which restores the

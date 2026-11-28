@@ -26,7 +26,7 @@ and reset fixture SP for the next case; they do not implement BASIC error
 reporting. No preservation promise applies after a fatal nonreturning hook.
 
 `tools/qualify-f32-adapter.mjs TECOS_ROOT PACKET_OUTPUT REPORT.json` assembles
-the fixture twice using native TAS, then boots its COM under real TEC-OS. It
+the fixture twice using native TAS, then boots its COM under real Tecos. It
 checks the loaded fixture hash, actual calls, native-seeded index/alternate
 register preservation, writable regions, stack guard, results and all eight
 operand-buffer bytes. It compares exact-ratio arithmetic against the approved

@@ -62,7 +62,7 @@ application entry, so qualification identifies control inclusion using the full
 397-byte native template digest, not the entry pointer alone.
 
 Boundary source fixtures contain about41KiB source and45789..45796logical
-program bytes. They take605.2million compile T-states under pinned TEC-OS; the
+program bytes. They take605.2million compile T-states under pinned Tecos; the
 initial400million-cycle harness allowance failure is retained. Each fixture
 runs separately with an explicit1billion-cycle observation allowance and the
 existing60second/640MiB host guard. This is not a selected compile-time ceiling.

@@ -42,7 +42,7 @@ It must not reject unreachable overflowing literals during compilation, eagerly
 parse ignored transfer/REM tails, fold unary signs into primaries or reuse stale
 NLVALUE after failure. These integration obligations remain open.
 
-Root qualification runs 168 native counted-input cases under the pinned TEC-OS
+Root qualification runs 168 native counted-input cases under the pinned Tecos
 ROM/CCP/BDOS harness, with two identical native TAS builds and loaded-image
 identity. An independent review adds 21 manually specified cases, including
 255-byte overflow, exact range boundaries, spaces/TAB/token exponent signs,

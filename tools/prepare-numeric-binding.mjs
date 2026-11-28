@@ -1,7 +1,7 @@
 // Discover sparse module address references through native TAS builds only.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {encodeFixups,numericBindingInclude} from './numeric-binding-format.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 const [root,packet,out,report]=process.argv.slice(2);

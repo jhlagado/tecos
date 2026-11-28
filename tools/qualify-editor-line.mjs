@@ -1,7 +1,7 @@
 // Execute the native header parser against independently specified outcomes.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 const [root,packet,out]=process.argv.slice(2);await checkAssemblyStyle(root);
 const h=await createHarness(root,packet),source=readFileSync(new URL('../test/programs/edline.asm',import.meta.url),'utf8'),library=readFileSync(new URL('../src/editor.asm',import.meta.url),'utf8');

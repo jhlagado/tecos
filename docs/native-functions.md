@@ -46,6 +46,6 @@ Fifty nested ABS calls execute with one live numeric slot; their output is
 2,205logical/2,304file bytes. Maximum observed compiler stack remains46bytes.
 The2,048-line/256-scalar fixture peaks at CPUaddress30,895 below46,820,leaving
 15,925bytes. HELLO stays byte-identical418logical/512file bytes. All80assembly
-files/243routine contracts pass the pinned TEC-OS compact-style checker.
+files/243routine contracts pass the pinned Tecos compact-style checker.
 Independent review and raw native/resource receipts are retained in Origo P7
 `evidence/bz2/functions-language-*`. Full-language and hardware gates stay open.

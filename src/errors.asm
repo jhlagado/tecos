@@ -184,7 +184,7 @@ errTemp:
   ld hl,BAKNAME+1
   call reportMp  ; where the old COM is
 
-; FF00h, as TAS gives. Under TEC-OS, as
+; FF00h, as TAS gives. Under Tecos, as
 ; under CP/M 3, a code from FF00h to
 ; FFFEh is a failure, so the shell skips
 ; an & piece after it. Lower codes are
@@ -259,7 +259,7 @@ findMa:
   ld c,26        ; the default DMA
   call 5
   pop de         ; the return code
-  ld c,108       ; TEC-OS return code
+  ld c,108       ; Tecos return code
   call 5
   jp 0
 

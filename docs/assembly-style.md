@@ -11,20 +11,20 @@ every code line. New and changed code follows it. Existing sources still
 use capitals and are being swept, module by module; the sweep is a
 standing item in Origo's `studies/p7-baza/status.md`. The checker
 holds every source listed in `tools/names-swept.json` to Names, through
-TEC-OS's `checkNames`, so a swept file can't slip back.
+Tecos's `checkNames`, so a swept file can't slip back.
 
 ## Layout
 
-Baza uses the **pinned TEC-OS compact checker and current Origo policy**. The authoritative
+Baza uses the **pinned Tecos compact checker and current Origo policy**. The authoritative
 contracts are Origo's [assembly style](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style.md)
 and [compact layout](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style-compact.md).
-The implementation is TEC-OS [`style-compact.mjs`](https://github.com/jhlagado/tec-os/blob/f1a3ce3fbec5b82ee51eccfb031be7cea05689e2/tools/lib/style-compact.mjs),
-which uses `style.mjs`, at TEC-OS `f1a3ce3`, a later commit than the
+The implementation is Tecos [`style-compact.mjs`](https://github.com/jhlagado/tec-os/blob/f1a3ce3fbec5b82ee51eccfb031be7cea05689e2/tools/lib/style-compact.mjs),
+which uses `style.mjs`, at Tecos `f1a3ce3`, a later commit than the
 harness's: `tools/setup-native.sh` puts the two in the harness root's
 `style/`. Baza verifies both original Git blob hashes, in
 `test/native-inputs.json`, before importing them. The owner-requested Origo declaration-column refinement is
 checked additively by `tools/declaration-columns.mjs`, using that pinned parser;
-the pinned TEC-OS checker does not check those columns.
+the pinned Tecos checker does not check those columns.
 
 Use two literal spaces before instructions and lowercase mnemonics and
 registers. Preserve literal contents and include paths.

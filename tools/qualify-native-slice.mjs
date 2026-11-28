@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {verifyGeneratedExpression} from './expression-artifact.mjs';
 import {verifyGeneratedNumeric} from './numeric-provenance.mjs';
 import {decodeImage} from './postfix-image.mjs';

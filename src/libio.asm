@@ -37,7 +37,7 @@ libOpen:
 
 ; Not on the current drive: try the
 ; drive BAZC.COM was loaded from, which
-; TEC-OS's CCP leaves at 0050h, as CP/M
+; Tecos's CCP leaves at 0050h, as CP/M
 ; 3's does. Zero means the current one,
 ; already tried.
 

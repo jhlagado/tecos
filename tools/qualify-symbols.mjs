@@ -1,7 +1,7 @@
 // Fixed-size native compiler symbol storage, not a host BASIC compiler.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 const [root,packet,out]=process.argv.slice(2);await checkAssemblyStyle(root);const h=await createHarness(root,packet),library=readFileSync(new URL('../src/symbols.asm',import.meta.url),'utf8'),source=readFileSync(new URL('../test/programs/symrun.asm',import.meta.url),'utf8'),native=h.assemble(source,'SYMTEST',{'SYMBOLS.ASM':library}),repeat=h.assemble(source,'SYMTEST',{'SYMBOLS.ASM':library});assert.deepEqual(native.bytes,repeat.bytes);
 const marker=Buffer.from(native.bytes).indexOf('BZSY');assert.ok(marker>0);const names=['MAIN','TICK','CHECK','MODE','BASEARG','LIMITARG','PACKET','SBASE','SEND','SLIMIT','SLO','SREC','SCMP','STKBASE','STKTOP','PACKPTR','SCOPY','SRANGE'],a=Object.fromEntries(names.map((n,i)=>[n,native.bytes[marker+4+i*2]|native.bytes[marker+5+i*2]<<8]));

@@ -2,7 +2,7 @@
 // two pointer patches; no host BASIC parser or generated Z80 instructions.
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {createHarness,sha} from './tec-os-harness.mjs';
+import {createHarness,sha} from './tecos-harness.mjs';
 import {checkAssemblyStyle} from './check-assembly-style.mjs';
 const [root,packet,corePath,modulePath,out]=process.argv.slice(2);await checkAssemblyStyle(root);const h=await createHarness(root,packet),core=JSON.parse(readFileSync(corePath)),module=JSON.parse(readFileSync(modulePath));assert.equal(core.templateSha256,module.consoleTemplateSha256);
 const source=readFileSync(new URL('../test/programs/gorun.asm',import.meta.url),'utf8'),rawConsole=readFileSync(new URL('../src/runtime/console.asm',import.meta.url),'utf8'),consoleSource=rawConsole.replace('RFOOT: DW 0','RFOOT: DW FOOTER').replace('jp APPSTART','jp TESTAPP').replace(/\nAPPSTART:\n[\s\S]*$/,'\nAPPSTART:\n');assert.notEqual(consoleSource,rawConsole);const includes={'GOADDR.INC':module.addressSource,'CONSOLE.ASM':consoleSource,'GOTO.ASM':readFileSync(new URL('../src/runtime/goto.asm',import.meta.url),'utf8')};const build=h.assemble(source,'GOTOTEST',includes),repeat=h.assemble(source,'GOTOTEST',includes);assert.deepEqual(build.bytes,repeat.bytes);const tag=Buffer.from(build.bytes).indexOf('BZGT');assert.ok(tag>0);const names=['TESTAPP','VALID','LINEARG','DESTARG','GOBASE','DECBUF','CONTEXT','START','PREFLEN','PREFBUF'],a=Object.fromEntries(names.map((n,i)=>[n,build.bytes[tag+4+i*2]|build.bytes[tag+5+i*2]<<8]));assert.equal(a.GOBASE,module.addresses.entry);

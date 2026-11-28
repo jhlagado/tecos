@@ -54,11 +54,11 @@ See the [qualification record](evidence/print-helpers/qualification.json) and
 testing and public release are separate from this compiler qualification.
 
 The development checkpoint loader prerequisite is qualified separately in
-TEC-OS main: it appends its code before a relocated runtime footer and patches
+Tecos main: it appends its code before a relocated runtime footer and patches
 only a three-byte banner jump plus the footer pointer. Public game addresses
 stay fixed; only the development executable pays for the loader. Footer guards,
 memory checks, the 480-command comparison and fresh-browser restoration passed.
-Records are in TEC-OS `docs/evidence/caverns-appended-loader/`. No production
+Records are in Tecos `docs/evidence/caverns-appended-loader/`. No production
 padding or prose shortening was used to make space for a checkpoint loader.
 
 Further opportunities remain separate. There are only four sixteen-byte
