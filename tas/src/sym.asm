@@ -164,8 +164,8 @@ lookP:
   or l           ; A zero link ends the
                  ; list.
   jr z,.new
-  call nameEq    ; Compares length, then
-                 ; characters.
+  call nameEq    ; Compares the whole
+                 ; name.
   jr z,recFlag
   ld a,(hl)
   inc hl         ; On to the next
@@ -279,9 +279,10 @@ nameLen:
   ret
 
 ; nameEq compares the record at HL with
-; NAMBUF: Z if the same. C is the key,
-; which screens out most records by
-; length alone. Keeps HL and C.
+; NAMBUF: Z if the same. Each character
+; is compared, and the record's name
+; must end where NAMBUF's does.
+; Keeps HL.
 
 nameEq:
   push hl
