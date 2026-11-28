@@ -72,3 +72,15 @@ test("a driver refers to its own data label without a relocation error", async (
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("an instruction ends the wait: a label before an instruction is code even if data follows", async () => {
+  const f = await dataFlags("A1:\n  NOP\n  DB 1\n");
+  assert.equal(f.A1, false);
+});
+
+test("a private label is not in the file, so it cannot be classed", async () => {
+  const f = await dataFlags("G1:\n.loc:\n  DB 1\n");
+  assert.equal(Object.hasOwn(f, "LOC"), false);
+  assert.equal(Object.hasOwn(f, ".LOC"), false);
+  assert.equal(f.G1, true);
+});
