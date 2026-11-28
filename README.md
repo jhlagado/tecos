@@ -1,6 +1,6 @@
 # TED
 
-TED, the editor for TEC-OS on the TEC-1G: edit, build and run programs on the
+TED, the editor for Tecos on the TEC-1G: edit, build and run programs on the
 machine itself, from the CCP. It is Edit with a line argument, a project file
 and keys that build, run and come back, for `.ASM` and `.BAS`.
 
@@ -37,7 +37,7 @@ only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cyc
 | `^C` `^X` `^V` | Copy, cut, paste, through `TED.CLP`, plain text on TED's load drive |
 
 Each key that leaves TED saves the buffer first, then chains a line the CCP could take, by
-TEC-OS's function 47. TED writes `RST 1` to `RST 5` at its start, as the running program's; the warm boot it ends
+Tecos's function 47. TED writes `RST 1` to `RST 5` at its start, as the running program's; the warm boot it ends
 with sweeps them. `RST 6`, the debugger's, and `RST 7` are left alone. After a program or `BAZ` runs, TED waits for a key so its output can be
 read. TED reads the keys as a terminal sends them: F1 and F3 as `ESC O P` and `ESC O R`, F5 and
 F9 as `ESC [ 15 ~` and `ESC [ 20 ~`. On the TEC-1G's matrix keyboard they are Fn with the digit.
@@ -79,7 +79,7 @@ ARGS   LEVEL1.DAT
 ```
 
 `MAIN` is what F9 builds and F5 runs, with a drive if it is on another, and `ARGS` the tail F5
-gives a built program. `ARGS` ends at a `;` comment, at a tab, at the line's end, or where TEC-OS's shell
+gives a built program. `ARGS` ends at a `;` comment, at a tab, at the line's end, or where Tecos's shell
 would split TED's line: at a `!`, or at an `&` after a blank, so `ARGS X &Y` gives the tail ` X`.
 An `&` inside a word, as in `/M:&HE000`, is kept. A name that would split the line, with a `!` in
 it or an `&` straight after the tool's blank, as `&X.ASM`, is not chained. `MAIN` may be a `.BAS`;
@@ -128,7 +128,7 @@ BDOS served from a folder.
    cleans or overlays an upstream Edit checkout. `TECOS_ABI` overrides only the
    staged copy. `ted/test/fixtures/` is Edit-derived and kept as the
    historical baseline. `ted/test/saveos.mjs` runs TED's SAVE
-   cases on TEC-OS, `ted/test/langos.mjs` its function keys and that `^T` is retired,
+   cases on Tecos, `ted/test/langos.mjs` its function keys and that `^T` is retired,
    for `.ASM`, `.BAS` and text, with stand-in `BAZC.COM` and `BAZ.COM`, and
    `ted/test/loados.mjs` where its loader ends a file and places a bad byte.
 Each checks its COM against the SHA-256 in [build.json](build.json); `--record`

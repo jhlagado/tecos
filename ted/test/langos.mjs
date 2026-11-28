@@ -1,9 +1,9 @@
-// TED's language table on TEC-OS, in emulation.
-// Usage: TECOS=/path/to/tec-os [BAZC=/path/to/baza/dist] node ted/test/langos.mjs TED.COM...
-// TECOS is a TEC-OS checkout with build/tecos/tecos.rom built. Each
+// TED's language table on Tecos, in emulation.
+// Usage: TECOS=/path/to/tecos [BAZC=/path/to/baza/dist] node ted/test/langos.mjs TED.COM...
+// TECOS is a Tecos checkout with build/tecos/tecos.rom built. Each
 // TED.COM given runs every case on a fresh card; one JSON line per case
 // reports what the card and screen show. Exit 1 if a case fails. Where
-// TEC-OS has SHELL.SVC, the card boots with it, since TED's chained lines
+// Tecos has SHELL.SVC, the card boots with it, since TED's chained lines
 // come back to TED only under the shell.
 //
 // BAZC.COM here is a stand-in, assembled by dist/TAS.COM from the source
@@ -22,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const TECOS = process.env.TECOS;
-if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
 const { boot, standardCard, volume, withShell } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 const { assemble } = await import(pathToFileURL(resolve(ROOT, "tools/tas.mjs")));
 
@@ -34,7 +34,7 @@ const CURSOR = 0x24ca; // the cursor's offset in the text: TED's workspace is fi
 // BASIC samples are lowercase and spaced out; quoted strings stay as written.
 const GOOD = '10 print "HI"\n20 a = 1\n30 print a\n40 end\n';
 const LINE3 = '10 print "HI"\r\n20 a = 1\r\n'.length; // TED keeps the card's CR LF
-// The assembler round of TEC-OS's test/ted.test.mjs: line 2 fails.
+// The assembler round of Tecos's test/ted.test.mjs: line 2 fails.
 const BAD = ' ORG 100H\n LD A,256\n LD DE,MSG\n LD C,9\n CALL 5\n RET\nMSG: DB "HI",13,10,"$"\n';
 const GOODASM = BAD.replace("LD A,256", "LD A,25");
 const NOTES = "hello\nsecond line\n";
@@ -148,7 +148,7 @@ function keys(m, s, what, done = () => true) {
 
 /**
  * S as a terminal sends a function key: every byte at once. Each of TED's
- * BDOS 6 reads takes the next byte at once, as a serial terminal or TEC-OS's
+ * BDOS 6 reads takes the next byte at once, as a serial terminal or Tecos's
  * queued key tail delivers it. Then run as keys() does.
  */
 const F5 = "\x1b[15~", F9 = "\x1b[20~", F7 = "\x1b[18~", F3 = "\x1bOR", F1 = "\x1bOP";
@@ -329,7 +329,7 @@ cases.push({
 });
 
 // 3c. F9 builds, F5 builds an .ASM and runs it: the terminal sequences
-// ESC [ 20 ~ and ESC [ 15 ~, which TEC-OS also sends for Fn 9 and Fn 5.
+// ESC [ 20 ~ and ESC [ 15 ~, which Tecos also sends for Fn 9 and Fn 5.
 cases.push({
   id: "f9-build",
   run(ted) {
@@ -494,7 +494,7 @@ cases.push({
 });
 
 // 3h. The same keys pressed as Fn+9, Fn+5, Fn+1 and Fn+3 on the TEC-1G's
-// matrix keyboard, which TEC-OS sends as F9, F5, F1 and F3.
+// matrix keyboard, which Tecos sends as F9, F5, F1 and F3.
 function fnDigit(r, d, what, done = () => true) {
   const m = r.m, key = 0x13 + d, kblast = m.sym("KBLAST");
   m.tec1g.applyMatrixKey(0, 2, true);
@@ -590,7 +590,7 @@ cases.push({
   expect: (x) => x.line && / HELLO\.BAS /.test(x.status) && x.names.includes("HELLO.COM"),
 });
 
-// 6. The .ASM round of TEC-OS's test/ted.test.mjs, less its retired
+// 6. The .ASM round of Tecos's test/ted.test.mjs, less its retired
 // debug step: F9 at the error, the fix, F9, F5.
 cases.push({
   id: "asm-round",
@@ -650,7 +650,7 @@ cases.push({
 });
 
 // 7c. F5 with an ARGS holding a blank and an &: TED cuts ARGS there, as
-// TEC-OS's shell would split the line, so the program gets the tail
+// Tecos's shell would split the line, so the program gets the tail
 // before it, with no blank at its end, and runs once. Uncut, the shell
 // would run the rest, here the program again with Z.
 function argsRun(ted, args) {

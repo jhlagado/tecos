@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "TED, the editor for TEC-OS on the TEC-1G",
+  "description": "TED, the editor for Tecos on the TEC-1G",
   "engines": {
     "node": ">=20"
   },

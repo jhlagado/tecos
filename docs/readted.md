@@ -11,7 +11,7 @@ to recognise.
    entry jump and patchable `Config` block. The stack takes its top from the
    BDOS address and the text arena ends below it. Keep
    [abi.inc](../ted/src/abi.inc) and [bdos.asm](../ted/src/bdos.asm) nearby for
-   TEC-OS service definitions and CP/M calls. `callBdos` preserves IX and IY.
+   Tecos service definitions and CP/M calls. `callBdos` preserves IX and IY.
 2. Read `entry`, `run` and `mainLoop` in [main.asm](../ted/src/main.asm), then
    [session.asm](../ted/src/session.asm). `sesExe` accepts one semantic command,
    dispatches it through `sesDis` and records what changed. Console input,

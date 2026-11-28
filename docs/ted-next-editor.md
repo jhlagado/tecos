@@ -27,7 +27,7 @@ these tools accept, rather than impose a 20–25 KiB document ceiling.
    `experimental/ted-paged`; editable pages and safe Save are next. Retain the
    existing TED executable and source until comparison and review.
 2. Measure memory, I/O and edit response before choosing the working-set size
-   or additional overlays. TEC-OS eviction/recovery work is separate and is
+   or additional overlays. Tecos eviction/recovery work is separate and is
    not a dependency of this editor prototype.
 3. Add the complete selection/undo/navigation/help workflow on all required
    consoles, then source-editing conveniences.
@@ -114,7 +114,7 @@ Copying from a file also being edited must operate on a defined stable snapshot.
 
 ## Selection, undo and source editing
 
-Shift-arrow is the primary selection control. TEC-OS's matrix scanner already
+Shift-arrow is the primary selection control. Tecos's matrix scanner already
 detects Shift plus an arrow but emits an ordinary arrow sequence. Add opt-in
 modified-key reporting, enlarge its sequence queue and decode standard modified
 CSI sequences in TED. Preserve older applications' input behavior. Three-key
@@ -185,7 +185,7 @@ The old whole-document capacity is no longer the design objective.
 
 Use maximum safe TPA through supported release of expendable residents,
 preserving essential disk and active-console services. Never overwrite a live
-resident, borrow TEC-OS's EXPAND 1 block cache or require extra banks for basic
+resident, borrow Tecos's EXPAND 1 block cache or require extra banks for basic
 editing. The shell currently provides TED's command chaining. Reclaiming its
 RAM requires a tested launcher, service-unload ordering, build/run handoff and
 return/reload contract. Ordinary COM RET, JP 0 and BDOS 0 already converge
@@ -215,7 +215,7 @@ Serial is a required target with the same commands. Accept standard modified
 arrows and appropriate Home/End/page-key variants. Parse complete bounded
 escape sequences, including delayed input; parameters from unknown sequences
 must never leak into source. Some terminal software intercepts Shift-arrows,
-so keep mark-mode fallback. TEC-OS currently polls serial without a receive
+so keep mark-mode fallback. Tecos currently polls serial without a receive
 buffer: test fast terminal paste separately and design supported pacing,
 buffering or flow control before promising reliable bulk terminal input.
 
@@ -224,7 +224,7 @@ with horizontal scrolling, hardware cursor where appropriate and explicit
 selection markers/range information. HD44780 has no general inverse-video
 attribute. Prototype marker legibility without assuming graphical-LCD features.
 Its current driver is status-only, not CON; it lacks clipped terminal writes.
-Provide a proper TEC-OS backend/service with matrix input, 20x4 geometry,
+Provide a proper Tecos backend/service with matrix input, 20x4 geometry,
 addressing, clear-to-EOL and required scroll/redraw semantics. Define routing
 without stealing an existing IOBYTE meaning. Coordinate boot/volume/status and
 fatal-message ownership; restore normal LCD use on exit. Avoid whole-screen
@@ -288,7 +288,7 @@ That example assumes bounded occupancy/merging and does not establish a final
 record format or a 64-page maximum. Disk-spill/cache metadata if larger targets
 are later supported; do not reintroduce an all-lines-in-RAM index.
 
-TEC-OS currently provides **30 cached 512-byte sectors (15,360 data bytes)** in
+Tecos currently provides **30 cached 512-byte sectors (15,360 data bytes)** in
 EXPAND 1, with additional metadata. Treat that as shared OS caching for data,
 directories and other users, not another guaranteed 16 KiB TED buffer. TED's
 logical edit cache avoids repeated BDOS/document work as well as physical I/O.

@@ -1,8 +1,8 @@
-// TED's editing keys on TEC-OS, in emulation: ^Y deletes the line, Tab
+// TED's editing keys on Tecos, in emulation: ^Y deletes the line, Tab
 // inserts two spaces, Enter keeps the line's indent, ^L goes to a line, Tab
 // and Shift-Tab indent and outdent a selection by two spaces, ^P finds the
 // previous match.
-// Usage: TECOS=/path/to/tec-os node ted/test/edos.mjs TED.COM...
+// Usage: TECOS=/path/to/tecos node ted/test/edos.mjs TED.COM...
 // Each case saves and compares the file, or checks the cursor's line and
 // column on the status row. One JSON line per case; exit 1 if one fails.
 
@@ -11,7 +11,7 @@ import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TECOS = process.env.TECOS;
-if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
 const { boot, standardCard, volume, withShell } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 
 const LIMIT = 2_000_000_000;

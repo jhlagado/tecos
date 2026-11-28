@@ -41,7 +41,7 @@ then the added text.
 
 ## Speed
 
-Guest seconds at 4 MHz on TEC-OS with the shell:
+Guest seconds at 4 MHz on Tecos with the shell:
 
 | Step | 36 KB, 750 lines | 48 KB, 1,000 lines |
 | --- | ---: | ---: |
@@ -52,7 +52,7 @@ Guest seconds at 4 MHz on TEC-OS with the shell:
 
 The open checks every byte. The find is one match test per position, then
 the cursor's walk to the match, which searches each span for line ends with
-`CPIR`. Save writes one card sector per 128-byte record, as TEC-OS writes
+`CPIR`. Save writes one card sector per 128-byte record, as Tecos writes
 today.
 
 Typing 600 bytes into one line of a 19 KB file takes 89.0 s, and took the
@@ -77,7 +77,7 @@ table before rows were moved (`444cf3e`):
 
 The slowest Down is the one that reads the next four records from the card.
 An edit that adds or takes away a line moves the rows below it with one
-line insert or delete on TEC-OS's console, `ESC [ L` or `ESC [ M`, and
+line insert or delete on Tecos's console, `ESC [ L` or `ESC [ M`, and
 renders only the rows that changed (`ted/src/rowmove.asm`); Enter on the
 bottom row scrolls the picture a line the same way. A page repaints all
 23 text rows, which is the cost of rendering them.
@@ -96,5 +96,5 @@ left, and types 600 bytes in one place. `CASE=big-edit-save` or
 
 ```sh
 tools/build-ted.sh
-TECOS=../tec-os node ted/test/bigos.mjs dist/TED.COM
+TECOS=../tecos node ted/test/bigos.mjs dist/TED.COM
 ```

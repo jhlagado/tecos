@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // The TED and TAS loop logged on to B:, on the card tools/demo-card.sh makes
 // with PROJECT_DRIVE=B: TED.COM and TAS.COM on A: alone, the project on B:, and
-// every chained line found by the CCP's search of A: (TEC-OS's KS36a). A:TED
+// every chained line found by the CCP's search of A: (Tecos's KS36a). A:TED
 // HELLO.ASM, an error typed, F9 back at its line and column, the fix, F9,
 // F5 running HELLO and waiting for a key, TED back at the same place, then
-// the files on B: and A:. On a TEC-OS without the search it stops at TAS?, and
-// says so. It drives TEC-OS's own Machine, with the PICO9918
+// the files on B: and A:. On a Tecos without the search it stops at TAS?, and
+// says so. It drives Tecos's own Machine, with the PICO9918
 // and the matrix keyboard, as tools/capture.mjs --board pico does; capture.mjs
 // itself waits for a CCP prompt after every line, and TED shows none. Each step
 // prints the screen and TED's cursor.
@@ -21,7 +21,7 @@ const T = resolve(ROOT, "build/demo/tec-os");
 const { Machine, symbolsFromD8 } = await import(pathToFileURL(resolve(T, "host/machine.mjs")).href);
 const { fontBytes } = await import(pathToFileURL(resolve(T, "tools/lib/font.mjs")).href);
 Machine.font = fontBytes(T);
-// The ROM by the name the TEC-OS commit gives it: one tecos.rom from KS36a, a profile's before.
+// The ROM by the name the Tecos commit gives it: one tecos.rom from KS36a, a profile's before.
 const romPath = ["dist/tecos.rom", "dist/tecos-debug80.rom", "build/tecos/tecos.rom", "build/debug80/tecos.rom"].map((p) => resolve(T, p)).find((p) => existsSync(p));
 const rom = readFileSync(romPath);
 const symbols = symbolsFromD8(JSON.parse(readFileSync(romPath.replace(/\.rom$/, ".d8.json"), "utf8")));
@@ -37,7 +37,7 @@ const screen = () => m.screen(m.read(0x48) || 80).map((r) => r.trimEnd()).join("
 const settle = () => { m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput()), LIMIT, "input"); const end = m.cycles + 8_000_000; m.runUntil(() => m.cycles >= end, LIMIT, "a pause"); };
 const until = (what, test) => m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && test()), LIMIT, what);
 const type = (s) => { m.enqueueInput(s, via()); settle(); };
-// Fn with a digit on the matrix keyboard, which TEC-OS sends as that
+// Fn with a digit on the matrix keyboard, which Tecos sends as that
 // function key: Fn+9 is F9, Fn+5 F5.
 const fn = (d) => {
   const key = 0x13 + d;
@@ -71,7 +71,7 @@ fn(9);
 m.runUntil(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && ((/:\d+:\d+:/.test(m.text(mark)) && inTed() && /operands/.test(status())) || /[A-Z]+\?[\s\S]*B>$/.test(m.text(mark)))), LIMIT, "the failed build's return");
 const missing = /([A-Z]+)\?[\s\S]*B>$/.exec(m.text(mark));
 if (missing) {
-  console.log(`=== F9: the CCP can't find ${missing[1]} on B:, and this TEC-OS doesn't look on A:\n${m.text(mark).replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").slice(-400)}\n`);
+  console.log(`=== F9: the CCP can't find ${missing[1]} on B:, and this Tecos doesn't look on A:\n${m.text(mark).replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").slice(-400)}\n`);
   console.log("The loop stops here: the known limit until KS36a.");
   process.exit(0);
 }

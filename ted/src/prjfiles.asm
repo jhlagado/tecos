@@ -1,6 +1,6 @@
 
 ; ESC [ n ~, as terminals send F5 to F12
-; and TEC-OS sends Fn with a digit. A is
+; and Tecos sends Fn with a digit. A is
 ; n's first digit. F5 (15) runs and F9
 ; (20) builds. Any other key is read to
 ; its ~ and rings. Leaves as those keys

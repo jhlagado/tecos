@@ -36,7 +36,7 @@ trmOn:
   ld de,CleHom
   call outTex
 
-; TEC-OS: the text rows are the scroll
+; Tecos: the text rows are the scroll
 ; region, so moving them never disturbs
 ; the status row
 
@@ -481,7 +481,7 @@ trmRot:
 ; Move the wanted text rows one row up
 ; (A = 4) or down (A = 5) after the view
 ; moved a line. The vacated row is drawn
-; next. On the TEC-OS console, TrmHint
+; next. On the Tecos console, TrmHint
 ; records the same move for the terminal
 ; flush and only the new row is marked.
 ; Elsewhere every text row is marked
@@ -579,7 +579,7 @@ trmFlu:
   ld c,a
   jp trmGo
 
-; On TEC-OS's console, when the first
+; On Tecos's console, when the first
 ; and last text rows were both written
 ; and the wanted text rows are the shown
 ; ones moved up or down a line, move the
@@ -725,7 +725,7 @@ trmRclo:
   xor a          ; every row the same
   ret
 
-; On TEC-OS's console, when a line came
+; On Tecos's console, when a line came
 ; or went inside the text rows, as Enter
 ; or joining two lines does, move the
 ; terminal's rows below it with one
@@ -887,7 +887,7 @@ trmLmk:
 
 ; Send ESC [ A at row B, column 1:
 ; insert (L) or delete (M) a line there.
-; TEC-OS leaves the cursor in column 1.
+; Tecos leaves the cursor in column 1.
 ;@ROUTINE in A,B out A clobbers carry,zero,sign,parity,halfCarry,BC
 ; EditorTerminalLine
 
@@ -1094,7 +1094,7 @@ trmRowf:
   djnz .talo
   ret
 
-; On TEC-OS's console, a differing span
+; On Tecos's console, a differing span
 ; of five or more cells that is the
 ; shown row moved one cell right or left
 ; from F is an inserted or deleted

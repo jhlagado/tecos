@@ -14,11 +14,11 @@ labels are camel case, data labels and workspace variables Pascal case,
 constants capitals, with the word breaks taken from Edit's names
 (`ted/src/editor-symbols.json`) and the routine comments. `TED.COM` built to
 the same bytes and the same symbol map before and after; TAS writes the map's
-names in capitals, so TEC-OS's tests, which read it, see no change.
+names in capitals, so Tecos's tests, which read it, see no change.
 
 Done too: every branch inside a routine is a private label (474 of the 874
 code labels). A label stays global when it is a routine (a `;@ROUTINE`
-annotation), a file's first, named by TEC-OS's tests, referenced from
+annotation), a file's first, named by Tecos's tests, referenced from
 another file or by anything but a jump, unreferenced (a marker or a table's
 entry), before data, or jumped to from another global's scope. `TED.COM`
 built to the same bytes; its symbol map is the one before less those 474.
@@ -30,9 +30,9 @@ Still to do, each its own change with its callers, tests and documents:
   `selBefore` is not).
 - The checker holding branches private: it checks a private label's form,
   not that a global label is needed.
-- TEC-OS's tests are keyed to three names: `reaBytLo` (the read loop, whose
+- Tecos's tests are keyed to three names: `reaBytLo` (the read loop, whose
   12 bytes S2-11 checks), `Cursor` (with the document length the word before
-  it) and `TexCap`. A letter-changing rename of any of them goes to TEC-OS
+  it) and `TexCap`. A letter-changing rename of any of them goes to Tecos
   with the pin.
 
 ## Deferred

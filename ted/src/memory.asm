@@ -147,7 +147,7 @@ TrmKk     EQU   TrmLl+1
 
 TrmKb     EQU   TrmKk+1
 
-; 1 when the terminal is TEC-OS's video
+; 1 when the terminal is Tecos's video
 ; console, which inserts and deletes
 ; characters (ESC [ @ and ESC [ P).
 ; EditorTerminalInsertDelete

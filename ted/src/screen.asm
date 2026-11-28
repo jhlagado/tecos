@@ -17,7 +17,7 @@ ABIGEO    EQU   $C008
 
 scrCodSt:
 
-; Select the screen size from the TEC-OS
+; Select the screen size from the Tecos
 ; console geometry when the probe flag
 ; is set and the ABI table reports
 ; nonzero columns, otherwise from the
@@ -41,7 +41,7 @@ selScr:
   call comExtEq
   pop hl
   jr nz,.scrCl
-  ld a,(ABIMAJ)  ; TEC-OS's abi.inc
+  ld a,(ABIMAJ)  ; Tecos's abi.inc
                  ; names the table's
                  ; bytes
   cp 5

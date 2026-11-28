@@ -45,7 +45,7 @@ ErrPre:   DB    13,10,"EDIT error ","$"
 
 MemTex:   DB    "06 TPA too small",13,10,"$"
 
-; The three bytes that mark TEC-OS's
+; The three bytes that mark Tecos's
 ; ABI table.
 ; EditorAbiTag
 

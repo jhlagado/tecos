@@ -1,19 +1,19 @@
-// TED's loader on TEC-OS, in emulation: where a file ends, and where a
+// TED's loader on Tecos, in emulation: where a file ends, and where a
 // bad byte is.
-// Usage: TECOS=/path/to/tec-os node ted/test/loados.mjs TED.COM...
-// TECOS is a TEC-OS checkout with build/tecos/tecos.rom built. Each
+// Usage: TECOS=/path/to/tecos node ted/test/loados.mjs TED.COM...
+// TECOS is a Tecos checkout with build/tecos/tecos.rom built. Each
 // TED.COM given runs every case on a fresh card; one JSON line per case
 // reports what the card and screen show. Exit 1 if a candidate breaks a
 // case. An image whose file name contains "baseline" is recorded only.
 // A file written as binary is padded with 00h to its last record's end,
-// as the TEC-OS Viewer writes one; a text file ends in ^Z.
+// as the Tecos Viewer writes one; a text file ends in ^Z.
 
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TECOS = process.env.TECOS;
-if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
 const { boot, standardCard, volume } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 
 const LIMIT = 400_000_000;

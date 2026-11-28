@@ -1,5 +1,5 @@
-// How editing feels: each key timed on its own, on TEC-OS, in emulation.
-// Usage: TECOS=/path/to/tec-os [LINES=n] node ted/test/feelos.mjs TED.COM...
+// How editing feels: each key timed on its own, on Tecos, in emulation.
+// Usage: TECOS=/path/to/tecos [LINES=n] node ted/test/feelos.mjs TED.COM...
 // Opens a source file of LINES lines (640 by default, about 20 KB), arrows
 // down half of them, types a 40-character line and Enter on the bottom row,
 // then Enter and joins in mid-screen, moves left and right, arrows down to
@@ -12,7 +12,7 @@ import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TECOS = process.env.TECOS;
-if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
 const { boot, standardCard, volume, withShell } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 
 const LIMIT = 2_000_000_000;

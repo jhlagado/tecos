@@ -1,5 +1,5 @@
-// What TED draws, against a reference TED, on TEC-OS, in emulation.
-// Usage: TECOS=/path/to/tec-os [LINES=n] node ted/test/drawos.mjs REF TED.COM...
+// What TED draws, against a reference TED, on Tecos, in emulation.
+// Usage: TECOS=/path/to/tecos [LINES=n] node ted/test/drawos.mjs REF TED.COM...
 // REF is a TED.COM, or a git revision whose dist/TED.COM is taken. Each TED
 // runs the same keys on the same source file: edits in mid-screen, on the
 // bottom row, which scrolls, on the top row and at the end of the file,
@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const TECOS = process.env.TECOS;
-if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
 const { boot, standardCard, volume, withShell } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 
 const LIMIT = 2_000_000_000;

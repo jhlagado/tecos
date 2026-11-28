@@ -1,16 +1,16 @@
 #!/bin/sh
-# A card for the TED and TAS loop on TEC-OS: a scratch copy of TEC-OS at its
+# A card for the TED and TAS loop on Tecos: a scratch copy of Tecos at its
 # latest commit, built and its media made with its own tools, then TED.COM and
-# a small project put on the starter card. Nothing in the TEC-OS checkout is
+# a small project put on the starter card. Nothing in the Tecos checkout is
 # changed: the copy comes from its git objects.
 #
 #   tools/demo-card.sh        makes build/demo/card.img and prints its SHA-256
 #
-# TECOS names the TEC-OS checkout, ~/projects/tec-os by default, and
+# TECOS names the Tecos checkout, ~/projects/tec-os by default, and
 # TECOS_COMMIT a commit or branch in it, its HEAD by default. PROJECT_DRIVE puts
 # the project on another drive, B for a loop run logged on to B:, with the
 # tools on A: alone. The starter card's pinned TAS.COM and TED.COM are taken
-# from the Thorium commits TEC-OS's test/inputs.json names, then this tree's
+# from the Thorium commits Tecos's test/inputs.json names, then this tree's
 # TED.COM goes over them.
 set -e
 cd "$(dirname "$0")/.."
@@ -25,7 +25,7 @@ git -C "$TECOS" archive "$COMMIT" | tar -x -C "$OUT/tec-os"
 ln -s "$TECOS/node_modules" "$OUT/tec-os/node_modules"
 cd "$OUT/tec-os"
 npm run build >/dev/null
-# The pinned starter files, from the Thorium commits TEC-OS names for them.
+# The pinned starter files, from the Thorium commits Tecos names for them.
 mkdir -p "$OUT/pins"
 for name in TAS TED; do
   at=$(node -e "const i=require('./test/inputs.json').inputs['$name.COM'];console.log(i?(/thorium (\w+),/.exec(i.source)||[])[1]||'':'')")
@@ -48,5 +48,5 @@ for f in "$ROOT/demo/project/hello.asm" "$ROOT/demo/project/msg.asm" "$ROOT/demo
 done
 node tools/tecvol.mjs dir "$OUT/card.img" A
 [ "$DRIVE" = A ] || node tools/tecvol.mjs dir "$OUT/card.img" "$DRIVE"
-echo "TEC-OS $COMMIT"
+echo "Tecos $COMMIT"
 shasum -a 256 "$OUT/card.img"

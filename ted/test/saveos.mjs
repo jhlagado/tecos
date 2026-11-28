@@ -1,6 +1,6 @@
-// TED SAVE behaviour on TEC-OS, in emulation.
-// Usage: TECOS=/path/to/tec-os node ted/test/saveos.mjs TED.COM...
-// TECOS is a TEC-OS checkout with build/tecos/tecos.rom built. Each
+// TED SAVE behaviour on Tecos, in emulation.
+// Usage: TECOS=/path/to/tecos node ted/test/saveos.mjs TED.COM...
+// TECOS is a Tecos checkout with build/tecos/tecos.rom built. Each
 // TED.COM given runs the same cases on a fresh card; one JSON line
 // per case reports what the card and screen show. Exit 1 if any
 // image breaks a case's expectation for its kind. The kind is
@@ -11,7 +11,7 @@ import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TECOS = process.env.TECOS;
-if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
 const { boot, standardCard, volume } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 
 const LIMIT = 400_000_000;

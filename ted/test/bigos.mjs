@@ -1,5 +1,5 @@
-// TED on a file larger than its RAM arena, on TEC-OS, in emulation.
-// Usage: TECOS=/path/to/tec-os node ted/test/bigos.mjs TED.COM...
+// TED on a file larger than its RAM arena, on Tecos, in emulation.
+// Usage: TECOS=/path/to/tecos node ted/test/bigos.mjs TED.COM...
 // Opens a 36 KiB file, past TED's text arena, edits at its top and near its
 // end, reached with ^F, saves, checks the file byte for byte, edits and saves
 // again, and times opening, the find and each Save. CASE=id runs one case.
@@ -10,7 +10,7 @@ import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TECOS = process.env.TECOS;
-if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
 const { boot, standardCard, volume, withShell } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 
 const LIMIT = 2_000_000_000;

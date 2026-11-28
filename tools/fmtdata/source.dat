@@ -12,7 +12,7 @@
       "path": "demo/project/msg.asm",
       "namespace": "demo",
       "kind": "source",
-      "sha256": "b9ba0fdc422a352900297b1e0fdb4e93588707407560215035e7663622058d5a"
+      "sha256": "da6d9f697ec3b3311f363c112c5813831fd20ee40424a9287f78988f399707ef"
     },
     {
       "path": "ted/src/abi.inc",
@@ -42,7 +42,7 @@
       "path": "ted/src/data.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "ddd4eeff9aa6c843739a162270dce8707db83d6a47f696a7b046f30df243cccc"
+      "sha256": "c4897368be7a38c820d9e803dea215c5872f8a12f35bb29f28596160466d58a0"
     },
     {
       "path": "ted/src/layout.asm",
@@ -66,7 +66,7 @@
       "path": "ted/src/memory.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "c7a5be655f0ec5f4246b0fd80d9721d3ae25ed52e66315f0181bf081bbd4268a"
+      "sha256": "b1b4ece0e264d4c65a5a99cc009364175590d9a75db7d9a84ec8f50cc8641977"
     },
     {
       "path": "ted/src/navigate.asm",
@@ -84,7 +84,7 @@
       "path": "ted/src/prjfiles.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "f74173b7de70c6af731f4d918136d8d766e5923a38583acfeffcf93ee16e80f4"
+      "sha256": "77026a66df40bc1f2fec75fc6a259614dd06edb9d017908eed8fc685c00ef520"
     },
     {
       "path": "ted/src/project.asm",
@@ -96,7 +96,7 @@
       "path": "ted/src/prologue.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "28cd1cee6ee004d84773d5e339135ece6bb1fd78b0252b3110a04c249a1cfa97"
+      "sha256": "8930749eedaff7bf15a82efa847817a65528dd96412f738f67f715bf89fa4d73"
     },
     {
       "path": "ted/src/replace.asm",
@@ -114,7 +114,7 @@
       "path": "ted/src/screen.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "352b78e1f2877df8996821c0df4a00a5271a2262db2cb50e60c3395b2c1e0e15"
+      "sha256": "9014d0d40f0d8ddaf467f280a8dcaa4a5a8c78e8c1549f5809308192d4cf25fd"
     },
     {
       "path": "ted/src/search.asm",
@@ -168,7 +168,7 @@
       "path": "ted/src/terminal.asm",
       "namespace": "ted",
       "kind": "source",
-      "sha256": "407bb135164f1234fc1b3aec365c679fa2d9048629fd0867268af0b409416220"
+      "sha256": "6991108a81e22d8c86c61b925197c04fb480b33e3b7653528a513d118f9ab08c"
     },
     {
       "path": "demo/project/thor.prj",

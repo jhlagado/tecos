@@ -1,6 +1,6 @@
-// TED's selection and clipboard on TEC-OS, in emulation.
-// Usage: TECOS=/path/to/tec-os node ted/test/selos.mjs TED.COM...
-// Shift with a move key (ESC [ 1 ; 2 A to D, ESC [ 6 ; 2 ~, as TEC-OS's
+// TED's selection and clipboard on Tecos, in emulation.
+// Usage: TECOS=/path/to/tecos node ted/test/selos.mjs TED.COM...
+// Shift with a move key (ESC [ 1 ; 2 A to D, ESC [ 6 ; 2 ~, as Tecos's
 // matrix scanner sends them) selects; the selected cells must be reversed
 // on the screen (bit 7 of the name-table byte) and no others but the
 // cursor's. A plain move or ESC drops the selection; typing, Backspace and
@@ -13,7 +13,7 @@ import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TECOS = process.env.TECOS;
-if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
 const { boot, standardCard, volume, withShell } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 
 const LIMIT = 2_000_000_000;

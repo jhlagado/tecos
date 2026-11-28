@@ -1,6 +1,6 @@
-// TED's Page Up, Page Down, Home and End on TEC-OS, in emulation.
-// Usage: TECOS=/path/to/tec-os node ted/test/moveos.mjs TED.COM...
-// The keys come as TEC-OS's matrix scanner sends them for Fn with an arrow,
+// TED's Page Up, Page Down, Home and End on Tecos, in emulation.
+// Usage: TECOS=/path/to/tecos node ted/test/moveos.mjs TED.COM...
+// The keys come as Tecos's matrix scanner sends them for Fn with an arrow,
 // ESC [ 5 ~, ESC [ 6 ~, ESC [ H and ESC [ F, and as terminals send them,
 // ESC [ 1 ~ and ESC [ 4 ~; Shift with an arrow, ESC [ 1 ; 2 A to D, moves as
 // the arrow does. Each case checks the cursor's line and column on the status
@@ -12,7 +12,7 @@ import { basename, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TECOS = process.env.TECOS;
-if (!TECOS) throw new Error("set TECOS to a built TEC-OS checkout");
+if (!TECOS) throw new Error("set TECOS to a built Tecos checkout");
 const { boot, standardCard, volume, withShell } = await import(pathToFileURL(resolve(TECOS, "test/lib/fixtures.mjs")));
 
 const LIMIT = 2_000_000_000;

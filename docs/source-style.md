@@ -23,7 +23,7 @@ thing it names, and its words show what it is.
 - Where eight characters can't hold a constant's underscores, drop them and
   keep the capitals.
 - Names are unique ignoring case, since TAS takes them in any case.
-- Published names, those TEC-OS publishes in `abi.inc`, keep their letters.
+- Published names, those Tecos publishes in `abi.inc`, keep their letters.
 - Directives stay uppercase.
 
 New and changed code follows Names now. The sweep of the existing sources

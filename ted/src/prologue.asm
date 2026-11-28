@@ -12,7 +12,7 @@ traSta:
 ; Patchable configuration at $0103: tag,
 ; layout version, columns, rows and
 ; flags. The probe flag selects the
-; TEC-OS console geometry when present.
+; Tecos console geometry when present.
 ; EditorConfig
 
 Config:   DB    "ECFG",1
