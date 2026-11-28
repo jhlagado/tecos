@@ -124,7 +124,11 @@ export function checkBundle(entries, exceptions = [], protectedRows = []) {
         }
         continue;
       }
-      if (row.comment >= 0 && row.comment !== 17) issue('inline-column', 'inline semicolon must be column18; use preceding prose if code cannot fit');
+      // MD-19: where code runs past column 15 (body 16 to 18 characters) the
+      // semicolon goes at column 21 (index 20); code past column 18 takes none.
+      const bodyLen = row.body.trimEnd().length;
+      const md19 = row.comment === 20 && bodyLen >= 16 && bodyLen <= 18;
+      if (row.comment >= 0 && row.comment !== 17 && !md19) issue('inline-column', 'inline semicolon must be column18, or column21 where code runs 16 to 18 characters (MD-19); use preceding prose if code cannot fit');
       if (row.comment >= 0 && row.body.length - row.body.trimEnd().length < 2) fail(e.path, n, 'inline-gap', 'at least two spaces between code and inline semicolon');
       if (row.comment >= 0 && line.length > row.comment + 1 && line[row.comment + 1] !== ' ') fail(e.path, n, 'comment-gap', 'space after inline semicolon');
       let op = 0;
