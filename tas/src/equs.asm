@@ -145,10 +145,6 @@ FLKIND    EQU   $30
 
 FLPRIV    EQU   $08
 
-; The name's length less one.
-
-FLLEN     EQU   $07
-
 ; The longest name.
 
 NAMEMAX   EQU   8

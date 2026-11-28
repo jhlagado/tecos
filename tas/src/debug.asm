@@ -112,6 +112,9 @@ dbgWord:
 
 dbgSym:
   push hl
+  push af        ; Flags wait.
+  call nameLen   ; B: the name's length.
+  pop af
   ld de,RFLAG    ; The flags and name
                  ; follow the value.
   add hl,de      ; HL at the flags byte.
@@ -131,12 +134,6 @@ dbgSym:
 
 .equ:
   ld (DBGFLG),a
-  ld a,c         ; B counts the name's
-                 ; characters.
-  and FLLEN      ; Length less one is
-                 ; held in the flags.
-  inc a          ; Now the true length.
-  ld b,a
   ld c,3         ; The first word holds
                  ; three characters.
   call .word
@@ -207,6 +204,7 @@ dbgSym:
                  ; flags, before the
                  ; name.
   ld a,(hl)
+  and $7F        ; Bit 7 is the end.
   sub 'A'-1      ; Letters become 1 to
                  ; 26.
   jr c,.digit

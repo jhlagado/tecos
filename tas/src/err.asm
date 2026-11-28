@@ -372,6 +372,8 @@ error:
 ; Its flags, just before its name.
 
   ld hl,(UNDEFR)
+  call nameLen   ; B: the name length.
+  push bc        ; The count waits.
   ld de,RFLAG
   add hl,de
   ld a,(hl)
@@ -384,16 +386,13 @@ error:
   call nz,prCh
   pop hl
   pop af         ; The flags again.
-  and FLLEN      ; The record's length,
-                 ; less one.
-  inc a          ; B counts the
-                 ; characters to print.
-  ld b,a
+  pop bc         ; B: the name's length.
 
 .nm:
   inc hl         ; The next character of
                  ; the name.
   ld a,(hl)
+  and $7F        ; Bit 7 is the end.
   push hl        ; The BDOS changes all
                  ; registers.
   push bc

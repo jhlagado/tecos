@@ -75,11 +75,8 @@ alloc:
 ; the record and A its flags.
 
 lookup:
-  ld a,(NAMLEN)  ; The key is the length
-                 ; less one.
-  dec a          ; A record stores it
-                 ; so, in three bits.
-  ld c,a
+  ld c,0         ; No length key: the
+                 ; name's end is bit 7.
   ld a,(PRIVF)   ; A private name uses
                  ; its own list.
   or a
@@ -113,8 +110,8 @@ lookup:
   jr z,.new
   call nameEq    ; Z: this record is the
                  ; name.
-  jr nz,.walk
-  jr recFlag     ; Return the record's
+  jp nz,.walk
+  jp recFlag     ; Return the record's
                  ; flags in A.
 
 .new:
@@ -237,8 +234,14 @@ recFill:
   ld c,a
   ld b,0
   ldir
+  ex de,hl       ; HL one past the name.
+  dec hl
+  set 7,(hl)     ; The last character
+                 ; carries the end bit.
   pop hl         ; The record, back in
                  ; HL.
+
+
 
 ; recFlag returns A, the flags of the
 ; record at HL. Keeps HL.
@@ -254,6 +257,27 @@ recFlag:
                  ; the caller.
   ret
 
+; nameLen counts the record at HL into
+; B: characters up to bit 7 set. Keeps
+; HL and the other registers.
+
+nameLen:
+  push hl
+  ld de,RNAME
+  add hl,de      ; HL at the first
+                 ; character.
+  ld b,0
+
+.count:
+  inc b
+  ld a,(hl)
+  inc hl
+  add a,a        ; Bit 7, the end bit,
+                 ; goes to carry.
+  jr nc,.count
+  pop hl
+  ret
+
 ; nameEq compares the record at HL with
 ; NAMBUF: Z if the same. C is the key,
 ; which screens out most records by
@@ -261,34 +285,32 @@ recFlag:
 
 nameEq:
   push hl
-  ld de,RFLAG
-  add hl,de
-  ld a,(hl)
-  and FLLEN      ; Name bits only: the
-                 ; rest change.
-  cp c
-  jr nz,.out     ; Different length or
-                 ; key: no match.
+  ld de,RNAME
+  add hl,de      ; HL at the name in the
+  ex de,hl       ; record, DE there.
+  ld hl,NAMBUF
   ld a,(NAMLEN)
   ld b,a
-  ld de,NAMBUF
 
 .loop:
+  ld a,(de)
+  and $7F        ; Without its end bit.
+  cp (hl)        ; NAMBUF's character.
+  jr nz,.out     ; Different: no match.
+  ld a,(de)
+  add a,a        ; The end bit to carry.
+  jr c,.end      ; The name ends here.
   inc hl
-  ld a,(de)      ; NAMBUF's next
-                 ; character.
-  cp (hl)        ; Different character:
-                 ; no match.
-  jr nz,.out
-  inc de         ; HL walks the record,
-                 ; DE the name.
+  inc de
   djnz .loop
-  xor a          ; Z: every character
-                 ; matched.
+  or 1           ; NZ: the record's name
+  jr .out        ; is longer.
+
+.end:
+  dec b          ; Z: NAMBUF ends too.
 
 .out:
   pop hl         ; Z or NZ survives the
-                 ; POP.
   ret
 
 ; define gives the record at HL the
