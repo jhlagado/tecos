@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "TAS, a one-pass Z80 assembler for TEC-OS on the TEC-1G",
+  "description": "TAS, a one-pass Z80 assembler for Tecos on the TEC-1G",
   "engines": {
     "node": ">=20"
   },

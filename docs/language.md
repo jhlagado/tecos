@@ -11,7 +11,7 @@ A>TAS NAME            NAME.ASM to NAME.COM and NAME.TBG
 A>TAS NAME OUT.TYP    NAME.ASM to OUT.TYP and NAME.TBG
 ```
 
-A type of `SVC` makes a service for TEC-OS. An explicit `HEX` output writes
+A type of `SVC` makes a service for Tecos. An explicit `HEX` output writes
 Intel HEX; other types except `COM` and `SVC` make a flat image. A source of
 type `DBG`, or an output of type `DBG` or of a type
 starting with `$`, is refused with the usage line, since the debug file or a work
@@ -287,7 +287,7 @@ stays wholly in memory, and fills the arena with an error of the same words.
 ## Drivers
 
 A `.SVC` is the image for page 0, its relocation gaps and its dependencies, as
-TEC-OS's `docs/drivers.md` describes. `TAS` fills in the header from `INIT`,
+Tecos's `docs/drivers.md` describes. `TAS` fills in the header from `INIT`,
 `REMOVE` and `DEPS`.
 
 **Dependencies.** A driver with dependencies ends with a label `DEPS`, and what

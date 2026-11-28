@@ -1,6 +1,6 @@
 # TAS
 
-A one-pass Z80 assembler for TEC-OS on the TEC-1G. It runs on the machine
+A one-pass Z80 assembler for Tecos on the TEC-1G. It runs on the machine
 itself, from the CCP, and assembles a source with its includes to a `.COM`,
 `.BIN`, `.SVC` service, `.DRV` driver or Intel `.HEX` file. Intel HEX output
 (`TAS NAME OUT.HEX`) is supported, with the limits in
@@ -19,7 +19,7 @@ error.
 
 TAS moved here from Thorium, now TED's repository,
 [jhlagado/ted](https://github.com/jhlagado/ted), with its history. TED, the editor, builds with a pinned
-`TAS.COM` from this repository; TEC-OS assembles its ROM with it and carries it
+`TAS.COM` from this repository; Tecos assembles its ROM with it and carries it
 on the card.
 
 ## Documents
