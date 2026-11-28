@@ -18,8 +18,8 @@ TEC-OS's `checkNames`, so a swept file can't slip back.
 Baza uses the **pinned TEC-OS compact checker and current Origo policy**. The authoritative
 contracts are Origo's [assembly style](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style.md)
 and [compact layout](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style-compact.md).
-The implementation is TEC-OS [`style-compact.mjs`](https://github.com/jhlagado/tec-os/blob/91cc81c6af466342b85fb4412f19d0c6ae78dc6a/tools/lib/style-compact.mjs),
-which uses `style.mjs`, at TEC-OS `91cc81c`, a later commit than the
+The implementation is TEC-OS [`style-compact.mjs`](https://github.com/jhlagado/tec-os/blob/f1a3ce3fbec5b82ee51eccfb031be7cea05689e2/tools/lib/style-compact.mjs),
+which uses `style.mjs`, at TEC-OS `f1a3ce3`, a later commit than the
 harness's: `tools/setup-native.sh` puts the two in the harness root's
 `style/`. Baza verifies both original Git blob hashes, in
 `test/native-inputs.json`, before importing them. The owner-requested Origo declaration-column refinement is
@@ -28,9 +28,10 @@ the pinned TEC-OS checker does not check those columns.
 
 Use two literal spaces before instructions and lowercase mnemonics and
 registers. Preserve literal contents and include paths.
-Use 40 columns, with inline comment semicolons at column 18. Give code
-labels their own line and a preceding blank. Separate margin comment blocks
-from surrounding source with blanks. Wrap prose at meaningful boundaries.
+Use 40 columns, with inline comment semicolons at column 18, or at column
+21 where the code runs past column 15 (Origo MD-19). Code past column 18
+takes no inline comment. Give code labels their own line and a preceding
+blank. Separate margin comment blocks from surrounding source with blanks. Wrap prose at meaningful boundaries.
 Keep each assembly file within 24,576 bytes and native filenames within 8.3.
 
 Same-line data and EQU declarations use fixed one-based columns: label/name1,
