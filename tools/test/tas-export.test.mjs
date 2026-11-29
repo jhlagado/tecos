@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { assemble } from "../tas.mjs";
+
+const runner = fileURLToPath(new URL("../tas.mjs", import.meta.url));
+
+for (const [origin, data] of [[0, [42]], [0x4000, [42]], [0xffff, [42]], [0, []]]) {
+  test(`flat output at ${origin} contains exactly ${data.length} bytes`, async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "tas-export-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const source = `ORG ${origin}\n${data.length ? " DB 42\n" : ""}`;
+    writeFileSync(join(dir, "T.ASM"), source);
+    const r = await assemble({ dir, root: "T.ASM", out: "T.BIN" });
+    assert.equal(r.code, 0, r.console);
+    assert.deepEqual([...r.bytes], data);
+    assert.equal(r.files.get("T.BIN").length, data.length ? 128 : 0);
+  });
+}
+
+test("host SVC export includes dependencies and the relocation list", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "tas-export-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const source = [
+    "ORG 100H", "DB 'D',4,0,1", "DW 0,0,0,0", "DB 0,0,0", "DW 0",
+    'DB "SMALL   "', "INIT: LD HL,REMOVE", "XOR A", "RET", "REMOVE: RET",
+    'DEPS: DB 1,"OTHER   "', ""
+  ].join("\n");
+  writeFileSync(join(dir, "T.ASM"), source);
+  const r = await assemble({ dir, root: "T.ASM", out: "T.SVC" });
+  assert.equal(r.code, 0, r.console);
+  const raw = Buffer.from(r.files.get("T.SVC"));
+  assert.equal(raw.readUInt16LE(6), 31);
+  assert.equal(raw[2], 1);
+  assert.equal(raw.readUInt16LE(10), 1);
+  assert.equal(raw[40], 3);
+  const expected = raw.subarray(0, 41);
+  assert.deepEqual(Buffer.from(r.bytes), expected);
+  execFileSync(process.execPath, [runner, dir, "T.ASM", "T.SVC"], { stdio: "pipe" });
+  assert.deepEqual(readFileSync(join(dir, "T.SVC")), expected);
+});

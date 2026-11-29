@@ -10,8 +10,8 @@
 // that isn't 8.3 is given a CP/M name for the run, as T7's edit83 row does
 // (editor-buffer.asm to BUFFER.ASM), and every %INCLUDE of it follows. TAS
 // refuses INCBIN by design: --incbin expands each into DB lines first, a host
-// extension that changes no byte. The output is cut at the image's end, as the
-// debug file's header gives it, not left in whole records. Exit 1 if TAS
+// extension that changes no byte. The host removes CP/M record padding and
+// keeps the relocation list at the end of a service. Exit 1 if TAS
 // fails, as FF00h says.
 //
 // As a module: assemble({ dir, root, out, com, incbin }) gives { bytes, dbg,
@@ -178,15 +178,20 @@ export async function assemble({ dir, root, out, com = resolve(ROOT, "dist/TAS.C
   const seconds = Number(process.hrtime.bigint() - t0) / 1e9;
   const dbg = files.get(`${stem}.TBG`) ?? null;
   let bytes = files.get(output) ?? null;
-  // CP/M keeps whole records; the debug file's header gives the image's end,
-  // so the COM is cut there, as an assembler on the host writes it.
+  // CP/M keeps whole records. A flat image occupies the interval in the
+  // debug header. TAS records that interval before appending SVC relocations.
   if (bytes && output.endsWith(".HEX")) {
     const sub = bytes.indexOf(0x1a);
     if (sub >= 0) bytes = bytes.subarray(0, sub);
-  } else if (bytes && dbg && dbg.length >= RECORD) {
+  } else if (bytes?.length && dbg && dbg.length >= RECORD) {
     const head = dbg.subarray(dbg.length - RECORD);
+    const origin = head[6] | (head[7] << 8);
     const end = (head[8] | (head[9] << 8)) || 0x10000;
-    if (String.fromCharCode(...head.subarray(0, 4)) === "TDBG" && end - 0x100 <= bytes.length) bytes = bytes.subarray(0, end - 0x100);
+    const relocations = output.endsWith(".SVC") ? bytes[10] | (bytes[11] << 8) : 0;
+    const length = end - origin + relocations;
+    if (String.fromCharCode(...head.subarray(0, 4)) === "TDBG" && length >= 0 && length <= bytes.length) {
+      bytes = bytes.subarray(0, length);
+    }
   }
   return { bytes, dbg, output, console: text, code, names: map, files, seconds, tstates };
 }
