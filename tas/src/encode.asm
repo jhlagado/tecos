@@ -11,17 +11,14 @@
 ; encode, which ends the statement.
 
 doIns:
-  call waitCode  ; An instruction ends
-                 ; any wait: code.
   ld (FORMP),de  ; The entry waits while
                  ; the operands are
                  ; parsed.
   xor a          ; Kind 0 is the one an
                  ; absent operand fits.
 
-; The first operand's kind starts
-; as none.
-
+  ld (WAITC),a   ; An instruction leaves
+                 ; waiting labels code.
   ld (OP1+OKND),a
 
 ; So does the second's.

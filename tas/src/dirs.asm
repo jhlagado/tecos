@@ -555,17 +555,6 @@ waitAdd:
   pop af
   ret
 
-; waitCode ends every wait: the labels
-; before an instruction are code. A is
-; kept.
-
-waitCode:
-  push af
-  xor a
-  ld (WAITC),a
-  pop af
-  ret
-
 ; waitData marks the labels waiting for
 ; their class as data, and ends the
 ; wait. Every register is kept.
