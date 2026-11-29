@@ -73,18 +73,8 @@ edEnter:
 edIns:
 
   ld (DocIns),hl
-  ld (DocInp),de
-  ld hl,0
-  ld (DocRem),hl
-  ld hl,(Cursor)
-  ld (DocSta),hl
-  call docSpl
-  jp c,bufDocFa
-  ld hl,(Cursor)
-  ld de,(DocIns)
-  add hl,de
-  ld (Cursor),hl
-  jp bufCha
+  ex de,hl
+  jp bufInsAt
 
 ; Tab: two spaces, or with a selection
 ; its lines indented.

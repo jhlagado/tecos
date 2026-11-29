@@ -31,6 +31,11 @@ bufIns:
 
   ld (DocIns),hl
   ld hl,ScratchC
+
+; Insert DocIns bytes from HL at Cursor.
+; Only a successful splice moves it.
+
+bufInsAt:
   ld (DocInp),hl
   ld hl,0
   ld (DocRem),hl
