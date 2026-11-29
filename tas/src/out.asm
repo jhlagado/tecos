@@ -79,8 +79,8 @@ outMk:
                  ; goes no further.
   ld bc,OUTFCB+9
   call roTest
-  ld hl,FRAMES   ; Nor a read-only debug
-                 ; file.
+  ld hl,DBGFCB   ; Check the symbol file
+                 ; on its chosen drive.
   ld bc,TxtDbg
   call roTest
   call workNm

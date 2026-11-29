@@ -11,11 +11,12 @@ A>TAS NAME            NAME.ASM to NAME.COM and NAME.TBG
 A>TAS NAME OUT.TYP    NAME.ASM to OUT.TYP and NAME.TBG
 ```
 
-A type of `SVC` makes a service for Tecos. An explicit `HEX` output writes
-Intel HEX; other types except `COM` and `SVC` make a flat image. A source of
-type `DBG`, or an output of type `DBG` or of a type
-starting with `$`, is refused with the usage line, since the debug file or a work
-file would take its place. The debug file goes on the source's drive under the source's name.
+An `SVC` output is a Tecos service and a `HEX` output is Intel HEX. Other
+accepted types produce flat images. TAS reserves `TBG` for the symbol file
+and types starting with `$` for work files. It refuses these types on input
+and output. The symbol file takes the source's name and any drive specified
+for the output. With no output drive specified it stays on the source's drive.
+
 Output and debug file are built under work names, `NAME.$$O` and `NAME.$$D`, and
 renamed at the end. HEX conversion also uses `NAME.$$H`, after the complete
 image and its forward references have been settled. Apart from the known limits below, a failed build leaves

@@ -102,7 +102,7 @@
       "path": "tas/src/out.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "8c23d765211ebc27d95d4780eb9f8f477dfe2bec61beb365e6e5a44c71ee6fbd"
+      "sha256": "cc77d21124bef75b46ca12948840b827cbf952faea2662a42597f19bb5da8bf4"
     },
     {
       "path": "tas/src/src.asm",
