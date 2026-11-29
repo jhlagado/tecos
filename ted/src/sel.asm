@@ -248,14 +248,15 @@ selWri:
   rst $20
   pop de
   pop bc
+  jr c,.abort    ; no byte to copy
   ld (de),a
   inc de
   ld hl,(SelP)
   inc hl
   ld (SelP),hl
   djnz .wr2
-  call selWrr
-  ret c
+  call savWriRe
+  jr c,.abort
   jr .wr1
 
 ; EditorSelectionWriteEnd
@@ -271,25 +272,28 @@ selWri:
   ld (de),a
   inc de
   djnz .wr5
-  call selWrr
-  ret c
+  call savWriRe
+  jr c,.abort
   ld c,16
   rst $18
   inc a
-  scf
-  ret z
+  jr z,.drop
   or a
   ret
 
-; One record written: carry when not.
-;@ROUTINE out carry clobbers A,zero,sign,parity,halfCarry,BC,DE,HL
+; Discard a partial clipboard. Cut
+; keeps the selection on this return.
 
-selWrr:
+.abort:
 
-  ld c,21
+  ld c,16
   rst $18
-  or a
-  ret z
+
+.drop:
+
+  call selFcb
+  ld c,19
+  rst $18
   scf
   ret
 
@@ -308,8 +312,6 @@ selRea:
   inc a
   scf
   ret z          ; keep the selection
-  call selDel
-  ret c
   ld de,Dma
   call setDma
   xor a
@@ -322,7 +324,16 @@ selRea:
   ld c,20
   rst $18
   or a
-  ret nz         ; its last record
+  jr z,.read
+  dec a
+  ret z          ; no record to paste
+  scf            ; returning disk error
+  ret
+
+.read:
+
+  call selDel    ; first readable record
+  ret c
   ld hl,Dma
   ld b,128
   ld c,0

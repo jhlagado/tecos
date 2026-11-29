@@ -36,6 +36,11 @@ only `.ASM`. It is Edit, and its keys are Edit's, with function keys for the cyc
 | Shift with a move key | Select, shown reversed. A plain move or ESC drops the selection; typing, Enter, Backspace and Delete replace it |
 | `^C` `^X` `^V` | Copy, cut, paste, through `TED.CLP`, plain text on TED's load drive |
 
+Cut removes the selection after TED has written and closed the clipboard.
+A read or write failure during the copy rings the bell and keeps the selected
+text. Paste reads one record at a time. If the first read fails, the selection
+stays. If a later read fails, TED rings and keeps the text already pasted.
+
 Each key that leaves TED saves the buffer first, then chains a line the CCP could take, by
 Tecos's function 47. TED writes `RST 1` to `RST 5` at its start, as the running program's; the warm boot it ends
 with sweeps them. `RST 6`, the debugger's, and `RST 7` are left alone. After a program or `BAZ` runs, TED waits for a key so its output can be

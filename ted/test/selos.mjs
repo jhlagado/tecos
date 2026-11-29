@@ -74,6 +74,27 @@ function open(ted, body, extra = {}) {
 }
 const span = (r, c0, c1) => Array.from({ length: c1 - c0 }, (_, i) => `${r}:${c0 + i}`);
 
+// Return one BDOS read error and capture the editor's response to the key.
+function failedRead(t, key, fn, name, result, occurrence = 1) {
+  const m = t.m, cpu = m.cpu.cpu, step = m.step.bind(m), mark = m.output.length;
+  let fired = false;
+  m.step = () => {
+    if (!fired && m.pc === 5 && cpu.c === fn) {
+      const fcb = cpu.d * 256 + cpu.e;
+      const opened = String.fromCharCode(...Array.from({ length: 11 }, (_, i) => m.read(fcb + i + 1) & 0x7f));
+      if (opened === name && --occurrence === 0) {
+        cpu.pc = m.read(cpu.sp) | (m.read(cpu.sp + 1) << 8);
+        cpu.sp += 2;
+        cpu.a = cpu.l = result;
+        fired = true;
+      }
+    }
+    return step();
+  };
+  try { t.press(key); } finally { m.step = step; }
+  return { fired, bell: m.text(mark).includes("\x07") };
+}
+
 const body = lines(30);
 const cases = [
   ["shift-right-reverses", (t) => { t.press(n(SR, 5)); return { rev: t.reversed(), at: t.at() }; },
@@ -109,6 +130,29 @@ const cases = [
     return { at: t.at(), reversed: t.reversed(), file: t.save() };
   }, (x) => x.at.line === 1 && x.at.col === 9 && x.reversed.length === 0 &&
     x.file === "lineline" + body.slice(6)],
+  ["cut-keeps-selection-on-source-read-error", (t) => {
+    t.press(n(SPGDN, 8)); // The selection spans more than four cache pages.
+    const at = t.at();
+    const fault = failedRead(t, CUT, 33, "T       TXT", 4);
+    const kept = t.at(), partial = t.read("TED.CLP");
+    t.press(COPY);
+    return { ...fault, at, kept, partial, clip: t.read("TED.CLP"), file: t.save() };
+  }, (x, b) => x.fired && x.bell && x.partial === null && x.file === b &&
+    x.at.line === x.kept.line && x.at.col === x.kept.col &&
+    x.clip === b.split("\n").slice(0, x.at.line - 1).join("\n") + "\n", lines(220)],
+  ["unreadable-clipboard-keeps-selection", (t) => {
+    t.press(n(SR, 4), COPY, n(SR, 2));
+    const fault = failedRead(t, PASTE, 20, "TED     CLP", 0xff);
+    return { ...fault, reversed: t.reversed(), file: t.save() };
+  }, (x) => x.fired && x.bell && x.file === body &&
+    JSON.stringify(x.reversed) === JSON.stringify(span(0, 4, 6))],
+  ...[["clipboard-end-of-file", 1, false], ["later-clipboard-read-error", 0xff, true]].map(([id, result, bell]) => [id, (t) => {
+    t.press(SD, SD, COPY);
+    const fault = failedRead(t, PASTE, 20, "TED     CLP", result, 2);
+    return { ...fault, file: t.save() };
+  }, (x, b) => x.fired && x.bell === bell &&
+    x.file === b.replace("third", "a".repeat(126) + "\nthird"),
+  "a".repeat(126) + "\nsecond\nthird\n"]),
   // A page moves the view, so the selection is copied to be seen.
   ["shift-page-down-selects-a-page", (t) => { t.press(SPGDN, COPY); return { clip: t.read("TED.CLP"), at: t.at() }; },
     (x) => x.clip === body.slice(0, body.indexOf("line 23")) && x.at.line === 23],
