@@ -340,17 +340,9 @@ IFBASE    EQU   IFSKIP+1
 
 DBGP      EQU   IFBASE+1
 
-; Debug records written.
-
-DBGRECS   EQU   DBGP+2
-
-; The record the globals start in.
-
-DBGGREC   EQU   DBGRECS+2
-
 ; Globals in the file.
 
-DBGNGL    EQU   DBGGREC+2
+DBGNGL    EQU   DBGP+2
 
 ; The image's sum so far.
 

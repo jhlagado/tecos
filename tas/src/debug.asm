@@ -83,11 +83,6 @@ dbgPut:
                  ; full.
   jp nz,erDisk
 
-; Counted, for the header.
-
-  ld hl,(DBGRECS)
-  inc hl
-  ld (DBGRECS),hl
   pop bc         ; The caller's
                  ; registers are
                  ; unchanged.
@@ -240,11 +235,6 @@ dbgSym:
 
 seal:
 
-; Nothing precedes the globals, so the
-; header's record field is 0.
-
-  ld hl,(DBGRECS)
-  ld (DBGGREC),hl
   call here      ; The image's end,
                  ; exclusive.
   ld (DBGENDA),de
@@ -477,9 +467,9 @@ dbgGlob:
   ld hl,(DBGSUM)
   call dbgWord   ; Header word: sum.
 
-; Where the globals started.
+; Globals start at record zero.
 
-  ld hl,(DBGGREC)
+  ld hl,0
   call dbgWord   ; Header word: globals
                  ; record.
 
