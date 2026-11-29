@@ -852,6 +852,11 @@ STASAVRO  EQU   $15
 
 STASAVRD  EQU   $16
 
+; The complete temporary file could
+; not be opened for document reads.
+
+STASAVOP  EQU   $17
+
 ; EditorErrorCommand
 
 ERRCOM    EQU   1

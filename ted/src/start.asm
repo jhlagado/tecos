@@ -192,6 +192,9 @@ staRtup:
                  ; an empty buffer.
   jp c,stLoaf    ; Message and session
                  ; are dealt with there.
+  ld hl,Fcb
+  call pdPrep
+  jp c,stLoaf
   call pdBind    ; The loaded file is
                  ; the document's piece.
   ld a,(StSta)   ; The message chosen

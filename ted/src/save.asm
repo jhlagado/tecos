@@ -64,11 +64,10 @@ save:
   call savWriCo
   ld a,STASAVWR
   jr c,.fail
-  ld c,16
-  rst $18
-  inc a
-  ld a,STASAVCL
-  jr z,.fail
+  ld hl,TraFcb
+  call pdSeal    ; Open the new extent
+                 ; before either rename.
+  jr c,.fail
   ld a,(Flags)
   rlca
   jr c,.insTe
@@ -115,7 +114,7 @@ save:
 ; EditorSaveSuccess
 
 .suc:
-  call pdRebas   ; The saved file is
+  call pdBind    ; The saved file is
                  ; now the document.
   call savRolDo
   ld hl,Flags

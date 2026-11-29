@@ -89,12 +89,62 @@ docApp:
   scf
   ret
 
-; After a load, the file named in Fcb
-; is the document's one piece; an empty
-; document has none. A survives.
+; Close the completed temporary file
+; at HL and open it again for reading.
+; Carry returns the save failure code.
+
+pdSeal:
+  push hl
+  ex de,hl
+  ld c,16
+  call callBdos
+  pop hl
+  inc a
+  jr nz,.closed
+  ld a,STASAVCL
+  scf
+  ret
+
+.closed:
+  call pdPrep
+  ret nc
+  ld a,STASAVOP
+  ret
+
+; Open the file named at HL for random
+; reads. Dma holds the new FCB until
+; pdBind installs it. An empty document
+; needs no backing file. On failure,
+; return carry and ERRSTO with the live
+; pieces and their FCB still intact.
+
+pdPrep:
+  ld de,(Length)
+  ld a,d
+  or e
+  ret z
+  ld de,Dma
+  call buildFcb
+  ld de,Dma
+  ld c,15
+  call callBdos
+  inc a
+  jr z,.bad
+  or a
+  ret
+
+.bad:
+  ld a,ERRSTO
+  scf
+  ret
+
+; Use the file opened by pdPrep as the
+; document's one piece. Save renames
+; that file after opening it, so take
+; the installed name from Fcb and the
+; open extent from Dma.
 
 pdBind:
-  push af
   call pdForge
   ld hl,0
   ld (PdNp),hl
@@ -104,22 +154,14 @@ pdBind:
   ld hl,(Length)
   ld a,h
   or l
-  jr z,.bind1
+  ret z
   ld hl,Fcb
   ld de,PdFcb
   ld bc,12
   ldir
-  ld h,d
-  ld l,e
-  inc de
-  ld (hl),0
-  ld bc,23
+  ld hl,Dma+12
+  ld bc,24
   ldir
-  ld de,PdFcb
-  ld c,15
-  call callBdos
-  inc a
-  jr z,.bind1
   ld a,1
   ld (PdOpen),a
   ld (PdNp),a
@@ -135,19 +177,7 @@ pdBind:
   ld (hl),e      ; the whole length.
   inc hl
   ld (hl),d
-
-.bind1:
-  pop af
   ret
-
-; After a good Save the saved file is
-; the document, so it becomes the one
-; piece and the added text goes.
-; Changes all but IX and IY.
-
-pdRebas:
-  xor a
-  jp pdBind
 
 ; docReaBy reads the byte at logical HL.
 ; On success, A holds the byte and HL

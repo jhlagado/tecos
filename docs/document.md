@@ -22,9 +22,13 @@ was then retired.
 - The last span read is kept, so a read of the next byte is a subtraction
   and an add, about the cost of the gap buffer it replaced.
 
-Loading checks every byte but copies none: the file is the document's one
-piece. Save writes `NAME.$$$` from the pieces, then renames. The saved file
-then becomes the one piece, and the added text is emptied.
+Loading checks every byte, then reopens a nonempty file for random reads.
+If the reopen fails, TED returns to the prompt with `EDIT error 05`.
+Save writes and closes `NAME.$$$`, then opens it for reading before either
+rename. If that open fails, TED reports `Save failed 17` and keeps the
+original file and the edits so the save can be tried again. After a good
+save, the installed file becomes one piece and the added text is emptied.
+An empty document needs no backing piece.
 
 A document is at most 65,535 bytes, since offsets are 16-bit; a longer file
 is refused at open with `EDIT error 04`. The added text has the rest of the
