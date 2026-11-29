@@ -48,8 +48,16 @@ const padded = (bytes) => {
 
 /** CP/M names for a folder's files: 8.3 kept, others mapped, collisions numbered. */
 export function cpmNames(names) {
-  const map = new Map(), used = new Set();
+  const map = new Map(), used = new Set(), hostNames = new Set();
   const fits = (n) => /^[A-Z0-9$_-]{1,8}(\.[A-Z0-9$_-]{1,3})?$/i.test(n);
+  // Includes match without regard to case. Reserve every existing 8.3 name
+  // before assigning aliases, including names that sort after a long name.
+  for (const n of names) {
+    const folded = n.toUpperCase();
+    if (hostNames.has(folded)) throw new Error(`ambiguous CP/M source name: ${n}`);
+    hostNames.add(folded);
+    if (fits(n)) used.add(folded);
+  }
   for (const n of [...names].sort()) {
     let want = n.toUpperCase();
     if (!fits(n)) {

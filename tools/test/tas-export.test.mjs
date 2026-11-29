@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { assemble } from "../tas.mjs";
+import { assemble, cpmNames } from "../tas.mjs";
 
 const runner = fileURLToPath(new URL("../tas.mjs", import.meta.url));
 
@@ -42,4 +42,21 @@ test("host SVC export includes dependencies and the relocation list", async (t) 
   assert.deepEqual(Buffer.from(r.bytes), expected);
   execFileSync(process.execPath, [runner, dir, "T.ASM", "T.SVC"], { stdio: "pipe" });
   assert.deepEqual(readFileSync(join(dir, "T.SVC")), expected);
+});
+
+test("a long filename leaves a later 8.3 include under its own name", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "tas-names-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, "T.ASM"), '%INCLUDE "abcdefgh-long.asm"\n%INCLUDE "abcdefgh.asm"\n');
+  writeFileSync(join(dir, "abcdefgh-long.asm"), " DB 11\n");
+  writeFileSync(join(dir, "abcdefgh.asm"), " DB 22\n");
+  const r = await assemble({ dir, root: "T.ASM" });
+  assert.equal(r.code, 0, r.console);
+  assert.equal(r.names.get("abcdefgh.asm"), "ABCDEFGH.ASM");
+  assert.deepEqual([...r.bytes], [11, 22]);
+});
+
+test("case-only source variants are ambiguous for root and include lookup", () => {
+  assert.throws(() => cpmNames(["A.ASM", "a.asm"]), /ambiguous CP.M source name/);
+  assert.throws(() => cpmNames(["long-component.asm", "Long-component.asm"]), /ambiguous CP.M source name/);
 });
