@@ -49,17 +49,23 @@ docRes:
 ; cursor, no page.
 
 pdForge:
-  xor a          ; No span kept.
-  ld (PdLn),a
-  ld (PdLn+1),a
-  ld hl,0
-  ld (PdCi),hl
-  ld (PdCs),hl
+  call pdReset
   ld hl,$FFFF
   ld (PdTag),hl
   ld (PdTag+2),hl
   ld (PdTag+4),hl
   ld (PdTag+6),hl
+  ret
+
+; Edits invalidate the saved span and
+; piece cursor. The file pages survive.
+
+pdReset:
+  ld hl,0
+  ld (PdLn),hl
+  ld (PdCi),hl
+  ld (PdCs),hl
+  xor a
   ret
 
 ; Loading counts the file's bytes; they
@@ -1031,12 +1037,7 @@ docAckCh:
 ; names them. Every check has passed.
 
 pdEdit:
-  xor a          ; No span kept.
-  ld (PdLn),a
-  ld (PdLn+1),a
-  ld hl,0
-  ld (PdCi),hl
-  ld (PdCs),hl
+  call pdReset
   ld hl,(DocRem)
   ld a,h
   or l
@@ -1066,12 +1067,7 @@ pdEdit:
   ld c,l         ; Pieces to remove.
   ld hl,(PdA)
   call pdDel
-  xor a          ; No span kept.
-  ld (PdLn),a
-  ld (PdLn+1),a
-  ld hl,0
-  ld (PdCi),hl
-  ld (PdCs),hl
+  call pdReset
 
 .eins:
   ld hl,(DocIns)
@@ -1145,13 +1141,7 @@ pdEdit:
   ld de,(DocIns)
   add hl,de
   ld (PdTop),hl
-  xor a          ; No span kept.
-  ld (PdLn),a
-  ld (PdLn+1),a
-  ld hl,0
-  ld (PdCi),hl
-  ld (PdCs),hl
-  ret
+  jp pdReset
 
 ; A piece boundary at logical HL, at
 ; most Length: HL the index of the piece
@@ -1217,12 +1207,7 @@ pdSplit:
   ld hl,(PdOff)
   ld (ix+3),l
   ld (ix+4),h
-  xor a          ; No span kept.
-  ld (PdLn),a
-  ld (PdLn+1),a
-  ld hl,0
-  ld (PdCi),hl
-  ld (PdCs),hl
+  call pdReset
   pop hl
   ret
 
