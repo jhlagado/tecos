@@ -184,7 +184,6 @@ selCut:
 
 selPst:
 
-  call selDel
   call selRea
   jp comCom
 
@@ -308,7 +307,9 @@ selRea:
   rst $18
   inc a
   scf
-  ret z          ; no clipboard
+  ret z          ; keep the selection
+  call selDel
+  ret c
   ld de,Dma
   call setDma
   xor a

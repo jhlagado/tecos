@@ -99,6 +99,16 @@ const cases = [
     (x, b) => { const c = b.slice(0, b.indexOf("line 3 ")), at = b.indexOf("line 8 "); return x.raw[127] === 13 && x.raw[128] === 10 && x.clip === c && x.file === b.slice(0, at) + c + b.slice(at); },
     "y".repeat(127) + "\n" + lines(20)],
   ["paste-with-no-clipboard-rings", (t) => { t.press(PASTE); return { file: t.save() }; }, (x) => x.file === body],
+  ["missing-clipboard-keeps-selection", (t) => {
+    t.press(n(SR, 4), PASTE);
+    return { at: t.at(), reversed: t.reversed(), file: t.save() };
+  }, (x) => x.at.line === 1 && x.at.col === 5 &&
+    JSON.stringify(x.reversed) === JSON.stringify(span(0, 0, 4)) && x.file === body],
+  ["paste-replaces-selection", (t) => {
+    t.press(n(SR, 4), COPY, n(SR, 2), PASTE);
+    return { at: t.at(), reversed: t.reversed(), file: t.save() };
+  }, (x) => x.at.line === 1 && x.at.col === 9 && x.reversed.length === 0 &&
+    x.file === "lineline" + body.slice(6)],
   // A page moves the view, so the selection is copied to be seen.
   ["shift-page-down-selects-a-page", (t) => { t.press(SPGDN, COPY); return { clip: t.read("TED.CLP"), at: t.at() }; },
     (x) => x.clip === body.slice(0, body.indexOf("line 23")) && x.at.line === 23],
