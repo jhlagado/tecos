@@ -93,8 +93,6 @@ doOrg:
 ; are emitted.
 
 doDs:
-  call waitData  ; The waiting labels
-                 ; are data.
   call exprCon
   ld a,b         ; A driver's sizes
                  ; cannot depend on its
@@ -103,6 +101,9 @@ doDs:
                  ; a driver.
   ld b,d
   ld c,e         ; BC is the count.
+  ld a,b
+  or c
+  call nz,waitData
   call skipB
   cp ','         ; A comma means there
                  ; is a fill byte.
@@ -304,8 +305,6 @@ absQ:
 ; by item.
 
 doDb:
-  call waitData  ; The waiting labels
-                 ; are data.
 
 .item:
   call roomQ     ; A long line needs
@@ -324,6 +323,8 @@ doDb:
   jr .more
 
 .value:
+  call waitData  ; Each value occupies
+                 ; one byte.
   call expr      ; A value item.
   push hl        ; HL is kept while the
                  ; field is made.
@@ -484,8 +485,6 @@ pendData:
 ; the last byte.
 
 doCstr:
-  call waitData  ; The waiting labels
-                 ; are data.
   ld a,1         ; Mode 1 for string.
   jr alone
 
@@ -493,8 +492,6 @@ doCstr:
 ; the text.
 
 doPstr:
-  call waitData  ; The waiting labels
-                 ; are data.
   ld a,2         ; Mode 2 for string.
   jr alone
 
@@ -502,8 +499,6 @@ doPstr:
 ; last byte.
 
 doIstr:
-  call waitData  ; The waiting labels
-                 ; are data.
   ld a,3         ; Mode 3 for string.
 
 ; alone requires the one quoted string,

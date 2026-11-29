@@ -60,7 +60,8 @@ equate, has one. Private (local) names are not in the file.
 | 2–0 | The name's high bits |
 
 A label is data when the next statement that places bytes is a data directive
-(`DB`, `DW`, `DS`, `ISTR`, `CSTR`, `PSTR`), across any `ORG`. An instruction
+(`DB`, `DW`, `DS`, `ISTR`, `CSTR`, `PSTR`), across any `ORG`. `DS 0`, `DB ""`
+and `ISTR ""` leave the label waiting. An instruction
 makes its labels code, and a label with no such statement after it, such as one
 at the end of the file, stays clear, which reads as code. A run of more than
 eight labels with no statement between them reads as code past the eighth. An

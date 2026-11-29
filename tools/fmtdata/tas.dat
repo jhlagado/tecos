@@ -30,7 +30,7 @@
       "path": "tas/src/dirs.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "ebe9d1fc59fae996c55140278413930edf4041317e2e5d8fb1f3783875a907ba"
+      "sha256": "4806f6df833e1a6abdd2685a2711dd9215690555a456f4f306553bc9d4a9e83a"
     },
     {
       "path": "tas/src/drv.asm",
@@ -78,7 +78,7 @@
       "path": "tas/src/lex.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "ace44f36af19e98512e4d13a748a752f578666766cfa767fcd3c5de3b90e50ae"
+      "sha256": "7902b7e92c61a09397451a79150588ee08ff7bdadfaf7e26564d80296f36961b"
     },
     {
       "path": "tas/src/main.asm",

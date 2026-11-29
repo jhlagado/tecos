@@ -84,3 +84,15 @@ test("a private label is not in the file, so it cannot be classed", async () => 
   assert.equal(Object.hasOwn(f, ".LOC"), false);
   assert.equal(f.G1, true);
 });
+
+test("labels wait across directives that place no bytes", async () => {
+  const f = await dataFlags([
+    'EMPTYDS: DS 0', ' DS 0,42', ' NOP',
+    'EMPTYDB: DB "",""', ' RET',
+    'EMPTYIS: ISTR ""', ' NOP',
+    'MIX: DB "",0', 'TEXT: DB "ok"', 'EMPTYCS: CSTR ""', 'EMPTYPS: PSTR ""',
+    'WAIT: DS 0', ' DB ""', ' ORG 200H', ' DW 42', 'TAIL: DB ""', ''
+  ].join("\n"));
+  assert.deepEqual(f, { EMPTYDS: false, EMPTYDB: false, EMPTYIS: false, MIX: true,
+    TEXT: true, EMPTYCS: true, EMPTYPS: true, WAIT: true, TAIL: false });
+});

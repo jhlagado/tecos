@@ -449,6 +449,13 @@ string:
   inc de
 
 .done:
+
+; A string occupies at most 255 bytes.
+; Equal low bytes mean it placed none.
+
+  ld a,(PTR)
+  cp e
+  call nz,waitData
   ld (PTR),de    ; The cursor moves past
                  ; all of it.
   ret
