@@ -4,8 +4,8 @@
 ; Edit those sources, not these bytes.
 
 ; Image SHA256:
-; 68c4401eeab15fac326cbaef32db650a
-; 31dc27fa32ade5b1f8832ab8c8d0371d
+; 855d1afb2717c1203442d6ecfcb6085c
+; 1bc123120e44c34e39d665d7551d2bf7
 
 RT_RSW    EQU   $0285
 RT_PRINT  EQU   $013D
@@ -159,8 +159,8 @@ BZRTIMG:
   DB $30,$20,$04,$23,$05,$18,$F2,$CD
   DB $3D,$01,$21,$2B,$04,$06,$02,$CD
   DB $3D,$01,$C3,$29,$02,$C5,$D5,$0E
-  DB $00,$CD,$08,$C0,$CB,$60,$28,$0B
-  DB $06,$00,$0E,$03,$CD,$08,$C0,$AF
+  DB $00,$CD,$40,$BF,$CB,$60,$28,$0B
+  DB $06,$00,$0E,$03,$CD,$40,$BF,$AF
   DB $32,$CB,$02,$D1,$C1,$C9,$E5,$21
   DB $F9,$03,$13,$1A,$4F,$7E,$B7,$28
   DB $0D,$23,$B9,$7E,$23,$20,$03,$B8

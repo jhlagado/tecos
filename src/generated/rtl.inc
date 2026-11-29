@@ -3,10 +3,10 @@
 ; runtime sources, not these lines.
 
 ; Library SHA256:
-; 27196de6b4babe56286d8d900ad9d077
-; 131530f534359a88f56ed00b8322915d
+; 427b0275aecf98f1eacdca89a39c25c4
+; 7a7ef69f6e2cf63b5a011f61a87ae359
 
-RL_ID     EQU   $74C2
+RL_ID     EQU   $D69C
 
 RT_APP EQU $2D5
 RT_PRINT EQU $13D

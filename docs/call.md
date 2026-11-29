@@ -13,9 +13,9 @@ statements in the language. `examples/BOUNCE.BAS` is a complete example.
 30 DEF CALL my = 40000
 ```
 
-- **`ROM n`** is the ROM service numbered n, 0 to 255, called through the
-  ROM's entry at C008h with n in C. The Tecos services include 3 `VIDEO`,
-  4 `TONE`, 5 `JOY`, 6 `KEYS` and 15 `TNFONT` (Tecos
+- **`ROM n`** is the Tecos service numbered n, 0 to 255, called through
+  the ABI 6 RAM entry at BF40h with n in C. The services include 3
+  `VIDEO`, 4 `TONE`, 5 `JOY`, 6 `KEYS` and 17 `TNGLYPH` (Tecos
   `docs/rom-services.md`).
 - **`"NAME",version,entry`** is entry number `entry`, counting from 0, in
   the entry table of the service record NAME, of that version or later.

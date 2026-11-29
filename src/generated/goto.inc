@@ -3,12 +3,12 @@
 ; Edit runtime/goto.asm, not these bytes.
 
 ; Source SHA256:
-; 13c058505d5693cfb521c7cf2134b67d
-; bf2b6765b58feb44cc5ef4d8d080c3ec
+; ae232ecb6a46e278768c772375b4bb4c
+; af7e428acf63aaa73b9565369a3239a1
 
 ; Template SHA256:
-; d67096cc004e2fe7412c1253a5da0de1
-; dad3ca261b88c852d353314ca44965e9
+; 0336f5eed0c494bb381c7ffa35a5b23e
+; a2860ee91e7c82bcb299f0479dec183c
 
 ; Core SHA256:
 ; 62a95160c33e053f250b24cbe9620f65
@@ -37,8 +37,8 @@ GODATA:
   DB $04,$23,$05,$18,$F2,$CD,$3D,$01
   DB $21,$2B,$04,$06,$02,$CD,$3D,$01
   DB $C3,$29,$02,$C5,$D5,$0E,$00,$CD
-  DB $08,$C0,$CB,$60,$28,$0B,$06,$00
-  DB $0E,$03,$CD,$08,$C0,$AF,$32,$CB
+  DB $40,$BF,$CB,$60,$28,$0B,$06,$00
+  DB $0E,$03,$CD,$40,$BF,$AF,$32,$CB
   DB $02,$D1,$C1,$C9,$E5,$21,$F9,$03
   DB $13,$1A,$4F,$7E,$B7,$28,$0D,$23
   DB $B9,$7E,$23,$20,$03,$B8,$28,$03
@@ -70,5 +70,5 @@ GODATA:
   DB $01,$00,$00,$00,$00,$00,$00
 
 ; Payload SHA256:
-; 701f1137ade8f3522c11872cee572e1a
-; 775ced1df20ebd9c9d591c4d51c17f8a
+; 606c790b09481b4037134c5b080d0d6b
+; ca3c165c12a7ed0a34018f8992714177

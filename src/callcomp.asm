@@ -87,7 +87,7 @@ tryDCall:
   call xpEmpty   ; reset the slot top
   jr dcEnd
 
-; ROM n: a stub LD C,n and JP ABICALL
+; ROM n: a stub LD C,n and JP TEC_SVC
 ; follows, jumped over. The cell jumps
 ; to the stub.
 
@@ -112,8 +112,8 @@ dcRom:
   rst $08
   ld a,(CLNUM)
   rst $08
-  ld a,$C3       ; JP ABICALL
-  ld de,$C008
+  ld a,$C3       ; JP TEC_SVC
+  ld de,$BF40
   call emitW
 
 dcEnd:
@@ -155,10 +155,10 @@ dcName:
   ld a,(CLNUM)
   rst $08
 
-; LD C,13 then CALL ABICALL: TNFIND.
+; LD C,13 then CALL TEC_SVC: TNFIND.
 
-  rst $18        ; LD C,13: CALL C008h
-  DB 5,$0E,13,$CD,$08,$C0
+  rst $18        ; LD C,13: CALL BF40h
+  DB 5,$0E,13,$CD,$40,$BF
   ld c,CSUF      ; carry: none found
   ld a,$DA       ; JP C,the hook
   call csemw

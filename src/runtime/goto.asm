@@ -117,12 +117,12 @@ RGFREE:
   push bc        ; the message length
   push de        ; and its address
   ld c,0         ; INFO
-  call $C008
+  call $BF40
   bit 4,b        ; the display claimed?
   jr z,RGFDONE
   ld b,0         ; give it back
   ld c,3         ; VIDEO
-  call $C008
+  call $BF40
   xor a          ; the screen is clear
   ld (RT_COL),a
 

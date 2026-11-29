@@ -26,8 +26,8 @@
     "src/runtime/rnd.asm": "4532226312fc1b08d9893e431ee5e3e54f678c2ba2776e908f55e60acfda8c5d",
     "src/runtime/words.asm": "43d5c7d819fc0e43ae7a20a92c361d6a32aa2b9ea7d3205add58ac98fc53308d",
     "src/generated/runtime.inc": "781c06f53d1ceaa484bcb7d40a46d1d3c88ddfdd4df5ee707c34c0c923e56325",
-    "src/generated/goto.inc": "b48dbffc63d846cf6b2f2679af8c6d2e49457163ad3d92db38462ac4c90a06da",
-    "src/generated/control.inc": "af05f8a8b61edad98940135a73415baf925fc6338cfa6ce4beea9ec182a8eba1",
+    "src/generated/goto.inc": "8ab730080e2fef8d8c163443f01e4865c67be68515d9a3cc4b84becdfc4c518d",
+    "src/generated/control.inc": "af8f2b0e5120aa2198c20c1b4ef9426de9059bf3cb2a5901c5d1ad0ed464c18c",
     "test/arithmetic-binding.json": "7dfe12da8a940fe3670b5182257182fadd801c21a89442bbd12503b19c6f860d",
     "test/floor-binding.json": "806f7cf9173930a3003cb5b370ae54758cc6c0d77bde14d4337da9938ece5658",
     "test/numeric-binding.json": "adee1bea03154cc6611d9373316a66315165aaf9b529b65ca90f2ad9d8f8b59b"

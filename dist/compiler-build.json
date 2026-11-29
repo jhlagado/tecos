@@ -2,7 +2,7 @@
   "kind": "native-TECOS-TAS-Baza-build",
   "sourceSha256": "ef1bf08e2e654b8e09092c6dbc115f6f757179ec3e6f74617bbe1f37897ea8f0",
   "includeSourceHashes": {
-    "generated/rtl.inc": "8b497ad8685d42eb1b07a4eea60534bb87c821559caeb4e17babd36f5002867b",
+    "generated/rtl.inc": "0463464df085d6b2747c7ce15c5238b916b5c70180a0d57be41e67aef41995e1",
     "numbody.asm": "ff10317bbf81346c23373d502b320c73502729fd8b96020c1831167449a781a0",
     "runtime/f32/decstate.asm": "8c5b75b11d29922aa90cf289db9841019220b0f59ac593f7677b1ac25002eebc",
     "runtime/f32/decwide.asm": "97735f7df1733fba9ecf94f555d11f2d4d4141d7d3dc38d728673252bbd16616",
@@ -17,18 +17,18 @@
     "space.asm": "8372939bf64de5da6de6bd8b451afa44758237d33b12ce8fb0e1fbc6f9d91207",
     "emit.asm": "4c592de87556c811e8931dba0c6f70137d740b8b650a1b83cbf0dfd7e187c065",
     "files.asm": "a5beb23de590d255b7c9a4cdadad79b9cc57063aed40d51e3d602556fbdef512",
-    "libio.asm": "7625a30fedc6940bad2686df1ca30ad5e9c55a85cb2f2684d7dcff7d5fe2f731",
-    "errors.asm": "7b11602ba6a7553b866726842ef5abb58c97ad5eef448ea5a43fdd28368ece03",
+    "libio.asm": "51758dbfccbc5c5305df431688aef6a1400c1aa1b2f93744fbc038c1b450f4b5",
+    "errors.asm": "c713b96f1c14c0b2be11c258f138517fe18c20d82fe2b5da33606b9bb976dc73",
     "editor.asm": "e2ee0b8425e539b4d91d057501c95e6f8c4b58b73eda84af51b8b88f9c273184",
     "lines.asm": "956c754485f0ff47d313220ea08b79134b9632d37de52313fbdc1d3ee49ca971",
     "transfer.asm": "defa968b2e907c1a9f8c37521cc08ce69e8b52595646507b40316816f354be42",
     "iflow.asm": "72d5f6c59d7cd6a33d2e6ecc55fc6340b6713a1d51c46f296ac6924e82a8f5af",
-    "level2.asm": "c598ca4373d75df75167388399a2e1192de940ea8aa9f13db5ebd2f06dadaecb",
+    "level2.asm": "408964533d2fab02d1e6e4d43a17e6ba2b943c0ce4e148c64d87105e5fc898fe",
     "forloop.asm": "7700dc577312705e42d636f8b157f951f7488c3e88ada8e4fe7bcd393821cff6",
     "arrays.asm": "0026136b86ac2f06c261bc09fd684a4f95ebfbafc925b6df4cfa79cab8d72ca0",
     "datacomp.asm": "4ffc4426e63a7d1bf19cedd12f83b053be2e1cd5fe660c342946b0da5ef82d38",
     "fncomp.asm": "69b50307c78aae2bf61e0610f4dfd115a5a1ef7182e782e63d4ff9ea35447a02",
-    "callcomp.asm": "710679b3fb0804017a93ac36b50358fead7d0c94bf7447aede5033a1908c6b84",
+    "callcomp.asm": "a159146a7fe37621bc74a6ee9ee700704aacc44f9ba90f5bcb45554267e37b7a",
     "intcomp.asm": "34c19ecbf92f90182f7f88086e84bf95ddc4ac2dcbe95198e45dbca9c0f37966",
     "names.asm": "e70f094c82dd7e3af28198c6dd7e85e389f19b757d6bd333a72d7bcf1e183d25",
     "symbols.asm": "bf07ff9c47a149d02d125ebbd677c1fd9fc6a3d0a56f07ffc5f7b93d953001d2",
@@ -45,9 +45,9 @@
     "generated/keywords.inc": "ec95dd2b39fce49a5ad0312934661a6e0f2c6724f9206753a878e16551089fbc",
     "data.asm": "8c469cc2a405b3366a326a28288436b4acc4fe79e471e2441ebde897db4a1aeb"
   },
-  "compilerSha256": "05e81d71703e9d49a76cc2ad0d864769753dfee1c327f6fe400aa85d31806895",
+  "compilerSha256": "27649bc0946a070f3d39ac5155de1cb5e51974b5811f7d8d58ac563c2cb7b972",
   "compilerFileBytes": 13824,
-  "imageSha256": "08c000afdbccf13a5e57d38b7169ec28e506308e0a687902e605f304bf6905a0",
+  "imageSha256": "1a4b608bb624922dc734daf137fb64f23c033b4dcebb78192dd0c7e7ee73be8e",
   "imageFileBytes": 18048,
   "packing": {
     "STKTOP": 21195,
@@ -63,7 +63,7 @@
     "tokens": 5684,
     "inPlaceMargin": 0
   },
-  "librarySha256": "27196de6b4babe56286d8d900ad9d077131530f534359a88f56ed00b8322915d",
+  "librarySha256": "427b0275aecf98f1eacdca89a39c25c47a7ef69f6e2cf63b5a011f61a87ae359",
   "libraryFileBytes": 13568,
   "addresses": {
     "imageEnd": 21195,
@@ -169,8 +169,8 @@
     "controlApp": 1516,
     "controlNext": 1459
   },
-  "cycles": 622381522,
-  "repeatCycles": 622381522,
+  "cycles": 622379757,
+  "repeatCycles": 622379757,
   "reproducibleCompilerBuilds": true,
   "stdout": "TAS BAZC\r\r\nBAZC.COM written\r\n\r\nA>",
   "pins": {

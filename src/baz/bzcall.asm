@@ -41,7 +41,7 @@ xdCall:
   pop hl         ; the address
   jr xdSet
 
-; ROM n: LD C,n and JP C008h in DEF's
+; ROM n: LD C,n and JP BF40h in DEF's
 ; bytes.
 
 xdRom:
@@ -54,11 +54,11 @@ xdRom:
   inc hl         ; then n
   ld (hl),a
   inc hl
-  ld (hl),$C3    ; JP C008h
+  ld (hl),$C3    ; JP BF40h
   inc hl         ; its address
-  ld (hl),$08
+  ld (hl),$40
   inc hl
-  ld (hl),$C0
+  ld (hl),$BF
   pop hl         ; the stub
 
 ; HL is the routine: the cell's JP.
@@ -116,7 +116,7 @@ xdPad:
   ld b,a         ; the version
   ld de,(FnTpl)  ; the name
   ld c,13        ; TNFIND
-  call $C008     ; the ROM's entry
+  call $BF40     ; the ROM's entry
   jp c,clunDef   ; none found
   ld a,(CLenT)   ; the entry
   add a,a        ; two bytes each
