@@ -60,17 +60,20 @@ test("a run past WAIT_MAX labels reads as code past the limit", async () => {
   assert.equal(f.K9, false);
 });
 
-// A data label's flag must not change how its name is read as a value: a driver
-// that refers to its own data label relocates it (the flag is bit 0, not a kind bit).
-test("a driver refers to its own data label without a relocation error", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "tas-drv-"));
-  try {
-    writeFileSync(join(dir, "T.ASM"), "TBL:\n DB 1,2,3\n DW TBL\n LD HL,TBL\n DB LOW(TBL)\nINIT: RET\nREMOVE: RET\n");
-    const r = await assemble({ dir, root: "T.ASM", out: "T.DRV" });
-    assert.equal(r.code, 0, r.console);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+test("SVC relocation retains the value kind of a data label", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "tas-svc-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const source = [
+    "DB 'D',4,0,1", 'DW 0,0,0,0', 'DB 0,0,0', 'DW 0', 'DB "SMALL   "',
+    'TBL: DB 1,2,3', 'DW TBL', 'LD HL,TBL', 'DB LOW(TBL)', 'INIT: RET', 'REMOVE: RET', ''
+  ].join("\n");
+  writeFileSync(join(dir, "T.ASM"), source);
+  const r = await assemble({ dir, root: "T.ASM", out: "T.SVC" });
+  assert.equal(r.code, 0, r.console);
+  const file = Buffer.from(r.bytes);
+  assert.equal(file.readUInt16LE(6), 36);
+  assert.equal(file.readUInt16LE(10), 2);
+  assert.deepEqual([...file.subarray(25)], [1, 2, 3, 25, 0, 0x21, 25, 0, 25, 0xc9, 0xc9, 5, 3]);
 });
 
 test("an instruction ends the wait: a label before an instruction is code even if data follows", async () => {

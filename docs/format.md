@@ -33,11 +33,11 @@ globals have the same meaning in both, so such a file reads the same way.
 The image is the output from its first address to its end, reserved bytes
 included. A reader sums the image it holds and refuses a file whose sum differs.
 
-For a `.DRV` the image is the assembled 0100h image, not the file. The sum and end
+For a `.SVC` the image is the assembled 0100h image, not the file. The sum and end
 are taken before the driver's last step, so the header's fields at offsets 2 (a
 byte, changed only if there is a `DEPS` label) and 4, 6, 10 and 15 (words) are as
 the source left them, no byte has been relocated, and the
-dependency entries after `DEPS` are included. A reader checks a `.DRV` against
+dependency entries after `DEPS` are included. A reader checks a `.SVC` against
 this sum only by rebuilding that image.
 
 For a HEX output the address fields and sum describe the logical image the
