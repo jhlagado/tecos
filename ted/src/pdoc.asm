@@ -399,8 +399,8 @@ pdSlo1:
 
 ; Page A of the file into a slot: HL its
 ; address, carry for a failed read. Four
-; records, a slot round, the one read
-; longest ago replaced.
+; records fill one slot. A miss takes
+; the next slot in round-robin order.
 
 pdLoad:
   ld (PdPg),a
@@ -793,7 +793,7 @@ docMatLi:
 ; Atomic validated splice using four
 ; request words: the checks, then the
 ; piece table changes.
-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorDocumentSplice
 
 docSpl:
@@ -1352,7 +1352,9 @@ docAliEr:
   scf
   ret
 
-; The arena's parts, set by docSetLi.
+; Fixed starts of the piece table,
+; page slots and added text. docSetLi
+; sets the upper limit for added text.
 
 PdTabp:   DW    TEXTBASE
 PdCbuf:   DW    PDTAB0

@@ -1,5 +1,7 @@
 ; Synchronous semantic command boundary.
-; No console, file or rendering calls.
+; Document reads may fetch a page from
+; disk. The caller handles the console
+; and screen.
 ; One request/result is live at a time.
 ; Result flags: content=1, cursor=2,
 ; status/session-flags=4, failure=8. The
@@ -8,7 +10,7 @@
 
 sesCodSt:
 
-;@ROUTINE in A,E out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE in A,E out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorSessionExecute
 
 sesExe:

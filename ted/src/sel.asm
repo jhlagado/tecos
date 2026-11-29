@@ -115,7 +115,7 @@ selOrd:
 
 ; Delete the selection, the cursor at
 ; its start. NZ when it did. DE is kept.
-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,HL
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,HL,IX
 
 selDel:
 
@@ -302,7 +302,7 @@ selWri:
 ; record's end waits for the LF that
 ; starts the next. Carry with no file or
 ; no room.
-;@ROUTINE out carry clobbers A,zero,sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE out carry clobbers A,zero,sign,parity,halfCarry,BC,DE,HL,IX
 
 selRea:
 

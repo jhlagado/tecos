@@ -7,7 +7,7 @@
 
 bufCodSt:
 
-;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorBufferInsertByte
 
 bufInsBy:
@@ -16,7 +16,7 @@ bufInsBy:
   ld hl,1
   jr bufIns
 
-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorBufferInsertNewline
 
 bufInsNe:
@@ -44,7 +44,7 @@ bufIns:
   ld (Cursor),hl
   jp bufCha
 
-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorBufferBackspace
 
 bufBac:
@@ -95,7 +95,7 @@ bufBac:
   or a
   ret
 
-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorBufferDelete
 
 bufDel:
@@ -110,7 +110,7 @@ bufDel:
 
 ; The byte-count deletion command
 ; delegates document changes to docSpl.
-;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE in A out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 ; EditorBufferDeleteSpan
 
 bufDelSp:

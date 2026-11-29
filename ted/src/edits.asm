@@ -7,7 +7,7 @@
 ; the line before the cursor, in one
 ; splice, so the new line starts where
 ; the old one did. The session's OPNEW.
-;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 
 edEnter:
 
@@ -68,7 +68,7 @@ edEnter:
 
 ; Insert the HL bytes at DE at the
 ; cursor, which moves past them.
-;@ROUTINE in DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
+;@ROUTINE in DE,HL out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL,IX
 
 edIns:
 

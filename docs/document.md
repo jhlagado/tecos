@@ -13,7 +13,7 @@ was then retired.
 `docReaRa`, `docMatLi`, `docSpl` and the rest) over a piece table:
 
 - The file stays as it is, open for reading. Records come in four at a time
-  into four 512-byte page slots, the slot read longest ago replaced.
+  into four 512-byte page slots, replacing slots in round-robin order on a miss.
 - Typed text goes into the added-text buffer in RAM. Typing in one place
   grows one piece.
 - A piece names its source, the file or the added text, a start and a
