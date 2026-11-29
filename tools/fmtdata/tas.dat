@@ -48,7 +48,7 @@
       "path": "tas/src/equs.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "929d5ae163d09ab4c818618353480f8995b646a2c363b4845c8225f0f335dcd3"
+      "sha256": "2b0ce0e0c641e62cd8773427a173d1616b1129f78476626822f71e3c91ed38d1"
     },
     {
       "path": "tas/src/err.asm",
@@ -108,7 +108,7 @@
       "path": "tas/src/src.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "30974163711d41c782cfff7aa456ba777dea5f085b3dd9731c25050d3117cfc6"
+      "sha256": "ace82c6b6c067c1e247dfde7e7cda8de2a4daf45d19d79192183439494aaa596"
     },
     {
       "path": "tas/src/stmt.asm",
@@ -120,7 +120,7 @@
       "path": "tas/src/sym.asm",
       "namespace": "tas",
       "kind": "source",
-      "sha256": "96b1f605a23cadf26d0aca74be5ec1fac206165fda1d6335eebb2511d5eba43d"
+      "sha256": "24f6e0a3e2335763ea7176d3d88bf404a755f6aee66263a24c9f527f11e8b905"
     },
     {
       "path": "tas/src/table.asm",
@@ -1495,133 +1495,133 @@
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 130,
+      "line": 131,
       "text": "RNAME     EQU   5",
       "sha256": "15578e60f0a88eb5aa3d9cad4368f1810d0b44e07a69e878155ad95a20926cce",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 134,
+      "line": 135,
       "text": "FLDEF     EQU   $80",
       "sha256": "dcbe88b40c57a659bb167bfd011991412b22c67262f1fecf251476fb01d6f34d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 138,
+      "line": 139,
       "text": "FLNEG     EQU   $40",
       "sha256": "14d70eea25a21d06b9ac8bd253fb9090f67aab5ba532e8d60111f2be0beb4678",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 142,
+      "line": 143,
       "text": "FLKIND    EQU   $30",
       "sha256": "388bff5e08926a1295298439b78b1f578b51c0afe0a30db027674eb402fd96f1",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately"
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 148,
+      "line": 149,
       "text": "FLDATA    EQU   $01",
       "sha256": "01bc763c776145621f344642d6aa4d04adabf1818bce5db2663a0d146758f6a3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. New line by the data-class change."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 152,
+      "line": 153,
       "text": "FLPRIV    EQU   $08",
       "sha256": "977891fe78d3ccabc35887c4a6e1a6ad37072c46c69c98c49562043a46505497",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 157,
+      "line": 158,
       "text": "WAIT_MAX  EQU   8",
       "sha256": "52f0a9ec09f4a2553713bee13c228218ad039dd8f539c10c12edd62c61b3d001",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. New line by the data-class change."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 161,
+      "line": 162,
       "text": "NAMEMAX   EQU   8",
       "sha256": "30cbaaa438a391705cb8b60811b61fa6d301b4dca9f2682519e99442c3abe463",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 165,
+      "line": 166,
       "text": "PRIVSZ    EQU   RNAME+NAMEMAX",
       "sha256": "7173323e8acf94234d35a49b8f5d057eb3e584bc784283ba5da987cc72ff52cb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 171,
+      "line": 172,
       "text": "PNEXT     EQU   0",
       "sha256": "d0da0deca485b466ad0c420b314a4c94d533e627c7750b52de584fd8cc650e29",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 177,
+      "line": 178,
       "text": "PADDR     EQU   2",
       "sha256": "78f8464692f61d49d7a6c025799e5adbe8d161f4c3e34cea30e6e49f110f889e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 181,
+      "line": 182,
       "text": "PKIND     EQU   4",
       "sha256": "7fc997e2d3a7114652d610c3c721df6b15e408cf9e2df9cb344b9b6ea5d00eef",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 185,
+      "line": 186,
       "text": "PADD      EQU   5",
       "sha256": "3acb8331353daa173db1e6a26ca9b8f2c2ee341776d736ac2190ac16756cbb8e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 189,
+      "line": 190,
       "text": "PFILE     EQU   6",
       "sha256": "50c7c9d3de4852bf73cdb68a482dda11b18c2178584d18eaeec3526790d46152",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 193,
+      "line": 194,
       "text": "PLINE     EQU   8",
       "sha256": "e607d113d42d6899f24749d366842e097fe07c646f9a63b2b5fe66c8d798b72a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 197,
+      "line": 198,
       "text": "PCOL      EQU   10",
       "sha256": "b98bcd4ad86a00d798491eea80fd35fa1940f8e63774b4992a9d4ba901f5fc47",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 201,
+      "line": 202,
       "text": "PENDSZ    EQU   11",
       "sha256": "5510f6fd31072d6a73390c08e8855c2a58f673c0a961308b2b3e5d8aede3bbb8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 207,
+      "line": 208,
       "text": "NNEXT     EQU   0",
       "sha256": "a22274c356ebcebceb6bc5cce905444ab6918bdcbf115c7b38b786bdf0009952",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 211,
+      "line": 212,
       "text": "NSTATE    EQU   2",
       "sha256": "22a105c3ced457d8219b43726e90faa0776a9d322a01a95a4119099accb51a76",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
@@ -1629,657 +1629,650 @@
     {
       "path": "tas/src/equs.asm",
       "line": 216,
-      "text": "NPART     EQU   3",
-      "sha256": "14b1df5555eb8b799ab0c9dcc501dc29fee0ef8a4d648dfff98d167c034d9ef4",
+      "text": "NNAME     EQU   3",
+      "sha256": "85da4f0a8e6a95232a51f99d955b5a0553d65ef1707774d60d49da4990411794",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
       "line": 220,
-      "text": "NNAME     EQU   4",
-      "sha256": "1c4576844e5e75133a7f9b817f0ac91ca2040817ff33cf0a31a342c323f4a308",
+      "text": "NAMESZ    EQU   14",
+      "sha256": "745be0f6c2c6699bccba8cf7f041a852c82679cad838d9696ce6103ce5e49d0c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 224,
-      "text": "NAMESZ    EQU   15",
-      "sha256": "4e52fa0b1915ae73785e63002c5bbb9998fe94c7a024e65b4e7ac0933a2a39b7",
-      "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
-    },
-    {
-      "path": "tas/src/equs.asm",
-      "line": 230,
+      "line": 226,
       "text": "FFCB      EQU   0",
       "sha256": "62d5a9e0993c61d3a4730dbc5bfbf08c2e90061999a40ba5b05b8c3efc9a763b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 234,
+      "line": 230,
       "text": "FRECS     EQU   36",
       "sha256": "4adeef935a82fae39b1f456bd17670adc3ba6a9e026680db430c0c7051287734",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 238,
+      "line": 234,
       "text": "FOFF      EQU   38",
       "sha256": "8c343c707a30a45251852c32e3a754d807ee1871b95013bf762bc30eeb5b69da",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 242,
+      "line": 238,
       "text": "FNAMEP    EQU   39",
       "sha256": "60ee69bddee8621cd31a0c659cc8ce90a3808cf02f60f875a0205e182721cfa5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 246,
+      "line": 242,
       "text": "FLINE     EQU   41",
       "sha256": "b262818789ccd290603e30546c8f1594c101299f914c7bb4b603ae3dd5516bea",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 250,
+      "line": 246,
       "text": "FIFB      EQU   43",
       "sha256": "377bc888d30cdf3d92cf8ad294bd8c619402268acb48e3ddb69b0449d7c4ffe4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 254,
+      "line": 250,
       "text": "FRAMESZ   EQU   44",
       "sha256": "e632655f369851b94a58724360cbfd9cf33ae7337893fa8aee8b07982d6360d5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 258,
+      "line": 254,
       "text": "MAXDEEP   EQU   9",
       "sha256": "5524af475d80a6456aaf105f4cdb9f5dc888505fcd4121d43697485b9b91fbd1",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 264,
+      "line": 260,
       "text": "OKND      EQU   0",
       "sha256": "db7d7d685bc373e18a1081c976bf5c0351eaf7df538b93ff476b08593fb3db03",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 268,
+      "line": 264,
       "text": "OCODE     EQU   1",
       "sha256": "400435cc1047ca7c780fd65703827a7ac257f8e6e329b79375bd5c87e7175370",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 272,
+      "line": 268,
       "text": "OIXP      EQU   2",
       "sha256": "bb10e6834355c021ac16d7c9854121a561e2c420374bea85c7ae4c3d8b3ca84c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 276,
+      "line": 272,
       "text": "OBARE     EQU   3",
       "sha256": "7494e40e5b08a483871a71ba050501ed167015f99d5d13934ad29c44001d3d85",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 280,
+      "line": 276,
       "text": "OVAL      EQU   4",
       "sha256": "229e229ed776fb642660f336c308940cccce23c2396171f097700daed9b96a72",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 284,
+      "line": 280,
       "text": "OEXT      EQU   6",
       "sha256": "7f9549a37a7ca9a2de6f8c59f0d09c902fbcc7294f8174655f262dc461d0c35b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 288,
+      "line": 284,
       "text": "OVK       EQU   7",
       "sha256": "ed7e31e63361c6829b5506997ed1caa2312fa953cb531be57f2b111c35155189",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 292,
+      "line": 288,
       "text": "OSYM      EQU   8",
       "sha256": "34747aa68f39b6dceb56afc80770ccdb98e1d42453f14967344ce2ca7d6877df",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 296,
+      "line": 292,
       "text": "OCOL      EQU   10",
       "sha256": "faf015e6830b676f2e504a106d5cd36080e5493ea9b30bde9ec673a0b60c4407",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 300,
+      "line": 296,
       "text": "OPSIZE    EQU   11",
       "sha256": "e6cd6a931bedfc2e89f05e2dda4fe0ef707e867f65a252b5013a1eab40f78b23",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 304,
+      "line": 300,
       "text": "K_NONE    EQU   0",
       "sha256": "ddc5e397325fbf91ae46a9a4577b519ca5d5e8426aa02924dc7af9ba4f17238b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 308,
+      "line": 304,
       "text": "K_R8      EQU   1",
       "sha256": "f2edb6a84f253247a4d0b66498455ef3f8e916c4313b9b2ce10e09f8bd553865",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 312,
+      "line": 308,
       "text": "K_RR      EQU   2",
       "sha256": "71ce5f1fcab53dc0caeabd75b6ead97c9c76d4691540e27dbc397affdd64b9eb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 316,
+      "line": 312,
       "text": "K_AF      EQU   3",
       "sha256": "6a1ca1d53bfee12921eb2361b4457b99ea168fdcf7e98d9bfa0df082522fd0d4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 320,
+      "line": 316,
       "text": "K_AFP     EQU   4",
       "sha256": "638d6a2eac6a592f6f402726bdc3d91d44b74cc446cd4398c41fd2df99f7c59b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 324,
+      "line": 320,
       "text": "K_CC      EQU   5",
       "sha256": "0ba205461a0ebe9fe5ba47371a8e5e2f552df5633f971178a78dfb5c8b2d6df6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 328,
+      "line": 324,
       "text": "K_I       EQU   6",
       "sha256": "718265aa7672bcc9136700ee3f30770bacf5f1c2d3532643c109f8bdf5351a12",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 332,
+      "line": 328,
       "text": "K_R       EQU   7",
       "sha256": "29dd6f40b022426799db471caf25657986b1f0af19305b3b9c24e124b594a943",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 336,
+      "line": 332,
       "text": "K_MBC     EQU   8",
       "sha256": "923ce9853a27262fd96868b8e08a255ffecda2c69de5099e829e720a0b82a628",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 340,
+      "line": 336,
       "text": "K_MDE     EQU   9",
       "sha256": "06f385dacc7a2f5d9d3d77c512fe6d7fef978ffb3fa0160a1bc3e1c2def244d4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 344,
+      "line": 340,
       "text": "K_MSP     EQU   10",
       "sha256": "b2b3f24dce7aadc6563a8d6da16fd11da61ec518cb6a89d62f288434ada02352",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 348,
+      "line": 344,
       "text": "K_MC      EQU   11",
       "sha256": "49484eb13c03d24efd5fb6cc6f89df830bd791d35ed0c136010d0dcd7518ed4a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 352,
+      "line": 348,
       "text": "K_MEM     EQU   12",
       "sha256": "fe843874211534a97fae6da0dd8668273a58b1adc1f4e7849933b20711d6b34f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 356,
+      "line": 352,
       "text": "K_NUM     EQU   13",
       "sha256": "5a752ce26a08fafc52e415dfc910bd7b25648c73b0f605df874f38f9a1ba2f2f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 360,
+      "line": 356,
       "text": "K_BAD     EQU   14",
       "sha256": "6100e53f48b251df937888ce183b0766d58f58351d4744437360516fe24fcaf8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 371,
+      "line": 367,
       "text": "VK_ABS    EQU   0",
       "sha256": "b5546846a2a537283d98e843470e5e7b4f6bdf2268930ce9076e597beb9e08a3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 375,
+      "line": 371,
       "text": "VK_REL    EQU   1",
       "sha256": "eb5931fde75f93b0c1c6f41b2fab5e7536890d8cebda31bb36fd0eff96663397",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 379,
+      "line": 375,
       "text": "VK_HIGH   EQU   2",
       "sha256": "d559a2d7c79c7c0e32a2f558c04f48880d59483ead5218d0139072d54d6c21d4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 383,
+      "line": 379,
       "text": "VK_ERR    EQU   3",
       "sha256": "f4b7e19657646bec25270cafafdad019c02290fa261e5a963a8f2f5a3016aabe",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 387,
+      "line": 383,
       "text": "VK_FWD    EQU   $80",
       "sha256": "fc4c6444a9333f86bc64269fdff269316245994b5ec277a67e8867eda2a328b3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 391,
+      "line": 387,
       "text": "VK_LOW    EQU   $40",
       "sha256": "387f6b92549f13cfee8b0f2be92f3ca30b938cc947661a6db282d393ee5fa877",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 395,
+      "line": 391,
       "text": "VK_HI     EQU   $20",
       "sha256": "d07d0912e4b613883d902d60a7d8a5e58e5746f9a3158932bdd77601700b523c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 402,
+      "line": 398,
       "text": "FK_BYTE   EQU   1",
       "sha256": "977392a12e136bbfe56736e94d933ad41d05d6e82cc9ca1e5b4e751f0a804634",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 406,
+      "line": 402,
       "text": "FK_WORD   EQU   2",
       "sha256": "81c12f987c1824fa7c405ccd54f7a61e67831b7b54a30bb17ecbe0bf4edac723",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 410,
+      "line": 406,
       "text": "FK_REL    EQU   3",
       "sha256": "e556d623503a785988be2c44a2d709f82f863be8fed9b863e14c93f9ee7ec6d3",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 414,
+      "line": 410,
       "text": "FK_DISP   EQU   4",
       "sha256": "86da472cd35d8983ffae2992c809c8218a08168cd0ffe00fe349eae65aa89e1a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 418,
+      "line": 414,
       "text": "FK_TRNC   EQU   5",
       "sha256": "ba2f45e0c2cd44231f61251069e2f0aacbea6d9e3b7c458b6f719481594d1d51",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 422,
+      "line": 418,
       "text": "FK_LOW    EQU   6",
       "sha256": "963a20922e1dbff6526e95fae54d3d15ff1d55db6a6e346941e5308cba756da8",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 426,
+      "line": 422,
       "text": "FK_HIGH   EQU   7",
       "sha256": "c80c1c1dc83ca3db97f8e4c888e64f4faa7132708c1474dd854ae4693be8f6df",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 435,
+      "line": 431,
       "text": "W_C       EQU   K_R8*16+1",
       "sha256": "965355919f0689ef959757667c0b89f5b8d41b4b5665e5832b1ac72925c3ac88",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 439,
+      "line": 435,
       "text": "W_BC      EQU   K_RR*16+0",
       "sha256": "c91d0e571eb6136273e8785e61397151a1b59751fa8995b185fba55081e73d45",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 443,
+      "line": 439,
       "text": "W_DE      EQU   K_RR*16+1",
       "sha256": "0a620d7a41450c35beaccb44695d8586c82190a4cebd5a6f9edaa9c227ffe814",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 447,
+      "line": 443,
       "text": "W_HL      EQU   K_RR*16+2",
       "sha256": "ff460c18afc9e56681d1748f34865573461dbcddea33142d5c57c3da9f65df5b",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 451,
+      "line": 447,
       "text": "W_SP      EQU   K_RR*16+3",
       "sha256": "8859c8e7d5a4de2944408ef0f1e66e5422c89c2d579d052273402198b0103253",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 455,
+      "line": 451,
       "text": "W_IX      EQU   K_RR*16+10",
       "sha256": "f74fc27abf6d0d6e1fefc5f6e2f42fc8ca1c09f7937a1fdf4de4c9a6799ab898",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 459,
+      "line": 455,
       "text": "W_IY      EQU   K_RR*16+14",
       "sha256": "3c27699bb801edb740f1d975e69fb235d51385e88d3a3a19a6514456f52df423",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 468,
+      "line": 464,
       "text": "C_NONE    EQU   0",
       "sha256": "f615b4caad08d04d71b9fa1fb191e16b485827ece74fbc75f29c468a79bf32c7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 472,
+      "line": 468,
       "text": "C_R8      EQU   1",
       "sha256": "3f203d07d00aa3ff90028a375d76e8cca3dd812a837e691461e7eeafa54defb2",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 476,
+      "line": 472,
       "text": "C_A       EQU   2",
       "sha256": "e7ed51dd83c08662a38d435b02d539a02341fece323d67e96e34e8a21f6577d6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 480,
+      "line": 476,
       "text": "C_HLX     EQU   3",
       "sha256": "c7378ffff56518ccb6e7306f377a92badaee39817c85eb121551702b86976f69",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 484,
+      "line": 480,
       "text": "C_RR      EQU   4",
       "sha256": "e79348370bf01f7119bdce3b00c15337a291d80c61010da6a66090f449f170b5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 488,
+      "line": 484,
       "text": "C_SP      EQU   5",
       "sha256": "149f35fef4ea0793259d6efdf19f5fd5a792aa6aaf15dbe0ab95ea0c34f3662f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 492,
+      "line": 488,
       "text": "C_DE      EQU   6",
       "sha256": "665a9d83e87f9d8cc97536928046636b673ea4b68a2282de852d73d645042f16",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 496,
+      "line": 492,
       "text": "C_MBC     EQU   7",
       "sha256": "1aabad2e722ba6507bb7734af3b511f2e0e45a295ece48a3f0335b69a36211c5",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 500,
+      "line": 496,
       "text": "C_MDE     EQU   8",
       "sha256": "fce291f790ccff41ceaaef9a9e0a2e98c7dedfc853c07c4752eca77a193a80dd",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 504,
+      "line": 500,
       "text": "C_MSP     EQU   9",
       "sha256": "8d1a70e5b2769d6bc5a6367e999b5e0ab1d6f248aa7301162fe1cf2f29e6e1ea",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 508,
+      "line": 504,
       "text": "C_MC      EQU   10",
       "sha256": "3ab32fed12238d8f7e6407a3a01281e227278478558406a592aa4fcf0ed54d9f",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 512,
+      "line": 508,
       "text": "C_AF      EQU   11",
       "sha256": "4c96fe1eee9a9de16080051a666fd31bc1e5fa7edf3d4c1ec97c3d434548350c",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 516,
+      "line": 512,
       "text": "C_AFP     EQU   12",
       "sha256": "db1708cc5552f322e0e188295d79acd84d281e955eacff9512b7b6782047a05e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 520,
+      "line": 516,
       "text": "C_I       EQU   13",
       "sha256": "3abbfa05b1d23c1164e88fc3a646dee954bc6070426c73d487a34d42f8454a11",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 524,
+      "line": 520,
       "text": "C_R       EQU   14",
       "sha256": "5602fcd48a53b9ceb4b7037c542d52e89c0e0530b2915ad85d35fc81fd9599ef",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 528,
+      "line": 524,
       "text": "C_HL      EQU   15",
       "sha256": "6fb652c0a80ae59e7d3d5d2844d72a472d89235ff4df273cac90e9e2f9ce0d5a",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 532,
+      "line": 528,
       "text": "C_RRP     EQU   16",
       "sha256": "c8239cca378bf128f884870ffdf4813e5842e164f4aee89e819f031a74578894",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 536,
+      "line": 532,
       "text": "C_CC      EQU   17",
       "sha256": "072eb4bcab0c442bde49aff9cecaf3b2b630fea3b96b3a20814afd477df075ef",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 540,
+      "line": 536,
       "text": "C_CC4     EQU   18",
       "sha256": "bcd9d650a6ed6dd6c87026269f974eb8515568df12be35763070473d9a68d033",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 544,
+      "line": 540,
       "text": "C_MHLX    EQU   19",
       "sha256": "4ca6e44dc6870246e44d9b1fe38e9f95de388b2ed487a6859d7ecec5ed544dd9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 548,
+      "line": 544,
       "text": "C_R8C     EQU   20",
       "sha256": "dabb6dbaeda32af1840253e5c33a317e4b3843902e13d41458c120471066c22e",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 552,
+      "line": 548,
       "text": "C_N       EQU   21",
       "sha256": "69bb016235417ae00d67cdd7a4d38d5e72837265d8835303dc0630df359e8edb",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 556,
+      "line": 552,
       "text": "C_NN      EQU   22",
       "sha256": "d99541e24a515a5b45e958d98c2dd879325612821c16685184b34f548245efd4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 560,
+      "line": 556,
       "text": "C_MNN     EQU   23",
       "sha256": "db352cd5cb57e880dc396e777c535b77dd3a017330022a446bf870439b5c0250",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 564,
+      "line": 560,
       "text": "C_PN      EQU   24",
       "sha256": "3c21c37a1e73c4629768676b091589f3d45b53cc4506a6072e6f7cb0af4b0a50",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 568,
+      "line": 564,
       "text": "C_E       EQU   25",
       "sha256": "e58063a006bee779a304e3c42060c4a16f006f8dd35460f0f6e3618a10515198",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 572,
+      "line": 568,
       "text": "C_BIT     EQU   26",
       "sha256": "2b272412b4accaa80bdec5b0c2e0c791d16509bf783a547883c19d096b820baa",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 576,
+      "line": 572,
       "text": "C_RST     EQU   27",
       "sha256": "b55d8178823dc0b1d685340df1f5c6e65250eb0f197089d221ed9631004079bd",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 580,
+      "line": 576,
       "text": "C_IM0     EQU   28",
       "sha256": "e5f027d4f9fc34e24f075da30082e0f8efbc43a015d63e274cfa5753c0f2abb7",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 584,
+      "line": 580,
       "text": "C_IM1     EQU   29",
       "sha256": "cb20f8fe7d45dda78b8f7a7ed12779ff493e2ce8601407ff096024c371e5e336",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 588,
+      "line": 584,
       "text": "C_IM2     EQU   30",
       "sha256": "123c327ddf578f3637bab15c25a34d5e230ff010eabd86241ef7d11ef0b08ede",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 593,
+      "line": 589,
       "text": "DBGBUF    EQU   $0080",
       "sha256": "4336fd1faa8fae6a73414f754a313a55ae4cd6337c7f58ca5a6c0493ffd287f9",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 597,
+      "line": 593,
       "text": "SBINCNT   EQU   16",
       "sha256": "4152ea576cc6b24ff58b9d2aca8060a1b8af13ce5b16c8d4e95ebd82787a5d53",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 601,
+      "line": 597,
       "text": "DHLEN     EQU   25",
       "sha256": "71a7c5187b74e99b68bc8e65633b447ffac33d25d9c5ecde53e9c920326b0bb4",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 605,
+      "line": 601,
       "text": "DEPLEN    EQU   9",
       "sha256": "433c1a3b8ccb83f291b18b478365fcc455e44438a9eff93c1e0189b82b8559c6",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 609,
+      "line": 605,
       "text": "HASHMSK   EQU   127",
       "sha256": "17b5fb5b4fcf1f9d1696ad77d3e9a4bdbc9f40855c46a7448c6388b97ca80e7d",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
     },
     {
       "path": "tas/src/equs.asm",
-      "line": 613,
+      "line": 609,
       "text": "WORDCNT   EQU   23",
       "sha256": "28d26e9b946e0205ab12206faed5b21c18a200f834ed0db806843426d8e5cc72",
       "reason": "Exact current same-line declaration; column11 directive/column17 operand checked separately. Line moved by the name-marker change; text unchanged. Line moved by the data-class change; text unchanged."
@@ -3084,7 +3077,7 @@
     },
     {
       "path": "tas/src/src.asm",
-      "line": 633,
+      "line": 630,
       "text": "SPINMARK: DB    124,47,45,92",
       "sha256": "c26db46369d297aed6d6fcd5b0578bc289d2d414ce8cdeb4d66c1de5fd1bfd10",
       "reason": "Progress workspace/table declaration; reviewed with animation change. Line moved by the rename and read-status change; text unchanged."
@@ -5776,7 +5769,7 @@
   "rowHashFormat": "SHA256 of Latin1 text plus LF; whole-file hashes bind actual line endings",
   "sourceFiles": 23,
   "descriptorFiles": 0,
-  "sameLineDeclarations": 307,
+  "sameLineDeclarations": 306,
   "annotations": 0,
   "layoutCatalogRecords": 7,
   "expectedUnresolvedGeneratedInputs": [],

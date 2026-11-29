@@ -265,15 +265,12 @@ newName:
   ld (hl),1      ; State 1: this file is
                  ; open.
   inc hl
-  ld a,(NPARTS)  ; Parts are numbered as
-                 ; they are met.
-  ld (hl),a
-  inc a          ; The 256th file does
-                 ; not fit the part
-                 ; byte.
+  ld a,(NPARTS)  ; Count distinct files.
+  inc a          ; The root counts too.
+                 ; Zero here means 256
+                 ; distinct files.
   jp z,erInc2
   ld (NPARTS),a
-  inc hl
   ex de,hl       ; DE at the record's
                  ; name.
   pop hl

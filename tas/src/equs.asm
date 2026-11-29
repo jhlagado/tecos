@@ -121,11 +121,12 @@ RNEXT     EQU   0
 
 RVAL      EQU   2
 
-; Flags and name length.
+; Symbol flags.
 
 RFLAG     EQU   4
 
-; The name, upper case.
+; Upper-case name. The last character
+; has bit 7 set.
 
 RNAME     EQU   5
 
@@ -210,18 +211,13 @@ NNEXT     EQU   0
 
 NSTATE    EQU   2
 
-; Its part number, which bounds the
-; files at 255.
-
-NPART     EQU   3
-
 ; Name and type, 11 bytes.
 
-NNAME     EQU   4
+NNAME     EQU   3
 
 ; A name record.
 
-NAMESZ    EQU   15
+NAMESZ    EQU   14
 
 ; A frame of the include stack.
 

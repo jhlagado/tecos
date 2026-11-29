@@ -257,9 +257,9 @@ recFlag:
                  ; the caller.
   ret
 
-; nameLen counts the record at HL into
-; B: characters up to bit 7 set. Keeps
-; HL and the other registers.
+; nameLen returns the length of the name
+; in the record at HL. B receives the
+; count. Changes A, DE and flags.
 
 nameLen:
   push hl
