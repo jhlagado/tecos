@@ -52,38 +52,24 @@ Header: DB 'D',SVCFMT,0,1
 ; INIT publishes the service without taking over any low memory.
 init:
   ld a,(ABIMAJ)
-  cp 5
-  jr z,.old
   cp 6
-  jr nz,.noAbi
+  jr nz,refuse
   ld a,(ABIMIN)
-  ld (LcdApi),a  ; ABI 6.1 and later supply direct LCD operations
-  ld hl,TEC_SVC
-  jr .publish
-
-.old:
-  ld a,(ABIMIN)
-  cp 4           ; first ABI 5 with TNPARSE
-  jr c,.noAbi
-  xor a
-  ld (LcdApi),a
-  ld hl,TEC_OLD
-
-.publish:
-  ld (TecCall+1),hl
+  or a
+  jr z,refuse
   ld hl,Record
   xor a
   ret
 
-.noAbi:
+; INIT on another ABI and an activation over a foreign handler both
+; return 1 with carry.
+
+refuse:
   ld a,1
   scf
   ret
 
-; Call the live Tecos entry, including its RAM hook on ABI 6.
-TecCall:
-  jp 0
-LcdApi: DB 0
+TecCall EQU TEC_SVC
 
 Record:
   DW 0
@@ -108,11 +94,10 @@ activate:
   inc hl
   djnz .check
   or a
-  jr nz,.busy
+  jr nz,refuse
   ld a,(hl)
   cp $C9
-  jr nz,.busy
-
+  jr nz,refuse
 .install:
   call workInit
   ld hl,rst10
@@ -120,11 +105,6 @@ activate:
   ld a,$C3
   ld (RST_SLOT),a
   xor a
-  ret
-
-.busy:
-  ld a,1
-  scf
   ret
 
 ownsRst:

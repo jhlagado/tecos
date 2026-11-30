@@ -196,9 +196,6 @@ scanSegs:
 ; Call 12, LCDBusy: wait for the LCD. Keeps every register.
 lcdBusy:
   push af
-  ld a,(LcdApi)
-  or a
-  jr z,rawPoll
   push bc
   ld c,TNLWAIT
   call TecCall
@@ -206,20 +203,8 @@ lcdBusy:
   pop af
   ret
 
-rawWait:
-  push af
-rawPoll:
-  in a,(LCD_CMD)
-  rlca
-  jr c,rawPoll
-  pop af
-  ret
-
 ; Call 13, stringToLCD: zero ended at HL. On success HL is past the zero.
 strToLcd:
-  ld a,(LcdApi)
-  or a
-  jr z,.raw
   push bc
   ld c,TNLSTR
   call TecCall
@@ -229,42 +214,20 @@ strToLcd:
   xor a
   ret
 
-.raw:
-  ld a,(hl)
-  inc hl
-  or a
-  ret z
-  call rawWait
-  out (LCD_DATA),a
-  jr .raw
-
 ; Call 14, charToLCD: A. Keeps every register.
 chrToLcd:
   push af
   push bc
   ld b,a
-  ld a,(LcdApi)
-  or a
-  jr z,.raw
   ld c,TNLBYTE
   call TecCall
-.done:
   pop bc
   pop af
   ret
 
-.raw:
-  call rawWait
-  ld a,b
-  out (LCD_DATA),a
-  jr .done
-
 ; Call 15, commandToLCD: B. Keeps every register.
 cmdToLcd:
   push af
-  ld a,(LcdApi)
-  or a
-  jr z,.raw
   ld a,b
   or a
   jr z,.raw      ; Tecos refuses zero and function-set commands
@@ -279,7 +242,7 @@ cmdToLcd:
   ret
 
 .raw:
-  call rawWait
+  call lcdBusy
   ld a,b
   out (LCD_CMD),a
   pop af

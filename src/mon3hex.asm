@@ -22,10 +22,10 @@ loadHex:
   ld (HxRebase),a   ; rebase requested
 
 .args:
-  ld hl,0-1      ; no lower address yet
-  ld (HxLowest),hl  ; initial minimum
   ld hl,0
   ld (HxMax),hl
+  dec hl         ; no lower address yet
+  ld (HxLowest),hl  ; initial minimum
   ld de,HxBuf
   ld c,26
   call Bdos
@@ -315,9 +315,8 @@ hxRead:
   push bc
   push hl
   push ix        ; kept over BDOS
-  ld de,Fcb
   ld c,20        ; read a record
-  call Bdos
+  call fcbDos
   pop ix
   pop hl
   pop bc
