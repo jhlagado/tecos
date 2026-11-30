@@ -38,6 +38,7 @@ DUMP_ROW EQU $0900  ; a dump's line
 GO_KEEP EQU $82  ; PROTECT and CAPS latch bits
 OVL_OFF EQU $01  ; page-zero overlay off
 RST_SLOT EQU $0010
+TEC_OLD EQU ABITAB+5  ; ABI 5 service jump in the ROM header
 
   ORG $0100
 Bdos:
@@ -50,9 +51,39 @@ Header: DB 'D',SVCFMT,0,1
 
 ; INIT publishes the service without taking over any low memory.
 init:
+  ld a,(ABIMAJ)
+  cp 5
+  jr z,.old
+  cp 6
+  jr nz,.noAbi
+  ld a,(ABIMIN)
+  ld (LcdApi),a  ; ABI 6.1 and later supply direct LCD operations
+  ld hl,TEC_SVC
+  jr .publish
+
+.old:
+  ld a,(ABIMIN)
+  cp 4           ; first ABI 5 with TNPARSE
+  jr c,.noAbi
+  xor a
+  ld (LcdApi),a
+  ld hl,TEC_OLD
+
+.publish:
+  ld (TecCall+1),hl
   ld hl,Record
   xor a
   ret
+
+.noAbi:
+  ld a,1
+  scf
+  ret
+
+; Call the live Tecos entry, including its RAM hook on ABI 6.
+TecCall:
+  jp 0
+LcdApi: DB 0
 
 Record:
   DW 0

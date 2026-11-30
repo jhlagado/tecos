@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -6,6 +6,10 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 if (!process.env.TECOS_SRC) throw new Error("Set TECOS_SRC to the Tecos checkout");
 const tecos = resolve(process.env.TECOS_SRC);
 const { makeSvc } = await import(pathToFileURL(join(tecos, "tools/lib/svc.mjs")));
+const abi = join(tecos, "src/abi.inc");
+if (!/^TNLSTR\s+EQU\b/m.test(readFileSync(abi, "utf8"))) {
+  throw new Error("Build MON3 with the Tecos ABI 6.1-or-later declarations");
+}
 const tecosBuild = join(tecos, "build");
 mkdirSync(tecosBuild, { recursive: true });
 const work = mkdtempSync(join(tecosBuild, "mon3-"));
@@ -18,7 +22,7 @@ try {
   for (const name of readdirSync(join(root, "src"))) {
     copyFileSync(join(root, "src", name), join(source, name));
   }
-  copyFileSync(join(tecos, "src/abi.inc"), join(source, "abi.inc"));
+  copyFileSync(abi, join(source, "abi.inc"));
 
   const result = await makeSvc(join(source, "mon3.asm"), { work });
   writeFileSync(join(dist, "MON3.SVC"), result.file);

@@ -172,89 +172,22 @@ skip:
 
 fcbParse:
   ld de,Fcb
-  push hl        ; the text
-  ld h,d
-  ld l,e
-  ld (hl),0      ; the drive: default
-  inc de
-  ld bc,35
-  ldir           ; zeros throughout
-  ld hl,Fcb+1
-  ld b,11
-
-.blank:
-  ld (hl),' '    ; a blank name
-  inc hl
-  djnz .blank
-  pop hl         ; the text
-  ld a,(hl)
-  or a
-  scf
-  ret z          ; nothing there
-  inc hl
-  ld a,(hl)      ; the next one
-  dec hl
-  cp ':'
-  jr nz,.name    ; no drive
-  ld a,(hl)
-  sub 'A'
-  cp 16          ; carry: A to P
-  ccf
-  ret c          ; no such drive
-  inc a
-  ld (Fcb),a     ; 1 is A:
-  inc hl
-  inc hl         ; past the colon
-
-.name:
-  ld de,Fcb+1
-  ld b,8         ; eight characters
-  call fcbField  ; the name
-  ret c          ; a wildcard
-  bit 7,b        ; B below 0: too long
-  scf
-  ret nz
-  ld a,(hl)
-  cp '.'
-  jr nz,.check   ; no type
-  inc hl
-  ld de,Fcb+9
-  ld b,3         ; three for the type
-  call fcbField  ; the type
-  ret c          ; a wildcard
-  bit 7,b        ; too long
-  scf
-  ret nz
-
-.check:
+  ld c,TNPARSE
+  call TecCall
+  ret c
   ld a,(Fcb+1)
-  cp ' '+1       ; carry: blank
-  ret
-
-; Copy a field at HL to DE, B bytes at
-; most, to a dot or a space or the end.
-; Carry at a ? or *. A longer field is
-; read to its end, B going below zero.
-
-fcbField:
-  ld a,(hl)
-  cp '.'
-  ret z          ; the name's end, NC
   cp ' '+1
-  ccf
-  ret nc         ; the field's end
-  cp '?'
+  ret c          ; empty name
+  push hl
+  ld hl,Fcb+1
+  ld bc,11
+  ld a,'?'
+  cpir           ; reject both '?' and the ROM's expanded '*'
+  pop hl
   scf
-  ret z          ; a wildcard
-  cp '*'
-  scf
-  ret z          ; and the other
-  inc hl
-  dec b          ; room for it?
-  jp m,fcbField  ; no: read past it
-  ld (de),a      ; one more in
-  inc de
-  jr fcbField
+  ret z
+  or a
+  ret
 
 Limit: DW 0
 SaveDMA: DW 0

@@ -133,6 +133,11 @@ test("registered loader handles BIN and sparse Intel HEX without activation", ()
   assert.deepEqual(bytesAt(m, 0x10, 8), defaultSlot);
   for (const [name, ceiling] of [
     ["BAD.HEX", 0x5000],
+    ["PRO?E.BIN", 0x5000],
+    ["*.BIN", 0x5000],
+    [".BIN", 0x5000],
+    ["Q:PROBE.BIN", 0x5000],
+    ["PROBE.BIN=4000", 0x5000],
     ["PROBE.BIN 0800", 0x5000],
     ["PROBE.BIN 4400", 0x4401],
     ["PROBE.BIN F000", 0xffff],
@@ -141,5 +146,73 @@ test("registered loader handles BIN and sparse Intel HEX without activation", ()
     assert.equal(load(m, table, name, ceiling).carry, true, name);
     assert.equal(m.read(0x4400), 0xa5);
     assert.equal(word(m, m.sym("CURDMA")), 0x2000);
+  }
+});
+
+function session(m) {
+  install(m);
+  assert.equal(call(m, find(m).hl).carry, false);
+  write(m, 0x360, [0x37, 0xd7, 0xc9]); // SCF; RST 10h; RET
+  return (c, input = {}) => call(m, 0x360, { c, a: 0xa5, b: 0x55, d: 0x12, e: 0x34, h: 3, l: 16, ...input });
+}
+
+test("MON3's LCD calls preserve their results and use the ROM's public entry when available", () => {
+  const m = boot();
+  const rst10 = session(m);
+  const romLCD = Boolean(ABI.TNLSTR);
+  const calls = [];
+  const step = m.step.bind(m);
+  m.step = () => {
+    if (m.pc === ABI.TEC_SVC) calls.push(m.cpu.cpu.c);
+    return step();
+  };
+  write(m, 0x310, [0x42, 0x43, 0, 0x58]);
+  const preserved = { a: 0xa5, carry: true, de: 0x1234, hl: 0x310 };
+  assert.deepEqual(rst10(12), preserved); // wait
+  assert.deepEqual(rst10(15, { b: 0xc0 }), preserved); // row 1
+  assert.equal(m.cpu.cpu.b, 0xc0);
+  assert.equal(m.cpu.cpu.c, 15);
+  assert.deepEqual(rst10(14, { a: 0x41 }), { ...preserved, a: 0x41 });
+  assert.deepEqual(rst10(13), { ...preserved, a: 0, carry: false, hl: 0x313 });
+  assert.equal(String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(20, 23)), "ABC");
+  assert.deepEqual(calls, romLCD ? [ABI.TNLWAIT, ABI.TNLCMD, ABI.TNLBYTE, ABI.TNLSTR] : []);
+  if (!romLCD) return;
+
+  const vector = ABI.TEC_SVC + 1;
+  const destination = bytesAt(m, vector, 2);
+  // Suppress writes through one selector, forwarding everything else.
+  write(m, 0x500, [0x79, 0xfe, ABI.TNLBYTE, 0xc2, ...destination, 0xaf, 0xc9]);
+  write(m, vector, [0x00, 0x05]);
+  assert.deepEqual(rst10(15, { b: 0xc0 }), preserved);
+  assert.deepEqual(rst10(14, { a: 0x5a }), { ...preserved, a: 0x5a });
+  assert.equal(m.tec1g.state.lcdCtrl.lcd[20], 0x41, "the installed hook intercepts the LCD write");
+  write(m, vector, destination);
+
+  const previous = calls.length;
+  assert.deepEqual(rst10(15, { b: 0x38 }), preserved);
+  assert.equal(calls.length, previous, "legacy function-set command uses the raw port");
+
+  const read = m.cpu.hardware.ioRead;
+  m.cpu.hardware.ioRead = port => (port & 0xff) === 0x04 ? 0x80 : read(port);
+  try {
+    assert.deepEqual(rst10(12), preserved, "legacy wait ABI preserves AF even on a bounded timeout");
+    assert.deepEqual(rst10(13), { ...preserved, a: 1, carry: true }, "string timeout points at the first unsent byte");
+  } finally {
+    m.cpu.hardware.ioRead = read;
+  }
+});
+
+test("MON3's joystick call uses the Tecos JOY sample and returns it in A", () => {
+  const m = boot();
+  const rst10 = session(m);
+  const read = m.cpu.hardware.ioRead;
+  m.cpu.hardware.ioRead = port => port === 0xf7fe ? 0xfa : read(port);
+  try {
+    assert.deepEqual(rst10(19), { a: 5, carry: false, de: 0x1234, hl: 0x310 });
+    assert.equal(m.cpu.cpu.b, 0x55);
+    assert.equal(m.cpu.cpu.c, 19);
+    assert.equal(Boolean(m.cpu.cpu.flags.Z), false);
+  } finally {
+    m.cpu.hardware.ioRead = read;
   }
 });

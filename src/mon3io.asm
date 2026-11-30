@@ -9,9 +9,9 @@
 
 joyScan:
   push bc        ; kept
-  ld bc,0-$0802  ; B F7h, C FEh
-  in a,(c)
-  cpl            ; a 1 for each input
+  ld c,TNJOY
+  call TecCall
+  ld a,b         ; MON-3 callers get the active bits in A
   and $FF        ; Z: nothing
   pop bc
   ret

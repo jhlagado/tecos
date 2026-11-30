@@ -6,11 +6,10 @@ execution.
 
 ## Build and test
 
-Use a built Tecos ABI 5 or ABI 6 checkout with its pinned TAS inputs prepared. The build
-uses Tecos's assembler, service packer and ABI declarations. The tests also
-use the Tecos ROM and emulator fixtures. The packaged binary was reproduced and tested with Tecos ABI 5 at
-[90ec6e83](https://github.com/jhlagado/tecos/tree/90ec6e83) and ABI 6 at
-[ca68aa5c](https://github.com/jhlagado/tecos/tree/ca68aa5c).
+Build with Tecos ABI 6.1 or later and its pinned TAS inputs. MON3 uses the
+Tecos assembler, service packer and ABI declarations. The test command uses
+the ROM and emulator fixtures from `TECOS_SRC`. The same binary was tested
+on ABI 5.6, 6.0 and 6.1.
 
 ```sh
 export TECOS_SRC=/path/to/tec-os
@@ -58,9 +57,26 @@ restart slot and leaves the service discoverable, so the next launch calls
 Activate again. A MON-3 reset call takes the guest through its warm-boot
 vector, which a debugger can intercept.
 
-This initial checkpoint covers the registered loader and `RST 10h` activation.
-TBUG integration, additional legacy restart handlers and routing MON-3 LCD
-calls through the shared Tecos LCD interface are follow-up work.
+## Tecos ROM calls
+
+On ABI 6.1, MON-3 calls 12–15 (character LCD busy wait, zero-terminated
+string, byte and command) use `TNLWAIT`, `TNLSTR`, `TNLBYTE` and `TNLCMD`
+through `TEC_SVC`. MON3 adapts the register conventions, including advancing
+HL past the terminator after a successful string write. On an LCD timeout,
+a string returns carry with HL at the first unsent byte. Wait, byte and
+command keep their legacy register results.
+
+Tecos rejects zero and function-set commands (`20h`–`3Fh`). MON3 uses its
+legacy port path for these commands and for all character LCD operations
+under ABI 5.4–5.x or 6.0. A debugger hook at `TEC_SVC` sees the calls sent
+through the ROM, including entry-mode, cursor, display and address changes.
+Intercepting function-set commands would require a Tecos API for the
+supported bus and function settings.
+
+MON3 also uses `TNJOY` for its joystick call and `TNPARSE` for loader filenames.
+The loader still rejects wildcards. On ABI 5.4–5.x, MON3 uses the ROM's documented service jump for these calls.
+
+TBUG integration and additional legacy restart handlers remain pending.
 
 The compatibility routines and loader were adapted from Tecos's
 `drivers/mon3*.asm` under the [GPL-3.0 license](LICENSE).

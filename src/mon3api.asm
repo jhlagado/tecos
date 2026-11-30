@@ -193,45 +193,95 @@ scanSegs:
   out (SEGMENTS),a  ; segments off
   ret
 
-; Call 12, LCDBusy: wait for the LCD.
-; Keeps every register.
-
+; Call 12, LCDBusy: wait for the LCD. Keeps every register.
 lcdBusy:
-  push af        ; kept
-
-.wait:
-  in a,(LCD_CMD)
-  rlca           ; the busy flag
-  jr c,.wait     ; still busy
+  push af
+  ld a,(LcdApi)
+  or a
+  jr z,rawPoll
+  push bc
+  ld c,TNLWAIT
+  call TecCall
+  pop bc
   pop af
   ret
 
-; Call 13, stringToLCD: the zero-ended
-; string at HL. HL ends past its zero.
-
-strToLcd:
-  ld a,(hl)
-  inc hl         ; past it
-  or a
-  ret z          ; the string's end
-  call lcdBusy
-  out (LCD_DATA),a  ; the character
-  jr strToLcd
-
-; Call 14, charToLCD: A.
-
-chrToLcd:
-  call lcdBusy
-  out (LCD_DATA),a  ; the character
+rawWait:
+  push af
+rawPoll:
+  in a,(LCD_CMD)
+  rlca
+  jr c,rawPoll
+  pop af
   ret
 
-; Call 15, commandToLCD: B. Keeps AF.
+; Call 13, stringToLCD: zero ended at HL. On success HL is past the zero.
+strToLcd:
+  ld a,(LcdApi)
+  or a
+  jr z,.raw
+  push bc
+  ld c,TNLSTR
+  call TecCall
+  pop bc
+  ret c          ; timeout: HL is the first unsent byte
+  inc hl
+  xor a
+  ret
 
+.raw:
+  ld a,(hl)
+  inc hl
+  or a
+  ret z
+  call rawWait
+  out (LCD_DATA),a
+  jr .raw
+
+; Call 14, charToLCD: A. Keeps every register.
+chrToLcd:
+  push af
+  push bc
+  ld b,a
+  ld a,(LcdApi)
+  or a
+  jr z,.raw
+  ld c,TNLBYTE
+  call TecCall
+.done:
+  pop bc
+  pop af
+  ret
+
+.raw:
+  call rawWait
+  ld a,b
+  out (LCD_DATA),a
+  jr .done
+
+; Call 15, commandToLCD: B. Keeps every register.
 cmdToLcd:
   push af
-  call lcdBusy   ; wait for it
+  ld a,(LcdApi)
+  or a
+  jr z,.raw
   ld a,b
-  out (LCD_CMD),a   ; the command
+  or a
+  jr z,.raw      ; Tecos refuses zero and function-set commands
+  and $E0
+  cp $20
+  jr z,.raw
+  push bc
+  ld c,TNLCMD
+  call TecCall
+  pop bc
+  pop af
+  ret
+
+.raw:
+  call rawWait
+  ld a,b
+  out (LCD_CMD),a
   pop af
   ret
 
