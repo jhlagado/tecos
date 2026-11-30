@@ -87,7 +87,7 @@ Reproduce from Thorium:
 
 ```sh
 node tools/qualification/tas-capacity.mjs
-node tools/qualification/tool-capacity-native.mjs ../tec-os ../baza build/tool-capacity-native.json
+node tools/qualification/tool-capacity-native.mjs ../tecos ../baza build/tool-capacity-native.json
 ```
 
 The second command requires the previously prepared TEC-OS build/dependencies.
