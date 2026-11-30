@@ -192,7 +192,7 @@ test("MON3's LCD calls preserve their results and use the ROM's public entry whe
 
   const previous = calls.length;
   assert.deepEqual(rst10(15, { b: 0x38 }), preserved);
-  assert.equal(calls.length, previous, "legacy function-set command uses the raw port");
+  assert.deepEqual(calls.slice(previous), [ABI.TNLWAIT], "legacy function-set command delegates its busy wait");
 
   const read = m.cpu.hardware.ioRead;
   m.cpu.hardware.ioRead = port => (port & 0xff) === 0x04 ? 0x80 : read(port);
