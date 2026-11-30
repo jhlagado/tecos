@@ -1,5 +1,6 @@
 ; Shell-free MON3.SVC.
 %INCLUDE "abi.inc"
+%INCLUDE "mon3.inc"
 
 LATCH EQU LATCHV
 KEYPAD EQU $00   ; keypad encoder
@@ -38,7 +39,6 @@ DUMP_ROW EQU $0900  ; a dump's line
 GO_KEEP EQU $82  ; PROTECT and CAPS latch bits
 OVL_OFF EQU $01  ; page-zero overlay off
 RST_SLOT EQU $0010
-TEC_OLD EQU ABITAB+5  ; ABI 5 service jump in the ROM header
 
   ORG $0100
 Bdos:
@@ -87,12 +87,13 @@ LcdApi: DB 0
 
 Record:
   DW 0
-  DB "MON3    ",1
+  DB "MON3    ",M3_VER
   DW Services
 
 Services:
   jp activate
   jp load
+  jp loadBand
 
 ; Only the default slot and our own handler are accepted. In particular,
 ; activation must leave a foreign handler and the low workspace intact.

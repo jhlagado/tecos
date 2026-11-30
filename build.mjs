@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = fileURLToPath(new URL(".", import.meta.url));
 if (!process.env.TECOS_SRC) throw new Error("Set TECOS_SRC to the Tecos checkout");
 const tecos = resolve(process.env.TECOS_SRC);
+const { assembleProgram } = await import(pathToFileURL(join(tecos, "tools/lib/assemble.mjs")));
 const { makeSvc } = await import(pathToFileURL(join(tecos, "tools/lib/svc.mjs")));
 const abi = join(tecos, "src/abi.inc");
 if (!/^TNLSTR\s+EQU\b/m.test(readFileSync(abi, "utf8"))) {
@@ -25,7 +26,9 @@ try {
   copyFileSync(abi, join(source, "abi.inc"));
 
   const result = await makeSvc(join(source, "mon3.asm"), { work });
+  const runner = await assembleProgram(join(source, "mrun.asm"));
   writeFileSync(join(dist, "MON3.SVC"), result.file);
+  writeFileSync(join(dist, "MRUN.COM"), runner.bytes);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

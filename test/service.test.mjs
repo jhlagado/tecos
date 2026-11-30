@@ -51,7 +51,7 @@ function load(m, table, command, ceiling = word(m, 6)) {
   });
 }
 
-test("installation publishes MON3 v1 without taking over low memory", () => {
+test("installation publishes the MON3 registry table without taking over low memory", () => {
   const m = boot();
   assert.equal(find(m).carry, true);
   // Return to the actual console input call after an out-of-band lookup.
@@ -71,7 +71,9 @@ test("installation publishes MON3 v1 without taking over low memory", () => {
   assert.ok(record.hl >= word(m, 6));
   assert.equal(m.read(record.hl), 0xc3);
   assert.equal(m.read(record.hl + 3), 0xc3);
-  assert.equal(find(m, 2).carry, true);
+  assert.equal(find(m, 2).hl, record.hl);
+  assert.equal(m.read(record.hl + 6), 0xc3);
+  assert.equal(find(m, 3).carry, true);
 });
 
 test("RST 10h is installed only when activated and cleared by real warm boot", () => {

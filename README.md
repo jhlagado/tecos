@@ -1,8 +1,8 @@
 # Tecos MON3
 
 `MON3.SVC` is a resident MON-3 compatibility service for Tecos. It provides
-a loader and the MON-3 `RST 10h` API. TBUG or another runner controls program
-execution.
+a loader and the MON-3 `RST 10h` API. Its `MRUN.COM` client loads and
+runs MON-3 programs from the Tecos prompt.
 
 ## Build and test
 
@@ -14,10 +14,11 @@ on ABI 5.6, 6.0 and 6.1.
 ```sh
 export TECOS_SRC=/path/to/tec-os
 node build.mjs
-node --test-isolation=none --test test/service.test.mjs
+node --test-isolation=none --test test/*.test.mjs
 ```
 
-Tecos pins the packaged binary in `artifacts/MON3.SVC`.
+The matched binaries are in `artifacts/`. Tecos pins service builds from
+this directory.
 
 Put `dist/MON3.SVC` on the card and enter `MON3.SVC` at the Tecos prompt.
 Install it before the runner if the runner is itself a resident service.
@@ -25,15 +26,37 @@ Tecos stages the file at `0100h` as part of installation. MON3's INIT only
 registers the entry table, with no restart slots or compatibility workspace
 initialized.
 
-## Client interface, version 1
+## Running a program
+
+Put `MON3.SVC` and `MRUN.COM` from the same build on the card.
+
+```text
+MON3.SVC
+MRUN SNAKE9.BIN
+MRUN DEMO.BIN 5000
+MRUN DEMO.HEX
+```
+
+MRUN loads the target, activates MON3, and enters the guest with a MON-3
+stack at `0880h`. A BIN defaults to `4000h`. HEX uses the file's data
+addresses. An optional hexadecimal address overrides either format's load
+base. MRUN excludes its own code, argument buffer and stack from load
+destinations. When the guest returns or warm boots, Tecos clears `RST 10h`
+and keeps MON3 installed for the next run. The first build uses MON3's
+current `RST 10h` compatibility API. Programs that need other legacy
+restart handlers may require further support.
+
+## Client interface, version 2
 
 Find the table with Tecos `TNFIND` for the eight-byte name `MON3    `.
-Request version 1. The table contains callable three-byte jumps.
+The table contains callable three-byte jumps. The first two are compatible
+with version 1. MRUN requests version 2.
 
 | Offset | Entry | Input | Result |
 | --- | --- | --- | --- |
 | 0 | Activate | None | Carry clear, A=0 on success. Carry set, A=1 if another handler occupies `0010h`. |
 | 3 | Load | HL points to an uppercase, NUL-terminated `[drive:]name.BIN [address]` or `[drive:]name.HEX [address]`. BC is the exclusive load ceiling. DE is the caller's DMA address to restore. | Carry clear, A=0, HL is the entry and lowest loaded address, DE is the exclusive upper bound. Carry set, A=2 on failure. |
+| 6 | Load in range | Same as Load, with IY giving the inclusive minimum destination address. | Same as Load. |
 
 Treat registers other than SP and the documented results as clobbered.
 Use the normal Tecos memory mapping and call serially while the guest is

@@ -2,6 +2,17 @@
 ; DE is the caller's DMA address to restore, BC is its load ceiling.
 ; Return HL = lowest loaded address (entry), DE = exclusive end, NC.
 load:
+  push hl
+  ld hl,$0100
+  ld (Floor),hl
+  pop hl
+  jr loadFile
+
+; Version 2 takes the caller's inclusive load floor in IY.
+loadBand:
+  ld (Floor),iy
+
+loadFile:
   ld (SaveDMA),de
   push hl
   ld hl,($0006)  ; never load into resident memory
@@ -117,6 +128,15 @@ range:
   or a
   scf
   ret z
+  push hl
+  push de
+  ex de,hl
+  ld de,(Floor)
+  or a
+  sbc hl,de
+  pop de
+  pop hl
+  ret c
   add hl,de
   ret c
   push hl
@@ -189,6 +209,7 @@ fcbParse:
   or a
   ret
 
+Floor: DW 0
 Limit: DW 0
 SaveDMA: DW 0
 LoadAt: DW 0
