@@ -1,9 +1,9 @@
 // Integration probes on the supplied current TEC-OS ROM. This does not replace Baza pinned qualification.
 // Usage: node tools/qualification/tool-capacity-native.mjs [TECOS] [BAZA] [REPORT]
-import assert from'node:assert/strict';import{readFileSync,readdirSync,writeFileSync,mkdirSync}from'node:fs';import{createHash}from'node:crypto';
+import assert from'node:assert/strict';import{existsSync,readFileSync,readdirSync,writeFileSync,mkdirSync}from'node:fs';import{createHash}from'node:crypto';
 import{resolve,dirname}from'node:path';import{fileURLToPath,pathToFileURL}from'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
-const tecos=resolve(process.argv[2]??resolve(root,'../tec-os'));
+const tecos=resolve(process.argv[2]??['../tecos','../tec-os'].map(d=>resolve(root,d)).find(d=>existsSync(d))??resolve(root,'../tecos'));
 const baza=resolve(process.argv[3]??resolve(root,'../baza'));
 const report=resolve(process.argv[4]??resolve(root,'build/tool-capacity-native.json'));
 mkdirSync(dirname(report),{recursive:true});

@@ -6,7 +6,8 @@
 #
 #   tools/demo-card.sh        makes build/demo/card.img and prints its SHA-256
 #
-# TECOS names the Tecos checkout, ~/projects/tec-os by default, and
+# TECOS names the Tecos checkout, ~/projects/tecos by default (or the
+# older ~/projects/tec-os when only that exists), and
 # TECOS_COMMIT a commit or branch in it, its HEAD by default. PROJECT_DRIVE puts
 # the project on another drive, B for a loop run logged on to B:, with the
 # tools on A: alone. The starter card's pinned TAS.COM and TED.COM are taken
@@ -15,7 +16,10 @@
 set -e
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
-TECOS=${TECOS:-$HOME/projects/tec-os}
+if [ -z "$TECOS" ]; then
+  TECOS=$HOME/projects/tecos
+  [ -d "$TECOS" ] || TECOS=$HOME/projects/tec-os
+fi
 COMMIT=$(git -C "$TECOS" rev-parse "${TECOS_COMMIT:-HEAD}")
 DRIVE=${PROJECT_DRIVE:-A}
 OUT="$ROOT/build/demo"
