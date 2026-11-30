@@ -32,7 +32,7 @@ function call(m, address, input = {}) {
 
 function find(m, version = 1) {
   write(m, 0x310, name);
-  return call(m, ABI.TEC_SVC, { b: version, c: ABI.TNFIND, d: 3, e: 16 });
+  return call(m, ABI.TEC_SVC ?? ABI.ABICALL, { b: version, c: ABI.TNFIND, d: 3, e: 16 });
 }
 
 function boot(files = {}) {

@@ -46,6 +46,7 @@ Header: DB 'D',SVCFMT,0,1
   DB 0,0,0
   DW 0
   DB "MON3    "
+  DB "M3S",1     ; standalone service marker for card migration
 
 ; INIT publishes the service without taking over any low memory.
 init:

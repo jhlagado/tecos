@@ -6,16 +6,19 @@ execution.
 
 ## Build and test
 
-Use a built Tecos ABI 6 checkout with its pinned TAS inputs prepared. The build
+Use a built Tecos ABI 5 or ABI 6 checkout with its pinned TAS inputs prepared. The build
 uses Tecos's assembler, service packer and ABI declarations. The tests also
-use the Tecos ROM and emulator fixtures. The first build was tested with
-[Tecos ca68aa5c](https://github.com/jhlagado/tec-os/tree/ca68aa5c5ff7da089b96a1c672934ca528f78870).
+use the Tecos ROM and emulator fixtures. The packaged binary was reproduced and tested with Tecos ABI 5 at
+[90ec6e83](https://github.com/jhlagado/tecos/tree/90ec6e83) and ABI 6 at
+[ca68aa5c](https://github.com/jhlagado/tecos/tree/ca68aa5c).
 
 ```sh
 export TECOS_SRC=/path/to/tec-os
 node build.mjs
 node --test-isolation=none --test test/service.test.mjs
 ```
+
+Tecos pins the packaged binary in `artifacts/MON3.SVC`.
 
 Put `dist/MON3.SVC` on the card and enter `MON3.SVC` at the Tecos prompt.
 Install it before the runner if the runner is itself a resident service.
