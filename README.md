@@ -12,7 +12,7 @@ the ROM and emulator fixtures from `TECOS_SRC`. The same binary was tested
 on Tecos ABI 6.1.
 
 ```sh
-export TECOS_SRC=/path/to/tec-os
+export TECOS_SRC=/path/to/tecos
 node build.mjs
 node --test-isolation=none --test test/*.test.mjs
 ```
