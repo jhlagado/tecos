@@ -7,15 +7,9 @@ workInit:
   ld de,DEFS_AT  ; from 0886h
   ld bc,DEFS_LEN
   ldir
-  ld hl,justReti
-  ld (USER_INT),hl  ; a RETI, here
-  ld hl,justRetn
-  ld (USER_NMI),hl
   ld a,(LATCH)
   ld (SYS_MODE),a   ; the latch's copy
   xor a
-  ld (PROTMODE),a   ; no PROTECT
-  ld (PROTMODE+1),a
   call gWork     ; clear graphics workspace
   ld hl,$001B    ; 4800 baud, as MON-3
   ld (BAUD),hl   ; sets it with no RTC
@@ -29,15 +23,17 @@ workInit:
 RomSig: DB "MON3.1G",0
 Release: DB "2025.16",0
 
-; MON-3's defaults, 0886h-089Ch.
-
+; MON-3's defaults, 0886h-089Fh: USER_INT and USER_NMI point at a RETI
+; and a RETN here, SYS_MODE takes the latch's copy after the move, and
+; PROTMODE's two zeros mean no PROTECT.
 Defaults:
   DW $4000
   DB $08,0,$20,0,0,0,0,0
-  DW $4000,0,0
+  DW $4000,justReti,justRetn
   DB 0,0,0
   DW 0
   DB $FF,0
+  DB 0,0,0
 DEFS_LEN EQU $-Defaults
 
 justReti:

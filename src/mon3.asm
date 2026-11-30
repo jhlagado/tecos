@@ -53,15 +53,18 @@ Header: DB 'D',SVCFMT,0,1
 init:
   ld a,(ABIMAJ)
   cp 6
-  jr nz,.noAbi
+  jr nz,refuse
   ld a,(ABIMIN)
   or a
-  jr z,.noAbi
+  jr z,refuse
   ld hl,Record
   xor a
   ret
 
-.noAbi:
+; INIT on another ABI and an activation over a foreign handler both
+; return 1 with carry.
+
+refuse:
   ld a,1
   scf
   ret
@@ -91,11 +94,10 @@ activate:
   inc hl
   djnz .check
   or a
-  jr nz,.busy
+  jr nz,refuse
   ld a,(hl)
   cp $C9
-  jr nz,.busy
-
+  jr nz,refuse
 .install:
   call workInit
   ld hl,rst10
@@ -103,11 +105,6 @@ activate:
   ld a,$C3
   ld (RST_SLOT),a
   xor a
-  ret
-
-.busy:
-  ld a,1
-  scf
   ret
 
 ownsRst:

@@ -27,19 +27,11 @@ loadFile:
   pop hl
   call fcbParse  ; the name
   jp c,loadFail       ; no name
-  push hl        ; the text
-  ld hl,Fcb+9
   ld de,HexType
-  ld b,3
-  call strCmp    ; Z: the type is HEX
-  pop hl
+  call typeIs    ; Z: the type is HEX
   jp z,loadHex
-  push hl
-  ld hl,Fcb+9
   ld de,BinType
-  ld b,3
-  call strCmp
-  pop hl
+  call typeIs
   jp nz,loadFail
   ld de,$4000    ; the default
   call skip
@@ -48,9 +40,8 @@ loadFile:
   ld (LoadAt),de
   call open
   jr z,loadFail  ; not found
-  ld de,Fcb
   ld c,35        ; size in records (returns FFh)
-  call Bdos
+  call fcbDos
   ld hl,(Fcb+33)
   ld a,(Fcb+35)  ; the size's top
   or a
@@ -77,9 +68,8 @@ loadFile:
   ex de,hl
   ld c,26        ; DMA = target
   call Bdos
-  ld de,Fcb
   ld c,20        ; sequential read
-  call Bdos
+  call fcbDos
   pop hl
   or a
   jr nz,loadFail
@@ -115,10 +105,23 @@ loadFail:
 ; Open FCB for a read. Z if there is no such file.
 
 open:
-  ld de,Fcb
   ld c,15        ; open
-  call Bdos
+  call fcbDos
   inc a          ; FFh: none
+  ret
+
+; BDOS function C on the loader's FCB.
+fcbDos:
+  ld de,Fcb
+  jp Bdos
+
+; Z when the parsed name's type is the three letters at DE. Keeps HL.
+typeIs:
+  push hl        ; the text
+  ld hl,Fcb+9
+  ld b,3
+  call strCmp
+  pop hl
   ret
 
 ; DE = start, HL = length. Return HL = end (exclusive).
