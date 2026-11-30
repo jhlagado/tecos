@@ -204,7 +204,7 @@ test("MON3's LCD calls preserve their results and use the ROM's public entry whe
   }
 });
 
-test("MON3's joystick call uses the Tecos JOY sample and returns it in A", () => {
+test("MON3's joystick call samples the joystick port directly and returns it in A", () => {
   const m = boot();
   const rst10 = session(m);
   const read = m.cpu.hardware.ioRead;

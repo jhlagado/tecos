@@ -95,7 +95,7 @@ through the ROM, including entry-mode, cursor, display and address changes.
 Intercepting function-set commands would require a Tecos API for the
 supported bus and function settings.
 
-MON3 also uses `TNJOY` for its joystick call and `TNPARSE` for loader filenames.
+MON3 reads the joystick locally and uses Tecos `TNPARSE` for loader filenames.
 The loader still rejects wildcards.
 
 TBUG integration and additional legacy restart handlers remain pending.
