@@ -486,10 +486,27 @@ strCmp:
 ; Enter, space, the quote and the
 ; backslash first, then digits and
 ; punctuation, then letters, with Shift,
-; Ctrl and Caps Lock. Clobbers BC and
-; HL.
+; Ctrl and Caps Lock. Fn gives } ] ` ~
+; with the key after Z, period, quote
+; and backslash. Clobbers BC and HL.
 
 matAscii:
+  ld a,d
+  cp 2           ; Fn held?
+  jr nz,.plain
+  ld hl,FnAscii
+  ld b,4         ; four Fn keys
+
+.fn:
+  ld a,e
+  cp (hl)
+  inc hl         ; keeps Z from compare
+  ld a,(hl)      ; its ASCII
+  ret z          ; this one
+  inc hl
+  djnz .fn
+
+.plain:
   ld a,e         ; the key
   ld hl,KeyAscii
   ld bc,5        ; five keys to find
@@ -512,6 +529,13 @@ matAscii:
   ld a,$12       ; the shifted quote
   add a,c        ; or backslash
   jr shiftIdx
+
+; Fn with the key after Z, period, quote
+; and backslash: the four characters no
+; key carries, as Tecos gives them.
+
+FnAscii:
+  DB $3E,'}',$11,']',$0E,'`',$3F,'~'
 
 ; The key's code, then its ASCII: Esc,
 ; Enter, space, quote and backslash.
