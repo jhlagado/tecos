@@ -265,24 +265,53 @@ node tools/build-native.mjs "$TECOS_ROOT" "$PACKET_OUTPUT" \
 npm test
 ```
 
-The next compiler change should admit `A% = (I% \ 4) + 1` as a scalar
-assignment. Start after the simple path in [intLet](../src/intcomp.asm).
-Use the existing [expression parser](expression-parser-abi.md) in a
-recording mode. Record scalar integer loads, word literals, integer
-division, and addition. Delay code emission, module selection, and
-symbol allocation until the complete form is accepted. On rejection,
-restore the source and target and use the existing expression path
-for compilation and diagnostics.
+BAZC now admits `V% = (I% \ 4) + 1`, with `I%` an integer scalar, after
+the simple path in [intLet](../src/intcomp.asm) declines it. `rngLet`
+runs the [expression parser](expression-parser-abi.md) over the value
+with recording on. `xpAtom` and `xpReduce` then only check each value
+and operation against the five steps of `RngShape`: the scalar, the
+literal 4, `\`, the literal 1 and `+`. They emit nothing and bind no
+symbol. The parse must accept exactly those five steps and end the
+statement. Anything else, including a parse failure, goes to
+`exprLet`, which reads the original source again and reports its own
+errors. Only then is the scalar bound and the code emitted.
 
 A signed word divided by exactly four has a signed 14-bit quotient.
-Adding one requires 15 signed bits. For negative inputs, add three
-before shifting right twice so the quotient truncates toward zero.
-Then increment and reuse the existing scalar store. Keep fractional
-division, the interpreter, and shared runtime on their current paths.
+Adding one needs 15 signed bits, so the store needs no ILLEGAL QUANTITY
+test. The one admitted shape carries that proof; the compiler has no
+general range stack yet. For negative inputs the code adds three
+before shifting right twice, so the quotient truncates toward zero as
+`\` does:
 
-Compare the complete compiled assignment, including the load and store,
-against the baseline before extending the optimizer. Check signed
-endpoints, negative odd inputs, self-assignment, colon continuation, and
-fallback. Report emitted bytes, Z80 cycles, packed and unpacked compiler
-size, and workspace. The measured unpacked compiler had 106 bytes of
-headroom before workspace. Preserve the overlap guard.
+```
+LD HL,(I%) : BIT 7,H : JR Z,+3 : INC HL : INC HL : INC HL
+SRA H : RR L : SRA H : RR L : INC HL : LD (V%),HL
+```
+
+Fractional division, a variable divisor, other literals, arrays and
+f32 operands keep their current paths. The `range` group of
+`tools/qualify-native-slice.mjs` covers inputs from -32768 to 32767,
+self-assignment, colon and ELSE continuation, those fallbacks and
+malformed input, and looks for the shift sequence in each executable.
+
+| Measured | Before | After |
+| --- | --- | --- |
+| Assignment code, load to store | 69 bytes | 22 bytes |
+| Assignment cycles, `I%` 0 or more | about 8,350 | 90 |
+| Assignment cycles, `I%` negative | about 8,390 | 103 |
+| `10 I%=-7:A%=(I%\4)+1:PRINT A%` | 4,480 bytes | 2,688 bytes |
+| Unpacked compiler code | | +176 bytes |
+| Packed `BAZC.COM` | 13,824 bytes | 14,080 bytes |
+| Compiler workspace | | +3 bytes |
+
+Both versions also spend a 4-byte, 167-cycle marker on each statement,
+which the table leaves out. The cycles are differences between loops
+with and without the statement. The smaller program no longer links
+the words module or the helpers it falls back to. The new code
+needed more than the 106 bytes of headroom, so `BSSBASE` moved from
+4800h to 4880h. The overlap guard is unchanged, and 58 bytes remain
+below the workspace.
+
+Caverns does not use this shape. Its one `\`, in `by%=wd%\256`,
+already takes the simple path. The next shape should be a compound
+integer expression that Caverns does contain.

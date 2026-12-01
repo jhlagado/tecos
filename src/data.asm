@@ -574,7 +574,16 @@ NOUTRND   EQU   MODRND+1
 MODWORD   EQU   NOUTRND+2
 NOUTWRD   EQU   MODWORD+1
 XPKEEPW   EQU   NOUTWRD+2
-STKBASE   EQU   XPKEEPW+1
+
+; Range analysis: RNGSTEP is zero, or
+; the step of RngShape a recording
+; parse has reached, from 1. RNGNAME
+; is the recorded integer scalar's
+; source, bound only once admitted.
+
+RNGSTEP   EQU   XPKEEPW+1
+RNGNAME   EQU   RNGSTEP+1
+STKBASE   EQU   RNGNAME+2
 STKTOP    EQU   STKBASE+768
 COMEND    EQU   STKTOP
 BSSLEN    EQU   STKBASE-BSSBASE

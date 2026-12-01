@@ -420,6 +420,7 @@
     "xpSelect",
     "xpHasOp",
     "xpRun",
+    "xpSpan",
     "exprPnt",
     "exprLet",
     "xpAtom",
@@ -680,7 +681,11 @@
     "intDigS",
     "intHooks",
     "xpRidm",
-    "nlMark"
+    "nlMark",
+    "rngLet",
+    "rngAtom",
+    "rngRed",
+    "rngNext"
   ],
   "src/unpack.asm": [
     "unLoad",
