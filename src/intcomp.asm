@@ -22,9 +22,7 @@
 ; result is stored. A quotient is
 ; rounded down, as that store rounds
 ; it, and dividing by zero is DIVISION
-; BY ZERO. V% = (I% \ 4) + 1, I% a
-; scalar, becomes shifts, through
-; rngLet. Anything else goes to the
+; BY ZERO. Anything else goes to the
 ; expression compiler unchanged.
 
 ; Each operand takes eight bytes:
@@ -50,154 +48,14 @@
 
 intLet:
   call intValue  ; one of the forms?
-  jp c,rngLet    ; no: a range form?
+  jp c,exprLet   ; no: parsed again
   push hl        ; the source cursor
   call intEmitV  ; the value in HL
-
-intStore:
   ld a,$22       ; LD (target),HL
   ld de,(TARGCELL)
   call emitW     ; the store
   pop hl
   jp nextStmt
-
-; Compile V% = (I% \ 4) + 1, which
-; intValue declines, I% an integer
-; scalar. xpParse reads the value at
-; XPSOURCE with recording on, so the
-; callbacks only match each value and
-; operation against RngShape, emitting
-; and binding nothing. A whole match
-; that ends the statement becomes
-; shifts. Anything else goes to
-; exprLet, which reads the source
-; again and reports its errors. Main
-; registers change.
-
-; A word \ 4 needs 14 signed bits and
-; adding 1 needs 15, so the sum fits a
-; word: no ILLEGAL QUANTITY test.
-
-rngLet:
-  ld a,1         ; record from step 1
-  ld (RNGSTEP),a
-  call xpSpan    ; HL, B = the value
-  call xpParse   ; A = its status
-  or a           ; accepted?
-  call z,rngNext    ; FFh after 5
-  ld c,a
-  xor a
-  ld (RNGSTEP),a    ; recording off
-  inc c          ; all five matched?
-  call z,spendSt    ; nothing after?
-  jp nz,exprLet
-  push hl        ; the source cursor
-  ld hl,(RNGNAME)
-  call nameKey   ; DE = I%'s name
-  call vCell     ; DE = its cell
-  ld a,$2A       ; LD HL,(cell)
-  call emitW
-
-; BIT 7,H and JR Z skip the bias a
-; negative value needs to round toward
-; zero, INC HL three times. SRA H and
-; RR L twice divide by 4, then INC HL.
-
-  rst $18        ; emits 16 bytes
-  DB 16,$CB,$7C,$28,3
-  DB $23,$23,$23
-  DB $CB,$2C,$CB,$1D
-  DB $CB,$2C,$CB,$1D,$23
-  jr intStore    ; LD (target),HL
-
-; Recording's value callback, entered
-; by JP from xpAtom with HL and B at
-; the value. Where RngShape has 0 it
-; must be an integer scalar, its name
-; kept in RNGNAME, and where it has 1
-; to 7Fh a literal of that value.
-; Status 0 with HL and B after it, else
-; 2, which stops the parse.
-
-rngAtom:
-  call rngNext   ; A = what is due
-  or a           ; the scalar?
-  jr z,rngVar
-  cp $80         ; an operator is due
-  jr nc,rngNo
-  push af        ; the literal due
-  ld a,(hl)
-  call nlMark    ; 0: a literal
-  or a
-  jr nz,rngNoLit
-  call xpATail   ; keep the tail
-  call nlWord    ; DE = its word
-  jr c,rngNoLit  ; not 0 to 32767
-  pop af
-  cp e           ; the literal due?
-  jr nz,rngNo
-  inc d
-  dec d          ; and below 256?
-  jp z,xpAtomOk  ; HL, B after it
-
-rngNo:
-  jp xpAunsUp    ; status 2
-
-rngNoLit:
-  pop af         ; drop the literal
-  jr rngNo
-
-rngVar:
-  ld (RNGNAME),hl   ; for later
-  call nameKey   ; A = its kind
-  jr c,rngNo     ; not a name
-  dec a          ; an integer?
-  jr nz,rngNo
-  ld a,(hl)
-  cp '('         ; an element?
-  jr z,rngNo
-  call xpATail   ; the tail after it
-  jp xpAtomOk    ; HL, B at it
-
-; Recording's operation callback,
-; entered by JP from xpReduce: the
-; operator in XPGOP must be the one
-; RngShape has for this step. Status 0,
-; else 2, which stops the parse.
-
-rngRed:
-  call rngNext   ; A = what is due
-  ld hl,XPGOP
-  cp (hl)        ; this operator?
-  jp z,xpCbOk
-  jr rngNo
-
-; Return A, RngShape's byte for the
-; step in RNGSTEP, and move it to the
-; next. HL and BC survive; DE changes.
-
-rngNext:
-  push hl
-  ld hl,RNGSTEP
-  ld e,(hl)      ; the step, from 1
-  inc (hl)       ; then the next
-  ld d,0
-  ld hl,RngShape-1
-  add hl,de      ; its byte
-  ld a,(hl)
-  pop hl
-  ret
-
-; The admitted form's steps, in the
-; order the parser reports them: 0 an
-; integer scalar, 1 to 7Fh a literal,
-; or an operator. Nothing matches FFh,
-; past the end. The values a parse can
-; accept in five steps must be at 0, 1
-; and 3, since no operator is 0, 4 or
-; 1, so only this form matches.
-
-RngShape: DB    0,4,$5C,1,$AA,$FF
 
 ; Compile an assignment to an element
 ; of an integer array, called from

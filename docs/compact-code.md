@@ -330,3 +330,57 @@ Report bytes and cycles for complete assignments, plus packed and
 unpacked compiler size and added workspace. The measured unpacked
 compiler had 106 bytes of headroom before workspace. A fixed sequence
 matcher for the seed case does not qualify as a range-analysis result.
+
+### Host pipeline
+
+[range-pipeline.mjs](../tools/range-pipeline.mjs) holds the four stages:
+a reverse Polish recording with the native parser's priorities, the
+descriptor stack, keyhole rewrites run to a fixpoint, and lowering. Its
+`reference` function is the current BAZC result or error for an integer
+assignment. [range-fixtures.mjs](../tools/range-fixtures.mjs) lists 28
+expressions; 23 are admitted. `npm test` checks the rewrites and
+descriptors for every word input on the host.
+[qualify-range-pipeline.mjs](../tools/qualify-range-pipeline.mjs)
+assembles each admitted fixture with native TAS and runs it for all
+65,536 values of `I%`. Given a compiler, it also runs each statement on
+that compiler over every input under `ON ERROR` and compares checksums.
+All 25 fixtures with a reference match the baseline compiler that way.
+
+Two rules decide where checks go. `+`, `-`, `*` and negation run
+modulo 2^16, which is exact wherever the next narrowing point, a `%`
+store or the dividend of `\`, is proven to fit. When it may not fit and
+the value is a chain of `+ C`, `* C` and negation over one exact value,
+the chain is `a*x + b`. The exact interval for `x` is known at compile
+time. If it covers every possible `x`, there is no check. A one-step
+chain checks its own operation, with P/V after `ADC` or `SBC`, a window
+on `H` before `* 2^k`, or the negation of -32768. A longer chain guards
+`x` once. Anything else, or a range past 2^24 where f32 rounds, keeps the
+existing path.
+
+Complete assignments, from `LD HL,(I%)` through `LD (A%),HL`. Baseline
+figures leave out the 4-byte statement marker. Its cycles are loop
+slopes at `I%` = -7 and 7, which leave out start-up work:
+
+| `A% =` | Baseline bytes | Cycles | Pipeline bytes | Cycles |
+| --- | ---: | ---: | ---: | ---: |
+| `(I%\2)+3` | 69 | 3,264–3,308 | 18 | 86–87 |
+| `(I%\4)+1` | 69 | 3,278–3,322 | 22 | 90–103 |
+| `(I%\8)-2` | 69 | 3,306–3,350 | 28 | 112–128 |
+| `(I%\256+128)\2` | 96 | 5,553–5,597 | 25 | 101–117 |
+| `(I%\256+127)\2` | 96 | 5,483–5,527 | 32 | 129–146 |
+| `(I%\4+8192)\4` | 96 | 5,443–5,539 | 33 | 131–144 |
+| `(I%\4+8191)\4` | 96 | 5,443–5,539 | 40 | 157–183 |
+| `I%\4+1+2` | 93 | 3,847–3,891 | 24 | 102–115 |
+| `(I%+3)\4-1` | 93 | 3,861–3,905 | 31 | 129–142 |
+| `(I%*4)\4` | 69 | 4,022–4,148 | 31 | 134–147 |
+| `(I%\16)*10` | 69 | 4,077–4,121 | 36 | 168–184 |
+| `2*I%+1` | 66 | 2,384–2,466 | 22 | 116 |
+| `-(I%+1)` | 48 | 1,214 | 13 | 62 |
+| `I%+3` | 15 | 71 | 15 | 71 |
+| `I%*-4` | 12 | 680–710 | 22 | 106 |
+
+Each pair whose operations match shows a proven range changing the code.
+A dividend of 0 to 255 shifts `L` alone, and one that is never negative
+needs no bias. The baseline already compiles `I%+3` and `I%*-4` without
+the evaluator. The pipeline matches the first and trades 10 bytes for
+speed on the second.
