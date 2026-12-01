@@ -236,3 +236,53 @@ same ABI 6.4 Caverns source at Tecos `0c8aff7` went from 39,900 to
 compiler stays at 13,824 bytes. It gained 101 bytes of code and data
 before packing and eight bytes of compiler workspace. `BAZC.RTL` is
 byte-identical.
+
+## Range analysis for compound integer expressions
+
+A simple assignment such as `B% = I% * 2` emitted 12 statement bytes in
+the measured build. `B% = (I% + 1) * 2` emitted 66 bytes. The general
+expression path can keep integer arithmetic, but it still uses temporary
+value slots and per-operation helpers. The goal is to keep compound
+integer expressions in registers when the compiler can prove their width.
+
+The [host prototype](../tools/probe-expression-ranges.mjs) tests a
+reverse Polish recording and a separate stack of packed range facts.
+The facts record whole-number status, possible sign, required width, and
+power-of-two magnitude. Literal values stay in the recording. The
+prototype assembled and ran each of `(I% \ 4) + 1` and `I% * -4`
+for all 65,536 signed word inputs. The division sequence used 21 bytes
+and 78–94 Z80 cycles, including the fixture store and assuming the input
+was already in HL. These are isolated sequence measurements.
+
+Prepare the pinned TAS and Tecos inputs using the
+[native harness guide](native-harness.md), then run:
+
+```sh
+node tools/probe-expression-ranges.mjs "$TECOS_ROOT" "$PACKET_OUTPUT"
+mkdir -p build/range-baseline
+node tools/build-native.mjs "$TECOS_ROOT" "$PACKET_OUTPUT" \
+  build/range-baseline/BAZC.COM build/range-baseline/compiler.json
+npm test
+```
+
+The next compiler change should admit `A% = (I% \ 4) + 1` as a scalar
+assignment. Start after the simple path in [intLet](../src/intcomp.asm).
+Use the existing [expression parser](expression-parser-abi.md) in a
+recording mode. Record scalar integer loads, word literals, integer
+division, and addition. Delay code emission, module selection, and
+symbol allocation until the complete form is accepted. On rejection,
+restore the source and target and use the existing expression path
+for compilation and diagnostics.
+
+A signed word divided by exactly four has a signed 14-bit quotient.
+Adding one requires 15 signed bits. For negative inputs, add three
+before shifting right twice so the quotient truncates toward zero.
+Then increment and reuse the existing scalar store. Keep fractional
+division, the interpreter, and shared runtime on their current paths.
+
+Compare the complete compiled assignment, including the load and store,
+against the baseline before extending the optimizer. Check signed
+endpoints, negative odd inputs, self-assignment, colon continuation, and
+fallback. Report emitted bytes, Z80 cycles, packed and unpacked compiler
+size, and workspace. The measured unpacked compiler had 106 bytes of
+headroom before workspace. Preserve the overlap guard.
