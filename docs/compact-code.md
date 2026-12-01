@@ -265,24 +265,68 @@ node tools/build-native.mjs "$TECOS_ROOT" "$PACKET_OUTPUT" \
 npm test
 ```
 
-The next compiler change should admit `A% = (I% \ 4) + 1` as a scalar
-assignment. Start after the simple path in [intLet](../src/intcomp.asm).
-Use the existing [expression parser](expression-parser-abi.md) in a
-recording mode. Record scalar integer loads, word literals, integer
-division, and addition. Delay code emission, module selection, and
-symbol allocation until the complete form is accepted. On rejection,
-restore the source and target and use the existing expression path
-for compilation and diagnostics.
+### Next implementation
 
-A signed word divided by exactly four has a signed 14-bit quotient.
-Adding one requires 15 signed bits. For negative inputs, add three
-before shifting right twice so the quotient truncates toward zero.
-Then increment and reuse the existing scalar store. Keep fractional
-division, the interpreter, and shared runtime on their current paths.
+Build a reusable range-analysis pipeline in the Node prototype first, then
+port the measured subset to BAZC. The first slice covers scalar integer
+loads, word literals, addition, subtraction, and integer division or
+multiplication by supported constants. `A% = (I% \ 4) + 1` is one test
+case. The same analysis and emitter must handle different constants and
+operation sequences.
 
-Compare the complete compiled assignment, including the load and store,
-against the baseline before extending the optimizer. Check signed
-endpoints, negative odd inputs, self-assignment, colon continuation, and
-fallback. Report emitted bytes, Z80 cycles, packed and unpacked compiler
-size, and workspace. The measured unpacked compiler had 106 bytes of
-headroom before workspace. Preserve the overlap guard.
+1. **Record.** Let the existing precedence parser's atom and reduction
+   callbacks append to a reverse Polish operation buffer when porting to
+   BAZC. Keep the actual literal or symbol reference in the recording.
+   The Node prototype can feed this buffer directly from test fixtures.
+   Preserve the current parser behavior and callback ABI. Reuse recording
+   and fallback hooks where they meet this contract.
+2. **Analyze.** Walk the recording with a compile-time stack of two-byte
+   descriptors. Start with whole-number status, possible sign, required
+   width and power-of-two magnitude. The descriptor summarizes a range.
+   Use the recording to recover an exact literal and its shift count.
+   Introduce precise bounds selectively if a proof needs them. Each
+   operator consumes operand descriptors and pushes a result descriptor.
+   A signed word divided by four needs 14 signed bits, and adding one
+   needs 15. If a proof is inconclusive, widen conservatively or fall
+   back.
+3. **Rewrite and lower.** Fold constant subexpressions, remove safe
+   identities, and combine constants along an addition chain only when
+   the proof preserves results, evaluation order, and errors. Recompute
+   affected facts after a rewrite. Select 8- or 16-bit register code from
+   those facts. For multiplication by a negative power of two, select
+   shifts and negation using the range of the signed product. For
+   integer division by a positive power of two, use a shift sequence that
+   truncates toward zero, including for negative odd operands.
+4. **Preserve semantics.** Use the current BAZC result and error behavior
+   as the reference. Integer lowering is valid where it is equivalent
+   for every admitted input. Check the final value at a checked narrowing
+   boundary such as a scalar `%` store, and omit that check when the
+   proof establishes it always fits. Keep divisor-zero and other
+   operator-level errors at the correct operation. Use the existing path
+   when wider integer evaluation could change the current result or error,
+   including when a reference f32 intermediate could round differently.
+   `/` retains fractional division and the current narrowing behavior.
+   Leave interpreter and runtime changes for separate work.
+5. **Port after measuring.** Try the recording path after the simple
+   assignment path declines in [intLet](../src/intcomp.asm). Delay
+   emission, module selection, and symbol allocation until admission.
+   On rejection, restore the source and target before passing the
+   expression to the existing compiler. If the native implementation
+   exceeds the compiler's current layout, report the measured costs and
+   preserve the executable/workspace overlap guard.
+
+### Acceptance
+
+Exercise `(I% \ 2) + 3`, `(I% \ 4) + 1`, and `(I% \ 8) - 2` through
+the same path. Include a case where the proven width changes the emitted
+sequence, a safe constant-chain rewrite, and a case that must keep its
+original operation order or fall back. Include negative odd inputs,
+signed endpoints, and an out-of-range final store. Exhaustively compare
+each supported one-variable integer fixture against the reference and
+run the emitted Z80 code. In BAZC, also test self-assignment, colon
+continuation, and fallback after an unsupported token.
+
+Report bytes and cycles for complete assignments, plus packed and
+unpacked compiler size and added workspace. The measured unpacked
+compiler had 106 bytes of headroom before workspace. A fixed sequence
+matcher for the seed case does not qualify as a range-analysis result.
