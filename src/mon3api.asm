@@ -197,7 +197,7 @@ scanSegs:
 lcdBusy:
   push af
   push bc
-  ld c,TNLWAIT
+  ld c,TN_LWAIT
   call TecCall
   pop bc
   pop af
@@ -206,7 +206,7 @@ lcdBusy:
 ; Call 13, stringToLCD: zero ended at HL. On success HL is past the zero.
 strToLcd:
   push bc
-  ld c,TNLSTR
+  ld c,TN_LSTR
   call TecCall
   pop bc
   ret c          ; timeout: HL is the first unsent byte
@@ -219,7 +219,7 @@ chrToLcd:
   push af
   push bc
   ld b,a
-  ld c,TNLBYTE
+  ld c,TN_LBYTE
   call TecCall
   pop bc
   pop af
@@ -235,7 +235,7 @@ cmdToLcd:
   cp $20
   jr z,.raw
   push bc
-  ld c,TNLCMD
+  ld c,TN_LCMD
   call TecCall
   pop bc
   pop af

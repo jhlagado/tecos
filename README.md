@@ -48,7 +48,7 @@ restart handlers may require further support.
 
 ## Client interface, version 2
 
-Find the table with Tecos `TNFIND` for the eight-byte name `MON3    `.
+Find the table with Tecos `TN_FIND` for the eight-byte name `MON3    `.
 The table contains callable three-byte jumps. The first two are compatible
 with version 1. MRUN requests version 2.
 
@@ -83,7 +83,7 @@ vector, which a debugger can intercept.
 ## Tecos ROM calls
 
 MON3.SVC requires Tecos ABI 6.1 or later within ABI 6. MON-3 calls 12–15 (character LCD busy wait, zero-terminated
-string, byte and command) use `TNLWAIT`, `TNLSTR`, `TNLBYTE` and `TNLCMD`
+string, byte and command) use `TN_LWAIT`, `TN_LSTR`, `TN_LBYTE` and `TN_LCMD`
 through `TEC_SVC`. MON3 adapts the register conventions, including advancing
 HL past the terminator after a successful string write. On an LCD timeout,
 a string returns carry with HL at the first unsent byte. Wait, byte and
@@ -95,7 +95,7 @@ through the ROM, including entry-mode, cursor, display and address changes.
 Intercepting function-set commands would require a Tecos API for the
 supported bus and function settings.
 
-MON3 reads the joystick locally and uses Tecos `TNPARSE` for loader filenames.
+MON3 reads the joystick locally and uses Tecos `TN_PARSE` for loader filenames.
 The loader still rejects wildcards.
 
 TBUG integration and additional legacy restart handlers remain pending.

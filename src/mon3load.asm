@@ -195,7 +195,7 @@ skip:
 
 fcbParse:
   ld de,Fcb
-  ld c,TNPARSE
+  ld c,TN_PARSE
   call TecCall
   ret c
   ld a,(Fcb+1)

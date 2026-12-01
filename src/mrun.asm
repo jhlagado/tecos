@@ -52,7 +52,7 @@ Start:
 .find:
   ld (TecCall+1),hl
   ld de,Mon3Name
-  ld bc,M3_VER*256+TNFIND
+  ld bc,M3_VER*256+TN_FIND
   call TecCall
   jr c,NeedMon3
   ld (Table),hl

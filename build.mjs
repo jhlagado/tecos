@@ -8,7 +8,7 @@ const tecos = resolve(process.env.TECOS_SRC);
 const { assembleProgram } = await import(pathToFileURL(join(tecos, "tools/lib/assemble.mjs")));
 const { makeSvc } = await import(pathToFileURL(join(tecos, "tools/lib/svc.mjs")));
 const abi = join(tecos, "src/abi.inc");
-if (!/^TNLSTR\s+EQU\b/m.test(readFileSync(abi, "utf8"))) {
+if (!/^TN_LSTR\s+EQU\b/m.test(readFileSync(abi, "utf8"))) {
   throw new Error("Build MON3 with the Tecos ABI 6.1-or-later declarations");
 }
 const tecosBuild = join(tecos, "build");

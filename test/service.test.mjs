@@ -32,7 +32,7 @@ function call(m, address, input = {}) {
 
 function find(m, version = 1) {
   write(m, 0x310, name);
-  return call(m, ABI.TEC_SVC ?? ABI.ABICALL, { b: version, c: ABI.TNFIND, d: 3, e: 16 });
+  return call(m, ABI.TEC_SVC ?? ABI.ABICALL, { b: version, c: ABI.TN_FIND, d: 3, e: 16 });
 }
 
 function boot(files = {}) {
@@ -161,7 +161,7 @@ function session(m) {
 test("MON3's LCD calls preserve their results and use the ROM's public entry when available", () => {
   const m = boot();
   const rst10 = session(m);
-  const romLCD = Boolean(ABI.TNLSTR);
+  const romLCD = Boolean(ABI.TN_LSTR);
   const calls = [];
   const step = m.step.bind(m);
   m.step = () => {
@@ -177,13 +177,13 @@ test("MON3's LCD calls preserve their results and use the ROM's public entry whe
   assert.deepEqual(rst10(14, { a: 0x41 }), { ...preserved, a: 0x41 });
   assert.deepEqual(rst10(13), { ...preserved, a: 0, carry: false, hl: 0x313 });
   assert.equal(String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(20, 23)), "ABC");
-  assert.deepEqual(calls, romLCD ? [ABI.TNLWAIT, ABI.TNLCMD, ABI.TNLBYTE, ABI.TNLSTR] : []);
+  assert.deepEqual(calls, romLCD ? [ABI.TN_LWAIT, ABI.TN_LCMD, ABI.TN_LBYTE, ABI.TN_LSTR] : []);
   if (!romLCD) return;
 
   const vector = ABI.TEC_SVC + 1;
   const destination = bytesAt(m, vector, 2);
   // Suppress writes through one selector, forwarding everything else.
-  write(m, 0x500, [0x79, 0xfe, ABI.TNLBYTE, 0xc2, ...destination, 0xaf, 0xc9]);
+  write(m, 0x500, [0x79, 0xfe, ABI.TN_LBYTE, 0xc2, ...destination, 0xaf, 0xc9]);
   write(m, vector, [0x00, 0x05]);
   assert.deepEqual(rst10(15, { b: 0xc0 }), preserved);
   assert.deepEqual(rst10(14, { a: 0x5a }), { ...preserved, a: 0x5a });
@@ -192,7 +192,7 @@ test("MON3's LCD calls preserve their results and use the ROM's public entry whe
 
   const previous = calls.length;
   assert.deepEqual(rst10(15, { b: 0x38 }), preserved);
-  assert.deepEqual(calls.slice(previous), [ABI.TNLWAIT], "legacy function-set command delegates its busy wait");
+  assert.deepEqual(calls.slice(previous), [ABI.TN_LWAIT], "legacy function-set command delegates its busy wait");
 
   const read = m.cpu.hardware.ioRead;
   m.cpu.hardware.ioRead = port => (port & 0xff) === 0x04 ? 0x80 : read(port);
