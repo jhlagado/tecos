@@ -209,8 +209,8 @@ export function analyze(rpn) {
       else return {reason: 'operator ' + r.op};
     }
     [lo, hi] = [zero(lo), zero(hi)];
-    if (Math.max(-lo, hi) > F32_EXACT) return {reason: 'range reaches 2^24, where f32 rounds'};
     const desc = describe(lo, hi, powerOfTwo);
+    if (widthOf(desc) > 24) return {reason: 'range needs more than 24 bits'};
     facts.push(desc);
     stack.push({desc, at, value});
   }
@@ -224,16 +224,15 @@ export function analyze(rpn) {
 const C = value => ({op: 'const', value: zero(value)});
 const isConst = r => r?.op === 'const';
 
+// Constants fold only to a word, as a recorded literal holds one, and \
+// only by a positive power of two, which BAZC folds with shifts.
 function foldPair(op, a, b) {
-  if (op === 'add') return a + b;
-  if (op === 'sub') return a - b;
-  if (op === 'mul') return a * b;
-  if (op === 'idiv') {
-    if (!inWord(a) || !inWord(b) || b === 0) return null;
-    const q = Math.trunc(a / b);
-    return inWord(q) ? q : null;
-  }
-  return null;
+  let v = null;
+  if (op === 'add') v = a + b;
+  else if (op === 'sub') v = a - b;
+  else if (op === 'mul') v = a * b;
+  else if (op === 'idiv' && isPowerOfTwo(b)) v = Math.trunc(a / b);
+  return v !== null && inWord(v) ? zero(v) : null;
 }
 
 // The start of the subtree that ends at each operation.
@@ -253,7 +252,7 @@ function subtreeStarts(rpn) {
 // unary operation on whatever precedes it. Rules never cross \, which
 // narrows and truncates, so results and errors stay those of the source.
 const RULES = [
-  ['fold negated constant', w => isConst(w[0]) && w[1]?.op === 'neg' && [2, [C(-w[0].value)]]],
+  ['fold negated constant', w => isConst(w[0]) && w[1]?.op === 'neg' && inWord(-w[0].value) && [2, [C(-w[0].value)]]],
   ['cancel double negation', w => w[0]?.op === 'neg' && w[1]?.op === 'neg' && [2, []]],
   ['fold constants', w => {
     if (!isConst(w[0]) || !isConst(w[1]) || !w[2]) return false;
@@ -263,13 +262,13 @@ const RULES = [
   ['drop + 0', w => isConst(w[0]) && w[0].value === 0 && (w[1]?.op === 'add' || w[1]?.op === 'sub') && [2, []]],
   ['drop * 1', w => isConst(w[0]) && w[0].value === 1 && w[1]?.op === 'mul' && [2, []]],
   ['* -1 is negation', w => isConst(w[0]) && w[0].value === -1 && w[1]?.op === 'mul' && [2, [{op: 'neg'}]]],
-  ['- C is + -C', w => isConst(w[0]) && w[1]?.op === 'sub' && [2, [C(-w[0].value), {op: 'add'}]]],
+  ['- C is + -C', w => isConst(w[0]) && w[1]?.op === 'sub' && inWord(-w[0].value) && [2, [C(-w[0].value), {op: 'add'}]]],
   ['merge additions', w => isConst(w[0]) && w[1]?.op === 'add' && isConst(w[2]) && w[3]?.op === 'add' &&
-    [4, [C(w[0].value + w[2].value), {op: 'add'}]]],
+    inWord(w[0].value + w[2].value) && [4, [C(w[0].value + w[2].value), {op: 'add'}]]],
   ['merge multiplications', w => isConst(w[0]) && w[1]?.op === 'mul' && isConst(w[2]) && w[3]?.op === 'mul' &&
-    [4, [C(w[0].value * w[2].value), {op: 'mul'}]]],
+    inWord(w[0].value * w[2].value) && [4, [C(w[0].value * w[2].value), {op: 'mul'}]]],
   ['merge divisions', w => isConst(w[0]) && w[1]?.op === 'idiv' && isConst(w[2]) && w[3]?.op === 'idiv' &&
-    w[0].value > 0 && w[2].value > 0 && [4, [C(w[0].value * w[2].value), {op: 'idiv'}]]],
+    w[0].value > 0 && w[2].value > 0 && inWord(w[0].value * w[2].value) && [4, [C(w[0].value * w[2].value), {op: 'idiv'}]]],
 ];
 
 // Return {rpn, log}. A constant left operand of + or * moves to the right,
@@ -358,6 +357,7 @@ function affineChain(n) {
 // negation of -32768, or a window on H before * 2^k.
 function stepCheckable(n) {
   if (n.op === 'neg') return true;
+  if (n.kids[1].op !== 'const') return n.op === 'add' || n.op === 'sub';
   const c = n.kids[1].value;
   if (n.op === 'add' || n.op === 'sub') return inWord(c) && inWord(-c);
   const m = Math.abs(c);
@@ -367,7 +367,7 @@ function stepCheckable(n) {
 // Return {lines, checks} or {reason}. The code leaves the value in HL with
 // the narrowing check that the % store needs. A failed check jumps to
 // RANGEERR, BAZC's ILLEGAL QUANTITY hook. Variables are V_name.
-export function lower(rpn, facts) {
+export function lower(rpn, facts, {guard = true} = {}) {
   const root = tree(rpn, facts);
   root.narrowed = true;
   visit(root, n => { if (n.op === 'idiv') n.kids[0].narrowed = true; });
@@ -381,6 +381,11 @@ export function lower(rpn, facts) {
   visit(root, n => {
     if (reason || !n.narrowed || fits(n)) return;
     if (n.op === 'const') { reason = 'constant ' + n.value + ' outside a word'; return; }
+    if (!guard) {
+      if (n.kids.every(fits) && stepCheckable(n)) { n.check = true; checks++; }
+      else reason = 'overflow is not provable at one step';
+      return;
+    }
     const chain = affineChain(n);
     if (!chain) { reason = 'overflow is not provable: ' + n.op + ' of a value past a word'; return; }
     const {base, a, b} = chain;
@@ -449,7 +454,7 @@ export function lower(rpn, facts) {
         if (b.op === 'const') return addConstant(n, a, n.op === 'add' ? b.value : -b.value);
         gen(a);
         if (b.op === 'load') emit('ld de,(' + name(b) + ')');
-        else { emit('push hl'); gen(b); emit('pop de', 'ex de,hl'); }
+        else { emit('push hl'); gen(b); emit('pop de', ...(n.op === 'sub' ? ['ex de,hl'] : [])); }
         if (n.op === 'add') emit(...(n.check ? ['or a', 'adc hl,de', 'jp pe,RANGEERR'] : ['add hl,de']));
         else emit('or a', 'sbc hl,de', ...(n.check ? ['jp pe,RANGEERR'] : []));
         return;
@@ -518,16 +523,15 @@ export function lower(rpn, facts) {
 // ---------------------------------------------------------------------------
 // The whole pipeline for one assignment's value.
 
-export function compile(text) {
+export function compile(text, options = {}) {
   const parsed = parse(text);
   if (!parsed.rpn) return {text, admitted: false, stage: 'parse', reason: parsed.reason};
   const recorded = parsed.rpn;
   const first = analyze(recorded);
-  if (!first.facts) return {text, recorded, admitted: false, stage: 'analyze', reason: first.reason};
   const {rpn, log} = rewrite(recorded);
   const second = analyze(rpn);
   if (!second.facts) return {text, recorded, rpn, log, admitted: false, stage: 'analyze', reason: second.reason};
-  const lowered = lower(rpn, second.facts);
+  const lowered = lower(rpn, second.facts, options);
   const base = {text, recorded, recordedFacts: first.facts, rpn, facts: second.facts, log};
   if (!lowered.lines) return {...base, admitted: false, stage: 'lower', reason: lowered.reason};
   return {...base, admitted: true, lines: lowered.lines, checks: lowered.checks};

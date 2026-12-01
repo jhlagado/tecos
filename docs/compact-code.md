@@ -384,3 +384,38 @@ A dividend of 0 to 255 shifts `L` alone, and one that is never negative
 needs no bias. The baseline already compiles `I%+3` and `I%*-4` without
 the evaluator. The pipeline matches the first and trades 10 bytes for
 speed on the second.
+
+### BAZC port
+
+[range-port](../tools/range-port/) holds the pipeline in Z80 for BAZC,
+without the interval guard. `range.asm` holds the recording callbacks,
+the rewrites and the analysis. `rgemit.asm` holds admission and
+emission. Records are three bytes, and descriptors are two. Bounds are
+32-bit during analysis, which refuses a range wider than 24 bits. `-C`
+folds only to a word, and `\` folds only by a positive power of two.
+[range-pipeline.mjs](../tools/range-pipeline.mjs) follows the same rules,
+so the host stays the reference. Run with `guard: false`, it decides
+exactly as the port does.
+
+[qualify-range-port.mjs](../tools/qualify-range-port.mjs) assembles
+both files with native TAS and a driver that stands in for the
+compiler's emitter. It runs each fixture's recording through `rgRewr`,
+`rgAnal`, `rgAdmit` and `rgEmit` in the emulator. For all 26 fixtures
+that BAZC can record, the port and the host agree on admission, the
+rewritten records, every descriptor and every emitted byte.
+
+| Cost | Measured |
+| --- | ---: |
+| Code | 2,692 bytes |
+| Workspace | 154 bytes |
+| Hooks in `xpAtom`, `xpReduce` and `intLet` | about 20 bytes |
+| Symbols | 59 global labels, 135 private labels, 30 `EQU`s |
+
+The port is not linked into BAZC yet. Native TAS runs out of memory
+before assembling it into the compiler. Measured on `main`'s compiler,
+TAS takes about 156 more global symbols or about 100 more private
+labels. A name's length makes no difference. The port needs about 225.
+The compiler's sources here are unchanged, and it builds byte for byte as
+before. Linking the port needs fewer symbols in the port or elsewhere in
+the compiler, or more symbol space in TAS. Even at 2.7 KB the port
+also needs `BSSBASE` moved up by about 2.6 KB from 4800h.
