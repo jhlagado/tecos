@@ -265,53 +265,68 @@ node tools/build-native.mjs "$TECOS_ROOT" "$PACKET_OUTPUT" \
 npm test
 ```
 
-BAZC now admits `V% = (I% \ 4) + 1`, with `I%` an integer scalar, after
-the simple path in [intLet](../src/intcomp.asm) declines it. `rngLet`
-runs the [expression parser](expression-parser-abi.md) over the value
-with recording on. `xpAtom` and `xpReduce` then only check each value
-and operation against the five steps of `RngShape`: the scalar, the
-literal 4, `\`, the literal 1 and `+`. They emit nothing and bind no
-symbol. The parse must accept exactly those five steps and end the
-statement. Anything else, including a parse failure, goes to
-`exprLet`, which reads the original source again and reports its own
-errors. Only then is the scalar bound and the code emitted.
+### Next implementation
 
-A signed word divided by exactly four has a signed 14-bit quotient.
-Adding one needs 15 signed bits, so the store needs no ILLEGAL QUANTITY
-test. The one admitted shape carries that proof; the compiler has no
-general range stack yet. For negative inputs the code adds three
-before shifting right twice, so the quotient truncates toward zero as
-`\` does:
+Build a reusable range-analysis pipeline in the Node prototype first, then
+port the measured subset to BAZC. The first slice covers scalar integer
+loads, word literals, addition, subtraction, and integer division or
+multiplication by supported constants. `A% = (I% \ 4) + 1` is one test
+case. The same analysis and emitter must handle different constants and
+operation sequences.
 
-```
-LD HL,(I%) : BIT 7,H : JR Z,+3 : INC HL : INC HL : INC HL
-SRA H : RR L : SRA H : RR L : INC HL : LD (V%),HL
-```
+1. **Record.** Let the existing precedence parser's atom and reduction
+   callbacks append to a reverse Polish operation buffer when porting to
+   BAZC. Keep the actual literal or symbol reference in the recording.
+   The Node prototype can feed this buffer directly from test fixtures.
+   Preserve the current parser behavior and callback ABI. Reuse recording
+   and fallback hooks where they meet this contract.
+2. **Analyze.** Walk the recording with a compile-time stack of two-byte
+   descriptors. Start with whole-number status, possible sign, required
+   width and power-of-two magnitude. The descriptor summarizes a range.
+   Use the recording to recover an exact literal and its shift count.
+   Introduce precise bounds selectively if a proof needs them. Each
+   operator consumes operand descriptors and pushes a result descriptor.
+   A signed word divided by four needs 14 signed bits, and adding one
+   needs 15. If a proof is inconclusive, widen conservatively or fall
+   back.
+3. **Rewrite and lower.** Fold constant subexpressions, remove safe
+   identities, and combine constants along an addition chain only when
+   the proof preserves results, evaluation order, and errors. Recompute
+   affected facts after a rewrite. Select 8- or 16-bit register code from
+   those facts. For multiplication by a negative power of two, select
+   shifts and negation using the range of the signed product. For
+   integer division by a positive power of two, use a shift sequence that
+   truncates toward zero, including for negative odd operands.
+4. **Preserve semantics.** Use the current BAZC result and error behavior
+   as the reference. Integer lowering is valid where it is equivalent
+   for every admitted input. Check the final value at a checked narrowing
+   boundary such as a scalar `%` store, and omit that check when the
+   proof establishes it always fits. Keep divisor-zero and other
+   operator-level errors at the correct operation. Use the existing path
+   when wider integer evaluation could change the current result or error,
+   including when a reference f32 intermediate could round differently.
+   `/` retains fractional division and the current narrowing behavior.
+   Leave interpreter and runtime changes for separate work.
+5. **Port after measuring.** Try the recording path after the simple
+   assignment path declines in [intLet](../src/intcomp.asm). Delay
+   emission, module selection, and symbol allocation until admission.
+   On rejection, restore the source and target before passing the
+   expression to the existing compiler. If the native implementation
+   exceeds the compiler's current layout, report the measured costs and
+   preserve the executable/workspace overlap guard.
 
-Fractional division, a variable divisor, other literals, arrays and
-f32 operands keep their current paths. The `range` group of
-`tools/qualify-native-slice.mjs` covers inputs from -32768 to 32767,
-self-assignment, colon and ELSE continuation, those fallbacks and
-malformed input, and looks for the shift sequence in each executable.
+### Acceptance
 
-| Measured | Before | After |
-| --- | --- | --- |
-| Assignment code, load to store | 69 bytes | 22 bytes |
-| Assignment cycles, `I%` 0 or more | about 8,350 | 90 |
-| Assignment cycles, `I%` negative | about 8,390 | 103 |
-| `10 I%=-7:A%=(I%\4)+1:PRINT A%` | 4,480 bytes | 2,688 bytes |
-| Unpacked compiler code | | +176 bytes |
-| Packed `BAZC.COM` | 13,824 bytes | 14,080 bytes |
-| Compiler workspace | | +3 bytes |
+Exercise `(I% \ 2) + 3`, `(I% \ 4) + 1`, and `(I% \ 8) - 2` through
+the same path. Include a case where the proven width changes the emitted
+sequence, a safe constant-chain rewrite, and a case that must keep its
+original operation order or fall back. Include negative odd inputs,
+signed endpoints, and an out-of-range final store. Exhaustively compare
+each supported one-variable integer fixture against the reference and
+run the emitted Z80 code. In BAZC, also test self-assignment, colon
+continuation, and fallback after an unsupported token.
 
-Both versions also spend a 4-byte, 167-cycle marker on each statement,
-which the table leaves out. The cycles are differences between loops
-with and without the statement. The smaller program no longer links
-the words module or the helpers it falls back to. The new code
-needed more than the 106 bytes of headroom, so `BSSBASE` moved from
-4800h to 4880h. The overlap guard is unchanged, and 58 bytes remain
-below the workspace.
-
-Caverns does not use this shape. Its one `\`, in `by%=wd%\256`,
-already takes the simple path. The next shape should be a compound
-integer expression that Caverns does contain.
+Report bytes and cycles for complete assignments, plus packed and
+unpacked compiler size and added workspace. The measured unpacked
+compiler had 106 bytes of headroom before workspace. A fixed sequence
+matcher for the seed case does not qualify as a range-analysis result.
