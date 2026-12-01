@@ -97,6 +97,34 @@ outputs are identified in [retained results](evidence/tool-capacity/native-resul
 BDOS shim at B806h; their symbol limits must not be presented as universal TPA
 limits. Host cycle counts exclude actual disk and console execution.
 
+## December 2026: BAZC's symbols
+
+Baz's compiler, about 1,474 symbols, assembled with only about 12 symbols
+to spare under `0dc08fd`. Its peak heap was about 26.7 KB: 16.7 KB of
+symbols and about 920 pending references, most of them to the workspace
+equates that `DATA.ASM` defines last. Three changes raised the spare to
+about 310, with the same output bytes:
+
+- A later word field on a symbol that already has a pending chain takes a
+  6-byte entry with no error place (`PSHORT`, marked by `PKSHORT` in
+  `PKIND`, on its own free list `PFREES`). The chain's first entry keeps
+  its place, so an undefined symbol is still reported at its first use. A
+  word range error on a short entry is reported at the definition.
+- When the heap meets the image and only `WINTAIL` is left, `slide` keeps
+  `MINTAIL`, 256 bytes, instead of failing. Far fields are patched in the
+  work file, so a short tail costs only speed near capacity.
+- `BSS0` moves from 3000h to 2D00h, a page past the code.
+
+Measured on Tecos with Baz `main`'s compiler: about 12 spare symbols
+before and about 310 after. When `DATA.ASM`'s equates are defined before
+the code, as TAS's own `data.asm` already is, the figure is about 734.
+On the host runner, N routines each called before being defined fit up
+to 1,238 before and 1,447 after.
+
+Pending entries still grow with forward references, and symbols still
+live in RAM. Capacity for still larger sources is a design question:
+symbols or fixups streamed to the work file, or a second pass.
+
 ## What bounds TAS
 
 TAS reads a 1 KiB source window, emits in one pass, and keeps symbols and pending
