@@ -201,6 +201,13 @@ PCOL      EQU   10
 
 PENDSZ    EQU   11
 
+; A later word field on the same
+; symbol keeps no place: its entry ends
+; at PFILE, and PKIND has PKSHORT set.
+
+PSHORT    EQU   6
+PKSHORT   EQU   $80
+
 ; A file's name record.
 
 ; The next file.
