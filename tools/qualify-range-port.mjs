@@ -79,7 +79,7 @@ for (const fixture of FIXTURES) {
   write(count, parsed.rpn.length);
   write(bufp, 0x00); write(bufp + 1, 0x90); write(result, 0);
   cpu.pc = drive;
-  cpu.sp = 0x7000;   // RAM below the cell, workspace and buffer
+  cpu.sp = m.read(6) | m.read(7) << 8;   // the top of the TPA, from the BDOS entry
   m.runUntil(() => m.pc === done, 20000000, fixture.text);
   const admitted = m.read(result) === 1;
   const row = {text: fixture.text, recorded: true, admitted, hostAdmitted: host.admitted, reason: host.reason};
