@@ -25,12 +25,13 @@
 ; BY ZERO. Anything else goes to the
 ; expression compiler unchanged.
 
-; An operand is described by six bytes:
+; Each operand takes eight bytes:
 ; a kind, 0 for a number, 1 for a
 ; scalar and 2 for an element, a word,
 ; the number or the cell, and for an
 ; element its subscript's kind and
-; word. intOper reads one into INTT.
+; word, then a signed index offset.
+; intOper reads one into INTT.
 ; INTA and INTB are a statement's two
 ; operands, INTV an element being
 ; assigned and INTOP the operator's
@@ -528,20 +529,48 @@ intEadr:
   inc hl
   ld d,(hl)      ; DE = the array's cell
   inc hl         ; the subscript
+  push de        ; the array cell
+  push hl        ; the index operand
+  inc hl
+  inc hl
+  inc hl         ; signed offset
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  pop hl         ; back to its kind
   push de
-  ld bc,1        ; into DE, as it is
+  ld bc,1        ; index into DE
   call intLoad
-  pop de
+  pop de         ; offset to emit
+  ld a,d
+  or e
+  call nz,intOff
+  pop de         ; the array cell
   rst $28        ; LD HL,cell
   ld hl,(NOUTARR)
   ld de,AR_ONE
   jp callRel     ; CALL AR_ONE
 
+; Add the offset to the emitted DE.
+; Overflow cannot be a valid index.
+; OR A, ADC HL,DE, JP PE, EX DE,HL.
+
+intOff:
+  rst $28        ; LD HL,offset
+  rst $18
+  DB 4,$B7,$ED,$5A,$EA
+  ld de,(NOUTERR)
+  rst $10        ; ILLEGAL QUANTITY
+  ld a,$EB       ; index into DE
+  rst $08
+  ret
+
 ; Read an operand at HL, after spaces,
 ; into INTT: a whole number, an integer
 ; scalar or an element of an integer
 ; array with one subscript, itself a
-; number or a scalar. An element
+; number or a scalar with an optional
+; literal offset. An element
 ; selects the array module. Returns
 ; carry clear and HL after it and any
 ; spaces, or carry set when it is
@@ -573,14 +602,25 @@ intOElem:
   inc hl         ; past the bracket
   push de        ; the array's name
   call intSimp   ; the subscript
-  pop bc
-  ret c
+  jr c,intONo
   ld (INTT+3),a  ; its kind
   ld (INTT+4),de
+  ld de,0
+  ld (INTT+6),de    ; the offset
   rst $20
-  cp ')'         ; one subscript only
-  scf
-  ret nz
+  cp ')'
+  jr z,intOEnd
+  ld a,(INTT+3)  ; offset of a scalar?
+  or a
+  jr z,intONo
+  call intOOff   ; read the offset
+  jr c,intONo
+  rst $20
+  cp ')'
+  jr nz,intONo
+
+intOEnd:
+  pop bc         ; the array's name
   inc hl         ; past the bracket
   ld d,b
   ld e,c         ; DE = the name
@@ -599,6 +639,49 @@ intOElem:
   call xpSelect  ; and the conversions
   rst $20
   or a           ; carry clear
+  ret
+
+intONo:
+  pop bc         ; discard the name
+  scf
+  ret
+
+; Read + or - and an unsigned literal
+; through 32767. Reject other forms.
+
+intOOff:
+  ld a,(hl)
+  sub $AA        ; +, then -
+  cp 2
+  ccf
+  ret c
+  push af        ; the operator
+  inc hl
+  rst $20
+  call intDigS   ; unsigned digits
+  jr c,intOfNo
+  call intFrac
+  jr c,intOfNo   ; decimal or exponent
+  bit 7,d
+  jr nz,intOfNo
+  pop af
+  or a           ; addition?
+  jr z,intOfSet
+  xor a          ; negate the offset
+  sub e
+  ld e,a
+  sbc a,a        ; high-byte borrow
+  sub d
+  ld d,a
+
+intOfSet:
+  ld (INTT+6),de    ; the offset
+  or a
+  ret
+
+intOfNo:
+  pop af         ; discard the operator
+  scf
   ret
 
 ; Read a whole number up to 32767 or an
@@ -740,7 +823,7 @@ intANot:
   scf
   ret
 
-; Copy the operand in INTT to the six
+; Copy the operand in INTT to the eight
 ; bytes at DE. BC and HL survive. DE
 ; changes.
 
@@ -748,7 +831,7 @@ intKeep:
   push hl        ; the source cursor
   push bc
   ld hl,INTT
-  ld bc,6        ; one operand
+  ld bc,8        ; one operand
   ldir
   pop bc
   pop hl

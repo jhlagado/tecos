@@ -89,7 +89,7 @@ assert.deepEqual(Buffer.from(result.bytes.subarray(numericAddresses.wide-256,num
 assert.equal(numericAddresses.bodyEnd,addresses.entry);
 
 const receiptEnd=pb.lastIndexOf(Buffer.from('BINT'))+4+Object.keys(integerAddresses).length*2,bssBase=numericAddresses.work;
-const allocation={fileBytes:result.bytes.length,codeAndDataBytes:tag,receiptBytes:receiptEnd-tag,workspaceBase:bssBase,workspaceBytes:addresses.stackBase-bssBase,reservedStack:addresses.stackTop-addresses.stackBase,memoryImageBytes:addresses.imageEnd-0x100,gapBeforeWorkspace:bssBase-(0x100+receiptEnd)};
+const allocation={fileBytes:result.bytes.length,codeAndDataBytes:tag,receiptBytes:receiptEnd-tag,workspaceBase:bssBase,workspaceBytes:addresses.stackBase-bssBase,reservedStack:addresses.stackTop-addresses.stackBase,memoryImageBytes:addresses.imageEnd-0x100,gapBeforeWorkspace:bssBase-(0x100+tag)};
 // BAZC.COM ships packed: a loader, the packed image and its decoder, all
 // natively assembled. Booted under Tecos it must rebuild the image above
 // exactly and reach START with it, entering 0100h only once.

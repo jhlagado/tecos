@@ -564,10 +564,10 @@ CLATAB    EQU   CLAKIND+1
 VPFLAG    EQU   CLATAB+12
 VPDONE    EQU   VPFLAG+1
 INTT      EQU   VPDONE+1
-INTA      EQU   INTT+6
-INTB      EQU   INTA+6
-INTV      EQU   INTB+6
-INTOP     EQU   INTV+6
+INTA      EQU   INTT+8
+INTB      EQU   INTA+8
+INTV      EQU   INTB+8
+INTOP     EQU   INTV+8
 MODIDIV   EQU   INTOP+1
 MODRND    EQU   MODIDIV+1
 NOUTRND   EQU   MODRND+1
@@ -578,6 +578,12 @@ STKBASE   EQU   XPKEEPW+1
 STKTOP    EQU   STKBASE+768
 COMEND    EQU   STKTOP
 BSSLEN    EQU   STKBASE-BSSBASE
+
+; Ensure the executable fits below
+; the workspace. The receipt follows
+; this guard and is never executed.
+
+  DS (BSSBASE-$)>>15
 
 ; The receipt: addresses the native
 ; build tools read from a probe build,
@@ -608,9 +614,3 @@ Receipt:
   DW NOUTFLO,MODDATA,MODIN,MODFN,FNACC
   DW MODMF,MODRND,MODWORD
 %ENDIF
-
-; The guard: this DS is empty while the
-; file ends at or below BSSBASE, and
-; fails assembly once it passes it.
-
-  DS (BSSBASE-$)>>15

@@ -213,3 +213,26 @@ passes a second.
 The compiler itself now leaves RST 6 to the debugger as well. It claims
 RST 1 to 5 while it runs, and its 40 calls of `EMITW`, which were RST 6,
 are `CALL`s. The code it emits is unchanged, byte for byte.
+
+# Integer array indexes with a constant offset
+
+The direct integer emitter now accepts an index of the form `I%+n` or
+`I%-n`, with a nonnegative decimal constant through 32767. It emits
+the checked addition in registers and calls the existing array
+runtime. It retains the original distinction between ILLEGAL QUANTITY
+for an invalid numeric index and BAD SUBSCRIPT for an index past the
+array bound. The general evaluator still handles fractions, compound
+indexes and expressions outside the direct emitter's forms.
+
+| Statement | Previous bytes | New bytes |
+| --- | ---: | ---: |
+| `B%=A%(I%+12)` | 68 | 27 |
+| `A%(I%+12)=B%` | 79 | 29 |
+| `A%(I%+12)=A%(I%)` | 102 | 40 |
+
+The counts exclude the line's source record and library modules. The
+same ABI 6.4 Caverns source at Tecos `0c8aff7` went from 39,900 to
+39,735 logical bytes and from 39,936 to 39,808 bytes on disk. The packed
+compiler stays at 13,824 bytes. It gained 101 bytes of code and data
+before packing and eight bytes of compiler workspace. `BAZC.RTL` is
+byte-identical.

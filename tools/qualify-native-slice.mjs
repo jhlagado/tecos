@@ -635,6 +635,19 @@ run({id:'array-bad-subscript',source:'10 PRINT A(11)\n',expected:'?BAD SUBSCRIPT
 run({id:'array-bad-dims',source:'10 DIM A(3):PRINT A(1,1)\n',expected:'?BAD SUBSCRIPT ERROR IN 10\r\n',runtimeError:true});
 run({id:'array-dim-bound',source:'10 DIM A(3):A(4)=1\n',expected:'?BAD SUBSCRIPT ERROR IN 10\r\n',runtimeError:true});
 run({id:'array-negative',source:'10 PRINT A(-1)\n',expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'array-int-index-offset',
+ source:'10 DIM A%(3):I%=1:B%=7\n20 A%(I%+2)=B%:B%=A%(I%+2):A%(I%-1)=B%\n30 B%=A%(I%-1):PRINT B%\n',
+ expected:' 7 \r\n',mustOmit:['wrd']});
+run({id:'array-int-index-offset-bounds',
+ source:'10 DIM A%(3):I%=2\n20 A%(I%+2)=7\n',
+ expected:'?BAD SUBSCRIPT ERROR IN 20\r\n',runtimeError:true});
+for(const [id,initial,op] of [['positive','32767','+'],['negative','-32768','-']])
+ run({id:'array-int-index-offset-overflow-'+id,
+  source:`10 DIM A%(3):I%=${initial}\n20 B%=A%(I%${op}1)\n`,
+  expected:'?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true});
+run({id:'array-int-index-offset-fallback',
+ source:'10 DIM A%(2):I%=1\n20 A%(I%+.5)=3:B%=A%(I%+1-1):PRINT B%\n',
+ expected:' 3 \r\n'});
 run({id:'array-redim',source:'10 DIM A(3)\n20 DIM A(3)\n',expected:"?REDIM'D ARRAY ERROR IN 20\r\n",runtimeError:true});
 run({id:'array-redim-auto',source:'10 A(1)=1:DIM A(5)\n',expected:"?REDIM'D ARRAY ERROR IN 10\r\n",runtimeError:true});
 run({id:'array-out-of-memory',source:'10 DIM A(30000)\n',expected:'?OUT OF MEMORY ERROR IN 10\r\n',runtimeError:true});
