@@ -55,6 +55,11 @@ ELSDEP    EQU   ELSTK+16
 FORKIND   EQU   ELSDEP+1
 DEFTAB    EQU   FORKIND+1
 
+; The compiler's state, known before any
+; code uses it.
+
+%include "WORK.ASM"
+
 ; The compiler's state follows DEFTAB,
 ; then the stack. DATA.ASM lays them
 ; out.

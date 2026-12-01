@@ -6,7 +6,8 @@
 //
 // Native TAS assembles the two files with a driver that stands in for the
 // compiler: the emitter writes to a buffer and the one scalar's cell is
-// 7E00h. For each fixture the driver loads the recording into RGRECS and
+// 7E00h. The driver's workspace, buffer and stack are fixed areas in its
+// own image, below the 8000h-BFFFh window Tecos banks. For each fixture the driver loads the recording into RGRECS and
 // runs rgRewr, rgAnal, rgAdmit and rgEmit. The admission, the rewritten
 // records, their descriptors and the emitted bytes must equal the host's,
 // whose code is assembled by TAS with the same cell and hook addresses.
@@ -37,18 +38,27 @@ const driver = [
   'emitW     EQU   TEMITW', 'emitHb    EQU   TEMITHB', 'vCell     EQU   TVCELL',
   ...['nameKey', 'intHooks', 'xpSpan', 'xpParse', 'exprLet', 'spendSt', 'intStore', 'nlMark', 'xpATail',
     'nlWord', 'xpAtomOk', 'xpAunsUp', 'xpCbOk'].map(n => n.padEnd(10) + 'EQU   TRET'),
-  'XPGOP     EQU   $7F00', 'NOUTERR   EQU   TNOUT', 'RG_BASE   EQU   $8000',
+  'XPGOP     EQU   $7F00', 'NOUTERR   EQU   TNOUT',
+  // Fixed areas inside the image, well below 8000h: Tecos maps its block
+  // cache into 8000h-BFFFh (EXPAND 1) during its own disk work, so a stack
+  // or workspace there is exposed to anything that runs in that view.
+  'TWS:', '  ds 160', 'RG_BASE   EQU   TWS',
+  'TBUF:', '  ds 128',
+  'TSTKLO:', '  ds 128', 'TSTACK:',
   'TDRIVE:', '  call rgRewr', '  call rgAnal', '  jr c,TREFUSE', '  call rgAdmit', '  jr c,TREFUSE',
   '  call rgEmit', '  ld a,1', '  ld (TRESULT),a',
   'TREFUSE:', 'TDONE:', '  halt',
-  'TBUFP:', '  dw $9000', 'TRESULT:', '  db 0',
+  'TBUFP:', '  dw TBUF', 'TRESULT:', '  db 0',
   '%include "RANGE.ASM"', '%include "RGEMIT.ASM"', 'PORTEND:',
-  '  db "RNGT"', '  dw TDRIVE,TDONE,RGRECS,RGCOUNT,RGFACT,TBUFP,TRESULT,PORTEND,rngLet,TEMIT,TEMITS', '',
+  '  db "RNGT"', '  dw TDRIVE,TDONE,RGRECS,RGCOUNT,RGFACT,TBUFP,TRESULT,PORTEND,rngLet,TEMIT,TEMITS,TBUF,TSTACK,RGM+4', '',
 ].join('\n');
 const {bytes} = h.assemble(driver, 'RNGPORT', {'RANGE.ASM': src('range.asm'), 'RGEMIT.ASM': src('rgemit.asm')});
 const image = Buffer.from(bytes), tag = image.lastIndexOf('RNGT');
-const [drive, done, recs, count, facts, bufp, result, portEnd, portStart, emitAt, emitsAt] =
-  Array.from({length: 11}, (_, i) => image.readUInt16LE(tag + 4 + 2 * i));
+const [drive, done, recs, count, facts, bufp, result, portEnd, portStart, emitAt, emitsAt, buf, stack, wsEnd] =
+  Array.from({length: 14}, (_, i) => image.readUInt16LE(tag + 4 + 2 * i));
+
+assert.ok(wsEnd <= buf, 'the port workspace fits its 160 bytes');
+assert.ok(stack < 0x8000, 'the stack is below the banked window');
 
 // The host's code, assembled with the driver's addresses.
 function hostBytes(lines) {
@@ -77,9 +87,9 @@ for (const fixture of FIXTURES) {
     write(recs + 3 * i, OPS[o.op]); write(recs + 3 * i + 1, v & 0xff); write(recs + 3 * i + 2, v >> 8);
   });
   write(count, parsed.rpn.length);
-  write(bufp, 0x00); write(bufp + 1, 0x90); write(result, 0);
+  write(bufp, buf & 0xff); write(bufp + 1, buf >> 8); write(result, 0);
   cpu.pc = drive;
-  cpu.sp = m.read(6) | m.read(7) << 8;   // the top of the TPA, from the BDOS entry
+  cpu.sp = stack;   // the driver's own fixed stack
   m.runUntil(() => m.pc === done, 20000000, fixture.text);
   const admitted = m.read(result) === 1;
   const row = {text: fixture.text, recorded: true, admitted, hostAdmitted: host.admitted, reason: host.reason};
@@ -99,7 +109,7 @@ for (const fixture of FIXTURES) {
   }
   if (admitted) {
     const end = m.read(bufp) | m.read(bufp + 1) << 8;
-    const emitted = Buffer.from(Array.from({length: end - 0x9000}, (_, i) => m.read(0x9000 + i)));
+    const emitted = Buffer.from(Array.from({length: end - buf}, (_, i) => m.read(buf + i)));
     const expected = hostBytes(host.lines);
     assert.deepEqual(emitted, expected, fixture.text + ' emitted ' + emitted.toString('hex') + ' host ' + expected.toString('hex'));
     row.bytes = emitted.length;
