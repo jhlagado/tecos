@@ -286,7 +286,40 @@ NOUTRND   EQU   MODRND+1
 MODWORD   EQU   NOUTRND+2
 NOUTWRD   EQU   MODWORD+1
 XPKEEPW   EQU   NOUTWRD+2
-STKBASE   EQU   XPKEEPW+1
+
+; Range analysis, RANGE.ASM and
+; RGEMIT.ASM: RGON is nonzero while the
+; parser records, RGCOUNT counts the
+; records in RGRECS, three bytes each,
+; and RGFACT holds a two-byte
+; descriptor for each. RGSTART is where
+; each step's value starts. RGA and RGB
+; are two ranges, each a low and a high
+; 32-bit bound. The rest is scratch.
+
+RG_MAX    EQU   16
+RGON      EQU   XPKEEPW+1
+RGCOUNT   EQU   RGON+1
+RGPOS     EQU   RGCOUNT+1
+RGI       EQU   RGPOS+1
+RGLIVE    EQU   RGI+1
+RGCHKS    EQU   RGLIVE+1
+RGPOW     EQU   RGCHKS+1
+RGOPER    EQU   RGPOW+1
+RGK       EQU   RGOPER+1
+RGSG      EQU   RGK+1
+RGC       EQU   RGSG+1
+RGRECS    EQU   RGC+2
+RGFACT    EQU   RGRECS+3*RG_MAX
+RGSTART   EQU   RGFACT+2*RG_MAX
+RGW       EQU   RGSTART+RG_MAX
+RGNEW     EQU   RGW+12
+RGA       EQU   RGNEW+6
+RGB       EQU   RGA+8
+RGT       EQU   RGB+8
+RGP       EQU   RGT+4
+RGM       EQU   RGP+4
+STKBASE   EQU   RGM+4
 STKTOP    EQU   STKBASE+768
 COMEND    EQU   STKTOP
 BSSLEN    EQU   STKBASE-BSSBASE

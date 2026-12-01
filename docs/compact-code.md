@@ -387,35 +387,57 @@ speed on the second.
 
 ### BAZC port
 
-[range-port](../tools/range-port/) holds the pipeline in Z80 for BAZC,
-without the interval guard. `range.asm` holds the recording callbacks,
-the rewrites and the analysis. `rgemit.asm` holds admission and
-emission. Records are three bytes, and descriptors are two. Bounds are
-32-bit during analysis, which refuses a range wider than 24 bits. `-C`
-folds only to a word, and `\` folds only by a positive power of two.
-[range-pipeline.mjs](../tools/range-pipeline.mjs) follows the same rules,
-so the host stays the reference. Run with `guard: false`, it decides
-exactly as the port does.
+BAZC now runs the pipeline, without the interval guard, when the simple
+path in `intLet` declines a scalar `%` assignment. `range.asm` holds the
+recording callbacks and the rewrites, `rganal.asm` the analysis and
+`rgemit.asm` admission and emission. Records are three bytes, and
+descriptors are two. Bounds are 32-bit during analysis, which refuses a
+range wider than 24 bits. A rewrite folds only to a word, and `\` folds
+only by a positive power of two.
+[range-pipeline.mjs](../tools/range-pipeline.mjs) follows the same
+rules. Run with `guard: false`, it decides exactly as BAZC does, so the
+host stays the reference.
 
-[qualify-range-port.mjs](../tools/qualify-range-port.mjs) assembles
-both files with native TAS and a driver that stands in for the
-compiler's emitter. It runs each fixture's recording through `rgRewr`,
-`rgAnal`, `rgAdmit` and `rgEmit` in the emulator. For all 26 fixtures
-that BAZC can record, the port and the host agree on admission, the
-rewritten records, every descriptor and every emitted byte.
+- [qualify-range-port.mjs](../tools/qualify-range-port.mjs) assembles the
+  three files with native TAS and a driver that stands in for the
+  compiler's emitter. The driver keeps its workspace, buffer and stack in
+  fixed areas below 8000h, since Tecos banks 8000h to BFFFh during its own
+  disk work. For all 26 fixtures BAZC can record, the port and the host
+  agree on admission, rewritten records, descriptors and emitted bytes.
+- `qualify-range-pipeline.mjs`, given the new `BAZC.COM`, compiles each
+  fixture and runs it over every input. All 25 fixtures with a reference
+  match it.
+- The `range` group of `qualify-native-slice.mjs` covers the seeds at
+  their signed endpoints, a byte-sized dividend, self-assignment, colon and
+  `ELSE` continuation, an out-of-range store, fallbacks and malformed
+  input. It checks for the exact code in each executable.
 
-| Cost | Measured |
-| --- | ---: |
-| Code | 2,692 bytes |
-| Workspace | 154 bytes |
-| Hooks in `xpAtom`, `xpReduce` and `intLet` | about 20 bytes |
-| Symbols | 59 global labels, 135 private labels, 30 `EQU`s |
+Complete assignments in BAZC measure as the host predicted, for example
+22 bytes and 90 to 103 cycles for `(I%\4)+1`. `I%*-4` still takes the
+simple path's `CALL I16MUL`, since `intLet` accepts it first. Chains that
+need the guard, such as `2*I%+1`, keep the existing path.
 
-The port is not linked into BAZC yet. Native TAS runs out of memory
-before assembling it into the compiler. Measured on `main`'s compiler,
-TAS takes about 156 more global symbols or about 100 more private
-labels. A name's length makes no difference. The port needs about 225.
-The compiler's sources here are unchanged, and it builds byte for byte as
-before. Linking the port needs fewer symbols in the port or elsewhere in
-the compiler, or more symbol space in TAS. Even at 2.7 KB the port
-also needs `BSSBASE` moved up by about 2.6 KB from 4800h.
+| Cost | Before | After |
+| --- | ---: | ---: |
+| Packed `BAZC.COM` | 13,824 bytes | 15,872 bytes |
+| Code and data | 18,070 bytes | 20,780 bytes |
+| Workspace | 2,003 bytes | 2,157 bytes |
+| `BSSBASE` | 4800h | 5300h |
+| Stack top | 52D3h | 5E6Dh |
+
+BAZC had grown close to the symbol space of native TAS. Two changes
+gave it room:
+
+- TAS `9f3fa5c`, from `jhlagado/tas`, takes a 6-byte pending entry for
+  each later word field on a symbol that is still undefined, keeps a short
+  output tail when memory is full, and starts its workspace a page lower.
+  `tools/setup-native.sh` fetches it, and the harness uses it for every
+  native assembly.
+- The workspace equates moved from `DATA.ASM` to `WORK.ASM`, which is
+  included before the code. TAS then keeps no pending reference for each
+  use of them.
+
+On `main`'s compiler these raise TAS's spare symbols from about 12 to about
+734. BAZC builds byte for byte as before with both changes. With the port
+linked, about 603 remain. The interval
+guard, and symbols streamed out of RAM in TAS, are the next steps.

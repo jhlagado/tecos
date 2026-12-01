@@ -59,6 +59,7 @@ function runCase({id,source,name='HELLO.BAS',argument='HELLO',output='HELLO.COM'
  if(group==='numeric-expression:bounds'&&id!=='hello'&&!id.startsWith('numeric-expr-bound-'))return null;
  if(group==='numeric-expression:core'&&id.startsWith('numeric-expr-bound-'))return null;
  if(group==='arrays'&&id!=='hello'&&!id.startsWith('array-'))return null;
+ if(group==='range'&&id!=='hello'&&!id.startsWith('range-'))return null;
  if(group==='maths'&&id!=='hello'&&!id.startsWith('math-'))return null;
  if(group==='level2'&&id!=='hello'&&!id.startsWith('l2-'))return null;
  if(group!=='level2'&&group!=='all'&&id.startsWith('l2-'))return null;
@@ -648,6 +649,35 @@ for(const [id,initial,op] of [['positive','32767','+'],['negative','-32768','-']
 run({id:'array-int-index-offset-fallback',
  source:'10 DIM A%(2):I%=1\n20 A%(I%+.5)=3:B%=A%(I%+1-1):PRINT B%\n',
  expected:' 3 \r\n'});
+// Range analysis (src/range.asm, src/rgemit.asm): compound integer
+// assignments compiled from proven ranges. Values come from
+// tools/range-pipeline.mjs's reference, which matches the expression path.
+const rangeNum=n=>(n<0?'':' ')+n+' ';
+const rangeIn=[-32768,-7,-4,-1,0,3,4,32767],rangeSeeds=[[-8191,-16381,-4098],[0,0,-2],[0,1,-2],[1,3,-2],[1,3,-2],[1,4,-2],[2,5,-2],[8192,16386,4093]];
+// The bytes between LD HL,(I%) and LD (A%),HL, as the host lowers them.
+const rangeCode=(seq,n=1)=>a=>{const b=Buffer.from(a.read('HELLO.COM')),q=Buffer.from(seq);let c=0;for(let i=b.indexOf(0x2A);i>=0;i=b.indexOf(0x2A,i+1))if(Buffer.compare(b.subarray(i+3,i+3+q.length),q)===0&&b[i+3+q.length]===0x22)c++;assert.equal(c,n,'range code sequences');};
+const RANGE_Q4=[0xCB,0x7C,0x28,3,0x23,0x23,0x23,0xCB,0x2C,0xCB,0x1D,0xCB,0x2C,0xCB,0x1D,0x23];
+run({id:'range-seeds',
+ source:'10 FOR K%=1 TO 8:READ I%:A%=(I%\\4)+1:B%=(I%\\2)+3:C%=(I%\\8)-2:PRINT A%;B%;C%:NEXT K%\n20 DATA '+rangeIn.join(',')+'\n',
+ expected:rangeSeeds.map(r=>r.map(rangeNum).join('')+'\r\n').join(''),afterCheck:rangeCode(RANGE_Q4),mustOmit:['wrd']});
+run({id:'range-byte-dividend',
+ source:'10 I%=-300:A%=(I%\\256+128)\\2:B%=(I%\\256+127)\\2:PRINT A%;B%\n',
+ expected:' 63  63 \r\n',mustOmit:['wrd'],
+ afterCheck:rangeCode([0xCB,0x7C,0x28,4,0x11,0xFF,0,0x19,0x6C,0x7C,0x17,0x9F,0x67,0x11,128,0,0x19,0xCB,0x3D])});
+run({id:'range-self',
+ source:'10 I%=-32768:I%=(I%\\4)+1:PRINT I%:I%=32767:I% = ( I% \\ 4 ) + 1:PRINT I%\n',
+ expected:'-8191 \r\n 8192 \r\n',afterCheck:rangeCode(RANGE_Q4,2)});
+run({id:'range-continue',
+ source:'10 I%=7:A%=(I%\\4)+1:C=A%/4:PRINT A%;C\n20 IF I%>0 THEN B%=(I%\\4)+1 ELSE B%=9\n30 PRINT B%\n',
+ expected:' 2  .5 \r\n 2 \r\n',afterCheck:rangeCode(RANGE_Q4,2)});
+run({id:'range-store-range',
+ source:'10 I%=-32768:A%=(I%\\2)*-2\n',
+ expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+run({id:'range-fallback',
+ source:'10 I%=-7:D%=4:X=-7\n20 A%=(I%\\4)+1:B%=(I%/4)+1:C%=(I%\\D%)+1:E%=(X\\4)+1:F%=(I%\\3)+1:G%=I%*2-I%:PRINT A%;B%;C%;E%;F%;G%\n',
+ expected:' 0 -1  0  0 -1 -7 \r\n',afterCheck:rangeCode(RANGE_Q4,1)});
+run({id:'range-malformed',source:'10 I%=1:A%=(I%\\4)+\n',compileError:'?SYNTAX ERROR IN 10'});
+run({id:'range-malformed-tail',source:'10 I%=1:A%=(I%\\4)+1)\n',compileError:'Not implemented'});
 run({id:'array-redim',source:'10 DIM A(3)\n20 DIM A(3)\n',expected:"?REDIM'D ARRAY ERROR IN 20\r\n",runtimeError:true});
 run({id:'array-redim-auto',source:'10 A(1)=1:DIM A(5)\n',expected:"?REDIM'D ARRAY ERROR IN 10\r\n",runtimeError:true});
 run({id:'array-out-of-memory',source:'10 DIM A(30000)\n',expected:'?OUT OF MEMORY ERROR IN 10\r\n',runtimeError:true});
@@ -798,6 +828,6 @@ run({id:'link-string-input-with-val',source:'10 INPUT A$:PRINT VAL(A$)\n',input:
 let corpusQualification;
 if(group==='corpus'){const cases=JSON.parse(readFileSync(new URL('../test/cases.json',import.meta.url))),manifest=JSON.parse(readFileSync(new URL('../test/oracles-control.json',import.meta.url)));validateControlOracles(manifest,cases);for(const oracle of manifest.rows){const c=cases.find(c=>c.id===oracle.id);const historical=Buffer.from(oracle.target.stdoutHex,'hex').toString('latin1');if(STATIC.test(historical)){const row=run({id:'corpus:'+c.id,corpusCaseId:c.id,source:c.source,compileError:historical.slice(0,-2)});if(row)row.compileTimeError=true;}else run({id:'corpus:'+c.id,corpusCaseId:c.id,source:c.source,expected:historical,runtimeError:oracle.target.exit===1,allowUnimplemented:true});}corpusQualification=validateNativeCorpus({group,pins:h.pins,compilerSha256:sha(compiler),rows},manifest,cases,sha(compiler));}
 const forged=structuredClone(first);forged.compiler.entries=0;assert.throws(()=>requireProvenance(forged));const substituted=structuredClone(first);substituted.executedSha256='host-substitute';assert.throws(()=>requireProvenance(substituted));
-assert.ok(["all","print","linking","arrays","data","maths","level2","v2","core","normalization","control","artifact","arena","arena:0","arena:6","arena:7","control:oom","strings","capacity","corpus","syntax","basic80","numeric","numeric-review","numeric-expression","numeric-expression:bounds","numeric-expression:core","numeric-expression:artifact","numeric-expression:functions","numeric-expression:int","core:records","core:other","files:attributes"].includes(group),"known qualification group");
+assert.ok(["all","print","linking","arrays","range","data","maths","level2","v2","core","normalization","control","artifact","arena","arena:0","arena:6","arena:7","control:oom","strings","capacity","corpus","syntax","basic80","numeric","numeric-review","numeric-expression","numeric-expression:bounds","numeric-expression:core","numeric-expression:artifact","numeric-expression:functions","numeric-expression:int","core:records","core:other","files:attributes"].includes(group),"known qualification group");
 if(process.env.BZ_COLLECT){writeFileSync(out+'.failures.json',JSON.stringify(collected,null,1));console.log('collected failures',collected.length);process.exit(collected.length?1:0);}
 const report={group,independentNumericFixtureSha256,corpusQualification,kind:'BZ2-minimal-native-BASIC-slice',stackMetric:'minimum SP within the application-owned stack window at any PC,including caller frames through OS entry;OS private stacks excluded;application-only-PC minimum retained separately',pins:h.pins,compilerSha256:sha(compiler),allocation:build.allocation,rows,numericOutputReproducible:!!(numericFirst&&numericRepeat&&numericSmall),deterministicOutput:!!repeat,deterministicOutputChecked:!!repeat,forgedTraceRejected:true,hostSubstitutionRejected:true,scope:group==='corpus'?'40 qualified frozen control/arithmetic fixtures attempted; unimplemented refusals remain blocked. Approved prior-D1 exclusions leave233active inventory cases. Other inventory cases unattempted; full language gates remain open.':'Implemented native BASIC subset regression, not full language acceptance. Write/close status overrides occur after real BDOS returns; rename uses a deliberately missing source FCB and real BDOS failure. Actual disk/directory-full cases are separately labelled. Editor source normalization is integrated; full language/runtime/capacity gates remain open.'};writeFileSync(out,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({corpusQualification,cases:rows.length,nativeCompilations:rows.filter(r=>!r.failureExpected&&!r.blockedUnimplemented).length,forgedTraceRejected:true,hostSubstitutionRejected:true,allocation:build.allocation}));

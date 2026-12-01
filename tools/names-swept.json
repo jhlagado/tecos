@@ -49,5 +49,8 @@
  "src/unpack.asm",
  "src/lex.asm",
  "src/upper.asm",
- "src/work.asm"
+ "src/work.asm",
+ "src/range.asm",
+ "src/rgemit.asm",
+ "src/rganal.asm"
 ]

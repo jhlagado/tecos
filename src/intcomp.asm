@@ -48,9 +48,11 @@
 
 intLet:
   call intValue  ; one of the forms?
-  jp c,exprLet   ; no: parsed again
+  jp c,rngLet    ; no: range analysis
   push hl        ; the source cursor
   call intEmitV  ; the value in HL
+
+intStore:
   ld a,$22       ; LD (target),HL
   ld de,(TARGCELL)
   call emitW     ; the store

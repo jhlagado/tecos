@@ -113,20 +113,7 @@ xpNoOp:
 ; registers change.
 
 xpRun:
-  ld hl,(XPSOURCE)
-  push hl        ; the start
-  ld b,0         ; its length
-
-xpCountL:
-  ld a,(hl)
-  or a           ; the line's end?
-  jr z,xpStart
-  inc hl
-  inc b          ; one more byte
-  jr xpCountL
-
-xpStart:
-  pop hl         ; the start
+  call xpSpan    ; HL, B = the span
   push bc        ; B = the length
   push hl
   ld a,4         ; the slots
@@ -176,6 +163,27 @@ xpRReady:
   ld a,(XPREST)  ; the tail
   ld b,a
   ld a,(XPCALLST)
+  ret
+
+; HL = XPSOURCE and B the bytes from
+; there to the zero that ends the line.
+; A and F change.
+
+xpSpan:
+  ld hl,(XPSOURCE)
+  push hl        ; the start
+  ld b,0         ; its length
+
+xpCountL:
+  ld a,(hl)
+  or a           ; the line's end?
+  jr z,xpSpEnd
+  inc hl
+  inc b          ; one more byte
+  jr xpCountL
+
+xpSpEnd:
+  pop hl         ; the start
   ret
 
 ; PRINT of an expression, entered by JP
@@ -312,6 +320,9 @@ exlNum:
 
 xpAtom:
   call xSave     ; the callback ABI
+  ld a,(RGON)    ; recording?
+  or a
+  jp nz,rgAtom   ; RANGE.ASM
   ld a,(hl)
   cp 34          ; a string literal
   jp z,xpAStr
@@ -595,6 +606,9 @@ xpAunsUp:
 xpReduce:
   ld (XPGOP),a   ; the operator
   call xSave     ; the callback ABI
+  ld a,(RGON)    ; recording?
+  or a
+  jp nz,rgRed    ; RANGE.ASM
   ld a,(XpDepth)
   dec a          ; left or only one
   call xpTyGet
