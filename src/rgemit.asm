@@ -130,7 +130,7 @@ rgOne:
 
 ; Z when step A is narrowed: the result
 ; but an IF's condition, or an operand
-; of \, NOT, AND, OR or XOR, or a
+; of \, MOD, NOT, AND, OR or XOR, or a
 ; subscript. A, C and HL change.
 
 rgNarr:
@@ -152,6 +152,8 @@ rgNarr:
   cp RG_NOT      ; NOT?
   ret z
   cp RG_IDIV     ; \?
+  ret z
+  cp RG_MOD      ; MOD?
   ret z
   cp RG_ELEM     ; a subscript?
   ret z
@@ -504,6 +506,23 @@ rgEmit:
 ; signed, else SRA H, RR L.
 
 .emdiv:
+  ld a,(RGI)     ; this step
+  dec a          ; the divisor
+  call rgOp      ; its operation
+  cp RG_CONST    ; a literal?
+  jr nz,.emdrt   ; no: I16IDV
+  ld a,(RGI)     ; this step
+  dec a          ; the divisor
+  call rgValA    ; its value
+  call rgLog2    ; a power of two?
+  jr nc,.emdsh   ; yes: shifts
+
+.emdrt:
+  ld de,I6_IDV   ; I16IDV
+  call rgEmRt    ; emitted
+  jp .emnx       ; done
+
+.emdsh:
   ld a,(RGI)     ; this step
   dec a          ; the divisor
   call rgValA    ; its value

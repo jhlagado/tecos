@@ -394,6 +394,21 @@ value past a word, and a condition past a word, keep the existing path.
 
 Figures are loop slopes in complete programs, statement marker and the
 `X%=1` included; the baseline bytes include modules Caverns links anyway.
+
+Elements of integer arrays with one subscript join too. The subscript is
+narrowed to a word, put in `DE` with the array's cell in `HL`, and
+`AR_ONE` checks it as the simple path's elements do; an element counts as
+able to fail, so an `IF`'s `AND` never jumps past one. `\` by anything
+but a positive power of two, and `MOD`, call the runtime's `I16IDV` and
+`I16MOD`, which trap a quotient of 32768; a divisor that is not a literal
+is tested for zero first. A product of two variables keeps the existing
+path.
+
+| Statement | Before | Cycles | After | Cycles |
+| --- | ---: | ---: | ---: | ---: |
+| `IF P%(M%)=-1 OR P%(M%)=A% THEN X%=1` | 832 | 6,056 | 73 | 1,049 |
+| `B%=A%(I%-4)*2+J%` | 775 | 3,773 | 56 | 608 |
+| `B%=(A%>J%) OR (I%<0)` | 753 | 2,550 | 52 | 388 |
 Caverns drops from 39,609 logical bytes to 38,514, and from 39,680 file
 bytes to 38,528.
 
@@ -469,20 +484,24 @@ host stays the reference.
   five files with native TAS and a driver that stands in for the
   compiler's emitter. The driver keeps its workspace, from `WORK.ASM`'s
   range block, and its buffer and stack in fixed areas below 8000h, since
-  Tecos banks 8000h to BFFFh during its own disk work. For all 56
+  Tecos banks 8000h to BFFFh during its own disk work. For all 69
   fixtures BAZC can record, the port and the host agree on admission,
   rewritten records, descriptors and emitted bytes.
 - `qualify-range-pipeline.mjs`, given the new `BAZC.COM`, compiles each
   fixture and runs it as above, a condition as `IF ... THEN A%=-1 ELSE
-  A%=0`. All 55 fixtures with a reference match it.
+  A%=0`. Every fixture with a reference matches it. Elements, and code
+  that calls `I16IDV` or `I16MOD`, run only through the compiler and the
+  `range` group, which has the runtime.
 - The `range` group of `qualify-native-slice.mjs` covers the seeds at
   their signed endpoints, a byte-sized dividend, self-assignment, colon and
   `ELSE` continuation, an out-of-range store, fallbacks and malformed
   input. It also covers the Caverns statements over word edges, with
   intermediates past a word and a failing store, and conditions with
   `ELSE`, `THEN` a line, `IF ... GOTO` and a nested `IF`, logic in
-  assignments and a failing logic operand. It checks for the exact code
-  in each executable.
+  assignments and a failing logic operand, elements with a subscript
+  past the bound and a negative one, `\` and `MOD` with a zero divisor
+  and `-32768 \ -1`, and a function inside a value, which stops the
+  recording. It checks for the exact code in each executable.
 
 Complete assignments in BAZC measure as the host predicted, for example
 22 bytes and 90 to 103 cycles for `(I%\4)+1`. `I%*-4` still takes the
@@ -493,15 +512,16 @@ constant other than ±2^k, such as `I%*10+5`, keeps the existing path.
 
 | Cost | Before | After |
 | --- | ---: | ---: |
-| Packed `BAZC.COM` | 13,824 bytes | 17,152 bytes |
-| Code and data | 18,070 bytes | 22,503 bytes |
+| Packed `BAZC.COM` | 13,824 bytes | 17,408 bytes |
+| Code and data | 18,070 bytes | 23,022 bytes |
 | Workspace | 2,003 bytes | 2,176 bytes |
-| `BSSBASE` | 4800h | 5A00h |
-| Stack top | 52D3h | 6380h |
+| `BSSBASE` | 4800h | 5C00h |
+| Stack top | 52D3h | 6580h |
 
-The wide region costs 358 bytes of code, and relations, logic and
-conditions 1,343 more. `BSSBASE` moved up seven pages for them, which
-takes 1,792 bytes from the line table that grows from the stack top.
+The wide region costs 358 bytes of code; relations, logic and conditions
+1,365 more; elements, `\` and `MOD` 519. `BSSBASE` moved up nine pages
+for them, which takes 2,304 bytes from the line table that grows from the
+stack top.
 
 BAZC had grown close to the symbol space of native TAS. Two changes
 gave it room:

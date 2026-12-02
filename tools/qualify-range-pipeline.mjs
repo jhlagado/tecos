@@ -133,7 +133,9 @@ for (const fixture of FIXTURES) {
   // qualify-native-slice.mjs's range group instead.
   const referable = r.recorded && r.recorded.every(o => o.op !== 'div' && o.op !== 'elem' && (o.op !== 'load' || VARS.includes(o.name)));
   if (referable) hostChecks(r);
-  if (r.admitted && referable) Object.assign(row, runNative(r));
+  // Code calling the runtime's I16IDV or I16MOD runs only through the
+  // compiler, in runBaseline.
+  if (r.admitted && referable && !r.lines.some(l => l.startsWith('call I16'))) Object.assign(row, runNative(r));
   if (bazc && referable) row.baseline = runBaseline(r);
   rows.push(row);
   console.log(JSON.stringify({text: row.text, admitted: row.admitted, reason: row.reason, bytes: row.bytes,

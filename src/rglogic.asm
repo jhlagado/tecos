@@ -373,6 +373,9 @@ rgPushA:
 rgEmLg:
   cp RG_ELEM     ; an element?
   jp z,rgEmEl
+  cp RG_MOD      ; MOD?
+  ld de,I6_MOD   ; I16MOD
+  jp z,rgEmRt
   cp RG_REL      ; a relation?
   jp z,.elrel
   cp RG_NOT      ; NOT?
@@ -533,35 +536,7 @@ rgEmLg:
   ld c,0         ; no EX DE,HL
 
 .elde2:
-  call .elrt     ; its operation
-  cp RG_LOAD     ; a load?
-  jr z,.eldl
-  cp RG_CONST    ; a literal?
-  jr z,.eldc
-  ld a,$D1       ; POP DE
-  rst $08
-  ld a,c         ; EX DE,HL too?
-  or a
-  ret z          ; no
-  ld a,$EB       ; EX DE,HL
-  rst $08
-  ret
-
-.eldl:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgCell    ; DE = its cell
-  ld a,$ED       ; the prefix
-  rst $08
-  ld a,$5B       ; LD DE,(cell)
-  jp emitW
-
-.eldc:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; DE = it
-  ld a,$11       ; LD DE,n
-  jp emitW
+  jp rgDeR       ; the right into DE
 
 ; A relation: the left in HL, the right
 ; in DE, swapped for > and <=. = and
@@ -727,6 +702,75 @@ rgEmEl:
   rst $18        ; the element's value
   DB 4,$7E,$23,$66,$6F
   ret
+
+; The right operand of step RGI into
+; DE: LD DE,(cell) for a load, LD DE,n
+; for a literal, else POP DE, and EX
+; DE,HL when C is not zero. Main
+; registers change.
+
+rgDeR:
+  ld a,(RGI)     ; this step
+  dec a          ; the right
+  call rgOp      ; its operation
+  cp RG_LOAD     ; a load?
+  jr z,.dldl
+  cp RG_CONST    ; a literal?
+  jr z,.dldc
+  ld a,$D1       ; POP DE
+  rst $08
+  ld a,c         ; EX DE,HL too?
+  or a
+  ret z          ; no
+  ld a,$EB       ; EX DE,HL
+  rst $08
+  ret
+
+.dldl:
+  ld a,(RGI)     ; this step
+  dec a          ; the right
+  call rgCell    ; DE = its cell
+  ld a,$ED       ; the prefix
+  rst $08
+  ld a,$5B       ; LD DE,(cell)
+  jp emitW
+
+.dldc:
+  ld a,(RGI)     ; this step
+  dec a          ; the right
+  call rgValA    ; DE = it
+  ld a,$11       ; LD DE,n
+  jp emitW
+
+; \ or MOD of step RGI by the runtime's
+; routine at offset DE: the right one
+; into DE, then LD A,D, OR E and JP Z
+; to the DIVISION BY ZERO hook unless
+; it is a literal, then CALL the
+; routine, which traps a quotient of
+; 32768 itself. Main registers change.
+
+rgEmRt:
+  push de        ; the routine
+  call intHooks  ; the conversions
+  ld c,1         ; EX after POP
+  call rgDeR     ; DE = the divisor
+  ld a,(RGI)     ; this step
+  dec a          ; the right
+  call rgOp      ; its operation
+  cp RG_CONST    ; a literal?
+  jr z,.rtc      ; no zero test
+  ld a,1         ; brings the hook
+  ld (MODIDIV),a
+  rst $18        ; LD A,D: OR E
+  DB 2,$7A,$B3
+  ld a,$CA       ; JP Z,hook
+  ld de,(NOUTDIV)   ; the hook
+  call emitW     ; emitted
+
+.rtc:
+  pop de         ; the routine
+  jp i16Call     ; CALL it
 
 ; A = the marks of step RGI, its
 ; descriptor's high byte. HL changes.

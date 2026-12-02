@@ -46,7 +46,9 @@ rgAnal:
   dec a          ; a relation?
   jp z,.anrel
   cp RG_ELEM-RG_REL
-  jp z,.anel
+  jp z,.anel     ; an element
+  cp RG_MOD-RG_REL
+  jp z,.andiv    ; MOD
   jp .anlog      ; AND, OR, XOR
 
 .anok:
@@ -207,42 +209,118 @@ rgAnal:
   and 1          ; the flag
   jp .anp
 
-; A quotient needs a positive power of
-; two divisor. A dividend outside a
-; word fails, so its range is clamped
-; to one first; one wholly outside
-; is not provable.
+; \ and MOD narrow both operands to
+; words. A quotient is at most the
+; dividend's size, or by a literal the
+; bounds divided, truncated; a
+; remainder has the dividend's sign
+; and is smaller than the divisor. A
+; divisor always zero is not provable.
 
 .andiv:
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgOp      ; its operation
-  cp RG_CONST    ; by a constant?
-  scf            ; carry: refused
-  ret nz
-  ld a,(RGI)     ; this step
-  dec a          ; the right
-  call rgValA    ; DE = divisor
-  call rgLog2    ; B = its power
-  ret c          ; not a power
-  ld a,b         ; the power
-  ld (RGK),a     ; kept
-  ld a,(RGI)     ; this step
-  sub 2          ; the left
-  ld hl,RGA      ; into RGA
-  call rgExp     ; the dividend
-  ld hl,RGA      ; its range
+  call rgAnLR    ; RGA left, RGB right
+  ld hl,RGA      ; the dividend
   call rgClW     ; as a word
   ret c          ; never one
+  ld hl,RGB      ; the divisor
+  call rgClW     ; as a word
+  ret c          ; never one
+  ld hl,(RGB)    ; its size at most
+  ld de,(RGB+4)
+  call rgMaxA    ; HL = mb
+  ld a,h         ; zero?
+  or l
+  scf            ; always: refused
+  ret z
+  ld (RGNEW),hl  ; mb
+  ld hl,(RGA)    ; the dividend's
+  ld de,(RGA+4)
+  call rgMaxA    ; HL = ma
+  ld (RGNEW+2),hl   ; ma
+  ld a,(RGI)     ; this step
+  call rgOp      ; its operation
+  cp RG_MOD      ; MOD?
+  jr z,.anmod
+  ld a,(RGI)     ; this step
+  dec a          ; the divisor
+  call rgOp      ; its operation
+  cp RG_CONST    ; a literal?
+  jr nz,.anqv    ; no
+  ld a,(RGI)     ; this step
+  dec a          ; the divisor
+  call rgValA    ; DE = it
+  ld (RGNEW+4),de   ; kept
   ld hl,(RGA)    ; the low
-  call rgAnQ     ; the low quotient
-  ld hl,RGA      ; back to 32 bits
-  call rgExt     ; sign extended
+  call rgDivT    ; its quotient
+  push hl        ; kept
   ld hl,(RGA+4)  ; the high
-  call rgAnQ     ; the high one
-  ld hl,RGA+4    ; back to 32 bits
-  call rgExt     ; sign extended
+  ld de,(RGNEW+4)   ; the divisor
+  call rgDivT    ; its quotient
+  pop de         ; the low's
+  call rgOrdS    ; DE low, HL high
+  jr .anset      ; stored
+
+; By a value: -ma to ma, as a word.
+
+.anqv:
+  ld hl,(RGNEW+2)   ; ma
+  xor a          ; DE = -ma
+  sub l
+  ld e,a         ; its low byte
+  sbc a,a
+  sub h
+  ld d,a         ; the low
+  bit 7,h        ; 32768?
+  jr z,.anset    ; no
+  dec hl         ; 32767
+
+; RGA = DE to HL.
+
+.anset:
+  push hl        ; the high
+  ld hl,RGA      ; the low
+  call rgExt     ; DE
+  pop de         ; the high
+  call rgExt     ; stored
   jp .anz        ; no power
+
+; MOD: m = mb - 1 or ma, the smaller;
+; -m when the dividend may be
+; negative, else 0, to m when it may
+; be positive, else 0.
+
+.anmod:
+  ld hl,(RGNEW)  ; mb
+  dec hl         ; mb - 1
+  ld de,(RGNEW+2)   ; ma
+  call rgMinU    ; HL = m
+  ld b,h         ; BC = m
+  ld c,l
+  ld de,0        ; the low
+  ld a,(RGA+1)   ; the dividend's low
+  rla            ; negative?
+  jr nc,.am1     ; no: 0
+  xor a          ; DE = -m
+  sub c
+  ld e,a         ; its low byte
+  sbc a,a
+  sub b
+  ld d,a         ; its high byte
+
+.am1:
+  ld hl,(RGA+4)  ; the dividend's high
+  bit 7,h        ; negative?
+  jr nz,.am0     ; then 0
+  ld a,h         ; zero?
+  or l
+  jr z,.am0      ; then 0
+  ld h,b         ; m
+  ld l,c
+  jr .anset      ; stored
+
+.am0:
+  ld hl,0        ; the high
+  jr .anset      ; stored
 
 ; NOT narrows its operand to a word
 ; and is -x - 1: the bounds swap and
@@ -455,13 +533,127 @@ rgClW:
   pop hl         ; drop it
   ret            ; carry set
 
-; DE = HL \ 2^RGK. A and B change.
+; HL = |HL|, 8000h staying itself. A
+; changes.
 
-rgAnQ:
-  ld a,(RGK)     ; the power
-  ld b,a         ; into B
-  call rgTrunc   ; the quotient
-  ex de,hl       ; into DE
+rgAbs:
+  bit 7,h        ; negative?
+  ret z          ; no
+  xor a          ; HL = -HL
+  sub l
+  ld l,a         ; its low byte
+  sbc a,a
+  sub h
+  ld h,a         ; its high byte
+  ret
+
+; HL = the larger size of HL and DE,
+; unsigned. A changes.
+
+rgMaxA:
+  call rgAbs     ; |HL|
+  ex de,hl
+  call rgAbs     ; |DE|
+
+; HL = the larger of HL and DE,
+; unsigned. DE changes.
+
+rgMaxU:
+  or a           ; HL - DE
+  sbc hl,de
+  add hl,de      ; carry: HL lower
+  ret nc
+  ex de,hl       ; DE is larger
+  ret
+
+; HL = the smaller of HL and DE,
+; unsigned. DE changes.
+
+rgMinU:
+  or a           ; HL - DE
+  sbc hl,de
+  add hl,de      ; carry: HL lower
+  ret c
+  ex de,hl       ; DE is smaller
+  ret
+
+; DE = the lower, HL the higher of DE
+; and HL, signed: the sign bits turned
+; order them unsigned. A changes.
+
+rgOrdS:
+  push hl        ; kept
+  push de
+  ld a,h         ; turn both signs
+  xor $80
+  ld h,a         ; HL's
+  ld a,d
+  xor $80
+  ld d,a         ; and DE's
+  or a           ; HL - DE
+  sbc hl,de      ; carry: HL lower
+  pop de
+  pop hl
+  ret nc         ; in order
+  ex de,hl       ; swapped
+  ret
+
+; HL = HL / DE truncated, signed, DE
+; not zero; 32768 becomes 32767, as a
+; word keeps it. A, B, C and DE change.
+
+rgDivT:
+  ld a,h         ; the signs
+  xor d          ; differ?
+  push af        ; bit 7: negative
+  call rgAbs     ; |HL|
+  ex de,hl
+  call rgAbs     ; |DE|
+  ex de,hl
+  call rgUDiv    ; the size
+  pop af         ; the sign
+  rla            ; negative?
+  jr c,.dtn
+  bit 7,h        ; 32768?
+  ret z
+  dec hl         ; 32767
+  ret
+
+.dtn:
+  xor a          ; HL = -HL
+  sub l
+  ld l,a         ; its low byte
+  sbc a,a
+  sub h
+  ld h,a         ; its high byte
+  ret
+
+; HL = HL / DE, unsigned, DE from 1 to
+; 32768, so the remainder never
+; carries. A, B and C change.
+
+rgUDiv:
+  ld a,h         ; AC = the dividend
+  ld c,l
+  ld hl,0        ; the remainder
+  ld b,16        ; bits
+
+.udl:
+  sla c          ; the next bit
+  rla            ; into carry
+  adc hl,hl      ; onto the remainder
+  sbc hl,de      ; less the divisor
+  jr c,.udb      ; too much
+  inc c          ; a quotient bit
+  jr .udn
+
+.udb:
+  add hl,de      ; put it back
+
+.udn:
+  djnz .udl      ; 16 times
+  ld h,a         ; HL = quotient
+  ld l,c
   ret
 
 ; RGA = the left operand's range and

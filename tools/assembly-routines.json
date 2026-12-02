@@ -987,7 +987,13 @@
   "src/rganal.asm": [
     "rgAnal",
     "rgAnLR",
-    "rgAnQ",
+    "rgAbs",
+    "rgMaxA",
+    "rgMaxU",
+    "rgMinU",
+    "rgOrdS",
+    "rgDivT",
+    "rgUDiv",
     "rgExp",
     "rgExt2",
     "rgExt",
@@ -1019,6 +1025,8 @@
     "rgPushA",
     "rgEmLg",
     "rgEmEl",
+    "rgDeR",
+    "rgEmRt",
     "rgMrk",
     "rgIdxA",
     "rgPostL"

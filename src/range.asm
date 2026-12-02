@@ -42,6 +42,7 @@ RG_XOR    EQU   12
 ; the array's cell.
 
 RG_ELEM   EQU   13
+RG_MOD    EQU   14
 
 
 ; A descriptor's low byte is the width
@@ -153,8 +154,9 @@ rgAtom:
 ; The operation callback while
 ; recording, entered by JP from
 ; xpReduce with the operator in XPGOP.
-; Negation, NOT, + - * \, a relation,
-; AND, OR and XOR are recorded, status
+; Negation, NOT, + - * \ MOD, a
+; relation, AND, OR and XOR are
+; recorded, status
 ; 0, and anything else is 2. xpArray
 ; records an element, through rgArr.
 
@@ -170,7 +172,7 @@ rgRed:
 
 .rtab:
   ld hl,RgOps    ; its records
-  ld b,9         ; operators
+  ld b,10        ; operators
 
 .rloop:
   cp (hl)        ; this one?
@@ -194,7 +196,7 @@ rgRed:
 RgOps:    DB    $D0,RG_NEG,$A8,RG_NOT
   DB $AA,RG_ADD,$AB,RG_SUB,$AC,RG_MUL
   DB $5C,RG_IDIV,175,RG_AND,$B0,RG_OR
-  DB $DC,RG_XOR
+  DB $DC,RG_XOR,$DD,RG_MOD
 
 ; Append record A with word DE. Carry
 ; when RGRECS is full. Main registers

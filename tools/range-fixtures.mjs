@@ -81,12 +81,22 @@ export const FIXTURES = [
   {text: 'A%(A%(I%))', admit: true, note: 'an element as a subscript'},
   {text: 'A%(1,2)', admit: false, note: 'two subscripts'},
 
+  // \ by anything but a positive power of two, and MOD, call the
+  // runtime's I16IDV and I16MOD; a divisor not a literal is tested for 0.
+  {text: 'I%\\3+1', admit: true, note: 'I16IDV by a literal'},
+  {text: 'I%\\J%', admit: true, note: 'a zero test, then I16IDV'},
+  {text: 'I%\\-4', admit: true, note: 'a negative divisor'},
+  {text: 'I% MOD 7', admit: true, note: 'I16MOD by a literal'},
+  {text: 'I% MOD J%+K%', admit: true, note: 'a remainder smaller than J%'},
+  {text: '(I%+J%) MOD 10', admit: true, note: 'a narrowed dividend'},
+  {text: 'I%*2+I%\\3-J%', admit: true, note: 'a quotient in a wide sum'},
+  {text: 'I% MOD 0', admit: false, note: 'always division by zero'},
+
   // The existing path keeps these.
   {text: 'I%*10+J%', admit: false, note: 'a wide product by 10'},
-  {text: 'I%\\3+1', admit: false, note: 'divisor not a power of two'},
   {text: 'I%/4+1', admit: false, note: 'fractional division'},
   {text: 'X\\4+1', admit: false, note: 'f32 operand'},
-  {text: 'I%\\D%+1', admit: false, note: 'variable divisor'},
+  {text: 'I%*J%+K%', admit: false, note: 'a product of two variables'},
 ];
 
 // Pairs whose operations match and whose code must differ.

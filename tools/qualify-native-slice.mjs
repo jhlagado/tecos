@@ -718,6 +718,17 @@ run({id:'range-elem-bound',
 run({id:'range-elem-negative',
  source:'10 DIM A%(3):I%=-1:IF A%(I%+0)=0 OR I%=0 THEN PRINT "X"\n',
  expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+// \ and MOD by the runtime's I16IDV and I16MOD: truncation, the
+// dividend's sign, a zero divisor and -32768 \ -1.
+run({id:'range-divmod',
+ source:'10 I%=-7:J%=2:K%=0\n20 A%=I%\\3+1:B%=I%\\J%:C%=I% MOD 3:D%=I% MOD J%+K%:E%=(I%+J%) MOD 10:F%=I%\\-4+K%:PRINT A%;B%;C%;D%;E%;F%\n',
+ expected:'-1 -3 -1 -1 -5  1 \r\n',mustOmit:['wrd']});
+run({id:'range-divzero',
+ source:'10 I%=5:J%=0:A%=I%\\J%+1\n',
+ expected:'?DIVISION BY ZERO ERROR IN 10\r\n',runtimeError:true});
+run({id:'range-div-quantity',
+ source:'10 I%=-32768:J%=-1:A%=I%\\J%+1\n',
+ expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'range-malformed',source:'10 I%=1:A%=(I%\\4)+\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'range-malformed-tail',source:'10 I%=1:A%=(I%\\4)+1)\n',compileError:'Not implemented'});
 run({id:'array-redim',source:'10 DIM A(3)\n20 DIM A(3)\n',expected:"?REDIM'D ARRAY ERROR IN 20\r\n",runtimeError:true});

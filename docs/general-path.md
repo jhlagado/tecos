@@ -86,3 +86,8 @@ GT% THEN`. Caverns now sends 60 expressions to the general path, was 77;
 its general `IF`s fell from 34 to 17, and the game is 1,095 bytes
 smaller.
 
+Then elements of integer arrays, `\` by any divisor and `MOD`, which
+complete step 2's integer forms but a product of two variables, the
+integer functions and negative literals. Caverns stays at 60: its one
+compound condition with elements is 24 records, past the limit.
+

@@ -262,13 +262,21 @@ export function analyze(rpn) {
         const corners = [al * bl, al * bh, ah * bl, ah * bh];
         [lo, hi] = [Math.min(...corners), Math.max(...corners)];
         powerOfTwo = powerOfTwoOf(a.desc) && powerOfTwoOf(b.desc);
-      } else if (r.op === 'idiv') {
-        if (!literal(b)) return {reason: 'variable divisor'};
-        const c = b.value;
-        if (c <= 0) return {reason: 'divisor ' + c};
-        const l = Math.max(al, WORD_MIN), h = Math.min(ah, WORD_MAX);
-        if (l > h) return {reason: 'dividend never a word'};
-        [lo, hi] = [Math.trunc(l / c), Math.trunc(h / c)];
+      } else if (r.op === 'idiv' || r.op === 'mod') {
+        // Both operands narrow to words. A quotient is at most the
+        // dividend's size; a remainder has the dividend's sign and is
+        // smaller than the divisor.
+        const [l, h] = wordPart([al, ah]), [dl, dh] = wordPart([bl, bh]);
+        if (l > h || dl > dh) return {reason: 'an operand never a word'};
+        const ma = Math.max(Math.abs(l), Math.abs(h)), mb = Math.max(Math.abs(dl), Math.abs(dh));
+        if (mb === 0) return {reason: 'division by zero'};
+        if (r.op === 'mod') {
+          const m = Math.min(ma, mb - 1);
+          [lo, hi] = [l < 0 ? -m : 0, h > 0 ? m : 0];
+        } else if (literal(b)) {
+          const q = [Math.trunc(l / b.value), Math.trunc(h / b.value)];
+          [lo, hi] = wordPart([Math.min(...q), Math.max(...q)]);
+        } else [lo, hi] = wordPart([-ma, ma]);
       } else if (r.op === 'div') return {reason: 'fractional division'};
       else return {reason: 'operator ' + r.op};
     }
@@ -464,7 +472,7 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
   const root = tree(rpn, facts);
   root.narrowed = !condition;
   visit(root, n => {
-    if (n.op === 'idiv') n.kids[0].narrowed = true;
+    if (n.op === 'idiv' || n.op === 'mod') n.kids.forEach(k => { k.narrowed = true; });
     if (['not', 'and', 'or', 'xor', 'elem'].includes(n.op)) n.kids.forEach(k => { k.narrowed = true; });
   });
   if (condition && !fits(root)) return {reason: 'a condition past a word'};
@@ -670,7 +678,8 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
         else emit('or a', 'sbc hl,de', ...(n.check ? ['jp pe,RANGEERR'] : []));
         return;
       case 'mul': return multiply(n, a, b.value);
-      case 'idiv': return divide(n, a, b.value);
+      case 'idiv': return b.op === 'const' && isPowerOfTwo(b.value) ? divide(n, a, b.value) : runtime(n, a, b, 'I16IDV');
+      case 'mod': return runtime(n, a, b, 'I16MOD');
       case 'elem':
         // The subscript to DE and the array's cell to HL; AR_ONE checks the
         // subscript and returns the element's address.
@@ -710,6 +719,19 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
     const k = Math.log2(Math.abs(c));
     emit('ld a,h', 'add a,' + (1 << (7 - k)), 'cp ' + (1 << (8 - k)), 'jp nc,RANGEERR');
     multiplyBy(1 << k);
+  }
+
+  // HL \ DE or HL MOD DE by the runtime's I16IDV or I16MOD, which trap
+  // a quotient of 32768 as ILLEGAL QUANTITY themselves. A divisor that is
+  // not a literal is tested for zero first: DIVZERO is the DIVISION BY
+  // ZERO hook.
+  function runtime(n, a, b, routine) {
+    gen(a);
+    if (b.op === 'const') emit('ld de,' + (b.value & 0xffff));
+    else if (b.op === 'load') emit('ld de,(' + name(b) + ')');
+    else { emit('push hl'); gen(b); emit('pop de', 'ex de,hl'); }
+    if (b.op !== 'const') emit('ld a,d', 'or e', 'jp z,DIVZERO');
+    emit('call ' + routine);
   }
 
   function divide(n, a, c) {
