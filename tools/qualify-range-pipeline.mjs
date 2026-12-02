@@ -110,13 +110,14 @@ function runBaseline(r) {
   const out = m.command('RANGE', {maxCycles: 3000000000});
   const got = out.match(/(-?\d+)\s+(\d+)\s+(-?\d+)\s+(\d+)/);
   assert.ok(got, r.text + ' baseline output: ' + out);
-  let c = 0, e = 0, f = 0;
+  // ERR is 5 for ILLEGAL QUANTITY and 11 for DIVISION BY ZERO.
+  let c = 0, e = 0, f = 0, g = 0;
   for (const k of ks) for (const j of js) for (let x = -32768; x <= 32767; x += stride) {
     const ref = reference(r.recorded, {'I%': x, 'J%': j, 'K%': k}, undefined, {condition: r.condition});
-    if (ref.error) { assert.equal(ref.error, 'IQ'); e++; f ^= x; } else c ^= ref.value;
+    if (ref.error) { assert.ok(ref.error === 'IQ' || ref.error === 'DIV0'); e++; f ^= x; g += ref.error === 'IQ' ? 5 : 11; } else c ^= ref.value;
   }
   const signed = n => ((n & 0xffff) ^ 0x8000) - 0x8000;
-  const expected = [signed(c), e, signed(f), 5 * e];
+  const expected = [signed(c), e, signed(f), g];
   assert.deepEqual(got.slice(1).map(Number), expected, r.text + ' reference differs from BAZC');
   return {checksum: expected[0], errors: e, stride};
 }
