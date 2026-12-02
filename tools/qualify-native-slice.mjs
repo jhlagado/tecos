@@ -718,6 +718,11 @@ run({id:'range-function-fallback',
 run({id:'range-elem',
  source:'10 DIM P%(8),A%(5):P%(8)=-1:A%(1)=2:A%(3)=4:I%=3:J%=1\n20 IF P%(8)=-1 OR P%(8)=I% THEN PRINT "A";\n30 IF A%(I%)=4 AND A%(J%)=2 THEN PRINT "B";\n40 B%=A%(I%-2)*2+J%:C%=A%(A%(J%)+1)+P%(8):D%=J%+A%(3):PRINT B%;C%;D%\n',
  expected:'AB 5  3  5 \r\n',mustOmit:['wrd']});
+// A sum of two elements is computed in 24 bits: the left element's
+// sign byte must be kept with its value while the right one is read.
+run({id:'range-elem-wide',
+ source:'10 DIM A%(3):A%(1)=2:A%(2)=-3:A%(3)=32767:I%=3\n20 PRINT A%(1)+A%(2);A%(3)+A%(3);A%(I%)-A%(2)*2;-A%(1)+A%(I%)\n30 X%=A%(1)+A%(2):Y%=A%(1)-A%(3)+A%(3):PRINT X%;Y%\n',
+ expected:'-1  65534  32773  32765 \r\n-1  2 \r\n'});
 run({id:'range-elem-bound',
  source:'10 DIM A%(3):I%=4:B%=A%(I%)+1\n',
  expected:'?BAD SUBSCRIPT ERROR IN 10\r\n',runtimeError:true});

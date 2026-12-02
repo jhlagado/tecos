@@ -242,13 +242,11 @@ rgPost:
   ret            ; done
 
 ; PUSH BC after PUSH HL when the value
-; there, from step RGI - 1, is in C:HL:
-; wide and unchecked, or widened. Main
+; there, from step A, is in C:HL: wide
+; and unchecked, or widened. Main
 ; registers change.
 
 rgPushC:
-  ld a,(RGI)     ; this step
-  dec a          ; the value before
   call rgFct     ; its descriptor
   inc hl         ; the high byte
   ld a,(hl)      ; its marks
