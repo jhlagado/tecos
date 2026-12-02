@@ -687,6 +687,22 @@ run({id:'range-wide',
 run({id:'range-wide-store',
  source:'10 R%=8191:C%=8:E%=R%*4+C%-3:PRINT E%\n',
  expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+// Integer conditions and logic: relations and AND, OR, XOR and NOT in
+// IF and in integer assignments. An IF's AND of relations jumps to its
+// false branch once per relation; OR combines truths in A.
+run({id:'range-if',
+ source:'10 FOR K%=1 TO 6:READ I%,J%\n20 IF I%=255 AND J%=21 THEN PRINT "A"; ELSE PRINT "a";\n30 IF I%<>1 AND I%<>4 AND I%<>6 THEN PRINT "B"; ELSE PRINT "b";\n40 IF I%=0 OR J%<230 THEN PRINT "C"; ELSE PRINT "c";\n50 IF NOT I%>J% THEN PRINT "D";\n60 IF J% THEN IF I%\\2>=J% THEN PRINT "E";\n70 PRINT:NEXT K%\n80 DATA 255,21,4,-32768,0,230,6,32767,1,229,-7,0\n',
+ expected:'ABCE\r\nabCE\r\naBCD\r\nabcD\r\nabCD\r\naBCD\r\n',
+ afterCheck:a=>{const b=Buffer.from(a.read('HELLO.COM'));let c=0;for(let i=b.indexOf(0xC2);i>=0;i=b.indexOf(0xC2,i+1))c++;assert.ok(c>=2,'JP NZ chain');},mustOmit:['wrd']});
+run({id:'range-if-goto',
+ source:'10 I%=3:J%=4\n20 IF I%<J% AND J%>0 THEN 50\n30 PRINT "NO":END\n50 IF I%=3 OR I%=5 GOTO 70\n60 PRINT "NO":END\n70 PRINT "YES"\n',
+ expected:'YES\r\n',mustOmit:['wrd']});
+run({id:'range-logic-let',
+ source:'10 I%=-6:J%=5\n20 A%=I%>J%:B%=I% AND 7:C%=I% OR J%:D%=NOT I%:E%=(I%<0) OR (J%=1):F%=(I%+1) AND J%:PRINT A%;B%;C%;D%;E%;F%\n',
+ expected:' 0  2 -1  5 -1  1 \r\n',mustOmit:['wrd']});
+run({id:'range-logic-store',
+ source:'10 I%=32767:J%=1:A%=(I%+J%) AND 7\n',
+ expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'range-malformed',source:'10 I%=1:A%=(I%\\4)+\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'range-malformed-tail',source:'10 I%=1:A%=(I%\\4)+1)\n',compileError:'Not implemented'});
 run({id:'array-redim',source:'10 DIM A(3)\n20 DIM A(3)\n',expected:"?REDIM'D ARRAY ERROR IN 20\r\n",runtimeError:true});

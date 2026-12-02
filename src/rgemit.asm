@@ -13,6 +13,7 @@
 ; change.
 
 rgAdmit:
+  call rgParent  ; each parent
   xor a          ; zero
   ld (RGCHKS),a  ; no check yet
   ld (RGI),a     ; from step 0
@@ -23,6 +24,9 @@ rgAdmit:
   cp (hl)        ; all done?
   jr z,.adend    ; all done
   ld a,(hl)      ; this step
+  call rgRelW    ; compares words?
+  ret c          ; no: refused
+  ld a,(RGI)     ; this step
   call rgNarr    ; narrowed?
   jr nz,.adnx    ; not narrowed
   ld a,(RGI)     ; this step
@@ -124,21 +128,41 @@ rgOne:
   dec a          ; the left's end
   jp rgFits      ; carry: may not fit
 
-; Z when step A is narrowed: the
-; result, or a \ dividend. A, C and HL
-; change.
+; Z when step A is narrowed: the result
+; but an IF's condition, or an operand
+; of \, NOT, AND, OR or XOR. A, C and
+; HL change.
 
 rgNarr:
   ld c,a         ; the step
   ld a,(RGCOUNT)    ; the count
   dec a          ; the last step
   cp c           ; the last step?
-  ret z          ; the result
+  jr nz,.nrop    ; no
+  ld a,(RGCOND)  ; a condition?
+  or a           ; Z if not
+  ret
+
+.nrop:
   ld a,c         ; the step
-  add a,2        ; two on
-  call rgOp      ; a \ two on?
-  cp RG_IDIV     ; a \ there?
-  ret            ; Z if so
+  ld hl,RGPAR    ; its parent
+  call rgIdx
+  ld a,(hl)      ; the parent
+  call rgOp      ; its operation
+  cp RG_NOT      ; NOT?
+  ret z
+  cp RG_IDIV     ; \?
+  ret z
+  cp RG_AND      ; AND, OR, XOR?
+  jr c,.nrno     ; below
+  cp RG_XOR+1    ; above?
+  jr nc,.nrno
+  cp a           ; Z: narrowed
+  ret
+
+.nrno:
+  or a           ; NZ: an operation
+  ret
 
 ; Carry when step A may not fit a word.
 ; A literal always does. A and HL
@@ -208,9 +232,7 @@ rgEmit:
   ld a,(RGLIVE)  ; a value before?
   or a           ; a value in HL?
   jr z,.emv      ; no
-  ld a,$E5       ; PUSH HL
-  rst $08        ; kept
-  call rgPushC   ; and C, if wide
+  call rgPush    ; kept
 
 .emv:
   ld a,1         ; now one
@@ -233,6 +255,7 @@ rgEmit:
 
 .emnx:
   call rgPost    ; widened or checked
+  call rgPostL   ; truths and jumps
   ld hl,RGI      ; the step
   inc (hl)       ; the next step
   jr .emlp       ; and on
@@ -249,6 +272,16 @@ rgEmit:
   jr .emnx       ; done
 
 .emhl:
+  cp RG_NOT      ; NOT?
+  jr z,.emlg
+  cp RG_REL      ; a relation or logic?
+  jr c,.emar     ; no
+
+.emlg:
+  call rgEmLg    ; emitted
+  jr .emnx       ; done
+
+.emar:
   cp RG_ADD      ; +?
   jr z,.emas
   cp RG_SUB      ; -?

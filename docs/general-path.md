@@ -77,3 +77,12 @@ which compile, send 659 expressions to the general path. Caverns sends 77.
 | `LET%` | 41 | f32 operands 20 |
 | `READ` | 30 | elements |
 | other | 33 | |
+
+## Progress
+
+Integer conditions, step 2's first part: relations, `NOT`, `AND`, `OR`
+and `XOR` in `IF` and integer assignments, and truth tests such as `IF
+GT% THEN`. Caverns now sends 60 expressions to the general path, was 77;
+its general `IF`s fell from 34 to 17, and the game is 1,095 bytes
+smaller.
+

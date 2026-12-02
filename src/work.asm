@@ -319,7 +319,15 @@ RGB       EQU   RGA+8
 RGT       EQU   RGB+8
 RGP       EQU   RGT+4
 RGM       EQU   RGP+4
-STKBASE   EQU   RGM+4
+
+; RGPAR holds each step's parent, RGCOND
+; is nonzero for an IF's condition, and
+; RGF is its false branch's address.
+
+RGPAR     EQU   RGM+4
+RGCOND    EQU   RGPAR+RG_MAX
+RGF       EQU   RGCOND+1
+STKBASE   EQU   RGF+2
 
 ; The compiler's stack: 256 bytes. The
 ; native qualification's deepest use is

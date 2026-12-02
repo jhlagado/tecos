@@ -15,13 +15,24 @@
 ; load the source of its name. The
 ; workspace and RG_MAX are in WORK.ASM.
 
+; Values first, then the unary
+; operations, then the binary ones from
+; RG_ADD, which the emitter relies on.
+; A relation's word is its mask: 1
+; greater, 2 equal, 4 less.
+
 RG_LOAD   EQU   1
 RG_CONST  EQU   2
 RG_NEG    EQU   3
-RG_ADD    EQU   4
-RG_SUB    EQU   5
-RG_MUL    EQU   6
-RG_IDIV   EQU   7
+RG_NOT    EQU   4
+RG_ADD    EQU   5
+RG_SUB    EQU   6
+RG_MUL    EQU   7
+RG_IDIV   EQU   8
+RG_REL    EQU   9
+RG_AND    EQU   10
+RG_OR     EQU   11
+RG_XOR    EQU   12
 
 
 ; A descriptor's low byte is the width
@@ -56,6 +67,7 @@ rngLet:
   call rgAnal    ; the descriptors
   call nc,rgAdmit   ; the checks
   jr c,.back     ; not provable
+  call rgMark    ; truths in A
   call rgEmit    ; the value in HL
   jp intStore    ; LD (target),HL
 
@@ -109,13 +121,23 @@ rgAtom:
 ; The operation callback while
 ; recording, entered by JP from
 ; xpReduce with the operator in XPGOP.
-; Negation, +, -, * and \ are recorded,
-; status 0, and anything else is 2.
+; Negation, NOT, + - * \, a relation,
+; AND, OR and XOR are recorded, status
+; 0, and anything else is 2.
 
 rgRed:
   ld a,(XPGOP)   ; the operator
+  cp $E1         ; a relation?
+  jr c,.rtab     ; no
+  and 7          ; its mask
+  ld e,a         ; as the word
+  ld d,0         ; its high byte
+  ld a,RG_REL    ; a relation
+  jr .rput       ; recorded
+
+.rtab:
   ld hl,RgOps    ; its records
-  ld b,5         ; operators
+  ld b,9         ; operators
 
 .rloop:
   cp (hl)        ; this one?
@@ -127,6 +149,8 @@ rgRed:
 
 .rhit:
   ld a,(hl)      ; its record
+
+.rput:
   call rgAdd     ; append it
   jr c,.rno      ; no room
   jp xpCbOk      ; status 0
@@ -134,8 +158,10 @@ rgRed:
 .rno:
   jp xpAunsUp    ; status 2
 
-RgOps:    DB    $D0,3,$AA,4,$AB,5
-  DB $AC,6,$5C,7
+RgOps:    DB    $D0,RG_NEG,$A8,RG_NOT
+  DB $AA,RG_ADD,$AB,RG_SUB,$AC,RG_MUL
+  DB $5C,RG_IDIV,175,RG_AND,$B0,RG_OR
+  DB $DC,RG_XOR
 
 ; Append record A with word DE. Carry
 ; when RGRECS is full. Main registers
@@ -233,7 +259,8 @@ rgValA:
 
 ; Fill RGSTART for the records: a load
 ; or literal starts itself, negation
-; where its operand does, and a binary
+; and NOT where the operand does, and a
+; binary
 ; operation where its left one does,
 ; which ends just before its right
 ; one's start. Main registers change.
@@ -257,8 +284,8 @@ rgStarts:
   call rgStA     ; its last operand's
   ld b,a         ; its start
   ld a,e         ; the operation
-  cp RG_NEG
-  jr z,.sput     ; negation's own
+  cp RG_ADD      ; unary?
+  jr c,.sput     ; the operand's
   ld a,b         ; the right's start
   dec a          ; the left one's end
   call rgStA     ; where left starts
@@ -340,6 +367,8 @@ rgTry:
   ld a,(RGW)     ; the first step
   cp RG_NEG      ; a negation?
   jr z,.tnn
+  cp RG_REL      ; a relation?
+  jr z,.trn
   cp RG_CONST    ; the rest start with
   jr nz,.tno     ; a constant
   ld de,(RGW+1)  ; its value
@@ -351,7 +380,7 @@ rgTry:
   cp RG_ADD      ; C +?
   jr z,.tadd
   cp RG_SUB      ; C -?
-  jr z,.tsub
+  jp z,.tsub
   cp RG_MUL      ; C *?
   jp z,.tmul
   cp RG_IDIV     ; C \?
@@ -371,6 +400,24 @@ rgTry:
 .tdrop:
   ld bc,2*256    ; two out, none in
   jp rgSplice    ; drop them
+
+; REL NOT is the opposite relation,
+; whose mask is 7 less this one's.
+
+.trn:
+  ld a,(RGW+3)   ; the next step
+  cp RG_NOT      ; NOT?
+  jr nz,.tno
+  ld a,(RGW+1)   ; the mask
+  cpl            ; 7 less it, as
+  and 7          ; masks are 1 to 6
+  ld e,a         ; the new mask
+  ld d,0         ; its high byte
+  ld a,RG_REL    ; a relation
+  ld (RGNEW),a   ; its record
+  ld (RGNEW+1),de   ; its mask
+  ld bc,2*256+1  ; two out, one in
+  jp rgSplice    ; replace them
 
 ; C NEG is -C, when that is a word.
 
@@ -438,7 +485,7 @@ rgTry:
   push bc        ; kept
   call rgArith   ; HL = the merged one
   pop bc         ; back
-  jr c,.tno      ; past a word
+  jp c,.tno      ; past a word
   ex de,hl       ; DE = the result
   ld a,b         ; the operation
   ld (RGNEW+3),a    ; its operation
@@ -450,9 +497,9 @@ rgTry:
 .tsub:
   ld a,d         ; C is zero?
   or e           ; - 0?
-  jr z,.tdrop
+  jp z,.tdrop
   call rgNegW    ; DE = -C
-  jr c,.tno      ; -32768
+  jp c,.tno      ; -32768
   ld a,RG_ADD    ; becomes +
   ld (RGNEW+3),a    ; the second record
   ld bc,2*256+2  ; two out, two in
@@ -467,7 +514,7 @@ rgTry:
   jr nz,.tmn     ; not one
   ld a,e         ; the low byte
   dec a          ; * 1?
-  jr z,.tdrop    ; drop * 1
+  jp z,.tdrop    ; drop * 1
 
 .tmn:
   ld a,d         ; FFFFh when -1
@@ -594,13 +641,12 @@ rgSplice:
   scf            ; changed
   ret
 
-; Move a constant left operand of + or
-; * after its right operand, a value
-; with no effects, unless that ends in
-; a constant, and a load after one
-; that is computed. Carry when one
-; moved.
-; Main registers change.
+; Move a constant left operand of +, *,
+; AND, OR or XOR after its right one,
+; a value with no effects, unless that
+; ends in a constant, and a load after
+; one that is computed. Carry when one
+; moved. Main registers change.
 
 rgReord:
   call rgStarts  ; where steps start
@@ -616,7 +662,11 @@ rgReord:
   cp RG_ADD      ; +?
   jr z,.rochk
   cp RG_MUL      ; *?
-  jr nz,.ronx    ; neither
+  jr z,.rochk
+  cp RG_AND      ; AND, OR, XOR?
+  jr c,.ronx     ; not those
+  cp RG_XOR+1    ; past XOR?
+  jr nc,.ronx    ; none
 
 .rochk:
   ld a,c         ; this step

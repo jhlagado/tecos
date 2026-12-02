@@ -3,7 +3,8 @@
 // An expression goes through four stages, each usable on its own:
 //   parse     infix to a reverse Polish recording, with the native
 //             parser's priorities: unary minus 125, * and / 123, \ 122,
-//             + and - 119, left associative.
+//             + and - 119, relations 100, NOT 90, AND 80, OR 70 and
+//             XOR 60, left associative.
 //   analyze   a compile-time stack of two-byte descriptors, one per
 //             recorded operation. A descriptor summarises a range:
 //             required width, possible sign, whole number, power of two.
@@ -18,7 +19,9 @@
 // each operand to a word, ILLEGAL QUANTITY outside -32768..32767, and
 // truncates toward zero. A % store raises ILLEGAL QUANTITY outside the
 // same range. Past 2^24 an f32 intermediate could round, so the analysis
-// refuses ranges that reach it.
+// refuses ranges that reach it. A relation compares exactly and gives -1
+// or 0. NOT, AND, OR and XOR floor each operand to a word, ILLEGAL
+// QUANTITY outside it, and combine the bits.
 
 export const WORD_MIN = -32768;
 export const WORD_MAX = 32767;
@@ -68,19 +71,23 @@ export function formatDescriptor(d) {
 // ---------------------------------------------------------------------------
 // Recording
 
-const PRIORITY = {neg: 125, mul: 123, div: 123, idiv: 122, mod: 121, add: 119, sub: 119};
+const PRIORITY = {neg: 125, mul: 123, div: 123, idiv: 122, mod: 121, add: 119, sub: 119, rel: 100, not: 90, and: 80, or: 70, xor: 60};
+// A relation's mask: 1 greater, 2 equal, 4 less, as the native parser's.
+const RELATIONS = {'<': 4, '>': 1, '=': 2, '<=': 6, '=<': 6, '>=': 3, '=>': 3, '<>': 5, '><': 5};
+export const RELATION_NAMES = {1: '>', 2: '=', 3: '>=', 4: '<', 5: '<>', 6: '<='};
 const BINARY = {'+': 'add', '-': 'sub', '*': 'mul', '/': 'div', '\\': 'idiv'};
 
 // Return {rpn} or {reason} for an unsupported token or bad syntax. Values
 // are {op:'load',name,kind} and {op:'const',value}; operators are
-// {op:'neg'|'add'|'sub'|'mul'|'div'|'idiv'}.
+// {op:'neg'|'add'|'sub'|'mul'|'div'|'idiv'|'not'|'and'|'or'|'xor'} and
+// {op:'rel',mask}.
 export function parse(text) {
   const rpn = [], pending = [];
   let at = 0, valueDue = true;
   const reduce = () => {
     const op = pending.pop();
     if (op === '(') throw new Error('unmatched (');
-    rpn.push({op});
+    rpn.push(op.startsWith('rel') ? {op: 'rel', mask: Number(op.slice(3))} : {op});
   };
   try {
     for (;;) {
@@ -90,6 +97,7 @@ export function parse(text) {
         if (rest[0] === '(') { pending.push('('); at++; continue; }
         if (rest[0] === '-') { pending.push('neg'); at++; continue; }
         if (rest[0] === '+') { at++; continue; }
+        if (/^NOT\b/i.test(rest)) { pending.push('not'); at += 3; continue; }
         let m = /^\d+/.exec(rest);
         if (m) {
           const value = Number(m[0]);
@@ -110,10 +118,13 @@ export function parse(text) {
         if (!pending.length) return {reason: 'unmatched )'};
         pending.pop(); at++; continue;
       }
-      const m = /^(MOD|[-+*/\\])/i.exec(rest);
+      const m = /^(MOD|AND|OR|XOR|<=|>=|<>|=<|=>|><|[-+*/\\<>=])/i.exec(rest);
       if (!m) return {reason: 'unexpected ' + rest[0]};
-      const op = m[0].toUpperCase() === 'MOD' ? 'mod' : BINARY[m[0]];
-      while (pending.length && pending.at(-1) !== '(' && PRIORITY[pending.at(-1)] >= PRIORITY[op]) reduce();
+      const word = m[0].toUpperCase();
+      const op = word === 'MOD' ? 'mod' : ['AND', 'OR', 'XOR'].includes(word) ? word.toLowerCase()
+        : RELATIONS[word] ? 'rel' + RELATIONS[word] : BINARY[m[0]];
+      const priority = o => PRIORITY[o.startsWith('rel') ? 'rel' : o];
+      while (pending.length && pending.at(-1) !== '(' && priority(pending.at(-1)) >= priority(op)) reduce();
       pending.push(op);
       at += m[0].length; valueDue = true;
     }
@@ -125,14 +136,16 @@ export function parse(text) {
   return {rpn};
 }
 
-export const formatRpn = rpn => rpn.map(r => r.op === 'const' ? String(r.value) : r.op === 'load' ? r.name : r.op).join(' ');
+export const formatRpn = rpn => rpn.map(r => r.op === 'const' ? String(r.value) : r.op === 'load' ? r.name : r.op === 'rel' ? RELATION_NAMES[r.mask] : r.op).join(' ');
 
 // ---------------------------------------------------------------------------
 // Reference: the current BAZC for one assignment to an integer.
 
 // Return {value}, {error:'IQ'|'DIV0'} or {error:null, inexact:true} when an
 // f32 intermediate could round. trace receives each operation's value.
-export function reference(rpn, env, trace) {
+// For an IF's condition the value is not stored, so not narrowed: value is
+// -1 when it is true, else 0.
+export function reference(rpn, env, trace, {condition = false} = {}) {
   const stack = [];
   let inexact = false;
   const put = v => {
@@ -145,7 +158,18 @@ export function reference(rpn, env, trace) {
     if (r.op === 'load') put(env[r.name]);
     else if (r.op === 'const') put(r.value);
     else if (r.op === 'neg') put(-stack.pop());
-    else {
+    else if (r.op === 'not') {
+      const a = stack.pop();
+      if (!inWord(a)) return {error: 'IQ', inexact};
+      put(~a);
+    } else if (r.op === 'rel') {
+      const b = stack.pop(), a = stack.pop();
+      put((a > b && r.mask & 1) || (a === b && r.mask & 2) || (a < b && r.mask & 4) ? -1 : 0);
+    } else if (['and', 'or', 'xor'].includes(r.op)) {
+      const b = stack.pop(), a = stack.pop();
+      if (!inWord(b) || !inWord(a)) return {error: 'IQ', inexact};
+      put(r.op === 'and' ? a & b : r.op === 'or' ? a | b : a ^ b);
+    } else {
       const b = stack.pop(), a = stack.pop();
       if (r.op === 'add') put(a + b);
       else if (r.op === 'sub') put(a - b);
@@ -160,12 +184,16 @@ export function reference(rpn, env, trace) {
     }
   }
   const v = stack.pop();
+  if (condition) return {value: v ? -1 : 0, inexact};
   if (!inWord(v)) return {error: 'IQ', inexact};
   return {value: v, inexact};
 }
 
 // ---------------------------------------------------------------------------
 // Analysis
+
+// The part of a range inside a word, which a narrowing keeps.
+const wordPart = ([l, h]) => [Math.max(l, WORD_MIN), Math.min(h, WORD_MAX)];
 
 // Return {facts} with one descriptor per operation, or {reason}.
 export function analyze(rpn) {
@@ -188,6 +216,22 @@ export function analyze(rpn) {
       [lo, hi] = [-h, -l];
       if (literal(a)) value = zero(-a.value);
       powerOfTwo = powerOfTwoOf(a.desc);
+    } else if (r.op === 'not') {
+      // Its operand is narrowed to a word first; NOT x is -x - 1.
+      const [l, h] = wordPart(range(stack.pop()));
+      if (l > h) return {reason: 'NOT of a value never a word'};
+      [lo, hi] = [-h - 1, -l - 1];
+    } else if (r.op === 'rel') {
+      stack.pop(); stack.pop();
+      [lo, hi] = [-1, 0];
+    } else if (['and', 'or', 'xor'].includes(r.op)) {
+      const [bl, bh] = wordPart(range(stack.pop())), [al, ah] = wordPart(range(stack.pop()));
+      if (al > ah || bl > bh) return {reason: r.op + ' of a value never a word'};
+      const truth = al >= -1 && ah <= 0 && bl >= -1 && bh <= 0;
+      if (truth) [lo, hi] = [-1, 0];
+      else if (r.op === 'and' && (al >= 0 || bl >= 0)) [lo, hi] = [0, al >= 0 && bl >= 0 ? Math.min(ah, bh) : al >= 0 ? ah : bh];
+      else if (r.op !== 'and' && al >= 0 && bl >= 0) [lo, hi] = [0, 2 ** bitLength(Math.max(ah, bh)) - 1];
+      else [lo, hi] = [WORD_MIN, WORD_MAX];
     } else {
       const b = stack.pop(), a = stack.pop();
       const [al, ah] = range(a), [bl, bh] = range(b);
@@ -240,7 +284,7 @@ function subtreeStarts(rpn) {
   const starts = [], stack = [];
   rpn.forEach((r, at) => {
     if (r.op === 'load' || r.op === 'const') stack.push(at);
-    else if (r.op === 'neg') stack.push(stack.pop());
+    else if (r.op === 'neg' || r.op === 'not') stack.push(stack.pop());
     else { stack.pop(); stack.push(stack.pop()); }
     starts.push(stack.at(-1));
   });
@@ -254,6 +298,7 @@ function subtreeStarts(rpn) {
 const RULES = [
   ['fold negated constant', w => isConst(w[0]) && w[1]?.op === 'neg' && inWord(-w[0].value) && [2, [C(-w[0].value)]]],
   ['cancel double negation', w => w[0]?.op === 'neg' && w[1]?.op === 'neg' && [2, []]],
+  ['NOT of a relation', w => w[0]?.op === 'rel' && w[1]?.op === 'not' && [2, [{op: 'rel', mask: 7 - w[0].mask}]]],
   ['fold constants', w => {
     if (!isConst(w[0]) || !isConst(w[1]) || !w[2]) return false;
     const v = foldPair(w[2].op, w[0].value, w[1].value);
@@ -293,7 +338,7 @@ export function rewrite(source) {
     const starts = subtreeStarts(rpn);
     for (let at = 0; at < rpn.length && !changed; at++) {
       const r = rpn[at];
-      if (r.op !== 'add' && r.op !== 'mul') continue;
+      if (!['add', 'mul', 'and', 'or', 'xor'].includes(r.op)) continue;
       const rightStart = starts[at - 1], left = rightStart - 1;
       // A leaf on the left moves: a constant past anything but a constant,
       // a load past a computed value, which then needs no PUSH and POP.
@@ -315,7 +360,7 @@ function tree(rpn, facts) {
   const stack = [];
   rpn.forEach((r, at) => {
     const node = {...r, at, desc: facts[at], kids: []};
-    if (r.op === 'neg') node.kids = [stack.pop()];
+    if (r.op === 'neg' || r.op === 'not') node.kids = [stack.pop()];
     else if (r.op !== 'load' && r.op !== 'const') {
       const b = stack.pop(), a = stack.pop();
       node.kids = [a, b];
@@ -392,11 +437,17 @@ function admitWide(n) {
 // Return {lines, checks} or {reason}. The code leaves the value in HL with
 // the narrowing check that the % store needs. A failed check jumps to
 // RANGEERR, BAZC's ILLEGAL QUANTITY hook. Variables are V_name. guard
-// allows the interval guard, host only, and wide the 24-bit region.
-export function lower(rpn, facts, {guard = true, wide = true} = {}) {
+// allows the interval guard, host only, and wide the 24-bit region. With
+// condition, the value is an IF's: it is not narrowed, must fit a word,
+// and the code ends by jumping to FALSE when it is zero.
+export function lower(rpn, facts, {guard = true, wide = true, condition = false} = {}) {
   const root = tree(rpn, facts);
-  root.narrowed = true;
-  visit(root, n => { if (n.op === 'idiv') n.kids[0].narrowed = true; });
+  root.narrowed = !condition;
+  visit(root, n => {
+    if (n.op === 'idiv') n.kids[0].narrowed = true;
+    if (['not', 'and', 'or', 'xor'].includes(n.op)) n.kids.forEach(k => { k.narrowed = true; });
+  });
+  if (condition && !fits(root)) return {reason: 'a condition past a word'};
 
   // A narrowed value that may not fit gets one check. Above an exact base
   // value x, a chain of + C, * C and negation is a*x + b, monotone in x, so
@@ -470,6 +521,82 @@ export function lower(rpn, facts, {guard = true, wide = true} = {}) {
     emit('ld de,' + m, 'add hl,de');
   }
 
+  // A value that is -1 or 0: a relation's, or a combination of them.
+  const truth = n => { const [lo, hi] = n.op === 'const' ? [n.value, n.value] : bounds(n.desc); return lo >= -1 && hi <= 0; };
+
+  // A relation between words. HL is the left one and DE the right, or
+  // the other way round for > and <=, which are < and >= swapped. An
+  // order turns both sign bits so SBC's carry orders them signed; = and
+  // <> need Z alone. to is 'jump', a jump to FALSE when it is false, or
+  // 'a', its truth in A as 0 or FFh.
+  function relation(n, a, b, to) {
+    if (!fits(a) || !fits(b)) throw Object.assign(new Error(), {reason: 'a relation of a value past a word'});
+    const m = n.mask, swap = m === 1 || m === 6;
+    gen(a);
+    if (b.op === 'const') emit('ld de,' + (b.value & 0xffff));
+    else if (b.op === 'load') emit('ld de,(' + name(b) + ')');
+    else { emit('push hl'); gen(b); emit('pop de'); if (!swap) emit('ex de,hl'); }
+    if (m === 2 || m === 5) {
+      emit('or a', 'sbc hl,de');
+      if (to === 'jump') return emit((m === 2 ? 'jp nz' : 'jp z') + ',FALSE');
+      return emit('ld a,h', 'or l', 'sub 1', 'sbc a,a', ...(m === 5 ? ['cpl'] : []));
+    }
+    if (swap && (b.op === 'const' || b.op === 'load')) emit('ex de,hl');
+    emit('ld a,h', 'xor 128', 'ld h,a', 'ld a,d', 'xor 128', 'ld d,a', 'or a', 'sbc hl,de');
+    const less = m === 4 || m === 1;
+    if (to === 'jump') return emit((less ? 'jp nc' : 'jp c') + ',FALSE');
+    emit('sbc a,a', ...(less ? [] : ['cpl']));
+  }
+
+  const TRUTH_OPS = ['rel', 'not', 'and', 'or', 'xor'];
+  const checked = n => n.check || n.guard || n.wroot || n.kids.some(checked);
+
+  // The truth value n, -1 or 0, as 00h or FFh in A. Two are combined
+  // through the stack, PUSH AF then POP DE, so D holds the left.
+  function truthA(n) {
+    const [a, b] = n.kids;
+    if (n.op === 'rel') return relation(n, a, b, 'a');
+    if (n.op === 'not') { truthA(a); return emit('cpl'); }
+    if (TRUTH_OPS.includes(n.op)) {
+      truthA(a);
+      emit('push af');
+      if (b.op === 'const') emit(b.value ? 'ld a,255' : 'xor a');
+      else truthA(b);
+      return emit('pop de', n.op + ' d');
+    }
+    gen(n); emit('ld a,l');
+  }
+
+  // An IF's condition: code that jumps to FALSE when n is zero. Its own
+  // relation jumps on the flags, and AND of truth values tests each in
+  // turn, when skipping the right one cannot skip an error.
+  function cond(n) {
+    const [a, b] = n.kids;
+    if (n.op === 'rel') return relation(n, a, b, 'jump');
+    if (n.op === 'and' && [a, b].every(k => TRUTH_OPS.includes(k.op) && truth(k)) && !checked(b)) { cond(a); return cond(b); }
+    if (TRUTH_OPS.includes(n.op) && truth(n)) {
+      // AND, OR, XOR and SBC A,A leave Z for A already.
+      truthA(n);
+      if (!/^(and d|or d|xor d|sbc a,a)$/.test(lines.at(-1))) emit('or a');
+      return emit('jp z,FALSE');
+    }
+    gen(n);
+    emit(...(truth(n) ? ['ld a,l', 'or a'] : ['ld a,h', 'or l']), 'jp z,FALSE');
+  }
+
+  // AND, OR or XOR of two words, byte by byte.
+  function logic(n, a, b) {
+    const op = n.op;
+    gen(a);
+    if (b.op === 'const') {
+      const v = b.value & 0xffff;
+      return emit('ld a,h', op + ' ' + (v >> 8), 'ld h,a', 'ld a,l', op + ' ' + (v & 255), 'ld l,a');
+    }
+    if (b.op === 'load') emit('ld de,(' + name(b) + ')');
+    else { emit('push hl'); gen(b); emit('pop de'); }
+    emit('ld a,h', op + ' d', 'ld h,a', 'ld a,l', op + ' e', 'ld l,a');
+  }
+
   // Each value, then widened into C when a wide step takes it.
   function gen(n) {
     if (n.wide) genWide(n);
@@ -522,6 +649,10 @@ export function lower(rpn, facts, {guard = true, wide = true} = {}) {
         return;
       case 'mul': return multiply(n, a, b.value);
       case 'idiv': return divide(n, a, b.value);
+      case 'rel': case 'not': case 'and': case 'or': case 'xor':
+        if (truth(n)) { truthA(n); return emit('ld l,a', 'ld h,a'); }
+        if (n.op === 'not') { gen(a); return emit('ld a,h', 'cpl', 'ld h,a', 'ld a,l', 'cpl', 'ld l,a'); }
+        return logic(n, a, b);
     }
     throw new Error('cannot lower ' + n.op);
   }
@@ -574,7 +705,8 @@ export function lower(rpn, facts, {guard = true, wide = true} = {}) {
   }
 
   try {
-    gen(root);
+    if (condition) cond(root);
+    else gen(root);
   } catch (e) {
     if (e.reason) return {reason: e.reason};
     throw e;

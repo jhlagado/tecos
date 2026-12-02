@@ -33,13 +33,19 @@ rgAnal:
   jr z,.anc
   dec a          ; a negation?
   jr z,.anneg
+  dec a          ; NOT?
+  jp z,.annot
   dec a          ; +?
   jr z,.anadd
   dec a          ; -?
   jr z,.ansub
   dec a          ; *?
   jp z,.anmul
-  jp .andiv      ; else \
+  dec a          ; \?
+  jp z,.andiv
+  dec a          ; a relation?
+  jp z,.anrel
+  jp .anlog      ; AND, OR, XOR
 
 .anok:
   or a           ; all proven
@@ -223,29 +229,9 @@ rgAnal:
   sub 2          ; the left
   ld hl,RGA      ; into RGA
   call rgExp     ; the dividend
-  ld hl,RGA      ; the low bound
-  call rgFitW    ; its low a word?
-  jr z,.and1
-  ld a,(RGA+3)   ; its sign byte
-  rla            ; into carry
-  ccf            ; carry: positive
-  ret c          ; above a word
-  ld de,$8000    ; -32768
-  ld hl,RGA      ; the low bound
-  call rgExt     ; -32768
-
-.and1:
-  ld hl,RGA+4    ; the high bound
-  call rgFitW    ; its high a word?
-  jr z,.and2
-  ld a,(RGA+7)   ; its sign byte
-  rla            ; into carry
-  ret c          ; below a word
-  ld de,$7FFF    ; 32767
-  ld hl,RGA+4    ; the high bound
-  call rgExt     ; 32767
-
-.and2:
+  ld hl,RGA      ; its range
+  call rgClW     ; as a word
+  ret c          ; never one
   ld hl,(RGA)    ; the low
   call rgAnQ     ; the low quotient
   ld hl,RGA      ; back to 32 bits
@@ -255,6 +241,204 @@ rgAnal:
   ld hl,RGA+4    ; back to 32 bits
   call rgExt     ; sign extended
   jp .anz        ; no power
+
+; NOT narrows its operand to a word
+; and is -x - 1: the bounds swap and
+; each is complemented.
+
+.annot:
+  ld a,(RGI)     ; this step
+  dec a          ; its operand
+  ld hl,RGA      ; into RGA
+  call rgExp     ; its range
+  ld hl,RGA      ; the range
+  call rgClW     ; as a word
+  ret c          ; never one
+  ld hl,RGA      ; the low
+  ld b,4         ; 4 bytes
+
+.ntlp:
+  ld a,(hl)      ; the low's byte
+  push hl        ; kept
+  inc hl         ; four on
+  inc hl
+  inc hl
+  inc hl         ; the high's
+  ld c,(hl)      ; its byte
+  cpl            ; -low - 1
+  ld (hl),a      ; the new high's
+  pop hl         ; back
+  ld a,c         ; the high's
+  cpl            ; -high - 1
+  ld (hl),a      ; the new low's
+  inc hl         ; the next
+  djnz .ntlp     ; 4 times
+  jp .anz        ; no power
+
+; A relation is -1 or 0.
+
+.anrel:
+  ld hl,TruRng   ; -1 to 0
+  ld de,RGA      ; the range
+  ld bc,8        ; two bounds
+  ldir           ; copied
+  jp .anz        ; no power
+
+; AND, OR and XOR narrow each operand
+; to a word. Two truth values, -1 to
+; 0, give one. AND with an operand
+; never negative is 0 to its high, the
+; lower of two; OR and XOR of two never
+; negative are 0 to the high's bits all
+; set; anything else is any word.
+
+.anlog:
+  call rgAnLR    ; RGA left, RGB right
+  ld hl,RGA      ; the left
+  call rgClW     ; as a word
+  ret c          ; never one
+  ld hl,RGB      ; the right
+  call rgClW     ; as a word
+  ret c          ; never one
+  ld hl,RGA      ; four bounds
+  ld b,4         ; to test
+
+.lgtru:
+  ld e,(hl)      ; a bound
+  inc hl
+  ld d,(hl)      ; DE = it
+  inc hl
+  inc hl         ; the next
+  inc hl         ; bound
+  inc de         ; -1 or 0 is 0 or 1
+  ld a,e         ; its low byte
+  and $FE        ; 0 or 1?
+  or d           ; and high zero?
+  jr nz,.lgnt    ; not a truth
+  djnz .lgtru    ; all four
+  jr .anrel      ; -1 to 0
+
+.lgnt:
+  ld a,(RGI)     ; this step
+  call rgOp      ; its operation
+  ld hl,(RGA+4)  ; the left's high
+  ld de,(RGB+4)  ; the right's
+  ld bc,(RGA)    ; the left's low
+  cp RG_AND      ; AND?
+  jr nz,.lgor    ; OR or XOR
+  ld a,(RGB+1)   ; the right's sign
+  rla            ; negative?
+  jr c,.lgal     ; then the left's
+  bit 7,b        ; the left too?
+  jr nz,.lgbh    ; no: the right's
+  or a           ; both: the lower
+  sbc hl,de      ; left high less
+  add hl,de      ; and back
+  jr c,.lgset    ; the left's lower
+
+.lgbh:
+  ex de,hl       ; the right's high
+  jr .lgset      ; 0 to it
+
+.lgal:
+  bit 7,b        ; the left never
+  jr nz,.lgw     ; negative? else any
+  jr .lgset      ; 0 to its high
+
+.lgor:
+  bit 7,b        ; the left negative?
+  jr nz,.lgw     ; any word
+  ld a,(RGB+1)   ; the right's sign
+  rla            ; negative?
+  jr c,.lgw      ; any word
+  ld a,h         ; both highs'
+  or d           ; bits
+  ld h,a         ; the high byte
+  ld a,l
+  or e           ; the low byte
+  ld l,a         ; HL = left | right
+  ld b,15        ; fill below the top
+
+.lgsm:
+  ld d,h         ; HL | HL >> 1
+  ld e,l
+  srl d          ; halved
+  rr e
+  ld a,h         ; ORed in
+  or d
+  ld h,a         ; the high byte
+  ld a,l
+  or e           ; the low byte
+  ld l,a
+  djnz .lgsm     ; 15 times
+
+.lgset:
+  push hl        ; the high
+  ld hl,RGA      ; the low
+  ld de,0        ; is 0
+  call rgExt     ; HL moves on
+  pop de         ; the high
+  call rgExt     ; stored
+  jp .anz        ; no power
+
+.lgw:
+  ld hl,WordRng  ; any word
+  ld de,RGA      ; the range
+  ld bc,8        ; two bounds
+  ldir           ; copied
+  jp .anz        ; no power
+
+TruRng:   DB    $FF,$FF,$FF,$FF
+  DB 0,0,0,0
+
+; Clamp the range at HL, a low and a
+; high 32-bit bound, to a word, the
+; part a narrowing keeps. Carry when
+; no part of it is a word. Main
+; registers change.
+
+rgClW:
+  push hl        ; the low
+  call rgFitW    ; a word?
+  pop hl
+  push hl        ; the low
+  jr z,.cw1      ; it is
+  inc hl         ; its sign
+  inc hl         ; byte
+  inc hl
+  ld a,(hl)      ; byte 3
+  rla            ; carry: negative
+  ccf            ; carry: above one
+  jr c,.cwx      ; no part a word
+  pop hl
+  push hl        ; the low
+  ld de,$8000    ; -32768
+  call rgExt     ; the low
+
+.cw1:
+  pop hl         ; the low
+  ld de,4        ; four on
+  add hl,de      ; the high
+  push hl        ; kept
+  call rgFitW    ; a word?
+  pop hl
+  ret z          ; it is: no carry
+  push hl        ; kept
+  inc hl         ; its sign
+  inc hl         ; byte
+  inc hl
+  ld a,(hl)      ; byte 3
+  pop hl
+  rla            ; carry: negative
+  ret c          ; below one
+  ld de,$7FFF    ; 32767
+  call rgExt     ; the high
+  or a           ; no carry
+  ret
+
+.cwx:
+  pop hl         ; drop it
+  ret            ; carry set
 
 ; DE = HL \ 2^RGK. A and B change.
 

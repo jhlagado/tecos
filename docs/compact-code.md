@@ -374,6 +374,29 @@ One more rewrite helps here: a load on the left of `+` or `*` moves to
 the right of a computed value, so `SC%+QT%*2` becomes `QT% 2 mul SC% add`,
 which needs no `PUSH`.
 
+Relations, `NOT`, `AND`, `OR` and `XOR` join the recording. A relation
+compares two words exactly and gives -1 or 0; the logic operators narrow
+each operand to a word, ILLEGAL QUANTITY outside it, and combine the bits.
+A truth value, -1 or 0, lives in `A` as FFh or 00h while relations and
+logic combine it, through `PUSH AF`, `POP DE` and `AND D`, `OR D` or `XOR
+D`. An `IF`'s condition is not narrowed: it jumps to the false branch.
+Its own relation jumps on the flags, and an `AND` of two relations or
+logic tests each in turn, unless skipping the right one could skip an
+error. `NOT` of a relation becomes the opposite relation. A relation of a
+value past a word, and a condition past a word, keep the existing path.
+
+| Condition, with `THEN X%=1` | Baseline bytes | Cycles | Pipeline bytes | Cycles |
+| --- | ---: | ---: | ---: | ---: |
+| `OK%=255 AND MD%=21` | 780 | 3,480 | 40 | 470 |
+| `LI%<>1 AND LI%<>4 AND LI%<>6` | 828 | 4,774 | 52 | 525 |
+| `CL%=0 OR TU%<230` | 780 | 3,523 | 54 | 538 |
+| `GT%` | 45 | 1,396 | 24 | 394 |
+
+Figures are loop slopes in complete programs, statement marker and the
+`X%=1` included; the baseline bytes include modules Caverns links anyway.
+Caverns drops from 39,609 logical bytes to 38,514, and from 39,680 file
+bytes to 38,528.
+
 Complete assignments, from `LD HL,(I%)` through `LD (A%),HL`. Baseline
 figures leave out the 4-byte statement marker. Its cycles are loop
 slopes at `I%` = -7 and 7, which leave out start-up work:
@@ -421,11 +444,14 @@ speed on the second.
 BAZC now runs the pipeline, without the interval guard, when the simple
 path in `intLet` declines a scalar `%` assignment. `range.asm` holds the
 recording callbacks and the rewrites, `rganal.asm` the analysis,
-`rgemit.asm` admission and emission, and `rgwide.asm` the wide region.
+`rgemit.asm` admission and emission, `rgwide.asm` the wide region and
+`rglogic.asm` relations, logic and `IF` conditions.
 Records are three bytes, and descriptors are two. The descriptor's top
 bits mark a step that checks itself, one that works in `C:HL`, a value
-widened for one, and the 24-bit check, so emission stays a single pass
-over the records.
+widened for one, the 24-bit check, a truth held in `A` and a step in an
+`IF`'s jump mode, so emission stays a single pass over the records. Each
+step's parent decides whether it is narrowed: the result, unless it is a
+condition, and an operand of `\`, `NOT`, `AND`, `OR` or `XOR`.
 
 Sixteen records is the limit of an expression's complexity, by
 decision: a longer one keeps the general path. No assignment in Caverns
@@ -440,21 +466,23 @@ rules. Run with `guard: false`, it decides exactly as BAZC does, so the
 host stays the reference.
 
 - [qualify-range-port.mjs](../tools/qualify-range-port.mjs) assembles the
-  four files with native TAS and a driver that stands in for the
+  five files with native TAS and a driver that stands in for the
   compiler's emitter. The driver keeps its workspace, from `WORK.ASM`'s
   range block, and its buffer and stack in fixed areas below 8000h, since
-  Tecos banks 8000h to BFFFh during its own disk work. For all 38
+  Tecos banks 8000h to BFFFh during its own disk work. For all 56
   fixtures BAZC can record, the port and the host agree on admission,
   rewritten records, descriptors and emitted bytes.
 - `qualify-range-pipeline.mjs`, given the new `BAZC.COM`, compiles each
-  fixture and runs it as above. All 37 fixtures with a reference match
-  it.
+  fixture and runs it as above, a condition as `IF ... THEN A%=-1 ELSE
+  A%=0`. All 55 fixtures with a reference match it.
 - The `range` group of `qualify-native-slice.mjs` covers the seeds at
   their signed endpoints, a byte-sized dividend, self-assignment, colon and
   `ELSE` continuation, an out-of-range store, fallbacks and malformed
   input. It also covers the Caverns statements over word edges, with
-  intermediates past a word and a failing store. It checks for the exact
-  code in each executable.
+  intermediates past a word and a failing store, and conditions with
+  `ELSE`, `THEN` a line, `IF ... GOTO` and a nested `IF`, logic in
+  assignments and a failing logic operand. It checks for the exact code
+  in each executable.
 
 Complete assignments in BAZC measure as the host predicted, for example
 22 bytes and 90 to 103 cycles for `(I%\4)+1`. `I%*-4` still takes the
@@ -465,14 +493,15 @@ constant other than ±2^k, such as `I%*10+5`, keeps the existing path.
 
 | Cost | Before | After |
 | --- | ---: | ---: |
-| Packed `BAZC.COM` | 13,824 bytes | 16,128 bytes |
-| Code and data | 18,070 bytes | 21,138 bytes |
-| Workspace | 2,003 bytes | 2,157 bytes |
-| `BSSBASE` | 4800h | 5500h |
-| Stack top | 52D3h | 5E6Dh |
+| Packed `BAZC.COM` | 13,824 bytes | 17,024 bytes |
+| Code and data | 18,070 bytes | 22,481 bytes |
+| Workspace | 2,003 bytes | 2,176 bytes |
+| `BSSBASE` | 4800h | 5A00h |
+| Stack top | 52D3h | 6380h |
 
-The wide region costs 358 bytes of code and moved `BSSBASE` up two pages,
-which takes 512 bytes from the line table that grows from the stack top.
+The wide region costs 358 bytes of code, and relations, logic and
+conditions 1,343 more. `BSSBASE` moved up seven pages for them, which
+takes 1,792 bytes from the line table that grows from the stack top.
 
 BAZC had grown close to the symbol space of native TAS. Two changes
 gave it room:

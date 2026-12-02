@@ -40,12 +40,12 @@ assert.equal(compile('I%*10+J%', {guard: false}).admitted, false, 'a wide produc
 const VARS = new Set(['I%', 'J%', 'K%']);
 let evaluations = 0;
 for (const f of FIXTURES) {
-  const r = compile(f.text);
+  const r = compile(f.text, {condition: f.condition});
   assert.equal(r.admitted, f.admit, f.text + ': ' + (r.reason ?? 'admitted'));
   if (!r.rpn || r.recorded.some(o => o.op === 'div' || (o.op === 'load' && !VARS.has(o.name)))) continue;
   for (const env of environments(r.recorded)) {
     const trace = [];
-    const p = reference(r.recorded, env), q = reference(r.rpn, env, trace);
+    const opt = {condition: f.condition}, p = reference(r.recorded, env, undefined, opt), q = reference(r.rpn, env, trace, opt);
     assert.ok(!p.inexact && p.error === q.error && p.value === q.value, f.text + ' at ' + JSON.stringify(env));
     if (r.facts) trace.forEach((v, i) => {
       const [lo, hi] = bounds(r.facts[i]);

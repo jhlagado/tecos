@@ -1,7 +1,7 @@
 // Expressions for the range-analysis pipeline, each the value of A% = ...
-// with integer variables I%, J% and K%. admit says whether the pipeline
-// compiles it to integer code; same pairs show where a proven range
-// changes the code chosen for the same operations.
+// or an IF's condition, with integer variables I%, J% and K%. admit says
+// whether the pipeline compiles it to integer code; same pairs show where
+// a proven range changes the code chosen for the same operations.
 export const FIXTURES = [
   // The three acceptance seeds, through one path.
   {text: '(I%\\2)+3', admit: true, note: 'seed: 16 signed bits, so no store check'},
@@ -50,6 +50,27 @@ export const FIXTURES = [
   {text: '(I%*4+J%)\\8+K%', admit: true, note: 'a wide dividend, then one ADC'},
   {text: '(I%*4+J%)\\8*4+K%', admit: true, note: '\\ (8*4): one wide dividend'},
   {text: '((I%*4+J%)\\8)*4+K%', admit: true, note: 'two wide regions'},
+
+  // Relations and logic. condition: the value is an IF's, which jumps to
+  // its false branch when the value is zero; the rest are A% = ....
+  {text: 'I%=255 AND J%=21', condition: true, admit: true, note: 'CAVERNS 720: two compares, two jumps'},
+  {text: 'I%<>1 AND I%<>4 AND I%<>6', condition: true, admit: true, note: 'CAVERNS: three jumps'},
+  {text: 'I%=0 OR J%<230', condition: true, admit: true, note: 'CAVERNS 1010: truths in A'},
+  {text: 'I%', condition: true, admit: true, note: 'IF GT% THEN'},
+  {text: 'NOT I%>J%', condition: true, admit: true, note: 'NOT of > is <='},
+  {text: 'I%\\2>=J%', condition: true, admit: true, note: 'an order, no swap'},
+  {text: 'I%<=J%\\2-1', condition: true, admit: true, note: 'a computed right operand, swapped'},
+  {text: 'I%\\2+J%\\2', condition: true, admit: true, note: 'a sum tested for zero'},
+  {text: 'I%+J%', condition: true, admit: false, note: 'a condition past a word'},
+  {text: '(I%\\2<J%) XOR (J%>0)', condition: true, admit: true, note: 'XOR of truths'},
+  {text: 'I%>J%', admit: true, note: 'a relation as a value'},
+  {text: 'I% AND 7', admit: true, note: 'bytewise AND with a literal'},
+  {text: 'I% OR J%', admit: true, note: 'bytewise OR'},
+  {text: 'NOT I%', admit: true, note: 'complement'},
+  {text: '(I%+1) AND J%', admit: true, note: 'an operand narrowed: one ADC check'},
+  {text: '(I%<0) OR (J%=1)', admit: true, note: 'truths combined in A'},
+  {text: 'I%*2 AND 255', admit: true, note: 'a wide operand narrowed'},
+  {text: 'I%+1<J%', condition: true, admit: false, note: 'a relation of a value past a word'},
 
   // The existing path keeps these.
   {text: 'I%*10+J%', admit: false, note: 'a wide product by 10'},

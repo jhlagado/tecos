@@ -1004,5 +1004,18 @@
     "rgNeg24",
     "rgPost",
     "rgPushC"
+  ],
+  "src/rglogic.asm": [
+    "rngIf",
+    "rgParent",
+    "rgTakA",
+    "rgMark",
+    "rgRelW",
+    "rgTop",
+    "rgPush",
+    "rgEmLg",
+    "rgMrk",
+    "rgIdxA",
+    "rgPostL"
   ]
 }
