@@ -1,0 +1,40 @@
+{
+  "status": "Qualified historical compiler-only phase; integrated with final restored prose on main",
+  "compilerCommit": "eee4ee6",
+  "COMBytes": 29056,
+  "logicalBytes": 28946,
+  "sourceUnchanged": true,
+  "shellTPA": 41984,
+  "dynamicSpaceBeforeInitialAllocations": 12270,
+  "plan": "Origo studies/p3-tec-os/release-roadmap.md, Phase 3b",
+  "focusedGameTests": 20,
+  "serviceLoadedVectorTests": 2,
+  "coalesceChecks": 3,
+  "viewerNativeTests": 11,
+  "freshBrowserTrialPassed": true,
+  "initialStrictAttempt": "Stopped after two stale directory-write-count expectations; both affected checks and speed gate pass after exact count correction",
+  "directoryWrites": {
+    "oldTwoExtentOutput": 6,
+    "newSingleExtentOutput": 3
+  },
+  "maximumWriteLimitUnchanged": 168,
+  "timingPercentChange": 1.8248306509304868,
+  "strictRuns": [
+    {
+      "tests": 1432,
+      "pass": 1432,
+      "fail": 0,
+      "skipped": 0,
+      "logSha256": "35683d318a4be1528d9ffd28c02dd153198675694513dd15b54c8b0671fd0698"
+    },
+    {
+      "tests": 1432,
+      "pass": 1432,
+      "fail": 0,
+      "skipped": 0,
+      "logSha256": "ce6fc8c242f12495653e48e95cef0d5e6274288a4bbdcaa51edca1455e7c5b1a"
+    }
+  ],
+  "recordScope": "Before prose restoration: sizes, hashes and unchanged-source statements are historical",
+  "finalIntegration": "../caverns-prose-restoration/qualification.json"
+}

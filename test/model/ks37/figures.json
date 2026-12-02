@@ -1,0 +1,99 @@
+{
+  "commit": "38048e0",
+  "baseline": "1c0eb18",
+  "ted": {
+    "source": "jhlagado/thorium 8fcc6ea, dist/TED.COM",
+    "bytes": 11781,
+    "sha256": "9a9936cf9daeb285b585470faaf6f5885926c8aa00c227de2fafe79f762a413e",
+    "symbols": {
+      "CURSOR": "24CAh",
+      "TEXCAP": "2551h"
+    }
+  },
+  "textRoom": {
+    "read": "TED X.ASM on the built starter card, TEXCAP at 2551h, at ks37-fix",
+    "serialNoDisplay": {
+      "tpa": 46869,
+      "text": 33067,
+      "loaded": "none: PICO.SVC? and GLCD.SVC?"
+    },
+    "picoOnly": {
+      "tpa": 45312,
+      "text": 31510,
+      "loaded": "PICO.SVC"
+    },
+    "glcdOnly": {
+      "tpa": 45312,
+      "text": 31510,
+      "loaded": "GLCD.SVC"
+    },
+    "bothAsBooted": {
+      "tpa": 45312,
+      "text": 31510,
+      "loaded": "PICO.SVC; GLCD.SVC gives way, GLCD.SVC?"
+    },
+    "bothAfterConUc1": {
+      "tpa": 43776,
+      "text": 29974,
+      "loaded": "PICO.SVC and GLCD.SVC"
+    },
+    "floors": {
+      "noDisplay": 33052,
+      "asBooted": 31000,
+      "note": "KG39 is restated from these figures"
+    }
+  },
+  "rom": {
+    "bytes": 14947,
+    "sha256": "6f3e7467744ec00ee6a727c5a62c910e7b64b4ccc3fa622d778ea0b0c15b82f1",
+    "unchangedFrom": "1c0eb18"
+  },
+  "tpa": 46869,
+  "starter": {
+    "files": [
+      {
+        "name": "MOUNT.COM",
+        "bytes": 670,
+        "sha256": "e8db95fa4f3ea5b3f95214fac9d522ca4a555825792d13ee4ac25b5f0c22957e"
+      },
+      {
+        "name": "PICO.SVC",
+        "bytes": 1378,
+        "sha256": "2786ee2be3f435175f8a4db8be8356b0979d0ee5cf3b553321adc64ea27df3ee"
+      },
+      {
+        "name": "GLCD.SVC",
+        "bytes": 1597,
+        "sha256": "072f939f9faf9197f587a15961bf41d92d9be1f4dec2d91a60876d67874f0fcb"
+      },
+      {
+        "name": "STARTUP.CMD",
+        "bytes": 21,
+        "sha256": "3b8024d462c98e93ca315fcbd3454d0a2c5463bde78e6e0111937cb294034d53"
+      },
+      {
+        "name": "TED.COM",
+        "bytes": 11781,
+        "sha256": "9a9936cf9daeb285b585470faaf6f5885926c8aa00c227de2fafe79f762a413e"
+      },
+      {
+        "name": "TAS.COM",
+        "bytes": 10295,
+        "sha256": "45c0cf054c089163b18d40d9d009715d01a691ffee1c797a61333c3fb7963bd2"
+      }
+    ],
+    "blockBytes": 2048,
+    "failInput": "main at 1c0eb18: 13 files on A:, among them EDIT.COM, VOLS.COM, README.TXT, TERM, DEMO, PROBE, PICO40.SVC and PICO32.SVC",
+    "roomOnA": {
+      "statement": "A statement, not a gate: A: holds six files and has 1,007,616 bytes free in 2 KiB blocks, against 14,336 for THOR.PRJ, .SES, .ERR, .$$$ and .BAK at a block each and a 4 KiB source",
+      "free": 1007616,
+      "need": 14336
+    },
+    "widths": "pinned in the recipe by SHA-256: PICO.SVC, PICO40.SVC and PICO32.SVC, served from files/ for the page, not on the card"
+  },
+  "limits": [
+    "TED takes no drive in its argument: TED B:X.ASM is EDIT error 01. The CCP looks for TAS on the current drive only, so work on B: copies TED.COM and TAS.COM there.",
+    "THOR.SES holds the last file's name and place; one copied from another card names that card's file and place. Stated, not tested.",
+    "The round fixes its error by typing ';': the matrix keyboard has no key for DEL (7Fh)."
+  ]
+}

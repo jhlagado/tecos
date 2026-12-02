@@ -1,0 +1,87 @@
+{
+  "from": "b025dbb",
+  "what": "the ST7920's graphics RAM, SHA-256 to 16 hex digits, after each command: b025dbb's driver's screens, retaken under the shell once its prompt named the volume, and from PUT 4 S.COM to DIR E: once PUT.COM took the place of SAVE; three editing screens retaken when buffered input stopped echoing matrix navigation, with held-input assertions and no synthetic CR after the up/down history round trip",
+  "bdosVector": 46854,
+  "screens": [
+    {
+      "line": "PROBE\r",
+      "gdram": "079b0f98efe14342"
+    },
+    {
+      "line": "TERM\r",
+      "gdram": "6a69d440745e6706"
+    },
+    {
+      "line": "TERM S\r",
+      "gdram": "5a6d73717a696edc"
+    },
+    {
+      "line": "INSDEL\r",
+      "gdram": "a0168847feb752d8"
+    },
+    {
+      "line": "REGION\r",
+      "gdram": "e1015230e71d233c"
+    },
+    {
+      "line": "FLIP\r",
+      "gdram": "68bb97d039673be1"
+    },
+    {
+      "line": "VIDMODE\r",
+      "gdram": "a729c5e65503aac1"
+    },
+    {
+      "line": "COPY DATA.BIN B:DATA.CPY\r",
+      "gdram": "f6945ac3fe8ee09c"
+    },
+    {
+      "line": "DIR B:\r",
+      "gdram": "c42b7de8cf018369"
+    },
+    {
+      "line": "PUT 4 S.COM\r",
+      "gdram": "67985204b69fd5ce"
+    },
+    {
+      "line": "TYPE S.COM\r",
+      "gdram": "119397862913a390"
+    },
+    {
+      "line": "ERA S.COM\r",
+      "gdram": "2c05a33024d3bd20"
+    },
+    {
+      "line": "TYPE LINES.TXT\r",
+      "gdram": "4db45461bbd9660d"
+    },
+    {
+      "line": "ABC\b\b\u0015XYZ\u0012\u0005Q\r",
+      "gdram": "0c292ef6077e3f18"
+    },
+    {
+      "line": "\u0003",
+      "gdram": "0c292ef6077e3f18"
+    },
+    {
+      "line": "PUT 1 C:X.COM\r",
+      "gdram": "15551ff355da082e"
+    },
+    {
+      "line": "DIR E:\r",
+      "gdram": "5e8c8eb0a20c884e"
+    },
+    {
+      "line": "E:\r",
+      "gdram": "5888d5741f99c822"
+    },
+    {
+      "line": "A:\r",
+      "gdram": "2ba5e1e7af89e781"
+    },
+    {
+      "line": "CONOUT\r",
+      "gdram": "a345ebd66baa7e65"
+    }
+  ]
+}

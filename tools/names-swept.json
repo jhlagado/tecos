@@ -1,0 +1,8 @@
+[
+  "drivers/mon3.asm",
+  "drivers/mon3api.asm",
+  "drivers/mon3io.asm",
+  "drivers/mon3hex.asm",
+  "drivers/mon3gfx.asm",
+  "src/cpm/ccpterm.asm"
+]

@@ -1,0 +1,116 @@
+CAVERNS
+-------
+
+Copyright (c) 1982-83 John Hardy. Dreamcards.
+Released under the GNU General Public License in 2019.
+
+Caverns is a text adventure written in 1982 for the Sinclair ZX81.
+John Hardy and Ken Stone ported it to the VIC-20, and the Microbee
+edition followed in 1983. The recovered MicroWorld BASIC version is
+the basis of this Tecos edition, revised with the original author.
+
+
+THE LEGEND OF SVARTALFHEIM
+------------------------
+
+Deep in the icy mountains of northern Iotunheim there lived a small
+band of elves who called themselves the Great Sons of Svartalfheim.
+
+These elves worked day and night deep underground in the limestone
+caves, mining for precious minerals which they fashioned into
+jewellery. So prized were their products that merchants and traders
+came from distant Asgar and Fenris to purchase them. The elves became
+very prosperous and built a mighty empire deep underground which
+linked all the mines to a central city.
+
+Then one day the King of the Danes, who was a very greedy man, sent his
+troops into the mines to sack the golden city. Every elf found was to
+be brought to the Royal Palace to work in the foundry. This was done
+and all the inhabitants of Svartalfheim were forced to live within
+the city walls.
+
+Suddenly, to the surprise of all around, the elves began to die as if
+of some strange illness. Nothing could be done to save them and within
+a few weeks all of the elves were dead and their wonderful gifts lost
+forever. The King was furious and executed several of his courtesans,
+but the damage had already been done.
+
+Centuries passed and the story of Svartalfheim faded from memory until
+one day a goatherd called Peter ran into town with an incredible story.
+
+'Way up in the hills,' he said, 'is the entrance to a cave guarded by
+a green serpent that breathes flames!'
+
+Peter told a story of how he managed to escape the fiery breath of
+the dragon and found a tiny room filled with more gold and silver
+than he could possibly carry. The only jewel he could bring back to
+prove his story was a tiny ruby ring which had obviously been crafted
+with great skill.
+
+Peter led a group of his fellow villagers back up into the mountains
+beyond Mount Ymir, but they were all killed in a rockfall before they
+could reach the entrance. So Svartalfheim was once again lost and
+stories of its hidden treasures became myths.
+
+It is four hundred years since the days of Peter the goatherd and you
+have come to Iotunheim to search for the treasure yourself. You
+followed the valley to a forest in the foothills of Ymir and set up
+a base in a small hut which at one time belonged to a hermit.
+
+From John Hardy's recovered Microbee introduction,
+jhlagado/caverns, src/caverns-intro.basic, lines 22-38.
+
+
+THE QUEST
+---------
+
+Find the lost treasures and bring them back to the hut. When you
+return through its locked door with the key, carried treasures are
+deposited and your score and ranking are shown. Treasures count
+double at home. The highest score is 126. You can leave the hut
+again to explore or type QUIT to finish.
+
+Take the compass before leaving. Read what you find and pay attention
+to signs of danger. A crystal lights the caves, but its glow fades as
+the adventure goes on.
+
+
+COMMANDS
+--------
+
+Commands work in upper or lower case. Type HELP for a short reminder.
+
+  N, S, E, W               Move. Full direction names also work.
+  UP, DOWN                 Climb where there is a way.
+  LOOK                     Describe your surroundings again.
+  INVENTORY                List what you carry. LIST and I also work.
+  SCORE                    Check your score.
+  TAKE COMPASS             Pick something up. GET also works.
+  DROP COMPASS             Put something down. PUT also works.
+  USE KEY                  Try an object's usual purpose.
+  ATTACK TROLL WITH SWORD  Specify a weapon when you attack.
+  SAVE                     Save one checkpoint to CAVERNS.SAV.
+  RESTORE or LOAD          Return to that checkpoint.
+  QUIT                     Show your score and ranking.
+
+SAVE replaces the previous checkpoint. You can RESTORE after dying
+or after typing Y to start again. The checkpoint is the file
+CAVERNS.SAV on the current drive, so it lasts after you exit the game
+or power off. A restored fight can play out differently.
+
+At the end of an adventure, Y starts again, N returns to Tecos and
+RESTORE resumes your saved game. HELP, LOOK, INVENTORY, SCORE, SAVE
+and RESTORE cost no turns.
+
+
+STARTING THE GAME
+-----------------
+
+From the Tecos SYSTEM volume, type:
+
+  CON PICO 80
+  BAZC CAVERNS
+  CAVERNS
+
+BAZC compiles CAVERNS.BAS into CAVERNS.COM. Once compiled, type CAVERNS
+to play again.

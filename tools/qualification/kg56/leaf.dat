@@ -1,0 +1,17 @@
+{
+  "kind": "P3_KG56_COMMAND02_ALLOCATION",
+  "runtimeAuthority": false,
+  "job": "warm",
+  "offerSha256": "2ed886c3ca8fe4455ab1e36d0f5c3b68718e29ff2a4ccf002541fa2aa11f4e97",
+  "launcherSha256": "797b58e1714805b9b09b9d551cf1b17b0595f8b2e939be280c0494b22bed87ef",
+  "budget": {
+    "sampledMB": 600,
+    "heapMB": 450,
+    "hardSeconds": 120,
+    "jobs": 1,
+    "queueWait": 0
+  },
+  "sourceAllocation": "898d8b87",
+  "proofContextSha256": "687ad3d6b0bb0dacf9ba65ecd7164dadf61336931384030daa89a63f73c7702d",
+  "execution_performed": false
+}

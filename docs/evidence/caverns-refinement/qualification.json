@@ -1,0 +1,41 @@
+{
+  "sourceSha256": "185bb4709672a498586078f440138495781afa375406dcf0c3561ab9cd629f5f",
+  "comSha256": "85d3d03241f964269e872857351d47a168d5dc4b47bb947b6e9e1763b934be16",
+  "comBytes": 39808,
+  "compilerSha256": "41f96c2716274327fd84180b3cadbb277a8d4f7faacf95b0e31fe3fdceb0acc6",
+  "librarySha256": "3c77dccda2221616dd2573183f137d5d4131218b9f024b521982c44b0567bc64",
+  "nativeGameScenarioAndTedTests": 15,
+  "starterTests": 19,
+  "fullScore": 126,
+  "questMoves": 135,
+  "roomsVisited": 54,
+  "shellTPA": 42496,
+  "starterRecipe": 17,
+  "starterCavernsFiles": [
+    "CAVBASIC.BAS",
+    "CAVERNS.TXT"
+  ],
+  "scenarioFormat": "CVB2",
+  "loader": {
+    "gameSha256": "85d3d03241f964269e872857351d47a168d5dc4b47bb947b6e9e1763b934be16",
+    "launcherSha256": "49d1cc56f3634c7927fcd843531151ad1ee6573fd39c5a0cbf16a3017e77a0a9",
+    "launcherBytes": 39808,
+    "overlayBytes": 348,
+    "availableOverlayBytes": 388,
+    "entry": 2247,
+    "resume": 2635,
+    "rng": 32487
+  },
+  "physicalTEC1GTested": false,
+  "viewerTrial": {
+    "tested": true,
+    "browser": "system Chromium, headless",
+    "profile": 80,
+    "sourceOnlyStarterCompiled": true,
+    "downloadedCOMMatchesQualified": true,
+    "exportAndFreshContextRestore": true,
+    "viewerCommit": "7dee8f32e2bcca0d1139c79ea2bd0d2e102bbdfe",
+    "tecOSCommit": "2bd6b0a0c4f046cede63bcfedeec8f8885091954",
+    "viewerNativeTests": 2
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "P3_KG56_WARM01_METER_ALLOCATION",
+  "runtimeAuthority": false,
+  "job": "warm",
+  "meterSha256": "80f49c8525ba9f06a03538c0107d964258ea36dfb2e61572822527bf162881be",
+  "meterOfferSha256": "2e4f1c66f792233b156c837bbf1b8a2325aeb9d192a18d2bdcb67efe0f243158",
+  "readyOfferSha256": "2ed886c3ca8fe4455ab1e36d0f5c3b68718e29ff2a4ccf002541fa2aa11f4e97",
+  "collectorSha256": "797b58e1714805b9b09b9d551cf1b17b0595f8b2e939be280c0494b22bed87ef",
+  "leafAllocationSha256": null,
+  "preflightSha256": null,
+  "packetCommit": null
+}

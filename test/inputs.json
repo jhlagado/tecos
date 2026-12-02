@@ -1,0 +1,245 @@
+{
+  "note": "Application inputs from outside this repository, pinned by SHA-256 (test/lib/inputs.mjs). Each is read from env, else .inputs/, else default relative to this repository, where `npm run inputs` fetches it from its repo at its commit. Recorded from the checkouts at the commits named in source.",
+  "inputs": {
+    "TAS.COM": {
+      "env": "TAS_COM",
+      "default": "../tas/dist/TAS.COM",
+      "source": "jhlagado/tas 9f3fa5c, dist/TAS.COM",
+      "repo": "jhlagado/tas",
+      "commit": "9f3fa5c1a640fe43a82a2ea75711741f501c4fae",
+      "path": "dist/TAS.COM",
+      "bytes": 11173,
+      "sha256": "570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d"
+    },
+    "TED.COM": {
+      "env": "TED_COM",
+      "default": "../ted/dist/TED.COM",
+      "source": "jhlagado/ted 716ce03, dist/TED.COM",
+      "repo": "jhlagado/ted",
+      "commit": "716ce039f2c15a3fd6e4ffaca3f631f8ad93f08b",
+      "path": "dist/TED.COM",
+      "bytes": 16208,
+      "sha256": "18c247a308982fa0d9b2bf673fb18a43357cd65a54798995f03b7c7da63ec836"
+    },
+    "BAZC.COM": {
+      "env": "BAZC_COM",
+      "default": "../baza/dist/BAZC.COM",
+      "source": "jhlagado/baz 4701e7c, dist/BAZC.COM",
+      "repo": "jhlagado/baz",
+      "commit": "4701e7cf74ebda9858d1d08897cba530fc6be4c1",
+      "path": "dist/BAZC.COM",
+      "bytes": 13824,
+      "sha256": "0a09903a7a3e5cf38873c60e5f9950ec82c557f72eb9d22c05e9301427ecf0d5"
+    },
+    "BAZC.RTL": {
+      "env": "BAZC_RTL",
+      "default": "../baza/dist/BAZC.RTL",
+      "source": "jhlagado/baz 4701e7c, dist/BAZC.RTL",
+      "repo": "jhlagado/baz",
+      "commit": "4701e7cf74ebda9858d1d08897cba530fc6be4c1",
+      "path": "dist/BAZC.RTL",
+      "bytes": 13568,
+      "sha256": "427b0275aecf98f1eacdca89a39c25c47a7ef69f6e2cf63b5a011f61a87ae359"
+    },
+    "BAZ.COM": {
+      "env": "BAZ_COM",
+      "default": "../baza/dist/BAZ.COM",
+      "source": "jhlagado/baz 4701e7c, dist/BAZ.COM",
+      "repo": "jhlagado/baz",
+      "commit": "4701e7cf74ebda9858d1d08897cba530fc6be4c1",
+      "path": "dist/BAZ.COM",
+      "bytes": 22272,
+      "sha256": "5dd7c7a94016a177bb9fa23431e4eb0fb69b7c9743ea25ee8de1fa28086d1387"
+    },
+    "BOUNCE.BAS": {
+      "env": "BOUNCE_BAS",
+      "default": "../baza/examples/BOUNCE.BAS",
+      "source": "jhlagado/baza 7beac04, examples/BOUNCE.BAS",
+      "repo": "jhlagado/baza",
+      "commit": "7beac04497888664c7d092b9d168ef538c0d9346",
+      "path": "examples/BOUNCE.BAS",
+      "bytes": 5187,
+      "sha256": "b886676a13d5a3f7de57d765acbc00bd0b1c025d1c913125d013ff56cc396eb3"
+    },
+    "MON3.SVC": {
+      "env": "MON3_SVC",
+      "default": "../tecos-mon3/artifacts/MON3.SVC",
+      "source": "jhlagado/tecos-mon3 d8b1666, artifacts/MON3.SVC",
+      "repo": "jhlagado/tecos-mon3",
+      "commit": "d8b166657f7a04edc146f145d469042e2d260311",
+      "path": "artifacts/MON3.SVC",
+      "bytes": 3093,
+      "sha256": "9368be525c91208cfe20364a4bd4e848082cd61d606ad69c796e951ed65f0058"
+    },
+    "MRUN.COM": {
+      "env": "MRUN_COM",
+      "default": "../tecos-mon3/artifacts/MRUN.COM",
+      "source": "jhlagado/tecos-mon3 d8b1666, artifacts/MRUN.COM",
+      "repo": "jhlagado/tecos-mon3",
+      "commit": "d8b166657f7a04edc146f145d469042e2d260311",
+      "path": "artifacts/MRUN.COM",
+      "bytes": 630,
+      "sha256": "ac74f36b81f9a96d1e5840bb0042403394e812f335ba256250342243fb54a1ea"
+    },
+    "MON3.BIN": {
+      "env": "MON3_BIN",
+      "default": "../debug80-tec1g-mon3/roms/tec1g/mon-3/mon3.bin",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, roms/tec1g/mon-3/mon3.bin",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "roms/tec1g/mon-3/mon3.bin",
+      "bytes": 16384,
+      "sha256": "9eacfdc8ef5937a27a39cf4a10a3479334695b8fb94d1076a58a8306f144c1ac"
+    },
+    "MON3 lcd-test.asm": {
+      "env": "MON3_LCD_TEST_ASM",
+      "default": "../debug80-tec1g-mon3/src/lcd-test.asm",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/lcd-test.asm",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/lcd-test.asm",
+      "bytes": 1903,
+      "sha256": "5186a0b6f272446000546b298645225f6d8ec319cb762c93aa15ce48fd9a63e8"
+    },
+    "MON3 serial.asm": {
+      "env": "MON3_SERIAL_ASM",
+      "default": "../debug80-tec1g-mon3/src/serial.asm",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/serial.asm",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/serial.asm",
+      "bytes": 3276,
+      "sha256": "0def08ed176b8d55b92fb7820a28c9ca755e68e86666655e2c66327544e86984"
+    },
+    "MON3 matrix-demo.asm": {
+      "env": "MON3_MATRIX_DEMO_ASM",
+      "default": "../debug80-tec1g-mon3/src/matrix-demo.asm",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/matrix-demo.asm",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/matrix-demo.asm",
+      "bytes": 1989,
+      "sha256": "ec1375e425ddc71c33e74e718decc2b6e4406780a4ff6cb592d6a7f72c58c30b"
+    },
+    "MON3 matrix-demo-rgb.asm": {
+      "env": "MON3_MATRIX_DEMO_RGB_ASM",
+      "default": "../debug80-tec1g-mon3/src/matrix-demo-rgb.asm",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/matrix-demo-rgb.asm",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/matrix-demo-rgb.asm",
+      "bytes": 2334,
+      "sha256": "a05216db536762ebe4210cc4ab5997ea7f15fa80d9db34e06e674154415c1905"
+    },
+    "MON3 matrixz80.asm": {
+      "env": "MON3_MATRIXZ80_ASM",
+      "default": "../debug80-tec1g-mon3/src/matrixz80.asm",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/matrixz80.asm",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/matrixz80.asm",
+      "bytes": 1093,
+      "sha256": "21a5b4ca8c6f50f57836d117a3ec5dc417487d0907d79f5dba090b80838fc1fa"
+    },
+    "MON3 glcd-mad.asm": {
+      "env": "MON3_GLCD_MAD_ASM",
+      "default": "../debug80-tec1g-mon3/src/glcd-mad.asm",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/glcd-mad.asm",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/glcd-mad.asm",
+      "bytes": 13372,
+      "sha256": "211c6466f17bbe1585e37498f70349f5a99a53f310bc6b8cec3231f2c098904c"
+    },
+    "MON3 glcd-maze.asm": {
+      "env": "MON3_GLCD_MAZE_ASM",
+      "default": "../debug80-tec1g-mon3/src/glcd-maze.asm",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/glcd-maze.asm",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/glcd-maze.asm",
+      "bytes": 10989,
+      "sha256": "0460766848c74abc8c7832676357daf1414714f585b5e597248793c03ca963b2"
+    },
+    "MON3 glcd-text.asm": {
+      "env": "MON3_GLCD_TEXT_ASM",
+      "default": "../debug80-tec1g-mon3/src/glcd-text.asm",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/glcd-text.asm",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/glcd-text.asm",
+      "bytes": 1318,
+      "sha256": "80a810a7b209f8accef2e54d95ba6bfd51d00a79f91e2bbc38c7057e804dbe2b"
+    },
+    "MON3 glcd-3d.asm": {
+      "env": "MON3_GLCD_3D_ASM",
+      "default": "../debug80-tec1g-mon3/src/glcd-3d.asm",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/glcd-3d.asm",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/glcd-3d.asm",
+      "bytes": 34634,
+      "sha256": "cb65f6beabbb61027aaa2040d288d910bef286963327c90e55cdd2dfe3473809"
+    },
+    "MON3 glcd-demo.asm": {
+      "env": "MON3_GLCD_DEMO_ASM",
+      "default": "../debug80-tec1g-mon3/src/glcd-demo.asm",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/glcd-demo.asm",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/glcd-demo.asm",
+      "bytes": 711,
+      "sha256": "cfa7d1a20d732ba759dae3f462e52d684f2f66ac1411ecd48253cd6deece985f"
+    },
+    "MON3 glcd_library.z80": {
+      "env": "MON3_GLCD_LIBRARY_Z80",
+      "default": "../debug80-tec1g-mon3/src/lib/glcd_library.z80",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/lib/glcd_library.z80",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/lib/glcd_library.z80",
+      "bytes": 86524,
+      "sha256": "205159613975000b5945496d72f4726ecef7ddd6a44ce0ac32fc2c3ab6f6a1a6"
+    },
+    "MON3 glcd_defs.z80": {
+      "env": "MON3_GLCD_DEFS_Z80",
+      "default": "../debug80-tec1g-mon3/src/lib/glcd_defs.z80",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/lib/glcd_defs.z80",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/lib/glcd_defs.z80",
+      "bytes": 412,
+      "sha256": "e1e7c7197eb17ba62d201a2681a9aa9f81521975debd614a35cbdc8bb2e0f6ad"
+    },
+    "MON3 mon3_api.z80": {
+      "env": "MON3_API_Z80",
+      "default": "../debug80-tec1g-mon3/src/lib/mon3_api.z80",
+      "source": "jhlagado/debug80-tec1g-mon3 000c052, src/lib/mon3_api.z80",
+      "repo": "jhlagado/debug80-tec1g-mon3",
+      "commit": "000c052ab857f8cbfe9deaf7dcd3dd23675744c3",
+      "path": "src/lib/mon3_api.z80",
+      "bytes": 3145,
+      "sha256": "e451fed071a8c999952e8ac0f1bfe797984213255978dfd2c1dfadba5e157f25"
+    },
+    "TBUG.SVC": {
+      "env": "TBUG_SVC",
+      "default": "../tbug/dist/TBUG.SVC",
+      "source": "jhlagado/tbug 04ceb4c, dist/TBUG.SVC",
+      "repo": "jhlagado/tbug",
+      "commit": "04ceb4c8330061f9e8f0a2d39883708aee40dece",
+      "path": "dist/TBUG.SVC",
+      "bytes": 11116,
+      "sha256": "796d6668d67479016b1e9a239137175ec234527c2c3573bc2ae655ff21ec7612"
+    },
+    "TBUG.HLP": {
+      "env": "TBUG_HLP",
+      "default": "../tbug/dist/TBUG.HLP",
+      "source": "jhlagado/tbug 04ceb4c, dist/TBUG.HLP",
+      "repo": "jhlagado/tbug",
+      "commit": "04ceb4c8330061f9e8f0a2d39883708aee40dece",
+      "path": "dist/TBUG.HLP",
+      "bytes": 4224,
+      "sha256": "fc1c3cb6ec8fee4175f7582758b5000c9fc8909070f4a362f5abab0fadd7db6f"
+    }
+  }
+}

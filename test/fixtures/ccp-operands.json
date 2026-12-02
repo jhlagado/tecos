@@ -1,0 +1,379 @@
+{
+  "rom": "ks25b",
+  "profile": "debug80",
+  "inputs": [
+    {
+      "input": "DIR",
+      "output": "DIR\r\r\nHELLO.TXT    KEEP.TXT     BIG.BIN      SHELLC.PRL   SHELLE.PRL  \r\n5 files, 978K free\r\nA:SYSTEM>",
+      "calls": "5865d82c2b3359d747cf162f9906a6fcaf3d67a04bd8056cc348c48a061748cf",
+      "peak": 16
+    },
+    {
+      "input": "DIR *.TXT",
+      "output": "DIR *.TXT\r\r\nHELLO.TXT    KEEP.TXT    \r\n2 files, 978K free\r\nA:SYSTEM>",
+      "calls": "fcaad78dac8c27a2c1a15508cbc8061dcb6f8e94404ed6255525dbd102a17e44",
+      "peak": 16
+    },
+    {
+      "input": "DIR B:",
+      "output": "DIR B:\r\r\nFILL0.BIN    FILL1.BIN    FILL2.BIN    FILL3.BIN    FILL4.BIN    FILL5.BIN\r\nFILL6.BIN    FILL7.BIN    FILL8.BIN    FILL9.BIN    FILL10.BIN   FILL11.BIN\r\nFILL12.BIN   FILL13.BIN   FILL14.BIN   TOP0.BIN     TOP1.BIN     TOP2.BIN\r\nTOP3.BIN     TOP4.BIN     TOP5.BIN     TOP6.BIN     TOP7.BIN     TOP8.BIN\r\nTOP9.BIN     TOP10.BIN    TOP11.BIN    TOP12.BIN    TOP13.BIN   \r\n29 files, 0K free\r\nA:SYSTEM>",
+      "calls": "af446b24fa9653e842b40c5a36d5be7783b809454b854b00a37c86d15855ca77",
+      "peak": 14
+    },
+    {
+      "input": "DIR NOFILE.TXT",
+      "output": "DIR NOFILE.TXT\r\r\n0 files, 978K free\r\nA:SYSTEM>",
+      "calls": "1251cd5d953c641bfaf861612538012c5c431285a900c00d332b3b1939468026",
+      "peak": 16
+    },
+    {
+      "input": "DIR <",
+      "output": "DIR <\r\r\n<?\r\n\r\nA:SYSTEM>",
+      "calls": "86470f476827cf60a4ee2c4b0a6639e9d72dacbf96df299b3a19fe632994cf22",
+      "peak": 14
+    },
+    {
+      "input": "DIR A B",
+      "output": "DIR A B\r\r\nA?\r\n\r\nA:SYSTEM>",
+      "calls": "6959310adcdd18e2c6cf42cb12ce2890b265c699265acdd0302d0aca2b9bed2b",
+      "peak": 14
+    },
+    {
+      "input": "DIR HELLO.TXT X",
+      "output": "DIR HELLO.TXT X\r\r\nHELLO.TXT?\r\n\r\nA:SYSTEM>",
+      "calls": "f96ce791feaeda1943ad215c6095b1b98898466073d424a2a97d86cbff76120f",
+      "peak": 14
+    },
+    {
+      "input": "<",
+      "output": "<\r\r\n<?\r\n\r\nA:SYSTEM>",
+      "calls": "86470f476827cf60a4ee2c4b0a6639e9d72dacbf96df299b3a19fe632994cf22",
+      "peak": 14
+    },
+    {
+      "input": "ABCDEFGHIJ",
+      "output": "ABCDEFGHIJ\r\r\nABCDEFGHIJ?\r\n\r\nA:SYSTEM>",
+      "calls": "798ee8d90238b0e47f780fdbe88acc2c9a14b470fb16ead56f6190fe8cfb8dff",
+      "peak": 14
+    },
+    {
+      "input": "NOSUCH",
+      "output": "NOSUCH\r\r\nNOSUCH?\r\n\r\nA:SYSTEM>",
+      "calls": "2801ee268984316891c01d73b133d852ddf9529ebac96574714a4438da2f3893",
+      "peak": 14
+    },
+    {
+      "input": "B:",
+      "output": "B:\r\r\nB:WORK>",
+      "calls": "d53255cb53542f51a470305c7eb09cd90afbf9f62d7888ea7766ff01d82cd580",
+      "peak": 14
+    },
+    {
+      "input": "A:",
+      "output": "A:\r\r\nA:SYSTEM>",
+      "calls": "615fe2d5ec615ac4ae5982031399ede516d4800f1968777f47d1fbe208387990",
+      "peak": 14
+    },
+    {
+      "input": "TYPE",
+      "output": "TYPE\r\r\nNO FILE\r\nA:SYSTEM>",
+      "calls": "3ea5bf23a57cc69f191c58d367e62e6564c7d16f1e94e17912505799c4b02b74",
+      "peak": 14
+    },
+    {
+      "input": "TYPE HELLO.TXT",
+      "output": "TYPE HELLO.TXT\r\r\nhello\r\n\r\nA:SYSTEM>",
+      "calls": "92ed79cdbcc8863fd1eadb3ea7fa6ce0a6c148d35d62d102635e93ebec7e42cd",
+      "peak": 14
+    },
+    {
+      "input": "TYPE NOFILE.TXT",
+      "output": "TYPE NOFILE.TXT\r\r\nNO FILE\r\nA:SYSTEM>",
+      "calls": "4aa74d8fbe6dc5224c63cc709735f5c7dbf9aa242dd6311270640b8db76c2769",
+      "peak": 14
+    },
+    {
+      "input": "TYPE ABCDEFGHIJ",
+      "output": "TYPE ABCDEFGHIJ\r\r\nABCDEFGHIJ?\r\n\r\nA:SYSTEM>",
+      "calls": "798ee8d90238b0e47f780fdbe88acc2c9a14b470fb16ead56f6190fe8cfb8dff",
+      "peak": 14
+    },
+    {
+      "input": "TYPE <",
+      "output": "TYPE <\r\r\n<?\r\n\r\nA:SYSTEM>",
+      "calls": "86470f476827cf60a4ee2c4b0a6639e9d72dacbf96df299b3a19fe632994cf22",
+      "peak": 14
+    },
+    {
+      "input": "TYPE *.COM",
+      "output": "TYPE *.COM\r\r\n*.COM?\r\n\r\nA:SYSTEM>",
+      "calls": "350aebf4dfb449dda752856ed46f86e1351a5385e886d73d0dde8ea018684d59",
+      "peak": 14
+    },
+    {
+      "input": "TYPE HELLO.TXT X",
+      "output": "TYPE HELLO.TXT X\r\r\nHELLO.TXT?\r\n\r\nA:SYSTEM>",
+      "calls": "f96ce791feaeda1943ad215c6095b1b98898466073d424a2a97d86cbff76120f",
+      "peak": 14
+    },
+    {
+      "input": "ERA",
+      "output": "ERA\r\r\n?\r\n\r\nA:SYSTEM>",
+      "calls": "09e727b48b2bd099f8e322b4a0ca60b26f1487f57141075f2cdcffe67b598c8d",
+      "peak": 14
+    },
+    {
+      "input": "ERA NOFILE.TXT",
+      "output": "ERA NOFILE.TXT\r\r\nNO FILE\r\nA:SYSTEM>",
+      "calls": "ac0fbd54c0d8329c31b90f3da80a4401f80202bd93480e210e8bbc5363325dfc",
+      "peak": 14
+    },
+    {
+      "input": "ERA A B",
+      "output": "ERA A B\r\r\nA?\r\n\r\nA:SYSTEM>",
+      "calls": "6959310adcdd18e2c6cf42cb12ce2890b265c699265acdd0302d0aca2b9bed2b",
+      "peak": 14
+    },
+    {
+      "input": "ERA <",
+      "output": "ERA <\r\r\n<?\r\n\r\nA:SYSTEM>",
+      "calls": "86470f476827cf60a4ee2c4b0a6639e9d72dacbf96df299b3a19fe632994cf22",
+      "peak": 14
+    },
+    {
+      "input": "REN GONE.TMP=SHELLC.PRL",
+      "output": "REN GONE.TMP=SHELLC.PRL\r\r\nA:SYSTEM>",
+      "calls": "ffefc7f350f37138f21dad13a3ac690f0ca48cc7dd4c0b1cccd3880de5a99a45",
+      "peak": 14
+    },
+    {
+      "input": "ERA GONE.TMP",
+      "output": "ERA GONE.TMP\r\r\nA:SYSTEM>",
+      "calls": "2d941c654c89079b952d0f990033260aef4223644b4b1e2cea3d671976f383eb",
+      "peak": 14
+    },
+    {
+      "input": "ERA *.ZZZ",
+      "output": "ERA *.ZZZ\r\r\nNO FILE\r\nA:SYSTEM>",
+      "calls": "e6b526ac140478c263585d662e62bd8d398f8140425ba35aa21a8178bf887d8f",
+      "peak": 14
+    },
+    {
+      "input": "ERA *.*",
+      "output": "ERA *.*\r\r\nALL (Y/N)?\r\r\nA:SYSTEM>",
+      "calls": "3d68e71e475ea7a91b48cf7c52aaf8f05e14545b24305461cfad5401385ae80f",
+      "peak": 14
+    },
+    {
+      "input": "REN",
+      "output": "REN\r\r\n?\r\n\r\nA:SYSTEM>",
+      "calls": "09e727b48b2bd099f8e322b4a0ca60b26f1487f57141075f2cdcffe67b598c8d",
+      "peak": 14
+    },
+    {
+      "input": "REN =B",
+      "output": "REN =B\r\r\n=B?\r\n\r\nA:SYSTEM>",
+      "calls": "7410ca2c861aba40cb524dfd18ceb2826e64972d8ac01a57ea5a1d748691f953",
+      "peak": 14
+    },
+    {
+      "input": "REN A",
+      "output": "REN A\r\r\nA?\r\n\r\nA:SYSTEM>",
+      "calls": "6959310adcdd18e2c6cf42cb12ce2890b265c699265acdd0302d0aca2b9bed2b",
+      "peak": 14
+    },
+    {
+      "input": "REN A=",
+      "output": "REN A=\r\r\nA=?\r\n\r\nA:SYSTEM>",
+      "calls": "40c0021e3835a39ac83054a8aea079bcce465d5a1ea21b921f9f26f5ae00c6ac",
+      "peak": 14
+    },
+    {
+      "input": "REN A= B",
+      "output": "REN A= B\r\r\nA=?\r\n\r\nA:SYSTEM>",
+      "calls": "40c0021e3835a39ac83054a8aea079bcce465d5a1ea21b921f9f26f5ae00c6ac",
+      "peak": 14
+    },
+    {
+      "input": "REN A==B",
+      "output": "REN A==B\r\r\nA==B?\r\n\r\nA:SYSTEM>",
+      "calls": "1e5e2d5100d0dd4c7f7ed29b0b0d7c8ca057eb84fc62bd4d9d703a4a5edc9875",
+      "peak": 14
+    },
+    {
+      "input": "REN <=B",
+      "output": "REN <=B\r\r\n<=B?\r\n\r\nA:SYSTEM>",
+      "calls": "8304c5ef6de9ffa267e9b4fa833930df84d2ac4f5c71f6e7934a91b80459bd66",
+      "peak": 14
+    },
+    {
+      "input": "REN *.A=B",
+      "output": "REN *.A=B\r\r\n*.A=B?\r\n\r\nA:SYSTEM>",
+      "calls": "da837ae6c3b87d502fec5b45ad1abecc48c8c07e4cc5cc2dd5a814de18326f33",
+      "peak": 14
+    },
+    {
+      "input": "REN A=*.B",
+      "output": "REN A=*.B\r\r\nA=*.B?\r\n\r\nA:SYSTEM>",
+      "calls": "674173c42befc8262dbab3487f0451c519f26ab0d75c3c42719d02cd553a7c62",
+      "peak": 14
+    },
+    {
+      "input": "REN A=<",
+      "output": "REN A=<\r\r\nA=<?\r\n\r\nA:SYSTEM>",
+      "calls": "c01168252c8367c1d103936776fbc8269347e293ea3d4cbc1eafde97cecb6f18",
+      "peak": 14
+    },
+    {
+      "input": "REN A=B C",
+      "output": "REN A=B C\r\r\nA=B?\r\n\r\nA:SYSTEM>",
+      "calls": "6739ae2a46fe069d15f81cbcf7871e7bd7214d202de47d19ea752f408ed3315c",
+      "peak": 14
+    },
+    {
+      "input": "REN NEW.TXT=NOFILE.TXT",
+      "output": "REN NEW.TXT=NOFILE.TXT\r\r\nNO FILE\r\nA:SYSTEM>",
+      "calls": "ce7a556732e03fa70b60ba22d9a332b9b352f5b61adef8bf0036459c9cd66c69",
+      "peak": 14
+    },
+    {
+      "input": "REN KEEP.TXT=HELLO.TXT",
+      "output": "REN KEEP.TXT=HELLO.TXT\r\r\nFILE EXISTS\r\nA:SYSTEM>",
+      "calls": "a51abfd6bfbc6958497c5a2f7ba730f8a271d893a0cba6c30dc67ca7a8d74017",
+      "peak": 14
+    },
+    {
+      "input": "REN NEW.TXT=HELLO.TXT",
+      "output": "REN NEW.TXT=HELLO.TXT\r\r\nA:SYSTEM>",
+      "calls": "43ff25140f6eefe38034e7b79bf1849b5abb8442901d305cd7a33bbcfd49e238",
+      "peak": 14
+    },
+    {
+      "input": "REN HELLO.TXT=NEW.TXT",
+      "output": "REN HELLO.TXT=NEW.TXT\r\r\nA:SYSTEM>",
+      "calls": "058ec6c31356c592fed923b0a9ac0049c57cdadb74989150b7ec036f42cda5c7",
+      "peak": 14
+    },
+    {
+      "input": "CON",
+      "output": "CON\r\r\nCON: TTY:\r\nA:SYSTEM>",
+      "calls": "0d95ffc4e361c3bbd57f730805dd93387c28c1a8b96a656f3653abd205cb52bf",
+      "peak": 14
+    },
+    {
+      "input": "CON TTY",
+      "output": "CON TTY\r\r\nCON: TTY:\r\nA:SYSTEM>",
+      "calls": "0d95ffc4e361c3bbd57f730805dd93387c28c1a8b96a656f3653abd205cb52bf",
+      "peak": 14
+    },
+    {
+      "input": "CON TTY:",
+      "output": "CON TTY:\r\r\nCON: TTY:\r\nA:SYSTEM>",
+      "calls": "0d95ffc4e361c3bbd57f730805dd93387c28c1a8b96a656f3653abd205cb52bf",
+      "peak": 14
+    },
+    {
+      "input": "CON TTY X",
+      "output": "CON TTY X\r\r\nX?\r\n\r\nA:SYSTEM>",
+      "calls": "63300ade7f185c7ceaee7b48bfaa45e68e67e188402c1f37088dcbac4f979f5e",
+      "peak": 14
+    },
+    {
+      "input": "CON XYZ",
+      "output": "CON XYZ\r\r\nXYZ?\r\n\r\nA:SYSTEM>",
+      "calls": "93996d433043b7b25b0dc246b2a42227f9cd1c4b55b8d7164d723592bfa51b08",
+      "peak": 14
+    },
+    {
+      "input": "CON UC1",
+      "output": "CON UC1\r\r\nCON: TTY:\r\nA:SYSTEM>",
+      "calls": "fea32594d8406628ae3b08059634e25375edfb24c120955f2cdef7d5cf8861a6",
+      "peak": 14
+    },
+    {
+      "input": "CON TTY",
+      "output": "CON TTY\r\r\nCON: TTY:\r\nA:SYSTEM>",
+      "calls": "0d95ffc4e361c3bbd57f730805dd93387c28c1a8b96a656f3653abd205cb52bf",
+      "peak": 14
+    },
+    {
+      "input": "COPY",
+      "output": "COPY\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
+      "calls": "78143a20f55b1321c0c1c7b625bbb89406f8404970e0fd8c8c15bb46d50f376c",
+      "peak": 4,
+      "shell": true
+    },
+    {
+      "input": "COPY HELLO.TXT",
+      "output": "COPY HELLO.TXT\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
+      "calls": "78143a20f55b1321c0c1c7b625bbb89406f8404970e0fd8c8c15bb46d50f376c",
+      "peak": 4,
+      "shell": true
+    },
+    {
+      "input": "COPY <",
+      "output": "COPY <\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
+      "calls": "78143a20f55b1321c0c1c7b625bbb89406f8404970e0fd8c8c15bb46d50f376c",
+      "peak": 4,
+      "shell": true
+    },
+    {
+      "input": "COPY HELLO.TXT <",
+      "output": "COPY HELLO.TXT <\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
+      "calls": "78143a20f55b1321c0c1c7b625bbb89406f8404970e0fd8c8c15bb46d50f376c",
+      "peak": 4,
+      "shell": true
+    },
+    {
+      "input": "COPY HELLO.TXT HELLO.TXT",
+      "output": "COPY HELLO.TXT HELLO.TXT\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
+      "calls": "78143a20f55b1321c0c1c7b625bbb89406f8404970e0fd8c8c15bb46d50f376c",
+      "peak": 4,
+      "shell": true
+    },
+    {
+      "input": "COPY NOFILE.TXT B:",
+      "output": "COPY NOFILE.TXT B:\r\r\nNO SOURCE\r\n\r\nA:SYSTEM>",
+      "calls": "aa64681db4d00423df44a3ff871f4ae64f0a251f4bcbbfdb4e45335ad0ff9b76",
+      "peak": 4,
+      "shell": true
+    },
+    {
+      "input": "COPY HELLO.TXT C:",
+      "output": "COPY HELLO.TXT C:\r\r\n\r\nBdos Err On C: R/O\r\nA:SYSTEM>",
+      "calls": "98e9bffb4aa8a92780846ea8b7497e05318e2bce39cd76a0ccdf2b0cfd52307e",
+      "peak": 4,
+      "shell": true
+    },
+    {
+      "input": "COPY BIG.BIN B:",
+      "output": "COPY BIG.BIN B:\r\r\nWRITE ERROR\r\n\r\nA:SYSTEM>",
+      "calls": "163f3102f7f409fea629349c45d626f931e10d9b664c1917abd13af59426b329",
+      "peak": 4,
+      "shell": true
+    },
+    {
+      "input": "COPY HELLO.TXT B:SMALL.TXT",
+      "output": "COPY HELLO.TXT B:SMALL.TXT\r\r\nWRITE ERROR\r\n\r\nA:SYSTEM>",
+      "calls": "fde164786425c8da1caca8b80efe58d8aa7748ae170bd1793e2921a60c7f1f49",
+      "peak": 4,
+      "shell": true
+    },
+    {
+      "input": "COPY HELLO.TXT D:",
+      "output": "COPY HELLO.TXT D:\r\r\nCANNOT MAKE DEST\r\n\r\nA:SYSTEM>",
+      "calls": "46ce1be88b2ae07da615aef2caa071846c18a8db5f37c9d960ffa2514364afd9",
+      "peak": 4,
+      "shell": true
+    }
+  ],
+  "picoMatrix": [
+    {
+      "input": "CON UC1",
+      "output": "CON UC1\r\r\nCON: UC1:\r\nA:SYSTEM>",
+      "calls": "b2918f605b7b2b8a3f55fdb5e8e47544ebd9e26a55b4ab6a3ef9d9f534f2e8a0",
+      "peak": 14
+    }
+  ],
+  "shellCalls": "The shell rows were re-recorded at the nine-page shell of ABI 5.6, its COPY FCB ten bytes higher (B70Ah). Paired with the 11-page shell, they make the same calls, FCB bytes and output; only function 33's E, the FCB's low byte, follows the FCB."
+}

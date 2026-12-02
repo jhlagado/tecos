@@ -1,0 +1,170 @@
+{
+  "drivers/glcd.asm": {
+    "lines": [
+      "VTAB: DW GLCPUT,GLCGET,GLCCLR,GLCRST,GLRDR,GLWRR",
+      "  DB 0,3, 2,4, 5,3, 8,3, 10,4, 13,3, 16,3, 18,3"
+    ],
+    "headers": {}
+  },
+  "src/bios.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/boot.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/cache.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/cpm/bdos.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/cpm/bdosfile.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/cpm/bdosfn.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/cpm/bdoslog.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/cpm/bdosrec.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/cpm/ccpcmd.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/cpm/ccpfile.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/loader.asm": {
+    "lines": [],
+    "headers": {
+      "SVCUNL": 17
+    }
+  },
+  "src/pico.asm": {
+    "lines": [
+      "PITPL: DW TMSPUT,TMSGET,TMSCLR,TMSSET,TMSRDR,TMSWRR,TMSFN",
+      "REGS80: DB $04,PIR180,$1000/$400+3,$00,$00,$00,$00,$31",
+      "REGS40: DB $00,PIR140,$0800/$400,$00,$00,$00,$00,$31",
+      "REGS32: DB $00,PIR132,$0800/$400,COLOUR/$40,$00,SPRITE/$80,$07,$31"
+    ],
+    "headers": {}
+  },
+  "src/services.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/tables.asm": {
+    "lines": [
+      "KBSPEC: DB $0A,$0D,$0D, $0C,$1B,$1B, $0D,$20,$20, $0E,$27,$22, $3F,$5C,$7C",
+      "  DW FNZERO,FNCIN,FNCOUT,FNREAD,FNPUNCH,FNLIST",
+      "  DW FNDIRECT,FNGETIO,FNSETIO,FNPRINT,FNLINE,FNSTAT",
+      "  DW FNVERS,FNRESET,FNSEL,FNOPEN,FNCLSE,FNSRCHF",
+      "  DW FNSRCHN,FNDELETE,FNREADSQ,FNWRITE,FNMAKE,FNRENAME",
+      "  DW FNLOGIN,FNCURDSK,FNSETDMA,FNGETALV,FNWRPROT,FNGETRO",
+      "  DW FNATTR,FNGETDPB,FNUSER,FNRREAD,FNRWRITE,FNSIZE",
+      "  DW FNSETRR,FNRESETD,RETZERO,RETZERO,FNWRZERO",
+      "FCBMAP: DB %00000000,%10000000,%11111011,%01000000,%00001110,%00000001"
+    ],
+    "headers": {}
+  },
+  "src/text.asm": {
+    "lines": [
+      "RAMMSG: DB 13,10,\"Tecos needs 64K RAM\",13,10,0",
+      "BANNER: DB 13,10,\"Tecos \",VERHI+'0','.',VERLO+'0',\" for TEC-1G\",13,10,0",
+      "LCDBAN: DB \"Tecos \",VERHI+'0','.',VERLO+'0',\"  TEC-1G\",0"
+    ],
+    "headers": {}
+  },
+  "src/video.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/vol.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/cpm/ccpmut.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "src/volsvc.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/defs.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/devices.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/diag.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/main.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/math.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/memory.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/report.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/sdcard.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/sdtests.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/sdvol.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/sdwrite.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "diag/vars.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "test/programs/mon3stub.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "test/programs/area.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "test/programs/area3.asm": {
+    "lines": [],
+    "headers": {}
+  },
+  "test/programs/put.asm": {
+    "lines": [],
+    "headers": {}
+  }
+}

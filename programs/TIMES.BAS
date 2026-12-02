@@ -1,0 +1,22 @@
+10 REM TIMES.BAS, a first BASIC program
+20 REM Build it with BAZC TIMES,
+30 REM then type TIMES to run it.
+40 PRINT "HELLO FROM BASIC ON Tecos."
+50 INPUT "WHAT IS YOUR NAME"; n$
+60 PRINT "HI, "; n$; "."
+70 INPUT "PICK A NUMBER, 1 TO 12"; n
+80 IF n < 1 OR n > 12 THEN 100
+90 IF n = INT(n) THEN 120
+100 PRINT "PLEASE PICK 1 TO 12."
+110 GOTO 70
+120 PRINT "THE"; n; "TIMES TABLE:"
+130 t = 0
+140 FOR i = 1 TO 12
+150 p = i * n
+160 PRINT i; TAB(4); "X"; n; TAB(9); "="; p
+170 t = t + p
+180 NEXT i
+190 PRINT "THEY ADD UP TO"; t
+200 PRINT "THAT IS"; t / 12; "ON AVERAGE."
+210 PRINT "GOODBYE, "; n$; "!"
+220 END

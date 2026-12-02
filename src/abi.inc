@@ -1,0 +1,438 @@
+; Public Tecos ABI 6.4: TNA, major and
+; minor at C003h..C007h. Test TNA at
+; ABITAB and major 6 at ABIMAJ before
+; calling TEC_SVC. A new major may
+; renumber services. A minor appends
+; services. An interface may also change
+; in place with the version fields
+; unchanged, as TN_SHELL was appended at
+; 5.1. The ROM includes these
+; declarations before emitting the
+; table. The build checks its bytes and
+; addresses.
+
+; signature "TNA"
+
+ABITAB EQU $C003
+
+; major version, 6
+
+ABIMAJ EQU $C006
+
+; minor version, 4
+
+ABIMIN EQU $C007
+
+; End of the ROM header, including
+; the three-byte refusal at C008h.
+
+ABIEND EQU $C00B
+
+; CALL with service number in C. The
+; three-byte JP is in classic RAM.
+; Replace only the destination word.
+; Boot and service-page release reset it.
+
+TEC_SVC EQU $BF40
+
+; Numbered calls take C=service and
+; arguments in B/DE/HL, never A.
+; Ordinary success returns A=0, Z and
+; carry clear. Failure returns a status
+; with carry. FIND/LIST instead return
+; generation A and a carry result.
+; Unnamed result registers may be
+; destroyed.
+; Calls use the caller's stack and
+; preserve interrupt state, IX/IY and
+; alternates, except
+; MOUNT/UNMOUNT/DESCRIBE may change IX
+; and alternates. MOUNT/UNMOUNT use
+; BDOS drive calls. PAGE and PROMPT use
+; BDOS console calls. Call these four
+; outside other BDOS calls.
+; Stack figures are upper bounds below
+; the return address, including
+; dispatch. Numbers >=TN_COUNT return
+; TN_EBAD with B/DE/HL preserved. Refusal
+; effects are service-specific:
+; workspace, cache or hardware state may
+; already have changed.
+
+; INFO: B=CONDEV OR VCLAIM, DE=ROMVER,
+; L=columns and H=rows, zero for serial.
+; Read stored state without device
+; access. Stack bound 6.
+
+TN_INFO EQU 0
+
+; Selector 1, once the digits; DIGTONE.INC links them, is retired at ABI 6.2 and returns TN_EBAD.
+
+; Retired: TNDIGIT EQU 1
+
+; LCD: B=row 0..3, HL points to exactly
+; twenty bytes, including zeros. Invalid
+; row returns TN_EBAD before output. Row
+; 3 clears CDWRD. Advance HL twenty.
+; Stack bound 10.
+
+TN_LCD EQU 2
+
+; VIDEO: B=1 claims PICO9918, B=0
+; releases. Other B returns TN_EBAD,
+; absent PICO returns TN_ENODV. Claim
+; suppresses ROM console drawing on
+; PICO9918 while CRT is effective. UC1
+; output continues. Release only a held
+; claim: clear VCLAIM, call PIVEC's
+; restore if present, then blank only
+; effective CRT. Stack bound 12.
+
+TN_VIDEO EQU 3
+
+; Selector 4, once the speaker; DIGTONE.INC links it, is retired at ABI 6.2 and returns TN_EBAD.
+
+; Retired: TNTONE EQU 4
+
+; Selector 5, once the joystick; a program reads it itself, is retired at ABI 6.2 and returns TN_EBAD.
+
+; Retired: TNJOY EQU 5
+
+; KEYS: HL points to eight writable row
+; bytes. Store complemented active-low
+; matrix input and advance HL eight.
+; Stack bound 4.
+
+TN_KEYS EQU 6
+
+; Selector 7, once the cursor position; the console takes ESC [ r ; c H, is retired at ABI 6.2 and returns TN_EBAD.
+
+; Retired: TNPUTAT EQU 7
+
+; Selector 8, once the clock; RTC.INC links it, is retired at ABI 6.2 and returns TN_EBAD.
+
+; Retired: TNRTC EQU 8
+
+; MOUNT: B=drive 0..3, E=container
+; index. Require valid descriptor,
+; unmounted volume and sufficient fixed
+; vector slot. An existing mount on the
+; same drive is also refused. Flush
+; before publishing replacement, reset
+; with BDOS 37 and reselect with 14 if
+; default. Invalid input,
+; descriptor/flush failure returns
+; TN_EBAD. Stack bound 24.
+
+TN_MOUNT EQU 9
+
+; UNMOUNT: B=drive 1..3. A: cannot be
+; emptied. Flush all dirty lines before
+; clearing selection and reset through
+; BDOS 37. Invalid drive or flush error
+; returns TN_EBAD. Stack bound 24.
+
+TN_UNMNT EQU 10
+
+; DESCRIBE: E=container index, HL points
+; to 32 writable bytes. Copy its
+; descriptor with mount byte replaced by
+; current drive or FFh. Invalid index or
+; read failure returns TN_EBAD before
+; caller-buffer copy. Scratch/cache
+; effects may precede refusal. Stack
+; bound 24.
+
+TN_DESC EQU 11
+
+; DRIVER: only B=3 (UC1). HL points to
+; seven routine words then columns/rows,
+; sixteen bytes total. Acceptance
+; returns HL=LINEBUF. An occupied UC1
+; slot or disabled matrix returns
+; TN_EBAD. Nonzero table during
+; STFLAG=FFh startup with IOBYTE CON=CRT
+; returns TN_ENODV. HL=0 drops the table,
+; bypassing those checks after B
+; validation, and may invalidate CONMOD
+; for lazy routing. Stack bound 4.
+
+TN_DRVR EQU 12
+
+; FIND: DE points to eight space-padded
+; name bytes, B=minimum version. Search
+; newest first, at most 256 records.
+; Success: table HL, generation A, carry
+; clear. Failure: carry set, no ordinary
+; status/Z result. Registry pointers
+; refer to resident storage. Reconsider
+; them after removal/generation change.
+; Eight-bit generation repeats after 256
+; removals. Stack bound 8.
+
+TN_FIND EQU 13
+
+; LIST: B=newest-first index from zero.
+; Success: record HL, generation A,
+; carry clear. Failure: carry set.
+; Record layout: link word, eight name
+; bytes, version byte, table word.
+; FIND's pointer lifetime and generation
+; limit apply. Stack bound 8.
+
+TN_LIST EQU 14
+
+; FONT: added at minor 1, refused from
+; minor 2 with TN_EBAD and carry, HL
+; unchanged: the ROM's font is packed
+; and has no eight-byte table. GLYPH
+; gives a glyph's rows.
+
+TN_FONT EQU 15
+
+; SHELL: HL = a shell's table, its one
+; word LINE (four words, LINE, PAGE,
+; HREC and HSTORE, before ABI 5.6, when
+; the ROM took the pager and history),
+; or 0 to give the prompt back. Returns
+; HL = the table it replaced, 0 for
+; none. A table must lie in a
+; resident's pages, below the stub's
+; page, with L at most F8h; any other
+; nonzero HL returns TN_EBAD with carry
+; and the hook unchanged. BC, IX and IY
+; are kept. Stack bound 4.
+
+TN_SHELL EQU 16
+
+; GLYPH: B=character, HL points to
+; eight writable bytes: its rows, top
+; first, five pixels in bits 7..3. Bit
+; 7 of B complements all eight bits;
+; low seven bits below 20h give a
+; space. Advance HL eight. Keeps DE.
+; Never a housekeeping point. Not for
+; an interrupt or NMI handler: it is a
+; foreground call, its stack bound
+; assumes a foreground caller. Added
+; at ABI minor 2. Stack bound 4.
+
+TN_GLYPH EQU 17
+
+; PARSE: the CCP's name parser. HL = a
+; name, as d:NAME.TYP, DE = a 36-byte
+; FCB, whose drive, name, type and rest
+; are cleared first; * fills a field
+; with ?. Carry for a bad name or
+; drive. Returns HL at the delimiter: a
+; zero, a space, = or a byte the name
+; can't hold. AF, B and DE change; C is
+; the function. Never a housekeeping
+; point: it reads and writes memory
+; only. Added at ABI minor 4. Stack
+; bound 10.
+
+TN_PARSE EQU 18
+
+; PAGE: E through the ROM's pager, as
+; TYPE and DIR use it: the row and
+; column kept, [more] one row short of
+; a full screen. Carry: the listing
+; stopped, ^C also dropping the rest of
+; the line. Each prompt starts a page.
+; Added at ABI minor 6.
+
+TN_PAGE EQU 19
+
+; PROMPT: drive E as d:NAME, its
+; volume label from the resident table.
+; Cold boot, mount and unmount update
+; the table. Changes all.
+; Added at ABI minor 6.
+
+TN_PRMPT EQU 20
+
+; ASCII: E is the decoded matrix key
+; (row*8+bit), D is Shift (0 or 1).
+; Return printable ASCII in A, carry
+; clear, or TN_EBAD with carry set.
+; Uses Caps Lock without scanning or
+; touching console input. Stack bound
+; 2. Added at ABI minor 7.
+
+TN_ASCII EQU 21
+
+; Character LCD operations, added in ABI 6.1. These keep BC and DE.
+; A busy timeout returns TN_EBAD and the selected byte is not sent.
+; Command: B is a controller command. Reject zero and function-set
+; commands (20h..3Fh) so the controller stays connected to the bus.
+TN_LCMD EQU 22
+; Wait until ready, or return TN_EBAD on timeout.
+TN_LWAIT EQU 23
+; Write raw byte B at the current address.
+TN_LBYTE EQU 24
+; Write zero-terminated string HL at the current address. On return
+; HL points to the terminator or the first unsent byte on timeout.
+TN_LSTR EQU 25
+
+; TN_COUNT is the exclusive service
+; bound, not callable. Failures return
+; status A with carry:
+; TN_EBAD=invalid/refused operation,
+; TN_ENODV=unavailable device/routing. A
+; failure does not imply unchanged
+; workspace, cache or hardware.
+
+; One-record file I/O, selector 26 at ABI 6.2 and 6.3, is retired at
+; ABI 6.4 and returns TN_EBAD: a program assembles in FILEREC.INC.
+
+; Retired: TNFILE EQU 26
+
+; LCD state for a debugger, ABI 6.3. HL points to 81 bytes. B=0 saves
+; the four 20-byte rows and the address, then leaves incrementing writes,
+; the display on, the cursor off and no shift. B=1 writes them back and
+; restores the entry mode, display control and shift that TN_LCMD and the
+; ROM last set, which the panel cannot report. A=0 on success, TN_EBAD for
+; another B or a busy timeout.
+TN_LSAV EQU 27
+
+TN_COUNT EQU 28
+
+TN_EBAD EQU 1
+
+TN_ENODV EQU 2
+
+; Service header format byte after 'D'.
+; The loader rejects other formats
+; before INIT. A new ABI major may move
+; table entries.
+
+SVCFMT EQU 4
+
+; Execution record state bit 2: remove
+; at the next warm boot. The service
+; sets it before its exit, and only as
+; the lowest resident. At the warm boot
+; the CCP clears it and removes the
+; lowest resident as UNLOAD does; a
+; refusal leaves it installed. Added at
+; ABI minor 5: an older ROM ignores it.
+
+EXRMV EQU 2
+
+; INFO B flags. Matrix is switch enable,
+; not a presence probe. PICO is a cold
+; probe result. Other active bits
+; reflect current state.
+
+HWBMTX EQU $01   ; matrix enabled
+HWBPICO EQU $02  ; cold PICO probe
+HWBGLCD EQU $04  ; GLCD installed
+HWBRTC EQU $08   ; retired clock-present flag
+HWBCLM EQU $10   ; PICO claim held
+HWBWRD EQU $80   ; LCD row 3 ROM word
+
+; Version 2 PICO table offsets. Hold the
+; claim before calling these direct
+; entries. Unlike numbered dispatch,
+; they accept A arguments. AF/BC/DE/HL
+; may change. Zero payload counts still
+; program the VRAM address.
+
+PICOREG EQU 16   ; register B = A
+PICOFIL EQU 18   ; DE bytes of A from
+                 ; VRAM address HL
+PICOWR EQU 20    ; BC bytes from DE to
+                 ; VRAM address HL
+PICORD EQU 22    ; BC bytes from VRAM
+                 ; address HL to DE
+
+; Version 3 adds PICOWID (KS39).
+; A=80/40/32 selects width without
+; taking a claim. Invalid width or a
+; held claim returns carry. Success
+; updates memory. Only effective CRT is
+; invalidated for later console
+; reselection and clearing.
+
+PICOWVER EQU 3
+PICOVER EQU 4    ; current ROM record
+PICOWID EQU 24   ; width entry,
+                 ; A=columns
+
+; State offsets from the PICO table
+; returned by TN_FIND, in PIBLK. Its ROM
+; registry record persists. Page values
+; are zero or PITPG's high-byte offset.
+
+PICOVRB EQU 36   ; record version byte
+PICOTPD EQU 41   ; drawn page high
+                 ; offset
+PICOTPS EQU 42   ; shown page high
+                 ; offset
+
+; Shared hardware and debugger values.
+
+SYSLAT EQU $FF   ; write-only system
+                 ; latch
+LATEXP EQU $04   ; EXPAND: EXPAND 1 at
+                 ; 8000h-BFFFh
+
+; shadow copy of the system latch
+
+LATCHV EQU $0040
+
+; Tecos's last matrix key: the
+; highest-numbered key down, row * 8 +
+; column, FFh for none. Its scan takes
+; a key as new only when it differs. A
+; service that scans the matrix itself
+; writes that key here.
+
+KBLAST EQU $BFEF
+
+; The armed COM launch, a word, 0 when
+; none. A resident service sets it to a
+; callback in its own pages; CMDRUN
+; calls it for a COM entered at 0100h,
+; after page zero is prepared, with
+; HL=0100h, DE=the image's end, BC=the
+; closed loader FCB (drive and name) and
+; A=the user the COM was loaded from. A
+; return leaves the launch to the CCP;
+; an owner never returns, and the COM's
+; exit warm boots. The service clears it
+; when it takes the launch, when the arm
+; is cancelled and at REMOVE. Warm boot
+; and page release clear it when its
+; page is freed. Added at ABI minor 3:
+; test ABIMIN 3 or above before using
+; it.
+
+COMVEC EQU $BF62
+LCDCMD EQU $04   ; command write, busy
+                 ; flag and address read
+LCDDAT EQU $84   ; character data
+VDPDAT EQU $BE
+VDPCTL EQU $BF
+
+; IE-off R1 bases for 80/40/32 columns.
+
+PIR180 EQU $D0
+PIR140 EQU $D0
+PIR132 EQU $C0
+
+; Version 4 reserves 3000h..37FFh from
+; console writes at every width. These
+; aliases allocate no new memory.
+; Release before changing width, then
+; re-read geometry and redraw: pixels
+; need not survive the change. Monitor
+; R2 is 0Fh at 80 columns, 0Ch at 40/32.
+; Use version 4 for these guarantees;
+; width-only clients can request 3.
+
+PINT80 EQU $3000
+PINT40 EQU $3000
+PINT32 EQU $3000
+PICOMNT EQU $3000

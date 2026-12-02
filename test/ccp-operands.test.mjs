@@ -1,0 +1,189 @@
+// The CCP's operands: one command line for each branch of the built-ins'
+// argument, parser and end checks, in order, since files persist. Console
+// output and the BDOS calls of each line are held against a fixture taken
+// from the prior ROM, so the fixture proves the behaviour is kept; CON UC1
+// was retaken when modules left, again when GLCD.SVC took its font, six
+// records longer, and again when the type in its FCBs became SVC, those two
+// hashes alone. A write to C: was retaken when a read-only volume came to say
+// R/O, ERA *.* when Return alone came to end its answer, and COPY's two write
+// errors on B: when the destination came to be closed (KE-179). SHELLC and
+// SHELLE left with the nested levels. SAVE's eleven rows left with SAVE, and
+// the row that made GONE.TMP for ERA became a REN of a placeholder file. The
+// calls of every row but the shell's were retaken then: SAVE's two cells left
+// the workspace, so the CCP's FCBs and line buffer are three bytes higher.
+// Traces from the ROM before and after paired on every row: the same output,
+// operands, FCB bytes and stack peaks, and each address the same buffer.
+// USER's eight rows left with USER, and every row's calls were retaken again:
+// the CCP no longer asks function 32 for the area at each entry, so that call
+// is gone from each line, function 25's call after it carries another stale E,
+// which is no operand of it, the CCP's FCBs and line buffer are three bytes
+// higher, and the seventeen-page shell's line buffer and COPY's FCB are 11
+// bytes lower. Traces from main and this build paired as before, every row.
+// Eleven digests pair c7943e7 with
+// 1518fb7. The bare lookup adds one SVC
+// open after a missing COM. Its code
+// and extra page move LBUF and CFCB.
+// Existing FCB bytes, output and peak
+// ceilings are kept.
+// Raw buffer addresses are part of each call digest, so relocation alone
+// changes it. Fixture updates require paired traces with identical output,
+// logical buffer identities, defined operands, FCB bytes and stack peaks.
+// COPY's rows, marked shell, run with the shell holding the prompt, their output the
+// ROM's COPY's and their calls the shell's; they were retaken when the
+// shell's prompt came to name the drive's volume, and their digests again
+// when the shell came to seventeen pages and its buffers moved: paired
+// traces held the output, every call's operands and FCB bytes, each buffer
+// by its name in the shell, and the stack peaks. A
+// function 9 call is compared by its text, not its address, since the ROM's
+// data moves when the table grows. The CCP's peak is read per command against
+// that ROM's: nothing may add to it, but for the drive changes B: and A:,
+// whose peak was restated to 18 when a drive change came to write the cache
+// out first. At ABI 5.6 the bare prompt names the volume, A:SYSTEM>, so
+// every row was retaken from traces of e1ea9cc and this build paired row by
+// row: output and console characters the same but for the prompt's label;
+// every other call, its FCB bytes and its text the same; each buffer one
+// buffer, the CCP's 90h lower and the shell's COPY FCB 0Ah higher. Bare rows
+// that end at the prompt peak at 14, not 12: RDRVLBL keeps the drive while
+// it prints the letter. The shell's rows reach the CCP's stack less deeply,
+// 4 bytes, not 16. At ABI 6 the shell's ten COPY rows were retaken from
+// traces of 90ec6e8 and this build paired row by row: the same output,
+// peaks, call count, functions, FCB bytes and texts, each buffer one byte
+// higher (the line buffer at B72Fh and COPY's FCB at B70Bh), which also
+// moves the stale E logged with function 33. Emulator evidence.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { createContainer } from "../tools/lib/container.mjs";
+import { GLCD_SVC, ROOT, boot, volume, withShell } from "./lib/fixtures.mjs";
+
+const FIXTURE = JSON.parse(readFileSync(resolve(ROOT, "test/fixtures/ccp-operands.json"), "utf8"));
+const PROFILE = "debug80";
+
+const fill = (v, size, name) => {
+  try {
+    for (let i = 0; i < 4096; i += 1) v.write(name(i), new Uint8Array(size).fill(i));
+  } catch {
+    // Full, as intended.
+  }
+};
+
+/** A card with the files the lines read, B: out of blocks and D: out of directory entries. */
+async function card({ glcd = false } = {}) {
+  const image = createContainer([
+    { geometry: "G1M", label: "SYSTEM", mount: "A" },
+    { geometry: "G1M", label: "WORK", mount: "B" },
+    { geometry: "G1M", label: "ARCHIVE", mount: "C", readOnly: true },
+    { geometry: "G1M", label: "NAMES", mount: "D" },
+  ]);
+  const a = volume(image, "A");
+  a.write("HELLO.TXT", Buffer.from("hello\r\n\x1a", "latin1"));
+  a.write("KEEP.TXT", Buffer.from("keep\r\n\x1a", "latin1"));
+  a.write("BIG.BIN", new Uint8Array(30000).fill(0x55));
+  // Two files of the sizes of programs that have gone, so that DIR's rows hold.
+  a.write("SHELLC.PRL", new Uint8Array(512));
+  a.write("SHELLE.PRL", new Uint8Array(512));
+  if (glcd) a.write("GLCD.SVC", GLCD_SVC);
+  const b = volume(image, "B");
+  fill(b, 65536, (i) => `FILL${i}.BIN`);
+  fill(b, 4096, (i) => `TOP${i}.BIN`);
+  fill(volume(image, "D"), 1, (i) => `N${i}.TXT`);
+  return image;
+}
+
+/** Note the deepest non-LDIR write to the CCP's stack, and each BDOS call. */
+function watch(m) {
+  const [base, top] = [m.sym("CSTKBAS"), m.sym("CSTKTOP")];
+  const seen = { low: top, calls: [] };
+  const write = m.cpu.hardware.memWrite;
+  m.cpu.hardware.memWrite = (addr, value) => {
+    const pc = m.cpu.cpu.pc;
+    const ldir = (m.read(pc) === 0xed && m.read(pc + 1) === 0xb0) || (m.read(pc - 1) === 0xed && m.read(pc) === 0xb0);
+    if (!ldir && addr >= base && addr < top && addr < seen.low) seen.low = addr;
+    write(addr, value);
+  };
+  const step = m.step.bind(m);
+  m.step = () => {
+    if (m.pc === 5) {
+      const { c, d, e } = m.cpu.cpu;
+      const de = (d << 8) | e;
+      // A byte argument leaves a stale D, so only an address is compared whole.
+      const named = c >= 15 && c <= 23;
+      const fcb = named ? [...Array(36).keys()].map((i) => m.read(de + i)) : null;
+      if (c === 9) {
+        let text = "";
+        for (let a = de; m.read(a) !== 0x24; a += 1) text += String.fromCharCode(m.read(a));
+        seen.calls.push({ c, text, fcb });
+      } else seen.calls.push({ c, ...([10, 26].includes(c) || named ? { de } : { e }), fcb });
+    }
+    return step();
+  };
+  return {
+    start() {
+      seen.low = top;
+      seen.calls = [];
+    },
+    peak: () => top - seen.low,
+    calls: () => seen.calls,
+  };
+}
+
+/** Type a line and run to the prompt, answering a [more] or an error's key. */
+function run(m, line) {
+  m.mark = m.output.length;
+  m.type(`${line}\r`);
+  const prompt = /\r\n[A-P](:\S*)?>$/;
+  let seen = -1;
+  for (let i = 0; i < 200; i += 1) {
+    const end = m.cycles + 20_000_000;
+    m.runUntil(() => m.cycles >= end || (m.waitingForInput() && prompt.test(m.text(m.mark))), 30_000_000, line);
+    const t = m.text(m.mark);
+    if (prompt.test(t) && m.waitingForInput()) return t;
+    if (m.output.length === seen && m.waitingForInput()) m.type(/\[more\]$/.test(t) ? " " : "\r");
+    seen = m.output.length;
+  }
+  throw new Error(`no prompt after ${JSON.stringify(line)}: ${m.text(m.mark)}`);
+}
+
+/** Run each row's line, reading what the fixture holds for it. */
+function reading(m, fixture) {
+  const log = watch(m);
+  const rows = fixture.map(({ input }) => {
+    log.start();
+    const output = run(m, input);
+    const calls = createHash("sha256").update(JSON.stringify(log.calls())).digest("hex");
+    return { input, output, calls, peak: log.peak() };
+  });
+  assert.deepEqual(m.violations, []);
+  const changed = rows.filter((r, i) => r.output !== fixture[i].output || r.calls !== fixture[i].calls);
+  assert.deepEqual(changed.map((r) => r.input), [], JSON.stringify(changed.map(({ input, output, calls }) => ({ input, output, calls }))));
+  return rows;
+}
+
+test("the built-ins' operands keep their output, BDOS calls and stack", { timeout: 300_000 }, async () => {
+  assert.equal(FIXTURE.profile, PROFILE);
+  assert.equal(FIXTURE.inputs.length, 59);
+  const bare = FIXTURE.inputs.filter((r) => !r.shell);
+  const m = boot(await card());
+  const rows = reading(m, bare);
+  const deep = rows.filter((r, i) => r.peak > bare[i].peak);
+  assert.deepEqual(deep.map((r) => `${r.input}: ${r.peak}`), []);
+});
+
+test("SH11 COPY's operands keep their output and stack under the shell", { timeout: 300_000 }, async () => {
+  const shelled = FIXTURE.inputs.filter((r) => r.shell);
+  assert.equal(shelled.length, 10);
+  const m = boot(withShell(await card()));
+  const rows = reading(m, shelled);
+  const deep = rows.filter((r, i) => r.peak > shelled[i].peak);
+  assert.deepEqual(deep.map((r) => `${r.input}: ${r.peak}`), []);
+});
+
+test("CON UC1 on a PICO9918 and matrix board keeps its stack peak", { timeout: 300_000 }, async () => {
+  assert.equal(FIXTURE.picoMatrix.length, 1);
+  const m = boot(await card({ glcd: true }), { tms: true, matrix: true });
+  const [row] = reading(m, FIXTURE.picoMatrix);
+  assert.equal(row.peak, FIXTURE.picoMatrix[0].peak);
+});

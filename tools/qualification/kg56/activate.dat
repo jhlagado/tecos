@@ -1,0 +1,111 @@
+{
+  "kind": "APPLIED_EXACT_METADATA_ACTIVATION_ACCOUNT",
+  "applied": true,
+  "runtimeAuthority": false,
+  "sourceAllocation": "898d8b87",
+  "actualLeafAndMeterAuthoritiesStillRequired": true,
+  "conditions": [
+    "Different complete source/command/provider/retention/price review accepts these exact current and future projections.",
+    "Root publishes and admits the exact metadata projection; no code or source figure changes.",
+    "Root separately records XR04 scope. This packet never qualifies current display/profile/maps or historical ROM814.",
+    "Root original preflight verifies complete projected source/provider graph and fresh namespace before meter startup.",
+    "Root creates the separate actual leaf/meter authorities, including source packet commit and preflight hash."
+  ],
+  "literalChanges": [
+    "bind.dat: five source admission booleans false to true, descriptive state only.",
+    "offer.dat: active false to true, descriptive state, exact binding environment hash/member row.",
+    "leaf.dat: exact projected offer hash only; runtimeAuthority stays false.",
+    "meter.dat: exact projected binding/offer hashes and three reference rows.",
+    "alloc.dat: exact projected meter/leaf offer hashes only; runtimeAuthority stays false."
+  ],
+  "currentRows": [
+    {
+      "path": "/workspace/tec-os/tools/qualification/kg56/bind.dat",
+      "realpath": "/workspace/tec-os/tools/qualification/kg56/bind.dat",
+      "bytes": 954532,
+      "mode": "0644",
+      "sha256": "8abb8286fd22472188a257405009786929ba0115648a9f3f4f0448fc5c593436"
+    },
+    {
+      "path": "/workspace/tec-os/tools/qualification/kg56/offer.dat",
+      "realpath": "/workspace/tec-os/tools/qualification/kg56/offer.dat",
+      "bytes": 753190,
+      "mode": "0644",
+      "sha256": "51305c9f313a42542d4126cf5052ca6bd9740a846bce93c8a4ba8701c6ee0b25"
+    },
+    {
+      "path": "/workspace/tec-os/tools/qualification/kg56/leaf.dat",
+      "realpath": "/workspace/tec-os/tools/qualification/kg56/leaf.dat",
+      "bytes": 540,
+      "mode": "0644",
+      "sha256": "155ee77ca2ad0f0704ad04e56a0513849ed17ab2f9e6403b74254c7308245ce6"
+    },
+    {
+      "path": "/workspace/tec-os/tools/qualification/kg56/meter.dat",
+      "realpath": "/workspace/tec-os/tools/qualification/kg56/meter.dat",
+      "bytes": 22708,
+      "mode": "0644",
+      "sha256": "62e2c1c1c107de6dbbcaa50d6a23831b1de9de4ef33664bffa7774a5c107473a"
+    },
+    {
+      "path": "/workspace/tec-os/tools/qualification/kg56/alloc.dat",
+      "realpath": "/workspace/tec-os/tools/qualification/kg56/alloc.dat",
+      "bytes": 531,
+      "mode": "0644",
+      "sha256": "e418f1d103c844572c58ac91d8c384390d7692e328cf8a938515ee515a1aa7dc"
+    }
+  ],
+  "projectedRows": [
+    {
+      "path": "/workspace/tec-os/tools/qualification/kg56/bind.dat",
+      "realpath": "/workspace/tec-os/tools/qualification/kg56/bind.dat",
+      "bytes": 954543,
+      "mode": "0644",
+      "sha256": "63505fe58cff8837833d93b006963d401e5db7127a47d6e0f2015aed8564569f"
+    },
+    {
+      "path": "/workspace/tec-os/tools/qualification/kg56/offer.dat",
+      "realpath": "/workspace/tec-os/tools/qualification/kg56/offer.dat",
+      "bytes": 753201,
+      "mode": "0644",
+      "sha256": "2ed886c3ca8fe4455ab1e36d0f5c3b68718e29ff2a4ccf002541fa2aa11f4e97"
+    },
+    {
+      "path": "/workspace/tec-os/tools/qualification/kg56/leaf.dat",
+      "realpath": "/workspace/tec-os/tools/qualification/kg56/leaf.dat",
+      "bytes": 540,
+      "mode": "0644",
+      "sha256": "d8d61e1d393c653f590b5ce212c0c1e1f6b47abbd5cff2c24daab1e589692353"
+    },
+    {
+      "path": "/workspace/tec-os/tools/qualification/kg56/meter.dat",
+      "realpath": "/workspace/tec-os/tools/qualification/kg56/meter.dat",
+      "bytes": 22708,
+      "mode": "0644",
+      "sha256": "2e4f1c66f792233b156c837bbf1b8a2325aeb9d192a18d2bdcb67efe0f243158"
+    },
+    {
+      "path": "/workspace/tec-os/tools/qualification/kg56/alloc.dat",
+      "realpath": "/workspace/tec-os/tools/qualification/kg56/alloc.dat",
+      "bytes": 531,
+      "mode": "0644",
+      "sha256": "d7c56977b0d2ba5cee994b444dc51b562cc49cd785ae136e56b59bbbd4b26644"
+    }
+  ],
+  "unmodifiedCode": {
+    "warm.mjs": "13bf83f3bacd7592f58843cead78d59d747a9aef09c80b6a7ae16679c2c810dd",
+    "meter.py": "80f49c8525ba9f06a03538c0107d964258ea36dfb2e61572822527bf162881be"
+  },
+  "noActualRuntimeOrWarmAcceptance": true,
+  "rootMaterialisation": {
+    "selectionCommit": "da0df1018a65565d7b73d8adacad8e8e5ecb4c1b",
+    "sourceAdmissionCommit": "40a643421b18b43fdea43c094fe80f72cef288a7",
+    "localDate": "2026-11-09",
+    "timezone": "Australia/Melbourne",
+    "runtimeAllocationIssued": false,
+    "authorityTemplatesRemainFalse": true,
+    "beforeAndProjectedRowsRetainedAsOriginalProvenance": true,
+    "exactFiveProjectedFilesCopied": true,
+    "targetedPublicationReadbackPending": true
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "entries": {
+    "banner": 160,
+    "resume": 200
+  },
+  "stateSymbols": {
+    "A%": "RM%",
+    "H%": "HB%",
+    "D%": "DB%",
+    "W%": "HT%",
+    "G%": "SH%",
+    "T%": "TD%",
+    "E%": "CR%",
+    "J%": "JF%",
+    "C0%": "CL%",
+    "F%": "FT%",
+    "U%": "TU%",
+    "R0%": "RP%",
+    "K0%": "GT%",
+    "P%()": "OB%()",
+    "S%": "SC%"
+  },
+  "sourceSha256": "b720fd71f6e5bcb7a7989a0f0c5777418de18a88e117993566fcf0366f475234",
+  "compilerSha256": "0a09903a7a3e5cf38873c60e5f9950ec82c557f72eb9d22c05e9301427ecf0d5",
+  "librarySha256": "427b0275aecf98f1eacdca89a39c25c47a7ef69f6e2cf63b5a011f61a87ae359",
+  "comSha256": "44f67ac5bb2193e0a2597c4d4f928a05810ee668c4908637e5a5145ea33eadbc",
+  "comBytes": 39808,
+  "symbols": {
+    "AC%": {
+      "address": 39871,
+      "kind": 1,
+      "space": 0
+    },
+    "AD$()": {
+      "address": 39873,
+      "kind": 2,
+      "space": 1
+    },
+    "BF%": {
+      "address": 39878,
+      "kind": 1,
+      "space": 0
+    },
+    "BY%": {
+      "address": 39880,
+      "kind": 1,
+      "space": 0
+    },
+    "CC%": {
+      "address": 39882,
+      "kind": 1,
+      "space": 0
+    },
+    "CE%": {
+      "address": 39884,
+      "kind": 1,
+      "space": 0
+    },
+    "CL%": {
+      "address": 39886,
+      "kind": 1,
+      "space": 0
+    },
+    "CM$": {
+      "address": 39972,
+      "kind": 2,
+      "space": 0
+    },
+    "CN%": {
+      "address": 39888,
+      "kind": 1,
+      "space": 0
+    },
+    "CR%": {
+      "address": 39890,
+      "kind": 1,
+      "space": 0
+    },
+    "DB%": {
+      "address": 39892,
+      "kind": 1,
+      "space": 0
+    },
+    "DC%": {
+      "address": 39894,
+      "kind": 1,
+      "space": 0
+    },
+    "DI$()": {
+      "address": 39896,
+      "kind": 2,
+      "space": 1
+    },
+    "DS$": {
+      "address": 39975,
+      "kind": 2,
+      "space": 0
+    },
+    "EI%": {
+      "address": 39898,
+      "kind": 1,
+      "space": 0
+    },
+    "EX%()": {
+      "address": 39900,
+      "kind": 1,
+      "space": 1
+    },
+    "FC%()": {
+      "address": 39902,
+      "kind": 1,
+      "space": 1
+    },
+    "FO%": {
+      "address": 39904,
+      "kind": 1,
+      "space": 0
+    },
+    "FT%": {
+      "address": 39906,
+      "kind": 1,
+      "space": 0
+    },
+    "GT%": {
+      "address": 39908,
+      "kind": 1,
+      "space": 0
+    },
+    "HB%": {
+      "address": 39910,
+      "kind": 1,
+      "space": 0
+    },
+    "HT%": {
+      "address": 39912,
+      "kind": 1,
+      "space": 0
+    },
+    "IL%()": {
+      "address": 39914,
+      "kind": 1,
+      "space": 1
+    },
+    "IT%": {
+      "address": 39916,
+      "kind": 1,
+      "space": 0
+    },
+    "IX%": {
+      "address": 39918,
+      "kind": 1,
+      "space": 0
+    },
+    "IY%": {
+      "address": 39920,
+      "kind": 1,
+      "space": 0
+    },
+    "JF%": {
+      "address": 39922,
+      "kind": 1,
+      "space": 0
+    },
+    "LI%": {
+      "address": 39924,
+      "kind": 1,
+      "space": 0
+    },
+    "MD%": {
+      "address": 39926,
+      "kind": 1,
+      "space": 0
+    },
+    "MP%": {
+      "address": 39928,
+      "kind": 1,
+      "space": 0
+    },
+    "NO$()": {
+      "address": 39930,
+      "kind": 2,
+      "space": 1
+    },
+    "NX%": {
+      "address": 39932,
+      "kind": 1,
+      "space": 0
+    },
+    "OB%()": {
+      "address": 39934,
+      "kind": 1,
+      "space": 1
+    },
+    "OK%": {
+      "address": 39936,
+      "kind": 1,
+      "space": 0
+    },
+    "QT%": {
+      "address": 39938,
+      "kind": 1,
+      "space": 0
+    },
+    "RM%": {
+      "address": 39940,
+      "kind": 1,
+      "space": 0
+    },
+    "RP%": {
+      "address": 39942,
+      "kind": 1,
+      "space": 0
+    },
+    "RS%": {
+      "address": 39944,
+      "kind": 1,
+      "space": 0
+    },
+    "SC%": {
+      "address": 39946,
+      "kind": 1,
+      "space": 0
+    },
+    "SH%": {
+      "address": 39948,
+      "kind": 1,
+      "space": 0
+    },
+    "SI%": {
+      "address": 39950,
+      "kind": 1,
+      "space": 0
+    },
+    "SM%": {
+      "address": 39952,
+      "kind": 1,
+      "space": 0
+    },
+    "SV%()": {
+      "address": 39954,
+      "kind": 1,
+      "space": 1
+    },
+    "TC%": {
+      "address": 39956,
+      "kind": 1,
+      "space": 0
+    },
+    "TD%": {
+      "address": 39958,
+      "kind": 1,
+      "space": 0
+    },
+    "TR%": {
+      "address": 39960,
+      "kind": 1,
+      "space": 0
+    },
+    "TU%": {
+      "address": 39962,
+      "kind": 1,
+      "space": 0
+    },
+    "VB%": {
+      "address": 39964,
+      "kind": 1,
+      "space": 0
+    },
+    "VE$()": {
+      "address": 39966,
+      "kind": 2,
+      "space": 1
+    },
+    "VS%": {
+      "address": 39968,
+      "kind": 1,
+      "space": 0
+    },
+    "WD%": {
+      "address": 39970,
+      "kind": 1,
+      "space": 0
+    },
+    "WD$": {
+      "address": 39978,
+      "kind": 2,
+      "space": 0
+    }
+  }
+}

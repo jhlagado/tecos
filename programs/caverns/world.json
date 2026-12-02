@@ -1,0 +1,827 @@
+{
+  "baselineCommit": "df9663fe77b276394f680e492136c34c24a0d50b",
+  "rooms": [
+    {
+      "id": 1,
+      "key": "HUT",
+      "description": "You are in a darkened room inside a small bark hut. A door leads north to a forest clearing.",
+      "exits": {
+        "north": 2,
+        "south": 0,
+        "west": 0,
+        "east": 0
+      }
+    },
+    {
+      "id": 2,
+      "key": "HUT_CLEARING",
+      "description": "You are in a forest clearing before a small windowless bark hut. The door to the south is locked. A forest lies west and a field of clovers opens east.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 3,
+        "east": 4
+      }
+    },
+    {
+      "id": 3,
+      "key": "DARK_FOREST",
+      "description": "You are deep in a dark forest. In the distance a mighty river glints through the trees. A path leads east to the clearing by the hut and west towards a river cliff.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 5,
+        "east": 2
+      }
+    },
+    {
+      "id": 4,
+      "key": "CLOVER_FIELD",
+      "description": "You stand in a field of four-leafed clovers. The clearing by the hut lies west and the slopes of Mount Ymir rise to the east.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 2,
+        "east": 9
+      }
+    },
+    {
+      "id": 5,
+      "key": "RIVER_CLIFF",
+      "description": "The forest opens onto a cliff above a wide glacial river. A foot-beaten path leads south to the riverbank. A forest path leads east.",
+      "exits": {
+        "north": 0,
+        "south": 6,
+        "west": 0,
+        "east": 3
+      }
+    },
+    {
+      "id": 6,
+      "key": "RIVERBANK",
+      "description": "You stand at the rocky edge of the mighty river Gioll. A path forks east and west while another climbs north to a cliff.",
+      "exits": {
+        "north": 5,
+        "south": 0,
+        "west": 7,
+        "east": 8
+      }
+    },
+    {
+      "id": 7,
+      "key": "CRATER",
+      "description": "You stand on the slippery rim of an enormous crater. Clouds of water vapour rise high into the air as the Gioll pours into it. West is a fatal drop. A safe path leads east.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 128,
+        "east": 6
+      }
+    },
+    {
+      "id": 8,
+      "key": "OUTCROP",
+      "description": "The path ends here. You are on a rocky outcrop fifteen feet above the river. A tiny string bridge spans the water to the south-east.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 6,
+        "east": 0
+      }
+    },
+    {
+      "id": 9,
+      "key": "YMIR_SLOPES",
+      "description": "You are on the lower slopes of Mount Ymir. The forest stretches far away to the west. Arctic winds blow fiercely. It is very cold! A path leads west to a field of clovers and another descends south towards the bridge.",
+      "exits": {
+        "north": 0,
+        "south": 10,
+        "west": 4,
+        "east": 0
+      }
+    },
+    {
+      "id": 10,
+      "key": "BRIDGE_APPROACH",
+      "description": "You stand on a rocky precipice high above the Gioll. Mount Ymir rises to the north. A flimsy string bridge spans the river to the south.",
+      "exits": {
+        "north": 9,
+        "south": 11,
+        "west": 0,
+        "east": 0
+      }
+    },
+    {
+      "id": 11,
+      "key": "STRING_BRIDGE",
+      "description": "You are halfway across a creaking bridge. It sways violently above the river! Hold tight and follow it either north or south.",
+      "exits": {
+        "north": 10,
+        "south": 12,
+        "west": 0,
+        "east": 0
+      }
+    },
+    {
+      "id": 12,
+      "key": "SOUTH_LANDING",
+      "description": "You stand on the southern bank of the mighty river. A string bridge leads north. An oak forest lies west and a path follows the bank east to a cliff face.",
+      "exits": {
+        "north": 11,
+        "south": 0,
+        "west": 13,
+        "east": 15
+      }
+    },
+    {
+      "id": 13,
+      "key": "MUSHROOM_ROCK",
+      "description": "You stand on a rock in a mighty oak forest. Thousands of poisonous mushrooms surround you. A path leads east to a bridge landing and south to a clearing.",
+      "exits": {
+        "north": 0,
+        "south": 14,
+        "west": 0,
+        "east": 12
+      }
+    },
+    {
+      "id": 14,
+      "key": "BASALT_CLEARING",
+      "description": "You are in a forest clearing. An ancient basalt rock formation towers above you. A VERY interesting cave opens to the south... A path leads north into the oak forest.",
+      "exits": {
+        "north": 13,
+        "south": 16,
+        "west": 0,
+        "east": 0
+      }
+    },
+    {
+      "id": 15,
+      "key": "ROPE_CLIFF",
+      "description": "You are on a shelf against a cliff face overlooking the river. A path leads west to a string bridge landing.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 12,
+        "east": 0
+      }
+    },
+    {
+      "id": 16,
+      "key": "ENTRANCE",
+      "description": "You are just inside a cave. Sunlight pours in, lighting paths east and south. I don't mind saying I'm a bit scared! North leads outside. You will need a light to venture deeper.",
+      "exits": {
+        "north": 14,
+        "south": 18,
+        "west": 0,
+        "east": 17
+      }
+    },
+    {
+      "id": 17,
+      "key": "EXPLORER_PASSAGE",
+      "description": "This passage appears to be a dead end. An earlier explorer scratched a message on the wall: 'Find the Sacred Key of Thialfi'. The cave entrance lies west.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 16,
+        "east": 0
+      }
+    },
+    {
+      "id": 18,
+      "key": "ENTRANCE_CAVERN",
+      "description": "You are in a dark cavern. Daylight filters in from a cave entrance to the north. A passage leads west into what appears to be an old torture chamber.",
+      "exits": {
+        "north": 16,
+        "south": 0,
+        "west": 23,
+        "east": 0
+      }
+    },
+    {
+      "id": 19,
+      "key": "TREASURE_ROOM",
+      "description": "You are in the legendary treasure room of the black elves of Svartalfheim. Every red-blooded Viking dreams of entering this sacred room! A doorway leads west.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 20,
+        "east": 0
+      }
+    },
+    {
+      "id": 20,
+      "key": "TREASURE_DOOR",
+      "description": "You stand before a doorway. A passage leads south to a cavern.",
+      "exits": {
+        "north": 0,
+        "south": 21,
+        "west": 0,
+        "east": -2
+      }
+    },
+    {
+      "id": 21,
+      "key": "NORTH_CAVERN",
+      "description": "You are deep in a dark cavern. A passage leads north to an oak doorway. A draught comes from a corridor to the east. A long tunnel stretches south into darkness.",
+      "exits": {
+        "north": 20,
+        "south": 24,
+        "west": 0,
+        "east": 22
+      }
+    },
+    {
+      "id": 22,
+      "key": "CORRIDOR",
+      "description": "You are in a corridor. A faint breeze stirs the stale air. A passage leads west to a dark cavern and a doorway to the south opens into a torture chamber.",
+      "exits": {
+        "north": 0,
+        "south": 23,
+        "west": 21,
+        "east": 0
+      }
+    },
+    {
+      "id": 23,
+      "key": "TORTURE_CHAMBER",
+      "description": "This was once a torture chamber. Instruments of inhuman agony, coagulated blood on the walls and mangled bones on the floor make me think some would-be adventurers croaked it here! A corridor leads north. A cavern near the cave entrance lies east.",
+      "exits": {
+        "north": 22,
+        "south": 0,
+        "west": 0,
+        "east": 18
+      }
+    },
+    {
+      "id": 24,
+      "key": "LONG_TUNNEL",
+      "description": "You stand in a long tunnel bored through the rock. It runs north to a cavern and south to a large round chamber.",
+      "exits": {
+        "north": 21,
+        "south": 26,
+        "west": 0,
+        "east": 0
+      }
+    },
+    {
+      "id": 25,
+      "key": "SIDE_CAVE",
+      "description": "You are in a small silent side cave. Its only passage leads west to a large round chamber.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 26,
+        "east": 0
+      }
+    },
+    {
+      "id": 26,
+      "key": "ROUND_CHAMBER",
+      "description": "You are in a large round room. The walls are painted a mystical dark purple. A big chalk star marks the centre of the floor. This is a hidden chamber of the infamous monks of Loki. Norse folk believe them to be gods. A long tunnel leads north. A passage leads south to a river ledge. A passage west leads towards bat caves. A small side cave opens east.",
+      "exits": {
+        "north": 24,
+        "south": 27,
+        "west": 29,
+        "east": 25
+      }
+    },
+    {
+      "id": 27,
+      "key": "UPPER_LEDGE",
+      "description": "You stand on a narrow ledge high above a subterranean river. To the east is a balcony overlooking a huge cavern. A passage leads north to a round chamber.",
+      "exits": {
+        "north": 26,
+        "south": 0,
+        "west": 0,
+        "east": 28
+      }
+    },
+    {
+      "id": 28,
+      "key": "BALCONY",
+      "description": "You are on a balcony overlooking a huge cavern converted into a temple to Loki. Loki, the god of fire, came to Svartalfheim after Odin banished him. Here he waits for the 'End Of All Things'. A sturdy stone rail borders the balcony above the temple floor. A passage leads west to a river ledge.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 27,
+        "east": 0
+      }
+    },
+    {
+      "id": 29,
+      "key": "BAT_JUNCTION",
+      "description": "You are in a dark cavern where passages meet. A draught stirs the air. A round chamber lies east and a bat colony lies south. A forked stone pillar marks a passage west.",
+      "exits": {
+        "north": 0,
+        "south": 33,
+        "west": 30,
+        "east": 26
+      }
+    },
+    {
+      "id": 30,
+      "key": "FORKED_PILLAR",
+      "description": "You are beside a forked stone pillar in a dark cavern. A junction lies east and a passage leads west to a pale limestone chamber.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 32,
+        "east": 29
+      }
+    },
+    {
+      "id": 31,
+      "key": "LOW_PASSAGE",
+      "description": "Water drips from the roof of this low passage. It leads north to a pale limestone chamber and east to another chamber.",
+      "exits": {
+        "north": 32,
+        "south": 0,
+        "west": 0,
+        "east": 34
+      }
+    },
+    {
+      "id": 32,
+      "key": "PALE_CHAMBER",
+      "description": "The pale limestone walls of a dark cavern catch the light. A passage leads east to a forked stone pillar and a low dripping passage turns south.",
+      "exits": {
+        "north": 0,
+        "south": 31,
+        "west": 0,
+        "east": 30
+      }
+    },
+    {
+      "id": 33,
+      "key": "BAT_COLONY",
+      "description": "You are in the heart of a giant bat colony. Hundreds of bats hang from the ceiling. Centuries of droppings cover the floor. Careful where you step! Incidentally, the smell is indescribable. A junction lies north and a passage leads west to another chamber.",
+      "exits": {
+        "north": 29,
+        "south": 0,
+        "west": 34,
+        "east": 0
+      }
+    },
+    {
+      "id": 34,
+      "key": "KEY_CHAMBER",
+      "description": "You are deep in a dark cavern. Passages lead east towards roosting bats and west into a low dripping passage.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 31,
+        "east": 33
+      }
+    },
+    {
+      "id": 35,
+      "key": "TEMPLE",
+      "description": "You are in the temple. On the wall is a giant statue of Loki carved out of the living rock itself! A balcony stands high overhead.",
+      "exits": {
+        "north": 37,
+        "south": 0,
+        "west": 0,
+        "east": 0
+      }
+    },
+    {
+      "id": 36,
+      "key": "WIZARD_CAVERN",
+      "description": "You are deep in a dark cavern below the temple. A narrow shaft opens to the north. A passage leads east towards the sound of an underground river.",
+      "exits": {
+        "north": 39,
+        "south": 0,
+        "west": 0,
+        "east": 40
+      }
+    },
+    {
+      "id": 37,
+      "key": "CRYPT",
+      "description": "You stand in an old musty crypt where hundreds of Loki's devotees were laid to rest. The air reeks of decay. Four stones in the eastern wall name its keeper. A gate leads south to the temple.",
+      "exits": {
+        "north": 0,
+        "south": 35,
+        "west": 0,
+        "east": -3
+      }
+    },
+    {
+      "id": 38,
+      "key": "CELL",
+      "description": "You are in a tiny cell. A passage leads west to a crypt. A ventilation shaft pierces the eastern wall. A service hatch lies to the north with its latch on the drain side.",
+      "exits": {
+        "north": -4,
+        "south": 0,
+        "west": 37,
+        "east": -5
+      }
+    },
+    {
+      "id": 39,
+      "key": "SHAFT",
+      "description": "You are deep in a dark cavern beside a ventilation shaft. The shaft leads west to a cell and a passage leads south into a lower cavern.",
+      "exits": {
+        "north": 0,
+        "south": 36,
+        "west": 38,
+        "east": 0
+      }
+    },
+    {
+      "id": 40,
+      "key": "LOWER_LEDGE",
+      "description": "You stand on a ledge high above a subterranean river. Water pours through a hole in the roof to the north. A path leads north to the waterfall and south to a river bend. A cavern lies west. East is a sheer drop.",
+      "exits": {
+        "north": 45,
+        "south": 48,
+        "west": 36,
+        "east": 0
+      }
+    },
+    {
+      "id": 41,
+      "key": "WEST_DRAIN",
+      "description": "Somehow you have found your way into the drains of this entire cavern network! A straight drain leads west to a freezing conduit and east towards a junction.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 54,
+        "east": 42
+      }
+    },
+    {
+      "id": 42,
+      "key": "MIDDLE_DRAIN",
+      "description": "You are in a straight drain. It leads west towards a conduit and east to a junction.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 41,
+        "east": 43
+      }
+    },
+    {
+      "id": 43,
+      "key": "DRAIN_JUNCTION",
+      "description": "You stand at a drain junction. A winding passage leads north towards a pearl-white chamber. A branch runs east. A drain leads west towards a conduit. The cell's service hatch lies south with its latch on this side.",
+      "exits": {
+        "north": 46,
+        "south": 38,
+        "west": 42,
+        "east": 44
+      }
+    },
+    {
+      "id": 44,
+      "key": "BLIND_DRAIN",
+      "description": "You are in a blind branch of the cavern drains. The only way out is west towards a junction.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 43,
+        "east": 0
+      }
+    },
+    {
+      "id": 45,
+      "key": "WATERFALL",
+      "description": "You stand beside an enormous waterfall fed by the river Gioll on the surface. Stone steps climb north beside the falling water. A ledge lies south. There is no safe footing to the east.",
+      "exits": {
+        "north": 47,
+        "south": 40,
+        "west": 0,
+        "east": 0
+      }
+    },
+    {
+      "id": 46,
+      "key": "PEARL_CHAMBER",
+      "description": "Your light catches pearl-white walls in a dark cavern. Stone steps lie west. A winding passage leads south to a drain junction below.",
+      "exits": {
+        "north": 0,
+        "south": 43,
+        "west": 47,
+        "east": 0
+      }
+    },
+    {
+      "id": 47,
+      "key": "STONE_STEPS",
+      "description": "You stand at the top of a stone staircase. Steps descend south towards the roar of the waterfall. A pearl-white chamber lies east.",
+      "exits": {
+        "north": 0,
+        "south": 45,
+        "west": 0,
+        "east": 46
+      }
+    },
+    {
+      "id": 48,
+      "key": "CASTLE_VIEW",
+      "description": "You stand on a narrow crumbling ledge at a bend in the river. Across the water to the east is a magic castle. Don't ask me why it is magic... I just know it is! A path leads north to another ledge.",
+      "exits": {
+        "north": 40,
+        "south": 0,
+        "west": 0,
+        "east": -6
+      }
+    },
+    {
+      "id": 49,
+      "key": "DRAWBRIDGE",
+      "description": "You stand on a mighty golden drawbridge above the river. Beyond it is a magic castle! A river ledge lies west and the courtyard lies east.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 48,
+        "east": 50
+      }
+    },
+    {
+      "id": 50,
+      "key": "COURTYARD",
+      "description": "You are in the courtyard of a magic castle. WOW! This castle is really something! On the wall is inscribed 'hzb tzozi'. A drawbridge lies west and a doorway leads east to a store-room. An escape tunnel leads south to a riverbank.",
+      "exits": {
+        "north": 0,
+        "south": 52,
+        "west": 49,
+        "east": 51
+      }
+    },
+    {
+      "id": 51,
+      "key": "MAGAZINE",
+      "description": "You are in the store-room of this really super castle. A doorway leads west into the courtyard.",
+      "exits": {
+        "north": 0,
+        "south": 0,
+        "west": 50,
+        "east": 0
+      }
+    },
+    {
+      "id": 52,
+      "key": "EAST_BANK",
+      "description": "You are on the eastern bank of an underground river. A small tunnel leads north through the cliff face into a castle. A wooden bridge crosses the river to the west.",
+      "exits": {
+        "north": 50,
+        "south": 0,
+        "west": 53,
+        "east": 0
+      }
+    },
+    {
+      "id": 53,
+      "key": "WOODEN_BRIDGE",
+      "description": "A small wooden bridge crosses an underground river to the east. A narrow service path leads north towards a conduit.",
+      "exits": {
+        "north": 54,
+        "south": 0,
+        "west": 0,
+        "east": 52
+      }
+    },
+    {
+      "id": 54,
+      "key": "CONDUIT",
+      "description": "You are in a conduit draining into the river. The water comes up to your knees and is freezing cold. A narrow service path leads south to a wooden bridge. Drains continue east into the cavern network.",
+      "exits": {
+        "north": 0,
+        "south": 53,
+        "west": 0,
+        "east": 41
+      }
+    }
+  ],
+  "objects": [
+    {
+      "id": 1,
+      "key": "WIZARD",
+      "adjective": "n evil",
+      "noun": " wizard ",
+      "initial": 36,
+      "value": 0
+    },
+    {
+      "id": 2,
+      "key": "DEMON",
+      "adjective": " fiery",
+      "noun": " demon ",
+      "initial": 19,
+      "value": 0
+    },
+    {
+      "id": 3,
+      "key": "TROLL",
+      "adjective": "n axe-wielding",
+      "noun": " troll ",
+      "initial": 10,
+      "value": 0
+    },
+    {
+      "id": 4,
+      "key": "DRAGON",
+      "adjective": " fire-breathing",
+      "noun": " dragon ",
+      "initial": 14,
+      "value": 0
+    },
+    {
+      "id": 5,
+      "key": "BAT",
+      "adjective": " giant",
+      "noun": " bat ",
+      "initial": 17,
+      "value": 0
+    },
+    {
+      "id": 6,
+      "key": "DWARF",
+      "adjective": "n old and gnarled",
+      "noun": " dwarf ",
+      "initial": 47,
+      "value": 0
+    },
+    {
+      "id": 7,
+      "key": "COIN",
+      "adjective": " gold",
+      "noun": " coin ",
+      "initial": 8,
+      "value": 1
+    },
+    {
+      "id": 8,
+      "key": "COMPASS",
+      "adjective": " useful-looking",
+      "noun": " compass ",
+      "initial": 1,
+      "value": 2
+    },
+    {
+      "id": 9,
+      "key": "FLASK",
+      "adjective": " sealed",
+      "noun": " flask ",
+      "initial": 51,
+      "value": 3
+    },
+    {
+      "id": 10,
+      "key": "RUBY",
+      "adjective": " blood-red",
+      "noun": " ruby ",
+      "initial": 45,
+      "value": 4
+    },
+    {
+      "id": 11,
+      "key": "DIAMOND",
+      "adjective": " sparkling",
+      "noun": " diamond ",
+      "initial": 22,
+      "value": 5
+    },
+    {
+      "id": 12,
+      "key": "PEARL",
+      "adjective": " moon-like",
+      "noun": " pearl ",
+      "initial": 46,
+      "value": 6
+    },
+    {
+      "id": 13,
+      "key": "STONE",
+      "adjective": "n interesting",
+      "noun": " stone ",
+      "initial": 54,
+      "value": 7
+    },
+    {
+      "id": 14,
+      "key": "RING",
+      "adjective": " diamond-studded",
+      "noun": " ring ",
+      "initial": 19,
+      "value": 8
+    },
+    {
+      "id": 15,
+      "key": "PENDANT",
+      "adjective": " magic",
+      "noun": " pendant ",
+      "initial": 19,
+      "value": 9
+    },
+    {
+      "id": 16,
+      "key": "GRAIL",
+      "adjective": " most holy",
+      "noun": " grail ",
+      "initial": 19,
+      "value": 10
+    },
+    {
+      "id": 17,
+      "key": "SHIELD",
+      "adjective": " mirror-like",
+      "noun": " shield ",
+      "initial": 19,
+      "value": 11
+    },
+    {
+      "id": 18,
+      "key": "BOX",
+      "adjective": " nondescript black",
+      "noun": " box ",
+      "initial": 0,
+      "value": 0
+    },
+    {
+      "id": 19,
+      "key": "KEY",
+      "adjective": "n old and rusty",
+      "noun": " key ",
+      "initial": 34,
+      "value": 0
+    },
+    {
+      "id": 20,
+      "key": "SWORD",
+      "adjective": " double-bladed",
+      "noun": " sword ",
+      "initial": 7,
+      "value": 0
+    },
+    {
+      "id": 21,
+      "key": "CRYSTAL",
+      "adjective": " small glowing",
+      "noun": " crystal ",
+      "initial": 16,
+      "value": 0
+    },
+    {
+      "id": 22,
+      "key": "ROPE",
+      "adjective": " thin and tatty",
+      "noun": " rope ",
+      "initial": 15,
+      "value": 0
+    },
+    {
+      "id": 23,
+      "key": "BRICK",
+      "adjective": " red house",
+      "noun": " brick ",
+      "initial": 24,
+      "value": 0
+    },
+    {
+      "id": 24,
+      "key": "GRILLE",
+      "adjective": " rusty ventilation",
+      "noun": " grille ",
+      "initial": 38,
+      "value": 0
+    }
+  ],
+  "directions": [
+    " north ",
+    " south ",
+    " west ",
+    " east "
+  ],
+  "verbs": [
+    " take ",
+    " put ",
+    " using ",
+    " with ",
+    " cut ",
+    " break ",
+    " unlock ",
+    " open ",
+    " kill ",
+    " attack ",
+    " light ",
+    " burn ",
+    " up ",
+    " down ",
+    " jump ",
+    " swim ",
+    " tie ",
+    " untie ",
+    " vard ",
+    " galar ",
+    " look ",
+    " list ",
+    " score ",
+    " quit ",
+    " inventory ",
+    " invent "
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "status": "Qualified compact-print compiler integration on source-only starter card",
+  "compilerArtifactCommit": "daed994b43392a1ccc7cddf3cb1e4070207182fa",
+  "sourceUnchanged": true,
+  "COMBytes": 36736,
+  "logicalImageBytes": 36618,
+  "scenarioFormat": "CVB2 unchanged; identities/checksums refreshed only",
+  "gameScenarioComparisonTests": 14,
+  "integrationTests": 34,
+  "compilerWriteAndSpeedChecks": 3,
+  "differentialCommands": 480,
+  "differentialScenarios": 36,
+  "gameRoutePercentCycleChange": -1.2242768451110053,
+  "gameRouteGCs": {
+    "before": 5,
+    "after": 2
+  },
+  "shellTPA": 42496,
+  "dynamicSpaceBeforeInitialAllocations": 5110,
+  "compilerNativeCases": 714,
+  "compilerNativeCompilations": 552,
+  "compatibilityOracles": 49,
+  "viewerNativeChecks": 11,
+  "freshBrowserCompileMatchesExactCOM": true,
+  "openingCommandsPassed": true,
+  "checkpointExportAndFreshContextRestorePassed": true,
+  "sourceOnlyStarter": true,
+  "assemblyVersionDevelopmentOnly": true,
+  "physicalHardwareTested": false,
+  "publicSiteDeployed": false
+}

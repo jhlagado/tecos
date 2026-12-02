@@ -1,0 +1,555 @@
+; Numbered services: CALL TEC_SVC with
+; C=number and B/DE/HL=arguments. See
+; docs/rom-services.md and abi.inc.
+; Hardware 0-8, hook 12, the shell hook
+; 16 and glyphs 17 are here. Volume and
+; registry calls have their own results
+; and effects.
+; Hardware/font/hook use resident state
+; and caller stack in the classic bank.
+; No BDOS call. IX/IY, alternates and
+; caller maskable-interrupt state stay.
+; No console interrupt re-entry.
+; Success: A=0, Z, NC. Failure: nonzero
+; status, carry.
+; No NMI exclusion.
+
+; Dispatch C through SVTAB, preserving
+; B/C/DE/HL. C>=TN_COUNT returns
+; TN_EBAD with those registers unchanged.
+; An outer call replaces its return word with HKAPIRET; nested calls
+; inherit that context. Dispatch still uses four temporary caller bytes.
+; Changes AF and service-defined regs.
+; TN_GLYPH goes straight to FNTGLY, never
+; a housekeeping point: it touches no
+; disk or cache, and a driver drawing
+; at depth 0 must not have the worker
+; print through it mid-draw.
+
+SVCDSP:
+  ld a,c
+  cp TN_GLYPH
+  jp z,FNTGLY    ; no maintenance here
+  cp TN_PARSE
+  jp z,PARSEFCB  ; nor here: no I/O
+  cp TN_ASCII
+  jr z,keyAscii  ; no console or disk
+  ld a,(HKDEP)
+  or a
+  jr nz,SVGO
+  ld a,(HKBUSY)
+  or a
+  jr nz,SVGO
+  call HKENTER
+  ex (sp),hl
+  ld (APIRTPC),hl
+  ld hl,HKAPIRET
+  ex (sp),hl
+SVGO:
+  ld a,c
+  cp TN_COUNT
+  jr nc,HWBAD
+  push hl
+  push de
+  ld a,c
+  add a,a
+  ld e,a
+  ld d,0
+  ld hl,SVTAB
+  add hl,de
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  ex de,hl
+  pop de
+
+; Put the target on the stack and
+; restore the caller's HL before RET.
+
+  ex (sp),hl
+  ret
+
+; Translate a printable key using the
+; console's mapping and Caps Lock.
+
+keyAscii:
+  ld a,e
+  cp $0D        ; space is first
+  jr c,HWBAD
+  cp $21        ; through equals
+  jr c,.shift
+  cp $24        ; before A: gaps
+  jr c,HWBAD
+  cp $3E        ; through Z
+  jr c,.shift
+  cp $3F        ; backslash
+  jr nz,HWBAD
+.shift:
+  ld a,d
+  cp 2
+  jr nc,HWBAD
+  dec d         ; FFh plain, 0 Shift
+  call KBASCII
+  or a          ; all accepted keys are printable
+  ret
+
+; A bad argument, a bad service number
+; or a retired service, TN_FONT (15)
+; among them: TN_EBAD through the failure
+; exit.
+
+HWSNO:
+HWBAD:
+  ld a,TN_EBAD
+
+; Failure exit: A must be nonzero.
+; Returns the same A, NZ and carry set.
+; Other registers stay. No rollback.
+
+HWERR:
+  or a
+  scf
+  ret
+
+; INFO: B=CONDEV OR VCLAIM, DE=ROMVER,
+; L=columns, H=rows. Reads resident
+; state.
+; No device I/O.
+; Changes AF. Other registers stay.
+
+HWSINFO:
+  ld a,(CONDEV)
+  ld hl,VCLAIM
+  or (hl)
+  ld b,a
+  ld de,ROMVER
+  ld hl,(VWID)
+  xor a
+  ret
+
+; DIGIT: HL -> six segment bytes,
+; leftmost first. First latch assumes
+; digits off.
+; One scan, about 0.8 ms per digit at
+; 4 MHz, then digits and speaker off.
+; LCD: B=row 0-3, HL -> 20 raw bytes.
+; B>=4 returns TN_EBAD before effects.
+; Row 3 clears CDWRD so ROM cleanup
+; cannot erase the program's text.
+; All 20 bytes, including zero, are sent
+; after bounded busy polling, including
+; a timeout. No device acknowledgement.
+; Returns HL past 20. Changes AF/B/DE.
+; C stays.
+
+HWSLCD:
+  ld a,b
+  cp 4
+  jr nc,HWBAD
+  push hl
+  ld a,b
+  cp 3
+  jr nz,HWSL1
+  ld hl,CONDEV
+  res 7,(hl)
+
+HWSL1:
+  ld hl,LCDROWS
+  ld e,b
+  ld d,0
+  add hl,de
+  ld a,(hl)
+  call LCDC
+  pop hl
+  ld b,20
+
+HWSLC:
+  call LCDWAIT
+  ld a,(hl)
+  out (LCDDAT),a
+  inc hl
+  djnz HWSLC
+  xor a
+  ret
+
+; VIDEO: B=1 claims PICO, B=0 releases.
+; Other B: TN_EBAD before effects.
+; No detected PICO: TN_ENODV. Claim hides
+; the cursor only when CRT is current
+; then sets VCLAIM. Output, cursor and
+; page flips stop on that current PICO.
+; UC1 remains usable. No owner identity.
+; Release behaviour is HWVREL's below.
+; Changes AF/DE/HL and callee registers,
+; including BC during restoration.
+
+HWSVID:
+  ld a,b
+  cp 2
+  jr nc,HWBAD
+  ld a,(CONDEV)
+  and CDTMS
+  ld a,TN_ENODV
+  jr z,HWERR
+  ld a,b
+  or a
+  jr z,HWVREL
+  ld a,(CONMOD)
+  cp CMCRT
+  call z,CURHIDE
+  ld a,CDCLM
+  ld (VCLAIM),a
+  xor a
+  ret
+
+; Release PICO. Real warm boot calls
+; PIICLR before reaching this entry.
+; No claim: no display action. Otherwise
+; clear VCLAIM first. No PIVEC: no VDP
+; restore. Else VREST restores mode/font
+; and latest drawn page, even under UC1.
+; Only current CRT is cleared and
+; cursor homed. Supported v4 restore
+; preserves tracked IE; ordinary release
+; does not end the interrupt session.
+; Returns A=0, Z, NC. Changes AF/DE/HL
+; and restore/clear clobbers, including
+; BC. Uses the caller stack.
+
+HWVREL:
+  ld a,(VCLAIM)
+  or a
+  ret z          ; A=0, no carry
+  xor a
+  ld (VCLAIM),a
+  ld hl,(PIVEC)
+  ld a,h
+  or l
+  ret z
+  ld de,6        ; VREST table offset
+  add hl,de
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a
+  call VHLJP
+  ld a,(CONMOD)
+  cp CMCRT
+  jr nz,HWVRX
+  call VTCLS
+  call VTHOME    ; cursor home
+
+HWVRX:
+  xor a
+  ret
+
+; KEYS: HL -> eight output bytes.
+; Sample FEFEh then rotate the low row
+; select bit through all eight rows.
+; Set result bits mean keys down.
+; Returns HL past eight. Changes AF/BC.
+
+HWSKEYS:
+  ld bc,$FEFE
+
+HWSKL:
+  in a,(c)
+  cpl
+  ld (hl),a
+  inc hl
+  rlc b
+  jr c,HWSKL
+  xor a
+  ret
+
+; TN_GLYPH (17): glyph B's eight rows at
+; HL, top first, HL advanced eight. Bit
+; 7 of B complements them; low bits
+; below 20h give a space. FONT holds two
+; rows a byte, the upper in the high
+; nibble. FONTW lists the glyphs with a
+; fifth column, then the rows that have
+; it, bit 0 the bottom. The PICO's
+; pattern load uses it too. Returns A=0,
+; Z, NC. Keeps DE. Changes BC. Pushes 4
+; bytes; reached from TEC_SVC with no
+; dispatch bytes of its own.
+
+FNTGLY:
+  push de
+  ex de,hl       ; DE: the destination
+  ld a,b
+  rla            ; bit 7 into carry
+  sbc a,a        ; FFh complements
+  ld c,a
+  ld a,b
+  and $7F
+  push af        ; the code, for FONTW
+  sub $20
+  jr nc,FNTG1    ; 20h..7Fh
+  xor a          ; controls: a space
+
+FNTG1:
+  ld l,a
+  ld h,0
+  add hl,hl
+  add hl,hl      ; four bytes a glyph
+  ld a,l
+  add a,LOW(FONT)
+  ld l,a
+  ld a,h
+  adc a,HIGH(FONT)
+  ld h,a         ; HL at its bytes
+  ld b,4         ; two rows a byte
+
+FNTG2:
+  ld a,(hl)
+  and $F0        ; the upper row
+  xor c
+  ld (de),a
+  inc de
+  ld a,(hl)
+  add a,a
+  add a,a
+  add a,a
+  add a,a        ; the lower row
+  xor c
+  ld (de),a
+  inc de
+  inc hl
+  djnz FNTG2
+  pop af
+  ld hl,FONTW
+  ld bc,4        ; four wide glyphs
+  cpir
+  jr nz,FNTG5    ; not one of them
+  inc hl
+  inc hl
+  inc hl         ; to its rows
+  ld c,(hl)
+  ld h,d
+  ld l,e         ; past the rows
+  ld b,8
+
+FNTG3:
+  dec hl         ; up from the bottom
+  srl c          ; this row's fifth?
+  jr nc,FNTG4
+  ld a,(hl)
+  xor 8          ; the fifth column
+  ld (hl),a
+
+FNTG4:
+  djnz FNTG3
+
+FNTG5:
+  ex de,hl       ; HL past the rows
+  pop de
+  xor a
+  ret
+
+; TN_DRVR: B=3 (UC1), HL=eight-word
+; table or 0 to drop. Other B: TN_EBAD.
+; CRT uses the ROM table.
+; Drop bypasses startup rejection.
+; Startup + CRT field + nonzero HL:
+; TN_ENODV before hook (KE-200), saving
+; service stack room. Otherwise VIDHOOK
+; requires a matrix and no UC1 table,
+; else TN_EBAD. Accepted: HL=LINEBUF.
+; Table/code stay live until removal.
+; Drop may defer console reselection.
+; AF/DE may change, also HL on drop.
+
+SVDRV:
+  ld a,b
+  cp CMUC1
+  jp nz,HWBAD    ; any B but UC1
+
+SVDRV1:
+  ld a,h
+  or l
+  jr z,SVDRV2
+  ld a,(STFLAG)  ; FFh in a startup
+                 ; line: D = 0 there
+  cpl
+  ld d,a
+  ld a,(IOBYTE)  ; the CON: field, 1 for
+                 ; CRT:
+  and 3
+  dec a
+  or d           ; 0 for CRT: in a
+                 ; startup line
+  ld a,TN_ENODV
+  scf
+  ret z
+
+SVDRV2:
+  ld a,b
+  call VIDHOOK
+  ld a,TN_EBAD
+  ret c
+  xor a
+  ret
+
+; SHELL: set the hook's table at SHOWN
+; to HL and return the one it replaces
+; in HL. A table must lie in a
+; resident's pages, at or above PZTOP's
+; page and below the stub's, and must
+; not cross a page: otherwise TN_EBAD
+; with the hook unchanged. HL=0 gives
+; the prompt back to the CCP. Changes AF
+; and DE.
+
+SVSHL:
+  ld a,h
+  or l
+  jr z,SVSH1     ; 0: the bare prompt
+  ld a,l
+  cp $F9
+  jr nc,SVSHB    ; it would cross a page
+  ld a,(PZTOP+1)
+  dec a
+  cp h
+  jr nc,SVSHB    ; below the residents
+  ld a,(STUBAD+1)
+  dec a
+  cp h
+  jr c,SVSHB     ; the stub's page, ROM
+
+SVSH1:
+  ld de,(SHOWN)
+  ld (SHOWN),hl
+  ex de,hl
+  xor a
+  ret
+
+SVSHB:
+  jp HWBAD
+
+; Character LCD commands and streams use the bounded busy check.
+HWSLCM:
+  ld a,b
+  or a
+  jr z,HWSLCE
+  and $E0
+  cp $20        ; Do not change the bus width and function mode.
+  jr z,HWSLCE
+  call LCDWAIT
+  jr c,HWSLCE
+  ld a,b
+  out (LCDCMD),a
+  call LCDREC
+  xor a
+  ret
+HWSLWT:
+  call LCDWAIT
+  jr c,HWSLCE
+  xor a
+  ret
+HWSLCH:
+  call LCDWAIT
+  jr c,HWSLCE
+  ld a,b
+  out (LCDDAT),a
+  xor a
+  ret
+HWSLST:
+  ld a,(hl)
+  or a
+  ret z
+  call LCDWAIT
+  jr c,HWSLCE
+  ld a,(hl)
+  out (LCDDAT),a
+  inc hl
+  jr HWSLST
+HWSLCE:
+  xor a
+  inc a          ; TN_EBAD, NZ.
+  scf
+  ret
+
+; LCD state for a debugger, HL at 81
+; bytes. B=0 saves the four rows and the
+; address, then leaves the panel with
+; incrementing writes, the display on,
+; the cursor off and no shift, sent
+; directly so LCDEN, LCDCT and LCDSH
+; keep the program's modes. B=1 writes
+; the rows back, then those modes, the
+; shift and the address. Waits are
+; bounded, as LCDC's are. HL ends past
+; the 81 bytes.
+
+HWSLSV:
+  ld a,b
+  cp 2
+  jp nc,HWBAD
+  push de
+  ld c,b         ; C: 1 restoring
+  call LCDWAIT
+  in a,(LCDCMD)  ; the address
+  push af
+  dec c          ; Z: restoring
+  jr z,.rows
+  ld a,6
+  call LCDC      ; incrementing,
+  ld a,$0C
+  call LCDC      ; display on,
+  ld a,2
+  call LCDC      ; unshifted (home)
+.rows:
+  ld de,LCDROWS
+  ld a,4
+.row:
+  push af        ; rows left
+  ld a,(de)
+  call LCDC
+  inc de
+  ld b,20
+.byte:
+  call LCDWAIT
+  bit 0,c
+  jr z,.out
+  in a,(LCDDAT)
+  ld (hl),a
+  jr .next
+.out:
+  ld a,(hl)
+  out (LCDDAT),a
+.next:
+  inc hl
+  djnz .byte
+  pop af
+  dec a
+  jr nz,.row
+  pop af         ; the address
+  bit 0,c
+  jr z,.back
+  and $7F
+  ld (hl),a      ; saved
+  jr .end
+.back:
+  ld a,(LCDEN)
+  call LCDC
+  ld a,(LCDCT)
+  call LCDC
+  ld a,(LCDSH)
+  or a
+  jr z,.at
+  ld b,a
+.shift:
+  ld a,$1C       ; right, once each
+  call LCDC
+  djnz .shift
+.at:
+  ld a,(hl)      ; the saved address
+  or $80
+  call LCDC
+.end:
+  inc hl
+  pop de
+  xor a
+  ret

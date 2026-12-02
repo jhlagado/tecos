@@ -1,0 +1,888 @@
+{
+  "baseline": "a1c4141",
+  "assembler": "ATOM 0.3.7",
+  "prototype": "d30f6455fdc2bd930df7deeadde68b5212d784bb",
+  "rom": {
+    "reference": {
+      "used": 14947,
+      "free": 1437
+    },
+    "used": 14827,
+    "free": 1557,
+    "saving": 120,
+    "regions": {
+      "reset jump": 3,
+      "table": 8,
+      "data": 817,
+      "code": 13999,
+      "free": 1557
+    },
+    "reconciled": 16384,
+    "equals16384": true,
+    "contiguous": true,
+    "oneImage": true,
+    "sha256": "0f56d050f703c297f8735a15d506bb1fa526bc80f33630473ecb5a14ee516083",
+    "tableEnd": 49163
+  },
+  "table": {
+    "bytes": [
+      84,
+      78,
+      65,
+      5,
+      0,
+      195,
+      102,
+      240
+    ],
+    "tna": "TNA",
+    "major": 5,
+    "minor": 0,
+    "jumpTo": "SVCDSP",
+    "end": 49163,
+    "count": 15,
+    "stated": {
+      "TNINFO": {
+        "number": 0,
+        "stack": 6
+      },
+      "TNDIGIT": {
+        "number": 1,
+        "stack": 4
+      },
+      "TNLCD": {
+        "number": 2,
+        "stack": 10
+      },
+      "TNVIDEO": {
+        "number": 3,
+        "stack": 12
+      },
+      "TNTONE": {
+        "number": 4,
+        "stack": 4
+      },
+      "TNJOY": {
+        "number": 5,
+        "stack": 4
+      },
+      "TNKEYS": {
+        "number": 6,
+        "stack": 4
+      },
+      "TNPUTAT": {
+        "number": 7,
+        "stack": 22
+      },
+      "TNRTC": {
+        "number": 8,
+        "stack": 8
+      },
+      "TNMOUNT": {
+        "number": 9,
+        "stack": 24
+      },
+      "TNUNMNT": {
+        "number": 10,
+        "stack": 24
+      },
+      "TNDESC": {
+        "number": 11,
+        "stack": 24
+      },
+      "TNDRVR": {
+        "number": 12,
+        "stack": 4
+      },
+      "TNFIND": {
+        "number": 13,
+        "stack": 8
+      },
+      "TNLIST": {
+        "number": 14,
+        "stack": 8
+      }
+    },
+    "entries": {
+      "TNINFO": "HWSINFO",
+      "TNDIGIT": "HWSDIG",
+      "TNLCD": "HWSLCD",
+      "TNVIDEO": "HWSVID",
+      "TNTONE": "HWSTONE",
+      "TNJOY": "HWSJOY",
+      "TNKEYS": "HWSKEYS",
+      "TNPUTAT": "HWSPUT",
+      "TNRTC": "HWSRTC",
+      "TNMOUNT": "VSMNT",
+      "TNUNMNT": "VSUNM",
+      "TNDESC": "VSDSC",
+      "TNDRVR": "SVDRV",
+      "TNFIND": "SVFND",
+      "TNLIST": "SVLST"
+    },
+    "numbersInOrder": true
+  },
+  "services": {
+    "services": {
+      "TNINFO": {
+        "a": 0,
+        "carry": 0,
+        "stack": 4,
+        "balanced": true
+      },
+      "TNDIGIT": {
+        "a": 0,
+        "carry": 0,
+        "stack": 4,
+        "balanced": true
+      },
+      "TNLCD": {
+        "a": 0,
+        "carry": 0,
+        "stack": 10,
+        "balanced": true
+      },
+      "TNVIDEO": {
+        "a": 0,
+        "carry": 0,
+        "stack": 12,
+        "balanced": true
+      },
+      "TNTONE": {
+        "a": 0,
+        "carry": 0,
+        "stack": 4,
+        "balanced": true
+      },
+      "TNJOY": {
+        "a": 0,
+        "carry": 0,
+        "stack": 4,
+        "balanced": true
+      },
+      "TNKEYS": {
+        "a": 0,
+        "carry": 0,
+        "stack": 4,
+        "balanced": true
+      },
+      "TNPUTAT": {
+        "a": 0,
+        "carry": 0,
+        "stack": 14,
+        "balanced": true
+      },
+      "TNRTC": {
+        "a": 0,
+        "carry": 0,
+        "stack": 8,
+        "balanced": true
+      },
+      "TNDESC": {
+        "a": 0,
+        "carry": 0,
+        "stack": 20,
+        "balanced": true
+      },
+      "TNUNMNT": {
+        "a": 0,
+        "carry": 0,
+        "stack": 16,
+        "balanced": true
+      },
+      "TNMOUNT": {
+        "a": 0,
+        "carry": 0,
+        "stack": 18,
+        "balanced": true
+      },
+      "TNDRVR": {
+        "a": 1,
+        "carry": 1,
+        "stack": 4,
+        "balanced": true
+      },
+      "TNFIND": {
+        "a": 0,
+        "carry": 0,
+        "stack": 6,
+        "balanced": true
+      },
+      "TNLIST": {
+        "a": 0,
+        "carry": 0,
+        "stack": 4,
+        "balanced": true
+      },
+      "pastTheTable": {
+        "a": 1,
+        "carry": 1,
+        "stack": 0,
+        "balanced": true
+      }
+    },
+    "violations": 0
+  },
+  "stackWithin": {
+    "TNINFO": {
+      "stated": 6,
+      "measured": 4,
+      "within": true
+    },
+    "TNDIGIT": {
+      "stated": 4,
+      "measured": 4,
+      "within": true
+    },
+    "TNLCD": {
+      "stated": 10,
+      "measured": 10,
+      "within": true
+    },
+    "TNVIDEO": {
+      "stated": 12,
+      "measured": 12,
+      "within": true
+    },
+    "TNTONE": {
+      "stated": 4,
+      "measured": 4,
+      "within": true
+    },
+    "TNJOY": {
+      "stated": 4,
+      "measured": 4,
+      "within": true
+    },
+    "TNKEYS": {
+      "stated": 4,
+      "measured": 4,
+      "within": true
+    },
+    "TNPUTAT": {
+      "stated": 22,
+      "measured": 14,
+      "within": true
+    },
+    "TNRTC": {
+      "stated": 8,
+      "measured": 8,
+      "within": true
+    },
+    "TNMOUNT": {
+      "stated": 24,
+      "measured": 18,
+      "within": true
+    },
+    "TNUNMNT": {
+      "stated": 24,
+      "measured": 16,
+      "within": true
+    },
+    "TNDESC": {
+      "stated": 24,
+      "measured": 20,
+      "within": true
+    },
+    "TNDRVR": {
+      "stated": 4,
+      "measured": 4,
+      "within": true
+    },
+    "TNFIND": {
+      "stated": 8,
+      "measured": 6,
+      "within": true
+    },
+    "TNLIST": {
+      "stated": 8,
+      "measured": 4,
+      "within": true
+    }
+  },
+  "allWithin": true,
+  "tpa": {
+    "prototype": {
+      "starter": {
+        "serial": 46869,
+        "pico80": 45312,
+        "pico40": 45312,
+        "pico32": 45312,
+        "glcd": 45312,
+        "both": 43776
+      },
+      "fourG8M": {
+        "serial": 46165,
+        "pico80": 44544,
+        "pico40": 44544,
+        "pico32": 44544,
+        "glcd": 44544,
+        "both": 43008
+      }
+    },
+    "reference": {
+      "starter": {
+        "serial": 46869,
+        "pico80": 45312,
+        "pico40": 45312,
+        "pico32": 45312,
+        "glcd": 45312,
+        "both": 43776
+      },
+      "fourG8M": {
+        "serial": 46165,
+        "pico80": 44544,
+        "pico40": 44544,
+        "pico32": 44544,
+        "glcd": 44544,
+        "both": 43008
+      }
+    }
+  },
+  "cards": {
+    "prototype": {
+      "starter": {
+        "entry": 47125,
+        "alvBase": 47128,
+        "tpa": 46869
+      },
+      "fourG8M": {
+        "entry": 46421,
+        "alvBase": 46424,
+        "tpa": 46165
+      }
+    },
+    "reference": {
+      "starter": {
+        "entry": 47125,
+        "alvBase": 47128,
+        "tpa": 46869
+      },
+      "fourG8M": {
+        "entry": 46421,
+        "alvBase": 46424,
+        "tpa": 46165
+      }
+    }
+  },
+  "stacks": {
+    "reference": {
+      "bdos": 32,
+      "ccp": 22,
+      "bios": 16
+    },
+    "prototype": {
+      "bdos": 32,
+      "ccp": 22,
+      "bios": 16
+    },
+    "reserved": {
+      "bdos": 54,
+      "ccp": 30,
+      "bios": 38
+    },
+    "pathsGone": [],
+    "goneReadings": {},
+    "runs": {
+      "serial": {
+        "bdos": 28,
+        "ccp": 16,
+        "bios": 14
+      },
+      "pico9918": {
+        "bdos": 32,
+        "ccp": 16,
+        "bios": 14
+      },
+      "glcd": {
+        "bdos": 32,
+        "ccp": 20,
+        "bios": 14
+      },
+      "writeBehind": {
+        "bdos": 28,
+        "ccp": 16,
+        "bios": 16
+      },
+      "diagnostics": {
+        "bdos": 0,
+        "ccp": 0,
+        "bios": 12
+      },
+      "conUc1": {
+        "bdos": 30,
+        "ccp": 16,
+        "bios": 14
+      },
+      "conUc1Glcd": {
+        "bdos": 20,
+        "ccp": 22,
+        "bios": 14
+      },
+      "picoNoDriver": {
+        "bdos": 20,
+        "ccp": 12,
+        "bios": 14
+      },
+      "unloadPico": {
+        "bdos": 20,
+        "ccp": 16,
+        "bios": 14
+      },
+      "recognisedReset": {
+        "bdos": 20,
+        "ccp": 6,
+        "bios": 14
+      },
+      "chained": {
+        "bdos": 28,
+        "ccp": 14,
+        "bios": 14
+      },
+      "serialPlain": {
+        "bdos": 20,
+        "ccp": 14,
+        "bios": 14
+      },
+      "resident": {
+        "bdos": 20,
+        "ccp": 14,
+        "bios": 14
+      }
+    },
+    "deepestCcpRun": "conUc1Glcd",
+    "proved": {
+      "PICO.DRV": {
+        "declared": [
+          0,
+          0,
+          0
+        ],
+        "peakOverReference": [
+          0,
+          0,
+          0
+        ]
+      },
+      "GLCD.DRV": {
+        "declared": [
+          2,
+          0,
+          6
+        ],
+        "overBase": [
+          2,
+          0,
+          6
+        ]
+      }
+    },
+    "limit": [
+      8,
+      12,
+      6
+    ],
+    "everyQuarterFree": true
+  },
+  "removed": {
+    "part1": {
+      "names": [
+        "XMOVE",
+        "MOVE",
+        "MVRANGE",
+        "FNBIOS",
+        "XMARK"
+      ],
+      "gone": true
+    },
+    "part2": {
+      "names": [
+        "MNCOPY",
+        "MAINS",
+        "EXPANDS",
+        "LATMAIN",
+        "ABIMAIN"
+      ],
+      "gone": true
+    },
+    "part6": {
+      "plantedJump": true
+    },
+    "part8": {
+      "names": [
+        "PRLGO",
+        "PRLBITS",
+        "PRLPROG",
+        "PRLTOP"
+      ],
+      "gone": true
+    },
+    "part3": {
+      "names": [
+        "ABIHW",
+        "ABIVOL",
+        "ABIGLCD",
+        "ABISVC",
+        "ABIVID",
+        "OLDVOL",
+        "HWBASE",
+        "SVCREG"
+      ],
+      "gone": true
+    }
+  },
+  "files": {
+    "reset.asm": {
+      "prototype": 11,
+      "reference": 3,
+      "change": 8
+    },
+    "data.asm": {
+      "prototype": 144,
+      "reference": 145,
+      "change": -1
+    },
+    "data2.asm": {
+      "prototype": 40,
+      "reference": 40,
+      "change": 0
+    },
+    "gen/geom.asm": {
+      "prototype": 50,
+      "reference": 50,
+      "change": 0
+    },
+    "data3.asm": {
+      "prototype": 583,
+      "reference": 571,
+      "change": 12
+    },
+    "boot.asm": {
+      "prototype": 534,
+      "reference": 563,
+      "change": -29
+    },
+    "bios.asm": {
+      "prototype": 482,
+      "reference": 482,
+      "change": 0
+    },
+    "console.asm": {
+      "prototype": 706,
+      "reference": 706,
+      "change": 0
+    },
+    "term.asm": {
+      "prototype": 971,
+      "reference": 971,
+      "change": 0
+    },
+    "video.asm": {
+      "prototype": 64,
+      "reference": 64,
+      "change": 0
+    },
+    "tms.asm": {
+      "prototype": 32,
+      "reference": 32,
+      "change": 0
+    },
+    "lcd.asm": {
+      "prototype": 129,
+      "reference": 129,
+      "change": 0
+    },
+    "sd.asm": {
+      "prototype": 836,
+      "reference": 818,
+      "change": 18
+    },
+    "vol.asm": {
+      "prototype": 1425,
+      "reference": 1387,
+      "change": 38
+    },
+    "diag.asm": {
+      "prototype": 86,
+      "reference": 86,
+      "change": 0
+    },
+    "cpm/ccp.asm": {
+      "prototype": 2443,
+      "reference": 2399,
+      "change": 44
+    },
+    "cpm/bdos.asm": {
+      "prototype": 3854,
+      "reference": 3909,
+      "change": -55
+    },
+    "hwsvc.asm": {
+      "prototype": 474,
+      "reference": 467,
+      "change": 7
+    },
+    "glcd.asm": {
+      "prototype": 188,
+      "reference": 167,
+      "change": 21
+    },
+    "cache.asm": {
+      "prototype": 725,
+      "reference": 573,
+      "change": 152
+    },
+    "history.asm": {
+      "prototype": 211,
+      "reference": 211,
+      "change": 0
+    },
+    "svc.asm": {
+      "prototype": 839,
+      "reference": 822,
+      "change": 17
+    },
+    "end.asm": {
+      "prototype": 0,
+      "reference": 0,
+      "change": 0
+    },
+    "abi.asm": {
+      "prototype": 0,
+      "reference": 21,
+      "change": -21
+    },
+    "xmove.asm": {
+      "prototype": 0,
+      "reference": 229,
+      "change": -229
+    },
+    "prl.asm": {
+      "prototype": 0,
+      "reference": 102,
+      "change": -102
+    }
+  },
+  "noneLeft": {
+    "hits": [
+      "docs/compatibility.md:18",
+      "docs/compatibility.md:171",
+      "docs/compatibility.md:254",
+      "docs/compatibility.md:257",
+      "test/clients.test.mjs:122",
+      "test/devices.test.mjs:19",
+      "test/expand.test.mjs:55",
+      "tools/lib/model.mjs:544",
+      "tools/lib/model.mjs:545"
+    ],
+    "none": false
+  },
+  "reproducible": {
+    "first": "0f56d050f703c297f8735a15d506bb1fa526bc80f33630473ecb5a14ee516083",
+    "second": "0f56d050f703c297f8735a15d506bb1fa526bc80f33630473ecb5a14ee516083",
+    "third": "0f56d050f703c297f8735a15d506bb1fa526bc80f33630473ecb5a14ee516083",
+    "equal": true
+  },
+  "mutants": {
+    "64K: EXPAND 1 not looked for": {
+      "caught": true,
+      "by": [
+        "without EXPAND 1, cold boot says TEC-OS needs 64K and stops, before the banner"
+      ]
+    },
+    "64K: the check after the banner": {
+      "caught": true,
+      "by": [
+        "without EXPAND 1, cold boot says TEC-OS needs 64K and stops, before the banner"
+      ]
+    },
+    "search: none": {
+      "caught": true,
+      "by": [
+        "a piece may be a built-in, a drive change or a .COM found on A:, and keeps the drive and user it sets",
+        "on B:, a .COM only on A: runs, and B:'s own copy comes first",
+        "0050h is the drive a program came from: a typed B:NAME, a plain name, the search and a chained B:NAME (KD-178)"
+      ]
+    },
+    "search: a named drive searched too": {
+      "caught": true,
+      "by": [
+        "a drive named in the command looks there only, and A: looks nowhere else"
+      ]
+    },
+    "search: the current drive left on A:": {
+      "caught": true,
+      "by": [
+        "a piece may be a built-in, a drive change or a .COM found on A:, and keeps the drive and user it sets",
+        "on B:, a .COM only on A: runs, and B:'s own copy comes first",
+        "0050h is the drive a program came from: a typed B:NAME, a plain name, the search and a chained B:NAME (KD-178)"
+      ]
+    },
+    "A7: A:'s user 0 not searched": {
+      "caught": true,
+      "by": [
+        "under user 3, the search looks in A:'s user 3, then A:'s user 0, and puts the user back (A7)"
+      ]
+    },
+    "B1: a program's run into C000h cold boots": {
+      "caught": true,
+      "by": [
+        "a program that ends with EXPAND 1 in view warm boots into EXPAND 0, and its file's lines reach the card (B1)"
+      ]
+    },
+    "KE-149: the case folded before Return": {
+      "caught": true,
+      "by": [
+        "a write to BE00h-BEFFh in EXPAND 1 fails the host's watch, and BDFFh and BF00h do not",
+        "ERA *.* answered with - erases nothing, and the Return after it ends the answer (KE-149)",
+        "a write to BE00h-BEFFh in EXPAND 1 fails the host's watch, and BDFFh and BF00h do not (a write to EXPAND 1, at the file's end)"
+      ]
+    },
+    "KE-148: close writes a read-only drive": {
+      "caught": true,
+      "by": [
+        "function 16 of a never-opened FCB on a drive function 28 made read-only returns success and writes nothing, as CP/M 2.2's close does (A8, KE-148)"
+      ]
+    },
+    "EXPAND 1: the warm-boot jump planted again": {
+      "caught": true,
+      "by": [
+        "cold boot clears EXPAND 1 but for the cache's table; warm boot leaves it",
+        "the harness sees a program's write to EXPAND 1 below the history ring",
+        "the harness sees a program's write to EXPAND 1's free top page, BF00h-BFFFh, as well (A12)"
+      ]
+    },
+    "dispatch: one past the table taken": {
+      "caught": true,
+      "by": [
+        "hardware services: information, bad numbers, digits, LCD, tone"
+      ]
+    },
+    "dispatch: the last number refused": {
+      "caught": true,
+      "by": [
+        "80 columns: a service installs, is found and enumerated, is called and unloads, leaving everything as it was",
+        "40 columns: a service installs, is found and enumerated, is called and unloads, leaving everything as it was",
+        "32 columns: a service installs, is found and enumerated, is called and unloads, leaving everything as it was"
+      ]
+    },
+    "dispatch: a refusal's status 0": {
+      "caught": true,
+      "by": [
+        "hardware services: information, bad numbers, digits, LCD, tone"
+      ]
+    },
+    "INFO: probes the clock again": {
+      "caught": true,
+      "by": [
+        "hardware services: information, bad numbers, digits, LCD, tone"
+      ]
+    },
+    "INFO: the clock's bit not set at cold boot": {
+      "caught": true,
+      "by": [
+        "hardware services: information, bad numbers, digits, LCD, tone"
+      ]
+    },
+    "startup: the clock's bit not masked": {
+      "caught": true,
+      "by": [
+        "a PICO9918 board with a missing PICO.SVC says PICO? on the LCD, once",
+        "a PICO9918 board with a bad PICO.SVC says PICO? on the LCD, once",
+        "a PICO9918 board with no STARTUP.CMD says PICO? on the LCD, once"
+      ]
+    },
+    "volumes: a refusal without carry": {
+      "caught": true,
+      "by": [
+        "a volume or driver hook refusal is TNEBAD with carry, and nothing changes"
+      ]
+    },
+    "volumes: B not the drive": {
+      "caught": true,
+      "by": [
+        "a recognised reset keeps a remapped A:, the boot list and the LCD say so, and the TPA doesn't vary",
+        "all four drives are kept: a remapped D:",
+        "a selected volume of another geometry than the drive's default gets its own DPH"
+      ]
+    },
+    "driver hook: a refusal's status 0": {
+      "caught": true,
+      "by": [
+        "a volume or driver hook refusal is TNEBAD with carry, and nothing changes"
+      ]
+    },
+    "find: B not the least version": {
+      "caught": true,
+      "by": [
+        "PICO.SVC: each graphics entry against VRAM under a claim, then release and warm boot give the text back",
+        "PICO40.SVC: each graphics entry against VRAM under a claim, then release and warm boot give the text back",
+        "PICO32.SVC: each graphics entry against VRAM under a claim, then release and warm boot give the text back"
+      ]
+    },
+    "list: one off": {
+      "caught": true,
+      "by": [
+        "80 columns: a service installs, is found and enumerated, is called and unloads, leaving everything as it was",
+        "40 columns: a service installs, is found and enumerated, is called and unloads, leaving everything as it was",
+        "32 columns: a service installs, is found and enumerated, is called and unloads, leaving everything as it was"
+      ]
+    },
+    "A1: VIDEO takes any B": {
+      "caught": true,
+      "by": [
+        "VIDEO, RTC and the driver hook refuse any other B with TNEBAD, and nothing changes (A1)"
+      ]
+    },
+    "A1: RTC takes any B": {
+      "caught": true,
+      "by": [
+        "VIDEO, RTC and the driver hook refuse any other B with TNEBAD, and nothing changes (A1)"
+      ]
+    },
+    "A1: the driver hook takes any B": {
+      "caught": true,
+      "by": [
+        "VIDEO, RTC and the driver hook refuse any other B with TNEBAD, and nothing changes (A1)"
+      ]
+    },
+    "format: 3 accepted": {
+      "caught": true,
+      "by": [
+        "DEMO's own tables: each hex digit's pattern, each colour port and random colours",
+        "a 2d5ce25 PICO.SVC is refused by its format: its name with a question mark, nothing loaded and PICO? still shown"
+      ]
+    }
+  },
+  "mutantsAt": {
+    "64K: EXPAND 1 not looked for": "d30f645",
+    "64K: the check after the banner": "d30f645",
+    "search: none": "d30f645",
+    "search: a named drive searched too": "d30f645",
+    "search: the current drive left on A:": "d30f645",
+    "A7: A:'s user 0 not searched": "d30f645",
+    "B1: a program's run into C000h cold boots": "d30f645",
+    "KE-149: the case folded before Return": "d30f645",
+    "KE-148: close writes a read-only drive": "d30f645",
+    "EXPAND 1: the warm-boot jump planted again": "d30f645",
+    "dispatch: one past the table taken": "d30f645",
+    "dispatch: the last number refused": "d30f645",
+    "dispatch: a refusal's status 0": "d30f645",
+    "INFO: probes the clock again": "d30f645",
+    "INFO: the clock's bit not set at cold boot": "d30f645",
+    "startup: the clock's bit not masked": "d30f645",
+    "volumes: a refusal without carry": "d30f645",
+    "volumes: B not the drive": "d30f645",
+    "driver hook: a refusal's status 0": "d30f645",
+    "find: B not the least version": "d30f645",
+    "list: one off": "d30f645",
+    "A1: VIDEO takes any B": "d30f645",
+    "A1: RTC takes any B": "d30f645",
+    "A1: the driver hook takes any B": "d30f645",
+    "format: 3 accepted": "d30f645"
+  },
+  "mutantScore": {
+    "caught": 25,
+    "total": 25
+  }
+}

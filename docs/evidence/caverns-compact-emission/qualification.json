@@ -1,0 +1,29 @@
+{
+  "status": "native-and-viewer-emulator-qualified",
+  "tecosArtifactCommit": "044ae5def59416e9130f45b38c91557527a6ef8b",
+  "bazaCommit": "1d7ecee79ada5ec618c869fe1be0e941f8d8b4cc",
+  "viewerCommit": "e12be891eb706d9f2cd6145ffe60f9a79c215e99",
+  "sourceSha256": "f64fdb84ead251e3e49590c4c156d7951afc52fb02ffad959cf819b20760b9e0",
+  "comSha256": "4c2a29c643dc13999cebcddf45f5743bfb025e060185b0327b5929468a3677b8",
+  "comBytes": 38272,
+  "logicalImageBytes": 38248,
+  "compilerSha256": "087d3a4073fe1c2dcd41ccd5e5ca7efcb9f21628c714a2e37986028839c2fa36",
+  "librarySha256": "f79d57328eb152ecba86a9c203f5ead5544a95b07da131c0fd0ad5821d5d5e07",
+  "viewerHtmlSha256": "bd32ef4bcb212772a7df5d60fd8af0e30d09f243d98c852502eb0e4594a7c0d5",
+  "passed": {
+    "bazaNativeRegressionCases": 712,
+    "bazaCompatibilityExpectations": 49,
+    "gameScenarioTedTests": 15,
+    "differentialCommands": 480,
+    "differentialScenarios": 36,
+    "readerInsertionTests": 1,
+    "starterTests": 19,
+    "viewerNativeBundleTests": 3,
+    "actualChromiumFreshSourceBuildAndCheckpointRoundtrip": true
+  },
+  "notClaimed": [
+    "physical TEC-1G testing",
+    "public main/release/site deployment",
+    "literal-print compaction or file-channel implementation"
+  ]
+}

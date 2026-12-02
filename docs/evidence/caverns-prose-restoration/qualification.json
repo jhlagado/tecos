@@ -1,0 +1,79 @@
+{
+  "status": "Automated work complete: qualified, pushed to both main branches, exact tested standalone pushed to hosting branch.",
+  "sourceFile": "programs/CAVERNS.BAS",
+  "comFile": "programs/CAVERNS.COM",
+  "compiler": "eee4ee6846add13c0ea120fbf2de8be0ec08c0b1",
+  "comBytes": 37248,
+  "logicalBytes": 37177,
+  "shellTPA": 41984,
+  "stackBytes": 768,
+  "dynamicBeforeInitialAllocations": 4039,
+  "proseBytesBefore": 3856,
+  "proseBytesAfter": 10629,
+  "descriptionLinesMax": 79,
+  "sourceSha256": "b9bb843da998b757297831e46fbacd7e4de405d995807ee462351332e5c5e880",
+  "comSha256": "d2ad7340741da02f5f5553875128b14f23bfb9f9db6d9c55e8be5d033f152301",
+  "assemblyArtifact": "programs/CAVASM.COM",
+  "starterSourceOnly": true,
+  "physicalHardwareTested": false,
+  "stoppedCombinedRun": "Stopped without claiming qualification to remove a stale barred-door assertion in room prose; existing dynamic door message retained.",
+  "strictRuns": [
+    {
+      "index": 1,
+      "tests": 1433,
+      "pass": 1433,
+      "fail": 0,
+      "skipped": 0,
+      "commandExitCode": 0,
+      "logSha256": "bdd1cee60a0cbb0ac17a1557f0a00b91a3cf3d67ca8419f81f0b47adb703e027",
+      "codeCommit": "9b25a0cf"
+    },
+    {
+      "index": 2,
+      "tests": 1433,
+      "pass": 1433,
+      "fail": 0,
+      "skipped": 0,
+      "commandExitCode": 0,
+      "logSha256": "00a394f25348a9886037ca430a11593c31aada86de9d4d4c5724de80bc5568ba",
+      "codeCommit": "9b25a0cf",
+      "independentWorktree": true
+    }
+  ],
+  "independentArtifactsIdentical": {
+    "dist/tecos.rom": "35893cab810bf6757e5992ec492ec37a113828674e33d10da2e48dfa706b0bc8",
+    "dist/tecos.d8.json": "5ddb64f51eaa8c54ce22fd87edeb01a7c673679ce77ef43eb411088e30beca92",
+    "programs/CAVERNS.BAS": "b9bb843da998b757297831e46fbacd7e4de405d995807ee462351332e5c5e880",
+    "programs/CAVERNS.COM": "d2ad7340741da02f5f5553875128b14f23bfb9f9db6d9c55e8be5d033f152301"
+  },
+  "viewerFullSuite": {
+    "tests": 202,
+    "pass": 202,
+    "fail": 0,
+    "skipped": 0,
+    "limitsChanged": false
+  },
+  "freshBrowserTrialPassed": true,
+  "review": {
+    "kind": "implementer source/diff review plus native differential and state-dependent prose observations",
+    "independentHumanReview": "pending",
+    "unchangedWorldFields": [
+      "216 exits",
+      "room IDs and keys",
+      "all objects and initial positions",
+      "treasure values",
+      "command vocabulary"
+    ],
+    "proseStateReconciliation": "Original atmosphere retained; modern gate/rope/castle/door rules win on conflicts"
+  },
+  "firmwareIntegrationCommit": "1dd75f5bc97672d71a885010ba3aff9c2f598d6c",
+  "viewerMainCommit": "e2248c9bb5886d22c31ec669ff0c3d6ef691b79f",
+  "viewerPublishedSourceCommit": "d90925012de391a6b7e1c5dbddd011820dcd44e8",
+  "hostingCommit": "0a02a27d8ce1a16332562e9766595e0d530d82f8",
+  "liveHttpVerification": {
+    "verified": false,
+    "reason": "Executor CONNECT proxy returned HTTP 403 before reaching the public site",
+    "exactUploadedPayloadVerifiedViaGit": true
+  },
+  "finalAuthorReadThrough": "pending"
+}
