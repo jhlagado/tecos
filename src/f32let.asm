@@ -1,0 +1,470 @@
+; f32 assignments without slots. When
+; exprLet has an f32 target, f32Let has
+; the parser record the value, with
+; f32 and integer scalars, numeric
+; literals, + - * / and negation, and
+; emits calls of the binary and unary
+; helpers on the values themselves: a
+; right operand by its address, a left
+; one copied first to a temporary at
+; the slot arena's base, temporary k at
+; NOUTEVL + 4k. No slot is tagged and
+; evalTop does not move, so the string
+; collector never sees them. The
+; helpers load and check each operand
+; as the expression path's do, so
+; results and errors are the same, but
+; for which of two errors comes first
+; when a variable holds a value no
+; BASIC value is. X = X op b works on
+; X in place. Anything else goes on to
+; exprLet with nothing emitted.
+
+; RGFACT holds up to eight literals'
+; f32 bytes, RGK counts them, and
+; RGSTART is the compile-time stack:
+; a record's number, or 80h plus a
+; temporary's.
+
+; Compile V = value when TARGTYPE says V
+; is an f32, its cell in TARGCELL and
+; the value at XPSOURCE. Jumps to the
+; next statement when it compiles it;
+; else returns, and exprLet goes on.
+; Main registers change.
+
+f32Let:
+  ld a,(TARGTYPE)   ; an f32 target?
+  or a
+  ret nz         ; no
+  ld a,2         ; f32 recording
+  ld (RGON),a
+  xor a          ; nothing yet
+  ld (RGCOUNT),a
+  ld (RGK),a     ; no literals
+  call xpSpan    ; HL, B = the value
+  call xpParse   ; A = its status
+  ld c,a         ; the status
+  xor a          ; zero
+  ld (RGON),a    ; recording off
+  or c           ; accepted?
+  ret nz         ; no
+  call spendSt   ; nothing after it?
+  ret nz         ; more follows
+  ld a,(RGCOUNT)    ; the records
+  cp 3           ; an operation?
+  ret c          ; a value alone
+  push hl        ; the source cursor
+  call f32Emit   ; the code
+  pop hl         ; the cursor
+  pop af         ; our return
+  jp nextStmt    ; done
+
+; Emit the records. Main registers
+; change.
+
+f32Emit:
+  ld a,1+4       ; arithmetic and the
+  call xpSelect  ; arena
+  xor a          ; from record 0,
+  ld (RGI),a     ; an empty stack
+  ld (RGPOS),a
+
+.felp:
+  ld a,(RGCOUNT)    ; the count
+  ld hl,RGI      ; the record
+  cp (hl)        ; all done?
+  jp z,.fend     ; then the store
+  ld a,(hl)      ; this record
+  call rgOp      ; its operation
+  cp RG_NEG      ; negation?
+  jr z,.fneg
+  cp RG_FDIV     ; /?
+  jr z,.fbin
+  cp RG_ADD      ; + - *?
+  jr c,.fleaf    ; no: a value
+  cp RG_MUL+1
+  jr c,.fbin     ; yes, else a literal
+                 ; or f32 variable
+
+.fleaf:
+  ld a,(RGI)     ; its number
+  call fPush     ; on the stack
+  jr .fenx
+
+; Negation: the operand in temporary k,
+; then LD HL,Tk, LD A,0, CALL the unary
+; helper.
+
+.fneg:
+  ld a,2         ; the unary helper
+  call xpSelect
+  call fPop      ; A = the operand
+  call fLeft     ; into Tk, A = k
+  push af        ; k
+  call fLdHl     ; LD HL,Tk
+  rst $18        ; LD A,0: minus
+  DB 2,$3E,0
+  ld a,$CD       ; CALL the helper
+  ld de,(NOUTUNA)
+  call emitW     ; emitted
+  pop af         ; k
+  or $80         ; a temporary
+  call fPush     ; is the result
+  jr .fenx
+
+; + - * /: the right one's address in
+; DE, the left one in Tk or, for the
+; last step of X = X op b, X itself;
+; then LD A,n, n 0 to 3, and CALL the
+; binary helper.
+
+.fbin:
+  call fPop      ; the right
+  push af        ; kept
+  call fPop      ; the left
+  ld b,a         ; kept
+  ld a,(RGCOUNT)    ; the last step?
+  dec a
+  ld hl,RGI
+  cp (hl)
+  jr nz,.fbt     ; no
+  ld a,b         ; the left
+  call fSelf     ; X itself?
+  jr nz,.fbt     ; no
+  pop af         ; the right
+  ld b,0         ; in T0 if need be
+  call fAddr     ; DE = its address
+  push de        ; kept
+  ld de,(TARGCELL)  ; LD HL,X
+  ld a,$21
+  call emitW
+  pop de         ; the right's
+  call fOper     ; LD DE: LD A: CALL
+  ld a,1         ; stored already
+  ld (RGPOS),a   ; X = X op b is done
+  ld a,$FF       ; mark it
+  ld (RGSTART),a
+  jr .fenx
+
+.fbt:
+  ld a,b         ; the left
+  call fLeft     ; into Tk, A = k
+  ld c,a         ; k
+  pop af         ; the right
+  push bc        ; k
+  ld b,c         ; k
+  inc b          ; its place, k + 1
+  call fAddr     ; DE = its address
+  pop bc         ; k
+  push bc
+  push de        ; kept
+  ld a,c         ; k
+  call fLdHl     ; LD HL,Tk
+  pop de         ; the right's
+  call fOper     ; LD DE: LD A: CALL
+  pop bc         ; k
+  ld a,c         ; the result
+  or $80         ; a temporary
+  call fPush     ; in Tk
+
+.fenx:
+  ld hl,RGI      ; the record
+  inc (hl)       ; the next
+  jp .felp       ; and on
+
+; The value is T0, copied to V: LD
+; HL,(T0), LD (V),HL, LD HL,(T0+2), LD
+; (V+2),HL. X = X op b stored it.
+
+.fend:
+  ld a,(RGSTART)    ; done in place?
+  cp $FF
+  ret z
+  ld de,(NOUTEVL)   ; T0
+  ld hl,(TARGCELL)  ; V
+  jp fCopy       ; T0 to V
+
+; Push A on the compile-time stack.
+; Main registers but BC change.
+
+fPush:
+  push af        ; the entry
+  ld a,(RGPOS)   ; the depth
+  ld hl,RGSTART  ; its place
+  call rgIdx
+  ld a,(RGPOS)   ; the depth
+  inc a          ; one more
+  ld (RGPOS),a
+  pop af         ; the entry
+  ld (hl),a      ; stored
+  ret
+
+; Pop A from the compile-time stack.
+; HL changes.
+
+fPop:
+  ld a,(RGPOS)   ; the depth
+  dec a          ; one less
+  ld (RGPOS),a
+  ld hl,RGSTART  ; the top
+  call rgIdx
+  ld a,(hl)      ; the entry
+  ret
+
+; Z when entry A is an f32 load of the
+; target: their names' keys match, the
+; target's at ARSTART. Cells are not
+; final until pass 2. Main registers
+; change.
+
+fSelf:
+  bit 7,a        ; a temporary?
+  ret nz         ; NZ
+  push af        ; the record
+  call rgOp      ; its operation
+  cp RG_FVAR     ; an f32 variable?
+  pop bc         ; B = the record
+  ret nz         ; no
+  ld a,b         ; the record
+  call rgRec     ; HL at it
+  inc hl         ; its word
+  ld a,(hl)      ; the low byte
+  inc hl         ; the high
+  ld h,(hl)
+  ld l,a         ; HL = its name
+  call nameKey   ; DE = its key
+  push de        ; kept
+  ld hl,(ARSTART)   ; the target's name
+  call nameKey   ; DE = its key
+  pop hl         ; the operand's
+  or a
+  sbc hl,de      ; the same?
+  ret            ; Z if so
+
+; Put entry A, at stack place RGPOS,
+; in temporary k, that place, and
+; return A = k. A temporary is there
+; already. Main registers change.
+
+fLeft:
+  ld b,a         ; the entry
+  ld a,(RGPOS)   ; its place, k
+  bit 7,b        ; a temporary?
+  ret nz         ; Tk already
+  push af        ; k
+  ld c,a         ; k
+  ld a,b         ; the record
+  call fMat      ; into Tk
+  pop af         ; k
+  ret
+
+; DE = the address of entry A for a
+; right operand at place B: an f32
+; variable's cell, a temporary's, or
+; else temporary B, where it is put.
+; Main registers change.
+
+fAddr:
+  bit 7,a        ; a temporary?
+  jr nz,.fatm
+  push af        ; the record
+  push bc        ; the place
+  call rgOp      ; its operation
+  cp RG_FVAR     ; an f32 variable?
+  pop bc         ; the place
+  jr nz,.famat   ; no: put it in TB
+  pop af         ; the record
+  jp rgCell      ; DE = its cell
+
+.famat:
+  pop af         ; the record
+  ld c,b         ; place B
+  push bc        ; kept
+  call fMat      ; into TB
+  pop bc         ; the place
+  ld a,b         ; TB
+  jr fTAddr      ; its address
+
+.fatm:
+  and $7F        ; k
+
+; DE = the address of temporary A, and
+; the arena reserved to hold it. A and
+; HL change.
+
+fTAddr:
+  push af        ; k
+  inc a          ; temporaries
+  ld hl,XPMAXALL    ; the arena's
+  cp (hl)        ; slots enough?
+  jr c,.fta1     ; yes
+  jr z,.fta1
+  ld c,a         ; the new peak
+  ld a,(PASS)    ; only pass 1 lays
+  cp 1           ; out the arena
+  jp nz,changed
+  ld (hl),c      ; more slots
+
+.fta1:
+  pop af         ; k
+  add a,a        ; 4k
+  add a,a
+  ld hl,(NOUTEVL)   ; T0
+  call rgIdx     ; Tk
+  ex de,hl       ; into DE
+  ret
+
+; Emit LD HL,Tk for temporary A. Main
+; registers change.
+
+fLdHl:
+  call fTAddr    ; DE = Tk
+  ld a,$21       ; LD HL,Tk
+  jp emitW
+
+; Put record A's value in temporary C:
+; an f32 variable copied, an integer's
+; word promoted with LD HL,cell, LD
+; DE,Tk and CALL I16F32, a literal's
+; f32 bytes stored. Main registers
+; change.
+
+fMat:
+  ld b,a         ; the record
+  push bc        ; kept
+  call rgOp      ; its operation
+  pop bc
+  cp RG_FVAR     ; an f32 variable?
+  jr z,.fmv
+  cp RG_LOAD     ; an integer?
+  jr z,.fmi
+  ld a,c         ; Tk
+  push bc        ; kept
+  call fTAddr    ; DE = Tk
+  pop bc         ; B = the record
+  push de        ; Tk
+  ld a,b         ; the record
+  call rgValA    ; DE = its literal
+  ld a,e         ; its number
+  add a,a        ; 4 bytes each
+  add a,a
+  ld hl,RGFACT   ; its f32 bytes
+  call rgIdx
+  ld e,(hl)      ; the low word
+  inc hl
+  ld d,(hl)
+  inc hl
+  push hl        ; the high word's
+  ld a,$21       ; LD HL,low word
+  call emitW
+  pop hl         ; the high word
+  ld e,(hl)
+  inc hl
+  ld d,(hl)
+  pop hl         ; Tk
+  push de        ; the high word
+  ex de,hl       ; DE = Tk
+  push de
+  ld a,$22       ; LD (Tk),HL
+  call emitW
+  pop hl         ; Tk
+  pop de         ; the high word
+  inc hl         ; Tk + 2
+  inc hl
+  push hl
+  ld a,$21       ; LD HL,high word
+  call emitW
+  pop de         ; Tk + 2
+  ld a,$22       ; LD (Tk+2),HL
+  jp emitW
+
+.fmv:
+  push bc        ; C = k
+  ld a,b         ; the record
+  call rgCell    ; DE = its cell
+  pop bc         ; k
+  push de        ; the cell
+  ld a,c         ; Tk
+  call fTAddr    ; DE = Tk
+  ex de,hl       ; HL = Tk
+  pop de         ; the cell
+  jp fCopy       ; cell to Tk
+
+.fmi:
+  push bc        ; C = k
+  call intHooks  ; the conversions
+  pop bc
+  push bc
+  ld a,b         ; the record
+  call rgCell    ; DE = its cell
+  ld a,$21       ; LD HL,cell
+  call emitW
+  pop bc         ; k
+  ld a,c         ; Tk
+  call fTAddr    ; DE = Tk
+  ld a,$11       ; LD DE,Tk
+  call emitW
+  ld de,I6_TOF   ; CALL I16F32
+  jp i16Call
+
+; Emit the copy of the f32 at DE to HL:
+; LD HL,(DE), LD (HL),HL, LD HL,(DE+2),
+; LD (HL+2),HL. Main registers change.
+
+fCopy:
+  push hl        ; the destination
+  push de        ; the source
+  ld a,$2A       ; LD HL,(source)
+  call emitW
+  pop de         ; the source
+  pop hl         ; the destination
+  push de
+  push hl
+  ex de,hl       ; DE = destination
+  ld a,$22       ; LD (dest),HL
+  call emitW
+  pop hl         ; the destination
+  pop de         ; the source
+  inc de         ; their high words
+  inc de
+  inc hl
+  inc hl
+  push hl        ; the destination's
+  ld a,$2A       ; LD HL,(source+2)
+  call emitW
+  pop de         ; the destination's
+  ld a,$22       ; LD (dest+2),HL
+  jp emitW
+
+; Emit LD DE,right, LD A,n for record
+; RGI's operation, and CALL the binary
+; helper. Main registers change.
+
+fOper:
+  ld a,$11       ; LD DE,right
+  call emitW
+  ld a,(RGI)     ; this record
+  call rgOp      ; its operation
+  sub RG_ADD     ; + 0, - 1, * 2
+  cp 3           ; or /?
+  jr c,.fo1
+  ld a,3         ; / is 3
+
+.fo1:
+  ld e,a         ; n
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,e
+  rst $08
+  ld a,$CD       ; CALL the helper
+  ld de,(NOUTBIN)
+  jp emitW
+
+; Emit a CALL of the conversion module's
+; entry at offset DE. BC survives; A, DE
+; and HL change.
+
+i16Call:
+  ld hl,(NOUTI16)
+  jp callRel     ; relocated entry

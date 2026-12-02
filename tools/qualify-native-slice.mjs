@@ -729,6 +729,17 @@ run({id:'range-divzero',
 run({id:'range-div-quantity',
  source:'10 I%=-32768:J%=-1:A%=I%\\J%+1\n',
  expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+// f32 assignments without slots (src/f32let.asm): the right operand by
+// its address, the left one in a temporary, X = X op b in place.
+run({id:'range-f32-let',
+ source:'10 Y=1.5:Z=2.25:W=-3.75:I%=7\n20 X=Y+Z:PRINT X:X=Y*Z:PRINT X:X=Y+Z*W:PRINT X\n30 X=Y+1:PRINT X:X=Y+I%:PRINT X:X=X+Y:PRINT X:X=-Y-Z/W:PRINT X:X=1/3:PRINT X\n',
+ expected:' 3.75 \r\n 3.375 \r\n-6.9375 \r\n 2.5 \r\n 8.5 \r\n 10 \r\n-.9 \r\n .3333333 \r\n'});
+run({id:'range-f32-divzero',
+ source:'10 Y=1.5:X=2:X=X/(Y-Y)\n',
+ expected:'?DIVISION BY ZERO ERROR IN 10\r\n',runtimeError:true});
+run({id:'range-f32-overflow',
+ source:'10 ON ERROR GOTO 100:Y=3E38:X=1:X=Y*Y:PRINT "NO":END\n100 PRINT ERR;X\n',
+ expected:' 6  1 \r\n'});
 run({id:'range-malformed',source:'10 I%=1:A%=(I%\\4)+\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'range-malformed-tail',source:'10 I%=1:A%=(I%\\4)+1)\n',compileError:'Not implemented'});
 run({id:'array-redim',source:'10 DIM A(3)\n20 DIM A(3)\n',expected:"?REDIM'D ARRAY ERROR IN 20\r\n",runtimeError:true});

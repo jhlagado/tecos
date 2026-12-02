@@ -249,6 +249,7 @@ exprPSt:
 ; registers change.
 
 exprLet:
+  call f32Let    ; an f32 target?
   ld hl,(TARGCELL)
   ld (XPTARGET),hl
   ld a,(TARGTYPE)
@@ -1117,10 +1118,3 @@ exprIw:
   call wdCall    ; CALL WD_INT
   jp xpEmpnx     ; next statement
 
-; Emit a CALL of the conversion module's
-; entry at offset DE. BC survives; A, DE
-; and HL change.
-
-i16Call:
-  ld hl,(NOUTI16)
-  jp callRel     ; relocated entry

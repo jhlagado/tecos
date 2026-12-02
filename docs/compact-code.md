@@ -512,15 +512,16 @@ constant other than ±2^k, such as `I%*10+5`, keeps the existing path.
 
 | Cost | Before | After |
 | --- | ---: | ---: |
-| Packed `BAZC.COM` | 13,824 bytes | 17,408 bytes |
-| Code and data | 18,070 bytes | 23,022 bytes |
+| Packed `BAZC.COM` | 13,824 bytes | 17,920 bytes |
+| Code and data | 18,070 bytes | 23,695 bytes |
 | Workspace | 2,003 bytes | 2,176 bytes |
-| `BSSBASE` | 4800h | 5C00h |
-| Stack top | 52D3h | 6580h |
+| `BSSBASE` | 4800h | 5E00h |
+| Stack top | 52D3h | 6780h |
 
 The wide region costs 358 bytes of code; relations, logic and conditions
-1,365 more; elements, `\` and `MOD` 519. `BSSBASE` moved up nine pages
-for them, which takes 2,304 bytes from the line table that grows from the
+1,365 more; elements, `\` and `MOD` 519; f32 assignments
+([general-path.md](general-path.md)) 673. `BSSBASE` moved up eleven pages
+for them, which takes 2,816 bytes from the line table that grows from the
 stack top.
 
 BAZC had grown close to the symbol space of native TAS. Two changes

@@ -44,6 +44,15 @@ RG_XOR    EQU   12
 RG_ELEM   EQU   13
 RG_MOD    EQU   14
 
+; F32LET.ASM records with RGON 2: an f32
+; variable, its word the source of its
+; name, a literal, its word its number
+; in RGFACT's f32 bytes, and /.
+
+RG_FVAR   EQU   15
+RG_FLIT   EQU   16
+RG_FDIV   EQU   17
+
 
 ; A descriptor's low byte is the width
 ; in bits 0-5, 40h when the value may
@@ -99,6 +108,9 @@ rgAtom:
   or a           ; a literal?
   jr nz,.name
   call xpATail   ; keep the tail
+  ld a,(RGON)    ; f32 recording?
+  cp 2
+  jr z,.flit     ; then its f32 bytes
   call nlWord    ; DE = 0 to 32767
   jr c,.no
   ld a,RG_CONST  ; a literal record
@@ -110,6 +122,8 @@ rgAtom:
   push hl        ; the name's source
   call nameKey   ; A = its kind
   jr c,.nop      ; not a name
+  or a           ; an f32?
+  jr z,.fvar
   dec a          ; an integer?
   jr nz,.nop     ; not an integer
   ld a,(hl)      ; after the name
@@ -132,6 +146,48 @@ rgAtom:
 .no:
   jp xpAunsUp    ; status 2
 
+; An f32 scalar, recording for f32Let.
+
+.fvar:
+  ld a,(RGON)    ; f32 recording?
+  cp 2
+  jr nz,.nop     ; no
+  ld a,(hl)      ; after the name
+  cp '('         ; an element?
+  jr z,.nop
+  pop de         ; DE = its source
+  push de        ; kept
+  call xpATail   ; keep the tail
+  pop de         ; its source again
+  ld a,RG_FVAR   ; an f32 load
+  jr .put
+
+; A literal for f32Let: its f32 bytes,
+; from NlValue, go to RGFACT, eight at
+; most, and its word is their number.
+
+.flit:
+  ld a,(RGK)     ; literals so far
+  cp 8           ; room?
+  jr nc,.no
+  ld e,a         ; its number
+  inc a
+  ld (RGK),a     ; one more
+  ld a,e         ; its number
+  add a,a        ; 4 bytes each
+  add a,a
+  ld hl,RGFACT   ; its place
+  call rgIdx
+  push de        ; its number
+  ex de,hl       ; DE = its place
+  ld hl,NlValue  ; the f32 bytes
+  ld bc,4
+  ldir           ; kept
+  pop de         ; its number
+  ld d,0
+  ld a,RG_FLIT   ; an f32 literal
+  jr .put
+
 ; An integer element opens its bracket
 ; as xpAOpen does, DE its name's key,
 ; with the array module and the
@@ -139,6 +195,9 @@ rgAtom:
 ; selects them. xpArray records it.
 
 .elem:
+  ld a,(RGON)    ; f32 recording
+  cp 2           ; takes none yet
+  jr z,.nop
   pop af         ; drop the source
   push de        ; its key
   push hl        ; at the bracket
@@ -161,6 +220,9 @@ rgAtom:
 ; records an element, through rgArr.
 
 rgRed:
+  ld a,(RGON)    ; f32 recording?
+  cp 2
+  jr z,.rf32     ; its own operators
   ld a,(XPGOP)   ; the operator
   cp $E1         ; a relation?
   jr c,.rtab     ; no
@@ -192,6 +254,17 @@ rgRed:
 
 .rno:
   jp xpAunsUp    ; status 2
+
+; f32Let's: negation, + - * and /.
+
+.rf32:
+  ld a,(XPGOP)   ; the operator
+  ld hl,RgF32    ; its records
+  ld b,5         ; operators
+  jr .rloop
+
+RgF32:    DB    $D0,RG_NEG,$AA,RG_ADD
+  DB $AB,RG_SUB,$AC,RG_MUL,$AD,RG_FDIV
 
 RgOps:    DB    $D0,RG_NEG,$A8,RG_NOT
   DB $AA,RG_ADD,$AB,RG_SUB,$AC,RG_MUL

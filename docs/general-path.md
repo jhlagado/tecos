@@ -91,3 +91,35 @@ complete step 2's integer forms but a product of two variables, the
 integer functions and negative literals. Caverns stays at 60: its one
 compound condition with elements is 24 records, past the limit.
 
+## Step 3, first part: f32 assignments
+
+[f32let.asm](../src/f32let.asm) compiles an assignment to an f32 variable
+whose value has f32 and integer scalars, numeric literals, `+ - * /`,
+negation and brackets, without slots. A right operand goes to the binary
+helper, `F32BIN`, by its address: a variable's cell, or a temporary for a
+literal, whose f32 bytes the compiler already has, or an integer, which
+`I16F32` promotes. A left operand is copied to a temporary first.
+Temporaries are four bytes each at the slot arena's base; no slot is
+tagged and `evalTop` does not move, so the string collector never sees
+them. `X = X op b` works on `X` in place. `F32BIN` loads and checks both
+operands as before, so results and errors are the same, except which of
+two errors comes first when a variable holds a value no BASIC value is,
+which only `POKE` can make.
+
+| Statement | Before | Cycles | After | Cycles |
+| --- | ---: | ---: | ---: | ---: |
+| `X=Y+Z` | 80 | 2,420 | 43 | 1,681 |
+| `T=T+Y` | 80 | 2,616 | 19 | 1,749 |
+| `X=Y+1` | 71 | 2,215 | 60 | 1,641 |
+| `X=Y*Z` | 80 | 3,958 | 80 | 3,219 |
+| `X=Y+Z*W` | 120 | 5,937 | 108 | 4,904 |
+
+Bytes are the statement's in a complete program, the statement marker
+included. The saving, about 740 cycles a statement, is the slots: the
+rest is `F32BIN`, which loads, checks and stores both operands each time.
+Chaining operations in the core's registers is the next step.
+[qualify-f32-fuzz.mjs](../tools/qualify-f32-fuzz.mjs) compiles random
+programs of 40 such assignments, with overflow and division by zero
+trapped, with both compilers; 41 programs, 1,640 assignments, print the
+same.
+
