@@ -649,7 +649,7 @@ for(const [id,initial,op] of [['positive','32767','+'],['negative','-32768','-']
 run({id:'array-int-index-offset-fallback',
  source:'10 DIM A%(2):I%=1\n20 A%(I%+.5)=3:B%=A%(I%+1-1):PRINT B%\n',
  expected:' 3 \r\n'});
-// Range analysis (src/range.asm, src/rgemit.asm): compound integer
+// Range analysis (src/range.asm to src/rgwide.asm): compound integer
 // assignments compiled from proven ranges. Values come from
 // tools/range-pipeline.mjs's reference, which matches the expression path.
 const rangeNum=n=>(n<0?'':' ')+n+' ';
@@ -676,6 +676,17 @@ run({id:'range-store-range',
 run({id:'range-fallback',
  source:'10 I%=-7:D%=4:X=-7\n20 A%=(I%\\4)+1:B%=(I%/4)+1:C%=(I%\\D%)+1:E%=(X\\4)+1:F%=(I%\\3)+1:G%=I%*2-I%:PRINT A%;B%;C%;E%;F%;G%\n',
  expected:' 0 -1  0  0 -1 -7 \r\n',afterCheck:rangeCode(RANGE_Q4,1)});
+// A wide region: CAVERNS.BAS's room exit and score, computed in 24 bits
+// and checked once, LD A,H, RLA, SBC A,A, CP C, JP NZ. 16000*4 passes a
+// word on the way to 31997; 20000*2 does too.
+const rangeWide=n=>a=>{const b=Buffer.from(a.read('HELLO.COM')),q=Buffer.from([0x7C,0x17,0x9F,0xB9,0xC2]);let c=0;for(let i=b.indexOf(q);i>=0;i=b.indexOf(q,i+1))c++;assert.equal(c,n,'24-bit checks');};
+run({id:'range-wide',
+ source:'10 FOR K%=1 TO 7:READ R%,C%:E%=R%*4+C%-3:S%=C%+R%*2:PRINT E%;S%:NEXT K%\n20 R%=20000:C%=-32000:S%=C%+R%*2:PRINT S%\n30 DATA 12,3,-5,7,8191,2,-8192,3,0,32767,100,-32768,16000,-32000\n',
+ expected:[[48,27],[-16,-3],[32763,16384],[-32768,-16381],[32764,32767],[-32371,-32568],[31997,0],[8000]].map(r=>r.map(rangeNum).join('')+'\r\n').join(''),
+ afterCheck:rangeWide(3),mustOmit:['wrd']});
+run({id:'range-wide-store',
+ source:'10 R%=8191:C%=8:E%=R%*4+C%-3:PRINT E%\n',
+ expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'range-malformed',source:'10 I%=1:A%=(I%\\4)+\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'range-malformed-tail',source:'10 I%=1:A%=(I%\\4)+1)\n',compileError:'Not implemented'});
 run({id:'array-redim',source:'10 DIM A(3)\n20 DIM A(3)\n',expected:"?REDIM'D ARRAY ERROR IN 20\r\n",runtimeError:true});

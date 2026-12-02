@@ -337,14 +337,17 @@ matcher for the seed case does not qualify as a range-analysis result.
 a reverse Polish recording with the native parser's priorities, the
 descriptor stack, keyhole rewrites run to a fixpoint, and lowering. Its
 `reference` function is the current BAZC result or error for an integer
-assignment. [range-fixtures.mjs](../tools/range-fixtures.mjs) lists 28
-expressions; 23 are admitted. `npm test` checks the rewrites and
-descriptors for every word input on the host.
+assignment. [range-fixtures.mjs](../tools/range-fixtures.mjs) lists 40
+expressions in `I%`, `J%` and `K%`; 34 are admitted. Inputs are every
+word for `I%`, with 18 samples of `J%` (the edges of a word, a byte and
+2^14, and a few others) and 5 of `K%`. `npm test` checks the rewrites and
+descriptors over all of them on the host.
 [qualify-range-pipeline.mjs](../tools/qualify-range-pipeline.mjs)
-assembles each admitted fixture with native TAS and runs it for all
-65,536 values of `I%`. Given a compiler, it also runs each statement on
-that compiler over every input under `ON ERROR` and compares checksums.
-All 25 fixtures with a reference match the baseline compiler that way.
+assembles each admitted fixture with native TAS and runs it over the same
+inputs. Given a compiler, it also runs each statement on that compiler
+under `ON ERROR` and compares checksums: over every `I%` for one
+variable, and over every 257th `I%` against the samples for more. All 37
+fixtures with a reference match the baseline compiler that way.
 
 Two rules decide where checks go. `+`, `-`, `*` and negation run
 modulo 2^16, which is exact wherever the next narrowing point, a `%`
@@ -354,8 +357,22 @@ the chain is `a*x + b`. The exact interval for `x` is known at compile
 time. If it covers every possible `x`, there is no check. A one-step
 chain checks its own operation, with P/V after `ADC` or `SBC`, a window
 on `H` before `* 2^k`, or the negation of -32768. A longer chain guards
-`x` once. Anything else, or a range past 2^24 where f32 rounds, keeps the
-existing path.
+`x` once. With no such chain, a step from operands that fit a word still
+checks itself.
+
+Anything else is computed wide: exactly, in 24 bits in `C:HL`, and checked
+once at the narrowing point with `LD A,H`, `RLA`, `SBC A,A`, `CP C`, `JP
+NZ`. Modulo 2^24, `+`, `-`, `*` and negation are exact for any value
+inside 24 signed bits, whatever happens between, so only the narrowed
+value's range matters. Under it, a step whose range does not fit a word
+works in `C:HL`, and a value that fits is made in `HL` and widened. A
+load or literal right operand goes straight to `A:DE`. Products must be
+by 2^k or -2^k, k up to 14. A range past 24 bits, where f32 rounds, keeps
+the existing path, as does a wide product by any other constant.
+
+One more rewrite helps here: a load on the left of `+` or `*` moves to
+the right of a computed value, so `SC%+QT%*2` becomes `QT% 2 mul SC% add`,
+which needs no `PUSH`.
 
 Complete assignments, from `LD HL,(I%)` through `LD (A%),HL`. Baseline
 figures leave out the 4-byte statement marker. Its cycles are loop
@@ -379,6 +396,20 @@ slopes at `I%` = -7 and 7, which leave out start-up work:
 | `I%+3` | 15 | 71 | 15 | 71 |
 | `I%*-4` | 12 | 680–710 | 22 | 106 |
 
+Caverns' two compound statements, the room exit at line 2050 and the
+score at lines 277 and 2780, are wide. In complete programs, by loop
+slope, statement marker included:
+
+| Statement | Baseline bytes | Cycles | Pipeline bytes | Cycles |
+| --- | ---: | ---: | ---: | ---: |
+| `EI%=RM%*4+CN%-3` | 753 | 3,126 | 47 | 366 |
+| `SC%=SC%+QT%*2` | 732 | 2,543 | 34 | 311 |
+
+The baseline bytes there include the arithmetic modules the evaluator
+links. Caverns links them for other statements anyway, so the whole game
+drops from 39,735 logical bytes to 39,609, and from 39,808 file bytes to
+39,680.
+
 Each pair whose operations match shows a proven range changing the code.
 A dividend of 0 to 255 shifts `L` alone, and one that is never negative
 needs no bias. The baseline already compiles `I%+3` and `I%*-4` without
@@ -389,9 +420,12 @@ speed on the second.
 
 BAZC now runs the pipeline, without the interval guard, when the simple
 path in `intLet` declines a scalar `%` assignment. `range.asm` holds the
-recording callbacks and the rewrites, `rganal.asm` the analysis and
-`rgemit.asm` admission and emission. Records are three bytes, and
-descriptors are two. Bounds are 32-bit during analysis, which refuses a
+recording callbacks and the rewrites, `rganal.asm` the analysis,
+`rgemit.asm` admission and emission, and `rgwide.asm` the wide region.
+Records are three bytes, and descriptors are two. The descriptor's top
+bits mark a step that checks itself, one that works in `C:HL`, a value
+widened for one, and the 24-bit check, so emission stays a single pass
+over the records. Bounds are 32-bit during analysis, which refuses a
 range wider than 24 bits. A rewrite folds only to a word, and `\` folds
 only by a positive power of two.
 [range-pipeline.mjs](../tools/range-pipeline.mjs) follows the same
@@ -399,31 +433,39 @@ rules. Run with `guard: false`, it decides exactly as BAZC does, so the
 host stays the reference.
 
 - [qualify-range-port.mjs](../tools/qualify-range-port.mjs) assembles the
-  three files with native TAS and a driver that stands in for the
-  compiler's emitter. The driver keeps its workspace, buffer and stack in
-  fixed areas below 8000h, since Tecos banks 8000h to BFFFh during its own
-  disk work. For all 26 fixtures BAZC can record, the port and the host
-  agree on admission, rewritten records, descriptors and emitted bytes.
+  four files with native TAS and a driver that stands in for the
+  compiler's emitter. The driver keeps its workspace, from `WORK.ASM`'s
+  range block, and its buffer and stack in fixed areas below 8000h, since
+  Tecos banks 8000h to BFFFh during its own disk work. For all 38
+  fixtures BAZC can record, the port and the host agree on admission,
+  rewritten records, descriptors and emitted bytes.
 - `qualify-range-pipeline.mjs`, given the new `BAZC.COM`, compiles each
-  fixture and runs it over every input. All 25 fixtures with a reference
-  match it.
+  fixture and runs it as above. All 37 fixtures with a reference match
+  it.
 - The `range` group of `qualify-native-slice.mjs` covers the seeds at
   their signed endpoints, a byte-sized dividend, self-assignment, colon and
   `ELSE` continuation, an out-of-range store, fallbacks and malformed
-  input. It checks for the exact code in each executable.
+  input. It also covers the Caverns statements over word edges, with
+  intermediates past a word and a failing store. It checks for the exact
+  code in each executable.
 
 Complete assignments in BAZC measure as the host predicted, for example
 22 bytes and 90 to 103 cycles for `(I%\4)+1`. `I%*-4` still takes the
-simple path's `CALL I16MUL`, since `intLet` accepts it first. Chains that
-need the guard, such as `2*I%+1`, keep the existing path.
+simple path's `CALL I16MUL`, since `intLet` accepts it first. A chain
+that would take the guard on the host, such as `2*I%+1`, is computed wide
+instead, in 25 bytes against the guard's 22. A wide product by a
+constant other than ±2^k, such as `I%*10+5`, keeps the existing path.
 
 | Cost | Before | After |
 | --- | ---: | ---: |
-| Packed `BAZC.COM` | 13,824 bytes | 15,872 bytes |
-| Code and data | 18,070 bytes | 20,780 bytes |
+| Packed `BAZC.COM` | 13,824 bytes | 16,128 bytes |
+| Code and data | 18,070 bytes | 21,138 bytes |
 | Workspace | 2,003 bytes | 2,157 bytes |
-| `BSSBASE` | 4800h | 5300h |
+| `BSSBASE` | 4800h | 5500h |
 | Stack top | 52D3h | 5E6Dh |
+
+The wide region costs 358 bytes of code and moved `BSSBASE` up two pages,
+which takes 512 bytes from the line table that grows from the stack top.
 
 BAZC had grown close to the symbol space of native TAS. Two changes
 gave it room:

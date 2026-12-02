@@ -271,8 +271,8 @@ const RULES = [
     w[0].value > 0 && w[2].value > 0 && inWord(w[0].value * w[2].value) && [4, [C(w[0].value * w[2].value), {op: 'idiv'}]]],
 ];
 
-// Return {rpn, log}. A constant left operand of + or * moves to the right,
-// which only reorders a value with no effects.
+// Return {rpn, log}. A constant or load left operand of + or * moves to the
+// right, which only reorders a value with no effects.
 export function rewrite(source) {
   let rpn = source.map(r => ({...r}));
   const log = [];
@@ -295,10 +295,12 @@ export function rewrite(source) {
       const r = rpn[at];
       if (r.op !== 'add' && r.op !== 'mul') continue;
       const rightStart = starts[at - 1], left = rightStart - 1;
-      if (starts[left] === left && isConst(rpn[left]) && !isConst(rpn[at - 1])) {
-        const before = formatRpn(rpn);
+      // A leaf on the left moves: a constant past anything but a constant,
+      // a load past a computed value, which then needs no PUSH and POP.
+      if (starts[left] === left && (isConst(rpn[left]) ? !isConst(rpn[at - 1]) : rightStart !== at - 1)) {
+        const before = formatRpn(rpn), what = isConst(rpn[left]) ? 'constant' : 'load';
         rpn = [...rpn.slice(0, left), ...rpn.slice(rightStart, at), rpn[left], r, ...rpn.slice(at + 1)];
-        log.push('constant to the right: ' + before + '  =>  ' + formatRpn(rpn));
+        log.push(what + ' to the right: ' + before + '  =>  ' + formatRpn(rpn));
         changed = true;
       }
     }
@@ -364,10 +366,34 @@ function stepCheckable(n) {
   return n.op === 'mul' && isPowerOfTwo(m) && m <= 128;
 }
 
+// A wide region computes its root exactly in 24 bits, C:HL, and checks it
+// once: H's sign extended must equal C. Modulo 2^24 + - * and negation are
+// exact for a root inside 24 signed bits, whatever the steps between. Under
+// the root, a step that does not fit a word works in C:HL; a value that
+// fits is made in HL and widened, except a load or literal right operand,
+// which the step takes itself. Return null or why it cannot.
+function admitWide(n) {
+  const [lo, hi] = bounds(n.desc);
+  if (lo < -(2 ** 23) || hi >= 2 ** 23) return 'past 24 signed bits';
+  const mark = m => {
+    m.wide = true;
+    if (m.op === 'mul' && !(isPowerOfTwo(Math.abs(m.kids[1].value)) && Math.abs(m.kids[1].value) <= 16384)) return 'a wide product by ' + m.kids[1].value;
+    if (!['add', 'sub', 'mul', 'neg'].includes(m.op)) return 'a wide ' + m.op;
+    for (const [i, k] of m.kids.entries()) {
+      if (i === 1 && (k.op === 'load' || k.op === 'const')) continue;
+      if (fits(k)) k.widen = true;
+      else { const why = mark(k); if (why) return why; }
+    }
+    return null;
+  };
+  return mark(n);
+}
+
 // Return {lines, checks} or {reason}. The code leaves the value in HL with
 // the narrowing check that the % store needs. A failed check jumps to
-// RANGEERR, BAZC's ILLEGAL QUANTITY hook. Variables are V_name.
-export function lower(rpn, facts, {guard = true} = {}) {
+// RANGEERR, BAZC's ILLEGAL QUANTITY hook. Variables are V_name. guard
+// allows the interval guard, host only, and wide the 24-bit region.
+export function lower(rpn, facts, {guard = true, wide = true} = {}) {
   const root = tree(rpn, facts);
   root.narrowed = true;
   visit(root, n => { if (n.op === 'idiv') n.kids[0].narrowed = true; });
@@ -377,27 +403,32 @@ export function lower(rpn, facts, {guard = true} = {}) {
   // it fits exactly when x is in an interval known now. When that covers
   // every possible x there is no check. Otherwise a one-step chain checks
   // its own operation, which is cheaper, and a longer one guards x once.
+  // With no chain, a step from operands that fit checks itself. Else the
+  // value is computed wide and checked at its end.
   let reason = null, checks = 0;
   visit(root, n => {
     if (reason || !n.narrowed || fits(n)) return;
     if (n.op === 'const') { reason = 'constant ' + n.value + ' outside a word'; return; }
-    if (!guard) {
-      if (n.kids.every(fits) && stepCheckable(n)) { n.check = true; checks++; }
-      else reason = 'overflow is not provable at one step';
+    const chain = guard && affineChain(n);
+    if (chain) {
+      const {base, a, b} = chain;
+      const [bl, bh] = base.op === 'const' ? [base.value, base.value] : bounds(base.desc).map(v => Math.min(Math.max(v, WORD_MIN), WORD_MAX));
+      let [L, H] = a > 0 ? [Math.ceil((WORD_MIN - b) / a), Math.floor((WORD_MAX - b) / a)]
+        : [Math.ceil((WORD_MAX - b) / a), Math.floor((WORD_MIN - b) / a)];
+      [L, H] = [Math.max(L, bl), Math.min(H, bh)];
+      if (L > H) { reason = 'the store always fails'; return; }
+      if (L === bl && H === bh) return;
+      checks++;
+      if (chain.length === 1 && stepCheckable(n)) n.check = true;
+      else n.guard = {...chain, L, H};
       return;
     }
-    const chain = affineChain(n);
-    if (!chain) { reason = 'overflow is not provable: ' + n.op + ' of a value past a word'; return; }
-    const {base, a, b} = chain;
-    const [bl, bh] = base.op === 'const' ? [base.value, base.value] : bounds(base.desc).map(v => Math.min(Math.max(v, WORD_MIN), WORD_MAX));
-    let [L, H] = a > 0 ? [Math.ceil((WORD_MIN - b) / a), Math.floor((WORD_MAX - b) / a)]
-      : [Math.ceil((WORD_MAX - b) / a), Math.floor((WORD_MIN - b) / a)];
-    [L, H] = [Math.max(L, bl), Math.min(H, bh)];
-    if (L > H) { reason = 'the store always fails'; return; }
-    if (L === bl && H === bh) return;
+    if (n.kids.every(fits) && stepCheckable(n)) { n.check = true; checks++; return; }
+    if (!wide) { reason = 'overflow is not provable: ' + n.op + ' of a value past a word'; return; }
+    const why = admitWide(n);
+    if (why) { reason = 'overflow is not provable: ' + why; return; }
+    n.wroot = true;
     checks++;
-    if (chain.length === 1 && stepCheckable(n)) n.check = true;
-    else n.guard = {...chain, L, H};
   });
   if (reason) return {reason};
 
@@ -439,7 +470,38 @@ export function lower(rpn, facts, {guard = true} = {}) {
     emit('ld de,' + m, 'add hl,de');
   }
 
+  // Each value, then widened into C when a wide step takes it.
   function gen(n) {
+    if (n.wide) genWide(n);
+    else genWord(n);
+    if (n.widen) emit('ld a,h', 'rla', 'sbc a,a', 'ld c,a');
+    if (n.wroot) emit('ld a,h', 'rla', 'sbc a,a', 'cp c', 'jp nz,RANGEERR');
+  }
+
+  const negate24 = () => emit('xor a', 'sub l', 'ld l,a', 'ld a,0', 'sbc a,h', 'ld h,a', 'ld a,0', 'sbc a,c', 'ld c,a');
+
+  // One step in C:HL. The right operand of + or - goes to A:DE: a literal
+  // directly, a load with its sign extended, a computed value from C:HL
+  // with the left one popped back.
+  function genWide(n) {
+    const [a, b] = n.kids;
+    gen(a);
+    if (n.op === 'neg') return negate24();
+    if (n.op === 'mul') {
+      let k = Math.log2(Math.abs(b.value));
+      if (k >= 8) { emit('ld c,h', 'ld h,l', 'ld l,0'); k -= 8; }
+      for (; k > 0; k--) emit('add hl,hl', 'rl c');
+      if (b.value < 0) negate24();
+      return;
+    }
+    if (b.op === 'const') emit('ld de,' + (b.value & 0xffff), 'ld a,' + ((b.value >> 16) & 0xff));
+    else if (b.op === 'load') emit('ld de,(' + name(b) + ')', 'ld a,d', 'rla', 'sbc a,a');
+    else { emit('push hl', 'push bc'); gen(b); emit('ex de,hl', 'ld a,c', 'pop bc', 'pop hl'); }
+    if (n.op === 'add') emit('add hl,de', 'adc a,c', 'ld c,a');
+    else emit('and a', 'sbc hl,de', 'ld e,a', 'ld a,c', 'sbc a,e', 'ld c,a');
+  }
+
+  function genWord(n) {
     const [a, b] = n.kids;
     if (n.guard) return guarded(n.guard);
     switch (n.op) {

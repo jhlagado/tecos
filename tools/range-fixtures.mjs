@@ -1,7 +1,7 @@
 // Expressions for the range-analysis pipeline, each the value of A% = ...
-// with one integer variable, I%. admit says whether the pipeline compiles
-// it to integer code; same pairs show where a proven range changes the
-// code chosen for the same operations.
+// with integer variables I%, J% and K%. admit says whether the pipeline
+// compiles it to integer code; same pairs show where a proven range
+// changes the code chosen for the same operations.
 export const FIXTURES = [
   // The three acceptance seeds, through one path.
   {text: '(I%\\2)+3', admit: true, note: 'seed: 16 signed bits, so no store check'},
@@ -36,8 +36,23 @@ export const FIXTURES = [
   {text: '(I%+1)*2', admit: true, note: 'guard absorbs the inner overflow'},
   {text: 'I%*10+5', admit: true, note: 'guard, then shift and add'},
 
+  // Two variables: no interval guard, so the value is computed in 24
+  // bits and checked once. The first two are CAVERNS.BAS's.
+  {text: 'I%*4+J%-3', admit: true, note: 'wide: shift, add, add, one check'},
+  {text: 'J%+I%*2', admit: true, note: 'J% moves right, then wide'},
+  {text: 'I%*2-I%', admit: true, note: 'I% twice: wide'},
+  {text: 'I%+J%', admit: true, note: 'one ADC/JP PE check'},
+  {text: 'I%-J%*2', admit: true, note: 'wide, the right computed: PUSH BC'},
+  {text: '-(I%*4)+J%', admit: true, note: 'wide negation'},
+  {text: '(I%\\2)*256+J%', admit: true, note: 'wide * 256 moves bytes, 24 bits'},
+  {text: 'I%*256+J%', admit: false, note: '25 bits: past f32 exactness'},
+  {text: 'I%*-2+J%', admit: true, note: 'wide shift, then negation'},
+  {text: '(I%*4+J%)\\8+K%', admit: true, note: 'a wide dividend, then one ADC'},
+  {text: '(I%*4+J%)\\8*4+K%', admit: true, note: '\\ (8*4): one wide dividend'},
+  {text: '((I%*4+J%)\\8)*4+K%', admit: true, note: 'two wide regions'},
+
   // The existing path keeps these.
-  {text: 'I%*2-I%', admit: false, note: 'I% twice: no single guard proves it'},
+  {text: 'I%*10+J%', admit: false, note: 'a wide product by 10'},
   {text: 'I%\\3+1', admit: false, note: 'divisor not a power of two'},
   {text: 'I%/4+1', admit: false, note: 'fractional division'},
   {text: 'X\\4+1', admit: false, note: 'f32 operand'},
@@ -49,3 +64,15 @@ export const RANGE_PAIRS = [
   ['(I%\\256+128)\\2', '(I%\\256+127)\\2'],
   ['(I%\\4+8192)\\4', '(I%\\4+8191)\\4'],
 ];
+
+// Inputs: every word for I%, and for J% and K% the edges of a word, of a
+// byte and of the 2^14 multiples, with a few others.
+export const SAMPLES = [-32768, -32767, -16385, -16384, -12345, -257, -256, -1, 0, 1, 255, 256, 8191, 16383, 16384, 23456, 32766, 32767];
+export const WORD_INPUTS = Array.from({length: 65536}, (_, i) => i - 32768);
+
+// Each environment for the variables the recording loads.
+export function* environments(rpn) {
+  const names = new Set(rpn.filter(o => o.op === 'load').map(o => o.name));
+  const js = names.has('J%') ? SAMPLES : [0], ks = names.has('K%') ? [-32768, -1, 0, 1, 32767] : [0];
+  for (const k of ks) for (const j of js) for (const i of WORD_INPUTS) yield {'I%': i, 'J%': j, 'K%': k};
+}

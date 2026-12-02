@@ -597,7 +597,9 @@ rgSplice:
 ; Move a constant left operand of + or
 ; * after its right operand, a value
 ; with no effects, unless that ends in
-; a constant. Carry when one moved.
+; a constant, and a load after one
+; that is computed. Carry when one
+; moved.
 ; Main registers change.
 
 rgReord:
@@ -630,7 +632,14 @@ rgReord:
   ld a,e         ; the left one
   call rgOp      ; its operation
   cp RG_CONST    ; a constant?
-  jr nz,.ronx    ; not a constant
+  jr z,.rocn     ; yes
+  ld a,e         ; a load: the right
+  add a,2        ; one record?
+  cp c           ; a leaf?
+  jr z,.ronx     ; then it stays
+  jr .rorot      ; else it moves
+
+.rocn:
   ld a,c         ; this step
   dec a          ; the step before
   call rgOp      ; its operation

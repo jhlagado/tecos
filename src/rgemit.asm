@@ -1,17 +1,16 @@
 ; Range analysis, continued from
 ; RANGE.ASM: admission and emission.
 
-; Mark the steps that need a check, in
-; descriptor bit 15, and select the
-; ILLEGAL QUANTITY hook when one does.
-; A narrowed value, the result or a \
-; dividend, that may not fit a word is
-; checked by the step that made it,
-; from operands that fit: P/V after
-; ADC or SBC, -32768 for negation, or a
-; window on H before * 2^k, k to 7.
-; Carry when anything else would need
-; a check. Main registers change.
+; Mark the steps that need a check and
+; select the ILLEGAL QUANTITY hook when
+; one does. A narrowed value, the
+; result or a \ dividend, that may not
+; fit a word is checked by the step
+; that made it when rgOne allows,
+; descriptor bit 15, else computed in
+; 24 bits by RGWIDE.ASM, bit 12. Carry
+; when neither can. Main registers
+; change.
 
 rgAdmit:
   xor a          ; zero
@@ -22,21 +21,58 @@ rgAdmit:
   ld a,(RGCOUNT)    ; the count
   ld hl,RGI      ; the step
   cp (hl)        ; all done?
-  jp z,.adend    ; all done
+  jr z,.adend    ; all done
   ld a,(hl)      ; this step
   call rgNarr    ; narrowed?
   jr nz,.adnx    ; not narrowed
   ld a,(RGI)     ; this step
   call rgFits    ; may it not fit?
   jr nc,.adnx    ; it fits
+  call rgOne     ; checks itself?
+  ld b,$80       ; checked there
+  jr nc,.admk    ; it does
+  ld a,(RGI)     ; this step
+  call rgWide    ; a wide region?
+  ret c          ; neither: refused
+  ld b,$10       ; a 24-bit check
+
+.admk:
+  ld a,(RGI)     ; this step
+  call rgFct     ; its descriptor
+  inc hl         ; the high byte
+  ld a,(hl)      ; its marks
+  or b           ; and the check
+  ld (hl),a      ; marked
+  ld a,1         ; a check
+  ld (RGCHKS),a  ; is needed
+
+.adnx:
+  ld hl,RGI      ; the step
+  inc (hl)       ; the next
+  jr .adlp       ; and on
+
+.adend:
+  ld a,(RGCHKS)  ; any check?
+  or a           ; any check?
+  call nz,intHooks  ; the hook
+  or a           ; carry clear
+  ret            ; admitted
+
+; No carry when step RGI checks itself,
+; from operands that fit: P/V after ADC
+; or SBC, -32768 for negation, or a
+; window on H before * 2^k, k to 7. A,
+; B, DE and HL change.
+
+rgOne:
   ld a,(RGI)     ; this step
   call rgOp      ; its operation
   cp RG_NEG      ; a negation?
-  jr z,.adneg
+  jr z,.onneg
   cp RG_ADD      ; +?
-  jr z,.adas
+  jr z,.onas
   cp RG_SUB      ; -?
-  jr z,.adas
+  jr z,.onas
   cp RG_MUL      ; nothing else
   scf            ; can check
   ret nz         ; else none
@@ -53,35 +89,31 @@ rgAdmit:
   cp 8           ; k to 7
   ccf            ; carry: 8 or more
   ret c          ; too big
-  jr .adl2       ; the left fits?
+  jr .onl2       ; the left fits?
 
-.adneg:
+.onneg:
   ld a,(RGI)     ; this step
   dec a          ; the operand
-  jr .adop       ; its operand fits?
+  jp rgFits      ; carry: may not fit
 
-.adas:
+.onas:
   ld a,(RGI)     ; this step
   dec a          ; the right
   call rgOp      ; its operation
   cp RG_CONST    ; a constant?
-  jr nz,.adbin   ; no: two values
+  jr nz,.onbin   ; no: two values
   ld a,(RGI)     ; this step
   dec a          ; the right
   call rgValA    ; its value
   call rgNegW    ; its negation a word?
   ret c          ; -32768
 
-.adl2:
+.onl2:
   ld a,(RGI)     ; this step
   sub 2          ; the left operand
+  jp rgFits      ; carry: may not fit
 
-.adop:
-  call rgFits    ; it fits?
-  ret c          ; no
-  jr .admk       ; checked
-
-.adbin:
+.onbin:
   ld a,(RGI)     ; this step
   dec a          ; the right
   call rgFits    ; the right fits?
@@ -90,28 +122,7 @@ rgAdmit:
   dec a          ; the right
   call rgStA     ; its start
   dec a          ; the left's end
-  call rgFits    ; the left fits?
-  ret c          ; no
-
-.admk:
-  ld a,(RGI)     ; this step
-  call rgFct     ; its descriptor
-  inc hl         ; the high byte
-  set 7,(hl)     ; checked here
-  ld a,1         ; a check
-  ld (RGCHKS),a  ; is needed
-
-.adnx:
-  ld hl,RGI      ; the step
-  inc (hl)       ; the next
-  jp .adlp       ; and on
-
-.adend:
-  ld a,(RGCHKS)  ; any check?
-  or a           ; any check?
-  call nz,intHooks  ; the hook
-  or a           ; carry clear
-  ret            ; admitted
+  jp rgFits      ; carry: may not fit
 
 ; Z when step A is narrowed: the
 ; result, or a \ dividend. A, C and HL
@@ -168,7 +179,8 @@ rgChk:
   ret            ; NZ if so
 
 ; Emit the records in order, with the
-; value in HL and earlier ones pushed.
+; value in HL, or C:HL for a wide one,
+; and earlier ones pushed.
 ; A load or literal just before a
 ; binary step is its right operand,
 ; which the step takes as LD DE or an
@@ -198,6 +210,7 @@ rgEmit:
   jr z,.emv      ; no
   ld a,$E5       ; PUSH HL
   rst $08        ; kept
+  call rgPushC   ; and C, if wide
 
 .emv:
   ld a,1         ; now one
@@ -219,11 +232,23 @@ rgEmit:
   call emitW     ; LD HL,(cell)
 
 .emnx:
+  call rgPost    ; widened or checked
   ld hl,RGI      ; the step
   inc (hl)       ; the next step
   jr .emlp       ; and on
 
 .emop:
+  ld b,a         ; the operation
+  ld a,(RGI)     ; this step
+  call rgFct     ; its descriptor
+  inc hl         ; the high byte
+  bit 6,(hl)     ; wide?
+  ld a,b         ; the operation
+  jr z,.emhl     ; no
+  call rgEmWd    ; in C:HL
+  jr .emnx       ; done
+
+.emhl:
   cp RG_ADD      ; +?
   jr z,.emas
   cp RG_SUB      ; -?

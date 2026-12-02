@@ -1,9 +1,10 @@
 // The range-analysis pipeline on the host: descriptors, rewrites, the code
-// a proven range selects, and rewrite equivalence over every word input.
+// a proven range selects, and rewrite equivalence over every word of I%
+// with sampled J% and K%.
 // Native execution is tools/qualify-range-pipeline.mjs.
 import assert from 'node:assert/strict';
-import {compile, reference, bounds, widthOf, signedOf, formatRpn, WORD_MIN, WORD_MAX} from '../tools/range-pipeline.mjs';
-import {FIXTURES, RANGE_PAIRS} from '../tools/range-fixtures.mjs';
+import {compile, reference, bounds, widthOf, signedOf, formatRpn} from '../tools/range-pipeline.mjs';
+import {FIXTURES, RANGE_PAIRS, environments} from '../tools/range-fixtures.mjs';
 
 const seed = compile('(I%\\4)+1');
 assert.deepEqual(seed.recordedFacts.map(widthOf), [16, 3, 14, 1, 15], 'I%, 4, \\, 1, +');
@@ -29,18 +30,26 @@ for (const [p, q] of RANGE_PAIRS) {
 assert.ok(compile('(I%\\256+128)\\2').lines.includes('srl l'), 'a byte-sized dividend shifts L alone');
 assert.ok(!compile('(I%\\4+8192)\\4').lines.slice(9).includes('bit 7,h'), 'a nonnegative dividend has no bias');
 
+// Wide regions: a 24-bit check, and a fitting value widened.
+assert.equal(rewritten('J%+I%*2'), 'I% 2 mul J% add', 'a load moves right of a computed value');
+assert.equal(rewritten('I%+J%'), 'I% J% add', 'two loads stay');
+assert.ok(compile('I%*4+J%-3').lines.includes('rl c'), 'the Caverns room exit is wide');
+assert.ok(!compile('I%+J%').lines.includes('rl c'), 'a sum of two loads checks one ADC');
+assert.equal(compile('I%*10+J%', {guard: false}).admitted, false, 'a wide product needs a power of two');
+
+const VARS = new Set(['I%', 'J%', 'K%']);
 let evaluations = 0;
 for (const f of FIXTURES) {
   const r = compile(f.text);
   assert.equal(r.admitted, f.admit, f.text + ': ' + (r.reason ?? 'admitted'));
-  if (!r.rpn || r.recorded.some(o => o.op === 'div' || (o.op === 'load' && o.name !== 'I%'))) continue;
-  for (let x = WORD_MIN; x <= WORD_MAX; x++) {
-    const env = {'I%': x}, trace = [];
+  if (!r.rpn || r.recorded.some(o => o.op === 'div' || (o.op === 'load' && !VARS.has(o.name)))) continue;
+  for (const env of environments(r.recorded)) {
+    const trace = [];
     const p = reference(r.recorded, env), q = reference(r.rpn, env, trace);
-    assert.ok(!p.inexact && p.error === q.error && p.value === q.value, f.text + ' at ' + x);
-    trace.forEach((v, i) => {
+    assert.ok(!p.inexact && p.error === q.error && p.value === q.value, f.text + ' at ' + JSON.stringify(env));
+    if (r.facts) trace.forEach((v, i) => {
       const [lo, hi] = bounds(r.facts[i]);
-      assert.ok(v >= lo && v <= hi, f.text + ' step ' + i + ' at ' + x);
+      assert.ok(v >= lo && v <= hi, f.text + ' step ' + i + ' at ' + JSON.stringify(env));
     });
     evaluations++;
   }

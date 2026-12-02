@@ -967,6 +967,7 @@
   ],
   "src/rgemit.asm": [
     "rgAdmit",
+    "rgOne",
     "rgNarr",
     "rgFits",
     "rgChk",
@@ -994,5 +995,14 @@
     "rgSub4",
     "rgNeg4",
     "rgMul4"
+  ],
+  "src/rgwide.asm": [
+    "rgWide",
+    "rgWdMk",
+    "rgWdOp",
+    "rgEmWd",
+    "rgNeg24",
+    "rgPost",
+    "rgPushC"
   ]
 }
