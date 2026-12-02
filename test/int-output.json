@@ -5,7 +5,7 @@
   "executedSha256": "d30c2517ffb3692005bdf8a6e542b9b10c03b1d7e7168069c62f5fbb4dca5206",
   "compilerAbsent": true,
   "sourceAbsent": true,
-  "compilerSha256": "998b5de970ac4630ac710168194d83474c617b1d378c265bbddd79be180c0432",
+  "compilerSha256": "79a1258cb10e1f8c862acb5bd1ef66a672192449f05e54441649520979226c06",
   "selectors": {
     "display": true,
     "mathFlags": 14,
