@@ -425,7 +425,14 @@ recording callbacks and the rewrites, `rganal.asm` the analysis,
 Records are three bytes, and descriptors are two. The descriptor's top
 bits mark a step that checks itself, one that works in `C:HL`, a value
 widened for one, and the 24-bit check, so emission stays a single pass
-over the records. Bounds are 32-bit during analysis, which refuses a
+over the records.
+
+Sixteen records is the limit of an expression's complexity, by
+decision: a longer one keeps the general path. No assignment in Caverns
+needs more than 7. Splitting a longer one at a forced evaluation would
+mean holding the unfinished operands on the stack at their full width,
+losing rewrites across the cut, and emitting code before the rest is
+known to be admissible, which the fallback cannot undo. Bounds are 32-bit during analysis, which refuses a
 range wider than 24 bits. A rewrite folds only to a word, and `\` folds
 only by a positive power of two.
 [range-pipeline.mjs](../tools/range-pipeline.mjs) follows the same
