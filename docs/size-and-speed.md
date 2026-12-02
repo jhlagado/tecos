@@ -187,11 +187,45 @@ Three ways to link less:
 1. **Routine-level linking.** `BAZC.RTL` would hold each module as
    routines with their fixups and the routines each calls, and the
    compiler would record each entry a program calls, in pass 1, and lay
-   out only those and what they call. This is the general cure: an
-   estimated 25 to 40% of the module bytes, 2 to 3 KB in Caverns.
+   out only those and what they call. Measured, it saves little; see
+   below.
 2. **Small variants for common cases.** An integer `PRINT` needs a
    decimal routine of about 80 bytes, not the 1,044-byte formatter; an
    integer-only `FOR`, inline or a small frame, not the f32 one.
 3. **Modules the slot path alone needs go with it.** The word module and
    most of the f32 support are there for the general path, and leave as
    it retires.
+
+## What routine-level linking would save
+
+Each module, split at its global labels from TAS's symbol file, has 4 to
+116 routines. A routine needs the routines its fixups name, the one it
+falls into and, for each `JR` that leaves it, every routine the jump
+crosses, since a dropped one between would change the displacement. From
+the entries Caverns and BOUNCE call, the closure keeps:
+
+| Program | Linked | Kept | Saved |
+| --- | ---: | ---: | ---: |
+| Caverns | 6,937 | 6,537 | 400 |
+| BOUNCE | 5,784 | 5,289 | 495 |
+
+Not counting a `JR`'s span, which only a reordered source could avoid,
+the savings are 475 and 535. A program that calls a module calls most of
+its entries, and an entry's routines call the rest: Caverns uses all five
+array entries, four of the five `FOR` entries and seven of eleven string
+entries. What did not run in the session is error paths and branches
+inside routines it needs, not routines it could leave out. The savings
+are a few routines each: hexadecimal output and integer multiply and
+divide in the conversions, 51 to 230 bytes; `MID$` and `INSTR`'s
+substring code in strings, 112 in BOUNCE; `GET` in `INPUT`, 80; negation,
+`NOT` and `INT` in the word module, 64; `DATA`'s reset and the formatter's
+wide helpers it doesn't use.
+
+Doing this needs a new library format, a closure and per-routine
+relocation in the compiler, which would grow by a few hundred bytes, and
+verifiers that check linked bytes against canonical modules. Splitting
+the few modules where the savings lie into smaller `ModTab` modules, as
+`RND` from the maths functions and string from numeric `INPUT` were,
+takes most of the same bytes without any of it. The kilobytes are in the
+other two: printing an integer without the formatter and its wide
+helpers, and the modules the general path alone needs.
