@@ -114,12 +114,18 @@ which only `POKE` can make.
 | `X=Y*Z` | 80 | 3,958 | 80 | 3,219 |
 | `X=Y+Z*W` | 120 | 5,937 | 108 | 4,904 |
 
+Then the functions of one f32, `SGN`, `INT`, `ABS`, `SQR` to `ATN` and
+`RND`, and `^`: the operand goes to a temporary and the expression path's
+own call works on it there. `X=2+INT(RND(1)*20)` goes from 1,151 bytes
+and 17,209 cycles to 491 and 14,955. `^` never works in place, since
+`MF_POW` makes no promise to leave its operand alone when it traps.
+
 Bytes are the statement's in a complete program, the statement marker
 included. The saving, about 740 cycles a statement, is the slots: the
 rest is `F32BIN`, which loads, checks and stores both operands each time.
 Chaining operations in the core's registers is the next step.
 [qualify-f32-fuzz.mjs](../tools/qualify-f32-fuzz.mjs) compiles random
 programs of 40 such assignments, with overflow and division by zero
-trapped, with both compilers; 41 programs, 1,640 assignments, print the
-same.
+trapped, with both compilers; with the functions and `^` in its
+programs too, every one prints the same.
 

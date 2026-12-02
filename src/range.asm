@@ -53,6 +53,13 @@ RG_FVAR   EQU   15
 RG_FLIT   EQU   16
 RG_FDIV   EQU   17
 
+; A function of one f32, its word the
+; token: SGN, INT, ABS, SQR to ATN.
+; Then ^.
+
+RG_FFUN   EQU   18
+RG_FPOW   EQU   19
+
 
 ; A descriptor's low byte is the width
 ; in bits 0-5, 40h when the value may
@@ -255,16 +262,34 @@ rgRed:
 .rno:
   jp xpAunsUp    ; status 2
 
-; f32Let's: negation, + - * and /.
+; f32Let's: negation, + - * / ^ and
+; the functions of one f32.
 
 .rf32:
   ld a,(XPGOP)   ; the operator
+  cp $B4         ; SGN to ABS?
+  jr c,.rf2
+  cp $B7
+  jr c,.rfun     ; yes
+  cp $BA         ; SQR to ATN?
+  jr c,.rf2
+  cp $C2
+  jr nc,.rf2     ; no
+
+.rfun:
+  ld e,a         ; the token
+  ld d,0         ; as the word
+  ld a,RG_FFUN   ; a function
+  jr .rput
+
+.rf2:
   ld hl,RgF32    ; its records
-  ld b,5         ; operators
+  ld b,6         ; operators
   jr .rloop
 
 RgF32:    DB    $D0,RG_NEG,$AA,RG_ADD
   DB $AB,RG_SUB,$AC,RG_MUL,$AD,RG_FDIV
+  DB $AE,RG_FPOW
 
 RgOps:    DB    $D0,RG_NEG,$A8,RG_NOT
   DB $AA,RG_ADD,$AB,RG_SUB,$AC,RG_MUL

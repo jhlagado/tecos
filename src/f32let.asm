@@ -79,6 +79,10 @@ f32Emit:
   call rgOp      ; its operation
   cp RG_NEG      ; negation?
   jr z,.fneg
+  cp RG_FFUN     ; a function?
+  jr z,.ffun
+  cp RG_FPOW     ; ^?
+  jr z,.fbin
   cp RG_FDIV     ; /?
   jr z,.fbin
   cp RG_ADD      ; + - *?
@@ -90,7 +94,7 @@ f32Emit:
 .fleaf:
   ld a,(RGI)     ; its number
   call fPush     ; on the stack
-  jr .fenx
+  jp .fenx
 
 ; Negation: the operand in temporary k,
 ; then LD HL,Tk, LD A,0, CALL the unary
@@ -113,11 +117,29 @@ f32Emit:
   call fPush     ; is the result
   jr .fenx
 
-; + - * /: the right one's address in
-; DE, the left one in Tk or, for the
-; last step of X = X op b, X itself;
-; then LD A,n, n 0 to 3, and CALL the
-; binary helper.
+; A function: the operand in Tk, then
+; the expression path's own call on it.
+
+.ffun:
+  call fPop      ; A = the operand
+  call fLeft     ; into Tk, A = k
+  push af        ; k
+  call fLdHl     ; LD HL,Tk
+  ld a,(RGI)     ; this record
+  call rgValA    ; E = the token
+  call fFun      ; the call
+  pop af         ; k
+  or $80         ; a temporary
+  call fPush     ; is the result
+  jp .fenx
+
+; + - * / ^: the right one's address
+; in DE, the left one in Tk or, for the
+; last step of X = X op b but ^, X
+; itself, since F32BIN leaves X as it
+; was when it traps; then LD A,n, n 0
+; to 3, and CALL the binary helper, or
+; CALL MF_POW for ^.
 
 .fbin:
   call fPop      ; the right
@@ -129,6 +151,12 @@ f32Emit:
   ld hl,RGI
   cp (hl)
   jr nz,.fbt     ; no
+  ld a,(hl)      ; this record
+  push bc        ; the left
+  call rgOp      ; its operation
+  pop bc
+  cp RG_FPOW     ; ^ may write before it
+  jr z,.fbt      ; traps: a temporary
   ld a,b         ; the left
   call fSelf     ; X itself?
   jr nz,.fbt     ; no
@@ -437,15 +465,78 @@ fCopy:
   ld a,$22       ; LD (dest+2),HL
   jp emitW
 
+; Emit the call of function E on the
+; value at HL, as the expression path
+; does: SGN and ABS by the unary helper
+; with LD A,2 or 1, INT by the floor,
+; SQR to ATN, and RND, by the maths
+; module with LD A,n. Main registers
+; change.
+
+fFun:
+  ld a,e         ; the token
+  cp $B5         ; INT?
+  jr z,.ffint
+  cp $B7         ; SGN or ABS?
+  jr nc,.ffmf    ; no: maths
+  push af        ; the token
+  ld a,2         ; the unary helper
+  call xpSelect
+  pop af
+  cp $B4         ; SGN is 2
+  ld e,2
+  jr z,.ffu
+  dec e          ; ABS is 1
+
+.ffu:
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,e
+  rst $08
+  ld a,$CD       ; CALL the helper
+  ld de,(NOUTUNA)
+  jp emitW
+
+.ffint:
+  ld a,8         ; the floor
+  call xpSelect
+  ld a,$CD       ; CALL the floor
+  ld de,(NOUTFLO)
+  jp emitW
+
+.ffmf:
+  sub $BA        ; n, SQR 0 to ATN 7
+  ld (XPHSEL),a
+  cp 1           ; RND alone
+  jr nz,.ffm1
+  call rndUse
+  jr .ffm2
+
+.ffm1:
+  call mfUse     ; the maths module
+
+.ffm2:
+  ld de,MF_ENT   ; LD A,n: CALL it
+  jp mfCallA
+
 ; Emit LD DE,right, LD A,n for record
 ; RGI's operation, and CALL the binary
-; helper. Main registers change.
+; helper; for ^, CALL MF_POW. Main
+; registers change.
 
 fOper:
   ld a,$11       ; LD DE,right
   call emitW
   ld a,(RGI)     ; this record
   call rgOp      ; its operation
+  cp RG_FPOW     ; ^?
+  jr nz,.fob
+  call mfUse     ; the maths module
+  ld hl,(NOUTMF)
+  ld de,MF_PWR
+  jp callRel     ; CALL MF_POW
+
+.fob:
   sub RG_ADD     ; + 0, - 1, * 2
   cp 3           ; or /?
   jr c,.fo1

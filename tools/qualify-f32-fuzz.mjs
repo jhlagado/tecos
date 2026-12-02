@@ -1,6 +1,6 @@
 // Differential fuzz of f32 assignments: random programs of 40 assignments
-// to f32 variables, over f32 and integer scalars and literals with + - * /,
-// negation and brackets, each printed, errors trapped and printed with
+// to f32 variables, over f32 and integer scalars and literals with + - * /
+// and ^, negation, brackets and the functions of one f32, each printed, errors trapped and printed with
 // their code. Two BAZC builds, the first the reference, must print the same
 // text for every program.
 //
@@ -13,8 +13,9 @@ let seed=Number(seedArg||1);const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffff
 const pick=xs=>xs[Math.floor(rnd()*xs.length)];
 const leaf=()=>pick(['Y','Z','W','V','X','I%','J%','1','2.5','.1','3','1E30','0','32767','-4'.slice(1)]);
 function expr(d){if(d<=0||rnd()<0.3)return leaf();const r=rnd();
- if(r<0.12)return '-'+expr(d-1);if(r<0.25)return '('+expr(d-1)+')';
- return expr(d-1)+pick(['+','-','*','/'])+expr(d-1);}
+ if(r<0.12)return '-'+expr(d-1);if(r<0.22)return '('+expr(d-1)+')';
+ if(r<0.36)return pick(['ABS','SGN','INT','SQR','SIN','COS','TAN','ATN','EXP','LOG','RND'])+'('+expr(d-1)+')';
+ return expr(d-1)+pick(['+','-','*','/','+','-','*','^'])+expr(d-1);}
 function program(){const lines=['10 ON ERROR GOTO 900','20 Y=1.5:Z=-2.25:W=3E20:V=0:X=7:I%=7:J%=-3'];
  for(let i=0;i<40;i++){const t=pick(['X','Y','Z','V','W']);const e=rnd()<0.3?t+pick(['+','-','*','/'])+expr(2):expr(3);lines.push((100+i*10)+' '+t+'='+e+':PRINT '+t+';');}
  lines.push('800 PRINT:END','900 PRINT "E";ERR;:RESUME NEXT');return lines.join('\n')+'\n';}
