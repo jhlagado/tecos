@@ -493,8 +493,8 @@ constant other than ±2^k, such as `I%*10+5`, keeps the existing path.
 
 | Cost | Before | After |
 | --- | ---: | ---: |
-| Packed `BAZC.COM` | 13,824 bytes | 17,024 bytes |
-| Code and data | 18,070 bytes | 22,481 bytes |
+| Packed `BAZC.COM` | 13,824 bytes | 17,152 bytes |
+| Code and data | 18,070 bytes | 22,503 bytes |
 | Workspace | 2,003 bytes | 2,176 bytes |
 | `BSSBASE` | 4800h | 5A00h |
 | Stack top | 52D3h | 6380h |

@@ -703,6 +703,11 @@ run({id:'range-logic-let',
 run({id:'range-logic-store',
  source:'10 I%=32767:J%=1:A%=(I%+J%) AND 7\n',
  expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+// A function inside a recorded value stops the recording before any
+// code is emitted, so the statement takes the existing path.
+run({id:'range-function-fallback',
+ source:'10 I%=256:J%=PEEK(I%)\n20 IF PEEK(I%)<>J% THEN PRINT "NO":END\n30 IF PEEK(I%)=J% AND I%>0 THEN PRINT "YES";\n40 A%=PEEK(I%)+1-J%:B%=LEN("AB")*2:PRINT A%;B%\n',
+ expected:'YES 1  4 \r\n'});
 run({id:'range-malformed',source:'10 I%=1:A%=(I%\\4)+\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'range-malformed-tail',source:'10 I%=1:A%=(I%\\4)+1)\n',compileError:'Not implemented'});
 run({id:'array-redim',source:'10 DIM A(3)\n20 DIM A(3)\n',expected:"?REDIM'D ARRAY ERROR IN 20\r\n",runtimeError:true});

@@ -27,6 +27,11 @@
 
 xpSFn:
   call xSave     ; callback ABI
+  push af        ; the function
+  ld a,(RGON)    ; range recording?
+  or a           ; it takes no
+  jp nz,xpSfRg   ; function: status 2
+  pop af         ; the function
   ld (XPGOP),a   ; the function
   cp $DB         ; VARPTR
   jp z,xpSfVar
@@ -430,6 +435,16 @@ xpSfVal:
 XpSfTab:
   DB 1,1,0,1,1,1,1,1,0,1,1,2,1,2,1,2
 
+; Range recording reaches a function's
+; argument or bracket: the range path
+; takes none, so it gets status 2 and
+; nothing is emitted, and the
+; statement goes to the existing path.
+
+xpSfRg:
+  pop af         ; drop the function
+  jp xpAunsUp    ; status 2
+
 ; The parser's callback at each
 ; argument's end in function A. A
 ; numeric argument of any but STR$,
@@ -442,6 +457,11 @@ XpSfTab:
 
 xpArgCv:
   call xSave     ; callback ABI
+  push af        ; the function
+  ld a,(RGON)    ; range recording?
+  or a           ; it takes no
+  jp nz,xpSfRg   ; function: status 2
+  pop af         ; the function
   cp $C4         ; STR$ keeps its f32
   jr z,xpACvOk
   cp $DB         ; as VARPTR does

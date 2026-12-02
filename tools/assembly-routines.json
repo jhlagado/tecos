@@ -539,6 +539,7 @@
   ],
   "src/strexpr.asm": [
     "xpSFn",
+    "xpSfRg",
     "xpArgCv",
     "xpByte",
     "isFunc",
