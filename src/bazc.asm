@@ -20,7 +20,7 @@
 ; assembly if the code passes BSSBASE,
 ; which then has to move up.
 
-BSSBASE   EQU   $4800
+BSSBASE   EQU   $5500
 
 ; The build tools set RECEIPTS to 1 in a
 ; probe assembly that appends the
@@ -54,6 +54,11 @@ ELSTK     EQU   LINEBUF+256
 ELSDEP    EQU   ELSTK+16
 FORKIND   EQU   ELSDEP+1
 DEFTAB    EQU   FORKIND+1
+
+; The compiler's state, known before any
+; code uses it.
+
+%include "WORK.ASM"
 
 ; The compiler's state follows DEFTAB,
 ; then the stack. DATA.ASM lays them
@@ -205,6 +210,10 @@ nextPass:
 %include "FNCOMP.ASM"
 %include "CALLCOMP.ASM"
 %include "INTCOMP.ASM"
+%include "RANGE.ASM"
+%include "RGANAL.ASM"
+%include "RGEMIT.ASM"
+%include "RGWIDE.ASM"
 %include "NAMES.ASM"
 %include "SYMBOLS.ASM"
 %include "BINDING.ASM"

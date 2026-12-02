@@ -551,10 +551,7 @@ STRAISE:
 ; once. Main registers change.
 
 ST_GC:
-  ld hl,(RT_CTX+16)
-  ld de,768      ; the CPU stack
-  or a           ; for the SBC
-  sbc hl,de
+  ld hl,(6)      ; the ceiling
   ld (SRTOP),hl  ; string space's top
 
 STGLOOP:

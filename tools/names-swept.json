@@ -48,5 +48,10 @@
  "src/transfer.asm",
  "src/unpack.asm",
  "src/lex.asm",
- "src/upper.asm"
+ "src/upper.asm",
+ "src/work.asm",
+ "src/range.asm",
+ "src/rgemit.asm",
+ "src/rgwide.asm",
+ "src/rganal.asm"
 ]

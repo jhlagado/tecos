@@ -107,6 +107,13 @@ application follows at `0103h`, and only the runtime modules it uses come
 after it: the console core always, the transfer, control and numeric modules
 when the program needs them. `examples/HELLO.BAS` is 423 logical bytes in a 512-byte file.
 
+In memory the program's CPU stack, 768 bytes, follows the image. Above it
+come the FOR and GOSUB frames and the arrays, growing up, and the strings,
+growing down from the top of the TPA. The stack stays low because Tecos maps
+its block cache over 8000h to BFFFh during its own disk work, and whatever
+runs then pushes on SP. `BAZ` keeps its stack the same way, after its
+resident code, and `BAZC` keeps a 256-byte stack after its workspace.
+
 [Compact native emission](docs/compact-emission.md) records the source-location
 encoding change and paired Caverns size, behaviour and collection measurements.
 

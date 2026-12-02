@@ -25,9 +25,14 @@ PACKET=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 TECOS_COMMIT=962853f499f05faf281f6cdff1deca8959f58c2b
 RUNTIME_COMMIT=3e535de64aad36f6d958d45e4d27c28e33658aac
 # The style checker comes from a later Tecos commit than the harness:
-# the one with checkNames, for Origo MD-16's Names, and comments at
-# column 21 for code past column 15, for MD-19.
-STYLE_COMMIT=f1a3ce3fbec5b82ee51eccfb031be7cea05689e2
+# the one with checkNames, for Origo MD-16's Names, comments at
+# column 21 for code past column 15, for MD-19, and private labels in
+# the case rules of their kind, for MD-22.
+STYLE_COMMIT=e2e46df68dff1494716d1c7debf54e3f2153e748
+# Native builds use this TAS, from its own repository: the capacity
+# change that lets BAZC hold more symbols.
+TAS_COMMIT=9f3fa5c1a640fe43a82a2ea75711741f501c4fae
+TAS_SHA256=570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d
 PACKET_SHA256=52c8d0314ad6f1e160327eda9480a60928e07412ae6f2d4f5f20d37bff113494
 
 node -e 'process.exit(process.version==="v24.22.1"?0:1)' || {
@@ -54,6 +59,11 @@ fetch() {
 fetch tec-os "$TECOS_COMMIT"
 git -C "$WORK/tec-os" fetch -q --depth=1 origin "$STYLE_COMMIT"
 fetch debug80-runtime "$RUNTIME_COMMIT"
+fetch tas "$TAS_COMMIT"
+node -e 'const c=require("crypto"),f=require("fs");process.exit(c.createHash("sha256").update(f.readFileSync(process.argv[1])).digest("hex")===process.argv[2]?0:1)' "$WORK/tas/dist/TAS.COM" "$TAS_SHA256" || {
+  echo "TAS $TAS_COMMIT differs from its pin" >&2
+  exit 1
+}
 
 rm -rf "$WORK/packet" "$WORK/tecos-root" "$WORK/runtime-src"
 mkdir -p "$WORK/packet" "$WORK/tecos-root" "$WORK/runtime-src"

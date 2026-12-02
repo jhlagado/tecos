@@ -714,8 +714,6 @@ viRoom:
   ld hl,(VarBase)
   push hl        ; their start
   ld hl,(6)      ; the ceiling
-  ld bc,-768     ; less the stack
-  add hl,bc
   or a           ; clear borrow
   sbc hl,de      ; room for them?
   jp c,outMem
@@ -732,8 +730,9 @@ viZero:
   jr viZero
 
 ; Set the context as a compiled START
-; does: the ceiling, the strings' top
-; 768 bytes below it, the image's end
+; does: the stack's top at BzStkTop, the
+; strings' top at the ceiling, the
+; image's end
 ; after the variable cells and no
 ; values. Then the control module's
 ; startup makes the frame arena there
@@ -746,10 +745,9 @@ ctxInit:
   ld (RT_CTX+24),hl
   ld hl,$5A4A    ; 5A4A1234h, as START
   ld (RT_CTX+26),hl
-  ld hl,(6)      ; the ceiling
+  ld hl,BzStkTop    ; the stack's top
   ld (RT_CTX+16),hl
-  ld de,-768     ; the stack's share
-  add hl,de      ; its low end
+  ld hl,(6)      ; the ceiling
   ld (RT_CTX+12),hl
   ld hl,(Varend)
   ld (RT_CTX+14),hl
