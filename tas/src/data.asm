@@ -6,7 +6,7 @@
 ; A page past the code:
 ; the root checks it.
 
-BSS0      EQU   $3000
+BSS0      EQU   $2D00
 
 ; The class table: a page.
 
@@ -121,7 +121,11 @@ PFREE     EQU   VFREE+2
 
 ; The forward symbol.
 
-FSYM      EQU   PFREE+2
+
+; The free list of short entries.
+
+PFREES    EQU   PFREE+2
+FSYM      EQU   PFREES+2
 
 ; The operation's forms.
 

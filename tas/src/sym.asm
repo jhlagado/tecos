@@ -414,12 +414,23 @@ define:
 ; is reused.
 
   ld b,(ix+PNEXT+1)
-  ld hl,(PFREE)  ; The block goes back
-                 ; on the free list.
-  ld (ix+PNEXT),l
-  ld (ix+PNEXT+1),h
-  ld (PFREE),ix  ; It heads the free
-                 ; list.
+  ld hl,PFREE    ; The block goes back
+                 ; on its free list.
+  bit 7,(ix+PKIND)
+  jr z,.free
+  ld hl,PFREES   ; A short one's own.
+
+.free:
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; The list's head.
+  ld (ix+PNEXT),e
+  ld (ix+PNEXT+1),d
+  push ix
+  pop de
+  ld (hl),d      ; It heads the list.
+  dec hl
+  ld (hl),e
   jr .chain
 
 ; patch fills the field of the pending
@@ -475,6 +486,7 @@ patch:
 ; The field's kind, tested by DEC A.
 
   ld a,(ix+PKIND)
+  and $7F        ; Less the short mark.
   dec a          ; After four, A is 1 to
                  ; 3 for kinds 5 to 7.
   jr z,.byte     ; Kind 1: a
@@ -502,6 +514,7 @@ patch:
   ld b,a         ; The value's kind and
                  ; the field's kind.
   ld a,(ix+PKIND)
+  and $7F        ; Less the short mark.
   jp markF       ; markF does nothing
                  ; unless in a driver.
 
@@ -587,6 +600,9 @@ patch:
 ; ERRP is the column by itself.
 
 atPlace:
+  bit 7,(ix+PKIND)
+  ret nz         ; A short entry: the
+                 ; definition's place.
   ld l,(ix+PFILE)
   ld h,(ix+PFILE+1)
 
@@ -622,6 +638,31 @@ pendV:
   push bc
   push de
   push af
+  cp FK_WORD     ; A word, and the chain
+  jr nz,.full    ; started: no place.
+  inc hl
+  inc hl
+  ld a,(hl)      ; The chain's head.
+  inc hl
+  or (hl)
+  jr z,.full     ; The first keeps its
+                 ; place for errors.
+  ld hl,PFREES
+  ld bc,PSHORT
+  call allocF    ; A short block.
+  push hl
+  pop iy
+  pop af
+  or PKSHORT     ; Marked short.
+  ld (iy+PKIND),a
+  pop de
+  ld (iy+PADDR),e
+  ld (iy+PADDR+1),d
+  pop bc
+  ld (iy+PADD),c
+  jr .link
+
+.full:
   ld hl,PFREE    ; All the parts wait on
                  ; the stack for the
                  ; block.
@@ -664,6 +705,8 @@ pendV:
 ; The line, for errors at the patch.
 
   ld (iy+PLINE+1),d
+
+.link:
   pop hl         ; The symbol: its value
                  ; word heads the chain.
   inc hl

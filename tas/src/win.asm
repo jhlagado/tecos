@@ -16,6 +16,12 @@
 
 WINTAIL   EQU   4096
 
+; Kept instead when the arena is full.
+; Far fields are patched in the file,
+; so a short tail costs only speed.
+
+MINTAIL   EQU   256
+
 ; slide sends the image's old records to
 ; the file. It reports an error if the
 ; tail is all there is, which means
@@ -42,8 +48,14 @@ slide:
   ld de,0-WINTAIL
   add hl,de      ; Carry set means bytes
                  ; above the tail.
+  jr c,.cut
+  ld de,WINTAIL-MINTAIL
+  add hl,de      ; Now less the short
+                 ; tail instead.
   jp nc,erFull   ; No carry: the image
-                 ; is under the tail.
+                 ; is under even that.
+
+.cut:
   ld a,l         ; Whole records only.
   and $80
   ld l,a
@@ -355,6 +367,7 @@ wFar:
 ; one properly.
 
   ld a,(ix+PKIND)
+  and $7F        ; Less the short mark.
   cp FK_REL      ; Past the tail, so out
                  ; of JR's reach too.
   jr nz,.read
@@ -392,6 +405,7 @@ wFar:
 ; A word has a second byte.
 
   ld a,(ix+PKIND)
+  and $7F        ; Less the short mark.
   cp FK_WORD
   jr nz,.back
 
@@ -426,6 +440,7 @@ wFar:
 ; next byte.
 
   ld a,(ix+PKIND)
+  and $7F        ; Less the short mark.
   cp FK_WORD
   ret nz         ; One byte fields are
                  ; done.
