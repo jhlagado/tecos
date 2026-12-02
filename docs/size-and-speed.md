@@ -189,9 +189,9 @@ Three ways to link less:
    compiler would record each entry a program calls, in pass 1, and lay
    out only those and what they call. Measured, it saves little; see
    below.
-2. **Small variants for common cases.** An integer `PRINT` needs a
-   decimal routine of about 80 bytes, not the 1,044-byte formatter; an
-   integer-only `FOR`, inline or a small frame, not the f32 one.
+2. **Small variants for common cases.** An integer-only `FOR`, inline or
+   a small frame, not the f32 one. Integer `PRINT` and `STR$` are done:
+   see below.
 3. **Modules the slot path alone needs go with it.** The word module and
    most of the f32 support are there for the general path, and leave as
    it retires.
@@ -229,3 +229,22 @@ the few modules where the savings lie into smaller `ModTab` modules, as
 takes most of the same bytes without any of it. The kilobytes are in the
 other two: printing an integer without the formatter and its wide
 helpers, and the modules the general path alone needs.
+
+## Printing a word without the formatter
+
+A `PRINT` item that the range pipeline proves a word, and `STR$(V%)` of
+an integer variable, now go through a 55-byte integer printer the
+compiler copies into the program. It gives the sign or a space, the
+digits and a space, at HL for B bytes. A `PRINT` site is `CALL` the
+printer and `CALL RT_PRINT`, 6 bytes, plus the code that leaves the
+value in HL. A program whose numbers are all such items no longer links
+the formatter, its wide helpers and its work, 1,044 bytes:
+
+| Program | Before | After |
+| --- | ---: | ---: |
+| `PRINT A%` alone | 2,706 | 596 |
+| Caverns | 38,502 | 37,449 |
+| BOUNCE | 15,673 | 14,662 |
+
+An item that may pass a word, such as `A%-1` or `A%*10`, still goes
+through the slots and the formatter, which prints it exactly.
