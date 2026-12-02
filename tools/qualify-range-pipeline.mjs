@@ -129,9 +129,11 @@ for (const fixture of FIXTURES) {
   const row = {text: r.text, note: fixture.note, admitted: r.admitted, reason: r.reason,
     recorded: r.recorded && formatRpn(r.recorded), rewritten: r.rpn && formatRpn(r.rpn), rewrites: r.log,
     facts: r.facts?.map(formatDescriptor), code: r.lines, checks: r.checks};
-  const referable = r.recorded && r.recorded.every(o => o.op !== 'div' && (o.op !== 'load' || VARS.includes(o.name)));
+  // Elements need AR_ONE, BAZC's runtime, so they run natively in
+  // qualify-native-slice.mjs's range group instead.
+  const referable = r.recorded && r.recorded.every(o => o.op !== 'div' && o.op !== 'elem' && (o.op !== 'load' || VARS.includes(o.name)));
   if (referable) hostChecks(r);
-  if (r.admitted) Object.assign(row, runNative(r));
+  if (r.admitted && referable) Object.assign(row, runNative(r));
   if (bazc && referable) row.baseline = runBaseline(r);
   rows.push(row);
   console.log(JSON.stringify({text: row.text, admitted: row.admitted, reason: row.reason, bytes: row.bytes,

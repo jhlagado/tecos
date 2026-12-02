@@ -34,6 +34,15 @@ RG_AND    EQU   10
 RG_OR     EQU   11
 RG_XOR    EQU   12
 
+; An element comes after the binary
+; operations, so a leaf just before it
+; is its operand, taken by the step as
+; a binary step takes its right one,
+; but it has one operand. Its word is
+; the array's cell.
+
+RG_ELEM   EQU   13
+
 
 ; A descriptor's low byte is the width
 ; in bits 0-5, 40h when the value may
@@ -99,13 +108,13 @@ rgAtom:
   jr nz,.no
   push hl        ; the name's source
   call nameKey   ; A = its kind
-  pop de         ; DE = its source
-  jr c,.no       ; not a name
+  jr c,.nop      ; not a name
   dec a          ; an integer?
-  jr nz,.no      ; not an integer
+  jr nz,.nop     ; not an integer
   ld a,(hl)      ; after the name
   cp '('         ; an element?
-  jr z,.no
+  jr z,.elem
+  pop de         ; DE = its source
   push de        ; kept
   call xpATail   ; keep the tail
   pop de         ; its source again
@@ -114,16 +123,40 @@ rgAtom:
 .put:
   call rgAdd     ; record it
   jp nc,xpAtomOk    ; HL, B after it
+  jr .no         ; no room
+
+.nop:
+  pop de         ; drop the source
 
 .no:
   jp xpAunsUp    ; status 2
+
+; An integer element opens its bracket
+; as xpAOpen does, DE its name's key,
+; with the array module and the
+; conversions selected as intcomp
+; selects them. xpArray records it.
+
+.elem:
+  pop af         ; drop the source
+  push de        ; its key
+  push hl        ; at the bracket
+  call setArr    ; the array module
+  ld a,64+8+4    ; conversions, floor
+  call xpSelect  ; and slots
+  pop hl         ; at the bracket
+  pop de         ; its key
+  ld a,1         ; an integer array
+  ld (XPAKIND),a
+  jp xpAOpen     ; status 5
 
 ; The operation callback while
 ; recording, entered by JP from
 ; xpReduce with the operator in XPGOP.
 ; Negation, NOT, + - * \, a relation,
 ; AND, OR and XOR are recorded, status
-; 0, and anything else is 2.
+; 0, and anything else is 2. xpArray
+; records an element, through rgArr.
 
 rgRed:
   ld a,(XPGOP)   ; the operator
@@ -258,9 +291,9 @@ rgValA:
   ret
 
 ; Fill RGSTART for the records: a load
-; or literal starts itself, negation
-; and NOT where the operand does, and a
-; binary
+; or literal starts itself, negation,
+; NOT and an element where the operand
+; does, and a binary
 ; operation where its left one does,
 ; which ends just before its right
 ; one's start. Main registers change.
@@ -286,6 +319,8 @@ rgStarts:
   ld a,e         ; the operation
   cp RG_ADD      ; unary?
   jr c,.sput     ; the operand's
+  cp RG_ELEM     ; an element?
+  jr z,.sput     ; the operand's
   ld a,b         ; the right's start
   dec a          ; the left one's end
   call rgStA     ; where left starts
@@ -297,6 +332,29 @@ rgStarts:
   ld (hl),b      ; its start
   inc c          ; the next
   jr .slp        ; and on
+
+; The subscript callback while
+; recording, entered by JP from
+; xpSubCv: a subscript needs nothing.
+
+rgSub:
+  jp xpCbOk      ; status 0
+
+; The array callback while recording,
+; entered by JP from xpArray. An array
+; with one subscript is an element
+; record, its word the cell in XPARCEL;
+; more is status 2.
+
+rgArr:
+  ld a,(XPARN)   ; subscripts
+  dec a          ; one?
+  jp nz,xpAunsUp    ; else status 2
+  ld de,(XPARCEL)   ; its cell
+  ld a,RG_ELEM   ; an element
+  call rgAdd     ; record it
+  jp nc,xpCbOk   ; status 0
+  jp xpAunsUp    ; no room: status 2
 
 ; Apply the keyhole rules until none
 ; fits, in tools/range-pipeline.mjs's

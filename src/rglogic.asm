@@ -100,6 +100,8 @@ rgParent:
   jr c,.prv      ; yes
   cp RG_ADD      ; unary?
   jr c,.pru      ; one operand
+  cp RG_ELEM     ; an element?
+  jr z,.pru      ; one operand
   pop de         ; E = the right
   call .prset    ; its parent
 
@@ -243,8 +245,10 @@ rgMark:
   ret
 
 ; NZ when a step from B to C - 1, the
-; right operand, checks for ILLEGAL
-; QUANTITY: bit 15 or bit 12. B and C
+; right operand, can fail: it checks
+; for ILLEGAL QUANTITY, bit 15 or bit
+; 12, or it is an element, whose
+; subscript AR_ONE checks. B and C
 ; survive.
 
 .mkchk:
@@ -253,6 +257,16 @@ rgMark:
 .mkcl:
   cp c           ; past it?
   jr z,.mkc0     ; none checks
+  push af        ; kept
+  call rgOp      ; its operation
+  cp RG_ELEM     ; an element?
+  jr nz,.mknf    ; no
+  pop de         ; drop the step
+  or a           ; NZ: it can fail
+  ret
+
+.mknf:
+  pop af         ; the step
   push af        ; kept
   call rgFct     ; its descriptor
   inc hl         ; the high byte
@@ -330,12 +344,17 @@ rgTop:
 rgPush:
   ld a,(RGI)     ; this step
   dec a          ; the value before
+
+; The same for the value at step A.
+
+rgPushA:
+  push af        ; the step
   call rgFct     ; its descriptor
   inc hl         ; the high byte
   bit 2,(hl)     ; jump mode?
+  pop bc         ; B = the step
   ret nz         ; then it left nothing
-  ld a,(RGI)     ; this step
-  dec a          ; the value before
+  ld a,b         ; the step
   call rgTakA    ; its parent takes A?
   ld a,$F5       ; PUSH AF
   jr nz,.pha     ; yes
@@ -352,6 +371,8 @@ rgPush:
 ; registers change.
 
 rgEmLg:
+  cp RG_ELEM     ; an element?
+  jp z,rgEmEl
   cp RG_REL      ; a relation?
   jp z,.elrel
   cp RG_NOT      ; NOT?
@@ -641,6 +662,71 @@ rgEmLg:
 LgImm:    DB    $E6,$F6,$EE
 LgD:      DB    $A2,$B2,$AA
 LgE:      DB    $A3,$B3,$AB
+
+; Emit element step RGI: the subscript
+; in DE, LD HL,cell and CALL AR_ONE,
+; which checks it and returns the
+; element's address, then LD A,(HL),
+; INC HL, LD H,(HL), LD L,A. A literal
+; or load subscript, which no value
+; start emitted, is LD DE,n or LD
+; DE,(cell), after the PUSH for any
+; value before it; a computed one is
+; EX DE,HL. Main registers change.
+
+rgEmEl:
+  ld a,(RGI)     ; this step
+  dec a          ; its subscript
+  call rgOp      ; its operation
+  cp RG_NEG      ; a leaf?
+  jr nc,.eecp    ; no: computed
+  ld a,(RGLIVE)  ; a value before?
+  or a
+  jr z,.eel1     ; no
+  ld a,(RGI)     ; this step
+  sub 2          ; the value before
+  call rgPushA   ; kept
+
+.eel1:
+  ld a,1         ; a value now
+  ld (RGLIVE),a  ; in HL
+  ld a,(RGI)     ; this step
+  dec a          ; its subscript
+  call rgOp      ; its operation
+  cp RG_LOAD     ; a load?
+  jr z,.eeld     ; yes
+  ld a,(RGI)     ; this step
+  dec a          ; its subscript
+  call rgValA    ; DE = the literal
+  ld a,$11       ; LD DE,n
+  call emitW     ; emitted
+  jr .eecl       ; then the call
+
+.eeld:
+  ld a,(RGI)     ; this step
+  dec a          ; its subscript
+  call rgCell    ; DE = its cell
+  ld a,$ED       ; the prefix
+  rst $08
+  ld a,$5B       ; LD DE,(cell)
+  call emitW     ; emitted
+  jr .eecl       ; then the call
+
+.eecp:
+  ld a,$EB       ; EX DE,HL
+  rst $08
+
+.eecl:
+  ld a,(RGI)     ; this step
+  call rgValA    ; DE = its cell
+  ld a,$21       ; LD HL,cell
+  call emitW     ; emitted
+  ld hl,(NOUTARR)   ; the array module
+  ld de,AR_ONE   ; its entry
+  call callRel   ; CALL AR_ONE
+  rst $18        ; the element's value
+  DB 4,$7E,$23,$66,$6F
+  ret
 
 ; A = the marks of step RGI, its
 ; descriptor's high byte. HL changes.

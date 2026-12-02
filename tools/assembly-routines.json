@@ -955,6 +955,8 @@
     "rgOp",
     "rgValA",
     "rgStarts",
+    "rgSub",
+    "rgArr",
     "rgRewr",
     "rgWin",
     "rgTry",
@@ -1014,7 +1016,9 @@
     "rgRelW",
     "rgTop",
     "rgPush",
+    "rgPushA",
     "rgEmLg",
+    "rgEmEl",
     "rgMrk",
     "rgIdxA",
     "rgPostL"

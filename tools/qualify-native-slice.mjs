@@ -708,6 +708,16 @@ run({id:'range-logic-store',
 run({id:'range-function-fallback',
  source:'10 I%=256:J%=PEEK(I%)\n20 IF PEEK(I%)<>J% THEN PRINT "NO":END\n30 IF PEEK(I%)=J% AND I%>0 THEN PRINT "YES";\n40 A%=PEEK(I%)+1-J%:B%=LEN("AB")*2:PRINT A%;B%\n',
  expected:'YES 1  4 \r\n'});
+// Integer elements in recorded values: AR_ONE checks each subscript.
+run({id:'range-elem',
+ source:'10 DIM P%(8),A%(5):P%(8)=-1:A%(1)=2:A%(3)=4:I%=3:J%=1\n20 IF P%(8)=-1 OR P%(8)=I% THEN PRINT "A";\n30 IF A%(I%)=4 AND A%(J%)=2 THEN PRINT "B";\n40 B%=A%(I%-2)*2+J%:C%=A%(A%(J%)+1)+P%(8):D%=J%+A%(3):PRINT B%;C%;D%\n',
+ expected:'AB 5  3  5 \r\n',mustOmit:['wrd']});
+run({id:'range-elem-bound',
+ source:'10 DIM A%(3):I%=4:B%=A%(I%)+1\n',
+ expected:'?BAD SUBSCRIPT ERROR IN 10\r\n',runtimeError:true});
+run({id:'range-elem-negative',
+ source:'10 DIM A%(3):I%=-1:IF A%(I%+0)=0 OR I%=0 THEN PRINT "X"\n',
+ expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'range-malformed',source:'10 I%=1:A%=(I%\\4)+\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'range-malformed-tail',source:'10 I%=1:A%=(I%\\4)+1)\n',compileError:'Not implemented'});
 run({id:'array-redim',source:'10 DIM A(3)\n20 DIM A(3)\n',expected:"?REDIM'D ARRAY ERROR IN 20\r\n",runtimeError:true});

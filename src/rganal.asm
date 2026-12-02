@@ -38,13 +38,15 @@ rgAnal:
   dec a          ; +?
   jr z,.anadd
   dec a          ; -?
-  jr z,.ansub
+  jp z,.ansub
   dec a          ; *?
   jp z,.anmul
   dec a          ; \?
   jp z,.andiv
   dec a          ; a relation?
   jp z,.anrel
+  cp RG_ELEM-RG_REL
+  jp z,.anel
   jp .anlog      ; AND, OR, XOR
 
 .anok:
@@ -274,6 +276,19 @@ rgAnal:
   inc hl         ; the next
   djnz .ntlp     ; 4 times
   jp .anz        ; no power
+
+; An element narrows its subscript to a
+; word and is any word.
+
+.anel:
+  ld a,(RGI)     ; this step
+  dec a          ; its subscript
+  ld hl,RGA      ; into RGA
+  call rgExp     ; its range
+  ld hl,RGA      ; the range
+  call rgClW     ; as a word
+  ret c          ; never one
+  jp .anld       ; any word
 
 ; A relation is -1 or 0.
 

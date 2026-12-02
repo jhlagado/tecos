@@ -86,7 +86,7 @@ export function parse(text) {
   let at = 0, valueDue = true;
   const reduce = () => {
     const op = pending.pop();
-    if (op === '(') throw new Error('unmatched (');
+    if (op === '(' || op.startsWith('elem:')) throw new Error('unmatched (');
     rpn.push(op.startsWith('rel') ? {op: 'rel', mask: Number(op.slice(3))} : {op});
   };
   try {
@@ -107,6 +107,9 @@ export function parse(text) {
         }
         m = /^([A-Za-z][A-Za-z0-9]*)([%$]?)(\(?)/.exec(rest);
         if (!m) return {reason: 'unexpected ' + (rest[0] ?? 'end')};
+        // An integer element opens like a bracket that closes into an
+        // elem step; its subscript is the operand.
+        if (m[3] && m[2] === '%') { pending.push('elem:' + (m[1] + m[2]).toUpperCase()); at += m[0].length; continue; }
         if (m[3]) return {reason: 'array ' + m[1] + m[2]};
         if (m[2] === '$') return {reason: 'string ' + m[1] + '$'};
         rpn.push({op: 'load', name: (m[1] + m[2]).toUpperCase(), kind: m[2] === '%' ? 'int' : 'f32'});
@@ -114,17 +117,21 @@ export function parse(text) {
       }
       if (at >= text.length) break;
       if (rest[0] === ')') {
-        while (pending.length && pending.at(-1) !== '(') reduce();
+        const open = o => o === '(' || o.startsWith('elem:');
+        while (pending.length && !open(pending.at(-1))) reduce();
         if (!pending.length) return {reason: 'unmatched )'};
-        pending.pop(); at++; continue;
+        const o = pending.pop();
+        if (o !== '(') rpn.push({op: 'elem', name: o.slice(5)});
+        at++; continue;
       }
+      if (rest[0] === ',') return {reason: 'more than one subscript'};
       const m = /^(MOD|AND|OR|XOR|<=|>=|<>|=<|=>|><|[-+*/\\<>=])/i.exec(rest);
       if (!m) return {reason: 'unexpected ' + rest[0]};
       const word = m[0].toUpperCase();
       const op = word === 'MOD' ? 'mod' : ['AND', 'OR', 'XOR'].includes(word) ? word.toLowerCase()
         : RELATIONS[word] ? 'rel' + RELATIONS[word] : BINARY[m[0]];
       const priority = o => PRIORITY[o.startsWith('rel') ? 'rel' : o];
-      while (pending.length && pending.at(-1) !== '(' && priority(pending.at(-1)) >= priority(op)) reduce();
+      while (pending.length && pending.at(-1) !== '(' && !pending.at(-1).startsWith('elem:') && priority(pending.at(-1)) >= priority(op)) reduce();
       pending.push(op);
       at += m[0].length; valueDue = true;
     }
@@ -136,7 +143,7 @@ export function parse(text) {
   return {rpn};
 }
 
-export const formatRpn = rpn => rpn.map(r => r.op === 'const' ? String(r.value) : r.op === 'load' ? r.name : r.op === 'rel' ? RELATION_NAMES[r.mask] : r.op).join(' ');
+export const formatRpn = rpn => rpn.map(r => r.op === 'const' ? String(r.value) : r.op === 'load' ? r.name : r.op === 'rel' ? RELATION_NAMES[r.mask] : r.op === 'elem' ? r.name + '()' : r.op).join(' ');
 
 // ---------------------------------------------------------------------------
 // Reference: the current BAZC for one assignment to an integer.
@@ -158,7 +165,15 @@ export function reference(rpn, env, trace, {condition = false} = {}) {
     if (r.op === 'load') put(env[r.name]);
     else if (r.op === 'const') put(r.value);
     else if (r.op === 'neg') put(-stack.pop());
-    else if (r.op === 'not') {
+    else if (r.op === 'elem') {
+      // The subscript floors to a word, ILLEGAL QUANTITY outside it or
+      // when negative; past the array's bound is BAD SUBSCRIPT. env holds
+      // an array as NAME() = [values], its bound the last index.
+      const i = stack.pop(), values = env[r.name + '()'];
+      if (!inWord(i) || i < 0) return {error: 'IQ', inexact};
+      if (!values || i >= values.length) return {error: 'BS', inexact};
+      put(values[i]);
+    } else if (r.op === 'not') {
       const a = stack.pop();
       if (!inWord(a)) return {error: 'IQ', inexact};
       put(~a);
@@ -216,6 +231,11 @@ export function analyze(rpn) {
       [lo, hi] = [-h, -l];
       if (literal(a)) value = zero(-a.value);
       powerOfTwo = powerOfTwoOf(a.desc);
+    } else if (r.op === 'elem') {
+      // Its subscript is narrowed to a word; the element is any word.
+      const [l, h] = wordPart(range(stack.pop()));
+      if (l > h) return {reason: 'a subscript never a word'};
+      [lo, hi] = [WORD_MIN, WORD_MAX];
     } else if (r.op === 'not') {
       // Its operand is narrowed to a word first; NOT x is -x - 1.
       const [l, h] = wordPart(range(stack.pop()));
@@ -284,7 +304,7 @@ function subtreeStarts(rpn) {
   const starts = [], stack = [];
   rpn.forEach((r, at) => {
     if (r.op === 'load' || r.op === 'const') stack.push(at);
-    else if (r.op === 'neg' || r.op === 'not') stack.push(stack.pop());
+    else if (['neg', 'not', 'elem'].includes(r.op)) stack.push(stack.pop());
     else { stack.pop(); stack.push(stack.pop()); }
     starts.push(stack.at(-1));
   });
@@ -360,7 +380,7 @@ function tree(rpn, facts) {
   const stack = [];
   rpn.forEach((r, at) => {
     const node = {...r, at, desc: facts[at], kids: []};
-    if (r.op === 'neg' || r.op === 'not') node.kids = [stack.pop()];
+    if (['neg', 'not', 'elem'].includes(r.op)) node.kids = [stack.pop()];
     else if (r.op !== 'load' && r.op !== 'const') {
       const b = stack.pop(), a = stack.pop();
       node.kids = [a, b];
@@ -445,7 +465,7 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
   root.narrowed = !condition;
   visit(root, n => {
     if (n.op === 'idiv') n.kids[0].narrowed = true;
-    if (['not', 'and', 'or', 'xor'].includes(n.op)) n.kids.forEach(k => { k.narrowed = true; });
+    if (['not', 'and', 'or', 'xor', 'elem'].includes(n.op)) n.kids.forEach(k => { k.narrowed = true; });
   });
   if (condition && !fits(root)) return {reason: 'a condition past a word'};
 
@@ -549,7 +569,9 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
   }
 
   const TRUTH_OPS = ['rel', 'not', 'and', 'or', 'xor'];
-  const checked = n => n.check || n.guard || n.wroot || n.kids.some(checked);
+  // A step that can fail: a check, or an element, whose subscript AR_ONE
+  // checks.
+  const checked = n => n.check || n.guard || n.wroot || n.op === 'elem' || n.kids.some(checked);
 
   // The truth value n, -1 or 0, as 00h or FFh in A. Two are combined
   // through the stack, PUSH AF then POP DE, so D holds the left.
@@ -649,6 +671,13 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
         return;
       case 'mul': return multiply(n, a, b.value);
       case 'idiv': return divide(n, a, b.value);
+      case 'elem':
+        // The subscript to DE and the array's cell to HL; AR_ONE checks the
+        // subscript and returns the element's address.
+        if (a.op === 'const') emit('ld de,' + (a.value & 0xffff));
+        else if (a.op === 'load') emit('ld de,(' + name(a) + ')');
+        else { gen(a); emit('ex de,hl'); }
+        return emit('ld hl,A_' + n.name.replace('%', ''), 'call AR_ONE', 'ld a,(hl)', 'inc hl', 'ld h,(hl)', 'ld l,a');
       case 'rel': case 'not': case 'and': case 'or': case 'xor':
         if (truth(n)) { truthA(n); return emit('ld l,a', 'ld h,a'); }
         if (n.op === 'not') { gen(a); return emit('ld a,h', 'cpl', 'ld h,a', 'ld a,l', 'cpl', 'ld l,a'); }

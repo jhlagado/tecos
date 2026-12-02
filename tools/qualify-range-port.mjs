@@ -25,8 +25,8 @@ const src = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 // WORK.ASM's range block, from RG_MAX to the stack, based at the driver's.
 const work = src('work.asm'), block = work.slice(work.indexOf('RG_MAX'), work.indexOf('STKBASE'))
   .replace(/^RGON(\s+)EQU\s+\S+/m, 'RGON$1EQU   TWS');
-const OPS = {load: 1, const: 2, neg: 3, not: 4, add: 5, sub: 6, mul: 7, idiv: 8, rel: 9, and: 10, or: 11, xor: 12};
-const CELL = 0x7e00, HOOK = 0x7d00, FALSE = 0x7c00;
+const OPS = {load: 1, const: 2, neg: 3, not: 4, add: 5, sub: 6, mul: 7, idiv: 8, rel: 9, and: 10, or: 11, xor: 12, elem: 13};
+const CELL = 0x7e00, HOOK = 0x7d00, FALSE = 0x7c00, AR_ONE = 0x7b00, ARRAY = 0x7a00;
 
 const driver = [
   '  org $0100',
@@ -37,11 +37,16 @@ const driver = [
   'TEMITS:', '  ex (sp),hl', '  push bc', '  ld b,(hl)',
   'TEMSLP:', '  inc hl', '  ld a,(hl)', '  call TEMIT', '  djnz TEMSLP', '  inc hl', '  pop bc', '  ex (sp),hl', '  ret',
   'TVCELL:', '  ld de,' + CELL, '  ret',
+  // CALL HL + DE, as callRel emits it; NOUTARR holds 0, so AR_ONE is the
+  // target.
+  'TCALLREL:', '  add hl,de', '  ex de,hl', '  ld a,$CD', '  jp TEMITW',
+  'TZERO:', '  dw 0',
   'TRET:', '  ret',
   'TNOUT:', '  dw ' + HOOK,
-  'emitW     EQU   TEMITW', 'emitHb    EQU   TEMITHB', 'vCell     EQU   TVCELL',
+  'emitW     EQU   TEMITW', 'emitHb    EQU   TEMITHB', 'vCell     EQU   TVCELL', 'callRel   EQU   TCALLREL',
+  'NOUTARR   EQU   TZERO', 'AR_ONE    EQU   ' + AR_ONE, 'XPAKIND   EQU   $7F04', 'XPARN     EQU   $7F05', 'XPARCEL   EQU   $7F06',
   ...['nameKey', 'intHooks', 'xpSpan', 'xpParse', 'exprLet', 'spendSt', 'intStore', 'nlMark', 'xpATail',
-    'nlWord', 'xpAtomOk', 'xpAunsUp', 'xpCbOk', 'elMatch', 'elPush', 'nextLine', 'ifAfter'].map(n => n.padEnd(10) + 'EQU   TRET'),
+    'nlWord', 'xpAtomOk', 'xpAunsUp', 'xpCbOk', 'elMatch', 'elPush', 'nextLine', 'ifAfter', 'xpAOpen', 'setArr', 'xpSelect'].map(n => n.padEnd(10) + 'EQU   TRET'),
   'XPGOP     EQU   $7F00', 'XPSOURCE  EQU   $7F02', 'NOUTERR   EQU   TNOUT',
   // Fixed areas inside the image, well below 8000h: Tecos maps its block
   // cache into 8000h-BFFFh (EXPAND 1) during its own disk work, so a stack
@@ -70,6 +75,7 @@ assert.ok(stack < 0x8000, 'the stack is below the banked window');
 // The host's code, assembled with the driver's addresses.
 function hostBytes(lines) {
   const source = ['  org $0100', ...['V_I', 'V_J', 'V_K'].map(v => v.padEnd(10) + 'EQU   ' + CELL), 'RANGEERR  EQU   ' + HOOK, 'FALSE     EQU   ' + FALSE,
+    'AR_ONE    EQU   ' + AR_ONE, ...['A_A', 'A_P'].map(v => v.padEnd(10) + 'EQU   ' + ARRAY),
     ...lines.map(l => l.endsWith(':') ? l : '  ' + l), 'TEND:', '  db "HEND"', '  dw TEND', ''].join('\n');
   const b = Buffer.from(h.assemble(source, 'RNGHOST').bytes);
   return b.subarray(0, b.readUInt16LE(b.lastIndexOf('HEND') + 4) - 0x100);
@@ -80,7 +86,7 @@ for (const fixture of FIXTURES) {
   const parsed = parse(fixture.text);
   // BAZC records only integer scalars and word literals, through + - * \
   // and negation; the parser refuses the rest before the port runs.
-  if (!parsed.rpn || parsed.rpn.some(o => !(o.op in OPS) || (o.op === 'load' && o.kind !== 'int'))) {
+  if (!parsed.rpn || parsed.rpn.some(o => !(o.op in OPS) || (o.op === 'load' && o.kind !== 'int') || (o.op === 'elem' && !['A%', 'P%'].includes(o.name)))) {
     rows.push({text: fixture.text, recorded: false});
     continue;
   }
@@ -90,7 +96,7 @@ for (const fixture of FIXTURES) {
   // RST 1 and RST 3 jump to the driver's emit and inline emit.
   for (const [at, to] of [[0x08, emitAt], [0x18, emitsAt]]) { write(at, 0xc3); write(at + 1, to & 0xff); write(at + 2, to >> 8); }
   parsed.rpn.forEach((o, i) => {
-    const v = o.op === 'const' ? o.value & 0xffff : o.op === 'load' ? 0x1234 : o.op === 'rel' ? o.mask : 0;
+    const v = o.op === 'const' ? o.value & 0xffff : o.op === 'load' ? 0x1234 : o.op === 'rel' ? o.mask : o.op === 'elem' ? ARRAY : 0;
     write(recs + 3 * i, OPS[o.op]); write(recs + 3 * i + 1, v & 0xff); write(recs + 3 * i + 2, v >> 8);
   });
   write(count, parsed.rpn.length);

@@ -72,6 +72,15 @@ export const FIXTURES = [
   {text: 'I%*2 AND 255', admit: true, note: 'a wide operand narrowed'},
   {text: 'I%+1<J%', condition: true, admit: false, note: 'a relation of a value past a word'},
 
+  // Elements of integer arrays A% and P%, one subscript: AR_ONE checks it.
+  {text: 'P%(8)=-1 OR P%(8)=I%', condition: true, admit: true, note: 'elements in a condition'},
+  {text: 'A%(I%)=1 AND A%(J%)=2', condition: true, admit: true, note: 'no jump chain: the right one can fail'},
+  {text: 'A%(I%+1)*2+J%', admit: true, note: 'a computed subscript, narrowed; a wide sum'},
+  {text: 'A%(I%)+P%(J%)', admit: true, note: 'two elements, the second after a PUSH'},
+  {text: 'I%+A%(3)', admit: true, note: 'a literal subscript after a value'},
+  {text: 'A%(A%(I%))', admit: true, note: 'an element as a subscript'},
+  {text: 'A%(1,2)', admit: false, note: 'two subscripts'},
+
   // The existing path keeps these.
   {text: 'I%*10+J%', admit: false, note: 'a wide product by 10'},
   {text: 'I%\\3+1', admit: false, note: 'divisor not a power of two'},
@@ -91,9 +100,12 @@ export const RANGE_PAIRS = [
 export const SAMPLES = [-32768, -32767, -16385, -16384, -12345, -257, -256, -1, 0, 1, 255, 256, 8191, 16383, 16384, 23456, 32766, 32767];
 export const WORD_INPUTS = Array.from({length: 65536}, (_, i) => i - 32768);
 
+// The arrays elements read: A%(0) to A%(10) and P%(0) to P%(8).
+export const ARRAYS = {'A%()': [-1, 2, 0, 4, 32767, -32768, 7, 1, 2, 3, 5], 'P%()': [0, 1, 2, 3, 4, 5, 6, 7, -1]};
+
 // Each environment for the variables the recording loads.
 export function* environments(rpn) {
   const names = new Set(rpn.filter(o => o.op === 'load').map(o => o.name));
   const js = names.has('J%') ? SAMPLES : [0], ks = names.has('K%') ? [-32768, -1, 0, 1, 32767] : [0];
-  for (const k of ks) for (const j of js) for (const i of WORD_INPUTS) yield {'I%': i, 'J%': j, 'K%': k};
+  for (const k of ks) for (const j of js) for (const i of WORD_INPUTS) yield {'I%': i, 'J%': j, 'K%': k, ...ARRAYS};
 }
