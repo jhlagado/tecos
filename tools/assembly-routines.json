@@ -1033,6 +1033,7 @@
   "src/f32let.asm": [
     "f32Let",
     "f32If",
+    "f32Xpr",
     "f32Rec",
     "f32Emit",
     "fPush",

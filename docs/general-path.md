@@ -130,6 +130,13 @@ condition is an f32 value tests it in its temporary: a relation's -1 or
 `tryIf` does, then `JP Z` to the false branch. `IF Y<Z THEN` goes from
 1,943 cycles to 1,173; `A%=Y*2+1` from 5,980 to 5,213.
 
+`fXpr`'s callers, `FOR`'s start, limit and step, `ON`, `CALL` and
+`POKE` arguments, an `IF` value alone and an f32 element's value, take
+the same code through `f32Xpr`: temporary k is slot k's payload, so the
+value is left in slot 0 as an f32, which is what `fXpr` gives them,
+since it makes a word result f32 too. A value alone is copied there, an
+f32 variable through the loader, which checks it.
+
 Bytes are the statement's in a complete program, the statement marker
 included. The saving, about 740 cycles a statement, is the slots: the
 rest is `F32BIN`, which loads, checks and stores both operands each time.

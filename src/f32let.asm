@@ -6,9 +6,9 @@
 ; emits calls of the binary and unary
 ; helpers on the values themselves: a
 ; right operand by its address, a left
-; one copied first to a temporary at
-; the slot arena's base, temporary k at
-; NOUTEVL + 4k. No slot is tagged and
+; one copied first to a temporary,
+; temporary k slot k's payload, NOUTEVL
+; + 5k + 1. No slot is tagged and
 ; evalTop does not move, so the string
 ; collector never sees them. The
 ; helpers load and check each operand
@@ -22,7 +22,7 @@
 
 ; F32MD is how the value is used: 0
 ; stored in an f32, 1 in an integer, 2
-; tested by IF.
+; tested by IF, 3 left for fXpr.
 
 F32MD     EQU   RGCHKS
 
@@ -97,9 +97,12 @@ f32If:
   dec a
   call rgOp      ; its operation
   cp RG_REL      ; a relation's -1/0?
-  ld de,(NOUTEVL)   ; T0
+  push af        ; Z if so
+  xor a          ; T0
+  call fTAddr    ; DE = T0
   inc de         ; its sign and
   inc de         ; exponent bytes
+  pop af
   jr nz,.ifx     ; not a relation
   inc de         ; byte 3
   ld a,$3A       ; LD A,(T0+3)
@@ -136,6 +139,84 @@ f32If:
 .ifn:
   pop hl         ; the start
   scf            ; not one
+  ret
+
+; As xpRun, for fXpr's callers, when
+; f32 code can compute the value at
+; XPSOURCE: it is left in slot 0, as an
+; f32, which is what fXpr gives, so Z
+; with A = 0, DE slot 0's payload, HL
+; and B after the value and XPRTYPE 0.
+; A value alone is copied there: an f32
+; variable through the loader, which
+; checks it, as the expression path
+; does. NZ with nothing emitted when it
+; cannot, or in a DEF body. Main
+; registers change.
+
+f32Xpr:
+  ld a,(FNMODE)  ; a DEF body?
+  or a
+  ret nz         ; keeps the slots
+  ld a,3         ; a value for fXpr
+  ld (F32MD),a
+  call f32Rec    ; recorded?
+  ret nz         ; no
+  ld (XPTAIL),hl    ; the tail
+  ld a,b
+  ld (XPREST),a
+  push hl        ; after it
+  push bc
+  ld a,4         ; the slots, as xpRun
+  call xpSelect  ; selects them
+  call setGo     ; errors
+  call xpEmpty   ; the slot top reset
+  ld a,(RGCOUNT)    ; an operation?
+  dec a
+  jr nz,.fxop    ; yes
+  call rgOp      ; record 0's operation
+  cp RG_FVAR     ; an f32 variable?
+  jr z,.fxv
+  ld c,0         ; else into T0
+  xor a          ; record 0
+  call fMat
+  jr .fxd
+
+; LD HL,cell, CALL the loader, LD
+; (T0),HL and LD (T0+2),DE.
+
+.fxv:
+  xor a          ; record 0
+  call rgCell    ; DE = its cell
+  ld a,$21       ; LD HL,cell
+  call emitW
+  ld a,$CD       ; CALL the loader
+  ld de,(NOUTLOAD)
+  call emitW
+  xor a          ; T0
+  call fTAddr    ; DE = T0
+  push de
+  ld a,$22       ; LD (T0),HL
+  call emitW
+  pop de
+  inc de         ; T0 + 2
+  inc de
+  ld a,$ED       ; LD (T0+2),DE
+  rst $08
+  ld a,$53
+  call emitW
+  jr .fxd
+
+.fxop:
+  call f32Emit   ; the value in T0
+
+.fxd:
+  xor a          ; a number
+  ld (XPRTYPE),a
+  call fTAddr    ; DE = T0, slot 0's
+  pop bc         ; B, HL after it
+  pop hl
+  xor a          ; Z, status 0
   ret
 
 ; Record the value at XPSOURCE for f32
@@ -330,15 +411,16 @@ f32Emit:
 ; (V+2),HL. X = X op b stored it.
 
 .fend:
-  ld a,(F32MD)   ; a condition?
-  cp 2
-  ret z          ; its test follows
+  ld a,(F32MD)   ; a condition, or a
+  cp 2           ; value for fXpr?
+  ret nc         ; T0 has it
   dec a          ; an integer target?
   jr z,.fint
   ld a,(RGSTART)    ; done in place?
   cp $FF
   ret z
-  ld de,(NOUTEVL)   ; T0
+  xor a          ; T0
+  call fTAddr
   ld hl,(TARGCELL)  ; V
   jp fCopy       ; T0 to V
 
@@ -349,7 +431,8 @@ f32Emit:
 
 .fint:
   call selCv     ; the conversions
-  ld de,(NOUTEVL)   ; T0
+  xor a          ; T0
+  call fTAddr
   ld a,$21       ; LD HL,T0
   call emitW
   ld de,(TARGCELL)  ; V
@@ -462,7 +545,8 @@ fAddr:
 .fatm:
   and $7F        ; k
 
-; DE = the address of temporary A, and
+; DE = the address of temporary A, slot
+; A's payload, NOUTEVL + 5A + 1, and
 ; the arena reserved to hold it. A and
 ; HL change.
 
@@ -481,9 +565,12 @@ fTAddr:
 
 .fta1:
   pop af         ; k
-  add a,a        ; 4k
+  ld l,a         ; 5k + 1
   add a,a
-  ld hl,(NOUTEVL)   ; T0
+  add a,a
+  add a,l
+  inc a
+  ld hl,(NOUTEVL)   ; the arena
   call rgIdx     ; Tk
   ex de,hl       ; into DE
   ret
