@@ -96,7 +96,7 @@ export const FIXTURES = [
   {text: 'I%*10+J%', admit: false, note: 'a wide product by 10'},
   {text: 'I%/4+1', admit: false, note: 'fractional division'},
   {text: 'X\\4+1', admit: false, note: 'f32 operand'},
-  {text: 'I%*J%+K%', admit: false, note: 'a product of two variables'},
+  {text: '(I%\\256)*(J%\\256)+K%', admit: false, note: 'a product of two variables'},
 ];
 
 // Pairs whose operations match and whose code must differ.

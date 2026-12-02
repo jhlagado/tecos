@@ -195,6 +195,11 @@ export function reference(rpn, env, trace, {condition = false} = {}) {
         const q = Math.trunc(a / b);
         if (!inWord(q)) return {error: 'IQ', inexact};
         put(q);
+      } else if (r.op === 'mod') {
+        // The remainder of \, with the dividend's sign.
+        if (!inWord(a) || !inWord(b)) return {error: 'IQ', inexact};
+        if (b === 0) return {error: 'DIV0', inexact};
+        put(a % b);
       } else throw new Error('no reference for ' + r.op);
     }
   }
