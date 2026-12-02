@@ -1048,5 +1048,10 @@
     "fFun",
     "fOper",
     "i16Call"
+  ],
+  "src/intprt.asm": [
+    "rngPnt",
+    "ipEmit",
+    "NIpr"
   ]
 }

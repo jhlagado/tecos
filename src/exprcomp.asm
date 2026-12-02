@@ -197,6 +197,7 @@ xpSpEnd:
 ; change.
 
 exprPnt:
+  call rngPnt    ; a proven word?
   call xpRun     ; compile it
   call xpStat    ; its errors
   push hl        ; the tail

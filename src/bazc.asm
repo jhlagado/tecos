@@ -216,6 +216,7 @@ nextPass:
 %include "RGWIDE.ASM"
 %include "RGLOGIC.ASM"
 %include "F32LET.ASM"
+%include "INTPRT.ASM"
 %include "NAMES.ASM"
 %include "SYMBOLS.ASM"
 %include "BINDING.ASM"
