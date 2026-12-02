@@ -118,3 +118,80 @@ Together 1 to 6 would bring Caverns from 38.5 KB to about 29 to 31 KB,
 and 7 to about 25 KB. For time, 2 to 5 take most of the 43% outside the
 OS; the OS's printing, 10,000 cycles a character, is Tecos's console
 driver and is where the larger gain for this program lies.
+
+# BOUNCE
+
+`examples/BOUNCE.BAS`, 164 statements, is 15,673 logical bytes: 8,104 of
+application, of which only 96 are text, and 7,566 of runtime. Its large
+statements:
+
+| Statements | Count | Bytes |
+| --- | ---: | ---: |
+| `CALL` with register arguments | 34 | 2,004 |
+| `IF` on strings, such as `IF (K$="A" OR K$="a") AND PX%>12` | 13 | 1,738 |
+| Element targets, such as `X%(I%)=X%(I%)+DX%(I%)`, 56 bytes each | 14 | 947 |
+| String assignments | 15 | 709 |
+| `DATA` | 10 | 535 |
+
+Its `CALL`s to the PICO services do not run in this harness, as for the
+four `CALL` cases the native suite already fails, so the loop was
+profiled with them and the `INP(191)` frame wait taken out: its logic is
+about 39,400 cycles a pass, 10 ms of a 17 to 20 ms frame, before the
+video calls.
+
+| Where | Share of a pass |
+| --- | ---: |
+| `AR_ONE`, about 40 element reads and writes, each a call with a bounds check | 26.5% |
+| Templates: 58 source records, `GOSUB` and `RETURN` frames | 21% |
+| The application's own code | 20.5% |
+| `FOR` and `NEXT` frames, about 950 cycles a `NEXT` | 11% |
+| `K$ = INKEY$` and `IF K$ = ""`, a string made each frame to find no key | 10% |
+
+For BOUNCE the gains are in a different order:
+
+1. **Elements without `AR_ONE`.** An array `DIM`med once with literal
+   bounds, and never again, can sit at a fixed address, so an element is
+   `LD HL,(I)`, `ADD HL,HL`, `LD DE,base`, `ADD HL,DE` and the load, with
+   its bounds check inline, or none when the index's range is proven, as
+   it is for `I%` in `FOR I% = 0 TO 3` against `DIM X%(3)`. About 40 cycles
+   where `AR_ONE` takes about 250, and 15 bytes an element.
+2. **Integer `FOR` inline**, and **source records only where needed**, as
+   for Caverns: 15% and 11% of a pass.
+3. **`INKEY$` tested without a string.** `K$ = INKEY$: IF K$ = ""` reads
+   a key; testing for none needs no string.
+4. **`CALL` arguments.** 59 bytes a `CALL` on average; the register set-up
+   for a service call is worth a look of its own.
+
+# Module linking
+
+A program links runtime modules whole: `ModTab` in `DATA.ASM` selects a
+module by a flag its first use sets, and everything in it comes along.
+In the Caverns session above, 3,398 of the 7,361 bytes of linked modules
+ran, 46%, and 647 of the templates' 1,388. That counts error paths and
+commands the session never used as unneeded, so the true saving is
+smaller, but some is plain:
+
+| Module | Ran | Linked |
+| --- | ---: | ---: |
+| Integer values in the expression path | 0 | 489 |
+| f32 compare | 0 | 114 |
+| f32 unary | 0 | 65 |
+| `INPUT` | 192 | 599 |
+| `FOR` | 364 | 847 |
+| Number formatting | 547 | 1,044 |
+| Strings | 571 | 914 |
+| Arrays | 348 | 678 |
+
+Three ways to link less:
+
+1. **Routine-level linking.** `BAZC.RTL` would hold each module as
+   routines with their fixups and the routines each calls, and the
+   compiler would record each entry a program calls, in pass 1, and lay
+   out only those and what they call. This is the general cure: an
+   estimated 25 to 40% of the module bytes, 2 to 3 KB in Caverns.
+2. **Small variants for common cases.** An integer `PRINT` needs a
+   decimal routine of about 80 bytes, not the 1,044-byte formatter; an
+   integer-only `FOR`, inline or a small frame, not the f32 one.
+3. **Modules the slot path alone needs go with it.** The word module and
+   most of the f32 support are there for the general path, and leave as
+   it retires.
