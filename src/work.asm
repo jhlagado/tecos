@@ -320,6 +320,12 @@ RGT       EQU   RGB+8
 RGP       EQU   RGT+4
 RGM       EQU   RGP+4
 STKBASE   EQU   RGM+4
-STKTOP    EQU   STKBASE+768
+
+; The compiler's stack: 256 bytes. The
+; native qualification's deepest use is
+; 54, since the expression parser keeps
+; its own operator stack.
+
+STKTOP    EQU   STKBASE+256
 COMEND    EQU   STKTOP
 BSSLEN    EQU   STKBASE-BSSBASE

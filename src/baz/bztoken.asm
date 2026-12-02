@@ -41,17 +41,17 @@ BZSTR     EQU   $0A
 BZDATA    EQU   $0B
 BZNUM     EQU   $0C
 
-; Set up the tables: 256 bytes of stack
-; under the ceiling while loading, the
-; 768-byte read window and its end byte
-; below it, then the names, four bytes
+; Set up the tables: the 768-byte read
+; window and its end byte from the page
+; under the ceiling down, then the
+; names, four bytes
 ; each, growing down as they are added.
 ; The tokens must stay below the names.
 ; The hash table of slot numbers is in
 ; the decimal parser's work, and KTAB
 ; in the evaluation slots, neither used
-; until the program runs. The run takes
-; 768 bytes of stack, over tables it no
+; until the program runs. Its strings
+; reach the ceiling, over tables it no
 ; longer needs. Main registers change.
 
 bzTInit:
@@ -64,7 +64,6 @@ bzTclr:
   inc hl
   djnz bzTclr
   ld hl,(6)      ; the ceiling
-  dec h          ; the load's stack
   ld l,0         ; down to a page
   ld de,769      ; the window and end
   or a           ; clear borrow

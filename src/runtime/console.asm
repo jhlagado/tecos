@@ -197,21 +197,23 @@ COLZERO:
   ld (COLUMN),a
   ret
 
-; The COM's entry. Put the stack at the
-; ceiling, the word at 0006h, then check
-; the footer that RFOOT names: it lies
+; The COM's entry. The context, cleared
+; once the checks pass, is the stack for
+; them and for a refusal. Check the
+; footer that RFOOT names: it lies
 ; in memory below the ceiling, has the
 ; magic, its end word matches, it asks
 ; for at least 768 bytes, which fit
 ; below the ceiling, and it names this
 ; START. Any failure is FAIL. Then clear
-; the context, fill it in and jump to
-; the program, through APPJUMP, which
+; the context, fill it in, move the
+; stack to just after the image and jump
+; to the program, through APPJUMP, which
 ; the compiler patches.
 
 START:
   ld hl,(6)      ; the ceiling
-  ld sp,hl       ; the stack's top
+  ld sp,CONTEXT+28
   ld de,(RFOOT)  ; not yet trusted
   ld a,d
   or a           ; in page zero?
@@ -279,25 +281,30 @@ CLRCTX:
   inc hl
   djnz CLRCTX    ; all zero
 
-; Strings start empty at the ceiling,
-; less the stack's 768 bytes.
+; Strings start empty at the ceiling.
 
   ld hl,(6)      ; the ceiling
-  ld (CONTEXT+16),hl
-  ld bc,768      ; the stack's share
-  or a
-  sbc hl,bc      ; the strings' top
   ld (CONTEXT+12),hl
 
-; The image end, and the start of the
-; empty arrays and evaluation slots.
+; The stack takes the 768 bytes after
+; the image, a fixed place low in
+; memory: Tecos maps its block cache at
+; 8000h to BFFFh during its own disk
+; work, and whatever runs then pushes
+; on SP. The frames and arrays start
+; above the stack, and evaluation
+; slots at the image end.
 
   ld hl,(RFOOT)
   ld bc,10       ; the footer's size
-  add hl,bc
+  add hl,bc      ; the image end
+  ld (CONTEXT+8),hl
+  ld bc,768      ; the stack's share
+  add hl,bc      ; the stack's top
+  ld (CONTEXT+16),hl
   ld (CONTEXT+14),hl
   ld (CONTEXT+10),hl
-  ld (CONTEXT+8),hl
+  ld sp,hl       ; the stack moves there
 
 ; RND starts from the fixed seed
 ; 5A4A1234h.

@@ -3,7 +3,7 @@
 ; ends the code and the constants below
 ; follow it in BAZC.COM. The workspace's
 ; layout is in WORK.ASM, ahead of the
-; code. The 768-byte stack follows the
+; code. The 256-byte stack follows the
 ; workspace, and COMEND, its top, is the
 ; end of everything the compiler
 ; occupies.

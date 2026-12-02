@@ -10,9 +10,9 @@
 ; or at ProgBase when the program uses
 ; the tail.
 ; Below the ceiling at 0006h are the
-; stack, the hash page of names, the
-; keyword table, the names and the read
-; window, from the top down.
+; read window and the names, from the
+; top down. The stack is BzStack, low in
+; memory after the resident code.
 
   ORG $0100
   jp bzMain      ; past the runtime
@@ -27,8 +27,7 @@
 ; NAME.BAS when no type is given.
 
 bzMain:
-  ld hl,(6)      ; the ceiling
-  ld sp,hl       ; the stack
+  ld sp,BzStkTop    ; the stack
   call tedInit   ; a TED session?
   call bzTInit   ; the tables
   call bzKInit   ; the keyword table
@@ -150,9 +149,6 @@ ldTail:
   push de
   push hl
   ld de,(6)      ; the ceiling
-  dec d          ; less the stack
-  dec d
-  dec d
   ex de,hl
   or a           ; clear borrow
   sbc hl,de      ; still below it?
@@ -502,6 +498,15 @@ TrOff:    DB    0
 TailLn:   DW    0
 TrdSt:    DW    0
 BazCom:   DB    0,"BAZ     COM"
+
+; The stack, 768 bytes, low in memory
+; as a compiled program's is: Tecos maps
+; its block cache at 8000h to BFFFh
+; during its own disk work, and whatever
+; runs then pushes on SP.
+
+BzStack:  DS    768
+BzStkTop:
 
 ; The tokenizer and its tables, which
 ; only loading uses, just before the
