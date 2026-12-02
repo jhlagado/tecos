@@ -481,5 +481,5 @@ gave it room:
 
 On `main`'s compiler these raise TAS's spare symbols from about 12 to about
 734. BAZC builds byte for byte as before with both changes. With the port
-linked, about 603 remain. The interval
+linked, about 603 remain, and about 593 with the wide region. The interval
 guard, and symbols streamed out of RAM in TAS, are the next steps.
