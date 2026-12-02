@@ -4,7 +4,8 @@
 
 Names follow Origo's [Names](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style.md#names)
 (MD-16), the source of truth: code labels in camel case (`seek`,
-`xpSlot`), a routine's branches as private labels (`.loop`), data in
+`xpSlot`), a routine's branches as private labels named as code
+(`.loop`, `.nextRow`) and its private data as data (`.Msg`, MD-22), data in
 Pascal case (`XpTypes`), and `EQU` constants in capitals with `_`
 (`BSS_BASE`). The first letter tells the kind. A comment goes on nearly
 every code line. New and changed code follows it. Existing sources still
