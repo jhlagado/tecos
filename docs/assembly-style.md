@@ -18,8 +18,8 @@ Tecos's `checkNames`, so a swept file can't slip back.
 Baza uses the **pinned Tecos compact checker and current Origo policy**. The authoritative
 contracts are Origo's [assembly style](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style.md)
 and [compact layout](https://github.com/jhlagado/origo/blob/main/bindings/z80-cpm/assembly-style-compact.md).
-The implementation is Tecos [`style-compact.mjs`](https://github.com/jhlagado/tec-os/blob/b8de2e45c001ea7214aa7abd8bc4a1a00cd75b4e/tools/lib/style-compact.mjs),
-which uses `style.mjs`, at Tecos `b8de2e4`, a later commit than the
+The implementation is Tecos [`style-compact.mjs`](https://github.com/jhlagado/tec-os/blob/e2e46df68dff1494716d1c7debf54e3f2153e748/tools/lib/style-compact.mjs),
+which uses `style.mjs`, at Tecos `e2e46df`, a later commit than the
 harness's: `tools/setup-native.sh` puts the two in the harness root's
 `style/`. Baza verifies both original Git blob hashes, in
 `test/native-inputs.json`, before importing them. The owner-requested Origo declaration-column refinement is

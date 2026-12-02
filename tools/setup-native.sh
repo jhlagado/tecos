@@ -27,8 +27,8 @@ RUNTIME_COMMIT=3e535de64aad36f6d958d45e4d27c28e33658aac
 # The style checker comes from a later Tecos commit than the harness:
 # the one with checkNames, for Origo MD-16's Names, comments at
 # column 21 for code past column 15, for MD-19, and private labels in
-# camel case, for KD-478.
-STYLE_COMMIT=b8de2e45c001ea7214aa7abd8bc4a1a00cd75b4e
+# the case rules of their kind, for MD-22.
+STYLE_COMMIT=e2e46df68dff1494716d1c7debf54e3f2153e748
 # Native builds use this TAS, from its own repository: the capacity
 # change that lets BAZC hold more symbols.
 TAS_COMMIT=9f3fa5c1a640fe43a82a2ea75711741f501c4fae

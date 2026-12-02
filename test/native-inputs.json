@@ -622,11 +622,11 @@
     "web/dist/starter.recipe.json": "0bf58428c07cee4d479cca5e858e0de9445e81e0cfce4bcc99a1b884785c92f9",
     "web/dist/style.css": "bb89b6202ab780f4b0ddf6b9862608d7ec55b062a10d96ec72c2ed712e782411"
   },
-  "styleCheckerCommit": "b8de2e45c001ea7214aa7abd8bc4a1a00cd75b4e",
+  "styleCheckerCommit": "e2e46df68dff1494716d1c7debf54e3f2153e748",
   "styleSources": [
     {
       "path": "tools/lib/style-compact.mjs",
-      "sha": "37d726be9a14a3f55caf0347b5fcdf761ec8f4b7"
+      "sha": "3cc3ee61df32b34fd92a9a018a5f18a09186133c"
     },
     {
       "path": "tools/lib/style.mjs",
