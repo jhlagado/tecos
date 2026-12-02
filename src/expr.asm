@@ -96,6 +96,8 @@ xpLoop:
 ; and INP, take their arguments through
 ; xpSfunc.
 
+  cp $C4         ; STR$ of a word may
+  jp z,xpStrAt   ; be one value
   call isSFn
   jp c,xpSfunc
 
@@ -115,6 +117,8 @@ xpLoop:
   ld a,(XpLeft)  ; the bytes left
   ld b,a
   call xpAtom    ; emit the value
+
+xpAtRes:
   or a
   jr z,xpATok    ; it is done
   cp 5           ; an array or FN
@@ -764,3 +768,18 @@ XpPrior:
   DB 0           ; its priority
 XpRel:
   DB 0           ; relation signs seen
+
+; STR$ goes to xpAtom first, which
+; takes STR$(V%) of an integer as one
+; value. Status 6 declines it, and it
+; is a string function as before.
+
+xpStrAt:
+  ld hl,(XpInput)
+  ld a,(XpLeft)  ; the bytes left
+  ld b,a
+  call xpAtom    ; STR$(V%)?
+  cp 6           ; declined?
+  jp nz,xpAtRes  ; no: its status
+  ld a,$C4       ; STR$ as a function
+  jp xpSfunc

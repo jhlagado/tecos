@@ -328,6 +328,8 @@ xpAtom:
   ld a,(hl)
   cp 34          ; a string literal
   jp z,xpAStr
+  cp $C4         ; STR$ of a word?
+  jp z,xpAStrI
   cp $A5         ; FN
   jp z,xpAFn
   cp $CD         ; INKEY$

@@ -135,10 +135,71 @@ NIpr:
   ex de,hl       ; HL = the text
   ret            ; B its length
 
-NIpBuf:   DB    0,0,0,0,0,0
+          DB    0,0,0,0,0,0
 NIpEnd:   DB    32
 NIPLEN    EQU   $-NIpr
 
 ; Its fixup: class 0 at offset 1.
 
 NIp_Fix:  DB    1,0
+
+; STR$(V%), an integer scalar, as one
+; value: LD HL,(V%), CALL the printer,
+; DEC B for no trailing space, then LD
+; DE,slot and CALL ST_MAKE, as STR$
+; through the formatter makes it.
+; Entered by JP from xpAtom with HL at
+; the token. Any other form, or a DEF
+; body, which may not make strings, is
+; status 6, and the parser takes STR$
+; as a function.
+
+xpAStrI:
+  ld a,(FNMODE)  ; in a DEF body?
+  or a           ; in a DEF body?
+  jr nz,.sino    ; then declined
+  push hl        ; the token
+  inc hl         ; past it
+  ld a,(hl)      ; its bracket?
+  cp '('         ; its bracket?
+  jr nz,.sinx    ; no
+  inc hl         ; past it
+  call nameKey   ; DE = the name
+  jr c,.sinx     ; not a name
+  cp 1           ; an integer?
+  jr nz,.sinx    ; no
+  ld a,(hl)      ; after the name
+  cp ')'         ; the bracket?
+  jr nz,.sinx    ; something else
+  inc hl         ; past it
+  ld a,1         ; an integer
+  call vCell     ; DE = its cell
+  pop af         ; drop the token
+  push de        ; the cell
+  call xpATail   ; the tail
+  call xpDVal    ; the free slot
+  pop de         ; the cell
+  ld a,$2A       ; LD HL,(cell)
+  call emitW     ; emitted
+  call setGo     ; errors, A = 1
+  ld (MODSTR),a  ; ST_MAKE
+  ld (MODIPR),a  ; the printer
+  ld de,(NOUTIPR)   ; its address
+  ld a,$CD       ; CALL it
+  call emitW     ; emitted
+  ld a,$05       ; DEC B
+  rst $08        ; emitted
+  ld de,(XPVALADR)  ; the slot
+  call ldDew     ; LD DE,slot
+  ld hl,(NOUTSTR)   ; strings
+  ld de,SR_MAKE  ; ST_MAKE
+  call callRel   ; CALL it
+  ld a,1         ; a string
+  jp xpAPubT     ; published
+
+.sinx:
+  pop hl         ; the token
+
+.sino:
+  ld a,6         ; declined
+  jp xpCbRet     ; to the parser
