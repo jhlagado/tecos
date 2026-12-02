@@ -512,15 +512,15 @@ constant other than ±2^k, such as `I%*10+5`, keeps the existing path.
 
 | Cost | Before | After |
 | --- | ---: | ---: |
-| Packed `BAZC.COM` | 13,824 bytes | 18,048 bytes |
-| Code and data | 18,070 bytes | 23,878 bytes |
+| Packed `BAZC.COM` | 13,824 bytes | 18,176 bytes |
+| Code and data | 18,070 bytes | 24,221 bytes |
 | Workspace | 2,003 bytes | 2,176 bytes |
 | `BSSBASE` | 4800h | 6000h |
 | Stack top | 52D3h | 6980h |
 
 The wide region costs 358 bytes of code; relations, logic and conditions
 1,365 more; elements, `\` and `MOD` 519; f32 assignments
-([general-path.md](general-path.md)) 856. `BSSBASE` moved up twelve pages
+([general-path.md](general-path.md)) 1,199. `BSSBASE` moved up twelve pages
 for them, which takes 3,072 bytes from the line table that grows from the
 stack top.
 

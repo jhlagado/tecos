@@ -262,11 +262,21 @@ rgRed:
 .rno:
   jp xpAunsUp    ; status 2
 
-; f32Let's: negation, + - * / ^ and
-; the functions of one f32.
+; f32Let's: negation, + - * / ^, the
+; functions of one f32, relations,
+; NOT, AND, OR, XOR, \ and MOD.
 
 .rf32:
   ld a,(XPGOP)   ; the operator
+  cp $E1         ; a relation?
+  jr c,.rf0      ; no
+  and 7          ; its mask
+  ld e,a         ; as the word
+  ld d,0
+  ld a,RG_REL    ; a relation
+  jr .rput
+
+.rf0:
   cp $B4         ; SGN to ABS?
   jr c,.rf2
   cp $B7
@@ -284,12 +294,14 @@ rgRed:
 
 .rf2:
   ld hl,RgF32    ; its records
-  ld b,6         ; operators
+  ld b,12        ; operators
   jr .rloop
 
 RgF32:    DB    $D0,RG_NEG,$AA,RG_ADD
   DB $AB,RG_SUB,$AC,RG_MUL,$AD,RG_FDIV
-  DB $AE,RG_FPOW
+  DB $AE,RG_FPOW,$A8,RG_NOT,175,RG_AND
+  DB $B0,RG_OR,$DC,RG_XOR,$5C,RG_IDIV
+  DB $DD,RG_MOD
 
 RgOps:    DB    $D0,RG_NEG,$A8,RG_NOT
   DB $AA,RG_ADD,$AB,RG_SUB,$AC,RG_MUL

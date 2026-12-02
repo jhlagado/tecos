@@ -16,8 +16,16 @@ function expr(d){if(d<=0||rnd()<0.3)return leaf();const r=rnd();
  if(r<0.12)return '-'+expr(d-1);if(r<0.22)return '('+expr(d-1)+')';
  if(r<0.36)return pick(['ABS','SGN','INT','SQR','SIN','COS','TAN','ATN','EXP','LOG','RND'])+'('+expr(d-1)+')';
  return expr(d-1)+pick(['+','-','*','/','+','-','*','^'])+expr(d-1);}
-function program(){const lines=['10 ON ERROR GOTO 900','20 Y=1.5:Z=-2.25:W=3E20:V=0:X=7:I%=7:J%=-3'];
- for(let i=0;i<40;i++){const t=pick(['X','Y','Z','V','W']);const e=rnd()<0.3?t+pick(['+','-','*','/'])+expr(2):expr(3);lines.push((100+i*10)+' '+t+'='+e+':PRINT '+t+';');}
+// Statements: f32 and integer assignments, and IF conditions with
+// relations and logic, each printing what it did.
+const rel=()=>expr(2)+pick(['=','<','>','<=','>=','<>'])+expr(2);
+function cond(){const r=rnd();if(r<0.5)return rel();if(r<0.8)return rel()+pick([' AND ',' OR '])+rel();return pick(['NOT ',''])+expr(2);}
+function program(){const lines=['10 ON ERROR GOTO 900','20 Y=1.5:Z=-2.25:W=3E20:V=0:X=7:I%=7:J%=-3:K%=0'];
+ for(let i=0;i<40;i++){const n=100+i*10,r=rnd();
+  if(r<0.25){lines.push(n+' IF '+cond()+' THEN PRINT "T"; ELSE PRINT "F";');continue;}
+  const t=r<0.4?pick(['I%','J%','K%']):pick(['X','Y','Z','V','W']);
+  const e=rnd()<0.3?t+pick(['+','-','*','/'])+expr(2):rnd()<0.15?expr(2)+pick([' MOD ','\\',' AND ',' OR '])+expr(2):expr(3);
+  lines.push(n+' '+t+'='+e+':PRINT '+t+';');}
  lines.push('800 PRINT:END','900 PRINT "E";ERR;:RESUME NEXT');return lines.join('\n')+'\n';}
 function run(com,src){const card=h.card(),v=h.volume(card);v.write('BAZC.COM',readFileSync(com));v.write('BAZC.RTL',readFileSync(com.replace(/\.COM$/,'.RTL')));v.write('F.BAS',Buffer.from(src),{text:true});
  let m=h.boot(card);const o=m.command('BAZC F',{maxCycles:900000000});if(!/COM written/.test(o))return 'COMPILE '+o.replace(/[\b|\/\\-]/g,'').slice(-60);v.erase('BAZC.COM');m=h.boot(card);return m.command('F',{maxCycles:900000000});}

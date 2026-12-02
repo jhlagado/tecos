@@ -34,6 +34,7 @@ tryIf:
   call intCond   ; an integer relation?
   jr nc,ifJump
   call rngIf     ; range analysis?
+  call f32If     ; f32 code?
   call fXpr      ; condition to slot 0
   push hl        ; after the condition
 

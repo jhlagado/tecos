@@ -120,6 +120,16 @@ own call works on it there. `X=2+INT(RND(1)*20)` goes from 1,151 bytes
 and 17,209 cycles to 491 and 14,955. `^` never works in place, since
 `MF_POW` makes no promise to leave its operand alone when it traps.
 
+Relations, `NOT`, `AND`, `OR`, `XOR`, `\` and `MOD` follow, each the
+expression path's call on a temporary: `F32CMP`, `F32LOG` and `F32IDM`,
+with `JP C` to the DIVISION BY ZERO hook. An integer target stores
+through `F32I16`, as `exprInt` does, so what the range pipeline cannot
+prove, such as `A%=B%*C%+D%`, still leaves the slots. An `IF` whose
+condition is an f32 value tests it in its temporary: a relation's -1 or
+0 by `OR A` on its top byte, anything else by its exponent's bits, as
+`tryIf` does, then `JP Z` to the false branch. `IF Y<Z THEN` goes from
+1,943 cycles to 1,173; `A%=Y*2+1` from 5,980 to 5,213.
+
 Bytes are the statement's in a complete program, the statement marker
 included. The saving, about 740 cycles a statement, is the slots: the
 rest is `F32BIN`, which loads, checks and stores both operands each time.

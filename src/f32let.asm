@@ -20,6 +20,12 @@
 ; X in place. Anything else goes on to
 ; exprLet with nothing emitted.
 
+; F32MD is how the value is used: 0
+; stored in an f32, 1 in an integer, 2
+; tested by IF.
+
+F32MD     EQU   RGCHKS
+
 ; RGFACT holds up to eight literals'
 ; f32 bytes, RGK counts them, and
 ; RGSTART is the compile-time stack:
@@ -34,9 +40,109 @@
 ; Main registers change.
 
 f32Let:
-  ld a,(TARGTYPE)   ; an f32 target?
-  or a
+  ld a,(TARGTYPE)   ; an f32 or an
+  cp 2           ; integer target?
+  ret nc         ; a string: no
+  ld (F32MD),a   ; how it is stored
+  call f32Rec    ; recorded?
   ret nz         ; no
+  call spendSt   ; nothing after it?
+  ret nz         ; more follows
+  ld a,(RGCOUNT)    ; the records
+  cp 2           ; an operation?
+  ret c          ; a value alone
+  push hl        ; the source cursor
+  call f32Emit   ; the code
+  pop hl         ; the cursor
+  pop af         ; our return
+  jp nextStmt    ; done
+
+; Compile IF's condition at HL as f32
+; code, then its test, LD A,(T0+3) and
+; OR A for a relation's -1 or 0, else
+; the exponent's bits, and JP Z to the
+; false branch, and jump on to ifAfter
+; for THEN or GOTO, dropping our
+; return. Carry, with HL back at the
+; condition and nothing emitted, when
+; it is not one. Main registers change.
+
+f32If:
+  rst $20        ; past spaces
+  ld (XPSOURCE),hl  ; its start
+  push hl        ; kept
+  ld a,2         ; a condition
+  ld (F32MD),a
+  call f32Rec    ; recorded?
+  jr nz,.ifn     ; no
+  rst $20        ; the next byte
+  cp $A7         ; THEN?
+  jr z,.ifk
+  cp $89         ; or GOTO?
+  jr nz,.ifn
+
+.ifk:
+  ld a,(RGCOUNT)    ; an operation?
+  cp 2
+  jr c,.ifn      ; a value alone
+  push hl        ; after it
+  call f32Emit   ; the value in T0
+  pop hl         ; after it
+  push hl
+  call elMatch   ; an ELSE of its own?
+  call z,elPush  ; DE = its code
+  call nz,nextLine
+  ld (RGF),de    ; the false branch
+  ld a,(RGCOUNT)    ; the last record
+  dec a
+  call rgOp      ; its operation
+  cp RG_REL      ; a relation's -1/0?
+  ld de,(NOUTEVL)   ; T0
+  inc de         ; its sign and
+  inc de         ; exponent bytes
+  jr nz,.ifx     ; not a relation
+  inc de         ; byte 3
+  ld a,$3A       ; LD A,(T0+3)
+  call emitW
+  ld a,$B7       ; OR A
+  rst $08
+  jr .ifj
+
+; LD A,(T0+3), AND 7Fh, LD B,A, LD
+; A,(T0+2), AND 80h, OR B: zero when
+; the exponent is, as tryIf tests.
+
+.ifx:
+  inc de         ; byte 3
+  ld a,$3A       ; LD A,(T0+3)
+  call emitW
+  rst $18        ; AND 7Fh: LD B,A
+  DB 3,$E6,$7F,$47
+  dec de         ; byte 2
+  ld a,$3A       ; LD A,(T0+2)
+  call emitW
+  rst $18        ; AND 80h: OR B
+  DB 3,$E6,$80,$B0
+
+.ifj:
+  ld a,$CA       ; JP Z,false
+  ld de,(RGF)
+  call emitW
+  pop hl         ; after it
+  pop af         ; drop the start
+  pop af         ; and our return
+  jp ifAfter     ; THEN or GOTO
+
+.ifn:
+  pop hl         ; the start
+  scf            ; not one
+  ret
+
+; Record the value at XPSOURCE for f32
+; code. Z when it was, with HL after
+; it. Main registers change.
+
+f32Rec:
   ld a,2         ; f32 recording
   ld (RGON),a
   xor a          ; nothing yet
@@ -47,18 +153,8 @@ f32Let:
   ld c,a         ; the status
   xor a          ; zero
   ld (RGON),a    ; recording off
-  or c           ; accepted?
-  ret nz         ; no
-  call spendSt   ; nothing after it?
-  ret nz         ; more follows
-  ld a,(RGCOUNT)    ; the records
-  cp 3           ; an operation?
-  ret c          ; a value alone
-  push hl        ; the source cursor
-  call f32Emit   ; the code
-  pop hl         ; the cursor
-  pop af         ; our return
-  jp nextStmt    ; done
+  or c           ; Z: accepted
+  ret
 
 ; Emit the records. Main registers
 ; change.
@@ -79,17 +175,16 @@ f32Emit:
   call rgOp      ; its operation
   cp RG_NEG      ; negation?
   jr z,.fneg
+  cp RG_NOT      ; NOT?
+  jr z,.fnot
   cp RG_FFUN     ; a function?
   jr z,.ffun
-  cp RG_FPOW     ; ^?
-  jr z,.fbin
-  cp RG_FDIV     ; /?
-  jr z,.fbin
-  cp RG_ADD      ; + - *?
-  jr c,.fleaf    ; no: a value
-  cp RG_MUL+1
-  jr c,.fbin     ; yes, else a literal
-                 ; or f32 variable
+  cp RG_FVAR     ; an f32 variable
+  jr z,.fleaf    ; or a literal is
+  cp RG_FLIT     ; a value
+  jr z,.fleaf
+  cp RG_ADD      ; an integer?
+  jp nc,.fbin    ; no: an operation
 
 .fleaf:
   ld a,(RGI)     ; its number
@@ -115,7 +210,27 @@ f32Emit:
   pop af         ; k
   or $80         ; a temporary
   call fPush     ; is the result
-  jr .fenx
+  jp .fenx
+
+; NOT: LD HL,Tk, LD A,0 and CALL the
+; logic helper.
+
+.fnot:
+  ld a,32+8      ; logic and floor
+  call xpSelect
+  call fPop      ; A = the operand
+  call fLeft     ; into Tk, A = k
+  push af        ; k
+  call fLdHl     ; LD HL,Tk
+  rst $18        ; LD A,0: NOT
+  DB 2,$3E,0
+  ld a,$CD       ; CALL the helper
+  ld de,(NOUTLOG)
+  call emitW     ; emitted
+  pop af         ; k
+  or $80         ; a temporary
+  call fPush     ; is the result
+  jp .fenx
 
 ; A function: the operand in Tk, then
 ; the expression path's own call on it.
@@ -151,12 +266,21 @@ f32Emit:
   ld hl,RGI
   cp (hl)
   jr nz,.fbt     ; no
+  ld a,(F32MD)   ; an f32 target?
+  or a
+  jr nz,.fbt     ; no
   ld a,(hl)      ; this record
   push bc        ; the left
   call rgOp      ; its operation
   pop bc
-  cp RG_FPOW     ; ^ may write before it
-  jr z,.fbt      ; traps: a temporary
+  cp RG_FDIV     ; /, or + - *, which
+  jr z,.fbs      ; F32BIN does
+  cp RG_ADD
+  jr c,.fbt
+  cp RG_MUL+1
+  jr nc,.fbt
+
+.fbs:
   ld a,b         ; the left
   call fSelf     ; X itself?
   jr nz,.fbt     ; no
@@ -206,12 +330,33 @@ f32Emit:
 ; (V+2),HL. X = X op b stored it.
 
 .fend:
+  ld a,(F32MD)   ; a condition?
+  cp 2
+  ret z          ; its test follows
+  dec a          ; an integer target?
+  jr z,.fint
   ld a,(RGSTART)    ; done in place?
   cp $FF
   ret z
   ld de,(NOUTEVL)   ; T0
   ld hl,(TARGCELL)  ; V
   jp fCopy       ; T0 to V
+
+; An integer target: LD HL,T0, LD DE,V
+; and CALL F32I16, which floors it and
+; traps a value outside a word, as
+; exprInt does.
+
+.fint:
+  call selCv     ; the conversions
+  ld de,(NOUTEVL)   ; T0
+  ld a,$21       ; LD HL,T0
+  call emitW
+  ld de,(TARGCELL)  ; V
+  ld a,$11       ; LD DE,V
+  call emitW
+  ld de,I6_TOI   ; CALL F32I16
+  jp i16Call
 
 ; Push A on the compile-time stack.
 ; Main registers but BC change.
@@ -537,6 +682,70 @@ fOper:
   jp callRel     ; CALL MF_POW
 
 .fob:
+  cp RG_REL      ; a relation?
+  jr nz,.foa
+  ld a,16        ; the comparison
+  call xpSelect
+  ld a,(RGI)     ; this record
+  call rgValA    ; E = its mask
+  ld hl,(NOUTCMP)   ; F32CMP
+  jr .fohl
+
+.foa:
+  cp RG_AND      ; AND, OR, XOR?
+  jr c,.foi
+  cp RG_XOR+1
+  jr nc,.foi
+  sub RG_AND-1   ; 1, 2, 3
+  push af        ; n
+  ld a,32+8      ; logic and floor
+  call xpSelect
+  pop de         ; D = n
+  ld e,d         ; n
+  ld hl,(NOUTLOG)   ; F32LOG
+  jr .fohl
+
+.foi:
+  cp RG_IDIV     ; \ is 0
+  ld e,0
+  jr z,.fodm
+  cp RG_MOD      ; MOD is 1
+  jr nz,.fof
+  inc e
+
+; \ and MOD: LD A,n, CALL F32IDM and JP
+; C to the DIVISION BY ZERO hook.
+
+.fodm:
+  push de        ; n
+  ld a,64+8+4    ; conversions, floor
+  call xpSelect
+  ld a,1         ; and the hooks
+  ld (MODIDIV),a
+  pop de         ; n
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,e         ; n
+  rst $08
+  ld hl,(NOUTI16)   ; the conversions
+  ld de,I6_IDM
+  call callRel   ; CALL F32IDM
+  ld a,$DA       ; JP C,hook
+  ld de,(NOUTDIV)
+  jp emitW
+
+; LD A,E and CALL HL.
+
+.fohl:
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,e
+  rst $08
+  ex de,hl       ; the helper
+  ld a,$CD       ; CALL it
+  jp emitW
+
+.fof:
   sub RG_ADD     ; + 0, - 1, * 2
   cp 3           ; or /?
   jr c,.fo1
