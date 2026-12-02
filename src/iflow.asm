@@ -22,7 +22,9 @@
 ; value and jumps to its ELSE's code,
 ; or the next line's, when it is zero.
 ; A relation between integers is
-; compared by intCond's code instead.
+; compared by intCond's code instead,
+; and integer relations and logic by
+; rngIf's.
 ; THEN followed by digits, or GOTO, is
 ; a GOTO. THEN followed by statements
 ; continues the line. Anything else is
@@ -31,6 +33,7 @@
 tryIf:
   call intCond   ; an integer relation?
   jr nc,ifJump
+  call rngIf     ; range analysis?
   call fXpr      ; condition to slot 0
   push hl        ; after the condition
 
@@ -83,6 +86,11 @@ ifJump:
   pop hl         ; after the condition
   pop af
   call emitW     ; the jump
+
+; rngIf continues here with the false
+; jumps already in its code.
+
+ifAfter:
   rst $20
   cp $A7         ; THEN
   jr z,ifThen

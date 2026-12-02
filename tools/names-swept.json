@@ -53,5 +53,6 @@
  "src/range.asm",
  "src/rgemit.asm",
  "src/rgwide.asm",
+ "src/rglogic.asm",
  "src/rganal.asm"
 ]

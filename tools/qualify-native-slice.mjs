@@ -687,6 +687,48 @@ run({id:'range-wide',
 run({id:'range-wide-store',
  source:'10 R%=8191:C%=8:E%=R%*4+C%-3:PRINT E%\n',
  expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+// Integer conditions and logic: relations and AND, OR, XOR and NOT in
+// IF and in integer assignments. An IF's AND of relations jumps to its
+// false branch once per relation; OR combines truths in A.
+run({id:'range-if',
+ source:'10 FOR K%=1 TO 6:READ I%,J%\n20 IF I%=255 AND J%=21 THEN PRINT "A"; ELSE PRINT "a";\n30 IF I%<>1 AND I%<>4 AND I%<>6 THEN PRINT "B"; ELSE PRINT "b";\n40 IF I%=0 OR J%<230 THEN PRINT "C"; ELSE PRINT "c";\n50 IF NOT I%>J% THEN PRINT "D";\n60 IF J% THEN IF I%\\2>=J% THEN PRINT "E";\n70 PRINT:NEXT K%\n80 DATA 255,21,4,-32768,0,230,6,32767,1,229,-7,0\n',
+ expected:'ABCE\r\nabCE\r\naBCD\r\nabcD\r\nabCD\r\naBCD\r\n',
+ afterCheck:a=>{const b=Buffer.from(a.read('HELLO.COM'));let c=0;for(let i=b.indexOf(0xC2);i>=0;i=b.indexOf(0xC2,i+1))c++;assert.ok(c>=2,'JP NZ chain');},mustOmit:['wrd']});
+run({id:'range-if-goto',
+ source:'10 I%=3:J%=4\n20 IF I%<J% AND J%>0 THEN 50\n30 PRINT "NO":END\n50 IF I%=3 OR I%=5 GOTO 70\n60 PRINT "NO":END\n70 PRINT "YES"\n',
+ expected:'YES\r\n',mustOmit:['wrd']});
+run({id:'range-logic-let',
+ source:'10 I%=-6:J%=5\n20 A%=I%>J%:B%=I% AND 7:C%=I% OR J%:D%=NOT I%:E%=(I%<0) OR (J%=1):F%=(I%+1) AND J%:PRINT A%;B%;C%;D%;E%;F%\n',
+ expected:' 0  2 -1  5 -1  1 \r\n',mustOmit:['wrd']});
+run({id:'range-logic-store',
+ source:'10 I%=32767:J%=1:A%=(I%+J%) AND 7\n',
+ expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+// A function inside a recorded value stops the recording before any
+// code is emitted, so the statement takes the existing path.
+run({id:'range-function-fallback',
+ source:'10 I%=256:J%=PEEK(I%)\n20 IF PEEK(I%)<>J% THEN PRINT "NO":END\n30 IF PEEK(I%)=J% AND I%>0 THEN PRINT "YES";\n40 A%=PEEK(I%)+1-J%:B%=LEN("AB")*2:PRINT A%;B%\n',
+ expected:'YES 1  4 \r\n'});
+// Integer elements in recorded values: AR_ONE checks each subscript.
+run({id:'range-elem',
+ source:'10 DIM P%(8),A%(5):P%(8)=-1:A%(1)=2:A%(3)=4:I%=3:J%=1\n20 IF P%(8)=-1 OR P%(8)=I% THEN PRINT "A";\n30 IF A%(I%)=4 AND A%(J%)=2 THEN PRINT "B";\n40 B%=A%(I%-2)*2+J%:C%=A%(A%(J%)+1)+P%(8):D%=J%+A%(3):PRINT B%;C%;D%\n',
+ expected:'AB 5  3  5 \r\n',mustOmit:['wrd']});
+run({id:'range-elem-bound',
+ source:'10 DIM A%(3):I%=4:B%=A%(I%)+1\n',
+ expected:'?BAD SUBSCRIPT ERROR IN 10\r\n',runtimeError:true});
+run({id:'range-elem-negative',
+ source:'10 DIM A%(3):I%=-1:IF A%(I%+0)=0 OR I%=0 THEN PRINT "X"\n',
+ expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+// \ and MOD by the runtime's I16IDV and I16MOD: truncation, the
+// dividend's sign, a zero divisor and -32768 \ -1.
+run({id:'range-divmod',
+ source:'10 I%=-7:J%=2:K%=0\n20 A%=I%\\3+1:B%=I%\\J%:C%=I% MOD 3:D%=I% MOD J%+K%:E%=(I%+J%) MOD 10:F%=I%\\-4+K%:PRINT A%;B%;C%;D%;E%;F%\n',
+ expected:'-1 -3 -1 -1 -5  1 \r\n',mustOmit:['wrd']});
+run({id:'range-divzero',
+ source:'10 I%=5:J%=0:A%=I%\\J%+1\n',
+ expected:'?DIVISION BY ZERO ERROR IN 10\r\n',runtimeError:true});
+run({id:'range-div-quantity',
+ source:'10 I%=-32768:J%=-1:A%=I%\\J%+1\n',
+ expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
 run({id:'range-malformed',source:'10 I%=1:A%=(I%\\4)+\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'range-malformed-tail',source:'10 I%=1:A%=(I%\\4)+1)\n',compileError:'Not implemented'});
 run({id:'array-redim',source:'10 DIM A(3)\n20 DIM A(3)\n',expected:"?REDIM'D ARRAY ERROR IN 20\r\n",runtimeError:true});

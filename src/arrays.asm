@@ -225,6 +225,9 @@ arQSkip:
 
 xpSubCv:
   call xSave     ; callback ABI
+  ld a,(RGON)    ; range recording?
+  or a
+  jp nz,rgSub    ; RANGE.ASM
   ld a,(XpDepth)
   dec a          ; the subscript
   push af
@@ -286,6 +289,9 @@ xpSubW:
 
 xpArray:
   call xSave     ; callback ABI
+  ld a,(RGON)    ; range recording?
+  or a
+  jp nz,rgArr    ; RANGE.ASM
   ld hl,(XpCount)
   ld a,h         ; operators still
   or l           ; pending?

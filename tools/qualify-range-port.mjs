@@ -25,8 +25,8 @@ const src = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 // WORK.ASM's range block, from RG_MAX to the stack, based at the driver's.
 const work = src('work.asm'), block = work.slice(work.indexOf('RG_MAX'), work.indexOf('STKBASE'))
   .replace(/^RGON(\s+)EQU\s+\S+/m, 'RGON$1EQU   TWS');
-const OPS = {load: 1, const: 2, neg: 3, add: 4, sub: 5, mul: 6, idiv: 7};
-const CELL = 0x7e00, HOOK = 0x7d00;
+const OPS = {load: 1, const: 2, neg: 3, not: 4, add: 5, sub: 6, mul: 7, idiv: 8, rel: 9, and: 10, or: 11, xor: 12, elem: 13, mod: 14};
+const CELL = 0x7e00, HOOK = 0x7d00, FALSE = 0x7c00, AR_ONE = 0x7b00, ARRAY = 0x7a00, I16IDV = 0x7900, I16MOD = 0x7910, DIVZERO = 0x7800;
 
 const driver = [
   '  org $0100',
@@ -37,36 +37,48 @@ const driver = [
   'TEMITS:', '  ex (sp),hl', '  push bc', '  ld b,(hl)',
   'TEMSLP:', '  inc hl', '  ld a,(hl)', '  call TEMIT', '  djnz TEMSLP', '  inc hl', '  pop bc', '  ex (sp),hl', '  ret',
   'TVCELL:', '  ld de,' + CELL, '  ret',
+  // CALL HL + DE, as callRel emits it; NOUTARR holds 0, so AR_ONE is the
+  // target.
+  'TCALLREL:', '  add hl,de', '  ex de,hl', '  ld a,$CD', '  jp TEMITW',
+  'TZERO:', '  dw 0',
+  'TCALLI16:', '  ld hl,(TZERO)', '  jp TCALLREL', 'TDIVZ:', '  dw ' + DIVZERO,
   'TRET:', '  ret',
   'TNOUT:', '  dw ' + HOOK,
-  'emitW     EQU   TEMITW', 'emitHb    EQU   TEMITHB', 'vCell     EQU   TVCELL',
+  'emitW     EQU   TEMITW', 'emitHb    EQU   TEMITHB', 'vCell     EQU   TVCELL', 'callRel   EQU   TCALLREL',
+  'NOUTARR   EQU   TZERO', 'AR_ONE    EQU   ' + AR_ONE, 'i16Call   EQU   TCALLI16', 'I6_IDV    EQU   ' + I16IDV, 'I6_MOD    EQU   ' + I16MOD,
+  'NOUTDIV   EQU   TDIVZ', 'MODIDIV   EQU   $7F08', 'XPAKIND   EQU   $7F04', 'XPARN     EQU   $7F05', 'XPARCEL   EQU   $7F06',
   ...['nameKey', 'intHooks', 'xpSpan', 'xpParse', 'exprLet', 'spendSt', 'intStore', 'nlMark', 'xpATail',
-    'nlWord', 'xpAtomOk', 'xpAunsUp', 'xpCbOk'].map(n => n.padEnd(10) + 'EQU   TRET'),
-  'XPGOP     EQU   $7F00', 'NOUTERR   EQU   TNOUT',
+    'nlWord', 'xpAtomOk', 'xpAunsUp', 'xpCbOk', 'elMatch', 'elPush', 'nextLine', 'ifAfter', 'xpAOpen', 'setArr', 'xpSelect'].map(n => n.padEnd(10) + 'EQU   TRET'),
+  'XPGOP     EQU   $7F00', 'XPSOURCE  EQU   $7F02', 'NOUTERR   EQU   TNOUT',
   // Fixed areas inside the image, well below 8000h: Tecos maps its block
   // cache into 8000h-BFFFh (EXPAND 1) during its own disk work, so a stack
   // or workspace there is exposed to anything that runs in that view.
-  'TWS:', '  ds 160', ...block.split('\n'),
+  'TWS:', '  ds 192', ...block.split('\n'),
   'TBUF:', '  ds 128',
   'TSTKLO:', '  ds 128', 'TSTACK:',
-  'TDRIVE:', '  call rgRewr', '  call rgAnal', '  jr c,TREFUSE', '  call rgAdmit', '  jr c,TREFUSE',
+  // A condition's value must fit a word, as rngIf requires.
+  'TDRIVE:', '  call rgRewr', '  call rgAnal', '  jr c,TREFUSE', '  ld a,(RGCOND)', '  or a', '  jr z,TLET',
+  '  ld a,(RGCOUNT)', '  dec a', '  call rgFits', '  jr c,TREFUSE',
+  'TLET:', '  call rgAdmit', '  jr c,TREFUSE', '  call rgMark',
   '  call rgEmit', '  ld a,1', '  ld (TRESULT),a',
   'TREFUSE:', 'TDONE:', '  halt',
   'TBUFP:', '  dw TBUF', 'TRESULT:', '  db 0',
-  '%include "RANGE.ASM"', '%include "RGANAL.ASM"', '%include "RGEMIT.ASM"', '%include "RGWIDE.ASM"', 'PORTEND:',
-  '  db "RNGT"', '  dw TDRIVE,TDONE,RGRECS,RGCOUNT,RGFACT,TBUFP,TRESULT,PORTEND,rngLet,TEMIT,TEMITS,TBUF,TSTACK,RGM+4', '',
+  '%include "RANGE.ASM"', '%include "RGANAL.ASM"', '%include "RGEMIT.ASM"', '%include "RGWIDE.ASM"', '%include "RGLOGIC.ASM"', 'PORTEND:',
+  '  db "RNGT"', '  dw TDRIVE,TDONE,RGRECS,RGCOUNT,RGFACT,TBUFP,TRESULT,PORTEND,rngLet,TEMIT,TEMITS,TBUF,TSTACK,RGF+2,RGCOND,RGF', '',
 ].join('\n');
-const {bytes} = h.assemble(driver, 'RNGPORT', Object.fromEntries(['range', 'rganal', 'rgemit', 'rgwide'].map(f => [f.toUpperCase() + '.ASM', src(f + '.asm')])));
+const {bytes} = h.assemble(driver, 'RNGPORT', Object.fromEntries(['range', 'rganal', 'rgemit', 'rgwide', 'rglogic'].map(f => [f.toUpperCase() + '.ASM', src(f + '.asm')])));
 const image = Buffer.from(bytes), tag = image.lastIndexOf('RNGT');
-const [drive, done, recs, count, facts, bufp, result, portEnd, portStart, emitAt, emitsAt, buf, stack, wsEnd] =
-  Array.from({length: 14}, (_, i) => image.readUInt16LE(tag + 4 + 2 * i));
+const [drive, done, recs, count, facts, bufp, result, portEnd, portStart, emitAt, emitsAt, buf, stack, wsEnd, condAt, falseAt] =
+  Array.from({length: 16}, (_, i) => image.readUInt16LE(tag + 4 + 2 * i));
 
-assert.ok(wsEnd <= buf, 'the port workspace fits its 160 bytes');
+assert.ok(wsEnd <= buf, 'the port workspace fits its 192 bytes');
 assert.ok(stack < 0x8000, 'the stack is below the banked window');
 
 // The host's code, assembled with the driver's addresses.
 function hostBytes(lines) {
-  const source = ['  org $0100', ...['V_I', 'V_J', 'V_K'].map(v => v.padEnd(10) + 'EQU   ' + CELL), 'RANGEERR  EQU   ' + HOOK,
+  const source = ['  org $0100', ...['V_I', 'V_J', 'V_K'].map(v => v.padEnd(10) + 'EQU   ' + CELL), 'RANGEERR  EQU   ' + HOOK, 'FALSE     EQU   ' + FALSE,
+    'AR_ONE    EQU   ' + AR_ONE, ...['A_A', 'A_P'].map(v => v.padEnd(10) + 'EQU   ' + ARRAY),
+    'I16IDV    EQU   ' + I16IDV, 'I16MOD    EQU   ' + I16MOD, 'DIVZERO   EQU   ' + DIVZERO,
     ...lines.map(l => l.endsWith(':') ? l : '  ' + l), 'TEND:', '  db "HEND"', '  dw TEND', ''].join('\n');
   const b = Buffer.from(h.assemble(source, 'RNGHOST').bytes);
   return b.subarray(0, b.readUInt16LE(b.lastIndexOf('HEND') + 4) - 0x100);
@@ -77,20 +89,21 @@ for (const fixture of FIXTURES) {
   const parsed = parse(fixture.text);
   // BAZC records only integer scalars and word literals, through + - * \
   // and negation; the parser refuses the rest before the port runs.
-  if (!parsed.rpn || parsed.rpn.some(o => !(o.op in OPS) || (o.op === 'load' && o.kind !== 'int'))) {
+  if (!parsed.rpn || parsed.rpn.some(o => !(o.op in OPS) || (o.op === 'load' && o.kind !== 'int') || (o.op === 'elem' && !['A%', 'P%'].includes(o.name)))) {
     rows.push({text: fixture.text, recorded: false});
     continue;
   }
-  const host = compile(fixture.text, {guard: false});
+  const host = compile(fixture.text, {guard: false, condition: fixture.condition});
   const m = h.boot(h.card()), cpu = m.cpu.cpu, write = m.cpu.hardware.memWrite;
   for (let i = 0; i < tag; i++) write(0x100 + i, image[i]);
   // RST 1 and RST 3 jump to the driver's emit and inline emit.
   for (const [at, to] of [[0x08, emitAt], [0x18, emitsAt]]) { write(at, 0xc3); write(at + 1, to & 0xff); write(at + 2, to >> 8); }
   parsed.rpn.forEach((o, i) => {
-    const v = o.op === 'const' ? o.value & 0xffff : o.op === 'load' ? 0x1234 : 0;
+    const v = o.op === 'const' ? o.value & 0xffff : o.op === 'load' ? 0x1234 : o.op === 'rel' ? o.mask : o.op === 'elem' ? ARRAY : 0;
     write(recs + 3 * i, OPS[o.op]); write(recs + 3 * i + 1, v & 0xff); write(recs + 3 * i + 2, v >> 8);
   });
   write(count, parsed.rpn.length);
+  write(condAt, fixture.condition ? 1 : 0); write(falseAt, FALSE & 0xff); write(falseAt + 1, FALSE >> 8);
   write(bufp, buf & 0xff); write(bufp + 1, buf >> 8); write(result, 0);
   cpu.pc = drive;
   cpu.sp = stack;   // the driver's own fixed stack
@@ -104,6 +117,7 @@ for (const fixture of FIXTURES) {
     assert.deepEqual(ops, host.rpn.map(o => OPS[o.op]), fixture.text + ' rewritten operations');
     host.rpn.forEach((o, i) => {
       if (o.op === 'const') assert.equal(m.read(recs + 3 * i + 1) | m.read(recs + 3 * i + 2) << 8, o.value & 0xffff, fixture.text + ' constant ' + i);
+      if (o.op === 'rel') assert.equal(m.read(recs + 3 * i + 1), o.mask, fixture.text + ' relation ' + i);
     });
     if (admitted) host.facts.forEach((d, i) => {
       assert.equal(m.read(facts + 2 * i), d & 0xff, fixture.text + ' descriptor ' + i);
