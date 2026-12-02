@@ -36,10 +36,10 @@ const same=(bytes,at,expected)=>at-0x100+expected.length<=bytes.length&&Buffer.c
 
 // The integer printer, INTPRT.ASM's NIpr, which the compiler copies after
 // the templates for a PRINT of a proven word. Its one fixup, the word at
-// offset 1, is its own address plus 54, the trailing space's place.
+// offset 5, is its own address plus 71, the trailing space's place.
 // build-native.mjs requires the compiler to hold exactly these bytes.
-export const intPrinter=Buffer.from('110000012002cb7c2808af956f9f94670e2dc50610af2917fe0a3803d60a2c10f5c1c6301b12047cb520e71b7912ebc900000000000020','hex');
-export const intPrinterAt=at=>{const b=Buffer.from(intPrinter);b.writeUInt16LE(at+54,1);return b;};
+export const intPrinter=Buffer.from('7c179f4f110000d53e20cb79280daf956f3e009c673e00994f3e2df50618af29cb1117fe0a3803d60a2c10f3c6301b127cb5b120e7f11b12e17d933c47ebc9000000000000000020','hex');
+export const intPrinterAt=at=>{const b=Buffer.from(intPrinter);b.writeUInt16LE(at+71,5);return b;};
 
 export function decodeImage(bytes){
  const C=con.symbols,G=go.symbols,T=ct.symbols;

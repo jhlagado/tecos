@@ -90,7 +90,7 @@ assert.deepEqual(Buffer.from(result.bytes.subarray(numericAddresses.wide-256,num
 assert.equal(numericAddresses.bodyEnd,addresses.entry);
 // The integer printer is copied from the compiler with its one fixup
 // moved, so the decoder's copy must be the compiler's own.
-{const body=intPrinter.subarray(3),at=Buffer.from(result.bytes).indexOf(body)-3;assert.ok(at>=0&&Buffer.from(result.bytes).indexOf(body,at+4)<0,'one resident integer printer');assert.deepEqual(Buffer.from(result.bytes.subarray(at,at+intPrinter.length)),intPrinterAt(at+0x100),'resident integer printer');}
+{const body=intPrinter.subarray(7),at=Buffer.from(result.bytes).indexOf(body)-7;assert.ok(at>=0&&Buffer.from(result.bytes).indexOf(body,at+8)<0,'one resident integer printer');assert.deepEqual(Buffer.from(result.bytes.subarray(at,at+intPrinter.length)),intPrinterAt(at+0x100),'resident integer printer');}
 
 const receiptEnd=pb.lastIndexOf(Buffer.from('BINT'))+4+Object.keys(integerAddresses).length*2,bssBase=numericAddresses.work;
 const allocation={fileBytes:result.bytes.length,codeAndDataBytes:tag,receiptBytes:receiptEnd-tag,workspaceBase:bssBase,workspaceBytes:addresses.stackBase-bssBase,reservedStack:addresses.stackTop-addresses.stackBase,memoryImageBytes:addresses.imageEnd-0x100,gapBeforeWorkspace:bssBase-(0x100+tag)};
