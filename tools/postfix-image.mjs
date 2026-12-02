@@ -1,7 +1,7 @@
 // Decode a generated program in the postfix layout (BZ-25): JP START at
 // 0100h, the application from 0103h, then the console from its offset 3,
-// the optional transfer and control modules, the numeric groups, scalar
-// cells and the footer. Each copied template is checked byte for byte
+// the optional transfer and control modules and integer printer, the
+// numeric groups, scalar cells and the footer. Each copied template is checked byte for byte
 // against the compiler's template after its relocation words are adjusted
 // by the module deltas, so a wrong base or a damaged byte is rejected. The
 // tables themselves are checked against the templates by build-native.mjs. The numeric groups are left to their own verifiers.
@@ -34,6 +34,13 @@ function relocated(bytes,table,deltas){
 const word=(b,a)=>b[a-0x100]|b[a-0x0ff]<<8;
 const same=(bytes,at,expected)=>at-0x100+expected.length<=bytes.length&&Buffer.compare(Buffer.from(bytes.subarray(at-0x100,at-0x100+expected.length)),expected)===0;
 
+// The integer printer, INTPRT.ASM's NIpr, which the compiler copies after
+// the templates for a PRINT of a proven word. Its one fixup, the word at
+// offset 1, is its own address plus 54, the trailing space's place.
+// build-native.mjs requires the compiler to hold exactly these bytes.
+export const intPrinter=Buffer.from('110000012002cb7c2808af956f9f94670e2dc50610af2917fe0a3803d60a2c10f5c1c6301b12047cb520e71b7912ebc900000000000020','hex');
+export const intPrinterAt=at=>{const b=Buffer.from(intPrinter);b.writeUInt16LE(at+54,1);return b;};
+
 export function decodeImage(bytes){
  const C=con.symbols,G=go.symbols,T=ct.symbols;
  assert.equal(bytes[0],0xc3,'image starts with JP');
@@ -57,6 +64,7 @@ export function decodeImage(bytes){
   const ctDelta=p-T.CT_BOOT;
   if(same(bytes,p,relocated(ct.bytes,fix.CT_FIX,[rt,goDelta,ctDelta]))){control=true;ct_=ctDelta;p+=ct.bytes.length;
    assert.ok(same(bytes,p,Buffer.from([0xc3,0x03,0x01])),'control continues to the application');p+=3;}}
+ let printer=null;if(same(bytes,p,intPrinterAt(p))){printer=p;p+=intPrinter.length;}
  return{start,consoleDelta:rt,transferDelta:go_,controlDelta:ct_,applicationEnd:appEnd,entry,footer,transfer,control,numericBase:p,
-  addresses:{print:C.RT_PRINT+rt,printInline:C.RT_LIT+rt,printNewline:C.RT_EOL+rt,exit:C.RT_EXIT+rt,context:C.RT_CTX+rt,setSource:C.RT_SRC+rt,setStatement:C.RT_SRS+rt,arenaBase,fail:C.RT_FAIL+rt,error:transfer?G.GORAIS+go_:null,controlBoot:control?T.CT_BOOT+ct_:null,controlNext:control?T.CT_NEXT+ct_:null,controlApp:control?T.CT_APP+ct_:null}};
+  addresses:{print:C.RT_PRINT+rt,printInline:C.RT_LIT+rt,printNewline:C.RT_EOL+rt,exit:C.RT_EXIT+rt,context:C.RT_CTX+rt,setSource:C.RT_SRC+rt,setStatement:C.RT_SRS+rt,arenaBase,fail:C.RT_FAIL+rt,error:transfer?G.GORAIS+go_:null,controlBoot:control?T.CT_BOOT+ct_:null,controlNext:control?T.CT_NEXT+ct_:null,controlApp:control?T.CT_APP+ct_:null,intPrinter:printer}};
 }
