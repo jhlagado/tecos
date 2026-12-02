@@ -230,21 +230,25 @@ takes most of the same bytes without any of it. The kilobytes are in the
 other two: printing an integer without the formatter and its wide
 helpers, and the modules the general path alone needs.
 
-## Printing a word without the formatter
+## Printing a whole number without the formatter
 
-A `PRINT` item that the range pipeline proves a word, and `STR$(V%)` of
-an integer variable, now go through a 55-byte integer printer the
-compiler copies into the program. It gives the sign or a space, the
-digits and a space, at HL for B bytes. A `PRINT` site is `CALL` the
-printer and `CALL RT_PRINT`, 6 bytes, plus the code that leaves the
-value in HL. A program whose numbers are all such items no longer links
-the formatter, its wide helpers and its work, 1,044 bytes:
+A `PRINT` item that the range pipeline proves a word, or a sum,
+difference, negation or product by 2^k within 24 bits, and `STR$(V%)` of
+an integer variable, now go through a 72-byte integer printer the
+compiler copies into the program. It takes HL, or C:HL from its second
+entry, and gives the sign or a space, the digits and a space, at HL for
+B bytes. A `PRINT` site is `CALL` the printer and `CALL RT_PRINT`, 6
+bytes, plus the code that leaves the value in HL or C:HL. A program whose
+numbers are all such items no longer links the formatter, its wide
+helpers and its work, 1,044 bytes:
 
 | Program | Before | After |
 | --- | ---: | ---: |
-| `PRINT A%` alone | 2,706 | 596 |
-| Caverns | 38,502 | 37,449 |
-| BOUNCE | 15,673 | 14,662 |
+| Two lines printing `A%` | 2,706 | 613 |
+| The same, the last item `A%-1` | 4,434 | 625 |
+| Caverns | 38,502 | 37,466 |
+| BOUNCE | 15,673 | 14,679 |
 
-An item that may pass a word, such as `A%-1` or `A%*10`, still goes
-through the slots and the formatter, which prints it exactly.
+An item the pipeline can't bound to 24 bits, such as `A%*10` or anything
+with an f32 value, still goes through the slots and the formatter, which
+prints it exactly.
