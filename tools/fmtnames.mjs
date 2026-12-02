@@ -4,7 +4,8 @@
 // Usage: node tools/fmtnames.mjs [tools/fmtdata/names.json]
 //
 // In a swept file a code label is camel case (seek, selCopy), a branch a
-// private lowercase label (.loop), a data label (DB, DW or DS on its line
+// private label named as code (.loop, .nextRow), private data as data
+// (.Msg, MD-22), a data label (DB, DW or DS on its line
 // or the next) Pascal case (SelAnchor), and an EQU name capitals with _
 // (PAGE_SIZE) or, for a workspace variable TED places by EQU, Pascal case. Every reference in it to
 // a name defined anywhere in TED is spelled as the definition is. Published
@@ -42,7 +43,13 @@ function definitions(file, lines) {
   lines.forEach((raw, i) => {
     const l = code(raw);
     let m;
-    if ((m = l.match(/^(\.[A-Za-z_][\w]*):?\s*$/))) out.push({ name: m[1], kind: "private", file, line: i + 1 });
+    if ((m = l.match(/^(\.[A-Za-z_][\w]*):?\s+(DB|DW|DS)\b/i))) out.push({ name: m[1], kind: "private-data", file, line: i + 1 });
+    else if ((m = l.match(/^(\.[A-Za-z_][\w]*):?\s*$/))) {
+      // A private label is named as a public one of its kind (MD-22).
+      let j = i + 1;
+      while (j < lines.length && /^\s*(;.*)?$/.test(lines[j])) j++;
+      out.push({ name: m[1], kind: j < lines.length && /^\s+(DB|DW|DS)\b/i.test(code(lines[j])) ? "private-data" : "private", file, line: i + 1 });
+    }
     else if ((m = l.match(/^([A-Za-z_][\w]*)\s+EQU\b/i))) out.push({ name: m[1], kind: "equ", file, line: i + 1 });
     else if ((m = l.match(/^([A-Za-z_][\w]*):\s+(DB|DW|DS)\b/i))) out.push({ name: m[1], kind: "data", file, line: i + 1 });
     else if ((m = l.match(/^([A-Za-z_][\w]*):\s*$/))) {
@@ -58,12 +65,12 @@ function definitions(file, lines) {
 const files = readdirSync(SRC).filter((f) => /\.(asm|inc)$/.test(f)).sort();
 const text = Object.fromEntries(files.map((f) => [f, readFileSync(join(SRC, f), "latin1").split("\n")]));
 const all = files.flatMap((f) => definitions(f, text[f]));
-const spelling = new Map(all.filter((d) => d.kind !== "private").map((d) => [d.name.toLowerCase(), d.name]));
+const spelling = new Map(all.filter((d) => !d.kind.startsWith("private")).map((d) => [d.name.toLowerCase(), d.name]));
 
 const faults = [];
 for (const f of list.swept) if (!text[f]) faults.push({ file: f, rule: "swept-file", detail: "no such source" });
 for (const d of all.filter((d) => swept.has(d.file) && !published.has(d.name.toLowerCase()))) {
-  const ok = d.kind === "private" ? PRIVATE.test(d.name) : d.kind === "code" ? CAMEL.test(d.name) : d.kind === "data" ? PASCAL.test(d.name) : CAPS.test(d.name) || PASCAL.test(d.name);
+  const ok = d.kind === "private" ? PRIVATE.test(d.name) : d.kind === "private-data" ? PASCAL.test(d.name.slice(1)) : d.kind === "code" ? CAMEL.test(d.name) : d.kind === "data" ? PASCAL.test(d.name) : CAPS.test(d.name) || PASCAL.test(d.name);
   if (!ok) faults.push({ file: d.file, line: d.line, rule: `names-${d.kind}`, name: d.name });
 }
 for (const f of list.swept.filter((f) => text[f])) {
