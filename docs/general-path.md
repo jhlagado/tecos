@@ -1,0 +1,79 @@
+# Retiring the general expression path
+
+The general path is the expression compiler in `exprcomp.asm`: every
+value lives in a five-byte slot of the arena at `NOUTEVL`, a tag byte and
+an f32 or a string descriptor, and every operator is a `CALL` into the
+runtime that reads and writes slots by number, with the tag checked at
+run time. It decides at run time what the compiler can decide before.
+
+BASIC's types are static: `%` is an integer, `$` a string, anything else
+f32, with `DEFINT` and its kin known at compile time. The only open
+question at run time is whether a number still fits a word, and range
+analysis answers it at compile time. So the slot machinery can go. What
+stays is the arithmetic itself: the f32 core, the maths functions and the
+string runtime with its collector.
+
+## The replacement
+
+One compiler, the range pipeline widened to the whole language:
+
+1. **Record** every operand and operator in reverse Polish order through
+   the existing parser: f32 variables and literals, elements with their
+   subscript as a subtree, functions, strings, relations, `AND`, `OR`,
+   `NOT`, `MOD`, `/`, `^` and `FN`.
+2. **Analyse**: each step's descriptor gives its type and, for a number,
+   an exact integer range where one is proven, else a real.
+3. **Choose a representation** per step: a word in `HL`, 24 bits in
+   `C:HL`, an f32 in the registers the core takes, or a string
+   descriptor. Integer to f32 converts exactly. f32 to integer happens
+   only where BASIC narrows: a `%` store, a subscript, an operand of `\`,
+   `AND`, `OR` or `NOT`, and the byte arguments of `POKE` and `OUT`, each
+   with its ILLEGAL QUANTITY check. Past 24 bits a value is f32, where f32
+   rounds, so results stay the same.
+4. **Emit** with the top value in registers and deeper ones on the CPU
+   stack. That is safe: a trapped error reloads SP from the context
+   before the handler runs (`goto.asm`).
+5. **Strings** keep a small descriptor stack, the arena cut down to what
+   the collector must find.
+
+Sixteen records is the range window today, and a longer expression takes
+the general path. With no general path, a longer expression is split at a
+forced evaluation, its unfinished operands held on the CPU stack at full
+width. That loses only rewrites across the cut; there is no fallback
+left whose need forbade emitting early.
+
+## Order
+
+Each step is measured on Caverns and the programs below, and shrinks what
+reaches the general path.
+
+1. **Census.** [census-general-path.mjs](../tools/census-general-path.mjs)
+   compiles programs with the shipped `BAZC.COM` and records every
+   expression that enters `xpParse` outside range recording, with its
+   statement and content. Retirement is when it reports none.
+2. **Integers complete**: relations, `AND`, `OR` and `NOT` in `IF` and
+   integer assignments, truth tests such as `IF GT% THEN`, elements as
+   operands, `MOD`, `\` and `*` by a variable, the integer functions and
+   negative literals.
+3. **f32 on the CPU stack**, calling the core directly, with conversions
+   where integers meet f32.
+4. **Strings and functions** on the descriptor stack, and `DEF FN`.
+5. **Removal** of the slot evaluator, its loader and the tags, and the
+   split for long expressions.
+
+## Census, 2 December 2026
+
+The 35 distinct BASIC programs in the Baz, Tecos and Origo trees, 33 of
+which compile, send 659 expressions to the general path. Caverns sends 77.
+
+| Statement | Expressions | Largest content |
+| --- | ---: | --- |
+| `IF` | 193 | string relations 68, integer relations with logic 46, string relations with logic 30, a scalar alone 11 |
+| `LET` (f32) | 112 | f32 51, integers 34 |
+| `FOR` | 82 | integer literals and scalars 72 |
+| `DIM` | 63 | bounds |
+| `PRINT` | 53 | an integer scalar 29 |
+| `LET$` | 52 | string functions and elements |
+| `LET%` | 41 | f32 operands 20 |
+| `READ` | 30 | elements |
+| other | 33 | |
