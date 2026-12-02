@@ -354,12 +354,16 @@ rgPushA:
   bit 2,(hl)     ; jump mode?
   pop bc         ; B = the step
   ret nz         ; then it left nothing
+  push bc        ; the step
   ld a,b         ; the step
   call rgTakA    ; its parent takes A?
+  pop bc         ; B = the step
   ld a,$F5       ; PUSH AF
   jr nz,.pha     ; yes
   ld a,$E5       ; PUSH HL
+  push bc        ; the step
   rst $08        ; emitted
+  pop af         ; A = the step
   jp rgPushC     ; and BC if wide
 
 .pha:

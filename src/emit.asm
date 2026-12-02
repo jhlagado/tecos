@@ -183,6 +183,7 @@ rtGo:
   call emitW
 
 rtNum:
+  call ipEmit    ; the word printer
   ld hl,(POS)    ; numeric groups next
   call nLayout   ; bind selected layout
   jp numPRef     ; emit those groups

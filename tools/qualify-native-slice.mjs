@@ -153,7 +153,9 @@ for(const code of [0,1,127,255])run({id:'invalid-source-byte-'+code,source:'10 P
 run({id:'literal-tab',source:'10 PRINT \"A\tB\"\n',expected:'A\tB\r\n'});
 run({id:'unsupported-slice',source:'10 PRINT USR(0)\n',failure:'Not implemented'});
 run({id:'math-sin-print',source:'10 PRINT SIN(1)\n',expected:' .841471 \r\n'});
-const expressionFirst=run({id:'numeric-expr-precedence',source:'10 PRINT 1+2*3\n',expected:' 7 \r\n'});
+// 1.5 keeps these on the slot path and its arithmetic: a whole-number
+// item would go to the integer printer.
+const expressionFirst=run({id:'numeric-expr-precedence',source:'10 PRINT 1.5+2*3\n',expected:' 7.5 \r\n'});
 // BZ5: relations give -1 or 0; AND, OR and NOT work on signed 16-bit
 // values, and both operands are evaluated before either is converted.
 // BZ5 integer variables: two-byte cells; assignment floors and raises
@@ -213,7 +215,9 @@ run({id:'numeric-expr-negative-zero-load',source:'10 A=1:B=9\n20 PRINT(A+B)\n',r
 const expressionLong='10 A='+Array.from({length:40},(_,i)=>i+1).join('+')+'\n20 PRINT A\n';
 run({id:'numeric-expr-writer-clobber',source:expressionLong,expected:' 820 \r\n',expectedNumericBits:{A:0x444d0000},requireExpressionClobber:true});
 run({id:'numeric-expr-writer-failure',source:expressionLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
-run({id:'numeric-expr-bound-parentheses',source:'0?'+ '('.repeat(126)+'1'+')'.repeat(126)+'\n',expected:' 1 \r\n',expectedEvaluationPeak:1});
+// 1.5 keeps the item on the slot path, as the integer printer takes a
+// whole number, and 125 brackets keep the line to 255 bytes.
+run({id:'numeric-expr-bound-parentheses',source:'0?'+ '('.repeat(125)+'1.5'+')'.repeat(125)+'\n',expected:' 1.5 \r\n',expectedEvaluationPeak:1});
 run({id:'numeric-expr-bound-prefixes',source:'0?'+ '-'.repeat(252)+'A'+'\n',expected:' 0 \r\n',expectedNumericBits:{A:0},expectedEvaluationPeak:1,expectedUnaryCalls:252,requireExpressionClobber:true});
 run({id:'numeric-expr-bound-values',source:'0?'+ '1+('.repeat(63)+'1'+')'.repeat(63)+'\n',expected:' 64 \r\n',expectedEvaluationPeak:64,expectedBinaryCalls:0,requireExpressionClobber:true});
 // Whole numbers add as words above. The same depth in f32, from a
@@ -249,7 +253,9 @@ run({id:'numeric-expr-func-invalid-scalar',source:'10 A=1\n20 PRINT ABS(A)\n',ru
 run({id:'numeric-expr-func-subnormal-scalar',source:'10 A=1\n20 PRINT SGN(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:1}],expected:' 0 \r\n',expectedNumericBits:{A:1}});
 run({id:'numeric-expr-func-negzero-scalar',source:'10 A=1\n20 PRINT ABS(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000000}],expected:' 0 \r\n',expectedNumericBits:{A:0x80000000}});
 run({id:'numeric-expr-func-assignment-no-display',source:'10 A=ABS(-3):B=SGN(A):PRINT"OK"\n',expected:'OK\r\n',expectedNumericBits:{A:0x40400000,B:0x3f800000}});
-const functionLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+ABS(-1)\n').join('')+'400 PRINT A\n';
+// LEN keeps each statement on the slot path, whose callbacks these test:
+// f32 assignments without a string function take no slots.
+const functionLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+ABS(-LEN("A"))\n').join('')+'400 PRINT A\n';
 run({id:'numeric-expr-func-writer-clobber',source:functionLong,expected:' 35 \r\n',expectedNumericBits:{A:0x420c0000},requireExpressionClobber:true});
 run({id:'numeric-expr-func-writer-failure',source:functionLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
 run({id:'numeric-expr-func-deep',source:'0?'+ 'ABS('.repeat(50)+'1'+')'.repeat(50)+'\n',expected:' 1 \r\n',expectedEvaluationPeak:1,expectedUnaryCalls:50,requireExpressionClobber:true});
@@ -281,16 +287,16 @@ run({id:'numeric-expr-int-invalid-scalar',source:'10 A=1\n20 PRINT INT(A)\n',run
 run({id:'numeric-expr-int-subnormal-scalar',source:'10 A=1\n20 PRINT INT(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000001}],expected:' 0 \r\n',expectedNumericBits:{A:0x80000001}});
 run({id:'numeric-expr-int-negative-zero-scalar',source:'10 A=1\n20 PRINT INT(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000000}],expected:' 0 \r\n',expectedNumericBits:{A:0x80000000}});
 run({id:'numeric-expr-int-no-display',source:'10 A=INT(1.9):PRINT"OK"\n',expected:'OK\r\n',expectedNumericBits:{A:0x3f800000}});
-const integerLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+INT(-.1)\n').join('')+'400 PRINT A\n';
+const integerLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+INT(-LEN("A")/10)\n').join('')+'400 PRINT A\n';
 run({id:'numeric-expr-int-writer-clobber',source:integerLong,expected:'-35 \r\n',expectedNumericBits:{A:0xc20c0000},requireExpressionClobber:true});
 run({id:'numeric-expr-int-writer-failure',source:integerLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
 run({id:'numeric-expr-int-deep',source:'0?'+ 'INT('.repeat(50)+'1'+')'.repeat(50)+'\n',expected:' 1 \r\n',expectedEvaluationPeak:1,expectedFloorCalls:50,requireExpressionClobber:true});
 run({id:'numeric-expr-int-gosub',source:'10 A=INT(-1.2):GOSUB100:PRINT A:END\n100 A=INT(A+.9):RETURN\n',expected:'-2 \r\n',expectedNumericBits:{A:0xc0000000}});
 run({id:'numeric-expr-int-gosub-error',source:'10 GOSUB100:END\n100 PRINT INT(1/0)\n',expected:'?DIVISION BY ZERO ERROR IN 100\r\n',runtimeError:true});
 run({id:'numeric-expr-int-unreached-valid',source:'10 GOTO30\n20 PRINT INT(1)\n30 PRINT"OK"\n',expected:'OK\r\n',expectedFloorCalls:0});
-const expressionRepeat=run({id:'numeric-expr-repeat',source:'10 PRINT 1+2*3\n',expected:' 7 \r\n'});
+const expressionRepeat=run({id:'numeric-expr-repeat',source:'10 PRINT 1.5+2*3\n',expected:' 7.5 \r\n'});
 if(expressionFirst&&expressionRepeat)assert.equal(expressionFirst.generatedSha256,expressionRepeat.generatedSha256,'native expression output reproducible');
-const expressionSmall=run({id:'numeric-expr-profile-small',profile:'four-g8m',source:'10 PRINT 1+2*3\n',expected:' 7 \r\n'});if(expressionFirst&&expressionSmall)assert.equal(expressionFirst.generatedSha256,expressionSmall.generatedSha256,'expression output independent of card geometry/TPA');
+const expressionSmall=run({id:'numeric-expr-profile-small',profile:'four-g8m',source:'10 PRINT 1.5+2*3\n',expected:' 7.5 \r\n'});if(expressionFirst&&expressionSmall)assert.equal(expressionFirst.generatedSha256,expressionSmall.generatedSha256,'expression output independent of card geometry/TPA');
 run({id:'numeric-legacy123',source:'10 PRINT 123\n',expected:' 123 \r\n'});
 run({id:'line-order-descending-refused',source:'20 PRINT "B"\n10 PRINT "A"\n',failure:'Line numbers must ascend'});
 run({id:'source-line-255',source:'10 PRINT \"'+'X'.repeat(244)+'\"\n',expected:('X'.repeat(80)+'\r\n').repeat(3)+'XXXX\r\n'});
@@ -712,6 +718,11 @@ run({id:'range-function-fallback',
 run({id:'range-elem',
  source:'10 DIM P%(8),A%(5):P%(8)=-1:A%(1)=2:A%(3)=4:I%=3:J%=1\n20 IF P%(8)=-1 OR P%(8)=I% THEN PRINT "A";\n30 IF A%(I%)=4 AND A%(J%)=2 THEN PRINT "B";\n40 B%=A%(I%-2)*2+J%:C%=A%(A%(J%)+1)+P%(8):D%=J%+A%(3):PRINT B%;C%;D%\n',
  expected:'AB 5  3  5 \r\n',mustOmit:['wrd']});
+// A sum of two elements is computed in 24 bits: the left element's
+// sign byte must be kept with its value while the right one is read.
+run({id:'range-elem-wide',
+ source:'10 DIM A%(3):A%(1)=2:A%(2)=-3:A%(3)=32767:I%=3\n20 PRINT A%(1)+A%(2);A%(3)+A%(3);A%(I%)-A%(2)*2;-A%(1)+A%(I%)\n30 X%=A%(1)+A%(2):Y%=A%(1)-A%(3)+A%(3):PRINT X%;Y%\n',
+ expected:'-1  65534  32773  32765 \r\n-1  2 \r\n'});
 run({id:'range-elem-bound',
  source:'10 DIM A%(3):I%=4:B%=A%(I%)+1\n',
  expected:'?BAD SUBSCRIPT ERROR IN 10\r\n',runtimeError:true});
@@ -729,6 +740,17 @@ run({id:'range-divzero',
 run({id:'range-div-quantity',
  source:'10 I%=-32768:J%=-1:A%=I%\\J%+1\n',
  expected:'?ILLEGAL QUANTITY ERROR IN 10\r\n',runtimeError:true});
+// f32 assignments without slots (src/f32let.asm): the right operand by
+// its address, the left one in a temporary, X = X op b in place.
+run({id:'range-f32-let',
+ source:'10 Y=1.5:Z=2.25:W=-3.75:I%=7\n20 X=Y+Z:PRINT X:X=Y*Z:PRINT X:X=Y+Z*W:PRINT X\n30 X=Y+1:PRINT X:X=Y+I%:PRINT X:X=X+Y:PRINT X:X=-Y-Z/W:PRINT X:X=1/3:PRINT X\n',
+ expected:' 3.75 \r\n 3.375 \r\n-6.9375 \r\n 2.5 \r\n 8.5 \r\n 10 \r\n-.9 \r\n .3333333 \r\n'});
+run({id:'range-f32-divzero',
+ source:'10 Y=1.5:X=2:X=X/(Y-Y)\n',
+ expected:'?DIVISION BY ZERO ERROR IN 10\r\n',runtimeError:true});
+run({id:'range-f32-overflow',
+ source:'10 ON ERROR GOTO 100:Y=3E38:X=1:X=Y*Y:PRINT "NO":END\n100 PRINT ERR;X\n',
+ expected:' 6  1 \r\n'});
 run({id:'range-malformed',source:'10 I%=1:A%=(I%\\4)+\n',compileError:'?SYNTAX ERROR IN 10'});
 run({id:'range-malformed-tail',source:'10 I%=1:A%=(I%\\4)+1)\n',compileError:'Not implemented'});
 run({id:'array-redim',source:'10 DIM A(3)\n20 DIM A(3)\n',expected:"?REDIM'D ARRAY ERROR IN 20\r\n",runtimeError:true});

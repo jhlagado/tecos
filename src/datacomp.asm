@@ -454,7 +454,13 @@ rdiElem:
   rst $18
   DB 5,$D1,$EB,$73,$23,$72
 
+; An element's subscript went through
+; the slots, which RST 5 then frees.
+
 rdNext:
+  ld a,(DTARR)
+  or a           ; an element?
+  call nz,xpEmpty   ; RST 5
   pop hl         ; the source cursor
   rst $20
   cp ','         ; another target?

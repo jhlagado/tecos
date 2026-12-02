@@ -54,5 +54,6 @@
  "src/rgemit.asm",
  "src/rgwide.asm",
  "src/rglogic.asm",
+ "src/f32let.asm",
  "src/rganal.asm"
 ]

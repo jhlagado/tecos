@@ -197,6 +197,7 @@ xpSpEnd:
 ; change.
 
 exprPnt:
+  call rngPnt    ; a proven word?
   call xpRun     ; compile it
   call xpStat    ; its errors
   push hl        ; the tail
@@ -249,6 +250,7 @@ exprPSt:
 ; registers change.
 
 exprLet:
+  call f32Let    ; an f32 target?
   ld hl,(TARGCELL)
   ld (XPTARGET),hl
   ld a,(TARGTYPE)
@@ -326,6 +328,8 @@ xpAtom:
   ld a,(hl)
   cp 34          ; a string literal
   jp z,xpAStr
+  cp $C4         ; STR$ of a word?
+  jp z,xpAStrI
   cp $A5         ; FN
   jp z,xpAFn
   cp $CD         ; INKEY$
@@ -1117,10 +1121,3 @@ exprIw:
   call wdCall    ; CALL WD_INT
   jp xpEmpnx     ; next statement
 
-; Emit a CALL of the conversion module's
-; entry at offset DE. BC survives; A, DE
-; and HL change.
-
-i16Call:
-  ld hl,(NOUTI16)
-  jp callRel     ; relocated entry

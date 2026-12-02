@@ -17,6 +17,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHarness,sha} from './tecos-harness.mjs';
 import {packCompiler,unpackFile} from './pack-com.mjs';
+import {intPrinter,intPrinterAt} from './postfix-image.mjs';
 
 const [root,packet,out,report]=process.argv.slice(2);
 assert.ok(out.endsWith('.COM'),'compiler output path ends in .COM');
@@ -87,6 +88,9 @@ assert.equal(integerAddresses.floor,0,'no resident floor');
 const wide=numericManifest.groups.find(g=>g.name==='wide');assert.equal(wide.fixups.length,0);
 assert.deepEqual(Buffer.from(result.bytes.subarray(numericAddresses.wide-256,numericAddresses.wide-256+wide.bytes)),Buffer.from(wide.canonicalBytesHex,'hex'),'resident wide helpers');
 assert.equal(numericAddresses.bodyEnd,addresses.entry);
+// The integer printer is copied from the compiler with its one fixup
+// moved, so the decoder's copy must be the compiler's own.
+{const body=intPrinter.subarray(7),at=Buffer.from(result.bytes).indexOf(body)-7;assert.ok(at>=0&&Buffer.from(result.bytes).indexOf(body,at+8)<0,'one resident integer printer');assert.deepEqual(Buffer.from(result.bytes.subarray(at,at+intPrinter.length)),intPrinterAt(at+0x100),'resident integer printer');}
 
 const receiptEnd=pb.lastIndexOf(Buffer.from('BINT'))+4+Object.keys(integerAddresses).length*2,bssBase=numericAddresses.work;
 const allocation={fileBytes:result.bytes.length,codeAndDataBytes:tag,receiptBytes:receiptEnd-tag,workspaceBase:bssBase,workspaceBytes:addresses.stackBase-bssBase,reservedStack:addresses.stackTop-addresses.stackBase,memoryImageBytes:addresses.imageEnd-0x100,gapBeforeWorkspace:bssBase-(0x100+tag)};

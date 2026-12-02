@@ -50,6 +50,8 @@ const driver = [
   ...['nameKey', 'intHooks', 'xpSpan', 'xpParse', 'exprLet', 'spendSt', 'intStore', 'nlMark', 'xpATail',
     'nlWord', 'xpAtomOk', 'xpAunsUp', 'xpCbOk', 'elMatch', 'elPush', 'nextLine', 'ifAfter', 'xpAOpen', 'setArr', 'xpSelect'].map(n => n.padEnd(10) + 'EQU   TRET'),
   'XPGOP     EQU   $7F00', 'XPSOURCE  EQU   $7F02', 'NOUTERR   EQU   TNOUT',
+  // f32 recording, RGON 2, which the driver never sets, reads NlValue.
+  'NlValue   EQU   $7F10',
   // Fixed areas inside the image, well below 8000h: Tecos maps its block
   // cache into 8000h-BFFFh (EXPAND 1) during its own disk work, so a stack
   // or workspace there is exposed to anything that runs in that view.

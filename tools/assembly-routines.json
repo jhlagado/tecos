@@ -430,7 +430,6 @@
     "xpSetTop",
     "xpEmpty",
     "exprInt",
-    "i16Call",
     "xpAKey",
     "xpAErr",
     "xpDVal",
@@ -1030,5 +1029,29 @@
     "rgMrk",
     "rgIdxA",
     "rgPostL"
+  ],
+  "src/f32let.asm": [
+    "f32Let",
+    "f32If",
+    "f32Xpr",
+    "f32Rec",
+    "f32Emit",
+    "fPush",
+    "fPop",
+    "fSelf",
+    "fLeft",
+    "fAddr",
+    "fTAddr",
+    "fLdHl",
+    "fMat",
+    "fCopy",
+    "fFun",
+    "fOper",
+    "i16Call"
+  ],
+  "src/intprt.asm": [
+    "rngPnt",
+    "ipEmit",
+    "NIpr"
   ]
 }

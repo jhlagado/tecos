@@ -287,7 +287,8 @@ fXpr:
 fXprAny:
   rst $20
   ld (XPSOURCE),hl
-  call xpRun     ; A = the status
+  call f32Xpr    ; f32 code: A = 0
+  call nz,xpRun  ; else the slots
 
 ; Turn parser status A into its error.
 ; 4 is a literal out of range, OVERFLOW,

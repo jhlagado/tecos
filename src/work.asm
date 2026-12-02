@@ -287,6 +287,12 @@ MODWORD   EQU   NOUTRND+2
 NOUTWRD   EQU   MODWORD+1
 XPKEEPW   EQU   NOUTWRD+2
 
+; The integer printer, INTPRT.ASM: its
+; flag and its address.
+
+MODIPR    EQU   XPKEEPW+1
+NOUTIPR   EQU   MODIPR+1
+
 ; Range analysis, RANGE.ASM and
 ; RGEMIT.ASM: RGON is nonzero while the
 ; parser records, RGCOUNT counts the
@@ -298,7 +304,7 @@ XPKEEPW   EQU   NOUTWRD+2
 ; 32-bit bound. The rest is scratch.
 
 RG_MAX    EQU   16
-RGON      EQU   XPKEEPW+1
+RGON      EQU   NOUTIPR+2
 RGCOUNT   EQU   RGON+1
 RGPOS     EQU   RGCOUNT+1
 RGI       EQU   RGPOS+1
