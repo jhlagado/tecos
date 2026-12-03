@@ -942,7 +942,6 @@
   ],
   "src/work.asm": [],
   "src/range.asm": [
-    "rngLet",
     "rgAtom",
     "rgRed",
     "rgAdd",
@@ -1014,7 +1013,6 @@
     "rgPushC"
   ],
   "src/rglogic.asm": [
-    "rngIf",
     "rgParent",
     "rgTakA",
     "rgMark",
@@ -1031,10 +1029,6 @@
     "rgPostL"
   ],
   "src/f32let.asm": [
-    "f32Let",
-    "f32If",
-    "f32Xpr",
-    "f32Rec",
     "f32Emit",
     "fPush",
     "fPop",
@@ -1044,14 +1038,28 @@
     "fTAddr",
     "fLdHl",
     "fMat",
+    "rgWtoF",
     "fCopy",
     "fFun",
     "fOper",
     "i16Call"
   ],
   "src/intprt.asm": [
-    "rngPnt",
     "ipEmit",
     "NIpr"
+  ],
+  "src/pipe.asm": [
+    "pRec",
+    "pInts",
+    "pNoEl",
+    "pWord",
+    "pToF",
+    "pConst",
+    "pLet",
+    "pIf",
+    "pFalse",
+    "pPrint",
+    "pXpr",
+    "pXSel"
   ]
 }

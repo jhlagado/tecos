@@ -48,7 +48,7 @@
 
 intLet:
   call intValue  ; one of the forms?
-  jp c,rngLet    ; no: range analysis
+  jp c,exprLet   ; no: the pipeline
   push hl        ; the source cursor
   call intEmitV  ; the value in HL
 

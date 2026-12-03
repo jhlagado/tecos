@@ -215,9 +215,9 @@ run({id:'numeric-expr-negative-zero-load',source:'10 A=1:B=9\n20 PRINT(A+B)\n',r
 const expressionLong='10 A='+Array.from({length:40},(_,i)=>i+1).join('+')+'\n20 PRINT A\n';
 run({id:'numeric-expr-writer-clobber',source:expressionLong,expected:' 820 \r\n',expectedNumericBits:{A:0x444d0000},requireExpressionClobber:true});
 run({id:'numeric-expr-writer-failure',source:expressionLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
-// 1.5 keeps the item on the slot path, as the integer printer takes a
-// whole number, and 125 brackets keep the line to 255 bytes.
-run({id:'numeric-expr-bound-parentheses',source:'0?'+ '('.repeat(125)+'1.5'+')'.repeat(125)+'\n',expected:' 1.5 \r\n',expectedEvaluationPeak:1});
+// LEN keeps the item on the slot path, which the pipeline's PRINT would
+// otherwise take, and 121 brackets keep the line to 255 bytes.
+run({id:'numeric-expr-bound-parentheses',source:'0?'+ '('.repeat(121)+'LEN("A")+.5'+')'.repeat(121)+'\n',expected:' 1.5 \r\n',expectedEvaluationPeak:2});
 run({id:'numeric-expr-bound-prefixes',source:'0?'+ '-'.repeat(252)+'A'+'\n',expected:' 0 \r\n',expectedNumericBits:{A:0},expectedEvaluationPeak:1,expectedUnaryCalls:252,requireExpressionClobber:true});
 run({id:'numeric-expr-bound-values',source:'0?'+ '1+('.repeat(63)+'1'+')'.repeat(63)+'\n',expected:' 64 \r\n',expectedEvaluationPeak:64,expectedBinaryCalls:0,requireExpressionClobber:true});
 // Whole numbers add as words above. The same depth in f32, from a

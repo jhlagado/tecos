@@ -23,8 +23,8 @@
 ; or the next line's, when it is zero.
 ; A relation between integers is
 ; compared by intCond's code instead,
-; and integer relations and logic by
-; rngIf's.
+; and anything else numeric by
+; PIPE.ASM's.
 ; THEN followed by digits, or GOTO, is
 ; a GOTO. THEN followed by statements
 ; continues the line. Anything else is
@@ -33,8 +33,7 @@
 tryIf:
   call intCond   ; an integer relation?
   jr nc,ifJump
-  call rngIf     ; range analysis?
-  call f32If     ; f32 code?
+  call pIf       ; the pipeline's?
   call fXpr      ; condition to slot 0
   push hl        ; after the condition
 

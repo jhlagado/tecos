@@ -1,14 +1,12 @@
 ; Range analysis for compound integer
 ; expressions: the BAZC port of
 ; tools/range-pipeline.mjs, without its
-; interval guard. When intLet declines
-; an integer scalar assignment, rngLet
-; has the parser record the value in
-; reverse Polish order, rewrites the
-; recording, gives each step a range
-; descriptor and emits code chosen from
-; those ranges. A form it cannot prove
-; goes to exprLet unchanged.
+; interval guard. PIPE.ASM has the
+; parser record a value in reverse
+; Polish order; when every step is an
+; integer, the recording is rewritten,
+; each step given a range descriptor and
+; code chosen from those ranges.
 
 ; A record is an operation byte and a
 ; word: a literal's value, or for a
@@ -44,10 +42,10 @@ RG_XOR    EQU   12
 RG_ELEM   EQU   13
 RG_MOD    EQU   14
 
-; F32LET.ASM records with RGON 2: an f32
-; variable, its word the source of its
-; name, a literal, its word its number
-; in RGFACT's f32 bytes, and /.
+; The f32 steps: an f32 variable, its
+; word the source of its name, a literal
+; that is not a word, its word its
+; number in RGPOOL's f32 bytes, and /.
 
 RG_FVAR   EQU   15
 RG_FLIT   EQU   16
@@ -68,43 +66,11 @@ RG_FPOW   EQU   19
 ; power of two and 80h when the step
 ; checks for ILLEGAL QUANTITY.
 
-; Compile V% = value, with V%'s cell in
-; TARGCELL and the value at XPSOURCE.
-; Jumps to the next statement, or to
-; exprLet with nothing emitted. Main
-; registers change.
-
-rngLet:
-  ld a,1         ; record
-  ld (RGON),a    ; the flag
-  dec a
-  ld (RGCOUNT),a    ; no records yet
-  call xpSpan    ; HL, B = the value
-  call xpParse   ; A = its status
-  ld c,a         ; the status
-  xor a          ; zero
-  ld (RGON),a    ; recording off
-  or c           ; accepted?
-  jp nz,exprLet  ; refused: as before
-  call spendSt   ; nothing after it?
-  jp nz,exprLet  ; more follows
-  push hl        ; the source cursor
-  call rgRewr    ; keyhole rewrites
-  call rgAnal    ; the descriptors
-  call nc,rgAdmit   ; the checks
-  jr c,.back     ; not provable
-  call rgMark    ; truths in A
-  call rgEmit    ; the value in HL
-  jp intStore    ; LD (target),HL
-
-.back:
-  pop hl         ; the cursor
-  jp exprLet     ; the existing path
-
 ; The parser's value callback while
 ; recording, entered by JP from xpAtom
-; with HL and B at the value. A word
-; literal or an integer scalar is
+; with HL and B at the value. A
+; numeric literal, an integer or f32
+; scalar or an integer element is
 ; recorded, status 0 with HL and B
 ; after it. Anything else is status 2,
 ; which stops the parse.
@@ -115,11 +81,8 @@ rgAtom:
   or a           ; a literal?
   jr nz,.name
   call xpATail   ; keep the tail
-  ld a,(RGON)    ; f32 recording?
-  cp 2
-  jr z,.flit     ; then its f32 bytes
   call nlWord    ; DE = 0 to 32767
-  jr c,.no
+  jr c,.flit     ; else its f32 bytes
   ld a,RG_CONST  ; a literal record
   jr .put        ; record it
 
@@ -153,12 +116,9 @@ rgAtom:
 .no:
   jp xpAunsUp    ; status 2
 
-; An f32 scalar, recording for f32Let.
+; An f32 scalar.
 
 .fvar:
-  ld a,(RGON)    ; f32 recording?
-  cp 2
-  jr nz,.nop     ; no
   ld a,(hl)      ; after the name
   cp '('         ; an element?
   jr z,.nop
@@ -169,9 +129,10 @@ rgAtom:
   ld a,RG_FVAR   ; an f32 load
   jr .put
 
-; A literal for f32Let: its f32 bytes,
-; from NlValue, go to RGFACT, eight at
-; most, and its word is their number.
+; A literal that is not a word: its f32
+; bytes, from NlValue, go to RGPOOL,
+; eight at most, and its word is their
+; number.
 
 .flit:
   ld a,(RGK)     ; literals so far
@@ -183,7 +144,7 @@ rgAtom:
   ld a,e         ; its number
   add a,a        ; 4 bytes each
   add a,a
-  ld hl,RGFACT   ; its place
+  ld hl,RGPOOL   ; its place
   call rgIdx
   push de        ; its number
   ex de,hl       ; DE = its place
@@ -202,9 +163,6 @@ rgAtom:
 ; selects them. xpArray records it.
 
 .elem:
-  ld a,(RGON)    ; f32 recording
-  cp 2           ; takes none yet
-  jr z,.nop
   pop af         ; drop the source
   push de        ; its key
   push hl        ; at the bracket
@@ -220,28 +178,42 @@ rgAtom:
 ; The operation callback while
 ; recording, entered by JP from
 ; xpReduce with the operator in XPGOP.
-; Negation, NOT, + - * \ MOD, a
-; relation, AND, OR and XOR are
-; recorded, status
-; 0, and anything else is 2. xpArray
-; records an element, through rgArr.
+; Negation, NOT, + - * / ^ \ MOD, a
+; relation, AND, OR, XOR and the
+; functions of one f32 are recorded,
+; status 0, and anything else is 2.
+; xpArray records an element, through
+; rgArr.
 
 rgRed:
-  ld a,(RGON)    ; f32 recording?
-  cp 2
-  jr z,.rf32     ; its own operators
   ld a,(XPGOP)   ; the operator
   cp $E1         ; a relation?
-  jr c,.rtab     ; no
+  jr c,.rf0      ; no
   and 7          ; its mask
   ld e,a         ; as the word
   ld d,0         ; its high byte
   ld a,RG_REL    ; a relation
   jr .rput       ; recorded
 
+.rf0:
+  cp $B4         ; SGN to ABS?
+  jr c,.rtab
+  cp $B7
+  jr c,.rfun     ; yes
+  cp $BA         ; SQR to ATN?
+  jr c,.rtab
+  cp $C2
+  jr nc,.rtab    ; no
+
+.rfun:
+  ld e,a         ; the token
+  ld d,0         ; as the word
+  ld a,RG_FFUN   ; a function
+  jr .rput
+
 .rtab:
   ld hl,RgOps    ; its records
-  ld b,10        ; operators
+  ld b,12        ; operators
 
 .rloop:
   cp (hl)        ; this one?
@@ -262,51 +234,11 @@ rgRed:
 .rno:
   jp xpAunsUp    ; status 2
 
-; f32Let's: negation, + - * / ^, the
-; functions of one f32, relations,
-; NOT, AND, OR, XOR, \ and MOD.
-
-.rf32:
-  ld a,(XPGOP)   ; the operator
-  cp $E1         ; a relation?
-  jr c,.rf0      ; no
-  and 7          ; its mask
-  ld e,a         ; as the word
-  ld d,0
-  ld a,RG_REL    ; a relation
-  jr .rput
-
-.rf0:
-  cp $B4         ; SGN to ABS?
-  jr c,.rf2
-  cp $B7
-  jr c,.rfun     ; yes
-  cp $BA         ; SQR to ATN?
-  jr c,.rf2
-  cp $C2
-  jr nc,.rf2     ; no
-
-.rfun:
-  ld e,a         ; the token
-  ld d,0         ; as the word
-  ld a,RG_FFUN   ; a function
-  jr .rput
-
-.rf2:
-  ld hl,RgF32    ; its records
-  ld b,12        ; operators
-  jr .rloop
-
-RgF32:    DB    $D0,RG_NEG,$AA,RG_ADD
-  DB $AB,RG_SUB,$AC,RG_MUL,$AD,RG_FDIV
-  DB $AE,RG_FPOW,$A8,RG_NOT,175,RG_AND
-  DB $B0,RG_OR,$DC,RG_XOR,$5C,RG_IDIV
-  DB $DD,RG_MOD
-
 RgOps:    DB    $D0,RG_NEG,$A8,RG_NOT
   DB $AA,RG_ADD,$AB,RG_SUB,$AC,RG_MUL
   DB $5C,RG_IDIV,175,RG_AND,$B0,RG_OR
-  DB $DC,RG_XOR,$DD,RG_MOD
+  DB $DC,RG_XOR,$DD,RG_MOD,$AD,RG_FDIV
+  DB $AE,RG_FPOW
 
 ; Append record A with word DE. Carry
 ; when RGRECS is full. Main registers

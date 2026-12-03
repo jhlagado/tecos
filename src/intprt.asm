@@ -1,79 +1,10 @@
-; PRINT of a whole number. An item the
-; range pipeline proves a word, or a
-; sum within 24 bits, is computed in HL
-; or C:HL and shown by the integer
-; printer, which a program that prints
-; one gets in place of the slots, the
-; f32 conversion and the 1,044-byte
-; decimal formatter group.
-
-; Compile the PRINT item at XPSOURCE
-; when it is proven: a word in HL, then
-; CALL the printer and CALL RT_PRINT,
-; six bytes, or a value within 24 bits
-; in C:HL, from + - and * 2^k, the same
-; with the printer's C:HL entry, 4 on.
-; Then on through printEnd at the tail,
-; dropping our return. Otherwise return
-; with nothing emitted, for exprPnt's
-; slots. Main registers change.
-
-rngPnt:
-  ld a,1         ; record
-  ld (RGON),a    ; the flag
-  dec a          ; zero
-  ld (RGCOUNT),a    ; no records yet
-  call xpSpan    ; HL, B = the rest
-  call xpParse   ; A = its status
-  ld c,a         ; the status
-  xor a          ; zero
-  ld (RGON),a    ; recording off
-  or c           ; accepted?
-  ret nz         ; no: the slots
-  push hl        ; the tail
-  call rgRewr    ; keyhole rewrites
-  call rgAnal    ; the descriptors
-  jr c,.pnno     ; not provable
-  ld a,(RGCOUNT)    ; the count
-  dec a          ; the value
-  call rgFits    ; a word?
-  ld de,0        ; the word entry
-  jr nc,.pnadm   ; a word
-  ld a,(RGCOUNT)    ; the count
-  dec a          ; the value
-  call rgWide    ; within 24 bits?
-  jr c,.pnno     ; no
-  ld a,1         ; the value is not
-  ld (RGCOND),a  ; narrowed
-  ld de,4        ; the C:HL entry
-
-.pnadm:
-  push de        ; the entry
-  call rgAdmit   ; the checks
-  ld a,0         ; RGCOND cleared,
-  ld (RGCOND),a  ; carry kept
-  jr c,.pnno2    ; not provable
-  call rgMark    ; truths in A
-  call rgEmit    ; HL, or C:HL
-  ld a,1         ; the printer
-  ld (MODIPR),a  ; is linked
-  ld hl,(NOUTIPR)   ; its address
-  pop de         ; the entry
-  call callRel   ; CALL it
-  ld a,$CD       ; CALL RT_PRINT
-  rst $08        ; emitted
-  ld de,RT_PRINT    ; the console's
-  call rtWord    ; relocated
-  pop hl         ; the tail
-  pop af         ; drop our return
-  jp printEnd    ; the next item
-
-.pnno2:
-  pop de         ; drop the entry
-
-.pnno:
-  pop hl         ; drop the tail
-  ret            ; the slots
+; The integer printer. PIPE.ASM's PRINT
+; computes a proven word, or a sum
+; within 24 bits, in HL or C:HL and
+; calls it, so a program that prints
+; only those has no slots, f32
+; conversion or 1,044-byte decimal
+; formatter group.
 
 ; Copy the integer printer to POS when
 ; a PRINT uses it, its address in
