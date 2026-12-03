@@ -233,14 +233,17 @@ dWord:
   pop hl         ; caller state
   ret
 
-; Emit the source record: RST 1 and the
-; line word for a line's first
-; statement, three bytes, or RST 2, the
-; line word and the statement byte for
-; a later one, four. The helper reads
-; them and returns past them. STMTID
-; then counts on. A statement past 255
-; is capacity. AF, BC and HL survive
+; Emit the source record for a line's
+; first statement: LD HL,line and LD
+; (context),HL, six bytes. No value is
+; live in a register where a line
+; starts. A later statement needs none:
+; only the line names an error, and
+; control comes back into a line only
+; after a RETURN or a NEXT, which
+; restore the line themselves. STMTID
+; counts the statements; past 255 is
+; capacity. AF, BC and HL survive
 ; token dispatch; DE changes.
 
 genCtx:
@@ -251,19 +254,15 @@ genCtx:
   or a           ; past 255?
   jp nz,capacity
   or e           ; the line's first?
-  ld a,$CF       ; RST 1
-  jr z,genCtxR
-  ld a,$D7       ; RST 2
-
-genCtxR:
+  jr nz,genCtxN  ; no: nothing
+  ld a,$21       ; LD HL,line
   rst $08
   ld de,(NUMBER)
-  rst $10        ; inline BASIC line
+  rst $10
+  ld a,$22       ; LD (context),HL
+  ld de,RT_CTX
+  call emitRt
   ld de,(STMTID)
-  ld a,e
-  or a           ; statement 0?
-  jr z,genCtxN
-  rst $08        ; the statement byte
 
 genCtxN:
   inc de         ; next statement

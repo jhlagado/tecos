@@ -190,7 +190,11 @@ rgMark:
   push af        ; kept
   call rgOp      ; its operation
   cp RG_ELEM     ; an element?
+  jr z,.mkel     ; yes
+  cp RG_E2       ; of two?
   jr nz,.mknf    ; no
+
+.mkel:
   pop de         ; drop the step
   or a           ; NZ: it can fail
   ret
@@ -308,6 +312,8 @@ rgPushA:
 rgEmLg:
   cp RG_ELEM     ; an element?
   jp z,rgEmEl
+  cp RG_E2       ; of two?
+  jp z,rgEmE2
   cp RG_MOD      ; MOD?
   jp z,rgEmMod
   cp RG_IFDV     ; / rounded down?
@@ -678,6 +684,45 @@ rgEmEl:
   ld hl,(NOUTARR)   ; the array module
   ld de,AR_ONE   ; its entry
   call callRel   ; CALL AR_ONE
+  rst $18        ; the element's value
+  DB 4,$7E,$23,$66,$6F
+  ret
+
+; Emit element step RGI of two
+; subscripts: the first in HL, the
+; second in DE, as rgDeR leaves them,
+; then LD B,D, LD C,E, EX DE,HL, LD
+; HL,cell and CALL AR_TWO, which checks
+; them and returns the element's
+; address. Then its value, LD A,(HL),
+; INC HL, LD H,(HL), LD L,A, unless the
+; step is the root and RGADR is set,
+; when the address is the value: an
+; assignment's target. Main registers
+; change.
+
+rgEmE2:
+  ld c,1         ; EX after POP
+  call rgDeR     ; HL first, DE second
+  rst $18        ; BC = the second,
+  DB 3,$42,$4B,$EB  ; DE = the first
+  ld a,(RGI)     ; this step
+  call rgValA    ; DE = its cell
+  ld a,$21       ; LD HL,cell
+  call emitW     ; emitted
+  ld hl,(NOUTARR)   ; the array module
+  ld de,AR_TWO   ; its entry
+  call callRel   ; CALL AR_TWO
+  ld a,(RGADR)   ; a target's address?
+  or a
+  jr z,.e2val    ; no: its value
+  ld a,(RGCOUNT)    ; the root?
+  dec a
+  ld hl,RGI
+  cp (hl)
+  ret z          ; the address
+
+.e2val:
   rst $18        ; the element's value
   DB 4,$7E,$23,$66,$6F
   ret

@@ -51,6 +51,8 @@ rgAnal:
   jp z,.andiv    ; MOD
   cp RG_IFDV-RG_REL
   jp z,.anfd     ; / rounded down
+  cp RG_E2-RG_REL
+  jp z,.anel2    ; two subscripts
   jp .anlog      ; AND, OR, XOR
 
 .anok:
@@ -397,6 +399,18 @@ rgAnal:
   ld hl,RGA      ; into RGA
   call rgExp     ; its range
   ld hl,RGA      ; the range
+  call rgClW     ; as a word
+  ret c          ; never one
+  jp .anld       ; any word
+
+; Two subscripts, each a word.
+
+.anel2:
+  call rgAnLR    ; RGA left, RGB right
+  ld hl,RGA      ; the first
+  call rgClW     ; as a word
+  ret c          ; never one
+  ld hl,RGB      ; the second
   call rgClW     ; as a word
   ret c          ; never one
   jp .anld       ; any word

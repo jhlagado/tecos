@@ -11,7 +11,8 @@ A name ending in `%`, or one made integer by `DEFINT`, holds a whole
 number from -32768 to 32767. These statements are compiled as 16-bit code
 when every operand in them is an integer variable, an element of an
 integer array, or a whole number from 0 to 32767. An element has one
-subscript, itself an integer variable or a whole number, as in `x%(i%)`:
+subscript, itself an integer variable or a whole number, as in `x%(i%)`,
+or two integer subscripts, as in `a%(x%, y% + 1)`:
 
 | Form | Example |
 | --- | --- |
@@ -57,7 +58,8 @@ Measured on the emulated TEC-1G, in T-states (4,000 is a millisecond):
 | `q% = c% / b%` | about 1,600 |
 | `IF x% > 232 THEN` | about 160 |
 | An integer element in one of those, `x%(i%)` | about 270 more |
-| `NEXT` on an integer variable | about 900 |
+| An element with two subscripts, `a%(x%, y%)` | about 550 more |
+| `NEXT` on an integer variable | about 640 |
 | `NEXT` on an f32 variable counting in whole numbers | about 2,100 |
 | `NEXT` on an f32 variable with a fraction in its step | about 4,100 |
 | `y = d + 1` in f32 | about 3,000 |

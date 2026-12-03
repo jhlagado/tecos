@@ -326,6 +326,91 @@ FPFULL:
 
 FORNEXT:
   ld (FORVAR),hl
+
+; The usual case first: the newest
+; frame is an integer loop, for this
+; variable or for NEXT alone, and its
+; step is positive. The sum is stored
+; and compared with the limit here,
+; and FNTEST decides with B = 1, the
+; step's sign, and C = 1 when the sum
+; is past the limit. Anything else
+; takes the general path.
+
+  ld hl,(CTHEAD)    ; the newest frame
+  ld a,h
+  or l           ; any?
+  jr z,FNGEN
+  ld (FORFRM),hl
+  ld a,(hl)      ; its tag
+  cp 3           ; an integer loop?
+  jr nz,FNGEN
+  inc hl
+  inc hl
+  inc hl         ; its cell, +3
+  ld e,(hl)
+  inc hl
+  ld d,(hl)      ; DE = its cell
+  ld bc,(FORVAR)    ; the one asked for
+  ld a,b
+  or c           ; NEXT alone?
+  jr z,FNFC      ; then any loop
+  ld a,c
+  cp e           ; this variable's?
+  jr nz,FNGEN
+  ld a,b
+  cp d
+  jr nz,FNGEN
+
+FNFC:
+  ld bc,9        ; +4 to +13
+  add hl,bc      ; the step
+  ld c,(hl)
+  inc hl
+  ld b,(hl)      ; BC = the step
+  bit 7,b        ; negative?
+  jr nz,FNGEN
+  ld a,b
+  or c           ; zero?
+  jr z,FNGEN
+  ex de,hl       ; HL = the cell
+  ld a,(hl)
+  inc hl
+  push hl        ; its high byte
+  ld h,(hl)
+  ld l,a         ; HL = the variable
+  or a           ; no carry in
+  adc hl,bc      ; plus the step
+  pop de         ; its high byte
+  jp pe,FNIOVF   ; past 32767
+  ex de,hl       ; DE = the sum
+  ld (hl),d      ; stored back
+  dec hl
+  ld (hl),e
+  ld hl,(FORFRM)
+  ld bc,9        ; the limit, +9
+  add hl,bc
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a         ; HL = the limit
+  or a           ; no borrow in
+  sbc hl,de      ; limit - sum
+  ld b,1         ; the step's sign
+  ld c,b         ; past: done
+  jp pe,FNFV     ; the sign turned
+  jp m,FNTEST    ; below the sum: done
+  dec c          ; else on
+  jp FNTEST
+
+FNFV:
+  jp p,FNTEST    ; below after all
+  dec c          ; else on
+  jp FNTEST
+
+; The general path.
+
+FNGEN:
   call FFIND     ; HL = the FOR frame
   jp c,FNNONE
   ld (FORFRM),hl

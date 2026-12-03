@@ -30,6 +30,7 @@ pRec:
   xor a          ; zero
   ld (RGCOUNT),a    ; no records yet
   ld (RGK),a     ; no f32 literals
+  ld (RGADR),a   ; values, not places
   call xpSpan    ; HL, B = the rest
   call xpParse   ; A = its status
   ld c,a         ; the status
@@ -39,7 +40,9 @@ pRec:
   jp xpStat      ; else its error
 
 ; Z when every record is an integer
-; step, else NZ. A, B and HL change.
+; step, an integer element of two
+; subscripts among them, else NZ. A, B
+; and HL change.
 
 pInts:
   ld a,(RGCOUNT)    ; the count
@@ -49,8 +52,12 @@ pInts:
   ld a,b         ; the next one down
   dec a          ; its index
   call rgOp      ; its operation
+  cp RG_E2       ; two subscripts?
+  jr z,.innx     ; an integer's
   cp RG_FVAR     ; an f32 step?
   jr nc,.inno    ; yes
+
+.innx:
   djnz .inlp     ; the rest
   xor a          ; Z: integers alone
   ret
@@ -663,11 +670,13 @@ pXpr:
 ; from -32768 to 65535 left in HL, or a
 ; byte, A = 9, left in A. A whole
 ; number alone is LD HL,n or, to 255,
-; LD A,n. A value the range pipeline
-; proves a word is computed in HL, a
-; byte then checked, LD A,H, OR A, JP
-; NZ to ILLEGAL QUANTITY, unless it is
-; proved one, and LD A,L. Else the f32
+; LD A,n. A word the range pipeline
+; proves one is computed in HL. A byte
+; is computed as an integer store
+; computes its value, checked to fit a
+; word, then LD A,H, OR A, JP NZ to
+; ILLEGAL QUANTITY, unless it is proved
+; a byte, and LD A,L. Else the f32
 ; code puts it in T0, made
 ; a word by F32ADR, LD HL,(T0), or a
 ; checked byte by F32I16, LD A,(T0). Z
@@ -716,11 +725,19 @@ pArg:
   call pXSel     ; slots, errors
   call pInts     ; integers alone?
   jr nz,.agf     ; no: f32 code
-  call pWord     ; a proven word?
-  jr c,.agre     ; no
   ld a,(PCTX)    ; a byte?
   cp 9
-  jr nz,.agw     ; no: in HL
+  jr z,.agb      ; yes: checked
+  call pWord     ; a proven word?
+  jr c,.agre     ; no
+  jr .agw        ; in HL
+
+.agb:
+  call rgRewr    ; keyhole rewrites
+  call rgAnal    ; the descriptors
+  call nc,rgAdmit   ; the checks
+  jr c,.agre     ; not provable
+  call rgMark    ; truths in A
   ld a,(RGCOUNT)    ; the root's
   dec a          ; descriptor
   call rgFct
@@ -810,7 +827,10 @@ pXSel:
 ; one integer subscript is computed in
 ; HL, or loaded into DE when it is a
 ; literal or a variable, and AR_ONE
-; gives the address; else
+; gives the address. Two integer
+; subscripts are emitted as the value
+; of the element, with RGADR set, so
+; AR_TWO's address is left in HL. Else
 ; F32LET.ASM's element code, which ends
 ; with AR_ADR or AR_DIM. Z with A = 0.
 ; Main registers change.
@@ -819,12 +839,14 @@ pArr:
   call pRec      ; recorded
   ld a,(XPAMODE)    ; DIM?
   dec a
-  jr nz,.arf     ; DIM: the f32 code
+  jp nz,.arf     ; DIM: the f32 code
   ld a,(RGCOUNT)    ; the root
   dec a
   call rgOp      ; its operation
+  cp RG_E2       ; two int subscripts?
+  jr z,.ar2
   cp RG_ELEM     ; one int subscript?
-  jr nz,.arf     ; no
+  jp nz,.arf     ; no
   ld a,(RGCOUNT)    ; the root
   dec a
   ld (RGCOUNT),a    ; dropped
@@ -874,6 +896,28 @@ pArr:
   rst $08
   xor a          ; Z, status 0
   ret
+
+.ar2:
+  call pInts     ; integers alone?
+  jr nz,.arf     ; no: the f32 code
+  call rgRewr    ; keyhole rewrites
+  call rgAnal    ; the descriptors
+  call nc,rgAdmit   ; narrowed
+  jr c,.ar2re    ; not provable
+  call rgMark    ; truths in A
+  ld a,1         ; the root's address
+  ld (RGADR),a
+  call rgEmit    ; in HL
+  xor a          ; values again
+  ld (RGADR),a
+  ld a,$E5       ; PUSH HL
+  rst $08
+  xor a          ; Z, status 0
+  ret
+
+.ar2re:
+  call pRec      ; again, unrewritten
+  jr .arf        ; the f32 code
 
 .arre:
   pop de         ; drop the cell

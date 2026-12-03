@@ -309,12 +309,15 @@ RGF       EQU   RGCOND+1
 
 ; PCTX is how PIPE.ASM's value is used,
 ; PSMADE nonzero when it made a string,
+; RGADR nonzero when the root element
+; is a target, wanted as its address,
 ; and RGPOOL the f32 bytes of up to
 ; eight literals that are not words.
 
 PCTX      EQU   RGF+2
 PSMADE    EQU   PCTX+1
-RGPOOL    EQU   PSMADE+1
+RGADR     EQU   PSMADE+1
+RGPOOL    EQU   RGADR+1
 STKBASE   EQU   RGPOOL+32
 
 ; The compiler's stack: 256 bytes. The

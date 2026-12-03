@@ -53,9 +53,11 @@ RG_IFDV   EQU   15
 ; plus 16 times its kind, 0 for f32 or
 ; 1 for an integer, plus its subscript
 ; count, and its word the array's cell.
-; Only F32LET.ASM's code takes it.
+; Two integer subscripts, RG_E2, are
+; also integer code's: AR_TWO's.
 
 RG_ELG    EQU   $40
+RG_E2     EQU   RG_ELG+$12
 
 ; The f32 steps: an f32 variable, its
 ; word the source of its name, a literal

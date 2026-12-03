@@ -81,6 +81,102 @@ AR_GET:
 
 ; Return HL at the element of the
 ; integer array whose cell is HL, for
+; the subscripts DE and BC, signed
+; words, the first in DE. A negative
+; one is ILLEGAL QUANTITY. An array made
+; with two, both inside their bounds,
+; is answered here: block + 6 + (second
+; * first size + first) * 2, the
+; product by the second's bits when it
+; is a byte, the subscripts kept in
+; registers. Else AR_ADR, for the array
+; to be made or the error raised. Main
+; registers change.
+
+AR_TWO:
+  ld a,d
+  or b           ; either negative?
+  jp m,ARIQ
+  push hl        ; the cell
+  ld a,(hl)
+  inc hl
+  ld h,(hl)
+  ld l,a         ; HL = the block
+  or h           ; made yet?
+  jr z,ARTWOG
+  ld a,(hl)
+  cp 2           ; made with two?
+  jr nz,ARTWOG
+  push de        ; the first
+  inc hl
+  inc hl         ; the first size
+  ld a,e
+  sub (hl)
+  ld e,(hl)      ; flags kept
+  inc hl
+  ld a,d
+  sbc a,(hl)     ; first - size
+  ld d,(hl)      ; DE = first size
+  jr nc,ARTWOX   ; outside
+  inc hl
+  ld a,c
+  sub (hl)       ; the second size
+  inc hl
+  ld a,b
+  sbc a,(hl)     ; second - size
+  jr nc,ARTWOX   ; outside
+  inc hl         ; the elements
+  ex (sp),hl     ; HL = the first
+  ld a,b
+  or a           ; the second a byte?
+  jr nz,ARTWOW   ; no: the long way
+  or c           ; A = the second
+
+; The product of the second and the
+; size, added to the first in HL, one
+; bit of the second at a time from the
+; right while any are left: SRL sets Z
+; with the last, which ADD HL,DE keeps.
+
+ARTWOL:
+  srl a          ; the next bit
+  jr nc,ARTWOS   ; clear
+  add hl,de      ; set: the size
+
+ARTWOS:
+  jr z,ARTWOD    ; no bits left
+  sla e
+  rl d           ; the size doubles
+  jr ARTWOL
+
+ARTWOW:
+  push hl        ; the first
+  ld h,b
+  ld l,c         ; the second
+  call ARMUL     ; times the size
+  pop de
+  add hl,de      ; plus the first
+
+ARTWOD:
+  add hl,hl      ; two bytes each
+  pop de         ; the elements
+  add hl,de      ; the element
+  pop de         ; drop the cell
+  ret
+
+ARTWOX:
+  pop de         ; the first
+
+ARTWOG:
+  pop hl         ; the cell
+  ld (ARSUBS),de
+  ld (ARSUBS+5),bc
+  ld de,ARSUBS   ; two slots
+  ld bc,$0202    ; two, size 2
+  jp AR_ADR
+
+; Return HL at the element of the
+; integer array whose cell is HL, for
 ; the one subscript in DE, a signed
 ; word. A negative subscript is ILLEGAL
 ; QUANTITY. An array already made with
@@ -543,6 +639,7 @@ AROOMM:   DB    "?OUT OF MEMORY"
           DB    " ERROR IN "
 AROOMN    EQU   $-AROOMM
 ARWORD:   DW    0
+ARSUBS:   DB    0,0,0,0,0,0,0
 ARCELL:   DW    0
 ARSLOT:   DW    0
 ARBLOCK:  DW    0

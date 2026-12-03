@@ -142,7 +142,8 @@ rgOne:
 ; Z when step A is narrowed: the result
 ; but an IF's condition, or an operand
 ; of \, MOD, NOT, AND, OR or XOR, or a
-; subscript. A, C and HL change.
+; subscript, of one or two. A, C and HL
+; change.
 
 rgNarr:
   ld c,a         ; the step
@@ -167,6 +168,8 @@ rgNarr:
   cp RG_MOD      ; MOD?
   ret z
   cp RG_ELEM     ; a subscript?
+  ret z
+  cp RG_E2       ; one of two?
   ret z
   cp RG_AND      ; AND, OR, XOR?
   jr c,.nrno     ; below
