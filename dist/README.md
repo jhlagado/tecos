@@ -9,9 +9,9 @@ host compiler produced any of them. They are development builds, not a
 release.
 
 `BAZ.COM` is the interpreter, built by `tools/build-baz.mjs` from
-`src/baz` with the TAS the Tecos card carries, TAS `fdd21f5`
-(SHA-256 `78541bbd…`), given as its fourth argument. The harness's own
-TAS gives the same bytes. It runs a `.BAS` file straight from disk,
+`src/baz` with the harness's build TAS, `9f3fa5c` (SHA-256 `570b7670…`),
+the TAS the Tecos card pins. None of these files needs TAS to run.
+It runs a `.BAS` file straight from disk,
 `BAZ NAME`, with the runtime library built in, so it needs no
 `BAZC.RTL`. It runs every statement and function BAZC compiles,
 `DEF CALL`, `CALL` and `REG` included. What BAZC refuses as not
