@@ -76,6 +76,7 @@
     "finish",
     "reportMp",
     "synErr",
+    "cplxErr",
     "cError",
     "prDec",
     "rstSwap",

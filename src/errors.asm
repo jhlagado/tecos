@@ -321,6 +321,15 @@ typErr:
   ld b,NTYLEN
   jr cError
 
+; An expression past the recording's
+; window: more than RG_MAX steps or
+; eight literals that are not words.
+
+cplxErr:
+  ld hl,CfcMsg   ; ?FORMULA TOO COMPLEX
+  ld b,CFCLEN
+  jr cError
+
 overR:
   ld hl,NovMsg   ; ?OVERFLOW
   ld b,NOVLEN

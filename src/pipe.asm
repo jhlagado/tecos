@@ -142,11 +142,12 @@ pToF:
   jp i16Call     ; relocated
 
 ; When the value is one integer
-; variable or constant, emit its f32 at
-; DE with Z: LD HL,cell, LD DE,place and
-; CALL I16F32 for a variable; a
-; constant's f32 bytes, LD HL, LD
-; (DE),HL, LD HL and LD (DE+2),HL.
+; variable, constant or f32 literal,
+; emit its f32 at DE with Z: LD HL,cell,
+; LD DE,place and CALL I16F32 for a
+; variable; a literal's f32 bytes, LD
+; HL, LD (DE),HL, LD HL and LD
+; (DE+2),HL.
 ; Else NZ with nothing emitted. Main
 ; registers change.
 
@@ -158,6 +159,8 @@ pConst:
   call rgOp      ; record 0's operation
   cp RG_LOAD     ; a variable?
   jr z,.pcv      ; yes
+  cp RG_FLIT     ; an f32 literal?
+  jr z,.pcf
   cp RG_CONST    ; a constant?
   pop hl         ; the place
   ret nz         ; no
@@ -165,6 +168,11 @@ pConst:
   xor a          ; record 0
   call rgValA    ; DE = its word
   call rgWtoF    ; DE:HL = its f32
+
+; Its f32 DE:HL stored at the place on
+; the stack.
+
+.pcst:
   ex de,hl       ; DE = the low word
   ex (sp),hl     ; the high one kept
   push hl        ; the place
@@ -186,6 +194,27 @@ pConst:
   call emitW
   xor a          ; Z: stored
   ret
+
+; An f32 literal: its bytes from RGPOOL.
+
+.pcf:
+  xor a          ; record 0
+  call rgValA    ; E = its number
+  ld a,e         ; 4 bytes each
+  add a,a
+  add a,a
+  ld hl,RGPOOL   ; its bytes
+  call rgIdx
+  ld e,(hl)      ; the low word
+  inc hl
+  ld d,(hl)
+  inc hl
+  ld a,(hl)      ; the high word
+  inc hl
+  ld h,(hl)
+  ld l,a
+  ex de,hl       ; DE:HL
+  jr .pcst       ; stored
 
 .pcv:
   call intHooks  ; the conversions
@@ -267,6 +296,14 @@ pLet:
   call pRec      ; again, unrewritten
 
 .lf32:
+  ld a,(PCTX)    ; an f32 target?
+  or a
+  jr nz,.lfe     ; no
+  ld de,(TARGCELL)  ; a literal alone
+  call pConst    ; stored?
+  jr z,.ldone
+
+.lfe:
   call f32Emit   ; the code
   jr .ldone
 
@@ -569,6 +606,10 @@ pXpr:
 
 .xf32:
   call pXSel     ; slots, errors
+  xor a          ; a literal alone
+  call fTAddr    ; to T0?
+  call pConst
+  jr z,.xdone
   call f32Emit   ; the value in T0
   ld a,(RGCOUNT)    ; its type, 1 a
   dec a          ; string

@@ -58,11 +58,9 @@ qlEnd:
 ; Compile an assignment, with HL at the
 ; target's name, past LET if it is
 ; written. The target's cell is bound
-; first. An f32 literal alone into an
-; f32 target is stored directly; every
-; other value goes to exprLet. Jumps on
-; to the next statement. Main registers
-; change.
+; first, then exprLet compiles it.
+; Jumps on to the next statement. Main
+; registers change.
 
 tryLet:
   ld (ARSTART),hl
@@ -79,24 +77,10 @@ tryLet:
   inc hl         ; past =
   rst $20
 
-; The value's source, which exprLet
-; parses again from the start.
+; The value's source.
 
   ld (XPSOURCE),hl
-  ld a,(TARGTYPE)
-  or a           ; an f32 target?
-  jp nz,exprLet  ; no: the pipeline
-  ld a,(hl)      ; a string literal is
-  cp 34          ; not a numeric one
-  jp z,exprLet
-  call nGetLit   ; a numeric literal?
-  or a           ; 1 is out of range,
-  jp nz,exprLet  ; 2 not a literal
-  call xpHasOp   ; an operator follows,
-  jp nz,exprLet  ; so precedence counts
-  call vBound    ; nothing else follows
-  call nGenVal   ; store the f32 value
-  jp nextStmt
+  jp exprLet     ; the pipeline
 
 ; Return when the statement ends at HL,
 ; after spaces: the line's end, a colon

@@ -374,9 +374,11 @@ rgArgTy:
   ret
 
 ; With Z, from rgRed: when the last
-; record is the literal 32768, which is
-; not a word, make it the word -32768,
-; then return status 0 to the parser,
+; record is an f32 literal, negate it
+; there: 32768, which is not a word,
+; becomes the word -32768, and any
+; other has its sign flipped, exactly.
+; Then return status 0 to the parser,
 ; dropping our return; else NZ. Main
 ; registers change.
 
@@ -413,9 +415,12 @@ rgNeg8:
   jp xpCbOk      ; status 0
 
 .n8no:
-  pop hl         ; drop it
-  or 1           ; NZ
-  ret
+  ld a,(hl)      ; its sign flipped
+  xor $80
+  ld (hl),a
+  pop hl         ; drop the record
+  pop af         ; our return
+  jp xpCbOk      ; status 0
 
 ; The array callback while recording,
 ; entered by JP from xpArray: an

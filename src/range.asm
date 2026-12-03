@@ -240,7 +240,7 @@ rgAtom:
 .flit:
   ld a,(RGK)     ; literals so far
   cp 8           ; room?
-  jr nc,.no
+  jp nc,cplxErr  ; else too complex
   ld e,a         ; its number
   inc a
   ld (RGK),a     ; one more
@@ -384,16 +384,15 @@ RgOps:    DB    $D0,RG_NEG,$A8,RG_NOT
   DB $DC,RG_XOR,$DD,RG_MOD,$AD,RG_FDIV
   DB $AE,RG_FPOW
 
-; Append record A with word DE. Carry
-; when RGRECS is full. Main registers
-; but DE change.
+; Append record A with word DE, carry
+; clear. RGRECS full is FORMULA TOO
+; COMPLEX. Main registers but DE change.
 
 rgAdd:
   ld c,a         ; the operation
   ld a,(RGCOUNT)    ; records so far
   cp RG_MAX      ; full?
-  ccf            ; carry when full
-  ret c          ; no room
+  jp nc,cplxErr  ; too complex
   inc a          ; one more
   ld (RGCOUNT),a    ; one more
   dec a          ; its index
