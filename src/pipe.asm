@@ -39,28 +39,6 @@ pRec:
   xor a          ; zero
   ld (RGON),a    ; recording off
   or c           ; Z: accepted
-  ret nz         ; refused
-  push hl        ; for now, a value
-  push bc        ; with a string stays
-  ld a,(RGCOUNT)    ; on the slots
-  ld b,a         ; each record
-
-.rcs:
-  ld a,b         ; this one
-  dec a          ; its index
-  call rgType    ; a string?
-  or a           ; a string?
-  jr nz,.rcno    ; refused
-  djnz .rcs      ; the rest
-  pop bc         ; back
-  pop hl
-  xor a          ; Z: accepted
-  ret
-
-.rcno:
-  pop bc         ; back
-  pop hl
-  or 1           ; NZ: refused
   ret
 
 ; Z when every record is an integer
@@ -82,6 +60,27 @@ pInts:
 
 .inno:
   or a           ; NZ, as RG_FVAR > 0
+  ret
+
+; Z when the value's type is the
+; target's: a string for PCTX 7, else a
+; number. A changes.
+
+pTyOk:
+  push hl        ; kept
+  ld a,(RGCOUNT)    ; the root
+  dec a
+  call rgType    ; 1 a string
+  ld l,a
+  ld a,(PCTX)    ; a string target?
+  cp 7
+  ld a,1
+  jr z,.tyc
+  xor a          ; a number
+
+.tyc:
+  cp l           ; the same?
+  pop hl
   ret
 
 ; For an integer target: a root / of
@@ -213,16 +212,23 @@ pConst:
 ; registers change.
 
 pLet:
-  ld a,(TARGTYPE)   ; an f32 or an
-  cp 2           ; integer target?
-  ret nc         ; a string: no
+  ld a,(TARGTYPE)   ; 0 f32, 1 integer,
+  cp 2           ; 2 string: PCTX 7
+  jr nz,.lk
+  ld a,7
+
+.lk:
   ld (PCTX),a    ; how it is stored
   call pRec      ; recorded?
   ret nz         ; no
   call spendSt   ; nothing after it?
   ret nz         ; more follows
+  call pTyOk     ; the target's type?
+  ret nz         ; no: the slots say so
   push hl        ; the source cursor
-  ld a,(PCTX)    ; an integer target?
+  ld a,(PCTX)    ; a string?
+  cp 7
+  jr z,.lstr
   or a           ; an integer target?
   jr z,.lint     ; no: an f32 one
   call pFdiv     ; / rounded down?
@@ -264,6 +270,22 @@ pLet:
 
 .lf32:
   call f32Emit   ; the code
+  jr .ldone
+
+; A string: its descriptor from T0 to
+; the target, LD HL,T0, LD DE,cell, LD
+; BC,3, LDIR.
+
+.lstr:
+  call f32Emit   ; the value in T0
+  xor a          ; LD HL,T0
+  call fTAddr
+  rst $28
+  ld de,(TARGCELL)  ; LD DE,cell
+  ld a,$11
+  call emitW
+  rst $18        ; LD BC,3: LDIR
+  DB 5,$01,3,0,$ED,$B0
 
 .ldone:
   pop hl         ; the cursor
@@ -295,9 +317,15 @@ pIf:
   cp $A7         ; THEN?
   jr z,.ifk
   cp $89         ; or GOTO?
-  jr nz,.ifn
+  jp nz,.ifn
 
 .ifk:
+  ld a,2         ; a number, not a
+  ld (PCTX),a    ; string
+  push hl
+  call pTyOk     ; a number?
+  pop hl
+  jr nz,.ifn     ; no: the slots
   push hl        ; after it
   call pInts     ; integers alone?
   jr nz,.iff     ; no: f32 code
@@ -330,6 +358,10 @@ pIf:
   dec a
   call rgOp      ; its operation
   cp RG_REL      ; a relation's -1/0?
+  jr z,.ifrl
+  cp RG_SREL     ; or a string one's?
+
+.ifrl:
   push af        ; Z if so
   xor a          ; T0
   call fTAddr    ; DE = T0
@@ -451,7 +483,31 @@ pPrint:
   call f32Emit   ; the value in T0
   xor a          ; T0
   call fTAddr    ; DE = T0
-  call nGenDisp  ; shown
+  push de        ; T0
+  ld a,(RGCOUNT)    ; a string?
+  dec a
+  call rgType    ; its type
+  pop de
+  or a           ; a string?
+  jr nz,.pstr
+  call nGenDisp  ; a number shown
+  jr .pdone
+
+; A string: LD A,(T0), LD B,A, LD
+; HL,(T0+1), CALL RT_PRINT.
+
+.pstr:
+  ld a,$3A       ; LD A,(T0)
+  call emitW
+  ld a,$47       ; LD B,A
+  rst $08
+  inc de         ; LD HL,(T0+1)
+  ld a,$2A
+  call emitW
+  ld a,$CD       ; CALL RT_PRINT
+  rst $08
+  ld de,RT_PRINT
+  call rtWord
 
 .pdone:
   pop hl         ; the tail
@@ -502,10 +558,17 @@ pXpr:
 .xf32:
   call pXSel     ; slots, errors
   call f32Emit   ; the value in T0
+  ld a,(RGCOUNT)    ; its type, 1 a
+  dec a          ; string
+  call rgType
+  jr .xty
 
 .xdone:
   xor a          ; a number
+
+.xty:
   ld (XPRTYPE),a
+  xor a          ; T0
   call fTAddr    ; DE = T0, slot 0's
   pop bc         ; B, HL after it
   pop hl

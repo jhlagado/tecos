@@ -1024,11 +1024,7 @@
   ],
   "src/f32let.asm": [
     "f32Emit",
-    "fMarks",
-    "fSubX",
-    "fElArgs",
-    "fElRoot",
-    "fArCall",
+    "fEnd",
     "fPush",
     "fPop",
     "fSelf",
@@ -1050,6 +1046,7 @@
   "src/pipe.asm": [
     "pRec",
     "pInts",
+    "pTyOk",
     "pFdiv",
     "pWord",
     "pToF",
@@ -1074,5 +1071,36 @@
     "rgArgTy",
     "rgNeg8",
     "rgArr"
+  ],
+  "src/stremit.asm": [
+    "fTags",
+    "fStr",
+    "fsKey",
+    "fsPush",
+    "fsCat",
+    "fsRel",
+    "fsTwo",
+    "fsPop2",
+    "fsCall",
+    "fsFn",
+    "fsLen",
+    "fsNum",
+    "fsVal",
+    "fsChr",
+    "fsStg",
+    "fsStr",
+    "fsMake",
+    "fsHex",
+    "fsArg0",
+    "fsHlP",
+    "fByteX"
+  ],
+  "src/f32elem.asm": [
+    "fMarks",
+    "fByteA",
+    "fSubX",
+    "fElArgs",
+    "fElRoot",
+    "fArCall"
   ]
 }

@@ -20,7 +20,7 @@
 ; assembly if the code passes BSSBASE,
 ; which then has to move up.
 
-BSSBASE   EQU   $6700
+BSSBASE   EQU   $6B00
 
 ; The build tools set RECEIPTS to 1 in a
 ; probe assembly that appends the
@@ -217,6 +217,8 @@ nextPass:
 %include "RGLOGIC.ASM"
 %include "RGTYPE.ASM"
 %include "F32LET.ASM"
+%include "STREMIT.ASM"
+%include "F32ELEM.ASM"
 %include "PIPE.ASM"
 %include "INTPRT.ASM"
 %include "NAMES.ASM"
