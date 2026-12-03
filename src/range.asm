@@ -162,8 +162,7 @@ rgAtom:
 
 .put:
   call rgAdd     ; record it
-  jp nc,xpAtomOk    ; HL, B after it
-  jr .no         ; no room
+  jp xpAtomOk    ; status 0
 
 .nop:
   pop de         ; drop the source
@@ -291,9 +290,9 @@ rgAtom:
 ; Negation, NOT, + - * / ^ \ MOD, a
 ; relation, AND, OR, XOR and the
 ; functions of one f32 are recorded,
-; status 0, and anything else is 2.
-; xpArray records an element, through
-; rgArr.
+; status 0, and anything else is 2. An
+; operand of the wrong type is TYPE
+; MISMATCH.
 
 rgRed:
   ld a,(XPGOP)   ; the operator
@@ -309,7 +308,7 @@ rgRed:
   ld d,0         ; its high byte
   ld a,c         ; the right's type
   cp b           ; the left's?
-  jr nz,.rno     ; mixed: refused
+  jp nz,typErr   ; mixed: TYPE MISMATCH
   or a           ; two strings?
   ld a,RG_REL    ; numbers
   jr z,.rput
@@ -327,7 +326,7 @@ rgRed:
 .rnum:
   ld a,c         ; the top a string?
   or a
-  jr nz,.rno     ; refused
+  jp nz,typErr   ; TYPE MISMATCH
   ld a,(XPGOP)   ; the operator
   cp $D0         ; unary: the top one
   jr z,.rf0      ; alone
@@ -341,7 +340,7 @@ rgRed:
 .rbin:
   ld a,b         ; the left a string?
   or a
-  jr nz,.rno     ; refused
+  jp nz,typErr   ; TYPE MISMATCH
   ld a,(XPGOP)   ; the operator
 
 .rf0:
@@ -377,7 +376,6 @@ rgRed:
 
 .rput:
   call rgAdd     ; append it
-  jr c,.rno      ; no room
   jp xpCbOk      ; status 0
 
 .rno:

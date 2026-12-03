@@ -167,8 +167,7 @@ RgOpers:  DB    0,0,0,1,1,2,2,2,2,2
 ; at the token: a word register is the
 ; word in the support block, RG_REG; a
 ; byte one that word AND 255, and the
-; carry the flags' AND 1. Status 0, or
-; 2 with no room.
+; carry the flags' AND 1. Status 0.
 
 rgReg:
   call regArg    ; C, B: where, what
@@ -178,7 +177,6 @@ rgReg:
   ld a,RG_REG    ; its word
   call rgAdd
   pop bc
-  jp c,xpAunsUp  ; no room
   ld a,b         ; a word?
   dec a
   jp z,xpAtomOk  ; done
@@ -186,27 +184,24 @@ rgReg:
   ld d,0         ; 1 the carry's
   ld a,RG_CONST
   call rgAdd
-  jp c,xpAunsUp
   ld a,RG_AND    ; AND it
   call rgAdd
-  jp c,xpAunsUp
   jp xpAtomOk    ; status 0
 
 ; FN's closing bracket while recording,
 ; its cell in XPARCEL: a number
-; argument is recorded, RG_FN, and
-; anything else is status 2.
+; argument is recorded, RG_FN, and a
+; string is TYPE MISMATCH.
 
 rgFn:
   call rgTops    ; C = its type
   ld a,c
   or a           ; a number?
-  jp nz,xpAunsUp
+  jp nz,typErr   ; else TYPE MISMATCH
   ld de,(XPARCEL)   ; its cell
   ld a,RG_FN
   call rgAdd     ; recorded
-  jp nc,xpCbOk   ; status 0
-  jp xpAunsUp    ; no room
+  jp xpCbOk      ; status 0
 
 ; The callback at a function's closing
 ; bracket while recording, the token
@@ -214,8 +209,10 @@ rgFn:
 ; MID$ by XpSfTab's rules, STRING$,
 ; HEX$, PEEK, INP, POS, FRE and VARPTR
 ; of a variable or element are
-; recorded, RG_SFN; any other, a wrong
-; count or type, is status 2.
+; recorded, RG_SFN. A wrong count is
+; SYNTAX, status 1, a wrong type TYPE
+; MISMATCH, and any other function
+; status 2.
 
 rgSFn:
   pop af         ; the function
@@ -258,31 +255,30 @@ rgSFn:
   jr c,.sfno
   ld b,d         ; each argument's type
   call rgArgTy   ; against C's bits
-  jr nz,.sfno
+  jp nz,typErr   ; a wrong one
   pop de         ; token and count
 
 .sfput:
   ld a,RG_SFN    ; recorded
   call rgAdd
-  jp nc,xpCbOk   ; status 0
-  jp xpAunsUp    ; no room
+  jp xpCbOk      ; status 0
 
 .sfno:
   pop de         ; drop them
-  jp xpAunsUp    ; status 2
+  jp xpCbsyn     ; status 1, SYNTAX
 
 ; STRING$(n, c or c$): n a number.
 
 .sfstg:
   ld a,d         ; two?
   cp 2
-  jp nz,xpAunsUp
+  jp nz,xpCbsyn  ; else SYNTAX
   push de
   call rgTops    ; B = n's type
   pop de
   ld a,b
   or a           ; a number?
-  jp nz,xpAunsUp
+  jp nz,typErr   ; else TYPE MISMATCH
   jr .sfput
 
 ; VARPTR: one argument, a variable or
@@ -291,7 +287,7 @@ rgSFn:
 .sfvp:
   ld a,d         ; one?
   dec a
-  jp nz,xpAunsUp
+  jp nz,xpCbsyn  ; else SYNTAX
   push de
   ld a,(RGCOUNT)    ; its root
   dec a
@@ -307,7 +303,7 @@ rgSFn:
   jr z,.sfput
   cp RG_ELG
   jr nc,.sfput
-  jp xpAunsUp    ; else status 2
+  jp xpCbsyn     ; else SYNTAX
 
 ; HEX$, PEEK, INP, POS and FRE: one
 ; number.
@@ -315,13 +311,13 @@ rgSFn:
 .sfhex:
   ld a,d         ; one?
   dec a
-  jp nz,xpAunsUp
+  jp nz,xpCbsyn  ; else SYNTAX
   push de
   call rgTops    ; C = its type
   pop de
   ld a,c
   or a           ; a number?
-  jp nz,xpAunsUp
+  jp nz,typErr   ; else TYPE MISMATCH
   jr .sfput
 
 ; Z when the top B values' types match
@@ -424,7 +420,7 @@ rgNeg8:
 rgArr:
   ld a,(XPARN)   ; the subscripts
   call rgNums    ; numbers?
-  jp nz,xpAunsUp    ; no: status 2
+  jp nz,typErr   ; no: TYPE MISMATCH
   ld de,(XPARCEL)   ; its cell
   ld a,(XPARN)   ; subscripts
   ld c,a         ; kept
@@ -449,5 +445,4 @@ rgArr:
 
 .ag2:
   call rgAdd     ; record it
-  jp nc,xpCbOk   ; status 0
-  jp xpAunsUp    ; no room: status 2
+  jp xpCbOk      ; status 0
