@@ -789,8 +789,8 @@ function onStarter(command, { logged = "B" } = {}) {
   if (put) {
     assert.equal(file.length, 4096); assert.deepEqual(file, putBytes(16), "all sixteen pages hold PUT's known bytes");
   } else {
-    assert.match(text, /COM written\r\n/); assert.equal(file.length, 17152);
-    assert.equal(sha(file), "a5c9e006667984f7dc520caacc222729876c09d216722860a3018d5a98b92e41", "the complete pinned compiler result");
+    assert.match(text, /COM written\r\n/); assert.equal(file.length, 14592);
+    assert.equal(sha(file), "caef3fc73bd76c2dc13d48c3e49ab930b05896135689127fb0ba348b959070b3", "the complete pinned compiler result");
   }
   for (const c of t.commits) {
     assert.ok(c.published.length <= file.length);
@@ -812,14 +812,14 @@ function onStarter(command, { logged = "B" } = {}) {
 function checkBounceWrites(b) {
   const data = b.writes.map((block, i) => [block, b.fn[i]]).filter(([block]) => !b.dir.has(block));
   const times = data.reduce((n, [block]) => n.set(block, (n.get(block) ?? 0) + 1), new Map());
-  // The independently hash-checked 17,152-byte COM has 134 CP/M records:
-  // 33 complete 512-byte blocks and a final block of two.
-  assert.equal(times.size, 34);
-  assert.deepEqual([...times.values()].sort((a,b)=>a-b), [2,...Array(33).fill(4)],
+  // The independently hash-checked 14,592-byte COM has 114 CP/M records:
+  // 28 complete 512-byte blocks and a final block of two.
+  assert.equal(times.size, 29);
+  assert.deepEqual([...times.values()].sort((a,b)=>a-b), [2,...Array(28).fill(4)],
     "full blocks progress four acknowledged versions; the final block, of two records, twice");
-  // On a 2 MiB volume one directory entry holds the file, so the directory
-  // is committed four times (six with the two extents of the 1 MiB volume).
-  assert.equal(data.length, 134); assert.equal(b.writes.length - data.length, 4);
+  // On a 2 MiB volume one directory entry holds the file, which now stays
+  // within one 16 KiB logical extent, so the directory is committed three times.
+  assert.equal(data.length, 114); assert.equal(b.writes.length - data.length, 3);
   assert.ok(b.writes.length <= 168, `${b.writes.length} BOUNCE card writes`);
 }
 
