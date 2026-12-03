@@ -109,6 +109,20 @@ export const FIXTURES = [
   {text: 'I%/4', admit: true, note: 'I16DIV by a literal: no zero test'},
   {text: '(I%+J%)/2', admit: false, note: 'a dividend past a word'},
   {text: 'I%/0', admit: false, note: 'always division by zero'},
+
+  // By 2^k: MOD masks, keeping the dividend's sign; / stored in an
+  // integer shifts, rounding down with no bias.
+  {text: 'I% MOD 32', admit: true, note: 'mask, sign kept'},
+  {text: 'I% MOD 256', admit: true, note: 'L kept, sign kept'},
+  {text: 'I% MOD 1024', admit: true, note: 'mask on H, sign kept'},
+  {text: 'I% MOD 1', admit: true, note: 'always 0'},
+  {text: '(I%\\256+128) MOD 16', admit: true, note: 'never negative: AND alone'},
+  {text: '(I%\\2+16384) MOD 4096', admit: true, note: 'never negative: AND on H'},
+  {text: '(I%+J%) MOD 32', admit: true, note: 'a sum past a word, narrowed first'},
+  {text: 'I% MOD 3', admit: true, note: 'not a power: I16MOD'},
+  {text: 'I%/8', admit: true, note: 'SRA, no bias'},
+  {text: 'I%/512', admit: true, note: 'a byte down, then SRA L'},
+  {text: '(I%\\2+16384)/4', admit: true, note: 'never negative: SRL'},
 ];
 
 // Pairs whose operations match and whose code must differ.

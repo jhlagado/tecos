@@ -215,9 +215,9 @@ run({id:'numeric-expr-negative-zero-load',source:'10 A=1:B=9\n20 PRINT(A+B)\n',r
 const expressionLong='10 A='+Array.from({length:40},(_,i)=>i+1).join('+')+'\n20 PRINT A\n';
 run({id:'numeric-expr-writer-clobber',source:expressionLong,expected:' 820 \r\n',expectedNumericBits:{A:0x444d0000},requireExpressionClobber:true});
 run({id:'numeric-expr-writer-failure',source:expressionLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
-// LEN keeps the item on the slot path, which the pipeline's PRINT would
+// POS keeps the item on the slot path, which the pipeline's PRINT would
 // otherwise take, and 121 brackets keep the line to 255 bytes.
-run({id:'numeric-expr-bound-parentheses',source:'0?'+ '('.repeat(121)+'LEN("A")+.5'+')'.repeat(121)+'\n',expected:' 1.5 \r\n',expectedEvaluationPeak:2});
+run({id:'numeric-expr-bound-parentheses',source:'0?'+ '('.repeat(121)+'POS(0)+1.5'+')'.repeat(121)+'\n',expected:' 1.5 \r\n',expectedEvaluationPeak:2});
 run({id:'numeric-expr-bound-prefixes',source:'0?'+ '-'.repeat(252)+'A'+'\n',expected:' 0 \r\n',expectedNumericBits:{A:0},expectedEvaluationPeak:1,expectedUnaryCalls:252,requireExpressionClobber:true});
 run({id:'numeric-expr-bound-values',source:'0?'+ '1+('.repeat(63)+'1'+')'.repeat(63)+'\n',expected:' 64 \r\n',expectedEvaluationPeak:64,expectedBinaryCalls:0,requireExpressionClobber:true});
 // Whole numbers add as words above. The same depth in f32, from a
@@ -253,9 +253,9 @@ run({id:'numeric-expr-func-invalid-scalar',source:'10 A=1\n20 PRINT ABS(A)\n',ru
 run({id:'numeric-expr-func-subnormal-scalar',source:'10 A=1\n20 PRINT SGN(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:1}],expected:' 0 \r\n',expectedNumericBits:{A:1}});
 run({id:'numeric-expr-func-negzero-scalar',source:'10 A=1\n20 PRINT ABS(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000000}],expected:' 0 \r\n',expectedNumericBits:{A:0x80000000}});
 run({id:'numeric-expr-func-assignment-no-display',source:'10 A=ABS(-3):B=SGN(A):PRINT"OK"\n',expected:'OK\r\n',expectedNumericBits:{A:0x40400000,B:0x3f800000}});
-// LEN keeps each statement on the slot path, whose callbacks these test:
+// POS keeps each statement on the slot path, whose callbacks these test:
 // f32 assignments without a string function take no slots.
-const functionLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+ABS(-LEN("A"))\n').join('')+'400 PRINT A\n';
+const functionLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+ABS(-POS(0)-1)\n').join('')+'400 PRINT A\n';
 run({id:'numeric-expr-func-writer-clobber',source:functionLong,expected:' 35 \r\n',expectedNumericBits:{A:0x420c0000},requireExpressionClobber:true});
 run({id:'numeric-expr-func-writer-failure',source:functionLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
 run({id:'numeric-expr-func-deep',source:'0?'+ 'ABS('.repeat(50)+'1'+')'.repeat(50)+'\n',expected:' 1 \r\n',expectedEvaluationPeak:1,expectedUnaryCalls:50,requireExpressionClobber:true});
@@ -287,7 +287,8 @@ run({id:'numeric-expr-int-invalid-scalar',source:'10 A=1\n20 PRINT INT(A)\n',run
 run({id:'numeric-expr-int-subnormal-scalar',source:'10 A=1\n20 PRINT INT(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000001}],expected:' 0 \r\n',expectedNumericBits:{A:0x80000001}});
 run({id:'numeric-expr-int-negative-zero-scalar',source:'10 A=1\n20 PRINT INT(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000000}],expected:' 0 \r\n',expectedNumericBits:{A:0x80000000}});
 run({id:'numeric-expr-int-no-display',source:'10 A=INT(1.9):PRINT"OK"\n',expected:'OK\r\n',expectedNumericBits:{A:0x3f800000}});
-const integerLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+INT(-LEN("A")/10)\n').join('')+'400 PRINT A\n';
+// POS keeps each statement on the slot path.
+const integerLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+INT((-POS(0)-1)/10)\n').join('')+'400 PRINT A\n';
 run({id:'numeric-expr-int-writer-clobber',source:integerLong,expected:'-35 \r\n',expectedNumericBits:{A:0xc20c0000},requireExpressionClobber:true});
 run({id:'numeric-expr-int-writer-failure',source:integerLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
 run({id:'numeric-expr-int-deep',source:'0?'+ 'INT('.repeat(50)+'1'+')'.repeat(50)+'\n',expected:' 1 \r\n',expectedEvaluationPeak:1,expectedFloorCalls:50,requireExpressionClobber:true});

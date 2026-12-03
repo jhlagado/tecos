@@ -46,7 +46,7 @@ const driver = [
   'TNOUT:', '  dw ' + HOOK,
   'emitW     EQU   TEMITW', 'emitHb    EQU   TEMITHB', 'vCell     EQU   TVCELL', 'callRel   EQU   TCALLREL',
   'NOUTARR   EQU   TZERO', 'AR_ONE    EQU   ' + AR_ONE, 'i16Call   EQU   TCALLI16', 'I6_IDV    EQU   ' + I16IDV, 'I6_MOD    EQU   ' + I16MOD, 'I6_MUL    EQU   ' + I16MUL, 'I6_DIV    EQU   ' + I16DIV,
-  'NOUTDIV   EQU   TDIVZ', 'MODIDIV   EQU   $7F08', 'XPAKIND   EQU   $7F04', 'XPARN     EQU   $7F05', 'XPARCEL   EQU   $7F06',
+  'NOUTDIV   EQU   TDIVZ', 'MODIDIV   EQU   $7F08', 'XPAKIND   EQU   $7F04', 'XPARN     EQU   $7F05', 'XPARCEL   EQU   $7F06', 'XPARKND   EQU   $7F09',
   ...['nameKey', 'intHooks', 'xpSpan', 'xpParse', 'exprLet', 'spendSt', 'intStore', 'nlMark', 'xpATail',
     'nlWord', 'xpAtomOk', 'xpAunsUp', 'xpCbOk', 'elMatch', 'elPush', 'nextLine', 'ifAfter', 'xpAOpen', 'setArr', 'xpSelect'].map(n => n.padEnd(10) + 'EQU   TRET'),
   'XPGOP     EQU   $7F00', 'XPSOURCE  EQU   $7F02', 'NOUTERR   EQU   TNOUT',

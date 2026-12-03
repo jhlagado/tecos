@@ -39,6 +39,7 @@ f32Emit:
   xor a          ; from record 0,
   ld (RGI),a     ; an empty stack
   ld (RGPOS),a
+  ld (PSMADE),a  ; no string made yet
   ld a,(RGCOUNT)    ; an operation?
   dec a
   jr nz,.fops    ; yes
@@ -46,6 +47,8 @@ f32Emit:
   call xpSelect
   xor a          ; record 0
   call rgOp      ; its operation
+  cp RG_SKEY     ; INKEY$ is made
+  jr z,.fops     ; as a step
   cp RG_FVAR     ; an f32 variable?
   jr z,.fvl
   ld c,0         ; else into T0
@@ -110,6 +113,14 @@ f32Emit:
   jr z,.fleaf    ; or a literal is
   cp RG_FLIT     ; a value
   jr z,.fleaf
+  cp RG_SVAR     ; a string step?
+  jr c,.fnst
+  cp RG_SFN+1
+  jr nc,.fnst
+  call fStr      ; STREMIT.ASM's
+  jp .fenx
+
+.fnst:
   cp RG_ELEM     ; an element?
   jp z,.felem
   cp RG_ELG
@@ -224,12 +235,12 @@ f32Emit:
   pop bc         ; drop n and size
   ld a,$E5       ; PUSH HL
   rst $08
-  ret            ; done
+  jp fEnd        ; the slot top reset
 
 .fedim:
   call fArCall   ; CALL AR_DIM
   pop bc         ; drop n and size
-  ret            ; done
+  jp fEnd        ; the slot top reset
 
 .fead:
   call fArCall   ; CALL AR_ADR
@@ -239,12 +250,20 @@ f32Emit:
   call emitW
   pop bc         ; the size
   ld a,c
+  cp 3           ; a string's?
+  jr z,.fes      ; LDIR
   cp 4           ; an f32's?
   jr z,.fef      ; LDIR
   call intHooks  ; the conversions
   ld de,I6_TOF   ; CALL I16F32
   call i16Call
   jr .fepu
+
+.fes:
+  rst $18        ; LD BC,3: LDIR
+  DB 5,$01,3,0,$ED,$B0
+  call fsPush    ; a string at p
+  jp .fenx
 
 .fef:
   rst $18        ; LD BC,4: LDIR
@@ -344,6 +363,7 @@ f32Emit:
 ; (V+2),HL. X = X op b stored it.
 
 .fend:
+  call fEnd      ; the slot top reset
   ld a,(F32MD)   ; a condition, or a
   cp 2           ; value for fXpr?
   ret nc         ; T0 has it
@@ -374,164 +394,16 @@ f32Emit:
   ld de,I6_TOI   ; CALL F32I16
   jp i16Call
 
-; Mark in RGPAR each record that ends
-; an element's subscript, 1, else 0,
-; from the operands each record takes,
-; with a stack of record numbers in
-; RGFACT. Main registers change.
+; RST 5, the slot top back at the
+; arena's base, when the value made a
+; string, so the collector never sees a
+; slot the code reuses. A changes.
 
-fMarks:
-  ld c,0         ; the record
-  ld de,RGFACT   ; the empty stack
-
-.fmlp:
-  ld a,(RGCOUNT)    ; all done?
-  cp c
-  ret z
-  ld a,c         ; its mark
-  ld hl,RGPAR
-  call rgIdx
-  ld (hl),0      ; none yet
-  ld a,c         ; its operation
-  call rgOp
-  ld b,0         ; operands it takes
-  cp RG_NEG      ; a leaf?
-  jr c,.fmpu     ; LOAD or CONST
-  cp RG_FVAR     ; FVAR or FLIT?
-  jr z,.fmpu
-  cp RG_FLIT
-  jr z,.fmpu
-  inc b          ; one operand
-  cp RG_ADD      ; NEG or NOT?
-  jr c,.fmpo
-  cp RG_FFUN     ; a function?
-  jr z,.fmpo
-  cp RG_ELEM     ; one subscript?
-  jr z,.fmsb
-  cp RG_ELG      ; RG_ELG's?
-  jr c,.fmb2     ; no: two operands
-  and $0F        ; its count
-  ld b,a
-
-.fmsb:
-  dec de         ; pop a subscript
-  ld a,(de)      ; its record
-  ld hl,RGPAR    ; marked
-  call rgIdx
-  ld (hl),1
-  djnz .fmsb     ; each one
-  jr .fmpu       ; this record pushed
-
-.fmb2:
-  inc b          ; two operands
-
-.fmpo:
-  dec de         ; popped
-  djnz .fmpo
-
-.fmpu:
-  ld a,c         ; this record
-  ld (de),a      ; pushed
-  inc de
-  inc c          ; the next
-  jr .fmlp
-
-; The value at the top of the stack
-; ends a subscript: put it in its
-; place's temporary and floor it to a
-; word there, LD HL,Tk and CALL AR_SUB,
-; as the expression path does after
-; each subscript, or store a literal,
-; a word not negative, as one: LD
-; HL,n, LD (Tk),HL. Main registers
-; change.
-
-fSubX:
-  call fPop      ; the entry, RGPOS
-  bit 7,a        ; its place
-  jr nz,.fsxv    ; a temporary
-  push af        ; the record
-  call rgOp      ; its operation
-  cp RG_CONST    ; a literal word?
-  pop bc         ; B = the record
-  ld a,b
-  jr nz,.fsxv    ; no
-  call rgValA    ; DE = it
-  ld a,$21       ; LD HL,n
-  call emitW
-  ld a,(RGPOS)   ; Tk
-  call fTAddr    ; DE = Tk
-  ld a,$22       ; LD (Tk),HL
-  call emitW
-  jr .fsxp       ; a temporary now
-
-.fsxv:
-  call fLeft     ; into Tk, A = k
-  call fLdHl     ; LD HL,Tk
-  ld hl,(NOUTARR)   ; CALL AR_SUB
-  ld de,AR_SBS
-  call callRel
-
-.fsxp:
-  ld a,(RGPOS)   ; k
-  or $80         ; a temporary
-  jp fPush       ; at its place
-
-; B = the subscript count and C the
-; element size of element record RGI:
-; RG_ELEM's one, of 2 bytes, or
-; RG_ELG's from its operation. A and HL
-; change.
-
-fElArgs:
-  ld a,(RGI)     ; this record
-  call rgOp      ; its operation
-  ld bc,$0102    ; RG_ELEM's
-  cp RG_ELEM
-  ret z
-  ld b,a         ; the count
-  ld a,b
-  and $0F        ; in bits 0-3
-  ld c,a
-  ld a,b         ; the kind
-  and $30        ; 0 f32, 10h integer
-  ld b,c         ; B = the count
-  ld c,4         ; an f32's size
-  ret z
-  ld c,2         ; an integer's
-  ret
-
-; For the element step RGI, the root: Z
-; for DIM, F32MD 6; carry for a target's
-; address, 5; else NC, NZ, a value. A
-; and HL change.
-
-fElRoot:
-  ld a,(RGCOUNT)    ; the root?
-  dec a
-  ld hl,RGI
-  cp (hl)
-  jr nz,.ervl    ; no: a value
-  ld a,(F32MD)   ; DIM?
-  cp 6
-  ret z          ; Z
-  cp 5           ; an address?
-  jr nz,.ervl    ; no: a value
-  or 1           ; NZ, and carry
-  scf
-  ret
-
-.ervl:
-  or 1           ; NZ, no carry
-  ret
-
-; Emit CALL to the array module's entry
-; at offset DE. BC survives; A, DE and
-; HL change.
-
-fArCall:
-  ld hl,(NOUTARR)   ; the module
-  jp callRel     ; relocated
+fEnd:
+  ld a,(PSMADE)  ; a string made?
+  or a
+  ret z          ; no
+  jp xpEmpty     ; RST 5
 
 ; Push A on the compile-time stack.
 ; Main registers but BC change.
@@ -635,7 +507,7 @@ fAddr:
   jr fTAddr      ; its address
 
 .fatm:
-  and $7F        ; k
+  and $3F        ; k
 
 ; DE = the address of temporary A, slot
 ; A's payload, NOUTEVL + 5A + 1, and
@@ -688,9 +560,13 @@ fMat:
   call rgOp      ; its operation
   pop bc
   cp RG_FVAR     ; an f32 variable?
-  jr z,.fmv
+  jp z,.fmv
   cp RG_LOAD     ; an integer?
-  jr z,.fmi
+  jp z,.fmi
+  cp RG_SVAR     ; a string variable?
+  jr z,.fms
+  cp RG_SLIT     ; a string literal?
+  jr z,.fms
   push af        ; the operation
   ld a,c         ; Tk
   push bc        ; kept
@@ -745,6 +621,17 @@ fMat:
   ld a,$22       ; LD (Tk+2),HL
   jp emitW
 
+; A string variable's descriptor: LD
+; HL,cell, LD DE,Tk, LD BC,3, LDIR.
+
+.fms:
+  push bc        ; C = k
+  ld a,c         ; Tk
+  call fTAddr    ; DE = Tk
+  pop bc
+  ld a,b         ; the record
+  jp fSLeaf      ; stored there
+
 .fmv:
   push bc        ; C = k
   ld a,b         ; the record
@@ -773,6 +660,46 @@ fMat:
   call emitW
   ld de,I6_TOF   ; CALL I16F32
   jp i16Call
+
+; Store string record A, a variable or
+; a literal, at DE: LD HL,cell, LD
+; DE,place, LD BC,3, LDIR copies a
+; variable's descriptor; a literal is
+; stored as genStore stores it, its
+; bytes after the code, which jumps
+; over them. Main registers change.
+
+fSLeaf:
+  push af        ; the record
+  push de        ; the place
+  call rgOp      ; its operation
+  cp RG_SLIT     ; a literal?
+  pop de         ; the place
+  jr z,.slit
+  pop af         ; the record
+  push de        ; the place
+  call rgCell    ; DE = its cell
+  ld a,$21       ; LD HL,cell
+  call emitW
+  pop de         ; LD DE,place
+  ld a,$11
+  call emitW
+  rst $18        ; LD BC,3: LDIR
+  DB 5,$01,3,0,$ED,$B0
+  ret
+
+.slit:
+  ld hl,(TARGCELL)  ; kept
+  ld (TARGCELL),de  ; the place
+  ex (sp),hl     ; HL = the record
+  ld a,h         ; its quote
+  call rgValA
+  ex de,hl
+  call qLit      ; LITPTR, LITLEN
+  call genStore  ; stored
+  pop hl         ; TARGCELL back
+  ld (TARGCELL),hl
+  ret
 
 ; DE:HL = the f32 of the signed word DE,
 ; DE its high word: the size shifted up

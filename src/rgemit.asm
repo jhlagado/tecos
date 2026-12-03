@@ -287,6 +287,8 @@ rgEmit:
   jr .emnx       ; done
 
 .emhl:
+  cp RG_IFDV     ; / rounded down?
+  jr z,.emfd
   cp RG_NOT      ; NOT?
   jr z,.emlg
   cp RG_REL      ; a relation or logic?
@@ -295,6 +297,27 @@ rgEmit:
 .emlg:
   call rgEmLg    ; emitted
   jr .emnx       ; done
+
+; / rounded down by 2^k is an
+; arithmetic shift, as \ by 2^k is
+; without its bias; by anything else,
+; I16DIV.
+
+.emfd:
+  ld a,(RGI)     ; this step
+  dec a          ; the divisor
+  call rgOp      ; its operation
+  cp RG_CONST    ; a literal?
+  jr nz,.emfdr   ; no
+  ld a,(RGI)     ; this step
+  dec a          ; the divisor
+  call rgValA    ; its value
+  call rgLog2    ; a power of two?
+  jp nc,.emdsh   ; yes: shifts
+
+.emfdr:
+  ld a,RG_IFDV   ; I16DIV's
+  jr .emlg
 
 .emar:
   cp RG_ADD      ; +?
@@ -593,6 +616,10 @@ rgEmit:
 .eds:
   push af        ; its width
   push bc        ; kept
+  ld a,(RGI)     ; this step
+  call rgOp      ; / rounded down?
+  cp RG_IFDV     ; then no bias
+  jr z,.edsh
   rst $18        ; the test
   DB 3,$CB,$7C,$28  ; BIT 7,H: JR Z
   ld de,1        ; one

@@ -202,7 +202,6 @@
     "tryLet",
     "vBound",
     "vPrint",
-    "genCopy",
     "genStore"
   ],
   "src/runtime/f32/f02a.asm": [
@@ -538,7 +537,6 @@
   ],
   "src/strexpr.asm": [
     "xpSFn",
-    "xpSfRg",
     "xpArgCv",
     "xpByte",
     "isFunc",
@@ -938,7 +936,6 @@
   "src/range.asm": [
     "rgAtom",
     "rgRed",
-    "rgNeg8",
     "rgAdd",
     "rgRec",
     "rgFct",
@@ -949,7 +946,6 @@
     "rgValA",
     "rgStarts",
     "rgSub",
-    "rgArr",
     "rgRewr",
     "rgWin",
     "rgTry",
@@ -1020,17 +1016,14 @@
     "rgEmEl",
     "rgDeR",
     "rgEmRt",
+    "rgEmMod",
     "rgMrk",
     "rgIdxA",
     "rgPostL"
   ],
   "src/f32let.asm": [
     "f32Emit",
-    "fMarks",
-    "fSubX",
-    "fElArgs",
-    "fElRoot",
-    "fArCall",
+    "fEnd",
     "fPush",
     "fPop",
     "fSelf",
@@ -1052,6 +1045,7 @@
   "src/pipe.asm": [
     "pRec",
     "pInts",
+    "pTyOk",
     "pFdiv",
     "pWord",
     "pToF",
@@ -1064,5 +1058,48 @@
     "pXSel",
     "pArr",
     "pLetE"
+  ],
+  "src/rgtype.asm": [
+    "rgTops",
+    "rgNums",
+    "rgType",
+    "rgFirst",
+    "rgArity",
+    "rgArgCv",
+    "rgSFn",
+    "rgArgTy",
+    "rgNeg8",
+    "rgArr"
+  ],
+  "src/stremit.asm": [
+    "fTags",
+    "fStr",
+    "fsKey",
+    "fsPush",
+    "fsCat",
+    "fsRel",
+    "fsTwo",
+    "fsPop2",
+    "fsCall",
+    "fsFn",
+    "fsLen",
+    "fsNum",
+    "fsVal",
+    "fsChr",
+    "fsStg",
+    "fsStr",
+    "fsMake",
+    "fsHex",
+    "fsArg0",
+    "fsHlP",
+    "fByteX"
+  ],
+  "src/f32elem.asm": [
+    "fMarks",
+    "fByteA",
+    "fSubX",
+    "fElArgs",
+    "fElRoot",
+    "fArCall"
   ]
 }

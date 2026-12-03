@@ -73,6 +73,21 @@ RG_FDIV   EQU   18
 RG_FFUN   EQU   19
 RG_FPOW   EQU   20
 
+; Strings: a variable, its word the
+; source of its name; a literal, its
+; word the source of its opening quote;
+; +; a relation, its word the mask;
+; INKEY$; and a function of strings or
+; to a string, its word the token and,
+; in the high byte, its argument count.
+
+RG_SVAR   EQU   21
+RG_SLIT   EQU   22
+RG_SCAT   EQU   23
+RG_SREL   EQU   24
+RG_SKEY   EQU   25
+RG_SFN    EQU   26
+
 
 ; A descriptor's low byte is the width
 ; in bits 0-5, 40h when the value may
@@ -92,6 +107,12 @@ RG_FPOW   EQU   20
 
 rgAtom:
   ld a,(hl)      ; its first byte
+  cp 34          ; a string literal?
+  jr z,.slit
+  cp $CD         ; INKEY$?
+  jr z,.skey
+  cp $C4         ; STR$ is a function
+  jr z,.dcl      ; here, not STR$(V%)
   call nlMark    ; A = 0: a literal
   or a           ; a literal?
   jr nz,.name
@@ -110,7 +131,7 @@ rgAtom:
   or a           ; an f32?
   jr z,.fvar
   dec a          ; an integer?
-  jr nz,.nop     ; not an integer
+  jr nz,.svar    ; no: a string
   ld a,(hl)      ; after the name
   cp '('         ; an element?
   jr z,.elem
@@ -130,6 +151,41 @@ rgAtom:
 
 .no:
   jp xpAunsUp    ; status 2
+
+; A string literal, INKEY$, or a string
+; scalar or element.
+
+.slit:
+  push hl        ; the quote
+  call qLit      ; HL after it
+  call xpATail   ; keep the tail
+  pop de         ; its source
+  ld a,RG_SLIT   ; a string literal
+  jr .put
+
+.skey:
+  push hl        ; the token
+  inc hl         ; past it
+  call xpATail   ; keep the tail
+  pop de         ; its source
+  ld a,RG_SKEY   ; INKEY$
+  jr .put
+
+.dcl:
+  ld a,6         ; declined
+  jp xpCbRet
+
+.svar:
+  ld a,(hl)      ; after the name
+  cp '('         ; an element?
+  ld a,2         ; of a string array
+  jr z,.elk
+  pop de         ; DE = its source
+  push de        ; kept
+  call xpATail   ; keep the tail
+  pop de         ; its source again
+  ld a,RG_SVAR   ; a string variable
+  jr .put
 
 ; An f32 scalar.
 
@@ -208,14 +264,49 @@ rgRed:
   cp $D0         ; negation?
   call z,rgNeg8  ; of 32768: -32768
   ret z          ; recorded so
+  call rgTops    ; B, C: the types
   ld a,(XPGOP)   ; the operator
   cp $E1         ; a relation?
-  jr c,.rf0      ; no
+  jr c,.rcat     ; no
   and 7          ; its mask
   ld e,a         ; as the word
   ld d,0         ; its high byte
-  ld a,RG_REL    ; a relation
-  jr .rput       ; recorded
+  ld a,c         ; the right's type
+  cp b           ; the left's?
+  jr nz,.rno     ; mixed: refused
+  or a           ; two strings?
+  ld a,RG_REL    ; numbers
+  jr z,.rput
+  ld a,RG_SREL   ; strings
+  jr .rput
+
+.rcat:
+  cp $AA         ; +?
+  jr nz,.rnum    ; no
+  ld a,c         ; the right's type
+  and b          ; and the left's
+  ld a,RG_SCAT   ; two strings
+  jr nz,.rput
+
+.rnum:
+  ld a,c         ; the top a string?
+  or a
+  jr nz,.rno     ; refused
+  ld a,(XPGOP)   ; the operator
+  cp $D0         ; unary: the top one
+  jr z,.rf0      ; alone
+  cp $A8         ; NOT
+  jr z,.rf0
+  cp $B4         ; functions of one
+  jr c,.rbin
+  cp $C2
+  jr c,.rf0
+
+.rbin:
+  ld a,b         ; the left a string?
+  or a
+  jr nz,.rno     ; refused
+  ld a,(XPGOP)   ; the operator
 
 .rf0:
   cp $B4         ; SGN to ABS?
@@ -261,50 +352,6 @@ RgOps:    DB    $D0,RG_NEG,$A8,RG_NOT
   DB $5C,RG_IDIV,175,RG_AND,$B0,RG_OR
   DB $DC,RG_XOR,$DD,RG_MOD,$AD,RG_FDIV
   DB $AE,RG_FPOW
-
-; With Z, from rgRed: when the last
-; record is the literal 32768, which is
-; not a word, make it the word -32768,
-; then return status 0 to the parser,
-; dropping our return; else NZ. Main
-; registers change.
-
-rgNeg8:
-  ld a,(RGCOUNT)    ; the last record
-  dec a
-  call rgOp      ; its operation
-  cp RG_FLIT     ; an f32 literal?
-  ret nz         ; no
-  push hl        ; its record
-  inc hl         ; its word, its
-  ld a,(hl)      ; number in RGPOOL
-  add a,a        ; 4 bytes each
-  add a,a
-  ld hl,RGPOOL   ; its f32 bytes
-  call rgIdx
-  ld a,(hl)      ; 00 00 00 47 is
-  inc hl         ; 32768
-  or (hl)
-  inc hl
-  or (hl)
-  inc hl
-  jr nz,.n8no    ; a low bit set
-  ld a,(hl)      ; the top byte
-  cp $47         ; 2^15?
-  jr nz,.n8no
-  pop hl         ; its record
-  ld (hl),RG_CONST  ; a word now,
-  inc hl         ; 8000h
-  ld (hl),0
-  inc hl
-  ld (hl),$80
-  pop af         ; our return
-  jp xpCbOk      ; status 0
-
-.n8no:
-  pop hl         ; drop it
-  or 1           ; NZ
-  ret
 
 ; Append record A with word DE. Carry
 ; when RGRECS is full. Main registers
@@ -449,40 +496,6 @@ rgStarts:
 
 rgSub:
   jp xpCbOk      ; status 0
-
-; The array callback while recording,
-; entered by JP from xpArray: an
-; element record, its word the cell in
-; XPARCEL, RG_ELEM for an integer array
-; with one subscript, else RG_ELG's.
-
-rgArr:
-  ld de,(XPARCEL)   ; its cell
-  ld a,(XPARN)   ; subscripts
-  ld c,a         ; kept
-  cp 16          ; 15 at most
-  jp nc,xpAunsUp    ; else status 2
-  ld a,(XPARKND)    ; its kind
-  dec a          ; an integer's?
-  jr nz,.ag      ; no: RG_ELG's
-  ld a,c         ; one subscript?
-  cp 1
-  ld a,RG_ELEM   ; an integer element
-  jr z,.ag2      ; the range pipeline's
-
-.ag:
-  ld a,(XPARKND)    ; 0 f32, 1 integer
-  add a,a        ; in bits 4-5
-  add a,a
-  add a,a
-  add a,a
-  or c           ; the count
-  or RG_ELG      ; an element
-
-.ag2:
-  call rgAdd     ; record it
-  jp nc,xpCbOk   ; status 0
-  jp xpAunsUp    ; no room: status 2
 
 ; Apply the keyhole rules until none
 ; fits, in tools/range-pipeline.mjs's
