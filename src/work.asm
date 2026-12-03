@@ -303,7 +303,7 @@ NOUTIPR   EQU   MODIPR+1
 ; are two ranges, each a low and a high
 ; 32-bit bound. The rest is scratch.
 
-RG_MAX    EQU   16
+RG_MAX    EQU   40
 RGON      EQU   NOUTIPR+2
 RGCOUNT   EQU   RGON+1
 RGPOS     EQU   RGCOUNT+1

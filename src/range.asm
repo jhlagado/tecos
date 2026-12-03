@@ -42,21 +42,27 @@ RG_XOR    EQU   12
 RG_ELEM   EQU   13
 RG_MOD    EQU   14
 
+; / at the root of an integer store,
+; with integer operands: rounded down,
+; as the store rounds the f32 quotient.
+
+RG_IFDV   EQU   15
+
 ; The f32 steps: an f32 variable, its
 ; word the source of its name, a literal
 ; that is not a word, its word its
 ; number in RGPOOL's f32 bytes, and /.
 
-RG_FVAR   EQU   15
-RG_FLIT   EQU   16
-RG_FDIV   EQU   17
+RG_FVAR   EQU   16
+RG_FLIT   EQU   17
+RG_FDIV   EQU   18
 
 ; A function of one f32, its word the
 ; token: SGN, INT, ABS, SQR to ATN.
 ; Then ^.
 
-RG_FFUN   EQU   18
-RG_FPOW   EQU   19
+RG_FFUN   EQU   19
+RG_FPOW   EQU   20
 
 
 ; A descriptor's low byte is the width
@@ -187,6 +193,10 @@ rgAtom:
 
 rgRed:
   ld a,(XPGOP)   ; the operator
+  cp $D0         ; negation?
+  call z,rgNeg8  ; of 32768: -32768
+  ret z          ; recorded so
+  ld a,(XPGOP)   ; the operator
   cp $E1         ; a relation?
   jr c,.rf0      ; no
   and 7          ; its mask
@@ -239,6 +249,50 @@ RgOps:    DB    $D0,RG_NEG,$A8,RG_NOT
   DB $5C,RG_IDIV,175,RG_AND,$B0,RG_OR
   DB $DC,RG_XOR,$DD,RG_MOD,$AD,RG_FDIV
   DB $AE,RG_FPOW
+
+; With Z, from rgRed: when the last
+; record is the literal 32768, which is
+; not a word, make it the word -32768,
+; then return status 0 to the parser,
+; dropping our return; else NZ. Main
+; registers change.
+
+rgNeg8:
+  ld a,(RGCOUNT)    ; the last record
+  dec a
+  call rgOp      ; its operation
+  cp RG_FLIT     ; an f32 literal?
+  ret nz         ; no
+  push hl        ; its record
+  inc hl         ; its word, its
+  ld a,(hl)      ; number in RGPOOL
+  add a,a        ; 4 bytes each
+  add a,a
+  ld hl,RGPOOL   ; its f32 bytes
+  call rgIdx
+  ld a,(hl)      ; 00 00 00 47 is
+  inc hl         ; 32768
+  or (hl)
+  inc hl
+  or (hl)
+  inc hl
+  jr nz,.n8no    ; a low bit set
+  ld a,(hl)      ; the top byte
+  cp $47         ; 2^15?
+  jr nz,.n8no
+  pop hl         ; its record
+  ld (hl),RG_CONST  ; a word now,
+  inc hl         ; 8000h
+  ld (hl),0
+  inc hl
+  ld (hl),$80
+  pop af         ; our return
+  jp xpCbOk      ; status 0
+
+.n8no:
+  pop hl         ; drop it
+  or 1           ; NZ
+  ret
 
 ; Append record A with word DE. Carry
 ; when RGRECS is full. Main registers

@@ -84,6 +84,26 @@ pNoEl:
   or a           ; NZ
   ret
 
+; For an integer target: a root / of
+; integers becomes RG_IFDV, I16DIV's,
+; which rounds down as the store rounds
+; the f32 quotient. A, B and HL change.
+
+pFdiv:
+  ld a,(RGCOUNT)    ; the root
+  dec a
+  call rgOp      ; HL at its record
+  cp RG_FDIV     ; /?
+  ret nz         ; no
+  ld (hl),RG_IFDV   ; rounded down
+  call pInts     ; integers alone?
+  ret z          ; yes: kept
+  ld a,(RGCOUNT)    ; else / again
+  dec a
+  call rgRec     ; HL at the root
+  ld (hl),RG_FDIV
+  ret
+
 ; Prove an integer value whose root is
 ; not narrowed: a word, as IF, PRINT,
 ; an f32 target and fXpr take it.
@@ -202,6 +222,12 @@ pLet:
   call spendSt   ; nothing after it?
   ret nz         ; more follows
   push hl        ; the source cursor
+  ld a,(PCTX)    ; an integer target?
+  or a           ; an integer target?
+  jr z,.lint     ; no: an f32 one
+  call pFdiv     ; / rounded down?
+
+.lint:
   call pInts     ; integers alone?
   jr nz,.lf32    ; no: f32 code
   ld a,(PCTX)    ; an integer target?

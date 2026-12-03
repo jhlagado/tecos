@@ -21,18 +21,14 @@
 ; The code tests the condition's f32
 ; value and jumps to its ELSE's code,
 ; or the next line's, when it is zero.
-; A relation between integers is
-; compared by intCond's code instead,
-; and anything else numeric by
-; PIPE.ASM's.
+; A numeric condition PIPE.ASM takes is
+; compiled there instead.
 ; THEN followed by digits, or GOTO, is
 ; a GOTO. THEN followed by statements
 ; continues the line. Anything else is
 ; SYNTAX. Main registers change.
 
 tryIf:
-  call intCond   ; an integer relation?
-  jr nc,ifJump
   call pIf       ; the pipeline's?
   call fXpr      ; condition to slot 0
   push hl        ; after the condition
@@ -87,7 +83,7 @@ ifJump:
   pop af
   call emitW     ; the jump
 
-; rngIf continues here with the false
+; pIf continues here with the false
 ; jumps already in its code.
 
 ifAfter:

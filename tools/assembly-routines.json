@@ -664,11 +664,9 @@
     "clLit"
   ],
   "src/intcomp.asm": [
-    "intLet",
     "intArLet",
     "intValue",
     "intEmitV",
-    "intCond",
     "intLoad",
     "intEadr",
     "intOper",
@@ -944,6 +942,7 @@
   "src/range.asm": [
     "rgAtom",
     "rgRed",
+    "rgNeg8",
     "rgAdd",
     "rgRec",
     "rgFct",
@@ -984,6 +983,7 @@
   ],
   "src/rganal.asm": [
     "rgAnal",
+    "rgOpsW",
     "rgAnLR",
     "rgAbs",
     "rgMaxA",
@@ -1052,6 +1052,7 @@
     "pRec",
     "pInts",
     "pNoEl",
+    "pFdiv",
     "pWord",
     "pToF",
     "pConst",

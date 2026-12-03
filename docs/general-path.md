@@ -146,3 +146,45 @@ programs of 40 such assignments, with overflow and division by zero
 trapped, with both compilers; with the functions and `^` in its
 programs too, every one prints the same.
 
+
+## One pipeline for numbers
+
+[pipe.asm](../src/pipe.asm) is now the only front end for a numeric
+value. An assignment, an `IF`, a `PRINT` item and a statement's argument
+record the value once, integer and f32 steps alike: word literals as
+words, other literals' f32 bytes in a pool of eight. Then:
+
+- every step an integer: the range pipeline's rewrites, analysis and
+  checks, and code in `HL` or `C:HL`;
+- else, or when that cannot prove it: the f32 code, on the recording
+  taken again without the rewrites, which re-associate and so are exact
+  for integers alone.
+
+It replaces six front ends (`rngLet`, `rngIf`, `rngPnt`, `f32Let`,
+`f32If`, `f32Xpr`) and `intcomp`'s assignment and `IF` paths. What the
+integer path did better, it does now too:
+
+- **A product of two values** is `I16MUL`'s, which traps a product past
+  a word, where the step is narrowed: stored in an integer, or an
+  operand of `\`, `MOD`, `AND`, `OR`, `XOR`, `NOT` or a subscript.
+  Elsewhere the product may pass a word, and the f32 code takes it.
+- **`/` stored in an integer**, from integer operands, is `I16DIV`'s,
+  rounded down as the store rounds the f32 quotient, which for words is
+  the exact quotient's floor.
+- **An order with a literal** turns the literal's sign bit at compile
+  time, four bytes less a comparison.
+- **-32768** is a word: negating the literal 32768 records it so.
+
+An integer value for an f32 target or a statement's argument is computed
+as a word and promoted, a constant as its f32 bytes and a lone variable
+from its cell. `PRINT` of an f32 value computes it in a temporary.
+
+The window is now 40 steps. Over the 35 programs, of the expressions the
+recorder takes, 96% have at most 8 steps and 99% at most 23; the longest
+is 39, a ten-way comparison in `CAVBASIC.BAS`, and Caverns' longest is
+23. Past the window, `?FORMULA TOO COMPLEX` comes with the slot path's
+removal.
+
+The census is 326 expressions, was 335: all strings, arrays, `INKEY$`
+and `INP`. No program grows; Caverns is 227 bytes smaller and
+`CAVBASIC.BAS` 316, from conditions that now fit the window.

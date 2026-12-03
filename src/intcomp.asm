@@ -1,29 +1,28 @@
-; Integer statements compiled as 16-bit
-; code. An assignment of one of the
-; forms
+; Integer operands as 16-bit code: an
+; assignment to an element of an
+; integer array of one of the forms
 ;
-;   V% = A%        V% = A% + B%
-;   V% = n         V% = A% - B%
-;   V% = A% * B%   V% = A% / B%
-;   V% = A% \ B%   V% = A% MOD B%
-;   V% = A% AND B%, OR and XOR too
+;   V%(I) = A%        V%(I) = A% + B%
+;   V%(I) = n         V%(I) = A% - B%
+;   V%(I) = A% * B%   V%(I) = A% / B%
+;   V%(I) = A% \ B%   V%(I) = A% MOD B%
+;   V%(I) = A% AND B%, OR and XOR too
 ;
-; and an IF whose condition is one
-; relation between two operands, as in
-; IF A% < B% THEN, need no f32
-; arithmetic. V%, A% and B% are integer
-; scalars or elements of an integer
-; array with one subscript, itself an
-; integer scalar or a whole number, as
-; in F%(I%). Either operand may be a
-; whole number, 0 to 32767. A result
-; past -32768 or 32767 is ILLEGAL
-; QUANTITY, as it is when the f32
-; result is stored. A quotient is
-; rounded down, as that store rounds
-; it, and dividing by zero is DIVISION
-; BY ZERO. Anything else goes to the
-; expression compiler unchanged.
+; and the integer, byte and address
+; operands of CALL, POKE, OUT and WAIT.
+; A%, B% and I are integer scalars or
+; elements of an integer array with one
+; subscript, itself an integer scalar
+; or a whole number, as in F%(I%).
+; Either operand may be a whole number,
+; 0 to 32767. A result past -32768 or
+; 32767 is ILLEGAL QUANTITY, as it is
+; when the f32 result is stored. A
+; quotient is rounded down, as that
+; store rounds it, and dividing by zero
+; is DIVISION BY ZERO. Anything else
+; goes to the expression compiler
+; unchanged.
 
 ; Each operand takes eight bytes:
 ; a kind, 0 for a number, 1 for a
@@ -36,28 +35,6 @@
 ; operands, INTV an element being
 ; assigned and INTOP the operator's
 ; token, or zero.
-
-; Compile an assignment to an integer
-; scalar, entered by JP from tryLet
-; with HL at the value, its start in
-; XPSOURCE and the target's cell in
-; TARGCELL. Jumps on to the next
-; statement, or to exprLet when the
-; value is not one of the forms. Main
-; registers change.
-
-intLet:
-  call intValue  ; one of the forms?
-  jp c,exprLet   ; no: the pipeline
-  push hl        ; the source cursor
-  call intEmitV  ; the value in HL
-
-intStore:
-  ld a,$22       ; LD (target),HL
-  ld de,(TARGCELL)
-  call emitW     ; the store
-  pop hl
-  jp nextStmt
 
 ; Compile an assignment to an element
 ; of an integer array, called from
@@ -292,140 +269,6 @@ xpRidmOp:
 IntOps:
   DB $AA,$AB,$AC,$AD,175
   DB $B0,$DC,$DD,$5C
-
-; Compile an IF's condition at HL when
-; it is one relation between two
-; integer operands with THEN or GOTO
-; after it. The code compares them as
-; unsigned words with their sign bits
-; turned over, which orders signed
-; values, and leaves the flags. Returns
-; carry clear, HL after the condition
-; and A the opcode of the jump taken
-; when it is false. Otherwise returns
-; carry set, HL unchanged and nothing
-; emitted. Main registers change.
-
-intCond:
-  push hl        ; the condition's start
-  call intOper   ; the left operand
-  jr c,intCNot
-  ld de,INTA
-  call intKeep   ; kept as the left
-  ld c,0         ; the relation so far
-
-; The relation's tokens, > = and <,
-; give mask bits 1, 2 and 4.
-
-intCRel:
-  ld a,(hl)
-  sub $B1        ; from the > token
-  cp 3           ; one of the three?
-  jr nc,intCMask
-  inc a          ; 1, 2 or 3
-  cp 3
-  jr nz,intCBit
-  inc a          ; < is bit 4
-
-intCBit:
-  ld b,a
-  and c          ; a token twice?
-  jr nz,intCNot
-  ld a,b
-  or c
-  ld c,a         ; one more token
-  inc hl
-  jr intCRel
-
-intCMask:
-  ld a,c
-  or a           ; no relation?
-  jr z,intCNot
-  cp 7           ; all three?
-  jr z,intCNot
-  push bc        ; the mask
-  call intOper   ; the right operand
-  pop bc
-  jr c,intCNot
-  ld de,INTB
-  call intKeep   ; kept as the right
-  ld a,(hl)
-  cp $A7         ; THEN next?
-  jr z,intCGo
-  cp $89         ; or GOTO?
-  jr nz,intCNot
-
-; With X and Y the operands, X - Y
-; leaves carry when X < Y and zero when
-; they are equal. > and <= take the
-; operands the other way round. The
-; table gives the false jump's opcode.
-
-intCGo:
-  pop af         ; drop the start
-  push hl        ; the source cursor
-  ld a,c         ; the mask, 1 to 6
-  ld hl,IntCTab-1
-  ld e,a
-  ld d,0         ; DE = the mask
-  add hl,de
-  ld a,(hl)      ; the jump's opcode
-  push af
-  ld hl,INTA     ; X
-  ld de,INTB     ; Y
-  ld a,c
-  cp 1           ; >?
-  jr z,intCSwap
-  cp 6           ; <=?
-  jr nz,intCEmit
-
-intCSwap:
-  ex de,hl       ; the other way round
-
-; An order needs the sign bits turned,
-; so that the unsigned SBC orders signed
-; values. = and <> compare the bits as
-; they are, and need no turn.
-
-intCEmit:
-  ld b,$80       ; turned for an order
-  ld a,c
-  cp 2           ; =?
-  jr z,intCeq
-  cp 5           ; <>?
-  jr nz,intCLoad
-
-intCeq:
-  ld b,0         ; as they are
-
-intCLoad:
-  push de        ; Y
-  push bc        ; the turn
-  ld c,0         ; X into HL
-  call intLoad
-  pop bc         ; the turn
-  pop hl
-  ld c,1         ; Y into DE
-  call intLoad
-  rst $18        ; OR A: SBC HL,DE
-  DB 3,$B7,$ED,$52
-  pop af         ; the opcode
-  pop hl         ; the source cursor
-  or a           ; carry clear
-  ret
-
-intCNot:
-  pop hl         ; back to the start
-  scf
-  ret
-
-; The jump taken when the relation is
-; false, by mask: >, =, >=, <, <> and
-; <=. They are JP NC, JP NZ, JP C, JP
-; NC, JP Z and JP C.
-
-IntCTab:
-  DB $D2,$C2,$DA,$D2,$CA,$DA
 
 ; Emit the load of the operand at HL
 ; into HL when C is 0 or DE when C is

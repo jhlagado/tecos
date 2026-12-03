@@ -31,6 +31,9 @@ const WIDTH = 0x3f;
 const MAY_BE_NEGATIVE = 0x40;
 const WHOLE_NUMBER = 0x80;
 const POWER_OF_TWO = 0x100;
+// I16MUL's product of two words: a word, or the routine traps. BAZC marks
+// it 2 in the descriptor's high byte.
+const RUNTIME_PRODUCT = 0x200;
 
 // ---------------------------------------------------------------------------
 // Descriptors
@@ -152,19 +155,23 @@ export const formatRpn = rpn => rpn.map(r => r.op === 'const' ? String(r.value) 
 // f32 intermediate could round. trace receives each operation's value.
 // For an IF's condition the value is not stored, so not narrowed: value is
 // -1 when it is true, else 0.
-export function reference(rpn, env, trace, {condition = false} = {}) {
+// A value past f32's exact integers may round, which changes the result
+// only where arithmetic or a comparison takes it; a narrowing of it is
+// ILLEGAL QUANTITY however it rounds. With facts, a product BAZC gives to
+// I16MUL traps there when it leaves a word, as the narrowing would.
+export function reference(rpn, env, trace, {condition = false, facts} = {}) {
   const stack = [];
   let inexact = false;
+  const big = v => Math.abs(v) > F32_EXACT;
   const put = v => {
     v = zero(v);
-    if (Math.abs(v) > F32_EXACT) inexact = true;
     stack.push(v);
     if (trace) trace.push(v);
   };
-  for (const r of rpn) {
+  for (const [at, r] of rpn.entries()) {
     if (r.op === 'load') put(env[r.name]);
     else if (r.op === 'const') put(r.value);
-    else if (r.op === 'neg') put(-stack.pop());
+    else if (r.op === 'neg') { const a = stack.pop(); if (big(a)) inexact = true; put(-a); }
     else if (r.op === 'elem') {
       // The subscript floors to a word, ILLEGAL QUANTITY outside it or
       // when negative; past the array's bound is BAD SUBSCRIPT. env holds
@@ -179,6 +186,7 @@ export function reference(rpn, env, trace, {condition = false} = {}) {
       put(~a);
     } else if (r.op === 'rel') {
       const b = stack.pop(), a = stack.pop();
+      if (big(a) || big(b)) inexact = true;
       put((a > b && r.mask & 1) || (a === b && r.mask & 2) || (a < b && r.mask & 4) ? -1 : 0);
     } else if (['and', 'or', 'xor'].includes(r.op)) {
       const b = stack.pop(), a = stack.pop();
@@ -186,8 +194,10 @@ export function reference(rpn, env, trace, {condition = false} = {}) {
       put(r.op === 'and' ? a & b : r.op === 'or' ? a | b : a ^ b);
     } else {
       const b = stack.pop(), a = stack.pop();
+      if (['add', 'sub', 'mul', 'fdiv'].includes(r.op) && (big(a) || big(b))) inexact = true;
       if (r.op === 'add') put(a + b);
       else if (r.op === 'sub') put(a - b);
+      else if (r.op === 'mul' && facts && facts[at] & RUNTIME_PRODUCT && !inWord(a * b)) return {error: 'IQ', inexact};
       else if (r.op === 'mul') put(a * b);
       else if (r.op === 'idiv') {
         if (!inWord(a) || !inWord(b)) return {error: 'IQ', inexact};
@@ -200,6 +210,13 @@ export function reference(rpn, env, trace, {condition = false} = {}) {
         if (!inWord(a) || !inWord(b)) return {error: 'IQ', inexact};
         if (b === 0) return {error: 'DIV0', inexact};
         put(a % b);
+      } else if (r.op === 'fdiv') {
+        // / of words stored in an integer: the f32 quotient, rounded down
+        // by the store, which for words is the exact quotient's floor.
+        if (b === 0) return {error: 'DIV0', inexact};
+        const q = Math.floor(a / b);
+        if (!inWord(q)) return {error: 'IQ', inexact};
+        put(q);
       } else throw new Error('no reference for ' + r.op);
     }
   }
@@ -224,7 +241,7 @@ export function analyze(rpn) {
   const range = e => literal(e) ? [e.value, e.value] : bounds(e.desc);
   for (let at = 0; at < rpn.length; at++) {
     const r = rpn[at];
-    let lo, hi, powerOfTwo = false, value;
+    let lo, hi, powerOfTwo = false, value, runtimeProduct = false;
     if (r.op === 'load') {
       if (r.kind !== 'int') return {reason: 'f32 operand ' + r.name};
       [lo, hi] = [WORD_MIN, WORD_MAX];
@@ -262,15 +279,22 @@ export function analyze(rpn) {
       const [al, ah] = range(a), [bl, bh] = range(b);
       if (r.op === 'add') [lo, hi] = [al + bl, ah + bh];
       else if (r.op === 'sub') [lo, hi] = [al - bh, ah - bl];
-      else if (r.op === 'mul') {
-        if (!literal(a) && !literal(b)) return {reason: 'product of two variables'};
+      else if (r.op === 'mul' && !literal(b)) {
+        // A product of two values is I16MUL's, from two words: a word, or
+        // it traps. lower refuses it unless it is narrowed.
+        if (!fitsWord(a.desc) || !fitsWord(b.desc)) return {reason: 'a product of values past a word'};
+        [lo, hi] = [WORD_MIN, WORD_MAX];
+        runtimeProduct = true;
+      } else if (r.op === 'mul') {
         const corners = [al * bl, al * bh, ah * bl, ah * bh];
         [lo, hi] = [Math.min(...corners), Math.max(...corners)];
         powerOfTwo = powerOfTwoOf(a.desc) && powerOfTwoOf(b.desc);
-      } else if (r.op === 'idiv' || r.op === 'mod') {
-        // Both operands narrow to words. A quotient is at most the
-        // dividend's size; a remainder has the dividend's sign and is
-        // smaller than the divisor.
+      } else if (r.op === 'idiv' || r.op === 'mod' || r.op === 'fdiv') {
+        // Both operands narrow to words, or for / rounded down, I16DIV's,
+        // must be words. A quotient is at most the dividend's size; a
+        // remainder has the dividend's sign and is smaller than the
+        // divisor.
+        if (r.op === 'fdiv' && (!fitsWord(a.desc) || !fitsWord(b.desc))) return {reason: 'a quotient of values past a word'};
         const [l, h] = wordPart([al, ah]), [dl, dh] = wordPart([bl, bh]);
         if (l > h || dl > dh) return {reason: 'an operand never a word'};
         const ma = Math.max(Math.abs(l), Math.abs(h)), mb = Math.max(Math.abs(dl), Math.abs(dh));
@@ -278,7 +302,7 @@ export function analyze(rpn) {
         if (r.op === 'mod') {
           const m = Math.min(ma, mb - 1);
           [lo, hi] = [l < 0 ? -m : 0, h > 0 ? m : 0];
-        } else if (literal(b)) {
+        } else if (literal(b) && r.op === 'idiv') {
           const q = [Math.trunc(l / b.value), Math.trunc(h / b.value)];
           [lo, hi] = wordPart([Math.min(...q), Math.max(...q)]);
         } else [lo, hi] = wordPart([-ma, ma]);
@@ -286,7 +310,7 @@ export function analyze(rpn) {
       else return {reason: 'operator ' + r.op};
     }
     [lo, hi] = [zero(lo), zero(hi)];
-    const desc = describe(lo, hi, powerOfTwo);
+    const desc = describe(lo, hi, powerOfTwo) | (runtimeProduct ? RUNTIME_PRODUCT : 0);
     if (widthOf(desc) > 24) return {reason: 'range needs more than 24 bits'};
     facts.push(desc);
     stack.push({desc, at, value});
@@ -481,6 +505,9 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
     if (['not', 'and', 'or', 'xor', 'elem'].includes(n.op)) n.kids.forEach(k => { k.narrowed = true; });
   });
   if (condition && !fits(root)) return {reason: 'a condition past a word'};
+  let unnarrowed = false;
+  visit(root, n => { if (n.desc & RUNTIME_PRODUCT && !n.narrowed) unnarrowed = true; });
+  if (unnarrowed) return {reason: 'a product of two values not narrowed'};
 
   // A narrowed value that may not fit gets one check. Above an exact base
   // value x, a chain of + C, * C and negation is a*x + b, monotone in x, so
@@ -566,6 +593,16 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
     if (!fits(a) || !fits(b)) throw Object.assign(new Error(), {reason: 'a relation of a value past a word'});
     const m = n.mask, swap = m === 1 || m === 6;
     gen(a);
+    if (b.op === 'const' && m !== 2 && m !== 5) {
+      // An order with a literal: its sign bit turned at compile time.
+      emit('ld de,' + ((b.value ^ 0x8000) & 0xffff));
+      if (swap) emit('ex de,hl', 'ld a,d', 'xor 128', 'ld d,a');
+      else emit('ld a,h', 'xor 128', 'ld h,a');
+      emit('or a', 'sbc hl,de');
+      const less = m === 4 || m === 1;
+      if (to === 'jump') return emit((less ? 'jp nc' : 'jp c') + ',FALSE');
+      return emit('sbc a,a', ...(less ? [] : ['cpl']));
+    }
     if (b.op === 'const') emit('ld de,' + (b.value & 0xffff));
     else if (b.op === 'load') emit('ld de,(' + name(b) + ')');
     else { emit('push hl'); gen(b); emit('pop de'); if (!swap) emit('ex de,hl'); }
@@ -682,8 +719,17 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
         if (n.op === 'add') emit(...(n.check ? ['or a', 'adc hl,de', 'jp pe,RANGEERR'] : ['add hl,de']));
         else emit('or a', 'sbc hl,de', ...(n.check ? ['jp pe,RANGEERR'] : []));
         return;
-      case 'mul': return multiply(n, a, b.value);
+      case 'mul':
+        if (n.desc & RUNTIME_PRODUCT) {
+          // HL * DE by I16MUL, which traps a product past a word.
+          gen(a);
+          if (b.op === 'load') emit('ld de,(' + name(b) + ')');
+          else { emit('push hl'); gen(b); emit('pop de'); }
+          return emit('call I16MUL');
+        }
+        return multiply(n, a, b.value);
       case 'idiv': return b.op === 'const' && isPowerOfTwo(b.value) ? divide(n, a, b.value) : runtime(n, a, b, 'I16IDV');
+      case 'fdiv': return runtime(n, a, b, 'I16DIV');
       case 'mod': return runtime(n, a, b, 'I16MOD');
       case 'elem':
         // The subscript to DE and the array's cell to HL; AR_ONE checks the
@@ -776,6 +822,8 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
 export function compile(text, options = {}) {
   const parsed = parse(text);
   if (!parsed.rpn) return {text, admitted: false, stage: 'parse', reason: parsed.reason};
+  // A root / of integers stored in an integer is I16DIV's, rounded down.
+  if (!options.condition && parsed.rpn.at(-1).op === 'div' && parsed.rpn.slice(0, -1).every(o => o.op !== 'div' && (o.op !== 'load' || o.kind === 'int'))) parsed.rpn[parsed.rpn.length - 1] = {op: 'fdiv'};
   const recorded = parsed.rpn;
   const first = analyze(recorded);
   const {rpn, log} = rewrite(recorded);

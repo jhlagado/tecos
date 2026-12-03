@@ -93,14 +93,12 @@ tryLet:
   cp 34          ; a string literal?
   jp z,vAssLit
 
-; An integer target floors its value,
-; which only the expression path does,
-; unless intLet finds a form it can
-; compile as 16-bit code.
+; An integer target goes to exprLet,
+; whose pipeline floors its value.
 
   ld a,(TARGTYPE)
   cp 1           ; an integer target?
-  jp z,intLet
+  jp z,exprLet
   call nGetLit   ; a numeric literal?
   cp 2           ; no: maybe a name
   jr z,vAssName
