@@ -1,7 +1,6 @@
 ; Integer helpers: the conversions'
-; selection, \ and MOD on the slot path,
-; and the readers of numeric literals
-; and whole numbers.
+; selection and the readers of numeric
+; literals and whole numbers.
 
 ; The ILLEGAL QUANTITY hook and the
 ; integer routines come with the
@@ -12,36 +11,6 @@
 intHooks:
   ld a,64+8+4
   jp xpSelect
-
-; \ and MOD: LD HL,left, LD DE,right
-; and LD A,n, n 0 for \ and 1 for MOD,
-; then CALL F32IDM and JP C to the
-; DIVISION BY ZERO hook, which an
-; integer division brings in.
-
-xpRidm:
-  ld a,64+8+4    ; conversions, floor
-  call xpSelect
-  ld a,1         ; and the hooks
-  ld (MODIDIV),a
-  ld hl,(NOUTI16)
-  ld de,I6_IDM
-  add hl,de      ; F32IDM, relocated
-  ld (XPHELP),hl
-  ld a,(XPGOP)
-  cp $DD         ; MOD?
-  ld a,0         ; \ is 0
-  jr nz,xpRidmOp
-  inc a          ; MOD is 1
-
-xpRidmOp:
-  ld (XPHSEL),a  ; its selector
-  call xpPair    ; left and right
-  call xpRCall   ; LD A,n: CALL it
-  ld a,$DA       ; JP C,hook
-  ld de,(NOUTDIV)
-  call emitW
-  jp xpSetOk     ; free the right slot
 
 ; Read a numeric literal at HL as
 ; nlParse does, with B the bytes left,

@@ -192,27 +192,7 @@ outArg:
   rst $20        ; its start
   ld (XPSOURCE),hl
   ld a,9         ; a byte
-  call pArg      ; in A?
-  ret z          ; yes
-  ld hl,(XPSOURCE)  ; else the slots
-  call fXpr      ; to slot 0
-  push hl        ; the source cursor
-  call setGo     ; for the error
-  call selCv     ; the conversions
-  xor a          ; slot 0
-  call xpByte    ; checked in place
-  ld a,$3A       ; LD A,(slot)
-  rst $08
-  xor a          ; slot 0
-  call xpSlot    ; DE = its value
-  rst $10
-
-; The slot top's reset, RST 5, leaves
-; A alone.
-
-  call xpEmpty
-  pop hl
-  ret
+  jp pArg        ; in A
 
 ; Compile RANDOMIZE with HL after its
 ; token. RANDOMIZE n seeds RND from the
@@ -445,44 +425,9 @@ tryPoke:
   rst $20        ; its start
   ld (XPSOURCE),hl
   ld a,8         ; a word
-  call pArg      ; in HL?
-  jr nz,pkExpr   ; no: the slots
+  call pArg      ; in HL
   ld a,$E5       ; PUSH HL
   rst $08
-  jr pkValue
-
-pkExpr:
-  ld hl,(XPSOURCE)
-  call fXpr      ; the address
-  push hl
-  call setGo     ; for the error
-  call selCv     ; the conversions
-  xor a          ; slot 0
-  call xpSlot    ; DE = its value
-  push de
-  rst $28        ; LD HL,slot
-
-; LD D,H and LD E,L, so F32ADR writes
-; the word over the slot, then CALL
-; F32ADR.
-
-  rst $18
-  DB 3,$54,$5D,$CD
-  ld de,I6_ADR
-  call i16Word   ; its address
-  pop de
-  ld a,$2A       ; LD HL,(slot)
-  call emitW
-
-; The address waits on the stack while
-; the value is computed.
-
-  ld a,$E5       ; PUSH HL
-  rst $08
-  call xpEmpty   ; reset the slot top
-  pop hl
-
-pkValue:
   call expect    ; then the value
   DB ','
   call outArg    ; A = the value

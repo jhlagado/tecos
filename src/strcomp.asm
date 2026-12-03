@@ -55,7 +55,7 @@ qlEnd:
 ; Compile an assignment, with HL at the
 ; target's name, past LET if it is
 ; written. The target's cell is bound
-; first, then exprLet compiles it.
+; first, then pLet compiles it.
 ; Jumps on to the next statement. Main
 ; registers change.
 
@@ -77,18 +77,7 @@ tryLet:
 ; The value's source.
 
   ld (XPSOURCE),hl
-  jp exprLet     ; the pipeline
-
-; Return when the statement ends at HL,
-; after spaces: the line's end, a colon
-; or ELSE. Anything else is a form this
-; compiler does not take, slice's "Not
-; implemented". A and HL change.
-
-vBound:
-  call spendSt   ; the statement's end?
-  ret z
-  jp slice
+  jp pLet        ; the pipeline
 
 ; Emit a store of the literal at LITPTR,
 ; LITLEN bytes long, into the cell at

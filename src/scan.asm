@@ -176,7 +176,7 @@ print:
   cp ')'         ; ) starts no item
   jp z,synErr
   ld (XPSOURCE),hl
-  jp exprPnt     ; the item
+  jp pPrint      ; the item
 
 ; After an item: a separator, another
 ; item straight after it, or the end.

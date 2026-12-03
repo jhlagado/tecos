@@ -349,8 +349,7 @@ fsNum:
   jp fPush
 
 ; VAL: LD HL,(Tp+1), LD A,(Tp), LD B,A,
-; LD DE,Tp, LD C,0, CALL F32DEC, as the
-; expression path does.
+; LD DE,Tp, LD C,0, CALL F32DEC.
 
 fsVal:
   call fsArg0    ; Tp, a string
@@ -707,8 +706,7 @@ fsHlP:
 ; (Tk),HL; else F32I16 on Tk, LD HL,Tk,
 ; LD D,H, LD E,L, CALL F32I16, then LD
 ; A,(Tk+1), OR A, JP NZ to ILLEGAL
-; QUANTITY, as the expression path
-; does. Main registers change.
+; QUANTITY. Main registers change.
 
 fByteX:
   call fPop      ; the entry, RGPOS

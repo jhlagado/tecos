@@ -243,50 +243,6 @@ ngenhed:
   ld b,ERRINLEN
   jp emitHb
 
-; Emit CALL NUMLIT, the slot's tag
-; address and the literal's four f32
-; bytes from NlValue, and record the
-; slot as a number. Main registers
-; change.
-
-nGenNum:
-  ld a,$CD       ; CALL NUMLIT
-  ld de,RT_NUM
-  call emitRt    ; with the console
-  ld de,(XPVALADR)
-  dec de         ; the slot's tag
-  rst $10
-  ld hl,NlValue  ; the f32 bytes
-  ld b,4
-  call emitHb
-  xor a          ; a number
-  jp xpTySet     ; in XPTYPES
-
-; Emit the twelve bytes that store the
-; f32 in NlValue at TARGCELL through
-; HL, low word first. HL and BC
-; survive. AF and DE change.
-
-nGenVal:
-  push hl        ; the source
-  ld de,(NlValue)
-  rst $28        ; LD HL,low word
-  ld a,$22       ; LD (cell),HL
-  ld de,(TARGCELL)
-  call emitW
-  ld de,(NlValue+2)
-  rst $28        ; LD HL,high word
-
-ngStPtr:
-  ld a,$22       ; LD (cell+2),HL
-  rst $08
-  ld de,(TARGCELL)
-  inc de         ; the high word
-  inc de
-  rst $10
-  pop hl
-  ret
-
 ; Emit the twelve bytes that copy the
 ; f32 at SRCCELL to TARGCELL through
 ; HL, low word first. The callers copy
@@ -310,4 +266,11 @@ nCopyVal:
   inc de         ; the high word
   inc de
   rst $10
-  jp ngStPtr     ; the pointer word
+  ld a,$22       ; LD (cell+2),HL
+  rst $08
+  ld de,(TARGCELL)
+  inc de         ; the high word
+  inc de
+  rst $10
+  pop hl
+  ret

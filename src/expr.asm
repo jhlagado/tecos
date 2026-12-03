@@ -1,9 +1,10 @@
 ; The precedence parser. It reads one
 ; expression's tokens once, left to
 ; right, and calls back into the
-; compiler to emit code: xpAtom for each
-; value and xpReduce for each operation,
-; as soon as precedence settles it.
+; compiler to record it: xpAtom for
+; each value and xpReduce for each
+; operation, as soon as precedence
+; settles it, in reverse Polish order.
 ; There is no syntax tree. Operators
 ; wait on a stack of 256 bytes at XPOPS.
 ; The callback ABI is described in
@@ -32,23 +33,21 @@
 ; unchanged. xpAtom's status 5 is not an
 ; error: an array or FN opens, its cell
 ; in XPARCEL and its marker in XPAMARK.
-; XpDepth counts the values the
-; generated code holds, XpMax its peak.
+; XpDepth counts the values recorded
+; and not yet consumed.
 
 ; Brackets have their own callbacks:
 ; xpSubCv after each subscript, xpArray
-; at an array's closing bracket, xpArgCv
-; after each string function argument,
-; xpSFn at its closing bracket and
+; at an array's closing bracket, xpSFn
+; at a string function's and
 ; xpFncall at FN's. Each returns a
 ; status as xpReduce does.
 
 ; Parse the B token bytes at HL as one
 ; expression. Return status A, with HL
-; and B at the first byte not consumed
-; and C the peak value depth, which
-; counts a partial expression after a
-; failure. The flags are not the status.
+; and B at the first byte not
+; consumed. The flags are not the
+; status.
 ; Main registers change. IX, IY and the
 ; alternates survive when the callbacks
 ; keep them. Not reentrant: the XP state
@@ -60,7 +59,6 @@ xpParse:
   ld (XpLeft),a  ; all of them unread
   xor a          ; no values yet
   ld (XpDepth),a
-  ld (XpMax),a   ; nor a peak
   ld h,a         ; an empty stack
   ld l,a
   ld (XpCount),hl
@@ -156,14 +154,6 @@ xpATok:
   inc a          ; one more value
   jp z,xpCap     ; more than 255
   ld (XpDepth),a
-  ld c,a
-  ld a,(XpMax)   ; a new peak?
-  cp c
-  jr nc,xpGot
-  ld a,c
-  ld (XpMax),a   ; record it
-
-xpGot:
   xor a          ; an operator is due
 
 xpValue:
@@ -380,17 +370,12 @@ xpCap:
   ld a,3         ; a breach or full
 
 ; Every exit: the status in A, the
-; unread tail in HL and B and the peak
-; in C.
+; unread tail in HL and B.
 
 xpResult:
-  push af        ; the status
-  ld hl,(XpInput)
-  ld a,(XpLeft)
-  ld b,a         ; the tail
-  ld a,(XpMax)
-  ld c,a         ; the peak
-  pop af
+  ld hl,XpLeft   ; the tail's count
+  ld b,(hl)
+  ld hl,(XpInput)   ; and its start
   ret
 
 ; xpAtom's status 5: an array or FN
@@ -434,17 +419,9 @@ xpSfunc:
   jp xpPrefix
 
 ; A string function's closing bracket.
-; xpArgCv takes its last argument, then
 ; xpSFn makes its arguments one value.
 
 xpFnCl:
-  call xpTop     ; HL at its F1h
-  dec hl
-  dec hl
-  ld a,(hl)      ; the function
-  call xpArgCv   ; the last argument
-  or a
-  jr nz,xpResult
   call xpPop     ; F1h
   call xpPop     ; the comma count
   inc a
@@ -492,22 +469,11 @@ xpComMb:
   dec hl
   ld a,(hl)      ; the entry below it
   cp $F1         ; a string function?
-  jr z,xpComMf
+  jr z,xpComMn
   cp $F0         ; an array?
   jp nz,xpFinish
   push hl        ; at its F0h
   call xpSubCv   ; a subscript ends
-  pop hl
-  or a
-  jp nz,xpResult
-  jr xpComMn     ; count it
-
-xpComMf:
-  push hl        ; at its F1h
-  dec hl
-  dec hl
-  ld a,(hl)      ; the function
-  call xpArgCv   ; an argument ends
   pop hl
   or a
   jp nz,xpResult
@@ -758,8 +724,6 @@ XpWant:
   DB 0           ; 1: a value is due
 XpDepth:
   DB 0           ; values held
-XpMax:
-  DB 0           ; their peak
 XpCount:
   DW 0           ; stack entries
 XpOp:

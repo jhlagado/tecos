@@ -7,13 +7,8 @@
 ; + 5k + 1. No slot is tagged and
 ; evalTop does not move, so the string
 ; collector never sees them. The
-; helpers load and check each operand
-; as the expression path's do, so
-; results and errors are the same, but
-; for which of two errors comes first
-; when a variable holds a value no
-; BASIC value is. X = X op b works on
-; X in place.
+; helpers load and check each operand.
+; X = X op b works on X in place.
 
 ; F32MD is PCTX, how the value is used:
 ; 0 stored in an f32, 1 in an integer,
@@ -181,7 +176,7 @@ f32Emit:
   jp .fenx
 
 ; A function: the operand in Tk, then
-; the expression path's own call on it.
+; fFun's call on it.
 
 .ffun:
   call fPop      ; A = the operand
@@ -405,8 +400,7 @@ f32Emit:
 
 ; An integer target: LD HL,T0, LD DE,V
 ; and CALL F32I16, which floors it and
-; traps a value outside a word, as
-; exprInt does.
+; traps a value outside a word.
 
 .fint:
   call selCv     ; the conversions
@@ -830,12 +824,11 @@ fCopy:
   jp emitW
 
 ; Emit the call of function E on the
-; value at HL, as the expression path
-; does: SGN and ABS by the unary helper
-; with LD A,2 or 1, INT by the floor,
-; SQR to ATN, and RND, by the maths
-; module with LD A,n. Main registers
-; change.
+; value at HL: SGN and ABS by the unary
+; helper with LD A,2 or 1, INT by the
+; floor, SQR to ATN, and RND, by the
+; maths module with LD A,n. Main
+; registers change.
 
 fFun:
   ld a,e         ; the token

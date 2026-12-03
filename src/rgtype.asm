@@ -162,12 +162,6 @@ RgOpers:  DB    0,0,0,1,1,2,2,2,2,2
   DB 2,2,2,1,2,2,0,0,2,1,2,0,0,2,2,0
   DB 0,1,0
 
-; The callback at a function argument's
-; end while recording: nothing to do.
-
-rgArgCv:
-  pop af         ; drop the function
-  jp xpCbOk      ; status 0
 
 ; REG("name") while recording, with HL
 ; at the token: a word register is the
@@ -221,8 +215,7 @@ rgFn:
 ; HEX$, PEEK, INP, POS, FRE and VARPTR
 ; of a variable or element are
 ; recorded, RG_SFN; any other, a wrong
-; count or type, is status 2, for the
-; expression path.
+; count or type, is status 2.
 
 rgSFn:
   pop af         ; the function

@@ -135,8 +135,7 @@ fByteA:
 ; ends a subscript: put it in its
 ; place's temporary and floor it to a
 ; word there, LD HL,Tk and CALL AR_SUB,
-; as the expression path does after
-; each subscript, or store a literal,
+; or store a literal,
 ; a word not negative, as one: LD
 ; HL,n, LD (Tk),HL. Main registers
 ; change.

@@ -201,7 +201,6 @@
   "src/strcomp.asm": [
     "qLit",
     "tryLet",
-    "vBound",
     "genStore"
   ],
   "src/runtime/f32/f02a.asm": [
@@ -355,10 +354,8 @@
     "nm_Byte",
     "nGenDisp",
     "nGenLit",
-    "nGenVal",
     "nCopyVal",
-    "ngenhed",
-    "nGenNum"
+    "ngenhed"
   ],
   "src/runtime/f32/f32una.asm": [
     "F32UNA"
@@ -415,21 +412,10 @@
   "src/exprcomp.asm": [
     "xpSelect",
     "retNz1",
-    "xpRun",
     "xpSpan",
-    "exprPnt",
-    "exprLet",
     "xpAtom",
     "xpReduce",
-    "xpSlot",
-    "xpPubL",
-    "xpSetTop",
     "xpEmpty",
-    "exprInt",
-    "xpAKey",
-    "xpAErr",
-    "xpDVal",
-    "xpPair",
     "xSave",
     "selCv"
   ],
@@ -534,16 +520,8 @@
   ],
   "src/strexpr.asm": [
     "xpSFn",
-    "xpArgCv",
-    "xpByte",
     "isFunc",
     "isUnFn",
-    "xpSfStg",
-    "xpSfInp",
-    "xpSfArg",
-    "xpSfpek",
-    "xpSfPos",
-    "xpSfFre",
     "isSFn",
     "inSet"
   ],
@@ -650,19 +628,13 @@
     "csemw",
     "csAddr",
     "cladr",
-    "xpAReg",
     "regArg",
-    "callsUp",
-    "vpArg",
-    "xpAVar",
-    "xpArVp",
-    "xpSfVar"
+    "callsUp"
   ],
   "src/intcomp.asm": [
     "intNum",
     "intDigS",
     "intHooks",
-    "xpRidm",
     "nlMark"
   ],
   "src/unpack.asm": [
@@ -908,19 +880,7 @@
     "WD_ELM"
   ],
   "src/wordcomp.asm": [
-    "selWd",
-    "wdCall",
-    "xpTyGetF",
-    "xpWf32",
-    "xpWantW",
-    "xpAWord",
-    "xpLWord",
-    "nlWord",
-    "xpRuWord",
-    "xpRMix",
-    "xpRwEnd",
-    "xpRWord",
-    "xpAeWord"
+    "nlWord"
   ],
   "src/work.asm": [],
   "src/range.asm": [
@@ -1056,7 +1016,6 @@
     "rgType",
     "rgFirst",
     "rgArity",
-    "rgArgCv",
     "rgReg",
     "rgFn",
     "rgSFn",
