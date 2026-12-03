@@ -40,9 +40,9 @@ const CORE = ["STARTUP.CMD", "SHELL.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TB
 const THEMES = [
   { label: "SYSTEM", files: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"] },
   { label: "ASM", files: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"] },
-  { label: "BASIC", files: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "TIMES.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"] },
+  { label: "BASIC", files: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "TIMES.BAS", "BOUNCE.BAS", "LIFE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"] },
   { label: "MON3", files: ["MON3.SVC", "MRUN.COM", "SNAKE9.ASM", "SNAKE9.BIN", "HELLO3.ASM", "M3DEMO.ASM"] },
-  { label: "GAMES", files: ["CAVERNS.COM", "CAVERNS.TXT", "BOUNCE.COM", "MON3.SVC", "MRUN.COM", "SNAKE9.BIN"] },
+  { label: "GAMES", files: ["CAVERNS.COM", "CAVERNS.TXT", "BOUNCE.COM", "LIFE.COM", "MON3.SVC", "MRUN.COM", "SNAKE9.BIN"] },
 ];
 
 /** The pinned NAME's bytes, which the card holds: a file missing or not as pinned is refused. */
@@ -268,6 +268,9 @@ async function main() {
   // before conversion to CP/M text.
   const bounce = Buffer.from(bounceSource(ROOT).toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   files.push({ name: "BOUNCE.BAS", description: "a BASIC game with sprites on the PICO9918: BAZC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits", bytes: bounce });
+  // The pinned Game of Life, as CP/M text.
+  const life = Buffer.from(pinnedBytes("LIFE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
+  files.push({ name: "LIFE.BAS", description: "Conway's Game of Life on the PICO9918: BAZC LIFE, then LIFE, or BAZ LIFE to interpret it; R starts a new field, Q quits", bytes: life });
   files.push({ name: "CAVERNS.BAS", description: "Caverns source for BAZC: BAZC CAVERNS rebuilds the adventure; TED CAVERNS.BAS reads it", bytes: text("CAVERNS.BAS") });
   files.push({ name: "CAVERNS.TXT", description: "Playing Caverns and rebuilding it with BAZC", bytes: text("CAVERNS.TXT") });
   const abi = readFileSync(resolve(ROOT, "src/abi.inc"));
@@ -299,12 +302,14 @@ async function main() {
   const compiled = (name) => compileBasic({ rom: tecos.rom, map: JSON.parse(tecos.mapBytes), baza, rtl, name, source: files.find((f) => f.name === `${name}.BAS`).bytes });
   files.push({ name: "CAVERNS.COM", description: "Caverns, the adventure: CAVERNS to play; TYPE CAVERNS.TXT for instructions", bytes: compiled("CAVERNS") });
   files.push({ name: "BOUNCE.COM", description: "a game with sprites on the PICO9918: BOUNCE; W/A/S/D or the arrow keys steer, Q quits", bytes: compiled("BOUNCE") });
+  files.push({ name: "LIFE.COM", description: "Conway's Game of Life on the PICO9918: LIFE; R starts a new field, Q quits", bytes: compiled("LIFE") });
 
-  // Revision 27 introduces the 2 MiB starter volume geometry.
+  // Revision 27 introduces the 2 MiB starter volume geometry; 28 adds LIFE
+  // and BAZ 28b7747.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "27",
+    revision: "28",
     name: "Tecos starter",
     instruction: "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, TED, GLCD.SVC and the TBUG debugger. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the PICO9918 (tap W/A/S/D or the arrow keys, Q to quit). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
