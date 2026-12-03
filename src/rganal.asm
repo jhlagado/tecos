@@ -49,6 +49,8 @@ rgAnal:
   jp z,.anel     ; an element
   cp RG_MOD-RG_REL
   jp z,.andiv    ; MOD
+  cp RG_IFDV-RG_REL
+  jp z,.anfd     ; / rounded down
   jp .anlog      ; AND, OR, XOR
 
 .anok:
@@ -156,8 +158,37 @@ rgAnal:
   dec a          ; the right
   call rgOp      ; its operation
   cp RG_CONST    ; by a constant?
-  scf            ; carry: refused
-  ret nz
+  jr z,.anmk     ; yes
+
+; A product of two values, both words,
+; is I16MUL's, which traps one past a
+; word: any word, marked 2 in the high
+; byte, which rgAdmit refuses unless
+; the step is narrowed.
+
+  call rgOpsW    ; both words?
+  ret c          ; no
+  ld a,2         ; I16MUL's mark
+
+.anwd:
+  ld hl,WordRng  ; -32768 to 32767
+  ld de,RGA      ; the range
+  ld bc,8        ; two bounds
+  ldir
+  jp .anp        ; the mark in A
+
+; / rounded down, I16DIV's, from two
+; words: at most the dividend's size,
+; as \ by a value, and a divisor
+; always zero is not provable. -32768 /
+; -1 traps.
+
+.anfd:
+  call rgOpsW    ; both words?
+  ret c          ; no
+  jr .andiv      ; then as \ by a value
+
+.anmk:
   ld a,(RGI)     ; this step
   dec a          ; the right
   call rgValA    ; DE = the constant
@@ -241,6 +272,8 @@ rgAnal:
   call rgOp      ; its operation
   cp RG_MOD      ; MOD?
   jr z,.anmod
+  cp RG_IFDV     ; / rounded down?
+  jr z,.anqv     ; as by a value
   ld a,(RGI)     ; this step
   dec a          ; the divisor
   call rgOp      ; its operation
@@ -655,6 +688,20 @@ rgUDiv:
   ld h,a         ; HL = quotient
   ld l,c
   ret
+
+; Carry unless both operands of step
+; RGI fit a word. A and HL change.
+
+rgOpsW:
+  ld a,(RGI)     ; this step
+  dec a          ; the right
+  call rgFits    ; a word?
+  ret c          ; no
+  ld a,(RGI)     ; this step
+  dec a          ; the right
+  call rgStA     ; its start
+  dec a          ; the left's end
+  jp rgFits      ; a word?
 
 ; RGA = the left operand's range and
 ; RGB the right one's. Main registers

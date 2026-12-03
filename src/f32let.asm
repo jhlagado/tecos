@@ -1,10 +1,6 @@
-; f32 assignments without slots. When
-; exprLet has an f32 target, f32Let has
-; the parser record the value, with
-; f32 and integer scalars, numeric
-; literals, + - * / and negation, and
-; emits calls of the binary and unary
-; helpers on the values themselves: a
+; f32 code without slots, for PIPE.ASM:
+; calls of the binary and unary
+; helpers on the values themselves, a
 ; right operand by its address, a left
 ; one copied first to a temporary,
 ; temporary k slot k's payload, NOUTEVL
@@ -17,175 +13,50 @@
 ; for which of two errors comes first
 ; when a variable holds a value no
 ; BASIC value is. X = X op b works on
-; X in place. Anything else goes on to
-; exprLet with nothing emitted.
+; X in place.
 
-; F32MD is how the value is used: 0
-; stored in an f32, 1 in an integer, 2
-; tested by IF, 3 left for fXpr.
+; F32MD is PCTX, how the value is used:
+; 0 stored in an f32, 1 in an integer,
+; 2 tested by IF, 3 left for fXpr, 4
+; printed.
 
-F32MD     EQU   RGCHKS
+F32MD     EQU   PCTX
 
-; RGFACT holds up to eight literals'
-; f32 bytes, RGK counts them, and
-; RGSTART is the compile-time stack:
-; a record's number, or 80h plus a
+; RGSTART is the compile-time stack: a
+; record's number, or 80h plus a
 ; temporary's.
 
-; Compile V = value when TARGTYPE says V
-; is an f32, its cell in TARGCELL and
-; the value at XPSOURCE. Jumps to the
-; next statement when it compiles it;
-; else returns, and exprLet goes on.
-; Main registers change.
+; Emit the records, ending as F32MD
+; says. A value alone is put in T0, an
+; f32 variable through the loader,
+; which checks it as the expression
+; path does, or for an f32 target
+; stored there straight from the
+; loader. Main registers change.
 
-f32Let:
-  ld a,(TARGTYPE)   ; an f32 or an
-  cp 2           ; integer target?
-  ret nc         ; a string: no
-  ld (F32MD),a   ; how it is stored
-  call f32Rec    ; recorded?
-  ret nz         ; no
-  call spendSt   ; nothing after it?
-  ret nz         ; more follows
-  ld a,(RGCOUNT)    ; the records
-  cp 2           ; an operation?
-  ret c          ; a value alone
-  push hl        ; the source cursor
-  call f32Emit   ; the code
-  pop hl         ; the cursor
-  pop af         ; our return
-  jp nextStmt    ; done
-
-; Compile IF's condition at HL as f32
-; code, then its test, LD A,(T0+3) and
-; OR A for a relation's -1 or 0, else
-; the exponent's bits, and JP Z to the
-; false branch, and jump on to ifAfter
-; for THEN or GOTO, dropping our
-; return. Carry, with HL back at the
-; condition and nothing emitted, when
-; it is not one. Main registers change.
-
-f32If:
-  rst $20        ; past spaces
-  ld (XPSOURCE),hl  ; its start
-  push hl        ; kept
-  ld a,2         ; a condition
-  ld (F32MD),a
-  call f32Rec    ; recorded?
-  jr nz,.ifn     ; no
-  rst $20        ; the next byte
-  cp $A7         ; THEN?
-  jr z,.ifk
-  cp $89         ; or GOTO?
-  jr nz,.ifn
-
-.ifk:
+f32Emit:
+  xor a          ; from record 0,
+  ld (RGI),a     ; an empty stack
+  ld (RGPOS),a
   ld a,(RGCOUNT)    ; an operation?
-  cp 2
-  jr c,.ifn      ; a value alone
-  push hl        ; after it
-  call f32Emit   ; the value in T0
-  pop hl         ; after it
-  push hl
-  call elMatch   ; an ELSE of its own?
-  call z,elPush  ; DE = its code
-  call nz,nextLine
-  ld (RGF),de    ; the false branch
-  ld a,(RGCOUNT)    ; the last record
   dec a
+  jr nz,.fops    ; yes
+  ld a,4         ; the arena
+  call xpSelect
+  xor a          ; record 0
   call rgOp      ; its operation
-  cp RG_REL      ; a relation's -1/0?
-  push af        ; Z if so
-  xor a          ; T0
-  call fTAddr    ; DE = T0
-  inc de         ; its sign and
-  inc de         ; exponent bytes
-  pop af
-  jr nz,.ifx     ; not a relation
-  inc de         ; byte 3
-  ld a,$3A       ; LD A,(T0+3)
-  call emitW
-  ld a,$B7       ; OR A
-  rst $08
-  jr .ifj
-
-; LD A,(T0+3), AND 7Fh, LD B,A, LD
-; A,(T0+2), AND 80h, OR B: zero when
-; the exponent is, as tryIf tests.
-
-.ifx:
-  inc de         ; byte 3
-  ld a,$3A       ; LD A,(T0+3)
-  call emitW
-  rst $18        ; AND 7Fh: LD B,A
-  DB 3,$E6,$7F,$47
-  dec de         ; byte 2
-  ld a,$3A       ; LD A,(T0+2)
-  call emitW
-  rst $18        ; AND 80h: OR B
-  DB 3,$E6,$80,$B0
-
-.ifj:
-  ld a,$CA       ; JP Z,false
-  ld de,(RGF)
-  call emitW
-  pop hl         ; after it
-  pop af         ; drop the start
-  pop af         ; and our return
-  jp ifAfter     ; THEN or GOTO
-
-.ifn:
-  pop hl         ; the start
-  scf            ; not one
-  ret
-
-; As xpRun, for fXpr's callers, when
-; f32 code can compute the value at
-; XPSOURCE: it is left in slot 0, as an
-; f32, which is what fXpr gives, so Z
-; with A = 0, DE slot 0's payload, HL
-; and B after the value and XPRTYPE 0.
-; A value alone is copied there: an f32
-; variable through the loader, which
-; checks it, as the expression path
-; does. NZ with nothing emitted when it
-; cannot, or in a DEF body. Main
-; registers change.
-
-f32Xpr:
-  ld a,(FNMODE)  ; a DEF body?
-  or a
-  ret nz         ; keeps the slots
-  ld a,3         ; a value for fXpr
-  ld (F32MD),a
-  call f32Rec    ; recorded?
-  ret nz         ; no
-  ld (XPTAIL),hl    ; the tail
-  ld a,b
-  ld (XPREST),a
-  push hl        ; after it
-  push bc
-  ld a,4         ; the slots, as xpRun
-  call xpSelect  ; selects them
-  call setGo     ; errors
-  call xpEmpty   ; the slot top reset
-  ld a,(RGCOUNT)    ; an operation?
-  dec a
-  jr nz,.fxop    ; yes
-  call rgOp      ; record 0's operation
   cp RG_FVAR     ; an f32 variable?
-  jr z,.fxv
+  jr z,.fvl
   ld c,0         ; else into T0
   xor a          ; record 0
   call fMat
-  jr .fxd
+  jp .fend       ; then as F32MD says
 
-; LD HL,cell, CALL the loader, LD
-; (T0),HL and LD (T0+2),DE.
+; LD HL,cell, CALL the loader, then LD
+; (T0),HL and LD (T0+2),DE, or the
+; target's cells.
 
-.fxv:
+.fvl:
   xor a          ; record 0
   call rgCell    ; DE = its cell
   ld a,$21       ; LD HL,cell
@@ -193,59 +64,32 @@ f32Xpr:
   ld a,$CD       ; CALL the loader
   ld de,(NOUTLOAD)
   call emitW
+  ld de,(TARGCELL)  ; the target
+  ld a,(F32MD)   ; an f32 target?
+  or a
+  jr z,.fvs      ; straight there
   xor a          ; T0
   call fTAddr    ; DE = T0
+
+.fvs:
   push de
-  ld a,$22       ; LD (T0),HL
+  ld a,$22       ; LD (place),HL
   call emitW
   pop de
-  inc de         ; T0 + 2
+  inc de         ; place + 2
   inc de
-  ld a,$ED       ; LD (T0+2),DE
+  ld a,$ED       ; LD (place+2),DE
   rst $08
   ld a,$53
   call emitW
-  jr .fxd
+  ld a,(F32MD)   ; an f32 target?
+  or a
+  ret z          ; stored
+  jp .fend       ; else as F32MD says
 
-.fxop:
-  call f32Emit   ; the value in T0
-
-.fxd:
-  xor a          ; a number
-  ld (XPRTYPE),a
-  call fTAddr    ; DE = T0, slot 0's
-  pop bc         ; B, HL after it
-  pop hl
-  xor a          ; Z, status 0
-  ret
-
-; Record the value at XPSOURCE for f32
-; code. Z when it was, with HL after
-; it. Main registers change.
-
-f32Rec:
-  ld a,2         ; f32 recording
-  ld (RGON),a
-  xor a          ; nothing yet
-  ld (RGCOUNT),a
-  ld (RGK),a     ; no literals
-  call xpSpan    ; HL, B = the value
-  call xpParse   ; A = its status
-  ld c,a         ; the status
-  xor a          ; zero
-  ld (RGON),a    ; recording off
-  or c           ; Z: accepted
-  ret
-
-; Emit the records. Main registers
-; change.
-
-f32Emit:
+.fops:
   ld a,1+4       ; arithmetic and the
   call xpSelect  ; arena
-  xor a          ; from record 0,
-  ld (RGI),a     ; an empty stack
-  ld (RGPOS),a
 
 .felp:
   ld a,(RGCOUNT)    ; the count
@@ -599,29 +443,43 @@ fMat:
   jr z,.fmv
   cp RG_LOAD     ; an integer?
   jr z,.fmi
+  push af        ; the operation
   ld a,c         ; Tk
   push bc        ; kept
   call fTAddr    ; DE = Tk
   pop bc         ; B = the record
+  pop af         ; the operation
   push de        ; Tk
+  push af        ; the operation
   ld a,b         ; the record
-  call rgValA    ; DE = its literal
+  call rgValA    ; DE = its word
+  pop af         ; the operation
+  cp RG_CONST    ; a word literal?
+  jr nz,.fmp     ; no: RGPOOL's
+  call rgWtoF    ; DE:HL = its f32
+  push de        ; the high word
+  ex de,hl       ; DE = the low word
+  jr .fmlo
+
+.fmp:
   ld a,e         ; its number
   add a,a        ; 4 bytes each
   add a,a
-  ld hl,RGFACT   ; its f32 bytes
+  ld hl,RGPOOL   ; its f32 bytes
   call rgIdx
   ld e,(hl)      ; the low word
   inc hl
   ld d,(hl)
   inc hl
-  push hl        ; the high word's
+  ld c,(hl)      ; the high word
+  inc hl
+  ld b,(hl)
+  push bc        ; kept
+
+.fmlo:
   ld a,$21       ; LD HL,low word
   call emitW
-  pop hl         ; the high word
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
+  pop de         ; the high word
   pop hl         ; Tk
   push de        ; the high word
   ex de,hl       ; DE = Tk
@@ -667,6 +525,56 @@ fMat:
   call emitW
   ld de,I6_TOF   ; CALL I16F32
   jp i16Call
+
+; DE:HL = the f32 of the signed word DE,
+; DE its high word: the size shifted up
+; until bit 15 is set, the exponent 142
+; less the shifts, and the sign. A, B
+; and C change.
+
+rgWtoF:
+  ld a,d         ; zero?
+  or e
+  ld h,a         ; then HL = 0
+  ld l,a
+  ret z          ; and DE = 0
+  ld c,0         ; positive so far
+  bit 7,d        ; negative?
+  jr z,.wfp      ; no
+  xor a          ; DE = -DE, and
+  sub e          ; 8000h for -32768
+  ld e,a
+  sbc a,a
+  sub d
+  ld d,a
+  ld c,$80       ; the sign
+
+.wfp:
+  ld b,142       ; bit 15's exponent
+
+.wfl:
+  bit 7,d        ; normalised?
+  jr nz,.wfn     ; yes
+  sla e          ; one up
+  rl d
+  dec b          ; one lower
+  jr .wfl
+
+.wfn:
+  ld h,e         ; byte 1
+  ld l,0         ; byte 0
+  ld a,d         ; the top bits
+  and $7F        ; but the hidden one
+  srl b          ; the exponent's low
+  jr nc,.wfe     ; bit goes in bit 7
+  or $80
+
+.wfe:
+  ld e,a         ; byte 2
+  ld a,b         ; byte 3
+  or c           ; with the sign
+  ld d,a
+  ret
 
 ; Emit the copy of the f32 at DE to HL:
 ; LD HL,(DE), LD (HL),HL, LD HL,(DE+2),

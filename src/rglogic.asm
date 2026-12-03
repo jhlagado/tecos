@@ -11,76 +11,6 @@
 ; step whose truth is in A, and bit 10
 ; one in the condition's jump mode.
 
-; Compile IF's condition at HL: record
-; it, prove it and emit it with its
-; jumps to the false branch, then jump
-; on to ifAfter for THEN or GOTO,
-; dropping our return. Carry, with HL
-; back at the condition and nothing
-; emitted, when it is not provable.
-; Main registers change.
-
-rngIf:
-  rst $20        ; past spaces
-  ld (XPSOURCE),hl  ; its start
-  push hl        ; kept
-  ld a,1         ; record, as an
-  ld (RGON),a    ; IF's condition
-  ld (RGCOND),a
-  dec a          ; zero
-  ld (RGCOUNT),a    ; no records yet
-  call xpSpan    ; HL, B = the rest
-  call xpParse   ; A = its status
-  ld c,a         ; the status
-  xor a          ; zero
-  ld (RGON),a    ; recording off
-  or c           ; accepted?
-  jr nz,.ifno    ; no
-  rst $20        ; the next byte
-  cp $A7         ; THEN?
-  jr z,.ifok
-  cp $89         ; or GOTO?
-  jr nz,.ifno
-
-.ifok:
-  push hl        ; after it
-  call rgRewr    ; keyhole rewrites
-  call rgAnal    ; the descriptors
-  jr c,.ifno2    ; not provable
-  ld a,(RGCOUNT)    ; the count
-  dec a          ; the condition
-  call rgFits    ; a word?
-  call nc,rgAdmit   ; the checks
-  jr c,.ifno2    ; not provable
-  call rgMark    ; truths and jumps
-  pop hl         ; after it
-  push hl        ; kept
-
-; The false branch, as ifJump finds
-; it.
-
-  call elMatch   ; an ELSE of its own?
-  call z,elPush  ; DE = its code
-  call nz,nextLine
-  ld (RGF),de    ; the false branch
-  call rgEmit    ; the condition
-  pop hl         ; after it
-  pop af         ; drop the start
-  pop af         ; and our return
-  xor a          ; zero
-  ld (RGCOND),a  ; done
-  jp ifAfter     ; THEN or GOTO
-
-.ifno2:
-  pop hl         ; drop it
-
-.ifno:
-  pop hl         ; the start
-  xor a          ; zero
-  ld (RGCOND),a  ; done
-  scf            ; not provable
-  ret
-
 ; Fill RGPAR with each step's parent,
 ; from a stack of steps on the CPU
 ; stack, which RGT saves. Main
@@ -370,15 +300,19 @@ rgPushA:
   rst $08        ; PUSH AF
   ret
 
-; Emit relation, NOT, AND, OR or XOR
-; step RGI, operation A. Main
-; registers change.
+; Emit relation, NOT, AND, OR, XOR, an
+; element, MOD or / rounded down, step
+; RGI, operation A. Main registers
+; change.
 
 rgEmLg:
   cp RG_ELEM     ; an element?
   jp z,rgEmEl
   cp RG_MOD      ; MOD?
   ld de,I6_MOD   ; I16MOD
+  jp z,rgEmRt
+  cp RG_IFDV     ; / rounded down?
+  ld de,I6_DIV   ; I16DIV
   jp z,rgEmRt
   cp RG_REL      ; a relation?
   jp z,.elrel
@@ -549,8 +483,9 @@ rgEmLg:
 ; branch, else LD A,H, OR L, SUB 1,
 ; SBC A,A, with CPL for <>. An order
 ; turns both sign bits, LD A,H, XOR
-; 80h, LD H,A and the same for D, then
-; OR A, SBC HL,DE: carry is less. Jump
+; 80h, LD H,A and the same for D, a
+; literal's at compile time, then OR
+; A, SBC HL,DE: carry is less. Jump
 ; mode is JP NC or JP C, else SBC A,A,
 ; with CPL for >= and <=.
 
@@ -560,6 +495,45 @@ rgEmLg:
   inc hl         ; its mask
   ld a,(hl)      ; 1 to 6
   ld (RGOPER),a  ; kept
+  cp 2           ; = or <>?
+  jr z,.elnk     ; no sign to turn
+  cp 5
+  jr z,.elnk
+  call .elrt     ; the right
+  cp RG_CONST    ; a literal?
+  jr nz,.elnk    ; no
+
+; An order with a literal: LD DE with
+; its sign bit turned already, then
+; for < and >= the left's sign, LD
+; A,H, XOR 80h, LD H,A; for > and <=,
+; EX DE,HL and the left's in D. Then OR
+; A, SBC HL,DE.
+
+  ld a,(RGI)     ; this step
+  dec a          ; the literal
+  call rgValA    ; DE = it
+  ld a,d         ; its sign bit
+  xor $80        ; turned
+  ld d,a
+  ld a,$11       ; LD DE,n
+  call emitW     ; emitted
+  ld a,(RGOPER)  ; the mask
+  cp 1           ; > or <=?
+  jr z,.elks
+  cp 6
+  jr z,.elks
+  rst $18        ; the left's sign
+  DB 7,$7C,$EE,$80,$67,$B7,$ED,$52
+  jr .elord      ; then the jump
+
+.elks:
+  rst $18        ; swapped, D's sign
+  DB 8,$EB,$7A,$EE,$80,$57,$B7,$ED,$52
+  jr .elord      ; then the jump
+
+.elnk:
+  ld a,(RGOPER)  ; the mask
   cp 1           ; > or <= swap
   jr z,.elsw
   cp 6
@@ -586,6 +560,8 @@ rgEmLg:
   rst $18        ; turn both signs
   DB 11,$7C,$EE,$80,$67,$7A,$EE,$80
   DB $57,$B7,$ED,$52
+
+.elord:
   call rgMrk     ; its marks
   bit 2,a        ; jump mode?
   ld a,(RGOPER)  ; the mask
@@ -746,11 +722,11 @@ rgDeR:
   ld a,$11       ; LD DE,n
   jp emitW
 
-; \ or MOD of step RGI by the runtime's
-; routine at offset DE: the right one
-; into DE, then LD A,D, OR E and JP Z
-; to the DIVISION BY ZERO hook unless
-; it is a literal, then CALL the
+; \, MOD or / of step RGI by the
+; runtime's routine at offset DE: the
+; right one into DE, then LD A,D, OR E
+; and JP Z to the DIVISION BY ZERO hook
+; unless it is a literal, then CALL the
 ; routine, which traps a quotient of
 ; 32768 itself. Main registers change.
 

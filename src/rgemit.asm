@@ -27,6 +27,17 @@ rgAdmit:
   call rgRelW    ; compares words?
   ret c          ; no: refused
   ld a,(RGI)     ; this step
+  call rgFct     ; its descriptor
+  inc hl         ; the high byte
+  bit 1,(hl)     ; I16MUL's product?
+  jr z,.adw      ; no
+  ld a,(RGI)     ; this step
+  call rgNarr    ; narrowed?
+  scf            ; else its value may
+  ret nz         ; pass a word: refused
+
+.adw:
+  ld a,(RGI)     ; this step
   call rgNarr    ; narrowed?
   jr nz,.adnx    ; not narrowed
   ld a,(RGI)     ; this step
@@ -449,6 +460,24 @@ rgEmit:
 ; and k ADD HL,HL. Else rgMulBy.
 
 .emmul:
+  ld a,(RGI)     ; this step
+  dec a          ; the right
+  call rgOp      ; its operation
+  cp RG_CONST    ; by a constant?
+  jr z,.emmk     ; yes
+
+; By a value: the right one into DE and
+; CALL I16MUL, which traps a product
+; past a word.
+
+  call intHooks  ; the conversions
+  ld c,0         ; no EX after POP
+  call rgDeR     ; DE = the right
+  ld de,I6_MUL   ; I16MUL
+  call i16Call   ; CALL it
+  jp .emnx       ; done
+
+.emmk:
   ld a,(RGI)     ; this step
   dec a          ; the right
   call rgValA    ; DE = the constant

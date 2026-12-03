@@ -287,7 +287,7 @@ fXpr:
 fXprAny:
   rst $20
   ld (XPSOURCE),hl
-  call f32Xpr    ; f32 code: A = 0
+  call pXpr      ; the pipeline: A = 0
   call nz,xpRun  ; else the slots
 
 ; Turn parser status A into its error.

@@ -45,9 +45,17 @@ for (const f of FIXTURES) {
   if (!r.rpn || r.recorded.some(o => o.op === 'div' || (o.op === 'load' && !VARS.has(o.name)))) continue;
   for (const env of environments(r.recorded)) {
     const trace = [];
-    const opt = {condition: f.condition}, p = reference(r.recorded, env, undefined, opt), q = reference(r.rpn, env, trace, opt);
+    // I16MUL's traps belong to the integer code, so only an admitted value
+    // has them.
+    const opt = {condition: f.condition}, admitted = r.admitted ? 1 : 0;
+    const p = reference(r.recorded, env, undefined, {...opt, facts: admitted ? r.recordedFacts : undefined});
+    const q = reference(r.rpn, env, trace, {...opt, facts: admitted ? r.facts : undefined});
+    // A value the integer code refuses stays f32, where it may round.
+    if (p.inexact && !r.admitted) continue;
     assert.ok(!p.inexact && p.error === q.error && p.value === q.value, f.text + ' at ' + JSON.stringify(env));
-    if (r.facts) trace.forEach((v, i) => {
+    // A product marked for I16MUL is a word only where the code narrows
+    // it, so only an admitted value's facts promise that.
+    if (r.facts && (r.admitted || !r.facts.some(d => d & 0x200))) trace.forEach((v, i) => {
       const [lo, hi] = bounds(r.facts[i]);
       assert.ok(v >= lo && v <= hi, f.text + ' step ' + i + ' at ' + JSON.stringify(env));
     });

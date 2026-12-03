@@ -197,7 +197,7 @@ xpSpEnd:
 ; change.
 
 exprPnt:
-  call rngPnt    ; a proven word?
+  call pPrint    ; the pipeline's?
   call xpRun     ; compile it
   call xpStat    ; its errors
   push hl        ; the tail
@@ -250,7 +250,7 @@ exprPSt:
 ; registers change.
 
 exprLet:
-  call f32Let    ; an f32 target?
+  call pLet      ; the pipeline's?
   ld hl,(TARGCELL)
   ld (XPTARGET),hl
   ld a,(TARGTYPE)

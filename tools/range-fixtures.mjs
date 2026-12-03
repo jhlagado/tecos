@@ -96,7 +96,19 @@ export const FIXTURES = [
   {text: 'I%*10+J%', admit: false, note: 'a wide product by 10'},
   {text: 'I%/4+1', admit: false, note: 'fractional division'},
   {text: 'X\\4+1', admit: false, note: 'f32 operand'},
-  {text: '(I%\\256)*(J%\\256)+K%', admit: false, note: 'a product of two variables'},
+  {text: '(I%\\256)*(J%\\256)+K%', admit: false, note: 'a product of two variables not narrowed'},
+
+  // A product of two values is I16MUL's, which traps one past a word, so
+  // only where it is narrowed; / stored in an integer is I16DIV's.
+  {text: 'I%*J%', admit: true, note: 'I16MUL: the store narrows it'},
+  {text: '(I%*J%)\\4', admit: true, note: 'I16MUL: \\ narrows its dividend'},
+  {text: '(I%*J%) AND 255', admit: true, note: 'I16MUL: AND narrows it'},
+  {text: 'I%*J%+1', admit: false, note: 'a product not narrowed'},
+  {text: 'I%*J%>0', condition: true, admit: false, note: 'a condition does not narrow'},
+  {text: 'I%/J%', admit: true, note: 'I16DIV, rounded down, divisor tested'},
+  {text: 'I%/4', admit: true, note: 'I16DIV by a literal: no zero test'},
+  {text: '(I%+J%)/2', admit: false, note: 'a dividend past a word'},
+  {text: 'I%/0', admit: false, note: 'always division by zero'},
 ];
 
 // Pairs whose operations match and whose code must differ.

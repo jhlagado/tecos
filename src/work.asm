@@ -303,7 +303,7 @@ NOUTIPR   EQU   MODIPR+1
 ; are two ranges, each a low and a high
 ; 32-bit bound. The rest is scratch.
 
-RG_MAX    EQU   16
+RG_MAX    EQU   40
 RGON      EQU   NOUTIPR+2
 RGCOUNT   EQU   RGON+1
 RGPOS     EQU   RGCOUNT+1
@@ -333,7 +333,14 @@ RGM       EQU   RGP+4
 RGPAR     EQU   RGM+4
 RGCOND    EQU   RGPAR+RG_MAX
 RGF       EQU   RGCOND+1
-STKBASE   EQU   RGF+2
+
+; PCTX is how PIPE.ASM's value is used,
+; and RGPOOL the f32 bytes of up to
+; eight literals that are not words.
+
+PCTX      EQU   RGF+2
+RGPOOL    EQU   PCTX+1
+STKBASE   EQU   RGPOOL+32
 
 ; The compiler's stack: 256 bytes. The
 ; native qualification's deepest use is
