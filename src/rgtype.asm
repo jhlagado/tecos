@@ -58,8 +58,8 @@ rgNums:
   ret
 
 .nmno:
-  pop af         ; drop them
-  pop bc
+  pop bc         ; drop them, NZ
+  pop bc         ; kept in F
   ret            ; NZ
 
 ; A = 1 when the value whose root is

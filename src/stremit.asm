@@ -9,13 +9,14 @@
 ; the slots below the slot top tagged 1.
 ; So before such a call fTags tags each
 ; live place, 1 for a string temporary
-; and 0 for anything else, and moves
+; and 2, a word, for anything else, as
+; its slot may hold any bytes, and moves
 ; the slot top past them; F32LET.ASM
 ; resets it, RST 5, after the value.
 
 ; Tag each place below RGPOS for the
 ; collector and set the slot top to
-; slot RGPOS: XOR A or LD A,1 when the
+; slot RGPOS: LD A,1 or LD A,2 when the
 ; tag changes, LD (tag),A, then LD HL,
 ; LD (evalTop),HL. Main registers
 ; change.
@@ -37,20 +38,15 @@ fTags:
   cp $C0
   ld a,1         ; tag 1
   jr z,.tgv
-  xor a          ; else 0
+  inc a          ; else 2
 
 .tgv:
   cp c           ; A holds it?
   jr z,.tgst     ; yes
   ld c,a         ; now it will
-  or a           ; 0?
-  ld a,175       ; XOR A, AFh
-  jr z,.tge1
-  rst $18        ; LD A,1
+  rst $18        ; LD A,tag
   DB 1,$3E
-  ld a,1
-
-.tge1:
+  ld a,c         ; the tag
   rst $08        ; emitted
 
 .tgst:
