@@ -24,10 +24,11 @@ const BAZC = pinned("BAZC.COM");
 const RTL = pinned("BAZC.RTL");
 const BAZ = pinned("BAZ.COM");
 const BOUNCE = pinned("BOUNCE.BAS");
+const LIFE = pinned("LIFE.BAS");
 const MON3 = pinned("MON3.SVC");
 const MRUN = pinned("MRUN.COM");
 const TBUG = ["TBUG.SVC", "TBUG.HLP"].map(pinned);
-const PAGE_SKIP = TED.skip || TAS.skip || BAZC.skip || RTL.skip || BAZ.skip || BOUNCE.skip || MON3.skip || MRUN.skip || TBUG.some((p) => p.skip);
+const PAGE_SKIP = TED.skip || TAS.skip || BAZC.skip || RTL.skip || BAZ.skip || BOUNCE.skip || LIFE.skip || MON3.skip || MRUN.skip || TBUG.some((p) => p.skip);
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 const text = (name) => textAt(`programs/${name}`);
@@ -35,6 +36,8 @@ const text = (name) => textAt(`programs/${name}`);
 // example to the glyph service, then
 // holds it as CP/M text.
 const bounceText = () => Buffer.from(bounceSource(ROOT).toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
+// The pinned LF Life source, held as CP/M text.
+const lifeText = () => Buffer.from(readFileSync(LIFE.path, "latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 
 let built;
 /** The starter card and its recipe, made once by tools/media.mjs. */
@@ -58,6 +61,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   check(RTL);
   check(BAZ);
   check(BOUNCE);
+  check(LIFE);
   check(MON3);
   check(MRUN);
   for (const p of TBUG) check(p);
@@ -81,6 +85,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "FILEREC.INC": sha(text("FILEREC.INC")),
     "TIMES.BAS": sha(text("TIMES.BAS")),
     "BOUNCE.BAS": sha(bounceText()),
+    "LIFE.BAS": sha(lifeText()),
     "CAVERNS.BAS": sha(text("CAVERNS.BAS")),
     "CAVERNS.TXT": sha(text("CAVERNS.TXT")),
     "DEMO.ASM": sha(text("DEMO.ASM")),
@@ -90,17 +95,18 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "HELLO3.ASM": sha(textAt("test/programs/hello3.asm")),
     "SNAKE9.ASM": sha(text("SNAKE9.ASM")),
     "SNAKE9.BIN": sha(snake.bytes),
-    // Compiled by the pinned BAZC as the card is built: the Caverns record's, and Bounce's.
-    "CAVERNS.COM": "44f67ac5bb2193e0a2597c4d4f928a05810ee668c4908637e5a5145ea33eadbc",
-    "BOUNCE.COM": "a5c9e006667984f7dc520caacc222729876c09d216722860a3018d5a98b92e41",
+    // Compiled by the pinned BAZC as the card is built: the Caverns record's, Bounce's and Life's.
+    "CAVERNS.COM": "3250045c1d3485d3e0e33b8b696b6b78faad4c17ef6875f9ba935fbba779c867",
+    "LIFE.COM": "47399c9e6e6cd503c0aec4dbbf783bf8371221cd895bc6b5f918f4ddb24871fd",
+    "BOUNCE.COM": "caef3fc73bd76c2dc13d48c3e49ab930b05896135689127fb0ba348b959070b3",
   };
   const core = ["STARTUP.CMD", "SHELL.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
   const themes = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"],
-    BASIC: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "TIMES.BAS", "BOUNCE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
+    BASIC: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "TIMES.BAS", "BOUNCE.BAS", "LIFE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"],
     MON3: ["MON3.SVC", "MRUN.COM", "SNAKE9.ASM", "SNAKE9.BIN", "HELLO3.ASM", "M3DEMO.ASM"],
-    GAMES: ["CAVERNS.COM", "CAVERNS.TXT", "BOUNCE.COM", "MON3.SVC", "MRUN.COM", "SNAKE9.BIN"],
+    GAMES: ["CAVERNS.COM", "CAVERNS.TXT", "BOUNCE.COM", "LIFE.COM", "MON3.SVC", "MRUN.COM", "SNAKE9.BIN"],
   };
   assert.equal(sha(bounceText()), "0a2dfa816b141b9d9fc655b9db7bf7347019cb30b1f21e2adf093bf9f911085c", "the adapted CP/M source pin");
   assert.equal(volume(card, "A").list().length, core.length + themes.SYSTEM.length, "SYSTEM is on A:");
@@ -180,8 +186,8 @@ function bounceRound(card) {
   keys("bazc bounce\r", "BAZC's build", () => m.ready() && /A(:\S*)?>$/.test(m.text(mark)));
   assert.match(m.text(mark), /COM written\r\n/);
   const com = Buffer.from(volume(card, "A").read("BOUNCE.COM"));
-  assert.equal(com.length, 17152, "adapted BOUNCE.COM's length");
-  assert.equal(sha(com), "a5c9e006667984f7dc520caacc222729876c09d216722860a3018d5a98b92e41", "adapted BOUNCE.COM as the pinned BAZC compiles it");
+  assert.equal(com.length, 14592, "adapted BOUNCE.COM's length");
+  assert.equal(sha(com), "caef3fc73bd76c2dc13d48c3e49ab930b05896135689127fb0ba348b959070b3", "adapted BOUNCE.COM as the pinned BAZC compiles it");
   const writePort = m.cpu.hardware.ioWrite;
   let heardTone = false;
   m.cpu.hardware.ioWrite = (port, value) => {
