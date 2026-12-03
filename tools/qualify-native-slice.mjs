@@ -212,18 +212,21 @@ run({id:'numeric-expr-unreachable',source:'10 GOTO30\n20 PRINT (1/0+\n30 PRINT"O
 run({id:'numeric-expr-invalid-load',source:'10 A=1:B=9\n20 PRINT"X";(A+B)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x7f800000}],expected:'X\r\n?ILLEGAL QUANTITY ERROR IN 20\r\n',runtimeError:true,expectedNumericBits:{A:0x7f800000,B:0x41100000}});
 run({id:'numeric-expr-subnormal-load',source:'10 A=1:B=9\n20 PRINT(A+B)\n',runtimeNumericMutations:[{line:20,name:'A',bits:1}],expected:' 9 \r\n',expectedNumericBits:{A:1,B:0x41100000}});
 run({id:'numeric-expr-negative-zero-load',source:'10 A=1:B=9\n20 PRINT(A+B)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000000}],expected:' 9 \r\n',expectedNumericBits:{A:0x80000000,B:0x41100000}});
-const expressionLong='10 A='+Array.from({length:40},(_,i)=>i+1).join('+')+'\n20 PRINT A\n';
-run({id:'numeric-expr-writer-clobber',source:expressionLong,expected:' 820 \r\n',expectedNumericBits:{A:0x444d0000},requireExpressionClobber:true});
-run({id:'numeric-expr-writer-failure',source:expressionLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
-// POS keeps the item on the slot path, which the pipeline's PRINT would
-// otherwise take, and 121 brackets keep the line to 255 bytes.
-run({id:'numeric-expr-bound-parentheses',source:'0?'+ '('.repeat(121)+'POS(0)+1.5'+')'.repeat(121)+'\n',expected:' 1.5 \r\n',expectedEvaluationPeak:2});
-run({id:'numeric-expr-bound-prefixes',source:'0?'+ '-'.repeat(252)+'A'+'\n',expected:' 0 \r\n',expectedNumericBits:{A:0},expectedEvaluationPeak:1,expectedUnaryCalls:252,requireExpressionClobber:true});
-run({id:'numeric-expr-bound-values',source:'0?'+ '1+('.repeat(63)+'1'+')'.repeat(63)+'\n',expected:' 64 \r\n',expectedEvaluationPeak:64,expectedBinaryCalls:0,requireExpressionClobber:true});
+// RGRECS holds 40 records: twenty terms are 39, twenty-one too many.
+const expressionLong=n=>'10 A='+Array.from({length:n},(_,i)=>i+1).join('+')+'\n20 PRINT A\n';
+run({id:'numeric-expr-window',source:expressionLong(20),expected:' 210 \r\n',expectedNumericBits:{A:0x43520000}});
+run({id:'numeric-expr-too-complex',source:expressionLong(21),compileError:'?FORMULA TOO COMPLEX ERROR IN 10'});
+// 121 brackets keep the line to 255 bytes; the value takes no slot.
+run({id:'numeric-expr-bound-parentheses',source:'0?'+ '('.repeat(121)+'POS(0)+1.5'+')'.repeat(121)+'\n',expected:' 1.5 \r\n',expectedEvaluationPeak:0});
+run({id:'numeric-expr-bound-prefixes',source:'0?'+ '-'.repeat(39)+'A'+'\n',expected:' 0 \r\n',expectedNumericBits:{A:0}});
+run({id:'numeric-expr-bound-prefixes-over',source:'0?'+ '-'.repeat(252)+'A'+'\n',compileError:'?FORMULA TOO COMPLEX ERROR IN 0'});
+run({id:'numeric-expr-bound-values',source:'0?'+ '1+('.repeat(19)+'1'+')'.repeat(19)+'\n',expected:' 20 \r\n'});
+run({id:'numeric-expr-bound-values-over',source:'0?'+ '1+('.repeat(63)+'1'+')'.repeat(63)+'\n',compileError:'?FORMULA TOO COMPLEX ERROR IN 0'});
 // Whole numbers add as words above. The same depth in f32, from a
-// variable, so the line stays within 255 bytes:
-run({id:'numeric-expr-bound-values-f32',source:'0A=.5\n1?'+ 'A+('.repeat(63)+'A'+')'.repeat(63)+'\n',expected:' 32 \r\n',expectedEvaluationPeak:64,expectedBinaryCalls:63,requireExpressionClobber:true});
-run({id:'numeric-expr-bound-left-chain',source:'0?'+ 'A+'.repeat(126)+'A'+'\n',expected:' 0 \r\n',expectedNumericBits:{A:0},expectedEvaluationPeak:2,expectedBinaryCalls:126,requireExpressionClobber:true});
+// variable:
+run({id:'numeric-expr-bound-values-f32',source:'0A=.5\n1?'+ 'A+('.repeat(19)+'A'+')'.repeat(19)+'\n',expected:' 10 \r\n'});
+run({id:'numeric-expr-bound-left-chain',source:'0?'+ 'A+'.repeat(19)+'A'+'\n',expected:' 0 \r\n',expectedNumericBits:{A:0}});
+run({id:'numeric-expr-bound-left-chain-over',source:'0?'+ 'A+'.repeat(126)+'A'+'\n',compileError:'?FORMULA TOO COMPLEX ERROR IN 0'});
 run({"id":"numeric-expr-func-sgn-zero","source":"10 PRINT SGN(0)\n","expected":" 0 \r\n"});
 run({"id":"numeric-expr-func-sgn-negative","source":"10 PRINT SGN(-.1)\n","expected":"-1 \r\n"});
 run({"id":"numeric-expr-func-sgn-positive","source":"10 PRINT SGN(1E30)\n","expected":" 1 \r\n"});
@@ -253,12 +256,11 @@ run({id:'numeric-expr-func-invalid-scalar',source:'10 A=1\n20 PRINT ABS(A)\n',ru
 run({id:'numeric-expr-func-subnormal-scalar',source:'10 A=1\n20 PRINT SGN(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:1}],expected:' 0 \r\n',expectedNumericBits:{A:1}});
 run({id:'numeric-expr-func-negzero-scalar',source:'10 A=1\n20 PRINT ABS(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000000}],expected:' 0 \r\n',expectedNumericBits:{A:0x80000000}});
 run({id:'numeric-expr-func-assignment-no-display',source:'10 A=ABS(-3):B=SGN(A):PRINT"OK"\n',expected:'OK\r\n',expectedNumericBits:{A:0x40400000,B:0x3f800000}});
-// POS keeps each statement on the slot path, whose callbacks these test:
-// f32 assignments without a string function take no slots.
+// Thirty-five statements, each with a function, in a long program.
 const functionLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+ABS(-POS(0)-1)\n').join('')+'400 PRINT A\n';
-run({id:'numeric-expr-func-writer-clobber',source:functionLong,expected:' 35 \r\n',expectedNumericBits:{A:0x420c0000},requireExpressionClobber:true});
-run({id:'numeric-expr-func-writer-failure',source:functionLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
-run({id:'numeric-expr-func-deep',source:'0?'+ 'ABS('.repeat(50)+'1'+')'.repeat(50)+'\n',expected:' 1 \r\n',expectedEvaluationPeak:1,expectedUnaryCalls:50,requireExpressionClobber:true});
+run({id:'numeric-expr-func-long',source:functionLong,expected:' 35 \r\n',expectedNumericBits:{A:0x420c0000}});
+run({id:'numeric-expr-func-deep',source:'0?'+ 'ABS('.repeat(39)+'1'+')'.repeat(39)+'\n',expected:' 1 \r\n'});
+run({id:'numeric-expr-func-deep-over',source:'0?'+ 'ABS('.repeat(40)+'1'+')'.repeat(40)+'\n',compileError:'?FORMULA TOO COMPLEX ERROR IN 0'});
 run({id:'numeric-expr-func-string-target',source:'10 A$=SGN(1)\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
 run({"id":"numeric-expr-int-floor-negative","source":"10 PRINT INT(-1.2)\n","expected":"-2 \r\n"});
 run({"id":"numeric-expr-int-floor-positive","source":"10 PRINT INT(1.9)\n","expected":" 1 \r\n"});
@@ -287,11 +289,11 @@ run({id:'numeric-expr-int-invalid-scalar',source:'10 A=1\n20 PRINT INT(A)\n',run
 run({id:'numeric-expr-int-subnormal-scalar',source:'10 A=1\n20 PRINT INT(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000001}],expected:' 0 \r\n',expectedNumericBits:{A:0x80000001}});
 run({id:'numeric-expr-int-negative-zero-scalar',source:'10 A=1\n20 PRINT INT(A)\n',runtimeNumericMutations:[{line:20,name:'A',bits:0x80000000}],expected:' 0 \r\n',expectedNumericBits:{A:0x80000000}});
 run({id:'numeric-expr-int-no-display',source:'10 A=INT(1.9):PRINT"OK"\n',expected:'OK\r\n',expectedNumericBits:{A:0x3f800000}});
-// POS keeps each statement on the slot path.
+// Thirty-five statements, each with INT, in a long program.
 const integerLong='10 A=0\n'+Array.from({length:35},(_,i)=>(20+i*10)+' A=A+INT((-POS(0)-1)/10)\n').join('')+'400 PRINT A\n';
-run({id:'numeric-expr-int-writer-clobber',source:integerLong,expected:'-35 \r\n',expectedNumericBits:{A:0xc20c0000},requireExpressionClobber:true});
-run({id:'numeric-expr-int-writer-failure',source:integerLong,extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideExpressionCallback:true},failure:'File I/O failed'});
-run({id:'numeric-expr-int-deep',source:'0?'+ 'INT('.repeat(50)+'1'+')'.repeat(50)+'\n',expected:' 1 \r\n',expectedEvaluationPeak:1,expectedFloorCalls:50,requireExpressionClobber:true});
+run({id:'numeric-expr-int-long',source:integerLong,expected:'-35 \r\n',expectedNumericBits:{A:0xc20c0000}});
+run({id:'numeric-expr-int-deep',source:'0?'+ 'INT('.repeat(39)+'1'+')'.repeat(39)+'\n',expected:' 1 \r\n'});
+run({id:'numeric-expr-int-deep-over',source:'0?'+ 'INT('.repeat(40)+'1'+')'.repeat(40)+'\n',compileError:'?FORMULA TOO COMPLEX ERROR IN 0'});
 run({id:'numeric-expr-int-gosub',source:'10 A=INT(-1.2):GOSUB100:PRINT A:END\n100 A=INT(A+.9):RETURN\n',expected:'-2 \r\n',expectedNumericBits:{A:0xc0000000}});
 run({id:'numeric-expr-int-gosub-error',source:'10 GOSUB100:END\n100 PRINT INT(1/0)\n',expected:'?DIVISION BY ZERO ERROR IN 100\r\n',runtimeError:true});
 run({id:'numeric-expr-int-unreached-valid',source:'10 GOTO30\n20 PRINT INT(1)\n30 PRINT"OK"\n',expected:'OK\r\n',expectedFloorCalls:0});

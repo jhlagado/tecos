@@ -112,8 +112,9 @@ RG_REG    EQU   28
 ; numeric literal, an integer or f32
 ; scalar or an integer element is
 ; recorded, status 0 with HL and B
-; after it. Anything else is status 2,
-; which stops the parse.
+; after it. A literal too large is
+; status 4, OVERFLOW; anything else is
+; status 2, which stops the parse.
 
 rgAtom:
   ld a,(hl)      ; its first byte
@@ -142,7 +143,7 @@ rgAtom:
 
 .name:
   cp 2           ; not a literal?
-  jr nz,.no
+  jr nz,.ovr     ; too large
   push hl        ; the name's source
   call nameKey   ; A = its kind
   jr c,.nop      ; not a name
@@ -206,6 +207,10 @@ rgAtom:
   ld a,6         ; declined
   jp xpCbRet
 
+.ovr:
+  ld a,4         ; OVERFLOW
+  jp xpCbRet
+
 .svar:
   ld a,(hl)      ; after the name
   cp '('         ; an element?
@@ -257,7 +262,7 @@ rgAtom:
   pop de         ; its number
   ld d,0
   ld a,RG_FLIT   ; an f32 literal
-  jr .put
+  jp .put
 
 ; An element of a numeric array opens
 ; its bracket as xpAOpen does, DE its

@@ -192,9 +192,10 @@ Three ways to link less:
 2. **Small variants for common cases.** An integer-only `FOR`, inline or
    a small frame, not the f32 one. Integer `PRINT` and `STR$` are done:
    see below.
-3. **Modules the slot path alone needs go with it.** The word module and
-   most of the f32 support are there for the general path, and leave as
-   it retires.
+3. **Modules the slot path alone needs go with it.** The slot path is
+   gone, and with it every use of the word module, which no program
+   links now. The console's `NUMLIT` and `PUBNUM` entries remain, in its
+   fixed entry table, and the word module in `BAZC.RTL`.
 
 ## What routine-level linking would save
 
