@@ -72,17 +72,25 @@ rgType:
   jr c,.tynum    ; no
   cp RG_SREL     ; a relation's number
   jr z,.tynum
+  cp RG_FN       ; FN's and REG's
+  jr z,.tynum
+  cp RG_REG
+  jr z,.tynum
   cp RG_SFN      ; a function?
   jr nz,.tystr   ; other string steps
   inc hl         ; its token
   ld a,(hl)
-  cp $C3         ; LEN
-  jr z,.tynum
-  cp $C5         ; VAL
-  jr z,.tynum
-  cp $C6         ; ASC
-  jr z,.tynum
-  jr .tyis       ; to a string
+  cp $C4         ; STR$
+  jr z,.tyis
+  cp $C7         ; CHR$ to MID$
+  jr c,.tynum    ; else a number
+  cp $CB
+  jr c,.tyis
+  cp $D1         ; STRING$
+  jr z,.tyis
+  cp 222         ; HEX$
+  jr z,.tyis
+  jr .tynum      ; the rest numbers
 
 .tystr:
   cp RG_ELG      ; an element?
@@ -152,6 +160,7 @@ rgArity:
 
 RgOpers:  DB    0,0,0,1,1,2,2,2,2,2
   DB 2,2,2,1,2,2,0,0,2,1,2,0,0,2,2,0
+  DB 0,1,0
 
 ; The callback at a function argument's
 ; end while recording: nothing to do.
@@ -160,13 +169,60 @@ rgArgCv:
   pop af         ; drop the function
   jp xpCbOk      ; status 0
 
+; REG("name") while recording, with HL
+; at the token: a word register is the
+; word in the support block, RG_REG; a
+; byte one that word AND 255, and the
+; carry the flags' AND 1. Status 0, or
+; 2 with no room.
+
+rgReg:
+  call regArg    ; C, B: where, what
+  push bc
+  ld a,c         ; its address
+  call csAddr
+  ld a,RG_REG    ; its word
+  call rgAdd
+  pop bc
+  jp c,xpAunsUp  ; no room
+  ld a,b         ; a word?
+  dec a
+  jp z,xpAtomOk  ; done
+  ld e,a         ; FFh a byte's mask,
+  ld d,0         ; 1 the carry's
+  ld a,RG_CONST
+  call rgAdd
+  jp c,xpAunsUp
+  ld a,RG_AND    ; AND it
+  call rgAdd
+  jp c,xpAunsUp
+  jp xpAtomOk    ; status 0
+
+; FN's closing bracket while recording,
+; its cell in XPARCEL: a number
+; argument is recorded, RG_FN, and
+; anything else is status 2.
+
+rgFn:
+  call rgTops    ; C = its type
+  ld a,c
+  or a           ; a number?
+  jp nz,xpAunsUp
+  ld de,(XPARCEL)   ; its cell
+  ld a,RG_FN
+  call rgAdd     ; recorded
+  jp nc,xpCbOk   ; status 0
+  jp xpAunsUp    ; no room
+
 ; The callback at a function's closing
 ; bracket while recording, the token
 ; pushed, XPARN its arguments: LEN to
-; MID$ by XpSfTab's rules, STRING$ and
-; HEX$ are recorded, RG_SFN; any other,
-; a wrong count or type, is status 2,
-; for the expression path.
+; MID$ by XpSfTab's rules, STRING$,
+; HEX$, PEEK, INP, POS, FRE and VARPTR
+; of a variable or element are
+; recorded, RG_SFN; any other, a wrong
+; count or type, is status 2, for the
+; expression path.
 
 rgSFn:
   pop af         ; the function
@@ -177,6 +233,11 @@ rgSFn:
   cp $D1         ; STRING$?
   jr z,.sfstg
   cp 222         ; HEX$?
+  jr z,.sfhex
+  cp $DB         ; VARPTR?
+  jr z,.sfvp
+  call inSet     ; one number?
+  DB 4,$C2,$CE,$B9,$B8
   jr z,.sfhex
   sub $C3        ; LEN to MID$?
   cp 8
@@ -231,7 +292,32 @@ rgSFn:
   jp nz,xpAunsUp
   jr .sfput
 
-; HEX$(n): one number.
+; VARPTR: one argument, a variable or
+; an element.
+
+.sfvp:
+  ld a,d         ; one?
+  dec a
+  jp nz,xpAunsUp
+  push de
+  ld a,(RGCOUNT)    ; its root
+  dec a
+  call rgOp
+  pop de
+  cp RG_LOAD     ; an integer,
+  jr z,.sfput
+  cp RG_FVAR     ; an f32 or
+  jr z,.sfput
+  cp RG_SVAR     ; a string variable
+  jr z,.sfput
+  cp RG_ELEM     ; or an element
+  jr z,.sfput
+  cp RG_ELG
+  jr nc,.sfput
+  jp xpAunsUp    ; else status 2
+
+; HEX$, PEEK, INP, POS and FRE: one
+; number.
 
 .sfhex:
   ld a,d         ; one?

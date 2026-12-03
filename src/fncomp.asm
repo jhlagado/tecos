@@ -144,9 +144,12 @@ tryDef:
   ld (XPSBASE),a
   ld a,1         ; body mode on
   ld (FNMODE),a
+  xor a          ; no places yet
+  ld (FNPEAK),a
   ld hl,(FNSRC)  ; the expression
   ld (XPSOURCE),hl
-  call xpRun     ; result in its slot
+  call pXpr      ; the pipeline: A = 0
+  call nz,xpRun  ; else the slots
   push af        ; parser status
   xor a          ; back to main slots
   ld (FNMODE),a
@@ -291,6 +294,9 @@ fnSChk:
 
 xpFncall:
   call xSave     ; callback ABI
+  ld a,(RGON)    ; recording?
+  or a
+  jp nz,rgFn     ; RGTYPE.ASM's
   ld a,(XpDepth)
   dec a          ; the argument
   push af

@@ -19,7 +19,9 @@
 ; 0 stored in an f32, 1 in an integer,
 ; 2 tested by IF, 3 left for fXpr, 4
 ; printed, 5 an element's address for
-; an assignment, pushed, and 6 DIM.
+; an assignment, pushed, 6 DIM, 7
+; stored in a string, 8 a word argument
+; and 9 a byte one.
 
 F32MD     EQU   PCTX
 
@@ -47,8 +49,10 @@ f32Emit:
   call xpSelect
   xor a          ; record 0
   call rgOp      ; its operation
-  cp RG_SKEY     ; INKEY$ is made
-  jr z,.fops     ; as a step
+  cp RG_SKEY     ; INKEY$, ERR and ERL
+  jr z,.fops     ; are made as steps
+  cp RG_SFN
+  jr z,.fops
   cp RG_FVAR     ; an f32 variable?
   jr z,.fvl
   ld c,0         ; else into T0
@@ -113,9 +117,11 @@ f32Emit:
   jr z,.fleaf    ; or a literal is
   cp RG_FLIT     ; a value
   jr z,.fleaf
+  cp RG_REG      ; and so is REG's
+  jr z,.fleaf
   cp RG_SVAR     ; a string step?
   jr c,.fnst
-  cp RG_SFN+1
+  cp RG_FN+1
   jr nc,.fnst
   call fStr      ; STREMIT.ASM's
   jp .fenx
@@ -233,9 +239,29 @@ f32Emit:
 
   call fArCall   ; CALL AR_ADR
   pop bc         ; drop n and size
+  ld a,(RGCOUNT)    ; the root?
+  dec a
+  ld hl,RGI
+  cp (hl)
+  jr nz,.fevp    ; no: VARPTR's
   ld a,$E5       ; PUSH HL
   rst $08
   jp fEnd        ; the slot top reset
+
+; VARPTR's argument: the address, LD
+; (Tp+2),HL, as VARPTR takes it.
+
+.fevp:
+  ld a,(RGPOS)   ; Tp + 2
+  call fTAddr
+  inc de
+  inc de
+  ld a,$22       ; LD (Tp+2),HL
+  call emitW
+  ld a,(RGPOS)   ; a number's place
+  or $80
+  call fPush
+  jp .fenx       ; and on
 
 .fedim:
   call fArCall   ; CALL AR_DIM
@@ -510,25 +536,39 @@ fAddr:
   and $3F        ; k
 
 ; DE = the address of temporary A, slot
-; A's payload, NOUTEVL + 5A + 1, and
-; the arena reserved to hold it. A and
-; HL change.
+; XPSBASE + A's payload, and the arena
+; reserved to hold it: the peak kept in
+; XPMAXALL, which only pass 1 may
+; raise, or in a DEF body, whose region
+; starts at XPSBASE, in FNPEAK. A, C
+; and HL change.
 
 fTAddr:
   push af        ; k
-  inc a          ; temporaries
+  inc a          ; places used
+  ld c,a
+  ld hl,FNPEAK   ; a body's peak
+  ld a,(FNMODE)
+  or a           ; in a DEF body?
+  jr nz,.ftmx
   ld hl,XPMAXALL    ; the arena's
-  cp (hl)        ; slots enough?
-  jr c,.fta1     ; yes
-  jr z,.fta1
-  ld c,a         ; the new peak
+
+.ftmx:
+  ld a,(hl)      ; enough?
+  cp c
+  jr nc,.fta1    ; yes
+  ld (hl),c      ; the new peak
+  ld a,(FNMODE)  ; a body's grows
+  or a           ; freely
+  jr nz,.fta1
   ld a,(PASS)    ; only pass 1 lays
-  cp 1           ; out the arena
+  dec a          ; out the arena
   jp nz,changed
-  ld (hl),c      ; more slots
 
 .fta1:
   pop af         ; k
+  ld hl,XPSBASE  ; from the region's
+  add a,(hl)     ; base
   ld l,a         ; 5k + 1
   add a,a
   add a,a
@@ -549,10 +589,10 @@ fLdHl:
 
 ; Put record A's value in temporary C:
 ; an f32 variable copied, an integer's
-; word promoted with LD HL,cell, LD
-; DE,Tk and CALL I16F32, a literal's
-; f32 bytes stored. Main registers
-; change.
+; or REG's word promoted with LD
+; HL,cell, LD DE,Tk and CALL I16F32, a
+; literal's f32 bytes stored. Main
+; registers change.
 
 fMat:
   ld b,a         ; the record
@@ -562,6 +602,8 @@ fMat:
   cp RG_FVAR     ; an f32 variable?
   jp z,.fmv
   cp RG_LOAD     ; an integer?
+  jp z,.fmi
+  cp RG_REG      ; REG's word?
   jp z,.fmi
   cp RG_SVAR     ; a string variable?
   jr z,.fms
@@ -645,12 +687,19 @@ fMat:
   jp fCopy       ; cell to Tk
 
 .fmi:
+  push af        ; the operation
   push bc        ; C = k
   call intHooks  ; the conversions
   pop bc
+  pop af
   push bc
+  push af
   ld a,b         ; the record
-  call rgCell    ; DE = its cell
+  call rgValA    ; DE = REG's address
+  pop af
+  cp RG_REG      ; REG's?
+  ld a,b
+  call nz,rgCell    ; else DE = the cell
   ld a,$21       ; LD HL,cell
   call emitW
   pop bc         ; k

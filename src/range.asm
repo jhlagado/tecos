@@ -88,6 +88,16 @@ RG_SREL   EQU   24
 RG_SKEY   EQU   25
 RG_SFN    EQU   26
 
+; FN, its word the function's cell: one
+; number to a number.
+
+RG_FN     EQU   27
+
+; REG's register, its word the address
+; of its word in the support block.
+
+RG_REG    EQU   28
+
 
 ; A descriptor's low byte is the width
 ; in bits 0-5, 40h when the value may
@@ -111,6 +121,14 @@ rgAtom:
   jr z,.slit
   cp $CD         ; INKEY$?
   jr z,.skey
+  cp $D3         ; ERR?
+  jr z,.serr
+  cp $D4         ; ERL?
+  jr z,.serr
+  cp $A5         ; FN opens as an
+  jp z,xpAFn     ; array does
+  cp $D9         ; REG?
+  jp z,rgReg
   cp $C4         ; STR$ is a function
   jr z,.dcl      ; here, not STR$(V%)
   call nlMark    ; A = 0: a literal
@@ -134,7 +152,7 @@ rgAtom:
   jr nz,.svar    ; no: a string
   ld a,(hl)      ; after the name
   cp '('         ; an element?
-  jr z,.elem
+  jp z,.elem
   pop de         ; DE = its source
   push de        ; kept
   call xpATail   ; keep the tail
@@ -169,6 +187,19 @@ rgAtom:
   call xpATail   ; keep the tail
   pop de         ; its source
   ld a,RG_SKEY   ; INKEY$
+  jr .put
+
+; ERR and ERL: functions of no
+; arguments, RG_SFN.
+
+.serr:
+  ld e,a         ; the token
+  ld d,0         ; no arguments
+  push de
+  inc hl         ; past it
+  call xpATail   ; keep the tail
+  pop de         ; the word
+  ld a,RG_SFN    ; a function
   jr .put
 
 .dcl:

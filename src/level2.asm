@@ -184,27 +184,17 @@ swapElem:
 
 ; Compile the expression at HL into
 ; code that leaves it in A as a byte
-; argument. A string is TYPE MISMATCH.
-; An integer operand alone, with no
-; operator after it, is loaded by
-; intByte's code with no f32
-; arithmetic. Return HL after it. Main
+; argument, by pArg. A string is TYPE
+; MISMATCH. Return HL after it. Main
 ; registers change.
 
 outArg:
-  push hl        ; the argument's start
-  call intOper   ; an integer operand?
-  jr c,outExpr
-  call xpHasOp   ; with more to come?
-  jr nz,outExpr
-  pop af         ; drop the start
-  push hl        ; the source cursor
-  call intByte   ; the byte in A
-  pop hl
-  ret
-
-outExpr:
-  pop hl         ; from the start
+  rst $20        ; its start
+  ld (XPSOURCE),hl
+  ld a,9         ; a byte
+  call pArg      ; in A?
+  ret z          ; yes
+  ld hl,(XPSOURCE)  ; else the slots
   call fXpr      ; to slot 0
   push hl        ; the source cursor
   call setGo     ; for the error
@@ -447,19 +437,22 @@ erLine:
 ; 65535, so -1 is FFFFh, or it is
 ; ILLEGAL QUANTITY. The value is a byte
 ; argument. A missing comma is SYNTAX.
-; A whole number or an integer operand
-; alone is loaded by intAddr's code.
+; pArg computes the address in HL.
 ; Jumps on to the next statement. Main
 ; registers change.
 
 tryPoke:
-  call intAddr   ; the address in HL?
-  jr c,pkExpr
+  rst $20        ; its start
+  ld (XPSOURCE),hl
+  ld a,8         ; a word
+  call pArg      ; in HL?
+  jr nz,pkExpr   ; no: the slots
   ld a,$E5       ; PUSH HL
   rst $08
   jr pkValue
 
 pkExpr:
+  ld hl,(XPSOURCE)
   call fXpr      ; the address
   push hl
   call setGo     ; for the error

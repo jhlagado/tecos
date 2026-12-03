@@ -19,9 +19,7 @@
 ; What neither takes returns, with
 ; nothing emitted, to the expression
 ; path. PCTX says how the value is
-; used: 0 stored in an f32, 1 in an
-; integer, 2 tested by IF, 3 left for
-; fXpr in slot 0, 4 printed.
+; used, as F32LET.ASM lists.
 
 ; Record the value at XPSOURCE. Z when
 ; it was, with HL and B after it. Main
@@ -542,9 +540,6 @@ pPrint:
 ; registers change.
 
 pXpr:
-  ld a,(FNMODE)  ; a DEF body?
-  or a
-  ret nz         ; keeps the slots
   ld a,3         ; a value for fXpr
   ld (PCTX),a
   call pRec      ; recorded?
@@ -592,6 +587,137 @@ pXpr:
   xor a          ; Z, status 0
   ret
 
+; A number at XPSOURCE for a statement
+; that takes a word, A = 8, an address
+; from -32768 to 65535 left in HL, or a
+; byte, A = 9, left in A. A whole
+; number alone is LD HL,n or, to 255,
+; LD A,n. A value the range pipeline
+; proves a word is computed in HL, a
+; byte then checked, LD A,H, OR A, JP
+; NZ to ILLEGAL QUANTITY, unless it is
+; proved one, and LD A,L. Else the f32
+; code puts it in T0, made
+; a word by F32ADR, LD HL,(T0), or a
+; checked byte by F32I16, LD A,(T0). Z
+; with HL after it; NZ, nothing
+; emitted, when it is not recorded. A
+; string is TYPE MISMATCH. Main
+; registers change.
+
+pArg:
+  ld (PCTX),a    ; how it is taken
+  ld hl,(XPSOURCE)  ; a whole number
+  call intNum    ; alone?
+  jr c,.agex     ; no
+  call spendSt   ; the statement's end
+  jr z,.agn      ; or a comma after it?
+  cp ','
+  jr nz,.agex    ; no
+
+.agn:
+  ld a,(PCTX)    ; a byte?
+  cp 9
+  jr z,.agnb
+  rst $28        ; LD HL,n
+  xor a          ; Z
+  ret
+
+.agnb:
+  ld a,d         ; to 255?
+  or a
+  jr nz,.agex    ; no: checked
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,e
+  rst $08
+  xor a          ; Z
+  ret
+
+.agex:
+  call pRec      ; recorded?
+  ret nz         ; no
+  push hl        ; after it
+  ld a,(RGCOUNT)    ; a string?
+  dec a
+  call rgType
+  or a
+  jp nz,typErr   ; refused
+  call pXSel     ; slots, errors
+  call pInts     ; integers alone?
+  jr nz,.agf     ; no: f32 code
+  call pWord     ; a proven word?
+  jr c,.agre     ; no
+  ld a,(PCTX)    ; a byte?
+  cp 9
+  jr nz,.agw     ; no: in HL
+  ld a,(RGCOUNT)    ; the root's
+  dec a          ; descriptor
+  call rgFct
+  ld a,(hl)      ; width and sign
+  and $7F
+  push af        ; to 8 bits unsigned?
+  call rgEmit    ; the value in HL
+  pop af
+  cp 9
+  jr c,.agl      ; a byte: LD A,L
+  rst $18        ; LD A,H: OR A: JP NZ
+  DB 3,$7C,$B7,$C2
+  ld de,(NOUTERR)   ; ILLEGAL QUANTITY
+  call wordOut
+
+.agl:
+  ld a,$7D       ; LD A,L
+  rst $08
+  jr .agok
+
+.agw:
+  call rgEmit    ; the value in HL
+  jr .agok
+
+.agre:
+  call pRec      ; again, unrewritten
+
+.agf:
+  call f32Emit   ; the value in T0
+  call intHooks  ; the conversions
+  xor a          ; LD HL,T0
+  call fLdHl
+  rst $18        ; LD D,H: LD E,L
+  DB 2,$54,$5D
+  ld a,(PCTX)    ; a byte?
+  cp 9
+  ld de,I6_ADR   ; a word: F32ADR
+  jr nz,.agfw
+  ld de,I6_TOI   ; a byte: F32I16
+  call i16Call
+  xor a          ; LD A,(T0+1)
+  call fTAddr
+  inc de
+  ld a,$3A
+  call emitW
+  rst $18        ; OR A: JP NZ,hook
+  DB 2,$B7,$C2
+  ld de,(NOUTERR)
+  call wordOut
+  xor a          ; LD A,(T0)
+  call fTAddr
+  ld a,$3A
+  call emitW
+  jr .agok
+
+.agfw:
+  call i16Call   ; CALL F32ADR
+  xor a          ; LD HL,(T0)
+  call fTAddr
+  ld a,$2A
+  call emitW
+
+.agok:
+  pop hl         ; after it
+  xor a          ; Z
+  ret
+
 ; The slots, as xpRun selects them,
 ; errors, and the slot top reset, RST
 ; 5. Main registers change.
@@ -600,6 +726,9 @@ pXSel:
   ld a,4         ; the slots
   call xpSelect
   call setGo     ; errors
+  ld a,(FNMODE)  ; a DEF body keeps
+  or a           ; the caller's
+  ret nz
   jp xpEmpty     ; RST 5
 
 ; An assignment's target or a DIM item,

@@ -20,7 +20,7 @@
 ; assembly if the code passes BSSBASE,
 ; which then has to move up.
 
-BSSBASE   EQU   $6B00
+BSSBASE   EQU   $6D00
 
 ; The build tools set RECEIPTS to 1 in a
 ; probe assembly that appends the
