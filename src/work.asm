@@ -36,28 +36,19 @@ NOUTEVL   EQU   NOUTMW+2
 ; then the expression parser's source,
 ; target and progress.
 
-NERRCOD   EQU   NOUTEVL+2
-NERRLIN   EQU   NERRCOD+1
-XPSOURCE  EQU   NERRLIN+2
-XPTARGET  EQU   XPSOURCE+2
-XPTAIL    EQU   XPTARGET+2
+XPSOURCE  EQU   NOUTEVL+2
+XPTAIL    EQU   XPSOURCE+2
 XPREST    EQU   XPTAIL+2
-XPCALLST  EQU   XPREST+1
-XPGOP     EQU   XPCALLST+1
-XPVALADR  EQU   XPGOP+1
-XPRIGHT   EQU   XPVALADR+2
+XPGOP     EQU   XPREST+1
 
 ; Assignment and number display: the
 ; kinds of a target and of its value,
 ; a literal's sign, and the display,
 ; error hook and maths helper state.
 
-MODNUM    EQU   XPRIGHT+2
+MODNUM    EQU   XPGOP+1
 TARGTYPE  EQU   MODNUM+1
-RHSTYPE   EQU   TARGTYPE+1
-NSIGN     EQU   RHSTYPE+1
-NUNARY    EQU   NSIGN+1
-NOUTERR   EQU   NUNARY+1
+NOUTERR   EQU   TARGTYPE+1
 NOUTWID   EQU   NOUTERR+2
 NOUTFMT   EQU   NOUTWID+2
 NOUTWRK   EQU   NOUTFMT+2
@@ -66,13 +57,9 @@ NOUTCMP   EQU   NOUTAPP+2
 NOUTI16   EQU   NOUTCMP+2
 NOUTLOG   EQU   NOUTI16+2
 NOUTLW    EQU   NOUTLOG+2
-XPHELP    EQU   NOUTLW+2
-XPHSEL    EQU   XPHELP+2
+XPHSEL    EQU   NOUTLW+2
 NVALADR   EQU   XPHSEL+1
-NERRTXT   EQU   NVALADR+2
-NERRADR   EQU   NERRTXT+2
-NERRLEN   EQU   NERRADR+2
-NWDELTA   EQU   NERRLEN+1
+NWDELTA   EQU   NVALADR+2
 
 ; NDELTAS holds up to seven class
 ; deltas for one module's fixups.
@@ -117,8 +104,7 @@ SRCIDX    EQU   EOFLAG+1
 SRCLEFT   EQU   SRCIDX+1
 LINELEN   EQU   SRCLEFT+1
 RAWCHAR   EQU   LINELEN+1
-DIGIT     EQU   RAWCHAR+1
-LINSEEN   EQU   DIGIT+1
+LINSEEN   EQU   RAWCHAR+1
 OUTIDX    EQU   LINSEEN+1
 OUTCHAR   EQU   OUTIDX+1
 
@@ -169,15 +155,13 @@ ARSTART   EQU   NOUTARR+2
 ARCUT     EQU   ARSTART+2
 ARCUTB    EQU   ARCUT+2
 XPAMODE   EQU   ARCUTB+1
-XPAEM     EQU   XPAMODE+1
-XPARN     EQU   XPAEM+1
+XPARN     EQU   XPAMODE+1
 XPARKND   EQU   XPARN+1
 XPARCEL   EQU   XPARKND+1
 MODSTR    EQU   XPARCEL+2
 NOUTSTR   EQU   MODSTR+1
 XPRTYPE   EQU   NOUTSTR+2
-XPLASTI   EQU   XPRTYPE+1
-STRCELL0  EQU   XPLASTI+2
+STRCELL0  EQU   XPRTYPE+1
 STRCLEN   EQU   STRCELL0+2
 VCPHASE   EQU   STRCLEN+2
 
@@ -185,9 +169,7 @@ VCPHASE   EQU   STRCLEN+2
 ; DATA, and DEF FN with the symbol row
 ; its function or INPUT uses.
 
-XPSFS     EQU   VCPHASE+1
-XPSFBIT   EQU   XPSFS+1
-MODVAL    EQU   XPSFBIT+1
+MODVAL    EQU   VCPHASE+1
 NOUTVAL   EQU   MODVAL+1
 NOUTDVW   EQU   NOUTVAL+2
 MODDATA   EQU   NOUTDVW+2
@@ -267,41 +249,36 @@ CLNUM     EQU   CLCELL+2
 CLENT     EQU   CLNUM+1
 CLMASK    EQU   CLENT+1
 CLNADR    EQU   CLMASK+1
-CLXPR     EQU   CLNADR+1
-CLROFF    EQU   CLXPR+1
+CLROFF    EQU   CLNADR+1
 CLRKND    EQU   CLROFF+1
 CLANAME   EQU   CLRKND+1
 CLAKIND   EQU   CLANAME+2
 CLATAB    EQU   CLAKIND+1
-VPFLAG    EQU   CLATAB+12
-VPDONE    EQU   VPFLAG+1
-INTT      EQU   VPDONE+1
+INTT      EQU   CLATAB+12
 MODIDIV   EQU   INTT+8
 MODRND    EQU   MODIDIV+1
 NOUTRND   EQU   MODRND+1
 MODWORD   EQU   NOUTRND+2
 NOUTWRD   EQU   MODWORD+1
-XPKEEPW   EQU   NOUTWRD+2
 
 ; The integer printer, INTPRT.ASM: its
 ; flag and its address.
 
-MODIPR    EQU   XPKEEPW+1
+MODIPR    EQU   NOUTWRD+2
 NOUTIPR   EQU   MODIPR+1
 
 ; Range analysis, RANGE.ASM and
-; RGEMIT.ASM: RGON is nonzero while the
-; parser records, RGCOUNT counts the
-; records in RGRECS, three bytes each,
-; and RGFACT holds a two-byte
-; descriptor for each. RGSTART is where
-; each step's value starts. RGA and RGB
-; are two ranges, each a low and a high
-; 32-bit bound. The rest is scratch.
+; RGEMIT.ASM: RGCOUNT counts the
+; parser's records in RGRECS, three
+; bytes each, and RGFACT holds a
+; two-byte descriptor for each.
+; RGSTART is where each step's value
+; starts. RGA and RGB are two ranges,
+; each a low and a high 32-bit bound.
+; The rest is scratch.
 
 RG_MAX    EQU   40
-RGON      EQU   NOUTIPR+2
-RGCOUNT   EQU   RGON+1
+RGCOUNT   EQU   NOUTIPR+2
 RGPOS     EQU   RGCOUNT+1
 RGI       EQU   RGPOS+1
 RGLIVE    EQU   RGI+1

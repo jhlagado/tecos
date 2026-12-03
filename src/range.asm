@@ -88,6 +88,16 @@ RG_SREL   EQU   24
 RG_SKEY   EQU   25
 RG_SFN    EQU   26
 
+; FN, its word the function's cell: one
+; number to a number.
+
+RG_FN     EQU   27
+
+; REG's register, its word the address
+; of its word in the support block.
+
+RG_REG    EQU   28
+
 
 ; A descriptor's low byte is the width
 ; in bits 0-5, 40h when the value may
@@ -102,8 +112,9 @@ RG_SFN    EQU   26
 ; numeric literal, an integer or f32
 ; scalar or an integer element is
 ; recorded, status 0 with HL and B
-; after it. Anything else is status 2,
-; which stops the parse.
+; after it. A literal too large is
+; status 4, OVERFLOW; anything else is
+; status 2, which stops the parse.
 
 rgAtom:
   ld a,(hl)      ; its first byte
@@ -111,6 +122,14 @@ rgAtom:
   jr z,.slit
   cp $CD         ; INKEY$?
   jr z,.skey
+  cp $D3         ; ERR?
+  jr z,.serr
+  cp $D4         ; ERL?
+  jr z,.serr
+  cp $A5         ; FN opens as an
+  jp z,xpAFn     ; array does
+  cp $D9         ; REG?
+  jp z,rgReg
   cp $C4         ; STR$ is a function
   jr z,.dcl      ; here, not STR$(V%)
   call nlMark    ; A = 0: a literal
@@ -124,7 +143,7 @@ rgAtom:
 
 .name:
   cp 2           ; not a literal?
-  jr nz,.no
+  jr nz,.ovr     ; too large
   push hl        ; the name's source
   call nameKey   ; A = its kind
   jr c,.nop      ; not a name
@@ -134,7 +153,7 @@ rgAtom:
   jr nz,.svar    ; no: a string
   ld a,(hl)      ; after the name
   cp '('         ; an element?
-  jr z,.elem
+  jp z,.elem
   pop de         ; DE = its source
   push de        ; kept
   call xpATail   ; keep the tail
@@ -143,8 +162,7 @@ rgAtom:
 
 .put:
   call rgAdd     ; record it
-  jp nc,xpAtomOk    ; HL, B after it
-  jr .no         ; no room
+  jp xpAtomOk    ; status 0
 
 .nop:
   pop de         ; drop the source
@@ -171,8 +189,25 @@ rgAtom:
   ld a,RG_SKEY   ; INKEY$
   jr .put
 
+; ERR and ERL: functions of no
+; arguments, RG_SFN.
+
+.serr:
+  ld e,a         ; the token
+  ld d,0         ; no arguments
+  push de
+  inc hl         ; past it
+  call xpATail   ; keep the tail
+  pop de         ; the word
+  ld a,RG_SFN    ; a function
+  jr .put
+
 .dcl:
   ld a,6         ; declined
+  jp xpCbRet
+
+.ovr:
+  ld a,4         ; OVERFLOW
   jp xpCbRet
 
 .svar:
@@ -209,7 +244,7 @@ rgAtom:
 .flit:
   ld a,(RGK)     ; literals so far
   cp 8           ; room?
-  jr nc,.no
+  jp nc,cplxErr  ; else too complex
   ld e,a         ; its number
   inc a
   ld (RGK),a     ; one more
@@ -226,7 +261,7 @@ rgAtom:
   pop de         ; its number
   ld d,0
   ld a,RG_FLIT   ; an f32 literal
-  jr .put
+  jp .put
 
 ; An element of a numeric array opens
 ; its bracket as xpAOpen does, DE its
@@ -255,9 +290,9 @@ rgAtom:
 ; Negation, NOT, + - * / ^ \ MOD, a
 ; relation, AND, OR, XOR and the
 ; functions of one f32 are recorded,
-; status 0, and anything else is 2.
-; xpArray records an element, through
-; rgArr.
+; status 0, and anything else is 2. An
+; operand of the wrong type is TYPE
+; MISMATCH.
 
 rgRed:
   ld a,(XPGOP)   ; the operator
@@ -273,7 +308,7 @@ rgRed:
   ld d,0         ; its high byte
   ld a,c         ; the right's type
   cp b           ; the left's?
-  jr nz,.rno     ; mixed: refused
+  jp nz,typErr   ; mixed: TYPE MISMATCH
   or a           ; two strings?
   ld a,RG_REL    ; numbers
   jr z,.rput
@@ -291,7 +326,7 @@ rgRed:
 .rnum:
   ld a,c         ; the top a string?
   or a
-  jr nz,.rno     ; refused
+  jp nz,typErr   ; TYPE MISMATCH
   ld a,(XPGOP)   ; the operator
   cp $D0         ; unary: the top one
   jr z,.rf0      ; alone
@@ -305,7 +340,7 @@ rgRed:
 .rbin:
   ld a,b         ; the left a string?
   or a
-  jr nz,.rno     ; refused
+  jp nz,typErr   ; TYPE MISMATCH
   ld a,(XPGOP)   ; the operator
 
 .rf0:
@@ -341,7 +376,6 @@ rgRed:
 
 .rput:
   call rgAdd     ; append it
-  jr c,.rno      ; no room
   jp xpCbOk      ; status 0
 
 .rno:
@@ -353,16 +387,15 @@ RgOps:    DB    $D0,RG_NEG,$A8,RG_NOT
   DB $DC,RG_XOR,$DD,RG_MOD,$AD,RG_FDIV
   DB $AE,RG_FPOW
 
-; Append record A with word DE. Carry
-; when RGRECS is full. Main registers
-; but DE change.
+; Append record A with word DE, carry
+; clear. RGRECS full is FORMULA TOO
+; COMPLEX. Main registers but DE change.
 
 rgAdd:
   ld c,a         ; the operation
   ld a,(RGCOUNT)    ; records so far
   cp RG_MAX      ; full?
-  ccf            ; carry when full
-  ret c          ; no room
+  jp nc,cplxErr  ; too complex
   inc a          ; one more
   ld (RGCOUNT),a    ; one more
   dec a          ; its index

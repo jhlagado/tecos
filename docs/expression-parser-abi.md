@@ -1,8 +1,9 @@
 # Expression parser callback ABI
 
-`XPPARSE` uses callbacks to compile a token span. `XPATOM` emits code for values
-and `XPREDUCE` emits code for operations. The parser stores pending operators in
-a 256-byte stack. It does not build a syntax tree.
+`XPPARSE` uses callbacks to record a token span. `XPATOM` records each value
+and `XPREDUCE` each operation, in reverse Polish order, into the range
+pipeline's records; code is emitted afterwards, from the records. The parser
+stores pending operators in a 256-byte stack. It does not build a syntax tree.
 
 | Entry input | Meaning |
 | --- | --- |
@@ -16,7 +17,6 @@ a 256-byte stack. It does not build a syntax tree.
 | A=3 | Operator capacity or callback-contract violation |
 | Other nonzero A | Callback error, propagated unchanged |
 | HL/B | First unread token and remaining byte count |
-| C | Peak logical value count, including a partial expression on failure |
 
 Main registers and flags are scratch. The parser leaves IX, IY and alternate
 registers unchanged. Both callbacks must preserve them. The parser is
@@ -25,7 +25,7 @@ complete workspace is 267 bytes.
 
 Source, parser workspace, code and live CPU stack must be disjoint. Each span
 must fit below the memory ceiling without address wrap. The parser writes its
-state. Compiler callbacks write emitted code and bookkeeping data.
+state. Compiler callbacks write the records and bookkeeping data.
 
 `XPATOM` receives HL/B at the primary. On A=0 it must consume at least one byte:
 advance HL by exactly the decrease in B, without increasing B. The parser
@@ -33,7 +33,7 @@ validates this before updating its input position or adding a logical value. On
 callback error it returns the primary's entry cursor. `XPREDUCE` receives the
 operator ID in A and returns A=0 or an error. Logical depth has already been
 reduced for a binary operation. Unary operations retain it. Operands have
-already been emitted in source order. A callback failure stops further
+already been recorded in source order. A callback failure stops further
 reduction.
 
 The parser consumes matching parentheses. It leaves list/statement delimiters,

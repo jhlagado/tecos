@@ -42,7 +42,6 @@ CRAF      EQU   107
 CRBC      EQU   109
 CRDE      EQU   111
 CRHL      EQU   113
-CRTMP     EQU   115
 CTA       EQU   117
 CTBC      EQU   118
 CTDE      EQU   120
@@ -242,7 +241,6 @@ tryCall:
   xor a          ; nothing set yet
   ld (CLMASK),a
   ld (CLNADR),a
-  ld (CLXPR),a
 
 clLoop:
   call spendSt   ; the statement's end?
@@ -330,23 +328,26 @@ clAddr:
 clNotA:
   pop hl         ; back to its start
 
-; A plain whole number is stored as a
-; constant, with no arithmetic when the
-; program runs: LD HL,n, then LD
-; (word),HL for a word, or LD A,L and
-; LD (byte),A for a byte.
+; An argument by pArg: a word in HL,
+; LD (word),HL, or a byte in A, LD
+; (byte),A.
 
 clExpr:
-  call clLit     ; DE = a whole number?
-  jr c,clInt
+  rst $20        ; its start
+  ld (XPSOURCE),hl
+  ld a,(CLRKND)
+  or a           ; a byte?
+  ld a,9
+  jr z,clxKind
+  dec a          ; a word, 8
+
+clxKind:
+  call pArg      ; compiled
   push hl        ; the source cursor
-  rst $28        ; LD HL,n
   ld a,(CLRKND)
   or a           ; a word?
   ld a,$22       ; LD (word),HL
   jr nz,clcPut
-  ld a,$7D       ; LD A,L
-  rst $08
   ld a,$32       ; LD (byte),A
 
 clcPut:
@@ -359,107 +360,6 @@ clStore:
   call csemw
   pop hl
   jp clLoop
-
-; An integer scalar or element alone is
-; loaded by intLoad's code, with no f32
-; arithmetic. For a byte register, LD
-; A,H, OR A and JP NZ to the ILLEGAL
-; QUANTITY hook refuse a value past
-; 255, a negative one too.
-
-clInt:
-  push hl        ; the value's start
-  call intOper   ; an integer operand?
-  jr c,clIntNot
-  call spendSt   ; the statement's end?
-  jr z,clIntYes
-  cp ','         ; or a comma?
-  jr nz,clIntNot
-
-clIntYes:
-  pop af         ; drop the start
-  push hl        ; the source cursor
-  ld a,(CLRKND)
-  or a           ; a byte?
-  jr z,clIntB
-  ld hl,INTT
-  ld bc,0        ; into HL, as it is
-  call intLoad
-  ld a,$22       ; LD (word),HL
-  jr clcPut
-
-clIntB:
-  call intByte   ; the byte in A
-  ld a,$32       ; LD (byte),A
-  jr clcPut
-
-clIntNot:
-  pop hl         ; back to the start
-
-; An expression: a word through F32ADR,
-; -32768 to 65535, or a byte, 0 to 255,
-; into the register's argument word.
-
-clValue:
-  ld a,1         ; slots were used
-  ld (CLXPR),a
-  ld a,(CLRKND)
-  or a           ; a byte?
-  jr z,clByte
-  call fXpr      ; DE = the value
-  push hl        ; the source cursor
-  call selCv     ; for F32ADR
-  rst $28        ; LD HL,slot
-  ld a,(CLROFF)
-  call csAddr    ; DE = the word
-  call ldDew     ; LD DE,word
-  call cladr     ; CALL F32ADR
-  pop hl
-  jp clLoop
-
-clByte:
-  call outArg    ; A = the byte
-  push hl        ; the source cursor
-  ld a,(CLROFF)
-  ld c,a         ; its argument byte
-  ld a,$32       ; LD (byte),A
-  jp clStore     ; store, next argument
-
-; Read a whole number at HL, after
-; spaces: digits alone, up to 65535, or
-; 255 for a byte register, followed by
-; a comma or the statement's end.
-; Returns carry clear, DE the number
-; and HL after it, or carry set and HL
-; at the value's start when it is
-; anything else. AF, BC and DE change.
-
-clLit:
-  rst $20
-  push hl        ; the value's start
-  call intNum    ; DE = the number
-  jr c,cllNot
-  call spendSt   ; the statement's end?
-  jr z,cllSize
-  cp ','         ; or a comma?
-  jr nz,cllNot
-
-cllSize:
-  ld a,(CLRKND)
-  or a           ; a word takes it all
-  jr nz,cllGood
-  or d           ; a byte past 255 goes
-  jr z,cllGood   ; to the checked path
-
-cllNot:
-  pop hl         ; back to the start
-  scf
-  ret
-
-cllGood:
-  pop af         ; drop the start
-  or a           ; carry clear
-  ret
 
 ; Emit the call itself.
 
@@ -549,9 +449,6 @@ clLoads:
   ld c,CSREGS    ; then keep the result
   ld a,$CD       ; CALL REGSAVE
   call csemw
-  ld a,(CLXPR)
-  or a           ; were slots used?
-  call nz,xpEmpty
   pop hl         ; the source cursor
   jp nextStmt
 
@@ -708,16 +605,15 @@ cladr:
   call i16Word   ; its address
   ret
 
-; REG("name") in an expression, with HL
-; at the token: the value the last CALL
-; returned in that register. A, F, B,
-; C, D, E, H and L give 0 to 255, AF,
-; BC, DE and HL a signed word, and CY
-; the carry, 0 or 1. Any other name is
-; SYNTAX. It is published as a number,
-; as an integer variable is.
+; REG's ("name") with HL at the token,
+; the tail kept after it: C the
+; register's offset in the support
+; block, which is selected, and B its
+; kind, 0 a byte, 1 a word and 2 the
+; carry. Any other name is SYNTAX. Main
+; registers change.
 
-xpAReg:
+regArg:
   inc hl         ; past REG
   call expect
   DB '('
@@ -728,7 +624,6 @@ xpAReg:
   call expect
   DB ')'
   call xpATail   ; the tail after it
-  call selCv     ; the conversions
   ld a,(LITLEN)
   dec a          ; one or two letters
   cp 2
@@ -755,38 +650,7 @@ xpRGone:
   ld b,(hl)      ; its kind
   ld a,1         ; the support block
   ld (CALLON),a
-  ld a,b
-  dec a          ; a word?
-  jr z,xpRgWrd
-
-; A byte, or the carry: zero-extend it
-; into the spare word, LD A,(byte),
-; AND 1 for the carry, LD L,A, LD H,0
-; and LD (word),HL.
-
-  push bc
-  ld a,$3A       ; LD A,(byte)
-  call csemw
-  pop bc
-  ld a,b
-  cp 2           ; the carry?
-  jr nz,xpRgByt
-  rst $18        ; AND 1
-  DB 2,$E6,1
-
-xpRgByt:
-  rst $18        ; LD L,A and LD H,0
-  DB 3,$6F,$26,0
-  ld c,CRTMP
-  ld a,$22       ; LD (word),HL
-  call csemw
-
-xpRgWrd:
-  ld a,c         ; the word's offset
-  call csAddr    ; DE = its address
-  ld (SRCCELL),de
-  call xpDVal    ; the free slot
-  jp xpAInt      ; convert and publish
+  ret
 
 ; Emit the support block, before the
 ; runtime, if anything used it. Pass 1
@@ -927,128 +791,3 @@ CRegTab:  DB    "A ",CRAF+1,0,0
 ; thing inside VARPTR(, looking back
 ; past spaces for ( and the token. Only
 ; A changes.
-
-vpArg:
-  push hl
-  dec hl         ; before the name
-
-vpBack:
-  ld a,(hl)
-  dec hl
-  cp ' '         ; spaces between
-  jr z,vpBack
-  cp '('         ; the bracket?
-  jr nz,vpDoneX
-  ld a,(hl)
-  cp ' '         ; spaces before it
-  jr nz,vpTok
-  dec hl
-  jr vpArg2
-
-vpTok:
-  cp $DB         ; VARPTR's token?
-
-vpDoneX:
-  pop hl
-  ret
-
-vpArg2:
-  ld a,(hl)
-  cp ' '         ; more spaces
-  jr z,vpArg3
-  cp $DB         ; then the token?
-  pop hl
-  ret
-
-vpArg3:
-  dec hl
-  jr vpArg2
-
-; A name inside VARPTR(: a scalar must
-; be all there is, so ) follows, and its
-; cell's address is published. An array
-; opens as usual with its kind marked,
-; for xpArray. Anything else is SYNTAX,
-; status 1.
-
-xpAVar:
-  call nameKey   ; A = its kind
-  jr c,xpAvBad
-  ld (XPAKIND),a
-  ld a,(hl)
-  cp '('         ; an element?
-  jr z,xpAvArr
-  cp ')'         ; the bracket's end
-  jr nz,xpAvBad
-  ld a,(XPAKIND)
-  call vCell     ; DE = its cell
-  push de
-  call xpATail   ; the tail at )
-  call selCv     ; the conversions
-  call xpDVal    ; DE = the free slot
-  pop de
-  rst $28        ; LD HL,cell
-
-; Then LD (slot+2),HL: the address as an
-; integer, which xpAIntF converts.
-
-xpAvPub:
-  ld de,(XPVALADR)
-  inc de
-  inc de         ; the payload's top
-  ld (SRCCELL),de
-  ld a,$22       ; LD (slot+2),HL
-  call emitW
-  ld a,1         ; an address is given
-  ld (VPDONE),a
-  jp xpAIntF     ; convert and publish
-
-xpAvArr:
-  ld a,(XPAKIND)
-  call aCell     ; DE = the array's cell
-  ld (XPARCEL),de
-  ld a,(XPAKIND)
-  or $80         ; the address is wanted
-  ld (XPAKIND),a
-  ld a,$F0       ; an array's marker
-  ld (XPAMARK),a
-  jp xpAOpen2
-
-xpAvBad:
-  jp xpCbsyn     ; status 1, SYNTAX
-
-; An array element inside VARPTR(:
-; AR_ADR left its address in HL. Publish
-; it in the first subscript's slot, as
-; xpAVar does a scalar's.
-
-xpArVp:
-  xor a          ; this array is done
-  ld (VPFLAG),a
-  jr xpAvPub
-
-; VARPTR's closing bracket: the address
-; is already its one argument's value.
-; Another argument, or one that was not
-; a variable, is SYNTAX, status 1.
-
-xpSfVar:
-  ld a,(XPARN)
-  dec a          ; one argument?
-  jr nz,xpSfvbd
-  ld a,(VPDONE)
-  or a           ; a variable's address?
-  jr z,xpSfvbd
-  xor a          ; taken
-  ld (VPDONE),a
-  ld a,(XpDepth)
-  dec a          ; its slot
-  call xpSlotV
-  xor a          ; a number
-  jp xpSfPub     ; publish, success
-
-xpSfvbd:
-  xor a
-  ld (VPDONE),a
-  jp xpCbsyn     ; status 1, SYNTAX
-

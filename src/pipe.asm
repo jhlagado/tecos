@@ -16,30 +16,27 @@
 ;   without rewrites, which are exact
 ;   for integers alone.
 ;
-; What neither takes returns, with
-; nothing emitted, to the expression
-; path. PCTX says how the value is
-; used: 0 stored in an f32, 1 in an
-; integer, 2 tested by IF, 3 left for
-; fXpr in slot 0, 4 printed.
+; A value too long for RGRECS is
+; FORMULA TOO COMPLEX. PCTX says how
+; the value is used, as F32LET.ASM
+; lists.
 
-; Record the value at XPSOURCE. Z when
-; it was, with HL and B after it. Main
-; registers change.
+; Record the value at XPSOURCE, with HL
+; and B after it and Z. A parser
+; failure is its error, as xpStat
+; gives it. Main registers change.
 
 pRec:
-  ld a,1         ; record
-  ld (RGON),a    ; the flag
-  dec a          ; zero
+  xor a          ; zero
   ld (RGCOUNT),a    ; no records yet
   ld (RGK),a     ; no f32 literals
   call xpSpan    ; HL, B = the rest
   call xpParse   ; A = its status
   ld c,a         ; the status
-  xor a          ; zero
-  ld (RGON),a    ; recording off
-  or c           ; Z: accepted
-  ret
+  ld a,c         ; the status
+  or a           ; Z: accepted
+  ret z          ; with HL and B
+  jp xpStat      ; else its error
 
 ; Z when every record is an integer
 ; step, else NZ. A, B and HL change.
@@ -144,11 +141,12 @@ pToF:
   jp i16Call     ; relocated
 
 ; When the value is one integer
-; variable or constant, emit its f32 at
-; DE with Z: LD HL,cell, LD DE,place and
-; CALL I16F32 for a variable; a
-; constant's f32 bytes, LD HL, LD
-; (DE),HL, LD HL and LD (DE+2),HL.
+; variable, constant or f32 literal,
+; emit its f32 at DE with Z: LD HL,cell,
+; LD DE,place and CALL I16F32 for a
+; variable; a literal's f32 bytes, LD
+; HL, LD (DE),HL, LD HL and LD
+; (DE+2),HL.
 ; Else NZ with nothing emitted. Main
 ; registers change.
 
@@ -160,6 +158,8 @@ pConst:
   call rgOp      ; record 0's operation
   cp RG_LOAD     ; a variable?
   jr z,.pcv      ; yes
+  cp RG_FLIT     ; an f32 literal?
+  jr z,.pcf
   cp RG_CONST    ; a constant?
   pop hl         ; the place
   ret nz         ; no
@@ -167,6 +167,11 @@ pConst:
   xor a          ; record 0
   call rgValA    ; DE = its word
   call rgWtoF    ; DE:HL = its f32
+
+; Its f32 DE:HL stored at the place on
+; the stack.
+
+.pcst:
   ex de,hl       ; DE = the low word
   ex (sp),hl     ; the high one kept
   push hl        ; the place
@@ -189,6 +194,27 @@ pConst:
   xor a          ; Z: stored
   ret
 
+; An f32 literal: its bytes from RGPOOL.
+
+.pcf:
+  xor a          ; record 0
+  call rgValA    ; E = its number
+  ld a,e         ; 4 bytes each
+  add a,a
+  add a,a
+  ld hl,RGPOOL   ; its bytes
+  call rgIdx
+  ld e,(hl)      ; the low word
+  inc hl
+  ld d,(hl)
+  inc hl
+  ld a,(hl)      ; the high word
+  inc hl
+  ld h,(hl)
+  ld l,a
+  ex de,hl       ; DE:HL
+  jr .pcst       ; stored
+
 .pcv:
   call intHooks  ; the conversions
   xor a          ; record 0
@@ -205,10 +231,10 @@ pConst:
 
 ; Compile V = value with V's kind in
 ; TARGTYPE, its cell in TARGCELL and
-; the value at XPSOURCE. Jumps to the
-; next statement when it compiles it;
-; else returns, and exprLet goes on
-; with the expression path. Main
+; the value at XPSOURCE, then jump to
+; the next statement. Text after the
+; value is slice's; a value of the
+; other type, TYPE MISMATCH. Main
 ; registers change.
 
 pLet:
@@ -219,12 +245,11 @@ pLet:
 
 .lk:
   ld (PCTX),a    ; how it is stored
-  call pRec      ; recorded?
-  ret nz         ; no
+  call pRec      ; recorded
   call spendSt   ; nothing after it?
-  ret nz         ; more follows
+  jp nz,slice    ; more follows
   call pTyOk     ; the target's type?
-  ret nz         ; no: the slots say so
+  jp nz,typErr   ; no
   push hl        ; the source cursor
   ld a,(PCTX)    ; a string?
   cp 7
@@ -269,6 +294,14 @@ pLet:
   call pRec      ; again, unrewritten
 
 .lf32:
+  ld a,(PCTX)    ; an f32 target?
+  or a
+  jr nz,.lfe     ; no
+  ld de,(TARGCELL)  ; a literal alone
+  call pConst    ; stored?
+  jr z,.ldone
+
+.lfe:
   call f32Emit   ; the code
   jr .ldone
 
@@ -306,21 +339,19 @@ pLet:
 
 .ldone:
   pop hl         ; the cursor
-  pop af         ; our return
   jp nextStmt    ; done
 
 ; Compile IF's condition at HL with its
 ; jump to the false branch, then jump
-; on to ifAfter for THEN or GOTO,
-; dropping our return. A word in HL is
-; tested by its relation's flags or its
-; truth, as RGLOGIC.ASM marks it; an f32
-; in T0 by LD A,(T0+3) and OR A for a
-; relation's -1 or 0, else by its
-; exponent's bits. Carry, with HL back
-; at the condition and nothing emitted,
-; when it is not one. Main registers
-; change.
+; on to ifAfter for THEN or GOTO. A
+; word in HL is tested by its
+; relation's flags or its truth, as
+; RGLOGIC.ASM marks it; an f32 in T0 by
+; LD A,(T0+3) and OR A for a relation's
+; -1 or 0, else by its exponent's bits.
+; A string is TYPE MISMATCH, and no
+; THEN or GOTO after it SYNTAX. Main
+; registers change.
 
 pIf:
   rst $20        ; past spaces
@@ -328,21 +359,16 @@ pIf:
   push hl        ; kept
   ld a,2         ; a condition
   ld (PCTX),a
-  call pRec      ; recorded?
-  jp nz,.ifn     ; no
+  call pRec      ; recorded
+  call pTyOk     ; a number?
+  jp nz,typErr   ; no
   rst $20        ; the next byte
   cp $A7         ; THEN?
   jr z,.ifk
   cp $89         ; or GOTO?
-  jp nz,.ifn
+  jp nz,synErr   ; else SYNTAX
 
 .ifk:
-  ld a,2         ; a number, not a
-  ld (PCTX),a    ; string
-  push hl
-  call pTyOk     ; a number?
-  pop hl
-  jr nz,.ifn     ; no: the slots
   push hl        ; after it
   call pInts     ; integers alone?
   jr nz,.iff     ; no: f32 code
@@ -414,13 +440,7 @@ pIf:
 .ifdone:
   pop hl         ; after it
   pop af         ; drop the start
-  pop af         ; and our return
   jp ifAfter     ; THEN or GOTO
-
-.ifn:
-  pop hl         ; the start
-  scf            ; not one
-  ret
 
 ; RGF = the IF's false branch, as
 ; ifJump finds it, with the condition's
@@ -443,16 +463,13 @@ pFalse:
 ; to the integer printer; an f32 value
 ; is computed in T0 and shown as
 ; nGenDisp shows a number. Then on
-; through printEnd at the tail,
-; dropping our return. Otherwise return
-; with nothing emitted, for exprPnt's
-; slots. Main registers change.
+; through printEnd at the tail. Main
+; registers change.
 
 pPrint:
   ld a,4         ; printed
   ld (PCTX),a
-  call pRec      ; recorded?
-  ret nz         ; no: the slots
+  call pRec      ; recorded
   push hl        ; the tail
   call pInts     ; integers alone?
   jr nz,.pf32    ; no: f32 code
@@ -497,6 +514,20 @@ pPrint:
   call pRec      ; again, unrewritten
 
 .pf32:
+  ld a,(RGCOUNT)    ; one record?
+  dec a          ; one record?
+  jr nz,.pfe     ; no
+  call rgOp      ; record 0's
+  cp RG_FVAR     ; a variable?
+  jr z,.pfv      ; shown from its cell
+  cp RG_SVAR     ; a string's?
+  jr z,.psv      ; printed from it
+  cp RG_FLIT     ; a literal?
+  jr z,.pfl      ; a copy shown
+  cp RG_SLIT     ; a string?
+  jr z,.psl      ; printed as written
+
+.pfe:
   call f32Emit   ; the value in T0
   xor a          ; T0
   call fTAddr    ; DE = T0
@@ -528,27 +559,58 @@ pPrint:
 
 .pdone:
   pop hl         ; the tail
-  pop af         ; drop our return
   jp printEnd    ; the next item
 
-; As xpRun, for fXpr's callers: the
-; value at XPSOURCE left in slot 0 as
-; an f32, which is what fXpr gives, so
-; Z with A = 0, DE slot 0's payload, HL
-; and B after the value and XPRTYPE 0.
-; A word computed in HL is promoted
-; there. NZ with nothing emitted when
-; it cannot, or in a DEF body. Main
-; registers change.
+; A lone variable is shown from its
+; cell, a literal from a copy of its
+; f32 after the code or, a string, its
+; bytes inline after RST 3.
+
+.pfv:
+  xor a          ; record 0
+  call rgCell    ; DE = its cell
+  call nGenDisp  ; shown
+  jr .pdone      ; done
+
+.psv:
+  xor a          ; record 0
+  call rgCell    ; DE = its cell
+  jr .pstr       ; printed
+
+.pfl:
+  xor a          ; record 0
+  call rgValA    ; E = its number
+  ld a,e         ; 4 bytes each
+  add a,a        ; 4 bytes each
+  add a,a        ; 4 bytes each
+  ld hl,RGPOOL   ; its bytes
+  call rgIdx     ; HL = them
+  ld de,NlValue  ; for nGenLit
+  ld bc,4        ; the f32
+  ldir           ; copied
+  call nGenLit   ; shown
+  jr .pdone      ; done
+
+.psl:
+  xor a          ; record 0
+  call rgValA    ; DE = its quote
+  ex de,hl       ; HL = it
+  call qLit      ; LITPTR, LITLEN
+  call genLit    ; printed
+  jr .pdone      ; done
+
+; For fXpr's callers: the value at
+; XPSOURCE left in T0, slot 0, as an
+; f32, or a string's descriptor, with
+; Z, A = 0, DE at T0, HL and B after
+; the value and its type in XPRTYPE. A
+; word computed in HL is promoted
+; there. Main registers change.
 
 pXpr:
-  ld a,(FNMODE)  ; a DEF body?
-  or a
-  ret nz         ; keeps the slots
   ld a,3         ; a value for fXpr
   ld (PCTX),a
-  call pRec      ; recorded?
-  ret nz         ; no
+  call pRec      ; recorded
   ld (XPTAIL),hl    ; the tail
   ld a,b
   ld (XPREST),a
@@ -574,6 +636,10 @@ pXpr:
 
 .xf32:
   call pXSel     ; slots, errors
+  xor a          ; a literal alone
+  call fTAddr    ; to T0?
+  call pConst
+  jr z,.xdone
   call f32Emit   ; the value in T0
   ld a,(RGCOUNT)    ; its type, 1 a
   dec a          ; string
@@ -592,14 +658,148 @@ pXpr:
   xor a          ; Z, status 0
   ret
 
-; The slots, as xpRun selects them,
-; errors, and the slot top reset, RST
-; 5. Main registers change.
+; A number at XPSOURCE for a statement
+; that takes a word, A = 8, an address
+; from -32768 to 65535 left in HL, or a
+; byte, A = 9, left in A. A whole
+; number alone is LD HL,n or, to 255,
+; LD A,n. A value the range pipeline
+; proves a word is computed in HL, a
+; byte then checked, LD A,H, OR A, JP
+; NZ to ILLEGAL QUANTITY, unless it is
+; proved one, and LD A,L. Else the f32
+; code puts it in T0, made
+; a word by F32ADR, LD HL,(T0), or a
+; checked byte by F32I16, LD A,(T0). Z
+; with HL after it; NZ, nothing
+; emitted, when it is not recorded. A
+; string is TYPE MISMATCH. Main
+; registers change.
+
+pArg:
+  ld (PCTX),a    ; how it is taken
+  ld hl,(XPSOURCE)  ; a whole number
+  call intNum    ; alone?
+  jr c,.agex     ; no
+  call spendSt   ; the statement's end
+  jr z,.agn      ; or a comma after it?
+  cp ','
+  jr nz,.agex    ; no
+
+.agn:
+  ld a,(PCTX)    ; a byte?
+  cp 9
+  jr z,.agnb
+  rst $28        ; LD HL,n
+  xor a          ; Z
+  ret
+
+.agnb:
+  ld a,d         ; to 255?
+  or a
+  jr nz,.agex    ; no: checked
+  ld a,$3E       ; LD A,n
+  rst $08
+  ld a,e
+  rst $08
+  xor a          ; Z
+  ret
+
+.agex:
+  call pRec      ; recorded
+  push hl        ; after it
+  ld a,(RGCOUNT)    ; a string?
+  dec a
+  call rgType
+  or a
+  jp nz,typErr   ; refused
+  call pXSel     ; slots, errors
+  call pInts     ; integers alone?
+  jr nz,.agf     ; no: f32 code
+  call pWord     ; a proven word?
+  jr c,.agre     ; no
+  ld a,(PCTX)    ; a byte?
+  cp 9
+  jr nz,.agw     ; no: in HL
+  ld a,(RGCOUNT)    ; the root's
+  dec a          ; descriptor
+  call rgFct
+  ld a,(hl)      ; width and sign
+  and $7F
+  push af        ; to 8 bits unsigned?
+  call rgEmit    ; the value in HL
+  pop af
+  cp 9
+  jr c,.agl      ; a byte: LD A,L
+  rst $18        ; LD A,H: OR A: JP NZ
+  DB 3,$7C,$B7,$C2
+  ld de,(NOUTERR)   ; ILLEGAL QUANTITY
+  call wordOut
+
+.agl:
+  ld a,$7D       ; LD A,L
+  rst $08
+  jr .agok
+
+.agw:
+  call rgEmit    ; the value in HL
+  jr .agok
+
+.agre:
+  call pRec      ; again, unrewritten
+
+.agf:
+  call f32Emit   ; the value in T0
+  call intHooks  ; the conversions
+  xor a          ; LD HL,T0
+  call fLdHl
+  rst $18        ; LD D,H: LD E,L
+  DB 2,$54,$5D
+  ld a,(PCTX)    ; a byte?
+  cp 9
+  ld de,I6_ADR   ; a word: F32ADR
+  jr nz,.agfw
+  ld de,I6_TOI   ; a byte: F32I16
+  call i16Call
+  xor a          ; LD A,(T0+1)
+  call fTAddr
+  inc de
+  ld a,$3A
+  call emitW
+  rst $18        ; OR A: JP NZ,hook
+  DB 2,$B7,$C2
+  ld de,(NOUTERR)
+  call wordOut
+  xor a          ; LD A,(T0)
+  call fTAddr
+  ld a,$3A
+  call emitW
+  jr .agok
+
+.agfw:
+  call i16Call   ; CALL F32ADR
+  xor a          ; LD HL,(T0)
+  call fTAddr
+  ld a,$2A
+  call emitW
+
+.agok:
+  pop hl         ; after it
+  xor a          ; Z
+  ret
+
+; The evaluation slots, which hold the
+; temporaries, errors, and the slot
+; top reset, RST 5. Main registers
+; change.
 
 pXSel:
   ld a,4         ; the slots
   call xpSelect
   call setGo     ; errors
+  ld a,(FNMODE)  ; a DEF body keeps
+  or a           ; the caller's
+  ret nz
   jp xpEmpty     ; RST 5
 
 ; An assignment's target or a DIM item,
@@ -612,14 +812,11 @@ pXSel:
 ; literal or a variable, and AR_ONE
 ; gives the address; else
 ; F32LET.ASM's element code, which ends
-; with AR_ADR or AR_DIM. Z with A = 0
-; when compiled; else NZ with nothing
-; emitted, for xpRun. Main registers
-; change.
+; with AR_ADR or AR_DIM. Z with A = 0.
+; Main registers change.
 
 pArr:
-  call pRec      ; recorded?
-  ret nz         ; no: a string array
+  call pRec      ; recorded
   ld a,(XPAMODE)    ; DIM?
   dec a
   jr nz,.arf     ; DIM: the f32 code
@@ -699,8 +896,8 @@ pArr:
 ; and LD (HL),D, then on to the next
 ; statement, dropping our return.
 ; Otherwise return with HL there and
-; nothing emitted. Main registers
-; change.
+; nothing emitted, for fXprAny. Main
+; registers change.
 
 pLetE:
   rst $20        ; past spaces
@@ -708,8 +905,7 @@ pLetE:
   push hl        ; kept
   ld a,1         ; an integer store
   ld (PCTX),a
-  call pRec      ; recorded?
-  jr nz,.len     ; no
+  call pRec      ; recorded
   call spendSt   ; nothing after it?
   jr nz,.len     ; more follows
   push hl        ; the cursor

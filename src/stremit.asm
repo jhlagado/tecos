@@ -22,7 +22,10 @@
 ; change.
 
 fTags:
-  ld a,1         ; a string was made
+  ld a,(FNMODE)  ; a DEF body may not
+  or a           ; make strings
+  jp nz,slice
+  inc a          ; a string was made
   ld (PSMADE),a
   ld bc,$00FF    ; place 0, A unknown
 
@@ -77,8 +80,6 @@ fTags:
 
 fStr:
   ld e,a         ; the operation
-  ld a,1         ; the string module
-  ld (MODSTR),a
   call setGo     ; transfer for errors
   ld a,e
   cp RG_SKEY     ; INKEY$?
@@ -89,6 +90,8 @@ fStr:
   jp z,fsRel
   cp RG_SFN      ; a function?
   jp z,fsFn
+  cp RG_FN       ; FN?
+  jp z,fsFnc
   ld a,(RGI)     ; a variable or a
   jp fPush       ; literal, as itself
 
@@ -224,9 +227,12 @@ fsPop2:
   ret
 
 ; CALL the string module's entry at
-; offset DE. A, DE and HL change.
+; offset DE, the module selected. A, DE
+; and HL change.
 
 fsCall:
+  ld a,1         ; the string module
+  ld (MODSTR),a
   ld hl,(NOUTSTR)
   jp callRel
 
@@ -243,9 +249,9 @@ fsFn:
   ld (RGPOS),a
   ld a,e         ; the token
   cp $C3         ; LEN?
-  jr z,fsLen
+  jp z,fsLen
   cp $C6         ; ASC?
-  jr z,fsLen
+  jp z,fsLen
   cp $C5         ; VAL?
   jp z,fsVal
   cp $C7         ; CHR$?
@@ -256,6 +262,20 @@ fsFn:
   jp z,fsHex
   cp $D1         ; STRING$?
   jp z,fsStg
+  cp $C2         ; PEEK?
+  jp z,fsPeek
+  cp $CE         ; INP?
+  jp z,fsInp
+  cp $B9         ; POS?
+  jp z,fsPos
+  cp $B8         ; FRE?
+  jp z,fsFre
+  cp $D3         ; ERR?
+  jp z,fsErr
+  cp $D4         ; ERL?
+  jp z,fsErr
+  cp $DB         ; VARPTR?
+  jp z,fsVar
 
 ; LEFT$, RIGHT$ and MID$: the string in
 ; Tp, then LD HL,Tp, LD DE,T(p+1), LD
@@ -329,8 +349,7 @@ fsNum:
   jp fPush
 
 ; VAL: LD HL,(Tp+1), LD A,(Tp), LD B,A,
-; LD DE,Tp, LD C,0, CALL F32DEC, as the
-; expression path does.
+; LD DE,Tp, LD C,0, CALL F32DEC.
 
 fsVal:
   call fsArg0    ; Tp, a string
@@ -479,11 +498,7 @@ fsMake:
 ; F32HEX, then ST_MAKE as STR$.
 
 fsHex:
-  ld a,(RGPOS)   ; the argument
-  ld hl,RGSTART
-  call rgIdx
-  ld a,(hl)
-  call fLeft     ; into Tp
+  call fsNArg    ; into Tp
   call fTags     ; the places below p
   call fsHlP     ; LD HL,Tp
   call intHooks  ; the conversions
@@ -491,6 +506,177 @@ fsHex:
   ld de,I6_HEX
   call callRel
   jr fsMake
+
+; PEEK: the address in Tp made a word,
+; LD HL,Tp, LD D,H, LD E,L, CALL
+; F32ADR, then LD HL,(Tp), LD A,(HL)
+; and the byte made the number at p.
+
+fsPeek:
+  call fsNArg    ; into Tp
+  call intHooks  ; the conversions
+  call fsHlP     ; LD HL,Tp
+  rst $18        ; LD D,H: LD E,L
+  DB 2,$54,$5D
+  ld de,I6_ADR   ; CALL F32ADR
+  call i16Call
+  ld a,(RGPOS)   ; LD HL,(Tp)
+  call fTAddr
+  ld a,$2A
+  call emitW
+  ld a,$7E       ; LD A,(HL)
+  rst $08
+
+; The byte in A made the number at p:
+; LD HL,Tp, CALL ST_BYT.
+
+fsByte:
+  call fsHlP     ; LD HL,Tp
+
+; The byte in A made the f32 at HL, Tp:
+; CALL ST_BYT.
+
+fsByHl:
+  ld de,SR_BYT   ; CALL ST_BYT
+  call fsCall
+  jp fsNum       ; a number at p
+
+; INP: the port a checked byte in Tp,
+; LD HL,Tp, LD C,(HL), IN A,(C).
+
+fsInp:
+  call fsHlP     ; LD HL,Tp
+  rst $18        ; LD C,(HL): IN A,(C)
+  DB 3,$4E,$ED,$78
+  jr fsByHl      ; the byte
+
+; POS: PRINT's column, LD A,(column);
+; its argument is not used.
+
+fsPos:
+  ld a,$3A       ; LD A,(column)
+  ld de,RT_COL
+  call emitRt
+  jr fsByte      ; the byte
+
+; FRE: the bytes between the arrays and
+; the strings, LD HL,(low), LD
+; DE,(end), OR A, SBC HL,DE, LD DE,Tp,
+; CALL GOWRDF; its argument is not
+; used.
+
+fsFre:
+  ld a,$2A       ; LD HL,(string low)
+  ld de,RT_CTX+12
+  call emitRt
+  rst $18        ; LD DE,(array end)
+  DB 2,$ED,$5B
+  ld de,RT_CTX+10
+  call rtWord
+  rst $18        ; OR A: SBC HL,DE
+  DB 3,$B7,$ED,$52
+  ld de,GOWRDF   ; the word as f32
+
+; LD DE,Tp, then CALL the transfer
+; module's entry DE: a number at p.
+
+fsGoDe:
+  push de        ; the entry
+  ld a,(RGPOS)   ; LD DE,Tp
+  call fTAddr
+  ld a,$11
+  call emitW
+  pop de         ; CALL the entry
+  ld a,$CD
+  call emitGo
+  jp fsNum       ; a number at p
+
+; ERR and ERL, token E: the last
+; trapped error's number or line.
+
+fsErr:
+  ld a,e         ; the token
+  ld de,GOERRF   ; ERR's
+  cp $D3
+  jr z,fsGoDe
+  ld de,GOERLF   ; ERL's
+  jr fsGoDe
+
+; VARPTR: a variable's cell, LD
+; HL,cell, LD (Tp+2),HL, or an
+; element's address already there,
+; then the word made the number at p,
+; LD HL,Tp+2, LD DE,Tp, CALL I16F32.
+
+fsVar:
+  ld a,(RGPOS)   ; its entry
+  ld hl,RGSTART
+  call rgIdx
+  ld a,(hl)
+  push af        ; the entry
+  ld a,(RGPOS)   ; Tp + 2
+  call fTAddr
+  inc de
+  inc de
+  pop af
+  push de        ; Tp + 2
+  bit 7,a        ; an element's?
+  jr nz,.vpw     ; there already
+  call rgCell    ; DE = its cell
+  ld a,$21       ; LD HL,cell
+  call emitW
+  pop de         ; LD (Tp+2),HL
+  push de
+  ld a,$22
+  call emitW
+
+.vpw:
+  call intHooks  ; the conversions
+  pop de         ; LD HL,Tp+2
+  ld a,$21
+  call emitW
+  ld a,(RGPOS)   ; LD DE,Tp
+  call fTAddr
+  ld a,$11
+  call emitW
+  ld de,I6_TOF   ; CALL I16F32
+  call i16Call
+  jp fsNum       ; a number at p
+
+; FN: the argument in Tp, LD HL,cell,
+; LD DE,Tp, CALL FN_CALL, which leaves
+; the result there.
+
+fsFnc:
+  ld a,(RGI)     ; this record
+  call rgValA    ; DE = the cell
+  push de
+  ld hl,RGPOS    ; the argument's
+  dec (hl)       ; place, p
+  call fsNArg    ; into Tp
+  pop de         ; LD HL,cell
+  ld a,$21
+  call emitW
+  ld a,(RGPOS)   ; LD DE,Tp
+  call fTAddr
+  ld a,$11
+  call emitW
+  ld a,1         ; the FN module
+  ld (MODFN),a
+  ld hl,(NOUTFN)    ; CALL FN_CALL
+  ld de,FN_ENT
+  call callRel
+  jp fsNum       ; a number at p
+
+; The number argument at place p put in
+; Tp. Main registers change.
+
+fsNArg:
+  ld a,(RGPOS)   ; its entry
+  ld hl,RGSTART
+  call rgIdx
+  ld a,(hl)
+  jp fLeft       ; into Tp
 
 ; The string argument at place p put in
 ; Tp. Main registers change.
@@ -520,8 +706,7 @@ fsHlP:
 ; (Tk),HL; else F32I16 on Tk, LD HL,Tk,
 ; LD D,H, LD E,L, CALL F32I16, then LD
 ; A,(Tk+1), OR A, JP NZ to ILLEGAL
-; QUANTITY, as the expression path
-; does. Main registers change.
+; QUANTITY. Main registers change.
 
 fByteX:
   call fPop      ; the entry, RGPOS

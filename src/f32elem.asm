@@ -83,16 +83,19 @@ fMarks:
 ; A = 2 when argument B - 1, whose root
 ; is record A, of the function whose
 ; token is RGOPER is a byte, else 0:
-; CHR$'s, LEFT$'s and RIGHT$'s second,
-; MID$'s second and third, STRING$'s
-; count and its character when that is
-; a number. BC, DE and HL change.
+; CHR$'s and INP's first, LEFT$'s and
+; RIGHT$'s second, MID$'s second and
+; third, STRING$'s count and its
+; character when that is a number. BC,
+; DE and HL change.
 
 fByteA:
   ld c,a         ; the root
   ld a,(RGOPER)  ; the token
   dec b          ; the argument's index
   cp $C7         ; CHR$: the first
+  jr z,.ba0
+  cp $CE         ; INP: the first
   jr z,.ba0
   cp $D1         ; STRING$: the first
   jr nz,.bas
@@ -132,8 +135,7 @@ fByteA:
 ; ends a subscript: put it in its
 ; place's temporary and floor it to a
 ; word there, LD HL,Tk and CALL AR_SUB,
-; as the expression path does after
-; each subscript, or store a literal,
+; or store a literal,
 ; a word not negative, as one: LD
 ; HL,n, LD (Tk),HL. Main registers
 ; change.
@@ -198,12 +200,24 @@ fElArgs:
   inc c          ; a string's, 3
   ret
 
-; For the element step RGI, the root: Z
-; for DIM, F32MD 6; carry for a target's
-; address, 5; else NC, NZ, a value. A
-; and HL change.
+; For the element step RGI: Z for DIM,
+; F32MD 6, at the root; carry for an
+; address, a target's, F32MD 5, at the
+; root, or VARPTR's argument; else NC,
+; NZ, a value. A and HL change.
 
 fElRoot:
+  ld a,(RGI)     ; VARPTR next?
+  inc a
+  call rgOp
+  cp RG_SFN      ; a function?
+  jr nz,.ernv
+  inc hl         ; its token
+  ld a,(hl)
+  cp $DB         ; VARPTR's?
+  jr z,.erad     ; its address
+
+.ernv:
   ld a,(RGCOUNT)    ; the root?
   dec a
   ld hl,RGI
@@ -214,6 +228,8 @@ fElRoot:
   ret z          ; Z
   cp 5           ; an address?
   jr nz,.ervl    ; no: a value
+
+.erad:
   or 1           ; NZ, and carry
   scf
   ret

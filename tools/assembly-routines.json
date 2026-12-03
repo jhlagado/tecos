@@ -76,6 +76,7 @@
     "finish",
     "reportMp",
     "synErr",
+    "cplxErr",
     "cError",
     "prDec",
     "rstSwap",
@@ -200,8 +201,6 @@
   "src/strcomp.asm": [
     "qLit",
     "tryLet",
-    "vBound",
-    "vPrint",
     "genStore"
   ],
   "src/runtime/f32/f02a.asm": [
@@ -353,15 +352,10 @@
     "nLayout",
     "numPRef",
     "nm_Byte",
-    "nGetLit",
-    "nPrint",
-    "nPrintC",
     "nGenDisp",
     "nGenLit",
-    "nGenVal",
     "nCopyVal",
-    "ngenhed",
-    "nGenNum"
+    "ngenhed"
   ],
   "src/runtime/f32/f32una.asm": [
     "F32UNA"
@@ -417,22 +411,11 @@
   ],
   "src/exprcomp.asm": [
     "xpSelect",
-    "xpHasOp",
-    "xpRun",
+    "retNz1",
     "xpSpan",
-    "exprPnt",
-    "exprLet",
     "xpAtom",
     "xpReduce",
-    "xpSlot",
-    "xpPubL",
-    "xpSetTop",
     "xpEmpty",
-    "exprInt",
-    "xpAKey",
-    "xpAErr",
-    "xpDVal",
-    "xpPair",
     "xSave",
     "selCv"
   ],
@@ -537,16 +520,8 @@
   ],
   "src/strexpr.asm": [
     "xpSFn",
-    "xpArgCv",
-    "xpByte",
     "isFunc",
     "isUnFn",
-    "xpSfStg",
-    "xpSfInp",
-    "xpSfArg",
-    "xpSfpek",
-    "xpSfPos",
-    "xpSfFre",
     "isSFn",
     "inSet"
   ],
@@ -653,26 +628,13 @@
     "csemw",
     "csAddr",
     "cladr",
-    "xpAReg",
-    "callsUp",
-    "vpArg",
-    "xpAVar",
-    "xpArVp",
-    "xpSfVar",
-    "clLit"
+    "regArg",
+    "callsUp"
   ],
   "src/intcomp.asm": [
-    "intLoad",
-    "intEadr",
-    "intOper",
-    "intSimp",
     "intNum",
-    "intFrac",
-    "intByte",
-    "intAddr",
     "intDigS",
     "intHooks",
-    "xpRidm",
     "nlMark"
   ],
   "src/unpack.asm": [
@@ -918,19 +880,7 @@
     "WD_ELM"
   ],
   "src/wordcomp.asm": [
-    "selWd",
-    "wdCall",
-    "xpTyGetF",
-    "xpWf32",
-    "xpWantW",
-    "xpAWord",
-    "xpLWord",
-    "nlWord",
-    "xpRuWord",
-    "xpRMix",
-    "xpRwEnd",
-    "xpRWord",
-    "xpAeWord"
+    "nlWord"
   ],
   "src/work.asm": [],
   "src/range.asm": [
@@ -1032,6 +982,7 @@
     "fTAddr",
     "fLdHl",
     "fMat",
+    "fSLeaf",
     "rgWtoF",
     "fCopy",
     "fFun",
@@ -1065,7 +1016,8 @@
     "rgType",
     "rgFirst",
     "rgArity",
-    "rgArgCv",
+    "rgReg",
+    "rgFn",
     "rgSFn",
     "rgArgTy",
     "rgNeg8",
@@ -1090,6 +1042,17 @@
     "fsStr",
     "fsMake",
     "fsHex",
+    "fsPeek",
+    "fsByte",
+    "fsByHl",
+    "fsInp",
+    "fsPos",
+    "fsFre",
+    "fsGoDe",
+    "fsErr",
+    "fsVar",
+    "fsFnc",
+    "fsNArg",
     "fsArg0",
     "fsHlP",
     "fByteX"

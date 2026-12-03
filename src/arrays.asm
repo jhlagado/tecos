@@ -180,8 +180,7 @@ arSClose:
   ld (hl),0      ; cut the source
   ld hl,(ARSTART)
   ld (XPSOURCE),hl
-  call pArr      ; the pipeline's?
-  call nz,xpRun  ; else the slots
+  call pArr      ; the pipeline's
   push af        ; the parser status
   ld hl,(ARCUT)
   ld a,(ARCUTB)
@@ -210,206 +209,18 @@ arQSkip:
 
 ; Parser callback at each subscript's
 ; end, at a comma or the closing
-; bracket. The top value must be a
-; number, or it is TYPE MISMATCH. The
-; code floors it to a word in its slot
-; before the next subscript is
-; evaluated, as Microsoft BASIC does,
-; and a negative value or one over 32767
-; is ILLEGAL QUANTITY. Return status A
-; as xpReduce does.
+; bracket: RANGE.ASM's rgSub records
+; it. Return status A as xpReduce does.
 
 xpSubCv:
   call xSave     ; callback ABI
-  ld a,(RGON)    ; range recording?
-  or a
-  jp nz,rgSub    ; RANGE.ASM
-  ld a,(XpDepth)
-  dec a          ; the subscript
-  push af
-  call xpTyGet
-  cp 2           ; a word?
-  jr z,xpSubW
-  or a           ; a number?
-  jp nz,typErr
-
-; The arrays module raises errors
-; through transfer and keeps its blocks
-; above the control arena.
-
-  call setArr    ; arrays, control and
-                 ; transfer for errors
-  call selCv     ; the conversions
-  pop af
-  call xpSlot    ; DE = its value
-  rst $28        ; LD HL,slot
-  ld hl,(NOUTARR)
-  ld de,AR_SBS
-  call callRel   ; CALL AR_SUB
-  jp xpCbOk      ; success
-
-; A word subscript: LD HL,slot, CALL
-; WD_SUB, which leaves a word not
-; negative as it is, then CALL C,AR_SUB
-; for anything else, as for an f32. The
-; slot is a number after it.
-
-xpSubW:
-  call setArr    ; as for an f32
-  call selCv
-  pop af
-  call xpSlot    ; DE = its value
-  rst $28        ; LD HL,slot
-  ld de,WO_SUB
-  call wdCall    ; CALL WD_SUB
-  ld hl,(NOUTARR)
-  ld de,AR_SBS
-  add hl,de      ; AR_SUB, relocated
-  ex de,hl
-  ld a,$DC       ; CALL C,AR_SUB
-  call emitW
-  xor a          ; a number now
-  call xpTySet
-  jp xpCbOk      ; success
+  jp rgSub       ; RANGE.ASM
 
 ; Parser callback at an array's closing
-; bracket: XPARN subscripts are the top
-; values, XPARCEL is the array's cell
-; and XPARKND its kind. A string
-; subscript is TYPE MISMATCH. The
-; outermost array takes XPAMODE, and an
-; array inside any other bracket or
-; operator gives a value. In value mode
-; the element replaces the subscripts.
-; Return status A as xpReduce does.
+; bracket: RGTYPE.ASM's rgArr records
+; the element. Return status A as
+; xpReduce does.
 
 xpArray:
   call xSave     ; callback ABI
-  ld a,(RGON)    ; range recording?
-  or a
-  jp nz,rgArr    ; RANGE.ASM
-  ld hl,(XpCount)
-  ld a,h         ; operators still
-  or l           ; pending?
-  ld a,0         ; then a value
-  jr nz,xpArMode
-  ld a,(XPAMODE)
-
-xpArMode:
-  ld (XPAEM),a
-
-; VARPTR marks its array's kind with bit
-; 7: the element's address is wanted,
-; as a number, whatever surrounds it.
-
-  ld a,(XPARKND)
-  bit 7,a        ; inside VARPTR(?
-  jr z,xpArNum
-  res 7,a
-  ld (XPARKND),a
-  ld a,1         ; the address mode
-  ld (XPAEM),a
-  ld (VPFLAG),a
-
-xpArNum:
-  ld a,(XPARN)
-  ld b,a         ; subscripts
-
-xpArTy:
-  ld a,(XpDepth)
-  sub b          ; one subscript
-  call xpTyGetF
-  or a           ; a number?
-  jp nz,typErr
-  djnz xpArTy
-  call setArr    ; arrays, control and
-                 ; transfer for errors
-  call selCv     ; the conversions
-  ld a,(XPARN)   ; subscripts
-  ld b,a
-  ld a,(XpDepth)
-  sub b          ; first subscript
-  call xpSlotV   ; its slot, the result
-  ld de,(XPARCEL)
-  rst $28        ; LD HL,cell
-  ld de,(XPVALADR)
-  call ldDew     ; LD DE,first slot
-
-; LD BC with B the count and C the
-; element's size.
-
-  ld a,$01
-  rst $08
-  ld a,(XPARKND)
-  ld c,4         ; f32 elements
-  or a
-  jr z,xpArSz
-  ld c,2         ; integer elements
-  dec a
-  jr z,xpArSz
-  ld c,3         ; string descriptors
-
-xpArSz:
-  ld a,c         ; C = element size
-  rst $08
-  ld a,(XPARN)   ; B = subscripts
-  rst $08
-  ld a,$CD       ; CALL the entry
-  rst $08
-  ld a,(XPAEM)   ; mode picks entry
-  or a           ; a value?
-  jr nz,xpARnVal
-  ld a,(XPARKND)
-  dec a          ; an integer's?
-  jr nz,xpArGet
-  ld a,(XPARN)
-  ld b,a
-  ld a,(XpDepth)
-  sub b          ; the result's slot
-  call xpAeWord  ; a word, unless an
-  jr nc,xpArOk   ; f32 is wanted
-
-xpArGet:
-  xor a          ; value mode
-  ld de,AR_GET   ; value
-  jr xpArCall
-
-xpARnVal:
-  ld a,(XPAEM)
-  ld de,AR_ADR   ; address
-  dec a
-  jr z,xpArCall
-  ld de,AR_DIM   ; dimensions
-
-xpArCall:
-  ld hl,(NOUTARR)
-  add hl,de      ; relocated entry
-  ex de,hl
-  rst $10
-  ld a,(XPAEM)   ; the mode
-  or a           ; value mode?
-  jr nz,xpArNov
-  ld a,(XPARKND)
-  cp 2           ; string elements?
-  ld a,1         ; tag a string
-  jr z,xpArPub
-  xor a          ; numeric elements
-
-xpArPub:
-  call xpPubT    ; publish the value
-  jr xpArOk
-
-; AR_ADR returns the element in HL,
-; which tryArLet's code pops into DE.
-
-xpArNov:
-  dec a          ; address mode?
-  jr nz,xpArOk
-  ld a,(VPFLAG)
-  or a           ; for VARPTR?
-  jp nz,xpArVp
-  ld a,$E5       ; PUSH HL
-  rst $08
-
-xpArOk:
-  jp xpCbOk      ; success
+  jp rgArr       ; RGTYPE.ASM

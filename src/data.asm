@@ -293,6 +293,8 @@ NtyMsg:   DB    "?TYPE MISMATCH"
 NTYLEN    EQU   $-NtyMsg+ERRINLEN
 NDivMsg:  DB    "?DIVISION BY ZERO"
 NDIVLEN   EQU   $-NDivMsg+ERRINLEN
+CfcMsg:   DB    "?FORMULA TOO COMPLEX"
+CFCLEN    EQU   $-CfcMsg+ERRINLEN
 
 
 ; Ensure the executable fits below

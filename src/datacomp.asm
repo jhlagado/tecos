@@ -454,7 +454,7 @@ rdiElem:
   rst $18
   DB 5,$D1,$EB,$73,$23,$72
 
-; An element's subscript went through
+; An element's subscript may have used
 ; the slots, which RST 5 then frees.
 
 rdNext:

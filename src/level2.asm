@@ -184,45 +184,15 @@ swapElem:
 
 ; Compile the expression at HL into
 ; code that leaves it in A as a byte
-; argument. A string is TYPE MISMATCH.
-; An integer operand alone, with no
-; operator after it, is loaded by
-; intByte's code with no f32
-; arithmetic. Return HL after it. Main
+; argument, by pArg. A string is TYPE
+; MISMATCH. Return HL after it. Main
 ; registers change.
 
 outArg:
-  push hl        ; the argument's start
-  call intOper   ; an integer operand?
-  jr c,outExpr
-  call xpHasOp   ; with more to come?
-  jr nz,outExpr
-  pop af         ; drop the start
-  push hl        ; the source cursor
-  call intByte   ; the byte in A
-  pop hl
-  ret
-
-outExpr:
-  pop hl         ; from the start
-  call fXpr      ; to slot 0
-  push hl        ; the source cursor
-  call setGo     ; for the error
-  call selCv     ; the conversions
-  xor a          ; slot 0
-  call xpByte    ; checked in place
-  ld a,$3A       ; LD A,(slot)
-  rst $08
-  xor a          ; slot 0
-  call xpSlot    ; DE = its value
-  rst $10
-
-; The slot top's reset, RST 5, leaves
-; A alone.
-
-  call xpEmpty
-  pop hl
-  ret
+  rst $20        ; its start
+  ld (XPSOURCE),hl
+  ld a,9         ; a byte
+  jp pArg        ; in A
 
 ; Compile RANDOMIZE with HL after its
 ; token. RANDOMIZE n seeds RND from the
@@ -447,49 +417,17 @@ erLine:
 ; 65535, so -1 is FFFFh, or it is
 ; ILLEGAL QUANTITY. The value is a byte
 ; argument. A missing comma is SYNTAX.
-; A whole number or an integer operand
-; alone is loaded by intAddr's code.
+; pArg computes the address in HL.
 ; Jumps on to the next statement. Main
 ; registers change.
 
 tryPoke:
-  call intAddr   ; the address in HL?
-  jr c,pkExpr
+  rst $20        ; its start
+  ld (XPSOURCE),hl
+  ld a,8         ; a word
+  call pArg      ; in HL
   ld a,$E5       ; PUSH HL
   rst $08
-  jr pkValue
-
-pkExpr:
-  call fXpr      ; the address
-  push hl
-  call setGo     ; for the error
-  call selCv     ; the conversions
-  xor a          ; slot 0
-  call xpSlot    ; DE = its value
-  push de
-  rst $28        ; LD HL,slot
-
-; LD D,H and LD E,L, so F32ADR writes
-; the word over the slot, then CALL
-; F32ADR.
-
-  rst $18
-  DB 3,$54,$5D,$CD
-  ld de,I6_ADR
-  call i16Word   ; its address
-  pop de
-  ld a,$2A       ; LD HL,(slot)
-  call emitW
-
-; The address waits on the stack while
-; the value is computed.
-
-  ld a,$E5       ; PUSH HL
-  rst $08
-  call xpEmpty   ; reset the slot top
-  pop hl
-
-pkValue:
   call expect    ; then the value
   DB ','
   call outArg    ; A = the value

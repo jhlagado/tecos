@@ -1,6 +1,12 @@
 # Retiring the general expression path
 
-The general path is the expression compiler in `exprcomp.asm`: every
+**Done.** Every expression now goes through one pipeline: the parser
+records it, the range pipeline compiles what it can prove an integer and
+[f32let.asm](../src/f32let.asm) the rest. The slot evaluator is gone, and
+an expression too long to record is `?FORMULA TOO COMPLEX`. The sections
+below record how it got there.
+
+The general path was the expression compiler in `exprcomp.asm`: every
 value lives in a five-byte slot of the arena at `NOUTEVL`, a tag byte and
 an f32 or a string descriptor, and every operator is a `CALL` into the
 runtime that reads and writes slots by number, with the tag checked at
@@ -235,3 +241,73 @@ takes.
 
 The census is 10, was 250: `REG`, `INP` and `VARPTR`, step 4's. The
 corpus is 9,322 bytes smaller: Caverns by 1,354, BOUNCE by 754.
+
+## Functions and statement operands
+
+The last forms the general path took:
+
+- **`FN`.** A call records `RG_FN`, its argument a number; the code
+  calls `FN_CALL` with the argument in a temporary. A `DEF` body
+  compiles through the same pipeline into its own region of
+  temporaries, past the main program's deepest and every earlier
+  body's, so a call inside an expression leaves the caller's
+  temporaries alone.
+- **`PEEK`, `INP`, `POS`, `FRE`, `ERR`, `ERL` and `VARPTR`** are
+  recorded as functions, `RG_SFN`, and computed into a temporary as an
+  f32. `VARPTR` takes a variable or an element; `REG("x")` is the word
+  in the support block, `RG_REG`, a byte register or the carry masked
+  with `AND`.
+- **Statement operands.** `POKE`'s address, `OUT` and `WAIT`'s bytes,
+  `TAB`, `SPC` and `CALL`'s register arguments take one route, `pArg`: a
+  whole number alone is `LD HL,n` or `LD A,n`; a value the range
+  pipeline proves a word is computed in `HL`, a byte then checked for
+  `ILLEGAL QUANTITY`; anything else is f32 code and `F32ADR` or
+  `F32I16`.
+- **Too complex.** `RGRECS` holds 40 records. A longer expression, or
+  more than eight fractional literals, is `?FORMULA TOO COMPLEX`: twenty
+  terms are 39 records, twenty-one too many. The longest expression in
+  the 35 programs is 39.
+
+Literal assignments, which `LET` used to special-case, now come out of
+the pipeline byte for byte the same.
+
+## The slot path removed
+
+With the census at zero, the slot evaluator went:
+
+- **The callbacks only record.** `xpAtom`, `xpReduce` and the bracket
+  callbacks jump straight to their `rg` versions; the parser no longer
+  tracks a peak depth or calls back after each function argument.
+- **Errors at the source.** `pRec` turns the parser's status into its
+  error. `pLet`, `pIf`, `pPrint`, `pXpr`, `pArr` and `pArg` raise
+  `SYNTAX`, `TYPE MISMATCH` or "Not implemented" themselves, in the
+  order the slot path did, instead of returning to `xpRun`.
+- **One `PRINT`.** `pPrint` takes every item; a lone variable or
+  literal is its leaf case: an f32 shown from its cell, a fractional
+  literal from a copy of its f32 after the code, a string variable from
+  its descriptor and a string literal inline after `RST 3`. A whole
+  number goes to the integer printer.
+- **Gone:** `xpRun`, `exprLet`, `exprPnt`, `exprInt`, the slot atoms,
+  operators and functions in `exprcomp`, `wordcomp`, `mathcomp`,
+  `strexpr` and `callcomp`, `STR$(V%)`'s slot form, `nPrint`, `vPrint`,
+  `nGetLit`, and the workspace only they used, `XPTYPES` among it, 256
+  bytes.
+
+What stays of the arena is the temporaries: a temporary is a slot's
+payload, and the string collector still finds live strings by their
+tags below the slot top.
+
+| | Before step 4 | After |
+| --- | ---: | ---: |
+| `BAZC.COM` | 19,968 | 17,792 |
+| Source lines | | 2,472 fewer |
+
+Every program in the corpus compiles; their total is 88 bytes smaller
+than after step 3. The compiler's workspace, at `BSSBASE`, follows the
+smaller code down from `$6B00` to `$5E00`, so the line and symbol tables
+above it have 3.25 KB more room.
+
+What remains for later: the console's `NUMLIT` and `PUBNUM` entries,
+which only slot code called, are still in every program's runtime.
+They sit in the console's fixed entry table, so removing them is a
+runtime change of its own.

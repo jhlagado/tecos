@@ -24,7 +24,7 @@ const h = await createHarness(root, packet);
 const src = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 // WORK.ASM's range block, from RG_MAX to the stack, based at the driver's.
 const work = src('work.asm'), block = work.slice(work.indexOf('RG_MAX'), work.indexOf('STKBASE'))
-  .replace(/^RGON(\s+)EQU\s+\S+/m, 'RGON$1EQU   TWS');
+  .replace(/^RGCOUNT(\s+)EQU\s+\S+/m, 'RGCOUNT$1EQU   TWS');
 const OPS = {load: 1, const: 2, neg: 3, not: 4, add: 5, sub: 6, mul: 7, idiv: 8, rel: 9, and: 10, or: 11, xor: 12, elem: 13, mod: 14, fdiv: 15};
 const CELL = 0x7e00, HOOK = 0x7d00, FALSE = 0x7c00, AR_ONE = 0x7b00, ARRAY = 0x7a00, I16IDV = 0x7900, I16MOD = 0x7910, I16MUL = 0x7920, I16DIV = 0x7930, DIVZERO = 0x7800;
 
@@ -47,10 +47,10 @@ const driver = [
   'emitW     EQU   TEMITW', 'emitHb    EQU   TEMITHB', 'vCell     EQU   TVCELL', 'callRel   EQU   TCALLREL',
   'NOUTARR   EQU   TZERO', 'AR_ONE    EQU   ' + AR_ONE, 'i16Call   EQU   TCALLI16', 'I6_IDV    EQU   ' + I16IDV, 'I6_MOD    EQU   ' + I16MOD, 'I6_MUL    EQU   ' + I16MUL, 'I6_DIV    EQU   ' + I16DIV,
   'NOUTDIV   EQU   TDIVZ', 'MODIDIV   EQU   $7F08', 'XPAKIND   EQU   $7F04', 'XPARN     EQU   $7F05', 'XPARCEL   EQU   $7F06', 'XPARKND   EQU   $7F09',
-  ...['nameKey', 'intHooks', 'xpSpan', 'xpParse', 'exprLet', 'spendSt', 'intStore', 'nlMark', 'xpATail',
-    'nlWord', 'xpAtomOk', 'xpAunsUp', 'xpCbOk', 'elMatch', 'elPush', 'nextLine', 'ifAfter', 'xpAOpen', 'setArr', 'xpSelect'].map(n => n.padEnd(10) + 'EQU   TRET'),
+  ...['nameKey', 'intHooks', 'xpSpan', 'xpParse', 'spendSt', 'intStore', 'nlMark', 'xpATail',
+    'nlWord', 'xpAtomOk', 'xpAunsUp', 'xpCbOk', 'elMatch', 'elPush', 'nextLine', 'ifAfter', 'xpAOpen', 'setArr', 'xpSelect', 'xpAFn', 'rgReg', 'qLit', 'xpCbRet', 'cplxErr', 'rgNeg8', 'rgTops'].map(n => n.padEnd(10) + 'EQU   TRET'),
   'XPGOP     EQU   $7F00', 'XPSOURCE  EQU   $7F02', 'NOUTERR   EQU   TNOUT',
-  // f32 recording, RGON 2, which the driver never sets, reads NlValue.
+  // f32 literal recording, which no fixture reaches, reads NlValue.
   'NlValue   EQU   $7F10',
   // Fixed areas inside the image, well below 8000h: Tecos maps its block
   // cache into 8000h-BFFFh (EXPAND 1) during its own disk work, so a stack

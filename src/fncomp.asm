@@ -134,7 +134,7 @@ tryDef:
 ; region of slots, past the main
 ; program's deepest expression and the
 ; regions of earlier DEFs. FNMODE keeps
-; xpRun from resetting the slot top, so
+; pXSel from resetting the slot top, so
 ; the caller's slots stay live.
 
   ld a,(XPMAXALL)
@@ -144,9 +144,11 @@ tryDef:
   ld (XPSBASE),a
   ld a,1         ; body mode on
   ld (FNMODE),a
+  xor a          ; no places yet
+  ld (FNPEAK),a
   ld hl,(FNSRC)  ; the expression
   ld (XPSOURCE),hl
-  call xpRun     ; result in its slot
+  call pXpr      ; the pipeline: A = 0
   push af        ; parser status
   xor a          ; back to main slots
   ld (FNMODE),a
@@ -291,25 +293,5 @@ fnSChk:
 
 xpFncall:
   call xSave     ; callback ABI
-  ld a,(XpDepth)
-  dec a          ; the argument
-  push af
-  call xpTyGetF  ; argument type
-  or a           ; a number?
-  jp nz,typErr
-  call setGo     ; transfer for errors
-  ld (MODFN),a   ; and this one
-  pop af         ; argument index
-  call xpSlotV   ; its slot
-  ld a,$21       ; LD HL,cell
-  rst $08
-  push de        ; the slot
-  ld de,(XPARCEL)
-  rst $10
-  pop de         ; DE = the slot
-  call ldDew     ; LD DE,argument
-  ld hl,(NOUTFN)
-  ld de,FN_ENT
-  call callRel   ; CALL FN_CALL
-  call xpPubL    ; the result, a number
-  jp xpCbOk      ; success
+  jp rgFn        ; RGTYPE.ASM
+

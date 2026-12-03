@@ -29,7 +29,7 @@
 ; SYNTAX. Main registers change.
 
 tryIf:
-  call pIf       ; the pipeline's?
+  jp pIf         ; the pipeline's
   call fXpr      ; condition to slot 0
   push hl        ; after the condition
 
