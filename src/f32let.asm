@@ -564,9 +564,9 @@ fMat:
   cp RG_LOAD     ; an integer?
   jp z,.fmi
   cp RG_SVAR     ; a string variable?
-  jr z,.fmsv
+  jr z,.fms
   cp RG_SLIT     ; a string literal?
-  jr z,.fmsl
+  jr z,.fms
   push af        ; the operation
   ld a,c         ; Tk
   push bc        ; kept
@@ -624,43 +624,13 @@ fMat:
 ; A string variable's descriptor: LD
 ; HL,cell, LD DE,Tk, LD BC,3, LDIR.
 
-.fmsv:
+.fms:
   push bc        ; C = k
-  ld a,b         ; the record
-  call rgCell    ; DE = its cell
-  ld a,$21       ; LD HL,cell
-  call emitW
-  pop bc
   ld a,c         ; Tk
-  call fTAddr
-  ld a,$11       ; LD DE,Tk
-  call emitW
-  rst $18        ; LD BC,3: LDIR
-  DB 5,$01,3,0,$ED,$B0
-  ret
-
-; A string literal as genStore stores
-; it, into Tk: its bytes follow the
-; code, which jumps over them.
-
-.fmsl:
-  push bc        ; C = k
-  ld hl,(TARGCELL)  ; kept
-  push hl
-  ld a,c         ; Tk is the target
-  call fTAddr
-  ld (TARGCELL),de
-  pop hl         ; the target again
+  call fTAddr    ; DE = Tk
   pop bc
-  push hl
-  ld a,b         ; its quote
-  call rgValA
-  ex de,hl
-  call qLit      ; LITPTR, LITLEN
-  call genStore  ; stored
-  pop hl         ; TARGCELL back
-  ld (TARGCELL),hl
-  ret
+  ld a,b         ; the record
+  jp fSLeaf      ; stored there
 
 .fmv:
   push bc        ; C = k
@@ -690,6 +660,46 @@ fMat:
   call emitW
   ld de,I6_TOF   ; CALL I16F32
   jp i16Call
+
+; Store string record A, a variable or
+; a literal, at DE: LD HL,cell, LD
+; DE,place, LD BC,3, LDIR copies a
+; variable's descriptor; a literal is
+; stored as genStore stores it, its
+; bytes after the code, which jumps
+; over them. Main registers change.
+
+fSLeaf:
+  push af        ; the record
+  push de        ; the place
+  call rgOp      ; its operation
+  cp RG_SLIT     ; a literal?
+  pop de         ; the place
+  jr z,.slit
+  pop af         ; the record
+  push de        ; the place
+  call rgCell    ; DE = its cell
+  ld a,$21       ; LD HL,cell
+  call emitW
+  pop de         ; LD DE,place
+  ld a,$11
+  call emitW
+  rst $18        ; LD BC,3: LDIR
+  DB 5,$01,3,0,$ED,$B0
+  ret
+
+.slit:
+  ld hl,(TARGCELL)  ; kept
+  ld (TARGCELL),de  ; the place
+  ex (sp),hl     ; HL = the record
+  ld a,h         ; its quote
+  call rgValA
+  ex de,hl
+  call qLit      ; LITPTR, LITLEN
+  call genStore  ; stored
+  pop hl         ; TARGCELL back
+  ld (TARGCELL),hl
+  ret
 
 ; DE:HL = the f32 of the signed word DE,
 ; DE its high word: the size shifted up

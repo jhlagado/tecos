@@ -202,7 +202,6 @@
     "tryLet",
     "vBound",
     "vPrint",
-    "genCopy",
     "genStore"
   ],
   "src/runtime/f32/f02a.asm": [

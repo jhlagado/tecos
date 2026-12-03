@@ -272,11 +272,28 @@ pLet:
   call f32Emit   ; the code
   jr .ldone
 
-; A string: its descriptor from T0 to
-; the target, LD HL,T0, LD DE,cell, LD
-; BC,3, LDIR.
+; A string: a variable or literal alone
+; stored straight to the target, else
+; its descriptor from T0 to the target,
+; LD HL,T0, LD DE,cell, LD BC,3, LDIR.
 
 .lstr:
+  ld a,(RGCOUNT)    ; one record?
+  dec a
+  jr nz,.lsx     ; no
+  call rgOp      ; of record 0
+  cp RG_SVAR     ; a variable?
+  jr z,.lsl
+  cp RG_SLIT     ; a literal?
+  jr nz,.lsx
+
+.lsl:
+  xor a          ; record 0
+  ld de,(TARGCELL)  ; to the target
+  call fSLeaf    ; stored
+  jr .ldone
+
+.lsx:
   call f32Emit   ; the value in T0
   xor a          ; LD HL,T0
   call fTAddr
