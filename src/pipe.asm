@@ -62,28 +62,6 @@ pInts:
   or a           ; NZ, as RG_FVAR > 0
   ret
 
-; Z when no record is an element, which
-; the f32 code takes none of yet. A, B
-; and HL change.
-
-pNoEl:
-  ld a,(RGCOUNT)    ; the count
-  ld b,a         ; records
-
-.nelp:
-  ld a,b         ; the next one down
-  dec a          ; its index
-  call rgOp      ; its operation
-  cp RG_ELEM     ; an element?
-  jr z,.nlno     ; yes
-  djnz .nelp     ; the rest
-  xor a          ; Z: none
-  ret
-
-.nlno:
-  or a           ; NZ
-  ret
-
 ; For an integer target: a root / of
 ; integers becomes RG_IFDV, I16DIV's,
 ; which rounds down as the store rounds
@@ -263,18 +241,12 @@ pLet:
   call pRec      ; again, unrewritten
 
 .lf32:
-  call pNoEl     ; no elements?
-  jr nz,.lno     ; elements: no
   call f32Emit   ; the code
 
 .ldone:
   pop hl         ; the cursor
   pop af         ; our return
   jp nextStmt    ; done
-
-.lno:
-  pop hl         ; the cursor
-  ret            ; the expression path
 
 ; Compile IF's condition at HL with its
 ; jump to the false branch, then jump
@@ -330,8 +302,6 @@ pIf:
   call pRec      ; again, unrewritten
 
 .iff:
-  call pNoEl     ; no elements?
-  jr nz,.ifn2    ; elements: no
   call f32Emit   ; the value in T0
   call pFalse    ; RGF, the false one
   ld a,(RGCOUNT)    ; the last record
@@ -375,9 +345,6 @@ pIf:
   pop af         ; drop the start
   pop af         ; and our return
   jp ifAfter     ; THEN or GOTO
-
-.ifn2:
-  pop hl         ; drop it
 
 .ifn:
   pop hl         ; the start
@@ -459,8 +426,6 @@ pPrint:
   call pRec      ; again, unrewritten
 
 .pf32:
-  call pNoEl     ; no elements?
-  jr nz,.pno     ; elements: no
   call f32Emit   ; the value in T0
   xor a          ; T0
   call fTAddr    ; DE = T0
@@ -470,10 +435,6 @@ pPrint:
   pop hl         ; the tail
   pop af         ; drop our return
   jp printEnd    ; the next item
-
-.pno:
-  pop hl         ; drop the tail
-  ret            ; the slots
 
 ; As xpRun, for fXpr's callers: the
 ; value at XPSOURCE left in slot 0 as
@@ -517,8 +478,6 @@ pXpr:
   call pRec      ; again, unrewritten
 
 .xf32:
-  call pNoEl     ; no elements?
-  jr nz,.xno     ; elements: no
   call pXSel     ; slots, errors
   call f32Emit   ; the value in T0
 
@@ -531,12 +490,6 @@ pXpr:
   xor a          ; Z, status 0
   ret
 
-.xno:
-  pop bc         ; B, HL after it
-  pop hl
-  or 1           ; NZ
-  ret
-
 ; The slots, as xpRun selects them,
 ; errors, and the slot top reset, RST
 ; 5. Main registers change.
@@ -546,3 +499,137 @@ pXSel:
   call xpSelect
   call setGo     ; errors
   jp xpEmpty     ; RST 5
+
+; An assignment's target or a DIM item,
+; the array's name at XPSOURCE and the
+; source cut after its bracket: XPAMODE
+; 1 pushes the element's address, 2
+; makes the array. An integer array's
+; one integer subscript is computed in
+; HL, or loaded into DE when it is a
+; literal or a variable, and AR_ONE
+; gives the address; else
+; F32LET.ASM's element code, which ends
+; with AR_ADR or AR_DIM. Z with A = 0
+; when compiled; else NZ with nothing
+; emitted, for xpRun. Main registers
+; change.
+
+pArr:
+  call pRec      ; recorded?
+  ret nz         ; no: a string array
+  ld a,(XPAMODE)    ; DIM?
+  dec a
+  jr nz,.arf     ; DIM: the f32 code
+  ld a,(RGCOUNT)    ; the root
+  dec a
+  call rgOp      ; its operation
+  cp RG_ELEM     ; one int subscript?
+  jr nz,.arf     ; no
+  ld a,(RGCOUNT)    ; the root
+  dec a
+  ld (RGCOUNT),a    ; dropped
+  call rgValA    ; DE = the cell
+  push de        ; kept
+  call pInts     ; integers alone?
+  jr nz,.arre    ; no
+  call rgRewr    ; keyhole rewrites
+  call rgAnal    ; the descriptors
+  call nc,rgAdmit   ; narrowed
+  jr c,.arre     ; not provable
+  call rgMark    ; truths in A
+  ld a,(RGCOUNT)    ; one record?
+  dec a
+  jr nz,.arc     ; no: computed
+  call rgOp      ; record 0's operation
+  cp RG_CONST    ; a literal?
+  jr nz,.arv     ; no: a variable
+  xor a          ; record 0
+  call rgValA    ; DE = it
+  ld a,$11       ; LD DE,n
+  call emitW
+  jr .arcl       ; then the cell
+
+.arv:
+  xor a          ; record 0
+  call rgCell    ; DE = its cell
+  ld a,$ED       ; LD DE,(cell)
+  rst $08
+  ld a,$5B
+  call emitW
+  jr .arcl       ; then the cell
+
+.arc:
+  call rgEmit    ; the subscript in HL
+  ld a,$EB       ; EX DE,HL
+  rst $08
+
+.arcl:
+  pop de         ; the cell
+  ld a,$21       ; LD HL,cell
+  call emitW
+  ld hl,(NOUTARR)   ; CALL AR_ONE
+  ld de,AR_ONE
+  call callRel
+  ld a,$E5       ; PUSH HL
+  rst $08
+  xor a          ; Z, status 0
+  ret
+
+.arre:
+  pop de         ; drop the cell
+  call pRec      ; again, unrewritten
+
+.arf:
+  ld a,(XPAMODE)    ; 1 or 2
+  add a,4        ; F32MD 5 or 6
+  ld (PCTX),a
+  call f32Emit   ; the code
+  xor a          ; Z, status 0
+  ret
+
+; The value of an assignment to an
+; integer element, at HL after its =,
+; the element's address pushed by the
+; code: when it is an integer proven to
+; fit, computed in HL and stored with
+; POP DE, EX DE,HL, LD (HL),E, INC HL
+; and LD (HL),D, then on to the next
+; statement, dropping our return.
+; Otherwise return with HL there and
+; nothing emitted. Main registers
+; change.
+
+pLetE:
+  rst $20        ; past spaces
+  ld (XPSOURCE),hl  ; its start
+  push hl        ; kept
+  ld a,1         ; an integer store
+  ld (PCTX),a
+  call pRec      ; recorded?
+  jr nz,.len     ; no
+  call spendSt   ; nothing after it?
+  jr nz,.len     ; more follows
+  push hl        ; the cursor
+  call pFdiv     ; / rounded down?
+  call pInts     ; integers alone?
+  jr nz,.len2    ; no
+  call rgRewr    ; keyhole rewrites
+  call rgAnal    ; the descriptors
+  call nc,rgAdmit   ; the checks
+  jr c,.len2     ; not provable
+  call rgMark    ; truths in A
+  call rgEmit    ; the value in HL
+  rst $18        ; POP DE: EX DE,HL and
+  DB 5,$D1,$EB,$73,$23,$72
+  pop hl         ; the cursor
+  pop af         ; drop the start
+  pop af         ; and our return
+  jp nextStmt    ; done
+
+.len2:
+  pop hl         ; drop the cursor
+
+.len:
+  pop hl         ; the start
+  ret            ; the other path

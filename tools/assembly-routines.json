@@ -664,14 +664,10 @@
     "clLit"
   ],
   "src/intcomp.asm": [
-    "intArLet",
-    "intValue",
-    "intEmitV",
     "intLoad",
     "intEadr",
     "intOper",
     "intSimp",
-    "intKeep",
     "intNum",
     "intFrac",
     "intByte",
@@ -1030,6 +1026,11 @@
   ],
   "src/f32let.asm": [
     "f32Emit",
+    "fMarks",
+    "fSubX",
+    "fElArgs",
+    "fElRoot",
+    "fArCall",
     "fPush",
     "fPop",
     "fSelf",
@@ -1051,7 +1052,6 @@
   "src/pipe.asm": [
     "pRec",
     "pInts",
-    "pNoEl",
     "pFdiv",
     "pWord",
     "pToF",
@@ -1061,6 +1061,8 @@
     "pFalse",
     "pPrint",
     "pXpr",
-    "pXSel"
+    "pXSel",
+    "pArr",
+    "pLetE"
   ]
 }

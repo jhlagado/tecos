@@ -1,28 +1,12 @@
-; Integer operands as 16-bit code: an
-; assignment to an element of an
-; integer array of one of the forms
-;
-;   V%(I) = A%        V%(I) = A% + B%
-;   V%(I) = n         V%(I) = A% - B%
-;   V%(I) = A% * B%   V%(I) = A% / B%
-;   V%(I) = A% \ B%   V%(I) = A% MOD B%
-;   V%(I) = A% AND B%, OR and XOR too
-;
-; and the integer, byte and address
-; operands of CALL, POKE, OUT and WAIT.
-; A%, B% and I are integer scalars or
-; elements of an integer array with one
-; subscript, itself an integer scalar
-; or a whole number, as in F%(I%).
-; Either operand may be a whole number,
-; 0 to 32767. A result past -32768 or
-; 32767 is ILLEGAL QUANTITY, as it is
-; when the f32 result is stored. A
-; quotient is rounded down, as that
-; store rounds it, and dividing by zero
-; is DIVISION BY ZERO. Anything else
-; goes to the expression compiler
-; unchanged.
+; Integer operands as 16-bit code: the
+; integer, byte and address operands of
+; CALL, POKE, OUT and WAIT, each an
+; integer scalar, a whole number 0 to
+; 32767, or an element of an integer
+; array with one subscript, itself an
+; integer scalar or a whole number, as
+; in F%(I%). Anything else goes to the
+; expression compiler unchanged.
 
 ; Each operand takes eight bytes:
 ; a kind, 0 for a number, 1 for a
@@ -31,197 +15,6 @@
 ; element its subscript's kind and
 ; word, then a signed index offset.
 ; intOper reads one into INTT.
-; INTA and INTB are a statement's two
-; operands, INTV an element being
-; assigned and INTOP the operator's
-; token, or zero.
-
-; Compile an assignment to an element
-; of an integer array, called from
-; tryArLet with the name at ARSTART.
-; When the statement is one of the
-; forms, the code works out the
-; element's address first and keeps it
-; on the stack while the value is
-; formed, and this jumps on to the next
-; statement, dropping its return and
-; the word tryArLet pushed. Otherwise it
-; returns with nothing emitted. Main
-; registers change.
-
-intArLet:
-  ld hl,(ARSTART)
-  call intOper   ; the target
-  ret c
-  ld a,(INTT)
-  cp 2           ; an element?
-  ret nz
-  ld de,INTV
-  call intKeep   ; kept as the target
-  ld a,(hl)
-  cp $B2         ; the = token?
-  ret nz
-  inc hl         ; past it
-  call intValue  ; one of the forms?
-  ret c
-  pop af         ; the return
-  pop af         ; and the saved cursor
-  push hl        ; the source cursor
-  ld hl,INTV
-  call intEadr   ; HL = the element
-  ld a,$E5       ; PUSH HL
-  rst $08
-  call intEmitV  ; the value in HL
-
-; POP DE, EX DE,HL, LD (HL),E, INC HL
-; and LD (HL),D store it.
-
-  rst $18
-  DB 5,$D1,$EB,$73,$23,$72
-  pop hl         ; the source cursor
-  jp nextStmt
-
-; Read a value at HL: one operand, or
-; two with one of IntOps's operators
-; between them, up to the statement's
-; end. Returns carry
-; clear with INTA, INTB and INTOP set
-; and HL at the end, or carry set when
-; it is anything else. Main registers
-; change.
-
-intValue:
-  call intOper   ; the first operand
-  ret c
-  ld de,INTA
-  call intKeep   ; kept as the first
-  ld a,(hl)
-  push hl
-  ld hl,IntOps
-  ld bc,9        ; nine operators
-  cpir           ; Z: it is one
-  pop hl
-  ld b,0         ; no operator
-  jr nz,intEnd
-  ld b,a         ; the operator
-  inc hl         ; past it
-  push bc
-  call intOper   ; the second operand
-  pop bc
-  ret c
-  ld de,INTB
-  call intKeep   ; kept as the second
-
-intEnd:
-  ld a,b
-  ld (INTOP),a   ; zero for none
-  call spendSt   ; nothing else follows?
-  ret z          ; carry is clear
-  scf
-  ret
-
-; Emit the code that leaves intValue's
-; value in HL. Main registers change.
-
-intEmitV:
-  ld hl,INTA
-  ld bc,0        ; into HL, as it is
-  call intLoad
-  ld a,(INTOP)
-  or a           ; no operator?
-  ret z
-  ld hl,INTB
-  ld bc,1        ; into DE, as it is
-  call intLoad
-
-; + and -: OR A, then ADC HL,DE or SBC
-; HL,DE, which set the overflow flag as
-; ADD does not, and JP PE to the
-; ILLEGAL QUANTITY hook.
-
-  ld a,(INTOP)
-  cp $AC         ; + or -?
-  jr nc,intOther
-  cp $5C         ; and not \
-  jr z,intOther
-  call intHooks
-  rst $18
-  DB 2,$B7,$ED   ; OR A, the ED prefix
-  ld a,(INTOP)
-  cp $AA         ; adding?
-  ld a,$5A       ; ADC HL,DE
-  jr z,intSum
-  ld a,$52       ; SBC HL,DE
-
-intSum:
-  rst $08
-  ld a,$EA       ; JP PE,hook
-  ld de,(NOUTERR)
-  call emitW     ; the jump
-  ret
-
-; AND, OR and XOR work on each byte: LD
-; A,H, the operation with D, LD H,A,
-; then the same with L and E. C is the
-; opcode for D, and the one for E
-; follows it.
-
-intOther:
-  ld c,$A2       ; AND D
-  cp 175         ; the AND token
-  jr z,intBits
-  ld c,$B2       ; OR D
-  cp $B0
-  jr z,intBits
-  ld c,$AA       ; XOR D
-  cp $DC
-  jr nz,intMd
-
-intBits:
-  ld a,$7C       ; LD A,H
-  rst $08
-  ld a,c
-  rst $08        ; with D
-  ld a,$67       ; LD H,A
-  rst $08
-  ld a,$7D       ; LD A,L
-  rst $08
-  ld a,c
-  inc a
-  rst $08        ; with E
-  ld a,$6F       ; LD L,A
-  rst $08
-  ret
-
-; * is CALL I16MUL, which raises
-; ILLEGAL QUANTITY itself. A division
-; first has LD A,D, OR E and JP Z to
-; the DIVISION BY ZERO hook, then CALL
-; I16DIV, I16IDV for \ or I16MOD.
-
-intMd:
-  call intHooks
-  ld a,(INTOP)
-  ld de,I6_MUL
-  cp $AC         ; multiplying?
-  jr z,intMdGo
-  ld a,1         ; brings the hook
-  ld (MODIDIV),a
-  rst $18
-  DB 3,$7A,$B3,$CA
-  ld de,(NOUTDIV)
-  rst $10        ; the hook's address
-  ld a,(INTOP)
-  ld de,I6_DIV
-  cp $AD         ; the / token?
-  jr z,intMdGo
-  ld de,I6_IDV
-  cp $5C         ; the \ operator?
-  jr z,intMdGo
-  ld de,I6_MOD
-
-intMdGo:
-  jp i16Call     ; CALL a conversion
 
 ; The ILLEGAL QUANTITY hook and the
 ; integer routines come with the
@@ -265,20 +58,6 @@ xpRidmOp:
 
 ; The operators a 16-bit value may
 ; have: + - * / AND OR XOR MOD and \.
-
-IntOps:
-  DB $AA,$AB,$AC,$AD,175
-  DB $B0,$DC,$DD,$5C
-
-; Emit the load of the operand at HL
-; into HL when C is 0 or DE when C is
-; 1. B is 80h to turn its sign bit
-; over, for a comparison, or 0. A
-; number is turned here. A variable is
-; turned by code: LD A,H, XOR 80h, LD
-; H,A, or the same with D. An element
-; loaded into DE keeps HL on the stack
-; meanwhile. Main registers change.
 
 intLoad:
   ld a,(hl)      ; the kind
@@ -671,26 +450,6 @@ intANot:
 ; Copy the operand in INTT to the eight
 ; bytes at DE. BC and HL survive. DE
 ; changes.
-
-intKeep:
-  push hl        ; the source cursor
-  push bc
-  ld hl,INTT
-  ld bc,8        ; one operand
-  ldir
-  pop bc
-  pop hl
-  ret
-
-; Read a numeric literal at HL as
-; nlParse does, with B the bytes left,
-; for the expression parser. D0h before
-; it marks a negative &H constant: its
-; sign belongs to the value, not to an
-; operator, so it is flipped here and
-; precedence cannot move it. A, HL, B
-; and NlValue are nlParse's results.
-; Main registers change.
 
 nlMark:
   ld c,0         ; no mark

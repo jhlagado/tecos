@@ -18,7 +18,8 @@
 ; F32MD is PCTX, how the value is used:
 ; 0 stored in an f32, 1 in an integer,
 ; 2 tested by IF, 3 left for fXpr, 4
-; printed.
+; printed, 5 an element's address for
+; an assignment, pushed, and 6 DIM.
 
 F32MD     EQU   PCTX
 
@@ -88,8 +89,9 @@ f32Emit:
   jp .fend       ; else as F32MD says
 
 .fops:
-  ld a,1+4       ; arithmetic and the
-  call xpSelect  ; arena
+  ld a,4         ; the arena
+  call xpSelect
+  call fMarks    ; subscripts' ends
 
 .felp:
   ld a,(RGCOUNT)    ; the count
@@ -108,6 +110,10 @@ f32Emit:
   jr z,.fleaf    ; or a literal is
   cp RG_FLIT     ; a value
   jr z,.fleaf
+  cp RG_ELEM     ; an element?
+  jp z,.felem
+  cp RG_ELG
+  jp nc,.felem
   cp RG_ADD      ; an integer?
   jp nc,.fbin    ; no: an operation
 
@@ -169,6 +175,83 @@ f32Emit:
   call rgValA    ; E = the token
   call fFun      ; the call
   pop af         ; k
+  or $80         ; a temporary
+  call fPush     ; is the result
+  jp .fenx
+
+; An element: its n subscripts the top
+; n entries, at places p to p + n - 1,
+; each already a word in its place's
+; temporary, as fSubX left it; then
+; AR_ADR with HL the array's cell, DE
+; Tp, B n and C the element's size, and
+; the value at the address it returns
+; into Tp: an integer's by I16F32, an
+; f32's by LDIR.
+
+.felem:
+  call fElArgs   ; B = n, C = size
+  ld a,(RGPOS)   ; the top
+  sub b          ; less n: p
+  ld (RGPOS),a   ; the element's place
+  push bc        ; n and size
+  ld a,(RGI)     ; this record
+  call rgValA    ; DE = the cell
+  ld a,$21       ; LD HL,cell
+  call emitW
+  ld a,(RGPOS)   ; Tp
+  call fTAddr    ; DE = Tp
+  ld a,$11       ; LD DE,Tp
+  call emitW
+  pop bc         ; n and size
+  push bc
+  ld a,$01       ; LD BC,n:size
+  rst $08
+  ld a,c         ; the size
+  rst $08
+  ld a,b         ; the count
+  rst $08
+  call fElRoot   ; a target's address?
+  ld de,AR_DIM   ; DIM's
+  jr z,.fedim    ; DIM
+  ld de,AR_ADR   ; else AR_ADR's
+  jr nc,.fead    ; a value
+
+; F32MD 5: the root's address is pushed
+; for the assignment, PUSH HL.
+
+  call fArCall   ; CALL AR_ADR
+  pop bc         ; drop n and size
+  ld a,$E5       ; PUSH HL
+  rst $08
+  ret            ; done
+
+.fedim:
+  call fArCall   ; CALL AR_DIM
+  pop bc         ; drop n and size
+  ret            ; done
+
+.fead:
+  call fArCall   ; CALL AR_ADR
+  ld a,(RGPOS)   ; Tp
+  call fTAddr    ; DE = Tp
+  ld a,$11       ; LD DE,Tp
+  call emitW
+  pop bc         ; the size
+  ld a,c
+  cp 4           ; an f32's?
+  jr z,.fef      ; LDIR
+  call intHooks  ; the conversions
+  ld de,I6_TOF   ; CALL I16F32
+  call i16Call
+  jr .fepu
+
+.fef:
+  rst $18        ; LD BC,4: LDIR
+  DB 5,$01,4,0,$ED,$B0
+
+.fepu:
+  ld a,(RGPOS)   ; Tp
   or $80         ; a temporary
   call fPush     ; is the result
   jp .fenx
@@ -246,6 +329,12 @@ f32Emit:
   call fPush     ; in Tk
 
 .fenx:
+  ld a,(RGI)     ; this record
+  ld hl,RGPAR    ; its mark
+  call rgIdx
+  ld a,(hl)      ; a subscript's end?
+  or a
+  call nz,fSubX  ; floored now
   ld hl,RGI      ; the record
   inc (hl)       ; the next
   jp .felp       ; and on
@@ -284,6 +373,165 @@ f32Emit:
   call emitW
   ld de,I6_TOI   ; CALL F32I16
   jp i16Call
+
+; Mark in RGPAR each record that ends
+; an element's subscript, 1, else 0,
+; from the operands each record takes,
+; with a stack of record numbers in
+; RGFACT. Main registers change.
+
+fMarks:
+  ld c,0         ; the record
+  ld de,RGFACT   ; the empty stack
+
+.fmlp:
+  ld a,(RGCOUNT)    ; all done?
+  cp c
+  ret z
+  ld a,c         ; its mark
+  ld hl,RGPAR
+  call rgIdx
+  ld (hl),0      ; none yet
+  ld a,c         ; its operation
+  call rgOp
+  ld b,0         ; operands it takes
+  cp RG_NEG      ; a leaf?
+  jr c,.fmpu     ; LOAD or CONST
+  cp RG_FVAR     ; FVAR or FLIT?
+  jr z,.fmpu
+  cp RG_FLIT
+  jr z,.fmpu
+  inc b          ; one operand
+  cp RG_ADD      ; NEG or NOT?
+  jr c,.fmpo
+  cp RG_FFUN     ; a function?
+  jr z,.fmpo
+  cp RG_ELEM     ; one subscript?
+  jr z,.fmsb
+  cp RG_ELG      ; RG_ELG's?
+  jr c,.fmb2     ; no: two operands
+  and $0F        ; its count
+  ld b,a
+
+.fmsb:
+  dec de         ; pop a subscript
+  ld a,(de)      ; its record
+  ld hl,RGPAR    ; marked
+  call rgIdx
+  ld (hl),1
+  djnz .fmsb     ; each one
+  jr .fmpu       ; this record pushed
+
+.fmb2:
+  inc b          ; two operands
+
+.fmpo:
+  dec de         ; popped
+  djnz .fmpo
+
+.fmpu:
+  ld a,c         ; this record
+  ld (de),a      ; pushed
+  inc de
+  inc c          ; the next
+  jr .fmlp
+
+; The value at the top of the stack
+; ends a subscript: put it in its
+; place's temporary and floor it to a
+; word there, LD HL,Tk and CALL AR_SUB,
+; as the expression path does after
+; each subscript, or store a literal,
+; a word not negative, as one: LD
+; HL,n, LD (Tk),HL. Main registers
+; change.
+
+fSubX:
+  call fPop      ; the entry, RGPOS
+  bit 7,a        ; its place
+  jr nz,.fsxv    ; a temporary
+  push af        ; the record
+  call rgOp      ; its operation
+  cp RG_CONST    ; a literal word?
+  pop bc         ; B = the record
+  ld a,b
+  jr nz,.fsxv    ; no
+  call rgValA    ; DE = it
+  ld a,$21       ; LD HL,n
+  call emitW
+  ld a,(RGPOS)   ; Tk
+  call fTAddr    ; DE = Tk
+  ld a,$22       ; LD (Tk),HL
+  call emitW
+  jr .fsxp       ; a temporary now
+
+.fsxv:
+  call fLeft     ; into Tk, A = k
+  call fLdHl     ; LD HL,Tk
+  ld hl,(NOUTARR)   ; CALL AR_SUB
+  ld de,AR_SBS
+  call callRel
+
+.fsxp:
+  ld a,(RGPOS)   ; k
+  or $80         ; a temporary
+  jp fPush       ; at its place
+
+; B = the subscript count and C the
+; element size of element record RGI:
+; RG_ELEM's one, of 2 bytes, or
+; RG_ELG's from its operation. A and HL
+; change.
+
+fElArgs:
+  ld a,(RGI)     ; this record
+  call rgOp      ; its operation
+  ld bc,$0102    ; RG_ELEM's
+  cp RG_ELEM
+  ret z
+  ld b,a         ; the count
+  ld a,b
+  and $0F        ; in bits 0-3
+  ld c,a
+  ld a,b         ; the kind
+  and $30        ; 0 f32, 10h integer
+  ld b,c         ; B = the count
+  ld c,4         ; an f32's size
+  ret z
+  ld c,2         ; an integer's
+  ret
+
+; For the element step RGI, the root: Z
+; for DIM, F32MD 6; carry for a target's
+; address, 5; else NC, NZ, a value. A
+; and HL change.
+
+fElRoot:
+  ld a,(RGCOUNT)    ; the root?
+  dec a
+  ld hl,RGI
+  cp (hl)
+  jr nz,.ervl    ; no: a value
+  ld a,(F32MD)   ; DIM?
+  cp 6
+  ret z          ; Z
+  cp 5           ; an address?
+  jr nz,.ervl    ; no: a value
+  or 1           ; NZ, and carry
+  scf
+  ret
+
+.ervl:
+  or 1           ; NZ, no carry
+  ret
+
+; Emit CALL to the array module's entry
+; at offset DE. BC survives; A, DE and
+; HL change.
+
+fArCall:
+  ld hl,(NOUTARR)   ; the module
+  jp callRel     ; relocated
 
 ; Push A on the compile-time stack.
 ; Main registers but BC change.
@@ -752,6 +1000,8 @@ fOper:
   rst $08
   ld a,e
   rst $08
+  ld a,1         ; the arithmetic
+  call xpSelect  ; core
   ld a,$CD       ; CALL the helper
   ld de,(NOUTBIN)
   jp emitW

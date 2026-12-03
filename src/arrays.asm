@@ -74,18 +74,13 @@ dimMore:
 ; change.
 
 tryArLet:
-  ld a,(TARGTYPE)
-  cp 1           ; an integer element?
-  jr nz,arLAny
-  push hl        ; the bracket
-  call intArLet  ; returns if not its
-  pop hl         ; kind of statement
-
-arLAny:
   ld a,1         ; address mode
   call arParse   ; emits PUSH address
   call expect    ; the = token
   DB $B2
+  ld a,(TARGTYPE)
+  cp 1           ; an integer element?
+  call z,pLetE   ; the pipeline's?
   call fXprAny   ; value to slot 0
   push hl        ; the source cursor
   ld a,(XPRTYPE)
@@ -185,7 +180,8 @@ arSClose:
   ld (hl),0      ; cut the source
   ld hl,(ARSTART)
   ld (XPSOURCE),hl
-  call xpRun     ; the array alone
+  call pArr      ; the pipeline's?
+  call nz,xpRun  ; else the slots
   push af        ; the parser status
   ld hl,(ARCUT)
   ld a,(ARCUTB)
