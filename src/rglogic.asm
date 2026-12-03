@@ -309,8 +309,7 @@ rgEmLg:
   cp RG_ELEM     ; an element?
   jp z,rgEmEl
   cp RG_MOD      ; MOD?
-  ld de,I6_MOD   ; I16MOD
-  jp z,rgEmRt
+  jp z,rgEmMod
   cp RG_IFDV     ; / rounded down?
   ld de,I6_DIV   ; I16DIV
   jp z,rgEmRt
@@ -751,6 +750,136 @@ rgEmRt:
 .rtc:
   pop de         ; the routine
   jp i16Call     ; CALL it
+
+; MOD of step RGI: by 2^k inline, by
+; anything else I16MOD. MOD 1 is LD
+; HL,0. A dividend never negative takes
+; the bits under 2^k, LD A,L, AND m and
+; LD L,A then LD H,0, or LD A,H, AND m
+; and LD H,A. Else the result keeps the
+; dividend's sign: when it is negative
+; and the bits under 2^k are not zero,
+; the bits above are set. Main
+; registers change.
+
+rgEmMod:
+  ld a,(RGI)     ; this step
+  dec a          ; the divisor
+  call rgOp      ; its operation
+  cp RG_CONST    ; a literal?
+  jr nz,.mprt    ; no
+  ld a,(RGI)     ; this step
+  dec a          ; the divisor
+  call rgValA    ; DE = it
+  call rgLog2    ; a power of two?
+  jr nc,.mpw     ; yes
+
+.mprt:
+  ld de,I6_MOD   ; I16MOD
+  jp rgEmRt
+
+.mpw:
+  dec de         ; the mask
+  ld a,d         ; zero?
+  or e
+  jr nz,.mpm     ; no
+  ld a,$21       ; MOD 1: LD HL,0
+  jp emitW
+
+.mpm:
+  ld a,(RGI)     ; this step
+  sub 2          ; the dividend
+  call rgFct     ; its descriptor
+  bit 6,(hl)     ; may be negative?
+  jr nz,.mps     ; yes
+  ld a,d         ; past a byte?
+  or a
+  jr nz,.mpuh    ; yes
+  ld a,e         ; 8 bits?
+  inc a
+  jr z,.mpu8     ; L as it is
+  call .mpand    ; LD A,L: AND m
+  ld a,$6F       ; LD L,A
+  rst $08
+
+.mpu8:
+  rst $18        ; LD H,0
+  DB 2,$26,0
+  ret
+
+.mpuh:
+  ld a,$7C       ; LD A,H
+  rst $08
+  ld a,$E6       ; AND m high
+  rst $08
+  ld a,d
+  rst $08
+  ld a,$67       ; LD H,A
+  rst $08
+  ret
+
+; LD A,L, AND m, with E the mask.
+
+.mpand:
+  ld a,$7D       ; LD A,L
+  rst $08
+  ld a,$E6       ; AND m
+  rst $08
+  ld a,e
+  rst $08
+  ret
+
+.mps:
+  ld a,d         ; past a byte?
+  or a
+  jr nz,.mpsh    ; yes
+  ld a,e         ; 8 bits?
+  inc a
+  jr z,.mps8
+  call .mpand    ; LD A,L: AND m
+  rst $18        ; LD L,A: BIT 7,H
+  DB 9,$6F,$CB,$7C,$26,0,$28,7,$B7,$28
+  rst $18        ; JR Z: OR not m
+  DB 2,4,$F6
+  ld a,e         ; not m
+  cpl
+  rst $08
+  rst $18        ; LD L,A: DEC H
+  DB 2,$6F,$25
+  ret
+
+; MOD 256: BIT 7,H, LD H,0, JR Z, LD
+; A,L, OR A, JR Z, DEC H.
+
+.mps8:
+  rst $18
+  DB 10,$CB,$7C,$26,0,$28,5,$7D,$B7
+  DB $28,1
+  ld a,$25       ; DEC H
+  rst $08
+  ret
+
+; Past a byte: LD A,H, AND m, BIT 7,H,
+; LD H,A, JR Z, OR L, JR Z, LD A,H, OR
+; not m, LD H,A.
+
+.mpsh:
+  ld a,$7C       ; LD A,H
+  rst $08
+  ld a,$E6       ; AND m high
+  rst $08
+  ld a,d
+  rst $08
+  rst $18        ; BIT 7,H: LD H,A
+  DB 9,$CB,$7C,$67,$28,7,$B5,$28,4,$7C
+  ld a,$F6       ; OR not m high
+  rst $08
+  ld a,d
+  cpl
+  rst $08
+  ld a,$67       ; LD H,A
+  rst $08
+  ret
 
 ; A = the marks of step RGI, its
 ; descriptor's high byte. HL changes.

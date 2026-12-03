@@ -729,8 +729,8 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
         }
         return multiply(n, a, b.value);
       case 'idiv': return b.op === 'const' && isPowerOfTwo(b.value) ? divide(n, a, b.value) : runtime(n, a, b, 'I16IDV');
-      case 'fdiv': return runtime(n, a, b, 'I16DIV');
-      case 'mod': return runtime(n, a, b, 'I16MOD');
+      case 'fdiv': return b.op === 'const' && isPowerOfTwo(b.value) ? divide(n, a, b.value, true) : runtime(n, a, b, 'I16DIV');
+      case 'mod': return b.op === 'const' && isPowerOfTwo(b.value) ? modPower(n, a, b.value) : runtime(n, a, b, 'I16MOD');
       case 'elem':
         // The subscript to DE and the array's cell to HL; AR_ONE checks the
         // subscript and returns the element's address.
@@ -785,7 +785,24 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
     emit('call ' + routine);
   }
 
-  function divide(n, a, c) {
+  // MOD by 2^k: the bits under 2^k with the dividend's sign. A dividend
+  // never negative is masked; else, when it is negative and those bits
+  // are not zero, the bits above are set.
+  function modPower(n, a, c) {
+    gen(a);
+    const m = c - 1, ml = m & 0xff, mh = m >> 8, done = 'RM' + ++label;
+    if (m === 0) return emit('ld hl,0');
+    if (!signedOf(a.desc)) {
+      if (mh) return emit('ld a,h', 'and ' + mh, 'ld h,a');
+      return emit(...(ml === 0xff ? [] : ['ld a,l', 'and ' + ml, 'ld l,a']), 'ld h,0');
+    }
+    if (mh) return emit('ld a,h', 'and ' + mh, 'bit 7,h', 'ld h,a', 'jr z,' + done, 'or l', 'jr z,' + done, 'ld a,h', 'or ' + (~mh & 0xff), 'ld h,a', done + ':');
+    if (ml === 0xff) return emit('bit 7,h', 'ld h,0', 'jr z,' + done, 'ld a,l', 'or a', 'jr z,' + done, 'dec h', done + ':');
+    emit('ld a,l', 'and ' + ml, 'ld l,a', 'bit 7,h', 'ld h,0', 'jr z,' + done, 'or a', 'jr z,' + done, 'or ' + (~ml & 0xff), 'ld l,a', 'dec h', done + ':');
+  }
+
+  // \ by 2^k, or with floor, / stored in an integer, which needs no bias.
+  function divide(n, a, c, floor = false) {
     if (!isPowerOfTwo(c)) throw Object.assign(new Error(), {reason: 'divisor ' + c + ' is not a power of two'});
     const k = Math.log2(c);
     gen(a);
@@ -799,7 +816,7 @@ export function lower(rpn, facts, {guard = true, wide = true, condition = false}
     // A shift rounds down; \ truncates toward zero, so a negative
     // dividend first gains 2^k - 1.
     const bias = c - 1, skip = 'RB' + ++label;
-    emit('bit 7,h', 'jr z,' + skip, ...(bias <= 3 ? Array(bias).fill('inc hl') : ['ld de,' + bias, 'add hl,de']), skip + ':');
+    if (!floor) emit('bit 7,h', 'jr z,' + skip, ...(bias <= 3 ? Array(bias).fill('inc hl') : ['ld de,' + bias, 'add hl,de']), skip + ':');
     if (k >= 8) return emit('ld l,h', 'ld a,h', 'rla', 'sbc a,a', 'ld h,a', ...Array(k - 8).fill('sra l'));
     // A byte-sized dividend keeps H its sign through every shift of L.
     if (signedByte(a.desc)) return emit(...Array(k).fill('sra l'));
