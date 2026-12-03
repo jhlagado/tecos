@@ -210,3 +210,28 @@ assignment, `READ` or `INPUT` target, and as a `DIM` item.
 
 The census is 250, was 326: strings, `INKEY$`, `INP` and `VARPTR`. Every
 program is smaller: Caverns by 84 bytes, BOUNCE by 91.
+
+## Strings
+
+Strings now go through the same recording and the f32 code: literals,
+variables, elements, `INKEY$`, `+`, the relations and the functions
+`LEN`, `ASC`, `VAL`, `CHR$`, `STR$`, `HEX$`, `LEFT$`, `RIGHT$`, `MID$`
+and `STRING$`, in assignments, `IF`, `PRINT` and every value `fXpr`
+takes.
+
+- **Temporaries.** A string temporary is its stack place's slot
+  payload, as a number's is, so the string module's entries take it as
+  they took a slot.
+- **The collector.** Before any call that may make a string, the code
+  tags each live place, 1 for a string and 2 for anything else, and
+  moves the slot top past them, so the collector sees exactly the
+  strings still needed. `RST 5` frees them after the statement.
+- **Byte arguments.** `CHR$`, the counts of `LEFT$`, `RIGHT$`, `MID$`
+  and `STRING$` are floored and checked as each completes, `ILLEGAL
+  QUANTITY` past 255, so errors come in the same order; a literal to
+  255 is stored as its word.
+- **Types.** A string where a number belongs, or the reverse, is still
+  `TYPE MISMATCH`, found while recording.
+
+The census is 10, was 250: `REG`, `INP` and `VARPTR`, step 4's. The
+corpus is 9,322 bytes smaller: Caverns by 1,354, BOUNCE by 754.
