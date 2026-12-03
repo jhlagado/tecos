@@ -384,7 +384,7 @@ test("SH1 rom figure", () => {
   const second = { ...census(), hash: sha(readFileSync(resolve(ROOT, "build/tecos/tecos.rom"))) };
   assert.equal(second.hash, first.hash, "two builds, one image");
   const { used, free, regions } = first.rom;
-  assert.deepEqual([used, free], [16136, 248], "the ROM's bytes used and free");
+  assert.deepEqual([used, free], [16148, 236], "the ROM's bytes used and free");
   const gaps = regions.filter((r) => r.label === "free");
   assert.deepEqual(gaps.map((g) => g.end), [0x10000], "one contiguous free tail");
   assert.ok(first.ram.tpa.bytes >= 47088, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 47,238 before the CCP's history, pager and labels at ABI 5.6
