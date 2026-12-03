@@ -303,7 +303,9 @@ tags below the slot top.
 | Source lines | | 2,472 fewer |
 
 Every program in the corpus compiles; their total is 88 bytes smaller
-than after step 3.
+than after step 3. The compiler's workspace, at `BSSBASE`, follows the
+smaller code down from `$6B00` to `$5E00`, so the line and symbol tables
+above it have 3.25 KB more room.
 
 What remains for later: the console's `NUMLIT` and `PUBNUM` entries,
 which only slot code called, are still in every program's runtime.
