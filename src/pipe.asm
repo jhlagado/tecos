@@ -39,6 +39,28 @@ pRec:
   xor a          ; zero
   ld (RGON),a    ; recording off
   or c           ; Z: accepted
+  ret nz         ; refused
+  push hl        ; for now, a value
+  push bc        ; with a string stays
+  ld a,(RGCOUNT)    ; on the slots
+  ld b,a         ; each record
+
+.rcs:
+  ld a,b         ; this one
+  dec a          ; its index
+  call rgType    ; a string?
+  or a           ; a string?
+  jr nz,.rcno    ; refused
+  djnz .rcs      ; the rest
+  pop bc         ; back
+  pop hl
+  xor a          ; Z: accepted
+  ret
+
+.rcno:
+  pop bc         ; back
+  pop hl
+  or 1           ; NZ: refused
   ret
 
 ; Z when every record is an integer

@@ -538,7 +538,6 @@
   ],
   "src/strexpr.asm": [
     "xpSFn",
-    "xpSfRg",
     "xpArgCv",
     "xpByte",
     "isFunc",
@@ -938,7 +937,6 @@
   "src/range.asm": [
     "rgAtom",
     "rgRed",
-    "rgNeg8",
     "rgAdd",
     "rgRec",
     "rgFct",
@@ -949,7 +947,6 @@
     "rgValA",
     "rgStarts",
     "rgSub",
-    "rgArr",
     "rgRewr",
     "rgWin",
     "rgTry",
@@ -1065,5 +1062,17 @@
     "pXSel",
     "pArr",
     "pLetE"
+  ],
+  "src/rgtype.asm": [
+    "rgTops",
+    "rgNums",
+    "rgType",
+    "rgFirst",
+    "rgArity",
+    "rgArgCv",
+    "rgSFn",
+    "rgArgTy",
+    "rgNeg8",
+    "rgArr"
   ]
 }
