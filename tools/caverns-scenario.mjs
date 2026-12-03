@@ -29,6 +29,11 @@ export function encodeScenario(s){
  let sum=0;for(let i=0;i<128;i++)if(i!==6&&i!==7)sum+=out[i];out.writeUInt16LE(sum,6);return out;
 }
 export function layout(){
+ // The runtime context that a line's LD HL,line and LD (RT_CTX),HL record
+ // writes: the commonest target of LD HL,nn then LD (nn),HL.
+ const targets=new Map();
+ for(let i=0;i<game.length-6;i++)if(game[i]===0x21&&game[i+3]===0x22){const t=game.readUInt16LE(i+4);targets.set(t,(targets.get(t)??0)+1);}
+ const context=[...targets].sort((x,y)=>y[1]-x[1])[0]?.[0];
  function line(n){
   const found=[];
   for(let i=0;i<game.length-9;i++){
@@ -36,7 +41,8 @@ export function layout(){
    const target=game.readUInt16LE(i+1)-256;
    const compact=game[i]===0xcd&&game.readUInt16LE(i+3)===n&&game.readUInt16LE(i+5)===0&&target>=0&&game.subarray(target,target+10).equals(Buffer.from([0xe3,0x5e,0x23,0x56,0x23,0x4e,0x23,0x46,0x23,0xe3]));
    const restart=game[i]===0xcf&&game.readUInt16LE(i+1)===n;
-   if(legacy||compact||restart)found.push(i+256);
+   const record=game[i]===0x21&&game.readUInt16LE(i+1)===n&&game[i+3]===0x22&&game.readUInt16LE(i+4)===context;
+   if(legacy||compact||restart||record)found.push(i+256);
   }
   assert.equal(found.length,1,'unique BASIC line '+n);return found[0];
  }
@@ -50,8 +56,11 @@ export function runtimeFooter(bytes){
  assert.equal(bytes[0],0xc3,'runtime entry must jump to START');
  const start=bytes.readUInt16LE(1),at=start-256;
  assert.ok(at>=0&&at+8<=bytes.length,'START within image');
- assert.ok(bytes.subarray(at,at+6).equals(Buffer.from([0x2a,6,0,0xf9,0xed,0x5b])),'checked runtime startup');
- const pointer=bytes.readUInt16LE(at+6),cell=pointer-256;
+ // LD HL,(0006h), then LD SP,HL or LD SP,nn, then LD DE,(RFOOT).
+ const head=bytes.subarray(at,at+3).equals(Buffer.from([0x2a,6,0]));
+ const sp=bytes[at+3]===0xf9?1:bytes[at+3]===0x31?3:0,load=at+3+sp;
+ assert.ok(head&&sp&&bytes[load]===0xed&&bytes[load+1]===0x5b,'checked runtime startup');
+ const pointer=bytes.readUInt16LE(load+2),cell=pointer-256;
  assert.ok(cell>=0&&cell+2<=bytes.length,'footer pointer within image');
  const address=bytes.readUInt16LE(cell),offset=address-256;
  assert.ok(offset>=0&&offset+10<=bytes.length,'footer within image');
