@@ -188,3 +188,25 @@ removal.
 The census is 326 expressions, was 335: all strings, arrays, `INKEY$`
 and `INP`. No program grows; Caverns is 227 bytes smaller and
 `CAVBASIC.BAS` 316, from conditions that now fit the window.
+
+## Arrays
+
+Every numeric element now goes through the pipeline, as a value, as an
+assignment, `READ` or `INPUT` target, and as a `DIM` item.
+
+- **Integer arrays with one integer subscript** keep the range
+  pipeline's `AR_ONE`: the subscript as a word, its address, its value.
+- **Any other element**, of an f32 array or of more than one subscript,
+  is recorded as `RG_ELG`, its kind and count in the operation byte, and
+  the f32 code computes it: each subscript in its own temporary, floored
+  to a word there by `AR_SUB` as soon as it is complete, as the
+  expression path does, so errors come in the same order; a literal is
+  stored as its word. Then `AR_ADR`, with the temporaries as its
+  subscript slots, and the value promoted or copied into the first.
+- **Targets and `DIM`** take the same code to `AR_ADR`, pushing the
+  address, or to `AR_DIM`. An integer element whose value is an integer
+  proven to fit stores it straight from `HL`, so `intcomp`'s element
+  assignments are gone too.
+
+The census is 250, was 326: strings, `INKEY$`, `INP` and `VARPTR`. Every
+program is smaller: Caverns by 84 bytes, BOUNCE by 91.
