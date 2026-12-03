@@ -175,17 +175,8 @@ print:
   jp z,prTab
   cp ')'         ; ) starts no item
   jp z,synErr
-  cp 34          ; a literal?
-  jp nz,nPrint   ; no: an expression
   ld (XPSOURCE),hl
-  call qLit
-  push hl        ; after the literal
-  call xpHasOp   ; an operator follows?
-  pop hl
-  jp nz,exprPnt  ; a string expression
-  push hl
-  call genLit    ; print it as written
-  pop hl
+  jp exprPnt     ; the item
 
 ; After an item: a separator, another
 ; item straight after it, or the end.

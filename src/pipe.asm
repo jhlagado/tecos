@@ -532,6 +532,20 @@ pPrint:
   call pRec      ; again, unrewritten
 
 .pf32:
+  ld a,(RGCOUNT)    ; one record?
+  dec a          ; one record?
+  jr nz,.pfe     ; no
+  call rgOp      ; record 0's
+  cp RG_FVAR     ; a variable?
+  jr z,.pfv      ; shown from its cell
+  cp RG_SVAR     ; a string's?
+  jr z,.psv      ; printed from it
+  cp RG_FLIT     ; a literal?
+  jr z,.pfl      ; a copy shown
+  cp RG_SLIT     ; a string?
+  jr z,.psl      ; printed as written
+
+.pfe:
   call f32Emit   ; the value in T0
   xor a          ; T0
   call fTAddr    ; DE = T0
@@ -565,6 +579,44 @@ pPrint:
   pop hl         ; the tail
   pop af         ; drop our return
   jp printEnd    ; the next item
+
+; A lone variable is shown from its
+; cell, a literal from a copy of its
+; f32 after the code or, a string, its
+; bytes inline after RST 3.
+
+.pfv:
+  xor a          ; record 0
+  call rgCell    ; DE = its cell
+  call nGenDisp  ; shown
+  jr .pdone      ; done
+
+.psv:
+  xor a          ; record 0
+  call rgCell    ; DE = its cell
+  jr .pstr       ; printed
+
+.pfl:
+  xor a          ; record 0
+  call rgValA    ; E = its number
+  ld a,e         ; 4 bytes each
+  add a,a        ; 4 bytes each
+  add a,a        ; 4 bytes each
+  ld hl,RGPOOL   ; its bytes
+  call rgIdx     ; HL = them
+  ld de,NlValue  ; for nGenLit
+  ld bc,4        ; the f32
+  ldir           ; copied
+  call nGenLit   ; shown
+  jr .pdone      ; done
+
+.psl:
+  xor a          ; record 0
+  call rgValA    ; DE = its quote
+  ex de,hl       ; HL = it
+  call qLit      ; LITPTR, LITLEN
+  call genLit    ; printed
+  jr .pdone      ; done
 
 ; As xpRun, for fXpr's callers: the
 ; value at XPSOURCE left in slot 0 as

@@ -68,37 +68,12 @@ xpSelect:
   ld (MODMATH),a
   ret
 
-; Return NZ when the next byte at HL,
-; after spaces, is a binary operator or
-; relation sign, + to <, \\, XOR or MOD,
-; so a simple
-; form must go to the parser, and Z
-; otherwise. HL moves past the spaces.
-; A changes.
-
-xpHasOp:
-  rst $20        ; A = the next byte
-  cp $5C         ; the \ operator
-  jr z,xpIsOp
-  cp $DC         ; XOR
-  jr z,xpIsOp
-  cp $DD         ; MOD
-  jr z,xpIsOp
-  cp $AA         ; below +
-  jr c,xpNoOp
-  cp $B4         ; above <
-  jr nc,xpNoOp
-
-xpIsOp:
+; A = 1 with NZ and NC, a shared tail.
 
 retNz1:
-  ld a,1         ; NZ: an operator
-  or a
-  ret
-
-xpNoOp:
-  xor a          ; Z: none
-  ret
+  ld a,1         ; A = 1
+  or a           ; NZ, NC
+  ret            ; done
 
 ; Compile the expression at XPSOURCE, up
 ; to the zero that ends the line. Return

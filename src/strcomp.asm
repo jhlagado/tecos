@@ -1,15 +1,12 @@
-; Simple string assignment and display:
-; a literal or a string variable copied
-; into a string variable, and a string
-; variable printed. A string variable's
+; String assignment's binding and the
+; literal store. A string variable's
 ; cell is a three-byte descriptor, the
 ; length and then a pointer to the
 ; bytes. A literal's bytes stay in the
-; program image, so none of these forms
-; allocates. Every other form goes to
-; the expression compiler.
+; program image, so its store does not
+; allocate.
 
-; The GEN routines and vPrint emit code
+; The GEN routines emit code
 ; through emit, wordOut, emitW and emits
 ; (RST 1, 2, 6 and 3). Each advances POS
 ; and the output record, and a full
@@ -92,55 +89,6 @@ vBound:
   call spendSt   ; the statement's end?
   ret z
   jp slice
-
-; PRINT of a variable, with HL at its
-; name. A string variable's descriptor
-; is loaded and printed by RT_PRINT, in
-; ten bytes, and returns through
-; printEnd with HL after the name. A
-; number goes to nPrintC, and an
-; integer, an array element or a value
-; with an operator to exprPnt, which
-; finish the item themselves. Main
-; registers change.
-
-vPrint:
-  call nameKey   ; A = its kind
-  jp c,slice
-  ld (RHSTYPE),a
-  cp 1           ; an integer?
-  jp z,exprPnt
-  ld a,(hl)
-  cp '('         ; an array element
-  jp z,exprPnt
-
-vpscal:
-  ld a,(RHSTYPE)
-  call vCell     ; DE = its cell
-  call xpHasOp   ; an operator follows?
-  jp nz,exprPnt
-  ld a,(RHSTYPE)
-  or a           ; a number?
-  jp z,nPrintC
-  inc de         ; the pointer word
-  ld a,$2A       ; LD HL,(cell+1)
-  call emitW
-  ld a,$3A       ; LD A,(cell)
-  rst $08
-  dec de         ; the length byte
-  rst $10
-
-; LD B,A then CALL RT_PRINT, which
-; prints B bytes from HL.
-
-  rst $18
-  DB 2,$47,$CD
-
-; RT_PRINT, relocated with the console.
-
-  ld de,RT_PRINT
-  call rtWord
-  jp printEnd    ; the rest of PRINT
 
 ; Emit a store of the literal at LITPTR,
 ; LITLEN bytes long, into the cell at

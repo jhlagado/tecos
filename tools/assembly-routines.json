@@ -202,7 +202,6 @@
     "qLit",
     "tryLet",
     "vBound",
-    "vPrint",
     "genStore"
   ],
   "src/runtime/f32/f02a.asm": [
@@ -354,9 +353,6 @@
     "nLayout",
     "numPRef",
     "nm_Byte",
-    "nGetLit",
-    "nPrint",
-    "nPrintC",
     "nGenDisp",
     "nGenLit",
     "nGenVal",
@@ -418,7 +414,7 @@
   ],
   "src/exprcomp.asm": [
     "xpSelect",
-    "xpHasOp",
+    "retNz1",
     "xpRun",
     "xpSpan",
     "exprPnt",
