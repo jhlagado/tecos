@@ -48,6 +48,15 @@ RG_MOD    EQU   14
 
 RG_IFDV   EQU   15
 
+; Any other element, of an f32 array or
+; of more than one subscript, is RG_ELG
+; plus 16 times its kind, 0 for f32 or
+; 1 for an integer, plus its subscript
+; count, and its word the array's cell.
+; Only F32LET.ASM's code takes it.
+
+RG_ELG    EQU   $40
+
 ; The f32 steps: an f32 variable, its
 ; word the source of its name, a literal
 ; that is not a word, its word its
@@ -127,7 +136,8 @@ rgAtom:
 .fvar:
   ld a,(hl)      ; after the name
   cp '('         ; an element?
-  jr z,.nop
+  ld a,0         ; of an f32 array
+  jr z,.elk
   pop de         ; DE = its source
   push de        ; kept
   call xpATail   ; keep the tail
@@ -162,13 +172,17 @@ rgAtom:
   ld a,RG_FLIT   ; an f32 literal
   jr .put
 
-; An integer element opens its bracket
-; as xpAOpen does, DE its name's key,
-; with the array module and the
-; conversions selected as intcomp
-; selects them. xpArray records it.
+; An element of a numeric array opens
+; its bracket as xpAOpen does, DE its
+; name's key, A its kind, with the
+; array module and the conversions
+; selected. rgArr records it.
 
 .elem:
+  ld a,1         ; an integer array
+
+.elk:
+  ld (XPAKIND),a    ; its kind
   pop af         ; drop the source
   push de        ; its key
   push hl        ; at the bracket
@@ -177,8 +191,6 @@ rgAtom:
   call xpSelect  ; and slots
   pop hl         ; at the bracket
   pop de         ; its key
-  ld a,1         ; an integer array
-  ld (XPAKIND),a
   jp xpAOpen     ; status 5
 
 ; The operation callback while
@@ -439,17 +451,35 @@ rgSub:
   jp xpCbOk      ; status 0
 
 ; The array callback while recording,
-; entered by JP from xpArray. An array
-; with one subscript is an element
-; record, its word the cell in XPARCEL;
-; more is status 2.
+; entered by JP from xpArray: an
+; element record, its word the cell in
+; XPARCEL, RG_ELEM for an integer array
+; with one subscript, else RG_ELG's.
 
 rgArr:
-  ld a,(XPARN)   ; subscripts
-  dec a          ; one?
-  jp nz,xpAunsUp    ; else status 2
   ld de,(XPARCEL)   ; its cell
-  ld a,RG_ELEM   ; an element
+  ld a,(XPARN)   ; subscripts
+  ld c,a         ; kept
+  cp 16          ; 15 at most
+  jp nc,xpAunsUp    ; else status 2
+  ld a,(XPARKND)    ; its kind
+  dec a          ; an integer's?
+  jr nz,.ag      ; no: RG_ELG's
+  ld a,c         ; one subscript?
+  cp 1
+  ld a,RG_ELEM   ; an integer element
+  jr z,.ag2      ; the range pipeline's
+
+.ag:
+  ld a,(XPARKND)    ; 0 f32, 1 integer
+  add a,a        ; in bits 4-5
+  add a,a
+  add a,a
+  add a,a
+  or c           ; the count
+  or RG_ELG      ; an element
+
+.ag2:
   call rgAdd     ; record it
   jp nc,xpCbOk   ; status 0
   jp xpAunsUp    ; no room: status 2
