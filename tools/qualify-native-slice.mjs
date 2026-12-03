@@ -857,7 +857,7 @@ run({id:'string-ordinary-TI-integer',source:'10 TI%=1:PRINT TI%\n',expected:' 1 
 const combinedSource=Array.from({length:2048},(_,i)=>`${i+1} ${i<256?scalarNames[i]+'="V"':'END'}`).join('\n')+'\n';run({id:'capacity-2048-lines-256-scalars',profile:'four-g8m',maxCycles:1000000000,source:combinedSource,expected:'',expectedSymbols:256,expectedVariables:Object.fromEntries(scalarNames.map(n=>[n,'V']))});
 for(const c of JSON.parse(readFileSync(new URL('../test/deferred-syntax-cases.json',import.meta.url))))run(c);
 
-const numericFirst=run({id:'numeric-literal',source:'10 PRINT 2\n',expected:' 2 \r\n',expectedSymbols:0});
+const numericFirst=run({id:'numeric-literal',source:'10 PRINT 2.5\n',expected:' 2.5 \r\n',expectedSymbols:0});
 run({id:'numeric-negative',source:'10 PRINT -.1\n',expected:'-.1 \r\n'});
 run({id:'numeric-zero-signs',source:'10 PRINT -0;--0;-1E-999\n',expected:' 0  0  0 \r\n'});
 run({id:'numeric-unary-chains',source:'10 PRINT ++1;--1;+-1;-+1;---1\n',expected:' 1  1 -1 -1 -1 \r\n'});
@@ -889,8 +889,8 @@ run({id:'numeric-long-leading-zeros',source:'10 PRINT '+'0'.repeat(245)+'1\n',ex
 run({id:'numeric-long-overflow',source:'10 PRINT '+'9'.repeat(246)+'\n',compileError:'?OVERFLOW ERROR IN 10'});
 run({id:'numeric-duplicate-line-refused',source:'10 PRINT 1\n10 REM DELETED\n20 PRINT "OK"\n',failure:'Line numbers must ascend'});
 run({id:'numeric-store-no-display',source:'10 A=2:PRINT"OK"\n',expected:'OK\r\n',expectedNumericBits:{A:0x40000000},selectedRuntime:POSTFIX.console});
-run({id:'numeric-binder-write-failure',source:'10 PRINT 2\n',extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideByteCallback:true},failure:'File I/O failed'});
-const numericRepeat=run({id:'numeric-repeat',source:'10 PRINT 2\n',expected:' 2 \r\n'});const numericSmall=run({id:'numeric-profile-small',profile:'four-g8m',source:'10 PRINT 2\n',expected:' 2 \r\n'});if(numericFirst&&numericRepeat&&numericSmall){assert.equal(numericFirst.generatedSha256,numericRepeat.generatedSha256,'numeric output reproducible');assert.equal(numericFirst.generatedSha256,numericSmall.generatedSha256,'numeric output independent of card/TPA');}
+run({id:'numeric-binder-write-failure',source:'10 PRINT 2.5\n',extra:{'BZ000000.$$$':Buffer.from('UNRELATED')},fault:{function:21,returnA:1,insideByteCallback:true},failure:'File I/O failed'});
+const numericRepeat=run({id:'numeric-repeat',source:'10 PRINT 2.5\n',expected:' 2.5 \r\n'});const numericSmall=run({id:'numeric-profile-small',profile:'four-g8m',source:'10 PRINT 2.5\n',expected:' 2.5 \r\n'});if(numericFirst&&numericRepeat&&numericSmall){assert.equal(numericFirst.generatedSha256,numericRepeat.generatedSha256,'numeric output reproducible');assert.equal(numericFirst.generatedSha256,numericSmall.generatedSha256,'numeric output independent of card/TPA');}
 run({id:'numeric-power-precedence',source:'10 PRINT -2^2\n',expected:'-4 \r\n'});
 run({id:'numeric-unary-string-mismatch',source:'10 PRINT --"X"\n',compileError:'?TYPE MISMATCH ERROR IN 10'});
 
