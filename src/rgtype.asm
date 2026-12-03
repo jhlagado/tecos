@@ -223,12 +223,15 @@ rgSFn:
   cp $D1         ; STRING$?
   jr z,.sfstg
   cp 222         ; HEX$?
-  jr z,.sfhex
+  jp z,.sfhex
   cp $DB         ; VARPTR?
   jr z,.sfvp
-  call inSet     ; one number?
-  DB 4,$C2,$CE,$B9,$B8
-  jr z,.sfhex
+  call inSet     ; PEEK or INP?
+  DB 2,$C2,$CE
+  jr z,.sfhex    ; one number
+  call inSet     ; POS or FRE?
+  DB 2,$B9,$B8
+  jr z,.sfone    ; one of either type
   sub $C3        ; LEN to MID$?
   cp 8
   jp nc,xpAunsUp    ; no: status 2
@@ -305,8 +308,9 @@ rgSFn:
   jr nc,.sfput
   jp xpCbsyn     ; else SYNTAX
 
-; HEX$, PEEK, INP, POS and FRE: one
-; number.
+; HEX$, PEEK and INP: one number. POS
+; and FRE: one argument of either type,
+; which they ignore.
 
 .sfhex:
   ld a,d         ; one?
@@ -318,6 +322,12 @@ rgSFn:
   ld a,c
   or a           ; a number?
   jp nz,typErr   ; else TYPE MISMATCH
+  jr .sfput
+
+.sfone:
+  ld a,d         ; one?
+  dec a
+  jp nz,xpCbsyn  ; else SYNTAX
   jr .sfput
 
 ; Z when the top B values' types match
