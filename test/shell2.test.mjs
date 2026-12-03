@@ -90,10 +90,10 @@ function refusing(m) {
 
 test("S2-6 cd name", () => {
   const m = machine();
-  assert.match(run(m, "CD GAMES"), /\r\nA:GAMES\r\nA:GAMES>$/, "on the current drive, A: included");
+  assert.match(run(m, "CD GAMES"), /CD GAMES\r\r\nA:GAMES>$/, "on the current drive, A: included, shown by the prompt alone");
   assert.equal(code(m), 0);
   run(m, "B:");
-  assert.match(run(m, "cd spare"), /\r\nB:SPARE\r\nB:SPARE>$/, "folded, on B:");
+  assert.match(run(m, "cd spare"), /cd spare\r\r\nB:SPARE>$/, "folded, on B:");
 });
 
 test("S2-6 cd drive name", () => {
@@ -123,7 +123,7 @@ test("S2-6 already there", () => {
   const bentry = m.sym("BENTRY");
   const resets = (line) => hits(m, bentry, () => run(m, line), () => m.cpu.cpu.c === 37);
   assert.equal(resets("CD SYSTEM"), 0, "the volume already there: no BDOS 37");
-  assert.match(m.text(m.mark), /\r\nA:SYSTEM\r\n/);
+  assert.match(m.text(m.mark), /CD SYSTEM\r\r\nA:SYSTEM>$/);
   assert.equal(code(m), 0);
   assert.equal(resets("CD C:GAMES"), 1, "a mount: one BDOS 37");
 });

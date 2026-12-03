@@ -35,7 +35,7 @@ test("RIG3 bare CD lists and queries the selected directories", () => {
 test("RIG3 bare CD changes the presented directory while retaining the drive", () => {
   const m = boot(card());
   command(m, "B:", /B:WORK>$/);
-  command(m, "cd games", /\r\nB:GAMES\r\nB:GAMES>$/);
+  command(m, "cd games", /^\r\nB:GAMES>$/);
   assert.deepEqual(selections(m), [1, 4, 3, 0]);
   command(m, "CD D:SPARE", /\r\nD:SPARE\r\nB:GAMES>$/);
   assert.deepEqual(selections(m), [1, 4, 3, 5]);
@@ -49,7 +49,7 @@ test("RIG3 bare CD of its existing selection does not reset the disk", () => {
     if (m.pc === m.sym("BENTRY") && m.cpu.cpu.c === 37) resets += 1;
     return original();
   };
-  command(m, "CD SYSTEM", /\r\nA:SYSTEM\r\n/);
+  command(m, "CD SYSTEM", /^\r\nA:SYSTEM>$/);
   assert.equal(resets, 0);
   command(m, "CD D:GAMES", /\r\nD:GAMES\r\n/);
   assert.equal(resets, 1);
@@ -126,7 +126,7 @@ test("RIG3 reset recovery restores SYSTEM and loads SHELL", () => {
   assert.equal(pageOf(m), 0);
   assert.equal(selections(m)[0], 4);
   command(m, "CD ?", /SYSTEM/);
-  command(m, "CD A:SYSTEM", /\r\nA:SYSTEM\r\n/);
+  command(m, "CD A:SYSTEM", /^\r\nA:SYSTEM>$/);
   assert.equal(m.read(4) >> 4, 0);
   assert.equal(selections(m)[0], 1);
   command(m, "SHELL.SVC", /A:SYSTEM>$/);

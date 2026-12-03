@@ -87,7 +87,7 @@ RCN4:
   ld a,(RCDON)   ; its drive
   ld hl,RCDDRV
   cp (hl)
-  jr z,RCDSHOW   ; already there
+  jr z,RCDDONE   ; already there
   inc a          ; FFh: on no drive
   jr nz,RCDELSE  ; on another drive
   ld a,(RCDIDX)  ; the index, from 1
@@ -107,7 +107,18 @@ RCN4:
   ld hl,RCDNAME  ; is the new one
   ld bc,11
   ldir           ; copied in
-  jr RCDSHOW
+
+; The prompt shows the current drive's
+; volume, so CD on it prints nothing.
+; Another drive's volume is shown.
+
+RCDDONE:
+  ld a,(CURDSK)  ; the logged drive
+  ld hl,RCDDRV
+  xor (hl)       ; against CD's drive,
+  and $0F        ; user number aside
+  jr nz,RCDSHOW  ; another: shown
+  jp MAINLOOP    ; no CRLF before it
 
 RCDALONE:
   call RVWALKQ

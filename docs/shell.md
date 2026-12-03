@@ -176,13 +176,13 @@ current drive runs from A:, as if A: were always on the path.
 
 | Typed | Result |
 | --- | --- |
-| `CD NAME` | puts `NAME` on the current drive, A: included, and shows `d:NAME` |
-| `CD D:NAME` | puts `NAME` on D:; the drive you are on is unchanged |
+| `CD NAME` | puts `NAME` on the current drive, A: included; the prompt then shows it |
+| `CD D:NAME` | puts `NAME` on D:, showing `D:NAME` when D: is not the drive you are on, which is unchanged |
 | `CD` | the current drive's volume, read from the card again: `B:GAMES` |
 | `CD D:` | D:'s volume, the same way |
 | `CD ?` | each of the card's volumes, in the card's order, with its drive |
 
-`CD` of the volume already on the drive shows it and mounts nothing. A volume
+`CD` of the volume already on the drive mounts nothing. A volume
 on another drive is refused, naming that drive (`GAMES is on B:`), since a
 volume is never on two drives; no such volume is `NAME?`; a name of more than
 11 characters, a drive past D: or text after the name or after `?` is `CD?`;
