@@ -308,11 +308,12 @@ async function main() {
   // and BAZ 28b7747; 29 takes LIFE at 16 x 12 cells from BAZ 7e68f77; 30
   // takes the faster BAZ and BAZC from BAZ e630611; 31 takes LIFE at 32 x
   // 24 cells from BAZ 688950b; 32 takes LIFE's quicker start from BAZ
-  // 8971788; 33 takes LIFE double buffered from BAZ 70c4d85.
+  // 8971788; 33 takes LIFE double buffered from BAZ 70c4d85; 34 takes
+  // LIFE in 67 lines from BAZ 4624796.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "33",
+    revision: "34",
     name: "Tecos starter",
     instruction: "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, TED, GLCD.SVC and the TBUG debugger. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the PICO9918 (tap W/A/S/D or the arrow keys, Q to quit). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
