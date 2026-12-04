@@ -790,7 +790,7 @@ function onStarter(command, { logged = "B" } = {}) {
     assert.equal(file.length, 4096); assert.deepEqual(file, putBytes(16), "all sixteen pages hold PUT's known bytes");
   } else {
     assert.match(text, /COM written\r\n/); assert.equal(file.length, 14592);
-    assert.equal(sha(file), "caef3fc73bd76c2dc13d48c3e49ab930b05896135689127fb0ba348b959070b3", "the complete pinned compiler result");
+    assert.equal(sha(file), "888071568f835023b8876310642d349db3922a6bbcfeb998d463f1672f07bfa9", "the complete pinned compiler result");
   }
   for (const c of t.commits) {
     assert.ok(c.published.length <= file.length);
