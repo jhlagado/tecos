@@ -57,3 +57,35 @@ byte arguments stay 16-bit words. In BAZC, an integer `FOR`'s start
 and limit are words, with no f32 work; the rest of a compiled
 generation is mostly the array element lookup, `AR_ONE`, about a
 quarter, and `NEXT`, about a fifth, each a runtime call per cell.
+
+## Four cells to a tile
+
+`examples/LIFE2.BAS` is the same demonstration at twice the resolution:
+the same 16 x 12 tiles, each now holding a 2 x 2 block of cells, so the
+field is 32 x 24 cells. Characters 0 to 15 are the sixteen ways a tile's
+four cells can be alive, each cell a 3 x 3 square of dots; bit 0 is the
+top left cell, bit 1 the top right, bit 2 the bottom left and bit 3 the
+bottom right. Character 16 is the wall.
+
+![LIFE2 after four generations](life2.png)
+
+A generation is worked out a tile at a time, two cell lines at once.
+For each column, the sum over the tile's two cell lines and the line
+above, and the sum over the two lines and the line below, slide along
+the row, so each tile reads eight new cells for its four, and its
+four new states are gathered into the character, bottom right first,
+for a single `OUT`. Each cell still has 3 meaning it lives and 4 that
+it stays as it is.
+
+```bash
+LIFE=examples/LIFE2.BAS node tools/run-life.mjs TECOS [GENERATIONS] [PNG-DIR]
+```
+
+| | Cycles | Seconds |
+| --- | ---: | ---: |
+| BAZ, interpreted | 12,252,785 | 3.06 |
+| BAZC, compiled | 1,420,645 | 0.355 |
+
+Four times the cells costs about three and a quarter times as long
+interpreted and two and two thirds compiled; compiled LIFE2 is 8.6
+times as fast as interpreted.

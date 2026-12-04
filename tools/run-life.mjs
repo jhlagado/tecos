@@ -5,7 +5,8 @@
 // save each way's screen as a PNG.
 // node tools/run-life.mjs TECOS [GENERATIONS] [PNG-DIR]
 // BAZ_DIST names another directory holding BAZ.COM, BAZC.COM and
-// BAZC.RTL; the default is dist. WAYS picks bazc, baz or both.
+// BAZC.RTL; the default is dist. WAYS picks bazc, baz or both. LIFE
+// names another program, such as examples/LIFE2.BAS.
 // TECOS is a Tecos checkout with its dist built: the ROM, its symbols
 // and the starter card. LIFE calls the ROM's video service and the
 // PICO console through the BF40h entry, which the harness's pinned
@@ -20,7 +21,8 @@ const [{Machine,symbolsFromD8},{parseContainer,findVolume,volumePayload},{CpmVol
 const rom=readFileSync(resolve(tecos,'dist/tecos.rom')),symbols=symbolsFromD8(JSON.parse(readFileSync(resolve(tecos,'dist/tecos.d8.json'))));
 const file=p=>readFileSync(new URL('../'+p,import.meta.url));
 const dist=resolve(process.env.BAZ_DIST||new URL('../dist',import.meta.url).pathname);
-const source=file('examples/LIFE.BAS').toString();
+const life=process.env.LIFE||'examples/LIFE.BAS',name=life.replace(/^.*\//,'').replace(/\.BAS$/i,'').toUpperCase();
+const source=file(life).toString();
 const limit=40000000000,n=Number(gens);
 
 // The TMS9918 palette, and the screen as RGB with a border: text mode,
@@ -58,15 +60,15 @@ function png(px,W,H,s){
 function machine(way){
  const image=new Uint8Array(readFileSync(resolve(tecos,'dist/starter.img')));
  const info=parseContainer(image),vol=findVolume(info,'A'),v=new CpmVolume(volumePayload(image,vol),vol.g,{readOnly:false});
- for(const f of ['BAZ.COM','BAZC.COM','BAZC.RTL','LIFE.BAS','LIFE.COM'])if(v.list().some(e=>e.name===f))v.erase(f);
+ for(const f of ['BAZ.COM','BAZC.COM','BAZC.RTL',name+'.BAS',name+'.COM'])if(v.list().some(e=>e.name===f))v.erase(f);
  for(const f of ['BAZ.COM','BAZC.COM','BAZC.RTL'])v.write(f,readFileSync(resolve(dist,f)));
- v.write('LIFE.BAS',Buffer.from(source),{text:true});
+ v.write(name+'.BAS',Buffer.from(source),{text:true});
  const m=new Machine({rom,symbols,sdImage:image,tms:true,matrix:true,clock:new Date('2026-01-01T12:00:00Z')});
  m.runUntil(()=>m.ready(),400000000,'the first prompt');
- if(way==='bazc'){const out=m.command('BAZC LIFE',{maxCycles:limit});if(!/COM written/.test(out))throw new Error('compile failed: '+out);}
+ if(way==='bazc'){const out=m.command('BAZC '+name,{maxCycles:limit});if(!/COM written/.test(out))throw new Error('compile failed: '+out);}
  return m;
 }
-const command=way=>way==='bazc'?'LIFE':'BAZ LIFE';
+const command=way=>way==='bazc'?name:'BAZ '+name;
 
 // The generation LIFE shows under the field, "GENERATION n", read from
 // the name table; 0 before the first.
@@ -97,7 +99,7 @@ function quits(way){
 const rows=[];
 for(const way of (process.env.WAYS||'bazc,baz').split(',')){
  const {row,m}=timed(way);
- if(pngDir){mkdirSync(pngDir,{recursive:true});writeFileSync(`${pngDir}/life-${way}.png`,render(m));}
+ if(pngDir){mkdirSync(pngDir,{recursive:true});writeFileSync(`${pngDir}/${name.toLowerCase()}-${way}.png`,render(m));}
  row.quitAfterGenerations=quits(way);
  rows.push(row);console.log(JSON.stringify(row));
 }
