@@ -61,7 +61,14 @@ starter card:
 | BAZ, interpreted | 12,252,785 | 3.06 |
 | BAZC, compiled | 1,420,645 | 0.355 |
 
-Compiled LIFE is 8.6 times as fast as interpreted. In BAZ, a decimal
+Compiled LIFE is 8.6 times as fast as interpreted.
+
+From the command to the first generation on the screen takes 10.9 s
+under BAZ and 3.6 s compiled. Of BAZ's, 3.4 s is loading BAZ.COM: the
+ROM reads the card a bit at a time, at about 10 KB a second. Reading
+and tokenising LIFE.BAS takes 1.5 s more, the font and the screen
+about 1 s, and the random field 2 s, with one `RND` for each tile.
+The font is loaded from space to Z, all the text needs. In BAZ, a decimal
 literal is converted once, the first time it runs, and integer sums,
 array subscripts that are sums, `IF` comparisons and byte arguments stay
 16-bit words. In BAZC, an integer `FOR`'s start and limit are words,

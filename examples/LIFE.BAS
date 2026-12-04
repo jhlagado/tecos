@@ -21,7 +21,7 @@
 210 FOR i% = 0 TO 7: READ v%: CALL vr, b = i%, a = v%: NEXT
 220 DATA 0, 192, 6, 128, 0, 54, 7, 1
 230 CALL vf, hl = 0, de = 16384, a = 0: CALL vf, hl = 6912, de = 1, a = 208
-240 g$ = "12345678": FOR c% = 32 TO 127: CALL gl, b = c%, hl = g$: CALL vw, hl = 256 + 8 * (c% - 32), de = g$, bc = 8: NEXT
+240 g$ = "12345678": FOR c% = 32 TO 90: CALL gl, b = c%, hl = g$: CALL vw, hl = 256 + 8 * (c% - 32), de = g$, bc = 8: NEXT
 250 REM Characters 0 to 15 are the tiles: bit 0 lights the top
 260 REM left cell, bit 1 the top right, bit 2 the bottom left and
 270 REM bit 3 the bottom right, each cell 3 x 3 dots. Character 16
@@ -41,12 +41,13 @@
 410 REM with bit 6 set for writing. Port 191 takes the address,
 420 REM and each byte to port 190 goes to the next character
 430 FOR y% = 1 TO ht%: g = 6144 + 32 * (e% + y% - 1) + x%: u%(y%) = g AND 255: v%(y%) = INT(g / 256) + 64: NEXT
-440 REM A random field, about one cell in four alive, shown as it
-450 REM is made. k% is the start of a tile line's top cell line,
-460 REM and j% the right top cell of each tile
+440 REM A random field, shown as it is made. k% is the start of a
+450 REM tile line's top cell line, and j% the right top cell of
+460 REM each tile. Each cell is the AND of a bit from each half of
+465 REM a random byte, so about one cell in four is alive
 470 g% = 0: FOR y% = 1 TO ht%: OUT 191, u%(y%): OUT 191, v%(y%): k% = (y% + y% - 1) * s%
-480 FOR j% = k% + 2 TO k% + w% STEP 2: d% = -(RND(1) < .25): a%(j% - 1) = d%: c% = d%: d% = -(RND(1) < .25): a%(j%) = d%: c% = c% + 2 * d%
-490 d% = -(RND(1) < .25): a%(j% + p%) = d%: c% = c% + 4 * d%: d% = -(RND(1) < .25): a%(j% + s%) = d%: c% = c% + 8 * d%: OUT 190, c%: NEXT j%: NEXT y%
+480 FOR j% = k% + 2 TO k% + w% STEP 2: r% = RND(1) * 256: c% = r% \ 16: c% = c% AND r%: a%(j% - 1) = c% AND 1: d% = c% \ 2: a%(j%) = d% AND 1
+490 d% = d% \ 2: a%(j% + p%) = d% AND 1: a%(j% + s%) = c% \ 8: OUT 190, c%: NEXT j%: NEXT y%
 500 REM The next generation from a% into b%, a tile at a time,
 510 REM shown as it is made. Each column's sum over the two cell
 520 REM lines and the line above is in la%, ma%, xa% and ra%, left
