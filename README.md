@@ -92,7 +92,7 @@ every departure from the reference, and
 - **Speed:** integer variables in simple statements compile to 16-bit
   code. [docs/speed.md](docs/speed.md) says which forms are fast and what
   each operation costs. `examples/LIFE.BAS`, Life on the PICO9918,
-  runs more than eight times as fast compiled as under BAZ
+  runs about nine times as fast compiled as under BAZ
   ([docs/life.md](docs/life.md)).
 
 Not included: `USR` (use `CALL`), `CLR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`,

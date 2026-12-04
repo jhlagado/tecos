@@ -16,10 +16,13 @@ Characters 0 to 15 are the sixteen ways a tile's four cells can be
 alive: bit 0 is the top left cell, bit 1 the top right, bit 2 the bottom
 left and bit 3 the bottom right. Character 16 is the wall.
 
-The field is held in two integer arrays, `a%` and `b%`, each a row of 34
-cells for each of 26 lines: the 32 x 24 field with a dead cell at each
-end and a dead line above and below, so that every cell has eight
-neighbours. The arrays take turns as this generation and the next.
+A field is a row of 34 cells for each of 26 lines: the 32 x 24 field
+with a dead cell at each end and a dead line above and below, so that
+every cell has eight neighbours. One integer array, `a%`, holds two
+fields, and they take turns as this generation and the next: `f%` is
+where this one starts and `nf%` the next. Reading from one and writing
+to the other with subscripts offset by `dd%`, the difference, lets one
+copy of the code make every generation, so the program is 67 lines.
 
 A generation is worked out a tile at a time, two cell lines at once.
 For each column, the sum over the tile's two cell lines and the line
@@ -32,8 +35,8 @@ are gathered into its character, bottom right first, for a single
 
 The screen is double buffered: Graphics I's name table can be at
 &H1800 or &H1C00, chosen by VDP register 2, and both hold the wall, the
-title and the keys. The generation from `a%` into `b%` is drawn at
-&H1C00 and the one back into `a%` at &H1800; each is shown, with its
+title and the keys. The generation into the second field is drawn at
+&H1C00 and the one into the first at &H1800; each is shown, with its
 count, when it is done. Drawing on the hidden screen costs no more than
 drawing on the shown one, so a generation takes as long as it did.
 
@@ -66,15 +69,15 @@ starter card:
 
 | | Cycles | Seconds |
 | --- | ---: | ---: |
-| BAZ, interpreted | 12,252,785 | 3.06 |
-| BAZC, compiled | 1,420,645 | 0.355 |
+| BAZ, interpreted | 12,262,642 | 3.07 |
+| BAZC, compiled | 1,331,942 | 0.333 |
 
-Compiled LIFE is 8.6 times as fast as interpreted.
+Compiled LIFE is 9.2 times as fast as interpreted.
 
-From the command to the first generation on the screen takes 11.1 s
-under BAZ and 3.8 s compiled. Of BAZ's, 3.4 s is loading BAZ.COM: the
+From the command to the first generation on the screen takes 10.8 s
+under BAZ and 3.5 s compiled. Of BAZ's, 3.4 s is loading BAZ.COM: the
 ROM reads the card a bit at a time, at about 10 KB a second. Reading
-and tokenising LIFE.BAS takes 1.5 s more, the font and the two
+and tokenising LIFE.BAS takes about 1.2 s more, the font and the two
 screens about 1 s, and the random field 2 s, with one `RND` for each tile.
 The font is loaded from space to Z, all the text needs. In BAZ, a decimal
 literal is converted once, the first time it runs, and integer sums,
