@@ -22,7 +22,7 @@ every cell has eight neighbours. One integer array, `a%`, holds two
 fields, and they take turns as this generation and the next: `f%` is
 where this one starts and `nf%` the next. Reading from one and writing
 to the other with subscripts offset by `dd%`, the difference, lets one
-copy of the code make every generation, so the program is 67 lines.
+copy of the code make every generation, so the program is 39 lines.
 
 A generation is worked out a tile at a time, two cell lines at once.
 For each column, the sum over the tile's two cell lines and the line
@@ -74,10 +74,10 @@ starter card:
 
 Compiled LIFE is 9.2 times as fast as interpreted.
 
-From the command to the first generation on the screen takes 10.8 s
+From the command to the first generation on the screen takes 10.5 s
 under BAZ and 3.5 s compiled. Of BAZ's, 3.4 s is loading BAZ.COM: the
 ROM reads the card a bit at a time, at about 10 KB a second. Reading
-and tokenising LIFE.BAS takes about 1.2 s more, the font and the two
+and tokenising LIFE.BAS takes about 0.9 s more, the font and the two
 screens about 1 s, and the random field 2 s, with one `RND` for each tile.
 The font is loaded from space to Z, all the text needs. In BAZ, a decimal
 literal is converted once, the first time it runs, and integer sums,
