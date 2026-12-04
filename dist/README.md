@@ -37,10 +37,10 @@ variable cells, and 512 otherwise.
 
 | File | Bytes | Notes |
 | --- | ---: | --- |
-| `BAZC.COM` | 17,920 | workspace and stack outside the file |
+| `BAZC.COM` | 18,048 | workspace and stack outside the file |
 | `BAZC.RTL` | 13,824 | library format 1 |
 | `HELLO.COM` | 640 | 516 logical bytes |
-| `BAZ.COM` | 23,168 | the interpreter |
+| `BAZ.COM` | 23,296 | the interpreter |
 
 The supported language and sizes are in [the README](../README.md) and
 [docs/size-account.md](../docs/size-account.md).

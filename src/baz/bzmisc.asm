@@ -159,11 +159,32 @@ xwLoop:
   rst $28
 
 ; A byte argument at HL: an expression,
-; a number, checked 0 to 255. Return A
+; a number, checked 0 to 255. An integer
+; sum, then a comma or the end, is
+; worked out as a word. Return A
 ; it and HL after it, with its slot
 ; freed. Main registers change.
 
 byteArg:
+  push hl        ; the argument
+  call iSum      ; an integer sum?
+  jr c,baF32
+  ld a,(hl)
+  cp ','         ; then a comma
+  jr z,baInt
+  call atEnd     ; or the end?
+  jr nz,baF32
+
+baInt:
+  pop af         ; the start dropped
+  ld a,d
+  or a           ; above 255?
+  jp nz,QHOOK    ; ILLEGAL QUANTITY
+  ld a,e         ; the byte
+  ret
+
+baF32:
+  pop hl         ; the argument
   rst $08        ; DE = the value
   call numWord   ; a number
   call chkByte   ; 0 to 255

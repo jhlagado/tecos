@@ -55,6 +55,27 @@ FORLIM:
   ldir
   ret
 
+; A FOR whose integer variable has its
+; start already, as BAZC's code makes
+; it from integer values: the limit a
+; word in DE, and BC the step's f32
+; slot, or zero for STEP 1. HL is the
+; variable's cell. As FORPUSHI, with no
+; f32 limit to convert. Main registers
+; change.
+
+FORPUSHW:
+  ld (FORLTMP),de   ; the limit
+  ld a,b
+  or c           ; STEP given?
+  ld a,2         ; no: words both
+  ld de,FORWONE  ; STEP 1, a word
+  jr z,FPIW
+  ld d,b
+  ld e,c         ; the step's slot
+  ld a,1         ; the limit a word
+  jr FPIW
+
 ; A FOR whose integer variable runs
 ; from a constant to a constant limit,
 ; STEP 1. The CALL is followed by the
@@ -97,6 +118,10 @@ FORCONST:
 ; Main registers change.
 
 FORPUSHI:
+  xor a          ; f32 limit and step
+
+FPIW:
+  ld (FORLW),a
   ld a,3         ; an integer variable
   jr FPTAG
 
@@ -185,10 +210,22 @@ FPROOM:
   ld a,(FORTAG)
   cp 3           ; an integer loop?
   jr nz,FPF32
+  ld a,(FORLW)
+  cp 2           ; words both?
+  jr z,FPPUB
   ld hl,(CT_NEXT)
   ld de,9        ; the limit at +9
   add hl,de
+  or a           ; the limit an f32?
+  jr z,FPFLIM
+  ld de,4        ; no: the step's
+  add hl,de      ; field, +13
+  jr FPFSTP
+
+FPFLIM:
   call FPFLR     ; the limit
+
+FPFSTP:
   call FPFLR     ; the step at +13
   jr FPPUB
 
@@ -325,88 +362,112 @@ FPFULL:
 ; change.
 
 FORNEXT:
-  ld (FORVAR),hl
 
 ; The usual case first: the newest
 ; frame is an integer loop, for this
 ; variable or for NEXT alone, and its
-; step is positive. The sum is stored
-; and compared with the limit here,
-; and FNTEST decides with B = 1, the
-; step's sign, and C = 1 when the sum
-; is past the limit. Anything else
-; takes the general path.
+; step is positive. The sum is stored,
+; and the loop goes on while the limit
+; less the sum is not negative.
+; Anything else takes the general path,
+; with the cell asked, or the newest
+; loop's, which FFIND finds the same.
 
+  ex de,hl       ; DE = the cell asked
   ld hl,(CTHEAD)    ; the newest frame
   ld a,h
   or l           ; any?
-  jr z,FNGEN
-  ld (FORFRM),hl
+  jr z,FNGB
   ld a,(hl)      ; its tag
   cp 3           ; an integer loop?
-  jr nz,FNGEN
+  jr nz,FNGB
   inc hl
   inc hl
   inc hl         ; its cell, +3
-  ld e,(hl)
-  inc hl
-  ld d,(hl)      ; DE = its cell
-  ld bc,(FORVAR)    ; the one asked for
-  ld a,b
-  or c           ; NEXT alone?
+  ld a,d
+  or e           ; NEXT alone?
   jr z,FNFC      ; then any loop
-  ld a,c
+  ld a,(hl)
   cp e           ; this variable's?
-  jr nz,FNGEN
-  ld a,b
-  cp d
-  jr nz,FNGEN
+  jr nz,FNGB
+  inc hl
+  ld a,(hl)      ; its high byte
+  dec hl
+  cp d           ; and its high byte?
+  jr nz,FNGB
 
 FNFC:
-  ld bc,9        ; +4 to +13
-  add hl,bc      ; the step
-  ld c,(hl)
+  ld e,(hl)
   inc hl
-  ld b,(hl)      ; BC = the step
-  bit 7,b        ; negative?
-  jr nz,FNGEN
-  ld a,b
-  or c           ; zero?
-  jr z,FNGEN
-  ex de,hl       ; HL = the cell
+  ld d,(hl)      ; DE = its cell, +4
+  ld bc,10       ; to +14
+  add hl,bc      ; the step's high byte
   ld a,(hl)
+  dec hl         ; +13
+  or a           ; negative?
+  jp m,FNGB
+  ld b,a
+  ld c,(hl)      ; BC = the step
+  or c           ; zero?
+  jr z,FNGB
+  push hl        ; the step's field
+  ex de,hl       ; HL = the cell
+  ld e,(hl)
   inc hl
-  push hl        ; its high byte
-  ld h,(hl)
-  ld l,a         ; HL = the variable
+  ld d,(hl)      ; DE = the variable
+  ex de,hl       ; DE = its high byte
   or a           ; no carry in
   adc hl,bc      ; plus the step
-  pop de         ; its high byte
+  pop bc         ; BC = +13, flags kept
   jp pe,FNIOVF   ; past 32767
   ex de,hl       ; DE = the sum
   ld (hl),d      ; stored back
   dec hl
   ld (hl),e
-  ld hl,(FORFRM)
-  ld bc,9        ; the limit, +9
-  add hl,bc
-  ld a,(hl)
-  inc hl
-  ld h,(hl)
-  ld l,a         ; HL = the limit
+  ld h,b
+  ld l,c         ; HL = +13
+  dec hl
+  dec hl
+  dec hl         ; +10, the limit's
+  ld a,(hl)      ; high byte
+  dec hl         ; +9
+  ld c,(hl)
+  ld b,a         ; BC = the limit
+  push hl        ; +9
+  ld h,b
+  ld l,c         ; HL = the limit
   or a           ; no borrow in
   sbc hl,de      ; limit - sum
-  ld b,1         ; the step's sign
-  ld c,b         ; past: done
+  pop hl         ; +9, flags kept
   jp pe,FNFV     ; the sign turned
-  jp m,FNTEST    ; below the sum: done
-  dec c          ; else on
-  jp FNTEST
+  jp m,FNFDONE   ; below the sum: done
+
+; On: the FOR's line is current again,
+; and the body runs.
+
+FNFON:
+  dec hl         ; +8
+  ld d,(hl)
+  dec hl         ; +7, the FOR's line
+  ld e,(hl)
+  ld (RT_CTX),de
+  dec hl         ; +6
+  ld d,(hl)
+  dec hl         ; +5, the body
+  ld e,(hl)
+  pop hl         ; drop the return
+  ex de,hl
+  jp (hl)        ; the next pass
 
 FNFV:
-  jp p,FNTEST    ; below after all
-  dec c          ; else on
-  jp FNTEST
+  jp m,FNFON     ; above it after all
+
+FNFDONE:
+  ld hl,(CTHEAD)    ; the loop's frame
+  jp FNDONE      ; the loop is done
+
+FNGB:
+  ld (FORVAR),de    ; the cell asked
 
 ; The general path.
 
@@ -739,6 +800,7 @@ FFLOOP:
   jr FFLOOP
 
 FORONE:   DB    $00,$00,$80,$3F
+FORWONE:  DB    1,0,0,0
 FOROOM:   DB    "?OUT OF MEMORY ERROR"
           DB    " IN "
 FOROOMN   EQU   $-FOROOM
@@ -750,6 +812,7 @@ FORSTEP:  DW    0
 FORBODY:  DW    0
 FORFRM:   DW    0
 FORTAG:   DB    0
+FORLW:    DB    0
 FORSH:    DW    0
 FORIL:    DW    0
 FORIS:    DW    0

@@ -40,6 +40,7 @@ BZINT     EQU   $08
 BZSTR     EQU   $0A
 BZDATA    EQU   $0B
 BZNUM     EQU   $0C
+BZF32     EQU   $0E
 
 ; Set up the tables: the 768-byte read
 ; window and its end byte from the page
@@ -911,7 +912,34 @@ tkTKeep:
   inc c          ; one more
   jr tkTLoop
 
+; Four bytes at least, zeros put in
+; front, so the value can be written
+; over the text when it is first worked
+; out: 0Eh, the length, the f32 and the
+; rest of the text.
+
 tkTDone:
+  ld a,c
+  cp 4           ; four bytes yet?
+  jr nc,tkTLen
+  push hl        ; the source
+  push bc
+  ld b,0         ; BC = the length
+  ld h,d
+  ld l,e
+  dec hl         ; the last byte
+  push de        ; the end
+  lddr           ; one place on
+  ld a,'0'
+  ld (de),a      ; a zero in front
+  pop de
+  inc de         ; the end moves on
+  pop bc
+  inc c          ; one longer
+  pop hl
+  jr tkTDone
+
+tkTLen:
   push hl        ; the source
   ld hl,(LenPl)
   ld (hl),c      ; the length

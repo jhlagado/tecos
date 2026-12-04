@@ -332,6 +332,8 @@ primary:
   jp z,print16
   cp BZNUM       ; a number as text
   jp z,prText
+  cp BZF32       ; one worked out
+  jp z,prF32
   cp BZSTR       ; a string
   jp z,prStr
   cp BZVAR       ; an f32 variable
@@ -420,6 +422,9 @@ pri16F:
 
 ; A number kept as text, read by the
 ; decimal parser BAZC reads it with.
+; Its value is then written over the
+; text and its marker made 0Eh, so it
+; is worked out once.
 
 prText:
   inc hl
@@ -428,13 +433,47 @@ prText:
   call newNum    ; DE = the slot
   push hl
   push bc
+  push de        ; the value's place
   ld c,3         ; tokens and TABs
   call F32DEC    ; the value
+  pop hl         ; HL = the value
   pop bc
-  pop hl
+  pop de         ; DE = the text
+  push de
+  push bc
+  ld bc,4
+  ldir           ; over the text
+  pop bc
+  pop hl         ; the text
+  dec hl
+  dec hl         ; its marker
+  ld (hl),BZF32  ; now worked out
+  inc hl
+  inc hl
   ld c,b
   ld b,0
   add hl,bc      ; past the text
+  ret
+
+; A number worked out: the f32 after
+; 0Eh and the length, then the rest of
+; the text it was.
+
+prF32:
+  inc hl
+  ld a,(hl)      ; the length
+  inc hl
+  push af
+  call newNum    ; DE = the slot
+  ldi
+  ldi
+  ldi
+  ldi            ; the value
+  pop af
+  sub 4          ; the rest
+  ld c,a
+  ld b,0
+  add hl,bc      ; past it
   ret
 
 ; A string in the program: a descriptor

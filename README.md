@@ -45,8 +45,8 @@ was loaded from:
 
 | File | Holds |
 | --- | --- |
-| `BAZC.COM` | The compiler, 13,824 bytes, self-extracting |
-| `BAZC.RTL` | The runtime library the compiler copies into programs, 13,568 bytes |
+| `BAZC.COM` | The compiler, 18,048 bytes, self-extracting |
+| `BAZC.RTL` | The runtime library the compiler copies into programs, 13,824 bytes |
 
 Line numbers must ascend in the source file. A program is compiled as
 written, so a repeated or out-of-order line is an error, not an edit.
@@ -92,7 +92,7 @@ every departure from the reference, and
 - **Speed:** integer variables in simple statements compile to 16-bit
   code. [docs/speed.md](docs/speed.md) says which forms are fast and what
   each operation costs. `examples/LIFE.BAS`, Life on the PICO9918,
-  runs about ten times as fast compiled as under BAZ
+  runs about seven times as fast compiled as under BAZ
   ([docs/life.md](docs/life.md)).
 
 Not included: `USR` (use `CALL`), `CLR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`,

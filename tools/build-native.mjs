@@ -53,11 +53,12 @@ execFileSync(process.execPath,[new URL('./build-rtl.mjs',import.meta.url).pathna
 assert.equal(readFileSync(freshInc,'utf8'),includes['RTL.INC'],'src/generated/rtl.inc is current: run tools/build-rtl.mjs');
 const library=readFileSync(libraryOut);
 
-const equ=name=>{const match=includes['RTL.INC'].match(new RegExp('^'+name+' EQU \\$([0-9A-F]+)$','m'));assert.ok(match,'library constant '+name);return parseInt(match[1],16);};
+const equ=name=>{const match=includes['RTL.INC'].match(new RegExp('^(?:; )?'+name+' EQU \\$([0-9A-F]+)$','m'));assert.ok(match,'library constant '+name);return parseInt(match[1],16);};
 const templates={console:equ('RTLEN'),goto:equ('GOLEN'),control:equ('CTLEN')},templateAddresses={start:equ('RTSTART'),app:equ('RT_APP'),print:equ('RT_PRINT'),extendedApp:equ('GOAPP'),error:equ('GORAIS'),entryPointerOffset:equ('RTENTRY'),context:equ('RT_CTX'),setSource:equ('RT_SRC'),setStatement:equ('RT_SRS'),printInline:equ('RT_LIT'),printNewline:equ('RT_EOL'),controlBoot:equ('CT_BOOT'),controlApp:equ('CT_APP'),controlNext:equ('CT_NEXT')};
 
 const result=h.assemble(source,'BAZC',includes),repeat=h.assemble(source,'BAZC',includes);
 assert.deepEqual(result.bytes,repeat.bytes,'two clean native compiler builds');
+if(process.env.BAZC_TBG)writeFileSync(process.env.BAZC_TBG,h.volume(result.image).read('BAZC.TBG'));
 // BAZC.COM ships without the build receipt. A probe assembly with RECEIPTS
 // set appends it after the last data; up to there both are byte-identical,
 // so its addresses are the shipped compiler's.

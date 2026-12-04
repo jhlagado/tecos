@@ -187,9 +187,8 @@ ARTWOG:
 ; registers change.
 
 AR_ONE:
-  bit 7,d        ; negative?
-  jp nz,ARIQ
-  push hl        ; the cell
+  ld b,h
+  ld c,l         ; BC = the cell
   ld a,(hl)
   inc hl
   ld h,(hl)
@@ -201,32 +200,29 @@ AR_ONE:
   jr nz,ARONEGEN
   inc hl
   inc hl         ; its size word
-  ld c,(hl)
+
+; The subscript less the size borrows
+; when it is inside the bound. As
+; unsigned words, and a size is at most
+; 8000h, a negative one never does.
+
+  ld a,e
+  sub (hl)       ; the low bytes
   inc hl
-  ld b,(hl)      ; BC = the size
+  ld a,d
+  sbc a,(hl)     ; and the high ones
+  jr nc,ARONEGEN    ; outside the bound
   inc hl         ; the elements
   ex de,hl       ; HL = the subscript
-
-; Subscript - size borrows when the
-; subscript is inside the bound. Adding
-; the size back then passes FFFFh, so
-; the ADD's carry says the same, and HL
-; is the subscript again.
-
-  or a           ; no borrow in
-  sbc hl,bc      ; inside the bound?
-  add hl,bc      ; CF: inside
-  jr nc,ARONEOUT
   add hl,hl      ; two bytes each
   add hl,de      ; the element
-  pop de         ; drop the cell
   ret
 
-ARONEOUT:
-  ex de,hl       ; DE = the subscript
-
 ARONEGEN:
-  pop hl         ; the cell
+  ld h,b
+  ld l,c         ; HL = the cell
+  bit 7,d        ; negative?
+  jp nz,ARIQ
   ld (ARWORD),de
   ld de,ARWORD   ; as a slot's word
   ld bc,$0102    ; one subscript, size 2

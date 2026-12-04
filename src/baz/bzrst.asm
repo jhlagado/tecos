@@ -160,7 +160,11 @@ tokSkip:
   cp BZSTR       ; 0Ah to 0Ch: a
   ret c          ; length and bytes
   cp BZNUM+1
-  ret nc         ; any other byte
+  jr c,tsLen
+  cp BZF32       ; 0Eh: the same
+  ret nz         ; any other byte
+
+tsLen:
   push de
   ld e,(hl)      ; the length
   ld d,0

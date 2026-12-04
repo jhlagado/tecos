@@ -44,10 +44,16 @@ BAZC.RTL; `WAYS` picks `bazc`, `baz` or both.
 Cycles for one generation, and seconds at 4 MHz, on Tecos `43b940c`'s
 starter card:
 
-| | Cycles | Seconds |
-| --- | ---: | ---: |
-| BAZ, interpreted | 7,388,253 | 1.85 |
-| BAZC, compiled | 683,686 | 0.171 |
+| | Before | Cycles | Seconds |
+| --- | ---: | ---: | ---: |
+| BAZ, interpreted | 7,388,253 | 3,750,764 | 0.94 |
+| BAZC, compiled | 683,686 | 532,282 | 0.133 |
 
 The targets are a generation a second interpreted and ten a second
-compiled.
+compiled; BAZ meets its target, and BAZC is at about seven and a half.
+In BAZ, a decimal literal is converted once, the first time it runs,
+and integer sums, array subscripts that are sums, `IF` comparisons and
+byte arguments stay 16-bit words. In BAZC, an integer `FOR`'s start
+and limit are words, with no f32 work; the rest of a compiled
+generation is mostly the array element lookup, `AR_ONE`, about a
+quarter, and `NEXT`, about a fifth, each a runtime call per cell.

@@ -6,34 +6,34 @@
 ; array with one subscript, of one of
 ; the forms
 ;
-;   V% = A%        V% = A% op B%
+;   V% = A% + B% - C% ...
+;   V% = A% op B%
 ;
-; with op one of + - * / \ MOD AND OR
-; and XOR, and an IF whose condition is
-; one relation between two operands
-; with THEN or GOTO after it. A%, B% and
-; a subscript are whole numbers, 0 to
-; 32767, or integer scalars, and A% and
-; B% may also be elements as V% may.
-; The runtime's I16 routines do * and
-; the divisions, as BAZC's code calls
-; them, and a result past -32768 or
-; 32767 is ILLEGAL QUANTITY, as storing
-; the f32 result is. A statement is
-; checked to be one of the forms before
-; any of it runs: anything else goes the
-; f32 way, unchanged.
+; with op one of * / \ MOD AND OR and
+; XOR, and an IF whose condition is one
+; relation between two sums. An operand
+; is a whole number, 0 to 32767, an
+; integer scalar or an element of an
+; integer array with one subscript,
+; itself a sum. The runtime's I16
+; routines do * and the divisions, as
+; BAZC's code calls them, and a result
+; of op past -32768 or 32767 is ILLEGAL
+; QUANTITY, as storing the f32 result
+; is. A sum that passes a word on the
+; way, or anything else, goes the f32
+; way from the statement's start,
+; unchanged: an operand's only effect
+; is an array made on first use, which
+; the f32 way would make too, and any
+; error it raises is the one the f32
+; way raises first.
 
 ; LET V% = value, entered from xLetV
 ; with HL at the integer scalar's token.
-; The value is read and worked out in
-; one pass: its operands have no effect
-; but an array made on first use, which
-; the f32 way would make too, and any
-; error they raise is the one the f32
-; way raises first. Runs it and goes
-; on, or jumps to xlKind with A the
-; kind when it is not one of the forms.
+; Runs it and goes on, or jumps to
+; xlKind with A the kind when it is not
+; one of the forms.
 
 xlIntF:
   push hl        ; the statement
@@ -69,25 +69,25 @@ xlINo:
 
 xlAIntF:
   push hl        ; the statement
-  call ieShape   ; one subscript?
+  call iAddr     ; DE = the element
   jr c,xlAINo
   ld a,(hl)
   cp $B2         ; =
   jr nz,xlAINo
   inc hl
-  call ivShape   ; one of the forms?
-  jr c,xlAINo
-  pop hl
-  call iElem     ; DE = the element
-  inc hl         ; past =
-  push de
-  call iValue    ; DE = the value
+  push de        ; the element
+  call iValC     ; DE = the value
+  jr c,xlAINp
   ex (sp),hl     ; HL = the element
   ld (hl),e      ; stored
   inc hl
   ld (hl),d
   pop hl         ; the source
+  pop de         ; the statement
   rst $28        ; and on
+
+xlAINp:
+  pop de         ; the element
 
 xlAINo:
   pop hl         ; the statement
@@ -95,9 +95,8 @@ xlAINo:
   jp xlArrF
 
 ; IF with an integer condition, entered
-; from runStmt with HL after IF, read in
-; one pass as xlIntF reads. The
-; operands are compared as signed words.
+; from runStmt with HL after IF. The
+; sums are compared as signed words.
 ; Goes to xIfDec with A zero when the
 ; relation is false and HL at THEN or
 ; GOTO, or to xIfF32 with HL unchanged
@@ -106,13 +105,13 @@ xlAINo:
 
 xIfInt:
   push hl        ; the condition
-  call iGetC     ; DE = the left
+  call iSum      ; DE = the left
   jr c,xIfINo
   push de
   call iRel      ; C = the relation
   jr c,xIfINp
   push bc
-  call iGetC     ; DE = the right
+  call iSum      ; DE = the right
   jr c,xIfINq
   ld a,(hl)
   cp $A7         ; THEN next?
@@ -160,26 +159,186 @@ xIfINo:
   pop hl         ; the condition
   jp xIfF32
 
-; Check the value at HL is one of the
-; forms: an operand, or two with an
-; operator between them, then the
-; statement's end. Carry when it is
-; not. Returns HL after it. AF and HL
-; change.
+; The value at HL into DE: a sum, or two
+; operands with op between them, then
+; the statement's end. Carry when it is
+; not one of the forms. op is applied
+; only once the end is found. Returns
+; HL after it. Main registers change.
 
-ivShape:
-  call iShape    ; the first operand
+iValC:
+  push hl        ; the value
+  call iSum      ; DE = a sum
+  jr c,ivcOp
+  call atEnd     ; then the end?
+  jr nz,ivcOp
+  pop af         ; the start dropped
+  or a           ; carry clear
+  ret
+
+ivcOp:
+  pop hl         ; the value
+  call iOpnd     ; DE = the first
   ret c
   call iOper     ; an operator?
-  jr nz,ivsEnd
+  scf
+  ret nz
   inc hl         ; past it
-  call iShape    ; the second
+  push de        ; the first
+  push af        ; the operator
+  call iOpnd     ; DE = the second
+  jr c,ivcBad
+  call atEnd     ; and the end?
+  jr nz,ivcBad
+  pop af
+  ex (sp),hl     ; HL = the first
+  call iApply    ; HL = HL op DE
+  ex de,hl       ; DE = the value
+  pop hl         ; the source
+  or a           ; carry clear
+  ret
+
+ivcBad:
+  pop af
+  pop de
+  scf            ; not one of them
+  ret
+
+; A sum at HL into DE: operands joined
+; by + and -. Carry when an operand is
+; not one of the forms or the sum passes
+; a word. Returns HL after it. Main
+; registers change.
+
+iSum:
+  call iOpnd     ; DE = the first
   ret c
 
-ivsEnd:
-  call atEnd     ; nothing else?
-  ret z          ; carry clear
+isLoop:
+  ld a,(hl)
+  cp $AA         ; +
+  jr z,isOp
+  cp $AB         ; -
+  jr z,isOp
+  or a           ; carry clear
+  ret
+
+isOp:
+  inc hl         ; past it
+  push de        ; the sum so far
+  push af        ; the operator
+  call iOpnd     ; DE = the next
+  jr c,isBad
+  pop af
+  ex (sp),hl     ; HL = the sum
+  cp $AA         ; adding?
+  jr nz,isSub
+  or a
+  adc hl,de      ; V on passing
+  jr isChk
+
+isSub:
+  or a
+  sbc hl,de      ; V on passing
+
+isChk:
+  ex de,hl       ; DE = the sum
+  pop hl         ; the source
+  jp po,isLoop   ; still a word
+  scf            ; it passed one
+  ret
+
+isBad:
+  pop af
+  pop de
+  scf            ; not one of them
+  ret
+
+; An operand at HL into DE: a whole
+; number, an integer scalar or an
+; element. Carry when it is none of
+; them. Returns HL after it. Main
+; registers change.
+
+iOpnd:
+  ld a,(hl)
+  cp BZVAR+1     ; a scalar?
+  jr z,iopVar
+  cp BZINT       ; a whole number?
+  jr z,iopNum
+  call iAddr     ; DE = an element
+  ret c
+  ex de,hl
+  ld a,(hl)      ; its word
+  inc hl
+  ld h,(hl)
+  ld l,a
+  ex de,hl       ; into DE
+  ret
+
+iopNum:
+  inc hl
+  ld e,(hl)      ; its word
+  inc hl
+  ld d,(hl)
+  inc hl
+  or a           ; carry clear
+  ret
+
+iopVar:
+  inc hl
+  ld a,(hl)      ; the slot
+  inc hl
+  push hl
+  ld l,a         ; varCell, inline
+  ld h,0
+  add hl,hl      ; four bytes each
+  add hl,hl
+  ld de,(VarBase)
+  add hl,de      ; HL = the cell
+  ld e,(hl)      ; its word
+  inc hl
+  ld d,(hl)
+  pop hl
+  or a           ; carry clear
+  ret
+
+; The element of an integer array at HL,
+; one subscript a sum: DE its address,
+; from the array module's AR_ONE, as
+; BAZC's code finds it. Carry when it is
+; not one. Returns HL after it. Main
+; registers change.
+
+iAddr:
+  ld a,(hl)
+  cp BZVAR+4     ; an integer array?
   scf
+  ret nz
+  inc hl
+  ld c,(hl)      ; its slot
+  inc hl
+  ld a,(hl)
+  cp '('         ; a bracket next
+  scf
+  ret nz
+  inc hl
+  push bc        ; the slot
+  call iSum      ; DE = the subscript
+  pop bc
+  ret c
+  ld a,(hl)
+  cp ')'         ; one only
+  scf
+  ret nz
+  inc hl
+  push hl        ; the source
+  ld a,c
+  rst $18        ; HL = the array's cell
+  call AR_ONE    ; HL = the element
+  ex de,hl       ; DE = it
+  pop hl
+  or a           ; carry clear
   ret
 
 ; Z when the byte at HL is one of the
@@ -210,59 +369,6 @@ ioHigh:
 
 ioNot:
   or a           ; NZ
-  ret
-
-; Check the operand at HL is a whole
-; number, an integer scalar, or an
-; element of an integer array with one
-; subscript, itself a number or a
-; scalar. Carry when it is not. Returns
-; HL after it. AF and HL change.
-
-iShape:
-  ld a,(hl)
-  cp BZVAR+4     ; an element?
-  jr nz,iSimple
-
-; ieShape checks an element alone.
-
-ieShape:
-  ld a,(hl)
-  cp BZVAR+4     ; an integer array?
-  scf
-  ret nz
-  inc hl         ; past the token
-  inc hl         ; and the slot
-  ld a,(hl)
-  cp '('         ; a bracket next
-  scf
-  ret nz
-  inc hl
-  call iSimple   ; the subscript
-  ret c
-  ld a,(hl)
-  cp ')'         ; one only
-  scf
-  ret nz
-  inc hl
-  or a           ; carry clear
-  ret
-
-; A whole number or an integer scalar.
-
-iSimple:
-  ld a,(hl)
-  inc hl
-  cp BZVAR+1     ; a scalar: two bytes
-  jr z,isiOne
-  cp BZINT       ; a number: three
-  scf
-  ret nz
-  inc hl
-
-isiOne:
-  inc hl
-  or a           ; carry clear
   ret
 
 ; The relation at HL into C: 1 for >, 2
@@ -304,71 +410,6 @@ irDone:
   scf
   ret z
   or a           ; carry clear
-  ret
-
-; The value at HL, already checked by
-; ivShape, into DE. Returns HL after
-; it. Main registers change.
-
-iValue:
-  call iGet      ; DE = the first
-  call iOper     ; an operator?
-  ret nz         ; no: DE it is
-  inc hl         ; past it
-  push de        ; the first
-  push af        ; the operator
-  call iGet      ; DE = the second
-  pop af
-  ex (sp),hl     ; HL = the first
-  call iApply    ; HL = HL op DE
-  ex de,hl       ; DE = the value
-  pop hl         ; the source
-  ret
-
-; As iValue, checking as it reads: the
-; value at HL into DE when it is one of
-; the forms, carry when it is not.
-; Nothing is worked out before the
-; statement's end is found. Main
-; registers change.
-
-iValC:
-  call iGetC     ; DE = the first
-  ret c
-  call iOper     ; an operator?
-  jr z,ivcOp
-  call atEnd     ; the end?
-  scf
-  ret nz
-  or a           ; carry clear
-  ret
-
-ivcOp:
-  inc hl         ; past it
-  push de        ; the first
-  push af        ; the operator
-  push hl
-  call iShape    ; a second operand
-  jr c,ivcNot
-  call atEnd     ; and the end?
-  jr nz,ivcNot
-  pop hl
-  call iGet      ; DE = the second
-  pop af
-  ex (sp),hl     ; HL = the first
-  call iApply    ; HL = HL op DE
-  ex de,hl       ; DE = the value
-  pop hl         ; the source
-  or a           ; carry clear
-  ret
-
-ivcNot:
-  pop hl
-
-ivcBad:
-  pop af
-  pop de
-  scf            ; not one of them
   ret
 
 ; HL = HL op DE, op in A. + and - set
@@ -444,99 +485,6 @@ iaBits:
   and e          ; the low
   ld l,a
   ret
-
-; As iGet, checking the operand: carry
-; when it is not one. Main registers
-; change.
-
-iGetC:
-  ld a,(hl)
-  cp BZVAR+4     ; an element?
-  jr z,igcEl
-  cp BZVAR+1     ; a scalar?
-  jr z,iGet
-  cp BZINT       ; or a number
-  scf
-  ret nz
-  jr iGet
-
-igcEl:
-  push hl
-  call ieShape   ; one subscript?
-  pop hl
-  ret c
-  call iElem     ; DE = the element
-  ex de,hl
-  ld a,(hl)      ; its word
-  inc hl
-  ld h,(hl)
-  ld l,a
-  ex de,hl       ; into DE
-  or a           ; carry clear
-  ret
-
-; The operand at HL, already checked by
-; iShape, into DE, carry clear. Returns
-; HL after it. Main registers change.
-
-iGet:
-  ld a,(hl)
-  cp BZVAR+4     ; an element?
-  jr z,igElem
-  inc hl
-  cp BZINT       ; a number?
-  jr nz,igVar
-  ld e,(hl)      ; its word
-  inc hl
-  ld d,(hl)
-  inc hl
-  or a           ; carry clear
-  ret
-
-igVar:
-  ld a,(hl)      ; the slot
-  inc hl
-  push hl
-  rst $18        ; HL = the cell
-  ld e,(hl)      ; its word
-  inc hl
-  ld d,(hl)
-  pop hl
-  or a           ; carry clear
-  ret
-
-igElem:
-  call iElem     ; DE = the element
-  ex de,hl
-  ld a,(hl)      ; its word
-  inc hl
-  ld h,(hl)
-  ld l,a
-  ex de,hl       ; into DE
-  ret
-
-; The element at HL, already checked
-; by ieShape: DE its address, from the
-; array module's AR_ONE, as BAZC's code
-; finds it. Returns HL after it. Main
-; registers change.
-
-iElem:
-  inc hl         ; past the token
-  ld a,(hl)      ; the array's slot
-  inc hl
-  inc hl         ; past (
-  push af
-  call iGet      ; DE = the subscript
-  pop af
-  inc hl         ; past )
-  push hl        ; the source
-  rst $18        ; HL = the array's cell
-  call AR_ONE    ; HL = the element
-  ex de,hl
-  pop hl
-  ret
-
 
 ; NEXT for the cell HL, or the newest
 ; loop when HL is zero, as the

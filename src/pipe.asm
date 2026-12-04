@@ -255,6 +255,14 @@ pLet:
   call pRec      ; recorded
   call spendSt   ; nothing after it?
   jp nz,slice    ; more follows
+  call pLetS     ; stored
+  jp nextStmt    ; done
+
+; Emit V = the value pLetR recorded,
+; as pLet, and return with HL kept.
+; Main registers change.
+
+pLetS:
   call pTyOk     ; the target's type?
   jp nz,typErr   ; no
   push hl        ; the source cursor
@@ -346,7 +354,7 @@ pLet:
 
 .ldone:
   pop hl         ; the cursor
-  jp nextStmt    ; done
+  ret
 
 ; Compile IF's condition at HL with its
 ; jump to the false branch, then jump
@@ -722,7 +730,9 @@ pArg:
   call rgType
   or a
   jp nz,typErr   ; refused
-  call pXSel     ; slots, errors
+  ld a,4         ; the slots
+  call xpSelect
+  call setGo     ; errors, no reset yet
   call pInts     ; integers alone?
   jr nz,.agf     ; no: f32 code
   ld a,(PCTX)    ; a byte?
@@ -766,6 +776,9 @@ pArg:
   call pRec      ; again, unrewritten
 
 .agf:
+  ld a,(FNMODE)  ; a DEF body keeps
+  or a           ; the caller's
+  call z,xpEmpty    ; else RST 5
   call f32Emit   ; the value in T0
   call intHooks  ; the conversions
   xor a          ; LD HL,T0

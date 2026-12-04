@@ -51,6 +51,9 @@ tryFor:
   call forUse    ; the FOR module
   inc hl         ; past =
   call forShrt   ; a constant FOR?
+  ld a,(FORKIND)
+  or a           ; an integer?
+  jr nz,forInt
   call fXpr      ; the start in slot 0
   ld (SRCCELL),de
   ld de,(FORCELL)
@@ -124,6 +127,75 @@ forPushE:
 forPshe:
   call forCall
   jp popNxt      ; next statement
+
+; An integer variable's start and limit
+; are stored as V% = value stores them,
+; as words, so an integer sum needs no
+; f32 work: the start in the variable,
+; the limit in T0, made an f32 there for
+; FORLIM. A value outside a word is
+; ILLEGAL QUANTITY, as F32I16 makes it
+; in the f32 form.
+
+forInt:
+  ld de,(FORCELL)   ; the start
+  call forIVal   ; into the variable
+  call expect    ; the TO token
+  DB $A4
+  push hl        ; the limit
+  xor a          ; T0
+  call fTAddr    ; DE = T0
+  pop hl
+  push de
+  call forIVal   ; the limit there
+  pop de         ; T0
+  push hl        ; the source cursor
+  ld a,$2A       ; LD HL,(T0)
+  call emitW
+  rst $18        ; PUSH HL
+  DB 1,$E5
+  pop hl
+  rst $20
+  ld de,0        ; zero means STEP 1
+  cp $A9         ; the STEP token?
+  jr nz,fiStep
+  inc hl         ; past STEP
+  call fXpr      ; the step in slot 0
+
+; The slot reset, LD BC,step or zero,
+; POP DE, the limit, LD HL,cell and
+; CALL FORPUSHW.
+
+fiStep:
+  push hl        ; popNxt takes it back
+  push de        ; step slot or zero
+  call xpEmpty
+  pop de
+  ld a,$01       ; LD BC,step or zero
+  call emitW
+  rst $18        ; POP DE
+  DB 1,$D1
+  ld de,(FORCELL)
+  rst $28        ; LD HL,variable cell
+  ld de,FR_PSW   ; CALL FORPUSHW
+  call forCall
+  jp popNxt      ; next statement
+
+; Store the integer value at HL, after
+; spaces, in the cell DE, as pLet does
+; for V% = value. HL after it. Main
+; registers change.
+
+forIVal:
+  ld (TARGCELL),de  ; the place
+  ld a,1         ; an integer
+  ld (TARGTYPE),a
+  rst $20        ; past spaces
+  ld (XPSOURCE),hl  ; the value
+  ld a,1         ; an integer store
+  ld (PCTX),a
+  call pRec      ; recorded
+  jp pLetS       ; stored
 
 ; The short form, for an integer
 ; variable whose start is digits up to

@@ -57,9 +57,9 @@ Measured on the emulated TEC-1G, in T-states (4,000 is a millisecond):
 | `p% = a% * b%` | about 700 |
 | `q% = c% / b%` | about 1,600 |
 | `IF x% > 232 THEN` | about 160 |
-| An integer element in one of those, `x%(i%)` | about 270 more |
+| An integer element in one of those, `x%(i%)` | about 220 more |
 | An element with two subscripts, `a%(x%, y%)` | about 550 more |
-| `NEXT` on an integer variable | about 640 |
+| `NEXT` on an integer variable | about 550 |
 | `NEXT` on an f32 variable counting in whole numbers | about 2,100 |
 | `NEXT` on an f32 variable with a fraction in its step | about 4,100 |
 | `y = d + 1` in f32 | about 3,000 |

@@ -323,8 +323,10 @@ shDone:
 ; from PEnd: two bytes for each byte of
 ; its text from HL, two more for a
 ; digit, as a one-digit number takes
-; three, nine more for an F or a G, as
-; FOR and GOSUB keep nine bytes, and 18
+; three, four more for a point, as a
+; point alone takes six, nine more for
+; an F or a G, as FOR and GOSUB keep
+; nine bytes, and 18
 ; for a D, as DEF keeps 18, plus eight.
 ; No other text grows more, so 255
 ; bytes make at most 1,700. Return
@@ -363,6 +365,14 @@ lrLoop:
 lrCount:
   inc bc         ; two for each
   inc bc
+  cp '.'         ; a point?
+  jr nz,lrDig
+  inc bc         ; four more, as .
+  inc bc         ; alone takes six
+  inc bc
+  inc bc
+
+lrDig:
   sub '0'
   cp 10          ; a digit?
   jr nc,lrfg

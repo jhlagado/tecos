@@ -64,4 +64,6 @@ assert.equal(includes['BAZMF.INC'],mfText(base),'bazmf.inc is bound for its addr
 const bytes=build();
 assert.deepEqual(build(),bytes,'a repeat build gives the same bytes');
 writeFileSync(out,bytes);
+// BAZ_TBG names a file for TAS's symbols, the .TBG that TBUG reads.
+if(process.env.BAZ_TBG){const r=h.assemble(main,'BAZ',includes,{tas});writeFileSync(process.env.BAZ_TBG,h.volume(r.image).read('BAZ.TBG'));}
 console.log(JSON.stringify({file:out,bytes:bytes.length,sha256:sha(bytes),...(tas?{tasSha256:sha(tas)}:{})}));

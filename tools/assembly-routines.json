@@ -471,6 +471,7 @@
     "FNCMP",
     "FFIND",
     "FORPUSHI",
+    "FORPUSHW",
     "FPFLR",
     "FPCOUNT",
     "FPWHOLE"
@@ -854,17 +855,14 @@
     "xlIntF",
     "xlAIntF",
     "xIfInt",
-    "ivShape",
     "iOper",
-    "iShape",
     "iRel",
-    "iValue",
     "iApply",
-    "iGet",
-    "iElem",
     "xnFast",
     "iValC",
-    "iGetC"
+    "iSum",
+    "iOpnd",
+    "iAddr"
   ],
   "src/runtime/words.asm": [
     "WD_OP",
@@ -1002,6 +1000,7 @@
     "pToF",
     "pConst",
     "pLet",
+    "pLetS",
     "pIf",
     "pFalse",
     "pPrint",
