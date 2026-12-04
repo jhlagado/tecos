@@ -4,8 +4,9 @@
 The field is 32 x 24 cells with a dead edge, four cells to each 8 x 8
 tile: 16 x 12 tiles, each holding a 2 x 2 block. Live cells are yellow
 3 x 3 squares, the wall is blue, and a title and a generation counter
-are drawn in white. The random first field is drawn as it is made, and
-each generation is drawn as it is worked out. R starts again from a new
+are drawn in white. The random first field is drawn as it is made.
+Each generation is drawn on a second screen, the one not shown, and then
+shown at once, so it never appears half done. R starts again from a new
 random field; Q gives the display back and prints the number of
 generations.
 
@@ -28,6 +29,13 @@ count, itself and its eight neighbours, is three of those sums: 3 means
 the cell lives, 4 that it stays as it is. The tile's four new states
 are gathered into its character, bottom right first, for a single
 `OUT`.
+
+The screen is double buffered: Graphics I's name table can be at
+&H1800 or &H1C00, chosen by VDP register 2, and both hold the wall, the
+title and the keys. The generation from `a%` into `b%` is drawn at
+&H1C00 and the one back into `a%` at &H1800; each is shown, with its
+count, when it is done. Drawing on the hidden screen costs no more than
+drawing on the shown one, so a generation takes as long as it did.
 
 The program uses the Tecos ROM services through `CALL`: service 3 claims
 the display and gives it back, service 17 gives each character's rows for
@@ -63,11 +71,11 @@ starter card:
 
 Compiled LIFE is 8.6 times as fast as interpreted.
 
-From the command to the first generation on the screen takes 10.9 s
-under BAZ and 3.6 s compiled. Of BAZ's, 3.4 s is loading BAZ.COM: the
+From the command to the first generation on the screen takes 11.1 s
+under BAZ and 3.8 s compiled. Of BAZ's, 3.4 s is loading BAZ.COM: the
 ROM reads the card a bit at a time, at about 10 KB a second. Reading
-and tokenising LIFE.BAS takes 1.5 s more, the font and the screen
-about 1 s, and the random field 2 s, with one `RND` for each tile.
+and tokenising LIFE.BAS takes 1.5 s more, the font and the two
+screens about 1 s, and the random field 2 s, with one `RND` for each tile.
 The font is loaded from space to Z, all the text needs. In BAZ, a decimal
 literal is converted once, the first time it runs, and integer sums,
 array subscripts that are sums, `IF` comparisons and byte arguments stay
