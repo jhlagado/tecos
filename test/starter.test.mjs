@@ -96,9 +96,9 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "SNAKE9.ASM": sha(text("SNAKE9.ASM")),
     "SNAKE9.BIN": sha(snake.bytes),
     // Compiled by the pinned BAZC as the card is built: the Caverns record's, Bounce's and Life's.
-    "CAVERNS.COM": "3250045c1d3485d3e0e33b8b696b6b78faad4c17ef6875f9ba935fbba779c867",
-    "LIFE.COM": "ee3ea9013bf9561c51bc6d39866714f93c81c98d91d0f1376e3e0ce8d00e760a",
-    "BOUNCE.COM": "caef3fc73bd76c2dc13d48c3e49ab930b05896135689127fb0ba348b959070b3",
+    "CAVERNS.COM": "aec3524c415cfc9f15822ae6889257ca40169b7a17d37abf2a9cb3d8ae8d178d",
+    "LIFE.COM": "9fc99118d3486b92459379ad98b50e274b4567218e6c1924821f736d0f7ed0ea",
+    "BOUNCE.COM": "888071568f835023b8876310642d349db3922a6bbcfeb998d463f1672f07bfa9",
   };
   const core = ["STARTUP.CMD", "SHELL.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
   const themes = {
@@ -187,7 +187,7 @@ function bounceRound(card) {
   assert.match(m.text(mark), /COM written\r\n/);
   const com = Buffer.from(volume(card, "A").read("BOUNCE.COM"));
   assert.equal(com.length, 14592, "adapted BOUNCE.COM's length");
-  assert.equal(sha(com), "caef3fc73bd76c2dc13d48c3e49ab930b05896135689127fb0ba348b959070b3", "adapted BOUNCE.COM as the pinned BAZC compiles it");
+  assert.equal(sha(com), "888071568f835023b8876310642d349db3922a6bbcfeb998d463f1672f07bfa9", "adapted BOUNCE.COM as the pinned BAZC compiles it");
   const writePort = m.cpu.hardware.ioWrite;
   let heardTone = false;
   m.cpu.hardware.ioWrite = (port, value) => {

@@ -24,32 +24,32 @@
     "BAZC.COM": {
       "env": "BAZC_COM",
       "default": "../baz/dist/BAZC.COM",
-      "source": "jhlagado/baz 28b7747, dist/BAZC.COM",
+      "source": "jhlagado/baz e630611, dist/BAZC.COM",
       "repo": "jhlagado/baz",
-      "commit": "28b7747c535643781e013d3178d4664723eddc45",
+      "commit": "e630611073c9ec70f3cbb280adbe4ea1170ac0ed",
       "path": "dist/BAZC.COM",
-      "bytes": 17920,
-      "sha256": "e5b4baf7e67a9ce55a1018b8e89b542a7dca58141be4166ed356bdb0d9cd36b4"
+      "bytes": 18048,
+      "sha256": "c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"
     },
     "BAZC.RTL": {
       "env": "BAZC_RTL",
       "default": "../baz/dist/BAZC.RTL",
-      "source": "jhlagado/baz 28b7747, dist/BAZC.RTL",
+      "source": "jhlagado/baz e630611, dist/BAZC.RTL",
       "repo": "jhlagado/baz",
-      "commit": "28b7747c535643781e013d3178d4664723eddc45",
+      "commit": "e630611073c9ec70f3cbb280adbe4ea1170ac0ed",
       "path": "dist/BAZC.RTL",
       "bytes": 13824,
-      "sha256": "49ed56396ad5617e5a6dcb647be4a178bfd75e354ebf09401b758dd97f664a20"
+      "sha256": "7de32f7bad4d15c3f1a732d100a47c164dc7fdd4c2d9e190c953d92a42c3aa2b"
     },
     "BAZ.COM": {
       "env": "BAZ_COM",
       "default": "../baz/dist/BAZ.COM",
-      "source": "jhlagado/baz 28b7747, dist/BAZ.COM",
+      "source": "jhlagado/baz e630611, dist/BAZ.COM",
       "repo": "jhlagado/baz",
-      "commit": "28b7747c535643781e013d3178d4664723eddc45",
+      "commit": "e630611073c9ec70f3cbb280adbe4ea1170ac0ed",
       "path": "dist/BAZ.COM",
-      "bytes": 23168,
-      "sha256": "9da9dc8ab0ef1fe06dbe9a189ba144b8ab8f8c942154eb8e7d16fa9433439051"
+      "bytes": 23296,
+      "sha256": "060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"
     },
     "BOUNCE.BAS": {
       "env": "BOUNCE_BAS",
@@ -64,9 +64,9 @@
     "LIFE.BAS": {
       "env": "LIFE_BAS",
       "default": "../baz/examples/LIFE.BAS",
-      "source": "jhlagado/baz 7e68f77, examples/LIFE.BAS",
+      "source": "jhlagado/baz e630611, examples/LIFE.BAS",
       "repo": "jhlagado/baz",
-      "commit": "7e68f77bc4e3cf25ea1c80f565c82311f8991a37",
+      "commit": "e630611073c9ec70f3cbb280adbe4ea1170ac0ed",
       "path": "examples/LIFE.BAS",
       "bytes": 4219,
       "sha256": "2c47b91e4eeedcfab368a13bda7f16a10f105f7146a4446d252e69b5b3cf5139"
