@@ -40,7 +40,7 @@ const CORE = ["STARTUP.CMD", "SHELL.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TB
 const THEMES = [
   { label: "SYSTEM", files: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"] },
   { label: "ASM", files: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"] },
-  { label: "BASIC", files: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "TIMES.BAS", "BOUNCE.BAS", "LIFE.BAS", "CAVERNS.BAS", "CAVERNS.TXT"] },
+  { label: "BASIC", files: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "TIMES.BAS", "BOUNCE.BAS", "LIFE.BAS", "LIFE.ASM", "CAVERNS.BAS", "CAVERNS.TXT"] },
   { label: "MON3", files: ["MON3.SVC", "MRUN.COM", "SNAKE9.ASM", "SNAKE9.BIN", "HELLO3.ASM", "M3DEMO.ASM"] },
   { label: "GAMES", files: ["CAVERNS.COM", "CAVERNS.TXT", "BOUNCE.COM", "LIFE.COM", "MON3.SVC", "MRUN.COM", "SNAKE9.BIN"] },
 ];
@@ -271,6 +271,8 @@ async function main() {
   // The pinned Game of Life, as CP/M text.
   const life = Buffer.from(pinnedBytes("LIFE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   files.push({ name: "LIFE.BAS", description: "Conway's Game of Life on the PICO9918, 32 x 24 cells, four to a tile: BAZC LIFE, then LIFE, or BAZ LIFE to interpret it; R starts a new field, Q quits", bytes: life });
+  // LIFE.ASM, the same Life in Z80 assembly, as source: TAS LIFE builds it.
+  files.push({ name: "LIFE.ASM", description: "Conway's Game of Life in Z80 assembly, as LIFE.BAS draws it: TAS LIFE, then LIFE; R starts a new field, Q quits", bytes: text("LIFE.ASM") });
   files.push({ name: "CAVERNS.BAS", description: "Caverns source for BAZC: BAZC CAVERNS rebuilds the adventure; TED CAVERNS.BAS reads it", bytes: text("CAVERNS.BAS") });
   files.push({ name: "CAVERNS.TXT", description: "Playing Caverns and rebuilding it with BAZC", bytes: text("CAVERNS.TXT") });
   const abi = readFileSync(resolve(ROOT, "src/abi.inc"));
@@ -310,11 +312,11 @@ async function main() {
   // 24 cells from BAZ 688950b; 32 takes LIFE's quicker start from BAZ
   // 8971788; 33 takes LIFE double buffered from BAZ 70c4d85; 34 takes
   // LIFE in 67 lines from BAZ 4624796; 35 takes LIFE in 39 lines from
-  // BAZ fba1c2e.
+  // BAZ fba1c2e; 36 adds LIFE.ASM to BASIC.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "35",
+    revision: "36",
     name: "Tecos starter",
     instruction: "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, TED, GLCD.SVC and the TBUG debugger. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the PICO9918 (tap W/A/S/D or the arrow keys, Q to quit). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
