@@ -268,7 +268,7 @@ async function main() {
   // before conversion to CP/M text.
   const bounce = Buffer.from(bounceSource(ROOT).toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   files.push({ name: "BOUNCE.BAS", description: "a BASIC game with sprites on the PICO9918: BAZC BOUNCE, then BOUNCE; W/A/S/D or the arrow keys steer, Q quits", bytes: bounce });
-  // The pinned Game of Life, LIFE2.BAS from BAZ, as CP/M text.
+  // The pinned Game of Life, as CP/M text.
   const life = Buffer.from(pinnedBytes("LIFE.BAS").toString("latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
   files.push({ name: "LIFE.BAS", description: "Conway's Game of Life on the PICO9918, 32 x 24 cells, four to a tile: BAZC LIFE, then LIFE, or BAZ LIFE to interpret it; R starts a new field, Q quits", bytes: life });
   files.push({ name: "CAVERNS.BAS", description: "Caverns source for BAZC: BAZC CAVERNS rebuilds the adventure; TED CAVERNS.BAS reads it", bytes: text("CAVERNS.BAS") });
@@ -307,7 +307,7 @@ async function main() {
   // Revision 27 introduces the 2 MiB starter volume geometry; 28 adds LIFE
   // and BAZ 28b7747; 29 takes LIFE at 16 x 12 cells from BAZ 7e68f77; 30
   // takes the faster BAZ and BAZC from BAZ e630611; 31 takes LIFE at 32 x
-  // 24 cells, LIFE2.BAS from BAZ e512afe.
+  // 24 cells from BAZ 688950b.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
