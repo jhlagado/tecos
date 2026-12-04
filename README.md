@@ -91,8 +91,8 @@ every departure from the reference, and
   `examples/BOUNCE.BAS`.
 - **Speed:** integer variables in simple statements compile to 16-bit
   code. [docs/speed.md](docs/speed.md) says which forms are fast and what
-  each operation costs. `examples/LIFE.BAS`, Life on two 82 x 50 integer
-  arrays, runs 11.8 times as fast compiled as under BAZ
+  each operation costs. `examples/LIFE.BAS`, Life on the PICO9918,
+  runs about ten times as fast compiled as under BAZ
   ([docs/life.md](docs/life.md)).
 
 Not included: `USR` (use `CALL`), `CLR`, `PRINT USING`, `LINE INPUT`, `WHILE…WEND`,
