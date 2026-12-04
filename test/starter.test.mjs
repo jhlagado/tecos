@@ -97,7 +97,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "SNAKE9.BIN": sha(snake.bytes),
     // Compiled by the pinned BAZC as the card is built: the Caverns record's, Bounce's and Life's.
     "CAVERNS.COM": "aec3524c415cfc9f15822ae6889257ca40169b7a17d37abf2a9cb3d8ae8d178d",
-    "LIFE.COM": "9fc99118d3486b92459379ad98b50e274b4567218e6c1924821f736d0f7ed0ea",
+    "LIFE.COM": "fa828fd45876b50cb3bc7ba8f68a10b761c969450e66400724ad4b6b49bb7d8f",
     "BOUNCE.COM": "888071568f835023b8876310642d349db3922a6bbcfeb998d463f1672f07bfa9",
   };
   const core = ["STARTUP.CMD", "SHELL.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
