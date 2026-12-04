@@ -1,7 +1,7 @@
 10 REM Life: Conway's Game of Life on the PICO9918 from BAZ BASIC
-20 REM A field of 16 x 12 cells, one cell to each 8 x 8 tile of
-30 REM Graphics I, with a dead edge. R starts again from a new
-40 REM random field, Q quits
+20 REM A field of 32 x 24 cells, four to each 8 x 8 tile of
+30 REM Graphics I, two across and two down, with a dead edge. R
+40 REM starts again from a new random field, Q quits
 50 REM The video service claims the screen, the glyph service
 60 REM gives each character's rows, and the PICO console sets VDP
 70 REM registers, fills VRAM and copies RAM to VRAM
@@ -10,60 +10,78 @@
 100 REM The field is a row of s% cells for each line, with a dead
 110 REM cell at each end and a dead line above and below, so
 120 REM that every cell has eight neighbours. a% and b% take
-130 REM turns as this generation and the next
-140 w% = 16: h% = 12: s% = w% + 2: p% = s% - 1: q% = s% + 1
-150 DIM a%(s% * (h% + 2)), b%(s% * (h% + 2)), u%(h%), v%(h%)
-160 CALL vi, b = 1
-170 REM Graphics I: names at &H1800, colours &H2000, patterns at
-180 REM 0, sprites off
-190 FOR i% = 0 TO 7: READ v%: CALL vr, b = i%, a = v%: NEXT
-200 DATA 0, 192, 6, 128, 0, 54, 7, 1
-210 CALL vf, hl = 0, de = 16384, a = 0: CALL vf, hl = 6912, de = 1, a = 208
-220 g$ = "12345678": FOR c% = 32 TO 127: CALL gl, b = c%, hl = g$: CALL vw, hl = 256 + 8 * (c% - 32), de = g$, bc = 8: NEXT
-230 REM Character 0 is a dead cell, 1 a live one and 8 the wall:
-240 REM text white, cells yellow, the wall blue
-250 c$ = "": FOR i% = 1 TO 8: READ v%: c$ = c$ + CHR$(v%): NEXT
-260 CALL vw, hl = 8, de = c$, bc = 8: CALL vf, hl = 64, de = 8, a = 255
-270 DATA 0, 126, 126, 126, 126, 126, 126, 0
-280 CALL vf, hl = 8192, de = 32, a = 241
-290 CALL vf, hl = 8192, de = 1, a = 177: CALL vf, hl = 8193, de = 1, a = 68
-300 CALL vf, hl = 6144, de = 768, a = 32
-310 x% = INT((32 - w%) / 2): e% = INT((24 - h%) / 2)
-320 FOR y% = e% - 1 TO e% + h%: CALL vf, hl = 6144 + 32 * y% + x% - 1, de = w% + 2, a = 8: NEXT
-330 t$ = "CONWAY'S LIFE": CALL vw, hl = 6144 + 32 * 2 + 16 - INT(LEN(t$) / 2), de = t$, bc = LEN(t$)
-340 t$ = "R NEW FIELD   Q QUIT": CALL vw, hl = 6144 + 32 * 21 + 16 - INT(LEN(t$) / 2), de = t$, bc = LEN(t$)
-350 n = 6144 + 32 * (e% + h% + 1) + x%
-360 REM Each line's VRAM address, low byte then high byte with
-370 REM bit 6 set for writing. Port 191 takes the address, and
-380 REM each byte to port 190 goes to the next character
-390 FOR y% = 1 TO h%: g = 6144 + 32 * (e% + y% - 1) + x%: u%(y%) = g AND 255: v%(y%) = INT(g / 256) + 64: NEXT
-400 REM A random field, about one cell in four alive, shown as it
-410 REM is made
-420 g% = 0: FOR y% = 1 TO h%: OUT 191, u%(y%): OUT 191, v%(y%): k% = y% * s%
-430 FOR i% = k% + 1 TO k% + w%: c% = 0: IF RND(1) * 4 < 1 THEN c% = 1
-440 a%(i%) = c%: OUT 190, c%: NEXT i%: NEXT y%
-450 REM The next generation from a% into b%, shown as it is made.
-460 REM l%, m% and r% are the sums of the columns left of, at and
-470 REM right of the cell, three cells each, so t% counts the cell
-480 REM and its eight neighbours. With t% = 3 the cell lives; with
-490 REM t% = 4 it stays as it is
-500 FOR y% = 1 TO h%: OUT 191, u%(y%): OUT 191, v%(y%): k% = y% * s%
-510 l% = a%(k% - s%) + a%(k%) + a%(k% + s%): m% = a%(k% - p%) + a%(k% + 1) + a%(k% + q%)
-520 FOR i% = k% + 1 TO k% + w%: r% = a%(i% - p%) + a%(i% + 1) + a%(i% + q%): t% = l% + m% + r%: l% = m%: m% = r%: c% = 0: IF t% = 3 THEN c% = 1 ELSE IF t% = 4 THEN c% = a%(i%)
-530 b%(i%) = c%: OUT 190, c%: NEXT i%: NEXT y%
-540 GOSUB 700: IF k$ = "Q" OR k$ = "q" THEN 800
-550 IF k$ = "R" OR k$ = "r" THEN 420
-560 REM The same from b% back into a%
-570 FOR y% = 1 TO h%: OUT 191, u%(y%): OUT 191, v%(y%): k% = y% * s%
-580 l% = b%(k% - s%) + b%(k%) + b%(k% + s%): m% = b%(k% - p%) + b%(k% + 1) + b%(k% + q%)
-590 FOR i% = k% + 1 TO k% + w%: r% = b%(i% - p%) + b%(i% + 1) + b%(i% + q%): t% = l% + m% + r%: l% = m%: m% = r%: c% = 0: IF t% = 3 THEN c% = 1 ELSE IF t% = 4 THEN c% = b%(i%)
-600 a%(i%) = c%: OUT 190, c%: NEXT i%: NEXT y%
-610 GOSUB 700: IF k$ = "Q" OR k$ = "q" THEN 800
-620 IF k$ = "R" OR k$ = "r" THEN 420
-630 GOTO 500
-700 REM Count the generation under the field and read a key
-710 g% = g% + 1: t$ = "GENERATION" + STR$(g%): CALL vw, hl = n, de = t$, bc = LEN(t$)
-720 k$ = INKEY$: RETURN
-800 CALL vi, b = 0
-810 PRINT g%; "GENERATIONS"
-820 END
+130 REM turns as this generation and the next. The screen shows
+140 REM wt% x ht% tiles
+150 w% = 32: h% = 24: s% = w% + 2: z% = s% + s%: p% = s% - 1: q% = s% + 1: o% = z% + 1
+160 wt% = w% / 2: ht% = h% / 2
+170 DIM a%(s% * (h% + 2)), b%(s% * (h% + 2)), u%(ht%), v%(ht%)
+180 CALL vi, b = 1
+190 REM Graphics I: names at &H1800, colours &H2000, patterns at
+200 REM 0, sprites off
+210 FOR i% = 0 TO 7: READ v%: CALL vr, b = i%, a = v%: NEXT
+220 DATA 0, 192, 6, 128, 0, 54, 7, 1
+230 CALL vf, hl = 0, de = 16384, a = 0: CALL vf, hl = 6912, de = 1, a = 208
+240 g$ = "12345678": FOR c% = 32 TO 127: CALL gl, b = c%, hl = g$: CALL vw, hl = 256 + 8 * (c% - 32), de = g$, bc = 8: NEXT
+250 REM Characters 0 to 15 are the tiles: bit 0 lights the top
+260 REM left cell, bit 1 the top right, bit 2 the bottom left and
+270 REM bit 3 the bottom right, each cell 3 x 3 dots. Character 16
+280 REM is the wall: text white, cells yellow, the wall blue
+290 c$ = "": FOR c% = 0 TO 15: t% = (c% AND 1) * 224 + (c% AND 2) * 7: d% = (c% AND 4) * 56 + (c% AND 8) * 7 / 4
+300 c$ = c$ + CHR$(t%) + CHR$(t%) + CHR$(t%) + CHR$(0) + CHR$(d%) + CHR$(d%) + CHR$(d%) + CHR$(0): NEXT
+310 CALL vw, hl = 0, de = c$, bc = 128: CALL vf, hl = 128, de = 8, a = 255
+320 CALL vf, hl = 8192, de = 32, a = 241
+330 CALL vf, hl = 8192, de = 2, a = 177: CALL vf, hl = 8194, de = 1, a = 68
+340 CALL vf, hl = 6144, de = 768, a = 32
+350 x% = INT((32 - wt%) / 2): e% = INT((24 - ht%) / 2)
+360 FOR y% = e% - 1 TO e% + ht%: CALL vf, hl = 6144 + 32 * y% + x% - 1, de = wt% + 2, a = 16: NEXT
+370 t$ = "CONWAY'S LIFE": CALL vw, hl = 6144 + 32 * 2 + 16 - INT(LEN(t$) / 2), de = t$, bc = LEN(t$)
+380 t$ = "R NEW FIELD   Q QUIT": CALL vw, hl = 6144 + 32 * 21 + 16 - INT(LEN(t$) / 2), de = t$, bc = LEN(t$)
+390 n = 6144 + 32 * (e% + ht% + 1) + x%
+400 REM Each tile line's VRAM address, low byte then high byte
+410 REM with bit 6 set for writing. Port 191 takes the address,
+420 REM and each byte to port 190 goes to the next character
+430 FOR y% = 1 TO ht%: g = 6144 + 32 * (e% + y% - 1) + x%: u%(y%) = g AND 255: v%(y%) = INT(g / 256) + 64: NEXT
+440 REM A random field, about one cell in four alive, shown as it
+450 REM is made. k% is the start of a tile line's top cell line,
+460 REM and j% the right top cell of each tile
+470 g% = 0: FOR y% = 1 TO ht%: OUT 191, u%(y%): OUT 191, v%(y%): k% = (y% + y% - 1) * s%
+480 FOR j% = k% + 2 TO k% + w% STEP 2: d% = -(RND(1) < .25): a%(j% - 1) = d%: c% = d%: d% = -(RND(1) < .25): a%(j%) = d%: c% = c% + 2 * d%
+490 d% = -(RND(1) < .25): a%(j% + p%) = d%: c% = c% + 4 * d%: d% = -(RND(1) < .25): a%(j% + s%) = d%: c% = c% + 8 * d%: OUT 190, c%: NEXT j%: NEXT y%
+500 REM The next generation from a% into b%, a tile at a time,
+510 REM shown as it is made. Each column's sum over the two cell
+520 REM lines and the line above is in la%, ma%, xa% and ra%, left
+530 REM of the tile, its left, its right and right of it; the sum
+540 REM over the two lines and the line below in lb% to rb%.
+550 REM t% counts a cell and its eight neighbours: with t% = 3 it
+560 REM lives, with t% = 4 it stays as it is. c% gathers the tile
+570 REM from the bottom right cell to the top left
+580 FOR y% = 1 TO ht%: OUT 191, u%(y%): OUT 191, v%(y%): k% = (y% + y% - 1) * s%
+590 d% = a%(k% + 1) + a%(k% + q%): ma% = d% + a%(k% - p%): mb% = d% + a%(k% + o%): la% = 0: lb% = 0
+600 FOR j% = k% + 2 TO k% + w% STEP 2: d% = a%(j%) + a%(j% + s%): xa% = d% + a%(j% - s%): xb% = d% + a%(j% + z%)
+610 d% = a%(j% + 1) + a%(j% + q%): ra% = d% + a%(j% - p%): rb% = d% + a%(j% + o%)
+620 t% = mb% + xb% + rb%: n% = 0: IF t% = 3 THEN n% = 1 ELSE IF t% = 4 THEN n% = a%(j% + s%)
+630 b%(j% + s%) = n%: c% = n%: t% = lb% + mb% + xb%: n% = 0: IF t% = 3 THEN n% = 1 ELSE IF t% = 4 THEN n% = a%(j% + p%)
+640 b%(j% + p%) = n%: c% = c% + c% + n%: t% = ma% + xa% + ra%: n% = 0: IF t% = 3 THEN n% = 1 ELSE IF t% = 4 THEN n% = a%(j%)
+650 b%(j%) = n%: c% = c% + c% + n%: t% = la% + ma% + xa%: n% = 0: IF t% = 3 THEN n% = 1 ELSE IF t% = 4 THEN n% = a%(j% - 1)
+660 b%(j% - 1) = n%: c% = c% + c% + n%: OUT 190, c%: la% = xa%: ma% = ra%: lb% = xb%: mb% = rb%: NEXT j%: NEXT y%
+670 GOSUB 900: IF k$ = "Q" OR k$ = "q" THEN 1000
+680 IF k$ = "R" OR k$ = "r" THEN 470
+690 REM The same from b% back into a%
+700 FOR y% = 1 TO ht%: OUT 191, u%(y%): OUT 191, v%(y%): k% = (y% + y% - 1) * s%
+710 d% = b%(k% + 1) + b%(k% + q%): ma% = d% + b%(k% - p%): mb% = d% + b%(k% + o%): la% = 0: lb% = 0
+720 FOR j% = k% + 2 TO k% + w% STEP 2: d% = b%(j%) + b%(j% + s%): xa% = d% + b%(j% - s%): xb% = d% + b%(j% + z%)
+730 d% = b%(j% + 1) + b%(j% + q%): ra% = d% + b%(j% - p%): rb% = d% + b%(j% + o%)
+740 t% = mb% + xb% + rb%: n% = 0: IF t% = 3 THEN n% = 1 ELSE IF t% = 4 THEN n% = b%(j% + s%)
+750 a%(j% + s%) = n%: c% = n%: t% = lb% + mb% + xb%: n% = 0: IF t% = 3 THEN n% = 1 ELSE IF t% = 4 THEN n% = b%(j% + p%)
+760 a%(j% + p%) = n%: c% = c% + c% + n%: t% = ma% + xa% + ra%: n% = 0: IF t% = 3 THEN n% = 1 ELSE IF t% = 4 THEN n% = b%(j%)
+770 a%(j%) = n%: c% = c% + c% + n%: t% = la% + ma% + xa%: n% = 0: IF t% = 3 THEN n% = 1 ELSE IF t% = 4 THEN n% = b%(j% - 1)
+780 a%(j% - 1) = n%: c% = c% + c% + n%: OUT 190, c%: la% = xa%: ma% = ra%: lb% = xb%: mb% = rb%: NEXT j%: NEXT y%
+790 GOSUB 900: IF k$ = "Q" OR k$ = "q" THEN 1000
+800 IF k$ = "R" OR k$ = "r" THEN 470
+810 GOTO 580
+900 REM Count the generation under the field and read a key
+910 g% = g% + 1: t$ = "GENERATION" + STR$(g%): CALL vw, hl = n, de = t$, bc = LEN(t$)
+920 k$ = INKEY$: RETURN
+1000 CALL vi, b = 0
+1010 PRINT g%; "GENERATIONS"
+1020 END

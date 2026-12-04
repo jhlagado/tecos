@@ -6,7 +6,7 @@
 // node tools/run-life.mjs TECOS [GENERATIONS] [PNG-DIR]
 // BAZ_DIST names another directory holding BAZ.COM, BAZC.COM and
 // BAZC.RTL; the default is dist. WAYS picks bazc, baz or both. LIFE
-// names another program, such as examples/LIFE2.BAS.
+// names another program, such as examples/BOUNCE.BAS.
 // TECOS is a Tecos checkout with its dist built: the ROM, its symbols
 // and the starter card. LIFE calls the ROM's video service and the
 // PICO console through the BF40h entry, which the harness's pinned
