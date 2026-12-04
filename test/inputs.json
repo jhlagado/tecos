@@ -64,12 +64,12 @@
     "LIFE.BAS": {
       "env": "LIFE_BAS",
       "default": "../baz/examples/LIFE.BAS",
-      "source": "jhlagado/baz 4624796, examples/LIFE.BAS",
+      "source": "jhlagado/baz fba1c2e, examples/LIFE.BAS",
       "repo": "jhlagado/baz",
-      "commit": "46247960db2512e7dc107da57111a6e02b762def",
+      "commit": "fba1c2e90fa9e7b80f7630183c56701f467a269c",
       "path": "examples/LIFE.BAS",
-      "bytes": 5330,
-      "sha256": "133023f4bed739cff87f7c64aa5db68030d104c59a19189b80db6943e5e13d6f"
+      "bytes": 3456,
+      "sha256": "b2321beee3acc7f2324309d75eb76c1238b7d93e7b3e97148525f6153c13ca90"
     },
     "MON3.SVC": {
       "env": "MON3_SVC",
