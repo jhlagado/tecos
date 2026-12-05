@@ -13,7 +13,7 @@ business programs on disk systems. Baza does not try to match all of it.
 
 ## Reaching the hardware
 
-Both can drive the TEC-1G's hardware, the PICO9918 included. Tested on the
+Both can drive the TEC-1G's hardware, the VDP included. Tested on the
 emulated machine:
 
 | Ability | BASIC-80 | Baza |

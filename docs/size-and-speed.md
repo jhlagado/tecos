@@ -133,7 +133,7 @@ statements:
 | String assignments | 15 | 709 |
 | `DATA` | 10 | 535 |
 
-Its `CALL`s to the PICO services do not run in this harness, as for the
+Its `CALL`s to the VDP services do not run in this harness, as for the
 four `CALL` cases the native suite already fails, so the loop was
 profiled with them and the `INP(191)` frame wait taken out: its logic is
 about 39,400 cycles a pass, 10 ms of a 17 to 20 ms frame, before the

@@ -1,6 +1,6 @@
-10 REM Life on the PICO9918: R new field, Q quit
+10 REM Life on the VDP: R new field, Q quit
 20 DEF CALL vi = ROM 3: DEF CALL gl = ROM 17
-30 DEF CALL vr = "PICO", 3, 8: DEF CALL vf = "PICO", 3, 9: DEF CALL vw = "PICO", 3, 10
+30 DEF CALL vr = "VDP", 3, 8: DEF CALL vf = "VDP", 3, 9: DEF CALL vw = "VDP", 3, 10
 40 w% = 32: h% = 24: s% = w% + 2: z% = s% + s%: p% = s% - 1: q% = s% + 1: o% = z% + 1
 50 wt% = w% / 2: ht% = h% / 2: nn% = s% * (h% + 2)
 60 DIM a%(nn% + nn%), u%(ht%), v%(ht% + ht%)

@@ -87,11 +87,11 @@ every departure from the reference, and
 - **Machine code:** `DEF CALL` names a Tecos ROM service, an entry of a
   service in memory or an address, `CALL` runs it with registers loaded
   and `REG` reads what it returned. `VARPTR` gives a variable's address. This is how a program drives the
-  PICO9918 or makes a sound. See [docs/call.md](docs/call.md) and
+  VDP or makes a sound. See [docs/call.md](docs/call.md) and
   `examples/BOUNCE.BAS`.
 - **Speed:** integer variables in simple statements compile to 16-bit
   code. [docs/speed.md](docs/speed.md) says which forms are fast and what
-  each operation costs. `examples/LIFE.BAS`, Life on the PICO9918,
+  each operation costs. `examples/LIFE.BAS`, Life on the VDP,
   runs about nine times as fast compiled as under BAZ
   ([docs/life.md](docs/life.md)).
 

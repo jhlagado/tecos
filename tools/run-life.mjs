@@ -9,7 +9,7 @@
 // names another program, such as examples/BOUNCE.BAS.
 // TECOS is a Tecos checkout with its dist built: the ROM, its symbols
 // and the starter card. LIFE calls the ROM's video service and the
-// PICO console through the BF40h entry, which the harness's pinned
+// VDP console through the BF40h entry, which the harness's pinned
 // Tecos predates.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';

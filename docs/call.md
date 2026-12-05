@@ -2,14 +2,14 @@
 
 A Baza program can call machine code: the Tecos ROM's services, a service
 loaded into memory, or a routine at an address. This is how a BASIC program
-reaches hardware such as the PICO9918 video processor without new graphics
+reaches hardware such as the VDP, the TMS9918A video display processor, without new graphics
 statements in the language. `examples/BOUNCE.BAS` is a complete example.
 
 ## Naming a routine: DEF CALL
 
 ```basic
 10 DEF CALL vi = ROM 3
-20 DEF CALL vw = "PICO", 3, 10
+20 DEF CALL vw = "VDP", 3, 10
 30 DEF CALL my = 40000
 ```
 
@@ -21,7 +21,7 @@ statements in the language. `examples/BOUNCE.BAS` is a complete example.
   the entry table of the service record NAME, of that version or later.
   The ROM's `TNFIND` service finds the record when the `DEF CALL` runs. If
   there is none, the `DEF CALL` stops the program with UNDEF'D FUNCTION.
-  The PICO9918 console's record is `PICO`. Its entries 8 to 11 write a VDP
+  The VDP console's record is `VDP`. Its entries 8 to 11 write a VDP
   register, fill VRAM, copy RAM to VRAM and copy VRAM to RAM.
 - **An expression** is an address, -32768 to 65535, as for `POKE`. With
   `VARPTR`, a routine can live in an array:
@@ -64,7 +64,7 @@ particular value. The routine may change any register but must return
 with the stack as it found it.
 
 A program that has run `DEF CALL` may hold the display: Tecos hides the
-console while the PICO9918 is claimed. So when such a program stops on a
+console while the VDP is claimed. So when such a program stops on a
 run-time error, the error exit asks Tecos whether the display is claimed
 and, if it is, gives it back before printing the message, so the message is
 seen. An error that `ON ERROR` traps changes nothing.

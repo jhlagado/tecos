@@ -1,13 +1,13 @@
-10 REM Bounce: sprites on the PICO9918 from BAZ BASIC
+10 REM Bounce: sprites on the VDP from BAZ BASIC
 20 REM Tap A left, D right, W up or S down, or use the
 25 REM arrow keys. Q quits
 30 REM The ROM services: video claims the screen,
 40 REM tone beeps and the font gives its address
 50 DEF CALL vi = ROM 3: DEF CALL bp = ROM 4: DEF CALL ft = ROM 15
-60 REM The PICO console's VDP entries: register,
+60 REM The VDP console's entries: register,
 70 REM fill VRAM and copy RAM to VRAM
-80 DEF CALL vr = "PICO", 3, 8: DEF CALL vf = "PICO", 3, 9
-90 DEF CALL vw = "PICO", 3, 10
+80 DEF CALL vr = "VDP", 3, 8: DEF CALL vf = "VDP", 3, 9
+90 DEF CALL vw = "VDP", 3, 10
 100 CALL vi, b = 1
 110 REM Graphics I with 16x16 sprites: names at &H1800,
 120 REM colours &H2000, sprites &H1B00, their patterns &H3800
@@ -33,7 +33,7 @@
 320 CALL vf, hl = l, de = 1, a = 8: CALL vf, hl = l + 31, de = 1, a = 8: NEXT
 330 FOR i = 1 TO 40: r = 2 + INT(RND(1) * 20): c = 1 + INT(RND(1) * 30)
 340 CALL vf, hl = 6144 + 32 * r + c, de = 1, a = 1 + INT(RND(1) * 2): NEXT
-350 t$ = " BAZ BASIC ON THE PICO9918 "
+350 t$ = " BAZ BASIC ON THE VDP "
 360 CALL vw, hl = 6146, de = t$, bc = LEN(t$)
 370 REM Sprite patterns: a ball and a ship
 380 s$ = "": FOR i = 1 TO 64: READ v: s$ = s$ + CHR$(v): NEXT

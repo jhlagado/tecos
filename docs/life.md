@@ -1,6 +1,6 @@
 # LIFE
 
-`examples/LIFE.BAS` runs Conway's Game of Life on the PICO9918 in Graphics I.
+`examples/LIFE.BAS` runs Conway's Game of Life on the VDP in Graphics I.
 The field is 32 x 24 cells with a dead edge, four cells to each 8 x 8
 tile: 16 x 12 tiles, each holding a 2 x 2 block. Live cells are yellow
 3 x 3 squares, the wall is blue, and a title and a generation counter
@@ -42,7 +42,7 @@ drawing on the shown one, so a generation takes as long as it did.
 
 The program uses the Tecos ROM services through `CALL`: service 3 claims
 the display and gives it back, service 17 gives each character's rows for
-the font, and the PICO console's entries set the VDP's registers, fill
+the font, and the VDP console's entries set the VDP's registers, fill
 VRAM and copy RAM to it. It needs a Tecos with the BF40h entry and ABI 5.2
 or later; the harness's pinned Tecos predates both.
 
