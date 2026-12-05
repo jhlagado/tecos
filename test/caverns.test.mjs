@@ -6,6 +6,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {ROOT,boot,starterOn,volume} from './lib/fixtures.mjs';
+import {check,pinned} from './lib/inputs.mjs';
 const read=p=>readFileSync(resolve(ROOT,p));
 const json=p=>JSON.parse(read(p));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -32,7 +33,8 @@ let compiled;
 function compileBasic(){
  if(!compiled){
   assert.equal(sha(read('programs/CAVERNS.BAS')),basic.sourceSha256,'regenerate BASIC debug fixture after source edits');
-  assert.equal(sha(read('.inputs/BAZC.COM')),basic.compilerSha256);
+  const bazc=pinned('BAZC.COM');check(bazc);
+  assert.equal(sha(readFileSync(bazc.path)),basic.compilerSha256);
   const image=card(),m=boot(image,{tms:true,matrix:true,width:80});
   assert.match(keys(m,'bazc caverns'),/COM written/,'compiles with the shell resident');
   compiled=volume(image,'A').read('CAVERNS.COM');

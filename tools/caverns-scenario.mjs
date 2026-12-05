@@ -68,6 +68,8 @@ export function runtimeFooter(bytes){
  assert.equal(bytes.readUInt16LE(offset+4),address+10,'runtime image end');
  assert.ok(bytes.readUInt16LE(offset+6)>=768&&address+10+bytes.readUInt16LE(offset+6)<=65535,'runtime stack reserve');
  assert.equal(bytes.readUInt16LE(offset+8),start,'runtime startup identity');
+ // LD SP,nn gives the footer check a stack inside the runtime's own image.
+ if(sp===3){const top=bytes.readUInt16LE(at+4);assert.ok(top>start&&top<=address,'startup stack within runtime');}
  return {address,offset,pointer,cell,start};
 }
 export async function buildLauncher(){
