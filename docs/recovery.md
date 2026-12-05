@@ -103,7 +103,7 @@ call cadence or background progress guarantee.
 Required console input drains the queue, subject to reported errors. BIOS
 CONST and raw reader entry provide ordinary opportunities, not mandatory
 complete drains. A replacement CONIN hook owns the input behaviour it
-replaces. TONE has its entry opportunity and no new long-call deadline.
+replaces.
 
 Closing a modified file completes its directory work under CP/M rules;
 committing record data alone does not finish an unclosed new file's metadata.

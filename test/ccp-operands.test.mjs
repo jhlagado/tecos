@@ -49,7 +49,12 @@
 // traces of 90ec6e8 and this build paired row by row: the same output,
 // peaks, call count, functions, FCB bytes and texts, each buffer one byte
 // higher (the line buffer at B72Fh and COPY's FCB at B70Bh), which also
-// moves the stale E logged with function 33. Emulator evidence.
+// moves the stale E logged with function 33. At card 37 the shell's ten
+// COPY rows were retaken again from traces of faabc28 and this build paired
+// row by row: the same output, peaks, call count, functions, FCB bytes and
+// texts, the line buffer and COPY's FCB 3 bytes higher (B7FBh and B81Fh)
+// behind the NO OVERLAY line's CRLF, and function 33's stale E with them.
+// Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

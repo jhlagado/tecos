@@ -32,8 +32,8 @@ prompt's reading of the volume labels with every cache line changed and
 kept, 34 (`test/shell.test.mjs` and `test/shell2.test.mjs`, which read a guard
 pattern laid under it); no path may use more than 36. It declares none of
 the BDOS's, BIOS's or CCP's stacks, so `GLCD.SVC` and `MON3.SVC` install
-beside it. With the shell alone the word at 0006h is B000h on the starter
-card, a TPA of 44,800 bytes. It parses names with the ROM's `TN_PARSE`, pages
+beside it. With the shell alone the word at 0006h is B100h on the starter
+card, a TPA of 45,056 bytes. It parses names with the ROM's `TN_PARSE`, pages
 with `TN_PAGE` and shows its prompt with `TN_PRMPT`, and its `INIT` refuses a
 ROM before ABI 5.6.
 

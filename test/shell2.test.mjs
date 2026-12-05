@@ -1106,13 +1106,13 @@ test("S2-13 docs", () => {
   assert.doesNotMatch(recovery, /Only warm boot drops a flushed line that still fails/, "warm boot retains failed acknowledged data");
   const shell = flat("docs/shell.md");
   for (const s of ["`CD NAME`", "`CD D:NAME`", "`CD ?`", "`B:GAMES>`", "`C:>`", "`CLS`", "`ECHO text`", "`PAUSE`", "`DIR /W` is the fast listing", "a file over 32 KiB on a G2M or G8M volume", "is shown at the next prompt", "BDOS 14 and comes back with no warm boot", "Power off and on gives the card's own drives",
-    "a TPA of 44,800 bytes"])
+    "a TPA of 45,056 bytes"])
     assert.ok(shell.includes(s), `shell.md: ${s}`);
   const container = flat("docs/container-format.md");
   assert.match(container, /\| 15 \| 1 \| Reserved: written zero, never read/);
   assert.doesNotMatch(container, /--volume [^ ]*:wb/, "no :wb taught");
   const compat = flat("docs/compatibility.md");
-  for (const s of ["47,152 bytes", "44,800", "43,776"]) assert.ok(compat.includes(s), `compatibility.md: ${s}`);
+  for (const s of ["47,152 bytes", "45,056", "44,032"]) assert.ok(compat.includes(s), `compatibility.md: ${s}`);
   assert.doesNotMatch(compat, /46,564|45,568 is the least/, "the old ceiling's figures gone");
   assert.match(flat("docs/mon3.md"), /from `AE00h` to `9B00h`, and the TPA from 44,288 bytes to \*\*39,424\*\*/);
   assert.match(flat("docs/mon3.md"), /it is `9800h`, a TPA of \*\*38,656\*\*/);

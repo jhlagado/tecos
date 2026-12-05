@@ -12,7 +12,7 @@
 
 ABITAB    EQU   $C003
 
-; The major version this speaks: 5.
+; The major version this speaks: 6.
 
 ABIMAJ    EQU   $C006
 
@@ -50,7 +50,7 @@ START:
   call SAY
 
 ; Is this Tecos? Its table starts
-; "TNA", and this program needs major 5.
+; "TNA", and this program needs major 6.
 
   ld hl,ABITAB   ; table's address
   ld de,TNA      ; against the signature

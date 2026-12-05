@@ -352,10 +352,9 @@ entry into the OS is reserved by these bounds.
 
 The base's paths include the shell's: the serial, PICO9918 and GLCD runs and the
 lines of pieces run with `SHELL.SVC` holding the prompt, as the starter card
-boots. Its `LINE` and `PAGE` are called on the CCP's stack and move at once to
-the shell's own 48-byte stack; `HREC` and `HSTORE` run on the BDOS's, 6 bytes
-deep. It declares 6, 0 and 0, and `GLCD.SVC` 2, 0 and 6, so the two together
-take the whole of the BDOS's and the CCP's limits ([shell.md](shell.md)).
+boots. Its `LINE` is called on the CCP's stack and moves at once to the
+shell's own 48-byte stack. It declares 0, 0 and 0, and `GLCD.SVC` 2, 0 and 6
+([shell.md](shell.md)).
 `test/shell.test.mjs` runs the census with the shell alone and with `GLCD.SVC`
 and `MON3.SVC`, and reads a guard pattern under the shell's own stack.
 

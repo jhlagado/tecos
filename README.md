@@ -14,7 +14,7 @@ ROM table at `C003h`.
   whose two halves, EXPAND 0 and EXPAND 1, share the window at
   `8000h–BFFFh`. CP/M programs get a TPA from `0100h` of 47,152 bytes on the
   starter card with nothing loaded, its four drives' vectors taken; the card's
-  `STARTUP.CMD` loads the shell, `SHELL.SVC`, which leaves 44,800, and 43,776
+  `STARTUP.CMD` loads the shell, `SHELL.SVC`, which leaves 45,056, and 44,032
   with the GLCD's driver too.
   EXPAND 1 is Tecos's own: its block cache. Tecos says so at boot and stops if either half
   is missing.
@@ -82,12 +82,13 @@ page; no test here drives a browser. `playwright` stays pinned in
 the browser that version expects.
 
 Assembly, media and tests select each application input, TED from TED, TAS
-from TAS and `BAZC.COM`, `BAZC.RTL` and `BOUNCE.BAS` from Baza, from an
+from TAS and `BAZC.COM`, `BAZC.RTL` and `BOUNCE.BAS` from BAZ, from an
 explicit `TED_COM`, `TAS_COM`, `BAZC_COM`, `BAZC_RTL` or `BOUNCE_BAS`, then
 `.inputs/NAME`, then the sibling paths `../ted/dist/TED.COM`,
-`../tas/dist/TAS.COM`, `../baza/dist/BAZC.COM`, `../baza/dist/BAZC.RTL`
-and `../baza/examples/BOUNCE.BAS`. `npm run media` needs all five to build
-the card. Baza's repository is private: without access to it, put the three
+`../tas/dist/TAS.COM`, `../baz/dist/BAZC.COM`, `../baz/dist/BAZC.RTL`
+and `../baz/examples/BOUNCE.BAS`. `npm run media` needs these and the other
+pinned inputs in `test/inputs.json` to build the card; `npm run inputs`
+fetches them. BAZ's repository is private: without access to it, put its
 pinned files, from someone who has it, in `.inputs/`. A selected override
 or local file must match its pin and cannot fall through to another file.
 Input setup fetches the pinned local binary when a legacy sibling is stale.

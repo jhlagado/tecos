@@ -195,6 +195,7 @@ OVNO:
   pop af         ; the entry
   or a
   jp z,HAND      ; DIR: the ROM's
+  call CRLF      ; off the typed line
   ld de,OVMSG
   jp ERRMSG      ; code FF00h
 

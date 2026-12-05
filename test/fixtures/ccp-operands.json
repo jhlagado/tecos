@@ -299,70 +299,70 @@
     {
       "input": "COPY",
       "output": "COPY\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "78143a20f55b1321c0c1c7b625bbb89406f8404970e0fd8c8c15bb46d50f376c",
+      "calls": "d37b154f472250c8b499785538caeb80a5201ad578ba4840b4fdc8f5b090f860",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT",
       "output": "COPY HELLO.TXT\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "78143a20f55b1321c0c1c7b625bbb89406f8404970e0fd8c8c15bb46d50f376c",
+      "calls": "d37b154f472250c8b499785538caeb80a5201ad578ba4840b4fdc8f5b090f860",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY <",
       "output": "COPY <\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "78143a20f55b1321c0c1c7b625bbb89406f8404970e0fd8c8c15bb46d50f376c",
+      "calls": "d37b154f472250c8b499785538caeb80a5201ad578ba4840b4fdc8f5b090f860",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT <",
       "output": "COPY HELLO.TXT <\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "78143a20f55b1321c0c1c7b625bbb89406f8404970e0fd8c8c15bb46d50f376c",
+      "calls": "d37b154f472250c8b499785538caeb80a5201ad578ba4840b4fdc8f5b090f860",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT HELLO.TXT",
       "output": "COPY HELLO.TXT HELLO.TXT\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "78143a20f55b1321c0c1c7b625bbb89406f8404970e0fd8c8c15bb46d50f376c",
+      "calls": "d37b154f472250c8b499785538caeb80a5201ad578ba4840b4fdc8f5b090f860",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY NOFILE.TXT B:",
       "output": "COPY NOFILE.TXT B:\r\r\nNO SOURCE\r\n\r\nA:SYSTEM>",
-      "calls": "aa64681db4d00423df44a3ff871f4ae64f0a251f4bcbbfdb4e45335ad0ff9b76",
+      "calls": "dd0e00a6db6ffa99aca36ddd9f24216fadbfa90264dd2bfdacae35456558543f",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT C:",
       "output": "COPY HELLO.TXT C:\r\r\n\r\nBdos Err On C: R/O\r\nA:SYSTEM>",
-      "calls": "98e9bffb4aa8a92780846ea8b7497e05318e2bce39cd76a0ccdf2b0cfd52307e",
+      "calls": "6c233fc3541e30d73bfcb86101e95e23883043c8a80a1fbfda2fdca0a25ba638",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY BIG.BIN B:",
       "output": "COPY BIG.BIN B:\r\r\nWRITE ERROR\r\n\r\nA:SYSTEM>",
-      "calls": "163f3102f7f409fea629349c45d626f931e10d9b664c1917abd13af59426b329",
+      "calls": "7dc1c6f1adfad679c46144540e7a02e26d70ca1a19794e253bdc6725f303789d",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT B:SMALL.TXT",
       "output": "COPY HELLO.TXT B:SMALL.TXT\r\r\nWRITE ERROR\r\n\r\nA:SYSTEM>",
-      "calls": "fde164786425c8da1caca8b80efe58d8aa7748ae170bd1793e2921a60c7f1f49",
+      "calls": "b546923e37c88cb8e51c1cbde41c97244873f3e5f3926cd51ab45fb042613dfa",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT D:",
       "output": "COPY HELLO.TXT D:\r\r\nCANNOT MAKE DEST\r\n\r\nA:SYSTEM>",
-      "calls": "46ce1be88b2ae07da615aef2caa071846c18a8db5f37c9d960ffa2514364afd9",
+      "calls": "27bc1fb5b8dc71a1f6e1079b1042afcb2df5dca2ac3d805b38458caafdfce97a",
       "peak": 4,
       "shell": true
     }
