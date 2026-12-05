@@ -200,9 +200,9 @@ export function compareLabels(base, moved, { renames = {}, markers = [] } = {}) 
 /**
  * Lines in DIR/src that name any of NAMES as a whole word, without regard to
  * case. History (.md) and generated files are outside, and so is a mention of
- * drivers/glcd.asm, the GLCD driver's own file, which keeps its name.
+ * services/glcd.asm, the GLCD driver's own file, which keeps its name.
  */
-export function searchNames(dir, names, { scope = ["src"], outside = [/\.md$/i, /^src\/gen\//], allowed = ["drivers/glcd.asm"] } = {}) {
+export function searchNames(dir, names, { scope = ["src"], outside = [/\.md$/i, /^src\/gen\//], allowed = ["services/glcd.asm"] } = {}) {
   const escaped = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const term = new RegExp(`(?<![\\w.])(${escaped.join("|")})(?![\\w])`, "i");
   const hits = [];

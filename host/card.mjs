@@ -1,7 +1,7 @@
 // What the web host needs of a card: the startup file's display pieces and a
-// word for a card that can't drive the display chosen. The PICO9918's console is
-// the ROM's (KS39), so the page writes no driver for it: its width is a
-// CON PICO WIDTH line for every explicit host selection.
+// word for a card that can't drive the display chosen. The GLCD's console is
+// the ROM's (KD-485), so the page writes no line for it; the VDP's is VDP.SVC,
+// which a CON VDP WIDTH line loads and sets for every explicit selection.
 
 import { findVolume, parseContainer, volumePayload } from "../tools/lib/container.mjs";
 import { CpmError, CpmVolume } from "../tools/lib/cpmfs.mjs";
@@ -9,11 +9,12 @@ import { DHLEN, entersOnInstall, FORMAT } from "../tools/lib/svc-format.mjs";
 import { fromLatin1, toLatin1 } from "../tools/lib/bytes.mjs";
 
 // A display piece of a startup line, under either type: a card whose files were
-// renamed by hand still has its .DRV lines, and an older card its PICO.SVC; and
-// a width line, the page's own CON PICO or a user's CON CRT, which would
-// override the selector's width if it stayed.
-const DISPLAY_PIECE = /^:?((PICO(40|32)?|GLCD)\.(SVC|DRV)|CON +(PICO|CRT):? +\d+)$/i;
-const OLD_DISPLAY = /^(PICO(40|32)?|GLCD)\.DRV$/;
+// renamed by hand still has its .DRV lines, an older card its PICO.SVC or
+// GLCD.SVC, and a newer one VDP.SVC; and a width line, the page's own CON VDP
+// (an older card's CON PICO) or a user's CON CRT, which would override the
+// selector's width if it stayed.
+const DISPLAY_PIECE = /^:?((PICO(40|32)?|VDP|GLCD)\.(SVC|DRV)|CON +(PICO|VDP|CRT):? +\d+)$/i;
+const OLD_DISPLAY = /^(PICO(40|32)?|VDP|GLCD)\.DRV$/;
 
 /** A:'s volume, read-only as its descriptor says. Its files are user 0's: the ROM loads from there. */
 function driveA(image) {
@@ -24,7 +25,7 @@ function driveA(image) {
 const userZero = (a) => a.list({ user: 0 });
 
 /** The file a card needs for DISPLAY, "tms" or "glcd": none for the ROM's console. */
-export const displayFile = (display) => (display === "tms" ? null : "GLCD.SVC");
+export const displayFile = (display) => (display === "tms" ? "VDP.SVC" : null);
 
 /** Why the card can't show DISPLAY, or null. */
 export function cardProblem(image, display) {
@@ -196,9 +197,9 @@ function withoutDisplay(lines) {
 
 /**
  * Make STARTUP.CMD's first lines SHELL.SVC and DISPLAY's, leaving the rest:
- * GLCD.SVC for the GLCD, CON PICO WIDTH for every PICO9918 width. The ROM runs
- * the first line only and the shell the rest, so a card without SHELL.SVC gets
- * the display's line first. True if it changed.
+ * none for the GLCD, the ROM's console, and CON VDP WIDTH for every VDP width.
+ * The ROM runs the first line only and the shell the rest, so a card without
+ * SHELL.SVC gets the display's line first. True if it changed.
  */
 export function setDisplayLine(image, display, width = 80) {
   const a = driveA(image);
@@ -207,10 +208,10 @@ export function setDisplayLine(image, display, width = 80) {
   const shell = files.some((f) => f.name === "SHELL.SVC");
   const old = had ? toLatin1(a.read("STARTUP.CMD")).split("\x1a")[0] : "";
   const rest = withoutDisplay(old.split(/\r?\n/));
-  // The chosen display's line alone: CON UC1 loads GLCD.SVC itself, and a line
-  // for it on the page's board with both would only give way.
-  const display1 = display === "tms" ? `CON PICO ${width}` : displayFile(display);
-  const first = shell ? ["SHELL.SVC", display1] : [display1];
+  // The chosen display's line alone: CON VDP loads VDP.SVC itself, and a
+  // VDP.SVC line on the page's board with both would only give way.
+  const display1 = display === "tms" ? [`CON VDP ${width}`] : [];
+  const first = shell ? ["SHELL.SVC", ...display1] : display1;
   const text = [...first, ...rest].map((l) => `${l}\r\n`).join("");
   if (text === old) return false;
   a.write("STARTUP.CMD", fromLatin1(`${text}\x1a`));

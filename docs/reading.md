@@ -23,13 +23,13 @@ the generated outputs and evidence cover.
    installed hooks can intercept calls.
 
 3. **Console and display.** [src/console.asm](../src/console.asm) selects
-   serial, PICO or GLCD routing and buffers input.
+   serial, VDP or GLCD routing and buffers input.
    [src/keyboard.asm](../src/keyboard.asm) scans the matrix.
    [src/term.asm](../src/term.asm) interprets video terminal output, while
    [src/video.asm](../src/video.asm) dispatches through driver tables.
-   [src/tms.asm](../src/tms.asm) probes the PICO9918 and
-   [src/pico.asm](../src/pico.asm) implements its console. The loaded GLCD
-   implementation is [drivers/glcd.asm](../drivers/glcd.asm).
+   [src/tms.asm](../src/tms.asm) probes the VDP and
+   [src/vdp.asm](../src/vdp.asm) implements its console. The loaded GLCD
+   implementation is [services/glcd.asm](../services/glcd.asm).
    [src/lcd.asm](../src/lcd.asm) handles the separate character LCD.
 
 4. **CP/M commands and calls.** [src/cpm/ccp.asm](../src/cpm/ccp.asm) handles
@@ -42,7 +42,7 @@ the generated outputs and evidence cover.
    directory iteration, `bdoslog.asm` for directory I/O and drive login and
    `bdoscon.asm` for console helpers and errors. All are in `src/cpm/`.
    The prompt's history, `COPY`, the pager and lines of several commands
-   are `SHELL.SVC`'s, in `drivers/shell.asm` ([docs/shell.md](shell.md)).
+   are `SHELL.SVC`'s, in `services/shell.asm` ([docs/shell.md](shell.md)).
 
 5. **Disk path.** Follow a BDOS record request through BIOS into
    [src/cache.asm](../src/cache.asm) and [src/sd.asm](../src/sd.asm).
@@ -81,7 +81,7 @@ Prefixes are local clues. Their meaning depends on the module.
 | `HWS*` | Hardware-call implementations in `services.asm`, such as `HWSLCD`. |
 | `CON*`, `KB*` | Console routing and matrix-keyboard routines in `console.asm` and `keyboard.asm`. |
 | `VT*` | Terminal/display operations and gates in `term.asm` and `video.asm`. |
-| `PI*`, `TMS*` | PICO state, tables and console routines in `ram.asm` and `pico.asm`. These names are not all callable entries. |
+| `PI*`, `TMS*` | VDP state, tables and console routines in `ram.asm` and `vdp.asm`. These names are not all callable entries. |
 | `CMD*` | CCP command handlers, such as `CMDCON` in `ccpcmd.asm`. |
 | `FN*` | BDOS function handlers, such as `FNOPEN` in `bdosfile.asm`. |
 | `SVC*` | Resident-service loading, removal and registry state in `loader.asm` and `ram.asm`. |
@@ -89,7 +89,7 @@ Prefixes are local clues. Their meaning depends on the module.
 | `SD*`, `SPI*` | SD-card operations and SPI byte-transfer helpers in `sd.asm`. |
 | `V*` | Context-dependent: video calls such as `VPUT` in `video.asm`, but volume calls such as `VFLUSH` in `volsvc.asm`. |
 
-For example, `PICOWID` is a public byte offset, 24, into the PICO entry table.
+For example, `VDPWID` is a public byte offset, 24, into the VDP entry table.
 That table slot contains the address of `TMSWID`, the routine that sets the
 console width. Clients find the table through `TN_FIND` and use the offset.
 The CCP width command in `ccpcmd.asm` shows this lookup. The implementation's

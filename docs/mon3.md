@@ -68,15 +68,14 @@ it, and `UNLOAD` or a reset removes it. `docs/services.md` gives the identity ru
 `UNLOAD` first. An older card's line with `/E` after the name still enters:
 the `/E` is only a tail, which `MON3.SVC` doesn't read.
 
-On the starter card it is 4,807 bytes of header and image in **19 pages**, 5,269
-bytes as a file with its relocation data. The starter card loads `SHELL.SVC`
-first, so the word at `0006h` goes from `AE00h` to `9B00h`, and the TPA from
-44,288 bytes to **39,424**. With `GLCD.SVC` installed too, as the GLCD
-console's startup does, it is `9800h`, a TPA of **38,656**, in any order of
-installing the three. On the starter card
-with no shell, whose three drives take the bare ROM's word to `B733h`, it goes
-from `B733h` to `A400h`, and the TPA from 46,643 bytes to 41,728, and 40,960 with
-`GLCD.SVC`. The monitor, its line buffer, its FCB, its saved page
+On the starter card it takes **12 pages**, 3,093 bytes as a file with its
+relocation data. The starter card loads `SHELL.SVC` first, so the word at
+`0006h` goes from `B000h` to `A400h`, and the TPA from 44,800 bytes to
+**41,728**. On a board with a VDP and no GLCD, where the starter card's
+`VDP.SVC` line loads the VDP's console too, it is `A100h`, a TPA of
+**40,960**. On the starter card with no shell, whose three drives take the
+bare ROM's word to `B8BEh`, it goes to `AC00h`, and the TPA from 47,038 bytes
+to 43,776. The monitor, its line buffer, its FCB, its saved page
 zero and its stack are all in those pages, above anything a MON-3 program may
 load into. MON-3's graphics buffer and variables are not: they are MON-3's
 own workspace, in the TPA where MON-3 keeps them.
@@ -193,7 +192,7 @@ as held and holds `MON3>` back too. While a key is
 held the console is polled (BDOS 6 with E = FFh) and what it reads is
 dropped. On `TTY:` and `BAT:` the console reads only the serial line, so a
 held key can't reach the line and there is no wait. The poll can itself
-move CON: from `UC1:` to `TTY:`, when `GLCD.SVC` isn't in, so each pass
+move CON: from `UC1:` to `TTY:`, on a board with no GLCD, so each pass
 reads the IOBYTE again, and the wait ends there. Then a form feed gives the console back. Then come the tables'
 warning or the breakpoint's `BRK nnnn`, if there is one, then
 `MON3>`, in that order on every console, so that a video console still shows
@@ -441,17 +440,17 @@ program takes MON-3's time and 78 T more for each `RST 18h`.
 ## The GLCD console
 
 At a program's return, when CON: is `UC1:` (IOBYTE AND 3 is 3), the
-session sends the ST7920 `GLCD.SVC`'s own mode bytes, 30h, 0Ch, 01h, 34h
+session sends the ST7920 the ROM GLCD console's own mode bytes, 30h, 0Ch, 01h, 34h
 and 36h, the same as its `GLCMOD`, each followed by about 2.1 ms (8,389 T at
 4 MHz, MON-3's own count of 0140h), before the form feed. That is the basic set, the display on, DDRAM cleared, the extended set
 and graphics on, so the console's text shows again whatever the program
 left: text mode, or text in DDRAM over the graphics. It runs on every
 return, by `RET`, `RST 30h` or call 2. It runs whenever CON: is `UC1:`,
-whatever driver holds it, and also when `GLCD.SVC` has been removed and
-IOBYTE left at `UC1:`. It reads no status and uses fixed delays, so it
+whatever driver holds it, and also when IOBYTE is left at `UC1:` on a board
+with no GLCD. It reads no status and uses fixed delays, so it
 cannot hang, and with no GLCD fitted its writes go nowhere. It takes
 41,999 T, about 10.5 ms. It leaves the ST7920's reversed lines and scroll as a program set
-them, as `GLCD.SVC`'s own restore does. `EXIT` needs none of its own: its
+them, as the console's own restore does. `EXIT` needs none of its own: its
 warm boot restores the console's driver.
 
 On any other console the panel stays as the program left it, as MON-3's
@@ -481,7 +480,7 @@ its two `LD A,R` on both sides. The console's return is tested with
   and starts nothing while a write is pending, so no earlier write is lost
   with a hung program.
 - **The accepted disk hazard.** A MON-3 program that writes from the bare
-  BDOS entry through BFFFh (`B733h` on the starter, `B8F0h` on the two-volume
+  BDOS entry through BFFFh (`B8BEh` on the starter, `B87Eh` on the two-volume
   reference card) can damage the allocation vectors, workspace and RAM BIOS
   table. It can
   damage Tecos's disk tables. The protections are the flush before `GO`,

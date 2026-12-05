@@ -1,4 +1,4 @@
-; Matrix keys for PICO9918 and GLCD. The
+; Matrix keys for VDP and GLCD. The
 ; console polls port FEh by row. Key k
 ; is row k/8, bit k%8. One low address
 ; bit in the high byte picks the row.

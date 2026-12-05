@@ -1,5 +1,5 @@
 // SAMPLE.ASM (KD-177), the starter's first program: TAS builds it on Tecos
-// at ABI 5, and it runs on the PICO9918 board: hello through the BDOS, the
+// at ABI 5, and it runs on the VDP board: hello through the BDOS, the
 // screen's size from INFO, a line on the LCD, the digits and a beep, then the
 // prompt. Its table names are abi.inc's, at abi.inc's values. Emulator
 // evidence. TAS.COM is a pinned input (test/inputs.json).
@@ -23,7 +23,7 @@ test("SAMPLE.ASM's table names are abi.inc's, at abi.inc's values, and it fits t
   assert.ok(!SOURCE.includes("\t"), "spacing is independent of tab stops");
 });
 
-test("TAS builds SAMPLE on Tecos, and SAMPLE runs on the PICO9918 board and returns to the prompt", { skip: TAS.skip, timeout: 900_000 }, () => {
+test("TAS builds SAMPLE on Tecos, and SAMPLE runs on the VDP board and returns to the prompt", { skip: TAS.skip, timeout: 900_000 }, () => {
   check(TAS);
   const image = standardCard();
   const a = volume(image, "A");

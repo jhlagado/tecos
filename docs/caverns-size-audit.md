@@ -71,7 +71,7 @@ numeric results, error context and register contracts.
 
 ## TPA and the shell
 
-Measured PICO9918/80-column starter profile:
+Measured VDP/80-column starter profile:
 
 | Configuration | TPA |
 |---|---:|

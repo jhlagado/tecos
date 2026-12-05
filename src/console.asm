@@ -1,9 +1,10 @@
 ; IOBYTE CON bits select TTY serial I/O,
-; CRT PICO/matrix, BAT serial input with
+; CRT VDP/matrix, BAT serial input with
 ; discarded output or UC1 GLCD/matrix.
-; Cold PICO selection requires CDMTX
-; enable and a successful probe. Loading
-; GLCD retains active CRT. Console calls
+; Cold GLCD selection requires CDMTX
+; enable and the panel's busy flag
+; clearing. Loading VDP.SVC retains
+; active UC1. Console calls
 ; apply later route changes, falling
 ; back to TTY if the selected driver
 ; table is absent.
@@ -27,7 +28,7 @@
 ; CDMTX and tail-enter VIDINIT. Geometry
 ; and effective routing follow later
 ; selection. Changes AF/BC/DE/HL,
-; including PISTART's effects.
+; including GLCINIT's effects.
 
 CONINIT:
   ld a,$40
@@ -65,7 +66,7 @@ CONSEL:
   ret
 
 ; Select valid A=0..3. CRT/UC1 need
-; their adjacent PIVEC/GLVEC table,
+; their adjacent VDVEC/GLVEC table,
 ; otherwise fall back to TTY. BAT
 ; remains BAT. Nonvideo modes clear
 ; geometry and publish the effective
@@ -90,9 +91,9 @@ CONSWN:
   ret
 
 CONSWO:
-  add a,LOW(PIVEC)-1
-  ld l,a         ; 1: PIVEC, 3: GLVEC
-  ld h,HIGH(PIVEC)
+  add a,LOW(VDVEC)-1
+  ld l,a         ; 1: VDVEC, 3: GLVEC
+  ld h,HIGH(VDVEC)
   ld a,(hl)
   inc hl
   ld h,(hl)
@@ -490,6 +491,12 @@ BRDWT:
 
 BRDRX:
   ret
+
+; CONRST puts CON: back to the effective
+; mode after a refusal (KD-485).
+
+CONRST:
+  ld a,(CONMOD)
 
 ; Store valid A=0..3 in CONMOD and pass
 ; it in B to CONFLD. B retains the mode.

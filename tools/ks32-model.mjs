@@ -249,7 +249,7 @@ const GOOD = 'ORG $100\nLD DE,MSG\nLD C,9\nCALL 5\nRET\nMSG: DB "X RAN",13,10,"$
 const SOURCES = { fails: GOOD.replace("CALL 5", "CALL NOWHERE"), assembles: GOOD };
 const WALK = "era x.com!edit x.asm!atom x!:x";
 
-/** The walk on the PICO9918 and matrix keyboard, X.COM a stale RET at the start: the screen at the prompt after it. */
+/** The walk on the VDP and matrix keyboard, X.COM a stale RET at the start: the screen at the prompt after it. */
 async function walk(t, job) {
   const { fx } = t;
   const inputs = await import(pathToFileURL(resolve(job.dir, "test/lib/inputs.mjs")).href);

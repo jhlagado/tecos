@@ -25,7 +25,7 @@ const text = (dir, f) => readFileSync(resolve(dir, f), "utf8");
 
 // ---- In a worker --------------------------------------------------------------
 
-/** Each numbered service called through ABICALL on a PICO9918 board: its result and the most it took below its return address. */
+/** Each numbered service called through ABICALL on a VDP board: its result and the most it took below its return address. */
 async function services(job) {
   const t = await M.inTree(job.dir);
   const { fx } = t;

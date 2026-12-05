@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ABI, boot, standardCard } from "./lib/fixtures.mjs";
 
-const boards = [80, 40, 32, "glcd"]; // the PICO9918 at each width, and the GLCD
+const boards = [80, 40, 32, "glcd"]; // the VDP at each width, and the GLCD
 const depths = {};
 function start(board) {
   return boot(standardCard(), { width: board === "glcd" ? 80 : board, tms: board !== "glcd", matrix: true });

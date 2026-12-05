@@ -1,6 +1,6 @@
-; PICO9918 presence probe. BEh is VRAM
+; VDP presence probe. BEh is VRAM
 ; data, BFh control. Console and
-; graphics entries are in pico.asm.
+; graphics entries are in vdp.asm.
 
 
 ; Probe VRAM 3FFFh with 5Ah then A5h.

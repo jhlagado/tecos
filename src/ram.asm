@@ -78,31 +78,27 @@ DIRBUF: DS 128
 CSVDUM: DS 2     ; CKS=0 placeholder
 STUBAD: DS 2
 
-; ROM console block in PICO.SVC's
-; version 3 order. Its first 39 bytes
-; are PITPL. Offsets: width 14, PICOWID
-; 24, record 26, version 36, drawn 41,
-; shown 42. Page bytes hold 0 or PITPG.
-; CPMINIT does not clear it. PISTART
-; copies PITPL then TMSW sets width,
-; page state and 24 row addresses. That
-; copy excludes PITIE at offset 39:
-; cold clear initialises it. Real boot
-; clears it through PIICLR. Width stays.
+; ROM GLCD console state. GLTEXT holds
+; 21x8 cells in row order, bit 7 for
+; reverse; selection clears it. At
+; GLCSETA/GLCCMP use, GLY=0..63 and
+; GLW=0..7. After eight pixel rows,
+; GLY=8*B+8. GLROWP is set per
+; operation. GLCACH holds up to four
+; glyphs, a word's. Shared scratch is
+; not re-entrant.
 
-PIBLK: DS 14     ; seven vector words
-PIWID: DS 12     ; columns, rows, five
-                 ; entries
-PIREC: DS 13     ; 13-byte registry tail
-PITIE: DS 1      ; tracked supported IE
-  DS 1           ; remaining LBUF pad:
-                 ; keeps shown at 42
-PITPD: DS 1      ; drawn: 0 or PITPG
-PITPS: DS 1      ; shown: 0 or PITPG
-PIMV: DS 1       ; 1 builds hidden page
-PITPG: DS 1      ; page offset high byte
-PIREGP: DS 2     ; width's ROM registers
-PIROWT: DS 48    ; 24 LE row addresses
+GLTEXT: DS GLCOLS*GLROWS
+GLY: DS 1
+GLW: DS 1
+GLROWP: DS 2
+GLOFF: DS 1      ; signed cell offset
+                 ; from word edge
+GLWN: DS 1       ; busy polls left
+GLOUT: DS 1      ; byte over polling
+GLCACH: DS 32    ; four glyphs' rows
+GLB: DS 1        ; GLCWD's row
+GLE: DS 1        ; and its last word
 
 ; These 33 mount scratch bytes precede
 ; RAMBIOS. 14 more follow the BIOS
@@ -390,15 +386,15 @@ KBD: DS 1        ; prior key, FFh none
 KBTN: DS 1       ; pending tail bytes
 KBTP: DS 2       ; next tail byte, ROM
 
-; Console table pointers. PIVEC points
-; to the ROM console's PIBLK in RAM, 0
-; if absent. GLVEC holds a resident UC1
-; table or 0. CONSW indexes this word
+; Console table pointers. VDVEC points
+; to VDP.SVC's resident CRT table, 0 if
+; absent. GLVEC holds the ROM's GLTPL
+; once GLCINIT finds the GLCD, or 0. CONSW indexes this word
 ; pair with modes 1 and 3. Both words
 ; must share a page. Installed tables
 ; must remain valid.
 
-PIVEC: DS 2
+VDVEC: DS 2
 GLVEC: DS 2
 
 

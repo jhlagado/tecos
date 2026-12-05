@@ -108,7 +108,7 @@ STARTING THE GAME
 
 From the Tecos SYSTEM volume, type:
 
-  CON PICO 80
+  CON VDP 80
   BAZC CAVERNS
   CAVERNS
 

@@ -10,7 +10,7 @@ import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ABI, GLCD_SVC, MARKS, PUT_COM, ROOT, marked, romFor, service, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { ABI, MARKS, PUT_COM, ROOT, VDP_SVC, marked, romFor, service, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 import { MON3_CEILING, execFile, mon3Svc, mon3Variant } from "./lib/mon3.mjs";
 import { run as censusRun, watch } from "./lib/census.mjs";
 import { GUARDS, HELLO, LINEP, SHELL, at, cardVariant, chain, code, count, execSvc, find, hellos, hookSvc, owners, pageOf, romMutant, shellCard, shellMachine, shellVariant, word } from "./lib/shell.mjs";
@@ -74,7 +74,7 @@ test("SH16 version fields", () => {
   assert.equal(ABI.TN_GLYPH, 17);
   assert.equal(ABI.TN_COUNT, 28);
   const { rom } = romFor();
-  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 4], "TNA 6.4 has a RAM entry");
+  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 5], "TNA 6.5 has a RAM entry");
   for (const f of [SHELL.file, MON3.file, HOOK.file]) assert.deepEqual([...f.subarray(25, 28)], [0x45, 0x58, 1], "the record's version byte stays 1");
   assert.match(readFileSync(resolve(ROOT, "tools/build.mjs"), "utf8"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
 });
@@ -201,9 +201,9 @@ test("SH5 line flags", () => {
 });
 
 test("SH5 line origin", () => {
-  const m = bare({ "OTHER.SVC": GLCD_SVC }, { matrix: true, glcd: false });
+  const m = bare({ "OTHER.SVC": VDP_SVC }, { matrix: true, glcd: false });
   at(m, "HOOK.SVC", { re: S });
-  // GLCD.SVC on a board with no GLCD: typed, refused; with the startup
+  // VDP.SVC on a board with no VDP: typed, refused; with the startup
   // line's origin, quiet.
   inject(m, "OTHER.SVC", 0);
   const typed = at(m, "", { re: S });
@@ -527,10 +527,11 @@ test("SH14 mon3 enter and again", () => {
 test("SH14 card startup", async () => {
   const { displayFiles, STARTUP_LINES } = await import("../tools/lib/starter.mjs");
   const files = await displayFiles(ROOT);
-  assert.deepEqual(files.map((f) => f.name), ["SHELL.SVC", "GLCD.SVC", "STARTUP.CMD"]);
+  assert.deepEqual(files.map((f) => f.name), ["SHELL.SVC", "VDP.SVC", "STARTUP.CMD"]);
   assert.deepEqual([...files[0].bytes], [...SHELL.file], "the card's SHELL.SVC is the build's");
-  assert.equal(toLatin1(files[2].bytes), "SHELL.SVC\r\nGLCD.SVC\r\n\x1a");
-  assert.deepEqual(STARTUP_LINES, ["SHELL.SVC", "GLCD.SVC"]);
+  assert.deepEqual([...files[1].bytes], [...VDP_SVC], "the card's VDP.SVC is the build's");
+  assert.equal(toLatin1(files[2].bytes), "SHELL.SVC\r\nVDP.SVC\r\n\x1a");
+  assert.deepEqual(STARTUP_LINES, ["SHELL.SVC", "VDP.SVC"]);
   const recipe = JSON.parse(readFileSync(resolve(ROOT, "dist/starter.recipe.json"), "utf8"));
   assert.ok(recipe.components.some((c) => c.name === "SHELL.SVC"), "on the starter card");
 });
@@ -538,31 +539,34 @@ test("SH14 card startup", async () => {
 const startupOf = (image) => toLatin1(volume(image, "A").read("STARTUP.CMD")).split("\x1a")[0];
 
 test("SH14 display line after the shell", () => {
-  for (const [display, line] of [["glcd", "GLCD.SVC"], ["tms", "CON PICO 40"]]) {
-    const image = shellCard({}, { startup: ["SHELL.SVC", "GLCD.SVC", "TYPE HELLO.TXT"] });
-    a: {
+  // The GLCD's console is the ROM's: no line for it, an older card's
+  // GLCD.SVC or a VDP.SVC line taken out.
+  for (const [display, lines] of [["glcd", []], ["tms", ["CON VDP 40"]]]) {
+    for (const old of ["GLCD.SVC", "VDP.SVC"]) {
+      const image = shellCard({}, { startup: ["SHELL.SVC", old, "TYPE HELLO.TXT"] });
       setDisplayLine(image, display, 40);
-      assert.equal(startupOf(image), `SHELL.SVC\r\n${line}\r\nTYPE HELLO.TXT\r\n`, `${display}: the shell first, the display line second`);
+      assert.equal(startupOf(image), ["SHELL.SVC", ...lines, "TYPE HELLO.TXT"].map((l) => `${l}\r\n`).join(""), `${display}, ${old}: the shell first, the display line second`);
     }
   }
   const old = shellCard({}, { startup: ["GLCD.SVC"], shell: null });
   setDisplayLine(old, "tms", 80);
-  assert.equal(startupOf(old), "CON PICO 80\r\n", "a card with no SHELL.SVC: the display line first");
+  assert.equal(startupOf(old), "CON VDP 80\r\n", "a card with no SHELL.SVC: the display line first");
 });
 
 test("SH14 card pieces", () => {
   const cases = [
     [["GLCD.SVC &TYPE X!DIR"], "TYPE X!DIR"],
     [["SAY!GLCD.SVC &TYPE X"], "SAY &TYPE X"],
-    [["SAY!CON PICO 40!:TYPE X"], "SAY &TYPE X"],
+    [["SAY!CON VDP 40!:TYPE X"], "SAY &TYPE X"],
     [["SAY!GLCD.SVC!:TYPE X"], "SAY &TYPE X"],
+    [["SAY!VDP.SVC!:TYPE X"], "SAY &TYPE X"],
     [["SAY &:TYPE X"], "SAY &TYPE X"],
     [["X /M:&HE000"], "X /M:&HE000"],
   ];
   for (const [lines, rest] of cases) {
     const image = shellCard({}, { startup: ["SHELL.SVC", ...lines] });
-    setDisplayLine(image, "glcd");
-    assert.equal(startupOf(image), `SHELL.SVC\r\nGLCD.SVC\r\n${rest}\r\n`, JSON.stringify(lines));
+    setDisplayLine(image, "tms", 40);
+    assert.equal(startupOf(image), `SHELL.SVC\r\nCON VDP 40\r\n${rest}\r\n`, JSON.stringify(lines));
     assert.doesNotMatch(startupOf(image), /(^|[!& ]):/m, "no : is written");
   }
 });
@@ -576,14 +580,20 @@ test("SH14 card boards", async () => {
     return image;
   };
   const glcd = shellMachine(card(), { matrix: true, glcd: true, noWait: true });
-  glcd.runUntil(() => glcd.ready() && glcd.read(glcd.sym("CONMOD")) === 3 && owners(glcd).length === 2, 900_000_000, "the GLCD board's prompt");
-  assert.deepEqual(owners(glcd).map((o) => o.name), ["GLCD", "SHELL"], "a GLCD board: the shell in, the GLCD the console");
-  const pico = card();
-  setDisplayLine(pico, "tms", 40);
-  const p = shellMachine(pico, { matrix: true, tms: true, noWait: true });
-  p.runUntil(() => p.ready() && owners(p).length === 1, 900_000_000, "the PICO board's prompt");
-  assert.equal(p.read(p.sym("VWID")), 40, "a PICO9918 board at the width chosen");
-  assert.deepEqual(owners(p).map((o) => o.name), ["SHELL"]);
+  glcd.runUntil(() => glcd.ready() && glcd.read(glcd.sym("CONMOD")) === 3 && owners(glcd).length === 1, 900_000_000, "the GLCD board's prompt");
+  assert.deepEqual(owners(glcd).map((o) => o.name), ["SHELL"], "a GLCD board: the shell in, the ROM's GLCD the console, the VDP.SVC line passed over");
+  assert.doesNotMatch(glcd.text(0), /VDP\.SVC\?/, "quietly");
+  const both = shellMachine(card(), { matrix: true, tms: true, glcd: false, noWait: true });
+  both.runUntil(() => both.ready() && both.read(both.sym("CONMOD")) === 1 && owners(both).length === 2, 900_000_000, "the VDP board's prompt");
+  assert.deepEqual(owners(both).map((o) => o.name), ["VDP", "SHELL"], "a VDP board: the shell in, VDP.SVC the console");
+  assert.equal(both.read(both.sym("VWID")), 40, "at 40 columns");
+  const vdp = card();
+  setDisplayLine(vdp, "tms", 80);
+  const p = shellMachine(vdp, { matrix: true, tms: true, noWait: true });
+  p.runUntil(() => p.ready() && owners(p).length === 2, 900_000_000, "the VDP and GLCD board's prompt");
+  assert.equal(p.read(p.sym("CONMOD")), 1, "the page's display line: the VDP the console, not the ROM's GLCD");
+  assert.equal(p.read(p.sym("VWID")), 80, "a VDP board at the width chosen");
+  assert.deepEqual(owners(p).map((o) => o.name), ["VDP", "SHELL"]);
   const serial = shellMachine(card(), { glcd: false, noWait: true });
   serial.runUntil(() => serial.ready(), 900_000_000, "the serial board's prompt");
   assert.deepEqual(owners(serial).map((o) => o.name), ["SHELL"], "a serial board: the shell in");
@@ -598,19 +608,21 @@ test("SH14 mutant: MON3.SVC with today's INIT loses bit 1, so a second copy inst
 });
 
 test("SH14 mutant: setDisplayLine writing its display line first, the shell never loads", async () => {
-  const mut = await cardVariant([["const first = shell ? [\"SHELL.SVC\", display1] : [display1];", "const first = shell ? [display1, \"SHELL.SVC\"] : [display1];"]]);
-  for (const [display, opts] of [["glcd", { matrix: true, glcd: true }], ["tms", { matrix: true, tms: true }]]) {
-    const image = shellCard({ "GLCD.SVC": GLCD_SVC }, { startup: ["SHELL.SVC"] });
-    mut.setDisplayLine(image, display, 40);
+  const mut = await cardVariant([["const first = shell ? [\"SHELL.SVC\", ...display1] : display1;", "const first = shell ? [...display1, \"SHELL.SVC\"] : display1;"]]);
+  // The VDP's line: the GLCD has none to put first.
+  for (const [board, opts] of [["VDP and GLCD", { matrix: true, tms: true }], ["VDP", { matrix: true, tms: true, glcd: false }]]) {
+    const image = shellCard({ "VDP.SVC": VDP_SVC }, { startup: ["SHELL.SVC"] });
+    mut.setDisplayLine(image, "tms", 40);
     const m = shellMachine(image, { ...opts, noWait: true });
     m.runUntil(() => m.ready(), 900_000_000, "the prompt");
-    assert.equal(pageOf(m), 0, `${display}: no shell`);
+    assert.equal(pageOf(m), 0, `${board}: no shell`);
+    assert.equal(m.read(m.sym("CONMOD")), 1, `${board}: CON VDP 40 ran, the VDP the console`);
   }
 });
 
 test("SH14 mutant: withoutDisplay keeping its : makes a kept piece a bad name", async () => {
   const mut = await cardVariant([["const body = text.replace(/^(\\s*):/, \"$1\");", "const body = text;"]]);
-  const image = shellCard({ "GLCD.SVC": GLCD_SVC }, { startup: ["SHELL.SVC", "GLCD.SVC!:SAY &:SAY"] });
+  const image = shellCard({ "VDP.SVC": VDP_SVC }, { startup: ["SHELL.SVC", "GLCD.SVC!:SAY &:SAY"] });
   mut.setDisplayLine(image, "glcd");
   const m = shellMachine(image, { matrix: true, glcd: true, noWait: true });
   m.runUntil(() => m.ready() && m.read(m.sym("CONMOD")) === 3, 900_000_000, "the prompt");
@@ -682,47 +694,50 @@ test("SH7 declared stacks", () => {
   assert.equal(use.bdos, 0, "no shell code on the BDOS's stack");
   assert.equal(use.bios, 0);
   assert.equal(use.ccp, 0, "LINE takes the shell's own stack at once");
-  // The allowance is a sum: SHELL.SVC's and GLCD.SVC's together within SVCLIM.
-  const glcd = [...GLCD_SVC.subarray(12, 15)];
-  assert.deepEqual(glcd, [2, 0, 6]);
+  // The allowance is a sum: SHELL.SVC's and VDP.SVC's together within SVCLIM.
+  const vdp = [...VDP_SVC.subarray(12, 15)];
+  assert.deepEqual(vdp, [2, 0, 6]);
   const { rom, symbols } = romFor();
   const lim = [0, 1, 2].map((i) => rom[symbols.get("SVCLIM") - 0xc000 + i]);
   assert.deepEqual(lim, [8, 12, 6]);
-  for (let i = 0; i < 3; i += 1) assert.ok(SHELL.file[12 + i] + glcd[i] <= lim[i]);
+  for (let i = 0; i < 3; i += 1) assert.ok(SHELL.file[12 + i] + vdp[i] <= lim[i]);
 });
 
-/** A GLCD board with the matrix keyboard, whose STARTUP.CMD is LINES. */
-const glcdBoard = (lines) => shellMachine(shellCard({ "GLCD.SVC": GLCD_SVC, "MON3.SVC": MON3.file }, { startup: lines }), { matrix: true, glcd: true, noWait: true });
+/** A VDP board with the matrix keyboard and no GLCD, whose STARTUP.CMD is LINES. */
+const vdpBoard = (lines) => shellMachine(shellCard({ "VDP.SVC": VDP_SVC, "MON3.SVC": MON3.file }, { startup: lines }), { matrix: true, tms: true, glcd: false, noWait: true });
 const names = (m) => owners(m).map((o) => o.name).reverse().join(",");
+// (0006h) with the shell, VDP.SVC and MON3.SVC: 9A00h with VDP.SVC's three
+// pages, as 9900h was with GLCD.SVC's four.
+const TPA_THREE = 0x9a00;
 
-test("SH7 with glcd and mon3", () => {
+test("SH7 with vdp and mon3", () => {
   {
-    const m = glcdBoard(["SHELL.SVC", "GLCD.SVC", "MON3.SVC"]);
+    const m = vdpBoard(["SHELL.SVC", "VDP.SVC", "MON3.SVC"]);
     m.runUntil(() => M3.test(m.text(0)) && m.waitingForInput(), 900_000_000, "MON3>");
-    assert.equal(names(m), "SHELL,GLCD,MON3");
-    assert.equal(m.read(m.sym("CONMOD")), 3, "the GLCD the console");
-    assert.equal(word(m, 6), 0x9900); // 9800h with the nine-page shell, 9900h before GLCD.SVC came to four pages
+    assert.equal(names(m), "SHELL,VDP,MON3");
+    assert.equal(m.read(m.sym("CONMOD")), 1, "the VDP the console");
+    assert.equal(word(m, 6), TPA_THREE);
   }
   {
-    const m = glcdBoard(["SHELL.SVC", "MON3.SVC", "GLCD.SVC"]);
+    const m = vdpBoard(["SHELL.SVC", "MON3.SVC", "VDP.SVC"]);
     m.runUntil(() => M3.test(m.text(0)) && m.waitingForInput(), 900_000_000, "MON3>");
     m.mark = m.output.length;
     m.type("EXIT\r");
-    m.runUntil(() => m.ready() && m.read(m.sym("CONMOD")) === 3, 900_000_000, "GLCD.SVC after EXIT");
-    // MON3 was the lowest at EXIT, so it went before GLCD.SVC installed: its 19 pages came back.
-    assert.equal(names(m), "SHELL,GLCD");
-    assert.equal(word(m, 6), 0x9900 + 19 * 0x100);
+    m.runUntil(() => m.ready() && m.read(m.sym("CONMOD")) === 1, 900_000_000, "VDP.SVC after EXIT");
+    // MON3 was the lowest at EXIT, so it went before VDP.SVC installed: its 19 pages came back.
+    assert.equal(names(m), "SHELL,VDP");
+    assert.equal(word(m, 6), TPA_THREE + 19 * 0x100);
   }
   {
-    const m = glcdBoard(["GLCD.SVC"]);
-    m.runUntil(() => m.ready() && m.read(m.sym("CONMOD")) === 3, 900_000_000, "the GLCD's prompt");
+    const m = vdpBoard(["VDP.SVC"]);
+    m.runUntil(() => m.ready() && m.read(m.sym("CONMOD")) === 1, 900_000_000, "the VDP's prompt");
     at(m, "SHELL.SVC");
     m.mark = m.output.length;
     m.type("MON3.SVC\r");
     m.runUntil(() => M3.test(m.text(m.mark)) && m.waitingForInput(), 900_000_000, "MON3>");
-    assert.equal(names(m), "GLCD,SHELL,MON3");
-    assert.equal(m.read(m.sym("CONMOD")), 3);
-    assert.equal(word(m, 6), 0x9900); // 9800h with the nine-page shell, 9900h before GLCD.SVC came to four pages
+    assert.equal(names(m), "VDP,SHELL,MON3");
+    assert.equal(m.read(m.sym("CONMOD")), 1);
+    assert.equal(word(m, 6), TPA_THREE);
   }
 });
 
@@ -731,16 +746,16 @@ test("SH7 tpa figures", () => {
   assert.equal(word(m, 6), 0xb000, "SHELL.SVC alone: TPA 44,800, eight pages at ABI 6.2 (nine at 5.6, eleven before)");
   at(m, "MON3.SVC", { re: M3 });
   assert.equal(word(m, 6), 0x9d00, "with MON3.SVC: 39,936");
-  const g = glcdBoard(["SHELL.SVC", "GLCD.SVC"]);
-  g.runUntil(() => g.ready() && g.read(g.sym("CONMOD")) === 3, 900_000_000, "the GLCD's prompt");
-  assert.equal(word(g, 6), 0xac00, "with GLCD.SVC, four pages: 43,776");
+  const g = vdpBoard(["SHELL.SVC", "VDP.SVC"]);
+  g.runUntil(() => g.ready() && g.read(g.sym("CONMOD")) === 1, 900_000_000, "the VDP's prompt");
+  assert.equal(word(g, 6), 0xad00, "with VDP.SVC, three pages: 44,288");
 });
 
-test("SH7 mutant: SHELL.SVC declaring 6 on the CCP's stack makes GLCD.SVC?", async () => {
+test("SH7 mutant: SHELL.SVC declaring 6 on the CCP's stack makes VDP.SVC?", async () => {
   const mut = await shellVariant([["  DB 0,0,0\n", "  DB 0,0,6\n"]]);
-  const m = shellMachine(shellCard({ "GLCD.SVC": GLCD_SVC }, { startup: ["SHELL.SVC", "GLCD.SVC"], shell: mut.file }), { matrix: true, glcd: true, noWait: true });
+  const m = shellMachine(shellCard({ "VDP.SVC": VDP_SVC }, { startup: ["SHELL.SVC", "VDP.SVC"], shell: mut.file }), { matrix: true, tms: true, glcd: false, noWait: true });
   m.runUntil(() => m.ready(), 900_000_000, "the prompt");
-  assert.match(m.text(0), /GLCD\.SVC\?/);
+  assert.match(m.text(0), /VDP\.SVC\?/);
 });
 
 test("SH7 mutant: 256 more bytes of the shell's memory exceed the eight-page limit", async () => {
@@ -1031,7 +1046,7 @@ test("SH9 tail", () => {
 });
 
 test("SH9 typed origin", () => {
-  const m = shellMachine(shellCard({ "S.CMD": crlf("NODEV.SVC"), "NODEV.SVC": GLCD_SVC }, { startup: ["SHELL.SVC"] }), { glcd: false });
+  const m = shellMachine(shellCard({ "S.CMD": crlf("NODEV.SVC"), "NODEV.SVC": VDP_SVC }, { startup: ["SHELL.SVC"] }), { glcd: false });
   assert.match(at(m, "S.CMD"), /NODEV\.SVC\?/, "no startup quiet path in a script");
 });
 
@@ -1071,7 +1086,7 @@ test("SH10 shell again runs the rest once", () => {
 });
 
 test("SH10 quiet paths", () => {
-  const m = boots(["SHELL.SVC", "NODEV.SVC", "TYPE 3"], { "NODEV.SVC": GLCD_SVC }, { glcd: false });
+  const m = boots(["SHELL.SVC", "NODEV.SVC", "TYPE 3"], { "NODEV.SVC": VDP_SVC }, { glcd: false });
   assert.doesNotMatch(m.text(0), /NODEV\.SVC\?/, "the startup line's quiet path for an absent device");
   assert.equal(marked(m), 3);
 });
@@ -1110,7 +1125,7 @@ test("SH10 mutant: the file started from its first line enters SHELL.SVC again",
 
 test("SH10 mutant: the rest given typed origin says NODEV.SVC?", async () => {
   const mut = await shellVariant([["  ld a,$FF       ; its lines quiet\n  ld (SORG),a    ; the startup origin", "  xor a\n  ld (SORG),a"]]);
-  const m = shellMachine(shellCard({ "NODEV.SVC": GLCD_SVC }, { startup: ["SHELL.SVC", "NODEV.SVC"], shell: mut.file }), { noWait: true, glcd: false });
+  const m = shellMachine(shellCard({ "NODEV.SVC": VDP_SVC }, { startup: ["SHELL.SVC", "NODEV.SVC"], shell: mut.file }), { noWait: true, glcd: false });
   m.runUntil(() => m.ready(), 900_000_000, "the prompt");
   assert.match(m.text(0), /NODEV\.SVC\?/);
 });
@@ -1232,12 +1247,12 @@ test("SH12 mutant: the last UNLOAD with the sweep removed, under the overwriting
 
 /** The census's watch with the shell in: its three stacks, and the shell's own, which the machine's guard reads. */
 function census(lines, opts) {
-  const m = shellMachine(shellCard({ ...WORK, "GLCD.SVC": GLCD_SVC, "MON3.SVC": MON3.file, "LINE.COM": LINEP }, { startup: lines }), { noWait: true, ...opts });
+  const m = shellMachine(shellCard({ ...WORK, "VDP.SVC": VDP_SVC, "MON3.SVC": MON3.file, "LINE.COM": LINEP }, { startup: lines }), { noWait: true, ...opts });
   m.runUntil(() => m.ready() && pageOf(m), 900_000_000, "the prompt");
   const guard = GUARDS.machines.find((g) => g.m === m);
   const done = watch(m);
-  if (opts?.glcd) {
-    // The GLCD's 8 rows pause most listings: the census's run answers [more].
+  if (opts?.matrix) {
+    // The matrix keyboard types; the census's run answers [more].
     for (const l of ["DIR", "TYPE HELLO.TXT", "F &DIR", "F!DIR", "COPY HELLO.TXT C.TXT", "SERVICES", "S.CMD", "CH", "TYPE L.TXT"]) censusRun(m, `${l}\r`);
     censusRun(m, "MON3.SVC\r", /MON3>$/);
     censusRun(m, "EXIT\r");
@@ -1270,7 +1285,7 @@ test("SH13 census with the shell", () => {
 });
 
 test("SH13 census with the three", () => {
-  const { stacks, shell } = census(["SHELL.SVC", "GLCD.SVC"], { matrix: true, glcd: true });
+  const { stacks, shell } = census(["SHELL.SVC", "VDP.SVC"], { matrix: true, tms: true, glcd: false });
   assert.ok(shell >= 12 && shell <= 24, `the shell's own stack: ${shell} of 48, the docs' 16 within 12 to 24`);
   for (const [k, s] of Object.entries(stacks)) assert.ok(s.deepest <= s.reserved * 0.75, `${k}: ${s.deepest} of ${s.reserved}`);
 });

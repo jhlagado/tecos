@@ -17,7 +17,7 @@ This branch is the Tecos release 1 candidate in Origo's release roadmap
   drives and six volumes (the card volumes proposal, approved 24 November
   2026): SYSTEM on A:, WORK (8 MiB) on B:, and the themed volumes ASM, BASIC,
   MON3 and GAMES for A:, with C: a spare. Every A: volume holds the core set,
-  `STARTUP.CMD`, `SHELL.SVC`, `GLCD.SVC`, `TED.COM`, `TBUG.SVC`,
+  `STARTUP.CMD`, `SHELL.SVC`, `VDP.SVC`, `TED.COM`, `TBUG.SVC`,
   `TBUG.HLP` and `TAS.COM`. SYSTEM adds `BAZC.COM`, `BAZC.RTL`, `BAZ.COM`, `MON3.SVC`,
   `SAMPLE.ASM` and `TIMES.BAS`; ASM adds `DEMO.ASM` and `HELLO3.ASM`; BASIC
   adds `BOUNCE.BAS`, `CAVERNS.BAS` and `CAVERNS.TXT`; MON3 adds `SNAKE9.ASM`
@@ -35,7 +35,7 @@ This branch is the Tecos release 1 candidate in Origo's release roadmap
 - Several statements on a line (KD-275): TAS from Thorium `f71cf3d` takes
   them with a `\` between. Tecos's own sources keep one statement a line.
 
-The boot R1 policy is decided: with a PICO installed, real boot writes the
+The boot R1 policy is decided: with a VDP installed, real boot writes the
 selected mode's R1 with the frame interrupt off (KD-258 D1). A ROM-owned
 interrupt dispatcher is next-stage work (KD-259).
 
@@ -52,9 +52,9 @@ firmware pin and receiving checks.
 
 Every source moves to Names (`docs/assembly-style.md`): camel case code,
 Pascal case data, capital constants, private labels for a routine's
-branches. The sweep stays open until every source under `src/`, `drivers/`
+branches. The sweep stays open until every source under `src/`, `services/`
 and `diag/` is listed in `tools/names-swept.json`, which `tools/style-check.mjs`
 then holds to Names. It goes module by module, each step case-only and
 checked to build the same ROM and the same symbol map; a rename that changes
 letters is its own change. New and changed code follows Names from now on.
-Swept so far: MON3.SVC's five sources, `drivers/mon3*.asm`, by the MON3 session; `src/cpm/ccpterm.asm`, written to Names when it was added.
+Swept so far: MON3.SVC's five sources, `services/mon3*.asm`, by the MON3 session; `src/cpm/ccpterm.asm`, written to Names when it was added.

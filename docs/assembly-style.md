@@ -6,7 +6,7 @@ a three-letter type and no hyphen. Preserve case-sensitive include paths.
 Historical model inputs, generated includes, font data and notices keep their
 own exact source and provenance; they are not formatting targets.
 
-The ROM sources under `src/`, `drivers/glcd.asm`, `programs/SAMPLE.ASM`,
+The ROM sources under `src/`, `services/glcd.asm`, `programs/SAMPLE.ASM`,
 `programs/DEMO.ASM`, the diagnostics in `diag/`, `test/programs/mon3stub.asm`,
 `test/programs/area.asm`, `test/programs/area3.asm` and `test/programs/put.asm`
 use the compact layout.

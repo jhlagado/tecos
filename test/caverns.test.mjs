@@ -43,7 +43,7 @@ function compileBasic(){
  }
  return compiled;
 }
-function basicGame(){const image=card();volume(image,'A').write('CAVERNS.COM',compileBasic());const m=boot(image,{tms:true,matrix:true,width:80});keys(m,'con pico 80');assert.equal(m.read(m.sym('VWID')),80);keys(m,'caverns',question(m));return m;}
+function basicGame(){const image=card();volume(image,'A').write('CAVERNS.COM',compileBasic());const m=boot(image,{tms:true,matrix:true,width:80});keys(m,'con vdp 80');assert.equal(m.read(m.sym('VWID')),80);keys(m,'caverns',question(m));return m;}
 function noDeath(out){assert.doesNotMatch(out,/Another adventure|ERROR IN|killed|smashes your skull/i);}
 const tour=[['galar',16],['east',17],['look',17],['west',33],['north',29],['east',26],['east',25],['west',26],['south',27],['east',28],['get rope',28],['down with rope',35],['east',36],['north',39],['west',38],['north',43],['east',44]];
 
@@ -69,7 +69,7 @@ test('revised map, the BASIC volume\'s source and GAMES\'s CAVERNS.COM match the
 test('Caverns80 completes for 126 points, tours all 54 rooms and persists the winning save across reboot',{timeout:300_000},()=>{
  const image=card();volume(image,'A').write('CAVASM.COM',read('programs/CAVASM.COM'));
  const m=boot(image,{tms:true,matrix:true,width:80});
- keys(m,'con pico 80');assert.match(keys(m,'cavasm',question(m)),/darkened room/);
+ keys(m,'con vdp 80');assert.match(keys(m,'cavasm',question(m)),/darkened room/);
  // Addresses refer to the hash-checked 0.1.1 artifact, exported with its route.
  const s=reference.symbols,visited=new Set([1]);
  for(const point of reference.checkpoints){const out=keys(m,point.command,question(m));noDeath(out);assert.equal(m.read(s.playerLocation),point.room,point.command);assert.deepEqual(Array.from({length:24},(_,i)=>m.read(s.objectLocation+i)),point.objects,point.command);visited.add(point.room);}

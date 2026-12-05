@@ -14,7 +14,7 @@ import { resolve } from "node:path";
 import { createTec1gHeadlessSession } from "@jhlagado/debug80-runtime/headless";
 import { makeSvc } from "../../tools/lib/svc.mjs";
 import { Machine } from "./machine.mjs";
-import { GLCD_SVC, ROOT, TEST_CLOCK, program, romFor, standardCard, volume, withDisplay } from "./fixtures.mjs";
+import { VDP_SVC, ROOT, TEST_CLOCK, program, romFor, standardCard, volume, withDisplay } from "./fixtures.mjs";
 import { check, pinned } from "./inputs.mjs";
 import { run as censusRun, watch } from "./census.mjs";
 
@@ -47,8 +47,8 @@ export async function cardMon3(svc) {
   assert.deepEqual([...svc.file], [...file], "the tests' MON3.SVC is the card's");
 }
 
-/** MON3.SVC from drivers/mon3.asm: { file, symbols (offsets from the header), image }. OPT as makeSvc's. */
-export const mon3Svc = (opt = {}) => makeSvc(resolve(ROOT, "drivers/mon3.asm"), { work: resolve(ROOT, "build/svc"), ...opt });
+/** MON3.SVC from services/mon3.asm: { file, symbols (offsets from the header), image }. OPT as makeSvc's. */
+export const mon3Svc = (opt = {}) => makeSvc(resolve(ROOT, "services/mon3.asm"), { work: resolve(ROOT, "build/svc"), ...opt });
 
 /**
  * MON3.SVC's ceiling on the two-volume reference card: image and pages,
@@ -66,13 +66,13 @@ export function figures(svc) {
   return { pages, top, entry: top + 41, tpa: top - 0x100, line: `MON3 ${pages}` };
 }
 
-/** MON3.SVC's source files, drivers/mon3.asm first and then those it includes: { name: text }. */
+/** MON3.SVC's source files, services/mon3.asm first and then those it includes: { name: text }. */
 export const MON3_FILES = ["mon3.asm", "mon3api.asm", "mon3io.asm", "mon3hex.asm", "mon3gfx.asm"];
 export function mon3Sources() {
   const out = {};
   for (const n of MON3_FILES) {
     try {
-      out[n] = readFileSync(resolve(ROOT, "drivers", n), "utf8");
+      out[n] = readFileSync(resolve(ROOT, "services", n), "utf8");
     } catch (e) {
       if (e.code !== "ENOENT") throw e;
     }
@@ -276,7 +276,7 @@ export function svcMutant(svc, edit) {
 /** A program of BYTES as a one-record .BIN. */
 export const bin = (...bytes) => Uint8Array.from(bytes.flat());
 
-export { GLCD_SVC };
+export { VDP_SVC };
 
 /**
  * The enter-on-install lines of the stack census, on the serial console:

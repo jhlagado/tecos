@@ -1,6 +1,6 @@
 // A:STARTUP.CMD at cold boot: the ROM's one line from the first record, the
 // rest of the file run by SHELL.SVC when that line loads it, the keypad's
-// skip, and a card with GLCD.SVC on boards with and without a GLCD. The
+// skip, and a card with VDP.SVC on boards with and without a VDP. The
 // ROM's own one-line startup is tested at the end. Emulator evidence.
 
 import { test } from "node:test";
@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { makeSvc } from "../tools/lib/svc.mjs";
 import { Machine } from "./lib/machine.mjs";
-import { ABI, GLCD_SVC, MARKS, ROOT, SHELL_SVC, TEST_CLOCK, marked, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { ABI, VDP_SVC, MARKS, ROOT, SHELL_SVC, TEST_CLOCK, marked, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 
 /** A machine at reset with FILES on A:; with SHELL, SHELL.SVC there and first in STARTUP.CMD. */
 function start(files, { key = false, shell = false, rom, ...opts } = {}) {
@@ -142,35 +142,39 @@ test("a warm boot with no buffered key leaves the new command line empty", () =>
   assert.deepEqual(m.violations, []);
 });
 
-for (const [name, opts, said] of [["no GLCD", { matrix: true, glcd: false }, false], ["no matrix keyboard", {}, true]]) {
-  test(`a machine with ${name} refuses GLCD.SVC from the file, ${said ? "saying so" : "quietly, the device absent (KD-173)"}, and the prompt follows`, () => {
-    const m = start({ "GLCD.SVC": GLCD_SVC, "STARTUP.CMD": startupFile("GLCD.SVC") }, opts);
+for (const [name, opts, said, mode, why] of [
+  ["no VDP", { matrix: true, glcd: false }, false, 0, "quietly, the device absent (KD-173)"],
+  ["no matrix keyboard", { tms: true }, true, 0, "saying so"],
+  ["the ROM's GLCD console", { tms: true, matrix: true }, false, 3, "quietly, UC1: in effect (KD-485)"],
+]) {
+  test(`a machine with ${name} refuses VDP.SVC from the file, ${why}, and the prompt follows`, () => {
+    const m = start({ "VDP.SVC": VDP_SVC, "STARTUP.CMD": startupFile("VDP.SVC") }, opts);
     prompt(m);
-    assert.equal(/GLCD\.SVC\?/.test(m.text(0)), said);
+    assert.equal(/VDP\.SVC\?/.test(m.text(0)), said);
     assert.equal(m.read(m.sym("SVCRC")), 1, "INIT ran and refused");
     assert.equal(m.read(m.sym("SVCHEAD")), 0);
-    assert.equal(m.read(3) & 3, 0, "TTY:");
+    assert.equal(m.read(3) & 3, mode, mode ? "UC1:" : "TTY:");
   });
 }
 
 test("a quiet line for an absent device is followed by an & piece that runs, and the same line typed says NAME? (KD-173)", () => {
-  const m = start({ "GLCD.SVC": GLCD_SVC, "STARTUP.CMD": startupFile("GLCD.SVC &TYPE 3") }, { matrix: true, glcd: false, shell: true });
+  const m = start({ "VDP.SVC": VDP_SVC, "STARTUP.CMD": startupFile("VDP.SVC &TYPE 3") }, { matrix: true, glcd: false, shell: true });
   prompt(m);
-  assert.doesNotMatch(m.text(0), /GLCD\.SVC\?/);
+  assert.doesNotMatch(m.text(0), /VDP\.SVC\?/);
   assert.equal(marked(m), 3, "the & piece ran: the code stayed 0");
-  assert.match(m.command("GLCD.SVC"), /GLCD\.SVC\?/, "typed: said");
+  assert.match(m.command("VDP.SVC"), /VDP\.SVC\?/, "typed: said");
   m.command("TYPE 0");
-  assert.match(m.command("GLCD.SVC &TYPE 5"), /GLCD\.SVC\?/);
+  assert.match(m.command("VDP.SVC &TYPE 5"), /VDP\.SVC\?/);
   assert.equal(marked(m), 0, "typed: a failure, so its & piece goes");
 });
 
-test("on a serial board, with no PICO9918 console, a width from the file is quiet and its & piece runs; typed, it says the width? (KE-191)", () => {
-  const m = start({ "STARTUP.CMD": startupFile("CON PICO 32 &TYPE 3", "CON CRT 40") }, { shell: true });
+test("on a serial board, with no VDP console, a width from the file is quiet and its & piece runs; typed, it says the width? (KE-191)", () => {
+  const m = start({ "STARTUP.CMD": startupFile("CON VDP 32 &TYPE 3", "CON CRT 40") }, { shell: true });
   prompt(m);
   assert.doesNotMatch(m.text(0), /\d\d\?/, "nothing said at boot");
   assert.equal(marked(m), 3, "the & piece ran: the code stayed 0");
   assert.equal(m.read(3) & 3, 0, "TTY: kept");
-  assert.match(m.command("CON PICO 32"), /\r\n32\?\r\n/, "typed: refused");
+  assert.match(m.command("CON VDP 32"), /\r\n32\?\r\n/, "typed: refused");
   m.command("TYPE 0");
   assert.match(m.command("CON CRT 40 &TYPE 5"), /\r\n40\?\r\n/);
   assert.equal(marked(m), 0, "typed: a failure, so its & piece goes");
@@ -443,10 +447,10 @@ test("SH4 warm boot", () => {
 });
 
 test("SH4 quiet paths", () => {
-  const m = start({ "GLCD.SVC": GLCD_SVC, "STARTUP.CMD": startupFile("GLCD.SVC") }, { matrix: true, glcd: false });
+  const m = start({ "VDP.SVC": VDP_SVC, "STARTUP.CMD": startupFile("VDP.SVC") }, { matrix: true, glcd: false });
   prompt(m);
-  assert.doesNotMatch(m.text(0), /GLCD\.SVC\?/, "the line keeps the quiet paths");
-  const p = start({ "STARTUP.CMD": startupFile("CON PICO 32") });
+  assert.doesNotMatch(m.text(0), /VDP\.SVC\?/, "the line keeps the quiet paths");
+  const p = start({ "STARTUP.CMD": startupFile("CON VDP 32") });
   prompt(p);
   assert.doesNotMatch(p.text(0), /32\?/);
 });

@@ -329,10 +329,12 @@ test("a chain of 255 records is taken and 256 is refused", async () => {
   assert.deepEqual([s.carry, s.rc], [1, 1]);
 });
 
-// KE-AR4: the registry, the ROM console's PICO record with the services', holds
-// at most 256 records, all that TN_FIND walks; a service that would pass that is
+// KE-AR4: the registry, VDP.SVC's record with the other services', holds at
+// most 256 records, all that TN_FIND walks; a service that would pass that is
 // refused. Counted by walking REGHEAD's links, since TN_LIST's index is a byte.
-const picoBoard = async () => bench(boot(standardCard(), { tms: true, matrix: true }), { direct: true });
+// The ROM has no record since KD-485: the board's CON VDP startup line loads
+// VDP.SVC, whose record, the first loaded, is the registry's last.
+const vdpBoard = async () => bench(boot(standardCard(), { tms: true, matrix: true }), { direct: true });
 function registry(t) {
   const names = [];
   for (let at = t.word(t.m.sym("REGHEAD")); at && names.length < 600; at = t.word(at)) names.push(String.fromCharCode(...Array.from({ length: 8 }, (_, k) => t.m.read(at + 2 + k))).trimEnd());
@@ -340,35 +342,35 @@ function registry(t) {
 }
 const chain = (n) => svc({ V_CHAIN: 1, CHAINB: n, XTRA: 13 * n });
 
-test("the registry at 256 records: PICO is the last and TN_FIND finds it (KE-AR4)", async () => {
-  const t = await picoBoard();
-  assert.deepEqual(registry(t), ["PICO"]);
+test("the registry at 256 records: VDP is the last and TN_FIND finds it (KE-AR4)", async () => {
+  const t = await vdpBoard();
+  assert.deepEqual(registry(t), ["VDP"]);
   assert.equal(t.load((await chain(128)).file).carry, 0);
-  assert.equal(t.load((await chain(127)).file).carry, 0, "255 loaded records beside PICO");
+  assert.equal(t.load((await chain(127)).file).carry, 0, "255 loaded records beside VDP");
   const names = registry(t);
-  assert.deepEqual([names.length, names[255]], [256, "PICO"]);
-  assert.equal(t.find("PICO").carry, 0, "PICO found");
+  assert.deepEqual([names.length, names[255]], [256, "VDP"]);
+  assert.equal(t.find("VDP").carry, 0, "VDP found");
 });
 
 test("a service whose records would take the registry past 256 is refused, and the registry works after (KE-AR4)", async () => {
-  const t = await picoBoard();
+  const t = await vdpBoard();
   assert.equal(t.load((await chain(128)).file).carry, 0);
   const top = t.word(6);
   const r = t.load((await chain(128)).file);
   assert.deepEqual([r.carry, r.rc], [1, 1], "refused, REMOVE undoing INIT");
   assert.equal(t.word(6), top, "its pages given back");
   const names = registry(t);
-  assert.deepEqual([names.length, names[128]], [129, "PICO"]);
-  assert.equal(t.find("PICO").carry, 0, "TN_FIND: PICO");
+  assert.deepEqual([names.length, names[128]], [129, "VDP"]);
+  assert.equal(t.find("VDP").carry, 0, "TN_FIND: VDP");
   assert.equal(t.nth(0).carry, 0, "TN_LIST: the first service's newest");
-  assert.equal(t.nth(128).carry, 0, "TN_LIST: the last, PICO");
+  assert.equal(t.nth(128).carry, 0, "TN_LIST: the last, VDP");
   assert.equal(t.nth(129).carry, 1, "TN_LIST: past it");
   t.prompt();
   assert.doesNotMatch(t.unload(), /UNLOAD\?/);
-  assert.deepEqual(registry(t), ["PICO"], "UNLOAD took the first service's records");
+  assert.deepEqual(registry(t), ["VDP"], "UNLOAD took the first service's records");
   t.finishInput();
   assert.equal(t.load((await chain(1)).file).carry, 0, "and another loads");
-  assert.equal(t.find("PICO").carry, 0);
+  assert.equal(t.find("VDP").carry, 0);
 });
 
 // Natural return must be checked before any helper that resets PC or SP.
@@ -391,7 +393,7 @@ function returned(t, r) {
 
 for (const [existing, added] of [[255, 1], [256, 0], [256, 1]]) {
   test(`registry edge existing ${existing} plus ${added} (KE-AR13)`, async () => {
-    const t = await picoBoard();
+    const t = await vdpBoard();
     assert.equal(t.load((await chain(254)).file).carry, 0);
     if (existing === 256) assert.equal(t.load((await chain(1)).file).carry, 0);
     assert.equal(registry(t).length, existing);
@@ -414,13 +416,13 @@ for (const [existing, added] of [[255, 1], [256, 0], [256, 1]]) {
       if (!added) assert.equal(after.registry, before.registry, "zero records published");
     }
     assert.equal(registry(t).length, Math.min(256, existing + added));
-    assert.equal(t.find("PICO").carry, 0, "tail remains reachable");
+    assert.equal(t.find("VDP").carry, 0, "tail remains reachable");
   });
 }
 
 for (const refuses of [0, 1]) {
   test(`cyclic registry rollback, REMOVE refusal ${refuses} (KE-AR13)`, async () => {
-    const t = await picoBoard();
+    const t = await vdpBoard();
     assert.equal(t.load((await chain(1)).file).carry, 0);
     const head = t.word(t.m.sym("REGHEAD"));
     t.poke(head, head);
@@ -739,22 +741,25 @@ for (const [i, field] of [[0, "STKB"], [1, "STKI"], [2, "STKC"]]) {
   });
 }
 
-test("the scan can't see a GLVEC-style vector: INIT failed, pages freed, the vector left", async () => {
-  const t = await machine({ tms: true, matrix: true });
+// Since KD-485 TN_DRVR takes CRT alone, so the vector is CRT's, VDVEC, on a
+// matrix board with no VDP.SVC: the ROM's GLCD console leaves CRT's slot free.
+test("the scan can't see a VDVEC-style vector: INIT failed, pages freed, the vector left", async () => {
+  const t = await machine({ matrix: true });
+  assert.equal(t.word(t.m.sym("VDVEC")), 0, "CRT's slot free");
   const d = await svc({ V_GLVEC: 1 });
   const base = (t.word(6) & 0xff00) - Math.ceil(d.image / 256) * 256;
   const vector = base + d.symbols.VTAB;
   const returnPc = base + d.symbols.INIT + 10;
-  const oldReturn = t.word(t.m.sym("APIRTPC")), oldVector = t.word(t.m.sym("GLVEC"));
+  const oldReturn = t.word(t.m.sym("APIRTPC")), oldVector = t.word(t.m.sym("VDVEC"));
   const x = transaction(t, d.file);
   assert.deepEqual([x.r.carry, x.r.rc], [1, 1]);
-  assert.notEqual(t.word(t.m.sym("GLVEC")), 0);
+  assert.notEqual(t.word(t.m.sym("VDVEC")), 0);
   assert.equal(x.r.back, true);
   publicContext(t.m);
-  assert.deepEqual(Array.from({ length: 12 }, (_, i) => t.m.read(base + d.symbols.INIT + i)), [0x06, 3, 0x21, vector & 0xff, vector >> 8, 0x0e, t.m.sym("TN_DRVR"), 0xcd, t.m.sym("TEC_SVC") & 0xff, t.m.sym("TEC_SVC") >> 8, 0x37, 0xc9], "the exact INIT call returns to SCF/RET before private rollback");
-  assert.equal(t.word(t.m.sym("GLVEC")), vector);
+  assert.deepEqual(Array.from({ length: 12 }, (_, i) => t.m.read(base + d.symbols.INIT + i)), [0x06, 1, 0x21, vector & 0xff, vector >> 8, 0x0e, t.m.sym("TN_DRVR"), 0xcd, t.m.sym("TEC_SVC") & 0xff, t.m.sym("TEC_SVC") >> 8, 0x37, 0xc9], "the exact INIT call returns to SCF/RET before private rollback");
+  assert.equal(t.word(t.m.sym("VDVEC")), vector);
   assert.equal(t.word(t.m.sym("APIRTPC")), returnPc, "the completed root call leaves its predicted, now-dead return record");
-  const expected = [[t.m.sym("APIRTPC"), oldReturn, returnPc], [t.m.sym("GLVEC"), oldVector, vector]]
+  const expected = [[t.m.sym("APIRTPC"), oldReturn, returnPc], [t.m.sym("VDVEC"), oldVector, vector]]
     .flatMap(([at, old, next]) => [0, 1].filter(i => ((old >> (8 * i)) & 0xff) !== ((next >> (8 * i)) & 0xff)).map(i => at + i))
     .sort((a, b) => a - b).map(at => at.toString(16));
   assert.deepEqual(x.differs(), expected, "only the independently predicted return record and dangling vector changed");
@@ -912,9 +917,9 @@ async function stackRun(depth, declared) {
   const use = entries(m, ceiling - Math.ceil(d.image / 256) * 256, ceiling);
   assert.equal(t.load(d.file).carry, 0);
   t.prompt();
-  m.write(m.sym("CONDEV"), m.read(m.sym("CONDEV")) | 4); // a GLCD answered
-  m.type("CON UC1\r");
-  m.runUntil(() => m.read(3) % 4 === 3 && m.waitingForInput(), 200_000_000, "CON UC1");
+  m.typeMatrix("CON CRT\r"); // the service's table, CRT's since KD-485: no VDP.SVC to load; typed on the ROM's GLCD console
+  m.runUntil(() => m.read(3) % 4 === 1 && m.waitingForInput(), 200_000_000, "CON CRT");
+  assert.equal(m.read(m.sym("CONMOD")), 1, "the service's table the console");
   m.cpu.cpu.pc = 0; // a warm boot, on the BIOS's stack
   m.runUntil(() => m.waitingForInput(), 200_000_000, "warm boot");
   m.typeMatrix("DIR\r"); // on the BDOS's
@@ -1164,7 +1169,7 @@ test("a file claiming RST 1 says NAME.SVC? at the prompt and installs nothing", 
 
 // Nothing a service needs lies below (0006h).
 for (const opts of [{}, { tms: true, matrix: true }]) {
-  test(`SH11 a program setting SP from (0006h) leaves SERVICES and UNLOAD working, ${opts.tms ? "PICO" : "serial"}`, async () => {
+  test(`SH11 a program setting SP from (0006h) leaves SERVICES and UNLOAD working, ${opts.tms ? "VDP" : "serial"}`, async () => {
     const image = withShell(standardCard()); // SERVICES is the shell's
     const a = volume(image, "A");
     a.write("ONE.SVC", (await svc({ HDRNAME: '"ONE     "', RECNAME: '"ONE     "' })).file);
@@ -1186,9 +1191,11 @@ for (const opts of [{}, { tms: true, matrix: true }]) {
     say("SMASH");
     assert.equal(m.read(top - 1), 0xff, "the six bytes below (0006h) are the program's");
     if (opts.tms) {
-      assert.equal(m.videoConsole(), true, "the ROM's PICO9918 console");
+      // Since KD-485 the VDP's console is VDP.SVC, three pages, which the
+      // board's CON VDP line loads after the shell.
+      assert.equal(m.videoConsole(), true, "VDP.SVC's console");
       say("SERVICES");
-      assert.match(m.screen().join("\n"), /TWO +\d+\s+ONE +\d+\s+SHELL +8\s+A(:\S*)?>/, "the loaded two and the shell: the ROM's console is no service");
+      assert.match(m.screen().join("\n"), /TWO +\d+\s+ONE +\d+\s+VDP +3\s+SHELL +8\s+A(:\S*)?>/, "the loaded two, VDP.SVC and the shell");
     } else assert.match(say("SERVICES"), /TWO +\d+\r\nONE +\d+\r\nSHELL 8\r\n/);
     assert.doesNotMatch(say("UNLOAD"), /UNLOAD\?/);
     assert.doesNotMatch(say("UNLOAD"), /UNLOAD\?/);
@@ -1248,8 +1255,8 @@ test("function 47 from REMOVE keeps the service listed, and the chained line run
 });
 
 test("makeSvc finds an include whatever its case, as CP/M and TAS do: ABI.INC is abi.inc (B2)", async () => {
-  assert.equal(onDisk(resolve(ROOT, "drivers"), "../SRC/ABI.INC"), resolve(ROOT, "src/abi.inc"));
-  assert.equal(onDisk(resolve(ROOT, "drivers"), "../src/abi.inc"), resolve(ROOT, "src/abi.inc"), "an exact spelling as it is");
+  assert.equal(onDisk(resolve(ROOT, "services"), "../SRC/ABI.INC"), resolve(ROOT, "src/abi.inc"));
+  assert.equal(onDisk(resolve(ROOT, "services"), "../src/abi.inc"), resolve(ROOT, "src/abi.inc"), "an exact spelling as it is");
   const dir = mkdtempSync(resolve(ROOT, "build/svc-case-"));
   const text = readFileSync(resolve(ROOT, "test/programs/res.asm"), "utf8").replace("        ORG     $0100", `%INCLUDE "${relative(dir, resolve(ROOT, "src")).toUpperCase().replace(/\\/g, "/")}/ABI.INC"\n        ORG     $0100`);
   writeFileSync(resolve(dir, "res.asm"), text);

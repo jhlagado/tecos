@@ -12,14 +12,14 @@
       <div class="controls">
         <label>ROM
           <select id="profile">
-            <option value="80">PICO9918, 80 columns</option>
-            <option value="40">PICO9918, 40 columns</option>
-            <option value="32">PICO9918, 32 columns</option>
+            <option value="80">VDP, 80 columns</option>
+            <option value="40">VDP, 40 columns</option>
+            <option value="32">VDP, 32 columns</option>
           </select>
         </label>
         <label>Display
           <select id="display">
-            <option value="tms">PICO9918 card</option>
+            <option value="tms">VDP card</option>
             <option value="glcd">GLCD only</option>
           </select>
         </label>
@@ -32,7 +32,7 @@
 
     <main>
       <section class="monitor">
-        <canvas id="tms" width="1024" height="768" tabindex="0" aria-label="PICO9918 screen: click to type"></canvas>
+        <canvas id="tms" width="1024" height="768" tabindex="0" aria-label="VDP screen: click to type"></canvas>
         <div id="touchkeys" class="touchkeys" role="toolbar" aria-label="Keys a phone keyboard lacks">
           <button type="button" tabindex="-1" data-key="Control" aria-pressed="false">Ctrl</button>
           <button type="button" tabindex="-1" data-key="Escape">Esc</button>

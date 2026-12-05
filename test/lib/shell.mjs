@@ -14,15 +14,15 @@ import { ROOT, TEST_CLOCK, program, romFor, standardCard, startupFile, volume } 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const SOURCES = ["shell.asm", "shellcmd.asm", "shellio.asm", "shellcd.asm", "shelldir.asm", "shellovl.asm"];
 
-/** SHELL.SVC from drivers/shell.asm: { file, symbols (offsets from the header), image }. */
-export const shellSvc = () => makeSvc(resolve(ROOT, "drivers/shell.asm"), { work: resolve(ROOT, "build/svc") });
+/** SHELL.SVC from services/shell.asm: { file, symbols (offsets from the header), image }. */
+export const shellSvc = () => makeSvc(resolve(ROOT, "services/shell.asm"), { work: resolve(ROOT, "build/svc") });
 
 /**
  * SHELL.SVC with EDITS, each [old, new] standing once in the shell's sources
  * together: a mutant, built beside the build.
  */
 export async function shellVariant(edits) {
-  const files = Object.fromEntries(SOURCES.map((n) => [n, readFileSync(resolve(ROOT, "drivers", n), "utf8")]));
+  const files = Object.fromEntries(SOURCES.map((n) => [n, readFileSync(resolve(ROOT, "services", n), "utf8")]));
   for (const [old, now] of edits) {
     const hits = SOURCES.filter((n) => files[n].includes(old));
     const count = hits.reduce((k, n) => k + files[n].split(old).length - 1, 0);

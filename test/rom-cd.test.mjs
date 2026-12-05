@@ -129,9 +129,14 @@ test("RIG3 reset recovery restores SYSTEM and loads SHELL", () => {
   command(m, "CD A:SYSTEM", /^\r\nA:SYSTEM>$/);
   assert.equal(m.read(4) >> 4, 0);
   assert.equal(selections(m)[0], 1);
+  const bare = word(m, 6);
   command(m, "SHELL.SVC", /A:SYSTEM>$/);
   assert.ok(pageOf(m));
-  assert.equal(word(m, 6) - 256, 44288); // the shell's eight pages (nine at ABI 5.6: 44,032; eleven: 43,520)
+  assert.equal(((bare & 0xff00) - word(m, 6)) >> 8, 8, "the shell's eight pages");
+  // The shell's eight pages below the bare entry's page: B5BEh since ABI 6.5,
+  // the ROM's GLCD console's 114 more bytes of state taking it below B600h
+  // (B630h and 44,288 before; nine pages at ABI 5.6; eleven: 43,520).
+  assert.equal(word(m, 6) - 256, 44032);
   const powered = boot(image);
   assert.equal(selections(powered)[0], 1, "power cycle uses the card defaults");
   assert.ok(pageOf(powered));

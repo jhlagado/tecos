@@ -42,7 +42,7 @@ function ctrlC(m){
 }
 for(const mode of ['input','paused FF output'])test('Baza gives restart vectors back before warm boot after Ctrl-C in '+mode,{timeout:120000},()=>{
  const image=new Uint8Array(readFileSync(ROOT+'/dist/starter.img')),a=volume(image,'A');
- a.write('STARTUP.CMD',startupFile('SHELL.SVC','GLCD.SVC'));
+ a.write('STARTUP.CMD',startupFile('SHELL.SVC')); // the ROM's GLCD console needs no file
  a.write('BREAKIN.BAS',Buffer.from(mode==='input'?'10 INPUT a$\n20 PRINT a$\n':'10 PRINT CHR$(255);\n20 GOTO 10\n'),{text:true});
  const m=boot(image,{matrix:true});
  assert.notEqual(m.read(m.sym('SVCHEAD')),0,'shell service loaded');

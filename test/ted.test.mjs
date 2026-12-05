@@ -77,7 +77,7 @@ function editOnTecOs({ tms, cols = 80 }) {
 }
 
 for (const cols of [80, 40, 32]) {
-  test(`TED edits, saves and reopens a file on Tecos with the PICO9918 (${cols} x 24)`, { skip: TED.skip, timeout: 900_000 }, () => {
+  test(`TED edits, saves and reopens a file on Tecos with the VDP (${cols} x 24)`, { skip: TED.skip, timeout: 900_000 }, () => {
     editOnTecOs({ tms: true, cols });
   });
 }
@@ -172,11 +172,11 @@ function round({ drive = "A", tms = true }) {
   for (const n of ["HELLO.COM", "HELLO.TBG", "TED.PRJ", "TED.SES"]) assert.ok(names.includes(n), `${n} on ${drive}:`);
 }
 
-test("the round on A: with the PICO9918: F9 at the error, the fix, F5", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
+test("the round on A: with the VDP: F9 at the error, the fix, F5", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
   round({ drive: "A" });
 });
 
-test("the round on B:, written behind, with the PICO9918", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
+test("the round on B:, written behind, with the VDP", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
   round({ drive: "B" });
 });
 
@@ -220,8 +220,8 @@ const bigFile = (bytes) => {
 
 test("TED opens a 64,000-byte file whole and refuses a 65,664-byte one, with at least 21,830 bytes for edits on the starter's files, SHELL.SVC among them, with no display and on a board with both displays as it boots", { skip: TED.skip, timeout: 900_000 }, async () => {
   check(TED);
-  // The starter's display files: on a board with both, GLCD.SVC loads and gives
-  // way to the ROM's PICO9918 console, so one driver is loaded (the figures).
+  // The starter's display files: on a board with both, the ROM's GLCD console
+  // starts and the VDP.SVC line gives way to it, so no driver is loaded (the figures).
   // The starter card's four drives, as its recipe asks for them.
   for (const board of [{ glcd: false }, { tms: true, matrix: true, glcd: true }]) {
     const image = createContainer(
@@ -253,11 +253,12 @@ test("TED opens a 64,000-byte file whole and refuses a 65,664-byte one, with at 
 });
 
 // The smallest system the starter card teaches: the shell, MON3.SVC
-// installed, then TED, whose edits then have less room.
-test("TED's edits have at least 17,222 bytes on the starter card with MON3.SVC resident under the shell, on serial, and 16,454 with GLCD.SVC too", { skip: TED.skip, timeout: 900_000 }, () => {
+// installed, then TED, whose edits then have less room. The ROM's GLCD
+// console costs no pages, so the matrix board has the serial board's floor.
+test("TED's edits have at least 17,222 bytes on the starter card with MON3.SVC resident under the shell, on serial, and as many on the ROM's GLCD console", { skip: TED.skip, timeout: 900_000 }, () => {
   check(TED);
   const P = /\r\n\d*[A-P](:\S*)?>$/;
-  for (const [board, via, floor] of [[{ glcd: false }, "serial", 17_222], [{ matrix: true, glcd: true }, "matrix", 16_454]]) {
+  for (const [board, via, floor] of [[{ glcd: false }, "serial", 17_222], [{ matrix: true, glcd: true }, "matrix", 17_222]]) {
     const m = boot(new Uint8Array(readFileSync(resolve(ROOT, "dist/starter.img"))), board);
     const type = (line, done, what) => {
       const mark = m.output.length;

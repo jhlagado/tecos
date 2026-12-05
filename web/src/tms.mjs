@@ -51,7 +51,7 @@ function drawSprites(d, r, vram) {
   }
 }
 
-/** True when the registers select the PICO9918's 80-column text mode. */
+/** True when the registers select the VDP's 80-column text mode. */
 export function isText80(registers) {
   return (registers[0] & 0x04) !== 0 && (registers[1] & 0x10) !== 0;
 }

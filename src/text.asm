@@ -35,17 +35,18 @@ FILEMSG:
 FREEMSG:
   DB "K free",'$'
 
-; Six four-byte names: first four have
-; a colon after three letters, then GLCD
-; and PICO. GLCD=UC1, PICO=CRT.
-; PICO plus four spaces at offset 20 is
-; the eight-byte registry key.
+; Six four-byte names: a colon after
+; three letters but for GLCD. GLCD=UC1,
+; VDP=CRT. VDPKEY is VDP.SVC's
+; eight-byte registry key.
 
 CONNAMS:
 
   DB "TTY:CRT:"
   DB "BAT:UC1:"
-  DB "GLCDPICO    "
+  DB "GLCDVDP:"
+
+VDPKEY: DB "VDP     "
 
 ; CCP '$'-terminated output. BADCHARS
 ; is 13 raw bytes without a terminator.
@@ -79,13 +80,13 @@ ERRFILE:
   DB ": File R/O",0
 
 ; Zero-terminated LCD recovery text.
-; PICCLR has five blanks, no row clear.
+; VDCCLR has five blanks, no row clear.
 ; WRDCLR uses CDWRD to protect program
 ; text from ROM recovery-word cleanup.
 
-GLCMSG: DB "GLCD?",0
+VDPMSG: DB "VDP?",0
 
-PICCLR: DB "     ",0
+VDCCLR: DB "     ",0
 
 ; Warm-boot error for failed/dropped
 ; dirty lines, zero-terminated.

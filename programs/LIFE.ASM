@@ -1,4 +1,4 @@
-; Conway's Life on the PICO9918, as
+; Conway's Life on the VDP, as
 ; LIFE.BAS draws it: 32 x 24 cells, four
 ; to a tile, double buffered. TAS LIFE,
 ; then LIFE. R new field, Q quit.
@@ -44,13 +44,13 @@ start:
   ld c,TN_INFO
   call TEC_SVC
   bit 1,b
-  jr nz,.pico
+  jr nz,.vdp
 
 .none:
-  ld de,NoPico
+  ld de,NoVdp
   jp print
 
-.pico:
+.vdp:
   ld b,1
   ld c,TN_VIDEO
   call TEC_SVC
@@ -496,7 +496,7 @@ random:
   ret
 
 Tna:      DB    "TNA"
-NoPico:   CSTR  "Needs the PICO9918\r\n"
+NoVdp:   CSTR  "Needs the VDP\r\n"
 Gens:     CSTR  " GENERATIONS\r\n"
 Title:    CSTR  "CONWAY'S LIFE"
 Keys:     CSTR  "R NEW FIELD   Q QUIT"

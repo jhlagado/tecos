@@ -4,7 +4,7 @@
 
 ; It beeps, writes the LCD, counts in
 ; hex on the digits, runs a rainbow over
-; the 8 x 8 LEDs and, with a PICO9918,
+; the 8 x 8 LEDs and, with a VDP,
 ; moves a ball over colour bars. LCD row
 ; 3 shows the time while the clock can
 ; be read.
@@ -30,7 +30,7 @@ TN_INFO   EQU   0
 TN_LCD    EQU   2
 TN_VIDEO  EQU   3
 
-; The PICO9918's data and control ports.
+; The VDP's data and control ports.
 
 VDPDAT    EQU   $BE
 VDPCTL    EQU   $BF
@@ -85,9 +85,9 @@ DEVSET:
 
 ; Say which devices are there.
 
-  ld de,PICOMSG
+  ld de,VDPMSG
   ld a,(DEVS)
-  and 2          ; bit 1: PICO9918
+  and 2          ; bit 1: VDP
   call YESNO
   ld de,GLCDMSG
   ld a,(DEVS)
@@ -128,13 +128,13 @@ LCDLP:
   cp 4
   jr nz,LCDLP    ; until all four
 
-; Claim the PICO9918 only when INFO saw
+; Claim the VDP only when INFO saw
 ; it. The claim of a present device is
 ; accepted, so its result isn't read.
 ; CLAIMED says to release it at the end.
 
   ld a,(DEVS)
-  and 2          ; the PICO9918?
+  and 2          ; the VDP?
   jr z,LOOP      ; no: no ball
   ld b,1         ; claim
   ld c,TN_VIDEO
@@ -163,7 +163,7 @@ LOOP:
   call LEDSCAN
   ld a,(CLAIMED)
   or a
-  call nz,BALL   ; with the PICO9918
+  call nz,BALL   ; with the VDP
   ld e,$FF       ; BDOS 6: a key or 0
   ld c,6
   call BDOS
@@ -172,7 +172,7 @@ LOOP:
 
 ; A key: one scan of zeros darkens the
 ; digits and the LEDs. Release the
-; PICO9918 if it was claimed; the ROM's
+; VDP if it was claimed; the ROM's
 ; console takes the screen back.
 
   ld hl,ZEROS
@@ -423,7 +423,7 @@ LEDSD:
   jr nc,LEDSL    ; until all eight
   ret
 
-; VDPSET: with the PICO9918 claimed, set
+; VDPSET: with the VDP claimed, set
 ; Graphics I: names at 1800h, colours
 ; 2000h, patterns 0000h, sprite
 ; attributes 1B00h and their patterns
@@ -637,7 +637,7 @@ VWA:
 ABITAG:   DB    "TNA"
 TITLE:    DB    13,10,"Tecos hardware "
   DB "services demo",13,10,"$"
-PICOMSG:  DB    "PICO9918: $"
+VDPMSG:  DB    "VDP: $"
 GLCDMSG:  DB    "   GLCD: $"
 CLKMSG:   DB    "   clock: $"
 YESMSG:   DB    "yes$"
@@ -657,7 +657,7 @@ NOHWMSG:  DB    13,10,"DEMO needs "
 LCDTXT:   DB    "Tecos hardware demo "
   DB "7-seg: hex counter  "
   DB "8x8: moving rainbow "
-  DB "PICO9918: Graphics I"
+  DB "VDP: Graphics I     "
 
 ; The VDP's registers 0 to 7.
 
@@ -706,7 +706,7 @@ ZEROS:    DB    0,0,0,0,0,0,0,0
   DB 0,0,0,0,0,0,0,0
   DB 0,0,0,0,0,0,0,0
 
-; INFO's flags, whether the PICO9918 is
+; INFO's flags, whether the VDP is
 ; claimed, and whether the ball bounced.
 
 DEVS:     DB    0

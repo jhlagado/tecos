@@ -14,17 +14,17 @@ const lines=raw.toString("latin1").split("\n");
 
 test("starter BOUNCE adapts its font and tone calls and retains separate source and CP/M pins",()=>{
  const before=Buffer.from(raw),derived=bounceSource(root);
- assert.equal(sha(raw),"b886676a13d5a3f7de57d765acbc00bd0b1c025d1c913125d013ff56cc396eb3");
- assert.equal(derived.length,5506);
- assert.equal(sha(derived),"6f69369a48749cd32c1cdecfa0a49330c4a0c967075d36c2a82965688d36dc61");
+ assert.equal(sha(raw),"ac49f1f66043bde3ee4fe72d87c33c53476db3548ee7bf427506b2731def9e01");
+ assert.equal(derived.length,5488);
+ assert.equal(sha(derived),"27279171ab4b4dfe022787db6fccae0d83a104d04cadc40e84cde37b4d2dff0b");
  const withTone=derived.toString("latin1").split("\n");
  assert.deepEqual(withTone.filter(line=>/^5[1-5] /.test(line)).map(line=>line.slice(0,2)),["51","52","53","54","55"]);
  const after=withTone.filter(line=>!/^5[1-5] /.test(line));
  assert.equal(after.length,lines.length);
  assert.deepEqual(lines.filter((line,i)=>line!==after[i]).map(line=>Number(line.split(" ")[0])),[40,50,170]);
  const cpm=Buffer.from(derived.toString("latin1").replace(/\n/g,"\r\n")+"\x1a","latin1");
- assert.equal(cpm.length,5627);
- assert.equal(sha(cpm),"0a2dfa816b141b9d9fc655b9db7bf7347019cb30b1f21e2adf093bf9f911085c");
+ assert.equal(cpm.length,5609);
+ assert.equal(sha(cpm),"6e54ca0664711d4eb48043ef3fb9ad42ff3296fe8c699df747842c95b093525a");
  assert.deepEqual(raw,before,"the upstream bytes stay intact");
 });
 

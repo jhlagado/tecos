@@ -17,7 +17,10 @@ test("LIFE.ASM fits the editor and 40 columns", () => {
 });
 
 test("TAS LIFE on BASIC builds LIFE, which keeps Life's rules and gives the display back", { timeout: 900_000 }, () => {
-  const m = boot(starterOn("BASIC"), { tms: true, matrix: true });
+  // The VDP's console, VDP.SVC by the card's STARTUP.CMD: with no GLCD the
+  // ROM's console is not the GLCD's, so the line makes CRT the console.
+  const m = boot(starterOn("BASIC"), { tms: true, matrix: true, glcd: false });
+  assert.equal(m.read(m.sym("CONMOD")), 1, "CRT:, VDP.SVC's");
   const vdp = () => m.tec1g.state.display.tms9918.stateSnapshot();
   const screen = () => m.screen().map((l) => l.trimEnd());
   m.typeMatrix("tas life\r");

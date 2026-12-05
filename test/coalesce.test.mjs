@@ -26,7 +26,10 @@ const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const LANDING = { used: 14769, tpa: 47273, abi: "7aed95f4062b414350385658a87760e175ffa2041f5576f4f0b27c12e16dba99", bdosDeepest: 32, bdos11: 3814, worst: 7_523_831 };
 // Restated at ABI 5.6, as John decided on 2026-11-26, for the CCP's history,
 // pager, CLS and prompt (15,878 used, TPA 47,238 and 46,790 at B7C6h before).
-const INTEGRITY = { used: 16144, tpa: 47088, starter: 47152, entry: 0xb930 }; // ABI 6.3: 3 bytes to the LCD modes; the starter: four drives
+// ABI 6.5 (KD-485): the ROM's GLCD console's 209 bytes of the BIOS's state
+// in place of the VDP's 96 take 114 from each card's TPA (47,088, 47,152 and
+// B930h before).
+const INTEGRITY = { used: 16144, tpa: 46974, starter: 47038, entry: 0xb8be }; // ABI 6.3: 3 bytes to the LCD modes; the starter: four drives
 
 // Qualified control's costs in this exact returned-input fixture: one empty
 // status call, and 32 write/status pairs on each logged drive. The integrity
@@ -39,15 +42,24 @@ const STARTER_COST = { bounceB: 102_662_703, bounceA: 102_405_719 };
 
 // --- Every landing keeps the version fields --------------------------------
 
+// abi.inc's names before KD-483/KD-484 renamed the PICO the VDP, and the two
+// trailing comments KD-485 restated, HWBGLCD's (the GLCD's console is the
+// ROM's) and VDPVER's (the record is VDP.SVC's): with them put back, the
+// declarations are the landing's to the byte (as mon3.test.mjs's KG58).
+const prePico = (t) => t
+  .replace(/\bVDP(REG|FIL|WR|RD|WVER|VER|WID|VRB|TPD|TPS|MNT)\b/g, "PICO$1").replace(/\bVDR(1\d\d)\b/g, "PIR$1").replace(/\bVDNT(\d\d)\b/g, "PINT$1")
+  .replace("HWBVDP EQU $02  ; cold VDP probe", "HWBPICO EQU $02  ; cold PICO probe").replace("HWBCLM EQU $10   ; VDP claim held", "HWBCLM EQU $10   ; PICO claim held")
+  .replace("HWBGLCD EQU $04  ; ROM GLCD console", "HWBGLCD EQU $04  ; GLCD installed").replace("PICOVER EQU 4    ; VDP.SVC's record", "PICOVER EQU 4    ; current ROM record");
+
 test("AC12 version fields", () => {
-  const inc = asPinned(readText("src/abi.inc"));
+  const inc = asPinned(prePico(readText("src/abi.inc")));
   const exrmv = inc.match(/\n; Execution record state bit 2[\s\S]*?\nEXRMV EQU 2\n/)[0];
   const page = inc.match(/\n; PAGE: E through the ROM's pager[\s\S]*?\nTNPRMPT EQU 20\n/)[0];
   assert.equal(sha(Buffer.from(abi5Declarations(beforeLcdApi(inc).replace(exrmv, "").replace(page, "").replace(/^; ASCII:[\s\S]*?\nTN_ASCII EQU 21\n\n/m, "").replace("TNCOUNT EQU 22", "TNCOUNT EQU 19")), "utf8")), LANDING.abi, "abi.inc's declarations as at TN_PARSE's landing (ABI 5.4), with EXRMV's block added at 5.5 and TN_PAGE's and TN_PRMPT's at 5.6");
   assert.match(inc, /^SVCFMT EQU 4$/m);
   assert.equal(ABI.TN_COUNT, 28);
   const { rom } = romFor();
-  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 4], "TNA 6.4 with the RAM entry");
+  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 5], "TNA 6.5 with the RAM entry");
   assert.match(readText("tools/build.mjs"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
   assert.deepEqual([...SHELL_SVC.subarray(25, 28)], [0x45, 0x58, 1], "the execution record's version byte stays 1");
 });
@@ -702,7 +714,7 @@ test("AC3 later public input repairs the private CPMOVE omission", { timeout: 30
   assert.equal(atKeyWait(MUTANTS.cpmove()), "CCCCC", "later ordinary entry and input recover queued data; the private-boundary negative is checked separately");
 });
 
-// The starter card's commands, as the Viewer runs them: the PICO9918 at 40
+// The starter card's commands, as the Viewer runs them: the VDP at 40
 // columns and the matrix keyboard.
 const PINS = ["BAZC.COM", "BAZC.RTL", "BOUNCE.BAS", "TAS.COM", "TED.COM"].map(pinned);
 // A prompt, with or without the shell's volume label.
@@ -731,7 +743,11 @@ function onStarter(command, { logged = "B" } = {}) {
   if (traces.has(key)) return traces.get(key);
   const image = starterCard(), put = /^put /i.test(command);
   if (put) volume(image, "A").write("PUT.COM", PUT_COM);
-  const m = boot(image, { tms: true, matrix: true, width: 40 });
+  // The VDP's console at 40 columns, as these ceilings were measured: with no
+  // GLCD the card's VDP.SVC line makes CRT the console. (With the ROM's GLCD
+  // console the same command takes some 7,500,000 T more, the GLCD's drawing.)
+  const m = boot(image, { tms: true, matrix: true, width: 40, glcd: false });
+  assert.equal(m.read(m.sym("CONMOD")), 1, "CRT:, VDP.SVC's");
   if (logged !== "A") {
     m.mark = m.output.length;
     m.enqueueInput(`${logged}:\r`, "matrix");
@@ -790,7 +806,9 @@ function onStarter(command, { logged = "B" } = {}) {
     assert.equal(file.length, 4096); assert.deepEqual(file, putBytes(16), "all sixteen pages hold PUT's known bytes");
   } else {
     assert.match(text, /COM written\r\n/); assert.equal(file.length, 14592);
-    assert.equal(sha(file), "888071568f835023b8876310642d349db3922a6bbcfeb998d463f1672f07bfa9", "the complete pinned compiler result");
+    // Starter 38: BOUNCE.BAS from BAZ 14a6982, which names the "VDP" record
+    // (888071568f835023... from 28b7747's "PICO").
+    assert.equal(sha(file), "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da", "the complete pinned compiler result");
   }
   for (const c of t.commits) {
     assert.ok(c.published.length <= file.length);

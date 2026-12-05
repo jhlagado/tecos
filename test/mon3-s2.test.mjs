@@ -821,7 +821,7 @@ timingMutant("the 0066h stub with one more instruction", [
 // table word and runs the routine with the change; a change inside a
 // routine is a patch of its source.
 
-const apiText = () => readFileSync(resolve(ROOT, "drivers/mon3api.asm"), "utf8");
+const apiText = () => readFileSync(resolve(ROOT, "services/mon3api.asm"), "utf8");
 /** The edits that point selector SEL's table word at a shim of LINES. */
 function shim(sel, lines) {
   const word = new RegExp(`^  DW \\S+ +; ${sel} \\S+\\n`, "m").exec(apiText())[0];
@@ -1097,7 +1097,7 @@ test("KG66 reset after", async () => {
     const a = volume(m.image, "A");
     assert.deepEqual(Object.fromEntries(a.list().map((f) => [f.name, sha(a.read(f.name))])), before, `${name}: the card's files as before GO`);
     assert.deepEqual(services(m), [], `${name}: no service after the reset`);
-    assert.equal(word(m, 6), 0xb8f0, `${name}: (0006h) B8F0h`);
+    assert.equal(word(m, 6), 0xb87e, `${name}: (0006h) B87Eh`);
   }
 });
 
@@ -1137,7 +1137,7 @@ test("KG66 mutant: RST 20h without its flags, HELLO3 never quits", async () => {
 });
 
 // The size, within the ceiling every size test reads: (0006h) and the TPA
-// on the starter card, alone and with GLCD.SVC; the card's file, by its pinned hash;
+// on the starter card, alone and with VDP.SVC; the card's file, by its pinned hash;
 // each source file within the style's size, and passing it.
 
 async function sizeAndTpa(svc) {
@@ -1150,25 +1150,26 @@ async function sizeAndTpa(svc) {
   assert.ok(pages <= C.pages, `${pages} pages, at most ${C.pages}`);
   const top = word(m, 6);
   assert.ok(top >= C.top && top - 0x100 >= C.tpa, `(0006h) ${top.toString(16)}h, TPA ${top - 0x100}, at least ${C.tpa}`);
-  // The GLCD console's board, whose startup file installs GLCD.SVC.
-  const g = boot({ "MON3.SVC": svc.file }, { matrix: true });
-  assert.deepEqual(services(g).map((l) => l.split(" ")[0]), ["GLCD"], "GLCD.SVC installed");
+  // The VDP's board, whose startup file loads VDP.SVC; the GLCD's console is
+  // the ROM's and costs no pages.
+  const g = boot({ "MON3.SVC": svc.file }, { matrix: true, tms: true });
+  assert.deepEqual(services(g).map((l) => l.split(" ")[0]), ["VDP"], "VDP.SVC installed");
   installMon3(g);
   const both = word(g, 6) - 0x100;
-  assert.ok(both >= C.tpaGlcd, `TPA with GLCD.SVC ${both}, at least ${C.tpaGlcd}`);
+  assert.ok(both >= C.tpa - 0x300, `TPA with VDP.SVC ${both}, at least ${C.tpa - 0x300}, three pages under ${C.tpa}`);
   return { pages, tpa: top - 0x100, top, both };
 }
 
 test("KG64 size and tpa", async () => {
   const svc = await mon3Build();
   const f = await sizeAndTpa(svc);
-  console.log(`MON3.SVC: file ${svc.file.length} bytes, header and image ${svc.image}, ${f.pages} pages, (0006h) ${f.top.toString(16)}h, TPA ${f.tpa}, ${f.both} with GLCD.SVC`);
+  console.log(`MON3.SVC: file ${svc.file.length} bytes, header and image ${svc.image}, ${f.pages} pages, (0006h) ${f.top.toString(16)}h, TPA ${f.tpa}, ${f.both} with VDP.SVC`);
   await cardMon3(svc);
   const { checkCompactSource } = await import("../tools/lib/style-compact.mjs");
   const routines = JSON.parse(readFileSync(resolve(ROOT, "tools/compact-routines.json"), "utf8"));
   const exceptions = JSON.parse(readFileSync(resolve(ROOT, "tools/compact-exceptions.json"), "utf8"));
   for (const [n, text] of Object.entries(mon3Sources())) {
-    const r = checkCompactSource(text, n, routines[`drivers/${n}`], exceptions[`drivers/${n}`]);
+    const r = checkCompactSource(text, n, routines[`services/${n}`], exceptions[`services/${n}`]);
     assert.ok(r.bytes <= 24576, `${n}: ${r.bytes} bytes`);
     assert.deepEqual(r.faults, [], `${n} passes the style checker`);
   }

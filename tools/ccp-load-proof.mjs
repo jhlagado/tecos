@@ -10,7 +10,7 @@ import { Machine } from "../host/machine.mjs";
 import { makeSvc } from "./lib/svc.mjs";
 import { createContainer, parseContainer, findVolume, volumePayload } from "./lib/container.mjs";
 import { CpmVolume } from "./lib/cpmfs.mjs";
-const glcd = (await makeSvc(resolve(ROOT, "drivers/glcd.asm"), { work: resolve(ROOT, "build/ccp-load-svc") })).file;
+const glcd = (await makeSvc(resolve(ROOT, "services/glcd.asm"), { work: resolve(ROOT, "build/ccp-load-svc") })).file;
 const dirs = [process.argv[2] ?? resolve(ROOT, "build/ccp-model/incumbent"), process.argv[3] ?? resolve(ROOT, "build/ccp-model/combined")];
 const output = process.argv[4] ?? resolve(ROOT, "build/ccp-model/load.json");
 const volume = (image) => { const v = findVolume(parseContainer(image), "A"); return new CpmVolume(volumePayload(image, v), v.g, { readOnly: false }); };

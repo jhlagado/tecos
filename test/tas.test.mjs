@@ -1,6 +1,6 @@
 // TAS.COM, the assembler the starter card carries, on Tecos: a program
 // assembled on the TEC and run; the card's copy, by its pinned hash, with a
-// missing or wrong file refused by the media tool; and drivers/ and svcdemo.asm
+// missing or wrong file refused by the media tool; and services/ and svcdemo.asm
 // assembling under TAS on Tecos to their pinned flat images under a .COM
 // type; a .SVC that loads; a failed build's FF00h stopping a chained line; and a
 // read-only output refused. Emulator evidence. TAS.COM is a pinned input
@@ -118,12 +118,12 @@ function underTas(equs, main, files, length) {
   return volume(image, "A").read("ROOT.COM").subarray(0, length);
 }
 
-// The flat images TAS builds from GLCD.SVC's source and from the svcdemo
+// The flat images TAS builds from VDP.SVC's source and from the svcdemo
 // service, by length and SHA-256: a change to either source, or to TAS,
 // shows here. Each body, after the header the .SVC writer fills in, is also
 // compared with the same assembly by TAS on the host, so a source edit fails
 // only on the pin.
-const GLCD_FLAT = { bytes: 777, sha256: "1241b95a28e20292180115f94a406392f09d298d6fe3b49c8cde5d79d1473e7c" };
+const VDP_FLAT = { bytes: 759, sha256: "3564617888fcfa557fa2bdb82452d54cce137aa40d57f9e4d2eca038720b867e" };
 const SVCDEMO_FLAT = { bytes: 56, sha256: "f95a1d5d3b7e6e25f6c201f055e769977ae94f756f52145205f3a32135c9bf4e" };
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
@@ -137,10 +137,10 @@ async function onHost(source, opt) {
   return body;
 }
 
-test("GLCD.SVC's source assembles under TAS to its pinned image", { skip: TAS.skip, timeout: 900_000 }, async () => {
-  const tas = underTas({}, "GLCD.ASM", { ...COMMON, "GLCD.ASM": text("drivers/glcd.asm") }, GLCD_FLAT.bytes);
-  assert.deepEqual([...tas.subarray(DHLEN)], [...(await onHost("drivers/glcd.asm", {}))], "TAS on Tecos gives the host's body");
-  assert.equal(sha(tas), GLCD_FLAT.sha256);
+test("VDP.SVC's source assembles under TAS to its pinned image", { skip: TAS.skip, timeout: 900_000 }, async () => {
+  const tas = underTas({}, "VDP.ASM", { ...COMMON, "VDP.ASM": text("services/vdp.asm") }, VDP_FLAT.bytes);
+  assert.deepEqual([...tas.subarray(DHLEN)], [...(await onHost("services/vdp.asm", {}))], "TAS on Tecos gives the host's body");
+  assert.equal(sha(tas), VDP_FLAT.sha256);
 });
 
 test("svcdemo.asm assembles under TAS to its pinned image", { skip: TAS.skip, timeout: 900_000 }, async () => {

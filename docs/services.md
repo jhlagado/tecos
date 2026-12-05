@@ -1,10 +1,11 @@
 # Services
 
 Status: **Built**, 2026-10-31: the loader, the registry, the commands, startup
-and `GLCD.SVC`; the PICO9918's console moved into the ROM (KS39). 2026-11-10:
+and `GLCD.SVC`; the VDP's console moved into the ROM (KS39), and on 2026-12-05
+the GLCD's console into the ROM and the VDP's out to `VDP.SVC` (KD-485). 2026-11-10:
 the execution record (KS53 S1). 2026-11-11: enter-on-install, the shell
 hook and `SHELL.SVC` ([shell.md](shell.md)).
-`test/svc.test.mjs`, `test/startup.test.mjs`, `test/pico.test.mjs`,
+`test/svc.test.mjs`, `test/startup.test.mjs`, `test/vdp.test.mjs`,
 `test/ks39.test.mjs`, `test/mon3.test.mjs` and `test/shell.test.mjs` hold them.
 
 A *service* is what a `.SVC` file installs: a resident below the current
@@ -75,9 +76,9 @@ won't read, or the load is refused or fails, the command's name comes back with
 a question mark, as for any command that won't run, with one exception: a line
 from `STARTUP.CMD` whose driver finds its device absent (`INIT` returns
 `TN_ENODV` with carry) says nothing, and leaves the code 0, so an `&` piece after
-it runs. Typed, or for any other cause, it says `NAME?` as before. `GLCD.SVC`
-takes the console unless `CRT:`, the ROM's PICO9918 console, is in effect, and
-then gives way to it; in a line from `STARTUP.CMD` with `CON:` at `CRT:`,
+it runs. Typed, or for any other cause, it says `NAME?` as before. `VDP.SVC`
+takes the console unless `UC1:`, the ROM's GLCD console, is in effect, and
+then gives way to it; in a line from `STARTUP.CMD` with `CON:` at `UC1:`,
 `TN_DRVR` refuses its table with `TN_ENODV`, so the line passes over it quietly
 and it takes no stack room it would not use (KE-200). Any other service leaves
 the console alone.
@@ -87,19 +88,19 @@ asks to be entered: the next section. Text after the name is the entry's tail;
 no switch is parsed. A second `NAME.SVC` of a file already in, with no such
 record, installs a second copy, as it always has: the loader compares no name. A
 service claiming `RST 7` is refused the second time with `SVCRC` 0, since the slot
-holds the first copy's `JP`; a second `GLCD.SVC` fails at its `INIT` and says
-`GLCD.SVC?`, except in a startup line with `CON:` at `CRT:`, where it passes
+holds the first copy's `JP`; a second `VDP.SVC` fails at its `INIT` and says
+`VDP.SVC?`, except in a startup line with `CON:` at `UC1:`, where it passes
 quietly as above.
 
 `SERVICES`, a built-in of `SHELL.SVC`, prints one line for each loaded service,
 the newest first: its name and its pages. It walks the owner list from the
 lowest owner the hook's `LINE` call names, so a service with no record is
-listed, and the ROM's PICO9918 console, which has no pages, is not. With no shell
+listed, and the ROM's GLCD console, which has no pages, is not. With no shell
 it is a name like any other.
 
 `UNLOAD` removes the lowest resident, as below, and answers the same way if it
-can't. It never removes the ROM's PICO9918 console. `GLCD.SVC`'s `REMOVE` gives the
-console back to `CRT:` if the "PICO" record is present.
+can't. It never removes the ROM's GLCD console. `VDP.SVC`'s `REMOVE` gives the
+console back to `UC1:` where the GLCD is the ROM's console.
 
 ## Execution: enter on install
 
@@ -204,39 +205,38 @@ on `BOOTDRV`, which is rewritten before it is read.
 When that line installs `SHELL.SVC`, the shell reads the rest of the file, every
 record, and runs each line with the same quiet paths ([shell.md](shell.md)).
 Without the shell only the first line runs. The starter card's `STARTUP.CMD` is
-`SHELL.SVC`, then `GLCD.SVC`.
+`SHELL.SVC`, then `VDP.SVC`.
 
-**The PICO9918 needs no line.** When the VDP answers the ROM's probe and the
-matrix keyboard is fitted, cold boot starts the ROM's console before the banner
-at 40 columns and sets the IOBYTE's `CON:` field to `CRT:`. `CON PICO 32`,
-`CON PICO 40` and `CON PICO 80` select a width explicitly. Bare `CON PICO` and
-`CON CRT` keep the current width. Warm boot keeps it and reset restores 40;
-a `STARTUP.CMD` width line overrides that default. On a board without the PICO9918
-console the line passes quietly. The ROM is one image for every board.
+**The GLCD needs no line.** When the GLCD's busy flag clears and the matrix
+keyboard is fitted, cold boot sets the IOBYTE's `CON:` field to `UC1:` before
+the banner, and the ROM's GLCD console shows it. The ROM is one image for every
+board.
 
 One card can serve every board: the starter card's `STARTUP.CMD` holds
-`SHELL.SVC` and then `GLCD.SVC`. Where there is a GLCD and a matrix keyboard and no PICO9918 console, the
-line makes the GLCD the console; elsewhere it passes over it quietly and goes on.
-On a board with both displays, `GLCD.SVC`'s line passes over it quietly, since
-`CRT:` keeps the console, and `CON UC1:` then loads it and makes the GLCD the console;
-that leaves 46,336 bytes of TPA on the starter card. An old
-card's `PICO.SVC` line is refused at its `INIT`, since `TN_DRVR` no longer takes
-`CRT:`, and prints `PICO.SVC?`, leaving nothing loaded.
+`SHELL.SVC` and then `VDP.SVC`. Where there is a VDP and a matrix keyboard and no GLCD console, the
+line makes the VDP the console at 40 columns; elsewhere it passes over it quietly and goes on.
+On a board with both displays, `VDP.SVC`'s line passes over it quietly, since
+`UC1:` keeps the console, and `CON VDP` then loads it and makes the VDP the console.
+`CON VDP 32`, `CON VDP 40` and `CON VDP 80` load it if need be and select a width.
+Bare `CON VDP` and `CON CRT` keep the current width. Warm boot keeps it and
+loading the driver sets 40; a `STARTUP.CMD` width line overrides that default.
+On a board without a VDP the width line passes quietly. Old cards' `GLCD.SVC`
+and `PICO.SVC` lines are refused at their `INIT` and print `GLCD.SVC?` or
+`PICO.SVC?`, leaving nothing loaded.
 
-`CON UC1:` shows `GLCD?` on the LCD if it can't load, and a take clears it, as does
-`GLCD.SVC` loading and giving way to `CRT:`. A word goes only if it is still there:
+`CON CRT:` and `CON VDP` show `VDP?` on the LCD if `VDP.SVC` can't load, and a take
+clears it, as does `VDP.SVC` loading and giving way to `UC1:`. A word goes only if it is still there:
 a program's write to row 3 through hardware service `LCD` takes the row over, and no
 take clears it. A program writing the LCD's port directly is unseen. Where the
 ROM's console doesn't start, the banner and volumes go to the serial terminal and
 the LCD until a display's line runs. A card that won't mount shows `CARD?` on the
-LCD at every failure, and DIAG's `R retry>` prompt on the console, the PICO9918's
-screen or the serial terminal; `R` starts the LCD again, so a good retry clears the
+LCD at every failure, and DIAG's `R retry>` prompt on the console, the GLCD
+or the serial terminal; `R` starts the LCD again, so a good retry clears the
 word.
 
-A board with a PICO9918 and no matrix keyboard keeps its console on serial and has
-an unprogrammed VDP until a program claims it, and a board with no matrix keyboard
-refuses `GLCD.SVC`. A claim where the ROM's console didn't start restores nothing
-on release.
+A board with no matrix keyboard keeps its console on serial, has an
+unprogrammed VDP until a program claims it, and refuses `VDP.SVC`. A claim with
+no `VDP.SVC` loaded restores nothing on release.
 
 **The skip.** A keypad key held through reset, until the prompt, skips the file:
 port `03h` bit 6 is read once, just before the open, about 1.46 s after reset. The
@@ -247,8 +247,8 @@ boot. The web host has no keypad and no tool to clear the file, which can only b
 overwritten by a copy or replaced with a new starter card.
 
 **Recovery needs serial.** After a skip, or with no file, a board without the ROM's
-PICO9918 console has its LCD and the serial terminal: the matrix keyboard isn't read
-until a display's driver is in. A PICO board keeps the console it started on.
+GLCD console has its LCD and the serial terminal: the matrix keyboard isn't read
+until a display's driver is in. A GLCD board keeps the console it started on.
 
 ## Installation
 
@@ -292,7 +292,7 @@ bytes:
 The loader checks that each record, its link and its table's address lie in the
 service's pages, for at most 255 records, and no more than keep the registry,
 the records already in with these, at 256, all that `TN_FIND` walks, so the
-PICO9918 console's record stays findable (KE-AR4); then it links them. It can't
+VDP driver's record stays findable (KE-AR4); then it links them. It can't
 check an entry table's contents. If a check fails it calls `REMOVE`; if `REMOVE` refuses,
 the service stays installed with no records and the load reports 2.
 
@@ -325,18 +325,18 @@ refuses a service that takes a stack's sum past its limit:
 
 | Stack | Reserved | Base | Census | Limit for services |
 | --- | --- | --- | --- | --- |
-| BDOS | 64 | 30 | 30 | 8 |
+| BDOS | 64 | 28 | 30 | 8 |
 | BIOS | 48 | 18 | 18 | 12 |
 | CCP | 48 | 26 | 26 | 6 |
 
-The base is the deepest use with no resident, on the serial and PICO9918 paths,
+The base is the deepest use with no resident, on the serial and GLCD paths,
 the diagnostic console, a recognised reset and A:'s pending block written at each
 flush point, the card taking writes and refusing them; the census is the deepest
 use of all. The BIOS's 18 is warm boot's flush of the lines written behind: cold boot
 mounts and lists the drives on the BDOS's stack, which nothing else uses before
 the CCP runs. A limit is counted from the base, and a stack holds its base and
 its limit with a quarter free, which `test/stacks.test.mjs` checks: the BDOS's
-40 of 64, the BIOS's 32 of 48 and the CCP's 34 of 48, including a
+38 of 64, the BIOS's 32 of 48 and the CCP's 34 of 48, including a
 two-byte NMI return-frame reserve in each sum. This reserves no arbitrary
 handler body or interrupt reentry. A service must stay within
 its declared stack use. `test/svc.test.mjs` checks this with a stack watch.
@@ -350,12 +350,12 @@ they cover admitted classic-bank points only. The full stack census also
 watches this worker and its guard. No arbitrary interrupt body or interrupt
 entry into the OS is reserved by these bounds.
 
-The base's paths include the shell's: the serial, PICO9918 and GLCD runs and the
+The base's paths include the shell's: the serial, VDP and GLCD runs and the
 lines of pieces run with `SHELL.SVC` holding the prompt, as the starter card
 boots. Its `LINE` is called on the CCP's stack and moves at once to the
-shell's own 48-byte stack. It declares 0, 0 and 0, and `GLCD.SVC` 2, 0 and 6
+shell's own 48-byte stack. It declares 0, 0 and 0, and `VDP.SVC` 2, 0 and 6
 ([shell.md](shell.md)).
-`test/shell.test.mjs` runs the census with the shell alone and with `GLCD.SVC`
+`test/shell.test.mjs` runs the census with the shell alone and with `VDP.SVC`
 and `MON3.SVC`, and reads a guard pattern under the shell's own stack.
 
 A program's stack can't be checked, so a service's own document states what a
@@ -379,34 +379,32 @@ A client finds a record with `TN_FIND` (`docs/rom-services.md`):
 
 Each record's table is defined in a document with its interface version.
 
-### `PICO`, version 4
+### `VDP`, version 4
 
-The ROM's PICO9918 console offers `PICO`, version 4, with its console table
+`VDP.SVC` offers `VDP`, version 4, with its console table
 followed by four words, the graphics entries, and from version 3 a fifth, the
-width. Its table, its record and its state are one 95-byte RAM block, `PIBLK`, in
-the BIOS's state, filled at cold boot from a ROM template and kept by warm boot.
-The record is registered only when the console started, and is the registry's
-permanent tail: `TN_FIND` finds it and `TN_LIST` returns it last (KS39). The offsets
+width. Its table, its record and its state are one block, `VDBLK`, in its own
+pages, kept by warm boot. The record is registered when the driver loads and
+goes when it does; until KD-485 it was the ROM's, named "PICO". The offsets
 are from the table `TN_FIND` returns:
 
 | Offset | `abi.inc` | Registers | Effect |
 | --- | --- | --- | --- |
-| 16 | `PICOREG` | B = register, A = value | The VDP's register written |
-| 18 | `PICOFIL` | HL = VRAM address, DE = count, A = value | VRAM filled |
-| 20 | `PICOWR` | HL = VRAM address, DE = RAM address, BC = count | RAM copied to VRAM |
-| 22 | `PICORD` | The same | VRAM copied to RAM |
-| 24 | `PICOWID` | A = 80, 40 or 32 | The console at that width, cleared; carry, with nothing changed, for any other width or while the PICO9918 is claimed |
+| 16 | `VDPREG` | B = register, A = value | The VDP's register written |
+| 18 | `VDPFIL` | HL = VRAM address, DE = count, A = value | VRAM filled |
+| 20 | `VDPWR` | HL = VRAM address, DE = RAM address, BC = count | RAM copied to VRAM |
+| 22 | `VDPRD` | The same | VRAM copied to RAM |
+| 24 | `VDPWID` | A = 80, 40 or 32 | The console at that width, cleared; carry, with nothing changed, for any other width or while the VDP is claimed |
 
 The graphics entries each assume the caller holds the claim (hardware service `VIDEO`), as a program writing the
 ports does, and checks nothing. A count of 0 moves nothing. Each destroys AF, BC, DE
-and HL. `GLCD.SVC`'s `REMOVE` asks for version 1 and reads none of these. A board with
-a PICO9918 and no matrix keyboard doesn't start the console, so it has no record and
-no entries: a program there claims the VDP and writes the ports.
+and HL. A board with no `VDP.SVC` loaded has no record and no entries: a
+program there claims the VDP and writes the ports.
 
 Version 3 put the width at offset 24, so the state after the table moved by two
-bytes: `abi.inc` names the record's version byte (`PICOVRB`, 36), the page drawn
-(`PICOTPD`, 41) and the page shown (`PICOTPS`, 42), for a debugger that reads
-them, and the build checks each against the block. The name table,
+bytes: `abi.inc` names the record's version byte (`VDPVRB`, 36), the page drawn
+(`VDPTPD`, 41) and the page shown (`VDPTPS`, 42), for a debugger that reads
+them, and a test checks each against the block. The name table,
 the second page, the row table and the registers follow the width at run time.
 
 Version 4 reserves all VRAM `3000h`–`37FFh` against console writes at every
@@ -417,7 +415,7 @@ remain those of version 3. Width-only clients can still request at least 3;
 a debugger using the version-4 guarantees requests at least 4 and diagnoses
 or falls back on an older record. The record's version did not change at ABI 5.2.
 
-While the caller holds the existing `VIDEO` claim, a supported `PICOREG` write
+While the caller holds the existing `VIDEO` claim, a supported `VDPREG` write
 to register 1 tracks its IE bit. Raw port writes remain untracked. Restore,
 accepted width selection and ordinary release preserve that tracked bit with
 the current mode's other R1 bits. There is no hardware getter or new owner
@@ -425,10 +423,10 @@ registry. The caller checks conflicting vector ownership before arming.
 
 Real warm boot ends the transient session: hardware IE and its shadow clear
 before `PZINIT` removes a TPA handler, even when the display is unclaimed.
-Real boot's `PIICLR` writes only R1, and writes all of it: the current
-PICO mode's value with IE off, or `80h` (16K, display blanked) on a
-detected VDP with no PICO mode. `HWVREL` follows. Releasing a claim on an
-installed PICO restores its mode, which rewrites R0 to R7. Quit and abort must clear IE before vector teardown or follow the proved
+Real boot's `VIDICLR` writes only R1, and writes all of it: through
+`VDP.SVC`'s page function 3, its mode's value with IE off, or with no driver
+`80h` (16K, display blanked) on a detected VDP. `HWVREL` follows. Releasing a claim on an
+installed VDP restores its mode, which rewrites R0 to R7. Quit and abort must clear IE before vector teardown or follow the proved
 disabled-interrupt path into real boot. This contract adds no IRQ handler and
 makes no physical interrupt, wiring or paired-write atomicity guarantee.
 
@@ -467,7 +465,7 @@ boot keeps services and the registry; a reset empties both.
 A service calls the ROM table and nothing else, and carries what it needs
 that the ROM doesn't offer; a display driver draws from the ROM's font, whose
 glyphs `TN_GLYPH` gives. The build refuses a source
-in `drivers/`, or `test/programs/svc*.asm`, that names a ROM address; `abi.inc`'s
+in `services/`, or `test/programs/svc*.asm`, that names a ROM address; `abi.inc`'s
 names are the way in.
 
 `abi.inc` also publishes two workspace bytes:

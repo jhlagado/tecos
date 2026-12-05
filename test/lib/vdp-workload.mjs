@@ -1,6 +1,6 @@
-// What the PICO9918's screen shows through the terminal's row moves, for a
+// What the VDP's screen shows through the terminal's row moves, for a
 // reference: the same output on any ROM from a cleared screen, a snapshot after
-// each step. test/pico-screens.json holds these from the ROM at 7b88908, whose
+// each step. test/vdp-screens.json holds these from the ROM at 7b88908, whose
 // console was in the ROM.
 
 const BASE = 0x0200;

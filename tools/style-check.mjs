@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Compact assembly checks (tools/lib/style-compact.mjs) on the ROM sources, the
-// drivers and the diagnostics: src/ and its subfolders, drivers/, diag/ (the
+// drivers and the diagnostics: src/ and its subfolders, services/, diag/ (the
 // gen/ folders excluded), SAMPLE.ASM, DEMO.ASM, the diagnostics' MON3 stub and the
 // tests' AREA.COM, AREA3.SVC and PUT.COM. Prints each file's figures and, with
 // --faults, each fault.
@@ -32,7 +32,7 @@ export function sources(root = ROOT) {
     }
   };
   walk("src");
-  walk("drivers");
+  walk("services");
   walk("diag");
   out.push("programs/SAMPLE.ASM", "programs/DEMO.ASM", "test/programs/mon3stub.asm", "test/programs/area.asm", "test/programs/area3.asm", "test/programs/put.asm");
   return out;

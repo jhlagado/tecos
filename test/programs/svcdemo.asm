@@ -41,7 +41,7 @@ INIT:
         LD      (RESULT),A
 %ENDIF
 %IF V_GLVEC
-	LD	B,3		; a vector the scan can't see, then failure
+	LD	B,1		; CRT's vector, which the scan can't see, then failure
         LD      HL,VTAB
 	LD	C,TN_DRVR
 	CALL	TEC_SVC
@@ -93,7 +93,7 @@ INIT:
         JP      0
 %ENDIF
 %IF V_STK
-	LD	B,3
+	LD	B,1		; CRT, the slot TN_DRVR takes (KD-485)
         LD      HL,VTAB
 	LD	C,TN_DRVR
 	CALL	TEC_SVC
@@ -195,7 +195,7 @@ REMOVE:
         LD      (HL),D
 %ENDIF
 %IF V_STK
-	LD	B,3
+	LD	B,1
         LD      HL,0
 	LD	C,TN_DRVR
 	CALL	TEC_SVC
@@ -304,10 +304,11 @@ OLDCO:  DW      0
 HITS:   DB      0
 %ENDIF
 %IF V_GLVEC+V_STK
-; Fixture table: six VRT entries, optional function 0, columns 21/rows 8.
+; Fixture table: seven VRT entries, the seventh CRT's page function, which
+; the ROM calls for CRT (KD-485), then columns 21/rows 8.
 ; DEPTH enables three balanced pushes per stub: six explicit bytes, separate
 ; from caller and dispatcher frames. The ROM calls this table.
-VTAB:   DW      VRT,VRT,VRT,VRT,VRT,VRT,0
+VTAB:   DW      VRT,VRT,VRT,VRT,VRT,VRT,VRT
         DB      21,8
 VRT:
 %IF DEPTH

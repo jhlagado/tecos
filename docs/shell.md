@@ -31,9 +31,9 @@ is 48 bytes, of which the census's workload uses 16 and the deepest path, the
 prompt's reading of the volume labels with every cache line changed and
 kept, 34 (`test/shell.test.mjs` and `test/shell2.test.mjs`, which read a guard
 pattern laid under it); no path may use more than 36. It declares none of
-the BDOS's, BIOS's or CCP's stacks, so `GLCD.SVC` and `MON3.SVC` install
-beside it. With the shell alone the word at 0006h is B100h on the starter
-card, a TPA of 45,056 bytes. It parses names with the ROM's `TN_PARSE`, pages
+the BDOS's, BIOS's or CCP's stacks, so `VDP.SVC` and `MON3.SVC` install
+beside it. With the shell alone the word at 0006h is B000h on the starter
+card, a TPA of 44,800 bytes. It parses names with the ROM's `TN_PARSE`, pages
 with `TN_PAGE` and shows its prompt with `TN_PRMPT`, and its `INIT` refuses a
 ROM before ABI 5.6.
 
@@ -150,7 +150,7 @@ into 0080h at each line, so programs and `COPY` may use 0080h between lines.
 After a reset, and never at a warm boot, the ROM reads the first record of
 `A:STARTUP.CMD` and runs its first line that is neither empty nor starting with
 `;`: at most 127 characters, ending at CR, LF, 1Ah, a zero or the record's end.
-That line has the startup line's quiet paths: a device's absence and the PICO
+That line has the startup line's quiet paths: a device's absence and the VDP
 width line are not refused. A keypad key held through reset skips the file.
 
 A first line of only spaces or tabs is neither empty nor a comment, so it is
@@ -267,7 +267,7 @@ Ordinary drive and read errors keep their BDOS handling.
 
 ## `CLS`, `ECHO` and `PAUSE`
 
-- `CLS`, the ROM's, sends `ESC [ H ESC [ 2 J`: the PICO9918's screen, the
+- `CLS`, the ROM's, sends `ESC [ H ESC [ 2 J`: the VDP's screen, the
   GLCD's or the terminal's then holds only the prompt, on its top row.
 - `ECHO text` prints the text as typed. The shell folds only a piece's first
   word to match its built-ins; `COPY`, `CD` and `DIR` fold their own
@@ -389,7 +389,7 @@ prompt back.
 
 A shell's stack declarations are a share of the loader's allowance, `SVCLIM`'s
 8 (BDOS), 12 (BIOS) and 6 (CCP), summed over the residents. `SHELL.SVC` declares
-none and `GLCD.SVC` 2, 0 and 6, so a second shell beside both may declare up to
+none and `VDP.SVC` 2, 0 and 6, so a second shell beside both may declare up to
 6 of the BDOS's and none of the CCP's.
 
 ## Enter on install

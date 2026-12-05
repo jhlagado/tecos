@@ -13,8 +13,9 @@ import { check, pinned } from "./lib/inputs.mjs";
 
 const TAS = pinned("TAS.COM");
 const SOURCE = readFileSync(resolve(ROOT, "programs/DEMO.ASM"), "utf8");
-// The pinned DEMO.COM: 1,383 bytes.
-const SHIPPED = "c598efe70a66f803873458870601512b3214ab7f01ae1664486a9dc44c8fad33";
+// The pinned DEMO.COM: 1,378 bytes, its messages naming the VDP since
+// KD-483/KD-484 (1,383 bytes and c598efe7... with "PICO9918").
+const SHIPPED = "9d5bc0c6f402241c1618235a0a4a87b0b90f2b5920c1054550bbec264260684b";
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
 test("DEMO.ASM links local hardware routines, with abi.inc's names at abi.inc's values, and fits the editor", () => {

@@ -437,14 +437,14 @@ export const MUTANTS_KS30 = [
   { name: "old VOLS: no RET, runs on into the data", edits: [NORETCHECK, asm(DATA, ["OLDVOL: DB $C9"], ["OLDVOL: DB $00"])], tests: ["test/clients.test.mjs"], only: "^an old VOLS" },
   // The pinned DEMO.COM replaced by programs/DEMO.ASM as this tree builds it.
   { name: "old binaries: a rebuilt fixture", edits: [{ file: "test/fixtures/edc2745/DEMO.COM", rebuild: "programs/DEMO.ASM" }], tests: ["test/clients.test.mjs"] },
-  { name: "row 3: GLCD? sets no flag", ...t30(["LD HL,GLCMSG", "JP LCDWRD"], ["LD HL,GLCMSG", "JP LCD3"], ["test/pico.test.mjs"], G) },
-  { name: "row 3: a program's write leaves the flag", ...t30(["LD HL,CONDEV", "RES 7,(HL)", "HWSL1: LD HL,LCDROWS"], ["HWSL1: LD HL,LCDROWS"], ["test/pico.test.mjs"], H) },
-  { name: "row 3: the wrong row resets it", ...t30(["LD A,B", "CP 3", "JR NZ,HWSL1"], ["LD A,B", "CP 2", "JR NZ,HWSL1"], ["test/pico.test.mjs"], H) },
-  { name: "row 3: every take blanks it", ...t30(["WRDCLR: LD HL,CONDEV", "BIT 7,(HL)", "RET Z"], ["WRDCLR: LD HL,CONDEV"], ["test/pico.test.mjs"], G) },
-  { name: "row 3: no take clears a word", ...t30(["WRDCLR: LD HL,CONDEV"], ["WRDCLR: OR A", "RET", "LD HL,CONDEV"], ["test/pico.test.mjs"], G) },
-  { name: "row 3: the flag stays after a take", ...t30(["RET Z", "RES 7,(HL)", "PUSH BC"], ["RET Z", "PUSH BC"], ["test/pico.test.mjs"], G) },
-  { name: "row 3: the word cleared leaves carry set", ...t30(["POP BC", "OR A", "RET"], ["POP BC", "RET"], ["test/pico.test.mjs"], G) },
-  { name: "row 3: INFO loses the bit", ...t30(["LD B,A", "LD DE,ROMVER"], ["AND $7F", "LD B,A", "LD DE,ROMVER"], ["test/pico.test.mjs"], H) },
+  { name: "row 3: GLCD? sets no flag", ...t30(["LD HL,GLCMSG", "JP LCDWRD"], ["LD HL,GLCMSG", "JP LCD3"], ["test/vdp.test.mjs"], G) },
+  { name: "row 3: a program's write leaves the flag", ...t30(["LD HL,CONDEV", "RES 7,(HL)", "HWSL1: LD HL,LCDROWS"], ["HWSL1: LD HL,LCDROWS"], ["test/vdp.test.mjs"], H) },
+  { name: "row 3: the wrong row resets it", ...t30(["LD A,B", "CP 3", "JR NZ,HWSL1"], ["LD A,B", "CP 2", "JR NZ,HWSL1"], ["test/vdp.test.mjs"], H) },
+  { name: "row 3: every take blanks it", ...t30(["WRDCLR: LD HL,CONDEV", "BIT 7,(HL)", "RET Z"], ["WRDCLR: LD HL,CONDEV"], ["test/vdp.test.mjs"], G) },
+  { name: "row 3: no take clears a word", ...t30(["WRDCLR: LD HL,CONDEV"], ["WRDCLR: OR A", "RET", "LD HL,CONDEV"], ["test/vdp.test.mjs"], G) },
+  { name: "row 3: the flag stays after a take", ...t30(["RET Z", "RES 7,(HL)", "PUSH BC"], ["RET Z", "PUSH BC"], ["test/vdp.test.mjs"], G) },
+  { name: "row 3: the word cleared leaves carry set", ...t30(["POP BC", "OR A", "RET"], ["POP BC", "RET"], ["test/vdp.test.mjs"], G) },
+  { name: "row 3: INFO loses the bit", ...t30(["LD B,A", "LD DE,ROMVER"], ["AND $7F", "LD B,A", "LD DE,ROMVER"], ["test/vdp.test.mjs"], H) },
 ];
 
 const C = "src/cpm/ccp.asm";
@@ -559,23 +559,23 @@ export const MUTANTS_FIXES = [
 export const CCP_OLD_TYPE = [text(C, "LD      DE,'V'*256+'S'", "LD      DE,'R'*256+'D'"), text(C, "CP      'C'\n        JR      NZ,CMDCOM", "CP      'V'\n        JR      NZ,CMDCOM")];
 
 export const MUTANTS_KS33 = [
-  { name: "the CCP left on .DRV", edits: CCP_OLD_TYPE, tests: ["test/svc.test.mjs", "test/glcd.test.mjs", "test/pico.test.mjs", "test/startup.test.mjs", "test/clients.test.mjs"] },
-  { name: "CON UC1 left on GLCD.DRV", edits: [text("src/data3.asm", '"GLCD    SVC"', '"GLCD    DRV"')], tests: ["test/pico.test.mjs"] },
+  { name: "the CCP left on .DRV", edits: CCP_OLD_TYPE, tests: ["test/svc.test.mjs", "test/glcd.test.mjs", "test/vdp.test.mjs", "test/startup.test.mjs", "test/clients.test.mjs"] },
+  { name: "CON UC1 left on GLCD.DRV", edits: [text("src/data3.asm", '"GLCD    SVC"', '"GLCD    DRV"')], tests: ["test/vdp.test.mjs"] },
   { name: "the listing left as DRIVERS", edits: [text("src/data3.asm", '"SERVICES",0', '"DRIVERS",0')], tests: ["test/svc.test.mjs"] },
   { name: "the alias gone from abi.inc", edits: [text("src/abi.inc", "ABIDRV\tEQU\tABISVC", "ABIXXX\tEQU\tABISVC")], tests: ["test/svc.test.mjs"], only: "ABIDRV" },
   { name: "the demo out of the source check", edits: [text("tools/build.mjs", 'n.startsWith("svc")', 'n.startsWith("drv")')], tests: [] },
-  { name: "the page: a chained line taken whole", edits: [text("host/card.mjs", 'line.split("!").forEach(', 'line.split("\\n").forEach(')], tests: ["test/pico.test.mjs"] },
-  { name: "the page: a colon kept after a display piece", edits: [text("host/card.mjs", "!taken ? own : i === 0 ? own && colon : colon", "own")], tests: ["test/pico.test.mjs"], only: "loses its colon" },
-  { name: "the page: an old card's words name the first file", edits: [text("host/card.mjs", 'files.find((f) => f.name === asked) ?? ', "")], tests: ["test/pico.test.mjs"], only: "name the display asked for" },
-  { name: "the page: an old card's own words gone", edits: [text("host/card.mjs", "if (old) return", "if (!old) return")], tests: ["test/pico.test.mjs"] },
+  { name: "the page: a chained line taken whole", edits: [text("host/card.mjs", 'line.split("!").forEach(', 'line.split("\\n").forEach(')], tests: ["test/vdp.test.mjs"] },
+  { name: "the page: a colon kept after a display piece", edits: [text("host/card.mjs", "!taken ? own : i === 0 ? own && colon : colon", "own")], tests: ["test/vdp.test.mjs"], only: "loses its colon" },
+  { name: "the page: an old card's words name the first file", edits: [text("host/card.mjs", 'files.find((f) => f.name === asked) ?? ', "")], tests: ["test/vdp.test.mjs"], only: "name the display asked for" },
+  { name: "the page: an old card's own words gone", edits: [text("host/card.mjs", "if (old) return", "if (!old) return")], tests: ["test/vdp.test.mjs"] },
   { name: "the media tool takes any TAS.COM", edits: [text("tools/media.mjs", "if (got !== entry.sha256) throw", "if (false) throw")], tests: ["test/tas.test.mjs"], only: "the media tool refuses" },
 ];
 
 // KS34: kept vectors, the resident header, masks, the safe read and function
 // 47, each with the tests meant to catch it.
 const SVCF = "src/svc.asm";
-// The PICO9918's console in the ROM (KS39): the driver's masked pairs, moved.
-const ROMPICOF = "src/pico.asm";
+// The VDP's console in the ROM (KS39): the driver's masked pairs, moved.
+const ROMVDPF = "src/vdp.asm";
 const CONF = "src/console.asm";
 const ks34 = (file, find, put, tests) => ({ edits: [asm(file, find, put)], tests });
 const VEC = ["test/svc.test.mjs"];
@@ -605,11 +605,11 @@ export const MUTANTS_KS34 = [
   { name: "stub: a byte low", ...ks34("src/vol.asm", ["DEC HL", "DEC HL", "DEC HL", "LD (STUBAD),HL"], ["DEC HL", "DEC HL", "DEC HL", "DEC HL", "LD (STUBAD),HL"], SYS) },
   { name: "recognition: W = S refused", ...ks34(B, ["SBC HL,DE", "JR Z,RSLYES"], ["SBC HL,DE", "NOP", "NOP"], ["test/reset.test.mjs"]) },
   { name: "recognition: S below 8000h let through", ...ks34(B, ["LD A,H", "CP $80", "JR C,RSLNO", "LD DE,(STUBAD)"], ["LD A,H", "CP $80", "LD DE,(STUBAD)"], ["test/reset.test.mjs"]) },
-  { name: "mask: VPAIR with no DI", ...ks34(ROMPICOF, ["VPAIR: CALL IFFGET", "PUSH AF", "DI"], ["VPAIR: CALL IFFGET", "PUSH AF", "NOP"], MASK) },
-  { name: "mask: VPAIR leaves them off", ...ks34(ROMPICOF, ["RET PO", "EI", "RET"], ["RET PO", "RET"], MASK) },
-  { name: "mask: VPAIR turns them on", ...ks34(ROMPICOF, ["RET PO", "EI", "RET"], ["NOP", "EI", "RET"], MASK) },
-  { name: "mask: GFXREG bare", ...ks34(ROMPICOF, ["GFXREG: LD L,A", "LD A,B", "OR $80", "LD H,A", "JP VPAIR"], ["GFXREG: OUT (VDPCTL),A", "LD A,B", "OR $80", "OUT (VDPCTL),A", "RET"], MASK) },
-  { name: "mask: TMSR bare", ...ks34(ROMPICOF, ["TMSR: LD A,(HL)", "PUSH HL", "LD L,A", "LD H,C", "CALL VPAIR", "POP HL"], ["TMSR: LD A,(HL)", "OUT (VDPCTL),A", "LD A,C", "OUT (VDPCTL),A"], MASK) },
+  { name: "mask: VPAIR with no DI", ...ks34(ROMVDPF, ["VPAIR: CALL IFFGET", "PUSH AF", "DI"], ["VPAIR: CALL IFFGET", "PUSH AF", "NOP"], MASK) },
+  { name: "mask: VPAIR leaves them off", ...ks34(ROMVDPF, ["RET PO", "EI", "RET"], ["RET PO", "RET"], MASK) },
+  { name: "mask: VPAIR turns them on", ...ks34(ROMVDPF, ["RET PO", "EI", "RET"], ["NOP", "EI", "RET"], MASK) },
+  { name: "mask: GFXREG bare", ...ks34(ROMVDPF, ["GFXREG: LD L,A", "LD A,B", "OR $80", "LD H,A", "JP VPAIR"], ["GFXREG: OUT (VDPCTL),A", "LD A,B", "OR $80", "OUT (VDPCTL),A", "RET"], MASK) },
+  { name: "mask: TMSR bare", ...ks34(ROMVDPF, ["TMSR: LD A,(HL)", "PUSH HL", "LD L,A", "LD H,C", "CALL VPAIR", "POP HL"], ["TMSR: LD A,(HL)", "OUT (VDPCTL),A", "LD A,C", "OUT (VDPCTL),A"], MASK) },
   { name: "mask: TXBYTE with no DI", ...ks34(CONF, ["CALL IFFGET", "PUSH AF", "DI", "LD B,9"], ["CALL IFFGET", "PUSH AF", "NOP", "LD B,9"], MASK) },
   { name: "mask: RXBITS with no DI", ...ks34(CONF, ["PUSH AF", "DI", "LD D,RXHALF"], ["PUSH AF", "NOP", "LD D,RXHALF"], MASK) },
   { name: "mask: TXBYTE leaves them off", ...ks34(CONF, ["JR NZ,TXS", "POP AF", "RET PO", "EI", "RET"], ["JR NZ,TXS", "POP AF", "RET"], MASK) },
@@ -646,11 +646,11 @@ export const MUTANTS_KS36A = [
   { name: "dispatch: a refusal's status 0", ...ks34(HWF, ["CP TN_COUNT", "LD A,TN_EBAD"], ["CP TN_COUNT", "LD A,0"], HWT) },
   { name: "INFO: probes the clock again", ...ks34(HWF, ["HWSINFO:", "LD A,(CONDEV)"], ["HWSINFO:", "CALL RTCHAS", "LD A,(CONDEV)"], HWT) },
   { name: "INFO: the clock's bit not set at cold boot", ...ks34(B, ["LD HL,CONDEV", "SET 3,(HL)"], ["LD HL,CONDEV", "NOP", "NOP"], HWT) },
-  { name: "startup: the clock's bit not masked", ...ks34(CCPF, ["AND $FF-CDWRD-CDRTC"], ["AND $FF-CDWRD"], ["test/pico.test.mjs"]) },
+  { name: "startup: the clock's bit not masked", ...ks34(CCPF, ["AND $FF-CDWRD-CDRTC"], ["AND $FF-CDWRD"], ["test/vdp.test.mjs"]) },
   { name: "volumes: a refusal without carry", ...ks34(VOLF, ["VBAD: LD A,TN_EBAD", "SCF", "RET"], ["VBAD: LD A,TN_EBAD", "OR A", "RET"], HWT) },
   { name: "volumes: B not the drive", ...ks34(VOLF, ["VSIN: LD C,B"], ["VSIN: LD C,1"], ["test/reset.test.mjs"]) },
   { name: "driver hook: a refusal's status 0", ...ks34(HWF, ["LD A,TN_EBAD", "RET C", "XOR A"], ["LD A,0", "RET C", "XOR A"], HWT) },
-  { name: "find: B not the least version", ...ks34(LOADF, ["SVFND: LD C,B", "LD B,0"], ["SVFND: LD C,0", "LD B,0"], ["test/svc.test.mjs", "test/pico.test.mjs"]) },
+  { name: "find: B not the least version", ...ks34(LOADF, ["SVFND: LD C,B", "LD B,0"], ["SVFND: LD C,0", "LD B,0"], ["test/svc.test.mjs", "test/vdp.test.mjs"]) },
   { name: "list: one off", ...ks34(LOADF, ["SVLST: LD C,B", "LD HL,(REGHEAD)", "INC C"], ["SVLST: LD C,B", "LD HL,(REGHEAD)", "INC C", "INC C"], ["test/svc.test.mjs"]) },
   { name: "A1: VIDEO takes any B", ...ks34(HWF, ["HWSVID: LD A,B", "CP 2", "LD A,TN_EBAD", "JP NC,HWERR"], ["HWSVID: LD A,B", "CP 2", "LD A,TN_EBAD"], HWT) },
   { name: "A1: RTC takes any B", ...ks34(HWF, ["HWSRTC: LD A,B", "CP 2", "LD A,TN_EBAD", "JP NC,HWERR"], ["HWSRTC: LD A,B", "CP 2", "LD A,TN_EBAD"], HWT) },
@@ -694,7 +694,7 @@ const CPM3 = ["test/cpm3.test.mjs"];
 export const MUTANTS_KS36C = [
   { name: "the font: FNTGLY one glyph out", edits: [text("src/services.asm", "  add a,LOW(FONT)\n", "  add a,LOW(FONT+4)\n")], tests: ["test/compact-display.test.mjs"] },
   { name: "the font: the last wide glyph's fifth column lost", edits: [text("src/services.asm", "  ld bc,4        ; four wide glyphs\n", "  ld bc,3        ; four wide glyphs\n")], tests: ["test/compact-display.test.mjs"] },
-  { name: "the font: no complement for 80h to FFh", edits: [text("src/services.asm", "  sbc a,a        ; FFh complements\n", "  xor a          ; FFh complements\n")], tests: ["test/pico.test.mjs", "test/hwsvc.test.mjs"] },
+  { name: "the font: no complement for 80h to FFh", edits: [text("src/services.asm", "  sbc a,a        ; FFh complements\n", "  xor a          ; FFh complements\n")], tests: ["test/vdp.test.mjs", "test/hwsvc.test.mjs"] },
   { name: "the font: service 15 succeeds, HL as the caller left it", ...ks34("src/tables.asm", ["DW SVLST,HWSNO"], ["DW SVLST,RETZERO"], ["test/hwsvc.test.mjs"]) },
   { name: "the font: TN_GLYPH a housekeeping point again, so a depth-0 GLCD redraw with a failing write pending never returns", edits: [text("src/services.asm", "  ld a,c\n  cp TN_GLYPH\n  jp z,FNTGLY    ; no maintenance here\n", "")], tests: ["test/housekeeping.test.mjs"] },
   { name: "the startup rule: quiet for TN_EBAD, not TN_ENODV", ...ks34(CCPF, ["AND H", "XOR TN_ENODV"], ["AND H", "XOR TN_EBAD"], ["test/startup.test.mjs"]) },
@@ -720,14 +720,14 @@ export const MUTANTS_KS36B = [
   { name: "a mount that reads into fixed RAM", ...ks34("src/vol.asm", ["MNB2: CALL CFILL"], ["MNB2: PUSH AF", "LD HL,$0200", "CALL SDREAD", "POP AF", "CALL CFILL"], CTEST) },
 ];
 
-// KS39: one mutant a part of the PICO9918's console in the ROM (KG45).
+// KS39: one mutant a part of the VDP's console in the ROM (KG45).
 const K39 = ["test/ks39.test.mjs"];
 export const MUTANTS_KS39 = [
-  { name: "the start: with no matrix keyboard too", ...ks34(ROMPICOF, ["PISTART: BIT 0,(HL)", "RET Z"], ["PISTART: BIT 0,(HL)"], K39) },
-  { name: "the template: the record's version and table not copied", ...ks34(ROMPICOF, ["LD BC,PITPLN"], ["LD BC,PITPLN-3"], K39) },
-  { name: "REGHEAD: the record not registered", ...ks34(ROMPICOF, ["LD HL,PIREC", "LD (REGHEAD),HL"], ["LD HL,PIREC"], K39) },
+  { name: "the start: with no matrix keyboard too", ...ks34(ROMVDPF, ["VDSTART: BIT 0,(HL)", "RET Z"], ["VDSTART: BIT 0,(HL)"], K39) },
+  { name: "the template: the record's version and table not copied", ...ks34(ROMVDPF, ["LD BC,VDTPLN"], ["LD BC,VDTPLN-3"], K39) },
+  { name: "REGHEAD: the record not registered", ...ks34(ROMVDPF, ["LD HL,VDREC", "LD (REGHEAD),HL"], ["LD HL,VDREC"], K39) },
   { name: "TN_DRVR: B = 1 taken", ...ks34("src/services.asm", ["SVDRV: LD A,B", "CP CMUC1", "JR Z,SVDRV1"], ["SVDRV: LD A,B", "CP CMUC1", "JR Z,SVDRV1", "CP CMCRT", "JR Z,SVDRV1"], K39) },
-  { name: "the give-way: GLCD.SVC takes the console whatever is in effect", ...ks34("src/loader.asm", ["LD A,(CONMOD)", "DEC A", "JR Z,WRDCLR"], [], ["test/pico.test.mjs"]) },
+  { name: "the give-way: GLCD.SVC takes the console whatever is in effect", ...ks34("src/loader.asm", ["LD A,(CONMOD)", "DEC A", "JR Z,WRDCLR"], [], ["test/vdp.test.mjs"]) },
   { name: "the width: 80 again at every warm boot", ...ks34(B, ["CALL HWVREL"], ["LD A,80", "CALL TMSW", "CALL HWVREL"], K39) },
-  { name: "the masked pairs: VPAIR with no DI, in the ROM", ...ks34(ROMPICOF, ["VPAIR: CALL IFFGET", "PUSH AF", "DI"], ["VPAIR: CALL IFFGET", "PUSH AF", "NOP"], MASK) },
+  { name: "the masked pairs: VPAIR with no DI, in the ROM", ...ks34(ROMVDPF, ["VPAIR: CALL IFFGET", "PUSH AF", "DI"], ["VPAIR: CALL IFFGET", "PUSH AF", "NOP"], MASK) },
 ];

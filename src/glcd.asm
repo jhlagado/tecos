@@ -1,116 +1,45 @@
-; ST7920 128x64 console: 21x8 cells,
-; each 6x8 pixels. Resident text/state
-; use the ROM's glyphs and LINEBUF.
-; Pages lie below the prior top. The
-; word at 0006h points to the BDOS entry
-; below the resident body.
-; Keep resident storage until removal.
-; Calls use the caller stack and classic
-; bank mapping. Resident code/state,
-; font, LINEBUF and the return stack
-; must be mapped during each call.
-; No interrupt printing or overlapping
-; calls: drawing, poll and saved-output
-; scratch are shared.
-; Busy polling neither identifies the
-; device nor acknowledges rendering.
+; ROM GLCD console: the ST7920's 128x64
+; pixels as 21x8 cells, each 6x8. The
+; text lives in GLTEXT, since the panel
+; can't be read back; glyphs come from
+; FNTGLY. Cold GLCINIT installs it as
+; UC1 with the matrix keyboard and makes
+; it the console. Calls use the caller
+; stack. No interrupt printing or
+; overlapping calls: drawing, poll and
+; output scratch are shared. Busy
+; polling neither identifies the device
+; nor acknowledges rendering.
 
-%INCLUDE "../src/abi.inc"
+; UC1's table: six terminal vectors in
+; ROM order, no page-function vector
+; (only CRT moves pages), then geometry.
 
-GLCOLS EQU 21
-GLROWS EQU 8
-IOBYTE EQU $0003
-
-  ORG $0100
-
-; Removable format-4 header, no deps.
-; Writer fills REMOVE, size, relocation
-; and INIT. Extra RAM is zero. Declared
-; stack use: BDOS 2, BIOS 0, CCP 6.
-
-HDR: DB 'D',SVCFMT,0,1
-  DW 0,0,0,0
-  DB 2,0,6
-  DW 0
-  DB "GLCD    "
-
-; Six terminal vectors in ROM order,
-; then no page-function vector: only
-; CRT uses page moves. Geometry follows.
-; LBUF keeps the returned LINEBUF until
-; the hook is removed.
-
-VTAB: DW GLCPUT,GLCGET,GLCCLR,GLCRST,GLRDR,GLWRR
+GLTPL: DW GLCPUT,GLCGET,GLCCLR,GLCRST,GLRDR,GLWRR
   DW 0
   DB GLCOLS,GLROWS
-LBUF: DW 0
 
-; Install UC1's hook last. No glyphs,
-; busy timeout, no matrix or an occupied
-; table causes failure. CON=CRT startup
-; gives TN_ENODV (KE-200). Local state
-; may change on failure. No hook/record
-; is published. A typed load can leave
-; CRT selected (SVCGO, KE-150).
-; Success: A=0, NC, HL=0, no records,
-; LBUF=LINEBUF. Selection is via SVCGO.
-; Failure: carry, A=status.
-; Changes AF/BC/DE/HL.
+; Cold CONINIT tail after VIDINIT. With
+; the matrix keyboard and the panel's
+; busy flag clearing, set CDGLC, publish
+; GLTPL in GLVEC and make UC1 the
+; IOBYTE console. CONMOD stays CMTTY for
+; next-call selection, which clears the
+; text. Otherwise return with no change.
+; Changes AF/HL.
 
-INIT:
-  ld a,(ABIMAJ)
-  cp 6
-  ld a,TN_EBAD
-  scf
-  ret nz         ; no ABI 6 service jump
-  ld b,' '
-  ld hl,GLCACH
-  ld c,TN_GLYPH
-  call TEC_SVC   ; a ROM with glyphs?
-  ret c
+GLCINIT:
+  ld hl,CONDEV
+  bit 0,(hl)     ; CDMTX
+  ret z
   call GLCWAIT
-  ld a,TN_ENODV
-  scf
-  ret nz
-  ld b,3         ; UC1:
-  ld hl,VTAB
-  ld c,TN_DRVR
-  call TEC_SVC
-  ret c
-  ld (LBUF),hl
-  ld hl,0
-  or a
+  ret nz         ; no panel
+  set 2,(hl)     ; CDGLC
+  ld hl,GLTPL
+  ld (GLVEC),hl
+  ld a,CMUC1
+  ld (IOBYTE),a
   ret
-
-; UNLOAD: find PICO version >=1.
-; Found and CON field=UC1: change only
-; that field to CRT. Drop UC1's hook.
-; If UC1 is in effect, reset CONMOD for
-; lazy reselection. Other modes stay.
-; No graphics reset. Returns A=0, Z, NC.
-; Changes AF/BC/DE/HL.
-
-REMOVE:
-  ld de,PICONAM
-  ld bc,$0100+TN_FIND
-  call TEC_SVC
-  jr c,REMOV1
-  ld hl,IOBYTE
-  ld a,(hl)
-  cpl
-  and 3
-  jr nz,REMOV1
-  res 1,(hl)
-
-REMOV1:
-  ld b,3
-  ld hl,0
-  ld c,TN_DRVR
-  jp TEC_SVC
-
-PICONAM:
-  DB "PICO    "  ; the ROM console's
-                 ; record
 
 ; The ST7920's ports: commands and the
 ; busy flag, and display data.
@@ -181,7 +110,7 @@ GLCDW:
 GLRDR:
   ld c,0
   call GLCADR
-  ld de,(LBUF)   ; to LINEBUF
+  ld de,LINEBUF  ; to LINEBUF
   ld bc,GLCOLS
   ldir
   ret
@@ -201,7 +130,7 @@ GLWRR:
 ; then use LINEBUF as the copy source.
 
   ex de,hl
-  ld hl,(LBUF)
+  ld hl,LINEBUF
   ld bc,GLCOLS
   ldir
   pop bc
@@ -385,8 +314,7 @@ GLFL1:
 GLFL2:
   ld b,(hl)      ; the character
   ex de,hl
-  ld c,TN_GLYPH
-  call TEC_SVC   ; its rows, HL on
+  call FNTGLY    ; its rows, HL on
   ex de,hl       ; DE the next slot
   inc hl
   ld a,(GLOFF)
@@ -545,27 +473,3 @@ GLCCO:
 
 GLCSPAN:
   DB 0,3, 2,4, 5,3, 8,3, 10,4, 13,3, 16,3, 18,3
-
-; GLTEXT: 21x8 cells in row order.
-; At GLCSETA/GLCCMP use, GLY=0..63
-; and GLW=0..7. After eight pixel rows,
-; GLY=8*B+8, up to 64 for valid B=7.
-; A clear that skips redraw does not
-; establish these endpoint values.
-; GLROWP is established per operation.
-; GLCACH: up to four glyphs, a word's.
-; Shared scratch is not re-entrant.
-
-GLTEXT: DS GLCOLS*GLROWS,' '
-GLY: DS 1
-GLW: DS 1
-GLROWP: DS 2
-GLOFF: DS 1      ; signed cell offset
-                 ; from word edge
-GLWN: DS 1       ; busy polls left
-GLOUT: DS 1      ; byte over polling
-GLCACH: DS 32    ; four glyphs' rows
-GLB: DS 1        ; GLCWD's row
-GLE: DS 1        ; and its last word
-
-IMGEND:

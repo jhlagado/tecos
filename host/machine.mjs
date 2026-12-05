@@ -442,7 +442,7 @@ export class Machine {
     return this.expect(prompt, { maxCycles });
   }
 
-  /** Name-table address and width of the PICO9918's current text layout. */
+  /** Name-table address and width of the VDP's current text layout. */
   tmsLayout() {
     const r = this.tec1g.state.display.tms9918.stateSnapshot().registers;
     if (r[0] & 0x04) return { cols: 80, base: (r[2] & 0x0c) << 10 }; // TEXT80, 4 KiB aligned

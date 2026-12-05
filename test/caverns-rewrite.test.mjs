@@ -65,8 +65,10 @@ async function pair(s){
   a.write('TEST.CAV',baseline?encodeOld(s):encodeScenario(s));
   // The 39,808-byte baseline needs the 42,496 bytes the fifteen-page shell left, and the shell with sized DIR
   // leaves 41,984, so the baseline alone runs with no shell loaded, in the bare ROM's 46,536.
-  if(baseline)a.write('STARTUP.CMD',startupFile('GLCD.SVC'));
-  const m=boot(image,{tms:true,matrix:true,width:80});const out=keys(m,'cavload test');machines.push({m,f:baseline?old:basic,l:baseline?oldLayout:l,out});
+  // Both run on the VDP at 80 columns: VDP.SVC, through a CON VDP 80 line, where the ROM's
+  // GLCD console would be; the rewrite's card is the starter's STARTUP.CMD with that line added.
+  a.write('STARTUP.CMD',baseline?startupFile('CON VDP 80'):startupFile('SHELL.SVC','VDP.SVC','CON VDP 80'));
+  const m=boot(image,{tms:true,matrix:true,width:80});assert.equal(m.read(m.sym('VWID')),80,'the VDP at 80 columns');const out=keys(m,'cavload test');machines.push({m,f:baseline?old:basic,l:baseline?oldLayout:l,out});
  }
  assert.equal(normal(machines[1].out),normal(machines[0].out),'initial description');
  assert.deepEqual(state(machines[1].m,basic,l),state(machines[0].m,old,oldLayout),'initial complete state');

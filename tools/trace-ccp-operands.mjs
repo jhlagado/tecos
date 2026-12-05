@@ -77,7 +77,7 @@ try {
   const url = relative => pathToFileURL(resolve(root, relative)).href;
   const { romFor, SHELL_SVC } = await import(url('test/lib/fixtures.mjs'));
   const { makeSvc } = await import(url('tools/lib/svc.mjs'));
-  const shell = await makeSvc(resolve(root, 'drivers/shell.asm'), { work: resolve(root, 'build/svc') });
+  const shell = await makeSvc(resolve(root, 'services/shell.asm'), { work: resolve(root, 'build/svc') });
   assert.equal(sha(shell.file), sha(SHELL_SVC), 'captured shell and symbol map agree');
   for (const capture of captures) {
     capture.shellBase = capture.shellTable ? capture.shellTable - shell.symbols.TABLE : null;

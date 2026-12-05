@@ -28,16 +28,19 @@
 // ends the wait early.
 //
 // Options:
-//   --board serial   a serial terminal only: no PICO9918, GLCD or matrix
+//   --board serial   a serial terminal only: no VDP, GLCD or matrix
 //                    keyboard (the default)
-//   --board pico     a PICO9918, the GLCD and the matrix keyboard, as the web
-//                    page has
-//   --board glcd     the GLCD and the matrix keyboard, no PICO9918
+//   --board vdp      a VDP and the matrix keyboard, no GLCD: the starter
+//                    card's VDP.SVC line makes the VDP the console at 40
+//                    columns
+//   --board both     a VDP, the GLCD and the matrix keyboard, as the web
+//                    page has: the ROM's GLCD console, and CON VDP the VDP
+//   --board glcd     the GLCD and the matrix keyboard, no VDP
 //   --card PATH      the card image; dist/starter.img by default
 //   --card none      no card in the socket
 //   --rom PATH       the ROM; dist/tecos.rom by default
 //   --lcd            print the 20 x 4 LCD's rows at the end
-//   --screen         print the PICO9918's or the GLCD's text at the end
+//   --screen         print the VDP's or the GLCD's text at the end
 //   --serial         print what left the serial port, not the console
 //
 // Run `npm run build && npm run media` first. Node.js 20 or later.
@@ -68,8 +71,8 @@ while (args.length) {
   else lines.push(a);
 }
 
-const boards = { serial: { glcd: false }, pico: { tms: true, matrix: true }, glcd: { matrix: true } };
-if (!boards[opt.board]) throw new Error(`--board ${opt.board}: serial, pico or glcd`);
+const boards = { serial: { glcd: false }, vdp: { tms: true, matrix: true, glcd: false }, both: { tms: true, matrix: true }, glcd: { matrix: true } };
+if (!boards[opt.board]) throw new Error(`--board ${opt.board}: serial, vdp, both or glcd`);
 const rom = readFileSync(opt.rom);
 const symbols = symbolsFromD8(JSON.parse(readFileSync(opt.rom.replace(/\.rom$/, ".d8.json"), "utf8")));
 const sdImage = opt.card === "none" ? undefined : new Uint8Array(readFileSync(opt.card));
@@ -139,7 +142,7 @@ for (const line of lines) {
     const end = m.cycles + 50_000_000;
     m.runUntil(() => m.cycles >= end, LIMIT, line);
   } else if (/^@fn \d$/.test(line) || /^@arrow [UDLR]+$/.test(line)) {
-    if (!m.videoConsole()) throw new Error(`${line}: the matrix keyboard needs --board pico or glcd`);
+    if (!m.videoConsole()) throw new Error(`${line}: the matrix keyboard needs --board vdp, both or glcd`);
     if (line.startsWith("@fn ")) {
       const c = getMatrixCombosForAscii(line.charCodeAt(4)).find((x) => !x.modifier && !x.capsLock);
       m.enqueueKey(c.row * 8 + c.col, 2); // Fn is matrix key 2.
@@ -189,8 +192,8 @@ if (opt.lcd) {
 }
 if (opt.screen) {
   console.log("--- screen");
-  // The PICO9918's columns are the ROM's console's, at PIWID, which CON CRT 40
-  // or 32 sets (KE-189); 0 without a PICO9918.
-  const rows = m.read(m.sym("CONMOD")) === 3 ? m.glcdScreen() : m.screen(m.read(m.sym("PIWID")) || 80);
+  // The VDP's columns are the ROM's console's, at VDWID, which CON CRT 40
+  // or 32 sets (KE-189); 0 without a VDP.
+  const rows = m.read(m.sym("CONMOD")) === 3 ? m.glcdScreen() : m.screen(m.read(m.sym("VWID")) || 80);
   console.log(rows.map((r) => r.trimEnd()).join("\n").replace(/\n+$/, ""));
 }

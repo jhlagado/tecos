@@ -1,8 +1,8 @@
 [
-  "drivers/mon3.asm",
-  "drivers/mon3api.asm",
-  "drivers/mon3io.asm",
-  "drivers/mon3hex.asm",
-  "drivers/mon3gfx.asm",
+  "services/mon3.asm",
+  "services/mon3api.asm",
+  "services/mon3io.asm",
+  "services/mon3hex.asm",
+  "services/mon3gfx.asm",
   "src/cpm/ccpterm.asm"
 ]

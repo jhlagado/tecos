@@ -552,7 +552,7 @@ for (const button of $("touchkeys").querySelectorAll("button")) {
   });
 }
 
-// For tests: the PICO9918 screen as text rows.
+// For tests: the VDP screen as text rows.
 globalThis.tecos = { screen: () => state.machine?.screen() ?? [] };
 
 // ---- Card ---------------------------------------------------------------------------

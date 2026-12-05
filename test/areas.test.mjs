@@ -161,11 +161,16 @@ const SERVICE_ENTRY_PRICE = { tpa: 3 };
 // ABI 6.3 moved TBUG's LCD state into the ROM: TN_LSAV and the recorded modes,
 // 160 bytes net of compaction, and 3 bytes of fixed RAM (John, 2026-12-01).
 const LCD_STATE_PRICE = { rom: 160, tpa: 3 };
+// KD-485 put the GLCD's console in the ROM and moved the VDP's to VDP.SVC
+// (the owner, 2026-12-05): the GLCD's text and drawing state, 209 bytes of fixed
+// RAM, replaced the VDP's 96-byte console block, and the ROM came out 94
+// bytes smaller.
+const GLCD_PRICE = { tpa: 113 };
 
 test("USER-removal savings remain after the approved bare-search ROM and RAM costs", () => {
   const census = JSON.parse(readFileSync(resolve(ROOT, "build/tecos/census.json"), "utf8"));
   assert.ok(census.rom.used - BARE_SEARCH_PRICE.rom - CCP_PRICE.rom - LCD_STATE_PRICE.rom < WAS.used, `${census.rom.used} bytes used including ${BARE_SEARCH_PRICE.rom} approved lookup bytes, the CCP's ${CCP_PRICE.rom} and ABI 6.3's LCD state ${LCD_STATE_PRICE.rom}`);
-  for (const row of ["twoVolume", "starter"]) assert.ok(census.ram.cards[row].tpa + CCP_PRICE.tpa + SERVICE_ENTRY_PRICE.tpa + LCD_STATE_PRICE.tpa >= MAIN.tpa[row], `${row}: TPA ${census.ram.cards[row].tpa}, the CCP's ${CCP_PRICE.tpa} approved, the service entry's ${SERVICE_ENTRY_PRICE.tpa} and the LCD state's ${LCD_STATE_PRICE.tpa}`);
+  for (const row of ["twoVolume", "starter"]) assert.ok(census.ram.cards[row].tpa + CCP_PRICE.tpa + SERVICE_ENTRY_PRICE.tpa + LCD_STATE_PRICE.tpa + GLCD_PRICE.tpa >= MAIN.tpa[row], `${row}: TPA ${census.ram.cards[row].tpa}, the CCP's ${CCP_PRICE.tpa} approved, the service entry's ${SERVICE_ENTRY_PRICE.tpa}, the LCD state's ${LCD_STATE_PRICE.tpa} and the GLCD's ${GLCD_PRICE.tpa}`);
   const top = (m) => m.read(6) | (m.read(7) << 8);
   const bare = top(boot(card())), shelled = top(boot(card({ shell: true })));
   const pages = (bare >> 8) - (shelled >> 8);

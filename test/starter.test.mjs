@@ -9,7 +9,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GLCD_SVC, ROOT, boot, starterOn, volume, SHELL_SVC } from "./lib/fixtures.mjs";
+import { VDP_SVC, ROOT, boot, starterOn, volume, SHELL_SVC } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { fontBytes } from "../tools/lib/font.mjs";
 import { bounceSource } from "../tools/lib/bounce-source.mjs";
@@ -39,6 +39,13 @@ const bounceText = () => Buffer.from(bounceSource(ROOT).toString("latin1").repla
 // The pinned LF Life source, held as CP/M text.
 const lifeText = () => Buffer.from(readFileSync(LIFE.path, "latin1").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 
+// The Viewer's board: the VDP at 40 columns and the matrix keyboard, no GLCD.
+// The card's VDP.SVC line loads the VDP's driver, at 40 columns, and makes the
+// VDP the console; with a GLCD too it would give way to the ROM's GLCD console.
+const VIEWER = { tms: true, matrix: true, glcd: false, width: 40 };
+/** True while CRT:, the VDP, is M's console. */
+const onVdp = (m) => m.read(m.sym("CONMOD")) === 1;
+
 let built;
 /** The starter card and its recipe, made once by tools/media.mjs. */
 function starter() {
@@ -54,7 +61,7 @@ function starter() {
   return built;
 }
 
-test("each A: volume holds the core set and its theme's files, each by its hash, the PICO9918's console being the ROM's", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+test("each A: volume holds the core set and its theme's files, each by its hash, the GLCD's console being the ROM's and VDP.SVC the VDP's", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
   check(TED);
   check(TAS);
   check(BAZC);
@@ -69,9 +76,9 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   assert.equal(sha(snake.bytes), "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d", "the published Snake9 binary is preserved");
   const want = {
-    "STARTUP.CMD": sha(Buffer.from("SHELL.SVC\r\nGLCD.SVC\r\n\x1a", "latin1")),
+    "STARTUP.CMD": sha(Buffer.from("SHELL.SVC\r\nVDP.SVC\r\n\x1a", "latin1")),
     "SHELL.SVC": sha(SHELL_SVC),
-    "GLCD.SVC": sha(GLCD_SVC),
+    "VDP.SVC": sha(VDP_SVC),
     "TED.COM": sha(readFileSync(TED.path)),
     "TBUG.SVC": sha(readFileSync(TBUG[0].path)),
     "TBUG.HLP": sha(readFileSync(TBUG[1].path)),
@@ -98,10 +105,12 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "SNAKE9.BIN": sha(snake.bytes),
     // Compiled by the pinned BAZC as the card is built: the Caverns record's, Bounce's and Life's.
     "CAVERNS.COM": "aec3524c415cfc9f15822ae6889257ca40169b7a17d37abf2a9cb3d8ae8d178d",
-    "LIFE.COM": "6ff187e851a6d0323bd4c8871c944d5a3bc969ae4dc5d004c2365701590f636b",
-    "BOUNCE.COM": "888071568f835023b8876310642d349db3922a6bbcfeb998d463f1672f07bfa9",
+    // Starter 38: LIFE.BAS and BOUNCE.BAS from BAZ 14a6982, which names the
+    // "VDP" record ("PICO" before: 6ff187e8... and 888071568f...).
+    "LIFE.COM": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be",
+    "BOUNCE.COM": "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da",
   };
-  const core = ["STARTUP.CMD", "SHELL.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
+  const core = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
   const themes = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"],
@@ -109,7 +118,8 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     MON3: ["MON3.SVC", "MRUN.COM", "SNAKE9.ASM", "SNAKE9.BIN", "HELLO3.ASM", "M3DEMO.ASM"],
     GAMES: ["CAVERNS.COM", "CAVERNS.TXT", "BOUNCE.COM", "LIFE.COM", "MON3.SVC", "MRUN.COM", "SNAKE9.BIN"],
   };
-  assert.equal(sha(bounceText()), "0a2dfa816b141b9d9fc655b9db7bf7347019cb30b1f21e2adf093bf9f911085c", "the adapted CP/M source pin");
+  // BAZ 14a6982's BOUNCE.BAS adapted (0a2dfa81... from 28b7747's, which named the PICO).
+  assert.equal(sha(bounceText()), "6e54ca0664711d4eb48043ef3fb9ad42ff3296fe8c699df747842c95b093525a", "the adapted CP/M source pin");
   assert.equal(volume(card, "A").list().length, core.length + themes.SYSTEM.length, "SYSTEM is on A:");
   const placed = [];
   for (const [label, theme] of Object.entries(themes)) {
@@ -130,7 +140,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   assert.deepEqual(Object.keys(want).sort(), [...new Set(recipe.components.map((c) => c.name))].sort(), "every card file on some volume");
   assert.deepEqual(volume(card, "B").list(), [], "B: is empty");
   assert.equal(recipe.widths, undefined, "no drivers' widths in the recipe");
-  for (const name of ["PICO.SVC", "PICO40.SVC", "PICO32.SVC"]) assert.equal(existsSync(resolve(ROOT, "dist/files", name)), false, `no ${name} in dist/files`);
+  for (const name of ["PICO.SVC", "PICO40.SVC", "PICO32.SVC", "GLCD.SVC"]) assert.equal(existsSync(resolve(ROOT, "dist/files", name)), false, `no ${name} in dist/files`);
 });
 
 test("the starter card boots, and CD ? lists its volumes", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
@@ -158,7 +168,7 @@ test("the web page's card is the starter card, byte for byte, its instruction na
   assert.equal(sha(await pageCard()), sha(card), "the recipe's card is dist/starter.img");
   assert.deepEqual(readdirSync(resolve(ROOT, "dist/files")).sort(), [...new Set(recipe.components.map((c) => c.name))].sort(), "dist/files holds the recipe's files");
   assert.match(recipe.instruction, /TAS DEMO then DEMO/);
-  assert.match(recipe.instruction, /BOUNCE plays a game on the PICO9918/);
+  assert.match(recipe.instruction, /BOUNCE plays a game on the VDP/);
   assert.match(recipe.instruction, /BAZC CAVERNS and BAZC BOUNCE rebuild them/);
   assert.match(recipe.instruction, /TAS HELLO3 HELLO3\.BIN builds the LCD example/);
   assert.match(recipe.instruction, /tap W\/A\/S\/D or the arrow keys, Q to quit/);
@@ -168,10 +178,10 @@ test("the web page's card is the starter card, byte for byte, its instruction na
 });
 
 // BOUNCE.BAS, Baza's CALL demonstration, on a card as the Viewer runs it: the
-// PICO9918 at 40 columns and the matrix keyboard. What it checks follows
+// VDP at 40 columns and the matrix keyboard. What it checks follows
 // Baza's tools/qualify-call-demo.mjs.
 function bounceRound(card) {
-  const m = boot(card, { tms: true, matrix: true, width: 40 });
+  const m = boot(card, VIEWER);
   const vdp = () => m.tec1g.state.display.tms9918.stateSnapshot();
   const run = (cycles) => {
     const end = m.cycles + cycles;
@@ -188,7 +198,7 @@ function bounceRound(card) {
   assert.match(m.text(mark), /COM written\r\n/);
   const com = Buffer.from(volume(card, "A").read("BOUNCE.COM"));
   assert.equal(com.length, 14592, "adapted BOUNCE.COM's length");
-  assert.equal(sha(com), "888071568f835023b8876310642d349db3922a6bbcfeb998d463f1672f07bfa9", "adapted BOUNCE.COM as the pinned BAZC compiles it");
+  assert.equal(sha(com), "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da", "adapted BOUNCE.COM as the pinned BAZC compiles it");
   const writePort = m.cpu.hardware.ioWrite;
   let heardTone = false;
   m.cpu.hardware.ioWrite = (port, value) => {
@@ -201,7 +211,7 @@ function bounceRound(card) {
   let s = vdp();
   assert.deepEqual(text(s.registers), [0, 0xc2, 6, 0x80, 0, 0x36, 7, 1], "Graphics I with 16 x 16 sprites");
   assert.deepEqual(Array.from(s.vram.slice(0x100, 0x400)), Array.from(fontBytes(ROOT)), "the ROM's font at 0100h, glyph by glyph through service 17");
-  const title = " BAZ BASIC ON THE PICO9918 ";
+  const title = " BAZ BASIC ON THE VDP ";
   assert.equal(Buffer.from(s.vram.slice(0x1802, 0x1802 + title.length)).toString("latin1"), title, "the title in the name table");
   const attrs = (v) => Array.from(v.slice(0x1b00, 0x1b18));
   const first = attrs(s.vram);
@@ -219,7 +229,7 @@ function bounceRound(card) {
   const moved = attrs(s.vram);
   assert.deepEqual([moved[16], moved[17]], [150 - 18 + 6, 120 + 24 - 12], "the ship after DDDD AA WWW S");
   assert.notDeepEqual(moved.slice(0, 16), first.slice(0, 16), "the balls move");
-  // The arrow keys as the Viewer sends them from the PICO9918's screen: the
+  // The arrow keys as the Viewer sends them from the VDP's screen: the
   // matrix's own arrow keys, which Tecos turns into ESC [ A, B, C or D.
   const ship = () => {
     const a = attrs(vdp().vram);
@@ -245,7 +255,7 @@ function bounceRound(card) {
   m.runUntilChecked(() => m.ready() && /A(:\S*)?>$/.test(m.text(mark)), 400_000_000, "the prompt after Q");
   assert.match(m.text(mark), /THANKS FOR PLAYING\. SCORE -?\d+ \r\n/);
   assert.deepEqual(text(vdp().registers), console40, "the console's VDP mode back");
-  assert.ok(m.videoConsole(), "the PICO9918 is the console again");
+  assert.ok(onVdp(m), "the VDP is the console again");
   assert.ok(m.screen().some((l) => /^THANKS FOR PLAYING\. SCORE/.test(l)), "on the console's screen");
   assert.ok(heardTone, "BOUNCE still drives the speaker after ROM 4 was retired");
   assert.deepEqual(m.violations, []);
@@ -257,7 +267,7 @@ test("on the card, BAZC BOUNCE compiles, BOUNCE takes Graphics I with sprites, W
 });
 
 test("BAZ BOUNCE drives the speaker without ROM 4", { skip: PAGE_SKIP }, () => {
-  const m = boot(starter().on("BASIC"), { tms: true, matrix: true, width: 40 });
+  const m = boot(starter().on("BASIC"), VIEWER);
   const writePort = m.cpu.hardware.ioWrite;
   let heardTone = false;
   m.cpu.hardware.ioWrite = (port, value) => {
@@ -269,10 +279,10 @@ test("BAZ BOUNCE drives the speaker without ROM 4", { skip: PAGE_SKIP }, () => {
 });
 
 // The card holds the demo as source only: TAS DEMO makes the pinned
-// 1,191-byte DEMO.COM, and DEMO runs it.
+// 1,378-byte DEMO.COM, and DEMO runs it.
 test("on the card, TAS DEMO builds DEMO.COM and DEMO runs it until a key", { skip: PAGE_SKIP, timeout: 1_800_000 }, async () => {
   const card = starter().on("ASM");
-  const m = boot(card, { tms: true, matrix: true, width: 40 });
+  const m = boot(card, VIEWER);
   let mark = m.output.length;
   const keys = (s, what, done) => {
     m.enqueueInput(s, "matrix");
@@ -281,29 +291,29 @@ test("on the card, TAS DEMO builds DEMO.COM and DEMO runs it until a key", { ski
   keys("tas demo\r", "TAS's build", () => m.ready() && /A(:\S*)?>$/.test(m.text(mark)));
   assert.match(m.text(mark), /DEMO\.COM written/);
   const built = Buffer.from(volume(card, "A").read("DEMO.COM"));
-  assert.equal(sha(built.subarray(0, 1383)), "c598efe70a66f803873458870601512b3214ab7f01ae1664486a9dc44c8fad33", "the pinned DEMO.COM");
-  assert.ok(built.subarray(1383).every((b) => b === 0 || b === 0x1a), "nothing after the program but the record's padding");
+  assert.equal(sha(built.subarray(0, 1378)), "9d5bc0c6f402241c1618235a0a4a87b0b90f2b5920c1054550bbec264260684b", "the pinned DEMO.COM");
+  assert.ok(built.subarray(1378).every((b) => b === 0 || b === 0x1a), "nothing after the program but the record's padding");
   mark = m.output.length;
   keys("demo\r", "the demo's loop", () => /Press any key to stop\./.test(m.text(mark)));
   const end = m.cycles + 100_000_000;
   m.runUntil(() => m.cycles >= end, 101_000_000, "the demo running");
-  assert.deepEqual(Array.from(m.tec1g.state.display.tms9918.stateSnapshot().registers.slice(0, 8)), [0, 0xc2, 6, 0x80, 0, 0x36, 7, 1], "Graphics I on the PICO9918");
+  assert.deepEqual(Array.from(m.tec1g.state.display.tms9918.stateSnapshot().registers.slice(0, 8)), [0, 0xc2, 6, 0x80, 0, 0x36, 7, 1], "Graphics I on the VDP");
   assert.equal(String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(0, 20)), "Tecos hardware demo ", "the LCD's first row");
   m.enqueueInput(" ", "matrix");
   m.runUntilChecked(() => (m.pumpInput(), m.ready() && /Demo stopped\.\r\n[^]*A(:\S*)?>$/.test(m.text(mark))), 400_000_000, "the prompt after a key");
-  assert.ok(m.videoConsole(), "the PICO9918 is the console again");
+  assert.ok(onVdp(m), "the VDP is the console again");
   assert.deepEqual(m.violations, []);
 });
 
 const HELLO3_ROWS = ["MON-3 ON TECOS      ", "LCD BY RST 10H      ", "DIGITS BY RST 20H   ", "KEY BEEPS, AD QUITS "];
 
 // HELLO3 with the historical service supplied by the test, as the old page ran
-// it: the PICO9918 at 40 columns and the matrix keyboard, whose Esc MON-3
+// it: the VDP at 40 columns and the matrix keyboard, whose Esc MON-3
 // takes as AD. Esc goes in as the page sends a key, held until Tecos's
 // console has read it: the service waits for it to go up, and the line
 // after MON3> must not see it.
 function hello3Round(card) {
-  const m = boot(card, { tms: true, matrix: true, width: 40 });
+  const m = boot(card, VIEWER);
   assert.match(m.command("TAS HELLO3 HELLO3.BIN", { maxCycles: 3_000_000_000 }), /HELLO3\.BIN written/);
   assert.ok(line(m, "MON3.SVC").mon3, "MON3.SVC gives MON3>");
   assert.match(line(m, "LOAD HELLO3.BIN").out, /MON3>$/);
@@ -332,7 +342,7 @@ function hello3Round(card) {
   assert.deepEqual(lcdRows(m), HELLO3_ROWS, "the LCD as HELLO3 left it");
   const exit = line(m, "EXIT");
   assert.equal(exit.out, "EXIT\r\r\n\r\nA:MON3>", "EXIT, the first line typed, goes to A>, MON3 on it");
-  assert.ok(m.videoConsole(), "the PICO9918 is the console again");
+  assert.ok(onVdp(m), "the VDP is the console again");
   assert.deepEqual(m.violations, []);
 }
 
@@ -367,7 +377,7 @@ test("mutant: a MON3.SVC that doesn't wait for release or record keys delivers E
 // reads no matrix key there, so the page never lets Esc go, and the return
 // must not wait for it.
 function hello3OnTty(card) {
-  const m = boot(card, { tms: true, matrix: true, width: 40 });
+  const m = boot(card, VIEWER);
   m.command("CON TTY");
   assert.ok(!m.videoConsole(), "the serial terminal is the console");
   assert.match(m.command("TAS HELLO3 HELLO3.BIN", { maxCycles: 3_000_000_000 }), /HELLO3\.BIN written/);
@@ -410,8 +420,8 @@ test("mutant: a MON3.SVC that waits for the keys whatever the console, and doesn
 // MON3.SVC's scan reads the matrix, so it must record the key there too, or
 // the 1 is never let go and the Esc never comes.
 function hello3KeyThenEsc(card) {
-  const m = boot(card, { tms: true, matrix: true, width: 40 });
-  assert.ok(m.videoConsole(), "CRT: is the console");
+  const m = boot(card, VIEWER);
+  assert.ok(onVdp(m), "CRT: is the console");
   assert.match(m.command("TAS HELLO3 HELLO3.BIN", { maxCycles: 3_000_000_000 }), /HELLO3\.BIN written/);
   assert.ok(line(m, "MON3.SVC").mon3, "MON3.SVC gives MON3>");
   assert.match(line(m, "LOAD HELLO3.BIN").out, /MON3>$/);
@@ -463,7 +473,7 @@ test("on the card, TAS HELLO3 HELLO3.BIN builds the source-only example", { skip
 test("on the card at 40 columns, TED BOUNCE.BAS scrolls sideways along its longest line and back", { skip: PAGE_SKIP, timeout: 900_000 }, () => {
   check(BOUNCE);
   const card = starter().on("BASIC");
-  const m = boot(card, { tms: true, matrix: true, width: 40 });
+  const m = boot(card, VIEWER);
   const keys = (s, what, done) => {
     m.enqueueInput(s, "matrix");
     m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), 3_000_000_000, what);
@@ -501,7 +511,7 @@ test("on SYSTEM, TED SAMPLE.ASM opens the file in place, and a line typed at the
   check(TED);
   const card = starter().on("SYSTEM");
   const before = Buffer.from(volume(card, "A").read("SAMPLE.ASM")).toString("latin1").split("\x1a", 1)[0];
-  const m = boot(card, { tms: true, matrix: true, width: 40 });
+  const m = boot(card, VIEWER);
   const keys = (s, what, done) => {
     m.enqueueInput(s, "matrix");
     m.runUntilChecked(() => (m.pumpInput(), !m.pending?.length && m.waitingForInput() && done()), 3_000_000_000, what);
@@ -519,7 +529,9 @@ test("on SYSTEM, TED SAMPLE.ASM opens the file in place, and a line typed at the
 
 // A card the Viewer saved before the shell landed: the starter card's files of
 // that time, with no SHELL.SVC, a MON3.SVC that installs without being
-// entered, and the startup line the page wrote for the PICO9918 at 40 columns.
+// entered, and the startup line the page wrote then for the VDP at 40 columns,
+// CON PICO 40, which the page now takes out for its CON VDP line. Its VDP.SVC
+// is today's starter card's.
 const OLD_MON3 = JSON.parse(readFileSync(resolve(ROOT, "test/fixtures/mon3-55f0171.json"), "utf8"));
 const NOTES = Buffer.from("my own notes\r\n\x1a", "latin1");
 function preShellCard(startup = "CON PICO 40\r\n") {
@@ -560,10 +572,12 @@ test("the web host: a card saved before the shell gets the starter's SHELL.SVC a
   const want = filesOf(starter().card, "A");
   const now = filesOf(card, "A");
   for (const name of ["SHELL.SVC", "MON3.SVC"]) assert.equal(now[name], want[name], `the starter's ${name}`);
-  assert.equal(startupOf(card), "SHELL.SVC\r\nCON PICO 40\r\n");
+  assert.equal(startupOf(card), "SHELL.SVC\r\nCON VDP 40\r\n", "the old CON PICO line gone for CON VDP");
   assert.deepEqual(userFiles(card), before, "every other file on A: and B: as it was");
   const m = boot(card, { tms: true, matrix: true, width: 40 });
   assert.match(m.command("SERVICES"), /SHELL/, "the shell is in");
+  assert.ok(onVdp(m), "CON VDP 40 made the VDP the console");
+  assert.equal(m.read(m.sym("VWID")), 40);
   assert.deepEqual(m.violations, []);
   assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false }, "once is enough");
 });
@@ -582,7 +596,7 @@ test("the web host: a current card is unchanged by the starter's files, and one 
   assert.equal(prepareCard(card, "tms", "40", starter().card).note, null);
   assert.equal(volume(card, "A").find("SHELL.SVC"), undefined, "its newer MON3.SVC says it is a current card: no SHELL.SVC put back");
   assert.equal(filesOf(card, "A")["MON3.SVC"], erased["MON3.SVC"]);
-  assert.equal(startupOf(card), "CON PICO 40\r\n", "the display's line alone, as for any card without the shell");
+  assert.equal(startupOf(card), "CON VDP 40\r\n", "the display's line alone, as for any card without the shell");
 });
 
 test("the web host: a pre-shell card's own STARTUP.CMD lines follow SHELL.SVC and the display's line and run under the shell, and a read-only one leaves the card as it was", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
@@ -590,20 +604,28 @@ test("the web host: a pre-shell card's own STARTUP.CMD lines follow SHELL.SVC an
   const prepared = prepareCard(card, "tms", "40", starter().card);
   assert.equal(prepared.changed, true);
   assert.match(prepared.note, /its later lines, which the ROM alone never ran, now run under the shell/);
-  assert.equal(startupOf(card), "SHELL.SVC\r\nCON PICO 40\r\nTYPE NOTES.TXT\r\nDIR B: &CON\r\n");
+  assert.equal(startupOf(card), "SHELL.SVC\r\nCON VDP 40\r\nTYPE NOTES.TXT\r\nDIR B: &CON\r\n");
   const m = boot(card, { tms: true, matrix: true, width: 40 });
   assert.match(m.text(0), />TYPE NOTES\.TXT\r\r\nmy own notes\r\n/, "the user's TYPE ran");
   assert.match(m.text(0), />DIR B: &CON\r\r\n\r\nWORK\.TXT +\d+\r\n[\s\S]*? free on B:WORK\r\nA(:\S*)?>CON\r\n/, "and the chained line, piece by piece under the shell");
   assert.deepEqual(m.violations, []);
 
   const locked = preShellCard();
-  volume(locked, "A").write("STARTUP.CMD", Buffer.from("CON PICO 40\r\n\x1a", "latin1"), { readOnly: true });
+  volume(locked, "A").write("STARTUP.CMD", Buffer.from("CON VDP 40\r\n\x1a", "latin1"), { readOnly: true });
   const before = locked.slice();
   const got = prepareCard(locked, "tms", "40", starter().card);
   assert.equal(got.problem, null, "its display line is already right");
   assert.match(got.note, /couldn't add the shell .*STARTUP\.CMD is read-only.*boots without the shell/);
   assert.equal(got.changed, false);
   sameImage(locked, before, "no SHELL.SVC without its line: the card boots as it is");
+
+  const old = preShellCard();
+  volume(old, "A").write("STARTUP.CMD", Buffer.from("CON PICO 40\r\n\x1a", "latin1"), { readOnly: true });
+  const was = old.slice();
+  const refused = prepareCard(old, "tms", "40", starter().card);
+  assert.match(refused.problem, /STARTUP\.CMD is read-only/, "an old CON PICO line it can't take out: the page says so");
+  assert.equal(refused.changed, false);
+  sameImage(old, was, "and the card boots as it is");
 });
 
 test("the web host: a pre-shell card with no MON3.SVC gets SHELL.SVC alone, and only user 0's files count", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
@@ -646,19 +668,41 @@ test("the web host: a pre-shell card the shell can't be added to, a read-only MO
     assert.equal(got.changed, true, `${what}: the display's line is set`);
     assert.match(got.note, /couldn't add the shell/, what);
     assert.match(got.note, why, what);
-    assert.equal(startupOf(card), "CON PICO 40\r\nTYPE NOTES.TXT\r\n", `${what}: the display's line alone, as with no starter card`);
+    assert.equal(startupOf(card), "CON VDP 40\r\nTYPE NOTES.TXT\r\n", `${what}: the display's line alone, as with no starter card`);
     assert.equal(volume(card, "A").find("SHELL.SVC"), undefined, `${what}: no SHELL.SVC`);
     assert.equal(sha(volume(card, "A").read("MON3.SVC")), mon3, `${what}: its own MON3.SVC`);
   }
 });
 
-test("the web host: a pre-shell card that can't show the display chosen, the GLCD with no GLCD.SVC, says so and is left as it was, starter card or not", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
-  const card = preShellCard("GLCD.SVC\r\n");
-  volume(card, "A").erase("GLCD.SVC");
-  const before = card.slice();
+test("the web host: a pre-shell card that can't show the display chosen, the VDP with no VDP.SVC or an old one, says so and is left as it was, starter card or not; for the GLCD it needs nothing", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const old = Uint8Array.from(volume(starter().card, "A").read("VDP.SVC"));
+  old[1] = 2;
+  const cases = [
+    ["no VDP.SVC", (a) => a.erase("VDP.SVC"), /no VDP\.SVC/],
+    ["an old VDP.SVC", (a) => {
+      a.erase("VDP.SVC");
+      a.write("VDP.SVC", old);
+    }, /VDP\.SVC is format 2, from an older Tecos/],
+  ];
+  for (const [what, spoil, why] of cases) {
+    for (const from of [starter().card, null]) {
+      const card = preShellCard("PICO.SVC\r\n");
+      spoil(volume(card, "A"));
+      const before = card.slice();
+      const got = prepareCard(card, "tms", "40", from);
+      assert.match(got.problem, why, what);
+      assert.equal(got.note, null, what);
+      assert.equal(got.changed, false, what);
+      sameImage(card, before, `${what}: no SHELL.SVC and no display line on a card with a problem`);
+    }
+  }
+
+  // The GLCD's console is the ROM's: the same card, VDP.SVC gone, is upgraded, its old lines out and none in.
+  const card = preShellCard("PICO.SVC\r\nCON PICO 40\r\nTYPE NOTES.TXT\r\n");
+  volume(card, "A").erase("VDP.SVC");
   const got = prepareCard(card, "glcd", "40", starter().card);
-  assert.match(got.problem, /no GLCD\.SVC/);
-  assert.equal(got.note, null);
-  assert.equal(got.changed, false);
-  sameImage(card, before, "no SHELL.SVC and no display line on a card with a problem");
+  assert.equal(got.problem, null);
+  assert.equal(got.changed, true);
+  assert.match(got.note, /starter card's SHELL\.SVC and MON3\.SVC/);
+  assert.equal(startupOf(card), "SHELL.SVC\r\nTYPE NOTES.TXT\r\n", "SHELL.SVC first and no display line");
 });

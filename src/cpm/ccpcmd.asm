@@ -17,6 +17,12 @@ CMDUNL:
 TOBADCMD:
   jp BADCMD
 
+; A refused width puts CON: back.
+
+CONWB:
+  call CONRST
+  jr TOBADCMD
+
 ; CLS: the screen cleared and the
 ; cursor home, by the terminal's codes;
 ; the prompt then starts the top row.
@@ -51,13 +57,14 @@ CONBAD:
 
 ; CON reports the effective console or
 ; selects TTY/CRT/BAT/UC1. GLCD maps to
-; UC1 and PICO to CRT. A colon is
+; UC1 and VDP to CRT. A colon is
 ; optional. An optional two-digit width
-; after CRT/PICO uses the versioned
-; PICOWID entry (KD-174).
+; after CRT/VDP uses the versioned
+; VDPWID entry (KD-174), loading VDP.SVC
+; as CRT does.
 ; Match six four-byte CONNAMS records.
 ; Three-letter names stop at the table
-; colon. Aliases consume four letters.
+; colon. GLCD consumes four letters.
 ; Save the argument pointer per trial
 ; for CONNO.
 
@@ -83,7 +90,7 @@ CONCMP:
   jr nz,CONCMP   ; four-letter alias
 
 ; Map matched CON index to B mode: 0..3
-; unchanged, GLCD 4->UC1 3 and PICO
+; unchanged, GLCD 4->UC1 3 and VDP
 ; 5->CRT 1 (11-2B). Discard the saved
 ; argument word and consume an optional
 ; colon. HL then points at following
@@ -118,7 +125,7 @@ CONEND:
   call CMDSKIP   ; record width operand
   jr z,CONNW     ; spaces only: no width
   ld a,b
-  cp CMCRT       ; CRT/PICO width only
+  cp CMCRT       ; CRT/VDP width only
   jr nz,CONBAD
   ld a,(hl)      ; first decimal digit
   sub '0'
@@ -140,16 +147,22 @@ CONEND:
   push af        ; width across calls
   call ENDCHK    ; reject suffix
 
-; FIND PICO at minimum PICOWVER through
+; Ask for CRT in IOBYTE, so a startup
+; line's load isn't refused while UC1 is
+; in effect, and load VDP.SVC if CRT has
+; no table. Then FIND VDP at VDPWVER through
 ; TN_FIND. Keep the width across
-; ENDCHK/FIND and recover it in B. If no
-; table is found, typed input enters
-; BADCMD. A startup line enters STARTED
-; without changing CON. Width validation
-; has not run yet (KD-173).
+; ENDCHK/VDPLD/FIND and recover it in B.
+; If no table is found, typed input
+; enters BADCMD. A startup line enters
+; STARTED without changing CON. Width
+; validation has not run yet (KD-173).
 
-  ld de,CONNAMS+20
-  ld bc,PICOWVER*256+TN_FIND
+  ld b,CMCRT     ; CRT asked for first,
+  call CONFLD    ; for VDP.SVC's INIT
+  call VDPLD     ; load/reuse driver
+  ld de,VDPKEY
+  ld bc,VDPWVER*256+TN_FIND
   call TEC_SVC   ; FIND result table
   pop bc         ; B=saved width
   jr nc,CONWD    ; NC: table found
@@ -158,8 +171,8 @@ CONEND:
   jr z,CONBAD
   jp STARTED
 
-; FIND returned the PICO table in HL.
-; Load its little-endian PICOWID entry
+; FIND returned the VDP table in HL.
+; Load its little-endian VDPWID entry
 ; and invoke through VHLJP with A=width.
 ; Carry enters BADCMD. Success joins
 ; CONFL with B=CMCRT. The ROM accepts
@@ -167,7 +180,7 @@ CONEND:
 ; before changing width.
 
 CONWD:
-  ld de,PICOWID  ; table width offset
+  ld de,VDPWID  ; table width offset
   add hl,de
   ld a,(hl)
   inc hl
@@ -175,29 +188,27 @@ CONWD:
   ld l,a
   ld a,b
   call VHLJP     ; width call: A=B
-  jr c,CONBAD    ; carry: refused
+  jp c,CONWB     ; refused: CON back
   ld b,CMCRT     ; width set: CRT mode
   jr CONFL
 
 CONNW:
   call ENDCHK    ; name-only suffix
 
-; Select B through CONFLD. UC1 calls
-; GLCLD to reuse/load GLCD. After a
-; returned failure, GLCLD copies
+; Select B through CONFLD. CRT calls
+; VDPLD to reuse/load VDP.SVC. After a
+; returned failure, VDPLD copies
 ; then-current CONMOD through B into CON
 ; bits, keeping other IOBYTE fields. It
 ; reads no pre-call snapshot. CONHDR
 ; output triggers routing. Report
 ; resulting CONMOD and enter MAINLOOP.
-; Cold PISTART skips PIVEC setup when
-; CDMTX is clear.
 
 CONFL:
   call CONFLD    ; write requested mode
   ld a,b
-  cp CMUC1       ; UC1 requires GLCD
-  call z,GLCLD   ; load/reuse driver
+  cp CMCRT       ; CRT requires VDP.SVC
+  call z,VDPLD   ; load/reuse driver
 
 CONSHOW:
   ld de,CONHDR   ; report after routing

@@ -108,9 +108,10 @@ gWork:
   ret
 
 ; At a program's return, with CON: on
-; UC1: (IOBYTE's low bits 3), GLCD.SVC's
-; own mode bytes go to the ST7920, each
-; with 2.1 ms (8,389 T at 4 MHz), so
+; UC1: (IOBYTE's low bits 3), the ROM
+; GLCD console's mode bytes go to the
+; ST7920, each with 2.1 ms (8,389 T at
+; 4 MHz), so
 ; the console's text is on show after
 ; the form feed; the 01h
 ; clears DDRAM. It reads no status, so
@@ -137,7 +138,7 @@ gRestore:
   djnz .mode     ; each of them
   ret
 
-; GLCD.SVC's GLCMOD bytes: the basic
+; The ROM's GLCMOD bytes: the basic
 ; set, display on, DDRAM clear, the
 ; extended set, graphics on.
 

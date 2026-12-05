@@ -1,5 +1,5 @@
 {
-  "drivers/glcd.asm": [
+  "services/glcd.asm": [
     "INIT",
     "REMOVE",
     "GLCWAIT",
@@ -18,7 +18,7 @@
     "GLCSETA",
     "GLCCMP"
   ],
-  "drivers/mon3.asm": [
+  "services/mon3.asm": [
     "init",
     "remove",
     "entry",
@@ -49,7 +49,7 @@
     "checksum",
     "sumCheck"
   ],
-  "drivers/mon3api.asm": [
+  "services/mon3api.asm": [
     "rst08",
     "rst10",
     "rst20",
@@ -77,7 +77,7 @@
     "flipCaps",
     "setLatch"
   ],
-  "drivers/mon3io.asm": [
+  "services/mon3io.asm": [
     "joyScan",
     "serOn",
     "serOff",
@@ -92,7 +92,7 @@
     "strToSer",
     "rgbScan"
   ],
-  "drivers/mon3gfx.asm": [
+  "services/mon3gfx.asm": [
     "rst18",
     "gWork",
     "gRestore",
@@ -120,7 +120,7 @@
     "gPrtStr",
     "gPrtChrs"
   ],
-  "drivers/mon3hex.asm": [
+  "services/mon3hex.asm": [
     "loadHex",
     "hxSetGo",
     "hxDest",
@@ -536,8 +536,8 @@
     "SVCGO",
     "WRDCLR"
   ],
-  "src/pico.asm": [
-    "PISTART",
+  "src/vdp.asm": [
+    "VDSTART",
     "TMSWID",
     "TMSW",
     "TMSFN",
@@ -558,7 +558,7 @@
     "TMSGET",
     "TMSCLR",
     "TMSMBEG",
-    "PIICLR"
+    "VDICLR"
   ],
   "src/reset.asm": [
     "RESET"
@@ -896,7 +896,7 @@
     "WORD",
     "NUM"
   ],
-  "drivers/shell.asm": [
+  "services/shell.asm": [
     "INIT",
     "REMOVE",
     "ENTRY",
@@ -916,7 +916,7 @@
     "FAILED",
     "CMDSCR"
   ],
-  "drivers/shellcmd.asm": [
+  "services/shellcmd.asm": [
     "CMDSVC",
     "CMDCOPY",
     "CPGO",
@@ -930,7 +930,7 @@
     "PUTDEC8",
     "PUTHEX"
   ],
-  "drivers/shellio.asm": [
+  "services/shellio.asm": [
     "STOPEN",
     "SOPENF",
     "SLINE",
@@ -952,7 +952,7 @@
     "HSTART",
     "HSTO"
   ],
-  "drivers/shellcd.asm": [
+  "services/shellcd.asm": [
     "CMDCD",
     "VWALKQ",
     "LBLADR",
@@ -962,7 +962,7 @@
     "CMDECHO",
     "CMDPAU"
   ],
-  "drivers/shelldir.asm": [
+  "services/shelldir.asm": [
     "CMDDIR",
     "LSTNL",
     "DRENT",
@@ -983,7 +983,7 @@
     "DAGGET",
     "DAGWILD"
   ],
-  "drivers/shellovl.asm": [
+  "services/shellovl.asm": [
     "PARSEFCB",
     "UNAMBIG",
     "OVDIR",

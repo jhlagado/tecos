@@ -54,6 +54,15 @@
 // row by row: the same output, peaks, call count, functions, FCB bytes and
 // texts, the line buffer and COPY's FCB 3 bytes higher (B7FBh and B81Fh)
 // behind the NO OVERLAY line's CRLF, and function 33's stale E with them.
+// When the GLCD console came into the ROM and the VDP's left it for
+// VDP.SVC (KD-485), CON UC1 came to load nothing: its calls were retaken
+// and are now CON's own, the output and peak the same. The shell's ten
+// COPY rows were retaken: the BIOS's larger state put the shell a page
+// lower, and the new traces with every buffer address 100h higher hash to
+// the old digests, row by row, with the same output and peaks. The VDP and
+// matrix row, which was CON UC1 loading GLCD.SVC under the ROM's VDP
+// console, became its mirror, CON VDP loading VDP.SVC under the ROM's GLCD
+// console; its peak is the old row's 14.
 // Emulator evidence.
 
 import { test } from "node:test";
@@ -62,7 +71,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createContainer } from "../tools/lib/container.mjs";
-import { GLCD_SVC, ROOT, boot, volume, withShell } from "./lib/fixtures.mjs";
+import { VDP_SVC, ROOT, boot, startupFile, volume, withShell } from "./lib/fixtures.mjs";
 
 const FIXTURE = JSON.parse(readFileSync(resolve(ROOT, "test/fixtures/ccp-operands.json"), "utf8"));
 const PROFILE = "debug80";
@@ -76,7 +85,7 @@ const fill = (v, size, name) => {
 };
 
 /** A card with the files the lines read, B: out of blocks and D: out of directory entries. */
-async function card({ glcd = false } = {}) {
+async function card({ vdp = false } = {}) {
   const image = createContainer([
     { geometry: "G1M", label: "SYSTEM", mount: "A" },
     { geometry: "G1M", label: "WORK", mount: "B" },
@@ -90,7 +99,12 @@ async function card({ glcd = false } = {}) {
   // Two files of the sizes of programs that have gone, so that DIR's rows hold.
   a.write("SHELLC.PRL", new Uint8Array(512));
   a.write("SHELLE.PRL", new Uint8Array(512));
-  if (glcd) a.write("GLCD.SVC", GLCD_SVC);
+  // VDP.SVC for CON VDP to load, and a STARTUP.CMD of no lines so that the
+  // ROM's GLCD console holds the prompt until then.
+  if (vdp) {
+    a.write("VDP.SVC", VDP_SVC);
+    a.write("STARTUP.CMD", startupFile());
+  }
   const b = volume(image, "B");
   fill(b, 65536, (i) => `FILL${i}.BIN`);
   fill(b, 4096, (i) => `TOP${i}.BIN`);
@@ -186,9 +200,10 @@ test("SH11 COPY's operands keep their output and stack under the shell", { timeo
   assert.deepEqual(deep.map((r) => `${r.input}: ${r.peak}`), []);
 });
 
-test("CON UC1 on a PICO9918 and matrix board keeps its stack peak", { timeout: 300_000 }, async () => {
-  assert.equal(FIXTURE.picoMatrix.length, 1);
-  const m = boot(await card({ glcd: true }), { tms: true, matrix: true });
-  const [row] = reading(m, FIXTURE.picoMatrix);
-  assert.equal(row.peak, FIXTURE.picoMatrix[0].peak);
+test("CON VDP from the ROM's GLCD console on a VDP and matrix board keeps its stack peak", { timeout: 300_000 }, async () => {
+  assert.equal(FIXTURE.vdpMatrix.length, 1);
+  const m = boot(await card({ vdp: true }), { tms: true, matrix: true });
+  assert.equal(m.read(3) & 3, 3, "the ROM's GLCD console, UC1:, holds the prompt");
+  const [row] = reading(m, FIXTURE.vdpMatrix);
+  assert.equal(row.peak, FIXTURE.vdpMatrix[0].peak);
 });

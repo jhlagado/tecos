@@ -1,5 +1,5 @@
 // Interrupts off for each thing a stray interrupt could split: the VDP's
-// control pairs of the ROM's PICO9918 console at every width, serial's two timed bytes, and each
+// control pairs of VDP.SVC's console at every width, serial's two timed bytes, and each
 // state put back as it was found. An NMOS Z80 can clear P/V if an interrupt
 // comes during LD A,I, so each read that keeps the state is tried with P/V
 // cleared after its first read. No interrupt is raised: iff1 is read at the
@@ -7,8 +7,13 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
-import { TEST_CLOCK, boot, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { makeSvc } from "../tools/lib/svc.mjs";
+import { ROOT, TEST_CLOCK, VDP_SVC, boot, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+
+/** VDP.SVC's symbols, as offsets from its first page. */
+const SVC = (await makeSvc(resolve(ROOT, "services/vdp.asm"), { work: resolve(ROOT, "build/svc") })).symbols;
 
 const STUB = 0x0060;
 const VDPCTL = 0xbf;
@@ -53,15 +58,23 @@ function watching(m, port, fn) {
   }
 }
 
-/** A PICO9918 board on the ROM's console at COLS columns, its routines by their ROM labels. */
+/**
+ * A VDP board with VDP.SVC's console at COLS columns, from a STARTUP.CMD line
+ * CON VDP COLS: the driver's routines (TMS*, GFX*) by VDP.SVC's labels at the
+ * page it loaded at, the only service; others by their ROM labels.
+ */
 async function board(cols) {
   const image = standardCard();
-  volume(image, "A").write("STARTUP.CMD", startupFile(`CON PICO ${cols}`));
+  volume(image, "A").write("VDP.SVC", VDP_SVC);
+  volume(image, "A").write("STARTUP.CMD", startupFile(`CON VDP ${cols}`));
   const m = new Machine({ ...romFor(), sdImage: image, clock: TEST_CLOCK, tms: true, matrix: true });
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
   m.runUntil(() => m.ready(), 400_000_000, "a usable prompt");
-  assert.equal(m.read(m.sym("PIWID")), cols);
-  return { m, at: (label) => m.sym(label) };
+  const page = m.read(m.sym("SVCHEAD")) << 8;
+  assert.ok(page, "VDP.SVC loaded");
+  assert.equal(m.read(page + SVC.VDWID), cols, "VDP.SVC's width");
+  assert.equal(m.read(m.sym("VWID")), cols, "the console's width");
+  return { m, at: (label) => (/^(TMS|GFX)/.test(label) ? page + SVC[label] : m.sym(label)) };
 }
 
 for (const name of [80, 40, 32]) {
@@ -153,7 +166,10 @@ test("the erratum: CDI and MVCOPY keep interrupts on when P/V is false", () => {
   assert.equal(erratum(m, m.sym("MVCOPY"), { h: 0x40, l: 0, d: 0x41, e: 0, b: 0, c: 1 }, read), true, "MVCOPY");
 });
 
-test("the erratum: VPAIR keeps interrupts on when P/V is false, through IFFGET's second read", async () => {
+// VDP.SVC has its own VPAIR and IFFGET for its pairs; the ROM's VIDICLR uses the ROM's.
+test("the erratum: VPAIR keeps interrupts on when P/V is false, through IFFGET's second read, VDP.SVC's and the ROM's", async () => {
   const { m, at } = await board(80);
-  assert.equal(erratum(m, at("VPAIR"), { h: 0x82, l: 0 }, at("IFFGET")), true);
+  const page = m.read(m.sym("SVCHEAD")) << 8;
+  assert.equal(erratum(m, page + SVC.VPAIR, { h: 0x82, l: 0 }, page + SVC.IFFGET), true, "VDP.SVC's");
+  assert.equal(erratum(m, at("VPAIR"), { h: 0x82, l: 0 }, at("IFFGET")), true, "the ROM's");
 });

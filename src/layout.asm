@@ -66,14 +66,19 @@ DEFDMA EQU $0080
 ; only LATCHV, visible with EXPAND 1 in
 ; view. The former page-zero console
 ; bytes moved above RAMBIOS (KS36c).
-; PICO state, LINEBUF, VCLAIM and CONMOD
-; remain below it.
+; GLCD state, LINEBUF, VCLAIM and
+; CONMOD remain below it.
 
 CDMTX EQU $01    ; matrix enabled
-CDTMS EQU $02    ; PICO cold probe
-CDGLC EQU $04    ; GLCD.SVC installed
+CDTMS EQU $02    ; VDP cold probe
+CDGLC EQU $04    ; ROM GLCD console
 CDCLM EQU $10    ; VCLAIM when claimed
 CDWRD EQU $80    ; ROM word on LCD row 3
+
+; The ROM GLCD console's cells.
+
+GLCOLS EQU 21
+GLROWS EQU 8
 
 ; Effective console modes in CONMOD.
 ; IOBYTE's requested CON: field takes
@@ -81,7 +86,7 @@ CDWRD EQU $80    ; ROM word on LCD row 3
 ; display and matrix keyboard.
 
 CMTTY EQU 0      ; serial terminal
-CMCRT EQU 1      ; PICO + matrix keys
+CMCRT EQU 1      ; VDP + matrix keys
 CMBAT EQU 2      ; serial reader. List
                  ; output discarded
 CMUC1 EQU 3      ; GLCD + matrix keys

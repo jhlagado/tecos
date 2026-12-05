@@ -135,7 +135,7 @@ VTFF:
   call VTCLS
 
 ; Home the cursor: VROW and VCOL to 0.
-; FF, CSI r and the PICO release enter
+; FF, CSI r and the VDP release enter
 ; here. Changes HL.
 
 VTHOME:
@@ -697,7 +697,7 @@ VTIL:
 ; C+B<=VSBOT+1. Begin the row move then
 ; copy D-B to D from bottom up via
 ; LINEBUF, preserving overlap. VTCLRN
-; blanks the first B rows from C. PICO
+; blanks the first B rows from C. VDP
 ; reads shown and writes hidden page.
 ; Changes AF/BC/DE/HL and driver regs.
 
@@ -778,7 +778,7 @@ VTDLC:
 ; Clear B>=1 rows from C within the
 ; active geometry, saving BC across each
 ; clear. Tail-call VTMEND to end the
-; move without showing the PICO page.
+; move without showing the VDP page.
 ; Console input calls VTFLIP separately.
 ; Changes AF/BC/DE/HL and driver regs.
 
@@ -804,7 +804,7 @@ VTCLIP:
 
 ; A=1, NZ only for VCLAIM!=0 and current
 ; CRT. Else A=0, Z. UC1 is unaffected
-; by a PICO claim. No owner identity.
+; by a VDP claim. No owner identity.
 ; Keeps BC/DE/HL. Changes F.
 
 VTOWN:
@@ -822,7 +822,7 @@ VTOWN1:
   ret
 
 ; Show/hide the cursor by inverting its
-; cell. Claimed current PICO: no action.
+; cell. Claimed current VDP: no action.
 ; VCURV prevents repeated inversion.
 ; VCURV can update at pending wrap
 ; without accessing a cell. Keeps BC.

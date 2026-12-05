@@ -65,7 +65,7 @@ async function choices(dir, census) {
           d,
           "src/glcd.asm",
           "CONSET:\tCALL\tWRDCLR\t\t; a display has come: the word is false\n",
-          "CONSET:\tLD\tHL,CONDEV\n\tBIT\t7,(HL)\n\tJR\tZ,CONST1\n\tRES\t7,(HL)\n\tPUSH\tBC\n\tLD\tHL,PICCLR\n\tCALL\tLCD3\n\tPOP\tBC\nCONST1:\n",
+          "CONSET:\tLD\tHL,CONDEV\n\tBIT\t7,(HL)\n\tJR\tZ,CONST1\n\tRES\t7,(HL)\n\tPUSH\tBC\n\tLD\tHL,VDCCLR\n\tCALL\tLCD3\n\tPOP\tBC\nCONST1:\n",
         );
         const path = resolve(d, "src/glcd.asm");
         const text = readFileSync(path, "utf8");

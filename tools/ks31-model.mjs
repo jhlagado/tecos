@@ -43,8 +43,8 @@ const LANDED = M.arg("--landed", "b6fd6f6");
 const REFERENCE = M.arg("--reference", "dbdce5c");
 const KG32 = M.arg("--kg32", "edc2745");
 const CASES = Object.keys(M.CASES);
-// A recognised reset of each case but bothDisplays, which is pico80 with a GLCD that takes no part.
-const RECOGNISED = ["serial", "pico80", "pico40", "pico32", "glcd", "missingDrivers", "badDriver", "keypadSkip", "badCard", "retry", "noCard"];
+// A recognised reset of each case but bothDisplays, which is vdp80 with a GLCD that takes no part.
+const RECOGNISED = ["serial", "vdp80", "vdp40", "vdp32", "glcd", "missingDrivers", "badDriver", "keypadSkip", "badCard", "retry", "noCard"];
 
 /** MNDPH's body in place of each CALL MNDPH, and the routine gone: the DPH's fields repeated. */
 function repeatDph(dir) {

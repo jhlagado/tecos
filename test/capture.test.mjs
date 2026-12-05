@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ROOT, program, standardCard, volume } from "./lib/fixtures.mjs";
+import { ROOT, VDP_SVC, program, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 
 test("capture follows named prompts after a drive change and CD A:, then GAMES's own startup after reset", () => {
   const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "B:", "A:", "CD A:GAMES", "@reset"], { encoding: "utf8", timeout: 120_000 });
@@ -32,26 +32,28 @@ test("@fn and @arrow press the matrix's Fn chords and arrow keys: F1 and Left re
   const card = resolve(dir, "card.img");
   const image = standardCard();
   volume(image, "A").write("KEYS.COM", (await program("keys")).bytes);
+  volume(image, "A").write("VDP.SVC", VDP_SVC); // the VDP board's console
+  volume(image, "A").write("STARTUP.CMD", startupFile("VDP.SVC"));
   writeFileSync(card, image);
-  const run = (...lines) => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", card, "--board", "pico", "--", ...lines], { encoding: "utf8", timeout: 120_000 });
+  const run = (...lines) => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", card, "--board", "vdp", "--", ...lines], { encoding: "utf8", timeout: 120_000 });
   const keys = run("@start KEYS", "@fn 1", "@arrow L", "@run 20");
   const history = run("ECHO ONE", "@arrow U", "^M");
   rmSync(dir, { recursive: true });
   assert.match(keys, /1B 4F 50 1B 5B 44 /, "F1 as ESC O P, then Left as ESC [ D, from Fn+1 and the Left key");
   // The bare prompt has no ECHO, so each run answers ECHO?: what counts is the line Up brings back.
   assert.match(history, /A(:\S*)?>ECHO ONE\nECHO\?\n[^]*A(:\S*)?>ECHO ONE\nECHO\?\n/, "Up brings ECHO ONE back, and Return runs it again");
-  assert.throws(() => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "@fn 1"], { encoding: "utf8", stdio: "pipe", timeout: 120_000 }), /matrix keyboard needs --board pico or glcd/);
+  assert.throws(() => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "@fn 1"], { encoding: "utf8", stdio: "pipe", timeout: 120_000 }), /matrix keyboard needs --board vdp, both or glcd/);
 });
 
 test("@fn and @arrow reach TBUG, which reads the matrix itself: F8 steps SAMPLE and Down moves Code's selection", () => {
-  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "pico", "--lcd", "--", "UNLOAD", "TBUG.SVC", "TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20", "@fn 8", "@arrow D"], { encoding: "utf8", timeout: 300_000 });
+  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "vdp", "--lcd", "--", "TBUG.SVC", "TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20", "@fn 8", "@arrow D"], { encoding: "utf8", timeout: 300_000 });
   const lcd = out.slice(out.lastIndexOf("--- LCD"));
   assert.match(lcd, /\n\x040103 /, "F8 ran SAMPLE's first instruction: PC, marked by TBUG's PC glyph (CGRAM 04h) in column 0, is on 0103");
   assert.match(lcd, /\n 0106>/, "Down moved the selection, the > after the address, to the next instruction");
 });
 
 test("@press releases a key read directly by TBUG", () => {
-  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "pico", "--lcd", "--", "UNLOAD", "TBUG.SVC", "TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20", "@press r", "@run 2"], { encoding: "utf8", timeout: 300_000 });
+  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "vdp", "--lcd", "--", "TBUG.SVC", "TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20", "@press r", "@run 2"], { encoding: "utf8", timeout: 300_000 });
   assert.match(out, /\n--- LCD\n PC>0100  SP [0-9A-F]{4} /, "r opens Registers, PC selected, at SAMPLE's first stop");
 });
 
@@ -69,7 +71,7 @@ test("@arrow delivers the whole sequence while TED redraws (LBD-12)", (t) => {
   ];
   volume(image, "B").write("BANNER.ASM", Buffer.from(lines.join("\r\n") + "\x1a"));
   writeFileSync(card, image);
-  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--card", card, "--board", "pico", "--screen", "--", "@start A:TED B:BANNER.ASM", `@arrow ${"D".repeat(12)}`, `@arrow ${"R".repeat(25)}`], { encoding: "utf8", timeout: 120_000 });
+  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--card", card, "--board", "vdp", "--screen", "--", "@start A:TED B:BANNER.ASM", `@arrow ${"D".repeat(12)}`, `@arrow ${"R".repeat(25)}`], { encoding: "utf8", timeout: 120_000 });
   assert.match(out, /TED +BANNER\.ASM +L13 C26\n$/, "twelve Down and twenty-five Right keys reached TED");
 });
 
@@ -83,11 +85,13 @@ for (const width of [40, 32]) {
   test(`--screen dumps a ${width}-column screen as ${width}-column rows (KE-189)`, () => {
     const dir = mkdtempSync(resolve(ROOT, "build/capture-"));
     const card = resolve(dir, "card.img");
-    writeFileSync(card, standardCard());
-    const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", card, "--board", "pico", "--screen", "--", `CON CRT ${width}`, "DIR"], { encoding: "utf8", timeout: 120_000 });
+    const image = standardCard();
+    volume(image, "A").write("VDP.SVC", VDP_SVC); // CON CRT loads it
+    writeFileSync(card, image);
+    const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", card, "--board", "vdp", "--screen", "--", `CON CRT ${width}`, "DIR"], { encoding: "utf8", timeout: 120_000 });
     rmSync(dir, { recursive: true });
     const rows = out.split("--- screen\n")[1].split("\n");
     assert.ok(rows.every((r) => r.length <= width), `no row past ${width} columns`);
-    assert.ok(rows.includes("A:SYSTEM>DIR") && rows.some((r) => /^0 files, /.test(r)), `each line its own row:\n${rows.join("\n")}`);
+    assert.ok(rows.includes("A:SYSTEM>DIR") && rows.some((r) => /^1 file, /.test(r)), `each line its own row:\n${rows.join("\n")}`);
   });
 }

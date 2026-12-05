@@ -1,5 +1,5 @@
 ; VIDMODE.COM: damage display state, then warm boot to exercise restoration.
-; Both port sets are written without probing: PICO Graphics II/display off,
+; Both port sets are written without probing: VDP Graphics II/display off,
 ; first 2 KiB VRAM zero; GLCD basic set, graphics and display off.
 ; B=0 delays are 256 DJNZ iterations, subject to clock/interrupt/NMI variation.
 ; Multi-instruction port sequences are unguarded.

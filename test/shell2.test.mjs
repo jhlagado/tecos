@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createContainer, descriptorAt, headerChecksum, parseContainer } from "../tools/lib/container.mjs";
 import { Machine } from "./lib/machine.mjs";
-import { GLCD_SVC, TEST_CLOCK, boot, romFor, standardCard, volume, withDisplay } from "./lib/fixtures.mjs";
+import { VDP_SVC, TEST_CLOCK, boot, romFor, standardCard, startupFile, volume, withDisplay } from "./lib/fixtures.mjs";
 import { mon3Svc } from "./lib/mon3.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { MUTANTS } from "./lib/coalesce.mjs";
@@ -464,18 +464,19 @@ test("S2-9 bare dir", () => {
 
 test("S2-10 cls", () => {
   const image = four();
-  const m = machine({ image, opts: { tms: true, matrix: true } });
+  const m = machine({ image, files: { "VDP.SVC": VDP_SVC }, startup: ["VDP.SVC"], opts: { tms: true, matrix: true, glcd: false } });
+  m.runUntil(() => m.ready() && quiet(m) && m.read(m.sym("CONMOD")) === 1, 900_000_000, "the VDP console");
   run(m, "ECHO one");
   run(m, "ECHO two");
-  assert.ok(m.screen(80).filter((l) => l.trim()).length > 3);
+  assert.ok(m.screen().filter((l) => l.trim()).length > 3);
   at(m, "CLS", { re: /A:SYSTEM>$/ }); // the ROM's CLS: no blank line before the prompt
-  const after = m.screen(80).filter((l) => l.trim());
+  const after = m.screen().filter((l) => l.trim());
   assert.equal(after.length, 1, JSON.stringify(after));
-  assert.match(after[0], /A:SYSTEM>/, "the PICO9918's screen holds the prompt alone");
+  assert.match(after[0], /A:SYSTEM>/, "the VDP's screen holds the prompt alone");
   const g = four();
-  shellCard({ "GLCD.SVC": GLCD_SVC }, { image: g, startup: ["SHELL.SVC", "GLCD.SVC"] });
+  shellCard({}, { image: g, startup: ["SHELL.SVC"] });
   const n = shellMachine(g, { matrix: true, glcd: true, noWait: true });
-  n.runUntil(() => n.ready() && quiet(n) && n.read(n.sym("CONMOD")) === 3, 900_000_000, "the GLCD console");
+  n.runUntil(() => n.ready() && quiet(n) && n.read(n.sym("CONMOD")) === 3, 900_000_000, "the ROM's GLCD console");
   n.typeMatrix("ECHO one\r");
   n.runUntil(() => n.ready(), 400_000_000, "ECHO");
   n.typeMatrix("CLS\r");
@@ -570,7 +571,7 @@ test("S2-11 own stack", () => {
 test("S2-11 tpa figures", { timeout: 600_000 }, async () => {
   const MON3 = await mon3Svc();
   const tpa = (startup, typed = []) => {
-    const m = shellMachine(shellCard({ "GLCD.SVC": GLCD_SVC, "MON3.SVC": MON3.file }, { startup, image: four() }), { matrix: true, glcd: true, noWait: true });
+    const m = shellMachine(shellCard({ "VDP.SVC": VDP_SVC, "MON3.SVC": MON3.file }, { startup, image: four() }), { matrix: true, tms: true, glcd: false, noWait: true });
     if (startup.includes("MON3.SVC") && startup.indexOf("MON3.SVC") < startup.length - 1) {
       m.runUntil(() => m.waitingForInput() && /MON3>$/.test(m.text(0)), 900_000_000, "MON3>");
       m.type("GO 0\r"); // leaves MON3.SVC installed, where EXIT would remove it
@@ -581,15 +582,16 @@ test("S2-11 tpa figures", { timeout: 600_000 }, async () => {
       m.typeMatrix(`${l}\r`);
       m.runUntil(() => m.waitingForInput() && owners(m).length === n + 1, 900_000_000, l);
     }
-    return { tpa: word(m, 6) - 0x100, glcd: m.read(m.sym("CONMOD")) === 3, n: owners(m).length };
+    return { tpa: word(m, 6) - 0x100, vdp: m.read(m.sym("CONMOD")) === 1, n: owners(m).length };
   };
-  assert.equal(tpa(["SHELL.SVC"]).tpa, 44288, "with the shell: eight pages at ABI 6.2 (44,032 with nine, 43,520 with eleven)");
-  assert.equal(tpa(["SHELL.SVC", "GLCD.SVC"]).tpa, 43264, "and GLCD.SVC, in four pages");
-  assert.equal(tpa(["SHELL.SVC", "MON3.SVC"]).tpa, 39424, "and MON3.SVC");
-  // The three together on a GLCD board, in three orders, the GLCD the console.
-  for (const [startup, typed] of [[["SHELL.SVC", "GLCD.SVC", "MON3.SVC"], []], [["SHELL.SVC", "MON3.SVC", "GLCD.SVC"], []], [["GLCD.SVC"], ["SHELL.SVC", "MON3.SVC"]]]) {
+  // A page lower from ABI 6.5: the ROM's GLCD console's RAM in the BIOS's state.
+  assert.equal(tpa(["SHELL.SVC"]).tpa, 44032, "with the shell: eight pages (44,288 at ABI 6.2)");
+  assert.equal(tpa(["SHELL.SVC", "VDP.SVC"]).tpa, 43264, "and VDP.SVC, in three pages");
+  assert.equal(tpa(["SHELL.SVC", "MON3.SVC"]).tpa, 39168, "and MON3.SVC");
+  // The three together on a VDP board, in three orders, the VDP the console.
+  for (const [startup, typed] of [[["SHELL.SVC", "VDP.SVC", "MON3.SVC"], []], [["SHELL.SVC", "MON3.SVC", "VDP.SVC"], []], [["VDP.SVC"], ["SHELL.SVC", "MON3.SVC"]]]) {
     const r = tpa(startup, typed);
-    assert.deepEqual(r, { tpa: 38400, glcd: true, n: 3 }, startup.concat(typed).join(", "));
+    assert.deepEqual(r, { tpa: 38400, vdp: true, n: 3 }, startup.concat(typed).join(", "));
   }
 });
 
@@ -867,7 +869,8 @@ test("S2-11 mutant: MNC and MTW, as the bdos 11 cost sees them", { timeout: 600_
 
 // TED's typing, moving and saving before write-behind followed the logged
 // drive, in milliseconds at 4 MHz: TED on a 60-line file on A: on the
-// PICO9918 at 80 columns, as measured on A: coalescing's ROM.
+// VDP at 80 columns, as measured on A: coalescing's ROM. The qualified ROM's
+// VDP console is its own, CON PICO 80; this build's is VDP.SVC, CON VDP 80.
 const TED_BASE = { type100: 14243.6, down40: 3740.2, save: 855.8 };
 const TED = pinned("TED.COM");
 
@@ -879,7 +882,8 @@ function tedCost(selected) {
   const initialBytes = Buffer.from(initialText.replace(/\n/g, "\r\n")), editedBytes = Buffer.from(editedText.replace(/\n/g, "\r\n"));
   const editor = new Uint8Array(readFileSync(TED.path)), a = volume(image, "A");
   a.write("TED.COM", editor); a.write("NOTES.TXT", Buffer.from(initialText), { text: true });
-  withDisplay(image, { tms: true, width: 80, matrix: true });
+  if (selected === QUALIFIED_POLL) a.write("STARTUP.CMD", startupFile("CON PICO 80"));
+  else withDisplay(image, { tms: true, width: 80, matrix: true });
   const originalFiles = new Map(volume(image, "A").list().filter(f => f.name !== "NOTES.TXT").map(f => [f.name, volume(image, "A").read(f.name)]));
   const m = new Machine({ ...selected, sdImage: image, tms: true, matrix: true, clock: TEST_CLOCK });
   m.bootText = m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 80_000_000 });
@@ -950,8 +954,8 @@ test("S2-11 ted cost", { skip: TED.skip, timeout: 900_000 }, (t) => {
   // TED dbcffc1's 15,062.795 there, so the slower old-ROM figure loosens nothing.
   assert.deepEqual(qualified, { type100: 19_889.103, down40: 4880.988, save: 848.708 }); // before TED 716ce03: 15,062.795, 3874.30625 and 849.0035; TED dbcffc1 on the qualified ROM (9cbb955: 14,740.1025, 3844.23675 and 850.48475); TED 9cbb955 on the qualified ROM, its document on the card and its rows moved by ESC [ L and M (444cf3e: 14,672.73225, 3820.24775 and 849.96825; 28d9cc7: 14,308.53575, 3777.948 and 858.9065); its routine heads in RST 1 to RST 5 (70ff3df: 14,246.481, 3742.94325 and 858.75025; dc0cd0f: 14,245.581, 3742.44325 and 858.707; d97a5b2: save 858.5635; e5b72f4 and cf5460c: down40 3742.13325)
   assert.ok(current.type100 / 15_062.795 - 1 <= 0.05, `typing: ${current.type100} ms against TED dbcffc1 on the qualified ROM, 15,062.795`);
-  assert.ok(current.down40 <= 4147.932, `movement: ${current.down40} ms`); // TED dbcffc1, 30 ms more over 40 downs (0.7%) on both ROMs; 4117.9025 before; the keys' tails in one scanned table, 0.47 ms more over 40 keys (47 T-states a key) as the ROM's later code moves; 4117.4325 before; TED 9cbb955, 69 ms slower over 40 arrows (1.7%) than 28d9cc7, as on the qualified ROM (444cf3e: 4093.4435); the ROM's Fn and Shift arrow tests add about 0.4 ms; 4048.42225 before; 4013.4175 before TED 28d9cc7, 35 ms slower over 40 arrows (0.9%), its RST calls; 4012.9175 before TED 70ff3df, 0.5 ms slower on both ROMs; 4012.4675 before TED d97a5b2 (0.31 ms on the qualified ROM) and the Fn tail pointer (0.14 ms over 40 arrows)
-  assert.ok(current.save <= 1683.291, `save: ${current.save} ms`); // 1683.13475 before TED 28d9cc7, 0.16 ms slower; 1683.0915 before TED 70ff3df, 0.043 ms slower on both ROMs; 1682.95425 before TED dc0cd0f, 0.14 ms slower on both ROMs
+  assert.ok(current.down40 <= 4148.962, `movement: ${current.down40} ms`); // VDP.SVC drawing the VDP console in place of the ROM (KD-485): 1.03 ms more over 40 downs, the qualified ROM's figure the same; 4147.932 before; TED dbcffc1, 30 ms more over 40 downs (0.7%) on both ROMs; 4117.9025 before; the keys' tails in one scanned table, 0.47 ms more over 40 keys (47 T-states a key) as the ROM's later code moves; 4117.4325 before; TED 9cbb955, 69 ms slower over 40 arrows (1.7%) than 28d9cc7, as on the qualified ROM (444cf3e: 4093.4435); the ROM's Fn and Shift arrow tests add about 0.4 ms; 4048.42225 before; 4013.4175 before TED 28d9cc7, 35 ms slower over 40 arrows (0.9%), its RST calls; 4012.9175 before TED 70ff3df, 0.5 ms slower on both ROMs; 4012.4675 before TED d97a5b2 (0.31 ms on the qualified ROM) and the Fn tail pointer (0.14 ms over 40 arrows)
+  assert.ok(current.save <= 1686.94425, `save: ${current.save} ms`); // VDP.SVC on A: (KD-485), which moves NOTES.TXT and adds a directory entry: 3.65 ms more; the qualified ROM's save, with VDP.SVC put on its card too, rose 12.7 ms; 1683.291 before; 1683.13475 before TED 28d9cc7, 0.16 ms slower; 1683.0915 before TED 70ff3df, 0.043 ms slower on both ROMs; 1682.95425 before TED dc0cd0f, 0.14 ms slower on both ROMs
 });
 
 // --- S2-12 The starter card ------------------------------------------------------
@@ -982,7 +986,7 @@ test("S2-12 volumes", () => {
   for (let i = 0; i < 6; i += 1) assert.equal(card[descriptorAt(i) + 15], 0, `volume ${i}'s byte 15`);
   assert.deepEqual(volume(card, "B").list(), [], "B: empty");
   // Every A: volume holds the core set, and each its theme.
-  const core = ["STARTUP.CMD", "SHELL.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
+  const core = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
   const theme = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"],
@@ -1021,9 +1025,11 @@ test("S2-12 tpa", () => {
   const card = starterImage();
   volume(card, "A").write("STARTUP.CMD", Buffer.from("\x1a", "latin1"));
   const bare = shellMachine(card);
-  assert.equal(word(bare, 6) - 0x100, 47_152, "bare: four 64-byte allocation vectors");
+  // 114 bytes less from ABI 6.5: the ROM's GLCD console's RAM in the BIOS's
+  // state, where the VDP's was (47,152 and 45,056 before).
+  assert.equal(word(bare, 6) - 0x100, 47_038, "bare: four 64-byte allocation vectors");
   const m = shellMachine(starterImage());
-  assert.equal(word(m, 6) - 0x100, 45_056, "with the eight-page startup shell");
+  assert.equal(word(m, 6) - 0x100, 44_800, "with the eight-page startup shell");
 });
 
 /** A card of the drives field's absence, built from the starter recipe without it: its machine under the shell. */
@@ -1106,16 +1112,18 @@ test("S2-13 docs", () => {
   assert.doesNotMatch(recovery, /Only warm boot drops a flushed line that still fails/, "warm boot retains failed acknowledged data");
   const shell = flat("docs/shell.md");
   for (const s of ["`CD NAME`", "`CD D:NAME`", "`CD ?`", "`B:GAMES>`", "`C:>`", "`CLS`", "`ECHO text`", "`PAUSE`", "`DIR /W` is the fast listing", "a file over 32 KiB on a G2M or G8M volume", "is shown at the next prompt", "BDOS 14 and comes back with no warm boot", "Power off and on gives the card's own drives",
-    "a TPA of 45,056 bytes"])
+    "a TPA of 44,800 bytes"])
     assert.ok(shell.includes(s), `shell.md: ${s}`);
   const container = flat("docs/container-format.md");
   assert.match(container, /\| 15 \| 1 \| Reserved: written zero, never read/);
   assert.doesNotMatch(container, /--volume [^ ]*:wb/, "no :wb taught");
   const compat = flat("docs/compatibility.md");
-  for (const s of ["47,152 bytes", "45,056", "44,032"]) assert.ok(compat.includes(s), `compatibility.md: ${s}`);
-  assert.doesNotMatch(compat, /46,564|45,568 is the least/, "the old ceiling's figures gone");
-  assert.match(flat("docs/mon3.md"), /from `AE00h` to `9B00h`, and the TPA from 44,288 bytes to \*\*39,424\*\*/);
-  assert.match(flat("docs/mon3.md"), /it is `9800h`, a TPA of \*\*38,656\*\*/);
+  for (const s of ["47,038 bytes", "44,800", "44,032"]) assert.ok(compat.includes(s), `compatibility.md: ${s}`);
+  assert.doesNotMatch(compat, /46,564|45,568 is the least|47,152|45,056/, "the old ceiling's figures gone");
+  // The card's standalone MON3.SVC, twelve pages, under the eight-page shell,
+  // and with VDP.SVC's three pages too.
+  assert.match(flat("docs/mon3.md"), /from `B000h` to `A400h`, and the TPA from 44,800 bytes to \*\*41,728\*\*/);
+  assert.match(flat("docs/mon3.md"), /it is `A100h`, a TPA of \*\*40,960\*\*/);
   // The figures are measured ones: no doc speaks of a projection or of a qualification still to come.
   for (const n of ["README.md", "docs/shell.md", "docs/compatibility.md", "docs/memory-map.md", "docs/mon3.md"])
     assert.doesNotMatch(flat(n), /\bprojects? (word|A400h|text|41,|these)|projected|projections?\b|pending (current )?runtime|qualification must confirm|to be confirmed/i, `${n}: measured figures, stated plainly`);

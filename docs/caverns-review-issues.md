@@ -75,7 +75,7 @@ to a new room does not print it: LIST is the observable check.
 
 ## Live session checkpoint
 
-- Actual standalone Viewer, real Chromium, PICO9918 at 80 columns.
+- Actual standalone Viewer, real Chromium, VDP at 80 columns.
 - Commands: TAKE COMPASS, LIST, N, LIST, NORTH (blocked), W, WEST, SOUTH, WEST, TAKE SWORD, LIST, EAST, NORTH, WEST, NORTH, EAST, LOOK, EAST, SOUTH, ATTACK TROLL WITH SWORD, SOUTH, SOUTH.
 - Location: southern bridge landing (room 12), after one successful ATTACK TROLL WITH SWORD and two SOUTH commands. Troll victory and crossing observed in the actual Viewer; last turn 22. No further movement.
 - Inventory confirmed by LIST at the crater: compass and double-bladed sword.

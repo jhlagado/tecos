@@ -104,6 +104,6 @@ test("the history ring wraps within its 96 bytes, keeping the newest lines whole
 
 test("TN_PAGE and TN_PRMPT keep their ABI 5.6 selectors", () => {
   const { rom, symbols } = romFor();
-  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 4);
+  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 5);
   assert.deepEqual([symbols.get("TN_PAGE"), symbols.get("TN_PRMPT")], [19, 20]);
 });

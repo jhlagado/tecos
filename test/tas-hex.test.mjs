@@ -56,12 +56,14 @@ async function target(source, stem, constrained, initialFiles = {}) {
   card({ "TAS.COM": readFileSync(TAS.path), "MON3.SVC": svc.file }, image);
   for (const [name, bytes] of Object.entries(initialFiles)) volume(image, "A").write(name, bytes);
   volume(image, "A").write(`${stem}.ASM`, Buffer.from(source, "ascii"), { text: true });
-  if (constrained) image = withShell(image, "GLCD.SVC");
-  const m = machine(image, { matrix: constrained });
+  // The shell's STARTUP.CMD gets withDisplay's CON VDP 80 line, which loads VDP.SVC.
+  if (constrained) image = withShell(image);
+  const m = machine(image, { tms: constrained, matrix: constrained });
   if (constrained) {
     assert.ok(line(m, "MON3.SVC").mon3);
     assert.equal(line(m, "GO 0").mon3, false); // leaves with MON3.SVC installed
-    assert.equal(word(m, 6), 0x9700, "shell, GLCD and MON3 remain resident"); // 9600h with the nine-page shell, 9700h before GLCD.SVC came to four pages
+    assert.notEqual(word(m, m.sym("VDVEC")), 0, "VDP.SVC is CRT's driver");
+    assert.equal(word(m, 6), 0x9700, "shell, VDP.SVC and MON3 remain resident"); // 9600h with the nine-page shell, 9700h before GLCD.SVC came to four pages; 9700h with VDP.SVC's three pages after the swap
   }
   return { m, image, svc };
 }
@@ -102,7 +104,7 @@ function loadOnly(m, command, base) {
   return result;
 }
 
-for (const constrained of [false, true]) test(`pinned TAS HEX runs in MON3 at original and overridden bases${constrained ? " with shell and GLCD resident" : ""}`, { skip: TAS.skip, timeout: 900_000 }, async () => {
+for (const constrained of [false, true]) test(`pinned TAS HEX runs in MON3 at original and overridden bases${constrained ? " with shell and VDP.SVC resident" : ""}`, { skip: TAS.skip, timeout: 900_000 }, async () => {
   const { m, image } = await target(PIC, "PIC", constrained);
   assert.match(compile(m, "TAS PIC PIC.HEX"), /PIC\.HEX written/);
   const raw = Buffer.from(volume(image, "A").read("PIC.HEX")), hex = parse(raw);

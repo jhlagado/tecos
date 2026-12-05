@@ -36,7 +36,7 @@ const SCRIPT = fileURLToPath(import.meta.url);
 const WORK = resolve(M.ROOT, "build/model-ks33");
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const CCP = "src/cpm/ccp.asm";
-const HEADERS = ["drivers/pico.asm", "drivers/glcd.asm", "test/programs/svcdemo.asm", "test/programs/res.asm"];
+const HEADERS = ["services/vdp.asm", "services/glcd.asm", "test/programs/svcdemo.asm", "test/programs/res.asm"];
 
 // ---- The choices' variants ---------------------------------------------------
 
@@ -71,10 +71,10 @@ const TRANSITION = {
 
 /** The font in the ROM, last in the code, and each display driver reading it at the address FONTAT. */
 function sharedFont(dir, fontAt) {
-  cpSync(resolve(dir, "drivers/font.asm"), resolve(dir, "src/font.asm"));
+  cpSync(resolve(dir, "services/font.asm"), resolve(dir, "src/font.asm"));
   M.patch(dir, "src/rom.asm", '%INCLUDE "end.asm"', '%INCLUDE "font.asm"\n%INCLUDE "end.asm"');
-  for (const f of ["drivers/pico.asm", "drivers/glcd.asm"]) M.patch(dir, f, '%INCLUDE "font.asm"\n', "");
-  for (const f of ["drivers/pico.asm", "drivers/glcd.asm"]) M.patch(dir, f, "        ORG     $0100\n", `FONT    EQU     ${fontAt}\n        ORG     $0100\n`);
+  for (const f of ["services/vdp.asm", "services/glcd.asm"]) M.patch(dir, f, '%INCLUDE "font.asm"\n', "");
+  for (const f of ["services/vdp.asm", "services/glcd.asm"]) M.patch(dir, f, "        ORG     $0100\n", `FONT    EQU     ${fontAt}\n        ORG     $0100\n`);
 }
 
 /** A copy of DIR changed by EDIT and built: its directory, or the build's refusal. */
@@ -97,7 +97,7 @@ const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 function oldCard(t, startup, version = 3) {
   const image = t.shipped();
   const a = t.fx.volume(image, "A");
-  for (const n of ["PICO", "PICO40", "PICO32", "GLCD"]) {
+  for (const n of ["PICO", "VDP40", "VDP32", "GLCD"]) {
     const f = a.read(`${n}.SVC`);
     a.erase(`${n}.SVC`);
     if (n === "PICO") f[1] = version;
@@ -110,7 +110,7 @@ function oldCard(t, startup, version = 3) {
 /** What the rejected option does: the card's display files and lines renamed. */
 function renameCard(t, image) {
   const a = t.fx.volume(image, "A");
-  const display = /^(PICO(40|32)?|GLCD)\.DRV$/;
+  const display = /^(VDP(40|32)?|GLCD)\.DRV$/;
   for (const f of a.list().filter((x) => display.test(x.name))) {
     const b = a.read(f.name);
     a.erase(f.name);
@@ -171,7 +171,7 @@ async function runTask(job) {
     };
   }
   if (job.task === "card") {
-    const stock = { pico: t.cold("pico80").out, glcd: t.cold("glcd").out };
+    const stock = { vdp: t.cold("vdp80").out, glcd: t.cold("glcd").out };
     const chained = t.shipped();
     fx.volume(chained, "A").write("STARTUP.CMD", fx.startupFile("GLCD.SVC!PICO.SVC!VOLS", "DIR"));
     const prep = t.card.prepareCard(chained, "tms", 80);
@@ -186,7 +186,7 @@ async function runTask(job) {
     t.prompt(m, 0);
     const text = m.command("OLD.SVC");
     const page = t.shipped();
-    fx.volume(page, "A").write("PICO.SVC", Uint8Array.from(job.oldPico));
+    fx.volume(page, "A").write("PICO.SVC", Uint8Array.from(job.oldVdp));
     return { oldFileLoads: !/OLD\.SVC\?/.test(text), pageSays: t.card.cardProblem(page, "tms", 80) };
   }
   if (job.task === "res") return [...(await fx.service("res"))];
@@ -268,7 +268,7 @@ function serviceLines(landed) {
 // ---- The docs and the account ---------------------------------------------------
 
 const KEEPS = [
-  [/^test\/pico\.test\.mjs$/, "old-card tests"],
+  [/^test\/vdp\.test\.mjs$/, "old-card tests"],
   [/^test\/svc\.test\.mjs$/, "the .DRV name's refusal"],
   [/^test\/clients\.test\.mjs$/, "the fixture's own name, 2d5ce25/PICO.DRV"],
   [/^test\/fixtures\//, "test/fixtures/"],
@@ -354,12 +354,12 @@ const REFUSALS = [
   ["test/clients.test.mjs", "a 2d5ce25 PICO.SVC is refused in INIT"],
   ["test/svc.test.mjs", "NAME.SVC installs, from a drive too"],
   ["test/glcd.test.mjs", "a second GLCD.SVC is refused whole"],
-  ["test/pico.test.mjs", "a board with both displays keeps the PICO9918"],
-  ["test/pico.test.mjs", "STDONE returns carry through LCDROW"],
-  ["test/pico.test.mjs", "a board whose PICO.SVC fails takes the GLCD"],
-  ["test/pico.test.mjs", "PICO.SVC is refused with no PICO9918"],
-  ["test/pico.test.mjs", "a refused record under a claim"],
-  ["test/pico.test.mjs", "row 3: a failed load by hand"],
+  ["test/vdp.test.mjs", "a board with both displays keeps the VDP"],
+  ["test/vdp.test.mjs", "STDONE returns carry through LCDROW"],
+  ["test/vdp.test.mjs", "a board whose PICO.SVC fails takes the GLCD"],
+  ["test/vdp.test.mjs", "PICO.SVC is refused with no VDP"],
+  ["test/vdp.test.mjs", "a refused record under a claim"],
+  ["test/vdp.test.mjs", "row 3: a failed load by hand"],
   ["test/startup.test.mjs", "a machine with .* refuses GLCD.SVC"],
 ];
 
@@ -385,11 +385,11 @@ async function fonts(landed, tpa, cold) {
   const first = await variant(landed, "font", (d) => sharedFont(d, 1));
   if (first.refused) return { refused: first.refused };
   const at = M.rom(first.dir).symbols.get("FONT");
-  M.patch(first.dir, "drivers/pico.asm", "FONT    EQU     1\n", `FONT    EQU     ${at}\n`);
-  M.patch(first.dir, "drivers/glcd.asm", "FONT    EQU     1\n", `FONT    EQU     ${at}\n`);
+  M.patch(first.dir, "services/vdp.asm", "FONT    EQU     1\n", `FONT    EQU     ${at}\n`);
+  M.patch(first.dir, "services/glcd.asm", "FONT    EQU     1\n", `FONT    EQU     ${at}\n`);
   await M.build(first.dir);
   await M.media(first.dir);
-  const [tpaF, coldF] = await Promise.all([M.tpaTable(SCRIPT, first.dir), M.bootTable(SCRIPT, first.dir, "cold", ["serial", "pico80", "glcd", "bothDisplays"])]);
+  const [tpaF, coldF] = await Promise.all([M.tpaTable(SCRIPT, first.dir), M.bootTable(SCRIPT, first.dir, "cold", ["serial", "vdp80", "glcd", "bothDisplays"])]);
   const r = M.rom(first.dir).census.rom;
   const files = (d) => Object.fromEntries(["PICO.SVC", "GLCD.SVC"].map((n) => [n, statSync(resolve(d, "dist/files", n)).size]));
   const pick = (b) => ({ seconds: b.seconds, sdReads: b.sdReads, warmBoot: b.warmBoot?.seconds });
@@ -433,7 +433,7 @@ function media(landed, reference, recipeName = "dist/starter.recipe.json") {
 
 function capture(dir) {
   const out = execFileSync(process.execPath, ["tools/capture.mjs", "TYPE STARTUP.CMD"], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  return { bookGone: !existsSync(resolve(dir, "book")), runs: /PICO\.SVC/.test(out) };
+  return { bookGone: !existsSync(resolve(dir, "book")), runs: /VDP\.SVC/.test(out) };
 }
 
 const LANDED = M.arg("--landed", "HEAD");
@@ -454,15 +454,15 @@ async function choices(landed) {
     }
     return out;
   };
-  const oldPico = [...readFileSync(resolve(landed, "dist/files/PICO.SVC"))];
+  const oldVdp = [...readFileSync(resolve(landed, "dist/files/PICO.SVC"))];
   const old = await M.worker(SCRIPT, { task: "res", dir: landed });
   const mag = await measured(MAGIC, "kept0344h");
-  mag.kept0344h.onThisRom = await M.worker(SCRIPT, { task: "magic", dir: landed, old, oldPico });
+  mag.kept0344h.onThisRom = await M.worker(SCRIPT, { task: "magic", dir: landed, old, oldVdp });
   for (const k of Object.keys(MAGIC)) {
     if (!mag[k].dir) continue;
     await M.build(mag[k].dir);
     await M.media(mag[k].dir);
-    mag[k].onThisRom = await M.worker(SCRIPT, { task: "magic", dir: mag[k].dir, old, oldPico });
+    mag[k].onThisRom = await M.worker(SCRIPT, { task: "magic", dir: mag[k].dir, old, oldVdp });
   }
   const listing = await measured(LISTING, "SERVICES");
   const transition = await measured(TRANSITION, "svcAlone");
@@ -534,7 +534,7 @@ async function main() {
   const [tpaL, tpaR, coldL, coldR, censusL, censusR, watch, rename] = await Promise.all([
     M.tpaTable(SCRIPT, landed),
     M.tpaTable(SCRIPT, reference),
-    M.bootTable(SCRIPT, landed, "cold", ["serial", "pico80", "glcd", "bothDisplays"]),
+    M.bootTable(SCRIPT, landed, "cold", ["serial", "vdp80", "glcd", "bothDisplays"]),
     M.bootTable(SCRIPT, reference, "cold", ["serial"]),
     M.stackCensus(landed),
     M.stackCensus(reference),

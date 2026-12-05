@@ -12,17 +12,17 @@ ROM table at `C003h`.
   addresses.
 - 64 KiB of RAM: 32 KiB fixed at `0000h–7FFFh` and a 32 KiB chip in U9
   whose two halves, EXPAND 0 and EXPAND 1, share the window at
-  `8000h–BFFFh`. CP/M programs get a TPA from `0100h` of 47,152 bytes on the
+  `8000h–BFFFh`. CP/M programs get a TPA from `0100h` of 47,038 bytes on the
   starter card with nothing loaded, its four drives' vectors taken; the card's
-  `STARTUP.CMD` loads the shell, `SHELL.SVC`, which leaves 45,056, and 44,032
-  with the GLCD's driver too.
+  `STARTUP.CMD` loads the shell, `SHELL.SVC`, which leaves 44,800 with the
+  GLCD's console or the serial terminal, and 44,032 with the VDP's driver too.
   EXPAND 1 is Tecos's own: its block cache. Tecos says so at boot and stops if either half
   is missing.
 - An SD card holding a container of CP/M volumes, built and edited on a PC
   with `tecvol`.
 - A console that is one device at a time, chosen by the CP/M IOBYTE: the
-  80-column PICO9918 with the matrix keyboard, the 128 × 64 GLCD with the
-  matrix keyboard, or a serial terminal. `CON` shows or changes it. The
+  128 × 64 GLCD with the matrix keyboard, the 80-column VDP (a TMS9918A-compatible
+  card such as the PICO9918) with the matrix keyboard, or a serial terminal. `CON` shows or changes it. The
   20 × 4 LCD shows boot status.
 - A web page that runs the whole system in a browser.
 
@@ -111,7 +111,7 @@ MON3.SVC and MRUN.COM move the same way, from a tecos-mon3 commit. The
 tests that measure a pinned file's size, pages or screens follow it: run
 `npm run test:strict` and update only the figures the new binary changed.
 
-TAS assembles the main ROM, the diagnostics, GLCD.SVC,
+TAS assembles the main ROM, the diagnostics, VDP.SVC,
 SHELL.SVC, DEMO.COM, and the tests' programs and services. The distributed
 MON3.SVC and MRUN.COM are pinned builds from [tecos-mon3](https://github.com/jhlagado/tecos-mon3),
 and TBUG.SVC and TBUG.HLP are TBUG's 40-page Preview build, committed to
@@ -129,12 +129,11 @@ it is no longer a dependency. `tools/ks32-model.mjs` also needs `ATOM.COM`,
 which is no longer a pinned input.
 There is one image for every board,
 `build/tecos/tecos.rom`, published as `dist/tecos.rom`. The
-PICO9918's console is in the ROM, at 80 columns, 40, or 32 in Graphics I, which
-`CON PICO 40` and the like switch between; it starts at 40. The GLCD's console
-is a driver, `A:GLCD.SVC`. The web page writes a width chosen as a `CON PICO 40`
-or `CON PICO 32` line in the card's `STARTUP.CMD`, after its `SHELL.SVC` line,
-and takes out any other `CON PICO` or `CON CRT` line with a width, which would
-override it.
+GLCD's console is in the ROM, at 21 × 8. The VDP's console is a driver,
+`A:VDP.SVC`, at 80 columns, 40, or 32 in Graphics I, which `CON VDP 40` and the
+like load and switch between; it starts at 40 (KD-485). A web page that offers
+a width writes it as a `CON VDP 40` or `CON VDP 32` line in the card's
+`STARTUP.CMD`, after its `SHELL.SVC` line.
 
 ## In a web page
 
@@ -180,13 +179,14 @@ refused, as Tecos refuses it, unless `--force` is given. Never change a card on 
 
 ## Using it
 
-Tecos starts on the PICO9918 when the card answers and the board's Matrix
-switch is on, from the banner on, with no file needed. Otherwise it starts on the
-serial terminal and the 20 × 4 LCD, and the starter card's `STARTUP.CMD` moves
-the console to the GLCD when the Matrix switch is on. Otherwise it stays on the
-serial terminal: connect
+Tecos starts on the GLCD when the board's Matrix switch is on, from the banner
+on, with no file needed. Otherwise it starts on the serial terminal and the
+20 × 4 LCD, and on a board with a VDP and no GLCD the starter card's
+`STARTUP.CMD` moves the console to the VDP when the Matrix switch is on.
+Otherwise it stays on the serial terminal: connect
 the FTDI port at 4800 baud, 8 data bits, no parity, 2 stop bits. `CON TTY`
-moves the console to the serial terminal and `CON CRT` or `CON UC1` back.
+moves the console to the serial terminal and `CON UC1` back; `CON VDP` loads
+`VDP.SVC` and moves it to the VDP, and `CON GLCD` back.
 CP/M commands in ROM: `DIR`, `TYPE`, `ERA`, `REN`, `CON`, `CD`, `B:`,
 and `UNLOAD`, which removes the last service loaded. The starter card loads the
 shell, `SHELL.SVC` ([docs/shell.md](docs/shell.md)), which adds the history (^W
@@ -194,7 +194,7 @@ and ^N), `COPY`, `DEL` (another name for `ERA`), `SERVICES`, which lists the
 services loaded, `[more]` in `TYPE` and `DIR`, `DIR` with each file's size,
 `CLS`, `ECHO`, `PAUSE` and `.CMD` scripts. The starter card has four drives:
 A: holds a themed system volume, SYSTEM at boot or ASM, BASIC, MON3 or GAMES,
-each with the shell, `GLCD.SVC`, TED and the TBUG debugger; B: holds WORK, the
+each with the shell, `VDP.SVC`, TED and the TBUG debugger; B: holds WORK, the
 2 MiB work disk; and C: and D: are spares. `CD ?` lists the volumes, `CD NAME`
 selects one on the current drive and `CD A:NAME` on another. A bare command
 name tries the current drive, then A:, for a COM file, so programs on A: run
@@ -224,14 +224,14 @@ runs Caverns' 26.8 KB source with the shell resident and stops a statement it
 doesn't run yet with `NOT IMPLEMENTED`.
 
 The starter card also includes the author-refined Caverns BASIC source and
-`CAVERNS.TXT`. Select `CON PICO 80`, compile with `BAZC CAVERNS`, then run
+`CAVERNS.TXT`. Select `CON VDP 80`, compile with `BAZC CAVERNS`, then run
 `CAVERNS`. Its executable is created by the user; the separate assembly
 comparison remains development-only. [Caverns](docs/caverns.md) records the
 current rules, qualification and provenance.
 
 `DEMO.ASM` is a tour of the hardware: `TAS DEMO` builds
 `DEMO.COM` and `DEMO` runs it, showing the LCD, the 7-segment digits, the
-8 × 8 LEDs and the PICO9918 in Graphics I, and `TED DEMO.ASM` reads it.
+8 × 8 LEDs and the VDP in Graphics I, and `TED DEMO.ASM` reads it.
 
 The standalone `MON3.SVC` supplies BIN and Intel HEX loading and the MON-3
 `RST 10h` API for a compatible runner. Installing it returns to the Tecos
@@ -241,7 +241,7 @@ for its client interface.
 
 `BOUNCE.BAS` is Baza's sprite
 game: `BAZC BOUNCE` compiles it, showing a spinner while it works, and
-`BOUNCE` takes the PICO9918 in Graphics I through `CALL`; tap W, A, S and D,
+`BOUNCE` takes the VDP in Graphics I through `CALL`; tap W, A, S and D,
 or the arrow keys, to steer the ship, and Q gives the display back. A BASIC
 program that has claimed the display and stops on an error gives it back
 first, so its message shows. A command that names a `.COM` file runs it, and
@@ -251,7 +251,7 @@ exit, from the volume selected as A:: the ROM runs its first line, and a shell
 that line loads runs the rest; a keypad key held from reset until the
 prompt skips it, and the console stays where cold boot put it. If the card is
 missing or invalid the LCD shows `CARD?`, and a diagnostic prompt on the console,
-the PICO9918 or the serial terminal, shows the error code and offers a retry. A
+the VDP or the serial terminal, shows the error code and offers a retry. A
 good retry clears the word.
 
 Do not press the hex keypad while a CP/M program is running; see
@@ -276,8 +276,8 @@ from jhlagado/tecos-books. The notes below are Tecos's own design records.
 `src/` holds the ROM. `src/cpm/` holds the CCP and BDOS adapted from Portable
 CP/M ([provenance](src/cpm/PROVENANCE.md)). `format/` holds the container and
 geometry definition, which both the ROM build and the host tools read, and
-the console font, from which the build makes the ROM's copy. `drivers/` holds
-the GLCD's driver. `tools/` holds the build, `tecvol` and the media script.
+the console font, from which the build makes the ROM's copy. `services/` holds
+the services built here: the VDP's driver, the shell and MON3. `tools/` holds the build, `tecvol` and the media script.
 `test/` holds the tests, their harness and the test programs.
 
 [Assembly source style](docs/assembly-style.md) describes the current compact
@@ -286,4 +286,4 @@ layout, comment contracts, 8.3 names and retained test profiles.
 Tecos is licensed under GPL-3.0-or-later.
 
 Font sources, deliberate edits and legacy provenance limits are in [FONT-NOTICES](format/FONT-NOTICES.txt).
-The PICO9918 starts at 40 columns. Use `CON PICO 80` or `CON PICO 32` for another width. Bare `CON CRT` and `CON PICO` preserve the selected width.
+The VDP starts at 40 columns when its driver loads. Use `CON VDP 80` or `CON VDP 32` for another width. Bare `CON CRT` and `CON VDP` keep the selected width.

@@ -175,7 +175,7 @@ SVTAB: DW HWSINFO,HWSNO
 ; explicit drive A, eight-byte name and
 ; three-byte type.
 
-GLCFCB: DB 1,"GLCD    SVC"
+VDPFCB: DB 1,"VDP     SVC"
 STFCB: DB 1,"STARTUP CMD"
 
 ; Initial stack room for services, in

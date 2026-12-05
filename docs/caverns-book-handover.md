@@ -60,7 +60,7 @@ starter card**: reloading preserves an existing card rather than replacing its
 files. With a fresh card:
 
 ```text
-CON PICO 80
+CON VDP 80
 COPY CAVERNS.BAS CAVBOOK.BAS
 TED CAVBOOK.BAS
 ```
@@ -80,7 +80,7 @@ knowledge is needed. It changes visible output without spoiling the adventure.
 
 ## Requirements and limits
 
-The design and current tests target PICO9918 at 80 columns with matrix keyboard
+The design and current tests target VDP at 80 columns with matrix keyboard
 input. Descriptions are word-wrapped into lines of at most 79 characters.
 Counted DATA lines preserve paragraphs longer than BASIC's 255-byte single
 string limit. Forty-column prose layout is not the current qualification target.

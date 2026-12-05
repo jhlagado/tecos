@@ -172,12 +172,12 @@ HWSLC:
   xor a
   ret
 
-; VIDEO: B=1 claims PICO, B=0 releases.
+; VIDEO: B=1 claims VDP, B=0 releases.
 ; Other B: TN_EBAD before effects.
-; No detected PICO: TN_ENODV. Claim hides
+; No detected VDP: TN_ENODV. Claim hides
 ; the cursor only when CRT is current
 ; then sets VCLAIM. Output, cursor and
-; page flips stop on that current PICO.
+; page flips stop on that current VDP.
 ; UC1 remains usable. No owner identity.
 ; Release behaviour is HWVREL's below.
 ; Changes AF/DE/HL and callee registers,
@@ -202,10 +202,10 @@ HWSVID:
   xor a
   ret
 
-; Release PICO. Real warm boot calls
-; PIICLR before reaching this entry.
+; Release VDP. Real warm boot calls
+; VIDICLR before reaching this entry.
 ; No claim: no display action. Otherwise
-; clear VCLAIM first. No PIVEC: no VDP
+; clear VCLAIM first. No VDVEC: no VDP
 ; restore. Else VREST restores mode/font
 ; and latest drawn page, even under UC1.
 ; Only current CRT is cleared and
@@ -222,7 +222,7 @@ HWVREL:
   ret z          ; A=0, no carry
   xor a
   ld (VCLAIM),a
-  ld hl,(PIVEC)
+  ld hl,(VDVEC)
   ld a,h
   or l
   ret z
@@ -269,7 +269,7 @@ HWSKL:
 ; rows a byte, the upper in the high
 ; nibble. FONTW lists the glyphs with a
 ; fifth column, then the rows that have
-; it, bit 0 the bottom. The PICO's
+; it, bit 0 the bottom. The VDP's
 ; pattern load uses it too. Returns A=0,
 ; Z, NC. Keeps DE. Changes BC. Pushes 4
 ; bytes; reached from TEC_SVC with no
@@ -348,14 +348,14 @@ FNTG5:
   xor a
   ret
 
-; TN_DRVR: B=3 (UC1), HL=eight-word
+; TN_DRVR: B=1 (CRT), HL=eight-word
 ; table or 0 to drop. Other B: TN_EBAD.
-; CRT uses the ROM table.
+; UC1 uses the ROM's GLCD table.
 ; Drop bypasses startup rejection.
-; Startup + CRT field + nonzero HL:
+; Startup + UC1 field + nonzero HL:
 ; TN_ENODV before hook (KE-200), saving
 ; service stack room. Otherwise VIDHOOK
-; requires a matrix and no UC1 table,
+; requires a matrix and no CRT table,
 ; else TN_EBAD. Accepted: HL=LINEBUF.
 ; Table/code stay live until removal.
 ; Drop may defer console reselection.
@@ -363,8 +363,8 @@ FNTG5:
 
 SVDRV:
   ld a,b
-  cp CMUC1
-  jp nz,HWBAD    ; any B but UC1
+  cp CMCRT
+  jp nz,HWBAD    ; any B but CRT
 
 SVDRV1:
   ld a,h
@@ -374,11 +374,11 @@ SVDRV1:
                  ; line: D = 0 there
   cpl
   ld d,a
-  ld a,(IOBYTE)  ; the CON: field, 1 for
-                 ; CRT:
+  ld a,(IOBYTE)  ; the CON: field, 3 for
+                 ; UC1:
   and 3
-  dec a
-  or d           ; 0 for CRT: in a
+  xor CMUC1
+  or d           ; 0 for UC1: in a
                  ; startup line
   ld a,TN_ENODV
   scf

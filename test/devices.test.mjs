@@ -13,7 +13,7 @@ test("ABI 6 publishes a RAM service jump and retires the ROM entry", () => {
   const m = boot(standardCard());
   const S = (n) => m.sym(n);
   assert.equal(S("ABITAB"), 0xc003);
-  assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => m.read(S("ABITAB") + i)), [0x54, 0x4e, 0x41, 6, 4, 0xc3], "TNA 6.4, then the refusal jump");
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => m.read(S("ABITAB") + i)), [0x54, 0x4e, 0x41, 6, 5, 0xc3], "TNA 6.5, then the refusal jump");
   assert.equal(m.read(S("TEC_SVC")), 0xc3);
   assert.equal(m.read(S("TEC_SVC") + 1) | (m.read(S("TEC_SVC") + 2) << 8), S("SVCDSP"));
   assert.deepEqual([S("TEC_SVC"), S("ABIEND")], [0xbf40, 0xc00b]);
@@ -53,7 +53,7 @@ test("punch and reader are the serial port, eight bits wide", async () => {
   noViolations(m);
 });
 
-test("DEMO.COM drives the LCD, clock, digits, its own LED scan and a claimed PICO9918", async () => {
+test("DEMO.COM drives the LCD, clock, digits, its own LED scan and a claimed VDP", async () => {
   const image = standardCard();
   volume(image, "A").write("DEMO.COM", (await program("demo")).bytes);
   const m = boot(image, { tms: true, matrix: true });
@@ -62,7 +62,7 @@ test("DEMO.COM drives the LCD, clock, digits, its own LED scan and a claimed PIC
   m.typeMatrix("demo\r");
   const t = m.cycles + 8_000_000;
   m.runUntil(() => m.cycles > t, 9_000_000, "the demo running");
-  assert.match(m.text(m.mark), /PICO9918: yes/);
+  assert.match(m.text(m.mark), /VDP: yes/);
   assert.match(m.text(m.mark), /clock: yes/);
   const p = serializeTec1gUpdateFromRuntimeState(m.tec1g.state);
   assert.equal(String.fromCharCode(...p.lcd.slice(0, 20)), "Tecos hardware demo ");

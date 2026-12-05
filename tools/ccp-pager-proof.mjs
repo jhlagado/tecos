@@ -12,7 +12,7 @@ import { makeSvc } from "./lib/svc.mjs";
 import { createContainer, parseContainer, findVolume, volumePayload } from "./lib/container.mjs";
 import { CpmVolume } from "./lib/cpmfs.mjs";
 
-const glcd = (await makeSvc(resolve(ROOT, "drivers/glcd.asm"), { work: resolve(ROOT, "build/ccp-pager-svc") })).file;
+const glcd = (await makeSvc(resolve(ROOT, "services/glcd.asm"), { work: resolve(ROOT, "build/ccp-pager-svc") })).file;
 const refs = [process.argv[2] ?? resolve(ROOT, "build/ccp-model/incumbent"), process.argv[3] ?? resolve(ROOT, "build/ccp-model/combined")];
 const output = process.argv[4] ?? resolve(ROOT, "build/ccp-model/pager.json");
 function run(r, board, answer) {

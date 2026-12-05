@@ -248,7 +248,7 @@ export async function bootTable(script, dir, task, names = Object.keys(CASES)) {
   return Object.fromEntries(names.map((n, i) => [n, got[i]]));
 }
 
-export const TPA_DISPLAYS = ["serial", "pico80", "pico40", "pico32", "glcd", "both"];
+export const TPA_DISPLAYS = ["serial", "vdp80", "vdp40", "vdp32", "glcd", "both"];
 
 /** TPA after boot on the starter card and on four G8M, for each display. */
 export async function tpaTable(script, dir) {
@@ -351,13 +351,13 @@ export async function runWorker(job) {
 // ---- In a worker: the tree's own host and test library ----------------------
 
 /**
- * The boards. pico has a PICO9918 and the matrix keyboard and no GLCD; both
+ * The boards. vdp has a VDP and the matrix keyboard and no GLCD; both
  * has the GLCD too; glcd has the GLCD and the keyboard; serial has neither
  * display, its console the serial port.
  */
 export const BOARDS = {
   serial: {},
-  pico: { tms: true, matrix: true, glcd: false },
+  vdp: { tms: true, matrix: true, glcd: false },
   glcd: { matrix: true },
   both: { tms: true, matrix: true },
 };
@@ -365,7 +365,7 @@ export const BOARDS = {
 /**
  * The cases, each on the shipped card (the tree's dist/starter.img) as the
  * web host prepares it for the display chosen. missingDrivers: the display
- * drivers its startup file names erased, on the GLCD board since the PICO9918's
+ * drivers its startup file names erased, on the GLCD board since the VDP's
  * console is the ROM's (KS39). badDriver: GLCD.SVC's bytes all 55h, its length
  * kept. keypadSkip: a key held through reset.
  * noCard: no card. badCard: its first byte inverted, so the card starts with
@@ -373,17 +373,17 @@ export const BOARDS = {
  */
 export const CASES = {
   serial: { board: "serial" },
-  pico80: { board: "pico", display: ["tms", 80] },
-  pico40: { board: "pico", display: ["tms", 40], profile: "debug80t40" },
-  pico32: { board: "pico", display: ["tms", 32], profile: "debug80g32" },
+  vdp80: { board: "vdp", display: ["tms", 80] },
+  vdp40: { board: "vdp", display: ["tms", 40], profile: "debug80t40" },
+  vdp32: { board: "vdp", display: ["tms", 32], profile: "debug80g32" },
   glcd: { board: "glcd", display: ["glcd", 80] },
   bothDisplays: { board: "both", display: ["tms", 80] },
   missingDrivers: { board: "glcd", card: "missing" },
   badDriver: { board: "glcd", card: "badDriver" },
-  keypadSkip: { board: "pico", key: true },
-  noCard: { board: "pico", card: "none" },
-  badCard: { board: "pico", card: "badCard" },
-  retry: { board: "pico", card: "badCard", retry: true },
+  keypadSkip: { board: "vdp", key: true },
+  noCard: { board: "vdp", card: "none" },
+  badCard: { board: "vdp", card: "badCard" },
+  retry: { board: "vdp", card: "badCard", retry: true },
 };
 
 export async function inTree(dir) {
@@ -437,7 +437,7 @@ export async function inTree(dir) {
       const a = fx.volume(image, "A");
       const has = (n) => a.list().some((f) => f.name === n);
       if (c.card === "missing") for (const n of ["PICO", "GLCD"]) if (has(`${n}.${type}`)) a.erase(`${n}.${type}`);
-      const bad = has(`GLCD.${type}`) ? `GLCD.${type}` : `PICO.${type}`;
+      const bad = has(`GLCD.${type}`) ? `GLCD.${type}` : `VDP.${type}`;
       if (c.card === "badDriver") a.write(bad, new Uint8Array(a.read(bad).length).fill(0x55));
       if (c.card === "badCard") image[0] ^= 0xff;
       return image;
@@ -505,9 +505,9 @@ export async function inTree(dir) {
     tpaOn(cardName, display) {
       const [board, prep, profile] = {
         serial: ["serial"],
-        pico80: ["pico", ["tms", 80]],
-        pico40: ["pico", ["tms", 40], "debug80t40"],
-        pico32: ["pico", ["tms", 32], "debug80g32"],
+        vdp80: ["vdp", ["tms", 80]],
+        vdp40: ["vdp", ["tms", 40], "debug80t40"],
+        vdp32: ["vdp", ["tms", 32], "debug80g32"],
         glcd: ["glcd", ["glcd", 80]],
         both: ["both", ["tms", 80]],
       }[display];

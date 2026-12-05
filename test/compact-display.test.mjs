@@ -9,14 +9,23 @@ const data=root+'/format/tec-compact/export';
 const {Machine,symbolsFromD8}=await import(pathToFileURL(root+'/host/machine.mjs'));
 const {createContainer,parseContainer,findVolume,volumePayload}=await import(pathToFileURL(root+'/tools/lib/container.mjs'));
 const {CpmVolume}=await import(pathToFileURL(root+'/tools/lib/cpmfs.mjs'));
+const {makeSvc}=await import(pathToFileURL(root+'/tools/lib/svc.mjs'));
+const {VDP_SVC}=await import(pathToFileURL(root+'/test/lib/fixtures.mjs'));
+// VDP.SVC's symbols, as offsets from its first page; it is the only service
+// loaded on these cards, so its first page is SVCHEAD's.
+const SVC=(await makeSvc(root+'/services/vdp.asm',{work:root+'/build/svc'})).symbols;
+const vdp=(m,name)=>{const page=m.read(m.sym('SVCHEAD'));assert.ok(page,'VDP.SVC loaded');return (page<<8)+SVC[name]};
 const font=readFileSync(data+'/tec-compact.bin');Machine.font=font;
 const rom=readFileSync(root+'/build/tecos/tecos.rom');
 const symbols=symbolsFromD8(JSON.parse(readFileSync(root+'/build/tecos/tecos.d8.json')));
 const rows=[];
 const word=(m,a)=>m.read(a)|(m.read(a+1)<<8);
+// A card with VDP.SVC on A: and STARTUP.CMD only if STARTUP is given: with
+// no GLCD the console is TTY until VDP.SVC is loaded.
 function card(startup){
  const image=createContainer([{geometry:'G1M',label:'SYSTEM',mount:'A'},{geometry:'G8M',label:'WORK',mount:'B'}]);
  const info=parseContainer(image),a=findVolume(info,'A'),disk=new CpmVolume(volumePayload(image,a),a.g);
+ disk.write('VDP.SVC',VDP_SVC);
  if(startup!==undefined)disk.write('STARTUP.CMD',Buffer.from(startup+'\r\n\x1a'));
  disk.write('ROWS.TXT',Buffer.from('\x1b[2J\x1b[H,;Qgjpqy{}\r\nMMMMMMMMMM\r\n\x1b[7m,;Qgjpqy{}\x1b[0m\r\n\x1a'));
  return image;
@@ -44,26 +53,28 @@ const expected=code=>{
  const normal=code&127;const at=normal<32?0:(normal-32)*8;
  return [...font.subarray(at,at+8)].map(b=>code&128?b^255:b);
 };
-test('raw cold40 and all PICO/GLCD aliases, reverse and row7 rendering on production media',()=>{
+test('VDP.SVC\'s raw default 40 and all VDP/GLCD aliases, reverse and row7 rendering on production media',()=>{
 const raw=card();const info=parseContainer(raw),a=findVolume(info,'A');
-assert.deepEqual(new CpmVolume(volumePayload(raw,a),a.g).list().map(f=>f.name),['ROWS.TXT']);
+assert.deepEqual(new CpmVolume(volumePayload(raw,a),a.g).list().map(f=>f.name).sort(),['ROWS.TXT','VDP.SVC']);
 function rawDefault(m,image){
  const a=findVolume(parseContainer(image),'A');
  assert.ok(!new CpmVolume(volumePayload(image,a),a.g).list().some(f=>f.name==='STARTUP.CMD'),'raw default forbids startup injection');
- assert.equal(m.read(m.sym('PIWID')),40,'raw cold default without STARTUP or injected width');
+ assert.equal(m.read(vdp(m,'VDWID')),40,'raw default without STARTUP or a width named');
+ assert.equal(m.read(m.sym('VWID')),40,'the console at the default width');
 }
-const cold=boot(raw);rawDefault(cold,raw);
-assert.throws(()=>rawDefault(cold,card('CON PICO 40')),/forbids startup/);
+// CON CRT, no width, loads VDP.SVC, which starts at its default width.
+const cold=boot(raw);cold.command('CON CRT');rawDefault(cold,raw);
+assert.throws(()=>rawDefault(cold,card('CON VDP 40')),/forbids startup/);
 assert.equal(cold.tec1g.state.display.tms9918.stateSnapshot().registers[7],0x31);
-rows.push({case:'raw-cold',width:40,noStartup:true,noFixtureInjection:true});
+rows.push({case:'raw-default',width:40,noStartup:true,noFixtureInjection:true});
 for(const width of [32,40,80]){
  const m=boot(card());
- m.command('CON PICO '+width);assert.equal(m.read(m.sym('PIWID')),width);
- m.command('CON TTY');assert.equal(m.read(m.sym('VWID')),0);assert.equal(m.read(m.sym('VHGT')),0);m.command('CON CRT');assert.equal(m.read(m.sym('PIWID')),width);
- m.command('CON PICO');assert.equal(m.read(m.sym('PIWID')),width);
+ m.command('CON VDP '+width);assert.equal(m.read(vdp(m,'VDWID')),width);
+ m.command('CON TTY');assert.equal(m.read(m.sym('VWID')),0);assert.equal(m.read(m.sym('VHGT')),0);m.command('CON CRT');assert.equal(m.read(vdp(m,'VDWID')),width);assert.equal(m.read(m.sym('VWID')),width);
+ m.command('CON VDP');assert.equal(m.read(vdp(m,'VDWID')),width);assert.equal(m.read(m.sym('VWID')),width);
  const mark=m.output.length;m.cpu.cpu.pc=0;
  m.runUntil(()=>m.ready()&&/A(:\S*)?>$/.test(m.text(mark)),200_000_000,'warm preservation');
- assert.equal(m.read(m.sym('PIWID')),width);
+ assert.equal(m.read(vdp(m,'VDWID')),width);
  m.command('TYPE ROWS.TXT');
  const text=',;Qgjpqy{}';
  for(let i=0;i<text.length;i++){
@@ -74,22 +85,22 @@ for(const width of [32,40,80]){
  assert.ok(m.read(m.sym('VROW'))>=3,'cursor follows the adjacent test rows');
  const vram=m.tec1g.state.display.tms9918.stateSnapshot().vram;
  for(let code=0;code<256;code++)assert.deepEqual([...vram.slice(code*8,code*8+8)],expected(code),'pattern '+width+'/'+code);
- const before=m.read(m.sym('PIWID'));
+ const before=m.read(vdp(m,'VDWID'));
  call(m,m.sym('TEC_SVC'),{b:1,c:m.sym('TN_VIDEO')});
- const refused=call(m,m.sym('TMSWID'),{a:width===80?40:80});
- assert.equal(refused.carry,1);assert.equal(m.read(m.sym('PIWID')),before);
+ const refused=call(m,vdp(m,'TMSWID'),{a:width===80?40:80});
+ assert.equal(refused.carry,1);assert.equal(m.read(vdp(m,'VDWID')),before);
  call(m,m.sym('TEC_SVC'),{b:0,c:m.sym('TN_VIDEO')});
  let peak=0;
  for(let code=0;code<256;code++){
-  const r=call(m,m.sym('TMSPUT'),{a:code,b:Math.floor(code/width),c:code%width});
+  const r=call(m,vdp(m,'TMSPUT'),{a:code,b:Math.floor(code/width),c:code%width});
   peak=Math.max(peak,r.stack);
  }
  assert.deepEqual(m.violations,[]);
- rows.push({case:'pico',width,aliases:256,reverse:'XOR FF',stack:peak,explicitSelection:true,bareSelectionPreserved:true,warmPreserved:true});
+ rows.push({case:'vdp',width,aliases:256,reverse:'XOR FF',stack:peak,explicitSelection:true,bareSelectionPreserved:true,warmPreserved:true});
 }
 for(const width of [40,80]){
- const m=boot(card('CON PICO '+width));
- assert.equal(m.read(m.sym('PIWID')),width,'explicit startup precedence');
+ const m=boot(card('CON VDP '+width));
+ assert.equal(m.read(vdp(m,'VDWID')),width,'explicit startup precedence');
  rows.push({case:'startup',width});
 }
 const glcdImage=new Uint8Array(readFileSync(root+'/dist/starter.img'));

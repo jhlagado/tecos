@@ -117,7 +117,7 @@ DIAGNZ:
 ; Warm boot: disable maskable IRQs.
 ; Select LATCLAS, update LATCHV, then
 ; load BSTK in that bank. Release
-; PICO before rebuilding page zero.
+; VDP before rebuilding page zero.
 ; This gives no hardware NMI guarantee.
 ; Clear busy bit 7 and reset
 ; CCP/BDOS writable state. Restore
@@ -138,7 +138,7 @@ WBOOTR:
   ld (HKRPOS),a
   ld (HKRLEN),a
   ld sp,BSTK
-  call PIICLR    ; end IE before the
+  call VIDICLR   ; end IE before the
                  ; handler sweep
   call HWVREL
 

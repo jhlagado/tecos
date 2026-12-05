@@ -10,14 +10,14 @@ function held(m){
  return String.fromCharCode(...Array.from({length:m.read(m.sym('LINCNT'))},(_,i)=>m.read(p+2+i)));
 }
 function setup(board){
- const image=withShell(standardCard(),...(board==='glcd'?['GLCD.SVC']:[]));
- const m=boot(image,{width:40,tms:board==='pico',matrix:board!=='serial'});
+ const image=withShell(standardCard(),...(board==='vdp'?['CON VDP 40']:[]));
+ const m=boot(image,{width:40,tms:board==='vdp',matrix:board!=='serial'});
  m.runUntil(()=>m.ready(),200_000_000,'shell input');
  assert.notEqual(m.read(m.sym('SHOWN'))|(m.read(m.sym('SHOWN')+1)<<8),0);
- assert.equal(m.read(m.sym('CONMOD')),{serial:0,pico:1,glcd:3}[board]);
+ assert.equal(m.read(m.sym('CONMOD')),{serial:0,vdp:1,glcd:3}[board]);
  return m;
 }
-for(const board of ['serial','pico','glcd']){
+for(const board of ['serial','vdp','glcd']){
  test(`${board} up/down recalls, edits and executes shell history`,()=>{
   const m=setup(board),up=board==='serial'?'\x1b[A':'\x03',down=board==='serial'?'\x1b[B':'\x04';
   m.type('partial');assert.equal(held(m),'partial');

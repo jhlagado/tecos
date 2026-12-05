@@ -144,7 +144,7 @@ ${format.geometries.map(g => `GEO${g.name.slice(1)} EQU ${g.id}`).join("\n")}
 function checkAbi(at, rom) {
   const byte = (a) => rom[a - 0xc000];
   check(String.fromCharCode(byte(at("ABITAB")), byte(at("ABITAB") + 1), byte(at("ABITAB") + 2)) === "TNA", "the signature at ABITAB");
-  check(byte(at("ABIMAJ")) === 6 && byte(at("ABIMIN")) === 4, "ABI 6.4 at ABIMAJ and ABIMIN");
+  check(byte(at("ABIMAJ")) === 6 && byte(at("ABIMIN")) === 5, "ABI 6.5 at ABIMAJ and ABIMIN");
   check(at("OLDSVC") === 0xc008 && byte(at("OLDSVC")) === 0xc3 &&
     (byte(at("OLDSVC") + 1) | (byte(at("OLDSVC") + 2) << 8)) === at("HWSNO"), "the old ROM entry refuses calls");
   check(at("ABIEND") === at("OLDSVC") + 3 && at("ABIEND") - at("ABITAB") === 8, "the table is 8 bytes");
@@ -152,42 +152,23 @@ function checkAbi(at, rom) {
   check(at("SVCFMT") === FORMAT, `abi.inc's SVCFMT is ${at("SVCFMT")}, tools/lib/svc-format.mjs has ${FORMAT}`);
   const table = Array.from({ length: at("TN_COUNT") }, (_, n) => byte(at("SVTAB") + 2 * n) | (byte(at("SVTAB") + 2 * n + 1) << 8));
   check(table.every((v) => v >= at("ROMCODE") && v < at("CODEEND")), "every service's entry is code");
-  const bits = { HWBMTX: "CDMTX", HWBPICO: "CDTMS", HWBGLCD: "CDGLC", HWBCLM: "CDCLM", HWBWRD: "CDWRD" };
+  const bits = { HWBMTX: "CDMTX", HWBVDP: "CDTMS", HWBGLCD: "CDGLC", HWBCLM: "CDCLM", HWBWRD: "CDWRD" };
   for (const [n, cd] of Object.entries(bits)) check(at(n) === at(cd), `abi.inc: ${n} is not ${cd}`);
   check(at("KBLAST") === at("KBSLOT"), `abi.inc's KBLAST is ${hex(at("KBLAST"))}, the workspace's byte is at ${hex(at("KBSLOT"))}`);
   check(at("COMVEC") === at("CVSLOT"), `abi.inc's COMVEC is ${hex(at("COMVEC"))}, the workspace's word is at ${hex(at("CVSLOT"))}`);
-}
-
-/** abi.inc's PICOREG to PICOWID, and the places a debugger reads, against the
- *  ROM's console (KS39): each entry is the word at its offset in PITPL, the
- *  template PIBLK is filled from, and each place lies at its offset in PIBLK. */
-function checkPicoTable(at, rom) {
-  const byte = (a) => rom[a - 0xc000];
-  const inc = readFileSync(resolve(SRC, "abi.inc"), "utf8");
-  const offsets = new Map([...inc.matchAll(/^(PICO[A-Z]+)\s+EQU\s+(\d+)\b/gm)].filter((m) => m[1] !== "PICOWVER").map((m) => [m[1], Number(m[2])]));
-  const entries = { PICOREG: "GFXREG", PICOFIL: "GFXFIL", PICOWR: "GFXWR", PICORD: "GFXRD", PICOWID: "TMSWID" };
-  const places = { PICOVRB: "PIREC+10", PICOTPD: "PITPD", PICOTPS: "PITPS" };
-  check(offsets.size === Object.keys(entries).length + Object.keys(places).length + 1 && offsets.has("PICOVER"), "abi.inc: the PICO table's offsets");
-  const word = (a) => byte(a) | (byte(a + 1) << 8);
-  check(byte(at("PITPL") + offsets.get("PICOVRB")) === offsets.get("PICOVER"), "abi.inc: the PICO record is not at PICOVER");
-  for (const [n, label] of Object.entries(entries)) check(word(at("PITPL") + offsets.get(n)) === at(label), `abi.inc: ${n} is not ${label} in the PICO table`);
-  for (const [n, place] of Object.entries(places)) {
-    const [label, plus = 0] = place.split("+");
-    check(at("PIBLK") + offsets.get(n) === at(label) + Number(plus), `abi.inc: ${n} is not ${place}`);
-  }
 }
 
 /** A service's source reaches the ROM only through abi.inc's names. The build
  *  fails if it finds none, or if the demo in test/programs drops out. */
 function checkServiceSources() {
   const checked = [];
-  for (const dir of ["drivers", "test/programs"]) {
-    for (const f of readdirSync(resolve(ROOT, dir)).filter((n) => n.endsWith(".asm") && (dir === "drivers" || n.startsWith("svc")))) {
+  for (const dir of ["services", "test/programs"]) {
+    for (const f of readdirSync(resolve(ROOT, dir)).filter((n) => n.endsWith(".asm") && (dir === "services" || n.startsWith("svc")))) {
       checkInterfaces(readFileSync(resolve(ROOT, dir, f), "utf8"), `${dir}/${f}`);
       checked.push(`${dir}/${f}`);
     }
   }
-  check(checked.includes("drivers/glcd.asm") && checked.includes("test/programs/svcdemo.asm"), `the service sources checked were ${checked.join(", ") || "none"}`);
+  check(checked.includes("services/vdp.asm") && checked.includes("test/programs/svcdemo.asm"), `the service sources checked were ${checked.join(", ") || "none"}`);
   return checked;
 }
 
@@ -244,7 +225,6 @@ async function buildProfile(name, assemble) {
   check(at("ROMDATA") <= at("ROMCODE") && at("ROMCODE") <= at("CODEEND"), "the table, the data and the code, in that order");
   check(at("CODEEND") <= 0x10000, "the code overruns the ROM");
   checkAbi(at, rom);
-  checkPicoTable(at, rom);
   checkServiceSources();
   check(at("RAMBIOS") === RAMBIOS, `RAM BIOS table must be at ${hex(RAMBIOS)}`);
   check(at("BDOSRME") === RAMBIOS, `the fixed workspace must end at the RAM BIOS table, not ${hex(at("BDOSRME"))}`);
@@ -260,7 +240,6 @@ async function buildProfile(name, assemble) {
   const runs = [
     ["PENDING", "PENDCHR"], // GETCHAR
     ["KBE", "KBD"], // KBSBIT's word store
-    ["PITPD", "PITPS", "PIMV"], // TMSW's reset
     ["VSTOP", "VSBOT"], // CSI r's word store, VTLFS
     ["VROW", "VCOL"], // VTHOME's word store
     ["ESCP1", "ESCP2"], // VTESC's word store

@@ -1,4 +1,4 @@
-; Public Tecos ABI 6.4: TNA, major and
+; Public Tecos ABI 6.5: TNA, major and
 ; minor at C003h..C007h. Test TNA at
 ; ABITAB and major 6 at ABIMAJ before
 ; calling TEC_SVC. A new major may
@@ -19,7 +19,9 @@ ABITAB EQU $C003
 
 ABIMAJ EQU $C006
 
-; minor version, 4
+; minor version, 5: the GLCD's console
+; in the ROM and the VDP's in VDP.SVC,
+; with TN_DRVR taking CRT, not UC1
 
 ABIMIN EQU $C007
 
@@ -78,13 +80,13 @@ TN_INFO EQU 0
 
 TN_LCD EQU 2
 
-; VIDEO: B=1 claims PICO9918, B=0
+; VIDEO: B=1 claims VDP, B=0
 ; releases. Other B returns TN_EBAD,
-; absent PICO returns TN_ENODV. Claim
+; absent VDP returns TN_ENODV. Claim
 ; suppresses ROM console drawing on
-; PICO9918 while CRT is effective. UC1
+; VDP while CRT is effective. UC1
 ; output continues. Release only a held
-; claim: clear VCLAIM, call PIVEC's
+; claim: clear VCLAIM, call VDVEC's
 ; restore if present, then blank only
 ; effective CRT. Stack bound 12.
 
@@ -145,13 +147,13 @@ TN_UNMNT EQU 10
 
 TN_DESC EQU 11
 
-; DRIVER: only B=3 (UC1). HL points to
+; DRIVER: only B=1 (CRT). HL points to
 ; seven routine words then columns/rows,
 ; sixteen bytes total. Acceptance
-; returns HL=LINEBUF. An occupied UC1
+; returns HL=LINEBUF. An occupied CRT
 ; slot or disabled matrix returns
 ; TN_EBAD. Nonzero table during
-; STFLAG=FFh startup with IOBYTE CON=CRT
+; STFLAG=FFh startup with IOBYTE CON=UC1
 ; returns TN_ENODV. HL=0 drops the table,
 ; bypassing those checks after B
 ; validation, and may invalidate CONMOD
@@ -321,33 +323,33 @@ SVCFMT EQU 4
 EXRMV EQU 2
 
 ; INFO B flags. Matrix is switch enable,
-; not a presence probe. PICO is a cold
+; not a presence probe. VDP is a cold
 ; probe result. Other active bits
 ; reflect current state.
 
 HWBMTX EQU $01   ; matrix enabled
-HWBPICO EQU $02  ; cold PICO probe
-HWBGLCD EQU $04  ; GLCD installed
+HWBVDP EQU $02  ; cold VDP probe
+HWBGLCD EQU $04  ; ROM GLCD console
 HWBRTC EQU $08   ; retired clock-present flag
-HWBCLM EQU $10   ; PICO claim held
+HWBCLM EQU $10   ; VDP claim held
 HWBWRD EQU $80   ; LCD row 3 ROM word
 
-; Version 2 PICO table offsets. Hold the
+; Version 2 VDP table offsets. Hold the
 ; claim before calling these direct
 ; entries. Unlike numbered dispatch,
 ; they accept A arguments. AF/BC/DE/HL
 ; may change. Zero payload counts still
 ; program the VRAM address.
 
-PICOREG EQU 16   ; register B = A
-PICOFIL EQU 18   ; DE bytes of A from
+VDPREG EQU 16   ; register B = A
+VDPFIL EQU 18   ; DE bytes of A from
                  ; VRAM address HL
-PICOWR EQU 20    ; BC bytes from DE to
+VDPWR EQU 20    ; BC bytes from DE to
                  ; VRAM address HL
-PICORD EQU 22    ; BC bytes from VRAM
+VDPRD EQU 22    ; BC bytes from VRAM
                  ; address HL to DE
 
-; Version 3 adds PICOWID (KS39).
+; Version 3 adds VDPWID (KS39).
 ; A=80/40/32 selects width without
 ; taking a claim. Invalid width or a
 ; held claim returns carry. Success
@@ -355,20 +357,21 @@ PICORD EQU 22    ; BC bytes from VRAM
 ; invalidated for later console
 ; reselection and clearing.
 
-PICOWVER EQU 3
-PICOVER EQU 4    ; current ROM record
-PICOWID EQU 24   ; width entry,
+VDPWVER EQU 3
+VDPVER EQU 4    ; VDP.SVC's record
+VDPWID EQU 24   ; width entry,
                  ; A=columns
 
-; State offsets from the PICO table
-; returned by TN_FIND, in PIBLK. Its ROM
-; registry record persists. Page values
-; are zero or PITPG's high-byte offset.
+; State offsets from the VDP table
+; returned by TN_FIND, VDP.SVC's VDBLK.
+; Its record goes when VDP.SVC does.
+; Page values are zero or VDTPG's
+; high-byte offset.
 
-PICOVRB EQU 36   ; record version byte
-PICOTPD EQU 41   ; drawn page high
+VDPVRB EQU 36   ; record version byte
+VDPTPD EQU 41   ; drawn page high
                  ; offset
-PICOTPS EQU 42   ; shown page high
+VDPTPS EQU 42   ; shown page high
                  ; offset
 
 ; Shared hardware and debugger values.
@@ -418,9 +421,9 @@ VDPCTL EQU $BF
 
 ; IE-off R1 bases for 80/40/32 columns.
 
-PIR180 EQU $D0
-PIR140 EQU $D0
-PIR132 EQU $C0
+VDR180 EQU $D0
+VDR140 EQU $D0
+VDR132 EQU $C0
 
 ; Version 4 reserves 3000h..37FFh from
 ; console writes at every width. These
@@ -432,7 +435,7 @@ PIR132 EQU $C0
 ; Use version 4 for these guarantees;
 ; width-only clients can request 3.
 
-PINT80 EQU $3000
-PINT40 EQU $3000
-PINT32 EQU $3000
-PICOMNT EQU $3000
+VDNT80 EQU $3000
+VDNT40 EQU $3000
+VDNT32 EQU $3000
+VDPMNT EQU $3000

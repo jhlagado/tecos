@@ -16,10 +16,7 @@
 ; INIT returns linked records: link,
 ; eight-byte name, version and entry
 ; table address. REGHEAD points to the
-; newest record. If the ROM PICO console
-; started at cold boot, PIREC is the
-; permanent tail. UNLOAD cannot remove
-; that record.
+; newest record, 0 with none.
 
 ; Magic: 'D' followed by SVCFMT.
 
@@ -847,36 +844,34 @@ EXMAG:
 
 ; Loaded display driver
 
-; CON UC1: load A:GLCD.SVC through SVCGO
-; unless CDGLC is already set.
+; CON CRT: load A:VDP.SVC through SVCGO
+; unless CRT already has a table.
 ; Carry clear: installed. On returned
 ; carry-set failure, restore the CON:
-; field to CONMOD and write GLCD? on LCD
+; field to CONMOD and write VDP? on LCD
 ; row 3. Default BDOS disk errors may
 ; exit without returning here.
 ; Clobbers AF, BC, DE and HL.
 
-GLCLD:
-  ld a,(CONDEV)
-  and CDGLC
+VDPLD:
+  ld a,(VDVEC+1)
+  or a
   ret nz         ; loaded, carry clear
-  ld hl,GLCFCB   ; A:GLCD.SVC name
+  ld hl,VDPFCB   ; A:VDP.SVC name
   ld de,CMDFCB
   ld bc,12       ; drive, name and type
   ldir
   call SVCGO
   ret nc         ; installed
-  ld a,(CONMOD)  ; restore current mode
-  ld b,a
-  call CONFLD
-  ld hl,GLCMSG   ; GLCD? status word
+  call CONRST    ; restore current mode
+  ld hl,VDPMSG   ; VDP? status word
   jp LCDWRD
 
 ; Read the service named by CMDFCB and
 ; install it. If its page contains
-; GLCD.SVC's table, clear the ROM's LCD
-; status word and select GLCD unless
-; PICO is active.
+; VDP.SVC's table, clear the ROM's LCD
+; status word and select CRT unless the
+; GLCD is active.
 ; Carry set: read/install failed.
 ; SVCRC=0 before INIT, 1 clean failure,
 ; 2 pages retained. SVCRA holds INIT's A
@@ -892,14 +887,12 @@ SVCGO:
   call SVCLOAD
   ret c
   ld a,(SVCHEAD)
-  ld hl,GLVEC+1  ; GLCD table page
-  xor (hl)       ; not GLCD: carry clear
+  ld hl,VDVEC+1  ; VDP table page
+  xor (hl)       ; not VDP: carry clear
   ret nz
-  ld hl,CONDEV
-  set 2,(hl)     ; CDGLC
-  ld b,CMUC1     ; GLCD console mode
-  ld a,(CONMOD)  ; keep active PICO
-  dec a          ; CMCRT is 1
+  ld b,CMCRT     ; VDP console mode
+  ld a,(CONMOD)  ; keep active GLCD
+  cp CMUC1
   jr z,WRDCLR    ; clear status only
 
 CONSET:
@@ -922,7 +915,7 @@ WRDCLR:
   ret z          ; program row or empty
   res 7,(hl)     ; clear ownership flag
   push bc        ; save console mode
-  ld hl,PICCLR   ; blank the status word
+  ld hl,VDCCLR   ; blank the status word
   call LCD3
   pop bc         ; LCD3 set B to the row
   or a           ; LCD3 leaves carry set

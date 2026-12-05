@@ -249,7 +249,7 @@ test("a starter card passes every check, and SD8 leaves the card as it was", SLO
   assert.match(text, new RegExp(`^TEC1G-DIAG 1\\.0 image=${diag.id} bytes=${diag.bytes} sp=087E\r\n`));
   const expect = {
     PASS: ["SHAD", "SD1", "SD2", "SD3", "SD4", "SD5", "SD6", "SD7", "SD8", "SD9", "RAM", "PROT", "CLK", "VDP", "LCD", "GLCD", "RTC", "KEYS"],
-    // Debug80 delivers the PICO9918's frame interrupt as an NMI.
+    // Debug80 delivers the VDP's frame interrupt as an NMI.
     SKIP: ["INT"],
   };
   for (const [status, ids] of Object.entries(expect)) for (const id of ids) assert.equal(lines.get(id)?.status, status, `${id} ${JSON.stringify(lines.get(id))}`);

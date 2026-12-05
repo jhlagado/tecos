@@ -36,7 +36,7 @@ The image ID is the first 8 bytes of the SHA-256 of the image with the ID
 itself zero. The header line prints it, so a log names the image that ran.
 
 The sources are in `diag/`. They include Tecos's SD driver (`src/sd.asm`)
-and its PICO9918 probe (`src/tms.asm`) instead of copying them, so the board
+and its VDP probe (`src/tms.asm`) instead of copying them, so the board
 runs exactly the code Tecos runs. `tools/diag.mjs` generates
 `diag/gen/config.asm` and `diag/gen/fmt.asm`: the serial delays from the same
 derivation `tools/build.mjs` uses for Tecos, and the container format's
@@ -328,7 +328,7 @@ are the ROM's while it shows.
 reads in the second times their known cost, 1,274 T-states. Tecos's 4800-baud
 serial and its SD timing assume 4 MHz. Outside 3.92–4.08 MHz is a `WARN`.
 
-**VDP.** The PICO9918 at `BEh`/`BFh`, found with Tecos's own probe
+**VDP.** The VDP at `BEh`/`BFh`, found with Tecos's own probe
 (`TMSINIT`: a byte written to VRAM and read back). Then the status register's
 frame flag is timed over 8 frames, giving the frame in T-states and the rate
 in Hz at the measured clock (or at 4 MHz, `at=4mhz`, without the RTC).
@@ -377,7 +377,7 @@ Other limits:
   still put back.
 - `SDREAD` does not check the CRC bytes, so a corrupted read can look good.
   SD5 and SD8's double reads make one less likely to pass unseen.
-- The PICO9918's display output, the 8 × 8 LED matrix, the speaker and the
+- The VDP's display output, the 8 × 8 LED matrix, the speaker and the
   status LED bar are not checked.
 
 ## Hardware facts kept from the old ROM

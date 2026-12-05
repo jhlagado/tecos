@@ -13,7 +13,7 @@ import { resolve } from "node:path";
 import { EXPAND1_WRITES, Machine } from "./lib/machine.mjs";
 import { execFile as executableService } from "./lib/mon3.mjs";
 import { at as shellAt } from "./lib/shell.mjs";
-import { AREA_COM, PUT_COM, ROOT, TEST_CLOCK, abi5Declarations, asPinned, beforeLcdApi, boot, marked, putBytes, service, romFor, standardCard, startupFile, volume, withMarks, withShell } from "./lib/fixtures.mjs";
+import { AREA_COM, PUT_COM, ROOT, TEST_CLOCK, abi5Declarations, asPinned, beforeLcdApi, boot, marked, putBytes, service, romFor, standardCard, startupFile, volume, withDisplay, withMarks, withShell } from "./lib/fixtures.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const SAY = Uint8Array.from([0x1e, 0x43, 0x0e, 0x02, 0xcd, 0x05, 0x00, 0xc9]); // prints C
@@ -377,6 +377,15 @@ const ABI_BASE = "d0e4087d17a2d6761ce7f9e4d1d23472a6142d4b6a6b5b9fd0b5a443f87fc9
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const readText = (n) => readFileSync(resolve(ROOT, n), "utf8");
 
+// abi.inc's names before KD-483/KD-484 renamed the PICO the VDP, and the two
+// trailing comments KD-485 restated, HWBGLCD's (the GLCD's console is the
+// ROM's) and VDPVER's (the record is VDP.SVC's): with them put back, the
+// declarations are as they were (as mon3.test.mjs's KG58).
+const prePico = (t) => t
+  .replace(/\bVDP(REG|FIL|WR|RD|WVER|VER|WID|VRB|TPD|TPS|MNT)\b/g, "PICO$1").replace(/\bVDR(1\d\d)\b/g, "PIR$1").replace(/\bVDNT(\d\d)\b/g, "PINT$1")
+  .replace("HWBVDP EQU $02  ; cold VDP probe", "HWBPICO EQU $02  ; cold PICO probe").replace("HWBCLM EQU $10   ; VDP claim held", "HWBCLM EQU $10   ; PICO claim held")
+  .replace("HWBGLCD EQU $04  ; ROM GLCD console", "HWBGLCD EQU $04  ; GLCD installed").replace("PICOVER EQU 4    ; VDP.SVC's record", "PICOVER EQU 4    ; current ROM record");
+
 test("SH1 rom figure", () => {
   const census = () => JSON.parse(readText("build/tecos/census.json"));
   const first = { ...census(), hash: sha(readFileSync(resolve(ROOT, "build/tecos/tecos.rom"))) };
@@ -384,12 +393,13 @@ test("SH1 rom figure", () => {
   const second = { ...census(), hash: sha(readFileSync(resolve(ROOT, "build/tecos/tecos.rom"))) };
   assert.equal(second.hash, first.hash, "two builds, one image");
   const { used, free, regions } = first.rom;
-  assert.deepEqual([used, free], [16148, 236], "the ROM's bytes used and free");
+  // ABI 6.5 (KD-485): the GLCD's console in the ROM, the VDP's in VDP.SVC (16,148 and 236 before).
+  assert.deepEqual([used, free], [16064, 320], "the ROM's bytes used and free");
   const gaps = regions.filter((r) => r.label === "free");
   assert.deepEqual(gaps.map((g) => g.end), [0x10000], "one contiguous free tail");
-  assert.ok(first.ram.tpa.bytes >= 47088, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 47,238 before the CCP's history, pager and labels at ABI 5.6
+  assert.ok(first.ram.tpa.bytes >= 46974, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 47,088 before the ROM's GLCD console's state at ABI 6.5; 47,238 before the CCP's history, pager and labels at ABI 5.6
   // abi.inc differs from before the hook by TN_SHELL's, TN_GLYPH's, COMVEC's, TN_PARSE's and EXRMV's blocks and TN_COUNT alone.
-  const abi = asPinned(readText("src/abi.inc"));
+  const abi = asPinned(prePico(readText("src/abi.inc")));
   const block = abi.match(/; SHELL: [\s\S]*?\nTNSHELL EQU 16\n\n/)[0];
   const glyph = abi.match(/; GLYPH: [\s\S]*?\nTNGLYPH EQU 17\n\n/)[0];
   const comvec = abi.match(/\n; The armed COM launch[\s\S]*?\nCOMVEC EQU \$[0-9A-F]+\n/)[0];
@@ -516,12 +526,14 @@ async function mutantMachine(mut, files) {
   return m;
 }
 
-/** DIR on a 40-column PICO9918 with no shell, under ROM (the build's when not given): its first three names' row. */
+/** DIR on a 40-column VDP (VDP.SVC by a CON VDP 40 startup line) with no shell, under ROM (the build's when not given): its first three names' row. */
 function dirAt40(mut) {
   const image = standardCard();
   for (const f of ["COPY.COM", "TERM.COM", "PROBE.COM", "MANUAL.TXT", "README.TXT", "X"]) volume(image, "A").write(f, new Uint8Array(300));
+  withDisplay(image, { tms: true, matrix: true, width: 40 });
   const m = new Machine({ ...(mut ?? romFor()), sdImage: image, tms: true, matrix: true, clock: TEST_CLOCK });
   m.runUntil(() => m.ready(), 400_000_000, "the prompt");
+  assert.deepEqual([m.read(m.sym("CONMOD")), m.read(m.sym("VWID"))], [1, 40], "CRT:, VDP.SVC's, at 40 columns");
   return m.command("DIR");
 }
 

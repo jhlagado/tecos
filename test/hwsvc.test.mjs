@@ -293,7 +293,7 @@ test("a volume or driver hook refusal is TN_EBAD with carry, and nothing changes
 
 test("VIDEO, RTC and the driver hook refuse any other B with TN_EBAD, and nothing changes (A1)", () => {
   const m = boot(standardCard(), { tms: true, matrix: true });
-  const vectors = () => Array.from({ length: 8 }, (_, i) => m.read(m.sym("PIVEC") - 2 + i));
+  const vectors = () => Array.from({ length: 8 }, (_, i) => m.read(m.sym("VDVEC") - 2 + i));
   const claim = () => m.read(m.sym("VCLAIM"));
   const before = [vectors(), claim()];
   for (const b of [2, 3, 0x80, 0xff]) {
@@ -303,7 +303,7 @@ test("VIDEO, RTC and the driver hook refuse any other B with TN_EBAD, and nothin
   }
   for (const b of [0, 2, 4, 5, 0xff]) fails(svc(m, ABI.TN_DRVR, { b, hl: 0x3000 }), ABI.TN_EBAD);
   fails(svc(m, ABI.TN_DRVR, { b: 2, hl: 0 }), ABI.TN_EBAD);
-  assert.deepEqual([vectors(), claim()], before, "no word beside PIVEC written, no claim taken");
+  assert.deepEqual([vectors(), claim()], before, "no word beside VDVEC written, no claim taken");
   assert.deepEqual(m.violations, []);
 });
 
@@ -376,7 +376,7 @@ test("TN_FONT, 15, is refused from ABI 5.2: TN_EBAD with carry, HL and DE as pas
   assert.equal(r.hl, 0x1234, "HL unchanged");
   assert.equal(r.de, 0x5678, "DE unchanged");
   assert.deepEqual(Array.from({ length: 0x0f00 - 0x0100 }, (_, i) => m.read(0x0100 + i)), tpa, "0100h-0EFFh unchanged");
-  assert.equal(m.read(0xc007), 4, "ABI minor 4");
+  assert.equal(m.read(0xc007), 5, "ABI minor 5");
 });
 
 test("hardware services: stack depths", () => {
@@ -390,7 +390,7 @@ test("hardware services: stack depths", () => {
 test("every service keeps IY, and all but MOUNT, UNMOUNT and DESCRIBE keep IX and the alternates too (A4)", () => {
   const image = standardCard([{ geometry: "G1M", label: "THIRD", mount: "-" }]);
   const m = boot(image, { tms: true, matrix: true });
-  put(m, BUF + 0x40, [..."PICO    "].map((ch) => ch.charCodeAt(0)));
+  put(m, BUF + 0x40, [..."VDP     "].map((ch) => ch.charCodeAt(0)));
   const alt = ["a_prime", "b_prime", "c_prime", "d_prime", "e_prime", "h_prime", "l_prime"];
   const set = () => {
     const cpu = m.cpu.cpu;

@@ -1,6 +1,6 @@
 # The ROM table and the hardware services
 
-This candidate implements ABI 6.4. The ROM header at `C003h` identifies the ABI.
+This candidate implements ABI 6.5. The ROM header at `C003h` identifies the ABI.
 Call `TEC_SVC` at `BF40h` in classic RAM, with C selecting a service from
 0 to 27.
 The first nine operate the hardware. The others cover volumes, display and
@@ -9,7 +9,7 @@ drive prompt. Slot 15 is reserved for the old font call.
 `test/hwsvc.test.mjs` calls the hardware services and measures their stack use.
 Assembling `DEMO.ASM` on the starter card produces `DEMO.COM`, which exercises them.
 
-The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,148 bytes (`tecos`) and has 236 free,
+The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,064 bytes (`tecos`) and has 320 free,
 in one gap after the code at the end of the ROM.<!-- end --> This
 document sets out what earns a place in it, the entry point that
 gives programs the TEC-1G's hardware, and what belongs on the card instead.
@@ -66,9 +66,8 @@ its HL held. `TN_GLYPH` unpacks one glyph. It is not for an interrupt or NMI han
 foreground call and its stack bound assumes a foreground caller. It is never a housekeeping
 point: the dispatcher sends it straight to the unpacker, before the step that can run
 the write-behind worker, so a driver drawing at depth 0 is never printed into by a
-notice in the middle of its draw. The PICO9918's console loads its patterns
-through the same routine, and the GLCD's driver asks for each glyph it draws; a ROM
-before ABI 5.2 refuses number 17 and the driver's `INIT` with it. Serial and the LCD
+notice in the middle of its draw. The ROM's GLCD console draws each glyph
+through the same routine, and the VDP's driver loads its patterns with it. Serial and the LCD
 need no font.
 
 The starter card carries a Tecos adaptation of the pinned Baza BOUNCE
@@ -77,10 +76,9 @@ through an eight-byte string buffer. Media generation checks the upstream
 file's hash before changing those lines and converting it to CP/M text.
 The upstream source and compiler pins remain unchanged.
 
-**An older `GLCD.SVC` on a card** asks for 15 at `INIT`, gets the refusal and is
-refused itself: its startup line says `GLCD.SVC?`, and a board with only the GLCD has
-no GLCD console, its prompt on the serial terminal and the LCD. Copy this build's
-`GLCD.SVC` onto the card, from a new starter card or `dist/`, to have it back.
+**An older `GLCD.SVC` on a card** is refused at its `INIT`, since `TN_DRVR` no
+longer takes `UC1:`, whose table is the ROM's: its startup line says `GLCD.SVC?`
+and nothing is loaded, and the ROM's own GLCD console carries on (KD-485).
 
 ## The shell hook
 
@@ -122,9 +120,9 @@ records would take the registry past 256, so every record is found (KE-AR4). A r
 one; it is 8 bits, so after 256 removals it repeats and a stale pointer
 passes a comparison. The lowest resident can request removal at the next warm boot by setting
 `EXRMV` in its execution record. `UNLOAD` removes the lowest resident on command.
-When the PICO9918's console started at cold boot, its "PICO" record is the
-registry's permanent tail: `TN_FIND` finds it, `TN_LIST` returns it last, and
-`UNLOAD` never removes it (KS39).
+The ROM registers no record of its own. `VDP.SVC`'s "VDP" record comes and goes
+with the driver; until KD-485 the ROM's VDP console registered a permanent
+"PICO" record.
 
 ## Calling the services
 
@@ -171,14 +169,15 @@ The rules that make the hardware services safe for CP/M programs:
 
 ## A video driver's table
 
-The PICO9918's console is in the ROM, and its table is `CRT:`'s (KS39). The GLCD's
-console is a driver, `GLCD.SVC`, below `(0006h)`. Its INIT calls `TN_DRVR` (12) with
-B = 3 for `UC1:` and HL pointing at eight words: the routines in the terminal's
+The GLCD's console is in the ROM, and its table is `UC1:`'s (KD-485). The VDP's
+console is a driver, `VDP.SVC`, below `(0006h)`. Its INIT calls `TN_DRVR` (12) with
+B = 1 for `CRT:` and HL pointing at eight words: the routines in the terminal's
 order (put, get, clear to the end of the line, restore, read a row, write a row), a
 routine for the page functions, then a byte of columns and a byte of rows. The
-seventh word may be 0 in a driver's table, since only `CRT:` calls it, with A = 0 to
-show a finished row move, 1 to begin a move of rows B to C and 2 to end one, and
-never while a program has claimed the VDP. `CONSW` points the terminal's vector at the table
+seventh word may be 0 in a table, since only `CRT:` calls it, with A = 0 to
+show a finished row move, 1 to begin a move of rows B to C and 2 to end one,
+never while a program has claimed the VDP, and A = 3 at warm boot, to end a
+program's VDP interrupt session. `CONSW` points the terminal's vector at the table
 when it selects the mode, and the terminal then calls the routines directly, on the
 caller's stack. A transient starts with 46 bytes free below its warm-boot
 return word in the 48-byte CCP allocation. Each CALL uses another return word;
@@ -190,8 +189,9 @@ through the console.
 
 `TN_DRVR` returns `LINEBUF`'s address in HL, where the row routines read and write a
 row, with A = 0 and carry clear. It returns `TN_EBAD` with carry and nothing changed for
-B = 1, since `CRT:`'s table is the ROM's, if that mode has a table already, or with no
-matrix keyboard. An old card's `PICO.SVC` is therefore refused at its INIT. HL = 0
+B = 3, since `UC1:`'s table is the ROM's, if that mode has a table already, or with no
+matrix keyboard; in a `STARTUP.CMD` line with `CON:` at `UC1:` it returns
+`TN_ENODV`, so the line passes quietly. An old card's `GLCD.SVC` is therefore refused at its INIT. HL = 0
 drops the mode's table, with carry clear, and the console is chosen again at its
 next call. It uses 4 bytes of the caller's stack, the dispatcher's among them.
 
@@ -206,9 +206,9 @@ a jump whose target is above `PZTOP` and otherwise installs `EI; RETI`.
 | C | Hardware service | Arguments | Results | Stack | ROM |
 | ---: | --- | --- | --- | ---: | ---: |
 | — | Dispatcher, exits, table | | | 4 | 50 |
-| 0 | `INFO` | — | `B` devices: bit 0 matrix keyboard, 1 PICO9918, 2 GLCD, 3 reserved (clear), 4 PICO9918 claimed (`HWBCLM`), 7 the ROM's word `GLCD?` on LCD row 3 (`HWBWRD`); `DE` ROM version; `L` console columns, `H` rows (0 for serial) | 6 | 24 |
+| 0 | `INFO` | — | `B` devices: bit 0 matrix keyboard, 1 VDP (the cold probe), 2 the ROM's GLCD console, 3 reserved (clear), 4 VDP claimed (`HWBCLM`), 7 the ROM's word `VDP?` on LCD row 3 (`HWBWRD`); `DE` ROM version; `L` console columns, `H` rows (0 for serial) | 6 | 24 |
 | 2 | `LCD` | `B` = row 0-3, `HL` → 20 characters | The row written; row 3 also clears `HWBWRD` | 10 | 44 |
-| 3 | `VIDEO` | `B` = 1 claim the PICO9918, 0 give it back | Status 2 without a PICO9918 | 12 | 81 |
+| 3 | `VIDEO` | `B` = 1 claim the VDP, 0 give it back | Status 2 without a VDP | 12 | 81 |
 | 6 | `KEYS` | `HL` → 8-byte buffer | The 8 matrix rows, 1 for each key down | 4 | 15 |
 | | **Total** | | | | **214** |
 
@@ -262,12 +262,12 @@ and `RTC.INC` for the DS1302. The RTC library probes the clock when called.
 MON3 reads the joystick through its own driver.
 
 Notes:
-- While the PICO9918 is claimed the console drops output to it, draws no
+- While the VDP is claimed the console drops output to it, draws no
   cursor and does not flip pages, and the program may set any mode and use
   all of VRAM, through the ports or through the ROM console's graphics entries
   (`docs/services.md`). The claim has no owner. Releasing it restores the
   console's text mode, font and page and clears the screen, preserving IE
-  tracked by supported PICO version-4 register writes. Real warm boot clears
+  tracked by supported VDP version-4 register writes. Real warm boot clears
   hardware IE and its shadow before the handler sweep, even when unclaimed,
   then releases the display and restores the console. A transient client clears
   IE before tearing down its vector. Raw register writes remain untracked.
@@ -306,11 +306,11 @@ carries its own.
 | Serial console (`console.asm`) | 447 | 1, 2 | Stays |
 | Matrix keyboard (`keyboard.asm`) | 231 | 1, 2 | Stays |
 | ANSI terminal (`term.asm`) | 800 | 2 | Stays |
-| Video switch and the display drivers' hook (`video.asm`) | 119 | 2 | Stays |
-| PICO9918 text console and graphics (`pico.asm`) | 629 | 1, 2 | Stays: the console from the banner on, its RAM a 95-byte block (KS39) |
-| PICO9918 probe (`tms.asm`) | 32 | 1 | Stays |
-| GLCD text console | — | 1, 2 | Moved to `GLCD.SVC`, a driver, loaded by `STARTUP.CMD` |
-| Font, 96 characters packed, and its unpacker (`gen/font.asm`, `FNTGLY`) | 392 and 83 | 1, 2 | Stays: the PICO9918's console reads it and the GLCD's driver through `TN_GLYPH`; serial and the LCD need none |
+| Video switch and the display drivers' hook (`video.asm`) | 112 | 2 | Stays |
+| GLCD text console (`glcd.asm`) | 476 | 1, 2 | Stays: the console from the banner on on most boards, its RAM 209 bytes of the BIOS's state (KD-485) |
+| VDP probe, warm-boot interrupt clear and paired control writes (`tms.asm`) | 79 | 1 | Stays |
+| VDP text console and graphics | — | 1, 2 | Moved to `VDP.SVC`, a driver, loaded by `STARTUP.CMD` or `CON VDP` (KD-485) |
+| Font, 96 characters packed, and its unpacker (`gen/font.asm`, `FNTGLY`) | 392 and 83 | 1, 2 | Stays: the GLCD's console reads it and the VDP's driver through `TN_GLYPH`; serial and the LCD need none |
 | 20 × 4 LCD (`lcd.asm`) | 132 | 2 | Stays |
 | SD driver (`sd.asm`) | 819 | 1 | Stays |
 | Container mount and checks (`vol.asm`, `volsvc.asm`, `volutil.asm`) | 1,269 | 1 | Stays |
@@ -338,8 +338,8 @@ of ROM) and covered by `test/devices`:
    before checking anything. It now refuses with status 11 and carry set
    before touching memory when the classic profile is running.
 2. **Warm boot did not restore the video mode.** It now reloads the
-   PICO9918's registers and font, or turns the GLCD's display and graphics
-   back on (36 ms per warm boot on the PICO9918).
+   VDP's registers and font, or turns the GLCD's display and graphics
+   back on (36 ms per warm boot on the VDP).
 3. **Punch and reader were null devices.** They are now the serial port,
    as on most CP/M machines with one serial line. List stays null.
 
@@ -351,7 +351,7 @@ Include files, assembled into the programs that need them:
 | --- | --- | --- |
 | `SEGFONT.ASM` | ASCII to 7-segment table | 96 bytes; only display programs need it |
 | `GLCDGFX.ASM` | GLCD pixels, lines and boxes | The OS uses the GLCD only as text |
-| `VDPGFX.ASM` | PICO9918 graphics modes and sprites, after `VIDEO` claims the card | The OS uses only text modes |
+| `VDPGFX.ASM` | VDP graphics modes and sprites, after `VIDEO` claims the card | The OS uses only text modes |
 
 Programs:
 
@@ -365,7 +365,7 @@ Programs:
 
 ## Next in the ROM
 
-For the <!-- media: rom-free -->236<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
+For the <!-- media: rom-free -->320<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
 loading. The integer arithmetic once planned here was settled by what calls
 it: a 16 ÷ 16 divide (`DIV16`) is in the BDOS, where it splits record
 numbers into track and sector, and `PUTDEC` uses it; a multiply, a 32 ÷ 16

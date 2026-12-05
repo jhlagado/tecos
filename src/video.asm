@@ -8,20 +8,19 @@
 ; deletion.
 
 ; Cold CONINIT tail, CONDEV=CDMTX or 0.
-; Probe failure returns. Success sets
-; CDTMS and enters PISTART, which
-; installs the console only with a
-; keyboard. A bare VDP has no console
-; table/record. Changes AF, BC, DE and
-; HL.
+; A VDP that answers the probe sets
+; CDTMS, for VIDEO claims and VDP.SVC.
+; Either way enter GLCINIT, which makes
+; the GLCD the console where it can.
+; Changes AF, BC and HL.
 
 VIDINIT:
   call TMSINIT   ; Z: both patterns
                  ; match.
-  ret nz
+  jp nz,GLCINIT
   ld hl,CONDEV
   set 1,(hl)     ; CDTMS.
-  jp PISTART
+  jp GLCINIT
 
 ; Character and clear calls through the
 ; selected driver. No local pointer,
@@ -47,7 +46,7 @@ VCLREOL:
   ld hl,(VCLRV)
   jp (hl)
 
-; Restore the selected driver. PICO
+; Restore the selected driver. VDP
 ; reloads mode/font and shows the latest
 ; drawn page, keeping name bytes. GLCD
 ; restores graphics mode and clears its
@@ -78,12 +77,12 @@ VWRROW:
   jp (hl)
 
 ; Begin moving inclusive rows C..VSBOT.
-; For active CRT with an unclaimed PICO,
+; For active CRT with an unclaimed VDP,
 ; call VFNV with A=1, B=C and C=VSBOT.
 ; Changes AF/HL/BC plus driver effects:
-; D and LINEBUF for PICO begin. Gate
+; D and LINEBUF for VDP begin. Gate
 ; flags are not a status result. UC1
-; remains drawable under a PICO claim.
+; remains drawable under a VDP claim.
 
 VTMBEG:
   ld b,c         ; Inclusive B..C.
@@ -117,17 +116,17 @@ VTFN:
   ld hl,(VFNV)
   jp (hl)
 
-; GLCD.SVC installs its resident table
-; through TN_DRVR for UC1. REMOVE drops
+; VDP.SVC installs its resident table
+; through TN_DRVR for CRT. REMOVE drops
 ; it with HL=0. CONSW copies the
-; entries. Public SVDRV accepts UC1
-; only. PIVEC is the ROM's CRT table
-; from PISTART. SVCGO tests the table's
+; entries. Public SVDRV accepts CRT
+; only. GLVEC is the ROM's UC1 table
+; from GLCINIT. SVCGO tests the table's
 ; high byte against SVCHEAD before
 ; automatic console selection.
 
 ; Internal hook: A=CMCRT/CMUC1, HL=table
-; or 0 to drop. PIVEC/GLVEC must share a
+; or 0 to drop. VDVEC/GLVEC must share a
 ; page. Table: six terminal words, VTFN
 ; word, columns byte and rows byte. RAM
 ; tables are at 0100h or above. Install
@@ -141,9 +140,9 @@ VTFN:
 
 VIDHOOK:
 
-  add a,LOW(PIVEC)-1
+  add a,LOW(VDVEC)-1
   ld e,a
-  ld d,HIGH(PIVEC)
+  ld d,HIGH(VDVEC)
   ld a,h
   or l
   jr z,VIDHOFF
@@ -172,15 +171,6 @@ VIDHOFF:
   ld (hl),d
   ld a,l
 
-; Only GLVEC removal clears CDGLC.
-
-  cp LOW(GLVEC+1)
-  jr nz,VIDHF1
-  ld hl,CONDEV
-  res 2,(hl)
-
-VIDHF1:
-
 ; Other active mode and screen stay
 ; unchanged (KE-190). If this mode was
 ; active, set CMTTY for next-call IOBYTE
@@ -189,7 +179,7 @@ VIDHF1:
 ; here. Returns carry clear. Changes
 ; AF/DE/HL.
 
-  sub LOW(PIVEC)
+  sub LOW(VDVEC)
   ld hl,CONMOD
   xor (hl)
   ret nz

@@ -31,19 +31,21 @@ test("FL-24 older GLCD fixture is the pinned ABI 5.1 distribution artifact",()=>
 });
 
 // Preserve the console already selected
-// on each board. The no-PICO case uses
-// serial before LCD integration and the
-// LCD after it. No new driver is loaded
+// on each board: the ROM's GLCD console,
+// UC1:, with or without a VDP. GLCD.SVC
+// is retired, so an old card's copy is
+// refused whole. No new driver is loaded
 // by the startup file.
 for(const tms of[true,false]){
- test(`FL-24 ABI 5.1 GLCD rejection preserves pages, hooks and console with PICO ${tms?"present":"absent"}`,()=>{
+ test(`FL-24 ABI 5.1 GLCD rejection preserves pages, hooks and console with VDP ${tms?"present":"absent"}`,()=>{
   const image=standardCard(),a=volume(image,"A");
   a.write("GLCD.SVC",legacy);
   a.write("STARTUP.CMD",Buffer.from([0x1a]));
   a.write("CANARY.TXT",Buffer.from("CONSOLE STILL WORKS\r\n\x1a","latin1"));
   const m=boot(image,{tms,matrix:true,width:40,glcd:true});
   assert.equal(m.read(0xc006),6,"the target ROM is ABI 6");
-  assert.equal(word(m,m.sym("GLVEC")),0,"no GLCD hook before the attempt");
+  assert.equal(word(m,m.sym("GLVEC")),m.sym("GLTPL"),"the ROM's GLCD table before the attempt");
+  assert.deepEqual([m.read(3)&3,m.read(m.sym("CONMOD")),m.read(m.sym("CONDEV"))&4],[3,3,4],"the ROM's GLCD console, UC1:");
   const before=installedState(m),calls=[];
   const step=m.step.bind(m);
   m.step=()=>{

@@ -1,5 +1,5 @@
 // The build walk under SHELL.SVC: TED X.ASM!TAS X &X typed once, with
-// the shipped TED and TAS, on the PICO9918 and matrix keyboard. TED opens X.ASM and ^Q leaves it; TAS
+// the shipped TED and TAS, on the VDP and matrix keyboard. TED opens X.ASM and ^Q leaves it; TAS
 // assembles it. A source that fails leaves TAS's message on the screen, and its
 // FF00h skips the & piece, so the stale X.COM can't run; one that assembles runs
 // X. Emulator evidence. TAS.COM and TED.COM are pinned inputs

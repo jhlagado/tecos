@@ -2,10 +2,10 @@
 // and a little arithmetic, in the dialect BAZC compiles: numbered lines in
 // ascending order, spaced out within 80 columns, with keywords in capitals
 // and names in lower case. BAZC builds it on Tecos and TIMES runs on the
-// PICO9918 at 40 columns, turns away a number outside 1 to 12 and returns
-// to the prompt. With GLCD.SVC loaded and a JP held in RST 1, BAZC takes
+// VDP at 40 columns, turns away a number outside 1 to 12 and returns
+// to the prompt. With VDP.SVC loaded and a JP held in RST 1, BAZC takes
 // RST 1 while it compiles and gives the held JP back before it exits, TIMES runs, and the
-// GLCD is still the console. A failed compile's return code stops a chained
+// VDP is still the console. A failed compile's return code stops a chained
 // line, and a compile onto a read-only drive fails through BAZC's own exit.
 // Emulator evidence. BAZC.COM and BAZC.RTL are pinned inputs (test/inputs.json).
 
@@ -145,11 +145,12 @@ test("BAZC builds TIMES on Tecos, and TIMES runs at 40 columns and returns to th
   assert.deepEqual(m.violations, []);
 });
 
-test("with GLCD.SVC loaded and a JP held in RST 1, BAZC takes RST 1 while it compiles and gives the JP back before it exits, TIMES runs, and the GLCD is still the console", { skip: BAZC.skip || RTL.skip, timeout: 900_000 }, () => {
-  const m = boot(withShell(card(), "GLCD.SVC"), { matrix: true });
-  assert.ok(m.videoConsole(), "the GLCD is the console");
+test("with VDP.SVC loaded and a JP held in RST 1, BAZC takes RST 1 while it compiles and gives the JP back before it exits, TIMES runs, and the VDP is still the console", { skip: BAZC.skip || RTL.skip, timeout: 900_000 }, () => {
+  // No GLCD, so the VDP.SVC line loads it and makes the VDP the console, at 40 columns.
+  const m = boot(withShell(card(), "VDP.SVC"), { tms: true, matrix: true, glcd: false });
+  assert.ok(m.videoConsole(), "the VDP is the console");
   const head = m.read(m.sym("SVCHEAD")) << 8; // SERVICES is the shell's: the owner list read here
-  assert.equal(String.fromCharCode(...Array.from({ length: 4 }, (_, i) => m.read(head + 17 + i))), "GLCD", "GLCD.SVC loaded");
+  assert.equal(String.fromCharCode(...Array.from({ length: 4 }, (_, i) => m.read(head + 17 + i))), "VDP ", "VDP.SVC loaded");
   // Once BAZC has taken RST 1, only BAZC's own restore puts the held JP back,
   // before its exit's warm boot sweeps RST 1 to 6.
   const seen = [], planted = [];
@@ -163,11 +164,11 @@ test("with GLCD.SVC loaded and a JP held in RST 1, BAZC takes RST 1 while it com
   assert.deepEqual(seen[0], planted, "RST 1 to 6, all eight bytes each, as planted when BAZC's warm boot swept");
   assert.deepEqual(six(m), SLOTS6.map(() => [0, 0, 0, 0, 0, 0, 0, 0xc9]), "RST 1 to 6 swept after BAZC and TIMES");
   assert.ok(run.includes(RUN.join("\r\n") + "\r\n"), run);
-  assert.ok(m.videoConsole(), "the GLCD is still the console");
+  assert.ok(m.videoConsole(), "the VDP is still the console");
   keys(m, "dir /w times.*\r", "DIR", () => m.ready());
-  const g = m.glcdScreen();
-  assert.ok(g.includes("TIMES.BAS") && g.includes("TIMES.COM"), g.join("\n"));
-  assert.equal(g.filter((l) => l.trim()).at(-1), "A:SYSTEM>", "the GLCD's prompt");
+  const g = m.screen();
+  assert.ok(g.some((l) => l.includes("TIMES.BAS")) && g.some((l) => l.includes("TIMES.COM")), g.join("\n"));
+  assert.equal(g.filter((l) => l.trim()).at(-1), "A:SYSTEM>", "the VDP's prompt");
   assert.deepEqual(m.violations, []);
 });
 
@@ -227,7 +228,7 @@ test("a compile onto a read-only drive fails with return code FF00h, gives back 
   assert.deepEqual(m.violations, []);
 });
 
-// A program that claims the PICO9918 through CALL and then stops on an
+// A program that claims the VDP through CALL and then stops on an
 // error: BAZC's runtime gives the display back before it prints, so the
 // message shows on the console.
 test("a program that claims the display and then fails shows its error on the console", { skip: BAZC.skip || RTL.skip, timeout: 900_000 }, () => {
@@ -247,7 +248,7 @@ test("a program that claims the display and then fails shows its error on the co
   mark = m.output.length;
   keys(m, "claim\r", "the failed run", () => m.ready() && /A(:\S*)?>$/.test(m.text(mark)));
   assert.match(m.text(mark), /\?DIVISION BY ZERO ERROR IN 40/, "the error, printed");
-  assert.ok(m.videoConsole(), "the PICO9918 is the console again");
+  assert.ok(m.videoConsole(), "the VDP is the console again");
   assert.ok(m.screen().some((l) => /^\?DIVISION BY ZERO ERROR IN 40/.test(l)), `on the screen:\n${m.screen().join("\n")}`);
   assert.deepEqual(m.violations, []);
 });

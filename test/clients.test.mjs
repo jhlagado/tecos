@@ -49,7 +49,7 @@ test("MOUNT lists and unmounts on major 6", async () => {
 
 const SEGMENTS = [0xeb, 0x28, 0xcd, 0xad, 0x2e, 0xa7, 0xe7, 0x29, 0xef, 0xaf, 0x6f, 0xe6, 0xc3, 0xec, 0xc7, 0x47];
 
-/** DEMO running on a PICO9918 board for CYCLES, with what it wrote to each port. */
+/** DEMO running on a VDP board for CYCLES, with what it wrote to each port. */
 async function demoRun(cycles) {
   const image = standardCard();
   volume(image, "A").write("DEMO.COM", (await program("demo")).bytes);
@@ -115,7 +115,7 @@ test("a program's digest covers what it includes, nested", () => {
 });
 
 test("abi.inc's numbers reach the tests by name", () => {
-  assert.deepEqual([ABI.TN_INFO, ABI.TN_MOUNT, ABI.TN_LIST, ABI.TN_SHELL, ABI.TN_GLYPH, ABI.TN_COUNT, ABI.HWBWRD, ABI.PICOREG, ABI.PICORD], [0, 9, 14, 16, 17, 28, 0x80, 16, 22]);
+  assert.deepEqual([ABI.TN_INFO, ABI.TN_MOUNT, ABI.TN_LIST, ABI.TN_SHELL, ABI.TN_GLYPH, ABI.TN_COUNT, ABI.HWBWRD, ABI.VDPREG, ABI.VDPRD], [0, 9, 14, 16, 17, 28, 0x80, 16, 22]);
 });
 
 // ABI 3's binaries, which a stored card might hold and which test no major,
@@ -125,11 +125,11 @@ test("abi.inc's numbers reach the tests by name", () => {
 // PICO.SVC from a 2d5ce25 starter card, format 3. ABI 5 raised the format to 4,
 // so the loader refuses it before its INIT can call an old address: no stale
 // driver runs.
-const OLD_PICO = "23513b3ba4931a183b097f0753209e0b03bbea6168127a56279fc41cfb95a58a";
+const OLD_VDP = "23513b3ba4931a183b097f0753209e0b03bbea6168127a56279fc41cfb95a58a";
 
 test("a 2d5ce25 PICO.SVC is refused by its format: its name with a question mark, nothing loaded, the ROM's console in place", () => {
   const bytes = readFileSync(resolve(ROOT, "test/fixtures/2d5ce25/PICO.DRV"));
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), OLD_PICO, "the pinned binary");
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), OLD_VDP, "the pinned binary");
   const image = standardCard();
   const a = volume(image, "A");
   a.write("PICO.SVC", bytes);
@@ -138,7 +138,7 @@ test("a 2d5ce25 PICO.SVC is refused by its format: its name with a question mark
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
   m.runUntil(() => m.ready(), 400_000_000, "the prompt");
   assert.match(m.text(0), /PICO\.SVC\?/);
-  assert.deepEqual([m.read(m.sym("SVCRC")), m.read(m.sym("SVCHEAD")), m.read(m.sym("CONMOD"))], [0, 0, 1], "no INIT ran; CRT:, the ROM's");
+  assert.deepEqual([m.read(m.sym("SVCRC")), m.read(m.sym("SVCHEAD")), m.read(m.sym("CONMOD"))], [0, 0, 3], "no INIT ran; UC1:, the ROM's GLCD console");
   assert.equal(String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(60, 80)).trimEnd(), "", "no word on row 3");
   assert.deepEqual(m.violations, []);
 });

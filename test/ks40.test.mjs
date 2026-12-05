@@ -1,4 +1,7 @@
 // KS40 software contracts. Native NMI is suppressed, not qualified here.
+// After the swap (KD-485) the VDP's console is VDP.SVC: a board with the VDP
+// and the matrix keyboard boots with a STARTUP.CMD line VDP.SVC, and its
+// driver's labels are VDP.SVC's, at the page it loaded at.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,24 +10,34 @@ import {createHash} from 'node:crypto';
 import {Machine,symbolsFromD8} from '../host/machine.mjs';
 import {createContainer} from '../tools/lib/container.mjs';
 import {assembleProgram} from '../tools/lib/assemble.mjs';
+import {makeSvc} from '../tools/lib/svc.mjs';
+import {VDP_SVC,startupFile,volume} from './lib/fixtures.mjs';
 const root=resolve(import.meta.dirname,'..');
+/** VDP.SVC's symbols, as offsets from its first page. */
+const SVC=(await makeSvc(root+'/services/vdp.asm',{work:root+'/build/svc'})).symbols;
+/** Where VDP.SVC's label NAME is: it is the only service, so its first page is SVCHEAD's. */
+const at=(m,name)=>{const page=m.read(m.sym('SVCHEAD'));assert.ok(page,'VDP.SVC loaded');return (page<<8)+SVC[name]};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const word=(m,a)=>m.read(a)|(m.read(a+1)<<8);
 const setword=(m,a,v)=>{m.write(a,v&255);m.write(a+1,v>>8)};
-function make(variant,{matrix=true,tms=true,mutate}={}) {
+// A board cold-booted to its prompt, with the GLCD absent. With the VDP and
+// the matrix, VDP.SVC is loaded by a STARTUP.CMD line and is CRT's console at
+// 40 columns. MUTATE changes the ROM before the boot; PATCH changes VDP.SVC's
+// image in RAM after it has loaded, given the address of a label.
+function make(variant,{matrix=true,tms=true,mutate,patch,ramFill=0}={}) {
  const dir=root+'/build/tecos/';
  const sy=symbolsFromD8(JSON.parse(readFileSync(dir+'tecos.d8.json')));
  const rom=Buffer.from(readFileSync(dir+'tecos.rom'));
  if(mutate)mutate(rom,n=>sy.get(n)-0xc000);
- const m=new Machine({rom,symbols:sy,tms,matrix,glcd:false,ramFill:0});
- m.cpu.hardware.ioWrite(255,1);m.write(m.sym('LATCHV'),1);
- // This fixture skips cold boot, including installation of the RAM service jump.
- const tecSvc=m.sym('TEC_SVC');
- m.write(tecSvc,0xc3);setword(m,tecSvc+1,m.sym('SVCDSP'));
+ const sdImage=createContainer([{geometry:'G1M',label:'SYSTEM',mount:'A'}]);
+ if(tms&&matrix){const a=volume(sdImage,'A');a.write('VDP.SVC',VDP_SVC);a.write('STARTUP.CMD',startupFile('VDP.SVC'))}
+ const m=new Machine({rom,symbols:sy,sdImage,tms,matrix,glcd:false,ramFill,clock:new Date('2026-01-01T12:00:00Z')});
  // Suppress native NMI delivery: this checks register/shadow ordering only.
  const vdp=m.tec1g.state.display.tms9918, consume=vdp.consumeNmi.bind(vdp);
  vdp.consumeNmi=()=>{consume();return false};
- m.write(m.sym('CONDEV'),tms?(matrix?3:2):0);
+ m.expect(/A(:\S*)?>$/,{from:0,maxCycles:200_000_000});m.runUntil(()=>m.ready(),200_000_000,'the prompt');
+ if(tms&&matrix)assert.equal(word(m,m.sym('VDVEC')),at(m,'VDBLK'),'VDP.SVC is CRT\'s console');
+ if(patch)patch(m,n=>at(m,n));
  m.minsp=65535;m.vdpPorts=[];m.trace=[];m.addr=0;m.latch=null;
  const wr=m.cpu.hardware.ioWrite,rd=m.cpu.hardware.ioRead;
  m.cpu.hardware.ioWrite=(port,value)=>{
@@ -47,18 +60,17 @@ function call(m,addr,regs={}) {
  m.runUntil(()=>m.pc===stop,3_000_000,'return');
  return {cycles:m.cycles-start,stack:0x7000-m.minsp,writes:m.trace.slice(begin),a:cpu.a,flags:{...cpu.flags}};
 }
-function select(m){const p=m.sym('PIBLK');call(m,m.sym('CONSWV'),{h:p>>8,l:p&255,b:1})}
-function init(m){call(m,m.sym('PISTART'),{h:m.sym('CONDEV')>>8,l:m.sym('CONDEV')&255});select(m)}
+function select(m){const p=at(m,'VDBLK');call(m,m.sym('CONSWV'),{h:p>>8,l:p&255,b:1})}
 const state=m=>m.tec1g.state.display.tms9918.stateSnapshot();
 const ie=m=>state(m).registers[1]&32;
-const shadow=m=>m.read(m.sym(m.symbols.has('PITIE')?'PITIE':'PIRAM')+(m.symbols.has('PITIE')?0:1))&32;
+const shadow=m=>m.read(at(m,'VDTIE'))&32;
 function find(m,least=2,expected=true) {
- [...'PICO    '].forEach((v,i)=>m.write(0x2100+i,v.charCodeAt(0)));
+ [...'VDP     '].forEach((v,i)=>m.write(0x2100+i,v.charCodeAt(0)));
  const r=call(m,m.sym('TEC_SVC'),{b:least,c:m.sym('TN_FIND'),d:0x21,e:0});
  assert.equal(r.flags.C,expected?0:1);return expected?((m.cpu.cpu.h<<8)|m.cpu.cpu.l):null;
 }
 function claim(m,b){return call(m,m.sym('TEC_SVC'),{b,c:m.sym('TN_VIDEO')})}
-function reg(m,table,b,a){return call(m,word(m,table+m.sym('PICOREG')),{a,b})}
+function reg(m,table,b,a){return call(m,word(m,table+m.sym('VDPREG')),{a,b})}
 const geometry=w=>({base:w===80?0x1000:0x800,step:w===80?0x1000:0x400,size:w*24});
 const overlaps=(a,b)=>a[0]<b[1]&&b[0]<a[1];
 function mapcheck(base,w,reserved) {
@@ -70,9 +82,9 @@ function mapcheck(base,w,reserved) {
  return {width:w,base,occupied:w*24,reserved:reserve[1]-base,consolePages,fixed};
 }
 function noWrites(writes,base,reserved){assert.ok(writes.every(a=>a<base||a>=base+reserved),'console touched reserved VRAM')}
-const fresh=()=>{const m=make('bit');init(m);return {m,table:find(m,4)}};
+const fresh=()=>{const m=make('bit');const table=find(m,4);assert.equal(table,at(m,'VDBLK'));return {m,table}};
 const assertionOnly=e=>e.code==='ERR_ASSERTION';
-function armed(m,table,w,bit=32){claim(m,0);call(m,word(m,table+m.sym('PICOWID')),{a:w});select(m);claim(m,1);reg(m,table,1,(w===32?0xc0:0xd0)|bit)}
+function armed(m,table,w,bit=32){claim(m,0);call(m,word(m,table+m.sym('VDPWID')),{a:w});select(m);claim(m,1);reg(m,table,1,(w===32?0xc0:0xd0)|bit)}
 function warm(m){m.cpu.cpu.pc=m.sym('WBOOTR');m.runUntil(()=>m.cpu.cpu.sp===m.sym('BSTK'),500_000,'warm stack');m.minsp=m.sym('BSTK');m.runUntil(()=>m.pc===m.sym('PZINIT'),3_000_000,'PZINIT');return m.sym('BSTK')-m.minsp}
 
 test('KS40 common 3000h reservation survives console writes at every width and rejects boundary faults',()=>{
@@ -80,11 +92,11 @@ test('KS40 common 3000h reservation survives console writes at every width and r
  for(const w of [32,40,80]){
   armed(m,table,w,0);const writes=[...call(m,word(m,table+6)).writes];
   for(let row=0;row<24;row++){
-   writes.push(...call(m,m.sym('TMSCLR'),{b:row,c:0}).writes);
-   writes.push(...call(m,m.sym('TMSPUT'),{a:65,b:row,c:w-1}).writes);
+   writes.push(...call(m,at(m,'TMSCLR'),{b:row,c:0}).writes);
+   writes.push(...call(m,at(m,'TMSPUT'),{a:65,b:row,c:w-1}).writes);
   }
-  writes.push(...call(m,m.sym('TMSMBEG'),{b:1,c:22}).writes);
-  for(let row=1;row<=22;row++)writes.push(...call(m,m.sym('TMSWRR'),{b:row}).writes);
+  writes.push(...call(m,at(m,'TMSMBEG'),{b:1,c:22}).writes);
+  for(let row=1;row<=22;row++)writes.push(...call(m,at(m,'TMSWRR'),{b:row}).writes);
   noWrites(writes,0x3000,0x800);mapcheck(0x3000,w,0x800);
  }
  noWrites([0x2fff,0x3800],0x3000,0x800);
@@ -92,14 +104,17 @@ test('KS40 common 3000h reservation survives console writes at every width and r
  assert.throws(()=>mapcheck(0x1000,80,0x800),assertionOnly);
  assert.throws(()=>assert.equal(0x3000>>10,15),assertionOnly);
  for(const [width,high]of [[80,0x30],[40,0x34],[32,0x34]]){
-  const bad=make('bit',{mutate:(rom,at)=>{const p=rom.indexOf(Buffer.from([0x21,0,0]),at('TMSSET'));assert.ok(p>=at('TMSSET')&&p<at('TMSPAT'));rom[p+2]=high}});
-  call(bad,bad.sym('PISTART'),{h:bad.sym('CONDEV')>>8,l:bad.sym('CONDEV')&255});const t=find(bad,4);
+  const bad=make('bit',{patch:(b,at)=>{
+   const image=Buffer.from(Array.from({length:at('TMSPAT')-at('TMSSET')},(_,i)=>b.read(at('TMSSET')+i)));
+   const p=image.indexOf(Buffer.from([0x21,0,0]));assert.ok(p>=0);b.write(at('TMSSET')+p+2,high);
+  }});
+  const t=find(bad,4);
   armed(bad,t,width,0);const result=call(bad,word(bad,t+6));
   assert.throws(()=>noWrites(result.writes,0x3000,0x800),assertionOnly);
  }
 });
 
-test('KS40 PICOREG tracks claimed R1 IE while other registers and raw writes stay untracked',()=>{
+test('KS40 VDPREG tracks claimed R1 IE while other registers and raw writes stay untracked',()=>{
  const {m,table}=fresh();armed(m,table,40);
  assert.equal(shadow(m),32);assert.equal(ie(m),32);
  for(const b of [0,2,3,4,5,6,7]){reg(m,table,b,0);assert.equal(shadow(m),32)}
@@ -116,8 +131,8 @@ test('KS40 restore and ordinary release preserve tracked IE at 32 40 and 80 colu
   reg(m,table,2,w===80?15:12);assert.equal(state(m).registers[2],w===80?15:12);
   claim(m,0);assert.equal(ie(m),bit);assert.equal(shadow(m),bit);
  }
- const bad=make('bit',{mutate:(rom,at)=>{const p=at('TMSR')+6;assert.equal(rom[p],0x3a);rom.set([0xaf,0,0],p)}});
- init(bad);const t=find(bad,4);armed(bad,t,40);call(bad,word(bad,t+6));
+ const bad=make('bit',{patch:(b,at)=>{const p=at('TMSR')+6;assert.equal(b.read(p),0x3a);[0xaf,0,0].forEach((v,i)=>b.write(p+i,v))}});
+ const t=find(bad,4);armed(bad,t,40);call(bad,word(bad,t+6));
  assert.throws(()=>assert.equal(ie(bad),32),assertionOnly);
 });
 
@@ -125,12 +140,12 @@ test('KS40 accepted widths preserve IE and claimed or invalid widths change noth
  const {m,table}=fresh();
  for(const w of [32,40,80])for(const bit of [0,32]){
   armed(m,table,w,bit);
-  assert.equal(call(m,word(m,table+m.sym('PICOWID')),{a:w===80?40:80}).flags.C,1);
+  assert.equal(call(m,word(m,table+m.sym('VDPWID')),{a:w===80?40:80}).flags.C,1);
   assert.equal(m.read(table+14),w);assert.equal(shadow(m),bit);
   claim(m,0);const next=w===32?40:32;
-  assert.equal(call(m,word(m,table+m.sym('PICOWID')),{a:next}).flags.C,0);
+  assert.equal(call(m,word(m,table+m.sym('VDPWID')),{a:next}).flags.C,0);
   call(m,word(m,table+6));assert.equal(ie(m),bit);assert.equal(shadow(m),bit);
-  for(const a of [0,31,81]){assert.equal(call(m,word(m,table+m.sym('PICOWID')),{a}).flags.C,1);assert.equal(m.read(table+14),next);assert.equal(shadow(m),bit)}
+  for(const a of [0,31,81]){assert.equal(call(m,word(m,table+m.sym('VDPWID')),{a}).flags.C,1);assert.equal(m.read(table+14),next);assert.equal(shadow(m),bit)}
  }
 });
 
@@ -141,11 +156,11 @@ test('KS40 real warm boot clears hardware and shadow before PZINIT claimed or un
   call(m,word(m,table+6));assert.equal(ie(m),0);
  }
  for(const kind of ['skip-clear','stale-shadow']){
-  const bad=make('bit',{mutate:(rom,at)=>{
-   if(kind==='stale-shadow'){const p=at('PIICLR')+1;assert.equal(rom[p],0x32);rom.set([0,0,0],p)}
-   else{const target=at('PIICLR')+0xc000,p=rom.indexOf(Buffer.from([0xcd,target&255,target>>8]),at('WBOOTR'));assert.ok(p>=at('WBOOTR')&&p<at('PZINIT'));rom.set([0,0,0],p)}
-  }});
-  init(bad);const t=find(bad,4);armed(bad,t,40);claim(bad,0);warm(bad);
+  // The clear is VDP.SVC's VDICLR (page function 3), which the ROM's VIDICLR calls.
+  const bad=kind==='stale-shadow'
+   ?make('bit',{patch:(b,at)=>{const p=at('VDICLR')+1;assert.equal(b.read(p),0x32);[0,0,0].forEach((v,i)=>b.write(p+i,v))}})
+   :make('bit',{mutate:(rom,at)=>{const target=at('VIDICLR')+0xc000,p=rom.indexOf(Buffer.from([0xcd,target&255,target>>8]),at('WBOOTR'));assert.ok(p>=at('WBOOTR')&&p<at('PZINIT'));rom.set([0,0,0],p)}});
+  const t=find(bad,4);armed(bad,t,40);claim(bad,0);warm(bad);
   assert.throws(()=>{assert.equal(ie(bad),0);assert.equal(shadow(bad),0)},assertionOnly);
  }
 });
@@ -163,47 +178,47 @@ test('KS40 quit and abort clear before vector teardown and incompatible ownershi
 });
 
 test('KS40 bare and absent VDP paths clear safely without absent-device port access',()=>{
- const bare=make('bit',{matrix:false});bare.write(bare.sym('PITIE'),32);
+ // Without the matrix VDP.SVC cannot load: no driver, so the ROM's VIDICLR clears R1 itself.
+ const bare=make('bit',{matrix:false});assert.equal(word(bare,bare.sym('VDVEC')),0,'no VDP.SVC');
  bare.cpu.hardware.ioWrite(191,0xe0);bare.cpu.hardware.ioWrite(191,0x81);warm(bare);
- assert.equal(ie(bare),0);assert.equal(shadow(bare),0);assert.equal(word(bare,bare.sym('PIREGP')),0);
+ assert.equal(ie(bare),0);
  // XR-04: a bare VDP is left blanked (80h), not unblanked by the 32-column C0h.
  assert.equal(state(bare).registers[1],0x80,'bare warm boot writes blanked R1');
  assert.deepEqual(bare.vdpPorts.filter(p=>p.direction==='write').slice(-2).map(p=>p.value),[0x80,0x81]);
- const missing=make('bit',{tms:false,matrix:false});missing.write(missing.sym('PITIE'),32);warm(missing);
- assert.equal(shadow(missing),0);assert.deepEqual(missing.vdpPorts,[]);
- const bad=make('bit',{tms:false,matrix:false,mutate:(rom,at)=>{const p=at('PIICLR')+9;assert.equal(rom[p],0xc8);rom[p]=0}});
+ const missing=make('bit',{tms:false,matrix:false});warm(missing);
+ assert.deepEqual(missing.vdpPorts,[]);
+ const bad=make('bit',{tms:false,matrix:false,mutate:(rom,at)=>{const p=at('VIDICLR')+5;assert.equal(rom[p],0xc8);rom[p]=0}});
  warm(bad);assert.throws(()=>assert.deepEqual(bad.vdpPorts,[]),assertionOnly);
 });
 
-test('KS40 cold legacy storage clears before the primary40 console starts',()=>{
- const cold=make('bit');cold.write(cold.sym('PITIE'),255);cold.cpu.cpu.sp=0x7000;cold.cpu.cpu.pc=cold.sym('COLDZ');
- cold.runUntil(()=>cold.pc===cold.sym('CONINIT'),3_000_000,'CONINIT');assert.equal(shadow(cold),0);
- const m=new Machine({rom:readFileSync(root+'/build/tecos/tecos.rom'),symbols:symbolsFromD8(JSON.parse(readFileSync(root+'/build/tecos/tecos.d8.json'))),sdImage:createContainer([{geometry:'G1M',label:'SYSTEM',mount:'A'}]),tms:true,matrix:true,glcd:false,clock:new Date('2026-01-01T12:00:00Z')});
- const vdp=m.tec1g.state.display.tms9918,consume=vdp.consumeNmi.bind(vdp);vdp.consumeNmi=()=>{consume();return false};
- m.expect(/A(:\S*)?>$/,{from:0,maxCycles:200_000_000});m.runUntil(()=>m.ready(),200_000_000,'raw primary40');
- assert.equal(m.read(m.sym('PIWID')),40);assert.equal(m.read(m.sym('VWID')),40);assert.equal(shadow(m),0);assert.deepEqual(m.violations,[]);
+// The ROM keeps no VDP state at cold boot now: VDP.SVC's IE shadow starts
+// clear over RAM that held FFh, and its console starts at 40 columns.
+test('KS40 VDP.SVC loads over stale RAM with its IE shadow clear and its console at 40 columns',()=>{
+ const m=make('bit',{ramFill:0xff});
+ assert.equal(m.read(at(m,'VDWID')),40);assert.equal(m.read(m.sym('VWID')),40);assert.equal(shadow(m),0);assert.deepEqual(m.violations,[]);
 });
 
-test('KS40 PICO version4 keeps width minimum3 ABI5.4 and every public state offset',()=>{
- const {m,table}=fresh();assert.equal(m.sym('PICOVER'),4);assert.equal(m.sym('PICOWVER'),3);
- assert.equal(m.read(m.sym('ABIMAJ')),6);assert.equal(m.read(m.sym('ABIMIN')),4);
- m.write(table+m.sym('PICOVRB'),3);find(m,4,false);assert.equal(find(m,3),table);
- m.write(table+m.sym('PICOVRB'),2);find(m,3,false);find(m,4,false);m.write(table+m.sym('PICOVRB'),5);assert.equal(find(m,4),table);
- for(const [name,value]of Object.entries({PICOREG:16,PICOFIL:18,PICOWR:20,PICORD:22,PICOWID:24,PICOVRB:36,PICOTPD:41,PICOTPS:42,PINT32:0x3000,PINT40:0x3000,PINT80:0x3000,PICOMNT:0x3000,PIR132:0xc0,PIR140:0xd0,PIR180:0xd0,LATCHV:0x40,SYSLAT:0xff,LATEXP:4,LCDCMD:4,LCDDAT:0x84,VDPDAT:0xbe,VDPCTL:0xbf}))assert.equal(m.sym(name),value,name);
- for(const [name,value]of Object.entries({PIWID:14,PIREC:26,PITPD:41,PITPS:42,PIREGP:45,PIROWT:47}))assert.equal(m.sym(name)-m.sym('PIBLK'),value,name);
+test('KS40 VDP version4 keeps width minimum3 ABI6.5 and every public state offset',()=>{
+ const {m,table}=fresh();assert.equal(m.sym('VDPVER'),4);assert.equal(m.sym('VDPWVER'),3);
+ assert.equal(m.read(m.sym('ABIMAJ')),6);assert.equal(m.read(m.sym('ABIMIN')),5);
+ m.write(table+m.sym('VDPVRB'),3);find(m,4,false);assert.equal(find(m,3),table);
+ m.write(table+m.sym('VDPVRB'),2);find(m,3,false);find(m,4,false);m.write(table+m.sym('VDPVRB'),5);assert.equal(find(m,4),table);
+ for(const [name,value]of Object.entries({VDPREG:16,VDPFIL:18,VDPWR:20,VDPRD:22,VDPWID:24,VDPVRB:36,VDPTPD:41,VDPTPS:42,VDNT32:0x3000,VDNT40:0x3000,VDNT80:0x3000,VDPMNT:0x3000,VDR132:0xc0,VDR140:0xd0,VDR180:0xd0,LATCHV:0x40,SYSLAT:0xff,LATEXP:4,LCDCMD:4,LCDDAT:0x84,VDPDAT:0xbe,VDPCTL:0xbf}))assert.equal(m.sym(name),value,name);
+ // VDP.SVC's VDBLK; its row table, no public offset, is no longer at 47.
+ for(const [name,value]of Object.entries({VDWID:14,VDREC:26,VDTIE:39,VDTPD:41,VDTPS:42,VDREGP:45}))assert.equal(SVC[name]-SVC.VDBLK,value,name);
  const con=Buffer.from(Array.from({length:m.sym('CONWD')-m.sym('CMDCON')},(_,i)=>m.read(m.sym('CMDCON')+i)));
  const tecSvc=m.sym('TEC_SVC');
  assert.ok(con.includes(Buffer.from([1,m.sym('TN_FIND'),3,0xcd,tecSvc&255,tecSvc>>8])));
 });
 
 test('KS40 DEMO and VIDMODE match their expected native bytes and DEMO equals actual TAS media',async()=>{
- for(const [name,length,hash]of [['demo',1383,'c598efe70a66f803873458870601512b3214ab7f01ae1664486a9dc44c8fad33'],['vidmode',61,'db1ea487e5cd573149bdfa61853366efefc19e450b0920094ab111dc2ba665df']]){
+ for(const [name,length,hash]of [['demo',1378,'9d5bc0c6f402241c1618235a0a4a87b0b90f2b5920c1054550bbec264260684b'],['vidmode',61,'db1ea487e5cd573149bdfa61853366efefc19e450b0920094ab111dc2ba665df']]){
   const {bytes}=await assembleProgram(root+(name==='demo'?'/programs/DEMO.ASM':'/test/programs/'+name+'.asm'));assert.equal(bytes.length,length);assert.equal(sha(bytes),hash,'exact measured baseline native '+name);
   if(name==='demo')assert.ok(Buffer.from(bytes).equals(readFileSync(root+'/dist/DEMO.COM')),'actual TAS media DEMO');
  }
  // DEMO.ASM's exact text: the card ships it, comments and all, so a
  // change to any line, not only to the code, must be seen.
- assert.equal(sha(readFileSync(root+'/programs/DEMO.ASM')),'17b11eeb27496c51a46525a3dcf34696c1f7481b0bd30eadea2a523c105ded3e');
+ assert.equal(sha(readFileSync(root+'/programs/DEMO.ASM')),'fd2420962afabbb8897eb874c151eacecc8b324bc55690ded8d87172ccc1338d');
  // HELLO3.ASM's too: the card ships test/programs/hello3.asm as it is.
  assert.equal(sha(readFileSync(root+'/test/programs/hello3.asm')),'f0c93f35b475007cc7b2e22fef4ad21ba30900210570d018f0f2d41bae5ae3d5');
 });

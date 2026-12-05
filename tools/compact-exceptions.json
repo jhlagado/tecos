@@ -1,5 +1,5 @@
 {
-  "drivers/glcd.asm": {
+  "services/glcd.asm": {
     "lines": [
       "VTAB: DW GLCPUT,GLCGET,GLCCLR,GLCRST,GLRDR,GLWRR",
       "  DB 0,3, 2,4, 5,3, 8,3, 10,4, 13,3, 16,3, 18,3"
@@ -52,12 +52,12 @@
       "SVCUNL": 17
     }
   },
-  "src/pico.asm": {
+  "src/vdp.asm": {
     "lines": [
-      "PITPL: DW TMSPUT,TMSGET,TMSCLR,TMSSET,TMSRDR,TMSWRR,TMSFN",
-      "REGS80: DB $04,PIR180,$1000/$400+3,$00,$00,$00,$00,$31",
-      "REGS40: DB $00,PIR140,$0800/$400,$00,$00,$00,$00,$31",
-      "REGS32: DB $00,PIR132,$0800/$400,COLOUR/$40,$00,SPRITE/$80,$07,$31"
+      "VDTPL: DW TMSPUT,TMSGET,TMSCLR,TMSSET,TMSRDR,TMSWRR,TMSFN",
+      "REGS80: DB $04,VDR180,$1000/$400+3,$00,$00,$00,$00,$31",
+      "REGS40: DB $00,VDR140,$0800/$400,$00,$00,$00,$00,$31",
+      "REGS32: DB $00,VDR132,$0800/$400,COLOUR/$40,$00,SPRITE/$80,$07,$31"
     ],
     "headers": {}
   },

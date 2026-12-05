@@ -156,11 +156,11 @@ export const TEST_CLOCK = new Date(2026, 0, 1, 12, 0, 0);
 /** test/programs/NAME.asm as a .SVC file. */
 export const service = async (name) => (await makeSvc(resolve(ROOT, "test/programs", `${name}.asm`), { work: resolve(ROOT, "build/svc") })).file;
 
-/** GLCD.SVC, the GLCD console driver, built from drivers/glcd.asm. */
-export const GLCD_SVC = (await makeSvc(resolve(ROOT, "drivers/glcd.asm"), { work: resolve(ROOT, "build/svc") })).file;
+/** VDP.SVC, the VDP console driver, built from services/vdp.asm. */
+export const VDP_SVC = (await makeSvc(resolve(ROOT, "services/vdp.asm"), { work: resolve(ROOT, "build/svc") })).file;
 
-/** SHELL.SVC, the resident shell, built from drivers/shell.asm. */
-export const SHELL_SVC = (await makeSvc(resolve(ROOT, "drivers/shell.asm"), { work: resolve(ROOT, "build/svc") })).file;
+/** SHELL.SVC, the resident shell, built from services/shell.asm. */
+export const SHELL_SVC = (await makeSvc(resolve(ROOT, "services/shell.asm"), { work: resolve(ROOT, "build/svc") })).file;
 
 /**
  * IMAGE with SHELL.SVC on A: and a STARTUP.CMD of SHELL.SVC, then LINES, so
@@ -187,22 +187,26 @@ export const fcbType = (m) => String.fromCharCode(...[9, 10, 11].map((i) => m.re
 export const startupFile = (...lines) => Buffer.from(lines.map((l) => `${l}\r\n`).join("") + "\x1a", "latin1");
 
 /**
- * Put a board's display on drive A of IMAGE: with the matrix keyboard and a
- * PICO9918 the console is the ROM's, so only a width other than 40 needs a
- * line, CON PICO WIDTH; with the keyboard alone, GLCD.SVC and a STARTUP.CMD
- * naming it. A card that has a STARTUP.CMD keeps it.
+ * Put a board's display on drive A of IMAGE: with the matrix keyboard alone
+ * the GLCD's console is the ROM's and needs nothing; with a VDP too, VDP.SVC
+ * and a STARTUP.CMD line CON VDP WIDTH, which loads it and makes the VDP the
+ * console at that width. A card that has a STARTUP.CMD keeps it.
  */
 export function withDisplay(image, { tms = false, matrix = false, width = 80 } = {}) {
-  if (!matrix) return image;
+  if (!matrix || !tms) return image;
   const a = volume(image, "A");
   const has = (n) => a.list().some((f) => f.name === n);
-  if (tms) {
-    if (width !== 40 && !has("STARTUP.CMD")) a.write("STARTUP.CMD", startupFile(`CON PICO ${width}`));
+  if (!has("VDP.SVC")) a.write("VDP.SVC", VDP_SVC);
+  if (!has("STARTUP.CMD")) {
+    a.write("STARTUP.CMD", startupFile(`CON VDP ${width}`));
     return image;
   }
-  if (has("GLCD.SVC")) return image;
-  a.write("GLCD.SVC", GLCD_SVC);
-  if (!has("STARTUP.CMD")) a.write("STARTUP.CMD", startupFile("GLCD.SVC"));
+  // A shell's STARTUP.CMD runs every line: add the VDP's after the others
+  // unless one already names it.
+  const lines = Buffer.from(a.read("STARTUP.CMD")).toString("latin1").split("\x1a")[0].split(/\r?\n/).filter(Boolean);
+  if (/^SHELL\.SVC$/i.test(lines[0] ?? "") && !lines.some((l) => /VDP|CON CRT/i.test(l))) {
+    a.write("STARTUP.CMD", startupFile(...lines, `CON VDP ${width}`));
+  }
   return image;
 }
 

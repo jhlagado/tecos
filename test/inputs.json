@@ -54,22 +54,22 @@
     "BOUNCE.BAS": {
       "env": "BOUNCE_BAS",
       "default": "../baz/examples/BOUNCE.BAS",
-      "source": "jhlagado/baz 28b7747, examples/BOUNCE.BAS",
+      "source": "jhlagado/baz 14a6982, examples/BOUNCE.BAS",
       "repo": "jhlagado/baz",
-      "commit": "28b7747c535643781e013d3178d4664723eddc45",
+      "commit": "14a6982330b2c7683e2018849f981a8a9430fa4f",
       "path": "examples/BOUNCE.BAS",
-      "bytes": 5187,
-      "sha256": "b886676a13d5a3f7de57d765acbc00bd0b1c025d1c913125d013ff56cc396eb3"
+      "bytes": 5169,
+      "sha256": "ac49f1f66043bde3ee4fe72d87c33c53476db3548ee7bf427506b2731def9e01"
     },
     "LIFE.BAS": {
       "env": "LIFE_BAS",
       "default": "../baz/examples/LIFE.BAS",
-      "source": "jhlagado/baz fba1c2e, examples/LIFE.BAS",
+      "source": "jhlagado/baz 14a6982, examples/LIFE.BAS",
       "repo": "jhlagado/baz",
-      "commit": "fba1c2e90fa9e7b80f7630183c56701f467a269c",
+      "commit": "14a6982330b2c7683e2018849f981a8a9430fa4f",
       "path": "examples/LIFE.BAS",
-      "bytes": 3456,
-      "sha256": "b2321beee3acc7f2324309d75eb76c1238b7d93e7b3e97148525f6153c13ca90"
+      "bytes": 3448,
+      "sha256": "b4f35ab26cfe5624425f4608c9fc3aa7889b666a287067b330c7a48347afaf94"
     },
     "MON3.SVC": {
       "env": "MON3_SVC",
