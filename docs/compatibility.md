@@ -143,7 +143,8 @@ leave the code at 0, and the line goes on. The shell's built-ins:
 - `SERVICES` lists the services loaded, each with its pages.
 The ROM's CCP, with or without the shell:
 
-- `TYPE` and `DIR` pause with `[more]` when the screen fills.
+- `TYPE` and `DIR` pause with `[more]` when the screen fills; on the LCD's
+  console after all four rows, with the panel's blinking block for `[more]`.
 - The prompt keeps a history of the lines typed at it. ^W puts the line before
   in the buffer, erasing the one shown, and ^N the line after; past the newest
   the line is empty. The line recalled can be edited and sent like a typed one.

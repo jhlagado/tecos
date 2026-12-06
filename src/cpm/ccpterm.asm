@@ -11,9 +11,14 @@
 ; controls take none, and a byte past
 ; the width wraps first. One row short
 ; of a full screen it waits at [more].
+; On the LCD a page is all four rows,
+; and it waits before the LF or wrap
+; that would take the first away, with
+; the panel's blinking block, not a
+; row, for [more] (lcd.asm's LCPAUS).
 ; TN_PAGE gives it to the shell. Carry:
 ; the listing stopped. Changes AF, DE,
-; HL, and BC at [more].
+; HL, and BC at a pause.
 
 pgPut:
   ld a,e         ; the byte
@@ -72,25 +77,26 @@ pgPut:
   jr .set
 
 .lf:
+  call pgRows    ; the LCD's: the row
+  jr c,.lcd      ; counted first
   call PUTCHAR   ; LF first, then
-                 ; count the row
+  jr pgNewLn     ; count the row
 
-; A new row: one more counted, and one
-; row short of a full screen, [more]
-; and a key, read with no echo. ^C
-; stops and drops the rest of the line
-; (CHPOS bit 1); Esc or Q stops; any
-; other key starts a new page. Carry:
-; stopped.
+.lcd:
+  call pgNewLn   ; a pause, then
+  ret c          ; stopped: no LF
+  ld e,LF
+  jr .out
+
+; A new row: one more counted, and with
+; the page full, [more] and a key, read
+; with no echo. ^C stops and drops the
+; rest of the line (CHPOS bit 1); Esc
+; or Q stops; any other key starts a
+; new page. Carry: stopped.
 
 pgNewLn:
-  ld a,(VHGT)    ; the screen's rows
-  or a           ; 0 on serial
-  jr nz,.rows
-  ld a,24        ; serial: 24 rows
-
-.rows:
-  dec a          ; a row for [more]
+  call pgRows    ; A: the page's rows
   ld hl,PgLine
   inc (hl)       ; one more row out
   cp (hl)
@@ -98,8 +104,9 @@ pgNewLn:
   jr nc,.room    ; room on the page
 
 .more:
-  ld de,MoreMsg  ; [more] at the foot
-  call PUTSTR
+  ld de,MoreMsg  ; [more] at the foot,
+  ld a,$0D       ; or the LCD's blink
+  call LCPAUS
 
 .wait:
   ld e,$FF       ; BDOS 6: a key, not
@@ -108,8 +115,9 @@ pgNewLn:
   or a
   jr z,.wait     ; none yet
   push af        ; the key, kept
-  ld de,UnMore   ; [more] erased
-  call PUTSTR
+  ld de,UnMore   ; [more] erased, or
+  ld a,$0C       ; the LCD's cursor off
+  call LCPAUS
   pop af
   and $DF        ; q as Q
   cp 3           ; ^C
@@ -132,6 +140,25 @@ pgNewLn:
 
 .stop:
   scf            ; the listing stops
+  ret
+
+; A: the rows a page holds, one short of
+; the screen's for [more]; carry for the
+; LCD console, whose page is its four
+; rows. Changes AF.
+
+pgRows:
+  call LCDMINE   ; Z: the LCD's
+  ld a,LCROWS    ; every row
+  scf
+  ret z
+  ld a,(VHGT)    ; the screen's rows
+  or a           ; 0 on serial: NC
+  jr nz,.rows
+  ld a,24        ; serial: 24 rows
+
+.rows:
+  dec a          ; a row for [more]
   ret
 
 ; ---- The prompt's history

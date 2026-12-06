@@ -409,14 +409,14 @@ LCPUT:
   and 2          ; the cursor shown?
   ret z
   ld a,$0C       ; display on, no cursor
-  jr .ctl
+  jr LCCTL
 
 .on:
   call LCDDA
   call LCCMD     ; back to the cell
   ld a,$0E       ; underline cursor
 
-.ctl:
+LCCTL:
   ld l,a
   ld a,(LCLENT)
   or a
@@ -424,6 +424,32 @@ LCPUT:
   ld a,l
   call LCDC
   jp LCDREC
+
+; The pager's pause (ccpterm.asm): DE's
+; text, [more] or its erasure, but with
+; the LCD the console display control
+; A: 0Dh while a page waits for its
+; key, the blinking block on the
+; bottom-right cell, which hides no
+; text and is not the underline the
+; input wait shows; 0Ch after it, no
+; cursor. VCURV is set while it blinks,
+; so the wait draws no cursor of its
+; own, and is clear again before any
+; output. Changes AF, BC, DE and HL.
+
+LCPAUS:
+  ld c,a
+  call LCDMINE
+  jp nz,PUTSTR   ; not the console
+  ld a,c
+  and 1          ; 0Dh: the wait's
+  ld (VCURV),a   ; cursor kept off
+  ld a,(LCDROWS+LCROWS-1)
+  add a,LCCOLS-1 ; the bottom-right
+  call LCCMD
+  ld a,c         ; the display control
+  jr LCCTL
 
 ; VGET: A=the cell at row B, column C.
 ; Keeps BC/DE. Changes F/HL.

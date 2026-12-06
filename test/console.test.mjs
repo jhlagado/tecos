@@ -181,8 +181,8 @@ test("DIR lays out names to fit the display and reports free space", () => {
   const glcd = boot(small, { matrix: true, display: "glcd" }); // GLCD.SVC and STARTUP.CMD, not COM files
   glcd.command("DIR *.COM");
   const g = glcd.glcdScreen();
-  const from = g.indexOf("COPY.COM");
-  assert.deepEqual(g.slice(from, from + 5), ["COPY.COM", "TERM.COM", "PROBE.COM", "3 files, 1000K free", "A:SYSTEM>"], "GLCD.SVC's block taken too");
+  const from = g.indexOf("COPY.COM TERM.COM");
+  assert.deepEqual(g.slice(from, from + 4), ["COPY.COM TERM.COM", "PROBE.COM", "3 files, 1000K free", "A:SYSTEM>"], "GLCD.SVC's block taken too; 21 columns hold no two 12-column names, so they are packed, a space between");
   assert.match(tms.command("DIR B:"), /\b0 files, /);
 });
 
@@ -197,7 +197,7 @@ test("GLCD.SVC makes the GLCD the console when no TMS9918 answers", () => {
   m.typeMatrix("put 1 g.com\r");
   m.expect(/A(:\S*)?>$/);
   m.command("DIR");
-  assert.ok(m.glcdScreen().includes("G.COM"));
+  assert.ok(m.glcdScreen().some((row) => row.split(" ").includes("G.COM")), "G.COM in the packed listing");
   assert.deepEqual(m.violations, []);
 });
 
@@ -261,7 +261,8 @@ test("SH11 a long DIR pauses too", () => {
     if (/A(:\S*)?>$/.test(page)) break;
     pauses += 1;
   }
-  assert.equal(pauses, 4, "34 lines at 7 lines a screen");
+  assert.equal(pauses, 2, "33 names packed two or three to a 21-column row, and the summary, at 7 rows a screen");
+  assert.match(all, /\r\nF2\d\.DAT F2\d\.DAT\r\n/, "two of these to a row, the third past 21 columns");
   assert.match(all, /33 files/);
 });
 
