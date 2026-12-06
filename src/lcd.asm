@@ -425,31 +425,47 @@ LCCTL:
   call LCDC
   jp LCDREC
 
-; The pager's pause (ccpterm.asm): DE's
-; text, [more] or its erasure, but with
-; the LCD the console display control
-; A: 0Dh while a page waits for its
-; key, the blinking block on the
-; bottom-right cell, which hides no
-; text and is not the underline the
-; input wait shows; 0Ch after it, no
-; cursor. VCURV is set while it blinks,
-; so the wait draws no cursor of its
-; own, and is clear again before any
-; output. Changes AF, BC, DE and HL.
+; The pager's pause (ccpterm.asm). On
+; serial DE's text: [more] or its
+; erasure. On a screen, A: 0Dh while a
+; page waits for its key, 0Ch after it.
+; The LCD's console shows the panel's
+; blinking block on the bottom-right
+; cell, then no cursor; the VDP and the
+; GLCD invert that cell and put it back.
+; Neither hides text or takes a row.
+; VCURV is set while it waits, so the
+; wait draws no cursor of its own, and
+; is clear again before any output.
+; Changes AF, BC, DE and HL.
 
 LCPAUS:
   ld c,a
-  call LCDMINE
-  jp nz,PUTSTR   ; not the console
+  ld a,(VHGT)
+  or a
+  jp z,PUTSTR    ; serial: the text
   ld a,c
   and 1          ; 0Dh: the wait's
   ld (VCURV),a   ; cursor kept off
+  call LCDMINE
+  jr nz,.cell    ; the VDP or GLCD
   ld a,(LCDROWS+LCROWS-1)
   add a,LCCOLS-1 ; the bottom-right
   call LCCMD
   ld a,c         ; the display control
   jr LCCTL
+
+.cell:
+  ld hl,(VWID)   ; L=columns, H=rows
+  dec l
+  dec h
+  ld b,h
+  ld c,l         ; the bottom-right
+  push bc
+  call VGET
+  pop bc
+  xor $80        ; inverted, or back
+  jp VPUT
 
 ; VGET: A=the cell at row B, column C.
 ; Keeps BC/DE. Changes F/HL.

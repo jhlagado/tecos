@@ -448,7 +448,11 @@ export class Machine {
   /** True while the ROM's pager waits for a key: at [more], or on the LCD with its blinking block. */
   paging(from = 0) {
     if (!this.waitingForInput()) return false;
-    return /\[more\]$/.test(this.text(from)) || (this.consoleDisplay() === "lcd" && this.lcdCursor().mode === "blink");
+    if (/\[more\]$/.test(this.text(from))) return true;
+    const display = this.consoleDisplay();
+    if (display === "lcd") return this.lcdCursor().mode === "blink";
+    // The VDP and the GLCD: the page is full and the pause's block is up.
+    return display !== "serial" && this.read(this.sym("PgLine")) >= this.read(this.sym("VHGT")) && this.read(this.sym("VCURV")) === 1;
   }
 
   /** Serial bytes as text. */

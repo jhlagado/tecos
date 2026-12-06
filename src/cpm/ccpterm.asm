@@ -10,12 +10,12 @@
 ; CR, BS and tab move the column, other
 ; controls take none, and a byte past
 ; the width wraps first. One row short
-; of a full screen it waits at [more].
-; On the LCD a page is all four rows,
-; and it waits before the LF or wrap
-; that would take the first away, with
-; the panel's blinking block, not a
-; row, for [more] (lcd.asm's LCPAUS).
+; of 24 rows on serial it waits at
+; [more]. On a screen a page is all its
+; rows, and it waits before the LF or
+; wrap that would take the first away,
+; with a block on the bottom-right cell
+; for [more] (lcd.asm's LCPAUS).
 ; TN_PAGE gives it to the shell. Carry:
 ; the listing stopped. Changes AF, DE,
 ; HL, and BC at a pause.
@@ -77,7 +77,7 @@ pgPut:
   jr .set
 
 .lf:
-  call pgRows    ; the LCD's: the row
+  call pgRows    ; a screen's: the row
   jr c,.lcd      ; counted first
   call PUTCHAR   ; LF first, then
   jr pgNewLn     ; count the row
@@ -105,7 +105,7 @@ pgNewLn:
 
 .more:
   ld de,MoreMsg  ; [more] at the foot,
-  ld a,$0D       ; or the LCD's blink
+  ld a,$0D       ; or a screen's block
   call LCPAUS
 
 .wait:
@@ -116,7 +116,7 @@ pgNewLn:
   jr z,.wait     ; none yet
   push af        ; the key, kept
   ld de,UnMore   ; [more] erased, or
-  ld a,$0C       ; the LCD's cursor off
+  ld a,$0C       ; the block taken off
   call LCPAUS
   pop af
   and $DF        ; q as Q
@@ -142,23 +142,18 @@ pgNewLn:
   scf            ; the listing stops
   ret
 
-; A: the rows a page holds, one short of
-; the screen's for [more]; carry for the
-; LCD console, whose page is its four
-; rows. Changes AF.
+; A: the rows a page holds. Carry on a
+; screen, whose page is all its rows,
+; the pause shown in its bottom-right
+; cell; serial's is 23, one short of 24
+; for [more]. Changes AF.
 
 pgRows:
-  call LCDMINE   ; Z: the LCD's
-  ld a,LCROWS    ; every row
-  scf
-  ret z
   ld a,(VHGT)    ; the screen's rows
-  or a           ; 0 on serial: NC
-  jr nz,.rows
-  ld a,24        ; serial: 24 rows
-
-.rows:
-  dec a          ; a row for [more]
+  or a
+  scf
+  ret nz         ; a screen: carry
+  ld a,23        ; serial: NC
   ret
 
 ; ---- The prompt's history
