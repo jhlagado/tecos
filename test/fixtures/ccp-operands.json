@@ -370,8 +370,8 @@
   "vdpMatrix": [
     {
       "input": "CON VDP",
-      "output": "CON VDP\r\r\nCON: CRT:\r\nA:SYSTEM>",
-      "calls": "abfb40c64c3b5c7e4e0846cda0be6450057742afee27bda3211697137ceb8006",
+      "output": "CON VDP\r\r\nCON: CRT: VDP\r\nA:SYSTEM>",
+      "calls": "9f0faba43ac9b787e1b91a934ccbe7f527df7ca07ea9d161b19a9c9438c8200c",
       "peak": 14
     }
   ],

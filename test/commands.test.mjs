@@ -394,10 +394,11 @@ test("SH1 rom figure", () => {
   const second = { ...census(), hash: sha(readFileSync(resolve(ROOT, "build/tecos/tecos.rom"))) };
   assert.equal(second.hash, first.hash, "two builds, one image");
   const { used, free, regions } = first.rom;
+  // CON's report names the display in effect, UC1: LCD, UC1: GLCD or CRT: VDP (16,111 and 273 before).
   // ABI 6.6 (KD-488): the LCD's console in the ROM, the GLCD's in GLCD.SVC (16,211 and 173 before).
   // ABI 6.5 (KD-485): the GLCD's console in the ROM, the VDP's in VDP.SVC (16,148 and 236 before);
   // 16,064 and 320 before the GLCD console skipped unchanged cells and words.
-  assert.deepEqual([used, free], [16111, 273], "the ROM's bytes used and free");
+  assert.deepEqual([used, free], [16151, 233], "the ROM's bytes used and free");
   const gaps = regions.filter((r) => r.label === "free");
   assert.deepEqual(gaps.map((g) => g.end), [0x10000], "one contiguous free tail");
   assert.ok(first.ram.tpa.bytes >= 47093, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 46,974 before the ROM's LCD console at ABI 6.6; 47,088 before the ROM's GLCD console's state at ABI 6.5; 47,238 before the CCP's history, pager and labels at ABI 5.6

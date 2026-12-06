@@ -4,7 +4,7 @@
 
 import { Machine, symbolsFromD8 } from "../../host/machine.mjs";
 import { serializeTec1gUpdateFromRuntimeState } from "@jhlagado/debug80-runtime/platforms/tec1g/update-controller";
-import { needsStarter, prepareCard } from "../../host/card.mjs";
+import { needsUpgrade, prepareCard } from "../../host/card.mjs";
 import { parseContainer, volumePayload } from "../../tools/lib/container.mjs";
 import { CpmVolume } from "../../tools/lib/cpmfs.mjs";
 import { buildRecipe } from "../../tools/lib/recipe.mjs";
@@ -57,9 +57,10 @@ async function loadRom() {
   return { rom, symbols: symbolsFromD8({ symbols }) };
 }
 
-async function starterCard() {
-  const recipe = await fetch("starter.recipe.json", { cache: "no-cache" }).then((r) => r.json());
-  return buildRecipe(recipe, fetchBytes);
+const starterRecipe = () => fetch("starter.recipe.json", { cache: "no-cache" }).then((r) => r.json());
+
+async function starterCard(recipe = null) {
+  return buildRecipe(recipe ?? (await starterRecipe()), fetchBytes);
 }
 
 // ---- Machine lifecycle ------------------------------------------------------
@@ -84,10 +85,12 @@ async function powerOnNow() {
   // cannot write the card while it is
   // prepared, as at a real power-off.
   state.machine = null;
-  // A card from before the shell takes its system files from the starter card.
+  // A card from before the shell, or from an older starter card, takes the
+  // starter card's files: the recipe says whether it needs them.
   let starter = null;
   try {
-    if (needsStarter(state.card)) starter = await starterCard();
+    const recipe = await starterRecipe();
+    if (needsUpgrade(state.card, recipe)) starter = await starterCard(recipe);
   } catch {
     // No starter card to hand: the card gets its display line alone.
   }

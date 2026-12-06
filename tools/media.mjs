@@ -20,6 +20,7 @@ import { pageZeroDeclarations } from "./lib/media-source.mjs";
 import { tasAssembler, traceRom } from "./lib/tas-rom.mjs";
 import { bounceSource } from "./lib/bounce-source.mjs";
 import { compileBasic } from "./lib/games.mjs";
+import { recordStarter } from "./starter-history.mjs";
 
 import { assembleDistributionCom, assembleGlcd, assembleVdp, assembleShell } from "./lib/tas-distribution.mjs";
 
@@ -368,6 +369,9 @@ async function main() {
   writeFileSync(resolve(DIST, "abi.inc"), abi);
   writeFileSync(resolve(DIST, "FONT-NOTICES.txt"), fontNotices);
   writeFileSync(resolve(DIST, "starter.recipe.json"), JSON.stringify(recipe, null, 2) + "\n");
+  // The web host tells a file of an earlier starter card from one its user
+  // changed by this history: this card's files go in under its revision.
+  await recordStarter(recipe);
   saveImage(resolve(DIST, "starter.img"), starter);
   // The page runs this card: an older build's page recipe goes.
   rmSync(resolve(DIST, "page.recipe.json"), { force: true });

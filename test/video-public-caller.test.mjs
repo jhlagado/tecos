@@ -120,7 +120,7 @@ for (const mode of ["PICO", "GLCD"])
       );
       m.typeMatrix("CON\r");
       m.runUntil(
-        () => m.ready() && /CON: (CRT|UC1):\r\nA:\S*>$/.test(m.text(mark)),
+        () => m.ready() && /CON: (CRT: VDP|UC1: (LCD|GLCD))\r\nA:\S*>$/.test(m.text(mark)),
         200_000_000,
         "subsequent legitimate matrix command",
       );

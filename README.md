@@ -158,14 +158,27 @@ choice is the VDP card, the GLCD, or the LCD alone. Click the
 screen, the GLCD or the LCD and type on the matrix keyboard; after `CON TTY`,
 type in the serial terminal instead. The card lives in the browser's IndexedDB and survives reloads.
 "New starter card" builds one from `starter.recipe.json`, checking every
-file's SHA-256: the same card as `dist/starter.img`, for there is one card. A card
+file's SHA-256: the same card as `dist/starter.img`, for there is one card.
+At power on the page brings a card made from an older starter card up to
+date and keeps its user's own files (`needsUpgrade` and `prepareCard` in
+`host/card.mjs`). On each volume the card shares with the starter card, by
+label, a file the starter card ships that the card lacks is added; one byte
+for byte an earlier starter card's is replaced; one its user changed, or
+marked read-only, is kept, and the page's note names it with the files added
+and replaced. `STARTUP.CMD` is left to the page's display line, and every
+other file is the user's. Which bytes an earlier starter card held is in
+`host/starter-history.mjs`, built from git history by `node
+tools/starter-history.mjs --rebuild` (starter card 27 on) and brought up to
+date by `npm run media` for the card it builds. So a card from starter card 39
+gets the `GLCD.SVC` that `CON GLCD` loads and the current `VDP.SVC`. A card
 saved before the shell, with no `SHELL.SVC` and either no `MON3.SVC` or the
-pre-shell version, gets the starter card's `SHELL.SVC` at power
-on, and its `MON3.SVC` in place of the old one; a card with none gets none.
-`SHELL.SVC` goes first in its `STARTUP.CMD`, and the card's later lines there,
-which the ROM alone never ran, now run under the shell. Its other files stay as
-they were. If the shell can't be added, for a full A: or a read-only
-`MON3.SVC`, the card gets its display line alone and the page says why. Files can be copied onto and off the card from the page,
+pre-shell version, also gets the starter card's `SHELL.SVC`, and its
+`MON3.SVC` in place of the old one. `SHELL.SVC` goes first in its
+`STARTUP.CMD`, and the card's later lines there, which the ROM alone never
+ran, now run under the shell. On a newer card a `SHELL.SVC` its user erased
+stays erased. If the files can't all be written, for a full volume or
+directory, none is, the card gets its display line alone and the page says
+why. Files can be copied onto and off the card from the page,
 which resets the TEC-1G so CP/M sees the change.
 
 ## Cards

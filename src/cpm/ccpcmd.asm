@@ -246,10 +246,46 @@ CONREF:
   jp z,CONBAD
   jp STARTED
 
+; The report: CON:, the mode in effect
+; and, for a display, its CON word from
+; CONDEV's flags, which the routing has
+; just set: UC1: LCD, UC1: GLCD or
+; CRT: VDP. Serial names none.
+
 CONSHOW:
   ld de,CONHDR   ; report after routing
   call PUTSTR    ; output triggers route
   ld a,(CONMOD)  ; effective mode
+  call CONNM     ; its device name
+  ld e,(hl)      ; and the colon CONNM
+  call PUTCHAR   ; stopped at
+  ld a,(CONDEV)
+  ld c,4         ; GLCD's record
+  bit 2,a        ; CDGLC
+  jr nz,CONSH2
+  inc c          ; VDP's
+  bit 6,a        ; CDVDC
+  jr nz,CONSH2
+  inc c          ; LCD's
+  bit 3,a        ; CDLCD
+  jr z,CONSH3    ; serial: none
+
+CONSH2:
+  ld e,' '
+  call PUTCHAR   ; keeps BC/HL
+  ld a,c
+  call CONNM     ; the display's word
+
+CONSH3:
+  ld de,CRLFMSG
+  call PUTSTR
+  jp MAINLOOP
+
+; Print CONNAMS record A's letters, up
+; to its colon or all four; HL is left
+; at the colon. Changes AF/B/DE/HL.
+
+CONNM:
   add a,a        ; four bytes per name
   add a,a
   ld l,a
@@ -258,14 +294,15 @@ CONSHOW:
   add hl,de
   ld b,4
 
-CONSH1:
-  ld e,(hl)
+CONNM1:
+  ld a,(hl)
+  cp ':'
+  ret z          ; a three-letter name
+  ld e,a
   call PUTCHAR   ; keeps BC/HL
   inc hl
-  djnz CONSH1
-  ld de,CRLFMSG
-  call PUTSTR
-  jp MAINLOOP
+  djnz CONNM1
+  ret
 
 ; Prepare transient page zero after a
 ; successful load. Input (ARGSTRT) is

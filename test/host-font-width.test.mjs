@@ -37,6 +37,7 @@ test('host width validator rejects the old cold80 omission in a disposable sourc
  mkdirSync(resolve(root,'build'),{recursive:true});const temp=mkdtempSync(resolve(root,'build/host-width-'));
  try{
   mkdirSync(temp+'/host');symlinkSync(resolve(root,'tools'),temp+'/tools');
+  for(const f of ['sha256.mjs','starter-history.mjs'])symlinkSync(resolve(root,'host',f),temp+'/host/'+f);
   const source=readFileSync(resolve(root,'host/card.mjs'),'utf8'),anchor='tms: `CON VDP ${width}`';assert.ok(source.includes(anchor));
   writeFileSync(temp+'/host/card.mjs',source.replace(anchor,'tms: Number(width) === 80 ? null : `CON VDP ${width}`'));
   const bad=await import(pathToFileURL(temp+'/host/card.mjs'));assert.throws(()=>mapping(bad.prepareCard,bad.setDisplayLine),/CON VDP 80/);

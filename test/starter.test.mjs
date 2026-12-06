@@ -16,7 +16,7 @@ import { bounceSource } from "../tools/lib/bounce-source.mjs";
 import { digitsOf, find, hello3, lcdRows, line, mon3Svc, svcMutant } from "./lib/mon3.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { buildRecipe, fileFetcher } from "../tools/tecvol.mjs";
-import { needsStarter, prepareCard } from "../host/card.mjs";
+import { needsStarter, needsUpgrade, prepareCard } from "../host/card.mjs";
 
 const TED = pinned("TED.COM");
 const TAS = pinned("TAS.COM");
@@ -561,6 +561,11 @@ const userFiles = (card) => {
   return { A: rest, B: filesOf(card, "B") };
 };
 
+const LABELS = ["SYSTEM", "ASM", "BASIC", "MON3", "GAMES"];
+/** Each starter volume's files, by name and sha256, as CARD holds them. */
+const volumesOf = (card) => Object.fromEntries([...LABELS, "WORK"].map((label) => [label, filesOf(card, label)]));
+const EDIT = Buffer.from("; the user's own edit\r\n\x1a", "latin1");
+
 test("the web host: a card saved before the shell gets the starter's SHELL.SVC and MON3.SVC, SHELL.SVC first in STARTUP.CMD, keeps the user's files, and boots with the shell", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
   const card = preShellCard();
   assert.equal(OLD_MON3.sha256, sha(Buffer.from(OLD_MON3.file, "base64")), "the fixture's MON3.SVC");
@@ -568,38 +573,53 @@ test("the web host: a card saved before the shell gets the starter's SHELL.SVC a
   const bare = boot(Uint8Array.from(card), { tms: true, matrix: true, width: 40 });
   assert.match(bare.command("SERVICES"), /SERVICES\?/, "unprepared, it boots to the ROM's own prompt");
   assert.equal(needsStarter(card), true, "the page fetches the starter card for it");
+  assert.equal(needsUpgrade(card, starter().recipe), true, "and so its recipe says");
   const got = prepareCard(card, "tms", "40", starter().card);
   assert.equal(got.problem, null);
   assert.equal(got.changed, true);
-  assert.equal(got.note, "This card is from before the shell: the page gave it the starter card's SHELL.SVC and MON3.SVC, and put SHELL.SVC first in STARTUP.CMD. Its other files are as they were.");
+  assert.equal(got.note, "This card is from before the shell: the page gave it the starter card's SHELL.SVC and MON3.SVC, and put SHELL.SVC first in STARTUP.CMD. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
   const want = filesOf(starter().card, "A");
   const now = filesOf(card, "A");
   for (const name of ["SHELL.SVC", "MON3.SVC"]) assert.equal(now[name], want[name], `the starter's ${name}`);
   assert.equal(startupOf(card), "SHELL.SVC\r\nCON VDP 40\r\n", "the old CON PICO line gone for CON VDP");
-  assert.deepEqual(userFiles(card), before, "every other file on A: and B: as it was");
+  assert.deepEqual(userFiles(card), before, "every other file on A: and B: as it was, the user's SAMPLE.ASM among them");
   const m = boot(card, { tms: true, matrix: true, width: 40 });
   assert.match(m.command("SERVICES"), /SHELL/, "the shell is in");
   assert.ok(onVdp(m), "CON VDP 40 made the VDP the console");
   assert.equal(m.read(m.sym("VWID")), 40);
   assert.deepEqual(m.violations, []);
+  assert.equal(needsUpgrade(card, starter().recipe), false, "a file the user changed is no reason to upgrade");
   assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false }, "once is enough");
 });
 
-test("the web host: a current card is unchanged by the starter's files, and one whose SHELL.SVC the user erased stays without it", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+test("the web host: a current card needs no upgrade and is unchanged by the starter's files, one whose SHELL.SVC the user erased stays without it, and a MON3.SVC the user chose stays", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
   const card = Uint8Array.from(starter().card);
   assert.equal(needsStarter(card), false, "no starter card fetched for it");
+  assert.equal(needsUpgrade(card, starter().recipe), false, "its recipe says so");
+  assert.equal(needsUpgrade(card, starter().card), false, "and its image");
+  assert.equal(needsStarter(card, starter().recipe), false);
   assert.equal(needsStarter(new Uint8Array(4096)), false, "nor for a card with no drive A");
+  assert.equal(needsUpgrade(new Uint8Array(4096), starter().recipe), false);
   prepareCard(card, "tms", "40");
   const ready = card.slice();
   assert.deepEqual(prepareCard(card, "tms", "40", starter().card), { problem: null, note: null, changed: false });
   sameImage(card, ready, "byte for byte");
   volume(card, "A").erase("SHELL.SVC");
   assert.equal(needsStarter(card), false, "standalone MON3 identifies a current card");
+  assert.equal(needsUpgrade(card, starter().recipe), false, "an erased SHELL.SVC is the user's choice");
   const erased = filesOf(card, "A");
   assert.equal(prepareCard(card, "tms", "40", starter().card).note, null);
   assert.equal(volume(card, "A").find("SHELL.SVC"), undefined, "its newer MON3.SVC says it is a current card: no SHELL.SVC put back");
   assert.equal(filesOf(card, "A")["MON3.SVC"], erased["MON3.SVC"]);
   assert.equal(startupOf(card), "CON VDP 40\r\n", "the display's line alone, as for any card without the shell");
+
+  // The historical MON3.SVC, which no starter card held: the user's choice, kept.
+  const chosen = Uint8Array.from(ready);
+  volume(chosen, "A").write("MON3.SVC", (await mon3Svc()).file);
+  const kept = chosen.slice();
+  assert.equal(needsUpgrade(chosen, starter().recipe), false);
+  assert.deepEqual(prepareCard(chosen, "tms", "40", starter().card), { problem: null, note: null, changed: false });
+  sameImage(chosen, kept, "its own MON3.SVC");
 });
 
 test("the web host: a pre-shell card's own STARTUP.CMD lines follow SHELL.SVC and the display's line and run under the shell, and a read-only one leaves the card as it was", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
@@ -631,13 +651,12 @@ test("the web host: a pre-shell card's own STARTUP.CMD lines follow SHELL.SVC an
   sameImage(old, was, "and the card boots as it is");
 });
 
-test("the web host: a pre-shell card with no MON3.SVC gets SHELL.SVC alone, and only user 0's files count", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+test("the web host: a pre-shell card with no MON3.SVC gets SHELL.SVC and the starter's MON3.SVC, a shipped file it lacks, and only user 0's files count", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
   const card = preShellCard();
   volume(card, "A").erase("MON3.SVC");
   const got = prepareCard(card, "tms", "40", starter().card);
-  assert.match(got.note, /starter card's SHELL\.SVC, and put/, "the note names what was written");
-  assert.equal(volume(card, "A").find("MON3.SVC"), undefined, "no MON3.SVC written onto a card that had none");
-  assert.equal(filesOf(card, "A")["SHELL.SVC"], filesOf(starter().card, "A")["SHELL.SVC"]);
+  assert.match(got.note, /starter card's SHELL\.SVC, and put SHELL\.SVC first in STARTUP\.CMD\. The page also added the starter card's MON3\.SVC\. /, "the note names what was written");
+  for (const name of ["SHELL.SVC", "MON3.SVC"]) assert.equal(filesOf(card, "A")[name], filesOf(starter().card, "A")[name]);
 
   // Another user's SHELL.SVC and newer MON3.SVC aren't the ROM's: user 0 is upgraded, and they stay.
   const others = preShellCard();
@@ -653,10 +672,9 @@ test("the web host: a pre-shell card with no MON3.SVC gets SHELL.SVC alone, and 
   assert.deepEqual([sha(a.read("SHELL.SVC", { user: 2 })), sha(a.read("MON3.SVC", { user: 3 }))], theirs, "users 2 and 3 as they were");
 });
 
-test("the web host: a pre-shell card the shell can't be added to, a read-only MON3.SVC, a full A: or a full directory, gets its display line alone and a note", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+test("the web host: a pre-shell card whose files can't be written, a full A: or a full directory, gets its display line alone and a note; a read-only MON3.SVC is kept, and the rest go on", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
   const fill = (a) => a.write("FILL.DAT", new Uint8Array(a.freeBytes()));
   const cases = [
-    ["a read-only MON3.SVC", (a) => a.write("MON3.SVC", Buffer.from(OLD_MON3.file, "base64"), { readOnly: true }), /MON3\.SVC is read-only/],
     ["a full A:", fill, /disk full/],
     ["a full directory", (a) => {
       for (let i = 0; a.scan().length < a.entries; i += 1) a.write(`E${i}.DAT`, new Uint8Array());
@@ -666,6 +684,7 @@ test("the web host: a pre-shell card the shell can't be added to, a read-only MO
     const card = preShellCard("GLCD.SVC\r\nTYPE NOTES.TXT\r\n");
     spoil(volume(card, "A"));
     const mon3 = sha(volume(card, "A").read("MON3.SVC"));
+    const others = volumesOf(card);
     const got = prepareCard(card, "tms", "40", starter().card);
     assert.equal(got.problem, null, what);
     assert.equal(got.changed, true, `${what}: the display's line is set`);
@@ -674,38 +693,186 @@ test("the web host: a pre-shell card the shell can't be added to, a read-only MO
     assert.equal(startupOf(card), "CON VDP 40\r\nTYPE NOTES.TXT\r\n", `${what}: the display's line alone, as with no starter card`);
     assert.equal(volume(card, "A").find("SHELL.SVC"), undefined, `${what}: no SHELL.SVC`);
     assert.equal(sha(volume(card, "A").read("MON3.SVC")), mon3, `${what}: its own MON3.SVC`);
+    const { SYSTEM: _a, ...rest } = volumesOf(card);
+    const { SYSTEM: _b, ...was } = others;
+    assert.deepEqual(rest, was, `${what}: nothing written on the other volumes either`);
   }
+
+  // A read-only MON3.SVC is the user's mark: kept, and the shell added all the same.
+  const card = preShellCard("GLCD.SVC\r\nTYPE NOTES.TXT\r\n");
+  volume(card, "A").write("MON3.SVC", Buffer.from(OLD_MON3.file, "base64"), { readOnly: true });
+  const mon3 = sha(volume(card, "A").read("MON3.SVC"));
+  const got = prepareCard(card, "tms", "40", starter().card);
+  assert.equal(got.note, "This card is from before the shell: the page gave it the starter card's SHELL.SVC, and put SHELL.SVC first in STARTUP.CMD, so its later lines, which the ROM alone never ran, now run under the shell. MON3.SVC on SYSTEM kept: it is read-only. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
+  assert.equal(sha(volume(card, "A").read("MON3.SVC")), mon3, "its own MON3.SVC");
+  assert.equal(filesOf(card, "A")["SHELL.SVC"], filesOf(starter().card, "A")["SHELL.SVC"]);
 });
 
-test("the web host: a pre-shell card that can't show the display chosen, the VDP with no VDP.SVC or an old one, says so and is left as it was, starter card or not; for the LCD it needs nothing", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+test("the web host: a pre-shell card that can't show the display chosen, the VDP with a VDP.SVC of its own, says so and is left as it was, starter card or not; one with none gets the starter's; for the LCD it needs nothing", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
   const old = Uint8Array.from(volume(starter().card, "A").read("VDP.SVC"));
   old[1] = 2;
-  const cases = [
-    ["no VDP.SVC", (a) => a.erase("VDP.SVC"), /no VDP\.SVC/],
-    ["an old VDP.SVC", (a) => {
-      a.erase("VDP.SVC");
-      a.write("VDP.SVC", old);
-    }, /VDP\.SVC is format 2, from an older Tecos/],
-  ];
-  for (const [what, spoil, why] of cases) {
-    for (const from of [starter().card, null]) {
-      const card = preShellCard("PICO.SVC\r\n");
-      spoil(volume(card, "A"));
-      const before = card.slice();
-      const got = prepareCard(card, "tms", "40", from);
-      assert.match(got.problem, why, what);
-      assert.equal(got.note, null, what);
-      assert.equal(got.changed, false, what);
-      sameImage(card, before, `${what}: no SHELL.SVC and no display line on a card with a problem`);
-    }
+  const own = (a) => {
+    a.erase("VDP.SVC");
+    a.write("VDP.SVC", old);
+  };
+  for (const from of [starter().card, null]) {
+    const card = preShellCard("PICO.SVC\r\n");
+    own(volume(card, "A"));
+    const before = card.slice();
+    const got = prepareCard(card, "tms", "40", from);
+    assert.match(got.problem, /VDP\.SVC is format 2, from an older Tecos/, "no starter card's VDP.SVC was ever that one: the user's, kept");
+    assert.deepEqual([got.note, got.changed], [null, false]);
+    sameImage(card, before, "no SHELL.SVC and no display line on a card with a problem");
   }
+  const none = preShellCard("PICO.SVC\r\n");
+  volume(none, "A").erase("VDP.SVC");
+  const before = none.slice();
+  assert.match(prepareCard(none, "tms", "40").problem, /no VDP\.SVC/, "with no starter card, the page can only say so");
+  sameImage(none, before, "and leaves it");
+  const added = prepareCard(none, "tms", "40", starter().card);
+  assert.equal(added.problem, null);
+  assert.match(added.note, /The page also added the starter card's VDP\.SVC\./);
+  assert.equal(filesOf(none, "A")["VDP.SVC"], filesOf(starter().card, "A")["VDP.SVC"]);
 
-  // The LCD's console is the ROM's: the same card, VDP.SVC gone, is upgraded, its old lines out and none in.
+  // The LCD's console is the ROM's: the old lines out and none in.
   const card = preShellCard("PICO.SVC\r\nCON PICO 40\r\nTYPE NOTES.TXT\r\n");
-  volume(card, "A").erase("VDP.SVC");
+  own(volume(card, "A"));
   const got = prepareCard(card, "lcd", "40", starter().card);
   assert.equal(got.problem, null);
   assert.equal(got.changed, true);
-  assert.match(got.note, /starter card's SHELL\.SVC and MON3\.SVC/);
+  assert.match(got.note, /starter card's SHELL\.SVC and MON3\.SVC.* VDP\.SVC on SYSTEM kept: you changed it\./);
   assert.equal(startupOf(card), "SHELL.SVC\r\nTYPE NOTES.TXT\r\n", "SHELL.SVC first and no display line");
+});
+
+// Earlier starter cards' files, from their builds (tools/starter-history.mjs
+// --rebuild): card 38's STARTUP.CMD, VDP.SVC, TBUG.SVC and TBUG.HLP, in which
+// it differs from card 40 but for GLCD.SVC, which it lacks, and card 36's
+// SAMPLE.ASM.
+const EARLIER = JSON.parse(readFileSync(resolve(ROOT, "test/fixtures/starter-earlier.json"), "utf8")).files;
+const earlier = (revision, name) => {
+  const f = EARLIER.find((e) => e.revision === revision && e.name === name);
+  const bytes = Buffer.from(f.base64, "base64");
+  assert.equal(sha(bytes), f.sha256, `the fixture's ${name}`);
+  return bytes;
+};
+const CARD38 = ["STARTUP.CMD", "VDP.SVC", "TBUG.SVC", "TBUG.HLP"];
+
+/**
+ * The starter card as card 38 made it, on every volume, with the user's own
+ * changes: SYSTEM's SAMPLE.ASM edited, NOTES.TXT on SYSTEM and WORK.TXT on
+ * WORK, and ASM's SAMPLE.ASM still card 36's. READONLY lists LABEL:NAME
+ * files marked read-only.
+ */
+function card38({ readOnly = [] } = {}) {
+  const card = Uint8Array.from(starter().card);
+  for (const label of LABELS) {
+    const v = volume(card, label);
+    v.erase("GLCD.SVC");
+    for (const name of CARD38) v.write(name, earlier("38", name), { readOnly: readOnly.includes(`${label}:${name}`) });
+  }
+  volume(card, "SYSTEM").write("SAMPLE.ASM", EDIT);
+  volume(card, "SYSTEM").write("NOTES.TXT", NOTES);
+  volume(card, "ASM").write("SAMPLE.ASM", earlier("36", "SAMPLE.ASM"));
+  volume(card, "WORK").write("WORK.TXT", NOTES);
+  return card;
+}
+
+test("the web host: a card from starter card 38 gets every shipped file brought up to date on every volume, GLCD.SVC added and an earlier SAMPLE.ASM, TBUG and VDP.SVC replaced, keeps the SAMPLE.ASM its user changed and the user's own files, and CON GLCD takes the GLCD", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+  const { STARTER_HISTORY } = await import("../host/starter-history.mjs");
+  const card = card38();
+  // Card 38's own files, by the history, but for what the user changed.
+  const was = STARTER_HISTORY.starters.find((s) => s.revision === "38").files;
+  for (const label of LABELS) {
+    for (const f of volume(card, label).list()) {
+      if (f.name === "NOTES.TXT" || f.name === "SAMPLE.ASM") continue;
+      const bytes = volume(card, label).read(f.name);
+      assert.equal(sha(bytes.subarray(0, was[f.name].bytes)), was[f.name].sha256, `${label}:${f.name} as card 38 had it`);
+    }
+  }
+  const users = { SYSTEM: { "NOTES.TXT": sha(volume(card, "SYSTEM").read("NOTES.TXT")), "SAMPLE.ASM": sha(volume(card, "SYSTEM").read("SAMPLE.ASM")) }, WORK: filesOf(card, "WORK") };
+  assert.match(prepareCard(card.slice(), "glcd", "40").problem, /no GLCD\.SVC/, "with no starter card, the page can only say so");
+  assert.equal(needsStarter(card), true, "no GLCD.SVC: the page fetches the starter card");
+  assert.equal(needsUpgrade(card, starter().recipe), true, "its recipe says so");
+  assert.equal(needsUpgrade(card, starter().card), true);
+
+  const got = prepareCard(card, "glcd", "40", starter().card);
+  assert.equal(got.problem, null);
+  assert.equal(got.changed, true);
+  assert.equal(got.note, "This card is from an older starter card. The page added the starter card's GLCD.SVC and replaced its SAMPLE.ASM, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
+  const want = volumesOf(starter().card);
+  const now = volumesOf(card);
+  for (const label of LABELS) {
+    for (const [name, hash] of Object.entries(want[label])) {
+      if (name === "STARTUP.CMD" || (label === "SYSTEM" && name === "SAMPLE.ASM")) continue;
+      assert.equal(now[label][name], hash, `${label}:${name}, the starter's`);
+    }
+  }
+  assert.equal(now.SYSTEM["SAMPLE.ASM"], users.SYSTEM["SAMPLE.ASM"], "the SAMPLE.ASM its user changed");
+  assert.equal(now.SYSTEM["NOTES.TXT"], users.SYSTEM["NOTES.TXT"], "the user's own file");
+  assert.deepEqual(now.WORK, users.WORK, "WORK as it was");
+  assert.equal(startupOf(card), "SHELL.SVC\r\nCON GLCD\r\n", "the GLCD's line");
+  assert.equal(needsUpgrade(card, starter().recipe), false, "current now");
+  assert.equal(needsStarter(card), false);
+  assert.deepEqual(prepareCard(card, "glcd", "40", starter().card), { problem: null, note: null, changed: false }, "once is enough");
+  const m = boot(card, { matrix: true, glcd: true });
+  assert.equal(m.consoleDisplay(), "glcd", "STARTUP.CMD's CON GLCD loaded GLCD.SVC and took the GLCD");
+  assert.match(m.command("CON"), /\r\nCON: UC1: GLCD\r\n/);
+  assert.deepEqual(m.violations, []);
+});
+
+test("the web host: on a card from starter card 38 a read-only shipped file is kept and named, the rest brought up to date; a full volume changes nothing", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const card = card38({ readOnly: ["SYSTEM:VDP.SVC", "GAMES:VDP.SVC"] });
+  const got = prepareCard(card, "tms", "40", starter().card);
+  assert.equal(got.problem, null);
+  assert.match(got.note, /replaced its SAMPLE\.ASM, TBUG\.HLP, TBUG\.SVC and VDP\.SVC with the starter card's\. SAMPLE\.ASM on SYSTEM kept: you changed it\. VDP\.SVC on SYSTEM and GAMES kept: they are read-only\. /);
+  const vdp38 = sha(Buffer.concat([earlier("38", "VDP.SVC"), Buffer.alloc(Math.ceil(844 / 128) * 128 - 844)]));
+  const vdp = (label) => filesOf(card, label)["VDP.SVC"];
+  assert.deepEqual([vdp("SYSTEM"), vdp("GAMES")], [vdp38, vdp38], "the read-only ones, card 38's");
+  for (const label of ["ASM", "BASIC", "MON3"]) assert.equal(vdp(label), filesOf(starter().card, label)["VDP.SVC"], `${label}'s, the starter's`);
+  assert.equal(filesOf(card, "SYSTEM")["GLCD.SVC"], filesOf(starter().card, "SYSTEM")["GLCD.SVC"], "GLCD.SVC added beside it");
+  assert.equal(needsUpgrade(card, starter().recipe), false, "a read-only file is no reason to upgrade again");
+
+  // Room for some of the files and not all: nothing changes, and the note says why.
+  for (const label of ["SYSTEM", "GAMES"]) {
+    const full = card38();
+    prepareCard(full, "tms", "40");
+    const v = volume(full, label);
+    v.write("FILL.DAT", new Uint8Array(v.freeBytes()));
+    const before = full.slice();
+    const refused = prepareCard(full, "tms", "40", starter().card);
+    assert.equal(refused.problem, null, label);
+    assert.equal(refused.changed, false, `${label}: its display line was already right`);
+    assert.match(refused.note, /^This card is from an older starter card, and the page couldn't bring its files up to date \(disk full\), so it keeps its own\./, label);
+    sameImage(full, before, `${label} full: not one file written on any volume`);
+    const glcd = prepareCard(full, "glcd", "40", starter().card);
+    assert.match(glcd.problem, /no GLCD\.SVC/, `${label}: the GLCD needs the GLCD.SVC that couldn't be added`);
+    sameImage(full, before, `${label}: and the card boots as it is`);
+  }
+});
+
+test("the web host: a card from before the shell with card 38's files gets SHELL.SVC and MON3.SVC and the rest brought up to date at once", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+  const card = card38();
+  const a = volume(card, "A");
+  a.erase("SHELL.SVC");
+  a.write("MON3.SVC", Buffer.from(OLD_MON3.file, "base64"));
+  a.write("STARTUP.CMD", Buffer.from("CON PICO 40\r\n\x1a", "latin1"));
+  assert.equal(needsUpgrade(card, starter().recipe), true);
+  const got = prepareCard(card, "tms", "40", starter().card);
+  assert.equal(got.note, "This card is from before the shell: the page gave it the starter card's SHELL.SVC and MON3.SVC, and put SHELL.SVC first in STARTUP.CMD. The page also added the starter card's GLCD.SVC and replaced its SAMPLE.ASM, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
+  const want = filesOf(starter().card, "A");
+  for (const name of ["SHELL.SVC", "MON3.SVC", "GLCD.SVC", "VDP.SVC", "TBUG.SVC", "TBUG.HLP"]) assert.equal(filesOf(card, "A")[name], want[name], `the starter's ${name}`);
+  assert.equal(startupOf(card), "SHELL.SVC\r\nCON VDP 40\r\n");
+  assert.equal(needsUpgrade(card, starter().recipe), false);
+});
+
+test("the web host's starter history holds every file of the current starter card under its revision, and card 27 onwards from git history", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+  starter();
+  const { STARTER_HISTORY } = await import(`../host/starter-history.mjs?${Date.now()}`);
+  const { recipe } = starter();
+  const mine = STARTER_HISTORY.starters.filter((s) => s.revision === recipe.revision);
+  for (const c of recipe.components) {
+    for (const f of c.files) assert.ok(mine.some((s) => s.files[f.name]?.sha256 === f.sha256 && s.files[f.name].bytes === f.bytes), `${f.name} of starter card ${recipe.revision} in host/starter-history.mjs`);
+  }
+  const built = new Set(STARTER_HISTORY.starters.filter((s) => s.commit).map((s) => Number(s.revision)));
+  for (let r = 27; r < Number(recipe.revision); r += 1) assert.ok(built.has(r), `starter card ${r} rebuilt from git history`);
 });

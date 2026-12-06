@@ -39,36 +39,38 @@ test("without the matrix keyboard the serial terminal is the console, even with 
   assert.ok(m.screen().every((line) => line === ""), "the VDP stays blank");
 });
 
-test("CON switches the console between devices and falls back to serial", () => {
+test("CON switches the console between devices, names the display, and falls back to serial", () => {
   const m = boot(standardCard(), { tms: true, matrix: true }); // VDP.SVC and CON VDP 80, from withDisplay
-  assert.match(m.command("CON"), /CON: CRT:\r\n/);
+  assert.match(m.command("CON"), /CON: CRT: VDP\r\n/, "the device and the display that is the console");
   m.mark = m.output.length;
   m.typeMatrix("con uc1:\r");
   m.expect(/A(:\S*)?>$/);
   assert.equal(m.read(3) & 3, 3);
   assert.equal(m.consoleDisplay(), "lcd", "UC1: with no GLCD.SVC is the LCD");
-  assert.deepEqual(m.lcdScreen().slice(0, 2), ["CON: UC1:", "A:SYSTEM>"]);
+  assert.deepEqual(m.lcdScreen().slice(0, 2), ["CON: UC1: LCD", "A:SYSTEM>"]);
   m.mark = m.output.length;
   m.typeMatrix("con tty\r");
   assert.match(m.expect(/A(:\S*)?>$/), /CON: TTY:\r\n/);
   assert.match(m.serialText(), /CON: TTY:\r\nA(:\S*)?>$/);
   m.command("CON CRT");
-  assert.ok(m.screen().some((line) => line === "CON: CRT:"));
+  assert.ok(m.screen().some((line) => line === "CON: CRT: VDP"));
   assert.match(m.command("CON XYZ"), /\r\nXYZ\?/);
   assert.deepEqual(m.violations, []);
 });
 
-test("CON VDP names CRT:, CON GLCD and CON LCD UC1:; CON PICO is gone; a width goes after CRT or VDP alone, 80, 40 or 32, and only to a driver whose table has the width (KD-174, KD-485, KD-488)", () => {
+test("CON VDP names CRT: VDP, CON GLCD UC1: GLCD and CON LCD UC1: LCD; CON PICO is gone; a width goes after CRT or VDP alone, 80, 40 or 32, and only to a driver whose table has the width (KD-174, KD-485, KD-488)", () => {
   const image = standardCard();
   volume(image, "A").write("GLCD.SVC", GLCD_SVC);
   const m = boot(image, { tms: true, matrix: true, glcd: true });
-  m.command("CON GLCD");
+  assert.match(m.command("CON GLCD"), /\r\nCON: UC1: GLCD\r\n/, "the report names the GLCD");
   assert.deepEqual([m.read(3) & 3, m.consoleDisplay()], [3, "glcd"], "GLCD is UC1:");
-  m.command("CON LCD");
+  assert.match(m.command("CON"), /\r\nCON: UC1: GLCD\r\n/);
+  assert.match(m.command("CON LCD"), /\r\nCON: UC1: LCD\r\n/, "and the LCD, the same device");
   assert.deepEqual([m.read(3) & 3, m.consoleDisplay()], [3, "lcd"], "and so is the LCD");
-  m.command("CON TTY");
+  assert.match(m.command("CON UC1"), /\r\nCON: UC1: LCD\r\n/, "CON LCD's choice stands");
+  assert.match(m.command("CON TTY"), /\r\nCON: TTY:\r\n/, "serial names no display");
   assert.equal(m.read(3) & 3, 0);
-  m.command("CON VDP:");
+  assert.match(m.command("CON VDP:"), /\r\nCON: CRT: VDP\r\n/);
   assert.equal(m.read(3) & 3, 1, "VDP is CRT:");
   m.command("CON TTY");
   for (const line of ["CON VDP 50", "CON VDP 4", "CON VDP 400", "CON VDP 4O", "CON GLCD 40", "CON LCD 20", "CON LC", "CON TTY 80", "CON VDPX", "CON VD", "CON GLC 40", "CON CRT80", "CON VDP80", "CON VDP:80", "CON PICO", "CON PICO 40"]) {
