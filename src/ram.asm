@@ -81,9 +81,10 @@ STUBAD: DS 2
 ; ROM GLCD console state. GLTEXT holds
 ; 21x8 cells in row order, bit 7 for
 ; reverse; selection clears it. At
-; GLCSETA/GLCCMP use, GLY=0..63 and
+; glcSetY/glcSetX use, GLY=0..63 and
 ; GLW=0..7. After eight pixel rows,
-; GLY=8*B+8. GLROWP is set per
+; GLY=8*B+8; GLCWD's glyph fill counts
+; in it first. GlcMask is set per
 ; operation. GLCACH holds up to four
 ; glyphs, a word's. Shared scratch is
 ; not re-entrant.
@@ -91,9 +92,12 @@ STUBAD: DS 2
 GLTEXT: DS GLCOLS*GLROWS
 GLY: DS 1
 GLW: DS 1
-GLROWP: DS 2
-GLOFF: DS 1      ; signed cell offset
-                 ; from word edge
+GlcMask: DS 1    ; words to draw, from
+                 ; bit 0, word GLCWD's D
+  DS 1           ; spare
+GLOFF: DS 1      ; first cell's offset
+                 ; from word edge, in
+                 ; pixel pairs, 0..-2
 GLWN: DS 1       ; busy polls left
 GLOUT: DS 1      ; byte over polling
 GLCACH: DS 32    ; four glyphs' rows

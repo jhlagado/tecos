@@ -2,9 +2,12 @@
 ; pixels as 21x8 cells, each 6x8. The
 ; text lives in GLTEXT, since the panel
 ; can't be read back; glyphs come from
-; FNTGLY. Cold GLCINIT installs it as
-; UC1 with the matrix keyboard and makes
-; it the console. Calls use the caller
+; FNTGLY. Drawing takes the panel to
+; show GLTEXT: what is written over the
+; same text draws nothing. Cold GLCINIT
+; installs it as UC1 with the matrix
+; keyboard and makes it the console.
+; Calls use the caller
 ; stack. No interrupt printing or
 ; overlapping calls: drawing, poll and
 ; output scratch are shared. Busy
@@ -47,14 +50,18 @@ GLCINIT:
 GLCCMD EQU $07
 GLCDAT EQU $87
 
-; Poll busy bit 7 at most 256 times.
-; Ready: A=0, Z, NC. Timeout: A=1, NZ,
-; NC. Keeps BC/DE/HL. Uses shared GLWN,
-; no extra counter push. No elapsed-time
-; or permanent-absence guarantee.
+; Poll busy bit 7 at most 256 times: the
+; first, then 255 counted in shared
+; GLWN, no extra counter push. Ready:
+; A=0, Z, NC. Timeout: A=1, NZ, NC.
+; Keeps BC/DE/HL. No elapsed-time or
+; permanent-absence guarantee.
 
 GLCWAIT:
-  xor a
+  in a,(GLCCMD)
+  and $80        ; busy bit 7 alone
+  ret z          ; ready at the first
+  ld a,$FF       ; 255 more at most
   ld (GLWN),a
 
 GLCWL:
@@ -116,10 +123,13 @@ GLRDR:
   ret
 
 ; VWRROW: 21 LINEBUF bytes to valid row
-; B=0..7, then redraw. Keeps B through
-; copy and redraw. Changes AF/C/DE/HL.
-; Text is copied even if graphics bytes
-; later drop.
+; B=0..7, then redraw the words with a
+; changed cell; the panel shows the
+; others already. No cell changed: no
+; drawing. Keeps B through copy and
+; redraw. Changes AF/C/DE/HL. Text is
+; copied even if graphics bytes later
+; drop.
 
 GLWRR:
   push bc
@@ -128,13 +138,55 @@ GLWRR:
 
 ; Exchange that row address into DE,
 ; then use LINEBUF as the copy source.
+; Each cell that differs is copied, and
+; its words' bits from .Words go into B.
+; C counts the columns.
 
   ex de,hl
   ld hl,LINEBUF
-  ld bc,GLCOLS
-  ldir
-  pop bc
-  jp GLCROW
+  ld b,c         ; no word yet
+
+.loop:
+  ld a,(de)      ; the row's cell
+  cp (hl)        ; against LINEBUF's
+  jr z,.next     ; the same: kept
+  ld a,(hl)
+  ld (de),a      ; the new one in
+  push hl
+  ld hl,.Words   ; its words' bits
+  ld a,c
+  add a,l
+  ld l,a
+  jr nc,.merge   ; table page carry
+  inc h
+
+.merge:
+  ld a,b
+  or (hl)        ; with the others
+  ld b,a
+  pop hl         ; LINEBUF's cell
+
+.next:
+  inc hl
+  inc de
+  inc c          ; the next column
+  ld a,c
+  cp GLCOLS
+  jr c,.loop     ; to the row's end
+  ld a,b         ; the changed words
+  pop bc         ; B the row
+  or a
+  ret z          ; none changed
+  ld (GlcMask),a
+  jp GLCROW      ; draw those
+
+; The words each column's cell touches,
+; bit 0 word 0.
+
+.Words:
+  DB $01,$01,$03,$02,$02,$06,$04,$04
+  DB $08,$08,$18,$10,$10,$30,$20,$20
+  DB $40,$40,$C0,$80,$80
 
 ; VREST: attempt graphics-mode setup.
 ; First poll timeout: A=1/NZ, no output.
@@ -191,16 +243,29 @@ GLCAC:
 ; the full byte, bit 7 means reverse.
 ; Redraw words floor(6*C/16) through
 ; floor((6*C+5)/16) on eight pixel rows
-; from 8*B. Send high byte then low.
-; Keeps B. Changes AF/C/DE/HL and shared
-; drawing/poll/output scratch. Drops do
-; not undo text or stop the loops.
+; from 8*B. Send high byte then low. The
+; byte already there: no drawing, the
+; panel shows it. Keeps B. Changes
+; AF/C/DE/HL and shared drawing/poll/
+; output scratch. Drops do not undo text
+; or stop the loops.
 
 GLCPUT:
   push af
   call GLCADR
   pop af
+  cp (hl)
+  ret z          ; unchanged
   ld (hl),a
+  call glcWords
+  jr glcAll
+
+; Column C=0..20 to its words: D the
+; first, floor(6*C/16), E the last,
+; floor((6*C+5)/16). Keeps BC/HL.
+; Changes AF.
+
+glcWords:
   ld a,c         ; pixels 6*C..6*C+5
   add a,a
   ld e,a
@@ -221,7 +286,7 @@ GLCPUT:
   rrca
   and $0F
   ld e,a         ; last word
-  jr GLCWD
+  ret
 
 ; VGET: A=stored byte at valid row B,
 ; column C, including reverse bit 7.
@@ -234,12 +299,15 @@ GLCGET:
   ret
 
 ; VCLREOL: C>=21 keeps text/drawing
-; unchanged. Else clear 21-C cells, draw
-; valid row B. Pending-wrap C=21 would
-; give a zero count and a 256-byte fill
-; without this guard. Keeps B. Changes
-; AF/C/DE/HL on redraw. Byte drops can
-; leave graphics partial, text cleared.
+; unchanged. Else clear 21-C cells and
+; redraw valid row B's words from the
+; one with cell C-1's last pixel; the
+; panel shows those left of it already.
+; Pending-wrap C=21 would give a zero
+; count and a 256-byte fill without this
+; guard. Keeps B. Changes AF/C/DE/HL on
+; redraw. Byte drops can leave graphics
+; partial, text cleared.
 
 GLCCLR:
   ld a,c
@@ -254,90 +322,216 @@ GLCCL:
   inc hl
   dec a
   jr nz,GLCCL
-  jr GLCROW
 
-; Redraw valid row B=0..7: all eight
-; words. Keeps B. Changes AF/C/DE/HL
-; and shared scratch. Byte drops do not
-; stop the loops or form an aggregate
-; status.
+; The words wholly right of column C are
+; blank now: on each pixel row one
+; address pair, then their zero bytes,
+; the controller stepping on a word
+; after each low byte. E is the last
+; word with a cell left of C, FFh for
+; none; word E is then composed.
+
+  ld e,$FF
+  dec c
+  call p,glcWords
+  ld a,e
+  inc a          ; first blank word
+  ld (GLW),a
+  cp 8
+  jr z,.draw     ; word 7 kept: none
+  ld a,b
+  add a,a
+  add a,a
+  add a,a
+  ld (GLY),a
+
+.row:
+  call glcSetY
+  call glcSetX   ; HL at GLW
+  ld a,8
+  sub (hl)
+  add a,a
+  ld c,a         ; two bytes a word
+
+.zero:
+  xor a
+  call GLCDW
+  dec c
+  jr nz,.zero
+  ld hl,GLY
+  inc (hl)       ; the next pixel row
+  ld a,(hl)
+  and 7
+  jr nz,.row
+
+.draw:
+  inc e
+  ret z          ; C was 0: all blank
+  dec e
+  ld d,e
+  jr glcAll
+
+; Redraw valid row B=0..7's words with
+; a bit set in GlcMask, bit 0 word 0.
+; Keeps B. Changes AF/C/DE/HL and shared
+; scratch. Byte drops do not stop the
+; loops or form an aggregate status.
 
 GLCROW:
   ld de,7        ; words 0 to 7
+  jr GLCWD
 
-; Words D..E of row B, one at a time:
+; Words D..E of row B: glcAll all of
+; them, GLCWD those with a bit set in
+; GlcMask, bit 0 for word D. Each one:
 ; its characters' glyphs, then eight
-; pixel rows, an address pair each.
-; B and E wait in GLB and GLE, so the
-; glyph calls go no deeper. Leaves
-; GLW=E and GLY=8*B+8.
+; pixel rows, an address pair each. B
+; and E wait in GLB and GLE, so the
+; glyph calls go no deeper. Leaves GLW=E
+; and, with a word drawn, GLY=8*B+8.
+
+glcAll:
+  ld a,$FF
+  ld (GlcMask),a
 
 GLCWD:
-  ld c,0
-  call GLCADR
-  ld (GLROWP),hl
   ld a,b
   ld (GLB),a
   ld a,e
   ld (GLE),a
   ld a,d
 
+; GLOFF=3*first-8*word: the first
+; cell's signed offset from the word's
+; edge, in pixel pairs, 0, -1 or -2.
+
 GLCW1:
   ld (GLW),a
+  ld hl,GlcMask
+  rrc (hl)       ; this word's bit
+  jp nc,glcNextW    ; not to be drawn
+  add a,a
+  add a,a
+  add a,a
+  ld e,a         ; 8*word
+  call GLSPAN
+  ld a,(hl)      ; the first character
+  inc hl
+  ld b,(hl)      ; and how many
+  ld c,a
+  add a,a
+  add a,c
+  sub e
+  ld (GLOFF),a
+
+; The word's characters from GLB's row:
+; each one's eight rows from the ROM
+; into GLCACH, eight bytes apart. GLY
+; counts them, then is the word's first
+; pixel row.
+
+  push bc
+  ld a,(GLB)
+  ld b,a
+  call GLCADR    ; HL at the first
+  pop bc         ; B how many
+  ld de,GLCACH
+  ld a,b
+
+GLFL2:
+  ld (GLY),a
+  ld b,(hl)      ; the character
+  ex de,hl
+  call FNTGLY    ; its rows, HL on
+  ex de,hl       ; DE the next slot
+  inc hl
+  ld a,(GLY)
+  dec a
+  jr nz,GLFL2
   ld a,(GLB)
   add a,a
   add a,a
   add a,a
   ld (GLY),a     ; its first pixel row
 
-; The word's characters from GLROWP's
-; row: each one's eight rows from the
-; ROM into GLCACH, eight bytes apart.
-; GLOFF counts them; GLCCMP sets it
-; afresh.
-
-  call GLSPAN
-  ld a,(hl)      ; the first character
-  inc hl
-  ld b,(hl)      ; and how many
-  ld hl,(GLROWP)
-  add a,l
-  ld l,a
-  jr nc,GLFL1    ; text-row page carry
-  inc h
-
-GLFL1:
-  ld de,GLCACH
-  ld a,b
-  ld (GLOFF),a
-
-GLFL2:
-  ld b,(hl)      ; the character
-  ex de,hl
-  call FNTGLY    ; its rows, HL on
-  ex de,hl       ; DE the next slot
-  inc hl
-  ld a,(GLOFF)
-  dec a
-  ld (GLOFF),a
-  jr nz,GLFL2
-
 ; Eight pixel rows, until GLY reaches
 ; the next text row's first: nothing
-; more on the stack.
+; more on the stack. Each row: vertical
+; address, horizontal, high byte, low,
+; every one after its busy poll. The
+; cells are composed between them, in
+; the controller's busy time: the high
+; byte is whole after two cells, the
+; rest touch only the low.
 
 GLCW2:
-  call GLCSETA
-  call GLCCMP
+  ld a,(GLY)
+  and 7          ; this pixel row
+  ld hl,GLCACH
+  add a,l
+  ld c,a
+  ld b,h
+  jr nc,.addr    ; cache page carry
+  inc b
+
+.addr:
+  call glcSetY
+
+; The first cell is at the word's edge
+; or left of it: its six pixels shift
+; left in the high byte, a pair for
+; each of GLOFF's 0, -1 or -2.
+
+  ld a,(GLOFF)
+  ld l,a
+  ld a,(bc)
+  and $FC
+
+.shift:
+  inc l
+  dec l
+  jr z,.first
+  add a,a
+  add a,a
+  inc l
+  jr .shift
+
+.first:
+  ld d,a
+  ld e,0
+  call glcNext
+  call glcSetX   ; then horizontal
+  ld a,(GLOFF)
+  add a,3
+  call GLCCMP    ; the second cell
   ld a,d
-  call GLCDW
+  call GLCDW     ; high byte, whole
+  ld a,(GLOFF)
+  add a,6
+  call GLCCMP    ; the third
+
+; A fourth cell is at 7 pairs: GLOFF -2
+; starts words 1, 4 and 7, and word 7
+; ends with cell 20, its third.
+
+  ld a,(GLOFF)
+  add a,9
+  cp 7
+  jr nz,.low
+  ld hl,GLW
+  bit 1,(hl)     ; not word 7
+  call z,GLCCMP
+
+.low:
   ld a,e
-  call GLCDW
+  call GLCDW     ; then the low
   ld hl,GLY
   inc (hl)       ; the next pixel row
   ld a,(hl)
   and 7
   jr nz,GLCW2
+
+glcNextW:
   ld a,(GLB)
   ld b,a         ; B as it came
   ld a,(GLW)
@@ -345,7 +539,33 @@ GLCW2:
   cp (hl)
   ret z          ; the last word
   inc a
-  jr GLCW1
+  jp GLCW1
+
+; Vertical address for valid GLY=0..63:
+; rows 32..63 are rows 0..31 of words
+; 8..15. Bit 7 set. GLCC's result.
+; Keeps BC/DE/HL.
+
+glcSetY:
+  ld a,(GLY)
+  and $1F
+  or $80
+  jp GLCC
+
+; Horizontal address for valid GLW=0..7,
+; plus 8 for GLY=32..63, after the
+; vertical. Bit 7 set. GLCC's result.
+; Keeps BC/DE. Leaves HL at GLW.
+
+glcSetX:
+  ld a,(GLY)
+  rrca
+  rrca
+  and 8          ; the lower half
+  ld hl,GLW
+  or (hl)
+  or $80
+  jp GLCC
 
 ; HL at GLCSPAN's entry for word GLW.
 ; Changes AF.
@@ -360,94 +580,44 @@ GLSPAN:
   inc h          ; table page carry
   ret
 
-; Address valid GLY=0..63/GLW=0..7.
-; Lower rows subtract 32 from vertical
-; and add 8 to horizontal: rows 32..63
-; map to rows 0..31, words 8..15.
-; Set bit 7 on both, vertical first.
-; Final Z/NZ is horizontal only.
-; Changes AF/B. Keeps C/DE/HL.
-
-GLCSETA:
-  ld a,(GLY)
-  ld b,0
-  cp 32
-  jr c,GLCSU
-  sub 32
-  ld b,8
-
-GLCSU:
-  or $80
-  call GLCC
-  ld a,(GLW)
-  add a,b
-  or $80
-  jp GLCC
-
-; Compose word GLW=0..7 at GLY=0..63
-; from GLCACH, which GLFILL filled for
-; this word. Returns DE pixels, D
-; left/high. Signed offset=6*first-
-; 16*word. Shift right for positive,
-; left for negative, discard outside
-; bits then OR pieces. A reversed row's
+; OR one cell's pixel row into DE, D
+; left/high. BC at its GLCACH byte, A
+; its signed offset from the word's
+; edge in pixel pairs, 1..7. Below 4
+; the six pixels shift left from the
+; low byte, 4-A pairs; from 4 they
+; stay in it and shift right, bits
+; outside discarded. A reversed row's
 ; low two bits are dropped here.
-; Changes AF/BC/HL/GLOFF.
+; Changes AF/HL. glcNext alone: BC on
+; eight, the next cell. Changes AF.
 
 GLCCMP:
-  call GLSPAN
-  ld b,(hl)
-  inc hl
-  ld c,(hl)
-  ld a,b
-  add a,a
-  ld l,a
-  add a,a
-  add a,l
-  ld l,a
-  ld a,(GLW)
-  add a,a
-  add a,a
-  add a,a
-  add a,a
-  neg
-  add a,l
-  ld (GLOFF),a
-  ld de,0
-  ld a,(GLY)
-  and 7          ; this pixel row
-  ld hl,GLCACH
-  add a,l
-  ld l,a
-  jr nc,GLCCH    ; cache page carry
-  inc h
-
-GLCCH:
-  push bc
-  push hl
-  ld a,(hl)      ; the glyph's row
-  and $FC        ; six pixels
   ld h,a
-  ld l,0
-  ld a,(GLOFF)
-  or a
-  jr z,GLCCO
-  jp m,GLCCLF
-
-GLCCR:
-  srl h
-  rr l
-  dec a
-  jr nz,GLCCR
-  jr GLCCO
-
-GLCCLF:
-  neg
+  ld a,(bc)      ; the glyph's row
+  and $FC        ; six pixels
+  ld l,a
+  ld a,h
+  ld h,0
+  sub 4
+  jr nc,GLCCR    ; all in the low
+  neg            ; pairs to the left
 
 GLCCLL:
   add hl,hl
+  add hl,hl
   dec a
   jr nz,GLCCLL
+  jr GLCCO
+
+GLCCR:
+  jr z,GLCCO
+
+.right:
+  srl l
+  srl l
+  dec a
+  jr nz,.right
 
 GLCCO:
   ld a,d
@@ -456,15 +626,13 @@ GLCCO:
   ld a,e
   or l
   ld e,a
-  ld a,(GLOFF)
-  add a,6
-  ld (GLOFF),a
-  pop hl
-  ld bc,8        ; the next glyph
-  add hl,bc
-  pop bc
-  dec c
-  jr nz,GLCCH
+
+glcNext:
+  ld a,c
+  add a,8        ; the next glyph
+  ld c,a
+  ret nc
+  inc b          ; cache page carry
   ret
 
 ; For each word: the first character it

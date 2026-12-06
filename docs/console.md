@@ -127,10 +127,15 @@ boot with the Matrix switch off.
 The ST7920 runs in its extended instruction set with graphics on. The
 driver keeps the 168 characters on screen and draws each 16-pixel graphics
 word by composing the glyph rows of the two to four 6-pixel cells that
-overlap it, so no 1 KiB pixel buffer is needed. Writing a character redraws
-the words its cell touches; scrolling moves the text and redraws each row,
-about 0.25 s at 4 MHz. Every access waits for the busy flag, bounded at 256 polls;
-a byte the controller is not ready for by then is dropped, not sent.
+overlap it, so no 1 KiB pixel buffer is needed. The panel can't be read back,
+so the driver takes it to show the text it keeps: writing a character redraws
+the words its cell touches, and nothing when the cell already holds it;
+scrolling moves the text and redraws, in each row, only the words with a
+changed character, and a row cleared to its end has its blank words written
+as zeros without composing them. A scroll of a screen of full rows, every word
+changed, takes about 0.23 s at 4 MHz. Every access waits for the busy flag,
+bounded at 256 polls; a byte the controller is not ready for by then is
+dropped, not sent.
 
 ## VDP
 
