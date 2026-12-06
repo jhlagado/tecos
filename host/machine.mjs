@@ -430,6 +430,27 @@ export class Machine {
     return [0, 1, 2, 3].map((r) => String.fromCharCode(...l.slice(r * 20, r * 20 + 20)).trimEnd());
   }
 
+  /**
+   * The HD44780's cursor: "blink" for the blinking block, which the pager
+   * shows on the LCD console while a page waits for its key, "underline" for
+   * the underline alone, the input wait's cursor, or "off"; and the cell it
+   * is on, row and column, from the controller's address.
+   */
+  lcdCursor() {
+    const s = this.tec1g.state.lcdCtrl;
+    const mode = s.lcdCursorBlink ? "blink" : s.lcdCursorOn ? "underline" : "off";
+    const a = s.lcdAddr & 0x7f;
+    const row = [0x00, 0x40, 0x14, 0x54].findLastIndex((base) => a >= base && a < base + 20);
+    const col = row < 0 ? -1 : a - [0x00, 0x40, 0x14, 0x54][row];
+    return { mode, row, col };
+  }
+
+  /** True while the ROM's pager waits for a key: at [more], or on the LCD with its blinking block. */
+  paging(from = 0) {
+    if (!this.waitingForInput()) return false;
+    return /\[more\]$/.test(this.text(from)) || (this.consoleDisplay() === "lcd" && this.lcdCursor().mode === "blink");
+  }
+
   /** Serial bytes as text. */
   serialText(from = 0) {
     return toLatin1(Uint8Array.from(this.serial.slice(from)));

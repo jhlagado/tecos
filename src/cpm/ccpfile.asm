@@ -35,14 +35,17 @@ DIRWILD:
   djnz DIRWILD
 
 ; Set DMA=LOADBUF and clear
-; DIRCOL/DIRNUM. Use
-; DIRNCOL=max(1,floor(width/13)), with
-; VWID=0 meaning 80. A formatted entry
-; uses up to 12 positions plus an
-; inter-entry space. PGINIT sets up the
-; pager and gives that width. Search
-; first through BDOS 17 and pass result
-; A to DIRLOOP.
+; DIRCOL/DIRNUM. DIRNCOL is the width,
+; VWID with 0 meaning 80. A width that
+; holds two 12-column entries and a
+; space between has fixed columns: a
+; name padded to 12, a space between.
+; A narrower one, the LCD's 20 or the
+; GLCD's 21, packs the names: each as
+; NAME.TYP, a space between. Either
+; way a row takes entries while the
+; next fits. Search first through BDOS
+; 17 and pass result A to DIRLOOP.
 
 DIRREADY:
   call SETLB     ; search DMA LOADBUF
@@ -58,20 +61,7 @@ DIRREADY:
   ld a,80        ; serial width 80
 
 DIRW80:
-  ld b,$FF       ; columns that fit
-
-DIRWDIV:
-  inc b
-  sub 13         ; 12 plus separator
-  jr nc,DIRWDIV
-  ld a,b
-  or a           ; width below 13
-  jr nz,DIRWOK
-  inc a          ; minimum one column
-
-DIRWOK:
-
-  ld (DIRNCOL),a
+  ld (DIRNCOL),a ; the width
   call DOSSEQ    ; first public match
   DB 17*2+0      ; 17: CMDFCB
 
@@ -81,14 +71,12 @@ DIRWOK:
 ; bit 7 (system) without changing the
 ; visible count.
 ; For a visible entry save its pointer
-; until DIRNAME. DIRCOL=0 starts a row.
-; Otherwise print one separator. Pager
-; abort abandons that word until
-; MAINLOOP resets SP.
+; until DIRNAME. Pager abort abandons
+; that word until MAINLOOP resets SP.
 
 DIRLOOP:
   inc a          ; FFh: search ended
-  jr z,DIRDONE
+  jp z,DIRDONE
   dec a
   rrca           ; slot 0..3 times 32:
   rrca           ; its offset in the
@@ -104,32 +92,63 @@ DIRLOOP:
   pop hl
   jr nz,DIRNEXT  ; hidden: no count
   push hl        ; entry until DIRNAME
-  ld a,(DIRCOL)  ; columns remaining
-  or a
-  jr z,DIRHEAD   ; new visible row
-  ld e,SPACE     ; inter-entry separator
-  call PUTCHAR
-  jr DIRNAME
 
-; Start a row with DIRCOL=DIRNCOL. The
-; first visible row needs no leading
-; newline. Later rows use PGCRLF. Carry
-; enters STARTED with the saved entry
-; pointer abandoned until MAINLOOP
-; resets SP.
+; C: the entry's width, as DIRNAME
+; prints it: its bytes but spaces, and
+; with a type a dot. Fixed columns take
+; 12.
+
+  ld bc,11*256   ; 11 bytes, none yet
+
+DIRLEN:
+  inc hl         ; the user's passed
+  ld a,(hl)
+  and $7F
+  cp SPACE
+  jr z,DIRLEN1   ; a space: none
+  inc c
+  ld a,b
+  cp 3           ; the type's first?
+  jr nz,DIRLEN1
+  inc c          ; its dot
+
+DIRLEN1:
+  djnz DIRLEN
+  ld a,(DIRNCOL)
+  ld d,a         ; the width
+  cp 25          ; two of 12 and one?
+  jr c,DIRHEAD   ; no: packed
+  ld c,12        ; fixed: 12
+
+; DIRCOL is the row's columns so far, 0
+; before the first. The entry goes on
+; the row with a space before it if it
+; fits, else on a new row: the first
+; visible row needs no leading newline,
+; later rows use LSTCRLF. Carry enters
+; STARTED with the saved entry pointer
+; abandoned until MAINLOOP resets SP.
 
 DIRHEAD:
-
-  ld a,(DIRNCOL)
-  ld (DIRCOL),a
-  ld hl,(DIRNUM)
-  ld a,h
-  or l
+  ld hl,DIRCOL
+  ld a,(hl)      ; the row's so far
+  ld (hl),c      ; a new row's
+  or a
   jr z,DIRNAME   ; first row: no newline
+  add a,c
+  cp d           ; with a space, fits?
+  jr c,DIRSEP    ; on this row
   call LSTCRLF   ; listing row break
 
 STARTC:
   jp c,STARTED   ; abort abandons word
+  jr DIRNAME
+
+DIRSEP:
+  inc a          ; and the space
+  ld (hl),a
+  ld e,SPACE     ; inter-entry separator
+  call PUTCHAR
 
 ; Print the saved entry and increment
 ; visible DIRNUM. Skip its user byte,
@@ -160,16 +179,21 @@ DIRNAME:
   ld b,3         ; positive type length
   call PUTTRIM   ; print masked type
 
-; After an entry decrement DIRCOL. The
-; row's last column skips padding.
-; Others add spaces until C=12. The next
+; With fixed columns, an entry with room
+; for another after it on the row adds
+; spaces until C=12; the row's last and
+; packed names have none. The next
 ; visible entry supplies its separate
 ; one-space separator.
 
 DIRPAD:
-  ld hl,DIRCOL   ; one fewer column
-  dec (hl)
-  jr z,DIRNEXT   ; last column: no pad
+  ld a,(DIRNCOL) ; the width
+  cp 25
+  jr c,DIRNEXT   ; packed: no pad
+  ld hl,DIRCOL
+  sub (hl)       ; the columns left
+  cp 13          ; another 12 and one?
+  jr c,DIRNEXT   ; last column: no pad
 
 DIRPADC:
   ld a,c         ; current printed width
@@ -188,7 +212,7 @@ DIRPADC:
 DIRNEXT:
   call DOSSEQ    ; public continuation
   DB 18*2+0      ; 18: CMDFCB
-  jr DIRLOOP
+  jp DIRLOOP
 
 ; Finish DIR: complete the last row
 ; through PGCRLF and allow pager abort

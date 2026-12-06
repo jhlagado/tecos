@@ -249,7 +249,10 @@ TN_PARSE EQU 18
 ; PAGE: E through the ROM's pager, as
 ; TYPE and DIR use it: the row and
 ; column kept, [more] one row short of
-; a full screen. Carry: the listing
+; a full screen; on the LCD console a
+; page is its four rows and the pause
+; is the panel's blinking block on its
+; last cell. Carry: the listing
 ; stopped, ^C also dropping the rest of
 ; the line. Each prompt starts a page.
 ; Added at ABI minor 6.

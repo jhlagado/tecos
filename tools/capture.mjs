@@ -21,9 +21,10 @@
 // For a sequence of arrows, the fallback waits for a tenth of a second
 // without a matrix scan.
 //
-// A listing that fills the screen stops at [more] and waits for a key; the
-// run stops there too, and the next LINE is "@key X" for the next screen or
-// ^C to end the listing. The wait for a prompt ends at output ending in a
+// A listing that fills the screen stops at [more] and waits for a key, or on
+// the LCD with the panel's blinking block on its last cell; the run stops
+// there too, and the next LINE is "@key X" for the next screen or ^C to end
+// the listing. The wait for a prompt ends at output ending in a
 // drive letter, an optional volume label and >, so a program that prints such text without a prompt
 // ends the wait early.
 //
@@ -118,7 +119,7 @@ function finishKeys(line, waitForScan = false) {
 const atPrompt = (from) => () => {
   m.pumpInput();
   if (m.pending?.length) return false;
-  if (m.waitingForInput() && /\[more\]$/.test(m.text(from))) return true;
+  if (m.paging(from)) return true;
   return m.ready() && /(?:^|\r\n)\d*[A-P](?::[^\r\n>]*)?>$/.test(m.text(from));
 };
 // A card that won't mount stops at the diagnostic prompt instead, "R retry> "

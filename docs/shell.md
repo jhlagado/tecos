@@ -4,7 +4,8 @@ The CCP in ROM holds the primitives a prompt needs. It runs a `.COM` or a
 `.SVC`, changes drive, and has CP/M's built-ins `DIR`, `ERA`, `REN` and
 `TYPE`, with `CON`, `CD`, `UNLOAD` and `CLS`. Its prompt shows the drive's
 volume, `A:SYSTEM>`; its line input keeps a history, recalled with Up/Down and
-^W/^N; and `TYPE` and `DIR` pause at `[more]` one row short of a full screen.
+^W/^N; and `TYPE` and `DIR` pause at `[more]` one row short of a full screen,
+or on the LCD after all four rows, with its blinking block.
 It reads one line of `A:STARTUP.CMD` after a reset.
 
 `SHELL.SVC` is a resident service that takes over the prompt through the
@@ -60,7 +61,9 @@ The bare prompt behaves as a CP/M 2.2 CCP:
 - A function 47 line is echoed after the prompt and runs whole, as one
   command: `TYPE X!TYPE Y` is `TYPE` with the tail `X!TYPE Y`.
 - `DIR` is the ROM's wide listing, and it and `TYPE` pause at `[more]` as
-  with the shell.
+  with the shell. The wide listing pads each name to 12 columns where two
+  such columns fit, and on the LCD's 20 columns or the GLCD's 21 packs them,
+  `NAME.TYP` with a space between, a new row when the next would not fit.
 - The prompt is the same with the shell and without: the drive and its
   volume, `A:SYSTEM>`, or `C:>` for a drive with none. `CD` queries, lists
   and changes directory selections; `ECHO` and `PAUSE` require the shell.
@@ -243,8 +246,10 @@ and the drive's volume. Hidden (SYS) files are omitted, as in the ROM's
 nothing, the summary says `0 files, 0 bytes` with the free space, and `DIR`
 succeeds; the ROM's `DIR` says `0 files` and its free space. Rows retain the existing
 two-group directory order. A row remains 20 columns, within the LCD's 20 and the GLCD's 21,
-and long listings stop at `[more]`. `DIR /W` goes directly to the ROM's wide
-listing, with no overlay read; with no shell, `DIR` is the ROM's listing too.
+and long listings stop at `[more]`, or on the LCD at its blinking block after
+four rows. `DIR /W` goes directly to the ROM's wide listing, with no overlay
+read; with no shell, `DIR` is the ROM's listing too. On the LCD and the GLCD
+the wide listing packs the names, two or three to a row.
 
 **Its cost.** A first search combines each name's extent sizes in a table.
 Two more searches then produce the rows, with no BDOS 35 scan and search
@@ -295,7 +300,11 @@ Both are the ROM's, at the bare prompt and under the shell alike.
   console's size (80 by 24 on the serial terminal). Each prompt starts a new
   page. At `[more]` any key goes on; Esc or Q stops the listing; ^C stops it
   and drops the rest of the line. The shell's own `DIR` pages through it, as
-  `TN_PAGE`.
+  `TN_PAGE`. On the LCD's console, where `[more]` would take one of four
+  rows, a page is all four: the pager stops before the line feed that would
+  scroll the first away and blinks the controller's block cursor on the
+  bottom-right cell until the key, whose meaning is the same
+  ([console.md](console.md#lcd)).
 - The history keeps the lines typed at the prompt, 96 bytes of them with a
   zero after each; ^W shows the one before and ^N the one after. A line equal
   to the newest is not kept again, nor one of 95 characters or more, which

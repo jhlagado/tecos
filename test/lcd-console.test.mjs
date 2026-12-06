@@ -66,28 +66,136 @@ test("with the Matrix switch off the console is serial and the LCD the status di
   assert.deepEqual(m.lcdScreen(), ["Tecos 0.1  TEC-1G", "A: SYSTEM", "B: WORK", ""]);
 });
 
-test("a long line wraps at 20 columns, and the shell's DIR and TYPE stop at [more] a row short of the four", () => {
+/** Run until M waits at a pause or a prompt after output from AT. */
+function settle(m, at, what) {
+  m.runUntil(() => m.ready() || m.paging(at), 300_000_000, what);
+}
+
+/** The pages a listing shows on the LCD from typing CMD: each page's four rows and the cursor while it waits, the key a space each time. */
+function pages(m, cmd) {
+  const at = m.output.length;
+  m.type(`${cmd}\r`);
+  const out = [];
+  for (;;) {
+    settle(m, at, `${cmd}'s next page`);
+    if (m.ready()) return { pages: out, end: m.lcdScreen(), text: m.text(at) };
+    out.push({ rows: m.lcdScreen(), cursor: m.lcdCursor() });
+    m.type(" ");
+  }
+}
+
+test("a long line wraps at 20 columns; TYPE and the shell's DIR page all four rows, the pause the blinking block on the last cell, not [more]", () => {
   const long = "abcdefghijklmnopqrstuvwxyz0123";
   const files = { "LONG.TXT": text([long]), "LINES.TXT": text(Array.from({ length: 9 }, (_, i) => `line ${i + 1}`)) };
   for (let i = 0; i < 8; i += 1) files[`F${i}.DAT`] = new Uint8Array(128);
-  const m = board(card([], files));
+  const image = withShell(standardCard());
+  for (const [name, bytes] of Object.entries(files)) volume(image, "A").write(name, bytes);
+  const m = board(image);
   m.command("TYPE LONG.TXT");
   assert.deepEqual(m.lcdScreen(), ["XT", "abcdefghijklmnopqrst", "uvwxyz0123", "A:SYSTEM>"], "the command's line and the file's each on two rows");
+
   const at = m.output.length;
   m.type("TYPE LINES.TXT\r");
-  m.runUntil(() => m.waitingForInput() && /\[more\]$/.test(m.text(at)), 200_000_000, "[more]");
-  assert.deepEqual(m.lcdScreen(), ["line 1", "line 2", "line 3", "[more]"], "three lines and the pause");
+  settle(m, at, "TYPE's first pause");
+  assert.ok(!m.ready(), "TYPE waits");
+  assert.deepEqual(m.lcdScreen(), ["line 1", "line 2", "line 3", "line 4"], "four lines, the command's row scrolled away");
+  assert.deepEqual(m.lcdCursor(), { mode: "blink", row: 3, col: 19 }, "the blinking block on the bottom-right cell");
+  assert.doesNotMatch(m.text(at), /\[more\]/, "no [more] on the LCD");
   m.type(" ");
-  m.runUntil(() => m.waitingForInput() && /\[more\]$/.test(m.text(at).slice(-8)) && m.lcdScreen()[0] === "line 4", 200_000_000, "the next [more]");
-  assert.deepEqual(m.lcdScreen(), ["line 4", "line 5", "line 6", "[more]"]);
-  while (!m.ready()) {
-    m.type(" ");
-    m.runUntil(() => m.waitingForInput(), 200_000_000, "the next key wait");
+  m.runUntil(() => m.lcdCursor().mode !== "blink", 200_000_000, "the key taken");
+  assert.equal(m.lcdCursor().mode, "off", "the block off after the key");
+  assert.equal(m.read(m.sym("VCURV")), 0, "the terminal's cursor state clear for output");
+  settle(m, at, "TYPE's second pause");
+  assert.deepEqual(m.lcdScreen(), ["line 5", "line 6", "line 7", "line 8"], "the next four");
+  assert.equal(m.lcdCursor().mode, "blink");
+  m.type(" ");
+  m.runUntil(() => m.ready(), 200_000_000, "the prompt");
+  assert.deepEqual(m.lcdScreen(), ["line 7", "line 8", "line 9", "A:SYSTEM>"]);
+  assert.equal(m.lcdCursor().mode, "underline", "the prompt's own cursor, the underline");
+  assert.match(m.text(at), /line 4\r\nline 5/, "nothing between the pages but the line's end");
+
+  const dir = pages(m, "DIR");
+  assert.equal(dir.pages.length, 3, "a blank row, twelve files and the summary's rows, four rows a page");
+  for (const p of dir.pages) assert.deepEqual(p.cursor, { mode: "blink", row: 3, col: 19 });
+  assert.deepEqual(dir.pages.map((p) => p.rows.map((r) => r.slice(0, 11).trim())), [
+    ["", "SHELL.SVC", "STARTUP.CMD", "LONG.TXT"],
+    ["LINES.TXT", "F0.DAT", "F1.DAT", "F2.DAT"],
+    ["F3.DAT", "F4.DAT", "F5.DAT", "F6.DAT"],
+  ], "the first page the shell's blank row and three files, then four files a page");
+  assert.match(dir.pages[1].rows[3], /^F2\.DAT {11}128$/, "a full 20-column row");
+  assert.doesNotMatch(dir.text, /\[more\]/);
+  assert.equal(dir.end[3], "A:SYSTEM>");
+  assert.equal(m.lcdCursor().mode, "underline");
+
+  const stop = m.output.length;
+  m.type("TYPE LINES.TXT\r");
+  settle(m, stop, "TYPE's pause");
+  m.type("\x1b");
+  m.runUntil(() => m.ready(), 200_000_000, "the prompt after Esc");
+  assert.deepEqual(m.lcdScreen(), ["line 2", "line 3", "line 4", "A:SYSTEM>"], "Esc stops the listing, as at [more]");
+  assert.equal(m.lcdCursor().mode, "underline", "and the block is off");
+  assert.equal(m.output.slice(stop).filter((b) => b === 0x1b).length, 0, "Esc not echoed");
+});
+
+test("DIR /W on the LCD packs the names, a space between, a new row when the next won't fit, and pages four rows", () => {
+  const files = { "SAMPLE.ASM": new Uint8Array(128), "TAS.COM": new Uint8Array(128), "A.B": new Uint8Array(128), "LONGNAME.TXT": new Uint8Array(128), NOTYPE: new Uint8Array(128) };
+  for (let i = 0; i < 9; i += 1) files[`F${i}.DAT`] = new Uint8Array(128);
+  const image = withShell(standardCard());
+  for (const [name, bytes] of Object.entries(files)) volume(image, "A").write(name, bytes);
+  const m = board(image);
+  const dir = pages(m, "DIR /W");
+  for (const p of dir.pages) assert.deepEqual(p.cursor, { mode: "blink", row: 3, col: 19 }, "each page waits with the block");
+  assert.deepEqual(dir.pages.map((p) => p.rows), [
+    ["SHELL.SVC", "STARTUP.CMD", "SAMPLE.ASM TAS.COM", "A.B LONGNAME.TXT"],
+    ["NOTYPE F0.DAT F1.DAT", "F2.DAT F3.DAT F4.DAT", "F5.DAT F6.DAT F7.DAT", "F8.DAT"],
+  ], "names packed two or three to a row, a 20-column row full");
+  assert.deepEqual(dir.end, ["F5.DAT F6.DAT F7.DAT", "F8.DAT", "16 files, 982K free", "A:SYSTEM>"]);
+  const rows = dir.pages.flatMap((p) => p.rows);
+  for (let i = 0; i + 1 < rows.length; i += 1) {
+    assert.ok(rows[i].length <= 20, rows[i]);
+    assert.ok(rows[i].length + 1 + rows[i + 1].split(" ")[0].length > 20, `${rows[i]} had room for the next`);
   }
-  const dir = m.output.length;
+  assert.doesNotMatch(dir.text, /\[more\]|  /, "no [more], no padding");
+});
+
+test("the bare ROM's DIR on the LCD is the packed listing, paged at four rows", () => {
+  const image = standardCard();
+  for (let i = 0; i < 12; i += 1) volume(image, "A").write(`FILE${i}.TXT`, new Uint8Array(128));
+  const m = board(image);
+  const dir = pages(m, "DIR");
+  assert.deepEqual(dir.pages.map((p) => p.rows), [["FILE0.TXT FILE1.TXT", "FILE2.TXT FILE3.TXT", "FILE4.TXT FILE5.TXT", "FILE6.TXT FILE7.TXT"]]);
+  assert.deepEqual(dir.pages[0].cursor, { mode: "blink", row: 3, col: 19 });
+  assert.deepEqual(dir.end, ["FILE10.TXT", "FILE11.TXT", "12 files, 992K free", "A:SYSTEM>"], "FILE10.TXT FILE11.TXT is 21 columns: a row each");
+});
+
+test("wide consoles keep [more] a row short of the screen and DIR /W's 12-column layout", () => {
+  const image = withShell(standardCard());
+  for (let i = 0; i < 30; i += 1) volume(image, "A").write(`F${String(i).padStart(2, "0")}.DAT`, new Uint8Array(128));
+  volume(image, "A").write("LINES.TXT", text(Array.from({ length: 30 }, (_, i) => `line ${i + 1}`)));
+  const { rom, symbols } = romFor();
+  const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK });
+  m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 300_000_000 });
+  m.runUntil(() => m.ready(), 300_000_000, "the first prompt");
+  assert.equal(m.consoleDisplay(), "serial");
+  let at = m.output.length;
+  m.type("TYPE LINES.TXT\r");
+  settle(m, at, "[more]");
+  assert.match(m.text(at), /line 23\r\n\[more\]$/, "23 lines, then [more] on the 24th row");
+  m.type(" ");
+  m.runUntil(() => m.ready(), 200_000_000, "the prompt");
+  assert.match(m.text(at), /\[more\]\r {6}\rline 24\r\n/, "[more] erased, the next page after it");
+  at = m.output.length;
+  m.type("DIR /W\r");
+  settle(m, at, "the prompt");
+  assert.match(m.text(at), /\r\nSHELL\.SVC    STARTUP.CMD  F00\.DAT      F01\.DAT      F02\.DAT      F03\.DAT\r\nF04\.DAT /, "six 12-column names a row at 80 columns, a space between");
+  assert.match(m.text(at), /F28\.DAT      F29\.DAT      LINES\.TXT {3}\r\n33 files/, "the last row's last name padded, as before");
+  at = m.output.length;
   m.type("DIR\r");
-  m.runUntil(() => m.waitingForInput() && /\[more\]$/.test(m.text(dir)), 200_000_000, "DIR's [more]");
-  assert.equal(m.lcdScreen()[3], "[more]", "DIR pauses on the fourth row");
+  settle(m, at, "DIR's [more]");
+  assert.match(m.text(at), /\r\nF19\.DAT {10}128\r\n\[more\]$/, "the shell's DIR: the command's row, its blank row and 21 files, then [more]");
+  m.type("q");
+  m.runUntil(() => m.ready(), 200_000_000, "the prompt after Q");
+  assert.equal(m.tec1g.state.lcdCtrl.lcdCursorBlink, false, "no block on a serial console");
 });
 
 test("TN_LSAV lends the panel: console output goes to the text alone until it comes back, then the rows are the console's", () => {

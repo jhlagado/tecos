@@ -22,7 +22,7 @@ The two-volume reference card, with no drives field, instead has
 B8F5h and 47093 bytes bare. The word at 0001h points into the RAM BIOS table at
 BF00h.
 
-## ROM (16151 of 16384 bytes used, 233 free)
+## ROM (16229 of 16384 bytes used, 155 free)
 
 | Addresses | Bytes | Region |
 | --- | ---: | --- |

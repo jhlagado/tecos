@@ -165,6 +165,16 @@ column 0 of a blank row, so no blank row costs one of the four; a command that
 leaves the cursor in a row that still holds text, as Return alone does, gets
 its new line.
 
+The pager gives a listing all four rows: `TYPE` and `DIR` stop with the fourth
+row written, before the line feed that would scroll the first away, and the
+controller's blinking block on the bottom-right cell marks the pause, in place
+of `[more]`, which would take a row. The block is not the underline the
+console's cursor uses, and it covers no text for good: on a full last row it
+alternates with that row's last character. Any key goes on, the block goes
+off, and a new page starts; Esc, Q and ^C stop as at `[more]`. `DIR /W` on 20
+columns packs the names, `NAME.TYP` with a space between, so `SAMPLE.ASM
+TAS.COM` share a row.
+
 A program that writes the LCD through the hardware services while it is the
 console shares it with the console: the console writes only the cells whose
 text it changes, so the program's text stays until warm boot, which sets the
@@ -235,9 +245,12 @@ A program can claim the VDP with `TN_VIDEO` whether or not the driver is
 loaded: the claim needs only the cold probe. With no driver, the release
 restores nothing, so a program that drew on the VDP leaves its picture there.
 
-Under `SHELL.SVC`, `TYPE` and `DIR` use the display size, from `TN_INFO`, to pause
-with `[more]` one line short of a full screen ([shell.md](shell.md)). With no
-shell they list without pausing.
+`TYPE` and `DIR`, the ROM's and the shell's, use the display size to pause
+with `[more]` one line short of a full screen, with or without the shell
+([shell.md](shell.md)); on the LCD's console a page is all four rows and the
+pause shows no word ([LCD](#lcd)). `DIR /W`, the ROM's listing, pads each name
+to 12 columns where two such columns fit, and on the LCD's 20 columns or the
+GLCD's 21 packs the names, a space between.
 
 The display size is published in the table at `C003h` (the word at
 `INFO`, service 0, returns columns in L and rows in H), so programs such as an editor can lay out
