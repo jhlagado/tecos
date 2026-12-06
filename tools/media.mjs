@@ -315,11 +315,12 @@ async function main() {
   // BAZ fba1c2e; 36 adds LIFE.ASM to BASIC; 37 puts NO OVERLAY on its own
   // line and has SAMPLE.ASM's comments name major 6; 38 has VDP.SVC in
   // place of GLCD.SVC, the GLCD's console now the ROM's (KD-485), and takes
-  // LIFE and BOUNCE naming the VDP record from BAZ 14a6982.
+  // LIFE and BOUNCE naming the VDP record from BAZ 14a6982; 39 takes TBUG
+  // a8e6b7a, whose W saves the program over its COM file.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "38",
+    revision: "39",
     name: "Tecos starter",
     instruction: "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, TED, VDP.SVC and the TBUG debugger. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where the GLCD is the console, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
