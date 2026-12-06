@@ -122,8 +122,10 @@ function underTas(equs, main, files, length) {
 // service, by length and SHA-256: a change to either source, or to TAS,
 // shows here. Each body, after the header the .SVC writer fills in, is also
 // compared with the same assembly by TAS on the host, so a source edit fails
-// only on the pin.
-const VDP_FLAT = { bytes: 759, sha256: "3564617888fcfa557fa2bdb82452d54cce137aa40d57f9e4d2eca038720b867e" };
+// only on the pin. VDP.SVC's was 759 bytes (3564617...) until KD-488, when
+// its REMOVE stopped asking INFO for a GLCD console: UC1: is the LCD's or
+// GLCD.SVC's, so the CON: field goes back to UC1: always, 10 bytes fewer.
+const VDP_FLAT = { bytes: 749, sha256: "8a28e3acbfa864dec8741ec381d5c32dc8ca9e6f61af0953bf5f075b0d2956ed" };
 const SVCDEMO_FLAT = { bytes: 56, sha256: "f95a1d5d3b7e6e25f6c201f055e769977ae94f756f52145205f3a32135c9bf4e" };
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 

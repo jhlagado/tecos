@@ -172,13 +172,18 @@ export function card(files = {}, image = standardCard()) {
   return image;
 }
 
-/** A machine at its first prompt, with ROM and SYMBOLS in place of the build's when given. OPTS as Machine's. */
-export function machine(image, { rom, symbols, tms = false, matrix = false, width = 80, ...opts } = {}) {
+/**
+ * A machine at its first prompt, with ROM and SYMBOLS in place of the build's
+ * when given. DISPLAY as withDisplay's: "glcd" puts GLCD.SVC on the card and
+ * fits the GLCD, and the prompt waited for is then GLCD.SVC's. OPTS as
+ * Machine's.
+ */
+export function machine(image, { rom, symbols, tms = false, matrix = false, width = 80, display, glcd = display === "glcd", ...opts } = {}) {
   const built = romFor();
-  if (image) withDisplay(image, { tms, matrix, width });
-  const m = new Machine({ rom: rom ?? built.rom, symbols: symbols ?? built.symbols, sdImage: image, tms, matrix, clock: TEST_CLOCK, ...opts });
+  if (image) withDisplay(image, { tms, matrix, width, display });
+  const m = new Machine({ rom: rom ?? built.rom, symbols: symbols ?? built.symbols, sdImage: image, tms, matrix, glcd, clock: TEST_CLOCK, ...opts });
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 400_000_000 });
-  m.runUntil(() => m.ready(), 400_000_000, "the first prompt");
+  m.runUntil(() => m.ready() && (display !== "glcd" || !matrix || m.consoleDisplay() === "glcd"), 400_000_000, "the first prompt");
   // Speaker edges: changes of bit 7 in writes to port 01h.
   m.edges = 0;
   let last = 0;

@@ -1,7 +1,10 @@
 // What the web host needs of a card: the startup file's display pieces and a
-// word for a card that can't drive the display chosen. The GLCD's console is
-// the ROM's (KD-485), so the page writes no line for it; the VDP's is VDP.SVC,
-// which a CON VDP WIDTH line loads and sets for every explicit selection.
+// word for a card that can't drive the display chosen. The display is one of
+// DISPLAYS: "lcd", the ROM's own console on the 20x4 LCD, for which the page
+// writes no line, so a card with no display line boots to the LCD; "glcd",
+// GLCD.SVC's, which a CON GLCD line loads and selects; and "tms", the VDP's,
+// VDP.SVC's, which a CON VDP WIDTH line loads and sets. WIDTH is the VDP's
+// alone (Origo P3 KD-488).
 
 import { findVolume, parseContainer, volumePayload } from "../tools/lib/container.mjs";
 import { CpmError, CpmVolume } from "../tools/lib/cpmfs.mjs";
@@ -9,11 +12,12 @@ import { DHLEN, entersOnInstall, FORMAT } from "../tools/lib/svc-format.mjs";
 import { fromLatin1, toLatin1 } from "../tools/lib/bytes.mjs";
 
 // A display piece of a startup line, under either type: a card whose files were
-// renamed by hand still has its .DRV lines, an older card its PICO.SVC or
-// GLCD.SVC, and a newer one VDP.SVC; and a width line, the page's own CON VDP
-// (an older card's CON PICO) or a user's CON CRT, which would override the
-// selector's width if it stayed.
-const DISPLAY_PIECE = /^:?((PICO(40|32)?|VDP|GLCD)\.(SVC|DRV)|CON +(PICO|VDP|CRT):? +\d+)$/i;
+// renamed by hand still has its .DRV lines, an older card its PICO.SVC, and a
+// newer one VDP.SVC and GLCD.SVC; a width line, the page's own CON VDP (an
+// older card's CON PICO) or a user's CON CRT, which would override the
+// selector's width if it stayed; and a selection, the page's CON GLCD or a
+// user's CON VDP, CRT, LCD or UC1, which would override the selector's display.
+const DISPLAY_PIECE = /^:?((PICO(40|32)?|VDP|GLCD)\.(SVC|DRV)|CON +(PICO|VDP|CRT):? +\d+|CON +(VDP|CRT|GLCD|LCD|UC1):?)$/i;
 const OLD_DISPLAY = /^(PICO(40|32)?|VDP|GLCD)\.DRV$/;
 
 /** A:'s volume, read-only as its descriptor says. Its files are user 0's: the ROM loads from there. */
@@ -24,8 +28,14 @@ function driveA(image) {
 }
 const userZero = (a) => a.list({ user: 0 });
 
-/** The file a card needs for DISPLAY, "tms" or "glcd": none for the ROM's console. */
-export const displayFile = (display) => (display === "tms" ? "VDP.SVC" : null);
+/** The page's displays: the ROM's LCD console, GLCD.SVC's and VDP.SVC's. */
+export const DISPLAYS = ["lcd", "glcd", "tms"];
+
+/** The file a card needs for DISPLAY: none for the LCD, the ROM's console. */
+export const displayFile = (display) => ({ tms: "VDP.SVC", glcd: "GLCD.SVC" })[display] ?? null;
+
+/** STARTUP.CMD's line for DISPLAY at WIDTH, the VDP's alone; none for the LCD. */
+export const displayLine = (display, width = 80) => ({ tms: `CON VDP ${width}`, glcd: "CON GLCD" })[display] ?? null;
 
 /** Why the card can't show DISPLAY, or null. */
 export function cardProblem(image, display) {
@@ -197,7 +207,8 @@ function withoutDisplay(lines) {
 
 /**
  * Make STARTUP.CMD's first lines SHELL.SVC and DISPLAY's, leaving the rest:
- * none for the GLCD, the ROM's console, and CON VDP WIDTH for every VDP width.
+ * none for the LCD, the ROM's console, CON GLCD for the GLCD and CON VDP WIDTH
+ * for every VDP width.
  * The ROM runs the first line only and the shell the rest, so a card without
  * SHELL.SVC gets the display's line first. True if it changed.
  */
@@ -208,9 +219,11 @@ export function setDisplayLine(image, display, width = 80) {
   const shell = files.some((f) => f.name === "SHELL.SVC");
   const old = had ? toLatin1(a.read("STARTUP.CMD")).split("\x1a")[0] : "";
   const rest = withoutDisplay(old.split(/\r?\n/));
-  // The chosen display's line alone: CON VDP loads VDP.SVC itself, and a
-  // VDP.SVC line on the page's board with both would only give way.
-  const display1 = display === "tms" ? [`CON VDP ${width}`] : [];
+  // The chosen display's line alone: CON VDP and CON GLCD load their services
+  // themselves, and the other's .SVC line on a board with both would only give
+  // way, or take the console from the LCD.
+  const line = displayLine(display, width);
+  const display1 = line ? [line] : [];
   const first = shell ? ["SHELL.SVC", ...display1] : display1;
   const text = [...first, ...rest].map((l) => `${l}\r\n`).join("");
   if (text === old) return false;

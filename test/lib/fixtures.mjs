@@ -31,6 +31,18 @@ export const beforeLcdApi = (text) => text.replace(
   .replace(/^; LCD state for a debugger,[\s\S]*?\nTNLSAV EQU 27\n\n/m, "")
   .replace(/TNCOUNT EQU 2[678]/, "TNCOUNT EQU 22");
 
+/**
+ * TEXT, an abi.inc, with ABI 6.6's display flags taken back (KD-488): HWBLCD
+ * back to the retired clock flag HWBRTC, HWBGLCD's comment the ROM GLCD
+ * console's again, and no HWBLCW or HWBVDC. The hash pins on abi.inc's
+ * earlier declarations then hold.
+ */
+export const beforeLcdConsole = (text) => text
+  .replace("HWBGLCD EQU $04  ; GLCD the console", "HWBGLCD EQU $04  ; ROM GLCD console")
+  .replace("HWBLCD EQU $08   ; LCD the console", "HWBRTC EQU $08   ; retired clock-present flag")
+  .replace("HWBLCW EQU $20   ; CON LCD's choice\n", "")
+  .replace("HWBVDC EQU $40   ; VDP the console\n", "");
+
 export const abi5Declarations = (text) => abiDeclarations(text).replace(
   "ABIEND EQU $C00B\n\n\nTEC_SVC EQU $BF40", "ABICALL EQU $C008\n\n\nABIEND EQU $C00B",
 ).replace("; retired clock-present flag", "; cold RTC probe");
@@ -159,6 +171,14 @@ export const service = async (name) => (await makeSvc(resolve(ROOT, "test/progra
 /** VDP.SVC, the VDP console driver, built from services/vdp.asm. */
 export const VDP_SVC = (await makeSvc(resolve(ROOT, "services/vdp.asm"), { work: resolve(ROOT, "build/svc") })).file;
 
+const glcdBuild = await makeSvc(resolve(ROOT, "services/glcd.asm"), { work: resolve(ROOT, "build/svc") });
+
+/** GLCD.SVC, the GLCD console driver, built from services/glcd.asm. */
+export const GLCD_SVC = glcdBuild.file;
+
+/** GLCD.SVC's symbols, each an offset from the first page it is loaded at. */
+export const GLCD_SYMBOLS = glcdBuild.symbols;
+
 /** SHELL.SVC, the resident shell, built from services/shell.asm. */
 export const SHELL_SVC = (await makeSvc(resolve(ROOT, "services/shell.asm"), { work: resolve(ROOT, "build/svc") })).file;
 
@@ -187,33 +207,42 @@ export const fcbType = (m) => String.fromCharCode(...[9, 10, 11].map((i) => m.re
 export const startupFile = (...lines) => Buffer.from(lines.map((l) => `${l}\r\n`).join("") + "\x1a", "latin1");
 
 /**
- * Put a board's display on drive A of IMAGE: with the matrix keyboard alone
- * the GLCD's console is the ROM's and needs nothing; with a VDP too, VDP.SVC
- * and a STARTUP.CMD line CON VDP WIDTH, which loads it and makes the VDP the
- * console at that width. A card that has a STARTUP.CMD keeps it.
+ * Put a board's display on drive A of IMAGE. With the matrix keyboard alone
+ * the console is the ROM's LCD and needs nothing; DISPLAY "glcd" adds
+ * GLCD.SVC and a STARTUP.CMD line GLCD.SVC, which makes the GLCD the console;
+ * with a VDP too (DISPLAY "vdp", the default then), VDP.SVC and a line CON VDP
+ * WIDTH, which loads it and makes the VDP the console at that width. A card
+ * that has a STARTUP.CMD keeps it, but for a shell's, which gets the line
+ * after its others unless one already names the display.
  */
-export function withDisplay(image, { tms = false, matrix = false, width = 80 } = {}) {
-  if (!matrix || !tms) return image;
+export function withDisplay(image, { tms = false, matrix = false, width = 80, display = tms ? "vdp" : "lcd" } = {}) {
+  if (!matrix || display === "lcd" || (display === "vdp" && !tms)) return image;
+  const [file, bytes, line, named] = display === "glcd"
+    ? ["GLCD.SVC", GLCD_SVC, "GLCD.SVC", /GLCD|CON UC1/i]
+    : ["VDP.SVC", VDP_SVC, `CON VDP ${width}`, /VDP|CON CRT/i];
   const a = volume(image, "A");
   const has = (n) => a.list().some((f) => f.name === n);
-  if (!has("VDP.SVC")) a.write("VDP.SVC", VDP_SVC);
+  if (!has(file)) a.write(file, bytes);
   if (!has("STARTUP.CMD")) {
-    a.write("STARTUP.CMD", startupFile(`CON VDP ${width}`));
+    a.write("STARTUP.CMD", startupFile(line));
     return image;
   }
-  // A shell's STARTUP.CMD runs every line: add the VDP's after the others
+  // A shell's STARTUP.CMD runs every line: add the display's after the others
   // unless one already names it.
   const lines = Buffer.from(a.read("STARTUP.CMD")).toString("latin1").split("\x1a")[0].split(/\r?\n/).filter(Boolean);
-  if (/^SHELL\.SVC$/i.test(lines[0] ?? "") && !lines.some((l) => /VDP|CON CRT/i.test(l))) {
-    a.write("STARTUP.CMD", startupFile(...lines, `CON VDP ${width}`));
+  if (/^SHELL\.SVC$/i.test(lines[0] ?? "") && !lines.some((l) => named.test(l))) {
+    a.write("STARTUP.CMD", startupFile(...lines, line));
   }
   return image;
 }
 
-/** Boot a machine to the first CCP prompt. Its clock starts at TEST_CLOCK. */
-export function boot(sdImage, { width = 80, ramFill = 0, highCapacity = true, tms = false, matrix = false, glcd = true, ram96 = false, mains = 2, expands = 2 } = {}) {
+/**
+ * Boot a machine to the first CCP prompt. Its clock starts at TEST_CLOCK. The
+ * board has the GLCD when GLCD is true, by default only for DISPLAY "glcd".
+ */
+export function boot(sdImage, { width = 80, ramFill = 0, highCapacity = true, tms = false, matrix = false, display, glcd = display === "glcd", ram96 = false, mains = 2, expands = 2 } = {}) {
   const { rom, symbols } = romFor();
-  if (sdImage) withDisplay(sdImage, { tms, matrix, width });
+  if (sdImage) withDisplay(sdImage, { tms, matrix, width, display });
   const m = new Machine({ rom, symbols, sdImage, ramFill, highCapacity, tms, matrix, glcd, ram96, mains, expands, clock: TEST_CLOCK });
   m.bootText = m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 80_000_000 });
   m.runUntil(() => m.ready(), 200_000_000, "the first input request");

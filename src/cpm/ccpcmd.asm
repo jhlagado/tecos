@@ -38,7 +38,7 @@ cmdCls:
 ; the name index and the argument
 ; pointer is on the stack. Pop that
 ; pointer to HL, skip C table bytes and
-; retry. Index 6 enters BADCMD.
+; retry. Index 7 enters BADCMD.
 
 CONNO:
   pop hl
@@ -49,20 +49,22 @@ CONSKIP:
   jr nz,CONSKIP
   inc b
   ld a,b
-  cp 6           ; six name records
+  cp 7           ; seven name records
   jr nz,CONNXT
 
 CONBAD:
   jr TOBADCMD    ; CON's refusals
 
 ; CON reports the effective console or
-; selects TTY/CRT/BAT/UC1. GLCD maps to
-; UC1 and VDP to CRT. A colon is
-; optional. An optional two-digit width
-; after CRT/VDP uses the versioned
-; VDPWID entry (KD-174), loading VDP.SVC
-; as CRT does.
-; Match six four-byte CONNAMS records.
+; selects TTY/CRT/BAT/UC1. VDP maps to
+; CRT, GLCD and LCD to UC1: GLCD loads
+; GLCD.SVC as CRT and VDP load VDP.SVC,
+; and LCD keeps UC1 on the ROM's LCD
+; with GLCD.SVC loaded (CDLCW). A colon
+; is optional. An optional two-digit
+; width after CRT/VDP uses the
+; versioned VDPWID entry (KD-174).
+; Match seven four-byte CONNAMS records.
 ; Three-letter names stop at the table
 ; colon. GLCD consumes four letters.
 ; Save the argument pointer per trial
@@ -90,20 +92,22 @@ CONCMP:
   jr nz,CONCMP   ; four-letter alias
 
 ; Map matched CON index to B mode: 0..3
-; unchanged, GLCD 4->UC1 3 and VDP
-; 5->CRT 1 (11-2B). Discard the saved
-; argument word and consume an optional
-; colon. HL then points at following
-; text.
+; unchanged, GLCD 4 and LCD 6->UC1 3,
+; VDP 5->CRT 1 (3-2*(B AND 1)). C keeps
+; the index. Discard the saved argument
+; word and consume an optional colon.
+; HL then points at following text.
 
 CONMAT:
   pop af         ; discard saved pointer
+  ld c,b         ; the name's index
   ld a,b
   cp 4
   jr c,CONHIT    ; 0..3 already modes
+  and 1
   add a,a
   cpl
-  add a,12       ; 11-2B: aliases
+  add a,4        ; 3-2*(B AND 1)
   ld b,a         ; selected mode
 
 CONHIT:
@@ -166,10 +170,7 @@ CONEND:
   call TEC_SVC   ; FIND result table
   pop bc         ; B=saved width
   jr nc,CONWD    ; NC: table found
-  ld a,(STFLAG)  ; startup origin flag
-  or a           ; typed: bad command
-  jr z,CONBAD
-  jp STARTED
+  jr CONREF      ; refused
 
 ; FIND returned the VDP table in HL.
 ; Load its little-endian VDPWID entry
@@ -192,23 +193,58 @@ CONWD:
   ld b,CMCRT     ; width set: CRT mode
   jr CONFL
 
+; Name only, index C. LCD sets CDLCW,
+; GLCD clears it and loads or reuses
+; GLCD.SVC; either then has UC1 chosen
+; afresh, CONMOD cleared, since the
+; field may be UC1 already.
+
 CONNW:
   call ENDCHK    ; name-only suffix
+  ld hl,CONDEV
+  ld a,c
+  sub 4          ; GLCD 0, LCD 2
+  jr z,CONGL
+  cp 2
+  jr nz,CONFL    ; not LCD
+  set 5,(hl)     ; CDLCW: the LCD
+  jr CONUC
+
+CONGL:
+  res 5,(hl)     ; CDLCW: the GLCD's
+  call CONFLD    ; UC1 asked for first
+  call GLCLD     ; load/reuse GLCD.SVC
+  jr c,CONREF
+
+CONUC:
+  xor a
+  ld (CONMOD),a  ; UC1 chosen afresh
+  ld b,CMUC1
 
 ; Select B through CONFLD. CRT calls
 ; VDPLD to reuse/load VDP.SVC. After a
 ; returned failure, VDPLD copies
 ; then-current CONMOD through B into CON
-; bits, keeping other IOBYTE fields. It
-; reads no pre-call snapshot. CONHDR
-; output triggers routing. Report
-; resulting CONMOD and enter MAINLOOP.
+; bits, keeping other IOBYTE fields, and
+; the command is refused: typed, it
+; enters BADCMD, and from a startup
+; line STARTED. CONHDR output triggers
+; routing. Report resulting CONMOD and
+; enter MAINLOOP.
 
 CONFL:
   call CONFLD    ; write requested mode
   ld a,b
   cp CMCRT       ; CRT requires VDP.SVC
-  call z,VDPLD   ; load/reuse driver
+  jr nz,CONSHOW
+  call VDPLD     ; load/reuse driver
+  jr nc,CONSHOW
+
+CONREF:
+  ld a,(STFLAG)  ; startup origin flag
+  or a           ; typed: bad command
+  jp z,CONBAD
+  jp STARTED
 
 CONSHOW:
   ld de,CONHDR   ; report after routing

@@ -1,5 +1,5 @@
 // The starter card built by tools/media.mjs is also the Viewer's card:
-// seventeen source/pinned files on A:, booting to the shell. BAZC builds
+// eighteen source/pinned files on A:, booting to the shell. BAZC builds
 // BOUNCE's game, TAS builds DEMO and HELLO3 from source, and installs the standalone MON3.SVC. The web host upgrades older system services.
 // Emulator evidence; external programs are pinned in test/inputs.json.
 
@@ -9,7 +9,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { VDP_SVC, ROOT, boot, starterOn, volume, SHELL_SVC } from "./lib/fixtures.mjs";
+import { GLCD_SVC, VDP_SVC, ROOT, boot, starterOn, volume, SHELL_SVC } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { fontBytes } from "../tools/lib/font.mjs";
 import { bounceSource } from "../tools/lib/bounce-source.mjs";
@@ -41,7 +41,9 @@ const lifeText = () => Buffer.from(readFileSync(LIFE.path, "latin1").replace(/\n
 
 // The Viewer's board: the VDP at 40 columns and the matrix keyboard, no GLCD.
 // The card's VDP.SVC line loads the VDP's driver, at 40 columns, and makes the
-// VDP the console; with a GLCD too it would give way to the ROM's GLCD console.
+// VDP the console in place of the ROM's LCD console; GLCD.SVC's line after it
+// finds no GLCD and loads nothing. With a GLCD too, VDP.SVC's line, the first,
+// would still take the console, and GLCD.SVC's give way.
 const VIEWER = { tms: true, matrix: true, glcd: false, width: 40 };
 /** True while CRT:, the VDP, is M's console. */
 const onVdp = (m) => m.read(m.sym("CONMOD")) === 1;
@@ -61,7 +63,7 @@ function starter() {
   return built;
 }
 
-test("each A: volume holds the core set and its theme's files, each by its hash, the GLCD's console being the ROM's and VDP.SVC the VDP's", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+test("each A: volume holds the core set and its theme's files, each by its hash, the LCD's console being the ROM's, VDP.SVC the VDP's and GLCD.SVC the GLCD's", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
   check(TED);
   check(TAS);
   check(BAZC);
@@ -76,9 +78,10 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   assert.equal(sha(snake.bytes), "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d", "the published Snake9 binary is preserved");
   const want = {
-    "STARTUP.CMD": sha(Buffer.from("SHELL.SVC\r\nVDP.SVC\r\n\x1a", "latin1")),
+    "STARTUP.CMD": sha(Buffer.from("SHELL.SVC\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a", "latin1")),
     "SHELL.SVC": sha(SHELL_SVC),
     "VDP.SVC": sha(VDP_SVC),
+    "GLCD.SVC": sha(GLCD_SVC),
     "TED.COM": sha(readFileSync(TED.path)),
     "TBUG.SVC": sha(readFileSync(TBUG[0].path)),
     "TBUG.HLP": sha(readFileSync(TBUG[1].path)),
@@ -110,7 +113,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "LIFE.COM": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be",
     "BOUNCE.COM": "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da",
   };
-  const core = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
+  const core = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
   const themes = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"],
@@ -140,7 +143,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   assert.deepEqual(Object.keys(want).sort(), [...new Set(recipe.components.map((c) => c.name))].sort(), "every card file on some volume");
   assert.deepEqual(volume(card, "B").list(), [], "B: is empty");
   assert.equal(recipe.widths, undefined, "no drivers' widths in the recipe");
-  for (const name of ["PICO.SVC", "PICO40.SVC", "PICO32.SVC", "GLCD.SVC"]) assert.equal(existsSync(resolve(ROOT, "dist/files", name)), false, `no ${name} in dist/files`);
+  for (const name of ["PICO.SVC", "PICO40.SVC", "PICO32.SVC"]) assert.equal(existsSync(resolve(ROOT, "dist/files", name)), false, `no ${name} in dist/files`);
 });
 
 test("the starter card boots, and CD ? lists its volumes", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
@@ -674,7 +677,7 @@ test("the web host: a pre-shell card the shell can't be added to, a read-only MO
   }
 });
 
-test("the web host: a pre-shell card that can't show the display chosen, the VDP with no VDP.SVC or an old one, says so and is left as it was, starter card or not; for the GLCD it needs nothing", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
+test("the web host: a pre-shell card that can't show the display chosen, the VDP with no VDP.SVC or an old one, says so and is left as it was, starter card or not; for the LCD it needs nothing", { skip: PAGE_SKIP, timeout: 300_000 }, () => {
   const old = Uint8Array.from(volume(starter().card, "A").read("VDP.SVC"));
   old[1] = 2;
   const cases = [
@@ -697,10 +700,10 @@ test("the web host: a pre-shell card that can't show the display chosen, the VDP
     }
   }
 
-  // The GLCD's console is the ROM's: the same card, VDP.SVC gone, is upgraded, its old lines out and none in.
+  // The LCD's console is the ROM's: the same card, VDP.SVC gone, is upgraded, its old lines out and none in.
   const card = preShellCard("PICO.SVC\r\nCON PICO 40\r\nTYPE NOTES.TXT\r\n");
   volume(card, "A").erase("VDP.SVC");
-  const got = prepareCard(card, "glcd", "40", starter().card);
+  const got = prepareCard(card, "lcd", "40", starter().card);
   assert.equal(got.problem, null);
   assert.equal(got.changed, true);
   assert.match(got.note, /starter card's SHELL\.SVC and MON3\.SVC/);

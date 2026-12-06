@@ -23,7 +23,6 @@
 %INCLUDE "video.asm"
 %INCLUDE "tms.asm"
 %INCLUDE "vdpoff.asm"
-%INCLUDE "glcd.asm"
 %INCLUDE "lcd.asm"
 %INCLUDE "sd.asm"
 %INCLUDE "vol.asm"

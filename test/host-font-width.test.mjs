@@ -23,12 +23,22 @@ function mapping(prepare,set){
  const full=card(),a=disk(full);for(let i=0;a.list().length<a.entries;i++)a.write(`F${i}.DAT`,new Uint8Array());const old=full.slice();assert.ok(prepare(full,'tms',80).problem);assert.deepEqual(full,old);
 }
 test('host width choices explicitly select all modes and preserve atomicity and chains',()=>mapping(prepareCard,setDisplayLine));
+// KD-488: the LCD, the ROM's console, gets no line, so a card with none boots
+// to it; the GLCD gets CON GLCD, which loads GLCD.SVC; WIDTH is the VDP's alone.
+test('host display choices: no line for the LCD, CON GLCD for the GLCD, each replacing the others',()=>{
+ const image=card();disk(image).write('GLCD.SVC',VDP_SVC);disk(image).write('STARTUP.CMD',Buffer.from('VDP.SVC\r\nGLCD.SVC\r\nCON LCD\r\nDIR\r\n\x1a'));
+ assert.equal(prepareCard(image,'glcd',40).changed,true);assert.equal(startup(image),'CON GLCD\r\nDIR\r\n','the GLCD line, the width unused');
+ assert.equal(prepareCard(image,'tms',32).changed,true);assert.equal(startup(image),'CON VDP 32\r\nDIR\r\n');
+ assert.equal(prepareCard(image,'lcd',80).changed,true);assert.equal(startup(image),'DIR\r\n','no display line: the LCD');
+ assert.equal(setDisplayLine(image,'lcd',40),false);
+ const noGlcd=card();assert.match(prepareCard(noGlcd,'glcd').problem,/no GLCD\.SVC/);assert.equal(prepareCard(noGlcd,'lcd').problem,null);
+});
 test('host width validator rejects the old cold80 omission in a disposable source copy',async()=>{
  mkdirSync(resolve(root,'build'),{recursive:true});const temp=mkdtempSync(resolve(root,'build/host-width-'));
  try{
   mkdirSync(temp+'/host');symlinkSync(resolve(root,'tools'),temp+'/tools');
-  const source=readFileSync(resolve(root,'host/card.mjs'),'utf8'),anchor='display === "tms" ? [`CON VDP ${width}`]';assert.ok(source.includes(anchor));
-  writeFileSync(temp+'/host/card.mjs',source.replace(anchor,'display === "tms" ? (Number(width) === 80 ? [] : [`CON VDP ${width}`])'));
+  const source=readFileSync(resolve(root,'host/card.mjs'),'utf8'),anchor='tms: `CON VDP ${width}`';assert.ok(source.includes(anchor));
+  writeFileSync(temp+'/host/card.mjs',source.replace(anchor,'tms: Number(width) === 80 ? null : `CON VDP ${width}`'));
   const bad=await import(pathToFileURL(temp+'/host/card.mjs'));assert.throws(()=>mapping(bad.prepareCard,bad.setDisplayLine),/CON VDP 80/);
  }finally{rmSync(temp,{recursive:true,force:true})}
 });

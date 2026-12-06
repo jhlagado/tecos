@@ -506,14 +506,14 @@ test("S2-5 reset keeps the selection", () => {
   assert.equal(m.read(entry(m, 1) + 7), 0, "B:'s flags still 0");
 });
 
-// After the swap (KD-485) the ROM's console on a VDP, GLCD and matrix board is
-// the GLCD's, UC1:; the video console is VDP.SVC's CRT:, here by CON VDP 40 at
-// the prompt, so that no startup line brings it back.
+// Since KD-488 the ROM's console on a VDP, GLCD and matrix board is the
+// LCD's, UC1: (the GLCD's at KD-485); the video console is VDP.SVC's CRT:,
+// here by CON VDP 40 at the prompt, so that no startup line brings it back.
 test("from another drive and a video console, a reset reaches A:, user 0, on the ROM's console (KS39)", () => {
   const image = card();
   volume(image, "A").write("VDP.SVC", VDP_SVC);
   const { rom, symbols } = romFor();
-  const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, tms: true, matrix: true });
+  const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, tms: true, glcd: true, matrix: true });
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 400_000_000 });
   m.runUntil(() => m.ready(), 400_000_000, "the prompt");
   m.command("CON VDP 40");
@@ -523,10 +523,10 @@ test("from another drive and a video console, a reset reaches A:, user 0, on the
   m.cpu.hardware.ioWrite(0xbf, 0x81);
   const serial = m.serial.length;
   reset(m);
-  assert.deepEqual([m.read(3), m.read(4), m.read(m.sym("CONMOD"))], [3, 0, 3], "IOBYTE's CON: UC1:, drive and user 0, the console UC1:, the ROM's GLCD");
+  assert.deepEqual([m.read(3), m.read(4), m.read(m.sym("CONMOD")), m.consoleDisplay()], [3, 0, 3, "lcd"], "IOBYTE's CON: UC1:, drive and user 0, the console UC1:, the ROM's LCD");
   assert.equal(m.read(m.sym("SVCHEAD")), 0, "VDP.SVC gone with the reset");
   assert.equal(m.serial.length, serial, "nothing on serial");
-  assert.ok(m.glcdScreen().some((l) => /^A:\S*>$/.test(l.trimEnd())), "the prompt on the GLCD");
+  assert.ok(m.lcdScreen().some((l) => /^A:\S*>$/.test(l)), "the prompt on the LCD");
 });
 
 test("a default drive beyond MNTDRV is refused with MEMOUNT", () => {

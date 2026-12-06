@@ -842,42 +842,62 @@ EXMAG:
   dec a          ; version 1
   ret
 
-; Loaded display driver
+; Loaded display drivers
 
 ; CON CRT: load A:VDP.SVC through SVCGO
-; unless CRT already has a table.
-; Carry clear: installed. On returned
-; carry-set failure, restore the CON:
-; field to CONMOD and write VDP? on LCD
-; row 3. Default BDOS disk errors may
-; exit without returning here.
-; Clobbers AF, BC, DE and HL.
+; unless CRT already has a table. CON
+; GLCD: load A:GLCD.SVC unless UC1 has
+; GLCD.SVC's. Carry clear: installed.
+; On returned carry-set failure,
+; restore the CON: field to CONMOD and
+; write VDP? or GLCD? on LCD row 3.
+; Default BDOS disk errors may exit
+; without returning here. Clobbers AF,
+; BC, DE and HL.
 
 VDPLD:
   ld a,(VDVEC+1)
+  ld hl,VDPFCB   ; A:VDP.SVC name
+  jr DSPLD
+
+GLCLD:
+  ld a,(GLVEC+1)
+  ld hl,GLCFCB   ; A:GLCD.SVC name
+
+DSPLD:
   or a
   ret nz         ; loaded, carry clear
-  ld hl,VDPFCB   ; A:VDP.SVC name
   ld de,CMDFCB
   ld bc,12       ; drive, name and type
   ldir
   call SVCGO
   ret nc         ; installed
   call CONRST    ; restore current mode
-  ld hl,VDPMSG   ; VDP? status word
-  jp LCDWRD
+  ld hl,VDPMSG   ; VDP? status word,
+  ld a,(CMDFCB+1)
+  cp 'V'         ; by the name's letter,
+  jr z,DSPWRD    ; no deeper stack
+  ld hl,GLCMSG   ; GLCD?
+
+DSPWRD:
+  call LCDWRD
+  scf            ; refused
+  ret
 
 ; Read the service named by CMDFCB and
-; install it. If its page contains
-; VDP.SVC's table, clear the ROM's LCD
-; status word and select CRT unless the
-; GLCD is active.
-; Carry set: read/install failed.
-; SVCRC=0 before INIT, 1 clean failure,
-; 2 pages retained. SVCRA holds INIT's A
-; or 0 after record rejection. Early
-; failures leave it unchanged.
-; Clobbers AF, BC, DE and HL.
+; install it. If its page holds VDP.SVC's
+; or GLCD.SVC's table, clear the ROM's
+; LCD status word and select its mode,
+; CRT or UC1, unless the other display
+; service's console is in effect. A
+; display service's load ends CON LCD's
+; choice. Carry set: read/install
+; failed. SVCRC=0 before INIT, 1 clean
+; failure, 2 pages retained. SVCRA
+; holds INIT's A or 0 after record
+; rejection. Early failures leave it
+; unchanged. Clobbers AF, BC, DE and
+; HL.
 
 SVCGO:
   xor a          ; clear load status
@@ -886,14 +906,27 @@ SVCGO:
   ret c
   call SVCLOAD
   ret c
-  ld a,(SVCHEAD)
   ld hl,VDVEC+1  ; VDP table page
-  xor (hl)       ; not VDP: carry clear
-  ret nz
-  ld b,CMCRT     ; VDP console mode
-  ld a,(CONMOD)  ; keep active GLCD
-  cp CMUC1
-  jr z,WRDCLR    ; clear status only
+  ld b,CMCRT
+
+.mode:
+  ld a,(SVCHEAD)
+  xor (hl)       ; not this: carry clear
+  jr z,.show
+  inc hl
+  inc hl         ; GLVEC+1, the GLCD's
+  inc b
+  inc b          ; UC1
+  bit 2,b
+  jr z,.mode
+  ret            ; no display's
+
+.show:
+  ld hl,CONDEV
+  res 5,(hl)     ; CDLCW: CON LCD's
+  ld a,(hl)
+  and CDGLC+CDVDC
+  jr nz,WRDCLR   ; clear status only
 
 CONSET:
   call WRDCLR    ; clear ROM status word

@@ -12,18 +12,21 @@ ROM table at `C003h`.
   addresses.
 - 64 KiB of RAM: 32 KiB fixed at `0000h–7FFFh` and a 32 KiB chip in U9
   whose two halves, EXPAND 0 and EXPAND 1, share the window at
-  `8000h–BFFFh`. CP/M programs get a TPA from `0100h` of 47,038 bytes on the
+  `8000h–BFFFh`. CP/M programs get a TPA from `0100h` of 47,157 bytes on the
   starter card with nothing loaded, its four drives' vectors taken; the card's
-  `STARTUP.CMD` loads the shell, `SHELL.SVC`, which leaves 44,800 with the
-  GLCD's console or the serial terminal, and 44,032 with the VDP's driver too.
+  `STARTUP.CMD` loads the shell, `SHELL.SVC`, which leaves 45,056 with the
+  LCD's console or the serial terminal, 44,288 with the VDP's driver too and
+  44,032 with the GLCD's.
   EXPAND 1 is Tecos's own: its block cache. Tecos says so at boot and stops if either half
   is missing.
 - An SD card holding a container of CP/M volumes, built and edited on a PC
   with `tecvol`.
 - A console that is one device at a time, chosen by the CP/M IOBYTE: the
-  128 × 64 GLCD with the matrix keyboard, the 80-column VDP (a TMS9918A-compatible
-  card such as the PICO9918) with the matrix keyboard, or a serial terminal. `CON` shows or changes it. The
-  20 × 4 LCD shows boot status.
+  20 × 4 character LCD with the matrix keyboard, the ROM's own; the 128 × 64
+  GLCD or the 80-column VDP (a TMS9918A-compatible card such as the PICO9918)
+  with the matrix keyboard, each through a service loaded from the card; or a
+  serial terminal. `CON` shows or changes it. Without the matrix keyboard the
+  LCD shows boot status.
 - A web page that runs the whole system in a browser.
 
 Everything described here has run only in the Debug80 TEC-1G model; it has
@@ -129,11 +132,14 @@ it is no longer a dependency. `tools/ks32-model.mjs` also needs `ATOM.COM`,
 which is no longer a pinned input.
 There is one image for every board,
 `build/tecos/tecos.rom`, published as `dist/tecos.rom`. The
-GLCD's console is in the ROM, at 21 × 8. The VDP's console is a driver,
-`A:VDP.SVC`, at 80 columns, 40, or 32 in Graphics I, which `CON VDP 40` and the
-like load and switch between; it starts at 40 (KD-485). A web page that offers
-a width writes it as a `CON VDP 40` or `CON VDP 32` line in the card's
-`STARTUP.CMD`, after its `SHELL.SVC` line.
+LCD's console is in the ROM, at 20 × 4 (KD-488). The GLCD's console is a
+driver, `A:GLCD.SVC`, at 21 × 8, which `CON GLCD` loads and switches to, and
+the VDP's another, `A:VDP.SVC`, at 80 columns, 40, or 32 in Graphics I, which
+`CON VDP 40` and the like load and switch between; it starts at 40 (KD-485).
+`CON LCD` goes back to the LCD. A web page writes its display as one line in
+the card's `STARTUP.CMD`, after its `SHELL.SVC` line: `CON VDP 80`, `CON VDP
+40` or `CON VDP 32` for the VDP, `CON GLCD` for the GLCD, and none for the
+LCD (`host/card.mjs`).
 
 ## In a web page
 
@@ -147,9 +153,10 @@ development server; Python is not needed.
 
 Open `http://localhost:8765`. The page runs the same Debug80 TEC-1G model
 the tests use, at 4 MHz, with a TMS9918 screen, the 7-segment digits, the
-20 × 4 LCD, the 8 × 8 RGB LEDs, the GLCD and a serial terminal. Click the
-screen and type on the matrix keyboard; after `CON TTY`, type in the serial
-terminal instead. The card lives in the browser's IndexedDB and survives reloads.
+20 × 4 LCD, the 8 × 8 RGB LEDs, the GLCD and a serial terminal. The Display
+choice is the VDP card, the GLCD, or the LCD alone. Click the
+screen, the GLCD or the LCD and type on the matrix keyboard; after `CON TTY`,
+type in the serial terminal instead. The card lives in the browser's IndexedDB and survives reloads.
 "New starter card" builds one from `starter.recipe.json`, checking every
 file's SHA-256: the same card as `dist/starter.img`, for there is one card. A card
 saved before the shell, with no `SHELL.SVC` and either no `MON3.SVC` or the
@@ -179,14 +186,15 @@ refused, as Tecos refuses it, unless `--force` is given. Never change a card on 
 
 ## Using it
 
-Tecos starts on the GLCD when the board's Matrix switch is on, from the banner
-on, with no file needed. Otherwise it starts on the serial terminal and the
-20 × 4 LCD, and on a board with a VDP and no GLCD the starter card's
-`STARTUP.CMD` moves the console to the VDP when the Matrix switch is on.
-Otherwise it stays on the serial terminal: connect
+Tecos starts on the 20 × 4 LCD when the board's Matrix switch is on, from
+the banner on, with no file needed. The starter card's `STARTUP.CMD` then
+moves the console to the VDP where there is one, else to the GLCD where there
+is one. With the Matrix switch off it starts and stays on the serial terminal
+and shows the banner and volumes on the LCD: connect
 the FTDI port at 4800 baud, 8 data bits, no parity, 2 stop bits. `CON TTY`
-moves the console to the serial terminal and `CON UC1` back; `CON VDP` loads
-`VDP.SVC` and moves it to the VDP, and `CON GLCD` back.
+moves the console to the serial terminal; `CON VDP` loads `VDP.SVC` and moves
+it to the VDP, `CON GLCD` loads `GLCD.SVC` and moves it to the GLCD, and
+`CON LCD` moves it back to the LCD.
 CP/M commands in ROM: `DIR`, `TYPE`, `ERA`, `REN`, `CON`, `CD`, `B:`,
 and `UNLOAD`, which removes the last service loaded. The starter card loads the
 shell, `SHELL.SVC` ([docs/shell.md](docs/shell.md)), which adds the history (^W
@@ -194,7 +202,7 @@ and ^N), `COPY`, `DEL` (another name for `ERA`), `SERVICES`, which lists the
 services loaded, `[more]` in `TYPE` and `DIR`, `DIR` with each file's size,
 `CLS`, `ECHO`, `PAUSE` and `.CMD` scripts. The starter card has four drives:
 A: holds a themed system volume, SYSTEM at boot or ASM, BASIC, MON3 or GAMES,
-each with the shell, `VDP.SVC`, TED and the TBUG debugger; B: holds WORK, the
+each with the shell, `VDP.SVC`, `GLCD.SVC`, TED and the TBUG debugger; B: holds WORK, the
 2 MiB work disk; and C: and D: are spares. `CD ?` lists the volumes, `CD NAME`
 selects one on the current drive and `CD A:NAME` on another. A bare command
 name tries the current drive, then A:, for a COM file, so programs on A: run

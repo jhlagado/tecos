@@ -98,7 +98,10 @@ async function powerOnNow() {
     rom,
     symbols,
     sdImage: state.card,
+    // The board has the GLCD whatever the choice; the VDP card only for the
+    // VDP. "lcd" leaves the ROM's LCD console, the GLCD idle until CON GLCD.
     tms: state.display === "tms",
+    glcd: true,
     matrix: true,
     onSdWrite: () => {
       state.cardDirty = true;
@@ -454,6 +457,11 @@ $("serial").addEventListener("keydown", onKey(() => "serial"));
 $("tms").addEventListener("click", () => $("tms").focus());
 $("glcd").addEventListener("keydown", onKey(() => "matrix"));
 $("glcd").addEventListener("click", () => $("glcd").focus());
+$("lcd").addEventListener("keydown", onKey(() => "matrix"));
+$("lcd").addEventListener("click", () => $("lcd").focus());
+
+/** The element that takes keys for the display chosen. */
+const consoleElement = () => $({ tms: "tms", glcd: "glcd", lcd: "lcd" }[state.display] ?? "tms");
 
 // ---- Phones and tablets ------------------------------------------------------------
 // A canvas or pre brings up no on-screen keyboard. A tap on the screen, the
@@ -689,7 +697,7 @@ $("display").addEventListener("change", async (e) => {
   state.display = e.target.value;
   localStorageSet("tecos.display", state.display);
   await powerOn();
-  (state.display === "tms" ? $("tms") : $("glcd")).focus();
+  consoleElement().focus();
 });
 $("profile").value = state.width;
 $("profile").addEventListener("change", async (e) => {
@@ -730,5 +738,5 @@ setInterval(refreshFiles, 5000);
   await powerOn();
   refreshCard();
   startLoop();
-  $("tms").focus();
+  consoleElement().focus();
 })();

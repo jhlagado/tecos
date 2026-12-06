@@ -8,7 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Machine } from "./lib/machine.mjs";
-import { VDP_SVC, TEST_CLOCK, program, romFor, volume } from "./lib/fixtures.mjs";
+import { GLCD_SVC, VDP_SVC, TEST_CLOCK, program, romFor, volume } from "./lib/fixtures.mjs";
 import { createContainer, parseContainer, findVolume } from "../tools/lib/container.mjs";
 // Copies run privately under the BIOS exclusion contract. The following
 // outer BDOS calls perform real SPI commits and establish their order.
@@ -142,9 +142,12 @@ function fixture(opts = {}) {
     { geometry: "G1M", label: "GAMES" }
   ], { drives: 4 });
   const { rom, symbols } = romFor(), fs = volume(image, "A");
-  // The GLCD's console is the ROM's; the VDP's is VDP.SVC, loaded at startup.
+  // The LCD's console is the ROM's; the VDP's is VDP.SVC and the GLCD's
+  // GLCD.SVC, loaded at startup.
   if (opts.matrix && opts.tms) fs.write("VDP.SVC", VDP_SVC);
   if (opts.matrix && opts.tms) fs.write("STARTUP.CMD", Buffer.from("VDP.SVC\r\n"));
+  else if (opts.matrix && opts.glcd) fs.write("GLCD.SVC", GLCD_SVC);
+  if (opts.matrix && opts.glcd && !opts.tms) fs.write("STARTUP.CMD", Buffer.from("GLCD.SVC\r\n"));
   fs.write("HOLD.COM", Uint8Array.of(24, 254));
   const m = new Machine({ rom, symbols, sdImage: image, ram96: true, glcd: false, ...opts, clock: TEST_CLOCK });
   m.runUntil(() => m.ready(), 8e8, "bare prompt");
@@ -418,7 +421,7 @@ for (const iff of [0, 1]) {
     assert.equal(r.m.read(r.m.sym("HKBUSY")), 0);
   });
 }
-for (const [name, opts, mode] of [["GLCD", { matrix: true, glcd: true, nmi: true }, 3], ["VDP", { matrix: true, tms: true, nmi: true }, 1]]) {
+for (const [name, opts, mode] of [["LCD", { matrix: true, nmi: true }, 3], ["GLCD", { matrix: true, glcd: true, nmi: true }, 3], ["VDP", { matrix: true, tms: true, nmi: true }, 1]]) {
   test("RIG4/5 " + (name + " notice with synthetic RETN NMI and hook allowance"), () => {
     const r = fixture(opts);
     assert.equal(r.m.read(r.m.sym("CONMOD")), mode);
@@ -431,7 +434,7 @@ for (const [name, opts, mode] of [["GLCD", { matrix: true, glcd: true, nmi: true
     assert.equal(r.api(12).a, 34);
     assert.match(r.m.text(mark), /Cache clear/);
     assert.ok(r.stats.nmiEntries > 0);
-    assert.ok((r.stack.deepest + 12) * 4 <= 56 * 3, "sampled NMI depth plus existing BIOS-hook allowance");
+    assert.ok((r.stack.deepest + 12) * 4 <= 56 * 3, `sampled NMI depth ${r.stack.deepest} plus existing BIOS-hook allowance`);
   });
 }
 for (const pending of [false, true]) {
@@ -560,13 +563,13 @@ test("RIG4/5 root hardware selection retains return ownership through nested BDO
 
 // A GLCD redraw at housekeeping depth 0 with a failing write pending (Origo
 // lean-rom readback, item 3): the ROM's console selection clears the GLCD
-// at depth 0, and the ROM's GLCD console fetches each glyph from FNTGLY,
+// at depth 0, and GLCD.SVC's console fetches each glyph through TN_GLYPH,
 // never a housekeeping point, so the worker cannot print through the GLCD
 // in the middle of its draw. The clear returns with the screen blank and no
 // notice; the next maintenance point prints "Write pending" once.
 test("RIG4/5 GLCD redraw at depth 0 with a failing write pending returns, the screen right, the notice outside the draw", () => {
   const r = fixture({ matrix: true, glcd: true });
-  assert.equal(r.m.read(r.m.sym("CONMOD")), 3, "the GLCD the console");
+  assert.equal(r.m.consoleDisplay(), "glcd", "GLCD.SVC's GLCD the console");
   r.seed(0, r.base, 73);
   r.failed.add(r.base);
   assert.equal(r.m.read(r.m.sym("HKDEP")), 0, "depth 0");

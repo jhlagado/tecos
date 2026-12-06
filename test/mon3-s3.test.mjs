@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { GLCD_PROGRAMS, PROGRAMS, RULES, fromInputs, realBuild, realProgram } from "./lib/mon3src.mjs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ROOT, program, romFor, volume } from "./lib/fixtures.mjs";
+import { GLCD_SVC, GLCD_SYMBOLS, ROOT, program, volume } from "./lib/fixtures.mjs";
 import { MON3_CEILING, bytesAt, cardMon3, line, mon3Sources, mon3Variant, services, word, installMon3 } from "./lib/mon3.mjs";
 import { boot, goTo, inSession, mon3Build, sha, toMon3 } from "./lib/mon3s2.mjs";
 import { referenceSide, sessionSide } from "./lib/kg65.mjs";
@@ -376,8 +376,10 @@ test("KG67 glcd-3d", { timeout: 600_000 }, async () => {
 });
 
 // After glcd-text and glcd-demo, which never return, a reset: the card's
-// files as before GO, no service, and (0006h) B87Eh (B8F0h before the ROM's
-// GLCD console took 114 more bytes of the BIOS's state than the VDP's).
+// files as before GO, no service, and (0006h) B8F5h (B87Eh before the ROM's
+// LCD console, ABI 6.6, took 119 bytes fewer of the BIOS's state and CCP
+// stack than the GLCD's; B8F0h before the ROM's GLCD console took 114 more
+// than the VDP's).
 
 test("KG67 reset after", async () => {
   // Each program runs here, to the end its own test reaches.
@@ -390,7 +392,7 @@ test("KG67 reset after", async () => {
     const a = volume(m.image, "A");
     assert.deepEqual(Object.fromEntries(a.list().map((f) => [f.name, sha(a.read(f.name))])), before, `${name}: the card's files as before GO`);
     assert.deepEqual(services(m), [], `${name}: no service after the reset`);
-    assert.equal(word(m, 6), 0xb87e, `${name}: (0006h) B87Eh`);
+    assert.equal(word(m, 6), 0xb8f5, `${name}: (0006h) B8F5h`);
   }
 });
 
@@ -450,7 +452,8 @@ function unreadable(m, prompt) {
 
 /** BYTES run by GO AT on the GLCD-console board with SVC, to MON3>: the machine and the console's text from GO. */
 async function glcdGo(svc, bytes, at = 0x4000, matrix = true) {
-  const { m } = await inSession({ "PROG.BIN": bytes }, { svc, machine: { matrix } });
+  // The GLCD fitted; with the matrix keyboard GLCD.SVC's console, UC1:.
+  const { m } = await inSession({ "PROG.BIN": bytes }, { svc, machine: { matrix, glcd: true, display: matrix ? "glcd" : "lcd" } });
   assert.ok(line(m, "LOAD PROG.BIN").mon3);
   goTo(m, `GO ${at.toString(16)}`, at, 20_000_000);
   m.mark = m.output.length;
@@ -466,11 +469,11 @@ const WARN = "Tables damaged: EXIT and reset";
 
 async function consoleAfterGo(svc) {
   svc ??= await mon3Build();
-  // The session's mode bytes are the ROM's GLCD console's GLCMOD.
-  const { rom, symbols: romSyms } = romFor();
-  const at = romSyms.get("GLCMOD") - 0xc000;
-  const glcmod = [...rom.subarray(at, at + 5)];
-  assert.deepEqual([...svc.file.subarray(svc.symbols.GLCDMODE, svc.symbols.GLCDMODE + 5)], glcmod, "the restore's bytes are the ROM's GLCMOD");
+  // The session's mode bytes are GLCD.SVC's GLCMOD, the ROM's GLCD
+  // console's before KD-488.
+  const glcmod = [...GLCD_SVC.subarray(GLCD_SYMBOLS.GLCMOD, GLCD_SYMBOLS.GLCMOD + 5)];
+  assert.deepEqual(glcmod, [0x30, 0x0c, 0x01, 0x34, 0x36], "GLCD.SVC's GLCMOD where its build puts it");
+  assert.deepEqual([...svc.file.subarray(svc.symbols.GLCDMODE, svc.symbols.GLCDMODE + 5)], glcmod, "the restore's bytes are GLCD.SVC's GLCMOD");
   const { bytes: ret, symbols } = await glcdret();
   for (const [name, bytes, at] of [["glcd-mad", await realProgram("glcd-mad"), 0x4000], ["TXT", ret, symbols.TXT], ["GRT", ret, symbols.GRT]]) {
     const { m } = await glcdGo(svc, bytes, at);
@@ -532,7 +535,7 @@ for (const [name, edits, run, why] of [
     const { m } = await glcdGo(svc, bytes, symbols.GRT);
     assert.deepEqual(unreadable(m, "MON3>"), [], "GRT: the panel at MON3>");
   }, /DDRAM "MENU TEXT"/],
-  ["a mode byte that differs from the ROM's GLCMOD", [["GlcdMode: DB $30,$0C,$01,$34,$36", "GlcdMode: DB $30,$0C,$01,$34,$37"]], consoleAfterGo, /the ROM's GLCMOD/],
+  ["a mode byte that differs from GLCD.SVC's GLCMOD", [["GlcdMode: DB $30,$0C,$01,$34,$36", "GlcdMode: DB $30,$0C,$01,$34,$37"]], consoleAfterGo, /GLCD.SVC's GLCMOD/],
   ["the restore made unconditional", [["  cp 3           ; CON: on UC1:?\n  ret nz         ; no: left alone\n", "  cp 3           ; CON: on UC1:?\n"]], serialKeeps, /TXT: text mode at MON3>|TEXT LEFT/],
   ["the messages printed before the restore and the form feed", [[`${RESTORE}\n; Only CON: on`, "\n; Only CON: on"], [".up:\n  ld de,MsgFeed\n  call print     ; a form feed\n  ld hl,Damage\n", ".up:\n  ld hl,Damage\n"], ["  or a           ; from RST 30h?\n  jp z,prompt    ; no\n", "  or a           ; from RST 30h?\n  jr z,MRET4     ; no\n"], ["  ld de,MsgCrLf\n  call print\n  jp prompt\n", `  ld de,MSGCRLF\n  call PRINT\n\nMRET4:\n${RESTORE}  ld de,MSGFEED\n  call PRINT     ; a form feed\n  jp PROMPT\n`]], consoleAfterGo, /the form feed, BRK 4001, then MON3>/],
 ]) {

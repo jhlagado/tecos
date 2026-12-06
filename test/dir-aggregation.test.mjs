@@ -5,7 +5,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContainer } from "../tools/lib/container.mjs";
-import { VDP_SVC, volume } from "./lib/fixtures.mjs";
+import { GLCD_SVC, VDP_SVC, volume } from "./lib/fixtures.mjs";
 import { SHELL, GUARDS, shellCard, shellMachine, shellVariant, pageOf, at, code, word } from "./lib/shell.mjs";
 
 const PROMPT = /\r\n\d*[A-P](:\S*)?>$/;
@@ -312,9 +312,10 @@ test("DIR table: no name and 511 names stay within the reservation", { timeout: 
   assert.equal(r.counters.size, 0);
 });
 
-// A row is twenty columns: within the GLCD's 21 and the VDP's 40. On
-// each, every row shown when [more] waits is one whole line of the screen.
-test("DIR table: rows and [more] on the GLCD and the VDP", () => {
+// A row is twenty columns: the LCD's 20, within the GLCD's 21 and the VDP's
+// 40. On each, every row shown when [more] waits is one whole line of the
+// screen.
+test("DIR table: rows and [more] on the LCD, the GLCD and the VDP", () => {
   const small = Array.from({ length: 30 }, (_, i) => [`F${String(i).padStart(2, "0")}.DAT`, (i + 1) * 128]);
   small.push(["README", 384]);
   // A full 8.3 name with an eight-digit size: the two fields touch.
@@ -326,11 +327,13 @@ test("DIR table: rows and [more] on the GLCD and the VDP", () => {
   const want = [...small.filter(f => !marked(f)), ...small.filter(marked), big];
   const whole = new Set(want.map(([name, bytes]) => name.padEnd(12) + String(bytes).padStart(8)));
   for (const [label, opts, screen, startup, files, console] of [
-    ["GLCD", { matrix: true, glcd: true }, m => m.glcdScreen(), ["SHELL.SVC"], {}, 3],
+    ["LCD", { matrix: true }, m => m.lcdScreen(), ["SHELL.SVC"], {}, 3],
+    ["GLCD", { matrix: true, glcd: true }, m => m.glcdScreen(), ["SHELL.SVC", "GLCD.SVC"], { "GLCD.SVC": GLCD_SVC }, 3],
     ["VDP", { tms: true, matrix: true }, m => m.screen(), ["SHELL.SVC", "CON VDP 40"], { "VDP.SVC": VDP_SVC }, 1],
   ]) {
     const { m } = fresh({ geometry: "G1M", entries, files, startup, opts });
     assert.equal(m.read(m.sym("CONMOD")), console, `${label} is the console`);
+    assert.equal(m.consoleDisplay(), label.toLowerCase(), `${label}'s console`);
     const pages = [];
     m.mark = m.output.length;
     m.typeMatrix("DIR B:\r");

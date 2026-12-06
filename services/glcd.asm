@@ -1,48 +1,116 @@
-; ROM GLCD console: the ST7920's 128x64
-; pixels as 21x8 cells, each 6x8. The
-; text lives in GLTEXT, since the panel
-; can't be read back; glyphs come from
-; FNTGLY. Drawing takes the panel to
-; show GLTEXT: what is written over the
-; same text draws nothing. Cold GLCINIT
-; installs it as UC1 with the matrix
-; keyboard and makes it the console.
-; Calls use the caller
-; stack. No interrupt printing or
-; overlapping calls: drawing, poll and
-; output scratch are shared. Busy
-; polling neither identifies the device
-; nor acknowledges rendering.
+; GLCD.SVC: the GLCD's console, record
+; version 1. The ST7920's 128 x 64
+; pixels as 21 x 8 cells, each 6 x 8.
+; The text lives in GLTEXT, since the
+; panel can't be read back; glyphs come
+; from the ROM's TN_GLYPH. Drawing takes
+; the panel to show GLTEXT: what is
+; written over the same text draws
+; nothing. INIT needs the matrix
+; keyboard and the panel's busy flag
+; clearing, and installs UC1's table
+; through TN_DRVR, over the ROM's LCD.
+; A startup line passes over it quietly
+; while VDP.SVC's console is in effect.
+; Removal gives UC1 back to the LCD.
+; Calls use the caller stack and classic
+; bank mapping; the image, LINEBUF and
+; the return stack must be mapped. No
+; interrupt printing or overlapping
+; calls: drawing, poll and output
+; scratch are shared. Busy polling
+; neither identifies the device nor
+; acknowledges rendering.
+; Removable format-4 header, no deps.
+; Writer fills REMOVE, size, relocation
+; and INIT. Extra RAM is zero. Declared
+; stack use: BDOS 2, BIOS 0, CCP 6.
+
+%INCLUDE "../src/abi.inc"
+
+IOBYTE EQU $0003
+CMUC1 EQU 3      ; IOBYTE CON: UC1
+GLCOLS EQU 21
+GLROWS EQU 8
+GLCVER EQU 1     ; the record's version
+
+  ORG $0100
+
+HDR: DB 'D',SVCFMT,0,1
+  DW 0,0,0,0
+  DB 2,0,6
+  DW 0
+  DB "GLCD    "
 
 ; UC1's table: six terminal vectors in
 ; ROM order, no page-function vector
 ; (only CRT moves pages), then geometry.
+; It lies in the first page: SVCGO
+; knows it by that page. Then the
+; record and the ROM's LINEBUF.
 
-GLTPL: DW GLCPUT,GLCGET,GLCCLR,GLCRST,GLRDR,GLWRR
+VTAB: DW GLCPUT,GLCGET,GLCCLR,GLCRST,GLRDR,GLWRR
   DW 0
   DB GLCOLS,GLROWS
+GLREC: DW 0      ; Record link = 0.
+  DB "GLCD    ",GLCVER
+  DW VTAB        ; Record table.
+LBUF: DW 0       ; the ROM's LINEBUF
 
-; Cold CONINIT tail after VIDINIT. With
-; the matrix keyboard and the panel's
-; busy flag clearing, set CDGLC, publish
-; GLTPL in GLVEC and make UC1 the
-; IOBYTE console. CONMOD stays CMTTY for
-; next-call selection, which clears the
-; text. Otherwise return with no change.
-; Changes AF/HL.
+; INIT: ABI 6, the matrix keyboard and
+; the panel, then UC1's hook through
+; TN_DRVR, which wants an empty slot
+; and refuses in a startup line while
+; VDP.SVC's console is in effect. No
+; matrix or no panel: TN_ENODV, so a
+; startup line passes quietly.
+; Success: A=0, NC, HL=GLREC, the one
+; record; LBUF=LINEBUF. Selection is
+; via SVCGO. Failure: carry, A=status.
+; Changes AF/BC/DE/HL.
 
-GLCINIT:
-  ld hl,CONDEV
-  bit 0,(hl)     ; CDMTX
-  ret z
+INIT:
+  ld a,(ABIMAJ)
+  cp 6
+  ld a,TN_EBAD
+  scf
+  ret nz         ; no ABI 6 service jump
+  ld c,TN_INFO
+  call TEC_SVC   ; B: devices
+  ld a,b
+  and HWBMTX
+  jr z,.none     ; no keyboard
   call GLCWAIT
-  ret nz         ; no panel
-  set 2,(hl)     ; CDGLC
-  ld hl,GLTPL
-  ld (GLVEC),hl
-  ld a,CMUC1
-  ld (IOBYTE),a
+  jr z,.hook     ; the panel answers
+
+.none:
+  ld a,TN_ENODV
+  scf
   ret
+
+.hook:
+  ld b,CMUC1
+  ld hl,VTAB
+  ld c,TN_DRVR
+  call TEC_SVC
+  ret c
+  ld (LBUF),hl
+  ld hl,GLREC
+  xor a
+  ret
+
+; REMOVE: drop UC1's hook. The ROM
+; reselects at the next console call:
+; UC1 with no table is its LCD. The
+; panel keeps its last picture.
+; Returns A=0, Z, NC. Changes
+; AF/BC/DE/HL.
+
+REMOVE:
+  ld b,CMUC1
+  ld hl,0
+  ld c,TN_DRVR
+  jp TEC_SVC
 
 ; The ST7920's ports: commands and the
 ; busy flag, and display data.
@@ -117,7 +185,7 @@ GLCDW:
 GLRDR:
   ld c,0
   call GLCADR
-  ld de,LINEBUF  ; to LINEBUF
+  ld de,(LBUF)   ; to LINEBUF
   ld bc,GLCOLS
   ldir
   ret
@@ -143,7 +211,7 @@ GLWRR:
 ; C counts the columns.
 
   ex de,hl
-  ld hl,LINEBUF
+  ld hl,(LBUF)
   ld b,c         ; no word yet
 
 .loop:
@@ -188,15 +256,15 @@ GLWRR:
   DB $08,$08,$18,$10,$10,$30,$20,$20
   DB $40,$40,$C0,$80,$80
 
-; VREST: attempt graphics-mode setup.
-; First poll timeout: A=1/NZ, no output.
-; Else attempt all five GLCMOD bytes,
-; even after an earlier byte drops.
-; Final Z/NZ describes only the last
-; byte, not the whole sequence. No
-; GLTEXT clear or explicit graphics-RAM
-; write occurs here.
-; Changes AF/B/HL. Keeps C/DE.
+; VREST: attempt graphics-mode setup,
+; then draw every word of the eight
+; rows from GLTEXT, over whatever a
+; program left in graphics RAM: warm
+; boot and selection call it. First
+; poll timeout: A=1/NZ, no output. Else
+; attempt all five GLCMOD bytes, even
+; after an earlier byte drops. Changes
+; AF/BC/DE/HL.
 
 GLCRST:
   call GLCWAIT
@@ -209,6 +277,13 @@ GLCRSL:
   call GLCC
   inc hl
   djnz GLCRSL
+
+.row:
+  ld de,7        ; words 0 to 7
+  call glcAll    ; B the row
+  inc b
+  bit 3,b
+  jr z,.row      ; rows 0 to 7
   ret
 
 ; Basic set, display on/no cursor, text
@@ -442,7 +517,8 @@ GLFL2:
   ld (GLY),a
   ld b,(hl)      ; the character
   ex de,hl
-  call FNTGLY    ; its rows, HL on
+  ld c,TN_GLYPH
+  call TEC_SVC   ; its rows, HL on
   ex de,hl       ; DE the next slot
   inc hl
   ld a,(GLY)
@@ -641,3 +717,29 @@ glcNext:
 
 GLCSPAN:
   DB 0,3, 2,4, 5,3, 8,3, 10,4, 13,3, 16,3, 18,3
+
+; GLTEXT: 21 x 8 cells in row order,
+; bit 7 for reverse; selection clears
+; it. At glcSetY/glcSetX use, GLY=0..63
+; and GLW=0..7. After eight pixel rows,
+; GLY=8*B+8; GLCWD's glyph fill counts
+; in it first. GlcMask is set per
+; operation. GLCACH holds up to four
+; glyphs, a word's. Shared scratch is
+; not re-entrant.
+
+GLTEXT: DS GLCOLS*GLROWS,' '
+GLY: DS 1
+GLW: DS 1
+GlcMask: DS 1    ; words to draw, from
+                 ; bit 0, word GLCWD's D
+GLOFF: DS 1      ; first cell's offset
+                 ; from word edge, in
+                 ; pixel pairs, 0..-2
+GLWN: DS 1       ; busy polls left
+GLOUT: DS 1      ; byte over polling
+GLCACH: DS 32    ; four glyphs' rows
+GLB: DS 1        ; GLCWD's row
+GLE: DS 1        ; and its last word
+
+IMGEND:

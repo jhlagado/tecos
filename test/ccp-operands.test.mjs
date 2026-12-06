@@ -63,6 +63,15 @@
 // matrix row, which was CON UC1 loading GLCD.SVC under the ROM's VDP
 // console, became its mirror, CON VDP loading VDP.SVC under the ROM's GLCD
 // console; its peak is the old row's 14.
+// When the LCD's console came into the ROM and the GLCD's left it for
+// GLCD.SVC (KD-488), every row was retaken from traces of b665e0b and this
+// build paired row by row: the same output, peaks, call count, functions,
+// FCB bytes and texts, each buffer one buffer. The CCP's line buffer and
+// FCBs are 8 bytes lower (BDAAh, BC41h, BC65h and BC89h), under a CCP stack
+// of 56 bytes, not 48; the shell's line buffer and COPY's FCB 100h higher
+// (B7FBh and B81Fh), the BIOS's console state a page smaller. The VDP and
+// matrix row, CON VDP loading VDP.SVC, now runs under the ROM's LCD console,
+// UC1: as before, its peak 14.
 // Emulator evidence.
 
 import { test } from "node:test";
@@ -100,7 +109,7 @@ async function card({ vdp = false } = {}) {
   a.write("SHELLC.PRL", new Uint8Array(512));
   a.write("SHELLE.PRL", new Uint8Array(512));
   // VDP.SVC for CON VDP to load, and a STARTUP.CMD of no lines so that the
-  // ROM's GLCD console holds the prompt until then.
+  // ROM's LCD console holds the prompt until then.
   if (vdp) {
     a.write("VDP.SVC", VDP_SVC);
     a.write("STARTUP.CMD", startupFile());
@@ -200,10 +209,10 @@ test("SH11 COPY's operands keep their output and stack under the shell", { timeo
   assert.deepEqual(deep.map((r) => `${r.input}: ${r.peak}`), []);
 });
 
-test("CON VDP from the ROM's GLCD console on a VDP and matrix board keeps its stack peak", { timeout: 300_000 }, async () => {
+test("CON VDP from the ROM's LCD console on a VDP and matrix board keeps its stack peak", { timeout: 300_000 }, async () => {
   assert.equal(FIXTURE.vdpMatrix.length, 1);
   const m = boot(await card({ vdp: true }), { tms: true, matrix: true });
-  assert.equal(m.read(3) & 3, 3, "the ROM's GLCD console, UC1:, holds the prompt");
+  assert.equal(m.read(3) & 3, 3, "the ROM's LCD console, UC1:, holds the prompt");
   const [row] = reading(m, FIXTURE.vdpMatrix);
   assert.equal(row.peak, FIXTURE.vdpMatrix[0].peak);
 });

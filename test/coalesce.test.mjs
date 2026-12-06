@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ABI, PUT_COM, ROOT, SHELL_SVC, abi5Declarations, asPinned, beforeLcdApi, boot, putBytes, romFor, standardCard, starterOn, volume, withShell } from "./lib/fixtures.mjs";
+import { ABI, PUT_COM, ROOT, SHELL_SVC, abi5Declarations, asPinned, beforeLcdApi, boot, putBytes, romFor, standardCard, starterOn, volume, withShell, beforeLcdConsole } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { recoveryInput } from "./lib/public-caller.mjs";
 import { BUF, DMA, FCB, FCB2, FCB3, MUTANTS, backlog, card, closed8, dirBlocks, flushRun, pat, rig, same, three } from "./lib/coalesce.mjs";
@@ -28,8 +28,10 @@ const LANDING = { used: 14769, tpa: 47273, abi: "7aed95f4062b414350385658a87760e
 // pager, CLS and prompt (15,878 used, TPA 47,238 and 46,790 at B7C6h before).
 // ABI 6.5 (KD-485): the ROM's GLCD console's 209 bytes of the BIOS's state
 // in place of the VDP's 96 take 114 from each card's TPA (47,088, 47,152 and
-// B930h before).
-const INTEGRITY = { used: 16144, tpa: 46974, starter: 47038, entry: 0xb8be }; // ABI 6.3: 3 bytes to the LCD modes; the starter: four drives
+// B930h before). ABI 6.6 (KD-488): the ROM's LCD console's 82 bytes and 8
+// more for the CCP's stack in place of the GLCD console's 209 give each card's
+// TPA 119 (46,974, 47,038 and B8BEh before).
+const INTEGRITY = { used: 16144, tpa: 47093, starter: 47157, entry: 0xb935 }; // ABI 6.3: 3 bytes to the LCD modes; the starter: four drives
 
 // Qualified control's costs in this exact returned-input fixture: one empty
 // status call, and 32 write/status pairs on each logged drive. The integrity
@@ -46,7 +48,8 @@ const STARTER_COST = { bounceB: 102_662_703, bounceA: 102_405_719 };
 // trailing comments KD-485 restated, HWBGLCD's (the GLCD's console is the
 // ROM's) and VDPVER's (the record is VDP.SVC's): with them put back, the
 // declarations are the landing's to the byte (as mon3.test.mjs's KG58).
-const prePico = (t) => t
+// ABI 6.6's display flags (KD-488) are taken back first (beforeLcdConsole).
+const prePico = (t) => beforeLcdConsole(t)
   .replace(/\bVDP(REG|FIL|WR|RD|WVER|VER|WID|VRB|TPD|TPS|MNT)\b/g, "PICO$1").replace(/\bVDR(1\d\d)\b/g, "PIR$1").replace(/\bVDNT(\d\d)\b/g, "PINT$1")
   .replace("HWBVDP EQU $02  ; cold VDP probe", "HWBPICO EQU $02  ; cold PICO probe").replace("HWBCLM EQU $10   ; VDP claim held", "HWBCLM EQU $10   ; PICO claim held")
   .replace("HWBGLCD EQU $04  ; ROM GLCD console", "HWBGLCD EQU $04  ; GLCD installed").replace("PICOVER EQU 4    ; VDP.SVC's record", "PICOVER EQU 4    ; current ROM record");
@@ -59,7 +62,7 @@ test("AC12 version fields", () => {
   assert.match(inc, /^SVCFMT EQU 4$/m);
   assert.equal(ABI.TN_COUNT, 28);
   const { rom } = romFor();
-  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 5], "TNA 6.5 with the RAM entry");
+  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 6], "TNA 6.6 with the RAM entry");
   assert.match(readText("tools/build.mjs"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
   assert.deepEqual([...SHELL_SVC.subarray(25, 28)], [0x45, 0x58, 1], "the execution record's version byte stays 1");
 });

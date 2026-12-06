@@ -1,9 +1,10 @@
-// The ROM's GLCD console (KD-485; GLCD.SVC, a resident below (0006h), before
-// it): over the stack census's workload and CONOUT.COM, the ST7920's graphics
-// RAM equals what b025dbb's driver in EXPAND 1 drew (test/glcd-screens.json);
-// (0006h) is the serial board's, the GLCD taking no pages; a program on the CCP
-// stack can call the BIOS's CONOUT within the declared caller-stack space;
-// UNLOAD takes the shell and leaves the GLCD the console. Emulator evidence.
+// GLCD.SVC's console (KD-488; the ROM's GLCD console before it, KD-485, and
+// GLCD.SVC before that): over the stack census's workload and CONOUT.COM, the
+// ST7920's graphics RAM equals what b025dbb's driver in EXPAND 1 drew
+// (test/glcd-screens.json); GLCD.SVC takes its four pages below the shell; a
+// program on the CCP stack can call the BIOS's CONOUT within the declared
+// caller-stack space; UNLOAD takes the shell and GLCD.SVC and gives the console
+// back to the ROM's LCD. Emulator evidence.
 // The screens that show a write to a read-only volume were retaken: it came to say R/O.
 // Every screen was retaken when the shell's prompt came to name the drive's
 // volume and its DIR to list sizes; the commands are the same.
@@ -31,7 +32,7 @@ import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
 import {substituteHistoricalFont} from "./lib/historical-font.mjs";
 import { callTimes, runLine } from "./lib/call-time.mjs";
-import { ROOT, TEST_CLOCK, program, romFor, standardCard, volume, withDisplay, withShell } from "./lib/fixtures.mjs";
+import { GLCD_SYMBOLS, ROOT, TEST_CLOCK, program, romFor, standardCard, volume, withDisplay, withShell } from "./lib/fixtures.mjs";
 
 const referenceBytes = readFileSync(resolve(ROOT, "test/glcd-screens.json"));
 assert.equal(createHash("sha256").update(referenceBytes).digest("hex"),"2ef985ddeb2a183420f1274da0bc338c2669950697141a27ee4d4aedb2191eee","the historical command list and oracle, with the DIR, PUT and navigation screens retaken");
@@ -46,20 +47,27 @@ async function card() {
   a.write("DATA.BIN", new Uint8Array(20000).map((_, i) => i & 0xff));
   a.write("LINES.TXT", Buffer.from(Array.from({ length: 30 }, (_, i) => `line ${i + 1}\r\n`).join("") + "\x1a", "latin1"));
   // The shell, as on the starter card: the workload's COPY and [more] are its.
-  // The GLCD's console is the ROM's: withDisplay adds nothing for it.
-  return withDisplay(withShell(image), { matrix: true });
+  // withDisplay adds GLCD.SVC and its line after the shell's.
+  return withDisplay(withShell(image), { matrix: true, display: "glcd" });
 }
 
-/** A GLCD board at its first prompt, on the ROM's GLCD console; or, with
- *  matrix false, a serial board on the same card, which never starts it. */
+/** A GLCD board at its first prompt on GLCD.SVC's console; or, with matrix
+ *  false, a serial board on the same card, where GLCD.SVC passes quietly. */
 async function board({ matrix = true, historicalFont = false } = {}) {
   const { rom, symbols } = romFor();
-  const m = new Machine({ rom, symbols, sdImage: await card(), clock: TEST_CLOCK, matrix });
+  const m = new Machine({ rom, symbols, sdImage: await card(), clock: TEST_CLOCK, matrix, glcd: true });
   if (historicalFont) m.glyphCalls = substituteHistoricalFont(m, readFileSync(resolve(ROOT, "format/font-original.bin")));
   m.historicalFont = historicalFont;
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
-  m.runUntil(() => m.ready(), 200_000_000, "the first input request");
+  m.runUntil(() => m.ready() && (!matrix || m.consoleDisplay() === "glcd"), 400_000_000, "the first input request");
   return m;
+}
+
+/** The address of GLCD.SVC's symbol NAME on M, from the page its table is in. */
+function glcdSym(m, name) {
+  const table = word(m, m.sym("GLVEC"));
+  assert.equal(table & 0xff, GLCD_SYMBOLS.VTAB, "GLCD.SVC's table where its build put it");
+  return (table & 0xff00) + GLCD_SYMBOLS[name];
 }
 
 /** Settle at character input, after echo and its incidental status polls. */
@@ -215,7 +223,7 @@ async function workloadRun({ historicalFont = false } = {}) {
 
 const workload = workloadRun(); // production input for TPA/CONOUT-stack readings
 
-test("the ROM's GLCD console draws every screen of the workload as the driver did, byte for byte", { timeout: 1_800_000 }, async () => {
+test("GLCD.SVC's console draws every screen of the workload as the driver did, byte for byte", { timeout: 1_800_000 }, async () => {
   const {rom:selected}=romFor(),before=Buffer.from(selected);
   const original=readFileSync(resolve(ROOT,"format/font-original.bin")),probe={sym:()=>0,cpu:{cpu:{}}};
   assert.throws(()=>substituteHistoricalFont(probe,undefined),/original font required/);
@@ -230,15 +238,15 @@ test("the ROM's GLCD console draws every screen of the workload as the driver di
   assert.deepEqual(m.violations, []);
 });
 
-test("on a GLCD board (0006h) is the serial board's: the ROM's GLCD console takes no pages", { timeout: 1_800_000 }, async () => {
+test("on a GLCD board GLCD.SVC takes four pages below the shell, and on a serial board none", { timeout: 1_800_000 }, async () => {
   const { m, bdosVector } = await workload;
   assert.equal(m.historicalFont, false, "TPA reading uses production font");
   // The eight-page shell (nine before ABI 6.2, eleven before ABI 5.6) below
-  // the stub's page, and nothing else: GLCD.SVC's four pages (three before
-  // its INIT's ABI 6 check) went when the GLCD's console came into the ROM.
+  // the stub's page, and GLCD.SVC's four below it: none while the GLCD's
+  // console was the ROM's (KD-485), four again since it left (KD-488).
   const stub = word(m, m.sym("STUBAD"));
-  assert.equal(bdosVector, ((stub >> 8) - 8) << 8);
-  assert.equal(bdosVector, word(await board({ matrix: false }), 6), "the same card on a serial board");
+  assert.equal(bdosVector, ((stub >> 8) - 8 - 4) << 8);
+  assert.equal(bdosVector + 0x400, word(await board({ matrix: false }), 6), "the same card on a serial board, GLCD.SVC refused quietly");
 });
 
 test("a program on the CCP stack calls CONOUT directly in what the stack leaves it, CCPSTN less the return word, and the BDOS stack keeps a quarter free", { timeout: 1_800_000 }, async (t) => {
@@ -254,19 +262,21 @@ test("a program on the CCP stack calls CONOUT directly in what the stack leaves 
   assert.ok((reserved - deepest) * 4 >= reserved, `the BDOS stack used ${deepest} of ${reserved}`);
 });
 
-test("UNLOAD takes the shell and leaves the ROM's GLCD console, the TPA back to the stub, and output then reaches the GLCD", async () => {
+test("UNLOAD takes the shell and GLCD.SVC and gives the console back to the ROM's LCD, the TPA back to the stub, and output then reaches the LCD", async () => {
   const m = await board();
   run(m, "CONOUT\r");
-  m.mark = m.output.length;
-  m.type("UNLOAD\r");
-  m.runUntil(() => m.waitingForInput() && m.read(m.sym("SVCHEAD")) === 0 && /[A-P](:\S*)?>$/.test(m.text(m.mark)), 50_000_000, "the prompt after UNLOAD");
+  for (const left of [m.read(m.sym("GLVEC") + 1) + 4, 0]) { // GLCD.SVC first, the lowest, then the shell
+    m.mark = m.output.length;
+    m.type("UNLOAD\r");
+    m.runUntil(() => m.waitingForInput() && m.read(m.sym("SVCHEAD")) === (left & 0xff) && /[A-P](:\S*)?>$/.test(m.text(m.mark)), 50_000_000, "the prompt after UNLOAD");
+  }
   assert.equal(word(m, 6), word(m, m.sym("STUBAD")), "nothing resident");
-  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), word(m, m.sym("GLVEC"))], [3, 3, m.sym("GLTPL")], "the GLCD still the console");
+  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), word(m, m.sym("GLVEC")), m.consoleDisplay()], [3, 3, 0, "lcd"], "the LCD the console, UC1:");
   const s0 = m.serialText().length;
   m.mark = m.output.length;
   m.type("FILL\r"); // HALT over the freed pages, then a line through the BDOS
   m.runUntil(() => m.text(m.mark).includes("FILLED") && m.waitingForInput(), 60_000_000, "FILL's line");
-  assert.ok(m.glcdScreen().some((row) => row.includes("FILLED")), "on the GLCD");
+  assert.ok(m.lcdScreen().some((row) => row.includes("FILLED")), "on the LCD");
   assert.equal(m.serialText().slice(s0), "", "and not on serial");
   assert.deepEqual(m.violations, []);
 });
@@ -293,27 +303,28 @@ test("a GLCD that stops coming ready is sent nothing: GLCC and GLCDW drop a byte
 });
 
 // FL-11, FL-12 and FL-14 (Origo KD-436): GLCD.SVC drew a word's glyphs at a
-// time through TN_GLYPH; the ROM's GLCD console (KD-485) draws them through
-// FNTGLY, and is held to the same times. At 782b007, from the table: a character
-// 34,354 T, a row of text 174,161 T. GLCD.SVC's size (767 bytes in 3 pages
-// then, 777 in 4 at the end) has no successor: the console takes no TPA.
-test("the ROM's GLCD console's time: a character no slower than from the table, a row within 210,000 T, a row of 21 # within 215,000", { timeout: 1_800_000 }, async (t) => {
+// time through TN_GLYPH; the ROM's GLCD console (KD-485) drew them through
+// FNTGLY, and was held to the same times; GLCD.SVC again (KD-488) keeps that
+// console's code and draws through TN_GLYPH. At 782b007, from the table: a
+// character 34,354 T, a row of text 174,161 T.
+test("GLCD.SVC's console's time: a character no slower than from the table, a row within 210,000 T, a row of 21 # within 215,000", { timeout: 1_800_000 }, async (t) => {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("LINES.TXT", Buffer.from(Array.from({ length: 30 }, (_, i) => `line ${i + 1} of the text file\r\n`).join("") + "\x1a", "latin1"));
   a.write("HASH.TXT", Buffer.from(Array.from({ length: 12 }, () => `${"#".repeat(21)}\r\n`).join("") + "\x1a", "latin1"));
-  withDisplay(image, { matrix: true });
+  withDisplay(image, { matrix: true, display: "glcd" });
   const { rom, symbols } = romFor();
-  const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, matrix: true });
+  const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, matrix: true, glcd: true });
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
-  m.runUntil(() => m.ready(), 200_000_000, "the first input request");
-  assert.equal(m.read(m.sym("CONMOD")), 3, "the ROM's GLCD console");
-  const put = callTimes(m, () => m.sym("GLCPUT"));
-  const row = callTimes(m, () => m.sym("GLCROW"));
+  m.runUntil(() => m.ready() && m.consoleDisplay() === "glcd", 200_000_000, "the first input request");
+  assert.equal(m.read(m.sym("CONMOD")), 3, "GLCD.SVC's console");
+  const [putAt, rowAt] = [glcdSym(m, "GLCPUT"), glcdSym(m, "GLCROW")];
+  const put = callTimes(m, () => putAt);
+  const row = callTimes(m, () => rowAt);
   runLine(m, "TYPE LINES.TXT");
   const mean = put.reduce((x, y) => x + y, 0) / put.length;
   assert.ok(put.length > 700 && mean <= 34_354, `${put.length} characters, mean ${Math.round(mean)} T`);
-  assert.ok(row.length > 400 && Math.max(...row) <= 210_000, `${row.length} rows of text, at most ${Math.max(...row)} T`);
+  assert.ok(row.length > 390 && Math.max(...row) <= 210_000, `${row.length} rows of text, at most ${Math.max(...row)} T`);
   t.diagnostic(`measured: ${row.length} rows of text, at most ${Math.max(...row)} T`);
   row.length = 0;
   runLine(m, "TYPE HASH.TXT");

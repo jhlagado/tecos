@@ -20,7 +20,8 @@
         <label>Display
           <select id="display">
             <option value="tms">VDP card</option>
-            <option value="glcd">GLCD only</option>
+            <option value="glcd">GLCD</option>
+            <option value="lcd">LCD only</option>
           </select>
         </label>
         <button id="reset" title="Press the reset button: RAM and card keep their contents">Reset</button>
@@ -45,14 +46,15 @@
         <div class="hint">
           Click the screen to type on the matrix keyboard; on a phone, tap it
           to bring up the keyboard. The serial terminal
-          is the console after <code>CON TTY</code>; <code>CON CRT</code> or
-          <code>CON UC1</code> comes back.
+          is the console after <code>CON TTY</code>; <code>CON VDP</code>,
+          <code>CON GLCD</code> or <code>CON LCD</code> comes back. With
+          "LCD only" the 20 x 4 LCD is the console: click it to type.
         </div>
       </section>
 
       <section class="board" aria-label="TEC-1G front panel">
         <div class="digits" id="digits"></div>
-        <div class="lcd" id="lcd" aria-label="20 by 4 LCD"></div>
+        <div class="lcd" id="lcd" tabindex="0" aria-label="20 by 4 LCD: click to type"></div>
         <div class="row">
           <div class="leds" id="leds" aria-label="8 by 8 RGB LEDs"></div>
           <canvas id="glcd" width="256" height="128" tabindex="0" aria-label="128 by 64 GLCD: click to type"></canvas>

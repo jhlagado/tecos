@@ -2,10 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ABI, boot, standardCard } from "./lib/fixtures.mjs";
 
-const boards = [80, 40, 32, "glcd"]; // the VDP at each width, and the GLCD
+// The VDP at each width, the GLCD through GLCD.SVC and the ROM's LCD.
+const boards = [80, 40, 32, "glcd", "lcd"];
 const depths = {};
 function start(board) {
-  return boot(standardCard(), { width: board === "glcd" ? 80 : board, tms: board !== "glcd", matrix: true });
+  if (typeof board !== "number") return boot(standardCard(), { matrix: true, display: board });
+  return boot(standardCard(), { width: board, tms: true, matrix: true });
 }
 function call(m, label, args = {}) {
   const cpu = m.cpu.cpu;
@@ -32,7 +34,7 @@ function call(m, label, args = {}) {
 /** A program writing the VDP's register R, as DEMO does. */
 function vreg(m, r, v) { m.cpu.hardware.ioWrite(0xbf, v); m.cpu.hardware.ioWrite(0xbf, 0x80 | r); }
 function out(m, s) { for (const c of s) call(m, "BCONOUT", { c: c.charCodeAt(0) }); }
-function screen(m, board) { return board === "glcd" ? m.glcdScreen() : m.screen(); }
+function screen(m, board) { return board === "glcd" ? m.glcdScreen() : board === "lcd" ? m.lcdScreen() : m.screen(); }
 function ok(r) { assert.deepEqual(r, { a: 0, carry: 0, z: 1 }); }
 function watch(m, fn) {
   const seen = [];
@@ -49,7 +51,7 @@ for (const board of boards) {
     const writes = watch(m, () => out(m, "\x1b[K"));
     assert.equal(screen(m, board)[1], "Y".repeat(width));
     assert.equal(screen(m, board)[0], "X".repeat(width));
-    if (board !== "glcd") assert.equal(writes.filter(([p]) => p === 0xbe).length, 0);
+    if (typeof board === "number") assert.equal(writes.filter(([p]) => p === 0xbe).length, 0);
     out(m, "\r\x1b[K");
     assert.equal(screen(m, board)[0], "");
     assert.equal(screen(m, board)[1], "Y".repeat(width));
@@ -85,7 +87,7 @@ for (const board of boards) {
     }
     assert.deepEqual(m.violations, []);
   });
-  if (board === "glcd") continue;
+  if (typeof board !== "number") continue;
   test(`${board}: switching to a claimed display preserves registers and VRAM until release`, () => {
     const m = start(board);
     const defaultRegisters = [...m.tec1g.state.display.tms9918.stateSnapshot().registers];

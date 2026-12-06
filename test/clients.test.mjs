@@ -138,7 +138,7 @@ test("a 2d5ce25 PICO.SVC is refused by its format: its name with a question mark
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
   m.runUntil(() => m.ready(), 400_000_000, "the prompt");
   assert.match(m.text(0), /PICO\.SVC\?/);
-  assert.deepEqual([m.read(m.sym("SVCRC")), m.read(m.sym("SVCHEAD")), m.read(m.sym("CONMOD"))], [0, 0, 3], "no INIT ran; UC1:, the ROM's GLCD console");
-  assert.equal(String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(60, 80)).trimEnd(), "", "no word on row 3");
+  assert.deepEqual([m.read(m.sym("SVCRC")), m.read(m.sym("SVCHEAD")), m.read(m.sym("CONMOD")), m.consoleDisplay()], [0, 0, 3, "lcd"], "no INIT ran; UC1:, the ROM's LCD console");
+  assert.equal(m.read(m.sym("CONDEV")) & ABI.HWBWRD, 0, "no ROM word on LCD row 3");
   assert.deepEqual(m.violations, []);
 });

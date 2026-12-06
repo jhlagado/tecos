@@ -78,31 +78,18 @@ DIRBUF: DS 128
 CSVDUM: DS 2     ; CKS=0 placeholder
 STUBAD: DS 2
 
-; ROM GLCD console state. GLTEXT holds
-; 21x8 cells in row order, bit 7 for
-; reverse; selection clears it. At
-; glcSetY/glcSetX use, GLY=0..63 and
-; GLW=0..7. After eight pixel rows,
-; GLY=8*B+8; GLCWD's glyph fill counts
-; in it first. GlcMask is set per
-; operation. GLCACH holds up to four
-; glyphs, a word's. Shared scratch is
-; not re-entrant.
+; The LCD console's state. LCTEXT holds
+; its 20 x 4 cells in row order, bit 7
+; the reverse image; selection clears
+; it. LCAT is the panel's address
+; command while a call writes, FFh
+; unknown. LCLENT is nonzero while
+; TN_LSAV lends the panel to a
+; debugger.
 
-GLTEXT: DS GLCOLS*GLROWS
-GLY: DS 1
-GLW: DS 1
-GlcMask: DS 1    ; words to draw, from
-                 ; bit 0, word GLCWD's D
-  DS 1           ; spare
-GLOFF: DS 1      ; first cell's offset
-                 ; from word edge, in
-                 ; pixel pairs, 0..-2
-GLWN: DS 1       ; busy polls left
-GLOUT: DS 1      ; byte over polling
-GLCACH: DS 32    ; four glyphs' rows
-GLB: DS 1        ; GLCWD's row
-GLE: DS 1        ; and its last word
+LCTEXT: DS LCCOLS*LCROWS
+LCAT: DS 1
+LCLENT: DS 1
 
 ; These 33 mount scratch bytes precede
 ; RAMBIOS. 14 more follow the BIOS
@@ -242,7 +229,7 @@ LOADBUF:
 
 ; A5h guard between CCP scratch and the
 ; downward-growing stack. Guard plus
-; stack occupy 59 bytes. The host
+; stack occupy 67 bytes. The host
 ; stack test checks every guard byte on
 ; its built-in/error-recovery workloads.
 
@@ -392,8 +379,9 @@ KBTP: DS 2       ; next tail byte, ROM
 
 ; Console table pointers. VDVEC points
 ; to VDP.SVC's resident CRT table, 0 if
-; absent. GLVEC holds the ROM's GLTPL
-; once GLCINIT finds the GLCD, or 0. CONSW indexes this word
+; absent; GLVEC to GLCD.SVC's UC1
+; table, 0 if absent, when UC1 is the
+; ROM's LCD. CONSW indexes this word
 ; pair with modes 1 and 3. Both words
 ; must share a page. Installed tables
 ; must remain valid.

@@ -2,17 +2,18 @@
 
 Tecos runs unmodified COM programs that use the documented CP/M 2.2
 interfaces, size themselves from the BDOS address at `0006h` and fit the TPA:
-47,038 bytes (`0100h–B8BDh`) on the starter card with nothing loaded, and at
-least 46,270 on any card, since cold boot places the BDOS entry below the
+47,157 bytes (`0100h–B934h`) on the starter card with nothing loaded, and at
+least 46,389 on any card, since cold boot places the BDOS entry below the
 allocation vectors of the drives the card asks for: the starter card asks for
 four 64-byte vectors, a page, while a four-drive card with a G8M volume needs four
-256-byte vectors. The G1M/G8M reference card with no drives field gives 46,974. A board with a GLCD has the same: its console
-is in the ROM and its RAM in the BIOS's state (KD-485). The VDP's driver takes
-three pages under the stub's page. The
+256-byte vectors. The G1M/G8M reference card with no drives field gives 47,093. Every
+board has the same with nothing loaded: the LCD's console is in the ROM and
+its RAM in the BIOS's state (KD-488). The VDP's driver takes three pages
+under the stub's page and the GLCD's four. The
 starter card loads `SHELL.SVC`, which takes eight pages there, leaving
-44,800, and 44,032 with the VDP's driver too. The CCP loads a `.COM` up to
+45,056, 44,288 with the VDP's driver too and 44,032 with the GLCD's. The CCP loads a `.COM` up to
 the start of the page holding the word at `0006h`, so the largest it loads on
-the starter card with nothing loaded is 46,848 bytes (`0100h–B7FFh`), 190
+the starter card with nothing loaded is 47,104 bytes (`0100h–B8FFh`), 53
 below the TPA: a program may use the rest. It reports version 2.2.
 
 ## BDOS functions
@@ -233,17 +234,20 @@ buffered cold startup line waits and runs once after recovery. This private
 bootstrap policy does not change an application's function45 error mode or
 make BDOS reentrant.
 
-Warm boot puts the video display back into its console mode: on the
-VDP it reloads registers 0–7 and the font, and on the GLCD it turns the
-display and graphics back on. What a program left on the screen stays until
-the console writes over it. The restore costs about 145,000 T-states (36 ms) per
-warm boot on the VDP and 7,984 on the GLCD.
+Warm boot puts the console's display back into its console mode: on the
+VDP it reloads registers 0–7 and the font, and what a program left on the
+screen stays until the console writes over it; on the GLCD it turns the
+display and graphics back on and draws the console's eight rows over what a
+program left; on the LCD it sets the panel up again and writes the
+console's four rows. The restore costs about 243,000 T-states (61 ms) per
+warm boot on the VDP, 974,000 (244 ms) on the GLCD and 25,500 (6 ms) on the
+LCD.
 
 ## Devices
 
 | Device | Behaviour |
 | --- | --- |
-| Console | One device chosen by the IOBYTE `CON:` field: serial terminal, VDP with the matrix keyboard, batch, or GLCD with the matrix keyboard ([console.md](console.md)) |
+| Console | One device chosen by the IOBYTE `CON:` field: serial terminal, VDP with the matrix keyboard, batch, or the LCD or GLCD with the matrix keyboard ([console.md](console.md)) |
 | List | Output discarded; `LISTST` reports ready |
 | Punch | The serial port, 8 bits, whatever the console routing |
 | Reader | The serial port, 8 bits; waits for a byte. A byte the console has already taken stays with the console |
@@ -271,9 +275,10 @@ and run.
 - **`[more]`** (the shell's). The key is tested with `AND DFh`, so `#` and `;` stop a listing as
   ^C, Esc and Q do.
 - **TPA ceiling.** Programs that assume a BDOS at a fixed high address, or
-  more than 46,270 bytes of TPA, may fail; how much a card gives depends on
-  its drives and what is loaded. Measured on the starter card: 47,038 bare,
-  44,800 with the shell, and 44,032 with the shell and the VDP's driver.
+  more than 46,389 bytes of TPA, may fail; how much a card gives depends on
+  its drives and what is loaded. Measured on the starter card: 47,157 bare,
+  45,056 with the shell, 44,288 with the shell and the VDP's driver, and
+  44,032 with the shell and the GLCD's.
 - **BDOS internals.** Programs that patch the BDOS or BIOS code fail: both are
   in ROM. The BIOS jump table in RAM is the place to hook. The one BDOS call
   that does not go through it is the check for `^S` while the BDOS writes,
@@ -374,7 +379,7 @@ last matrix key, which any service that scans the matrix itself writes
 | Hardware services | 19 numbered from 0 became 9 numbered from 0: `INFO`, `DIGIT`, `LCD`, `VIDEO`, `TONE`, `JOY`, `KEYS`, `PUTAT`, `RTC`, then mount, unmount, describe, the drivers' hook, find and list as 9 to 14. A number past 14 returns status 1 | Added |
 | BDOS | Functions 47, 44, 46 and 99 added, the last three as CP/M 3's: 44 takes a count of 1 only and returns FFh for any other, 46 puts a drive's free records at the DMA address, and 99 returns FFh with nothing changed; function 50 gone. The command processor stays in user area 0, with no `USER` and no `SAVE`. The CCP sets function 108's code to FF00h on a failed command. A write that needs an extent a full directory can't hold returns 1 at record 128; function 32 keeps five bits; function 13 leaves the user; a read-only file refuses writes and renames with `File R/O`; a warm boot takes A: when 0004h names a drive with no volume | 50 and 108 added, and hooks through the RAM BIOS table |
 | Command line | `!` and `:` in typed, startup and chained lines, a 127-character cut, and a program's tail no longer carries `!`. `STARTUP.CMD` added. `.DRV`, `NAME.DRV` and `DRIVERS` came after the pin too, and became `.SVC`, `NAME.SVC` and `SERVICES` | History and `COPY` added |
-| Service format | Format 4 and the type `.SVC` are new: at the pin a driver was a PRL in EXPAND 1. The VDP's console is a loaded driver; the GLCD's console and the font are in the ROM (KD-485) | None |
+| Service format | Format 4 and the type `.SVC` are new: at the pin a driver was a PRL in EXPAND 1. The VDP's and the GLCD's consoles are loaded drivers; the LCD's console and the font are in the ROM (KD-485, KD-488) | None |
 | Page zero | `0040h` holds `LATCHV` alone; `0041h` to `004Fh` are unused by Tecos and held by a `MON3.SVC` session while it runs, the console's state moved above the RAM BIOS table (KS36c), and `MAINS` and `EXPANDS` are gone with MAIN 1's count. `0050h` holds the drive the CCP loaded the running program from, as CP/M 3 does: 0 for the current drive, 1 for A: and so on, and 1 when it was found on A: by the search. After a warm boot a jump left at `0038h` above the top is kept, as one into a service is, and `003Bh` to `003Fh` are cleared; `RST 1` to `RST 6` always take their defaults. A clean boot's page zero differs only in the word at `0006h` | State moved there |
 | Workspace | `CHPOS` added and the line kept over warm boot from `CCPCLR` | The workspace left the top page of the TPA |
 | TPA | 47,268 on the starter card with no display or with the VDP, and 46,336 with the GLCD's driver: KS36b's block store took `BLKBUF` out of the workspace, and KS39's console block in the BIOS's state took 95 | 45,830 at `7029f57` |

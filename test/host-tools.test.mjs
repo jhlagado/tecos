@@ -366,7 +366,7 @@ test("npm run build leaves dist/'s ROM, map and census equal to build/'s when di
     const census = JSON.parse(readFileSync(resolve(ROOT, "build/tecos/census.json"), "utf8"));
     const manifest = JSON.parse(readFileSync(resolve(dist, "manifest.json"), "utf8"));
     assert.equal(manifest.tecos.tpaBytes, census.ram.cards.starter.tpa);
-    assert.equal(manifest.tecos.tpaBytes, 47038, "build keeps the four-drive starter's bare TPA"); // 47,152 before the ROM's GLCD console's state (ABI 6.5)
+    assert.equal(manifest.tecos.tpaBytes, 47157, "build keeps the four-drive starter's bare TPA"); // 47,038 before the ROM's LCD console (ABI 6.6); 47,152 before the ROM's GLCD console's state (ABI 6.5)
   } finally {
     // dist/ as it was found: each file the build may write put back, or removed if it wasn't there
     if (!there) rmSync(dist, { recursive: true });

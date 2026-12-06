@@ -1,4 +1,4 @@
-; Public Tecos ABI 6.5: TNA, major and
+; Public Tecos ABI 6.6: TNA, major and
 ; minor at C003h..C007h. Test TNA at
 ; ABITAB and major 6 at ABIMAJ before
 ; calling TEC_SVC. A new major may
@@ -19,9 +19,11 @@ ABITAB EQU $C003
 
 ABIMAJ EQU $C006
 
-; minor version, 5: the GLCD's console
-; in the ROM and the VDP's in VDP.SVC,
-; with TN_DRVR taking CRT, not UC1
+; minor version, 6: the LCD's console
+; in the ROM, the VDP's in VDP.SVC and
+; the GLCD's in GLCD.SVC, with TN_DRVR
+; taking CRT and UC1 again, and INFO's
+; B naming the display in effect
 
 ABIMIN EQU $C007
 
@@ -63,6 +65,9 @@ TEC_SVC EQU $BF40
 
 ; INFO: B=CONDEV OR VCLAIM, DE=ROMVER,
 ; L=columns and H=rows, zero for serial.
+; B's HWBLCD, HWBGLCD or HWBVDC names
+; the display that is the console, none
+; of them serial (HWB flags below).
 ; Read stored state without device
 ; access. Stack bound 6.
 
@@ -147,17 +152,22 @@ TN_UNMNT EQU 10
 
 TN_DESC EQU 11
 
-; DRIVER: only B=1 (CRT). HL points to
-; seven routine words then columns/rows,
-; sixteen bytes total. Acceptance
-; returns HL=LINEBUF. An occupied CRT
-; slot or disabled matrix returns
-; TN_EBAD. Nonzero table during
-; STFLAG=FFh startup with IOBYTE CON=UC1
-; returns TN_ENODV. HL=0 drops the table,
-; bypassing those checks after B
-; validation, and may invalidate CONMOD
-; for lazy routing. Stack bound 4.
+; DRIVER: B=1 (CRT) or, from minor 6,
+; B=3 (UC1). HL points to seven routine
+; words then columns/rows, sixteen
+; bytes total. Acceptance returns
+; HL=LINEBUF. An occupied slot or
+; disabled matrix returns TN_EBAD. A
+; nonzero table during STFLAG=FFh
+; startup returns TN_ENODV while
+; another display service's console is
+; in effect (HWBGLCD or HWBVDC) and the
+; IOBYTE CON: field is not B. HL=0
+; drops the table, bypassing those
+; checks after B validation, and may
+; invalidate CONMOD for lazy routing:
+; UC1 with no table is the ROM's LCD.
+; Stack bound 4.
 
 TN_DRVR EQU 12
 
@@ -295,7 +305,10 @@ TN_LSTR EQU 25
 ; the display on, the cursor off and no shift. B=1 writes them back and
 ; restores the entry mode, display control and shift that TN_LCMD and the
 ; ROM last set, which the panel cannot report. A=0 on success, TN_EBAD for
-; another B or a busy timeout.
+; another B or a busy timeout. From minor 6, with the LCD the console,
+; B=0 lends the panel: console output changes only the console's text
+; until B=1, which sets the panel up again and writes that text in place
+; of the saved rows, address and modes. Warm boot also ends the loan.
 TN_LSAV EQU 27
 
 TN_COUNT EQU 28
@@ -325,13 +338,25 @@ EXRMV EQU 2
 ; INFO B flags. Matrix is switch enable,
 ; not a presence probe. VDP is a cold
 ; probe result. Other active bits
-; reflect current state.
+; reflect current state. At most one of
+; HWBGLCD, HWBLCD and HWBVDC is set: the
+; display that is the console in
+; effect, IOBYTE CON: UC1 for the GLCD
+; and the LCD, CRT for the VDP; none,
+; the serial terminal (TTY or BAT).
+; Before minor 6, HWBGLCD was the
+; ROM's GLCD console and 08h the
+; retired clock flag. HWBLCW: CON LCD
+; keeps UC1 on the LCD with GLCD.SVC
+; loaded.
 
 HWBMTX EQU $01   ; matrix enabled
 HWBVDP EQU $02  ; cold VDP probe
-HWBGLCD EQU $04  ; ROM GLCD console
-HWBRTC EQU $08   ; retired clock-present flag
+HWBGLCD EQU $04  ; GLCD the console
+HWBLCD EQU $08   ; LCD the console
 HWBCLM EQU $10   ; VDP claim held
+HWBLCW EQU $20   ; CON LCD's choice
+HWBVDC EQU $40   ; VDP the console
 HWBWRD EQU $80   ; LCD row 3 ROM word
 
 ; Version 2 VDP table offsets. Hold the

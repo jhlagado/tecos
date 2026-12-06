@@ -1,8 +1,9 @@
 // HELLO3 under MON3.SVC against MON-3 itself: the vertical slice. A MON-3
 // program is loaded and run from the MON3> line, its registers at entry, its
 // LCD, digits, beeps and keys compared with the same program under MON-3's
-// own ROM, and Tecos checked afterwards. On the serial console and on a
-// board whose console is the GLCD. Emulator evidence.
+// own ROM, and Tecos checked afterwards. On the serial console, on a board
+// whose console is the ROM's LCD, which HELLO3 writes too, and on one whose
+// console is GLCD.SVC's GLCD. Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -22,7 +23,7 @@ const MATRIX_KEY = { [KEY5]: [3, 0], [KEYAD]: [1, 4] };
 let ref;
 const theReference = async () => (ref ??= reference(await hello3()));
 
-/** The slice on CONSOLE ("serial" or "glcd") with service file SVC: what each step showed. */
+/** The slice on CONSOLE ("serial", "lcd" or "glcd") with service file SVC: what each step showed. */
 async function slice(consoleKind, file) {
   const xcopy = (await program("copy")).bytes;
   const image = card({ "MON3.SVC": file, "HELLO3.BIN": await hello3(), "PUT.COM": PUT_COM });
@@ -30,7 +31,7 @@ async function slice(consoleKind, file) {
   b.write("T.TXT", TEXT);
   b.write("BIG.DAT", BIG);
   b.write("XCOPY.COM", xcopy);
-  const m = machine(image, consoleKind === "glcd" ? { matrix: true } : {});
+  const m = machine(image, consoleKind === "serial" ? {} : { matrix: true, display: consoleKind });
   const out = { m, image, kind: consoleKind };
   out.pageZero = bytesAt(m, 0, 0x50);
   out.entered = line(m, "MON3.SVC").mon3;
@@ -55,9 +56,10 @@ async function slice(consoleKind, file) {
   };
   runFor(m, 3_000_000);
   out.after = { rows: lcdRows(m), edges: m.edges - e0, digits: digitsOf(m) };
-  // With the matrix fitted, as the GLCD console needs, MON-3's scanKeys
-  // reads the matrix and not the keypad: 5 and Esc, which it takes as AD.
-  const glcd = consoleKind === "glcd";
+  // With the matrix fitted, as the LCD and GLCD consoles need, MON-3's
+  // scanKeys reads the matrix and not the keypad: 5 and Esc, which it takes
+  // as AD.
+  const glcd = consoleKind !== "serial";
   const key = (code, down) => (glcd ? m.tec1g.applyMatrixKey(...MATRIX_KEY[code], down) : m.tec1g.applyKey(code, down));
   const e1 = m.edges;
   key(KEY5, true);
@@ -68,7 +70,7 @@ async function slice(consoleKind, file) {
   key(KEYAD, true);
   const from = m.output.length;
   try {
-    // On the GLCD console the return waits for the keys to go up before
+    // On a matrix console the return waits for the keys to go up before
     // MON3>; the serial console reads no key, and doesn't wait. AD is held
     // on past the return, then let go.
     m.runUntil(() => m.pc === 0x0049, 10_000_000, "the return after AD");
@@ -124,7 +126,7 @@ function checkKey(s, r) {
   assert.equal(s.key.digits.key, 0x05, "key 5 on the right two digits");
   assert.equal(s.key.digits.key, r.key.digits.key);
   assert.ok(Math.abs(s.key.digits.count - r.key.digits.count) <= 2, `the count ${s.key.digits.count} within two steps of ${r.key.digits.count}`);
-  if (s.kind === "glcd") assert.equal(s.heldPrompt, false, "no MON3> while AD is held on the matrix");
+  if (s.kind !== "serial") assert.equal(s.heldPrompt, false, "no MON3> while AD is held on the matrix");
   else assert.equal(s.heldPrompt, true, "on the serial console, MON3> while AD is still held");
   assert.ok(s.back, "AD returns to MON3> within 10,000,000 cycles of its release");
 }
@@ -140,8 +142,21 @@ test("the reference run of HELLO3 under MON-3 equals its recorded output", { ski
   assert.deepEqual(await theReference(), RECORDED);
 });
 
-for (const kind of ["serial", "glcd"]) {
-  const on = kind === "serial" ? "serial" : "GLCD console";
+/** LINE's output to the prompt, a space for each [more], which is cut from it: the LCD's four rows page DIR and TYPE. */
+function paged(m, line) {
+  m.mark = m.output.length;
+  m.type(`${line}\r`);
+  for (;;) {
+    m.runUntil(() => m.waitingForInput() && /(\[more\]|[\r\n]\d*[A-P](:\S*)?>)$/.test(m.text(m.mark)), 400_000_000, line);
+    if (!/\[more\]$/.test(m.text(m.mark))) return m.text(m.mark).replace(/\[more\]\r *\r/g, "");
+    const n = m.output.length;
+    m.type(" ");
+    m.runUntil(() => m.output.length > n, 400_000_000, `${line}: past [more]`);
+  }
+}
+
+for (const kind of ["serial", "lcd", "glcd"]) {
+  const on = { serial: "serial", lcd: "LCD console", glcd: "GLCD console" }[kind];
 
   test(`KG60 hello3 at 4000h, ${on}`, { skip }, async () => {
     const s = await theSlice(kind);
@@ -173,10 +188,10 @@ for (const kind of ["serial", "glcd"]) {
 
   test(`KG60 tec-os afterwards, ${on}`, { skip }, async () => {
     const { m, image } = await theSlice(kind);
-    m.command("PUT 2 T.TMP");
+    paged(m, "PUT 2 T.TMP");
     const a = () => volume(image, "A");
     assert.deepEqual(a().read("T.TMP"), putBytes(2), "PUT 2 wrote its four records");
-    const dir = m.command("DIR");
+    const dir = paged(m, "DIR");
     assert.match(dir, /T\.TMP/);
     assert.match(dir, /HELLO3\.BIN/);
     // Counted from the card, which holds MON3.SVC unless the re-entry test
@@ -184,11 +199,11 @@ for (const kind of ["serial", "glcd"]) {
     const names = [...new Set(a().list().map((f) => f.name))];
     for (const n of names) assert.ok(dir.includes(n), `DIR lists ${n}`);
     assert.match(dir, new RegExp(`\\b${names.length} files`));
-    assert.match(m.command("TYPE B:T.TXT"), /ONE\r\nTWO\r\nTHREE\r\n/);
-    m.command("ERA T.TMP");
+    assert.match(paged(m, "TYPE B:T.TXT"), /ONE\r\nTWO\r\nTHREE\r\n/);
+    paged(m, "ERA T.TMP");
     assert.ok(!a().list().some((f) => f.name === "T.TMP"), "ERA took the directory entry");
-    assert.match(m.command("B:XCOPY B:BIG.DAT B:OUT.DAT"), /COPIED 012C/);
-    m.command("DIR B:");
+    assert.match(paged(m, "B:XCOPY B:BIG.DAT B:OUT.DAT"), /COPIED 012C/);
+    paged(m, "DIR B:");
     assert.deepEqual([...volume(image, "B").read("OUT.DAT")], [...BIG], "a 300-record file written by a program reads back equal");
   });
 }

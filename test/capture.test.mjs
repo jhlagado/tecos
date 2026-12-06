@@ -42,7 +42,7 @@ test("@fn and @arrow press the matrix's Fn chords and arrow keys: F1 and Left re
   assert.match(keys, /1B 4F 50 1B 5B 44 /, "F1 as ESC O P, then Left as ESC [ D, from Fn+1 and the Left key");
   // The bare prompt has no ECHO, so each run answers ECHO?: what counts is the line Up brings back.
   assert.match(history, /A(:\S*)?>ECHO ONE\nECHO\?\n[^]*A(:\S*)?>ECHO ONE\nECHO\?\n/, "Up brings ECHO ONE back, and Return runs it again");
-  assert.throws(() => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "@fn 1"], { encoding: "utf8", stdio: "pipe", timeout: 120_000 }), /matrix keyboard needs --board vdp, both or glcd/);
+  assert.throws(() => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "@fn 1"], { encoding: "utf8", stdio: "pipe", timeout: 120_000 }), /matrix keyboard needs --board vdp, both, glcd or lcd/);
 });
 
 test("@fn and @arrow reach TBUG, which reads the matrix itself: F8 steps SAMPLE and Down moves Code's selection", () => {

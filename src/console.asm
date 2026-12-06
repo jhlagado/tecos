@@ -1,13 +1,13 @@
 ; IOBYTE CON bits select TTY serial I/O,
 ; CRT VDP/matrix, BAT serial input with
-; discarded output or UC1 GLCD/matrix.
-; Cold GLCD selection requires CDMTX
-; enable and the panel's busy flag
-; clearing. Loading VDP.SVC retains
-; active UC1. Console calls
-; apply later route changes, falling
-; back to TTY if the selected driver
-; table is absent.
+; discarded output or UC1 LCD or GLCD
+; with the matrix. Cold boot selects
+; UC1, the LCD, with CDMTX enabled. A
+; display service's load keeps another
+; one's console. Console calls apply
+; later route changes, falling back to
+; TTY if CRT has no table or there is
+; no matrix keyboard.
 ; Serial design: 4800 baud, eight data
 ; bits, no parity and two stop bits. TX
 ; uses DIGPORT bit 6, RX STSPORT bit 7.
@@ -28,7 +28,7 @@
 ; CDMTX and tail-enter VIDINIT. Geometry
 ; and effective routing follow later
 ; selection. Changes AF/BC/DE/HL,
-; including GLCINIT's effects.
+; including LCCINIT's effects.
 
 CONINIT:
   ld a,$40
@@ -65,16 +65,38 @@ CONSEL:
   pop bc
   ret
 
-; Select valid A=0..3. CRT/UC1 need
-; their adjacent VDVEC/GLVEC table,
-; otherwise fall back to TTY. BAT
-; remains BAT. Nonvideo modes clear
-; geometry and publish the effective
-; mode. Video modes enter CONSWV.
-; Changes AF/BC/DE/HL and driver state.
+; Select valid A=0..3. CRT needs
+; VDVEC's table; UC1 takes GLVEC's,
+; unless CDLCW chose the LCD, and the
+; ROM's LCD table with none, with the
+; matrix enabled. Otherwise fall back
+; to TTY. BAT remains BAT. Set the one
+; of CDVDC, CDGLC and CDLCD for the
+; display chosen, none for serial.
+; Leaving the LCD clears it and puts
+; the banner back on its row 0.
+; Nonvideo modes clear geometry and
+; publish the effective mode. Video
+; modes enter CONSWV. Changes
+; AF/BC/DE/HL and driver state.
 
 CONSW:
   ld b,a
+  ld hl,CONDEV
+  ld a,(hl)
+  ld c,a         ; the display before
+  and $FF-CDGLC-CDLCD-CDVDC
+  ld (hl),a
+  bit 3,c        ; CDLCD: the LCD's?
+  jr z,.mode
+  ld c,b         ; the mode, kept in C
+  call LCDINIT   ; B=0
+  ld hl,LCDBAN
+  call LCDROW    ; the status row
+  ld b,c
+
+.mode:
+  ld a,b
   rrca
   ld a,b
   jr c,CONSWO    ; CRT/UC1: a table?
@@ -98,8 +120,35 @@ CONSWO:
   inc hl
   ld h,(hl)
   ld l,a         ; HL = the table
-  or h
+  ld de,CONDEV
+  ld c,CDVDC
+  bit 1,b
+  jr z,.crt      ; CRT: the VDP's
+  ld c,CDGLC
+  ld a,(de)
+  and CDLCW
+  jr nz,.lcd     ; CON LCD's choice
+  ld a,h
+  or l
+  jr nz,.set     ; GLCD.SVC's
+
+.lcd:
+  ld a,(de)
+  rrca           ; CDMTX
+  jr nc,CONSWT   ; no keyboard: TTY
+  ld hl,LCTPL
+  ld c,CDLCD
+  jr .set
+
+.crt:
+  ld a,h
+  or l
   jr z,CONSWT    ; none: TTY
+
+.set:
+  ld a,(de)
+  or c
+  ld (de),a
 
 ; Copy seven vector words VPUTV..VFNV
 ; and geometry. Reset region and publish

@@ -1,7 +1,8 @@
 // The VDP's console, VDP.SVC since the swap (KD-485; in the ROM before): its
-// widths, a board with both displays and the ROM's GLCD console, a claim in each
-// state, the LCD's word, the web host's card, and nothing calling a vector while
-// no table is in. Emulator evidence.
+// widths, a board with both displays beside the ROM's LCD console (KD-488;
+// the GLCD's, now GLCD.SVC, before), a claim in each state, the LCD's word
+// while the LCD is not the console, the web host's card, and nothing calling a
+// vector while no table is in. Emulator evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,7 +14,7 @@ import { displayFiles } from "../tools/lib/starter.mjs";
 import { makeSvc } from "../tools/lib/svc.mjs";
 import { Machine } from "./lib/machine.mjs";
 import { screens } from "./lib/vdp-workload.mjs";
-import { ABI, VDP_SVC, ROOT, TEST_CLOCK, boot, fcbType, service, romFor, standardCard, startupFile, volume, SHELL_SVC } from "./lib/fixtures.mjs";
+import { ABI, GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, boot, fcbType, service, romFor, standardCard, startupFile, volume, SHELL_SVC } from "./lib/fixtures.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { callTimes, runLine } from "./lib/call-time.mjs";
 
@@ -31,13 +32,17 @@ const svcAt = (m, name) => (m.read(m.sym("SVCHEAD")) << 8) + SVC[name];
 /** A GLCD.SVC as the web host knows it: the last one built, for ABI 5.1, a format 4 file. */
 const OLD_GLCD = readFileSync(resolve(ROOT, "test/fixtures/glcd-abi51/GLCD.SVC"));
 
-/** A machine at its usable prompt, with zero trapped: pc at 0 from reset on is a vector call. */
+/**
+ * A machine at its usable prompt, with zero trapped: pc at 0 from reset on is a
+ * vector call. The board has the VDP, the GLCD and the matrix keyboard unless
+ * OPTS says otherwise, and the ROM's LCD console until a line takes it.
+ */
 function start(files, { key = false, ...opts } = {}) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("HELLO.TXT", Buffer.from("hello\r\n\x1a", "latin1"));
   for (const [name, bytes] of Object.entries(files)) a.write(name, bytes);
-  const m = new Machine({ ...romFor(), sdImage: image, clock: TEST_CLOCK, tms: true, matrix: true, ...opts });
+  const m = new Machine({ ...romFor(), sdImage: image, clock: TEST_CLOCK, tms: true, matrix: true, glcd: true, ...opts });
   if (key) m.tec1g.applyKeySilent(0x01, true); // held through reset: the skip
   m.traps = 0;
   let booting = true;
@@ -100,22 +105,23 @@ for (const cols of [80, 40, 32]) {
   });
 }
 
-test("a board with both displays keeps the ROM's GLCD console; VDP.SVC's line stays out quietly (KE-150, KE-200), and CON VDP loads it", () => {
-  const m = start(both());
-  assert.doesNotMatch(m.text(0), /VDP\.SVC\?/, "no refusal");
-  const none = TPA_NONE + 0x100; // the ceiling with nothing loaded
-  assert.equal(word(m, 6), none, "VDP.SVC not in: it would only give way");
-  assert.equal(m.read(3) & 3, UC1, "the ROM's GLCD console keeps the console");
+test("a board with both displays: VDP.SVC's line takes the console from the ROM's LCD console, GLCD.SVC's after it stays out quietly (KD-488), UNLOAD gives the LCD back and CON VDP loads it again", () => {
+  // The shell runs the lines after its own, as on the starter card.
+  const m = start(both(["SHELL.SVC", "VDP.SVC", "GLCD.SVC"], { "GLCD.SVC": GLCD_SVC, "SHELL.SVC": SHELL_SVC }));
+  assert.doesNotMatch(m.text(0), /SVC\?/, "no refusal");
+  const SH = 0x800; // the shell's eight pages
+  const none = 0xb000; // the ceiling with the shell alone: its eight pages under the stub's page
+  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), word(m, 6), m.consoleDisplay()], [CRT, CRT, TPA_VDP + 0x100 - SH, "vdp"], "the first display line's VDP.SVC in, and the console");
   const listed = say(m, "SERVICES");
-  assert.doesNotMatch(listed, /VDP/, "VDP.SVC not in");
-  assert.doesNotMatch(listed, /GLCD/, "the ROM's GLCD console is no service");
-  say(m, "CON VDP");
-  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), word(m, 6)], [CRT, CRT, TPA_VDP + 0x100], "CON VDP loads it and takes it");
-  say(m, "CON UC1");
-  assert.equal(m.read(m.sym("CONMOD")), UC1);
-  say(m, "CON VDP");
+  assert.match(listed, /VDP/, "VDP.SVC in");
+  assert.doesNotMatch(listed, /GLCD/, "GLCD.SVC gave way and left nothing");
+  assert.equal(word(m, m.sym("GLVEC")), 0, "and no table");
   say(m, "UNLOAD");
-  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), word(m, 6)], [UC1, UC1, none], "VDP.SVC's UNLOAD goes back to UC1:");
+  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), word(m, 6), m.consoleDisplay()], [UC1, UC1, none, "lcd"], "VDP.SVC's UNLOAD gives the console back to the LCD");
+  say(m, "CON VDP");
+  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), word(m, 6)], [CRT, CRT, TPA_VDP + 0x100 - SH], "CON VDP loads it and takes it");
+  say(m, "CON UC1");
+  assert.deepEqual([m.read(m.sym("CONMOD")), m.consoleDisplay()], [UC1, "lcd"], "CON UC1 the LCD again, VDP.SVC resident");
 });
 
 test("on a board with both displays the starter's startup leaves the CCP stack's room, so a service using it loads after (KE-200)", async () => {
@@ -124,8 +130,8 @@ test("on a board with both displays the starter's startup leaves the CCP stack's
   const { file } = await makeSvc(resolve(ROOT, "test/programs/svcdemo.asm"), { defs, work: resolve(ROOT, "build/svc") });
   const set = Object.fromEntries((await displayFiles(ROOT)).map((f) => [f.name, f.bytes]));
   const m = start({ ...set, "CCPUSE.SVC": file });
-  assert.doesNotMatch(m.text(0), /VDP\.SVC\?/, "the startup line quiet");
-  assert.equal(m.read(3) & 3, UC1, "the ROM's GLCD console the console");
+  assert.doesNotMatch(m.text(0), /SVC\?/, "the startup lines quiet");
+  assert.deepEqual([m.read(3) & 3, m.consoleDisplay()], [CRT, "vdp"], "VDP.SVC, the first display's line, the console; GLCD.SVC's gave way");
   assert.doesNotMatch(say(m, "CCPUSE.SVC"), /CCPUSE\.SVC\?/, "loaded");
   assert.notEqual(m.read(m.sym("SVCHEAD")), 0);
 });
@@ -138,19 +144,20 @@ test("a VDP-only board whose STARTUP.CMD sets CON UC1, or a program sets the fie
   assert.deepEqual([m.read(m0(m)), m.read(3) & 3, word(m, 6) - 0x100], [CRT, CRT, TPA_VDP - 0x0800], "VDP.SVC in, and the console, below the shell's eight pages (nine before ABI 6.2, eleven before ABI 5.6)");
 });
 
-test("a both-displays board whose STARTUP.CMD says CON VDP loads VDP.SVC and takes it, though CONMOD is still UC1: when TN_DRVR runs (KE-200)", () => {
+test("a both-displays board whose STARTUP.CMD says CON VDP loads VDP.SVC and takes it, though CONMOD is still UC1:, the LCD's, when TN_DRVR runs (KE-200)", () => {
   const m = start(both(["CON VDP"]));
   assert.deepEqual([m.read(m0(m)), m.read(3) & 3, word(m, 6) - 0x100], [CRT, CRT, TPA_VDP], "VDP.SVC in, and the console");
 });
 
-test("VDP.SVC's UNLOAD leaves INFO's bits: the cold probe's and the ROM's GLCD console's", () => {
+test("VDP.SVC's UNLOAD leaves INFO's cold probe bit and gives the console's back to the LCD", () => {
   const m = start(both([]));
-  assert.equal(m.read(m.sym("CONDEV")) & (ABI.HWBVDP | ABI.HWBGLCD), ABI.HWBVDP | ABI.HWBGLCD);
+  const bits = () => m.read(m.sym("CONDEV")) & (ABI.HWBVDP | ABI.HWBLCD | ABI.HWBVDC | ABI.HWBGLCD);
+  assert.equal(bits(), ABI.HWBVDP | ABI.HWBLCD, "the probe's and the ROM's LCD console's");
   say(m, "CON VDP");
-  assert.equal(m.read(m.sym("CONDEV")) & (ABI.HWBVDP | ABI.HWBGLCD), ABI.HWBVDP | ABI.HWBGLCD);
+  assert.equal(bits(), ABI.HWBVDP | ABI.HWBVDC, "the VDP the console");
   say(m, "UNLOAD");
   assert.equal(m.read(m.sym("SVCHEAD")), 0, "unloaded");
-  assert.equal(m.read(m.sym("CONDEV")) & (ABI.HWBVDP | ABI.HWBGLCD), ABI.HWBVDP | ABI.HWBGLCD);
+  assert.equal(bits(), ABI.HWBVDP | ABI.HWBLCD, "the LCD the console again");
 });
 
 test("CON VDP, CON TTY, UNLOAD stays on serial: only CRT: moves to UC1:", () => {
@@ -210,22 +217,26 @@ test("the console at 32 columns writes the colours and an empty sprite table", (
 /**
  * TPA on the starter card with nothing loaded, and with VDP.SVC in: its three
  * pages under the stub's page. Retaken at the swap (KD-485): the ROM's GLCD
- * console's 209 bytes of state took the place of the VDP's 96 in the BIOS's.
+ * console's 209 bytes of state took the place of the VDP's 96 in the BIOS's;
+ * and again at KD-488, when the LCD's 82 took the GLCD's place and the CCP's
+ * stack grew 8.
  */
-const TPA_NONE = 46974; // 47,088 before the swap, 47,091 before ABI 6.3, 47,238 before ABI 5.6
+const TPA_NONE = 47093; // 46,974 before KD-488, 47,088 before the swap, 47,091 before ABI 6.3, 47,238 before ABI 5.6
 const TPA_VDP = 46080; // VDP.SVC's three pages under the stub's page, B500h; GLCD.SVC's four were 45,824
 
-test("TPA after boot: the ROM's GLCD console alone, VDP.SVC, and both", () => {
+test("TPA after boot: the ROM's LCD console alone, VDP.SVC, and both displays", () => {
   const top = (m) => word(m, 6) - 0x100;
   const below = (m) => (((word(m, m.sym("STUBAD")) >> 8) - 3) << 8) - 0x100; // three pages under the stub's
   const g = start({}, { tms: false });
-  assert.equal(top(g), TPA_NONE, "the ROM's GLCD console loads nothing");
+  assert.equal(top(g), TPA_NONE, "the ROM's LCD console loads nothing");
   const v = start({ "VDP.SVC": VDP_SVC, "STARTUP.CMD": startupFile("VDP.SVC") }, { glcd: false });
   assert.equal(v.read(m0(v)), CRT);
   assert.equal(top(v), below(v));
   assert.equal(top(v), TPA_VDP);
   const m = start(both());
-  assert.equal(top(m), TPA_NONE, "a board with both, at boot: the ROM's GLCD console alone, VDP.SVC's line quiet (KE-200)");
+  assert.equal(top(m), TPA_VDP, "a board with both, at boot: VDP.SVC's line takes the console from the LCD");
+  say(m, "UNLOAD");
+  assert.equal(top(m), TPA_NONE, "UNLOAD gives its pages back");
   say(m, "CON VDP");
   assert.equal(top(m), TPA_VDP, "and CON VDP loads VDP.SVC");
 });
@@ -245,26 +256,37 @@ test("a scroll, then ESC[2@ keeps the row it opens", () => {
   assert.equal(shots.find((s) => s.name === "insert characters").screen.some((l) => l === "  abcdef"), true);
 });
 
-test("the starter card boots the shell and the ROM's GLCD console on a board with both, and the shell and VDP.SVC on a board with the VDP alone", async () => {
+test("the starter card boots the shell and VDP.SVC on a board with the VDP, both displays or not, the shell and GLCD.SVC on a board with the GLCD alone, and the shell on the ROM's LCD console with neither", async () => {
   const files = await displayFiles(ROOT);
-  assert.deepEqual(files.map((f) => f.name), ["SHELL.SVC", "VDP.SVC", "STARTUP.CMD"]);
+  assert.deepEqual(files.map((f) => f.name), ["SHELL.SVC", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
   const set = Object.fromEntries(files.map((f) => [f.name, f.bytes]));
-  const glcd = start(set);
-  assert.deepEqual([glcd.read(m0(glcd)), word(glcd, 6) - 0x100], [UC1, 44800], "VDP.SVC out, the ROM's GLCD console the console (KE-150, KE-200), the shell's eight pages under the stub's page, B000h (nine, AF00h, at ABI 5.6; eleven, AE00h, before)");
-  const vdp = start(set, { glcd: false });
-  assert.deepEqual([vdp.read(m0(vdp)), vdp.read(3) & 3, word(vdp, 6) - 0x100], [CRT, CRT, 44800 - 0x300], "VDP.SVC's three pages under the shell's, and the console");
+  const SHELL = 44800; // the shell's eight pages under the stub's page, B000h (nine, AF00h, at ABI 5.6; eleven, AE00h, before)
+  for (const [opts, kind, mode, tpa, why] of [
+    [{}, "vdp", CRT, SHELL - 0x300, "both: VDP.SVC's line first, its three pages under the shell's; GLCD.SVC's gives way"],
+    [{ glcd: false }, "vdp", CRT, SHELL - 0x300, "the VDP alone"],
+    [{ tms: false }, "glcd", UC1, SHELL - 0x400, "the GLCD alone: GLCD.SVC's four pages; VDP.SVC's line refused quietly"],
+    [{ tms: false, glcd: false }, "lcd", UC1, SHELL, "neither: the ROM's LCD console, the shell alone"],
+  ]) {
+    const m = start(set, opts);
+    assert.doesNotMatch(m.text(0), /SVC\?/, why);
+    assert.deepEqual([m.consoleDisplay(), m.read(m0(m)), m.read(3) & 3, word(m, 6) - 0x100], [kind, mode, mode, tpa], why);
+  }
 });
 
-test("a dead card shows CARD? on the LCD, for a board with no terminal", () => {
-  const m = new Machine({ ...romFor(), clock: TEST_CLOCK, tms: true, matrix: true });
+test("a dead card shows CARD? on the LCD with the serial terminal the console, and its prompt on the LCD when the LCD is the console", () => {
+  const m = new Machine({ ...romFor(), clock: TEST_CLOCK, tms: true });
   m.expect(/R retry> $/, { from: 0, maxCycles: 200_000_000 });
   assert.equal(String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(60, 80)).trimEnd(), "CARD?");
+  const lcd = new Machine({ ...romFor(), clock: TEST_CLOCK, tms: true, matrix: true });
+  lcd.expect(/R retry> $/, { from: 0, maxCycles: 200_000_000 });
+  assert.deepEqual([lcd.consoleDisplay(), lcd.lcdScreen()[3]], ["lcd", "R retry>"], "the console's own rows, no word");
 });
 
 test("a good retry clears CARD?, and a failed one shows it again", () => {
   const image = standardCard();
   image[0] ^= 0xff; // a card that starts, with no container to mount
-  const m = new Machine({ ...romFor(), sdImage: image, clock: TEST_CLOCK, matrix: true });
+  // The serial terminal the console: on the LCD's console the word stays off its rows.
+  const m = new Machine({ ...romFor(), sdImage: image, clock: TEST_CLOCK });
   m.expect(/R retry> $/, { from: 0, maxCycles: 200_000_000 });
   assert.equal(lcdRow(m, 3), "CARD?");
   m.mark = m.output.length;
@@ -288,36 +310,39 @@ for (const [name, files, opts] of [
   ["a bad VDP.SVC", { "VDP.SVC": BAD, "STARTUP.CMD": startupFile("VDP.SVC") }, {}],
   ["a skip past the file", { "STARTUP.CMD": startupFile("CON TTY") }, { key: true }],
 ]) {
-  test(`a board with both displays and ${name} has the ROM's GLCD console, and the LCD says nothing`, () => {
+  test(`a board with both displays and ${name} has the ROM's LCD console, and no word`, () => {
     const m = start(files, opts);
-    assert.deepEqual([m.read(3) & 3, m.read(m0(m)), word(m, m.sym("GLVEC")), word(m, m.sym("VDVEC"))], [UC1, UC1, m.sym("GLTPL"), 0], "the console in, with no file");
+    assert.deepEqual([m.read(3) & 3, m.read(m0(m)), word(m, m.sym("GLVEC")), word(m, m.sym("VDVEC")), m.consoleDisplay()], [UC1, UC1, 0, 0, "lcd"], "the console in, with no file");
     if (name.includes("missing") || name.includes("bad")) assert.equal(fcbType(m), "SVC", "the loader's path, not the COM path's");
-    assert.equal(lcdRow(m, 3), "");
+    assert.equal(m.read(m.sym("CONDEV")) & HWBWRD, 0, "no word");
+    assert.ok(!m.lcdScreen().includes("VDP?"));
   });
 }
 
-test("VDPLD returns carry through LCDROW when VDP.SVC won't load", () => {
-  const m = start({});
-  const top = m.sym("CSTKTOP") - 2;
-  m.write(top, 0x00);
-  m.write(top + 1, 0x01); // back to 0100h, where the run stops
-  m.cpu.cpu.sp = top;
-  m.cpu.cpu.pc = m.sym("VDPLD");
-  m.runUntil(() => m.pc === 0x100, 50_000_000, "VDPLD returning");
-  assert.equal(m.cpu.cpu.flags.C, 1);
-  assert.equal(lcdRow(m, 3), "VDP?");
+test("VDPLD returns carry when VDP.SVC won't load, through LCDROW with VDP? on the LCD while it isn't the console", () => {
+  for (const [opts, row] of [[{ matrix: false }, "VDP?"], [{}, "A:SYSTEM>"]]) {
+    const m = start({}, opts);
+    const top = m.sym("CSTKTOP") - 2;
+    m.write(top, 0x00);
+    m.write(top + 1, 0x01); // back to 0100h, where the run stops
+    m.cpu.cpu.sp = top;
+    m.cpu.cpu.pc = m.sym("VDPLD");
+    m.runUntil(() => m.pc === 0x100, 50_000_000, "VDPLD returning");
+    assert.equal(m.cpu.cpu.flags.C, 1, JSON.stringify(opts));
+    assert.equal(lcdRow(m, 3), row, JSON.stringify(opts));
+  }
 });
 
-test("a line left without an end, and a record full to its last byte, run to a prompt on the ROM's GLCD console, the LCD saying nothing", () => {
+test("a line left without an end, and a record full to its last byte, run to a prompt on the ROM's LCD console, with no word", () => {
   const raw = (text) => Buffer.from(text, "latin1");
   for (const [file, ran] of [[raw("VDP.SVC\x1a"), /VDP\.SVC\?/], [raw("DIR A:\r\n".repeat(15) + "\r".repeat(6) + "\r\n"), />DIR A:\r/]]) {
     const m = start({ "STARTUP.CMD": file });
     assert.match(m.text(0), ran, "the line runs");
-    assert.deepEqual([m.read(m0(m)), lcdRow(m, 3)], [UC1, ""]);
+    assert.deepEqual([m.read(m0(m)), m.read(m.sym("CONDEV")) & HWBWRD], [UC1, 0]);
   }
 });
 
-test("the ROM's GLCD console or VDP.SVC, then CON TTY in the file: the LCD stays silent", () => {
+test("the ROM's LCD console or VDP.SVC, then CON TTY in the file: the LCD shows no word", () => {
   for (const lines of [["CON TTY"], ["SHELL.SVC", "CON VDP", "CON TTY"]]) {
     const m = start({ "VDP.SVC": VDP_SVC, "SHELL.SVC": SHELL_SVC, "STARTUP.CMD": startupFile(...lines) });
     if (lines.length > 1) assert.notEqual(word(m, m.sym("VDVEC")), 0, "VDP.SVC in");
@@ -326,10 +351,12 @@ test("the ROM's GLCD console or VDP.SVC, then CON TTY in the file: the LCD stays
   }
 });
 
-test("the LCD stays silent with no VDP, and with no matrix keyboard", () => {
-  for (const opts of [{ tms: false }, { matrix: false }]) {
+test("the LCD shows no word with no VDP, the console then, and with no matrix keyboard, the serial terminal the console", () => {
+  for (const [opts, kind] of [[{ tms: false }, "lcd"], [{ matrix: false }, "serial"]]) {
     const m = start({ "STARTUP.CMD": startupFile("DIR") }, opts);
-    assert.equal(lcdRow(m, 3), "", JSON.stringify(opts));
+    assert.equal(m.consoleDisplay(), kind, JSON.stringify(opts));
+    assert.equal(m.read(m.sym("CONDEV")) & HWBWRD, 0, JSON.stringify(opts));
+    if (kind === "serial") assert.equal(lcdRow(m, 3), "", JSON.stringify(opts));
   }
 });
 
@@ -342,21 +369,21 @@ test("VDP.SVC's UNLOAD with UC1: as the console leaves it there", () => {
   assert.equal(m.read(m.sym("VDVEC") + 1), 0);
 });
 
-test("UNLOAD leaves the ROM's GLCD console, on UC1: and from serial, and a warm boot and CON UC1 find it", () => {
+test("UNLOAD leaves the ROM's LCD console, on UC1: and from serial, and a warm boot and CON UC1 find it", () => {
   const m = start({});
   const top = word(m, 6);
   assert.match(say(m, "UNLOAD"), /UNLOAD\?/);
   assert.deepEqual([word(m, 6), m.read(m0(m))], [top, UC1]);
   say(m, "CON TTY");
   assert.match(say(m, "UNLOAD"), /UNLOAD\?/);
-  assert.deepEqual([word(m, 6), word(m, m.sym("GLVEC"))], [top, m.sym("GLTPL")]);
+  assert.deepEqual([word(m, 6), word(m, m.sym("GLVEC")), word(m, m.sym("VDVEC"))], [top, 0, 0]);
   m.traps = 0;
   m.cpu.cpu.pc = 0; // a warm boot on serial
   m.mark = m.output.length;
   m.runUntil(() => m.waitingForInput() && /[A-P](:\S*)?>$/.test(m.text(m.mark)), 200_000_000, "warm boot");
   assert.equal(m.traps, 0);
   say(m, "CON UC1");
-  assert.deepEqual([m.read(3) & 3, m.read(m0(m))], [UC1, UC1], "CON UC1 takes the ROM's GLCD console again");
+  assert.deepEqual([m.read(3) & 3, m.read(m0(m)), m.consoleDisplay()], [UC1, UC1, "lcd"], "CON UC1 takes the ROM's LCD console again");
   assert.match(say(m, "DIR HELLO.TXT"), /HELLO\.TXT/);
 });
 
@@ -381,16 +408,16 @@ test("on UC1: with no VDP driver, with or without a VDP, boot and a warm boot ma
   }
 });
 
-test("after CON TTY, VDP.SVC typed takes the console from the ROM's GLCD console, and CON UC1 takes it back (KE-150)", () => {
+test("after CON TTY, VDP.SVC typed takes the console from the serial terminal, and CON UC1 gives it to the LCD (KE-150)", () => {
   const m = start(both([]));
-  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD"))], [UC1, UC1], "the ROM's GLCD console");
+  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD"))], [UC1, UC1], "the ROM's LCD console");
   say(m, "CON TTY");
   assert.equal(word(m, 6), TPA_NONE + 0x100, "nothing loaded");
   assert.doesNotMatch(say(m, "VDP.SVC"), /VDP\.SVC\?/, "no refusal");
   assert.equal(word(m, 6), TPA_VDP + 0x100, "it loaded");
   assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD"))], [CRT, CRT], "and took the console");
   say(m, "CON UC1");
-  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD"))], [UC1, UC1], "CON UC1 takes it");
+  assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), m.consoleDisplay()], [UC1, UC1, "lcd"], "CON UC1 takes it");
 });
 
 test("a second VDP.SVC is refused whole, and the first keeps the console", () => {
@@ -403,8 +430,9 @@ test("a second VDP.SVC is refused whole, and the first keeps the console", () =>
   assert.deepEqual([word(m, 6), word(m, m.sym("VDVEC")), m.read(3) & 3], [first, table, CRT]);
   m.mark = m.output.length;
   m.typeMatrix("unload\r");
-  m.runUntil(() => m.waitingForInput() && m.read(m.sym("CONMOD")) === 0 && /[A-P](:\S*)?>$/.test(m.text(m.mark)), 50_000_000, "the prompt after UNLOAD");
+  m.runUntil(() => m.waitingForInput() && m.read(m.sym("CONMOD")) === UC1 && /[A-P](:\S*)?>$/.test(m.text(m.mark)), 50_000_000, "the prompt after UNLOAD");
   assert.equal(word(m, m.sym("VDVEC")), 0, "the first gave it back");
+  assert.equal(m.consoleDisplay(), "lcd", "to the ROM's LCD console");
   assert.deepEqual(m.violations, []);
 });
 
@@ -470,10 +498,12 @@ test("a claim with VDP.SVC's console on CRT:: nothing drawn, and release restore
   assert.equal(VREG1(m), 0xd0, "text mode back");
 });
 
-test("a claim with VDP.SVC in, on UC1:: release restores the VDP, and the GLCD stays the console", () => {
+test("a claim with VDP.SVC in, on UC1:: release restores the VDP, and the LCD stays the console", () => {
   const m = start(both([]));
   assert.doesNotMatch(say(m, "VDP.SVC"), /VDP\.SVC\?/);
-  assert.equal(m.read(m.sym("CONMOD")), UC1, "it gave way");
+  assert.equal(m.read(m.sym("CONMOD")), CRT, "it took the console");
+  say(m, "CON UC1");
+  assert.equal(m.read(m.sym("CONMOD")), UC1, "and gave it to the LCD");
   hw(m, VIDEO, 1);
   gfx(m, VDPREG, { a: 0xc0, b: 1 });
   assert.equal(hw(m, VIDEO, 0), 0);
@@ -615,19 +645,24 @@ const writeRow3 = (m) => {
   assert.equal(lcdRow(m, 3), ROW);
 };
 
+// The LCD's word is the ROM's only while the LCD is not the console: these run
+// on the serial terminal, CON TTY, with the matrix keyboard there for a take.
+
 test("row 3: a take leaves a program's row alone, with nothing up", () => {
   const m = start({ "VDP.SVC": VDP_SVC }, { glcd: false });
+  say(m, "CON TTY");
   writeRow3(m);
   say(m, "CON VDP");
   assert.equal(m.read(m0(m)), CRT);
   assert.equal(lcdRow(m, 3), ROW);
 });
 
-/** A machine on the ROM's GLCD console with VDP? on row 3, from a CON VDP with no VDP.SVC, and the VDP's driver as VDPX.SVC. */
+/** A machine on the serial terminal with VDP? on row 3, from a CON VDP with no VDP.SVC, and the VDP's driver as VDPX.SVC. */
 const vdpWord = (files = {}) => {
   const m = start({ "VDPX.SVC": VDP_SVC, ...files });
+  say(m, "CON TTY");
   say(m, "CON VDP");
-  assert.equal(m.read(m0(m)), UC1, "the ROM's GLCD console stays");
+  assert.equal(m.read(m0(m)), 0, "the serial terminal stays");
   assert.equal(lcdRow(m, 3), "VDP?");
   return m;
 };
@@ -642,7 +677,7 @@ test("row 3: a program's write over VDP? survives the take that follows", () => 
 test("row 3: the word is cleared by a take, and the flag doesn't stay for the next", () => {
   const m = vdpWord();
   say(m, "VDPX.SVC");
-  assert.equal(m.read(m0(m)), UC1, "it gave way");
+  assert.equal(m.read(m0(m)), CRT, "it took the console");
   assert.equal(lcdRow(m, 3), "", "VDP?");
   writeRow3(m);
   say(m, "CON TTY");
@@ -652,12 +687,12 @@ test("row 3: the word is cleared by a take, and the flag doesn't stay for the ne
   assert.equal(lcdRow(m, 3), ROW, "the second take finds the flag down");
 });
 
-test("row 3: VDP? stays while the ROM's GLCD console keeps the console; the VDP's driver typed loads, gives way and clears it (KE-150)", () => {
+test("row 3: VDP? stays while the serial terminal keeps the console; the VDP's driver typed loads, takes it and clears the word (KE-150)", () => {
   const m = vdpWord();
   assert.equal(word(m, 6), TPA_NONE + 0x100, "nothing loaded");
-  assert.doesNotMatch(say(m, "VDPX.SVC"), /VDPX\.SVC\?/, "no refusal beside the GLCD");
+  assert.doesNotMatch(say(m, "VDPX.SVC"), /VDPX\.SVC\?/, "no refusal");
   assert.equal(word(m, 6), TPA_VDP + 0x100, "it loaded");
-  assert.equal(m.read(3) & 3, UC1, "and gave way: the ROM's GLCD console keeps the console");
+  assert.equal(m.read(3) & 3, CRT, "and took the console");
   assert.equal(lcdRow(m, 3), "");
 });
 
@@ -692,21 +727,27 @@ test("row 3: the word lasts through a program's warm boot, for a take to clear",
   assert.match(say(m, "SAY"), /C\r\n/);
   assert.equal(lcdRow(m, 3), "VDP?");
   say(m, "VDPX.SVC");
-  assert.equal(m.read(m0(m)), UC1);
+  assert.equal(m.read(m0(m)), CRT);
   assert.equal(lcdRow(m, 3), "");
 });
 
-test("row 3: VDP? shows on the ROM's GLCD console after a failed CON VDP in the file", () => {
-  const m = start({ "STARTUP.CMD": startupFile("CON VDP") });
-  assert.equal(m.read(m0(m)), UC1);
+test("row 3: VDP? shows on the LCD after a failed CON VDP in the file with the serial terminal the console; on the LCD's console the line is quiet", () => {
+  const m = start({ "STARTUP.CMD": startupFile("CON VDP") }, { matrix: false });
+  assert.equal(m.read(m0(m)), 0);
   assert.equal(m.read(m.sym("CONDEV")) & ABI.HWBWRD, ABI.HWBWRD);
   assert.equal(lcdRow(m, 3), "VDP?");
+  const lcd = start({ "STARTUP.CMD": startupFile("CON VDP") });
+  assert.deepEqual([lcd.read(m0(lcd)), lcd.read(lcd.sym("CONDEV")) & ABI.HWBWRD], [UC1, 0]);
+  assert.doesNotMatch(lcd.text(0), /VDP\?/, "the file's quiet path, and the LCD's rows the console's");
 });
 
 test("INFO's HWBWRD follows the word: up, overwritten and cleared", () => {
   const m = start({ "VDPX.SVC": VDP_SVC });
   const info = () => callAt(m, m.sym("TEC_SVC"), { c: HWINFO }).b & HWBWRD;
   assert.equal(info(), 0, "no word at boot");
+  say(m, "CON VDP");
+  assert.equal(info(), 0, "none on the LCD's console");
+  say(m, "CON TTY");
   say(m, "CON VDP");
   assert.equal(info(), HWBWRD);
   writeRow3(m);
@@ -744,9 +785,13 @@ test("the web host: a stored card with an old VDP.SVC says so and offers a new s
   assert.match(cardProblem(image, "tms"), /VDP\.SVC is format 2, from an older Tecos.*A new starter card/);
   assert.deepEqual(prepareCard(image, "tms", "80").changed, false);
   assert.deepEqual(image, before, "the card as it was");
-  assert.equal(cardProblem(image, "glcd"), null, "the GLCD's console is the ROM's: the page asks for no file");
+  assert.equal(cardProblem(image, "lcd"), null, "the LCD's console is the ROM's: the page asks for no file");
+  assert.match(cardProblem(image, "glcd"), /no GLCD\.SVC/, "the GLCD's is GLCD.SVC's since KD-488");
   a.write("GLCD.SVC", OLD_GLCD);
-  assert.equal(cardProblem(image, "glcd"), null, "and an old GLCD.SVC on the card doesn't matter");
+  assert.equal(cardProblem(image, "glcd"), null, "an old one of this format the page can't tell: the ROM refuses it at load (glcd-legacy)");
+  assert.equal(cardProblem(image, "lcd"), null, "and doesn't matter to the LCD");
+  a.write("GLCD.SVC", GLCD_SVC);
+  assert.equal(cardProblem(image, "glcd"), null);
   a.write("VDP.SVC", VDP_SVC);
   assert.equal(cardProblem(image, "tms"), null);
 });
@@ -754,7 +799,8 @@ test("the web host: a stored card with an old VDP.SVC says so and offers a new s
 test("the web host: power-on writes the width's CON VDP line and no file, says what a card lacks, and a card with no drive A doesn't stop it", () => {
   const image = standardCard();
   assert.match(cardProblem(image, "tms"), /no VDP\.SVC: it boots as its STARTUP\.CMD says/);
-  assert.equal(cardProblem(image, "glcd"), null);
+  assert.match(cardProblem(image, "glcd"), /no GLCD\.SVC: it boots as its STARTUP\.CMD says/);
+  assert.equal(cardProblem(image, "lcd"), null);
   assert.match(prepareCard(new Uint8Array(4096), "tms", "80").problem, /no drive A/);
   assert.match(prepareCard(new Uint8Array(4096), "glcd", "80").problem, /no drive A/);
   const a = volume(image, "A");
@@ -773,10 +819,16 @@ test("the web host: power-on writes the width's CON VDP line and no file, says w
   assert.equal(startupText(image), "CON VDP 32\r\nDIR\r\n");
   assert.deepEqual(prepareCard(image, "tms", "80"), { problem: null, note: null, changed: true }, "explicit 80 line");
   assert.equal(startupText(image), "CON VDP 80\r\nDIR\r\n");
-  assert.deepEqual(prepareCard(image, "glcd", "40"), { problem: null, note: null, changed: true }, "the GLCD's console is the ROM's: no display line");
+  assert.deepEqual(prepareCard(image, "lcd", "40"), { problem: null, note: null, changed: true }, "the LCD's console is the ROM's: no display line");
   assert.equal(startupText(image), "DIR\r\n");
   assert.deepEqual(names(), had, "and no file written for it");
-  assert.equal(prepareCard(image, "glcd", "40").changed, false);
+  assert.equal(prepareCard(image, "lcd", "40").changed, false);
+  assert.equal(prepareCard(image, "glcd", "40").changed, false, "a card with no GLCD.SVC is left as it was");
+  a.write("GLCD.SVC", GLCD_SVC);
+  assert.deepEqual(prepareCard(image, "glcd", "40"), { problem: null, note: null, changed: true }, "the GLCD's line, with no width");
+  assert.equal(startupText(image), "CON GLCD\r\nDIR\r\n");
+  assert.deepEqual(prepareCard(image, "tms", "32"), { problem: null, note: null, changed: true }, "and the VDP's in its place");
+  assert.equal(startupText(image), "CON VDP 32\r\nDIR\r\n");
 });
 
 test("the web host: a card whose STARTUP.CMD is read-only keeps it, and the page says why it boots as it is (KE-AR10)", () => {
@@ -790,11 +842,11 @@ test("the web host: a card whose STARTUP.CMD is read-only keeps it, and the page
   });
   assert.deepEqual(image, before, "the card byte for byte");
   assert.match(prepareCard(image, "tms", "80").problem, /read-only/, "explicit 80 also needs its line");
-  assert.deepEqual(prepareCard(image, "glcd", "80"), { problem: null, note: null, changed: false }, "the GLCD needs no line, so nothing to write");
+  assert.deepEqual(prepareCard(image, "lcd", "80"), { problem: null, note: null, changed: false }, "the LCD needs no line, so nothing to write");
   const older = vdpCard();
   volume(older, "A").write("STARTUP.CMD", startupFile("CON PICO 40", "DIR"), { readOnly: true });
   const old = Uint8Array.from(older);
-  assert.match(prepareCard(older, "glcd", "80").problem, /read-only/, "an old card's CON PICO line can't be taken out");
+  assert.match(prepareCard(older, "lcd", "80").problem, /read-only/, "an old card's CON PICO line can't be taken out");
   assert.deepEqual(older, old);
 });
 
@@ -807,12 +859,12 @@ test("the web host: a user's CON CRT width line goes with the page's own, so the
   a.write("STARTUP.CMD", startupFile("CON CRT 32", "DIR"));
   prepareCard(image, "tms", "40");
   assert.equal(startupText(image), "CON VDP 40\r\nDIR\r\n", "the selector's 40 alone");
-  a.write("STARTUP.CMD", startupFile("CON CRT", "CON UC1", "DIR"));
+  a.write("STARTUP.CMD", startupFile("CON CRT", "CON UC1", "CON LCD", "CON GLCD", "CON TTY", "DIR"));
   prepareCard(image, "tms", "80");
-  assert.equal(startupText(image), "CON VDP 80\r\nCON CRT\r\nCON UC1\r\nDIR\r\n", "a CON line with no width stays");
+  assert.equal(startupText(image), "CON VDP 80\r\nCON TTY\r\nDIR\r\n", "a line choosing a display goes too, since KD-488, so the selector's display stands; CON TTY isn't one");
   a.write("STARTUP.CMD", startupFile("CON VDP 40", "CON CRT 32", "DIR"));
-  prepareCard(image, "glcd", "80");
-  assert.equal(startupText(image), "DIR\r\n", "for the GLCD every width line goes");
+  prepareCard(image, "lcd", "80");
+  assert.equal(startupText(image), "DIR\r\n", "for the LCD every width line goes");
 });
 
 const startupText = (image) => Buffer.from(volume(image, "A").read("STARTUP.CMD")).toString("latin1").split("\x1a")[0];
@@ -824,9 +876,9 @@ test("the web host: a chained startup line loses its display pieces and keeps th
   assert.deepEqual(prepareCard(image, "tms"), { problem: null, note: null, changed: true });
   assert.equal(startupText(image), "CON VDP 80\r\nDIR\r\nDIR!DIR B:\r\n");
   assert.equal(prepareCard(image, "tms").changed, false);
-  assert.deepEqual(prepareCard(image, "glcd"), { problem: null, note: null, changed: true });
+  assert.deepEqual(prepareCard(image, "lcd"), { problem: null, note: null, changed: true });
   assert.equal(startupText(image), "DIR\r\nDIR!DIR B:\r\n");
-  assert.equal(prepareCard(image, "glcd").changed, false);
+  assert.equal(prepareCard(image, "lcd").changed, false);
 });
 
 test("the web host: a kept piece keeps its own separator when one before it goes, and an older card's colon becomes &", () => {
@@ -848,8 +900,8 @@ test("the web host: a kept piece keeps its own separator when one before it goes
     prepareCard(image, "tms");
     assert.equal(startupText(image), `CON VDP 80\r\n${want}\r\n`, line);
     assert.equal(prepareCard(image, "tms").changed, false, line);
-    prepareCard(image, "glcd");
-    assert.equal(startupText(image), `${want}\r\n`, `${line}, for the GLCD`);
+    prepareCard(image, "lcd");
+    assert.equal(startupText(image), `${want}\r\n`, `${line}, for the LCD`);
   }
 });
 
@@ -920,7 +972,8 @@ test("the web host: an old card's words name the display asked for, or else what
   assert.match(cardProblem(image, "tms"), /doesn't load PICO\.DRV.*has VDP\.SVC/, "what it has: the retired file's own name");
   a.write("VDP.DRV", VDP_SVC);
   assert.match(cardProblem(image, "tms"), /doesn't load VDP\.DRV/, "the display asked for");
-  assert.equal(cardProblem(image, "glcd"), null, "the GLCD's console is the ROM's: the page asks for no file");
+  assert.equal(cardProblem(image, "lcd"), null, "the LCD's console is the ROM's: the page asks for no file");
+  assert.match(cardProblem(image, "glcd"), /doesn't load .*\.DRV.*has GLCD\.SVC/, "and the GLCD's names GLCD.SVC");
   const before = image.slice();
   assert.equal(prepareCard(image, "tms", "40").changed, false, "an older card isn't given a driver");
   assert.deepEqual(image, before);
@@ -933,7 +986,7 @@ test("the web host: a card whose files were renamed by hand has its .DRV display
   assert.deepEqual(prepareCard(image, "tms"), { problem: null, note: null, changed: true });
   assert.equal(startupText(image), "CON VDP 80\r\nMY.DRV\r\n");
   a.write("STARTUP.CMD", startupFile("PICO.DRV", "GLCD.DRV", "VDP.DRV", "MY.DRV"));
-  assert.deepEqual(prepareCard(image, "glcd"), { problem: null, note: null, changed: true });
+  assert.deepEqual(prepareCard(image, "lcd"), { problem: null, note: null, changed: true });
   assert.equal(startupText(image), "MY.DRV\r\n");
 });
 
@@ -941,7 +994,7 @@ test("a failed CON VDP leaves the console as it was, and a later one takes the V
   const m = start({ "VDP.XXX": VDP_SVC });
   assert.equal(m.read(m0(m)), UC1);
   say(m, "CON VDP");
-  assert.equal(m.read(m0(m)), UC1, "the console is still the GLCD");
+  assert.equal(m.read(m0(m)), UC1, "the console is still the LCD");
   assert.equal(m.read(3) & 3, UC1, "and so is the IOBYTE's CON: field");
   say(m, "REN VDP.SVC=VDP.XXX");
   say(m, "CON VDP");
@@ -954,7 +1007,7 @@ test("the web host: the page's card boots on the board with both displays with n
     const image = standardCard();
     const a = volume(image, "A");
     for (const f of await displayFiles(ROOT)) a.write(f.name, f.bytes);
-    assert.equal(startupText(image), "SHELL.SVC\r\nVDP.SVC\r\n", "the starter's own lines, for a real board");
+    assert.equal(startupText(image), "SHELL.SVC\r\nVDP.SVC\r\nGLCD.SVC\r\n", "the starter's own lines, for a real board");
     return image;
   };
   const run = (image) => {
@@ -974,9 +1027,15 @@ test("the web host: the page's card boots on the board with both displays with n
 
   const glcd = await card();
   assert.deepEqual(prepareCard(glcd, "glcd", "80"), { problem: null, note: null, changed: true });
-  assert.equal(startupText(glcd), "SHELL.SVC\r\n", "the shell alone: the GLCD's console is the ROM's");
+  assert.equal(startupText(glcd), "SHELL.SVC\r\nCON GLCD\r\n", "the shell, then CON GLCD for GLCD.SVC");
   const g = run(glcd);
-  assert.deepEqual([g.read(m0(g)), g.read(g.sym("VWID"))], [UC1, 21], "the ROM's GLCD console");
+  assert.deepEqual([g.read(m0(g)), g.read(g.sym("VWID")), g.consoleDisplay()], [UC1, 21, "glcd"], "GLCD.SVC's console");
+
+  const lcd = await card();
+  assert.deepEqual(prepareCard(lcd, "lcd", "80"), { problem: null, note: null, changed: true });
+  assert.equal(startupText(lcd), "SHELL.SVC\r\n", "the shell alone: the LCD's console is the ROM's");
+  const l = run(lcd);
+  assert.deepEqual([l.read(m0(l)), l.consoleDisplay()], [UC1, "lcd"], "the ROM's LCD console");
 });
 
 // KE-154: the page reads user 0 only, leaves a read-only A: and a card it
@@ -1007,7 +1066,7 @@ test("the web host: a read-only A: is left byte for byte, and the card boots as 
   assert.equal(got.changed, false);
   assert.match(got.problem, /couldn't be prepared .*read-only.*boots as it is/);
   assert.deepEqual(image, before);
-  assert.deepEqual(prepareCard(image, "glcd", "80"), { problem: null, note: null, changed: false }, "the GLCD's card needs nothing written");
+  assert.deepEqual(prepareCard(image, "lcd", "80"), { problem: null, note: null, changed: false }, "the LCD's card needs nothing written");
   assert.deepEqual(image, before);
   assert.match(bootsToPrompt(image).text(0), />DIR\r/, "its own STARTUP.CMD ran");
 });
@@ -1023,7 +1082,7 @@ test("the web host: a full directory leaves the card as it was, and it boots (KE
   assert.match(got.problem, /couldn't be prepared .*boots as it is/);
   assert.deepEqual(image, before);
   const m = bootsToPrompt(image);
-  assert.deepEqual([m.read(m0(m)), m.read(m.sym("VWID"))], [UC1, 21], "the unchanged card boots on the ROM's GLCD console");
+  assert.deepEqual([m.read(m0(m)), m.consoleDisplay()], [UC1, "lcd"], "the unchanged card boots on the ROM's LCD console");
 });
 
 // FL-10 (Origo KD-436): the pattern load goes glyph by glyph through FNTGLY.

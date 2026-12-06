@@ -144,7 +144,7 @@ ${format.geometries.map(g => `GEO${g.name.slice(1)} EQU ${g.id}`).join("\n")}
 function checkAbi(at, rom) {
   const byte = (a) => rom[a - 0xc000];
   check(String.fromCharCode(byte(at("ABITAB")), byte(at("ABITAB") + 1), byte(at("ABITAB") + 2)) === "TNA", "the signature at ABITAB");
-  check(byte(at("ABIMAJ")) === 6 && byte(at("ABIMIN")) === 5, "ABI 6.5 at ABIMAJ and ABIMIN");
+  check(byte(at("ABIMAJ")) === 6 && byte(at("ABIMIN")) === 6, "ABI 6.6 at ABIMAJ and ABIMIN");
   check(at("OLDSVC") === 0xc008 && byte(at("OLDSVC")) === 0xc3 &&
     (byte(at("OLDSVC") + 1) | (byte(at("OLDSVC") + 2) << 8)) === at("HWSNO"), "the old ROM entry refuses calls");
   check(at("ABIEND") === at("OLDSVC") + 3 && at("ABIEND") - at("ABITAB") === 8, "the table is 8 bytes");
@@ -152,7 +152,7 @@ function checkAbi(at, rom) {
   check(at("SVCFMT") === FORMAT, `abi.inc's SVCFMT is ${at("SVCFMT")}, tools/lib/svc-format.mjs has ${FORMAT}`);
   const table = Array.from({ length: at("TN_COUNT") }, (_, n) => byte(at("SVTAB") + 2 * n) | (byte(at("SVTAB") + 2 * n + 1) << 8));
   check(table.every((v) => v >= at("ROMCODE") && v < at("CODEEND")), "every service's entry is code");
-  const bits = { HWBMTX: "CDMTX", HWBVDP: "CDTMS", HWBGLCD: "CDGLC", HWBCLM: "CDCLM", HWBWRD: "CDWRD" };
+  const bits = { HWBMTX: "CDMTX", HWBVDP: "CDTMS", HWBGLCD: "CDGLC", HWBLCD: "CDLCD", HWBCLM: "CDCLM", HWBLCW: "CDLCW", HWBVDC: "CDVDC", HWBWRD: "CDWRD" };
   for (const [n, cd] of Object.entries(bits)) check(at(n) === at(cd), `abi.inc: ${n} is not ${cd}`);
   check(at("KBLAST") === at("KBSLOT"), `abi.inc's KBLAST is ${hex(at("KBLAST"))}, the workspace's byte is at ${hex(at("KBSLOT"))}`);
   check(at("COMVEC") === at("CVSLOT"), `abi.inc's COMVEC is ${hex(at("COMVEC"))}, the workspace's word is at ${hex(at("CVSLOT"))}`);

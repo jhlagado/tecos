@@ -162,7 +162,7 @@ function card(image, blocks, log, { highCapacity = true, faults = {}, physical =
  */
 function run({ cardOf = () => null, answers = {}, rtc = true, quick = true } = {}) {
   const log = { writes: [], landed: [], reads: [] };
-  const m = new Machine({ rom, symbols: new Map(), tms: true, matrix: true, rtc, clock: new Date(2026, 0, 1, 12, 0, 0) });
+  const m = new Machine({ rom, symbols: new Map(), tms: true, matrix: true, glcd: true, rtc, clock: new Date(2026, 0, 1, 12, 0, 0) });
   m.newCard = () => (m.sd = cardOf(log, m));
   m.newCard();
   for (let i = 0; i < diag.image.length; i += 1) m.write(LOAD + i, diag.image[i]);

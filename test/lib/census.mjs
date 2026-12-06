@@ -50,7 +50,9 @@ export function watch(m) {
  * Type a line and run to the prompt, answering a [more] or an error's key.
  * RE is the prompt: the CCP's unless another, such as a service's, is given.
  */
-const CCP_PROMPT = /\r\n[A-P](:\S*)?>$/;
+// On the LCD console the prompt takes a blank row at column 0 without a new
+// line, so it may follow a cursor move or a [more] cleared from its row.
+const CCP_PROMPT = /([\r\n]|\x1b\[[\d;]*[A-Za-z])[A-P](:\S*)?>$/;
 export function run(m, line, re = CCP_PROMPT) {
   m.mark = m.output.length;
   m.type(line);

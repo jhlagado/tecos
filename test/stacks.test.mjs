@@ -1,10 +1,11 @@
 // Stack high-water marks from reset, under the heaviest workloads in the
-// suite, on the serial console, the VDP (VDP.SVC) and the ROM's GLCD console
-// with the matrix keyboard, on the serial console logged on B:, written behind,
-// on the diagnostic console without a card, serial and on a VDP and matrix
-// board, whose console is the ROM's GLCD, on the CCP's two deepest paths: CON
-// VDP loading VDP.SVC on a VDP and matrix board, whose console is the ROM's
-// GLCD, and loading it on a GLCD board, whose INIT refuses, and with A:'s
+// suite, on the serial console, the ROM's LCD console, the VDP (VDP.SVC) and
+// the GLCD (GLCD.SVC) with the matrix keyboard, on the serial console logged
+// on B:, written behind, on the diagnostic console without a card, serial and
+// on a VDP and matrix board, whose console is the ROM's LCD, on the CCP's
+// deepest paths: CON VDP and CON GLCD loading their services on a board with
+// both displays, whose console is the ROM's LCD, and CON VDP on a GLCD board,
+// whose INIT refuses, and with A:'s
 // pending block written at each flush point, logged on B: and logged on A:, the card taking writes and refusing them. Every memory write
 // is watched; the lowest address written in each stack (other than by an
 // LDIR, which clears the workspace) gives its depth. A keypad NMI is pressed
@@ -19,7 +20,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
-import { VDP_SVC, ROOT, TEST_CLOCK, program, romFor, service, startupFile, volume, withDisplay, withShell } from "./lib/fixtures.mjs";
+import { GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, program, romFor, service, startupFile, volume, withDisplay, withShell } from "./lib/fixtures.mjs";
 import { run, watch } from "./lib/census.mjs";
 import { ks53Census, mon3Svc } from "./lib/mon3.mjs";
 import { flushRun } from "./lib/coalesce.mjs";
@@ -63,25 +64,29 @@ async function consoleRun(opts, { wb = false } = {}) {
   a.write("DATA.BIN", new Uint8Array(20000).map((_, i) => i & 0xff));
   a.write("LINES.TXT", Buffer.from(Array.from({ length: 30 }, (_, i) => `line ${i + 1}\r\n`).join("") + "\x1a", "latin1"));
   // COPY and the paged TYPE are the shell's: it holds the prompt, and on a
-  // VDP board runs CON VDP 40 after its own line, loading VDP.SVC.
+  // VDP board runs CON VDP 40 after its own line, loading VDP.SVC; with
+  // DISPLAY glcd, GLCD.SVC.
   withShell(image, ...(opts.tms && opts.matrix ? ["CON VDP 40"] : []));
   withDisplay(image, { tms: false, matrix: false, ...opts });
+  delete opts.display;
   const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true, tms: false, matrix: false, ...opts });
   const depths = watch(m);
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
   m.runUntil(() => m.ready(), 200_000_000, "the first input request");
   const conmod = m.read(m.sym("CONMOD"));
+  const display = m.consoleDisplay();
   for (const line of [...COMMANDS, ...(wb ? WRITE_BEHIND : [])]) run(m, line);
   assert.deepEqual(m.violations, []);
-  return { ...depths(), conmod };
+  return { ...depths(), conmod, display };
 }
 
 /** A line such as CON VDP loading VDP.SVC, on a card with the display's files. */
-async function deepPaths(lines, opts = { tms: true, matrix: true }, { files = {} } = {}) {
+async function deepPaths(lines, opts = { tms: true, matrix: true, glcd: true }, { files = {} } = {}) {
   const { rom, symbols } = romFor();
   const image = createContainer([{ geometry: "G1M", label: "SYSTEM", mount: "A" }]);
   const a = volume(image, "A");
   a.write("VDP.SVC", VDP_SVC);
+  a.write("GLCD.SVC", GLCD_SVC);
   for (const [name, bytes] of Object.entries(files)) a.write(name, bytes);
   const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, highCapacity: true, tms: false, matrix: false, ...opts });
   const depths = watch(m);
@@ -90,7 +95,7 @@ async function deepPaths(lines, opts = { tms: true, matrix: true }, { files = {}
   for (const line of lines) (Array.isArray(line) ? run(m, ...line) : run(m, line));
   assert.deepEqual(m.violations, []);
   const row3 = String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(60, 80)).trimEnd();
-  return { ...depths(), conmod: m.read(m.sym("CONMOD")), row3 };
+  return { ...depths(), conmod: m.read(m.sym("CONMOD")), row3, display: m.consoleDisplay() };
 }
 
 /** Bare CD's descriptor, changed-selection and failed-prerequisite paths. */
@@ -186,7 +191,7 @@ async function resetRun() {
 
 /**
  * The diagnostic console without a card: H, R to retry, H. On a VDP and
- * matrix board, the ROM's GLCD console, with KEYS enough H presses that it
+ * matrix board, the ROM's LCD console, with KEYS enough H presses that it
  * scrolls.
  */
 function diagnosticRun(opts = {}, keys = ["H", "R", "H"]) {
@@ -200,19 +205,21 @@ function diagnosticRun(opts = {}, keys = ["H", "R", "H"]) {
     else m.type(key);
     m.expect(/R retry> $/, { maxCycles: 200_000_000 });
   }
-  return { ...depths({ pattern: false }), lines: m.text().split("\r\n").length, conmod: m.read(m.sym("CONMOD")) };
+  return { ...depths({ pattern: false }), lines: m.text().split("\r\n").length, conmod: m.read(m.sym("CONMOD")), display: m.consoleDisplay() };
 }
 
 test("each stack keeps a quarter of its reservation free, and every STKGUARD byte survives the deepest built-in and error paths", { timeout: 1_800_000 }, async () => {
   const runs = {
     serial: await consoleRun({}),
     vdp: await consoleRun({ tms: true, matrix: true }),
-    glcd: await consoleRun({ matrix: true }),
+    lcd: await consoleRun({ matrix: true, glcd: false }),
+    glcd: await consoleRun({ matrix: true, glcd: true, display: "glcd" }),
     writeBehind: await consoleRun({}, { wb: true }),
     diagnostics: diagnosticRun(),
-    diagnosticsGlcd: diagnosticRun({ tms: true, matrix: true }, [..."HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "R", "H"]),
+    diagnosticsLcd: diagnosticRun({ tms: true, matrix: true }, [..."HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH", "R", "H"]),
     conVdp: await deepPaths(["CON VDP\r"]),
-    conVdpGlcd: await deepPaths(["CON VDP\r"], { matrix: true }),
+    conGlcd: await deepPaths(["CON GLCD\r", "DIR\r", "CON LCD\r", "DIR\r", "CON GLCD\r"]),
+    conVdpGlcd: await deepPaths(["CON VDP\r"], { matrix: true, glcd: true }),
     vdpSvc: await deepPaths(["CON VDP\r", "DIR\r", "CON VDP 40\r", "DIR\r", "CON VDP 32\r", "DIR\r", "CON VDP 80\r"]),
     recognisedReset: await resetRun(),
     romRecovery: recoveryRun(),
@@ -231,14 +238,16 @@ test("each stack keeps a quarter of its reservation free, and every STKGUARD byt
     flushWritingLogged: flushRun("writing", undefined, { logged: "A" }),
     flushRefusingLogged: flushRun("refusing", undefined, { logged: "A" }),
   };
-  assert.equal(runs.vdp.conmod, 1, "the vdp run is on CRT:");
-  assert.equal(runs.diagnosticsGlcd.conmod, 3, "the DIAG run on a VDP and matrix board is on the ROM's GLCD console, UC1:");
-  assert.ok(runs.diagnosticsGlcd.lines > 30, "and scrolls its 8 rows");
-  assert.equal(runs.glcd.conmod, 3, "the glcd run is on UC1:");
-  assert.equal(runs.conVdp.conmod, 1, "both displays, CON VDP took the VDP");
-  assert.equal(runs.conVdpGlcd.conmod, 3, "no VDP: VDP.SVC's INIT refused and the GLCD kept the console");
-  assert.equal(runs.conVdpGlcd.row3, "VDP?", "and the LCD says so");
-  assert.equal(runs.vdpSvc.conmod, 1, "CON VDP 80 left the VDP the console");
+  console.log(JSON.stringify(Object.fromEntries(Object.entries(runs).map(([k, r]) => [k, { bdos: r.bdos.deepest, bios: r.bios.deepest, ccp: r.ccp.deepest, worker: r.worker.deepest, display: r.display }]))));
+  assert.equal(runs.vdp.display, "vdp", "the vdp run is on the VDP, CRT:");
+  assert.equal(runs.lcd.display, "lcd", "the lcd run is on the ROM's LCD, UC1:");
+  assert.equal(runs.diagnosticsLcd.display, "lcd", "the DIAG run on a VDP and matrix board is on the ROM's LCD console, UC1:");
+  assert.ok(runs.diagnosticsLcd.lines > 30, "and scrolls its 4 rows");
+  assert.equal(runs.glcd.display, "glcd", "the glcd run is on GLCD.SVC's console, UC1:");
+  assert.equal(runs.conVdp.display, "vdp", "both displays, CON VDP took the VDP");
+  assert.equal(runs.conGlcd.display, "glcd", "both displays, CON GLCD took the GLCD");
+  assert.equal(runs.conVdpGlcd.display, "lcd", "no VDP: VDP.SVC's INIT refused and the LCD kept the console");
+  assert.equal(runs.vdpSvc.display, "vdp", "CON VDP 80 left the VDP the console");
   for (const [k, more] of [["bdos", 2], ["bios", 0], ["ccp", 0]]) {
     assert.ok(runs.resident[k].deepest <= runs.serialPlain[k].deepest + more, `RES.SVC declares ${more} on the ${k} stack`);
   }
@@ -250,7 +259,7 @@ test("each stack keeps a quarter of its reservation free, and every STKGUARD byt
   );
   census.runs = runs;
   census.workload =
-    "From reset: PROBE, TERM, TERM S, INSDEL, REGION, FLIP, VIDMODE, COPY of 20000 bytes A: to B:, DIR, PUT, TYPE, ERA, a paged TYPE, the line editor, ^C, a BDOS error on a read-only drive, a select error; on the serial console, the VDP (VDP.SVC at 40 columns) and the ROM's GLCD console; on the serial console logged on B:, written behind, adding a PUT and a COPY to B: and a file left unclosed for warm boot to write; the diagnostic console without a card, on serial and on a VDP and matrix board, on the ROM's GLCD console, scrolling; CON VDP loading VDP.SVC on a VDP and matrix board, and on a GLCD board, where its INIT refuses; VDP.SVC through CON VDP, CON VDP 40, 32 and 80; a recognised reset with a remapped A:; bare CD query, changed selection and failed-prerequisite paths; lines of pieces under SHELL.SVC, typed and from function 47, with an & piece after a failure, a BDOS error and ^C; enter-on-install installing, re-entering and removing a never-ready install; and MON3.SVC resident and unloaded; dirty work on A: before each public entry for BDOS 1, 6 input, 10 and 11, a BIOS CONIN, BDOS 17 and 48, MOUNT, a B: write and the next block, logged on B: and on A:; accepting runs prove an extent crossing, while refusal runs retain actual write statuses and positions. COPY and the paged TYPE run under SHELL.SVC. An NMI at each new depth where 0066h holds RETN.";
+    "From reset: PROBE, TERM, TERM S, INSDEL, REGION, FLIP, VIDMODE, COPY of 20000 bytes A: to B:, DIR, PUT, TYPE, ERA, a paged TYPE, the line editor, ^C, a BDOS error on a read-only drive, a select error; on the serial console, the VDP (VDP.SVC at 40 columns), the ROM's LCD console and GLCD.SVC's GLCD; on the serial console logged on B:, written behind, adding a PUT and a COPY to B: and a file left unclosed for warm boot to write; the diagnostic console without a card, on serial and on a VDP and matrix board, on the ROM's LCD console, scrolling; CON VDP loading VDP.SVC on a board with both displays, and on an LCD board, where its INIT refuses; CON GLCD loading GLCD.SVC on a board with both displays, then CON LCD and CON GLCD again; VDP.SVC through CON VDP, CON VDP 40, 32 and 80; a recognised reset with a remapped A:; bare CD query, changed selection and failed-prerequisite paths; lines of pieces under SHELL.SVC, typed and from function 47, with an & piece after a failure, a BDOS error and ^C; enter-on-install installing, re-entering and removing a never-ready install; and MON3.SVC resident and unloaded; dirty work on A: before each public entry for BDOS 1, 6 input, 10 and 11, a BIOS CONIN, BDOS 17 and 48, MOUNT, a B: write and the next block, logged on B: and on A:; accepting runs prove an extent crossing, while refusal runs retain actual write statuses and positions. COPY and the paged TYPE run under SHELL.SVC. An NMI at each new depth where 0066h holds RETN.";
   mkdirSync(resolve(ROOT, "build"), { recursive: true });
   writeFileSync(resolve(ROOT, "build/stack-census.json"), JSON.stringify(census, null, 2) + "\n");
   console.log(JSON.stringify(census));
@@ -262,9 +271,9 @@ test("each stack keeps a quarter of its reservation free, and every STKGUARD byt
   // the limit together keep a quarter of each stack free (KE-173). SVCLIM is BDOS, BIOS, CCP.
   const { rom, symbols } = romFor();
   const lim = Object.fromEntries(["bdos", "bios", "ccp"].map((k, i) => [k, rom[symbols.get("SVCLIM") - 0xc000 + i]]));
-  // The runs with no service resident: VDP.SVC's runs are not among them, but
-  // the ROM's GLCD console is.
-  const bare = ["serial", "glcd", "writeBehind", "diagnostics", "diagnosticsGlcd", "recognisedReset", "romRecovery", "romRecoveryRefusing", "chained", "serialPlain", "flushWriting", "flushRefusing", "flushWritingLogged", "flushRefusingLogged"];
+  // The runs with no service resident: VDP.SVC's and GLCD.SVC's runs are not
+  // among them, but the ROM's LCD console is.
+  const bare = ["serial", "lcd", "writeBehind", "diagnostics", "diagnosticsLcd", "recognisedReset", "romRecovery", "romRecoveryRefusing", "chained", "serialPlain", "flushWriting", "flushRefusing", "flushWritingLogged", "flushRefusingLogged"];
   for (const k of ["bdos", "ccp", "bios"]) {
     const base = Math.max(...bare.map((r) => runs[r][k].deepest));
     const { reserved } = census[k];

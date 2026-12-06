@@ -5,364 +5,364 @@
     {
       "input": "DIR",
       "output": "DIR\r\r\nHELLO.TXT    KEEP.TXT     BIG.BIN      SHELLC.PRL   SHELLE.PRL  \r\n5 files, 978K free\r\nA:SYSTEM>",
-      "calls": "5865d82c2b3359d747cf162f9906a6fcaf3d67a04bd8056cc348c48a061748cf",
+      "calls": "0e7f6c1c434a289090b943cba2ee9b31a32a5b439d3a3e3c87d375f0bde7bfaf",
       "peak": 16
     },
     {
       "input": "DIR *.TXT",
       "output": "DIR *.TXT\r\r\nHELLO.TXT    KEEP.TXT    \r\n2 files, 978K free\r\nA:SYSTEM>",
-      "calls": "fcaad78dac8c27a2c1a15508cbc8061dcb6f8e94404ed6255525dbd102a17e44",
+      "calls": "96963866aa76418c2051692565b7de167474da20cefb2fc0526348528ccba3b0",
       "peak": 16
     },
     {
       "input": "DIR B:",
       "output": "DIR B:\r\r\nFILL0.BIN    FILL1.BIN    FILL2.BIN    FILL3.BIN    FILL4.BIN    FILL5.BIN\r\nFILL6.BIN    FILL7.BIN    FILL8.BIN    FILL9.BIN    FILL10.BIN   FILL11.BIN\r\nFILL12.BIN   FILL13.BIN   FILL14.BIN   TOP0.BIN     TOP1.BIN     TOP2.BIN\r\nTOP3.BIN     TOP4.BIN     TOP5.BIN     TOP6.BIN     TOP7.BIN     TOP8.BIN\r\nTOP9.BIN     TOP10.BIN    TOP11.BIN    TOP12.BIN    TOP13.BIN   \r\n29 files, 0K free\r\nA:SYSTEM>",
-      "calls": "af446b24fa9653e842b40c5a36d5be7783b809454b854b00a37c86d15855ca77",
+      "calls": "3c29d8c5685f57aaf43d0df92a2a8da9753fa6fac5dbe8304c9c1448a7257954",
       "peak": 14
     },
     {
       "input": "DIR NOFILE.TXT",
       "output": "DIR NOFILE.TXT\r\r\n0 files, 978K free\r\nA:SYSTEM>",
-      "calls": "1251cd5d953c641bfaf861612538012c5c431285a900c00d332b3b1939468026",
+      "calls": "11b00c4968273cadf2234773e1d5da44fb231d8711bb4803167f8345b5add32f",
       "peak": 16
     },
     {
       "input": "DIR <",
       "output": "DIR <\r\r\n<?\r\n\r\nA:SYSTEM>",
-      "calls": "86470f476827cf60a4ee2c4b0a6639e9d72dacbf96df299b3a19fe632994cf22",
+      "calls": "65388e9c8bc7a5080029fc0e8f899feeddb90c113b2ddfe848b3397b7a14dffc",
       "peak": 14
     },
     {
       "input": "DIR A B",
       "output": "DIR A B\r\r\nA?\r\n\r\nA:SYSTEM>",
-      "calls": "6959310adcdd18e2c6cf42cb12ce2890b265c699265acdd0302d0aca2b9bed2b",
+      "calls": "b0ebf717413abe60bbb95759490bb75775c12bff7c0b4872d22c3bdd383d8000",
       "peak": 14
     },
     {
       "input": "DIR HELLO.TXT X",
       "output": "DIR HELLO.TXT X\r\r\nHELLO.TXT?\r\n\r\nA:SYSTEM>",
-      "calls": "f96ce791feaeda1943ad215c6095b1b98898466073d424a2a97d86cbff76120f",
+      "calls": "726da5f5a966f8bc9418fff5baf3926628c5ab317bf87709888234c0d46856ef",
       "peak": 14
     },
     {
       "input": "<",
       "output": "<\r\r\n<?\r\n\r\nA:SYSTEM>",
-      "calls": "86470f476827cf60a4ee2c4b0a6639e9d72dacbf96df299b3a19fe632994cf22",
+      "calls": "65388e9c8bc7a5080029fc0e8f899feeddb90c113b2ddfe848b3397b7a14dffc",
       "peak": 14
     },
     {
       "input": "ABCDEFGHIJ",
       "output": "ABCDEFGHIJ\r\r\nABCDEFGHIJ?\r\n\r\nA:SYSTEM>",
-      "calls": "798ee8d90238b0e47f780fdbe88acc2c9a14b470fb16ead56f6190fe8cfb8dff",
+      "calls": "73e4e30abeba23895db62651d171dd100847d0d385b9db1e5f875d5f355ab6ef",
       "peak": 14
     },
     {
       "input": "NOSUCH",
       "output": "NOSUCH\r\r\nNOSUCH?\r\n\r\nA:SYSTEM>",
-      "calls": "2801ee268984316891c01d73b133d852ddf9529ebac96574714a4438da2f3893",
+      "calls": "d15edf858d169e2c773daede20e1f0435e2216443f88a342f10d41263a020dd2",
       "peak": 14
     },
     {
       "input": "B:",
       "output": "B:\r\r\nB:WORK>",
-      "calls": "d53255cb53542f51a470305c7eb09cd90afbf9f62d7888ea7766ff01d82cd580",
+      "calls": "3aa35e876488c7178eb7c9dbb1e8cba676ee19dbf46da1edf608c969a1dbc263",
       "peak": 14
     },
     {
       "input": "A:",
       "output": "A:\r\r\nA:SYSTEM>",
-      "calls": "615fe2d5ec615ac4ae5982031399ede516d4800f1968777f47d1fbe208387990",
+      "calls": "3b641c841b7cc2ec187732065383121c6decfd6ae8f000df8e9fa27592331281",
       "peak": 14
     },
     {
       "input": "TYPE",
       "output": "TYPE\r\r\nNO FILE\r\nA:SYSTEM>",
-      "calls": "3ea5bf23a57cc69f191c58d367e62e6564c7d16f1e94e17912505799c4b02b74",
+      "calls": "29c74075d75a08d0bdfbc7773f2be2dacfe6102762e1539e70a8d166fd9374d3",
       "peak": 14
     },
     {
       "input": "TYPE HELLO.TXT",
       "output": "TYPE HELLO.TXT\r\r\nhello\r\n\r\nA:SYSTEM>",
-      "calls": "92ed79cdbcc8863fd1eadb3ea7fa6ce0a6c148d35d62d102635e93ebec7e42cd",
+      "calls": "77b5442c2b4bff4dd138eb17cfd3eda2bb0d7b0844f332fcd412ad132e36f89f",
       "peak": 14
     },
     {
       "input": "TYPE NOFILE.TXT",
       "output": "TYPE NOFILE.TXT\r\r\nNO FILE\r\nA:SYSTEM>",
-      "calls": "4aa74d8fbe6dc5224c63cc709735f5c7dbf9aa242dd6311270640b8db76c2769",
+      "calls": "bbcd640ee68c0ee33ac3b06446e776323b0e3535c326cce3b2b64a64492821af",
       "peak": 14
     },
     {
       "input": "TYPE ABCDEFGHIJ",
       "output": "TYPE ABCDEFGHIJ\r\r\nABCDEFGHIJ?\r\n\r\nA:SYSTEM>",
-      "calls": "798ee8d90238b0e47f780fdbe88acc2c9a14b470fb16ead56f6190fe8cfb8dff",
+      "calls": "73e4e30abeba23895db62651d171dd100847d0d385b9db1e5f875d5f355ab6ef",
       "peak": 14
     },
     {
       "input": "TYPE <",
       "output": "TYPE <\r\r\n<?\r\n\r\nA:SYSTEM>",
-      "calls": "86470f476827cf60a4ee2c4b0a6639e9d72dacbf96df299b3a19fe632994cf22",
+      "calls": "65388e9c8bc7a5080029fc0e8f899feeddb90c113b2ddfe848b3397b7a14dffc",
       "peak": 14
     },
     {
       "input": "TYPE *.COM",
       "output": "TYPE *.COM\r\r\n*.COM?\r\n\r\nA:SYSTEM>",
-      "calls": "350aebf4dfb449dda752856ed46f86e1351a5385e886d73d0dde8ea018684d59",
+      "calls": "4c3007a83eff40df8cca877aabe10f8a5ba07e5114641064c8b06f60789b66bf",
       "peak": 14
     },
     {
       "input": "TYPE HELLO.TXT X",
       "output": "TYPE HELLO.TXT X\r\r\nHELLO.TXT?\r\n\r\nA:SYSTEM>",
-      "calls": "f96ce791feaeda1943ad215c6095b1b98898466073d424a2a97d86cbff76120f",
+      "calls": "726da5f5a966f8bc9418fff5baf3926628c5ab317bf87709888234c0d46856ef",
       "peak": 14
     },
     {
       "input": "ERA",
       "output": "ERA\r\r\n?\r\n\r\nA:SYSTEM>",
-      "calls": "09e727b48b2bd099f8e322b4a0ca60b26f1487f57141075f2cdcffe67b598c8d",
+      "calls": "8299d8b0b6ea7443f2ee003e2694fd773357a8fe1c9619c655984e6b5bd19f70",
       "peak": 14
     },
     {
       "input": "ERA NOFILE.TXT",
       "output": "ERA NOFILE.TXT\r\r\nNO FILE\r\nA:SYSTEM>",
-      "calls": "ac0fbd54c0d8329c31b90f3da80a4401f80202bd93480e210e8bbc5363325dfc",
+      "calls": "e794f68de63d4300e00c21cc6bec829153fa7761cb4a39809863131e57f7d414",
       "peak": 14
     },
     {
       "input": "ERA A B",
       "output": "ERA A B\r\r\nA?\r\n\r\nA:SYSTEM>",
-      "calls": "6959310adcdd18e2c6cf42cb12ce2890b265c699265acdd0302d0aca2b9bed2b",
+      "calls": "b0ebf717413abe60bbb95759490bb75775c12bff7c0b4872d22c3bdd383d8000",
       "peak": 14
     },
     {
       "input": "ERA <",
       "output": "ERA <\r\r\n<?\r\n\r\nA:SYSTEM>",
-      "calls": "86470f476827cf60a4ee2c4b0a6639e9d72dacbf96df299b3a19fe632994cf22",
+      "calls": "65388e9c8bc7a5080029fc0e8f899feeddb90c113b2ddfe848b3397b7a14dffc",
       "peak": 14
     },
     {
       "input": "REN GONE.TMP=SHELLC.PRL",
       "output": "REN GONE.TMP=SHELLC.PRL\r\r\nA:SYSTEM>",
-      "calls": "ffefc7f350f37138f21dad13a3ac690f0ca48cc7dd4c0b1cccd3880de5a99a45",
+      "calls": "9e626a72ffa3be7fb1a0745a61b0a3db7c4e98ac29cb6f78ffa56784af91b78c",
       "peak": 14
     },
     {
       "input": "ERA GONE.TMP",
       "output": "ERA GONE.TMP\r\r\nA:SYSTEM>",
-      "calls": "2d941c654c89079b952d0f990033260aef4223644b4b1e2cea3d671976f383eb",
+      "calls": "e5c9f4fc569323dfef0137986303a24e2453d4ef83cac080e744302914963ecd",
       "peak": 14
     },
     {
       "input": "ERA *.ZZZ",
       "output": "ERA *.ZZZ\r\r\nNO FILE\r\nA:SYSTEM>",
-      "calls": "e6b526ac140478c263585d662e62bd8d398f8140425ba35aa21a8178bf887d8f",
+      "calls": "e64231d9fd986771c9d1f50f9df2582d56704e0997ae8ebad48c474c514c24f3",
       "peak": 14
     },
     {
       "input": "ERA *.*",
       "output": "ERA *.*\r\r\nALL (Y/N)?\r\r\nA:SYSTEM>",
-      "calls": "3d68e71e475ea7a91b48cf7c52aaf8f05e14545b24305461cfad5401385ae80f",
+      "calls": "3eb58425edb949fa7fe5e8f07fd73def1a3cc1fefad88a18e7307600cc943086",
       "peak": 14
     },
     {
       "input": "REN",
       "output": "REN\r\r\n?\r\n\r\nA:SYSTEM>",
-      "calls": "09e727b48b2bd099f8e322b4a0ca60b26f1487f57141075f2cdcffe67b598c8d",
+      "calls": "8299d8b0b6ea7443f2ee003e2694fd773357a8fe1c9619c655984e6b5bd19f70",
       "peak": 14
     },
     {
       "input": "REN =B",
       "output": "REN =B\r\r\n=B?\r\n\r\nA:SYSTEM>",
-      "calls": "7410ca2c861aba40cb524dfd18ceb2826e64972d8ac01a57ea5a1d748691f953",
+      "calls": "5b1d4e5c528c25a2b5261a018f896782b67e3cc27c015b5e50fd5a3a2de68147",
       "peak": 14
     },
     {
       "input": "REN A",
       "output": "REN A\r\r\nA?\r\n\r\nA:SYSTEM>",
-      "calls": "6959310adcdd18e2c6cf42cb12ce2890b265c699265acdd0302d0aca2b9bed2b",
+      "calls": "b0ebf717413abe60bbb95759490bb75775c12bff7c0b4872d22c3bdd383d8000",
       "peak": 14
     },
     {
       "input": "REN A=",
       "output": "REN A=\r\r\nA=?\r\n\r\nA:SYSTEM>",
-      "calls": "40c0021e3835a39ac83054a8aea079bcce465d5a1ea21b921f9f26f5ae00c6ac",
+      "calls": "51577476cd8e27481b1796a16814664e0185eab252048cbf85baaf16fd224009",
       "peak": 14
     },
     {
       "input": "REN A= B",
       "output": "REN A= B\r\r\nA=?\r\n\r\nA:SYSTEM>",
-      "calls": "40c0021e3835a39ac83054a8aea079bcce465d5a1ea21b921f9f26f5ae00c6ac",
+      "calls": "51577476cd8e27481b1796a16814664e0185eab252048cbf85baaf16fd224009",
       "peak": 14
     },
     {
       "input": "REN A==B",
       "output": "REN A==B\r\r\nA==B?\r\n\r\nA:SYSTEM>",
-      "calls": "1e5e2d5100d0dd4c7f7ed29b0b0d7c8ca057eb84fc62bd4d9d703a4a5edc9875",
+      "calls": "e592dc2e8c0e99ee3f58c363fdd9efaae247987fad6670601d5247e1b0064d05",
       "peak": 14
     },
     {
       "input": "REN <=B",
       "output": "REN <=B\r\r\n<=B?\r\n\r\nA:SYSTEM>",
-      "calls": "8304c5ef6de9ffa267e9b4fa833930df84d2ac4f5c71f6e7934a91b80459bd66",
+      "calls": "afce10f775b85bb624ba04ed322443e2a4e730dfce4e66001743aad05076084e",
       "peak": 14
     },
     {
       "input": "REN *.A=B",
       "output": "REN *.A=B\r\r\n*.A=B?\r\n\r\nA:SYSTEM>",
-      "calls": "da837ae6c3b87d502fec5b45ad1abecc48c8c07e4cc5cc2dd5a814de18326f33",
+      "calls": "cf1bfe1dc0eda55d4915dc51844bacaa6afff37ae4c5d9078a0ba2547c3a1226",
       "peak": 14
     },
     {
       "input": "REN A=*.B",
       "output": "REN A=*.B\r\r\nA=*.B?\r\n\r\nA:SYSTEM>",
-      "calls": "674173c42befc8262dbab3487f0451c519f26ab0d75c3c42719d02cd553a7c62",
+      "calls": "6125c8c79519482ab27c2d8764c18e4f384eae48971e220c9ebd071b16d04f06",
       "peak": 14
     },
     {
       "input": "REN A=<",
       "output": "REN A=<\r\r\nA=<?\r\n\r\nA:SYSTEM>",
-      "calls": "c01168252c8367c1d103936776fbc8269347e293ea3d4cbc1eafde97cecb6f18",
+      "calls": "93d663926d4bb80daa2063f4f6556f01efd6be49aae0ac8dbe2b7df9ce67b27f",
       "peak": 14
     },
     {
       "input": "REN A=B C",
       "output": "REN A=B C\r\r\nA=B?\r\n\r\nA:SYSTEM>",
-      "calls": "6739ae2a46fe069d15f81cbcf7871e7bd7214d202de47d19ea752f408ed3315c",
+      "calls": "a595aa0ec20139c69ec4531f133cbe5c1aa6eb947507bb5aa9ac34c68abec229",
       "peak": 14
     },
     {
       "input": "REN NEW.TXT=NOFILE.TXT",
       "output": "REN NEW.TXT=NOFILE.TXT\r\r\nNO FILE\r\nA:SYSTEM>",
-      "calls": "ce7a556732e03fa70b60ba22d9a332b9b352f5b61adef8bf0036459c9cd66c69",
+      "calls": "aa4866fee5aa6a2de37c3fea82fb20d945be4596a0caf62cb10c789819333aaa",
       "peak": 14
     },
     {
       "input": "REN KEEP.TXT=HELLO.TXT",
       "output": "REN KEEP.TXT=HELLO.TXT\r\r\nFILE EXISTS\r\nA:SYSTEM>",
-      "calls": "a51abfd6bfbc6958497c5a2f7ba730f8a271d893a0cba6c30dc67ca7a8d74017",
+      "calls": "300b285d8bce0e5484220e01a4729565989cd2afc7266b4908f7b692cc739325",
       "peak": 14
     },
     {
       "input": "REN NEW.TXT=HELLO.TXT",
       "output": "REN NEW.TXT=HELLO.TXT\r\r\nA:SYSTEM>",
-      "calls": "43ff25140f6eefe38034e7b79bf1849b5abb8442901d305cd7a33bbcfd49e238",
+      "calls": "e4545685808748d9e0e978aba6df38d5cbc35cfacddaf7e1ae3298a314e0a0d4",
       "peak": 14
     },
     {
       "input": "REN HELLO.TXT=NEW.TXT",
       "output": "REN HELLO.TXT=NEW.TXT\r\r\nA:SYSTEM>",
-      "calls": "058ec6c31356c592fed923b0a9ac0049c57cdadb74989150b7ec036f42cda5c7",
+      "calls": "e9c4ab416a991bfea1d008c1acc68ef8805592130be406bc0e4e23a12613a053",
       "peak": 14
     },
     {
       "input": "CON",
       "output": "CON\r\r\nCON: TTY:\r\nA:SYSTEM>",
-      "calls": "0d95ffc4e361c3bbd57f730805dd93387c28c1a8b96a656f3653abd205cb52bf",
+      "calls": "5baca35570d579c1d291bc4a56185d41f7d6d1cb8c097502b6db1b5ea43932a8",
       "peak": 14
     },
     {
       "input": "CON TTY",
       "output": "CON TTY\r\r\nCON: TTY:\r\nA:SYSTEM>",
-      "calls": "0d95ffc4e361c3bbd57f730805dd93387c28c1a8b96a656f3653abd205cb52bf",
+      "calls": "5baca35570d579c1d291bc4a56185d41f7d6d1cb8c097502b6db1b5ea43932a8",
       "peak": 14
     },
     {
       "input": "CON TTY:",
       "output": "CON TTY:\r\r\nCON: TTY:\r\nA:SYSTEM>",
-      "calls": "0d95ffc4e361c3bbd57f730805dd93387c28c1a8b96a656f3653abd205cb52bf",
+      "calls": "5baca35570d579c1d291bc4a56185d41f7d6d1cb8c097502b6db1b5ea43932a8",
       "peak": 14
     },
     {
       "input": "CON TTY X",
       "output": "CON TTY X\r\r\nX?\r\n\r\nA:SYSTEM>",
-      "calls": "63300ade7f185c7ceaee7b48bfaa45e68e67e188402c1f37088dcbac4f979f5e",
+      "calls": "37773508f68c4c36525a84ac125025edbdb3c4118189953a552f7a3f24a0a81e",
       "peak": 14
     },
     {
       "input": "CON XYZ",
       "output": "CON XYZ\r\r\nXYZ?\r\n\r\nA:SYSTEM>",
-      "calls": "93996d433043b7b25b0dc246b2a42227f9cd1c4b55b8d7164d723592bfa51b08",
+      "calls": "2ac745057f6a5bb444306f685c590ad3a12392a3e947629f9865b37fa62e4227",
       "peak": 14
     },
     {
       "input": "CON UC1",
       "output": "CON UC1\r\r\nCON: TTY:\r\nA:SYSTEM>",
-      "calls": "0d95ffc4e361c3bbd57f730805dd93387c28c1a8b96a656f3653abd205cb52bf",
+      "calls": "5baca35570d579c1d291bc4a56185d41f7d6d1cb8c097502b6db1b5ea43932a8",
       "peak": 14
     },
     {
       "input": "CON TTY",
       "output": "CON TTY\r\r\nCON: TTY:\r\nA:SYSTEM>",
-      "calls": "0d95ffc4e361c3bbd57f730805dd93387c28c1a8b96a656f3653abd205cb52bf",
+      "calls": "5baca35570d579c1d291bc4a56185d41f7d6d1cb8c097502b6db1b5ea43932a8",
       "peak": 14
     },
     {
       "input": "COPY",
       "output": "COPY\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "de6c8a9728e9ebb9acbb6e65527c8f5977664c17d7d5e69a532aedc08eeb7ed1",
+      "calls": "d37b154f472250c8b499785538caeb80a5201ad578ba4840b4fdc8f5b090f860",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT",
       "output": "COPY HELLO.TXT\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "de6c8a9728e9ebb9acbb6e65527c8f5977664c17d7d5e69a532aedc08eeb7ed1",
+      "calls": "d37b154f472250c8b499785538caeb80a5201ad578ba4840b4fdc8f5b090f860",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY <",
       "output": "COPY <\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "de6c8a9728e9ebb9acbb6e65527c8f5977664c17d7d5e69a532aedc08eeb7ed1",
+      "calls": "d37b154f472250c8b499785538caeb80a5201ad578ba4840b4fdc8f5b090f860",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT <",
       "output": "COPY HELLO.TXT <\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "de6c8a9728e9ebb9acbb6e65527c8f5977664c17d7d5e69a532aedc08eeb7ed1",
+      "calls": "d37b154f472250c8b499785538caeb80a5201ad578ba4840b4fdc8f5b090f860",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT HELLO.TXT",
       "output": "COPY HELLO.TXT HELLO.TXT\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "de6c8a9728e9ebb9acbb6e65527c8f5977664c17d7d5e69a532aedc08eeb7ed1",
+      "calls": "d37b154f472250c8b499785538caeb80a5201ad578ba4840b4fdc8f5b090f860",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY NOFILE.TXT B:",
       "output": "COPY NOFILE.TXT B:\r\r\nNO SOURCE\r\n\r\nA:SYSTEM>",
-      "calls": "bcdb76d050255e99d6c3d661ae1c416aa8f15bb649b938ebb51943e6513f7f0e",
+      "calls": "dd0e00a6db6ffa99aca36ddd9f24216fadbfa90264dd2bfdacae35456558543f",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT C:",
       "output": "COPY HELLO.TXT C:\r\r\n\r\nBdos Err On C: R/O\r\nA:SYSTEM>",
-      "calls": "2c9b5901e20918aaf4affaaccde48f470dc2c8c5acdcb2635901962cff2fe6f0",
+      "calls": "6c233fc3541e30d73bfcb86101e95e23883043c8a80a1fbfda2fdca0a25ba638",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY BIG.BIN B:",
       "output": "COPY BIG.BIN B:\r\r\nWRITE ERROR\r\n\r\nA:SYSTEM>",
-      "calls": "e6c3bf5c5fa672bfd4f1638974a247cce9f59e70fb594c36b32528e16aa498b9",
+      "calls": "7dc1c6f1adfad679c46144540e7a02e26d70ca1a19794e253bdc6725f303789d",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT B:SMALL.TXT",
       "output": "COPY HELLO.TXT B:SMALL.TXT\r\r\nWRITE ERROR\r\n\r\nA:SYSTEM>",
-      "calls": "c9b2cb8968392f52420fd9bbd44d62ca9bdd3488100752c4d7eee734dd0f1c6d",
+      "calls": "b546923e37c88cb8e51c1cbde41c97244873f3e5f3926cd51ab45fb042613dfa",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT D:",
       "output": "COPY HELLO.TXT D:\r\r\nCANNOT MAKE DEST\r\n\r\nA:SYSTEM>",
-      "calls": "a0816a0788bc08b88a86648bd261d3d358e38b62d592c154aa6a1371a897ceeb",
+      "calls": "27bc1fb5b8dc71a1f6e1079b1042afcb2df5dca2ac3d805b38458caafdfce97a",
       "peak": 4,
       "shell": true
     }
@@ -371,7 +371,7 @@
     {
       "input": "CON VDP",
       "output": "CON VDP\r\r\nCON: CRT:\r\nA:SYSTEM>",
-      "calls": "cf97fc5fa0e1fa24136a84acfd72c2b542d2f117e033d7aeaf6fc79e72554623",
+      "calls": "abfb40c64c3b5c7e4e0846cda0be6450057742afee27bda3211697137ceb8006",
       "peak": 14
     }
   ],

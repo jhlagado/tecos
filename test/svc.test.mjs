@@ -637,7 +637,7 @@ test("a warm boot inside INIT rolls the ceiling back", async () => {
   const oldsp = t.word(t.m.sym("OLDSP"));
   assert.equal(oldsp, t.m.sym("CSTKTOP") - 2);
   const back = t.word(oldsp);
-  assert.equal(back, t.m.sym("STARTED") + 6);
+  assert.equal(back, t.m.sym("STCRLF") + 6, "STARTED's CRLF, past the LCD console's fresh-row test since KD-488");
   assert.deepEqual(Array.from({ length: 6 }, (_, i) => t.m.read(back - 6 + i)), [0x11, t.m.sym("CRLFMSG") & 0xff, t.m.sym("CRLFMSG") >> 8, 0xcd, t.m.sym("PUTSTR") & 0xff, t.m.sym("PUTSTR") >> 8]);
   assert.deepEqual([t.m.read(t.m.sym("PUTSTR")), t.m.read(t.m.sym("PUTSTR") + 1)], [0x0e, 9], "PUTSTR tail-enters BDOS 9");
   assert.deepEqual(changed(t.m, before, rawAfter, ceiling, ["load", "command"]), [t.m.sym("HKDEP").toString(16)], "the active output owner is the sole raw non-command difference");

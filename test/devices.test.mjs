@@ -13,7 +13,7 @@ test("ABI 6 publishes a RAM service jump and retires the ROM entry", () => {
   const m = boot(standardCard());
   const S = (n) => m.sym(n);
   assert.equal(S("ABITAB"), 0xc003);
-  assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => m.read(S("ABITAB") + i)), [0x54, 0x4e, 0x41, 6, 5, 0xc3], "TNA 6.5, then the refusal jump");
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => m.read(S("ABITAB") + i)), [0x54, 0x4e, 0x41, 6, 6, 0xc3], "TNA 6.6, then the refusal jump");
   assert.equal(m.read(S("TEC_SVC")), 0xc3);
   assert.equal(m.read(S("TEC_SVC") + 1) | (m.read(S("TEC_SVC") + 2) << 8), S("SVCDSP"));
   assert.deepEqual([S("TEC_SVC"), S("ABIEND")], [0xbf40, 0xc00b]);
@@ -21,10 +21,11 @@ test("ABI 6 publishes a RAM service jump and retires the ROM entry", () => {
   noViolations(m);
 });
 
-test("warm boot turns the GLCD display and graphics back on", async () => {
+test("warm boot turns the GLCD display and graphics back on under GLCD.SVC", async () => {
   const image = standardCard();
   volume(image, "A").write("VIDMODE.COM", (await program("vidmode")).bytes);
-  const m = boot(image, { matrix: true });
+  const m = boot(image, { matrix: true, display: "glcd" });
+  assert.equal(m.consoleDisplay(), "glcd");
   m.command("VIDMODE");
   const g = m.tec1g.state.display.glcdCtrl;
   assert.equal(g.glcdDisplayOn, true);

@@ -137,11 +137,18 @@ CCPRDY:
   res 2,(hl)     ; RES keeps Z
   call nz,SVCUNL
 
-; Print CRLFMSG before joining MAINLOOP.
-; Some completion paths enter MAINLOOP
-; directly.
+; Print CRLFMSG before joining MAINLOOP,
+; but on the LCD console not at column 0
+; of a blank row, so no blank row costs
+; one of its four. Some completion paths
+; enter MAINLOOP directly.
 
 STARTED:
+  call LCDMINE   ; the LCD the console,
+  call z,LCFRESH ; on a fresh row:
+  jr z,MAINLOOP  ; no new line
+
+STCRLF:
   ld de,CRLFMSG
   call PUTSTR
 
@@ -557,7 +564,7 @@ CMDRN1:
 
 ; The transient's two-byte return word
 ; is outside default DMA (0080h..00FFh).
-; CCPSTN=48 leaves 46 bytes below it
+; CCPSTN=56 leaves 54 bytes below it
 ; before the stack base.
 
   ld sp,CSTKTOP

@@ -31,11 +31,13 @@ test("FL-24 older GLCD fixture is the pinned ABI 5.1 distribution artifact",()=>
 });
 
 // Preserve the console already selected
-// on each board: the ROM's GLCD console,
-// UC1:, with or without a VDP. GLCD.SVC
-// is retired, so an old card's copy is
-// refused whole. No new driver is loaded
-// by the startup file.
+// on each board: the ROM's LCD console,
+// UC1:, with or without a VDP, the GLCD
+// fitted. The ABI 5.1 GLCD.SVC calls the
+// retired ROM entry, so an old card's copy
+// is refused whole; the current GLCD.SVC
+// is another build. No new driver is
+// loaded by the startup file.
 for(const tms of[true,false]){
  test(`FL-24 ABI 5.1 GLCD rejection preserves pages, hooks and console with VDP ${tms?"present":"absent"}`,()=>{
   const image=standardCard(),a=volume(image,"A");
@@ -44,8 +46,8 @@ for(const tms of[true,false]){
   a.write("CANARY.TXT",Buffer.from("CONSOLE STILL WORKS\r\n\x1a","latin1"));
   const m=boot(image,{tms,matrix:true,width:40,glcd:true});
   assert.equal(m.read(0xc006),6,"the target ROM is ABI 6");
-  assert.equal(word(m,m.sym("GLVEC")),m.sym("GLTPL"),"the ROM's GLCD table before the attempt");
-  assert.deepEqual([m.read(3)&3,m.read(m.sym("CONMOD")),m.read(m.sym("CONDEV"))&4],[3,3,4],"the ROM's GLCD console, UC1:");
+  assert.equal(word(m,m.sym("GLVEC")),0,"no GLCD table before the attempt");
+  assert.deepEqual([m.read(3)&3,m.read(m.sym("CONMOD")),m.consoleDisplay()],[3,3,"lcd"],"the ROM's LCD console, UC1:");
   const before=installedState(m),calls=[];
   const step=m.step.bind(m);
   m.step=()=>{
@@ -64,7 +66,7 @@ for(const tms of[true,false]){
    assert.equal(m.read(m.sym("SVCBSY")),0,"the callback window is closed");
    assert.deepEqual(installedState(m),before,"no allocation, registry or console change");
    assert.match(m.command("TYPE CANARY.TXT"),/CONSOLE STILL WORKS/);
-   assert.match(m.command("DIR"),/CANARY/);
+   assert.match(m.command("DIR CANARY.*"),/CANARY/);
    assert.deepEqual(installedState(m),before,"the prompt remains usable without retaining pages");
   }
   assert.deepEqual(m.violations,[]);

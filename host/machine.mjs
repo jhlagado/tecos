@@ -58,7 +58,11 @@ export class Machine {
    * the emulated cycles at 4 MHz, so a run reads the same time on any host.
    */
   /*
-   * glcd: false for a machine with no ST7920: its busy flag never clears.
+   * glcd: true for a machine with the ST7920 GLCD, which GLCD.SVC drives;
+   * false, the default, for one without: its busy flag never clears. The
+   * ROM's console is the 20 x 4 LCD (KD-488), so the GLCD is an add-on that
+   * only a loaded GLCD.SVC uses; a board with both displays is { tms: true,
+   * glcd: true, matrix: true }.
    * ram96: decode the system latch as the TEC-1G documentation's 96K scheme
    * instead of the runtime's bank field (latch bits 3-6): bit 3 (MAIN) picks MAIN 0 or
    * MAIN 1, 32 KiB each, at 0000h-7FFFh, and bit 2 (EXPAND) EXPAND 0 or
@@ -67,7 +71,7 @@ export class Machine {
    * 16 KiB U9), so bit 2 changes nothing. ROM, the boot overlay and PROTECT
    * (4000h-7FFFh) behave as before.
    */
-  constructor({ rom, symbols, sdImage, highCapacity = true, ramFill = 0x00, tms = false, matrix = false, glcd = true, windowRam = true, rtc = true, clock, ram96 = false, mains = 2, expands = 2, onSdWrite }) {
+  constructor({ rom, symbols, sdImage, highCapacity = true, ramFill = 0x00, tms = false, matrix = false, glcd = false, windowRam = true, rtc = true, clock, ram96 = false, mains = 2, expands = 2, onSdWrite }) {
     this.symbols = symbols;
     // output: every byte the BIOS was asked to put on the console, whichever
     // device is in use. serial: the bytes that left the serial port.
@@ -409,6 +413,21 @@ export class Machine {
   /** True while a video display and the matrix keyboard are the console. */
   videoConsole() {
     return (this.read(this.sym("CONMOD")) & 1) === 1;
+  }
+
+  /**
+   * The display that is the console, from the bits INFO returns in B (CONDEV,
+   * ABI 6.6): "lcd", "glcd" or "vdp", or "serial" for the serial terminal.
+   */
+  consoleDisplay() {
+    const b = this.read(this.sym("CONDEV"));
+    return b & 0x08 ? "lcd" : b & 0x04 ? "glcd" : b & 0x40 ? "vdp" : "serial";
+  }
+
+  /** The 20 x 4 LCD's four rows as the panel shows them, trailing blanks dropped. */
+  lcdScreen() {
+    const l = this.tec1g.state.lcdCtrl.lcd;
+    return [0, 1, 2, 3].map((r) => String.fromCharCode(...l.slice(r * 20, r * 20 + 20)).trimEnd());
   }
 
   /** Serial bytes as text. */

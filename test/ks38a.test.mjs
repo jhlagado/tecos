@@ -11,12 +11,14 @@ import { ROOT } from "./lib/fixtures.mjs";
 const KG41 = JSON.parse(readFileSync(resolve(ROOT, "test/model/ks38a/kg41.json"), "utf8"));
 
 // KD-485 brought the name glcd.asm back for a new file, the ROM's GLCD
-// console, which src/rom.asm includes: KS38a's old glcd.asm is retired still,
-// and every other old name is searched for as before.
+// console, which src/rom.asm included; KD-488 moved that console to
+// services/glcd.asm, outside src/, so no file in src/ names it again. KS38a's
+// old glcd.asm is retired still, and every other old name is searched for as
+// before.
 const REUSED = ["glcd.asm"];
 
 test("KG41: none of KS38a's old file and label names is left in src/", () => {
   assert.deepEqual(REUSED.filter((n) => !KG41.oldNames.includes(n)), [], "each reused name is one of KG41's");
   assert.deepEqual(searchNames(ROOT, KG41.oldNames.filter((n) => !REUSED.includes(n))), []);
-  assert.deepEqual(searchNames(ROOT, REUSED).map(({ file, name }) => `${file} ${name}`), ["src/rom.asm glcd.asm"], "glcd.asm only where the ROM includes the new file");
+  assert.deepEqual(searchNames(ROOT, REUSED).map(({ file, name }) => `${file} ${name}`), [], "glcd.asm named nowhere in src/");
 });

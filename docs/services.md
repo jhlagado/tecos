@@ -2,7 +2,9 @@
 
 Status: **Built**, 2026-10-31: the loader, the registry, the commands, startup
 and `GLCD.SVC`; the VDP's console moved into the ROM (KS39), and on 2026-12-05
-the GLCD's console into the ROM and the VDP's out to `VDP.SVC` (KD-485). 2026-11-10:
+the GLCD's console into the ROM and the VDP's out to `VDP.SVC` (KD-485), and on
+2026-12-06 the LCD's console into the ROM and the GLCD's back out to `GLCD.SVC`
+(KD-488). 2026-11-10:
 the execution record (KS53 S1). 2026-11-11: enter-on-install, the shell
 hook and `SHELL.SVC` ([shell.md](shell.md)).
 `test/svc.test.mjs`, `test/startup.test.mjs`, `test/vdp.test.mjs`,
@@ -77,30 +79,34 @@ a question mark, as for any command that won't run, with one exception: a line
 from `STARTUP.CMD` whose driver finds its device absent (`INIT` returns
 `TN_ENODV` with carry) says nothing, and leaves the code 0, so an `&` piece after
 it runs. Typed, or for any other cause, it says `NAME?` as before. `VDP.SVC`
-takes the console unless `UC1:`, the ROM's GLCD console, is in effect, and
-then gives way to it; in a line from `STARTUP.CMD` with `CON:` at `UC1:`,
-`TN_DRVR` refuses its table with `TN_ENODV`, so the line passes over it quietly
-and it takes no stack room it would not use (KE-200). Any other service leaves
-the console alone.
+and `GLCD.SVC` each take the console when the LCD's, the ROM's own, is in
+effect, and give way to the other's; in a line from `STARTUP.CMD` with the
+other's console in effect and `CON:` not asking for this one, `TN_DRVR`
+refuses its table with `TN_ENODV`, so the line passes over it quietly and it
+takes no stack room it would not use (KE-200). Any other service leaves the
+console alone.
 
 `NAME.SVC` installs, and enters what it installs only when its execution record
 asks to be entered: the next section. Text after the name is the entry's tail;
 no switch is parsed. A second `NAME.SVC` of a file already in, with no such
 record, installs a second copy, as it always has: the loader compares no name. A
 service claiming `RST 7` is refused the second time with `SVCRC` 0, since the slot
-holds the first copy's `JP`; a second `VDP.SVC` fails at its `INIT` and says
-`VDP.SVC?`, except in a startup line with `CON:` at `UC1:`, where it passes
-quietly as above.
+holds the first copy's `JP`; a second `VDP.SVC` or `GLCD.SVC` fails at its
+`INIT`, its slot taken, and says `VDP.SVC?` or `GLCD.SVC?`, except in a startup
+line with the other display's console in effect, where it passes quietly as
+above.
 
 `SERVICES`, a built-in of `SHELL.SVC`, prints one line for each loaded service,
 the newest first: its name and its pages. It walks the owner list from the
 lowest owner the hook's `LINE` call names, so a service with no record is
-listed, and the ROM's GLCD console, which has no pages, is not. With no shell
+listed, and the ROM's LCD console, which has no pages, is not. With no shell
 it is a name like any other.
 
 `UNLOAD` removes the lowest resident, as below, and answers the same way if it
-can't. It never removes the ROM's GLCD console. `VDP.SVC`'s `REMOVE` gives the
-console back to `UC1:` where the GLCD is the ROM's console.
+can't. It never removes the ROM's LCD console. `VDP.SVC`'s `REMOVE` gives the
+console back to `UC1:`, and `GLCD.SVC`'s drops `UC1:`'s table, so `UC1:` is the
+LCD again: the console goes back to the LCD, or to the GLCD when `VDP.SVC` is
+removed with `GLCD.SVC` resident and not set aside by `CON LCD`.
 
 ## Execution: enter on install
 
@@ -205,38 +211,44 @@ on `BOOTDRV`, which is rewritten before it is read.
 When that line installs `SHELL.SVC`, the shell reads the rest of the file, every
 record, and runs each line with the same quiet paths ([shell.md](shell.md)).
 Without the shell only the first line runs. The starter card's `STARTUP.CMD` is
-`SHELL.SVC`, then `VDP.SVC`.
+`SHELL.SVC`, then `VDP.SVC`, then `GLCD.SVC`.
 
-**The GLCD needs no line.** When the GLCD's busy flag clears and the matrix
-keyboard is fitted, cold boot sets the IOBYTE's `CON:` field to `UC1:` before
-the banner, and the ROM's GLCD console shows it. The ROM is one image for every
-board.
+**The LCD needs no line.** When the matrix keyboard is fitted, cold boot sets
+the IOBYTE's `CON:` field to `UC1:` before the banner, and the ROM's LCD console
+shows it on the 20 × 4 LCD. The ROM is one image for every board.
 
 One card can serve every board: the starter card's `STARTUP.CMD` holds
-`SHELL.SVC` and then `VDP.SVC`. Where there is a VDP and a matrix keyboard and no GLCD console, the
-line makes the VDP the console at 40 columns; elsewhere it passes over it quietly and goes on.
-On a board with both displays, `VDP.SVC`'s line passes over it quietly, since
-`UC1:` keeps the console, and `CON VDP` then loads it and makes the VDP the console.
-`CON VDP 32`, `CON VDP 40` and `CON VDP 80` load it if need be and select a width.
-Bare `CON VDP` and `CON CRT` keep the current width. Warm boot keeps it and
-loading the driver sets 40; a `STARTUP.CMD` width line overrides that default.
-On a board without a VDP the width line passes quietly. Old cards' `GLCD.SVC`
-and `PICO.SVC` lines are refused at their `INIT` and print `GLCD.SVC?` or
-`PICO.SVC?`, leaving nothing loaded.
+`SHELL.SVC`, `VDP.SVC` and `GLCD.SVC`. Where there is a VDP and a matrix
+keyboard, `VDP.SVC`'s line makes the VDP the console at 40 columns and
+`GLCD.SVC`'s then passes quietly, with the VDP's console in effect; with no VDP
+the first passes quietly and, where there is a GLCD, the second makes the GLCD
+the console; with neither, both pass and the LCD keeps it. The order of the
+lines decides on a board with both displays. `CON GLCD` loads `GLCD.SVC` and
+selects the GLCD, and `CON LCD` the LCD, keeping a loaded `GLCD.SVC`.
+`CON VDP 32`, `CON VDP 40` and `CON VDP 80` load `VDP.SVC` if need be and
+select a width. Bare `CON VDP` and `CON CRT` keep the current width. Warm boot
+keeps it and loading the driver sets 40; a `STARTUP.CMD` width line overrides
+that default. On a board without a VDP the width line passes quietly, and on
+one without a GLCD a `CON GLCD` line. `PICO.SVC` lines from old cards are
+refused at their `INIT` and print `PICO.SVC?`, leaving nothing loaded.
 
-`CON CRT:` and `CON VDP` show `VDP?` on the LCD if `VDP.SVC` can't load, and a take
-clears it, as does `VDP.SVC` loading and giving way to `UC1:`. A word goes only if it is still there:
+`CON CRT:` and `CON VDP` show `VDP?` on the LCD if `VDP.SVC` can't load, and
+`CON GLCD` `GLCD?` if `GLCD.SVC` can't, when the LCD is not the console; on
+the LCD's console the CCP prints the refused word, `CRT?`, `VDP?` or `GLCD?`,
+as for any refused command, and row 3 is the console's. A
+take clears it, as does a display service loading and giving way to the
+other's console. A word goes only if it is still there:
 a program's write to row 3 through hardware service `LCD` takes the row over, and no
 take clears it. A program writing the LCD's port directly is unseen. Where the
 ROM's console doesn't start, the banner and volumes go to the serial terminal and
 the LCD until a display's line runs. A card that won't mount shows `CARD?` on the
-LCD at every failure, and DIAG's `R retry>` prompt on the console, the GLCD
-or the serial terminal; `R` starts the LCD again, so a good retry clears the
-word.
+LCD at every failure when the LCD is not the console, and DIAG's `R retry>`
+prompt on the console, the LCD or the serial terminal; `R` starts the status
+LCD again, so a good retry clears the word.
 
 A board with no matrix keyboard keeps its console on serial, has an
-unprogrammed VDP until a program claims it, and refuses `VDP.SVC`. A claim with
-no `VDP.SVC` loaded restores nothing on release.
+unprogrammed VDP until a program claims it, and refuses `VDP.SVC` and
+`GLCD.SVC`. A claim with no `VDP.SVC` loaded restores nothing on release.
 
 **The skip.** A keypad key held through reset, until the prompt, skips the file:
 port `03h` bit 6 is read once, just before the open, about 1.46 s after reset. The
@@ -246,9 +258,9 @@ over this bit's polarity: a board that reads it the other way would skip on ever
 boot. The web host has no keypad and no tool to clear the file, which can only be
 overwritten by a copy or replaced with a new starter card.
 
-**Recovery needs serial.** After a skip, or with no file, a board without the ROM's
-GLCD console has its LCD and the serial terminal: the matrix keyboard isn't read
-until a display's driver is in. A GLCD board keeps the console it started on.
+**Recovery.** After a skip, or with no file, a board with the matrix keyboard
+keeps the ROM's LCD console it started on; one without has its LCD and the
+serial terminal.
 
 ## Installation
 
@@ -325,18 +337,18 @@ refuses a service that takes a stack's sum past its limit:
 
 | Stack | Reserved | Base | Census | Limit for services |
 | --- | --- | --- | --- | --- |
-| BDOS | 64 | 28 | 30 | 8 |
+| BDOS | 64 | 28 | 32 | 8 |
 | BIOS | 48 | 18 | 18 | 12 |
-| CCP | 48 | 26 | 26 | 6 |
+| CCP | 56 | 26 | 26 | 12 |
 
-The base is the deepest use with no resident, on the serial and GLCD paths,
+The base is the deepest use with no resident, on the serial path and the ROM's LCD console,
 the diagnostic console, a recognised reset and A:'s pending block written at each
 flush point, the card taking writes and refusing them; the census is the deepest
 use of all. The BIOS's 18 is warm boot's flush of the lines written behind: cold boot
 mounts and lists the drives on the BDOS's stack, which nothing else uses before
 the CCP runs. A limit is counted from the base, and a stack holds its base and
 its limit with a quarter free, which `test/stacks.test.mjs` checks: the BDOS's
-38 of 64, the BIOS's 32 of 48 and the CCP's 34 of 48, including a
+38 of 64, the BIOS's 32 of 48 and the CCP's 40 of 56, including a
 two-byte NMI return-frame reserve in each sum. This reserves no arbitrary
 handler body or interrupt reentry. A service must stay within
 its declared stack use. `test/svc.test.mjs` checks this with a stack watch.
@@ -350,11 +362,12 @@ they cover admitted classic-bank points only. The full stack census also
 watches this worker and its guard. No arbitrary interrupt body or interrupt
 entry into the OS is reserved by these bounds.
 
-The base's paths include the shell's: the serial, VDP and GLCD runs and the
+The base's paths include the shell's: the serial and LCD runs and the
 lines of pieces run with `SHELL.SVC` holding the prompt, as the starter card
 boots. Its `LINE` is called on the CCP's stack and moves at once to the
-shell's own 48-byte stack. It declares 0, 0 and 0, and `VDP.SVC` 2, 0 and 6
-([shell.md](shell.md)).
+shell's own 48-byte stack. It declares 0, 0 and 0, and `VDP.SVC` and
+`GLCD.SVC` 2, 0 and 6 each ([shell.md](shell.md)). The census's 32 on the BDOS's
+stack is `CON GLCD` loading `GLCD.SVC`.
 `test/shell.test.mjs` runs the census with the shell alone and with `VDP.SVC`
 and `MON3.SVC`, and reads a guard pattern under the shell's own stack.
 
@@ -429,6 +442,16 @@ Real boot's `VIDICLR` writes only R1, and writes all of it: through
 installed VDP restores its mode, which rewrites R0 to R7. Quit and abort must clear IE before vector teardown or follow the proved
 disabled-interrupt path into real boot. This contract adds no IRQ handler and
 makes no physical interrupt, wiring or paired-write atomicity guarantee.
+
+### `GLCD`, version 1
+
+`GLCD.SVC` offers `GLCD`, version 1, whose table is its `UC1:` console table:
+the six terminal routines, no page function, then 21 columns and 8 rows. It
+has no graphics entries: a program that draws on the GLCD writes its ports, and
+warm boot sets the panel up again and draws the console's text over the
+picture. The record is registered when the driver loads and goes when it does
+(KD-488); from KD-485 to KD-488 the GLCD's console was the ROM's and had no
+record.
 
 ## Removal
 

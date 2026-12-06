@@ -8,35 +8,52 @@ field at `0003h`:
 | `TTY:` (0) | Serial terminal | Serial | Serial | 0 × 0 (programs assume 80 × 24) |
 | `CRT:` (1) | VDP | Matrix keyboard | VDP | 80, 40 or 32 × 24, by `CON` |
 | `BAT:` (2) | CP/M batch | Reader (serial) | List (discarded) | 0 × 0 |
-| `UC1:` (3) | GLCD | Matrix keyboard | GLCD | 21 × 8 |
+| `UC1:` (3) | 20 × 4 LCD, or the GLCD with `GLCD.SVC` | Matrix keyboard | LCD or GLCD | 20 × 4, or 21 × 8 |
 
-A reset starts on `UC1:` when the GLCD answers and the matrix keyboard
-is fitted, and on `TTY:` otherwise. `VDP.SVC`'s load takes the console unless
-`UC1:` is in effect.
+A reset starts on `UC1:`, the ROM's own console on the 20 × 4 character LCD,
+when the matrix keyboard is fitted (the board's Matrix switch on), and on
+`TTY:` otherwise (KD-488). The GLCD's console is `GLCD.SVC` and the VDP's
+`VDP.SVC`, services loaded from the card: each takes the console when it
+loads, its display answers and the console is still the LCD's, so a board
+with both displays gets the first that `STARTUP.CMD` names and the other's
+line passes quietly. `INFO`'s `B` says which display is the console: bit 3
+(`HWBLCD`) the LCD, bit 2 (`HWBGLCD`) the GLCD, bit 6 (`HWBVDC`) the VDP, none
+of them the serial terminal (ABI 6.6).
+
 The CCP's `CON` command shows the console in use; `CON TTY`, `CON CRT`,
-`CON BAT` and `CON UC1` (a colon may follow), or `CON VDP` for `CRT:` and
-`CON GLCD` for `UC1:`, change it, as `STAT CON:=CRT:` or any program writing
-the IOBYTE does. `CON CRT` and `CON VDP` load `A:VDP.SVC` first if it isn't
-resident. After `CRT` or `VDP` a width, 80, 40 or 32, sets the
-VDP's columns through the driver's table (`VDPWID`, version 3 of
-the "VDP" record); warm boot keeps the width and loading the driver sets 40. Any other
-width, a width after another name, or no VDP driver, and the command is
-refused with nothing changed; but a line from `STARTUP.CMD` on a board with no
-VDP passes quietly, as a service's line for an absent device
-does, and a `:` line after it runs. The BIOS acts on a change at the
-next console call: it clears and homes the new screen. `CRT:` or `UC1:`
-without its display or the keyboard falls back to the serial terminal, so
-there is always a console. The 20 × 4 LCD is never the console.
+`CON BAT` and `CON UC1` (a colon may follow), or the display names, change
+it, as `STAT CON:=CRT:` or any program writing the IOBYTE does:
+
+| Word | `CON:` | Effect |
+| --- | --- | --- |
+| `CON VDP`, `CON CRT` | `CRT:` | the VDP; loads `A:VDP.SVC` first if it isn't resident. A width, 80, 40 or 32, may follow |
+| `CON GLCD` | `UC1:` | the GLCD; loads `A:GLCD.SVC` first if it isn't resident |
+| `CON LCD` | `UC1:` | the ROM's LCD console, even with `GLCD.SVC` resident |
+| `CON UC1` | `UC1:` | the GLCD with `GLCD.SVC` resident and not set aside by `CON LCD`, else the LCD |
+| `CON TTY` | `TTY:` | the serial terminal |
+
+After `CRT` or `VDP` a width sets the VDP's columns through the driver's table
+(`VDPWID`, version 3 of the "VDP" record); warm boot keeps the width and
+loading the driver sets 40. Any other width, a width after another name, or a
+display service that won't load, and the command is refused with nothing
+changed (`VDP?` or `GLCD?` on the LCD's row 3 when the LCD is not the
+console); but a line from `STARTUP.CMD` on a board without that display passes
+quietly, as a service's line for an absent device does, and a `:` line after
+it runs. `CON GLCD` in a startup line takes the GLCD even from the VDP, so the
+page's single display line decides. The BIOS acts on a change at the next
+console call: it clears and homes the new screen. `CRT:` without its driver,
+or `UC1:` without the keyboard, falls back to the serial terminal, so there
+is always a console. Loading a display service ends `CON LCD`'s choice.
 
 | Device | Direction | Present when | Status |
 | --- | --- | --- | --- |
 | FTDI serial, 4800 8N2 | in, out | always | Implemented |
 | Matrix keyboard | in | the board's Matrix configuration switch (port 03h bit 0) is on | Implemented |
-| ST7920 GLCD, 128 × 64 as 21 × 8 | out | the controller's busy flag clears and the matrix keyboard is fitted | Implemented, in the ROM |
+| HD44780 LCD, 20 × 4 | out | always, with the matrix keyboard for the console | Implemented, in the ROM: the console with the keyboard, else the banner and mounted drives at cold boot |
+| ST7920 GLCD, 128 × 64 as 21 × 8 | out | the controller's busy flag clears, the matrix keyboard is fitted and `GLCD.SVC` is loaded | Implemented, `CON GLCD` |
 | VDP, 80 × 24 text (TEXT80) | out | the card answers at ports BEh/BFh, the matrix keyboard is fitted and `VDP.SVC` is loaded | Implemented, `CON VDP 80` |
 | VDP, 40 × 24 text | out | as above | Implemented, `CON VDP 40` |
 | VDP, 32 × 24 Graphics I | out | as above | Implemented, `CON VDP 32` |
-| HD44780 LCD, 20 × 4 | status only | always | Banner and mounted drives at cold boot; not a console device |
 
 ## Line input
 
@@ -109,20 +126,61 @@ line.
 
 The terminal reaches the display in use through a table of its routines, so
 another display needs only those routines. `docs/services.md` has the rules.
-Most TEC-1G boards have the GLCD, so its console is in the ROM; the VDP, a
-TMS9918A-compatible video card such as the PICO9918, is a driver loaded from the
-card (KD-485).
+Every TEC-1G has the 20 × 4 character LCD and the matrix keyboard, so the
+LCD's console is in the ROM; the GLCD and the VDP, a TMS9918A-compatible video
+card such as the PICO9918, are add-ons whose consoles are services loaded from
+the card (KD-488), which leaves the ROM room to experiment.
+
+## LCD
+
+The LCD's console is in the ROM. With the matrix keyboard fitted, cold boot
+sets `CON:` to `UC1:` before the banner: the banner, the volume list, DIAG's
+`R retry>` prompt if the card won't mount, and the prompt all appear on its
+four rows, with no file needed. With no matrix keyboard the console stays on
+serial and the LCD shows the banner and the mounted volumes, as a status
+display. A terminal user takes the console with `CON TTY`, or from cold boot
+with the Matrix switch off.
+
+The console keeps its 80 characters in `LCTEXT`, in the BIOS's state, and
+writes a cell to the panel only when it changes, so scrolling sends only the
+characters that differ; it needs no TPA pages and the drawing is about ten
+times the GLCD's speed. A row's address is sent only when the next cell
+written does not follow the last. The panel has no reverse image: a cell with
+bit 7 set, as the terminal's cursor is, puts the controller's underline cursor
+there. After every command the CCP starts a new line unless the cursor is at
+column 0 of a blank row, so no blank row costs one of the four; a command that
+leaves the cursor in a row that still holds text, as Return alone does, gets
+its new line.
+
+A program that writes the LCD through the hardware services while it is the
+console shares it with the console: the console writes only the cells whose
+text it changes, so the program's text stays until warm boot, which sets the
+panel up again and writes the console's four rows back from `LCTEXT`. A
+debugger that saves the LCD with `TN_LSAV` (`B` = 0), as TBUG does at each
+stop, borrows the panel instead: until it gives it back (`B` = 1) console
+output changes only `LCTEXT`, and the give-back writes those rows, so a
+program's output while TBUG holds the panel appears when it lets go
+([rom-services.md](rom-services.md)).
+
+When a display service takes the console the LCD is cleared and shows the
+banner on its top row, its status row 3 free for the ROM's `VDP?` and `GLCD?`
+words and `CARD?`.
 
 ## GLCD
 
-The GLCD's console is in the ROM. When the controller's busy flag clears and
-the matrix keyboard is fitted, cold boot sets `CON:` to `UC1:` before the banner:
-the banner, the volume list, DIAG's `R retry>` prompt if the card won't mount,
-and the prompt all appear on its screen, with no file needed. Its 168
-characters of text and its drawing state take 209 bytes of the BIOS's state,
-so it costs no TPA pages. With no matrix keyboard the console stays on serial.
-A terminal user on a GLCD board takes the console with `CON TTY`, or from cold
-boot with the Matrix switch off.
+The GLCD's console is `GLCD.SVC` on the starter card. Its code, its table, its
+"GLCD" record and its 168 characters of text take four pages just below the
+BDOS entry; a board without a GLCD loses nothing. Its INIT needs the matrix
+keyboard and the controller's busy flag clearing, and hands the terminal its
+routines through `TN_DRVR` for `UC1:` (ABI 6.6). It takes the console when it
+loads with the LCD's in effect; with the VDP's in effect, typed it loads and
+gives way, and in a startup line it passes quietly, leaving nothing. A board
+without a GLCD or without the matrix keyboard refuses it, quietly from
+`STARTUP.CMD`, with `GLCD.SVC?` when typed. `CON GLCD` loads it and switches to
+it; `CON LCD` sets it aside and keeps it resident. Warm boot keeps it and sets
+the panel up again, drawing its text over whatever a program left in graphics
+RAM. `UNLOAD`, when it is the lowest resident, removes it, and the console goes
+back to the LCD.
 
 The ST7920 runs in its extended instruction set with graphics on. The
 driver keeps the 168 characters on screen and draws each 16-pixel graphics
@@ -145,21 +203,20 @@ take three pages just below the BDOS entry; a board without a VDP loses
 nothing. At cold boot the ROM records whether VRAM answers at ports BEh/BFh.
 Its INIT hands the terminal its video routines through `TN_DRVR`, a service of
 the table at `C003h`, and the terminal calls them directly, on the caller's
-stack (see [rom-services.md](rom-services.md)). On a board with a VDP, the
-matrix keyboard and no GLCD console, cold boot shows its banner and volumes on
-the serial terminal and the 20 × 4 LCD, and a `STARTUP.CMD` line naming
-`VDP.SVC` installs it at 40 columns and makes the VDP the console; with no
-such line the console stays serial. `CON CRT:` and `CON VDP` load it too, and
-show `VDP?` on the LCD if it can't, which a display taking over clears. On a
-board with both displays the line passes over it quietly while `CON:` is
-`UC1:`, which keeps the console, so it takes none of the services' stack room
-(KE-200), and `CON VDP` then loads it and switches to it. Typed while `UC1:` is
-in effect, `VDP.SVC` loads and gives way; loaded after `CON TTY`, it takes the
-console. A board without a VDP refuses it, quietly from `STARTUP.CMD`, and one
-without a matrix keyboard refuses it with `VDP.SVC?`, leaving nothing behind.
-Warm boot keeps it; `UNLOAD`, when it is the lowest resident, removes it, and
-the console goes back to `UC1:` where there is a GLCD console and to serial if
-not.
+stack (see [rom-services.md](rom-services.md)). On a board with a VDP and the
+matrix keyboard, cold boot shows its banner and volumes on the LCD's console,
+and a `STARTUP.CMD` line naming `VDP.SVC` installs it at 40 columns and makes
+the VDP the console; with no such line the console stays on the LCD. `CON CRT:`
+and `CON VDP` load it too, and show `VDP?` on the LCD if it can't, which a
+display taking over clears. On a board with both displays whose `STARTUP.CMD`
+loaded `GLCD.SVC` first, the line passes over it quietly, which takes none of
+the services' stack room (KE-200), and `CON VDP` then loads it and switches to
+it. Typed while the GLCD's console is in effect, `VDP.SVC` loads and gives way;
+loaded after `CON TTY`, it takes the console. A board without a VDP refuses it,
+quietly from `STARTUP.CMD`, and one without a matrix keyboard refuses it with
+`VDP.SVC?`, leaving nothing behind. Warm boot keeps it; `UNLOAD`, when it is
+the lowest resident, removes it, and the console goes back to `UC1:`: the LCD,
+or the GLCD where `GLCD.SVC` is resident.
 
 A program can claim the VDP with `TN_VIDEO` whether or not the driver is
 loaded: the claim needs only the cold probe. With no driver, the release
@@ -174,9 +231,9 @@ The display size is published in the table at `C003h` (the word at
 their screen without being rebuilt for each display.
 
 The font is `format/font5x7.txt`, TEC Compact in the existing five-cell, eight-row encoding. The
-ROM holds one copy, built from that file and packed four bytes a glyph, and the ROM's
-GLCD console and the VDP's driver draw from it; the driver asks for each glyph it
-loads with `TN_GLYPH`, service 17.
+ROM holds one copy, built from that file and packed four bytes a glyph, and the
+GLCD's and the VDP's drivers draw from it, asking for each glyph with
+`TN_GLYPH`, service 17. The LCD uses its controller's own characters.
 
 ## Matrix keyboard
 

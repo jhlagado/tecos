@@ -10,7 +10,7 @@ import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ABI, MARKS, PUT_COM, ROOT, VDP_SVC, marked, romFor, service, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { ABI, GLCD_SVC, MARKS, PUT_COM, ROOT, VDP_SVC, marked, romFor, service, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 import { MON3_CEILING, execFile, mon3Svc, mon3Variant } from "./lib/mon3.mjs";
 import { run as censusRun, watch } from "./lib/census.mjs";
 import { GUARDS, HELLO, LINEP, SHELL, at, cardVariant, chain, code, count, execSvc, find, hellos, hookSvc, owners, pageOf, romMutant, shellCard, shellMachine, shellVariant, word } from "./lib/shell.mjs";
@@ -74,7 +74,7 @@ test("SH16 version fields", () => {
   assert.equal(ABI.TN_GLYPH, 17);
   assert.equal(ABI.TN_COUNT, 28);
   const { rom } = romFor();
-  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 5], "TNA 6.5 has a RAM entry");
+  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 6], "TNA 6.6 has a RAM entry");
   for (const f of [SHELL.file, MON3.file, HOOK.file]) assert.deepEqual([...f.subarray(25, 28)], [0x45, 0x58, 1], "the record's version byte stays 1");
   assert.match(readFileSync(resolve(ROOT, "tools/build.mjs"), "utf8"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
 });
@@ -527,11 +527,12 @@ test("SH14 mon3 enter and again", () => {
 test("SH14 card startup", async () => {
   const { displayFiles, STARTUP_LINES } = await import("../tools/lib/starter.mjs");
   const files = await displayFiles(ROOT);
-  assert.deepEqual(files.map((f) => f.name), ["SHELL.SVC", "VDP.SVC", "STARTUP.CMD"]);
+  assert.deepEqual(files.map((f) => f.name), ["SHELL.SVC", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
   assert.deepEqual([...files[0].bytes], [...SHELL.file], "the card's SHELL.SVC is the build's");
   assert.deepEqual([...files[1].bytes], [...VDP_SVC], "the card's VDP.SVC is the build's");
-  assert.equal(toLatin1(files[2].bytes), "SHELL.SVC\r\nVDP.SVC\r\n\x1a");
-  assert.deepEqual(STARTUP_LINES, ["SHELL.SVC", "VDP.SVC"]);
+  assert.deepEqual([...files[2].bytes], [...GLCD_SVC], "the card's GLCD.SVC is the build's");
+  assert.equal(toLatin1(files[3].bytes), "SHELL.SVC\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a");
+  assert.deepEqual(STARTUP_LINES, ["SHELL.SVC", "VDP.SVC", "GLCD.SVC"]);
   const recipe = JSON.parse(readFileSync(resolve(ROOT, "dist/starter.recipe.json"), "utf8"));
   assert.ok(recipe.components.some((c) => c.name === "SHELL.SVC"), "on the starter card");
 });
@@ -539,9 +540,9 @@ test("SH14 card startup", async () => {
 const startupOf = (image) => toLatin1(volume(image, "A").read("STARTUP.CMD")).split("\x1a")[0];
 
 test("SH14 display line after the shell", () => {
-  // The GLCD's console is the ROM's: no line for it, an older card's
-  // GLCD.SVC or a VDP.SVC line taken out.
-  for (const [display, lines] of [["glcd", []], ["tms", ["CON VDP 40"]]]) {
+  // The LCD's console is the ROM's: no line for it; CON GLCD for the GLCD
+  // and CON VDP for the VDP; a GLCD.SVC or a VDP.SVC line taken out.
+  for (const [display, lines] of [["lcd", []], ["glcd", ["CON GLCD"]], ["tms", ["CON VDP 40"]]]) {
     for (const old of ["GLCD.SVC", "VDP.SVC"]) {
       const image = shellCard({}, { startup: ["SHELL.SVC", old, "TYPE HELLO.TXT"] });
       setDisplayLine(image, display, 40);
@@ -580,20 +581,29 @@ test("SH14 card boards", async () => {
     return image;
   };
   const glcd = shellMachine(card(), { matrix: true, glcd: true, noWait: true });
-  glcd.runUntil(() => glcd.ready() && glcd.read(glcd.sym("CONMOD")) === 3 && owners(glcd).length === 1, 900_000_000, "the GLCD board's prompt");
-  assert.deepEqual(owners(glcd).map((o) => o.name), ["SHELL"], "a GLCD board: the shell in, the ROM's GLCD the console, the VDP.SVC line passed over");
+  glcd.runUntil(() => glcd.ready() && glcd.consoleDisplay() === "glcd" && owners(glcd).length === 2, 900_000_000, "the GLCD board's prompt");
+  assert.deepEqual(owners(glcd).map((o) => o.name), ["GLCD", "SHELL"], "a GLCD board: the shell in, GLCD.SVC the console, the VDP.SVC line passed over");
   assert.doesNotMatch(glcd.text(0), /VDP\.SVC\?/, "quietly");
-  const both = shellMachine(card(), { matrix: true, tms: true, glcd: false, noWait: true });
-  both.runUntil(() => both.ready() && both.read(both.sym("CONMOD")) === 1 && owners(both).length === 2, 900_000_000, "the VDP board's prompt");
-  assert.deepEqual(owners(both).map((o) => o.name), ["VDP", "SHELL"], "a VDP board: the shell in, VDP.SVC the console");
-  assert.equal(both.read(both.sym("VWID")), 40, "at 40 columns");
-  const vdp = card();
-  setDisplayLine(vdp, "tms", 80);
-  const p = shellMachine(vdp, { matrix: true, tms: true, noWait: true });
-  p.runUntil(() => p.ready() && owners(p).length === 2, 900_000_000, "the VDP and GLCD board's prompt");
-  assert.equal(p.read(p.sym("CONMOD")), 1, "the page's display line: the VDP the console, not the ROM's GLCD");
-  assert.equal(p.read(p.sym("VWID")), 80, "a VDP board at the width chosen");
-  assert.deepEqual(owners(p).map((o) => o.name), ["VDP", "SHELL"]);
+  const lcd = shellMachine(card(), { matrix: true, noWait: true });
+  lcd.runUntil(() => lcd.ready() && owners(lcd).length === 1 && /GLCD\.SVC\r/.test(lcd.text(0)), 900_000_000, "the LCD board's prompt");
+  assert.deepEqual([lcd.consoleDisplay(), owners(lcd).map((o) => o.name)], ["lcd", ["SHELL"]], "an LCD board: the shell in, the ROM's LCD the console, both display lines passed over");
+  assert.doesNotMatch(lcd.text(0), /\.SVC\?/, "quietly");
+  for (const g of [false, true]) {
+    const both = shellMachine(card(), { matrix: true, tms: true, glcd: g, noWait: true });
+    both.runUntil(() => both.ready() && both.consoleDisplay() === "vdp" && owners(both).length === 2 && /GLCD\.SVC\r/.test(both.text(0)), 900_000_000, "the VDP board's prompt");
+    assert.deepEqual(owners(both).map((o) => o.name), ["VDP", "SHELL"], `a VDP board, glcd ${g}: the shell in, VDP.SVC the console, GLCD.SVC's line passed over`);
+    assert.equal(both.read(both.sym("VWID")), 40, "at 40 columns");
+  }
+  for (const [display, name, opts] of [["tms", "VDP", { matrix: true, tms: true, glcd: true }], ["glcd", "GLCD", { matrix: true, tms: true, glcd: true }], ["lcd", null, { matrix: true, tms: true, glcd: true }]]) {
+    const image = card();
+    setDisplayLine(image, display, 80);
+    const p = shellMachine(image, { ...opts, noWait: true });
+    const want = name ? 2 : 1;
+    p.runUntil(() => p.ready() && owners(p).length === want, 900_000_000, `the ${display} display line's prompt`);
+    assert.equal(p.consoleDisplay(), { tms: "vdp", glcd: "glcd", lcd: "lcd" }[display], `a board with both displays: the page's ${display} line decides`);
+    if (display === "tms") assert.equal(p.read(p.sym("VWID")), 80, "a VDP board at the width chosen");
+    assert.deepEqual(owners(p).map((o) => o.name), name ? [name, "SHELL"] : ["SHELL"]);
+  }
   const serial = shellMachine(card(), { glcd: false, noWait: true });
   serial.runUntil(() => serial.ready(), 900_000_000, "the serial board's prompt");
   assert.deepEqual(owners(serial).map((o) => o.name), ["SHELL"], "a serial board: the shell in");
@@ -694,13 +704,16 @@ test("SH7 declared stacks", () => {
   assert.equal(use.bdos, 0, "no shell code on the BDOS's stack");
   assert.equal(use.bios, 0);
   assert.equal(use.ccp, 0, "LINE takes the shell's own stack at once");
-  // The allowance is a sum: SHELL.SVC's and VDP.SVC's together within SVCLIM.
+  // The allowance is a sum: SHELL.SVC's, VDP.SVC's and GLCD.SVC's together
+  // within SVCLIM, since CON GLCD after CON VDP leaves both drivers resident.
+  // The CCP's limit was 6, VDP.SVC's alone, before GLCD.SVC came back (KD-488).
   const vdp = [...VDP_SVC.subarray(12, 15)];
-  assert.deepEqual(vdp, [2, 0, 6]);
+  const glcd = [...GLCD_SVC.subarray(12, 15)];
+  assert.deepEqual([vdp, glcd], [[2, 0, 6], [2, 0, 6]]);
   const { rom, symbols } = romFor();
   const lim = [0, 1, 2].map((i) => rom[symbols.get("SVCLIM") - 0xc000 + i]);
-  assert.deepEqual(lim, [8, 12, 6]);
-  for (let i = 0; i < 3; i += 1) assert.ok(SHELL.file[12 + i] + vdp[i] <= lim[i]);
+  assert.deepEqual(lim, [8, 12, 12]);
+  for (let i = 0; i < 3; i += 1) assert.ok(SHELL.file[12 + i] + vdp[i] + glcd[i] <= lim[i]);
 });
 
 /** A VDP board with the matrix keyboard and no GLCD, whose STARTUP.CMD is LINES. */
@@ -751,8 +764,8 @@ test("SH7 tpa figures", () => {
   assert.equal(word(g, 6), 0xad00, "with VDP.SVC, three pages: 44,288");
 });
 
-test("SH7 mutant: SHELL.SVC declaring 6 on the CCP's stack makes VDP.SVC?", async () => {
-  const mut = await shellVariant([["  DB 0,0,0\n", "  DB 0,0,6\n"]]);
+test("SH7 mutant: SHELL.SVC declaring 7 on the CCP's stack makes VDP.SVC?", async () => {
+  const mut = await shellVariant([["  DB 0,0,0\n", "  DB 0,0,7\n"]]);
   const m = shellMachine(shellCard({ "VDP.SVC": VDP_SVC }, { startup: ["SHELL.SVC", "VDP.SVC"], shell: mut.file }), { matrix: true, tms: true, glcd: false, noWait: true });
   m.runUntil(() => m.ready(), 900_000_000, "the prompt");
   assert.match(m.text(0), /VDP\.SVC\?/);

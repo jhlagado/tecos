@@ -9,7 +9,7 @@ drive prompt. Slot 15 is reserved for the old font call.
 `test/hwsvc.test.mjs` calls the hardware services and measures their stack use.
 Assembling `DEMO.ASM` on the starter card produces `DEMO.COM`, which exercises them.
 
-The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,211 bytes (`tecos`) and has 173 free,
+The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,111 bytes (`tecos`) and has 273 free,
 in one gap after the code at the end of the ROM.<!-- end --> This
 document sets out what earns a place in it, the entry point that
 gives programs the TEC-1G's hardware, and what belongs on the card instead.
@@ -66,7 +66,7 @@ its HL held. `TN_GLYPH` unpacks one glyph. It is not for an interrupt or NMI han
 foreground call and its stack bound assumes a foreground caller. It is never a housekeeping
 point: the dispatcher sends it straight to the unpacker, before the step that can run
 the write-behind worker, so a driver drawing at depth 0 is never printed into by a
-notice in the middle of its draw. The ROM's GLCD console draws each glyph
+notice in the middle of its draw. `GLCD.SVC` draws each glyph
 through the same routine, and the VDP's driver loads its patterns with it. Serial and the LCD
 need no font.
 
@@ -76,9 +76,11 @@ through an eight-byte string buffer. Media generation checks the upstream
 file's hash before changing those lines and converting it to CP/M text.
 The upstream source and compiler pins remain unchanged.
 
-**An older `GLCD.SVC` on a card** is refused at its `INIT`, since `TN_DRVR` no
-longer takes `UC1:`, whose table is the ROM's: its startup line says `GLCD.SVC?`
-and nothing is loaded, and the ROM's own GLCD console carries on (KD-485).
+**`GLCD.SVC`** is the GLCD's console again from ABI 6.6 (KD-488): `TN_DRVR`
+takes `UC1:` once more, whose table with none installed is the ROM's LCD
+console. A card's `GLCD.SVC` from before KD-485 also installs through
+`TN_DRVR` for `UC1:`, but is not tested with this ROM: the starter card's is
+the current one.
 
 ## The shell hook
 
@@ -169,9 +171,11 @@ The rules that make the hardware services safe for CP/M programs:
 
 ## A video driver's table
 
-The GLCD's console is in the ROM, and its table is `UC1:`'s (KD-485). The VDP's
-console is a driver, `VDP.SVC`, below `(0006h)`. Its INIT calls `TN_DRVR` (12) with
-B = 1 for `CRT:` and HL pointing at eight words: the routines in the terminal's
+The LCD's console is in the ROM, and its table is `UC1:`'s while no other is
+installed (KD-488). The VDP's console is a driver, `VDP.SVC`, below `(0006h)`,
+and the GLCD's another, `GLCD.SVC`. Each INIT calls `TN_DRVR` (12) with
+B = 1 for `CRT:` (the VDP) or B = 3 for `UC1:` (the GLCD, from ABI 6.6) and HL
+pointing at eight words: the routines in the terminal's
 order (put, get, clear to the end of the line, restore, read a row, write a row), a
 routine for the page functions, then a byte of columns and a byte of rows. The
 seventh word may be 0 in a table, since only `CRT:` calls it, with A = 0 to
@@ -179,21 +183,25 @@ show a finished row move, 1 to begin a move of rows B to C and 2 to end one,
 never while a program has claimed the VDP, and A = 3 at warm boot, to end a
 program's VDP interrupt session. `CONSW` points the terminal's vector at the table
 when it selects the mode, and the terminal then calls the routines directly, on the
-caller's stack. A transient starts with 46 bytes free below its warm-boot
-return word in the 48-byte CCP allocation. Each CALL uses another return word;
+caller's stack. A transient starts with 54 bytes free below its warm-boot
+return word in the 56-byte CCP allocation. Each CALL uses another return word;
 the BIOS handler and installed hooks need their documented additional room.
-That 46-byte allocation is distinct from the published per-call stack bounds.
+That 54-byte allocation is distinct from the published per-call stack bounds.
 A program using extra stack state sets up its own stack first. The routines
 run with the caller's interrupt state; an interrupt handler must not print
 through the console.
 
 `TN_DRVR` returns `LINEBUF`'s address in HL, where the row routines read and write a
 row, with A = 0 and carry clear. It returns `TN_EBAD` with carry and nothing changed for
-B = 3, since `UC1:`'s table is the ROM's, if that mode has a table already, or with no
-matrix keyboard; in a `STARTUP.CMD` line with `CON:` at `UC1:` it returns
-`TN_ENODV`, so the line passes quietly. An old card's `GLCD.SVC` is therefore refused at its INIT. HL = 0
-drops the mode's table, with carry clear, and the console is chosen again at its
-next call. It uses 4 bytes of the caller's stack, the dispatcher's among them.
+a B other than 1 and 3, if that mode has a table already, or with no matrix
+keyboard; in a `STARTUP.CMD` line while the other display service's console is
+in effect (`INFO`'s `HWBGLCD` or `HWBVDC`) and `CON:` does not ask for this
+mode, it returns `TN_ENODV`, so the line passes quietly: on a board with both
+displays the first display line keeps the console, and a `CON GLCD` or
+`CON VDP` line, which asks for its mode first, takes it. HL = 0 drops the
+mode's table, with carry clear, and the console is chosen again at its next
+call: `UC1:` with no table is the ROM's LCD. It uses 4 bytes of the caller's
+stack, the dispatcher's among them.
 
 The running program has `RST 1` through `RST 5`. The debugger uses `RST 6`
 for breakpoints and `RST 7` is the interrupt vector. On warm boot the ROM
@@ -206,7 +214,7 @@ a jump whose target is above `PZTOP` and otherwise installs `EI; RETI`.
 | C | Hardware service | Arguments | Results | Stack | ROM |
 | ---: | --- | --- | --- | ---: | ---: |
 | — | Dispatcher, exits, table | | | 4 | 50 |
-| 0 | `INFO` | — | `B` devices: bit 0 matrix keyboard, 1 VDP (the cold probe), 2 the ROM's GLCD console, 3 reserved (clear), 4 VDP claimed (`HWBCLM`), 7 the ROM's word `VDP?` on LCD row 3 (`HWBWRD`); `DE` ROM version; `L` console columns, `H` rows (0 for serial) | 6 | 24 |
+| 0 | `INFO` | — | `B` devices: bit 0 matrix keyboard, 1 VDP (the cold probe), 4 VDP claimed (`HWBCLM`), 5 `CON LCD`'s choice (`HWBLCW`), 7 the ROM's word `VDP?` or `GLCD?` on LCD row 3 (`HWBWRD`); and the display that is the console, at most one of bit 2 the GLCD (`HWBGLCD`), 3 the LCD (`HWBLCD`) and 6 the VDP (`HWBVDC`), none for the serial terminal (ABI 6.6); `DE` ROM version; `L` console columns, `H` rows (0 for serial) | 6 | 24 |
 | 2 | `LCD` | `B` = row 0-3, `HL` → 20 characters | The row written; row 3 also clears `HWBWRD` | 10 | 44 |
 | 3 | `VIDEO` | `B` = 1 claim the VDP, 0 give it back | Status 2 without a VDP | 12 | 81 |
 | 6 | `KEYS` | `HL` → 8-byte buffer | The 8 matrix rows, 1 for each key down | 4 | 15 |
@@ -255,6 +263,16 @@ set, which the panel cannot report. The ROM records those three as
 commands pass through `TN_LCMD` and its own LCD set-up; a program that
 writes the command port directly is not tracked. A=0 means success;
 `TN_EBAD` with carry means another B or a busy timeout.
+
+From ABI 6.6, with the LCD the console, B=0 also lends the panel to the
+caller: until B=1, console output changes only the console's text,
+`LCTEXT`, and not the panel, so a program's output while a debugger holds the
+LCD is not drawn over the debugger's view. B=1 then sets the panel up as
+warm boot does and writes the console's four rows from `LCTEXT` in place of
+the saved ones; the saved address and modes are not written back, since the
+console keeps its own. Warm boot also ends a loan. With another console B=0
+and B=1 are as above. TBUG needs no change: it saves at every stop and
+restores before the program runs and when it quits.
 
 Hardware selectors 1, 4, 5, 7 and 8 are reserved and return `TN_EBAD`.
 Native programs can assemble in `DIGTONE.INC` for the digits and speaker,
@@ -307,11 +325,11 @@ carries its own.
 | Matrix keyboard (`keyboard.asm`) | 231 | 1, 2 | Stays |
 | ANSI terminal (`term.asm`) | 800 | 2 | Stays |
 | Video switch and the display drivers' hook (`video.asm`) | 112 | 2 | Stays |
-| GLCD text console (`glcd.asm`) | 476 | 1, 2 | Stays: the console from the banner on on most boards, its RAM 209 bytes of the BIOS's state (KD-485) |
+| GLCD text console (`glcd.asm`) | 476 | 1, 2 | Moved to `GLCD.SVC` (KD-488), after a time in the ROM (KD-485) |
 | VDP probe, warm-boot interrupt clear and paired control writes (`tms.asm`) | 79 | 1 | Stays |
 | VDP text console and graphics | — | 1, 2 | Moved to `VDP.SVC`, a driver, loaded by `STARTUP.CMD` or `CON VDP` (KD-485) |
-| Font, 96 characters packed, and its unpacker (`gen/font.asm`, `FNTGLY`) | 392 and 83 | 1, 2 | Stays: the GLCD's console reads it and the VDP's driver through `TN_GLYPH`; serial and the LCD need none |
-| 20 × 4 LCD (`lcd.asm`) | 132 | 2 | Stays |
+| Font, 96 characters packed, and its unpacker (`gen/font.asm`, `FNTGLY`) | 392 and 83 | 1, 2 | Stays: the GLCD's and the VDP's drivers read it through `TN_GLYPH`; serial and the LCD need none |
+| 20 × 4 LCD (`lcd.asm`) | 132 | 2 | Stays, and from KD-488 the console with the matrix keyboard: 503 bytes with its 314-byte console, its RAM 82 bytes of the BIOS's state |
 | SD driver (`sd.asm`) | 819 | 1 | Stays |
 | Container mount and checks (`vol.asm`, `volsvc.asm`, `volutil.asm`) | 1,269 | 1 | Stays |
 | CCP, with the startup file (`cpm/ccp.asm`, `ccpdir.asm`, `ccpfile.asm`, `ccpmut.asm`, `ccpcmd.asm`) | 2,274 | 2 | Stays: startup, directory recovery and disk-reset retry; `SERVICES` is in `SHELL.SVC`, and `SAVE` and `USER` have gone |
@@ -339,7 +357,9 @@ of ROM) and covered by `test/devices`:
    before touching memory when the classic profile is running.
 2. **Warm boot did not restore the video mode.** It now reloads the
    VDP's registers and font, or turns the GLCD's display and graphics
-   back on (36 ms per warm boot on the VDP).
+   back on and redraws its text, or sets the LCD up and writes its four rows
+   back (now about 61 ms per warm boot on the VDP, 244 ms on the GLCD and
+   6 ms on the LCD).
 3. **Punch and reader were null devices.** They are now the serial port,
    as on most CP/M machines with one serial line. List stays null.
 
@@ -365,7 +385,7 @@ Programs:
 
 ## Next in the ROM
 
-For the <!-- media: rom-free -->173<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
+For the <!-- media: rom-free -->273<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
 loading. The integer arithmetic once planned here was settled by what calls
 it: a 16 ÷ 16 divide (`DIV16`) is in the BDOS, where it splits record
 numbers into track and sector, and `PUTDEC` uses it; a multiply, a 32 ÷ 16

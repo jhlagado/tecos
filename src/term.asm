@@ -755,19 +755,19 @@ VTDLL:
   ld a,d
   cp e
   jr nc,VTDLC
-  push bc
-  push de
+  ld c,d         ; the row, kept with
+  push bc        ; the count: E is
+                 ; worked out again
   add a,b        ; row D+B is copied to
                  ; row D
   ld b,a
   call VRDROW    ; row D+B into LINEBUF
-  pop de
-  push de        ; D back for the write
-  ld b,d
-  call VWRROW    ; LINEBUF to row D
-  pop de         ; the loop's rows and
-                 ; count back
   pop bc
+  push bc        ; C back for the write
+  ld b,c
+  call VWRROW    ; LINEBUF to row D
+  pop bc         ; the count and row
+  ld d,c
   inc d          ; the next row down
   jr VTDLL
 

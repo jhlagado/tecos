@@ -4,6 +4,7 @@ import { basename, join } from 'node:path';
 import { checkInterfaces, DHLEN, FORMAT, fixupsOf, includedFiles, packShell, packSvc } from './svc.mjs';
 
 export const VDP_SOURCE = 'services/vdp.asm';
+export const GLCD_SOURCE = 'services/glcd.asm';
 export const MON3_SOURCE = 'services/mon3.asm';
 export const SHELL_SOURCE = 'services/shell.asm';
 
@@ -51,6 +52,9 @@ async function assembleService(root, run, source, target) {
 }
 
 export const assembleVdp = (root, run) => assembleService(root, run, VDP_SOURCE, 'VDP.SVC');
+
+/** GLCD.SVC, the GLCD's console, by the same two flat assemblies. */
+export const assembleGlcd = (root, run) => assembleService(root, run, GLCD_SOURCE, 'GLCD.SVC');
 
 /** MON3.SVC, the MON-3 session service, by the same two flat assemblies. */
 export const assembleMon3 = (root, run) => assembleService(root, run, MON3_SOURCE, 'MON3.SVC');

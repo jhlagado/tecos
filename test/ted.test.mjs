@@ -53,7 +53,9 @@ function editOnTecOs({ tms, cols = 80 }) {
   const a = volume(image, "A");
   a.write("TED.COM", tedBytes());
   a.write("NOTES.TXT", Buffer.from(NOTES), { text: true });
-  let m = boot(image, { tms, width: cols, matrix: true });
+  // Without the VDP, the GLCD: GLCD.SVC's console since KD-488.
+  const display = tms ? undefined : "glcd";
+  let m = boot(image, { tms, width: cols, matrix: true, display });
   const screen = () => (tms ? m.screen() : m.glcdScreen());
   m.typeMatrix("ted notes.txt\r");
   m.runUntilChecked(() => m.waitingForInput() && screen()[0] === "hello", 400_000_000, "the editor's first screen");
@@ -69,7 +71,7 @@ function editOnTecOs({ tms, cols = 80 }) {
   assert.deepEqual(m.violations, []);
 
   // Power cycle and open it again.
-  m = boot(image, { tms, width: cols, matrix: true, ramFill: 0x76 });
+  m = boot(image, { tms, width: cols, matrix: true, display, ramFill: 0x76 });
   m.typeMatrix("ted notes.txt\r");
   m.runUntilChecked(() => m.waitingForInput() && screen()[1] === "Ysecond line", 400_000_000, "the saved text");
   m.typeMatrix("\x11");

@@ -348,41 +348,43 @@ FNTG5:
   xor a
   ret
 
-; TN_DRVR: B=1 (CRT), HL=eight-word
-; table or 0 to drop. Other B: TN_EBAD.
-; UC1 uses the ROM's GLCD table.
-; Drop bypasses startup rejection.
-; Startup + UC1 field + nonzero HL:
-; TN_ENODV before hook (KE-200), saving
-; service stack room. Otherwise VIDHOOK
-; requires a matrix and no CRT table,
-; else TN_EBAD. Accepted: HL=LINEBUF.
+; TN_DRVR: B=1 (CRT) or 3 (UC1), HL=
+; eight-word table or 0 to drop. Other
+; B: TN_EBAD. UC1 with no table is the
+; ROM's LCD. Drop bypasses startup
+; rejection. Startup + nonzero HL while
+; another display's table is the
+; console and CON: asks for that one,
+; not B: TN_ENODV before the hook
+; (KE-200), saving service stack room,
+; so the first display line keeps the
+; console. Otherwise VIDHOOK requires a
+; matrix and an empty slot, else
+; TN_EBAD. Accepted: HL=LINEBUF.
 ; Table/code stay live until removal.
 ; Drop may defer console reselection.
 ; AF/DE may change, also HL on drop.
 
 SVDRV:
   ld a,b
-  cp CMCRT
-  jp nz,HWBAD    ; any B but CRT
-
-SVDRV1:
+  or 2
+  cp CMUC1
+  jp nz,HWBAD    ; any B but CRT, UC1
   ld a,h
   or l
   jr z,SVDRV2
   ld a,(STFLAG)  ; FFh in a startup
-                 ; line: D = 0 there
-  cpl
-  ld d,a
-  ld a,(IOBYTE)  ; the CON: field, 3 for
-                 ; UC1:
+  or a           ; line
+  jr z,SVDRV2
+  ld a,(CONDEV)
+  and CDGLC+CDVDC
+  jr z,SVDRV2    ; the LCD or serial
+  ld a,(IOBYTE)  ; the CON: field
   and 3
-  xor CMUC1
-  or d           ; 0 for UC1: in a
-                 ; startup line
+  cp b
   ld a,TN_ENODV
   scf
-  ret z
+  ret nz         ; another's: pass
 
 SVDRV2:
   ld a,b
@@ -481,7 +483,13 @@ HWSLCE:
 ; the rows back, then those modes, the
 ; shift and the address. Waits are
 ; bounded, as LCDC's are. HL ends past
-; the 81 bytes.
+; the 81 bytes. With the LCD the
+; console, B=0 also lends the panel:
+; console output changes only LCTEXT
+; until B=1, which sets the panel up as
+; VREST does and writes the rows from
+; LCTEXT in place of the saved ones and
+; modes.
 
 HWSLSV:
   ld a,b
@@ -493,22 +501,44 @@ HWSLSV:
   in a,(LCDCMD)  ; the address
   push af
   dec c          ; Z: restoring
-  jr z,.rows
+  jr z,.give
+  call LCDMINE
+  jr nz,.lend    ; not the console
+  inc a
+  ld (LCLENT),a  ; lent
+
+.lend:
   ld a,6
   call LCDC      ; incrementing,
   ld a,$0C
   call LCDC      ; display on,
   ld a,2
   call LCDC      ; unshifted (home)
+  jr .rows
+
+.give:
+  ld a,(LCLENT)
+  or a
+  jr z,.rows     ; a program's rows
+  pop af         ; its address unused
+  push hl
+  call LCRST     ; the console's text
+  pop hl
+  ld de,80
+  add hl,de      ; past the rows
+  jr .end
+
 .rows:
   ld de,LCDROWS
   ld a,4
+
 .row:
   push af        ; rows left
   ld a,(de)
   call LCDC
   inc de
   ld b,20
+
 .byte:
   call LCDWAIT
   bit 0,c
@@ -516,21 +546,26 @@ HWSLSV:
   in a,(LCDDAT)
   ld (hl),a
   jr .next
+
 .out:
   ld a,(hl)
   out (LCDDAT),a
+
 .next:
   inc hl
   djnz .byte
   pop af
   dec a
   jr nz,.row
+
+.addr:
   pop af         ; the address
   bit 0,c
   jr z,.back
   and $7F
   ld (hl),a      ; saved
   jr .end
+
 .back:
   ld a,(LCDEN)
   call LCDC
@@ -540,14 +575,17 @@ HWSLSV:
   or a
   jr z,.at
   ld b,a
+
 .shift:
   ld a,$1C       ; right, once each
   call LCDC
   djnz .shift
+
 .at:
   ld a,(hl)      ; the saved address
   or $80
   call LCDC
+
 .end:
   inc hl
   pop de

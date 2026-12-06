@@ -23,14 +23,15 @@ the generated outputs and evidence cover.
    installed hooks can intercept calls.
 
 3. **Console and display.** [src/console.asm](../src/console.asm) selects
-   serial, VDP or GLCD routing and buffers input.
+   serial, LCD, GLCD or VDP routing and buffers input.
    [src/keyboard.asm](../src/keyboard.asm) scans the matrix.
    [src/term.asm](../src/term.asm) interprets video terminal output, while
    [src/video.asm](../src/video.asm) dispatches through driver tables.
-   [src/tms.asm](../src/tms.asm) probes the VDP and
-   [src/vdp.asm](../src/vdp.asm) implements its console. The loaded GLCD
-   implementation is [services/glcd.asm](../services/glcd.asm).
-   [src/lcd.asm](../src/lcd.asm) handles the separate character LCD.
+   [src/lcd.asm](../src/lcd.asm) is the ROM's console on the 20 × 4
+   character LCD, and its status display without the matrix keyboard.
+   [src/tms.asm](../src/tms.asm) probes the VDP. The loaded consoles are
+   [services/vdp.asm](../services/vdp.asm) for the VDP and
+   [services/glcd.asm](../services/glcd.asm) for the GLCD.
 
 4. **CP/M commands and calls.** [src/cpm/ccp.asm](../src/cpm/ccp.asm) handles
    the prompt, command dispatch and transient loading. Its companions

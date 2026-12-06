@@ -6,9 +6,10 @@
 ; the ROM's cold probe and the matrix
 ; keyboard, and installs CRT's table at
 ; 40 columns. A startup line passes
-; over it quietly while the GLCD is the
-; console. Removal gives the console to
-; the GLCD where there is one. ABI state
+; over it quietly while GLCD.SVC's
+; console is in effect. Removal gives
+; CON: to UC1: the LCD, or the GLCD
+; with GLCD.SVC loaded. ABI state
 ; offsets retain the v3 layout. Calls
 ; use the caller stack and classic bank
 ; mapping; the image, LINEBUF and the
@@ -69,7 +70,8 @@ LBUF: DW 0       ; the ROM's LINEBUF
 ; and the width, then CRT's hook through
 ; TN_DRVR, which wants the matrix and an
 ; empty slot and refuses in a startup
-; line while the GLCD is the console.
+; line while GLCD.SVC's console is in
+; effect.
 ; Success: A=0, NC, HL=VDREC, the one
 ; record; LBUF=LINEBUF. Selection is
 ; via SVCGO. Failure: carry, A=status.
@@ -100,21 +102,16 @@ INIT:
   xor a
   ret
 
-; REMOVE: with the GLCD the console
-; device and CRT requested, change only
-; IOBYTE's CON field to UC1. Drop CRT's
-; hook; the ROM reselects at the next
-; console call, and CRT with no table
-; falls back to TTY. No graphics reset.
-; Returns A=0, Z, NC. Changes
-; AF/BC/DE/HL.
+; REMOVE: with CRT requested, change
+; only IOBYTE's CON field to UC1, which
+; the matrix keyboard INIT needed
+; always has: the ROM's LCD, or
+; GLCD.SVC's GLCD. Drop CRT's hook; the
+; ROM reselects at the next console
+; call. No graphics reset. Returns A=0,
+; Z, NC. Changes AF/BC/DE/HL.
 
 REMOVE:
-  ld c,TN_INFO
-  call TEC_SVC   ; B: devices
-  ld a,b
-  and HWBGLCD
-  jr z,REMOV1    ; no GLCD console
   ld hl,IOBYTE
   ld a,(hl)
   and 3

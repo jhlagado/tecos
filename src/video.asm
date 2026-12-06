@@ -10,17 +10,17 @@
 ; Cold CONINIT tail, CONDEV=CDMTX or 0.
 ; A VDP that answers the probe sets
 ; CDTMS, for VIDEO claims and VDP.SVC.
-; Either way enter GLCINIT, which makes
-; the GLCD the console where it can.
-; Changes AF, BC and HL.
+; Either way enter LCCINIT, which makes
+; the LCD the console with the matrix
+; keyboard. Changes AF, BC and HL.
 
 VIDINIT:
   call TMSINIT   ; Z: both patterns
                  ; match.
-  jp nz,GLCINIT
+  jp nz,LCCINIT
   ld hl,CONDEV
   set 1,(hl)     ; CDTMS.
-  jp GLCINIT
+  jp LCCINIT
 
 ; Character and clear calls through the
 ; selected driver. No local pointer,
@@ -48,11 +48,11 @@ VCLREOL:
 
 ; Restore the selected driver. VDP
 ; reloads mode/font and shows the latest
-; drawn page, keeping name bytes. GLCD
-; restores graphics mode and clears its
-; text layer, keeping graphics RAM.
-; TMSSET/GLCRST define clobbers and
-; failure.
+; drawn page, keeping name bytes. The
+; LCD and GLCD.SVC set their panels up
+; and write their text back. The
+; driver's routine defines clobbers
+; and failure.
 
 VREST:
   ld hl,(VRSTV)
@@ -117,13 +117,13 @@ VTFN:
   jp (hl)
 
 ; VDP.SVC installs its resident table
-; through TN_DRVR for CRT. REMOVE drops
-; it with HL=0. CONSW copies the
-; entries. Public SVDRV accepts CRT
-; only. GLVEC is the ROM's UC1 table
-; from GLCINIT. SVCGO tests the table's
-; high byte against SVCHEAD before
-; automatic console selection.
+; through TN_DRVR for CRT, GLCD.SVC its
+; for UC1. REMOVE drops it with HL=0.
+; CONSW copies the entries; UC1 with
+; no table is the ROM's LCD. SVCGO
+; tests the table's high byte against
+; SVCHEAD before automatic console
+; selection.
 
 ; Internal hook: A=CMCRT/CMUC1, HL=table
 ; or 0 to drop. VDVEC/GLVEC must share a
@@ -135,8 +135,8 @@ VTFN:
 ; unchanged. On install: CF=0,
 ; HL=LINEBUF. Caller keeps table/buffer
 ; valid and visible. Keeps BC. Changes
-; AF/DE/HL. SVDRV adds UC1/startup
-; checks.
+; AF/DE/HL. SVDRV adds the startup
+; check.
 
 VIDHOOK:
 

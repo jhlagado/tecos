@@ -1,9 +1,10 @@
-// KG45, KS39's gate, after the swap (KD-485): the VDP's console is VDP.SVC and
-// the GLCD's is the ROM's. The ROM's GLCD console starts with no file on a
-// board with the matrix keyboard; VDP.SVC's record is the registry's only
-// record while it is in and goes with it; TN_DRVR takes CRT: for VDP.SVC alone;
-// an old card's PICO.SVC is refused; CON VDP switches width and keeps it over
-// warm boot; and a debugger reads VDP.SVC's state where abi.inc says.
+// KG45, KS39's gate, after the swap (KD-485) and the LCD's console (KD-488):
+// the VDP's console is VDP.SVC, the GLCD's GLCD.SVC and the LCD's the ROM's.
+// The ROM's LCD console starts with no file on a board with the matrix
+// keyboard; VDP.SVC's record is the registry's only record while it is in and
+// goes with it; TN_DRVR takes CRT: and UC1: alone, a slot at a time; an old
+// card's PICO.SVC is refused; CON VDP switches width and keeps it over warm
+// boot; and a debugger reads VDP.SVC's state where abi.inc says.
 // Emulator evidence.
 
 import { test } from "node:test";
@@ -14,7 +15,7 @@ import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
 import { displayFiles } from "../tools/lib/starter.mjs";
 import { makeSvc } from "../tools/lib/svc.mjs";
-import { ABI, VDP_SVC, ROOT, TEST_CLOCK, boot, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { ABI, GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, boot, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const CRT = 1;
@@ -25,7 +26,7 @@ const SVC = (await makeSvc(resolve(ROOT, "services/vdp.asm"), { work: resolve(RO
 /** Where VDP.SVC's symbol NAME is, with VDP.SVC the lowest resident. */
 const at = (m, name) => (m.read(m.sym("SVCHEAD")) << 8) + SVC[name];
 
-/** A VDP, GLCD and matrix board on IMAGE, at its usable prompt. */
+/** A VDP and matrix board on IMAGE, at its usable prompt; OPTS may add the GLCD. */
 function start(image, opts = {}) {
   const m = new Machine({ ...romFor(), sdImage: image, clock: TEST_CLOCK, tms: true, matrix: true, ...opts });
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });
@@ -33,11 +34,12 @@ function start(image, opts = {}) {
   return m;
 }
 
-/** A standard card with VDP.SVC on A:, and these STARTUP.CMD lines if any. */
+/** A standard card with VDP.SVC and GLCD.SVC on A:, and these STARTUP.CMD lines if any. */
 function card(...lines) {
   const image = standardCard();
   const a = volume(image, "A");
   a.write("VDP.SVC", VDP_SVC);
+  a.write("GLCD.SVC", GLCD_SVC);
   if (lines.length) a.write("STARTUP.CMD", startupFile(...lines));
   return image;
 }
@@ -81,15 +83,14 @@ function records(m) {
   return out;
 }
 
-test("on a board with the GLCD and no file the banner, volumes and prompt are on the ROM's GLCD console; with no matrix keyboard the console is serial", () => {
-  const m = start(standardCard());
-  const screen = m.glcdScreen();
-  assert.deepEqual(screen.slice(1, 4), ["Tecos 0.1 for TEC-1G", "A: SYSTEM", "B: WORK"]);
-  assert.ok(screen.some((l) => /^A:\S*>$/.test(l.trimEnd())));
+test("on a board with both displays and no file the banner, volumes and prompt are on the ROM's LCD console; with no matrix keyboard the console is serial", () => {
+  const m = start(standardCard(), { glcd: true });
+  assert.deepEqual(m.lcdScreen(), ["Tecos 0.1 for TEC-1G", "A: SYSTEM", "B: WORK", "A:SYSTEM>"]);
   assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD")), m.serialText()], [UC1, UC1, ""]);
-  assert.deepEqual([word(m, m.sym("GLVEC")), m.read(m.sym("CONDEV")) & ABI.HWBGLCD, word(m, m.sym("VDVEC")), word(m, m.sym("REGHEAD"))], [m.sym("GLTPL"), ABI.HWBGLCD, 0, 0], "the ROM's table, no VDP table and no record");
-  const serial = start(standardCard(), { matrix: false });
-  assert.deepEqual([serial.read(3) & 3, serial.read(m.sym("CONMOD")), word(serial, m.sym("VDVEC")), serial.read(m.sym("CONDEV")) & ABI.HWBGLCD], [0, 0, 0, 0], "serial, and no VDP table or GLCD console");
+  const shows = ABI.HWBLCD | ABI.HWBGLCD | ABI.HWBVDC;
+  assert.deepEqual([word(m, m.sym("GLVEC")), m.read(m.sym("CONDEV")) & shows, word(m, m.sym("VDVEC")), word(m, m.sym("REGHEAD"))], [0, ABI.HWBLCD, 0, 0], "no table, the LCD the console, and no record");
+  const serial = start(standardCard(), { matrix: false, glcd: true });
+  assert.deepEqual([serial.read(3) & 3, serial.read(m.sym("CONMOD")), word(serial, m.sym("VDVEC")), serial.read(m.sym("CONDEV")) & shows], [0, 0, 0, 0], "serial, no VDP table and no display the console");
   assert.match(serial.serialText(), /Tecos 0\.1 for TEC-1G\r\nA: SYSTEM/);
 });
 
@@ -118,29 +119,41 @@ test("VDP.SVC loaded and unloaded leaves REGHEAD at 0: the ROM has no record", (
   assert.deepEqual([m.read(m.sym("SVCHEAD")), word(m, m.sym("REGHEAD")), word(m, m.sym("VDVEC"))], [0, 0, 0]);
 });
 
-test("UNLOAD of a VDP.SVC that gave way to UC1: leaves the GLCD's screen as it was (KE-190)", () => {
-  const m = start(card());
+test("UNLOAD of a VDP.SVC that gave way to GLCD.SVC's console leaves the GLCD's screen as it was (KE-190)", () => {
+  const m = start(card(), { glcd: true });
+  say(m, "GLCD.SVC");
+  assert.equal(m.consoleDisplay(), "glcd", "typed at the LCD's prompt, GLCD.SVC took the console");
   say(m, "VDP.SVC");
-  assert.notEqual(m.read(m.sym("SVCHEAD")), 0, "loaded");
-  assert.deepEqual([m.read(m.sym("CONMOD")), m.read(3) & 3], [UC1, UC1], "it gave way");
+  assert.equal(m.read(m.sym("SVCHEAD")), m.read(m.sym("VDVEC") + 1), "loaded, the lowest resident");
+  assert.deepEqual([m.read(m.sym("CONMOD")), m.read(3) & 3, m.consoleDisplay()], [UC1, UC1, "glcd"], "it gave way");
   assert.doesNotMatch(say(m, "UNLOAD"), /UNLOAD\?/);
-  assert.equal(m.read(m.sym("SVCHEAD")), 0, "unloaded");
+  assert.equal(m.read(m.sym("SVCHEAD")), m.read(m.sym("GLVEC") + 1), "unloaded, GLCD.SVC the lowest again");
   const screen = m.glcdScreen();
   assert.ok(screen.some((row) => /^A:\S*>VDP\.SVC/.test(row)), "the line that loaded it still there: no clear");
   assert.ok(screen.some((row) => /^A:\S*>UNLOAD/.test(row)), "and the UNLOAD");
-  assert.deepEqual([m.read(m.sym("CONMOD")), m.read(3) & 3, word(m, m.sym("VDVEC")), word(m, m.sym("GLVEC"))], [UC1, UC1, 0, m.sym("GLTPL")]);
+  assert.deepEqual([m.read(m.sym("CONMOD")), m.read(3) & 3, word(m, m.sym("VDVEC")), m.consoleDisplay()], [UC1, UC1, 0, "glcd"]);
 });
 
-test("TN_DRVR refuses B = 3, with a table or HL = 0, and the ROM's GLCD console is unchanged", () => {
-  const m = start(standardCard());
-  const before = [m.read(m.sym("CONMOD")), m.read(m.sym("VWID")), word(m, m.sym("GLVEC")), word(m, m.sym("VDVEC"))];
-  assert.deepEqual(before, [UC1, 21, m.sym("GLTPL"), 0]);
-  for (const hl of [0, 0x3000]) {
-    const r = abi(m, ABI.TN_DRVR, { b: UC1, hl });
-    assert.deepEqual([r.carry, r.a], [1, ABI.TN_EBAD], `HL = ${hl.toString(16)}`);
+test("TN_DRVR takes B = 1 or 3 alone, needs the matrix keyboard and an empty slot, and a refusal leaves the console unchanged", () => {
+  const state = (m) => [m.read(m.sym("CONMOD")), m.read(m.sym("VWID")), word(m, m.sym("GLVEC")), word(m, m.sym("VDVEC"))];
+  const m = start(card(), { glcd: true });
+  const before = state(m);
+  assert.deepEqual(before, [UC1, 20, 0, 0], "the ROM's LCD console, no table");
+  for (const b of [0, 2, 4]) {
+    const r = abi(m, ABI.TN_DRVR, { b, hl: 0x3000 });
+    assert.deepEqual([r.carry, r.a], [1, ABI.TN_EBAD], `B = ${b}`);
   }
-  assert.deepEqual([m.read(m.sym("CONMOD")), m.read(m.sym("VWID")), word(m, m.sym("GLVEC")), word(m, m.sym("VDVEC"))], before);
-  assert.match(say(m, "DIR"), /^DIR\r\r\n0 files, \d+K free\r\nA(:\S*)?>$/, "the console works");
+  assert.deepEqual(state(m), before);
+  assert.match(say(m, "DIR KEEP.*"), /^DIR KEEP\.\*\r\r\n0 files, \d+K free\r\nA(:\S*)?>$/, "the console works");
+  say(m, "GLCD.SVC");
+  const glcd = state(m);
+  assert.notEqual(glcd[2], 0, "GLCD.SVC's table");
+  const r = abi(m, ABI.TN_DRVR, { b: UC1, hl: 0x3000 });
+  assert.deepEqual([r.carry, r.a], [1, ABI.TN_EBAD], "UC1's slot in use");
+  assert.deepEqual(state(m), glcd);
+  const serial = start(standardCard(), { matrix: false });
+  const s = abi(serial, ABI.TN_DRVR, { b: UC1, hl: 0x3000 });
+  assert.deepEqual([s.carry, s.a, word(serial, serial.sym("GLVEC"))], [1, ABI.TN_EBAD, 0], "no matrix keyboard");
 });
 
 const OLD_VDP = "ff5b2c35ec7d648c81ca129532e133103cbc095fa1ce0756c3c6b1b39b1bf287";
@@ -154,7 +167,7 @@ test("an old card's PICO.SVC line, KS36c's driver, is refused, saying so, with n
     a.write("PICO.SVC", bytes);
     a.write("STARTUP.CMD", startupFile("PICO.SVC"));
     const m = start(image, { glcd });
-    const mode = glcd ? UC1 : 0;
+    const mode = UC1; // the ROM's LCD console, with or without the GLCD
     assert.match(m.text(0), /PICO\.SVC\?/, `glcd ${glcd}: said so`);
     assert.deepEqual([m.read(m.sym("SVCRC")), m.read(m.sym("SVCRA")), m.read(m.sym("SVCHEAD"))], [1, ABI.TN_EBAD, 0], `glcd ${glcd}: its INIT refused`);
     assert.deepEqual([word(m, m.sym("VDVEC")), word(m, m.sym("REGHEAD")), m.read(m.sym("CONMOD")), m.read(3) & 3], [0, 0, mode, mode], `glcd ${glcd}: the console as it was`);
@@ -189,7 +202,7 @@ test("a debugger reads TPSHOW, TPDRAW and the version through abi.inc's offsets 
   assert.ok([0, m.read(at(m, "VDTPG"))].includes(m.read(table + ABI.VDPTPS)));
 });
 
-test("the starter's display files: on a board with both displays the shell alone loads, VDP.SVC giving way; on a VDP-only board VDP.SVC's three pages below the shell", async () => {
+test("the starter's display files: VDP.SVC's three pages below the shell where a VDP answers, GLCD.SVC giving way to it; GLCD.SVC's four on a GLCD board; the shell alone on an LCD board", async () => {
   const files = await displayFiles(ROOT);
   const image = () => {
     const i = standardCard();
@@ -197,17 +210,23 @@ test("the starter's display files: on a board with both displays the shell alone
     return i;
   };
   const name = (m, page) => String.fromCharCode(...Array.from({ length: 5 }, (_, i) => m.read((page << 8) + 17 + i)));
-  const both = start(image());
-  const head = both.read(both.sym("SVCHEAD"));
-  assert.equal(name(both, head), "SHELL", "the shell loaded");
-  assert.equal(both.read((head << 8) + 8), 0, "and nothing above it: VDP.SVC's line passed quietly");
-  assert.equal(both.read(both.sym("CONMOD")), UC1, "the ROM's GLCD console");
   const serial = boot(standardCard());
   assert.equal(word(serial, 6), word(serial, serial.sym("STUBAD")), "nothing loaded on the serial board");
-  assert.equal(word(both, 6), (word(serial, 6) & 0xff00) - 0x0800, "the shell's 8 pages below the stub's page (9 at ABI 5.6, 11 before)");
-  const vdp = start(image(), { glcd: false });
-  const low = vdp.read(vdp.sym("SVCHEAD"));
-  assert.equal(name(vdp, low), "VDP  ", "VDP.SVC the lowest resident");
-  assert.deepEqual([vdp.read(vdp.sym("CONMOD")), vdp.read(vdp.sym("VWID"))], [CRT, 40], "and the console, at 40 columns");
-  assert.equal(word(vdp, 6), (word(serial, 6) & 0xff00) - 0x0800 - 0x0300, "VDP.SVC's 3 pages below the shell's 8");
+  const stub = word(serial, 6) & 0xff00;
+  const lcd = start(image(), { tms: false });
+  const head = lcd.read(lcd.sym("SVCHEAD"));
+  assert.equal(name(lcd, head), "SHELL", "the shell loaded");
+  assert.equal(lcd.consoleDisplay(), "lcd", "the ROM's LCD console: both display lines passed quietly");
+  assert.equal(word(lcd, 6), stub - 0x0800, "the shell's 8 pages below the stub's page (9 at ABI 5.6, 11 before)");
+  for (const glcd of [false, true]) {
+    const vdp = start(image(), { glcd });
+    const low = vdp.read(vdp.sym("SVCHEAD"));
+    assert.equal(name(vdp, low), "VDP  ", `glcd ${glcd}: VDP.SVC the lowest resident`);
+    assert.deepEqual([vdp.consoleDisplay(), vdp.read(vdp.sym("VWID"))], ["vdp", 40], `glcd ${glcd}: and the console, at 40 columns`);
+    assert.equal(word(vdp, 6), stub - 0x0800 - 0x0300, `glcd ${glcd}: VDP.SVC's 3 pages below the shell's 8, GLCD.SVC's line passing quietly`);
+  }
+  const glcd = start(image(), { tms: false, glcd: true });
+  assert.equal(name(glcd, glcd.read(glcd.sym("SVCHEAD"))), "GLCD ", "GLCD.SVC the lowest resident");
+  assert.deepEqual([glcd.consoleDisplay(), glcd.read(glcd.sym("VWID"))], ["glcd", 21]);
+  assert.equal(word(glcd, 6), stub - 0x0800 - 0x0400, "GLCD.SVC's 4 pages below the shell's 8");
 });

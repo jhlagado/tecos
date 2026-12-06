@@ -176,14 +176,17 @@ SVTAB: DW HWSINFO,HWSNO
 ; three-byte type.
 
 VDPFCB: DB 1,"VDP     SVC"
+GLCFCB: DB 1,"GLCD    SVC"
 STFCB: DB 1,"STARTUP CMD"
 
 ; Initial stack room for services, in
 ; BDOS/BIOS/CCP order. The loader
 ; subtracts each declaration before INIT
-; and stores the remaining room.
+; and stores the remaining room. The
+; CCP's 12 holds two display services'
+; INIT calls to TN_DRVR, 6 each.
 
-SVCLIM: DB 8,12,6
+SVCLIM: DB 8,12,12
 
 ; CSI final bytes for VTPFIN's scan:
 ; each byte is followed by its handler.

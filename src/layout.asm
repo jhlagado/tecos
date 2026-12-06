@@ -66,19 +66,25 @@ DEFDMA EQU $0080
 ; only LATCHV, visible with EXPAND 1 in
 ; view. The former page-zero console
 ; bytes moved above RAMBIOS (KS36c).
-; GLCD state, LINEBUF, VCLAIM and
-; CONMOD remain below it.
+; The LCD console's text, LINEBUF,
+; VCLAIM and CONMOD remain below it.
+; CONSW sets the one of CDGLC, CDLCD
+; and CDVDC that names the display in
+; effect, none for serial.
 
 CDMTX EQU $01    ; matrix enabled
 CDTMS EQU $02    ; VDP cold probe
-CDGLC EQU $04    ; ROM GLCD console
+CDGLC EQU $04    ; GLCD the console
+CDLCD EQU $08    ; LCD the console
 CDCLM EQU $10    ; VCLAIM when claimed
+CDLCW EQU $20    ; CON LCD: UC1 the LCD
+CDVDC EQU $40    ; VDP the console
 CDWRD EQU $80    ; ROM word on LCD row 3
 
-; The ROM GLCD console's cells.
+; The ROM LCD console's cells.
 
-GLCOLS EQU 21
-GLROWS EQU 8
+LCCOLS EQU 20
+LCROWS EQU 4
 
 ; Effective console modes in CONMOD.
 ; IOBYTE's requested CON: field takes
@@ -89,7 +95,8 @@ CMTTY EQU 0      ; serial terminal
 CMCRT EQU 1      ; VDP + matrix keys
 CMBAT EQU 2      ; serial reader. List
                  ; output discarded
-CMUC1 EQU 3      ; GLCD + matrix keys
+CMUC1 EQU 3      ; LCD or GLCD +
+                 ; matrix keys
 
 ; BOOTSTK is the fixed-RAM stack top.
 ; WSBASE is generated so the lower
@@ -117,7 +124,7 @@ BIOSLEN EQU 17*3
 ; reserved. The CCP guard is separate.
 
 BDOSSTN EQU 64
-CCPSTN EQU 48    ; CCP command stack
+CCPSTN EQU 56    ; CCP command stack
 BIOSSTN EQU 48
 
 MAXDRV EQU 4     ; drives A-D

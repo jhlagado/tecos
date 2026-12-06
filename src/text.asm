@@ -35,9 +35,9 @@ FILEMSG:
 FREEMSG:
   DB "K free",'$'
 
-; Six four-byte names: a colon after
+; Seven four-byte names: a colon after
 ; three letters but for GLCD. GLCD=UC1,
-; VDP=CRT. VDPKEY is VDP.SVC's
+; VDP=CRT, LCD=UC1. VDPKEY is VDP.SVC's
 ; eight-byte registry key.
 
 CONNAMS:
@@ -45,6 +45,7 @@ CONNAMS:
   DB "TTY:CRT:"
   DB "BAT:UC1:"
   DB "GLCDVDP:"
+  DB "LCD:"
 
 VDPKEY: DB "VDP     "
 
@@ -84,7 +85,9 @@ ERRFILE:
 ; WRDCLR uses CDWRD to protect program
 ; text from ROM recovery-word cleanup.
 
-VDPMSG: DB "VDP?",0
+VDPMSG: DB "VDP? ",0  ; over GLCD?
+
+GLCMSG: DB "GLCD?",0
 
 VDCCLR: DB "     ",0
 

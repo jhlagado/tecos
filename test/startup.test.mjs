@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { makeSvc } from "../tools/lib/svc.mjs";
 import { Machine } from "./lib/machine.mjs";
-import { ABI, VDP_SVC, MARKS, ROOT, SHELL_SVC, TEST_CLOCK, marked, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { ABI, GLCD_SVC, VDP_SVC, MARKS, ROOT, SHELL_SVC, TEST_CLOCK, marked, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 
 /** A machine at reset with FILES on A:; with SHELL, SHELL.SVC there and first in STARTUP.CMD. */
 function start(files, { key = false, shell = false, rom, ...opts } = {}) {
@@ -142,18 +142,20 @@ test("a warm boot with no buffered key leaves the new command line empty", () =>
   assert.deepEqual(m.violations, []);
 });
 
-for (const [name, opts, said, mode, why] of [
-  ["no VDP", { matrix: true, glcd: false }, false, 0, "quietly, the device absent (KD-173)"],
-  ["no matrix keyboard", { tms: true }, true, 0, "saying so"],
-  ["the ROM's GLCD console", { tms: true, matrix: true }, false, 3, "quietly, UC1: in effect (KD-485)"],
+for (const [name, opts, lines, said, mode, why] of [
+  ["no VDP", { matrix: true, glcd: false }, ["VDP.SVC"], false, 3, "quietly, the device absent (KD-173), the ROM's LCD console kept"],
+  ["no matrix keyboard", { tms: true }, ["VDP.SVC"], true, 0, "saying so"],
+  ["GLCD.SVC's console", { tms: true, matrix: true, glcd: true, shell: true }, ["GLCD.SVC", "VDP.SVC"], false, 3, "quietly, the GLCD's UC1: in effect (KD-488)"],
 ]) {
   test(`a machine with ${name} refuses VDP.SVC from the file, ${why}, and the prompt follows`, () => {
-    const m = start({ "VDP.SVC": VDP_SVC, "STARTUP.CMD": startupFile("VDP.SVC") }, opts);
+    const m = start({ "VDP.SVC": VDP_SVC, "GLCD.SVC": GLCD_SVC, "STARTUP.CMD": startupFile(...lines) }, opts);
     prompt(m);
     assert.equal(/VDP\.SVC\?/.test(m.text(0)), said);
     assert.equal(m.read(m.sym("SVCRC")), 1, "INIT ran and refused");
-    assert.equal(m.read(m.sym("SVCHEAD")), 0);
+    assert.equal(m.read(m.sym("VDVEC") + 1), 0, "no VDP table");
+    if (!opts.shell) assert.equal(m.read(m.sym("SVCHEAD")), 0);
     assert.equal(m.read(3) & 3, mode, mode ? "UC1:" : "TTY:");
+    if (opts.glcd) assert.equal(m.consoleDisplay(), "glcd");
   });
 }
 

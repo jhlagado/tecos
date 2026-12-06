@@ -63,7 +63,7 @@ async function target(source, stem, constrained, initialFiles = {}) {
     assert.ok(line(m, "MON3.SVC").mon3);
     assert.equal(line(m, "GO 0").mon3, false); // leaves with MON3.SVC installed
     assert.notEqual(word(m, m.sym("VDVEC")), 0, "VDP.SVC is CRT's driver");
-    assert.equal(word(m, 6), 0x9700, "shell, VDP.SVC and MON3 remain resident"); // 9600h with the nine-page shell, 9700h before GLCD.SVC came to four pages; 9700h with VDP.SVC's three pages after the swap
+    assert.equal(word(m, 6), 0x9800, "shell, VDP.SVC and MON3 remain resident"); // 9600h with the nine-page shell, 9700h before GLCD.SVC came to four pages; 9700h with VDP.SVC's three pages after the swap; 9800h since KD-488, the BIOS's console state 119 bytes smaller putting this card's stub a page higher
   }
   return { m, image, svc };
 }
