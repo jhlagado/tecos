@@ -884,7 +884,8 @@ DSPLD:
 ; service's console is in effect. A
 ; display service's load ends CON LCD's
 ; choice. Carry set: read/install
-; failed. SVCRC=0 before INIT, 1 clean
+; failed. SVCRC=4 no file staged, 0
+; before INIT, 1 clean
 ; failure, 2 pages retained. SVCRA
 ; holds INIT's A or 0 after record
 ; rejection. Early failures leave it
@@ -892,8 +893,8 @@ DSPLD:
 ; HL.
 
 SVCGO:
-  xor a          ; clear load status
-  ld (SVCRC),a
+  ld a,4         ; no file staged
+  ld (SVCRC),a   ; SVCLOAD clears it
   call FINDCOM   ; stage at 0100h, A: too
   ret c
   call SVCLOAD

@@ -417,14 +417,28 @@ KEYSK:
   jr nz,CMDCOM   ; SV?: COM path
   jp SVCRUN
 
-; A failed install is quiet only for a
-; startup line (STFLAG nonzero) with
-; SVCRC=1 and SVCRA=TN_ENODV: INIT found
-; no device. PRGCODE stays 0, so a
+; A name with no file staged (SVCRC=4)
+; goes back to a shell, if one is in,
+; with CHPOS bit 2 and nothing printed:
+; the shell tries NAME.CMD. A failed
+; install is quiet only for a startup
+; line (STFLAG nonzero) with SVCRC=1
+; and SVCRA=TN_ENODV: INIT found no
+; device. PRGCODE stays 0, so a
 ; following & piece runs. Typed input
 ; and other failures enter BADCMD.
 
 SVCFAIL:
+  ld a,(SHOWN+1)
+  or a
+  jr z,SVCF1     ; no shell
+  ld a,(SVCRC)
+  cp 4
+  jr nz,SVCF1    ; a file was staged
+  ld (CHPOS),a   ; bit 2: not found
+  jp MAINLOOP
+
+SVCF1:
   ld hl,(SVCRC)  ; L=status, H=INIT A
   ld a,(STFLAG)  ; startup-line flag
   and h          ; startup gates INIT A

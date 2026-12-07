@@ -196,6 +196,8 @@ LINE:
   ld (OWNPG),bc  ; C stub, B lowest
   bit 1,a        ; dropped?
   call nz,SPEND  ; the rest is dropped
+  bit 2,a        ; not found?
+  jp nz,NOTFND   ; the ROM found no file
 
 ; A function 47 line replaces the line
 ; in hand. Its pieces run as a typed
@@ -510,7 +512,7 @@ SCRCHK:
   jp z,HAND      ; drive-only command
   ld a,(CFCB+9)
   cp SPACE
-  jr z,SCRBARE
+  jp z,HAND      ; bare: the ROM looks
   ld hl,(CFCB+9)
   ld de,'M'*256+'C'
   or a
@@ -522,123 +524,32 @@ SCRCHK:
   call CRLF      ; after the line
   jp CMDSCR
 
-; Bare commands select COM, SVC then CMD.
-; Only scripts are opened here. The ROM
-; loads executables after HAND. Search
-; uses DMA 0080h, which script reads
-; already reload between lines.
+; A bare name the ROM found no COM or
+; SVC for (LINE's A bit 2) is NAME.CMD,
+; still parsed in CFCB since SCRCHK
+; handed it over. A name with a type
+; is refused as the ROM refuses it. The
+; search uses DMA 0080h, which script
+; reads already reload between lines.
 
-SCRBARE:
-  ld hl,(PIECE)
-
-SBDOT:
-  ld a,(hl)
-  cp '.'
-  jp z,HAND      ; explicit trailing dot
-  or a
-  jr z,SBLOOK
+NOTFND:
+  ld a,(CFCB+9)
   cp SPACE
-  jr z,SBLOOK
-  inc hl
-  jr SBDOT
-
-SBLOOK:
-  call UNAMBIG   ; no empty/wildcard name
-  jp c,BADW
+  jp nz,BADW     ; a type: not a script
+  ld hl,CMDEXT
+  ld de,CFCB+9
+  ld bc,3
+  ldir           ; NAME.CMD
   call SETDMA
-  ld hl,SBEXT
-  call SBPROBE
-  jp nz,HAND     ; COM on named/current
-  ld a,(CFCB)
-  or a
-  jr nz,SBSVC    ; explicit drive
-  ld a,(CURDSK)
-  and $0F
-  jr z,SBSVC     ; already on A
-  ld a,1
-  ld (CFCB),a
-  call SBFIND    ; COM on A
-  push af
-  xor a
-  ld (CFCB),a    ; restore default drive
-  pop af
-  jp nz,HAND
-
-SBSVC:
-  ld hl,SBEXT+3
-  call SBPROBE
-  jp nz,HAND     ; SVC before CMD
-  call SBRES
-  jp c,HAND      ; resident entry, no file
-  ld hl,SBEXT+6
-  call SBPROBE
-  jp z,HAND      ; ROM reports missing
+  ld de,CFCB
+  ld c,17        ; presence only
+  call BDOS
+  inc a          ; FFh absent: Z
+  jp z,BADW      ; no script either
   call CRLF
   jp CMDSCR
 
-SBPROBE:
-  ld de,CFCB+9
-  ld bc,3
-  ldir
-
-SBFIND:
-  ld de,CFCB
-  ld c,17        ; presence, no image load
-  call BDOS
-  inc a          ; FFh absent -> Z
-  ret
-
-; Ready execution records retain their
-; names after the source file is gone.
-; Check the same EX/version/state/name
-; fields as the ROM. Carry delegates
-; matches to SVCRUN, including ambiguity.
-; No service entry is called here.
-
-SBRES:
-  ld a,(LOWPG)
-
-SBRLOOP:
-  or a
-  ret z
-  ld h,a
-  ld l,25        ; execution record
-  ld a,(hl)
-  cp 'E'
-  jr nz,SBRNEXT
-  inc l
-  ld a,(hl)
-  cp 'X'
-  jr nz,SBRNEXT
-  inc l
-  ld a,(hl)
-  dec a          ; version 1
-  jr nz,SBRNEXT
-  inc l
-  ld a,(hl)
-  cpl
-  and 3          ; ready and enter
-  jr nz,SBRNEXT
-  ld l,31        ; file name, eight bytes
-  ld de,CFCB+1
-  ld b,8
-
-SBRCMP:
-  ld a,(de)
-  cp (hl)
-  jr nz,SBRNEXT
-  inc de
-  inc l
-  djnz SBRCMP
-  scf
-  ret
-
-SBRNEXT:
-  ld l,8         ; next resident owner
-  ld a,(hl)
-  jr SBRLOOP
-
-SBEXT: DB "COMSVCCMD"
+CMDEXT: DB "CMD"
 
 ; Fold a..z to upper case from HL to
 ; the zero, or with FOLDW to the first

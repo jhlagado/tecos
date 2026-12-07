@@ -133,7 +133,8 @@ LCDSH: DS 1      ; display shift, right,
 
 ; On SVCLOAD failure (carry set):
 ; SVCRC: 0 refused, 1 failed with pages
-; removed, 2 failed with pages retained.
+; removed, 2 failed with pages retained,
+; 4 no file staged.
 ; For 1, SVCRA gives INIT's A or 0 after
 ; registry validation failure.
 
@@ -442,7 +443,8 @@ STFLAG: DS 1     ; FFh startup, 0 typed
 STPOS: DS 1      ; 0 untried, 1 read,
                  ; 80h done
 CHPOS: DS 1      ; bit 0 a function 47
-                 ; line, bit 1 dropped
+                 ; line, bit 1 dropped,
+                 ; bit 2 not found
 
 ; Housekeeping queue, frozen-round snapshot and private worker stack.
 ; The high state still ends at C000h.
