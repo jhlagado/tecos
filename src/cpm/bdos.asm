@@ -506,8 +506,8 @@ LINCTC:
   ret nz
   jp CHDROP
 
-; Draw the text from A to its end and a
-; space, then back to the cursor.
+; Draw the text from A to its end, then
+; back to the cursor.
 
 LINTL:
   ld d,a
@@ -520,19 +520,16 @@ LINTL:
 
 LINTX:
   dec b
-  jr z,LINPAD
+  jr z,LINBK
   ld a,(hl)
   call LINOUT
   inc hl
   jr LINTX
 
-LINPAD:
-  ld a,SPACE
-  call LINOUT
+LINBK:
   call LINLEN
   ld hl,LINPOS
   sub (hl)
-  inc a
   ld b,a
   ld a,BACKSP
 
@@ -583,16 +580,19 @@ LINRGT:
   ret z          ; at the end
   ld a,(hl)
   inc (hl)
-  jr LINTL       ; over the byte
+  call LINAT
+  ld a,(hl)
+  jr LINOUT      ; over the byte
 
 ; BS or DEL: the byte before the cursor
-; taken, the rest moved down and drawn.
+; taken, the rest moved down and drawn
+; with a space over the old last byte,
+; and only then one fewer.
 
 LINBS:
   call LINLFT
   ret c
   call LINLEN
-  dec (hl)       ; one fewer
   ld hl,LINPOS
   sub (hl)       ; the bytes from it on
   ld b,a
@@ -607,8 +607,13 @@ LINDN:
   ld (hl),a
   inc hl
   djnz LINDN
+  dec hl
+  ld (hl),SPACE  ; the old last byte
   pop af
-  jr LINTL
+  call LINTL
+  call LINLEN
+  dec (hl)       ; one fewer
+  ret
 
 ; Draw from A to the end, the cursor
 ; going to the end.
