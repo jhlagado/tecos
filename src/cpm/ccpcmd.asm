@@ -246,19 +246,16 @@ CONREF:
   jp z,CONBAD
   jp STARTED
 
-; The report: CON:, the mode in effect
-; and, for a display, its CON word from
-; CONDEV's flags, which the routing has
-; just set: UC1: LCD, UC1: GLCD or
-; CRT: VDP. Serial names none.
+; The report: CON: and the console's
+; word, from CONDEV's flags, which the
+; routing has just set: LCD, GLCD or
+; VDP for a display, else the serial
+; mode in effect, TTY or BAT. The CP/M
+; names stay for input and the IOBYTE.
 
 CONSHOW:
   ld de,CONHDR   ; report after routing
   call PUTSTR    ; output triggers route
-  ld a,(CONMOD)  ; effective mode
-  call CONNM     ; its device name
-  ld e,(hl)      ; and the colon CONNM
-  call PUTCHAR   ; stopped at
   ld a,(CONDEV)
   ld c,4         ; GLCD's record
   bit 2,a        ; CDGLC
@@ -268,13 +265,13 @@ CONSHOW:
   jr nz,CONSH2
   inc c          ; LCD's
   bit 3,a        ; CDLCD
-  jr z,CONSH3    ; serial: none
+  jr nz,CONSH2
+  ld a,(CONMOD)  ; serial: its mode
+  ld c,a
 
 CONSH2:
-  ld e,' '
-  call PUTCHAR   ; keeps BC/HL
   ld a,c
-  call CONNM     ; the display's word
+  call CONNM     ; the word
 
 CONSH3:
   ld de,CRLFMSG
