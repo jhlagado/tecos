@@ -152,5 +152,6 @@ pgRows:
   or a
   scf
   ret nz         ; a screen: carry
-  ld a,23        ; serial: NC
+  ld a,23        ; serial
+  or a           ; NC
   ret

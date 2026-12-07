@@ -819,7 +819,8 @@ SCRMT:
 ; The script's next byte in A, NC.
 ; Zero, 1Ah or the end of its last
 ; record: carry, now and at every later
-; call. Keeps BC and DE.
+; call. A read's BDOS error closes the
+; script. Keeps BC and DE.
 
 SCRGET:
   ld a,(SEOF)
@@ -843,7 +844,9 @@ SCRG1:
   jr nz,SCRG2    ; it is there
   push bc
   push de
-  call SETLB     ; DMA LOADBUF
+  xor a          ; closed while read: a
+  ld (SOPEN),a   ; BDOS error's warm
+  call SETLB     ; boot ends it
   ld de,SFCB
   ld c,33        ; 33: read by number
   call BDOS
@@ -855,6 +858,7 @@ SCRG1:
   jr nz,SCREND   ; past its last record
   inc a
   ld (SLOAD),a
+  ld (SOPEN),a   ; open again
 
 SCRG2:
   ld hl,SOFF

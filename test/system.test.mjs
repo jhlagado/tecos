@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Machine } from "./lib/machine.mjs";
-import { PUT_COM, boot, program, putBytes, romFor, standardCard, volume } from "./lib/fixtures.mjs";
+import { PUT_COM, boot, program, putBytes, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
 import { createContainer, headerChecksum } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
 
@@ -245,13 +245,13 @@ test("DIR with only a drive lists that drive, and a file written to a drive name
   m.command("PUT 2 B:X.COM");
   assert.match(m.command("DIR B:"), /PC\.DAT\s+X\.COM/);
   assert.match(m.command("DIR B:*.COM"), /X\.COM/);
-  assert.match(m.command("DIR"), /^DIR\r\r\nPUT\.COM\s+\r\n1 file,/, "A: has no new file");
+  assert.match(m.command("DIR"), /^DIR\r\r\nPUT\.COM\r\nA(:\S*)?>$/, "A: has no new file");
   assert.equal(volume(image, "B").read("X.COM").length, 512);
   noViolations(m);
 });
 
 test("text and binary files cross between the PC and Tecos, and survive power loss", SLOW, async () => {
-  const image = withPut(standardCard());
+  const image = withShell(withPut(standardCard())); // TYPE, REN and ERA are the shell's
   const a = volume(image, "A");
   const binary = new Uint8Array(5000).map((_, i) => (i * 37 + 11) & 0xff);
   a.write("COPY.COM", (await program("copy")).bytes);

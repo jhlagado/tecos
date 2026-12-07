@@ -1,16 +1,13 @@
 ; HD44780 20 x 4 LCD: the console with
 ; the matrix keyboard, unless a display
-; service's is, and the status display
-; otherwise. Cold boot uses row 0 for
-; the banner and rows 1/2 for A: and B:
-; labels when it is not the console.
+; service's is. Otherwise the ROM clears
+; it at cold boot and writes no more.
 
 
 ; Attempt LCDSEQ's four commands:
 ; 8-bit, two-line, display on, cursor
 ; off, incrementing writes, clear.
-; Changes AF, B, HL; returns B=0 for
-; cold boot's row-zero write.
+; Changes AF, B, HL; returns B=0.
 
 LCDINIT:
   ld hl,LCDSEQ
@@ -174,8 +171,7 @@ LCCINIT:
   ld (IOBYTE),a
   ret
 
-; Z: the LCD is the console in effect,
-; so the ROM's status rows keep off it.
+; Z: the LCD is the console in effect.
 ; Changes AF.
 
 LCDMINE:

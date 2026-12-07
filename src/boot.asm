@@ -74,8 +74,7 @@ COLDZ:
 ; Cold card setup and DIAG retry reset
 ; SP to STKTOP, the BDOS stack (KE-173).
 ; Unless the LCD is the console, LCDINIT
-; clears CARD? and leaves B=0 for the
-; row-0 banner. SDINIT/MOUNT NZ
+; clears it. SDINIT/MOUNT NZ
 ; jumps to DIAG with A=error. Allocate
 ; slots, attempt RESEL, set PZTOP to the
 ; stub before any resident loads and

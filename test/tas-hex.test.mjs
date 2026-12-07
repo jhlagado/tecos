@@ -63,20 +63,23 @@ async function target(source, stem, constrained, initialFiles = {}) {
     assert.ok(line(m, "MON3.SVC").mon3);
     assert.equal(line(m, "GO 0").mon3, false); // leaves with MON3.SVC installed
     assert.notEqual(word(m, m.sym("VDVEC")), 0, "VDP.SVC is CRT's driver");
-    assert.equal(word(m, 6), 0x9800, "shell, VDP.SVC and MON3 remain resident"); // 9600h with the nine-page shell, 9700h before GLCD.SVC came to four pages; 9700h with VDP.SVC's three pages after the swap; 9800h since KD-488, the BIOS's console state 119 bytes smaller putting this card's stub a page higher
+    assert.equal(word(m, 6), 0x9b00, "shell, VDP.SVC and MON3 remain resident"); // 9600h with the nine-page shell, 9700h before GLCD.SVC came to four pages; 9700h with VDP.SVC's three pages after the swap; 9800h since KD-488, the BIOS's console state 119 bytes smaller putting this card's stub a page higher; 9B00h with the five-page shell (ABI 6.7)
   }
   return { m, image, svc };
 }
 
 // The native compiler reserves 400 bytes below its actual TPA top. Sample
-// its user stack and real BDOS entries only during this command. OS private
-// stacks lie above that top and retain their own existing qualification.
+// its user stack and real BDOS entries only while it runs, from its entry at
+// 0100h to its warm boot: the shell's own stack is in the TPA too, at 2300h.
+// OS private stacks lie above that top and keep their own qualification.
 function compile(m, command) {
   const top = word(m, 6), original = m.step.bind(m), entry = m.sym("BENTRY");
-  let low = top, samples = 0, bdos = 0;
+  let low = top, samples = 0, bdos = 0, running = false;
   m.step = () => {
     const sp = m.cpu.cpu.sp & 0xffff;
-    if (sp >= 0x100 && sp <= top) {
+    if (m.pc === 0x100) running = true;
+    else if (m.pc === 0) running = false;
+    if (running && sp >= 0x100 && sp <= top) {
       low = Math.min(low, sp); samples++;
       if (m.pc === entry) bdos++;
     }

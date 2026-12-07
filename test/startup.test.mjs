@@ -1,7 +1,7 @@
-// A:STARTUP.CMD at cold boot: the ROM's one line from the first record, the
-// rest of the file run by SHELL.SVC when that line loads it, the keypad's
-// skip, and a card with VDP.SVC on boards with and without a VDP. The
-// ROM's own one-line startup is tested at the end. Emulator evidence.
+// A:STARTUP.CMD at cold boot: the ROM runs every line, with or without
+// SHELL.SVC, the keypad's skip, and a card with VDP.SVC on boards with and
+// without a VDP. The lines with no shell are tested at the end. Emulator
+// evidence.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -44,13 +44,13 @@ test("each line runs, echoed, and a failing one prints its message; a warm boot 
   assert.doesNotMatch(m.text(mark), /TYPE/);
 });
 
-test("a file with no lines, and no file, reach the prompt; a file over one record ends at it", () => {
+test("a file with no lines, and no file, reach the prompt; a file over one record runs every line", () => {
   prompt(start({ "STARTUP.CMD": new Uint8Array(0) }));
   prompt(start({}));
-  const m = start({ "STARTUP.CMD": Buffer.from("TYPE 1\r\n".repeat(60) + "TYPE 2\r\n\x1a", "latin1") });
+  const m = start({ "STARTUP.CMD": Buffer.from("ECHO #1\r\n".repeat(60) + "ECHO #2\r\n\x1a", "latin1") });
   prompt(m);
-  assert.equal((m.text(0).match(/TYPE 1/g) ?? []).length, 1, "with no shell, the first line alone");
-  assert.equal(marked(m), 1);
+  assert.equal((m.text(0).match(/^#1\r$/gm) ?? []).length, 60, "with no shell, the ROM runs every line");
+  assert.equal(marked(m), 2);
 });
 
 test("a key held through reset skips the file: a hanging INIT reaches a prompt, and with no key it hangs", async () => {
@@ -118,14 +118,14 @@ for (const [entry, matrix, cold] of [
     assert.equal(m.read(m.sym("SVCBSY")), 0);
     assert.equal(m.read(m.sym("SVCHEAD")), 0);
     assert.equal(m.read(m.sym("PENDING")), 0);
-    assert.equal(m.read(m.sym("LINCNT")), cold ? 0 : 1);
+    assert.equal(m.read(m.sym("CMDLEN")), cold ? 0 : 1);
     if (cold) assert.equal(m.read(m.sym("PENDCHR")), 0);
     if (!cold) {
       assert.equal(m.read(m.sym("CMDBUF") + 2), 0x42);
       m.type(":\r");
       promptInput(m);
       assert.equal(m.read(4) & 15, 1, "the buffered B completed the drive command");
-      assert.equal(m.read(m.sym("LINCNT")), 0, "the key was consumed once");
+      assert.equal(m.read(m.sym("CMDLEN")), 0, "the key was consumed once");
     }
     assert.deepEqual(m.violations, []);
   });
@@ -138,7 +138,7 @@ test("a warm boot with no buffered key leaves the new command line empty", () =>
   m.runUntil(() => m.pc === 0x100, 100_000_000, "CLEAN.COM entry");
   assert.equal(m.read(m.sym("PENDING")), 0);
   promptInput(m);
-  assert.equal(m.read(m.sym("LINCNT")), 0);
+  assert.equal(m.read(m.sym("CMDLEN")), 0);
   assert.deepEqual(m.violations, []);
 });
 
@@ -212,14 +212,14 @@ const SAY = (await program("say")).bytes;
 const raw = (text) => Buffer.from(text, "latin1");
 
 test("a file of exactly 128 bytes runs its last byte, and reads no further", () => {
-  const m = start({ "STARTUP.CMD": raw("\r".repeat(121) + "TYPE 13") });
+  const m = start({ "STARTUP.CMD": raw("\r".repeat(120) + "ECHO #13") });
   prompt(m);
   assert.equal(marked(m), 13);
 });
 
 test("^Z and a zero each end the file", () => {
   for (const end of ["\x1a", "\0"]) {
-    const m = start({ "STARTUP.CMD": raw(`\r\n${end}TYPE 4\r\n`) });
+    const m = start({ "STARTUP.CMD": raw(`\r\n${end}ECHO #4\r\n`) });
     prompt(m);
     assert.equal(marked(m), 0, `${JSON.stringify(end)} before any line: none runs`);
     const s = start({ "STARTUP.CMD": raw(`TYPE 3\r\n${end}\r\nTYPE 4\r\n`) }, { shell: true });
@@ -240,7 +240,7 @@ test("a read that returns an error starts nothing, whatever the record holds", (
   const m = start({ "STARTUP.CMD": new Uint8Array(0) });
   const step = m.step.bind(m);
   m.step = () => {
-    if (m.pc === m.sym("STBOOT")) [..."TYPE 5\r\n"].forEach((c, i) => m.write(m.sym("LOADBUF") + i, c.charCodeAt(0)));
+    if (m.pc === m.sym("STBOOT")) [..."ECHO #5\r\n"].forEach((c, i) => m.write(m.sym("LOADBUF") + i, c.charCodeAt(0)));
     return step();
   };
   prompt(m);
@@ -299,6 +299,8 @@ for (const [name, lines] of [
   ["a failing line then a line", ["NOSUCH", "DIR"]],
   ["TYPE 3 then a line", ["TYPE 3", "DIR"]],
 ]) {
+  // Typed, a name with no COM is tried as NAME.CMD in SFCB; a script's
+  // line opens no script (no nesting), so that one open is the difference.
   test(`lines from the file equal the same lines typed: ${name}`, () => {
     const f = start({ "SAY.COM": SAY, "STARTUP.CMD": startupFile(...lines) }, { shell: true });
     const fromFile = trace(f);
@@ -308,13 +310,16 @@ for (const [name, lines] of [
     prompt(t);
     const byHand = trace(t);
     for (const line of lines) t.command(line);
+    const sfcb = t.sym("SFCB");
+    for (const r of byHand) r.calls = r.calls.filter(([c, de]) => !(c === 15 && de === sfcb));
     const upper = (rows) => rows.map((r) => ({ ...r, output: r.output.toUpperCase() }));
     assert.deepEqual(upper(fromFile), upper(byHand));
   });
 }
 
-test("an unreadable file reaches a prompt, and what it held doesn't run", () => {
-  const m = start({ "STARTUP.CMD": startupFile("NEVERRUN") });
+/** A machine whose A:STARTUP.CMD record reads as a bad sector, run through up to 12 error keys. */
+function unreadable(rom) {
+  const m = start({ "STARTUP.CMD": startupFile("NEVERRUN") }, rom ? { rom } : {});
   const lba = Math.floor(Buffer.from(m.sdImage.buffer, m.sdImage.byteOffset, m.sdImage.length).indexOf("NEVERRUN") / 512);
   const step = m.step.bind(m);
   m.step = () => {
@@ -329,10 +334,32 @@ test("an unreadable file reaches a prompt, and what it held doesn't run", () => 
     m.runUntil(() => m.cycles >= end || (m.ready() && /[A-P](:\S*)?>$/.test(m.text(0))), 40_000_000, "the error's key");
     if (m.waitingForInput() && !/[A-P](:\S*)?>$/.test(m.text(0))) m.type("\r");
   }
+  return m;
+}
+
+test("an unreadable file reaches a prompt, and what it held doesn't run", () => {
+  const m = unreadable();
   assert.ok(m.ready() && /[A-P](:\S*)?>$/.test(m.text(0)));
-  assert.match(m.text(0), /Bad Sector/);
+  assert.equal((m.text(0).match(/Bad Sector/g) ?? []).length, 1, "the error closes the script: the warm boot reads it no more");
   assert.doesNotMatch(m.text(0), /NEVERRUN/);
   assert.match(m.command("DIR HELLO.TXT"), /HELLO\.TXT/);
+});
+
+test("mutant: SCRGET that leaves the script open through its read reports the bad sector at every warm boot", () => {
+  const { rom, symbols } = romFor();
+  const bytes = Uint8Array.from(rom);
+  const sopen = symbols.get("SOPEN");
+  const at = symbols.get("SCRGET") - 0xc000;
+  let n = 0;
+  for (let i = at; i < at + 64; i += 1) {
+    if (bytes[i] === 0xaf && bytes[i + 1] === 0x32 && (bytes[i + 2] | (bytes[i + 3] << 8)) === sopen && bytes[i + 4] === 0xcd) {
+      bytes.fill(0, i + 1, i + 4); // XOR A kept, LD (SOPEN),A gone
+      n += 1;
+    }
+  }
+  assert.equal(n, 1);
+  const m = unreadable({ rom: bytes, symbols });
+  assert.ok((m.text(0).match(/Bad Sector/g) ?? []).length > 1);
 });
 
 // LD HL,(0001h) / DEC HL x3 / JP (HL): BIOS function 0, cold boot, by the warm boot vector.
@@ -364,23 +391,23 @@ test("a startup file whose program jumps to C000h warm boots once, as a program'
   prompt(m);
   assert.equal(colds, 1, "the first cold boot only");
   assert.equal((m.text(0).match(/Tecos /g) ?? []).length, 1, "one banner");
-  assert.match(m.text(0), /A(:\S*)?>JUMP\r\r\n\r\nA(:\S*)?>$/);
+  assert.match(m.text(0), /A(:\S*)?>JUMP\r\n\r\nA(:\S*)?>$/, "a script's line is echoed with one CR");
 });
 
-// --- The one startup line --------------------------------------------------
+// --- The ROM's startup lines, with no shell ---------------------------------
 
-test("SH4 first line", () => {
-  const m = start({ "STARTUP.CMD": startupFile("TYPE 3", "TYPE 5") });
+test("SH4 every line", () => {
+  const m = start({ "STARTUP.CMD": startupFile("ECHO #3", "ECHO #5") });
   prompt(m);
-  assert.equal(marked(m), 3, "the first line runs, and only it");
-  assert.match(m.text(0), /A(:\S*)?>TYPE 3\r/);
-  assert.doesNotMatch(m.text(0), /TYPE 5/);
+  assert.equal(marked(m), 5, "every line runs");
+  assert.match(m.text(0), /A(:\S*)?>ECHO #3\r\n#3\r\nA(:\S*)?>ECHO #5\r/);
 });
 
 test("SH4 blank and comment", () => {
-  const m = start({ "STARTUP.CMD": startupFile("; the boot file", "", "TYPE 4", "TYPE 6") });
+  const m = start({ "STARTUP.CMD": startupFile("; the boot file", "", "ECHO #4", "ECHO #6") });
   prompt(m);
-  assert.equal(marked(m), 4, "empty and ; lines are passed over");
+  assert.equal(marked(m), 6, "empty and ; lines are passed over");
+  assert.match(m.text(0), /^#4\r$/m);
   assert.doesNotMatch(m.text(0), /the boot file/, "and not echoed");
   const c = start({ "STARTUP.CMD": raw("; a comment, and nothing after it\r\n\x1a") });
   prompt(c);
@@ -388,31 +415,26 @@ test("SH4 blank and comment", () => {
 });
 
 test("SH4 127", () => {
-  const line = `TYPE ${"X".repeat(122)}YY`; // 129 characters
-  const m = start({ "STARTUP.CMD": raw(`${line}\r\nTYPE 2\r\n`) });
+  const line = `ECHO ${"X".repeat(122)}YY`; // 129 characters
+  const m = start({ "STARTUP.CMD": raw(`${line}\r\nECHO #2\r\n`) });
   prompt(m);
-  assert.match(m.text(0), new RegExp(`A(:\\S*)?>${line.slice(0, 127)}\\r`), "the first 127 characters");
-  assert.equal(marked(m), 0);
-  const r = start({ "STARTUP.CMD": raw(`${"\r\n".repeat(60)}TYPE 7`) });
+  assert.match(m.text(0), new RegExp(`A(:\\S*)?>${line.slice(0, 127)}\\r\\n${line.slice(5, 127)}\\r`), "the first 127 characters");
+  assert.equal(marked(m), 2, "the rest of the long line is read past");
+  const r = start({ "STARTUP.CMD": raw(`${"\r\n".repeat(60)}ECHO #7`) });
   prompt(r);
   assert.equal(marked(r), 7, "the record's end ends an unended line");
 });
 
-test("RIG5 a 127-character startup echo borrows APIRTPC only outside an outer return owner", () => {
+test("RIG5 a 127-character startup line is echoed from CMDTXT whole, and later root calls own their returns", () => {
   const line = 'HOLD' + ' '.repeat(123);
   const m = start({ 'STARTUP.CMD': raw(line + '\r\n'), 'HOLD.COM': Uint8Array.of(0x18, 0xfe) });
-  m.runUntil(() => m.pc === m.sym('STLINE'), 400_000_000, 'startup line entry');
+  m.runUntil(() => m.pc === m.sym('SCRLINE'), 400_000_000, 'startup line entry');
   assert.equal(m.read(m.sym('HKDEP')), 0);
   assert.equal(m.read(m.sym('HKBUSY')), 0);
-  m.write(m.sym('APIRTPC'), 0x5a);
-  m.write(m.sym('APIRTPC') + 1, 0xa5);
   const bootDrive = m.read(m.sym('BOOTDRV'));
-  m.runUntil(() => m.pc === m.sym('BENTRY') && m.cpu.cpu.c === 9 &&
-    (m.cpu.cpu.d << 8 | m.cpu.cpu.e) === m.sym('CMDTXT'), 20_000_000, 'startup echo entry');
-  assert.equal(m.read(m.sym('CMDLEN')), 127);
-  assert.equal(m.read(m.sym('CMDTXT') + 127), 13);
-  assert.equal(m.read(m.sym('APIRTPC')), 0x24, 'dollar terminator uses low return-slot scratch');
-  assert.equal(m.read(m.sym('APIRTPC') + 1), 0xa5);
+  m.runUntil(() => m.pc === m.sym('PUTZ'), 20_000_000, 'startup echo entry');
+  assert.equal(m.read(m.sym('CMDTXT') + 127), 0, 'zero-ended after 127 characters');
+  assert.equal(m.read(m.sym('CMDTXT') + 126), 0x20);
   assert.equal(m.read(m.sym('BOOTDRV')), bootDrive);
   m.runUntil(() => m.pc === 0x100, 400_000_000, 'startup transient entered');
   assert.ok(m.text(0).includes(line + '\r'), 'all 127 characters echoed');
@@ -433,15 +455,16 @@ test("RIG5 a 127-character startup echo borrows APIRTPC only outside an outer re
 });
 
 test("SH4 skip", () => {
-  const m = start({ "STARTUP.CMD": startupFile("TYPE 3") }, { key: true });
+  const m = start({ "STARTUP.CMD": startupFile("ECHO #3") }, { key: true });
   prompt(m);
   assert.equal(marked(m), 0, "a key held through reset skips the line");
 });
 
 test("SH4 warm boot", () => {
-  const m = start({ "STARTUP.CMD": startupFile("TYPE 3") });
+  const m = start({ "STARTUP.CMD": startupFile("ECHO #3") });
   prompt(m);
-  m.command("TYPE 0");
+  assert.equal(marked(m), 3);
+  m.command("ECHO #0");
   const mark = m.output.length;
   m.cpu.cpu.pc = 0;
   m.runUntil(() => m.ready() && /[A-P](:\S*)?>$/.test(m.text(mark)), 200_000_000, "warm boot");
@@ -457,15 +480,15 @@ test("SH4 quiet paths", () => {
   assert.doesNotMatch(p.text(0), /32\?/);
 });
 
-test("SH4 mutant: STLINE without the comment skip refuses a first ; line at boot", () => {
+test("SH4 mutant: SCRLINE without the comment skip refuses a first ; line at boot", () => {
   const { rom, symbols } = romFor();
   const bytes = Uint8Array.from(rom);
-  const at = symbols.get("STLINE") - 0xc000;
+  const at = symbols.get("SCRLINE") - 0xc000;
   let n = 0;
-  for (let i = at; i < at + 96; i += 1) if (bytes[i] === 0xfe && bytes[i + 1] === 0x3b) [(bytes[i + 1] = 0xff), (n += 1)]; // CP ';'
-  assert.equal(n, 2);
-  const m = start({ "STARTUP.CMD": startupFile("; the boot file", "TYPE 4") }, { rom: { rom: bytes, symbols } });
+  for (let i = at; i < at + 96; i += 1) if (bytes[i] === 0xee && bytes[i + 1] === 0x3b) [(bytes[i + 1] = 0xff), (n += 1)]; // XOR ';'
+  assert.equal(n, 1);
+  const m = start({ "STARTUP.CMD": startupFile("; the boot file", "ECHO #4") }, { rom: { rom: bytes, symbols } });
   prompt(m);
   assert.match(m.text(0), /;\?/);
-  assert.equal(marked(m), 0);
+  assert.equal(marked(m), 4, "the next line still runs");
 });

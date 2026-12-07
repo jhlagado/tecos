@@ -60,10 +60,10 @@ test("cold boot with the matrix keyboard: the LCD is the console, 20 x 4, with n
   assert.deepEqual(m.lcdScreen().slice(-3), ["B=09 L=14 H=04", "A:SYSTEM>", "A:SYSTEM>"], "Return alone: a new row, as its row holds the prompt");
 });
 
-test("with the Matrix switch off the console is serial and the LCD the status display, as before", () => {
+test("with the Matrix switch off the console is serial and the LCD blank, with no status rows", () => {
   const m = board(standardCard(), { matrix: false });
   assert.equal(m.consoleDisplay(), "serial");
-  assert.deepEqual(m.lcdScreen(), ["Tecos 0.1  TEC-1G", "A: SYSTEM", "B: WORK", ""]);
+  assert.deepEqual(m.lcdScreen(), ["", "", "", ""]);
 });
 
 /** Run until M waits at a pause or a prompt after output from AT. */
@@ -147,10 +147,10 @@ test("DIR /W on the LCD packs the names, a space between, a new row when the nex
   for (const p of dir.pages) assert.deepEqual(p.cursor, { mode: "blink", row: 3, col: 19 }, "each page waits with the block");
   assert.deepEqual(dir.pages.map((p) => p.rows), [
     ["SHELL.SVC", "STARTUP.CMD", "SAMPLE.ASM TAS.COM", "A.B LONGNAME.TXT"],
-    ["NOTYPE F0.DAT F1.DAT", "F2.DAT F3.DAT F4.DAT", "F5.DAT F6.DAT F7.DAT", "F8.DAT"],
   ], "names packed two or three to a row, a 20-column row full");
-  assert.deepEqual(dir.end, ["F5.DAT F6.DAT F7.DAT", "F8.DAT", "16 files, 982K free", "A:SYSTEM>"]);
-  const rows = dir.pages.flatMap((p) => p.rows);
+  // No summary row from ABI 6.7: the last four rows and the prompt need no pause.
+  assert.deepEqual(dir.end, ["F2.DAT F3.DAT F4.DAT", "F5.DAT F6.DAT F7.DAT", "F8.DAT", "A:SYSTEM>"]);
+  const rows = [...dir.pages.flatMap((p) => p.rows), "NOTYPE F0.DAT F1.DAT", ...dir.end.slice(0, 3)];
   for (let i = 0; i + 1 < rows.length; i += 1) {
     assert.ok(rows[i].length <= 20, rows[i]);
     assert.ok(rows[i].length + 1 + rows[i + 1].split(" ")[0].length > 20, `${rows[i]} had room for the next`);
@@ -165,10 +165,10 @@ test("the bare ROM's DIR on the LCD is the packed listing, paged at four rows", 
   const dir = pages(m, "DIR");
   assert.deepEqual(dir.pages.map((p) => p.rows), [["FILE0.TXT FILE1.TXT", "FILE2.TXT FILE3.TXT", "FILE4.TXT FILE5.TXT", "FILE6.TXT FILE7.TXT"]]);
   assert.deepEqual(dir.pages[0].cursor, { mode: "blink", row: 3, col: 19 });
-  assert.deepEqual(dir.end, ["FILE10.TXT", "FILE11.TXT", "12 files, 992K free", "A:SYSTEM>"], "FILE10.TXT FILE11.TXT is 21 columns: a row each");
+  assert.deepEqual(dir.end, ["FILE8.TXT FILE9.TXT", "FILE10.TXT", "FILE11.TXT", "A:SYSTEM>"], "FILE10.TXT FILE11.TXT is 21 columns: a row each, and no summary");
 });
 
-test("wide consoles keep [more] a row short of the screen and DIR /W's 12-column layout", () => {
+test("wide consoles keep [more] a row short of the screen, on a row of its own, and DIR /W packed", () => {
   const image = withShell(standardCard());
   for (let i = 0; i < 30; i += 1) volume(image, "A").write(`F${String(i).padStart(2, "0")}.DAT`, new Uint8Array(128));
   volume(image, "A").write("LINES.TXT", text(Array.from({ length: 30 }, (_, i) => `line ${i + 1}`)));
@@ -180,15 +180,15 @@ test("wide consoles keep [more] a row short of the screen and DIR /W's 12-column
   let at = m.output.length;
   m.type("TYPE LINES.TXT\r");
   settle(m, at, "[more]");
-  assert.match(m.text(at), /line 23\r\n\[more\]$/, "23 lines, then [more] on the 24th row");
+  assert.match(m.text(at), /line 23\r\n\[more\]$/, "23 lines, then [more] on the 24th row, after line 23's LF");
   m.type(" ");
   m.runUntil(() => m.ready(), 200_000_000, "the prompt");
   assert.match(m.text(at), /\[more\]\r {6}\rline 24\r\n/, "[more] erased, the next page after it");
   at = m.output.length;
   m.type("DIR /W\r");
   settle(m, at, "the prompt");
-  assert.match(m.text(at), /\r\nSHELL\.SVC    STARTUP.CMD  F00\.DAT      F01\.DAT      F02\.DAT      F03\.DAT\r\nF04\.DAT /, "six 12-column names a row at 80 columns, a space between");
-  assert.match(m.text(at), /F28\.DAT      F29\.DAT      LINES\.TXT {3}\r\n33 files/, "the last row's last name padded, as before");
+  assert.match(m.text(at), /\r\nSHELL\.SVC STARTUP\.CMD F00\.DAT F01\.DAT F02\.DAT F03\.DAT F04\.DAT F05\.DAT F06\.DAT\r\nF07\.DAT /, "names packed a space apart, as many as fit in 80 columns");
+  assert.match(m.text(at), /F29\.DAT LINES\.TXT\r\nA(:\S*)?>$/, "the last row unpadded, and no summary");
   at = m.output.length;
   m.type("DIR\r");
   settle(m, at, "DIR's [more]");

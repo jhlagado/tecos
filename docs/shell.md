@@ -1,42 +1,42 @@
 # The shell: SHELL.SVC and the ROM's shell hook
 
-The CCP in ROM holds the primitives a prompt needs. It runs a `.COM` or a
-`.SVC`, changes drive, and has CP/M's built-ins `DIR`, `ERA`, `REN` and
-`TYPE`, with `CON`, `CD`, `UNLOAD` and `CLS`. Its prompt shows the drive's
-volume, `A:SYSTEM>`; its line input keeps a history, recalled with Up/Down and
-^W/^N; and `TYPE` and `DIR` pause at `[more]` one row short of a full screen,
-or on the LCD after all four rows, with its blinking block.
-It reads one line of `A:STARTUP.CMD` after a reset.
+The CCP in ROM holds the primitives a prompt needs. It runs a `.COM`, a
+`.SVC` or a `.CMD` script, changes drive, and has the built-ins `DIR`, `CD`,
+`CON`, `UNLOAD`, `CLS`, `ECHO` and `PAUSE`. Its prompt shows the drive's
+volume, `A:SYSTEM>`. Its line input is an editor with a history, recalled
+with Up and Down. `DIR` pauses one row short of a full screen at `[more]` on
+serial, and on a screen after every row, with a block on its bottom-right
+cell. After a reset it runs `A:STARTUP.CMD`, every line.
 
 `SHELL.SVC` is a resident service that takes over the prompt through the
-ROM's shell hook, for the power user. It adds:
+ROM's shell hook. It adds:
 
-- script-drive protection for `CD`, which the ROM runs;
-- `DIR` with each file's size, `COPY`, `DEL`, `SERVICES`, `ECHO` and `PAUSE`,
-  the first three from the overlay at the back of `SHELL.SVC`;
 - lines of several commands joined by `!` and `&`;
-- `.CMD` scripts, and the rest of `STARTUP.CMD`.
+- `DIR` with each file's size, `TYPE`, `ERA`, `REN`, `COPY`, `DEL` and
+  `SERVICES`, from the overlay at the back of `SHELL.SVC`;
+- script-drive protection for `CD`, which the ROM runs.
 
-The ROM's history, pager, `CLS` and prompt serve the shell too: it pages
-`DIR` through `TN_PAGE` and shows its prompt through `TN_PRMPT`, both at ABI
-5.6, and its prompt is the ROM's.
+The ROM's editor, history, pager, scripts, `CLS` and prompt serve the shell
+too: it pages through `TN_PAGE`, shows its prompt through `TN_PRMPT` and
+reads each script line through `TN_SCRPT` (ABI 6.7).
 
 Every other command it hands back to the ROM to run. The starter card's
 `STARTUP.CMD` starts with `SHELL.SVC`, so the shell is in after every reset.
 A key held through reset skips `STARTUP.CMD`, and the bare prompt comes back.
 
-`SHELL.SVC` occupies 8 pages: a 2,048-byte allocation containing its image
-and extra RAM. `DIR`, `COPY` and `SERVICES` are its overlay, read into the TPA
-when one runs ([below](#the-overlay)). Its own stack
-is 48 bytes, of which the census's workload uses 16 and the deepest path, the
-prompt's reading of the volume labels with every cache line changed and
-kept, 34 (`test/shell.test.mjs` and `test/shell2.test.mjs`, which read a guard
-pattern laid under it); no path may use more than 36. It declares none of
-the BDOS's, BIOS's or CCP's stacks, so `VDP.SVC`, `GLCD.SVC` and `MON3.SVC`
-install beside it. With the shell alone the word at 0006h is B100h on the
-starter card, a TPA of 45,056 bytes. It parses names with the ROM's `TN_PARSE`, pages
-with `TN_PAGE` and shows its prompt with `TN_PRMPT`, and its `INIT` refuses a
-ROM before ABI 5.6.
+`SHELL.SVC` occupies 5 pages: a 1,280-byte allocation holding its image, 1,021
+bytes, and 149 bytes of extra RAM. Its six commands are its overlay, read into
+the TPA when one runs ([below](#the-overlay)). Its work FCB and its 48-byte
+stack are in the TPA too, at 2240h–22FFh, between `DIR`'s table and the
+overlay: none of them holds anything from one prompt to the next. The
+census's workload takes 12 to 24 bytes of that stack, and no path may take
+more than 36 (`test/shell.test.mjs` and `test/dir-aggregation.test.mjs`, which
+watch the stack pointer). It declares none of the BDOS's, BIOS's or CCP's
+stacks, so `VDP.SVC`, `GLCD.SVC` and `MON3.SVC` install beside it. With the
+shell alone the word at 0006h is B400h on the starter card, a TPA of 45,824
+bytes. It parses names with the ROM's `TN_PARSE`, and its `INIT` refuses a ROM
+before ABI 6. On a ROM before 6.7, which has no `TN_SCRPT`, it runs no
+script lines.
 
 ## With no shell
 
@@ -44,31 +44,26 @@ The bare prompt behaves as a CP/M 2.2 CCP:
 
 - `!` and `&` are ordinary characters. `DIR!TYPE X` is one word, refused as
   `DIR!TYPE?`.
-- `COPY`, `DEL` and `SERVICES` are names like any other: `NAME?` with FF00h,
-  unless a `.COM` of the name exists.
-- A bare `NAME` tries `NAME.COM` then `NAME.SVC`. COM searches the current
-  drive then A: unless a drive was named, and so does SVC: `tbug step` at
-  `B:WORK>` finds `A:TBUG.SVC`. With the shell, a missing executable also
-  allows `NAME.CMD`, from the named or current drive only.
-  A built-in always wins: `TYPE`, `ERA`, `REN`, `CON`, `UNLOAD` and `CLS` go
-  to the ROM, `COPY`, `DEL`, `SERVICES`, `CD`, `DIR`, `ECHO` and `PAUSE` to
-  the shell, and a script of the same name runs only as `NAME.CMD`.
-  A found but unloadable executable stops the search. `NAME.` retains its
-  COM-only meaning. An explicit `.COM` or `.SVC` selects only that type.
-  Other explicit extensions produce `NAME.EXT?` with
-  FF00h before any COM load. `NAME.CMD` requires the shell script reader
-  and cannot run `NAME.COM` at the bare prompt.
+- `TYPE`, `ERA` and `REN` are the shell's: the ROM refuses each, `TYPE?`,
+  `ERA?` or `REN?` with FF00h. `COPY`, `DEL` and `SERVICES` are names like any
+  other: `NAME?` with FF00h, unless a `.COM` of the name exists.
+- A bare `NAME` tries `NAME.COM`, then `NAME.SVC`, then `NAME.CMD`. COM
+  searches the current drive then A: unless a drive was named, and so does
+  SVC: `tbug step` at `B:WORK>` finds `A:TBUG.SVC`. CMD is read from the named
+  or current drive only. A built-in always wins: `DIR`, `CD`, `CON`,
+  `UNLOAD`, `CLS`, `ECHO` and `PAUSE` are the ROM's, and with the shell
+  `TYPE`, `ERA`, `REN`, `COPY`, `DEL` and `SERVICES` are its own, so a script
+  of the same name runs only as `NAME.CMD`. A found but unloadable executable
+  stops the search. `NAME.` keeps its COM-only meaning. An explicit `.COM`,
+  `.SVC` or `.CMD` selects only that type; other explicit types produce
+  `NAME.EXT?` with FF00h before any load.
 - A function 47 line is echoed after the prompt and runs whole, as one
-  command: `TYPE X!TYPE Y` is `TYPE` with the tail `X!TYPE Y`.
-- `DIR` is the ROM's wide listing, and it and `TYPE` pause at `[more]` as
-  with the shell. The wide listing pads each name to 12 columns where two
-  such columns fit, and on the LCD's 20 columns or the GLCD's 21 packs them,
-  `NAME.TYP` with a space between, a new row when the next would not fit.
+  command: `ECHO X!ECHO Y` is `ECHO` with the text `X!ECHO Y`.
+- `DIR` is the ROM's packed listing ([below](#dir)).
 - The prompt is the same with the shell and without: the drive and its
-  volume, `A:SYSTEM>`, or `C:>` for a drive with none. `CD` queries, lists
-  and changes directory selections; `ECHO` and `PAUSE` require the shell.
-- The history and its keys, Up/Down and ^W/^N, work at the bare prompt.
-- Only the first line of `STARTUP.CMD` runs.
+  volume, `A:SYSTEM>`, or `C:>` for a drive with none.
+- The editor and the history work at the bare prompt.
+- Scripts and every line of `STARTUP.CMD` run.
 
 TED's build line, `A:TAS NAME!A:TED`, needs the shell to come back to TED. With
 no shell the ROM runs such a line whole: TAS gets the rest as its tail and
@@ -121,52 +116,44 @@ A line is split into pieces at separators, and each piece runs in turn:
 
 ## `.CMD` scripts
 
-Typed with the shell, `NAME.CMD` runs a script. Bare `NAME` also selects it
-when neither COM nor SVC has priority. A ready resident service retains its
-priority even after its source file is removed. For example, `MON3` starts
-`MON3.SVC` when no `MON3.COM` exists. Explicit `NAME.CMD` always selects the
-script, even alongside `NAME.COM` and `NAME.SVC`.
-
-Script handling follows these rules:
+Scripts are the ROM's from ABI 6.7, with the shell or without. Typed,
+`NAME.CMD` runs a script, and a bare `NAME` selects it when neither a COM nor
+an SVC of the name comes first. A ready resident service keeps its priority
+even after its source file is removed: `MON3` starts `MON3.SVC` when no
+`MON3.COM` exists.
 
 1. The file is read from the drive named, else the current one, with no
-   fallback to A:. With no file the shell says `NAME.CMD?`, with FF00h.
+   fallback to A:. With no file the ROM says `NAME.CMD?`, with FF00h.
 2. It is text, read 128 bytes at a time, as many records as it has. It ends at
    1Ah, a zero byte or the end of its last record.
-3. A line ends at CR, LF or CR LF. Its first 127 characters are kept; the rest of
-   it is read and dropped.
-4. Empty lines, lines of only blanks and `!`, and lines whose first character is
-   `;` are passed over and not echoed. A `;` after blanks is not a comment: the
-   CCP refuses it as a bad name.
-5. Each line is echoed whole after the prompt, then runs as a typed line, so no
-   startup quiet path holds.
-6. Scripts do not nest yet: a `NAME.CMD` piece in a script, or one with pieces
-   after it, is refused (`NAME.CMD?`, FF00h) and the next line runs. Text after
-   `NAME.CMD` is ignored.
+3. A line ends at CR, LF or CR LF. Its first 127 characters are kept; the rest
+   of it is read and dropped.
+4. Empty lines and lines whose first character is `;` are passed over and not
+   echoed. A `;` after blanks is not a comment: the CCP refuses it as a bad
+   name. Under the shell, a line of only blanks and `!` is passed over too.
+5. Each line is echoed whole after the prompt, then runs as a typed line, so
+   no startup quiet path holds.
+6. Scripts do not nest: a `NAME.CMD` in a script is refused (`NAME.CMD?`,
+   FF00h) and the next line runs. Text after `NAME.CMD` is ignored. Under the
+   shell, the pieces after `NAME.CMD` on its line run first, then the script.
 
-Programs read the keyboard as usual while a script runs, and the shell takes no
-typed line until the script ends. The script's record is read again by number
-into 0080h at each line, so programs and `COPY` may use 0080h between lines.
+Programs read the keyboard as usual while a script runs, and no typed line is
+taken until the script ends. The script's record is read again by number at
+each line, so programs and the shell's commands may use the record buffer and
+0080h between lines. `TN_SCRPT` gives a shell the next line
+([rom-services.md](rom-services.md)).
 
 ## `STARTUP.CMD`
 
-After a reset, and never at a warm boot, the ROM reads the first record of
-`A:STARTUP.CMD` and runs its first line that is neither empty nor starting with
-`;`: at most 127 characters, ending at CR, LF, 1Ah, a zero or the record's end.
-That line has the startup line's quiet paths: a device's absence and the VDP
-width line are not refused. A keypad key held through reset skips the file.
+After a reset, and never at a warm boot, the ROM opens `A:STARTUP.CMD` as a
+script of startup origin and runs every line. Its lines have the startup
+line's quiet paths: a device's absence and the VDP width line are not
+refused. A keypad key held through reset skips the file.
 
-A first line of only spaces or tabs is neither empty nor a comment, so it is
-the ROM's one line, and a `SHELL.SVC` on the line after it never loads. Spaces
-run as an empty line; a tab is refused as a bad name, `?` with FF00h. Keep
-`SHELL.SVC` on the file's first line, or after lines that are empty or start
-with `;`.
-
-When that line installs `SHELL.SVC`, the shell reads the rest of the file, every
-record, from the line after it, with the same quiet paths. A later `SHELL.SVC`
-line enters the shell again and the file goes on from the line after it. Without
-the shell only the first line runs. Typing `STARTUP.CMD` runs the whole file
-again, as a typed script.
+When a line installs `SHELL.SVC`, the shell takes the prompt and reads the
+file's next lines from the ROM, with the same quiet paths. A later `SHELL.SVC`
+line enters the shell again and the file goes on. Typing `STARTUP.CMD` runs
+the file again, as a typed script.
 
 ## Drives and volumes: `CD`
 
@@ -212,8 +199,8 @@ next drive change or warm boot; nothing on the starter card does it.
 `SAY` is `SAY?`, and `CD A:SYSTEM` brings them back. A reset keeps the drives'
 selection, so after `CD A:` to a volume with no `SHELL.SVC` (`CD A:WORK` on
 the starter card) a reset gives the bare prompt on that volume, `A:WORK>`, and before a
-reset the shell's `DIR` is the ROM's and `COPY` and `SERVICES` are refused, as
-their overlay is read from A:. The ROM's `CD` remains available. Type `CD ?`, `CD A:SYSTEM` and `SHELL.SVC`
+reset the shell's `DIR` is the ROM's and its other commands say `NO OVERLAY`,
+as their overlay is read from the file it was installed by. The ROM's `CD` remains available. Type `CD ?`, `CD A:SYSTEM` and `SHELL.SVC`
 to restore the shell.
 Power off and on gives the card's own drives and the shell again; on the
 web page, Power cycle.
@@ -226,14 +213,14 @@ one record still reads it from its own drive.
 
 ## `DIR`
 
-`DIR`, `DIR NAME.EXT`, `DIR D:` and `DIR D:F?.DAT` list one file per row,
-with the complete filename followed by its size in bytes. The filename is
-left-aligned in twelve columns, with no gap before its real extension;
-an extensionless name has no trailing dot. The size is right-aligned in
-another eight columns. For example:
+The shell's `DIR`, `DIR NAME.EXT`, `DIR D:` and `DIR D:F?.DAT` list one file
+per row, with the complete filename followed by its size in bytes. The
+filename is left-aligned in twelve columns, with no gap before its real
+extension; an extensionless name has no trailing dot. The size is
+right-aligned in another eight columns. For example:
 
 ```
-SHELL.SVC       4224
+SHELL.SVC       2944
 SAY.COM          128
 X.DAT         128128
 ```
@@ -241,15 +228,16 @@ X.DAT         128128
 Sizes have the same meaning as BDOS 35: the highest logical end record times
 128, including sparse extents and the final record's padding. The summary
 gives the file count and total bytes, then free space from BDOS 46 times 128
-and the drive's volume. Hidden (SYS) files are omitted, as in the ROM's
-`DIR`. With no visible match, an empty drive or a pattern that matches
-nothing, the summary says `0 files, 0 bytes` with the free space, and `DIR`
-succeeds; the ROM's `DIR` says `0 files` and its free space. Rows retain the existing
-two-group directory order. A row remains 20 columns, within the LCD's 20 and the GLCD's 21,
-and long listings stop at `[more]`, or on the LCD at its blinking block after
-four rows. `DIR /W` goes directly to the ROM's wide listing, with no overlay
-read; with no shell, `DIR` is the ROM's listing too. On the LCD and the GLCD
-the wide listing packs the names, two or three to a row.
+and the drive's volume. Hidden (SYS) files are omitted. With no visible
+match, an empty drive or a pattern that matches nothing, the summary says
+`0 files, 0 bytes` with the free space, and `DIR` succeeds. Rows keep the
+two-group directory order. A row is 20 columns, within the LCD's 20 and the
+GLCD's 21, and long listings pause through the pager.
+
+The ROM's `DIR`, at the bare prompt and as `DIR /W` under the shell, with no
+overlay read, packs the names a space apart, `NAME.TYP`, a new row when the
+next would not fit the console's width, with no summary. When nothing
+matches it says `NO FILE`.
 
 **Its cost.** A first search combines each name's extent sizes in a table.
 Two more searches then produce the rows, with no BDOS 35 scan and search
@@ -272,70 +260,73 @@ Ordinary drive and read errors keep their BDOS handling.
 
 ## `CLS`, `ECHO` and `PAUSE`
 
-- `CLS`, the ROM's, sends `ESC [ H ESC [ 2 J`: the VDP's screen, the
-  GLCD's, the LCD's or the terminal's then holds only the prompt, on its top
-  row.
-- `ECHO text` prints the text as typed. The shell folds only a piece's first
-  word to match its built-ins; `COPY`, `CD` and `DIR` fold their own
-  operands, and a piece handed to the ROM is folded by the ROM, so a program's
-  tail is upper case as before.
+All three are the ROM's, with the shell or without.
+
+- `CLS` sends `ESC [ H ESC [ 2 J`: the VDP's screen, the GLCD's, the LCD's or
+  the terminal's then holds only the prompt, on its top row.
+- `ECHO text` prints the text as typed. The ROM folds the rest of a line to
+  upper case, but not `ECHO`'s or `PAUSE`'s text; the shell folds only a
+  piece's first word to match its built-ins, and its commands fold their own
+  operands.
 - `PAUSE` shows `[more]`, the pager's word, and `PAUSE text` the text; either
   waits for a key. Any key goes on; ^C ends the script and the rest of the
   line, with FF00h.
 
 ## The built-ins
 
-- `COPY SOURCE DEST` copies one file, as it did in ROM
-  ([compatibility.md](compatibility.md)).
-- `DEL` is `ERA` by another name: the shell hands `ERA` to the ROM.
+- `TYPE NAME` shows a text file through the pager, to 1Ah.
+- `ERA PATTERN` erases the files that match; `*.*` asks `ALL (Y/N)?` first,
+  and only a `Y` erases. `DEL` is `ERA` by another name.
+- `REN NEW=OLD` renames a file; `FILE EXISTS` if the new name is taken.
+- `COPY SOURCE DEST` copies one file ([compatibility.md](compatibility.md)).
 - `SERVICES` lists each loaded service, the newest first: its name and its
   pages.
-- `CD`, `DIR`, `ECHO` and `PAUSE`, above.
+- `DIR`, above. `CD`, `CON`, `UNLOAD`, `CLS`, `ECHO` and `PAUSE` go to the ROM.
 
-## The ROM's pager and history
+## The ROM's editor, pager and history
 
-Both are the ROM's, at the bare prompt and under the shell alike.
+All three are the ROM's, at the bare prompt and under the shell alike.
 
-- The pager pauses `TYPE` and `DIR` one row before a full screen, with the
-  console's size (80 by 24 on the serial terminal). Each prompt starts a new
-  page. At `[more]` any key goes on; Esc or Q stops the listing; ^C stops it
-  and drops the rest of the line. The shell's own `DIR` pages through it, as
-  `TN_PAGE`. On the LCD's console, where `[more]` would take one of four
-  rows, a page is all four: the pager stops before the line feed that would
-  scroll the first away and blinks the controller's block cursor on the
-  bottom-right cell until the key, whose meaning is the same
-  ([console.md](console.md#lcd)).
-- The history keeps the lines typed at the prompt, 96 bytes of them with a
-  zero after each; ^W shows the one before and ^N the one after. A line equal
-  to the newest is not kept again, nor one of 95 characters or more, which
-  with its zero would fill the ring. A program's line input receives ^W and ^N
-  as characters.
-- Plain Up and Down (CSI or SS3) perform the same older/newer history actions
-  as ^W and ^N. Recall replaces partial input, with an empty line past the
-  newest. Modified arrows and other navigation remain ignored. Programs
-  reading raw characters can handle arrows themselves.
+- The editor is BDOS 10's, for the prompt and for programs. Left and Right
+  move the cursor; a printable key or tab goes in at it; BS or DEL takes the
+  byte before it. CR or LF ends the line, and so does filling it. ^C on an
+  empty line drops the rest of the line and warm boots, with no echo; on a
+  line with text it is ignored. ^P toggles the printer echo. Other keys,
+  modified arrows among them, are ignored.
+- The history keeps the lines typed at the prompt, newest first, in 95 bytes
+  with a zero after each, so a line of more than 93 characters is not kept,
+  nor an empty one. A repeat is kept again. Up shows an older line and Down a
+  newer one, past the newest an empty line; recall replaces what was typed.
+  Up and Down work only at a prompt: a program's line input ignores them.
+- The pager pauses a listing with the console's size: on serial one row before
+  a full screen (80 by 24), at `[more]` on a row of its own; on the LCD, the
+  GLCD or the VDP after every row, before the line feed that would scroll the
+  first away, with a block on the bottom-right cell (on the LCD its blinking
+  cursor, [console.md](console.md#lcd)). Each prompt starts a new page. Any
+  key goes on; Esc or Q stops the listing; ^C stops it and drops the rest of
+  the line. The shell's `DIR` and `TYPE` page through it, as `TN_PAGE`.
 
 ## The overlay
 
-`DIR`, `COPY` and `SERVICES` are not resident. Their code, 1,401 bytes, is
-assembled for the TPA at 2300h and kept at the back of `SHELL.SVC`, from a
-record of its own, after the relocation data the loader reads; the loader
-ignores what follows. When one of them runs, the shell opens the file it was
-installed by, on the drive and in the user area it was read from, reads the
-overlay's 12 records into 2300h, checks that the overlay's stamp is the one
-built with this shell, adds its own page to each byte that holds a resident
-address, and enters it. The user area and the DMA are put back first. Each of
-the three commands reads the file first: at 4 MHz on the starter card about
-80 ms with A:'s blocks in the cache, over a second with them out of it. It
-overwrites the TPA from 2300h, as
-`DIR`'s table does from 0100h; a built-in runs only at the prompt.
+`DIR`, `TYPE`, `ERA`, `REN`, `COPY` and `SERVICES` are not resident. Their
+code, 1,727 bytes, is assembled for the TPA at 2300h and kept at the back of
+`SHELL.SVC`, from a record of its own, after the relocation data the loader
+reads; the loader ignores what follows. When one of them runs, the shell opens
+the file it was installed by, on the drive and in the user area it was read
+from, reads the overlay's 14 records into 2300h, checks that the overlay's
+stamp is the one built with this shell, adds its own page to each byte that
+holds a resident address, and enters it. The user area and the DMA are put
+back first. Each command reads the file first: at 4 MHz on the starter card
+about 80 ms with A:'s blocks in the cache, over a second with them out of it.
+It overwrites the TPA from 2300h, as `DIR`'s table does from 0100h; a
+built-in runs only at the prompt.
 
 If the file can't be opened or read, or its overlay is another build's, `DIR`
-goes to the ROM's `DIR`, with no sizes, and `COPY` and `SERVICES` say
-`NO OVERLAY` with FF00h. The build, `packShell` in `tools/lib/svc.mjs`, writes
-the stamp, the record count and the relocation list: a gap of 1 to 254 from the
-byte before 2300h or from the last byte marked, 255 to move on 254 with nothing
-marked, and 0 to end it.
+goes to the ROM's `DIR`, with no sizes, and the others say `NO OVERLAY` with
+FF00h. The build, `packShell` in `tools/lib/svc.mjs`, writes the stamp, the
+record count and the relocation list: a gap of 1 to 254 from the byte before
+2300h or from the last byte marked, 255 to move on 254 with nothing marked,
+and 0 to end it.
 
 ## Loading, `UNLOAD` and recovery
 
@@ -391,6 +382,8 @@ empty line.
   prompt's line input does. A program's BDOS 10 has none.
 - A shell's own listings page through `TN_PAGE`, and its prompt is `TN_PRMPT`'s
   drive and volume, then `>`.
+- A shell reads the open script's next line with `TN_SCRPT` (ABI 6.7) before
+  it reads a typed line, so `STARTUP.CMD` and typed scripts go on under it.
 
 The ROM keeps the table's address in its workspace, not published. The release
 sweep in `PZSWP`, at every warm boot and every release of pages, drops a table
@@ -398,9 +391,10 @@ lying below `PZTOP`'s page, so a `REMOVE` that leaves the hook gives the bare
 prompt back.
 
 A shell's stack declarations are a share of the loader's allowance, `SVCLIM`'s
-8 (BDOS), 12 (BIOS) and 6 (CCP), summed over the residents. `SHELL.SVC` declares
-none and `VDP.SVC` 2, 0 and 6, so a second shell beside both may declare up to
-6 of the BDOS's and none of the CCP's.
+8 (BDOS), 12 (BIOS) and 12 (CCP), summed over the residents. `SHELL.SVC`
+declares none, and `VDP.SVC` and `GLCD.SVC` 2, 0 and 6 each, since `CON GLCD`
+after `CON VDP` leaves both resident; a second shell beside them may declare
+up to 4 of the BDOS's and none of the CCP's.
 
 ## Enter on install
 

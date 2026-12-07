@@ -31,16 +31,19 @@ function rows(text) {
   return found;
 }
 
-function checkWide(text, inserted, freeBytes) {
-  const names = inserted.map(([name]) => name), lines = [];
-  for (let offset = 0; offset < names.length; offset += 6) {
-    // At eighty columns the ROM uses six thirteen-column slots. Only
-    // the sixth slot omits padding, including on the final partial row.
-    lines.push(names.slice(offset, offset + 6).map((name, column) => column < 5 ? name.padEnd(12) : name).join(" "));
+function checkWide(text, inserted) {
+  // DIR /W is the ROM's listing: each name a space after the last while
+  // the row stays under eighty columns, no sizes and no footer.
+  const lines = [];
+  let row = "";
+  for (const [name] of inserted) {
+    if (!row) row = name;
+    else if (row.length + name.length < 80) row += ` ${name}`;
+    else [lines.push(row), (row = name)];
   }
-  const actual = text.replaceAll("[more]\r      \r", "").split(/\r\n|\r/).filter(line => line.length);
-  assert.deepEqual(actual, ["DIR /W", ...lines, `${names.length} files, ${Math.floor(freeBytes / 1024)}K free`, "B:WORK>"],
-    "the complete wide inventory, order, six-column fields and count/free footer");
+  if (row) lines.push(row);
+  const actual = text.replace(/\[more\]\r? *\r?/g, "").split(/\r\n|\r/).filter(line => line.trim().length);
+  assert.deepEqual(actual, ["DIR /W", ...lines, "B:WORK>"], "the complete wide inventory, its order and its packed rows");
 }
 
 function cache(m) {
@@ -79,7 +82,7 @@ function timed({ n = 0, large = 0, svc = SHELL, variant = null }) {
   const quiet = () => {
     if (!m.classicBankIn || !m.ready()) return false;
     const p = pageOf(m), s = svc.symbols;
-    return p && !word(m, p + s.LPOS) && !m.read(p + s.SOPEN) && !m.read(p + s.STSKIP);
+    return p && !word(m, p + s.LPOS) && !m.read(m.sym("SOPEN")); // the script is the ROM's
   };
   m.runUntil(() => quiet() && PROMPT.test(m.text(0)), 2_000_000_000, "completed startup prompt");
   at(m, "B:");
@@ -132,8 +135,8 @@ function timed({ n = 0, large = 0, svc = SHELL, variant = null }) {
   try {
     const preparation = listing("DIR /W"), wide = listing("DIR /W"), sized = listing("DIR");
     // The cycles are taken; these checks step no guest.
-    checkWide(preparation.text, inserted, freeBytes);
-    checkWide(wide.text, inserted, freeBytes);
+    checkWide(preparation.text, inserted);
+    checkWide(wide.text, inserted);
     assert.deepEqual(rows(sized.text), wanted, "the complete legacy-partition order and every independently known size");
     const total = inserted.reduce((sum, [, bytes]) => sum + bytes, 0);
     assert.match(sized.text, new RegExp(`\\r\\n${inserted.length} files, ${total} bytes\\r\\n`));

@@ -9,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { PUT_COM, ROOT, program, putBytes, volume } from "./lib/fixtures.mjs";
+import { PUT_COM, ROOT, SHELL_SVC, program, putBytes, volume } from "./lib/fixtures.mjs";
 import { KEY5, KEYAD, MON3, MON3_BIN, bytesAt, card, digitsOf, find, hello3, lcdRows, line, machine, mon3Svc, reference, runFor, runTo, svcMutant, warmTarget } from "./lib/mon3.mjs";
 
 const RECORDED = JSON.parse(readFileSync(resolve(ROOT, "test/fixtures/mon3/hello3-reference.json"), "utf8"));
@@ -26,7 +26,7 @@ const theReference = async () => (ref ??= reference(await hello3()));
 /** The slice on CONSOLE ("serial", "lcd" or "glcd") with service file SVC: what each step showed. */
 async function slice(consoleKind, file) {
   const xcopy = (await program("copy")).bytes;
-  const image = card({ "MON3.SVC": file, "HELLO3.BIN": await hello3(), "PUT.COM": PUT_COM });
+  const image = card({ "MON3.SVC": file, "HELLO3.BIN": await hello3(), "PUT.COM": PUT_COM, "SHELL.SVC": SHELL_SVC }); // the shell for ERA, TYPE and DIR's count
   const b = volume(image, "B");
   b.write("T.TXT", TEXT);
   b.write("BIG.DAT", BIG);
@@ -146,9 +146,11 @@ test("the reference run of HELLO3 under MON-3 equals its recorded output", { ski
 function paged(m, line) {
   m.mark = m.output.length;
   m.type(`${line}\r`);
+  const prompt = () => m.waitingForInput() && /[\r\n]\d*[A-P](:\S*)?>$/.test(m.text(m.mark));
   for (;;) {
-    m.runUntil(() => m.waitingForInput() && /(\[more\]|[\r\n]\d*[A-P](:\S*)?>)$/.test(m.text(m.mark)), 400_000_000, line);
-    if (!/\[more\]$/.test(m.text(m.mark))) return m.text(m.mark).replace(/\[more\]\r *\r/g, "");
+    // A pause: [more] on serial, the block on the LCD or a screen.
+    m.runUntil(() => m.paging(m.mark) || prompt(), 400_000_000, line);
+    if (!m.paging(m.mark)) return m.text(m.mark).replace(/\[more\]\r *\r/g, "");
     const n = m.output.length;
     m.type(" ");
     m.runUntil(() => m.output.length > n, 400_000_000, `${line}: past [more]`);
@@ -179,7 +181,10 @@ for (const kind of ["serial", "lcd", "glcd"]) {
     // EXIT took the service out, so install it again and leave it in with GO 0.
     assert.ok(line(m, "MON3.SVC").mon3, "MON3.SVC installs again");
     assert.ok(!line(m, "GO 0").mon3, "GO 0 leaves it installed");
+    // ERA is the shell's: in below MON3.SVC, then out again.
+    m.command("SHELL.SVC");
     m.command("ERA MON3.SVC");
+    m.command("UNLOAD");
     assert.ok(!volume(image, "A").list().some((f) => f.name === "MON3.SVC"), "MON3.SVC is off the card");
     assert.ok(line(m, "MON3.SVC").mon3, "MON3.SVC enters with no file");
     assert.match(line(m, "GO").out, /\?\r\n\r\nMON3>$/, "GO with no load is refused");
@@ -188,6 +193,7 @@ for (const kind of ["serial", "lcd", "glcd"]) {
 
   test(`KG60 tec-os afterwards, ${on}`, { skip }, async () => {
     const { m, image } = await theSlice(kind);
+    paged(m, "SHELL.SVC"); // DIR's count, TYPE and ERA are the shell's
     paged(m, "PUT 2 T.TMP");
     const a = () => volume(image, "A");
     assert.deepEqual(a().read("T.TMP"), putBytes(2), "PUT 2 wrote its four records");

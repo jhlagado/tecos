@@ -20,7 +20,6 @@ import { MUTANTS } from "./lib/coalesce.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const idx = (m) => Array.from({ length: 4 }, (_, d) => m.read(m.sym("DRVIDX") + d));
-const lcdRow = (m, row) => String.fromCharCode(...m.tec1g.state.lcdCtrl.lcd.slice(row * 20, row * 20 + 20)).trimEnd();
 const SAY = Uint8Array.from([0x1e, 0x43, 0x0e, 0x02, 0xcd, 0x05, 0x00, 0xc9]); // prints C and returns
 const DEFAULTS = [1, 2, 0, 0];
 const VOLUMES = [
@@ -107,7 +106,7 @@ function remapped(image = card(), opts) {
   return m;
 }
 
-test("a recognised reset keeps a remapped A:, the boot list and the LCD say so, and the TPA doesn't vary", () => {
+test("a recognised reset keeps a remapped A:, the boot list says so, and the TPA doesn't vary", () => {
   const m = remapped();
   const top = word(m, 6);
   const text = reset(m);
@@ -115,9 +114,8 @@ test("a recognised reset keeps a remapped A:, the boot list and the LCD say so, 
   assert.match(text, /A: ALT/);
   assert.match(text, /B: WORK/);
   assert.doesNotMatch(text, /SYSTEM/);
-  assert.match(lcdRow(m, 1), /^A: ALT/);
   assert.equal(word(m, 6), top);
-  assert.match(m.command("DIR"), /\b0 files, /, "ALT is read");
+  assert.match(m.command("DIR"), /\r\nNO FILE\r\n/, "ALT is read");
   assert.deepEqual(m.violations, []);
 });
 
@@ -129,17 +127,27 @@ test("all four drives are kept: a remapped D:", () => {
   assert.deepEqual(idx(m), [1, 2, 3, 5]);
 });
 
+// The shell's DIR gives a drive's free space; a reset leaves no service, so
+// each listing loads it from A: first.
+function shellDir(m, line) {
+  m.command("SHELL.SVC");
+  const text = m.command(line);
+  m.command("UNLOAD");
+  return text;
+}
+const free = (text) => Number(/(\d+) free on/.exec(text)[1]);
+
 test("a selected volume of another geometry than the drive's default gets its own DPH", () => {
   const vols = [{ geometry: "G8M", label: "SYSTEM", mount: "A" }, VOLUMES[1], VOLUMES[2]];
   const image = card(vols);
-  for (const v of ["SYSTEM", "ALT"]) volume(image, v).write("HELLO.TXT", new Uint8Array(128));
+  for (const v of ["SYSTEM", "ALT"]) [volume(image, v).write("HELLO.TXT", new Uint8Array(128)), volume(image, v).write("SHELL.SVC", SHELL_SVC)];
   const m = machine(image);
-  const big = m.command("DIR");
+  const big = shellDir(m, "DIR");
   assert.equal(mountOn(m, 0, 2), 0);
   reset(m);
   assert.deepEqual(idx(m), [3, 2, 0, 0]);
-  const small = m.command("DIR");
-  assert.ok(Number(/(\d+)K free/.exec(small)[1]) < Number(/(\d+)K free/.exec(big)[1]) / 4, `${small} against ${big}`);
+  const small = shellDir(m, "DIR");
+  assert.ok(free(small) < free(big) / 4, `${small} against ${big}`);
   assert.doesNotMatch(small, /Bad Sector/);
 });
 
@@ -147,14 +155,15 @@ test("a drive other than A: selected with another geometry than its default's ge
   const vols = [VOLUMES[0], { geometry: "G8M", label: "WORK", mount: "B" }, VOLUMES[2]];
   const image = card(vols);
   for (const v of ["WORK", "ALT"]) volume(image, v).write("HELLO.TXT", new Uint8Array(128));
+  volume(image, "SYSTEM").write("SHELL.SVC", SHELL_SVC);
   const m = machine(image);
-  const big = m.command("DIR B:");
+  const big = shellDir(m, "DIR B:");
   assert.equal(mountOn(m, 1, 2), 0);
   reset(m);
   assert.deepEqual(idx(m), [1, 3, 0, 0]);
-  const small = m.command("DIR B:");
+  const small = shellDir(m, "DIR B:");
   assert.match(small, /HELLO/);
-  assert.ok(Number(/(\d+)K free/.exec(small)[1]) < Number(/(\d+)K free/.exec(big)[1]) / 4, `${small} against ${big}`);
+  assert.ok(free(small) < free(big) / 4, `${small} against ${big}`);
   assert.doesNotMatch(small, /Bad Sector/);
 });
 
@@ -173,7 +182,7 @@ test("a drive unmounted before a reset stays so, and can be mounted after it", (
   assert.deepEqual(idx(m), [1, 0, 0, 0]);
   assert.equal(word(m, 6), top, "the slot is the card's");
   assert.equal(mountOn(m, 1, 1), 0);
-  assert.match(m.command("DIR B:"), /\b0 files, /);
+  assert.match(m.command("DIR B:"), /\r\nNO FILE\r\n/);
 });
 
 // Each field of recognition wrong, by what it must refuse.
@@ -361,7 +370,7 @@ for (const [name, other] of Object.entries(SELECT)) {
     reset(m);
     assert.deepEqual(idx(m), DEFAULTS);
     assert.equal(word(m, 6), top);
-    assert.match(m.command("DIR A:"), /\b0 files, /);
+    assert.match(m.command("DIR A:"), /\r\nNO FILE\r\n/);
   });
 }
 
@@ -382,7 +391,7 @@ for (const [name, spoil] of Object.entries(RETAINED)) {
     reset(m);
     assert.deepEqual(idx(m), DEFAULTS);
     assert.deepEqual([0, 1].map((d) => m.read(entry(m, d) + 6) !== 0), [true, true]);
-    assert.match(m.command("DIR B:"), /\b0 files, /);
+    assert.match(m.command("DIR B:"), /\r\nNO FILE\r\n/);
   });
 }
 
@@ -397,7 +406,7 @@ test("a retained drive of geometry 0 is not retained, whatever its other bytes, 
   assert.doesNotMatch(text, /B: /);
   assert.notEqual(mountOn(m, 1, 0), 0, "SYSTEM is on A: already");
   assert.equal(mountOn(m, 1, 1), 0);
-  assert.match(m.command("DIR B:"), /\b0 files, /);
+  assert.match(m.command("DIR B:"), /\r\nNO FILE\r\n/);
 });
 
 test("a retained drive left with no slot on a card of identical extents gives the defaults whole", () => {
@@ -408,7 +417,7 @@ test("a retained drive left with no slot on a card of identical extents gives th
   reset(m);
   assert.equal(m.read(m.sym("DRVSLOT") + 2), 0, "C: has no slot");
   assert.deepEqual(idx(m), DEFAULTS);
-  assert.match(m.command("DIR B:"), /\b0 files, /);
+  assert.match(m.command("DIR B:"), /\r\nNO FILE\r\n/);
 });
 
 test("a G8M volume kept on a drive whose slot is G1M's gives the defaults, and one that fits doesn't", () => {
@@ -547,7 +556,7 @@ test("a default drive within MNTDRV boots", () => {
 function startupCard(lines, more = {}) {
   const image = card();
   const system = volume(image, "SYSTEM");
-  system.write("STARTUP.CMD", startupFile("TYPE 9"));
+  system.write("STARTUP.CMD", startupFile("ECHO #9"));
   system.write("9", MARKS[9]);
   const a = volume(image, "ALT");
   a.write("STARTUP.CMD", startupFile(...lines));
@@ -557,30 +566,30 @@ function startupCard(lines, more = {}) {
 const lineCount = (text, line) => (text.match(new RegExp(line, "g")) ?? []).length;
 
 test("startup runs once per reset from the selected A:, at user 0", () => {
-  const m = remapped(startupCard(["TYPE 3"]));
+  const m = remapped(startupCard(["ECHO #3"]));
   assert.equal(lastMark(m), 9, "the default A:'s file, at first");
   const text = reset(m);
-  assert.equal(lineCount(text, "TYPE 3"), 1);
-  assert.doesNotMatch(text, /TYPE 9/);
+  assert.equal(lineCount(text, "ECHO #3"), 1);
+  assert.doesNotMatch(text, /ECHO #9/);
   assert.equal(lastMark(m), 3);
 });
 
 test("startup isn't reopened by a program's exit, ^C or a warm boot, and pending lines go on across an exit", () => {
   // The shell runs the lines after its own.
-  const m = remapped(startupCard(["SHELL.SVC", "SAY", "TYPE 3"], { "SAY.COM": SAY, "SHELL.SVC": SHELL_SVC }));
+  const m = remapped(startupCard(["SHELL.SVC", "SAY", "ECHO #3"], { "SAY.COM": SAY, "SHELL.SVC": SHELL_SVC }));
   const text = reset(m);
-  assert.equal(lineCount(text, "TYPE 3"), 1, "the line after the program's exit");
+  assert.equal(lineCount(text, "ECHO #3"), 1, "the line after the program's exit");
   m.command("SAY");
   warm(m);
   m.mark = m.output.length;
   m.type("\x03");
   m.expect(/\r\nA(:\S*)?>$/);
-  assert.equal(lineCount(m.text(0), "TYPE 3"), 1 + 0);
+  assert.equal(lineCount(m.text(0), "ECHO #3"), 1 + 0);
   assert.equal(m.read(m.sym("STPOS")) >= 0x80, true);
 });
 
 test("startup is marked before it opens", () => {
-  const m = remapped(startupCard(["TYPE 3"]));
+  const m = remapped(startupCard(["ECHO #3"]));
   const step = m.step.bind(m);
   let seen = null;
   m.step = () => {
@@ -593,17 +602,17 @@ test("startup is marked before it opens", () => {
 
 test("a selected A: with no STARTUP.CMD reaches a serial prompt", () => {
   const image = card();
-  volume(image, "SYSTEM").write("STARTUP.CMD", startupFile("TYPE 9"));
+  volume(image, "SYSTEM").write("STARTUP.CMD", startupFile("ECHO #9"));
   const m = remapped(image);
   reset(m);
   assert.equal(m.read(4), 0);
-  assert.match(m.command("DIR"), /\b0 files, /);
+  assert.match(m.command("DIR"), /\r\nNO FILE\r\n/);
 });
 
 test("an unreadable STARTUP.CMD on the selected A: leaves a prompt", () => {
-  const image = startupCard(["TYPE 3"]);
+  const image = startupCard(["ECHO #3"]);
   const m = remapped(image);
-  const lba = Math.floor(Buffer.from(image.buffer, image.byteOffset, image.length).indexOf("TYPE 3\r\n\x1a") / 512);
+  const lba = Math.floor(Buffer.from(image.buffer, image.byteOffset, image.length).indexOf("ECHO #3\r\n\x1a") / 512);
   const step = m.step.bind(m);
   m.step = () => {
     if (m.pc === m.sym("SDREAD")) {
@@ -620,20 +629,20 @@ test("an unreadable STARTUP.CMD on the selected A: leaves a prompt", () => {
     if (m.waitingForInput() && !/[A-P](:\S*)?>$/.test(m.text(from))) m.type("\r");
   }
   assert.ok(m.ready() && /[A-P](:\S*)?>$/.test(m.text(from)));
-  assert.match(m.text(from), /Bad Sector/);
-  assert.doesNotMatch(m.text(from), /TYPE 3/);
+  assert.equal((m.text(from).match(/Bad Sector/g) ?? []).length, 1, "the error closes the script");
+  assert.doesNotMatch(m.text(from), /ECHO #3/);
   assert.equal(m.read(4), 0);
 });
 
 test("a held key skips startup on the selected A:", () => {
-  const m = remapped(startupCard(["TYPE 3"]));
+  const m = remapped(startupCard(["ECHO #3"]));
   const from = m.output.length;
   m.reset();
   m.tec1g.applyKeySilent(0x01, true);
   m.expect(/A(:\S*)?>$/, { from, maxCycles: 400_000_000 });
   m.runUntil(() => m.ready(), 400_000_000, "the prompt after the reset");
   const text = m.text(from);
-  assert.doesNotMatch(text, /TYPE 3/);
+  assert.doesNotMatch(text, /ECHO #3/);
   assert.equal(m.read(4) >> 4, 0);
   assert.deepEqual(idx(m), [3, 2, 0, 0], "the skip keeps the selection");
 });

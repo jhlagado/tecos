@@ -849,8 +849,7 @@ EXMAG:
 ; GLCD: load A:GLCD.SVC unless UC1 has
 ; GLCD.SVC's. Carry clear: installed.
 ; On returned carry-set failure,
-; restore the CON: field to CONMOD and
-; write VDP? or GLCD? on LCD row 3.
+; restore the CON: field to CONMOD.
 ; Default BDOS disk errors may exit
 ; without returning here. Clobbers AF,
 ; BC, DE and HL.
@@ -878,8 +877,7 @@ DSPLD:
 
 ; Read the service named by CMDFCB and
 ; install it. If its page holds VDP.SVC's
-; or GLCD.SVC's table, clear the ROM's
-; LCD status word and select its mode,
+; or GLCD.SVC's table, select its mode,
 ; CRT or UC1, unless the other display
 ; service's console is in effect. A
 ; display service's load ends CON LCD's

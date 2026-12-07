@@ -144,7 +144,7 @@ test("TN_DRVR takes B = 1 or 3 alone, needs the matrix keyboard and an empty slo
     assert.deepEqual([r.carry, r.a], [1, ABI.TN_EBAD], `B = ${b}`);
   }
   assert.deepEqual(state(m), before);
-  assert.match(say(m, "DIR KEEP.*"), /^DIR KEEP\.\*\r\r\n0 files, \d+K free\r\nA(:\S*)?>$/, "the console works");
+  assert.match(say(m, "DIR KEEP.*"), /^DIR KEEP\.\*\r\r\nNO FILE\r\nA(:\S*)?>$/, "the console works");
   say(m, "GLCD.SVC");
   const glcd = state(m);
   assert.notEqual(glcd[2], 0, "GLCD.SVC's table");
@@ -217,16 +217,16 @@ test("the starter's display files: VDP.SVC's three pages below the shell where a
   const head = lcd.read(lcd.sym("SVCHEAD"));
   assert.equal(name(lcd, head), "SHELL", "the shell loaded");
   assert.equal(lcd.consoleDisplay(), "lcd", "the ROM's LCD console: both display lines passed quietly");
-  assert.equal(word(lcd, 6), stub - 0x0800, "the shell's 8 pages below the stub's page (9 at ABI 5.6, 11 before)");
+  assert.equal(word(lcd, 6), stub - 0x0500, "the shell's 5 pages below the stub's page (8 at ABI 6.2, 9 at 5.6, 11 before)");
   for (const glcd of [false, true]) {
     const vdp = start(image(), { glcd });
     const low = vdp.read(vdp.sym("SVCHEAD"));
     assert.equal(name(vdp, low), "VDP  ", `glcd ${glcd}: VDP.SVC the lowest resident`);
     assert.deepEqual([vdp.consoleDisplay(), vdp.read(vdp.sym("VWID"))], ["vdp", 40], `glcd ${glcd}: and the console, at 40 columns`);
-    assert.equal(word(vdp, 6), stub - 0x0800 - 0x0300, `glcd ${glcd}: VDP.SVC's 3 pages below the shell's 8, GLCD.SVC's line passing quietly`);
+    assert.equal(word(vdp, 6), stub - 0x0500 - 0x0300, `glcd ${glcd}: VDP.SVC's 3 pages below the shell's 5, GLCD.SVC's line passing quietly`);
   }
   const glcd = start(image(), { tms: false, glcd: true });
   assert.equal(name(glcd, glcd.read(glcd.sym("SVCHEAD"))), "GLCD ", "GLCD.SVC the lowest resident");
   assert.deepEqual([glcd.consoleDisplay(), glcd.read(glcd.sym("VWID"))], ["glcd", 21]);
-  assert.equal(word(glcd, 6), stub - 0x0800 - 0x0400, "GLCD.SVC's 4 pages below the shell's 8");
+  assert.equal(word(glcd, 6), stub - 0x0500 - 0x0400, "GLCD.SVC's 4 pages below the shell's 5");
 });

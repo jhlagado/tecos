@@ -329,7 +329,8 @@ function hello3Round(card) {
   assert.notDeepEqual(digits(), shown, "the count moves on the digits");
   const from = m.output.length;
   m.enqueueInput("\x1b", "matrix");
-  const step = m.step.bind(m), lineKey = m.sym("LINKEY");
+  // LINKEY+3 follows its first GETCHAR: A is the key the line reads.
+  const step = m.step.bind(m), lineKey = m.sym("LINKEY") + 3;
   let heldEscapes = 0;
   m.step = () => {
     if (m.pc === lineKey && m.cpu.cpu.a === 0x1b) heldEscapes++;
@@ -755,7 +756,7 @@ const earlier = (revision, name) => {
   assert.equal(sha(bytes), f.sha256, `the fixture's ${name}`);
   return bytes;
 };
-const CARD38 = ["STARTUP.CMD", "VDP.SVC", "TBUG.SVC", "TBUG.HLP"];
+const CARD38 = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "TBUG.SVC", "TBUG.HLP"];
 
 /**
  * The starter card as card 38 made it, on every volume, with the user's own
@@ -798,7 +799,7 @@ test("the web host: a card from starter card 38 gets every shipped file brought 
   const got = prepareCard(card, "glcd", "40", starter().card);
   assert.equal(got.problem, null);
   assert.equal(got.changed, true);
-  assert.equal(got.note, "This card is from an older starter card. The page added the starter card's GLCD.SVC and replaced its SAMPLE.ASM, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
+  assert.equal(got.note, "This card is from an older starter card. The page added the starter card's GLCD.SVC and replaced its SAMPLE.ASM, SHELL.SVC, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
   const want = volumesOf(starter().card);
   const now = volumesOf(card);
   for (const label of LABELS) {
@@ -824,7 +825,7 @@ test("the web host: on a card from starter card 38 a read-only shipped file is k
   const card = card38({ readOnly: ["SYSTEM:VDP.SVC", "GAMES:VDP.SVC"] });
   const got = prepareCard(card, "tms", "40", starter().card);
   assert.equal(got.problem, null);
-  assert.match(got.note, /replaced its SAMPLE\.ASM, TBUG\.HLP, TBUG\.SVC and VDP\.SVC with the starter card's\. SAMPLE\.ASM on SYSTEM kept: you changed it\. VDP\.SVC on SYSTEM and GAMES kept: they are read-only\. /);
+  assert.match(got.note, /replaced its SAMPLE\.ASM, SHELL\.SVC, TBUG\.HLP, TBUG\.SVC and VDP\.SVC with the starter card's\. SAMPLE\.ASM on SYSTEM kept: you changed it\. VDP\.SVC on SYSTEM and GAMES kept: they are read-only\. /);
   const vdp38 = sha(Buffer.concat([earlier("38", "VDP.SVC"), Buffer.alloc(Math.ceil(844 / 128) * 128 - 844)]));
   const vdp = (label) => filesOf(card, label)["VDP.SVC"];
   assert.deepEqual([vdp("SYSTEM"), vdp("GAMES")], [vdp38, vdp38], "the read-only ones, card 38's");
@@ -858,7 +859,7 @@ test("the web host: a card from before the shell with card 38's files gets SHELL
   a.write("STARTUP.CMD", Buffer.from("CON PICO 40\r\n\x1a", "latin1"));
   assert.equal(needsUpgrade(card, starter().recipe), true);
   const got = prepareCard(card, "tms", "40", starter().card);
-  assert.equal(got.note, "This card is from before the shell: the page gave it the starter card's SHELL.SVC and MON3.SVC, and put SHELL.SVC first in STARTUP.CMD. The page also added the starter card's GLCD.SVC and replaced its SAMPLE.ASM, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
+  assert.equal(got.note, "This card is from before the shell: the page gave it the starter card's SHELL.SVC and MON3.SVC, and put SHELL.SVC first in STARTUP.CMD. The page also added the starter card's GLCD.SVC and replaced its SAMPLE.ASM, SHELL.SVC, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
   const want = filesOf(starter().card, "A");
   for (const name of ["SHELL.SVC", "MON3.SVC", "GLCD.SVC", "VDP.SVC", "TBUG.SVC", "TBUG.HLP"]) assert.equal(filesOf(card, "A")[name], want[name], `the starter's ${name}`);
   assert.equal(startupOf(card), "SHELL.SVC\r\nCON VDP 40\r\n");

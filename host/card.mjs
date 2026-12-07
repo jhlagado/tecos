@@ -399,8 +399,8 @@ function withoutDisplay(lines) {
  * Make STARTUP.CMD's first lines SHELL.SVC and DISPLAY's, leaving the rest:
  * none for the LCD, the ROM's console, CON GLCD for the GLCD and CON VDP WIDTH
  * for every VDP width.
- * The ROM runs the first line only and the shell the rest, so a card without
- * SHELL.SVC gets the display's line first. True if it changed.
+ * The ROM runs every line (ABI 6.7); SHELL.SVC first keeps the shell the
+ * highest service, above the display's. True if it changed.
  */
 export function setDisplayLine(image, display, width = 80) {
   const a = driveA(image);

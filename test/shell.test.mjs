@@ -263,8 +263,8 @@ test("SH5 no hook", () => {
   const first = m.expect(/\[more\]$/, { maxCycles: 900_000_000 });
   assert.equal(count(first, /\r\n/g), 23, "23 rows, then [more]");
   m.type(" ");
-  const all = m.expect(/\r\n[A-P](:\S*)?>$/, { maxCycles: 900_000_000 });
-  assert.equal(count(all, /F\d{3}\.DAT/g), 200, "the rest");
+  const rest = m.expect(/\r\n[A-P](:\S*)?>$/, { maxCycles: 900_000_000 });
+  assert.equal(count(first, /F\d{3}\.DAT/g) + count(rest, /F\d{3}\.DAT/g), 200, "and the rest");
 });
 
 test("SH5 drop flag cleared", () => {
@@ -616,7 +616,7 @@ test("SH14 mutant: MON3.SVC with today's INIT loses bit 1, so a second copy inst
   assert.equal(owners(m).length, 2);
 });
 
-test("SH14 mutant: setDisplayLine writing its display line first, the shell never loads", async () => {
+test("SH14 mutant: setDisplayLine writing its display line first puts the shell below the display's service", async () => {
   const mut = await cardVariant([["const first = shell ? [\"SHELL.SVC\", ...display1] : display1;", "const first = shell ? [...display1, \"SHELL.SVC\"] : display1;"]]);
   // The VDP's line: the GLCD has none to put first.
   for (const [board, opts] of [["VDP and GLCD", { matrix: true, tms: true }], ["VDP", { matrix: true, tms: true, glcd: false }]]) {
@@ -624,7 +624,7 @@ test("SH14 mutant: setDisplayLine writing its display line first, the shell neve
     mut.setDisplayLine(image, "tms", 40);
     const m = shellMachine(image, { ...opts, noWait: true });
     m.runUntil(() => m.ready(), 900_000_000, "the prompt");
-    assert.equal(pageOf(m), 0, `${board}: no shell`);
+    assert.equal(owners(m).map((o) => o.name).reverse().join(","), "VDP,SHELL", `${board}: the shell loaded last, the lowest`);
     assert.equal(m.read(m.sym("CONMOD")), 1, `${board}: CON VDP 40 ran, the VDP the console`);
   }
 });
@@ -756,12 +756,12 @@ test("SH7 with vdp and mon3", () => {
 
 test("SH7 tpa figures", () => {
   const m = shelled({ "MON3.SVC": MON3.file });
-  assert.equal(word(m, 6), 0xb400, "SHELL.SVC alone: TPA 45,824, five pages at ABI 6.7 (eight at 6.2, nine at 5.6, eleven before)");
+  assert.equal(word(m, 6), 0xb300, "SHELL.SVC alone: TPA 45,568, five pages at ABI 6.7 (eight at 6.2, nine at 5.6, eleven before)");
   at(m, "MON3.SVC", { re: M3 });
-  assert.equal(word(m, 6), 0xa100, "with MON3.SVC: 40,960");
+  assert.equal(word(m, 6), 0xa000, "with MON3.SVC: 40,704");
   const g = vdpBoard(["SHELL.SVC", "VDP.SVC"]);
   g.runUntil(() => g.ready() && g.read(g.sym("CONMOD")) === 1, 900_000_000, "the VDP's prompt");
-  assert.equal(word(g, 6), 0xb100, "with VDP.SVC, three pages: 45,056");
+  assert.equal(word(g, 6), 0xb000, "with VDP.SVC, three pages: 44,800");
 });
 
 test("SH7 mutant: SHELL.SVC declaring 7 on the CCP's stack makes VDP.SVC?", async () => {
@@ -1067,17 +1067,18 @@ test("SH9 typed origin", () => {
 // ROM's. SCRLINE tests a line's first byte alone for ;, so a ; after
 // blanks has no code of its own to break.
 
-test("SH9 mutant: SCRGET ending the script at its first record's end runs one record", () => {
+test("SH9 mutant: SCROPEN starting a record late skips the script's first record", () => {
   const mut = romMutant((b, s) => {
-    const i = find(b, s("SCRGET"), [0xfe, 0x80, 0x20, null, 0x36, 0x00], 24); // CP 128; JR NZ,SCRG1; LD (HL),0
-    b[i + 4] = 0x18; // JR SCREND
-    b[i + 5] = s("SCREND") - (s("SCRGET") + (i - s("SCRGET")) + 6);
+    const i = find(b, s("SCROPEN"), [0x21, 0xff, 0xff], 48); // LD HL,-1: one before record 0
+    b[i + 1] = b[i + 2] = 0;
   });
+  // The ROM alone: the mutant skips STARTUP.CMD's one record too, so no
+  // shell loads; ECHO marks the lines.
   const pad = Array.from({ length: 6 }, (_, i) => `; padding ${i} to pass one record`);
-  const m = shellMachine(shellCard({ "LINE.COM": LINEP, ...MARKS, "S.CMD": crlf("TYPE 1", ...pad, "TYPE 2") }, { startup: ["SHELL.SVC"] }), mut);
-  m.runUntil(() => m.ready(), 900_000_000, "the prompt");
-  at(m, "S.CMD");
-  assert.equal(marked(m), 1);
+  const m = shellMachine(shellCard({ "S.CMD": crlf("ECHO #1", ...pad, "ECHO #2") }, { startup: [] }), mut);
+  const t = at(m, "S.CMD");
+  assert.doesNotMatch(t, /^#1\r$/m, "the first record's line not run");
+  assert.equal(marked(m), 2);
 });
 
 test("SH9 mutant: SCRLINE testing ; with CP ends the script at a line starting with a blank", () => {
@@ -1148,12 +1149,12 @@ test("SH10 mutant: STBOOT without its one-shot runs the file again at a warm boo
     const i = find(b, s("STBOOT"), [0xc0], 8); // RET NZ: tried before
     b[i] = 0;
   });
-  const m = boots(["SHELL.SVC", "TYPE HELLO.TXT"], {}, mut);
-  assert.equal(hellos(m.text(0)), 1);
-  m.mark = m.output.length;
+  const m = boots(["ECHO #1"], {}, mut);
+  assert.equal(marked(m), 1);
+  const from = m.output.length;
   m.type("SAY\r");
-  m.runUntil(() => hellos(m.text(m.mark)) > 0 || (m.ready() && P.test(m.text(m.mark))), 900_000_000, "the prompt after SAY");
-  assert.equal(hellos(m.text(m.mark)), 1, "the file again after SAY's warm boot");
+  m.runUntil(() => marked(m, from) === 1 || (m.ready() && P.test(m.text(from))), 900_000_000, "the prompt after SAY");
+  assert.equal(marked(m, from), 1, "the file again after SAY's warm boot");
 });
 
 test("SH10 mutant: STBOOT giving typed origin says NODEV.SVC?", () => {

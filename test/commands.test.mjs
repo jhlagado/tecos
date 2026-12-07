@@ -88,7 +88,7 @@ test("startup lines go on after ^C at a program", async () => {
 });
 
 test("ERA frees each directory entry's blocks once", async () => {
-  const m = await machine({ "ONE.DAT": Buffer.alloc(128) });
+  const m = await machine({ "ONE.DAT": Buffer.alloc(128) }, { shell: true }); // ERA is the shell's
   let frees = 0;
   const free = m.sym("FREEENT");
   const step = m.step.bind(m);
@@ -146,11 +146,11 @@ test("a ROM built-in name is never shadowed by a same-named script: TYPE, ERA, R
   }
 });
 
-test("bare names search COM then SVC then shell CMD and preserve explicit types", async () => {
+test("bare names search COM then SVC then CMD and preserve explicit types", async () => {
   const svc = await executableService();
   const script = startupFile("ECHO SCRIPT_OK");
   for (const shell of [false, true]) {
-    const run = (m, line) => shell ? shellAt(m, line) : m.command(line);
+    const run = (m, line) => shell ? shellAt(m, line) : bareAt(m, line); // to the prompt a script ends at
     const com = await machine({ "JOB.COM": SAY, "JOB.SVC": svc, "JOB.CMD": script }, { shell });
     assert.match(run(com, "job"), /C\r\n/);
     assert.doesNotMatch(run(com, "JOB.COM"), /EXEC|SCRIPT_OK/);
@@ -161,7 +161,7 @@ test("bare names search COM then SVC then shell CMD and preserve explicit types"
     assert.match(run(serviceOnly, "JOB."), /JOB\.\?/);
     const cmd = await machine({ "JOB.CMD": script }, { shell });
     const output = run(cmd, "job");
-    assert.match(output, shell ? /SCRIPT_OK/ : /JOB\?/);
+    assert.match(output, /SCRIPT_OK/, "the ROM opens the script, with the shell or without");
     assert.deepEqual([com.violations, serviceOnly.violations, cmd.violations], [[], [], []]);
   }
 });
@@ -244,7 +244,7 @@ test("bare lookup never substitutes CMD after unloadable COM or malformed SVC", 
 });
 
 test("REN takes one drive from either name, and a name on another drive is refused", async () => {
-  const m = await machine({ "SAME.DAT": SAY, "PUT.COM": PUT_COM });
+  const m = await machine({ "SAME.DAT": SAY, "PUT.COM": PUT_COM }, { shell: true }); // REN and DIR's count are the shell's
   m.command("PUT 1 B:OLD.COM");
   m.command("PUT 1 B:X.COM");
   assert.match(m.command("REN X.COM=B:OLD.COM"), /FILE EXISTS/);
@@ -262,7 +262,7 @@ test("REN takes one drive from either name, and a name on another drive is refus
 });
 
 test("ERA *.* answered with - erases nothing, and the Return after it ends the answer (KE-149)", async () => {
-  const m = await machine({ "PUT.COM": PUT_COM });
+  const m = await machine({ "PUT.COM": PUT_COM }, { shell: true }); // ERA is the shell's
   m.command("PUT 1 B:KEEP.COM");
   const from = m.output.length;
   m.type("ERA B:*.*\r");
@@ -277,7 +277,7 @@ test("ERA *.* answered with - erases nothing, and the Return after it ends the a
 });
 
 test("ERA *.* answered with Return alone erases nothing and takes no second Return", async () => {
-  const m = await machine({ "PUT.COM": PUT_COM });
+  const m = await machine({ "PUT.COM": PUT_COM }, { shell: true }); // ERA is the shell's
   m.command("PUT 1 B:KEEP.COM");
   const from = m.output.length;
   m.type("ERA B:*.*\r");
@@ -302,10 +302,10 @@ test("SH11 DEL is ERA by another name: it erases a file, and a file pattern, as 
   for (const n of ["ONE.COM", "TWO.COM", "KEEP.DAT"]) m.command(`PUT 1 B:${n}`);
   assert.equal(m.command("DEL B:ONE.COM"), "DEL B:ONE.COM\r\r\nA:SYSTEM>");
   assert.equal(m.command("ERA B:TWO.COM"), "ERA B:TWO.COM\r\r\nA:SYSTEM>");
-  assert.match(m.command("DIR /W B:"), /^DIR \/W B:\r\r\nKEEP\.DAT *\r\n1 file,/);
+  assert.match(m.command("DIR /W B:"), /^DIR \/W B:\r\r\nKEEP\.DAT\r\n[A-P]:/);
   for (const n of ["ONE.COM", "TWO.COM"]) m.command(`PUT 1 B:${n}`);
   m.command("DEL B:*.COM"); // a pattern short of *.* asks nothing
-  assert.match(m.command("DIR /W B:"), /^DIR \/W B:\r\r\nKEEP\.DAT *\r\n1 file,/);
+  assert.match(m.command("DIR /W B:"), /^DIR \/W B:\r\r\nKEEP\.DAT\r\n[A-P]:/);
   assert.equal(m.command("DEL B:NONE.COM"), m.command("ERA B:NONE.COM").replace("ERA", "DEL"), "a missing file, the same answer");
   assert.deepEqual(m.violations, []);
 });
@@ -394,11 +394,13 @@ test("SH1 rom figure", () => {
   const second = { ...census(), hash: sha(readFileSync(resolve(ROOT, "build/tecos/tecos.rom"))) };
   assert.equal(second.hash, first.hash, "two builds, one image");
   const { used, free, regions } = first.rom;
+  // A BDOS error reading a script's record closes it (15,763 and 621 before).
+  // ABI 6.7: scripts, ECHO and PAUSE in the ROM; TYPE, ERA, REN and PUTDEC out, the shell's (16,229 and 155 before).
   // CON's report names the display in effect, UC1: LCD, UC1: GLCD or CRT: VDP (16,111 and 273 before).
   // ABI 6.6 (KD-488): the LCD's console in the ROM, the GLCD's in GLCD.SVC (16,211 and 173 before).
   // ABI 6.5 (KD-485): the GLCD's console in the ROM, the VDP's in VDP.SVC (16,148 and 236 before);
   // 16,064 and 320 before the GLCD console skipped unchanged cells and words.
-  assert.deepEqual([used, free], [16229, 155], "the ROM's bytes used and free");
+  assert.deepEqual([used, free], [15770, 614], "the ROM's bytes used and free");
   const gaps = regions.filter((r) => r.label === "free");
   assert.deepEqual(gaps.map((g) => g.end), [0x10000], "one contiguous free tail");
   assert.ok(first.ram.tpa.bytes >= 47093, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 46,974 before the ROM's LCD console at ABI 6.6; 47,088 before the ROM's GLCD console's state at ABI 6.5; 47,238 before the CCP's history, pager and labels at ABI 5.6
@@ -422,7 +424,7 @@ test("SH1 keytab", () => {
     for (; rom[i]; i += 1) n += String.fromCharCode(rom[i]);
     names.push(n);
   }
-  assert.deepEqual(names, ["CD", "DIR", "TYPE", "ERA", "REN", "CON", "UNLOAD", "CLS"], "KEYTAB holds the CCP's built-ins, CLS among them at ABI 5.6, and nothing else");
+  assert.deepEqual(names, ["ECHO", "PAUSE", "CD", "DIR", "CON", "UNLOAD", "CLS"], "KEYTAB holds the CCP's built-ins, ECHO and PAUSE first at ABI 6.7, TYPE, ERA and REN the shell's, and nothing else");
 });
 
 test("SAVE is no built-in: SAVE 1 X.COM says SAVE?, fails and writes no file, at the ROM's prompt and at the shell's", async () => {
@@ -456,8 +458,8 @@ test("PUT.COM, the tests' file writer: n pages of a ramp, or of a fill byte, and
 
 const LONG = Buffer.from(Array.from({ length: 40 }, (_, i) => `line ${i}\r\n`).join("") + "\x1a", "latin1");
 
-test("SH2 the bare CCP pages on serial too: 40 lines of TYPE wait at [more] after 23", async () => {
-  const m = await machine({ "L.TXT": LONG });
+test("SH2 the CCP pages on serial too: 40 lines of the shell's TYPE wait at [more] after 23", async () => {
+  const m = await machine({ "L.TXT": LONG }, { shell: true });
   m.mark = m.output.length;
   m.type("TYPE L.TXT\r");
   const t = m.expect(/\[more\]$/, { maxCycles: 900_000_000 });
@@ -469,7 +471,7 @@ test("SH2 the bare CCP pages on serial too: 40 lines of TYPE wait at [more] afte
 
 const CHAINP = (text) => { const t = Buffer.from(`${text}\0`, "latin1"); return Uint8Array.from([0x21, 0x11, 0x01, 0x11, 0x80, 0x00, 0x01, t.length, 0x00, 0xed, 0xb0, 0x0e, 47, 0xcd, 0x05, 0x00, 0xc9, ...t]); };
 const HELLO = Buffer.from("hello\r\n\x1a", "latin1");
-const bareFiles = { "X.COM": SAY, "H.TXT": HELLO, "CH.COM": CHAINP("TYPE H.TXT"), "CH2.COM": CHAINP("TYPE H.TXT!TYPE H.TXT") };
+const bareFiles = { "X.COM": SAY, "H.TXT": HELLO, "CH.COM": CHAINP("ECHO hello"), "CH2.COM": CHAINP("ECHO hello!ECHO hello") };
 
 test("SH3 moved names", async () => {
   const m = await machine();
@@ -507,10 +509,9 @@ function bareAt(m, line) {
 
 test("SH3 47 runs whole", async () => {
   const m = await machine(bareFiles);
-  assert.match(bareAt(m, "CH"), /A(:\S*)?>TYPE H\.TXT\r\nhello/, "echoed after the prompt and run");
+  assert.match(bareAt(m, "CH"), /A(:\S*)?>ECHO hello\r\nhello\r\n/, "echoed after the prompt and run");
   const t = bareAt(m, "CH2");
-  assert.match(t, /A(:\S*)?>TYPE H\.TXT!TYPE H\.TXT\r/, "echoed whole");
-  assert.doesNotMatch(t, /hello/, "one command: TYPE with the tail H.TXT!TYPE H.TXT");
+  assert.match(t, /A(:\S*)?>ECHO hello!ECHO hello\r\nhello!ECHO hello\r\n/, "echoed whole, and one command: ECHO with the tail");
 });
 
 /** The build's ROM with EDIT(bytes, at) applied. */
@@ -542,14 +543,14 @@ function dirAt40(mut) {
 }
 
 test("SH2 mutant: DIR with its own width removed lays out 80 columns on 40", () => {
-  assert.match(dirAt40(), /\r\nCOPY\.COM {5}TERM\.COM {5}PROBE\.COM\r\n/, "three columns at 40, the build's");
+  assert.match(dirAt40(), /\r\nCOPY\.COM TERM\.COM PROBE\.COM MANUAL\.TXT\r\nREADME\.TXT /, "packed to 40 columns, the build's");
   // DIRREADY's LD A,(VWID) made LD A,80 and a NOP: columns for the serial terminal.
   const mut = romWith((b, at, symbols) => {
     const v = symbols.get("VWID");
     const i = findIn(b, at("DIRREADY"), [0x3a, v & 0xff, v >> 8], 32);
     b[i] = 0x3e; b[i + 1] = 80; b[i + 2] = 0x00;
   });
-  assert.doesNotMatch(dirAt40(mut), /\r\nCOPY\.COM {5}TERM\.COM {5}PROBE\.COM\r\n/);
+  assert.doesNotMatch(dirAt40(mut), /\r\nCOPY\.COM TERM\.COM PROBE\.COM MANUAL\.TXT\r\nREADME\.TXT /);
 });
 
 test("explicit-type guard bypass reproduces the legacy CMD-to-COM defect", async () => {
@@ -571,17 +572,6 @@ test("SH3 mutant: revision 0's function 47 guard refuses the line", async () => 
   assert.doesNotMatch(bareAt(m, "CH"), /hello/);
 });
 
-test("SH3 mutant: the bare chained line split at !", async () => {
-  // MLTK1's first test made "a zero or a !" by a jump to code in the
-  // video font, which the serial console never reads: the ROM is full.
-  const mut = romWith((b, at) => {
-    const i = at("MLTK1"); // LD A,(HL); OR A; JR Z,MLTK3
-    const target = i + 4 + ((b[i + 3] << 24) >> 24); // MLTK3
-    const free = at("FONT");
-    const patch = [0x7e, 0xfe, 0x21, 0x20, 0x02, 0xaf, 0x77, 0xb7, 0xca, (target + 0xc000) & 0xff, (target + 0xc000) >> 8, 0xc3, (i + 4 + 0xc000) & 0xff, (i + 4 + 0xc000) >> 8];
-    patch.forEach((v, k) => (b[free + k] = v)); // LD A,(HL); CP '!'; JR NZ,+2; XOR A; LD (HL),A; OR A; JP Z,MLTK3; JP MLTK1+4
-    b[i] = 0xc3; b[i + 1] = (free + 0xc000) & 0xff; b[i + 2] = (free + 0xc000) >> 8; b[i + 3] = 0;
-  });
-  const m = await mutantMachine(mut, bareFiles);
-  assert.match(bareAt(m, "CH2"), /hello/);
-});
+// The bare CCP has no code that looks for ! in a function 47 line, so a
+// mutant that splits there would be new code, not a change: "SH3 47 runs
+// whole" holds the behaviour.
