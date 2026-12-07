@@ -19,11 +19,13 @@ ABITAB EQU $C003
 
 ABIMAJ EQU $C006
 
-; minor version, 6: the LCD's console
-; in the ROM, the VDP's in VDP.SVC and
-; the GLCD's in GLCD.SVC, with TN_DRVR
-; taking CRT and UC1 again, and INFO's
-; B naming the display in effect
+; minor version, 7: scripts in the ROM
+; and TN_SCRPT for a shell. Minor 6:
+; the LCD's console in the ROM, the
+; VDP's in VDP.SVC and the GLCD's in
+; GLCD.SVC, with TN_DRVR taking CRT and
+; UC1 again, and INFO's B naming the
+; display in effect
 
 ABIMIN EQU $C007
 
@@ -314,7 +316,19 @@ TN_LSTR EQU 25
 ; of the saved rows, address and modes. Warm boot also ends the loan.
 TN_LSAV EQU 27
 
-TN_COUNT EQU 28
+; SCRIPT: the open script's next line,
+; zero-ended, into the 128 bytes at DE:
+; at most 127 characters, empty lines
+; and ; comments passed over. NC with A
+; its origin, FFh for STARTUP.CMD and 0
+; for a NAME.CMD typed. Carry: no
+; script, or its end, which closes it.
+; For a shell at its prompt; it reads
+; the card. Added at ABI 6.7.
+
+TN_SCRPT EQU 28
+
+TN_COUNT EQU 29
 
 TN_EBAD EQU 1
 

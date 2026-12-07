@@ -2,12 +2,11 @@
 ; takes the prompt through the ROM's
 ; shell hook and holds what the minimal
 ; ROM CCP leaves out: lines of pieces
-; joined by ! and &, .CMD scripts, the
-; rest of STARTUP.CMD, COPY, DEL,
-; SERVICES, CD's script guard, DIR with
-; sizes, ECHO and PAUSE. The ROM gives
-; it the pager, the history, CLS and
-; the prompt's volume (ABI 5.6). Every
+; joined by ! and &, COPY, DEL, TYPE,
+; ERA, REN, SERVICES and DIR with
+; sizes. The ROM gives it the pager,
+; the history, the prompt's volume and
+; each script line (TN_SCRPT). Every
 ; other piece goes back to the ROM to
 ; run. The hook's contract,
 ; the .CMD rules and the separators are
@@ -150,14 +149,13 @@ RM1:
 ; line, else 0. Claim the hook; RET
 ; warm boots, and the next prompt is
 ; this shell's. Only the first entry
-; keeps the table it replaced, and only
-; the first from the startup line reads
-; the rest of STARTUP.CMD. A later
-; entry takes the hook back from any
-; later shell and changes nothing else.
+; keeps the table it replaced; the ROM
+; goes on with STARTUP.CMD's rest. A
+; later entry takes the hook back from
+; any later shell and changes nothing
+; else.
 
 ENTRY:
-  ld b,a         ; the line's origin
   ld hl,TABLE    ; this shell's table
   ld c,TN_SHELL
   call TEC_SVC   ; HL = the old table
@@ -168,11 +166,6 @@ ENTRY:
   inc a          ; A = 1
   ld (CLAIMD),a  ; claimed once
   ld (PREV),hl   ; kept for REMOVE
-  ld a,b         ; FFh: startup
-  inc a
-  ret nz         ; typed: no startup
-  dec a
-  ld (STSKIP),a  ; read the rest next
   ret
 
 ; LINE, called by the ROM at each
@@ -196,8 +189,6 @@ LINE:
   ld (OWNPG),bc  ; C stub, B lowest
   bit 1,a        ; dropped?
   call nz,SPEND  ; the rest is dropped
-  bit 2,a        ; not found?
-  jp nz,NOTFND   ; the ROM found no file
 
 ; A function 47 line replaces the line
 ; in hand. Its pieces run as a typed
@@ -259,23 +250,19 @@ LNRUN:
   call PUTZ      ; and its echo
   jp BUILTIN     ; run it
 
-; The next line: the rest of the
-; startup file, then a script, then the
-; keyboard. A script's line is echoed
-; whole after the prompt, and blank
-; lines and lines of only blanks and !
-; are passed over without an echo.
+; The next line: the ROM's script's
+; (TN_SCRPT), then the keyboard. A
+; script's line is echoed whole after
+; the prompt, and lines of only blanks
+; and ! are passed over without an echo.
 
 NEXT:
   call SPEND     ; no line in hand
-  ld a,(STSKIP)  ; startup's rest due?
-  or a
-  call nz,STOPEN
-  ld a,(SOPEN)   ; a script open?
-  or a
-  jr z,TYPED     ; no script open
-  call SLINE     ; the script's next
-  jr c,SEND      ; its end
+  ld de,LTXT
+  ld c,TN_SCRPT
+  call TEC_SVC   ; the script's next
+  jr c,TYPED     ; none
+  ld (LORG),a    ; its origin
   ld hl,LTXT
   call SKIPSB    ; anything there?
   jr z,NEXT      ; blanks and ! only
@@ -284,15 +271,8 @@ NEXT:
   call PUTZ      ; echoed whole
   ld e,CR        ; CR after the echo
   call PUTC      ; as BDOS 10 ends one
-  ld a,(SORG)
-  ld (LORG),a    ; the script's origin
   ld hl,LTXT     ; its first piece
   jr FIRST
-
-SEND:
-  xor a
-  ld (SOPEN),a   ; the script is done
-  jr NEXT
 
 ; A typed line through BDOS 10, the
 ; first since LINE, so the ROM offers
@@ -479,7 +459,7 @@ BI3:
   ld a,(de)
   or a
   jr nz,BI1      ; the next keyword
-  jr SCRCHK      ; the table's end
+  jp HAND        ; the table's end: ROM
 
 BI4:
   ld a,(hl)
@@ -497,64 +477,6 @@ BI5:
   ld b,a         ; BC = the handler
   push bc        ; run by the RET
   ret            ; HL after the word
-
-; A first word of type CMD is a script:
-; the name is parsed into CFCB, not
-; SFCB, since a script may be open.
-; Anything else goes to the ROM.
-
-SCRCHK:
-  ld hl,(PIECE)
-  ld de,CFCB
-  call PARSEFCB  ; the name in CFCB
-  jp c,HAND      ; the ROM refuses it
-  ld a,(CFCB+1)
-  cp SPACE
-  jp z,HAND      ; drive-only command
-  ld a,(CFCB+9)
-  cp SPACE
-  jp z,HAND      ; bare: the ROM looks
-  ld hl,(CFCB+9)
-  ld de,'M'*256+'C'
-  or a
-  sbc hl,de
-  jp nz,HAND     ; not .CM?
-  ld a,(CFCB+11)
-  cp 'D'
-  jp nz,HAND     ; not .CMD
-  call CRLF      ; after the line
-  jp CMDSCR
-
-; A bare name the ROM found no COM or
-; SVC for (LINE's A bit 2) is NAME.CMD.
-; It is parsed again: a file the ROM
-; read but refused may have overwritten
-; CFCB in the TPA. A name with a type
-; is refused as the ROM refuses it. The
-; search uses DMA 0080h, which script
-; reads already reload between lines.
-
-NOTFND:
-  ld hl,(PIECE)
-  ld de,CFCB
-  call PARSEFCB  ; the name again
-  ld a,(CFCB+9)
-  cp SPACE
-  jp nz,BADW     ; a type: not a script
-  ld hl,CMDEXT
-  ld de,CFCB+9
-  ld bc,3
-  ldir           ; NAME.CMD
-  call SETDMA
-  ld de,CFCB
-  ld c,17        ; presence only
-  call BDOS
-  inc a          ; FFh absent: Z
-  jp z,BADW      ; no script either
-  call CRLF
-  jp CMDSCR
-
-CMDEXT: DB "CMD"
 
 ; Fold a..z to upper case from HL to
 ; the zero, or with FOLDW to the first
@@ -662,44 +584,6 @@ ERRMSG:
   call CRLF
   jr FAILED
 
-; NAME.CMD, parsed into CFCB: a script.
-; From a script, or with pieces after
-; it, it is refused for now, and so is
-; a name with no file.
-
-CMDSCR:
-  ld a,(SOPEN)   ; from a script?
-  or a
-  jr nz,BADW     ; a script is running
-  ld hl,(LPOS)   ; pieces after it?
-  ld a,h
-  or a
-  jr nz,BADW     ; pieces after it
-  ld hl,CFCB     ; the parsed name
-  ld de,SFCB
-  ld bc,36
-  ldir           ; the script's FCB
-
-; A name with no drive is read from the
-; current one, named in the FCB, so a
-; drive change in the script leaves its
-; next record on its own drive.
-
-  ld a,(SFCB)
-  or a
-  jr nz,CS1      ; a drive named
-  ld a,(CURDSK)
-  and $0F
-  inc a          ; A: is 1
-  ld (SFCB),a
-
-CS1:
-  call SOPENF    ; open it
-  jr c,BADW      ; no file
-  xor a
-  ld (SORG),a    ; its lines are typed
-  jr BDONE       ; its first line next
-
 ; The shell's keywords, each zero-ended
 ; with its handler.
 
@@ -710,14 +594,8 @@ SHTAB:
   DW OVERA
   DB "SERVICES",0
   DW OVSVC
-  DB "CD",0
-  DW CMDCD
   DB "DIR",0
   DW OVDIR
-  DB "ECHO",0
-  DW CMDECHO
-  DB "PAUSE",0
-  DW CMDPAU
   DB "TYPE",0
   DW OVTYP
   DB "ERA",0
@@ -727,19 +605,13 @@ SHTAB:
   DB 0
 
 %INCLUDE "shellio.asm"
-%INCLUDE "shellcd.asm"
 %INCLUDE "shellovl.asm"
 
 IMGEND:
 
 ; Extra RAM, after the image, cleared
 ; by INIT. PREV is the table the first
-; claim replaced. STSKIP: the rest of
-; STARTUP.CMD is due. The script:
-; SOPEN open, SEOF its end read, SOFF
-; the next byte's offset in 0080h,
-; SLOAD its record there, SORG its
-; lines' origin. The line: LORG its
+; claim replaced. The line: LORG its
 ; origin, LPOS its next piece (0 for
 ; none), PIECE this piece, LCOND
 ; nonzero when the next follows & only.
@@ -749,13 +621,7 @@ IMGEND:
 
 VARS EQU IMGEND
 PREV EQU VARS
-STSKIP EQU PREV+2
-SOPEN EQU STSKIP+1
-SEOF EQU SOPEN+1
-SOFF EQU SEOF+1
-SLOAD EQU SOFF+1
-SORG EQU SLOAD+1
-LORG EQU SORG+1
+LORG EQU PREV+2
 LPOS EQU LORG+1
 PIECE EQU LPOS+2
 OUTP EQU PIECE+2
@@ -769,11 +635,10 @@ LCOND EQU SAVSP+2
 ; FCBBASE: the FCB the parser fills.
 ; OVDRV and OVUSR: the drive, from 1,
 ; and the user the shell's file was
-; read from, for the overlay. SFCB is
-; the open script, LBUF typed input:
-; its capacity, count and LTXT, the
-; text, which also holds a script's
-; line.
+; read from, for the overlay. LBUF is
+; typed input: its capacity, count and
+; LTXT, the text, which also holds a
+; script's line.
 
 CLAIMD EQU LCOND+1
 FCBBASE EQU CLAIMD+1
@@ -788,8 +653,8 @@ LTXT EQU LBUF+2
 ; at OVBASE: neither holds anything
 ; from one LINE to the next, and the
 ; TPA is free at a prompt. CFCB is
-; COPY's destination, a script's name
-; and the overlay's file.
+; COPY's destination and the overlay's
+; file.
 
 CFCB EQU $2240
 STKBOT EQU $22D0
@@ -800,11 +665,9 @@ STKTOP EQU $2300   ; OVBASE
 
 CFEX      EQU   CFCB+12
 
-SFCB      EQU   LBUF+130
+; The extra RAM ends with LBUF.
 
-; The extra RAM ends with SFCB.
-
-XEND EQU SFCB+36
+XEND EQU LBUF+130
 XTRA EQU XEND-IMGEND
 CLRLEN EQU XEND-VARS-1
 

@@ -71,7 +71,11 @@ LCDROWS:
 ; accepts NUL or SPACE after the
 ; keyword.
 
-KEYTAB: DB "CD",0
+KEYTAB: DB "ECHO",0
+  DW CMDECHO
+  DB "PAUSE",0
+  DW CMDPAU
+  DB "CD",0
   DW RCMDCD
   DB "DIR",0
   DW CMDDIR
@@ -164,6 +168,10 @@ SVTAB: DW HWSINFO,HWSNO
 ; 27: the LCD's state for a debugger, ABI 6.3.
 
   DW HWSLSV
+
+; 28: the script's next line, ABI 6.7.
+
+  DW SCRLINE
 
 ; Twelve-byte FCB prefixes for CMDFCB:
 ; explicit drive A, eight-byte name and

@@ -197,6 +197,24 @@ PgCol: DS 1      ; and column, a word
 HIST_LEN EQU 95
 HistPos: DS 1
 HistBuf: DS HIST_LEN+2
+
+; The script, kept across programs:
+; SFCB its FCB, read by record number
+; into LOADBUF; SOPEN nonzero while
+; open; SORG its lines' origin (FFh for
+; STARTUP.CMD); SOFF the next byte's
+; offset in the record; SLOAD nonzero
+; when the record is there; SEOF its
+; end read; SLBEG the line's start.
+
+SFCB: DS 36
+SOPEN: DS 1
+SORG: DS 1
+SOFF: DS 1
+SLOAD: DS 1
+SEOF: DS 1
+SLBEG: DS 2
+
 CCPCLR:
 BOOTDRV:
   DS 1
@@ -428,17 +446,15 @@ CVSLOT: DS 2
 
 ; Startup and chaining state. Chained
 ; pieces inherit STFLAG. STBOOT marks
-; startup finished before file I/O and
-; reads at most one record from
-; A:STARTUP.CMD.
+; startup tried before file I/O and
+; opens A:STARTUP.CMD as the script.
 
 STFLAG: DS 1     ; FFh startup, 0 typed
 
-STPOS: DS 1      ; 0 untried, 1 read,
-                 ; 80h done
+STPOS: DS 1      ; 0 untried, 80h tried
 CHPOS: DS 1      ; bit 0 a function 47
-                 ; line, bit 1 dropped,
-                 ; bit 2 not found
+                 ; line, bit 1 dropped
+
 
 ; Housekeeping queue, frozen-round snapshot and private worker stack.
 ; The high state still ends at C000h.

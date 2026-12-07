@@ -23,6 +23,44 @@ CONWB:
   call CONRST
   jr TOBADCMD
 
+; ECHO text: the text after its blanks,
+; in its own case (MLTAKE).
+
+CMDECHO:
+  call ARGSKIP   ; HL at the text
+  call PUTZ
+  jp STARTED
+
+; PAUSE [text]: the text, or the
+; pager's [more], then a key, read with
+; no echo. ^C ends the script and drops
+; the rest of the line, with FF00h.
+
+CMDPAU:
+  call ARGSKIP   ; HL at any text
+  jr nz,PAU0     ; text given
+  ld de,MoreMsg
+  call PUTSTR    ; none: [more]
+  jr PAU1
+
+PAU0:
+  call PUTZ
+
+PAU1:
+  ld e,$FF
+  ld c,6         ; 6: direct input
+  call BDOS
+  or a
+  jr z,PAU1      ; no key yet
+  cp 3           ; ^C?
+  jp nz,STARTED
+  xor a
+  ld (SOPEN),a   ; the script ends
+  ld a,2
+  ld (CHPOS),a   ; the line's rest too
+  ld de,CRLFMSG+2 ; nothing more
+  jp ERRGO       ; FF00h
+
 ; CLS: the screen cleared and the
 ; cursor home, by the terminal's codes;
 ; the prompt then starts the top row.
@@ -659,15 +697,8 @@ PUTCHAR:
 ; Attempt startup only at STPOS=0. Set
 ; 80h before access, then bypass if raw
 ; STSPORT bit 6 is low. Otherwise open
-; A:STARTUP.CMD and read its first
-; record into LOADBUF, which nothing
-; else uses before STLINE takes the
-; line. Failure leaves the finished
-; state. A zero read result sets
-; STPOS=1.
-; On the returning I/O path set
-; CURDMA=DEFDMA directly. No close is
-; attempted. Changes AF/BC/DE/HL.
+; A:STARTUP.CMD as the script, its
+; lines of startup origin (FFh).
 
 STBOOT:
   ld hl,STPOS    ; one-shot state
@@ -675,117 +706,178 @@ STBOOT:
   or a
   ret nz         ; attempt already done
   set 7,(hl)     ; mark before access
-
   in a,(STSPORT)
   and $40        ; bit 6 bypass test
   ret z          ; low: bypass startup
   ld hl,STFCB    ; A:STARTUP.CMD
-  ld de,CMDFCB
-  ld bc,12       ; 12-byte reference
-  ldir
-  call SETLB     ; 26: LOADBUF DMA
-  call DOSSEQ    ; open descriptor
-  DB 15          ; 15: CMDFCB
-  inc a
-  jr z,STBDMA    ; FFh: leave finished
-  call DOSSEQ    ; read one record
-  DB 20          ; 20: CMDFCB
-  or a
-  jr nz,STBDMA   ; NZ: leave finished
-  inc a          ; one-based first byte
-  ld (STPOS),a
+  ld a,$FF       ; startup origin
 
-STBDMA:
-  ld hl,DEFDMA   ; default DMA value
+; Open the script named by the twelve
+; bytes at HL, drive first, its lines
+; of origin A. Carry: no file, and no
+; script open. Changes all.
 
-  ld (CURDMA),hl
+SCROPEN:
+  ld (SORG),a
+  ld de,SFCB
+  ld bc,12
+  ldir           ; drive, name, type
+  xor a
+  ld (SOPEN),a   ; none open yet
+  ld b,24
+
+SCRO1:
+  ld (de),a      ; the rest clear
+  inc de
+  djnz SCRO1
+  ld de,SFCB
+  ld c,15        ; 15: open
+  call BDOS
+  inc a          ; FFh: no file
+  scf
+  ret z
+  ld (SOPEN),a   ; open
+  ld hl,-1       ; one before record 0
+  ld (SFCB+33),hl
+  ld a,128       ; no record yet
+  ld (SOFF),a
+  xor a
+  ld (SEOF),a    ; not ended
   ret
 
-; Get the one startup line, once: the
-; first line of the record in LOADBUF
-; that is neither empty nor starting
-; with ;. Zero, 1Ah or the record's end
-; ends the text, and CR or LF a line.
-; At most 127 characters are kept; the
-; rest of the line is read past. A
-; shell loaded by this line reads the
-; rest of the file itself. Carry: no
-; line. Otherwise set CMDLEN, echo the
-; line through PUTSTR and return carry
-; clear. Changes AF/BC/DE/HL.
+; The script's next line, zero-ended,
+; into the 128 bytes at DE: at most 127
+; characters, the rest of a longer line
+; read past. CR, LF and CR LF each end
+; a line; empty lines and lines that
+; start with ; are passed over. NC: A
+; is the script's origin. Carry: no
+; script, or its end, which closes it.
+; The record is read again at each line,
+; since commands and programs use
+; LOADBUF and the DMA between lines.
+; TN_SCRIPT for a shell. Changes all.
 
-STLINE:
-  ld hl,STPOS    ; 1: a record waits
-  ld a,(hl)
-  dec a
-  scf
-  ret nz         ; none, or done
-  ld (hl),$80    ; done after this one
-  ld hl,LOADBUF
-  ld de,CMDTXT
-  ld bc,127*256+128
-
-; B counts the slots left, C the record
-; bytes left.
-
-STL1:
-  ld a,(hl)
-  inc hl
+SCRLINE:
+  ld a,(SOPEN)
   or a
-  jr z,STLE      ; zero ends source
-  cp 26
-  jr z,STLE      ; 1Ah ends source
+  scf
+  ret z          ; no script
+  ld (SLBEG),de
+
+SCRL0:
+  xor a
+  ld (SLOAD),a   ; the record again
+  ld de,(SLBEG)
+  ld b,127       ; slots left
+
+SCRL1:
+  call SCRGET    ; the next byte
+  jr c,SCREOF    ; the script's end
   cp 13
-  jr z,STLCR     ; CR ends a line
+  jr z,SCREOL    ; CR ends a line
   cp 10
-  jr z,STLCR     ; LF ends a line
-  inc b          ; test full, keep A
+  jr z,SCREOL    ; LF ends a line
+  inc b          ; full? A kept
   dec b
-  jr z,STLN      ; full: keep no more
+  jr z,SCRL1     ; full: read past
   ld (de),a
   inc de
   dec b
+  jr SCRL1
 
-STLN:
-  dec c
-  jr nz,STL1     ; record bytes left
-  jr STLE
+SCREOL:
+  call SCRMT
+  jr z,SCRL1     ; nothing yet
 
-STLCR:
-  ld a,e
-  cp LOW(CMDTXT)
-  jr z,STLN      ; blank so far: skip
-  ld a,(CMDTXT)
+SCRDONE:
+  xor a
+  ld (de),a      ; zero-ended
+  ld hl,(SLBEG)
+  ld a,(hl)
   cp ';'
-  jr nz,STLE     ; a line ends
-  ld de,CMDTXT   ; a comment: restart
-  ld b,127
-  jr STLN
+  jr z,SCRL0     ; a comment
+  ld a,(SORG)    ; the origin, NC
+  ret
 
-STLE:
-  ld a,(CMDTXT)
-  cp ';'
+SCREOF:
+  call SCRMT
+  jr nz,SCRDONE  ; a last, unended line
+  xor a
+  ld (SOPEN),a   ; closed
   scf
-  ret z          ; a last comment line
-  ld a,e
-  sub LOW(CMDTXT)
+  ret
+
+; Z if no byte is stored: DE is SLBEG.
+
+SCRMT:
+  ld hl,(SLBEG)
+  or a
+  sbc hl,de
+  ret
+
+; The script's next byte in A, NC.
+; Zero, 1Ah or the end of its last
+; record: carry, now and at every later
+; call. Keeps BC and DE.
+
+SCRGET:
+  ld a,(SEOF)
+  or a
   scf
-  ret z          ; no line
-  ld (CMDLEN),a  ; counted input layout
-
-; At 127 characters CR uses the last
-; CMDTXT byte; the dollar uses APIRTPC
-; low. CCP owns no outer hardware/BIOS
-; return here. BDOS echo inherits its
-; own context; a later root API call
-; sets the complete return PC anew.
-
-  ex de,hl
-  ld (hl),13     ; CR for echo
+  ret nz         ; ended before
+  ld hl,SOFF
+  ld a,(hl)
+  cp 128
+  jr nz,SCRG1    ; within the record
+  ld (hl),0      ; the next record
+  xor a
+  ld (SLOAD),a
+  ld hl,(SFCB+33)
   inc hl
-  ld (hl),'$'    ; PUTSTR echo end
-  ld de,CMDTXT
-  call PUTSTR    ; stops at embedded $
-  or a           ; carry-clear line
+  ld (SFCB+33),hl
+
+SCRG1:
+  ld a,(SLOAD)
+  or a
+  jr nz,SCRG2    ; it is there
+  push bc
+  push de
+  call SETLB     ; DMA LOADBUF
+  ld de,SFCB
+  ld c,33        ; 33: read by number
+  call BDOS
+  ld hl,DEFDMA   ; the DMA back
+  ld (CURDMA),hl
+  pop de
+  pop bc
+  or a
+  jr nz,SCREND   ; past its last record
+  inc a
+  ld (SLOAD),a
+
+SCRG2:
+  ld hl,SOFF
+  ld a,(hl)
+  inc (hl)       ; the next byte's
+  ld hl,LOADBUF
+  add a,l
+  ld l,a
+  jr nc,SCRG3
+  inc h
+
+SCRG3:
+  ld a,(hl)
+  or a
+  jr z,SCREND    ; zero ends it
+  cp 26
+  jr z,SCREND    ; 1Ah ends it
+  or a           ; a byte, NC
+  ret
+
+SCREND:
+  ld a,1
+  ld (SEOF),a    ; ended
+  scf
   ret
 

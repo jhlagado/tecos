@@ -500,8 +500,21 @@ NOFIL:    DB    "NO FILE$"
 EXIST:    DB    "FILE EXISTS$"
 ALLQ:     DB    "ALL (Y/N)?$"
 
-; Overlay only, from here: the FCB check
-; and the name printer.
+; Overlay only, from here: the parser,
+; the FCB check and the name printer.
+
+; The ROM's name parser, TN_PARSE: the
+; name at HL into the 36-byte FCB at
+; DE, whose drive, name, type and rest
+; are cleared first. Carry for a bad
+; name or drive. Returns HL at the
+; delimiter. FCBBASE keeps the FCB for
+; UNAMBIG. Changes AF, BC and DE.
+
+PARSEFCB:
+  ld (FCBBASE),de
+  ld c,TN_PARSE
+  jp TEC_SVC     ; the ROM's parser
 
 ; Carry if the FCB at FCBBASE has no
 ; name, or a ? in its name or type.

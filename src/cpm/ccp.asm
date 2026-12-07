@@ -157,12 +157,13 @@ STCRLF:
 ; 0004h. A shell holding the hook
 ; supplies the line and its origin
 ; through SHLINE. Otherwise print the
-; drive and >, clear
-; CHPOS, and take a function 47 line
-; (CHPOS bit 0), then the one startup
-; line, then a typed line through BDOS
-; 10 on CMDBUF. STFLAG is FFh for the
-; startup line, else 0.
+; drive and >, clear CHPOS, and take a
+; function 47 line (CHPOS bit 0), then
+; the script's next line, echoed, then
+; a typed line through BDOS 10 on
+; CMDBUF. STFLAG is the script's origin
+; for its line (FFh for STARTUP.CMD),
+; else 0.
 
 MAINLOOP:
   ld sp,CSTKTOP  ; discard leftover
@@ -194,39 +195,44 @@ MLBARE:
   ld (hl),0      ; command; the flags
   rrca           ; clear at this prompt
   jr c,MLCHN
-  call STLINE    ; startup before typed
-  ccf            ; startup C=0 -> C=1
-  sbc a,a        ; FFh startup, 0 typed
-  ld (STFLAG),a  ; save line origin
-  jr nz,MLGOT    ; startup already
-                 ; copied
-  ld a,$FF       ; Up and Down
+  ld de,CMDTXT
+  call SCRLINE   ; the script's line
+  jr nc,MLCH0    ; A: its origin
+  xor a
+  ld (STFLAG),a  ; typed origin
+  dec a          ; Up and Down
   ld (HFLAG),a   ; for this line alone
   ld de,CMDBUF
   ld c,10        ; 10: counted input
   call BDOS
   jr MLGOT
 
-; Echo the function 47 line at CMDTXT
-; to its zero, then run it as typed.
+; Echo the function 47 line or the
+; script's line at CMDTXT to its zero,
+; then run it.
 
 MLCHN:
-  xor a
-  ld (STFLAG),a  ; typed origin
-  ld hl,CMDTXT
+  xor a          ; typed origin
 
-MLCH1:
+MLCH0:
+  ld (STFLAG),a  ; the line's origin
+  ld hl,CMDTXT
+  push hl
+  call PUTZ      ; echoed
+  pop hl
+  jr MLSKIP
+
+; The zero-ended text at HL. Returns HL
+; at the zero.
+
+PUTZ:
   ld a,(hl)
   or a
-  jr z,MLCH2
+  ret z
   ld e,a
   call PUTCHAR   ; keeps HL
   inc hl
-  jr MLCH1
-
-MLCH2:
-  ld hl,CMDTXT
-  jr MLSKIP
+  jr PUTZ
 
 ; End the counted line with a zero.
 
@@ -247,15 +253,35 @@ MLSKIP:
 ; Fold a..z to upper case, clear
 ; PRGCODE and take a lone A:..P: as a
 ; drive change. Other lines enter
-; NOTDRIVE.
+; NOTDRIVE. ECHO and PAUSE, the first
+; two words in KEYTAB, keep their
+; text's case.
 
 MLTAKE:
   ld (ARGSTRT),hl
+  ld (CMDSTRT),hl
+  ld c,SPACE+1   ; the first word
+  call MLFOLD
+  push hl
+  ld de,KEYTAB   ; ECHO?
+  call ISCMD
+  jr z,MLTK2
+  ld de,KEYTAB+7 ; PAUSE?
+  call ISCMD
 
-MLTK1:
+MLTK2:
+  pop hl
+  ld c,1         ; the rest, to the zero
+  call nz,MLFOLD
+  jr MLTK3
+
+; Fold a..z from HL up to a byte below
+; C. Returns HL there.
+
+MLFOLD:
   ld a,(hl)
-  or a
-  jr z,MLTK3     ; zero ends the line
+  cp c
+  ret c          ; the end
   cp 'a'
   jr c,MLTKN     ; below ASCII a
   cp 'z'+1
@@ -265,7 +291,7 @@ MLTK1:
 
 MLTKN:
   inc hl
-  jr MLTK1
+  jr MLFOLD
 
 MLTK3:
   ld hl,0        ; new command success
@@ -417,26 +443,57 @@ KEYSK:
   jr nz,CMDCOM   ; SV?: COM path
   jp SVCRUN
 
-; A name with no file staged (SVCRC=4)
-; goes back to a shell, if one is in,
-; with CHPOS bit 2 and nothing printed:
-; the shell tries NAME.CMD. A failed
-; install is quiet only for a startup
-; line (STFLAG nonzero) with SVCRC=1
-; and SVCRA=TN_ENODV: INIT found no
-; device. PRGCODE stays 0, so a
+; A bare name with no file staged
+; (SVCRC=4) is NAME.CMD, a script: the
+; word is parsed again, since the
+; search may have moved its drive to A.
+; A failed install is quiet only for a
+; startup line (STFLAG nonzero) with
+; SVCRC=1 and SVCRA=TN_ENODV: INIT found
+; no device. PRGCODE stays 0, so a
 ; following & piece runs. Typed input
 ; and other failures enter BADCMD.
 
 SVCFAIL:
-  ld a,(SHOWN+1)
-  or a
-  jr z,SVCF1     ; no shell
   ld a,(SVCRC)
   cp 4
   jr nz,SVCF1    ; a file was staged
-  ld (CHPOS),a   ; bit 2: not found
-  jp MAINLOOP
+  ld hl,(CMDSTRT)
+  call CMDPARSE  ; the word again
+  ld a,(CMDFCB+9)
+  cp SPACE
+  jp nz,BADCMD   ; NAME.SVC: refused
+  ld hl,'M'*256+'C'
+  ld (CMDFCB+9),hl
+  ld a,'D'
+  ld (CMDFCB+11),a
+
+; CMDFCB names NAME.CMD: open it as the
+; script, its lines typed. Refused while
+; a script is open, or with no file. A
+; name with no drive is read from the
+; current one, named, so a drive change
+; in the script leaves its next record
+; on its own drive. Nothing is printed.
+
+CMDSCR:
+  ld a,(SOPEN)
+  or a
+  jp nz,BADCMD   ; one already open
+  ld hl,CMDFCB
+  ld a,(hl)
+  or a
+  jr nz,CMDS1    ; a drive named
+  ld a,(CURDSK)
+  and $0F
+  inc a          ; A: is 1
+  ld (hl),a
+
+CMDS1:
+  xor a          ; typed origin
+  call SCROPEN
+  jp c,BADCMD    ; no file
+  jp MAINLOOP    ; no CRLF before it
 
 SVCF1:
   ld hl,(SVCRC)  ; L=status, H=INIT A
@@ -451,7 +508,9 @@ SVCOK:
   jp STARTED     ; normal newline entry
 
 ; Load a COM image. A blank type tries
-; COM then SVC. Reject other explicit types
+; COM, then SVC, then CMD (SVCFAIL's
+; script). Type CMD opens the script.
+; Reject other explicit types
 ; before LOADCOM changes memory. The
 ; parser left-aligns and pads the type.
 ; Call LOADCOM on the named/default
@@ -465,6 +524,16 @@ CMDCOM:
   ld a,(CMDFCB+9)
   cp SPACE
   jr z,COMBARE   ; search bare names
+  ld hl,(CMDFCB+9)
+  ld de,'M'*256+'C'
+  or a
+  sbc hl,de
+  jr nz,CMDC1    ; not .CM?
+  ld a,(CMDFCB+11)
+  cp 'D'
+  jr z,CMDSCR    ; NAME.CMD: a script
+
+CMDC1:
   ld hl,(CMDFCB+9)
   ld de,'O'*256+'C'
   or a

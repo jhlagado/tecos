@@ -49,9 +49,24 @@ RCMDCD:
 
 ; The name, up to 11 bytes, padded with
 ; spaces into RCDNAME. A longer name is
-; refused, as is text after it.
+; refused, as is text after it. While a
+; script runs, a volume on its drive is
+; refused: its next record would be
+; read from another.
 
 RCDNAM:
+  ld a,(SOPEN)
+  or a
+  jr z,RCDN0     ; no script
+  ld a,(RCDDRV)
+  and $0F
+  inc a          ; from 1
+  ld b,a
+  ld a,(SFCB)    ; the script's drive
+  cp b
+  jp z,BADCMD    ; its own
+
+RCDN0:
   ld de,RCDNAME  ; the name's room
   ld b,12        ; the room left, + 1
 
