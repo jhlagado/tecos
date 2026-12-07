@@ -64,11 +64,6 @@ COLDZ:
   ld (hl),0
   ldir
 
-; The history starts empty: the next
-; line goes at the ring's start.
-
-  ld a,LOW(HistRing)
-  ld (HistHead),a
   ld sp,STKTOP
 
   call CONINIT
@@ -94,8 +89,6 @@ COLDRT:
   ld sp,STKTOP
   call LCDMINE
   call nz,LCDINIT
-  ld hl,LCDBAN
-  call LCDROW
   call SDINIT
 
 DIAGNZ:
@@ -112,7 +105,6 @@ DIAGNZ:
   ld bc,BIOSLEN
   ldir
   call SHOWVOL
-  call LCDVOLS
   xor a
   ld (PZDU),a
 
@@ -643,7 +635,7 @@ ALVSKP:
 ; SDE*=01h..0Fh, ME*=20h..2Fh. Run on
 ; STKTOP, leaving the BIOS stack for
 ; warm boot (KE-173). Save the code
-; across LCD3/PUTS, then print it and
+; across PUTS, then print it and
 ; CR/LF. Read and echo keys as typed.
 ; Only R/r retries COLDRT, which resets
 ; SP and LCD before card/mount setup.
@@ -651,8 +643,6 @@ ALVSKP:
 
 DIAG:
   push af
-  ld hl,DGCARD
-  call LCD3
   ld hl,DGERR
   call PUTS
   pop af

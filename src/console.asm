@@ -91,8 +91,6 @@ CONSW:
   jr z,.mode
   ld c,b         ; the mode, kept in C
   call LCDINIT   ; B=0
-  ld hl,LCDBAN
-  call LCDROW    ; the status row
   ld b,c
 
 .mode:

@@ -234,19 +234,19 @@
     "TBUG.SVC": {
       "env": "TBUG_SVC",
       "default": "../tbug/dist/TBUG.SVC",
-      "source": "jhlagado/tbug a8e6b7a, dist/TBUG.SVC",
+      "source": "jhlagado/tbug 9939d1a, dist/TBUG.SVC",
       "repo": "jhlagado/tbug",
-      "commit": "a8e6b7a9ddbc35fd74b59e01a285a970de27c92b",
+      "commit": "9939d1ad6f7d59013690a78da02efa0dca10a59a",
       "path": "dist/TBUG.SVC",
-      "bytes": 10948,
-      "sha256": "c53b51d47f655192f111f33fd9cacb40f46c37f087e66da3bbb8f861eb4adf85"
+      "bytes": 10328,
+      "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
     },
     "TBUG.HLP": {
       "env": "TBUG_HLP",
       "default": "../tbug/dist/TBUG.HLP",
-      "source": "jhlagado/tbug a8e6b7a, dist/TBUG.HLP",
+      "source": "jhlagado/tbug 9939d1a, dist/TBUG.HLP",
       "repo": "jhlagado/tbug",
-      "commit": "a8e6b7a9ddbc35fd74b59e01a285a970de27c92b",
+      "commit": "9939d1ad6f7d59013690a78da02efa0dca10a59a",
       "path": "dist/TBUG.HLP",
       "bytes": 4224,
       "sha256": "c5357107b858c2d49c25eb8a938242eeb7a733267abc9fc40271b855a62314ed"

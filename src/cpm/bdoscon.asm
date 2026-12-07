@@ -341,21 +341,3 @@ TOGLIST:
   ld (LISTEN),a
   ret
 
-; Send BS, SPACE, BS directly through
-; RAM BIOCOT even at COLUMN=0 without
-; printer echo. Reload C for each hook
-; call then enter COLBACK to decrement
-; logical COLUMN with a floor at 0.
-; Clobbers A, C and BIOS-output
-; clobbers. This does not wipe buffer
-; bytes or establish a physical cursor
-; state.
-
-ERASE1:
-  ld c,BACKSP
-  call BIOCOT    ; RAM output hook
-  ld c,SPACE
-  call BIOCOT
-  ld c,BACKSP
-  call BIOCOT
-  jr COLBACK     ; logical column back

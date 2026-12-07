@@ -13,7 +13,6 @@ BANNER: DB 13,10,"Tecos ",VERHI+'0','.',VERLO+'0'," for TEC-1G",13,10,0
 ROTXT: DB " (read-only)",0
 DGERR: DB "No volume mounted, error ",0
 DGPROM: DB "R retry> ",0
-DGCARD: DB "CARD?",0
 
 ; CCP '$'-terminated text. UnMore
 ; erases the pager's [more].
@@ -28,12 +27,6 @@ CRLFMSG:
   DB CR,LF,'$'
 NOFILE:
   DB "NO FILE",'$'
-FILESMSG:
-  DB " files, ",'$'
-FILEMSG:
-  DB " file, ",'$'
-FREEMSG:
-  DB "K free",'$'
 
 ; Seven four-byte names: a colon after
 ; three letters but for GLCD. GLCD=UC1,
@@ -62,12 +55,6 @@ ALLQUERY:
 BADCHARS:
   DB "<>,;:[]%|()/",92
 
-; LCD row-zero banner, zero-terminated.
-
-; ---- lcd.asm
-
-LCDBAN: DB "Tecos ",VERHI+'0','.',VERLO+'0',"  TEC-1G",0
-
 ; BDOS zero-terminated disk-error text.
 
 ; ---- cpm/bdos.asm
@@ -79,17 +66,6 @@ ERRBAD: DB ": Bad Sector",0
 ERRRO: DB ": R/O",0
 ERRFILE:
   DB ": File R/O",0
-
-; Zero-terminated LCD recovery text.
-; VDCCLR has five blanks, no row clear.
-; WRDCLR uses CDWRD to protect program
-; text from ROM recovery-word cleanup.
-
-VDPMSG: DB "VDP? ",0  ; over GLCD?
-
-GLCMSG: DB "GLCD?",0
-
-VDCCLR: DB "     ",0
 
 ; Warm-boot error for failed/dropped
 ; dirty lines, zero-terminated.

@@ -134,8 +134,6 @@ HWSINFO:
 ; 4 MHz, then digits and speaker off.
 ; LCD: B=row 0-3, HL -> 20 raw bytes.
 ; B>=4 returns TN_EBAD before effects.
-; Row 3 clears CDWRD so ROM cleanup
-; cannot erase the program's text.
 ; All 20 bytes, including zero, are sent
 ; after bounded busy polling, including
 ; a timeout. No device acknowledgement.
@@ -147,13 +145,6 @@ HWSLCD:
   cp 4
   jr nc,HWBAD
   push hl
-  ld a,b
-  cp 3
-  jr nz,HWSL1
-  ld hl,CONDEV
-  res 7,(hl)
-
-HWSL1:
   ld hl,LCDROWS
   ld e,b
   ld d,0

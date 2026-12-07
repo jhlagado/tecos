@@ -6,7 +6,7 @@
 ; rest of STARTUP.CMD, COPY, DEL,
 ; SERVICES, CD's script guard, DIR with
 ; sizes, ECHO and PAUSE. The ROM gives
-; it the pager, CLS and
+; it the pager, the history, CLS and
 ; the prompt's volume (ABI 5.6). Every
 ; other piece goes back to the ROM to
 ; run. The hook's contract,
@@ -36,7 +36,7 @@ FAILCODE EQU 255*256
 ; use: none on the BDOS's, BIOS's or
 ; CCP's: LINE moves at once to the
 ; shell's own stack, and the ROM keeps
-; the pager.
+; the pager and the history.
 
 HDR: DB 'D',SVCFMT,0,1
   DW 0,0,XTRA,0
@@ -60,20 +60,11 @@ ENTRY0:
   jr ENTRY
 
 ; The hook's table, one word, LINE: the
-; ROM pages itself from ABI 5.6. It lies in the
+; ROM pages and keeps the history
+; itself from ABI 5.6. It lies in the
 ; first page.
 
 TABLE: DW LINE
-
-; SHELL's registry record, version 1:
-; its table's first word is EDIT, the
-; line editor, for any program.
-
-SHREC: DW 0
-  DB "SHELL   ",1
-  DW SHETAB
-
-SHETAB: DW EDIT
 
 ; BC points at the eight-byte name the
 ; loader read the file by, the FCB's
@@ -82,7 +73,7 @@ SHETAB: DW EDIT
 ; name in the record, and the drive and
 ; user for the overlay, clear the extra
 ; RAM and set ready last. Returns no
-; records: HL=SHREC, A=0, NC. Clobbers BC
+; records: HL=0, A=0, NC. Clobbers BC
 ; and DE.
 
 INIT:
@@ -122,7 +113,7 @@ IN1:
   ld (OVUSR),a   ; and its user
   ld hl,EXRDY
   set 0,(hl)     ; ready, bit 1 kept
-  ld hl,SHREC    ; the editor's record
+  ld hl,0        ; no records
   xor a          ; A=0 and NC
   ret            ; to the loader
 
@@ -301,35 +292,23 @@ SEND:
   ld (SOPEN),a   ; the script is done
   jr NEXT
 
-; A typed line, through the shell's own
-; editor: Left, Right, insert, delete,
-; and Up and Down for its history.
+; A typed line through BDOS 10, the
+; first since LINE, so the ROM offers
+; its editor and history.
 
 TYPED:
   call PROMPT
-  ld hl,127      ; LBUF's capacity,
-  ld (LBUF),hl   ; empty
-  xor a
-  ld (HPOS),a
-
-TYED:
+  ld a,127       ; LBUF's capacity
+  ld (LBUF),a    ; the capacity
   ld de,LBUF
-  call EDIT
-  cp $C1
-  jr z,TYOLD     ; Up
-  cp $C2
-  jr z,TYNEW     ; Down
-  ld e,CR
-  cp e
-  jp nz,0        ; ^C: warm boot
-  call PUTC      ; CR, as BDOS 10 echoes
+  ld c,10
+  call BDOS      ; with the history
   ld hl,LBUF+1
   ld e,(hl)      ; the count
   ld d,0         ; DE = the count
   inc hl
   add hl,de
   ld (hl),d      ; zero-ended
-  call TYKEEP
   xor a
   ld (LORG),a    ; typed origin
   ld hl,LTXT
@@ -342,96 +321,6 @@ FIRST:
   jp z,HAND0     ; an empty line
   call SPLIT
   jp BUILTIN
-
-; Up and Down: the older or newer line
-; from the history into LBUF, edited
-; again. HPOS is the line shown: 0 the
-; one being typed, 1 the newest.
-
-TYOLD:
-  ld a,(HPOS)
-  inc a
-  jr TYGET
-
-TYNEW:
-  ld a,(HPOS)
-  or a
-  jr z,TYED      ; none newer
-  dec a
-
-TYGET:
-  ld (HPOS),a
-  ld hl,HBUF
-  ld b,a
-  ld c,0         ; its count
-  or a
-  jr z,TYSET     ; 0: an empty line
-
-TYSKIP:
-  dec b
-  jr z,TYFND     ; HL at line HPOS
-
-TYS1:
-  ld a,(hl)
-  inc hl
-  or a
-  jr nz,TYS1
-  jr TYSKIP
-
-TYFND:
-  ld a,(hl)
-  or a
-  jr nz,TYCOPY
-  ld hl,HPOS     ; none that far:
-  dec (hl)       ; as it was
-  jr TYED
-
-TYCOPY:
-  ld de,LTXT
-
-TYC1:
-  ld a,(hl)
-  or a
-  jr z,TYSET
-  ld (de),a
-  inc hl
-  inc de
-  inc c
-  jr TYC1
-
-TYSET:
-  ld a,c
-  ld (LBUF+1),a
-  jr TYED
-
-; Keep the line in the history, unless
-; empty or too long: E its count, D 0.
-; The lines
-; there move up by it and its zero, the
-; oldest bytes dropping off the end, and
-; it goes in first.
-
-TYKEEP:
-  ld a,e
-  dec a
-  cp HLEN-2
-  ret nc         ; not kept
-  or a           ; NC for SBC
-  inc e          ; with its zero
-  ld hl,HLAST
-  sbc hl,de      ; the last byte kept
-  push de
-  ld a,HLEN
-  sub e
-  ld c,a
-  ld b,0
-  ld de,HLAST
-  lddr
-  pop bc
-  ld hl,LTXT
-  ld de,HBUF
-  ldir
-  ret
 
 ; A line's start: past blanks and !.
 ; Z at its end, else HL at its first
@@ -838,7 +727,8 @@ BW2:
 ; ROM. It prints the blank line before
 ; its prompt, as after its own
 ; built-ins, and calls LINE again, so
-; the next piece runs from there.
+; the next piece runs from there and a
+; typed line has the history.
 
 FAILED:
   ld de,FAILCODE
@@ -937,7 +827,6 @@ SHTAB:
   DB 0
 
 %INCLUDE "shellio.asm"
-%INCLUDE "shelled.asm"
 %INCLUDE "shellcd.asm"
 %INCLUDE "shellovl.asm"
 
@@ -988,21 +877,7 @@ LCOND EQU SAVSP+2
 ; which also holds a script's line. The shell's 48-byte
 ; stack is under STKTOP.
 
-; The line editor's: EDB its buffer and
-; EDC the cursor. The history: HPOS the
-; line shown and HBUF the lines, newest
-; first, each with its zero; two zeros
-; after it end the last. A line of 95
-; or more is not kept.
-
-EDB EQU LCOND+1
-EDC EQU EDB+2
-HPOS EQU EDC+1
-HBUF EQU HPOS+1
-HLEN EQU 96
-HLAST EQU HBUF+HLEN-1
-
-CLAIMD EQU HBUF+HLEN+2
+CLAIMD EQU LCOND+1
 FCBBASE EQU CLAIMD+1
 OVDRV EQU FCBBASE+2
 OVUSR EQU OVDRV+1

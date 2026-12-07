@@ -187,18 +187,17 @@ RLBL: DS 4*11
 PgLine: DS 1     ; the pager's rows
 PgCol: DS 1      ; and column, a word
 
-; The prompt's history (ccpterm.asm),
-; kept by warm boot, emptied by reset:
-; HIST_LEN bytes of zero-ended lines,
-; within one page, as the build checks.
-; HistHead is the next store and
-; HistPos the end of the line shown,
-; each as its low byte.
+; The prompt's history (BDOS 10), kept
+; by warm boot, emptied by reset:
+; HistBuf holds lines newest first,
+; each with its zero, in HIST_LEN bytes,
+; and two zeros after them end the last.
+; HistPos is the line shown: 0 the one
+; being typed, 1 the newest.
 
-HIST_LEN EQU 96
-HistHead: DS 1
+HIST_LEN EQU 95
 HistPos: DS 1
-HistRing: DS HIST_LEN
+HistBuf: DS HIST_LEN+2
 CCPCLR:
 BOOTDRV:
   DS 1
@@ -212,8 +211,6 @@ DIRCOL:
   DS 1
 DIRNCOL:
   DS 1
-DIRNUM:
-  DS 2
 ERAANS:
   DS 1
 ERAALL:
@@ -267,9 +264,7 @@ PENDING:
   DS 1
 PENDCHR:
   DS 1
-LINPTR: DS 2
-LINMAX: DS 1
-LINCNT: DS 1
+LINPOS: DS 1     ; BDOS 10's cursor
 HFLAG: DS 1      ; FFh CCP
                  ; prompt/history
 CURDRV: DS 1

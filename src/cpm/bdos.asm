@@ -34,18 +34,13 @@ BIOWRS EQU RAMBIOS+$2A
 BIOTRN EQU RAMBIOS+$30
 
 CTRLC EQU 3
-CTRLE EQU 5
 BACKSP EQU 8
 TAB EQU 9
 LF EQU 10
 CR EQU 13
 CTRLP EQU 16
-CTRLR EQU 18
 CTRLS EQU 19
-CTRLU EQU 21
-CTRLX EQU 24
-CTRLW EQU 23
-CTRLN EQU 14
+ESC EQU $1B
 SPACE EQU 32
 DELETE EQU $7F
 
@@ -385,376 +380,407 @@ PRLOOP:
   jr PRLOOP
 
 ; Function 10: edit a line in the buffer
-; addressed by DE/PARAM. Byte 0 is the
-; maximum, byte 1 receives the count and
-; data starts at byte 2. CR/LF complete
-; it without storing a terminator.
-; Handle editing keys before the
-; ordinary-character capacity check. A
-; stored byte that fills the buffer
-; completes with C=CR. If already full
-; echo the triggering key without
-; storing it even at maximum 0.
-; BS/DEL, ^C/^E/^R/^U/^X/^P and
-; prompt-only ^W/^N use the handlers
-; below. Escape sequences for terminal
-; keys are consumed without echo or
-; storage. Raw character input remains
-; unchanged. Return zero. Any register
-; may change.
+; at DE/PARAM: byte 0 the capacity, byte
+; 1 the count, then the text, with no
+; terminator. Left and Right move the
+; cursor, a printable key or TAB goes in
+; at it, and BS or DEL takes the byte
+; before it. The cursor moves by BS,
+; which the terminal takes back to the
+; row above, so a line may wrap. TAB is
+; kept and shown as one space, so each
+; byte is one cell. CR or LF ends the
+; line, echoed as CR; so does filling
+; it. ^C on an empty line drops the
+; rest and warm boots; ^P toggles the
+; printer echo. While HFLAG is set (a
+; prompt), Up and Down bring back older
+; and newer lines, and the line typed is
+; kept. Other keys are ignored. Returns
+; zero. Any register may change.
 
 FNLINE:
   call CKEY      ; write every line
-  ex de,hl       ; HL: the buffer
-  ld a,(hl)
-  ld (LINMAX),a  ; buffer capacity
+  ex de,hl
   inc hl
   xor a
-  ld (hl),a      ; buffer count byte
-  ld (LINCNT),a
-  inc hl
+  ld (hl),a      ; empty
+  ld (HistPos),a ; the newest next
+  ld (LINPOS),a  ; the cursor
 
-  ld (LINPTR),hl
+; Each key's work returns to LINLOOP.
 
 LINLOOP:
-  call GETCHAR   ; next unechoed key
-
-LINKEY:
-  cp $1B         ; terminal key prefix
-  jp z,LINESC
-  ld c,a         ; C: key/echo argument
-  cp CR          ; CR/LF completes
-  jr z,TOLINDON
+  ld hl,LINLOOP
+  push hl
+  call LINKEY
+  ld hl,LINPOS
+  cp CR
+  jr z,LINEND
   cp LF
-  jr z,TOLINDON
-  cp CTRLP       ; ^P: printer toggle
-  jr z,LINTGL
-  cp BACKSP      ; BS: logical removal
-  jr z,LINBACK
-  cp DELETE      ; DEL: rubout echo
-  jr z,LINDEL
-  cp CTRLC       ; ^C: start-only abort
-  jr z,LINABRT
-  cp CTRLE       ; ^E: display newline
-  jr z,LINEOL
-  cp CTRLR       ; ^R: retype line
-  jp z,LINRETY
-  cp CTRLU       ; ^U: discard line
-  jr z,LINCTU
-  cp CTRLX       ; ^X: clear logical
-                 ; line
-  jp z,LINCLEAR
-  cp CTRLW       ; ^W: older history
-  jr z,LINHIST
-  cp CTRLN       ; ^N: newer history
-  jr z,LINHIST
+  jr z,LINEND
+  cp CTRLC
+  jr z,LINCTC
+  cp BACKSP
+  jp z,LINBS
+  cp DELETE
+  jp z,LINBS
+  cp $C3         ; Right: ESC [ C
+  jp z,LINRGT
+  cp $C4         ; Left: ESC [ D
+  jp z,LINLFT
+  cp $C1         ; Up
+  jp z,LINVRT
+  cp $C2         ; Down
+  jp z,LINVRT
+  cp CTRLP
+  jp z,TOGLIST
+  cp TAB
+  jr z,LININS
+  cp SPACE
+  ret c          ; another control
+  cp DELETE
+  ret nc
 
-LINCHR:
-  ld hl,(LINMAX)
-  ld a,l         ; LINMAX, H=LINCNT
-  cp h
-  jr z,TOLINDON  ; full: echo key only
-  call lineAdd   ; store and echo C
-  ld hl,(LINMAX)
-  ld a,l         ; post-store capacity
-  cp h
-  jr nz,LINLOOP  ; room for another byte
-  ld c,CR        ; capacity end: echo CR
+; A byte in at the cursor, the bytes
+; from there on carried up one. A full
+; buffer ends the line.
 
-TOLINDON:
-  jp LINDONE
-
-; Append C to the input buffer and echo
-; it. The caller has checked capacity.
-; Changes HL and ECHOCHAR's registers.
-
-lineAdd:
-  ld hl,(LINPTR)
-  ld (hl),c      ; next input byte
+LININS:
+  ld d,a
+  call LINLEN
+  dec hl
+  cp (hl)
+  jr z,LINFUL    ; full already
   inc hl
-  ld (LINPTR),hl
-  ld hl,LINCNT
-  inc (hl)       ; count the stored byte
-  jp ECHOCHAR    ; return to the caller
-
-; ^P toggles LISTEN through TOGLIST and
-; resumes input without storing the key.
-
-LINTGL:
-  call TOGLIST   ; printer echo toggle
-  jr LINLOOP
-
-; At a CCP prompt, ^W and ^N recall
-; older and newer lines from HistRing.
-; Carry from hstRecal means the ring
-; has no line in that direction.
-; A program's BDOS 10 stores either
-; byte through LINCHR.
-
-LINHIST:
-  ld a,(HFLAG)   ; prompt history gate
-  or a
-  jr z,LINCHR    ; program: ordinary
-                 ; byte
-  call hstRecal  ; C: ^W older, ^N newer
-  jr c,TOLINLP   ; carry: none to show
-  jp LINHR       ; show the recalled line
-
-; BS: if nonempty, decrement LINCNT and
-; LINPTR and call ERASE1 once. It sends
-; BS, SPACE, BS without overwriting the
-; removed buffer byte. Empty input is
-; unchanged.
-
-LINBACK:
-  call LINDROP   ; C: empty, unchanged
-  call nc,ERASE1
-  jr LINLOOP     ; after BS-SPACE-BS
-
-; DEL: if nonempty, decrement LINCNT and
-; LINPTR and echo the removed byte
-; through ECHOCHAR. Old buffer storage
-; remains. Empty input is unchanged.
-
-LINDEL:
-  call LINDROP   ; C: empty, unchanged
-  ld c,(hl)      ; removed byte to echo
-  call nc,ECHOCHAR
-  jr TOLINLP     ; after its echo
-
-; ^C: ignore it on a nonempty line. At
-; the start, store CTRLC through LINPTR,
-; echo literal ^C and enter CHDROP to
-; drop the rest of the line before warm
-; boot.
-
-LINABRT:
-  ld a,(LINCNT)  ; start-only abort
-  or a
-  jr nz,TOLINLP  ; nonempty: ignore ^C
-
-  ld hl,(LINPTR)
-  ld (hl),CTRLC
-  ld c,'^'       ; literal ^C display
-  call ECHOCHAR
-  ld c,'C'
-  call ECHOCHAR
-  jp CHDROP      ; drop the rest, warm
-                 ; boot
-
-; ^E: send CR/LF through ECHOONE and
-; continue the same logical line. Store
-; no byte and leave its count unchanged.
-
-LINEOL:
-  ld c,CR
-  call ECHOONE   ; display newline
-  ld c,LF
-  call ECHOONE
-
-TOLINLP:
-  jp LINLOOP
-
-; ^U: set LINCNT=0 and LINPTR=(PARAM)+2
-; then fall into ^R, which prints #, CR,
-; LF and retypes the now empty line.
-; Old character bytes remain.
-
-LINCTU:
-  xor a
-  ld (LINCNT),a
-  ld hl,(PARAM)
-  inc hl         ; skip max/count bytes
-  inc hl
-  ld (LINPTR),hl
-
-; ^R: print #, CR, LF and re-echo LINCNT
-; bytes from the buffer at (PARAM)+2.
-; Keep LINCNT/LINPTR unchanged and
-; resume input.
-
-LINRETY:
-  ld c,'#'       ; mark retyped line
-  call ECHOONE
-  ld c,CR        ; new display line
-  call ECHOONE
-  ld c,LF
-  call ECHOONE
-  ld hl,(PARAM)
-  inc hl         ; skip max/count bytes
-  inc hl
-  ld a,(LINCNT)  ; retype byte count
-  or a
-  jr z,RETYX     ; nothing to retype
-  ld b,a
-
-RETYLP:
-  ld c,(hl)
-  push bc        ; save loop count
-  push hl        ; save scan pointer
-  call ECHOCHAR  ; echo byte, expand TAB
-  pop hl
-  pop bc
-  inc hl
-  djnz RETYLP    ; restored byte count
-
-RETYX:
-  jr TOLINLP     ; resume input
-
-; ^X: call LINERASE to clear logical
-; input and emit one ERASE1 sequence per
-; counted byte, then resume input.
-; Buffer bytes are not wiped.
-
-LINCLEAR:
-  call LINERASE
-  jr TOLINLP
-
-; For each byte counted by LINCNT call
-; ERASE1 and decrement LINCNT/LINPTR.
-; Return with count 0 and the pointer
-; rewound by the original count. At
-; count 0 leave LINPTR unchanged.
-; Also used by history HRSHOW. Clobbers
-; A, C, HL and BIOS-output clobbers. Old
-; buffer bytes remain.
-
-LINERASE:
-  call LINDROP
-  ret c          ; zero: all erased
-  call ERASE1    ; BS-SPACE-BS once
-  jr LINERASE
-
-; Drop the last byte: decrement LINCNT
-; and LINPTR. Carry and nothing changed
-; when the line is empty. HL=LINPTR
-; either way. Changes AF/HL.
-
-LINDROP:
-  ld hl,(LINPTR)
-  ld a,(LINCNT)
-  sub 1          ; carry only from 0
-  ret c          ; empty
-  ld (LINCNT),a
-  dec hl         ; back over the byte
-  ld (LINPTR),hl
-  ret
-
-; Echo completion key C and write LINCNT
-; to buffer byte 1. Data begins at byte
-; 2 and has no appended CR/NUL
-; terminator.
-; Clear HFLAG before calling the
-; shell's HSTORE, with DE the data and B
-; its count, for a nonempty line. Warm
-; boot also clears HFLAG.
-; Return zero. Capacity completion uses
-; C=CR. The already-full path echoes its
-; triggering key instead.
-
-LINDONE:
-  call ECHOCHAR  ; echo completion key
-  ld hl,(PARAM)
-  inc hl
-  ld a,(LINCNT)
-  ld (hl),a
-  inc hl         ; DE: data, B: count
-  ex de,hl
-  ld b,a
-  ld hl,HFLAG    ; one-shot history gate
-  ld a,(hl)      ; FFh prompt, 0 program
-  ld (hl),0
-  and b          ; prompt with data
-  jr z,LINDN1    ; nothing to store
-  call hstStore  ; DE: data, B: count
-
-LINDN1:
-  xor a
-  ret
-
-; Erase the line and show the history's
-; zero-ended line at HL in its place.
-
-LINHR:
-  push hl        ; the zero-ended line
-  call LINERASE
-  pop hl
-
-; Copy the history's line into the
-; buffer and echo it, until its zero or
-; the buffer is full. It is read in
-; place in HistRing, so each step wraps
-; through hstNext.
-
-LINHC:
+  inc (hl)
+  ld hl,LINPOS
+  sub (hl)
+  inc a
+  ld b,a         ; to the old end
   ld a,(hl)
-  or a
-  jp z,LINLOOP   ; the line's end
-  ld c,a         ; C: the byte to store
-  ld de,(LINMAX)
-  ld a,e         ; E=LINMAX, D=LINCNT
-  cp d
-  jp z,LINLOOP   ; full
-  push hl        ; the history's line
-  call lineAdd   ; store and echo C
-  pop hl
-  call hstNext   ; its next byte
-  jr LINHC
-
-; Consume a terminal key without
-; inserting its escape bytes. Plain up
-; and down use shell prompt history.
-; Other navigation is ignored.
-; CSI and SS3 share the
-; final-byte range. A control key ends
-; an incomplete sequence through its
-; normal line-editing handler.
-; A lone Escape has no effect. Its next
-; ordinary byte is processed normally,
-; except [ or O begins a sequence.
-; No extra call frame or saved state.
-
-LINESC:
-  call GETCHAR
-  cp '['
-  jr z,LINCSI
-  cp 'O'
-  jp nz,LINKEY
-
-LINCSI:
-  call GETCHAR
-  cp 'A'         ; plain up: older
-  jr z,LINUP
-  cp 'B'         ; plain down: newer
-  jr z,LINDOWN
-  jr LINCSCK
-
-LINCSIN:
-  call GETCHAR   ; no history modifiers
-
-LINCSCK:
-  cp $1B         ; restart the prefix
-  jr z,LINESC
-  cp SPACE       ; control: normal edit
-  jp c,LINKEY
-  cp $40         ; parameters/intermediates
-  jr c,LINCSIN
-  cp $7F         ; DEL/high byte: normal
-  jp nc,LINKEY
-  jp LINLOOP     ; final consumed
+  inc (hl)
+  push af
+  call LINAT
+  ld a,d
 
 LINUP:
-  ld c,CTRLW     ; existing older action
-  jr LINARH
+  ld c,(hl)
+  ld (hl),a
+  ld a,c
+  inc hl
+  djnz LINUP
+  pop af
+  call LINTL
+  call LINLEN
+  dec hl
+  cp (hl)
+  ret nz         ; room still
 
-LINDOWN:
-  ld c,CTRLN     ; existing newer action
+LINFUL:
+  ld hl,LINPOS
 
-LINARH:
-  ld a,(HFLAG)   ; shell prompt only
+; The line ends: the cursor to its end,
+; CR echoed, and a prompt's line kept.
+
+LINEND:
+  pop de         ; out of the loop
+  ld a,(hl)
+  call LINTOE
+  ld a,CR
+  call LINOUT
+  ld hl,HFLAG    ; one-shot history gate
+  ld a,(hl)
+  ld (hl),0
   or a
-  jp z,LINLOOP   ; program or bare CCP
-  jp LINHIST     ; no additional frame
+  call nz,hstKeep
+  xor a
+  ret
+
+; ^C: on an empty line, drop the rest
+; and warm boot. Otherwise ignored.
+
+LINCTC:
+  call LINLEN
+  or a
+  ret nz
+  jp CHDROP
+
+; Draw the text from A to its end and a
+; space, then back to the cursor.
+
+LINTL:
+  ld d,a
+  call LINLEN
+  sub d
+  ld b,a
+  ld a,d
+  call LINAT
+  inc b
+
+LINTX:
+  dec b
+  jr z,LINPAD
+  ld a,(hl)
+  call LINOUT
+  inc hl
+  jr LINTX
+
+LINPAD:
+  ld a,SPACE
+  call LINOUT
+  call LINLEN
+  ld hl,LINPOS
+  sub (hl)
+  inc a
+  ld b,a
+  ld a,BACKSP
+
+; A echoed B times; B may be 0.
+
+LINREP:
+  inc b
+
+LINRP1:
+  dec b
+  ret z
+  call LINOUT
+  jr LINRP1
+
+; Left, and BS's first step: NC and one
+; back, or C at the start.
+
+LINLFT:
+  ld a,(hl)
+  sub 1
+  ret c
+  ld (hl),a
+  ld a,BACKSP
+
+; Echo A, TAB as a space. Keeps AF, BC
+; and HL.
+
+LINOUT:
+  push af
+  push bc
+  push hl
+  cp TAB
+  jr nz,LINO1
+  ld a,SPACE
+
+LINO1:
+  ld c,a
+  call ECHOONE
+  pop hl
+  pop bc
+  pop af
+  ret
+
+LINRGT:
+  call LINLEN
+  ld hl,LINPOS
+  cp (hl)
+  ret z          ; at the end
+  ld a,(hl)
+  inc (hl)
+  jr LINTL       ; over the byte
+
+; BS or DEL: the byte before the cursor
+; taken, the rest moved down and drawn.
+
+LINBS:
+  call LINLFT
+  ret c
+  call LINLEN
+  dec (hl)       ; one fewer
+  ld hl,LINPOS
+  sub (hl)       ; the bytes from it on
+  ld b,a
+  ld a,(hl)
+  push af
+  call LINAT
+
+LINDN:
+  inc hl
+  ld a,(hl)
+  dec hl
+  ld (hl),a
+  inc hl
+  djnz LINDN
+  pop af
+  jr LINTL
+
+; Draw from A to the end, the cursor
+; going to the end.
+
+LINTOE:
+  push af
+  call LINLEN
+  ld (LINPOS),a
+  pop af
+  jr LINTL
+
+; A = the line's count, HL at it.
+
+LINLEN:
+  ld hl,(PARAM)
+  inc hl
+  ld a,(hl)
+  ret
+
+; HL = the text's byte A. Changes F.
+
+LINAT:
+  ld hl,(PARAM)
+  inc hl
+  inc hl
+  add a,l
+  ld l,a
+  ret nc
+  inc h
+  ret
+
+; The next key. A terminal key's escape
+; sequence gives its final byte with bit
+; 7 set: the arrows C1h to C4h. A lone
+; Esc is dropped and the key after it
+; read as itself.
+
+LINKEY:
+  call GETCHAR
+  cp ESC
+  ret nz
+  call GETCHAR
+  cp '['
+  jr z,LINFIN
+  cp 'O'
+  ret nz
+
+LINFIN:
+  call GETCHAR
+  cp $40
+  jr c,LINFIN    ; digits and ;
+  or $80
+  ret
+
+; Up or Down at a prompt: the line
+; cleared from the screen, and the older
+; or newer kept line put in its place,
+; or an empty one below the newest.
+
+LINVRT:
+  ld c,a
+  ld a,(HFLAG)
+  or a
+  ret z          ; a program's line
+  push bc
+  ld b,(hl)
+  ld a,BACKSP
+  call LINREP    ; to the start
+  call LINLEN
+  ld b,a
+  push bc
+  ld a,SPACE
+  call LINREP    ; cleared
+  pop bc
+  ld a,BACKSP
+  call LINREP
+  pop bc
+  ld hl,HistPos
+  ld a,(hl)
+  rr c           ; C1h Up: carry
+  jr c,LINOLD
+  or a
+  jr z,LINSHW    ; none newer
+  dec a
+  dec a
+
+LINOLD:
+  inc a
+  ld (hl),a
+  ld hl,HistBuf
+  ld b,a
+  ld c,0         ; its count
+  or a
+  jr z,LINSET    ; 0: an empty line
+
+LINSKP:
+  dec b
+  jr z,LINFND
+
+LINSK1:
+  ld a,(hl)
+  inc hl
+  or a
+  jr nz,LINSK1
+  jr LINSKP
+
+LINFND:
+  ld a,(hl)
+  or a
+  jr nz,LINCPY
+  ld hl,HistPos  ; none that far:
+  dec (hl)       ; as it was
+  jr LINSHW
+
+LINCPY:
+  xor a
+  push hl
+  call LINAT
+  ex de,hl
+  pop hl
+
+LINC1:
+  ld a,(hl)
+  or a
+  jr z,LINSET
+  ld (de),a
+  inc hl
+  inc de
+  inc c
+  jr LINC1
+
+LINSET:
+  call LINLEN
+  ld (hl),c
+
+LINSHW:
+  xor a
+  jp LINTOE
+
+; Keep the line in the history, newest
+; first, unless empty or too long. The
+; lines there move up by it and its
+; zero, the oldest bytes dropping off
+; the end.
+
+hstKeep:
+  call LINLEN
+  ld e,a
+  ld d,0
+  dec a
+  cp HIST_LEN-2
+  ret nc         ; not kept
+  or a           ; NC for SBC
+  inc e          ; with its zero
+  ld hl,HistBuf+HIST_LEN-1
+  sbc hl,de      ; the last byte kept
+  push de
+  ld a,HIST_LEN
+  sub e
+  ld c,a
+  ld b,0
+  ld de,HistBuf+HIST_LEN-1
+  lddr
+  pop bc
+  xor a
+  call LINAT
+  ld de,HistBuf
+  dec bc
+  ldir           ; the text
+  xor a
+  ld (de),a      ; and its zero
+  ret
 
 ; Function 11: return 1 for pending or
 ; BIOS-ready input, otherwise 0. An

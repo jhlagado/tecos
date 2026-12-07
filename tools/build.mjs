@@ -148,7 +148,6 @@ function checkAbi(at, rom) {
   check(at("OLDSVC") === 0xc008 && byte(at("OLDSVC")) === 0xc3 &&
     (byte(at("OLDSVC") + 1) | (byte(at("OLDSVC") + 2) << 8)) === at("HWSNO"), "the old ROM entry refuses calls");
   check(at("ABIEND") === at("OLDSVC") + 3 && at("ABIEND") - at("ABITAB") === 8, "the table is 8 bytes");
-  check(at("HISTRING") >> 8 === (at("HISTRING") + at("HIST_LEN") - 1) >> 8, "the history ring lies within one page");
   check(at("SVCFMT") === FORMAT, `abi.inc's SVCFMT is ${at("SVCFMT")}, tools/lib/svc-format.mjs has ${FORMAT}`);
   const table = Array.from({ length: at("TN_COUNT") }, (_, n) => byte(at("SVTAB") + 2 * n) | (byte(at("SVTAB") + 2 * n + 1) << 8));
   check(table.every((v) => v >= at("ROMCODE") && v < at("CODEEND")), "every service's entry is code");
@@ -243,7 +242,6 @@ async function buildProfile(name, assemble) {
     ["VSTOP", "VSBOT"], // CSI r's word store, VTLFS
     ["VROW", "VCOL"], // VTHOME's word store
     ["ESCP1", "ESCP2"], // VTESC's word store
-    ["LINMAX", "LINCNT"], // LINCHR's word load
     ["FSIZE0", "FSIZE1", "FSIZE2"], // SIZECP and PUBRR
     ["CAND0", "CAND1", "CAND2"], // SIZECP, ADDCAND and PUBRR
   ];

@@ -170,13 +170,10 @@ MAINLOOP:
 
 MLREAD:
 
-; Each line's output starts a new page,
-; and ^W first recalls the newest line.
+; Each line's output starts a new page.
 
   ld hl,0
   ld (PgLine),hl
-  ld a,(HistHead)
-  ld (HistPos),a
   call SAVEDRV   ; the drive, at 0004h
   ld a,(SHOWN+1)
   or a
@@ -203,7 +200,7 @@ MLBARE:
   ld (STFLAG),a  ; save line origin
   jr nz,MLGOT    ; startup already
                  ; copied
-  ld a,$FF       ; ^W/^N and Up/Down
+  ld a,$FF       ; Up and Down
   ld (HFLAG),a   ; for this line alone
   ld de,CMDBUF
   ld c,10        ; 10: counted input

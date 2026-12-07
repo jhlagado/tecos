@@ -873,14 +873,6 @@ DSPLD:
   call SVCGO
   ret nc         ; installed
   call CONRST    ; restore current mode
-  ld hl,VDPMSG   ; VDP? status word,
-  ld a,(CMDFCB+1)
-  cp 'V'         ; by the name's letter,
-  jr z,DSPWRD    ; no deeper stack
-  ld hl,GLCMSG   ; GLCD?
-
-DSPWRD:
-  call LCDWRD
   scf            ; refused
   ret
 
@@ -926,30 +918,9 @@ SVCGO:
   res 5,(hl)     ; CDLCW: CON LCD's
   ld a,(hl)
   and CDGLC+CDVDC
-  jr nz,WRDCLR   ; clear status only
+  ret nz
 
 CONSET:
-  call WRDCLR    ; clear ROM status word
   ld a,b         ; field and active mode
   jp CONSW
 
-; Clear the ROM's LCD row-3 status word
-; only while CDWRD marks it present.
-; Leave a program's replacement row
-; unchanged.
-; Keeps B. Carry stays clear if clear on
-; entry. Clearing the word always
-; returns carry clear. Clobbers AF and
-; HL.
-
-WRDCLR:
-  ld hl,CONDEV
-  bit 7,(hl)     ; CDWRD: ROM word
-  ret z          ; program row or empty
-  res 7,(hl)     ; clear ownership flag
-  push bc        ; save console mode
-  ld hl,VDCCLR   ; blank the status word
-  call LCD3
-  pop bc         ; LCD3 set B to the row
-  or a           ; LCD3 leaves carry set
-  ret
