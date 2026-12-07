@@ -33,8 +33,8 @@ the ROM only through the table. The build checks this order from the symbol tabl
 build publishes a copy as `dist/abi.inc`. Before calling the ROM, a program
 checks the signature and major version. A new major may renumber services.
 A program that uses an extension also checks the minimum minor version for
-that extension. For example, the starter shell requires minor 6 for paging
-and prompt output. The loader rejects format 3 services before `INIT`.
+that extension. For example, the starter shell needs minor 7 for script
+lines; on minor 6 it runs no scripts. The loader rejects format 3 services before `INIT`.
 
 | Address | Name | Contents |
 | --- | --- | --- |
@@ -94,14 +94,15 @@ older four-word table. An invalid nonzero HL returns `TN_EBAD` with carry and
 preserves the current hook. The handler preserves BC, IX and IY and changes DE.
 
 The CCP calls `LINE` at each prompt. Older shells can still pass their four-word
-table. ABI 5.6 reads only its first word. The ROM now keeps command history
-and pages output from `TYPE` and `DIR`. The starter shell uses the same pager
-and prompt through these calls. [Shell callback contract](shell.md#the-shell-hook)
+table. ABI 5.6 reads only its first word. The ROM keeps the editor and the history,
+pages `DIR`, and runs scripts. The starter shell uses the same pager, prompt
+and script lines through these calls. [Shell callback contract](shell.md#the-shell-hook)
 
 | C | Arguments | Result |
 | --- | --- | --- |
-| 19, `TN_PAGE` | E = output byte | Prints through the ROM pager. Carry set means the listing stopped. Ctrl+C also drops the rest of the command line. On the LCD's console a page is its four rows and the pause is the panel's blinking block, not `[more]`. |
+| 19, `TN_PAGE` | E = output byte | Prints through the ROM pager. Carry set means the listing stopped. Ctrl+C also drops the rest of the command line. On a screen a page is all its rows and the pause a block on the bottom-right cell, not `[more]`. |
 | 20, `TN_PRMPT` | E = drive number, 0 for A | Prints the drive and its volume label. Cold boot, mount and unmount update the label in RAM. |
+| 28, `TN_SCRPT` | DE = a 128-byte buffer | The open script's next line, zero-ended: at most 127 characters, the rest of a longer line read past, empty lines and `;` comments passed over. Carry clear: A = its origin, FFh for `STARTUP.CMD`, 0 for a typed `NAME.CMD`. Carry set: no script, or its end, which closes it. For a shell at its prompt; it reads the card. Added at ABI 6.7. |
 
 ## The registry
 
@@ -214,17 +215,18 @@ a jump whose target is above `PZTOP` and otherwise installs `EI; RETI`.
 | C | Hardware service | Arguments | Results | Stack | ROM |
 | ---: | --- | --- | --- | ---: | ---: |
 | — | Dispatcher, exits, table | | | 4 | 50 |
-| 0 | `INFO` | — | `B` devices: bit 0 matrix keyboard, 1 VDP (the cold probe), 4 VDP claimed (`HWBCLM`), 5 `CON LCD`'s choice (`HWBLCW`), 7 the ROM's word `VDP?` or `GLCD?` on LCD row 3 (`HWBWRD`); and the display that is the console, at most one of bit 2 the GLCD (`HWBGLCD`), 3 the LCD (`HWBLCD`) and 6 the VDP (`HWBVDC`), none for the serial terminal (ABI 6.6); `DE` ROM version; `L` console columns, `H` rows (0 for serial) | 6 | 24 |
-| 2 | `LCD` | `B` = row 0-3, `HL` → 20 characters | The row written; row 3 also clears `HWBWRD` | 10 | 44 |
+| 0 | `INFO` | — | `B` devices: bit 0 matrix keyboard, 1 VDP (the cold probe), 4 VDP claimed (`HWBCLM`), 5 `CON LCD`'s choice (`HWBLCW`), 7 always 0 (`HWBWRD`, the ROM's LCD word before ABI 6.7); and the display that is the console, at most one of bit 2 the GLCD (`HWBGLCD`), 3 the LCD (`HWBLCD`) and 6 the VDP (`HWBVDC`), none for the serial terminal (ABI 6.6); `DE` ROM version; `L` console columns, `H` rows (0 for serial) | 6 | 24 |
+| 2 | `LCD` | `B` = row 0-3, `HL` → 20 characters | The row written | 10 | 44 |
 | 3 | `VIDEO` | `B` = 1 claim the VDP, 0 give it back | Status 2 without a VDP | 12 | 81 |
 | 6 | `KEYS` | `HL` → 8-byte buffer | The 8 matrix rows, 1 for each key down | 4 | 15 |
 | | **Total** | | | | **214** |
 
 Numbers 9 to 14 are the volumes', the drivers' hook and the registry's, above and in
 `abi.inc`. Slot 15 (`TN_FONT`) returns `TN_EBAD` with carry. Services 16 to 20 are
-`TN_SHELL`, `TN_GLYPH`, `TN_PARSE`, `TN_PAGE` and `TN_PRMPT`. The dispatcher
+`TN_SHELL`, `TN_GLYPH`, `TN_PARSE`, `TN_PAGE` and `TN_PRMPT`, and 28 is
+`TN_SCRPT`. The dispatcher
 calls the glyph decoder, filename parser and key translator directly, skipping
-housekeeping. Numbers from 28 (`TN_COUNT`) to 255 return `TN_EBAD` with carry and preserve
+housekeeping. Numbers from 29 (`TN_COUNT`) to 255 return `TN_EBAD` with carry and preserve
 BC, DE and HL. Stack is the deepest measured use of the
 caller's stack below the return address.
 
@@ -388,6 +390,6 @@ Programs:
 For the <!-- media: rom-free -->614<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
 loading. The integer arithmetic once planned here was settled by what calls
 it: a 16 ÷ 16 divide (`DIV16`) is in the BDOS, where it splits record
-numbers into track and sector, and `PUTDEC` uses it; a multiply, a 32 ÷ 16
+numbers into track and sector; a multiply, a 32 ÷ 16
 divide and CRC-16 have no caller in the ROM and go in include files on the
 card, beside floating point and drawing. A disassembler does not fit.

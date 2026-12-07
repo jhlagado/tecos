@@ -300,9 +300,9 @@ All three are the ROM's, at the bare prompt and under the shell alike.
   Up and Down work only at a prompt: a program's line input ignores them.
 - The pager pauses a listing with the console's size: on serial one row before
   a full screen (80 by 24), at `[more]` on a row of its own; on the LCD, the
-  GLCD or the VDP after every row, before the line feed that would scroll the
-  first away, with a block on the bottom-right cell (on the LCD its blinking
-  cursor, [console.md](console.md#lcd)). Each prompt starts a new page. Any
+  GLCD or the VDP with all its rows written, before the line feed that would
+  scroll the first away, with a block on the bottom-right cell (on the LCD its
+  blinking cursor, [console.md](console.md#lcd)). Each prompt starts a new page. Any
   key goes on; Esc or Q stops the listing; ^C stops it and drops the rest of
   the line. The shell's `DIR` and `TYPE` page through it, as `TN_PAGE`.
 

@@ -70,11 +70,11 @@ the `/E` is only a tail, which `MON3.SVC` doesn't read.
 
 On the starter card it takes **12 pages**, 3,093 bytes as a file with its
 relocation data. The starter card loads `SHELL.SVC` first, so the word at
-`0006h` goes from `B100h` to `A500h`, and the TPA from 45,056 bytes to
-**41,984**. On a board with a VDP, where the starter card's
-`VDP.SVC` line loads the VDP's console too, it is `A200h`, a TPA of
-**41,216**, and on a board with the GLCD and no VDP, where its `GLCD.SVC`
-line loads the GLCD's, `A100h`, **40,960**. On the starter card with no
+`0006h` goes from `B400h` to `A800h`, and the TPA from 45,824 bytes to
+**42,752**. On a board with a VDP, where the starter card's
+`VDP.SVC` line loads the VDP's console too, it is `A500h`, a TPA of
+**41,984**, and on a board with the GLCD and no VDP, where its `GLCD.SVC`
+line loads the GLCD's, `A400h`, **41,728**. On the starter card with no
 shell, whose four drives take the bare ROM's word to `B935h`, it goes to
 `AD00h`, and the TPA from 47,157 bytes to 44,032. The monitor, its line buffer, its FCB, its saved page
 zero and its stack are all in those pages, above anything a MON-3 program may

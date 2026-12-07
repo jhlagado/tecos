@@ -50,8 +50,7 @@ After `CRT` or `VDP` a width sets the VDP's columns through the driver's table
 (`VDPWID`, version 3 of the "VDP" record); warm boot keeps the width and
 loading the driver sets 40. Any other width, a width after another name, or a
 display service that won't load, and the command is refused with nothing
-changed (`VDP?` or `GLCD?` on the LCD's row 3 when the LCD is not the
-console); but a line from `STARTUP.CMD` on a board without that display passes
+changed; but a line from `STARTUP.CMD` on a board without that display passes
 quietly, as a service's line for an absent device does, and a `:` line after
 it runs. `CON GLCD` in a startup line takes the GLCD even from the VDP, so the
 page's single display line decides. The BIOS acts on a change at the next
@@ -63,7 +62,7 @@ is always a console. Loading a display service ends `CON LCD`'s choice.
 | --- | --- | --- | --- |
 | FTDI serial, 4800 8N2 | in, out | always | Implemented |
 | Matrix keyboard | in | the board's Matrix configuration switch (port 03h bit 0) is on | Implemented |
-| HD44780 LCD, 20 × 4 | out | always, with the matrix keyboard for the console | Implemented, in the ROM: the console with the keyboard, else the banner and mounted drives at cold boot |
+| HD44780 LCD, 20 × 4 | out | always, with the matrix keyboard for the console | Implemented, in the ROM: the console with the keyboard, else cleared at cold boot |
 | ST7920 GLCD, 128 × 64 as 21 × 8 | out | the controller's busy flag clears, the matrix keyboard is fitted and `GLCD.SVC` is loaded | Implemented, `CON GLCD` |
 | VDP, 80 × 24 text (TEXT80) | out | the card answers at ports BEh/BFh, the matrix keyboard is fitted and `VDP.SVC` is loaded | Implemented, `CON VDP 80` |
 | VDP, 40 × 24 text | out | as above | Implemented, `CON VDP 40` |
@@ -151,8 +150,7 @@ The LCD's console is in the ROM. With the matrix keyboard fitted, cold boot
 sets `CON:` to `UC1:` before the banner: the banner, the volume list, DIAG's
 `R retry>` prompt if the card won't mount, and the prompt all appear on its
 four rows, with no file needed. With no matrix keyboard the console stays on
-serial and the LCD shows the banner and the mounted volumes, as a status
-display. A terminal user takes the console with `CON TTY`, or from cold boot
+serial, and the ROM clears the LCD and writes nothing more on it. A terminal user takes the console with `CON TTY`, or from cold boot
 with the Matrix switch off.
 
 The console keeps its 80 characters in `LCTEXT`, in the BIOS's state, and
@@ -166,8 +164,8 @@ column 0 of a blank row, so no blank row costs one of the four; a command that
 leaves the cursor in a row that still holds text, as Return alone does, gets
 its new line.
 
-The pager gives a listing all four rows: `TYPE` and `DIR` stop with the fourth
-row written, before the line feed that would scroll the first away, and the
+The pager gives a listing all four rows: `DIR` and the shell's `TYPE` stop
+with the fourth row written, before the line feed that would scroll the first away, and the
 controller's blinking block on the bottom-right cell marks the pause, in place
 of `[more]`, which would take a row. The block is not the underline the
 console's cursor uses, and it covers no text for good: on a full last row it
@@ -186,9 +184,9 @@ output changes only `LCTEXT`, and the give-back writes those rows, so a
 program's output while TBUG holds the panel appears when it lets go
 ([rom-services.md](rom-services.md)).
 
-When a display service takes the console the LCD is cleared and shows the
-banner on its top row, its status row 3 free for the ROM's `VDP?` and `GLCD?`
-words and `CARD?`.
+When a display service takes the console the LCD is cleared, and the ROM
+writes nothing more on it (ABI 6.7). A program may use it through hardware
+service `LCD`.
 
 ## GLCD
 
@@ -231,8 +229,8 @@ stack (see [rom-services.md](rom-services.md)). On a board with a VDP and the
 matrix keyboard, cold boot shows its banner and volumes on the LCD's console,
 and a `STARTUP.CMD` line naming `VDP.SVC` installs it at 40 columns and makes
 the VDP the console; with no such line the console stays on the LCD. `CON CRT:`
-and `CON VDP` load it too, and show `VDP?` on the LCD if it can't, which a
-display taking over clears. On a board with both displays whose `STARTUP.CMD`
+and `CON VDP` load it too, and are refused with nothing changed if it can't.
+On a board with both displays whose `STARTUP.CMD`
 loaded `GLCD.SVC` first, the line passes over it quietly, which takes none of
 the services' stack room (KE-200), and `CON VDP` then loads it and switches to
 it. Typed while the GLCD's console is in effect, `VDP.SVC` loads and gives way;
@@ -246,12 +244,12 @@ A program can claim the VDP with `TN_VIDEO` whether or not the driver is
 loaded: the claim needs only the cold probe. With no driver, the release
 restores nothing, so a program that drew on the VDP leaves its picture there.
 
-`TYPE` and `DIR`, the ROM's and the shell's, use the display size to pause
-with `[more]` one line short of a full screen, with or without the shell
-([shell.md](shell.md)); on the LCD's console a page is all four rows and the
-pause shows no word ([LCD](#lcd)). `DIR /W`, the ROM's listing, pads each name
-to 12 columns where two such columns fit, and on the LCD's 20 columns or the
-GLCD's 21 packs the names, a space between.
+`DIR` and the shell's `TYPE` and `DIR` page through the ROM's pager
+([shell.md](shell.md)): on serial it pauses at `[more]` one row short of 24;
+on a screen, the LCD, the GLCD or the VDP, a page is all its rows and the
+pause is a block on the bottom-right cell ([LCD](#lcd)). The ROM's `DIR`, and
+`DIR /W` under the shell, pack the names, `NAME.TYP` a space apart, each row
+taking names while the next fits.
 
 The display size is published in the table at `C003h` (the word at
 `INFO`, service 0, returns columns in L and rows in H), so programs such as an editor can lay out

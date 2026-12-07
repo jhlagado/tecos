@@ -19,7 +19,7 @@ CAVERNS
 ```
 
 The current executable is **37,888 bytes**, including its selected runtime.
-Compilation and play work with the shell and the VDP's driver resident (TPA 44,032 bytes); no UNLOAD
+Compilation and play work with the shell and the VDP's driver resident (TPA 44,800 bytes); no UNLOAD
 is needed. BAZC.RTL is required for compilation, not beside the running game.
 Use the VDP console at 80 columns and matrix keyboard input, as tested.
 Physical TEC-1G qualification remains outstanding.

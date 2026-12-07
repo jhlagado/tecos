@@ -14,9 +14,9 @@ ROM table at `C003h`.
   whose two halves, EXPAND 0 and EXPAND 1, share the window at
   `8000h–BFFFh`. CP/M programs get a TPA from `0100h` of 47,157 bytes on the
   starter card with nothing loaded, its four drives' vectors taken; the card's
-  `STARTUP.CMD` loads the shell, `SHELL.SVC`, which leaves 45,056 with the
-  LCD's console or the serial terminal, 44,288 with the VDP's driver too and
-  44,032 with the GLCD's.
+  `STARTUP.CMD` loads the shell, `SHELL.SVC`, which leaves 45,824 with the
+  LCD's console or the serial terminal, 45,056 with the VDP's driver too and
+  44,800 with the GLCD's.
   EXPAND 1 is Tecos's own: its block cache. Tecos says so at boot and stops if either half
   is missing.
 - An SD card holding a container of CP/M volumes, built and edited on a PC
@@ -202,18 +202,18 @@ refused, as Tecos refuses it, unless `--force` is given. Never change a card on 
 Tecos starts on the 20 × 4 LCD when the board's Matrix switch is on, from
 the banner on, with no file needed. The starter card's `STARTUP.CMD` then
 moves the console to the VDP where there is one, else to the GLCD where there
-is one. With the Matrix switch off it starts and stays on the serial terminal
-and shows the banner and volumes on the LCD: connect
+is one. With the Matrix switch off it starts and stays on the serial terminal,
+the LCD left clear: connect
 the FTDI port at 4800 baud, 8 data bits, no parity, 2 stop bits. `CON TTY`
 moves the console to the serial terminal; `CON VDP` loads `VDP.SVC` and moves
 it to the VDP, `CON GLCD` loads `GLCD.SVC` and moves it to the GLCD, and
 `CON LCD` moves it back to the LCD.
-CP/M commands in ROM: `DIR`, `TYPE`, `ERA`, `REN`, `CON`, `CD`, `B:`,
-and `UNLOAD`, which removes the last service loaded. The starter card loads the
-shell, `SHELL.SVC` ([docs/shell.md](docs/shell.md)), which adds the history (^W
-and ^N), `COPY`, `DEL` (another name for `ERA`), `SERVICES`, which lists the
-services loaded, `[more]` in `TYPE` and `DIR`, `DIR` with each file's size,
-`CLS`, `ECHO`, `PAUSE` and `.CMD` scripts. The starter card has four drives:
+CP/M commands in ROM: `DIR`, `CON`, `CD`, `B:`, `CLS`, `ECHO`, `PAUSE` and
+`UNLOAD`, which removes the last service loaded, with the line editor, the
+history on Up and Down, `[more]` and `.CMD` scripts. The starter card loads the
+shell, `SHELL.SVC` ([docs/shell.md](docs/shell.md)), which adds `TYPE`, `ERA`,
+`REN`, `COPY`, `DEL` (another name for `ERA`), `SERVICES`, which lists the
+services loaded, `DIR` with each file's size, and lines of several commands. The starter card has four drives:
 A: holds a themed system volume, SYSTEM at boot or ASM, BASIC, MON3 or GAMES,
 each with the shell, `VDP.SVC`, `GLCD.SVC`, TED and the TBUG debugger; B: holds WORK, the
 2 MiB work disk; and C: and D: are spares. `CD ?` lists the volumes, `CD NAME`
@@ -268,12 +268,11 @@ program that has claimed the display and stops on an error gives it back
 first, so its message shows. A command that names a `.COM` file runs it, and
 `NAME.SVC` installs a service.
 `A:STARTUP.CMD` runs after a reset, recognised or not, and never on an ordinary
-exit, from the volume selected as A:: the ROM runs its first line, and a shell
-that line loads runs the rest; a keypad key held from reset until the
+exit, from the volume selected as A:: the ROM runs every line, with or
+without a shell; a keypad key held from reset until the
 prompt skips it, and the console stays where cold boot put it. If the card is
-missing or invalid the LCD shows `CARD?`, and a diagnostic prompt on the console,
-the VDP or the serial terminal, shows the error code and offers a retry. A
-good retry clears the word.
+missing or invalid a diagnostic prompt on the console, the LCD or the serial
+terminal, shows the error code and offers a retry.
 
 Do not press the hex keypad while a CP/M program is running; see
 [docs/compatibility.md](docs/compatibility.md).

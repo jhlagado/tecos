@@ -62,7 +62,7 @@ function hits(m, pc, f, test = () => true) {
 /** Whether the line and all it started are done: no piece, script or startup file left. */
 function quiet(m, s = sym) {
   const p = pageOf(m);
-  return !p || (word(m, p + s.LPOS) === 0 && m.read(p + s.SOPEN) === 0 && m.read(p + s.STSKIP) === 0);
+  return !m.read(m.sym("SOPEN")) && (!p || word(m, p + s.LPOS) === 0); // no script open in the ROM, no piece left in the shell
 }
 /** Type LINE and run until it and every line it started are done. */
 function runAll(m, line, s) {
@@ -231,11 +231,11 @@ test("S2-7 cd of the script's drive", () => {
   assert.match(run(m, "CD"), /\r\nA:SYSTEM\r\n/);
 });
 
-/** A script of more than one record that changes drive: what of it runs, under SHELL (a variant's file and symbols). */
-function driveChangeScript(shell) {
+/** A script of more than one record that changes drive: what of it runs, under the shell, on ROM (a mutant's image and symbols). */
+function driveChangeScript(rom) {
   const lines = ["ECHO one", "B:", ...Array.from({ length: 4 }, (_, i) => `; ${"-".repeat(60)} ${i}`), "ECHO two", "A:"];
-  const m = machine({ files: { "S.CMD": script(...lines) }, shell: shell?.file });
-  return runAll(m, "S.CMD", shell?.symbols);
+  const m = machine({ files: { "S.CMD": script(...lines) }, opts: rom ?? {} });
+  return runAll(m, "S.CMD");
 }
 
 test("S2-7 drive change in a script", () => {
@@ -243,14 +243,19 @@ test("S2-7 drive change in a script", () => {
   assert.match(t, /one\r\n[\s\S]*B:WORK>[\s\S]*two\r\n[\s\S]*A:SYSTEM>$/, "every line from the script's own drive");
 });
 
-test("S2-7 mutant: M5, the script's FCB left on drive 0, reads its next record from the new drive", async () => {
-  const v = await shellVariant([["  ld a,(SFCB)\n  or a\n  jr nz,CS1      ; a drive named", "  ld a,1\n  or a\n  jr nz,CS1"]]);
-  assert.doesNotMatch(driveChangeScript(v), /two\r\n/);
+test("S2-7 mutant: M5, the script's FCB left on drive 0, reads its next record from the new drive", () => {
+  // CMDSCR's JR NZ,CMDS1 made JR: a NAME.CMD with no drive keeps drive 0.
+  const rom = romMutant((b, at) => { b[find(b, at("CMDSCR"), [0x7e, 0xb7, 0x20, null], 24) + 2] = 0x18; });
+  assert.doesNotMatch(driveChangeScript(rom), /two\r\n/);
 });
 
-test("S2-7 mutant: without the script-drive refusal, CD of the script's own drive is taken", async () => {
-  const v = await shellVariant([["  jr nz,CDHAND   ; another drive", "  jr CDHAND"]]);
-  const m = machine({ files: { "G.CMD": script("CD A:GAMES", "ECHO after") }, shell: v.file });
+test("S2-7 mutant: without the script-drive refusal, CD of the script's own drive is taken", () => {
+  // RCDNAM's JP Z,BADCMD after CP B made NOPs.
+  const rom = romMutant((b, at) => {
+    const i = find(b, at("RCDNAM"), [0xb8, 0xca, null, null], 32);
+    b.fill(0, i + 1, i + 4);
+  });
+  const m = machine({ files: { "G.CMD": script("CD A:GAMES", "ECHO after") }, opts: rom });
   m.mark = m.output.length;
   m.type("G.CMD\r");
   m.runUntil(() => m.ready() && P.test(m.text(m.mark)), 900_000_000, "the script");
@@ -390,11 +395,11 @@ test("S2-9 summary", () => {
 
 test("S2-9 free", () => {
   const m = sized();
-  const free = /\r\n(\d+) free on A:SYSTEM\r\n/.exec(listing(m, "DIR"));
-  assert.ok(free);
-  const k = /(\d+)K free/.exec(listing(m, "DIR /W"));
-  assert.equal(+free[1], +k[1] * 1024, "BDOS 46's records times 128, DIR /W's K free times 1,024");
-  assert.match(run(m, "DIR B:BIG.DAT"), /\r\n\d+ free on B:WORK\r\n/, "the drive's volume");
+  assert.match(listing(m, "DIR"), /\r\n\d+ free on A:SYSTEM\r\n/);
+  // B: as the PC wrote it, untouched since: BDOS 46's records times 128 are the card's free blocks.
+  const free = /\r\n(\d+) free on B:WORK\r\n/.exec(run(m, "DIR B:BIG.DAT"));
+  assert.ok(free, "the drive's volume");
+  assert.equal(+free[1], volume(m.sdImage, "B").freeBytes(), "the card's free bytes");
 });
 
 /** WORK on B: with F00.DAT to F29.DAT of 200 bytes, a hidden HID.SYS and BIG.DAT of 100 KiB. */
@@ -431,7 +436,8 @@ test("S2-9 no file", () => {
 test("S2-9 dir /w", () => {
   const m = machine();
   const t = run(m, "dir /w");
-  assert.match(t, /K free/, "the ROM's wide listing");
+  assert.match(t, /^dir \/w\r\r\n\S+\.\S+ \S+/, "the ROM's wide listing: names packed, a space apart");
+  assert.doesNotMatch(t, /free/, "no sizes and no free space");
   assert.equal(rows(t).length, 0);
   assert.match(run(m, "DIR /X"), /\r\nDIR\?\r\n/, "another switch refused");
 });
@@ -453,7 +459,8 @@ test("S2-9 bare dir", () => {
   shellCard({}, { image, startup: [] });
   const m = shellMachine(image);
   const t = run(m, "DIR");
-  assert.match(t, /K free/, "with no shell, the ROM's DIR");
+  assert.match(t, /^DIR\r\r\n\S+\.\S+ \S+/, "with no shell, the ROM's DIR: names packed");
+  assert.doesNotMatch(t, /free/);
   assert.equal(rows(t).length, 0);
 });
 
@@ -527,14 +534,15 @@ test("S2-10 pause ^C", () => {
   assert.equal(r.code, 0xff00);
 });
 
-test("S2-10 mutant: MP, PAUSE ignoring ^C, runs the script's next line", async () => {
-  const v = await shellVariant([["  cp 3           ; ^C?\n  jp nz,BDONE    ; any key but ^C", "  cp $FF\n  jp nz,BDONE"]]);
-  const m = machine({ files: { "P.CMD": script("PAUSE", "ECHO two") }, shell: v.file });
+test("S2-10 mutant: MP, PAUSE ignoring ^C, runs the script's next line", () => {
+  // The ROM's PAUSE: CP 3 after its key made CP FFh.
+  const rom = romMutant((b, at) => { b[find(b, at("PAU1"), [0xfe, 0x03, 0xc2], 24) + 1] = 0xff; });
+  const m = machine({ files: { "P.CMD": script("PAUSE", "ECHO two") }, opts: rom });
   m.mark = m.output.length;
   m.type("P.CMD\r");
   m.runUntil(() => /\[more\]$/.test(m.text(m.mark)), 400_000_000, "PAUSE");
   m.type("\x03");
-  m.runUntil(() => m.ready() && quiet(m, v.symbols) && P.test(m.text(m.mark)), 900_000_000, "after ^C");
+  m.runUntil(() => m.ready() && quiet(m) && P.test(m.text(m.mark)), 900_000_000, "after ^C");
   assert.match(m.text(m.mark), /two\r\n/);
 });
 
@@ -590,13 +598,13 @@ test("S2-11 tpa figures", { timeout: 600_000 }, async () => {
   // A page higher again from ABI 6.6, the ROM's LCD console's RAM in the
   // BIOS's state in place of the GLCD's; a page lower from ABI 6.5, the ROM's
   // GLCD console's RAM in the BIOS's state.
-  assert.equal(tpa(["SHELL.SVC"]).tpa, 44288, "with the shell: eight pages (44,032 at ABI 6.5, 44,288 at ABI 6.2)");
-  assert.equal(tpa(["SHELL.SVC", "VDP.SVC"]).tpa, 43520, "and VDP.SVC, in three pages");
-  assert.equal(tpa(["SHELL.SVC", "MON3.SVC"]).tpa, 39424, "and MON3.SVC");
+  assert.equal(tpa(["SHELL.SVC"]).tpa, 45056, "with the shell: five pages (eight, 44,288, before ABI 6.7; 44,032 at ABI 6.5)");
+  assert.equal(tpa(["SHELL.SVC", "VDP.SVC"]).tpa, 44288, "and VDP.SVC, in three pages");
+  assert.equal(tpa(["SHELL.SVC", "MON3.SVC"]).tpa, 40192, "and MON3.SVC");
   // The three together on a VDP board, in three orders, the VDP the console.
   for (const [startup, typed] of [[["SHELL.SVC", "VDP.SVC", "MON3.SVC"], []], [["SHELL.SVC", "MON3.SVC", "VDP.SVC"], []], [["VDP.SVC"], ["SHELL.SVC", "MON3.SVC"]]]) {
     const r = tpa(startup, typed);
-    assert.deepEqual(r, { tpa: 38656, vdp: true, n: 3 }, startup.concat(typed).join(", "));
+    assert.deepEqual(r, { tpa: 39424, vdp: true, n: 3 }, startup.concat(typed).join(", "));
   }
 });
 
@@ -862,7 +870,7 @@ test("S2-11 mutant: MNC and MTW, as the bdos 11 cost sees them", { timeout: 600_
   // cycle counts: B's worst is held to 0.1 %, and MNC adds 0.27 % there.
   assert.ok(nativeB.nothing - 5313 <= 360); assert.ok(nativeB.worst / 8_861_930 - 1 <= 0.001);
   assert.ok(mnc.nothing - 5313 > 360, `MNC: ${mnc.nothing} T with nothing changed`);
-  assert.ok(mnc.worst / 8_861_930 - 1 > 0.001, `MNC logged on B:: ${mnc.worst}`);
+  assert.ok(mnc.worst / nativeB.worst - 1 > 0.001, `MNC logged on B:: ${mnc.worst} against ${nativeB.worst}`); // against this ROM's own, now under that figure
   assert.ok(nativeA.worst / 9_257_751 - 1 <= 0.05); assert.deepEqual(mtw, nativeA, "healthy polling is a recorded MTW timing nonkill");
   oneShellInputPass(nativePass); assert.equal(doubled.cut.passes.length, 2);
   assert.equal(doubled.finalCardSHA256, nativePass.finalCardSHA256);
@@ -1033,10 +1041,11 @@ test("S2-12 tpa", () => {
   // 119 bytes more from ABI 6.6: the ROM's LCD console's RAM in the BIOS's
   // state, and 8 more of CCP stack, where the GLCD's was (47,038 and 44,800
   // before); 114 bytes less from ABI 6.5: the ROM's GLCD console's RAM in the
-  // BIOS's state, where the VDP's was (47,152 and 45,056 before).
+  // BIOS's state, where the VDP's was (47,152 and 45,056 before). The shell
+  // five pages from ABI 6.7 (eight, 45,056, before).
   assert.equal(word(bare, 6) - 0x100, 47_157, "bare: four 64-byte allocation vectors");
   const m = shellMachine(starterImage());
-  assert.equal(word(m, 6) - 0x100, 45_056, "with the eight-page startup shell");
+  assert.equal(word(m, 6) - 0x100, 45_824, "with the five-page startup shell");
 });
 
 /** A card of the drives field's absence, built from the starter recipe without it: its machine under the shell. */
@@ -1119,19 +1128,19 @@ test("S2-13 docs", () => {
   assert.doesNotMatch(recovery, /Only warm boot drops a flushed line that still fails/, "warm boot retains failed acknowledged data");
   const shell = flat("docs/shell.md");
   for (const s of ["`CD NAME`", "`CD D:NAME`", "`CD ?`", "`B:GAMES>`", "`C:>`", "`CLS`", "`ECHO text`", "`PAUSE`", "`DIR /W` is the fast listing", "a file over 32 KiB on a G2M or G8M volume", "is shown at the next prompt", "BDOS 14 and comes back with no warm boot", "Power off and on gives the card's own drives",
-    "a TPA of 45,056 bytes"])
+    "a TPA of 45,824 bytes"])
     assert.ok(shell.includes(s), `shell.md: ${s}`);
   const container = flat("docs/container-format.md");
   assert.match(container, /\| 15 \| 1 \| Reserved: written zero, never read/);
   assert.doesNotMatch(container, /--volume [^ ]*:wb/, "no :wb taught");
   const compat = flat("docs/compatibility.md");
-  for (const s of ["47,157 bytes", "45,056", "44,288", "44,032"]) assert.ok(compat.includes(s), `compatibility.md: ${s}`);
-  assert.doesNotMatch(compat, /46,564|45,568 is the least|47,152|47,038|44,800/, "the old ceiling's figures gone");
-  // The card's standalone MON3.SVC, twelve pages, under the eight-page shell,
+  for (const s of ["47,157 bytes", "45,824", "45,056", "44,800"]) assert.ok(compat.includes(s), `compatibility.md: ${s}`);
+  assert.doesNotMatch(compat, /46,564|45,568 is the least|47,152|47,038|44,288|44,032/, "the old ceiling's figures gone");
+  // The card's standalone MON3.SVC, twelve pages, under the five-page shell,
   // and with VDP.SVC's three pages or GLCD.SVC's four too.
-  assert.match(flat("docs/mon3.md"), /from `B100h` to `A500h`, and the TPA from 45,056 bytes to \*\*41,984\*\*/);
-  assert.match(flat("docs/mon3.md"), /it is `A200h`, a TPA of \*\*41,216\*\*/);
-  assert.match(flat("docs/mon3.md"), /`A100h`, \*\*40,960\*\*/);
+  assert.match(flat("docs/mon3.md"), /from `B400h` to `A800h`, and the TPA from 45,824 bytes to \*\*42,752\*\*/);
+  assert.match(flat("docs/mon3.md"), /it is `A500h`, a TPA of \*\*41,984\*\*/);
+  assert.match(flat("docs/mon3.md"), /`A400h`, \*\*41,728\*\*/);
   // The figures are measured ones: no doc speaks of a projection or of a qualification still to come.
   for (const n of ["README.md", "docs/shell.md", "docs/compatibility.md", "docs/memory-map.md", "docs/mon3.md"])
     assert.doesNotMatch(flat(n), /\bprojects? (word|A400h|text|41,|these)|projected|projections?\b|pending (current )?runtime|qualification must confirm|to be confirmed/i, `${n}: measured figures, stated plainly`);

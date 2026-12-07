@@ -198,19 +198,16 @@ never-ready install removed.
 
 ## Startup
 
-After a reset, recognised or not, and never on an ordinary exit, the ROM runs
-one line of `A:STARTUP.CMD`, if there is one, before the first prompt: the first
-line of its first record that is neither empty nor starting with `;`. The file
-isn't read again, so a warm boot doesn't repeat it. A line ends at CR or LF; ^Z,
-a zero or the record's end ends the file. The line runs its first 127
-characters, with the startup line's quiet paths below. It is echoed through BDOS
-function 9, so a `$` in it ends the echo, though the line runs whole. A
-127-character line and its CR and `$` take 129 bytes from `CMDTXT`: the `$` lands
-on `BOOTDRV`, which is rewritten before it is read.
-
-When that line installs `SHELL.SVC`, the shell reads the rest of the file, every
-record, and runs each line with the same quiet paths ([shell.md](shell.md)).
-Without the shell only the first line runs. The starter card's `STARTUP.CMD` is
+After a reset, recognised or not, and never on an ordinary exit, the ROM opens
+`A:STARTUP.CMD`, if there is one, as the script before the first prompt, and
+runs every line, with or without a shell: a line at a time, by record number,
+each echoed after the prompt. Empty lines and lines starting with `;` are passed
+over. A line ends at CR or LF; ^Z, a zero or the end of the last record ends
+the file. A line runs its first 127 characters, the rest read past, with the
+startup lines' quiet paths below. The file isn't opened again, so a warm boot
+doesn't repeat it, and a program a line runs comes back to the next line. A
+BDOS error reading the file closes it. Under the shell each line is split at `!`
+and `&` ([shell.md](shell.md)). The starter card's `STARTUP.CMD` is
 `SHELL.SVC`, then `VDP.SVC`, then `GLCD.SVC`.
 
 **The LCD needs no line.** When the matrix keyboard is fitted, cold boot sets
@@ -232,19 +229,12 @@ that default. On a board without a VDP the width line passes quietly, and on
 one without a GLCD a `CON GLCD` line. `PICO.SVC` lines from old cards are
 refused at their `INIT` and print `PICO.SVC?`, leaving nothing loaded.
 
-`CON CRT:` and `CON VDP` show `VDP?` on the LCD if `VDP.SVC` can't load, and
-`CON GLCD` `GLCD?` if `GLCD.SVC` can't, when the LCD is not the console; on
-the LCD's console the CCP prints the refused word, `CRT?`, `VDP?` or `GLCD?`,
-as for any refused command, and row 3 is the console's. A
-take clears it, as does a display service loading and giving way to the
-other's console. A word goes only if it is still there:
-a program's write to row 3 through hardware service `LCD` takes the row over, and no
-take clears it. A program writing the LCD's port directly is unseen. Where the
-ROM's console doesn't start, the banner and volumes go to the serial terminal and
-the LCD until a display's line runs. A card that won't mount shows `CARD?` on the
-LCD at every failure when the LCD is not the console, and DIAG's `R retry>`
-prompt on the console, the LCD or the serial terminal; `R` starts the status
-LCD again, so a good retry clears the word.
+`CON CRT:`, `CON VDP` and `CON GLCD` are refused with nothing changed if
+their service can't load; the CCP prints the refused word, `CRT?`, `VDP?` or
+`GLCD?`, as for any refused command. The ROM writes nothing on the LCD when it
+is not the console (ABI 6.7): a program may use it through hardware service
+`LCD`. A card that won't mount gives DIAG's `R retry>` prompt on the console,
+the LCD or the serial terminal.
 
 A board with no matrix keyboard keeps its console on serial, has an
 unprogrammed VDP until a program claims it, and refuses `VDP.SVC` and

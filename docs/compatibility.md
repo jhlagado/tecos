@@ -10,8 +10,8 @@ four 64-byte vectors, a page, while a four-drive card with a G8M volume needs fo
 board has the same with nothing loaded: the LCD's console is in the ROM and
 its RAM in the BIOS's state (KD-488). The VDP's driver takes three pages
 under the stub's page and the GLCD's four. The
-starter card loads `SHELL.SVC`, which takes eight pages there, leaving
-45,056, 44,288 with the VDP's driver too and 44,032 with the GLCD's. The CCP loads a `.COM` up to
+starter card loads `SHELL.SVC`, which takes five pages there, leaving
+45,824, 45,056 with the VDP's driver too and 44,800 with the GLCD's. The CCP loads a `.COM` up to
 the start of the page holding the word at `0006h`, so the largest it loads on
 the starter card with nothing loaded is 47,104 bytes (`0100h–B8FFh`), 53
 below the TPA: a program may use the rest. It reports version 2.2.
@@ -95,17 +95,17 @@ every return to the prompt is in area 0, whatever area a program set. Function
 uses areas while it runs still works. The one consequence is that files a
 program leaves in another area cannot be listed, erased or run from the
 prompt. Named volumes and `CD` are the way to keep groups of files apart.
-`SUBMIT` is not supported; `.CMD` scripts are `SHELL.SVC`'s.
+`SUBMIT` is not supported; `.CMD` scripts are the ROM's.
 
 `SHELL.SVC`, a resident service on the starter card and the first line of its
 `STARTUP.CMD`, takes the prompt through the ROM's shell hook and adds what the
-ROM's CCP leaves to a power user's shell ([shell.md](shell.md)): `COPY`,
-`DEL`, `SERVICES`, `ECHO`, `PAUSE`, lines of several commands and `.CMD`
-scripts. The ROM's CCP itself keeps the history, the pager, `CLS` and the
-volume in the prompt. With no shell, after a reset with a key held for one,
-`!` and `&` are ordinary characters, `COPY`, `DEL` and `SERVICES` are names
-like any other, a typed `NAME.CMD` is rejected and only the first line of
-`STARTUP.CMD` runs.
+ROM's CCP leaves to a power user's shell ([shell.md](shell.md)): `TYPE`,
+`ERA`, `REN`, `COPY`, `DEL`, `SERVICES`, `DIR` with sizes and free space, and
+lines of several commands. The ROM's CCP itself runs `.CMD` scripts and every
+line of `STARTUP.CMD`, and keeps the editor, the history, the pager, `ECHO`,
+`PAUSE`, `CLS` and the volume in the prompt. With no shell, after a reset with
+a key held for one, `!` and `&` are ordinary characters, `TYPE`, `ERA` and
+`REN` are refused, and `COPY`, `DEL` and `SERVICES` are names like any other.
 
 Under the shell a line of up to 127 characters, typed, from a script, from
 `STARTUP.CMD` or from function 47, is split into pieces. `!` always separates,
@@ -143,23 +143,21 @@ leave the code at 0, and the line goes on. The shell's built-ins:
 - `SERVICES` lists the services loaded, each with its pages.
 The ROM's CCP, with or without the shell:
 
-- `TYPE` and `DIR` pause with `[more]` when the screen fills; on the LCD's
-  console after all four rows, with the panel's blinking block for `[more]`.
-- The prompt keeps a history of the lines typed at it. ^W puts the line before
-  in the buffer, erasing the one shown, and ^N the line after; past the newest
-  the line is empty. The line recalled can be edited and sent like a typed one.
-  The history is a 96-byte ring in the ROM's workspace, kept by warm boot and
-  emptied by a reset. A line equal to the newest is not stored again, and nor is
-  one holding a 0. Programs receive ^W and ^N as characters in the buffer,
-  and their lines are not kept.
-- Function 10 consumes terminal navigation escape bytes without storing or
-  echoing them. At the prompt, bare or the shell's, plain Up/Down recalls
-  older/newer commands through the ^W/^N history. Program line input ignores
-  navigation; raw character input retains it. A lone Escape
-  is ignored. `ESC [` and `ESC O` start CSI and SS3 sequences, so manually
-  typed text with those prefixes is interpreted the same way. CR and editing
-  controls recover from an unfinished sequence. Raw BIOS and BDOS character
-  input keep their existing byte behaviour (`docs/console.md`).
+- `DIR`, and the shell's `TYPE`, pause with `[more]` when the screen fills; on
+  a screen after every row, with a block on the bottom-right cell for `[more]`.
+- The prompt keeps a history of the lines typed at it, newest first, in 95
+  bytes of the ROM's workspace, kept by warm boot and emptied by a reset. Up
+  shows an older line and Down a newer one; past the newest the line is empty.
+  The line recalled can be edited and sent like a typed one. A line of more
+  than 93 characters is not kept, nor an empty one; a repeat is kept again.
+  Programs' lines are not kept.
+- Function 10 reads a terminal key's escape sequence, `ESC [` or `ESC O`, its
+  digits and `;`, and its final byte, as one key, stored and echoed nowhere:
+  Left and Right move the cursor, Up and Down recall the history at a prompt,
+  and the rest are ignored, as Up and Down are in a program's line. Text typed
+  with those prefixes is read the same way. A lone Esc is dropped and the key
+  after it read as itself. Raw BIOS and BDOS character input keep their bytes
+  (`docs/console.md`).
 
 In ROM too:
 
@@ -167,20 +165,15 @@ In ROM too:
   as `MON3.SVC`'s and `SHELL.SVC`'s do; typed again, it enters the copy that is
   in (`docs/services.md`). `UNLOAD` removes the lowest. A `.DRV` name is no
   longer a service: `NAME.DRV` produces `NAME.DRV?` before loading any COM.
-  A bare name tries COM, then SVC, then CMD: the ROM's prompt tries COM and
-  SVC, and the shell adds CMD scripts. A ROM or shell built-in keeps
+  A bare name tries COM, then SVC, then CMD, with or without the shell; a
+  script's own lines open no other script. A ROM or shell built-in keeps
   precedence, so a script named `TYPE.CMD` is run only by its full name.
-  Explicit extensions select only their stated type. A card saved before the
-  eighteen-page shell keeps the `SHELL.SVC` it holds, which runs a script only
-  by its full `NAME.CMD`; a bare name goes to the ROM, which tries COM then SVC.
-  The full COM, SVC, CMD order and the built-in precedence need the new shell:
-  back the image up, then choose New starter card to take it. Nothing on a
-  saved card is replaced silently.
-- After a reset, recognised or not, and not on an ordinary exit, the first line
-  of `A:STARTUP.CMD` that is neither empty nor a `;` comment runs before the
-  first prompt, from the first record, on the volume on A:; a keypad key held
-  through reset skips it. A shell it loads runs the rest. `docs/services.md` and
-  `docs/shell.md` have the rules.
+  Explicit extensions select only their stated type.
+- After a reset, recognised or not, and not on an ordinary exit, every line of
+  `A:STARTUP.CMD` that is neither empty nor a `;` comment runs before the first
+  prompt, on the volume on A:, with or without a shell; a keypad key held
+  through reset skips the file. `docs/services.md` and `docs/shell.md` have the
+  rules.
 
 In the bare ROM CCP and under `SHELL.SVC`, `CD ?` lists the card's named
 directories and their drives. `CD NAME` selects one on the current drive,
@@ -273,13 +266,13 @@ and run.
 
 ## Known incompatibilities
 
-- **`[more]`** (the shell's). The key is tested with `AND DFh`, so `#` and `;` stop a listing as
+- **`[more]`** (the ROM's pager). The key is tested with `AND DFh`, so `#` and `;` stop a listing as
   ^C, Esc and Q do.
 - **TPA ceiling.** Programs that assume a BDOS at a fixed high address, or
   more than 46,389 bytes of TPA, may fail; how much a card gives depends on
   its drives and what is loaded. Measured on the starter card: 47,157 bare,
-  45,056 with the shell, 44,288 with the shell and the VDP's driver, and
-  44,032 with the shell and the GLCD's.
+  45,824 with the shell, 45,056 with the shell and the VDP's driver, and
+  44,800 with the shell and the GLCD's.
 - **BDOS internals.** Programs that patch the BDOS or BIOS code fail: both are
   in ROM. The BIOS jump table in RAM is the place to hook. The one BDOS call
   that does not go through it is the check for `^S` while the BDOS writes,

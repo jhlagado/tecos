@@ -1697,10 +1697,10 @@ test("KG68 docs agree", async () => {
   // MON3.SVC's pages go below page B9h.
   const bare = (0xb9 - cardPages) << 8;
   assert.ok(mon3.includes(`bare ROM's word to \`B935h\`, it goes to \`${h4(bare)}\`, and the TPA from 47,157 bytes to ${tpa(bare)}`), "(0006h) and the TPA with no shell");
-  // With the shell: (0006h) is B100h with SHELL.SVC alone on the starter
-  // card, its eight pages, as shell2.test measures it, MON3.SVC's pages
+  // With the shell: (0006h) is B400h with SHELL.SVC alone on the starter
+  // card, its five pages, as shell2.test measures it, MON3.SVC's pages
   // lower, and VDP.SVC three pages or GLCD.SVC four lower still.
-  const shellTop = 0xb100;
+  const shellTop = 0xb400;
   const withMon3 = shellTop - cardPages * 0x100;
   assert.ok(mon3.includes(`from \`${h4(shellTop)}\` to \`${h4(withMon3)}\`, and the TPA from ${tpa(shellTop)} bytes to **${tpa(withMon3)}**`), "(0006h) and the TPA with the shell");
   assert.ok(mon3.includes(`\`${h4(withMon3 - 0x300)}\`, a TPA of **${tpa(withMon3 - 0x300)}**`), "and with VDP.SVC too");
