@@ -859,7 +859,7 @@ test("the web host: a card from before the shell with card 38's files gets SHELL
   a.write("STARTUP.CMD", Buffer.from("CON PICO 40\r\n\x1a", "latin1"));
   assert.equal(needsUpgrade(card, starter().recipe), true);
   const got = prepareCard(card, "tms", "40", starter().card);
-  assert.equal(got.note, "This card is from before the shell: the page gave it the starter card's SHELL.SVC and MON3.SVC, and put SHELL.SVC first in STARTUP.CMD. The page also added the starter card's GLCD.SVC and replaced its SAMPLE.ASM, SHELL.SVC, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
+  assert.equal(got.note, "This card is from before the shell: the page gave it the starter card's SHELL.SVC and MON3.SVC, and put SHELL.SVC first in STARTUP.CMD. The page also added the starter card's GLCD.SVC and replaced its SAMPLE.ASM, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
   const want = filesOf(starter().card, "A");
   for (const name of ["SHELL.SVC", "MON3.SVC", "GLCD.SVC", "VDP.SVC", "TBUG.SVC", "TBUG.HLP"]) assert.equal(filesOf(card, "A")[name], want[name], `the starter's ${name}`);
   assert.equal(startupOf(card), "SHELL.SVC\r\nCON VDP 40\r\n");

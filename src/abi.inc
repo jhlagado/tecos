@@ -365,8 +365,7 @@ EXRMV EQU 2
 ; ROM's GLCD console and 08h the
 ; retired clock flag. HWBLCW: CON LCD
 ; keeps UC1 on the LCD with GLCD.SVC
-; loaded. HWBWRD is never set: the ROM
-; writes no word on LCD row 3 (ABI 6.7).
+; loaded.
 
 HWBMTX EQU $01   ; matrix enabled
 HWBVDP EQU $02  ; cold VDP probe
@@ -375,7 +374,7 @@ HWBLCD EQU $08   ; LCD the console
 HWBCLM EQU $10   ; VDP claim held
 HWBLCW EQU $20   ; CON LCD's choice
 HWBVDC EQU $40   ; VDP the console
-HWBWRD EQU $80   ; retired: always 0
+HWBWRD EQU $80   ; LCD row 3 ROM word
 
 ; Version 2 VDP table offsets. Hold the
 ; claim before calling these direct

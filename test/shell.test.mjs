@@ -255,13 +255,14 @@ test("SH5 page", () => {
 
 test("SH5 no hook", () => {
   // With no shell the ROM still pages: DIR of 200 names on serial's 24
-  // rows waits at [more] after 23, then lists the rest.
+  // rows waits at [more] after 23 rows of names, the command's own row
+  // scrolled away, then lists the rest.
   const files = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`F${String(i).padStart(3, "0")}.DAT`, new Uint8Array(0)]));
   const m = bare(files);
   m.mark = m.output.length;
   m.type("DIR\r");
   const first = m.expect(/\[more\]$/, { maxCycles: 900_000_000 });
-  assert.equal(count(first, /\r\n/g), 23, "23 rows, then [more]");
+  assert.equal(count(first, /\r\n/g), 24, "the command's line end and 23 rows, then [more]");
   m.type(" ");
   const rest = m.expect(/\r\n[A-P](:\S*)?>$/, { maxCycles: 900_000_000 });
   assert.equal(count(first, /F\d{3}\.DAT/g) + count(rest, /F\d{3}\.DAT/g), 200, "and the rest");
