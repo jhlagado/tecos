@@ -8,12 +8,34 @@
 ; to its end. Left and Right move it,
 ; typing inserts and BS or DEL takes the
 ; byte before it. Enter returns A=CR and
-; ^C A=3, the cursor at the line's end.
+; ^C A=3, the cursor at the line's end;
+; Up returns C1h and Down C2h, the line
+; cleared and the cursor at its start.
 ; The cursor moves by BS, which crosses
 ; back to the row above, so a line may
 ; wrap. SHELL's record, version 1, gives
 ; this entry as its table's first word.
 ; Changes AF, BC, DE and HL.
+
+; Up or Down: the line cleared from the
+; screen, the cursor at its start.
+
+EDVERT:
+  pop de         ; out of the loop
+  push af
+  ld b,(hl)
+  ld a,8
+  call EDREP     ; to the start
+  call EDLEN
+  ld b,a
+  push bc
+  ld a,' '
+  call EDREP     ; cleared
+  pop bc
+  ld a,8
+  call EDREP     ; back
+  pop af
+  ret
 
 ; Enter or ^C: the cursor to the end.
 
@@ -49,6 +71,10 @@ EDLOOP:
   jr z,EDRGHT
   cp $C4         ; Left: ESC [ D
   jr z,EDLEFT
+  cp $C1         ; Up
+  jr z,EDVERT
+  cp $C2         ; Down
+  jr z,EDVERT
   cp ' '
   ret c          ; another control
   cp $7F
