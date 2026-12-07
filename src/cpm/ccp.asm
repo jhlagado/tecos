@@ -602,15 +602,20 @@ CMDSKIP:
   or a           ; Z at end
   ret
 
-; Require one unambiguous name at HL:
-; parse into CMDFCB, validate through
-; CPCHK and fall into ENDCHK for no
-; non-space remainder. Rejection enters
-; BADCMD nonlocally.
+; Call BDOS function n, the byte after
+; the CALL, on CMDFCB, and return past
+; that byte. Returned values follow
+; BDOS, including A=L and B=H.
+; READSRC's terminal CALL/byte/RET holds
+; one extra return word.
 
-ONENAME:
-  call CMDPARSE
-  call CPCHK     ; reject empty/wildcard
+DOSSEQ:
+  ex (sp),hl
+  ld c,(hl)
+  inc hl
+  ex (sp),hl
+  ld de,CMDFCB
+  jp BDOS
 
 ; Require only literal spaces after
 ; input HL. Return at zero. Otherwise
@@ -629,7 +634,7 @@ ENDCHK:
 ; PARSEFCB returns carry, FCBPARSE
 ; enters BADCMD. Otherwise return with
 ; HL at the delimiter. Empty/ambiguous
-; names need separate CPCHK/UNAMBIG
+; names need separate UNAMBIG
 ; validation.
 
 CMDPARSE:
@@ -698,7 +703,7 @@ PRTGO:
 LOADCOM:
   call DOSSEQ    ; inline open
                  ; descriptor
-  DB 15*2+0      ; 15: CMDFCB
+  DB 15          ; 15: CMDFCB
   inc a          ; FFh open -> Z
   scf
   ret z          ; carry/Z
@@ -759,7 +764,7 @@ LOADOK:
   ld (LOADTOP),hl
   call DOSSEQ    ; inline close
                  ; descriptor
-  DB 16*2+0      ; 16: CMDFCB
+  DB 16          ; 16: CMDFCB
   or a           ; ignore close result
   ret
 
@@ -814,5 +819,5 @@ READSRC:
   call BDOS
   call DOSSEQ    ; inline read
                  ; descriptor
-  DB 20*2+0      ; 20: CMDFCB
+  DB 20          ; 20: CMDFCB
   ret

@@ -285,3 +285,217 @@ PH1:
   daa            ; '0'-'9' or 'A'-'F'
   ld e,a         ; print it
   jp PUTC
+
+; TYPE, ERA and REN, as the ROM's were.
+; Each prints its line's CR LF only when
+; it prints something, as the ROM's
+; ended a quiet ERA or REN with no blank
+; line. A refusal names the operand, as
+; the ROM's did: PIECE is moved to it.
+
+; TYPE name: the file through the ROM's
+; pager to its 1Ah, read into 0080h.
+
+CMDTYPE:
+  call OVARG     ; folded, PIECE moved
+  call CRLF      ; after the line, HL kept
+  ld a,(hl)
+  or a
+  jr z,TYNO      ; no name: NO FILE
+  ld de,FCBONE
+  call CPNAME    ; one complete name
+  call ENDCHK
+  call SETDMA
+  call DOSSEQ
+  DB 15*2+0      ; open it
+  inc a
+  jr z,TYNO      ; FFh: NO FILE
+
+TY1:
+  call DOSSEQ
+  DB 20*2+0      ; the next record
+  or a
+  jr nz,TYEND    ; its end or an error
+  ld hl,DEFDMA
+
+TY2:
+  ld a,(hl)
+  cp $1A         ; the text's end
+  jr z,TYEND
+  ld e,a
+  push hl
+  call OPAGE     ; paged
+  pop hl
+  jr c,TYEND     ; stopped
+  inc l          ; 00h past the record
+  jr nz,TY2
+  jr TY1         ; the next record
+
+TYEND:
+  call DOSSEQ
+  DB 16*2+0      ; close it
+  jp BDONE
+
+; ERA pattern, and DEL: all eleven ? ask
+; ALL (Y/N)? first, and only a reply
+; starting Y or y deletes.
+
+CMDERA:
+  call OVARG     ; folded, PIECE moved
+  ld de,FCBONE
+  call OVPARS    ; the pattern
+  ld a,(de)      ; FCBONE+1
+  cp SPACE
+  jr z,OVBAD     ; no name
+  ex de,hl
+  ld b,11
+
+ER1:
+  ld a,(hl)
+  cp '?'
+  jr nz,ERDEL    ; not all ?
+  inc hl
+  djnz ER1
+  call CRLF
+  ld de,ALLQ
+  call PUTS
+  call CONIN
+  cp CR
+  jp z,BDONE     ; no reply: nothing
+  and $DF
+  ld b,a         ; the reply's first
+
+ER2:
+  push bc
+  call CONIN     ; to the CR
+  pop bc
+  cp CR
+  jr nz,ER2
+  ld a,b
+  cp 'Y'
+  jp nz,BDONE    ; not confirmed
+
+ERDEL:
+  call DOSSEQ
+  DB 19*2+0      ; delete
+  inc a
+  jp nz,BDONE    ; deleted
+
+OVNOF:
+  call CRLF
+
+TYNO:
+  ld de,NOFIL
+
+OVMSG2:
+  call PUTS
+  jp FAILED      ; code FF00h
+
+; The operand: the tail folded, then
+; past spaces, with PIECE at it for a
+; refusal. A is its first byte.
+
+OVARG:
+  push hl
+  call FOLD
+  pop hl
+  call SKIPSP
+  ld (PIECE),hl
+  ret
+
+; A name at HL into the FCB at DE, as
+; the ROM parses it, refused if bad,
+; empty or wild. OVPARS refuses only a
+; bad name or text after it, and
+; returns DE at the FCB's name.
+
+OVNAME:
+  call PARSEFCB
+  jr c,OVBAD
+  call UNAMBIG
+  ret nc
+
+OVBAD:
+  call CRLF      ; after the line
+  jp BADW
+
+OVPARS:
+  call PARSEFCB
+  jr c,OVBAD
+  call SKIPSP
+  or a
+  jr nz,OVBAD    ; text after it
+  ld de,FCBONE+1
+  ret
+
+; REN NEW=OLD: two complete names with
+; no blank around =. One drive named
+; is both's; two different are refused.
+; NEW is CFCB, OLD FCBONE.
+
+CMDREN:
+  call OVARG     ; folded, PIECE moved
+  cp '='
+  jr z,OVBAD     ; no NEW
+  ld de,CFCB
+  call OVNAME    ; NEW
+  ld a,(hl)
+  cp '='
+  jr nz,OVBAD    ; no =
+  inc hl
+  ld a,(hl)
+  cp SPACE+1
+  jr c,OVBAD     ; no OLD
+  cp '='
+  jr z,OVBAD
+  ld de,FCBONE
+  call OVNAME    ; OLD
+  call SKIPSP
+  or a
+  jr nz,OVBAD    ; text after it
+  ld hl,FCBONE
+  ld a,(CFCB)
+  or a
+  jr z,RN1       ; NEW's drive: OLD's
+  cp (hl)
+  jr z,RN2       ; the same drive
+  ld b,a
+  ld a,(hl)
+  or a
+  jr nz,OVBAD    ; two drives
+  ld (hl),b      ; OLD's drive: NEW's
+
+RN1:
+  ld a,(hl)
+  ld (CFCB),a
+
+RN2:
+  call SETDMA
+  call DOSSEQ
+  DB 17*2+1      ; NEW there?
+  inc a
+  jr nz,RNEX     ; it is
+  ld hl,CFCB
+  ld de,FCBONE+16
+  ld bc,12
+  ldir           ; NEW after OLD
+  call DOSSEQ
+  DB 23*2+0      ; rename
+  inc a
+  jp nz,BDONE    ; renamed
+  jp OVNOF       ; no OLD
+
+RNEX:
+  call CRLF
+  ld de,EXIST
+  jp OVMSG2
+
+; A key through BDOS 1, echoed.
+
+CONIN:
+  ld c,1
+  jp BDOS
+
+NOFIL:    DB    "NO FILE$"
+EXIST:    DB    "FILE EXISTS$"
+ALLQ:     DB    "ALL (Y/N)?$"

@@ -685,11 +685,11 @@ STBOOT:
   ldir
   call SETLB     ; 26: LOADBUF DMA
   call DOSSEQ    ; open descriptor
-  DB 15*2+0      ; 15: CMDFCB
+  DB 15          ; 15: CMDFCB
   inc a
   jr z,STBDMA    ; FFh: leave finished
   call DOSSEQ    ; read one record
-  DB 20*2+0      ; 20: CMDFCB
+  DB 20          ; 20: CMDFCB
   or a
   jr nz,STBDMA   ; NZ: leave finished
   inc a          ; one-based first byte

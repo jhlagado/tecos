@@ -1,6 +1,7 @@
 ; SHELL.SVC's overlay loader and the
-; ROM's name parser. DIR, COPY and
-; SERVICES are not resident: their code
+; ROM's name parser. DIR, COPY,
+; SERVICES, ERA, REN and TYPE are not
+; resident: their code
 ; is the overlay, at the back of the
 ; shell's own file, read into the TPA
 ; at OVBASE when one of them runs.
@@ -79,6 +80,18 @@ OVCOPY:
 
 OVSVC:
   ld a,6         ; SERVICES, entry 6
+  jr OVLOAD
+
+OVERA:
+  ld a,9         ; ERA and DEL, entry 9
+  jr OVLOAD
+
+OVREN:
+  ld a,12        ; REN, entry 12
+  jr OVLOAD
+
+OVTYP:
+  ld a,15        ; TYPE, entry 15
 
 ; Read the file the shell was
 ; installed by, on the drive and in the
@@ -87,8 +100,8 @@ OVSVC:
 ; says. Its stamp must be this shell's.
 ; The user and the DMA are put back. A
 ; DIR whose overlay can't be read goes
-; to the ROM's; COPY and SERVICES fail
-; with FF00h.
+; to the ROM's; the others fail with
+; FF00h.
 
 OVLOAD:
   push hl        ; the operand

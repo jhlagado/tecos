@@ -48,10 +48,6 @@ VDPKEY: DB "VDP     "
 
 CONHDR:
   DB "CON: ",'$'
-FILEEX:
-  DB "FILE EXISTS",'$'
-ALLQUERY:
-  DB "ALL (Y/N)?",'$'
 BADCHARS:
   DB "<>,;:[]%|()/",92
 

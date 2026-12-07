@@ -1,6 +1,5 @@
-; CCP DIR, paging, field output and
-; TYPE. ERA/REN/COPY and hex output
-; belong to ccpmut.asm.
+; CCP DIR and field output. TYPE, ERA
+; and REN are SHELL.SVC's.
 
 ; DIR [d:][name]: list the names of
 ; visible matches through the pager,
@@ -52,7 +51,7 @@ DIRREADY:
 DIRW80:
   ld (DIRNCOL),a ; the width
   call DOSSEQ    ; first public match
-  DB 17*2+0      ; 17: CMDFCB
+  DB 17          ; 17: CMDFCB
 
 ; Handle search result A: FFh ends.
 ; Otherwise slot 0..3 selects
@@ -157,7 +156,7 @@ DIRNAME:
 
 DIRNEXT:
   call DOSSEQ    ; public continuation
-  DB 18*2+0      ; 18: CMDFCB
+  DB 18          ; 18: CMDFCB
   jp DIRLOOP
 
 ; Finish DIR: STARTED ends the last
@@ -206,75 +205,9 @@ PUTTSK:
   djnz PUTTRIM   ; positive-B loop
   ret
 
-; TYPE name: require one unambiguous
-; complete reference. No operand or FFh
-; open result enters FILENO. Set
-; DMA=LOADBUF, initialise the pager and
-; stream 128-byte records, stopping
-; before 1Ah.
-
-CMDTYPE:
-  call ARGSKIP   ; missing operand
-  jr z,FILENO    ; NO FILE branch
-  call ONENAME   ; one complete name
-  call DOSSEQ    ; open descriptor
-  DB 15*2+0      ; 15: CMDFCB
-  inc a
-  jr z,FILENO    ; FFh open: NO FILE
-  call SETLB     ; record DMA LOADBUF
-
-; Read CMDFCB's next record through BDOS
-; 20. On zero set HL=LOADBUF and B=128
-; for the byte loop. Any nonzero
-; returned result enters TYPEEND without
-; distinguishing EOF/read error. Other
-; BDOS errors may abort nonlocally.
-
-TYPEREAD:
-  call DOSSEQ    ; sequential read
-  DB 20*2+0      ; 20: CMDFCB
-  or a
-  jr nz,TYPEEND  ; all nonzero statuses
-  ld hl,LOADBUF  ; record start
-  ld b,128       ; 128 byte counter
-
-; Print record bytes until 1Ah, detected
-; before output. Preserve BC/HL around
-; PGPUT, restoring count/pointer even on
-; carry abort. Carry enters TYPEEND.
-; Otherwise advance until the next
-; record.
-
-TYPEBYTE:
-  ld a,(hl)
-  cp $1A         ; 1Ah before output
-  jr z,TYPEEND
-  ld e,a
-  push bc        ; count across pager
-  push hl        ; pointer across pager
-  call pgPut     ; paged: carry stops
-  pop hl
-  pop bc
-  jr c,TYPEEND   ; carry after restore
-  inc hl
-  djnz TYPEBYTE  ; remaining record
-  jr TYPEREAD    ; next record
-
-; Attempt to close CMDFCB, ignoring its
-; ordinary result, then enter STARTED
-; for newline and command loop. This
-; handles text EOF, nonzero reads and
-; pager abort.
-
-TYPEEND:
-  call DOSSEQ    ; unchecked close
-  DB 16*2+0      ; 16: CMDFCB
-  jp STARTED     ; newline/prompt
-
 ; Report NOFILE through ERRGO: set
 ; PRGCODE=FF00h, print the message and
-; join STARTED. Includes missing TYPE
-; operand and FFh open.
+; join STARTED.
 
 FILENO:
   ld de,NOFILE

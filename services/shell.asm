@@ -436,15 +436,16 @@ SPEND:
   ld (LPOS),hl   ; nothing follows
   ret
 
-; COPY, DEL, SERVICES, CD, DIR, CLS,
-; ECHO and PAUSE are the shell's (SHTAB
-; holds each keyword, zero-ended, and
-; its handler, entered with HL after the
-; word). TYPE, ERA, REN, CON and UNLOAD
-; are the ROM's: their entries hand the
-; piece straight to it, so a script of
-; the same name is never found. A first
-; word of type CMD is a script. Only the first word is folded
+; COPY, DEL, SERVICES, CD, DIR, ECHO,
+; PAUSE, TYPE, ERA and REN are the
+; shell's (SHTAB holds each keyword,
+; zero-ended, and its handler, entered
+; with HL after the word). Any other
+; word goes to the ROM, which runs its
+; own commands and programs first and
+; hands back a name it finds no file
+; for. A first word of type CMD is a
+; script. Only the first word is folded
 ; to match them, so ECHO keeps the
 ; text's case: the ROM folds the rest of
 ; a piece it is handed, and a handler
@@ -597,18 +598,6 @@ HC1:
   jr nz,HC1      ; to the zero, copied
   jr BACK        ; to the ROM
 
-; DEL is ERA by another name: the ROM
-; runs it.
-
-CMDDEL:
-  ld hl,(PIECE)
-  ld (hl),'E'    ; rewrite the word
-  inc hl
-  ld (hl),'R'
-  inc hl
-  ld (hl),'A'    ; DEL becomes ERA
-  jr HAND
-
 ; A built-in's refusal: the word at
 ; PIECE up to a blank, then ?, as the
 ; ROM refuses a command.
@@ -714,7 +703,7 @@ SHTAB:
   DB "COPY",0
   DW OVCOPY
   DB "DEL",0
-  DW CMDDEL
+  DW OVERA
   DB "SERVICES",0
   DW OVSVC
   DB "CD",0
@@ -726,15 +715,11 @@ SHTAB:
   DB "PAUSE",0
   DW CMDPAU
   DB "TYPE",0
-  DW HAND
+  DW OVTYP
   DB "ERA",0
-  DW HAND
+  DW OVERA
   DB "REN",0
-  DW HAND
-  DB "CON",0
-  DW HAND
-  DB "UNLOAD",0
-  DW HAND
+  DW OVREN
   DB 0
 
 %INCLUDE "shellio.asm"
@@ -815,7 +800,8 @@ XEND EQU STKTOP
 XTRA EQU XEND-IMGEND
 CLRLEN EQU XEND-VARS-1
 
-; The overlay: DIR, COPY and SERVICES,
+; The overlay: DIR, COPY, SERVICES,
+; ERA, REN and TYPE,
 ; assembled for the TPA at OVBASE,
 ; above DIR's table at 0100h-223Fh. The
 ; build puts it at the back of the
@@ -823,7 +809,7 @@ CLRLEN EQU XEND-VARS-1
 ; its relocation list after OVEND, and
 ; writes OVHDR's stamp and record count
 ; and the shell's OVREC and OVSTMP. Its
-; table enters DIR, COPY and SERVICES.
+; table enters each command.
 
 OVBASE EQU $2300
 
@@ -834,6 +820,9 @@ OVNREC:   DB    0
   jp CMDDIR
   jp CMDCOPY
   jp CMDSVC
+  jp CMDERA
+  jp CMDREN
+  jp CMDTYPE
 
 %INCLUDE "shelldir.asm"
 %INCLUDE "shellcmd.asm"
