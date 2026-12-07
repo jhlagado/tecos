@@ -6,7 +6,7 @@
 ; rest of STARTUP.CMD, COPY, DEL,
 ; SERVICES, CD's script guard, DIR with
 ; sizes, ECHO and PAUSE. The ROM gives
-; it the pager, the history, CLS and
+; it the pager, CLS and
 ; the prompt's volume (ABI 5.6). Every
 ; other piece goes back to the ROM to
 ; run. The hook's contract,
@@ -36,7 +36,7 @@ FAILCODE EQU 255*256
 ; use: none on the BDOS's, BIOS's or
 ; CCP's: LINE moves at once to the
 ; shell's own stack, and the ROM keeps
-; the pager and the history.
+; the pager.
 
 HDR: DB 'D',SVCFMT,0,1
   DW 0,0,XTRA,0
@@ -60,8 +60,7 @@ ENTRY0:
   jr ENTRY
 
 ; The hook's table, one word, LINE: the
-; ROM pages and keeps the history
-; itself from ABI 5.6. It lies in the
+; ROM pages itself from ABI 5.6. It lies in the
 ; first page.
 
 TABLE: DW LINE
@@ -295,102 +294,27 @@ NEXT:
   ld a,(SORG)
   ld (LORG),a    ; the script's origin
   ld hl,LTXT     ; its first piece
-  jp FIRST
+  jr FIRST
 
 SEND:
   xor a
   ld (SOPEN),a   ; the script is done
   jr NEXT
 
-; A typed line through BDOS 10, the
-; first since LINE, so the ROM offers
-; its history's ^W and ^N.
+; A typed line, through the shell's own
+; editor: Left, Right, insert and
+; delete, without the ROM's history.
 
 TYPED:
-  call PROMPT    ; C: 11 and the label's
-  ld a,(CURDSK)  ; letters, for A: to D:
-  and $0F
-  cp 4
-  ld a,3         ; past D:, d:> alone
-  jr nc,TYW
-  ld a,c
-  sub 11-3       ; with d: and >
-
-TYW:
-  ld hl,LBUF
-  ld (hl),127    ; LBUF's capacity
-  inc hl
-  ld (hl),0      ; empty
+  call PROMPT
+  ld hl,127      ; LBUF's capacity,
+  ld (LBUF),hl   ; empty
   ld de,LBUF
   call EDIT
-
-; Up and Down bring the ROM's history
-; into the line; Enter keeps a line in
-; it; ^C on an empty line warm boots.
-
-TYKEY:
-  cp CR
-  jr z,TYDONE
-  cp 3
-  jr nz,TYHIST
-  ld e,'^'
-  call PUTC
-  ld e,'C'
-  call PUTC
-  jp 0
-
-TYHIST:
-  ld e,a         ; ^W older, ^N newer
-  ld b,0
-  ld c,TN_HIST
-  call TEC_SVC   ; HL the line
-  jr nc,TYCOPY
-  call EDLOOP    ; none: edit on
-  jr TYKEY
-
-TYCOPY:
-  ld (HRING),de  ; its end and start
-  ld de,LTXT
-  ld b,0
-
-TYC1:
-  ld a,(hl)
-  or a
-  jr z,TYC2      ; its end
-  ld (de),a
-  inc de
-  inc b
-  ld a,b
-  cp 127
-  jr z,TYC2      ; the buffer full
-  inc l
-  ld a,(HRING)
-  cp l
-  jr nz,TYC1
-  ld a,(HRING+1)
-  ld l,a         ; wrapped
-  jr TYC1
-
-TYC2:
-  ld hl,LBUF+1
-  ld a,(hl)      ; the count shown
-  ld (hl),b
-  call EDNEW
-  jr TYKEY
-
-TYDONE:
   ld e,CR
-  call PUTC      ; as BDOS 10 echoes it
-  ld hl,LBUF+1
-  ld b,(hl)
-  inc b
-  dec b
-  jr z,TYEND     ; an empty line
-  ld hl,LTXT
-  ld c,TN_HIST
-  call TEC_SVC   ; kept in the history
-
-TYEND:
+  cp e
+  jp nz,0        ; ^C: warm boot
+  call PUTC      ; CR, as BDOS 10 echoes
   ld hl,LBUF+1
   ld e,(hl)      ; the count
   ld d,0         ; DE = the count
@@ -815,8 +739,7 @@ BW2:
 ; ROM. It prints the blank line before
 ; its prompt, as after its own
 ; built-ins, and calls LINE again, so
-; the next piece runs from there and a
-; typed line has the history.
+; the next piece runs from there.
 
 FAILED:
   ld de,FAILCODE
@@ -966,24 +889,13 @@ LCOND EQU SAVSP+2
 ; which also holds a script's line. The shell's 48-byte
 ; stack is under STKTOP.
 
-; The line editor's: EDB its buffer, EDS
-; the start column, EDW the width (FFh
-; on serial), EDM the capacity it keeps
-; to, EDC the cursor, PROW and PCOL the
-; terminal's cursor, rows below the
-; start and column, and HRING the
-; history ring's end and start bytes.
+; The line editor's: EDB its buffer and
+; EDC the cursor.
 
 EDB EQU LCOND+1
-EDS EQU EDB+2
-EDW EQU EDS+1
-EDM EQU EDW+1
-EDC EQU EDM+1
-PROW EQU EDC+1
-PCOL EQU PROW+1
-HRING EQU PCOL+1
+EDC EQU EDB+2
 
-CLAIMD EQU HRING+2
+CLAIMD EQU EDC+1
 FCBBASE EQU CLAIMD+1
 OVDRV EQU FCBBASE+2
 OVUSR EQU OVDRV+1

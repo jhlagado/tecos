@@ -226,35 +226,6 @@ hstRecal:
   or a           ; NC: a line to show
   ret
 
-; TN_HIST: the prompt's history for a
-; shell's own line editor. B=0, E=17h
-; (^W) the older line or 0Eh (^N) the
-; newer: HL its first byte, and D and E
-; the low bytes of the ring's start and
-; end in HL's page, where the line
-; wraps from E to D; it ends at a zero.
-; Carry: none that way. B nonzero: keep
-; the line at HL, B bytes long, as BDOS
-; 10 at the prompt does. Each prompt
-; starts again from the newest.
-
-SVHIST:
-  ld a,b
-  or a
-  jr nz,.keep
-  ld c,e
-  call hstRecal
-  jp c,HWBAD     ; none that way
-  ld de,LOW(HistRing)*256+LOW(HistRing+HIST_LEN)
-  xor a
-  ret
-
-.keep:
-  ex de,hl       ; DE: the line
-  call hstStore
-  xor a
-  ret
-
 ; L back to the first byte of the line
 ; whose zero is at L. Changes AF.
 

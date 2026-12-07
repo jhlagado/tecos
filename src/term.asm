@@ -74,8 +74,9 @@ VTCOL:
 
 ; Control byte A=C: CR sets column 0, LF
 ; moves down without changing column.
-; BS moves left unless column is 0,
-; including from pending wrap.
+; BS moves left, from column 0 to the
+; last column of the row above, and
+; from pending wrap to the last column.
 ; HT reaches the next 8-column stop or
 ; last column. FF clears and homes but
 ; keeps region/attributes. ESC starts
@@ -116,7 +117,14 @@ VTBS:
 
 VTBS1:
   or a
+  jr nz,VTBS2
+  ld hl,VROW     ; column 0: the end of
+  or (hl)        ; the row above, if any
   ret z
+  dec (hl)
+  ld a,(VWID)
+
+VTBS2:
   dec a
   jr VTCOL
 

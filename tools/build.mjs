@@ -144,7 +144,7 @@ ${format.geometries.map(g => `GEO${g.name.slice(1)} EQU ${g.id}`).join("\n")}
 function checkAbi(at, rom) {
   const byte = (a) => rom[a - 0xc000];
   check(String.fromCharCode(byte(at("ABITAB")), byte(at("ABITAB") + 1), byte(at("ABITAB") + 2)) === "TNA", "the signature at ABITAB");
-  check(byte(at("ABIMAJ")) === 6 && byte(at("ABIMIN")) === 7, "ABI 6.7 at ABIMAJ and ABIMIN");
+  check(byte(at("ABIMAJ")) === 6 && byte(at("ABIMIN")) === 6, "ABI 6.6 at ABIMAJ and ABIMIN");
   check(at("OLDSVC") === 0xc008 && byte(at("OLDSVC")) === 0xc3 &&
     (byte(at("OLDSVC") + 1) | (byte(at("OLDSVC") + 2) << 8)) === at("HWSNO"), "the old ROM entry refuses calls");
   check(at("ABIEND") === at("OLDSVC") + 3 && at("ABIEND") - at("ABITAB") === 8, "the table is 8 bytes");
