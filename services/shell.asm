@@ -526,14 +526,18 @@ SCRCHK:
   jp CMDSCR
 
 ; A bare name the ROM found no COM or
-; SVC for (LINE's A bit 2) is NAME.CMD,
-; still parsed in CFCB since SCRCHK
-; handed it over. A name with a type
+; SVC for (LINE's A bit 2) is NAME.CMD.
+; It is parsed again: a file the ROM
+; read but refused may have overwritten
+; CFCB in the TPA. A name with a type
 ; is refused as the ROM refuses it. The
 ; search uses DMA 0080h, which script
 ; reads already reload between lines.
 
 NOTFND:
+  ld hl,(PIECE)
+  ld de,CFCB
+  call PARSEFCB  ; the name again
   ld a,(CFCB+9)
   cp SPACE
   jp nz,BADW     ; a type: not a script
@@ -765,38 +769,42 @@ LCOND EQU SAVSP+2
 ; FCBBASE: the FCB the parser fills.
 ; OVDRV and OVUSR: the drive, from 1,
 ; and the user the shell's file was
-; read from, for the overlay. CFCB
-; is COPY's destination, a script's
-; name and the overlay's file, SFCB the
-; open script, LBUF typed input: its
-; capacity, count and LTXT, the text,
-; which also holds a script's line. The shell's 48-byte
-; stack is under STKTOP.
+; read from, for the overlay. SFCB is
+; the open script, LBUF typed input:
+; its capacity, count and LTXT, the
+; text, which also holds a script's
+; line.
 
 CLAIMD EQU LCOND+1
 FCBBASE EQU CLAIMD+1
 OVDRV EQU FCBBASE+2
 OVUSR EQU OVDRV+1
-CFCB EQU OVUSR+1
-LBUF EQU CFCB+36
+LBUF EQU OVUSR+1
 LTXT EQU LBUF+2
+
+; CFCB and the shell's 48-byte stack
+; are in the TPA, between DIR's table,
+; which ends at 223Fh, and the overlay
+; at OVBASE: neither holds anything
+; from one LINE to the next, and the
+; TPA is free at a prompt. CFCB is
+; COPY's destination, a script's name
+; and the overlay's file.
+
+CFCB EQU $2240
+STKBOT EQU $22D0
+STKTOP EQU $2300   ; OVBASE
 
 ; DIR searches with CFCB, whose extent
 ; byte is CFEX.
 
 CFEX      EQU   CFCB+12
 
-; SFCB lies under the stack: nothing but
-; an open script writes it, so a guard
-; laid there reads any overrun.
-
 SFCB      EQU   LBUF+130
-STKBOT    EQU   SFCB+36
-STKTOP    EQU   STKBOT+48
 
-; The extra RAM ends with the stack.
+; The extra RAM ends with SFCB.
 
-XEND EQU STKTOP
+XEND EQU SFCB+36
 XTRA EQU XEND-IMGEND
 CLRLEN EQU XEND-VARS-1
 

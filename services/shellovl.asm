@@ -20,30 +20,6 @@ PARSEFCB:
   ld c,TN_PARSE
   jp TEC_SVC     ; the ROM's parser
 
-; Carry if the FCB at FCBBASE has no
-; name, or a ? in its name or type.
-; HL and BC are kept.
-
-UNAMBIG:
-  push hl
-  push bc
-  ld hl,(FCBBASE)
-  inc hl
-  ld a,(hl)      ; the name's first
-  cp SPACE       ; blank: no name
-  jr z,UNA1      ; no name: Z, carry
-  ld bc,11       ; name and type
-  ld a,'?'       ; wild?
-  cpir           ; Z if a ? is found
-
-UNA1:
-  pop bc         ; restore
-  pop hl
-  scf            ; Z: carry, refused
-  ret z          ; refused
-  or a           ; NZ: clear carry
-  ret
-
 ; The handlers in SHTAB: each loads the
 ; overlay and enters it with HL after
 ; its word, at its entry in the

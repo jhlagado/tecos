@@ -499,3 +499,49 @@ CONIN:
 NOFIL:    DB    "NO FILE$"
 EXIST:    DB    "FILE EXISTS$"
 ALLQ:     DB    "ALL (Y/N)?$"
+
+; Overlay only, from here: the FCB check
+; and the name printer.
+
+; Carry if the FCB at FCBBASE has no
+; name, or a ? in its name or type.
+; HL and BC are kept.
+
+UNAMBIG:
+  push hl
+  push bc
+  ld hl,(FCBBASE)
+  inc hl
+  ld a,(hl)      ; the name's first
+  cp SPACE       ; blank: no name
+  jr z,UNA1      ; no name: Z, carry
+  ld bc,11       ; name and type
+  ld a,'?'       ; wild?
+  cpir           ; Z if a ? is found
+
+UNA1:
+  pop bc         ; restore
+  pop hl
+  scf            ; Z: carry, refused
+  ret z          ; refused
+  or a           ; NZ: clear carry
+  ret
+
+; B bytes at HL, each masked to seven
+; bits: a name, its spaces left out.
+
+PUTTRIM:
+  ld c,SPACE     ; spaces left out
+
+PT0:
+  ld a,(hl)      ; the next byte
+  and $7F
+  cp c           ; left out?
+  jr z,PTSK      ; a space: none
+  ld e,a
+  call PUTC      ; print it
+
+PTSK:
+  inc hl         ; on through the name
+  djnz PT0
+  ret

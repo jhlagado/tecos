@@ -247,25 +247,6 @@ PUTZ:
   inc hl
   jr PUTZ
 
-; B bytes at HL, each masked to seven
-; bits: a name, its spaces left out.
-
-PUTTRIM:
-  ld c,SPACE     ; spaces left out
-
-PT0:
-  ld a,(hl)      ; the next byte
-  and $7F
-  cp c           ; left out?
-  jr z,PTSK      ; a space: none
-  ld e,a
-  call PUTC      ; print it
-
-PTSK:
-  inc hl         ; on through the name
-  djnz PT0
-  ret
-
 ; DMA at 0080h.
 
 SETDMA:
