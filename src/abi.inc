@@ -1,4 +1,4 @@
-; Public Tecos ABI 6.6: TNA, major and
+; Public Tecos ABI 6.7: TNA, major and
 ; minor at C003h..C007h. Test TNA at
 ; ABITAB and major 6 at ABIMAJ before
 ; calling TEC_SVC. A new major may
@@ -19,7 +19,8 @@ ABITAB EQU $C003
 
 ABIMAJ EQU $C006
 
-; minor version, 6: the LCD's console
+; minor version, 7: TN_HIST for a
+; shell's line editor. 6: the LCD's console
 ; in the ROM, the VDP's in VDP.SVC and
 ; the GLCD's in GLCD.SVC, with TN_DRVR
 ; taking CRT and UC1 again, and INFO's
@@ -262,7 +263,10 @@ TN_PAGE EQU 19
 ; PROMPT: drive E as d:NAME, its
 ; volume label from the resident table.
 ; Cold boot, mount and unmount update
-; the table. Changes all.
+; the table. Changes all. From minor
+; 7, for A: to D:, C returns 11 plus
+; the label's letters shown, so a line
+; editor can find its start column.
 ; Added at ABI minor 6.
 
 TN_PRMPT EQU 20
@@ -289,6 +293,18 @@ TN_LBYTE EQU 24
 ; Write zero-terminated string HL at the current address. On return
 ; HL points to the terminator or the first unsent byte on timeout.
 TN_LSTR EQU 25
+
+; HIST: the prompt's history, for a
+; shell's line editor. B=0, E=17h older
+; or 0Eh newer: HL the line's first
+; byte; it wraps in HL's page from low
+; byte E to D and ends at a zero. Carry:
+; none that way. B nonzero: keep the B
+; bytes at HL. Each prompt starts again
+; from the newest. Added at minor 7.
+
+TN_HIST EQU 26
+
 
 ; TN_COUNT is the exclusive service
 ; bound, not callable. Failures return

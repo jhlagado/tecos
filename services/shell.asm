@@ -66,6 +66,16 @@ ENTRY0:
 
 TABLE: DW LINE
 
+; SHELL's registry record, version 1:
+; its table's first word is EDIT, the
+; line editor, for any program.
+
+SHREC: DW 0
+  DB "SHELL   ",1
+  DW SHETAB
+
+SHETAB: DW EDIT
+
 ; BC points at the eight-byte name the
 ; loader read the file by, the FCB's
 ; drive the byte before it. Refuse a
@@ -73,7 +83,7 @@ TABLE: DW LINE
 ; name in the record, and the drive and
 ; user for the overlay, clear the extra
 ; RAM and set ready last. Returns no
-; records: HL=0, A=0, NC. Clobbers BC
+; records: HL=SHREC, A=0, NC. Clobbers BC
 ; and DE.
 
 INIT:
@@ -113,7 +123,7 @@ IN1:
   ld (OVUSR),a   ; and its user
   ld hl,EXRDY
   set 0,(hl)     ; ready, bit 1 kept
-  ld hl,0        ; no records
+  ld hl,SHREC    ; the editor's record
   xor a          ; A=0 and NC
   ret            ; to the loader
 
@@ -285,7 +295,7 @@ NEXT:
   ld a,(SORG)
   ld (LORG),a    ; the script's origin
   ld hl,LTXT     ; its first piece
-  jr FIRST
+  jp FIRST
 
 SEND:
   xor a
@@ -297,12 +307,90 @@ SEND:
 ; its history's ^W and ^N.
 
 TYPED:
-  call PROMPT
-  ld a,127       ; LBUF's capacity
-  ld (LBUF),a    ; the capacity
+  call PROMPT    ; C: 11 and the label's
+  ld a,(CURDSK)  ; letters, for A: to D:
+  and $0F
+  cp 4
+  ld a,3         ; past D:, d:> alone
+  jr nc,TYW
+  ld a,c
+  sub 11-3       ; with d: and >
+
+TYW:
+  ld hl,LBUF
+  ld (hl),127    ; LBUF's capacity
+  inc hl
+  ld (hl),0      ; empty
   ld de,LBUF
-  ld c,10
-  call BDOS      ; with the history
+  call EDIT
+
+; Up and Down bring the ROM's history
+; into the line; Enter keeps a line in
+; it; ^C on an empty line warm boots.
+
+TYKEY:
+  cp CR
+  jr z,TYDONE
+  cp 3
+  jr nz,TYHIST
+  ld e,'^'
+  call PUTC
+  ld e,'C'
+  call PUTC
+  jp 0
+
+TYHIST:
+  ld e,a         ; ^W older, ^N newer
+  ld b,0
+  ld c,TN_HIST
+  call TEC_SVC   ; HL the line
+  jr nc,TYCOPY
+  call EDLOOP    ; none: edit on
+  jr TYKEY
+
+TYCOPY:
+  ld (HRING),de  ; its end and start
+  ld de,LTXT
+  ld b,0
+
+TYC1:
+  ld a,(hl)
+  or a
+  jr z,TYC2      ; its end
+  ld (de),a
+  inc de
+  inc b
+  ld a,b
+  cp 127
+  jr z,TYC2      ; the buffer full
+  inc l
+  ld a,(HRING)
+  cp l
+  jr nz,TYC1
+  ld a,(HRING+1)
+  ld l,a         ; wrapped
+  jr TYC1
+
+TYC2:
+  ld hl,LBUF+1
+  ld a,(hl)      ; the count shown
+  ld (hl),b
+  call EDNEW
+  jr TYKEY
+
+TYDONE:
+  ld e,CR
+  call PUTC      ; as BDOS 10 echoes it
+  ld hl,LBUF+1
+  ld b,(hl)
+  inc b
+  dec b
+  jr z,TYEND     ; an empty line
+  ld hl,LTXT
+  ld c,TN_HIST
+  call TEC_SVC   ; kept in the history
+
+TYEND:
   ld hl,LBUF+1
   ld e,(hl)      ; the count
   ld d,0         ; DE = the count
@@ -827,6 +915,7 @@ SHTAB:
   DB 0
 
 %INCLUDE "shellio.asm"
+%INCLUDE "shelled.asm"
 %INCLUDE "shellcd.asm"
 %INCLUDE "shellovl.asm"
 
@@ -877,7 +966,24 @@ LCOND EQU SAVSP+2
 ; which also holds a script's line. The shell's 48-byte
 ; stack is under STKTOP.
 
-CLAIMD EQU LCOND+1
+; The line editor's: EDB its buffer, EDS
+; the start column, EDW the width (FFh
+; on serial), EDM the capacity it keeps
+; to, EDC the cursor, PROW and PCOL the
+; terminal's cursor, rows below the
+; start and column, and HRING the
+; history ring's end and start bytes.
+
+EDB EQU LCOND+1
+EDS EQU EDB+2
+EDW EQU EDS+1
+EDM EQU EDW+1
+EDC EQU EDM+1
+PROW EQU EDC+1
+PCOL EQU PROW+1
+HRING EQU PCOL+1
+
+CLAIMD EQU HRING+2
 FCBBASE EQU CLAIMD+1
 OVDRV EQU FCBBASE+2
 OVUSR EQU OVDRV+1

@@ -165,7 +165,10 @@ SVTAB: DW HWSINFO,HWSNO
   DW HWSLWT
   DW HWSLCH
   DW HWSLST
-  DW HWSNO
+
+; 26: the prompt's history, ABI 6.7.
+
+  DW SVHIST
 
 ; 27: the LCD's state for a debugger, ABI 6.3.
 

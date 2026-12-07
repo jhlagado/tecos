@@ -405,8 +405,11 @@ export class Machine {
     const hflag = this.read(this.sym("HFLAG")) === 0xff;
     const shown = this.symbols.get("SHOWN");
     if (shown === undefined) return hflag;
-    if (this.lineBuf < 0) return false;
-    if (this.lineBuf === this.sym("CMDBUF")) return (this.read(shown) | this.read(shown + 1)) === 0;
+    const shell = (this.read(shown) | this.read(shown + 1)) !== 0;
+    // The shell edits its prompt's line itself, through no BDOS 10, while
+    // the ROM holds HFLAG for it.
+    if (this.lineBuf < 0) return shell && hflag;
+    if (this.lineBuf === this.sym("CMDBUF")) return !shell;
     return hflag;
   }
 
