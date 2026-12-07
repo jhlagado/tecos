@@ -4,7 +4,8 @@
 // SYSTEM on A:, WORK on B: as on the starter card, ARCHIVE on C:, read-only.
 // The logged drive is written behind and the others coalesce. The TPA is
 // filled with a pattern before the command and must hold it, but for the
-// overlay's records, which the shell reads in at 2300h; then ^C warm
+// overlay's records, which the shell reads in at 2300h, and the shell's work
+// FCB and stack at 2240h-22FFh, live at its prompt; then ^C warm
 // boots, so every line reaches the card, before the card is read. Emulator
 // evidence.
 
@@ -17,6 +18,9 @@ import { SHELL } from "./lib/shell.mjs";
 
 /** The overlay's records in the TPA: [first, past the last]. */
 const OVERLAY = [SHELL.overlay.base, SHELL.overlay.base + SHELL.overlay.records * 128];
+/** The shell's work FCB and stack in the TPA, live at its prompt: [CFCB, STKTOP]. */
+const LIVE = [SHELL.symbols.CFCB + 0x100, SHELL.symbols.STKTOP + 0x100];
+const kept = (a) => (a < OVERLAY[0] || a >= OVERLAY[1]) && (a < LIVE[0] || a >= LIVE[1]);
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const pattern = (n, seed) => Uint8Array.from({ length: n }, (_, i) => (i * 7 + seed * 31 + (i >> 7)) & 0xff);
@@ -67,10 +71,10 @@ function trial(line, setup = []) {
   for (const s of setup) run(m, s);
   const before = sha(image);
   const TPA = [0x0100, m.read(6) | (m.read(7) << 8)]; // below the shell's pages
-  for (let a = TPA[0]; a < TPA[1]; a += 1) m.write(a, tpaByte(a));
+  for (let a = TPA[0]; a < TPA[1]; a += 1) if (a < LIVE[0] || a >= LIVE[1]) m.write(a, tpaByte(a));
   const text = run(m, line);
   let tpaChanged = 0;
-  for (let a = TPA[0]; a < TPA[1]; a += 1) if ((a < OVERLAY[0] || a >= OVERLAY[1]) && m.read(a) !== tpaByte(a)) tpaChanged += 1;
+  for (let a = TPA[0]; a < TPA[1]; a += 1) if (kept(a) && m.read(a) !== tpaByte(a)) tpaChanged += 1;
   run(m, "\x03");
   assert.deepEqual(m.violations, []);
   return { image, text, tpaChanged, unchanged: sha(image) === before };

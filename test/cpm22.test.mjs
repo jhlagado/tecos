@@ -60,7 +60,7 @@ test("a sequential write that needs an extent with the directory full returns 1,
   assert.deepEqual(entries.map((e) => [e[12], e[15]]).sort((x, y) => x[0] - y[0]), [[0, 128], [1, 2]], "extents 0 and 1, and no other");
   assert.deepEqual([...disk.read("BIGFILE.DAT")], Array.from({ length: 130 }, (_, rec) => [...fill(rec)]).flat(), "every record on the card");
   r.warm();
-  assert.match(m.command("DIR BIGFILE.DAT"), /BIGFILE\.DAT \r\n1 file/);
+  assert.match(m.command("DIR BIGFILE.DAT"), /DIR BIGFILE\.DAT\r+\nBIGFILE\.DAT\r\n/);
 });
 
 test("a sequential write of 128 records makes one extent, not an empty second one", () => {

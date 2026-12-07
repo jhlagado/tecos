@@ -29,7 +29,8 @@ export const beforeLcdApi = (text) => text.replace(
   /^; Character LCD operations,[\s\S]*?\nTNLSTR EQU 25\n\n/m, "",
 ).replace(/^; One-record file I\/O,[\s\S]*?\nTNFILE EQU 26\n\n/m, "")
   .replace(/^; LCD state for a debugger,[\s\S]*?\nTNLSAV EQU 27\n\n/m, "")
-  .replace(/TNCOUNT EQU 2[678]/, "TNCOUNT EQU 22");
+  .replace(/^; SCRIPT: the open script's[\s\S]*?\nTNSCRPT EQU 28\n\n/m, "")
+  .replace(/TNCOUNT EQU 2[6789]/, "TNCOUNT EQU 22");
 
 /**
  * TEXT, an abi.inc, with ABI 6.6's display flags taken back (KD-488): HWBLCD

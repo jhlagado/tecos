@@ -20,6 +20,9 @@ const rom=readFileSync(root+'/build/tecos/tecos.rom');
 const symbols=symbolsFromD8(JSON.parse(readFileSync(root+'/build/tecos/tecos.d8.json')));
 const rows=[];
 const word=(m,a)=>m.read(a)|(m.read(a+1)<<8);
+// ROWS.COM prints the three rows through BDOS 9 (TYPE is the shell's): a
+// normal row, an adjacent row of M, and the first row reversed.
+const ROWS=Uint8Array.from([0x11,0x09,0x01,0x0e,0x09,0xcd,0x05,0x00,0xc9,...Buffer.from('\x1b[2J\x1b[H,;Qgjpqy{}\r\nMMMMMMMMMM\r\n\x1b[7m,;Qgjpqy{}\x1b[0m\r\n$','latin1')]);
 // A card with VDP.SVC on A: and STARTUP.CMD only if STARTUP is given: with
 // no GLCD the console is TTY until VDP.SVC is loaded.
 function card(startup){
@@ -27,7 +30,7 @@ function card(startup){
  const info=parseContainer(image),a=findVolume(info,'A'),disk=new CpmVolume(volumePayload(image,a),a.g);
  disk.write('VDP.SVC',VDP_SVC);
  if(startup!==undefined)disk.write('STARTUP.CMD',Buffer.from(startup+'\r\n\x1a'));
- disk.write('ROWS.TXT',Buffer.from('\x1b[2J\x1b[H,;Qgjpqy{}\r\nMMMMMMMMMM\r\n\x1b[7m,;Qgjpqy{}\x1b[0m\r\n\x1a'));
+ disk.write('ROWS.COM',ROWS);
  return image;
 }
 function boot(image,opts={tms:true,matrix:true,glcd:false},variant='combined'){
@@ -55,7 +58,7 @@ const expected=code=>{
 };
 test('VDP.SVC\'s raw default 40 and all VDP/GLCD aliases, reverse and row7 rendering on production media',()=>{
 const raw=card();const info=parseContainer(raw),a=findVolume(info,'A');
-assert.deepEqual(new CpmVolume(volumePayload(raw,a),a.g).list().map(f=>f.name).sort(),['ROWS.TXT','VDP.SVC']);
+assert.deepEqual(new CpmVolume(volumePayload(raw,a),a.g).list().map(f=>f.name).sort(),['ROWS.COM','VDP.SVC']);
 function rawDefault(m,image){
  const a=findVolume(parseContainer(image),'A');
  assert.ok(!new CpmVolume(volumePayload(image,a),a.g).list().some(f=>f.name==='STARTUP.CMD'),'raw default forbids startup injection');
@@ -75,7 +78,7 @@ for(const width of [32,40,80]){
  const mark=m.output.length;m.cpu.cpu.pc=0;
  m.runUntil(()=>m.ready()&&/A(:\S*)?>$/.test(m.text(mark)),200_000_000,'warm preservation');
  assert.equal(m.read(vdp(m,'VDWID')),width);
- m.command('TYPE ROWS.TXT');
+ m.command('ROWS');
  const text=',;Qgjpqy{}';
  for(let i=0;i<text.length;i++){
   assert.equal(m.cell(0,i),text.charCodeAt(i),'normal row and row-7 ink');
@@ -105,9 +108,9 @@ for(const width of [40,80]){
 }
 const glcdImage=new Uint8Array(readFileSync(root+'/dist/starter.img'));
 const gi=parseContainer(glcdImage),ga=findVolume(gi,'A');
-new CpmVolume(volumePayload(glcdImage,ga),ga.g).write('ROWS.TXT',Buffer.from('\x1b[2J\x1b[H,;Qgjpqy{}\r\nMMMMMMMMMM\r\n\x1b[7m,;Qgjpqy{}\x1b[0m\r\n\x1a'));
+new CpmVolume(volumePayload(glcdImage,ga),ga.g).write('ROWS.COM',ROWS);
 const g=boot(glcdImage,{tms:false,matrix:true,glcd:true});
-g.command('TYPE ROWS.TXT');
+g.command('ROWS');
 const text=',;Qgjpqy{}',pixels=g.tec1g.state.display.glcdCtrl.glcd;
 for(let row=0;row<3;row++)for(let col=0;col<text.length;col++){
  const code=row===1?77:text.charCodeAt(col)|(row===2?128:0);

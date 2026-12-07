@@ -60,9 +60,9 @@ test("AC12 version fields", () => {
   const page = inc.match(/\n; PAGE: E through the ROM's pager[\s\S]*?\nTNPRMPT EQU 20\n/)[0];
   assert.equal(sha(Buffer.from(abi5Declarations(beforeLcdApi(inc).replace(exrmv, "").replace(page, "").replace(/^; ASCII:[\s\S]*?\nTN_ASCII EQU 21\n\n/m, "").replace("TNCOUNT EQU 22", "TNCOUNT EQU 19")), "utf8")), LANDING.abi, "abi.inc's declarations as at TN_PARSE's landing (ABI 5.4), with EXRMV's block added at 5.5 and TN_PAGE's and TN_PRMPT's at 5.6");
   assert.match(inc, /^SVCFMT EQU 4$/m);
-  assert.equal(ABI.TN_COUNT, 28);
+  assert.equal(ABI.TN_COUNT, 29);
   const { rom } = romFor();
-  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 6], "TNA 6.6 with the RAM entry");
+  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 7], "TNA 6.7 with the RAM entry");
   assert.match(readText("tools/build.mjs"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
   assert.deepEqual([...SHELL_SVC.subarray(25, 28)], [0x45, 0x58, 1], "the execution record's version byte stays 1");
 });

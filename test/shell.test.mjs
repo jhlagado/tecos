@@ -17,6 +17,7 @@ import { GUARDS, HELLO, LINEP, SHELL, at, cardVariant, chain, code, count, execS
 import { setDisplayLine } from "../host/card.mjs";
 import { toLatin1 } from "../tools/lib/bytes.mjs";
 
+import { lineMax } from "./lib/line.mjs";
 import { pendingSayFiles, pendingSayFailure } from "./lib/pending-say.mjs";
 
 const HOOK = await hookSvc();
@@ -72,9 +73,9 @@ test("SH16 version fields", () => {
   assert.match(inc, /^SVCFMT EQU 4$/m);
   assert.equal(ABI.TN_SHELL, 16);
   assert.equal(ABI.TN_GLYPH, 17);
-  assert.equal(ABI.TN_COUNT, 28);
+  assert.equal(ABI.TN_COUNT, 29);
   const { rom } = romFor();
-  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 6], "TNA 6.6 has a RAM entry");
+  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 7], "TNA 6.7 has a RAM entry");
   for (const f of [SHELL.file, MON3.file, HOOK.file]) assert.deepEqual([...f.subarray(25, 28)], [0x45, 0x58, 1], "the record's version byte stays 1");
   assert.match(readFileSync(resolve(ROOT, "tools/build.mjs"), "utf8"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
 });
@@ -143,7 +144,7 @@ test("SH5 line at each prompt", () => {
   // A warm boot from a program: one LINE call too.
   m.mark = m.output.length;
   m.type("LINE\r");
-  m.runUntil(() => m.read(m.sym("LINMAX")) === 20 && m.waitingForInput(), 200_000_000, "LINE's input");
+  m.runUntil(() => lineMax(m) === 20 && m.waitingForInput(), 200_000_000, "LINE's input");
   m.type("\x03");
   m.runUntil(() => m.ready() && S.test(m.text(m.mark)), 200_000_000, "the prompt after ^C");
   assert.equal(calls(), n + 1);
@@ -187,7 +188,7 @@ test("SH5 line flags", () => {
   assert.equal(toLatin1(Uint8Array.from(Array.from({ length: 3 }, (_, i) => m.read(m.sym("CMDTXT") + i)))), "SAY", "the line at DE");
   m.mark = m.output.length;
   m.type("LINE\r");
-  m.runUntil(() => m.read(m.sym("LINMAX")) === 20 && m.waitingForInput(), 200_000_000, "LINE's input");
+  m.runUntil(() => lineMax(m) === 20 && m.waitingForInput(), 200_000_000, "LINE's input");
   m.type("\x03");
   m.runUntil(() => m.ready() && S.test(m.text(m.mark)), 200_000_000, "the prompt after ^C");
   assert.equal(hb(m, "FLAGS"), 2, "after ^C at a program's line input: bit 1");
@@ -223,12 +224,12 @@ test("SH5 zero bound", () => {
   assert.equal(m.read(m.sym("CMDTXT") + 127), 0, "the byte at the buffer's end is zero after the return");
 });
 
-/** The ROM's history ring as text, a dot for each zero. */
-const ring = (m) => String.fromCharCode(...Array.from({ length: 96 }, (_, i) => m.read(m.sym("HISTRING") + i) || 0x2e));
+/** The ROM's history as text, a dot for each zero. */
+const ring = (m) => String.fromCharCode(...Array.from({ length: 95 }, (_, i) => m.read(m.sym("HistBuf") + i) || 0x2e));
 
 test("SH5 history only after line", () => {
   // From ABI 5.6 the history is the ROM's: the first BDOS 10 after LINE keeps
-  // its line in HistRing, and a program's BDOS 10 keeps none.
+  // its line in HistBuf, and a program's BDOS 10 keeps none.
   const m = bare({ "LINE.COM": LINEP });
   at(m, "HOOK.SVC", { re: S });
   at(m, "SAY", { re: S });
@@ -236,43 +237,41 @@ test("SH5 history only after line", () => {
   inject(m, "LINE");
   m.mark = m.output.length;
   m.type("\r");
-  m.runUntil(() => m.read(m.sym("LINMAX")) === 20 && m.waitingForInput(), 200_000_000, "LINE's input");
+  m.runUntil(() => lineMax(m) === 20 && m.waitingForInput(), 200_000_000, "LINE's input");
   const before = ring(m);
-  m.type("QQ\x17\r");
+  m.type("QQ\x1b[A\r");
   m.runUntil(() => m.ready() && S.test(m.text(m.mark)), 200_000_000, "the prompt after LINE");
   assert.equal(ring(m), before, "a program's BDOS 10 keeps nothing");
 });
 
 test("SH5 page", () => {
-  // From ABI 5.6 the ROM pages TYPE and DIR itself: a shell's PAGE word is
-  // not called.
-  const long = Buffer.from(`${"abcdefghij".repeat(10)}\r\n\x1a`, "latin1");
-  const m = bare({ "L.TXT": long, "B.TXT": HELLO });
+  // From ABI 5.6 the ROM pages DIR itself: a shell's PAGE word is not called.
+  const m = bare({ "B.TXT": HELLO });
   at(m, "HOOK.SVC", { re: S });
   const p = hw(m, "PAGES");
-  assert.match(at(m, "TYPE L.TXT", { re: S }), /abcdefghij/);
-  at(m, "DIR", { re: S });
+  assert.match(at(m, "DIR", { re: S }), /B\.TXT/);
   assert.equal(hw(m, "PAGES"), p, "PAGE never called");
 });
 
 test("SH5 no hook", () => {
-  // With no shell the ROM still pages: 30 lines on serial's 24 rows wait at
-  // [more] after 23.
-  const long = Buffer.from(Array.from({ length: 30 }, (_, i) => `line ${i}\r\n`).join("") + "\x1a", "latin1");
-  const m = bare({ "L.TXT": long });
+  // With no shell the ROM still pages: DIR of 200 names on serial's 24
+  // rows waits at [more] after 23, then lists the rest.
+  const files = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`F${String(i).padStart(3, "0")}.DAT`, new Uint8Array(0)]));
+  const m = bare(files);
   m.mark = m.output.length;
-  m.type("TYPE L.TXT\r");
-  assert.equal(count(m.expect(/\[more\]$/, { maxCycles: 400_000_000 }), /line \d+/g), 23, "23 lines, then [more]");
+  m.type("DIR\r");
+  const first = m.expect(/\[more\]$/, { maxCycles: 900_000_000 });
+  assert.equal(count(first, /\r\n/g), 23, "23 rows, then [more]");
   m.type(" ");
-  assert.equal(count(m.expect(/\r\n[A-P](:\S*)?>$/, { maxCycles: 400_000_000 }), /line \d+/g), 7, "the rest");
-  assert.match(at(m, "DIR"), /L\.TXT/);
+  const all = m.expect(/\r\n[A-P](:\S*)?>$/, { maxCycles: 900_000_000 });
+  assert.equal(count(all, /F\d{3}\.DAT/g), 200, "the rest");
 });
 
 test("SH5 drop flag cleared", () => {
   const m = bare({ "LINE.COM": LINEP });
   m.mark = m.output.length;
   m.type("LINE\r");
-  m.runUntil(() => m.read(m.sym("LINMAX")) === 20 && m.waitingForInput(), 200_000_000, "LINE's input");
+  m.runUntil(() => lineMax(m) === 20 && m.waitingForInput(), 200_000_000, "LINE's input");
   m.type("\x03");
   m.runUntil(() => m.ready() && P.test(m.text(m.mark)), 200_000_000, "the prompt after ^C");
   assert.equal(m.read(m.sym("CHPOS")), 0, "the bare prompt clears the drop flag");
@@ -333,7 +332,7 @@ test("SH5 mutant: SVSHL without its check takes a table at E000h", () => {
   assert.equal(shown(m), 0xe000, "the mutant takes E000h");
 });
 
-test("SH5 mutant: SHLINE not clearing the history gate offers ^W to a program", () => {
+test("SH5 mutant: SHLINE not clearing the history gate keeps a program's line", () => {
   const mut = romMutant((b, s) => {
     const i = find(b, s("SHLINE") + 20, [0x36, 0x00, 0xc9], 40); // LD (HL),0; RET
     b[i] = b[i + 1] = 0;
@@ -343,7 +342,7 @@ test("SH5 mutant: SHLINE not clearing the history gate offers ^W to a program", 
   inject(m, "LINE");
   m.mark = m.output.length;
   m.type("\r");
-  m.runUntil(() => m.read(m.sym("LINMAX")) === 20 && m.waitingForInput(), 200_000_000, "LINE's input");
+  m.runUntil(() => lineMax(m) === 20 && m.waitingForInput(), 200_000_000, "LINE's input");
   m.type("QQ\r");
   m.runUntil(() => m.ready() && S.test(m.text(m.mark)), 200_000_000, "the prompt after LINE");
   assert.match(ring(m), /QQ\./, "the program's BDOS 10 line reached the history");
@@ -644,10 +643,11 @@ test("SH14 mutant: withoutDisplay keeping its : makes a kept piece a bad name", 
 const pages = (svc) => Math.ceil((svc.image + (svc.file[8] | (svc.file[9] << 8))) / 256);
 
 test("SH7 size", () => {
-  // Eight pages after the memory recovery (nine from ABI 5.6, the ROM keeping
-  // the pager and history; eleven, and a 128-byte ring of its own, before).
-  assert.ok(pages(SHELL) <= 8, `SHELL.SVC in 8 pages: ${SHELL.image} + extra`);
-  assert.ok(SHELL.image + (SHELL.file[8] | (SHELL.file[9] << 8)) <= 2048);
+  // Five pages from ABI 6.7, its stack in the TPA and scripts in the ROM
+  // (eight at 6.2; nine at 5.6, the ROM keeping the pager and history;
+  // eleven, and a 128-byte ring of its own, before).
+  assert.ok(pages(SHELL) <= 5, `SHELL.SVC in 5 pages: ${SHELL.image} + extra`);
+  assert.ok(SHELL.image + (SHELL.file[8] | (SHELL.file[9] << 8)) <= 1280);
   assert.equal(sym.RING, undefined, "no ring of its own");
 });
 
@@ -681,7 +681,7 @@ function entries(m, lo, hi) {
 function workload(m) {
   for (const l of ["DIR", "TYPE HELLO.TXT", "F &DIR", "F!DIR", "COPY HELLO.TXT C.TXT", "SERVICES", "S.CMD", "NOSUCH", "CH"]) at(m, l);
   m.mark = m.output.length;
-  m.type("\x17\x17\x0e\r");
+  m.type("\x1b[A\x1b[A\x1b[B\r");
   m.runUntil(() => m.ready() && P.test(m.text(m.mark)), 400_000_000, "a recalled line");
   m.mark = m.output.length;
   m.type("TYPE L.TXT\r");
@@ -719,9 +719,9 @@ test("SH7 declared stacks", () => {
 /** A VDP board with the matrix keyboard and no GLCD, whose STARTUP.CMD is LINES. */
 const vdpBoard = (lines) => shellMachine(shellCard({ "VDP.SVC": VDP_SVC, "MON3.SVC": MON3.file }, { startup: lines }), { matrix: true, tms: true, glcd: false, noWait: true });
 const names = (m) => owners(m).map((o) => o.name).reverse().join(",");
-// (0006h) with the shell, VDP.SVC and MON3.SVC: 9A00h with VDP.SVC's three
-// pages, as 9900h was with GLCD.SVC's four.
-const TPA_THREE = 0x9a00;
+// (0006h) with the shell, VDP.SVC and MON3.SVC: 9D00h with the shell's five
+// pages and VDP.SVC's three (9A00h with the shell's eight).
+const TPA_THREE = 0x9d00;
 
 test("SH7 with vdp and mon3", () => {
   {
@@ -756,12 +756,12 @@ test("SH7 with vdp and mon3", () => {
 
 test("SH7 tpa figures", () => {
   const m = shelled({ "MON3.SVC": MON3.file });
-  assert.equal(word(m, 6), 0xb000, "SHELL.SVC alone: TPA 44,800, eight pages at ABI 6.2 (nine at 5.6, eleven before)");
+  assert.equal(word(m, 6), 0xb400, "SHELL.SVC alone: TPA 45,824, five pages at ABI 6.7 (eight at 6.2, nine at 5.6, eleven before)");
   at(m, "MON3.SVC", { re: M3 });
-  assert.equal(word(m, 6), 0x9d00, "with MON3.SVC: 39,936");
+  assert.equal(word(m, 6), 0xa100, "with MON3.SVC: 40,960");
   const g = vdpBoard(["SHELL.SVC", "VDP.SVC"]);
   g.runUntil(() => g.ready() && g.read(g.sym("CONMOD")) === 1, 900_000_000, "the VDP's prompt");
-  assert.equal(word(g, 6), 0xad00, "with VDP.SVC, three pages: 44,288");
+  assert.equal(word(g, 6), 0xb100, "with VDP.SVC, three pages: 45,056");
 });
 
 test("SH7 mutant: SHELL.SVC declaring 7 on the CCP's stack makes VDP.SVC?", async () => {
@@ -771,9 +771,9 @@ test("SH7 mutant: SHELL.SVC declaring 7 on the CCP's stack makes VDP.SVC?", asyn
   assert.match(m.text(0), /VDP\.SVC\?/);
 });
 
-test("SH7 mutant: 256 more bytes of the shell's memory exceed the eight-page limit", async () => {
-  const mut = await shellVariant([["STKTOP    EQU   STKBOT+48\n", "STKTOP    EQU   STKBOT+48+256\n"]]);
-  assert.equal(pages(mut), 9);
+test("SH7 mutant: 256 more bytes of the shell's memory exceed the five-page limit", async () => {
+  const mut = await shellVariant([["XEND EQU LBUF+130\n", "XEND EQU LBUF+130+256\n"]]);
+  assert.equal(pages(mut), 6);
 });
 
 // --- Pieces, separators and lines ------------------------------------------
@@ -885,7 +885,7 @@ test("SH8 drops", () => {
   const m = pm({ "L.TXT": LONG });
   m.mark = m.output.length;
   m.type("LINE!TYPE HELLO.TXT\r");
-  m.runUntil(() => m.read(m.sym("LINMAX")) === 20 && m.waitingForInput(), 400_000_000, "LINE's input");
+  m.runUntil(() => lineMax(m) === 20 && m.waitingForInput(), 400_000_000, "LINE's input");
   m.type("\x03");
   m.runUntil(() => m.ready() && P.test(m.text(m.mark)), 400_000_000, "the prompt after ^C");
   assert.equal(hellos(m.text(m.mark)), 0, "^C at a program's line input drops the rest");
@@ -1048,8 +1048,8 @@ test("SH9 no nesting", () => {
 test("SH9 pieces after", () => {
   const m = pm({ "S.CMD": crlf("TYPE 9") });
   const t = at(m, "S.CMD!TYPE 2");
-  assert.match(t, /S\.CMD\?/);
-  assert.equal(marked(m), 2, "the ! piece after it runs");
+  assert.doesNotMatch(t, /S\.CMD\?/);
+  assert.match(t, /#2\r\n[^]*#9\r\n/, "the line's other pieces first, then the script's lines");
 });
 
 test("SH9 tail", () => {
@@ -1063,16 +1063,32 @@ test("SH9 typed origin", () => {
   assert.match(at(m, "S.CMD"), /NODEV\.SVC\?/, "no startup quiet path in a script");
 });
 
-test("SH9 mutant: one record read only", async () => {
+// The scripts are the ROM's from ABI 6.7 (TN_SCRPT): their mutants are the
+// ROM's. SCRLINE tests a line's first byte alone for ;, so a ; after
+// blanks has no code of its own to break.
+
+test("SH9 mutant: SCRGET ending the script at its first record's end runs one record", () => {
+  const mut = romMutant((b, s) => {
+    const i = find(b, s("SCRGET"), [0xfe, 0x80, 0x20, null, 0x36, 0x00], 24); // CP 128; JR NZ,SCRG1; LD (HL),0
+    b[i + 4] = 0x18; // JR SCREND
+    b[i + 5] = s("SCREND") - (s("SCRGET") + (i - s("SCRGET")) + 6);
+  });
   const pad = Array.from({ length: 6 }, (_, i) => `; padding ${i} to pass one record`);
-  const m = await pmWith([["  xor a          ; offset 0\n  ld (SOFF),a\n  ld (SLOAD),a   ; not read yet", "  ld a,l\n  or h\n  jp nz,SGEND\n  ld (SOFF),a\n  ld (SLOAD),a"]], { "S.CMD": crlf("TYPE 1", ...pad, "TYPE 2") });
+  const m = shellMachine(shellCard({ "LINE.COM": LINEP, ...MARKS, "S.CMD": crlf("TYPE 1", ...pad, "TYPE 2") }, { startup: ["SHELL.SVC"] }), mut);
+  m.runUntil(() => m.ready(), 900_000_000, "the prompt");
   at(m, "S.CMD");
   assert.equal(marked(m), 1);
 });
 
-test("SH9 mutant: ; after blanks taken as a comment", async () => {
-  const m = await pmWith([["  ld a,(LTXT)    ; its first byte\n  cp ';'", "  ld hl,LTXT\n  call SKIPSP\n  cp ';'"]], { "S.CMD": crlf("  ; after blanks") });
-  assert.doesNotMatch(at(m, "S.CMD"), /;\?/);
+test("SH9 mutant: SCRLINE testing ; with CP ends the script at a line starting with a blank", () => {
+  const mut = romMutant((b, s) => {
+    const i = find(b, s("SCRDONE"), [0xee, 0x3b], 16); // XOR ';'
+    b[i] = 0xfe; // CP ';': carry for any byte below it
+  });
+  const m = shellMachine(shellCard({ "LINE.COM": LINEP, ...MARKS, "S.CMD": crlf("   ", "TYPE 3") }, { startup: ["SHELL.SVC"] }), mut);
+  m.runUntil(() => m.ready(), 900_000_000, "the prompt");
+  at(m, "S.CMD");
+  assert.equal(marked(m), 0);
 });
 
 // --- The rest of STARTUP.CMD -----------------------------------------------
@@ -1118,28 +1134,34 @@ test("SH10 warm boot", () => {
   assert.equal(hellos(t), 0, "a warm boot never runs the file again");
 });
 
-test("SH10 no shell one line", () => {
-  const m = boots(["TYPE 3", "TYPE 5"], {});
-  assert.equal(marked(m), 3, "without the shell only the first line runs");
+test("SH10 no shell every line", () => {
+  // The ROM runs the whole file from ABI 6.7; TYPE is the shell's, so the
+  // markers are ECHO's.
+  const m = boots(["ECHO #3", "ECHO #5"], {});
+  assert.equal(marked(m), 5, "without the shell every line runs");
 });
 
-test("SH10 mutant: the rest started at every entry loops", async () => {
-  const mut = await shellVariant([["  ld a,(CLAIMD)  ; the first claim?\n  or a\n  ret nz         ; not the first entry", "  ld a,(CLAIMD)\n  or a\n  ld (PREV),hl\n  ld a,b\n  inc a\n  ret nz\n  dec a\n  ld (STSKIP),a\n  ret"]]);
-  const m = shellMachine(shellCard(MARKS, { startup: ["SHELL.SVC", "TYPE HELLO.TXT", "SHELL.SVC", "TYPE 2"], shell: mut.file }), { noWait: true });
-  assert.throws(() => m.runUntil(() => m.ready() && marked(m) === 2 && hellos(m.text(0)) === 1, 300_000_000, "the end"));
+// STARTUP.CMD is the ROM's script (STBOOT): these mutants are the ROM's.
+
+test("SH10 mutant: STBOOT without its one-shot runs the file again at a warm boot", () => {
+  const mut = romMutant((b, s) => {
+    const i = find(b, s("STBOOT"), [0xc0], 8); // RET NZ: tried before
+    b[i] = 0;
+  });
+  const m = boots(["SHELL.SVC", "TYPE HELLO.TXT"], {}, mut);
+  assert.equal(hellos(m.text(0)), 1);
+  m.mark = m.output.length;
+  m.type("SAY\r");
+  m.runUntil(() => hellos(m.text(m.mark)) > 0 || (m.ready() && P.test(m.text(m.mark))), 900_000_000, "the prompt after SAY");
+  assert.equal(hellos(m.text(m.mark)), 1, "the file again after SAY's warm boot");
 });
 
-test("SH10 mutant: the file started from its first line enters SHELL.SVC again", async () => {
-  const mut = await shellVariant([["  call SLINE     ; past the ROM's line\n  ret nc", "  or a\n  ret nc"]]);
-  const m = shellMachine(shellCard(MARKS, { startup: ["SHELL.SVC", "TYPE 2"], shell: mut.file }), { noWait: true });
-  m.runUntil(() => m.ready(), 900_000_000, "the prompt");
-  assert.equal(count(m.text(0), /A(:\S*)?>SHELL\.SVC\r/g), 2);
-});
-
-test("SH10 mutant: the rest given typed origin says NODEV.SVC?", async () => {
-  const mut = await shellVariant([["  ld a,$FF       ; its lines quiet\n  ld (SORG),a    ; the startup origin", "  xor a\n  ld (SORG),a"]]);
-  const m = shellMachine(shellCard({ "NODEV.SVC": VDP_SVC }, { startup: ["SHELL.SVC", "NODEV.SVC"], shell: mut.file }), { noWait: true, glcd: false });
-  m.runUntil(() => m.ready(), 900_000_000, "the prompt");
+test("SH10 mutant: STBOOT giving typed origin says NODEV.SVC?", () => {
+  const mut = romMutant((b, s) => {
+    const i = find(b, s("STBOOT"), [0x3e, 0xff], 24); // LD A,FFh: startup origin
+    b[i + 1] = 0;
+  });
+  const m = boots(["SHELL.SVC", "NODEV.SVC"], { "NODEV.SVC": VDP_SVC }, { glcd: false, ...mut });
   assert.match(m.text(0), /NODEV\.SVC\?/);
 });
 
@@ -1274,7 +1296,7 @@ function census(lines, opts) {
     // ^C's drop, on the serial console.
     m.mark = m.output.length;
     m.type("LINE!SAY\r");
-    m.runUntil(() => m.read(m.sym("LINMAX")) === 20 && m.waitingForInput(), 400_000_000, "LINE's input");
+    m.runUntil(() => lineMax(m) === 20 && m.waitingForInput(), 400_000_000, "LINE's input");
     m.type("\x03");
     m.runUntil(() => m.ready(), 400_000_000, "the prompt after ^C");
   }

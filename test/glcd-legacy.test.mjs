@@ -65,7 +65,7 @@ for(const tms of[true,false]){
    assert.equal(m.read(m.sym("SVCRA")),1,"INIT returned TN_EBAD from the retired entry");
    assert.equal(m.read(m.sym("SVCBSY")),0,"the callback window is closed");
    assert.deepEqual(installedState(m),before,"no allocation, registry or console change");
-   assert.match(m.command("TYPE CANARY.TXT"),/CONSOLE STILL WORKS/);
+   assert.match(m.command("ECHO CONSOLE STILL WORKS"),/\r\nCONSOLE STILL WORKS\r\n/);
    assert.match(m.command("DIR CANARY.*"),/CANARY/);
    assert.deepEqual(installedState(m),before,"the prompt remains usable without retaining pages");
   }

@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EXPAND1_WRITES, Machine } from "./lib/machine.mjs";
-import { TEST_CLOCK, boot, romFor, standardCard } from "./lib/fixtures.mjs";
+import { TEST_CLOCK, boot, romFor, standardCard, volume } from "./lib/fixtures.mjs";
 
 const STUB = 0x0080;
 
@@ -78,7 +78,8 @@ test("the harness sees a program's write to EXPAND 1's free top page, BF00h-BFFF
 });
 
 test("a program that ends with EXPAND 1 in view warm boots into EXPAND 0, and its file's lines reach the card (B1)", () => {
-  const m = boot(standardCard(), { ram96: true });
+  const image = standardCard();
+  const m = boot(image, { ram96: true });
   const fcb = [0, ..."B1      TMP"].map((c) => (typeof c === "string" ? c.charCodeAt(0) : c));
   fcb.concat(new Array(24).fill(0)).forEach((v, i) => m.write(0x5c + i, v));
   for (let i = 0; i < 128; i += 1) m.write(0x80 + i, i < 127 ? 0x42 : 0x1a); // B..B, ^Z
@@ -94,7 +95,8 @@ test("a program that ends with EXPAND 1 in view warm boots into EXPAND 0, and it
   assert.equal(m.sysCtrl & 0x04, 0, "EXPAND 0 in view");
   m.reset();
   m.expect(/\r\nA(:\S*)?>$/); // from the reset's mark: the prompt before it does not count
-  assert.match(m.command("TYPE B1.TMP"), /B{127}/, "the file's record on the card after a reset");
+  const record = volume(m.sd?.image ?? image, "A").read("B1.TMP"); // TYPE is the shell's
+  assert.deepEqual([...record.subarray(0, 128)], [...new Array(127).fill(0x42), 0x1a], "the file's record on the card after a reset");
   assert.deepEqual(m.expand1Writes, []);
 });
 

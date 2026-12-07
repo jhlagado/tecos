@@ -13,7 +13,7 @@ test("ABI 6 publishes a RAM service jump and retires the ROM entry", () => {
   const m = boot(standardCard());
   const S = (n) => m.sym(n);
   assert.equal(S("ABITAB"), 0xc003);
-  assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => m.read(S("ABITAB") + i)), [0x54, 0x4e, 0x41, 6, 6, 0xc3], "TNA 6.6, then the refusal jump");
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((i) => m.read(S("ABITAB") + i)), [0x54, 0x4e, 0x41, 6, 7, 0xc3], "TNA 6.7, then the refusal jump");
   assert.equal(m.read(S("TEC_SVC")), 0xc3);
   assert.equal(m.read(S("TEC_SVC") + 1) | (m.read(S("TEC_SVC") + 2) << 8), S("SVCDSP"));
   assert.deepEqual([S("TEC_SVC"), S("ABIEND")], [0xbf40, 0xc00b]);

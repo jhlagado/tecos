@@ -303,7 +303,7 @@ test("logged WORK preserves PUT, COPY and programme bytes within the measured wr
 });
 
 test("at every card write while a file is erased and its blocks reused, the volume verifies and no entry names another file's data", async () => {
-  const image = await load(card(), ["put"]);
+  const image = await load(withShell(card()), ["put"]); // ERA is the shell's
   let cuts = 0;
   const problems = [];
   const fill = { "F1.DAT": 0xa1, "F2.DAT": 0xb2 };
@@ -542,7 +542,7 @@ const card3 = (wb = true) => {
 };
 
 test("failed data publication retains the block through warm boot and refuses drive reassignment until recovery", async () => {
-  const image = await load(card3(), ["put"]); let cuts = 0;
+  const image = await load(withShell(card3()), ["put"]); let cuts = 0; // ERA is the shell's
   const problems = [], fill = { "F1.DAT": 0xa1, "F2.DAT": 0xb2 };
   const check = img => {
     cuts++;
@@ -557,6 +557,7 @@ test("failed data publication retains the block through warm boot and refuses dr
   const allocation = fs.find("F1.DAT").entries[0].slots[0][1];
   const expectedFirst = descriptor.start + allocation * fs.blockBytes / 512;
   cmd(m, "ERA B:F1.DAT"); assert.equal(fs.find("F1.DAT"), undefined);
+  cmd(m, "UNLOAD"); // the bare prompt again, which the rest observes
   let bad = null, blocked = true, refusals = 0;
   failing(m, (block, payload) => {
     if (bad === null && payload.every(v => v === 0xb2)) bad = block;
@@ -1849,7 +1850,7 @@ test("S2-4 mutant: MDIR, a directory write off the logged drive not flushing fir
 function countedPrompts(m, { bare, errorMode = 0xff }) {
   const sym = m.symbols;
   const shellBase = bare ? 0 : pageOf(m), shellInput = shellBase + SHELL.symbols.LBUF;
-  const expectedInputSP = bare ? sym.get("CSTKTOP") - 2 : shellBase + SHELL.symbols.STKTOP - 2;
+  const expectedInputSP = bare ? sym.get("CSTKTOP") - 2 : SHELL.symbols.STKTOP + 0x100 - 2; // the shell's stack, in the TPA
   const expectedInputBuffer = bare ? sym.get("CMDBUF") : shellInput;
   if (bare) assert.equal(word(m, sym.get("SHOWN")), 0);
   else {

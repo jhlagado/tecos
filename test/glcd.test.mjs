@@ -17,6 +17,10 @@
 // navigation. Matrix 05h and 03h mean left and up, not Ctrl-E and Ctrl-C.
 // Their old screens included the cursor corruption. The other seventeen stay.
 // Up recalls history; Down restores empty input before its pixel capture.
+// When the ROM's editor came to move the cursor with Left and to drop ^U and
+// ^R, the editing line became ABC, two backspaces, XYZ, Left and Q, which
+// makes AXYQZ, and its screen, its recall's and PUT 1 C:X.COM's, which still
+// shows it, were retaken; the other seventeen stay.
 // KS48 keeps this historical oracle on its original-font input. Only the
 // historical pixel workload serves the original font's rows at FNTGLY, the
 // ROM's one reader of its packed font. So this oracle checks the driver
@@ -30,12 +34,13 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
+import { lineCount, linePos, lineText } from "./lib/line.mjs";
 import {substituteHistoricalFont} from "./lib/historical-font.mjs";
 import { callTimes, runLine } from "./lib/call-time.mjs";
 import { GLCD_SYMBOLS, ROOT, TEST_CLOCK, program, romFor, standardCard, volume, withDisplay, withShell } from "./lib/fixtures.mjs";
 
 const referenceBytes = readFileSync(resolve(ROOT, "test/glcd-screens.json"));
-assert.equal(createHash("sha256").update(referenceBytes).digest("hex"),"2ef985ddeb2a183420f1274da0bc338c2669950697141a27ee4d4aedb2191eee","the historical command list and oracle, with the DIR, PUT and navigation screens retaken");
+assert.equal(createHash("sha256").update(referenceBytes).digest("hex"),"70929e904a126ff020c33043f151522038cc79b973809073ecfca9d33f405ff4","the historical command list and oracle, with the DIR, PUT, navigation and editing screens retaken");
 const REF = JSON.parse(referenceBytes);
 const PROGRAMS = ["probe", "term", "insdel", "region", "flip", "vidmode", "conout", "fill", "put"];
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
@@ -76,41 +81,31 @@ function heldInput(m) {
   m.runUntil(() => m.pc >= first && m.pc < last, 50_000_000, "buffered character input");
 }
 
-/** Navigation changes neither the logical line nor the displayed cursor. */
-function ignoredArrow(m, key) {
+/** Left moves the cursor back one byte and changes neither the line nor its count. */
+function leftArrow(m, key) {
   heldInput(m);
-  const state = () => {
-    const count = m.read(m.sym("LINCNT")), buffer = word(m, m.sym("PARAM"));
-    return { count, pointer: word(m, m.sym("LINPTR")),
-      bytes: Array.from({ length: count }, (_, i) => m.read(buffer + 2 + i)),
-      row: m.read(m.sym("VROW")), col: m.read(m.sym("VCOL")) };
-  };
-  const before = state(), mark = m.output.length;
+  const state = () => ({ count: lineCount(m), text: lineText(m), pos: linePos(m), col: m.read(m.sym("VCOL")) });
+  const before = state();
   m.type(key);
   heldInput(m);
-  assert.deepEqual(state(), before, "the GLCD prompt ignores the navigation key");
-  assert.equal(m.text(mark), "", "no navigation byte is echoed");
+  assert.deepEqual(state(), { ...before, pos: before.pos - 1, col: before.col - 1 }, "Left: the cursor back one");
 }
 
 /** Type a line and run to the prompt, answering [more] or an error's key. */
 function run(m, line) {
   m.glcdWorkloadCommand = line;
   m.mark = m.output.length;
-  if (line === "ABC\b\b\x15XYZ\x12\x05Q\r") {
-    m.type("ABC\b\b\x15XYZ\x12");
-    ignoredArrow(m, "\x05"); // matrix left, after retyping XYZ
+  if (line === "ABC\b\bXYZ\x05Q\r") {
+    m.type("ABC\b\bXYZ");
+    leftArrow(m, "\x05"); // the matrix's Left
     m.type("Q\r");
   } else if (line === "\x03") {
     heldInput(m);
     const position = [m.read(m.sym("VROW")), m.read(m.sym("VCOL"))];
-    const lineText = () => {
-      const p = word(m, m.sym("PARAM")), n = m.read(m.sym("LINCNT"));
-      return String.fromCharCode(...Array.from({ length: n }, (_, i) => m.read(p + 2 + i)));
-    };
     m.type(line); heldInput(m);
-    assert.equal(lineText(), "XYZQ", "up recalls the preceding command");
+    assert.equal(lineText(m), "AXYQZ", "up recalls the preceding command, Q put in before Z");
     m.type("\x04"); heldInput(m);
-    assert.equal(lineText(), "", "down passes the newest history entry");
+    assert.equal(lineText(m), "", "down passes the newest history entry");
     assert.deepEqual([m.read(m.sym("VROW")), m.read(m.sym("VCOL"))], position);
     return;
   } else m.type(line);
@@ -241,11 +236,12 @@ test("GLCD.SVC's console draws every screen of the workload as the driver did, b
 test("on a GLCD board GLCD.SVC takes four pages below the shell, and on a serial board none", { timeout: 1_800_000 }, async () => {
   const { m, bdosVector } = await workload;
   assert.equal(m.historicalFont, false, "TPA reading uses production font");
-  // The eight-page shell (nine before ABI 6.2, eleven before ABI 5.6) below
-  // the stub's page, and GLCD.SVC's four below it: none while the GLCD's
-  // console was the ROM's (KD-485), four again since it left (KD-488).
+  // The five-page shell (eight before KD-494, nine before ABI 6.2, eleven
+  // before ABI 5.6) below the stub's page, and GLCD.SVC's four below it: none
+  // while the GLCD's console was the ROM's (KD-485), four again since it left
+  // (KD-488).
   const stub = word(m, m.sym("STUBAD"));
-  assert.equal(bdosVector, ((stub >> 8) - 8 - 4) << 8);
+  assert.equal(bdosVector, ((stub >> 8) - 5 - 4) << 8);
   assert.equal(bdosVector + 0x400, word(await board({ matrix: false }), 6), "the same card on a serial board, GLCD.SVC refused quietly");
 });
 
@@ -312,7 +308,7 @@ test("GLCD.SVC's console's time: a character no slower than from the table, a ro
   const a = volume(image, "A");
   a.write("LINES.TXT", Buffer.from(Array.from({ length: 30 }, (_, i) => `line ${i + 1} of the text file\r\n`).join("") + "\x1a", "latin1"));
   a.write("HASH.TXT", Buffer.from(Array.from({ length: 12 }, () => `${"#".repeat(21)}\r\n`).join("") + "\x1a", "latin1"));
-  withDisplay(image, { matrix: true, display: "glcd" });
+  withDisplay(withShell(image), { matrix: true, display: "glcd" }); // TYPE is the shell's
   const { rom, symbols } = romFor();
   const m = new Machine({ rom, symbols, sdImage: image, clock: TEST_CLOCK, matrix: true, glcd: true });
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 200_000_000 });

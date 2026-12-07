@@ -23,7 +23,7 @@ test("@press sends a key and goes on without a prompt: D, I, R, then Return run 
   const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", card, "--", "@press D", "@press I", "@press R", "^M"], { encoding: "utf8" });
   rmSync(dir, { recursive: true });
   assert.match(out, /A(:\S*)?>DIR\n/, "the three keys made one line");
-  assert.match(out, /A(:\S*)?>DIR\n0 files, [^\n]*\n(?:[\d,]+ free on [^\n]*\n)?A(:\S*)?>/, "and Return ran it, on an empty card");
+  assert.match(out, /A(:\S*)?>DIR\nNO FILE\nA(:\S*)?>/, "and Return ran it, on an empty card");
   assert.doesNotMatch(out, /@PRESS/i);
 });
 
@@ -40,8 +40,7 @@ test("@fn and @arrow press the matrix's Fn chords and arrow keys: F1 and Left re
   const history = run("ECHO ONE", "@arrow U", "^M");
   rmSync(dir, { recursive: true });
   assert.match(keys, /1B 4F 50 1B 5B 44 /, "F1 as ESC O P, then Left as ESC [ D, from Fn+1 and the Left key");
-  // The bare prompt has no ECHO, so each run answers ECHO?: what counts is the line Up brings back.
-  assert.match(history, /A(:\S*)?>ECHO ONE\nECHO\?\n[^]*A(:\S*)?>ECHO ONE\nECHO\?\n/, "Up brings ECHO ONE back, and Return runs it again");
+  assert.match(history, /A(:\S*)?>ECHO ONE\nONE\n[^]*A(:\S*)?>ECHO ONE\nONE\n/, "Up brings ECHO ONE back, and Return runs it again");
   assert.throws(() => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "@fn 1"], { encoding: "utf8", stdio: "pipe", timeout: 120_000 }), /matrix keyboard needs --board vdp, both, glcd or lcd/);
 });
 
@@ -75,10 +74,11 @@ test("@arrow delivers the whole sequence while TED redraws (LBD-12)", (t) => {
   assert.match(out, /TED +BANNER\.ASM +L13 C26\n$/, "twelve Down and twenty-five Right keys reached TED");
 });
 
-test("--card none reaches DIAG's prompt, R retry>, and stops there with the LCD's rows (KE-172)", () => {
+test("--card none reaches DIAG's prompt, R retry>, and stops there with the LCD's rows (KE-172), the LCD blank", () => {
   const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", "none", "--lcd"], { encoding: "utf8", timeout: 120_000 });
   assert.match(out, /R retry> /, "the diagnostic prompt");
-  assert.match(out, /CARD\?/, "and CARD? on the LCD");
+  assert.match(out, /\n--- LCD\n/, "and the LCD's rows");
+  assert.doesNotMatch(out, /CARD\?/, "with no status row: the ROM keeps none");
 });
 
 for (const width of [40, 32]) {
@@ -92,6 +92,6 @@ for (const width of [40, 32]) {
     rmSync(dir, { recursive: true });
     const rows = out.split("--- screen\n")[1].split("\n");
     assert.ok(rows.every((r) => r.length <= width), `no row past ${width} columns`);
-    assert.ok(rows.includes("A:SYSTEM>DIR") && rows.some((r) => /^1 file, /.test(r)), `each line its own row:\n${rows.join("\n")}`);
+    assert.ok(rows.includes("A:SYSTEM>DIR") && rows.includes("VDP.SVC"), `each line its own row:\n${rows.join("\n")}`);
   });
 }

@@ -795,7 +795,7 @@ SCRDONE:
   ld (de),a      ; zero-ended
   ld hl,(SLBEG)
   ld a,(hl)
-  cp ';'
+  xor ';'        ; NC
   jr z,SCRL0     ; a comment
   ld a,(SORG)    ; the origin, NC
   ret

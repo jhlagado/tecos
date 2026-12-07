@@ -40,7 +40,7 @@ const COMMANDS = [
   "TYPE S.COM\r",
   "ERA S.COM\r",
   "TYPE LINES.TXT\r",
-  "ABC\b\b\x15XYZ\x12\x05Q\r", // the line editor: backspace, ^U, ^R, ^E
+  "ABC\b\bXYZ\x05Q\r", // the line editor: backspace, then the matrix's Left (^E on serial, ignored) and an insert
   "\x03",
   "PUT 1 C:X.COM\r", // a BDOS error on the read-only C:, then a key
   "DIR E:\r",

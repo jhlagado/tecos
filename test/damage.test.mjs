@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Machine } from "./lib/machine.mjs";
-import { PUT_COM, TEST_CLOCK, boot, romFor, standardCard, volume } from "./lib/fixtures.mjs";
+import { PUT_COM, TEST_CLOCK, boot, romFor, standardCard, volume, withShell } from "./lib/fixtures.mjs";
 
 const SECTOR = 512;
 
@@ -19,8 +19,7 @@ function entryOf(image, name) {
 }
 
 /** A standard card with a block past the end of A: in BAD.TXT's first entry. */
-function damaged() {
-  const image = standardCard();
+function damaged(image = standardCard()) {
   volume(image, "A").write("BAD.TXT", Buffer.alloc(128, 0x41));
   const at = entryOf(image, "BAD     TXT");
   image[at + 16] = 0xff;
@@ -40,7 +39,7 @@ test("a block past the end of A:'s directory leaves the prompt reachable", () =>
 });
 
 test("the file with that block says Bad Sector when it's read, and ERA takes it", () => {
-  const m = start(damaged());
+  const m = start(damaged(withShell(standardCard()))); // TYPE and ERA are the shell's
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 300_000_000 });
   m.runUntil(() => m.ready(), 200_000_000, "the first input request");
   assert.match(m.command("DIR BAD.TXT"), /BAD\.TXT/);

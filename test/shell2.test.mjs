@@ -626,7 +626,7 @@ function bdos11(logged, rom) {
   const expectedROM = createHash("sha256").update(selected.rom).digest("hex");
   assert.equal(createHash("sha256").update(Uint8Array.from({ length: 0x4000 }, (_, i) => m.read(0xc000 + i))).digest("hex"), expectedROM);
   assert.equal(m.symbols.has("HKDEP"), rom === QUALIFIED_POLL ? false : true);
-  const page = pageOf(m), top = page + sym.STKTOP, buffer = page + sym.LBUF, back = page + sym.TYPED + 16;
+  const page = pageOf(m), top = sym.STKTOP + 0x100, buffer = page + sym.LBUF, back = page + sym.TYPED + 16;
   assert.equal(word(m, m.sym("SHOWN")), page + sym.TABLE);
   assert.deepEqual(Array.from({ length: 5 }, (_, i) => m.read(back - 5 + i)), [0x0e, 10, 0xcd, 5, 0]);
   const owner = () => m.classicBankIn && m.ready() && quiet(m) && m.pc >= m.sym("CINLP") && m.pc < m.sym("CINWE") &&
@@ -772,7 +772,7 @@ function refusedShellInputPass(rom) {
     0x11, 0x5c, 0, 0x0e, 22, 0xcd, 5, 0, 0x06, 32,
     0xc5, 0x11, 0x5c, 0, 0x0e, 21, 0xcd, 5, 0, 0xc1, 0x10, 0xf4,
     0x0e, 11, 0xcd, 5, 0, 0x1e, 0, 0x0e, 45, 0xcd, 5, 0, 0xc9]);
-  const m = shellMachine(shellCard({ "PASS.COM": wk }, { image }), selected), page = pageOf(m), top = page + sym.STKTOP;
+  const m = shellMachine(shellCard({ "PASS.COM": wk }, { image }), selected), page = pageOf(m), top = sym.STKTOP + 0x100;
   const owner = () => m.classicBankIn && m.ready() && quiet(m) && m.pc >= m.sym("CINLP") && m.pc < m.sym("CINWE") &&
     m.read(m.sym("ERRMODE")) === 0 && word(m, m.sym("OLDSP")) === top - 2 && word(m, top - 2) === page + sym.TYPED + 16 &&
     m.lineBuf === page + sym.LBUF && m.read(m.sym("HKDEP")) === 1 && m.read(m.sym("HKBUSY")) === 0;

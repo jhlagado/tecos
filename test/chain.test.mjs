@@ -92,7 +92,7 @@ test("SH8 history gives the chained line back whole, as typed, and it runs again
   run(m, "say!say!type 2");
   run(m, "TYPE 0");
   const from = m.output.length;
-  m.type("\x17\x17"); // ^W twice: the line before the last
+  m.type("\x1b[A\x1b[A"); // Up twice: the line before the last
   m.runUntil(() => m.waitingForInput() && /say!say!type 2$/.test(m.text(from)), 50_000_000, "the recall");
   m.type("\r");
   m.runUntil(() => idle(m, from), 600_000_000, "the prompt");
@@ -259,7 +259,7 @@ test("SH8 ^C at a program's line input drops the rest of the line", () => {
   m.runUntil(() => m.waitingForInput() && m.read(m.sym("HFLAG")) === 0 && m.text(from).endsWith("TYPE 2\r\r\n"), 200_000_000, "LINE's input");
   m.type("\x03");
   m.runUntil(() => idle(m, from), 400_000_000, "the prompt");
-  assert.match(m.text(from), /\^C\r\nA(:\S*)?>$/);
+  assert.match(m.text(from), /TYPE 2\r\r\n\r\nA(:\S*)?>$/, "^C ends the line with no echo");
   assert.equal(count(m.text(from), /\nSAY\r/g), 0);
   assert.equal(marked(m), 0);
 });

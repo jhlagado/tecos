@@ -1,6 +1,6 @@
 {
   "from": "b025dbb",
-  "what": "the ST7920's graphics RAM, SHA-256 to 16 hex digits, after each command: b025dbb's driver's screens, retaken under the shell once its prompt named the volume, and from PUT 4 S.COM to DIR E: once PUT.COM took the place of SAVE; three editing screens retaken when buffered input stopped echoing matrix navigation, with held-input assertions and no synthetic CR after the up/down history round trip",
+  "what": "the ST7920's graphics RAM, SHA-256 to 16 hex digits, after each command: b025dbb's driver's screens, retaken under the shell once its prompt named the volume, and from PUT 4 S.COM to DIR E: once PUT.COM took the place of SAVE; three editing screens retaken when buffered input stopped echoing matrix navigation, with held-input assertions and no synthetic CR after the up/down history round trip; the editing line, its recall and PUT 1 C:X.COM's screen, which still shows it, retaken when the ROM's editor came to move the cursor with Left and drop ^U and ^R",
   "bdosVector": 46854,
   "screens": [
     {
@@ -56,16 +56,16 @@
       "gdram": "4db45461bbd9660d"
     },
     {
-      "line": "ABC\b\b\u0015XYZ\u0012\u0005Q\r",
-      "gdram": "0c292ef6077e3f18"
+      "line": "ABC\b\bXYZ\u0005Q\r",
+      "gdram": "a959f6f685d47be6"
     },
     {
       "line": "\u0003",
-      "gdram": "0c292ef6077e3f18"
+      "gdram": "a959f6f685d47be6"
     },
     {
       "line": "PUT 1 C:X.COM\r",
-      "gdram": "15551ff355da082e"
+      "gdram": "a37907a50dc76122"
     },
     {
       "line": "DIR E:\r",

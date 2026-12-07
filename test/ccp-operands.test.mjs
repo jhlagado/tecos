@@ -72,6 +72,12 @@
 // (B7FBh and B81Fh), the BIOS's console state a page smaller. The VDP and
 // matrix row, CON VDP loading VDP.SVC, now runs under the ROM's LCD console,
 // UC1: as before, its peak 14.
+// At ABI 6.7 every row was retaken, by design: the ROM's DIR packs its names
+// a space apart with no summary and says NO FILE when nothing matches; TYPE,
+// ERA and REN are the shell's, so the ROM refuses each with TYPE?, ERA? or
+// REN?; CON names the console in one word. Every other row's output is the
+// same; the calls moved with the CCP's buffers and the shell's, now in the
+// TPA, and no row's peak rose (the DIR rows' fell from 16 to 14).
 // Emulator evidence.
 
 import { test } from "node:test";

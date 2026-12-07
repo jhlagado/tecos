@@ -12,7 +12,7 @@ import { Machine } from "./machine.mjs";
 import { ROOT, TEST_CLOCK, program, romFor, standardCard, startupFile, volume } from "./fixtures.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
-const SOURCES = ["shell.asm", "shellcmd.asm", "shellio.asm", "shellcd.asm", "shelldir.asm", "shellovl.asm"];
+const SOURCES = ["shell.asm", "shellcmd.asm", "shellio.asm", "shelldir.asm", "shellovl.asm"];
 
 /** SHELL.SVC from services/shell.asm: { file, symbols (offsets from the header), image }. */
 export const shellSvc = () => makeSvc(resolve(ROOT, "services/shell.asm"), { work: resolve(ROOT, "build/svc") });
@@ -79,60 +79,43 @@ export function owners(m) {
 export const pageOf = (m, name = "SHELL") => (owners(m).find((o) => o.name === name)?.page ?? 0) << 8;
 
 /**
- * The guard under SHELL.SVC's own 48-byte stack. With GUARDS.on, each
- * machine shellMachine makes lays a pattern there at each prompt, below
- * the frames in use, and first reads how deep the run since the last
- * prompt went; each entry's read() gives the deepest of its machine's runs.
- * Only the build's SHELL.SVC is read: a variant's stack may lie elsewhere.
+ * SHELL.SVC's own 48-byte stack, STKBOT to STKTOP, in the TPA between DIR's
+ * table and the overlay (KD-494). With GUARDS.on, each machine shellMachine
+ * makes is watched at each instruction: while the shell's pages or the ROM
+ * run with SP in that stack, the depth below STKTOP is kept, and each entry's
+ * read() gives the deepest. A program's own frames there are not counted,
+ * since its code runs in the TPA. Only the build's SHELL.SVC is watched: a
+ * variant's stack may lie elsewhere.
  */
 export const GUARDS = { on: false, machines: [] };
-const GUARD = 0xa5;
-const STACK = 48;
 
 function guarded(m) {
-  const g = { m, deepest: 0, page: 0 };
-  // The build's SHELL.SVC takes its stack with LD SP,STKTOP at the build's
-  // STKTOP; a variant laid out otherwise has none such.
+  const g = { m, deepest: 0 };
+  // The symbols are offsets from the header, assembled at 0100h.
+  const base = SHELL.symbols.STKBOT + 0x100, top = SHELL.symbols.STKTOP + 0x100;
+  const size = SHELL.file[6] | (SHELL.file[7] << 8); // the image's bytes, from the header
+  // The build's SHELL.SVC takes its stack with LD SP,STKTOP; a variant laid
+  // out otherwise has none such.
   const known = (p) => {
-    const top = p + SHELL.symbols.STKTOP;
-    for (let a = p; a < p + SHELL.symbols.STKBOT; a += 1) if (m.read(a) === 0x31 && m.read(a + 1) === (top & 0xff) && m.read(a + 2) === top >> 8) return true;
+    for (let a = p; a < p + size; a += 1) if (m.read(a) === 0x31 && m.read(a + 1) === (top & 0xff) && m.read(a + 2) === top >> 8) return true;
     return false;
   };
-  const prompt = () => {
-    const p = pageOf(m);
-    if (!p || !known(p)) return;
-    const base = p + SHELL.symbols.STKBOT;
-    // A fresh install clears its pages: its stack's low half is still zero.
-    const fresh = p !== g.page || Array.from({ length: 8 }, (_, i) => m.read(base + i)).every((b) => b === 0);
-    if (!fresh) {
-      let free = 0;
-      while (free < STACK && m.read(base + free) === GUARD) free += 1;
-      g.deepest = Math.max(g.deepest, STACK - free);
+  // The shell's page, read from the registry again every 4,096 steps on its stack.
+  let page = 0, ours = false, n = 0;
+  const step = m.step.bind(m);
+  m.step = () => {
+    const sp = m.cpu.cpu.sp;
+    if (sp >= base && sp < top) {
+      if ((n++ & 4095) === 0) {
+        const p = pageOf(m);
+        if (p !== page) (page = p), (ours = p !== 0 && known(p));
+      }
+      const pc = m.pc;
+      if (ours && ((pc >= page && pc < page + size) || pc >= 0xc000)) g.deepest = Math.max(g.deepest, top - sp);
     }
-    // At its own line input the shell's frames lie above the SP it called
-    // the BDOS with: only the bytes below that are laid.
-    const caller = word(m, m.sym("OLDSP"));
-    const live = caller >= base && caller < base + STACK ? caller : base + STACK;
-    for (let a = base; a < live; a += 1) m.write(a, GUARD);
-    g.page = p;
+    return step();
   };
-  const ready = m.ready.bind(m);
-  let was = false;
-  m.ready = () => {
-    const r = ready();
-    if (r && !was) prompt();
-    was = r;
-    return r;
-  };
-  g.read = () => {
-    if (g.page && known(g.page) && pageOf(m) === g.page) {
-      const base = g.page + SHELL.symbols.STKBOT;
-      let free = 0;
-      while (free < STACK && m.read(base + free) === GUARD) free += 1;
-      g.deepest = Math.max(g.deepest, STACK - free);
-    }
-    return g.deepest;
-  };
+  g.read = () => g.deepest;
   GUARDS.machines.push(g);
 }
 
@@ -195,7 +178,7 @@ export async function cardVariant(edits) {
     assert.equal(text.split(old).length - 1, 1, `the edit's text stands once: ${old}`);
     text = text.replace(old, now);
   }
-  text = text.replaceAll('from "../tools/', `from "${resolve(ROOT, "tools")}/`);
+  text = text.replaceAll('from "../tools/', `from "${resolve(ROOT, "tools")}/`).replaceAll('from "./', `from "${resolve(ROOT, "host")}/`);
   const dir = resolve(ROOT, "build/card-variants");
   mkdirSync(dir, { recursive: true });
   const path = resolve(dir, `card-${sha(JSON.stringify(edits)).slice(0, 16)}.mjs`);

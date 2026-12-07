@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createContainer } from "../tools/lib/container.mjs";
-import { boot, volume } from "./lib/fixtures.mjs";
+import { boot, volume, withShell } from "./lib/fixtures.mjs";
 
 /** SYSTEM on A:, WORK on B: with a file on each. */
 function card() {
@@ -47,12 +47,12 @@ test("function 46: each drive's free records, three bytes at the DMA address, as
   assert.equal(bdos(m, 25, 0).a, 0, "the default is still A:");
 });
 
-test("DIR's footer, from function 46, is the free space in kilobytes", () => {
-  const image = card();
+test("the shell's DIR footer, from function 46, is the free space in bytes", () => {
+  const image = withShell(card());
   const m = boot(image);
   for (const letter of ["A", "B"]) {
-    const kb = volume(image, letter).freeBytes() / 1024;
-    assert.match(m.command(`DIR ${letter}:`), new RegExp(`, ${kb}K free`), letter);
+    const free = volume(image, letter).freeBytes();
+    assert.match(m.command(`DIR ${letter}:`), new RegExp(`\\r\\n${free} free on ${letter}:`), letter);
   }
   assert.match(m.command("DIR"), /KEEP\.DAT/, "and DIR on the current drive after it");
 });
