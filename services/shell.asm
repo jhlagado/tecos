@@ -648,8 +648,9 @@ LTXT EQU LBUF+2
 ; are in the TPA, between DIR's table,
 ; which ends at 223Fh, and the overlay
 ; at OVBASE: neither holds anything
-; from one LINE to the next, and the
-; TPA is free at a prompt. CFCB is
+; from one LINE to the next, but the
+; stack holds the return while LINE
+; waits for its line. CFCB is
 ; COPY's destination and the overlay's
 ; file.
 

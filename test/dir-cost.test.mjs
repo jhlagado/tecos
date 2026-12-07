@@ -154,7 +154,7 @@ const brief = r => ({ ...r, commands: r.commands.map(({ cacheBefore, cacheAfter,
 const sizedListing = r => r.commands[2];
 
 const WORKLOADS = [
-  { title: "S2-9 g8m time", n: 451, large: 0, cap: 2.2 },
+  { title: "S2-9 g8m time", n: 451, large: 0, cap: 2.5 }, // 2.2 before DIR /W packed its names (approved)
   { title: "S2-9 g8m large files", n: 251, large: 100, cap: 2.5 },
   { title: "S2-9 g8m all large", n: 0, large: 180, cap: 2.5 },
 ];

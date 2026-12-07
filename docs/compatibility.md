@@ -106,6 +106,9 @@ line of `STARTUP.CMD`, and keeps the editor, the history, the pager, `ECHO`,
 `PAUSE`, `CLS` and the volume in the prompt. With no shell, after a reset with
 a key held for one, `!` and `&` are ordinary characters, `TYPE`, `ERA` and
 `REN` are refused, and `COPY`, `DEL` and `SERVICES` are names like any other.
+Use the card's own `SHELL.SVC`. One from card 40 or earlier loads and runs on
+this ROM, but it runs `STARTUP.CMD` itself while the ROM still holds the file
+open, so `CD` refuses every volume on A: until a reset.
 
 Under the shell a line of up to 127 characters, typed, from a script, from
 `STARTUP.CMD` or from function 47, is split into pieces. `!` always separates,

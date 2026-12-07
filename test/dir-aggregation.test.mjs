@@ -46,7 +46,7 @@ function fresh({ geometry = "G8M", entries = [], files = {}, bFiles = {}, svc = 
   m.runUntil(() => {
     if (!m.classicBankIn || !m.ready()) return false;
     const p = pageOf(m), s = svc.symbols;
-    return p && !word(m, p + s.LPOS) && !m.read(p + s.SOPEN) && !m.read(p + s.STSKIP) && PROMPT.test(m.text(0));
+    return p && !word(m, p + s.LPOS) && !m.read(m.sym("SOPEN")) && PROMPT.test(m.text(0));
   }, 2_000_000_000, "the completed startup prompt");
   assert.deepEqual(m.violations, []);
   return { m, image, b };
@@ -106,14 +106,18 @@ function list(m, line = "DIR B:", { via = "serial", hook } = {}) {
   }
 }
 
-// The TPA past the table, but for the overlay's records at 2300h, which DIR
-// reads in before it runs: the first address that changed, or -1.
+// The TPA past the table, but for CFCB, the shell's stack and the overlay's
+// records at 2300h, which DIR reads in before it runs: the first address
+// that changed, or -1. (The shell's TPA symbols are header offsets.)
 function tableGuard(m) {
   const end = word(m, 6), ov = SHELL.overlay, ovEnd = ov.base + ov.records * 128;
-  assert.ok(m.classicBankIn && end >= ovEnd);
-  for (let a = 0x100; a < end; a++) m.write(a, 0xa5);
+  const s = SHELL.symbols, cfcb = s.CFCB + 0x100, stkBot = s.STKBOT + 0x100, stkTop = s.STKTOP + 0x100;
+  assert.ok(m.classicBankIn && end >= ovEnd && cfcb === 0x2240 && stkTop === ov.base);
+  const used = a => (a >= cfcb && a < cfcb + 36) || (a >= stkBot && a < stkTop) || (a >= ov.base && a < ovEnd);
+  // The shell waits for the line on its stack, so the stack keeps its bytes.
+  for (let a = 0x100; a < end; a++) if (a < stkBot || a >= stkTop) m.write(a, 0xa5);
   const outside = () => {
-    for (let a = 0x2240; a < end; a++) if ((a < ov.base || a >= ovEnd) && m.read(a) !== 0xa5) return a;
+    for (let a = 0x2240; a < end; a++) if (!used(a) && m.read(a) !== 0xa5) return a;
     return -1;
   };
   return () => {
@@ -313,9 +317,9 @@ test("DIR table: no name and 511 names stay within the reservation", { timeout: 
 });
 
 // A row is twenty columns: the LCD's 20, within the GLCD's 21 and the VDP's
-// 40. On each, every row shown when [more] waits is one whole line of the
-// screen.
-test("DIR table: rows and [more] on the LCD, the GLCD and the VDP", () => {
+// 40. On each, a screen pauses when all its rows are written, with no
+// [more], and every row shown at the pause is one whole line of the screen.
+test("DIR table: rows and the screen's pause on the LCD, the GLCD and the VDP", () => {
   const small = Array.from({ length: 30 }, (_, i) => [`F${String(i).padStart(2, "0")}.DAT`, (i + 1) * 128]);
   small.push(["README", 384]);
   // A full 8.3 name with an eight-digit size: the two fields touch.
@@ -338,25 +342,25 @@ test("DIR table: rows and [more] on the LCD, the GLCD and the VDP", () => {
     m.mark = m.output.length;
     m.typeMatrix("DIR B:\r");
     for (;;) {
-      const more = () => /\[more\]$/.test(m.text(m.mark));
-      m.runUntil(() => (m.waitingForInput() && more()) || (m.ready() && PROMPT.test(m.text(m.mark))), 20_000_000_000, `DIR B: on the ${label}`);
-      if (!more()) break;
-      pages.push(screen(m).map(l => l.trimEnd()).filter(Boolean));
+      m.runUntil(() => m.paging(m.mark) || (m.ready() && PROMPT.test(m.text(m.mark))), 20_000_000_000, `DIR B: on the ${label}`);
+      if (!m.paging(m.mark)) break;
+      pages.push(screen(m).map(l => l.trimEnd()));
       const n = m.output.length;
       m.typeMatrix(" ");
-      m.runUntil(() => m.output.length > n + 12, 400_000_000, "the pager reply");
+      m.runUntil(() => m.output.length > n, 400_000_000, "the pager reply");
     }
     const text = m.text(m.mark);
+    assert.doesNotMatch(text, /\[more\]/, `${label}: no [more] on a screen`);
     assert.deepEqual(pairs(text), want, label);
     assert.match(text, /32 files, 12405504 bytes/, label);
     assert.equal(code(m), 0);
-    assert.ok(pages.length > 0, `${label}: [more] waited`);
+    assert.ok(pages.length > 0, `${label}: the pager waited`);
     for (const page of pages) {
-      assert.equal(page.at(-1), "[more]", `${label}: ${JSON.stringify(page)}`);
       const shown = page.filter(l => whole.has(l));
-      assert.ok(shown.length >= 2, `${label}: rows above [more]: ${JSON.stringify(page)}`);
+      assert.ok(shown.length >= 2, `${label}: rows at the pause: ${JSON.stringify(page)}`);
+      assert.ok(whole.has(page.at(-1)), `${label}: the last row is a whole row: ${JSON.stringify(page)}`);
       // A row broken across lines would leave a line that starts as a row does, or one of digits alone.
-      for (const l of page.slice(0, -1)) assert.ok(whole.has(l) || (!want.some(([name]) => l.startsWith(name)) && !/^\d+$/.test(l.trim())), `${label}: ${JSON.stringify(l)}`);
+      for (const l of page.filter(Boolean)) assert.ok(whole.has(l) || (!want.some(([name]) => l.startsWith(name)) && !/^\d+$/.test(l.trim())), `${label}: ${JSON.stringify(l)}`);
     }
     assert.deepEqual(m.violations, []);
   }
@@ -384,7 +388,8 @@ test("DIR table: valid sparse and large files agree with public BDOS 35", t => {
 
 test("DIR table: a synthetic NMI return frame fits the private stack", t => {
   const names = colliding(8), entries = names.map((name, i) => ({ name, ex: 1, rc: i }));
-  const { m } = fresh({ entries }), p = pageOf(m), s = SHELL.symbols, bottom = p + s.STKBOT, top = p + s.STKTOP;
+  // The shell's stack is in the TPA: its symbols there are header offsets.
+  const { m } = fresh({ entries }), p = pageOf(m), s = SHELL.symbols, bottom = s.STKBOT + 0x100, top = s.STKTOP + 0x100;
   const originalStep = m.step.bind(m), read = m.cpu.hardware.memRead, tick = m.cpu.hardware.ioTick;
   const registers = () => Object.fromEntries(["a", "b", "c", "d", "e", "h", "l", "ix", "iy"].map(key => [key, m.cpu.cpu[key]]).concat([["flags", { ...m.cpu.cpu.flags }]]));
   let active = false, requested = 0, entered = 0, returned = 0, normalLow = top, low = top, pending = null, current = null;

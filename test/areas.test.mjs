@@ -158,7 +158,7 @@ const MAIN = { tpa: { twoVolume: 47237, starter: 46533 }, shelled: 42752 };
 // November 2026: the pager, the history, CLS and the prompt's volume, with
 // back-tab, 416 bytes of ROM and 144 of fixed RAM; the bare prompt prints its
 // volume's label, 7 more characters, some 96,000 T-states on the serial line.
-const CCP_PRICE = { rom: 416, tpa: 144, warm: 97_000, program: 1_000 }; // program: the typed line kept in the history, some 800 T-states
+const CCP_PRICE = { rom: 416, tpa: 144, warm: 97_000, program: 3_200 }; // program: the typed line kept in the history, 2,152 T-states by its LDDR (approved; 1,000 before)
 // ABI 6's RAM service entry, the JP at TEC_SVC (BF40h), took 3 bytes of
 // fixed RAM (2b792de, where coalesce.test.mjs's figures moved with it).
 const SERVICE_ENTRY_PRICE = { tpa: 3 };

@@ -768,7 +768,7 @@ test("S2-11 bdos 11 cost", { timeout: 600_000 }, (t) => {
   const b = bdos11("B"), a = bdos11("A");
   t.diagnostic(JSON.stringify({ qualifiedB, qualifiedA, onB: b, onA: a }));
   for (const [drive, current, qualified] of [["B", b, qualifiedB], ["A", a, qualifiedA]])
-    assert.ok(current.nothing - qualified.nothing <= 362, `${drive}: empty poll ${current.nothing} T, ${current.nothing - qualified.nothing} over qualified`); // 360 before ABI 5.6, whose CCP code moves the poll's by a T-state on A:
+    assert.ok(current.nothing - qualified.nothing <= 363, `${drive}: empty poll ${current.nothing} T, ${current.nothing - qualified.nothing} over qualified`); // 363 approved at ABI 6.7; 362 before; 360 before ABI 5.6, whose CCP code moves the poll's by a T-state on A:
   assert.ok(b.worst / qualifiedB.worst - 1 <= 0.01, `logged on B:: ${b.worst} T, ${((b.worst / qualifiedB.worst - 1) * 100).toFixed(2)} % over qualified`);
   assert.ok(a.worst / qualifiedA.worst - 1 <= 0.05, `logged on A:: ${a.worst} T, ${((a.worst / qualifiedA.worst - 1) * 100).toFixed(2)} % over qualified`);
 });
