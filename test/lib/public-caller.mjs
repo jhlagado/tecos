@@ -50,7 +50,7 @@ export function finishBarePrompt(m) {
   assert.deepEqual(Array.from({ length: 5 }, (_, i) => m.read(back - 5 + i)), [0x0e, 10, 0xcd, 5, 0], "actual counted-input call site");
   assert.equal(m.lineBuf, m.sym("CMDBUF"), "ordinary CCP counted input");
   assert.equal(m.read(m.sym("CMDLEN")), 0, "no partial counted line");
-  assert.equal(m.read(m.sym("LINCNT")), 0, "no partial active input");
+  assert.equal(m.read(m.sym("LINPOS")), 0, "no partial active input");
   assert.deepEqual(m.pending ?? [], [], "no queued host test key to consume");
   assert.equal(m.read(m.sym("RXFULL")), 0, "no guest serial lookahead byte");
   assert.equal(m.read(m.sym("PENDING")), 0, "no BDOS buffered key");

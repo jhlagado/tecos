@@ -337,7 +337,7 @@ refuses a service that takes a stack's sum past its limit:
 
 | Stack | Reserved | Base | Census | Limit for services |
 | --- | --- | --- | --- | --- |
-| BDOS | 64 | 28 | 32 | 8 |
+| BDOS | 64 | 36 | 36 | 8 |
 | BIOS | 48 | 18 | 18 | 12 |
 | CCP | 56 | 26 | 26 | 12 |
 
@@ -348,7 +348,7 @@ use of all. The BIOS's 18 is warm boot's flush of the lines written behind: cold
 mounts and lists the drives on the BDOS's stack, which nothing else uses before
 the CCP runs. A limit is counted from the base, and a stack holds its base and
 its limit with a quarter free, which `test/stacks.test.mjs` checks: the BDOS's
-38 of 64, the BIOS's 32 of 48 and the CCP's 40 of 56, including a
+46 of 64, the BIOS's 32 of 48 and the CCP's 40 of 56, including a
 two-byte NMI return-frame reserve in each sum. This reserves no arbitrary
 handler body or interrupt reentry. A service must stay within
 its declared stack use. `test/svc.test.mjs` checks this with a stack watch.

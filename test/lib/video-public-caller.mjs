@@ -31,7 +31,7 @@ export function finishBareVideoPrompt(m, { controlEnter = false } = {}) {
   assert.equal(m.read(m.sym("CONMOD")) & 1, 1, "video/matrix console required");
   assert.equal(m.lineBuf, m.sym("CMDBUF"));
   assert.equal(m.read(m.sym("CMDLEN")), 0);
-  assert.equal(m.read(m.sym("LINCNT")), 0);
+  assert.equal(m.read(m.sym("LINPOS")), 0);
   assert.equal(m.read(m.sym("RXFULL")), 0);
   assert.equal(m.read(m.sym("PENDING")), 0);
   assert.deepEqual(m.pending ?? [], [], "no queued host input");
