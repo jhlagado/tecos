@@ -33,12 +33,11 @@ Changes made for ROM residency in Tecos:
   DPH scratch word (`DUSAVE`, `LOGFAST`), as DR's BDOS keeps its equivalent.
   The allocation vector was already per drive and is maintained by the BDOS
   between logins.
-- `DIR` is rewritten for Tecos's displays: compact
-  `NAME.EXT` entries in as many 13-character columns as the console width at
-  `VWID` allows, followed by the file count and the free space on the listed
-  drive (`PUTTRIM`, `PUTDEC`). It still hides system files and uses no TPA
-  memory.
-- `TYPE` and `DIR` print through a pager (`PGINIT`, `PGPUT`, `PGCRLF`,
+- `DIR` is rewritten for Tecos's displays: `NAME.EXT` entries packed a
+  space apart, a new row when the next would not fit the console width at
+  `VWID` (`PUTTRIM`), and `NO FILE` when none is listed. It still hides
+  system files and uses no TPA memory. Sizes and free space are the shell's.
+- `DIR`, and the shell's `TYPE` by `TN_PAGE`, print through a pager (`PGINIT`, `PGPUT`, `PGCRLF`,
   `PGNEWL`) that counts lines, including wrapped ones, against the console
   size and pauses with `[more]`; ^C, Esc or Q stops the listing.
 - `CHKKEY` keeps a key that arrives during console output, other than ^S and
@@ -50,28 +49,20 @@ Changes made for ROM residency in Tecos:
   is waiting for a key; the check made for every printed character must not.
 - The CCP has a built-in `CON` command that reports or sets the IOBYTE
   `CON:` field (TTY, CRT, BAT or UC1).
-- `COPY SOURCE DEST` is a Tecos built-in (`CMDCOPY`), with the steps and
-  messages of `test/programs/copy.asm`: open the source, erase and make the
-  destination, copy record by record through the default DMA record, close,
-  and print `COPIED nnnn` in hex. It keeps its state in the CCP's existing
-  FCBs and `DIRNUM` and writes nothing in the TPA. Unlike `copy.asm`, it
-  takes a drive alone, or a blank name, as the destination and fills in the
-  source's name, and it refuses a destination that names the source
-  (`CPPARSE` puts the current drive, from page zero's `0004h`, in a 0 drive
-  byte, and the two FCBs' bytes 0 to 11 are compared
-  before the open).
-- The line editor (`FNLINE`) keeps a history of the lines typed at the CCP
-  prompt in a ring in EXPAND 1 (`src/history.asm`). The CCP sets `HFLAG`
-  before its prompt's function 10, and only that call stores its line or
-  takes ^W and ^N as recall keys; for a program, function 10 is CP/M 2.2's.
-  `LINCLEAR`'s loop became the subroutine `LINERASE`, shared with recall.
+- `TYPE`, `ERA` and `REN` left the ROM for `SHELL.SVC`'s overlay, beside
+  `COPY`; the ROM refuses them with no shell.
+- The ROM runs `.CMD` scripts (`SCROPEN`, `SCRLINE`): `A:STARTUP.CMD` after
+  a reset, and `NAME` or `NAME.CMD` when typed, read by record number into
+  `LOADBUF` a line at a time. `ECHO` and `PAUSE` are its commands.
+- Function 10 (`FNLINE`) is a line editor: Left and Right move the cursor,
+  a key goes in at it, and BS or DEL takes the byte before it. While the
+  CCP's `HFLAG` is set, at a prompt, Up and Down recall the lines kept in
+  `HistBuf` (`hstKeep`); for a program there is no history.
 - `DIV16` divides HL by DE, giving the quotient in DE and the remainder in
   HL, by shifts and trial subtractions, for divisors from 1 to 8000h. The
   BDOS uses it to split a record number into track and sector, where
   Portable CP/M subtracted the sectors per track once a track: up to 1,023
-  times at the end of an 8 MiB volume. `PUTDEC` in the CCP divides by 10
-  with it and prints the remainders in reverse, in place of a table of
-  powers of ten.
+  times at the end of an 8 MiB volume.
 - The CCP's reset at its entry (`WRFLAG` with function 13) keeps each logged
   drive whose allocation vector nothing has changed since its last scan and
   that still sums as it did then (`WRESET`, `ALVSUM`); `LOGINV` lives in the

@@ -67,7 +67,7 @@ test("a program that sets area 3 and exits leaves the prompt in area 0, with no 
     assert.match(m.command("AREA 3"), /\r\nA:SYSTEM>$/, `${where}: no number before the prompt, the same with the shell and without`);
     assert.equal(m.read(4), 0, "0004h: drive A:, user nibble zero");
     assert.match(m.command("AREA"), /\r\nAREA 0\r\n/, `${where}: function 32's query returns 0`);
-    assert.match(m.command("TYPE HELLO.TXT"), /\r\nhello\r\n/, `${where}: the next command runs in area 0`);
+    assert.match(m.command("DIR HELLO.TXT"), /HELLO/, `${where}: the next command runs in area 0`);
     assert.match(m.command("ONLY3"), /\r\nONLY3\?\r\n/, `${where}: and not in area 3`);
     assert.deepEqual(m.violations, []);
   }
@@ -87,7 +87,11 @@ test("inside a program function 32 sets and returns the area, and a file made in
 });
 
 test("a file a program leaves in area 3 is not listed, typed, erased or run from the prompt", () => {
-  const m = boot(card());
+  const bare = boot(card());
+  bare.command("AREA 3 LEFT.DAT");
+  assert.match(bare.command("DIR LEFT.DAT"), /\r\nNO FILE\r\n/, "the ROM's DIR LEFT.DAT");
+  // TYPE and ERA are the shell's.
+  const m = boot(card({ shell: true }));
   m.command("AREA 3 LEFT.DAT");
   assert.doesNotMatch(m.command("DIR"), /LEFT/, "DIR lists area 0");
   assert.match(m.command("DIR LEFT.DAT"), /\r\n0 files, /, "DIR LEFT.DAT");

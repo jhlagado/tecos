@@ -816,7 +816,7 @@ test("the web host: a card from starter card 38 gets every shipped file brought 
   assert.deepEqual(prepareCard(card, "glcd", "40", starter().card), { problem: null, note: null, changed: false }, "once is enough");
   const m = boot(card, { matrix: true, glcd: true });
   assert.equal(m.consoleDisplay(), "glcd", "STARTUP.CMD's CON GLCD loaded GLCD.SVC and took the GLCD");
-  assert.match(m.command("CON"), /\r\nCON: UC1: GLCD\r\n/);
+  assert.match(m.command("CON"), /\r\nCON: GLCD\r\n/);
   assert.deepEqual(m.violations, []);
 });
 

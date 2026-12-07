@@ -20,19 +20,20 @@ line passes quietly. `INFO`'s `B` says which display is the console: bit 3
 (`HWBLCD`) the LCD, bit 2 (`HWBGLCD`) the GLCD, bit 6 (`HWBVDC`) the VDP, none
 of them the serial terminal (ABI 6.6).
 
-The CCP's `CON` command shows the console in use: the CP/M device in effect
-and, for a display, the display's `CON` word, from `INFO`'s `B`:
+The CCP's `CON` command shows the console in use as one word: for a
+display, the display's `CON` word, from `INFO`'s `B`, and otherwise the CP/M
+device:
 
 | Console | `CON` shows |
 | --- | --- |
-| the ROM's LCD console | `CON: UC1: LCD` |
-| `GLCD.SVC`'s GLCD | `CON: UC1: GLCD` |
-| `VDP.SVC`'s VDP | `CON: CRT: VDP` |
-| the serial terminal | `CON: TTY:` |
-| CP/M batch | `CON: BAT:` |
+| the ROM's LCD console | `CON: LCD` |
+| `GLCD.SVC`'s GLCD | `CON: GLCD` |
+| `VDP.SVC`'s VDP | `CON: VDP` |
+| the serial terminal | `CON: TTY` |
+| CP/M batch | `CON: BAT` |
 
-The device comes first, as CP/M names it, and then the word `CON` takes to
-choose the display, so the LCD and the GLCD, both `UC1:`, read differently.
+The CP/M device names still work as input and in the IOBYTE: the LCD and
+the GLCD are both `UC1:`, the VDP `CRT:`.
 After a change, `CON` shows the console it reached the same way. `CON TTY`,
 `CON CRT`, `CON BAT` and `CON UC1` (a colon may follow), or the display names,
 change it, as `STAT CON:=CRT:` or any program writing the IOBYTE does:

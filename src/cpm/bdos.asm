@@ -757,7 +757,8 @@ LINSHW:
 ; first, unless empty or too long. The
 ; lines there move up by it and its
 ; zero, the oldest bytes dropping off
-; the end.
+; the end, and a line cut there is
+; cleared, so no part of one is kept.
 
 hstKeep:
   call LINLEN
@@ -785,7 +786,17 @@ hstKeep:
   ldir           ; the text
   xor a
   ld (de),a      ; and its zero
-  ret
+  ld hl,HistBuf+HIST_LEN-1
+
+; A line cut at the end lost its zero:
+; clear it back to the zero before it.
+
+HSTCUT:
+  cp (hl)
+  ret z          ; a whole line's end
+  ld (hl),a
+  dec hl
+  jr HSTCUT
 
 ; Function 11: return 1 for pending or
 ; BIOS-ready input, otherwise 0. An

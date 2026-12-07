@@ -1,13 +1,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {boot,program,standardCard,volume,withShell} from './lib/fixtures.mjs';
+import {lineText,waitLine} from './lib/line.mjs';
 
 function held(m){
  const first=m.sym(m.videoConsole()?'CINMX':'CINLP');
  const last=m.sym(m.videoConsole()?'CINME':'CINWE');
  m.runUntil(()=>m.pc>=first&&m.pc<last,50_000_000,'history input');
- const p=m.read(m.sym('PARAM'))|(m.read(m.sym('PARAM')+1)<<8);
- return String.fromCharCode(...Array.from({length:m.read(m.sym('LINCNT'))},(_,i)=>m.read(p+2+i)));
+ return lineText(m);
 }
 function setup(board){
  const image=withShell(standardCard(),...(board==='vdp'?['CON VDP 40']:[]));
@@ -24,8 +24,8 @@ for(const board of ['serial','vdp','glcd']){
   const emptyMark=m.output.length;
   m.type(up);assert.equal(held(m),'partial');
   m.type(down);assert.equal(held(m),'partial');
-  assert.equal(m.text(emptyMark),'','empty history leaves partial input alone');
-  m.type('\x18');assert.equal(held(m),'');
+  assert.match(m.text(emptyMark),/partial$/,'empty history leaves partial input alone, drawn again');
+  m.type('\x08'.repeat(7));assert.equal(held(m),'');
   m.command('ECHO FIRST');m.command('ECHO SECOND');
   const mark=m.output.length;
   m.type('partial');assert.equal(held(m),'partial');
@@ -42,22 +42,26 @@ for(const board of ['serial','vdp','glcd']){
   assert.deepEqual(m.violations,[]);
  });
 }
-test('SS3 history and unmodified CSI share history; modified sequences remain consumed',()=>{
+test('SS3 and CSI arrows share the history, and a modified arrow is taken as the plain one',()=>{
  const m=setup('serial');m.command('ECHO FIRST');m.command('ECHO SECOND');
  m.type('\x1bOA');assert.equal(held(m),'ECHO SECOND');
  m.type('\x1bOA');assert.equal(held(m),'ECHO FIRST');
  m.type('\x1bOB');assert.equal(held(m),'ECHO SECOND');
- const mark=m.output.length;
- m.type('\x1b[1;5A\x1b[1A\x1b[2B\x1bO1;5A');
- assert.equal(held(m),'ECHO SECOND');assert.equal(m.text(mark),'');
+ m.type('\x1b[1;5A');assert.equal(held(m),'ECHO FIRST','Ctrl+Up is Up');
+ m.type('\x1bO1;5B');assert.equal(held(m),'ECHO SECOND','and Ctrl+Down, Down');
  m.type('\x1b[B');assert.equal(held(m),'');
  assert.deepEqual(m.violations,[]);
 });
-test('arrow recall respects the existing line maximum without submitting it',()=>{
- const m=setup('serial');m.command('ECHO '+'x'.repeat(40));
- held(m);m.write(m.sym('LINMAX'),12);
- m.type('\x1b[A');assert.equal(held(m),'ECHO '+'x'.repeat(7));
- assert.equal(m.read(m.sym('LINCNT')),12);
+// A prompt's buffer holds 127 characters and the history keeps lines of at
+// most 93, so a recalled line always fits.
+test('a line of 93 characters is kept and recalled whole, and one of 94 is not kept',()=>{
+ const m=setup('serial');
+ const kept='ECHO '+'x'.repeat(88);
+ m.command(kept);
+ m.type('\x1b[A');assert.equal(held(m),kept);
+ m.type('\x1b[B');assert.equal(held(m),'');
+ m.command('ECHO '+'y'.repeat(89));
+ m.type('\x1b[A');assert.equal(held(m),kept,'the longer line is not kept');
  assert.deepEqual(m.violations,[]);
 });
 
@@ -67,7 +71,7 @@ test('program line input ignores arrows with populated resident shell history',a
  const m=boot(image);
  m.command('ECHO HISTORY');
  m.type('LINE\r');
- m.runUntil(()=>m.read(m.sym('LINMAX'))===20&&m.waitingForInput(),100_000_000,'application input');
+ waitLine(m,20,100_000_000,'application input');
  assert.equal(m.read(m.sym('HFLAG')),0,'prompt history is disabled inside the program');
  m.type('AB\x1b[A\x1b[BCD');
  assert.equal(held(m),'ABCD');

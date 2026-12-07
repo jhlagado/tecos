@@ -50,8 +50,8 @@ function readLine({ leak = false, tbg } = {}) {
     callerStack: word(m, m.sym("OLDSP")),
     parameter: word(m, m.sym("PARAM")),
     dma: word(m, m.sym("CURDMA")),
-    cursor: word(m, m.sym("LINPTR")),
-    count: m.read(m.sym("LINCNT")),
+    cursor: m.read(m.sym("LINPOS")),
+    count: m.read(LINEBUF + 1),
     bytes: [m.read(LINEBUF + 2), m.read(LINEBUF + 3)],
     depth: m.read(m.sym("HKDEP")),
   });

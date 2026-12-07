@@ -41,19 +41,19 @@ test("without the matrix keyboard the serial terminal is the console, even with 
 
 test("CON switches the console between devices, names the display, and falls back to serial", () => {
   const m = boot(standardCard(), { tms: true, matrix: true }); // VDP.SVC and CON VDP 80, from withDisplay
-  assert.match(m.command("CON"), /CON: CRT: VDP\r\n/, "the device and the display that is the console");
+  assert.match(m.command("CON"), /CON: VDP\r\n/, "the device and the display that is the console");
   m.mark = m.output.length;
   m.typeMatrix("con uc1:\r");
   m.expect(/A(:\S*)?>$/);
   assert.equal(m.read(3) & 3, 3);
   assert.equal(m.consoleDisplay(), "lcd", "UC1: with no GLCD.SVC is the LCD");
-  assert.deepEqual(m.lcdScreen().slice(0, 2), ["CON: UC1: LCD", "A:SYSTEM>"]);
+  assert.deepEqual(m.lcdScreen().slice(0, 2), ["CON: LCD", "A:SYSTEM>"]);
   m.mark = m.output.length;
   m.typeMatrix("con tty\r");
-  assert.match(m.expect(/A(:\S*)?>$/), /CON: TTY:\r\n/);
-  assert.match(m.serialText(), /CON: TTY:\r\nA(:\S*)?>$/);
+  assert.match(m.expect(/A(:\S*)?>$/), /CON: TTY\r\n/);
+  assert.match(m.serialText(), /CON: TTY\r\nA(:\S*)?>$/);
   m.command("CON CRT");
-  assert.ok(m.screen().some((line) => line === "CON: CRT: VDP"));
+  assert.ok(m.screen().some((line) => line === "CON: VDP"));
   assert.match(m.command("CON XYZ"), /\r\nXYZ\?/);
   assert.deepEqual(m.violations, []);
 });
@@ -62,15 +62,15 @@ test("CON VDP names CRT: VDP, CON GLCD UC1: GLCD and CON LCD UC1: LCD; CON PICO 
   const image = standardCard();
   volume(image, "A").write("GLCD.SVC", GLCD_SVC);
   const m = boot(image, { tms: true, matrix: true, glcd: true });
-  assert.match(m.command("CON GLCD"), /\r\nCON: UC1: GLCD\r\n/, "the report names the GLCD");
+  assert.match(m.command("CON GLCD"), /\r\nCON: GLCD\r\n/, "the report names the GLCD");
   assert.deepEqual([m.read(3) & 3, m.consoleDisplay()], [3, "glcd"], "GLCD is UC1:");
-  assert.match(m.command("CON"), /\r\nCON: UC1: GLCD\r\n/);
-  assert.match(m.command("CON LCD"), /\r\nCON: UC1: LCD\r\n/, "and the LCD, the same device");
+  assert.match(m.command("CON"), /\r\nCON: GLCD\r\n/);
+  assert.match(m.command("CON LCD"), /\r\nCON: LCD\r\n/, "and the LCD, the same device");
   assert.deepEqual([m.read(3) & 3, m.consoleDisplay()], [3, "lcd"], "and so is the LCD");
-  assert.match(m.command("CON UC1"), /\r\nCON: UC1: LCD\r\n/, "CON LCD's choice stands");
-  assert.match(m.command("CON TTY"), /\r\nCON: TTY:\r\n/, "serial names no display");
+  assert.match(m.command("CON UC1"), /\r\nCON: LCD\r\n/, "CON LCD's choice stands");
+  assert.match(m.command("CON TTY"), /\r\nCON: TTY\r\n/, "serial names no display");
   assert.equal(m.read(3) & 3, 0);
-  assert.match(m.command("CON VDP:"), /\r\nCON: CRT: VDP\r\n/);
+  assert.match(m.command("CON VDP:"), /\r\nCON: VDP\r\n/);
   assert.equal(m.read(3) & 3, 1, "VDP is CRT:");
   m.command("CON TTY");
   for (const line of ["CON VDP 50", "CON VDP 4", "CON VDP 400", "CON VDP 4O", "CON GLCD 40", "CON LCD 20", "CON LC", "CON TTY 80", "CON VDPX", "CON VD", "CON GLC 40", "CON CRT80", "CON VDP80", "CON VDP:80", "CON PICO", "CON PICO 40"]) {
@@ -97,8 +97,8 @@ test("CRT: without a VDP falls back to the serial terminal", () => {
   m.expect(/A(:\S*)?>$/);
   m.runUntil(() => m.ready(), 100_000_000, "the prompt after the warm boot");
   assert.match(m.serialText(), /\r\nA(:\S*)?>$/, "the prompt on serial");
-  assert.match(m.command("CON"), /CON: TTY:\r\n/, "no description, the mode in effect");
-  assert.match(m.serialText(), /CON: TTY:\r\n/);
+  assert.match(m.command("CON"), /CON: TTY\r\n/, "no description, the mode in effect");
+  assert.match(m.serialText(), /CON: TTY\r\n/);
   assert.deepEqual([m.read(3) & 3, m.read(m.sym("CONMOD"))], [0, 0], "the field holds the mode taken, TTY:");
   assert.equal(m.symbols.get("CONACT"), undefined, "CONACT is gone");
   // "VDP" is a CON name and in VDP.SVC's file name now, so no longer checked.
@@ -154,16 +154,15 @@ test("CON VDP 32 uses TMS9918 Graphics I", () => {
   assert.equal(m.tec1g.state.display.tms9918.stateSnapshot().registers[1], 0xc0);
 });
 
-test("the 20 x 4 LCD shows the banner and mounted drives", () => {
+test("with the serial terminal the console, the ROM leaves the 20 x 4 LCD blank: it keeps no status rows", () => {
   const m = boot(standardCard());
   const lcd = serializeTec1gUpdateFromRuntimeState(m.tec1g.state).lcd;
-  const row = (r) => String.fromCharCode(...lcd.slice(r * 20, r * 20 + 20)).trimEnd();
-  assert.equal(row(0), "Tecos 0.1  TEC-1G");
-  assert.equal(row(1), "A: SYSTEM");
-  assert.equal(row(2), "B: WORK");
+  const row = (r) => String.fromCharCode(...lcd.slice(r * 20, r * 20 + 20)).trim();
+  assert.deepEqual([0, 1, 2, 3].map(row), ["", "", "", ""]);
+  assert.match(m.serialText(), /\r\nA: SYSTEM {5}\r\nB: WORK {7}\r\n/, "the banner and the drives go to the console");
 });
 
-test("DIR lays out names to fit the display and reports free space", () => {
+test("DIR packs the names to fit the display, a space between, and says NO FILE for none", () => {
   const image = standardCard();
   const a = volume(image, "A");
   for (const n of ["COPY.COM", "TERM.COM", "PROBE.COM", "MANUAL.TXT", "README.TXT", "X"]) a.write(n, new Uint8Array(300));
@@ -171,11 +170,9 @@ test("DIR lays out names to fit the display and reports free space", () => {
   tms.command("DIR");
   const s = tms.screen();
   const at = s.indexOf("A:SYSTEM>DIR");
-  assert.deepEqual(s.slice(at + 1, at + 6), [
-    "COPY.COM     TERM.COM     PROBE.COM",
-    "MANUAL.TXT   README.TXT   X",
-    "VDP.SVC      STARTUP.CMD",
-    "8 files, 1000K free",
+  assert.deepEqual(s.slice(at + 1, at + 4), [
+    "COPY.COM TERM.COM PROBE.COM MANUAL.TXT",
+    "README.TXT X VDP.SVC STARTUP.CMD",
     "A:SYSTEM>",
   ]);
   const small = standardCard();
@@ -184,8 +181,8 @@ test("DIR lays out names to fit the display and reports free space", () => {
   glcd.command("DIR *.COM");
   const g = glcd.glcdScreen();
   const from = g.indexOf("COPY.COM TERM.COM");
-  assert.deepEqual(g.slice(from, from + 4), ["COPY.COM TERM.COM", "PROBE.COM", "3 files, 1000K free", "A:SYSTEM>"], "GLCD.SVC's block taken too; 21 columns hold no two 12-column names, so they are packed, a space between");
-  assert.match(tms.command("DIR B:"), /\b0 files, /);
+  assert.deepEqual(g.slice(from, from + 3), ["COPY.COM TERM.COM", "PROBE.COM", "A:SYSTEM>"], "21 columns: the next name goes to a new row when it would not fit");
+  assert.match(tms.command("DIR B:"), /\r\nNO FILE\r\n/);
 });
 
 test("GLCD.SVC makes the GLCD the console when no TMS9918 answers", () => {
@@ -207,24 +204,27 @@ function numberedLines(n) {
   return Array.from({ length: n }, (_, i) => `line ${String(i + 1).padStart(2, "0")}`).join("\n") + "\n";
 }
 
-test("SH11 TYPE pauses a screen at a time on the 8-row GLCD and can be stopped", () => {
-  const image = withShell(standardCard()); // the pager is the shell's
+/** Run until M waits at a pause or a prompt after output from AT. */
+function settle(m, at, what) {
+  m.runUntil(() => m.ready() || m.paging(at), 300_000_000, what);
+}
+
+test("SH11 TYPE pauses at each full screen of the 8-row GLCD, the pause its bottom-right cell inverted, and can be stopped", () => {
+  const image = withShell(standardCard());
   volume(image, "A").write("LINES.TXT", Buffer.from(numberedLines(20)), { text: true });
   const m = boot(image, { matrix: true, display: "glcd" }); // GLCD.SVC after the shell
   m.runUntil(() => m.ready() && m.consoleDisplay() === "glcd", 400_000_000, "the GLCD's prompt");
-  m.mark = m.output.length;
+  const at = m.output.length;
   m.type("TYPE LINES.TXT\r");
-  m.expect(/\[more\]$/);
-  let screen = m.glcdScreen();
-  assert.equal(screen[6], "line 07");
-  assert.equal(screen[7], "[more]");
+  settle(m, at, "the first pause");
+  assert.ok(!m.ready());
+  assert.deepEqual(m.glcdScreen(), Array.from({ length: 8 }, (_, i) => `line 0${i + 1}`), "every row, none taken for [more]");
   m.type(" ");
-  m.expect(/\[more\]$/);
-  screen = m.glcdScreen();
-  assert.equal(screen[6], "line 14");
+  settle(m, at, "the second pause");
+  assert.equal(m.glcdScreen()[7], "line 16");
   m.type("q");
   m.expect(/A(:\S*)?>$/);
-  assert.doesNotMatch(m.text(m.mark), /line 15/);
+  assert.doesNotMatch(m.text(at), /line 17|\[more\]/);
   assert.deepEqual(m.violations, []);
 });
 
@@ -233,12 +233,12 @@ test("SH11 TYPE fills a 24-row, 40-column screen before pausing, and long lines 
   const long = "x".repeat(70);
   volume(image, "A").write("WIDE.TXT", Buffer.from(`${long}\n${numberedLines(40)}`), { text: true });
   const m = boot(image, { tms: true, matrix: true, width: 40 });
-  m.mark = m.output.length;
+  const at = m.output.length;
   m.type("TYPE WIDE.TXT\r");
-  m.expect(/\[more\]$/);
+  settle(m, at, "the pause");
+  assert.ok(!m.ready());
   const s = m.screen();
-  assert.equal(s[23], "[more]");
-  assert.equal(s[22], "line 21", "70 characters take two 40-column lines");
+  assert.equal(s[23], "line 22", "70 characters take two 40-column lines, and the page is all 24 rows");
   m.type(" ");
   assert.match(m.expect(/A(:\S*)?>$/, { maxCycles: 400_000_000 }), /line 40/);
 });
@@ -249,23 +249,20 @@ test("SH11 a long DIR pauses too", () => {
   for (let i = 0; i < 30; i += 1) a.write(`F${i}.DAT`, new Uint8Array(1)); // with SHELL.SVC, STARTUP.CMD and GLCD.SVC, 33
   const m = boot(image, { matrix: true, display: "glcd" });
   m.runUntil(() => m.ready() && m.consoleDisplay() === "glcd", 400_000_000, "the GLCD's prompt");
-  m.mark = m.output.length;
+  const at = m.output.length;
   // The ROM's listing, which DIR /W gives under the shell.
   m.type("DIR /W\r");
-  m.expect(/\[more\]$/);
-  assert.equal(m.glcdScreen()[7], "[more]");
-  let all = "";
-  let pauses = 1;
+  let pauses = 0;
   for (;;) {
-    m.type(" ");
-    const page = m.expect(/(\[more\]|A(:\S*)?>)$/, { maxCycles: 400_000_000 });
-    all += page;
-    if (/A(:\S*)?>$/.test(page)) break;
+    settle(m, at, "the listing");
+    if (m.ready()) break;
     pauses += 1;
+    m.type(" ");
   }
-  assert.equal(pauses, 2, "33 names packed two or three to a 21-column row, and the summary, at 7 rows a screen");
+  const all = m.text(at);
+  assert.equal(pauses, 1, "33 names packed two or three to a 21-column row, 17 rows, at 8 rows a screen");
   assert.match(all, /\r\nF2\d\.DAT F2\d\.DAT\r\n/, "two of these to a row, the third past 21 columns");
-  assert.match(all, /33 files/);
+  assert.match(all, /F29\.DAT GLCD\.SVC\r\nA(:\S*)?>$/);
 });
 
 test("matrix arrow keys arrive as ANSI cursor sequences", async () => {
@@ -371,7 +368,7 @@ test("Fn gives the four characters no other key has: } ] ` and ~", async () => {
 });
 
 test("CON VDP 80 gives the VDP's 80 x 24 text mode", () => {
-  const image = standardCard();
+  const image = withShell(standardCard()); // TYPE is the shell's
   const a = volume(image, "A");
   for (const n of ["COPY.COM", "TERM.COM", "PROBE.COM", "MANUAL.TXT", "README.TXT", "X"]) a.write(n, new Uint8Array(300));
   a.write("WIDE.TXT", Buffer.from(`${"y".repeat(79)}Z\n${"w".repeat(85)}\n`), { text: true });
@@ -381,10 +378,10 @@ test("CON VDP 80 gives the VDP's 80 x 24 text mode", () => {
   assert.equal(r[1], 0xd0, "R1: 16K VRAM, display on, text mode");
   assert.equal(r[2], 0x07, "R2: names at 1000h");
   assert.equal(m.read(m.sym("VWID")), 80);
-  m.command("DIR");
+  m.command("DIR /W");
   let s = m.screen();
-  let at = s.indexOf("A:SYSTEM>DIR");
-  assert.equal(s[at + 1], "COPY.COM     TERM.COM     PROBE.COM    MANUAL.TXT   README.TXT   X");
+  let at = s.indexOf("A:SYSTEM>DIR /W");
+  assert.equal(s[at + 1], "SHELL.SVC STARTUP.CMD COPY.COM TERM.COM PROBE.COM MANUAL.TXT README.TXT X", "80 columns: WIDE.TXT would pass them");
   m.command("TYPE WIDE.TXT");
   s = m.screen();
   at = s.indexOf("A:SYSTEM>TYPE WIDE.TXT");
@@ -475,15 +472,14 @@ test("a second row move with no key asked between shows the first before it is b
   assert.deepEqual(m.violations, []);
 });
 
-test("a VDP board with no matrix keyboard and no startup file keeps the serial console; CON CRT with no VDP.SVC says so on the LCD", () => {
+test("a VDP board with no matrix keyboard and no startup file keeps the serial console; CON CRT with no VDP.SVC is refused", () => {
   const { rom, symbols } = romFor();
   const m = new Machine({ rom, symbols, sdImage: standardCard(), tms: true, clock: TEST_CLOCK });
   m.expect(/A(:\S*)?>$/, { from: 0, maxCycles: 80_000_000 });
   assert.equal(m.read(3) & 3, 0, "TTY:");
   assert.match(m.serialText(), /A(:\S*)?>$/);
-  m.command("CON CRT");
+  assert.match(m.command("CON CRT"), /\r\nCRT\?\r\n/);
   assert.equal(m.read(m.sym("CONMOD")), 0, "still the serial terminal");
-  assert.equal(m.lcdScreen()[3], "VDP?");
 });
 
 test("on the ROM's LCD console CON CRT with no VDP.SVC keeps the LCD and says so", () => {
@@ -527,10 +523,11 @@ test("cold boot lists each drive's whole 11-character label, its spaces too (KS3
 test("SHOWVOL lists the drives without touching LINEBUF, the video terminal's buffer (KS38b's review)", () => {
   const { rom, symbols } = romFor();
   const m = new Machine({ rom, symbols, sdImage: standardCard(), clock: TEST_CLOCK });
-  const [showvol, lcdvols, linebuf] = ["SHOWVOL", "LCDVOLS", "LINEBUF"].map((n) => m.sym(n));
+  const [showvol, linebuf] = ["SHOWVOL", "LINEBUF"].map((n) => m.sym(n));
   m.runUntil(() => m.pc === showvol, 80_000_000, "SHOWVOL");
+  const sp = m.cpu.cpu.sp, back = m.read(sp) | (m.read(sp + 1) << 8);
   for (let i = 0; i < 80; i += 1) m.write(linebuf + i, 0x5a);
-  m.runUntil(() => m.pc === lcdvols, 20_000_000, "LCDVOLS, after it");
+  m.runUntil(() => m.pc === back && m.cpu.cpu.sp === sp + 2, 20_000_000, "SHOWVOL's return");
   assert.deepEqual(Array.from({ length: 80 }, (_, i) => m.read(linebuf + i)), new Array(80).fill(0x5a));
   assert.match(m.serialText(), /A: SYSTEM {5}\r\nB: WORK {7}\r\n/);
 });

@@ -740,8 +740,8 @@ function delayedStartup(syntheticNMI) {
     "FNRESET",
     "FNSEL",
     "STBOOT",
-    "STBDMA",
-    "STLINE",
+    "SCROPEN",
+    "SCRLINE",
     "SHLINE",
     "MLTAKE",
     "FNCIN",
@@ -773,18 +773,22 @@ function delayedStartup(syntheticNMI) {
     "saved B selection failure enters recovery after buffering startup",
   );
   assert.equal(named("USERNO"), 0, "the entry byte's user nibble is not taken");
-  assert.equal(named("STPOS"), 1, "startup is buffered, pending, not executed");
-  const load = Array.from({ length: 128 }, (_, i) =>
-    byte(m.sym("LOADBUF") + i),
-  );
-  assert.equal(Buffer.from(load).subarray(0, 5).toString(), "CON\r\n");
+  assert.equal(named("STPOS"), 0x80, "startup is tried once");
+  const script = () => ({
+    open: named("SOPEN"),
+    name: Buffer.from(Array.from({ length: 11 }, (_, i) => byte(m.sym("SFCB") + 1 + i))).toString(),
+    record: word(m.sym("SFCB") + 33),
+  });
+  const load = script();
+  assert.notEqual(load.open, 0, "STARTUP.CMD is open, pending");
+  assert.deepEqual([load.name, load.record], ["STARTUP CMD", 0xffff], "and no line read yet");
   assert.deepEqual(
     [
       counts.FNRESET,
       counts.FNSEL,
       counts.STBOOT,
-      counts.STBDMA,
-      counts.STLINE,
+      counts.SCROPEN,
+      counts.SCRLINE,
       counts.MLTAKE,
       counts.SHLINE,
     ],
@@ -824,15 +828,12 @@ function delayedStartup(syntheticNMI) {
     );
     assert.equal(m.cpu.cpu.sp, recoverySP);
     assert.equal(named("USERNO"), 0);
-    assert.equal(named("STPOS"), 1);
-    assert.deepEqual(
-      Array.from({ length: 128 }, (_, i) => byte(m.sym("LOADBUF") + i)),
-      load,
-    );
+    assert.equal(named("STPOS"), 0x80);
+    assert.deepEqual(script(), load);
     assert.deepEqual(
       [
-        counts.STBDMA,
-        counts.STLINE,
+        counts.SCROPEN,
+        counts.SCRLINE,
         counts.MLTAKE,
         counts.SHLINE,
         counts.WBOOTR,
@@ -844,7 +845,7 @@ function delayedStartup(syntheticNMI) {
   refuse = false;
   m.type("\r");
   run(
-    () => m.ready() && /CON: TTY:\r\nB:WORK>$/.test(m.text(mark)),
+    () => m.ready() && /CON: TTY\r\nB:WORK>$/.test(m.text(mark)),
     "buffered startup executes after valid saved-drive restoration",
   );
   assert.equal(named("ERRMODE"), 0);
@@ -856,7 +857,7 @@ function delayedStartup(syntheticNMI) {
   assert.ok(word(m.sym("LOGINV")) & 2);
   assert.equal(word(m.sym("WARMV")) & 2, 0);
   assert.deepEqual(
-    [counts.STBDMA, counts.MLTAKE, counts.SHLINE, counts.WBOOTR, counts.SDINIT],
+    [counts.SCROPEN, counts.MLTAKE, counts.SHLINE, counts.WBOOTR, counts.SDINIT],
     [1, 1, 0, 0, 0],
   );
   assert.equal(

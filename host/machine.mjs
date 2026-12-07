@@ -277,11 +277,12 @@ export class Machine {
     };
     this.conout = symbols.get("BCONOUT");
     // The buffer of the BDOS 10 line input in progress, -1 for none: set at
-    // FNLINE's entry, cleared at LINDONE and at warm boot's CPMINIT (^C at
-    // the start of a line warm boots from inside the input).
+    // FNLINE's entry, cleared at the line's end (LINEND, or LINDONE in a ROM
+    // from before the editor) and at warm boot's CPMINIT (^C on an empty line
+    // warm boots from inside the input).
     this.lineBuf = -1;
     this.lineAt = symbols.get("FNLINE");
-    this.lineEnds = [symbols.get("LINDONE"), symbols.get("CPMINIT")];
+    this.lineEnds = [symbols.get("LINEND") ?? symbols.get("LINDONE"), symbols.get("CPMINIT")];
     this.read = (addr) => ram.memRead(addr & 0xffff);
     this.write = (addr, value) => ram.memWrite(addr & 0xffff, value & 0xff);
   }

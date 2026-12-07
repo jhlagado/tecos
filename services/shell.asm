@@ -416,20 +416,17 @@ SPEND:
   ld (LPOS),hl   ; nothing follows
   ret
 
-; COPY, DEL, SERVICES, CD, DIR, ECHO,
-; PAUSE, TYPE, ERA and REN are the
-; shell's (SHTAB holds each keyword,
-; zero-ended, and its handler, entered
-; with HL after the word). Any other
-; word goes to the ROM, which runs its
-; own commands and programs first and
-; hands back a name it finds no file
-; for. A first word of type CMD is a
-; script. Only the first word is folded
-; to match them, so ECHO keeps the
-; text's case: the ROM folds the rest of
-; a piece it is handed, and a handler
-; folds what it reads.
+; COPY, DEL, SERVICES, DIR, TYPE, ERA
+; and REN are the shell's (SHTAB holds
+; each keyword, zero-ended, and its
+; handler, entered with HL after the
+; word). Any other word goes to the
+; ROM, which runs its own commands,
+; programs and scripts. Only the first
+; word is folded to match them: the ROM
+; folds the rest of a piece it is
+; handed, save ECHO's and PAUSE's text,
+; and a handler folds what it reads.
 
 BUILTIN:
   ld hl,(PIECE)

@@ -1,4 +1,4 @@
-// DIV16 and PUTDEC in the ROM, and the BDOS's track and sector through
+// DIV16 in the ROM, and the BDOS's track and sector through
 // DIV16 at the far end of an 8 MiB volume. Emulator evidence.
 
 import { test } from "node:test";
@@ -33,16 +33,6 @@ test("DIV16 divides HL by DE for divisors up to 8000h, in at most 1,300 T-states
     const r = call(m.sym("DIV16"), { hl: a, de: b });
     assert.deepEqual([r.de, r.hl], [Math.floor(a / b), a % b], `${a} / ${b}`);
     assert.ok(r.t <= 1300, `${a} / ${b}: ${r.t} T-states`);
-  }
-});
-
-test("PUTDEC prints HL in decimal without leading zeros", () => {
-  const m = boot(standardCard());
-  const call = caller(m);
-  for (const n of [0, 1, 9, 10, 99, 100, 1000, 9999, 10000, 12345, 32768, 65535]) {
-    m.mark = m.output.length;
-    call(m.sym("PUTDEC"), { hl: n });
-    assert.equal(m.text(m.mark), String(n));
   }
 });
 
