@@ -15,18 +15,25 @@ one step at a time.
 | T1 | `T1SEROUT.HEX` | Tecos's serial transmit | Ready |
 | T2 | `T2SERIN.HEX` | Tecos's serial receive | Ready |
 | T3 | `T3SDINIT.HEX` | SD card start-up, read only | Ready |
-| T4 | `T4SDREAD.HEX` | SD block reads, read only | Planned |
-| T5 | `T5SDWRIT.HEX` | One scratch block written and put back | Planned |
+| T4 | `T4SDREAD.HEX` | SD block reads, read only | Ready |
+| T5 | `T5SDWRIT.HEX` | One scratch block written and put back | Ready |
+
+Run them in order. Each one relies on the one before: T2, T3 and the rest
+report through the transmit T1 proves, T4 needs the start-up T3 proves, and T5
+writes only once T4's reads are clean.
 
 ## Building
 
 `npm run hwtest` writes `build/hwtest/`: each test's `.HEX` (Intel HEX for
-MON3's serial load) and `.BIN`, and `hwtest.json` with each one's size, image
-ID and SHA-256. The serial routines are the ROM's own: the build copies
+MON3's serial load) and `.BIN`, `hwtest.json` with each one's size, image ID
+and SHA-256, and `HWTEST.ZIP`, which holds all of them with this guide as
+`README.md`. The serial routines are the ROM's own: the build copies
 `IFFGET` (`src/bios.asm`), `RXBITS` and `TXBYTE` (`src/console.asm`) into
 `hwtest/gen/serial.asm`, with the ports from `src/layout.asm` and the delays
 `tools/build.mjs` gives the ROM. `test/hwtest.test.mjs` checks that their
-bytes are the ROM's. T3 includes the ROM's SD driver, `src/sd.asm`, as it is.
+bytes are the ROM's. T3, T4 and T5 include the ROM's SD driver, `src/sd.asm`, as it is; T4 and T5
+share `hwtest/sdcommon.asm`, which counts and checks around the driver's own
+routines.
 
 ## Memory
 
@@ -35,8 +42,9 @@ bytes are the ROM's. T3 includes the ROM's SD driver, `src/sd.asm`, as it is.
 | `0800h-0FFFh` | MON3's own, not touched |
 | `1000h-10FFh` | The test's stack (MON3's SP is kept and printed as `sp=`) |
 | `1100h-11FFh` | Variables, and T2's line buffer at `1180h` |
-| `1200h-122Fh` | T3's variables and the SD driver's |
-| `4000h-` | The program: T1 813 bytes, T2 1,156 bytes, T3 2,411 bytes |
+| `1200h-123Fh` | The SD driver's variables, and T3's, T4's or T5's |
+| `2000h-25FFh` | T4's and T5's three block buffers |
+| `4000h-` | The program: T1 813 bytes, T2 1,156, T3 2,411, T4 3,154, T5 3,232 |
 
 ## What you need
 
@@ -171,6 +179,101 @@ The report, in order:
 card's make, size and markings as printed on it (for example "SanDisk Ultra
 16 GB microSDHC I").
 
+## T4: SD block reads
+
+Run T4 after T3 starts the card cleanly. It reads and writes nothing, so any
+card will do, but the Tecos starter card shows the most: T4 checks its header
+and its container's last block.
+
+1. Fit the card. Load `T4SDREAD.HEX` and start it. The LCD reads
+   `T4 SDREAD v1.0` and `Log on? GO=start`.
+2. Start the log and press `GO`. The LCD reads `Reading the card...`. It takes
+   about ten seconds.
+3. The LCD reads `Done. GO=again`. Press `AD` to return to MON3.
+
+Every read but the ROM's own `SDREAD` goes along `SDREAD`'s path with the
+ROM's routines (`LBAARG`, `SDCMD`, `SPIR`, `SDRBLK`), counting as it goes, and
+checks the CRC the card sends after each block. The ROM ignores that CRC; a
+read that differs from it means a bit was read wrong.
+
+The report, in order:
+
+- `T4 INFO latch=.. sp=..`: the system latch as MON3 left it, rebuilt as the
+  full diagnostics program does. The ROM's block reads write it back to port
+  FFh, so it must match the latch as it is; a wrong value here explains any
+  odd behaviour after a read.
+- `T4 SDINIT err=.. sdbyte=..`: the ROM's start-up, as in T3.
+- `T4 CSD err=.. data=.. blocks=..`: the CSD register and the card's size in
+  512-byte blocks, in hex, worked out from it.
+- `T4 B0 FIRST`: block 0 read once, with the counts every read line carries:
+  `err` (00 is a read), `r1` and `polls` (the command's answer and how many
+  bytes it took, of 16), `tpolls` (bytes before the data, of 65,536), `crc`
+  (the CRC of the bytes read) and `card` (the CRC the card sent). `crc` and
+  `card` should match.
+- `T4 B0 reads=016 ...`: block 0 read 16 times more: how many failed, how many
+  matched the first, how many CRCs matched, the most R1 polls and the fewest
+  and most data polls.
+- `T4 B0 head=.. sig=..`: block 0's first 32 bytes and its last two (`55AA`
+  on a card with a partition table).
+- `T4 VOL TECOSVOL major=.. minor=.. blocks=..`: the Tecos header and the
+  container's size in blocks, or `T4 VOL none`.
+- `T4 SPAN 0-63 ...`: blocks 0 to 63, each read with the ROM's own `SDREAD`
+  and again with the counted read: how many failed, how many matched both
+  ways, how many CRCs matched, and the sum of all 32 KB.
+- `T4 MID`, `T4 LAST` and `T4 VEND`: the card's middle and last blocks and the
+  container's last, each read twice: the first read's counts and sum, the
+  second's code (`again`) and whether the two matched (`same`).
+- `T4 PAST lba=.. err=..`: a read one block past the card's end, which must
+  fail: any code but `00`.
+- `END T4 bad=.. crcbad=..`: how many checks failed, and how many CRCs
+  differed. Both should be 0.
+
+**Send back** the log from `BEGIN T4` to `END T4` for each card, with its make
+and size.
+
+## T5: one block written and put back
+
+Run T5 only after T4 is clean on the same card. T5 writes to the card, but
+only to its last block, and only after asking: it saves the block, writes
+test patterns over it, and puts it back. Use a card whose contents you have a
+copy of; the Tecos starter card is fine, since its image can be written again.
+
+1. Fit the card. Load `T5SDWRIT.HEX` and start it. The LCD reads
+   `T5 SDWRIT v1.0` and `Log on? GO=start`.
+2. Start the log and press `GO`. T5 starts the card and reads its size.
+3. The LCD reads `Write last block?`. The log's `T5 SCRATCH` line shows the
+   block. Press `GO` to write it, or `AD` to write nothing (`T5 SKIPPED`).
+4. The LCD reads `Done. GO=again`. Press `AD` to return to MON3.
+
+T5 writes nothing (`T5 REFUSED`) if the Tecos container in block 0 reaches the
+last block, or if the block cannot be read twice alike before writing.
+
+The report, in order:
+
+- `T5 INFO`, `T5 SDINIT` and `T5 CSD`, as in T4.
+- `T5 VOL blocks=..`: the Tecos container's size, `00000000` if none.
+- `T5 SCRATCH lba=.. free`: the card's last block, outside the container.
+- `T5 SAVE`: the block read twice and kept, with T4's counts.
+- `T5 W 00`, `FF`, `55` and `AA`: the block written with each byte along the
+  ROM's `SDWRITE` path (`SDCMD`, `SPIW`, `SDWBLK`), then read back:
+  - `resp`: the card's answer to the data, `05` or `E5` when accepted, and
+    `rpolls`, the bytes before it, of 16.
+  - `busy`: how many bytes the card stayed busy writing, of 65,536.
+  - `werr`: the write's code, `00` written.
+  - `rerr`, `crc`, `card`: the read back, as in T4.
+  - `same`: whether it read back as written.
+- `T5 W ADDR rom`: the block written by the ROM's own `SDWRITE` with each
+  byte's place in it, which shows bytes that land in the wrong place, then
+  read back.
+- `T5 RESTORE rom`: the saved block written back by `SDWRITE` and checked. If
+  it does not read back alike, T5 tries once more (`T5 RESTORE again`), and if
+  that fails too, sends the saved block as 32 `T5 SAVED` lines of hex, so it
+  can be put back by hand.
+- `END T5 bad=.. crcbad=..`: both should be 0.
+
+**Send back** the log from `BEGIN T5` to `END T5`, with the card's make and
+size.
+
 ## Emulator evidence
 
 `test/hwtest.test.mjs` runs the tests on the Debug80 model with a stand-in for
@@ -178,6 +281,14 @@ MON3 (`test/programs/mon3stub.asm`). It checks T1's whole report byte for byte,
 that a transmit delay 15% slow garbles it, T2's reports for typed, pasted,
 over-long and binary lines, T3's whole report on an SDHC card, and T3 on an
 SDSC card and with no card, and that each carries the ROM's own serial code.
-The model's card answers at once and is ready on the second ACMD41. It
+It checks T4's whole report on a 16 MB SDHC card with a Tecos header and on an
+SDSC card without one, and with no card. The model sends `FFFF` where a card
+sends each block's CRC, so `crcbad` counts every read there; one run patches
+the model to send the right CRCs, and every one matches. It checks T5's whole
+report, that it writes only the last block and leaves the card as it was,
+that `AD` at its prompt writes nothing, that it refuses a block inside the
+container, and, on a card that stores every byte inverted, that each pattern
+fails, the restore is tried twice and the saved block is sent in hex. The
+model's card answers at once and is ready on the second ACMD41. It
 proves the programs' logic. It says nothing about a board's serial line: that
 is what the board run is for.

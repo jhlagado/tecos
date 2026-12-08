@@ -10,7 +10,10 @@ import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
 import { romFor } from "./lib/fixtures.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
-import { buildHwTests, LOAD, ROUTINES } from "../tools/hwtest.mjs";
+import { readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { buildHwTests, LOAD, ROUTINES, TESTS, ZIP } from "../tools/hwtest.mjs";
+import { crc32, unzipStore } from "../tools/lib/zip.mjs";
 import { serialTiming } from "../tools/build.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -224,4 +227,242 @@ test("T3 with no card: CMD0 is never answered, each run and SDINIT fails with co
   assert.doesNotMatch(text, /CMD8|ACMD41/);
   assert.equal(text.match(/T3 SDINIT 00\d err=01 sdbyte=00\r\n/g).length, 3);
   assert.match(text, /END T3 runs=000\/3 sdinit=000\/3\r\n$/);
+});
+
+// The SD model sends FFFFh where a card sends each block's CRC. CRC_CARD
+// patches it, for the duration of one run, to send the right CRC after each
+// block read, as a card does.
+const SD_SPI = resolve(ROOT, "node_modules/@jhlagado/debug80-runtime/dist/platforms/tec1g/sd-spi.js");
+
+/** The CRC-16 a card sends after a block: polynomial 1021h, starting at 0. */
+function crc16(block) {
+  let crc = 0;
+  for (const byte of block) {
+    crc ^= byte << 8;
+    for (let i = 0; i < 8; i += 1) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  return crc;
+}
+
+async function withCardCrc(run) {
+  const { SdSpi } = await import(SD_SPI);
+  const original = SdSpi.prototype.handleCommand;
+  SdSpi.prototype.handleCommand = function (command) {
+    original.call(this, command);
+    const r = this.pendingResponse;
+    if (command.cmd === 17 && r?.length === 516) {
+      const crc = crc16(r.slice(2, 514));
+      r[514] = crc >> 8;
+      r[515] = crc & 0xff;
+    }
+  };
+  try {
+    return run();
+  } finally {
+    SdSpi.prototype.handleCommand = original;
+  }
+}
+
+/** A card image of BLOCKS blocks, each byte from a fixed pseudo-random run. */
+function cardImage(blocks) {
+  const image = new Uint8Array(blocks * 512);
+  let x = 0x2545f491;
+  for (let i = 0; i < image.length; i += 1) {
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    image[i] = x & 0xff;
+  }
+  return image;
+}
+
+/** Give IMAGE a Tecos header in block 0 with CONTAINER blocks. */
+function tecosHeader(image, container) {
+  image.set(Buffer.from("TECOSVOL", "latin1"), 0);
+  image[8] = 1;
+  image[9] = 1;
+  new DataView(image.buffer).setUint32(16, container, true);
+}
+
+/** Run T4 on CARD and return its text from BEGIN. */
+function t4(card) {
+  const m = machine(tests.T4SDREAD.image, [GO, (mm) => (/END T4 [^\r]*\r\n$/.test(mm.serialText()) ? AD : null)], card);
+  m.runUntil(() => atExit(m), 8_000_000_000, "T4's exit");
+  assert.deepEqual(m.violations, []);
+  return m.serialText().replace(/^\r\n/, "");
+}
+
+const hx = (b) => [...b].map((x) => x.toString(16).toUpperCase().padStart(2, "0")).join("");
+const hex8 = (n) => n.toString(16).toUpperCase().padStart(8, "0");
+const blockOf = (image, n) => image.subarray(n * 512, n * 512 + 512);
+const sumOf = (b) => b.reduce((a, x) => (a + x) & 0xffff, 0);
+
+/** T4's report for IMAGE (whole blocks) with the CSD the model gives. */
+function t4Report(image, { csd, blocks, container, cardCrc }) {
+  const card = (b) => (cardCrc ? hex4(crc16(b)) : "FFFF");
+  const read = (b) => `err=00 r1=00 polls=002 tpolls=1 crc=${hex4(crc16(b))} card=${card(b)}`;
+  const far = (name, n) => `T4 ${name} lba=${hex8(n)} ${read(blockOf(image, n))} sum=${hex4(sumOf(blockOf(image, n)))} again=00 same=yes`;
+  const b0 = blockOf(image, 0);
+  const ok = cardCrc ? "016" : "000";
+  const span = Array.from({ length: 64 }, (_, n) => sumOf(blockOf(image, n))).reduce((a, s) => (a + s) & 0xffff, 0);
+  const crcBad = cardCrc ? 0 : 1 + 16 + 64 + (container ? 6 : 4);
+  return [
+    `BEGIN T4 SDREAD v1.0 id=${tests.T4SDREAD.id}`,
+    "T4 INFO latch=01 sp=087E",
+    `T4 SDINIT err=00 sdbyte=${csd[0] ? "00" : "01"}`,
+    `T4 CSD err=00 data=${hx(csd)} blocks=${hex8(blocks)}`,
+    `T4 B0 FIRST ${read(b0)}`,
+    `T4 B0 reads=016 err=000 same=016 crcok=${ok} r1max=002 tokmin=1 tokmax=1`,
+    `T4 B0 head=${hx(b0.subarray(0, 32))} sig=${hx(b0.subarray(510))}`,
+    container ? `T4 VOL TECOSVOL major=001 minor=001 blocks=${hex8(container)}` : "T4 VOL none",
+    `T4 SPAN 0-63 err=000 same=064 crcok=${cardCrc ? "064" : "000"} sum=${hex4(span)}`,
+    far("MID", blocks / 2),
+    far("LAST", blocks - 1),
+    ...(container ? [far("VEND", container - 1)] : []),
+    `T4 PAST lba=${hex8(blocks)} err=05`,
+    `END T4 bad=0 crcbad=${crcBad}`,
+    "",
+  ].join("\r\n");
+}
+
+const CSD_HC = [0x40, 0x0e, 0, 0, 0, 0x5a, 0, 0, 0, 0x1f, 0xff, 0, 0, 0, 0, 0];
+const CSD_SC = [0x00, 0x0e, 0, 0, 0, 0x5a, 0, 0, 0, 0x1f, 0xff, 0, 0, 0, 0, 0];
+
+test("T4 reads an SDHC Tecos card: size from the CSD, block 0 seventeen times, blocks 0-63 both ways, the far blocks, and fails past the end", () => {
+  // The model's CSD: C_SIZE 31, so 32 x 1024 blocks, 16 MB.
+  const image = cardImage(32768);
+  tecosHeader(image, 0x4000);
+  const text = t4({ sdImage: image, highCapacity: true });
+  assert.equal(text, t4Report(image, { csd: CSD_HC, blocks: 32768, container: 0x4000, cardCrc: false }));
+});
+
+test("T4 checks each block's CRC: with the CRCs a card sends, every one agrees", async () => {
+  const image = cardImage(32768);
+  tecosHeader(image, 0x4000);
+  const text = await withCardCrc(() => t4({ sdImage: image, highCapacity: true }));
+  assert.equal(text, t4Report(image, { csd: CSD_HC, blocks: 32768, container: 0x4000, cardCrc: true }));
+});
+
+test("T4 on an SDSC card without a Tecos header: version 1 CSD size, byte addresses", () => {
+  // Version 1: C_SIZE 0, C_SIZE_MULT 7, READ_BL_LEN 10: 1 x 512 x 1024 / 512.
+  const image = cardImage(1024);
+  const text = t4({ sdImage: image, highCapacity: false });
+  assert.equal(text, t4Report(image, { csd: CSD_SC, blocks: 1024, container: 0, cardCrc: false }));
+});
+
+test("T4 with no card stops after SDINIT with one failed check", () => {
+  const text = t4({});
+  assert.match(text, /T4 SDINIT err=01 sdbyte=00\r\nEND T4 bad=1 crcbad=0\r\n$/);
+});
+
+/**
+ * Run T5 on CARD, answering ASK (GO or AD) at its prompt, and return its text
+ * from BEGIN with the blocks written, by byte offset. COMMIT, if given,
+ * replaces the model's commitWrite for the run.
+ */
+async function t5(card, ask = GO, commit) {
+  const { SdSpi } = await import(SD_SPI);
+  const original = SdSpi.prototype.commitWrite;
+  const writes = [];
+  SdSpi.prototype.commitWrite = function () {
+    writes.push(this.writeState?.start);
+    if (commit) commit.call(this, original);
+    else original.call(this);
+  };
+  try {
+    // GO starts it; then ASK at the prompt, or AD at the end if there is none.
+    const ended = (mm) => /END T5 [^\r]*\r\n$/.test(mm.serialText());
+    const asked = (mm) => (/T5 SCRATCH [^\r]*free\r\n$/.test(mm.serialText()) ? ask : ended(mm) ? AD : null);
+    const m = machine(tests.T5SDWRIT.image, [GO, asked, (mm) => (ended(mm) ? AD : null)], card);
+    m.runUntil(() => atExit(m), 8_000_000_000, "T5's exit");
+    assert.deepEqual(m.violations, []);
+    return { text: m.serialText().replace(/^\r\n/, ""), writes };
+  } finally {
+    SdSpi.prototype.commitWrite = original;
+  }
+}
+
+/** The first lines of T5's report, to its SCRATCH line. */
+function t5Head(blocks, container) {
+  return [
+    `BEGIN T5 SDWRIT v1.0 id=${tests.T5SDWRIT.id}`,
+    "T5 INFO latch=01 sp=087E",
+    "T5 SDINIT err=00 sdbyte=00",
+    `T5 CSD err=00 data=${hx(CSD_HC)} blocks=${hex8(blocks)}`,
+    `T5 VOL blocks=${hex8(container)}`,
+    `T5 SCRATCH lba=${hex8(blocks - 1)}`,
+  ];
+}
+
+const pattern = (byte) => new Uint8Array(512).fill(byte);
+const addrPattern = () => Uint8Array.from({ length: 512 }, (_, i) => (i & 0xff) ^ (i & 0x100 ? 0xa5 : 0));
+
+test("T5 saves the card's last block, writes four patterns counted and one through SDWRITE, reads each back, then puts the block back", async () => {
+  const image = cardImage(32768);
+  tecosHeader(image, 0x4000);
+  const before = Uint8Array.from(image);
+  const { text, writes } = await t5({ sdImage: image, highCapacity: true });
+  const last = blockOf(before, 32767);
+  const back = (b) => `rerr=00 crc=${hex4(crc16(b))} card=FFFF same=yes`;
+  const read = (b) => `err=00 r1=00 polls=002 tpolls=1 crc=${hex4(crc16(b))} card=FFFF`;
+  assert.equal(text, [
+    ...t5Head(32768, 0x4000).slice(0, -1),
+    `T5 SCRATCH lba=00007FFF free`,
+    `T5 SAVE lba=00007FFF ${read(last)} sum=${hex4(sumOf(last))} again=00 same=yes`,
+    ...[0x00, 0xff, 0x55, 0xaa].map((p) => `T5 W ${p.toString(16).toUpperCase().padStart(2, "0")} resp=05 rpolls=002 busy=1 werr=00 ${back(pattern(p))}`),
+    `T5 W ADDR rom werr=00 ${back(addrPattern())}`,
+    `T5 RESTORE rom werr=00 ${back(last)}`,
+    "END T5 bad=0 crcbad=8",
+    "",
+  ].join("\r\n"));
+  // Six writes, every one to the last block, and the card as it was.
+  assert.deepEqual(writes, Array(6).fill(32767 * 512));
+  assert.ok(Buffer.from(image).equals(Buffer.from(before)), "the card is as it was");
+});
+
+test("T5 writes nothing when AD answers its prompt", async () => {
+  const image = cardImage(32768);
+  const before = Uint8Array.from(image);
+  const { text, writes } = await t5({ sdImage: image, highCapacity: true }, AD);
+  assert.match(text, /T5 VOL blocks=00000000\r\nT5 SCRATCH lba=00007FFF free\r\nT5 SKIPPED\r\nEND T5 bad=0 crcbad=0\r\n$/);
+  assert.deepEqual(writes, []);
+  assert.ok(Buffer.from(image).equals(Buffer.from(before)));
+});
+
+test("T5 refuses, without asking, when the Tecos container reaches the last block", async () => {
+  const image = cardImage(32768);
+  tecosHeader(image, 32768);
+  const { text, writes } = await t5({ sdImage: image, highCapacity: true });
+  assert.match(text, /T5 SCRATCH lba=00007FFF in the Tecos container\r\nT5 REFUSED\r\nEND T5 bad=1 crcbad=0\r\n$/);
+  assert.deepEqual(writes, []);
+});
+
+test("T5 on a card that stores every byte inverted: each pattern differs, the restore is tried twice, and the saved block is sent in hex", async () => {
+  const image = cardImage(32768);
+  const last = Uint8Array.from(blockOf(image, 32767));
+  const { text, writes } = await t5({ sdImage: image, highCapacity: true }, GO, function (commit) {
+    this.writeState.buffer = this.writeState.buffer.map((b) => b ^ 0xff);
+    commit.call(this);
+  });
+  assert.equal(text.match(/same=no\r\n/g).length, 7);
+  assert.match(text, /T5 RESTORE rom werr=00 rerr=00 [^\r]* same=no\r\nT5 RESTORE again resp=05 rpolls=002 busy=1 werr=00 rerr=00 [^\r]* same=no\r\nT5 RESTORE FAILED: the saved block follows\r\n/);
+  const rows = Array.from({ length: 32 }, (_, r) => `T5 SAVED ${hex4(r * 16)} ${hx(last.subarray(r * 16, r * 16 + 16))}`);
+  assert.ok(text.includes(rows.join("\r\n") + "\r\n"), text.slice(-3000));
+  assert.match(text, /END T5 bad=7 crcbad=\d+\r\n$/);
+  assert.equal(writes.length, 7);
+});
+
+test("HWTEST.ZIP holds the guide as README.md, every test's HEX and BIN as built, and hwtest.json", () => {
+  const out = resolve(ROOT, "build", "hwtest");
+  const zip = readFileSync(resolve(out, ZIP));
+  const files = unzipStore(zip);
+  const names = ["README.md", ...TESTS.flatMap(({ name }) => [`${name}.HEX`, `${name}.BIN`]), "hwtest.json"];
+  assert.deepEqual(files.map((f) => f.name), names);
+  for (const f of files) {
+    const want = f.name === "README.md" ? readFileSync(resolve(ROOT, "docs", "hwtest.md")) : readFileSync(resolve(out, f.name));
+    assert.ok(Buffer.from(f.bytes).equals(want), f.name);
+    assert.equal(f.crc, crc32(want), `${f.name} CRC`);
+  }
+  // The system's unzip, where there is one, accepts it.
+  if (existsSync("/usr/bin/unzip")) execFileSync("/usr/bin/unzip", ["-tq", resolve(out, ZIP)]);
 });

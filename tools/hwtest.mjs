@@ -5,8 +5,9 @@
 // Generates hwtest/gen/serial.asm, which holds the ROM's own IFFGET, RXBITS
 // and TXBYTE, copied as text from src/, with the ports and the serial delays
 // the ROM is built with. Assembles each test with TAS, checks its layout,
-// stores its image ID and writes build/hwtest/: NAME.BIN, NAME.HEX and
-// hwtest.json (each test's size, ID and SHA-256).
+// stores its image ID and writes build/hwtest/: NAME.BIN, NAME.HEX,
+// hwtest.json (each test's size, ID and SHA-256) and HWTEST.ZIP, which holds
+// them all with the guide, docs/hwtest.md, as README.md.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -16,6 +17,7 @@ import { assembleProgram } from "./lib/assemble.mjs";
 import { serialTiming } from "./build.mjs";
 import { intelHex } from "./diag.mjs";
 import { isMain } from "./lib/main.mjs";
+import { zipStore } from "./lib/zip.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GEN = resolve(ROOT, "hwtest", "gen");
@@ -29,6 +31,8 @@ export const TESTS = [
   { name: "T1SEROUT", source: "hwtest/t1serout.asm" },
   { name: "T2SERIN", source: "hwtest/t2serin.asm" },
   { name: "T3SDINIT", source: "hwtest/t3sdinit.asm" },
+  { name: "T4SDREAD", source: "hwtest/t4sdread.asm" },
+  { name: "T5SDWRIT", source: "hwtest/t5sdwrit.asm" },
 ];
 
 // The ROM's routines the tests include: the source and the label. A routine
@@ -93,6 +97,21 @@ export function imageId(image, at) {
   return createHash("sha256").update(blank).digest().subarray(0, ID_LEN);
 }
 
+export const ZIP = "HWTEST.ZIP";
+
+/** The zip: the guide as README.md, each test's HEX and BIN, then the list. */
+function hwZip(built, json) {
+  const guide = readFileSync(resolve(ROOT, "docs", "hwtest.md"));
+  return zipStore([
+    { name: "README.md", bytes: guide },
+    ...built.flatMap(({ name, image }) => [
+      { name: `${name}.HEX`, bytes: Buffer.from(intelHex(image, LOAD), "latin1") },
+      { name: `${name}.BIN`, bytes: image },
+    ]),
+    { name: "hwtest.json", bytes: Buffer.from(json) },
+  ]);
+}
+
 export async function buildHwTests() {
   const serial = writeGenerated();
   mkdirSync(OUT, { recursive: true });
@@ -130,13 +149,16 @@ export async function buildHwTests() {
     },
     tests: built.map(({ name, id, bytes, end, sha256 }) => ({ name, id, bytes, end, sha256 })),
   };
-  writeFileSync(resolve(OUT, "hwtest.json"), JSON.stringify(info, null, 2) + "\n");
+  const json = JSON.stringify(info, null, 2) + "\n";
+  writeFileSync(resolve(OUT, "hwtest.json"), json);
+  writeFileSync(resolve(OUT, ZIP), hwZip(built, json));
   return built;
 }
 
 if (isMain(import.meta.url)) {
   try {
     for (const t of await buildHwTests()) console.log(`${t.name}: ${t.bytes} bytes at 4000h-${t.end.slice(1)}h, image ${t.id}`);
+    console.log(`build/hwtest/${ZIP}: the tests and the guide`);
   } catch (error) {
     console.error(error.message);
     process.exit(1);
