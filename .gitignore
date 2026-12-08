@@ -5,3 +5,4 @@ src/gen/
 web/dist/
 diag/gen/
 .inputs/
+hwtest/gen/

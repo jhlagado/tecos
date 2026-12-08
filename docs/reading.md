@@ -71,6 +71,9 @@ the generated outputs and evidence cover.
    `test/programs/` executable fixtures. `diag/` is the board diagnostic, a
    RAM program that MON3 loads; [diagnostics.md](diagnostics.md) describes
    it. It includes `src/sd.asm` and `src/tms.asm` rather than copying them.
+   `hwtest/` holds the hardware tests, small MON3 programs that test one
+   thing each on a board, starting with the serial line
+   ([hwtest.md](hwtest.md)).
 
 ## Symbol families
 

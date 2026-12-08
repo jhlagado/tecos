@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Compact assembly checks (tools/lib/style-compact.mjs) on the ROM sources, the
-// drivers and the diagnostics: src/ and its subfolders, services/, diag/ (the
-// gen/ folders excluded), SAMPLE.ASM, DEMO.ASM, the diagnostics' MON3 stub and the
+// drivers and the diagnostics: src/ and its subfolders, services/, diag/ and
+// hwtest/ (the gen/ folders excluded), SAMPLE.ASM, DEMO.ASM, the diagnostics' MON3 stub and the
 // tests' AREA.COM, AREA3.SVC and PUT.COM. Prints each file's figures and, with
 // --faults, each fault.
 //
@@ -26,7 +26,7 @@ export function sources(root = ROOT) {
   const walk = (dir) => {
     for (const name of readdirSync(resolve(root, dir)).sort()) {
       const path = `${dir}/${name}`;
-      if (path === "src/gen" || path === "diag/gen") continue;
+      if (path === "src/gen" || path === "diag/gen" || path === "hwtest/gen") continue;
       if (statSync(resolve(root, path)).isDirectory()) walk(path);
       else if (/\.(asm|inc)$/i.test(name)) out.push(path);
     }
@@ -34,6 +34,7 @@ export function sources(root = ROOT) {
   walk("src");
   walk("services");
   walk("diag");
+  walk("hwtest");
   out.push("programs/SAMPLE.ASM", "programs/DEMO.ASM", "test/programs/mon3stub.asm", "test/programs/area.asm", "test/programs/area3.asm", "test/programs/put.asm");
   return out;
 }
