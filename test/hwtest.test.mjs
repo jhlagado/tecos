@@ -12,7 +12,8 @@ import { romFor } from "./lib/fixtures.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { buildHwTests, LOAD, ROUTINES, TESTS, ZIP } from "../tools/hwtest.mjs";
+import { buildHwTests, CARD, LOAD, ROUTINES, T2LINE, TESTS, ZIP, t2Line, zipDocs } from "../tools/hwtest.mjs";
+import { PART_BLOCKS, PART_END, PART_START, PATTERN_BLOCKS, patternBlock, testCardImage } from "../tools/lib/testcard.mjs";
 import { crc32, unzipStore } from "../tools/lib/zip.mjs";
 import { serialTiming } from "../tools/build.mjs";
 
@@ -298,14 +299,15 @@ const blockOf = (image, n) => image.subarray(n * 512, n * 512 + 512);
 const sumOf = (b) => b.reduce((a, x) => (a + x) & 0xffff, 0);
 
 /** T4's report for IMAGE (whole blocks) with the CSD the model gives. */
-function t4Report(image, { csd, blocks, container, cardCrc }) {
+function t4Report(image, { csd, blocks, container, cardCrc, testCard = false }) {
   const card = (b) => (cardCrc ? hex4(crc16(b)) : "FFFF");
   const read = (b) => `err=00 r1=00 polls=002 tpolls=1 crc=${hex4(crc16(b))} card=${card(b)}`;
   const far = (name, n) => `T4 ${name} lba=${hex8(n)} ${read(blockOf(image, n))} sum=${hex4(sumOf(blockOf(image, n)))} again=00 same=yes`;
   const b0 = blockOf(image, 0);
   const ok = cardCrc ? "016" : "000";
   const span = Array.from({ length: 64 }, (_, n) => sumOf(blockOf(image, n))).reduce((a, s) => (a + s) & 0xffff, 0);
-  const crcBad = cardCrc ? 0 : 1 + 16 + 64 + (container ? 6 : 4);
+  // CRCs checked: block 0 seventeen times, blocks 0-63, the bits, the far blocks.
+  const crcBad = cardCrc ? 0 : 17 + 64 + (testCard ? 12 : 0) + (container ? 6 : 4);
   return [
     `BEGIN T4 SDREAD v1.0 id=${tests.T4SDREAD.id}`,
     "T4 INFO latch=01 sp=087E",
@@ -315,7 +317,9 @@ function t4Report(image, { csd, blocks, container, cardCrc }) {
     `T4 B0 reads=016 err=000 same=016 crcok=${ok} r1max=002 tokmin=1 tokmax=1`,
     `T4 B0 head=${hx(b0.subarray(0, 32))} sig=${hx(b0.subarray(510))}`,
     container ? `T4 VOL TECOSVOL major=001 minor=001 blocks=${hex8(container)}` : "T4 VOL none",
-    `T4 SPAN 0-63 err=000 same=064 crcok=${cardCrc ? "064" : "000"} sum=${hex4(span)}`,
+    `T4 CARD ${testCard ? "test" : "other"}`,
+    `T4 SPAN 0-63 err=000 same=064 crcok=${cardCrc ? "064" : "000"}${testCard ? " exact=063" : ""} sum=${hex4(span)}`,
+    ...(testCard ? ["T4 BITS exact=012/012"] : []),
     far("MID", blocks / 2),
     far("LAST", blocks - 1),
     ...(container ? [far("VEND", container - 1)] : []),
@@ -350,6 +354,28 @@ test("T4 on an SDSC card without a Tecos header: version 1 CSD size, byte addres
   assert.equal(text, t4Report(image, { csd: CSD_SC, blocks: 1024, container: 0, cardCrc: false }));
 });
 
+/** A 16 MB card, as the model's CSD gives, with the test card written to it. */
+function testCard() {
+  const image = cardImage(32768);
+  image.set(testCardImage());
+  return image;
+}
+
+test("T4 on the test card checks blocks 1-63 and one block for each address bit exactly", () => {
+  const image = testCard();
+  const text = t4({ sdImage: image, highCapacity: true });
+  assert.equal(text, t4Report(image, { csd: CSD_HC, blocks: 32768, container: 0, cardCrc: false, testCard: true }));
+});
+
+test("T4 on the test card shows a read of the wrong block: block 4 holding block 5's bytes", () => {
+  const image = testCard();
+  image.copyWithin(4 * 512, 5 * 512, 6 * 512);
+  const text = t4({ sdImage: image, highCapacity: true });
+  assert.match(text, /T4 SPAN 0-63 err=000 same=064 crcok=000 exact=062 /);
+  assert.match(text, /T4 BITS miss=0004 exact=011\/012\r\n/);
+  assert.match(text, /END T4 bad=2 crcbad=\d+\r\n$/);
+});
+
 test("T4 with no card stops after SDINIT with one failed check", () => {
   const text = t4({});
   assert.match(text, /T4 SDINIT err=01 sdbyte=00\r\nEND T4 bad=1 crcbad=0\r\n$/);
@@ -382,32 +408,23 @@ async function t5(card, ask = GO, commit) {
   }
 }
 
-/** The first lines of T5's report, to its SCRATCH line. */
-function t5Head(blocks, container) {
-  return [
-    `BEGIN T5 SDWRIT v1.0 id=${tests.T5SDWRIT.id}`,
-    "T5 INFO latch=01 sp=087E",
-    "T5 SDINIT err=00 sdbyte=00",
-    `T5 CSD err=00 data=${hx(CSD_HC)} blocks=${hex8(blocks)}`,
-    `T5 VOL blocks=${hex8(container)}`,
-    `T5 SCRATCH lba=${hex8(blocks - 1)}`,
-  ];
-}
-
 const pattern = (byte) => new Uint8Array(512).fill(byte);
 const addrPattern = () => Uint8Array.from({ length: 512 }, (_, i) => (i & 0xff) ^ (i & 0x100 ? 0xa5 : 0));
 
-test("T5 saves the card's last block, writes four patterns counted and one through SDWRITE, reads each back, then puts the block back", async () => {
-  const image = cardImage(32768);
-  tecosHeader(image, 0x4000);
+test("T5 on the test card saves the card's last block, writes four patterns counted and one through SDWRITE, reads each back, then puts the block back", async () => {
+  const image = testCard();
   const before = Uint8Array.from(image);
   const { text, writes } = await t5({ sdImage: image, highCapacity: true });
   const last = blockOf(before, 32767);
   const back = (b) => `rerr=00 crc=${hex4(crc16(b))} card=FFFF same=yes`;
   const read = (b) => `err=00 r1=00 polls=002 tpolls=1 crc=${hex4(crc16(b))} card=FFFF`;
   assert.equal(text, [
-    ...t5Head(32768, 0x4000).slice(0, -1),
-    `T5 SCRATCH lba=00007FFF free`,
+    `BEGIN T5 SDWRIT v1.0 id=${tests.T5SDWRIT.id}`,
+    "T5 INFO latch=01 sp=087E",
+    "T5 SDINIT err=00 sdbyte=00",
+    `T5 CSD err=00 data=${hx(CSD_HC)} blocks=00008000`,
+    "T5 CARD test",
+    "T5 SCRATCH lba=00007FFF free",
     `T5 SAVE lba=00007FFF ${read(last)} sum=${hex4(sumOf(last))} again=00 same=yes`,
     ...[0x00, 0xff, 0x55, 0xaa].map((p) => `T5 W ${p.toString(16).toUpperCase().padStart(2, "0")} resp=05 rpolls=002 busy=1 werr=00 ${back(pattern(p))}`),
     `T5 W ADDR rom werr=00 ${back(addrPattern())}`,
@@ -421,24 +438,32 @@ test("T5 saves the card's last block, writes four patterns counted and one throu
 });
 
 test("T5 writes nothing when AD answers its prompt", async () => {
-  const image = cardImage(32768);
+  const image = testCard();
   const before = Uint8Array.from(image);
   const { text, writes } = await t5({ sdImage: image, highCapacity: true }, AD);
-  assert.match(text, /T5 VOL blocks=00000000\r\nT5 SCRATCH lba=00007FFF free\r\nT5 SKIPPED\r\nEND T5 bad=0 crcbad=0\r\n$/);
+  assert.match(text, /T5 CARD test\r\nT5 SCRATCH lba=00007FFF free\r\nT5 SKIPPED\r\nEND T5 bad=0 crcbad=0\r\n$/);
   assert.deepEqual(writes, []);
   assert.ok(Buffer.from(image).equals(Buffer.from(before)));
 });
 
-test("T5 refuses, without asking, when the Tecos container reaches the last block", async () => {
+test("T5 refuses, without asking, any card but the test card", async () => {
   const image = cardImage(32768);
-  tecosHeader(image, 32768);
+  tecosHeader(image, 0x4000);
   const { text, writes } = await t5({ sdImage: image, highCapacity: true });
-  assert.match(text, /T5 SCRATCH lba=00007FFF in the Tecos container\r\nT5 REFUSED\r\nEND T5 bad=1 crcbad=0\r\n$/);
+  assert.match(text, /T5 CARD other\r\nT5 REFUSED: not the test card\r\nEND T5 bad=1 crcbad=0\r\n$/);
+  assert.deepEqual(writes, []);
+});
+
+test("T5 refuses, without asking, a card so small its last block is in the test card's drive", async () => {
+  // An SDSC card of 1024 blocks, as the model's version 1 CSD gives, holding
+  // the test card's first 1024 blocks.
+  const { text, writes } = await t5({ sdImage: testCardImage().slice(0, 1024 * 512), highCapacity: false });
+  assert.match(text, /T5 CARD test\r\nT5 SCRATCH lba=000003FF in the test drive\r\nT5 REFUSED\r\nEND T5 bad=1 crcbad=0\r\n$/);
   assert.deepEqual(writes, []);
 });
 
 test("T5 on a card that stores every byte inverted: each pattern differs, the restore is tried twice, and the saved block is sent in hex", async () => {
-  const image = cardImage(32768);
+  const image = testCard();
   const last = Uint8Array.from(blockOf(image, 32767));
   const { text, writes } = await t5({ sdImage: image, highCapacity: true }, GO, function (commit) {
     this.writeState.buffer = this.writeState.buffer.map((b) => b ^ 0xff);
@@ -452,17 +477,78 @@ test("T5 on a card that stores every byte inverted: each pattern differs, the re
   assert.equal(writes.length, 7);
 });
 
-test("HWTEST.ZIP holds the guide as README.md, every test's HEX and BIN as built, and hwtest.json", () => {
+test("HWTEST.ZIP holds the guides as README.md and REPORTS.md, every test's HEX and BIN as built, T2LINE.TXT, the test card and hwtest.json", () => {
   const out = resolve(ROOT, "build", "hwtest");
   const zip = readFileSync(resolve(out, ZIP));
   const files = unzipStore(zip);
-  const names = ["README.md", ...TESTS.flatMap(({ name }) => [`${name}.HEX`, `${name}.BIN`]), "hwtest.json"];
+  const names = ["README.md", "REPORTS.md", ...TESTS.map(({ name }) => `${name}.HEX`), T2LINE, CARD, ...TESTS.map(({ name }) => `${name}.BIN`), "hwtest.json"];
   assert.deepEqual(files.map((f) => f.name), names);
+  const { readme, reports } = zipDocs();
   for (const f of files) {
-    const want = f.name === "README.md" ? readFileSync(resolve(ROOT, "docs", "hwtest.md")) : readFileSync(resolve(out, f.name));
+    const want = f.name === "README.md" ? readme : f.name === "REPORTS.md" ? reports : readFileSync(resolve(out, f.name));
     assert.ok(Buffer.from(f.bytes).equals(want), f.name);
     assert.equal(f.crc, crc32(want), `${f.name} CRC`);
   }
   // The system's unzip, where there is one, accepts it.
   if (existsSync("/usr/bin/unzip")) execFileSync("/usr/bin/unzip", ["-tq", resolve(out, ZIP)]);
+});
+
+test("the guides in the zip link to each other by their names there", () => {
+  const { readme, reports } = zipDocs();
+  assert.match(readme.toString(), /\]\(REPORTS\.md\)/);
+  assert.doesNotMatch(readme.toString(), /hwtest-reports\.md\)/);
+  assert.match(reports.toString(), /\]\(README\.md\)/);
+  assert.equal(t2Line().toString("latin1"), `${PRINTABLE}\r`);
+});
+
+test("the test card: a partition table with one FAT16 drive from block 2048, README.TXT on it, and each block 1-2047 its own pattern", () => {
+  const card = Buffer.from(testCardImage());
+  const block = (n) => card.subarray(n * 512, n * 512 + 512);
+  // The partition table: one entry, FAT16 with LBA, from 2048 for 16384 blocks.
+  const mbr = block(0);
+  assert.equal(mbr.readUInt16LE(510), 0xaa55);
+  assert.equal(mbr[446 + 4], 0x0e);
+  assert.equal(mbr.readUInt32LE(446 + 8), PART_START);
+  assert.equal(mbr.readUInt32LE(446 + 12), PART_BLOCKS);
+  assert.ok(mbr.subarray(462, 510).every((b) => b === 0), "the other three entries are empty");
+  // The drive's boot sector, and a cluster count that makes it FAT16.
+  const boot = block(PART_START);
+  assert.equal(boot.readUInt16LE(510), 0xaa55);
+  assert.equal(boot.readUInt16LE(11), 512);
+  const perCluster = boot[13];
+  const reserved = boot.readUInt16LE(14);
+  const fats = boot[16];
+  const rootEntries = boot.readUInt16LE(17);
+  const total = boot.readUInt16LE(19);
+  const perFat = boot.readUInt16LE(22);
+  assert.equal(total, PART_BLOCKS);
+  assert.equal(boot.readUInt32LE(28), PART_START);
+  assert.equal(boot.toString("latin1", 43, 54), "TECOS TEST ");
+  assert.equal(boot.toString("latin1", 54, 62), "FAT16   ");
+  const rootBlocks = (rootEntries * 32) / 512;
+  const clusters = Math.floor((total - reserved - fats * perFat - rootBlocks) / perCluster);
+  assert.ok(clusters >= 4085 && clusters < 65525, `FAT16 needs 4085-65524 clusters: ${clusters}`);
+  assert.ok((clusters + 2) * 2 <= perFat * 512, "the FAT holds every cluster");
+  // Both FATs alike; the root holds the label and README.TXT.
+  const fatAt = PART_START + reserved;
+  const fat = card.subarray(fatAt * 512, (fatAt + perFat) * 512);
+  assert.ok(fat.equals(card.subarray((fatAt + perFat) * 512, (fatAt + 2 * perFat) * 512)));
+  assert.equal(fat.readUInt16LE(0), 0xfff8);
+  const rootAt = fatAt + fats * perFat;
+  const root = block(rootAt);
+  assert.equal(root.toString("latin1", 0, 11), "TECOS TEST ");
+  assert.equal(root[11], 0x08);
+  assert.equal(root.toString("latin1", 32, 43), "README  TXT");
+  const size = root.readUInt32LE(32 + 28);
+  const first = root.readUInt16LE(32 + 26);
+  const dataAt = rootAt + rootBlocks + (first - 2) * perCluster;
+  assert.match(card.toString("latin1", dataAt * 512, dataAt * 512 + size), /^Tecos hardware test card\r\n[^]*format it as usual\.\r\n$/);
+  // The patterns, each block different from every other.
+  const seen = new Set();
+  for (let n = 1; n <= PATTERN_BLOCKS; n += 1) {
+    assert.ok(block(n).equals(patternBlock(n)), `block ${n}`);
+    seen.add(block(n).toString("hex"));
+  }
+  assert.equal(seen.size, PATTERN_BLOCKS);
+  assert.ok(card.length <= PART_END * 512, "the image ends inside the drive");
 });

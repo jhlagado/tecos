@@ -73,7 +73,8 @@ the generated outputs and evidence cover.
    it. It includes `src/sd.asm` and `src/tms.asm` rather than copying them.
    `hwtest/` holds the hardware tests, small MON3 programs that test one
    thing each on a board, starting with the serial line
-   ([hwtest.md](hwtest.md)).
+   ([hwtest.md](hwtest.md) for testers,
+   [hwtest-reports.md](hwtest-reports.md) for the reports).
 
 ## Symbol families
 

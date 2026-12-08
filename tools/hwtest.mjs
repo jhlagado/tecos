@@ -6,8 +6,10 @@
 // and TXBYTE, copied as text from src/, with the ports and the serial delays
 // the ROM is built with. Assembles each test with TAS, checks its layout,
 // stores its image ID and writes build/hwtest/: NAME.BIN, NAME.HEX,
-// hwtest.json (each test's size, ID and SHA-256) and HWTEST.ZIP, which holds
-// them all with the guide, docs/hwtest.md, as README.md.
+// hwtest.json (each test's size, ID and SHA-256), testcard.img (the test
+// card, tools/lib/testcard.mjs) and HWTEST.ZIP, which holds them all with the
+// testers' guide, docs/hwtest.md, as README.md, and the reference to the
+// reports, docs/hwtest-reports.md, as REPORTS.md.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -18,6 +20,7 @@ import { serialTiming } from "./build.mjs";
 import { intelHex } from "./diag.mjs";
 import { isMain } from "./lib/main.mjs";
 import { zipStore } from "./lib/zip.mjs";
+import { testCardImage } from "./lib/testcard.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GEN = resolve(ROOT, "hwtest", "gen");
@@ -98,16 +101,36 @@ export function imageId(image, at) {
 }
 
 export const ZIP = "HWTEST.ZIP";
+// Lower case: some imagers' file choosers on macOS and Linux look for ".img".
+export const CARD = "testcard.img";
+export const T2LINE = "T2LINE.TXT";
+const PRINTABLE = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("");
 
-/** The zip: the guide as README.md, each test's HEX and BIN, then the list. */
-function hwZip(built, json) {
-  const guide = readFileSync(resolve(ROOT, "docs", "hwtest.md"));
+/** The line testers send to T2: the 95 printable characters and a CR. */
+export const t2Line = () => Buffer.from(`${PRINTABLE}\r`, "latin1");
+
+/**
+ * The guides as the zip holds them: README.md and REPORTS.md, with their
+ * links to each other renamed to match.
+ */
+export function zipDocs() {
+  const doc = (name) => readFileSync(resolve(ROOT, "docs", name), "utf8");
+  return {
+    readme: Buffer.from(doc("hwtest.md").replaceAll("(hwtest-reports.md)", "(REPORTS.md)")),
+    reports: Buffer.from(doc("hwtest-reports.md").replaceAll("(hwtest.md)", "(README.md)")),
+  };
+}
+
+/** The zip: the guides, each test's HEX, T2's line, the test card, each BIN, the list. */
+function hwZip(built, json, card) {
+  const { readme, reports } = zipDocs();
   return zipStore([
-    { name: "README.md", bytes: guide },
-    ...built.flatMap(({ name, image }) => [
-      { name: `${name}.HEX`, bytes: Buffer.from(intelHex(image, LOAD), "latin1") },
-      { name: `${name}.BIN`, bytes: image },
-    ]),
+    { name: "README.md", bytes: readme },
+    { name: "REPORTS.md", bytes: reports },
+    ...built.map(({ name, image }) => ({ name: `${name}.HEX`, bytes: Buffer.from(intelHex(image, LOAD), "latin1") })),
+    { name: T2LINE, bytes: t2Line() },
+    { name: CARD, bytes: card },
+    ...built.map(({ name, image }) => ({ name: `${name}.BIN`, bytes: image })),
     { name: "hwtest.json", bytes: Buffer.from(json) },
   ]);
 }
@@ -151,14 +174,18 @@ export async function buildHwTests() {
   };
   const json = JSON.stringify(info, null, 2) + "\n";
   writeFileSync(resolve(OUT, "hwtest.json"), json);
-  writeFileSync(resolve(OUT, ZIP), hwZip(built, json));
+  const card = testCardImage();
+  writeFileSync(resolve(OUT, CARD), card);
+  writeFileSync(resolve(OUT, T2LINE), t2Line());
+  writeFileSync(resolve(OUT, ZIP), hwZip(built, json, card));
   return built;
 }
 
 if (isMain(import.meta.url)) {
   try {
     for (const t of await buildHwTests()) console.log(`${t.name}: ${t.bytes} bytes at 4000h-${t.end.slice(1)}h, image ${t.id}`);
-    console.log(`build/hwtest/${ZIP}: the tests and the guide`);
+    console.log(`build/hwtest/${CARD}: the test card`);
+    console.log(`build/hwtest/${ZIP}: the tests, the test card and the guides`);
   } catch (error) {
     console.error(error.message);
     process.exit(1);

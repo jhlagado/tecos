@@ -16,11 +16,12 @@ start:
   ld a,i         ; MON3's I, for hwExit
   ld (SaveI),a
   call clrSeg    ; digits dark
+  ld de,LogOn    ; nothing is sent
+                 ; before GO
 
 again:
   ld hl,Title    ; row 1
-  ld de,LogOn    ; nothing is sent
-  call askGo     ; before GO
+  call askGo     ; GO or AD
   jp nz,hwExit   ; AD: leave
   ld hl,Waiting  ; while it listens
   ld a,LROW2
@@ -48,7 +49,8 @@ again:
   ld a,(LineNum)
   call putDec3
   call crlf
-  jr again       ; GO starts again
+  ld de,DoneMsg  ; GO starts again
+  jr again
 
 ; BEGIN, INFO and the instructions.
 
@@ -283,6 +285,7 @@ Title:    DB    "T2 SERIN v1.0",0
 LogOn:    DB    "Log on? GO=start",0
 Waiting:  DB    "Waiting for lines",0
 EscMsg:   DB    "Esc ends; or RESET",0
+DoneMsg:  DB    "Done. GO=again",0
 ImgId:    DB    0,0,0,0
 
 %INCLUDE "hwtest/common.asm"

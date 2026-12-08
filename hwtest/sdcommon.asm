@@ -22,8 +22,9 @@ LATEXP    EQU   $04
 LATCAPS   EQU   $80
 
 ; The driver's RAM, then the shared
-; counts, from 1200h. The blocks go in
-; 2000h-25FFh.
+; counts, from 1200h; each test's own
+; from 1230h, and TestCd at 123Fh. The
+; blocks go in 2000h-25FFh.
 
 SDBYTE    EQU   $1200
 SDARG     EQU   $1201
@@ -40,6 +41,7 @@ CardBlk   EQU   $1214
 Bad       EQU   $1218
 CrcBad    EQU   $121A
 VolBlk    EQU   $121C
+TestCd    EQU   $123F
 Csd       EQU   $1220
 Buf0      EQU   $2000
 Buf1      EQU   $2200
@@ -662,4 +664,89 @@ twice:
   call crlf      ; the line's end
   call badInc    ; a failed check
   or 1           ; NZ
+  ret
+
+; The test card's pattern for block
+; SDLBA (1 to 2047) into Buf2: TECOSTST,
+; the block number, it inverted, then
+; each byte's place (its low byte, XOR
+; A5h in the second half) plus a base,
+; the number's low byte plus 59 times
+; its high (tools/lib/testcard.mjs).
+; Buf2 starts on a page. Changes all.
+
+patGen:
+  ld hl,(SDLBA)  ; the block number
+  ld a,l         ; the base: low byte
+  inc h          ; plus 59 for each of
+                 ; the high byte
+
+.high:
+  dec h          ; another 59?
+  jr z,.base
+  add a,59
+  jr .high
+
+.base:
+  ld b,a         ; the base
+  ld hl,Buf2     ; page-aligned
+  ld c,0         ; the first half
+
+.byte:
+  ld a,l         ; the place
+  xor c          ; the half
+  add a,b        ; and the base
+  ld (hl),a
+  inc l
+  jr nz,.byte
+  inc h          ; the next page
+  ld a,c         ; the other half
+  xor $A5
+  ld c,a
+  cp $A5         ; just begun
+  jr z,.byte
+  ld hl,TestTag  ; the tag
+  ld de,Buf2
+  ld bc,8
+  ldir
+  ld hl,(SDLBA)  ; then the number
+  ex de,hl       ; HL past the tag
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  inc hl
+  ld a,e         ; and inverted
+  cpl
+  ld (hl),a
+  inc hl
+  ld a,d         ; both bytes
+  cpl
+  ld (hl),a
+  ret
+
+TestTag:  DB    "TECOSTST"
+
+; Is this the test card? Read block 1
+; into Buf1 and compare it with its
+; pattern. Z if it is; TestCd is 1 if
+; so, 0 if not. Changes all.
+
+isTest:
+  ld hl,1        ; block 1
+  ld (SDLBA),hl
+  dec l
+  ld (SDLBA+2),hl
+  xor a          ; not yet
+  ld (TestCd),a
+  ld hl,Buf1
+  call rdBlk     ; read?
+  ret nz         ; no: not known
+  call patGen    ; its pattern
+  ld hl,Buf1     ; the same?
+  ld de,Buf2
+  call same512
+  ret nz         ; no
+  ld a,1         ; the test card
+  ld (TestCd),a
+  dec a          ; Z
   ret

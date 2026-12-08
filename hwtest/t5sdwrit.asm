@@ -11,8 +11,9 @@
 ; back. Then writes the saved block back
 ; with SDWRITE and checks it. Writes
 ; nothing if the block cannot be read
-; twice alike, or if a Tecos container
-; reaches it. Runs at 4000h under MON3
+; twice alike, or on any card but the
+; test card (tools/lib/testcard.mjs).
+; Runs at 4000h under MON3
 ; (docs/hwtest.md).
 
   ORG $4000
@@ -86,42 +87,50 @@ header:
   call putHex16
   jp crlf
 
-; Choose the card's last block, unless a
-; Tecos container in block 0 reaches it,
-; ask for GO, then read the block twice
-; and keep it in Buf0. Z to go on; NZ
-; if refused or skipped.
+; Only on the test card: choose the
+; card's last block, past the test
+; card's drive, ask for GO, then read
+; the block twice and keep it in Buf0.
+; Z to go on; NZ if refused or skipped.
 
 scratch:
-  ld hl,0        ; block 0: Tecos's?
-  ld (SDLBA),hl
-  ld (SDLBA+2),hl
-  ld hl,Buf0
-  call rdBlk
-  jr nz,.noVol   ; unread: no header
-  call volGet    ; VolBlk, or 0
+  call isTest    ; the test card?
+  call puti
+  DB "T5 CARD ",0
+  ld a,(TestCd)  ; which?
+  or a
+  jr nz,.test
+  call puti      ; any other: refused
+  DB "other",CR,LF
+  DB "T5 REFUSED: not the test card"
+  DB CR,LF,0
+  call badInc    ; nothing tested
+  or 1           ; NZ
+  ret
 
-.noVol:
-  call puti      ; the container
-  DB "T5 VOL blocks=",0
-  ld hl,VolBlk   ; 0: none
-  call putL32
-  call crlf
+.test:
+  call puti      ; the test card
+  DB "test",CR,LF,0
   ld hl,CardBlk  ; the last block
   call lbaLast
   call puti      ; the line
   DB "T5 SCRATCH lba=",0
   call putLba
-  ld hl,(SDLBA+2)   ; the container
-  ld de,(VolBlk+2)  ; past it? SDLBA
-  or a           ; less VolBlk, the
-  sbc hl,de      ; high halves first
-  jr c,.covered
+  ld hl,(SDLBA+2)   ; past the test
+  ld a,h         ; card's drive, which
+  or l           ; ends at 4800h?
   jr nz,.free
-  ld hl,(SDLBA)  ; then the low
-  ld de,(VolBlk)
-  sbc hl,de      ; carry clear here
-  jr c,.covered
+  ld hl,(SDLBA)  ; the low half
+  ld de,PARTEND
+  or a
+  sbc hl,de      ; at or past it?
+  jr nc,.free
+  call puti      ; inside it: refused
+  DB " in the test drive",CR,LF
+  DB "T5 REFUSED",CR,LF,0
+  call badInc
+  or 1           ; NZ
+  ret
 
 .free:
   call puti      ; free to use
@@ -137,14 +146,6 @@ scratch:
   jr z,.save     ; GO: write
   call puti      ; AD: nothing written
   DB "T5 SKIPPED",CR,LF,0
-  or 1           ; NZ
-  ret
-
-.covered:
-  call puti      ; Tecos's own: refused
-  DB " in the Tecos container"
-  DB CR,LF,"T5 REFUSED",CR,LF,0
-  call badInc    ; a failed check
   or 1           ; NZ
   ret
 
@@ -463,6 +464,10 @@ VerBuf    EQU   $1232
 WResp     EQU   $1234
 WRPolls   EQU   $1235
 WBusy     EQU   $1236
+
+; Where the test card's drive ends.
+
+PARTEND   EQU   $4800
 
 %INCLUDE "hwtest/common.asm"
 %INCLUDE "hwtest/sdcommon.asm"

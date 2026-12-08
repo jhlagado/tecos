@@ -47,7 +47,9 @@ again:
   call csdLn
   call block0    ; block 0, 17 times
   call volLine   ; a Tecos header?
+  call cardLn    ; the test card?
   call span      ; blocks 0-63
+  call bits      ; one for each bit
   call far       ; the far blocks
 
 .end:
@@ -251,6 +253,7 @@ volLine:
 span:
   xor a          ; the counts cleared
   ld (Errs),a
+  ld (Exacts),a
   ld (Sames),a
   ld (CrcOks),a
   ld h,a         ; the sum, and block 0
@@ -281,8 +284,23 @@ span:
   ld hl,Buf1     ; the same both ways?
   ld de,Buf2
   call same512
-  jr nz,.next
+  jr nz,.exact
   ld hl,Sames    ; one more the same
+  inc (hl)
+
+.exact:
+  ld a,(TestCd)  ; the test card?
+  or a
+  jr z,.next
+  ld a,(SDLBA)   ; block 0 has no
+  or a           ; pattern
+  jr z,.next
+  call patGen    ; as it should be
+  ld hl,Buf1
+  ld de,Buf2
+  call same512
+  jr nz,.next
+  ld hl,Exacts   ; one more exact
   inc (hl)
   jr .next
 
@@ -308,6 +326,18 @@ span:
   DB " crcok=",0
   ld a,(CrcOks)  ; right CRCs
   call putDec3
+  ld a,(TestCd)  ; the test card:
+  or a           ; blocks 1-63 exact
+  jr z,.sum
+  call puti
+  DB " exact=",0
+  ld a,(Exacts)
+  call putDec3
+  ld a,(Exacts)  ; all 63?
+  cp 63
+  call nz,badInc
+
+.sum:
   call puti
   DB " sum=",0
   ld hl,(SpanSum)   ; all 32 KB
@@ -320,6 +350,92 @@ span:
   cp 64
   ret z
   jp badInc      ; no
+
+; The test card or another: "T4 CARD
+; test" or "T4 CARD other".
+
+cardLn:
+  call isTest    ; TestCd
+  call puti
+  DB "T4 CARD ",0
+  ld a,(TestCd)  ; which?
+  or a
+  jr z,.other
+  call puti      ; the test card
+  DB "test",CR,LF,0
+  ret
+
+.other:
+  call puti      ; any other
+  DB "other",CR,LF,0
+  ret
+
+; On the test card, blocks 1, 2, 4 and
+; so on to 1024, one for each address
+; bit, and 2047, all of them, each read
+; and checked exactly: "T4 BITS", a
+; "miss=" for any that is not right,
+; and how many were.
+
+bits:
+  ld a,(TestCd)  ; the test card only
+  or a
+  ret z
+  call puti      ; the line
+  DB "T4 BITS",0
+  xor a          ; none yet
+  ld (Exacts),a
+  ld hl,1        ; block 1
+
+.loop:
+  ld (BitLba),hl
+  call bitChk    ; exact?
+  ld hl,(BitLba)    ; the next bit
+  add hl,hl
+  ld a,h         ; to 1024: 2048 ends
+  cp 8
+  jr nz,.loop
+  ld hl,2047     ; and all of them
+  ld (BitLba),hl
+  call bitChk
+  call puti      ; how many
+  DB " exact=",0
+  ld a,(Exacts)
+  call putDec3
+  call puti      ; of 12
+  DB "/012",CR,LF,0
+  ld a,(Exacts)  ; all?
+  cp 12
+  ret z
+  jp badInc      ; no
+
+; Read block BitLba and compare it with
+; its pattern: one more in Exacts, or
+; " miss=" and the block.
+
+bitChk:
+  ld hl,(BitLba)    ; the block
+  ld (SDLBA),hl
+  ld hl,0
+  ld (SDLBA+2),hl
+  ld hl,Buf1     ; read
+  call rdBlk
+  jr nz,.miss
+  call crcChk    ; its CRC
+  call patGen    ; as it should be
+  ld hl,Buf1
+  ld de,Buf2
+  call same512
+  jr nz,.miss
+  ld hl,Exacts   ; one more exact
+  inc (hl)
+  ret
+
+.miss:
+  call puti      ; not right
+  DB " miss=",0
+  ld hl,(BitLba)
+  jp putHex16
 
 ; The far blocks, if the card's size is
 ; known: the middle, the last, the Tecos
@@ -408,6 +524,8 @@ R1Max     EQU   $1234
 TokMin    EQU   $1235
 TokMax    EQU   $1237
 SpanSum   EQU   $1239
+Exacts    EQU   $123B
+BitLba    EQU   $123C
 
 %INCLUDE "hwtest/common.asm"
 %INCLUDE "hwtest/sdcommon.asm"
