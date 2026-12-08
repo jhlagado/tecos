@@ -14,7 +14,7 @@ one step at a time.
 | --- | --- | --- | --- |
 | T1 | `T1SEROUT.HEX` | Tecos's serial transmit | Ready |
 | T2 | `T2SERIN.HEX` | Tecos's serial receive | Ready |
-| T3 | `T3SDINIT.HEX` | SD card start-up, read only | Planned |
+| T3 | `T3SDINIT.HEX` | SD card start-up, read only | Ready |
 | T4 | `T4SDREAD.HEX` | SD block reads, read only | Planned |
 | T5 | `T5SDWRIT.HEX` | One scratch block written and put back | Planned |
 
@@ -26,7 +26,7 @@ ID and SHA-256. The serial routines are the ROM's own: the build copies
 `IFFGET` (`src/bios.asm`), `RXBITS` and `TXBYTE` (`src/console.asm`) into
 `hwtest/gen/serial.asm`, with the ports from `src/layout.asm` and the delays
 `tools/build.mjs` gives the ROM. `test/hwtest.test.mjs` checks that their
-bytes are the ROM's.
+bytes are the ROM's. T3 includes the ROM's SD driver, `src/sd.asm`, as it is.
 
 ## Memory
 
@@ -35,7 +35,8 @@ bytes are the ROM's.
 | `0800h-0FFFh` | MON3's own, not touched |
 | `1000h-10FFh` | The test's stack (MON3's SP is kept and printed as `sp=`) |
 | `1100h-11FFh` | Variables, and T2's line buffer at `1180h` |
-| `4000h-` | The program: T1 813 bytes, T2 1,156 bytes |
+| `1200h-122Fh` | T3's variables and the SD driver's |
+| `4000h-` | The program: T1 813 bytes, T2 1,156 bytes, T3 2,411 bytes |
 
 ## What you need
 
@@ -125,11 +126,58 @@ is not working: press RESET to return to MON3.
 Enter (CR, LF or both), and anything the LCD showed that differs from the
 above.
 
+## T3: SD card start-up
+
+Run T3 after T1 is clean. It reads from the card and writes nothing, so any
+card will do; the Tecos starter card is the one that matters. If you have
+more than one make of card, run it with each.
+
+1. Fit the card. Load `T3SDINIT.HEX` and start it. The LCD reads
+   `T3 SDINIT v1.0` and `Log on? GO=start`.
+2. Start the log and press `GO`. The LCD reads `Testing the card...`. It
+   takes a second or two.
+3. The LCD reads `Done. GO=again`. Press `AD` to return to MON3, or change
+   the card and press `GO` to test it.
+
+The report, in order:
+
+- `T3 INFO`: the ROM's bounds, which the counts below are measured against:
+  10 CMD0 tries, 16 polls for each command's answer (R1), 256 ACMD41 tries
+  and 65,536 polls for a data token.
+- `T3 MISO high=n/16`: the card's data line read 16 times while deselected.
+  16 is usual. Fewer is not a failure: some card modules leave the line
+  driven, and the start-up below is what decides.
+- Three counted runs, `T3 RUN 001` to `003`, each starting the card the way
+  the ROM's `SDINIT` does, with the ROM's own command routines:
+  - `T3 CMD0 tries=.. r1=.. polls=..`: the reset. `r1=01` is right.
+  - `T3 CMD8 r1=.. r7=..`: the voltage check. A newer card answers `r1=01`
+    and `r7=000001AA`; an old version 1 card refuses it, and the ROM goes on.
+  - `T3 ACMD41 tries=.. cmd55=.. r1=..`: waiting for the card to finish
+    starting. `tries` matters most: how close the card comes to the ROM's 256.
+  - `T3 CMD58 ... ocr=.. type=..`: the card's operating conditions, and SDHC
+    (block addresses) or SDSC (byte addresses).
+  - `T3 CMD16 r1=..`: SDSC cards only, setting 512-byte blocks.
+  - `T3 CMD9` and `T3 CMD10`: the CSD and CID registers, 16 bytes each, not
+    part of the ROM's start-up. They give the card's size, maker and name,
+    which I decode from the log.
+  - `T3 RUN n err=..`: `00` if the card started. Any other code is the one
+    the ROM would give (`01` no card answered, `02` never ready, `03` the OCR
+    refused, `04` CMD16 refused, `0B` a wrong voltage answer).
+- `T3 SDINIT n err=.. sdbyte=..`: the ROM's own `SDINIT`, three times. `err=00`
+  is a start; `sdbyte=00` is block addressing (SDHC), `01` byte (SDSC).
+- `END T3 runs=n/3 sdinit=n/3`.
+
+**Send back** the log from `BEGIN T3` to `END T3` for each card, and each
+card's make, size and markings as printed on it (for example "SanDisk Ultra
+16 GB microSDHC I").
+
 ## Emulator evidence
 
-`test/hwtest.test.mjs` runs T1 and T2 on the Debug80 model with a stand-in for
+`test/hwtest.test.mjs` runs the tests on the Debug80 model with a stand-in for
 MON3 (`test/programs/mon3stub.asm`). It checks T1's whole report byte for byte,
 that a transmit delay 15% slow garbles it, T2's reports for typed, pasted,
-over-long and binary lines, and that both carry the ROM's own serial code. It
+over-long and binary lines, T3's whole report on an SDHC card, and T3 on an
+SDSC card and with no card, and that each carries the ROM's own serial code.
+The model's card answers at once and is ready on the second ACMD41. It
 proves the programs' logic. It says nothing about a board's serial line: that
 is what the board run is for.

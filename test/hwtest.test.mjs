@@ -37,8 +37,8 @@ before(async () => {
  * scans in turn: a key code, or a function of the machine that returns one
  * or null (no key yet). The machine runs to the stub's RST 00h mark.
  */
-function machine(image, keys) {
-  const m = new Machine({ rom, symbols: new Map(), tms: false, matrix: false });
+function machine(image, keys, card = {}) {
+  const m = new Machine({ rom, symbols: new Map(), tms: false, matrix: false, ...card });
   for (let i = 0; i < image.length; i += 1) m.write(LOAD + i, image[i]);
   const base = m.tec1g.ioHandlers.read;
   m.tec1g.ioHandlers.read = (port) => {
@@ -170,4 +170,58 @@ test("T2 ends a line at 128 bytes as full, and reports bit 7 and control bytes",
   assert.ok(text.includes(report(long.slice(0, 128), { after: 3, full: true })), text);
   assert.ok(text.includes(report(odd)), text);
   assert.match(text, /END T2 lines=003\r\n$/);
+});
+
+/** Run T3 on CARD (Machine options: sdImage, highCapacity) and return its text from BEGIN. */
+function t3(card) {
+  const m = machine(tests.T3SDINIT.image, [GO, (mm) => (/END T3 [^\r]*\r\n$/.test(mm.serialText()) ? AD : null)], card);
+  m.runUntil(() => atExit(m), 4_000_000_000, "T3's exit");
+  assert.deepEqual(m.violations, []);
+  return m.serialText().replace(/^\r\n/, "");
+}
+
+test("T3 starts an SDHC card three times step by step, reads its CSD and CID, then runs the ROM's SDINIT three times", () => {
+  const image = new Uint8Array(64 * 1024);
+  const text = t3({ sdImage: image, highCapacity: true });
+  // The model answers one byte after each command, and ACMD41 on its second
+  // try. Its CSD and CID, as debug80-runtime's SdSpi makes them:
+  const csd = [0x40, 0x0e, 0, 0, 0, 0x5a, 0, 0, 0, 0x1f, 0xff, 0, 0, 0, 0, 0];
+  const cid = [0x03, 0x44, 0x38, 0x44, 0x45, 0x42, 0x38, 0x30, 0x10, 0, 0, 0, 0, 0, 0, 0];
+  const hexOf = (b) => b.map((x) => x.toString(16).toUpperCase().padStart(2, "0")).join("");
+  const run = (n) => [
+    `T3 RUN ${pad3(n)}`,
+    "T3 CMD0 tries=001 r1=01 polls=002",
+    "T3 CMD8 r1=01 polls=002 r7=000001AA",
+    "T3 ACMD41 tries=2 cmd55=01 r1=00 polls=002",
+    "T3 CMD58 r1=00 polls=002 ocr=C0000000 type=SDHC",
+    `T3 CMD9 r1=00 polls=002 tok=FE tpolls=1 data=${hexOf(csd)}`,
+    `T3 CMD10 r1=00 polls=002 tok=FE tpolls=1 data=${hexOf(cid)}`,
+    `T3 RUN ${pad3(n)} err=00`,
+  ];
+  assert.equal(text, [
+    `BEGIN T3 SDINIT v1.0 id=${tests.T3SDINIT.id}`,
+    "T3 INFO cmd0=10 r1=16 acmd41=256 tok=65536 sp=087E",
+    "T3 MISO high=016/16",
+    ...run(1), ...run(2), ...run(3),
+    "T3 SDINIT 001 err=00 sdbyte=00",
+    "T3 SDINIT 002 err=00 sdbyte=00",
+    "T3 SDINIT 003 err=00 sdbyte=00",
+    "END T3 runs=003/3 sdinit=003/3",
+    "",
+  ].join("\r\n"));
+});
+
+test("T3 on an SDSC card sets 512-byte blocks with CMD16 and the ROM's SDINIT chooses byte addresses", () => {
+  const text = t3({ sdImage: new Uint8Array(64 * 1024), highCapacity: false });
+  assert.match(text, /T3 CMD58 r1=00 polls=002 ocr=80000000 type=SDSC\r\nT3 CMD16 r1=00 polls=002\r\n/);
+  assert.equal(text.match(/T3 SDINIT 00\d err=00 sdbyte=01\r\n/g).length, 3);
+  assert.match(text, /END T3 runs=003\/3 sdinit=003\/3\r\n$/);
+});
+
+test("T3 with no card: CMD0 is never answered, each run and SDINIT fails with code 01, and nothing hangs", () => {
+  const text = t3({});
+  assert.equal(text.match(/T3 CMD0 tries=010 r1=FF polls=016\r\nT3 RUN 00\d err=01\r\n/g).length, 3);
+  assert.doesNotMatch(text, /CMD8|ACMD41/);
+  assert.equal(text.match(/T3 SDINIT 00\d err=01 sdbyte=00\r\n/g).length, 3);
+  assert.match(text, /END T3 runs=000\/3 sdinit=000\/3\r\n$/);
 });

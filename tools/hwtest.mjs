@@ -28,6 +28,7 @@ const ID_LEN = 4;
 export const TESTS = [
   { name: "T1SEROUT", source: "hwtest/t1serout.asm" },
   { name: "T2SERIN", source: "hwtest/t2serin.asm" },
+  { name: "T3SDINIT", source: "hwtest/t3sdinit.asm" },
 ];
 
 // The ROM's routines the tests include: the source and the label. A routine
