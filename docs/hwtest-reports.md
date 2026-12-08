@@ -20,7 +20,14 @@ tests much more in one run; these come first.
 - `T2LINE.TXT`, the line testers send to T2;
 - `hwtest.json`, each test's size, image ID and SHA-256;
 - `HWTEST.ZIP`, all of the above with [hwtest.md](hwtest.md) as `README.md`
-  and this page as `REPORTS.md`.
+  and this page as `REPORTS.md`;
+- `HWTEST.tar.gz`, the same files in a folder `HWTEST`, for where a zip is
+  refused, as some messaging apps refuse one.
+
+Run from the command line, it also copies the zip to `hwtest/HWTEST.ZIP`,
+which is committed so that testers can download it from GitHub. Commit it
+again after any change that reaches the tests: `test/hwtest.test.mjs` fails
+while the committed zip differs from the build's.
 
 The serial routines are the ROM's own: the build copies `IFFGET`
 (`src/bios.asm`), `RXBITS` and `TXBYTE` (`src/console.asm`) into

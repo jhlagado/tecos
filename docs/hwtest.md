@@ -14,7 +14,9 @@ whoever reads them.
 - CoolTerm on your computer (free, for Windows, macOS and Linux).
 - A spare SD card of any size. **Everything on it will be erased.**
 - balenaEtcher or Raspberry Pi Imager on your computer (both free).
-- The files from `HWTEST.ZIP`, unzipped into a folder.
+- The test files: download
+  [HWTEST.ZIP](https://github.com/jhlagado/tecos/raw/main/hwtest/HWTEST.ZIP)
+  from GitHub and unzip it into a folder.
 
 ## Before you start (once)
 

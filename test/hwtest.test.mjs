@@ -12,7 +12,8 @@ import { romFor } from "./lib/fixtures.mjs";
 import { assembleProgram } from "../tools/lib/assemble.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { buildHwTests, CARD, LOAD, ROUTINES, T2LINE, TESTS, ZIP, t2Line, zipDocs } from "../tools/hwtest.mjs";
+import { buildHwTests, CARD, LOAD, ROUTINES, SHIPPED, T2LINE, TAR, TAR_DIR, TESTS, ZIP, t2Line, zipDocs } from "../tools/hwtest.mjs";
+import { untarGz } from "../tools/lib/tar.mjs";
 import { PART_BLOCKS, PART_END, PART_START, PATTERN_BLOCKS, patternBlock, testCardImage } from "../tools/lib/testcard.mjs";
 import { crc32, unzipStore } from "../tools/lib/zip.mjs";
 import { serialTiming } from "../tools/build.mjs";
@@ -551,4 +552,27 @@ test("the test card: a partition table with one FAT16 drive from block 2048, REA
   }
   assert.equal(seen.size, PATTERN_BLOCKS);
   assert.ok(card.length <= PART_END * 512, "the image ends inside the drive");
+});
+
+test("HWTEST.tar.gz holds the zip's files, in the same order, in a folder HWTEST", () => {
+  const out = resolve(ROOT, "build", "hwtest");
+  const zip = unzipStore(readFileSync(resolve(out, ZIP)));
+  const tar = untarGz(readFileSync(resolve(out, TAR)));
+  assert.deepEqual(tar[0], { name: `${TAR_DIR}/`, type: "5", bytes: new Uint8Array(0) });
+  assert.deepEqual(tar.slice(1).map((e) => e.name), zip.map((f) => `${TAR_DIR}/${f.name}`));
+  for (const [i, f] of zip.entries()) {
+    assert.equal(tar[i + 1].type, "0");
+    assert.ok(Buffer.from(tar[i + 1].bytes).equals(Buffer.from(f.bytes)), f.name);
+  }
+  // The system's tar, where there is one, lists the same and finds no fault.
+  if (existsSync("/usr/bin/tar") || existsSync("/bin/tar")) {
+    const listed = execFileSync("tar", ["-tzf", resolve(out, TAR)], { encoding: "utf8" }).trim().split("\n");
+    assert.deepEqual(listed, tar.map((e) => e.name));
+  }
+});
+
+test("hwtest/HWTEST.ZIP, the zip testers download, is the one the build makes now", () => {
+  const built = readFileSync(resolve(ROOT, "build", "hwtest", ZIP));
+  const shipped = readFileSync(SHIPPED);
+  assert.ok(shipped.equals(built), "hwtest/HWTEST.ZIP is out of date: run npm run hwtest and commit it");
 });

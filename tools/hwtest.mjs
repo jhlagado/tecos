@@ -7,11 +7,12 @@
 // the ROM is built with. Assembles each test with TAS, checks its layout,
 // stores its image ID and writes build/hwtest/: NAME.BIN, NAME.HEX,
 // hwtest.json (each test's size, ID and SHA-256), testcard.img (the test
-// card, tools/lib/testcard.mjs) and HWTEST.ZIP, which holds them all with the
+// card, tools/lib/testcard.mjs), and HWTEST.ZIP and HWTEST.tar.gz, which
+// each hold them all, the tar in a folder HWTEST, with the
 // testers' guide, docs/hwtest.md, as README.md, and the reference to the
 // reports, docs/hwtest-reports.md, as REPORTS.md.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +21,7 @@ import { serialTiming } from "./build.mjs";
 import { intelHex } from "./diag.mjs";
 import { isMain } from "./lib/main.mjs";
 import { zipStore } from "./lib/zip.mjs";
+import { tarGz } from "./lib/tar.mjs";
 import { testCardImage } from "./lib/testcard.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -101,6 +103,13 @@ export function imageId(image, at) {
 }
 
 export const ZIP = "HWTEST.ZIP";
+// The same files for where a zip is refused, as some messaging apps do.
+export const TAR = "HWTEST.tar.gz";
+export const TAR_DIR = "HWTEST";
+// The zip as committed, for testers to download from GitHub. Run from the
+// command line, the build copies the new zip there; test/hwtest.test.mjs
+// fails if the two differ.
+export const SHIPPED = resolve(ROOT, "hwtest", ZIP);
 // Lower case: some imagers' file choosers on macOS and Linux look for ".img".
 export const CARD = "testcard.img";
 export const T2LINE = "T2LINE.TXT";
@@ -121,10 +130,10 @@ export function zipDocs() {
   };
 }
 
-/** The zip: the guides, each test's HEX, T2's line, the test card, each BIN, the list. */
-function hwZip(built, json, card) {
+/** The archives' files: the guides, each test's HEX, T2's line, the test card, each BIN, the list. */
+function hwFiles(built, json, card) {
   const { readme, reports } = zipDocs();
-  return zipStore([
+  return [
     { name: "README.md", bytes: readme },
     { name: "REPORTS.md", bytes: reports },
     ...built.map(({ name, image }) => ({ name: `${name}.HEX`, bytes: Buffer.from(intelHex(image, LOAD), "latin1") })),
@@ -132,7 +141,7 @@ function hwZip(built, json, card) {
     { name: CARD, bytes: card },
     ...built.map(({ name, image }) => ({ name: `${name}.BIN`, bytes: image })),
     { name: "hwtest.json", bytes: Buffer.from(json) },
-  ]);
+  ];
 }
 
 export async function buildHwTests() {
@@ -177,7 +186,9 @@ export async function buildHwTests() {
   const card = testCardImage();
   writeFileSync(resolve(OUT, CARD), card);
   writeFileSync(resolve(OUT, T2LINE), t2Line());
-  writeFileSync(resolve(OUT, ZIP), hwZip(built, json, card));
+  const files = hwFiles(built, json, card);
+  writeFileSync(resolve(OUT, ZIP), zipStore(files));
+  writeFileSync(resolve(OUT, TAR), tarGz(files, TAR_DIR));
   return built;
 }
 
@@ -185,7 +196,9 @@ if (isMain(import.meta.url)) {
   try {
     for (const t of await buildHwTests()) console.log(`${t.name}: ${t.bytes} bytes at 4000h-${t.end.slice(1)}h, image ${t.id}`);
     console.log(`build/hwtest/${CARD}: the test card`);
-    console.log(`build/hwtest/${ZIP}: the tests, the test card and the guides`);
+    console.log(`build/hwtest/${ZIP} and ${TAR}: the tests, the test card and the guides`);
+    copyFileSync(resolve(OUT, ZIP), SHIPPED);
+    console.log(`hwtest/${ZIP}: the zip for download, to commit`);
   } catch (error) {
     console.error(error.message);
     process.exit(1);
