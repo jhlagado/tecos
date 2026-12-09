@@ -75,6 +75,8 @@ the generated outputs and evidence cover.
    thing each on a board, starting with the serial line
    ([hwtest.md](hwtest.md) for testers,
    [hwtest-reports.md](hwtest-reports.md) for the reports).
+   [firstboot.md](firstboot.md) is the checklist for Tecos's first boot on
+   a board, from its own ROM and the starter card.
 
 ## Symbol families
 
