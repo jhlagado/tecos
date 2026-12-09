@@ -70,9 +70,12 @@ Every test is run the same way.
 | T4 | `T4SDREAD.HEX` | test card | nothing | 15 s |
 | T5 | `T5SDWRIT.HEX` | test card | when the LCD asks `Write last block?`, press `GO` | a few s |
 
-**T2:** each time CoolTerm shows `T2 READY`, do the next of these:
+**T2:** you type on the **computer's** keyboard, in CoolTerm, not on the
+TEC-1G's keypad. CoolTerm does not normally show what you type, so first
+tick **Local Echo** in **Options**, under **Terminal**, and untick it again
+after T2. Then, each time CoolTerm shows `T2 READY`, do the next of these:
 
-1. Type `hello` and press Enter.
+1. Type `hello` exactly, and press Enter.
 2. Choose **Connection > Send Text/Binary File** and pick `T2LINE.TXT`.
 3. Press the Esc key.
 

@@ -78,14 +78,15 @@ header:
   call putHex16
   call crlf
   call puti      ; what to do
-  DB "# Send one line, then wait"
-  DB " for READY.",CR,LF
-  DB "# Esc alone ends. If nothing"
-  DB " comes back, press RESET."
+  DB "# Type on the computer, in"
+  DB " CoolTerm, not on the keypad."
   DB CR,LF
-  DB "# Try: The quick brown fox"
-  DB " jumps over the lazy dog"
-  DB " 0123456789",CR,LF,0
+  DB "# 1: type hello, press Enter."
+  DB " 2: send T2LINE.TXT. 3: Esc."
+  DB CR,LF
+  DB "# Wait for READY each time. If"
+  DB " nothing comes back, press"
+  DB " RESET.",CR,LF,0
   ret
 
 ; Receive a line into RxBuf with the

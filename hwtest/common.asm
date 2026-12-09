@@ -306,7 +306,8 @@ goAd:
 ; Show HL on LCD row 1, DE on row 2, a
 ; blank row 3 and "GO=go AD=exit" on
 ; row 4, then wait for GO or AD: Z for
-; GO.
+; GO. Then txSync, before anything is
+; sent.
 
 askGo:
   push de        ; row 2's text
@@ -321,7 +322,33 @@ askGo:
   ld hl,GoAdMsg  ; the keys on row 4
   ld a,LROW4
   call lcdRow
-  jp goAd        ; and wait
+  call goAd      ; and wait
+  push af        ; the answer kept
+  call txSync    ; the line settled
+  pop af
+  ret
+
+; MON3's key and display scan writes
+; port 01h, whose bit 6 is the serial
+; line, so a terminal can lose its
+; place while a test waits for a key.
+; Hold the line idle for about 10 ms,
+; some four characters, before sending.
+; Keeps all but AF.
+
+txSync:
+  push bc        ; kept
+  ld a,TX_IDLE   ; TX idle, digits off
+  out (DIGPORT),a
+  ld bc,1540     ; 26 T-states a turn
+
+.wait:
+  dec bc         ; about 40,000 T
+  ld a,b
+  or c
+  jr nz,.wait
+  pop bc         ; BC back
+  ret
 
 Blank:    DB    0
 GoAdMsg:  DB    "GO=go AD=exit",0
