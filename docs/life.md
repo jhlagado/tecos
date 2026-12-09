@@ -64,7 +64,7 @@ program to run the same way.
 
 ## Speed
 
-Cycles for one generation, and seconds at 4 MHz, on Tecos `43b940c`'s
+Cycles for one generation, and seconds at 4 MHz, on Tecos `74b0df9`'s
 starter card:
 
 | | Cycles | Seconds |
