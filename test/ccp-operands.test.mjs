@@ -50,7 +50,7 @@
 // peaks, call count, functions, FCB bytes and texts, each buffer one byte
 // higher (the line buffer at B72Fh and COPY's FCB at B70Bh), which also
 // moves the stale E logged with function 33. At card 37 the shell's ten
-// COPY rows were retaken again from traces of faabc28 and this build paired
+// COPY rows were retaken again from traces of eb667f9 and this build paired
 // row by row: the same output, peaks, call count, functions, FCB bytes and
 // texts, the line buffer and COPY's FCB 3 bytes higher (B7FBh and B81Fh)
 // behind the NO OVERLAY line's CRLF, and function 33's stale E with them.
@@ -64,7 +64,7 @@
 // console, became its mirror, CON VDP loading VDP.SVC under the ROM's GLCD
 // console; its peak is the old row's 14.
 // When the LCD's console came into the ROM and the GLCD's left it for
-// GLCD.SVC (KD-488), every row was retaken from traces of b665e0b and this
+// GLCD.SVC (KD-488), every row was retaken from traces of 22aa430 and this
 // build paired row by row: the same output, peaks, call count, functions,
 // FCB bytes and texts, each buffer one buffer. The CCP's line buffer and
 // FCBs are 8 bytes lower (BDAAh, BC41h, BC65h and BC89h), under a CCP stack

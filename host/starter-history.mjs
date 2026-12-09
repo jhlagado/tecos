@@ -39,7 +39,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "28",
-   "commit": "0c905f879d4ef20b57767dadc1fc257a764ac346",
+   "commit": "7288ddc7d04ad8021f554f66e2c36c99c60dfa8d",
    "files": {
     "BAZ.COM": {"bytes":23168,"sha256":"9da9dc8ab0ef1fe06dbe9a189ba144b8ab8f8c942154eb8e7d16fa9433439051"},
     "BAZC.COM": {"bytes":17920,"sha256":"e5b4baf7e67a9ce55a1018b8e89b542a7dca58141be4166ed356bdb0d9cd36b4"},
@@ -74,7 +74,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "29",
-   "commit": "0141d27ea49ab7b810925fe494b0b7973c1526e6",
+   "commit": "0de161f558ff9d91387f578b2c45020ebdcb3eca",
    "files": {
     "BAZ.COM": {"bytes":23168,"sha256":"9da9dc8ab0ef1fe06dbe9a189ba144b8ab8f8c942154eb8e7d16fa9433439051"},
     "BAZC.COM": {"bytes":17920,"sha256":"e5b4baf7e67a9ce55a1018b8e89b542a7dca58141be4166ed356bdb0d9cd36b4"},
@@ -109,7 +109,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "30",
-   "commit": "a0eb0922395ba68438518799f19d829469dfe35c",
+   "commit": "5e46de1036cbaf5bc51abca5193a1aeb597b30cf",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -144,7 +144,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "31",
-   "commit": "500a2eee2086c450e62a2c69693308d58d970aa4",
+   "commit": "a356f381d38150cbf3a15d17a4b69de670326b3b",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -179,7 +179,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "31",
-   "commit": "5bf01ed73e020a9295009feba4a5e473a0973363",
+   "commit": "b6fc3906854536ccbf8f934e66927b3a5a5d7681",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -214,7 +214,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "32",
-   "commit": "71ab0c5b593719362c1f7406b8c3b711817fb12e",
+   "commit": "0a07f4a5c530f0364b82785e0842ee783d86fcce",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -249,7 +249,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "33",
-   "commit": "c077a785aa5b5dbc879d12b43ab5df7ab5efe2c8",
+   "commit": "2db8a4d2cd6eab97ade74901f45d0ea0173ecc5c",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -284,7 +284,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "34",
-   "commit": "805be87ff758714db3d59b9bf2779648ae03fe2a",
+   "commit": "23e15e5038b920c69fb3bc578e2e111bd899dccf",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -319,7 +319,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "35",
-   "commit": "3f77717e7a585bb2fd21071aa38c54c98ecb4085",
+   "commit": "06cbbc2d41406914b419409ada1426a07ee32dcb",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -354,7 +354,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "36",
-   "commit": "f3ea5e7bdcc7877a14ecb21d8352cb12e55701bd",
+   "commit": "e021f17097e8ea033ffe43c82acf06dd92bea8e8",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -390,7 +390,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "37",
-   "commit": "bedfc8f46144016f3835cc98abe4f153bd1027c2",
+   "commit": "8e49cfd3c1e1bdbe013fa9039ebfda49f404cd11",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -426,7 +426,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "38",
-   "commit": "a179001335dd132e3244fe348d9aff8180c75849",
+   "commit": "1be6c21985b87d3b0e99f1e7d5767be022419195",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -462,7 +462,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "39",
-   "commit": "bad5d07e8b6eb4ee4bb52958e50cb3acc5b79660",
+   "commit": "37e221b07c2de775823d72a7e5d016fac2b9746a",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},
@@ -498,7 +498,7 @@ export const STARTER_HISTORY = {
   },
   {
    "revision": "40",
-   "commit": "657f976cbd83fb0a480e5a9adf9793d64a1a0628",
+   "commit": "3541b4dd036390c736e98a21bf6aa71960a5cc6f",
    "files": {
     "BAZ.COM": {"bytes":23296,"sha256":"060378fee22b720ccd43ef9a59f21e7b80817507737373f09997bf7e9c2f21cb"},
     "BAZC.COM": {"bytes":18048,"sha256":"c5ef29e74d3f62f8b35ad1a28a0233704b880fbe0ba5eaedd53eacb323b89bba"},

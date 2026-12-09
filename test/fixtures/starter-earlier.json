@@ -1,9 +1,9 @@
 {
- "note": "Files of earlier starter cards, from their builds by tools/starter-history.mjs --rebuild: starter card 38 (a179001) as its STARTUP.CMD, SHELL.SVC, VDP.SVC, TBUG.SVC and TBUG.HLP, the files in which it differs from card 41 but for GLCD.SVC, which it lacks; and card 36 (f3ea5e7) for its SAMPLE.ASM.",
+ "note": "Files of earlier starter cards, from their builds by tools/starter-history.mjs --rebuild: starter card 38 (1be6c21) as its STARTUP.CMD, SHELL.SVC, VDP.SVC, TBUG.SVC and TBUG.HLP, the files in which it differs from card 41 but for GLCD.SVC, which it lacks; and card 36 (e021f17) for its SAMPLE.ASM.",
  "files": [
   {
    "revision": "38",
-   "commit": "a179001335dd",
+   "commit": "1be6c21985b8",
    "name": "STARTUP.CMD",
    "bytes": 21,
    "sha256": "83c91bbc9f81765b8338c915e286f5065b7005ebb96fd45b6ab25b1d3b3987e4",
@@ -11,7 +11,7 @@
   },
   {
    "revision": "38",
-   "commit": "a179001335dd",
+   "commit": "1be6c21985b8",
    "name": "SHELL.SVC",
    "bytes": 3445,
    "sha256": "d127b243b6bff413e96a907907d670cbbbf9d20570f7db3eaed496057813e85d",
@@ -19,7 +19,7 @@
   },
   {
    "revision": "38",
-   "commit": "a179001335dd",
+   "commit": "1be6c21985b8",
    "name": "VDP.SVC",
    "bytes": 844,
    "sha256": "486e2a6ad45988d80dc85eb7d5dbd687d99875b198d9e7d9601b827aca0aa1c2",
@@ -27,7 +27,7 @@
   },
   {
    "revision": "38",
-   "commit": "a179001335dd",
+   "commit": "1be6c21985b8",
    "name": "TBUG.SVC",
    "bytes": 11116,
    "sha256": "796d6668d67479016b1e9a239137175ec234527c2c3573bc2ae655ff21ec7612",
@@ -35,7 +35,7 @@
   },
   {
    "revision": "38",
-   "commit": "a179001335dd",
+   "commit": "1be6c21985b8",
    "name": "TBUG.HLP",
    "bytes": 4224,
    "sha256": "fc1c3cb6ec8fee4175f7582758b5000c9fc8909070f4a362f5abab0fadd7db6f",
@@ -43,7 +43,7 @@
   },
   {
    "revision": "36",
-   "commit": "f3ea5e7bdcc7",
+   "commit": "e021f17097e8",
    "name": "SAMPLE.ASM",
    "bytes": 4437,
    "sha256": "95d895d83901185f69f9ae948b45b6403b6491a8ba2bde297d45c2656611f187",
