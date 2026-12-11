@@ -1370,7 +1370,8 @@ dbgGlob:
   call dbgPad
 
 ; Their values, in order, then by
-; number.
+; number, each with its number and the
+; label and data flags.
 
   ld de,(DBRECS)
   ld (SECF+8),de
@@ -1390,14 +1391,26 @@ dbgGlob:
   ld e,(hl)
   inc hl
   ld d,(hl)
+  inc hl
+  ld c,(hl)      ; The flags.
   ex de,hl
   call dbgWord
-  ld hl,RNUM-RVAL-1
-  add hl,de
-  ld a,(hl)
+  ex de,hl
+  inc hl
+  ld a,(hl)      ; The number,
   inc hl
   ld h,(hl)
   ld l,a
+  bit 3,c        ; with bit 15 for a
+  jr z,.vdat     ; label
+  set 7,h
+
+.vdat:
+  bit 0,c        ; and 14 for data.
+  jr z,.vout
+  set 6,h
+
+.vout:
   call dbgWord
 
 .vnext:

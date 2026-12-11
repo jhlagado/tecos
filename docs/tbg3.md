@@ -154,9 +154,11 @@ fetches a name with one random read.
 
 ## Values
 
-Four bytes a global: its value, then its number. Sorted by value as an unsigned
-word, equal values by number. TBUG searches this to name an address, then
-reads the name.
+Four bytes a global: its value, then its number, whose bit 15 is set for a
+label and bit 14 for a data label, the flags the name has. Sorted by value as
+an unsigned word, equal values by number. TBUG searches this to name an
+address, then reads the name; it lists the labels in value order from this
+section alone.
 
 ## Privates
 

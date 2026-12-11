@@ -2,8 +2,9 @@
 // A symbol file from TAS's .TBG file: one line a global, its value in four
 // hex digits and its name, for the tools that read TED's addresses by name.
 // It reads version 3 (docs/tbg3.md): the names by number and the values
-// section, which lists each global's value and number in value order, with
-// the header in the last record.
+// section, which lists each global's value and number in value order, the
+// number's top two bits the label and data flags, with the header in the
+// last record.
 //
 //   node tools/dbg-sym.mjs NAME.TBG OUT.sym
 //
@@ -41,7 +42,7 @@ export function symbols(bytes) {
   if (!names || !values || names.length % 16 || values.length % 4) throw new Error("no names or values section");
   const out = [];
   for (let at = 0; at < values.length; at += 4) {
-    const n = word(values, at + 2) * 16;
+    const n = (word(values, at + 2) & 0x3fff) * 16;
     if (n >= names.length) throw new Error("a value names no global");
     const r = names.subarray(n, n + 16);
     out.push([String.fromCharCode(...r.subarray(0, 8)).replace(/\0+$/, ""), word(values, at)]);
