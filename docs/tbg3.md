@@ -1,12 +1,12 @@
 # The program file, NAME.TBG, version 3
 
 Version 3 of `NAME.TBG` describes a program's source: every statement, the
-name each operand used, the private names, how each number was written and
-where lines were laid out, and, when asked for, every comment and blank line.
-With the program's image, the COM, a file with comments gives back every
-source file exactly; it is what a PRN listing shows, as records instead of
-text. It replaces format 2, described in [format.md](format.md), which holds
-only the globals.
+name each operand used, the private names, and, when asked for, every comment.
+With the program's image, the COM, it gives back the source in its normal
+form: the names as they were spelt and the comments as they were written,
+the rest in one form for the whole program. Written back, that source
+assembles to the same image, and gives the same file. It replaces format 2,
+described in [format.md](format.md), which holds only the globals.
 
 The file is read in parts, never whole. Each section starts on a record and
 the header says where, so a reader goes straight to the part it needs with a
@@ -19,7 +19,41 @@ about 0.18 s, and comments are most of a commented source.
 
 The reference writer and reader are the host model in TEA,
 `model/tbg3.mjs`; `test/tbg3.mjs` checks it on TAS's, TEA's and TBUG's
-sources.
+sources and on one written to try everything else.
+
+## The normal form
+
+What the file keeps of how the source was written:
+
+- Each name's spelling, its small and capital letters, at its definition
+  and at each use.
+- Each comment's text, from after its `;` to the end of the line, less
+  blanks at its end.
+- Of each number, its kind, decimal, hex, binary or a character, and
+  whether a minus was written before it; of a number in an equate or other
+  directive, whether it was written wide; of a number added to a name,
+  whether it was hex.
+- The lines of a `%IF`, `%ELSE` or `%ENDIF`, and those of a branch not
+  assembled, as they were.
+- The path each `%INCLUDE` gave.
+
+Everything else is the program's:
+
+- Instructions in small letters or in capitals, as the program's first
+  instruction is; directives, `LOW` and `HIGH`, as its first directive is;
+  the letters of hex numbers as those of its first number that has any.
+- Instructions as the disassembler writes them: `SUB B`, not `SUB A,B`;
+  `(IX+0)`, not `(IX)`; `RST 56`; a displacement in signed decimal.
+- Hex with `$`, binary with `%`: two hex digits or eight binary for a byte,
+  four or sixteen for a word or a jump's target; in a directive, two or
+  eight, or four or sixteen when wide or over 255. Decimal without zeros
+  before. A character with `\` only for what has no character of its own.
+- No blanks in an expression but one either side of a `%` remainder and
+  between two words.
+- A label always with its colon, an equate's name without.
+- The columns, below; blanks only where they place something.
+- One blank line where there were several; a line of blanks is blank.
+- Lines end in LF, the last one too. Tabs are gone.
 
 ## Conventions
 
@@ -36,13 +70,21 @@ sources.
 | ---: | ---: | --- |
 | 0 | 4 | `TDBG` |
 | 4 | 1 | Version, 3 |
-| 5 | 1 | Flags: bit 0, instructions are written in small letters; bit 1, directives are; bit 2, comments are included |
+| 5 | 1 | Flags, below |
 | 6 | 2 | The image's first address |
 | 8 | 2 | The image's end, exclusive; 0 for an image that ends at 10000h |
 | 10 | 2 | Sum of the image's bytes, modulo 65,536 |
 | 12 | 1 | Number of sections |
-| 13 | 3 | Zeros |
-| 16 | 8 each | The sections, as below, then zeros to the end of the record |
+| 13 | 9 | The columns: three bytes for each of three groups of lines, below |
+| 22 | 2 | Zeros |
+| 24 | 8 each | The sections, as below, then zeros to the end of the record |
+
+| Flag bit | Meaning |
+| ---: | --- |
+| 0 | Instructions are written in small letters |
+| 1 | Directives, `LOW` and `HIGH` are |
+| 2 | Comments are included |
+| 3 | The letters of hex numbers are small |
 
 A section entry:
 
@@ -70,10 +112,28 @@ statements from record 0 as it reads the source, then the privates and the
 index from its work file, then the names and values from memory, then the
 header.
 
+### The columns
+
+A line is in one of three groups: an instruction with no label, or a label
+alone; an instruction or directive with a label, or an equate; any other
+directive. Each group has three columns, a byte each, in that order:
+
+| Byte | Column |
+| ---: | --- |
+| 0 | The operation's |
+| 1 | The first operand's; FFh for one blank after the operation |
+| 2 | The trailing comment's `;`; FFh for none |
+
+Each is the column most of the group's lines use, the lower on a tie; a
+group with no such lines takes the first group's. A trailing comment's column
+is counted only where three blanks or more come before its `;`: one closer
+was pushed there by its code.
+
 ## Names
 
-Sixteen bytes a global, globals numbered from 0 in the order the source first
-names them, by use or by definition.
+Sixteen bytes a global, globals numbered from 0 in the order TAS first meets
+their names: a label or an equate's name first, then each name its operands
+use, from the left.
 
 | Offset | Bytes | Field |
 | ---: | ---: | --- |
@@ -86,9 +146,14 @@ names them, by use or by definition.
 | Flag bit | Meaning |
 | ---: | --- |
 | 0 | A label; clear for an equate |
-| 1 | A data label, as in format 2 |
+| 1 | A data label: a global label whose next statement to place bytes is not an instruction |
 | 2 | A negative equate: the value is less 65,536 |
 | 3 | Defined, always set |
+
+A statement places bytes when it is a `DB` with a value or a string not
+empty, a `DW`, a `CSTR` or `PSTR`, an `ISTR` not empty, or a `DS` of more
+than 0. `ALIGN` and `ORG` place none. As TAS keeps them, at most eight labels
+wait for that statement; any after the eighth are not data.
 
 Global number *n* is at byte 16*n* of the section, record *n*/8, so a reader
 fetches a name with one random read.
@@ -112,24 +177,21 @@ start, so a private's number in its scope finds it.
 
 A record a statement, in source order; a record where each file starts and
 ends; and, with comments, a record for each comment line, trailing comment,
-run of blank lines and line kept as it was. A line with several statements,
+blank line and line kept as it was. A line with several statements,
 separated by `\`, has a record for each.
 
 | Bytes | Field |
 | --- | --- |
 | 1 | The record's length, this byte included; 0 means a word follows holding the length, the three bytes included |
-| 1 | Kind, bits 0-4, and flags, bits 5-7, below |
+| 1 | Kind, bits 0-4, and flags, bits 5-6, below; bit 7 is zero |
 | count | The bytes the statement places in the image; 0 for the kinds that place none |
-| 1 | Only with flag bit 7: more flags, below |
-| 2 | Only with layout: the columns of the operation and of the first operand, FFh for none |
-| text | Only with a whole line: the line's code as it was, up to its `;` |
 | reference | Only when the record defines a name |
 | 2 | Only when that name is a global label: where its scope's privates start |
 | ... | By kind: fields to the end of the record, or the kind's own bytes |
 
 | Kind | Record | Then |
 | ---: | --- | --- |
-| 0 | An instruction | A field for each operand value, by its offset in the instruction |
+| 0 | An instruction | A field for each operand value but a number displacement, by its offset in the instruction |
 | 1 | `DB` | A field for each item, by offset; a string is one field |
 | 2 | `DW` | A field for each item, by offset |
 | 3, 4, 5 | `CSTR`, `PSTR`, `ISTR` | Nothing: the text is the image's bytes |
@@ -139,27 +201,26 @@ separated by `\`, has a record for each.
 | 9 | `END` | Nothing |
 | 10 | `EQU` | Its value, as operand 0 |
 | 11 | A label alone | Nothing |
-| 12 | A file starts: the source first, then each `%INCLUDE` | A byte, the file's number from 0 in the order read; its name, a text; the `%INCLUDE` line as written, a text, empty for the source |
-| 13 | A file ends | A byte, the file's number; a byte of flags: bit 0, its lines end in CR LF; bit 1, it does not end with a line ending |
-| 14 | A comment line | A byte, the column of its `;`; its text after the `;` |
-| 15 | The trailing comment of the line just before | As 14 |
-| 16 | Blank lines | A byte, how many |
-| 17 | A line as it was | Its text: a comment line with a tab, a `%IF`, `%ELSE` or `%ENDIF` line, or a line of a branch not assembled |
+| 12 | A file starts: the source first, then each `%INCLUDE` | A byte, the file's number from 0 in the order read; its name, a text; the path the `%INCLUDE` gave, a text, empty without comments and for the source |
+| 13 | A file ends | A byte, the file's number |
+| 14 | A comment line | A byte, its column: 0 the first, 1 the first group's operation, 2 the trailing comments' of the group of the line before; its text after the `;` |
+| 15 | The trailing comment of the line just before | Its text after the `;` |
+| 16 | A blank line | Nothing |
+| 17 | A line as it was | Its text: a `%IF`, `%ELSE` or `%ENDIF` line, or a line of a branch not assembled |
+| 18 | More of the text before | A text: a text over 240 characters goes on in records of this kind |
 
-Kinds 14 to 17 come only with comments. The comments before a statement, and
+Kinds 14 to 18 come only with comments. The comments before a statement, and
 those before an `%INCLUDE` line or at a file's end, come just before its
-record; a trailing comment comes just after the line's last statement.
+record; a trailing comment comes just after the line's last statement. A
+comment line goes at column 0 when its `;` was there, at the trailing
+column of the line before's group when at or past it, otherwise at the
+operation's. A trailing comment goes at its group's column, or two blanks
+after the code if that is past it.
 
 | Bit | Flag |
 | ---: | --- |
 | 5 | Defines a name: a label or an equate |
 | 6 | Follows the one before on the same line, after `\` |
-| 7 | More flags follow |
-
-| More-flags bit | Meaning |
-| ---: | --- |
-| 0 | Layout: the line is not laid out as below, and the record gives its columns |
-| 1 | Whole line: the record holds the line's code as it was |
 
 Every record holds its length and its bytes in the image, so a reader can step
 over a record of a kind it does not know and still keep the address. A
@@ -177,9 +238,8 @@ this use spells the name otherwise than the name record does.
 | Bytes | Field |
 | --- | --- |
 | 1 | The field's offset in the statement's bytes; for operands of a directive, the operand's number |
-| 1 | Form, bits 0-3; the field's kind, bits 4-6; bit 7, its text follows |
+| 1 | Form, bits 0-3; the field's kind, bits 4-6; bit 7, for forms 2 to 4, the constant was written in hex |
 | ... | By form, below |
-| text | Only with bit 7: the field as written, which a reader shows instead |
 
 | Field kind | Meaning |
 | ---: | --- |
@@ -193,39 +253,25 @@ this use spells the name otherwise than the name record does.
 | ---: | --- | --- |
 | 0 | A number | A byte of how it was written; for field kind 0, a word of its value |
 | 1 | A name | A reference |
-| 2 | A name and a constant, `NAME+n` or `NAME-n` | A reference and the constant, a signed word |
-| 3 | `LOW(` a name, or a name and a constant `)` | As 2 |
-| 4 | `HIGH(` ... `)` | As 2 |
-| 5 | An expression of numbers alone | Its text |
-| 6 | Any other expression | Its text |
+| 2 | A name and a constant, `NAME+n` or `NAME-n` | A reference and the constant, a signed word, not 0 |
+| 3 | `LOW(` a name, or a name and a constant `)` | As 2, the constant perhaps 0 |
+| 4 | `HIGH(` ... `)` | As 3 |
+| 5 | An expression of numbers alone | Its text, in normal form |
+| 6 | Any other expression | Its text, in normal form |
 | 7 | A string, in a `DB` | Its length; the characters are the image's bytes |
 
-A reader that meets a form it does not know skips the rest of the record.
+The form is found from the operand's tokens, blanks aside: a number, perhaps
+after a minus; a name; a name, `+` or `-`, and a number; `LOW` or `HIGH`, a
+bracket, one of those two, a bracket; otherwise form 6 if a name is in it,
+else 5. A name and `+0` is form 1. A reader that meets a form it does not
+know skips the rest of the record.
 
-A number's byte: bits 0-2 how it is written, `$` hex 0, `h` hex 1, `%` binary
-2, `b` binary 3, decimal 4, a character 5; bit 3, its letters are small; bit 4,
-a minus before it; bits 5-7, the zeros written before its digits, where 7 means
-a byte follows with the whole count of digits. A number's value is the field's,
-from the image, and with a minus it is that value less 65,536, or 256 for a
-byte, unless it is 0.
-
-A writer may give any field its text, and must when the forms above would not
-write it as it was: with spaces, as `8*256+NAME`, or with a constant in
-another base.
-
-### Laying out a line
-
-Without layout a line is written as: a label and `: `, or two spaces, then the
-operation, a space and the operands separated by commas; an equate is written
-`NAME EQU value`, a space each side of `EQU`. With layout the operation and the
-first operand start at the record's columns. Statements after `\` are joined
-with ` \ `. Instructions and directives are in capitals unless the header's
-flags say small letters. A trailing comment follows at its column, or one space
-after the code if that is past it.
-
-A writer may keep any line's code whole, and must when its records would not
-give it back as it was: a tab, a mnemonic in mixed case, spaces where the
-layout has none. The line's trailing comment is still its own record.
+A number's byte: bits 0-1 its kind, decimal 0, hex 1, binary 2, a character
+3; bit 4, a minus before it; bit 5, in field kind 0, it was written wide:
+with more than two hex digits or eight binary. A number's value is the
+field's, from the image, and with a minus it is that value less 65,536, or
+256 for a byte, unless it is 0. A byte field over 255 gives back its low
+byte, as the image holds it.
 
 ## Index
 
@@ -254,10 +300,11 @@ Measured with the model, in bytes:
 | | TAS | TEA | TBUG |
 | --- | ---: | ---: | ---: |
 | Source | 249,930 | 120,437 | 133,761 |
-| The file, with comments | 217,216 | 102,144 | 131,328 |
-| The file, without comments | 58,880 | 65,664 | 51,712 |
+| The file, with comments | 210,688 | 99,456 | 126,720 |
+| The file, without comments | 56,704 | 63,488 | 49,408 |
+| Lines the normal form changes | 0 | 84 | 170 |
 
 Reading it on Tecos, measured in the emulator, whose SD card is driven bit by
 bit as on the board: a record in a sector not cached costs about 58 ms, one
-in a cached sector 3.7 ms. A 4-line TBUG screen reads about 15 records; the
+in a cached sector 3.7 ms. A 4-line TBUG screen reads about 13 records; the
 first costs under half a second, and each step after it about 64 ms.
