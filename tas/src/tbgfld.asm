@@ -1432,10 +1432,12 @@ dbgGlob:
   call dbgWord
   ld a,5
   call dbgPut
-  xor a
+  ld b,3         ; Three zeros: dbgPut
+
+.zero:
+  xor a          ; changes A.
   call dbgPut
-  call dbgPut
-  call dbgPut
+  djnz .zero
 
 ; The sections, each its kind, a zero,
 ; its first record and its length.
