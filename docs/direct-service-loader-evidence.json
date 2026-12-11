@@ -1,0 +1,104 @@
+{
+  "romSha256": "cb2bf8d998c91c5cb38dc2ebd81d04f6ff7ec42b30e2eac1f76ae8b425f0c449",
+  "ceiling": 47349,
+  "protectedEnd": 33024,
+  "floor": 31232,
+  "results": [
+    {
+      "name": "synthetic",
+      "fileBytes": 392,
+      "fileSha256": "6735651a4b1d88b2e2e5512fbf4937ecb934161622e47df2c431f6a987f7281b",
+      "imageBytes": 389,
+      "extraBytes": 0,
+      "relocationBytes": 3,
+      "dependencyBytes": 0,
+      "occupiedPages": 2,
+      "occupiedBytes": 512,
+      "pageWasteBytes": 123,
+      "ceilingSlackBytes": 245,
+      "base": 46592,
+      "remainingTpaBytes": 46336,
+      "freeAboveProtectedBytes": 13568,
+      "scratchBytes": 128,
+      "io": {
+        "scratchRecords": 2,
+        "directRecords": 2,
+        "imageBytes": 389
+      },
+      "residentSha256": "b73da9434d9be4dfe8ded27fafa379b661c428955f50f821bb0a5426cb34f4da",
+      "romPreInitBytesEqual": true,
+      "romLoaderTstates": 10059,
+      "stagingBytesInProtectedTpa": 512,
+      "directProtectedMemoryIntact": true,
+      "modelUnloadRestoredCeiling": true
+    },
+    {
+      "name": "TEA.SVC",
+      "fileBytes": 14198,
+      "fileSha256": "82b49a09359ecd1c824d9fed0a053d5b3b6ca14ebfdb2b2d23a890af60a5dd36",
+      "imageBytes": 12470,
+      "extraBytes": 0,
+      "relocationBytes": 1728,
+      "dependencyBytes": 0,
+      "occupiedPages": 49,
+      "occupiedBytes": 12544,
+      "pageWasteBytes": 74,
+      "ceilingSlackBytes": 245,
+      "base": 34560,
+      "remainingTpaBytes": 34304,
+      "freeAboveProtectedBytes": 1536,
+      "scratchBytes": 128,
+      "io": {
+        "scratchRecords": 15,
+        "directRecords": 96,
+        "imageBytes": 12470
+      },
+      "residentSha256": "924ecbceddee49fc58a98143117d5cec11f5b01b3207c981d5b7f838fa0bee97",
+      "romPreInitBytesEqual": true,
+      "romLoaderTstates": 608837,
+      "stagingBytesInProtectedTpa": 14208,
+      "directProtectedMemoryIntact": true,
+      "modelUnloadRestoredCeiling": true
+    },
+    {
+      "name": "TBUG.SVC",
+      "fileBytes": 11116,
+      "fileSha256": "73067db12efb78183d99a6ed89a7da0562f4975883612d0e1ec0c59053bc7862",
+      "imageBytes": 9866,
+      "extraBytes": 0,
+      "relocationBytes": 1250,
+      "dependencyBytes": 0,
+      "occupiedPages": 39,
+      "occupiedBytes": 9984,
+      "pageWasteBytes": 118,
+      "ceilingSlackBytes": 245,
+      "base": 37120,
+      "remainingTpaBytes": 36864,
+      "freeAboveProtectedBytes": 4096,
+      "scratchBytes": 128,
+      "io": {
+        "scratchRecords": 11,
+        "directRecords": 76,
+        "imageBytes": 9866
+      },
+      "residentSha256": "f1b714205723eaf9b6045c9f67460cc104915d7c8de6fb046d05f70be268f576",
+      "romPreInitBytesEqual": true,
+      "romLoaderTstates": 458485,
+      "stagingBytesInProtectedTpa": 11136,
+      "directProtectedMemoryIntact": true,
+      "modelUnloadRestoredCeiling": true
+    }
+  ],
+  "syntheticLifo": [
+    46592,
+    46080,
+    46592,
+    47349
+  ],
+  "suppliedPairRejection": "below service floor",
+  "baseline": "1af91b4f1c77d7bcdb25b29e9163f76d56802a8d",
+  "inputs": {
+    "TEA": "f1159a82887c3ca7bb482f3d026bc3562e2a40f7",
+    "TBUG": "661083cfb09265b5b2abfd852f384b5ca72d08c3"
+  }
+}

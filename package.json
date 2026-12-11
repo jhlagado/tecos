@@ -18,6 +18,8 @@
     "hwtest": "node tools/hwtest.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "test:strict": "STRICT=1 node --test --test-concurrency=1 test/*.test.mjs",
+    "test:direct-service": "node --test test/direct-service-loader.test.mjs",
+    "model:direct-service": "node tools/direct-service-loader.mjs",
     "media": "node tools/media.mjs",
     "check": "npm run build && npm test && npm run media && npm run web",
     "web": "node web/build.mjs",
