@@ -33,6 +33,8 @@
 %INCLUDE "hex.asm"
 %INCLUDE "drv.asm"
 %INCLUDE "debug.asm"
+%INCLUDE "tbg.asm"
+%INCLUDE "tbgfld.asm"
 %INCLUDE "err.asm"
 %INCLUDE "cond.asm"
 %INCLUDE "msg.asm"

@@ -458,6 +458,8 @@ disp:
                  ; displacement.
 
 .got:
+  ld a,4         ; Its field's text.
+  call tsIns
   ld de,(PTR)    ; DE is where the
                  ; displacement byte
                  ; lands.
@@ -564,6 +566,7 @@ immed:
                  ; no field here.
   ret nc
   ld de,(PTR)    ; DE at the field.
+  call tsImm     ; Its text.
   cp C_E-C_N     ; C_E is a relative
                  ; target.
   jr z,relFld

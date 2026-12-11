@@ -48,8 +48,10 @@ oper:
   ret
 
 .expr:
+  call spanS     ; Its text's start.
   call expr      ; Anything else is an
                  ; expression.
+  call spanE     ; And its end.
   ld a,K_NUM     ; A number, not a
                  ; bracket.
   jr setVal
@@ -82,7 +84,9 @@ opParen:
   ret
 
 .mem:
+  call spanS
   call expr      ; The value, in C:DE.
+  call spanE
   ld a,K_MEM     ; A memory address or
                  ; port, checked
                  ; by fits.
@@ -179,7 +183,9 @@ indir:
   jp nz,erExpr
 
 .dsp:
+  call spanS
   call expr      ; Starts on the sign.
+  call spanE
   ld a,K_R8      ; Still a byte operand.
   jr setVal      ; The record now holds
                  ; the value.

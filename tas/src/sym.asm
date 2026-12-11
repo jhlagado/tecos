@@ -226,7 +226,11 @@ recFill:
   inc hl
   ld (hl),c      ; Bit 7 clear:
                  ; undefined.
-  inc hl
+  pop hl
+  push hl
+  call recNum    ; Its number and case.
+  ld de,RNAME
+  add hl,de
   ex de,hl
   ld hl,NAMBUF   ; The name is stored as
                  ; it stands in NAMBUF.
@@ -240,8 +244,6 @@ recFill:
                  ; carries the end bit.
   pop hl         ; The record, back in
                  ; HL.
-
-
 
 ; recFlag returns A, the flags of the
 ; record at HL. Keeps HL.
@@ -740,6 +742,8 @@ closeSc:
   or l           ; Any undefined in this
                  ; scope?
   jp nz,erPriv
+  call tsScope   ; Its privates go to
+                 ; the spool.
   ld hl,(PRIVH)
   ld a,h         ; An empty scope has
                  ; nothing to free.

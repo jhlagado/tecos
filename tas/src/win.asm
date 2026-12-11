@@ -677,6 +677,8 @@ errExit:
   call .del
   ld de,DBGFCB
   call .del
+  ld de,SPLFCB
+  call .del
   ld de,HXFCB
   call .del
   ld de,$FF00    ; The code an & piece

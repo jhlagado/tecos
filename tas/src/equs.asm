@@ -125,10 +125,21 @@ RVAL      EQU   2
 
 RFLAG     EQU   4
 
+; Its number: globals in the order
+; first read, privates in their scope's.
+; Bit 15 marks a private.
+
+RNUM      EQU   5
+
+; The case it was first spelt in: bit n
+; for a small letter at n.
+
+RCASE     EQU   7
+
 ; Upper-case name. The last character
 ; has bit 7 set.
 
-RNAME     EQU   5
+RNAME     EQU   8
 
 ; Defined.
 
@@ -298,9 +309,17 @@ OSYM      EQU   8
 
 OCOL      EQU   10
 
+; Where its value's text starts.
+
+OSPS      EQU   11
+
+; And where it ends.
+
+OSPE      EQU   13
+
 ; An operand.
 
-OPSIZE    EQU   11
+OPSIZE    EQU   15
 
 ; No operand.
 
@@ -614,3 +633,22 @@ HASHMSK   EQU   127
 ; The operand words.
 
 WORDCNT   EQU   23
+
+; The program file's token kinds: a
+; name, LOW or HIGH before a bracket,
+; and a number.
+
+TNAME     EQU   $80
+TFN       EQU   $81
+TNUM      EQU   $82
+
+; The forms of its fields.
+
+FM_NUM    EQU   0
+FM_NAME   EQU   1
+FM_ADD    EQU   2
+FM_LOW    EQU   3
+FM_HIGH   EQU   4
+FM_CON    EQU   5
+FM_EXP    EQU   6
+FM_STR    EQU   7

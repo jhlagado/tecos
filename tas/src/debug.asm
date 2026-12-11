@@ -1,9 +1,8 @@
-; The symbol file, format 2, described
-; in docs/format.md: the globals sorted
-; by value from record 0, then the
-; header. It is written to a work file
-; at the end of assembly and renamed
-; only with the output.
+; The program file, NAME.TBG, version 3,
+; described in docs/tbg3.md and written
+; by tbg.asm. It is written to a work
+; file as TAS reads and renamed only
+; with the output.
 
 ; dbgOpen makes the work file NAME.$$D,
 ; using the source basename. Called once
@@ -82,7 +81,9 @@ dbgPut:
   or a           ; Non-zero: the disk is
                  ; full.
   jp nz,erDisk
-
+  ld hl,(DBRECS)    ; One more record.
+  inc hl
+  ld (DBRECS),hl
   pop bc         ; The caller's
                  ; registers are
                  ; unchanged.
@@ -99,134 +100,6 @@ dbgWord:
   ld a,h         ; And the high byte, by
                  ; a tail call.
   jr dbgPut
-
-; dbgSym adds an 8-byte symbol record
-; for the record at HL, its name packed
-; in RADIX-40. Takes A the format's
-; flags, 0 for a global. Keeps HL.
-
-dbgSym:
-  push hl
-  push af        ; Flags wait.
-  call nameLen   ; B: the name's length.
-  pop af
-  ld de,RFLAG    ; The flags and name
-                 ; follow the value.
-  add hl,de      ; HL at the flags byte.
-  ld c,(hl)
-  or $40         ; The format's
-                 ; "defined" bit.
-  bit 6,c        ; A negative equate has
-                 ; bit 5.
-  jr z,.pos
-  or $20
-
-.pos:
-  bit 3,c        ; define left this bit
-                 ; for a label.
-  jr z,.equ
-  or $10
-  bit 0,c        ; A data label sets bit
-  jr z,.equ      ; file bit 3.
-  or $08
-
-.equ:
-  ld (DBGFLG),a
-  ld c,3         ; The first word holds
-                 ; three characters.
-  call .word
-  ld c,3         ; The second word holds
-                 ; three more.
-  call .word
-  ld c,2         ; The third word holds
-                 ; the last two.
-  call .pack
-  ld a,e         ; Its high bits share a
-                 ; byte with the flags.
-  call dbgPut
-  ld a,(DBGFLG)  ; The record's flags
-                 ; byte.
-  or d           ; With bits 2 to 0 from
-                 ; the word.
-  call dbgPut
-  pop hl         ; The value comes last.
-  push hl
-  inc hl         ; Past the link to the
-                 ; value.
-  inc hl
-  ld a,(hl)      ; Its low byte.
-  inc hl
-  ld h,(hl)      ; Its high byte, in H.
-  ld l,a
-  call dbgWord   ; Two bytes of value
-                 ; end the record.
-  pop hl
-  ret
-
-.word:
-  call .pack     ; C characters make the
-                 ; word in DE.
-  ex de,hl
-  call dbgWord   ; The word goes out.
-  ex de,hl
-  ret
-
-.pack:
-  ld de,0        ; DE becomes C
-                 ; characters in base
-                 ; 40.
-
-.char:
-  push hl
-  ld h,d         ; HL starts as the word
-                 ; so far.
-  ld l,e
-  add hl,hl      ; Four times the word.
-  add hl,hl
-  add hl,de      ; Five times: HL plus
-                 ; the old DE.
-  add hl,hl      ; Forty times, after
-                 ; three more doublings.
-  add hl,hl
-  add hl,hl
-  ex de,hl       ; DE holds the product.
-  pop hl
-  xor a          ; Past the name, the
-                 ; pad is 0.
-  inc b          ; Are any characters
-                 ; left?
-  dec b
-  jr z,.add
-  dec b          ; One fewer now.
-  inc hl         ; HL starts at the
-                 ; flags, before the
-                 ; name.
-  ld a,(hl)
-  and $7F        ; Bit 7 is the end.
-  sub 'A'-1      ; Letters become 1 to
-                 ; 26.
-  jr c,.digit
-  cp 27
-  jr c,.add
-  ld a,37        ; The underscore is 37.
-  jr .add
-
-.digit:
-  add a,$2B      ; Digits become 27 to
-                 ; 36.
-
-.add:
-  add a,e        ; In with the word so
-                 ; far.
-  ld e,a
-  jr nc,.nc
-  inc d
-
-.nc:
-  dec c          ; The word's next
-                 ; character.
-  jr nz,.char
-  ret
 
 ; seal ends the source. The image's sum
 ; and end are taken now, before a
@@ -320,176 +193,6 @@ dbgPad:
                  ; record when it fills.
   jr dbgPad      ; Until the buffer is
                  ; empty again.
-
-; dbgGlob finishes the file: the globals
-; sorted by value, then the header, then
-; the close. Runs after a driver's
-; labels are read, since it relinks the
-; symbols. Changes all registers.
-
-dbgGlob:
-  ld hl,HASHT    ; Every chain of the
-                 ; hash index.
-
-; Each bucket is a word.
-
-  ld b,HASHMSK+1
-
-.bkt:
-  push bc        ; B counts the buckets
-                 ; left.
-  ld e,(hl)      ; DE is the bucket's
-                 ; first record.
-  inc hl
-  ld d,(hl)
-  inc hl
-  push hl        ; The bucket table's
-                 ; place.
-
-.rec:
-  ld a,d         ; A zero link ends the
-                 ; chain.
-  or e
-  jr z,.next     ; On to the next
-                 ; bucket.
-  push de
-  ld hl,RFLAG    ; The defined flag
-                 ; controls inclusion
-                 ; in the global list.
-  add hl,de      ; HL at the flags byte.
-  ld a,(hl)
-  cpl            ; Bit 7 of A: never
-                 ; defined, as an absent
-                 ; DEPS.
-  pop hl         ; HL is this record.
-  ld e,(hl)      ; The next record,
-                 ; before the link
-                 ; changes.
-  inc hl
-  ld d,(hl)
-  dec hl         ; HL at the record's
-                 ; start.
-  or a           ; The sign flag shows
-                 ; bit 7.
-  jp m,.rec      ; Left out: on to the
-                 ; next record.
-  push de
-
-; One more global for the header.
-
-  ld de,(DBGNGL)
-  inc de
-  ld (DBGNGL),de
-  call binAdd    ; The record joins the
-                 ; sort.
-  pop de         ; DE is the chain's
-                 ; next record.
-  jr .rec
-
-.next:
-  pop hl
-  pop bc
-  djnz .bkt      ; Every bucket of the
-                 ; hash index.
-  ld hl,SBINS    ; Merge the bins
-                 ; together.
-  ld de,0        ; An empty list to
-                 ; merge into.
-  ld b,SBINCNT
-
-.all:
-  push bc        ; B counts the bins
-                 ; left.
-  ld c,(hl)      ; This bin's list,
-                 ; perhaps empty.
-  inc hl
-  ld b,(hl)
-  inc hl
-  push hl        ; The bin table's
-                 ; place.
-  ld h,b
-  ld l,c         ; HL is that list.
-  call merge
-  ex de,hl       ; DE is the list so
-                 ; far.
-  pop hl
-  pop bc
-  djnz .all      ; Each bin joins the
-                 ; list so far.
-  ex de,hl       ; HL is the whole list,
-                 ; by value.
-
-.out:
-  ld a,h         ; A zero link ends the
-                 ; list.
-  or l
-  jr z,.head
-  xor a          ; A global has no
-                 ; private bit.
-  call dbgSym
-  ld a,(hl)      ; The next global, by
-                 ; its link.
-  inc hl
-  ld h,(hl)
-  ld l,a
-  jr .out
-
-.head:
-  call dbgPad    ; The header starts a
-                 ; record of its own.
-  ld hl,TxtTDbg  ; Signature, version 2,
-                 ; flags 0.
-  ld b,6         ; Six bytes in all.
-
-.sig:
-  ld a,(hl)
-  call dbgPut
-  inc hl
-  djnz .sig
-
-; Memory less DELTA is the
-; first address.
-
-  ld hl,(IMGBASE)
-  ld de,(DELTA)
-  or a
-  sbc hl,de      ; The window's base
-                 ; less the delta.
-  call dbgWord   ; Header word: first.
-
-; The address seal recorded.
-
-  ld hl,(DBGENDA)
-  call dbgWord   ; Header word: end.
-
-; The sum seal completed.
-
-  ld hl,(DBGSUM)
-  call dbgWord   ; Header word: sum.
-
-; Globals start at record zero.
-
-  ld hl,0
-  call dbgWord   ; Header word: globals
-                 ; record.
-
-; How many went out.
-
-  ld hl,(DBGNGL)
-  call dbgWord   ; Header word: count.
-  call dbgPad    ; Zeros to the file's
-                 ; end.
-  ld de,DBGFCB
-  ld c,FBCLOSE   ; The close puts the
-                 ; directory right.
-  call BDOS      ; It answers in A.
-  inc a          ; FFh: the close
-                 ; failed.
-  jp z,erDisk
-  ret
-
-TxtTDbg:
-  DB "TDBG",2,0
 
 ; dbgShip renames the work file to
 ; NAME.TBG once the output is in place.
@@ -590,6 +293,18 @@ binAdd:
 ; alone, so sorting needs no memory but
 ; the bins. Changes A, BC and DE.
 
+; keyAt moves HL to the sort's key, at
+; MKOFF in the record. Changes A.
+
+keyAt:
+  ld a,(MKOFF)
+  add a,l
+  ld l,a
+  adc a,h
+  sub l
+  ld h,a
+  ret
+
 merge:
   ld bc,MHEAD    ; MHEAD acts as a link
                  ; before the first.
@@ -609,19 +324,12 @@ merge:
                  ; waits over the
                  ; compare.
   push de
-  inc hl         ; BC takes the value of
-                 ; HL's first record.
-  inc hl         ; The value follows the
-                 ; link.
-  ld c,(hl)
-  inc hl         ; Value's low byte,
-                 ; then the high.
-  ld b,(hl)
-  ex de,hl       ; HL takes the value of
-                 ; DE's.
+  call keyAt     ; BC takes the key of
+  ld c,(hl)      ; HL's first record.
   inc hl
-  inc hl         ; The value follows the
-                 ; link.
+  ld b,(hl)
+  ex de,hl       ; HL takes the key of
+  call keyAt     ; DE's.
   ld a,(hl)
   inc hl         ; Value's low byte.
   ld h,(hl)
@@ -631,11 +339,20 @@ merge:
   sbc hl,bc
   pop de
   pop hl
-  jr nc,.take
-  ex de,hl       ; The list to take from
-                 ; is always HL.
+  jr nc,.take    ; Of equal keys, HL's
+                 ; first: the sort keeps
+                 ; their order.
+  ex de,hl       ; DE's is taken, and
+  call .step     ; the lists change
+  ex de,hl       ; back.
+  jr .loop
 
 .take:
+  call .step
+  jr .loop       ; On until a list runs
+                 ; out.
+
+.step:
   call .tie      ; The chosen record
                  ; joins the result.
   ld (MTAIL),hl  ; Its link is where the
@@ -646,8 +363,7 @@ merge:
   ld h,(hl)
   ld l,a         ; HL at its next
                  ; record.
-  jr .loop       ; On until a list runs
-                 ; out.
+  ret
 
 .deres:
   ex de,hl       ; What is left of the

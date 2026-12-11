@@ -26,6 +26,7 @@ skipB:
 ; Changes A, BC and DE.
 
 getName:
+  ld (NAMEAT),hl    ; As it was spelt.
   ld bc,NAMBUF
 
 ; D stays on the class table's page.

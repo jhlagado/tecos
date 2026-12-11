@@ -1,51 +1,76 @@
 #!/usr/bin/env node
 // A symbol file from TAS's .TBG file: one line a global, its value in four
 // hex digits and its name, for the tools that read TED's addresses by name.
-// It reads format 2 (docs/format.md): the globals sorted by value, then the
-// header in the last record. It follows the header's globals record, so it
-// also reads older files whose statement stream came first.
+// It reads version 3 (docs/tbg3.md): the names by number and the values
+// section, which lists each global's value and number in value order, with
+// the header in the last record.
 //
 //   node tools/dbg-sym.mjs NAME.TBG OUT.sym
 //
-// As a module: symbols(bytes) gives [[name, value], ...] in the file's order.
+// As a module: symbols(bytes) gives [[NAME, value], ...] in value order, the
+// names in capitals; globals(bytes) gives each name as it was spelt.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const RECORD = 128;
-const RADIX = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
+const NAMES = 1, VALUES = 2;
 
-/** The globals of a format 2 debug file, each [name, value]. */
-export function symbols(bytes) {
+const word = (b, at) => b[at] | (b[at + 1] << 8);
+
+/** The header's sections of a version 3 file, kind to its bytes. */
+function sections(bytes) {
   if (bytes.length < RECORD || bytes.length % RECORD !== 0) throw new Error("invalid debug file record length");
-  const head = bytes.subarray(bytes.length - RECORD);
-  const word = (b, at) => b[at] | (b[at + 1] << 8);
-  if (String.fromCharCode(...head.subarray(0, 4)) !== "TDBG" || head[4] !== 2) throw new Error("not a format 2 debug file");
-  const from = word(head, 12) * RECORD, count = word(head, 14);
-  if (from + count * 8 > bytes.length - RECORD) throw new Error("global symbols overlap the debug header or run past the file");
+  const top = bytes.length - RECORD;
+  const head = bytes.subarray(top);
+  if (String.fromCharCode(...head.subarray(0, 4)) !== "TDBG" || head[4] !== 3) throw new Error("not a version 3 debug file");
+  const out = new Map();
+  for (let i = 0; i < head[12]; i += 1) {
+    const e = 16 + i * 8;
+    const from = word(head, e + 2) * RECORD, length = word(head, e + 4) + word(head, e + 6) * 0x10000;
+    if (from + length > top) throw new Error("a section runs past the file");
+    out.set(head[e], bytes.subarray(from, from + length));
+  }
+  return out;
+}
+
+/** The globals of a version 3 debug file, each [name, value]. */
+export function symbols(bytes) {
+  const s = sections(bytes);
+  const names = s.get(NAMES), values = s.get(VALUES);
+  if (!names || !values || names.length % 16 || values.length % 4) throw new Error("no names or values section");
   const out = [];
-  for (let i = 0; i < count; i += 1) {
-    const r = bytes.subarray(from + i * 8, from + i * 8 + 8);
-    const w1 = word(r, 0), w2 = word(r, 2), w3 = word(r, 4) & 0x7ff;
-    const chars = [Math.floor(w1 / 1600), Math.floor(w1 / 40) % 40, w1 % 40, Math.floor(w2 / 1600), Math.floor(w2 / 40) % 40, w2 % 40, Math.floor(w3 / 40), w3 % 40];
-    if (chars.some((c) => c >= RADIX.length)) throw new Error("invalid packed global symbol name");
-    out.push([chars.map((c) => RADIX[c]).join("").trimEnd(), word(r, 6)]);
+  for (let at = 0; at < values.length; at += 4) {
+    const n = word(values, at + 2) * 16;
+    if (n >= names.length) throw new Error("a value names no global");
+    const r = names.subarray(n, n + 16);
+    out.push([String.fromCharCode(...r.subarray(0, 8)).replace(/\0+$/, ""), word(values, at)]);
+  }
+  return out;
+}
+
+/** The globals by number, each { name, value, flags }: flags as docs/tbg3.md has them. */
+export function globals(bytes) {
+  const names = sections(bytes).get(NAMES) ?? new Uint8Array();
+  const out = [];
+  for (let at = 0; at + 16 <= names.length; at += 16) {
+    const r = names.subarray(at, at + 16);
+    const name = [...String.fromCharCode(...r.subarray(0, 8)).replace(/\0+$/, "")].map((c, i) => (r[11] >> i) & 1 ? c.toLowerCase() : c).join("");
+    out.push({ name, value: word(r, 8), flags: r[10] });
   }
   return out;
 }
 
 /**
- * The symbol content of a format 2 file, for comparing files across TAS
- * versions: the header with its globals-record field zeroed, then the sorted
- * global records. A file that still carries the old statement stream has the
- * same content as one without it.
+ * The symbol content of a version 3 file, for comparing files across TAS
+ * versions: the header with its section places zeroed, then the names and
+ * values sections.
  */
 export function symbolContent(bytes) {
-  symbols(bytes);
+  const s = sections(bytes);
   const head = Buffer.from(bytes.subarray(bytes.length - RECORD));
-  const from = (head[12] | (head[13] << 8)) * RECORD, count = head[14] | (head[15] << 8);
-  head[12] = head[13] = 0;
-  return Buffer.concat([head, Buffer.from(bytes.subarray(from, from + count * 8))]);
+  for (let i = 0; i < head[12]; i += 1) head[16 + i * 8 + 2] = head[16 + i * 8 + 3] = 0;
+  return Buffer.concat([head, Buffer.from(s.get(NAMES) ?? []), Buffer.from(s.get(VALUES) ?? [])]);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

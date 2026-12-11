@@ -387,6 +387,9 @@ error:
   pop hl
   pop af         ; The flags again.
   pop bc         ; B: the name's length.
+  inc hl         ; Past its number and
+  inc hl         ; case, to one before
+  inc hl         ; its name.
 
 .nm:
   inc hl         ; The next character of

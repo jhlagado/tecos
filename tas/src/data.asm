@@ -6,7 +6,7 @@
 ; A page past the code:
 ; the root checks it.
 
-BSS0      EQU   $2D00
+BSS0      EQU   $3C00
 
 ; The class table: a page.
 
@@ -120,7 +120,6 @@ VFREE     EQU   PUNDEF+2
 PFREE     EQU   VFREE+2
 
 ; The forward symbol.
-
 
 ; The free list of short entries.
 
@@ -344,13 +343,9 @@ IFBASE    EQU   IFSKIP+1
 
 DBGP      EQU   IFBASE+1
 
-; Globals in the file.
-
-DBGNGL    EQU   DBGP+2
-
 ; The image's sum so far.
 
-DBGSUM    EQU   DBGNGL+2
+DBGSUM    EQU   DBGP+2
 
 ; The image's end.
 
@@ -364,13 +359,9 @@ MHEAD     EQU   DBGENDA+2
 
 MTAIL     EQU   MHEAD+2
 
-; A symbol's format flags.
-
-DBGFLG    EQU   MTAIL+2
-
 ; Files met so far.
 
-NPARTS    EQU   DBGFLG+1
+NPARTS    EQU   MTAIL+2
 
 ; A name, up to the page's end.
 
@@ -435,7 +426,220 @@ HXDATA    EQU   HXOUT+128
 
 SPINTICK  EQU   HXDATA+16
 SPINON    EQU   SPINTICK+1
-IMAGE     EQU   SPINON+1
+; The program file's writer, tbg.asm.
+
+; Comments go in the program file: FFh.
+
+TBGC      EQU   SPINON+1
+
+; The statements' bytes so far.
+
+TPOS      EQU   TBGC+1
+
+; Where the next line's records start.
+
+LSTART    EQU   TPOS+3
+
+; Where the last index entry's did.
+
+LCHK      EQU   LSTART+3
+
+; Statements since that entry.
+
+SINCE     EQU   LCHK+3
+
+; Statements so far.
+
+STNUM     EQU   SINCE+1
+
+; Index entries so far.
+
+NCHK      EQU   STNUM+2
+
+; The next global's number.
+
+GNUM      EQU   NCHK+2
+
+; The next private's, in its scope.
+
+PNUM      EQU   GNUM+2
+
+; Where the scope's privates start.
+
+PBASE     EQU   PNUM+2
+
+; The next file's number.
+
+FILEN     EQU   PBASE+2
+
+; Each open file's number.
+
+FSTK      EQU   FILEN+1
+
+; The statement's first address.
+
+STA       EQU   FSTK+MAXDEEP
+
+; Its kind.
+
+STKIND    EQU   STA+2
+
+; The next byte of its fields.
+
+FLDP      EQU   STKIND+1
+
+; And of its head.
+
+HDP       EQU   FLDP+2
+
+; Its head.
+
+HDBUF     EQU   HDP+2
+
+; The record it defines, or 0.
+
+DEFR      EQU   HDBUF+9
+
+; That name as spelt.
+
+DEFSP     EQU   DEFR+2
+
+; Bit 0: the line has a statement.
+
+LINEF     EQU   DEFSP+2
+
+; The line's first byte past blanks.
+
+LINEB     EQU   LINEF+1
+
+; FFh after a blank line.
+
+LBLANK    EQU   LINEB+2
+
+; The least column of a comment that
+; goes on, FFh for none.
+
+UNDER     EQU   LBLANK+1
+
+; The name getName read, as spelt.
+
+NAMEAT    EQU   UNDER+1
+
+; FFh: the line is kept whole.
+
+PCTL      EQU   NAMEAT+2
+
+; The sort's key in a record.
+
+MKOFF     EQU   PCTL+1
+
+; The spool buffer's next byte.
+
+SPLP      EQU   MKOFF+1
+
+; An index entry.
+
+CHKBUF    EQU   SPLP+2
+
+; A field's text.
+
+SPS       EQU   CHKBUF+16
+
+; Its end.
+
+SPE       EQU   SPS+2
+
+; Its offset.
+
+FLDOFF    EQU   SPE+2
+
+; Its kind.
+
+FKIND     EQU   FLDOFF+1
+
+; The text being read.
+
+TKBEG     EQU   FKIND+1
+
+; Its end.
+
+TKEND     EQU   TKBEG+2
+
+; Its tokens, at most seven.
+
+TOKN      EQU   TKEND+2
+
+; Not 0: a name among them.
+
+TNAMES    EQU   TOKN+1
+
+; A token's kind.
+
+TK        EQU   TNAMES+1
+
+; The first six: kind, start, end.
+
+TOKS      EQU   TK+1
+
+; The kind before.
+
+TPREV     EQU   TOKS+30
+
+; A constant added.
+
+TADD      EQU   TPREV+1
+
+; 1: it was hex.
+
+THEX      EQU   TADD+2
+
+; A number's digits.
+
+NDIG      EQU   THEX+1
+
+; What lookup changes, kept.
+
+NMSAVE    EQU   NDIG+1
+
+; A name record.
+
+NMBUF     EQU   NMSAVE+13
+
+; An include's path.
+
+PATHS     EQU   NMBUF+16
+
+; The depth before it.
+
+DEP0      EQU   PATHS+2
+
+; The program file's records so far.
+
+DBRECS    EQU   DEP0+1
+
+; Each section's first record.
+
+SECF      EQU   DBRECS+2
+
+; The spool's units copied.
+
+SPTAG     EQU   SECF+10
+
+; The statement's fields.
+
+FLDBUF    EQU   SPTAG+1
+
+; The spool, NAME.$$S.
+
+SPLFCB    EQU   FLDBUF+300
+
+; Its buffer.
+
+SPLBUF    EQU   SPLFCB+36
+
+; The image starts here.
+
+IMAGE     EQU   SPLBUF+128
 
 ; Memory less address, at 0100h.
 

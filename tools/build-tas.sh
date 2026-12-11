@@ -13,7 +13,7 @@ for a in "$@"; do
     *) echo "usage: tools/build-tas.sh [--record]" >&2; exit 64 ;;
   esac
 done
-node tools/fmtcheck.mjs tools/fmtdata/tas.dat
+node tools/house.mjs tas/src/*.asm
 mkdir -p build/tas dist
 node tools/tas.mjs tas/src tas.asm TAS.COM --to build/tas
 node tools/dbg-sym.mjs build/tas/TAS.TBG build/tas/TAS.SYM

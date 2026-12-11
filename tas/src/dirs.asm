@@ -38,7 +38,9 @@ doIncb:
 ; in the output.
 
 doOrg:
+  call tsS
   call exprCon
+  call tsD0
   ld a,b         ; A driver cannot move
                  ; by a relocatable.
   call absQ      ; Kinds must be
@@ -65,6 +67,7 @@ doOrg:
                  ; address.
   ld (DELTA),hl  ; All later addresses
                  ; follow from this.
+  call tsOrg0
   pop hl
   jp stmtEnd
 
@@ -93,7 +96,9 @@ doOrg:
 ; are emitted.
 
 doDs:
+  call tsS
   call exprCon
+  call tsD0
   ld a,b         ; A driver's sizes
                  ; cannot depend on its
                  ; page.
@@ -112,7 +117,9 @@ doDs:
   inc hl         ; HL moves to the next
                  ; item.
   push bc
+  call tsS
   call exprCon
+  call tsD1
   ld a,b
   call absQ      ; A kind is refused in
                  ; a driver.
@@ -192,7 +199,9 @@ fill:
 ; be absolute.
 
 doAlign:
+  call tsS
   call exprCon
+  call tsD0
   ld a,c
   or a
   jp nz,erRng    ; A negative boundary
@@ -314,10 +323,12 @@ doDb:
   cp '"'         ; A double quote starts
                  ; a string item.
   jr nz,.value
+  call tsOff
   xor a          ; Mode 0 is a plain
                  ; string with no
                  ; ending.
-  call string    ; string emits and
+  call string
+  call tsStr     ; string emits and
                  ; leaves HL after the
                  ; quote.
   jr .more
@@ -325,7 +336,9 @@ doDb:
 .value:
   call waitData  ; Each value occupies
                  ; one byte.
+  call tsS
   call expr      ; A value item.
+  call tsE
   push hl        ; HL is kept while the
                  ; field is made.
   bit 7,b        ; Bit 7 of the kind: a
@@ -364,6 +377,7 @@ doDb:
                  ; byte.
 
 .next:
+  call tsItB
   pop hl         ; The source pointer
                  ; again.
 
@@ -387,8 +401,10 @@ doDw:
                  ; are data.
   call roomQ     ; A long line needs
                  ; room item by item.
+  call tsS
   call expr      ; Each value of the
                  ; list in turn.
+  call tsE
   push hl
   bit 7,b        ; Bit 7 of the kind: a
                  ; forward reference.
@@ -429,6 +445,7 @@ doDw:
   call pendData
 
 .next:
+  call tsItW
   pop hl
   call skipB     ; What follows this
                  ; value?

@@ -12,6 +12,8 @@
 ; are refused.
 
 pctOth:
+  call tsVerb    ; The line is kept as
+                 ; it is.
   dec a
   jp z,doIf      ; wordNo numbers the
                  ; words in PpWords from
@@ -198,6 +200,7 @@ skip:
   call nc,refill
   pop bc
   ld (LINEP),hl
+  call tsVerb    ; Kept as it is.
 
 ; Lines still count, for later errors.
 
@@ -343,4 +346,5 @@ eofHook:
   ld a,(IFLEVEL)
   cp b
   jp nz,erCond
+  call tsFEnd    ; The file's end.
   jp fileEnd

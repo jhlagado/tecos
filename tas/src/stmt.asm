@@ -45,6 +45,7 @@ newLine:
 
 stmt:
   call skipB
+  call tsLine0   ; A line for the TBG.
   ld (ERRP),hl   ; Errors in this
                  ; statement point here.
   ld (MNPOS),hl  ; Form errors will name
@@ -84,7 +85,8 @@ stmt:
   ld (PRIVF),a   ; PRIVF selects the
                  ; symbol table used
                  ; by lookup.
-  call getName   ; The name, folded,
+  call getName
+  call tsName    ; The name, folded,
                  ; into NAMBUF.
   call skipB     ; What follows the
                  ; name?
@@ -115,14 +117,18 @@ stmt:
 ; scope open.
 
 doEqu:
+  call tsEqu     ; An equate's record.
   push hl        ; The source waits
                  ; while the record is
                  ; found.
-  call lookup    ; HL is the name's
+  call lookup
+  call tsDef     ; HL is the name's
                  ; record.
   ex (sp),hl     ; The record waits; HL
+  call tsS       ; Its value's text.
                  ; is the source again.
-  call expr      ; C:DE and B are the
+  call expr
+  call tsD0      ; C:DE and B are the
                  ; value.
   bit 7,b        ; Bit 7 of the kind:
                  ; not known yet.
@@ -169,7 +175,8 @@ doLabel:
                  ; private scope.
 
 .private:
-  call lookup    ; HL is the label's
+  call lookup
+  call tsDef     ; HL is the label's
                  ; record.
   push hl
   call here      ; DE is the cursor's
@@ -190,8 +197,10 @@ doLabel:
   call skipB     ; Anything after the
                  ; label?
   call eolQ
-  jr z,lineEnd   ; A label alone on its
-                 ; line.
+  jr nz,piece    ; A label alone on its
+                 ; line:
+  call tsLabel   ; its record.
+  jp lineEnd
 
 ; piece reads an operation after a label
 ; or a backslash, HL at its name. Only
@@ -222,6 +231,7 @@ piece:
 ; handler from DIRTAB.
 
 operate:
+  call tsOp      ; Its kind.
   ld a,(de)      ; The entry's count
                  ; byte.
   or a           ; Bit 7 clear: a count
@@ -253,6 +263,7 @@ operate:
 ; or the line's end may follow.
 
 stmtEnd:
+  call tsEnd     ; Its record.
   call skipB
   cp '\\'        ; Another statement
                  ; follows on the line.
@@ -261,6 +272,7 @@ stmtEnd:
   call roomQ     ; Room for its bytes,
                  ; as for a new line.
   call skipB
+  call tsNext
   jr piece
 
 ; oneEnd ends a line that takes no
@@ -282,6 +294,7 @@ oneEnd:
 ; else moves on to the next line.
 
 lineEnd:
+  call tsLineE   ; Its comment.
   ld de,(LINEP)
   push hl
   or a
@@ -631,8 +644,10 @@ percent:
   cp '"'         ; In double quotes.
   jp nz,erIncl   ; The quote is
                  ; required.
-  inc hl         ; Past the quote.
-  call incName   ; Into INCFCB, with any
+  inc hl
+  ld (PATHS),hl  ; Past the quote.
+  call incName
+  call tsPath    ; Into INCFCB, with any
                  ; directory dropped.
   call skipB
   call eolQ      ; Only a comment may
@@ -640,7 +655,8 @@ percent:
   jp nz,erIncl   ; Text after the name.
   call eolNext   ; The parent resumes at
                  ; its next line.
-  call pushFile  ; Starts the file, or
+  call pushFile
+  call tsIncQ    ; Starts the file, or
                  ; skips one already
                  ; seen.
   jp newLine     ; HL is the line to go

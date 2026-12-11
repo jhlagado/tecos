@@ -31,10 +31,11 @@ from its entry point to its output, so it differs from the include order.
    memory while the image grows up. `win.asm` can spill older image records to
    the work file and patch a field there through `PATCHH`. This image window is
    separate from the source window in [src.asm](../tas/src/src.asm).
-6. Finish with [out.asm](../tas/src/out.asm), [drv.asm](../tas/src/drv.asm) and
-   [debug.asm](../tas/src/debug.asm). They cover final output, service-image
-   relocation and the symbol file. Read the writer alongside
-   [the symbol file's format](format.md). [err.asm](../tas/src/err.asm) and
+6. Finish with [out.asm](../tas/src/out.asm), [drv.asm](../tas/src/drv.asm),
+   [debug.asm](../tas/src/debug.asm), [tbg.asm](../tas/src/tbg.asm) and
+   [tbgfld.asm](../tas/src/tbgfld.asm). They cover final output,
+   service-image relocation and the program file. Read the writer alongside
+   [the program file's format](tbg3.md). [err.asm](../tas/src/err.asm) and
    [msg.asm](../tas/src/msg.asm) connect failure branches to printed diagnostics.
 
 For a first trace, follow `LD A,1` through `STMT`, `MNLOOK`, `OPERATE` and

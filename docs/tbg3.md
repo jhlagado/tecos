@@ -5,7 +5,7 @@ name each operand used, the private names, and, when asked for, every comment.
 With the program's image, the COM, it gives back the source in one house style,
 the names as they were spelt and the comments as they were written. Written back, that source
 assembles to the same image, and gives the same file. It replaces format 2,
-described in [format.md](format.md), which holds only the globals.
+which held only the globals.
 
 The file is read in parts, never whole. Each section starts on a record and
 the header says where, so a reader goes straight to the part it needs with a

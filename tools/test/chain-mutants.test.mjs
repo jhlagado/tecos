@@ -46,7 +46,7 @@ const MUTANTS = [
   ["M1: stmtEnd takes no backslash", "stmt.asm", "  jr nz,oneEnd\n", "  jr oneEnd\n", ["cases.txt", "cases.out", ["C01", "C02", "C04"]]],
   ["M2: an instruction doesn't stop at a backslash", "encode.asm", "  cp '\\\\'        ; Nor before a\n                 ; backslash.\n  jr z,.match\n", "", ["cases.txt", "cases.out", ["C04", "C05", "C34"]]],
   ["M3: % lines end at stmtEnd", "cond.asm", "jp oneEnd ", "jp stmtEnd", ["cases.txt", "cases.out", ["R07", "R16", "R17"]]],
-  ["M6: an empty statement is taken", "stmt.asm", "  call skipB\n  jr piece", "  call skipB\n  call eolQ\n  jp z,lineEnd\n  cp '\\\\'\n  jr z,stmtEnd\n  jr piece", ["cases.txt", "cases.out", ["R01", "R02", "R19"]]],
+  ["M6: an empty statement is taken", "stmt.asm", "  call skipB\n  call tsNext\n  jr piece", "  call skipB\n  call eolQ\n  jp z,lineEnd\n  cp '\\\\'\n  jr z,stmtEnd\n  call tsNext\n  jr piece", ["cases.txt", "cases.out", ["R01", "R02", "R19"]]],
   ["M9: no bound on a line's code", "stmt.asm", "  jr c,long\n", "", ["lines.txt", "lines.out", ["B14", "B21", "F01"]]],
   ["M10: a colon no longer ends a first name's label", "stmt.asm", "  cp ':'         ; A colon makes it a", "  cp 0           ; A colon makes it a", ["cases.txt", "cases.out", ["L01", "L05", "C03"]]],
 ];

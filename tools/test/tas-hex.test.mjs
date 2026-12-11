@@ -9,7 +9,8 @@ import { resolve, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { assemble } from "../tas.mjs";
-import { symbolContent, symbols } from "../dbg-sym.mjs";
+import { symbols } from "../dbg-sym.mjs";
+import { symList } from "./tbg-names.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const candidate = resolve(process.env.TAS_HEX_COM ?? join(ROOT, "build/tas/TAS.COM"));
@@ -132,13 +133,6 @@ test("native HEX removes a stale conversion work file before making new text", a
 
 // The data bit (file bit 3 of byte 5, TS-20) postdates the shipped baseline, so it
 // is cleared for this comparison only; the classification tests check it directly.
-const withoutDataBit = (buf) => {
-  const c = Buffer.from(buf);
-  const count = c[14] | (c[15] << 8);
-  for (let i = 0; i < count; i += 1) c[128 + i * 8 + 5] &= ~0x08;
-  return c;
-};
-
 test("COM, BIN and SVC output and symbols match the shipped native assembler", async () => {
   const bytes = shippedBaseline();
   const dir = mkdtempSync(join(tmpdir(), "tas-shipped-control-"));
@@ -151,8 +145,8 @@ test("COM, BIN and SVC output and symbols match the shipped native assembler", a
       const actual = await run(source, out), old = await run(source, out, { com: baseline });
       assert.equal(actual.code, 0, actual.console); assert.equal(old.code, 0, old.console);
       assert.deepEqual(actual.files.get(out), old.files.get(out), out);
-      // The baseline still writes the statement stream before the globals.
-      assert.deepEqual(withoutDataBit(symbolContent(actual.dbg)), withoutDataBit(symbolContent(old.files.get("T.DBG"))), `${out} symbols`);
+      // The baseline writes version 2: the globals and their values match.
+      assert.deepEqual(symList(actual.dbg), symList(old.files.get("T.DBG")), `${out} symbols`);
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

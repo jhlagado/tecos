@@ -1,4 +1,4 @@
-// A global label's class is in bit 3 of byte 5 of its symbol record (file bit 3):
+// A global label's class is its name record's data flag, 2 (docs/tbg3.md):
 // the next statement that places bytes decides it, across an ORG (TS-20). A
 // run of labels longer than WAIT_MAX reads as code past the limit.
 import assert from "node:assert/strict";
@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { assemble } from "../tas.mjs";
-import { symbols } from "../dbg-sym.mjs";
+import { globals } from "../dbg-sym.mjs";
 
 async function dataFlags(source) {
   const dir = mkdtempSync(join(tmpdir(), "tas-class-"));
@@ -15,12 +15,8 @@ async function dataFlags(source) {
     writeFileSync(join(dir, "T.ASM"), source);
     const r = await assemble({ dir, root: "T.ASM", out: "T.BIN" });
     assert.equal(r.code, 0, r.console);
-    const b = Buffer.from(r.dbg);
-    const head = b.subarray(b.length - 128);
-    const from = head.readUInt16LE(12) * 128;
-    const syms = symbols(r.dbg);
     const flags = {};
-    syms.forEach(([name], i) => { flags[name] = (b[from + i * 8 + 5] & 0x08) !== 0; });
+    for (const g of globals(r.dbg)) flags[g.name] = (g.flags & 2) !== 0;
     return flags;
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -19,12 +19,12 @@ start:
   ld de,BSS0+1   ; LDIR ripples the zero
                  ; up the block.
 
-
-
   ld bc,BSSLEN-1
   ld (hl),0
   ldir           ; Set HEAPLO after
                  ; clearing its storage.
+  call tbgArgs   ; /C, before the tail
+                 ; is overwritten.
 
 ; The BDOS entry is the top of
 ; usable memory.
@@ -116,9 +116,8 @@ start:
 
   ld hl,FRAMES+9
   call noType
-  ld a,(FCB2+1)  ; Is there a second
+  call fcb2Q     ; Is there a second
                  ; name on the line?
-  cp ' '
   ld hl,FCB1     ; Without one the
                  ; output has the
                  ; source's name.
@@ -135,10 +134,10 @@ start:
 ; The output's type comes next.
 
   ld de,OUTFCB+9
-  ld a,(FCB2+1)
-  cp ' '
+  call fcb2Q
   jr nz,.typ     ; A second name has its
                  ; own type.
+  ld a,' '
   ld (de),a      ; No second name:
                  ; blank, for defType
                  ; below.
@@ -211,6 +210,7 @@ start:
   call openSrc
   call dbgOpen   ; The debug file starts
                  ; alongside.
+  call tbgOpen   ; With its spool.
   jr newLine     ; And so to the
                  ; statement loop.
 
