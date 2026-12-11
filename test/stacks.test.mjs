@@ -24,6 +24,18 @@ import { GLCD_SVC, SHELL_SVC, VDP_SVC, ROOT, TEST_CLOCK, program, romFor, servic
 import { run, watch } from "./lib/census.mjs";
 import { ks53Census, mon3Svc } from "./lib/mon3.mjs";
 import { flushRun } from "./lib/coalesce.mjs";
+import { packSvc } from "../tools/lib/svc.mjs";
+
+// Price the loader separately from a service callback. The image and
+// relocation list cross records, while INIT/REMOVE use no extra stack.
+function loaderBaseline() {
+  const bytes = new Uint8Array(513);
+  bytes[0] = 0x44;
+  bytes[3] = 1;
+  bytes.set([0xaf, 0x21, 0, 0, 0xc9, 0xb7, 0xc9], 25);
+  return packSvc(bytes, { INIT: 0x119, REMOVE: 0x11e },
+    Array.from({ length: 220 }, (_, i) => i + 40)).file;
+}
 
 const PROGRAMS = ["probe", "term", "insdel", "region", "flip", "vidmode", "dirty", "put"];
 const COMMANDS = [
@@ -225,7 +237,7 @@ test("each stack keeps a quarter of its reservation free, and every STKGUARD byt
     romRecovery: recoveryRun(),
     romRecoveryRefusing: recoveryRun(true),
     chained: await chainRun(),
-    serialPlain: await deepPaths(["TYPE STARTUP.CMD\r", "DIR\r", "CON\r"], {}),
+    serialPlain: await deepPaths(["BASE.SVC\r", "UNLOAD\r", "TYPE STARTUP.CMD\r", "DIR\r", "CON\r"], {}, { files: { "BASE.SVC": loaderBaseline() } }),
     resident: await deepPaths(["RES.SVC\r", "TYPE STARTUP.CMD\r", "DIR\r", "CON\r"], {}, { files: { "RES.SVC": await service("res") } }),
     // The ROM's scripts: STARTUP.CMD's lines at boot, then a NAME.CMD typed
     // bare and under SHELL.SVC, through TN_SCRPT, with a comment, a failing

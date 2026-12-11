@@ -106,6 +106,7 @@ function exclusions(m, { loaded = false } = {}) {
       "SVCRC and SVCRA": [s("SVCRC"), s("SVCRA") + 1],
       "the loader's line state": [s("SLN"), s("SLDL") + 1],
       LOADBUF: [s("LOADBUF"), s("LOADBUF") + 128],
+      "direct loader scratch": [s("SlDisk"), s("SlDep") + 9],
       "the copy state": [s("XMDST"), s("MVREST") + 2],
     });
   }
@@ -754,9 +755,10 @@ test("KG59 mutant: without EXFIND's name compare, VDP.SVC and X.SVC enter MON3",
 test("KG59 mutant: without SVCLOAD's entry bound, a plain ENT.SVC installs", async () => {
   const mut = romMutant((b, sym) => {
     const svcin = sym("SVCIN") + 0xc000;
-    const entry = sym("DF") + 0xc000 + sym("DHLEN") + 0xc000 + 4; // the staged record's entry word
-    const i = at(b, sym("SVCLOAD"), [0x2a, entry & 0xff, entry >> 8, 0xcd, svcin & 0xff, svcin >> 8, 0xd8], 96); // LD HL,(entry); CALL SVCIN; RET C
-    b[i + 6] = 0;
+    const i = at(b, sym("SVCCORE"), [0xdd, 0x6e, 29, 0xdd, 0x66, 30, 0xcd, svcin & 0xff, svcin >> 8, 0x18, null], 256);
+    // LD L,(IX+29); LD H,(IX+30); CALL SVCIN. Remove that
+    // actual bound check, keeping the cursor/frame restoration intact.
+    b[i + 6] = b[i + 7] = b[i + 8] = 0;
   });
   const m = mutantBoot(mut, { "ENT.SVC": patched(await execFile({ ENTER: 0 }), (b) => (b[30] = 0x40)) });
   const r = typed(m, "ENT.SVC");

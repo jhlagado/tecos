@@ -43,4 +43,5 @@
 %INCLUDE "cache.asm"
 %INCLUDE "hk.asm"
 %INCLUDE "loader.asm"
+%INCLUDE "svcfile.asm"
 %INCLUDE "end.asm"

@@ -237,6 +237,14 @@ DIRNCOL:
 LOADBUF:
   DS 128
 
+; Direct service file state. Warm boot
+; abandons the open and clears SlDisk.
+; SlDep survives record reads in LOADBUF.
+
+SlDisk: DS 1     ; sequential file open
+SlLimit: DS 2    ; protected exclusive end
+SlDep: DS 9      ; dependency across records
+
 ; A5h guard between CCP scratch and the
 ; downward-growing stack. Guard plus
 ; stack occupy 67 bytes. The host

@@ -140,46 +140,53 @@ SVCLOAD:
   ld a,(SVCBSY)  ; callback busy guard
   or a
   jr nz,SLFAIL
-  ld hl,(DF)     ; file signature
+  ld (SlDisk),a  ; private staged caller
+  push ix        ; header base is local
+  ld ix,DF
+  call svcCore
+  pop ix
+  ret
+
+; IX is the file header, at DF for the
+; private staged entry or in LOADBUF.
+; SlDisk selects sequential metadata.
+; Common validation and installation.
+
+svcCore:
+  ld l,(ix)      ; file signature
+  ld h,(ix+1)
   ld de,DMAGIC
   sbc hl,de      ; carry clear from OR
   jr nz,SLFAIL   ; wrong magic/format
 
 ; Validate header/image extent in file.
 
-  ld bc,(DF+DSIZ)
-  inc h          ; HL = 0: now the file
+  ld c,(ix+DSIZ)
+  ld b,(ix+DSIZ+1)
+  ld hl,DF       ; legacy extent origin
   call SVCEXT    ; bound header/image
   ret c
 
 ; INIT must lie inside the image.
 
-  ld hl,(DF+DINI)
+  ld l,(ix+DINI)
+  ld h,(ix+DINI+1)
   call SVCIN
   ret c
 
 ; REMOVE must also lie inside it.
 
-  ld hl,(DF+DREM)
+  ld l,(ix+DREM)
+  ld h,(ix+DREM+1)
   call SVCIN
   ret c
-
-; An execution record's entry must lie
-; inside the image too. BC is still the
-; image length, and carry is clear.
-
-  ld h,HIGH(DF)
-  call EXMAG     ; staged record?
-  jr nz,SVCNX    ; none: no entry
-  ld hl,(DF+DHLEN+4)
-  call SVCIN     ; entry offset
-  ret c          ; outside the image
 
 SVCNX:
 
 ; Allocate pages with base >= SVCFLOOR.
 
-  ld hl,(DF+DXTR)
+  ld l,(ix+DXTR)
+  ld h,(ix+DXTR+1)
   add hl,bc      ; image plus extra RAM
   ret c          ; past 64K
   dec hl         ; H=pages-1
@@ -190,11 +197,52 @@ SVCNX:
   cp HIGH(SVCFLOOR)
   ret c          ; base below the service floor
   ld (SLDL),a    ; base/relocation delta
+  ld a,(SlDisk)
+  or a
+  jr z,.staged
+  ld a,(SLDL)
+  ld h,a
+  ld l,0         ; final image start
+  ld de,(SlLimit)
+  or a
+  sbc hl,de      ; equality is an exact fit
+  ret c
+  call svcImage  ; image records to final pages
+  ret c
+  push hl        ; metadata cursor in scratch
+  ld a,(SLDL)
+  ld h,a
+  ld l,0
+  push hl
+  pop ix         ; remaining header reads resident
+  ld c,(ix+DSIZ)
+  ld b,(ix+DSIZ+1)
+  jr .entry
+
+.staged:
   ld h,b         ; dependencies follow
   ld l,c
   inc h          ; staged at 0100h
+  push hl
 
-  ld a,(DF+DDEP)
+.entry:
+  push ix
+  pop hl
+  call EXMAG     ; entry follows the header
+  jr nz,.noEntry
+  ld l,(ix+DHLEN+4)
+  ld h,(ix+DHLEN+5)
+  call SVCIN
+  jr .checked
+
+.noEntry:
+  or a           ; absent entry is valid
+
+.checked:
+  pop hl         ; file metadata cursor
+  ret c
+
+  ld a,(ix+DDEP)
 
 SVCDL:
   or a
@@ -203,16 +251,27 @@ SVCDL:
   push hl
   ld bc,9        ; nine-byte dependency
   call SVCEXT    ; bound it, B=0 lookup
-  ex (sp),hl     ; save next pointer
+  pop hl         ; read from its first byte
   jr c,SVCDX     ; past the file
-  ex de,hl
+  ld de,SlDep
+  ld b,9
+
+.dep:
+  call svcByte   ; may cross a disk record
+  jr c,SVCDX
+  ld (de),a
+  inc de
+  djnz .dep
+  push hl        ; keep metadata cursor
+  ld de,SlDep
   ld a,(de)      ; min version then name
   ld c,a
   inc de
+  ld b,0         ; bounded registry lookup
   call REGFIND   ; find compatible name
+  pop hl
 
 SVCDX:
-  pop hl         ; the next dependency
   pop bc         ; B: remaining count
   ret c
   ld a,b
@@ -221,7 +280,8 @@ SVCDX:
 
 SVCDE:
   push hl        ; save relocation start
-  ld bc,(DF+DREL)
+  ld c,(ix+DREL)
+  ld b,(ix+DREL+1)
   call SVCEXT    ; bound relocation data
   jr c,SVCSX
   ld hl,SVCLIM   ; ROM stack allowances
@@ -236,7 +296,9 @@ SVCDE:
   ld l,DSTK
 
 SVCS0:
-  ld de,DF+DSTK  ; declared stack use
+  push ix
+  pop de
+  ld e,DSTK      ; IX is page aligned here
   ld b,3         ; BDOS, BIOS and CCP
 
 SVCSL:
@@ -261,28 +323,37 @@ SVCSX:
 ; patching. Reject a position at or
 ; beyond the header/image end.
 
-  ld bc,(DF+DREL)
+  ld c,(ix+DREL)
+  ld b,(ix+DREL+1)
 
-  ld hl,DF+DHLEN-1
+  push ix
+  pop hl
+  ld l,DHLEN-1   ; byte before the image
 
 SVCR1:
   ld a,b
   or c
   jr z,SVCMOV    ; the list done
   dec bc
-  ld a,(de)      ; next gap
-  inc de
+  ex de,hl       ; sequential metadata cursor
+  call svcByte
+  ex de,hl       ; restore patch pointer
+  ret c
   push de
   ld e,a
   ld d,0
   add hl,de      ; advance fixup pointer
   inc a          ; 255: advance only
   push hl
-  dec h          ; offset from header
+  push ix
+  pop de
+  or a
+  sbc hl,de      ; offset from header
 
 ; Compare with the header/image length.
 
-  ld de,(DF+DSIZ)
+  ld e,(ix+DSIZ)
+  ld d,(ix+DSIZ+1)
   sbc hl,de      ; carry: below end
   pop hl
   pop de
@@ -302,7 +373,8 @@ SVCR1:
 ; already holds a JP.
 
 SVCMOV:
-  ld a,(DF+DFLG)
+  call svcClose  ; close before any callback
+  ld a,(ix+DFLG)
   and $FE        ; the claims
   jr z,SVCMN     ; none
   cp $80         ; RST 7 alone?
@@ -318,24 +390,33 @@ SVCMN:
 ; Save copy size before DOLD overwrites
 ; DSIZ.
 
-  ld bc,(DF+DSIZ)
+  ld c,(ix+DSIZ)
+  ld b,(ix+DSIZ+1)
   push bc
   ld hl,REGHEAD  ; saved resident heads
-  ld de,DF+DOLD  ; DOLD then DOWN
+  push ix
+  pop de
+  ld e,DOLD      ; DOLD then DOWN
   ld bc,3        ; REGHEAD then SVCHEAD
   ldir
   ld hl,BENTRY   ; page entry to BDOS
-  ld (DF+1),hl
+  ld (ix+1),l
+  ld (ix+2),h
   ld a,$C3       ; replace file magic
-  ld (DF),a
+  ld (ix),a
   pop bc
-  ld hl,DF       ; header/image source
+  push ix
+  pop hl         ; header/image source
   ld a,(SLDL)
   ld d,a         ; resident base page
-  ld e,l         ; DF low byte is zero
+  ld e,0
+  cp h           ; direct image already there
+  jr z,.resident
   ldir
+
+.resident:
   ld h,a
-  ld l,b         ; BC=0 after copy
+  ld l,0         ; accepted base page
 
   ld (PZBDOS+1),hl
 
@@ -588,6 +669,9 @@ SVCCKA:
 ; is valid. Clobbers DE.
 
 SVCEXT:
+  ld a,(SlDisk)
+  or a
+  ret nz         ; stream reads bound metadata
   add hl,bc
   ret c          ; past 64K
   ex de,hl
@@ -891,11 +975,40 @@ DSPLD:
 ; HL.
 
 SVCGO:
+  ld hl,TPA      ; ordinary CCP has no live image
+
+; Private live-load entry. HL bounds
+; all live image, stack and workspace
+; bytes exclusively. Include the return
+; frame if the caller's SP is in TPA.
+; Fixed OS stacks are above PZTOP.
+; No supervisor or public selector.
+
+svcLive:
+  ex de,hl       ; caller's protected bound
+  ld hl,2
+  add hl,sp      ; caller's SP before CALL
+  jp c,SLFAIL    ; wrapped return frame
+  ld bc,(PZTOP)
+  push hl        ; ADD would replace comparison C
+  or a
+  sbc hl,bc
+  pop hl         ; restore SP, retain comparison C
+  jr nc,.limit  ; fixed OS stack above top
+  or a
+  sbc hl,de
+  jr c,.limit   ; explicit bound already higher
+  add hl,de
+  ex de,hl
+
+.limit:
+  ld (SlLimit),de
   ld a,4         ; no file staged
   ld (SVCRC),a   ; SVCLOAD clears it
-  call FINDCOM   ; stage at 0100h, A: too
-  ret c
-  call SVCLOAD
+  ld a,(SVCBSY)
+  or a
+  jp nz,SLFAIL   ; no reads in a callback
+  call svcFind   ; direct records, A: too
   ret c
   ld hl,VDVEC+1  ; VDP table page
   ld b,CMCRT
