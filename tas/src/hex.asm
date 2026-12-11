@@ -92,9 +92,7 @@ hxWrite:
   djnz .clear
   ld de,HXFCB
   ld c,FBOPEN
-  call BDOS
-  inc a
-  jp z,erDisk
+  call bdosOk
   ld hl,OUTFCB
   ld bc,HXWORK
   call fcbSet
@@ -220,14 +218,10 @@ hxWrite:
   jp z,erDisk
   ld de,HXFCB
   ld c,FBCLOSE
-  call BDOS
-  inc a
-  jp z,erDisk
+  call bdosOk
   ld de,HXFCB
   ld c,FBDEL
-  call BDOS
-  inc a
-  jp z,erDisk
+  call bdosOk
   xor a
   ld (HXFCB+1),a
   inc a

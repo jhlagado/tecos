@@ -230,6 +230,15 @@ wBdos:
   ret            ; A has the BDOS's
                  ; answer.
 
+; bdosOk calls the BDOS, and fails on a
+; disk error, FFh. A the answer plus 1.
+
+bdosOk:
+  call BDOS
+  inc a
+  jp z,erDisk
+  ret
+
 ; wRw reads or writes one record by
 ; number, for BDOS function C, HL the
 ; record and DE the buffer address. A

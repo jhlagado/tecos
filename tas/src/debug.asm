@@ -30,10 +30,8 @@ dbgOpen:
   call BDOS
   ld de,DBGFCB
   ld c,FBMAKE    ; A fresh work file.
-  call BDOS
-  inc a          ; FFh: the directory is
-                 ; full.
-  jp z,erDisk
+  call bdosOk    ; FFh: the directory
+                 ; is full.
   ld hl,DBGBUF   ; An empty buffer.
   ld (DBGP),hl
   pop hl         ; The caller's place in

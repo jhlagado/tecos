@@ -95,13 +95,9 @@ RECS      EQU   NAMEL+2
 
 WEND      EQU   RECS+2
 
-; A hash bucket.
-
-BUCKET    EQU   WEND+2
-
 ; The private list.
 
-PRIVH     EQU   BUCKET+2
+PRIVH     EQU   WEND+2
 
 ; Its tail.
 
@@ -182,13 +178,9 @@ DEPTH     EQU   EOFF+1
 
 SCOPE     EQU   DEPTH+1
 
-; The name read is private.
-
-PRIVF     EQU   SCOPE+1
-
 ; FFh for a driver.
 
-DRVMODE   EQU   PRIVF+1
+DRVMODE   EQU   SCOPE+1
 
 ; The name's length.
 
@@ -198,9 +190,17 @@ NAMLEN    EQU   DRVMODE+1
 
 HASHV     EQU   NAMLEN+1
 
+; The name read is private.
+
+PRIVF     EQU   HASHV+1
+
+; A hash bucket.
+
+BUCKET    EQU   PRIVF+1
+
 ; The index prefix.
 
-IXP       EQU   HASHV+1
+IXP       EQU   BUCKET+2
 
 ; The first code.
 
@@ -432,29 +432,43 @@ SPINON    EQU   SPINTICK+1
 
 TBGC      EQU   SPINON+1
 
+; An index entry, 16 bytes, as the spool
+; takes it: the statement's first
+; address,
+
+STA       EQU   TBGC+1
+
+; where the next line's records start,
+
+LSTART    EQU   STA+2
+
+; where the scope's privates start,
+
+PBASE     EQU   LSTART+3
+
+; the statements so far,
+
+STNUM     EQU   PBASE+2
+
+; and the file's number, then six zeros.
+
+IDXF      EQU   STNUM+2
+
 ; The statements' bytes so far.
 
-TPOS      EQU   TBGC+1
-
-; Where the next line's records start.
-
-LSTART    EQU   TPOS+3
+TPOS      EQU   IDXF+7
 
 ; Where the last index entry's did.
 
-LCHK      EQU   LSTART+3
+LCHK      EQU   TPOS+3
 
 ; Statements since that entry.
 
 SINCE     EQU   LCHK+3
 
-; Statements so far.
-
-STNUM     EQU   SINCE+1
-
 ; Index entries so far.
 
-NCHK      EQU   STNUM+2
+NCHK      EQU   SINCE+1
 
 ; The next global's number.
 
@@ -464,25 +478,17 @@ GNUM      EQU   NCHK+2
 
 PNUM      EQU   GNUM+2
 
-; Where the scope's privates start.
-
-PBASE     EQU   PNUM+2
-
 ; The next file's number.
 
-FILEN     EQU   PBASE+2
+FILEN     EQU   PNUM+2
 
 ; Each open file's number.
 
 FSTK      EQU   FILEN+1
 
-; The statement's first address.
+; The statement's kind.
 
-STA       EQU   FSTK+MAXDEEP
-
-; Its kind.
-
-STKIND    EQU   STA+2
+STKIND    EQU   FSTK+MAXDEEP
 
 ; The next byte of its fields.
 
@@ -537,13 +543,9 @@ MKOFF     EQU   PCTL+1
 
 SPLP      EQU   MKOFF+1
 
-; An index entry.
-
-CHKBUF    EQU   SPLP+2
-
 ; A field's text.
 
-SPS       EQU   CHKBUF+16
+SPS       EQU   SPLP+2
 
 ; Its end.
 

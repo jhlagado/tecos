@@ -199,18 +199,16 @@ tsFld:
   ld a,(TK)
   ld (de),a
   inc de
-  ld a,c
-  ld (de),a
-  inc de
-  ld a,b
-  ld (de),a
-  inc de
-  ld a,l
-  ld (de),a
-  inc de
-  ld a,h
-  ld (de),a
-  inc de
+  ex de,hl
+  ld (hl),c
+  inc hl
+  ld (hl),b
+  inc hl
+  ld (hl),e
+  inc hl
+  ld (hl),d
+  inc hl
+  ex de,hl
   jr .pass
 
 ; Its form, from the kinds.
@@ -328,55 +326,43 @@ nmKeep:
   ld de,NMSAVE
   ld bc,8
   ldir
-  ld a,(NAMLEN)
-  ld (de),a
-  inc de
-  ld a,(HASHV)
-  ld (de),a
-  inc de
-  ld a,(PRIVF)
-  ld (de),a
-  inc de
-  ld hl,(BUCKET)
-  ex de,hl
-  ld (hl),e
-  inc hl
-  ld (hl),d
-  ret
+  ld hl,NAMLEN
+  jr nm5
 
 nmBack:
   ld hl,NMSAVE
   ld de,NAMBUF
   ld bc,8
   ldir
-  ld a,(hl)
-  ld (NAMLEN),a
-  inc hl
-  ld a,(hl)
-  ld (HASHV),a
-  inc hl
-  ld a,(hl)
-  ld (PRIVF),a
-  inc hl
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  ld (BUCKET),de
+  ld de,NAMLEN
+
+; The name's length, hash, private flag
+; and bucket follow one another. B is 0
+; after the ldir.
+
+nm5:
+  ld c,5
+  ldir
   ret
 
 ; fdHead adds the field's offset and its
-; form A with its kind.
+; form A with its kind; fdHd the offset
+; and A, the kind and form.
 
 fdHead:
   ld b,a
-  ld a,(FLDOFF)
-  call fdByte
   ld a,(FKIND)
   add a,a
   add a,a
   add a,a
   add a,a
   or b
+
+fdHd:
+  ld b,a
+  ld a,(FLDOFF)
+  call fdByte
+  ld a,b
   jp fdByte
 
 ; fdNum adds the number of token HL,
@@ -430,8 +416,8 @@ fdNum:
   xor a          ; Less than nothing.
   sub e
   ld e,a
-  ld a,0
-  sbc a,d
+  sbc a,a
+  sub d
   ld d,a
 
 .word:
@@ -494,8 +480,16 @@ refTok:
   push hl
   call getName
   call lookup
-  pop de
-  jp fdRef
+  pop de         ; The reference, to the
+  call refOf     ; fields.
+  push af
+  ld a,c
+  call fdByte
+  ld a,b
+  call fdByte
+  pop af
+  ret z
+  jp fdByte
 
 ; addOf takes sign A and the number at
 ; token HL: NZ if A is no sign, else
@@ -524,8 +518,8 @@ addOf:
   xor a
   sub e
   ld e,a
-  ld a,0
-  sbc a,d
+  sbc a,a
+  sub d
   ld d,a
 
 .keep:
@@ -681,18 +675,22 @@ fdNumT:
   jr c,.plain
 
 .named:
-  ld hl,ESCS
+  ld hl,ESCTAB   ; Its selector, from
+  ld b,4         ; the first four pairs,
+                 ; or \xHH.
 
 .find:
+  ld d,(hl)
+  inc hl
   ld a,(hl)
   inc hl
-  cp $FF
-  jr z,.x
   cp e
-  ld a,(hl)
-  inc hl
-  jr nz,.find
-  ld e,a
+  jr z,.sel
+  djnz .find
+  jr .x
+
+.sel:
+  ld e,d
 
 .esc:
   ld a,'\\'
@@ -701,6 +699,8 @@ fdNumT:
 
 .plain:
   call fdByte
+
+.close:
   ld a,$27
   jp fdByte
 
@@ -717,10 +717,6 @@ fdNumT:
   dec hl
   set 5,(hl)
   jr .close
-
-.close:
-  ld a,$27
-  jp fdByte
 
 .dec:
   ex de,hl
@@ -774,12 +770,6 @@ fdBin:
   call fdByte
   djnz .bit
   ret
-
-; The escapes a character's value is
-; given back with.
-
-ESCS:
-  DB 0,'0',10,'n',13,'r',9,'t',$FF
 
 ; fdHex adds A in two hex digits.
 
@@ -851,31 +841,9 @@ tsStr:
   ld e,a
   ld d,0
   sbc hl,de
-  push hl
   ld a,3*16+FM_STR
-  ld b,a
-  ld a,(FLDOFF)
-  call fdByte
-  ld a,b
-  call fdByte
-  pop hl
-  ld a,h
-  or a
-  jr nz,.big
-  ld a,l
-  cp 255
-  jr c,.small
-
-.big:
-  ld a,255
-  call fdByte
-  call fdWord
-  jr .out
-
-.small:
-  call fdByte
-
-.out:
+  call fdHd
+  call fdCount
   pop hl
   pop de
   pop bc
@@ -956,36 +924,14 @@ numVal:
   ld a,(bc)
   cp '\\'
   jr nz,.one
-  inc bc
-  ld a,(bc)
-  cp 'x'
-  jr z,.x
-  ld hl,ESCS
-
-.esc:
-  ld e,(hl)      ; Its value,
-  inc hl
-  ld d,(hl)      ; its letter.
-  inc hl
-  inc e
-  jr z,.one      ; No more: itself.
-  dec e
-  cp d
-  jr nz,.esc
-  ld a,e
+  inc bc         ; An escape, as the
+  ld h,b         ; source's was read.
+  ld l,c
+  call escape
 
 .one:
   ld e,a
   ld d,0
-  ld a,3
-  ret
-
-.x:
-  inc bc
-  ld h,b
-  ld l,c
-  ld bc,$0210
-  call digsIn
   ld a,3
   ret
 
@@ -1179,10 +1125,10 @@ fnQ:
   or a
   sbc hl,bc
   ld a,l
-  ld de,TxLow
+  ld de,TXTLOW
   cp 3
   jr z,.cmp
-  ld de,TxHigh
+  ld de,TxtHigh
   cp 4
   jr nz,.no
 
@@ -1223,12 +1169,6 @@ fnQ:
   pop de
   pop bc
   ret
-
-TxLow:
-  DB "LOW"
-
-TxHigh:
-  DB "HIGH"
 
 ; nmSt sets carry if A starts a name: a
 ; letter or _. nmChr if A goes in one: a
@@ -1484,10 +1424,7 @@ dbgGlob:
   call dbgPad
   ld de,DBGFCB
   ld c,FBCLOSE
-  call BDOS
-  inc a
-  jp z,erDisk
-  ret
+  jp bdosOk
 
 ; An entry of kind A, its first record
 ; DE, HL counts of 16 bytes.
@@ -1639,23 +1576,10 @@ splEnd:
   ld hl,(SPLP)
   ld a,l
   cp LOW(SPLBUF)
-  jr z,.close
-  ld de,SPLBUF
-  ld c,FBDMA
-  call wBdos
-  ld de,SPLFCB
-  ld c,FBWRITE
-  call wBdos
-  or a
-  jp nz,erDisk
-
-.close:
+  call nz,splWr
   ld de,SPLFCB
   ld c,FBCLOSE
-  call BDOS
-  inc a
-  jp z,erDisk
-  ret
+  jp bdosOk
 
 ; splCopy copies the spool's units
 ; tagged A to the file: reads it all
@@ -1666,9 +1590,7 @@ splCopy:
   call splClr
   ld de,SPLFCB
   ld c,FBOPEN
-  call BDOS
-  inc a
-  jp z,erDisk
+  call bdosOk
   ld hl,SPLBUF+128  ; Nothing read yet.
   ld (SPLP),hl
   ld hl,(PBASE)
@@ -1708,12 +1630,8 @@ splGet:
   jr nz,.have
   push de
   push bc
-  ld de,SPLBUF
-  ld c,FBDMA
-  call wBdos
-  ld de,SPLFCB
   ld c,FBREAD
-  call wBdos
+  call splIO
   pop bc
   pop de
   ld hl,SPLBUF

@@ -123,11 +123,8 @@ splNew:
   call splClr
   ld de,SPLFCB
   ld c,FBMAKE
-  call BDOS
-  inc a          ; FFh: the directory is
-                 ; full.
-  jp z,erDisk
-  ret
+  jp bdosOk      ; FFh: the directory
+                 ; is full.
 
 ; splClr zeros the spool FCB past its
 ; name, for a fresh open.
@@ -158,20 +155,33 @@ splPut:
   push hl
   push de
   push bc
-  ld de,SPLBUF
-  ld (SPLP),de
-  ld c,FBDMA
-  call wBdos
-  ld de,SPLFCB
-  ld c,FBWRITE
-  call wBdos
-  or a           ; Non-zero: the disk is
-                 ; full.
-  jp nz,erDisk
+  ld hl,SPLBUF
+  ld (SPLP),hl
+  call splWr
   pop bc
   pop de
   pop hl
   ret
+
+; splWr writes the spool's buffer; splIO
+; does BDOS function C on it.
+
+splWr:
+  ld c,FBWRITE
+  call splIO
+  or a           ; Non-zero: the disk is
+                 ; full.
+  jp nz,erDisk
+  ret
+
+splIO:
+  push bc
+  ld de,SPLBUF
+  ld c,FBDMA
+  call wBdos
+  pop bc
+  ld de,SPLFCB
+  jp wBdos
 
 ; spl16 adds the tag in A, then 16 bytes
 ; from HL, to the spool. Keeps DE and
@@ -261,6 +271,22 @@ fdByte:
   pop hl
   ret
 
+; fdCount adds the count HL to the
+; fields: a byte, or 255 and a word.
+
+fdCount:
+  ld a,h
+  or a
+  jr nz,.big
+  ld a,l
+  cp 255
+  jr nz,fdByte
+
+.big:
+  ld a,255
+  call fdByte
+  jr fdWord
+
 ; fdText adds the text from HL to DE,
 ; less than 255 bytes, to the fields
 ; with its count. Changes A, B and HL.
@@ -311,9 +337,7 @@ tsText:
   push hl
   call tsRec
   ld a,18        ; The text goes on.
-  call hdByte
-  xor a
-  call hdByte
+  call tsHd0
   pop hl
   jr .part
 
@@ -378,29 +402,22 @@ tsRec:
 .fd:
   ld a,b
   or c
-  jr z,.done
+  jp z,tsClr     ; Both start again.
   ld a,(hl)
   call tPut
   inc hl
   dec bc
   jr .fd
 
-.done:
-  ld hl,FLDBUF   ; Both start again.
-  ld (FLDP),hl
-  ld hl,HDBUF
-  ld (HDP),hl
-  ret
-
 ; tsMark notes that the next line's
 ; records start here, after a record
 ; that is no comment.
 
 tsMark:
-  ld hl,(TPOS)
-  ld (LSTART),hl
-  ld a,(TPOS+2)
-  ld (LSTART+2),a
+  ld hl,TPOS
+  ld de,LSTART
+  ld bc,3
+  ldir
   ret
 
 ; tsLine0 starts a line, HL at its first
@@ -616,8 +633,15 @@ tsEnd0:
   ld a,h
   or l
   jr z,.emit
-  ld de,(DEFSP)
-  call hdRef
+  ld de,(DEFSP)  ; The reference, to the
+  call refOf     ; head.
+  push af
+  ld a,c
+  call hdByte
+  ld a,b
+  call hdByte
+  pop af
+  call nz,hdByte
   ld a,(STKIND)  ; An equate has no
                  ; scope.
   cp 10
@@ -667,40 +691,20 @@ tsChk:
   ret c
 
 .make:
-  ld hl,(LSTART)
-  ld (LCHK),hl
-  ld a,(LSTART+2)
-  ld (LCHK+2),a
+  ld hl,LSTART
+  ld de,LCHK
+  ld bc,3
+  ldir
   xor a
   ld (SINCE),a
   ld hl,(NCHK)
   inc hl
   ld (NCHK),hl
-  ld hl,CHKBUF
-  push hl
-  ld de,(STA)
-  call .word
-  ld de,(LSTART)
-  call .word
-  ld a,(LSTART+2)
-  ld (hl),a
-  inc hl
-  ld de,(PBASE)
-  call .word
-  ld de,(STNUM)
-  call .word
-  call fileNo
-  ld (hl),a
-  pop hl
+  call fileNo    ; The entry, from STA.
+  ld (IDXF),a
+  ld hl,STA
   ld a,'I'
   jp spl16
-
-.word:
-  ld (hl),e
-  inc hl
-  ld (hl),d
-  inc hl
-  ret
 
 ; fileNo gives A the number of the file
 ; being read.
@@ -768,32 +772,6 @@ refOf:
   set 6,b
   ret
 
-; hdRef adds to the head the reference
-; to HL spelt at DE; fdRef adds it to
-; the fields.
-
-hdRef:
-  call refOf
-  push af
-  ld a,c
-  call hdByte
-  ld a,b
-  call hdByte
-  pop af
-  ret z
-  jp hdByte
-
-fdRef:
-  call refOf
-  push af
-  ld a,c
-  call fdByte
-  ld a,b
-  call fdByte
-  pop af
-  ret z
-  jp fdByte
-
 ; recNum numbers a new record at HL,
 ; global or private as C's FLPRIV says,
 ; and notes its case as spelt at NAMEAT.
@@ -836,6 +814,18 @@ recNum:
   ld (de),a
   pop hl
   ret
+
+; tsHead clears the buffers and starts a
+; record of kind A, its count 0; tsHd0
+; only starts it.
+
+tsHead:
+  call tsClr
+
+tsHd0:
+  call hdByte
+  xor a
+  jp hdByte
 
 ; tsClr empties the record being built.
 ; Keeps HL.
@@ -958,11 +948,8 @@ tsBare:
   ld a,(TBGC)
   or a
   ret z
-  call tsClr
   ld a,b
-  call hdByte
-  xor a
-  call hdByte
+  call tsHead
   jp tsRec
 
 ; tsCmt writes a comment record of kind
@@ -976,11 +963,8 @@ tsCmt:
   or a
   ret z
   push hl
-  call tsClr
   ld a,b
-  call hdByte
-  xor a
-  call hdByte
+  call tsHead
   ld a,c
   inc a
   jr z,.text
@@ -1050,11 +1034,8 @@ tsVerb:
   ld a,(TBGC)
   or a
   jr z,.out
-  call tsClr
   ld a,17
-  call hdByte
-  xor a
-  call hdByte
+  call tsHead
   ld hl,(LINEP)
   push hl
 
@@ -1179,9 +1160,7 @@ tsInc:
 
 tsIncR:
   ld a,12
-  call hdByte
-  xor a
-  call hdByte
+  call tsHd0
   call tsRec
 
 ; tsFresh marks a record that is no
@@ -1200,11 +1179,8 @@ tsFresh:
 ; being read. Changes all registers.
 
 tsFEnd:
-  call tsClr
   ld a,13
-  call hdByte
-  xor a
-  call hdByte
+  call tsHead
   call fileNo
   call fdByte
   call tsRec
