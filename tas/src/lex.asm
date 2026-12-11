@@ -18,6 +18,11 @@ skipB:
   inc hl
   jr skipB
 
+; getNmA is getName with PRIVF set to A.
+
+getNmA:
+  ld (PRIVF),a
+
 ; getName reads a name at HL into
 ; NAMBUF, folded to upper case, setting
 ; NAMLEN and HASHV. NAMBUF ends a page,

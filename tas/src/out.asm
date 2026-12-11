@@ -30,10 +30,7 @@ output:
 
 ; The address of the image's first byte.
 
-  ld hl,(IMGBASE)
-  ld de,(DELTA)
-  or a
-  sbc hl,de      ; Memory less DELTA is
+  call orgOf     ; Memory less DELTA is
                  ; the address.
   ld de,$0100
   or a
@@ -42,15 +39,8 @@ output:
   jp nz,erBase
 
 .span:
-  ld hl,(PTR)    ; The image's bytes,
-                 ; plus its first
-                 ; address.
-
-; PTR less IMGBASE is the length.
-
-  ld de,(IMGBASE)
-  or a
-  sbc hl,de
+  call lenOf     ; HL is the length, DE
+                 ; IMGBASE.
   ex de,hl       ; DE has the length, HL
                  ; IMGBASE.
   ld bc,(DELTA)
@@ -84,15 +74,10 @@ outMk:
   ld bc,TxtDbg
   call roTest
   call workNm
-  ld de,TMPFCB   ; A stale work file
+  call tDel      ; A stale work file
                  ; would block the make.
-  ld c,FBDEL
-  call wBdos     ; From a slide, IX and
-                 ; IY are in use.
-  ld de,TMPFCB
-  ld c,FBMAKE    ; A fresh, empty work
+  call tMake     ; A fresh, empty work
                  ; file.
-  call wBdos
   inc a          ; FFh: no directory
                  ; entry free.
   jp z,erDisk
@@ -145,9 +130,8 @@ outRec:
   ld de,(OUTP)   ; The record goes out
                  ; straight from the
                  ; image.
-  ld c,FBDMA     ; The record is written
+  call dma       ; The record is written
                  ; from where it stands.
-  call BDOS
   ld de,TMPFCB
   ld c,FBWRITE   ; Sequential, as
                  ; nothing moves the
@@ -173,8 +157,7 @@ outRec:
 ; success is printed.
 
 outClose:
-  ld c,FBCLOSE   ; Closes the work file.
-  call tbd
+  call tbd0      ; Closes the work file.
   inc a          ; FFh: the close
                  ; failed.
   jp z,erDisk
@@ -189,19 +172,10 @@ outClose:
 ; missing, else dropped: the new output
 ; is then in place.
 
-  ld hl,OUTFCB
   ld bc,TxtHold
-  call roq
-  push af        ; Close, keeping flags.
-  call tbd0
-  pop af
+  call roqC      ; NAME.$$P, closed.
   jr z,.noold
-  ld hl,OUTFCB
-  ld bc,OUTFCB+9
-  call roq
-  push af        ; Close, keeping flags.
-  call tbd0
-  pop af
+  call roqOut    ; NAME.EXT, closed.
   jr nz,.dropold
 
 ; The holding file is the old output,
@@ -209,27 +183,21 @@ outClose:
 
   call restore
   inc a          ; FFh: it failed.
-  jp z,errWork
+  jr z,errWork
   jr .noold
 
 .dropold:
   call holdNm
-  ld c,FBDEL
-  call tbd
+  call tDel      ; The old output goes.
   inc a          ; FFh: it failed.
-  jp z,errWork
+  jr z,errWork
 
 .noold:
 
 ; An old output moves aside first, so a
 ; failed rename keeps it. Z: none there.
 
-  ld hl,OUTFCB
-  ld bc,OUTFCB+9
-  call roq
-  push af        ; Close, keeping flags.
-  call tbd0
-  pop af
+  call roqOut    ; NAME.EXT, closed.
   jr z,.put
   call aside     ; The old output takes
                  ; NAME.$$P.
@@ -237,15 +205,14 @@ outClose:
   inc a          ; FFh: placing failed.
   jr z,.undo
   call holdNm    ; The old output goes.
-  ld c,FBDEL
-  call tbd
+  call tDel
   jr .placed
 
 .undo:
   call restore   ; The old output comes
                  ; back, as far as the
                  ; disk allows.
-  jp errWork
+  jr errWork
 
 .put:
   call putOut
@@ -258,7 +225,7 @@ outClose:
                  ; with it.
   inc a          ; FFh: its rename
                  ; failed.
-  jp z,errWork
+  jr z,errWork
 
 ; Tell the user it worked.
 
@@ -288,13 +255,6 @@ errWork:
   call workNm
   jp erRename
 
-; tbd0 closes TMPFCB, the FCB roq
-; opened. It changes all registers.
-
-tbd0:
-  ld c,FBCLOSE
-  jp tbd
-
 ; TxtHold is the old output's holding
 ; type, NAME.$$P.
 
@@ -307,13 +267,8 @@ TxtHold:
 holdNm:
   ld hl,OUTFCB
   ld de,TMPFCB
-  ld bc,12
-  ldir
-  ld hl,TxtHold
-  ld de,TMPFCB+9
-  ld bc,3
-  ldir
-  ret
+  ld bc,TxtHold  ; The holding type.
+  jp namTyp
 
 ; aside renames the old output,
 ; NAME.EXT, to NAME.$$P. Failure ends
@@ -321,47 +276,46 @@ holdNm:
 ; with the old output in place.
 
 aside:
-  ld hl,OUTFCB
   ld de,TMPFCB
-  ld bc,12
-  ldir
+  call cpOut     ; From NAME.EXT,
   ld hl,OUTFCB
   ld de,TMPFCB+16
-  ld bc,12
-  ldir
-  ld hl,TxtHold
-  ld de,TMPFCB+25
-  ld bc,3
-  ldir
-  ld c,FBREN
-  call tbd
+  ld bc,TxtHold
+  call namTyp    ; to NAME.$$P.
+  call tRen
   inc a          ; FFh: it failed.
-  jp z,errWork
+  jr z,errWork
   ret
 
 ; restore renames NAME.$$P back to
 ; NAME.EXT after a failed placing.
 
 restore:
-  call holdNm
-  ld hl,OUTFCB
-  ld de,TMPFCB+16
-  ld bc,12
-  ldir
-  ld c,FBREN
-  jp tbd
+  call holdNm    ; From NAME.$$P.
+  jr renOut
 
 ; putOut renames the work file to the
 ; output's name. A returns the answer.
 
 putOut:
-  call workNm
-  ld hl,OUTFCB
+  call workNm    ; From NAME.$$O.
+
+; renOut renames TMPFCB to the output's
+; name. A returns the answer.
+
+renOut:
   ld de,TMPFCB+16
+  call cpOut     ; The new name.
+  jr tRen
+
+; cpOut copies the output's drive and
+; name, 12 bytes, to DE.
+
+cpOut:
+  ld hl,OUTFCB
   ld bc,12
   ldir
-  ld c,FBREN
-  jp tbd
+  ret
 
 ; workNm names NAME.$$O in the work
 ; file's FCB, the output's drive
@@ -382,6 +336,21 @@ workNm:
   pop af
   jp namTyp
 
+; roqOut tests the output, as roq does,
+; then closes it; roqC the same with
+; the type at BC. Flags as roq's.
+
+roqOut:
+  ld bc,OUTFCB+9
+
+roqC:
+  ld hl,OUTFCB
+  call roq
+  push af        ; Close, keeping flags.
+  call tbd0
+  pop af
+  ret
+
 ; roq opens the file named at HL with
 ; the type at BC in the work file's FCB.
 ; Returns carry if it is there and
@@ -391,8 +360,7 @@ workNm:
 
 roq:
   call fcbSet
-  ld c,FBOPEN
-  call tbd
+  call tOpen     ; Open it.
   inc a          ; FFh: not there.
   or a           ; Carry clear for that
                  ; answer.
@@ -434,6 +402,11 @@ tedF:
 fcbSet:
   ld de,TMPFCB
   call namTyp
+
+; clr24 clears 24 bytes at DE, the
+; rest of an FCB after its name.
+
+clr24:
   xor a          ; The rest of a fresh
                  ; FCB.
   ld b,24
@@ -444,6 +417,35 @@ fcbSet:
   inc de
   djnz .z
   ret
+
+; tDel, tMake, tOpen, tWrite, tRen and
+; tbd0 call the BDOS for that function
+; on the work file's FCB. Each DB $11
+; (LD DE,nn) passes over the next
+; load.
+
+tDel:
+  ld c,FBDEL
+  DB $11
+
+tMake:
+  ld c,FBMAKE
+  DB $11
+
+tOpen:
+  ld c,FBOPEN
+  DB $11
+
+tWrite:
+  ld c,FBWRITE
+  DB $11
+
+tRen:
+  ld c,FBREN
+  DB $11
+
+tbd0:
+  ld c,FBCLOSE
 
 ; tbd calls the BDOS on the work
 ; file's FCB.
@@ -464,8 +466,7 @@ tbd:
 errClr:
   ld bc,TXTSES
   call tedF
-  ld c,FBOPEN
-  call tbd
+  call tOpen     ; The session file.
   inc a          ; FFh: no session.
   scf            ; SCF leaves Z as it
                  ; was.
@@ -477,9 +478,8 @@ errClr:
                  ; do.
   ret c          ; Read-only: left in
                  ; place.
-  ld c,FBDEL     ; roq's open named it
+  call tDel      ; roq's open named it
                  ; in the FCB.
-  call tbd
   or a           ; Carry clear: the way
                  ; is clear.
   ret
@@ -496,8 +496,7 @@ errRec:
   ld bc,TXTERR   ; A fresh FCB for the
                  ; make.
   call tedF
-  ld c,FBMAKE
-  call tbd
+  call tMake     ; A fresh TED.ERR.
   ld hl,(ERRTP)  ; The line's end.
 
 .fill:
@@ -507,14 +506,11 @@ errRec:
   jr nz,.fill
   ld de,DEFDMA   ; The line was kept
                  ; there.
-  ld c,FBDMA
-  call BDOS
-  ld c,FBWRITE   ; A full disk loses it:
+  call dma
+  call tWrite    ; A full disk loses it:
                  ; the build has failed.
-  call tbd
-  ld c,FBCLOSE   ; Then the file is
+  jr tbd0        ; Then the file is
                  ; whole.
-  jr tbd
 
 ; Drive, then eight of name.
 

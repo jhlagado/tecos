@@ -282,6 +282,26 @@ erBack:
 erCond:
   ld a,32
 
+; LD BC,nn: passes over erRead's load.
+
+  DB 1
+
+; A source read gave a status other than
+; the end of the file.
+
+erRead:
+  ld a,34
+
+; LD BC,nn: passes over erRename's load.
+
+  DB 1
+
+; The output or the debug file could
+; not take its name.
+
+erRename:
+  ld a,35
+
 ; LD BC,nn: passes over erNeed's load.
 
   DB 1
@@ -415,81 +435,27 @@ error:
 
 TXTNL:    ISTR  "\r\n"
 
-; erRead: a source read gave a status
-; other than the end of the file.
-
-erRead:
-  ld a,34
-  jp error
-
-; erRename: the output or the debug
-; file could not take its name.
-
-erRename:
-  ld a,35
-  jp error
-
 ; prColon prints a colon, then HL in
-; decimal with no leading zeros.
+; decimal with no leading zeros. It is
+; only for an error, which never goes
+; back, so fdDec may write the digits in
+; the TBG's field buffer.
 
 prColon:
-  xor a          ; No digit has been
-                 ; shown yet.
-  ld (PRSEEN),a
   push hl        ; The number waits
                  ; while the colon
                  ; prints.
   ld a,':'
   call prCh
+  ld hl,FLDBUF
+  ld (FLDP),hl
+  ex (sp),hl     ; The number, and the
+  call fdDec     ; digits' start kept.
+  ld hl,(FLDP)
+  dec hl         ; Bit 7 marks the last
+  set 7,(hl)     ; digit for prText.
   pop hl
-  ld de,10000    ; The ten thousands
-                 ; digit.
-  call .dig      ; .dig drops a leading
-                 ; zero.
-  ld de,1000     ; The thousands digit.
-  call .dig
-  ld de,100      ; Hundreds.
-  call .dig
-  ld de,10       ; Tens.
-  call .dig
-  ld a,l         ; What remains is the
-                 ; units.
-  add a,'0'
-  jr prCh
-
-.dig:
-  ld a,'0'-1     ; A counts how many DE
-                 ; fit in HL.
-
-.sub:
-  inc a          ; The loop goes one
-                 ; subtraction too far.
-  or a
-  sbc hl,de
-  jr nc,.sub
-  add hl,de      ; The last subtraction
-                 ; is undone.
-  ld c,a         ; C holds the digit
-                 ; from here on.
-  ld a,(PRSEEN)  ; A zero prints only
-                 ; after a nonzero.
-  or a
-  jr nz,.show
-  ld a,c         ; Still in the leading
-                 ; zeros.
-  cp '0'         ; Another zero is
-                 ; dropped.
-  ret z
-  ld (PRSEEN),a  ; A non-zero digit ends
-                 ; them.
-
-.show:
-  ld a,c
-  push hl        ; The rest of the
-                 ; number waits.
-  call prCh
-  pop hl
-  ret
+  jr prText
 
 ; prSp prints a space.
 

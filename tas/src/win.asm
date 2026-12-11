@@ -36,15 +36,9 @@ slide:
   ld a,(DRVMODE)
   or a
   jp nz,erFull
-  ld hl,(PTR)    ; The window's bytes
+  call lenOf     ; The window's bytes
                  ; less the tail may go.
 
-; PTR less IMGBASE is the
-; window's length.
-
-  ld de,(IMGBASE)
-  or a
-  sbc hl,de
   ld de,0-WINTAIL
   add hl,de      ; Carry set means bytes
                  ; above the tail.
@@ -135,12 +129,9 @@ slide:
 
 ; The window's old address.
 
-  ld hl,(IMGBASE)
-  ld bc,(DELTA)  ; Plus what left, it
+  call orgOf     ; Plus what left, it
                  ; must stay below
                  ; 10000h.
-  or a
-  sbc hl,bc
   add hl,de      ; Carry: the window
                  ; would pass 10000h.
   jp c,erFull
@@ -161,20 +152,36 @@ slide:
 
 FULLAL    EQU   slide
 
-; wWrap rejects a cursor that has passed
-; FFFFh, which then lies below
-; the window.
+; orgOf gives HL the window's first
+; address: IMGBASE less DELTA. Changes
+; BC.
 
-wWrap:
-  call here      ; DE is the cursor's
-                 ; address.
-
-; The window's first address.
-
+orgOf:
   ld hl,(IMGBASE)
   ld bc,(DELTA)
   or a
   sbc hl,bc      ; HL is that address.
+  ret
+
+; lenOf gives HL the window's length:
+; PTR less IMGBASE. Changes DE.
+
+lenOf:
+  ld hl,(PTR)
+  ld de,(IMGBASE)
+  or a
+  sbc hl,de
+  ret
+
+; wWrap rejects a cursor that has passed
+; FFFFh, which then lies below the
+; window.
+
+wWrap:
+  call here      ; DE is the cursor's
+                 ; address.
+  call orgOf     ; The window's first
+                 ; address.
   ex de,hl       ; HL is the cursor, DE
                  ; the window's start.
   or a           ; The subtraction above
@@ -198,10 +205,7 @@ wOpen:
 ; The file's first byte has
 ; this address.
 
-  ld hl,(IMGBASE)
-  ld de,(DELTA)
-  or a
-  sbc hl,de
+  call orgOf
   ld (WBASE),hl  ; WBASE is that address
                  ; for the build.
   ld hl,outRec
@@ -216,6 +220,12 @@ wOpen:
 
   ld (outMk+1),hl
   ret
+
+; dma sets the DMA address to DE, into
+; wBdos.
+
+dma:
+  ld c,FBDMA
 
 ; wBdos calls the BDOS keeping IX and
 ; IY, which the parser has in use.
@@ -254,8 +264,8 @@ wRw:
 ; or write.
 
   ld (TMPFCB+33),hl
-  ld c,FBDMA
-  call wBdos
+  call dma       ; DE is the record's
+                 ; place.
   pop bc         ; Function C.
   ld de,TMPFCB
   call wBdos     ; Function C on the

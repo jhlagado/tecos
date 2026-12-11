@@ -27,6 +27,12 @@ openSrc:
   ld (RECS),hl   ; The file's first
                  ; record will be read
                  ; next.
+
+; fillNew fills the window from the
+; current record, and returns HL at
+; its first byte.
+
+fillNew:
   xor a
   ld (EOFF),a    ; EOFF says the window
                  ; holds the file's end.
@@ -54,9 +60,8 @@ fillW:
   push de        ; The next record's
                  ; place is the DMA
                  ; address.
-  ld c,FBDMA     ; DE is already the DMA
+  call dma       ; DE is already the DMA
                  ; address.
-  call BDOS
   ld de,(CURF)
   ld c,FBREAD    ; Sequential, from the
                  ; frame's FCB.
@@ -443,15 +448,8 @@ pushFile:
   ld bc,11       ; The FCB's name and
                  ; type.
   ldir
-  xor a          ; Clear the rest of the
+  call clr24     ; Clear the rest of the
                  ; FCB.
-  ld b,36-12     ; What remains of a
-                 ; 36-byte FCB.
-
-.clr:
-  ld (de),a
-  inc de
-  djnz .clr
   ld hl,INCFCB+1
   call newName   ; Record this file
                  ; for once-only checks.
@@ -527,21 +525,11 @@ fileEnd:
                  ; record number.
   ld de,WBUF     ; The random read lands
                  ; in the window.
-  ld c,FBDMA     ; It places the file,
-                 ; and is read again
-                 ; below.
-  call BDOS      ; CP/M reads that
-                 ; record again
-                 ; sequentially.
+  call dma       ; It places the file.
   ld de,(CURF)
   ld c,FBRAND
   call BDOS
-  xor a          ; Not the end of the
-                 ; file, as far as is
-                 ; known.
-  ld (EOFF),a
-  ld de,WBUF
-  call fillW     ; Fill the window from
+  call fillNew   ; Fill the window from
                  ; the resume record.
   ld ix,(CURF)
 
@@ -550,9 +538,8 @@ fileEnd:
 
   ld e,(ix+FOFF)
   ld d,0
-  ld hl,WBUF     ; Add the offset to the
-                 ; window's start.
-  add hl,de
+  add hl,de      ; HL was the window's
+                 ; start.
   jp newLine     ; HL is the parent's
                  ; next line.
 
@@ -564,19 +551,18 @@ fileEnd:
 
 spinStep:
   push af        ; The caller's flags.
-  ld a,(SPINTICK)
-  inc a          ; Eight-bit wrap keeps
-                 ; the same cadence.
-  ld (SPINTICK),a
-  and 7          ; Only one in eight
-                 ; records prints.
-  cp 1
-  jr nz,.done
   push bc        ; BDOS may change the
                  ; main registers.
   push de
   push hl
-  ld a,(SPINTICK)
+  ld hl,SPINTICK
+  inc (hl)       ; Eight-bit wrap keeps
+                 ; the same cadence.
+  ld a,(hl)
+  and 7          ; Only one in eight
+  dec a          ; records prints.
+  jr nz,.done
+  ld a,(hl)
   rrca           ; Record eighths select
                  ; the next mark.
   rrca
@@ -594,13 +580,9 @@ spinStep:
   ld a,1
   ld (SPINON),a  ; spinClr now owns a
                  ; visible character.
-  pop hl
-  pop de
-  pop bc
 
 .done:
-  pop af
-  ret
+  jp popRet      ; The registers back.
 
 ; spinClr erases only a shown mark.
 ; Call before messages, and before

@@ -14,6 +14,7 @@ for a in "$@"; do
   esac
 done
 node tools/house.mjs tas/src/*.asm
+node tools/msgs.mjs --check
 mkdir -p build/tas dist
 node tools/tas.mjs tas/src tas.asm TAS.COM --to build/tas
 node tools/dbg-sym.mjs build/tas/TAS.TBG build/tas/TAS.SYM

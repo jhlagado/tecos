@@ -6,29 +6,19 @@
 ; Handlers by directive number; 0
 ; is EQU.
 
-DIRTAB:   DW    doBad
+DIRTAB:   DW    erUnk   ; 0, EQU with no
+                        ; name.
   DW doOrg
   DW doDb
   DW doDw        ; 3, DW.
   DW doDs        ; 4, DS.
   DW doAlign     ; 5, ALIGN.
-  DW doCstr      ; 6, CSTR.
-  DW doPstr      ; 7, PSTR.
-  DW doIstr      ; 8, ISTR.
-  DW doIncb      ; 9, INCBIN.
+  DW alone       ; 6, CSTR.
+  DW alone       ; 7, PSTR.
+  DW alone       ; 8, ISTR.
+  DW erDir       ; 9, INCBIN: not
+                 ; supported.
   DW stmtEnd     ; 10, END: no output.
-
-; doBad: EQU with no name before it
-; reaches the directive table.
-
-doBad:
-  jp erUnk
-
-; doIncb reports the unsupported
-; directive error for INCBIN.
-
-doIncb:
-  jp erDir
 
 ; doOrg sets the cursor. Before any byte
 ; exists it only moves the base address,
@@ -38,13 +28,7 @@ doIncb:
 ; in the output.
 
 doOrg:
-  call tsS
-  call exprCon
-  call tsD0
-  ld a,b         ; A driver cannot move
-                 ; by a relocatable.
-  call absQ      ; Kinds must be
-                 ; absolute in a driver.
+  call conAbs
   push hl
   ld hl,(PTR)    ; Has anything been
                  ; emitted or reserved
@@ -96,14 +80,7 @@ doOrg:
 ; are emitted.
 
 doDs:
-  call tsS
-  call exprCon
-  call tsD0
-  ld a,b         ; A driver's sizes
-                 ; cannot depend on its
-                 ; page.
-  call absQ      ; A kind is refused in
-                 ; a driver.
+  call conAbs
   ld b,d
   ld c,e         ; BC is the count.
   ld a,b
@@ -199,9 +176,7 @@ fill:
 ; be absolute.
 
 doAlign:
-  call tsS
-  call exprCon
-  call tsD0
+  call con0
   ld a,c
   or a
   jp nz,erRng    ; A negative boundary
@@ -251,7 +226,7 @@ doAlign:
                  ; emitted.
   call hxGap     ; HEX reserves this
                  ; implicit padding.
-  jp fillD
+  jr fillD
 
 ; modu16 sets HL to DE modulo BC, both
 ; unsigned, by restoring division.
@@ -291,6 +266,21 @@ modu16:
   jr nz,.loop    ; Sixteen rounds of the
                  ; division.
   ret
+
+; con0 reads a directive's constant: DE
+; its value, B its kind. conAbs refuses
+; a kind in a driver as well, for ORG
+; and DS: a driver cannot move, or size
+; a space, by its page.
+
+con0:
+  call tsS
+  call exprCon
+  jp tsD0
+
+conAbs:
+  call con0
+  ld a,b
 
 ; absQ takes a value's kind in A. A
 ; driver build refuses anything but
@@ -350,16 +340,9 @@ doDb:
   ld (de),a      ; Its low byte goes
                  ; out, whatever the
                  ; range.
-  inc b          ; Only a non-absolute
-                 ; value can need a
-                 ; mark.
-  dec b          ; Z if absolute.
   ld a,FK_TRNC
-  call nz,markF
-  ld de,(PTR)
-  inc de
-  ld (PTR),de    ; The cursor passes the
-                 ; byte.
+  call markF     ; Only a non-absolute
+                 ; value takes a mark.
   jr .next
 
 .fwd:
@@ -371,12 +354,10 @@ doDb:
                  ; is defined.
   ld a,FK_TRNC
   call pendData
-  ld hl,(PTR)
-  inc hl
-  ld (PTR),hl    ; The cursor passes the
-                 ; byte.
 
 .next:
+  call adv1      ; The cursor passes the
+                 ; byte.
   call tsItB
   pop hl         ; The source pointer
                  ; again.
@@ -408,7 +389,12 @@ doDw:
   push hl
   bit 7,b        ; Bit 7 of the kind: a
                  ; forward reference.
-  jr nz,.fwd
+  jr z,.put
+  ld de,0        ; The field waits for
+                 ; the symbol with
+                 ; zeros.
+
+.put:
   ld hl,(PTR)
   ld (hl),e      ; Words are
                  ; little-endian in the
@@ -420,28 +406,14 @@ doDw:
                  ; for a driver's mark.
   ld (PTR),hl    ; The cursor moves past
                  ; both.
-  inc b          ; Only a non-absolute
-                 ; value can need a
-                 ; mark.
-  dec b          ; Z if absolute.
   ld a,FK_WORD
-  call nz,markF
+  bit 7,b
+  jr nz,.fwd
+  call markF     ; Only a non-absolute
+                 ; value takes a mark.
   jr .next
 
 .fwd:
-  ld hl,(PTR)    ; The field waits for
-                 ; the symbol with
-                 ; zeros.
-  xor a
-  ld (hl),a      ; Placeholders, both
-                 ; bytes.
-  inc hl
-  ld (hl),a
-  inc hl
-  ld de,(PTR)
-  ld (PTR),hl    ; The cursor moves past
-                 ; both.
-  ld a,FK_WORD
   call pendData
 
 .next:
@@ -495,33 +467,20 @@ pendData:
                  ; together.
   jp pendH       ; Queues the reference.
 
-; doCstr, doPstr and doIstr handle one
-; string on a statement, each with its
-; own ending mode for string: 1 a zero,
+; CSTR, PSTR and ISTR take one string
+; on a statement, each with its own
+; ending mode for string: 1 a zero,
 ; 2 a leading count, 3 bit 7 set on
 ; the last byte.
 
-doCstr:
-  ld a,1         ; Mode 1 for string.
-  jr alone
-
-; doPstr is PSTR, with a count before
-; the text.
-
-doPstr:
-  ld a,2         ; Mode 2 for string.
-  jr alone
-
-; doIstr is ISTR, with bit 7 on the
-; last byte.
-
-doIstr:
-  ld a,3         ; Mode 3 for string.
-
 ; alone requires the one quoted string,
-; A its mode, and ends the statement.
+; and ends the statement. CSTR, PSTR and
+; ISTR come here from DIRTAB with A
+; twice their number, 12 to 16.
 
 alone:
+  rrca           ; Their mode, 1 to 3.
+  sub 5
   ld b,a         ; B is the mode over
                  ; skipB.
   call skipB     ; The quote must come
@@ -603,8 +562,4 @@ waitData:
   ld (WAITC),a
 
 .done:
-  pop hl
-  pop de
-  pop bc
-  pop af
-  ret
+  jp popRet      ; All four back.

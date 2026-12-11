@@ -151,32 +151,23 @@ eval:
                  ; fixed places.
   ld (VR),de     ; Right value, fixed
                  ; place.
-  ld a,c
-  ld (VR+2),a    ; Top byte, then kind.
-  ld a,b
-  ld (KR),a
+  ld (VR+2),bc   ; Top byte, then kind.
   pop bc         ; Left kind and top
                  ; byte, as they were
                  ; pushed.
   pop de
   ld (VL),de
-  ld a,c
-  ld (VL+2),a    ; Left value, fixed
+  ld (VL+2),bc   ; Left value, fixed
                  ; place.
-  ld a,b
-  ld (KL),a
   push hl        ; arith's routines use
                  ; HL.
   call arith
   pop hl
   ld de,(VR)     ; The result continues
                  ; as the left value.
-  ld a,(VR+2)
-  ld c,a
-  ld a,(KR)      ; BC holds top byte and
+  ld bc,(VR+2)   ; BC holds top byte and
                  ; kind as it does
                  ; always.
-  ld b,a
   jr .loop       ; Look for a further
                  ; operator at this
                  ; level.
@@ -195,20 +186,14 @@ eval:
 ; Keeps BC, DE and HL.
 
 opFind:
+  cp '%'         ; Every operator sorts
+  jr c,.none     ; at % or above: space,
+                 ; line end and other
+                 ; low bytes.
   cp ','         ; A comma ends most
                  ; expressions.
   jr z,.none     ; So it is tested
                  ; first.
-  cp ')'         ; A closing bracket is
-                 ; a delimiter too.
-  jr z,.none
-  cp ';'         ; So is the start of a
-                 ; comment.
-  jr z,.none
-  cp '%'         ; Every operator sorts
-                 ; at % or above.
-  jr c,.none     ; Space, line end and
-                 ; other low bytes.
   push hl        ; Everything else is
                  ; searched for in
                  ; OPTAB.
@@ -343,6 +328,8 @@ unary:
   call unKind    ; Kind first, as the
                  ; value does not affect
                  ; it.
+
+.cpl:
   ld a,e
   cpl
   ld e,a
@@ -369,20 +356,12 @@ unary:
                  ; could reach the heap.
   call unary
   call unKind    ; As for complement.
-  xor a          ; Negate all 24
-                 ; bits.
-  sub e          ; There is no overflow
-                 ; test.
-  ld e,a
-  ld a,0         ; LD keeps the borrow
-                 ; for the middle byte.
-  sbc a,d
-  ld d,a
-  ld a,0         ; And again for the top
-                 ; byte.
-  sbc a,c
-  ld c,a
-  ret
+  ld a,d         ; Negate all 24 bits:
+  or e           ; less one, then the
+  dec de         ; complement. There is
+  jr nz,.cpl     ; no overflow test.
+  dec c          ; The borrow from DE.
+  jr .cpl
 
 ; unKind sets a value's kind after unary
 ; minus or not. A forward value cannot
@@ -437,11 +416,8 @@ primary:
   cp 'A'         ; Digits sort below
                  ; letters.
   jp c,number
-  xor a          ; A global name.
-  ld (PRIVF),a   ; Select global-symbol
-                 ; lookup.
-  call getName   ; Reads the name,
-                 ; folded and hashed.
+  xor a          ; A global name, read
+  call getNmA    ; folded and hashed.
   ld a,(NAMLEN)  ; LOW and HIGH have
                  ; three and four
                  ; letters.
@@ -558,8 +534,6 @@ primary:
   or c           ; The transform joins
                  ; the kind.
   ld b,a
-  ld c,0         ; The addend's sign is
-                 ; worked out afresh.
   ld a,e         ; The transform left it
                  ; alone.
   rlca
@@ -584,10 +558,8 @@ primary:
   call nameQ     ; The name after the
                  ; period must start
                  ; well.
-  ld a,1
-  ld (PRIVF),a   ; Select private-symbol
-                 ; lookup.
-  call getName
+  ld a,1         ; A private name.
+  call getNmA
   jr symVal
 
 .dollar:

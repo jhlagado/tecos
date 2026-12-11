@@ -68,8 +68,7 @@ dbgPut:
   ld de,DBGBUF
   ld (DBGP),de   ; The buffer starts
                  ; again.
-  ld c,FBDMA
-  call wBdos     ; The record is sent
+  call dma       ; The record is sent
                  ; from the buffer's
                  ; start.
   ld de,DBGFCB
@@ -109,15 +108,11 @@ seal:
   call here      ; The image's end,
                  ; exclusive.
   ld (DBGENDA),de
-  ld hl,(PTR)    ; What is still in
-                 ; memory is summed now.
-
-; A slide has summed what went before.
-
-  ld de,(IMGBASE)
-  or a
-  sbc hl,de      ; HL is the bytes the
-                 ; window still holds.
+  call lenOf     ; HL the bytes the
+                 ; window still holds,
+                 ; summed now. A slide
+                 ; has summed what went
+                 ; before.
   ld b,h         ; BC counts them for
                  ; sumImg.
   ld c,l

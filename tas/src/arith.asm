@@ -29,19 +29,8 @@ arith:
 ; number A from .tab.
 
 arith2:
-  add a,a
-  ld e,a         ; The table holds
-                 ; words.
-  ld d,0
-  ld hl,.tab
-  add hl,de
-  ld e,(hl)
-  inc hl         ; Fetch the routine's
-                 ; address.
-  ld d,(hl)
-  ex de,hl
-  jp (hl)        ; The routine returns
-                 ; to arith's caller.
+  ld de,.tab     ; Its routine returns
+  jp swJp        ; to arith's caller.
 
 ; 0, or: numbered as OPTAB numbers them.
 
@@ -340,6 +329,10 @@ copyV:
 
 copyR:
   ld de,VR
+
+; mv3 moves three bytes, HL to DE.
+
+mv3:
   ld bc,3
   ldir
   ret
@@ -499,6 +492,11 @@ opMul:
 .done:
   ld hl,VA       ; The sum, signed by
                  ; the operands' signs.
+
+; mulEnd gives the result HL, signed as
+; the two operands' signs give.
+
+mulEnd:
   call copyR
   ld a,(XSIGN)   ; The product is
                  ; negative if signs
@@ -520,10 +518,8 @@ opDiv:
   call divide
   ld hl,VQ       ; Quotient magnitude to
                  ; the result.
-  call copyR
-  ld a,(XSIGN)   ; Signed as the two
-                 ; operands' signs give.
-  jr signV
+  jr mulEnd      ; Signed as for a
+                 ; product.
 
 ; opRem gives the remainder, signed by
 ; the dividend.
@@ -596,9 +592,7 @@ divide:
                  ; VT holds the new
                  ; remainder.
   ld de,VA
-  ld bc,3        ; VA takes the trial's
-                 ; three bytes.
-  ldir
+  call mv3
   ld hl,VQ       ; And the new quotient
                  ; bit is 1.
   set 0,(hl)

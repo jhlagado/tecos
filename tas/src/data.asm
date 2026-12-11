@@ -6,7 +6,7 @@
 ; A page past the code:
 ; the root checks it.
 
-BSS0      EQU   $3C00
+BSS0      EQU   $3800
 
 ; The class table: a page.
 
@@ -238,53 +238,48 @@ OPID      EQU   OPLV+1
 
 OPX       EQU   OPID+1
 
-; The left kind.
-
-KL        EQU   OPX+1
-
-; The right kind.
-
-KR        EQU   KL+1
-
 ; A definition's top byte.
 
-DEFX      EQU   KR+1
+DEFX      EQU   OPX+1
 
 ; Its kind.
 
 DEFK      EQU   DEFX+1
 
+; The opcode a shared form list's forms
+; add, or 0.
+
+OPDL      EQU   DEFK+1
+
 ; The error.
 
-ERRNO     EQU   DEFK+1
+ERRNO     EQU   OPDL+1
 
 ; Where an error's line is kept.
 
 ERRTP     EQU   ERRNO+1
 
-; Printing past leading zeros.
-
-PRSEEN    EQU   ERRTP+2
-
 ; The left operand's sign.
 
-LSIGN     EQU   PRSEEN+1
+LSIGN     EQU   ERRTP+2
 
 ; XOR of the operand signs.
 
 XSIGN     EQU   LSIGN+1
 
-; The left value.
+; The left value, then its kind; the
+; right value, and the result, then its
+; kind: each kind beside its value, so
+; both move as two words.
 
 VL        EQU   XSIGN+1
-
-; The right value, and the result.
-
-VR        EQU   VL+3
+KL        EQU   VL+3
+VR        EQU   KL+1
+KR        EQU   VR+3
 
 ; A sum or remainder.
 
-VA        EQU   VR+3
+VA        EQU   KR+1
 
 ; A quotient.
 
@@ -418,13 +413,18 @@ HXCOUNT   EQU   HXROW+2
 HXSUM     EQU   HXCOUNT+1
 HXOP      EQU   HXSUM+1
 HXFCB     EQU   HXOP+2
-HXIN      EQU   HXFCB+36
+
+; The HEX writer runs after the last
+; source line, so its buffers lie over
+; the idle source window.
+
+HXIN      EQU   WBUF
 HXOUT     EQU   HXIN+128
 HXDATA    EQU   HXOUT+128
 
 ; Source records and a visible mark.
 
-SPINTICK  EQU   HXDATA+16
+SPINTICK  EQU   HXFCB+36
 SPINON    EQU   SPINTICK+1
 ; The program file's writer, tbg.asm.
 

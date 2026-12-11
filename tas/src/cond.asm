@@ -15,7 +15,7 @@ pctOth:
   call tsVerb    ; The line is kept as
                  ; it is.
   dec a
-  jp z,doIf      ; wordNo numbers the
+  jr z,doIf      ; wordNo numbers the
                  ; words in PpWords from
                  ; 1.
   dec a

@@ -130,14 +130,8 @@ splNew:
 ; name, for a fresh open.
 
 splClr:
-  ld hl,SPLFCB+12
-  ld b,36-12
-
-.zero:
-  ld (hl),0
-  inc hl
-  djnz .zero
-  ret
+  ld de,SPLFCB+12   ; Past the name.
+  jp clr24
 
 ; splPut adds A to the spool. Keeps all
 ; registers but A and the flags.
@@ -177,8 +171,8 @@ splWr:
 splIO:
   push bc
   ld de,SPLBUF
-  ld c,FBDMA
-  call wBdos
+  call dma       ; Records pass through
+                 ; SPLBUF.
   pop bc
   ld de,SPLFCB
   jp wBdos
@@ -344,8 +338,8 @@ tsText:
 .last:
   ex de,hl
   pop de
-  call fdText
-  jp tsRec
+  call fdText    ; Into tsRec, which
+                 ; follows.
 
 ; tsRec writes a record, its length then
 ; the head from HDBUF and the fields
@@ -416,9 +410,7 @@ tsRec:
 tsMark:
   ld hl,TPOS
   ld de,LSTART
-  ld bc,3
-  ldir
-  ret
+  jp mv3         ; Three bytes.
 
 ; tsLine0 starts a line, HL at its first
 ; character past blanks. Keeps all
@@ -602,11 +594,8 @@ tsEnd:
 ; registers.
 
 tsEnd0:
-  call here
-  ld hl,(STA)
-  ex de,hl
-  or a
-  sbc hl,de
+  call staOff    ; HL is the offset from
+                 ; the start.
   push hl        ; Its bytes.
   call tsChk
   ld a,(STKIND)
@@ -693,8 +682,7 @@ tsChk:
 .make:
   ld hl,LSTART
   ld de,LCHK
-  ld bc,3
-  ldir
+  call mv3       ; Three bytes.
   xor a
   ld (SINCE),a
   ld hl,(NCHK)
@@ -1058,11 +1046,7 @@ tsVerb:
   call tsText
 
 .out:
-  pop hl
-  pop de
-  pop bc
-  pop af
-  ret
+  jp popRet      ; The registers back.
 
 ; tsPath builds an include's record, HL
 ; past the closing quote of the path at

@@ -82,10 +82,9 @@ stmt:
                  ; private name.
 
 .name:
-  ld (PRIVF),a   ; PRIVF selects the
-                 ; symbol table used
-                 ; by lookup.
-  call getName
+  call getNmA    ; PRIVF from A, which
+                 ; selects the symbol
+                 ; table, and the name.
   call tsName    ; The name, folded,
                  ; into NAMBUF.
   call skipB     ; What follows the
@@ -194,13 +193,12 @@ doLabel:
                  ; what waits on the
                  ; name.
   pop hl         ; The source again.
-  call skipB     ; Anything after the
+  call eolSk     ; Anything after the
                  ; label?
-  call eolQ
   jr nz,piece    ; A label alone on its
                  ; line:
   call tsLabel   ; its record.
-  jp lineEnd
+  jr lineEnd
 
 ; piece reads an operation after a label
 ; or a backslash, HL at its name. Only
@@ -240,20 +238,30 @@ operate:
                  ; to doIns.
   and $7F        ; The directive's
                  ; number.
-  add a,a        ; DIRTAB holds a word
-                 ; for each.
-  ld e,a
-  ld d,0         ; DE is the offset.
+  ld de,DIRTAB
+
+; swJp jumps to word A of the table at
+; DE. Keeps HL.
+
+swJp:
   push hl        ; The source waits.
-  ld hl,DIRTAB
+  call tabW
+  pop hl         ; The source again.
+  push de        ; Returning goes to the
+  ret            ; handler.
+
+; tabW reads word A of the table at DE
+; into DE. Changes HL.
+
+tabW:
+  add a,a        ; A word for each.
+  ld l,a
+  ld h,0         ; HL is the offset.
   add hl,de      ; HL at the handler's
                  ; word.
   ld e,(hl)
   inc hl
-  ld d,(hl)      ; DE is the handler.
-  pop hl         ; The source again.
-  push de        ; Returning goes to the
-                 ; handler.
+  ld d,(hl)      ; DE is the word.
   ret
 
 ; stmtEnd is where every statement
@@ -355,12 +363,17 @@ roomQ:
 ; byte; anything else is an error.
 
 endQ:
-  call skipB
-  call eolQ      ; Z: nothing else is on
+  call eolSk     ; Z: nothing else is on
                  ; the line.
   ret z
   jp erText      ; Text that does not
                  ; belong.
+
+; eolSk passes blanks, then tests the
+; byte there as eolQ does.
+
+eolSk:
+  call skipB
 
 ; eolQ tests the byte in A: Z if it ends
 ; the code on a line, that is a comment,
@@ -460,8 +473,8 @@ skipLn:
 
 mnLook:
   ld a,(NAMLEN)
-  cp 7           ; No operation has more
-                 ; than six letters.
+  sub 2          ; Every operation has
+  cp 5           ; two to six letters.
   jr nc,.none
   ld a,(NAMBUF)  ; Every operation
                  ; starts with a letter.
@@ -471,30 +484,19 @@ mnLook:
   jr nc,.none    ; Not a letter: no
                  ; operation.
   push hl        ; The source waits.
-  add a,a        ; MnIdx holds a word
-                 ; for each letter.
-  ld e,a
-  ld d,0         ; DE is the offset.
-  ld hl,MnIdx
-  add hl,de      ; HL at the letter's
-                 ; word.
-  ld e,(hl)
-  inc hl
-  ld d,(hl)      ; DE at the letter's
-                 ; first entry.
+  ld de,MnIdx    ; DE at the letter's
+  call tabW      ; first entry.
 
 .entry:
-  ld a,(de)      ; The entry's first
-                 ; character.
-  ld hl,NAMBUF
-  and $7F        ; Bit 7 may mark a
-                 ; one-letter name's
-                 ; end.
-  cp (hl)        ; A different letter
-                 ; ends the search.
-  jr nz,.miss    ; Entries for the next
-                 ; letter have begun.
+  ld a,(de)      ; Entries hold the name
+                 ; past its first
+                 ; letter.
+  or a           ; A zero ends the
+  jr z,.miss     ; letter's entries.
+  ld hl,NAMBUF+1
   ld a,(NAMLEN)
+  dec a          ; Less the first
+                 ; letter.
   ld b,a         ; B counts the name's
                  ; characters.
 
@@ -543,6 +545,12 @@ mnLook:
                  ; directive, which has
                  ; no forms.
   jp m,.entry    ; On to the next entry.
+  bit 6,a        ; Bit 6: a shared list,
+  jr z,.forms    ; named by one byte.
+  inc de
+  jr .entry
+
+.forms:
   ld c,a         ; Three bytes for each
                  ; form.
   add a,a
@@ -649,8 +657,7 @@ percent:
   call incName
   call tsPath    ; Into INCFCB, with any
                  ; directory dropped.
-  call skipB
-  call eolQ      ; Only a comment may
+  call eolSk     ; Only a comment may
                  ; follow the name.
   jp nz,erIncl   ; Text after the name.
   call eolNext   ; The parent resumes at

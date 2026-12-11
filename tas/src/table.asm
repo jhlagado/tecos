@@ -1,16 +1,20 @@
 ; The instruction table. Each entry is
-; the name with bit 7 on its last byte,
-; a count of forms, or 80h plus a
-; directive's number, then three bytes a
-; form. The first class byte holds its
-; opcode bit position in bits 5-6 and
-; the CB flag in bit 7. The second holds
-; its position and the ED flag. The
-; third byte is the opcode. The first
-; matching form is used. Narrower forms
-; precede overlapping alternatives.
-; Within each initial-letter group,
-; common mnemonics come first.
+; the name less its first letter, which
+; MnIdx has chosen, bit 7 on its last
+; byte; then a count of forms, or 80h
+; plus a directive's number, or 40h plus
+; the offset of a shared list in ShForms
+; and the opcode added to its forms'.
+; Then three bytes a form. The first
+; class byte holds its opcode bit
+; position in bits 5-6 and the CB flag
+; in bit 7. The second holds its
+; position and the ED flag. The third
+; byte is the opcode. The first matching
+; form is used. Narrower forms precede
+; overlapping alternatives. Within each
+; initial-letter group, common mnemonics
+; come first, and a zero ends the group.
 
 ; The first entry for each letter.
 
@@ -20,32 +24,33 @@ MnIdx:
   DW MNLC        ; Names starting C.
   DW MNLD        ; Names starting D.
   DW MNLE        ; Names starting E.
-  DW MNLH        ; Names starting F.
-  DW MNLH        ; Names starting G.
+  DW MNLZ        ; No name starts F.
+  DW MNLZ        ; No name starts G.
   DW MNLH        ; Names starting H.
   DW MNLI        ; Names starting I.
   DW MNLJ        ; Names starting J.
-  DW MNLL        ; Names starting K.
+  DW MNLZ        ; No name starts K.
   DW MNLL        ; Names starting L.
-  DW MNLN        ; Names starting M.
+  DW MNLZ        ; No name starts M.
   DW MNLN        ; Names starting N.
   DW MNLO        ; Names starting O.
   DW MNLP        ; Names starting P.
-  DW MNLR        ; Names starting Q.
+  DW MNLZ        ; No name starts Q.
   DW MNLR        ; Names starting R.
   DW MNLS        ; Names starting S.
-  DW MNLX        ; Names starting T.
-  DW MNLX        ; Names starting U.
-  DW MNLX        ; Names starting V.
-  DW MNLX        ; Names starting W.
+  DW MNLZ        ; No name starts T.
+  DW MNLZ        ; No name starts U.
+  DW MNLZ        ; No name starts V.
+  DW MNLZ        ; No name starts W.
   DW MNLX        ; Names starting X.
-  DW MNLZ        ; Names starting Y.
-  DW MNLZ        ; Names starting Z.
+  DW MNLZ        ; No name starts Y.
+  DW MNLZ        ; No name starts Z.
 
 ; The entries.
 
 MnTab:
-MNLA:     ISTR  "ADD"
+MNLA:
+  ISTR "DD"      ; ADD.
   DB 3           ; 3 forms.
 
 ; ADD A,r
@@ -59,25 +64,9 @@ MNLA:     ISTR  "ADD"
 ; ADD HL,rr
 
   DB $03,$64,$09
-  ISTR "AND"
-  DB 4           ; 4 forms.
-
-; AND A,r
-
-  DB $02,$21,$A0
-
-; AND r
-
-  DB $21,$00,$A0
-
-; AND A,n
-
-  DB $02,$15,$E6
-
-; AND n
-
-  DB $15,$00,$E6
-  ISTR "ADC"
+  ISTR "ND"      ; AND.
+  DB $40+8,$20   ; Shared: ALU.
+  ISTR "DC"      ; ADC.
   DB 3           ; 3 forms.
 
 ; ADC A,r
@@ -91,16 +80,18 @@ MNLA:     ISTR  "ADD"
 ; ADC HL,rr
 
   DB $0F,$E4,$4A
-  ISTR "ALIGN"
+  ISTR "LIGN"    ; ALIGN.
   DB $85         ; A directive, number
                  ; 5.
-MNLB:     ISTR  "BIT"
-  DB 1
+  DB 0           ; The end of A's.
 
-; BIT b,r
+MNLB:
+  ISTR "IT"      ; BIT.
+  DB $40+25,$40  ; Shared: bit.
+  DB 0           ; The end of B's.
 
-  DB $DA,$21,$40
-MNLC:     ISTR  "CALL"
+MNLC:
+  ISTR "ALL"     ; CALL.
   DB 2           ; 2 forms.
 
 ; CALL nn
@@ -110,64 +101,27 @@ MNLC:     ISTR  "CALL"
 ; CALL cc,nn
 
   DB $51,$16,$C4
-  ISTR "CP"
-  DB 4           ; 4 forms.
-
-; CP A,r
-
-  DB $02,$21,$B8
-
-; CP r
-
-  DB $21,$00,$B8
-
-; CP A,n
-
-  DB $02,$15,$FE
-
-; CP n
-
-  DB $15,$00,$FE
-  ISTR "CCF"
-  DB 1
-
-; CCF
-
-  DB $00,$00,$3F
-  ISTR "CPD"
-  DB 1
-
-; CPD
-
-  DB $00,$80,$A9
-  ISTR "CPDR"
-  DB 1
-
-; CPDR
-
-  DB $00,$80,$B9
-  ISTR "CPI"
-  DB 1
-
-; CPI
-
-  DB $00,$80,$A1
-  ISTR "CPIR"
-  DB 1
-
-; CPIR
-
-  DB $00,$80,$B1
-  ISTR "CPL"
-  DB 1
-
-; CPL
-
-  DB $00,$00,$2F
-  ISTR "CSTR"
+  ISTR "P"       ; CP.
+  DB $40+8,$38   ; Shared: ALU.
+  ISTR "CF"      ; CCF.
+  DB $40+0,$3F   ; Shared: plain.
+  ISTR "PD"      ; CPD.
+  DB $40+4,$A9   ; Shared: ED.
+  ISTR "PDR"     ; CPDR.
+  DB $40+4,$B9   ; Shared: ED.
+  ISTR "PI"      ; CPI.
+  DB $40+4,$A1   ; Shared: ED.
+  ISTR "PIR"     ; CPIR.
+  DB $40+4,$B1   ; Shared: ED.
+  ISTR "PL"      ; CPL.
+  DB $40+0,$2F   ; Shared: plain.
+  ISTR "STR"     ; CSTR.
   DB $86         ; A directive, number
                  ; 6.
-MNLD:     ISTR  "DEC"
+  DB 0           ; The end of C's.
+
+MNLD:
+  ISTR "EC"      ; DEC.
   DB 2           ; 2 forms.
 
 ; DEC r
@@ -177,45 +131,36 @@ MNLD:     ISTR  "DEC"
 ; DEC rr
 
   DB $64,$00,$0B
-  ISTR "DB"
+  ISTR "B"       ; DB.
   DB $82         ; A directive, number
                  ; 2.
-  ISTR "DW"
+  ISTR "W"       ; DW.
   DB $83         ; A directive, number
                  ; 3.
-  ISTR "DS"
+  ISTR "S"       ; DS.
   DB $84         ; A directive, number
                  ; 4.
-  ISTR "DAA"
-  DB 1
-
-; DAA
-
-  DB $00,$00,$27
-  ISTR "DI"
-  DB 1
-
-; DI
-
-  DB $00,$00,$F3
-  ISTR "DJNZ"
-  DB 1
+  ISTR "AA"      ; DAA.
+  DB $40+0,$27   ; Shared: plain.
+  ISTR "I"       ; DI.
+  DB $40+0,$F3   ; Shared: plain.
+  ISTR "JNZ"     ; DJNZ.
+  DB 1           ; 1 form.
 
 ; DJNZ e
 
   DB $19,$00,$10
-MNLE:     ISTR  "EI"
-  DB 1
+  DB 0           ; The end of D's.
 
-; EI
-
-  DB $00,$00,$FB
-  ISTR "END"
+MNLE:
+  ISTR "I"       ; EI.
+  DB $40+0,$FB   ; Shared: plain.
+  ISTR "ND"      ; END.
   DB $8A         ; Directive 10: no-op.
-  ISTR "EQU"
+  ISTR "QU"      ; EQU.
   DB $80         ; A directive, number
                  ; 0.
-  ISTR "EX"
+  ISTR "X"       ; EX.
   DB 3           ; 3 forms.
 
 ; EX DE,HL
@@ -229,19 +174,17 @@ MNLE:     ISTR  "EI"
 ; EX (SP),HL
 
   DB $09,$03,$E3
-  ISTR "EXX"
-  DB 1
+  ISTR "XX"      ; EXX.
+  DB $40+0,$D9   ; Shared: plain.
+  DB 0           ; The end of E's.
 
-; EXX
+MNLH:
+  ISTR "ALT"     ; HALT.
+  DB $40+0,$76   ; Shared: plain.
+  DB 0           ; The end of H's.
 
-  DB $00,$00,$D9
-MNLH:     ISTR  "HALT"
-  DB 1
-
-; HALT
-
-  DB $00,$00,$76
-MNLI:     ISTR  "INC"
+MNLI:
+  ISTR "NC"      ; INC.
   DB 2           ; 2 forms.
 
 ; INC r
@@ -251,7 +194,7 @@ MNLI:     ISTR  "INC"
 ; INC rr
 
   DB $64,$00,$03
-  ISTR "IM"
+  ISTR "M"       ; IM.
   DB 3           ; 3 forms.
 
 ; IM 0
@@ -265,7 +208,7 @@ MNLI:     ISTR  "INC"
 ; IM 2
 
   DB $1E,$80,$5E
-  ISTR "IN"
+  ISTR "N"       ; IN.
   DB 2           ; 2 forms.
 
 ; IN A,(n)
@@ -275,37 +218,24 @@ MNLI:     ISTR  "INC"
 ; IN r,(C)
 
   DB $54,$8A,$40
-  ISTR "INCBIN"
+  ISTR "NCBIN"   ; INCBIN.
   DB $89         ; A directive, number
                  ; 9.
-  ISTR "IND"
-  DB 1
-
-; IND
-
-  DB $00,$80,$AA
-  ISTR "INDR"
-  DB 1
-
-; INDR
-
-  DB $00,$80,$BA
-  ISTR "INI"
-  DB 1
-
-; INI
-
-  DB $00,$80,$A2
-  ISTR "INIR"
-  DB 1
-
-; INIR
-
-  DB $00,$80,$B2
-  ISTR "ISTR"
+  ISTR "ND"      ; IND.
+  DB $40+4,$AA   ; Shared: ED.
+  ISTR "NDR"     ; INDR.
+  DB $40+4,$BA   ; Shared: ED.
+  ISTR "NI"      ; INI.
+  DB $40+4,$A2   ; Shared: ED.
+  ISTR "NIR"     ; INIR.
+  DB $40+4,$B2   ; Shared: ED.
+  ISTR "STR"     ; ISTR.
   DB $88         ; A directive, number
                  ; 8.
-MNLJ:     ISTR  "JP"
+  DB 0           ; The end of I's.
+
+MNLJ:
+  ISTR "P"       ; JP.
   DB 3           ; 3 forms.
 
 ; JP (HL)
@@ -319,7 +249,7 @@ MNLJ:     ISTR  "JP"
 ; JP cc,nn
 
   DB $51,$16,$C2
-  ISTR "JR"
+  ISTR "R"       ; JR.
   DB 2           ; 2 forms.
 
 ; JR e
@@ -329,7 +259,10 @@ MNLJ:     ISTR  "JP"
 ; JR cc,e
 
   DB $52,$19,$20
-MNLL:     ISTR  "LD"
+  DB 0           ; The end of J's.
+
+MNLL:
+  ISTR "D"       ; LD.
   DB 18          ; 18 forms.
 
 ; LD r,r
@@ -403,76 +336,34 @@ MNLL:     ISTR  "LD"
 ; LD SP,HL
 
   DB $05,$03,$F9
-  ISTR "LDD"
-  DB 1
+  ISTR "DD"      ; LDD.
+  DB $40+4,$A8   ; Shared: ED.
+  ISTR "DDR"     ; LDDR.
+  DB $40+4,$B8   ; Shared: ED.
+  ISTR "DI"      ; LDI.
+  DB $40+4,$A0   ; Shared: ED.
+  ISTR "DIR"     ; LDIR.
+  DB $40+4,$B0   ; Shared: ED.
+  DB 0           ; The end of L's.
 
-; LDD
+MNLN:
+  ISTR "EG"      ; NEG.
+  DB $40+4,$44   ; Shared: ED.
+  ISTR "OP"      ; NOP.
+  DB $40+0,$00   ; Shared: plain.
+  DB 0           ; The end of N's.
 
-  DB $00,$80,$A8
-  ISTR "LDDR"
-  DB 1
-
-; LDDR
-
-  DB $00,$80,$B8
-  ISTR "LDI"
-  DB 1
-
-; LDI
-
-  DB $00,$80,$A0
-  ISTR "LDIR"
-  DB 1
-
-; LDIR
-
-  DB $00,$80,$B0
-MNLN:     ISTR  "NEG"
-  DB 1
-
-; NEG
-
-  DB $00,$80,$44
-  ISTR "NOP"
-  DB 1
-
-; NOP
-
-  DB $00,$00,$00
-MNLO:     ISTR  "OR"
-  DB 4           ; 4 forms.
-
-; OR A,r
-
-  DB $02,$21,$B0
-
-; OR r
-
-  DB $21,$00,$B0
-
-; OR A,n
-
-  DB $02,$15,$F6
-
-; OR n
-
-  DB $15,$00,$F6
-  ISTR "ORG"
+MNLO:
+  ISTR "R"       ; OR.
+  DB $40+8,$30   ; Shared: ALU.
+  ISTR "RG"      ; ORG.
   DB $81         ; A directive, number
                  ; 1.
-  ISTR "OTDR"
-  DB 1
-
-; OTDR
-
-  DB $00,$80,$BB
-  ISTR "OTIR"
-  DB 1
-
-; OTIR
-
-  DB $00,$80,$B3
-  ISTR "OUT"
+  ISTR "TDR"     ; OTDR.
+  DB $40+4,$BB   ; Shared: ED.
+  ISTR "TIR"     ; OTIR.
+  DB $40+4,$B3   ; Shared: ED.
+  ISTR "UT"      ; OUT.
   DB 2           ; 2 forms.
 
 ; OUT (n),A
@@ -482,34 +373,32 @@ MNLO:     ISTR  "OR"
 ; OUT (C),r
 
   DB $0A,$D4,$41
-  ISTR "OUTD"
-  DB 1
+  ISTR "UTD"     ; OUTD.
+  DB $40+4,$AB   ; Shared: ED.
+  ISTR "UTI"     ; OUTI.
+  DB $40+4,$A3   ; Shared: ED.
+  DB 0           ; The end of O's.
 
-; OUTD
-
-  DB $00,$80,$AB
-  ISTR "OUTI"
-  DB 1
-
-; OUTI
-
-  DB $00,$80,$A3
-MNLP:     ISTR  "PUSH"
-  DB 1
+MNLP:
+  ISTR "USH"     ; PUSH.
+  DB 1           ; 1 form.
 
 ; PUSH qq
 
   DB $70,$00,$C5
-  ISTR "POP"
-  DB 1
+  ISTR "OP"      ; POP.
+  DB 1           ; 1 form.
 
 ; POP qq
 
   DB $70,$00,$C1
-  ISTR "PSTR"
+  ISTR "STR"     ; PSTR.
   DB $87         ; A directive, number
                  ; 7.
-MNLR:     ISTR  "RET"
+  DB 0           ; The end of P's.
+
+MNLR:
+  ISTR "ET"      ; RET.
   DB 2           ; 2 forms.
 
 ; RET
@@ -519,109 +408,44 @@ MNLR:     ISTR  "RET"
 ; RET cc
 
   DB $51,$00,$C0
-  ISTR "RES"
-  DB 1
-
-; RES b,r
-
-  DB $DA,$21,$80
-  ISTR "RETI"
-  DB 1
-
-; RETI
-
-  DB $00,$80,$4D
-  ISTR "RETN"
-  DB 1
-
-; RETN
-
-  DB $00,$80,$45
-  ISTR "RL"
-  DB 1
-
-; RL r
-
-  DB $A1,$00,$10
-  ISTR "RLA"
-  DB 1
-
-; RLA
-
-  DB $00,$00,$17
-  ISTR "RLC"
-  DB 1
-
-; RLC r
-
-  DB $A1,$00,$00
-  ISTR "RLCA"
-  DB 1
-
-; RLCA
-
-  DB $00,$00,$07
-  ISTR "RLD"
-  DB 1
-
-; RLD
-
-  DB $00,$80,$6F
-  ISTR "RR"
-  DB 1
-
-; RR r
-
-  DB $A1,$00,$18
-  ISTR "RRA"
-  DB 1
-
-; RRA
-
-  DB $00,$00,$1F
-  ISTR "RRC"
-  DB 1
-
-; RRC r
-
-  DB $A1,$00,$08
-  ISTR "RRCA"
-  DB 1
-
-; RRCA
-
-  DB $00,$00,$0F
-  ISTR "RRD"
-  DB 1
-
-; RRD
-
-  DB $00,$80,$67
-  ISTR "RST"
-  DB 1
+  ISTR "ES"      ; RES.
+  DB $40+25,$80  ; Shared: bit.
+  ISTR "ETI"     ; RETI.
+  DB $40+4,$4D   ; Shared: ED.
+  ISTR "ETN"     ; RETN.
+  DB $40+4,$45   ; Shared: ED.
+  ISTR "L"       ; RL.
+  DB $40+21,$10  ; Shared: shift.
+  ISTR "LA"      ; RLA.
+  DB $40+0,$17   ; Shared: plain.
+  ISTR "LC"      ; RLC.
+  DB $40+21,$00  ; Shared: shift.
+  ISTR "LCA"     ; RLCA.
+  DB $40+0,$07   ; Shared: plain.
+  ISTR "LD"      ; RLD.
+  DB $40+4,$6F   ; Shared: ED.
+  ISTR "R"       ; RR.
+  DB $40+21,$18  ; Shared: shift.
+  ISTR "RA"      ; RRA.
+  DB $40+0,$1F   ; Shared: plain.
+  ISTR "RC"      ; RRC.
+  DB $40+21,$08  ; Shared: shift.
+  ISTR "RCA"     ; RRCA.
+  DB $40+0,$0F   ; Shared: plain.
+  ISTR "RD"      ; RRD.
+  DB $40+4,$67   ; Shared: ED.
+  ISTR "ST"      ; RST.
+  DB 1           ; 1 form.
 
 ; RST p
 
   DB $5B,$00,$C7
-MNLS:     ISTR  "SUB"
-  DB 4           ; 4 forms.
+  DB 0           ; The end of R's.
 
-; SUB A,r
-
-  DB $02,$21,$90
-
-; SUB r
-
-  DB $21,$00,$90
-
-; SUB A,n
-
-  DB $02,$15,$D6
-
-; SUB n
-
-  DB $15,$00,$D6
-  ISTR "SBC"
+MNLS:
+  ISTR "UB"      ; SUB.
+  DB $40+8,$10   ; Shared: ALU.
+  ISTR "BC"      ; SBC.
   DB 3           ; 3 forms.
 
 ; SBC A,r
@@ -635,58 +459,78 @@ MNLS:     ISTR  "SUB"
 ; SBC HL,rr
 
   DB $0F,$E4,$42
-  ISTR "SCF"
-  DB 1
+  ISTR "CF"      ; SCF.
+  DB $40+0,$37   ; Shared: plain.
+  ISTR "ET"      ; SET.
+  DB $40+25,$C0  ; Shared: bit.
+  ISTR "LA"      ; SLA.
+  DB $40+21,$20  ; Shared: shift.
+  ISTR "RA"      ; SRA.
+  DB $40+21,$28  ; Shared: shift.
+  ISTR "RL"      ; SRL.
+  DB $40+21,$38  ; Shared: shift.
+  DB 0           ; The end of S's.
 
-; SCF
+MNLX:
+  ISTR "OR"      ; XOR.
+  DB $40+8,$28   ; Shared: ALU.
 
-  DB $00,$00,$37
-  ISTR "SET"
-  DB 1
-
-; SET b,r
-
-  DB $DA,$21,$C0
-  ISTR "SLA"
-  DB 1
-
-; SLA r
-
-  DB $A1,$00,$20
-  ISTR "SRA"
-  DB 1
-
-; SRA r
-
-  DB $A1,$00,$28
-  ISTR "SRL"
-  DB 1
-
-; SRL r
-
-  DB $A1,$00,$38
-MNLX:     ISTR  "XOR"
-  DB 4           ; 4 forms.
-
-; XOR A,r
-
-  DB $02,$21,$A8
-
-; XOR r
-
-  DB $21,$00,$A8
-
-; XOR A,n
-
-  DB $02,$15,$EE
-
-; XOR n
-
-  DB $15,$00,$EE
-
-; No name starts Z, and the search ends.
+; The end of X's, and of the letters
+; no name starts with.
 
 MNLZ:     DB    0
+
+; The shared lists, each a count and its
+; forms, with the opcode's bits that
+; vary left 0: added from the entry.
+
+ShForms:
+
+; 0, plain: no operand.
+
+  DB 1
+  DB $00,$00,$00
+
+; 4, ED: no operand, ED.
+
+  DB 1
+  DB $00,$80,$00
+
+; 8, ALU: the ALU's four.
+
+  DB 4
+
+; op A,r
+
+  DB $02,$21,$80
+
+; op r
+
+  DB $21,$00,$80
+
+; op A,n
+
+  DB $02,$15,$C6
+
+; op n
+
+  DB $15,$00,$C6
+
+; 21, shift: a rotate or shift.
+
+  DB 1
+
+; op r
+
+  DB $A1,$00,$00
+
+; 25, bit: BIT, RES and SET.
+
+  DB 1
+
+; op b,r
+
+  DB $DA,$21,$00
 
 ; For classes below C_HL: the operand's
 ; kind, and its code, or FFh for any.

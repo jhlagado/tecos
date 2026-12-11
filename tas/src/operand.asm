@@ -15,7 +15,6 @@ oper:
   xor a          ; Each operand starts
                  ; clear.
   ld (ix+OBARE),a
-  ld (ix+OCODE),a
   ld (ix+OVK),a
   call skipB     ; HL at its first byte.
   cp '('         ; Brackets have their
@@ -48,10 +47,7 @@ oper:
   ret
 
 .expr:
-  call spanS     ; Its text's start.
-  call expr      ; Anything else is an
-                 ; expression.
-  call spanE     ; And its end.
+  call exprSp    ; The value, in C:DE.
   ld a,K_NUM     ; A number, not a
                  ; bracket.
   jr setVal
@@ -71,30 +67,28 @@ opParen:
                  ; expression.
   call indir     ; Sets the record, or
                  ; rejects the word.
-  call skipB     ; What follows the
-                 ; operand.
-
-.close:
-  cp ')'         ; Every form ends with
-                 ; this bracket.
-  jp nz,erExpr   ; The bracket is
-                 ; missing.
-  inc hl         ; The source moves past
-                 ; the bracket.
-  ret
+  jp closeP      ; It must close.
 
 .mem:
-  call spanS
-  call expr      ; The value, in C:DE.
-  call spanE
+  call exprSp    ; The value, in C:DE.
   ld a,K_MEM     ; A memory address or
                  ; port, checked
                  ; by fits.
   call setVal    ; The record now holds
                  ; the value.
-  call skipB     ; What follows the
-                 ; operand.
-  jr .close      ; It must close.
+  jp closeP      ; It must close.
+
+; exprSp reads an expression into C:DE,
+; keeping where its text starts and
+; ends, for the debug fields.
+
+exprSp:
+  ld (ix+OSPS),l
+  ld (ix+OSPS+1),h
+  call expr
+  ld (ix+OSPE),l
+  ld (ix+OSPE+1),h
+  ret
 
 ; setVal stores kind A and the value
 ; C:DE with its kind B in IX's record,
@@ -183,9 +177,7 @@ indir:
   jp nz,erExpr
 
 .dsp:
-  call spanS
-  call expr      ; Starts on the sign.
-  call spanE
+  call exprSp    ; The value, in C:DE.
   ld a,K_R8      ; Still a byte operand.
   jr setVal      ; The record now holds
                  ; the value.

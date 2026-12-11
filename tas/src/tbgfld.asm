@@ -8,6 +8,18 @@
 ; its end and the field's offset in the
 ; statement. Both keep all registers.
 
+; staOff gives HL the cursor's offset
+; from the statement's start. Changes
+; DE.
+
+staOff:
+  call here      ; DE is the cursor.
+  ld hl,(STA)
+  ex de,hl
+  or a
+  sbc hl,de
+  ret
+
 tsS:
   ld (SPS),hl
   ret
@@ -23,11 +35,7 @@ tsOff:
   push af
   push de
   push hl
-  call here
-  ld hl,(STA)
-  ex de,hl
-  or a
-  sbc hl,de
+  call staOff    ; The field's end.
   ld a,l
   ld (FLDOFF),a
   pop hl
@@ -128,11 +136,7 @@ tsFld:
   call nmKeep
   call .work
   call nmBack
-  pop hl
-  pop de
-  pop bc
-  pop af
-  ret
+  jp popRet      ; The registers back.
 
 .work:
   ld hl,(SPE)    ; Blanks at its end go.
@@ -832,11 +836,7 @@ tsStr:
   push bc
   push de
   push hl
-  call here
-  ld hl,(STA)
-  ex de,hl
-  or a
-  sbc hl,de
+  call staOff    ; Its end.
   ld a,(FLDOFF)
   ld e,a
   ld d,0
@@ -844,6 +844,11 @@ tsStr:
   ld a,3*16+FM_STR
   call fdHd
   call fdCount
+
+; popRet restores HL, DE, BC and AF, in
+; that order, and returns.
+
+popRet:
   pop hl
   pop de
   pop bc
@@ -913,7 +918,7 @@ numVal:
   ld l,c
   ld b,a
   ld c,e
-  call digsIn
+  call digits    ; The value, in DE.
   pop af         ; A: the kind.
   ret
 
@@ -932,44 +937,7 @@ numVal:
 .one:
   ld e,a
   ld d,0
-  ld a,3
-  ret
-
-; digits gives DE the value of the B
-; digits at HL in base C.
-
-digsIn:
-  ld de,0
-  inc b
-  jr .next
-
-.dig:
-  ld a,(hl)
-  inc hl
-  or $20
-  sub '0'
-  cp 10
-  jr c,.got
-  sub 'a'-'0'-10
-
-.got:
-  push hl
-  push bc
-  ld hl,0
-  ld b,c
-
-.mul:
-  add hl,de
-  djnz .mul
-  ld e,a
-  ld d,0
-  add hl,de
-  ex de,hl
-  pop bc
-  pop hl
-
-.next:
-  djnz .dig
+  ld a,3         ; The kind: character.
   ret
 
 ; tkPeek gives A the byte at HL, or 0 at
@@ -1374,10 +1342,7 @@ dbgGlob:
   ld a,(TBGC)    ; Comments?
   and 1
   call dbgPut
-  ld hl,(IMGBASE)
-  ld de,(DELTA)
-  or a
-  sbc hl,de
+  call orgOf     ; The origin.
   call dbgWord
   ld hl,(DBGENDA)
   call dbgWord
@@ -1643,17 +1608,3 @@ splGet:
   pop hl
   ret
 
-; spanS notes HL, where an operand's
-; value starts, in the operand at IX;
-; spanE where it ends. Both keep all
-; registers.
-
-spanS:
-  ld (ix+OSPS),l
-  ld (ix+OSPS+1),h
-  ret
-
-spanE:
-  ld (ix+OSPE),l
-  ld (ix+OSPE+1),h
-  ret

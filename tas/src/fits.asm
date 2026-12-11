@@ -63,21 +63,10 @@ fits:
 .spec:
   sub C_HL       ; Number the special
                  ; classes from zero.
-  add a,a        ; Two bytes a routine.
-  push hl        ; HL is kept for the
-                 ; caller.
-  ld e,a
-  ld d,0
-  ld hl,.tab
-  add hl,de      ; HL at the routine's
-                 ; address.
-  ld e,(hl)
-  inc hl
-  ld d,(hl)
-  pop hl
-  push de        ; Jump to the test by
-                 ; returning into it.
-  ret
+  ld de,.tab     ; Jump to the test, HL
+  jp swJp        ; kept for the caller
+                 ; and A twice the
+                 ; class's number.
 
 ; In class order from C_HL.
 
@@ -91,12 +80,15 @@ fits:
   DW fitNn       ; C_NN.
   DW fitMnn      ; C_MNN.
   DW fitPn       ; C_PN.
-  DW fitE        ; C_E.
+  DW fitNn       ; C_E: a relative
+                 ; target, as a word;
+                 ; relFld checks its
+                 ; reach.
   DW fitBit      ; C_BIT.
   DW fitRst      ; C_RST.
-  DW fitIm0      ; C_IM0.
-  DW fitIm1      ; C_IM1.
-  DW fitIm2      ; C_IM2.
+  DW fitIm       ; C_IM0.
+  DW fitIm       ; C_IM1.
+  DW fitIm       ; C_IM2.
 
 ; noFit is the shared exit for an
 ; operand that does not fit.
@@ -246,71 +238,70 @@ fitR8c:
   ret            ; Carry clear says the
                  ; operand fits.
 
+; fitPn accepts a bracketed port, which
+; must fit a byte.
+
+fitPn:
+  ld a,K_MEM
+
+; LD BC,nn: passes over fitN's load.
+
+  DB 1
+
 ; fitN accepts a byte immediate.
 
 fitN:
-  ld a,(ix+OKND)
-  cp K_NUM       ; This class takes a
-                 ; number, not a
-                 ; register.
-  jp nz,noFit
+  ld a,K_NUM
+  cp (ix+OKND)   ; A number, or for fitPn
+                 ; a bracketed value.
+  jr nz,fitNo
 
-; byteQ accepts a value that fits a
-; byte. A forward value is checked at
-; its patch. The range is 0 to 255, so
-; -1 does not fit.
+; The value must fit a byte. A forward
+; value is checked at its patch. The
+; range is 0 to 255, so -1 does not fit.
 
-byteQ:
   bit 7,(ix+OVK)
-  jp nz,fitOk0   ; A forward value fits
+  jr nz,fitYes   ; A forward value fits
                  ; for now.
 
 ; Negative values all have a high byte.
 
   ld a,(ix+OVAL+1)
   or a
-  jp nz,noFit    ; Not zero: not a byte.
-  jp fitOk0      ; It fits, with nothing
+  ret z          ; It fits, with nothing
                  ; to place.
+
+; fitNo: carry, it does not fit.
+
+fitNo:
+  scf
+  ret
+
+; fitMnn accepts a bracketed address.
+
+fitMnn:
+  ld a,K_MEM
+
+; LD BC,nn: passes over fitNn's load.
+
+  DB 1
 
 ; fitNn accepts a word immediate,
 ; already in range from expr.
 
 fitNn:
-  ld a,(ix+OKND)
-  cp K_NUM       ; This class takes a
-                 ; number, not a
-                 ; register.
-  jp nz,noFit
-  jp fitOk0      ; It fits, with nothing
-                 ; to place.
+  ld a,K_NUM
+  cp (ix+OKND)   ; A number, or for
+                 ; fitMnn a bracketed
+                 ; value.
+  jr nz,fitNo
 
-; fitMnn accepts a bracketed address.
+; fitYes: it fits, with nothing to
+; place.
 
-fitMnn:
-  ld a,(ix+OKND)
-  cp K_MEM       ; This class takes a
-                 ; bracketed value.
-  jp nz,noFit
-  jp fitOk0      ; It fits, with nothing
-                 ; to place.
-
-; fitPn accepts a bracketed port, which
-; must fit a byte.
-
-fitPn:
-  ld a,(ix+OKND)
-  cp K_MEM       ; This class takes a
-                 ; bracketed value.
-  jp nz,noFit
-  jr byteQ       ; The rest is as for a
-                 ; byte.
-
-; fitE accepts a relative target; relFld
-; checks its reach.
-
-fitE:
-  jr fitNn       ; As for a word.
+fitYes:
+  xor a
+  ret
 
 ; knownN requires a number known now, in
 ; 0 to 255, for a bit, restart or mode:
@@ -374,11 +365,11 @@ fitRst:
                  ; form cannot apply.
   cp 57          ; Above 56 is no
                  ; restart.
-  jp nc,noFit
+  jr nc,fitNo2
   ld d,a
   and 7          ; Multiples of eight
                  ; only.
-  jp nz,noFit    ; Not a multiple of 8.
+  jr nz,fitNo2   ; Not a multiple of 8.
   ld a,d
   rrca           ; Three shifts divide
                  ; by 8.
@@ -388,33 +379,22 @@ fitRst:
                  ; operand fits.
   ret
 
-; fitIm0, fitIm1 and fitIm2 accept the
-; one value each IM form takes.
-
-fitIm0:
-  ld e,0         ; Mode 0.
-  jr fitIm
-
-; fitIm1 is IM 1's test.
-
-fitIm1:
-  ld e,1         ; Mode 1.
-  jr fitIm
-
-; fitIm2 is IM 2's test.
-
-fitIm2:
-  ld e,2         ; Mode 2.
-
-; fitIm compares a known number with the
-; mode in E.
+; fitIm accepts the one value each IM
+; form takes, C_IM0 to C_IM2: A arrives
+; twice the class's number from C_HL.
 
 fitIm:
+  rrca
+  sub C_IM0-C_HL    ; The mode, 0 to 2.
+  ld e,a
   call knownN
   ret c          ; Carry came back: this
                  ; form cannot apply.
-  cp e           ; The one value this
-                 ; form takes.
-  jp nz,noFit
-  jp fitOk0      ; Fits, and nothing to
-                 ; place.
+  sub e          ; Fits, and nothing to
+  ret z          ; place.
+
+; fitNo2 is fitNo, within reach.
+
+fitNo2:
+  scf
+  ret

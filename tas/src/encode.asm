@@ -4,13 +4,34 @@
 ; mnemonic's table entry.
 
 ; doIns assembles an instruction. Takes
-; DE at the entry's form count and HL at
-; the operands. Tries each form in
+; DE at the entry's form count, or at
+; 40h plus a shared list's offset, and
+; HL at the operands. Tries each form in
 ; order. No matching form produces an
 ; error at the mnemonic. Goes on to
 ; encode, which ends the statement.
 
 doIns:
+  ld a,(de)
+  ld b,0         ; Its own forms add
+                 ; nothing.
+  bit 6,a
+  jr z,.own
+  inc de         ; A shared list: the
+  ld a,(de)      ; opcode its forms add,
+  ld b,a
+  dec de
+  ld a,(de)      ; and where it is.
+  and $3F
+  ld de,ShForms
+  add a,e
+  ld e,a
+  jr nc,.own
+  inc d
+
+.own:
+  ld a,b
+  ld (OPDL),a
   ld (FORMP),de  ; The entry waits while
                  ; the operands are
                  ; parsed.
@@ -35,8 +56,7 @@ doIns:
 
   ld (OP1+OIXP),a
   ld (OP2+OIXP),a
-  call skipB
-  call eolQ      ; An instruction may
+  call eolSk     ; An instruction may
                  ; have no operands.
   jr z,.match    ; None: go straight to
                  ; the forms.
@@ -301,8 +321,9 @@ encode:
   inc hl
   ld c,(hl)      ; C is the second.
   inc hl
-  ld d,(hl)      ; D is the opcode so
-                 ; far.
+  ld a,(OPDL)    ; D is the opcode so
+  add a,(hl)     ; far, with what a
+  ld d,a         ; shared list adds.
   ld a,b         ; The field routines
                  ; read the classes
                  ; later.
@@ -447,12 +468,12 @@ disp:
                  ; with no displacement.
   ret z          ; So it has no byte
                  ; here.
-  call .isidx    ; Z: the first operand
+  call isIdx     ; Z: the first operand
                  ; is the indexed one.
   jr z,.got
   ld ix,OP2      ; Otherwise try the
                  ; second.
-  call .isidx
+  call isIdx
   ret nz         ; INC IX and the like:
                  ; a pair, no
                  ; displacement.
@@ -489,11 +510,9 @@ disp:
                  ; for a driver's rule.
   ld b,(ix+OVK)  ; B is the value's
                  ; kind.
-  inc b
-  dec b          ; Z if absolute.
-  call nz,markF  ; A driver refuses a
+  call markF     ; A driver refuses a
                  ; relocatable here.
-  jr .next
+  jr adv1
 
 .fwd:
   ld a,(ix+OVK)
@@ -510,7 +529,10 @@ disp:
   call pendOp    ; It joins the symbol's
                  ; pending chain.
 
-.next:
+; adv1 moves the cursor past a
+; one-byte field.
+
+adv1:
   ld hl,(PTR)    ; The cursor is read
                  ; afresh: a slide moves
                  ; it.
@@ -519,7 +541,11 @@ disp:
   ld (PTR),hl
   ret
 
-.isidx:
+; isIdx gives Z when operand IX is the
+; indexed one: a byte operand with a
+; prefix.
+
+isIdx:
 
 ; An indexed operand is a byte operand.
 
@@ -540,15 +566,6 @@ disp:
 
 .not:
   or 1           ; Clears Z: it is not.
-  ret
-
-; adv1 moves the cursor past a
-; one-byte field.
-
-adv1:
-  ld hl,(PTR)
-  inc hl
-  ld (PTR),hl
   ret
 
 ; immed emits operand IX's value field,
@@ -590,9 +607,7 @@ immed:
                  ; for a driver's rule.
   ld b,(ix+OVK)  ; B is the value's
                  ; kind.
-  inc b
-  dec b          ; Z if absolute.
-  call nz,markF  ; A driver may mark
+  call markF     ; A driver may mark
                  ; this byte.
   jr adv1        ; The cursor passes the
                  ; byte.
@@ -631,9 +646,7 @@ immed:
                  ; for a driver's rule.
   ld b,(ix+OVK)  ; B is the value's
                  ; kind.
-  inc b
-  dec b          ; Z if absolute.
-  call nz,markF  ; A driver may mark
+  call markF     ; A driver may mark
                  ; this word.
   jr .adv2       ; The cursor passes the
                  ; word.

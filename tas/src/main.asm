@@ -146,8 +146,7 @@ start:
 .typ:
   ld hl,FCB2+9   ; The second name's
                  ; type.
-  ld bc,3
-  ldir
+  call mv3
 
 .dflt:
 
@@ -246,10 +245,7 @@ defType:
   ret nz
   ex de,hl       ; HL at the default, DE
                  ; at the field.
-  ld bc,3
-  ldir           ; Three bytes of type
-                 ; copied.
-  ret
+  jp mv3
 
 ; typeQ compares the three-byte type at
 ; HL with the one at DE. Returns Z if

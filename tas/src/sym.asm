@@ -649,48 +649,37 @@ pendV:
   or (hl)
   jr z,.full     ; The first keeps its
                  ; place for errors.
-  ld hl,PFREES
-  ld bc,PSHORT
-  call allocF    ; A short block.
-  push hl
-  pop iy
-  pop af
-  or PKSHORT     ; Marked short.
-  ld (iy+PKIND),a
-  pop de
-  ld (iy+PADDR),e
-  ld (iy+PADDR+1),d
-  pop bc
-  ld (iy+PADD),c
-  jr .link
+  ld hl,PFREES   ; A short block, from
+  ld bc,PSHORT   ; its own free list.
+  ld a,PKSHORT   ; Marked short.
+  jr .make
 
 .full:
   ld hl,PFREE    ; All the parts wait on
                  ; the stack for the
                  ; block.
   ld bc,PENDSZ
+  xor a          ; No mark.
+
+.make:
+  push af        ; The mark.
   call allocF    ; A block from the free
                  ; list, or the heap.
   push hl
   pop iy         ; IY addresses the new
                  ; entry.
-  pop af
-
-; PKIND selects the patch operation.
-
-  ld (iy+PKIND),a
+  pop bc         ; B is the mark.
+  pop af         ; A is the field's kind.
+  or b           ; With the mark.
+  ld (iy+PKIND),a   ; The patch operation.
   pop de
-  ld (iy+PADDR),e
-
-; The field, as memory or address.
-
+  ld (iy+PADDR),e   ; The field.
   ld (iy+PADDR+1),d
   pop bc
-  ld (iy+PADD),c
-
-; Addend and column.
-
-  ld (iy+PCOL),b
+  ld (iy+PADD),c    ; The addend.
+  rlca           ; The mark, in carry.
+  jr c,.link     ; Short: no more.
+  ld (iy+PCOL),b    ; The column.
 
 ; Pending entries carry the
 ; file's record.

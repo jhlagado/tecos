@@ -83,23 +83,16 @@ hxWrite:
   ld de,HXFCB
   ld bc,12
   ldir
-  xor a
-  ld b,24
-
-.clear:
-  ld (de),a
-  inc de
-  djnz .clear
+  call clr24     ; The rest of the FCB
+                 ; zero.
   ld de,HXFCB
   ld c,FBOPEN
   call bdosOk
   ld hl,OUTFCB
   ld bc,HXWORK
   call fcbSet
-  ld c,FBDEL
-  call tbd
-  ld c,FBMAKE
-  call tbd
+  call tDel      ; A fresh work file.
+  call tMake
   inc a
   jp z,erDisk
   ld hl,HXOUT
@@ -108,10 +101,7 @@ hxWrite:
   ld (HXPOS),hl
   dec hl
   ld (HXREC),hl
-  ld hl,(IMGBASE)
-  ld de,(DELTA)
-  or a
-  sbc hl,de
+  call orgOf     ; The image's origin.
   ld (HXADDR),hl
   ex de,hl
   ld hl,(HXENDAD)
@@ -125,7 +115,7 @@ hxWrite:
   ld hl,(HXLEFT)
   ld a,h
   or l
-  jp z,.eof
+  jr z,.eof
   call hxAtGap
   jr nz,.record
   ld hl,(HXGAPP)
@@ -149,7 +139,7 @@ hxWrite:
   or a
   sbc hl,bc
   ld (HXLEFT),hl
-  jp .next
+  jr .next
 
 .record:
   ld hl,(HXADDR)
@@ -188,7 +178,7 @@ hxWrite:
 
 .send:
   call hxRecord
-  jp .next
+  jr .next
 
 .eof:
   ld hl,HXEOF
@@ -212,8 +202,7 @@ hxWrite:
   jr .pad
 
 .close:
-  ld c,FBCLOSE
-  call tbd
+  call tbd0
   inc a
   jp z,erDisk
   ld de,HXFCB
@@ -272,8 +261,7 @@ hxGet:
   ld (HXREC),hl
   ld (HXFCB+33),hl
   ld de,HXIN
-  ld c,FBDMA
-  call BDOS
+  call dma
   ld de,HXFCB
   ld c,FBRAND
   call BDOS
@@ -322,7 +310,7 @@ hxRecord:
   ld a,13
   call hxPut
   ld a,10
-  jp hxPut
+  jr hxPut
 
 ; Add A to the checksum and print it.
 ; All other registers are kept.
@@ -350,8 +338,9 @@ hxByte:
   jr c,.put
   add a,7
 
+; Into hxPut, which follows.
+
 .put:
-  jp hxPut
 
 ; Buffered CP/M text. Keep BC, DE, HL.
 
@@ -373,10 +362,8 @@ hxPut:
   push de
   ld de,HXOUT
   ld (HXOP),de
-  ld c,FBDMA
-  call BDOS
-  ld c,FBWRITE
-  call tbd
+  call dma
+  call tWrite
   or a
   jp nz,erDisk
   pop de

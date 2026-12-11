@@ -34,3 +34,11 @@ label can resemble an opcode or register; resolve its role before renaming it.
 Source files use lowercase 8.3 names: one to eight letters, digits or
 underscores, a dot and an extension of one to three. CP/M command and FCB
 spelling remains in capitals. TAS's sources are in `tas/src/`.
+
+## Messages
+
+The error and status texts in `msg.asm` are coded as byte pairs. Each message
+keeps its plain text in quotes in the comment above its `DB` line. Edit that
+text, then run `node tools/msgs.mjs`, which rewrites the pair table and every
+`DB` line to match. The build runs `node tools/msgs.mjs --check` and stops if
+`msg.asm` is stale.

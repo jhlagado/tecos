@@ -107,9 +107,8 @@ MARKT:    DB    $DC
 ; Carry if it is not defined.
 
 lookSym:
-  xor a
-  ld (PRIVF),a   ; Not a private name.
-  call getName   ; The name at HL, as
+  xor a          ; Not a private name:
+  call getNmA    ; the name at HL, as
                  ; for a statement.
   call lookup    ; lookup makes it if
                  ; absent, then
@@ -223,13 +222,7 @@ drvFin:
                  ; each eight of image.
   add hl,de      ; HL+8 over 8 is a safe
                  ; size.
-  srl h
-  rr l
-  srl h
-  rr l
-  srl h          ; Three shifts divide
-                 ; by eight.
-  rr l
+  call shr3      ; Over eight.
   push hl        ; The size, kept for
                  ; clearing below.
   ld b,h
@@ -295,24 +288,8 @@ drvFin:
   jp nc,erRel    ; Dependencies are
                  ; never relocated.
   pop hl
-  ld a,l         ; The bit's number
-                 ; within its byte.
-  and 7
-  ld b,a
-  srl h          ; Eight offsets a byte:
-                 ; shift by three.
-  rr l
-  srl h
-  rr l
-  srl h
-  rr l           ; HL is the bitmap
-                 ; byte's offset.
-
-; The bitmap's byte.
-
-  ld de,(BITMAP)
-  add hl,de
-  inc b
+  call bitAt     ; The bitmap's byte,
+                 ; and the bit in it.
   ld a,$80       ; The bit to set,
                  ; rotated from bit 7.
 
@@ -351,25 +328,8 @@ drvFin:
   jr nc,.fin     ; Past the end: all
                  ; scanned.
   push hl
-  ld a,l         ; The bit's number
-                 ; within its byte.
-  and 7
-  ld b,a         ; B is the bit's place
-                 ; in its byte.
-  srl h          ; Eight offsets a byte,
-                 ; as before.
-  rr l
-  srl h
-  rr l
-  srl h
-  rr l           ; HL is the bitmap
-                 ; byte's offset.
-
-; HL becomes that byte in the bitmap.
-
-  ld de,(BITMAP)
-  add hl,de
-  inc b
+  call bitAt     ; HL that byte in the
+                 ; bitmap, B the bit.
   ld a,(hl)
 
 .tst:
@@ -456,6 +416,33 @@ drvFin:
   ld (PTR),hl    ; The file now ends
                  ; after the gaps.
   ret
+
+; bitAt takes offset HL: HL its byte in
+; the bitmap, and B one more than its
+; bit's number within that byte.
+
+bitAt:
+  ld a,l
+  and 7
+  ld b,a
+  inc b
+  call shr3      ; Eight offsets a byte.
+  ld de,(BITMAP)
+  add hl,de
+  ret
+
+; shr3 divides HL by eight.
+
+shr3:
+  ld a,3
+
+.bit:
+  srl h
+  rr l
+  dec a
+  jr nz,.bit
+  ret
+
 TXTREM:   DB    "REMOVE",0
 
 TxtInit:
