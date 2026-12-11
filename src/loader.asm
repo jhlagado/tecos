@@ -1,13 +1,13 @@
 ; Load services and publish records.
-; A .SVC file at 0100h contains the
-; page-0 header/image, dependencies and
-; relocation data in that order.
-; Move header/image together to a page
-; boundary below the top. Reserve whole
-; pages downwards from the stub.
-; Relocation uses the header's base.
-; Reuse file-header fields after their
-; load-time values are no longer needed.
+; A .SVC file holds the page-0 header
+; and image, dependencies and relocation
+; data in that order. Command paths read
+; directly to final pages via svcfile.
+; The private staged entry accepts the
+; same file at 0100h. Reserve whole pages
+; downwards from the current ceiling.
+; Relocate image high bytes by the final
+; page. Reuse dead header fields.
 ;
 ; SVCHEAD is the lowest service's page.
 ; DOWN links to the previous owner above
@@ -981,20 +981,23 @@ SVCGO:
 ; all live image, stack and workspace
 ; bytes exclusively. Include the return
 ; frame if the caller's SP is in TPA.
-; Fixed OS stacks are above PZTOP.
+; Fixed OS stacks are in WSBASE..BFFFh.
 ; No supervisor or public selector.
 
 svcLive:
+  xor a
+  ld (SVCRC),a   ; bounds refuse before file I/O
   ex de,hl       ; caller's protected bound
-  ld hl,2
-  add hl,sp      ; caller's SP before CALL
-  jp c,SLFAIL    ; wrapped return frame
-  ld bc,(PZTOP)
+  ld hl,0
+  add hl,sp      ; first saved return byte
+  ld bc,WSBASE
   push hl        ; ADD would replace comparison C
   or a
   sbc hl,bc
   pop hl         ; restore SP, retain comparison C
-  jr nc,.limit  ; fixed OS stack above top
+  jr nc,.limit   ; fixed OS workspace stack
+  inc hl
+  inc hl         ; exclusive end of both bytes
   or a
   sbc hl,de
   jr c,.limit   ; explicit bound already higher
@@ -1003,6 +1006,11 @@ svcLive:
 
 .limit:
   ld (SlLimit),de
+  ld hl,(PZTOP)
+  or a
+  sbc hl,de      ; no allocation can reach the top
+  jp c,SLFAIL
+  jp z,SLFAIL    ; reject before touching the FCB
   ld a,4         ; no file staged
   ld (SVCRC),a   ; SVCLOAD clears it
   ld a,(SVCBSY)

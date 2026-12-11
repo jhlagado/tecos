@@ -10,8 +10,8 @@ through `LOADCOM`. The v4 file format and public ABI are unchanged.
 `SVCGO` uses the ordinary `0100h` lower bound and the existing `7A00h` service
 floor. Private `svcLive` takes HL as the exclusive upper bound of the live
 image, stack and workspace. It includes the caller's two-byte return frame
-when that frame is below PZTOP. A frame above PZTOP belongs to the fixed OS
-stack region. The caller remains responsible for including every other live
+when the entry SP is below WSBASE. Only the OS workspace stack region is
+excluded from that bound. A bound at or above PZTOP refuses before file I/O. The caller remains responsible for including every other live
 byte and any desired stack reserve in HL. A base equal to the bound fits.
 
 The first record goes through `LOADBUF`. Subsequent full image records use
@@ -31,13 +31,13 @@ abandons the load and restores the accepted ceiling.
 
 ## Provisional measurements
 
-The initial assembled candidate uses 16,153 ROM bytes, 383 more than the
-15,770-byte baseline, leaving 231 free. Added workspace is 12 bytes: one open
+The initial assembled candidate uses 16,167 ROM bytes, 397 more than the
+15,770-byte baseline, leaving 217 free. Added workspace is 12 bytes: one open
 flag, a two-byte bound and nine dependency bytes. The existing 128-byte scratch
 record is reused. The two-volume reference bare TPA is 47,081 bytes, 12 fewer.
 Full stack, regression and performance qualification is still in progress.
 
-The existing 110 service tests and five new executed-transfer tests pass.
+The existing 110 service tests and six new executed-transfer tests pass.
 Unchanged TEA and TBUG from the remote revisions in the host-model evidence
 match resident bytes before INIT through actual BDOS reads, then install and
 unload successfully. The stack-declaration comparison now includes a loader
@@ -49,3 +49,9 @@ The new tests are in `test/direct-service-z80.test.mjs`. Remote service tests
 require the disposable files under `build/direct-service-inputs/` described
 in the host-model note and report an explicit skip when both are absent.
 This branch adds no supervisor, release, deployment or pin change.
+
+The page-aligned caller-frame regression fails against `8048f89` at entry
+SP=PZTOP-2, reaching image transfer instead of refusal. The corrected path
+rejects that frame, both adjacent byte boundaries and starts just above the
+ceiling before target DMA. All six executed-transfer tests pass. Interrupted
+strict-run logs remain in `build/direct-service-inputs/` for diagnosis.

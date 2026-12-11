@@ -95,6 +95,28 @@ test('executed exact bound, one-byte overlap and automatic TPA return-frame prot
   assert.equal(word(t.m, 6), ceiling);
 });
 
+test('page-aligned ceiling rejects both frame bytes and adjacent stack starts before target DMA', () => {
+  for (const offset of [-3, -2, -1, 0, 1]) {
+    const t = bench({ 'ONE.SVC': fixture(), 'TWO.SVC': fixture({ image: 256, extra: 0, fixups: [10] }) });
+    assert.equal(t.load('ONE.SVC').carry, 0);
+    const { m } = t, ceiling = word(m, 6);
+    assert.equal(ceiling % 256, 0);
+    const frame = ceiling + offset;
+    const fcb = m.sym('CMDFCB');
+    for (let i = 0; i < 36; i += 1) m.write(fcb + i, 0);
+    [...Buffer.from('TWO     SVC')].forEach((b, i) => m.write(fcb + 1 + i, b));
+    put(m, frame, 0x60);
+    const savedFrame = bytes(m, frame, frame + 2);
+    Object.assign(m.cpu.cpu, { pc: m.sym('svcLive'), sp: frame, h: 1, l: 0 });
+    m.runUntil(() => m.pc === 0x60 || m.pc === m.sym('svcImage'), 100_000_000, 'frame rejection before image transfer');
+    assert.equal(m.pc, 0x60, `entry SP ceiling${offset}: no target image DMA`);
+    assert.equal(m.cpu.cpu.flags.C, 1);
+    assert.equal(m.cpu.cpu.sp, frame + 2);
+    assert.deepEqual(bytes(m, frame, frame + 2), savedFrame, 'both return bytes survive');
+    assert.equal(word(m, 6), ceiling);
+  }
+});
+
 test('executed missing dependencies, relocation damage, truncated image and INIT failure recover', () => {
   const bad = fixture({ image: 130, fixups: [], deps: [{ name: 'ABSENT', version: 2 }] });
   const reloc = fixture({ image: 130, fixups: [] });
