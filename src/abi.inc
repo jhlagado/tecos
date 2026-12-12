@@ -1,4 +1,4 @@
-; Public Tecos ABI 6.6: TNA, major and
+; Public Tecos ABI 6.8: TNA, major and
 ; minor at C003h..C007h. Test TNA at
 ; ABITAB and major 6 at ABIMAJ before
 ; calling TEC_SVC. A new major may
@@ -19,7 +19,8 @@ ABITAB EQU $C003
 
 ABIMAJ EQU $C006
 
-; minor version, 7: scripts in the ROM
+; minor version, 8: resident control.
+; Minor 7: scripts in the ROM
 ; and TN_SCRPT for a shell. Minor 6:
 ; the LCD's console in the ROM, the
 ; VDP's in VDP.SVC and the GLCD's in
@@ -328,7 +329,28 @@ TN_LSAV EQU 27
 
 TN_SCRPT EQU 28
 
-TN_COUNT EQU 29
+; Resident control, added at ABI 6.8.
+; B=RES_LOAD: DE -> readable 36-byte
+; FCB, HL=exclusive protected TPA end.
+; B=RES_UNLD: HL=expected current top.
+; B=RES_TOP: query only. Return actual
+; top HL and removal generation B on
+; every ordinary return, A=0/NC or
+; TN_EBAD/carry. LOAD also gives E=the
+; loader outcome, D=INIT's A when valid.
+; Foreground, quiescent callers with
+; interrupts disabled only. Never from
+; a BDOS/BIOS or console callback.
+; LOAD/UNLD may change IX/IY/alternates.
+; QUERY keeps them. Warm boot abandons
+; the operation rather than returning.
+
+TN_RES EQU 29
+RES_LOAD EQU 0
+RES_UNLD EQU 1
+RES_TOP EQU 2
+
+TN_COUNT EQU 30
 
 TN_EBAD EQU 1
 

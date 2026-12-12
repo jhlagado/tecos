@@ -30,7 +30,7 @@ test("FILEREC.INC reads, writes and checks one record, and refuses a bad mode, a
 
 test("selector 26 is retired at ABI 6.4: TN_EBAD with carry", () => {
   const { rom, symbols } = romFor();
-  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 7, "ABI 6.7 (KD-494) keeps it retired");
+  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 8, "ABI 6.8 keeps it retired");
   assert.ok(!symbols.has("FILEREC") && !symbols.has("fileRec"), "no record routine in the ROM");
   const inc = readFileSync(resolve(ROOT, "programs/FILEREC.INC"), "latin1");
   assert.ok(inc.split("\n").every((line) => line.length <= 40), "FILEREC.INC fits 40 columns");

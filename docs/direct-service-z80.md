@@ -5,6 +5,11 @@ The Z80 candidate extends the host model on `direct-service-loader` from
 and transfer its image directly into its final pages. COM loading continues
 through `LOADCOM`. The v4 file format and public ABI are unchanged.
 
+Those are the direct-loader checkpoint's compatibility and cost figures.
+The subsequent [optional supervisor](supervisor.md) appends the ABI 6.8
+resident-control bridge while retaining the earlier selectors and v4 format.
+Its current ROM, session and workspace accounts are recorded separately.
+
 ## Bounds and lifetime
 
 `SVCGO` uses the ordinary `0100h` lower bound and the existing `7A00h` service

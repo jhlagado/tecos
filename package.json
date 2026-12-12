@@ -28,7 +28,8 @@
     "caverns:scenarios": "node tools/caverns-scenario.mjs pack",
     "test:caverns-scenarios": "node --test test/caverns-scenario.test.mjs",
     "caverns:source": "node tools/caverns-source.mjs",
-    "test:caverns-rewrite": "node --test test/caverns-rewrite.test.mjs"
+    "test:caverns-rewrite": "node --test test/caverns-rewrite.test.mjs",
+    "demo:supervisor": "node tools/supervisor.mjs"
   },
   "devDependencies": {
     "@jhlagado/debug80-runtime": "0.3.3",

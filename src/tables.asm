@@ -168,6 +168,7 @@ SVTAB: DW HWSINFO,HWSNO
 ; 28: the script's next line, ABI 6.7.
 
   DW SCRLINE
+  DW svcRes
 
 ; Twelve-byte FCB prefixes for CMDFCB:
 ; explicit drive A, eight-byte name and

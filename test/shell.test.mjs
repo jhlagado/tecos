@@ -86,9 +86,9 @@ test("SH16 version fields", () => {
   assert.match(inc, /^SVCFMT EQU 4$/m);
   assert.equal(ABI.TN_SHELL, 16);
   assert.equal(ABI.TN_GLYPH, 17);
-  assert.equal(ABI.TN_COUNT, 29);
+  assert.equal(ABI.TN_COUNT, 30);
   const { rom } = romFor();
-  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 7], "TNA 6.7 has a RAM entry");
+  assert.deepEqual([...rom.subarray(3, 8)], [0x54, 0x4e, 0x41, 6, 8], "TNA 6.8 has a RAM entry");
   for (const f of [SHELL.file, MON3.file, HOOK.file]) assert.deepEqual([...f.subarray(25, 28)], [0x45, 0x58, 1], "the record's version byte stays 1");
   assert.match(readFileSync(resolve(ROOT, "tools/build.mjs"), "utf8"), /^const VERSION = \{ major: 0, minor: 1 \};$/m);
 });

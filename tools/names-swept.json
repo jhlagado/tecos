@@ -5,5 +5,8 @@
   "services/mon3hex.asm",
   "services/mon3gfx.asm",
   "src/cpm/ccpterm.asm",
-  "src/svcfile.asm"
+  "src/svcfile.asm",
+  "services/supv.asm",
+  "services/supv.inc",
+  "programs/SUPDEMO.ASM"
 ]

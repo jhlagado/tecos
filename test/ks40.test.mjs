@@ -200,7 +200,7 @@ test('KS40 VDP.SVC loads over stale RAM with its IE shadow clear and its console
 
 test('KS40 VDP version4 keeps width minimum3 ABI6.7 and every public state offset',()=>{
  const {m,table}=fresh();assert.equal(m.sym('VDPVER'),4);assert.equal(m.sym('VDPWVER'),3);
- assert.equal(m.read(m.sym('ABIMAJ')),6);assert.equal(m.read(m.sym('ABIMIN')),7);
+ assert.equal(m.read(m.sym('ABIMAJ')),6);assert.equal(m.read(m.sym('ABIMIN')),8);
  m.write(table+m.sym('VDPVRB'),3);find(m,4,false);assert.equal(find(m,3),table);
  m.write(table+m.sym('VDPVRB'),2);find(m,3,false);find(m,4,false);m.write(table+m.sym('VDPVRB'),5);assert.equal(find(m,4),table);
  for(const [name,value]of Object.entries({VDPREG:16,VDPFIL:18,VDPWR:20,VDPRD:22,VDPWID:24,VDPVRB:36,VDPTPD:41,VDPTPS:42,VDNT32:0x3000,VDNT40:0x3000,VDNT80:0x3000,VDPMNT:0x3000,VDR132:0xc0,VDR140:0xd0,VDR180:0xd0,LATCHV:0x40,SYSLAT:0xff,LATEXP:4,LCDCMD:4,LCDDAT:0x84,VDPDAT:0xbe,VDPCTL:0xbf}))assert.equal(m.sym(name),value,name);

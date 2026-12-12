@@ -109,6 +109,6 @@ test("the history keeps the newest lines whole in its 95 bytes", () => {
 
 test("TN_PAGE and TN_PRMPT keep their ABI 5.6 selectors", () => {
   const { rom, symbols } = romFor();
-  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 7);
+  assert.equal(rom[symbols.get("ABIMIN") - 0xc000], 8);
   assert.deepEqual([symbols.get("TN_PAGE"), symbols.get("TN_PRMPT")], [19, 20]);
 });

@@ -1,15 +1,15 @@
 # The ROM table and the hardware services
 
-This candidate implements ABI 6.5. The ROM header at `C003h` identifies the ABI.
+This candidate implements ABI 6.8. The ROM header at `C003h` identifies the ABI.
 Call `TEC_SVC` at `BF40h` in classic RAM, with C selecting a service from
-0 to 27.
+0 to 29.
 The first nine operate the hardware. The others cover volumes, display and
 shell hooks, the service registry, glyphs, filename parsing, paging and the
 drive prompt. Slot 15 is reserved for the old font call.
 `test/hwsvc.test.mjs` calls the hardware services and measures their stack use.
 Assembling `DEMO.ASM` on the starter card produces `DEMO.COM`, which exercises them.
 
-The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,166 bytes (`tecos`) and has 218 free,
+The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,252 bytes (`tecos`) and has 132 free,
 in one gap after the code at the end of the ROM.<!-- end --> This
 document sets out what earns a place in it, the entry point that
 gives programs the TEC-1G's hardware, and what belongs on the card instead.
@@ -40,7 +40,7 @@ lines; on minor 6 it runs no scripts. The loader rejects format 3 services befor
 | --- | --- | --- |
 | `C003h` | `ABITAB` | `"TNA"` signature |
 | `C006h` | `ABIMAJ` | ABI major version, 6 |
-| `C007h` | `ABIMIN` | ABI minor version, 4 |
+| `C007h` | `ABIMIN` | ABI minor version, 8 |
 | `C008h` | Retired entry | Returns `TN_EBAD` with carry set |
 | `BF40h` | `TEC_SVC` | Boot-initialized RAM jump to the ROM dispatcher |
 
@@ -49,6 +49,16 @@ and `BD00h` free,
 `BC00h` the block cache's table and
 `8000h–BBFFh` its 30 lines. Cold boot clears EXPAND 1, the cache with it; its
 contents do not survive a reset, and warm boot leaves them.
+
+## Resident control
+
+Selector 29, `TN_RES`, is the ABI 6.8 bridge for a quiescent foreground
+caller with interrupts disabled. It loads under an explicit protected bound,
+unloads only the expected current top or queries top and removal generation.
+`src/abi.inc` defines its register contract. The optional one-page
+[supervisor](supervisor.md) adds cooperative session ownership, LIFO removal
+and preservation of program restart vectors. Its context, tool workspace
+and callback limitations are accounted separately there.
 
 ## The font
 
@@ -387,7 +397,7 @@ Programs:
 
 ## Next in the ROM
 
-For the <!-- media: rom-free -->218<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
+For the <!-- media: rom-free -->132<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
 loading. The integer arithmetic once planned here was settled by what calls
 it: a 16 ÷ 16 divide (`DIV16`) is in the BDOS, where it splits record
 numbers into track and sector; a multiply, a 32 ÷ 16

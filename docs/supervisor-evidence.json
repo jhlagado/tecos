@@ -1,0 +1,582 @@
+{
+  "date": "2026-12-12",
+  "scope": "Optional cooperative supervisor, branch review only. Emulator and host evidence; no hardware or full-suite qualification.",
+  "baseline": {
+    "commit": "b6c983b22deaf145ca4dd2646ddf0234dc3c1710",
+    "evidence": "docs/rom-recovery-census.json#current",
+    "romSha256": "49262fdfb7a6c7941961e213e93b80ebafad97f0aab579347672d967afe90a78",
+    "romUsed": 16166,
+    "romFree": 218,
+    "workspaceBytes": 1480,
+    "tpa": {
+      "twoVolume": {
+        "entry": 47349,
+        "alvBase": 47352,
+        "tpa": 47093
+      },
+      "starter": {
+        "entry": 47413,
+        "alvBase": 47416,
+        "tpa": 47157
+      },
+      "fourG8M": {
+        "entry": 46645,
+        "alvBase": 46648,
+        "tpa": 46389
+      }
+    }
+  },
+  "current": {
+    "romSha256": "4c2e3f4fc9d08a90a7348e7b37079066c9bc65c39b802bbcca7f4b3233c3fa44",
+    "rom": {
+      "bytes": 16384,
+      "used": 16252,
+      "free": 132,
+      "regions": [
+        {
+          "label": "reset jump",
+          "start": 49152,
+          "end": 49155,
+          "bytes": 3
+        },
+        {
+          "label": "table",
+          "start": 49155,
+          "end": 49163,
+          "bytes": 8
+        },
+        {
+          "label": "data",
+          "start": 49163,
+          "end": 50388,
+          "bytes": 1225
+        },
+        {
+          "label": "code",
+          "start": 50388,
+          "end": 65404,
+          "bytes": 15016
+        },
+        {
+          "label": "free",
+          "start": 65404,
+          "end": 65536,
+          "bytes": 132
+        }
+      ]
+    },
+    "workspaceBytes": 1480,
+    "tpa": {
+      "twoVolume": {
+        "entry": 47349,
+        "alvBase": 47352,
+        "tpa": 47093
+      },
+      "starter": {
+        "entry": 47413,
+        "alvBase": 47416,
+        "tpa": 47157
+      },
+      "fourG8M": {
+        "entry": 46645,
+        "alvBase": 46648,
+        "tpa": 46389
+      }
+    },
+    "romDelta": 86,
+    "immutableDataDelta": 2,
+    "codeDelta": 84,
+    "registeredLimitsChanged": false,
+    "priorDeclarationsByteExactAfterRemovingOnlyAppendedApi": true,
+    "sourceSha256": {
+      "src/abi.asm": "135954a3475fd231cd293f5afc4f7d0e09cd5d874447b395278000389a49e96f",
+      "src/abi.inc": "48963a037f821e1dd221ad64e26cfcbaab576c59a84d30859d4d7a8f61554b10",
+      "src/tables.asm": "cbb059d3b034c2aa19a7edb619260dcc500fdbd8a15f23a06a74e1a850688c76",
+      "src/loader.asm": "d7c5484135bfeff65c287e0024283da5f1edba5a426bc813b4dcab322ae47fce",
+      "services/supv.asm": "80db67ac5fa1056860e0779cf7a8ff650b0fffc0e7db68a82588215193fd3b05",
+      "services/supv.inc": "ccd399cca62c73448df8d76372ff136b4f576bed640c4024b4feff4509a58677",
+      "programs/SUPDEMO.ASM": "519ea40b69841dddb61b612960f9d6c0c9babbecee82fad073adc5019776a457",
+      "tools/supervisor.mjs": "a28d8489f78a60ca0fedf53e0fbe5a55be319b00702eb3fcf7c6c545233456c8",
+      "test/supervisor.test.mjs": "5dd9af1ad528059e5bb24237e922ca59bb22205bef648b46bf64bf2f712fbaf6"
+    }
+  },
+  "supervisor": {
+    "imageBytes": 256,
+    "fileBytes": 268,
+    "pages": 1,
+    "pageSlack": 0,
+    "serviceWorkspaceBytes": 0,
+    "callerContextBytes": 55,
+    "performance": {
+      "native": {
+        "load": {
+          "pc": 48960,
+          "selector": 29,
+          "callerStackBytes": 20,
+          "cycles": 289688
+        },
+        "pop": {
+          "pc": 48960,
+          "selector": 285,
+          "callerStackBytes": 8,
+          "cycles": 3315
+        },
+        "fixedStacks": {
+          "bdos": {
+            "reserved": 64,
+            "deepest": 20,
+            "deepestPc": 63508
+          },
+          "ccp": {
+            "reserved": 56,
+            "deepest": 0,
+            "deepestPc": null
+          },
+          "bios": {
+            "reserved": 48,
+            "deepest": 0,
+            "deepestPc": null
+          },
+          "worker": {
+            "reserved": 56,
+            "deepest": 0,
+            "deepestPc": null
+          }
+        }
+      },
+      "session": {
+        "load": {
+          "pc": 46958,
+          "selector": 0,
+          "callerStackBytes": 26,
+          "cycles": 293272
+        },
+        "pop": {
+          "pc": 46991,
+          "selector": 0,
+          "callerStackBytes": 16,
+          "cycles": 6909
+        },
+        "fixedStacks": {
+          "bdos": {
+            "reserved": 64,
+            "deepest": 20,
+            "deepestPc": 63508
+          },
+          "ccp": {
+            "reserved": 56,
+            "deepest": 0,
+            "deepestPc": null
+          },
+          "bios": {
+            "reserved": 48,
+            "deepest": 0,
+            "deepestPc": null
+          },
+          "worker": {
+            "reserved": 56,
+            "deepest": 0,
+            "deepestPc": null
+          }
+        }
+      }
+    },
+    "measurements": [
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 18,
+        "cycles": 313449
+      },
+      {
+        "pc": 48960,
+        "selector": 269,
+        "callerStackBytes": 8,
+        "cycles": 1221
+      },
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 18,
+        "cycles": 313449
+      },
+      {
+        "pc": 48960,
+        "selector": 269,
+        "callerStackBytes": 8,
+        "cycles": 1221
+      },
+      {
+        "pc": 46918,
+        "selector": 0,
+        "callerStackBytes": 10,
+        "cycles": 1088
+      },
+      {
+        "pc": 46991,
+        "selector": 0,
+        "callerStackBytes": 14,
+        "cycles": 1103
+      },
+      {
+        "pc": 46958,
+        "selector": 0,
+        "callerStackBytes": 26,
+        "cycles": 293272
+      },
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 20,
+        "cycles": 290248
+      },
+      {
+        "pc": 46991,
+        "selector": 0,
+        "callerStackBytes": 14,
+        "cycles": 1051
+      },
+      {
+        "pc": 48960,
+        "selector": 285,
+        "callerStackBytes": 8,
+        "cycles": 3315
+      },
+      {
+        "pc": 46991,
+        "selector": 0,
+        "callerStackBytes": 14,
+        "cycles": 998
+      },
+      {
+        "pc": 48960,
+        "selector": 285,
+        "callerStackBytes": 8,
+        "cycles": 3315
+      },
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 18,
+        "cycles": 313449
+      },
+      {
+        "pc": 48960,
+        "selector": 269,
+        "callerStackBytes": 8,
+        "cycles": 1221
+      },
+      {
+        "pc": 46918,
+        "selector": 0,
+        "callerStackBytes": 10,
+        "cycles": 1088
+      },
+      {
+        "pc": 46958,
+        "selector": 0,
+        "callerStackBytes": 26,
+        "cycles": 296510
+      },
+      {
+        "pc": 46958,
+        "selector": 0,
+        "callerStackBytes": 26,
+        "cycles": 293914
+      },
+      {
+        "pc": 46991,
+        "selector": 0,
+        "callerStackBytes": 16,
+        "cycles": 4602
+      },
+      {
+        "pc": 46918,
+        "selector": 0,
+        "callerStackBytes": 6,
+        "cycles": 175
+      },
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 18,
+        "cycles": 313449
+      },
+      {
+        "pc": 48960,
+        "selector": 269,
+        "callerStackBytes": 8,
+        "cycles": 1221
+      },
+      {
+        "pc": 48960,
+        "selector": 797,
+        "callerStackBytes": 6,
+        "cycles": 829
+      },
+      {
+        "pc": 48960,
+        "selector": 541,
+        "callerStackBytes": 6,
+        "cycles": 789
+      },
+      {
+        "pc": 48960,
+        "selector": 541,
+        "callerStackBytes": 6,
+        "cycles": 736
+      },
+      {
+        "pc": 48960,
+        "selector": 541,
+        "callerStackBytes": 6,
+        "cycles": 792
+      },
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 18,
+        "cycles": 313449
+      },
+      {
+        "pc": 48960,
+        "selector": 269,
+        "callerStackBytes": 8,
+        "cycles": 1221
+      },
+      {
+        "pc": 46918,
+        "selector": 0,
+        "callerStackBytes": 10,
+        "cycles": 1088
+      },
+      {
+        "pc": 46958,
+        "selector": 0,
+        "callerStackBytes": 26,
+        "cycles": 8065730
+      },
+      {
+        "pc": 46991,
+        "selector": 0,
+        "callerStackBytes": 16,
+        "cycles": 6934
+      },
+      {
+        "pc": 46958,
+        "selector": 0,
+        "callerStackBytes": 26,
+        "cycles": 7305369
+      },
+      {
+        "pc": 46991,
+        "selector": 0,
+        "callerStackBytes": 16,
+        "cycles": 6951
+      },
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 18,
+        "cycles": 313449
+      },
+      {
+        "pc": 48960,
+        "selector": 269,
+        "callerStackBytes": 8,
+        "cycles": 1221
+      },
+      {
+        "pc": 46918,
+        "selector": 0,
+        "callerStackBytes": 10,
+        "cycles": 1088
+      },
+      {
+        "pc": 46958,
+        "selector": 0,
+        "callerStackBytes": 26,
+        "cycles": 293272
+      },
+      {
+        "pc": 46991,
+        "selector": 0,
+        "callerStackBytes": 16,
+        "cycles": 6909
+      },
+      {
+        "pc": 46918,
+        "selector": 0,
+        "callerStackBytes": 10,
+        "cycles": 1088
+      },
+      {
+        "pc": 46958,
+        "selector": 0,
+        "callerStackBytes": 20,
+        "cycles": 47224
+      },
+      {
+        "pc": 48960,
+        "selector": 285,
+        "callerStackBytes": 6,
+        "cycles": 875
+      },
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 18,
+        "cycles": 313449
+      },
+      {
+        "pc": 48960,
+        "selector": 269,
+        "callerStackBytes": 8,
+        "cycles": 1221
+      },
+      {
+        "pc": 46918,
+        "selector": 0,
+        "callerStackBytes": 10,
+        "cycles": 1088
+      },
+      {
+        "pc": 46958,
+        "selector": 0,
+        "callerStackBytes": 26,
+        "cycles": 294036
+      },
+      {
+        "pc": 46991,
+        "selector": 0,
+        "callerStackBytes": 16,
+        "cycles": 4754
+      },
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 18,
+        "cycles": 313449
+      },
+      {
+        "pc": 48960,
+        "selector": 269,
+        "callerStackBytes": 8,
+        "cycles": 1221
+      },
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 20,
+        "cycles": 289688
+      },
+      {
+        "pc": 48960,
+        "selector": 285,
+        "callerStackBytes": 8,
+        "cycles": 3315
+      },
+      {
+        "pc": 48960,
+        "selector": 29,
+        "callerStackBytes": 18,
+        "cycles": 313449
+      },
+      {
+        "pc": 48960,
+        "selector": 269,
+        "callerStackBytes": 8,
+        "cycles": 1221
+      },
+      {
+        "pc": 46918,
+        "selector": 0,
+        "callerStackBytes": 10,
+        "cycles": 1088
+      },
+      {
+        "pc": 46958,
+        "selector": 0,
+        "callerStackBytes": 26,
+        "cycles": 293272
+      },
+      {
+        "pc": 46991,
+        "selector": 0,
+        "callerStackBytes": 16,
+        "cycles": 6909
+      }
+    ],
+    "fileSha256": "df767500906ee14bb42e6c9bc4a113a7c23264f17bce38b41fc3bd80dd00b633",
+    "demoSha256": "4322894b5ec84fe0eeb3ce21c78d969c37f620671f679730281e1e5b7eca9860",
+    "demoBytes": 319,
+    "cardSha256": "5de36e291fa861601f3ce29ae1d62d27af923a68d7e592604c5d31a1e48e0ddd"
+  },
+  "services": [
+    {
+      "name": "TEA",
+      "remoteMain": "82cd9d3dd60ad1f1ad0121befc6cc2811bae4c8d",
+      "fileGitBlob": "b17fd600b9571aa445f282aee1eb35eabfd14791",
+      "fileSha256": "b29d31eb9bad50a57f273c70fd9f8e42624fe1e2d588f89343e2b0379cea9df8",
+      "fileBytes": 12594,
+      "imageBytes": 11102,
+      "headerExtraBytes": 0,
+      "pages": 44,
+      "pageSlack": 162,
+      "remainingTpaWithSupervisor": 35328,
+      "outsideHeaderWorkspaceBytes": 6740,
+      "interactiveGuestGapBytes": 0,
+      "externalSymbolsAndCheckpoints": 4704,
+      "externalWorkIncludingStack": 2036,
+      "interactiveWorkBase": 28844,
+      "executed": "INIT and REMOVE through session; interactive entry not executed"
+    },
+    {
+      "name": "TBUG",
+      "remoteMain": "661083cfb09265b5b2abfd852f384b5ca72d08c3",
+      "fileGitBlob": "8d845ad413f64a06f94bfc9e8370679d3910d44e",
+      "fileSha256": "73067db12efb78183d99a6ed89a7da0562f4975883612d0e1ec0c59053bc7862",
+      "fileBytes": 11116,
+      "imageBytes": 9866,
+      "headerExtraBytes": 0,
+      "pages": 39,
+      "pageSlack": 118,
+      "remainingTpaWithSupervisor": 36608,
+      "outsideHeaderWorkspaceBytes": 0,
+      "interactiveGuestGapBytes": 131,
+      "includedArenaBytes": 312,
+      "includedVariableBytes": 614,
+      "includedCommandStackBytes": 64,
+      "executed": "INIT and REMOVE through session; interactive entry not executed"
+    }
+  ],
+  "validation": {
+    "strictAffected": {
+      "log": "build/direct-service-inputs/supervisor-serial-final.log",
+      "tests": 282,
+      "passed": 282,
+      "failed": 0,
+      "guard": "mem-guard 14:39:12 supervisor-serial-final: exit 0, peak 249 MB, 2 processes at most, 116.8 s"
+    },
+    "strictAbiAndRegisteredBounds": {
+      "log": "build/direct-service-inputs/supervisor-abi-final.log",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "guard": "mem-guard 14:40:29 supervisor-abi-final: exit 0, peak 224 MB, 3 processes at most, 4 s"
+    },
+    "strictFinalSupervisor": {
+      "log": "build/direct-service-inputs/supervisor-proof.log",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "guard": "mem-guard 14:42:36 supervisor-final-proof: exit 0, peak 198 MB, 2 processes at most, 3.2 s"
+    },
+    "build": "mem-guard 14:32:47 supervisor-frame-build: exit 0, peak 155 MB, 2 processes at most, 1.9 s",
+    "media": "mem-guard 14:41:18 supervisor-media: exit 0, peak 159 MB, 2 processes at most, 8.1 s",
+    "web": "mem-guard 14:42:04 supervisor-web: exit 0, peak 139 MB, 3 processes at most, 1.2 s",
+    "newAssemblyStyle": "strict pass for services/supv.asm, services/supv.inc and programs/SUPDEMO.ASM",
+    "fullQualification": "Deferred, as documented at earlier branch checkpoints; these scoped runs do not constitute a full strict pass.",
+    "independentReview": "Required before a later merge; no merge performed."
+  }
+}

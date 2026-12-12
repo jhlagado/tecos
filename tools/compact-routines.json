@@ -533,7 +533,9 @@
     "EXMAG",
     "GLCLD",
     "SVCGO",
-    "WRDCLR"
+    "WRDCLR",
+    "svcRes",
+    "svcFrame"
   ],
   "src/vdp.asm": [
     "VDSTART",
@@ -1015,5 +1017,24 @@
     "svcDeps",
     "svcPair",
     "svcBase"
+  ],
+  "services/supv.asm": [
+    "init",
+    "remove",
+    "supBegin",
+    "supLoad",
+    "supPop",
+    "supDone",
+    "supFail",
+    "supCheck",
+    "supStore",
+    "supVecs"
+  ],
+  "programs/SUPDEMO.ASM": [
+    "start",
+    "waitKey",
+    "failed",
+    "resumed",
+    "invoke"
   ]
 }

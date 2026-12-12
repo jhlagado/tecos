@@ -1001,7 +1001,8 @@ SVCGO:
 ; bytes exclusively. Include the return
 ; frame if the caller's SP is in TPA.
 ; Fixed OS stacks are in WSBASE..BFFFh.
-; No supervisor or public selector.
+; The public bridge captures its frame
+; before calling the shared bound check.
 
 svcLive:
   xor a
@@ -1009,6 +1010,12 @@ svcLive:
   ex de,hl       ; caller's protected bound
   ld hl,0
   add hl,sp      ; first saved return byte
+
+; HL is the captured entry SP, before
+; any shared-check CALL. DE protects the
+; explicit image/stack/workspace end.
+
+svcFrame:
   ld bc,WSBASE
   push hl        ; ADD would replace comparison C
   or a
@@ -1063,4 +1070,68 @@ svcLive:
 CONSET:
   ld a,b         ; field and active mode
   jp CONSW
+
+; Public resident-control bridge. Keep
+; ownership policy in the supervisor.
+; Load copies the caller's FCB before
+; using the existing command machinery.
+; Every ordinary result includes the
+; accepted top and removal generation.
+
+svcRes:
+  ld a,i         ; IFF2 must be disabled
+  jp pe,.bad
+  ld a,(HKBUSY)
+  or a
+  jr nz,.bad     ; no worker callback
+                 ; entry
+  ld a,(SVCBSY)
+  or a
+  jr nz,.bad     ; no INIT/REMOVE entry
+  ld a,b
+  cp RES_TOP
+  jr z,.state    ; query changes no
+                 ; residents
+  or a
+  jr z,.load
+  dec a
+  jr nz,.bad     ; only LOAD, UNLD and
+                 ; TOP
+  ld de,(PZTOP)
+  or a
+  sbc hl,de      ; caller's expected top
+  jr nz,.bad
+  call SVCUNL
+  jr .state
+
+.load:
+  push hl        ; protected exclusive
+                 ; end
+  ex de,hl       ; caller's readable FCB
+  ld de,CMDFCB
+  ld bc,36
+  ldir
+  pop hl
+  xor a          ; no image read on bad
+                 ; bounds
+  ld (SVCRC),a
+  ex de,hl       ; protected bound in DE
+  ld hl,0
+  add hl,sp      ; bridge caller's frame
+  call svcFrame
+  ld de,(SVCRC)  ; E outcome, D INIT
+                 ; status
+  jr .state
+
+.bad:
+  scf
+
+.state:
+  ld hl,(PZTOP)  ; actual accepted top
+  ld a,(SVCGEN)
+  ld b,a         ; includes successful
+                 ; removals
+  jp c,HWSNO
+  xor a
+  ret
 
