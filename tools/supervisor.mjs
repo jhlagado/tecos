@@ -1,8 +1,9 @@
-// Build the optional supervisor and two disposable demonstration cards.
-import { mkdirSync, writeFileSync } from 'node:fs';
+// Build the optional supervisor and three disposable demonstration cards.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeSvc, packSvc } from './lib/svc.mjs';
+import { displayFiles } from './lib/starter.mjs';
 import { assembleProgram } from './lib/assemble.mjs';
 import { createContainer, findVolume, parseContainer, volumePayload } from './lib/container.mjs';
 import { CpmVolume } from './lib/cpmfs.mjs';
@@ -40,9 +41,9 @@ function buildCard(label, image, directory, files) {
   const a = new CpmVolume(volumePayload(card, vol), vol.g, { readOnly: false });
   for (const [name, bytes] of Object.entries(files)) {
     writeFileSync(resolve(directory, name), bytes);
-    a.write(name, bytes);
+    a.write(name, bytes, { text: name.endsWith('.ENV') });
   }
-  a.write('STARTUP.CMD', Buffer.from('SUPV.SVC\r\n\x1a'));
+  if (!files['STARTUP.CMD']) a.write('STARTUP.CMD', Buffer.from('SUPV.SVC\r\n\x1a'));
   writeFileSync(resolve(out, image), card);
 }
 
@@ -51,12 +52,32 @@ buildCard('HANDOFF', 'handoff.img', resolve(out, 'managed'), {
   'SUPV.SVC': managed.file, 'HANDOFF.COM': handoff.bytes,
   'RED.SVC': tools.RED.file, 'BLUE.SVC': tools.BLUE.file,
 });
-export { managed, handoff, tools };
+const shell = await makeSvc(resolve(root, 'services/shell.asm'), { work: out, defs: { V_LIVE: 1 } });
+const colours = {};
+// Use the normal startup order. Only LIVE may start the managed loop.
+const startup = await displayFiles(root, { assembleShell: () => shell.file });
+const liveFiles = Object.fromEntries(startup.map(({ name, bytes }) => [name, bytes]));
+liveFiles['DEMO.ENV'] = readFileSync(resolve(root, 'programs/DEMO.ENV'));
+for (const name of ['RED', 'BLUE', 'GREEN']) {
+  colours[name] = await makeSvc(resolve(root, 'services/tool.asm'), {
+    work: out, defs: { TOOLNAME: name.padEnd(8) },
+  });
+  liveFiles[name + '.SVC'] = colours[name].file;
+}
+buildCard('LIVE', 'live.img', resolve(out, 'live'), liveFiles);
+export { managed, handoff, tools, shell, colours };
 writeFileSync(resolve(out, 'symbols.json'), JSON.stringify(service.symbols, null, 2) + '\n');
-const size = svc => ({ imageBytes: svc.image, fileBytes: svc.file.length,
-  pages: Math.ceil(svc.image / 256), pageSlack: (256 - svc.image % 256) % 256 });
+function size(svc) {
+  const extra = svc.file[8] + 256 * svc.file[9];
+  const total = svc.image + extra;
+  return { imageBytes: svc.image, fileBytes: svc.file.length, extra,
+    pages: Math.ceil(total / 256), pageSlack: -total & 255 };
+}
 console.log(JSON.stringify({ ...size(service), serviceWorkspaceBytes: 0, callerContextBytes: 55,
-  demoBytes: demo.bytes.length, directory: out, handoff: {
+  demoBytes: demo.bytes.length, directory: out, live: {
+    shell: size(shell), tool: size(colours.GREEN), sessionBytes: shell.symbols.LIVEEND - shell.symbols.LIVEBASE,
+    stackBytes: shell.symbols.LIVEEND - shell.symbols.STACKLOW, overlayRecords: shell.overlay.records,
+  }, handoff: {
     supervisor: size(managed), red: size(tools.RED), blue: size(tools.BLUE),
     contextBytes: handoff.symbols.STACKLOW - handoff.symbols.CONTEXT,
     stackBytes: handoff.symbols.STACKTOP - handoff.symbols.STACKLOW, comBytes: handoff.bytes.length,

@@ -68,7 +68,10 @@ npm test         # host and emulator tests, several minutes
 ```
 
 `npm run demo:supervisor` builds the optional [cooperative supervisor](docs/supervisor.md)
-and two disposable cards under `build/supv/`. Boot `handoff.img` with the matching
+and three disposable cards under `build/supv/`. Boot `live.img` with the matching
+ROM and type `LIVE DEMO.ENV`. N follows the [configured order](programs/DEMO.ENV)
+through RED, BLUE and GREEN. Q removes the current tool and returns to SHELL.
+For the separate COM demo, boot `handoff.img` with the matching
 ROM and type `HANDOFF`. N switches between RED and BLUE. Q unloads the tool
 and resumes the COM. The starter card stays unchanged.
 The [lifecycle proposal](docs/service-lifecycle.md) describes the remaining managed

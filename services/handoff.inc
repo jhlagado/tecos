@@ -1,11 +1,13 @@
-; Run the two demo tools in turn.
-; HL points to RUNSIZE protected bytes.
+; Run the configured demo tools.
+; SUPV takes HL at RUNSIZE bytes.
+; SHELL has a fixed session page.
 ; Keep IX, including on refused loads.
 ; The caller reserves its stack below
 ; SUP_LIM throughout the session.
 
 supRun:
   push ix        ; preserve caller IX
+%IF typeof V_LIVE == "undefined"
   push hl
   pop ix         ; permanent context
   ld bc,RUNSIZE
@@ -31,6 +33,19 @@ supRun:
   pop hl
   add hl,bc      ; address this FCB
   ex de,hl
+%ENDIF
+%IF typeof V_LIVE != "undefined"
+  ld ix,LIVEBASE
+  ld hl,ROUTE    ; first padded name
+
+.next:
+  ld de,LIVEFCB+1
+  ld bc,8        ; copy only the name
+  ldir
+  push hl
+  pop bc         ; next name or end
+  ld de,LIVEFCB
+%ENDIF
   push ix
   pop hl         ; session base
   push bc        ; keep selected slot
@@ -50,7 +65,7 @@ supRun:
   jr nz,.invalid
 
 ; The child restores this stack before
-; RET. Its return address is in SUPV.
+; RET to the resident coordinator.
 
   push ix
   call .enter
@@ -73,13 +88,23 @@ supRun:
   jr c,.fail     ; no switch on refusal
   ld a,d
   cp 'Q'
-  jr z,.quit     ; return to live COM
+  jr z,.quit     ; session complete
   cp 'N'
   jr nz,.fail    ; unknown action
+%IF typeof V_LIVE == "undefined"
   ld a,FIRST
   xor SECOND
   xor c          ; alternate FCB slots
   ld c,a
+%ENDIF
+%IF typeof V_LIVE != "undefined"
+  ld h,b
+  ld l,c         ; next route slot
+  ld a,(hl)
+  or a
+  jr nz,.next    ; another name
+  ld hl,ROUTE    ; wrap to first
+%ENDIF
   jr .next
 
 .quit:

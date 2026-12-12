@@ -68,8 +68,8 @@ TABLE: DW LINE
 ; BC points at the eight-byte name the
 ; loader read the file by, the FCB's
 ; drive the byte before it. Refuse a
-; ROM without the ABI 6 service jump. Keep the
-; name in the record, and the drive and
+; ROM without the ABI 6 service jump.
+; Keep the name, drive and
 ; user for the overlay, clear the extra
 ; RAM and set ready last. Returns no
 ; records: HL=0, A=0, NC. Clobbers BC
@@ -79,7 +79,7 @@ INIT:
   ld a,(ABIMAJ)
   cp 6
   ld a,TN_EBAD
-  scf
+  scf            ; refuse mismatch
   ret nz         ; no ABI 6 service jump
   push bc        ; the name
   ld e,$FF
@@ -190,7 +190,7 @@ LINE:
   push af        ; keep the line flags
   ld a,(ClsPend)
   or a
-  call nz,clsClear
+  call nz,clsClear  ; deferred CLS
   pop af
   bit 1,a        ; dropped?
   call nz,SPEND  ; the rest is dropped
@@ -506,7 +506,7 @@ cmdCls:
 clsClear:
   xor a
   ld (ClsPend),a
-  ld de,ClsMsg
+  ld de,ClsMsg   ; home and clear
   jp PUTS
 
 ClsMsg: DB 27,"[H",27,"[2J$"
@@ -535,7 +535,7 @@ FD0:
 
 FD1:
   inc hl
-  jr FD0
+  jr FD0         ; next character
 
 HAND0:
   ld (PIECE),hl
@@ -621,6 +621,10 @@ ERRMSG:
 ; with its handler.
 
 SHTAB:
+%IF typeof V_LIVE != "undefined"
+  DB "LIVE",0
+  DW liveCmd
+%ENDIF
   DB "ECHO",0
   DW cmdEcho
   DB "CLS",0
@@ -643,6 +647,10 @@ SHTAB:
 
 %INCLUDE "shellio.asm"
 %INCLUDE "shellovl.asm"
+
+%IF typeof V_LIVE != "undefined"
+%INCLUDE "live.inc"
+%ENDIF
 
 IMGEND:
 
@@ -697,7 +705,7 @@ LTXT EQU LBUF+2
 
 CFCB EQU $2240
 STKBOT EQU $22D0
-STKTOP EQU $2300   ; OVBASE
+STKTOP EQU $2300    ; OVBASE
 
 ; DIR searches with CFCB, whose extent
 ; byte is CFEX.
@@ -730,12 +738,19 @@ OVNREC:   DB    0
   jp CMDDIR
   jp CMDCOPY
   jp CMDSVC
-  jp CMDERA
+  jp CMDERA      ; ERA and DEL
   jp CMDREN
   jp CMDTYPE
+%IF typeof V_LIVE != "undefined"
+  jp liveRead    ; LIVE setup only
+%ENDIF
 
 %INCLUDE "shelldir.asm"
 %INCLUDE "shellcmd.asm"
+
+%IF typeof V_LIVE != "undefined"
+%INCLUDE "route.inc"
+%ENDIF
 
 OVEND:
 

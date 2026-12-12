@@ -913,16 +913,16 @@
     "LEAD",
     "SPLIT",
     "BUILTIN",
-    "SCRCHK",
     "FOLD",
     "HAND",
-    "CMDDEL",
     "BADW",
     "FAILED",
-    "CMDSCR",
     "cmdEcho",
     "cmdCls",
-    "clsClear"
+    "clsClear",
+    "SPRUN",
+    "BACK",
+    "ERRMSG"
   ],
   "services/shellcmd.asm": [
     "CMDSVC",
@@ -1023,15 +1023,7 @@
   ],
   "services/supv.asm": [
     "init",
-    "remove",
-    "supBegin",
-    "supLoad",
-    "supPop",
-    "supDone",
-    "supFail",
-    "supCheck",
-    "supStore",
-    "supVecs"
+    "remove"
   ],
   "programs/SUPDEMO.ASM": [
     "start",
@@ -1054,5 +1046,24 @@
   "programs/HANDOFF.ASM": [
     "start",
     "invoke"
+  ],
+  "services/supcore.inc": [
+    "supBegin",
+    "supLoad",
+    "supPop",
+    "supDone",
+    "supFail",
+    "supCheck",
+    "supStore",
+    "supVecs"
+  ],
+  "services/live.inc": [
+    "liveCmd",
+    "liveRun",
+    "liveBad"
+  ],
+  "services/route.inc": [
+    "liveRead",
+    "padName"
   ]
 }

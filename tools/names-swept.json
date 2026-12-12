@@ -12,5 +12,9 @@
   "test/programs/echo.asm",
   "services/tool.asm",
   "services/handoff.inc",
-  "programs/HANDOFF.ASM"
+  "programs/HANDOFF.ASM",
+  "services/live.inc",
+  "services/route.inc",
+  "services/session.inc",
+  "services/supcore.inc"
 ]

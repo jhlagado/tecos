@@ -6,6 +6,94 @@ loading subordinate services and removing them in reverse order. The ROM
 still owns file transfer, validation, relocation, INIT, registry publication,
 rollback and removal. This is an experimental increment for review.
 
+## Configurable SHELL demo
+
+Build the ROM with `npm run build` and the disposable cards with
+`npm run demo:supervisor`. Boot `build/tecos/tecos.rom` with
+`build/supv/live.img`. At the prompt try these commands.
+
+```text
+SERVICES
+TYPE DEMO.ENV
+LIVE DEMO.ENV
+```
+
+Press N three times and Q once, without Return. The default order is
+RED 1, BLUE 2, GREEN 3, RED 4, then the prompt. Run `SERVICES` again.
+The list should match the first one. SHELL itself coordinates the
+session. This card needs neither SUPV nor a COM launcher.
+
+### Changing the order
+
+Edit [programs/DEMO.ENV](../programs/DEMO.ENV) as plain text. For example,
+
+```text
+GREEN RED BLUE RED
+```
+
+With the image detached, copy just the edited file to A.
+
+```sh
+node tools/tecvol.mjs put build/supv/live.img A programs/DEMO.ENV DEMO.ENV --text
+```
+
+Mount it again and run `LIVE DEMO.ENV`. Four presses of N now give
+GREEN → RED → BLUE → RED → GREEN. Q works at any step. Use a different
+destination filename and pass it to LIVE to keep several configurations.
+The demo build recreates the card from the source file.
+
+Each LIVE invocation reads one 128-byte CP/M record. Supply one to eight
+names of one to eight ASCII letters or digits separated by spaces, tabs
+or line breaks. Case folds to capitals. Ctrl-Z, zero or record end ends
+the list. Names omit the SVC extension. The demo uses the current drive
+and user for tools. The first slot starts the session and N advances by
+one slot, wrapping at the end. Repeated names are distinct visits.
+Malformed lists fail before the first load.
+
+### Ownership and limits
+
+Startup uses the usual SHELL, VDP and GLCD lines. Finish installing other
+persistent services before LIVE. Only then does SHELL take the current
+resident head and generation. The active child always loads last. It
+restores the surviving stack and returns to resident SHELL before SHELL
+checks ownership and unloads it. Only a successful pop allows the next
+load or a successful Quit. A refused removal leaves its owner installed.
+A missing successor leaves its predecessor unloaded. Failure skips a
+conditional continuation on the command line.
+
+Use the supplied cooperative tools on this trusted demo card. The loader
+runs INIT before SHELL can check the HANDOFF v1 record and entry page.
+A configuration file cannot establish whether a service is safe to run.
+The colour builds on this card omit the standalone SUPV dependency.
+Arbitrary COM execution, managed TEA or TBUG, warm-boot recovery and
+branching on other actions remain outside this demo.
+
+| Component | File bytes | Image | Extra | Pages | Slack |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ordinary SHELL | 3,070 | 1,081 | 150 | 5 | 49 |
+| SHELL with LIVE | 3,572 | 1,386 | 150 | 6 | 0 |
+| One active colour | 199 | 192 | 0 | 1 | 64 |
+
+The optional build adds 305 resident bytes. The existing 49 spare bytes
+absorb part of that growth. The overlay grows from 14 to 16 records at
+2300h during setup. Configuration parsing ends before the live interval.
+The ROM and fixed OS workspace are unchanged.
+
+A separate session page at 7900h–79FFh holds 55 bytes of ownership and
+vector state, one visit digit, a 36-byte FCB, 65 bytes of route storage
+and 99 bytes of stack. The service floor is 7A00h. The loader protects
+the caller's return frame, so a stack up in SHELL would prevent a child
+loading below it. The serial run reached 32 bytes on the surviving stack
+and two on the child's 64-byte stack inside its image.
+
+On the serial card the ceiling moves from B300h to B200h and back.
+The active service leaves 45,312 bytes above 0100h below that ceiling.
+Only 0100h–78FFh (30,720 bytes) form the contiguous protected target in
+this experiment. The emulator fills that range on entry to the resident
+loop, overwriting the setup overlay and old prompt stack, and compares
+it on return. Setup and ordinary prompts can reuse low memory. A program
+already occupying that range before LIVE would need a different entry.
+
 ## Managed handoff demo
 
 Build with `npm run build` and `npm run demo:supervisor`. Boot
