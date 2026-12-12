@@ -8,7 +8,7 @@ repositories retain their existing standalone builds.
 ## Reproduction
 
 Use sibling checkouts of Tecos on `direct-service-loader`, TEA on
-`managed-handoff` at `c782f2f`, TBUG on `managed-handoff` at `12cd4aa`
+`managed-handoff` at `6d04a9d`, TBUG on `managed-handoff` at `12cd4aa`
 and the TAS checkout matching TBUG's assembler hash. Follow each project's
 normal build prerequisites. From Tecos run these commands in order.
 
@@ -39,8 +39,11 @@ VDP or GLCD. Use the character LCD for the editor and debugger.
    Press Q and confirm with Y. `SERVICES` should match the original list.
 
 F9 exports a COM separately. The demonstration starts with no HELLO.COM.
-Fn+2 reopens saved source and **discards runtime edits and execution
-state**. The next F5 starts at 0100h.
+Fn+2 returns the program to TEA. When only literal DB or DW data
+changed, **Y** adopts those values for the next save or export. **N**
+reloads the saved image. **Q** ends the session without saving. If
+code or a line containing references changed, only N and Q are
+available. Each F5 starts at 0100h with a fresh CPU context.
 
 ## Following the data through a call
 
@@ -57,14 +60,15 @@ through BDOS. The table contains 1, 2 and 3.
 2. Press Fn+8 once to reach LD B,03 at 0103h. Press it 18 more times
    to reach CALL $+4 at 0112h. TOTAL now holds 0006h. One more step
    enters SHOW at 0116h with return address 0115h on the guest stack.
-3. Press Fn+2 while stopped there. TEA reopens the saved project.
+3. Press Fn+2 while stopped there. Press Y to keep TOTAL at 6.
    Press Fn+5 and check the new stop at 0100h. Fn+5 again runs to
    completion and prints 6.
-4. Press Fn+2. On COUNT press Enter, Backspace, 2 and Up. Fn+5 saves
+4. Press Fn+2. TOTAL is still 6 so no question appears.
+   On COUNT press Enter, Backspace, 2 and Up. Fn+5 saves
    and updates the instruction operand at 0104h. Step once to see
    LD B,02. Run with Fn+5 and check for 3.
-5. Press Fn+2 then Ctrl+Q. Boot the edited copy again and reopen it.
-   COUNT should still be 0002. TOTAL starts at zero.
+5. Press Fn+2, Y then Ctrl+Q. Boot the edited copy again and reopen it.
+   COUNT should still be 0002. TOTAL now starts at 3.
 
 The emulator also repeats the two completed runs with 192 lines and
 326 bytes, then 833 lines and 1,560 bytes. The larger fixtures append
@@ -72,9 +76,21 @@ instructions after the data to cross records and pages. Each contains
 a stale HELLO.COM full of HALT instructions. The tests compare every
 byte and monitor writes from the outgoing tool's removal to the next
 entry. SHELL preserves all bytes, including the changed TOTAL. TBUG
-accepts them without rewriting the image. TEA receives the live result,
-then reloads its saved image and restores TOTAL to zero. A fresh machine
-boots the saved card to check the edit independently of RAM.
+accepts them without rewriting the image. TEA receives the live result.
+The automated size cases choose N, restoring TOTAL to zero. A fresh
+machine boots the saved card to check the edit independently of RAM.
+
+Another project places a counter pair across 017Fh and 0180h. One
+byte increases and the other decreases, leaving the checksum unchanged.
+Keeping the first result, editing an instruction and running again
+takes the pair from 0 and 9 through 1 and 8 to 2 and 7. Both the edit
+and the final values survive Ctrl+Q and a cold boot.
+
+On re-entry TEA compares through its existing 128-byte line buffer and
+checks the saved checksum before accepting changes. Use trusted tools
+and leave the project files alone during a session. There is no file
+generation check. Only the published image is compared. A guest stack,
+registers and data beyond the image have no preservation guarantee.
 
 ## Ownership
 
@@ -107,19 +123,19 @@ A failed successor load stops after the predecessor has gone.
 | Build | Image bytes | Extra | Pages | Slack | Separate RAM |
 | --- | ---: | ---: | ---: | ---: | --- |
 | SHELL with LIVEDEV | 1,386 | 150 | 6 | 0 | 256 during session |
-| Managed TEA | 10,573 | 0 | 42 | 179 | 6,740 below image |
+| Managed TEA | 10,926 | 0 | 43 | 82 | 6,740 below image |
 | Managed TBUG | 9,198 | 0 | 36 | 18 | Guest jump and stack below session |
 
-TEA saves 529 image bytes and two pages over standalone. TBUG saves
+TEA saves 176 image bytes and one page over standalone. TBUG saves
 668 bytes and three pages. They alternate. The ROM stays at 16,252
 bytes used and 132 free. A VDP card starts at B000h after the residents.
-TEA takes the ceiling to 8600h and work starts at 6BACh. TBUG takes it
+TEA takes the ceiling to 8500h and work starts at 6AACh. TBUG takes it
 to 8C00h. With GLCD each of those addresses is a page lower.
 
 The editable range is 0100h–5EFFh, **24,064 bytes**. The 256 bytes from
 5F00h to 5FFFh separate it from SHELL. TBUG puts its guest BDOS jump at
 5FFDh, with the stack growing down from there. The tested path reached
-32 of 89 SHELL stack bytes, 34 of 128 TEA stack bytes, 36 of 64 TBUG
+32 of 89 SHELL stack bytes, 48 of 128 TEA stack bytes, 36 of 64 TBUG
 command stack bytes and 20 guest bytes. These are observed paths. There
 is no hardware protection from a guest that exceeds the agreement.
 

@@ -58,7 +58,7 @@ test('edit, save, debug RAM, return, edit again, quit and reopen without a COM',
   });
   // The TEA stack follows a 129-byte line buffer and saved SP. TBUG's
   // command stack ends at VarEnd. Track only while a child owns execution.
-  const editorTop = root - 42 * 256 - 6740 + 129 + 2 + 128;
+  const editorTop = root - 43 * 256 - 6740 + 129 + 2 + 128;
   const debugTop = root - 36 * 256 + Buffer.from(disk.read('TBUG.SVC')).readUInt16LE(6);
   let teaDepth = 0, debugDepth = 0, guestDepth = 0;
   let depth = 0, back, saved, tool;
@@ -77,7 +77,7 @@ test('edit, save, debug RAM, return, edit again, quit and reopen without a COM',
       assert.ok(sp < stack && sp >= s.STACKLOW + 256);
       trace.push('pop');
     }
-    if (entries.includes(m.pc)) {
+    if (entries.includes(m.pc) && (m.pc & 0xff00) === owner(m)) {
       saved = sp;
       back = word(m, sp);
       assert.ok(back >= shellBase && back < shellBase + shell.image);
@@ -165,14 +165,14 @@ test('TEA checks external workspace before taking its private stack', () => {
   pad[3] = 1;
   pad.set(Buffer.from('PAD     '), 17);
   pad.set([0xaf, 0x21, 0, 0, 0xc9, 0xb7, 0xc9], 25);
-  // B000h minus eleven pages and 42 TEA pages gives 7B00h.
+  // B000h minus ten pages and 43 TEA pages gives 7B00h.
   // Subtracting 6,740 bytes would put work at 60ACh inside SHELL.
-  pad[9] = 10;
+  pad[9] = 9;
   disk.write('PAD.SVC', packSvc(pad, { INIT: 0x119, REMOVE: 0x11e }, []).file);
   const m = machine(image);
   m.command('PAD.SVC');
   const root = owner(m);
-  assert.equal(root, 0xa500);
+  assert.equal(root, 0xa600);
   assert.match(m.command('LIVE HELLO.ENV'), /LIVE failed/);
   assert.equal(owner(m), root);
   assert.equal(word(m, 6), root);
@@ -307,7 +307,9 @@ for (const [lines, size] of [[19, 38], [192, 326], [833, 1560]]) {
         writes = 0;
       }
       const tool = entries.get(m.pc);
-      if (tool) {
+      // TEA also executes at TBUG’s entry address while committing an edit.
+      if (tool && (m.pc & 0xff00) === owner(m)) {
+        assert.equal(name(m), tool);
         if (departing) {
           assert.equal(writes, 0, 'SHELL wrote into the project between tools');
           assert.deepEqual(target(), departing);
@@ -349,7 +351,11 @@ for (const [lines, size] of [[19, 38], [192, 326], [833, 1560]]) {
       press(m, 21, 2, delay);
       assert.equal(name(m), 'TEA');
       assert.deepEqual(departing, ran);
-      assert.ok(writes > 0, 'TEA reloads the saved project');
+      assert.match(rows(m), /Keep RAM data/, rows(m));
+      assert.equal(writes, 0);
+      assert.deepEqual(target(), ran);
+      press(m, 49, undefined, delay); // N restores the saved project.
+      assert.ok(writes > 0);
       assert.deepEqual(target(), expected);
     }
     assert.deepEqual(visits, [['TEA', undefined], ['TBUG', 0], ['TEA', 6], ['TBUG', 0], ['TEA', 3]]);
@@ -387,6 +393,10 @@ test('leave a stopped CALL for TEA and verify the next F5 starts afresh', () => 
   assert.equal(word(m, 0x5ff9), 0x115, 'CALL return address on guest stack');
   press(m, 21, 2, 20_000_000);
   assert.equal(name(m), 'TEA');
+  assert.match(rows(m), /Keep RAM data/, rows(m));
+  assert.equal(word(m, 0x124), 6);
+  press(m, 60, undefined, 4_000_000); // Adopt the result.
+  saved[36] = 6;
   assert.deepEqual(bytes(m, 256, 38), saved);
   press(m, 24, 2, 20_000_000);
   assert.match(rows(m), /0100>LD HL,0121/);
@@ -394,10 +404,175 @@ test('leave a stopped CALL for TEA and verify the next F5 starts afresh', () => 
   press(m, 24, 2, 3_000_000);
   assert.match(rows(m), /Program ended/);
   assert.ok(m.text().endsWith('6'));
-  press(m, 52);
-  press(m, 60);
-  m.runUntil(() => m.ready(), 30_000_000, 'debugger quit');
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /COUNT EQU 0003/); // No change, no question.
+  press(m, 10);
+  press(m, 8);
+  press(m, 21);
+  press(m, 3, undefined, 3_000_000);
+  press(m, 24, 2, 20_000_000);
+  assert.equal(m.read(0x104), 2);
+  assert.equal(word(m, 0x124), 6);
+  press(m, 24, 2, 3_000_000);
+  assert.ok(m.text().endsWith('63'));
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /Keep RAM data/);
+  press(m, 60, undefined, 4_000_000);
+  assert.equal(word(m, 0x124), 3);
+  press(m, 52, 1, 12_000_000);
+  m.runUntil(() => m.ready(), 30_000_000, 'editor quit');
+  open(m);
+  assert.equal(word(m, 0x124), 3);
+  assert.match(rows(m), /COUNT EQU 0002/);
+  press(m, 52, 1, 12_000_000);
+  m.runUntil(() => m.ready(), 30_000_000, 'editor quit');
   assert.equal(owner(m), root);
   assert.equal(word(m, 6), original);
+  assert.deepEqual(m.violations, []);
+});
+
+test('adopt a changed counter, edit, increment again and recover it after reboot', () => {
+  const image = card(), disk = volume(image, 'A');
+  // The two bytes of VALUE straddle a record boundary.
+  // Their sum stays constant. A checksum alone cannot detect this change.
+  writeProject(disk, (_, add) => {
+    for (const line of ['  LD HL,VALUE', '  INC (HL)', '  INC HL', '  DEC (HL)', '  RET']) add(line);
+    for (let i = 0; i < 120; i++) add('  NOP');
+    add('VALUE: DB 0,9');
+  });
+  const m = machine(image), root = owner(m);
+  const counter = () => [...bytes(m, 0x17f, 2)];
+  const top = root - 43 * 256 - 6740 + 129 + 2 + 128;
+  let depth = 0;
+  const step = m.step.bind(m);
+  m.step = () => {
+    const sp = m.cpu.cpu.sp;
+    if (sp >= top - 128 && sp < top) depth = Math.max(depth, top - sp);
+    return step();
+  };
+  open(m);
+  assert.deepEqual(counter(), [0, 9]);
+  for (const run of [1, 2]) {
+    press(m, 24, 2, 20_000_000);
+    assert.equal(name(m), 'TBUG');
+    assert.deepEqual(counter(), [run - 1, 10 - run]);
+    const saved = Buffer.from(disk.read('HELLO.TEA'));
+    press(m, 24, 2, 3_000_000);
+    assert.match(rows(m), /Program ended/);
+    press(m, 21, 2, 20_000_000);
+    assert.match(rows(m), /Keep RAM data\? Y\/N  N reload     Q quit/);
+    assert.deepEqual(counter(), [run, 9 - run]);
+    press(m, 60, undefined, 6_000_000);
+    assert.equal(name(m), 'TEA');
+    assert.deepEqual(counter(), [run, 9 - run]);
+    assert.deepEqual(Buffer.from(disk.read('HELLO.TEA')), saved);
+    if (run === 1) {
+      // Replace a padding NOP with DAA via the real editor.
+      for (let i = 0; i < 5; i++) press(m, 4);
+      assert.match(rows(m), /0107>NOP/);
+      press(m, 10);
+      for (let i = 0; i < 3; i++) press(m, 8);
+      press(m, 39, 0);
+      press(m, 6);
+      press(m, 3, undefined, 3_000_000);
+      assert.equal(m.read(0x107), 0x27, rows(m));
+    }
+  }
+  press(m, 52, 1, 20_000_000);
+  m.runUntil(() => m.ready(), 30_000_000, 'save adopted data and quit');
+  assert.equal(owner(m), root);
+  assert.deepEqual(m.violations, []);
+  const fresh = machine(image);
+  open(fresh);
+  assert.equal(fresh.read(0x107), 0x27);
+  assert.deepEqual([...bytes(fresh, 0x17f, 2)], [2, 7]);
+  assert.deepEqual(fresh.violations, []);
+  assert.ok(depth > 0 && depth < 128);
+  console.log({ counterStack: depth });
+});
+
+test('changed code and symbolic data cannot be adopted as literal values', () => {
+  for (const last of ['ITEM: NOP', 'ITEM: DW START']) {
+    const image = card(), disk = volume(image, 'A');
+    writeProject(disk, (_, add) => {
+      for (const line of ['START: LD HL,ITEM', '  INC (HL)', '  RET', last]) add(line);
+    });
+    const m = machine(image), root = owner(m);
+    open(m);
+    press(m, 24, 2, 20_000_000);
+    const saved = Buffer.from(disk.read('HELLO.TEA'));
+    press(m, 24, 2, 3_000_000);
+    assert.equal(m.read(0x105), 1);
+    press(m, 21, 2, 20_000_000);
+    assert.match(rows(m), /Code or refs changed/);
+    press(m, 60); // Y must not open an inconsistent project.
+    assert.match(rows(m), /Code or refs changed/);
+    press(m, 52);
+    m.runUntil(() => m.ready(), 30_000_000, 'leave changed code');
+    assert.equal(owner(m), root);
+    assert.doesNotMatch(m.text(), /LIVE failed/);
+    assert.deepEqual(Buffer.from(disk.read('HELLO.TEA')), saved);
+    assert.deepEqual(m.violations, []);
+  }
+});
+
+test('a mismatched return length or damaged saved record cannot replace RAM', () => {
+  for (const fault of ['length', 'checksum', 'short']) {
+    const image = card(), disk = volume(image, 'A');
+    const file = Buffer.from(disk.read('HELLO.TEA'));
+    if (fault === 'checksum') file[128] ^= 1;
+    disk.write('HELLO.TEA', fault === 'short' ? file.subarray(0, 128) : file);
+    const m = machine(image), root = owner(m);
+    // Inject the returning context at the public managed entry, after
+    // LIVE has initialised its empty session. No emulator disk cache edits.
+    const svc = Buffer.from(disk.read('TEA.SVC'));
+    const entry = root - 43 * 256 + svc.readUInt16LE(36);
+    const step = m.step.bind(m);
+    let injected = false;
+    m.step = () => {
+      if (m.pc === entry) {
+        injected = true;
+        m.write(session + 100, fault === 'length' ? 10 : 9);
+        m.write(session + 101, 1);
+        m.write(0x100, 0x55);
+      }
+      return step();
+    };
+    assert.match(m.command('LIVE HELLO.ENV'), /LIVE failed/);
+    assert.ok(injected);
+    assert.equal(m.read(0x100), 0x55);
+    assert.equal(owner(m), root);
+    assert.deepEqual(m.violations, []);
+  }
+});
+
+test('the final byte of a full managed project can change and be adopted', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), p => {
+    const lines = Array.from({ length: 0x5e00 / 16 }, () => ({ kind: 1, bytes: Array(16).fill(0x41) }));
+    // LD HL,5EFFh / INC (HL) / RET.
+    lines[0].bytes.splice(0, 5, 0x21, 0xff, 0x5e, 0x34, 0xc9);
+    p.replace(0, 0, lines);
+  });
+  const m = machine(image);
+  m.write(0x5f00, 0xa5);
+  m.type('LIVE HELLO.ENV\r');
+  const ready = () => rows(m).includes('0100>DB');
+  m.runUntil(ready, 300_000_000, 'full project');
+  wait(m, 500_000);
+  press(m, 24, 2);
+  m.runUntil(() => rows(m).includes('0100>LD HL'), 300_000_000, 'debugger');
+  wait(m, 2_000_000);
+  assert.equal(word(m, session + 100), 0x5f00);
+  press(m, 24, 2, 3_000_000);
+  assert.match(rows(m), /Program ended/);
+  assert.equal(m.read(0x5eff), 0x42);
+  press(m, 21, 2);
+  m.runUntil(() => rows(m).includes('Keep RAM data'), 300_000_000, 'last byte comparison');
+  wait(m, 500_000);
+  press(m, 60);
+  m.runUntil(ready, 300_000_000, 'adopt last byte');
+  assert.equal(m.read(0x5eff), 0x42);
+  assert.equal(m.read(0x5f00), 0xa5);
   assert.deepEqual(m.violations, []);
 });
