@@ -42,6 +42,40 @@ F9 exports a COM separately. The demonstration starts with no HELLO.COM.
 Fn+2 reopens saved source and **discards runtime edits and execution
 state**. The next F5 starts at 0100h.
 
+## Following the data through a call
+
+Run `npm run test:develop` and boot a copy of `build/develop/sum.img`
+with the same ROM. The test recreates this card. It uses the same
+HELLO.ENV route with a 19-line project. COUNT is 3. START loads HL
+with TABLE at 0121h and B with COUNT. LOOP adds each table byte to E.
+The program stores DE in TOTAL at 0124h and calls SHOW to print the sum
+through BDOS. The table contains 1, 2 and 3.
+
+1. Enter `LIVE HELLO.ENV`. TEA shows COUNT EQU 0003, START and
+   LD HL,TABLE. Press Fn+5. TBUG shows LD HL,0121 at 0100h. Managed
+   TBUG has the bytes and numeric addresses. Symbol names stay in TEA.
+2. Press Fn+8 once to reach LD B,03 at 0103h. Press it 18 more times
+   to reach CALL $+4 at 0112h. TOTAL now holds 0006h. One more step
+   enters SHOW at 0116h with return address 0115h on the guest stack.
+3. Press Fn+2 while stopped there. TEA reopens the saved project.
+   Press Fn+5 and check the new stop at 0100h. Fn+5 again runs to
+   completion and prints 6.
+4. Press Fn+2. On COUNT press Enter, Backspace, 2 and Up. Fn+5 saves
+   and updates the instruction operand at 0104h. Step once to see
+   LD B,02. Run with Fn+5 and check for 3.
+5. Press Fn+2 then Ctrl+Q. Boot the edited copy again and reopen it.
+   COUNT should still be 0002. TOTAL starts at zero.
+
+The emulator also repeats the two completed runs with 192 lines and
+326 bytes, then 833 lines and 1,560 bytes. The larger fixtures append
+instructions after the data to cross records and pages. Each contains
+a stale HELLO.COM full of HALT instructions. The tests compare every
+byte and monitor writes from the outgoing tool's removal to the next
+entry. SHELL preserves all bytes, including the changed TOTAL. TBUG
+accepts them without rewriting the image. TEA receives the live result,
+then reloads its saved image and restores TOTAL to zero. A fresh machine
+boots the saved card to check the edit independently of RAM.
+
 ## Ownership
 
 The starter sequence installs SHELL first, then tries VDP and GLCD.

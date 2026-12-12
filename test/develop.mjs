@@ -1,6 +1,7 @@
 // Explicit integration suite. Requires the managed builds in both sibling repositories.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { boot, volume } from './lib/fixtures.mjs';
 import { cardPath, shell, writeProject } from '../tools/develop.mjs';
@@ -251,5 +252,152 @@ test('managed TEA keeps clipboard, address search and completion', () => {
   press(m, 12);
   press(m, 52, 1, 12_000_000);
   m.runUntil(() => m.ready(), 30_000_000, 'editor quit');
+  assert.deepEqual(m.violations, []);
+});
+
+// A program with observable writes, forward labels, a backward branch and
+// a nested return via BDOS. The final two bytes belong to the running program.
+const sum = [
+  'COUNT EQU 3', 'START: LD HL,TABLE', '  LD B,COUNT', '  LD DE,0',
+  'LOOP: LD A,(HL)', '  ADD A,E', '  LD E,A', '  INC HL', '  DJNZ LOOP',
+  '  LD (TOTAL),DE', '  CALL SHOW', '  RET', 'SHOW: LD C,02',
+  '  LD A,(TOTAL)', '  ADD A,30', '  LD E,A', '  JP 0005',
+  'TABLE: DB 1,2,3', 'TOTAL: DW 0',
+];
+
+
+for (const [lines, size] of [[19, 38], [192, 326], [833, 1560]]) {
+  test('sum a table and pass the same ' + size + ' bytes between TEA and TBUG', () => {
+    const image = card(), disk = volume(image, 'A');
+    const source = [...sum];
+    const program = [...Buffer.from('21210106031100007e835f2310faed532401cd1601c90e023a2401c6305fc305000102030000', 'hex')];
+    // Extend the tail with recognisable bytes across record and page boundaries.
+    while (source.length < lines) {
+      const value = source.length & 255;
+      if (size - program.length > lines - source.length) {
+        source.push('  LD A,' + value.toString(16).padStart(2, '0').toUpperCase());
+        program.push(0x3e, value);
+      } else {
+        source.push('  NOP');
+        program.push(0);
+      }
+    }
+    const expected = Buffer.from(program);
+    assert.equal(expected.length, size);
+    writeProject(disk, (_, add) => source.forEach(add));
+    const stale = Buffer.alloc(128, 0x76); // HALT at entry if loaded.
+    disk.write('HELLO.COM', stale);
+    const m = machine(image);
+    const root = owner(m), shellBase = m.read(root + 8) << 8;
+    const target = () => bytes(m, 256, size);
+    const entries = new Map(['TEA', 'TBUG'].map(tool => {
+      const file = Buffer.from(disk.read(tool + '.SVC'));
+      return [root - Math.ceil(file.readUInt16LE(6) / 256) * 256 + file.readUInt16LE(36), tool];
+    }));
+    const step = m.step.bind(m), write = m.cpu.hardware.memWrite;
+    let writes = 0, departing;
+    const visits = [];
+    m.cpu.hardware.memWrite = (addr, value) => {
+      if (addr >= 256 && addr < 256 + size) writes++;
+      return write(addr, value);
+    };
+    m.step = () => {
+      if (m.pc === shellBase + s.SUPPOP) {
+        departing = target();
+        writes = 0;
+      }
+      const tool = entries.get(m.pc);
+      if (tool) {
+        if (departing) {
+          assert.equal(writes, 0, 'SHELL wrote into the project between tools');
+          assert.deepEqual(target(), departing);
+        }
+        visits.push([tool, departing && word(m, 0x124)]);
+        writes = 0;
+      }
+      return step();
+    };
+    const delay = size > 1000 ? 45_000_000 : 20_000_000;
+    m.type('LIVE HELLO.ENV\r');
+    wait(m, delay);
+    assert.equal(name(m), 'TEA');
+    assert.deepEqual(target(), expected);
+    for (const count of [3, 2]) {
+      if (count === 2) {
+        press(m, 10); // Edit COUNT EQU 0003.
+        press(m, 8);
+        press(m, 21);
+        press(m, 3, undefined, 3_000_000);
+        assert.match(rows(m), /COUNT EQU 0002/);
+        expected[4] = 2; // F5 reconciles references.
+      }
+      press(m, 24, 2, delay);
+      assert.equal(name(m), 'TBUG', rows(m));
+      assert.equal(word(m, session + 100), 256 + size);
+      assert.equal(writes, 0, 'debugger rewrote the program on entry');
+      assert.deepEqual(target(), expected);
+      assert.match(rows(m), /0100>LD HL,0121/);
+      press(m, 27, 2); // Step into LD HL,TABLE.
+      assert.ok(rows(m).includes('0103>LD B,0' + count));
+      press(m, 24, 2, 3_000_000);
+      assert.match(rows(m), /Program ended/);
+      const result = count === 3 ? 6 : 3;
+      assert.ok(m.text().endsWith(String(result)));
+      const ran = Buffer.from(expected);
+      ran[36] = result;
+      assert.deepEqual(target(), ran);
+      press(m, 21, 2, delay);
+      assert.equal(name(m), 'TEA');
+      assert.deepEqual(departing, ran);
+      assert.ok(writes > 0, 'TEA reloads the saved project');
+      assert.deepEqual(target(), expected);
+    }
+    assert.deepEqual(visits, [['TEA', undefined], ['TBUG', 0], ['TEA', 6], ['TBUG', 0], ['TEA', 3]]);
+    press(m, 52, 1, delay);
+    m.runUntil(() => m.ready(), 30_000_000, 'quit');
+    assert.equal(owner(m), root);
+    assert.deepEqual(m.violations, []);
+    assert.deepEqual(Buffer.from(disk.read('HELLO.COM')), stale);
+
+    // Reboot from this card, with none of the old machine's RAM.
+    const fresh = machine(image);
+    fresh.type('LIVE HELLO.ENV\r');
+    wait(fresh, delay);
+    assert.match(rows(fresh), /COUNT EQU 0002/);
+    assert.deepEqual(bytes(fresh, 256, size), expected);
+    assert.deepEqual(fresh.violations, []);
+  });
+}
+
+test('leave a stopped CALL for TEA and verify the next F5 starts afresh', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), (_, add) => sum.forEach(add));
+  const path = join(dirname(cardPath), 'sum.img');
+  writeFileSync(path, image);
+  const m = machine(new Uint8Array(readFileSync(path))), root = owner(m);
+  const original = word(m, 6);
+  open(m);
+  const saved = bytes(m, 256, 38);
+  press(m, 24, 2, 20_000_000);
+  for (let i = 0; i < 19; i++) press(m, 27, 2);
+  assert.ok(rows(m).includes('0112>CALL $+4'));
+  assert.equal(word(m, 0x124), 6);
+  press(m, 27, 2);
+  assert.match(rows(m), /0116>LD C,02/);
+  assert.equal(word(m, 0x5ff9), 0x115, 'CALL return address on guest stack');
+  press(m, 21, 2, 20_000_000);
+  assert.equal(name(m), 'TEA');
+  assert.deepEqual(bytes(m, 256, 38), saved);
+  press(m, 24, 2, 20_000_000);
+  assert.match(rows(m), /0100>LD HL,0121/);
+  assert.deepEqual(bytes(m, 256, 38), saved);
+  press(m, 24, 2, 3_000_000);
+  assert.match(rows(m), /Program ended/);
+  assert.ok(m.text().endsWith('6'));
+  press(m, 52);
+  press(m, 60);
+  m.runUntil(() => m.ready(), 30_000_000, 'debugger quit');
+  assert.equal(owner(m), root);
+  assert.equal(word(m, 6), original);
   assert.deepEqual(m.violations, []);
 });
