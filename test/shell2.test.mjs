@@ -999,7 +999,7 @@ test("S2-12 volumes", () => {
   for (let i = 0; i < 6; i += 1) assert.equal(card[descriptorAt(i) + 15], 0, `volume ${i}'s byte 15`);
   assert.deepEqual(volume(card, "B").list(), [], "B: empty");
   // Every A: volume holds the core set, and each its theme.
-  const core = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
+  const core = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TEA.SVC", "TEAX.SVC", "TAS.COM"];
   const theme = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"],
@@ -1022,7 +1022,7 @@ test("S2-12 no mount.com", () => {
   }
   const basic = volume(starterImage(), "BASIC").list().map((f) => f.name);
   assert.ok(basic.includes("CAVERNS.BAS") && !basic.includes("CAVERNS.COM"), "BASIC: readers compile the supplied source");
-  assert.equal(names.length, 16); // with MRUN.COM and DIGTONE.INC, and GLCD.SVC from card 40
+  assert.equal(names.length, 18); // with MRUN.COM and DIGTONE.INC, GLCD.SVC from card 40, and TEA.SVC and TEAX.SVC from card 42
 });
 
 test("S2-12 instruction", () => {

@@ -7,10 +7,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inputsDir, pinnedBytes } from './pins.mjs';
 import { decodeImage, scanSource, tasImage } from './tas-d8.mjs';
 
-// The host runner and its lock are the same files at TAS 9f3fa5c, so the
-// prepared host stays at e153f0b; TAS.COM is pinned at 9f3fa5c.
+// The host runner and its lock are the same files at TAS 821ec70, so the
+// prepared host stays at e153f0b. The ROM and the tests' programs are
+// assembled by TAS ROM.COM, TAS 821ec70, whose NAME.TBG is version 2, the
+// version decodeImage and tasImage read. The card's TAS.COM is pinned
+// apart and may be newer.
 const runnerPin = 'e153f0ba9a7034210cb7e1efa2f85d5ac2e830de'; // jhlagado/tas
-const tasPin = '9f3fa5c1a640fe43a82a2ea75711741f501c4fae';
+const tasPin = '821ec7035de1ce833e4336a6847c0063f197898c';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const include = /^([ \t]*%INCLUDE[ \t]+")([^"\r\n]+)(")/gim;
 
@@ -78,7 +81,7 @@ function readdirSyncSafe(path) {
 
 export async function tasAssembler() {
   const root = fileURLToPath(new URL('../../', import.meta.url));
-  const entry = JSON.parse(readFileSync(join(root, 'test/inputs.json'), 'utf8')).inputs['TAS.COM'];
+  const entry = JSON.parse(readFileSync(join(root, 'test/inputs.json'), 'utf8')).inputs['TAS ROM.COM'];
   assert.equal(entry.commit, tasPin, 'unsupported TAS manifest commit');
   assert.equal(entry.sha256, '570b76704691d59b86bbfc557a568457e3fcba91d03c04bf6b645cba8dc3be0d', 'unsupported TAS manifest hash');
   assert.equal(entry.bytes, 11173, 'unsupported TAS manifest byte count');
@@ -86,7 +89,7 @@ export async function tasAssembler() {
   assert.ok(override !== '', 'TECOS_TAS_HOST is empty: unset it or select the prepared pinned host');
   const host = resolve(override ?? join(inputsDir(root), 'tas-host'));
   assert.ok(readdirSyncSafe(host), 'no TAS host at ' + host + ': prepare .inputs/tas-host as described in README.md or set TECOS_TAS_HOST');
-  const com = pinnedBytes(root, 'TAS.COM');
+  const com = pinnedBytes(root, 'TAS ROM.COM');
   const runner = join(host, 'tools/tas.mjs');
   assert.equal(sha(readFileSync(runner)), '39e217388a12b9503dbf7f44183cde5962b384c815b711cb59fd5fb89ef1ec64', 'TAS runner pin mismatch');
   assert.equal(sha(readFileSync(join(host, 'package-lock.json'))), 'fc8bcae3046fa185048627e0df26c602772cfb3b190a54089e2fe6764839bf2a', 'TAS lock pin mismatch');

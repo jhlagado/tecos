@@ -28,7 +28,8 @@ const LIFE = pinned("LIFE.BAS");
 const MON3 = pinned("MON3.SVC");
 const MRUN = pinned("MRUN.COM");
 const TBUG = ["TBUG.SVC", "TBUG.HLP"].map(pinned);
-const PAGE_SKIP = TED.skip || TAS.skip || BAZC.skip || RTL.skip || BAZ.skip || BOUNCE.skip || LIFE.skip || MON3.skip || MRUN.skip || TBUG.some((p) => p.skip);
+const TEA = ["TEA.SVC", "TEAX.SVC"].map(pinned);
+const PAGE_SKIP = TED.skip || TAS.skip || BAZC.skip || RTL.skip || BAZ.skip || BOUNCE.skip || LIFE.skip || MON3.skip || MRUN.skip || TBUG.some((p) => p.skip) || TEA.some((p) => p.skip);
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const textAt = (path) => Buffer.from(readFileSync(resolve(ROOT, path), "utf8").replace(/\n/g, "\r\n") + "\x1a", "latin1");
 const text = (name) => textAt(`programs/${name}`);
@@ -74,6 +75,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   check(MON3);
   check(MRUN);
   for (const p of TBUG) check(p);
+  for (const p of TEA) check(p);
   const { card, recipe } = starter();
   const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   assert.equal(sha(snake.bytes), "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d", "the published Snake9 binary is preserved");
@@ -85,6 +87,8 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "TED.COM": sha(readFileSync(TED.path)),
     "TBUG.SVC": sha(readFileSync(TBUG[0].path)),
     "TBUG.HLP": sha(readFileSync(TBUG[1].path)),
+    "TEA.SVC": sha(readFileSync(TEA[0].path)),
+    "TEAX.SVC": sha(readFileSync(TEA[1].path)),
     "TAS.COM": sha(readFileSync(TAS.path)),
     "BAZC.COM": sha(readFileSync(BAZC.path)),
     "BAZC.RTL": sha(readFileSync(RTL.path)),
@@ -113,7 +117,7 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "LIFE.COM": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be",
     "BOUNCE.COM": "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da",
   };
-  const core = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
+  const core = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TEA.SVC", "TEAX.SVC", "TAS.COM"];
   const themes = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"],
@@ -757,6 +761,10 @@ const earlier = (revision, name) => {
   return bytes;
 };
 const CARD38 = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "TBUG.SVC", "TBUG.HLP"];
+// Card 38's TAS.COM, TAS 821ec70: the one the ROM is still assembled with,
+// pinned as TAS ROM.COM. Card 42 has a newer TAS.COM and adds TEA.SVC and
+// TEAX.SVC.
+const TAS38 = pinned("TAS ROM.COM");
 
 /**
  * The starter card as card 38 made it, on every volume, with the user's own
@@ -769,6 +777,9 @@ function card38({ readOnly = [] } = {}) {
   for (const label of LABELS) {
     const v = volume(card, label);
     v.erase("GLCD.SVC");
+    v.erase("TEA.SVC");
+    v.erase("TEAX.SVC");
+    v.write("TAS.COM", readFileSync(TAS38.path), { readOnly: readOnly.includes(`${label}:TAS.COM`) });
     for (const name of CARD38) v.write(name, earlier("38", name), { readOnly: readOnly.includes(`${label}:${name}`) });
   }
   volume(card, "SYSTEM").write("SAMPLE.ASM", EDIT);
@@ -778,7 +789,7 @@ function card38({ readOnly = [] } = {}) {
   return card;
 }
 
-test("the web host: a card from starter card 38 gets every shipped file brought up to date on every volume, GLCD.SVC added and an earlier SAMPLE.ASM, TBUG and VDP.SVC replaced, keeps the SAMPLE.ASM its user changed and the user's own files, and CON GLCD takes the GLCD", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
+test("the web host: a card from starter card 38 gets every shipped file brought up to date on every volume, GLCD.SVC, TEA.SVC and TEAX.SVC added and an earlier SAMPLE.ASM, TAS, TBUG and VDP.SVC replaced, keeps the SAMPLE.ASM its user changed and the user's own files, and CON GLCD takes the GLCD", { skip: PAGE_SKIP, timeout: 300_000 }, async () => {
   const { STARTER_HISTORY } = await import("../host/starter-history.mjs");
   const card = card38();
   // Card 38's own files, by the history, but for what the user changed.
@@ -799,7 +810,7 @@ test("the web host: a card from starter card 38 gets every shipped file brought 
   const got = prepareCard(card, "glcd", "40", starter().card);
   assert.equal(got.problem, null);
   assert.equal(got.changed, true);
-  assert.equal(got.note, "This card is from an older starter card. The page added the starter card's GLCD.SVC and replaced its SAMPLE.ASM, SHELL.SVC, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
+  assert.equal(got.note, "This card is from an older starter card. The page added the starter card's GLCD.SVC, TEA.SVC and TEAX.SVC and replaced its SAMPLE.ASM, SHELL.SVC, TAS.COM, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
   const want = volumesOf(starter().card);
   const now = volumesOf(card);
   for (const label of LABELS) {
@@ -825,7 +836,7 @@ test("the web host: on a card from starter card 38 a read-only shipped file is k
   const card = card38({ readOnly: ["SYSTEM:VDP.SVC", "GAMES:VDP.SVC"] });
   const got = prepareCard(card, "tms", "40", starter().card);
   assert.equal(got.problem, null);
-  assert.match(got.note, /replaced its SAMPLE\.ASM, SHELL\.SVC, TBUG\.HLP, TBUG\.SVC and VDP\.SVC with the starter card's\. SAMPLE\.ASM on SYSTEM kept: you changed it\. VDP\.SVC on SYSTEM and GAMES kept: they are read-only\. /);
+  assert.match(got.note, /replaced its SAMPLE\.ASM, SHELL\.SVC, TAS\.COM, TBUG\.HLP, TBUG\.SVC and VDP\.SVC with the starter card's\. SAMPLE\.ASM on SYSTEM kept: you changed it\. VDP\.SVC on SYSTEM and GAMES kept: they are read-only\. /);
   const vdp38 = sha(Buffer.concat([earlier("38", "VDP.SVC"), Buffer.alloc(Math.ceil(844 / 128) * 128 - 844)]));
   const vdp = (label) => filesOf(card, label)["VDP.SVC"];
   assert.deepEqual([vdp("SYSTEM"), vdp("GAMES")], [vdp38, vdp38], "the read-only ones, card 38's");
@@ -859,7 +870,7 @@ test("the web host: a card from before the shell with card 38's files gets SHELL
   a.write("STARTUP.CMD", Buffer.from("CON PICO 40\r\n\x1a", "latin1"));
   assert.equal(needsUpgrade(card, starter().recipe), true);
   const got = prepareCard(card, "tms", "40", starter().card);
-  assert.equal(got.note, "This card is from before the shell: the page gave it the starter card's SHELL.SVC and MON3.SVC, and put SHELL.SVC first in STARTUP.CMD. The page also added the starter card's GLCD.SVC and replaced its SAMPLE.ASM, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
+  assert.equal(got.note, "This card is from before the shell: the page gave it the starter card's SHELL.SVC and MON3.SVC, and put SHELL.SVC first in STARTUP.CMD. The page also added the starter card's GLCD.SVC, TEA.SVC and TEAX.SVC and replaced its SAMPLE.ASM, TAS.COM, TBUG.HLP, TBUG.SVC and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
   const want = filesOf(starter().card, "A");
   for (const name of ["SHELL.SVC", "MON3.SVC", "GLCD.SVC", "VDP.SVC", "TBUG.SVC", "TBUG.HLP"]) assert.equal(filesOf(card, "A")[name], want[name], `the starter's ${name}`);
   assert.equal(startupOf(card), "SHELL.SVC\r\nCON VDP 40\r\n");

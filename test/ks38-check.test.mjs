@@ -28,10 +28,11 @@ async function variant(name, edits) {
   // Copies exclude .inputs. Verify the root toolchain and relay only its
   // selected paths into this test's child build.
   await tasAssembler();
-  const entry = JSON.parse(readFileSync(resolve(ROOT, "test/inputs.json"), "utf8")).inputs["TAS.COM"];
+  const inputs = JSON.parse(readFileSync(resolve(ROOT, "test/inputs.json"), "utf8")).inputs;
   const options = { env: {
     TECOS_TAS_HOST: resolve(process.env.TECOS_TAS_HOST ?? resolve(ROOT, ".inputs/tas-host")),
-    TAS_COM: located(ROOT, "TAS.COM", entry),
+    TAS_COM: located(ROOT, "TAS.COM", inputs["TAS.COM"]),
+    TAS_ROM_COM: located(ROOT, "TAS ROM.COM", inputs["TAS ROM.COM"]),
   } };
   await M.build(dir, [], options);
   return built(dir);

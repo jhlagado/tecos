@@ -34,10 +34,10 @@ const sha = (b) => createHash("sha256").update(b).digest("hex");
 // CD puts a volume on a drive and lists them.
 const PROGRAMS = [];
 
-// Every A: volume carries the core set, so the shell, the editor, the
+// Every A: volume carries the core set, so the shell, the editors, the
 // assembler and the debugger are there whichever volume is on A:, plus the
 // files of its theme. B: is the WORK disk and C: a spare drive for any of them.
-const CORE = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
+const CORE = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TEA.SVC", "TEAX.SVC", "TAS.COM"];
 const THEMES = [
   { label: "SYSTEM", files: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"] },
   { label: "ASM", files: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"] },
@@ -298,6 +298,8 @@ async function main() {
     const description = { "TBUG.SVC": "TBUG, the debugger on the LCD: TBUG.SVC NAME debugs NAME.COM, with labels from the NAME.TBG file TAS writes", "TBUG.HLP": "the help pages H shows in TBUG" }[name];
     files.push({ name, description, bytes: pinnedBytes(name) });
   }
+  files.push({ name: "TEA.SVC", description: "TEA, the editor-assembler on the LCD: TEA.SVC NAME opens NAME.TEA, or makes it; F9 writes NAME.COM, F5 runs it", bytes: pinnedBytes("TEA.SVC") });
+  files.push({ name: "TEAX.SVC", description: "TEA's exporter: TEAX.SVC NAME writes NAME.ASM for TAS and NAME.TBG for TBUG from the project NAME.TEA; TEAX.SVC NAME.COM makes the project from a TAS build", bytes: pinnedBytes("TEAX.SVC") });
 
   // The GAMES volume's finished programs, compiled by the pinned BAZC from
   // the sources on the BASIC volume, on this ROM.
@@ -321,13 +323,15 @@ async function main() {
   // again, the LCD's console now the ROM's (KD-488), and STARTUP.CMD
   // SHELL.SVC, VDP.SVC and GLCD.SVC; 41 has the five-page shell of ABI 6.7,
   // its stack in the TPA, with scripts, ECHO and PAUSE in the ROM and TYPE,
-  // ERA and REN the shell's.
+  // ERA and REN the shell's; 42 adds TEA.SVC and TEAX.SVC to every A: volume and takes
+  // TAS f3c4001, whose NAME.TBG is version 3, and TBUG 661083c, which reads
+  // it.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "41",
+    revision: "42",
     name: "Tecos starter",
-    instruction: "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, TED, VDP.SVC, GLCD.SVC and the TBUG debugger. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+    instruction: "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, TED, VDP.SVC, GLCD.SVC, the TBUG debugger and the TEA editor-assembler with its exporter, TEAX.SVC. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
     drives: 4,
     volumes: [

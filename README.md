@@ -101,7 +101,7 @@ Input setup fetches the pinned local binary when a legacy sibling is stale.
 Every input from another repository is pinned once, in `test/inputs.json`,
 by repository, commit, path, size and SHA-256. To move TBUG to a new
 build, commit the build to TBUG's `dist/` there
-(`node tools/build.mjs --preview --refresh-dist --tecos <this checkout> --tas <TAS 9f3fa5c>`),
+(`node tools/build.mjs --preview --refresh-dist --tecos <this checkout> --tas <TAS 821ec70>`),
 push it, and then run here:
 
 ```sh
@@ -115,10 +115,14 @@ tests that measure a pinned file's size, pages or screens follow it: run
 `npm run test:strict` and update only the figures the new binary changed.
 
 TAS assembles the main ROM, the diagnostics, VDP.SVC,
-SHELL.SVC, DEMO.COM, and the tests' programs and services. The distributed
+SHELL.SVC, DEMO.COM, and the tests' programs and services. That TAS is
+pinned as `TAS ROM.COM`, TAS 821ec70, whose NAME.TBG is version 2, the
+version the build reads for the ROM's map. The starter card's `TAS.COM` is
+pinned apart, so the card can carry a newer TAS without changing the ROM. The distributed
 MON3.SVC and MRUN.COM are pinned builds from [tecos-mon3](https://github.com/jhlagado/tecos-mon3),
 and TBUG.SVC and TBUG.HLP are TBUG's 40-page Preview build, committed to
-TBUG's `dist/`. TAS
+TBUG's `dist/`. TEA.SVC, the editor-assembler, and TEAX.SVC, its exporter, are pinned
+from [TEA](https://github.com/jhlagado/tea)'s `dist/` and move the same way. TAS
 runs on the host from TAS's runner (jhlagado/tas), selected from `TECOS_TAS_HOST`, then
 `.inputs/tas-host`. The starter holds HELLO3 as source; TAS builds its
 binary on the card.

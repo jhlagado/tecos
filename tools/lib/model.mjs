@@ -299,11 +299,12 @@ export function svclim(dir) {
 /** The old models' name for svclim. */
 export const drvlim = svclim;
 
-/** The assembler tree DIR builds with: atom-z80's version where its package.json names it, else its pinned TAS.COM. */
+/** The assembler tree DIR builds with: atom-z80's version where its package.json names it, else its pinned TAS ROM.COM, or TAS.COM in an older tree. */
 export function assemblerOf(dir) {
   const atom = JSON.parse(readFileSync(resolve(dir, "package.json"), "utf8")).devDependencies?.["atom-z80"];
   if (atom) return `ATOM ${atom}`;
-  const tas = JSON.parse(readFileSync(resolve(dir, "test/inputs.json"), "utf8")).inputs["TAS.COM"];
+  const inputs = JSON.parse(readFileSync(resolve(dir, "test/inputs.json"), "utf8")).inputs;
+  const tas = inputs["TAS ROM.COM"] ?? inputs["TAS.COM"];
   return `TAS ${tas.commit.slice(0, 7)}`;
 }
 
