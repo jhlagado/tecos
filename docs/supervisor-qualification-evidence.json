@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-12",
+  "scope": "Qualification harness and derived checkpoint expectation corrections. No production ROM change.",
+  "baseline": "d4bc947123685aefa15263e3149ccb5a655975da",
+  "romSha256": "4c2e3f4fc9d08a90a7348e7b37079066c9bc65c39b802bbcca7f4b3233c3fa44",
+  "firstAttempt": {
+    "completedFiles": 33,
+    "expectedFiles": 100,
+    "tests": 385,
+    "passed": 383,
+    "failed": 2,
+    "skipped": 0,
+    "guardLimitMB": 768,
+    "peakMB": 785,
+    "stoppedIn": "diag.test.mjs",
+    "failedFiles": [
+      "commands.test.mjs",
+      "devices.test.mjs"
+    ],
+    "reason": "Derived ROM census and ABI minor expectations remained at the earlier checkpoint.",
+    "directory": "build/direct-service-inputs/qualification-d4bc947/"
+  },
+  "focusedProof": {
+    "commit": "d4bc947123685aefa15263e3149ccb5a655975da",
+    "dirty": true,
+    "strict": true,
+    "started": "2026-12-12T04:32:38.144Z",
+    "files": [
+      "devices.test.mjs",
+      "diag.test.mjs",
+      "commands.test.mjs"
+    ],
+    "results": [
+      {
+        "file": "devices.test.mjs",
+        "code": 0,
+        "signal": null,
+        "tests": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 1.6
+      },
+      {
+        "file": "diag.test.mjs",
+        "code": 0,
+        "signal": null,
+        "tests": 36,
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 43.2
+      },
+      {
+        "file": "commands.test.mjs",
+        "code": 0,
+        "signal": null,
+        "tests": 39,
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 23.9
+      }
+    ],
+    "finished": "2026-12-12T04:33:46.778Z"
+  },
+  "guard": "mem-guard 15:33:47 qualify-runner-proof: exit 0, peak 701 MB, 3 processes at most, 69 s",
+  "sourceSha256": {
+    "test/commands.test.mjs": "4a2233f279db4551b0ca7893c4d0f766b0febf61e4f155f671e4e8681fb2d557",
+    "test/devices.test.mjs": "96608412ef1a645b7b67741304ee67b8a8df751e6c0103de5f1ac4c4c05d7a8c",
+    "tools/qualify.mjs": "3e0a655b09fcff1f172942d438e64cb4eb1f87d78a5e93e8ed079f5e093ce98b",
+    "tools/lib/reclaim.mjs": "93ef32e52ded22666eb83655917ef58263ef4c1a4957c0fc7fcdf8520ebd3f24"
+  },
+  "fullSuite": "Not yet complete. A new clean-checkpoint run follows this increment."
+}

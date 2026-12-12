@@ -70,6 +70,10 @@ npm test         # host and emulator tests, several minutes
 `npm run demo:supervisor` builds the optional [cooperative supervisor](docs/supervisor.md)
 and a disposable card under `build/supv/`. It leaves the starter card unchanged.
 
+For strict qualification with a fresh process and retained log per test file,
+use `node tools/qualify.mjs build/qualification/run-name`. The
+[qualification record](docs/supervisor-qualification.md) describes its memory settings.
+
 The host is pinned to the KS42 runner and its locked Z80 runtime. Setup
 verifies the runner, lock, runtime and TAS executable before moving the
 temporary host into place. Repeating setup verifies the prepared host
