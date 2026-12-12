@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { ROOT, VDP_SVC, program, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { ROOT, VDP_SVC, program, standardCard, startupFile, volume, withShell } from "./lib/fixtures.mjs";
 
 test("capture follows named prompts after a drive change and CD A:, then GAMES's own startup after reset", () => {
   const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "B:", "A:", "CD A:GAMES", "@reset"], { encoding: "utf8", timeout: 120_000 });
@@ -31,9 +31,10 @@ test("@fn and @arrow press the matrix's Fn chords and arrow keys: F1 and Left re
   const dir = mkdtempSync(resolve(ROOT, "build/capture-"));
   const card = resolve(dir, "card.img");
   const image = standardCard();
+  withShell(image);
   volume(image, "A").write("KEYS.COM", (await program("keys")).bytes);
   volume(image, "A").write("VDP.SVC", VDP_SVC); // the VDP board's console
-  volume(image, "A").write("STARTUP.CMD", startupFile("VDP.SVC"));
+  volume(image, "A").write("STARTUP.CMD", startupFile("SHELL.SVC", "VDP.SVC"));
   writeFileSync(card, image);
   const run = (...lines) => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--rom", resolve(ROOT, "build/tecos/tecos.rom"), "--card", card, "--board", "vdp", "--", ...lines], { encoding: "utf8", timeout: 120_000 });
   const keys = run("@start KEYS", "@fn 1", "@arrow L", "@run 20");

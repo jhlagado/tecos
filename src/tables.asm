@@ -71,9 +71,7 @@ LCDROWS:
 ; accepts NUL or SPACE after the
 ; keyword.
 
-KEYTAB: DB "ECHO",0
-  DW CMDECHO
-  DB "PAUSE",0
+KEYTAB: DB "PAUSE",0
   DW CMDPAU
   DB "CD",0
   DW RCMDCD
@@ -83,8 +81,6 @@ KEYTAB: DB "ECHO",0
   DW CMDCON
   DB "UNLOAD",0
   DW CMDUNL
-  DB "CLS",0
-  DW cmdCls
   DB 0
 
 ; FNTAB: functions 0-40. FCBMAP selects

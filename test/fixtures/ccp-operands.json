@@ -299,70 +299,70 @@
     {
       "input": "COPY",
       "output": "COPY\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "66b4ec96d03bae790f57d9c6b1f7f9566d6ef952f0b42a31347b421bc601b594",
+      "calls": "63e9202af117c8d3a55cad56f6ebc941438344f66d106673f047ead3ad8ef87d",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT",
       "output": "COPY HELLO.TXT\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "66b4ec96d03bae790f57d9c6b1f7f9566d6ef952f0b42a31347b421bc601b594",
+      "calls": "63e9202af117c8d3a55cad56f6ebc941438344f66d106673f047ead3ad8ef87d",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY <",
       "output": "COPY <\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "66b4ec96d03bae790f57d9c6b1f7f9566d6ef952f0b42a31347b421bc601b594",
+      "calls": "63e9202af117c8d3a55cad56f6ebc941438344f66d106673f047ead3ad8ef87d",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT <",
       "output": "COPY HELLO.TXT <\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "66b4ec96d03bae790f57d9c6b1f7f9566d6ef952f0b42a31347b421bc601b594",
+      "calls": "63e9202af117c8d3a55cad56f6ebc941438344f66d106673f047ead3ad8ef87d",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT HELLO.TXT",
       "output": "COPY HELLO.TXT HELLO.TXT\r\r\nCOPY?\r\n\r\nA:SYSTEM>",
-      "calls": "66b4ec96d03bae790f57d9c6b1f7f9566d6ef952f0b42a31347b421bc601b594",
+      "calls": "63e9202af117c8d3a55cad56f6ebc941438344f66d106673f047ead3ad8ef87d",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY NOFILE.TXT B:",
       "output": "COPY NOFILE.TXT B:\r\r\nNO SOURCE\r\n\r\nA:SYSTEM>",
-      "calls": "6cffcebbee5e2c424157efab376daaf838affb10937e2e18d3fcd95bfc19f3c9",
+      "calls": "868ca68a8e9455644f148144cde0a8cf9dbb50b55fe4747e0c9427ad18ff4983",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT C:",
       "output": "COPY HELLO.TXT C:\r\r\n\r\nBdos Err On C: R/O\r\nA:SYSTEM>",
-      "calls": "489dd42483a8e4439e29e4c544d00af32b2697f3d796ebeb4370af6e8e0509b6",
+      "calls": "2ac6c8484dd84310124839f2df21e63057c31a4ee4bee2a31a54ed24d9935871",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY BIG.BIN B:",
       "output": "COPY BIG.BIN B:\r\r\nWRITE ERROR\r\n\r\nA:SYSTEM>",
-      "calls": "c7b89e76c1d7035f98e53e9679dcc9bd510fbdf9c677821372a7f53d3a5fbf8a",
+      "calls": "84cd1e10200f16904b56a594c732bd542e2c3c4c91b664d540725fa2c3d42fb7",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT B:SMALL.TXT",
       "output": "COPY HELLO.TXT B:SMALL.TXT\r\r\nWRITE ERROR\r\n\r\nA:SYSTEM>",
-      "calls": "1528304ce3b7c5c9ad4bfede1989dfe55c4367a3f312cf6da17a0a5d268d1728",
+      "calls": "a27bc6bd7d11a5db7c5e1989ccc83e159c6678dd41c67c9752509ea8b020aa0c",
       "peak": 4,
       "shell": true
     },
     {
       "input": "COPY HELLO.TXT D:",
       "output": "COPY HELLO.TXT D:\r\r\nCANNOT MAKE DEST\r\n\r\nA:SYSTEM>",
-      "calls": "e25e6a99c7a837613bd79981573662164dfce83a149dadb4aa289c833f267fd9",
+      "calls": "ac66ef0bcbe2722e401c85f5fde56c0f1fb99f3869548a47449f3f860aeb0632",
       "peak": 4,
       "shell": true
     }
@@ -375,5 +375,5 @@
       "peak": 20
     }
   ],
-  "shellCalls": "The shell rows were re-recorded at the nine-page shell of ABI 5.6, its COPY FCB ten bytes higher (B70Ah). Paired with the 11-page shell, they make the same calls, FCB bytes and output; only function 33's E, the FCB's low byte, follows the FCB. At ABI 6.7 (Route 1) the shell is five pages, its stack and COPY FCB in the TPA: every row was retaken, the output the same, the calls moved with the buffers."
+  "shellCalls": "The shell rows were re-recorded at the nine-page shell of ABI 5.6, its COPY FCB ten bytes higher (B70Ah). Paired with the 11-page shell, they make the same calls, FCB bytes and output; only function 33's E, the FCB's low byte, follows the FCB. At ABI 6.7 (Route 1) the shell is five pages, its stack and COPY FCB in the TPA: every row was retaken, the output the same, the calls moved with the buffers. Resident ECHO and CLS add 61 bytes within the same five pages. Paired traces retain every output, call count, FCB byte, defined operand and peak; only BDOS 10 points to the shell input buffer 61 bytes higher."
 }

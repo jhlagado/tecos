@@ -93,8 +93,10 @@ interface or main qualification.
 
 The subsequent [whole-ROM inventory](rom-recovery.md) records a 43-byte BIOS
 entry-layout saving, leaving 171 bytes free with unchanged RAM and TPA. Its
-45 focused housekeeping and video checks pass. Further implementation is
-paused for the core and service-boundary decision.
+45 focused housekeeping and video checks pass. The later ECHO/CLS move saves
+another 47 bytes while SHELL remains within five pages; the current ROM has
+218 bytes free. Supervisor policy is intended to live in SHELL, with ROM
+retaining its core CP/M and loading mechanisms.
 
 ## Next development steps
 

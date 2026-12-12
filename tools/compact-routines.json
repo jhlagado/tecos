@@ -441,7 +441,6 @@
   ],
   "src/cpm/ccpcmd.asm": [
     "CMDUNL",
-    "cmdCls",
     "CONNO",
     "CMDCON",
     "PREPPAGE",
@@ -914,7 +913,10 @@
     "CMDDEL",
     "BADW",
     "FAILED",
-    "CMDSCR"
+    "CMDSCR",
+    "cmdEcho",
+    "cmdCls",
+    "clsClear"
   ],
   "services/shellcmd.asm": [
     "CMDSVC",

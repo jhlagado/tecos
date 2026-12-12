@@ -3,9 +3,9 @@
 ; shell hook and holds what the minimal
 ; ROM CCP leaves out: lines of pieces
 ; joined by ! and &, COPY, DEL, TYPE,
-; ERA, REN, SERVICES and DIR with
-; sizes. The ROM gives it the pager,
-; the history, the prompt's volume and
+; ERA, REN, SERVICES, ECHO, CLS and
+; DIR with sizes. The ROM gives it the
+; pager, history, prompt's volume and
 ; each script line (TN_SCRPT). Every
 ; other piece goes back to the ROM to
 ; run. The hook's contract,
@@ -187,6 +187,11 @@ LINE:
   ld sp,STKTOP   ; the shell's stack
   ld (OUTP),de
   ld (OWNPG),bc  ; C stub, B lowest
+  push af        ; keep the line flags
+  ld a,(ClsPend)
+  or a
+  call nz,clsClear
+  pop af
   bit 1,a        ; dropped?
   call nz,SPEND  ; the rest is dropped
 
@@ -425,7 +430,7 @@ SPEND:
 ; programs and scripts. Only the first
 ; word is folded to match them: the ROM
 ; folds the rest of a piece it is
-; handed, save ECHO's and PAUSE's text,
+; handed, save PAUSE's text,
 ; and a handler folds what it reads.
 
 BUILTIN:
@@ -474,6 +479,37 @@ BI5:
   ld b,a         ; BC = the handler
   push bc        ; run by the RET
   ret            ; HL after the word
+
+; ECHO prints the remaining text in
+; its original case. Match the ROM
+; command separator before the text.
+
+cmdEcho:
+  call SKIPSP
+  call CRLF      ; keeps the text in HL
+  call PUTZ
+  jp BDONE
+
+; CLS defers its clear until LINE is
+; entered again, after the ROM command
+; separator and before any prompt or
+; script read. Normal completion keeps
+; history, chaining and result handling.
+
+cmdCls:
+  ld a,1
+  ld (ClsPend),a
+  jp BDONE
+
+; Clear once before the next line.
+
+clsClear:
+  xor a
+  ld (ClsPend),a
+  ld de,ClsMsg
+  jp PUTS
+
+ClsMsg: DB 27,"[H",27,"[2J$"
 
 ; Fold a..z to upper case from HL to
 ; the zero, or with FOLDW to the first
@@ -585,6 +621,10 @@ ERRMSG:
 ; with its handler.
 
 SHTAB:
+  DB "ECHO",0
+  DW cmdEcho
+  DB "CLS",0
+  DW cmdCls
   DB "COPY",0
   DW OVCOPY
   DB "DEL",0
@@ -638,7 +678,8 @@ LCOND EQU SAVSP+2
 ; script's line.
 
 CLAIMD EQU LCOND+1
-FCBBASE EQU CLAIMD+1
+ClsPend EQU CLAIMD+1
+FCBBASE EQU ClsPend+1
 OVDRV EQU FCBBASE+2
 OVUSR EQU OVDRV+1
 LBUF EQU OVUSR+1

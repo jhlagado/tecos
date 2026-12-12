@@ -253,9 +253,8 @@ MLSKIP:
 ; Fold a..z to upper case, clear
 ; PRGCODE and take a lone A:..P: as a
 ; drive change. Other lines enter
-; NOTDRIVE. ECHO and PAUSE, the first
-; two words in KEYTAB, keep their
-; text's case.
+; NOTDRIVE. PAUSE, first in KEYTAB,
+; keeps its text's case.
 
 MLTAKE:
   ld (ARGSTRT),hl
@@ -263,10 +262,7 @@ MLTAKE:
   ld c,SPACE+1   ; the first word
   call MLFOLD
   push hl
-  ld de,KEYTAB   ; ECHO?
-  call ISCMD
-  jr z,MLTK2
-  ld de,KEYTAB+7 ; PAUSE?
+  ld de,KEYTAB   ; PAUSE keeps its text
   call ISCMD
 
 MLTK2:

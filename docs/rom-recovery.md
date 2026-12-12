@@ -10,24 +10,27 @@ reflects work to save TPA, so I will preserve it in the first comparisons.
 The direct-loader checkpoint at `1632fca` uses 16,256 of 16,384 bytes, leaving
 128 free. The BIOS entry layout experiment recovers 43 bytes, leaving 171 free.
 It changes no workspace, service allocation or TPA boundary. Its 45 focused
-housekeeping and video checks pass. No larger move has been made.
+housekeeping and video checks pass. Moving ECHO and CLS into SHELL then saves
+another 47 bytes, leaving 218 free. SHELL grows by 61 bytes within its existing
+five pages, so TPA remains unchanged. All 164 affected tests pass; comprehensive
+qualification remains deferred.
 
 | Source area | Current ROM bytes | Main responsibilities |
 | --- | ---: | --- |
 | Boot, ABI and BIOS | 1,182 | Reset, recovery, page zero and CP/M hardware entries |
-| Tables, font, geometry and messages | 1,244 | Dispatch tables, packed font, disk geometry and text |
+| Tables, font, geometry and messages | 1,223 | Dispatch tables, packed font, disk geometry and text |
 | Console, keyboard and display handling | 2,283 | Serial, matrix input, LCD fallback and terminal operations |
 | Card, volumes, cache and housekeeping | 3,298 | SPI/SD, container validation, mounting, cached I/O and persistence |
-| Command processor | 2,607 | Prompt, launching, recovery commands, scripting and shared UI helpers |
+| Command processor | 2,581 | Prompt, launching, recovery commands, scripting and shared UI helpers |
 | BDOS | 3,663 | CP/M file, record, directory, user and console operations |
 | Numbered hardware and registry dispatch | 594 | ABI dispatch, device calls, glyph decoding and registration |
 | Service loader | 1,342 | Validation, transfer, relocation, INIT, registry and removal |
-| **Total** | **16,213** | **171 bytes free** |
+| **Total** | **16,166** | **218 bytes free** |
 
 These are source-area accounts, not independently removable components. Some
 responsibilities cross their boundaries. Moving the BIOS entry calls changes
 which source file owns bytes without moving them into RAM. Code occupies
-14,958 bytes, read-only data 1,244 and reset/ABI entries 11.
+14,932 bytes, read-only data 1,223 and reset/ABI entries 11.
 
 Fixed workspace remains 1,480 bytes, excluding the card-dependent allocation
 vectors and entry stub below it. Bare TPA remains 47,093 bytes on the reference
@@ -37,7 +40,7 @@ executing services there would require a banking and call-stack design.
 
 The exact module extents, source identities and ROM hashes are in
 [the census](rom-recovery-census.json). With the layout saving, another
-853 bytes would give 1 KiB free, or 1,877 bytes would give 2 KiB.
+806 bytes would give 1 KiB free, or 1,830 bytes would give 2 KiB.
 
 ## Core dependencies
 
@@ -79,7 +82,7 @@ counts must not be added and reported as recovered space. No net saving is
 claimed for the service or bootstrap experiments.
 
 None of the three smaller service candidates alone covers the remaining
-853-byte minimum. Reaching the target through offloading requires a combination
+806-byte minimum. Reaching the target through offloading requires a combination
 with low interface costs, or a larger structural redesign. The larger BDOS and
 storage accounts identify where to investigate; they do not establish waste.
 
@@ -106,12 +109,12 @@ are outside the resident image.
 
 | Service | Image | Extra RAM | Total used | Allocated | Spare |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| SHELL | 1,021 | 149 | 1,170 | 1,280 (5 pages) | 110 |
+| SHELL | 1,081 | 150 | 1,231 | 1,280 (5 pages) | 49 |
 | VDP | 749 | 0 | 749 | 768 (3 pages) | 19 |
 | GLCD | 918 | 0 | 918 | 1,024 (4 pages) | 106 |
 
-SHELL therefore has 110 bytes of real headroom before its resident allocation
-grows. Any transferred code, constants, dispatch entries and new persistent
+SHELL had 110 bytes of real headroom before the command move and now has 49.
+Any transferred code, constants, dispatch entries and new persistent
 state must fit together in that space. A move that remains within five pages
 has no additional resident TPA cost while the shell is installed. The same
 arithmetic applies to the display services, but their optional lifetimes limit
@@ -121,19 +124,20 @@ The current command boundary is:
 
 | ROM | SHELL |
 | --- | --- |
-| ECHO, PAUSE, CD, basic DIR, CON, UNLOAD, CLS, launching and scripts | COPY, TYPE, ERA/DEL, REN, SERVICES, sized DIR and command chaining |
+| PAUSE, CD, basic DIR, CON, UNLOAD, launching and scripts | ECHO, CLS, COPY, TYPE, ERA/DEL, REN, SERVICES, sized DIR and command chaining |
 
-Rename and erase are already in the shell. Small convenience commands such as
-ECHO and CLS are worth costing against the 110-byte gap. Their command records,
-strings, completion behaviour and case handling count as well as their handler
-instructions. PAUSE also cancels ROM-owned script state on control-C, so moving
-it requires a cancellation interface or a change in ownership. No transfer is
-implemented or priced as a confirmed saving yet.
+Rename and erase were already in the shell. ECHO and CLS now use 61 bytes of
+the gap: 60 bytes of code/data and one byte of state. Their records, strings,
+completion behaviour and case handling are included. PAUSE also cancels
+ROM-owned script state on control-C, so moving it requires a cancellation
+interface or a change in ownership. The [paired command evidence](shell-command-move-evidence.json)
+retains the unchanged outputs, operands and stack peaks; only the shell's line
+input buffer moves 61 bytes within the same allocation.
 
 The six larger shell commands are already an on-demand overlay in the shell's
 file. Extending that overlay can avoid resident code growth, but the dispatch
 glue still consumes resident headroom and a larger overlay increases temporary
-TPA use during commands. The service's 2,942-byte file is therefore distinct
+TPA use during commands. The service's 3,070-byte file is therefore distinct
 from its 1,280-byte resident allocation. This existing mechanism is relevant to
 the smaller dynamic-service goal; it does not justify changing the bare-ROM
 command set without a separate decision.
@@ -141,8 +145,10 @@ command set without a separate decision.
 ## Decision point
 
 I will use this inventory to choose a bounded experiment with a measurable net
-ROM saving and an explicit lifetime or RAM cost. The 43-byte layout change is
-the only implementation change so far. Shell-default boot, moving CCP features,
-banked execution and offloading the facilities above remain design choices.
+ROM saving and an explicit lifetime or RAM cost. The 43-byte layout change and
+47-byte optional-command move recover 90 bytes so far. The shell is the intended
+home for the supervisor, through resident entries independent of its prompt
+overlays. Shell-default boot, banked execution and further offloading remain
+design choices.
 Comprehensive regression qualification remains deferred while that choice is
 being made.

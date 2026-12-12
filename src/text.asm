@@ -19,7 +19,6 @@ DGPROM: DB "R retry> ",0
 
 MoreMsg: DB "[more]$"
 UnMore: DB CR,"      ",CR,'$'
-ClsMsg: DB 27,"[H",27,"[2J$"
 
 ; ---- cpm/ccp.asm
 

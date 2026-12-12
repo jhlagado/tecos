@@ -402,7 +402,7 @@ test("SH1 rom figure", () => {
   // 16,064 and 320 before the GLCD console skipped unchanged cells and words.
   // Direct record loading adds 486 code bytes without resident workspace.
   // BIOS entry layout recovers 43 bytes without moving anything into RAM.
-  assert.deepEqual([used, free], [16213, 171], "the ROM's bytes used and free");
+  assert.deepEqual([used, free], [16166, 218], "the ROM's bytes used and free");
   const gaps = regions.filter((r) => r.label === "free");
   assert.deepEqual(gaps.map((g) => g.end), [0x10000], "one contiguous free tail");
   assert.ok(first.ram.tpa.bytes >= 47093, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 46,974 before the ROM's LCD console at ABI 6.6; 47,088 before the ROM's GLCD console's state at ABI 6.5; 47,238 before the CCP's history, pager and labels at ABI 5.6
@@ -426,7 +426,7 @@ test("SH1 keytab", () => {
     for (; rom[i]; i += 1) n += String.fromCharCode(rom[i]);
     names.push(n);
   }
-  assert.deepEqual(names, ["ECHO", "PAUSE", "CD", "DIR", "CON", "UNLOAD", "CLS"], "KEYTAB holds the CCP's built-ins, ECHO and PAUSE first at ABI 6.7, TYPE, ERA and REN the shell's, and nothing else");
+  assert.deepEqual(names, ["PAUSE", "CD", "DIR", "CON", "UNLOAD"], "KEYTAB holds the core commands; ECHO, CLS, TYPE, ERA and REN are the shell's");
 });
 
 test("SAVE is no built-in: SAVE 1 X.COM says SAVE?, fails and writes no file, at the ROM's prompt and at the shell's", async () => {
@@ -473,17 +473,20 @@ test("SH2 the CCP pages on serial too: 40 lines of the shell's TYPE wait at [mor
 
 const CHAINP = (text) => { const t = Buffer.from(`${text}\0`, "latin1"); return Uint8Array.from([0x21, 0x11, 0x01, 0x11, 0x80, 0x00, 0x01, t.length, 0x00, 0xed, 0xb0, 0x0e, 47, 0xcd, 0x05, 0x00, 0xc9, ...t]); };
 const HELLO = Buffer.from("hello\r\n\x1a", "latin1");
-const bareFiles = { "X.COM": SAY, "H.TXT": HELLO, "CH.COM": CHAINP("ECHO hello"), "CH2.COM": CHAINP("ECHO hello!ECHO hello") };
+// An ordinary COM prints its complete tail after the leading space. The
+// CCP's normal argument folding applies; separators remain tail bytes.
+const TAIL = Uint8Array.from([0x3a, 0x80, 0, 0x5f, 0x16, 0, 0x21, 0x81, 0, 0x19, 0x36, 0x24, 0x11, 0x82, 0, 0x0e, 9, 0xcd, 5, 0, 0xc9]);
+const bareFiles = { "X.COM": SAY, "TAIL.COM": TAIL, "H.TXT": HELLO, "CH.COM": CHAINP("TAIL hello"), "CH2.COM": CHAINP("TAIL hello!TAIL hello") };
 
 test("SH3 moved names", async () => {
   const m = await machine();
-  for (const n of ["COPY H.TXT Y.TXT", "DEL H.TXT", "SERVICES"]) {
+  for (const n of ["COPY H.TXT Y.TXT", "DEL H.TXT", "SERVICES", "ECHO hello", "CLS"]) {
     const word0 = n.split(" ")[0];
     assert.match(m.command(n), new RegExp(`\\r\\n${word0}\\?\\r\\n`), `${word0}: a name like any other`);
     assert.equal(code(m), 0xff00);
   }
-  const c = await machine({ "COPY.COM": SAY, "DEL.COM": SAY, "SERVICES.COM": SAY });
-  for (const n of ["COPY", "DEL", "SERVICES"]) assert.match(c.command(n), /C\r\n/, `${n}.COM runs`);
+  const c = await machine({ "COPY.COM": SAY, "DEL.COM": SAY, "SERVICES.COM": SAY, "ECHO.COM": SAY, "CLS.COM": SAY });
+  for (const n of ["COPY", "DEL", "SERVICES", "ECHO", "CLS"]) assert.match(c.command(n), /C\r\n/, `${n}.COM runs`);
 });
 
 test("SH3 separators ordinary", async () => {
@@ -511,9 +514,9 @@ function bareAt(m, line) {
 
 test("SH3 47 runs whole", async () => {
   const m = await machine(bareFiles);
-  assert.match(bareAt(m, "CH"), /A(:\S*)?>ECHO hello\r\nhello\r\n/, "echoed after the prompt and run");
+  assert.match(bareAt(m, "CH"), /A(:\S*)?>TAIL hello\r\nHELLO\r\n/, "echoed after the prompt and run");
   const t = bareAt(m, "CH2");
-  assert.match(t, /A(:\S*)?>ECHO hello!ECHO hello\r\nhello!ECHO hello\r\n/, "echoed whole, and one command: ECHO with the tail");
+  assert.match(t, /A(:\S*)?>TAIL hello!TAIL hello\r\nHELLO!TAIL HELLO\r\n/, "echoed whole and passed to one COM as its complete tail");
 });
 
 /** The build's ROM with EDIT(bytes, at) applied. */

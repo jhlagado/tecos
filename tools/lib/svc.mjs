@@ -200,7 +200,10 @@ export function packShell(at1, at2, symbols, name, opts = {}) {
   const branch = new Set([0xc3, 0xcd, 0xc2, 0xca, 0xd2, 0xda, 0xe2, 0xea, 0xf2, 0xfa, 0xc4, 0xcc, 0xd4, 0xdc, 0xe4, 0xec, 0xf4, 0xfc]);
   for (let i = DHLEN; i + 2 < res1.length; i += 1) {
     const to = res1[i + 1] | res1[i + 2] << 8;
-    if (branch.has(res1[i]) && ovLabels.has(to)) throw new Error(`${name}: the resident part branches to the overlay's ${ovLabels.get(to)} at ${(i + 0x100).toString(16)}h`);
+    // A fixed overlay target is identical at both resident origins. A
+    // relocated operand containing an opcode byte is not such a branch.
+    const fixed = res1[i] === res2[i] && res1[i + 1] === res2[i + 1] && res1[i + 2] === res2[i + 2];
+    if (branch.has(res1[i]) && fixed && ovLabels.has(to)) throw new Error(`${name}: the resident part branches to the overlay's ${ovLabels.get(to)} at ${(i + 0x100).toString(16)}h`);
   }
   const at0 = Uint8Array.from(res1);
   for (const f of fixups) at0[f + DHLEN] -= 1;

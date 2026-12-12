@@ -29,7 +29,7 @@ This branch is the Tecos release 1 candidate in Origo's release roadmap
 - Drives and volumes (KD-298, KD-299): `CD` selects a named directory on any
   of the three drives, including at the bare ROM prompt; the shell prompt shows
   that selection; `DIR` gives each file's
-  size, and `CLS`, `ECHO` and `PAUSE` are built in. The drive you are on is
+  size; `CLS` and `ECHO` are shell commands, while `PAUSE` stays in ROM. The drive you are on is
   written behind, every other volume coalesces, and every key wait writes the
   cache out. `MOUNT.COM` has left the card.
 - Several statements on a line (KD-275): TAS from Thorium `f71cf3d` takes

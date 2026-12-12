@@ -23,14 +23,6 @@ CONWB:
   call CONRST
   jr TOBADCMD
 
-; ECHO text: the text after its blanks,
-; in its own case (MLTAKE).
-
-CMDECHO:
-  call ARGSKIP   ; HL at the text
-  call PUTZ
-  jp STARTED
-
 ; PAUSE [text]: the text, or the
 ; pager's [more], then a key, read with
 ; no echo. ^C ends the script and drops
@@ -60,15 +52,6 @@ PAU1:
   ld (CHPOS),a   ; the line's rest too
   ld de,CRLFMSG+2 ; nothing more
   jp ERRGO       ; FF00h
-
-; CLS: the screen cleared and the
-; cursor home, by the terminal's codes;
-; the prompt then starts the top row.
-
-cmdCls:
-  ld de,ClsMsg   ; ESC [H, ESC [2J
-  call PUTSTR
-  jp MAINLOOP    ; no CRLF before it
 
 ; Retry the next console name. Input DE
 ; is the differing table byte, C

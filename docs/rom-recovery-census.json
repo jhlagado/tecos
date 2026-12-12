@@ -253,17 +253,23 @@
     ]
   },
   "current": {
-    "parentCommit": "1632fca2f54fc2429c9a1e96927228e78a72ceef",
+    "parentCommit": "185f30968af6dfd7d7dacd8ece521f87048b3d66",
     "sourceBlobs": {
       "src/bios.asm": "9dbe7fc11a80a85ffd6b8d8d138c4b883e1e52a9",
       "src/console.asm": "8b6eaf34067a3f91eef087498c450ebf0293fc55",
-      "src/hk.asm": "e3c98fbf0f98b297f214618560ec524cd38d29b9"
+      "src/hk.asm": "e3c98fbf0f98b297f214618560ec524cd38d29b9",
+      "src/cpm/ccp.asm": "7c1cbb706a44ab3f58ae57fc06c1820630ee5480",
+      "src/cpm/ccpcmd.asm": "86476a3bf9f7163cd6e7eadaf6738ca53b2d3e97",
+      "src/tables.asm": "9452ef858dbd1b569343f86ee3ba44e5deca3839",
+      "src/text.asm": "e57f9ee6edc6c150e60990de76dd02d2c1bd71ee",
+      "services/shell.asm": "2f423808a55472986e40a3eec259de98aba86b0d",
+      "tools/lib/svc.mjs": "b2e37270afc8379ebc46eb6d274c1b2a7ddbfb9b"
     },
-    "romSha256": "a2217c53785656219201d80bd94910cd6bc857cd205c80b9ee0384a964613144",
+    "romSha256": "49262fdfb7a6c7941961e213e93b80ebafad97f0aab579347672d967afe90a78",
     "rom": {
       "bytes": 16384,
-      "used": 16213,
-      "free": 171,
+      "used": 16166,
+      "free": 218,
       "regions": [
         {
           "label": "reset jump",
@@ -280,20 +286,20 @@
         {
           "label": "data",
           "start": 49163,
-          "end": 50407,
-          "bytes": 1244
+          "end": 50386,
+          "bytes": 1223
         },
         {
           "label": "code",
-          "start": 50407,
-          "end": 65365,
-          "bytes": 14958
+          "start": 50386,
+          "end": 65318,
+          "bytes": 14932
         },
         {
           "label": "free",
-          "start": 65365,
+          "start": 65318,
           "end": 65536,
-          "bytes": 171
+          "bytes": 218
         }
       ]
     },
@@ -331,199 +337,199 @@
       {
         "file": "tables.asm",
         "start": 49163,
-        "end": 49618,
-        "bytes": 455
+        "end": 49605,
+        "bytes": 442
       },
       {
         "file": "gen/geom.asm",
-        "start": 49618,
-        "end": 49686,
+        "start": 49605,
+        "end": 49673,
         "bytes": 68
       },
       {
         "file": "gen/font.asm",
-        "start": 49686,
-        "end": 50078,
+        "start": 49673,
+        "end": 50065,
         "bytes": 392
       },
       {
         "file": "text.asm",
-        "start": 50078,
-        "end": 50407,
-        "bytes": 329
+        "start": 50065,
+        "end": 50386,
+        "bytes": 321
       },
       {
         "file": "boot.asm",
-        "start": 50407,
-        "end": 51167,
+        "start": 50386,
+        "end": 51146,
         "bytes": 760
       },
       {
         "file": "bios.asm",
-        "start": 51167,
-        "end": 51578,
+        "start": 51146,
+        "end": 51557,
         "bytes": 411
       },
       {
         "file": "console.asm",
-        "start": 51578,
-        "end": 52101,
+        "start": 51557,
+        "end": 52080,
         "bytes": 523
       },
       {
         "file": "keyboard.asm",
-        "start": 52101,
-        "end": 52388,
+        "start": 52080,
+        "end": 52367,
         "bytes": 287
       },
       {
         "file": "term.asm",
-        "start": 52388,
-        "end": 53198,
+        "start": 52367,
+        "end": 53177,
         "bytes": 810
       },
       {
         "file": "video.asm",
-        "start": 53198,
-        "end": 53310,
+        "start": 53177,
+        "end": 53289,
         "bytes": 112
       },
       {
         "file": "tms.asm",
-        "start": 53310,
-        "end": 53342,
+        "start": 53289,
+        "end": 53321,
         "bytes": 32
       },
       {
         "file": "vdpoff.asm",
-        "start": 53342,
-        "end": 53389,
+        "start": 53321,
+        "end": 53368,
         "bytes": 47
       },
       {
         "file": "lcd.asm",
-        "start": 53389,
-        "end": 53861,
+        "start": 53368,
+        "end": 53840,
         "bytes": 472
       },
       {
         "file": "sd.asm",
-        "start": 53861,
-        "end": 54680,
+        "start": 53840,
+        "end": 54659,
         "bytes": 819
       },
       {
         "file": "vol.asm",
-        "start": 54680,
-        "end": 55430,
+        "start": 54659,
+        "end": 55409,
         "bytes": 750
       },
       {
         "file": "volsvc.asm",
-        "start": 55430,
-        "end": 55855,
+        "start": 55409,
+        "end": 55834,
         "bytes": 425
       },
       {
         "file": "volutil.asm",
-        "start": 55855,
-        "end": 55964,
+        "start": 55834,
+        "end": 55943,
         "bytes": 109
       },
       {
         "file": "cpm/ccp.asm",
-        "start": 55964,
-        "end": 56873,
-        "bytes": 909
+        "start": 55943,
+        "end": 56844,
+        "bytes": 901
       },
       {
         "file": "cpm/ccpdir.asm",
-        "start": 56873,
-        "end": 57355,
+        "start": 56844,
+        "end": 57326,
         "bytes": 482
       },
       {
         "file": "cpm/ccpfile.asm",
-        "start": 57355,
-        "end": 57554,
+        "start": 57326,
+        "end": 57525,
         "bytes": 199
       },
       {
         "file": "cpm/ccpcmd.asm",
-        "start": 57554,
-        "end": 58401,
-        "bytes": 847
+        "start": 57525,
+        "end": 58354,
+        "bytes": 829
       },
       {
         "file": "cpm/ccpterm.asm",
-        "start": 58401,
-        "end": 58571,
+        "start": 58354,
+        "end": 58524,
         "bytes": 170
       },
       {
         "file": "cpm/bdos.asm",
-        "start": 58571,
-        "end": 59337,
+        "start": 58524,
+        "end": 59290,
         "bytes": 766
       },
       {
         "file": "cpm/bdosfile.asm",
-        "start": 59337,
-        "end": 59889,
+        "start": 59290,
+        "end": 59842,
         "bytes": 552
       },
       {
         "file": "cpm/bdosrec.asm",
-        "start": 59889,
-        "end": 60638,
+        "start": 59842,
+        "end": 60591,
         "bytes": 749
       },
       {
         "file": "cpm/bdosfn.asm",
-        "start": 60638,
-        "end": 61265,
+        "start": 60591,
+        "end": 61218,
         "bytes": 627
       },
       {
         "file": "cpm/bdoslog.asm",
-        "start": 61265,
-        "end": 61982,
+        "start": 61218,
+        "end": 61935,
         "bytes": 717
       },
       {
         "file": "cpm/bdoscon.asm",
-        "start": 61982,
-        "end": 62234,
+        "start": 61935,
+        "end": 62187,
         "bytes": 252
       },
       {
         "file": "services.asm",
-        "start": 62234,
-        "end": 62828,
+        "start": 62187,
+        "end": 62781,
         "bytes": 594
       },
       {
         "file": "cache.asm",
-        "start": 62828,
-        "end": 63655,
+        "start": 62781,
+        "end": 63608,
         "bytes": 827
       },
       {
         "file": "hk.asm",
-        "start": 63655,
-        "end": 64023,
+        "start": 63608,
+        "end": 63976,
         "bytes": 368
       },
       {
         "file": "loader.asm",
-        "start": 64023,
-        "end": 65103,
+        "start": 63976,
+        "end": 65056,
         "bytes": 1080
       },
       {
         "file": "svcfile.asm",
-        "start": 65103,
-        "end": 65365,
+        "start": 65056,
+        "end": 65318,
         "bytes": 262
       }
     ],
@@ -540,7 +546,7 @@
       },
       {
         "name": "Tables, font, geometry and messages",
-        "bytes": 1244,
+        "bytes": 1223,
         "files": [
           "tables.asm",
           "gen/geom.asm",
@@ -575,7 +581,7 @@
       },
       {
         "name": "Command processor",
-        "bytes": 2607,
+        "bytes": 2581,
         "files": [
           "cpm/ccp.asm",
           "cpm/ccpdir.asm",
@@ -616,8 +622,8 @@
   "target": {
     "freeBytesMin": 1024,
     "freeBytesPreferred": 2048,
-    "remainingRecoveryBytesMin": 853,
-    "remainingRecoveryBytesPreferred": 1877
+    "remainingRecoveryBytesMin": 806,
+    "remainingRecoveryBytesPreferred": 1830
   },
   "layoutExperiment": {
     "romBytesSaved": 43,
@@ -631,15 +637,15 @@
   "candidates": [
     {
       "name": "Runtime volume operations",
-      "start": 55586,
-      "end": 55855,
+      "start": 55565,
+      "end": 55834,
       "codeBytes": 269,
       "limitation": "Includes shared reset/flush and descriptor helpers; RESEL before this region remains on reset."
     },
     {
       "name": "Packed font and glyph decoder",
-      "start": 62467,
-      "end": 62548,
+      "start": 62420,
+      "end": 62501,
       "codeBytes": 81,
       "limitation": "392 data bytes must be counted separately. VDP uploads glyphs, while GLCD needs glyphs during normal redraw.",
       "dataBytes": 392,
@@ -647,8 +653,8 @@
     },
     {
       "name": "Advanced terminal handling",
-      "start": 52567,
-      "end": 53147,
+      "start": 52546,
+      "end": 53126,
       "codeBytes": 580,
       "limitation": "Includes shared scrolling and geometry helpers required by the basic LCD console."
     }
@@ -657,14 +663,14 @@
   "serviceCapacity": [
     {
       "name": "SHELL",
-      "fileSha256": "a25c39c7b6ad26d7c078919446e387d648f9e40752d0d0608729c7987c4e8a0d",
-      "fileBytes": 2942,
-      "imageBytes": 1021,
-      "extraRamBytes": 149,
-      "totalBytes": 1170,
+      "fileSha256": "f82514afe5b9306d863694a25d0ed9852bd7c09d7d159c52d503c7b788025863",
+      "fileBytes": 3070,
+      "imageBytes": 1081,
+      "extraRamBytes": 150,
+      "totalBytes": 1231,
       "pages": 5,
       "allocatedBytes": 1280,
-      "spareBytes": 110
+      "spareBytes": 49
     },
     {
       "name": "VDP",
@@ -688,5 +694,17 @@
       "allocatedBytes": 1024,
       "spareBytes": 106
     }
-  ]
+  ],
+  "commandMove": {
+    "romBytesSaved": 47,
+    "residentCodeAndDataGrowth": 60,
+    "serviceWorkspaceGrowth": 1,
+    "shellPageDelta": 0,
+    "additionalTpaBytes": 0,
+    "testsPassed": 164,
+    "testsFailed": 0,
+    "testsSkipped": 0,
+    "hostPeakMB": 327,
+    "comprehensiveSuite": "deferred"
+  }
 }

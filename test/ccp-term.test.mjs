@@ -26,13 +26,16 @@ test("the bare prompt shows the drive and its volume, as the shell's does", () =
   assert.deepEqual(m.violations, []);
 });
 
-test("CLS at the bare prompt clears the screen and puts the prompt on its top row", () => {
-  const m = boot(standardCard());
+test("CLS under the shell clears the screen and puts the prompt on its top row", () => {
+  const m = boot(withShell(standardCard()));
   m.runUntil(() => m.ready(), 200_000_000, "the prompt");
   m.mark = m.output.length;
   m.type("CLS\r");
   const out = m.expect(/A:SYSTEM>$/);
   assert.match(out, /\x1b\[H\x1b\[2JA:SYSTEM>$/, "ESC [H ESC [2J, then the prompt with no blank line");
+  m.runUntil(() => m.ready(), 200_000_000, "the shell prompt after CLS");
+  m.type("\x1b[A");
+  assert.equal(held(m), "CLS", "the next prompt still recalls command history");
   assert.deepEqual(m.violations, []);
 });
 

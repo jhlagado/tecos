@@ -243,7 +243,7 @@ test("each stack keeps a quarter of its reservation free, and every STKGUARD byt
     // bare and under SHELL.SVC, through TN_SCRPT, with a comment, a failing
     // line and lines of pieces.
     scripts: await deepPaths(["S\r", "SHELL.SVC\r", "S\r", "T\r"], {}, { files: {
-      "STARTUP.CMD": startupFile("ECHO boot", "DIR", "CON"),
+      "STARTUP.CMD": startupFile("SHELL.SVC", "ECHO boot", "DIR", "CON"),
       "S.CMD": Buffer.from("ECHO one\r\n; a comment\r\nDIR\r\nNOSUCH\r\nCON\r\n\x1a", "latin1"),
       "T.CMD": Buffer.from("ECHO a!DIR &CON\r\nNOSUCH &DIR!CON\r\n\x1a", "latin1"),
       "SHELL.SVC": SHELL_SVC,

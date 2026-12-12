@@ -2,7 +2,7 @@
 
 The CCP in ROM holds the primitives a prompt needs. It runs a `.COM`, a
 `.SVC` or a `.CMD` script, changes drive, and has the built-ins `DIR`, `CD`,
-`CON`, `UNLOAD`, `CLS`, `ECHO` and `PAUSE`. Its prompt shows the drive's
+`CON`, `UNLOAD` and `PAUSE`. Its prompt shows the drive's
 volume, `A:SYSTEM>`. Its line input is an editor with a history, recalled
 with Up and Down. `DIR` pauses one row short of a full screen at `[more]` on
 serial, and on a screen after every row, with a block on its bottom-right
@@ -12,11 +12,12 @@ cell. After a reset it runs `A:STARTUP.CMD`, every line.
 ROM's shell hook. It adds:
 
 - lines of several commands joined by `!` and `&`;
+- resident `ECHO` and `CLS` commands;
 - `DIR` with each file's size, `TYPE`, `ERA`, `REN`, `COPY`, `DEL` and
   `SERVICES`, from the overlay at the back of `SHELL.SVC`;
 - script-drive protection for `CD`, which the ROM runs.
 
-The ROM's editor, history, pager, scripts, `CLS` and prompt serve the shell
+The ROM's editor, history, pager, scripts and prompt serve the shell
 too: it pages through `TN_PAGE`, shows its prompt through `TN_PRMPT` and
 reads each script line through `TN_SCRPT` (ABI 6.7).
 
@@ -24,8 +25,10 @@ Every other command it hands back to the ROM to run. The starter card's
 `STARTUP.CMD` starts with `SHELL.SVC`, so the shell is in after every reset.
 A key held through reset skips `STARTUP.CMD`, and the bare prompt comes back.
 
-`SHELL.SVC` occupies 5 pages: a 1,280-byte allocation holding its image, 1,021
-bytes, and 149 bytes of extra RAM. Its six commands are its overlay, read into
+`SHELL.SVC` occupies 5 pages: a 1,280-byte allocation holding its image, 1,081
+bytes, and 150 bytes of extra RAM, with 49 bytes spare. Moving `ECHO` and `CLS`
+from ROM adds 61 bytes within the existing allocation and saves 47 ROM bytes,
+without reducing TPA. The six larger commands are its overlay, read into
 the TPA when one runs ([below](#the-overlay)). Its work FCB and its 48-byte
 stack are in the TPA too, at 2240h–22FFh, between `DIR`'s table and the
 overlay: none of them holds anything from one prompt to the next. The
@@ -47,18 +50,19 @@ The bare prompt behaves as a CP/M 2.2 CCP:
 - `TYPE`, `ERA` and `REN` are the shell's: the ROM refuses each, `TYPE?`,
   `ERA?` or `REN?` with FF00h. `COPY`, `DEL` and `SERVICES` are names like any
   other: `NAME?` with FF00h, unless a `.COM` of the name exists.
+- `ECHO` and `CLS` likewise require the shell or an external command file.
 - A bare `NAME` tries `NAME.COM`, then `NAME.SVC`, then `NAME.CMD`. COM
   searches the current drive then A: unless a drive was named, and so does
   SVC: `tbug step` at `B:WORK>` finds `A:TBUG.SVC`. CMD is read from the named
   or current drive only. A built-in always wins: `DIR`, `CD`, `CON`,
-  `UNLOAD`, `CLS`, `ECHO` and `PAUSE` are the ROM's, and with the shell
-  `TYPE`, `ERA`, `REN`, `COPY`, `DEL` and `SERVICES` are its own, so a script
+  `UNLOAD` and `PAUSE` are the ROM's, and with the shell
+  `TYPE`, `ERA`, `REN`, `COPY`, `DEL`, `SERVICES`, `ECHO` and `CLS` are its own, so a script
   of the same name runs only as `NAME.CMD`. A found but unloadable executable
   stops the search. `NAME.` keeps its COM-only meaning. An explicit `.COM`,
   `.SVC` or `.CMD` selects only that type; other explicit types produce
   `NAME.EXT?` with FF00h before any load.
 - A function 47 line is echoed after the prompt and runs whole, as one
-  command: `ECHO X!ECHO Y` is `ECHO` with the text `X!ECHO Y`.
+  command: `PROG X!PROG Y` is one invocation with `X!PROG Y` in its tail.
 - `DIR` is the ROM's packed listing ([below](#dir)).
 - The prompt is the same with the shell and without: the drive and its
   volume, `A:SYSTEM>`, or `C:>` for a drive with none.
@@ -260,12 +264,14 @@ Ordinary drive and read errors keep their BDOS handling.
 
 ## `CLS`, `ECHO` and `PAUSE`
 
-All three are the ROM's, with the shell or without.
+`CLS` and `ECHO` are resident shell commands and work without reading the
+shell's overlay file. `PAUSE` remains in ROM. A script using the first two
+must load the shell before them.
 
 - `CLS` sends `ESC [ H ESC [ 2 J`: the VDP's screen, the GLCD's, the LCD's or
   the terminal's then holds only the prompt, on its top row.
 - `ECHO text` prints the text as typed. The ROM folds the rest of a line to
-  upper case, but not `ECHO`'s or `PAUSE`'s text; the shell folds only a
+  upper case, but not `PAUSE`'s text; the shell folds only a
   piece's first word to match its built-ins, and its commands fold their own
   operands.
 - `PAUSE` shows `[more]`, the pager's word, and `PAUSE text` the text; either
@@ -281,7 +287,22 @@ All three are the ROM's, with the shell or without.
 - `COPY SOURCE DEST` copies one file ([compatibility.md](compatibility.md)).
 - `SERVICES` lists each loaded service, the newest first: its name and its
   pages.
-- `DIR`, above. `CD`, `CON`, `UNLOAD`, `CLS`, `ECHO` and `PAUSE` go to the ROM.
+- `DIR`, above. `ECHO` and `CLS` run in the resident shell. `CD`, `CON`,
+  `UNLOAD` and `PAUSE` go to the ROM.
+
+## Supervisor direction
+
+The shell is the intended home for supervisor policy and callable operations
+that manage application memory bounds and temporary service ownership. Those
+entries need resident code independent of the prompt's TPA overlays. ROM keeps
+BDOS, the core command facilities and the underlying loading mechanisms.
+Ordinary CP/M use can remain independent of the shell; the managed service
+environment can require it. This direction adds no second permanent supervisor
+service. The supervisor entry points are not implemented by the command move.
+The current live-loader entry is private, so reusing it from the shell will
+need a defined ROM call interface. Its additional ROM cost has not yet been
+measured. The existing load, unload and registry mechanisms occupy 1,342 bytes
+in the ROM; that is their present account, not an estimate of removable space.
 
 ## The ROM's editor, pager and history
 

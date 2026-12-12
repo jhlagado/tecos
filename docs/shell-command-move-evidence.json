@@ -1,0 +1,184 @@
+{
+  "scope": "Paired command traces; measurements, not a replacement for executed tests",
+  "baselineCommit": "185f30968af6dfd7d7dacd8ece521f87048b3d66",
+  "baselineRomSha256": "a2217c53785656219201d80bd94910cd6bc857cd205c80b9ee0384a964613144",
+  "currentRomSha256": "49262fdfb7a6c7941961e213e93b80ebafad97f0aab579347672d967afe90a78",
+  "romBytesSaved": 47,
+  "shell": {
+    "oldImage": 1021,
+    "oldExtra": 149,
+    "oldTotal": 1170,
+    "newImage": 1081,
+    "newExtra": 150,
+    "newTotal": 1231,
+    "pages": 5,
+    "spare": 49,
+    "additionalTpaBytes": 0
+  },
+  "unchangedBareOperandRows": 49,
+  "unchangedDisplayOperandRows": 1,
+  "rows": [
+    {
+      "input": "COPY",
+      "oldDigest": "66b4ec96d03bae790f57d9c6b1f7f9566d6ef952f0b42a31347b421bc601b594",
+      "newDigest": "63e9202af117c8d3a55cad56f6ebc941438344f66d106673f047ead3ad8ef87d",
+      "outputSha256": "85558fac49a6f638de1e0ebe8d54f4091b8d1d0245b5f769c1fa8aa56e385eac",
+      "peak": 4,
+      "calls": 55,
+      "oldInputBuffers": [
+        47120
+      ],
+      "newInputBuffers": [
+        47181
+      ],
+      "normalisedTraceSha256": "4c0c9113ddbd8a44bc46f1403bf3ce8b346739d90f9816c49b38a8831e51f1eb"
+    },
+    {
+      "input": "COPY HELLO.TXT",
+      "oldDigest": "66b4ec96d03bae790f57d9c6b1f7f9566d6ef952f0b42a31347b421bc601b594",
+      "newDigest": "63e9202af117c8d3a55cad56f6ebc941438344f66d106673f047ead3ad8ef87d",
+      "outputSha256": "e62210b4cb734f1bebc295e5f599ac862aa4f3213e45867915a7613cb4648bae",
+      "peak": 4,
+      "calls": 55,
+      "oldInputBuffers": [
+        47120
+      ],
+      "newInputBuffers": [
+        47181
+      ],
+      "normalisedTraceSha256": "4c0c9113ddbd8a44bc46f1403bf3ce8b346739d90f9816c49b38a8831e51f1eb"
+    },
+    {
+      "input": "COPY <",
+      "oldDigest": "66b4ec96d03bae790f57d9c6b1f7f9566d6ef952f0b42a31347b421bc601b594",
+      "newDigest": "63e9202af117c8d3a55cad56f6ebc941438344f66d106673f047ead3ad8ef87d",
+      "outputSha256": "0646629088f9b205c2bd989941f57f2235c60339b1632aae50d5d4c083774003",
+      "peak": 4,
+      "calls": 55,
+      "oldInputBuffers": [
+        47120
+      ],
+      "newInputBuffers": [
+        47181
+      ],
+      "normalisedTraceSha256": "4c0c9113ddbd8a44bc46f1403bf3ce8b346739d90f9816c49b38a8831e51f1eb"
+    },
+    {
+      "input": "COPY HELLO.TXT <",
+      "oldDigest": "66b4ec96d03bae790f57d9c6b1f7f9566d6ef952f0b42a31347b421bc601b594",
+      "newDigest": "63e9202af117c8d3a55cad56f6ebc941438344f66d106673f047ead3ad8ef87d",
+      "outputSha256": "3e1f3bc63104c9e615b36700b644722dd163ace45d88ef02f6eb16a1bf30b437",
+      "peak": 4,
+      "calls": 55,
+      "oldInputBuffers": [
+        47120
+      ],
+      "newInputBuffers": [
+        47181
+      ],
+      "normalisedTraceSha256": "4c0c9113ddbd8a44bc46f1403bf3ce8b346739d90f9816c49b38a8831e51f1eb"
+    },
+    {
+      "input": "COPY HELLO.TXT HELLO.TXT",
+      "oldDigest": "66b4ec96d03bae790f57d9c6b1f7f9566d6ef952f0b42a31347b421bc601b594",
+      "newDigest": "63e9202af117c8d3a55cad56f6ebc941438344f66d106673f047ead3ad8ef87d",
+      "outputSha256": "b0d16b3e6fcc94925b7d1eaf1681aa9bb2713818697e6a663c53f3c5dee4b2a4",
+      "peak": 4,
+      "calls": 55,
+      "oldInputBuffers": [
+        47120
+      ],
+      "newInputBuffers": [
+        47181
+      ],
+      "normalisedTraceSha256": "4c0c9113ddbd8a44bc46f1403bf3ce8b346739d90f9816c49b38a8831e51f1eb"
+    },
+    {
+      "input": "COPY NOFILE.TXT B:",
+      "oldDigest": "6cffcebbee5e2c424157efab376daaf838affb10937e2e18d3fcd95bfc19f3c9",
+      "newDigest": "868ca68a8e9455644f148144cde0a8cf9dbb50b55fe4747e0c9427ad18ff4983",
+      "outputSha256": "fee5ab3721e05aaef269fd8b22cb05e8edff01abbf1c37b222fd2d7c156339a4",
+      "peak": 4,
+      "calls": 53,
+      "oldInputBuffers": [
+        47120
+      ],
+      "newInputBuffers": [
+        47181
+      ],
+      "normalisedTraceSha256": "54b8814d69572d87ada3c0f2c316a5d19eb76dc76f09f50975d5afe8d51880bf"
+    },
+    {
+      "input": "COPY HELLO.TXT C:",
+      "oldDigest": "489dd42483a8e4439e29e4c544d00af32b2697f3d796ebeb4370af6e8e0509b6",
+      "newDigest": "2ac6c8484dd84310124839f2df21e63057c31a4ee4bee2a31a54ed24d9935871",
+      "outputSha256": "bddfe9b5ba98a55e6b58b7540b9a0509a599207592d76be664c664374866556a",
+      "peak": 4,
+      "calls": 51,
+      "oldInputBuffers": [
+        47120
+      ],
+      "newInputBuffers": [
+        47181
+      ],
+      "normalisedTraceSha256": "f2d505f564394462b35db16e4cae962bcccff3095846d34c0018c36d9228aac1"
+    },
+    {
+      "input": "COPY BIG.BIN B:",
+      "oldDigest": "c7b89e76c1d7035f98e53e9679dcc9bd510fbdf9c677821372a7f53d3a5fbf8a",
+      "newDigest": "84cd1e10200f16904b56a594c732bd542e2c3c4c91b664d540725fa2c3d42fb7",
+      "outputSha256": "0db986e80244af8aa911d4a3c57cf077e552dc065bb5bbfecac2d667dfc20161",
+      "peak": 4,
+      "calls": 58,
+      "oldInputBuffers": [
+        47120
+      ],
+      "newInputBuffers": [
+        47181
+      ],
+      "normalisedTraceSha256": "cffc4d009c7c95949ed7747d697be63d681a7e576688c17b5905cb7be0786268"
+    },
+    {
+      "input": "COPY HELLO.TXT B:SMALL.TXT",
+      "oldDigest": "1528304ce3b7c5c9ad4bfede1989dfe55c4367a3f312cf6da17a0a5d268d1728",
+      "newDigest": "a27bc6bd7d11a5db7c5e1989ccc83e159c6678dd41c67c9752509ea8b020aa0c",
+      "outputSha256": "5aa961a476ea5c8235e8fe146d4eb92e05aaedfb72f7867a425e0f11c833ada7",
+      "peak": 4,
+      "calls": 58,
+      "oldInputBuffers": [
+        47120
+      ],
+      "newInputBuffers": [
+        47181
+      ],
+      "normalisedTraceSha256": "ec2f0b172b21da27bd48bbbf1e13e3cd7d5ac93b6880f957e01378cecc19dd6a"
+    },
+    {
+      "input": "COPY HELLO.TXT D:",
+      "oldDigest": "e25e6a99c7a837613bd79981573662164dfce83a149dadb4aa289c833f267fd9",
+      "newDigest": "ac66ef0bcbe2722e401c85f5fde56c0f1fb99f3869548a47449f3f860aeb0632",
+      "outputSha256": "8682f30e513aec35822ca5398d0e204bc15537c7da8a827e64f13fb721842ce1",
+      "peak": 4,
+      "calls": 55,
+      "oldInputBuffers": [
+        47120
+      ],
+      "newInputBuffers": [
+        47181
+      ],
+      "normalisedTraceSha256": "abe318d63f4bae5ad9c85403a03f14f0e7b5cb675825fa65b05c643dbc6b4202"
+    }
+  ],
+  "validation": {
+    "romBytesSaved": 47,
+    "residentCodeAndDataGrowth": 60,
+    "serviceWorkspaceGrowth": 1,
+    "shellPageDelta": 0,
+    "additionalTpaBytes": 0,
+    "testsPassed": 164,
+    "testsFailed": 0,
+    "testsSkipped": 0,
+    "hostPeakMB": 327,
+    "comprehensiveSuite": "deferred"
+  }
+}

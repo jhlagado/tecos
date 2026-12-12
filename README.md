@@ -208,10 +208,10 @@ the FTDI port at 4800 baud, 8 data bits, no parity, 2 stop bits. `CON TTY`
 moves the console to the serial terminal; `CON VDP` loads `VDP.SVC` and moves
 it to the VDP, `CON GLCD` loads `GLCD.SVC` and moves it to the GLCD, and
 `CON LCD` moves it back to the LCD.
-CP/M commands in ROM: `DIR`, `CON`, `CD`, `B:`, `CLS`, `ECHO`, `PAUSE` and
+CP/M commands in ROM: `DIR`, `CON`, `CD`, `B:`, `PAUSE` and
 `UNLOAD`, which removes the last service loaded, with the line editor, the
 history on Up and Down, `[more]` and `.CMD` scripts. The starter card loads the
-shell, `SHELL.SVC` ([docs/shell.md](docs/shell.md)), which adds `TYPE`, `ERA`,
+shell, `SHELL.SVC` ([docs/shell.md](docs/shell.md)), which adds `ECHO`, `CLS`, `TYPE`, `ERA`,
 `REN`, `COPY`, `DEL` (another name for `ERA`), `SERVICES`, which lists the
 services loaded, `DIR` with each file's size, and lines of several commands. The starter card has four drives:
 A: holds a themed system volume, SYSTEM at boot or ASM, BASIC, MON3 or GAMES,

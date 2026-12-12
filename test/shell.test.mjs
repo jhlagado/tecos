@@ -19,6 +19,19 @@ import { toLatin1 } from "../tools/lib/bytes.mjs";
 
 import { lineMax } from "./lib/line.mjs";
 import { pendingSayFiles, pendingSayFailure } from "./lib/pending-say.mjs";
+import { packSvc } from "../tools/lib/svc.mjs";
+
+// A marker installed without entering a program or causing a warm boot.
+// Bare-ROM script proofs cannot depend on optional shell commands.
+function markerSvc(n) {
+  const body = new Uint8Array(64);
+  body[0] = 0x44;
+  body[3] = 1;
+  body[14] = 2;
+  const code = [...Buffer.from(`#${n}\r\n`)].flatMap(c => [0x1e, c, 0x0e, 2, 0xcd, 5, 0]);
+  body.set([...code, 0xaf, 0x21, 0, 0, 0xc9, 0xb7, 0xc9], 25);
+  return packSvc(body, { INIT: 0x119, REMOVE: 0x100 + 25 + code.length + 5 }, []).file;
+}
 
 const HOOK = await hookSvc();
 const MON3 = await mon3Svc();
@@ -350,16 +363,19 @@ test("SH5 mutant: SHLINE not clearing the history gate keeps a program's line", 
 });
 
 test("SH5 mutant: SHLINE without the zero bound leaves the line unended", () => {
+  let afterBound;
   const mut = romMutant((b, s) => {
     const end = s("CMDTXT") + 0xc000 + 127; // LD HL,CMDTXT+127; LD (HL),0: the bound
     const i = find(b, s("SHLINE"), [0x21, end & 0xff, end >> 8, 0x36, 0x00], 48);
     b[i + 3] = b[i + 4] = 0;
+    afterBound = i + 5 + 0xc000;
   });
   const m = shellMachine(bareCard(), mut);
   at(m, "HOOK.SVC", { re: S });
   inject(m, `SAY ${"X".repeat(124)}`);
-  at(m, "", { re: S });
-  assert.notEqual(m.read(m.sym("CMDTXT") + 127), 0);
+  m.type("\r");
+  m.runUntil(() => m.pc === afterBound && hb(m, "INJ") === 0, 200_000_000, "the injected line before parsing");
+  assert.equal(m.read(m.sym("CMDTXT") + 127), 0x58, "the unbounded final X survives the mutant return");
 });
 
 // --- The record's bit 1 and the name typed ---------------------------------
@@ -640,6 +656,38 @@ test("SH14 mutant: withoutDisplay keeping its : makes a kept piece a bad name", 
 });
 
 // --- Size, stacks and the TPA ----------------------------------------------
+
+test("resident ECHO keeps case, empty tails and conditional command pieces", () => {
+  const m = shelled();
+  at(m, "ERA SHELL.SVC");
+  const output = at(m, "ECHO Mixed Case!ECHO Second");
+  assert.match(output, /\r\nMixed Case\r\n/);
+  assert.match(output, /\r\nSecond\r\n/);
+  at(m, "ECHO");
+  assert.equal(code(m), 0, "an empty ECHO succeeds");
+  const conditional = at(m, "F &ECHO skipped!ECHO Kept");
+  assert.doesNotMatch(conditional, /\r\nskipped\r\n/);
+  assert.match(conditional, /\r\nKept\r\n/);
+  assert.equal(code(m), 0);
+  assert.deepEqual(m.violations, []);
+});
+
+test("the shell packer still rejects a resident branch into its unloaded overlay", async () => {
+  await assert.rejects(shellVariant([["  call PUTZ\n  jp BDONE", "  call PUTZ\n  jp CMDCOPY"]]), /resident part branches to the overlay/);
+});
+
+test("resident CLS clears before the next piece and preserves script continuation", () => {
+  const m = shelled({ "CLEAR.CMD": crlf("CLS", "ECHO After Clear") });
+  at(m, "ERA SHELL.SVC");
+  const chained = at(m, "CLS!ECHO Still Here");
+  assert.match(chained, /\x1b\[H\x1b\[2JA(:\S*)?>ECHO Still Here/);
+  assert.match(chained, /\r\nStill Here\r\n/);
+  const script = at(m, "CLEAR.CMD");
+  assert.match(script, /\x1b\[H\x1b\[2JA(:\S*)?>ECHO After Clear/);
+  assert.match(script, /\r\nAfter Clear\r\n/);
+  assert.equal(code(m), 0);
+  assert.deepEqual(m.violations, []);
+});
 
 const pages = (svc) => Math.ceil((svc.image + (svc.file[8] | (svc.file[9] << 8))) / 256);
 
@@ -1074,9 +1122,9 @@ test("SH9 mutant: SCROPEN starting a record late skips the script's first record
     b[i + 1] = b[i + 2] = 0;
   });
   // The ROM alone: the mutant skips STARTUP.CMD's one record too, so no
-  // shell loads; ECHO marks the lines.
+  // shell loads; marker services identify the lines without a warm boot.
   const pad = Array.from({ length: 6 }, (_, i) => `; padding ${i} to pass one record`);
-  const m = shellMachine(shellCard({ "S.CMD": crlf("ECHO #1", ...pad, "ECHO #2") }, { startup: [] }), mut);
+  const m = shellMachine(shellCard({ "S.CMD": crlf("M1.SVC", ...pad, "M2.SVC"), "M1.SVC": markerSvc(1), "M2.SVC": markerSvc(2) }, { startup: [] }), mut);
   const t = at(m, "S.CMD");
   assert.doesNotMatch(t, /^#1\r$/m, "the first record's line not run");
   assert.equal(marked(m), 2);
@@ -1137,9 +1185,7 @@ test("SH10 warm boot", () => {
 });
 
 test("SH10 no shell every line", () => {
-  // The ROM runs the whole file from ABI 6.7; TYPE is the shell's, so the
-  // markers are ECHO's.
-  const m = boots(["ECHO #3", "ECHO #5"], {});
+  const m = boots(["M3.SVC", "M5.SVC"], { "M3.SVC": markerSvc(3), "M5.SVC": markerSvc(5) });
   assert.equal(marked(m), 5, "without the shell every line runs");
 });
 
@@ -1150,7 +1196,7 @@ test("SH10 mutant: STBOOT without its one-shot runs the file again at a warm boo
     const i = find(b, s("STBOOT"), [0xc0], 8); // RET NZ: tried before
     b[i] = 0;
   });
-  const m = boots(["ECHO #1"], {}, mut);
+  const m = boots(["M1.SVC"], { "M1.SVC": markerSvc(1) }, mut);
   assert.equal(marked(m), 1);
   const from = m.output.length;
   m.type("SAY\r");
