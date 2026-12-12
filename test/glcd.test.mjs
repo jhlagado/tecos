@@ -136,7 +136,11 @@ function watch(m) {
   const apiRet = m.symbols.get("HKAPIRET"), nativeWrapper = m.symbols.get("HKBI4");
   if (nativeWrapper !== undefined) {
     const enter = m.sym("HKBENTER");
-    assert.deepEqual(Array.from({ length: 6 }, (_, i) => m.read(nativeWrapper + i)), [0xcd, enter & 255, enter >> 8, 0xc3, privateEntry & 255, privateEntry >> 8], "the complete native wrapper is bound to this map");
+    if (privateEntry === nativeWrapper + 3) {
+      assert.deepEqual(Array.from({ length: 3 }, (_, i) => m.read(nativeWrapper + i)), [0xcd, enter & 255, enter >> 8], "the native entry falls straight into the functional handler");
+    } else {
+      assert.deepEqual(Array.from({ length: 6 }, (_, i) => m.read(nativeWrapper + i)), [0xcd, enter & 255, enter >> 8, 0xc3, privateEntry & 255, privateEntry >> 8], "the historical native wrapper is bound to this map");
+    }
   }
   let program = 0, bdosLow = top, active = null, legacyActive = null;
   const calls = [], legacy = { entries: 0, completed: 0, program: 0 };

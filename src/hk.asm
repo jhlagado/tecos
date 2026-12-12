@@ -269,65 +269,6 @@ HKBINEST:
   pop af
   ret
 
-; The RAM BIOS table still targets these wrappers, preserving installed
-; hooks and the original handler labels for a hook's normal call-through.
-
-HKBI2:
-  call HKBENTER
-  jp BCONSTC
-
-HKBI3:
-  call HKBENTER
-  jp BCONIN
-
-HKBI4:
-  call HKBENTER
-  jp BCONOUT
-
-HKBI5:
-  call HKBENTER
-  jp BLIST
-
-HKBI6:
-  call HKBENTER
-  jp BPUNCH
-
-HKBI7:
-  call HKBENTER
-  jp BREADER
-
-HKBI8:
-  call HKBENTER
-  jp BHOME
-
-HKBI9:
-  call HKBENTER
-  jp BSELDSK
-
-HKBI10:
-  call HKBENTER
-  jp BSETTRK
-
-HKBI11:
-  call HKBENTER
-  jp BSETSEC
-
-HKBI12:
-  call HKBENTER
-  jp BSETDMA
-
-HKBI13:
-  call HKBENTER
-  jp BREAD
-
-HKBI14:
-  call HKBENTER
-  jp BWRITE
-
-HKBI15:
-  call HKBENTER
-  jp BLISTST
-
-HKBI16:
-  call HKBENTER
-  jp BSECTRN
+; Public BIOS entries call HKBENTER
+; immediately before their functional
+; handlers in bios.asm and console.asm.

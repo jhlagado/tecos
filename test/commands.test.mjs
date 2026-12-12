@@ -401,7 +401,8 @@ test("SH1 rom figure", () => {
   // ABI 6.5 (KD-485): the GLCD's console in the ROM, the VDP's in VDP.SVC (16,148 and 236 before);
   // 16,064 and 320 before the GLCD console skipped unchanged cells and words.
   // Direct record loading adds 486 code bytes without resident workspace.
-  assert.deepEqual([used, free], [16256, 128], "the ROM's bytes used and free");
+  // BIOS entry layout recovers 43 bytes without moving anything into RAM.
+  assert.deepEqual([used, free], [16213, 171], "the ROM's bytes used and free");
   const gaps = regions.filter((r) => r.label === "free");
   assert.deepEqual(gaps.map((g) => g.end), [0x10000], "one contiguous free tail");
   assert.ok(first.ram.tpa.bytes >= 47093, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 46,974 before the ROM's LCD console at ABI 6.6; 47,088 before the ROM's GLCD console's state at ABI 6.5; 47,238 before the CCP's history, pager and labels at ABI 5.6

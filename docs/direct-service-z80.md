@@ -32,7 +32,7 @@ abandons the load and restores the accepted ceiling.
 
 ## Measurements
 
-The assembled candidate uses 16,256 ROM bytes, 486 more than the 15,770-byte
+The direct-loader checkpoint `5127ac8` uses 16,256 ROM bytes, 486 more than the 15,770-byte
 baseline, leaving 128 of 16,384 bytes free. Immutable ROM data is unchanged;
 the increase is code. Added resident workspace is zero. The existing 128-byte
 scratch record is reused, and temporary dependency bytes occupy phase-dead
@@ -90,6 +90,11 @@ with no failures or skips, before I stopped it during the next file. Its
 observed process-tree peak was 320 MB. This is a partial regression result.
 This branch is experimental; the measurements do not establish a supervisor
 interface or main qualification.
+
+The subsequent [whole-ROM inventory](rom-recovery.md) records a 43-byte BIOS
+entry-layout saving, leaving 171 bytes free with unchanged RAM and TPA. Its
+45 focused housekeeping and video checks pass. Further implementation is
+paused for the core and service-boundary decision.
 
 ## Next development steps
 

@@ -1,0 +1,657 @@
+{
+  "baseline": {
+    "commit": "1632fca2f54fc2429c9a1e96927228e78a72ceef",
+    "romSha256": "398a647b1dbe648d0e962515fbed36eb490bb0b9aa83a48fbc816cea09646587",
+    "rom": {
+      "bytes": 16384,
+      "used": 16256,
+      "free": 128,
+      "regions": [
+        {
+          "label": "reset jump",
+          "start": 49152,
+          "end": 49155,
+          "bytes": 3
+        },
+        {
+          "label": "table",
+          "start": 49155,
+          "end": 49163,
+          "bytes": 8
+        },
+        {
+          "label": "data",
+          "start": 49163,
+          "end": 50407,
+          "bytes": 1244
+        },
+        {
+          "label": "code",
+          "start": 50407,
+          "end": 65408,
+          "bytes": 15001
+        },
+        {
+          "label": "free",
+          "start": 65408,
+          "end": 65536,
+          "bytes": 128
+        }
+      ]
+    },
+    "modules": [
+      {
+        "file": "reset.asm",
+        "start": 49152,
+        "end": 49155,
+        "bytes": 3
+      },
+      {
+        "file": "abi.asm",
+        "start": 49155,
+        "end": 49163,
+        "bytes": 8
+      },
+      {
+        "file": "tables.asm",
+        "start": 49163,
+        "end": 49618,
+        "bytes": 455
+      },
+      {
+        "file": "gen/geom.asm",
+        "start": 49618,
+        "end": 49686,
+        "bytes": 68
+      },
+      {
+        "file": "gen/font.asm",
+        "start": 49686,
+        "end": 50078,
+        "bytes": 392
+      },
+      {
+        "file": "text.asm",
+        "start": 50078,
+        "end": 50407,
+        "bytes": 329
+      },
+      {
+        "file": "boot.asm",
+        "start": 50407,
+        "end": 51167,
+        "bytes": 760
+      },
+      {
+        "file": "bios.asm",
+        "start": 51167,
+        "end": 51552,
+        "bytes": 385
+      },
+      {
+        "file": "console.asm",
+        "start": 51552,
+        "end": 52054,
+        "bytes": 502
+      },
+      {
+        "file": "keyboard.asm",
+        "start": 52054,
+        "end": 52341,
+        "bytes": 287
+      },
+      {
+        "file": "term.asm",
+        "start": 52341,
+        "end": 53151,
+        "bytes": 810
+      },
+      {
+        "file": "video.asm",
+        "start": 53151,
+        "end": 53263,
+        "bytes": 112
+      },
+      {
+        "file": "tms.asm",
+        "start": 53263,
+        "end": 53295,
+        "bytes": 32
+      },
+      {
+        "file": "vdpoff.asm",
+        "start": 53295,
+        "end": 53342,
+        "bytes": 47
+      },
+      {
+        "file": "lcd.asm",
+        "start": 53342,
+        "end": 53814,
+        "bytes": 472
+      },
+      {
+        "file": "sd.asm",
+        "start": 53814,
+        "end": 54633,
+        "bytes": 819
+      },
+      {
+        "file": "vol.asm",
+        "start": 54633,
+        "end": 55383,
+        "bytes": 750
+      },
+      {
+        "file": "volsvc.asm",
+        "start": 55383,
+        "end": 55808,
+        "bytes": 425
+      },
+      {
+        "file": "volutil.asm",
+        "start": 55808,
+        "end": 55917,
+        "bytes": 109
+      },
+      {
+        "file": "cpm/ccp.asm",
+        "start": 55917,
+        "end": 56826,
+        "bytes": 909
+      },
+      {
+        "file": "cpm/ccpdir.asm",
+        "start": 56826,
+        "end": 57308,
+        "bytes": 482
+      },
+      {
+        "file": "cpm/ccpfile.asm",
+        "start": 57308,
+        "end": 57507,
+        "bytes": 199
+      },
+      {
+        "file": "cpm/ccpcmd.asm",
+        "start": 57507,
+        "end": 58354,
+        "bytes": 847
+      },
+      {
+        "file": "cpm/ccpterm.asm",
+        "start": 58354,
+        "end": 58524,
+        "bytes": 170
+      },
+      {
+        "file": "cpm/bdos.asm",
+        "start": 58524,
+        "end": 59290,
+        "bytes": 766
+      },
+      {
+        "file": "cpm/bdosfile.asm",
+        "start": 59290,
+        "end": 59842,
+        "bytes": 552
+      },
+      {
+        "file": "cpm/bdosrec.asm",
+        "start": 59842,
+        "end": 60591,
+        "bytes": 749
+      },
+      {
+        "file": "cpm/bdosfn.asm",
+        "start": 60591,
+        "end": 61218,
+        "bytes": 627
+      },
+      {
+        "file": "cpm/bdoslog.asm",
+        "start": 61218,
+        "end": 61935,
+        "bytes": 717
+      },
+      {
+        "file": "cpm/bdoscon.asm",
+        "start": 61935,
+        "end": 62187,
+        "bytes": 252
+      },
+      {
+        "file": "services.asm",
+        "start": 62187,
+        "end": 62781,
+        "bytes": 594
+      },
+      {
+        "file": "cache.asm",
+        "start": 62781,
+        "end": 63608,
+        "bytes": 827
+      },
+      {
+        "file": "hk.asm",
+        "start": 63608,
+        "end": 64066,
+        "bytes": 458
+      },
+      {
+        "file": "loader.asm",
+        "start": 64066,
+        "end": 65146,
+        "bytes": 1080
+      },
+      {
+        "file": "svcfile.asm",
+        "start": 65146,
+        "end": 65408,
+        "bytes": 262
+      }
+    ]
+  },
+  "current": {
+    "parentCommit": "1632fca2f54fc2429c9a1e96927228e78a72ceef",
+    "sourceBlobs": {
+      "src/bios.asm": "9dbe7fc11a80a85ffd6b8d8d138c4b883e1e52a9",
+      "src/console.asm": "8b6eaf34067a3f91eef087498c450ebf0293fc55",
+      "src/hk.asm": "e3c98fbf0f98b297f214618560ec524cd38d29b9"
+    },
+    "romSha256": "a2217c53785656219201d80bd94910cd6bc857cd205c80b9ee0384a964613144",
+    "rom": {
+      "bytes": 16384,
+      "used": 16213,
+      "free": 171,
+      "regions": [
+        {
+          "label": "reset jump",
+          "start": 49152,
+          "end": 49155,
+          "bytes": 3
+        },
+        {
+          "label": "table",
+          "start": 49155,
+          "end": 49163,
+          "bytes": 8
+        },
+        {
+          "label": "data",
+          "start": 49163,
+          "end": 50407,
+          "bytes": 1244
+        },
+        {
+          "label": "code",
+          "start": 50407,
+          "end": 65365,
+          "bytes": 14958
+        },
+        {
+          "label": "free",
+          "start": 65365,
+          "end": 65536,
+          "bytes": 171
+        }
+      ]
+    },
+    "workspaceBytes": 1480,
+    "tpa": {
+      "twoVolume": {
+        "entry": 47349,
+        "alvBase": 47352,
+        "tpa": 47093
+      },
+      "starter": {
+        "entry": 47413,
+        "alvBase": 47416,
+        "tpa": 47157
+      },
+      "fourG8M": {
+        "entry": 46645,
+        "alvBase": 46648,
+        "tpa": 46389
+      }
+    },
+    "modules": [
+      {
+        "file": "reset.asm",
+        "start": 49152,
+        "end": 49155,
+        "bytes": 3
+      },
+      {
+        "file": "abi.asm",
+        "start": 49155,
+        "end": 49163,
+        "bytes": 8
+      },
+      {
+        "file": "tables.asm",
+        "start": 49163,
+        "end": 49618,
+        "bytes": 455
+      },
+      {
+        "file": "gen/geom.asm",
+        "start": 49618,
+        "end": 49686,
+        "bytes": 68
+      },
+      {
+        "file": "gen/font.asm",
+        "start": 49686,
+        "end": 50078,
+        "bytes": 392
+      },
+      {
+        "file": "text.asm",
+        "start": 50078,
+        "end": 50407,
+        "bytes": 329
+      },
+      {
+        "file": "boot.asm",
+        "start": 50407,
+        "end": 51167,
+        "bytes": 760
+      },
+      {
+        "file": "bios.asm",
+        "start": 51167,
+        "end": 51578,
+        "bytes": 411
+      },
+      {
+        "file": "console.asm",
+        "start": 51578,
+        "end": 52101,
+        "bytes": 523
+      },
+      {
+        "file": "keyboard.asm",
+        "start": 52101,
+        "end": 52388,
+        "bytes": 287
+      },
+      {
+        "file": "term.asm",
+        "start": 52388,
+        "end": 53198,
+        "bytes": 810
+      },
+      {
+        "file": "video.asm",
+        "start": 53198,
+        "end": 53310,
+        "bytes": 112
+      },
+      {
+        "file": "tms.asm",
+        "start": 53310,
+        "end": 53342,
+        "bytes": 32
+      },
+      {
+        "file": "vdpoff.asm",
+        "start": 53342,
+        "end": 53389,
+        "bytes": 47
+      },
+      {
+        "file": "lcd.asm",
+        "start": 53389,
+        "end": 53861,
+        "bytes": 472
+      },
+      {
+        "file": "sd.asm",
+        "start": 53861,
+        "end": 54680,
+        "bytes": 819
+      },
+      {
+        "file": "vol.asm",
+        "start": 54680,
+        "end": 55430,
+        "bytes": 750
+      },
+      {
+        "file": "volsvc.asm",
+        "start": 55430,
+        "end": 55855,
+        "bytes": 425
+      },
+      {
+        "file": "volutil.asm",
+        "start": 55855,
+        "end": 55964,
+        "bytes": 109
+      },
+      {
+        "file": "cpm/ccp.asm",
+        "start": 55964,
+        "end": 56873,
+        "bytes": 909
+      },
+      {
+        "file": "cpm/ccpdir.asm",
+        "start": 56873,
+        "end": 57355,
+        "bytes": 482
+      },
+      {
+        "file": "cpm/ccpfile.asm",
+        "start": 57355,
+        "end": 57554,
+        "bytes": 199
+      },
+      {
+        "file": "cpm/ccpcmd.asm",
+        "start": 57554,
+        "end": 58401,
+        "bytes": 847
+      },
+      {
+        "file": "cpm/ccpterm.asm",
+        "start": 58401,
+        "end": 58571,
+        "bytes": 170
+      },
+      {
+        "file": "cpm/bdos.asm",
+        "start": 58571,
+        "end": 59337,
+        "bytes": 766
+      },
+      {
+        "file": "cpm/bdosfile.asm",
+        "start": 59337,
+        "end": 59889,
+        "bytes": 552
+      },
+      {
+        "file": "cpm/bdosrec.asm",
+        "start": 59889,
+        "end": 60638,
+        "bytes": 749
+      },
+      {
+        "file": "cpm/bdosfn.asm",
+        "start": 60638,
+        "end": 61265,
+        "bytes": 627
+      },
+      {
+        "file": "cpm/bdoslog.asm",
+        "start": 61265,
+        "end": 61982,
+        "bytes": 717
+      },
+      {
+        "file": "cpm/bdoscon.asm",
+        "start": 61982,
+        "end": 62234,
+        "bytes": 252
+      },
+      {
+        "file": "services.asm",
+        "start": 62234,
+        "end": 62828,
+        "bytes": 594
+      },
+      {
+        "file": "cache.asm",
+        "start": 62828,
+        "end": 63655,
+        "bytes": 827
+      },
+      {
+        "file": "hk.asm",
+        "start": 63655,
+        "end": 64023,
+        "bytes": 368
+      },
+      {
+        "file": "loader.asm",
+        "start": 64023,
+        "end": 65103,
+        "bytes": 1080
+      },
+      {
+        "file": "svcfile.asm",
+        "start": 65103,
+        "end": 65365,
+        "bytes": 262
+      }
+    ],
+    "groups": [
+      {
+        "name": "Boot, ABI and BIOS",
+        "bytes": 1182,
+        "files": [
+          "reset.asm",
+          "abi.asm",
+          "boot.asm",
+          "bios.asm"
+        ]
+      },
+      {
+        "name": "Tables, font, geometry and messages",
+        "bytes": 1244,
+        "files": [
+          "tables.asm",
+          "gen/geom.asm",
+          "gen/font.asm",
+          "text.asm"
+        ]
+      },
+      {
+        "name": "Console, keyboard and display handling",
+        "bytes": 2283,
+        "files": [
+          "console.asm",
+          "keyboard.asm",
+          "term.asm",
+          "video.asm",
+          "tms.asm",
+          "vdpoff.asm",
+          "lcd.asm"
+        ]
+      },
+      {
+        "name": "Card, volumes, cache and housekeeping",
+        "bytes": 3298,
+        "files": [
+          "sd.asm",
+          "vol.asm",
+          "volsvc.asm",
+          "volutil.asm",
+          "cache.asm",
+          "hk.asm"
+        ]
+      },
+      {
+        "name": "Command processor",
+        "bytes": 2607,
+        "files": [
+          "cpm/ccp.asm",
+          "cpm/ccpdir.asm",
+          "cpm/ccpfile.asm",
+          "cpm/ccpcmd.asm",
+          "cpm/ccpterm.asm"
+        ]
+      },
+      {
+        "name": "BDOS",
+        "bytes": 3663,
+        "files": [
+          "cpm/bdos.asm",
+          "cpm/bdosfile.asm",
+          "cpm/bdosrec.asm",
+          "cpm/bdosfn.asm",
+          "cpm/bdoslog.asm",
+          "cpm/bdoscon.asm"
+        ]
+      },
+      {
+        "name": "Numbered hardware and registry dispatch",
+        "bytes": 594,
+        "files": [
+          "services.asm"
+        ]
+      },
+      {
+        "name": "Service loader",
+        "bytes": 1342,
+        "files": [
+          "loader.asm",
+          "svcfile.asm"
+        ]
+      }
+    ]
+  },
+  "target": {
+    "freeBytesMin": 1024,
+    "freeBytesPreferred": 2048,
+    "remainingRecoveryBytesMin": 853,
+    "remainingRecoveryBytesPreferred": 1877
+  },
+  "layoutExperiment": {
+    "romBytesSaved": 43,
+    "workspaceDelta": 0,
+    "tpaDelta": 0,
+    "testsPassed": 45,
+    "testsFailed": 0,
+    "hostPeakMB": 209,
+    "cycleChange": "Public BIOS entries other than HOME remove one 10-T-state JP. HOME adds a 12-T-state JR and removes that JP, a net increase of 2 T-states."
+  },
+  "candidates": [
+    {
+      "name": "Runtime volume operations",
+      "start": 55586,
+      "end": 55855,
+      "codeBytes": 269,
+      "limitation": "Includes shared reset/flush and descriptor helpers; RESEL before this region remains on reset."
+    },
+    {
+      "name": "Packed font and glyph decoder",
+      "start": 62467,
+      "end": 62548,
+      "codeBytes": 81,
+      "limitation": "392 data bytes must be counted separately. VDP uploads glyphs, while GLCD needs glyphs during normal redraw.",
+      "dataBytes": 392,
+      "grossBytes": 473
+    },
+    {
+      "name": "Advanced terminal handling",
+      "start": 52567,
+      "end": 53147,
+      "codeBytes": 580,
+      "limitation": "Includes shared scrolling and geometry helpers required by the basic LCD console."
+    }
+  ],
+  "method": "Contiguous assembly include extents bounded by the first emitted label in the next include; ABI start fixed at C003h. Module byte counts reconcile to the whole ROM. Candidate extents are gross and include shared helpers; they are not savings estimates."
+}

@@ -186,6 +186,9 @@ CONSWV:
 ; BDOS pause polling uses BCONST without
 ; this cursor step.
 
+HKBI2:
+  call HKBENTER
+
 BCONSTC:
   call BCONST
   or a
@@ -268,6 +271,9 @@ CSTYES:
 ; block waits unwritten while a program
 ; that reads through the BIOS waits for
 ; a key.
+
+HKBI3:
+  call HKBENTER
 
 BCONIN:
   call CKEY
@@ -386,6 +392,9 @@ RXD:
 ; Dispatch other video output through
 ; VTOUT, and TTY through TXBYTE. Changes
 ; AF/BC/DE/HL and driver state.
+
+HKBI4:
+  call HKBENTER
 
 BCONOUT:
   call CONSEL
@@ -506,8 +515,14 @@ HEXNIB:
 ; changes. BLISTST returns A=FFh without
 ; setting a ready Z/NZ result.
 
+HKBI5:
+  call HKBENTER
+
 BLIST:
   ret
+
+HKBI15:
+  call HKBENTER
 
 BLISTST:
   ld a,$FF
@@ -522,9 +537,15 @@ BLISTST:
 ; including NUL/high-bit bytes. Punch
 ; changes AF/B/DE, reader F/BC/D.
 
+HKBI6:
+  call HKBENTER
+
 BPUNCH:
   ld a,c
   jr TXBYTE
+
+HKBI7:
+  call HKBENTER
 
 BREADER:
 
