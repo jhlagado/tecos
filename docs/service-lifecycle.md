@@ -49,6 +49,13 @@ The managed direction is:
 caller -> coordinator -> tool -> coordinator -> caller or next tool
 ```
 
+For the first managed workflow, Q returns control to the coordinator. The
+coordinator then unloads the departing service from a surviving coordinator
+or caller stack and decides the next transfer. A refusal to remove keeps
+the allocation owned and reports the failure. Standalone quit paths remain
+unchanged. This policy is agreed; its managed entry and return protocol is
+not implemented yet.
+
 The coordinator must regain control on a surviving stack before freeing a
 departing tool's pages. No saved PC or return frame may still require the
 released code, stack or workspace. Data needed for the next operation must

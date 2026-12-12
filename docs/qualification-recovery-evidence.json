@@ -1,5 +1,5 @@
 {
-  "status": "focused correction proof; fresh full strict qualification pending",
+  "status": "full strict pass on clean executable checkpoint; independent review and hardware pending",
   "baseline": {
     "commit": "d09f8252ab849b49d320161b1cc23235d0c7750a",
     "dirty": false,
@@ -20,7 +20,23 @@
     "bridgeBaselineUsed": 16166,
     "bridgeBytes": 86,
     "callerIyScopeBytes": 4,
-    "transferFrameSavingBytes": 4
+    "transferFrameSavingBytes": 4,
+    "accounts": {
+      "main": {
+        "reset jump": 3,
+        "table": 8,
+        "data": 1244,
+        "code": 14515,
+        "free": 614
+      },
+      "current": {
+        "reset jump": 3,
+        "table": 8,
+        "data": 1225,
+        "code": 15016,
+        "free": 132
+      }
+    }
   },
   "memory": {
     "fixedWorkspace": 1480,
@@ -267,5 +283,70 @@
     "log": "build/direct-service-inputs/qualification-d793a3b.log",
     "failure": "CON VDP peak 22 bytes versus unchanged exact assertion 20"
   },
-  "fixedStackEvidence": "Aggregate census from scoped checkpoint; unchanged exact CON VDP peak of 20 passes after transfer join. Fresh aggregate census pending full run."
+  "fixedStackEvidence": "Fresh aggregate and display-path census from the complete clean 87a4394 strict run",
+  "fullStrict": {
+    "commit": "87a43948ee29c45f31127e1c4267ac1437b13589",
+    "dirty": false,
+    "files": 101,
+    "started": "2026-12-12T05:55:55.269Z",
+    "finished": "2026-12-12T06:24:44.233Z",
+    "tests": 1590,
+    "passed": 1590,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "seconds": 1729.1,
+    "peakProcessTreeMb": 742,
+    "processes": 6,
+    "heapMb": 64,
+    "guardMb": 768,
+    "results": "build/qualification/87a4394/results.json",
+    "log": "build/direct-service-inputs/qualification-87a4394.log"
+  },
+  "displayLoaderPeaks": {
+    "conVdp": 20,
+    "conGlcd": 20,
+    "conVdpGlcd": 20
+  },
+  "managedQuit": {
+    "decision": "Q returns control to the coordinator; the coordinator then unloads the departing service on a surviving stack",
+    "implemented": false,
+    "standalone": "unchanged"
+  },
+  "serviceFiles": [
+    {
+      "name": "TEA",
+      "fileBytes": 12594,
+      "imageBytes": 11102,
+      "extraBytes": 0,
+      "pages": 44,
+      "pageSlack": 162,
+      "relocationBytes": 1492,
+      "sha256": "b29d31eb9bad50a57f273c70fd9f8e42624fe1e2d588f89343e2b0379cea9df8",
+      "evidence": "unchanged binary executed"
+    },
+    {
+      "name": "TBUG",
+      "fileBytes": 11116,
+      "imageBytes": 9866,
+      "extraBytes": 0,
+      "pages": 39,
+      "pageSlack": 118,
+      "relocationBytes": 1250,
+      "sha256": "73067db12efb78183d99a6ed89a7da0562f4975883612d0e1ec0c59053bc7862",
+      "evidence": "unchanged binary executed"
+    },
+    {
+      "name": "TEAX",
+      "fileBytes": 13056,
+      "imageBytes": 11544,
+      "extraBytes": 0,
+      "pages": 46,
+      "pageSlack": 232,
+      "relocationBytes": 1512,
+      "sha256": "5bc23ec8dd550baf055d1456e9ea0c3dde3c9bcddf55a7d1c7eb7a74057be4b9",
+      "evidence": "file account only; execution pending"
+    }
+  ]
 }

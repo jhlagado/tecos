@@ -77,8 +77,8 @@ wording assertions. No registered resource assertion has been relaxed.
 
 The corrected startup/reset run passes all 101 checks. The MON3, stack and
 command run passes all 99. Direct-loader and supervisor focused checks also
-pass, including the new IY regression. These overlapping focused runs do not
-replace a fresh full strict pass on the corrected checkpoint.
+pass, including the new IY regression. These overlapping focused runs preceded the fresh full strict pass recorded
+below.
 
 The attempted 48 MB heap was too small for the reset fixtures. Qualification
 retains the proven 64 MB heap and unchanged 768 MB process-tree limit. Failed
@@ -131,4 +131,26 @@ supervisor load is 25 T-states faster than the scoped-call checkpoint.
 Host collection before each case also releases temporary assembler buffers
 before diagnostic card allocation. The original 36 diagnostics pass at
 699 MB under the same 768 MB guard. Fixture sizes and assertions are intact.
-These results still require a fresh full strict run on the combined tree.
+The fresh complete result on the combined tree is recorded below.
+
+## Complete corrected qualification
+
+Clean executable checkpoint `87a43948ee29c45f31127e1c4267ac1437b13589` passes
+all 101 test files and 1,590 checks, with zero failures, cancellations, skips
+or TODOs. The guarded serial run took 1,729.1 seconds and peaked at 742 MB,
+within the unchanged 768 MB process-tree limit and 64 MB heap setting.
+`build/qualification/87a4394/results.json` records the clean source state,
+ordered files and per-file outcomes; logs and guard receipts are retained.
+
+The fresh fixed-stack census is BDOS 36/64, CCP 26/56, BIOS 18/48 and worker
+22/56 bytes. All three display-loader paths peak at 20, restoring their
+prior cost. Separate callback-relative assertions also pass. The existing
+TPA, ROM floor and stack limits remain intact. Current ROM code is 15,016
+bytes, read-only data 1,225 and reset/table entries 11: 16,252 total, 132 free.
+Against original main, code grows 501 bytes and data falls 19, net +482.
+
+This qualifies the executable checkpoint in the emulator and host suite.
+Independent final correctness review and physical hardware are still open.
+The subsequent record changes preserve executable bytes and input pins.
+Managed Q is agreed to return to the coordinator, which then unloads the
+departing service. That tool-return protocol remains unimplemented.

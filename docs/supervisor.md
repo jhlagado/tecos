@@ -161,8 +161,9 @@ These reruns overlap with the affected tests and are not an additive test total.
 
 The complete `d09f825` strict run found 18 failed checks. The IY correction
 and current fixture/qualification evidence are recorded in
-`supervisor-qualification.md`. A focused pass does not replace a full pass on
-the corrected tree. Before a later merge I need independent correctness review of the appended ABI, stack
+`supervisor-qualification.md`. The corrected clean `87a4394` checkpoint passes all 1,590 strict checks
+across 101 files, with no failures, cancellations or skips; peak host memory
+is 742 MB under the unchanged 768 MB guard. Before a later merge I need independent correctness review of the appended ABI, stack
 capture, context lifetime and every failure exit, followed by complete required
 strict runs on the reviewed tree. Interactive tool workspace, command processor,
 stack and warm-boot ownership need explicit agreements before extending this
