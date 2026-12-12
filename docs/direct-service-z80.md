@@ -83,5 +83,30 @@ records and remote service inputs. The guarded run peaked at 236 MB.
 The first full strict run stopped at the 768 MB process-tree limit, with an
 observed peak of 779 MB. It had reported the old `CON VDP` fixture and ROM
 count as failures; the focused run above verifies their updated measurements.
-Full serial qualification is still in progress. This branch is experimental;
-the measurements do not establish a supervisor interface or main qualification.
+I deferred comprehensive qualification while the ROM and service boundaries
+are still under development. A second run used strict mode, a 64 MB Node heap
+and one test file per process. Its 17 completed files passed all 160 tests,
+with no failures or skips, before I stopped it during the next file. Its
+observed process-tree peak was 320 MB. This is a partial regression result.
+This branch is experimental; the measurements do not establish a supervisor
+interface or main qualification.
+
+## Next development steps
+
+I will first measure the whole ROM by responsibility and dependency, accounting
+for code, constants, workspace and stack separately. I will use that inventory
+to distinguish boot and recovery requirements, compatibility obligations and
+optional facilities. The present byte count records a cost rather than setting
+a local optimisation target.
+
+The next design decision is the smallest core that can boot, access the card,
+recover from a missing or failed optional service and load extensions. Richer
+command processing, startup scripting, volume-selection interfaces and display
+conveniences are candidates to assess, not agreed removals. Any move must count
+its loader, interface and recovery costs as well as the ROM bytes removed.
+
+I will then reorganise or move one coherent facility at a time and prove a
+usable path through the smaller core and its optional services. The direct
+loader still needs public live-application integration and explicit service
+ownership before it constitutes a supervisor. Comprehensive regression and
+hardware qualification follow that usable increment.

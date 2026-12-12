@@ -1188,7 +1188,7 @@
     ]
   },
   "qualification": {
-    "status": "Focused checks and media passed; full serial qualification pending",
+    "status": "Comprehensive qualification deferred during core/service architecture development",
     "interruptedStrict": {
       "exit": 137,
       "guardLimitMB": 768,
@@ -1207,6 +1207,122 @@
     "media": {
       "passed": true,
       "peakMB": 148
+    },
+    "serialPartial": {
+      "strict": true,
+      "nodeHeapMB": 64,
+      "guardLimitMB": 768,
+      "peakMB": 320,
+      "completedFiles": 17,
+      "passed": 160,
+      "failed": 0,
+      "skipped": 0,
+      "stoppedDuring": "coalesce.test.mjs",
+      "reason": "Stopped to prioritise the ROM/core/service roadmap",
+      "results": [
+        {
+          "file": "areas.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 4
+        },
+        {
+          "file": "arith.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 1.2
+        },
+        {
+          "file": "arrow-history.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 2.4
+        },
+        {
+          "file": "baza-vectors.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 2.9
+        },
+        {
+          "file": "bdos-line-handoff.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 1.7
+        },
+        {
+          "file": "boot-recovery.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 5.4
+        },
+        {
+          "file": "bounce-source.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 0.2
+        },
+        {
+          "file": "cache.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 84.7
+        },
+        {
+          "file": "capture.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 8.9
+        },
+        {
+          "file": "caverns-rewrite.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 133.7
+        },
+        {
+          "file": "caverns-scenario.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 32.4
+        },
+        {
+          "file": "caverns-ted.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 12.1
+        },
+        {
+          "file": "caverns.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 22.5
+        },
+        {
+          "file": "ccp-operands.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 3.2
+        },
+        {
+          "file": "ccp-term.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 2.6
+        },
+        {
+          "file": "chain.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 12.7
+        },
+        {
+          "file": "clients.test.mjs",
+          "code": 0,
+          "signal": null,
+          "seconds": 2.7
+        }
+      ]
     }
   },
   "serviceComparison": [
