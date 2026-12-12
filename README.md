@@ -321,3 +321,9 @@ Tecos is licensed under GPL-3.0-or-later.
 
 Font sources, deliberate edits and legacy provenance limits are in [FONT-NOTICES](format/FONT-NOTICES.txt).
 The VDP starts at 40 columns when its driver loads. Use `CON VDP 80` or `CON VDP 32` for another width. Bare `CON CRT` and `CON VDP` keep the selected width.
+
+## Optional development card
+
+[Build and run the managed TEA and TBUG session](docs/development-session.md)
+to edit a COM project, debug its bytes in RAM and return to the saved
+project. The disposable card uses separate managed builds of both tools.

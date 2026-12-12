@@ -1,13 +1,22 @@
 ; Optional foreground SHELL session.
-; Reserve the page below the service
-; floor while the prompt is suspended.
+; The development profile reserves a
+; lower page for external tool work.
 
 %INCLUDE "session.inc"
 
+%IF typeof V_DEV == "undefined"
 LIVEBASE  EQU   $7900
 LIVEEND   EQU   $7A00
+ROUTE     EQU   LIVEBASE+92
+%ENDIF
+%IF typeof V_DEV != "undefined"
+LIVEBASE  EQU   $6000
+LIVEEND   EQU   $6100
+PROJECT   EQU   LIVEBASE+92
+ROUTE     EQU   PROJECT+10
+%ENDIF
+
 LIVEFCB   EQU   LIVEBASE+VISITS+1
-ROUTE     EQU   LIVEFCB+36
 ROUTEMAX  EQU   8
 STACKLOW  EQU   ROUTE+8*ROUTEMAX+1
 

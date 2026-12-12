@@ -1,0 +1,255 @@
+// Explicit integration suite. Requires the managed builds in both sibling repositories.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { boot, volume } from './lib/fixtures.mjs';
+import { cardPath, shell, writeProject } from '../tools/develop.mjs';
+import { packSvc } from '../tools/lib/svc.mjs';
+
+const card = () => new Uint8Array(readFileSync(cardPath));
+const word = (m, at) => m.read(at) | m.read(at + 1) << 8;
+const bytes = (m, at, n) => Buffer.from(Array.from({ length: n }, (_, i) => m.read(at + i)));
+const s = shell.symbols;
+const session = s.LIVEBASE + 256;
+const stack = s.LIVEEND + 256;
+const rows = m => Buffer.from(m.tec1g.state.lcdCtrl.lcd).toString('latin1');
+const owner = m => m.read(m.sym('SVCHEAD')) * 256;
+const name = m => bytes(m, owner(m) + 17, 8).toString().trim();
+const machine = image => boot(image, { matrix: true, tms: true });
+
+function wait(m, cycles) {
+  const end = m.cycles + cycles;
+  // One emulated block instruction can cross the release instant.
+  while (m.cycles < end) assert.ok(!m.step().halted, 'CPU halted during key input');
+}
+function press(m, key, modifier, delay = 800_000) {
+  const set = (k, down) => m.tec1g.applyMatrixKey(k >> 3, k & 7, down);
+  if (modifier !== undefined) set(modifier, true);
+  set(key, true);
+  wait(m, 150_000);
+  set(key, false);
+  if (modifier !== undefined) set(modifier, false);
+  wait(m, delay);
+}
+function open(m) {
+  m.type('LIVE HELLO.ENV\r');
+  wait(m, 20_000_000);
+  assert.equal(name(m), 'TEA', m.text());
+}
+function edit(m, digit) {
+  press(m, 10); // Enter edits the selected line at its end.
+  press(m, 8); // Backspace.
+  press(m, 19 + digit);
+  press(m, 3, undefined, 3_000_000); // Up commits, keeping the first line selected.
+  assert.ok(rows(m).includes('LD A,4' + digit), rows(m));
+  assert.equal(m.read(0x101), 0x40 + digit);
+}
+
+test('edit, save, debug RAM, return, edit again, quit and reopen without a COM', () => {
+  const image = card(), disk = volume(image, 'A'), m = machine(image);
+  const root = owner(m), shellBase = m.read(root + 8) << 8;
+  const vectors = () => [word(m, 6), bytes(m, 0x30, 3), bytes(m, word(m, 1), 3)];
+  const original = vectors();
+  const step = m.step.bind(m), trace = [];
+  const entries = ['TEA.SVC', 'TBUG.SVC'].map(file => {
+    const data = Buffer.from(disk.read(file));
+    return root - Math.ceil(data.readUInt16LE(6) / 256) * 256 + data.readUInt16LE(36);
+  });
+  // The TEA stack follows a 129-byte line buffer and saved SP. TBUG's
+  // command stack ends at VarEnd. Track only while a child owns execution.
+  const editorTop = root - 42 * 256 - 6740 + 129 + 2 + 128;
+  const debugTop = root - 36 * 256 + Buffer.from(disk.read('TBUG.SVC')).readUInt16LE(6);
+  let teaDepth = 0, debugDepth = 0, guestDepth = 0;
+  let depth = 0, back, saved, tool;
+  m.step = () => {
+    const sp = m.cpu.cpu.sp;
+    if (sp >= session && sp < stack) depth = Math.max(depth, stack - sp);
+    if (back && tool === 'TEA' && sp >= editorTop - 128 && sp < editorTop) teaDepth = Math.max(teaDepth, editorTop - sp);
+    if (back && tool === 'TBUG') {
+      if (sp >= debugTop - 64 && sp < debugTop) debugDepth = Math.max(debugDepth, debugTop - sp);
+      if (sp >= 0x5f00 && sp < session - 3) guestDepth = Math.max(guestDepth, session - 3 - sp);
+    }
+    if (m.pc === shellBase + s.SUPLOAD) assert.equal(owner(m), root);
+    if (m.pc === shellBase + s.SUPPOP) {
+      assert.equal(back, undefined);
+      assert.equal(word(m, 6), owner(m));
+      assert.ok(sp < stack && sp >= s.STACKLOW + 256);
+      trace.push('pop');
+    }
+    if (entries.includes(m.pc)) {
+      saved = sp;
+      back = word(m, sp);
+      assert.ok(back >= shellBase && back < shellBase + shell.image);
+      tool = name(m);
+      trace.push(tool);
+    }
+    if (m.pc === back) {
+      assert.equal(sp, saved + 2);
+      assert.equal(word(m, 6), owner(m));
+      back = undefined;
+    }
+    return step();
+  };
+  open(m);
+  edit(m, 2);
+  const target = bytes(m, 256, 9);
+  press(m, 24, 2, 15_000_000); // F5.
+  assert.equal(name(m), 'TBUG', m.text());
+  assert.equal(word(m, session + 100), 0x109);
+  assert.deepEqual(bytes(m, 256, 9), target);
+  assert.equal(word(m, 6), session - 3);
+  assert.match(rows(m), /0100>LD A,42/);
+  press(m, 27, 2); // Step into.
+  assert.match(rows(m), /0102>LD E,A/);
+  press(m, 24, 2, 2_000_000); // Run through BDOS and RET.
+  assert.match(rows(m), /Program ended/);
+  assert.ok(m.text().endsWith('B'), m.text());
+  press(m, 21, 2, 15_000_000); // Fn+2.
+  assert.equal(name(m), 'TEA');
+  assert.deepEqual(bytes(m, 256, 9), target);
+  edit(m, 3);
+  press(m, 52, 1, 12_000_000); // Ctrl+Q.
+  m.runUntil(() => m.ready(), 30_000_000, 'editor quit');
+  assert.deepEqual(vectors(), original);
+  m.write(0x101, 0); // Force the next open to recover the new byte from disk.
+  open(m);
+  assert.match(rows(m), /LD A,43/);
+  press(m, 24, 2, 15_000_000);
+  assert.equal(name(m), 'TBUG');
+  press(m, 52);
+  assert.match(rows(m), /Quit TBUG/);
+  press(m, 60);
+  m.runUntil(() => m.ready(), 30_000_000, 'debugger quit');
+  assert.deepEqual(vectors(), original);
+  assert.equal(owner(m), root);
+  assert.equal(disk.list().some(f => f.name === 'HELLO.COM'), false);
+  assert.deepEqual(trace, ['TEA', 'pop', 'TBUG', 'pop', 'TEA', 'pop', 'TEA', 'pop', 'TBUG', 'pop']);
+  assert.ok(depth > 0 && depth < stack - (s.STACKLOW + 256));
+  assert.deepEqual(m.violations, []);
+  assert.ok(teaDepth > 0 && teaDepth < 128);
+  assert.ok(debugDepth > 0 && debugDepth < 64);
+  assert.ok(guestDepth > 0 && guestDepth < 128);
+  console.log({ depth, teaDepth, debugDepth, guestDepth, root, trace });
+});
+
+test('TBUG refuses entry without a published image end', () => {
+  const image = card();
+  volume(image, 'A').write('HELLO.ENV', Buffer.from('TBUG TEA'), { text: true });
+  const m = machine(image), root = owner(m);
+  assert.match(m.command('LIVE HELLO.ENV'), /LIVE failed/);
+  assert.equal(owner(m), root);
+  assert.equal(word(m, 6), root);
+});
+
+test('TEA refuses an oversized or non-COM project before writing target bytes', () => {
+  for (const [offset, value] of [[6, 0x5e01], [4, 0x4000]]) {
+    const image = card(), disk = volume(image, 'A');
+    const data = Buffer.from(disk.read('HELLO.TEA'));
+    data.writeUInt16LE(value, offset);
+    disk.write('HELLO.TEA', data);
+    const m = machine(image), root = owner(m);
+    m.write(0x100, 0x55);
+    m.write(0x4000, 0x66);
+    assert.match(m.command('LIVE HELLO.ENV'), /LIVE failed/);
+    assert.equal(m.read(0x100), 0x55);
+    assert.equal(m.read(0x4000), 0x66);
+    assert.equal(owner(m), root);
+  }
+});
+
+test('TEA checks external workspace before taking its private stack', () => {
+  const image = card(), disk = volume(image, 'A');
+  const pad = new Uint8Array(32);
+  pad[0] = 0x44;
+  pad[3] = 1;
+  pad.set(Buffer.from('PAD     '), 17);
+  pad.set([0xaf, 0x21, 0, 0, 0xc9, 0xb7, 0xc9], 25);
+  // B000h minus eleven pages and 42 TEA pages gives 7B00h.
+  // Subtracting 6,740 bytes would put work at 60ACh inside SHELL.
+  pad[9] = 10;
+  disk.write('PAD.SVC', packSvc(pad, { INIT: 0x119, REMOVE: 0x11e }, []).file);
+  const m = machine(image);
+  m.command('PAD.SVC');
+  const root = owner(m);
+  assert.equal(root, 0xa500);
+  assert.match(m.command('LIVE HELLO.ENV'), /LIVE failed/);
+  assert.equal(owner(m), root);
+  assert.equal(word(m, 6), root);
+});
+
+test('the last record below 5F00h fits without touching the guest stack allowance', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), p => {
+    p.replace(0, 0, Array.from({ length: 0x5e00 / 16 }, () => ({ kind: 1, bytes: Array(16).fill(0x41) })));
+  });
+  const m = machine(image);
+  m.write(0x5f00, 0xa5);
+  m.type('LIVE HELLO.ENV\r');
+  m.runUntil(() => m.read(0x5eff) === 0x41 && rows(m).includes('0100>'), 300_000_000, 'exact fit');
+  assert.equal(name(m), 'TEA');
+  assert.equal(m.read(0x5f00), 0xa5);
+  assert.deepEqual(m.violations, []);
+});
+
+test('empty and unresolved projects stay in TEA on F5', () => {
+  for (const source of ['', '  JP UNKNOWN']) {
+    const image = card();
+    writeProject(volume(image, 'A'), (_, add) => { if (source) add(source); });
+    const m = machine(image);
+    open(m);
+    press(m, 24, 2, 3_000_000);
+    assert.equal(name(m), 'TEA');
+    assert.match(rows(m), /\? 9/);
+    assert.equal(word(m, session + 100), 0);
+  }
+});
+
+test('F9 still writes the current COM without starting the debugger', () => {
+  const image = card();
+  const m = machine(image);
+  open(m);
+  edit(m, 4);
+  press(m, 28, 2, 10_000_000);
+  assert.match(rows(m), /Exported/);
+  assert.equal(name(m), 'TEA');
+  press(m, 52, 1, 12_000_000);
+  m.runUntil(() => m.ready(), 30_000_000, 'saved export');
+  assert.deepEqual(Buffer.from(volume(image, 'A').read('HELLO.COM')).subarray(0, 9),
+    Buffer.from([0x3e, 0x44, 0x5f, 0x0e, 2, 0xcd, 5, 0, 0xc9]));
+});
+
+test('the GLCD driver survives a managed edit, debug and quit', () => {
+  const m = boot(card(), { matrix: true, glcd: true });
+  const root = owner(m), driver = word(m, m.sym('GLVEC'));
+  assert.equal(name(m), 'GLCD');
+  open(m);
+  press(m, 24, 2, 16_000_000);
+  assert.equal(name(m), 'TBUG');
+  press(m, 52);
+  press(m, 60);
+  m.runUntil(() => m.ready(), 30_000_000, 'GLCD prompt');
+  assert.equal(word(m, m.sym('GLVEC')), driver);
+  assert.equal(owner(m), root);
+  assert.match(m.command('SERVICES'), /GLCD 4\r\nSHELL 6/);
+  assert.deepEqual(m.violations, []);
+});
+
+test('managed TEA keeps clipboard, address search and completion', () => {
+  const m = machine(card());
+  open(m);
+  press(m, 38, 1, 3_000_000); // Ctrl+C.
+  assert.match(rows(m), /Copied/);
+  press(m, 57, 1, 3_000_000); // Ctrl+V.
+  assert.deepEqual(bytes(m, 256, 4), Buffer.from([0x3e, 0x41, 0x3e, 0x41]));
+  press(m, 41, 1); // Ctrl+F.
+  for (const key of [20, 19, 23, 10]) press(m, key); // 104, Enter.
+  assert.match(rows(m), /0104>LD E,A/);
+  press(m, 10, 1); // Ctrl+Enter inserts a line.
+  press(m, 39, 0); // D
+  press(m, 6); // Right completes the mnemonic.
+  assert.match(rows(m), /DAA/);
+  press(m, 12);
+  press(m, 52, 1, 12_000_000);
+  m.runUntil(() => m.ready(), 30_000_000, 'editor quit');
+  assert.deepEqual(m.violations, []);
+});

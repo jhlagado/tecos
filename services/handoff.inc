@@ -118,4 +118,9 @@ supRun:
   pop ix
   ret
 
+%IF typeof V_DEV == "undefined"
 ToolId:   DB    "HANDOFF "
+%ENDIF
+%IF typeof V_DEV != "undefined"
+ToolId:   DB    "LIVEDEV "
+%ENDIF

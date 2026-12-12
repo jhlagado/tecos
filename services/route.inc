@@ -40,6 +40,16 @@ liveRead:
 ; Accept blank-separated ASCII names.
 ; Build one reusable zeroed SVC FCB.
 
+%IF typeof V_DEV != "undefined"
+  ld hl,FCBONE+1
+  ld de,PROJECT
+  ld bc,8        ; environment stem
+  ldir
+  xor a          ; no runnable image
+  ld (de),a
+  inc de         ; high byte of end
+  ld (de),a
+%ENDIF
   ld hl,LIVEFCB
   ld de,LIVEFCB+1
   ld bc,35       ; remaining bytes
