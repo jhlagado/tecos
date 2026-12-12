@@ -75,16 +75,17 @@ checkpoints remain in `supervisor-evidence.json` and `rom-recovery-census.json`.
 
 | Account | Before | With bridge | Difference |
 | --- | ---: | ---: | ---: |
-| ROM used | 16,166 | 16,256 | +90 |
-| ROM free | 218 | 128 | -90 |
+| ROM used | 16,166 | 16,252 | +86 |
+| ROM free | 218 | 132 | -86 |
 | Fixed RAM workspace | 1,480 | 1,480 | 0 |
 | Reference bare TPA | 47,093 | 47,093 | 0 |
 | Starter bare TPA | 47,157 | 47,157 | 0 |
 
-The bridge costs 86 ROM bytes and restoring the former caller-IY scope costs
-another four. The 128-byte ROM reserve remains intact at its registered floor.
+The bridge costs 86 ROM bytes. Restoring the former caller-IY scope adds four
+bytes; joining the single-caller image transfer to its caller saves four.
+The ROM has 132 bytes free, above the unchanged 128-byte reserve.
 Compared with original main's 15,770-byte ROM and 614 free bytes, the whole branch now
-uses 486 more ROM bytes. No resource limit or input pin has been relaxed.
+uses 482 more ROM bytes. No resource limit or input pin has been relaxed.
 
 SUPV has 256 resident image bytes, one occupied page, zero page slack and no
 declared extra workspace. Its 268-byte file includes 12 relocation bytes that
@@ -96,10 +97,10 @@ it is not all supervisor code. Loading above an already page-aligned resident
 costs one page.
 
 For the same 130-byte child and cold child-file cache, native load takes
-289,717 T-states and session load 293,301: 3,584 more, about 0.90 ms at 4 MHz.
+289,692 T-states and session load 293,276: 3,584 more, about 0.90 ms at 4 MHz.
 Native removal takes 3,315 and session removal 6,909: 3,594 more, about 0.90 ms.
 The project stack watcher is active in this comparison. Caller-stack peaks,
-including the return word, are 22 versus 28 bytes for load and 8 versus 16
+including the return word, are 20 versus 26 bytes for load and 8 versus 16
 for removal. These are measured fixture paths, not universal callback bounds.
 The same comparison shows no increase in any fixed OS-stack peak. Existing
 callback allowances and stack reservations are unchanged.

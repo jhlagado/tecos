@@ -535,7 +535,11 @@
     "SVCGO",
     "WRDCLR",
     "svcRes",
-    "svcFrame"
+    "svcFrame",
+    "svcImage",
+    "svcPut",
+    "svcStage",
+    "svcExChk"
   ],
   "src/vdp.asm": [
     "VDSTART",
@@ -1013,7 +1017,6 @@
     "svcClose",
     "svcRead",
     "svcByte",
-    "svcImage",
     "svcDeps",
     "svcPair",
     "svcBase"

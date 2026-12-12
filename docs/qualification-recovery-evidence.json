@@ -12,24 +12,26 @@
     "log": "build/direct-service-inputs/qualification-d09f825.log"
   },
   "rom": {
-    "used": 16256,
-    "free": 128,
-    "sha256": "35130b3104e0c0b5349a7947fa2154c35990d049bec6365b2925dcc9c9a3b6ba",
+    "used": 16252,
+    "free": 132,
+    "sha256": "aaf3f8ca35792cb05a3c68e9944a413eb5270e32492081dc48de716faa0f3795",
     "originalMainUsed": 15770,
-    "branchDelta": 486,
+    "branchDelta": 482,
     "bridgeBaselineUsed": 16166,
     "bridgeBytes": 86,
-    "callerIyScopeBytes": 4
+    "callerIyScopeBytes": 4,
+    "transferFrameSavingBytes": 4
   },
   "memory": {
     "fixedWorkspace": 1480,
     "referenceBareTpa": 47093,
     "starterBareTpa": 47157,
-    "callerIyAdditionalStack": 2
+    "callerIyAdditionalStack": 0
   },
   "iyScope": {
-    "additionalTstates": 29,
-    "additionalMicrosecondsAt4MHz": 7.25
+    "scopeAdditionalTstates": 29,
+    "joinedTransferMeasuredLoadSavingTstates": 25,
+    "netMeasuredLoadTstatesVersusUnscoped": 4
   },
   "fixedStacks": {
     "bdos": {
@@ -61,8 +63,8 @@
         "load": {
           "pc": 48960,
           "selector": 29,
-          "callerStackBytes": 22,
-          "cycles": 289717
+          "callerStackBytes": 20,
+          "cycles": 289692
         },
         "pop": {
           "pc": 48960,
@@ -97,8 +99,8 @@
         "load": {
           "pc": 46958,
           "selector": 0,
-          "callerStackBytes": 28,
-          "cycles": 293301
+          "callerStackBytes": 26,
+          "cycles": 293276
         },
         "pop": {
           "pc": 46991,
@@ -182,6 +184,32 @@
       "passed": 36,
       "failed": 0,
       "skipped": 0
+    },
+    {
+      "directory": "build/qualification/stack-recovery",
+      "dirty": true,
+      "files": [
+        "ccp-operands.test.mjs",
+        "direct-service-z80.test.mjs",
+        "svc.test.mjs",
+        "supervisor.test.mjs",
+        "supervisor-entry.test.mjs"
+      ],
+      "tests": 137,
+      "passed": 137,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "directory": "build/qualification/diag-reclaim",
+      "dirty": true,
+      "files": [
+        "diag.test.mjs"
+      ],
+      "tests": 36,
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0
     }
   ],
   "interactive": [
@@ -227,5 +255,17 @@
     "media": "passed",
     "web": "passed",
     "inputPins": "unchanged"
-  }
+  },
+  "interruptedCheckpoint": {
+    "commit": "d793a3bcd75f35de4be22a513978f867856dc839",
+    "filesCompleted": 33,
+    "passed": 384,
+    "failed": 1,
+    "skipped": 0,
+    "stop": "diagnostics process-tree memory guard",
+    "peakProcessTreeMb": 768,
+    "log": "build/direct-service-inputs/qualification-d793a3b.log",
+    "failure": "CON VDP peak 22 bytes versus unchanged exact assertion 20"
+  },
+  "fixedStackEvidence": "Aggregate census from scoped checkpoint; unchanged exact CON VDP peak of 20 passes after transfer join. Fresh aggregate census pending full run."
 }

@@ -3,7 +3,8 @@
 I am qualifying the supervisor before extending interactive tool ownership.
 The completed baseline is `d09f825`, whose ROM used 16,252 bytes with 132 free.
 Its full run exposed a missing caller-IY scope on direct loads. Restoring the
-former staged-entry scope adds four bytes, giving 16,256 used and 128 free.
+former staged-entry scope adds four bytes. Joining the single-caller image
+transfer saves four, giving 16,252 used and 132 free.
 Fixed workspace remains 1,480 and reference bare TPA 47,093. The registered
 ROM floor, TPA and stack limits remain unchanged.
 
@@ -25,7 +26,7 @@ This is an incomplete strict run, retained under
 
 `tools/qualify.mjs` starts a fresh Node process for each test file with
 `STRICT=1`. Each process loads `node:test` directly, avoiding an extra launcher
-process, and explicitly collects completed cases' host buffers. It runs the
+process, and explicitly collects host buffers before and after each case. It runs the
 original fixtures and assertions and records each file's exit status, counts
 and full log. The output directory must be empty, preserving earlier evidence.
 
@@ -109,3 +110,25 @@ recovery work.
 
 I am keeping main, input pins and tool repositories unchanged. Independent
 correctness review and physical hardware validation remain separate gates.
+
+## Stack recovery and interrupted checkpoint
+
+I committed the correction and interactive checks as `d793a3b`. Its full
+strict run stopped during diagnostics at the unchanged 768 MB guard. Before
+the stop, 33 files completed: 384 checks passed, one failed and none skipped.
+The failed CON VDP trace required its existing 20-byte CCP peak; saving IY
+had raised it to 22. I retained that exact assertion.
+
+The image-transfer helper had only one caller. Its body now falls through
+from the common loader, with success continuing to metadata processing and
+refusal returning directly from the common loader. This removes its return
+frame while preserving the caller-IY scope. It saves four ROM bytes and two
+caller-stack bytes. The original CON VDP trace passes at 20 bytes. All 137
+focused checks pass, including the private staged entry, direct loading,
+supervisor operations and unchanged TEA/TBUG interactive exits. The measured
+supervisor load is 25 T-states faster than the scoped-call checkpoint.
+
+Host collection before each case also releases temporary assembler buffers
+before diagnostic card allocation. The original 36 diagnostics pass at
+699 MB under the same 768 MB guard. Fixture sizes and assertions are intact.
+These results still require a fresh full strict run on the combined tree.

@@ -403,7 +403,7 @@ test("SH1 rom figure", () => {
   // Direct record loading adds 486 code bytes without resident workspace.
   // BIOS entry layout recovers 43 bytes without moving anything into RAM.
   // ABI 6.8's resident-control bridge adds 86 bytes after the shell move.
-  assert.deepEqual([used, free], [16256, 128], "the ROM's bytes used and free");
+  assert.deepEqual([used, free], [16252, 132], "the ROM's bytes used and free");
   const gaps = regions.filter((r) => r.label === "free");
   assert.deepEqual(gaps.map((g) => g.end), [0x10000], "one contiguous free tail");
   assert.ok(first.ram.tpa.bytes >= 47093, `TPA ${first.ram.tpa.bytes} with nothing loaded`); // 46,974 before the ROM's LCD console at ABI 6.6; 47,088 before the ROM's GLCD console's state at ABI 6.5; 47,238 before the CCP's history, pager and labels at ABI 5.6

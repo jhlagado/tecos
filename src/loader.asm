@@ -199,27 +199,102 @@ SVCNX:
   ld (SLDL),a    ; base/relocation delta
   ld a,(SlDisk)
   or a
-  jr z,.staged
+  jr z,svcStage
   call svcBase   ; final image start
   ld de,(SlLimit)
   or a
   sbc hl,de      ; equality is an exact fit
   ret c
-  call svcImage  ; image records to final pages
+
+; Transfer BC image bytes, first record
+; already in LOADBUF. Full later records
+; DMA directly to final memory. A mixed
+; tail stays in scratch. Fall through
+; with HL at metadata, BC=0 and no carry.
+; Refusal returns from svcCore directly;
+; no separate transfer frame is needed.
+
+svcImage:
+  ld a,(SLDL)    ; selected base page
+  ld d,a         ; allocated page
+  ld e,0         ; image DMA begins at
+                 ; base
+  ld hl,LOADBUF
+  ld a,b
+  or a
+  jr nz,.first   ; at least one whole
+                 ; record
+  ld a,c
+  cp 128
+  jr c,.tail     ; short image in first
+                 ; record
+
+.first:
+  push bc        ; total image bytes
+  ld bc,128
+  ldir           ; first record has the
+                 ; header
+  pop bc         ; subtract that first
+                 ; record
+
+.less:
+  ld hl,-128
+  add hl,bc      ; remaining count minus
+                 ; 128
+  ld b,h
+  ld c,l         ; image bytes still to
+                 ; read
+  ld hl,LOADBUF+128
+  ld a,b
+  or c
+  jr z,svcPut ; metadata in next
+                 ; record
+  ld a,b
+  or a
+  jr nz,.direct  ; another full image
+                 ; record
+  ld a,c
+  cp 128
+  jr c,.mixed    ; partial record only
+
+.direct:
+  call svcRead
+  ret c          ; failure dirties free
+                 ; image only
+  ld hl,128
+  add hl,de
+  ex de,hl       ; next final DMA record
+  jr .less
+
+.mixed:
+  push de        ; save final image
+                 ; cursor
+  ld de,LOADBUF
+  call svcRead   ; mixed tail stays in
+                 ; scratch
+  pop de
   ret c
+  ld hl,LOADBUF
+
+.tail:
+  ldir           ; 1..127 image bytes
+                 ; only
+  or a
+
+svcPut:
   push hl        ; metadata cursor in scratch
   call svcBase   ; reads may clobber IY
   ld c,(iy+DSIZ)
   ld b,(iy+DSIZ+1)
-  jr .entry
+  jr svcExChk
 
-.staged:
+svcStage:
   ld h,b         ; dependencies follow
   ld l,c
   inc h          ; staged at 0100h
   push hl
 
-.entry:
+svcExChk:
   ld hl,DHLEN+2
   or a
   call SVCIN     ; magic must fit inside image
