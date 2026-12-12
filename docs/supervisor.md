@@ -6,7 +6,57 @@ loading subordinate services and removing them in reverse order. The ROM
 still owns file transfer, validation, relocation, INIT, registry publication,
 rollback and removal. This is an experimental increment for review.
 
-## Runnable demonstration
+## Managed handoff demo
+
+Build with `npm run build` and `npm run demo:supervisor`. Boot
+`build/tecos/tecos.rom` with `build/supv/handoff.img` and use the serial
+console. Startup installs the extended SUPV. Type `HANDOFF` and press
+Return. Press N twice and Q once, without Return after each key.
+
+```text
+RED     1 N next  Q quit N
+BLUE    2 N next  Q quit N
+RED     3 N next  Q quit Q
+COM resumed
+```
+
+The digit counts visits modulo ten. It survives because the live COM owns
+the counter. RED and BLUE share a source template and have distinct names
+and prompts. Only one occupies the child page at a time. Both restore the
+saved SP and return to an address in resident SUPV. SUPV checks ownership,
+pops the child and either loads the other file or returns to the COM.
+The COM prints the outcome and warm boots. SUPV stays installed.
+
+The optional SUPV record version 2 keeps the three version 1 words and adds
+SUP_RUN at offset 6. Enter once from a quiescent foreground caller with
+interrupts disabled. HL addresses 128 protected bytes, comprising the
+55-byte prefix below, one visit digit and two 36-byte FCBs at offsets 56
+and 92. Set SUP_LIM to cover the caller, context and reserved stack.
+SUP_RUN begins its own session and preserves IX. Carry signals failure.
+The demos require SUPV version 2 and publish HANDOFF version 1 with the
+relocated entry address. SUPV checks the record and entry page against the
+new child. IX points to the context on entry. A returns ASCII N or Q.
+
+Use only these cooperative one-page tools. An invalid record or result
+causes a pop attempt and failure. A refused removal stops the switch and
+leaves the child installed. If the next file is missing, the old tool has
+already gone and the COM receives failure. There is no automatic reload,
+arbitrary program suspension, shell overlay protection or warm-boot resume.
+The COM supplies the surviving stack. Real tool integration remains open.
+
+| Component | File bytes | Resident bytes | Pages | Slack |
+| --- | ---: | ---: | ---: | ---: |
+| Extended SUPV | 409 | 391 | 2 | 121 |
+| RED or BLUE | 208 | 192 | 1 | 64 |
+
+The 349-byte COM includes 128 bytes of context and 128 bytes of stack.
+Each child includes its 64-byte stack. The emulator measured 42 caller
+stack bytes and two private stack bytes on the switch path. The single
+volume demo has B700h as its ceiling with SUPV installed and B600h while
+a child runs, leaving 46,336 bytes from 0100h including the COM. The ROM
+is unchanged. The one-page measurements below apply to version 1.
+
+## Original LIFO demonstration
 
 Run `npm run build`, `npm run demo:supervisor` then use the matching ROM and
 `build/supv/demo.img` in the emulator. At the prompt, enter `SUPDEMO`.

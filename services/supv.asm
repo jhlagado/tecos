@@ -40,10 +40,18 @@ remove:
   ret            ; ordinary return
 
 Record:   DW    0
+%IF typeof MANAGED == "undefined"
           DB    "SUPV    ",1
+%ENDIF
+%IF typeof MANAGED != "undefined"
+          DB    "SUPV    ",2
+%ENDIF
           DW    Table
 Table:    DW    supBegin,supLoad
           DW    supPop
+%IF typeof MANAGED != "undefined"
+          DW    supRun
+%ENDIF
 
 ; A failed precondition changes no
 ; context field or resident ownership.
@@ -216,3 +224,7 @@ supVecs:
   pop de         ; recover caller DE
   pop af         ; restore A and carry
   ret            ; ordinary return
+
+%IF typeof MANAGED != "undefined"
+%INCLUDE "handoff.inc"
+%ENDIF

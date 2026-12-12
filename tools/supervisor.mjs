@@ -1,4 +1,4 @@
-// Build the optional supervisor and a complete disposable demonstration card.
+// Build the optional supervisor and two disposable demonstration cards.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,16 +24,40 @@ for (const name of ['ONE', 'TWO']) {
   image.set([0xaf, 0x21, 0, 0, 0xc9, 0xb7, 0xc9], 25);
   files[`${name}.SVC`] = packSvc(image, { INIT: 0x119, REMOVE: 0x11e }, []).file;
 }
-const card = createContainer([{ geometry: 'G1M', label: 'SUPERVISOR', mount: 'A' }]);
-const vol = findVolume(parseContainer(card), 'A');
-const a = new CpmVolume(volumePayload(card, vol), vol.g, { readOnly: false });
-for (const [name, bytes] of Object.entries(files)) {
-  writeFileSync(resolve(out, name), bytes);
-  a.write(name, bytes);
+const managed = await makeSvc(resolve(root, 'services/supv.asm'), { work: out, defs: { MANAGED: 1 } });
+const handoff = await assembleProgram(resolve(root, 'programs/HANDOFF.ASM'));
+const tools = {};
+for (const name of ['RED', 'BLUE']) {
+  tools[name] = await makeSvc(resolve(root, 'services/tool.asm'), {
+    work: out, defs: { TOOLNAME: name.padEnd(8) }, deps: [{ name: 'SUPV', version: 2 }],
+  });
 }
-a.write('STARTUP.CMD', Buffer.from('SUPV.SVC\r\n\x1a'));
-writeFileSync(resolve(out, 'demo.img'), card);
+
+function buildCard(label, image, directory, files) {
+  mkdirSync(directory, { recursive: true });
+  const card = createContainer([{ geometry: 'G1M', label, mount: 'A' }]);
+  const vol = findVolume(parseContainer(card), 'A');
+  const a = new CpmVolume(volumePayload(card, vol), vol.g, { readOnly: false });
+  for (const [name, bytes] of Object.entries(files)) {
+    writeFileSync(resolve(directory, name), bytes);
+    a.write(name, bytes);
+  }
+  a.write('STARTUP.CMD', Buffer.from('SUPV.SVC\r\n\x1a'));
+  writeFileSync(resolve(out, image), card);
+}
+
+buildCard('SUPERVISOR', 'demo.img', out, files);
+buildCard('HANDOFF', 'handoff.img', resolve(out, 'managed'), {
+  'SUPV.SVC': managed.file, 'HANDOFF.COM': handoff.bytes,
+  'RED.SVC': tools.RED.file, 'BLUE.SVC': tools.BLUE.file,
+});
+export { managed, handoff, tools };
 writeFileSync(resolve(out, 'symbols.json'), JSON.stringify(service.symbols, null, 2) + '\n');
-console.log(JSON.stringify({ imageBytes: service.image, fileBytes: service.file.length,
-  pages: Math.ceil(service.image / 256), pageSlack: Math.ceil(service.image / 256) * 256 - service.image,
-  serviceWorkspaceBytes: 0, callerContextBytes: 55, demoBytes: demo.bytes.length, directory: out }));
+const size = svc => ({ imageBytes: svc.image, fileBytes: svc.file.length,
+  pages: Math.ceil(svc.image / 256), pageSlack: (256 - svc.image % 256) % 256 });
+console.log(JSON.stringify({ ...size(service), serviceWorkspaceBytes: 0, callerContextBytes: 55,
+  demoBytes: demo.bytes.length, directory: out, handoff: {
+    supervisor: size(managed), red: size(tools.RED), blue: size(tools.BLUE),
+    contextBytes: handoff.symbols.STACKLOW - handoff.symbols.CONTEXT,
+    stackBytes: handoff.symbols.STACKTOP - handoff.symbols.STACKLOW, comBytes: handoff.bytes.length,
+  } }));

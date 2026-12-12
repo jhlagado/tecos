@@ -9,5 +9,8 @@
   "services/supv.asm",
   "services/supv.inc",
   "programs/SUPDEMO.ASM",
-  "test/programs/echo.asm"
+  "test/programs/echo.asm",
+  "services/tool.asm",
+  "services/handoff.inc",
+  "programs/HANDOFF.ASM"
 ]

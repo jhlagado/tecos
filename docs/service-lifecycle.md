@@ -5,9 +5,9 @@ forms. Services can remain resident between invocations, but returning control
 and releasing their memory are separate operations. The coordinator decides
 what runs next and when an eligible service is unloaded.
 
-This is the proposed next contract. The direct loader and the version-one
-SUPV load/pop interface exist. Managed tool invocation and the shared return
-protocol described here are not implemented yet.
+The [handoff demo](supervisor.md#managed-handoff-demo) implements the first
+managed return with two small services. The wider tool contract below remains
+a proposal for the editor and debugger.
 
 ## Memory and stacks
 
@@ -53,8 +53,8 @@ For the first managed workflow, Q returns control to the coordinator. The
 coordinator then unloads the departing service from a surviving coordinator
 or caller stack and decides the next transfer. A refusal to remove keeps
 the allocation owned and reports the failure. Standalone quit paths remain
-unchanged. This policy is agreed; its managed entry and return protocol is
-not implemented yet.
+unchanged. RED and BLUE exercise this policy. TEA and TBUG still use their original
+entry and exit paths.
 
 The coordinator must regain control on a surviving stack before freeing a
 departing tool's pages. No saved PC or return frame may still require the

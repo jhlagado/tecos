@@ -1042,5 +1042,17 @@
   ],
   "test/programs/echo.asm": [
     "start"
+  ],
+  "services/tool.asm": [
+    "init",
+    "remove",
+    "entry"
+  ],
+  "services/handoff.inc": [
+    "supRun"
+  ],
+  "programs/HANDOFF.ASM": [
+    "start",
+    "invoke"
   ]
 }
