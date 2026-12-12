@@ -106,7 +106,8 @@ function exclusions(m, { loaded = false } = {}) {
       "SVCRC and SVCRA": [s("SVCRC"), s("SVCRA") + 1],
       "the loader's line state": [s("SLN"), s("SLDL") + 1],
       LOADBUF: [s("LOADBUF"), s("LOADBUF") + 128],
-      "direct loader scratch": [s("SlDisk"), s("SlDep") + 9],
+      "direct loader mode": [s("SlDisk"), s("SlDisk") + 1],
+      "checksum placeholder": [s("CSVDUM"), s("CSVDUM") + 2],
       "the copy state": [s("XMDST"), s("MVREST") + 2],
     });
   }
@@ -662,7 +663,7 @@ test("KG59 stack census", async () => {
   const d = await ks53Census();
   const { rom, symbols } = romFor();
   const ccpLimit = rom[symbols.get("SVCLIM") - 0xc000 + 2];
-  assert.ok(d.ccp.deepest <= 18, `the CCP's stack ${d.ccp.deepest} deep, within its bare 18`);
+  assert.ok(d.ccp.deepest <= 18, `the CCP's stack ${d.ccp.deepest} deep at ${d.ccp.deepestPc?.toString(16)}, within its bare 18`);
   assert.ok(18 + ccpLimit + 2 <= 42, `the base, services' limit ${ccpLimit} and two-byte NMI reserve within 42 of 56`);
   assert.ok(d.ccp.deepest <= 42 && d.ccp.reserved === 56, "56 bytes from KD-488, 48 before");
   console.log(JSON.stringify(d));
@@ -755,8 +756,8 @@ test("KG59 mutant: without EXFIND's name compare, VDP.SVC and X.SVC enter MON3",
 test("KG59 mutant: without SVCLOAD's entry bound, a plain ENT.SVC installs", async () => {
   const mut = romMutant((b, sym) => {
     const svcin = sym("SVCIN") + 0xc000;
-    const i = at(b, sym("SVCCORE"), [0xdd, 0x6e, 29, 0xdd, 0x66, 30, 0xcd, svcin & 0xff, svcin >> 8, 0x18, null], 256);
-    // LD L,(IX+29); LD H,(IX+30); CALL SVCIN. Remove that
+    const i = at(b, sym("SVCCORE"), [0xfd, 0x6e, 29, 0xfd, 0x66, 30, 0xcd, svcin & 0xff, svcin >> 8, 0x18, null], 256);
+    // LD L,(IY+29); LD H,(IY+30); CALL SVCIN. Remove that
     // actual bound check, keeping the cursor/frame restoration intact.
     b[i + 6] = b[i + 7] = b[i + 8] = 0;
   });

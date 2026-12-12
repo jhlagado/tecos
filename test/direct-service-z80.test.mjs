@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { boot, standardCard, volume, ROOT } from './lib/fixtures.mjs';
 import { finishBarePrompt, publicContext } from './lib/public-caller.mjs';
+import { watch } from './lib/census.mjs';
 import { DirectServiceLoader, recordReader } from '../tools/lib/direct-service-loader.mjs';
 import { packSvc } from '../tools/lib/svc.mjs';
 
@@ -54,6 +55,35 @@ function bench(files, options) {
     return call('svcLive', limit, sp);
   };
   return { m, call, load };
+}
+
+function watchCallbacks(m) {
+  const step = m.step.bind(m), callbacks = [];
+  let pending, active;
+  m.step = () => {
+    const cpu = m.cpu.cpu;
+    if (m.pc === m.sym('SVCCALL')) {
+      const field = cpu.h * 256 + cpu.l;
+      pending = { field: cpu.l, target: (field & 0xff00) + word(m, field) };
+    }
+    if (pending && m.pc === pending.target) {
+      active = { ...pending, entrySp: cpu.sp, lowSp: cpu.sp, back: word(m, cpu.sp) };
+      pending = undefined;
+    }
+    if (active) {
+      // Count the physical caller stack, separately from a ROM stack switch.
+      if (m.classicBankIn && cpu.sp >= m.sym('CSTKBAS') && cpu.sp <= active.entrySp) {
+        active.lowSp = Math.min(active.lowSp, cpu.sp);
+      }
+      if (m.pc === active.back) {
+        assert.equal(cpu.sp, active.entrySp + 2, 'callback consumes exactly its saved return');
+        callbacks.push([active.field, active.entrySp - active.lowSp]);
+        active = undefined;
+      }
+    }
+    return step();
+  };
+  return callbacks;
 }
 
 test('executed record transfers retain 0100h, metadata tails, extra RAM and older owners through LIFO', () => {
@@ -146,8 +176,8 @@ test('failed direct DMA is confined to its image record and a subsequent load re
   const step = m.step.bind(m);
   let reads = 0;
   m.step = () => {
-    if (m.pc === m.sym('READSRC') && m.read(m.sym('SlDisk')) && ++reads === 2) {
-      const cpu = m.cpu.cpu, dma = cpu.d * 256 + cpu.e;
+    if (m.pc === 5 && m.cpu.cpu.c === 20 && m.read(m.sym('SlDisk')) && ++reads === 2) {
+      const cpu = m.cpu.cpu, dma = word(m, m.sym('CURDMA'));
       assert.equal(dma, base + 128);
       for (let i = 0; i < 128; i += 1) m.write(dma + i, 0xdd);
       cpu.pc = word(m, cpu.sp);
@@ -164,6 +194,110 @@ test('failed direct DMA is confined to its image record and a subsequent load re
   assert.deepEqual(bytes(m, 0x100, 0x8100), protectedBytes);
   assert.equal(t.load('GOOD.SVC').carry, 0);
   assert.equal(t.call('SVCUNL').carry, 0);
+});
+
+test('dependency phase reuse survives a real sequential FCB extent crossing', () => {
+  const body = new Uint8Array(389);
+  body[0] = 0x44;
+  body[3] = 1;
+  body.set(Buffer.from('PROVIDER'), 17);
+  body.set([0xaf, 0x21, 64, 0, 0xc9, 0xb7, 0xc9], 25);
+  body.set([0, 0, ...Buffer.from('PROVIDER'), 2, 128, 0], 64);
+  const provider = packSvc(body, { INIT: 0x119, REMOVE: 0x11e }, [3, 51]).file;
+  const client = fixture({ image: 0x3bff, extra: 0,
+    deps: Array.from({ length: 255 }, () => ({ name: 'PROVIDER', version: 2 })) });
+  const t = bench({ 'PROV.SVC': provider, 'CLIENT.SVC': client }), { m } = t;
+  const depths = watch(m);
+  const ceiling = word(m, 6);
+  assert.equal(t.load('PROV.SVC', 0x100).carry, 0);
+  const head = word(m, m.sym('REGHEAD'));
+  assert.equal(t.load('CLIENT.SVC', 0x100).carry, 0);
+  assert.equal(word(m, 6), 0x7a00, 'unchanged service floor admits the exact page capacity');
+  assert.equal(word(m, m.sym('REGHEAD')), head);
+  assert.ok(m.read(m.sym('CMDFCB') + 12) > 0, 'BDOS advanced the actual sequential extent');
+  assert.equal(t.call('SVCUNL').carry, 0);
+  assert.equal(t.call('SVCUNL').carry, 0);
+  assert.equal(word(m, 6), ceiling);
+  assert.ok(depths().ccp.deepest <= 42, 'existing physical stack bound and guards');
+});
+
+test('a chaining BIOS READ hook and BDOS refill/close may clobber the header register', () => {
+  const file = fixture({ image: 1025, extra: 0, fixups: Array.from({ length: 700 }, (_, i) => i + 100) });
+  const t = bench({ 'CLOBBER.SVC': file }), { m } = t;
+  const readVector = m.sym('RAMBIOS') + 13 * 3 + 1;
+  const chain = word(m, readVector), hook = 0x78;
+  [0xfd, 0x21, 0, 0, 0xc3, chain & 255, chain >> 8].forEach((b, i) => m.write(hook + i, b));
+  put(m, readVector, hook);
+  const step = m.step.bind(m), pending = [], clobbered = new Set();
+  let biosReads = 0, scratchReads = 0;
+  m.step = () => {
+    const cpu = m.cpu.cpu;
+    if (m.pc === hook) biosReads += 1;
+    if (m.pc === 5 && [16, 20, 26].includes(cpu.c)) {
+      pending.push({ back: word(m, cpu.sp), sp: cpu.sp + 2, fn: cpu.c });
+      if (cpu.c === 20 && word(m, m.sym('CURDMA')) === m.sym('LOADBUF')) scratchReads += 1;
+    }
+    const returned = pending.at(-1);
+    if (returned && m.pc === returned.back && cpu.sp === returned.sp) {
+      cpu.iy = 0;
+      clobbered.add(returned.fn);
+      pending.pop();
+    }
+    return step();
+  };
+  const ceiling = word(m, 6), protectedBytes = bytes(m, 0x100, 0x8100);
+  assert.equal(t.load('CLOBBER.SVC').carry, 0);
+  assert.ok(biosReads > 0, 'executed chaining BIOS hook');
+  assert.ok(scratchReads > 2, 'first header, mixed tail and later metadata refill');
+  assert.deepEqual([...clobbered].sort((a, b) => a - b), [16, 20, 26]);
+  assert.equal(t.call('SVCUNL').carry, 0);
+  assert.equal(word(m, 6), ceiling);
+  assert.deepEqual(bytes(m, 0x100, 0x8100), protectedBytes);
+});
+
+test('callback stack depth is measured from its actual entry, separately from loader frames', () => {
+  for (const depth of [0, 6]) {
+    const body = new Uint8Array(389);
+    body[0] = 0x44;
+    body[3] = 1;
+    body[14] = depth;
+    body.set(Buffer.from('DEPTH   '), 17);
+    body.set([...Array(depth / 2).fill(0xf5), ...Array(depth / 2).fill(0xf1), 0xaf, 0x21, 0, 0, 0xc9], 25);
+    body.set([0xb7, 0xc9], 60);
+    const file = packSvc(body, { INIT: 0x119, REMOVE: 0x13c }, []).file;
+    const t = bench({ 'DEPTH.SVC': file }), { m } = t;
+    const callbacks = watchCallbacks(m);
+    assert.equal(t.load('DEPTH.SVC').carry, 0);
+    assert.equal(t.call('SVCUNL').carry, 0);
+    assert.deepEqual(callbacks, [[15, depth], [4, 0]]);
+  }
+});
+
+test('a recognised EX record must contain its complete entry word inside the image', () => {
+  for (const image of [28, 29, 30]) {
+    const file = fixture({ image: 130, extra: 0, fixups: [] });
+    file[4] = 25;
+    file[6] = image;
+    file[7] = 0;
+    file.set([69, 88, 1], 25);
+    file[29] = 25;
+    file[30] = 0;
+    const t = bench({ 'SHORT.SVC': file }), { m } = t;
+    const ceiling = word(m, 6), base = (ceiling & 0xff00) - 256;
+    // Stale page waste must not supply the missing entry bytes.
+    m.write(base + 29, 25);
+    m.write(base + 30, 0);
+    const fcb = m.sym('CMDFCB');
+    for (let i = 0; i < 36; i += 1) m.write(fcb + i, 0);
+    [...Buffer.from('SHORT   SVC')].forEach((b, i) => m.write(fcb + 1 + i, b));
+    const sp = m.sym('CSTKTOP') - 2;
+    put(m, sp, 0x60);
+    Object.assign(m.cpu.cpu, { pc: m.sym('svcLive'), sp, h: 0x81, l: 0 });
+    m.runUntil(() => m.pc === 0x60 || m.pc === m.sym('SVCCALL'), 100_000_000, 'short EX refusal');
+    assert.equal(m.pc, 0x60, `image ${image}: incomplete entry never reaches INIT`);
+    assert.equal(m.cpu.cpu.flags.C, 1);
+    assert.equal(word(m, 6), ceiling);
+  }
 });
 
 test('unchanged remote TEA and TBUG individually match model bytes, install and unload via actual BDOS records',
@@ -189,10 +323,11 @@ test('unchanged remote TEA and TBUG individually match model bytes, install and 
     assert.deepEqual(bytes(m, expected.base, expected.base + expected.image), modelMemory.subarray(expected.base, expected.base + expected.image));
     assert.deepEqual(bytes(m, 0x100, 0x8100), original.subarray(0x100, 0x8100));
     assert.equal(m.read(m.sym('SlDisk')), 0, 'file closed before INIT');
+    const callbacks = watchCallbacks(m);
     evidence.push({ name, sha256: createHash('sha256').update(file).digest('hex'),
       preInitTstates: m.cycles - start, base: expected.base, pages: expected.pages,
       pageWaste: expected.pageWaste, ceilingSlack: expected.ceilingSlack,
-      remainingTpa: expected.remainingTpa, scratchBytes: 128 });
+      remainingTpa: expected.remainingTpa, scratchBytes: 128, callbackDepths: callbacks });
     m.runUntil(() => m.pc === 0x60 || m.pc === m.sym('CCPENT'), 100_000_000, 'actual service INIT return');
     assert.equal(m.pc, 0x60);
     assert.equal(m.cpu.cpu.flags.C, 0, `${name} INIT succeeds`);

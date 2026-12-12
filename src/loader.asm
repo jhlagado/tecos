@@ -141,43 +141,43 @@ SVCLOAD:
   or a
   jr nz,SLFAIL
   ld (SlDisk),a  ; private staged caller
-  push ix        ; header base is local
-  ld ix,DF
+  push iy        ; header base is local
+  ld iy,DF
   call svcCore
-  pop ix
+  pop iy
   ret
 
-; IX is the file header, at DF for the
+; IY is the file header, at DF for the
 ; private staged entry or in LOADBUF.
 ; SlDisk selects sequential metadata.
 ; Common validation and installation.
 
 svcCore:
-  ld l,(ix)      ; file signature
-  ld h,(ix+1)
+  ld l,(iy)      ; file signature
+  ld h,(iy+1)
   ld de,DMAGIC
   sbc hl,de      ; carry clear from OR
   jr nz,SLFAIL   ; wrong magic/format
 
 ; Validate header/image extent in file.
 
-  ld c,(ix+DSIZ)
-  ld b,(ix+DSIZ+1)
+  ld c,(iy+DSIZ)
+  ld b,(iy+DSIZ+1)
   ld hl,DF       ; legacy extent origin
   call SVCEXT    ; bound header/image
   ret c
 
 ; INIT must lie inside the image.
 
-  ld l,(ix+DINI)
-  ld h,(ix+DINI+1)
+  ld l,(iy+DINI)
+  ld h,(iy+DINI+1)
   call SVCIN
   ret c
 
 ; REMOVE must also lie inside it.
 
-  ld l,(ix+DREM)
-  ld h,(ix+DREM+1)
+  ld l,(iy+DREM)
+  ld h,(iy+DREM+1)
   call SVCIN
   ret c
 
@@ -185,8 +185,8 @@ SVCNX:
 
 ; Allocate pages with base >= SVCFLOOR.
 
-  ld l,(ix+DXTR)
-  ld h,(ix+DXTR+1)
+  ld l,(iy+DXTR)
+  ld h,(iy+DXTR+1)
   add hl,bc      ; image plus extra RAM
   ret c          ; past 64K
   dec hl         ; H=pages-1
@@ -200,9 +200,7 @@ SVCNX:
   ld a,(SlDisk)
   or a
   jr z,.staged
-  ld a,(SLDL)
-  ld h,a
-  ld l,0         ; final image start
+  call svcBase   ; final image start
   ld de,(SlLimit)
   or a
   sbc hl,de      ; equality is an exact fit
@@ -210,13 +208,9 @@ SVCNX:
   call svcImage  ; image records to final pages
   ret c
   push hl        ; metadata cursor in scratch
-  ld a,(SLDL)
-  ld h,a
-  ld l,0
-  push hl
-  pop ix         ; remaining header reads resident
-  ld c,(ix+DSIZ)
-  ld b,(ix+DSIZ+1)
+  call svcBase   ; reads may clobber IY
+  ld c,(iy+DSIZ)
+  ld b,(iy+DSIZ+1)
   jr .entry
 
 .staged:
@@ -226,12 +220,19 @@ SVCNX:
   push hl
 
 .entry:
-  push ix
+  ld hl,DHLEN+2
+  or a
+  call SVCIN     ; magic must fit inside image
+  jr c,.noEntry
+  push iy
   pop hl
   call EXMAG     ; entry follows the header
   jr nz,.noEntry
-  ld l,(ix+DHLEN+4)
-  ld h,(ix+DHLEN+5)
+  ld hl,DHLEN+5
+  call SVCIN     ; both entry bytes must fit
+  jr c,.checked
+  ld l,(iy+DHLEN+4)
+  ld h,(iy+DHLEN+5)
   call SVCIN
   jr .checked
 
@@ -242,46 +243,64 @@ SVCNX:
   pop hl         ; file metadata cursor
   ret c
 
-  ld a,(ix+DDEP)
+  ld a,(iy+DDEP)
 
 SVCDL:
   or a
   jr z,SVCDE     ; dependencies checked
-  push af
+  push af        ; dependency count
   push hl
-  ld bc,9        ; nine-byte dependency
-  call SVCEXT    ; bound it, B=0 lookup
-  pop hl         ; read from its first byte
-  jr c,SVCDX     ; past the file
-  ld de,SlDep
-  ld b,9
-
-.dep:
-  call svcByte   ; may cross a disk record
+  ld bc,9
+  call SVCEXT    ; staged extent or streamed read
+  ex (sp),hl     ; retain staged end, read start
   jr c,SVCDX
-  ld (de),a
-  inc de
-  djnz .dep
-  push hl        ; keep metadata cursor
-  ld de,SlDep
-  ld a,(de)      ; min version then name
+  ld a,(SlDisk)
+  or a
+  jr z,.staged
+  call svcDeps   ; nine bytes in dead phase slots
+  jr c,SVCDX
+  ex (sp),hl     ; retain streamed end
+  ld hl,(SlName6)
+  push hl
+  ld hl,(SlName4)
+  push hl
+  ld hl,(SlName2)
+  push hl
+  ld hl,(SlName0)
+  push hl        ; contiguous name only for lookup
+  ld hl,0
+  add hl,sp
+  ex de,hl
+  ld a,(SlVer)
+  ld c,a
+  ld b,0
+  call REGFIND
+  pop bc         ; release the eight name bytes
+  pop bc
+  pop bc
+  pop bc
+  jr SVCDX
+
+.staged:
+  ex de,hl
+  ld a,(de)
   ld c,a
   inc de
-  ld b,0         ; bounded registry lookup
-  call REGFIND   ; find compatible name
-  pop hl
+; SVCEXT received BC=9 and keeps B=0.
+  call REGFIND
 
 SVCDX:
+  pop hl         ; next dependency
   pop bc         ; B: remaining count
   ret c
   ld a,b
-  dec a          ; one dependency done
+  dec a
   jr SVCDL
 
 SVCDE:
   push hl        ; save relocation start
-  ld c,(ix+DREL)
-  ld b,(ix+DREL+1)
+  ld c,(iy+DREL)
+  ld b,(iy+DREL+1)
   call SVCEXT    ; bound relocation data
   jr c,SVCSX
   ld hl,SVCLIM   ; ROM stack allowances
@@ -296,9 +315,9 @@ SVCDE:
   ld l,DSTK
 
 SVCS0:
-  push ix
+  push iy
   pop de
-  ld e,DSTK      ; IX is page aligned here
+  ld e,DSTK      ; IY is page aligned here
   ld b,3         ; BDOS, BIOS and CCP
 
 SVCSL:
@@ -323,10 +342,10 @@ SVCSX:
 ; patching. Reject a position at or
 ; beyond the header/image end.
 
-  ld c,(ix+DREL)
-  ld b,(ix+DREL+1)
+  ld c,(iy+DREL)
+  ld b,(iy+DREL+1)
 
-  push ix
+  push iy
   pop hl
   ld l,DHLEN-1   ; byte before the image
 
@@ -345,15 +364,15 @@ SVCR1:
   add hl,de      ; advance fixup pointer
   inc a          ; 255: advance only
   push hl
-  push ix
+  push iy
   pop de
   or a
   sbc hl,de      ; offset from header
 
 ; Compare with the header/image length.
 
-  ld e,(ix+DSIZ)
-  ld d,(ix+DSIZ+1)
+  ld e,(iy+DSIZ)
+  ld d,(iy+DSIZ+1)
   sbc hl,de      ; carry: below end
   pop hl
   pop de
@@ -374,7 +393,7 @@ SVCR1:
 
 SVCMOV:
   call svcClose  ; close before any callback
-  ld a,(ix+DFLG)
+  ld a,(iy+DFLG)
   and $FE        ; the claims
   jr z,SVCMN     ; none
   cp $80         ; RST 7 alone?
@@ -390,22 +409,22 @@ SVCMN:
 ; Save copy size before DOLD overwrites
 ; DSIZ.
 
-  ld c,(ix+DSIZ)
-  ld b,(ix+DSIZ+1)
+  ld c,(iy+DSIZ)
+  ld b,(iy+DSIZ+1)
   push bc
   ld hl,REGHEAD  ; saved resident heads
-  push ix
+  push iy
   pop de
   ld e,DOLD      ; DOLD then DOWN
   ld bc,3        ; REGHEAD then SVCHEAD
   ldir
   ld hl,BENTRY   ; page entry to BDOS
-  ld (ix+1),l
-  ld (ix+2),h
+  ld (iy+1),l
+  ld (iy+2),h
   ld a,$C3       ; replace file magic
-  ld (ix),a
+  ld (iy),a
   pop bc
-  push ix
+  push iy
   pop hl         ; header/image source
   ld a,(SLDL)
   ld d,a         ; resident base page
@@ -1009,8 +1028,9 @@ svcLive:
   ld hl,(PZTOP)
   or a
   sbc hl,de      ; no allocation can reach the top
-  jp c,SLFAIL
-  jp z,SLFAIL    ; reject before touching the FCB
+  ret c
+  scf
+  ret z          ; equality refuses before file I/O
   ld a,4         ; no file staged
   ld (SVCRC),a   ; SVCLOAD clears it
   ld a,(SVCBSY)

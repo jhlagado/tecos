@@ -11,8 +11,9 @@ through `LOADCOM`. The v4 file format and public ABI are unchanged.
 floor. Private `svcLive` takes HL as the exclusive upper bound of the live
 image, stack and workspace. It includes the caller's two-byte return frame
 when the entry SP is below WSBASE. Only the OS workspace stack region is
-excluded from that bound. A bound at or above PZTOP refuses before file I/O. The caller remains responsible for including every other live
-byte and any desired stack reserve in HL. A base equal to the bound fits.
+excluded from that bound. A bound at or above PZTOP refuses before file I/O.
+The caller remains responsible for including every other live byte and any
+desired stack reserve in HL. A base equal to the bound fits.
 
 The first record goes through `LOADBUF`. Subsequent full image records use
 the final allocation as DMA. A partial image record uses scratch and copies
@@ -29,15 +30,31 @@ installation path. The file closes before INIT and on ordinary early refusal.
 Warm boot clears the transient file state. As before, a nonlocal disk abort
 abandons the load and restores the accepted ceiling.
 
-## Provisional measurements
+## Measurements
 
-The initial assembled candidate uses 16,167 ROM bytes, 397 more than the
-15,770-byte baseline, leaving 217 free. Added workspace is 12 bytes: one open
-flag, a two-byte bound and nine dependency bytes. The existing 128-byte scratch
-record is reused. The two-volume reference bare TPA is 47,081 bytes, 12 fewer.
-Full stack, regression and performance qualification is still in progress.
+The assembled candidate uses 16,256 ROM bytes, 486 more than the 15,770-byte
+baseline, leaving 128 of 16,384 bytes free. Immutable ROM data is unchanged;
+the increase is code. Added resident workspace is zero. The existing 128-byte
+scratch record is reused, and temporary dependency bytes occupy phase-dead
+workspace and the command FCB's unused random-record fields. Only the registry
+lookup needs the dependency name contiguous, for which it uses eight stack
+bytes. Sequential extent changes leave those FCB random fields unchanged.
 
-The existing 110 service tests and six new executed-transfer tests pass.
+The original TPA bounds are preserved: 47,093 bytes on the two-volume reference
+card, 47,157 on the starter card and 46,389 with four G8M drives. The service
+floor remains `7A00h`. Stack reservations and service allowances are unchanged.
+The loader reconstructs its resident header register after metadata refills
+and close rather than relying on BDOS or BIOS hooks to preserve IY.
+
+`CON VDP` now reaches 20 bytes on the CCP stack, up from 14. I accept that
+measured cost for this experiment rather than recovering it through local
+optimisation. Paired traces retain identical console output and file records;
+the DMA destinations change to scratch and final pages, and the final EOF
+probe disappears. The regression fixture checks the complete new call digest
+and the exact 20-byte peak. The stack reservation and service allowances stay
+in place. [The measurement record](direct-service-z80-evidence.json) retains
+both traces and ROM accounts.
+
 Unchanged TEA and TBUG from the remote revisions in the host-model evidence
 match resident bytes before INIT through actual BDOS reads, then install and
 unload successfully. The stack-declaration comparison now includes a loader
@@ -53,5 +70,18 @@ This branch adds no supervisor, release, deployment or pin change.
 The page-aligned caller-frame regression fails against `8048f89` at entry
 SP=PZTOP-2, reaching image transfer instead of refusal. The corrected path
 rejects that frame, both adjacent byte boundaries and starts just above the
-ceiling before target DMA. All six executed-transfer tests pass. Interrupted
-strict-run logs remain in `build/direct-service-inputs/` for diagnosis.
+ceiling before target DMA. Interrupted strict-run logs remain in
+`build/direct-service-inputs/` for diagnosis.
+
+## Qualification
+
+Thirteen focused checks pass, including the updated `CON VDP` trace, the
+deterministic ROM count, executed direct transfers, caller-frame boundaries,
+sequential extent crossing, IY clobbering, callback stack use, short execution
+records and remote service inputs. The guarded run peaked at 236 MB.
+
+The first full strict run stopped at the 768 MB process-tree limit, with an
+observed peak of 779 MB. It had reported the old `CON VDP` fixture and ROM
+count as failures; the focused run above verifies their updated measurements.
+Full serial qualification is still in progress. This branch is experimental;
+the measurements do not establish a supervisor interface or main qualification.

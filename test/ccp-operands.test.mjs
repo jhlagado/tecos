@@ -78,6 +78,10 @@
 // REN?; CON names the console in one word. Every other row's output is the
 // same; the calls moved with the CCP's buffers and the shell's, now in the
 // TPA, and no row's peak rose (the DIR rows' fell from 16 to 14).
+// Direct service loading changes CON VDP's DMA from TPA staging to scratch
+// and final pages, and omits the trailing EOF probe. Paired traces retain
+// identical output and file records. Its measured CCP peak is now 20 bytes,
+// up from 14, within the existing stack reservation and service allowances.
 // Emulator evidence.
 
 import { test } from "node:test";
@@ -215,7 +219,7 @@ test("SH11 COPY's operands keep their output and stack under the shell", { timeo
   assert.deepEqual(deep.map((r) => `${r.input}: ${r.peak}`), []);
 });
 
-test("CON VDP from the ROM's LCD console on a VDP and matrix board keeps its stack peak", { timeout: 300_000 }, async () => {
+test("CON VDP from the ROM's LCD console matches its direct-load trace and stack cost", { timeout: 300_000 }, async () => {
   assert.equal(FIXTURE.vdpMatrix.length, 1);
   const m = boot(await card({ vdp: true }), { tms: true, matrix: true });
   assert.equal(m.read(3) & 3, 3, "the ROM's LCD console, UC1:, holds the prompt");

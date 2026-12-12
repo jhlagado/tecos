@@ -1,0 +1,1312 @@
+{
+  "scope": "Direct service loader branch qualification; emulator evidence, no hardware or main qualification",
+  "date": "2026-12-12",
+  "baseline": {
+    "romSha256": "cb2bf8d998c91c5cb38dc2ebd81d04f6ff7ec42b30e2eac1f76ae8b425f0c449",
+    "rom": {
+      "bytes": 16384,
+      "used": 15770,
+      "free": 614,
+      "regions": [
+        {
+          "label": "reset jump",
+          "start": 49152,
+          "end": 49155,
+          "bytes": 3
+        },
+        {
+          "label": "table",
+          "start": 49155,
+          "end": 49163,
+          "bytes": 8
+        },
+        {
+          "label": "data",
+          "start": 49163,
+          "end": 50407,
+          "bytes": 1244
+        },
+        {
+          "label": "code",
+          "start": 50407,
+          "end": 64922,
+          "bytes": 14515
+        },
+        {
+          "label": "free",
+          "start": 64922,
+          "end": 65536,
+          "bytes": 614
+        }
+      ]
+    },
+    "tpa": {
+      "twoVolume": {
+        "entry": 47349,
+        "alvBase": 47352,
+        "tpa": 47093
+      },
+      "starter": {
+        "entry": 47413,
+        "alvBase": 47416,
+        "tpa": 47157
+      },
+      "fourG8M": {
+        "entry": 46645,
+        "alvBase": 46648,
+        "tpa": 46389
+      }
+    }
+  },
+  "candidate": {
+    "romSha256": "398a647b1dbe648d0e962515fbed36eb490bb0b9aa83a48fbc816cea09646587",
+    "rom": {
+      "bytes": 16384,
+      "used": 16256,
+      "free": 128,
+      "regions": [
+        {
+          "label": "reset jump",
+          "start": 49152,
+          "end": 49155,
+          "bytes": 3
+        },
+        {
+          "label": "table",
+          "start": 49155,
+          "end": 49163,
+          "bytes": 8
+        },
+        {
+          "label": "data",
+          "start": 49163,
+          "end": 50407,
+          "bytes": 1244
+        },
+        {
+          "label": "code",
+          "start": 50407,
+          "end": 65408,
+          "bytes": 15001
+        },
+        {
+          "label": "free",
+          "start": 65408,
+          "end": 65536,
+          "bytes": 128
+        }
+      ]
+    },
+    "tpa": {
+      "twoVolume": {
+        "entry": 47349,
+        "alvBase": 47352,
+        "tpa": 47093
+      },
+      "starter": {
+        "entry": 47413,
+        "alvBase": 47416,
+        "tpa": 47157
+      },
+      "fourG8M": {
+        "entry": 46645,
+        "alvBase": 46648,
+        "tpa": 46389
+      }
+    }
+  },
+  "delta": {
+    "romCodeBytes": 486,
+    "residentWorkspaceBytes": 0
+  },
+  "conVdp": {
+    "change": "Final-page and scratch DMA replace TPA staging. The trailing EOF probe is omitted. The measured CCP stack peak rises from 14 to 20 bytes; the reservation and allowances are unchanged.",
+    "traces": [
+      {
+        "baseline": true,
+        "input": "CON VDP",
+        "output": "CON VDP\r\r\nCON: VDP\r\nA:SYSTEM>",
+        "calls": "c275d7c23867a8637c0a42ed4befca3e6eacac73eb3768dda7ef8eefcb7fd233",
+        "peak": 14,
+        "peakPc": 56818,
+        "trace": [
+          {
+            "c": 9,
+            "text": "\r\n",
+            "fcb": null
+          },
+          {
+            "c": 15,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 256,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 384,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 512,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 640,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 768,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 896,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 1024,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 1152,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 16,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 9,
+            "text": "CON: ",
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 86,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 68,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 80,
+            "fcb": null
+          },
+          {
+            "c": 9,
+            "text": "\r\n",
+            "fcb": null
+          },
+          {
+            "c": 25,
+            "e": 255,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 65,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 58,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 83,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 89,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 83,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 84,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 69,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 77,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 62,
+            "fcb": null
+          },
+          {
+            "c": 10,
+            "de": 48229,
+            "fcb": null
+          }
+        ]
+      },
+      {
+        "baseline": false,
+        "input": "CON VDP",
+        "output": "CON VDP\r\r\nCON: VDP\r\nA:SYSTEM>",
+        "calls": "aa62f4ac815d3c81af5b7636a5e1616ab48f6d4bdc4d0b45253defce297180a4",
+        "peak": 20,
+        "peakPc": 65222,
+        "trace": [
+          {
+            "c": 9,
+            "text": "\r\n",
+            "fcb": null
+          },
+          {
+            "c": 15,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 48557,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 46720,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 46848,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 46976,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 47104,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 48557,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 26,
+            "de": 48557,
+            "fcb": null
+          },
+          {
+            "c": 20,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 16,
+            "de": 48193,
+            "fcb": [
+              1,
+              86,
+              68,
+              80,
+              32,
+              32,
+              32,
+              32,
+              32,
+              83,
+              86,
+              67,
+              0,
+              0,
+              128,
+              7,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              7,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "c": 9,
+            "text": "CON: ",
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 86,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 68,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 80,
+            "fcb": null
+          },
+          {
+            "c": 9,
+            "text": "\r\n",
+            "fcb": null
+          },
+          {
+            "c": 25,
+            "e": 255,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 65,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 58,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 83,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 89,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 83,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 84,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 69,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 77,
+            "fcb": null
+          },
+          {
+            "c": 2,
+            "e": 62,
+            "fcb": null
+          },
+          {
+            "c": 10,
+            "de": 48229,
+            "fcb": null
+          }
+        ]
+      }
+    ]
+  },
+  "qualification": {
+    "status": "Focused checks and media passed; full serial qualification pending",
+    "interruptedStrict": {
+      "exit": 137,
+      "guardLimitMB": 768,
+      "observedPeakMB": 779,
+      "completedPassingTests": 383,
+      "failures": [
+        "Previous CON VDP I/O digest and 14-byte peak fixture",
+        "Previous 15770-byte ROM figure"
+      ]
+    },
+    "focused": {
+      "passed": 13,
+      "failed": 0,
+      "peakMB": 236
+    },
+    "media": {
+      "passed": true,
+      "peakMB": 148
+    }
+  },
+  "serviceComparison": [
+    {
+      "input": "TEA.SVC",
+      "fileBytes": 12594,
+      "fileSha256": "b29d31eb9bad50a57f273c70fd9f8e42624fe1e2d588f89343e2b0379cea9df8",
+      "baseline": {
+        "romSha256": "cb2bf8d998c91c5cb38dc2ebd81d04f6ff7ec42b30e2eac1f76ae8b425f0c449",
+        "romUsed": 15770,
+        "romFree": 614,
+        "workspaceBytes": 1480,
+        "bareTpa": 47093,
+        "preInitTstates": 7193091,
+        "sequentialReads": 100,
+        "physicalReads": 25,
+        "directRecords": 0,
+        "ccpStackDepth": 12,
+        "imageBytes": 11102,
+        "extraBytes": 0,
+        "pages": 44,
+        "pageSlack": 162,
+        "ceilingSlack": 245,
+        "remainingTpa": 35584,
+        "protectedTpaIntact": false
+      },
+      "direct": {
+        "romSha256": "398a647b1dbe648d0e962515fbed36eb490bb0b9aa83a48fbc816cea09646587",
+        "romUsed": 16256,
+        "romFree": 128,
+        "workspaceBytes": 1480,
+        "bareTpa": 47093,
+        "preInitTstates": 8081494,
+        "sequentialReads": 99,
+        "physicalReads": 25,
+        "directRecords": 85,
+        "ccpStackDepth": 18,
+        "imageBytes": 11102,
+        "extraBytes": 0,
+        "pages": 44,
+        "pageSlack": 162,
+        "ceilingSlack": 245,
+        "remainingTpa": 35584,
+        "protectedTpaIntact": true
+      },
+      "delta": {
+        "rom": 486,
+        "workspace": 0,
+        "preInitTstates": 888403,
+        "ccpStack": 6
+      }
+    },
+    {
+      "input": "TBUG.SVC",
+      "fileBytes": 11116,
+      "fileSha256": "73067db12efb78183d99a6ed89a7da0562f4975883612d0e1ec0c59053bc7862",
+      "baseline": {
+        "romSha256": "cb2bf8d998c91c5cb38dc2ebd81d04f6ff7ec42b30e2eac1f76ae8b425f0c449",
+        "romUsed": 15770,
+        "romFree": 614,
+        "workspaceBytes": 1480,
+        "bareTpa": 47093,
+        "preInitTstates": 6323616,
+        "sequentialReads": 88,
+        "physicalReads": 22,
+        "directRecords": 0,
+        "ccpStackDepth": 12,
+        "imageBytes": 9866,
+        "extraBytes": 0,
+        "pages": 39,
+        "pageSlack": 118,
+        "ceilingSlack": 245,
+        "remainingTpa": 36864,
+        "protectedTpaIntact": false
+      },
+      "direct": {
+        "romSha256": "398a647b1dbe648d0e962515fbed36eb490bb0b9aa83a48fbc816cea09646587",
+        "romUsed": 16256,
+        "romFree": 128,
+        "workspaceBytes": 1480,
+        "bareTpa": 47093,
+        "preInitTstates": 7090938,
+        "sequentialReads": 87,
+        "physicalReads": 22,
+        "directRecords": 76,
+        "ccpStackDepth": 18,
+        "imageBytes": 9866,
+        "extraBytes": 0,
+        "pages": 39,
+        "pageSlack": 118,
+        "ceilingSlack": 245,
+        "remainingTpa": 36864,
+        "protectedTpaIntact": true
+      },
+      "delta": {
+        "rom": 486,
+        "workspace": 0,
+        "preInitTstates": 767322,
+        "ccpStack": 6
+      }
+    }
+  ]
+}

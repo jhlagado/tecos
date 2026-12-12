@@ -10,6 +10,7 @@ export function watch(m) {
   const guardHits = [];
   const stacks = { bdos: [s("STKBASE"), s("STKTOP")], ccp: [s("CSTKBAS"), s("CSTKTOP")], bios: [s("BSTKB"), s("BSTK")], worker: [s("HKSTKB"), s("HKSTKT")] };
   const low = Object.fromEntries(Object.entries(stacks).map(([k, [, top]]) => [k, top]));
+  const lowPc = Object.fromEntries(Object.keys(stacks).map(k => [k, null]));
   const lowSp = { ...low };
   const [guard, guardEnd] = [s("STKGUARD"), s("STKGUEND")];
   const write = m.cpu.hardware.memWrite;
@@ -19,7 +20,10 @@ export function watch(m) {
     if (addr >= 0x8000 && addr < 0xc000 && m.sysCtrl & 0x04) return write(addr, value);
     const pc = m.cpu.cpu.pc;
     const ldir = (m.read(pc) === 0xed && m.read(pc + 1) === 0xb0) || (m.read(pc - 1) === 0xed && m.read(pc) === 0xb0);
-    if (!ldir) for (const [k, [b, t]] of Object.entries(stacks)) if (addr >= b && addr < t && addr < low[k]) low[k] = addr;
+    if (!ldir) for (const [k, [b, t]] of Object.entries(stacks)) if (addr >= b && addr < t && addr < low[k]) {
+      low[k] = addr;
+      lowPc[k] = pc;
+    }
     if (!ldir && addr >= guard && addr < guardEnd && value !== 0xa5) guardHits.push(addr);
     if (!ldir && addr >= s("HKGRD") && addr < s("HKGRD") + 2) guardHits.push(addr);
     write(addr, value);
@@ -42,7 +46,7 @@ export function watch(m) {
   return ({ pattern = true } = {}) => {
     assert.deepEqual(guardHits, [], "a write to STKGUARD");
     if (pattern) assert.deepEqual(Array.from({ length: guardEnd - guard }, (_, i) => m.read(guard + i)), new Array(guardEnd - guard).fill(0xa5), "STKGUARD holds its pattern");
-    return Object.fromEntries(Object.entries(stacks).map(([k, [b, t]]) => [k, { reserved: t - b, deepest: t - low[k] }]));
+    return Object.fromEntries(Object.entries(stacks).map(([k, [b, t]]) => [k, { reserved: t - b, deepest: t - low[k], deepestPc: lowPc[k] }]));
   };
 }
 

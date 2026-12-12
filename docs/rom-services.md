@@ -9,7 +9,7 @@ drive prompt. Slot 15 is reserved for the old font call.
 `test/hwsvc.test.mjs` calls the hardware services and measures their stack use.
 Assembling `DEMO.ASM` on the starter card produces `DEMO.COM`, which exercises them.
 
-The ROM is 16 KiB. <!-- media: rom-space -->It holds 15,770 bytes (`tecos`) and has 614 free,
+The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,256 bytes (`tecos`) and has 128 free,
 in one gap after the code at the end of the ROM.<!-- end --> This
 document sets out what earns a place in it, the entry point that
 gives programs the TEC-1G's hardware, and what belongs on the card instead.
@@ -387,7 +387,7 @@ Programs:
 
 ## Next in the ROM
 
-For the <!-- media: rom-free -->614<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
+For the <!-- media: rom-free -->128<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
 loading. The integer arithmetic once planned here was settled by what calls
 it: a 16 ÷ 16 divide (`DIV16`) is in the BDOS, where it splits record
 numbers into track and sector; a multiply, a 32 ÷ 16

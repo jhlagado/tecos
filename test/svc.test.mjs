@@ -157,7 +157,7 @@ function ranges(m) {
       LOADTOP: [s("LOADTOP"), s("LOADTOP") + 2],
       SLN: [s("SLN"), s("SLN") + 2],
       SLDL: [s("SLDL"), s("SLDL") + 1],
-      SlDep: [s("SlDep"), s("SlDep") + 9],
+      SlDisk: [s("SlDisk"), s("SlDisk") + 1],
       "SVCRC and SVCRA": [s("SVCRC"), s("SVCRA") + 1],
       LOADBUF: [s("LOADBUF"), s("LOADBUF") + 128],
     },

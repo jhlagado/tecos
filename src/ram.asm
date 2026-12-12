@@ -237,14 +237,6 @@ DIRNCOL:
 LOADBUF:
   DS 128
 
-; Direct service file state. Warm boot
-; abandons the open and clears SlDisk.
-; SlDep survives record reads in LOADBUF.
-
-SlDisk: DS 1     ; sequential file open
-SlLimit: DS 2    ; protected exclusive end
-SlDep: DS 9      ; dependency across records
-
 ; A5h guard between CCP scratch and the
 ; downward-growing stack. Guard plus
 ; stack occupy 67 bytes. The host
@@ -528,3 +520,20 @@ MNTLN: DS 1      ; cached table line
 HIRME:
 WSEND EQU HIRME  ; exclusive workspace
                  ; end
+
+; Direct loader phase aliases. Directory
+; columns are idle while a file loads.
+; LOADTOP is the live bound until image
+; placement, then dependency name 0..1.
+; SLN is dead until INIT's record walk.
+; CSVDUM has no checksum with CKS=0.
+; Sequential reads leave FCB random
+; bytes 33..35 unchanged across extents.
+
+SlDisk    EQU DIRCOL
+SlLimit   EQU LOADTOP
+SlName0   EQU LOADTOP
+SlName2   EQU SLN
+SlName4   EQU CSVDUM
+SlVer     EQU CMDFCB+33
+SlName6   EQU CMDFCB+34

@@ -4,5 +4,6 @@
   "services/mon3io.asm",
   "services/mon3hex.asm",
   "services/mon3gfx.asm",
-  "src/cpm/ccpterm.asm"
+  "src/cpm/ccpterm.asm",
+  "src/svcfile.asm"
 ]

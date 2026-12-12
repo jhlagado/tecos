@@ -1003,5 +1003,15 @@
     "RCRLF",
     "RCFAILR",
     "drvVol"
+  ],
+  "src/svcfile.asm": [
+    "svcFind",
+    "svcClose",
+    "svcRead",
+    "svcByte",
+    "svcImage",
+    "svcDeps",
+    "svcPair",
+    "svcBase"
   ]
 }

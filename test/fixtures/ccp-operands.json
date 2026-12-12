@@ -371,8 +371,8 @@
     {
       "input": "CON VDP",
       "output": "CON VDP\r\r\nCON: VDP\r\nA:SYSTEM>",
-      "calls": "c275d7c23867a8637c0a42ed4befca3e6eacac73eb3768dda7ef8eefcb7fd233",
-      "peak": 14
+      "calls": "aa62f4ac815d3c81af5b7636a5e1616ab48f6d4bdc4d0b45253defce297180a4",
+      "peak": 20
     }
   ],
   "shellCalls": "The shell rows were re-recorded at the nine-page shell of ABI 5.6, its COPY FCB ten bytes higher (B70Ah). Paired with the 11-page shell, they make the same calls, FCB bytes and output; only function 33's E, the FCB's low byte, follows the FCB. At ABI 6.7 (Route 1) the shell is five pages, its stack and COPY FCB in the TPA: every row was retaken, the output the same, the calls moved with the buffers."
