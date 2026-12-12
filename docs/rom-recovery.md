@@ -152,3 +152,61 @@ overlays. Shell-default boot, banked execution and further offloading remain
 design choices.
 Comprehensive regression qualification remains deferred while that choice is
 being made.
+
+## Focused console and loader assessment
+
+I inspected the console, keyboard, terminal, loader and table implementations
+at `39ca8ce`. I have not changed their behaviour in this assessment.
+
+The most coherent smaller terminal boundary is character and line editing:
+
+| Region | Bytes | Responsibility |
+| --- | ---: | --- |
+| `VTNC` through before `VTNR` | 132 | Character-edit bounds, buffer addressing, insert/delete characters and blanking |
+| `VTNR` through before `VTILR` | 44 | Line-edit bounds and insert/delete command entries |
+| `VTILR` through before `VTDLR` | 34 | Insert-line row movement |
+| Four `VTFTAB` records | 12 | CSI `@`, `P`, `L` and `M` dispatch |
+| **Gross boundary** | **222** | **Before replacement dispatch and interfaces** |
+
+Basic output, cursor positioning, erase, reverse video and ordinary scrolling
+are outside this boundary. `VTDLR` and `VTCLRN` must remain available for line
+feed scrolling. These are source extents, not a measured replacement saving.
+Moving this code requires an explicit extension interface and a decision about
+when full terminal editing must be available. Existing programs can use these
+operations without shell, so silently removing them is not compatible.
+
+Shell has 49 spare resident bytes. A 222-byte extension plus its interface would
+probably require a sixth page if placed there; I have not assembled that
+replacement. A separately loaded extension could release its pages after the
+application session, but it cannot safely initiate ordinary BDOS loading from
+inside a BDOS console-output call. Loading must happen before that call path,
+through the supervisor. Calling something temporary does not remove the RAM
+cost while its application is running.
+
+The loader's 1,342-byte account also needs a narrower interpretation. The
+current unload routine is 57 bytes, the registry lookup/list region is 73,
+service command execution and installed-name lookup are 127 and the display
+load wrappers are 33. The remaining 1,052 bytes include transfer, validation,
+relocation, publication, callback recovery and shared helpers. These partitions
+sum to the whole loader account but are not independent removal candidates.
+Moving policy into shell does not itself eliminate the installation mechanism
+needed to load shell, nor the existing bare-ROM service commands. I will price
+a complete bootstrap and supervisor split rather than describe 1.3 KiB as
+recoverable space.
+
+For the font, I checked two possible compression assumptions against all 96
+glyphs. All glyphs are distinct and eleven use the eighth row, so neither
+whole-glyph deduplication nor discarding the bottom row preserves the font.
+The four main columns have 63 distinct eight-bit patterns. A column dictionary
+with four six-bit indices per glyph would use 288 index bytes plus 63 dictionary
+bytes, versus the current 384 main-font bytes: only 33 data bytes saved before
+replacing the decoder. The eight fifth-column exception bytes are additional
+in both forms. This is a possible bounded codec experiment, not a claimed ROM
+saving; transpose and index decoding may consume the whole benefit.
+
+The straightforward terminal call/return tail census found no `CALL` followed
+by an unconditional `RET` in the inspected console, keyboard, terminal, video,
+VDP-reset, service-dispatch and loader source files. Larger recovery therefore
+needs a better representation or an explicit responsibility split, alongside
+any smaller instruction improvements. No additional ROM saving or RAM cost is
+claimed by this read-only assessment.
