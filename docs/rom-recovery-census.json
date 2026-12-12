@@ -653,5 +653,40 @@
       "limitation": "Includes shared scrolling and geometry helpers required by the basic LCD console."
     }
   ],
-  "method": "Contiguous assembly include extents bounded by the first emitted label in the next include; ABI start fixed at C003h. Module byte counts reconcile to the whole ROM. Candidate extents are gross and include shared helpers; they are not savings estimates."
+  "method": "Contiguous assembly include extents bounded by the first emitted label in the next include; ABI start fixed at C003h. Module byte counts reconcile to the whole ROM. Candidate extents are gross and include shared helpers; they are not savings estimates.",
+  "serviceCapacity": [
+    {
+      "name": "SHELL",
+      "fileSha256": "a25c39c7b6ad26d7c078919446e387d648f9e40752d0d0608729c7987c4e8a0d",
+      "fileBytes": 2942,
+      "imageBytes": 1021,
+      "extraRamBytes": 149,
+      "totalBytes": 1170,
+      "pages": 5,
+      "allocatedBytes": 1280,
+      "spareBytes": 110
+    },
+    {
+      "name": "VDP",
+      "fileSha256": "02cca0d751f2852cb61098da7504fa265b49c72d4796fb1f9ab16367cfcc1380",
+      "fileBytes": 834,
+      "imageBytes": 749,
+      "extraRamBytes": 0,
+      "totalBytes": 749,
+      "pages": 3,
+      "allocatedBytes": 768,
+      "spareBytes": 19
+    },
+    {
+      "name": "GLCD",
+      "fileSha256": "5272bc9dd5d1e4bad56c75a733220ac9c4433d2d867e990083600e959c6d613e",
+      "fileBytes": 1003,
+      "imageBytes": 918,
+      "extraRamBytes": 0,
+      "totalBytes": 918,
+      "pages": 4,
+      "allocatedBytes": 1024,
+      "spareBytes": 106
+    }
+  ]
 }

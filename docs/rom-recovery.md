@@ -98,6 +98,46 @@ arbitrary ROM facilities can become on-demand services. In particular, a
 program whose stack reaches the current ceiling may leave no safe allocation
 gap. A supervisor must establish that gap through a real memory contract.
 
+## Existing service page capacity
+
+The current generated service files give these allocation figures. The image
+includes its 25-byte service header; relocation lists and appended overlays
+are outside the resident image.
+
+| Service | Image | Extra RAM | Total used | Allocated | Spare |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SHELL | 1,021 | 149 | 1,170 | 1,280 (5 pages) | 110 |
+| VDP | 749 | 0 | 749 | 768 (3 pages) | 19 |
+| GLCD | 918 | 0 | 918 | 1,024 (4 pages) | 106 |
+
+SHELL therefore has 110 bytes of real headroom before its resident allocation
+grows. Any transferred code, constants, dispatch entries and new persistent
+state must fit together in that space. A move that remains within five pages
+has no additional resident TPA cost while the shell is installed. The same
+arithmetic applies to the display services, but their optional lifetimes limit
+which responsibilities they can own.
+
+The current command boundary is:
+
+| ROM | SHELL |
+| --- | --- |
+| ECHO, PAUSE, CD, basic DIR, CON, UNLOAD, CLS, launching and scripts | COPY, TYPE, ERA/DEL, REN, SERVICES, sized DIR and command chaining |
+
+Rename and erase are already in the shell. Small convenience commands such as
+ECHO and CLS are worth costing against the 110-byte gap. Their command records,
+strings, completion behaviour and case handling count as well as their handler
+instructions. PAUSE also cancels ROM-owned script state on control-C, so moving
+it requires a cancellation interface or a change in ownership. No transfer is
+implemented or priced as a confirmed saving yet.
+
+The six larger shell commands are already an on-demand overlay in the shell's
+file. Extending that overlay can avoid resident code growth, but the dispatch
+glue still consumes resident headroom and a larger overlay increases temporary
+TPA use during commands. The service's 2,942-byte file is therefore distinct
+from its 1,280-byte resident allocation. This existing mechanism is relevant to
+the smaller dynamic-service goal; it does not justify changing the bare-ROM
+command set without a separate decision.
+
 ## Decision point
 
 I will use this inventory to choose a bounded experiment with a measurable net
