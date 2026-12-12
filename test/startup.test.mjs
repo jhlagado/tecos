@@ -10,10 +10,13 @@ import { makeSvc } from "../tools/lib/svc.mjs";
 import { Machine } from "./lib/machine.mjs";
 import { ABI, GLCD_SVC, VDP_SVC, MARKS, ROOT, SHELL_SVC, TEST_CLOCK, marked, program, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 
+const ECHO = (await program('echo')).bytes;
+
 /** A machine at reset with FILES on A:; with SHELL, SHELL.SVC there and first in STARTUP.CMD. */
 function start(files, { key = false, shell = false, rom, ...opts } = {}) {
   const image = standardCard();
   const a = volume(image, "A");
+  if (!shell) a.write('ECHO.COM', ECHO);
   a.write("HELLO.TXT", Buffer.from("hello\r\n\x1a", "latin1"));
   for (const [name, bytes] of Object.entries({ ...MARKS, ...files })) a.write(name, bytes);
   if (shell) {
@@ -400,7 +403,7 @@ test("SH4 every line", () => {
   const m = start({ "STARTUP.CMD": startupFile("ECHO #3", "ECHO #5") });
   prompt(m);
   assert.equal(marked(m), 5, "every line runs");
-  assert.match(m.text(0), /A(:\S*)?>ECHO #3\r\n#3\r\nA(:\S*)?>ECHO #5\r/);
+  assert.match(m.text(0), /A(:\S*)?>ECHO #3\r\n#3\r\n\r\nA(:\S*)?>ECHO #5\r/);
 });
 
 test("SH4 blank and comment", () => {

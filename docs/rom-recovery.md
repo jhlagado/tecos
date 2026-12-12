@@ -9,7 +9,8 @@ reflects work to save TPA, so I will preserve it in the first comparisons.
 
 This is the recovery checkpoint before the optional
 [supervisor bridge](supervisor.md). That subsequent increment costs 86 ROM
-bytes, leaving 132 free, with the same workspace and bare TPA.
+bytes, and preserving caller IY adds another four. The resulting ROM has
+128 bytes free, with the same workspace and bare TPA.
 
 The direct-loader checkpoint at `1632fca` uses 16,256 of 16,384 bytes, leaving
 128 free. The BIOS entry layout experiment recovers 43 bytes, leaving 171 free.

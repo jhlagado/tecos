@@ -1,10 +1,11 @@
 # Supervisor qualification
 
-I am qualifying the supervisor checkpoint `d4bc947` before extending interactive
-tool ownership. No production bytes have changed during this qualification work.
-The ROM remains `4c2e3f4fc9d08a90a7348e7b37079066c9bc65c39b802bbcca7f4b3233c3fa44`,
-16,252 bytes used and 132 free, with fixed workspace 1,480 and reference bare
-TPA 47,093 bytes. The registered ROM floor and TPA checks remain unchanged.
+I am qualifying the supervisor before extending interactive tool ownership.
+The completed baseline is `d09f825`, whose ROM used 16,252 bytes with 132 free.
+Its full run exposed a missing caller-IY scope on direct loads. Restoring the
+former staged-entry scope adds four bytes, giving 16,256 used and 128 free.
+Fixed workspace remains 1,480 and reference bare TPA 47,093. The registered
+ROM floor, TPA and stack limits remain unchanged.
 
 ## First full-suite attempt
 
@@ -45,19 +46,66 @@ The same checks also pass under the Node CLI test runner. Original card sizes,
 byte comparisons, failure inputs, guest timeouts and registered bounds are
 preserved. This focused result does not qualify the remaining suite.
 
+## Completed baseline and corrections
+
+The clean `d09f825` run completed all 100 files: 1,587 tests, 1,569 passed,
+18 failed and none skipped. It stayed within the 768 MB guard, peaking at
+767 MB. This is a complete failed baseline, not qualification of the fix.
+
+Fourteen failures used bare ECHO probes after ECHO moved into SHELL. A small
+test-only ECHO.COM now provides argument output where no shell is installed.
+Shell cases still use their built-in ECHO. The original command prefixes,
+127-character input bound, exact 128-byte record case and canary assertions
+remain. The COM's normal warm boot adds an expected blank between script
+lines. The legacy GLCD console check uses the native CON report and DIR.
+
+Two MON3 graphics checks exposed the missing IY restore. The direct path now
+saves and restores IY around file lookup, transfer and callbacks. The same
+register-parity assertions pass. The change adds two caller-stack bytes and
+29 T-states per load, without changing workspace or occupied service pages.
+The full stack census passes with BDOS 36/64, CCP 26/56, BIOS 18/48 and worker
+22/56 bytes. Callback depth is also checked relative to actual callback entry,
+separately from loader frames.
+
+One mutation test had depended on the low staged image making graphics
+workspace dirty. It now explicitly starts with nonzero RAM, preserving the
+same negative-control assertions. All 58 MON3 graphics checks pass. The last
+failure extracted a documentation comment from the former BIOS-entry layout.
+It now reads the comment above the actual HKBI14 wrapper, retaining the same
+wording assertions. No registered resource assertion has been relaxed.
+
+The corrected startup/reset run passes all 101 checks. The MON3, stack and
+command run passes all 99. Direct-loader and supervisor focused checks also
+pass, including the new IY regression. These overlapping focused runs do not
+replace a fresh full strict pass on the corrected checkpoint.
+
+The attempted 48 MB heap was too small for the reset fixtures. Qualification
+retains the proven 64 MB heap and unchanged 768 MB process-tree limit. Failed
+and interrupted logs remain alongside the passing evidence.
+
 ## Interactive ownership work
 
-I will next execute unchanged tool entries with a protected live caller and
-observe the actual return destination. TEA changes to a stack in its external
-workspace and Ctrl+Q restores its saved caller SP. Opening a project also writes
+Two new emulator checks execute unchanged tool entries with a synthetic
+foreground caller, an actual return frame and immutable 0100h..2FFFh
+sentinels. The TEA fixture project is at 4000h and the load bound at 6000h.
+TEA opens the editor, Ctrl+Q returns on the saved caller stack and an explicit
+coordinator pop then removes it. TBUG /S SUPV 0 opens stopped at a resident
+entry, then Q/Y reaches normal OS warm boot while retaining its allocation.
+The caller region and saved return word survive, but TBUG does not resume
+the caller. An explicit OS UNLOAD then restores the prior ceiling. Both checks pass. This is not a managed invocation implementation
+or proof of attaching to arbitrary suspended program registers.
+
+These observations match the entry and exit code. TEA changes to a stack in
+its external workspace and Ctrl+Q restores its saved caller SP. Opening a project also writes
 project bytes at that project's origin. TBUG's confirmed Q path restores its
 vectors and enters normal OS warm boot. A named COM launch uses BDOS 47 command
 chaining. These protocols need separate execution checks.
 
-The next adapter must preserve warm boot's flush and recovery work. The
-existing shell LINE hook is a candidate for arranging a normal resident
-continuation command after that work, rather than bypassing WBOOT. This is a
-design candidate, not an implemented or tested continuation mechanism.
+The proposed next contract is in [managed service lifecycle](service-lifecycle.md).
+I prefer explicit managed entry/return paths in the tools, retaining their
+standalone warm-boot behaviour. A shell-hook continuation remains an untested
+legacy-adapter candidate. It is not needed to justify bypassing OS flush and
+recovery work.
 
 I am keeping main, input pins and tool repositories unchanged. Independent
 correctness review and physical hardware validation remain separate gates.

@@ -284,11 +284,11 @@ test("KG67 mutant: a routine reading GBUF where MON-3 reads (VPORT)", async () =
 // session's cycles are the reference's and 78 T for each RST 18h.
 
 /** NAME on both sides to END ("return", or a symbol), R pinned for glcd-maze: { R, S, ref, ses }. */
-async function bothRuns(name, { svc, window } = {}) {
+async function bothRuns(name, { svc, window, machine } = {}) {
   const { bytes, symbols } = await realBuild(name);
   const ldar = name === "glcd-maze" ? ldarOf([...bytes]) : [];
   const ref = programReference(bytes, { ldar });
-  const ses = await programSession(bytes, { svc, ldar });
+  const ses = await programSession(bytes, { svc, ldar, machine });
   const end = (run, back) => {
     const at = window ? window.at(bytes, symbols) : back;
     const cycles = runToPc(run, at, window?.cycles ?? 2_000_000_000, `${name} to ${at.toString(16)}h`);
@@ -342,7 +342,9 @@ test("KG67 glcd-text", async () => {
 /** glcd-demo to HALT_LOOP, 4022h, in a window of 2,000,000 cycles. */
 async function glcdDemo(svc) {
   const loop = (b) => 0x4000 + b.findIndex((x, i) => x === 0x18 && b[i + 1] === 0xfe);
-  const run = await bothRuns("glcd-demo", { svc, window: { at: loop, cycles: 2_000_000 } });
+  // Explicitly dirty the workspace instead of depending on low staging to
+  // leave CLRBUF nonzero. A correct entry clears it before the program runs.
+  const run = await bothRuns("glcd-demo", { svc, machine: { ramFill: 0x5a }, window: { at: loop, cycles: 2_000_000 } });
   const { R, S, bytes } = run;
   assert.equal(loop(bytes), 0x4022, "HALT_LOOP at 4022h");
   assert.equal(R.rst18 + R.rst10 + S.rst18 + S.rst10, 0, "no RST on either side");

@@ -578,5 +578,7 @@
     "newAssemblyStyle": "strict pass for services/supv.asm, services/supv.inc and programs/SUPDEMO.ASM",
     "fullQualification": "Deferred, as documented at earlier branch checkpoints; these scoped runs do not constitute a full strict pass.",
     "independentReview": "Required before a later merge; no merge performed."
-  }
+  },
+  "checkpoint": "d4bc947123685aefa15263e3149ccb5a655975da",
+  "followup": "docs/qualification-recovery-evidence.json"
 }

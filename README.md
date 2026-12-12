@@ -69,6 +69,8 @@ npm test         # host and emulator tests, several minutes
 
 `npm run demo:supervisor` builds the optional [cooperative supervisor](docs/supervisor.md)
 and a disposable card under `build/supv/`. It leaves the starter card unchanged.
+The [lifecycle proposal](docs/service-lifecycle.md) describes the remaining managed
+entry, stack ownership and tool-return agreement.
 
 For strict qualification with a fresh process and retained log per test file,
 use `node tools/qualify.mjs build/qualification/run-name`. The

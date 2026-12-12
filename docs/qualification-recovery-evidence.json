@@ -1,0 +1,231 @@
+{
+  "status": "focused correction proof; fresh full strict qualification pending",
+  "baseline": {
+    "commit": "d09f8252ab849b49d320161b1cc23235d0c7750a",
+    "dirty": false,
+    "files": 100,
+    "tests": 1587,
+    "passed": 1569,
+    "failed": 18,
+    "skipped": 0,
+    "peakProcessTreeMb": 767,
+    "log": "build/direct-service-inputs/qualification-d09f825.log"
+  },
+  "rom": {
+    "used": 16256,
+    "free": 128,
+    "sha256": "35130b3104e0c0b5349a7947fa2154c35990d049bec6365b2925dcc9c9a3b6ba",
+    "originalMainUsed": 15770,
+    "branchDelta": 486,
+    "bridgeBaselineUsed": 16166,
+    "bridgeBytes": 86,
+    "callerIyScopeBytes": 4
+  },
+  "memory": {
+    "fixedWorkspace": 1480,
+    "referenceBareTpa": 47093,
+    "starterBareTpa": 47157,
+    "callerIyAdditionalStack": 2
+  },
+  "iyScope": {
+    "additionalTstates": 29,
+    "additionalMicrosecondsAt4MHz": 7.25
+  },
+  "fixedStacks": {
+    "bdos": {
+      "reserved": 64,
+      "deepest": 36
+    },
+    "ccp": {
+      "reserved": 56,
+      "deepest": 26
+    },
+    "bios": {
+      "reserved": 48,
+      "deepest": 18
+    },
+    "worker": {
+      "reserved": 56,
+      "deepest": 22
+    }
+  },
+  "supervisor": {
+    "imageBytes": 256,
+    "fileBytes": 268,
+    "pages": 1,
+    "pageSlack": 0,
+    "serviceWorkspaceBytes": 0,
+    "callerContextBytes": 55,
+    "performance": {
+      "native": {
+        "load": {
+          "pc": 48960,
+          "selector": 29,
+          "callerStackBytes": 22,
+          "cycles": 289717
+        },
+        "pop": {
+          "pc": 48960,
+          "selector": 285,
+          "callerStackBytes": 8,
+          "cycles": 3315
+        },
+        "fixedStacks": {
+          "bdos": {
+            "reserved": 64,
+            "deepest": 20,
+            "deepestPc": 63508
+          },
+          "ccp": {
+            "reserved": 56,
+            "deepest": 0,
+            "deepestPc": null
+          },
+          "bios": {
+            "reserved": 48,
+            "deepest": 0,
+            "deepestPc": null
+          },
+          "worker": {
+            "reserved": 56,
+            "deepest": 0,
+            "deepestPc": null
+          }
+        }
+      },
+      "session": {
+        "load": {
+          "pc": 46958,
+          "selector": 0,
+          "callerStackBytes": 28,
+          "cycles": 293301
+        },
+        "pop": {
+          "pc": 46991,
+          "selector": 0,
+          "callerStackBytes": 16,
+          "cycles": 6909
+        },
+        "fixedStacks": {
+          "bdos": {
+            "reserved": 64,
+            "deepest": 20,
+            "deepestPc": 63508
+          },
+          "ccp": {
+            "reserved": 56,
+            "deepest": 0,
+            "deepestPc": null
+          },
+          "bios": {
+            "reserved": 48,
+            "deepest": 0,
+            "deepestPc": null
+          },
+          "worker": {
+            "reserved": 56,
+            "deepest": 0,
+            "deepestPc": null
+          }
+        }
+      }
+    }
+  },
+  "focused": [
+    {
+      "directory": "build/qualification/canaries",
+      "dirty": true,
+      "files": [
+        "startup.test.mjs",
+        "reset.test.mjs"
+      ],
+      "tests": 101,
+      "passed": 101,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "directory": "build/qualification/index-and-stacks",
+      "dirty": true,
+      "files": [
+        "mon3-s3.test.mjs",
+        "stacks.test.mjs",
+        "commands.test.mjs"
+      ],
+      "tests": 99,
+      "passed": 99,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "directory": "build/qualification/interactive-lifetime",
+      "dirty": true,
+      "files": [
+        "supervisor-entry.test.mjs"
+      ],
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "directory": "build/qualification/recovery-final",
+      "dirty": true,
+      "files": [
+        "glcd-legacy.test.mjs",
+        "line-navigation.test.mjs",
+        "direct-service-z80.test.mjs",
+        "supervisor.test.mjs",
+        "supervisor-entry.test.mjs"
+      ],
+      "tests": 36,
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "interactive": [
+    {
+      "name": "TEA",
+      "base": 35584,
+      "workspace": 6740,
+      "opened": [
+        " 4000>RET           ",
+        "                    ",
+        "                    ",
+        "                    "
+      ],
+      "exit": "ordinary caller return",
+      "targetIntact": true,
+      "fileSha256": "b29d31eb9bad50a57f273c70fd9f8e42624fe1e2d588f89343e2b0379cea9df8"
+    },
+    {
+      "name": "TBUG",
+      "base": 36864,
+      "guestGap": 131,
+      "opened": [
+        "\u0004B746>PUSH IX      .",
+        " B748 PUSH HL      .",
+        " B749 POP IX       .",
+        " B74B LD BC,0037   ."
+      ],
+      "exit": "normal OS warm boot, not caller return",
+      "sp": 48193,
+      "residentOnExit": true,
+      "explicitUnloadRestoredTop": 46848,
+      "targetIntact": true,
+      "fileSha256": "73067db12efb78183d99a6ed89a7da0562f4975883612d0e1ec0c59053bc7862"
+    }
+  ],
+  "inputRevisions": {
+    "tea": "82cd9d3dd60ad1f1ad0121befc6cc2811bae4c8d",
+    "tbug": "661083cfb09265b5b2abfd852f384b5ca72d08c3",
+    "ted": "2b5cd566b4a990b72bcadb45ddcf4b7f1fbc2a72"
+  },
+  "limits": "Registered ROM, TPA and stack bounds unchanged; no managed invocation or physical hardware proof; independent review required before merge.",
+  "artifacts": {
+    "media": "passed",
+    "web": "passed",
+    "inputPins": "unchanged"
+  }
+}

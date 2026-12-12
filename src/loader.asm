@@ -1043,7 +1043,9 @@ svcFrame:
   ld a,(SVCBSY)
   or a
   jp nz,SLFAIL   ; no reads in a callback
+  push iy        ; save caller's IY
   call svcFind   ; direct records, A: too
+  pop iy         ; restore caller's IY
   ret c
   ld hl,VDVEC+1  ; VDP table page
   ld b,CMCRT

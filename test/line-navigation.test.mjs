@@ -9,8 +9,12 @@ import {boot,program,romFor,standardCard,volume,withShell} from './lib/fixtures.
 import {Machine} from './lib/machine.mjs';
 import {lineBuffer,lineCount,lineText,waitLine} from './lib/line.mjs';
 
+const ECHO=(await program('echo')).bytes;
+
 function fixture(shell=false,matrix=false){
- return boot(shell?withShell(standardCard()):standardCard(),{tms:matrix,matrix,width:80});
+ const card=standardCard();
+ if(!shell)volume(card,'A').write('ECHO.COM',ECHO);
+ return boot(shell?withShell(card):card,{tms:matrix,matrix,width:80});
 }
 
 function held(m){

@@ -86,6 +86,17 @@ function watchCallbacks(m) {
   return callbacks;
 }
 
+test('direct load preserves caller IY on success, malformed input and absent files', () => {
+  const damaged = fixture();
+  damaged[0] = 0;
+  const t = bench({ 'GOOD.SVC': fixture(), 'BAD.SVC': damaged });
+  for (const [name, carry] of [['GOOD.SVC', 0], ['BAD.SVC', 1], ['ABSENT.SVC', 1]]) {
+    t.m.cpu.cpu.iy = 0x5a37;
+    assert.equal(t.load(name).carry, carry, name);
+    assert.equal(t.m.cpu.cpu.iy, 0x5a37, `${name}: the staged entry's index scope is retained`);
+  }
+});
+
 test('executed record transfers retain 0100h, metadata tails, extra RAM and older owners through LIFO', () => {
   const first = fixture(), second = fixture({ image: 513, extra: 0 });
   const t = bench({ 'ONE.SVC': first, 'TWO.SVC': second });

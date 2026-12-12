@@ -8,5 +8,6 @@
   "src/svcfile.asm",
   "services/supv.asm",
   "services/supv.inc",
-  "programs/SUPDEMO.ASM"
+  "programs/SUPDEMO.ASM",
+  "test/programs/echo.asm"
 ]

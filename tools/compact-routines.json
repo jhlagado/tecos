@@ -1036,5 +1036,8 @@
     "failed",
     "resumed",
     "invoke"
+  ],
+  "test/programs/echo.asm": [
+    "start"
   ]
 }

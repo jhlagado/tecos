@@ -12,7 +12,7 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { gunzipSync } from "node:zlib";
 import { Machine } from "./lib/machine.mjs";
-import { ABI, MARKS, ROOT, TEST_CLOCK, VDP_SVC, marked as lastMark, service, romFor, startupFile, volume, SHELL_SVC } from "./lib/fixtures.mjs";
+import { ABI, MARKS, ROOT, TEST_CLOCK, VDP_SVC, marked as lastMark, service, program, romFor, startupFile, volume, SHELL_SVC } from "./lib/fixtures.mjs";
 import { makeSvc } from "../tools/lib/svc.mjs";
 import { createContainer, descriptorAt, headerChecksum, tableSum } from "../tools/lib/container.mjs";
 import { format } from "../tools/lib/format.mjs";
@@ -20,6 +20,7 @@ import { MUTANTS } from "./lib/coalesce.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const idx = (m) => Array.from({ length: 4 }, (_, d) => m.read(m.sym("DRVIDX") + d));
+const ECHO = (await program('echo')).bytes;
 const SAY = Uint8Array.from([0x1e, 0x43, 0x0e, 0x02, 0xcd, 0x05, 0x00, 0xc9]); // prints C and returns
 const DEFAULTS = [1, 2, 0, 0];
 const VOLUMES = [
@@ -556,9 +557,11 @@ test("a default drive within MNTDRV boots", () => {
 function startupCard(lines, more = {}) {
   const image = card();
   const system = volume(image, "SYSTEM");
+  system.write('ECHO.COM', ECHO);
   system.write("STARTUP.CMD", startupFile("ECHO #9"));
   system.write("9", MARKS[9]);
   const a = volume(image, "ALT");
+  if (!lines.includes('SHELL.SVC')) a.write('ECHO.COM', ECHO);
   a.write("STARTUP.CMD", startupFile(...lines));
   for (const [n, b] of Object.entries({ 3: MARKS[3], ...more })) a.write(n, b);
   return image;

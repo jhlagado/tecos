@@ -70,19 +70,21 @@ the existing scratch handling.
 
 The comparable branch baseline is `b6c983b`, after the BIOS-entry and shell
 command savings. The source, hashes and measurements are in
-`supervisor-evidence.json` and the earlier `rom-recovery-census.json`.
+`qualification-recovery-evidence.json`. The initial prototype and recovery
+checkpoints remain in `supervisor-evidence.json` and `rom-recovery-census.json`.
 
 | Account | Before | With bridge | Difference |
 | --- | ---: | ---: | ---: |
-| ROM used | 16,166 | 16,252 | +86 |
-| ROM free | 218 | 132 | -86 |
+| ROM used | 16,166 | 16,256 | +90 |
+| ROM free | 218 | 128 | -90 |
 | Fixed RAM workspace | 1,480 | 1,480 | 0 |
 | Reference bare TPA | 47,093 | 47,093 | 0 |
 | Starter bare TPA | 47,157 | 47,157 | 0 |
 
-The 128-byte ROM reserve remains intact, with four bytes above it. Compared
-with original main's 15,770-byte ROM and 614 free bytes, the whole branch now
-uses 482 more ROM bytes. No resource limit or input pin has been relaxed.
+The bridge costs 86 ROM bytes and restoring the former caller-IY scope costs
+another four. The 128-byte ROM reserve remains intact at its registered floor.
+Compared with original main's 15,770-byte ROM and 614 free bytes, the whole branch now
+uses 486 more ROM bytes. No resource limit or input pin has been relaxed.
 
 SUPV has 256 resident image bytes, one occupied page, zero page slack and no
 declared extra workspace. Its 268-byte file includes 12 relocation bytes that
@@ -94,10 +96,10 @@ it is not all supervisor code. Loading above an already page-aligned resident
 costs one page.
 
 For the same 130-byte child and cold child-file cache, native load takes
-289,688 T-states and session load 293,272: 3,584 more, about 0.90 ms at 4 MHz.
+289,717 T-states and session load 293,301: 3,584 more, about 0.90 ms at 4 MHz.
 Native removal takes 3,315 and session removal 6,909: 3,594 more, about 0.90 ms.
 The project stack watcher is active in this comparison. Caller-stack peaks,
-including the return word, are 20 versus 26 bytes for load and 8 versus 16
+including the return word, are 22 versus 28 bytes for load and 8 versus 16
 for removal. These are measured fixture paths, not universal callback bounds.
 The same comparison shows no increase in any fixed OS-stack peak. Existing
 callback allowances and stack reservations are unchanged.
@@ -156,9 +158,10 @@ ABI and registered-resource checks pass separately. The final supervisor rerun
 passes all 11 tests after the source formatting and full-target sentinel check.
 These reruns overlap with the affected tests and are not an additive test total.
 
-Comprehensive regression qualification remains deferred as recorded in
-`direct-service-z80.md`; a focused strict pass does not replace it. Before a
-later merge I need independent correctness review of the appended ABI, stack
+The complete `d09f825` strict run found 18 failed checks. The IY correction
+and current fixture/qualification evidence are recorded in
+`supervisor-qualification.md`. A focused pass does not replace a full pass on
+the corrected tree. Before a later merge I need independent correctness review of the appended ABI, stack
 capture, context lifetime and every failure exit, followed by complete required
 strict runs on the reviewed tree. Interactive tool workspace, command processor,
 stack and warm-boot ownership need explicit agreements before extending this

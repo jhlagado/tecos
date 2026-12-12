@@ -1153,7 +1153,7 @@ test("S2-13 docs", () => {
   }
   // The brief's comments: bios.asm's above BWRITE, abi.inc's opening.
   const bios = read("src/bios.asm");
-  const at = bios.indexOf("\n\nBWRITE:");
+  const at = bios.indexOf("\n\nHKBI14:");
   const bw = bios.slice(bios.lastIndexOf("\n\n", at - 1), at);
   assert.match(bw.replace(/\n; /g, " "), /A directory write's success includes card output/);
   assert.doesNotMatch(bw, /Write-through success/);
