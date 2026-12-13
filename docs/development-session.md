@@ -8,7 +8,7 @@ repositories retain their existing standalone builds.
 ## Reproduction
 
 Use sibling checkouts of Tecos on `direct-service-loader`, TEA on
-`managed-handoff` at `a5e8d3b`, TBUG on `managed-handoff` at `607cfe3`
+`managed-handoff` at `df329e9`, TBUG on `managed-handoff` at `607cfe3`
 and the TAS checkout matching TBUG's assembler hash. Follow each project's
 normal build prerequisites. From Tecos run these commands in order.
 
@@ -94,14 +94,43 @@ checks the saved checksum before accepting changes. Use trusted tools
 and leave the project files alone during a session. There is no file
 generation check. Only the published image is compared.
 
+## Changing the next character while stopped
+
+Boot a copy of `build/develop/patch.img`, recreated by
+`npm run test:develop`. The program prints ten characters. It
+preserves the loop counter around each BDOS call.
+
+1. Run `LIVE HELLO.ENV` and press Fn+5. Step once with Fn+8 to load B.
+2. Step through five iterations. In each iteration use Fn+8 four
+   times, Fn+7 once to step over CALL 0005, then Fn+8 twice.
+   Check for `AAAAA` on the console.
+3. Step once into the sixth iteration. Stop at 0103h on LD A,41.
+   Press Fn+2. In TEA press Down twice to reach that instruction.
+4. Press Enter, Backspace, 2 and Up. The LCD says **Patched. Ctrl+S F6**.
+   Press Ctrl+S to save the project, then Fn+6 to return to TBUG.
+   It should still be at 0103h, now showing LD A,42.
+5. Press Fn+5. The console should finish with `AAAAABBBBB`.
+   Quit with Q then Y. The next fresh run prints Bs from the start.
+
+A patch changes future execution only. TEA accepts the same opcode
+and length on an unlabelled instruction with no references. It permits
+unprefixed LD r,n including (HL), LD BC/DE/HL,nn and immediate ADD,
+ADC, SUB, SBC, AND, XOR, OR and CP. Ctrl+S also saves any runtime
+values adopted on return. This prevents the next comparison with
+disk from treating the patch as a guest change to code.
+
+For anything else, **End run? Y/N** asks before the operation.
+N or Esc drops the proposed change. Y ends execution even if the
+operation later fails. Use F5 to restart.
+
 ## Suspended execution
 
 Use the matched LIVEDEV v2 builds together. SHELL clears offset 55
 on each LIVE command. TBUG publishes S there for a valid stop. TEA
 sends R for resume or zero for restart. A new TBUG consumes R once.
-A replacement attempt, including a same-length edit, clears the stop.
-So do N at the data prompt and ending the program. Use F5 to run an edited, fault-free
-project again. Quit ends the session.
+TEA marks a pending immediate patch P until Ctrl+S succeeds and
+restores S. Confirming other edits, choosing N at the runtime data
+prompt or ending the program clears the stop. Quit ends the session.
 
 The stack stays in place. Both suspension and resume check PC inside
 the image, SP in 5F40h–5FFBh, the return to this debugger at 5FFBh,
@@ -153,13 +182,14 @@ A failed successor load stops after the predecessor has gone.
 | Build | Image bytes | Extra | Pages | Slack | Separate RAM |
 | --- | ---: | ---: | ---: | ---: | --- |
 | SHELL with LIVEDEV | 1,386 | 150 | 6 | 0 | 512 during session |
-| Managed TEA | 11,005 | 0 | 43 | 3 | 6,740 below image |
+| Managed TEA | 11,231 | 0 | 44 | 33 | 6,740 below image |
 | Managed TBUG | 9,459 | 0 | 37 | 13 | Guest jump and stack below session |
 
-TEA saves 97 image bytes and one page over standalone. TBUG saves
+TEA uses 129 more image bytes than standalone in the same 44 pages.
+TBUG saves
 407 bytes and two pages. They alternate. The ROM stays at 16,252
 bytes used and 132 free. A VDP card starts at B000h after the residents.
-TEA takes the ceiling to 8500h and work starts at 6AACh. TBUG takes it
+TEA takes the ceiling to 8400h and work starts at 69ACh. TBUG takes it
 to 8B00h. With GLCD each of those addresses is a page lower.
 
 The editable range is 0100h–5EFFh, **24,064 bytes**. The 256 bytes from
@@ -186,10 +216,8 @@ the program.
    before any integration decision.
 2. **Broader stop coverage.** Qualify device state and interrupt
    assumptions before extending this agreement to other programs.
-3. **Edits during a stop.** Distinguish saved instructions from mutable
-   guest data. Track changed ranges and relocated labels, return addresses
-   and breakpoints. Refuse ambiguous resume and offer restart. Verify both
-   a same-size patch and an edit that moves the next instruction.
+3. **Edit boundary.** Keep the immediate-only rule. Exclude relocating
+   a suspended program or interpreting saved pointers.
 4. **Symbols and additional tools.** Qualify TEAX separately, match
    TBG v3, TAS and TBUG, reject stale files and test export and import
    without overwrite. Decide what managed help, breakpoints, command

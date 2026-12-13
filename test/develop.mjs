@@ -58,7 +58,7 @@ test('edit, save, debug RAM, return, edit again, quit and reopen without a COM',
   });
   // The TEA stack follows a 129-byte line buffer and saved SP. TBUG's
   // command stack ends at VarEnd. Track only while a child owns execution.
-  const editorTop = root - 43 * 256 - 6740 + 129 + 2 + 128;
+  const editorTop = root - 44 * 256 - 6740 + 129 + 2 + 128;
   const debugTop = root - 37 * 256 + Buffer.from(disk.read('TBUG.SVC')).readUInt16LE(6);
   let teaDepth = 0, debugDepth = 0, guestDepth = 0;
   let depth = 0, back, saved, tool;
@@ -165,14 +165,14 @@ test('TEA checks external workspace before taking its private stack', () => {
   pad[3] = 1;
   pad.set(Buffer.from('PAD     '), 17);
   pad.set([0xaf, 0x21, 0, 0, 0xc9, 0xb7, 0xc9], 25);
-  // B000h minus nine pages and 43 TEA pages gives 7C00h.
+  // B000h minus eight pages and 44 TEA pages gives 7C00h.
   // Subtracting 6,740 bytes would put work at 61ACh inside the stop record.
-  pad[9] = 8;
+  pad[9] = 7;
   disk.write('PAD.SVC', packSvc(pad, { INIT: 0x119, REMOVE: 0x11e }, []).file);
   const m = machine(image);
   m.command('PAD.SVC');
   const root = owner(m);
-  assert.equal(root, 0xa700);
+  assert.equal(root, 0xa800);
   assert.match(m.command('LIVE HELLO.ENV'), /LIVE failed/);
   assert.equal(owner(m), root);
   assert.equal(word(m, 6), root);
@@ -442,7 +442,7 @@ test('adopt a changed counter, edit, increment again and recover it after reboot
   });
   const m = machine(image), root = owner(m);
   const counter = () => [...bytes(m, 0x17f, 2)];
-  const top = root - 43 * 256 - 6740 + 129 + 2 + 128;
+  const top = root - 44 * 256 - 6740 + 129 + 2 + 128;
   let depth = 0;
   const step = m.step.bind(m);
   m.step = () => {
@@ -526,7 +526,7 @@ test('a mismatched return length or damaged saved record cannot replace RAM', ()
     // Inject the returning context at the public managed entry, after
     // LIVE has initialised its empty session. No emulator disk cache edits.
     const svc = Buffer.from(disk.read('TEA.SVC'));
-    const entry = root - 43 * 256 + svc.readUInt16LE(36);
+    const entry = root - 44 * 256 + svc.readUInt16LE(36);
     const step = m.step.bind(m);
     let injected = false;
     m.step = () => {
@@ -698,7 +698,7 @@ test('resume matches uninterrupted execution for both banks, flags, DMA and page
   assert.deepEqual(run(true), control);
 });
 
-test('an edit, even without a length change, rules out the previous stop', () => {
+test('a patch to an executed instruction leaves the stopped register alone', () => {
   const m = machine(card());
   open(m);
   press(m, 25, 2);
@@ -709,11 +709,18 @@ test('an edit, even without a length change, rules out the previous stop', () =>
   press(m, 21, 2, 20_000_000);
   assert.match(rows(m), /F6 resume/);
   edit(m, 2);
+  assert.match(rows(m), /Patched/);
   press(m, 25, 2);
   assert.equal(name(m), 'TEA');
-  assert.match(rows(m), /No stop/);
-  press(m, 24, 2, 20_000_000);
-  assert.match(rows(m), /0100>LD A,42/);
+  assert.match(rows(m), /Ctrl\+S F6/);
+  press(m, 54, 1, 12_000_000);
+  assert.match(rows(m), /F6 resume/);
+  press(m, 25, 2, 20_000_000);
+  assert.match(rows(m), /0102>LD E,A/);
+  press(m, 24, 2, 3_000_000);
+  assert.ok(m.text().endsWith('A'));
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /LD A,42/);
   assert.deepEqual(m.violations, []);
 });
 
@@ -774,7 +781,7 @@ test('SHELL refuses a v1 tool and an old context cannot enter a v2 tool', () => 
       disk.write('TEA.SVC', svc);
     }
     const m = machine(image), root = owner(m);
-    const entry = root - 43 * 256 + svc.readUInt16LE(36);
+    const entry = root - 44 * 256 + svc.readUInt16LE(36);
     const step = m.step.bind(m);
     let entered = false;
     m.step = () => {
@@ -790,4 +797,136 @@ test('SHELL refuses a v1 tool and an old context cannot enter a v2 tool', () => 
     assert.equal(owner(m), root);
     assert.deepEqual(m.violations, []);
   }
+});
+
+test('patch an immediate at the stopped PC halfway through ten iterations', () => {
+  const image = card(), disk = volume(image, 'A');
+  writeProject(disk, (_, add) => {
+    for (const line of ['  LD B,0A', 'LOOP: PUSH BC', '  LD A,41', '  LD E,A',
+      '  LD C,02', '  CALL 0005', '  POP BC', '  DJNZ LOOP', '  RET']) add(line);
+  });
+  const path = join(dirname(cardPath), 'patch.img');
+  writeFileSync(path, image);
+  const m = machine(image), root = owner(m);
+  open(m);
+  const original = bytes(m, 0x100, 15);
+  press(m, 24, 2, 20_000_000);
+  press(m, 27, 2);
+  for (let i = 0; i < 5; i++) {
+    for (const key of [27, 27, 27, 27, 26, 27, 27]) press(m, key, 2);
+  }
+  press(m, 27, 2); // PUSH BC on iteration six.
+  assert.match(rows(m), /0103>LD A,41/);
+  assert.ok(m.text().endsWith('AAAAA'), m.text());
+  const frame = bytes(m, 0x5ff9, 4);
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /F6 resume/);
+  assert.equal(word(m, 0x6100), 0x103);
+  assert.equal(m.read(0x6107), 5);
+  press(m, 4);
+  press(m, 4);
+  assert.match(rows(m), /0103>LD A,41/);
+  press(m, 10);
+  press(m, 8);
+  press(m, 21);
+  press(m, 3, undefined, 3_000_000);
+  assert.match(rows(m), /Patched/);
+  original[4] = 0x42;
+  assert.deepEqual(bytes(m, 0x100, 15), original);
+  press(m, 54, 1, 12_000_000);
+  assert.match(rows(m), /F6 resume/);
+  press(m, 25, 2, 20_000_000);
+  assert.match(rows(m), /0103>LD A,42/);
+  assert.deepEqual(bytes(m, 0x5ff9, 4), frame);
+  press(m, 24, 2, 3_000_000);
+  assert.match(rows(m), /Program ended/);
+  assert.ok(m.text().endsWith('AAAAABBBBB'), m.text());
+  press(m, 52);
+  press(m, 60);
+  m.runUntil(() => m.ready(), 30_000_000, 'quit');
+  assert.equal(owner(m), root);
+  assert.deepEqual(m.violations, []);
+  const fresh = machine(image);
+  open(fresh);
+  assert.deepEqual(bytes(fresh, 0x100, 15), original);
+});
+
+test('end-run warning precedes mutations and N preserves the stopped program', () => {
+  const image = card(), disk = volume(image, 'A'), m = machine(image);
+  open(m);
+  press(m, 24, 2, 20_000_000);
+  press(m, 27, 2);
+  press(m, 21, 2, 20_000_000);
+  const original = bytes(m, 0x100, 9), stop = bytes(m, 0x6100, 197);
+  const files = () => ['TEA', 'LIN', 'REF', 'SYM'].map(ext => Buffer.from(disk.read('HELLO.' + ext)));
+  const saved = files();
+  const changedOpcode = () => {
+    press(m, 10);
+    for (let i = 0; i < 4; i++) press(m, 8);
+    press(m, 37, 0); // B in place of A.
+    for (const key of [15, 23, 20, 3]) press(m, key);
+  };
+  const insert = () => {
+    press(m, 10, 1);
+    press(m, 39, 0);
+    press(m, 6); // Complete DAA.
+    press(m, 3);
+  };
+  for (const action of [changedOpcode, insert, ...[60, 59, 57].map(key => () => press(m, key, 1))]) {
+    action();
+    assert.match(rows(m), /End run\? Y\/N/);
+    assert.deepEqual(bytes(m, 0x100, 9), original);
+    press(m, 49);
+    assert.match(rows(m), /0100>LD A,41/);
+    assert.deepEqual(bytes(m, 0x100, 9), original);
+    assert.deepEqual(bytes(m, 0x6100, 197), stop);
+    assert.deepEqual(files(), saved);
+  }
+  press(m, 25, 2, 20_000_000);
+  assert.match(rows(m), /0102>LD E,A/);
+  press(m, 21, 2, 20_000_000);
+  changedOpcode();
+  assert.match(rows(m), /End run\? Y\/N/);
+  press(m, 60, undefined, 3_000_000);
+  assert.match(rows(m), /0100>LD B,41/);
+  press(m, 25, 2);
+  assert.match(rows(m), /No stop/);
+  press(m, 24, 2, 20_000_000);
+  assert.match(rows(m), /0100>LD B,41/);
+  assert.deepEqual(m.violations, []);
+});
+
+test('literal word and arithmetic patches keep the stop, named fields and data warn', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), (_, add) => {
+    for (const line of ['  LD HL,1234', '  CP 41', '  LD SP,5FFB', '  DB 3E,41',
+      'HERE: LD A,41', '  LD HL,HERE', '  RET']) add(line);
+  });
+  const m = machine(image);
+  open(m);
+  press(m, 24, 2, 20_000_000);
+  press(m, 21, 2, 20_000_000);
+  const changeDigit = () => {
+    press(m, 10);
+    press(m, 8);
+    press(m, 21);
+    press(m, 4, undefined, 3_000_000);
+  };
+  changeDigit();
+  assert.match(rows(m), /Patched/);
+  assert.equal(word(m, 0x101), 0x1232);
+  changeDigit();
+  assert.match(rows(m), /Patched/);
+  assert.equal(m.read(0x104), 0x42);
+  for (let i = 0; i < 4; i++) {
+    changeDigit();
+    assert.match(rows(m), /End run\? Y\/N/);
+    press(m, 12); // Esc cancels.
+    press(m, 4);
+  }
+  press(m, 54, 1, 12_000_000);
+  assert.match(rows(m), /F6 resume/);
+  press(m, 25, 2, 20_000_000);
+  assert.match(rows(m), /0100>LD HL,1232/);
+  assert.deepEqual(m.violations, []);
 });
