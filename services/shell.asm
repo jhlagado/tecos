@@ -620,11 +620,11 @@ ERRMSG:
 ; The shell's keywords, each zero-ended
 ; with its handler.
 
+; The development build activates
+; lines prefixed with ;LIVE.
 SHTAB:
-%IF typeof V_LIVE != "undefined"
-  DB "LIVE",0
-  DW liveCmd
-%ENDIF
+;LIVE   DB "LIVE",0
+;LIVE   DW liveCmd
   DB "ECHO",0
   DW cmdEcho
   DB "CLS",0
@@ -648,9 +648,7 @@ SHTAB:
 %INCLUDE "shellio.asm"
 %INCLUDE "shellovl.asm"
 
-%IF typeof V_LIVE != "undefined"
-%INCLUDE "live.inc"
-%ENDIF
+;LIVE %INCLUDE "live.inc"
 
 IMGEND:
 
@@ -741,16 +739,12 @@ OVNREC:   DB    0
   jp CMDERA      ; ERA and DEL
   jp CMDREN
   jp CMDTYPE
-%IF typeof V_LIVE != "undefined"
-  jp liveRead    ; LIVE setup only
-%ENDIF
+;LIVE   jp liveRead    ; LIVE setup only
 
 %INCLUDE "shelldir.asm"
 %INCLUDE "shellcmd.asm"
 
-%IF typeof V_LIVE != "undefined"
-%INCLUDE "route.inc"
-%ENDIF
+;LIVE %INCLUDE "route.inc"
 
 OVEND:
 

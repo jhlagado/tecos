@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { boot, volume, GLCD_SYMBOLS } from './lib/fixtures.mjs';
+import { boot, volume, GLCD_SYMBOLS, ROOT, SHELL_SVC } from './lib/fixtures.mjs';
 import { shell, colours } from '../tools/supervisor.mjs';
 
 const card = () => new Uint8Array(readFileSync(new URL('../build/supv/live.img', import.meta.url)));
@@ -162,4 +162,20 @@ for (const display of ['glcd', 'vdp']) test('SHELL keeps earlier services throug
   assert.equal(word(m, 6), root);
   assert.match(m.command('SERVICES'), vdp ? /ONE 1\r\nVDP 3\r\nSHELL 6/ : /GLCD 4\r\nSHELL 6/);
   assert.deepEqual(m.violations, []);
+});
+
+test('distribution TAS builds the ordinary SHELL and LIVE remains opt-in', async () => {
+  const { assembleShell } = await import('../tools/lib/tas-distribution.mjs');
+  const { tasAssembler } = await import('../tools/lib/tas-rom.mjs');
+  const { makeSvc } = await import('../tools/lib/svc.mjs');
+  const shipped = Buffer.from(await assembleShell(ROOT, await tasAssembler()));
+  assert.deepEqual(shipped, Buffer.from(SHELL_SVC));
+  assert.equal(shipped.includes('LIVE\0'), false);
+  assert.ok(Buffer.from(shell.file).includes('LIVE\0'));
+  assert.equal(base, 0x7900);
+  const dev = await makeSvc(ROOT + '/services/shell.asm', {
+    work: ROOT + '/build/supv', defs: { V_LIVE: 0, V_DEV: 1 },
+  });
+  assert.equal(dev.symbols.LIVEBASE + 256, 0x6000);
+  assert.ok(Buffer.from(dev.file).includes('LIVE\0'));
 });

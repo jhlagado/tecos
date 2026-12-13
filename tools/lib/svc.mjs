@@ -95,7 +95,10 @@ export function includedFiles(source) {
  * an execution record's entry carry a fixup, for the test of the ROM's refusal.
  */
 export async function makeSvc(source, { defs = {}, deps = [], raw = {}, work, reloc = "delta", relocatedEntry = false }) {
-  const text = readFileSync(source, "utf8");
+  let text = readFileSync(source, "utf8");
+  // Distribution TAS sees plain SHELL source. Activate development lines
+  // before checking interfaces and expanding their includes.
+  if (defs.V_LIVE !== undefined && basename(source).toLowerCase() === "shell.asm") text = text.replace(/^;LIVE /gm, "");
   checkInterfaces(text, basename(source));
   mkdirSync(work, { recursive: true });
   const equ = [...Object.entries(defs), ...Object.entries(raw)].filter(([k, v]) => k.length <= 8 && !k.startsWith("V_") && typeof v === "number");
