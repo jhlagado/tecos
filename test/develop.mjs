@@ -58,7 +58,7 @@ test('edit, save, debug RAM, return, edit again, quit and reopen without a COM',
   });
   // The TEA stack follows a 129-byte line buffer and saved SP. TBUG's
   // command stack ends at VarEnd. Track only while a child owns execution.
-  const editorTop = root - 44 * 256 - 6740 + 129 + 2 + 128;
+  const editorTop = root - 45 * 256 - 6740 + 129 + 2 + 128;
   const debugTop = root - 37 * 256 + Buffer.from(disk.read('TBUG.SVC')).readUInt16LE(6);
   let teaDepth = 0, debugDepth = 0, guestDepth = 0;
   let depth = 0, back, saved, tool;
@@ -165,14 +165,14 @@ test('TEA checks external workspace before taking its private stack', () => {
   pad[3] = 1;
   pad.set(Buffer.from('PAD     '), 17);
   pad.set([0xaf, 0x21, 0, 0, 0xc9, 0xb7, 0xc9], 25);
-  // B000h minus eight pages and 44 TEA pages gives 7C00h.
+  // B000h minus seven pages and 45 TEA pages gives 7C00h.
   // Subtracting 6,740 bytes would put work at 61ACh inside the stop record.
-  pad[9] = 7;
+  pad[9] = 6;
   disk.write('PAD.SVC', packSvc(pad, { INIT: 0x119, REMOVE: 0x11e }, []).file);
   const m = machine(image);
   m.command('PAD.SVC');
   const root = owner(m);
-  assert.equal(root, 0xa800);
+  assert.equal(root, 0xa900);
   assert.match(m.command('LIVE HELLO.ENV'), /LIVE failed/);
   assert.equal(owner(m), root);
   assert.equal(word(m, 6), root);
@@ -186,7 +186,7 @@ test('the last record below 5F00h fits without touching the guest stack allowanc
   const m = machine(image);
   m.write(0x5f00, 0xa5);
   m.type('LIVE HELLO.ENV\r');
-  m.runUntil(() => m.read(0x5eff) === 0x41 && rows(m).includes('0100>'), 300_000_000, 'exact fit');
+  m.runUntil(() => m.read(0x5eff) === 0x41 && rows(m).includes('ORG 0100'), 300_000_000, 'exact fit');
   assert.equal(name(m), 'TEA');
   assert.equal(m.read(0x5f00), 0xa5);
   assert.deepEqual(m.violations, []);
@@ -244,7 +244,9 @@ test('managed TEA keeps clipboard, address search and completion', () => {
   assert.deepEqual(bytes(m, 256, 4), Buffer.from([0x3e, 0x41, 0x3e, 0x41]));
   press(m, 41, 1); // Ctrl+F.
   for (const key of [20, 19, 23, 10]) press(m, key); // 104, Enter.
+  press(m, 23, 2); // F4 shows addresses.
   assert.match(rows(m), /0104>LD E,A/);
+  press(m, 23, 2);
   press(m, 10, 1); // Ctrl+Enter inserts a line.
   press(m, 39, 0); // D
   press(m, 6); // Right completes the mnemonic.
@@ -442,7 +444,7 @@ test('adopt a changed counter, edit, increment again and recover it after reboot
   });
   const m = machine(image), root = owner(m);
   const counter = () => [...bytes(m, 0x17f, 2)];
-  const top = root - 44 * 256 - 6740 + 129 + 2 + 128;
+  const top = root - 45 * 256 - 6740 + 129 + 2 + 128;
   let depth = 0;
   const step = m.step.bind(m);
   m.step = () => {
@@ -469,7 +471,9 @@ test('adopt a changed counter, edit, increment again and recover it after reboot
     if (run === 1) {
       // Replace a padding NOP with DAA via the real editor.
       for (let i = 0; i < 5; i++) press(m, 4);
+      press(m, 23, 2); // F4 shows addresses.
       assert.match(rows(m), /0107>NOP/);
+      press(m, 23, 2);
       press(m, 10);
       for (let i = 0; i < 3; i++) press(m, 8);
       press(m, 39, 0);
@@ -526,7 +530,7 @@ test('a mismatched return length or damaged saved record cannot replace RAM', ()
     // Inject the returning context at the public managed entry, after
     // LIVE has initialised its empty session. No emulator disk cache edits.
     const svc = Buffer.from(disk.read('TEA.SVC'));
-    const entry = root - 44 * 256 + svc.readUInt16LE(36);
+    const entry = root - 45 * 256 + svc.readUInt16LE(36);
     const step = m.step.bind(m);
     let injected = false;
     m.step = () => {
@@ -557,7 +561,7 @@ test('the final byte of a full managed project can change and be adopted', () =>
   const m = machine(image);
   m.write(0x5f00, 0xa5);
   m.type('LIVE HELLO.ENV\r');
-  const ready = () => rows(m).includes('0100>DB');
+  const ready = () => rows(m).includes('> DB');
   m.runUntil(ready, 300_000_000, 'full project');
   wait(m, 500_000);
   press(m, 24, 2);
@@ -781,7 +785,7 @@ test('SHELL refuses a v1 tool and an old context cannot enter a v2 tool', () => 
       disk.write('TEA.SVC', svc);
     }
     const m = machine(image), root = owner(m);
-    const entry = root - 44 * 256 + svc.readUInt16LE(36);
+    const entry = root - 45 * 256 + svc.readUInt16LE(36);
     const step = m.step.bind(m);
     let entered = false;
     m.step = () => {
@@ -825,7 +829,9 @@ test('patch an immediate at the stopped PC halfway through ten iterations', () =
   assert.equal(m.read(0x6107), 5);
   press(m, 4);
   press(m, 4);
+  press(m, 23, 2); // F4 shows addresses.
   assert.match(rows(m), /0103>LD A,41/);
+  press(m, 23, 2);
   press(m, 10);
   press(m, 8);
   press(m, 21);
@@ -882,7 +888,9 @@ test('end-run warning precedes mutations and N preserves the stopped program', (
     assert.match(rows(m), /End run\? Y\/N/);
     assert.deepEqual(bytes(m, 0x100, 9), original);
     press(m, 49);
+    press(m, 23, 2); // F4 shows addresses.
     assert.match(rows(m), /0100>LD A,41/);
+    press(m, 23, 2);
     assert.deepEqual(bytes(m, 0x100, 9), original);
     assert.deepEqual(bytes(m, 0x6100, 197), stop);
     assert.deepEqual(files(), saved);
@@ -893,7 +901,9 @@ test('end-run warning precedes mutations and N preserves the stopped program', (
   longerInstruction();
   assert.match(rows(m), /End run\? Y\/N/);
   press(m, 60, undefined, 3_000_000);
+  press(m, 23, 2); // F4 shows addresses.
   assert.match(rows(m), /0100>LD BC,0041/);
+  press(m, 23, 2);
   press(m, 25, 2);
   assert.match(rows(m), /No stop/);
   press(m, 24, 2, 20_000_000);
@@ -988,5 +998,67 @@ test('swap POP for PUSH on a labelled line and execute it on the original stack'
   assert.equal(word(m, 0x5ffb), exit);
   press(m, 24, 2, 3_000_000);
   assert.match(rows(m), /Program ended/);
+  assert.deepEqual(m.violations, []);
+});
+
+test('TEA source view, addresses and selection survive a debugger round trip', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), (_, add) => {
+    for (const line of ['START: LD A,41', '  LD E,A', '  RET']) add(line);
+  });
+  const m = machine(image);
+  open(m);
+  const code = bytes(m, 256, 4);
+  const display = () => rows(m).match(/.{20}/g).map(row => row.trimEnd());
+  assert.deepEqual(display(), ['   ORG 0100', ' >START:', ' > LD A,41', '   LD E,A']);
+  press(m, 23, 2);
+  assert.deepEqual(display(), [' 0100>START:', ' 0100>LD A,41', ' 0102 LD E,A', ' 0103 RET']);
+  press(m, 4, 0); // Shift+Down marks both lines.
+  press(m, 23, 2);
+  assert.deepEqual(display(), ['* START:', '*  LD A,41', '*> LD E,A', '   RET']);
+  press(m, 23, 2);
+  assert.match(rows(m), /\*0102>LD E,A/);
+  press(m, 24, 2, 20_000_000);
+  assert.equal(name(m), 'TBUG');
+  assert.match(rows(m), /0100>LD A,41/);
+  press(m, 21, 2, 20_000_000);
+  assert.equal(name(m), 'TEA');
+  assert.match(rows(m), /0102>LD E,A/);
+  assert.match(rows(m), /F6 resume/);
+  press(m, 23, 2);
+  assert.match(rows(m), /> LD E,A/);
+  assert.deepEqual(bytes(m, 256, 4), code);
+  press(m, 23, 2);
+  press(m, 52, 1, 12_000_000);
+  m.runUntil(() => m.ready(), 30_000_000, 'editor quit');
+  open(m);
+  assert.equal(display()[0], '   ORG 0100');
+  assert.equal(display()[1], ' >START:');
+  assert.deepEqual(m.violations, []);
+});
+
+test('editing and Find keep the cursor inside their own fields in both views', () => {
+  const m = machine(card());
+  open(m);
+  const lcd = m.tec1g.state.lcdCtrl;
+  for (const width of [18, 14]) {
+    press(m, 10, 1); // Insert before the first line.
+    assert.equal(lcd.lcdAddr, 0x80 + 20 - width);
+    for (let i = 0; i < width - 1; i++) press(m, 20);
+    assert.equal(lcd.lcdAddr, 0x80 + 19);
+    press(m, 21);
+    assert.equal(lcd.lcdAddr, 0x80 + 19);
+    assert.equal(rows(m).slice(20 - width, 20), '1'.repeat(width - 2) + '2 ');
+    const before = rows(m);
+    press(m, 23, 2); // F4 is ignored during entry.
+    assert.equal(rows(m), before);
+    press(m, 12);
+    press(m, 41, 1); // Ctrl+F uses its own six-cell prefix.
+    press(m, 20);
+    assert.equal(lcd.lcdAddr, 0x80 + 0x54 + 7);
+    press(m, 12);
+    press(m, 23, 2);
+  }
+  assert.equal(m.read(0x100), 0x3e);
   assert.deepEqual(m.violations, []);
 });

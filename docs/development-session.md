@@ -8,7 +8,7 @@ repositories retain their existing standalone builds.
 ## Reproduction
 
 Use sibling checkouts of Tecos on `direct-service-loader`, TEA on
-`managed-handoff` at `806a1a8`, TBUG on `managed-handoff` at `607cfe3`
+`managed-handoff` at `a507411`, TBUG on `managed-handoff` at `607cfe3`
 and the TAS checkout matching TBUG's assembler hash. Follow each project's
 normal build prerequisites. From Tecos run these commands in order.
 
@@ -30,13 +30,20 @@ VDP or GLCD. Use the character LCD for the editor and debugger.
 
 1. Type `SERVICES` and note the resident list. Try `TYPE HELLO.ENV`
    and then `LIVE HELLO.ENV`.
-2. The first line should show `LD A,41`. Press Enter, Backspace, 2 and
+2. Look for `ORG 0100` above `LD A,41`. Press Enter, Backspace, 2 and
    Up to commit `LD A,42`. Fn+5 saves and enters TBUG at 0100h.
 3. Fn+8 steps to 0102h. Fn+5 runs through the BDOS call. The program
    prints B and the LCD shows that the program ended.
 4. Fn+2 returns to TEA. Repeat the edit with 3. Ctrl+Q saves and leaves.
 5. Reopen with `LIVE HELLO.ENV`. Check `LD A,43`. Fn+5 enters TBUG.
    Press Q and confirm with Y. `SERVICES` should match the original list.
+
+In TEA, press **Fn+4** (F4 in Workbench) while browsing to show
+addresses. Press it again to restore the indented listing. The
+selection and marks stay in place. The origin above the first line
+is read-only and disappears when editing or moving down. Source view
+gives an edit 18 columns, a label 18 and an instruction 17. Address
+view gives each 14. TBUG continues to show its own addresses.
 
 F9 exports a COM separately. The demonstration starts with no HELLO.COM.
 Fn+2 returns the program to TEA. When only literal DB or DW data
@@ -146,7 +153,12 @@ The second page holds 197 bytes at 6100h–61C4h. Offsets 0–24 hold
 PC, SP, AF, BC, DE, HL, IX, IY, alternate AF, BC, DE, HL and I.
 Offset 25 holds DI or EI, 26–27 the DMA address, 28–30 the drive,
 user and error mode, 31–32 the image end and 33–196 the guest bytes
-from 005Ch through 00FFh. The remaining 59 bytes are unused.
+from 005Ch through 00FFh. TEA uses 61C5h for the view (one for
+source and zero for addresses) and 61C6h–61C9h for the top and selected
+line numbers in little-endian order. That leaves 54 bytes unused.
+TEA restores the position and view after a swap. A fresh LIVE
+command starts in source view on the first line. Horizontal scroll
+and a marked range stay local to one visit.
 
 This is a cooperative pause between instructions. The refresh counter,
 changes to interrupt mode, hardware state, open file transactions,
@@ -186,13 +198,15 @@ A failed successor load stops after the predecessor has gone.
 | Build | Image bytes | Extra | Pages | Slack | Separate RAM |
 | --- | ---: | ---: | ---: | ---: | --- |
 | SHELL with LIVEDEV | 1,386 | 150 | 6 | 0 | 512 during session |
-| Managed TEA | 11,223 | 0 | 44 | 41 | 6,740 below image |
+| Managed TEA | 11,414 | 0 | 45 | 106 | 6,740 below image |
 | Managed TBUG | 9,459 | 0 | 37 | 13 | Guest jump and stack below session |
 
-TEA uses 121 more image bytes than standalone in the same 44 pages.
+Source view and position retention add 191 bytes to the previous
+managed image of 11,223 bytes. This costs one more 256-byte page.
+The session and editor workspace allocations are unchanged.
 TBUG saves 407 bytes and two pages. They alternate. The ROM stays at 16,252
 bytes used and 132 free. A VDP card starts at B000h after the residents.
-TEA takes the ceiling to 8400h and work starts at 69ACh. TBUG takes it
+TEA takes the ceiling to 8300h and work starts at 68ACh. TBUG takes it
 to 8B00h. With GLCD each of those addresses is a page lower.
 
 The editable range is 0100h–5EFFh, **24,064 bytes**. The 256 bytes from
