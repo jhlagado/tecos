@@ -852,7 +852,11 @@ test('patch an immediate at the stopped PC halfway through ten iterations', () =
 });
 
 test('end-run warning precedes mutations and N preserves the stopped program', () => {
-  const image = card(), disk = volume(image, 'A'), m = machine(image);
+  const image = card(), disk = volume(image, 'A');
+  writeProject(disk, (_, add) => {
+    for (const line of ['  LD A,41', 'SHOW: LD E,A', '  RET', '  JP SHOW']) add(line);
+  });
+  const m = machine(image);
   open(m);
   press(m, 24, 2, 20_000_000);
   press(m, 27, 2);
@@ -860,10 +864,11 @@ test('end-run warning precedes mutations and N preserves the stopped program', (
   const original = bytes(m, 0x100, 9), stop = bytes(m, 0x6100, 197);
   const files = () => ['TEA', 'LIN', 'REF', 'SYM'].map(ext => Buffer.from(disk.read('HELLO.' + ext)));
   const saved = files();
-  const changedOpcode = () => {
+  const longerInstruction = () => {
     press(m, 10);
     for (let i = 0; i < 4; i++) press(m, 8);
-    press(m, 37, 0); // B in place of A.
+    press(m, 37, 0); // LD BC,41 is one byte longer.
+    press(m, 38, 0);
     for (const key of [15, 23, 20, 3]) press(m, key);
   };
   const insert = () => {
@@ -872,7 +877,7 @@ test('end-run warning precedes mutations and N preserves the stopped program', (
     press(m, 6); // Complete DAA.
     press(m, 3);
   };
-  for (const action of [changedOpcode, insert, ...[60, 59, 57].map(key => () => press(m, key, 1))]) {
+  for (const action of [longerInstruction, insert, ...[60, 59, 57].map(key => () => press(m, key, 1))]) {
     action();
     assert.match(rows(m), /End run\? Y\/N/);
     assert.deepEqual(bytes(m, 0x100, 9), original);
@@ -885,18 +890,19 @@ test('end-run warning precedes mutations and N preserves the stopped program', (
   press(m, 25, 2, 20_000_000);
   assert.match(rows(m), /0102>LD E,A/);
   press(m, 21, 2, 20_000_000);
-  changedOpcode();
+  longerInstruction();
   assert.match(rows(m), /End run\? Y\/N/);
   press(m, 60, undefined, 3_000_000);
-  assert.match(rows(m), /0100>LD B,41/);
+  assert.match(rows(m), /0100>LD BC,0041/);
   press(m, 25, 2);
   assert.match(rows(m), /No stop/);
   press(m, 24, 2, 20_000_000);
-  assert.match(rows(m), /0100>LD B,41/);
+  assert.match(rows(m), /0100>LD BC,0041/);
+  assert.equal(word(m, 0x106), 0x103); // JP SHOW follows the moved label.
   assert.deepEqual(m.violations, []);
 });
 
-test('literal word and arithmetic patches keep the stop, named fields and data warn', () => {
+test('same-size changes allow references but resume needs a fault-free save', () => {
   const image = card();
   writeProject(volume(image, 'A'), (_, add) => {
     for (const line of ['  LD HL,1234', '  CP 41', '  LD SP,5FFB', '  DB 3E,41',
@@ -918,15 +924,69 @@ test('literal word and arithmetic patches keep the stop, named fields and data w
   changeDigit();
   assert.match(rows(m), /Patched/);
   assert.equal(m.read(0x104), 0x42);
-  for (let i = 0; i < 4; i++) {
-    changeDigit();
-    assert.match(rows(m), /End run\? Y\/N/);
-    press(m, 12); // Esc cancels.
-    press(m, 4);
-  }
+  changeDigit(); // LD SP,5FF2.
+  assert.match(rows(m), /Patched/);
+  changeDigit(); // DB data resembling LD A,n.
+  assert.match(rows(m), /End run\? Y\/N/);
+  press(m, 12);
+  press(m, 4);
+  changeDigit(); // HERE: LD A,42 retains the label.
+  assert.match(rows(m), /Patched/);
+  assert.equal(m.read(0x10b), 0x42);
+  changeDigit(); // LD HL,HER2 refers to an undefined symbol.
+  assert.match(rows(m), /Patched/);
+  press(m, 54, 1, 12_000_000);
+  assert.match(rows(m), /1 faults/);
+  press(m, 25, 2);
+  assert.equal(name(m), 'TEA');
+  assert.match(rows(m), /Ctrl\+S/);
+  press(m, 3);
+  press(m, 10);
+  press(m, 8);
+  press(m, 40, 0); // Restore HERE.
+  press(m, 3, undefined, 3_000_000);
   press(m, 54, 1, 12_000_000);
   assert.match(rows(m), /F6 resume/);
   press(m, 25, 2, 20_000_000);
   assert.match(rows(m), /0100>LD HL,1232/);
+  assert.deepEqual(m.violations, []);
+});
+
+test('swap POP for PUSH on a labelled line and execute it on the original stack', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), (_, add) => {
+    for (const line of ['HEAD: POP BC', '  POP DE', '  RET', '  JP HEAD']) add(line);
+  });
+  const m = machine(image);
+  open(m);
+  press(m, 24, 2, 20_000_000);
+  assert.match(rows(m), /0100>POP BC/);
+  const exit = word(m, 0x5ffb);
+  press(m, 21, 2, 20_000_000);
+  press(m, 10);
+  for (let i = 0; i < 9; i++) press(m, 8);
+  for (const key of [59, 29, 13, 51, 50, 51, 13, 37, 38]) press(m, key, key > 29 ? 0 : undefined);
+  press(m, 3); // HEAX: POP BC changes only the name.
+  assert.match(rows(m), /End run\? Y\/N/);
+  press(m, 49);
+  assert.match(rows(m), /HEAD:/);
+  press(m, 10);
+  for (let i = 0; i < 6; i++) press(m, 8);
+  for (const key of [51, 56, 54, 43, 13, 37, 38]) press(m, key, key === 13 ? undefined : 0);
+  press(m, 3, undefined, 3_000_000);
+  assert.match(rows(m), /Patched/);
+  assert.equal(m.read(0x100), 0xc5);
+  assert.equal(word(m, 0x6102), 0x5ffb);
+  press(m, 54, 1, 12_000_000);
+  assert.match(rows(m), /F6 resume/);
+  assert.equal(word(m, 0x104), 0x100); // JP HEAD still resolves.
+  press(m, 25, 2, 20_000_000);
+  assert.match(rows(m), /0100>PUSH BC/);
+  press(m, 27, 2);
+  assert.match(rows(m), /0101>POP DE/);
+  assert.equal(word(m, 0x5ff9), 0);
+  assert.equal(word(m, 0x5ffb), exit);
+  press(m, 24, 2, 3_000_000);
+  assert.match(rows(m), /Program ended/);
   assert.deepEqual(m.violations, []);
 });
