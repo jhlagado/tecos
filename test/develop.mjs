@@ -59,7 +59,10 @@ test('edit, save, debug RAM, return, edit again, quit and reopen without a COM',
   // The TEA stack follows a 129-byte line buffer and saved SP. TBUG's
   // command stack ends at VarEnd. Track only while a child owns execution.
   const editorTop = root - 45 * 256 - 6740 + 129 + 2 + 128;
-  const debugTop = root - 37 * 256 + Buffer.from(disk.read('TBUG.SVC')).readUInt16LE(6);
+  const debugBytes = Buffer.from(disk.read('TBUG.SVC')).readUInt16LE(6);
+  const debugAlloc = Math.ceil(debugBytes / 256) * 256;
+  assert.ok(debugAlloc + 6656 <= 45 * 256 + 6740, 'TBUG fits below editing peak');
+  const debugTop = root - debugAlloc + debugBytes;
   let teaDepth = 0, debugDepth = 0, guestDepth = 0;
   let depth = 0, back, saved, tool;
   m.step = () => {
@@ -67,7 +70,7 @@ test('edit, save, debug RAM, return, edit again, quit and reopen without a COM',
     if (sp >= session && sp < stack) depth = Math.max(depth, stack - sp);
     if (back && tool === 'TEA' && sp >= editorTop - 128 && sp < editorTop) teaDepth = Math.max(teaDepth, editorTop - sp);
     if (back && tool === 'TBUG') {
-      if (sp >= debugTop - 64 && sp < debugTop) debugDepth = Math.max(debugDepth, debugTop - sp);
+      if (sp >= debugTop - 256 && sp < debugTop) debugDepth = Math.max(debugDepth, debugTop - sp);
       if (sp >= 0x5f00 && sp < session - 3) guestDepth = Math.max(guestDepth, session - 3 - sp);
     }
     if (m.pc === shellBase + s.SUPLOAD) assert.equal(owner(m), root);
@@ -128,7 +131,7 @@ test('edit, save, debug RAM, return, edit again, quit and reopen without a COM',
   assert.ok(depth > 0 && depth < stack - (s.STACKLOW + 256));
   assert.deepEqual(m.violations, []);
   assert.ok(teaDepth > 0 && teaDepth < 128);
-  assert.ok(debugDepth > 0 && debugDepth < 64);
+  assert.ok(debugDepth > 0 && debugDepth < 96);
   assert.ok(guestDepth > 0 && guestDepth < 128);
   console.log({ depth, teaDepth, debugDepth, guestDepth, root, trace });
 });
@@ -340,9 +343,10 @@ for (const [lines, size] of [[19, 38], [192, 326], [833, 1560]]) {
       assert.equal(word(m, session + 100), 256 + size);
       assert.equal(writes, 0, 'debugger rewrote the program on entry');
       assert.deepEqual(target(), expected);
-      assert.match(rows(m), /0100>LD HL,0121/);
+      assert.match(rows(m), /0100>LD HL,TABLE/);
       press(m, 27, 2); // Step into LD HL,TABLE.
-      assert.ok(rows(m).includes('0103>LD B,0' + count));
+      assert.equal(m.read(0x104), count);
+      assert.match(rows(m), /0103>LD B,COUNT/);
       press(m, 24, 2, 3_000_000);
       assert.match(rows(m), /Program ended/);
       const result = count === 3 ? 6 : 3;
@@ -388,7 +392,7 @@ test('leave a stopped CALL for TEA and verify the next F5 starts afresh', () => 
   const saved = bytes(m, 256, 38);
   press(m, 24, 2, 20_000_000);
   for (let i = 0; i < 19; i++) press(m, 27, 2);
-  assert.ok(rows(m).includes('0112>CALL $+4'));
+  assert.ok(rows(m).includes('0112>CALL SHOW'));
   assert.equal(word(m, 0x124), 6);
   press(m, 27, 2);
   assert.match(rows(m), /0116>LD C,02/);
@@ -401,7 +405,7 @@ test('leave a stopped CALL for TEA and verify the next F5 starts afresh', () => 
   saved[36] = 6;
   assert.deepEqual(bytes(m, 256, 38), saved);
   press(m, 24, 2, 20_000_000);
-  assert.match(rows(m), /0100>LD HL,0121/);
+  assert.match(rows(m), /0100>LD HL,TABLE/);
   assert.deepEqual(bytes(m, 256, 38), saved);
   press(m, 24, 2, 3_000_000);
   assert.match(rows(m), /Program ended/);
@@ -617,7 +621,7 @@ test('resume SHOW on the suspended stack, then refuse resume after termination',
   press(m, 3, undefined, 3_000_000);
   press(m, 24, 2, 20_000_000);
   press(m, 27, 2);
-  assert.match(rows(m), /0103>LD B,02/);
+  assert.match(rows(m), /0103>LD B,COUNT/);
   press(m, 24, 2, 3_000_000);
   assert.ok(m.text().endsWith('63'));
   press(m, 21, 2, 20_000_000);
@@ -1127,4 +1131,374 @@ test('scrolling a labelled data row leaves the whole label and the cursor in pla
   const clip = Buffer.from(volume(image, 'A').read('TEA.CLP')).toString('latin1').split('\x1a')[0];
   assert.equal(clip, 'TABLE: DB 01,02,03,04,05,06,07,08\r\nRET\r\n');
   assert.deepEqual(m.violations, []);
+});
+
+// The complete Mark program before the operand edit and NOP insertion.
+// No TBG or COM. A misleading standalone .BRK must stay untouched.
+const greeting = [
+  '  LD A,03', '  LD (LEFT),A', 'AGAIN: LD A,(LEFT)', '  OR A',
+  '  JR Z,DONE', '  LD DE,MSG', '  LD C,09', '  CALL 0005', '  LD HL,LEFT',
+  '  DEC (HL)', '  JR AGAIN', 'DONE: RET', 'LEFT: DB 00',
+  'MSG: DB 48,65,6C,6C,6F,2C,20', '  DB 4D,61,72,6B,21,0D,0A,24',
+];
+
+function greetCard() {
+  const image = card(), disk = volume(image, 'A');
+  writeProject(disk, (_, add) => greeting.forEach(add));
+  for (const ext of ['ENV', 'TEA', 'LIN', 'REF', 'SYM']) {
+    disk.write('GREET.' + ext, disk.read('HELLO.' + ext));
+  }
+  disk.write('GREET.BRK', Buffer.from([0x42, 1, 0x80, 1, 2, 1]));
+  return image;
+}
+
+function debugGreet(image) {
+  const m = machine(image);
+  m.type('LIVE GREET.ENV\r');
+  wait(m, 20_000_000);
+  assert.equal(name(m), 'TEA');
+  press(m, 24, 2, 20_000_000);
+  assert.equal(name(m), 'TBUG', rows(m));
+  assert.match(rows(m), /0102 LD \(LEFT\),A/);
+  return m;
+}
+
+function quitDebug(m, shift = false) {
+  press(m, 52, shift ? 0 : undefined);
+  assert.match(rows(m), /Quit TBUG/);
+  press(m, 60);
+  m.runUntil(() => m.ready(), 30_000_000, 'quit debugger');
+  assert.deepEqual(m.violations, []);
+}
+
+test('GREET names, relative branches and data navigation follow live RAM', () => {
+  const image = greetCard(), m = debugGreet(image);
+  assert.match(rows(m), /AGAIN:/);
+  press(m, 27, 2);
+  press(m, 27, 2);
+  assert.match(rows(m), /0105>LD A,\(LEFT\)/);
+  press(m, 27, 2);
+  assert.match(rows(m), /0109 JR Z,DONE/);
+  press(m, 47); // L for Labels
+  assert.match(rows(m), /0105>AGAIN/);
+  assert.match(rows(m), /0119 DONE/);
+  assert.match(rows(m), /011A LEFT/);
+  press(m, 41); // Find L
+  press(m, 47);
+  press(m, 10);
+  assert.match(rows(m), /011A>LEFT/);
+  press(m, 10); // Memory at LEFT
+  assert.match(rows(m), /0118 EC C9>03 48/);
+  press(m, 12); // Back to Labels
+  press(m, 38); // C for Code
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /Keep RAM/);
+  press(m, 60, undefined, 4_000_000);
+  press(m, 25, 2, 20_000_000);
+  assert.match(rows(m), /0108>OR A/);
+  assert.match(rows(m), /0109 JR Z,DONE/);
+  assert.equal(m.read(0x11a), 3);
+  press(m, 24, 2, 4_000_000);
+  assert.equal(m.text().match(/Hello, Mark!/g).length, 3);
+  quitDebug(m);
+});
+
+test('GREET breakpoint survives F2, patch, F6 and a cold start, then Q saves removal', () => {
+  const image = greetCard(), disk = volume(image, 'A'), brk = Buffer.from(disk.read('GREET.BRK'));
+  const m = debugGreet(image);
+  press(m, 47);
+  press(m, 13); // Space on AGAIN
+  assert.match(rows(m), /BP SET 0105/);
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /F6 resume/);
+  assert.equal(word(m, 0x6100), 0x100);
+  function crc16(data) {
+    let crc = 0;
+    for (const byte of data) {
+      crc ^= byte << 8;
+      for (let i = 0; i < 8; ++i) crc = ((crc << 1) ^ (crc & 0x8000 ? 0x1021 : 0)) & 0xffff;
+    }
+    return crc;
+  }
+  const saved = Buffer.from(disk.read('GREET.LBP'));
+  const count = Buffer.from(disk.read('GREET.TEA')).readUInt16LE(10);
+  assert.equal(saved.readUInt16LE(4), 0x105);
+  assert.equal(saved.readUInt16LE(20), crc16(disk.read('GREET.LIN').subarray(0, 4 * count)));
+  assert.equal(saved.readUInt16LE(22), crc16(saved.subarray(0, 22)));
+  press(m, 10);
+  press(m, 8);
+  press(m, 21);
+  press(m, 3, undefined, 3_000_000);
+  press(m, 54, 1, 12_000_000);
+  press(m, 25, 2, 20_000_000);
+  assert.match(rows(m), /0100>LD A,02/);
+  press(m, 24, 2, 2_000_000);
+  assert.match(rows(m), /0105>LD A,\(LEFT\)/);
+  assert.equal(m.read(0x11a), 2);
+  quitDebug(m);
+  const fresh = debugGreet(image);
+  press(fresh, 24, 2, 2_000_000);
+  assert.match(rows(fresh), /0105>LD A,\(LEFT\)/);
+  press(fresh, 13);
+  assert.match(rows(fresh), /BP REMOVED 0105/);
+  quitDebug(fresh);
+  assert.deepEqual(Buffer.from(disk.read('GREET.LBP')).subarray(4, 20), Buffer.alloc(16));
+  assert.deepEqual(Buffer.from(disk.read('GREET.BRK')), brk);
+  assert.deepEqual(disk.verify(), []);
+});
+
+// Inject just the documented handoff at the child entry. This permits
+// corrupt files to reach TBUG without TEA repairing them on F5.
+function debugOnly(image, target, budget = 20_000_000) {
+  const disk = volume(image, 'A');
+  disk.write('HELLO.ENV', Buffer.from('TBUG TEA'), { text: true });
+  const m = machine(image), root = owner(m);
+  const svc = Buffer.from(disk.read('TBUG.SVC'));
+  const base = root - Math.ceil(svc.readUInt16LE(6) / 256) * 256;
+  const entry = base + svc.readUInt16LE(36);
+  const guard = base - 6656 - 1, stackTop = base + svc.readUInt16LE(6);
+  m.type('LIVE HELLO.ENV\r');
+  m.runUntil(() => m.pc === entry && owner(m) === base, 30_000_000, 'managed TBUG entry');
+  const size = 0x100 + target.length;
+  m.write(session + 100, size & 255);
+  m.write(session + 101, size >> 8);
+  target.forEach((b, i) => m.write(256 + i, b));
+  m.write(guard, 0xa5);
+  let depth = 0, reads = 0;
+  const start = m.cycles, step = m.step.bind(m), bdos = m.sym('BENTRY');
+  m.step = () => {
+    const sp = m.cpu.cpu.sp;
+    if (sp >= stackTop - 256 && sp < stackTop) depth = Math.max(depth, stackTop - sp);
+    if (m.pc === bdos && [20, 33].includes(m.cpu.cpu.c)) reads++;
+    return step();
+  };
+  m.runUntil(() => rows(m).includes('TBUG Fn+2'), budget, 'managed first screen');
+  const first = m.cycles - start;
+  wait(m, 3_000_000);
+  assert.deepEqual(bytes(m, 256, target.length), target);
+  return { m, reads: () => reads, check() {
+    assert.ok(depth > 0 && depth < 96, 'debugger stack ' + depth);
+    assert.equal(m.read(guard), 0xa5);
+    assert.deepEqual(m.violations, []);
+    return { depth, reads, first };
+  } };
+}
+
+function projectBytes(disk) {
+  const data = Buffer.from(disk.read('HELLO.TEA'));
+  return data.subarray(128, 128 + data.readUInt16LE(6));
+}
+
+test('GREET first display and local navigation reuse debugger caches', () => {
+  const image = greetCard();
+  const { m, check, reads } = debugOnly(image, projectBytes(volume(image, 'A')));
+  assert.match(rows(m), /0102 LD \(LEFT\),A/);
+  const initial = reads();
+  press(m, 4);
+  press(m, 3);
+  assert.equal(reads(), initial);
+  console.log({ greet: check() });
+  quitDebug(m);
+});
+
+test('missing, damaged and stale TEA metadata leave numeric debugging usable', () => {
+  for (const fault of ['missing', 'sum', 'line', 'slot', 'name', 'capacity', 'reference', 'same sum']) {
+    const image = card(), disk = volume(image, 'A');
+    writeProject(disk, (_, add) => sum.forEach(add));
+    const target = projectBytes(disk);
+    const change = (ext, alter) => {
+      const file = 'HELLO.' + ext, data = Buffer.from(disk.read(file));
+      alter(data);
+      disk.write(file, data);
+    };
+    if (fault === 'missing') disk.erase('HELLO.SYM');
+    if (fault === 'sum') change('TEA', d => d[20] ^= 1);
+    if (fault === 'line') change('LIN', d => d[4]++);
+    if (fault === 'slot') change('SYM', d => d[d.indexOf('TABLE   ') + 10]++);
+    if (fault === 'name') change('SYM', d => d[d.indexOf('TABLE   ') + 2] = 13);
+    if (fault === 'capacity') change('TEA', d => d.writeUInt16LE(511, 14));
+    if (fault === 'reference') change('REF', d => d.writeUInt16LE(0xffff, 4));
+    if (fault === 'same sum') [target[8], target[9]] = [target[9], target[8]];
+    const { m, check } = debugOnly(image, target);
+    assert.match(rows(m), /0100>LD HL,0121/, fault);
+    if (fault !== 'reference') assert.doesNotMatch(rows(m), /START:|COUNT/, fault);
+    press(m, 27, 2);
+    assert.match(rows(m), /0103>LD B,/);
+    check();
+    quitDebug(m);
+  }
+});
+
+test('equal image lengths with relocated labels invalidate saved breakpoints', () => {
+  const image = card(), disk = volume(image, 'A');
+  function project(code) {
+    writeProject(disk, (_, add) => code.forEach(add));
+    const m = machine(image);
+    open(m);
+    press(m, 24, 2, 20_000_000);
+    return m;
+  }
+  const old = project(['  NOP', 'LOOP: NOP', '  RET']);
+  press(old, 47);
+  press(old, 13);
+  assert.match(rows(old), /BP SET 0101/);
+  quitDebug(old);
+  const saved = Buffer.from(disk.read('HELLO.LBP'));
+  assert.equal(saved.readUInt16LE(4), 0x101);
+  const moved = project(['LOOP: NOP', '  NOP', '  RET']);
+  assert.match(rows(moved), /LOOP:.*0100>NOP/);
+  press(moved, 24, 2, 2_000_000);
+  assert.match(rows(moved), /Program ended/);
+  quitDebug(moved);
+  assert.deepEqual(Buffer.from(disk.read('HELLO.LBP')), saved);
+});
+
+test('a foreign breakpoint file stays intact and Shift+Q still permits exit', () => {
+  const image = greetCard(), disk = volume(image, 'A'), data = Buffer.alloc(128, 0xaa);
+  disk.write('GREET.LBP', data);
+  const m = debugGreet(image);
+  press(m, 13);
+  press(m, 21, 2, 4_000_000);
+  assert.equal(name(m), 'TBUG');
+  assert.match(rows(m), /BP save failed/);
+  assert.equal(m.read(session + 55), 0);
+  quitDebug(m, true);
+  assert.deepEqual(Buffer.from(disk.read('GREET.LBP')), data);
+});
+
+test('managed symbol index at 8192 lines, 8191 references and 896 names', () => {
+  const image = card(), disk = volume(image, 'A');
+  writeProject(disk, p => {
+    const count = p.intern('COUNT');
+    const lines = [{ definitions: [{ id: count, kind: 2, value: 3 }] }];
+    for (let i = 1; i <= 8191; ++i) {
+      const line = { bytes: [0x06, 0], references: [{ offset: 1, id: count, field: 3 }] };
+      if (i < 895 || i === 8191) {
+        const id = p.intern('L' + String(i).padStart(4, '0'));
+        line.definitions = [{ id, kind: 1 }];
+      }
+      lines.push(line);
+    }
+    p.replace(0, 0, lines);
+  }, 1024);
+  const { m, check, reads } = debugOnly(image, projectBytes(disk), 400_000_000);
+  assert.match(rows(m), /L0001:.*0100>LD B,COUNT/);
+  const initial = reads();
+  press(m, 4);
+  assert.match(rows(m), /0102>LD B,COUNT/);
+  press(m, 3);
+  assert.match(rows(m), /0100>LD B,COUNT/);
+  const scrollReads = reads() - initial;
+  assert.equal(scrollReads, 0);
+  assert.ok(initial <= 530);
+  press(m, 42); // G 40FC, the final instruction
+  for (const k of [23, 19, 41, 38, 10]) press(m, k);
+  wait(m, 5_000_000);
+  assert.match(rows(m), /L8191:.*40FC>LD B,COUNT/);
+  console.log({ ...check(), initial, scrollReads });
+  quitDebug(m);
+});
+
+test('symbolic indexed and immediate operands keep matching literals numeric', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), (_, add) => {
+    for (const line of ['DELTA EQU 3', 'NUM EQU 2', '  LD (IX+DELTA),NUM', '  LD B,03',
+      '  LD HL,0100', '  RET']) add(line);
+  });
+  const { m, check } = debugOnly(image, projectBytes(volume(image, 'A')));
+  assert.match(rows(m), /LD \(IX\+DELTA~/);
+  assert.match(rows(m), /LD B,03/);
+  assert.match(rows(m), /LD HL,0100/);
+  press(m, 6);
+  assert.match(rows(m), /DELTA\),NUM/);
+  check();
+  quitDebug(m);
+});
+
+function hexWord(m, value) {
+  for (const c of value.toString(16).padStart(4, '0')) {
+    const digit = Number.parseInt(c, 16);
+    press(m, digit < 10 ? 19 + digit : 36 + digit - 10);
+  }
+  press(m, 10);
+}
+
+test('managed Stack, Memory, Text and Space preserve the session and debugger work', () => {
+  const m = debugGreet(greetCard());
+  const setSp = value => {
+    press(m, 53); // R
+    if (rows(m).includes('PC>')) press(m, 6);
+    assert.match(rows(m), /SP>/);
+    press(m, 10);
+    hexWord(m, value);
+    press(m, 54); // S
+    assert.ok(rows(m).startsWith('SP ' + value.toString(16).toUpperCase()), rows(m));
+  };
+  setSp(0x5ff9);
+  press(m, 10);
+  hexWord(m, 0x1234);
+  assert.equal(word(m, 0x5ff9), 0x1234);
+  for (const at of [0x5ffc, 0x6000, owner(m) - 6656]) {
+    setSp(at);
+    const saved = word(m, at);
+    press(m, 10);
+    assert.match(rows(m), /Not writable/, rows(m));
+    assert.equal(word(m, at), saved);
+  }
+  setSp(0x5ffb);
+  const protectedBytes = bytes(m, session, 8);
+  for (const key of [48, 55]) { // Memory, Text
+    press(m, key);
+    press(m, 42);
+    hexWord(m, session);
+    press(m, 13); // No breakpoint in SHELL work.
+    assert.match(rows(m), /O: Code, Space: BP/);
+    press(m, 10);
+    press(m, 36); // A
+    if (key === 48) press(m, 36);
+    assert.match(rows(m), /Not writable/, rows(m));
+    press(m, 12);
+    assert.deepEqual(bytes(m, session, 8), protectedBytes);
+  }
+  quitDebug(m);
+});
+
+test('Space in Code cannot set a breakpoint at the session address', () => {
+  const m = debugGreet(greetCard());
+  press(m, 42);
+  hexWord(m, session);
+  const before = bytes(m, session, 8);
+  press(m, 13);
+  assert.match(rows(m), /Not in the COM/);
+  assert.deepEqual(bytes(m, session, 8), before);
+  quitDebug(m);
+});
+
+test('managed register and byte edits still reach RAM and survive symbolic resume', () => {
+  const m = debugGreet(greetCard());
+  press(m, 57); // V and Fn+1 are standalone commands.
+  press(m, 20, 2);
+  assert.match(rows(m), /0102 LD \(LEFT\),A/);
+  for (const key of [53, 4, 4, 6, 10]) press(m, key); // R, HL, Enter
+  hexWord(m, 0x11b);
+  assert.match(rows(m), /HL>011B/);
+  for (const key of [36, 40, 23, 20, 12]) press(m, key); // A, E, 41, Esc
+  assert.equal(m.read(0x11b), 0x41);
+  press(m, 55); // Text
+  press(m, 42);
+  hexWord(m, 0x11b);
+  press(m, 10);
+  press(m, 37, 0); // B
+  press(m, 12);
+  assert.equal(m.read(0x11b), 0x42);
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /Keep RAM/);
+  press(m, 60, undefined, 4_000_000);
+  press(m, 25, 2, 20_000_000);
+  assert.match(rows(m), /0102 LD \(LEFT\),A/);
+  press(m, 53);
+  assert.match(rows(m), /HL[ >]011B/);
+  press(m, 24, 2, 4_000_000);
+  assert.equal(m.text().match(/Bello, Mark!/g).length, 3);
+  quitDebug(m);
 });

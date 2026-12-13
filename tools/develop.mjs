@@ -34,10 +34,10 @@ for (const [dir, file] of [[tea, 'TEA.SVC'], [tbug, 'TBUG.SVC']]) {
   measure(file, bytes);
   disk.write(file, bytes);
 }
-export function writeProject(disk, populate) {
+export function writeProject(disk, populate, capacity = 512) {
   const stage = mkdtempSync(resolve(out, 'project-'));
   try {
-    const project = Project.create(stage, 'HELLO', { capacity: 512, batch: true });
+    const project = Project.create(stage, 'HELLO', { capacity, batch: true });
     try {
       populate(project, text => commit(project, project.lineCount, text, { insert: true }));
       project.reconcile();

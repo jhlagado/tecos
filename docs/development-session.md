@@ -8,7 +8,7 @@ repositories retain their existing standalone builds.
 ## Reproduction
 
 Use sibling checkouts of Tecos on `direct-service-loader`, TEA on
-`managed-handoff` at `f620741`, TBUG on `managed-handoff` at `607cfe3`
+`managed-handoff` at `f620741`, TBUG on `managed-handoff` at `520b750`
 and the TAS checkout matching TBUG's assembler hash. Follow each project's
 normal build prerequisites. From Tecos run these commands in order.
 
@@ -68,10 +68,9 @@ The program stores DE in TOTAL at 0124h and calls SHOW to print the sum
 through BDOS. The table contains 1, 2 and 3.
 
 1. Enter `LIVE HELLO.ENV`. TEA shows COUNT EQU 0003, START and
-   LD HL,TABLE. Press Fn+5. TBUG shows LD HL,0121 at 0100h. Managed
-   TBUG has the bytes and numeric addresses. Symbol names stay in TEA.
-2. Press Fn+8 once to reach LD B,03 at 0103h. Press it 18 more times
-   to reach CALL $+4 at 0112h. TOTAL now holds 0006h. One more step
+   LD HL,TABLE. Press Fn+5. TBUG shows LD HL,TABLE at 0100h.
+2. Press Fn+8 once to reach LD B,COUNT at 0103h. Press it 18 more times
+   to reach CALL SHOW at 0112h. TOTAL now holds 0006h. One more step
    enters SHOW at 0116h with return address 0115h on the guest stack.
 3. Press Fn+2 while stopped there. Press Y to keep TOTAL at 6.
    When TEA shows **F6 resume**, press Fn+6. Check TBUG returns
@@ -80,7 +79,8 @@ through BDOS. The table contains 1, 2 and 3.
    After program exit Fn+6 says there is no stop.
    On COUNT press Enter, Backspace, 2 and Up. Fn+5 saves
    and updates the instruction operand at 0104h. Step once to see
-   LD B,02. Run with Fn+5 and check for 3.
+   LD B,COUNT. Step again and press R to check B holds 02.
+   Run with Fn+5 and check for 3.
 5. Press Fn+2, Y then Ctrl+Q. Boot the edited copy again and reopen it.
    COUNT should still be 0002. TOTAL now starts at 3.
 
@@ -104,6 +104,45 @@ On re-entry TEA compares through its existing 128-byte line buffer and
 checks the saved checksum before accepting changes. Use trusted tools
 and leave the project files alone during a session. There is no file
 generation check. Only the published image is compared.
+
+## Symbolic debugging and breakpoints
+
+TBUG uses the project stem, launch drive and user from the LIVE
+session. On each entry it reads the saved TEA header and payload,
+checks the checksum, compares the image with RAM and permits changes
+on literal DB or DW lines. It walks LIN once to build a label index
+in address order. Each 32-line block has a checkpoint for its start
+address and first reference. Each operand needs a matching REF
+offset, encoding and SYM value. A literal with the same value as a
+symbol stays numeric. Names come directly from SYM. The editor files
+stay read-only during debugging. No COM or TBG export is needed.
+
+Press L for Labels, F to find a name and Enter to follow it. Space
+toggles a breakpoint. In GREET, press Space on AGAIN at 0105h.
+Fn+2 saves the change, then Fn+6 returns from TEA. Fn+5 stops at
+AGAIN. A cold start with the same files restores the breakpoint.
+Press Space again and confirm Q to save the removal. Confirm Shift+Q
+to discard unsaved breakpoint changes. Standalone TBUG keeps using
+its BRK and TBG files. Source view and F1 help remain standalone.
+
+NAME.LBP holds one 128-byte record. Little-endian words at offsets
+0 and 2 contain 014Ch and the exact exclusive end. Eight breakpoint
+words start at 4 with zero for unused entries. Offset 20 holds the
+CRC of all active four-byte LIN entries, including sizes, flags and
+definition slots. Offset 22 holds the CRC of bytes 0–21. Both use
+polynomial 1021h and initial value zero, most significant bit first.
+A changed layout invalidates the old addresses even at equal image
+length. An in-place operand patch can retain them. Check the stops
+after editing. The CRC cannot identify a different program with the
+same layout or guarantee that a saved address still has the same
+meaning. A single-record CP/M write offers no power-loss guarantee.
+
+If layout validation fails the debugger can still run numerically.
+Individual mismatched references stay numeric. Saving changed
+breakpoints requires a valid project map. A failed save keeps the
+debugger open. Shift+Q allows exit without saving. Leave the project
+files unchanged during a visit. There is no shared generation number
+that could detect every stale but internally consistent name.
 
 ## Changing the next character while stopped
 
@@ -165,8 +204,9 @@ command starts in source view on the first line. Horizontal scroll
 and a marked range stay local to one visit.
 
 This is a cooperative pause between instructions. The refresh counter,
-changes to interrupt mode, hardware state, open file transactions,
-breakpoint lists and debugger views are outside this agreement.
+changes to interrupt mode, hardware state, open file transactions
+and debugger views are outside this agreement. Breakpoints live in a
+separate project file.
 Keep the original card, program layout and resident services. The
 record is transient trusted RAM. It has no integrity check against
 arbitrary writes by a guest.
@@ -203,21 +243,43 @@ A failed successor load stops after the predecessor has gone.
 | --- | ---: | ---: | ---: | ---: | --- |
 | SHELL with LIVEDEV | 1,386 | 150 | 6 | 0 | 512 during session |
 | Managed TEA | 11,448 | 0 | 45 | 72 | 6,740 below image |
-| Managed TBUG | 9,459 | 0 | 37 | 13 | Guest jump and stack below session |
+| Managed TBUG | 9,468 | 0 | 37 | 4 | 6,656 below image |
 
 Source view and position retention add 225 bytes to the previous
 managed image of 11,223 bytes. This costs one more 256-byte page.
 The last 34 bytes for the single-column layout fit in that page.
 The session and editor workspace allocations are unchanged.
-TBUG saves 407 bytes and two pages. They alternate. The ROM stays at 16,252
-bytes used and 132 free. A VDP card starts at B000h after the residents.
+Managed TBUG grows from 9,459 to 9,468 bytes after excluding unused
+standalone paths. Both use 37 pages. The additional 26 pages of
+temporary work take its total to 16,128 bytes. TEA and TBUG alternate,
+so TEA still sets the peak at 18,260 bytes above the session.
+The ROM stays at 16,252 bytes used and 132 free. A VDP card starts
+at B000h after the residents.
 TEA takes the ceiling to 8300h and work starts at 68ACh. TBUG takes it
-to 8B00h. With GLCD each of those addresses is a page lower.
+to 8B00h and work starts at 7100h. With GLCD each of those addresses
+is a page lower.
+
+The TBUG workspace uses 2,048 bytes each for ordered label slots and
+slot values, 1,028 for checkpoints, 144 for four file control blocks
+and 1,300 for ten tagged records. The remaining 88 bytes are padding.
+One LIN record, one REF record and eight SYM records stay cached.
+A fresh visit rebuilds the index. Large projects pay for this even
+when returning to an unchanged stop.
+
+The emulator measured 2,798,425 T-states for the 15-line greeting
+and 62,313,360 for the 8,192-line project with 8,191 references
+and 896 names. These run from managed TBUG entry to the first
+debugger title with the image and handoff already in place.
+The first display took 9 and 520 logical BDOS reads respectively,
+counted through settling. Down then Up on the first two instructions
+required no extra reads in either case. Those counts exclude service
+loading and do not predict physical card latency or long-distance
+scrolling. The large case also jumped to the final labelled instruction.
 
 The editable range is 0100h–5EFFh, **24,064 bytes**. The 256 bytes from
 5F00h to 5FFFh separate it from SHELL. TBUG puts its guest BDOS jump at
-5FFDh, with the stack growing down from there. The tested path reached
-32 of 89 SHELL stack bytes, 48 of 128 TEA stack bytes, 36 of 64 TBUG
+5FFDh, with the stack growing down from there. The tests reached
+32 of 89 SHELL stack bytes, 48 of 128 TEA stack bytes, 54 of 96 TBUG
 command stack bytes and 20 guest bytes. These are observed paths. There
 is no hardware protection from a guest that exceeds the agreement.
 
@@ -242,7 +304,7 @@ the program.
    a suspended program or interpreting saved pointers.
 4. **Symbols and additional tools.** Qualify TEAX separately, match
    TBG v3, TAS and TBUG, reject stale files and test export and import
-   without overwrite. Decide what managed help, breakpoints, command
+   without overwrite. Decide what managed help, command
    tails, BIN and MON3 support require. Keep TED's use of 0100h explicit.
 5. **Size experiments later.** Clipboard, completion and find span
    428, 415 and 345 bytes respectively between assembled section labels.
