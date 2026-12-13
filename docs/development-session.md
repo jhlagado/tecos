@@ -8,7 +8,7 @@ repositories retain their existing standalone builds.
 ## Reproduction
 
 Use sibling checkouts of Tecos on `direct-service-loader`, TEA on
-`managed-handoff` at `a507411`, TBUG on `managed-handoff` at `607cfe3`
+`managed-handoff` at `f620741`, TBUG on `managed-handoff` at `607cfe3`
 and the TAS checkout matching TBUG's assembler hash. Follow each project's
 normal build prerequisites. From Tecos run these commands in order.
 
@@ -42,8 +42,12 @@ In TEA, press **Fn+4** (F4 in Workbench) while browsing to show
 addresses. Press it again to restore the indented listing. The
 selection and marks stay in place. The origin above the first line
 is read-only and disappears when editing or moving down. Source view
-gives an edit 18 columns, a label 18 and an instruction 17. Address
-view gives each 14. TBUG continues to show its own addresses.
+leaves 19 columns for instructions, data, EQU and edits. The first
+column holds the cursor or range mark, with + for both. Labels
+start at the left edge. In either view the cursor skips an attached
+label and selects its operation. Enter edits both together. A lone
+label keeps its own selection at the right edge in source view.
+Address view gives 14 columns for text. TBUG continues to show its own addresses.
 
 F9 exports a COM separately. The demonstration starts with no HELLO.COM.
 Fn+2 returns the program to TEA. When only literal DB or DW data
@@ -198,11 +202,12 @@ A failed successor load stops after the predecessor has gone.
 | Build | Image bytes | Extra | Pages | Slack | Separate RAM |
 | --- | ---: | ---: | ---: | ---: | --- |
 | SHELL with LIVEDEV | 1,386 | 150 | 6 | 0 | 512 during session |
-| Managed TEA | 11,414 | 0 | 45 | 106 | 6,740 below image |
+| Managed TEA | 11,448 | 0 | 45 | 72 | 6,740 below image |
 | Managed TBUG | 9,459 | 0 | 37 | 13 | Guest jump and stack below session |
 
-Source view and position retention add 191 bytes to the previous
+Source view and position retention add 225 bytes to the previous
 managed image of 11,223 bytes. This costs one more 256-byte page.
+The last 34 bytes for the single-column layout fit in that page.
 The session and editor workspace allocations are unchanged.
 TBUG saves 407 bytes and two pages. They alternate. The ROM stays at 16,252
 bytes used and 132 free. A VDP card starts at B000h after the residents.

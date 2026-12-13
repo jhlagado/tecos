@@ -561,7 +561,7 @@ test('the final byte of a full managed project can change and be adopted', () =>
   const m = machine(image);
   m.write(0x5f00, 0xa5);
   m.type('LIVE HELLO.ENV\r');
-  const ready = () => rows(m).includes('> DB');
+  const ready = () => rows(m).includes('>DB');
   m.runUntil(ready, 300_000_000, 'full project');
   wait(m, 500_000);
   press(m, 24, 2);
@@ -1010,12 +1010,12 @@ test('TEA source view, addresses and selection survive a debugger round trip', (
   open(m);
   const code = bytes(m, 256, 4);
   const display = () => rows(m).match(/.{20}/g).map(row => row.trimEnd());
-  assert.deepEqual(display(), ['   ORG 0100', ' >START:', ' > LD A,41', '   LD E,A']);
+  assert.deepEqual(display(), [' ORG 0100', 'START:', '>LD A,41', ' LD E,A']);
   press(m, 23, 2);
-  assert.deepEqual(display(), [' 0100>START:', ' 0100>LD A,41', ' 0102 LD E,A', ' 0103 RET']);
+  assert.deepEqual(display(), [' 0100 START:', ' 0100>LD A,41', ' 0102 LD E,A', ' 0103 RET']);
   press(m, 4, 0); // Shift+Down marks both lines.
   press(m, 23, 2);
-  assert.deepEqual(display(), ['* START:', '*  LD A,41', '*> LD E,A', '   RET']);
+  assert.deepEqual(display(), ['START:', '*LD A,41', '+LD E,A', ' RET']);
   press(m, 23, 2);
   assert.match(rows(m), /\*0102>LD E,A/);
   press(m, 24, 2, 20_000_000);
@@ -1026,14 +1026,14 @@ test('TEA source view, addresses and selection survive a debugger round trip', (
   assert.match(rows(m), /0102>LD E,A/);
   assert.match(rows(m), /F6 resume/);
   press(m, 23, 2);
-  assert.match(rows(m), /> LD E,A/);
+  assert.match(rows(m), />LD E,A/);
   assert.deepEqual(bytes(m, 256, 4), code);
   press(m, 23, 2);
   press(m, 52, 1, 12_000_000);
   m.runUntil(() => m.ready(), 30_000_000, 'editor quit');
   open(m);
-  assert.equal(display()[0], '   ORG 0100');
-  assert.equal(display()[1], ' >START:');
+  assert.equal(display()[0], ' ORG 0100');
+  assert.equal(display()[1], 'START:');
   assert.deepEqual(m.violations, []);
 });
 
@@ -1041,7 +1041,7 @@ test('editing and Find keep the cursor inside their own fields in both views', (
   const m = machine(card());
   open(m);
   const lcd = m.tec1g.state.lcdCtrl;
-  for (const width of [18, 14]) {
+  for (const width of [19, 14]) {
     press(m, 10, 1); // Insert before the first line.
     assert.equal(lcd.lcdAddr, 0x80 + 20 - width);
     for (let i = 0; i < width - 1; i++) press(m, 20);
@@ -1060,5 +1060,71 @@ test('editing and Find keep the cursor inside their own fields in both views', (
     press(m, 23, 2);
   }
   assert.equal(m.read(0x100), 0x3e);
+  assert.deepEqual(m.violations, []);
+});
+
+test('source navigation selects equates, attached operations and standalone labels', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), (_, add) => {
+    for (const line of ['COUNT EQU 3', 'START: LD B,COUNT', 'MID:', '  RET', 'DATA: DB 01', '  DW START']) add(line);
+  });
+  const m = machine(image);
+  open(m);
+  const display = () => rows(m).match(/.{20}/g).map(row => row.trimEnd());
+  const code = bytes(m, 256, 6);
+  assert.deepEqual(display(), [' ORG 0100', '>COUNT EQU 0003', 'START:', ' LD B,COUNT']);
+  press(m, 4);
+  assert.deepEqual(display(), [' COUNT EQU 0003', 'START:', '>LD B,COUNT', 'MID:']);
+  press(m, 10);
+  assert.match(rows(m), />START: LD B,COUNT/);
+  press(m, 12);
+  press(m, 4);
+  assert.equal(display()[3], 'MID:'.padEnd(19) + '>');
+  press(m, 4);
+  assert.ok(display().includes('>RET'));
+  press(m, 4);
+  assert.deepEqual(display().slice(-2), ['DATA:', '>DB 01']);
+  press(m, 4);
+  assert.ok(display().includes('>DW START'));
+  press(m, 3);
+  assert.ok(display().includes('>DB 01'));
+  press(m, 41, 1); // Find START.
+  for (const key of [54, 55, 36, 53, 55]) press(m, key, 0);
+  press(m, 10);
+  assert.ok(display().includes('START:'));
+  assert.ok(display().includes('>LD B,COUNT'));
+  press(m, 3);
+  assert.equal(display()[1], '>COUNT EQU 0003');
+  assert.deepEqual(bytes(m, 256, 6), code);
+  assert.deepEqual(m.violations, []);
+});
+
+test('scrolling a labelled data row leaves the whole label and the cursor in place', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), (_, add) => {
+    add('TABLE: DB 01,02,03,04,05,06,07,08');
+    add('  RET');
+  });
+  const m = machine(image);
+  open(m);
+  const display = () => rows(m).match(/.{20}/g).map(row => row.trimEnd());
+  const first = display();
+  assert.equal(first[1], 'TABLE:');
+  assert.equal(first[2], '>DB 01,02,03,04,05,~');
+  press(m, 6);
+  assert.equal(display()[1], 'TABLE:');
+  assert.match(display()[2], /^>1,02,/);
+  press(m, 5);
+  assert.deepEqual(display(), first);
+  press(m, 23, 2);
+  press(m, 6);
+  assert.equal(display()[0], ' 0100 TABLE:');
+  assert.match(display()[1], /^ 0100>1,02,/);
+  press(m, 23, 2);
+  assert.deepEqual(display(), first);
+  press(m, 4, 0);
+  press(m, 38, 1, 4_000_000);
+  const clip = Buffer.from(volume(image, 'A').read('TEA.CLP')).toString('latin1').split('\x1a')[0];
+  assert.equal(clip, 'TABLE: DB 01,02,03,04,05,06,07,08\r\nRET\r\n');
   assert.deepEqual(m.violations, []);
 });
