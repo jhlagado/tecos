@@ -59,7 +59,7 @@ test('edit, save, debug RAM, return, edit again, quit and reopen without a COM',
   // The TEA stack follows a 129-byte line buffer and saved SP. TBUG's
   // command stack ends at VarEnd. Track only while a child owns execution.
   const editorTop = root - 43 * 256 - 6740 + 129 + 2 + 128;
-  const debugTop = root - 36 * 256 + Buffer.from(disk.read('TBUG.SVC')).readUInt16LE(6);
+  const debugTop = root - 37 * 256 + Buffer.from(disk.read('TBUG.SVC')).readUInt16LE(6);
   let teaDepth = 0, debugDepth = 0, guestDepth = 0;
   let depth = 0, back, saved, tool;
   m.step = () => {
@@ -165,14 +165,14 @@ test('TEA checks external workspace before taking its private stack', () => {
   pad[3] = 1;
   pad.set(Buffer.from('PAD     '), 17);
   pad.set([0xaf, 0x21, 0, 0, 0xc9, 0xb7, 0xc9], 25);
-  // B000h minus ten pages and 43 TEA pages gives 7B00h.
-  // Subtracting 6,740 bytes would put work at 60ACh inside SHELL.
-  pad[9] = 9;
+  // B000h minus nine pages and 43 TEA pages gives 7C00h.
+  // Subtracting 6,740 bytes would put work at 61ACh inside the stop record.
+  pad[9] = 8;
   disk.write('PAD.SVC', packSvc(pad, { INIT: 0x119, REMOVE: 0x11e }, []).file);
   const m = machine(image);
   m.command('PAD.SVC');
   const root = owner(m);
-  assert.equal(root, 0xa600);
+  assert.equal(root, 0xa700);
   assert.match(m.command('LIVE HELLO.ENV'), /LIVE failed/);
   assert.equal(owner(m), root);
   assert.equal(word(m, 6), root);
@@ -575,4 +575,219 @@ test('the final byte of a full managed project can change and be adopted', () =>
   assert.equal(m.read(0x5eff), 0x42);
   assert.equal(m.read(0x5f00), 0xa5);
   assert.deepEqual(m.violations, []);
+});
+
+test('resume SHOW on the suspended stack, then refuse resume after termination', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), (_, add) => sum.forEach(add));
+  const m = machine(image), root = owner(m);
+  open(m);
+  press(m, 24, 2, 20_000_000);
+  for (let i = 0; i < 20; i++) press(m, 27, 2);
+  assert.match(rows(m), /0116>LD C,02/);
+  const frame = bytes(m, 0x5ff9, 4);
+  assert.equal(word(m, 0x5ff9), 0x115);
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /Keep RAM data/);
+  assert.equal(word(m, 0x6100), 0x116);
+  assert.equal(word(m, 0x6102), 0x5ff9);
+  assert.equal(m.read(session + 55), 'S'.charCodeAt(0));
+  press(m, 60, undefined, 4_000_000);
+  assert.match(rows(m), /F6 resume/);
+  press(m, 25, 2, 20_000_000);
+  assert.equal(name(m), 'TBUG');
+  assert.match(rows(m), /0116>LD C,02/);
+  assert.deepEqual(bytes(m, 0x5ff9, 4), frame);
+  assert.equal(word(m, 0x124), 6);
+  press(m, 24, 2, 3_000_000);
+  assert.ok(m.text().endsWith('6'));
+  assert.match(rows(m), /Program ended/);
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /Keep RAM data/);
+  press(m, 60, undefined, 4_000_000);
+  press(m, 25, 2);
+  assert.match(rows(m), /No stop/);
+  press(m, 10);
+  press(m, 8);
+  press(m, 21);
+  press(m, 3, undefined, 3_000_000);
+  press(m, 24, 2, 20_000_000);
+  press(m, 27, 2);
+  assert.match(rows(m), /0103>LD B,02/);
+  press(m, 24, 2, 3_000_000);
+  assert.ok(m.text().endsWith('63'));
+  press(m, 21, 2, 20_000_000);
+  press(m, 60, undefined, 4_000_000);
+  press(m, 52, 1, 12_000_000);
+  m.runUntil(() => m.ready(), 30_000_000, 'quit');
+  assert.equal(owner(m), root);
+  assert.deepEqual(m.violations, []);
+  const fresh = machine(image);
+  open(fresh);
+  assert.match(rows(fresh), /COUNT EQU 0002/);
+  assert.equal(word(fresh, 0x124), 3);
+  assert.deepEqual(fresh.violations, []);
+});
+
+test('resume matches uninterrupted execution for both banks, flags, DMA and page zero', () => {
+  const calls = [
+    'LD DE,0400', 'LD C,1A', 'CALL 0005',
+    'LD E,01', 'LD C,20', 'CALL 0005',
+    'LD E,0FF', 'LD C,2D', 'CALL 0005',
+  ];
+  const setup = [
+    'LD A,55', 'LD (0080),A', 'LD (005C),A', 'LD I,A',
+    'LD BC,1234', 'LD DE,2345', 'LD HL,3456', 'XOR A', 'INC A',
+    "EX AF,AF'", 'EXX', 'LD BC,4567', 'LD DE,5678', 'LD HL,6789',
+    'LD IX,789A', 'LD IY,2345', 'LD A,42', 'SCF', 'EI', 'NOP',
+  ];
+  function run(switchTools) {
+    const image = card();
+    writeProject(volume(image, 'A'), (_, add) => {
+      for (const line of [...calls, ...setup, 'RET']) add('  ' + line);
+    });
+    const m = machine(image), root = owner(m);
+    open(m);
+    press(m, 24, 2, 20_000_000);
+    assert.equal(name(m), 'TBUG', rows(m));
+    const pc = word(m, session + 100) - 1;
+    for (const line of [...calls, ...setup]) press(m, line === 'CALL 0005' ? 26 : 27, 2);
+    assert.match(rows(m), />RET/, rows(m));
+    const args = bytes(m, 0x5c, 164);
+    assert.equal(m.read(0x80), 0x55);
+    assert.equal(m.read(m.sym('USERNO')), 1);
+    if (switchTools) {
+      press(m, 21, 2, 20_000_000);
+      assert.equal(name(m), 'TEA');
+      assert.equal(m.read(m.sym('USERNO')), 0);
+      assert.equal(m.read(m.sym('ERRMODE')), 0);
+      assert.equal(word(m, 0x6100), pc);
+      press(m, 25, 2, 20_000_000);
+      assert.equal(name(m), 'TBUG', rows(m));
+      assert.match(rows(m), />RET/);
+      assert.deepEqual(bytes(m, 0x5c, 164), args);
+    }
+    assert.equal(word(m, m.sym('CURDMA')), 0x400);
+    assert.equal(m.read(m.sym('USERNO')), 1);
+    assert.equal(m.read(m.sym('ERRMODE')), 255);
+    const step = m.step.bind(m);
+    let atReturn;
+    m.step = () => {
+      if (m.pc === pc) {
+        const { r, cycle_counter, ...state } = m.cpu.captureCpuState();
+        atReturn = state;
+      }
+      return step();
+    };
+    press(m, 24, 2, 3_000_000);
+    assert.match(rows(m), /Program ended/);
+    assert.ok(atReturn);
+    assert.deepEqual([atReturn.b, atReturn.b_prime, atReturn.ix, atReturn.iy, atReturn.i],
+      [0x45, 0x12, 0x789a, 0x2345, 0x55]);
+    assert.ok(atReturn.iff1);
+    press(m, 52);
+    press(m, 60);
+    m.runUntil(() => m.ready(), 30_000_000, 'return to SHELL');
+    assert.equal(owner(m), root);
+    assert.equal(m.read(m.sym('USERNO')), 0);
+    assert.equal(m.read(m.sym('ERRMODE')), 0);
+    assert.deepEqual(m.violations, []);
+    return atReturn;
+  }
+  const control = run(false);
+  assert.deepEqual(run(true), control);
+});
+
+test('an edit, even without a length change, rules out the previous stop', () => {
+  const m = machine(card());
+  open(m);
+  press(m, 25, 2);
+  assert.match(rows(m), /No stop/);
+  press(m, 24, 2, 20_000_000);
+  press(m, 27, 2);
+  assert.match(rows(m), /0102>LD E,A/);
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /F6 resume/);
+  edit(m, 2);
+  press(m, 25, 2);
+  assert.equal(name(m), 'TEA');
+  assert.match(rows(m), /No stop/);
+  press(m, 24, 2, 20_000_000);
+  assert.match(rows(m), /0100>LD A,42/);
+  assert.deepEqual(m.violations, []);
+});
+
+test('choosing the saved image invalidates a stop with modified data', () => {
+  const image = card();
+  writeProject(volume(image, 'A'), (_, add) => {
+    for (const line of ['  LD HL,ITEM', '  INC (HL)', '  RET', 'ITEM: DB 0']) add(line);
+  });
+  const m = machine(image);
+  open(m);
+  press(m, 24, 2, 20_000_000);
+  press(m, 27, 2);
+  press(m, 27, 2);
+  assert.equal(m.read(0x105), 1);
+  press(m, 21, 2, 20_000_000);
+  assert.match(rows(m), /Keep RAM data/);
+  press(m, 49, undefined, 4_000_000);
+  assert.equal(m.read(0x105), 0);
+  press(m, 25, 2);
+  assert.match(rows(m), /No stop/);
+  assert.equal(name(m), 'TEA');
+  assert.deepEqual(m.violations, []);
+});
+
+test('refuse an invalid resume before writing vectors, then open a clean session', () => {
+  // The saved PC cannot point at the exclusive end. SP must leave room
+  // below and cannot start inside the debugger return word.
+  for (const [at, val] of [[0x6100, 0x109], [0x6102, 0x5f3f], [0x6102, 0x5ffc],
+    [0x6119, 0x00], [0x611f, 0x108], [0x5ffb, 0x100]]) {
+    const m = machine(card()), root = owner(m);
+    const rst = bytes(m, 0x30, 3), original = word(m, 6);
+    open(m);
+    press(m, 24, 2, 20_000_000);
+    press(m, 27, 2);
+    press(m, 21, 2, 20_000_000);
+    assert.match(rows(m), /F6 resume/);
+    m.write(at, val & 255);
+    m.write(at + 1, val >> 8);
+    press(m, 25, 2, 20_000_000);
+    m.runUntil(() => m.ready(), 30_000_000, 'failed resume');
+    assert.match(m.text(), /LIVE failed/);
+    assert.equal(owner(m), root);
+    assert.deepEqual(bytes(m, 0x30, 3), rst);
+    assert.equal(word(m, 6), original);
+    open(m);
+    press(m, 25, 2);
+    assert.match(rows(m), /No stop/);
+    assert.deepEqual(m.violations, []);
+  }
+});
+
+test('SHELL refuses a v1 tool and an old context cannot enter a v2 tool', () => {
+  for (const old of ['record', 'context']) {
+    const image = card(), disk = volume(image, 'A');
+    const svc = Buffer.from(disk.read('TEA.SVC'));
+    if (old === 'record') {
+      svc[35] = 1;
+      disk.write('TEA.SVC', svc);
+    }
+    const m = machine(image), root = owner(m);
+    const entry = root - 43 * 256 + svc.readUInt16LE(36);
+    const step = m.step.bind(m);
+    let entered = false;
+    m.step = () => {
+      if (m.pc === entry && (m.pc & 0xff00) === owner(m)) {
+        entered = true;
+        assert.equal(word(m, session), 0x6200);
+        if (old === 'context') m.write(session + 1, 0x61);
+      }
+      return step();
+    };
+    assert.match(m.command('LIVE HELLO.ENV'), /LIVE failed/);
+    assert.equal(entered, old === 'context');
+    assert.equal(owner(m), root);
+    assert.deepEqual(m.violations, []);
+  }
 });

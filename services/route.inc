@@ -123,7 +123,12 @@ liveRead:
   ld (de),a      ; ring terminator
   ld (LIVEBASE+VISITS),a
   di             ; foreground only
+%IF typeof V_DEV != "undefined"
+  ld hl,LIVEEND+256
+%ENDIF
+%IF typeof V_DEV == "undefined"
   ld hl,LIVEEND  ; exclusive limit
+%ENDIF
   ld (LIVEBASE),hl
 
 ; The fixed context fits below this

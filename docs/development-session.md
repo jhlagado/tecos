@@ -2,13 +2,13 @@
 
 I use the optional development card to edit an ordinary COM project and
 debug the assembled bytes in RAM. SHELL owns the sequence. TEA owns the
-saved project. TBUG owns a fresh execution of that image. The three
+saved project. TBUG owns the stopped or running program. The three
 repositories retain their existing standalone builds.
 
 ## Reproduction
 
 Use sibling checkouts of Tecos on `direct-service-loader`, TEA on
-`managed-handoff` at `6d04a9d`, TBUG on `managed-handoff` at `12cd4aa`
+`managed-handoff` at `a5e8d3b`, TBUG on `managed-handoff` at `607cfe3`
 and the TAS checkout matching TBUG's assembler hash. Follow each project's
 normal build prerequisites. From Tecos run these commands in order.
 
@@ -43,7 +43,9 @@ Fn+2 returns the program to TEA. When only literal DB or DW data
 changed, **Y** adopts those values for the next save or export. **N**
 reloads the saved image. **Q** ends the session without saving. If
 code or a line containing references changed, only N and Q are
-available. Each F5 starts at 0100h with a fresh CPU context.
+available. In TEA, F5 starts at 0100h with a fresh CPU context.
+Fn+6 returns to an eligible stop without saving. TBUG shows the
+instruction and waits for a command.
 
 ## Following the data through a call
 
@@ -61,9 +63,10 @@ through BDOS. The table contains 1, 2 and 3.
    to reach CALL $+4 at 0112h. TOTAL now holds 0006h. One more step
    enters SHOW at 0116h with return address 0115h on the guest stack.
 3. Press Fn+2 while stopped there. Press Y to keep TOTAL at 6.
-   Press Fn+5 and check the new stop at 0100h. Fn+5 again runs to
-   completion and prints 6.
-4. Press Fn+2. TOTAL is still 6 so no question appears.
+   When TEA shows **F6 resume**, press Fn+6. Check TBUG returns
+   to 0116h inside SHOW. Fn+5 finishes the call and prints 6.
+4. Press Fn+2. Choose Y again because resume did not save TOTAL.
+   After program exit Fn+6 says there is no stop.
    On COUNT press Enter, Backspace, 2 and Up. Fn+5 saves
    and updates the instruction operand at 0104h. Step once to see
    LD B,02. Run with Fn+5 and check for 3.
@@ -72,7 +75,7 @@ through BDOS. The table contains 1, 2 and 3.
 
 The emulator also repeats the two completed runs with 192 lines and
 326 bytes, then 833 lines and 1,560 bytes. The larger fixtures append
-instructions after the data to cross records and pages. Each contains
+instructions after the data to cross records and pages. Each test image contains
 a stale HELLO.COM full of HALT instructions. The tests compare every
 byte and monitor writes from the outgoing tool's removal to the next
 entry. SHELL preserves all bytes, including the changed TOTAL. TBUG
@@ -89,8 +92,35 @@ and the final values survive Ctrl+Q and a cold boot.
 On re-entry TEA compares through its existing 128-byte line buffer and
 checks the saved checksum before accepting changes. Use trusted tools
 and leave the project files alone during a session. There is no file
-generation check. Only the published image is compared. A guest stack,
-registers and data beyond the image have no preservation guarantee.
+generation check. Only the published image is compared.
+
+## Suspended execution
+
+Use the matched LIVEDEV v2 builds together. SHELL clears offset 55
+on each LIVE command. TBUG publishes S there for a valid stop. TEA
+sends R for resume or zero for restart. A new TBUG consumes R once.
+A replacement attempt, including a same-length edit, clears the stop.
+So do N at the data prompt and ending the program. Use F5 to run an edited, fault-free
+project again. Quit ends the session.
+
+The stack stays in place. Both suspension and resume check PC inside
+the image, SP in 5F40h–5FFBh, the return to this debugger at 5FFBh,
+the image end and the DI or EI instruction. The SP floor reserves
+64 bytes below the stop. It cannot bound future guest stack growth.
+A rejected resume ends the route and returns to SHELL.
+
+The second page holds 197 bytes at 6100h–61C4h. Offsets 0–24 hold
+PC, SP, AF, BC, DE, HL, IX, IY, alternate AF, BC, DE, HL and I.
+Offset 25 holds DI or EI, 26–27 the DMA address, 28–30 the drive,
+user and error mode, 31–32 the image end and 33–196 the guest bytes
+from 005Ch through 00FFh. The remaining 59 bytes are unused.
+
+This is a cooperative pause between instructions. The refresh counter,
+changes to interrupt mode, hardware state, open file transactions,
+breakpoint lists and debugger views are outside this agreement.
+Keep the original card, program layout and resident services. The
+record is transient trusted RAM. It has no integrity check against
+arbitrary writes by a guest.
 
 ## Ownership
 
@@ -102,9 +132,9 @@ Its contents are the [ordered route](supervisor.md#changing-the-order)
 Use only trusted, compatible builds. Service INIT runs before the registry
 check. The separate colour demo uses a different entry record and layout.
 
-LIVEDEV v1 uses a registry record and entry routine in the child's
+LIVEDEV v2 uses a registry record and entry routine in the child's
 first page. IX points at 6000h on entry. The first 55 bytes retain the
-supervisor context. Offset 55 is reserved for visits, 56–91 hold the
+supervisor context. Offset 55 carries the stop tag, 56–91 hold the
 service FCB, 92–99 the padded project name, 100–101 the little-endian
 exclusive end and 102–166 the route and terminator. The last 89 bytes
 hold the surviving SHELL stack. Zero end means no runnable image.
@@ -112,7 +142,7 @@ hold the surviving SHELL stack. Zero end means no runnable image.
 TEA checks work placement before switching stacks. It accepts only
 0100h projects. On F5 it checks faults and length, saves and publishes
 the end. TBUG checks the end before vector takeover. It starts with no
-arguments and initialises its own guest context without CCP chaining.
+arguments or reinstates the suspended guest without CCP chaining.
 A tool restores SP and returns ASCII N for next, Q for quit or zero for
 failure. SHELL checks ownership and removes the newest child before
 acting. A refused removal stops the route with that child still resident.
@@ -122,15 +152,15 @@ A failed successor load stops after the predecessor has gone.
 
 | Build | Image bytes | Extra | Pages | Slack | Separate RAM |
 | --- | ---: | ---: | ---: | ---: | --- |
-| SHELL with LIVEDEV | 1,386 | 150 | 6 | 0 | 256 during session |
-| Managed TEA | 10,926 | 0 | 43 | 82 | 6,740 below image |
-| Managed TBUG | 9,198 | 0 | 36 | 18 | Guest jump and stack below session |
+| SHELL with LIVEDEV | 1,386 | 150 | 6 | 0 | 512 during session |
+| Managed TEA | 11,005 | 0 | 43 | 3 | 6,740 below image |
+| Managed TBUG | 9,459 | 0 | 37 | 13 | Guest jump and stack below session |
 
-TEA saves 176 image bytes and one page over standalone. TBUG saves
-668 bytes and three pages. They alternate. The ROM stays at 16,252
+TEA saves 97 image bytes and one page over standalone. TBUG saves
+407 bytes and two pages. They alternate. The ROM stays at 16,252
 bytes used and 132 free. A VDP card starts at B000h after the residents.
 TEA takes the ceiling to 8500h and work starts at 6AACh. TBUG takes it
-to 8C00h. With GLCD each of those addresses is a page lower.
+to 8B00h. With GLCD each of those addresses is a page lower.
 
 The editable range is 0100h–5EFFh, **24,064 bytes**. The 256 bytes from
 5F00h to 5FFFh separate it from SHELL. TBUG puts its guest BDOS jump at
@@ -144,8 +174,8 @@ and checks saved bytes, vectors, resident ownership and the absence of a
 COM. It also covers F9, clipboard, search, completion, both displays,
 exact fit, one byte too much, wrong origin, overlapping work, empty and
 unresolved projects and a missing image end. Setup uses SHELL's ordinary
-overlay before TEA opens the project. No target survives arbitrary CCP
-commands by virtue of this protocol.
+overlay before TEA opens the project. Arbitrary CCP commands can overwrite
+the program.
 
 ## Roadmap beyond the review build
 
@@ -154,10 +184,8 @@ commands by virtue of this protocol.
    restoration. Repeat the keyboard and display workflow on a physical
    board. Record the reviewed revisions and rerun strict qualification
    before any integration decision.
-2. **Stopped execution.** Give the coordinator an explicit saved CPU
-   context, interrupt state, guest stack, DMA and page-zero ownership.
-   Demonstrate a stop inside a nested call, an unchanged round trip
-   and a return to the same PC and SP with identical live data.
+2. **Broader stop coverage.** Qualify device state and interrupt
+   assumptions before extending this agreement to other programs.
 3. **Edits during a stop.** Distinguish saved instructions from mutable
    guest data. Track changed ranges and relocated labels, return addresses
    and breakpoints. Refuse ambiguous resume and offer restart. Verify both

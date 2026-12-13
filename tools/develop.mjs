@@ -30,7 +30,7 @@ const disk = new CpmVolume(volumePayload(image, vol), vol.g, { readOnly: false }
 for (const { name, bytes } of await displayFiles(root, { assembleShell: () => shell.file })) disk.write(name, bytes);
 for (const [dir, file] of [[tea, 'TEA.SVC'], [tbug, 'TBUG.SVC']]) {
   const bytes = readFileSync(resolve(dir, 'build/managed', file));
-  if (bytes.toString('ascii', 27, 35) !== 'LIVEDEV ' || bytes[35] !== 1) throw new Error(file + ': expected LIVEDEV v1');
+  if (bytes.toString('ascii', 27, 35) !== 'LIVEDEV ' || bytes[35] !== 2) throw new Error(file + ': expected LIVEDEV v2');
   measure(file, bytes);
   disk.write(file, bytes);
 }

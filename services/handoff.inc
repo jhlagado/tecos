@@ -55,7 +55,12 @@ supRun:
                  ; in the context
   push bc
   ld de,ToolId   ; managed record only
+%IF typeof V_DEV != "undefined"
+  ld bc,$0200+TN_FIND
+%ENDIF
+%IF typeof V_DEV == "undefined"
   ld bc,$0100+TN_FIND
+%ENDIF
   call TEC_SVC
   jr c,.invalid  ; no managed entry
   ld a,(ix+SUP_TOP+1)
