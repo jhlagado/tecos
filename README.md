@@ -63,6 +63,7 @@ After setup, the normal commands need no toolchain environment variables.
 npm run build    # main ROM, map and census
 npm run diag     # board diagnostics for MON3: DIAG.HEX and DIAG.BIN
 npm run media    # ROM, programs, recipe and starter card in dist/
+npm run transient # also make the optional SHELL.COM card in build/transient/
 npm run web      # the browser page in web/dist/
 npm test         # host and emulator tests, several minutes
 ```

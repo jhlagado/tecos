@@ -1,4 +1,79 @@
-# The shell: SHELL.SVC and the ROM's shell hook
+# Shells and the ROM prompt
+
+## The transient shell
+
+Run `npm run transient` after [setting up the build](../README.md#build-and-test).
+Use `build/tecos/tecos.rom` with `build/transient/starter.img`. The usual
+`dist/starter.img` still starts the resident shell. Both cards include the
+same display drivers. The alternate card also keeps `SHELL.SVC` for use
+by name.
+
+On the alternate card, try
+
+```text
+ECHO first!ECHO second
+SERVICES
+EXIT
+A:SHELL.COM
+```
+
+The first line prints both words. The service list shows the installed
+drivers. The shell takes no resident pages. `EXIT` leaves the drivers
+in place and returns to the ROM prompt. The last command starts the
+transient shell again. On a card of your own, put the built
+`build/transient/SHELL.COM` in user area zero of A and run it from the
+bare prompt or name it in `STARTUP.CMD`.
+
+The CCP splits the line in its 128-byte buffer. During a command, the
+input count byte holds the offset of the next piece, with bit 7 set for
+a conditional command. The same rules for `!`, `&`, function 47 and
+return codes apply as in the resident shell. The CCP reloads the shell
+for the next prompt or piece, including after a shell built-in. Skipping
+several failed conditions takes one load. A new selection of the same
+transient shell keeps the remaining commands. `EXIT` or a resident shell
+taking the prompt cancels them. Unloading that resident returns to the
+bare prompt.
+
+A COM program starts at 0100h with 0000h on the stack. A final `ret`
+with the original stack pointer, `jp 0` and BDOS function 0 all reach
+warm boot. A program that changes stacks must restore the original SP
+before relying on that return word. The program may use memory right
+up to the usual limit at 0006h, overwriting the entire transient shell.
+
+## A replacement SHELL.COM
+
+The file must resolve to A:SHELL.COM. A different name or an ordinary
+COM without the signature takes the normal program entry. On an automatic
+reload, a missing file, read failure or invalid header returns control
+to the bare CCP. Keep a valid copy on each volume you select as A.
+
+| Address | Contents |
+| --- | --- |
+| 0100h | C9h, a return when launched as an ordinary COM |
+| 0101h | The two ASCII bytes `TS` followed by version 1 |
+| 0104h | Little-endian address just beyond the file image, before record padding |
+| 0106h | Jump to the input routine |
+| 0109h | Jump to the command routine |
+
+The CCP calls 0106h with DE pointing to a BDOS 10 buffer of capacity
+127. Return the count and text there. The first BDOS 10 call has access
+to history. The CCP terminates the text and isolates the first command.
+
+At 0109h DE points to one zero-terminated command. B holds the lowest
+resident page or zero and C the stub page. Return A equal to zero to
+pass the command to the CCP, 1 after completing it and setting the result
+through BDOS 108, or 2 to exit. Leave the text beyond its terminator
+alone. Both routines must restore the stack before returning. Keep any
+state needed across loads outside the transient image. The ROM checks
+the signature and record count. It cannot check the behaviour of the
+replacement code.
+
+The [standard implementation](../programs/shell.asm) shares its command
+handlers with the resident shell. Its directory table occupies
+1000h–313Fh with an FCB and stack above it. The directory table described
+below at 0100h belongs to the resident version.
+
+## The resident shell
 
 The CCP in ROM holds the primitives a prompt needs. It runs a `.COM`, a
 `.SVC` or a `.CMD` script, changes drive, and has the built-ins `DIR`, `CD`,

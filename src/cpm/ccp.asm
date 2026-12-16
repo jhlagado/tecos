@@ -185,6 +185,9 @@ MLREAD:
   jr MLSKIP
 
 MLBARE:
+  ld a,(STPOS)
+  rrca           ; transient selected?
+  jp c,tsLoad    ; restore its image
   ld a,(CURDSK)  ; the current drive
   ld e,a
   call drvVol   ; as d:NAME
@@ -334,6 +337,14 @@ TOSTART:
 ; stub's, for a listing of services.
 
 SHLINE:
+  ld hl,STPOS
+  bit 0,(hl)     ; replacing SHELL.COM?
+  jr z,shInput
+  ld (hl),$80    ; resident takes over
+  xor a
+  ld (CMDLEN),a  ; cancel old chain
+
+shInput:
   ld hl,HFLAG
   ld (hl),$FF    ; history for one line
   ld a,(STUBAD+1)
@@ -629,6 +640,9 @@ COMNONE:
 ; execution entry by it.
 
 CMDRUN:
+  ld a,(CMDFCB+1)
+  cp 'S'         ; possible SHELL.COM
+  call z,tsSelect
   ld hl,TPA      ; transient entry
 
 CMDRN1:
@@ -890,3 +904,5 @@ READSRC:
                  ; descriptor
   DB 20          ; 20: CMDFCB
   ret
+
+%INCLUDE "ccpts.asm"

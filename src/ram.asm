@@ -163,7 +163,9 @@ CMDFCB:
 CMDBUF:
   DS 1
 CMDLEN:
-  DS 1
+  DS 1           ; count while reading
+                 ; then SHELL.COM's
+                 ; next offset and &
 CMDTXT:
   DS 128
 
@@ -451,7 +453,9 @@ CVSLOT: DS 2
 
 STFLAG: DS 1     ; FFh startup, 0 typed
 
-STPOS: DS 1      ; 0 untried, 80h tried
+STPOS: DS 1      ; bit 7 tried startup
+                 ; bit 0 SHELL.COM
+                 ; bit 1 reading text
 CHPOS: DS 1      ; bit 0 a function 47
                  ; line, bit 1 dropped
 

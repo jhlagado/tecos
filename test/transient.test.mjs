@@ -1,0 +1,175 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { transientShell, transientStarter } from "../tools/transient.mjs";
+import { GLCD_SVC, VDP_SVC, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { check, pinned } from "./lib/inputs.mjs";
+import { lineMax } from "./lib/line.mjs";
+import { LINEP, at, chain, code, owners, shellCard, shellMachine, word } from "./lib/shell.mjs";
+
+const shell = await transientShell();
+const tas = pinned("TAS.COM");
+const said = text => (text.match(/\nSAY\r/g) ?? []).length;
+
+function card(files = {}, startup = ["SHELL.COM"]) {
+  return shellCard({ "SHELL.COM": shell, ...files }, { startup });
+}
+
+test("RET, JP 0 and BDOS 0 resume a chain after overwriting the shell", () => {
+  for (const exit of [[0xc9], [0xc3, 0, 0], [0x0e, 0, 0xcd, 5, 0]]) {
+    const image = card({ "DONE.COM": Buffer.concat([Buffer.from(exit), Buffer.alloc(4096, 0xa5)]) });
+    const m = shellMachine(image);
+    const top = word(m, 6);
+    m.type("DONE B:ONE.TXT TWO.DAT &SAY\r");
+    m.runUntil(() => m.pc === 0x100, 50_000_000, "application entry");
+    assert.equal(word(m, m.cpu.cpu.sp), 0);
+    assert.equal(word(m, m.sym("CURDMA")), 0x80);
+    assert.equal(m.read(0x5c), 2);
+    assert.equal(m.read(0x6c), 0);
+    assert.equal(Buffer.from(Array.from({ length: m.read(128) }, (_, i) => m.read(129 + i))).toString(), " B:ONE.TXT TWO.DAT");
+    assert.equal(m.read(0x1000), 0xa5);
+    assert.equal(word(m, 6), top);
+    const from = m.output.length;
+    m.runUntil(() => m.ready(), 100_000_000, "shell after warm boot");
+    assert.equal(said(m.text(from)), 1);
+    assert.equal(said(at(m, "SAY!SAY")), 2);
+    assert.deepEqual(owners(m), []);
+    assert.deepEqual(m.violations, []);
+  }
+});
+
+test("the CCP retains history and applies separator and error rules", () => {
+  const m = shellMachine(card());
+  for (const [line, n] of [
+    ["F &SAY &SAY !SAY", 1], ["FE &SAY", 0], ["ONE &&SAY", 1],
+    ["SHELL.COM!SAY", 1], ["SHELL &SAY", 1],
+    ["F &!SAY", 1], ["OK\t&SAY", 1], ["!!  SAY! !SAY!", 2],
+    ["OK&SAY", 0], ["&SAY!SAY", 0], ["NOSUCH &SAY", 0],
+  ]) assert.equal(said(at(m, line)), n, line);
+  assert.equal(code(m), 0xff00);
+  assert.match(at(m, "ECHO /M:&HE000"), /\n\/M:&HE000\r/);
+  assert.equal(said(at(m, "say!say")), 2);
+  assert.equal(said(at(m, "\x1b[A")), 2);
+  assert.equal(said(at(m, "SAY!".repeat(31) + "SAY")), 32);
+});
+
+test("function 47 replaces the line, Ctrl+C abandons it and scripts continue", () => {
+  const m = shellMachine(card({
+    "NEXT.COM": chain("F &SAY !SAY"), "LINE.COM": LINEP,
+    "RUN.CMD": startupFile("NEXT!SAY", "LINE!SAY", "TYPE HELLO.TXT"),
+  }));
+  const from = m.output.length;
+  m.type("RUN.CMD\r");
+  m.runUntil(() => m.waitingForInput() && lineMax(m) === 20, 100_000_000, "LINE");
+  m.type("\x03");
+  m.runUntil(() => m.ready(), 100_000_000, "script completion");
+  assert.equal(said(m.text(from)), 1);
+  assert.match(m.text(from), /hello\r\nthere/);
+  assert.equal(said(at(m, "OK &SAY")), 1);
+});
+
+test("COPY, detailed DIR, REN, TYPE, DEL and wide DIR work across drives", () => {
+  const m = shellMachine(card());
+  assert.match(at(m, "COPY HELLO.TXT B: &B:!DIR HELLO.TXT"), /HELLO\.TXT +128/);
+  assert.match(at(m, "REN HI.TXT=HELLO.TXT &TYPE HI.TXT"), /hello\r\nthere/);
+  const wide = at(m, "DIR /W HI.TXT");
+  assert.match(wide, /HI\.TXT/);
+  assert.doesNotMatch(wide, /HI\.TXT +128/);
+  assert.equal(said(at(m, "DEL HI.TXT &SAY")), 1);
+  assert.equal(said(at(m, "TYPE HI.TXT &SAY")), 0);
+  assert.equal(said(at(m, "COPY MISSING.TXT B: &SAY")), 0);
+});
+
+test("the shell leaves five more pages with each display installed and EXIT retains the driver", () => {
+  for (const [display, file, opts] of [["GLCD", GLCD_SVC, { matrix: true, glcd: true }], ["VDP", VDP_SVC, { matrix: true, tms: true }]]) {
+    const driver = display + ".SVC";
+    const boot = name => shellMachine(card({ [driver]: file }, [name, driver]), opts);
+    const old = boot("SHELL.SVC");
+    const m = boot("SHELL.COM");
+    const top = word(m, 6);
+    assert.equal(top - word(old, 6), 1280);
+    const before = owners(m);
+    assert.deepEqual(before.map(o => o.name), [display]);
+    assert.match(at(m, "SERVICES"), new RegExp(display + " +[0-9]"));
+    assert.equal(said(at(m, "SAY!SAY")), 2);
+    at(m, "EXIT");
+    assert.match(at(m, "SAY!SAY"), /SAY!SAY\?/);
+    assert.equal(word(m, 6), top);
+    assert.deepEqual(owners(m), before);
+    at(m, "A:SHELL.COM");
+    assert.equal(said(at(m, "SAY!SAY")), 2);
+    assert.deepEqual(m.violations, []);
+  }
+});
+
+test("a missing shell cannot restart from stale TPA bytes", () => {
+  const m = shellMachine(card());
+  at(m, "ERA SHELL.COM");
+  assert.match(at(m, "SAY!SAY"), /SAY!SAY\?/);
+  assert.equal(said(at(m, "SAY")), 1);
+});
+
+test("TAS assembles, runs and reopens a COM, then a failed build skips the old executable", { skip: tas.skip }, () => {
+  check(tas);
+  const image = card({ "TAS.COM": readFileSync(tas.path) });
+  const a = volume(image, "A");
+  const source = 'ORG $100\nLD DE,MSG\nLD C,9\nCALL 5\nRET\nMSG: DB "WORKING$"\n';
+  a.write("GOOD.ASM", Buffer.from(source), { text: true });
+  a.write("BAD.ASM", Buffer.from(source.replace("CALL 5", "CALL UNKNOWN")), { text: true });
+  const m = shellMachine(image);
+  assert.match(at(m, "TAS GOOD &GOOD"), /\nWORKING\r/);
+  const failed = at(m, "TAS BAD &GOOD");
+  assert.match(failed, /undefined symbol UNKNOWN/);
+  assert.doesNotMatch(failed, /WORKING/);
+  assert.equal(code(m), 0xff00);
+  assert.match(at(shellMachine(image.slice()), "GOOD"), /\nWORKING\r/);
+});
+
+test("the alternate starter boots without installing SHELL.SVC", () => {
+  const image = transientStarter(readFileSync(new URL("../dist/starter.img", import.meta.url)), shell);
+  const m = shellMachine(image);
+  assert.ok(m.text(0).endsWith("A:SYSTEM>"));
+  assert.deepEqual(owners(m), []);
+  assert.doesNotMatch(m.text(0), /(?:GLCD|VDP)\.SVC\?/);
+  assert.match(at(m, "TYPE MISSING.TXT !ECHO ready"), /\nready\r/);
+});
+
+test("remounting A with a bad prompt abandons pending text and recovers to the CCP", () => {
+  for (const bad of [Buffer.alloc(0), Buffer.from([0xc9]), shell.slice(0, 128)]) {
+    const image = standardCard([{ geometry: "G1M", label: "OTHER" }]);
+    volume(image, "OTHER").write("SHELL.COM", bad);
+    const m = shellMachine(shellCard({ "SHELL.COM": shell }, { startup: ["SHELL.COM"], image }));
+    const out = at(m, "CD A:OTHER!ECHO unwanted");
+    assert.match(out, /SHELL\.COM\?/);
+    assert.doesNotMatch(out, /\nunwanted/);
+    assert.equal(code(m), 0xff00);
+    assert.match(at(m, "ECHO safe"), /\nsafe/);
+  }
+});
+
+test("a resident hook takes precedence and resetting discards a pending suffix", () => {
+  const m = shellMachine(card({ "LINE.COM": LINEP }));
+  m.type("LINE!SAY\r");
+  m.runUntil(() => m.waitingForInput() && lineMax(m) === 20, 100_000_000, "LINE");
+  assert.notEqual(m.read(m.sym("CMDLEN")), 0);
+  m.reset();
+  m.runUntil(() => m.ready(), 200_000_000, "cold prompt");
+  assert.equal(said(m.text(0)), 0);
+  assert.equal(said(at(m, "SAY!SAY")), 2);
+  assert.equal(said(at(m, "SHELL.SVC!SAY")), 0);
+  assert.deepEqual(owners(m).map(o => o.name), ["SHELL"]);
+  at(m, "UNLOAD");
+  assert.match(at(m, "SAY!SAY"), /SAY!SAY\?/);
+});
+
+test("a warm boot during prompt input cannot turn a character count into a suffix", () => {
+  const m = shellMachine(card());
+  at(m, "ECHO ECHO leak");
+  m.type("12345");
+  m.runUntil(() => m.waitingForInput() && m.read(m.sym("CMDLEN")) === 5, 20_000_000, "partial line");
+  const from = m.output.length;
+  m.cpu.cpu.pc = 0;
+  m.runUntil(() => m.ready(), 100_000_000, "warm prompt");
+  assert.doesNotMatch(m.text(from), /leak/);
+  assert.equal(said(at(m, "SAY!SAY")), 2);
+});

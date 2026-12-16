@@ -19,6 +19,7 @@
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
     "test:strict": "STRICT=1 node --test --test-concurrency=1 test/*.test.mjs",
     "media": "node tools/media.mjs",
+    "transient": "npm run build && npm run media && node tools/transient.mjs",
     "check": "npm run build && npm test && npm run media && npm run web",
     "web": "node web/build.mjs",
     "inputs": "node tools/inputs.mjs",

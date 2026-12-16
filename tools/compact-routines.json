@@ -907,9 +907,7 @@
     "FIRST",
     "LEAD",
     "SPLIT",
-    "BUILTIN",
     "SCRCHK",
-    "FOLD",
     "HAND",
     "CMDDEL",
     "BADW",
@@ -1003,5 +1001,25 @@
     "RCRLF",
     "RCFAILR",
     "drvVol"
+  ],
+  "services/shellkey.asm": [
+    "BUILTIN",
+    "FOLD"
+  ],
+  "src/cpm/ccpts.asm": [
+    "tsSelect",
+    "tsLoad",
+    "tsCheck",
+    "tsReady",
+    "tsNext",
+    "tsOffer",
+    "tsSplit"
+  ],
+  "programs/shell.asm": [
+    "readLine",
+    "command",
+    "HAND",
+    "BADW",
+    "dirMode"
   ]
 }

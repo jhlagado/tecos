@@ -12,7 +12,7 @@ import { Machine } from "./machine.mjs";
 import { ROOT, TEST_CLOCK, program, romFor, standardCard, startupFile, volume } from "./fixtures.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
-const SOURCES = ["shell.asm", "shellcmd.asm", "shellio.asm", "shelldir.asm", "shellovl.asm"];
+const SOURCES = ["shell.asm", "shellcmd.asm", "shellio.asm", "shellkey.asm", "shelldir.asm", "shellovl.asm"];
 
 /** SHELL.SVC from services/shell.asm: { file, symbols (offsets from the header), image }. */
 export const shellSvc = () => makeSvc(resolve(ROOT, "services/shell.asm"), { work: resolve(ROOT, "build/svc") });

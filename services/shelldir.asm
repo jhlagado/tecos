@@ -505,20 +505,20 @@ DRPT1:
 ; Private transient header, bucket heads
 ; and nodes. Each node has key[11],
 ; max[3], next[2]. DNEXT is the next
-; free node: 0240h plus 16 times the
+; free node: DNODE plus 16 times the
 ; names.
 ; The table lies in the TPA, which a
 ; service never takes below 7A00h, and
 ; holds 512 names, as many entries as a
 ; G8M directory has, so it never fills.
 
-DNEXT  EQU $0102
-DKEY   EQU $0104
+DNEXT  EQU DBASE+2
+DKEY   EQU DBASE+4
 DCAND  EQU DKEY+11
 DHASH  EQU DCAND+3
 DLINK  EQU DHASH+1
-DHEAD  EQU $0140
-DNODE  EQU $0240
+DHEAD  EQU DBASE+64
+DNODE  EQU DHEAD+256
 
 ; Empty the table. Changes AF, BC, DE
 ; and HL.

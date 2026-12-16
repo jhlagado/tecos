@@ -35,7 +35,7 @@ export function sources(root = ROOT) {
   walk("services");
   walk("diag");
   walk("hwtest");
-  out.push("programs/SAMPLE.ASM", "programs/DEMO.ASM", "test/programs/mon3stub.asm", "test/programs/area.asm", "test/programs/area3.asm", "test/programs/put.asm");
+  out.push("programs/shell.asm", "programs/SAMPLE.ASM", "programs/DEMO.ASM", "test/programs/mon3stub.asm", "test/programs/area.asm", "test/programs/area3.asm", "test/programs/put.asm");
   return out;
 }
 
