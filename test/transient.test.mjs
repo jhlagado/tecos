@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { transientShell, transientStarter } from "../tools/transient.mjs";
-import { GLCD_SVC, VDP_SVC, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { GLCD_SVC, VDP_SVC, service, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
-import { lineMax } from "./lib/line.mjs";
+import { pendingSayFiles, pendingSayFailure } from "./lib/pending-say.mjs";
+import { lineCount, lineMax } from "./lib/line.mjs";
 import { LINEP, at, chain, code, owners, shellCard, shellMachine, word } from "./lib/shell.mjs";
 
 const shell = await transientShell();
@@ -166,10 +167,56 @@ test("a warm boot during prompt input cannot turn a character count into a suffi
   const m = shellMachine(card());
   at(m, "ECHO ECHO leak");
   m.type("12345");
-  m.runUntil(() => m.waitingForInput() && m.read(m.sym("CMDLEN")) === 5, 20_000_000, "partial line");
+  m.runUntil(() => m.waitingForInput() && lineCount(m) === 5, 20_000_000, "partial line");
   const from = m.output.length;
   m.cpu.cpu.pc = 0;
   m.runUntil(() => m.ready(), 100_000_000, "warm prompt");
   assert.doesNotMatch(m.text(from), /leak/);
   assert.equal(said(at(m, "SAY!SAY")), 2);
+});
+
+test("internal loads leave COMVEC armed for the application", async () => {
+  const arm = await service("comhook");
+  const m = shellMachine(card({ "ARM.SVC": arm, "STEP.COM": Uint8Array.of(0xc9) }));
+  at(m, "ARM.SVC");
+  const hook = word(m, m.sym("CVSLOT"));
+  assert.ok(hook);
+  at(m, "ECHO ready!TYPE HELLO.TXT");
+  assert.equal(word(m, m.sym("CVSLOT")), hook);
+  m.type("STEP X\r");
+  m.runUntil(() => m.pc === 0x100, 50_000_000, "STEP.COM");
+  assert.equal(word(m, 0x120), 0x100);
+  assert.equal(word(m, 0x122), 0x180);
+  assert.equal(m.read(0x124), "X".charCodeAt(0));
+  assert.equal(word(m, m.sym("CVSLOT")), 0);
+  m.runUntil(() => m.ready(), 50_000_000, "the restored shell");
+  assert.equal(said(at(m, "SAY!SAY")), 2);
+});
+
+test("unmarked COMs and a copy on another drive do not select a prompt", () => {
+  const legacy = shellMachine(card({ "SHELL.COM": Uint8Array.of(0x1e, 42, 0x0e, 2, 0xcd, 5, 0, 0xc9) }));
+  assert.match(legacy.text(0), /\n\*\r/);
+  assert.match(at(legacy, "SAY!SAY"), /SAY!SAY\?/);
+  const image = card({}, []);
+  volume(image, "B").write("SHELL.COM", shell);
+  const m = shellMachine(image);
+  at(m, "B:SHELL.COM");
+  assert.match(at(m, "SAY!SAY"), /SAY!SAY\?/);
+  at(m, "B:");
+  at(m, "A:SHELL.COM");
+  assert.equal(said(at(m, "SAY!SAY")), 2);
+});
+
+test("failed warm flush drops the suffix and preserves the write across shell reload", () => {
+  const image = card(pendingSayFiles());
+  const m = shellMachine(image);
+  const fault = pendingSayFailure(m, image);
+  const out = at(m, "SAY!SAY!TYPE HELLO.TXT");
+  assert.match(out, /Write pending/);
+  assert.equal(said(out), 1);
+  assert.doesNotMatch(out, /hello\r\nthere/);
+  fault.assertPending();
+  fault.release();
+  at(m, "");
+  fault.assertRecovered();
 });

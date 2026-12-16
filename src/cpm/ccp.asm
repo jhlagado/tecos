@@ -360,6 +360,8 @@ shInput:
   ld h,(hl)
   ld l,a         ; HL = LINE
   ld a,e
+
+shCall:
   ld de,CMDTXT
   call VHLJP
   ld hl,CMDTXT+127

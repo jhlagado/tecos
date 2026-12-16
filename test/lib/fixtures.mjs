@@ -231,7 +231,7 @@ export function withDisplay(image, { tms = false, matrix = false, width = 80, di
   // A shell's STARTUP.CMD runs every line: add the display's after the others
   // unless one already names it.
   const lines = Buffer.from(a.read("STARTUP.CMD")).toString("latin1").split("\x1a")[0].split(/\r?\n/).filter(Boolean);
-  if (/^SHELL\.SVC$/i.test(lines[0] ?? "") && !lines.some((l) => named.test(l))) {
+  if (/^SHELL\.(?:COM|SVC)$/i.test(lines[0] ?? "") && !lines.some((l) => named.test(l))) {
     a.write("STARTUP.CMD", startupFile(...lines, line));
   }
   return image;

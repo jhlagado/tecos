@@ -18,24 +18,60 @@ CTRLN     EQU   14
   ORG $0100
 
   ret            ; ordinary COM entry
-  DB "TS",1      ; TS version 1
+  DB "TS",2      ; TS version 2
   DW ImageEnd    ; first unused byte
-  jp readLine    ; counted input
+  jp readLine    ; line input
   jp command     ; command dispatch
 
-; DE points to the CCP's counted
-; buffer. History is armed for this
-; call. The CCP terminates the text.
+; Return one line at DE with a zero
+; terminator. A is FFh for startup,
+; zero for another script or typing.
 
 readLine:
   push de        ; keep the buffer
+  ld c,TN_SCRPT  ; script before keys
+  call TEC_SVC
+  pop de
+  jr c,typed     ; none pending
+  push af        ; script origin
+  call showLine  ; echo whole line
+  ld e,CR
+  call PUTC      ; as BDOS 10 ends
+  pop af
+  ret
+
+typed:
+  push de        ; CCP destination
   call PROMPT
-  pop de         ; BDOS 10 reads here
-  ld c,10
-  jp BDOS        ; back to the CCP
+  ld de,LBUF
+  ld a,127       ; capacity
+  ld (de),a
+  ld c,10        ; history armed
+  call BDOS
+  ld hl,LBUF+1
+  ld c,(hl)      ; text length
+  ld b,0
+  inc hl
+  pop de         ; return line here
+  ld a,c
+  or a
+  jr z,empty     ; no zero-size LDIR
+  ldir
+
+empty:
+  xor a          ; typed origin
+  ld (de),a      ; end of text
+  ret
+
+showLine:
+  push de        ; text to display
+  call PROMPT
+  pop hl
+  jp PUTZ        ; through its zero
 
 ; DE points to one zero-ended piece.
 ; BC gives the lowest and stub pages.
+; A is 1 for a continuation to echo.
 ; Handlers can end deep inside a call,
 ; so restore the calling stack on
 ; every return to the CCP.
@@ -45,6 +81,8 @@ command:
   ld sp,STKTOP   ; private stack
   ld (STUBPG),bc    ; SERVICES bounds
   ld (PIECE),de  ; BUILTIN reads it
+  or a
+  call nz,showLine  ; continuation
 
 %INCLUDE "../services/shellkey.asm"
 
@@ -171,3 +209,4 @@ NUMV      EQU   DTOT+3
 DIGB      EQU   NUMV+3
 DPASS     EQU   DIGB+9
 HMAP      EQU   DPASS+1
+LBUF      EQU   HMAP+16

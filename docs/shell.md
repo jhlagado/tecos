@@ -50,16 +50,19 @@ to the bare CCP. Keep a valid copy on each volume you select as A.
 | Address | Contents |
 | --- | --- |
 | 0100h | C9h, a return when launched as an ordinary COM |
-| 0101h | The two ASCII bytes `TS` followed by version 1 |
+| 0101h | The two ASCII bytes `TS` followed by version 2 |
 | 0104h | Little-endian address just beyond the file image, before record padding |
 | 0106h | Jump to the input routine |
 | 0109h | Jump to the command routine |
 
-The CCP calls 0106h with DE pointing to a BDOS 10 buffer of capacity
-127. Return the count and text there. The first BDOS 10 call has access
-to history. The CCP terminates the text and isolates the first command.
+The CCP calls 0106h with DE pointing to 128 bytes. Read the next script
+line with TN_SCRPT or, if none is pending, read the keyboard. The first
+BDOS 10 call has access to history. Use a private counted input buffer
+and return up to 127 characters followed by zero at the original DE.
+Return FFh in A for a startup line and zero otherwise.
 
-At 0109h DE points to one zero-terminated command. B holds the lowest
+At 0109h DE points to one zero-terminated command. A is 1 for a piece
+to echo after the prompt and zero for one already shown. B holds the lowest
 resident page or zero and C the stub page. Return A equal to zero to
 pass the command to the CCP, 1 after completing it and setting the result
 through BDOS 108, or 2 to exit. Leave the text beyond its terminator

@@ -20,8 +20,8 @@ tsDrive:
   dec a
   ret nz         ; only A
   inc hl         ; file name
-  ld de,TsFile+1
-  ld b,11        ; name and type
+  ld de,TsFile   ; CMDRUN implies COM
+  ld b,8         ; padded name
   call tsMatch
   ret nz         ; ordinary COM
   ld hl,(LOADTOP)   ; record end
@@ -29,10 +29,7 @@ tsDrive:
   ld a,h
   or l
   jr z,tsFail    ; empty file
-  ld hl,TPA      ; file signature
-  ld de,TsId
-  ld b,4         ; magic and version
-  call tsMatch
+  call tsMagic   ; file signature
   ret nz         ; an ordinary COM
   call tsCheck
   jr nz,tsFail   ; short or stale
@@ -44,7 +41,7 @@ tsDrive:
 
 tsHeld:
   ld sp,CSTKTOP  ; discard our caller
-  jp tsReady
+  jr tsReady
 
 ; STPOS bit 0 selects the prompt. Keep
 ; it clear while reading its file so a
@@ -52,24 +49,9 @@ tsHeld:
 
 tsLoad:
   ld hl,STPOS
-  bit 1,(hl)     ; interrupted input?
-  ld (hl),$80    ; only startup tried
-  jr z,tsOpen
-  xor a
-  ld (CMDLEN),a  ; count, no suffix
-
-tsOpen:
-  ld hl,TsFile   ; A:SHELL.COM
-  ld de,CMDFCB
-  ld bc,12       ; FCB prefix
-  ldir
-  xor a
-  ld b,24        ; remaining bytes
-
-tsClear:
-  ld (de),a      ; clear this byte
-  inc de
-  djnz tsClear   ; rest of FCB
+  res 0,(hl)     ; disarm first
+  ld hl,TsName   ; explicit drive
+  call CMDPARSE  ; fresh FCB
   call LOADCOM
   jr c,tsFail    ; open/read failure
   call tsCheck
@@ -83,12 +65,13 @@ tsFail:
   ld (CHPOS),a   ; and pending text
   ld hl,DEFDMA
   ld (CURDMA),hl    ; default DMA
-  ld de,TsError
-  jp ERRGO       ; FF00h, bare CCP
+  ld hl,TsName+2
+  ld (CMDSTRT),hl   ; omit drive
+  jp BADCMD      ; FF00h, bare CCP
 
-TsFile:   DB    1,"SHELL   COM"
-TsError:  DB    "SHELL.COM?$"
-TsId:     DB    $C9,"TS",1
+TsFile:   DB    "SHELL   "
+TsName:   DB    "A:SHELL.COM",0
+TsId:     DB    $C9,"TS",2
 
 ; Require a full header and the
 ; declared end in the final record.
@@ -108,6 +91,8 @@ tsCheck:
   sbc a,a        ; FFh if end higher
   inc a
   ret nz         ; header too short
+
+tsMagic:
   ld hl,TPA      ; COM start
   ld de,TsId
   ld b,4         ; magic and version
@@ -165,64 +150,38 @@ tsMore:
 
 tsEcho:
   call tsSplit   ; isolate command
-  ld hl,(CMDSTRT)
-  call tsPrint   ; echo after prompt
+  ld a,1         ; echo continuation
   jr tsOffer
 
-; Prefer a script to the keyboard.
-; Echo each line whole, then later
-; pieces separately like SHELL.SVC.
+; Give the shell the CCP's line
+; buffer, bounded like a LINE call.
+; Its input count lives in the COM.
 
 tsNext:
   xor a
-  ld (CMDLEN),a  ; clear old tail
-  ld de,CMDTXT
-  call SCRLINE   ; script active?
-  jr c,tsInput
-  ld (STFLAG),a  ; save its origin
-  ld hl,CMDTXT
-  call tsPrint   ; whole script line
-  ld e,CR        ; match BDOS 10
-  call PUTCHAR
-  jr tsFirst
-
-tsInput:
-  xor a
-  ld (STFLAG),a  ; typed origin
+  ld (CMDLEN),a  ; discard old tail
   dec a
-  ld (HFLAG),a   ; arm history
-  ld hl,STPOS
-  set 1,(hl)     ; CMDLEN is a count
-  ld de,CMDBUF
-  call TPA+6     ; input callback
-  xor a
-  ld (HFLAG),a   ; clear history gate
-  ld hl,CMDLEN
-  ld e,(hl)      ; count supplied
-  ld (hl),a      ; no pending chain
-  res 7,e        ; at most 127
-  ld d,0
-  inc hl         ; CMDTXT
-  add hl,de
-  ld (hl),d      ; bounded at 127
-  ld hl,STPOS
-  res 1,(hl)     ; input complete
-
-tsFirst:
+  ld (HFLAG),a   ; history for input
+  ld hl,TPA+6
+  call shCall    ; DE points to CMDTXT
+  ld (STFLAG),a  ; save line origin
   call tsLead    ; skip blanks and !
   jp z,STARTED   ; empty line
   call tsSplit   ; first piece
+  xor a          ; already echoed
 
 ; Offer one piece. A=0 delegates to
 ; the CCP, 1 completes a built-in, 2
 ; returns to the bare prompt.
 
 tsOffer:
+  push af        ; echo flag
   ld a,(STUBAD+1)
   ld c,a         ; stub page
   ld a,(SVCHEAD)
   ld b,a         ; lowest resident
   ld de,(CMDSTRT)
+  pop af         ; echo if nonzero
   call TPA+9     ; command callback
   ld hl,(CMDSTRT)
   or a
@@ -236,16 +195,6 @@ tsOffer:
   ld hl,0
   ld (PRGCODE),hl   ; success
   jp STARTED
-
-tsPrint:
-  push hl        ; line or piece
-  ld a,(CURDSK)
-  ld e,a         ; prompt drive
-  call drvVol
-  ld e,'>'       ; prompt end
-  call PUTCHAR
-  pop hl
-  jp PUTZ        ; print through NUL
 
 tsLead:
   xor a

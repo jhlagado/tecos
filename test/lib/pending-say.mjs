@@ -66,7 +66,8 @@ export function pendingSayFailure(m, image) {
       publicContext(m); programEntries++;
       if (!armed) { assert.equal(state(m).queue.length, 0); armed = true; }
     }
-    if (armed && m.pc === SAY.symbols.WROTE) {
+    // The next transient prompt may execute at WROTE in its own image.
+    if (armed && !warms.length && m.pc === SAY.symbols.WROTE) {
       publicContext(m); assert.equal(m.cpu.cpu.a, 0); assert.equal(m.read(SAY.symbols.FCB + 32), 1);
       const snapshot = state(m); assertOwned(snapshot);
       assert.equal(sha(image), sha(original)); acknowledgements.push(snapshot);
