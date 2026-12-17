@@ -4,9 +4,9 @@
 ; loaded at WsEnd from the drive and
 ; user TC came from. TC reads the file
 ; into the text after the overlay and
-; keeps all file I/O. Nothing is saved
-; yet: a save request reopens the
-; editor, which says so.
+; keeps all file I/O. A save request
+; goes to tcsave.asm. A failed save
+; reopens the editor with the text.
 ;
 ; Mode holds the mode in bit 0 and the
 ; file's form from the read: bit 7 a
@@ -26,7 +26,8 @@ f4Key:
 ; Load the overlay, read the file and
 ; enter in mode A, then give DMA, user
 ; and glyphs back and show a note on
-; the bottom row.
+; the bottom row. After any write the
+; saved volume's panels read again.
 
 edit:
   ld (Mode),a
@@ -34,6 +35,9 @@ edit:
   ld a,d
   or e
   ret z          ; no current file
+  xor a
+  ld (Wrote),a   ; nothing written
+  ld (Own),a     ; no NAME.$$$ made
   call load      ; CY: A its note
   call nc,file   ; CY: A its note
   call nc,run    ; A: the result's note
@@ -42,6 +46,9 @@ edit:
   ld c,26
   call dosCall
   call user
+  ld a,(Wrote)
+  or a
+  call nz,fresh  ; the saved volume
   jp cgPut       ; slots 2, 4 and 6
 
 ; TC's user again.
@@ -467,8 +474,7 @@ file:
 ; Enter the overlay with the text and
 ; the capacity to (0006h). A: the note
 ; for what it returns. A save request
-; enters it again: nothing is saved
-; before TC has a safe write.
+; that fails enters it again.
 
 run:
   ld a,(Mode)
@@ -523,6 +529,8 @@ ovDone:
   sbc hl,de
   jr c,.bad
   ld (Len),de    ; what it returned
+  call store     ; CY: failed, shown
+  ret nc         ; A: Saved
   ld a,OMMORE
   jr ovCall
 

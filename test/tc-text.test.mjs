@@ -3,8 +3,8 @@
 // listing and that it is text in one line-end convention, and passes the
 // text up to its 1Ah. F3 views and F4 edits: four rows, the cursor, fast
 // vertical and horizontal moves, insert, delete, split, join, a save request
-// TC declines until it can write safely, and an explicit discard. Nothing is
-// written. Starter card files come from dist/starter.img (starter 42) onto a
+// that a protected drive refuses, a save and an explicit discard. Only the
+// saves write. Starter card files come from dist/starter.img (starter 42) onto a
 // private card. Emulator evidence: hardware remains separate. Each test
 // prints measured costs as a "TC text cost" line.
 
@@ -258,8 +258,9 @@ test("long lines: End, Home and Shift with Left and Right scroll every row toget
 });
 
 // Edits and the save request: TC sees exactly the edited text with the
-// file's own line ends, declines to save and enters again where the cursor
-// was. The test reads the request at TC's return point, ovDone.
+// file's own line ends. Refused on a protected drive, it enters again where
+// the cursor was; saved, the card holds the text. The test reads the
+// request at TC's return point, ovDone.
 
 /** Run the save request: the status, the length and the text TC sees at ovDone. */
 function save(m) {
@@ -275,7 +276,7 @@ function save(m) {
   };
   try {
     const t = measure(m, () => type(m, "\x13"));
-    cost("a save request, declined, to the next key wait", t);
+    cost("a save request to the next key wait", t);
   } finally {
     m.step = step;
   }
@@ -283,7 +284,7 @@ function save(m) {
 }
 
 for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
-  test(`edits with ${JSON.stringify(eol)} line ends: insert, split, join both ways, delete, tab, then a declined save and an explicit discard`, () => {
+  test(`edits with ${JSON.stringify(eol)} line ends: insert, split, join both ways, delete, tab, a refused save, then a save and an explicit discard`, () => {
     const m = tcMachine(card({}, { [name]: textFile("alpha\nbeta\ngamma\n", { eol }), "EMPTY.TXT": new Uint8Array(0) }));
     launch(m);
     const before = digest(m);
@@ -316,16 +317,28 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     assert.deepEqual(cursor(m), { on: true, row: 0, col: 0 }, "Backspace at the start does nothing");
     key(m, KEY.DOWN, KEY.SHIFT);
     type(m, "\x07");
+    m.write(tcSym("INITRO"), 2); // B: protected as by function 28
     const got = save(m);
     const want = ["alpha", "beta!ma", ""].join(eol);
     assert.deepEqual(got, { status: 2, text: want }, "the request: OSEDIT and the edited text");
+    assert.deepEqual(rows(m), ["Read-only  check", `Old   B:${name}`, "", ""].map(pad), "refused");
+    assert.equal(digest(m), before, "nothing written");
+    key(m, KEY.SPACE);
     assert.ok(inOverlay(m), "entered again");
-    assert.deepEqual(rows(m), ["alpha", "beta!ma", "", "Not saved: no writes"].map(pad));
+    assert.deepEqual(rows(m), ["alpha", "beta!ma", "", "Not saved: text kept"].map(pad));
     assert.deepEqual(cursor(m), { on: true, row: 2, col: 0 }, "the cursor where it was");
     key(m, KEY.ESC);
     assert.equal(rows(m)[3], pad("Discard edits? Y/N"));
     key(m, KEY.UP);
     assert.deepEqual([rows(m)[3], cursor(m).row], [blank, 2], "any key but Y keeps editing, unused");
+    m.write(tcSym("INITRO"), 0);
+    assert.deepEqual(save(m), { status: 2, text: want }, "the same text again");
+    assert.equal(rows(m)[3], note("Saved"));
+    const file = volume(m.sdImage, "B").read(name);
+    assert.equal(Buffer.from(file).toString("latin1"), want + "\x1a".repeat(128 - want.length), "the text and its own line ends on the card");
+    pick(m, name);
+    fkey(m, KEY.F4);
+    type(m, "x");
     key(m, KEY.ESC);
     type(m, "y");
     assert.equal(rows(m)[3], note("Cancelled"));
@@ -333,9 +346,7 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     fkey(m, KEY.F4);
     type(m, "hi\r");
     assert.deepEqual(save(m), { status: 2, text: "hi\r\n" }, "an empty file takes CR LF");
-    key(m, KEY.ESC);
-    type(m, "y");
-    assert.equal(digest(m), before, "nothing written");
+    assert.equal(Buffer.from(volume(m.sdImage, "B").read("EMPTY.TXT")).toString("latin1"), "hi\r\n" + "\x1a".repeat(124));
     quit(m);
     assert.deepEqual(m.violations, []);
   });

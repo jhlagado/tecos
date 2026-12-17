@@ -26,6 +26,7 @@
   DB "Dir full  Disk full "
   DB "Write failBad copy  "
   DB "Split nameCopied    "
+  DB "Saved     "
 
 NMANY     EQU   14
 NSAMEF    EQU   15
@@ -171,19 +172,8 @@ copy:
   ld de,DEFDMA
   ld c,26
   call dosCall
-  ld hl,(BDOS+1)
-  ld de,WsEnd
-  or a
-  sbc hl,de      ; the room
-  add hl,hl
-  ld l,h
-  ld h,0
-  rl h           ; in records
-  ld (Room),hl
-  ld de,-NEED
-  add hl,de
-  ld a,NROOM
-  ret nc         ; too little
+  call roomy
+  ret c          ; too little
   call other
   ld a,(ix+PDRV)
   ld (Dd),a
@@ -216,31 +206,9 @@ copy:
   ld de,Nm
   ld bc,11
   ldir
-  ld hl,Nm
-  ld de,Tmp
-  ld c,8
-  ldir
-  ex de,hl
-  ld b,3
-  ld a,'$'
-
-.tmp:
-  ld (hl),a      ; NAME.$$$
-  inc hl
-  djnz .tmp
-
-; A file already named NAME.$$$
-; needs a different scratch name.
-
-  ld hl,Nm+8
-  ld de,Tmp+8
-  ld b,3
-  call same
-  jr nz,.open
-  ld a,'0'
-  ld (Tmp+10),a  ; NAME.$$0
-
-.open:
+  ld hl,Tmp
+  ld de,Dollar
+  call alt       ; NAME.$$$ or $$0
   call srcOpen
   pop hl
   ret c          ; A: its note
@@ -261,15 +229,11 @@ copy:
 ; any extent, SYS or not.
 
   ld hl,Nm
-  call seek
-  jr c,dstErr
-  ld a,NEXIST
-  ret nz
+  call absent
+  ret c
   ld hl,Tmp
-  call seek
-  jr c,dstErr
-  ld a,NEXIST
-  ret nz
+  call absent
+  ret c
   jr make
 
 .gone:
@@ -303,19 +267,9 @@ dstErr:
 ; chunks read from the source.
 
 make:
-  ld hl,Tmp
-  call dstFcb
-  ld c,22
-  call dstDo
-  inc a
-  jr nz,.made
-  or h           ; H: a disk error
-  ld a,NDIRF
-  jp z,cpFail    ; no free entry
-  ld a,NWRIT
-  jp cpFail
+  call mkTmp
+  jp c,cpFail
 
-.made:
   ld hl,(Recs)
   ld (Todo),hl
 
@@ -489,11 +443,14 @@ keep:
   ld c,26
   call dosCall
   call other
-  call .names
+  call renew
   pop af
   ret
 
-.names:
+; Read IX's panel again, its marks and
+; cursor found by name through WsEnd.
+
+renew:
   ld a,(ix+PSCN)
   dec a
   ret nz         ; not read
@@ -751,11 +708,16 @@ flush:
   add a,1        ; CY: FFh
   ret
 
-; Search the other drive for name HL,
-; any extent. CY: a disk error, NC
-; and Z: none, NZ: found.
+; Search drive Dd for name HL, any
+; extent, with the DMA at 0080h. CY: a
+; disk error, NC and Z: none, NZ: found.
 
 seek:
+  push hl
+  ld de,DEFDMA
+  ld c,26
+  call dosCall   ; entries at 0080h
+  pop hl
   call dstFcb
   ld a,'?'
   ld (Dst+12),a

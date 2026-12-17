@@ -90,10 +90,10 @@ entry:
   call goto      ; the text after it
   jr loop
 
-; TC declined a save: HL and BC give
-; the text as it was returned. Open the
-; gap where the cursor was and say
-; nothing is saved. Top is still good.
+; TC's save failed: HL and BC give the
+; text as it was returned. Open the
+; gap where the cursor was and say the
+; text is kept. Top is still good.
 
 again:
   add hl,bc
@@ -1037,7 +1037,7 @@ HelpE:    DB    "Edit: ^S saves, Esc "
 ViewMsg:  DB    "View only           "
 FullMsg:  DB    "Text full           "
 AskMsg:   DB    "Discard edits? Y/N  "
-NotMsg:   DB    "Not saved: no writes"
+NotMsg:   DB    "Not saved: text kept"
 RowAt:    DB    $80,$C0,$94,$D4
 
 ; The workspace, zero in the image. The

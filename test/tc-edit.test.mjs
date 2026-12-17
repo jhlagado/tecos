@@ -2,9 +2,9 @@
 // TCEDIT.OVL, built by TAS at TC's WsEnd, from the drive and user it came
 // from, checks its records, header, identity, origin and checksum and the
 // room below (0006h) before entry, reads the current file and enters the
-// editor, which returns directly: unchanged, cancelled, a save request TC
-// declines or, from the test-only build, an invalid result. Nothing is
-// written, nothing warm boots or rescans, both panels are byte-identical
+// editor, which returns directly: unchanged, cancelled, a save that a
+// protected drive refuses or, from the test-only build, an invalid result.
+// Nothing is written, nothing warm boots or rescans, both panels are byte-identical
 // afterwards and F10 gives the LCD back. A missing, wrong, damaged, short,
 // oversized, unreadable or misplaced overlay is never entered. KE-482: a
 // failed descriptor read at entry refuses before TC takes the LCD.
@@ -125,7 +125,7 @@ test("F4 reads the current file into the editor and Escape returns directly to b
   assert.deepEqual(m.violations, []);
 });
 
-test("F3 views without change; F4's save request is declined and discarded only on Y; the test build's invalid results are refused", async () => {
+test("F3 views without change; F4's save to a protected drive is refused and discarded only on Y; the test build's invalid results are refused", async () => {
   const build = await testBuild();
   const m = tcMachine(withTransient(card({ overlay: build.overlay.bytes, tc: build.bytes })));
   assert.ok(transient(m));
@@ -143,7 +143,9 @@ test("F3 views without change; F4's save request is declined and discarded only 
     assert.ok(inOverlay(m), "an arrow moves the cursor");
     press(m, KEY.ESC, undefined, waiting);
     assert.deepEqual(rows(m), [...before.slice(0, 3), note("Unchanged")]);
-    for (const [keys, want] of [["\x1b", "Unchanged"], ["X\x13\x1bn\x1by", "Cancelled"], ["X!", "Bad return"], ["#", "Bad return"], ["X\x1by", "Cancelled"]]) {
+    // B: protected as by function 28 at entry: the save is refused before a write.
+    m.write(tcSym("INITRO"), 2);
+    for (const [keys, want] of [["\x1b", "Unchanged"], ["X\x13 \x1bn\x1by", "Cancelled"], ["X!", "Bad return"], ["#", "Bad return"], ["X\x1by", "Cancelled"]]) {
       fkey(m, KEY.F4);
       assert.deepEqual(rows(m), EDIT, "a fresh copy of the text each time");
       let dirty = false;
@@ -152,8 +154,9 @@ test("F3 views without change; F4's save request is declined and discarded only 
         else type(m, k);
         const row = rows(m);
         if (k === "X") (dirty = true), assert.equal(row[0], "XW6 line 0".padEnd(20));
-        // A save request goes to TC, which declines it and enters again: the text and cursor kept.
-        if (k === "\x13") assert.deepEqual([row[0], row[3], m.tec1g.state.lcdCtrl.lcdAddr], ["XW6 line 0".padEnd(20), "Not saved: no writes", 0x81]);
+        // A save request goes to TC, which refuses it, shows why, and on a key enters again: the text and cursor kept.
+        if (k === "\x13") assert.deepEqual(row, ["Read-only  check", "Old   B:W6.TXT", "", ""].map((r) => r.padEnd(20)));
+        if (k === " ") assert.deepEqual([row[0], row[3], m.tec1g.state.lcdCtrl.lcdAddr], ["XW6 line 0".padEnd(20), "Not saved: text kept", 0x81]);
         if (k === "\x1b" && dirty) assert.equal(row[3], "Discard edits? Y/N".padEnd(20));
         if (k === "n") assert.deepEqual([row[0], row[3]], ["XW6 line 0".padEnd(20), "W6 line 3".padEnd(20)], "N edits on");
       }
@@ -165,7 +168,7 @@ test("F3 views without change; F4's save request is declined and discarded only 
   t.stop();
   cost("seven calls", io);
   assert.equal(io.writes, 0, "nothing written");
-  assert.deepEqual(t.seen, NONE(7), "entered seven times, the declined save once more");
+  assert.deepEqual(t.seen, NONE(7), "entered seven times, the refused save once more");
   quit(m);
   assert.ok(transient(m), "back at the transient shell");
   assert.deepEqual(m.violations, []);

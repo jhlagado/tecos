@@ -17,8 +17,8 @@
 ; first 1Ah: printable bytes and tabs
 ; in lines that all end in CR LF or
 ; all in LF. OMMORE enters again after
-; TC declined a save request, with the
-; text, length and capacity returned.
+; TC failed to save, with the text,
+; length and capacity returned.
 ; Return: A status, BC the length,
 ; SP as it came. IX may change. OSEDIT
 ; asks TC to save BC bytes; OSSAME and

@@ -40,8 +40,8 @@ export function tcCard(volumes, tc = TC.bytes) {
     if (!v.mount || v.mount === "-") continue;
     const disk = volume(image, v.mount);
     for (const [name, spec] of Object.entries(v.files ?? {})) {
-      const { bytes, system = false } = spec instanceof Uint8Array ? { bytes: spec } : spec;
-      disk.write(name, bytes, { system });
+      const { bytes, system = false, readOnly = false } = spec instanceof Uint8Array ? { bytes: spec } : spec;
+      disk.write(name, bytes, { system, readOnly });
     }
   }
   volume(image, "A").write("TC.COM", tc);
@@ -193,10 +193,29 @@ export function press(m, key, mod, until = polling) {
   m.runUntil(() => until(m), 100_000_000, `TC after key ${key}`);
 }
 
-/** Type TEXT on the matrix, then run until TC or the overlay waits again. */
-export function type(m, text) {
-  m.typeMatrix(text);
-  m.runUntil(() => waiting(m), 100_000_000, `TC after ${JSON.stringify(text)}`);
+/** Type TEXT on the matrix, then run until TC or the overlay waits again, within BUDGET cycles. */
+export function type(m, text, budget = 100_000_000) {
+  m.typeMatrix(text, budget);
+  m.runUntil(() => waiting(m), budget, `TC after ${JSON.stringify(text)}`);
+}
+
+/**
+ * The card's block writes from here on, refused from the Nth (0 first) as
+ * the card refuses them: each logged by its 512-byte block, with heal().
+ */
+export function cardWrites(m, from = Infinity) {
+  const sd = m.sd;
+  const commit = sd.commitWrite.bind(sd);
+  const t = { blocks: [], refused: 0, heal: () => (sd.commitWrite = commit) };
+  sd.commitWrite = () => {
+    const n = t.blocks.push(sd.writeState.start / 512) - 1;
+    if (n < from) return commit();
+    t.refused += 1;
+    sd.writeState = null;
+    sd.pendingResponse = [0x0d, 0xff];
+    sd.delayBytes = 1;
+  };
+  return t;
 }
 
 /** Press KEY COUNT times. */

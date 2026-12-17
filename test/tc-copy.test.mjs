@@ -17,7 +17,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, bytes, enter, settle, failReads, launch, measure, press, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
+import { KEY, bytes, cardWrites, enter, settle, failReads, launch, measure, press, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
 
 const F5 = 0x18; // Fn with 5
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -88,25 +88,6 @@ function names(m, n) {
     const ext = raw.slice(8).trim();
     return raw.slice(0, 8).trim() + (ext ? `.${ext}` : "");
   });
-}
-
-/**
- * The card's block writes from here on, refused from the Nth (0 first) as
- * the card refuses them: each logged by its 512-byte block, with heal().
- */
-function cardWrites(m, from = Infinity) {
-  const sd = m.sd;
-  const commit = sd.commitWrite.bind(sd);
-  const t = { blocks: [], refused: 0, heal: () => (sd.commitWrite = commit) };
-  sd.commitWrite = () => {
-    const n = t.blocks.push(sd.writeState.start / 512) - 1;
-    if (n < from) return commit();
-    t.refused += 1;
-    sd.writeState = null;
-    sd.pendingResponse = [0x0d, 0xff];
-    sd.delayBytes = 1;
-  };
-  return t;
 }
 
 /** B:'s files on the host, each name with its bytes. */
