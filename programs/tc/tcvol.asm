@@ -201,34 +201,46 @@ mount:
   pop ix
   ret
 
-; NZ when drive (Tgt) has a volume, by
-; BIOS SELDSK, which reads no card and
-; leaves an empty drive's binding. A
-; volume there was not listed and the
-; BIOS is now bound to it, so every
-; drive is reset for the BDOS to bind
-; again.
+; NZ if occupied. Bind the default
+; before BIOS SELDSK so we know which
+; drive to restore. Resetting all
+; drives would lose BDOS 28 on each.
 
 probe:
+  ld c,25
+  call dosCall
+  push af
+  ld e,a
+  ld c,14        ; bind default
+  call dosCall
+  or a
+  jr nz,.fail
   ld a,(Tgt)
+  call .sel
+  ld a,h
+  or l
+  jr z,.empty    ; binding unchanged
+  pop af
+  call .sel      ; restore default
+  or 1           ; NZ: occupied
+  ret
+
+.empty:
+  pop bc
+  ret            ; Z
+
+.fail:
+  pop af
+  call reset     ; failed login
+  or 1           ; no free slot
+  ret
+
+.sel:
   ld c,a
   ld hl,(1)      ; BIOS WBOOT
   ld de,24       ; SELDSK
   add hl,de
-  ld e,1         ; logged before
-  push ix
-  call .bios
-  pop ix
-  ld a,h
-  or l
-  ret z          ; empty
-  ld de,$000F
-  ld c,37        ; A: to D:
-  call dosCall
-  or 1           ; NZ
-  ret
-
-.bios:
+  ld e,1
   jp (hl)
 
 ; A drive whose volume may be replaced:

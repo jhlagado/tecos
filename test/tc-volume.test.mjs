@@ -15,7 +15,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createContainer } from "../tools/lib/container.mjs";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, OVL, TC, bytes, inOverlay, launch, measure, press, quit, repeat, rows, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, OVL, TC, enter as enterTC, settle, bytes, inOverlay, launch, measure, press, quit, repeat, rows, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const F7 = 0x1a; // Fn with 7
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -310,8 +310,8 @@ test("KE-482: a volume left out of a short list is never replaced: its drive is 
   press(m, KEY.DOWN); // ABCDEFGHIJK
   failing = false;
   const t = measure(m, () => enter(m));
-  cost("Enter past a short list: C: probed, every drive reset, D: mounted and scanned", t);
-  assert.equal(t.bdos[37], 2, "one reset of A: to D: after the probe, one by the mount");
+  cost("Enter past a short list: C: probed, default restored, D: mounted and scanned", t);
+  assert.equal(t.bdos[37], 1, "only the mounted drive reset");
   assert.deepEqual(mapping(m), [1, 2, 16, 3], "LATE kept on C:, the new volume on D:");
   assert.deepEqual(rows(m)[0], row(">", "LONG.TXT", 512));
   press(m, KEY.TAB);
@@ -415,7 +415,14 @@ test("KE-482 with no drive left: a cancelled replacement after the probe leaves 
   const extra = Array.from({ length: 12 }, (_, i) => ({ geometry: "G1M", label: `V${i}` }));
   const late = { geometry: "G1M", label: "LATE", mount: "C", files: { "L.TXT": bytes(128) } };
   const m = tcMachine(card([SYSTEM, WORK, LONG, ...extra, late], { drives: 3 }));
-  launch(m);
+  enterTC(m);
+  // Exercise BDOS 28 before TC takes over, using the caller's stack.
+  const cpu = m.cpu.cpu;
+  const code = [0x0e, 28, 0xcd, 5, 0, 0xc3, 0, 1];
+  code.forEach((v, i) => m.write(0x80 + i, v));
+  cpu.pc = 0x80;
+  settle(m);
+  assert.equal(m.read(m.sym("ROVEC")) & 1, 1);
   press(m, KEY.TAB); // B: read last, so the BDOS is bound to it
   const sd = m.sd, handle = sd.handleCommand.bind(sd);
   let failing = true;
@@ -432,7 +439,7 @@ test("KE-482 with no drive left: a cancelled replacement after the probe leaves 
   failing = false;
   const t = measure(m, () => enter(m));
   assert.equal(rows(m)[0].trimEnd(), " Replace B:", "C: taken by a volume not listed, D: has no slot");
-  assert.equal(t.bdos[37], 1, "every drive reset after the probe");
+  assert.equal(m.read(m.sym("ROVEC")) & 1, 1, "F7 kept A: write protection");
   esc(m);
   assert.deepEqual(mapping(m), [1, 2, 16, 0]);
   quit(m);
