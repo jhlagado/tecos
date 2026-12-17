@@ -1,6 +1,7 @@
 // TED, the editor of the other study's tools, on Tecos: it edits, saves and
 // reopens a file at every console's size, opens at a line, and runs the round
-// of F9, ^T D and F5 with TAS. Emulator evidence. TED.COM and TAS.COM are
+// of F9, ^T D and F5 with TAS, under the resident SHELL.SVC and the
+// transient A:SHELL.COM. Emulator evidence. TED.COM and TAS.COM are
 // pinned inputs (test/inputs.json). CURSOR and TEXCAP are TED's own words,
 // from the listing of TED's build (build/ted/ted.sym); the workspace at 2400h
 // holds them, and the pin's hash holds the build.
@@ -13,6 +14,7 @@ import { ROOT, boot, fnPress, standardCard, volume, withShell } from "./lib/fixt
 import { displayFiles } from "../tools/lib/starter.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
+import { reloads, transient, withTransient } from "./lib/transient.mjs";
 
 const TED = pinned("TED.COM");
 const TAS = pinned("TAS.COM");
@@ -133,9 +135,10 @@ test("a byte TED refuses stops it with EDIT error 03 and the byte's line and col
 /**
  * The round on DRIVE: F9 fails and opens at the error; the fix, F9 again, F5 runs
  * the program, and a key brings TED back at the same place. TED and TAS are on
- * DRIVE: the CCP looks for a command on the current drive only.
+ * DRIVE: the CCP looks for a command on the current drive only. With TRANS,
+ * the prompt is A:SHELL.COM, reloaded after each program in TED's chains.
  */
-function round({ drive = "A", tms = true }) {
+function round({ drive = "A", tms = true, trans = false }) {
   check(TED);
   check(TAS);
   const image = standardCard();
@@ -143,32 +146,41 @@ function round({ drive = "A", tms = true }) {
   d.write("TED.COM", tedBytes());
   d.write("TAS.COM", new Uint8Array(readFileSync(TAS.path)));
   d.write("HELLO.ASM", Buffer.from(BAD), { text: true });
-  withShell(image); // TED's chained lines come back to it under the shell
+  (trans ? withTransient : withShell)(image); // TED's chained lines come back to the shell
   const m = boot(image, tms ? { tms: true, matrix: true } : {});
+  const loads = reloads(m);
   let mark = m.output.length;
   const since = () => m.text(mark);
   const status = () => (tms ? m.screen()[23] : since().split("\x1b[24;1H").at(-1));
+  /** F<D> until DONE; under the transient, its chain reloads A:SHELL.COM. */
+  const chained = (d, what, done) => {
+    const n = loads();
+    fkey(m, d, what, done);
+    if (trans) assert.ok(loads() > n, `${what}: A:SHELL.COM reloaded`);
+  };
+  assert.equal(transient(m), trans, "the prompt's shell");
   if (drive !== "A") keys(m, `${drive}:\r`, "the drive", () => new RegExp(`${drive}(:\\S*)?>$`).test(since()));
   keys(m, "ted hello.asm\r", "TED", () => /TED +HELLO\.ASM/.test(status()));
 
   mark = m.output.length;
-  fkey(m, 9, "the failed build's return", () => /TED\r\n/.test(since()) && /operands are not valid/.test(status()));
+  chained(9, "the failed build's return", () => /TED\r\n/.test(since()) && /operands are not valid/.test(status()));
   assert.equal(word(m, CURSOR), 12, "at line 2, column 2: the error's place");
   assert.equal(volume(image, drive).list().some((f) => f.name === "HELLO.COM"), false, "a failed build leaves no HELLO.COM");
 
   keys(m, ";", "the fix", () => /L2 C3/.test(status()));
   mark = m.output.length;
-  fkey(m, 9, "the good build's return", () => /TED\r\n/.test(since()) && /TED\.PRJ: HELLO\.ASM/.test(status()));
+  chained(9, "the good build's return", () => /TED\r\n/.test(since()) && /TED\.PRJ: HELLO\.ASM/.test(status()));
   assert.match(since(), /HELLO\.COM written/);
   assert.equal(text(image, drive, "HELLO.ASM"), FIXED, "F9 saves first");
   assert.equal(word(m, CURSOR), 13);
 
   mark = m.output.length;
-  fkey(m, 5, "the program and the wait", () => /Press a key/.test(since()));
+  chained(5, "the program and the wait", () => /Press a key/.test(since()));
   assert.match(since(), new RegExp(`${drive}(:\\S*)?>HELLO\\r\\nHI\\r\\n`), "HELLO ran");
   keys(m, " ", "TED again", () => /L2 C3/.test(status()));
   assert.equal(word(m, CURSOR), 13, "the same place as before F5");
   keys(m, "\x11", "the prompt", () => new RegExp(`${drive}(:\\S*)?>$`).test(since()));
+  assert.equal(transient(m), trans, "the prompt's shell after the round");
   assert.deepEqual(m.violations, []);
   const names = volume(image, drive).list().map((f) => f.name);
   for (const n of ["HELLO.COM", "HELLO.TBG", "TED.PRJ", "TED.SES"]) assert.ok(names.includes(n), `${n} on ${drive}:`);
@@ -184,6 +196,68 @@ test("the round on B:, written behind, with the VDP", { skip: TED.skip || TAS.sk
 
 test("the round on A: with a serial terminal", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
   round({ drive: "A", tms: false });
+});
+
+test("the round on A: with the VDP under the transient A:SHELL.COM", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
+  round({ drive: "A", trans: true });
+});
+
+// A HELLO.COM from an earlier build that prints X: F5 on a source that fails
+// must not run it.
+const STALE = Uint8Array.of(0x0e, 2, 0x1e, 0x58, 0xcd, 5, 0, 0xc9);
+
+/**
+ * F5 with no F9 first: the build fails, the stale HELLO.COM stays unrun and
+ * TED opens at the error; after the fix F5 builds and runs HELLO, and a key
+ * reopens the saved file at the same place. TRANS as for round.
+ */
+function directRun(trans) {
+  check(TED);
+  check(TAS);
+  const image = standardCard();
+  const a = volume(image, "A");
+  a.write("TED.COM", tedBytes());
+  a.write("TAS.COM", new Uint8Array(readFileSync(TAS.path)));
+  a.write("HELLO.ASM", Buffer.from(BAD), { text: true });
+  a.write("HELLO.COM", STALE);
+  (trans ? withTransient : withShell)(image);
+  const m = boot(image, { tms: true, matrix: true });
+  const loads = reloads(m);
+  let mark = m.output.length;
+  const since = () => m.text(mark);
+  const status = () => m.screen()[23];
+  assert.equal(transient(m), trans, "the prompt's shell");
+  keys(m, "ted hello.asm\r", "TED", () => /TED +HELLO\.ASM/.test(status()));
+
+  mark = m.output.length;
+  let n = loads();
+  fkey(m, 5, "the failed build's return", () => /TED\r\n/.test(since()) && /operands are not valid/.test(status()));
+  if (trans) assert.ok(loads() > n, "the failed F5 reloads A:SHELL.COM");
+  assert.doesNotMatch(since(), />HELLO\b|Press a key/, "the stale HELLO.COM does not run");
+  assert.equal(word(m, CURSOR), 12, "at line 2, column 2: the error's place");
+  assert.deepEqual(volume(image, "A").read("HELLO.COM").subarray(0, STALE.length), STALE, "the failed build leaves HELLO.COM as it was");
+
+  keys(m, ";", "the fix", () => /L2 C3/.test(status()));
+  mark = m.output.length;
+  n = loads();
+  fkey(m, 5, "the program and the wait", () => /Press a key/.test(since()));
+  if (trans) assert.ok(loads() > n, "the good F5 reloads A:SHELL.COM");
+  assert.match(since(), /HELLO\.COM written/, "F5 builds first");
+  assert.match(since(), /A(:\S*)?>HELLO\r\nHI\r\n/, "the new HELLO ran");
+  assert.equal(text(image, "A", "HELLO.ASM"), FIXED, "F5 saves first");
+  keys(m, " ", "TED again", () => /L2 C3/.test(status()) && m.screen()[1].startsWith(" ;LD A,256"));
+  assert.equal(word(m, CURSOR), 13, "the same place as before F5");
+  keys(m, "\x11", "the prompt", () => /A(:\S*)?>$/.test(since()));
+  assert.equal(transient(m), trans, "the prompt's shell at the end");
+  assert.deepEqual(m.violations, []);
+}
+
+test("F5 on a failing source with a stale HELLO.COM runs nothing, then builds and runs once fixed, under SHELL.SVC", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
+  directRun(false);
+});
+
+test("F5 does the same under the transient A:SHELL.COM", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
+  directRun(true);
 });
 
 test("TED B:HELLO.ASM from A: opens B:'s file, and F9 builds it on B: with A:'s TAS", { skip: TED.skip || TAS.skip, timeout: 600_000 }, () => {
