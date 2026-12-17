@@ -131,7 +131,7 @@ LCDCT: DS 1      ; display control
 LCDSH: DS 1      ; display shift, right,
                  ; mod 40
 
-; On SVCLOAD failure (carry set):
+; On svcCore failure (carry set):
 ; SVCRC: 0 refused, 1 failed with pages
 ; removed, 2 failed with pages retained,
 ; 4 no file staged.
@@ -211,10 +211,10 @@ HistBuf: DS HIST_LEN+2
 
 SFCB: DS 36
 SOPEN: DS 1
-SORG: DS 1
 SOFF: DS 1
 SLOAD: DS 1
 SEOF: DS 1
+SORG: DS 1
 SLBEG: DS 2
 
 CCPCLR:
@@ -523,3 +523,9 @@ MNTLN: DS 1      ; cached table line
 HIRME:
 WSEND EQU HIRME  ; exclusive workspace
                  ; end
+
+; Direct loader phase aliases. Directory
+; columns are idle while a file loads.
+; LOADTOP holds the protected bound.
+SlDisk    EQU DIRCOL
+SlLimit   EQU LOADTOP

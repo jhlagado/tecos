@@ -291,7 +291,7 @@ LCSYNC:
   ld (LCAT),a
   ld a,(hl)
   and $7F
-  jp LCDD
+  jr LCDD
 
 ; VPUT: A at row B, column C. Bit 7 set
 ; puts the panel's cursor there; clear,

@@ -157,7 +157,7 @@ DIRNAME:
 DIRNEXT:
   call DOSSEQ    ; public continuation
   DB 18          ; 18: CMDFCB
-  jp DIRLOOP
+  jr DIRLOOP
 
 ; Finish DIR: STARTED ends the last
 ; row; none listed is NO FILE.
@@ -166,7 +166,7 @@ DIRDONE:
   ld a,(DIRCOL)
   or a
   jp nz,STARTED
-  jp FILENO
+  jr FILENO
 
 ; Listing output for DIR's row breaks:
 ; CR, then LF through the pager, pgPut.

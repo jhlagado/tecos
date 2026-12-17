@@ -9,7 +9,7 @@ drive prompt. Slot 15 is reserved for the old font call.
 `test/hwsvc.test.mjs` calls the hardware services and measures their stack use.
 Assembling `DEMO.ASM` on the starter card produces `DEMO.COM`, which exercises them.
 
-The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,252 bytes (`tecos`) and has 132 free,
+The ROM is 16 KiB. <!-- media: rom-space -->It holds 16,369 bytes (`tecos`) and has 15 free,
 in one gap after the code at the end of the ROM.<!-- end --> This
 document sets out what earns a place in it, the entry point that
 gives programs the TEC-1G's hardware, and what belongs on the card instead.
@@ -103,6 +103,7 @@ and script lines through these calls. [Shell callback contract](shell.md#the-she
 | 19, `TN_PAGE` | E = output byte | Prints through the ROM pager. Carry set means the listing stopped. Ctrl+C also drops the rest of the command line. On a screen a page is all its rows and the pause a block on the bottom-right cell, not `[more]`. |
 | 20, `TN_PRMPT` | E = drive number, 0 for A | Prints the drive and its volume label. Cold boot, mount and unmount update the label in RAM. |
 | 28, `TN_SCRPT` | DE = a 128-byte buffer | The open script's next line, zero-ended: at most 127 characters, the rest of a longer line read past, empty lines and `;` comments passed over. Carry clear: A = its origin, FFh for `STARTUP.CMD`, 0 for a typed `NAME.CMD`. Carry set: no script, or its end, which closes it. For a shell at its prompt; it reads the card. Added at ABI 6.7. |
+| 29, `TN_RES` | B selects load (0), unload (1) or query (2) | Foreground supervisor with interrupts disabled. Load uses DE for a 36-byte FCB and HL for the exclusive protected end. Unload requires the expected top in HL. Returns the actual top in HL and removal generation in B. See [abi.inc](../src/abi.inc) for callback exclusions and result registers. |
 
 ## The registry
 
@@ -224,9 +225,9 @@ a jump whose target is above `PZTOP` and otherwise installs `EI; RETI`.
 Numbers 9 to 14 are the volumes', the drivers' hook and the registry's, above and in
 `abi.inc`. Slot 15 (`TN_FONT`) returns `TN_EBAD` with carry. Services 16 to 20 are
 `TN_SHELL`, `TN_GLYPH`, `TN_PARSE`, `TN_PAGE` and `TN_PRMPT`, and 28 is
-`TN_SCRPT`. The dispatcher
+`TN_SCRPT`. Service 29 is `TN_RES`. The dispatcher
 calls the glyph decoder, filename parser and key translator directly, skipping
-housekeeping. Numbers from 29 (`TN_COUNT`) to 255 return `TN_EBAD` with carry and preserve
+housekeeping. Numbers from 30 (`TN_COUNT`) to 255 return `TN_EBAD` with carry and preserve
 BC, DE and HL. Stack is the deepest measured use of the
 caller's stack below the return address.
 
@@ -387,7 +388,7 @@ Programs:
 
 ## Next in the ROM
 
-For the <!-- media: rom-free -->132<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
+For the <!-- media: rom-free -->15<!-- end --> bytes left at the end of the ROM: a resident monitor with Intel HEX
 loading. The integer arithmetic once planned here was settled by what calls
 it: a 16 ÷ 16 divide (`DIV16`) is in the BDOS, where it splits record
 numbers into track and sector; a multiply, a 32 ÷ 16

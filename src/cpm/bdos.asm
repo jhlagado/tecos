@@ -108,7 +108,7 @@ CHDROP:
 ; Handle 44-48, 99 and 108 directly.
 ; Other values above 40 return zero.
 ; For 0-40 look up the handler in FNTAB.
-; A set FCBMAP bit requires FCBSEL drive
+; A clear high bit selects FCBSEL drive
 ; binding. FCBSEL receives the original
 ; C but binding may change C. Save the
 ; handler over that call, reload DE from
@@ -145,29 +145,13 @@ BENTRY:
   ld d,0
   ld hl,FNTAB
   add hl,de
-  ld e,(hl)
-  inc hl
-  ld d,(hl)      ; DE = the routine
-
-; FCBMAP: byte C/8, bit C mod 8.
-
-  ld hl,FCBMAP-1
-  ld a,c
-
-FCBBYTE:
-  inc hl
-  sub 8
-  jr nc,FCBBYTE
-  ld b,a         ; (C mod 8) - 8
   ld a,(hl)
-
-FCBBIT:
-  rlca
-  inc b
-  jr nz,FCBBIT
-  ex de,hl       ; HL = the routine
-
-  jr nc,DISPATCH
+  inc hl
+  ld h,(hl)
+  ld l,a
+  bit 7,h        ; tagged FCB handler?
+  set 7,h        ; restore ROM address
+  jr nz,DISPATCH
   push hl        ; save handler address
   call FCBSEL    ; bind caller FCB drive
   pop hl

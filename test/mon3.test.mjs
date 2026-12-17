@@ -106,6 +106,7 @@ function exclusions(m, { loaded = false } = {}) {
       "SVCRC and SVCRA": [s("SVCRC"), s("SVCRA") + 1],
       "the loader's line state": [s("SLN"), s("SLDL") + 1],
       LOADBUF: [s("LOADBUF"), s("LOADBUF") + 128],
+      "direct loader mode": [s("SlDisk"), s("SlDisk") + 1],
       "the copy state": [s("XMDST"), s("MVREST") + 2],
     });
   }
@@ -174,7 +175,7 @@ test("KG58 rom cap", () => {
   assert.equal(sha(Buffer.from(abi5Declarations(beforeLcdApi(asPinned(prePico(abi.toString("utf8")))).replace(/^; ASCII:[\s\S]*?\nTN_ASCII EQU 21\n\n/m, "").replace("TNCOUNT EQU 22", "TNCOUNT EQU 21")), "utf8")), BASELINE.abi, "abi.inc preserves the ABI 5.6 declarations");
   assert.match(abi.toString("latin1"), /^SVCFMT EQU 4\b/m, "SVCFMT 4");
   const { rom, symbols } = romFor();
-  assert.deepEqual([rom[symbols.get("ABIMAJ") - 0xc000], rom[symbols.get("ABIMIN") - 0xc000]], [6, 7], "ABI 6.7");
+  assert.deepEqual([rom[symbols.get("ABIMAJ") - 0xc000], rom[symbols.get("ABIMIN") - 0xc000]], [6, 8], "ABI 6.8");
   const m = machine(card());
   // ABI 6.5: the ROM's GLCD console's 209 bytes of the BIOS's state in place
   // of the VDP's 96, from the BDOS entry's base.
@@ -661,7 +662,7 @@ test("KG59 stack census", async () => {
   const d = await ks53Census();
   const { rom, symbols } = romFor();
   const ccpLimit = rom[symbols.get("SVCLIM") - 0xc000 + 2];
-  assert.ok(d.ccp.deepest <= 18, `the CCP's stack ${d.ccp.deepest} deep, within its bare 18`);
+  assert.ok(d.ccp.deepest <= 18, `the CCP's stack ${d.ccp.deepest} deep at ${d.ccp.deepestPc?.toString(16)}, within its bare 18`);
   assert.ok(18 + ccpLimit + 2 <= 42, `the base, services' limit ${ccpLimit} and two-byte NMI reserve within 42 of 56`);
   assert.ok(d.ccp.deepest <= 42 && d.ccp.reserved === 56, "56 bytes from KD-488, 48 before");
   console.log(JSON.stringify(d));
@@ -751,12 +752,13 @@ test("KG59 mutant: without EXFIND's name compare, VDP.SVC and X.SVC enter MON3",
   leave(m, r);
 });
 
-test("KG59 mutant: without SVCLOAD's entry bound, a plain ENT.SVC installs", async () => {
+test("KG59 mutant: without svcCore's entry bound, a plain ENT.SVC installs", async () => {
   const mut = romMutant((b, sym) => {
     const svcin = sym("SVCIN") + 0xc000;
-    const entry = sym("DF") + 0xc000 + sym("DHLEN") + 0xc000 + 4; // the staged record's entry word
-    const i = at(b, sym("SVCLOAD"), [0x2a, entry & 0xff, entry >> 8, 0xcd, svcin & 0xff, svcin >> 8, 0xd8], 96); // LD HL,(entry); CALL SVCIN; RET C
-    b[i + 6] = 0;
+    const i = at(b, sym("SVCCORE"), [0xfd, 0x6e, 29, 0xfd, 0x66, 30, 0xcd, svcin & 0xff, svcin >> 8, 0x18, null], 256);
+    // LD L,(IY+29); LD H,(IY+30); CALL SVCIN. Remove that
+    // actual bound check, keeping the cursor/frame restoration intact.
+    b[i + 6] = b[i + 7] = b[i + 8] = 0;
   });
   const m = mutantBoot(mut, { "ENT.SVC": patched(await execFile({ ENTER: 0 }), (b) => (b[30] = 0x40)) });
   const r = typed(m, "ENT.SVC");

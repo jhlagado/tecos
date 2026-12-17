@@ -10,14 +10,22 @@
 ; Write-through completion and
 ; write-behind persistence differ.
 
-; HOME sets BC=0 and falls into SETTRK.
+; HOME sets BC=0 and skips SETTRK's
+; public housekeeping entry.
 ; SETTRK stores BC in DSKTRK for later
 ; MAPREC validation. Flags are
 ; preserved. SETTRK keeps BC, HOME
 ; changes it. No physical seek occurs.
 
+HKBI8:
+  call HKBENTER
+
 BHOME:
   ld bc,0
+  jr BSETTRK     ; skip its public entry
+
+HKBI10:
+  call HKBENTER
 
 BSETTRK:
   ld (DSKTRK),bc
@@ -26,6 +34,9 @@ BSETTRK:
 ; BIOS SETSEC: BC = the sector, kept in
 ; DSKSEC; MAPREC checks it.
 ; Preserve registers and flags.
+
+HKBI11:
+  call HKBENTER
 
 BSETSEC:
   ld (DSKSEC),bc
@@ -36,6 +47,9 @@ BSETSEC:
 ; Preserve registers and flags. Keep the
 ; DMA buffer valid through that call.
 
+HKBI12:
+  call HKBENTER
+
 BSETDMA:
   ld (DSKDMA),bc
   ret
@@ -44,6 +58,9 @@ BSETDMA:
 ; DE = the table, unused. Returns HL =
 ; BC, the same sector.
 ; Preserve BC/DE and flags.
+
+HKBI16:
+  call HKBENTER
 
 BSECTRN:
   ld h,b
@@ -57,6 +74,9 @@ BSECTRN:
 ; common error-flag result. Ignore E's
 ; first-login flag. Preserve BC.
 ; AF/DE/HL may change.
+
+HKBI9:
+  call HKBENTER
 
 BSELDSK:
   ld a,c
@@ -392,6 +412,9 @@ CDI:
 ; this call. Change BC/DE/HL and flags.
 ; A full cache fill also changes I.
 
+HKBI13:
+  call HKBENTER
+
 BREAD:
   call CDI
   call MAPREC
@@ -413,6 +436,9 @@ BREAD:
 ; into BRET: A=0 success or 1 error,
 ; interrupt state restored. Change
 ; BC/DE/HL/F, and I on a full pre-read.
+
+HKBI14:
+  call HKBENTER
 
 BWRITE:
   call CDI

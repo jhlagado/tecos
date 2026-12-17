@@ -447,13 +447,9 @@ KEYSK:
 ; checks every other explicit type
 ; before loading application memory.
 
-  ld hl,(CMDFCB+9)
-  ld de,'V'*256+'S'
-  sbc hl,de      ; UNAMBIG cleared carry
-  jr nz,CMDCOM   ; not SV?: COM path
-  ld a,(CMDFCB+11)
-  cp 'C'
-  jr nz,CMDCOM   ; SV?: COM path
+  ld de,VDPFCB+9 ; SVC
+  call typeIs
+  jr nz,CMDCOM
   jp SVCRUN
 
 ; A bare name with no file staged
@@ -476,10 +472,8 @@ SVCFAIL:
   ld a,(CMDFCB+9)
   cp SPACE
   jp nz,BADCMD   ; NAME.SVC: refused
-  ld hl,'M'*256+'C'
-  ld (CMDFCB+9),hl
-  ld a,'D'
-  ld (CMDFCB+11),a
+  ld hl,STFCB+9  ; CMD
+  call typeSet
 
 ; CMDFCB names NAME.CMD: open it as the
 ; script, its lines typed. Refused while
@@ -537,23 +531,11 @@ CMDCOM:
   ld a,(CMDFCB+9)
   cp SPACE
   jr z,COMBARE   ; search bare names
-  ld hl,(CMDFCB+9)
-  ld de,'M'*256+'C'
-  or a
-  sbc hl,de
-  jr nz,CMDC1    ; not .CM?
-  ld a,(CMDFCB+11)
-  cp 'D'
-  jr z,CMDSCR    ; NAME.CMD: a script
-
-CMDC1:
-  ld hl,(CMDFCB+9)
-  ld de,'O'*256+'C'
-  or a
-  sbc hl,de
-  jp nz,BADCMD
-  ld a,(CMDFCB+11)
-  cp 'M'
+  ld de,STFCB+9  ; CMD
+  call typeIs
+  jr z,CMDSCR
+  ld de,TsName+8 ; COM
+  call typeIs
   jp nz,BADCMD
 
 COMTYPE:
@@ -591,18 +573,22 @@ CBLOOK:
   jp nz,BADCMD   ; found but unloadable
   ld a,b
   ld (CMDFCB),a
-  ld hl,'V'*256+'S'
-  ld (CMDFCB+9),hl
-  ld a,'C'
-  ld (CMDFCB+11),a
+  ld hl,VDPFCB+9 ; SVC
+  call typeSet
   jp SVCRUN
 
 SETCOM:
-  ld hl,'O'*256+'C'
-  ld (CMDFCB+9),hl
-  ld a,'M'
-  ld (CMDFCB+11),a
+  ld hl,TsName+8 ; COM
+typeSet:
+  ld de,CMDFCB+9
+  ld bc,3
+  ldir
   ret
+
+typeIs:
+  ld hl,CMDFCB+9
+  ld b,3
+  jp tsMatch
 
 ; COM lookup keeps the established
 ; current-drive then A policy. Carry/Z
@@ -610,10 +596,14 @@ SETCOM:
 ; file failed loading. No later type
 ; may hide that failure.
 
-FINDCOM:
-  call LOADCOM
-  ret nc
-  ret nz
+openCmd:
+  call DOSSEQ    ; open CMDFCB
+  DB 15
+  inc a
+  jr z,.miss
+  or a           ; found, carry clear
+  ret
+.miss:
   ld hl,CMDFCB
   ld a,(hl)
   or a
@@ -622,7 +612,7 @@ FINDCOM:
   or a
   jr z,COMNONE   ; already on A
   inc (hl)       ; retry on A
-  jp LOADCOM
+  jr openCmd
 
 COMNONE:
   xor a
@@ -785,14 +775,10 @@ PRTGO:
 ; LOADOK. Changes BC/DE/HL. A/flags
 ; follow the result path.
 
+FINDCOM:
 LOADCOM:
-  call DOSSEQ    ; inline open
-                 ; descriptor
-  DB 15          ; 15: CMDFCB
-  inc a          ; FFh open -> Z
-  scf
-  ret z          ; carry/Z
-                 ; classification
+  call openCmd
+  ret c
   ld hl,TPA      ; TPA first record
 
 LOADLOOP:

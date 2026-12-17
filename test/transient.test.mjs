@@ -233,3 +233,26 @@ test("failed warm flush drops the suffix and preserves the write across shell re
   at(m, "");
   fault.assertRecovered();
 });
+
+test("STARTUP.CMD loads drivers and COMs even if the selected shell is missing", () => {
+  for (const present of [true, false]) {
+    const image = shellCard({
+      "SHELL.COM": present ? shell : null,
+      "SHELL.SVC": null,
+      "VDP.SVC": VDP_SVC,
+      "NEXT.COM": chain("SAY"),
+    }, { startup: ["SHELL.COM", "VDP.SVC", "NEXT.COM", "SAY!SAY", "F &SAY", "SAY.COM"] });
+    const m = shellMachine(image, { matrix: true, tms: true });
+    const text = m.text(0);
+    assert.equal(m.read(m.sym("STPOS")) & 1, Number(present));
+    assert.equal(m.read(m.sym("SOPEN")), 0);
+    assert.deepEqual(owners(m).map(o => o.name), ["VDP"]);
+    // Function 47 runs SAY once. The last line runs it once more.
+    // Only the selected shell enables splitting the middle line.
+    assert.equal(said(text), present ? 4 : 2, text);
+    if (!present) assert.match(text, /SAY!SAY\?/);
+    assert.equal(said(at(m, "SAY.COM")), 1, "warm boot leaves startup finished");
+    assert.deepEqual(owners(m).map(o => o.name), ["VDP"]);
+    assert.deepEqual(m.violations, []);
+  }
+});

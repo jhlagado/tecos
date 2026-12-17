@@ -258,21 +258,26 @@ A load runs only with no `INIT` or `REMOVE` running, which `SVCBSY` says. In ord
 
 1. The file's magic, version, sizes and `INIT` and `REMOVE` are checked against
    the image and the file, an execution record's entry against the image, and
-   the base against `7A00h`.
+   the base against `7A00h` and the protected end of the live program. The
+   first record goes into scratch space. Whole image records after it go
+   directly to their final pages. Only the image bytes of a mixed record
+   are copied from scratch. A short read fails the load.
 2. Each dependency must be installed, at its least version or above.
 3. Each stack's figure must fit the room left.
 4. The image is relocated and any fixup past it refused.
 5. The flags may claim `RST 7` alone, and `0038h` must not then hold a `JP`. A claim of
    any of `RST 1` to `RST 6` is refused whatever the slots hold.
-6. The header and image move to their pages and `(0006h)` is lowered.
+6. The loader writes the resident header and `(0006h)` is lowered.
 7. `INIT` runs. `PZTOP` is untouched, so a warm boot during `INIT` puts the
    ceiling back by itself.
 8. The records are checked and linked, and `PZTOP` is written. That word is the
    commit.
 
-Until step 5 a refusal leaves everything but the file as it was. `SVCLOAD`
-returns carry clear when installed. With carry set, `SVCRC` is 0 for refused,
-1 for a failure leaving nothing behind, and 2 for a failure with the pages kept.
+A refusal before `INIT` may change the proposed image pages. It leaves the
+protected program, existing services and ceiling intact. The file loader
+returns carry clear on installation. With carry set, `SVCRC` is 4 for a
+missing file, 0 for refusal, 1 for failure with the pages released and
+2 for failure with the pages kept.
 `SVCRA` holds `INIT`'s `A` when `INIT` failed, and 0 when a record `INIT`
 returned was refused, so a refused record never passes for an absent device.
 

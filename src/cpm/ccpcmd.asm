@@ -723,8 +723,12 @@ SCROPEN:
   ld bc,12
   ldir           ; drive, name, type
   xor a
-  ld (SOPEN),a   ; none open yet
-  ld b,24
+
+; Clear the FCB tail and SOPEN through
+; SEOF. Start at record and offset zero
+; with no record buffered.
+
+  ld b,SORG-SFCB-12
 
 SCRO1:
   ld (de),a      ; the rest clear
@@ -737,12 +741,7 @@ SCRO1:
   scf
   ret z
   ld (SOPEN),a   ; open
-  ld hl,-1       ; one before record 0
-  ld (SFCB+33),hl
-  ld a,128       ; no record yet
-  ld (SOFF),a
-  xor a
-  ld (SEOF),a    ; not ended
+  or a           ; successful open
   ret
 
 ; The script's next line, zero-ended,

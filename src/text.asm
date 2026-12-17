@@ -40,7 +40,7 @@ CONNAMS:
   DB "GLCDVDP:"
   DB "LCD:"
 
-VDPKEY: DB "VDP     "
+VDPKEY EQU VDPFCB+1
 
 ; CCP '$'-terminated output. BADCHARS
 ; is 13 raw bytes without a terminator.

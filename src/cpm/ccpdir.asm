@@ -116,13 +116,6 @@ RCN4:
 
   ld de,RCDNOMSG
   jp c,ERRGO     ; refused
-  ld a,(RCDDRV)
-  call RLBLADR   ; the drive's label
-  ex de,hl
-  ld hl,RCDNAME  ; is the new one
-  ld bc,11
-  ldir           ; copied in
-
 ; The prompt shows the current drive's
 ; volume, so CD on it prints nothing.
 ; Another drive's volume is shown.
@@ -177,8 +170,7 @@ RCDNOMSG:  DB    "CD FAILED$"
 
 ; Walk the card's volumes from index 0,
 ; each described by TN_DESC into RCFCB,
-; to the first index refused. RLBL takes
-; the labels of those on A: to D:. One
+; to the first index refused. The one
 ; labelled RCDNAME sets RCDIDX to its
 ; index plus 1 and RCDON to its drive,
 ; FFh for none. With RVLIST set each is
@@ -192,11 +184,6 @@ RVWALKQ:
   ld (RVLIST),a  ; not listed
 
 RVWALK:
-  ld hl,RLBL
-  ld de,RLBL+1
-  ld bc,4*11-1
-  ld (hl),SPACE  ; no labels yet
-  ldir           ; all spaces
   xor a
   ld (RCDIDX),a  ; none found
   ld e,a         ; from index 0
@@ -208,14 +195,6 @@ RVW1:
   ld c,TN_DESC   ; describe it
   call VSDSC
   ret c          ; past the last
-  ld a,(RDSDRV)  ; its drive, or FFh
-  cp 4           ; on A: to D:?
-  jr nc,RVW2     ; on no drive
-  call RLBLADR   ; its row
-  ex de,hl
-  ld hl,RDSLBL   ; its label
-  ld bc,11
-  ldir           ; into the table
 
 ; Compare the label with RCDNAME.
 

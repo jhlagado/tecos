@@ -205,8 +205,9 @@ MNDESC:
   ld a,MEIO
   jr nz,MNTEN2
 
-  ld a,(ix+DVOLID)
-  or (ix+DVOLID+1)
+  ld hl,(MNBUF+DVOLID)
+  ld a,h
+  or l
   or (ix+DVOLID+2)
   or (ix+DVOLID+3)
   jr z,MNDBZ
@@ -242,17 +243,15 @@ MNDGEO:
 MNDBNZ:
   jp nz,MNDBAD
 
-  ld a,(ix+DSTART)
-  or (ix+DSTART+1)
+  ld hl,(MNBUF+DSTART)
+  ld a,h
+  or l
   or (ix+DSTART+2)
   or (ix+DSTART+3)
 
 MNDBZ:
   jp z,MNDBAD
-  push ix
-  pop hl
-  ld de,DSTART
-  add hl,de
+  ld hl,MNBUF+DSTART
   ld de,MNTPRV
   call CMP32
   ld a,MEOVLAP
@@ -265,17 +264,12 @@ MNDBZ:
 ; the last included block at most
 ; 007FFFFFh.
 
-  ld l,(ix+DSTART)
-  ld h,(ix+DSTART+1)
-  ld e,(ix+DLEN)
-  ld d,(ix+DLEN+1)
+  ld hl,(MNBUF+DSTART)
+  ld de,(MNBUF+DLEN)
   add hl,de
   ld (MNTPRV),hl
-
-  ld l,(ix+DSTART+2)
-  ld h,(ix+DSTART+3)
-  ld e,(ix+DLEN+2)
-  ld d,(ix+DLEN+3)
+  ld hl,(MNBUF+DSTART+2)
+  ld de,0        ; checked DLEN high
   adc hl,de
   ld (MNTPRV+2),hl
   jr c,MNSTX
@@ -558,12 +552,11 @@ DESCIX:
 
 ; Install validated descriptor IX on its
 ; DMOUNT drive (0..3): DRVTAB entry and
-; DPH. Keep BC/IX. Change AF/DE/HL.
+; DPH. Keep IX. Change AF/BC/DE/HL.
 ; Caller provides vector slots and
 ; publishes DRVIDX separately.
 
 MNONE:
-  push bc
 
   ld a,(ix+DMOUNT)
   push af
@@ -574,9 +567,7 @@ MNONE:
   pop af
 
   ld c,(ix+DGEOM)
-  call MNDPH
-  pop bc
-  ret
+  jp MNDPH
 
 ; Build an eight-byte drive entry at HL
 ; from descriptor IX: DSTART (4), DLEN
