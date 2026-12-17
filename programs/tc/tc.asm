@@ -9,7 +9,8 @@
 ; panels, Left and Right pick one. F7
 ; picks a panel's volume. F3 views and
 ; F4 edits the current file through
-; TCEDIT.OVL. F10 quits. A directory
+; TCEDIT.OVL. F5 copies one file to the
+; other panel. F10 quits. A directory
 ; that fails to read shows Read error
 ; and nothing of what was read. Picking
 ; that panel again reads it again.
@@ -51,6 +52,7 @@ KF10      EQU   $88
 KF3       EQU   $89
 KF4       EQU   $8A
 KF7       EQU   $8B
+KF5       EQU   $97
 SHIFT     EQU   12
 KSUP      EQU   KUP+SHIFT
 KSDN      EQU   KDOWN+SHIFT
@@ -197,8 +199,8 @@ start:
 main:
   call draw
   call getKey
-  ld hl,Shown
-  ld (hl),0
+  ld hl,0
+  ld (Shown),hl  ; and Left
   cp KSUP
   jr z,.key
   cp KSDN
@@ -904,6 +906,7 @@ draw:
   call fill
   ld de,Scr+61
   call note      ; on the bottom row
+  call remains   ; any copy left
   jr lcdOut
 
 .ori:
@@ -1284,7 +1287,7 @@ getKey:
   jr nz,.look
   ld a,(KeyNum)
   ld hl,TilTab
-  ld b,4
+  ld b,5
 
 .look:
   cp (hl)
@@ -1455,6 +1458,8 @@ KeyTab:   DB    SPACE
   DW f3Key
   DB KF4
   DW f4Key
+  DB KF5
+  DW copyKey
   DB KF7
   DW volKey
   DB KF10
@@ -1479,6 +1484,7 @@ FinTab:   DB    "A",KUP,"B",KDOWN
   DB "R",KF3,"S",KF4
 TilTab:   DB    5,KPGUP,6,KPGDN
   DB 18,KF7,21,KF10
+  DB 15,KF5
 Sig:      DB    "TNA"
 Notes:    DB    "Reading   "
   DB "No files  "
@@ -1494,6 +1500,9 @@ Notes:    DB    "Reading   "
   DB "Changed   "
   DB "No drive  "
   DB "Not mapped"
+
+%INCLUDE "tccopy.asm"
+
 AbiMsg:   DB    "TC needs Tecos ABI 6.6"
   DB CR,LF,"$"
 MemMsg:   DB    "TC: not enough memory"
@@ -1515,7 +1524,8 @@ ImageEnd:
 SavSp     EQU   ImageEnd
 Active    EQU   SavSp+2
 Shown     EQU   Active+1
-KeyNum    EQU   Shown+1
+Left      EQU   Shown+1
+KeyNum    EQU   Left+1
 KeyMod    EQU   KeyNum+1
 Link      EQU   KeyMod+1
 Slot      EQU   Link+2
@@ -1543,7 +1553,17 @@ Pan0      EQU   Base+64
 Pan1      EQU   Pan0+PSIZE
 Fcb       EQU   Pan1+PSIZE
 Desc      EQU   Fcb+36
-LcdSave   EQU   Desc+32
+Src       EQU   Desc+32
+Room      EQU   Src+2
+Todo      EQU   Room+2
+Off       EQU   Todo+2
+NmEnd     EQU   Off+2
+Sd        EQU   NmEnd+2
+Dd        EQU   Sd+1
+Nm        EQU   Dd+1
+Tmp       EQU   Nm+11
+Dst       EQU   Tmp+11
+LcdSave   EQU   Dst+36
 CgBuf     EQU   LcdSave+81
 Scr       EQU   CgBuf+64
 VolL      EQU   Scr+80
