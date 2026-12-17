@@ -3,15 +3,17 @@
 ; the 20 x 4 LCD. Up and Down move. Fn
 ; with them pages, Fn with Left and
 ; Right goes to the first and last
-; file. Space marks and advances. Tab
-; swaps panels, Left and Right pick
-; one. F3 views and F4 edits the
-; current file through TCEDIT.OVL.
-; F10 quits. A directory that fails to
-; read shows Read error and nothing of
-; what was read. Picking that panel
-; again reads it again. Build it with
-; node tools/tc.mjs.
+; file. Space marks and advances, Shift
+; with Up or Down marks a range and
+; Escape clears the marks. Tab swaps
+; panels, Left and Right pick one. F7
+; picks a panel's volume. F3 views and
+; F4 edits the current file through
+; TCEDIT.OVL. F10 quits. A directory
+; that fails to read shows Read error
+; and nothing of what was read. Picking
+; that panel again reads it again.
+; Build it with node tools/tc.mjs.
 
 %INCLUDE "../../src/abi.inc"
 %INCLUDE "tcovl.inc"
@@ -48,6 +50,10 @@ KPGDN     EQU   $87
 KF10      EQU   $88
 KF3       EQU   $89
 KF4       EQU   $8A
+KF7       EQU   $8B
+SHIFT     EQU   12
+KSUP      EQU   KUP+SHIFT
+KSDN      EQU   KDOWN+SHIFT
 KNONE     EQU   $FF
 
 ; Notes, ten bytes each in Notes. A
@@ -65,6 +71,8 @@ NBADE     EQU   8
 NROOM     EQU   9
 NTEXT     EQU   10
 NGONE     EQU   11
+NNODRV    EQU   12
+NMAP      EQU   13
 
 ; A panel's record, from IX: its drive,
 ; container index (FFh none), flags,
@@ -178,26 +186,38 @@ start:
   ld c,45
   call BDOS
   xor a
+  ld (AncOn),a   ; no range
   call pick      ; the first panel
 
 ; Draw, then act on one key. Any key
 ; takes the orientation row off; Tab,
-; Left and Right put it back.
+; Left and Right put it back. A key but
+; Shift with Up or Down ends a range.
 
 main:
   call draw
   call getKey
   ld hl,Shown
   ld (hl),0
+  cp KSUP
+  jr z,.key
+  cp KSDN
+  jr z,.key
+  ld hl,AncOn
+  ld (hl),0
+
+.key:
   call dispatch
   jr main
 
-; Run key A's handler from KeyTab with
-; IX the active panel. Other keys only
-; redraw.
+; Run key A's handler from KeyTab, or
+; from table HL at keyIn, with IX the
+; active panel. Other keys only redraw.
 
 dispatch:
   ld hl,KeyTab
+
+keyIn:
   ld b,a
 
 .find:
@@ -280,11 +300,7 @@ vols:
   ld (DescIx),a  ; container index 0
 
 .desc:
-  ld a,(DescIx)
-  ld e,a         ; the index
-  ld hl,Desc     ; its 32 bytes
-  ld c,TN_DESC
-  call TEC_SVC   ; may change IX
+  call getDesc
   jr c,.last     ; past the last
   ld hl,ExeDrv
   ld a,(Desc+14)    ; drive or FFh
@@ -307,22 +323,7 @@ vols:
   jr nc,.next
 
 .take:
-  ld (ix+PDRV),a    ; its drive
-  ld a,(DescIx)
-  ld (ix+PIDX),a    ; its identity
-  ld a,(Desc+13)
-  ld (ix+PFLG),a    ; read-only flag
-  push ix
-  pop hl
-  ld bc,PID
-  add hl,bc
-  ex de,hl       ; DE: the record's id
-  ld hl,Desc     ; volume id
-  ld bc,4
-  ldir
-  ld hl,Desc+16  ; label, after the id
-  ld c,11
-  ldir
+  call setPan
 
 .next:
   ld hl,DescIx
@@ -348,6 +349,35 @@ vols:
   ld hl,Mrk1
   ld (Pan1+PMRK),hl
   ret
+
+; Panel IX on drive A shows volume
+; (DescIx), described in Desc.
+
+setPan:
+  ld (ix+PDRV),a    ; its drive
+  ld a,(DescIx)
+  ld (ix+PIDX),a    ; its identity
+  ld a,(Desc+13)
+  ld (ix+PFLG),a    ; read-only flag
+  push ix
+  pop hl
+  ld bc,PID
+  add hl,bc
+  ex de,hl       ; DE: the record's id
+  ld hl,Desc     ; volume id
+  ld bc,4
+  ldir
+  ld hl,Desc+16  ; label, after the id
+  ld c,11
+  ldir
+  ret
+
+; Scr all spaces.
+
+clrScr:
+  ld hl,Scr
+  ld b,80
+  jr fill
 
 ; Eleven spaces at HL.
 
@@ -381,12 +411,7 @@ rightKey:
 
 pick:
   ld (Active),a
-  ld ix,Pan0
-  or a
-  jr z,.on
-  ld ix,Pan1
-
-.on:
+  call act
   ld a,1
   ld (Shown),a   ; orientation shown
   ld a,(ix+PSCN)
@@ -841,9 +866,7 @@ less4:
 ; and send them through TN_LCD.
 
 draw:
-  ld hl,Scr
-  ld b,80
-  call fill
+  call clrScr
   ld a,(ix+PCNT)
   or (ix+PCNT+1)
   jr nz,.files
@@ -881,13 +904,15 @@ draw:
   call fill
   ld de,Scr+61
   call note      ; on the bottom row
-  jr .show
+  jr lcdOut
 
 .ori:
   or a
   call nz,orient
 
-.show:
+; Scr's four rows to the LCD.
+
+lcdOut:
   ld hl,Scr
   ld b,0
 
@@ -1226,14 +1251,32 @@ getKey:
   jr .param
 
 .semi:
-  ld (KeyMod),a  ; Shift and others
+  ld (KeyMod),a  ; a modifier
+  xor a
+  ld (KeyNum),a  ; its number next
   jr .param
 
+; Shift, modifier 2, adds SHIFT to the
+; code of a final letter: Up and Down
+; become KSUP and KSDN, the rest keys
+; TC ignores. Other modifiers and any
+; modified ~ key are unknown.
+
 .final:
+  ld c,0
   ld b,a
   ld a,(KeyMod)
   or a
+  jr z,.plain
+  ld a,(KeyNum)
+  cp 2
   jr nz,.none    ; later steps' keys
+  ld a,b
+  cp '~'
+  jr z,.none     ; not its number
+  ld c,SHIFT
+
+.plain:
   ld a,b
   ld hl,FinTab
   ld b,8
@@ -1241,7 +1284,7 @@ getKey:
   jr nz,.look
   ld a,(KeyNum)
   ld hl,TilTab
-  ld b,3
+  ld b,4
 
 .look:
   cp (hl)
@@ -1256,6 +1299,7 @@ getKey:
 
 .hit:
   ld a,(hl)
+  add a,c        ; Shift's
   ret
 
 .esc:
@@ -1393,7 +1437,29 @@ Glyphs:   DB    0,0,24,28,24,0,0,0
   DB 16,24,20,18,20,24,16,0
   DB 16,24,28,30,28,24,16,0
 
-KeyTab:   DB    KUP
+KeyTab:   DB    SPACE
+  DW markKey
+  DB TAB
+  DW tabKey
+  DB KLEFT
+  DW leftKey
+  DB KRIGHT
+  DW rightKey
+  DB KSUP
+  DW shUpKey
+  DB KSDN
+  DW shDnKey
+  DB ESC
+  DW escKey
+  DB KF3
+  DW f3Key
+  DB KF4
+  DW f4Key
+  DB KF7
+  DW volKey
+  DB KF10
+  DW quitKey
+MoveTab:  DB    KUP
   DW upKey
   DB KDOWN
   DW downKey
@@ -1405,20 +1471,6 @@ KeyTab:   DB    KUP
   DW homeKey
   DB KEND
   DW endKey
-  DB SPACE
-  DW markKey
-  DB TAB
-  DW tabKey
-  DB KLEFT
-  DW leftKey
-  DB KRIGHT
-  DW rightKey
-  DB KF3
-  DW f3Key
-  DB KF4
-  DW f4Key
-  DB KF10
-  DW quitKey
   DB 0
 
 FinTab:   DB    "A",KUP,"B",KDOWN
@@ -1426,7 +1478,7 @@ FinTab:   DB    "A",KUP,"B",KDOWN
   DB "H",KHOME,"F",KEND
   DB "R",KF3,"S",KF4
 TilTab:   DB    5,KPGUP,6,KPGDN
-  DB 21,KF10
+  DB 18,KF7,21,KF10
 Sig:      DB    "TNA"
 Notes:    DB    "Reading   "
   DB "No files  "
@@ -1440,6 +1492,8 @@ Notes:    DB    "Reading   "
   DB "No room   "
   DB "Not text  "
   DB "Changed   "
+  DB "No drive  "
+  DB "Not mapped"
 AbiMsg:   DB    "TC needs Tecos ABI 6.6"
   DB CR,LF,"$"
 MemMsg:   DB    "TC: not enough memory"
@@ -1449,10 +1503,13 @@ VolMsg:   DB    "TC: no volume"
   DB CR,LF,"$"
 
 %INCLUDE "tcload.asm"
+%INCLUDE "tcsel.asm"
+%INCLUDE "tcvol.asm"
 
 ; The workspace follows the image. The
 ; stack sits below the two tables and
-; TCEDIT.OVL loads at WsEnd.
+; TCEDIT.OVL loads at WsEnd, where F7
+; keeps its list while it runs.
 
 ImageEnd:
 SavSp     EQU   ImageEnd
@@ -1477,7 +1534,12 @@ Len       EQU   Text+2
 TxtCap    EQU   Len+2
 OvSp      EQU   TxtCap+2
 OvLen     EQU   OvSp+2
-Pan0      EQU   OvLen+2
+Anc       EQU   OvLen+2
+AncOn     EQU   Anc+2
+Tgt       EQU   AncOn+1
+VList     EQU   Tgt+1
+Base      EQU   VList+PTAB
+Pan0      EQU   Base+64
 Pan1      EQU   Pan0+PSIZE
 Fcb       EQU   Pan1+PSIZE
 Desc      EQU   Fcb+36
@@ -1495,6 +1557,7 @@ Mrk0      EQU   Tab0+(CAP+1)*ESIZE
 Tab1      EQU   Mrk0+64
 Mrk1      EQU   Tab1+(CAP+1)*ESIZE
 WsEnd     EQU   Mrk1+64
+VolTab    EQU   WsEnd
 
 ; TCEDIT.OVL's header fields, its entry
 ; and the least the text needs.
