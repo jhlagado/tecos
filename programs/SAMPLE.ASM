@@ -79,7 +79,7 @@ CHECK:
   call DECIMAL
   ld de,BY       ; " by "
   call SAY
-  ld a,(SIZE+1)  ; the rows
+  ld a,(ROWS)    ; the rows
   call DECIMAL
   ld de,CRLF     ; and the line's end
   call SAY
@@ -156,7 +156,7 @@ DECIMAL:
 ; BC, DE, HL.
 
 PLACE:
-  ld c,'0'-1     ; one before '0'
+  ld c,47        ; one before '0'
 
 PLACE1:
   inc c          ; count subtractions
@@ -215,7 +215,8 @@ DIGITS:   DB    $28,$CD,$AD
 
 ; INFO's columns, then rows.
 
-SIZE:     DW    0
+SIZE:     DB    0
+ROWS:     DB    0
 
 ; Leading-zero suppression flag.
 
