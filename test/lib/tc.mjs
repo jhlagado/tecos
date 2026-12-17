@@ -50,12 +50,13 @@ export const cgram = (m) => Array.from(m.tec1g.state.lcdCtrl.lcdCgram);
 
 /**
  * Count what M does while F runs: SD block reads and writes, BDOS calls by
- * function, cycles, and TC's lowest stack pointer within its own stack.
+ * function, cycles, and TC's lowest stack pointer anywhere in its workspace
+ * below its stack's top, so an overflow out of the stack shows.
  */
 export function measure(m, f) {
   const sdRead = m.sym("SDREAD"), sdWrite = m.sym("SDWRITE");
   const bdos = m.read(6) | (m.read(7) << 8);
-  const lo = tcSym("STKBASE"), hi = tcSym("STKTOP");
+  const lo = tcSym("IMAGEEND"), hi = tcSym("STKTOP");
   const t = { reads: 0, writes: 0, bdos: {}, cycles: 0, sp: hi };
   const step = m.step.bind(m);
   const start = m.cycles;
@@ -80,10 +81,52 @@ export function measure(m, f) {
 /** True while TC waits for a key with every earlier key handled. */
 const polling = (m) => m.pc === tcSym("CONIN") && m.read(m.sym("KBLAST")) === 0xff;
 
+/** Type LINE at M's prompt and run until TC's first instruction. */
+export function enter(m, line = "TC") {
+  m.typeMatrix(`${line}\r`);
+  m.runUntil(() => m.pc === 0x100, 400_000_000, "TC's entry");
+}
+
+/** Run M until TC's first screen waits for a key. */
+export const settle = (m) => m.runUntil(() => polling(m), 400_000_000, "TC's first key wait");
+
 /** Type TC at M's prompt and run until its first screen waits for a key. */
 export function launch(m, line = "TC") {
-  m.typeMatrix(`${line}\r`);
-  m.runUntil(() => polling(m), 400_000_000, "TC's first key wait");
+  enter(m, line);
+  settle(m);
+}
+
+/** Count M's visits to the addresses named; stop() ends the count. */
+export function visits(m, names) {
+  const at = new Map(names.map((n) => [typeof n === "number" ? n : m.sym(n), n]));
+  const seen = Object.fromEntries(names.map((n) => [n, 0]));
+  const step = m.step.bind(m);
+  m.step = () => {
+    const n = at.get(m.pc);
+    if (n !== undefined) seen[n] += 1;
+    return step();
+  };
+  return { seen, stop: () => (m.step = step) };
+}
+
+/**
+ * Make the card reject block reads (CMD17) with R1 40h, a parameter error,
+ * whenever WHEN(n) is true for the nth read since the call. Returns the
+ * reads seen, the rejections and heal() to stop rejecting.
+ */
+export function failReads(m, when) {
+  const sd = m.sd;
+  const handle = sd.handleCommand.bind(sd);
+  const t = { reads: 0, failed: 0, heal: () => (sd.handleCommand = handle) };
+  sd.handleCommand = (c) => {
+    if (c.cmd !== 17) return handle(c);
+    t.reads += 1;
+    if (!when(t.reads)) return handle(c);
+    t.failed += 1;
+    sd.pendingResponse = [0x40];
+    sd.delayBytes = 1;
+  };
+  return t;
 }
 
 /** Press KEY on M's matrix with modifier MOD held, let both go, and run until TC waits again. */

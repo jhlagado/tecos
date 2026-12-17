@@ -5,8 +5,11 @@
 ; Right goes to the first and last
 ; file. Space marks and advances. Tab
 ; swaps panels, Left and Right pick
-; one. F10 quits. Build it with
-; node tools/tc.mjs.
+; one. F10 quits. A directory that
+; fails to read shows Read error and
+; nothing of what was read. Picking
+; that panel again reads it again.
+; Build it with node tools/tc.mjs.
 
 %INCLUDE "../../src/abi.inc"
 
@@ -43,8 +46,9 @@ KNONE     EQU   $FF
 
 ; A panel's record, from IX: its drive,
 ; container index (FFh none), flags,
-; scanned flag, count, cursor, top row,
-; table, marks, volume id and label.
+; state (0 unread, 1 read, 2 failed),
+; count, cursor, top row, table, marks,
+; volume id and label.
 
 PDRV      EQU   0
 PIDX      EQU   1
@@ -61,13 +65,12 @@ PSIZE     EQU   29
 
   ORG $0100
 
-; Check the ABI and the room, find both
+; Check the ABI and the room before
+; any write or stack use, then find both
 ; volumes, borrow the panel and its
-; glyphs, then read the first panel.
+; glyphs and read the first panel.
 
 start:
-  ld (SavSp),sp  ; the caller's stack
-  ld sp,StkTop   ; a private stack
   ld hl,ABITAB
   ld de,Sig
   ld b,3
@@ -89,7 +92,7 @@ start:
 
 .abi:
   ld de,AbiMsg
-  jp fail
+  jr .no
 
 .room:
   ld hl,(BDOS+1)    ; the TPA's end
@@ -97,7 +100,15 @@ start:
   or a
   sbc hl,de
   ld de,MemMsg
-  jp c,fail      ; tables don't fit
+  jr nc,.fits    ; tables fit
+
+.no:
+  ld c,9         ; nothing written,
+  jp BDOS        ; SP as it came
+
+.fits:
+  ld (SavSp),sp  ; the caller's stack
+  ld sp,StkTop   ; a private stack
   call vols
   ld de,DEFDMA
   ld c,26        ; entries at 0080h
@@ -117,8 +128,15 @@ start:
   ld de,LcdMsg
   jp fail
 
+; The CCP starts each program with the
+; default error mode, 0. Disk errors
+; return to TC until F10 sets it again.
+
 .glyphs:
   call cgPut     ; slots 2, 4 and 6
+  ld e,$FF       ; errors return
+  ld c,45
+  call BDOS
   xor a
   call pick      ; the first panel
 
@@ -156,10 +174,14 @@ dispatch:
   ex de,hl
   jp (hl)
 
-; F10: the glyphs, then the screen,
-; back to their owners.
+; F10: the default error mode, then
+; the glyphs and the screen back to
+; their owners.
 
 quitKey:
+  ld e,0         ; the CCP's mode
+  ld c,45
+  call BDOS
   call cgFree    ; the prior CGRAM
   ld b,1
   ld hl,LcdSave
@@ -170,13 +192,13 @@ done:
   ld sp,(SavSp)
   ret
 
-; Refuse with message DE, before the
-; panel is borrowed or after its return.
+; Refuse with message DE on the
+; caller's stack, which SavSp holds.
 
 fail:
+  ld sp,(SavSp)
   ld c,9
-  call BDOS
-  jr done
+  jp BDOS        ; returns to the caller
 
 ; BDOS function C with IX kept.
 
@@ -285,7 +307,8 @@ spaces:
 
 ; Make panel A (0 or 1) active with its
 ; orientation row shown. Read its
-; directory the first time only.
+; directory until a read succeeds,
+; showing the target first.
 
 tabKey:
   ld a,(Active)
@@ -310,15 +333,21 @@ pick:
   ld a,1
   ld (Overlay),a    ; orientation shown
   ld a,(ix+PSCN)
-  or a
-  ret nz         ; cached
+  dec a
+  ret z          ; cached
+  ld (ix+PSCN),0    ; Reading
+  call draw      ; before the wait
 
 ; Read IX's directory: every entry of
 ; the current user but SYS ones, one
 ; row a name, its end record the
 ; highest of its extents, as DIR
 ; counts. The chains by name hash live
-; only during the scan.
+; only during the scan. A returned
+; disk error, FFh with H nonzero, keeps
+; no files, marks the panel failed and
+; resets its drive: a failed login can
+; leave it logged with no entries.
 
 scan:
   ld l,(ix+PMRK)
@@ -353,7 +382,7 @@ scan:
   ld de,Fcb
   call dosCall
   inc a
-  jr z,.end      ; FFh: no more
+  jr z,.end      ; FFh: end or error
   dec a          ; slot 0 to 3
   rrca
   rrca
@@ -366,7 +395,29 @@ scan:
   jr .entry
 
 .end:
-  ld (ix+PSCN),1
+  or h           ; H: 0 at the end
+  ld a,1         ; read
+  jr z,.state
+  xor a
+  ld (ix+PCNT),a
+  ld (ix+PCNT+1),a  ; nothing kept
+  ld hl,1
+  ld b,(ix+PDRV)
+  inc b
+  jr .bit
+
+.drive:
+  add hl,hl      ; its drive's bit
+
+.bit:
+  djnz .drive
+  ex de,hl
+  ld c,37        ; log in again next
+  call dosCall
+  ld a,2         ; failed
+
+.state:
+  ld (ix+PSCN),a
   ret
 
 ; B zeros at HL, 256 for B=0.
@@ -754,9 +805,18 @@ draw:
   ld a,(ix+PCNT)
   or (ix+PCNT+1)
   jr nz,.files
-  ld hl,NoFiles
+  ld a,(ix+PSCN)    ; no rows: its note
+  ld c,a
+  add a,a
+  add a,a
+  add a,c
+  add a,a        ; ten bytes each
+  ld e,a
+  ld d,0
+  ld hl,Notes
+  add hl,de
   ld de,Scr+1
-  ld bc,8
+  ld bc,10
   ldir
   jr .over
 
@@ -1304,7 +1364,9 @@ FinTab:   DB    "A",KUP,"B",KDOWN
 TilTab:   DB    5,KPGUP,6,KPGDN
   DB 21,KF10
 Sig:      DB    "TNA"
-NoFiles:  DB    "No files"
+Notes:    DB    "Reading   "
+  DB "No files  "
+  DB "Read error"
 AbiMsg:   DB    "TC needs Tecos ABI 6.6"
   DB CR,LF,"$"
 MemMsg:   DB    "TC: not enough memory"
