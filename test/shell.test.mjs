@@ -527,15 +527,15 @@ test("SH14 mon3 enter and again", () => {
 test("SH14 card startup", async () => {
   const { displayFiles, STARTUP_LINES } = await import("../tools/lib/starter.mjs");
   const files = await displayFiles(ROOT);
-  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
+  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"], "SHELL.COM the one shell");
   assert.deepEqual(toLatin1(files[0].bytes.subarray(1, 4)), "TS\x02", "the card's SHELL.COM is the marked transient shell, version 2");
-  assert.deepEqual([...files[1].bytes], [...SHELL.file], "the card's SHELL.SVC is the build's");
-  assert.deepEqual([...files[2].bytes], [...VDP_SVC], "the card's VDP.SVC is the build's");
-  assert.deepEqual([...files[3].bytes], [...GLCD_SVC], "the card's GLCD.SVC is the build's");
-  assert.equal(toLatin1(files[4].bytes), "SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a", "the transient shell first");
+  assert.deepEqual([...files[1].bytes], [...VDP_SVC], "the card's VDP.SVC is the build's");
+  assert.deepEqual([...files[2].bytes], [...GLCD_SVC], "the card's GLCD.SVC is the build's");
+  assert.equal(toLatin1(files[3].bytes), "SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a", "the transient shell first");
   assert.deepEqual(STARTUP_LINES, ["SHELL.COM", "VDP.SVC", "GLCD.SVC"]);
   const recipe = JSON.parse(readFileSync(resolve(ROOT, "dist/starter.recipe.json"), "utf8"));
-  for (const name of ["SHELL.COM", "SHELL.SVC"]) assert.ok(recipe.components.some((c) => c.name === name), `${name} on the starter card`);
+  assert.ok(recipe.components.some((c) => c.name === "SHELL.COM"), "SHELL.COM on the starter card");
+  assert.ok(!recipe.components.some((c) => c.name === "SHELL.SVC"), "and no SHELL.SVC");
 });
 
 const startupOf = (image) => toLatin1(volume(image, "A").read("STARTUP.CMD")).split("\x1a")[0];
@@ -581,7 +581,8 @@ test("SH14 card pieces", () => {
 });
 
 test("SH14 card boards", async () => {
-  // The resident shell's startup, as starter cards 40 and 41 have it.
+  // The resident shell's startup, as starter cards 40 and 41 have it, with
+  // shellCard's SHELL.SVC: the starter's own files no longer hold it.
   const { displayFiles, RESIDENT_LINES, startupBytes } = await import("../tools/lib/starter.mjs");
   const files = await displayFiles(ROOT);
   const card = () => {

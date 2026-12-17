@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ROOT, boot, fnPress, standardCard, volume, withShell } from "./lib/fixtures.mjs";
+import { ROOT, SHELL_SVC, boot, fnPress, standardCard, volume, withShell } from "./lib/fixtures.mjs";
 import { displayFiles, RESIDENT_LINES, startupBytes } from "../tools/lib/starter.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
@@ -314,6 +314,7 @@ test("TED opens 64,000 bytes, refuses 65,664 and retains edit space under both s
     );
     const a = volume(image, "A");
     for (const f of files) a.write(f.name, f.bytes);
+    if (resident) a.write("SHELL.SVC", SHELL_SVC); // the test's: no new starter card holds it
     if (resident) a.write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
     a.write("TED.COM", tedBytes());
     a.write("BIG.TXT", bigFile(64_000));
@@ -338,6 +339,7 @@ test("TED edit capacity with MON3 and both shell choices on serial and GLCD", { 
   const P = /\r\n\d*[A-P](:\S*)?>$/;
   for (const resident of [true, false]) for (const [board, via] of [[{ glcd: false }, "serial"], [{ matrix: true, glcd: true }, "matrix"]]) {
     const image = new Uint8Array(readFileSync(resolve(ROOT, "dist/starter.img")));
+    if (resident) volume(image, "A").write("SHELL.SVC", SHELL_SVC);
     if (resident) volume(image, "A").write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
     const floor = resident ? 17_222 : 18_502;
     const m = boot(image, board);

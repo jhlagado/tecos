@@ -999,7 +999,7 @@ test("S2-12 volumes", () => {
   for (let i = 0; i < 6; i += 1) assert.equal(card[descriptorAt(i) + 15], 0, `volume ${i}'s byte 15`);
   assert.deepEqual(volume(card, "B").list(), [], "B: empty");
   // Every A: volume holds the core set, and each its theme.
-  const core = ["STARTUP.CMD", "SHELL.COM", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
   const theme = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"],
@@ -1015,14 +1015,15 @@ test("S2-12 no mount.com", () => {
   const names = volume(starterImage(), "A").list().map((f) => f.name);
   assert.ok(!names.includes("MOUNT.COM"));
   assert.ok(!starterRecipe().components.some((c) => c.name === "MOUNT.COM"));
-  for (const n of ["SHELL.COM", "SHELL.SVC", "STARTUP.CMD", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM", "BAZC.COM", "MON3.SVC"]) assert.ok(names.includes(n), `A: still holds ${n}`);
+  for (const n of ["SHELL.COM", "STARTUP.CMD", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM", "BAZC.COM", "MON3.SVC"]) assert.ok(names.includes(n), `A: still holds ${n}`);
+  assert.ok(!names.includes("SHELL.SVC"), "SHELL.COM the one shell, since card 43");
   for (const label of ["ASM", "MON3"]) {
     const on = volume(starterImage(), label).list().map((f) => f.name);
     assert.ok(on.includes("HELLO3.ASM") && !on.includes("HELLO3.BIN"), `${label}: HELLO3 as source only`);
   }
   const basic = volume(starterImage(), "BASIC").list().map((f) => f.name);
   assert.ok(basic.includes("CAVERNS.BAS") && !basic.includes("CAVERNS.COM"), "BASIC: readers compile the supplied source");
-  assert.equal(names.length, 17); // with MRUN.COM and DIGTONE.INC, GLCD.SVC from card 40 and SHELL.COM from card 42
+  assert.equal(names.length, 16); // with MRUN.COM and DIGTONE.INC, GLCD.SVC from card 40, SHELL.COM from card 42 and no SHELL.SVC from card 43
 });
 
 test("S2-12 instruction", () => {
@@ -1046,8 +1047,12 @@ test("S2-12 tpa", () => {
   assert.equal(word(bare, 6) - 0x100, 47_157, "bare: four 64-byte allocation vectors");
   const m = shellMachine(starterImage());
   assert.equal(word(m, 6) - 0x100, 47_157, "with the transient startup shell, SHELL.COM, in no resident page");
-  run(m, "SHELL.SVC");
-  assert.equal(word(m, 6) - 0x100, 45_824, "with the five-page resident shell, by name");
+  const resident = starterImage();
+  volume(resident, "A").write("SHELL.SVC", SHELL.file); // the test's: no new starter card holds it
+  const r = shellMachine(resident);
+  assert.equal(word(r, 6) - 0x100, 47_157, "the same with SHELL.SVC on the card");
+  run(r, "SHELL.SVC");
+  assert.equal(word(r, 6) - 0x100, 45_824, "with the five-page resident shell, by name");
 });
 
 /** A card of the drives field's absence, built from the starter recipe without it: its machine under the shell. */
@@ -1087,9 +1092,14 @@ test("S2-12 old card upgraded", async () => {
   const got = prepareCard(old, "tms", "40", starter);
   assert.equal(got.problem, null);
   assert.equal(got.changed, true);
+  const upgraded = volume(old, "A");
+  const files = upgraded.list().map((f) => f.name);
+  assert.ok(files.includes("SHELL.COM") && !files.includes("SHELL.SVC"), "the starter card's one shell, SHELL.COM");
+  assert.match(Buffer.from(upgraded.read("STARTUP.CMD")).toString("latin1"), /^SHELL\.COM\r\n/, "first in STARTUP.CMD");
   const m = boot(old, { tms: true, matrix: true, width: 40 });
   const t = m.command("CD ?", { prompt: P });
   assert.match(t, /\r\nSYSTEM +A:\r\nWORK +B:\r\nA:SYSTEM>$/, "this stage's shell, the old card's two volumes");
+  assert.equal(pageOf(m), 0, "the transient shell: no resident page");
   assert.equal(m.read(m.sym("DRVTAB") + 8 + 7), 0, "B:'s flags 0");
   assert.ok(Buffer.from(volume(old, "A").read("NOTES.TXT")).toString("latin1").startsWith("my own notes"), "its files kept");
 });

@@ -15,7 +15,7 @@ import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
 import { RESIDENT_LINES, displayFiles, startupBytes } from "../tools/lib/starter.mjs";
 import { makeSvc } from "../tools/lib/svc.mjs";
-import { ABI, GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, boot, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
+import { ABI, GLCD_SVC, SHELL_SVC, VDP_SVC, ROOT, TEST_CLOCK, boot, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 
 const word = (m, a) => m.read(a) | (m.read(a + 1) << 8);
 const CRT = 1;
@@ -233,6 +233,7 @@ test("the resident shell's startup lines: VDP.SVC's three pages below the shell 
   const image = () => {
     const i = standardCard();
     for (const f of files) volume(i, "A").write(f.name, f.bytes);
+    volume(i, "A").write("SHELL.SVC", SHELL_SVC); // the test's: no new starter card holds it
     volume(i, "A").write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
     return i;
   };

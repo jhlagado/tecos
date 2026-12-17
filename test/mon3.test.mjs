@@ -1702,8 +1702,8 @@ test("KG68 docs agree", async () => {
   assert.ok(mon3.includes(`word at \`0006h\` to \`B935h\`, so \`MON3.SVC\` takes it to \`${h4(bare)}\` and the TPA from 47,157 bytes to **${tpa(bare)}**`), "(0006h) and the TPA under the transient shell");
   assert.ok(mon3.includes(`it is \`${h4(bare - 0x300)}\`, a TPA of **${tpa(bare - 0x300)}**`), "and with VDP.SVC too");
   assert.ok(mon3.includes(`\`${h4(bare - 0x400)}\`, **${tpa(bare - 0x400)}**`), "or with GLCD.SVC");
-  // With the resident shell: (0006h) is B400h with SHELL.SVC alone on the
-  // starter card, its five pages, as shell2.test measures it.
+  // With the resident shell: (0006h) is B400h with SHELL.SVC alone on a
+  // starter card that holds it, its five pages, as shell2.test measures it.
   const shellTop = 0xb400;
   const withMon3 = shellTop - cardPages * 0x100;
   assert.ok(mon3.includes(`from \`${h4(shellTop)}\` to \`${h4(withMon3)}\` and the TPA from ${tpa(shellTop)} bytes to ${tpa(withMon3)}`), "(0006h) and the TPA with the resident shell");
