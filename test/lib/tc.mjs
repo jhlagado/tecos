@@ -3,9 +3,12 @@
 // the matrix, and counters for the SD card, the BDOS and the stack while TC
 // runs.
 
-import { createContainer } from "../../tools/lib/container.mjs";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { createContainer, parseContainer, volumePayload } from "../../tools/lib/container.mjs";
+import { CpmVolume } from "../../tools/lib/cpmfs.mjs";
 import { tcBuild } from "../../tools/tc.mjs";
-import { boot, volume } from "./fixtures.mjs";
+import { ROOT, boot, volume } from "./fixtures.mjs";
 
 export const TC = await tcBuild();
 const S = TC.symbols;
@@ -23,11 +26,15 @@ export const ovSym = (name) => {
   return v;
 };
 
+/** TC.COM and TCEDIT.OVL with the test-only keys that return invalid results. */
+let test;
+export const testBuild = () => (test ??= tcBuild("tcedtst.asm"));
+
 // Matrix keys, numbered row * 8 + bit as Tecos numbers them.
 export const KEY = { SHIFT: 0, CTRL: 1, FN: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6, TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, F10: 0x13, F3: 0x16, F4: 0x17 };
 
-/** A card of VOLUMES ({ geometry, label, mount, files }) with TC.COM on A:. */
-export function tcCard(volumes) {
+/** A card of VOLUMES ({ geometry, label, mount, files }) with TC.COM, or TC, on A:. */
+export function tcCard(volumes, tc = TC.bytes) {
   const image = createContainer(volumes.map(({ files, ...v }) => v));
   for (const v of volumes) {
     if (!v.mount || v.mount === "-") continue;
@@ -37,8 +44,36 @@ export function tcCard(volumes) {
       disk.write(name, bytes, { system });
     }
   }
-  volume(image, "A").write("TC.COM", TC.bytes);
+  volume(image, "A").write("TC.COM", tc);
   return image;
+}
+
+/**
+ * TEXT as a CP/M text file: lines ended by EOL, then 1Ah and PAD to the
+ * record's end. eof: false leaves out the 1Ah and pads with PAD.
+ */
+export function textFile(text, { eol = "\r\n", eof = true, pad = 0 } = {}) {
+  const body = Buffer.from(text.replace(/\n/g, eol) + (eof ? "\x1a" : ""), "latin1");
+  const out = new Uint8Array(Math.ceil(body.length / 128) * 128).fill(pad);
+  out.set(body);
+  return out;
+}
+
+/** The text TC passes the overlay for a file's BYTES: up to the first 1Ah. */
+export const body = (bytes) => {
+  const eof = bytes.indexOf(0x1a);
+  return Buffer.from(eof < 0 ? bytes : bytes.subarray(0, eof)).toString("latin1");
+};
+
+/** File NAME's records from the first volume of the starter card (dist/starter.img) that has it. */
+let starterCard;
+export function starter(name) {
+  starterCard ??= readFileSync(resolve(ROOT, "dist/starter.img"));
+  for (const v of parseContainer(starterCard).volumes) {
+    const disk = new CpmVolume(volumePayload(starterCard, v), v.g);
+    if (disk.list().some((f) => f.name === name)) return Uint8Array.from(disk.read(name));
+  }
+  throw new Error(`no ${name} on the starter card`);
 }
 
 /** N bytes of a file's data. */
@@ -59,14 +94,16 @@ export const cgram = (m) => Array.from(m.tec1g.state.lcdCtrl.lcdCgram);
 
 /**
  * Count what M does while F runs: SD block reads and writes, BDOS calls by
- * function, cycles, and TC's lowest stack pointer anywhere in its workspace
- * below its stack's top, so an overflow out of the stack shows.
+ * function, cycles, TC's lowest stack pointer anywhere in its workspace
+ * below its stack's top, so an overflow out of the stack shows, and the
+ * overlay's lowest in its own stack or the 32 bytes below it.
  */
 export function measure(m, f) {
   const sdRead = m.sym("SDREAD"), sdWrite = m.sym("SDWRITE");
   const bdos = m.read(6) | (m.read(7) << 8);
   const lo = tcSym("IMAGEEND"), hi = tcSym("STKTOP");
-  const t = { reads: 0, writes: 0, bdos: {}, cycles: 0, sp: hi };
+  const olo = ovSym("STKLO"), ohi = ovSym("STACK");
+  const t = { reads: 0, writes: 0, bdos: {}, cycles: 0, sp: hi, ovSp: ohi };
   const step = m.step.bind(m);
   const start = m.cycles;
   m.step = () => {
@@ -76,6 +113,7 @@ export function measure(m, f) {
     else if (pc === bdos) t.bdos[m.cpu.cpu.c] = (t.bdos[m.cpu.cpu.c] ?? 0) + 1;
     const sp = m.cpu.cpu.sp;
     if (sp >= lo && sp < t.sp) t.sp = sp;
+    else if (sp >= olo - 32 && sp < t.ovSp) t.ovSp = sp;
     return step();
   };
   try {

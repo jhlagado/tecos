@@ -1,38 +1,47 @@
 // KG-TC2: Tec Commander's editor loader and direct return. TC.COM loads
 // TCEDIT.OVL, built by TAS at TC's WsEnd, from the drive and user it came
 // from, checks its records, header, identity, origin and checksum and the
-// room below (0006h) before entry, and enters a stub that returns directly:
-// unchanged, cancelled, a mock change or an invalid result. Nothing is
+// room below (0006h) before entry, reads the current file and enters the
+// editor, which returns directly: unchanged, cancelled, a save request TC
+// declines or, from the test-only build, an invalid result. Nothing is
 // written, nothing warm boots or rescans, both panels are byte-identical
 // afterwards and F10 gives the LCD back. A missing, wrong, damaged, short,
 // oversized, unreadable or misplaced overlay is never entered. KE-482: a
 // failed descriptor read at entry refuses before TC takes the LCD.
 // Emulator evidence: hardware remains separate. Each test prints its
-// measured costs as a "TC edit cost" line.
+// measured costs as a "TC edit cost" line. tc-text.test.mjs covers the
+// editor itself.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { volume } from "./lib/fixtures.mjs";
-import { GUARD, KEY, OVL, TC, bytes, cgram, enter, failReads, inOverlay, launch, lowered, measure, ovSym, press, quit, returned, rows, settle, tcCard, tcMachine, tcSym, type, visits, waiting } from "./lib/tc.mjs";
+import { GUARD, KEY, OVL, TC, bytes, ovSym, cgram, enter, failReads, inOverlay, launch, lowered, measure, press, quit, returned, rows, settle, tcCard, tcMachine, tcSym, testBuild, textFile, type, visits, waiting } from "./lib/tc.mjs";
 import { transient, withTransient } from "./lib/transient.mjs";
 
 const blank = " ".repeat(20);
 const note = (text) => ` ${text}`.padEnd(20);
-const hex = (v) => v.toString(16).toUpperCase().padStart(4, "0");
 const cost = (what, t) => console.log(`TC edit cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes, bdos: t.bdos, sp: t.sp.toString(16) })}`);
 const WSEND = tcSym("WSEND"), RECS = OVL.length / 128, TEXT = WSEND + OVL.length;
-const ENTRY = tcSym("OVENTRY"), KEYS = ["Enter Esc X ! or #  ", " ".repeat(20)];
+const ENTRY = tcSym("OVENTRY");
 
+// W6.TXT, the file browse() leaves current, holds seven lines in 77 bytes.
+const lines = (i) => Array.from({ length: i + 1 }, (_, k) => `W${i} line ${k}\n`).join("");
+const W6 = lines(6).replace(/\n/g, "\r\n");
 const SYSTEM = { "ABCDEFGH.ASM": bytes(300), README: bytes(128) };
-const WORK = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`W${i}.TXT`, bytes(100 * (i + 1))]));
+const WORK = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`W${i}.TXT`, textFile(lines(i))]));
+const EDIT = ["W6 line 0", "W6 line 1", "W6 line 2", "Edit: ^S saves, Esc"].map((r) => r.padEnd(20));
+const word16 = (m, name) => m.read(tcSym(name)) | (m.read(tcSym(name) + 1) << 8);
 
-/** SYSTEM on A: with OVERLAY as TCEDIT.OVL unless null, WORK on B:, with EXTRA files on B:. */
-function card({ overlay = OVL, b = {} } = {}) {
+/** The text at TC's text area, LENGTH bytes. */
+const textAt = (m, length) => String.fromCharCode(...Array.from({ length }, (_, i) => m.read(TEXT + i)));
+
+/** SYSTEM on A: with OVERLAY as TCEDIT.OVL unless null, WORK on B:, with EXTRA files on B:, TC.COM as TC. */
+function card({ overlay = OVL, b = {}, tc } = {}) {
   const image = tcCard([
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: SYSTEM },
     { geometry: "G8M", label: "WORK", mount: "B", files: { ...WORK, ...b } },
-  ]);
+  ], tc);
   if (overlay) volume(image, "A").write("TCEDIT.OVL", overlay);
   return image;
 }
@@ -72,7 +81,7 @@ const fkey = (m, key) => measure(m, () => press(m, key, KEY.FN, waiting));
 const trace = (m) => visits(m, ["WBOOTR", "BDDEF", "CHDROP", 0x100, tcSym("SCAN"), ENTRY]);
 const NONE = (entered) => ({ WBOOTR: 0, BDDEF: 0, CHDROP: 0, 256: 0, [tcSym("SCAN")]: 0, [ENTRY]: entered });
 
-test("F4 enters the matched stub and Enter returns directly to both panels as they were", () => {
+test("F4 reads the current file into the editor and Escape returns directly to both panels as they were", () => {
   const m = tcMachine(card());
   const guest = Array.from({ length: 64 }, (_, i) => (i * 7 + 3) & 31);
   m.tec1g.state.lcdCtrl.lcdCgram.set(guest);
@@ -80,24 +89,29 @@ test("F4 enters the matched stub and Enter returns directly to both panels as th
   const before = rows(m), digest = panels(m), image = Array.from({ length: tcSym("IMAGEEND") - 0x100 }, (_, i) => m.read(0x100 + i));
   const t = trace(m);
   const open = fkey(m, KEY.F4);
-  cost(`F4 to the stub's first key wait (${RECS} records)`, open);
-  assert.ok(inOverlay(m), "the stub waits for a key");
-  const cap = m.read(6) + (m.read(7) << 8) - TEXT;
-  assert.deepEqual(rows(m), [`Edit 0006/${hex(cap)}`.padEnd(20), "W6.TXT".padEnd(20), ...KEYS]);
-  assert.equal(String.fromCharCode(...Array.from({ length: 6 }, (_, i) => m.read(TEXT + i))), "W6.TXT", "the scratch text after the last record");
+  cost(`F4 on W6.TXT to the editor's first key wait (${RECS} records and one)`, open);
+  assert.ok(inOverlay(m), "the editor waits for a key");
+  assert.deepEqual(rows(m), EDIT);
+  assert.equal(word16(m, "LEN"), W6.length, "the text up to its 1Ah");
+  assert.equal(word16(m, "TXTCAP"), (m.read(6) | (m.read(7) << 8)) - TEXT, "the capacity to (0006h)");
   assert.equal(open.writes, 0);
   assert.equal(open.bdos[17] ?? 0, 0, "no directory search");
-  assert.equal(open.bdos[20], RECS, "one sequential read a record");
-  const back = measure(m, () => press(m, KEY.ENTER, undefined, waiting));
-  cost("Enter to TC's next key wait", back);
+  assert.equal(open.bdos[20], RECS + 1, "one sequential read a record: the overlay's and the file's one");
+  assert.ok(m.tec1g.state.lcdCtrl.lcdCursorOn, "the LCD's cursor on");
+  const back = measure(m, () => press(m, KEY.ESC, undefined, waiting));
+  cost("Escape, unchanged, to TC's next key wait", back);
   t.stop();
   assert.deepEqual(t.seen, NONE(1), "entered once, returned directly: no warm boot, abort, re-entry or rescan");
   assert.equal(back.writes, 0);
+  assert.equal(textAt(m, W6.length), W6, "the text whole again after the cursor's gap");
+  assert.ok(!m.tec1g.state.lcdCtrl.lcdCursorOn, "the cursor off again");
   assert.deepEqual(rows(m), [...before.slice(0, 3), note("Unchanged")]);
   assert.equal(panels(m), digest, "both panels byte-identical");
   assert.deepEqual(Array.from({ length: image.length }, (_, i) => m.read(0x100 + i)), image, "TC's image unchanged");
-  assert.ok(Math.min(open.sp, back.sp) >= tcSym("STKBASE"), `the stack stays in its own bytes: lowest ${Math.min(open.sp, back.sp).toString(16)}h`);
-  console.log(`TC edit cost stack: lowest SP ${Math.min(open.sp, back.sp).toString(16)}h, ${tcSym("STKTOP") - Math.min(open.sp, back.sp)} of ${tcSym("STKTOP") - tcSym("STKBASE")} bytes`);
+  const low = Math.min(open.sp, back.sp), olow = Math.min(open.ovSp, back.ovSp);
+  assert.ok(low >= tcSym("STKBASE"), `the stack stays in its own bytes: lowest ${low.toString(16)}h`);
+  assert.ok(olow >= ovSym("STKLO"), `the overlay's stack in its own bytes: lowest ${olow.toString(16)}h`);
+  console.log(`TC edit cost stack: TC's lowest SP ${low.toString(16)}h, ${tcSym("STKTOP") - low} of ${tcSym("STKTOP") - tcSym("STKBASE")} bytes; the overlay's ${olow.toString(16)}h, ${ovSym("STACK") - olow} of ${ovSym("STACK") - ovSym("STKLO")}`);
   const dma = m.sym("CURDMA");
   assert.equal(m.read(dma) | (m.read(dma + 1) << 8), 0x80, "the DMA at 0080h again");
   const step = measure(m, () => press(m, KEY.DOWN));
@@ -111,36 +125,47 @@ test("F4 enters the matched stub and Enter returns directly to both panels as th
   assert.deepEqual(m.violations, []);
 });
 
-test("F3 views: X changes nothing, an arrow is ignored, Escape cancels; F4's X is a mock change TC discards, and invalid results are refused", () => {
-  const m = tcMachine(withTransient(card()));
+test("F3 views without change; F4's save request is declined and discarded only on Y; the test build's invalid results are refused", async () => {
+  const build = await testBuild();
+  const m = tcMachine(withTransient(card({ overlay: build.overlay.bytes, tc: build.bytes })));
   assert.ok(transient(m));
   browse(m);
   const before = rows(m), digest = panels(m);
   const t = trace(m);
   const io = measure(m, () => {
     fkey(m, KEY.F3);
-    assert.equal(rows(m)[0].slice(0, 9), "View 0006");
+    assert.deepEqual(rows(m), [...EDIT.slice(0, 3), "View: Esc returns".padEnd(20)]);
     type(m, "X");
-    assert.equal(rows(m)[0].slice(0, 9), "View 0006", "view mode takes no change");
+    assert.deepEqual(rows(m), [...EDIT.slice(0, 3), "View only".padEnd(20)], "view mode takes no change");
+    type(m, "\x13");
+    assert.equal(rows(m)[3], "View only".padEnd(20), "nor a save request");
     press(m, KEY.DOWN, undefined, waiting);
-    assert.ok(inOverlay(m), "an arrow's sequence is read and ignored");
+    assert.ok(inOverlay(m), "an arrow moves the cursor");
     press(m, KEY.ESC, undefined, waiting);
-    assert.deepEqual(rows(m), [...before.slice(0, 3), note("Cancelled")]);
-    for (const [keys, want] of [["", "Unchanged"], ["XX", "Not saved"], ["X!", "Bad return"], ["#", "Bad return"], ["X", "Cancelled"]]) {
+    assert.deepEqual(rows(m), [...before.slice(0, 3), note("Unchanged")]);
+    for (const [keys, want] of [["\x1b", "Unchanged"], ["X\x13\x1bn\x1by", "Cancelled"], ["X!", "Bad return"], ["#", "Bad return"], ["X\x1by", "Cancelled"]]) {
       fkey(m, KEY.F4);
-      assert.equal(rows(m)[0].slice(0, 9), "Edit 0006", "a fresh copy of the text each time");
-      for (const k of keys) type(m, k);
-      if (keys === "XX") assert.equal(rows(m)[1], "W6.TXTXX".padEnd(20));
-      if (keys.endsWith("!") || keys === "#") assert.ok(!inOverlay(m), "returned at once");
-      else press(m, want === "Cancelled" ? KEY.ESC : KEY.ENTER, undefined, waiting);
+      assert.deepEqual(rows(m), EDIT, "a fresh copy of the text each time");
+      let dirty = false;
+      for (const k of keys) {
+        if (k === "\x1b") press(m, KEY.ESC, undefined, waiting);
+        else type(m, k);
+        const row = rows(m);
+        if (k === "X") (dirty = true), assert.equal(row[0], "XW6 line 0".padEnd(20));
+        // A save request goes to TC, which declines it and enters again: the text and cursor kept.
+        if (k === "\x13") assert.deepEqual([row[0], row[3], m.tec1g.state.lcdCtrl.lcdAddr], ["XW6 line 0".padEnd(20), "Not saved: no writes", 0x81]);
+        if (k === "\x1b" && dirty) assert.equal(row[3], "Discard edits? Y/N".padEnd(20));
+        if (k === "n") assert.deepEqual([row[0], row[3]], ["XW6 line 0".padEnd(20), "W6 line 3".padEnd(20)], "N edits on");
+      }
+      assert.ok(!inOverlay(m), `${JSON.stringify(keys)}: returned`);
       assert.deepEqual(rows(m), [...before.slice(0, 3), note(want)], `${JSON.stringify(keys)}: ${want}`);
       assert.equal(panels(m), digest, `${JSON.stringify(keys)}: both panels byte-identical`);
     }
   });
   t.stop();
-  cost("six calls", io);
+  cost("seven calls", io);
   assert.equal(io.writes, 0, "nothing written");
-  assert.deepEqual(t.seen, NONE(6));
+  assert.deepEqual(t.seen, NONE(7), "entered seven times, the declined save once more");
   quit(m);
   assert.ok(transient(m), "back at the transient shell");
   assert.deepEqual(m.violations, []);
@@ -154,7 +179,7 @@ const REFUSED = [
   ["missing", null, "No editor"],
   ["of another build", altered((o) => (o[4] ^= 1)), "Bad editor"],
   ["for another origin", altered((o) => word(o, 6, WSEND + 128)), "Bad editor"],
-  ["of another contract version", altered((o) => (o[3] = 2)), "Bad editor"],
+  ["of another contract version", altered((o) => (o[3] ^= 1)), "Bad editor"],
   ["damaged in its last record", altered((o) => (o[o.length - 1] ^= 0x40)), "Bad editor"],
   ["short by a record", OVL.slice(0, OVL.length - 128), "Bad editor"],
   ["oversized by a record", Uint8Array.from([...OVL, ...new Uint8Array(128)]), "Bad editor"],
@@ -187,13 +212,15 @@ for (const [what, overlay, want] of REFUSED) {
 }
 
 // Card reads rejected during F4: from the first read, the descriptor of
-// TC's volume cannot be read; from the first record read, the open file's
-// data cannot. Either way nothing is entered, the panels stay and a retry
-// once the card is healed enters the stub.
+// TC's volume cannot be read; from the first record read, the overlay's
+// data cannot; from the file's first record, the file's cannot. Each way
+// nothing is entered, the panels stay, a disk error resets just the drive
+// it came from and a retry once the card is healed enters the editor.
 
 for (const [what, from, want, resets] of [
   ["from F4's first read", null, "No editor", 0],
-  ["from the first record read", 20, "Read error", 1],
+  ["from the overlay's first record read", 1, "Read error", 1],
+  ["from the file's first record read", RECS + 1, "Read error", 1],
 ]) {
   test(`card reads rejected ${what}: ${want}, the panels kept, then a retry enters`, () => {
     const m = tcMachine(withTransient(card()));
@@ -201,10 +228,10 @@ for (const [what, from, want, resets] of [
     const before = rows(m), digest = panels(m);
     const t = trace(m);
     const bdos = m.read(6) | (m.read(7) << 8);
-    let armed = from === null;
+    let armed = from === null, n = 0;
     const step = m.step.bind(m);
     m.step = () => {
-      if (m.pc === bdos && m.cpu.cpu.c === from) armed = true;
+      if (m.pc === bdos && m.cpu.cpu.c === 20 && ++n === from) armed = true;
       return step();
     };
     const fault = failReads(m, () => armed);
@@ -220,7 +247,7 @@ for (const [what, from, want, resets] of [
     const again = fkey(m, KEY.F4);
     cost(`F4 after the fault ${what}, healed`, again);
     assert.ok(inOverlay(m));
-    press(m, KEY.ENTER, undefined, waiting);
+    press(m, KEY.ESC, undefined, waiting);
     t.stop();
     assert.deepEqual(t.seen, NONE(1));
     assert.deepEqual(rows(m), [...before.slice(0, 3), note("Unchanged")]);
@@ -249,7 +276,7 @@ for (const [line, what, a, want] of [
     assert.equal(m.read(tcSym("EXEDRV")), 0, "TC's drive is A:");
     const t = trace(m);
     fkey(m, KEY.F4);
-    if (want === "Unchanged") press(m, KEY.ENTER, undefined, waiting);
+    if (want === "Unchanged") press(m, KEY.ESC, undefined, waiting);
     t.stop();
     assert.deepEqual(t.seen, NONE(want === "Unchanged" ? 1 : 0));
     assert.equal(rows(m)[3], note(want));
@@ -302,10 +329,15 @@ for (const [what, short, want] of [
     const t = trace(m);
     const f = fkey(m, KEY.F4);
     if (want === "Unchanged") {
-      assert.deepEqual(rows(m)[0], `Edit 0006/0100`.padEnd(20), "capacity 256 to the ceiling");
-      type(m, "X".repeat(257));
-      assert.equal(rows(m)[0], `Edit 0100/0100`.padEnd(20), "X stops at the capacity");
+      assert.equal(word16(m, "TXTCAP"), 256, "capacity 256 to the ceiling");
+      // W0.TXT, the first file on B:, has one 11-byte line.
+      const n = 256 - lines(0).length - 1, left = (n - 12) & ~7, line = "X".repeat(n) + "W0 line 0";
+      type(m, "X".repeat(n));
+      assert.deepEqual(rows(m), [line.slice(left, left + 20), blank, blank, blank], "the text fills the capacity");
+      type(m, "Y");
+      assert.deepEqual(rows(m), [line.slice(left, left + 20), blank, blank, "Text full".padEnd(20)], "and no further");
       press(m, KEY.ESC, undefined, waiting);
+      type(m, "y");
     }
     t.stop();
     cost(`F4 when the room ${what}`, f);

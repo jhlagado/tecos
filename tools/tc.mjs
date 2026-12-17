@@ -34,14 +34,15 @@ const put = (b, at, v) => ((b[at] = v & 0xff), (b[at + 1] = v >> 8));
 
 /**
  * TC.COM's bytes and symbols, and the matching overlay's padded bytes and
- * symbols as `overlay`.
+ * symbols as `overlay`, built from SOURCE: tcedit.asm ships, tcedtst.asm adds
+ * the test-only keys that return invalid results.
  */
-export async function tcBuild() {
+export async function tcBuild(source = "tcedit.asm") {
   const tc = await assembleProgram(src("tc.asm"));
   const wsEnd = tc.symbols.WSEND;
   const run = await tasAssembler();
-  const entry = relative(root, src("tcedit.asm"));
-  const { image, globals } = await run({ root, entry, origin: wsEnd, phase: "program", target: "TCEDIT.ASM" });
+  const entry = relative(root, src(source));
+  const { image, globals } = await run({ root, entry, origin: wsEnd, phase: "program", target: source.toUpperCase() });
   const symbols = Object.fromEntries([...globals].map(([name, symbol]) => [name, symbol.value]));
   const length = image.length;
   if (length !== symbols.END - wsEnd) throw new Error(`TCEDIT image ${length} bytes, END at ${symbols.END}`);

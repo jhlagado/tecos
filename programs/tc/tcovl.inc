@@ -13,10 +13,18 @@
 ;
 ; Entry: A mode, HL text, BC length,
 ; DE capacity; text ends at (0006h).
-; Return: A status, BC the new length,
-; SP as it came. IX may change.
+; The text is the file's up to its
+; first 1Ah: printable bytes and tabs
+; in lines that all end in CR LF or
+; all in LF. OMMORE enters again after
+; TC declined a save request, with the
+; text, length and capacity returned.
+; Return: A status, BC the length,
+; SP as it came. IX may change. OSEDIT
+; asks TC to save BC bytes; OSSAME and
+; OSCANC return the length given.
 
-OVVER     EQU   1
+OVVER     EQU   2
 OHID      EQU   4
 OHORG     EQU   6
 OHLEN     EQU   8
@@ -32,6 +40,7 @@ TXTMIN    EQU   256
 
 OMVIEW    EQU   0
 OMEDIT    EQU   1
+OMMORE    EQU   2
 OSSAME    EQU   0
 OSCANC    EQU   1
 OSEDIT    EQU   2
