@@ -474,3 +474,38 @@ test("KE-482 on TC's own drive: after the probe finds C: taken the next read fro
   quit(m);
   assert.deepEqual(m.violations, []);
 });
+
+test("F7 also cancels, Shift with Left or Tab ends a range, a range starts afresh after a volume change, and two panels on one drive keep it", () => {
+  const m = tcMachine(card([SYSTEM, WORK, NEW], { drives: 2 }));
+  launch(m);
+  press(m, KEY.TAB);
+  sDown(m, 2);
+  assert.deepEqual(marks(m, 1), [0, 1, 2]);
+  press(m, KEY.LEFT, KEY.SHIFT); // not a range key: the range ends, nothing else
+  assert.equal(panel(m, 1).cursor, 2);
+  sDown(m);
+  assert.deepEqual(marks(m, 1), [0, 1, 2, 3], "a new anchor at F02");
+  sUp(m);
+  assert.deepEqual(marks(m, 1), [0, 1, 2]);
+  press(m, KEY.TAB, KEY.SHIFT); // back-tab ends it too
+  sDown(m);
+  sUp(m);
+  assert.deepEqual(marks(m, 1), [0, 1, 2], "anchored at F03, which was not marked");
+  f7(m);
+  const before = mapping(m);
+  f7(m); // F7 again: cancelled
+  assert.deepEqual(rows(m).slice(0, 3), [work(0, "+"), work(1, "+"), work(2, "*")]);
+  f7(m);
+  press(m, KEY.LEFT, KEY.FN); // SYSTEM, the other panel's
+  enter(m);
+  assert.deepEqual(panel(m, 1), { drive: 0, index: 0, count: 3, cursor: 0, top: 0 }, "both panels on A:");
+  sDown(m);
+  assert.deepEqual(marks(m, 1), [0, 1], "a range on the new volume only");
+  f7(m);
+  press(m, KEY.RIGHT, KEY.FN); // NEWVOL, on no drive
+  enter(m);
+  assert.equal(rows(m)[0].trimEnd(), " Replace B:", "A: is shared and the system's: B:, on neither panel, is offered");
+  esc(m);
+  assert.deepEqual(mapping(m), before);
+  quit(m);
+});

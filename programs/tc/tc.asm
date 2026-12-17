@@ -1254,8 +1254,11 @@ getKey:
   ld (KeyNum),a  ; its number next
   jr .param
 
-; Shift, modifier 2, adds SHIFT to an
-; arrow's code. Others are unknown.
+; Shift, modifier 2, adds SHIFT to the
+; code of a final letter: Up and Down
+; become KSUP and KSDN, the rest keys
+; TC ignores. Other modifiers and any
+; modified ~ key are unknown.
 
 .final:
   ld c,0
@@ -1266,6 +1269,9 @@ getKey:
   ld a,(KeyNum)
   cp 2
   jr nz,.none    ; later steps' keys
+  ld a,b
+  cp '~'
+  jr z,.none     ; not its number
   ld c,SHIFT
 
 .plain:
