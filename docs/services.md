@@ -208,14 +208,14 @@ startup lines' quiet paths below. The file isn't opened again, so a warm boot
 doesn't repeat it, and a program a line runs comes back to the next line. A
 BDOS error reading the file closes it. Under the shell each line is split at `!`
 and `&` ([shell.md](shell.md)). The starter card's `STARTUP.CMD` is
-`SHELL.SVC`, then `VDP.SVC`, then `GLCD.SVC`.
+`SHELL.COM`, then `VDP.SVC`, then `GLCD.SVC`.
 
 **The LCD needs no line.** When the matrix keyboard is fitted, cold boot sets
 the IOBYTE's `CON:` field to `UC1:` before the banner, and the ROM's LCD console
 shows it on the 20 × 4 LCD. The ROM is one image for every board.
 
 One card can serve every board: the starter card's `STARTUP.CMD` holds
-`SHELL.SVC`, `VDP.SVC` and `GLCD.SVC`. Where there is a VDP and a matrix
+`SHELL.COM`, `VDP.SVC` and `GLCD.SVC`. Where there is a VDP and a matrix
 keyboard, `VDP.SVC`'s line makes the VDP the console at 40 columns and
 `GLCD.SVC`'s then passes quietly, with the VDP's console in effect; with no VDP
 the first passes quietly and, where there is a GLCD, the second makes the GLCD
@@ -353,8 +353,8 @@ watches this worker and its guard. No arbitrary interrupt body or interrupt
 entry into the OS is reserved by these bounds.
 
 The base's paths include the shell's: the serial and LCD runs and the
-lines of pieces run with `SHELL.SVC` holding the prompt, as the starter card
-boots. Its `LINE` is called on the CCP's stack and moves at once to the
+lines of pieces run with `SHELL.SVC` holding the prompt, as starter cards 40
+and 41 boot. Its `LINE` is called on the CCP's stack and moves at once to the
 shell's own 48-byte stack. It declares 0, 0 and 0, and `VDP.SVC` and
 `GLCD.SVC` 2, 0 and 6 each ([shell.md](shell.md)). The census's 32 on the BDOS's
 stack is `CON GLCD` loading `GLCD.SVC`.

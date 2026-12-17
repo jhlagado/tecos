@@ -13,10 +13,12 @@ ROM table at `C003h`.
 - 64 KiB of RAM: 32 KiB fixed at `0000h–7FFFh` and a 32 KiB chip in U9
   whose two halves, EXPAND 0 and EXPAND 1, share the window at
   `8000h–BFFFh`. CP/M programs get a TPA from `0100h` of 47,157 bytes on the
-  starter card with nothing loaded, its four drives' vectors taken; the card's
-  `STARTUP.CMD` loads the shell, `SHELL.SVC`, which leaves 45,824 with the
-  LCD's console or the serial terminal, 45,056 with the VDP's driver too and
-  44,800 with the GLCD's.
+  starter card with nothing loaded, its four drives' vectors taken. The
+  card's `STARTUP.CMD` starts the transient shell, `SHELL.COM`, which keeps
+  no resident pages, so the TPA stays 47,157 bytes with the LCD's console or
+  the serial terminal, 46,336 with the VDP's driver and 46,080 with the
+  GLCD's. The resident shell, `SHELL.SVC`, stays on the card for use by name
+  and leaves 45,824, 45,056 and 44,800.
   EXPAND 1 is Tecos's own: its block cache. Tecos says so at boot and stops if either half
   is missing.
 - An SD card holding a container of CP/M volumes, built and edited on a PC
@@ -63,7 +65,7 @@ After setup, the normal commands need no toolchain environment variables.
 npm run build    # main ROM, map and census
 npm run diag     # board diagnostics for MON3: DIAG.HEX and DIAG.BIN
 npm run media    # ROM, programs, recipe and starter card in dist/
-npm run transient # also make the optional SHELL.COM card in build/transient/
+npm run transient # SHELL.COM and a copy of the starter card in build/transient/
 npm run web      # the browser page in web/dist/
 npm test         # host and emulator tests, several minutes
 ```
@@ -116,7 +118,7 @@ tests that measure a pinned file's size, pages or screens follow it: run
 `npm run test:strict` and update only the figures the new binary changed.
 
 TAS assembles the main ROM, the diagnostics, VDP.SVC,
-SHELL.SVC, DEMO.COM, and the tests' programs and services. The distributed
+SHELL.SVC, SHELL.COM, DEMO.COM, and the tests' programs and services. The distributed
 MON3.SVC and MRUN.COM are pinned builds from [tecos-mon3](https://github.com/jhlagado/tecos-mon3),
 and TBUG.SVC and TBUG.HLP are TBUG's 40-page Preview build, committed to
 TBUG's `dist/`. TAS
@@ -138,9 +140,11 @@ driver, `A:GLCD.SVC`, at 21 × 8, which `CON GLCD` loads and switches to, and
 the VDP's another, `A:VDP.SVC`, at 80 columns, 40, or 32 in Graphics I, which
 `CON VDP 40` and the like load and switch between; it starts at 40 (KD-485).
 `CON LCD` goes back to the LCD. A web page writes its display as one line in
-the card's `STARTUP.CMD`, after its `SHELL.SVC` line: `CON VDP 80`, `CON VDP
+the card's `STARTUP.CMD`, after its shell line: `CON VDP 80`, `CON VDP
 40` or `CON VDP 32` for the VDP, `CON GLCD` for the GLCD, and none for the
-LCD (`host/card.mjs`).
+LCD (`host/card.mjs`). The shell line is the one the card already names,
+`SHELL.COM` on a starter card from revision 42 and `SHELL.SVC` on an earlier
+one, so a saved card keeps its startup shell.
 
 ## In a web page
 
@@ -177,7 +181,8 @@ pre-shell version, also gets the starter card's `SHELL.SVC`, and its
 `MON3.SVC` in place of the old one. `SHELL.SVC` goes first in its
 `STARTUP.CMD`, and the card's later lines there, which the ROM alone never
 ran, now run under the shell. On a newer card a `SHELL.SVC` its user erased
-stays erased. If the files can't all be written, for a full volume or
+stays erased. A card from starter card 40 or 41 gets `SHELL.COM` and keeps
+`SHELL.SVC` first in its `STARTUP.CMD`. If the files can't all be written, for a full volume or
 directory, none is, the card gets its display line alone and the page says
 why. Files can be copied onto and off the card from the page,
 which resets the TEC-1G so CP/M sees the change.
@@ -211,10 +216,12 @@ it to the VDP, `CON GLCD` loads `GLCD.SVC` and moves it to the GLCD, and
 `CON LCD` moves it back to the LCD.
 CP/M commands in ROM: `DIR`, `CON`, `CD`, `B:`, `CLS`, `ECHO`, `PAUSE` and
 `UNLOAD`, which removes the last service loaded, with the line editor, the
-history on Up and Down, `[more]` and `.CMD` scripts. The starter card loads the
-shell, `SHELL.SVC` ([docs/shell.md](docs/shell.md)), which adds `TYPE`, `ERA`,
-`REN`, `COPY`, `DEL` (another name for `ERA`), `SERVICES`, which lists the
-services loaded, `DIR` with each file's size, and lines of several commands. The starter card has four drives:
+history on Up and Down, `[more]` and `.CMD` scripts. The starter card starts
+the transient shell, `SHELL.COM` ([docs/shell.md](docs/shell.md)), which adds
+`TYPE`, `ERA`, `REN`, `COPY`, `DEL` (another name for `ERA`), `SERVICES`,
+which lists the services loaded, `DIR` with each file's size, and lines of
+several commands. `EXIT` returns to the ROM's prompt and `A:SHELL.COM` starts
+it again. `SHELL.SVC`, typed by name, installs the same shell resident. The starter card has four drives:
 A: holds a themed system volume, SYSTEM at boot or ASM, BASIC, MON3 or GAMES,
 each with the shell, `VDP.SVC`, `GLCD.SVC`, TED and the TBUG debugger; B: holds WORK, the
 2 MiB work disk; and C: and D: are spares. `CD ?` lists the volumes, `CD NAME`

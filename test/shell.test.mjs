@@ -527,14 +527,15 @@ test("SH14 mon3 enter and again", () => {
 test("SH14 card startup", async () => {
   const { displayFiles, STARTUP_LINES } = await import("../tools/lib/starter.mjs");
   const files = await displayFiles(ROOT);
-  assert.deepEqual(files.map((f) => f.name), ["SHELL.SVC", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
-  assert.deepEqual([...files[0].bytes], [...SHELL.file], "the card's SHELL.SVC is the build's");
-  assert.deepEqual([...files[1].bytes], [...VDP_SVC], "the card's VDP.SVC is the build's");
-  assert.deepEqual([...files[2].bytes], [...GLCD_SVC], "the card's GLCD.SVC is the build's");
-  assert.equal(toLatin1(files[3].bytes), "SHELL.SVC\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a");
-  assert.deepEqual(STARTUP_LINES, ["SHELL.SVC", "VDP.SVC", "GLCD.SVC"]);
+  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
+  assert.deepEqual(toLatin1(files[0].bytes.subarray(1, 4)), "TS\x02", "the card's SHELL.COM is the marked transient shell, version 2");
+  assert.deepEqual([...files[1].bytes], [...SHELL.file], "the card's SHELL.SVC is the build's");
+  assert.deepEqual([...files[2].bytes], [...VDP_SVC], "the card's VDP.SVC is the build's");
+  assert.deepEqual([...files[3].bytes], [...GLCD_SVC], "the card's GLCD.SVC is the build's");
+  assert.equal(toLatin1(files[4].bytes), "SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a", "the transient shell first (KD-516)");
+  assert.deepEqual(STARTUP_LINES, ["SHELL.COM", "VDP.SVC", "GLCD.SVC"]);
   const recipe = JSON.parse(readFileSync(resolve(ROOT, "dist/starter.recipe.json"), "utf8"));
-  assert.ok(recipe.components.some((c) => c.name === "SHELL.SVC"), "on the starter card");
+  for (const name of ["SHELL.COM", "SHELL.SVC"]) assert.ok(recipe.components.some((c) => c.name === name), `${name} on the starter card`);
 });
 
 const startupOf = (image) => toLatin1(volume(image, "A").read("STARTUP.CMD")).split("\x1a")[0];
@@ -552,6 +553,13 @@ test("SH14 display line after the shell", () => {
   const old = shellCard({}, { startup: ["GLCD.SVC"], shell: null });
   setDisplayLine(old, "tms", 80);
   assert.equal(startupOf(old), "CON VDP 80\r\n", "a card with no SHELL.SVC: the display line first");
+  // A card that names SHELL.COM keeps it first, though it holds SHELL.SVC (KD-516).
+  for (const [startup, shell] of [[["VDP.SVC", "TYPE HELLO.TXT", "SHELL.COM"], "SHELL.COM"], [["A:SHELL.COM!GLCD.SVC", "SHELL.SVC"], "A:SHELL.COM"], [["SHELL.SVC", "SHELL.COM"], "SHELL.SVC"]]) {
+    const image = shellCard({}, { startup });
+    setDisplayLine(image, "tms", 40);
+    const rest = startup.includes("TYPE HELLO.TXT") ? ["TYPE HELLO.TXT"] : [];
+    assert.equal(startupOf(image), [shell, "CON VDP 40", ...rest].map((l) => `${l}\r\n`).join(""), JSON.stringify(startup));
+  }
 });
 
 test("SH14 card pieces", () => {
@@ -573,11 +581,13 @@ test("SH14 card pieces", () => {
 });
 
 test("SH14 card boards", async () => {
-  const { displayFiles } = await import("../tools/lib/starter.mjs");
+  // The resident shell's startup, as starter cards 40 and 41 have it.
+  const { displayFiles, RESIDENT_LINES, startupBytes } = await import("../tools/lib/starter.mjs");
   const files = await displayFiles(ROOT);
   const card = () => {
     const image = shellCard({}, { startup: [] });
     for (const f of files) volume(image, "A").write(f.name, f.bytes);
+    volume(image, "A").write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
     return image;
   };
   const glcd = shellMachine(card(), { matrix: true, glcd: true, noWait: true });
@@ -618,7 +628,7 @@ test("SH14 mutant: MON3.SVC with today's INIT loses bit 1, so a second copy inst
 });
 
 test("SH14 mutant: setDisplayLine writing its display line first puts the shell below the display's service", async () => {
-  const mut = await cardVariant([["const first = shell ? [\"SHELL.SVC\", ...display1] : display1;", "const first = shell ? [...display1, \"SHELL.SVC\"] : display1;"]]);
+  const mut = await cardVariant([["const first = named ? [named, ...display1] : display1;", "const first = named ? [...display1, named] : display1;"]]);
   // The VDP's line: the GLCD has none to put first.
   for (const [board, opts] of [["VDP and GLCD", { matrix: true, tms: true }], ["VDP", { matrix: true, tms: true, glcd: false }]]) {
     const image = shellCard({ "VDP.SVC": VDP_SVC }, { startup: ["SHELL.SVC"] });

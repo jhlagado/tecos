@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { Machine } from "./lib/machine.mjs";
-import { displayFiles } from "../tools/lib/starter.mjs";
+import { RESIDENT_LINES, displayFiles, startupBytes } from "../tools/lib/starter.mjs";
 import { makeSvc } from "../tools/lib/svc.mjs";
 import { ABI, GLCD_SVC, VDP_SVC, ROOT, TEST_CLOCK, boot, romFor, standardCard, startupFile, volume } from "./lib/fixtures.mjs";
 
@@ -202,7 +202,7 @@ test("a debugger reads TPSHOW, TPDRAW and the version through abi.inc's offsets 
   assert.ok([0, m.read(at(m, "VDTPG"))].includes(m.read(table + ABI.VDPTPS)));
 });
 
-test("the starter's display files: VDP.SVC's three pages below the shell where a VDP answers, GLCD.SVC giving way to it; GLCD.SVC's four on a GLCD board; the shell alone on an LCD board", async () => {
+test("the starter's display files: SHELL.COM resident in no page, VDP.SVC's three pages where a VDP answers, GLCD.SVC giving way to it, GLCD.SVC's four on a GLCD board, nothing on an LCD board (KD-516)", async () => {
   const files = await displayFiles(ROOT);
   const image = () => {
     const i = standardCard();
@@ -212,6 +212,32 @@ test("the starter's display files: VDP.SVC's three pages below the shell where a
   const name = (m, page) => String.fromCharCode(...Array.from({ length: 5 }, (_, i) => m.read((page << 8) + 17 + i)));
   const serial = boot(standardCard());
   assert.equal(word(serial, 6), word(serial, serial.sym("STUBAD")), "nothing loaded on the serial board");
+  const stub = word(serial, 6) & 0xff00;
+  const lcd = start(image(), { tms: false });
+  assert.equal(lcd.read(lcd.sym("SVCHEAD")), 0, "nothing resident");
+  assert.equal(lcd.consoleDisplay(), "lcd", "the ROM's LCD console: both display lines passed quietly");
+  assert.equal(word(lcd, 6), word(serial, 6), "the whole TPA");
+  for (const glcd of [false, true]) {
+    const vdp = start(image(), { glcd });
+    assert.equal(name(vdp, vdp.read(vdp.sym("SVCHEAD"))), "VDP  ", `glcd ${glcd}: VDP.SVC the lowest resident`);
+    assert.deepEqual([vdp.consoleDisplay(), vdp.read(vdp.sym("VWID"))], ["vdp", 40], `glcd ${glcd}: and the console, at 40 columns`);
+    assert.equal(word(vdp, 6), stub - 0x0300, `glcd ${glcd}: VDP.SVC's 3 pages, GLCD.SVC's line passing quietly`);
+  }
+  const g = start(image(), { tms: false, glcd: true });
+  assert.equal(name(g, g.read(g.sym("SVCHEAD"))), "GLCD ", "GLCD.SVC the lowest resident");
+  assert.equal(word(g, 6), stub - 0x0400, "GLCD.SVC's 4 pages");
+});
+
+test("the resident shell's startup lines: VDP.SVC's three pages below the shell where a VDP answers, GLCD.SVC giving way to it; GLCD.SVC's four on a GLCD board; the shell alone on an LCD board", async () => {
+  const files = await displayFiles(ROOT);
+  const image = () => {
+    const i = standardCard();
+    for (const f of files) volume(i, "A").write(f.name, f.bytes);
+    volume(i, "A").write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
+    return i;
+  };
+  const name = (m, page) => String.fromCharCode(...Array.from({ length: 5 }, (_, i) => m.read((page << 8) + 17 + i)));
+  const serial = boot(standardCard());
   const stub = word(serial, 6) & 0xff00;
   const lcd = start(image(), { tms: false });
   const head = lcd.read(lcd.sym("SVCHEAD"));
