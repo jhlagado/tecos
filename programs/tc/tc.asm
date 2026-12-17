@@ -63,6 +63,8 @@ NBADR     EQU   6
 NNOED     EQU   7
 NBADE     EQU   8
 NROOM     EQU   9
+NTEXT     EQU   10
+NGONE     EQU   11
 
 ; A panel's record, from IX: its drive,
 ; container index (FFh none), flags,
@@ -1436,6 +1438,8 @@ Notes:    DB    "Reading   "
   DB "No editor "
   DB "Bad editor"
   DB "No room   "
+  DB "Not text  "
+  DB "Changed   "
 AbiMsg:   DB    "TC needs Tecos ABI 6.6"
   DB CR,LF,"$"
 MemMsg:   DB    "TC: not enough memory"

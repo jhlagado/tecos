@@ -102,7 +102,7 @@ test("F4 takes text up to its 1Ah in either line-end convention and refuses anyt
     pick(m, name);
     const f = fkey(m, KEY.F4);
     assert.ok(!inOverlay(m), `${name} refused`);
-    assert.equal(rows(m)[3], note("No editor"), `${name}: not text`);
+    assert.equal(rows(m)[3], note("Not text"), `${name}: not text`);
     assert.equal(f.bdos[20], RECS + 1, `${name}: its record read once`);
   }
   press(m, KEY.TAB);
@@ -110,7 +110,7 @@ test("F4 takes text up to its 1Ah in either line-end convention and refuses anyt
   const t = fkey(m, KEY.F4);
   cost("F4 refusing TBUG.HLP, a 1Ah before more data", t);
   assert.ok(!inOverlay(m));
-  assert.equal(rows(m)[3], note("No editor"));
+  assert.equal(rows(m)[3], note("Not text"));
   assert.equal(digest(m), before, "the card unchanged");
   quit(m);
   assert.deepEqual(m.violations, []);
@@ -359,7 +359,7 @@ for (const [what, poke] of [
   ["its name gone", (m, entry) => m.write(entry, 0x5a)],
   ["the panel's volume no longer on its drive", (m) => m.write(tcSym("PAN1") + 14, m.read(tcSym("PAN1") + 14) ^ 1)],
 ]) {
-  test(`F4 when ${what}: Read error, never entered`, () => {
+  test(`F4 when ${what}: Changed, never entered`, () => {
     const m = tcMachine(card({}, { "A.TXT": textFile("abc\n"), "B.TXT": textFile("def\n") }));
     launch(m);
     press(m, KEY.TAB);
@@ -367,7 +367,7 @@ for (const [what, poke] of [
     poke(m, entry);
     const f = fkey(m, KEY.F4);
     assert.ok(!inOverlay(m));
-    assert.equal(rows(m)[3], note("Read error"));
+    assert.equal(rows(m)[3], note("Changed"));
     assert.equal(f.bdos[20], RECS, "no record of the file read");
     assert.equal(f.writes, 0);
     quit(m);
@@ -401,3 +401,24 @@ for (const [n, want] of [[256, "Unchanged"], [257, "No room"], [385, "No room"]]
     assert.deepEqual(m.violations, []);
   });
 }
+
+test("a tabbed line wider than 65535 cells never redraws its beginning at the end", () => {
+  const m = tcMachine(card({ "WIDE.TXT": textFile("FIRST" + "\t".repeat(8191) + "LAST") }, {}));
+  launch(m);
+  fkey(m, KEY.F4);
+  assert.equal(rows(m)[0], pad("FIRST"));
+  key(m, KEY.DOWN, KEY.SHIFT);
+  const check = () => {
+    const at = cursor(m).col;
+    assert.ok(at >= 4 && at < 20);
+    assert.equal(rows(m)[0], pad(" ".repeat(at - 4) + "LAST"));
+  };
+  check();
+  key(m, KEY.LEFT, KEY.FN);
+  key(m, KEY.TAB);
+  key(m, KEY.RIGHT, KEY.FN);
+  check();
+  key(m, KEY.ESC);
+  type(m, "y");
+  quit(m);
+});

@@ -538,11 +538,20 @@ toCol:
   jr .col
 
 ; DE the column after a character A at
-; column DE: tabs stop every 8.
+; column DE. Expand tabs every 8
+; cells up to column 4000h, then
+; use one space. Text starts above
+; 4000h, so even a full buffer with
+; this extra width fits in 16 bits.
+
+TabPage   EQU   $40
 
 adv:
   cp TAB
   jr nz,.one
+  ld a,d
+  cp TabPage
+  jr nc,.one
   ld a,e
   or 7           ; the stop's last
   ld e,a
@@ -844,7 +853,17 @@ line:
   cp CR
   jr z,.byte     ; its LF follows
   cp TAB
-  jr z,.tab
+  jr nz,.draw
+  push hl
+  ld hl,(Left)
+  add hl,bc      ; absolute column
+  ld a,h
+  pop hl
+  cp TabPage
+  jr c,.tab
+  ld a,SPACE
+
+.draw:
   call cell
   jr .byte
 

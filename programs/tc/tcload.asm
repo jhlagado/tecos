@@ -15,13 +15,6 @@
 
 EOF       EQU   $1A
 
-; Until tc.asm has notes of their own,
-; a file that is not text shows No
-; editor and one that changed shows
-; Read error.
-
-NTEXT     EQU   NNOED
-NGONE     EQU   NREAD
 
 f3Key:
   xor a          ; OMVIEW
