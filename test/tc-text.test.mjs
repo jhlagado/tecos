@@ -433,3 +433,27 @@ test("a tabbed line wider than 65535 cells never redraws its beginning at the en
   type(m, "y");
   quit(m);
 });
+
+test("F3 and F4 refuse a literal question mark before opening a neighbouring file", () => {
+  const image = card({}, { "NOTE.TXT": textFile("keep"), "NOTX.TXT": textFile("second") });
+  volume(image, "B").entry(1)[4] = 63; // malformed NOT?.TXT on the card
+  const m = tcMachine(image);
+  launch(m);
+  press(m, KEY.TAB);
+  pick(m, "NOT?.TXT");
+  const before = digest(m);
+  for (const k of [KEY.F3, KEY.F4]) {
+    const t = fkey(m, k);
+    assert.equal(rows(m)[3], note("Bad name"));
+    assert.equal(inOverlay(m), false);
+    assert.equal(t.bdos[15], 1, "only the overlay opened");
+    assert.equal(t.writes, 0);
+  }
+  pick(m, "NOTE.TXT");
+  fkey(m, KEY.F4);
+  assert.ok(inOverlay(m));
+  assert.equal(rows(m)[0], pad("keep"));
+  key(m, KEY.ESC);
+  quit(m);
+  assert.equal(digest(m), before);
+});

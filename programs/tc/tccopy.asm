@@ -27,7 +27,7 @@
   DB "Split nameCopied    "
   DB "Saved     Moved     "
   DB "Deleted   Renamed   "
-  DB "Bad name  "
+  DB "Bad name  Too big   "
 
 NMANY     EQU   14
 NSAMEF    EQU   15
@@ -43,6 +43,7 @@ NMOVED    EQU   25
 NDELD     EQU   26
 NRENAM    EQU   27
 NBADN     EQU   28
+NBIG      EQU   29
 
 ; Records the buffer at WsEnd must
 ; hold: the copy's chunks and later
@@ -81,7 +82,33 @@ ask:
   call volTag    ; from, or on
   ld a,(Op)
   cp 2
-  jr nc,.yes     ; one volume
+  jr c,.dest
+
+; Delete has a free row. Show both
+; the count and the first target.
+
+  ld hl,(Total)
+  dec hl
+  ld a,h
+  or l
+  ld hl,DelOneTx
+  ld de,Scr+40
+  ld bc,6
+  jr nz,.first
+  ldir           ; one file
+  jr .yes
+
+.first:
+  ld hl,FirstTx
+  ldir
+  push de
+  ld hl,(Src)
+  call entAddr
+  pop de
+  call nameAt
+  jr .yes
+
+.dest:
   push hl
   call other
   pop hl
@@ -248,6 +275,8 @@ copy:
   ld b,3
   call same
   jr nz,.gone    ; another size
+  call big
+  ret c          ; past 16-bit counts
   ld hl,(Fcb+33)
   ld (Recs),hl
 
@@ -407,10 +436,9 @@ make:
   ld bc,11
   ldir
   ld c,23
-  call dstDo
-  inc a
+  call dirDo
   ld a,NWRIT
-  jr z,cpFail
+  jr c,cpFail
   call flush
   ld a,NWRIT
   jr c,cpFail
@@ -731,6 +759,44 @@ dstDo:
   ld de,Dst
   jp dosCall
 
+; Function C on Dst, a delete or a
+; rename. CY: A the BDOS's error, 0
+; for no such file and 3 a read-only
+; file. Either of those, or any other,
+; after flushing what was written.
+; Any other may have stopped a login
+; part way, so the drive is reset to
+; log in again.
+
+dirDo:
+  call dstDo
+  add a,1        ; CY: FFh
+  ret nc         ; done
+  ld a,h         ; H: the error
+  or a
+  scf
+  ret z          ; no such file
+  push af
+  call flush     ; entries changed
+  pop af
+  cp 3
+  scf
+  ret z          ; a read-only file
+  push af
+  call dstErr
+  pop af         ; CY kept
+  ret
+
+; CY and A NBIG when the open file has
+; 65,536 records or more, past the
+; 16-bit counts kept here.
+
+big:
+  ld a,(Fcb+35)
+  add a,$FF      ; CY: not zero
+  ld a,NBIG
+  ret
+
 ; Close NAME.$$$, then flush. CY: one
 ; failed.
 
@@ -750,7 +816,8 @@ flush:
 
 ; Search drive Dd for name HL, any
 ; extent, with the DMA at 0080h. CY: a
-; disk error, NC and Z: none, NZ: found.
+; disk error, A NREAD and the drive
+; reset. NC and Z: none, NZ: found.
 
 seek:
   push hl
@@ -771,6 +838,7 @@ seek:
 .ff:
   or h           ; H: a disk error
   ret z
+  call dstErr    ; log in again next
   scf
   ret
 
@@ -953,6 +1021,8 @@ leftOf:
   ret
 
 CpMsg:    DB    "fromto  on  "
+DelOneTx: DB    "1 file"
+FirstTx:  DB    "First "
 LeftMsg:  DB    "Left Kept New  Old  "
   DB "Check"
 Verbs:    DB    "Copy  Move  Delete"

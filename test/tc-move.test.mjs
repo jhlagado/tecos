@@ -55,17 +55,21 @@ function survives(image, list = Object.keys(SOURCE)) {
   }
 }
 
+/** A file's scratch name: NAME.$$$, or NAME.$$0 for a $$$ file. */
+const scratchOf = (n) => `${n.split(".")[0]}.${n.endsWith(".$$$") ? "$$0" : "$$$"}`;
+
 /**
  * The recovery rule for a name on both volumes after a move was cut short:
- * with NAME.$$$ on B: the source on A: is whole, without it B:'s copy is.
+ * with its scratch name on B: only the source on A: is known whole. Without
+ * it either may be, so a copy is read in full before the other is removed.
  */
 function whole(image, list) {
   const a = filesOf(image, "A"), b = filesOf(image, "B");
   for (const n of list) {
     if (!(n in a) || !(n in b)) continue;
-    const scratch = n.split(".")[0] + ".$$$";
-    const keep = scratch in b ? a[n] : b[n];
-    assert.ok(keep.equals(Buffer.from(SOURCE[n])), `${n}: the rule's copy is whole`);
+    const want = Buffer.from(SOURCE[n]);
+    if (scratchOf(n) in b) assert.ok(a[n].equals(want), `${n}: the source is whole beside ${scratchOf(n)}`);
+    else assert.ok(a[n].equals(want) || b[n].equals(want), `${n}: one copy is whole`);
   }
 }
 
@@ -228,15 +232,18 @@ test("F6 with writes refused at each directory write of a three-extent move leav
     w.heal();
     outcomes.push(`${n}:${r[3].trim()}|${r[2].trim()}`);
     assert.notEqual(r[3], noteRow("Moved"), `refused from ${n}`);
+    assert.notEqual(r[3], noteRow("Copied"), `a failed delete or flush is no plain copy, from ${n}`);
+    if (r[2].startsWith("Kept")) assert.equal(r[3], noteRow("Write fail"), `the source kept from ${n}`);
     assert.deepEqual(state(m, 0).marks.filter((x) => x === "BIG.DAT"), names(m, 0).includes("BIG.DAT") ? ["BIG.DAT"] : []);
     quit(m);
     reboot(m);
     survives(image, ["BIG.DAT"]);
     whole(image, ["BIG.DAT"]);
-    // The documented recovery: without BIG.$$$ on B: its BIG.DAT is whole and
-    // F8 removes any source left; with it F8 removes B:'s names, then F6 again.
+    // The documented recovery: both volumes checked and B:'s copy read in
+    // full. Whole and without its scratch name, F8 removes any source left.
+    // Otherwise F8 removes B:'s names, then F6 again.
     const b = filesOf(image, "B");
-    if ("BIG.DAT" in b && !("BIG.$$$" in b)) {
+    if (!(scratchOf("BIG.DAT") in b) && b["BIG.DAT"]?.equals(Buffer.from(SOURCE["BIG.DAT"]))) {
       if (names(m, 0).includes("BIG.DAT")) {
         mark(m, ["BIG.DAT"]);
         hit(m, FKEY.F8, KEY.FN);
@@ -245,7 +252,7 @@ test("F6 with writes refused at each directory write of a three-extent move leav
       }
     } else {
       press(m, KEY.TAB);
-      for (const x of ["BIG.$$$", "BIG.DAT"]) {
+      for (const x of [scratchOf("BIG.DAT"), "BIG.DAT"]) {
         const i = names(m, 1).indexOf(x);
         if (i < 0) continue;
         press(m, KEY.LEFT, KEY.FN);

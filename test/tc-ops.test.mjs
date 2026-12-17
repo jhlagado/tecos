@@ -13,8 +13,8 @@ import assert from "node:assert/strict";
 import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
 import {
-  FKEY, KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, panel, plant,
-  press, protect, quit, reboot, rows, state, tcCard, tcMachine, tcSym, type,
+  FKEY, KEY, OVL, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, panel, plant,
+  press, protect, lowered, waiting, inOverlay, quit, reboot, rows, state, tcCard, tcMachine, tcSym, type,
 } from "./lib/tc.mjs";
 
 const cost = (what, t) => console.log(`TC cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes, bdos: t.bdos, sp: tcSym("STKTOP") - t.sp })}`);
@@ -247,7 +247,7 @@ test("F2 after a reset never joins a split rename: without a first extent the ol
   assert.ok(filesOf(copy, "A")["BIG.NEW"].equals(Buffer.from(SOURCE["BIG.DAT"])), "the extents reunite");
 });
 
-test("F8 names the file or count and the volume, deletes current, marked and ranged files and keeps the other panel", () => {
+test("F8 names the first file, count and the volume, deletes current, marked and ranged files and keeps the other panel", () => {
   const image = card();
   const m = tcMachine(image);
   launch(m);
@@ -257,7 +257,7 @@ test("F8 names the file or count and the volume, deletes current, marked and ran
   to(m, 3);
   const w = cardWrites(m);
   f8(m);
-  assert.deepEqual(rows(m), ["Delete NOTE.TXT".padEnd(20), "on   A:SYSTEM".padEnd(20), " ".repeat(20), "Enter yes  Esc no".padEnd(20)]);
+  assert.deepEqual(rows(m), ["Delete NOTE.TXT".padEnd(20), "on   A:SYSTEM".padEnd(20), "1 file".padEnd(20), "Enter yes  Esc no".padEnd(20)]);
   hit(m, KEY.ESC);
   assert.equal(rows(m)[3], noteRow("Cancelled"));
   assert.equal(w.blocks.length, 0);
@@ -271,6 +271,7 @@ test("F8 names the file or count and the volume, deletes current, marked and ran
   press(m, KEY.DOWN, KEY.SHIFT); // BIG, BIN and EMPTY marked
   f8(m);
   assert.equal(rows(m)[0], "Delete 3 files".padEnd(20));
+  assert.equal(rows(m)[2], "First BIG.DAT".padEnd(20));
   t = measure(m, () => hit(m, KEY.ENTER));
   cost("F8 delete of three ranged files", t);
   assert.equal(rows(m)[3], noteRow("Deleted", "3/3"));
@@ -360,4 +361,149 @@ test("F8 on a batch with writes refused at each write keeps the failed file mark
     assert.ok(!("BIG.DAT" in filesOf(image, "A")) && !("NOTE.TXT" in filesOf(image, "A")));
   }
   console.log(`TC cost F8 refusal outcomes: ${outcomes.join(", ")}`);
+});
+
+test("F7 selecting a volume invalidates the pending split rename", () => {
+  const m = tcMachine(card());
+  launch(m);
+  const w = cardWrites(m, 1);
+  rename(m, "\b\b\bNEW");
+  assert.equal(rows(m)[3], noteRow("Split name"));
+  w.heal();
+  for (const key of [KEY.DOWN, KEY.UP]) {
+    hit(m, 0x1a, KEY.FN);
+    hit(m, key);
+    hit(m, KEY.ENTER);
+    if (key === KEY.DOWN) assert.deepEqual(names(m, 0), ["KEEP.DAT"]);
+  }
+  to(m, names(m, 0).indexOf("BIG.DAT"));
+  const t = rename(m, "\b\b\bNEW");
+  assert.equal(t.bdos[23], undefined);
+  assert.equal(t.writes, 0);
+  assert.equal(rows(m)[3], noteRow("Changed"));
+  quit(m);
+});
+
+for (const operation of ["F2", "F8"]) {
+  test(`${operation} reserves space for restoring marks before changing the directory`, () => {
+    const image = card();
+    const m = tcMachine(image);
+    const top = tcSym("WSEND");
+    const guard = lowered(m, top);
+    m.runUntil(() => waiting(m), 100_000_000, "browser");
+    to(m, 3);
+    const before = image.slice();
+    const t = operation === "F2" ? rename(m, "\b\b\bNEW") : del(m);
+    assert.equal(rows(m)[3], noteRow("No room"));
+    assert.equal(t.writes, 0);
+    assert.deepEqual(image, before);
+    assert.deepEqual(guard.snap().slice(top - 256), guard.before.slice(top - 256));
+    quit(m);
+  });
+}
+
+test("F8 on a volume not logged in resets it after a refused read, so its next use reads the whole directory", () => {
+  // Forty more files spread A:'s directory over several card blocks, and a
+  // copy of BIG.DAT takes them out of the cache. A refused F3 read then resets
+  // A: and leaves its panel listed, so F8's delete logs it in.
+  const more = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`F${i}.DAT`, data(128, i)]));
+  const run = (at) => {
+    const image = card({ files: { "TCEDIT.OVL": OVL, ...more } });
+    const m = tcMachine(image);
+    launch(m);
+    const listed = names(m, 0);
+    hit(m, FKEY.F5, KEY.FN);
+    hit(m, KEY.ENTER);
+    assert.equal(rows(m)[3], noteRow("Copied"), "BIG.DAT to B:");
+    to(m, 1);
+    let rd;
+    for (let skip = 0; rows(m)[3] !== noteRow("Read error"); skip += 1) {
+      assert.ok(skip < 8, "F3 refused with Read error");
+      rd = failReads(m, (n) => n > skip);
+      hit(m, KEY.F3, KEY.FN);
+      rd.heal();
+      if (inOverlay(m)) hit(m, KEY.ESC);
+    }
+    assert.deepEqual(names(m, 0), listed, "the panel still listed");
+    f8(m);
+    rd = failReads(m, (n) => n === at);
+    const t = measure(m, () => hit(m, KEY.ENTER));
+    rd.heal();
+    return { image, m, rd, t, listed, r: rows(m) };
+  };
+  const clean = run(0);
+  assert.equal(clean.r[3], noteRow("Deleted"));
+  const outcomes = [];
+  // The descriptor's read, then the first of the login's, where the files' entries are.
+  assert.ok(clean.rd.reads >= 6, "the delete logs A: in with reads");
+  for (let at = 1; at <= Math.min(clean.rd.reads, 6); at += 1) {
+    const { image, m, r, listed } = run(at);
+    outcomes.push(`${at}:${r[3].trim()}`);
+    assert.equal(r[3], noteRow(at === 1 ? "Changed" : "Write fail"), `read ${at} refused`);
+    // Both panels shown again, then B:KEEP.DAT copied to A: beside every file left.
+    press(m, KEY.TAB);
+    press(m, KEY.TAB);
+    const left = listed.filter((x) => x in filesOf(image, "A"));
+    assert.ok(left.length >= listed.length - 1 && left.includes("BIG.DAT"));
+    assert.deepEqual(names(m, 0), left, `A: listed whole after read ${at} refused`);
+    press(m, KEY.TAB);
+    press(m, KEY.LEFT, KEY.FN);
+    for (let k = names(m, 1).indexOf("KEEP.DAT"); k > 0; k -= 1) press(m, KEY.DOWN);
+    hit(m, FKEY.F5, KEY.FN);
+    hit(m, KEY.ENTER);
+    assert.equal(rows(m)[3], noteRow("Copied"), `a copy to A: after ${at}`);
+    quit(m);
+    reboot(m);
+    const all = { ...SOURCE, ...more, "KEEP.DAT": KEEP };
+    intact(image, Object.fromEntries(left.filter((x) => x in all).map((x) => [x, all[x]])));
+    assert.ok(filesOf(image, "A")["KEEP.DAT"].equals(Buffer.from(KEEP)), "A:KEEP.DAT whole");
+  }
+  console.log(`TC cost F8 read refusal outcomes: ${outcomes.join(", ")}`);
+});
+
+test("F2 on another file ends the chance to finish a split rename", () => {
+  const image = card();
+  const m = tcMachine(image);
+  launch(m);
+  const w = cardWrites(m, 1);
+  rename(m, "\b\b\bNEW");
+  assert.equal(rows(m)[3], noteRow("Split name"));
+  w.heal();
+  to(m, names(m, 0).indexOf("NOTE.TXT"));
+  rename(m, "\b\b\b\b\b\b\b\bBIN.DAT");
+  assert.equal(rows(m)[3], noteRow("Exists"), "NOTE.TXT refused");
+  to(m, names(m, 0).indexOf("BIG.DAT"));
+  const t = rename(m, "\b\b\bNEW");
+  assert.equal(rows(m)[3], noteRow("Changed"));
+  assert.equal(t.bdos[23], undefined);
+  assert.equal(t.writes, 0);
+  quit(m);
+});
+
+test("F2, F5 and F6 refuse a file of 65,536 records or more as Too big with nothing written", () => {
+  // A second entry of NOTE.TXT as extent 512: 65,537 records by the BDOS's count.
+  const image = card({ files: { "HIGH.TXT": data(128, 6) } });
+  const v = volume(image, "A");
+  const e = v.entry(v.find("HIGH.TXT").entries[0].index);
+  e.set(Buffer.from("NOTE    TXT", "latin1"), 1);
+  e[12] = 0;
+  e[14] = 16;
+  const before = image.slice();
+  const m = tcMachine(image);
+  launch(m);
+  to(m, names(m, 0).indexOf("NOTE.TXT"));
+  const w = cardWrites(m);
+  let t = rename(m, "\b\b\bNEW");
+  assert.equal(rows(m)[3], noteRow("Too big"), "F2");
+  assert.equal(t.bdos[23], undefined);
+  for (const key of [FKEY.F5, FKEY.F6]) {
+    hit(m, key, KEY.FN);
+    t = measure(m, () => hit(m, KEY.ENTER));
+    assert.equal(rows(m)[3], noteRow("Too big"), `key ${key}`);
+    assert.equal(t.bdos[22], undefined, "no make");
+    assert.equal(t.bdos[19], undefined, "no delete");
+  }
+  assert.equal(w.blocks.length, 0);
+  assert.ok(Buffer.from(image).equals(Buffer.from(before)));
+  quit(m);
 });

@@ -1,0 +1,109 @@
+# Tec Commander
+
+Tec Commander shows one of two file panels on the 20 × 4 LCD. Each row
+has a cursor or mark, the full filename and the space used in 128-byte
+records. Large sizes appear in K. Each panel keeps its own cursor,
+scroll position and marks. The active panel is the source for a copy
+or move. Press Tab to see the destination.
+
+## Standalone use
+
+Run `node tools/tc.mjs` from the Tecos checkout with its pinned inputs
+available. Put `build/tc/TC.COM` and `build/tc/TCEDIT.OVL` from the same
+build together in the same user area on a private card. Type `TC` at
+the prompt. The file browser works without the editor.
+
+Press Fn with a digit for a function key. Fn with 0 gives F10.
+
+| Key | Action |
+| --- | --- |
+| Up, Down | Move one file |
+| Fn with Up, Down | Move a page |
+| Fn with Left, Right | First or last file |
+| Tab | Switch panels and show both volumes briefly |
+| Left, Right | Select a panel and show its volume again |
+| Space | Toggle a mark and advance |
+| Shift with Up, Down | Extend or shrink a marked range |
+| Escape | Cancel a question or clear marks on this panel |
+| F2 | Rename one file on this volume |
+| F3, F4 | View or edit the file under the cursor |
+| F5, F6 | Copy or move to the other panel |
+| F7 | Choose a volume for this panel |
+| F8 | Delete on this panel |
+| F10 | Leave Commander |
+
+The volume line clears on the next key. That key still works. The
+picker shows drive letters and volume labels. A volume without a drive
+needs a free mapping. If a replacement is offered, check both labels
+before pressing Enter. Escape leaves the mapping alone. Selecting a
+different volume clears that panel's marks.
+
+## Copying and moving
+
+1. Press Tab, choose the destination with F7 and check its contents.
+2. Tab back. Mark files with Space or Shift and an arrow. With no marks,
+   the operation applies to the current file.
+3. Press F5 to copy or F6 to move. Check the count and both volumes.
+   Enter confirms and Escape cancels. An existing destination name
+   stops the operation.
+4. To interrupt a batch, press a key. Commander finishes the current
+   file before stopping. The count shows how many completed. Review
+   the remaining marks before retrying.
+
+F2 starts with the old name. Backspace over the part to change, type
+the replacement and press Enter. F2 accepts one mark or the current
+file when nothing is marked. F8 uses all marks on the active panel,
+or the current file. Check the first filename, count and volume.
+Deletion has no undo. File operations can lose attribute bits.
+
+## Quick edits
+
+F3 and F4 open text that fits in the available memory. The editor
+accepts printable ASCII, tabs and consistent LF or CR LF line endings.
+It returns directly to Commander. Use the arrows to move, Fn with
+Left or Right for line ends and Shift with Up or Down for the ends of
+the text. Enter splits a line. Backspace deletes to the left and
+Ctrl-G deletes to the right.
+
+Ctrl-S saves and returns. Escape leaves unchanged text immediately.
+With edits, press Y only to discard them. After a failed save, read
+the recovery screen before pressing a key to return to the edited text.
+A file may fit in the editor even when there is too little memory to
+save and restore both panels.
+
+## Recovery
+
+Keep the card in place during file operations. If the contents are
+uncertain, preserve an image of the card before attempting repairs.
+Check the contents of a complete copy before deleting any leftover.
+A filename alone cannot establish which version survived.
+
+* **Copy or move.** Commander writes a scratch file, closes and flushes
+  it, compares it with the source and renames it. F6 then removes the
+  source. If copying stops before the rename finishes, the source
+  remains complete. If a move ends with Write fail and Kept, the
+  destination is complete but the source may have only some of its
+  extents left. Check the destination before using F8 on the remaining
+  source. Too big refuses a file of 65,536 records or more.
+* **Quick save.** Commander verifies the scratch file before renaming
+  the original to a backup. It installs the edit and removes the backup.
+  Old and New describe the original and verified edit. Left identifies
+  an unchecked or redundant file. File identifies a name already in
+  use. Check means the directory could not be read. If two names share
+  a role, that version may be split. Preserve both names and use the
+  other complete version. A retry after a failed write can clean up
+  scratch data created during that edit.
+* **Scratch names.** The usual extensions are `$$$` and `BAK`. When
+  the original already uses one of these, Commander uses `$$0` or
+  `BA0` respectively. A pre-existing scratch or backup can block
+  an operation. Check its contents before moving it elsewhere.
+* **Split rename.** A large file has several directory entries. If F2
+  stops between entries, select the old name and repeat F2 with the
+  same new name immediately, in the same session. After a reset or
+  another operation, preserve both names for manual recovery. Do not
+  treat either fragment as a complete file.
+* **Interrupted deletion.** Kept can mean only part of the file remains.
+  Repeat F8 only if you intend to remove the remaining entries.
+
+These checks cannot guarantee recovery after a torn sector write or
+physical power loss.

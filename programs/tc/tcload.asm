@@ -277,11 +277,13 @@ file:
   ld a,(ix+PDRV)
   call known
   jr nz,.gone    ; not the panel's
-  ld a,(ix+PDRV)
-  push af
   call panLd
   call entAddr   ; HL: the file's entry
-  pop af
+  push hl
+  call wildAt    ; never open a pattern
+  pop hl
+  ret c
+  ld a,(ix+PDRV)
   push hl
   call open
   pop hl

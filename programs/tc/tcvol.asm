@@ -118,7 +118,9 @@ volKey:
 
 .put:
   call setPan
-  ld (ix+PSCN),0
+  xor a
+  ld (Pend),a    ; drop split rename
+  ld (ix+PSCN),a
   ld a,(Active)
   jp pick        ; read it
 

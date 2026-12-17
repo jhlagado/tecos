@@ -464,8 +464,7 @@ swap:
   ld bc,11
   ldir           ; DE's after it
   ld c,23
-  call dstDo
-  add a,1        ; CY: FFh
+  call dirDo     ; CY: not renamed
   call nc,flush
   pop de
   pop hl
@@ -483,13 +482,22 @@ swap:
   ret
 
 ; Delete name HL on Dd and flush. NC
-; when a search finds it gone.
+; when the BDOS reports no error and
+; a search finds it gone.
 
 del:
   push hl
   call dstFcb
   ld c,19
-  call dstDo     ; FFh: none or failed
+  call dirDo     ; CY: A 0 for none
+  jr nc,.flush
+  or a
+  jr z,.flush    ; the search decides
+  pop hl
+  scf            ; failed and flushed
+  ret
+
+.flush:
   call flush
   pop hl
   ret c
@@ -504,14 +512,9 @@ del:
 
 absent:
   call seek
-  jr c,.err
+  ret c          ; A: NREAD
   ret z          ; NC: none
   ld a,NEXIST
-  scf
-  ret
-
-.err:
-  call dstErr
   scf
   ret
 

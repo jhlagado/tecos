@@ -16,19 +16,22 @@
 ; A move deletes a source only after
 ; its copy has been verified, closed
 ; and flushed. A failed delete leaves
-; the copy and names the source Kept.
+; the copy, reports Write fail and
+; names the source Kept.
 ; F8 checks the volume once, then
 ; deletes each file by its listed name.
 ; A delete that fails part way can
 ; leave some extents: Kept names them.
 ;
 ; A move cut short by a reset can
-; leave a name on both volumes. With
-; NAME.$$$ also on the destination the
-; source is whole: delete both of the
-; destination's names and move again.
-; Without it the destination's copy
-; is whole: delete the source.
+; leave a name on both volumes. A
+; partial rename leaves scratch data
+; in NAME.$$$ (NAME.$$0 for a $$$
+; file). Only the source is known
+; whole then. Check both volumes and
+; reopen a full copy before removing
+; any leftover. A name alone cannot
+; distinguish an earlier collision.
 ;
 ; F2 renames one file in place to a
 ; typed NAME.EXT. A name already on
@@ -40,6 +43,13 @@
 ; finishes it, if the volume is the
 ; same and no other operation came
 ; between. Attribute bits are lost.
+;
+; A file of 65,536 records or more is
+; Too big to copy, move or rename. A
+; delete or rename the BDOS fails with
+; a disk error resets the drive, so
+; its next use reads the directory
+; whole.
 
 ; F5, F6 and F8: the operation, then
 ; each file, then the panels.
@@ -219,6 +229,8 @@ prep:
   cp 2
   ccf
   ret nc         ; copies check each
+  call roomy     ; save names at WsEnd
+  ret c
   call user
   ld de,DEFDMA
   ld c,26
@@ -266,7 +278,7 @@ opOne:
 ; Not deleted: the copy stays and the
 ; source is named Kept.
 
-  ld a,NCOPY
+  ld a,NWRIT
 
 kept:
   push af
@@ -296,14 +308,14 @@ delOne:
   ld hl,Nm
   call dstFcb    ; on Dd, the same drive
   ld c,19
-  call dstDo
-  inc a
-  jr nz,.flush   ; deleted
-  or h
+  call dirDo     ; CY: A the error
+  jr nc,.flush   ; deleted
+  ld b,a
+  or a
   ld a,NGONE
   scf
   ret z          ; no such file
-  ld a,h
+  ld a,b
   cp 3           ; a read-only file
   ld a,NRO
   jr z,kept
@@ -321,6 +333,10 @@ delOne:
 
 wild:
   ld hl,Nm
+
+; Check a listed name at HL too.
+
+wildAt:
   ld b,11
   ld a,'?'
 
@@ -552,6 +568,8 @@ parse:
 ; A the note, NC: A NRENAM.
 
 rename:
+  call roomy     ; save names at WsEnd
+  ret c
   call user
   ld de,DEFDMA
   ld c,26
@@ -598,6 +616,8 @@ rename:
   jr .go
 
 .check:
+  xor a
+  ld (Pend),a    ; another rename
   call srcOpen
   ret c
   ld a,(Fcb+9)
@@ -617,6 +637,8 @@ rename:
   ld a,NGONE
   scf
   ret nz         ; another size
+  call big
+  ret c          ; past 16-bit counts
   ld hl,Tmp
   call absent
   ret c          ; A: its note
@@ -631,12 +653,14 @@ rename:
   ld a,(Sd)
   ld hl,Tmp
   call open
-  jr c,.fail
+  jr c,.rd
   call count
-  jr c,.fail
+  jr c,.rd
   ld de,(Recs)
   sbc hl,de      ; NC from count
   jr nz,.fail    ; not every record
+  call big
+  jr c,.fail     ; and no more
   xor a
   ld (Pend),a
   ld hl,(Src)
@@ -648,9 +672,13 @@ rename:
   ld a,NRENAM
   ret            ; NC
 
-; Old and New name what is left. Both
+; A disk error resets the drive. Old
+; and New name what is left. Both
 ; found is Split name, which the same
 ; F2 can finish.
+
+.rd:
+  call nz,srcErr
 
 .fail:
   ld a,$60       ; Old, Nm
