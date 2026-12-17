@@ -51,8 +51,9 @@ KF10      EQU   $88
 KF3       EQU   $89
 KF4       EQU   $8A
 KF7       EQU   $8B
-KSUP      EQU   $8C
-KSDN      EQU   $8D
+SHIFT     EQU   12
+KSUP      EQU   KUP+SHIFT
+KSDN      EQU   KDOWN+SHIFT
 KNONE     EQU   $FF
 
 ; Notes, ten bytes each in Notes. A
@@ -368,6 +369,13 @@ setPan:
   ld c,11
   ldir
   ret
+
+; Scr all spaces.
+
+clrScr:
+  ld hl,Scr
+  ld b,80
+  jr fill
 
 ; Eleven spaces at HL.
 
@@ -856,9 +864,7 @@ less4:
 ; and send them through TN_LCD.
 
 draw:
-  ld hl,Scr
-  ld b,80
-  call fill
+  call clrScr
   ld a,(ix+PCNT)
   or (ix+PCNT+1)
   jr nz,.files
@@ -1248,10 +1254,11 @@ getKey:
   ld (KeyNum),a  ; its number next
   jr .param
 
-; Shift is modifier 2: only Shift with
-; Up or Down is known.
+; Shift, modifier 2, adds SHIFT to an
+; arrow's code. Others are unknown.
 
 .final:
+  ld c,0
   ld b,a
   ld a,(KeyMod)
   or a
@@ -1259,10 +1266,7 @@ getKey:
   ld a,(KeyNum)
   cp 2
   jr nz,.none    ; later steps' keys
-  ld a,b
-  ld hl,ShfTab
-  ld b,2
-  jr .look
+  ld c,SHIFT
 
 .plain:
   ld a,b
@@ -1287,6 +1291,7 @@ getKey:
 
 .hit:
   ld a,(hl)
+  add a,c        ; Shift's
   ret
 
 .esc:
@@ -1464,7 +1469,6 @@ FinTab:   DB    "A",KUP,"B",KDOWN
   DB "C",KRIGHT,"D",KLEFT
   DB "H",KHOME,"F",KEND
   DB "R",KF3,"S",KF4
-ShfTab:   DB    "A",KSUP,"B",KSDN
 TilTab:   DB    5,KPGUP,6,KPGDN
   DB 18,KF7,21,KF10
 Sig:      DB    "TNA"

@@ -14,17 +14,17 @@
 ; and lasts until F7 returns.
 
 volKey:
-  xor a
-  ld (DescIx),a  ; from the first
+  xor a          ; from the first
 
-; Each row 16 bytes: drive or FFh,
-; flags and label. Rows stop at the
+; Each row 16 bytes: the descriptor's
+; flags, drive or FFh, a reserved byte
+; and label. Rows stop at the
 ; first refusal, or at (0006h). A
 ; refusal is the end or a failed read:
 ; the ABI does not say which.
 
 .desc:
-  ld a,(DescIx)
+  ld (DescIx),a
   call volRow
   push hl
   ld de,16
@@ -41,16 +41,11 @@ volKey:
   pop de
   ld a,NREAD
   jr c,.end      ; the last, or unread
-  ld hl,Desc+14
-  ldi            ; its drive
-  dec hl
-  dec hl
-  ldi            ; its flags
-  ld hl,Desc+16
-  ld bc,11
-  ldir           ; its label
-  ld hl,DescIx
-  inc (hl)
+  ld hl,Desc+13
+  ld bc,14
+  ldir           ; flags to label
+  ld a,(DescIx)
+  inc a
   jr .desc       ; at most 127
 
 ; A: the note for an empty list.
@@ -238,7 +233,8 @@ probe:
 
 ; A drive whose volume may be replaced:
 ; the active panel's, else B: to D:.
-; NC: (Tgt) the drive, HL its row.
+; NC: (Tgt) the drive, HL its row's
+; drive.
 
 victim:
   ld a,(ix+PDRV)
@@ -257,7 +253,8 @@ victim:
   ret
 
 ; NC when drive A, now (Tgt), holds a
-; listed volume, HL its row, and is not
+; listed volume, HL its row's drive,
+; and is not
 ; A:, TC's or the other panel's.
 
 fair:
@@ -286,14 +283,14 @@ fair:
   ret
 
 ; Z when a listed volume is on drive
-; (Tgt), HL its row.
+; (Tgt), HL its row's drive.
 
 held:
   ld a,(Tgt)
   ld c,a
   ld a,(VList+PCNT)
   ld b,a
-  ld hl,VolTab
+  ld hl,VolTab+1
   ld de,16
 
 .row:
@@ -305,14 +302,13 @@ held:
   ret            ; NZ from cp
 
 ; Ask before volume (DescIx) replaces
-; row HL's on drive (Tgt). NC: Enter,
+; the one whose row's drive is at HL,
+; on drive (Tgt). NC: Enter,
 ; CY: Escape.
 
 confirm:
   push hl
-  ld hl,Scr
-  ld b,80
-  call fill
+  call clrScr
   ld hl,AskMsg
   ld de,Scr+1
   ld bc,10
@@ -351,9 +347,7 @@ confirm:
 ; The list's four rows from the top.
 
 drawPick:
-  ld hl,Scr
-  ld b,80
-  call fill
+  call clrScr
   ld a,(VList+PTOP)
   ld de,Scr
   ld b,4
@@ -395,9 +389,10 @@ pickRow:
   ld a,c
   call volRow
   pop de
+  ld b,(hl)      ; its flags
+  inc hl
   ld a,(hl)      ; its drive
   inc hl
-  ld b,(hl)      ; its flags
   inc hl
   cp 4
   jr nc,.lbl     ; on no drive
