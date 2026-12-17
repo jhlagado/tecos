@@ -22,7 +22,7 @@ import { bounceSource } from "./lib/bounce-source.mjs";
 import { compileBasic } from "./lib/games.mjs";
 import { recordStarter } from "./starter-history.mjs";
 
-import { assembleDistributionCom, assembleGlcd, assembleVdp, assembleShell } from "./lib/tas-distribution.mjs";
+import { assembleDistributionCom, assembleGlcd, assembleVdp } from "./lib/tas-distribution.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = resolve(ROOT, "dist");
@@ -37,7 +37,7 @@ const PROGRAMS = [];
 // Every A: volume carries the core set, so the shell, the editor, the
 // assembler and the debugger are there whichever volume is on A:, plus the
 // files of its theme. B: is the WORK disk and C: a spare drive for any of them.
-const CORE = ["STARTUP.CMD", "SHELL.COM", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
+const CORE = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
 const THEMES = [
   { label: "SYSTEM", files: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"] },
   { label: "ASM", files: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"] },
@@ -139,9 +139,10 @@ below four 64-byte allocation-vector slots, a page, including the spare
 drives C: and D:.
 The startup shell, SHELL.COM, takes no resident pages, so the word stays
 there until a service loads: B600h, leaving 46,336 bytes, with the VDP's
-driver and B500h, 46,080, with the GLCD's. The resident SHELL.SVC, typed by
-name, takes five pages more: B400h, 45,824, alone, B100h, 45,056, with the
-VDP's driver and B000h, 44,800, with the GLCD's.
+driver and B500h, 46,080, with the GLCD's. The resident SHELL.SVC, which
+only a card from an earlier starter holds, takes five pages more: B400h,
+45,824, alone, B100h, 45,056, with the VDP's driver and B000h, 44,800,
+with the GLCD's.
 The two-volume reference card, with no drives field, instead has
 ${hex(census.ram.cards.twoVolume.entry)} and ${census.ram.cards.twoVolume.tpa} bytes bare. The word at 0001h points into the RAM BIOS table at
 ${hex(census.ram.ramBios)}.
@@ -255,7 +256,6 @@ async function main() {
   files.push(...await displayFiles(ROOT, {
     assembleVdp: () => assembleVdp(ROOT, run),
     assembleGlcd: () => assembleGlcd(ROOT, run),
-    assembleShell: () => assembleShell(ROOT, run),
     assembleTransient: async () => (await run({
       root: ROOT, entry: "programs/shell.asm", origin: 0x100, phase: "final", target: "SHELL.COM", flat: true,
     })).image,
@@ -333,13 +333,14 @@ async function main() {
   // SHELL.SVC, VDP.SVC and GLCD.SVC; 41 has the five-page shell of ABI 6.7,
   // its stack in the TPA, with scripts, ECHO and PAUSE in the ROM and TYPE,
   // ERA and REN the shell's; 42 starts the transient SHELL.COM from
-  // STARTUP.CMD and keeps SHELL.SVC for use by name.
+  // STARTUP.CMD and keeps SHELL.SVC for use by name; 43 has SHELL.COM as
+  // its one shell, with no SHELL.SVC.
   const recipe = {
     schema: "tecos-file-recipe-v1",
     id: "starter",
-    revision: "42",
+    revision: "43",
     name: "Tecos starter",
-    instruction: "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, the resident SHELL.SVC for use by name, TED, VDP.SVC, GLCD.SVC and the TBUG debugger. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
+    instruction: "A: holds SYSTEM, the volume for the first chapters. CD ? lists the volumes; CD NAME puts one on the drive you are on and CD A:NAME on A: (CD A:ASM, CD A:BASIC, CD A:MON3 or CD A:GAMES), and CD A:SYSTEM brings this one back. Every A: volume has the shell, SHELL.COM, which STARTUP.CMD starts and EXIT leaves, TED, VDP.SVC, GLCD.SVC and the TBUG debugger. The 20 x 4 LCD is the console until STARTUP.CMD loads a display: VDP.SVC where there is a VDP, else GLCD.SVC where there is a GLCD; CON LCD, CON GLCD and CON VDP change it. B: (WORK) is your work disk: type B:, copy an example and its includes there (COPY A:SAMPLE.ASM B:, then COPY A:DIGTONE.INC B:) and build and run it there; programs come from A:. C: and D: are spare drives: CD C:NAME or CD D:NAME puts a volume on one. At A:SYSTEM>, TAS SAMPLE then SAMPLE builds and runs a first program, BAZC TIMES then TIMES one in BASIC, and TED SAMPLE.ASM or TED TIMES.BAS reads one. On GAMES, CAVERNS plays the adventure (TYPE CAVERNS.TXT for instructions), BOUNCE plays a game on the VDP (tap W/A/S/D or the arrow keys, Q to quit; where VDP.SVC is not loaded, type VDP.SVC first). On BASIC, BAZC CAVERNS and BAZC BOUNCE rebuild them. On ASM, TAS DEMO then DEMO shows the hardware (TED DEMO.ASM to read it). On MON3, TAS M3DEMO DEMO.BIN builds the demo for 5000h. TAS HELLO3 HELLO3.BIN builds the LCD example and TAS SNAKE9 SNAKE9.BIN rebuilds Snake9. MON3.SVC then TBUG DEMO.BIN 5000 debugs the demo, and MRUN runs a MON-3 BIN or HEX file under MON3.SVC. Pending block writes get priority at OS calls and key waits. Acknowledged data stays in RAM for retry if its card write fails. Follow the program’s normal Save workflow and resolve write errors; browser saving is separate. Power off (Power cycle on the page) gives the card's own drives again.",
     profile: "tecos",
     drives: 4,
     volumes: [

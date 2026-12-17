@@ -4,7 +4,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { volume } from "./lib/fixtures.mjs";
 import { cacheState } from "./lib/cache-pending.mjs";
@@ -77,7 +76,6 @@ function timed({ n = 0, large = 0, svc = SHELL, variant = null }) {
   const freeBytes = b.freeBytes();
   shellCard({}, { image, shell: svc.file });
   const inputSha256 = sha(image);
-  if (!variant) assert.deepEqual(Buffer.from(svc.file), readFileSync(new URL("../dist/files/SHELL.SVC", import.meta.url)), "the card's shell is the one media builds");
   const m = shellMachine(image, { noWait: true });
   const quiet = () => {
     if (!m.classicBankIn || !m.ready()) return false;

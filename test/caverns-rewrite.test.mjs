@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {ROOT,boot,startupFile,starterOn,volume} from './lib/fixtures.mjs';
+import {ROOT,SHELL_SVC,boot,startupFile,starterOn,volume} from './lib/fixtures.mjs';
 import {buildLauncher,encodeScenario,scalarNames,layout} from '../tools/caverns-scenario.mjs';
 const read=p=>readFileSync(ROOT+'/'+p),json=p=>JSON.parse(read(p));
 const basic=json('test/caverns-basic.json'),old=json('test/fixtures/caverns-baseline/fixture.json');
@@ -67,6 +67,8 @@ async function pair(s){
   // leaves 41,984, so the baseline alone runs with no shell loaded, in the bare ROM's 46,536.
   // Both run on the VDP at 80 columns: VDP.SVC, through a CON VDP 80 line, where the ROM's
   // GLCD console would be; the rewrite's card is the starter's STARTUP.CMD with that line added.
+  // The rewrite runs under the resident shell, written here: the starter card holds only SHELL.COM.
+  if(!baseline)a.write('SHELL.SVC',SHELL_SVC);
   a.write('STARTUP.CMD',baseline?startupFile('CON VDP 80'):startupFile('SHELL.SVC','VDP.SVC','CON VDP 80'));
   const m=boot(image,{tms:true,matrix:true,width:80});assert.equal(m.read(m.sym('VWID')),80,'the VDP at 80 columns');const out=keys(m,'cavload test');machines.push({m,f:baseline?old:basic,l:baseline?oldLayout:l,out});
  }

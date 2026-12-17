@@ -258,9 +258,10 @@ test("a scroll, then ESC[2@ keeps the row it opens", () => {
 
 test("the starter card boots SHELL.COM and VDP.SVC on a board with the VDP, both displays or not, SHELL.COM and GLCD.SVC on a board with the GLCD alone, and nothing resident on the ROM's LCD console with neither; with the resident shell's lines, its five pages above", async () => {
   const files = await displayFiles(ROOT);
-  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
+  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
   const set = Object.fromEntries(files.map((f) => [f.name, f.bytes]));
-  const resident = { ...set, "STARTUP.CMD": startupBytes(RESIDENT_LINES) };
+  // A card of the resident shell's: the test's SHELL.SVC, which no new starter card holds.
+  const resident = { ...set, "SHELL.SVC": SHELL_SVC, "STARTUP.CMD": startupBytes(RESIDENT_LINES) };
   const SHELL = 45568; // the shell's five pages under the stub's page, B300h (eight, B000h, before ABI 6.7; nine, AF00h, at ABI 5.6; eleven, AE00h, before)
   for (const [opts, kind, mode, tpa, why] of [
     [{}, "vdp", CRT, TPA_VDP, "both: VDP.SVC's line first, its three pages under the stub's; GLCD.SVC's gives way"],

@@ -1,9 +1,9 @@
 // Put the transient shell on a starter card and select it on each bootable
 // volume. The normal starter card has carried SHELL.COM since revision 42,
-// so for dist/starter.img this checks that SHELL.COM and
-// copies the card unchanged. An earlier card, such as revision 41's, gets
-// SHELL.COM and a STARTUP.CMD with its SHELL.SVC line replaced. SHELL.SVC
-// stays on the card for use by name.
+// and since 43 as its one shell, so for dist/starter.img this checks that
+// SHELL.COM and copies the card unchanged. An earlier card, such as revision
+// 41's, gets SHELL.COM and a STARTUP.CMD with its SHELL.SVC line replaced.
+// Its SHELL.SVC stays: no file is taken off a card.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseContainer, volumePayload } from "./lib/container.mjs";

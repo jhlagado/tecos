@@ -3,7 +3,6 @@
 // public BDOS caller. These are emulator tests, not board measurements.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { GLCD_SVC, VDP_SVC, volume } from "./lib/fixtures.mjs";
 import { SHELL, GUARDS, shellCard, shellMachine, shellVariant, pageOf, at, code, word } from "./lib/shell.mjs";
@@ -41,7 +40,6 @@ function fresh({ geometry = "G8M", entries = [], files = {}, bFiles = {}, svc = 
   entries.forEach((entry, i) => rawEntry(b, i, entry));
   for (const [name, bytes] of Object.entries(bFiles)) b.write(name, bytes);
   shellCard(files, { image, shell: svc.file, startup });
-  if (!variant) assert.deepEqual(Buffer.from(svc.file), readFileSync(new URL("../dist/files/SHELL.SVC", import.meta.url)), "the card's shell is the one media builds");
   const m = shellMachine(image, { ...opts, noWait: true });
   m.runUntil(() => {
     if (!m.classicBankIn || !m.ready()) return false;
