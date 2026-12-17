@@ -22,11 +22,11 @@ const padded = (file) => Uint8Array.from({ length: Math.ceil(file.length / 128) 
 export function transientStarter(image, shell) {
   const card = Uint8Array.from(image);
   for (const volume of parseContainer(card).volumes) {
-    const disk = new CpmVolume(volumePayload(card, volume), volume.g);
+    const disk = new CpmVolume(volumePayload(card, volume), volume.g, { readOnly: volume.readOnly });
     if (!disk.find("STARTUP.CMD")) continue;
     const old = disk.read("STARTUP.CMD");
     const lines = Buffer.from(old).toString("latin1").split("\x1a")[0].split(/\r?\n/).filter(Boolean);
-    const startup = startupBytes(lines.map(line => /^SHELL\.SVC$/i.test(line) ? "SHELL.COM" : line));
+    const startup = startupBytes(lines.map(line => /^\s*(?:A:)?SHELL\.SVC\s*$/i.test(line) ? "SHELL.COM" : line));
     if (!disk.find("SHELL.COM") || !same(disk.read("SHELL.COM"), padded(shell))) disk.write("SHELL.COM", shell);
     if (!same(old, padded(startup))) disk.write("STARTUP.CMD", startup);
   }

@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ROOT, boot, fnPress, standardCard, volume, withShell } from "./lib/fixtures.mjs";
-import { displayFiles } from "../tools/lib/starter.mjs";
+import { displayFiles, RESIDENT_LINES, startupBytes } from "../tools/lib/starter.mjs";
 import { createContainer } from "../tools/lib/container.mjs";
 import { check, pinned } from "./lib/inputs.mjs";
 import { reloads, transient, withTransient } from "./lib/transient.mjs";
@@ -194,6 +194,10 @@ test("the round on B:, written behind, with the VDP", { skip: TED.skip || TAS.sk
   round({ drive: "B" });
 });
 
+test("the transient shell reloads from A: during the TED round on B:", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
+  round({ drive: "B", trans: true });
+});
+
 test("the round on A: with a serial terminal", { skip: TED.skip || TAS.skip, timeout: 1_800_000 }, () => {
   round({ drive: "A", tms: false });
 });
@@ -294,12 +298,10 @@ const bigFile = (bytes) => {
   return Buffer.concat(Array.from({ length: bytes / 64 }, () => line));
 };
 
-test("TED opens a 64,000-byte file whole and refuses a 65,664-byte one, with at least 21,830 bytes for edits on the starter's files, SHELL.SVC among them, with no display and on a board with both displays as it boots", { skip: TED.skip, timeout: 900_000 }, async () => {
+test("TED opens 64,000 bytes, refuses 65,664 and retains edit space under both shells", { skip: TED.skip, timeout: 900_000 }, async () => {
   check(TED);
-  // The starter's display files: on a board with both, the ROM's GLCD console
-  // starts and the VDP.SVC line gives way to it, so no driver is loaded (the figures).
-  // The starter card's four drives, as its recipe asks for them.
-  for (const board of [{ glcd: false }, { tms: true, matrix: true, glcd: true }]) {
+  const files = await displayFiles(ROOT);
+  for (const resident of [true, false]) for (const board of [{ glcd: false }, { tms: true, matrix: true, glcd: true }]) {
     const image = createContainer(
       [
         { geometry: "G1M", label: "SYSTEM", mount: "A" },
@@ -311,15 +313,18 @@ test("TED opens a 64,000-byte file whole and refuses a 65,664-byte one, with at 
       { drives: 4 },
     );
     const a = volume(image, "A");
-    for (const f of await displayFiles(ROOT)) a.write(f.name, f.bytes);
+    for (const f of files) a.write(f.name, f.bytes);
+    if (resident) a.write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
     a.write("TED.COM", tedBytes());
     a.write("BIG.TXT", bigFile(64_000));
     a.write("HUGE.TXT", bigFile(65_664));
     const m = boot(image, board);
+    assert.equal(transient(m), !resident);
     const where = board.tms ? "on a board with both" : "with no display";
     keys(m, "ted big.txt\r", "TED on the 64,000-byte file", () => /TED +BIG\.TXT/.test(m.text(0)));
     assert.equal(word(m, LENGTH), 64_000, `the whole file ${where}`);
-    assert.ok(word(m, TEXCAP) >= 21_830, `${word(m, TEXCAP)} bytes for edits ${where}, at least 21,830`); // TED dbcffc1, 1,280 bytes less than 9cbb955's 23,110: its new keys and help
+    const floor = resident ? 21_830 : 23_110;
+    assert.ok(word(m, TEXCAP) >= floor, `${word(m, TEXCAP)} bytes for edits ${where}, at least ${floor}`);
     let mark = m.output.length;
     keys(m, "\x11", "the prompt", () => /A(:\S*)?>$/.test(m.text(mark)));
     mark = m.output.length;
@@ -328,14 +333,15 @@ test("TED opens a 64,000-byte file whole and refuses a 65,664-byte one, with at 
   }
 });
 
-// The smallest system the starter card teaches: the shell, MON3.SVC
-// installed, then TED, whose edits then have less room. The ROM's GLCD
-// console costs no pages, so the matrix board has the serial board's floor.
-test("TED's edits have at least 17,222 bytes on the starter card with MON3.SVC resident under the shell, on serial, and as many on the ROM's GLCD console", { skip: TED.skip, timeout: 900_000 }, () => {
+test("TED edit capacity with MON3 and both shell choices on serial and GLCD", { skip: TED.skip, timeout: 900_000 }, () => {
   check(TED);
   const P = /\r\n\d*[A-P](:\S*)?>$/;
-  for (const [board, via, floor] of [[{ glcd: false }, "serial", 17_222], [{ matrix: true, glcd: true }, "matrix", 17_222]]) {
-    const m = boot(new Uint8Array(readFileSync(resolve(ROOT, "dist/starter.img"))), board);
+  for (const resident of [true, false]) for (const [board, via] of [[{ glcd: false }, "serial"], [{ matrix: true, glcd: true }, "matrix"]]) {
+    const image = new Uint8Array(readFileSync(resolve(ROOT, "dist/starter.img")));
+    if (resident) volume(image, "A").write("STARTUP.CMD", startupBytes(RESIDENT_LINES));
+    const floor = resident ? 17_222 : 18_502;
+    const m = boot(image, board);
+    assert.equal(transient(m), !resident);
     const type = (line, done, what) => {
       const mark = m.output.length;
       m.enqueueInput(line, via);

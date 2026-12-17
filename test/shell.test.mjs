@@ -555,7 +555,7 @@ test("SH14 display line after the shell", () => {
   assert.equal(startupOf(old), "CON VDP 80\r\n", "a card with no SHELL.SVC: the display line first");
   // A card that names SHELL.COM keeps it first, though it holds SHELL.SVC.
   for (const [startup, shell] of [[["VDP.SVC", "TYPE HELLO.TXT", "SHELL.COM"], "SHELL.COM"], [["A:SHELL.COM!GLCD.SVC", "SHELL.SVC"], "A:SHELL.COM"], [["SHELL.SVC", "SHELL.COM"], "SHELL.SVC"]]) {
-    const image = shellCard({}, { startup });
+    const image = shellCard({ "SHELL.COM": PUT_COM }, { startup });
     setDisplayLine(image, "tms", 40);
     const rest = startup.includes("TYPE HELLO.TXT") ? ["TYPE HELLO.TXT"] : [];
     assert.equal(startupOf(image), [shell, "CON VDP 40", ...rest].map((l) => `${l}\r\n`).join(""), JSON.stringify(startup));

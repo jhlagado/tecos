@@ -26,7 +26,7 @@ const OLD_DISPLAY = /^(PICO(40|32)?|VDP|GLCD)\.DRV$/;
 // A startup piece that starts a shell: the transient SHELL.COM, which the
 // starter card names from revision 42, or the resident
 // SHELL.SVC, which earlier cards name.
-const SHELL_PIECE = /^(A:)?SHELL\.(COM|SVC)$/i;
+const SHELL_PIECE = /^(A:)?SHELL(?:\.(COM|SVC)?)?$/i;
 
 /** A:'s volume, read-only as its descriptor says. Its files are user 0's: the ROM loads from there. */
 function driveA(image) {
@@ -104,14 +104,14 @@ function isFile(bytes, f) {
 }
 
 /**
- * True if the card is from before the shell: user 0 on A: has no SHELL.SVC,
+ * True if the card is from before the shell: user 0 on A: has neither SHELL.COM nor SHELL.SVC,
  * and neither the auto-entering shell-era MON3.SVC nor standalone MON3.SVC.
  * This keeps deliberate SHELL.SVC removal intact on newer cards.
  */
 export function predatesShell(image) {
   const a = driveA(image);
   const files = userZero(a);
-  if (files.some((f) => f.name === "SHELL.SVC")) return false;
+  if (files.some((f) => f.name === "SHELL.SVC" || f.name === "SHELL.COM")) return false;
   if (!files.some((f) => f.name === "MON3.SVC")) return true;
   const mon3 = a.read("MON3.SVC");
   const standalone = mon3[0] === 0x44 && toLatin1(mon3.subarray(DHLEN, DHLEN + 3)) === "M3S";
@@ -327,7 +327,9 @@ export function prepareCard(image, display, width = 80, starter = null) {
     const wrote = p !== null && written(p);
     let changed;
     try {
-      changed = setDisplayLine(staged, display, width) || wrote;
+      const label = findVolume(parseContainer(staged), "A").label;
+      const added = p?.added.filter(f => f.label === label) ?? [];
+      changed = setDisplayLine(staged, display, width, added.map(f => f.name)) || wrote;
       if (wrote) note = upgradedNote(p, staged);
     } catch (e) {
       // SHELL.SVC needs its line first in STARTUP.CMD: without it, the card
@@ -399,15 +401,23 @@ function withoutDisplay(lines) {
   return out;
 }
 
-/** The first shell piece of STARTUP.CMD's LINES, as written, or null. */
-function shellPiece(lines) {
+/** Preserve the selected shell when the available files change. */
+function shellPiece(lines, files, added) {
+  let legacyChain = false;
   for (const line of lines) {
     for (const { text } of pieces(line)) {
+      if (text.trimStart().startsWith(":")) legacyChain = true;
       const piece = text.trim().replace(/^:/, "");
-      if (SHELL_PIECE.test(piece)) return piece;
+      if (!SHELL_PIECE.test(piece)) continue;
+      const name = piece.toUpperCase().replace(/^A:/, "");
+      // A bare SHELL used to select the resident on a COM-less card.
+      if (name === "SHELL" && files.has("SHELL.SVC") && added.includes("SHELL.COM")) return piece + ".SVC";
+      if (name === "SHELL" && !files.has("SHELL.COM") && files.has("SHELL.SVC")) return piece;
+      if (files.has(name === "SHELL.SVC" ? name : "SHELL.COM")) return piece;
     }
   }
-  return null;
+  // Earlier cards used colon chains before naming the shell in the file.
+  return legacyChain && files.has("SHELL.SVC") ? "SHELL.SVC" : null;
 }
 
 /**
@@ -415,17 +425,16 @@ function shellPiece(lines) {
  * rest: none for the LCD, the ROM's console, CON GLCD for the GLCD and CON VDP
  * WIDTH for every VDP width. The shell is the one the file already names, so a
  * card keeps the choice it was saved with: SHELL.COM on a starter card from
- * revision 42, SHELL.SVC on an earlier one. A file that names none gets
- * SHELL.SVC when the card holds it, as a card from before the shell does once
- * the page has given it one. The ROM runs every line (ABI 6.7); SHELL.SVC
+ * revision 42, SHELL.SVC on an earlier one. A bare prompt stays bare unless
+ * upgrading a pre-shell card or translating old colon chains. The ROM runs every line (ABI 6.7); SHELL.SVC
  * first keeps the resident shell the highest service, above the display's.
  * True if it changed.
  */
-export function setDisplayLine(image, display, width = 80) {
+export function setDisplayLine(image, display, width = 80, added = []) {
   const a = driveA(image);
   const files = userZero(a);
   const had = files.some((f) => f.name === "STARTUP.CMD");
-  const shell = files.some((f) => f.name === "SHELL.SVC");
+
   const old = had ? toLatin1(a.read("STARTUP.CMD")).split("\x1a")[0] : "";
   const lines = old.split(/\r?\n/);
   const rest = withoutDisplay(lines);
@@ -434,7 +443,8 @@ export function setDisplayLine(image, display, width = 80) {
   // way, or take the console from the LCD.
   const line = displayLine(display, width);
   const display1 = line ? [line] : [];
-  const named = shellPiece(lines) ?? (shell ? "SHELL.SVC" : null);
+  const named = added.includes("SHELL.SVC") ? "SHELL.SVC"
+    : shellPiece(lines, new Set(files.map(f => f.name)), added);
   const first = named ? [named, ...display1] : display1;
   const text = [...first, ...rest].map((l) => `${l}\r\n`).join("");
   if (text === old) return false;

@@ -231,6 +231,8 @@ script of startup origin and runs every line. Its lines have the startup
 line's quiet paths: a device's absence and the VDP width line are not
 refused. A keypad key held through reset skips the file.
 
+The standard card starts `SHELL.COM`, which reads subsequent lines through
+the ROM script service. The CCP handles chaining between commands.
 When a line installs `SHELL.SVC`, the shell takes the prompt and reads the
 file's next lines from the ROM, with the same quiet paths. A later `SHELL.SVC`
 line enters the shell again and the file goes on. Typing `STARTUP.CMD` runs

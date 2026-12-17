@@ -176,12 +176,13 @@ other file is the user's. Which bytes an earlier starter card held is in
 tools/starter-history.mjs --rebuild` (starter card 27 on) and brought up to
 date by `npm run media` for the card it builds. So a card from starter card 39
 gets the `GLCD.SVC` that `CON GLCD` loads and the current `VDP.SVC`. A card
-saved before the shell, with no `SHELL.SVC` and either no `MON3.SVC` or the
+saved before the shell, with neither shell file and either no `MON3.SVC` or the
 pre-shell version, also gets the starter card's `SHELL.SVC`, and its
 `MON3.SVC` in place of the old one. `SHELL.SVC` goes first in its
 `STARTUP.CMD`, and the card's later lines there, which the ROM alone never
 ran, now run under the shell. On a newer card a `SHELL.SVC` its user erased
-stays erased. A card from starter card 40 or 41 gets `SHELL.COM` and keeps
+stays erased. To boot to the bare CCP, remove the shell line from
+`STARTUP.CMD`. Both shells can still be started manually. A card from starter card 40 or 41 gets `SHELL.COM` and keeps
 `SHELL.SVC` first in its `STARTUP.CMD`. If the files can't all be written, for a full volume or
 directory, none is, the card gets its display line alone and the page says
 why. Files can be copied onto and off the card from the page,

@@ -139,7 +139,7 @@ test("the starter boots without installing SHELL.SVC and npm run transient leave
 
 test("the transient tool converts a resident-shell card on each volume with STARTUP.CMD", () => {
   const image = standardCard([{ geometry: "G1M", label: "OTHER" }]);
-  for (const label of ["A", "OTHER"]) volume(image, label).write("STARTUP.CMD", startupFile("SHELL.SVC", "TYPE HELLO.TXT"));
+  for (const label of ["A", "OTHER"]) volume(image, label).write("STARTUP.CMD", startupFile(label === "A" ? "SHELL.SVC" : " A:SHELL.SVC ", "TYPE HELLO.TXT"));
   const card = transientStarter(image, shell);
   for (const label of ["A", "OTHER"]) {
     assert.equal(Buffer.from(volume(card, label).read("STARTUP.CMD")).toString("latin1").split("\x1a")[0], "SHELL.COM\r\nTYPE HELLO.TXT\r\n", label);

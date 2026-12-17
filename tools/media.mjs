@@ -252,7 +252,14 @@ async function main() {
   for (const p of PROGRAMS) {
     files.push({ ...p, bytes: await program(p.name) });
   }
-  files.push(...await displayFiles(ROOT, { assembleVdp: () => assembleVdp(ROOT, run), assembleGlcd: () => assembleGlcd(ROOT, run), assembleShell: () => assembleShell(ROOT, run) }));
+  files.push(...await displayFiles(ROOT, {
+    assembleVdp: () => assembleVdp(ROOT, run),
+    assembleGlcd: () => assembleGlcd(ROOT, run),
+    assembleShell: () => assembleShell(ROOT, run),
+    assembleTransient: async () => (await run({
+      root: ROOT, entry: "programs/shell.asm", origin: 0x100, phase: "final", target: "SHELL.COM", flat: true,
+    })).image,
+  }));
   files.push({ name: "TED.COM", description: "TED, the editor: TED NAME.ASM or NAME.BAS, ^S save, ^Q quit, ^T B build, ^T R run", bytes: ted });
   // SAMPLE.ASM, a first program for TAS, and TIMES.BAS, a first program for
   // BAZC, as CP/M text files.

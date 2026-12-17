@@ -212,6 +212,11 @@ test("on each display the starter's SHELL.COM leaves only the driver resident: V
     assert.match(at(m, "ECHO one!ECHO two"), twice, why);
     at(m, "EXIT");
     assert.deepEqual(owners(m).map((o) => o.name), owner, `${why}: EXIT keeps the driver`);
+    at(m, "SHELL.SVC");
+    assert.deepEqual(owners(m).map(o => o.name), ["SHELL", ...owner]);
+    at(m, "UNLOAD");
+    assert.deepEqual(owners(m).map(o => o.name), owner);
+    assert.equal(word(m, 6), top ?? word(m, m.sym("STUBAD")));
     assert.deepEqual(m.violations, []);
   }
 });
@@ -692,6 +697,28 @@ function card41() {
   }
   return card;
 }
+
+test("display changes respect bare CCP, shell aliases and erased resident shells", { skip: PAGE_SKIP }, () => {
+  const fresh = starter().card;
+  for (const line of ["", "SHELL", "A:SHELL", "SHELL.", "A:SHELL.", "a:shell.com"]) {
+    const image = Uint8Array.from(fresh);
+    volume(image, "A").write("STARTUP.CMD", startupBytes([line, "VDP.SVC"]));
+    prepareCard(image, "tms", 40, fresh);
+    assert.equal(startupOf(image), (line ? line + "\r\n" : "") + "CON VDP 40\r\n");
+  }
+  const old = card41();
+  volume(old, "A").write("STARTUP.CMD", startupBytes(["SHELL"]));
+  prepareCard(old, "tms", 40, fresh);
+  assert.equal(startupOf(old), "SHELL.SVC\r\nCON VDP 40\r\n");
+  for (const [image, prefix] of [[card41(), ""], [starterOn("BASIC", Uint8Array.from(fresh)), "SHELL.COM\r\n"]]) {
+    volume(image, "A").erase("SHELL.SVC");
+    const result = prepareCard(image, "tms", 40, fresh);
+    assert.equal(result.problem, null);
+    assert.doesNotMatch(result.note ?? "", /before the shell/);
+    assert.equal(volume(image, "A").find("SHELL.SVC"), undefined);
+    assert.equal(startupOf(image), prefix + "CON VDP 40\r\n");
+  }
+});
 
 test("the web host: a card from starter card 41 keeps its resident shell at startup and gains SHELL.COM, and a new starter card keeps SHELL.COM first", { skip: PAGE_SKIP, timeout: 900_000 }, async () => {
   const { STARTER_HISTORY } = await import("../host/starter-history.mjs");
