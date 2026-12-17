@@ -1032,7 +1032,7 @@ test("the web host's starter history holds every file of the current starter car
 
 test("a display change preserves conditional and commented startup lines", { skip: PAGE_SKIP }, () => {
   const card = Uint8Array.from(starter().card);
-  const lines = "&ECHO never\r\n; A note!VDP.SVC\r\nF &SHELL.COM !ECHO Done\r\n";
+  const lines = "! &ECHO blocked\r\n&ECHO never\r\n; A note!VDP.SVC\r\nF &SHELL.COM !ECHO Done\r\n";
   volume(card, "A").write("STARTUP.CMD", Buffer.from(lines + "\x1a"));
   for (const display of ["lcd", "tms", "glcd", "lcd"]) {
     assert.equal(prepareCard(card, display, 40).problem, null);

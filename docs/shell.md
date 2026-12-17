@@ -41,8 +41,9 @@ up to the usual limit at 0006h, overwriting the entire transient shell.
 ## A replacement SHELL.COM
 
 This experimental ROM and the matching starter image go together.
-The earlier TS version 2 shell begins with a return instruction and
-immediately leaves the new prompt. Keep a backup of an older card.
+The ROM rejects the earlier TS version 2 shell before execution.
+It reports SHELL.COM? and leaves the recovery prompt available.
+Keep a backup of an older card.
 
 Naming `A:SHELL.COM` without arguments selects the prompt. After the
 last pending command the ROM loads that file at 0100h with an empty tail.

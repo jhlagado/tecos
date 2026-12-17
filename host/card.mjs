@@ -382,7 +382,7 @@ function pieces(line) {
 // Rewriting a conditional can change which commands run. Leave comments,
 // shell chains and conditions intact. Older colon templates still migrate.
 function keepLine(line) {
-  if (/^\s*;/.test(line)) return true;
+  if (/^\s*;|^[ \t!]*&/.test(line)) return true;
   const parts = pieces(line);
   return parts.length > 1 && parts.some(({ text, sep }) =>
     SHELL_PIECE.test(text.trim()) || (sep === "&" && !/^\s*:/.test(text)));
