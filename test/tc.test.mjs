@@ -1,0 +1,275 @@
+// KG-TC1: Tec Commander's read-only browser. TC.COM, built by TAS, on the
+// ROM's LCD console with the matrix keyboard and two mounted volumes: four
+// full 8.3 rows, one combined marker cell, independent cursors and marks,
+// Tab's orientation row, paging, empty and full directories, extents
+// combined as DIR combines them, no SD read on a cached step or Tab, and the
+// screen and CGRAM given back. Emulator evidence: hardware remains separate.
+// Each test prints its measured costs as a "TC cost" line.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { KEY, TC, bytes, cgram, launch, measure, press, quit, repeat, rows, tcCard, tcMachine, tcSym } from "./lib/tc.mjs";
+
+/** A row as TC draws it: marker, NAME.EXT in twelve cells, a gap and the size in six. */
+const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
+const blank = " ".repeat(20);
+const TC_SIZE = Math.ceil(TC.bytes.length / 128) * 128;
+const cost = (what, t) => console.log(`TC cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), own: t.own, reads: t.reads, writes: t.writes, bdos: t.bdos })}`);
+
+const SYSTEM = {
+  "ABCDEFGH.ASM": bytes(300),
+  README: bytes(128),
+  "HIDDEN.SYS": { bytes: bytes(10), system: true },
+  "BIG.DAT": bytes(40960), // three extents on G1M
+};
+const name = (i) => `F${String(i).padStart(2, "0")}.DAT`;
+const WORK = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [name(i), bytes(128 * (i + 1))]));
+const work = (i, mark = " ") => row(mark, name(i), 128 * (i + 1));
+
+/** SYSTEM on A: and B: as given, WORK by default. */
+const twoVolumes = (b = { geometry: "G8M", label: "WORK", mount: "B", files: WORK }) =>
+  tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: SYSTEM }, b]);
+
+/** TC's panel N (0 or 1) on M: count, cursor and top row. */
+function panel(m, n) {
+  const base = tcSym(n ? "PAN1" : "PAN0");
+  const w = (o) => m.read(base + o) | (m.read(base + o + 1) << 8);
+  return { count: w(tcSym("PCNT")), cursor: w(tcSym("PCUR")), top: w(tcSym("PTOP")) };
+}
+
+/** The scan alone, from SCAN's entry to the DRAW after it, in cycles; with SD reads. */
+function scanCost(m, f) {
+  const scan = tcSym("SCAN"), draw = tcSym("DRAW"), sdRead = m.sym("SDREAD");
+  const end = tcSym("IMAGEEND");
+  const t = { cycles: 0, own: 0, reads: 0 };
+  let from = -1, at = 0;
+  const step = m.step.bind(m);
+  m.step = () => {
+    if (m.pc === scan) from = m.cycles;
+    else if (m.pc === draw && from >= 0) [t.cycles, from] = [t.cycles + m.cycles - from, -1];
+    if (from >= 0 && m.pc === sdRead) t.reads += 1;
+    const inTc = from >= 0 && m.pc >= 0x100 && m.pc < end;
+    at = m.cycles;
+    const r = step();
+    if (inTc) t.own += m.cycles - at;
+    return r;
+  };
+  try {
+    f();
+  } finally {
+    m.step = step;
+  }
+  return t;
+}
+
+test("the control row: ABCDEFGH.ASM in a 1+12+1+6 row, and a drive prefix would not fit", () => {
+  assert.equal(row(">", "ABCDEFGH.ASM", 384).length, 20);
+  assert.equal(`>A:ABCDEFGH.ASM ${"384".padStart(6)}`.length, 22, "a drive prefix makes 22 cells and fails");
+});
+
+test("TC opens on four full rows with the orientation row, which the next key repaints without being swallowed", () => {
+  const m = tcMachine(twoVolumes());
+  const scan = { cycles: 0 };
+  const t = measure(m, () => Object.assign(scan, scanCost(m, () => launch(m))));
+  cost("entry from Enter, A: cold (4 files, 7 entries)", t);
+  cost("A: scan alone", scan);
+  console.log(`TC cost stack: lowest SP ${t.sp.toString(16)}h, ${tcSym("STKTOP") - t.sp} of ${tcSym("STKTOP") - tcSym("STKBASE")} bytes`);
+  assert.deepEqual(rows(m), [
+    row(">", "ABCDEFGH.ASM", 384),
+    row(" ", "README", 128),
+    row(" ", "BIG.DAT", 40960),
+    ">A:SYSTEM     B:WORK",
+  ]);
+  assert.deepEqual(panel(m, 0), { count: 4, cursor: 0, top: 0 }, "HIDDEN.SYS left out, BIG.DAT's three extents one row, TC.COM last");
+  const step = measure(m, () => press(m, KEY.DOWN));
+  cost("cached step", step);
+  assert.equal(step.reads, 0);
+  assert.deepEqual(step.bdos, { 6: step.bdos[6] }, "console polls only");
+  assert.deepEqual(rows(m), [
+    row(" ", "ABCDEFGH.ASM", 384),
+    row(">", "README", 128),
+    row(" ", "BIG.DAT", 40960),
+    row(" ", "TC.COM", TC_SIZE),
+  ], "the covered row repainted by the key, which also moved");
+  quit(m);
+  assert.deepEqual(m.violations, []);
+});
+
+test("Space marks and advances, stops at the last file, and the marker cell combines mark and pointer with LIVE's shapes", () => {
+  const m = tcMachine(twoVolumes());
+  launch(m);
+  const shapes = { 2: [0, 0, 24, 28, 24, 0, 0, 0], 4: [16, 24, 20, 18, 20, 24, 16, 0], 6: [16, 24, 28, 30, 28, 24, 16, 0] };
+  for (const [slot, shape] of Object.entries(shapes)) assert.deepEqual(cgram(m).slice(slot * 8, slot * 8 + 8), shape, `slot ${slot}`);
+  press(m, KEY.SPACE);
+  assert.deepEqual(rows(m).map((r) => r[0]), ["+", ">", " ", " "]);
+  repeat(m, KEY.SPACE, 3); // README, BIG.DAT, then TC.COM: marked, and the last stays current
+  assert.deepEqual(rows(m).map((r) => r[0]), ["+", "+", "+", "*"]);
+  press(m, KEY.SPACE); // the last again: unmarked
+  assert.deepEqual(rows(m).map((r) => r[0]), ["+", "+", "+", ">"]);
+  press(m, KEY.UP);
+  assert.deepEqual(rows(m).map((r) => r[0]), ["+", "+", "*", " "]);
+  quit(m);
+});
+
+test("each panel keeps its own cursor, top row and marks, and a cached Tab or step reads nothing", () => {
+  const m = tcMachine(twoVolumes());
+  launch(m);
+  repeat(m, KEY.DOWN, 2);
+  press(m, KEY.SPACE); // BIG.DAT marked, cursor on TC.COM
+  const a = rows(m);
+  const scan = { cycles: 0 };
+  const cold = measure(m, () => Object.assign(scan, scanCost(m, () => press(m, KEY.TAB))));
+  cost("first Tab, B: cold (30 files on G8M)", cold);
+  cost("B: scan alone", scan);
+  assert.ok(cold.reads > 0, "a cold scan reads the card");
+  assert.deepEqual(rows(m), [work(0, ">"), work(1), work(2), " A:SYSTEM    >B:WORK"]);
+  repeat(m, KEY.DOWN, 5);
+  press(m, KEY.SPACE);
+  press(m, KEY.SPACE);
+  const b = rows(m);
+  assert.deepEqual(b, [work(4), work(5, "+"), work(6, "+"), work(7, ">")]);
+  assert.deepEqual(panel(m, 1), { count: 30, cursor: 7, top: 4 });
+  const back = measure(m, () => press(m, KEY.TAB));
+  cost("cached Tab", back);
+  assert.equal(back.reads, 0);
+  assert.deepEqual(Object.keys(back.bdos), ["6"], "no BDOS call but the console's");
+  assert.deepEqual(rows(m).slice(0, 3), a.slice(0, 3), "A: as it was left");
+  press(m, KEY.UP);
+  assert.deepEqual(rows(m), [row(" ", "ABCDEFGH.ASM", 384), row(" ", "README", 128), row("*", "BIG.DAT", 40960), row(" ", "TC.COM", TC_SIZE)]);
+  const right = measure(m, () => press(m, KEY.RIGHT));
+  assert.equal(right.reads, 0);
+  assert.deepEqual(rows(m).slice(0, 3), b.slice(0, 3), "Right picks B: as it was left");
+  press(m, KEY.RIGHT); // the orientation again on demand, nothing else changed
+  assert.equal(rows(m)[3], " A:SYSTEM    >B:WORK");
+  press(m, KEY.LEFT);
+  assert.equal(rows(m)[3], ">A:SYSTEM     B:WORK");
+  assert.deepEqual(panel(m, 0), { count: 4, cursor: 2, top: 0 });
+  assert.deepEqual(panel(m, 1), { count: 30, cursor: 7, top: 4 });
+  quit(m);
+});
+
+test("Fn with the arrows pages and goes to the ends of a scrolling volume", () => {
+  const m = tcMachine(twoVolumes());
+  launch(m);
+  press(m, KEY.TAB);
+  const page = measure(m, () => press(m, KEY.DOWN, KEY.FN));
+  cost("cached page", page);
+  assert.equal(page.reads, 0);
+  assert.deepEqual(rows(m), [work(4, ">"), work(5), work(6), work(7)]);
+  press(m, KEY.RIGHT, KEY.FN); // End
+  assert.deepEqual(rows(m), [work(26), work(27), work(28), work(29, ">")]);
+  press(m, KEY.DOWN);
+  assert.deepEqual(panel(m, 1), { count: 30, cursor: 29, top: 26 }, "Down stops at the last");
+  press(m, KEY.UP, KEY.FN);
+  assert.deepEqual(panel(m, 1), { count: 30, cursor: 25, top: 22 });
+  press(m, KEY.DOWN, KEY.FN);
+  assert.deepEqual(panel(m, 1), { count: 30, cursor: 29, top: 26 }, "the last page stays full");
+  press(m, KEY.LEFT, KEY.FN); // Home
+  assert.deepEqual(rows(m), [work(0, ">"), work(1), work(2), work(3)]);
+  press(m, KEY.UP);
+  press(m, KEY.UP, KEY.FN);
+  assert.deepEqual(panel(m, 1), { count: 30, cursor: 0, top: 0 });
+  repeat(m, KEY.DOWN, 4);
+  assert.deepEqual(rows(m), [work(1), work(2), work(3), work(4, ">")], "Down past the last row scrolls one");
+  quit(m);
+});
+
+test("an empty volume says so, takes every key and keeps the other panel", () => {
+  const m = tcMachine(twoVolumes({ geometry: "G1M", label: "EMPTY", mount: "B" }));
+  launch(m);
+  press(m, KEY.SPACE);
+  press(m, KEY.TAB);
+  assert.deepEqual(rows(m), [" No files" + " ".repeat(11), blank, blank, " A:SYSTEM   >B:EMPTY"]);
+  for (const [k, mod] of [[KEY.DOWN], [KEY.UP], [KEY.SPACE], [KEY.DOWN, KEY.FN], [KEY.UP, KEY.FN], [KEY.RIGHT, KEY.FN], [KEY.LEFT, KEY.FN]]) press(m, k, mod);
+  assert.deepEqual(rows(m), [" No files" + " ".repeat(11), blank, blank, blank]);
+  assert.deepEqual(panel(m, 1), { count: 0, cursor: 0, top: 0 });
+  press(m, KEY.TAB);
+  assert.deepEqual(rows(m).slice(0, 2), [row("+", "ABCDEFGH.ASM", 384), row(">", "README", 128)]);
+  quit(m);
+});
+
+test("multi-extent files: one row each at their highest end record, and a million bytes or more in K", () => {
+  const files = {
+    "ONE.DAT": bytes(16384), // one full extent, RC 80h
+    "HALF.DAT": bytes(600 * 1024), // past 512K: S2 1
+    "EDGE.DAT": bytes(7812 * 128), // 999,936 bytes
+    "OVER.DAT": bytes(7813 * 128), // 1,000,064 bytes
+    "HUGE.DAT": bytes(1536 * 1024),
+    "ODD.DAT": bytes(1000),
+  };
+  const m = tcMachine(twoVolumes({ geometry: "G8M", label: "WORK", mount: "B", files }));
+  launch(m);
+  press(m, KEY.TAB);
+  assert.deepEqual(rows(m).slice(0, 3), [row(">", "ONE.DAT", 16384), row(" ", "HALF.DAT", 614400), row(" ", "EDGE.DAT", 999936)]);
+  press(m, KEY.RIGHT, KEY.FN);
+  assert.deepEqual(rows(m), [row(" ", "EDGE.DAT", 999936), row(" ", "OVER.DAT", "977K"), row(" ", "HUGE.DAT", "1536K"), row(">", "ODD.DAT", 1024)]);
+  assert.equal(panel(m, 1).count, 6);
+  quit(m);
+});
+
+test("a full G8M directory: 512 files, every one reached, the cold scan timed", () => {
+  const files = Object.fromEntries(Array.from({ length: 512 }, (_, i) => [`N${String(i).padStart(3, "0")}.TXT`, bytes(10)]));
+  const m = tcMachine(twoVolumes({ geometry: "G8M", label: "FULL", mount: "B", files }));
+  launch(m);
+  const scan = { cycles: 0 };
+  const cold = measure(m, () => Object.assign(scan, scanCost(m, () => press(m, KEY.TAB))));
+  cost("first Tab, B: cold (512 files)", cold);
+  cost("B: scan alone (512 files)", scan);
+  assert.equal(panel(m, 1).count, 512);
+  press(m, KEY.RIGHT, KEY.FN);
+  assert.deepEqual(rows(m), [508, 509, 510, 511].map((i) => row(i === 511 ? ">" : " ", `N${i}.TXT`, 128)));
+  const step = measure(m, () => press(m, KEY.UP));
+  cost("cached step on 512", step);
+  assert.equal(step.reads, 0);
+  const tab = measure(m, () => press(m, KEY.TAB));
+  cost("cached Tab from 512", tab);
+  assert.equal(tab.reads, 0);
+  quit(m);
+});
+
+test("with one volume mounted both panels show it, each with its own place", () => {
+  const image = tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: SYSTEM }, { geometry: "G1M", label: "SPARE" }]);
+  const m = tcMachine(image);
+  launch(m);
+  press(m, KEY.DOWN);
+  press(m, KEY.TAB);
+  assert.deepEqual(rows(m), [row(">", "ABCDEFGH.ASM", 384), row(" ", "README", 128), row(" ", "BIG.DAT", 40960), " A:SYSTEM  >A:SYSTEM"]);
+  press(m, KEY.TAB);
+  assert.equal(rows(m)[1], row(">", "README", 128));
+  quit(m);
+});
+
+test("F10 gives back the screen, the prompt and every CGRAM byte the program before had set", () => {
+  const m = tcMachine(twoVolumes());
+  const lcd = m.tec1g.state.lcdCtrl;
+  const guest = Array.from({ length: 64 }, (_, i) => (i * 13 + (i >> 3)) & 31);
+  lcd.lcdCgram.set(guest);
+  const before = rows(m);
+  launch(m);
+  assert.deepEqual(cgram(m).slice(0, 8), guest.slice(0, 8), "slot 0 left alone");
+  press(m, KEY.SPACE);
+  press(m, KEY.TAB);
+  const lsav = tcSym("DONE");
+  let shown;
+  const exit = measure(m, () => {
+    const step = m.step.bind(m);
+    m.step = () => {
+      if (m.pc === lsav && !shown) shown = rows(m);
+      return step();
+    };
+    try {
+      quit(m);
+    } finally {
+      m.step = step;
+    }
+  });
+  cost("F10 to the next prompt", exit);
+  assert.equal(exit.reads, 0);
+  assert.deepEqual(cgram(m), guest, "all eight slots back");
+  assert.deepEqual(shown, [before[1], before[2], before[3].replace("A:SYSTEM>  ", "A:SYSTEM>TC"), blank], "the console's text, TC's line included, as TC found it");
+  assert.match(rows(m)[3], /^A:SYSTEM> *$/, "the next prompt");
+  m.typeMatrix("DIR\r");
+  m.runUntil(() => m.ready(), 400_000_000, "DIR after TC");
+  assert.match(rows(m).join("\n"), /TC\.COM/, "the console works on");
+  assert.deepEqual(m.violations, []);
+});
