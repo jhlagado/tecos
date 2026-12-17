@@ -2,13 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { program } from "./lib/fixtures.mjs";
-import { check, pinned } from "./lib/inputs.mjs";
 import { card, machine, runFor, runTo, word } from "./lib/mon3.mjs";
 
-// Tecos tests its card's pinned debugger. TBUG also runs this fixture
-// against a candidate service by passing its path in TBUG_SVC.
+// Optional legacy debugger supplied by its own test harness.
 const candidate = process.env.TBUG_SVC;
-const debuggerInput = candidate ? { path: candidate } : pinned("TBUG.SVC");
 
 const fixture = await program("bdosline");
 const { BEFORE, AFTER, RETURNS, LOWGUARD, LINEBUF, HIGHGRD, DONE, DMABUF } = fixture.symbols;
@@ -95,7 +92,6 @@ test("the line comparison detects an extra matrix keystroke", () => {
   assert.equal(readLine({ leak: true }), "ABXC");
 });
 
-test("TBUG resident leaves a pending BDOS read alone, Ctrl+Esc included", { skip: debuggerInput.skip }, () => {
-  check(debuggerInput);
-  assert.equal(readLine({ tbg: readFileSync(debuggerInput.path) }), "ABC");
+test("TBUG resident leaves a pending BDOS read alone, Ctrl+Esc included", { skip: !candidate }, () => {
+  assert.equal(readLine({ tbg: readFileSync(candidate) }), "ABC");
 });

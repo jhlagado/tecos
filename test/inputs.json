@@ -230,26 +230,6 @@
       "path": "src/lib/mon3_api.z80",
       "bytes": 3145,
       "sha256": "e451fed071a8c999952e8ac0f1bfe797984213255978dfd2c1dfadba5e157f25"
-    },
-    "TBUG.SVC": {
-      "env": "TBUG_SVC",
-      "default": "../tbug/dist/TBUG.SVC",
-      "source": "jhlagado/tbug 9939d1a, dist/TBUG.SVC",
-      "repo": "jhlagado/tbug",
-      "commit": "9939d1ad6f7d59013690a78da02efa0dca10a59a",
-      "path": "dist/TBUG.SVC",
-      "bytes": 10328,
-      "sha256": "182aa836807aff7d82fff3c063eab497a1b9f6f3a65057632e70570dd1a27285"
-    },
-    "TBUG.HLP": {
-      "env": "TBUG_HLP",
-      "default": "../tbug/dist/TBUG.HLP",
-      "source": "jhlagado/tbug 9939d1a, dist/TBUG.HLP",
-      "repo": "jhlagado/tbug",
-      "commit": "9939d1ad6f7d59013690a78da02efa0dca10a59a",
-      "path": "dist/TBUG.HLP",
-      "bytes": 4224,
-      "sha256": "c5357107b858c2d49c25eb8a938242eeb7a733267abc9fc40271b855a62314ed"
     }
   }
 }

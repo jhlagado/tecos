@@ -277,7 +277,8 @@ test("CON GLCD with no GLCD is refused and the LCD keeps the console; GLCD.SVC a
 const capture = (...lines) => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "lcd", "--lcd", "--", ...lines], { encoding: "utf8", timeout: 600_000 });
 const lcdOf = (out) => out.split("--- LCD\n")[1];
 
-test("TBUG on the LCD console: its entry stop and a step, a program printing while it is resident, and its quit give the console back", () => {
+test("TBUG on the LCD console: its entry stop and a step, a program printing while it is resident, and its quit give the console back", { skip: !process.env.TBUG_CARD }, () => {
+  const capture = (...lines) => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "lcd", "--lcd", "--card", process.env.TBUG_CARD, "--", ...lines], { encoding: "utf8", timeout: 600_000 });
   const start = ["TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20"];
   const stop = capture(...start, "@fn 8");
   assert.match(lcdOf(stop), /\n\x040103[ >]/, "F8 stepped SAMPLE's first instruction: PC on 0103");

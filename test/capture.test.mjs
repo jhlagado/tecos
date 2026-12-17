@@ -44,15 +44,15 @@ test("@fn and @arrow press the matrix's Fn chords and arrow keys: F1 and Left re
   assert.throws(() => execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "@fn 1"], { encoding: "utf8", stdio: "pipe", timeout: 120_000 }), /matrix keyboard needs --board vdp, both, glcd or lcd/);
 });
 
-test("@fn and @arrow reach TBUG, which reads the matrix itself: F8 steps SAMPLE and Down moves Code's selection", () => {
-  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "vdp", "--lcd", "--", "TBUG.SVC", "TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20", "@fn 8", "@arrow D"], { encoding: "utf8", timeout: 300_000 });
+test("@fn and @arrow reach TBUG, which reads the matrix itself: F8 steps SAMPLE and Down moves Code's selection", { skip: !process.env.TBUG_CARD }, () => {
+  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "vdp", "--lcd", "--card", process.env.TBUG_CARD, "--", "TBUG.SVC", "TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20", "@fn 8", "@arrow D"], { encoding: "utf8", timeout: 300_000 });
   const lcd = out.slice(out.lastIndexOf("--- LCD"));
   assert.match(lcd, /\n\x040103 /, "F8 ran SAMPLE's first instruction: PC, marked by TBUG's PC glyph (CGRAM 04h) in column 0, is on 0103");
   assert.match(lcd, /\n 0106>/, "Down moved the selection, the > after the address, to the next instruction");
 });
 
-test("@press releases a key read directly by TBUG", () => {
-  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "vdp", "--lcd", "--", "TBUG.SVC", "TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20", "@press r", "@run 2"], { encoding: "utf8", timeout: 300_000 });
+test("@press releases a key read directly by TBUG", { skip: !process.env.TBUG_CARD }, () => {
+  const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--board", "vdp", "--lcd", "--card", process.env.TBUG_CARD, "--", "TBUG.SVC", "TAS SAMPLE", "@start TBUG.SVC SAMPLE", "@run 20", "@press r", "@run 2"], { encoding: "utf8", timeout: 300_000 });
   assert.match(out, /\n--- LCD\n PC>0100  SP [0-9A-F]{4} /, "r opens Registers, PC selected, at SAMPLE's first stop");
 });
 

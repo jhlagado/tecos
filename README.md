@@ -101,26 +101,20 @@ Input setup fetches the pinned local binary when a legacy sibling is stale.
 ### Moving a pin
 
 Every input from another repository is pinned once, in `test/inputs.json`,
-by repository, commit, path, size and SHA-256. To move TBUG to a new
-build, commit the build to TBUG's `dist/` there
-(`node tools/build.mjs --preview --refresh-dist --tecos <this checkout> --tas <TAS 9f3fa5c>`),
-push it, and then run here:
+by repository, commit, path, size and SHA-256. For a tecos-mon3 update run
 
 ```sh
-npm run pin -- <tbug commit or branch> TBUG.SVC TBUG.HLP
-npm run inputs -- --refresh TBUG.SVC TBUG.HLP
+npm run pin -- <commit> MON3.SVC MRUN.COM
+npm run inputs -- --refresh MON3.SVC MRUN.COM
 npm run media
 ```
 
-MON3.SVC and MRUN.COM move the same way, from a tecos-mon3 commit. The
-tests that measure a pinned file's size, pages or screens follow it: run
+The tests that measure a pinned file's size, pages or screens follow it: run
 `npm run test:strict` and update only the figures the new binary changed.
 
 TAS assembles the main ROM, the diagnostics, VDP.SVC,
 SHELL.SVC, SHELL.COM, DEMO.COM, and the tests' programs and services. The distributed
-MON3.SVC and MRUN.COM are pinned builds from [tecos-mon3](https://github.com/jhlagado/tecos-mon3),
-and TBUG.SVC and TBUG.HLP are TBUG's 40-page Preview build, committed to
-TBUG's `dist/`. TAS
+MON3.SVC and MRUN.COM are pinned builds from [tecos-mon3](https://github.com/jhlagado/tecos-mon3). TAS
 runs on the host from TAS's runner (jhlagado/tas), selected from `TECOS_TAS_HOST`, then
 `.inputs/tas-host`. The starter holds HELLO3 as source; TAS builds its
 binary on the card.
@@ -223,7 +217,7 @@ which lists the services loaded, `DIR` with each file's size, and lines of
 several commands. `EXIT` returns to the ROM's prompt and `A:SHELL.COM` starts
 it again. The starter card has four drives:
 A: holds a themed system volume, SYSTEM at boot or ASM, BASIC, MON3 or GAMES,
-each with the shell, `VDP.SVC`, `GLCD.SVC`, TED and the TBUG debugger; B: holds WORK, the
+each with the shell, `VDP.SVC`, `GLCD.SVC` and TED; B: holds WORK, the
 2 MiB work disk; and C: and D: are spares. `CD ?` lists the volumes, `CD NAME`
 selects one on the current drive and `CD A:NAME` on another. A bare command
 name tries the current drive, then A:, for a COM file, so programs on A: run
@@ -264,7 +258,7 @@ current rules, qualification and provenance.
 
 The standalone `MON3.SVC` supplies BIN and Intel HEX loading and the MON-3
 `RST 10h` API for a compatible runner. Installing it returns to the Tecos
-prompt. TBUG runner integration is pending. Build the source-only example
+prompt. Build the source-only example
 with `TAS HELLO3 HELLO3.BIN`. See the [standalone service](https://github.com/jhlagado/tecos-mon3)
 for its client interface.
 
