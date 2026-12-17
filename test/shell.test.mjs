@@ -564,8 +564,8 @@ test("SH14 display line after the shell", () => {
 
 test("SH14 card pieces", () => {
   const cases = [
-    [["GLCD.SVC &TYPE X!DIR"], "TYPE X!DIR"],
-    [["SAY!GLCD.SVC &TYPE X"], "SAY &TYPE X"],
+    [["GLCD.SVC &TYPE X!DIR"], "GLCD.SVC &TYPE X!DIR"],
+    [["SAY!GLCD.SVC &TYPE X"], "SAY!GLCD.SVC &TYPE X"],
     [["SAY!CON VDP 40!:TYPE X"], "SAY &TYPE X"],
     [["SAY!GLCD.SVC!:TYPE X"], "SAY &TYPE X"],
     [["SAY!VDP.SVC!:TYPE X"], "SAY &TYPE X"],

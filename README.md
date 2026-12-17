@@ -33,6 +33,12 @@ ROM table at `C003h`.
 Everything described here has run only in the Debug80 TEC-1G model; it has
 not yet run on a physical board.
 
+On SYSTEM, type `LIVE HELLO` to debug the supplied example or `LIVE MARK`
+to create a project. Press E to edit, Esc to return to Debug, S to save
+and Q to quit. Keep the COM and TBG files together. The ASM volume
+includes LIVEX for exporting assembly. The starter uses the TAS build
+that writes LIVE metadata. The ROM build keeps its own assembler pin.
+
 ## Build and test
 
 Node.js 20 or later.
@@ -43,7 +49,7 @@ Node.js 20 or later.
   tas_stage=
   trap 'if [ -n "$tas_stage" ]; then rm -rf "$tas_stage"; fi' EXIT
   npm ci
-  npm run inputs   # pinned TED.COM, TAS.COM, BAZC.COM, BAZC.RTL and BOUNCE.BAS
+  npm run inputs   # fetch the pinned applications and LIVE files
   mkdir -p .inputs
   if [ -d .inputs/tas-host ]; then
     node --input-type=module -e 'import { tasAssembler } from "./tools/lib/tas-rom.mjs"; await tasAssembler();'

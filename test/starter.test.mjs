@@ -21,7 +21,7 @@ import { RESIDENT_LINES, startupBytes, transientShell } from "../tools/lib/start
 import { at, owners, shellMachine, word } from "./lib/shell.mjs";
 
 const TED = pinned("TED.COM");
-const TAS = pinned("TAS.COM");
+const TAS = pinned("LIVE TAS.COM");
 const BAZC = pinned("BAZC.COM");
 const RTL = pinned("BAZC.RTL");
 const BAZ = pinned("BAZ.COM");
@@ -78,6 +78,12 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
   const snake = await assembleProgram(resolve(ROOT, "programs/SNAKE9.ASM"), { base: 0x4000 });
   assert.equal(sha(snake.bytes), "c1fa08cc2e19f13a56b41a484a56d9c9d1876ffa2d9ec4a82cdb780b962c3c5d", "the published Snake9 binary is preserved");
   const want = {
+    ...Object.fromEntries(["LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP", "LIVEX.COM", "HELLO.COM", "HELLO.TBG"].map(name => {
+      const pin = pinned(name);
+      check(pin);
+      return [name, sha(readFileSync(pin.path))];
+    })),
+    "LIVE.TXT": sha(text("LIVE.TXT")),
     "STARTUP.CMD": sha(Buffer.from("SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n\x1a", "latin1")),
     "SHELL.COM": sha(await transientShell(ROOT)),
     "VDP.SVC": sha(VDP_SVC),
@@ -111,10 +117,10 @@ test("each A: volume holds the core set and its theme's files, each by its hash,
     "LIFE.COM": "d5eeb6728ec05fdff21a30b424d57d0accd59765d0d629ca9cd816772c14b1be",
     "BOUNCE.COM": "9a6189f941d3b38fb41056894bb36fde3188cf4e09c636505ae9d47c508220da",
   };
-  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM", "LIVE.SVC", "LIVEDBG.SVC", "LIVEED.SVC", "LIVEDSK.SVC", "LIVEDBG.HLP"];
   const themes = {
-    SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"],
-    ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"],
+    SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS", "HELLO.COM", "HELLO.TBG", "LIVE.TXT"],
+    ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM", "LIVEX.COM"],
     BASIC: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "TIMES.BAS", "BOUNCE.BAS", "LIFE.BAS", "LIFE.ASM", "CAVERNS.BAS", "CAVERNS.TXT"],
     MON3: ["MON3.SVC", "MRUN.COM", "SNAKE9.ASM", "SNAKE9.BIN", "HELLO3.ASM", "M3DEMO.ASM"],
     GAMES: ["CAVERNS.COM", "CAVERNS.TXT", "BOUNCE.COM", "LIFE.COM", "MON3.SVC", "MRUN.COM", "SNAKE9.BIN"],
@@ -1022,4 +1028,14 @@ test("the web host's starter history holds every file of the current starter car
   }
   const built = new Set(STARTER_HISTORY.starters.filter((s) => s.commit).map((s) => Number(s.revision)));
   for (let r = 27; r < Number(recipe.revision); r += 1) assert.ok(built.has(r), `starter card ${r} rebuilt from git history`);
+});
+
+test("a display change preserves conditional and commented startup lines", { skip: PAGE_SKIP }, () => {
+  const card = Uint8Array.from(starter().card);
+  const lines = "&ECHO never\r\n; A note!VDP.SVC\r\nF &SHELL.COM !ECHO Done\r\n";
+  volume(card, "A").write("STARTUP.CMD", Buffer.from(lines + "\x1a"));
+  for (const display of ["lcd", "tms", "glcd", "lcd"]) {
+    assert.equal(prepareCard(card, display, 40).problem, null);
+    assert.ok(startupOf(card).endsWith(lines));
+  }
 });

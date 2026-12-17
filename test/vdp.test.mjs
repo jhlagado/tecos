@@ -821,9 +821,9 @@ test("the web host: a kept piece keeps its own separator when one before it goes
     ["X!:PICO.SVC!:Y", "X &Y"],
     ["X!:PICO.SVC!GLCD.SVC!Y", "X!Y"],
     ["X!PICO.SVC!:GLCD.SVC!Y", "X!Y"],
-    ["X &PICO.SVC &Y", "X &Y"],
+    ["X &PICO.SVC &Y", "X &PICO.SVC &Y"],
     ["X!:VDP.SVC!:Y", "X &Y"],
-    ["X &CON VDP 40 &Y", "X &Y"],
+    ["X &CON VDP 40 &Y", "X &CON VDP 40 &Y"],
     [":X", "X"],
   ];
   for (const [line, want] of cases) {

@@ -176,6 +176,9 @@ function plan(image, source) {
     if (volume.readOnly || !source.labels().includes(label)) continue;
     const had = new Map(userZero(volume).map((f) => [f.name, f]));
     for (const name of source.names(label)) {
+      // Never attach a sample companion to an existing user project.
+      if ((name === "HELLO.COM" || name === "HELLO.TBG") &&
+          (had.has("HELLO.COM") || had.has("HELLO.TBG"))) continue;
       const f = had.get(name);
       const at = { label, name, volume };
       if (!f) {
@@ -376,17 +379,22 @@ function pieces(line) {
   return out;
 }
 
-/**
- * STARTUP.CMD's lines without their display pieces and without their shell
- * pieces, which setDisplayLine writes first: the rest of each line kept and a
- * line with nothing left gone. A kept piece keeps the separator before it, so one that
- * followed a removed piece by & still runs only on success; one that now starts
- * its line starts unconditionally. An older card's ":" before a kept piece
- * becomes &, its new form.
- */
+// Rewriting a conditional can change which commands run. Leave comments,
+// shell chains and conditions intact. Older colon templates still migrate.
+function keepLine(line) {
+  if (/^\s*;/.test(line)) return true;
+  const parts = pieces(line);
+  return parts.length > 1 && parts.some(({ text, sep }) =>
+    SHELL_PIECE.test(text.trim()) || (sep === "&" && !/^\s*:/.test(text)));
+}
+
 function withoutDisplay(lines) {
   const out = [];
   for (const line of lines) {
+    if (keepLine(line)) {
+      out.push(line);
+      continue;
+    }
     const kept = [];
     for (const { sep, text } of pieces(line)) {
       const piece = text.trim().replace(/^:/, "");
@@ -404,6 +412,7 @@ function withoutDisplay(lines) {
 function shellPiece(lines, files, installed) {
   let legacyChain = false;
   for (const line of lines) {
+    if (keepLine(line)) continue;
     for (const { text } of pieces(line)) {
       if (text.trimStart().startsWith(":")) legacyChain = true;
       const piece = text.trim().replace(/^:/, "");

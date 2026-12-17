@@ -308,3 +308,11 @@ test("startup PAUSE before shell selection resumes or cancels both suffix and sc
     assert.equal(code(m), key === "x" ? 0 : 0xff00);
   }
 });
+
+test("a TS2 shell cannot report a successful copy by returning at 0100h", () => {
+  const m = shellMachine(card({ "SHELL.COM": Uint8Array.of(0xc9, 84, 83, 2) },
+    ["SHELL.COM", "COPY GONE.TXT B: &ECHO FalseSuccess !ECHO recovered"]));
+  assert.doesNotMatch(m.text(0), /FalseSuccess/);
+  assert.match(m.text(0), /SHELL\.COM\?[\s\S]*\nrecovered\r/);
+  assert.equal(m.read(m.sym("STPOS")) & 1, 0);
+});

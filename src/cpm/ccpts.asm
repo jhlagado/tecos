@@ -203,6 +203,11 @@ tsEnter:
   ld a,h
   or l
   jr z,tsFail    ; never enter stale RAM
+  ld hl,TPA      ; refuse old TS2
+  ld de,tsOld    ; RET is no utility
+  ld b,4
+  call tsMatch
+  jr z,tsFail
   call PREPPAGE
   ld sp,CSTKTOP
   ld hl,WBOOT
@@ -222,6 +227,8 @@ tsFail:
   ld hl,TsName+2
   ld (CMDSTRT),hl
   jp BADCMD
+
+tsOld:    DB    $C9,"TS",2
 
 tsWords:
   DB "EXIT",0,"DIR",0,"CLS",0
