@@ -19,15 +19,10 @@ DGPROM: DB "R retry> ",0
 
 MoreMsg: DB "[more]$"
 UnMore: DB CR,"      ",CR,'$'
-ClsMsg: DB 27,"[H",27,"[2J$"
-
 ; ---- cpm/ccp.asm
 
 CRLFMSG:
   DB CR,LF,'$'
-NOFILE:
-  DB "NO FILE",'$'
-
 ; Seven four-byte names: a colon after
 ; three letters but for GLCD. GLCD=UC1,
 ; VDP=CRT, LCD=UC1. VDPKEY is VDP.SVC's

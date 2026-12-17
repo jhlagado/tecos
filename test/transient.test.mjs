@@ -94,7 +94,8 @@ test("the shell leaves five more pages with each display installed and EXIT reta
     assert.match(at(m, "SERVICES"), new RegExp(display + " +[0-9]"));
     assert.equal(said(at(m, "SAY!SAY")), 2);
     at(m, "EXIT");
-    assert.match(at(m, "SAY!SAY"), /SAY!SAY\?/);
+    assert.equal(m.read(m.sym("STPOS")) & 1, 0);
+    assert.equal(said(at(m, "SAY!SAY")), 2);
     assert.equal(word(m, 6), top);
     assert.deepEqual(owners(m), before);
     at(m, "A:SHELL.COM");
@@ -106,7 +107,8 @@ test("the shell leaves five more pages with each display installed and EXIT reta
 test("a missing shell cannot restart from stale TPA bytes", () => {
   const m = shellMachine(card());
   at(m, "ERA SHELL.COM");
-  assert.match(at(m, "SAY!SAY"), /SAY!SAY\?/);
+  assert.equal(m.read(m.sym("STPOS")) & 1, 0);
+  assert.equal(said(at(m, "SAY!SAY")), 2);
   assert.equal(said(at(m, "SAY")), 1);
 });
 
@@ -148,15 +150,18 @@ test("the transient tool converts a resident-shell card on each volume with STAR
   assert.ok(Buffer.from(transientStarter(card, shell)).equals(Buffer.from(card)), "a second pass changes nothing");
 });
 
-test("remounting A with a bad prompt abandons pending text and recovers to the CCP", () => {
+test("a native chain finishes before attempting to restore a damaged prompt", () => {
   for (const bad of [Buffer.alloc(0), Buffer.from([0xc9]), shell.slice(0, 128)]) {
     const image = standardCard([{ geometry: "G1M", label: "OTHER" }]);
     volume(image, "OTHER").write("SHELL.COM", bad);
     const m = shellMachine(shellCard({ "SHELL.COM": shell }, { startup: ["SHELL.COM"], image }));
-    const out = at(m, "CD A:OTHER!ECHO unwanted");
-    assert.match(out, /SHELL\.COM\?/);
-    assert.doesNotMatch(out, /\nunwanted/);
-    assert.equal(code(m), 0xff00);
+    const out = at(m, "CD A:OTHER!ECHO continued");
+    assert.match(out, /\ncontinued/);
+    if (bad.length !== 1) {
+      assert.match(out, /SHELL\.COM\?/);
+      assert.equal(code(m), 0xff00);
+    }
+    assert.equal(m.read(m.sym("STPOS")) & 1, 0);
     assert.match(at(m, "ECHO safe"), /\nsafe/);
   }
 });
@@ -165,7 +170,7 @@ test("a resident hook takes precedence and resetting discards a pending suffix",
   const m = shellMachine(card({ "LINE.COM": LINEP }));
   m.type("LINE!SAY\r");
   m.runUntil(() => m.waitingForInput() && lineMax(m) === 20, 100_000_000, "LINE");
-  assert.notEqual(m.read(m.sym("CMDLEN")), 0);
+  assert.notEqual(m.read(m.sym("TsPos")), 0);
   m.reset();
   m.runUntil(() => m.ready(), 200_000_000, "cold prompt");
   assert.equal(said(m.text(0)), 0);
@@ -173,7 +178,8 @@ test("a resident hook takes precedence and resetting discards a pending suffix",
   assert.equal(said(at(m, "SHELL.SVC!SAY")), 0);
   assert.deepEqual(owners(m).map(o => o.name), ["SHELL"]);
   at(m, "UNLOAD");
-  assert.match(at(m, "SAY!SAY"), /SAY!SAY\?/);
+  assert.equal(m.read(m.sym("STPOS")) & 1, 0);
+  assert.equal(said(at(m, "SAY!SAY")), 2);
 });
 
 test("a warm boot during prompt input cannot turn a character count into a suffix", () => {
@@ -209,12 +215,14 @@ test("internal loads leave COMVEC armed for the application", async () => {
 test("unmarked COMs and a copy on another drive do not select a prompt", () => {
   const legacy = shellMachine(card({ "SHELL.COM": Uint8Array.of(0x1e, 42, 0x0e, 2, 0xcd, 5, 0, 0xc9) }));
   assert.match(legacy.text(0), /\n\*\r/);
-  assert.match(at(legacy, "SAY!SAY"), /SAY!SAY\?/);
+  assert.equal(legacy.read(legacy.sym("STPOS")) & 1, 0);
+  assert.equal(said(at(legacy, "SAY!SAY")), 2);
   const image = card({}, []);
   volume(image, "B").write("SHELL.COM", shell);
   const m = shellMachine(image);
   at(m, "B:SHELL.COM");
-  assert.match(at(m, "SAY!SAY"), /SAY!SAY\?/);
+  assert.equal(m.read(m.sym("STPOS")) & 1, 0);
+  assert.equal(said(at(m, "SAY!SAY")), 2);
   at(m, "B:");
   at(m, "A:SHELL.COM");
   assert.equal(said(at(m, "SAY!SAY")), 2);
@@ -247,12 +255,56 @@ test("STARTUP.CMD loads drivers and COMs even if the selected shell is missing",
     assert.equal(m.read(m.sym("STPOS")) & 1, Number(present));
     assert.equal(m.read(m.sym("SOPEN")), 0);
     assert.deepEqual(owners(m).map(o => o.name), ["VDP"]);
-    // Function 47 runs SAY once. The last line runs it once more.
-    // Only the selected shell enables splitting the middle line.
-    assert.equal(said(text), present ? 4 : 2, text);
-    if (!present) assert.match(text, /SAY!SAY\?/);
+    assert.equal(said(text), 4, text);
+    if (!present) assert.match(text, /SHELL\.COM\?/);
     assert.equal(said(at(m, "SAY.COM")), 1, "warm boot leaves startup finished");
     assert.deepEqual(owners(m).map(o => o.name), ["VDP"]);
     assert.deepEqual(m.violations, []);
+  }
+});
+
+test("one prompt load after startup and after a native chain, no callback header required", () => {
+  const m = shellMachine(card({ "NEXT.COM": chain("SAY!SAY") }, ["SHELL.COM", "ECHO Start!SAY"]));
+  const load = m.sym("tsLoad");
+  const step = m.step.bind(m);
+  let count = 0;
+  m.step = () => {
+    if (m.pc === load) count++;
+    return step();
+  };
+  m.reset();
+  m.runUntil(() => m.ready(), 200_000_000, "interactive COM");
+  assert.equal(count, 1);
+  assert.equal(said(at(m, "SAY!F &SAY !NEXT!SAY")), 3);
+  assert.equal(count, 2);
+  // This replacement has only a BDOS 47 call. Its line must run before
+  // any attempt to restore it. EXIT avoids requesting another line.
+  const other = shellMachine(card({ "SHELL.COM": chain("SAY!EXIT") }));
+  assert.equal(said(other.text(0)), 1);
+  assert.equal(other.read(other.sym("STPOS")) & 1, 0);
+});
+
+test("ROM script commands survive EXIT, and shell utilities work by explicit name", () => {
+  const m = shellMachine(card());
+  assert.match(at(m, "CLS"), /\x1b\[H\x1b\[2J/);
+  assert.match(at(m, "DIR /W HELLO.TXT"), /\nHELLO\.TXT\r/);
+  at(m, "EXIT");
+  assert.match(at(m, "DIR"), /DIR\?/);
+  assert.match(at(m, "CLS"), /CLS\?/);
+  assert.match(at(m, "ECHO Mixed Case"), /\nMixed Case\r/);
+  assert.match(at(m, "A:SHELL.COM DIR HELLO.TXT"), /HELLO\.TXT +128/);
+  assert.equal(m.read(m.sym("STPOS")) & 1, 0);
+});
+
+test("startup PAUSE before shell selection resumes or cancels both suffix and script", () => {
+  for (const key of ["x", "\x03"]) {
+    const m = shellMachine(card({}, ["ECHO Mixed Case!PAUSE Wait!SAY", "SAY", "SHELL.COM"]), { noWait: true });
+    m.runUntil(() => m.text(0).endsWith("\r\nWait"), 100_000_000, "startup pause");
+    assert.match(m.text(0), /\nMixed Case\r/);
+    m.type(key);
+    m.runUntil(() => m.ready(), 100_000_000, "startup completion");
+    assert.equal(said(m.text(0)), key === "x" ? 2 : 0);
+    assert.equal(m.read(m.sym("STPOS")) & 1, Number(key === "x"));
+    assert.equal(code(m), key === "x" ? 0 : 0xff00);
   }
 });

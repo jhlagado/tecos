@@ -25,15 +25,12 @@ transient shell again. On a card of your own, put the built
 `build/transient/SHELL.COM` in user area zero of A and run it from the
 bare prompt or name it in `STARTUP.CMD`.
 
-The CCP splits the line in its 128-byte buffer. During a command, the
-input count byte holds the offset of the next piece, with bit 7 set for
-a conditional command. The same rules for `!`, `&`, function 47 and
-return codes apply as in the resident shell. The CCP reloads the shell
-for the next prompt or piece, including after a shell built-in. Skipping
-several failed conditions takes one load. A new selection of the same
-transient shell keeps the remaining commands. `EXIT` or a resident shell
-taking the prompt cancels them. Unloading that resident returns to the
-bare prompt.
+The ROM reads scripts and splits each line in its 128-byte buffer.
+It keeps the next offset and condition outside the TPA, separate from
+the keyboard count. It finishes pending work before loading the prompt.
+A native chain such as `TAS X &X !TED X.ASM` requires no shell loads
+between programs. Each shell utility runs as a separate COM invocation.
+`EXIT` and resident shell takeover both cancel the pending suffix.
 
 A COM program starts at 0100h with 0000h on the stack. A final `ret`
 with the original stack pointer, `jp 0` and BDOS function 0 all reach
@@ -43,34 +40,30 @@ up to the usual limit at 0006h, overwriting the entire transient shell.
 
 ## A replacement SHELL.COM
 
-The file must resolve to A:SHELL.COM. A different name or an ordinary
-COM without the signature takes the normal program entry. On an automatic
-reload, a missing file, read failure or invalid header returns control
-to the bare CCP. Keep a valid copy on each volume you select as A.
+This experimental ROM and the matching starter image go together.
+The earlier TS version 2 shell begins with a return instruction and
+immediately leaves the new prompt. Keep a backup of an older card.
 
-| Address | Contents |
-| --- | --- |
-| 0100h | C9h, a return when launched as an ordinary COM |
-| 0101h | The two ASCII bytes `TS` followed by version 2 |
-| 0104h | Little-endian address just beyond the file image, before record padding |
-| 0106h | Jump to the input routine |
-| 0109h | Jump to the command routine |
+Naming `A:SHELL.COM` without arguments selects the prompt. After the
+last pending command the ROM loads that file at 0100h with an empty tail.
+The first BDOS 10 call has access to history. Set DMA to a 128-byte
+buffer containing up to 127 characters followed by zero and call BDOS 47.
+This hands the line to the ROM via warm boot. A normal return from the
+interactive shell without a line leaves the recovery prompt.
 
-The CCP calls 0106h with DE pointing to 128 bytes. Read the next script
-line with TN_SCRPT or, if none is pending, read the keyboard. The first
-BDOS 10 call has access to history. Use a private counted input buffer
-and return up to 127 characters followed by zero at the original DE.
-Return FFh in A for a startup line and zero otherwise.
+The ROM passes the exclusive record-rounded load end in HL, the lowest
+resident page in B and the stub page in C. The standard shell checks
+its end address in its first record. A replacement may ignore these
+registers. The ROM rejects a missing, empty, oversized or unreadable
+prompt. It cannot recognise corrupt instructions in a readable COM.
 
-At 0109h DE points to one zero-terminated command. A is 1 for a piece
-to echo after the prompt and zero for one already shown. B holds the lowest
-resident page or zero and C the stub page. Return A equal to zero to
-pass the command to the CCP, 1 after completing it and setting the result
-through BDOS 108, or 2 to exit. Leave the text beyond its terminator
-alone. Both routines must restore the stack before returning. Keep any
-state needed across loads outside the transient image. The ROM checks
-the signature and record count. It cannot check the behaviour of the
-replacement code.
+While selected, the shell gets `DIR`, `CLS`, `COPY`, `TYPE`, `ERA`,
+`DEL`, `REN` and `SERVICES` as counted tails including the keyword.
+The ROM reserves these names before file lookup. Type `COPY.COM` to
+run a file instead. A replacement should handle these tails and set
+BDOS 108 status before returning. An explicit `A:SHELL.COM DIR /W`
+runs one utility even from the recovery prompt. These internal loads
+leave the application launch hook armed.
 
 The [standard implementation](../programs/shell.asm) shares its command
 handlers with the resident shell. Its directory table occupies
@@ -79,13 +72,8 @@ below at 0100h belongs to the resident version.
 
 ## The resident shell on older cards
 
-The CCP in ROM holds the primitives a prompt needs. It runs a `.COM`, a
-`.SVC` or a `.CMD` script, changes drive, and has the built-ins `DIR`, `CD`,
-`CON`, `UNLOAD`, `CLS`, `ECHO` and `PAUSE`. Its prompt shows the drive's
-volume, `A:SYSTEM>`. Its line input is an editor with a history, recalled
-with Up and Down. `DIR` pauses one row short of a full screen at `[more]` on
-serial, and on a screen after every row, with a block on its bottom-right
-cell. After a reset it runs `A:STARTUP.CMD`, every line.
+Older resident shells still own their input and overlay. Their
+delegated `DIR /W`, fallback listing and `CLS` lose their ROM handlers.
 
 `SHELL.SVC` is a resident service that takes over the prompt through the
 ROM's shell hook. It adds:
@@ -95,7 +83,7 @@ ROM's shell hook. It adds:
   `SERVICES`, from the overlay at the back of `SHELL.SVC`;
 - script-drive protection for `CD`, which the ROM runs.
 
-The ROM's editor, history, pager, scripts, `CLS` and prompt serve the shell
+The ROM's editor, history, pager, scripts and prompt serve the shell
 too: it pages through `TN_PAGE`, shows its prompt through `TN_PRMPT` and
 reads each script line through `TN_SCRPT` (ABI 6.7).
 
@@ -121,34 +109,22 @@ script lines.
 
 ## With no shell
 
-The bare prompt behaves as a CP/M 2.2 CCP:
+The recovery prompt runs the same chain language without the shell.
+It supports `CD`, `CON`, `UNLOAD`, `ECHO` and `PAUSE`. Shell utility
+names use normal file lookup here.
 
-- `!` and `&` are ordinary characters. `DIR!TYPE X` is one word, refused as
-  `DIR!TYPE?`.
-- `TYPE`, `ERA` and `REN` are the shell's: the ROM refuses each, `TYPE?`,
-  `ERA?` or `REN?` with FF00h. `COPY`, `DEL` and `SERVICES` are names like any
-  other: `NAME?` with FF00h, unless a `.COM` of the name exists.
 - A bare `NAME` tries `NAME.COM`, then `NAME.SVC`, then `NAME.CMD`. COM
   searches the current drive then A: unless a drive was named, and so does
   SVC: `tbug step` at `B:WORK>` finds `A:TBUG.SVC`. CMD is read from the named
-  or current drive only. A built-in always wins: `DIR`, `CD`, `CON`,
-  `UNLOAD`, `CLS`, `ECHO` and `PAUSE` are the ROM's, and with the shell
-  `TYPE`, `ERA`, `REN`, `COPY`, `DEL` and `SERVICES` are its own, so a script
-  of the same name runs only as `NAME.CMD`. A found but unloadable executable
+  or current drive only. A built-in wins over a file of the same name.
+  A found but unloadable executable
   stops the search. `NAME.` keeps its COM-only meaning. An explicit `.COM`,
   `.SVC` or `.CMD` selects only that type; other explicit types produce
   `NAME.EXT?` with FF00h before any load.
-- A function 47 line is echoed after the prompt and runs whole, as one
-  command: `ECHO X!ECHO Y` is `ECHO` with the text `X!ECHO Y`.
-- `DIR` is the ROM's packed listing ([below](#dir)).
 - The prompt is the same with the shell and without: the drive and its
   volume, `A:SYSTEM>`, or `C:>` for a drive with none.
 - The editor and the history work at the bare prompt.
 - Scripts and every line of `STARTUP.CMD` run.
-
-TED's build line, `A:TAS NAME!A:TED`, needs the shell to come back to TED. With
-no shell the ROM runs such a line whole: TAS gets the rest as its tail and
-still builds, and the prompt comes back in place of TED.
 
 ## Lines and separators
 
@@ -211,12 +187,11 @@ even after its source file is removed: `MON3` starts `MON3.SVC` when no
    of it is read and dropped.
 4. Empty lines and lines whose first character is `;` are passed over and not
    echoed. A `;` after blanks is not a comment: the CCP refuses it as a bad
-   name. Under the shell, a line of only blanks and `!` is passed over too.
-5. Each line is echoed whole after the prompt, then runs as a typed line, so
-   no startup quiet path holds.
+   name. A line of only blanks and `!` is passed over too.
+5. The ROM echoes each runnable piece. Ordinary scripts run with typed
+   command error reporting. The resident shell echoes whole script lines.
 6. Scripts do not nest: a `NAME.CMD` in a script is refused (`NAME.CMD?`,
-   FF00h) and the next line runs. Text after `NAME.CMD` is ignored. Under the
-   shell, the pieces after `NAME.CMD` on its line run first, then the script.
+   FF00h) and the next line runs. Text after `NAME.CMD` is ignored. The pieces after `NAME.CMD` on its line run first, then the script.
 
 Programs read the keyboard as usual while a script runs, and no typed line is
 taken until the script ends. The script's record is read again by number at
@@ -231,8 +206,8 @@ script of startup origin and runs every line. Its lines have the startup
 line's quiet paths: a device's absence and the VDP width line are not
 refused. A keypad key held through reset skips the file.
 
-The standard card starts `SHELL.COM`, which reads subsequent lines through
-the ROM script service. The CCP handles chaining between commands.
+The standard card selects `SHELL.COM` first. ROM continues reading
+the startup file and loading drivers before entering the prompt.
 When a line installs `SHELL.SVC`, the shell takes the prompt and reads the
 file's next lines from the ROM, with the same quiet paths. A later `SHELL.SVC`
 line enters the shell again and the file goes on. Typing `STARTUP.CMD` runs
@@ -284,7 +259,7 @@ selection, so after `CD A:` to a volume with no `SHELL.COM` or `SHELL.SVC`
 (`CD A:WORK` on the starter card) a reset gives the bare prompt on that volume,
 `A:WORK>`. The transient shell is reloaded from A: for each prompt, so on such
 a volume the next prompt is the bare CCP's. With the resident shell, before a
-reset its `DIR` is the ROM's and its other commands say `NO OVERLAY`,
+reset its fallback `DIR` fails and its other commands say `NO OVERLAY`,
 as their overlay is read from the file it was installed by. The ROM's `CD` remains available. Type `CD ?`, `CD A:SYSTEM` and `SHELL.COM`,
 or `SHELL.SVC` for the resident shell, to restore the shell.
 Power off and on gives the card's own drives and the shell again; on the
@@ -319,8 +294,7 @@ match, an empty drive or a pattern that matches nothing, the summary says
 two-group directory order. A row is 20 columns, within the LCD's 20 and the
 GLCD's 21, and long listings pause through the pager.
 
-The ROM's `DIR`, at the bare prompt and as `DIR /W` under the shell, with no
-overlay read, packs the names a space apart, `NAME.TYP`, a new row when the
+The transient shell's `DIR /W` packs the names a space apart, `NAME.TYP`, a new row when the
 next would not fit the console's width, with no summary. When nothing
 matches it says `NO FILE`.
 
@@ -345,10 +319,11 @@ Ordinary drive and read errors keep their BDOS handling.
 
 ## `CLS`, `ECHO` and `PAUSE`
 
-All three are the ROM's, with the shell or without.
+The ROM runs `ECHO` and `PAUSE` even before shell selection.
+The transient shell supplies `CLS`.
 
 - `CLS` sends `ESC [ H ESC [ 2 J`: the VDP's screen, the GLCD's, the LCD's or
-  the terminal's then holds only the prompt, on its top row.
+  the terminal's screen clears before the next prompt.
 - `ECHO text` prints the text as typed. The ROM folds the rest of a line to
   upper case, but not `ECHO`'s or `PAUSE`'s text; the shell folds only a
   piece's first word to match its built-ins, and its commands fold their own
@@ -366,7 +341,7 @@ All three are the ROM's, with the shell or without.
 - `COPY SOURCE DEST` copies one file ([compatibility.md](compatibility.md)).
 - `SERVICES` lists each loaded service, the newest first: its name and its
   pages.
-- `DIR`, above. `CD`, `CON`, `UNLOAD`, `CLS`, `ECHO` and `PAUSE` go to the ROM.
+- `DIR`, above. `CD`, `CON`, `UNLOAD`, `ECHO` and `PAUSE` go to the ROM.
 
 ## The ROM's editor, pager and history
 
@@ -407,7 +382,7 @@ It overwrites the TPA from 2300h, as `DIR`'s table does from 0100h; a
 built-in runs only at the prompt.
 
 If the file can't be opened or read, or its overlay is another build's, `DIR`
-goes to the ROM's `DIR`, with no sizes, and the others say `NO OVERLAY` with
+falls through to ordinary file lookup and the others say `NO OVERLAY` with
 FF00h. The build, `packShell` in `tools/lib/svc.mjs`, writes the stamp, the
 record count and the relocation list: a gap of 1 to 254 from the byte before
 2300h or from the last byte marked, 255 to move on 254 with nothing marked,

@@ -51,9 +51,9 @@ DELETE EQU $7F
 ; before it. Validate before changing
 ; CMDTXT/CHPOS, then copy all 128 DMA
 ; bytes, set CHPOS bit 0 and jump
-; through BIOWBT. The next prompt runs
-; the line whole, or hands it to the
-; shell's LINE. Invalid input returns
+; through BIOWBT. The ROM splits the
+; line unless a resident LINE hook
+; owns it. Invalid input returns
 ; A=FFh through RETA with the command
 ; unchanged. FNCHNO is also the FFh tail
 ; for 44/99.

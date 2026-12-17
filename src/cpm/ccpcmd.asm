@@ -61,15 +61,6 @@ PAU1:
   ld de,CRLFMSG+2 ; nothing more
   jp ERRGO       ; FF00h
 
-; CLS: the screen cleared and the
-; cursor home, by the terminal's codes;
-; the prompt then starts the top row.
-
-cmdCls:
-  ld de,ClsMsg   ; ESC [H, ESC [2J
-  call PUTSTR
-  jp MAINLOOP    ; no CRLF before it
-
 ; Retry the next console name. Input DE
 ; is the differing table byte, C
 ; includes the unconsumed suffix, B is
@@ -386,7 +377,11 @@ TAILDONE:
 
   ld (CMDTAIL),a
   xor a
+  bit 0,d        ; 127 fills page zero
+  jr nz,tailFull
   ld (de),a      ; zero after tail
+
+tailFull:
   ld de,CMDTAIL
   jp SETDMA      ; 26: default DMA
 

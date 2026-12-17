@@ -1,7 +1,6 @@
-; SHELL.COM. The CCP calls input at
-; 0106h and command at 0109h. A COM
-; launch without that protocol returns
-; to the caller immediately.
+; One COM entry. Empty tail reads a
+; line. A tool invocation gets one
+; isolated command in the CP/M tail.
 
 %INCLUDE "../src/abi.inc"
 
@@ -17,88 +16,72 @@ CTRLN     EQU   14
 
   ORG $0100
 
-  ret            ; ordinary COM entry
-  DB "TS",2      ; TS version 2
-  DW ImageEnd    ; first unused byte
-  jp readLine    ; line input
-  jp command     ; command dispatch
+; HL is the first byte beyond the
+; loaded records. Keep the refusal
+; path entirely in the first record.
 
-; Return one line at DE with a zero
-; terminator. A is FFh for startup,
-; zero for another script or typing.
+  ld de,ImageEnd
+  or a
+  sbc hl,de      ; loaded end - image
+  jr c,shortCOM ; first record intact
+  ld (SAVSP),sp
+  ld sp,STKTOP
+  ld (STUBPG),bc
+  ld a,(DEFDMA)
+  or a
+  jr z,typed
+  ld c,a
+  ld b,0
+  ld hl,DEFDMA+1
+  ld de,LBUF
+  ld (PIECE),de
+  ldir           ; DMA reused by tools
+  xor a
+  ld (de),a
+  jr BUILTIN
 
-readLine:
-  push de        ; keep the buffer
-  ld c,TN_SCRPT  ; script before keys
-  call TEC_SVC
-  pop de
-  jr c,typed     ; none pending
-  push af        ; script origin
-  call showLine  ; echo whole line
-  ld e,CR
-  call PUTC      ; as BDOS 10 ends
-  pop af
-  ret
+shortCOM:
+  ld de,shortMsg
+  ld c,9         ; stay in record one
+  call BDOS
+  ld de,$FF00
+  ld c,108
+  jp BDOS
+
+shortMsg: DB "SHELL.COM?$"
 
 typed:
-  push de        ; CCP destination
   call PROMPT
   ld de,LBUF
-  ld a,127       ; capacity
+  ld a,127
   ld (de),a
-  ld c,10        ; history armed
+  ld c,10
   call BDOS
   ld hl,LBUF+1
-  ld c,(hl)      ; text length
-  ld b,0
+  ld e,(hl)
+  ld d,0
   inc hl
-  pop de         ; return line here
-  ld a,c
-  or a
-  jr z,empty     ; no zero-size LDIR
-  ldir
-
-empty:
-  xor a          ; typed origin
-  ld (de),a      ; end of text
-  ret
-
-showLine:
-  push de        ; text to display
-  call PROMPT
-  pop hl
-  jp PUTZ        ; through its zero
-
-; DE points to one zero-ended piece.
-; BC gives the lowest and stub pages.
-; A is 1 for a continuation to echo.
-; Handlers can end deep inside a call,
-; so restore the calling stack on
-; every return to the CCP.
-
-command:
-  ld (SAVSP),sp  ; save CCP return
-  ld sp,STKTOP   ; private stack
-  ld (STUBPG),bc    ; SERVICES bounds
-  ld (PIECE),de  ; BUILTIN reads it
-  or a
-  call nz,showLine  ; continuation
+  push hl
+  add hl,de
+  ld (hl),d      ; bounded DMA string
+  pop de
+  ld c,26
+  call BDOS
+  ld c,47        ; submit and warm boot
+  call BDOS
+  jp FAILED      ; only invalid input
 
 %INCLUDE "../services/shellkey.asm"
 
-; Pass the piece to the CCP unchanged
-; apart from the folded keyword.
-
 HAND:
-  xor a          ; CCP runs it
-  jr back
+  jr BADW        ; unknown tool
 
-quit:
-  call SKIPSP    ; EXIT takes no name
-  or a
-  jr nz,BADW     ; unexpected tail
-  ld a,2         ; bare prompt
-  jr back
+cls:
+  ld de,ClsMsg
+  call PUTS
+  jr BDONE
+
+ClsMsg:   DB    27,"[H",27,"[2J$"
 
 ; Refuse the current word.
 
@@ -125,9 +108,7 @@ FAILED:
 coded:
   ld c,108       ; publish status
   call BDOS
-  inc a          ; BDOS returned zero
 
-back:
   ld sp,(SAVSP)  ; discard handlers
   ret
 
@@ -140,7 +121,7 @@ ERRMSG:
   call CRLF
   jr FAILED
 
-; The CCP supplies wide DIR.
+; /W selects the compact listing.
 
 dirMode:
   push hl        ; keep operand
@@ -155,7 +136,8 @@ dirMode:
   ld (hl),SPACE  ; erase W
   dec hl
   ld (hl),SPACE  ; erase slash
-  jr HAND        ; ROM runs DIR
+  pop hl
+  jp wide
 
 detailed:
   pop hl         ; restore operand
@@ -176,8 +158,8 @@ SHTAB:
   DW CMDERA
   DB "REN",0
   DW CMDREN
-  DB "EXIT",0
-  DW quit
+  DB "CLS",0
+  DW cls
   DB 0
 
 ; The image and its variables end
@@ -194,8 +176,156 @@ STKTOP    EQU   CFCB+36+48
 %INCLUDE "../services/shelldir.asm"
 %INCLUDE "../services/shellcmd.asm"
 
+; DIR /W uses the search DMA record
+; directly. Ask TN_INFO for the width
+; and TN_PAGE to pause at row breaks.
+
+wide:
+  call SKIPSP
+  push hl
+  call FOLD
+  call CRLF
+  pop hl
+  ld de,CFCB
+  call PARSEFCB
+  jp c,BADW
+  call ENDCHK    ; reject extra text
+
+  ld a,(CFCB+1)
+  cp SPACE
+
+  jr nz,DIRREADY
+
+  ld hl,CFCB+1
+  ld b,11        ; whole name/type
+  ld a,'?'       ; wildcard fill byte
+
+DIRWILD:
+  ld (hl),a
+  inc hl
+  djnz DIRWILD
+
+DIRREADY:
+  call SETDMA
+  xor a
+  ld (DIRCOL),a
+  ld c,TN_INFO
+  call TEC_SVC
+  ld a,l
+  or a
+  jr nz,DIRW80
+  ld a,80        ; serial width 80
+
+DIRW80:
+  ld (DIRNCOL),a ; the width
+  call DOSSEQ    ; first public match
+  DB 17*2+1      ; 17: CFCB
+
+DIRLOOP:
+  inc a
+  jr z,DIRDONE
+  call DRENT
+  push hl        ; keep entry base
+  ld de,10       ; system byte offset
+  add hl,de
+  bit 7,(hl)     ; t2 attribute bit
+  pop hl
+  jr nz,DIRNEXT  ; hidden
+  push hl        ; entry until DIRNAME
+
+; C: the entry's width, as DIRNAME
+; prints it: its bytes but spaces, and
+; with a type a dot.
+
+  ld bc,11*256   ; 11 bytes, none yet
+
+DIRLEN:
+  inc hl         ; the user's passed
+  ld a,(hl)
+  and $7F
+  cp SPACE
+  jr z,DIRLEN1   ; a space: none
+  inc c
+  ld a,b
+  cp 3           ; the type's first?
+  jr nz,DIRLEN1
+  inc c          ; its dot
+
+DIRLEN1:
+  djnz DIRLEN
+  ld a,(DIRNCOL)
+  ld d,a         ; the width
+
+; DIRCOL is the row's columns so far, 0
+; before the first. The entry goes on
+; the row with a space before it if it
+; fits, else on a new row: the first
+; visible row needs no leading newline,
+; later rows use LSTNL. Carry enters
+; BDONE with the saved entry pointer
+; discarded on return to the ROM.
+
+DIRHEAD:
+  ld hl,DIRCOL
+  ld a,(hl)      ; the row's so far
+  ld (hl),c      ; a new row's
+  or a
+  jr z,DIRNAME   ; first row: no newline
+  add a,c
+  cp d           ; with a space, fits?
+  jr c,DIRSEP    ; on this row
+  call LSTNL   ; listing row break
+  jp c,BDONE   ; abort abandons word
+  jr DIRNAME
+
+DIRSEP:
+  inc a          ; and the space
+  ld (hl),a
+  ld e,SPACE     ; inter-entry separator
+  call PUTC
+
+; Print the saved entry: eight name
+; bytes through PUTTRIM, then, unless
+; the type's first byte is SPACE, a dot
+; and three type bytes. Attribute bits
+; and all spaces are omitted.
+
+DIRNAME:
+  pop hl         ; recover entry base
+  inc hl         ; skip user byte
+  ld b,8         ; positive name length
+  call PUTTRIM   ; all spaces omitted
+  ld a,(hl)      ; first type byte
+  and $7F        ; ignore attribute bit
+  cp SPACE
+  jr z,DIRNEXT   ; SPACE: omit all type
+  ld e,'.'
+  call PUTC
+  ld b,3         ; positive type length
+  call PUTTRIM   ; print masked type
+
+; Continue through BDOS 18 and enter
+; DIRLOOP with A's result.
+
+DIRNEXT:
+  call DOSSEQ    ; public continuation
+  DB 18*2+1      ; 18: CFCB
+  jr DIRLOOP
+
+; Finish DIR: BDONE ends the last
+; row; none listed is NO FILE.
+
+DIRDONE:
+  ld a,(DIRCOL)
+  or a
+  jp nz,BDONE
+  ld de,NOFIL
+  jp ERRMSG
+
 ImageEnd:
-SAVSP     EQU   ImageEnd
+DIRCOL    EQU   ImageEnd
+DIRNCOL   EQU   DIRCOL+1
+SAVSP     EQU   DIRNCOL+1
 PIECE     EQU   SAVSP+2
 STUBPG    EQU   PIECE+2
 LOWPG     EQU   STUBPG+1

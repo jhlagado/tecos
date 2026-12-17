@@ -2,14 +2,14 @@
 ; drive must be A, a default one must
 ; resolve to A. An installed service
 ; owns the prompt in preference to a
-; transient. Neither a different name
-; nor an ordinary COM selects a shell.
+; transient. Check the opened FCB
+; before reading the first record.
 
 tsSelect:
   ld a,(SHOWN+1)    ; resident hook?
   or a
   ret nz         ; it has precedence
-  ld hl,CMDFCB   ; loaded FCB
+  ld hl,CMDFCB   ; opened FCB
   ld a,(hl)      ; explicit drive?
   or a
   jr nz,tsDrive
@@ -20,82 +20,28 @@ tsDrive:
   dec a
   ret nz         ; only A
   inc hl         ; file name
-  ld de,TsFile   ; CMDRUN implies COM
+  ld de,TsFile   ; lookup is COM
   ld b,8         ; padded name
   call tsMatch
   ret nz         ; ordinary COM
-  ld hl,(LOADTOP)   ; record end
-  dec h          ; compare to 0100h
-  ld a,h
-  or l
-  jr z,tsFail    ; empty file
-  call tsMagic   ; file signature
-  ret nz         ; an ordinary COM
-  call tsCheck
-  jr nz,tsFail   ; short or stale
-  ld a,(STPOS)
-  rrca           ; already selected?
-  jr c,tsHeld    ; keep next piece
-  xor a
-  ld (CMDLEN),a  ; discard bare count
-
-tsHeld:
-  ld sp,CSTKTOP  ; discard our caller
-  jr tsReady
-
-; STPOS bit 0 selects the prompt. Keep
-; it clear while reading its file so a
-; BDOS warm boot cannot retry forever.
-
-tsLoad:
+  ld hl,(ARGSTRT)
+  call SKIPSP
+  or a
+  jr nz,tsNamed  ; explicit tool tail
+  call DOSSEQ
+  DB 16          ; close without reading
   ld hl,STPOS
-  res 0,(hl)     ; disarm first
-  ld hl,TsName   ; explicit drive
-  call CMDPARSE  ; fresh FCB
-  call LOADCOM
-  jr c,tsFail    ; open/read failure
-  call tsCheck
-  jr z,tsReady   ; matching shell
+  set 0,(hl)
+  jp STARTED
 
-tsFail:
-  ld hl,STPOS
-  res 0,(hl)     ; keep it off
-  xor a
-  ld (CMDLEN),a  ; drop the suffix
-  ld (CHPOS),a   ; and pending text
-  ld hl,DEFDMA
-  ld (CURDMA),hl    ; default DMA
-  ld hl,TsName+2
-  ld (CMDSTRT),hl   ; omit drive
-  jp BADCMD      ; FF00h, bare CCP
+tsNamed:
+  ld (ARGSTRT),hl
+  call loadBody
+  jp c,BADCMD
+  jp tsEnter
 
 TsFile:   DB    "SHELL   "
 TsName:   DB    "A:SHELL.COM",0
-TsId:     DB    $C9,"TS",2
-
-; Require a full header and the
-; declared end in the final record.
-; Empty files leave old bytes in RAM.
-
-tsCheck:
-  ld hl,(LOADTOP)   ; exclusive end
-  ld de,(TPA+4)  ; end in header
-  or a
-  sbc hl,de      ; record padding
-  ld a,l
-  and $80        ; 0 to 127 bytes
-  or h
-  ret nz         ; out of range
-  ld hl,TPA+11   ; last header byte
-  sbc hl,de
-  sbc a,a        ; FFh if end higher
-  inc a
-  ret nz         ; header too short
-
-tsMagic:
-  ld hl,TPA      ; COM start
-  ld de,TsId
-  ld b,4         ; magic and version
 
 tsMatch:
   ld a,(de)      ; expected byte
@@ -106,31 +52,51 @@ tsMatch:
   djnz tsMatch   ; test B bytes
   ret
 
-; CMDLEN holds the next offset with
+; TsPos holds the next offset with
 ; bit 7 set for &. Zero means no more
 ; pieces. Function 47 replaces the
 ; whole line. An abort drops its tail.
 
-tsReady:
-  ld hl,DEFDMA
-  ld (CURDMA),hl    ; after load
-  ld hl,STPOS
-  set 0,(hl)     ; shell active
+; The interactive COM submits a line
+; by function 47. Normal return from
+; this COM alone means EXIT.
+
+tsQueue:
+  xor a
+  ld (HFLAG),a
   ld hl,CHPOS
-  ld a,(hl)      ; pending operation
-  ld (hl),0      ; consume once
+  ld a,(hl)
+  ld (hl),0
+  ld hl,STPOS
+  bit 1,(hl)
+  res 1,(hl)
+  jr z,tsResume
+  or a
+  jr z,tsLeave
+  rrca
+  jr c,tsTyped   ; already displayed
+  jr tsNext
+
+tsResume:
   bit 1,a
-  jr nz,tsNext   ; drop this line
-  rrca           ; function 47?
+  jr nz,tsNext
+  rrca
   jr nc,tsMore
   xor a
-  ld (STFLAG),a  ; typed origin
-  call tsLead
-  jr z,tsNext    ; empty chain
-  jr tsEcho
+  jr tsLine
+
+tsExit:
+  res 0,(hl)
+  xor a
+  ld (TsPos),a
+  jp STARTED
+
+tsLeave:
+  res 0,(hl)
+  jr tsNext
 
 tsMore:
-  ld a,(CMDLEN)  ; encoded offset
+  ld a,(TsPos)   ; encoded offset
   or a
   jr z,tsNext    ; line finished
   ld hl,CMDTXT
@@ -149,56 +115,122 @@ tsMore:
   jr tsMore      ; test next piece
 
 tsEcho:
-  call tsSplit   ; isolate command
-  ld a,1         ; echo continuation
-  jr tsOffer
-
-; Give the shell the CCP's line
-; buffer, bounded like a LINE call.
-; Its input count lives in the COM.
+  call tsSplit
+  call mlPrompt
+  ld hl,(CMDSTRT)
+  push hl
+  call PUTZ
+  pop hl
+  jp MLSKIP
 
 tsNext:
   xor a
-  ld (CMDLEN),a  ; discard old tail
-  dec a
-  ld (HFLAG),a   ; history for input
-  ld hl,TPA+6
-  call shCall    ; DE points to CMDTXT
-  ld (STFLAG),a  ; save line origin
-  call tsLead    ; skip blanks and !
-  jp z,STARTED   ; empty line
-  call tsSplit   ; first piece
-  xor a          ; already echoed
-
-; Offer one piece. A=0 delegates to
-; the CCP, 1 completes a built-in, 2
-; returns to the bare prompt.
-
-tsOffer:
-  push af        ; echo flag
-  ld a,(STUBAD+1)
-  ld c,a         ; stub page
-  ld a,(SVCHEAD)
-  ld b,a         ; lowest resident
-  ld de,(CMDSTRT)
-  pop af         ; echo if nonzero
-  call TPA+9     ; command callback
-  ld hl,(CMDSTRT)
-  or a
-  jp z,MLSKIP    ; pass to CCP
-  dec a
-  jp z,STARTED   ; completed
-  ld hl,STPOS
-  res 0,(hl)     ; EXIT
+  ld (TsPos),a
+  ld de,CMDTXT
+  call SCRLINE
+  jr nc,tsLine
   xor a
-  ld (CMDLEN),a  ; drop remainder
-  ld hl,0
-  ld (PRGCODE),hl   ; success
-  jp STARTED
+  ld (STFLAG),a
+  ld hl,STPOS
+  bit 0,(hl)
+  jp z,mlInput
+  res 0,(hl)     ; disarm during I/O
+  jr tsLoad
+
+tsLine:
+  ld (STFLAG),a
+  call tsLead
+  jr z,tsNext
+  jr tsEcho
+
+tsTyped:
+  xor a
+  ld (STFLAG),a
+  call tsLead
+  jp z,STARTED
+  call tsSplit
+  ld hl,(CMDSTRT)
+  jp MLSKIP
+
+; Only selected shells reserve short
+; names. Qualified files bypass them.
+; EXIT also drops the rest of a line.
+
+tsTools:
+  ld hl,STPOS
+  bit 0,(hl)
+  ret z
+  ld de,tsWords
+  call ISCMD
+  jr nz,tsWord
+  call SKIPSP
+  or a
+  jp nz,BADCMD
+  ld hl,STPOS
+  jp tsExit
+
+tsWord:
+  ld a,(de)
+  inc de
+  or a
+  jr nz,tsWord
+  ld a,(de)
+  or a
+  ret z
+  call ISCMD
+  jr nz,tsWord
+
+; Internal loads preserve COMVEC.
+; Empty tail selects interactive use.
+
+tsLoad:
+  ld hl,TsName
+  call CMDPARSE
+  call LOADCOM
+  jr c,tsFail
+  ld hl,STPOS
+  bit 0,(hl)
+  jr nz,tsEnter
+  ld (hl),$83    ; selected, foreground
+  ld a,$FF
+  ld (HFLAG),a
+  ld hl,TsName+11
+  ld (ARGSTRT),hl
+
+tsEnter:
+  ld hl,(LOADTOP)
+  dec h
+  ld a,h
+  or l
+  jr z,tsFail    ; never enter stale RAM
+  call PREPPAGE
+  ld sp,CSTKTOP
+  ld hl,WBOOT
+  push hl
+  ld a,(STUBAD+1)
+  ld c,a
+  ld a,(SVCHEAD)
+  ld b,a
+  ld hl,(LOADTOP)
+  jp TPA
+
+tsFail:
+  ld a,$80
+  ld (STPOS),a
+  ld hl,DEFDMA
+  ld (CURDMA),hl
+  ld hl,TsName+2
+  ld (CMDSTRT),hl
+  jp BADCMD
+
+tsWords:
+  DB "EXIT",0,"DIR",0,"CLS",0
+  DB "COPY",0,"REN",0,"DEL",0
+  DB "ERA",0,"TYPE",0,"SERVICES",0,0
 
 tsLead:
   xor a
-  ld (CMDLEN),a  ; no suffix yet
+  ld (TsPos),a   ; no suffix yet
   ld hl,CMDTXT
 
 tsSkip:
@@ -299,5 +331,5 @@ tsTail:
   or b           ; offset and flag
 
 tsEnd:
-  ld (CMDLEN),a  ; save for next call
+  ld (TsPos),a   ; save for next call
   ret

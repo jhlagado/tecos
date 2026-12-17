@@ -61,7 +61,9 @@ export function pendingSayFailure(m, image) {
   };
   const step = m.step.bind(m);
   m.step = () => {
-    if (m.pc === 0x100) {
+    // The interactive shell also starts at 0100h and submits its next
+    // line through warm boot. Only its foreground bit exempts that entry.
+    if (m.pc === 0x100 && !(m.read(m.sym("STPOS")) & 2)) {
       assert.deepEqual(Uint8Array.from({ length: SAY.bytes.length }, (_, i) => m.read(0x100 + i)), Uint8Array.from(SAY.bytes), "the actual program entry has the compiled write fixture");
       publicContext(m); programEntries++;
       if (!armed) { assert.equal(state(m).queue.length, 0); armed = true; }
@@ -72,7 +74,7 @@ export function pendingSayFailure(m, image) {
       const snapshot = state(m); assertOwned(snapshot);
       assert.equal(sha(image), sha(original)); acknowledgements.push(snapshot);
     }
-    if (armed && m.pc === m.sym("WBOOTR")) {
+    if (armed && refusing && m.pc === m.sym("WBOOTR")) {
       const snapshot = state(m); assertOwned(snapshot); warms.push(snapshot);
     }
     return step();

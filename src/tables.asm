@@ -77,14 +77,10 @@ KEYTAB: DB "ECHO",0
   DW CMDPAU
   DB "CD",0
   DW RCMDCD
-  DB "DIR",0
-  DW CMDDIR
   DB "CON",0
   DW CMDCON
   DB "UNLOAD",0
   DW CMDUNL
-  DB "CLS",0
-  DW cmdCls
   DB 0
 
 ; Services in abi.inc order: TN_INFO to

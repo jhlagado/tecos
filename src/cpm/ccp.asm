@@ -144,6 +144,14 @@ CCPRDY:
 ; enter MAINLOOP directly.
 
 STARTED:
+  ld a,(STPOS)
+  bit 1,a        ; interactive return?
+  jr z,mlBreak
+  ld a,(CHPOS)
+  rrca           ; submitted a line?
+  jr c,MAINLOOP  ; dispatch owns CRLF
+
+mlBreak:
   call LCDMINE   ; the LCD the console,
   call z,LCFRESH ; on a fresh row:
   jr z,MAINLOOP  ; no new line
@@ -152,18 +160,8 @@ STCRLF:
   ld de,CRLFMSG
   call PUTSTR
 
-; Take the next line. MAINLOOP resets
-; SP=CSTKTOP; SAVEDRV puts the drive at
-; 0004h. A shell holding the hook
-; supplies the line and its origin
-; through SHLINE. Otherwise print the
-; drive and >, clear CHPOS, and take a
-; function 47 line (CHPOS bit 0), then
-; the script's next line, echoed, then
-; a typed line through BDOS 10 on
-; CMDBUF. STFLAG is the script's origin
-; for its line (FFh for STARTUP.CMD),
-; else 0.
+; The resident hook owns its lines.
+; Otherwise resume the ROM queue.
 
 MAINLOOP:
   ld sp,CSTKTOP  ; discard leftover
@@ -185,45 +183,23 @@ MLREAD:
   jr MLSKIP
 
 MLBARE:
-  ld a,(STPOS)
-  rrca           ; transient selected?
-  jp c,tsLoad    ; restore its image
-  ld a,(CURDSK)  ; the current drive
+  jp tsQueue
+
+mlPrompt:
+  ld a,(CURDSK)
   ld e,a
-  call drvVol   ; as d:NAME
+  call drvVol
   ld e,'>'
-  call PUTCHAR   ; prompt terminator
-  ld hl,CHPOS    ; a function 47 line
-  ld a,(hl)      ; runs whole, as one
-  ld (hl),0      ; command; the flags
-  rrca           ; clear at this prompt
-  jr c,MLCHN
-  ld de,CMDTXT
-  call SCRLINE   ; the script's line
-  jr nc,MLCH0    ; A: its origin
-  xor a
-  ld (STFLAG),a  ; typed origin
-  dec a          ; Up and Down
-  ld (HFLAG),a   ; for this line alone
+  jp PUTCHAR
+
+mlInput:
+  call mlPrompt
+  ld a,$FF
+  ld (HFLAG),a
   ld de,CMDBUF
-  ld c,10        ; 10: counted input
+  ld c,10
   call BDOS
   jr MLGOT
-
-; Echo the function 47 line or the
-; script's line at CMDTXT to its zero,
-; then run it.
-
-MLCHN:
-  xor a          ; typed origin
-
-MLCH0:
-  ld (STFLAG),a  ; the line's origin
-  ld hl,CMDTXT
-  push hl
-  call PUTZ      ; echoed
-  pop hl
-  jr MLSKIP
 
 ; The zero-ended text at HL. Returns HL
 ; at the zero.
@@ -241,12 +217,12 @@ PUTZ:
 
 MLGOT:
   ld hl,CMDLEN
-  ld e,(hl)      ; counted line length
+  ld e,(hl)
   ld d,0
   inc hl
-  add hl,de      ; CMDTXT+(CMDLEN)
-  ld (hl),d      ; append own zero
-  ld hl,CMDTXT
+  add hl,de
+  ld (hl),d
+  jp tsTyped
 
 MLSKIP:
   call SKIPSP
@@ -338,11 +314,9 @@ TOSTART:
 
 SHLINE:
   ld hl,STPOS
-  bit 0,(hl)     ; replacing SHELL.COM?
-  jr z,shInput
   ld (hl),$80    ; resident takes over
   xor a
-  ld (CMDLEN),a  ; cancel old chain
+  ld (TsPos),a  ; drop any ROM tail
 
 shInput:
   ld hl,HFLAG
@@ -401,6 +375,7 @@ SAVEDRV:
 ; name before SVC/COM dispatch.
 
 NOTDRIVE:
+  call tsTools   ; before output CRLF
   ld de,CRLFMSG  ; command output
                  ; newline
   call PUTSTR
@@ -632,9 +607,6 @@ COMNONE:
 ; execution entry by it.
 
 CMDRUN:
-  ld a,(CMDFCB+1)
-  cp 'S'         ; possible SHELL.COM
-  call z,tsSelect
   ld hl,TPA      ; transient entry
 
 CMDRN1:
@@ -776,9 +748,15 @@ PRTGO:
 ; follow the result path.
 
 FINDCOM:
+  call openCmd
+  ret c
+  call tsSelect  ; may arm and leave
+  jr loadBody
+
 LOADCOM:
   call openCmd
   ret c
+loadBody:
   ld hl,TPA      ; TPA first record
 
 LOADLOOP:
