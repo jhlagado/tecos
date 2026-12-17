@@ -38,6 +38,7 @@ edit:
   xor a
   ld (Wrote),a   ; nothing written
   ld (Own),a     ; no NAME.$$$ made
+  ld (Pend),a    ; no rename to finish
   call load      ; CY: A its note
   call nc,file   ; CY: A its note
   call nc,run    ; A: the result's note

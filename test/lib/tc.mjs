@@ -260,3 +260,83 @@ export function lowered(m, ceiling, line = "TC") {
 
 /** Run M until TC returns to its caller, with the caller's SP back. */
 export const returned = (m, e) => m.runUntil(() => m.pc === e.back && m.cpu.cpu.sp === e.sp + 2, 5_000_000, "TC's return");
+
+// KG-TC4C: the file operation keys and panel state, shared by the operation tests.
+
+/** Fn with 2, 5, 6 and 8: rename, copy, move and delete. */
+export const FKEY = { F2: 0x15, F5: 0x18, F6: 0x19, F8: 0x1b };
+
+/** Like press, with room for a long operation. */
+export function hit(m, key, mod) {
+  const kblast = m.sym("KBLAST");
+  if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, true);
+  m.tec1g.applyMatrixKey(key >> 3, key & 7, true);
+  m.runUntil(() => m.read(kblast) === key, 50_000_000, `key ${key}`);
+  m.tec1g.applyMatrixKey(key >> 3, key & 7, false);
+  if (mod !== undefined) m.tec1g.applyMatrixKey(mod >> 3, mod & 7, false);
+  m.runUntil(() => waiting(m), 4_000_000_000, `TC after key ${key}`);
+}
+
+/** Panel N's marked file numbers, from its 64-byte map. */
+export function marks(m, n) {
+  const at = tcSym(n ? "MRK1" : "MRK0"), out = [];
+  for (let i = 0; i < 512; i += 1) if (m.read(at + (i >> 3)) & (1 << (i & 7))) out.push(i);
+  return out;
+}
+
+/** Panel N's cursor and top row. */
+export function panel(m, n) {
+  const base = tcSym(n ? "PAN1" : "PAN0");
+  const w = (o) => m.read(base + o) | (m.read(base + o + 1) << 8);
+  return { cursor: w(tcSym("PCUR")), top: w(tcSym("PTOP")) };
+}
+
+/** Panel N's file names in listed order. */
+export function names(m, n) {
+  const base = tcSym(n ? "PAN1" : "PAN0");
+  const count = m.read(base + tcSym("PCNT")) | (m.read(base + tcSym("PCNT") + 1) << 8);
+  const tab = m.read(base + tcSym("PTAB")) | (m.read(base + tcSym("PTAB") + 1) << 8);
+  return Array.from({ length: count }, (_, i) => {
+    const raw = String.fromCharCode(...Array.from({ length: 11 }, (_, k) => m.read(tab + 14 * i + k)));
+    const ext = raw.slice(8).trim();
+    return raw.slice(0, 8).trim() + (ext ? `.${ext}` : "");
+  });
+}
+
+/** Panel N's marked file names and the name under its cursor. */
+export const state = (m, n) => ({ marks: marks(m, n).map((i) => names(m, n)[i]), cursor: names(m, n)[panel(m, n).cursor] });
+
+/** Drive D's files on the host, each name with its bytes. */
+export function filesOf(image, d) {
+  const v = volume(image, d);
+  return Object.fromEntries(v.list().map((f) => [f.name, Buffer.from(v.read(f.name))]));
+}
+
+/** Reset M, run to the prompt and start TC again. */
+export function reboot(m) {
+  m.reset();
+  m.runUntil(() => m.ready(), 400_000_000, "the prompt after a reset");
+  launch(m);
+}
+
+/** Before TC starts on M, protect drive D (0 A:) with BDOS 28, then select A: again. */
+export function protect(m, d) {
+  enter(m);
+  const code = [0x1e, d, 0x0e, 14, 0xcd, 5, 0, 0x0e, 28, 0xcd, 5, 0, 0x1e, 0, 0x0e, 14, 0xcd, 5, 0, 0xc3, 0, 1];
+  code.forEach((v, i) => m.write(0x80 + i, v));
+  m.cpu.cpu.pc = 0x80;
+  settle(m);
+}
+
+/** A row of the bottom line: a note, then any batch count at the right. */
+export const noteRow = (text, count = "") => ` ${text.padEnd(10)}`.padEnd(20 - count.length) + count;
+
+/** Bytes 0 to N-1 in a pattern that differs in every record and holds every value. */
+export const data = (n, salt = 0) => Uint8Array.from({ length: n }, (_, i) => (i * 7 + (i >> 7) * 13 + salt) & 0xff);
+
+/** Rename entry NAME's bytes on drive D directly in IMAGE's directory, e.g. to plant a ?. */
+export function plant(image, d, name, raw) {
+  const v = volume(image, d);
+  const key = Buffer.from(raw, "latin1");
+  for (const e of v.find(name).entries) v.entry(e.index).set(key, 1);
+}

@@ -1,7 +1,7 @@
 // KG-TC4A: Tec Commander's verified single copy. TC.COM, built by TAS, on
 // the ROM's LCD console with the matrix keyboard. F5 names the file and both
 // volumes and waits for Enter or Escape. It copies the one marked file, or the
-// current one, declines more than one mark and refuses the same volume, a
+// current one, asks once for more than one mark and refuses the same volume, a
 // read-only destination, a changed source or volume and any existing name or
 // scratch name, hidden ones too, with nothing written. A copy goes to
 // NAME.$$$, is closed, flushed, compared record by record with both ends of
@@ -111,7 +111,7 @@ function reboot(m) {
   launch(m);
 }
 
-test("F5 names the file and both volumes, Escape writes nothing and more than one mark is declined", () => {
+test("F5 names the file and both volumes, Escape writes nothing and two marks ask for a batch", () => {
   const image = card();
   const m = tcMachine(image);
   launch(m);
@@ -126,7 +126,8 @@ test("F5 names the file and both volumes, Escape writes nothing and more than on
   press(m, KEY.SPACE);
   press(m, KEY.SPACE); // EMPTY and NOTE marked
   f5(m);
-  assert.equal(rows(m)[3], note("Many marks"), "batches wait for KG-TC4C");
+  assert.equal(rows(m)[0], "Copy 2 files".padEnd(20), "a batch of two");
+  hit(m, KEY.ESC);
   assert.deepEqual(marks(m, 0), [0, 1], "both marks kept");
   press(m, KEY.UP);
   press(m, KEY.SPACE); // NOTE unmarked: one mark, the cursor on BIN
@@ -382,7 +383,7 @@ test("F5 review: software protection survives a refusal and retry", () => {
   quit(m);
 });
 
-test("F5 review: the mark count cannot wrap at 256, 257 or 512", () => {
+test("F5 review: the mark count cannot wrap at 256, 257 or 512, and the question shows it", () => {
   const files = fullDirectory();
   const m = tcMachine(card({ geometry: "G8M", files }));
   launch(m);
@@ -392,7 +393,9 @@ test("F5 review: the mark count cannot wrap at 256, 257 or 512", () => {
     // Isolate the counter from the cost of hundreds of matrix inputs.
     for (let i = 0; i < 64; i++) m.write(tcSym("MRK1") + i, (1 << Math.max(0, Math.min(8, count - i * 8))) - 1);
     f5(m);
-    assert.equal(rows(m)[3], note("Many marks"));
+    assert.equal(rows(m)[0], `Copy ${count} files`.padEnd(20));
+    hit(m, KEY.ESC);
+    assert.equal(rows(m)[3], note("Cancelled"));
     assert.equal(marks(m, 1).length, count);
   }
   quit(m);

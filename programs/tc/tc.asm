@@ -1,17 +1,20 @@
-; TC.COM, Tec Commander. F5 copies a
-; file between two volumes on
-; the 20 x 4 LCD. Up and Down move. Fn
-; with them pages, Fn with Left and
-; Right goes to the first and last
-; file. Space marks and advances, Shift
-; with Up or Down marks a range and
-; Escape clears the marks. Tab swaps
-; panels, Left and Right pick one. F7
-; picks a panel's volume. F3 views and
-; F4 edits the current file through
-; TCEDIT.OVL, where Ctrl-S saves it. F5
-; copies one file to the other panel.
-; F10 quits. A directory that fails to
+; TC.COM, Tec Commander. It renames,
+; copies, moves and deletes files on
+; two volumes on the 20 x 4 LCD. Up and
+; Down move. Fn with them pages, Fn
+; with Left and Right goes to the first
+; and last file. Space marks and
+; advances, Shift with Up or Down marks
+; a range and Escape clears the marks.
+; Tab swaps panels, Left and Right pick
+; one. F7 picks a panel's volume. F3
+; views and F4 edits the current file
+; through TCEDIT.OVL, where Ctrl-S
+; saves it. F2 renames a file, F5
+; copies and F6 moves the marked files
+; or the current one to the other
+; panel and F8 deletes them. F10
+; quits. A directory that fails to
 ; read shows Read error and nothing of
 ; what was read. Picking that panel
 ; again reads it again.
@@ -54,6 +57,9 @@ KF3       EQU   $89
 KF4       EQU   $8A
 KF7       EQU   $8B
 KF5       EQU   $97
+KF2       EQU   $98
+KF6       EQU   $99
+KF8       EQU   $9A
 SHIFT     EQU   12
 KSUP      EQU   KUP+SHIFT
 KSDN      EQU   KDOWN+SHIFT
@@ -193,6 +199,8 @@ start:
   call BDOS
   xor a
   ld (AncOn),a   ; no range
+  ld (Pend),a    ; no split rename
+  ld (Place),a   ; renew: the first
   call pick      ; the first panel
 
 ; Draw, then act on one key. Any key
@@ -205,6 +213,7 @@ main:
   call getKey
   ld hl,0
   ld (Shown),hl  ; and Left
+  ld (Left1),hl  ; and Bat
   cp KSUP
   jr z,.key
   cp KSDN
@@ -1081,13 +1090,14 @@ div10:
 ; Ten bytes of note A to DE.
 
 note:
-  ld c,a
-  add a,a
-  add a,a
-  add a,c
-  add a,a        ; ten bytes each
   ld l,a
   ld h,0
+  ld b,h
+  ld c,l
+  add hl,hl
+  add hl,hl
+  add hl,bc
+  add hl,hl      ; ten bytes each
   ld bc,Notes
   add hl,bc
   ld bc,10
@@ -1286,12 +1296,12 @@ getKey:
 .plain:
   ld a,b
   ld hl,FinTab
-  ld b,8
+  ld b,9
   cp '~'
   jr nz,.look
   ld a,(KeyNum)
   ld hl,TilTab
-  ld b,5
+  ld b,7
 
 .look:
   cp (hl)
@@ -1462,8 +1472,14 @@ KeyTab:   DB    SPACE
   DW f3Key
   DB KF4
   DW f4Key
+  DB KF2
+  DW renKey
   DB KF5
   DW copyKey
+  DB KF6
+  DW moveKey
+  DB KF8
+  DW delKey
   DB KF7
   DW volKey
   DB KF10
@@ -1486,9 +1502,11 @@ FinTab:   DB    "A",KUP,"B",KDOWN
   DB "C",KRIGHT,"D",KLEFT
   DB "H",KHOME,"F",KEND
   DB "R",KF3,"S",KF4
+  DB "Q",KF2
 TilTab:   DB    5,KPGUP,6,KPGDN
   DB 18,KF7,21,KF10
-  DB 15,KF5
+  DB 15,KF5,17,KF6
+  DB 19,KF8
 Sig:      DB    "TNA"
 Notes:    DB    "Reading   "
   DB "No files  "
@@ -1519,4 +1537,5 @@ VolMsg:   DB    "TC: no volume"
 %INCLUDE "tcsel.asm"
 %INCLUDE "tcvol.asm"
 %INCLUDE "tcsave.asm"
+%INCLUDE "tcops.asm"
 %INCLUDE "tcws.inc"

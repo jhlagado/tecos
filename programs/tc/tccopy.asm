@@ -1,19 +1,18 @@
-; TC's single copy, included by tc.asm
-; after its notes, whose table these
-; continue. F5 copies the active
-; panel's one marked file, or its
-; current file, to the other panel's
-; volume under the same name. More
-; than one mark is declined. Nothing
-; is overwritten and the source is
-; only read.
+; TC's verified copy of one file,
+; included by tc.asm after its notes,
+; whose table these continue. F5 and
+; F6 copy each file of a batch here,
+; to the other panel's volume under
+; the same name. Nothing is overwritten
+; and the source is only read.
 ;
-; After Enter on the confirmation TC
-; checks both volumes, the user, the
-; listed size, a writable destination
-; and that neither NAME.EXT nor
-; NAME.$$$ is there, hidden or not.
-; It writes NAME.$$$, closes and
+; TC checks both volumes, the user,
+; the listed size, a name without ?,
+; a writable destination and that
+; neither NAME.EXT nor NAME.$$$ is
+; there, hidden or not. A move also
+; needs a writable source volume and
+; file. TC writes NAME.$$$, closes and
 ; flushes it, compares every record
 ; and both ends with the source, then
 ; renames it and flushes again. A
@@ -26,7 +25,9 @@
   DB "Dir full  Disk full "
   DB "Write failBad copy  "
   DB "Split nameCopied    "
-  DB "Saved     "
+  DB "Saved     Moved     "
+  DB "Deleted   Renamed   "
+  DB "Bad name  "
 
 NMANY     EQU   14
 NSAMEF    EQU   15
@@ -38,6 +39,10 @@ NWRIT     EQU   20
 NBAD      EQU   21
 NSPLIT    EQU   22
 NCOPY     EQU   23
+NMOVED    EQU   25
+NDELD     EQU   26
+NRENAM    EQU   27
+NBADN     EQU   28
 
 ; Records the buffer at WsEnd must
 ; hold: the copy's chunks and later
@@ -45,93 +50,46 @@ NCOPY     EQU   23
 
 NEED      EQU   (CAP+1)*11/128+1
 
-; F5: ask, copy, then DMA 0080h, IX
-; the active panel and the note.
-
-copyKey:
-  call panLd
-  ld a,d
-  or e
-  ret z          ; no current file
-  call one       ; (Src): the file
-  ld a,NMANY
-  jr nc,.note    ; batches: later
-  call ask
-  ld a,NCANC
-  call nc,copy   ; A: its note
-  push af
-  ld de,DEFDMA
-  ld c,26
-  call dosCall
-  call act
-  pop af
-
-.note:
-  ld (Shown),a
-  ret
-
-; (Src): the only marked file or, with
-; none marked, the cursor's. NC: more
-; than one.
-
-one:
-  call panLd
-  ld (Src),hl    ; the cursor's
-  ld l,(ix+PMRK)
-  ld h,(ix+PMRK+1)
-  ld de,0        ; file number
-  ld c,e         ; marks found
-
-.byte:
-  ld a,(hl)
-  ld b,8
-
-.bit:
-  rra
-  jr nc,.next
-  inc c
-  bit 1,c
-  jr nz,.many    ; stop at two
-  ld (Src),de    ; a marked file
-
-.next:
-  inc de
-  djnz .bit
-  inc hl
-  ld a,d
-  cp CAP/256
-  jr nz,.byte    ; all 64 bytes
-  scf            ; none or one
-  ret
-
-.many:
-  or a           ; NC
-  ret
-
-; Show the file, both volumes and the
-; choice. NC: Enter, CY: Escape.
+; Show the operation, its file or
+; count and its volumes. NC: Enter,
+; CY: Escape.
 
 ask:
   call clrScr
-  ld hl,CpMsg
+  ld a,(Op)
+  ld l,a
+  add a,a
+  add a,l
+  add a,a        ; six bytes each
+  ld l,a
+  ld h,0
+  ld bc,Verbs
+  add hl,bc
   ld de,Scr
-  ld bc,4
-  ldir           ; Copy
+  ld b,6
+  call copyNs    ; the verb
   inc de
-  push de
-  ld hl,(Src)
-  call entAddr
-  pop de
-  call nameAt
-  ld hl,CpMsg+4
+  call what
+  ld hl,CpMsg
+  ld a,(Op)
+  cp 2
+  jr c,.from
+  ld hl,CpMsg+8  ; on
+
+.from:
   ld de,Scr+20
-  call .vol      ; from
+  call volTag    ; from, or on
+  ld a,(Op)
+  cp 2
+  jr nc,.yes     ; one volume
   push hl
   call other
   pop hl
   ld de,Scr+40
-  call .vol      ; to
+  call volTag    ; to
   call act
+
+.yes:
   ld hl,AskMsg+15
   ld de,Scr+60
   ld bc,17
@@ -150,7 +108,7 @@ ask:
 ; Four bytes from HL to DE, then IX's
 ; drive and label. HL moves on four.
 
-.vol:
+volTag:
   ld bc,4
   ldir
   push hl
@@ -159,6 +117,52 @@ ask:
   pop hl
   call volName
   pop hl
+  ret
+
+; At DE the name of (Src) or, for more
+; than one, the count and files.
+
+what:
+  ld hl,(Total)
+  dec hl
+  ld a,h
+  or l
+  jr nz,.many
+  push de
+  ld hl,(Src)
+  call entAddr
+  pop de
+  jp nameAt
+
+.many:
+  ex de,hl       ; HL: the first cell
+  ld de,(Total)
+  ld (NumV),de
+  xor a
+  ld (NumV+2),a
+  inc hl         ; one digit
+  ld a,d
+  or a
+  jr nz,.three   ; 256 or more
+  ld a,e
+  cp 10
+  jr c,.put
+  inc hl
+  cp 100
+  jr c,.put
+  dec hl
+
+.three:
+  inc hl
+  inc hl
+
+.put:
+  push hl
+  call putNum
+  pop de
+  ld hl,Files
+  ld bc,6
+  ldir
   ret
 
 ; Copy (Src) of the active panel to
@@ -191,6 +195,18 @@ copy:
   ld (Sd),a
   call ident
   jr nz,.gone
+  ld a,(Op)
+  or a
+  jr z,.vol      ; a copy only reads
+  ld a,(Desc+13)
+  rra
+  ld a,NRO
+  ret c          ; the source's too
+  call softRO
+  ld a,NRO
+  ret c
+
+.vol:
   ld a,(Pan0+PIDX)
   ld hl,Pan1+PIDX
   cp (hl)
@@ -209,9 +225,19 @@ copy:
   ld hl,Tmp
   ld de,Dollar
   call alt       ; NAME.$$$ or $$0
-  call srcOpen
+  call wild
+  call nc,srcOpen
   pop hl
   ret c          ; A: its note
+  ld a,(Op)
+  or a
+  jr z,.size
+  ld a,(Fcb+9)
+  rla            ; T1: a read-only file
+  ld a,NRO
+  ret c
+
+.size:
   ld bc,11
   add hl,bc      ; the listed end
   push hl
@@ -267,6 +293,8 @@ dstErr:
 ; chunks read from the source.
 
 make:
+  ld a,1
+  ld (Touch),a   ; panels read again
   call mkTmp
   jp c,cpFail
 
@@ -340,7 +368,6 @@ make:
   call next      ; NAME.$$$'s record
   pop hl
   or a
-  ld a,NBAD
   jr nz,.bad
   ld de,DEFDMA
   ld b,128
@@ -355,6 +382,7 @@ make:
 
 .bad:
   pop bc
+  ld a,NBAD      ; A: a byte or result
   jr cpFail
 
 .ends:
@@ -396,11 +424,6 @@ make:
   ld a,NWRIT
   jr c,cpFail
   jr z,cpFail
-  ld hl,(Src)
-  call markAt
-  cpl
-  and (hl)
-  ld (hl),a      ; done: unmarked
   ld a,NCOPY
   jr keep
 
@@ -432,29 +455,29 @@ cpFail:
   jr z,keep
   ld a,NSPLIT
 
-; Note A, after the other panel is
-; read again with its marks and
-; cursor found by name. Unread or
-; failed, it reads when shown.
+; Note A, the DMA at 0080h again.
 
 keep:
   push af
   ld de,DEFDMA
   ld c,26
   call dosCall
-  call other
-  call renew
   pop af
   ret
 
 ; Read IX's panel again, its marks and
 ; cursor found by name through WsEnd.
+; A cursor whose name went goes to the
+; first file, or with (Place) set keeps
+; its place or the last file. Unread or
+; failed, a panel reads when shown.
 
 renew:
   ld a,(ix+PSCN)
   dec a
   ret nz         ; not read
   call panLd
+  ld (OldC),hl
   or a
   sbc hl,bc
   ld (Off),hl    ; the cursor's row
@@ -521,7 +544,24 @@ renew:
 .cur:
   ld de,WsEnd
   call look
-  ret c          ; gone: the first
+  jr nc,.at      ; found by name
+  ld a,(Place)
+  or a
+  ret z          ; the first
+  ld e,(ix+PCNT)
+  ld d,(ix+PCNT+1)
+  ld a,d
+  or e
+  ret z          ; no files
+  ld hl,(OldC)
+  or a
+  sbc hl,de
+  add hl,de
+  jr c,.at       ; its place
+  ex de,hl
+  dec hl         ; the last
+
+.at:
   push hl
   ld de,(Off)
   or a
@@ -787,29 +827,62 @@ other:
   ld ix,Pan0
   ret
 
-; Row 2 names a copy's leftover: Left
-; when the search found NAME.$$$,
-; Check when it failed.
+; Rows 2 and 1 name what Left and
+; Left1 say is left, and a batch's
+; count ends row 3. Each holds the
+; drive + 1 in bits 0 to 4 and its
+; label in bits 5 and 6: Left and New
+; name Tmp, Kept and Old Nm. Bit 7:
+; Check, its search failed.
 
 remains:
-  ld a,(Left)
+  ld a,(Bat)
   or a
-  ret z
-  ld hl,Scr+40
+  call nz,tally1
+  ld a,(Left1)
+  ld de,Scr+20
+  call .slot
+  ld a,(Left)
+  ld de,Scr+40
+
+.slot:
+  or a
+  ret z          ; nothing
+  ld c,a
+  ld h,d
+  ld l,e
   ld b,20
+  push de
   call fill
-  ld hl,LeftMsg
+  pop de
+  ld hl,LeftMsg+20
+  ld a,c
   rla
-  jr nc,.msg
-  ld hl,LeftMsg+5
+  jr c,.msg      ; Check
+  ld a,c
+  and $60
+  rrca
+  rrca
+  rrca
+  ld l,a
+  rrca
+  rrca
+  add a,l        ; five bytes each
+  ld l,a
+  ld h,0
+  push bc
+  ld bc,LeftMsg
+  add hl,bc
+  pop bc
 
 .msg:
-  ld de,Scr+40
+  push bc
   ld bc,5
   ldir
+  pop bc
   inc de
-  ld a,(Left)
-  and $7F
+  ld a,c
+  and $1F
   add a,'A'-1
   ld (de),a
   inc de
@@ -817,8 +890,71 @@ remains:
   ld (de),a
   inc de
   ld hl,Tmp
+  bit 5,c
+  jr z,.nm
+  ld hl,Nm
+
+.nm:
   jp nameAt
 
-CpMsg:    DB    "Copyfromto  "
-LeftMsg:  DB    "Left Check"
+; (Did)/(Total) at row 3's end.
+
+tally1:
+  ld hl,(Total)
+  ld (NumV),hl
+  xor a
+  ld (NumV+2),a
+  ld hl,Scr+80
+  call putNum
+  dec hl
+  ld (hl),'/'
+  push hl
+  ld hl,(Did)
+  ld (NumV),hl
+  pop hl
+  jp putNum
+
+; Slot DE names what a search on Dd
+; finds for label A: Tmp for Left and
+; New, Nm for Kept and Old. NZ: found,
+; or Check when the search failed.
+
+leftOf:
+  push de
+  push af
+  ld hl,Tmp
+  bit 5,a
+  jr z,.seek
+  ld hl,Nm
+
+.seek:
+  call seek      ; CY failed, NZ found
+  pop bc         ; B: the label
+  pop de
+  jr c,.chk
+  ld a,0
+  jr z,.put      ; not there
+  ld a,b
+  jr .drv
+
+.chk:
+  ld a,b
+  or $80
+
+.drv:
+  ld c,a
+  ld a,(Dd)
+  inc a
+  or c
+
+.put:
+  ld (de),a
+  or a
+  ret
+
+CpMsg:    DB    "fromto  on  "
+LeftMsg:  DB    "Left Kept New  Old  "
+  DB "Check"
+Verbs:    DB    "Copy  Move  Delete"
+Files:    DB    " files"
 
