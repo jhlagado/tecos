@@ -558,6 +558,11 @@ function check(r, old, next) {
     if (!list.some((s) => s.role === "Check")) assert.deepEqual(roles(again).map((s) => s.name), list.map((s) => s.name), "the retry names the same files");
     assert.equal(r.retry.writes, 0, "the refused retry wrote nothing");
     judge(image, list, old, next);
+    const retryList = roles(again);
+    for (const { name, role } of list) {
+      if (role !== "Check") assert.equal(retryList.find(s => s.name === name)?.role, role, name);
+    }
+    judge(image, retryList, old, next);
   }
   intact(image);
   return `${screen[0].trim()}: ${list.map((s) => `${s.role} ${s.name}`).join(", ")}`;
@@ -596,3 +601,33 @@ test("writes refused from each directory write of a two-extent save, including p
   assert.ok(outcomes.some((o) => /Split name backup: Old NOTE.TXT, Old NOTE.BAK, New NOTE.\$\$\$/.test(o)), "the old file split by its rename");
   assert.ok(outcomes.some((o) => /Split name rename: New NOTE.TXT, Old NOTE.BAK, New NOTE.\$\$\$/.test(o)), "the new file split by its rename");
 });
+
+for (const refusal of ["Changed", "Read-only"]) {
+  test(`Ctrl-S after failed cleanup and ${refusal} refuses without deleting`, () => {
+    const image = card({ "NOTE.TXT": textFile("old\n") });
+    const m = tcMachine(image);
+    launch(m);
+    press(m, KEY.TAB);
+    pick(m, "NOTE.TXT");
+    f4(m);
+    type(m, "z");
+    const w = cardWrites(m, 1);
+    ctrlS(m);
+    assert.equal(rows(m)[0], pad("Write fail close"));
+    assert.equal(m.read(tcSym("OWN")), 1);
+    w.heal();
+    key(m, KEY.SPACE);
+    const id = tcSym("PAN1") + tcSym("PID");
+    if (refusal === "Changed") m.write(id, m.read(id) ^ 1);
+    else m.write(tcSym("INITRO"), 2);
+    const before = image.slice();
+    const retry = ctrlS(m);
+    assert.equal(rows(m)[0], pad(refusal.padEnd(11) + "check"));
+    assert.equal(retry.bdos[19], undefined);
+    assert.equal(retry.writes, 0);
+    assert.deepEqual(image, before);
+    key(m, KEY.SPACE);
+    assert.ok(inOverlay(m));
+    assert.equal(rows(m)[3], KEPT);
+  });
+}

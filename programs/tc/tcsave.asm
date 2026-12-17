@@ -285,6 +285,8 @@ store:
 svFail:
   push af
   ld a,(Stage)
+  and $7F
+  jr z,.show     ; no cleanup on refusal
   cp 2
   call z,seal    ; part written
   ld a,(Own)
@@ -303,7 +305,20 @@ svFail:
   bit 7,(hl)
   res 7,(hl)     ; checking
   jr nz,.top     ; another volume
-  ld e,(hl)
+  ld a,(hl)
+  cp 5
+  jr c,.prior
+  ld (Wrote),a   ; keep rename stage
+  jr .roles
+
+.prior:
+  ld a,(Wrote)   ; retry after rename?
+  cp 5
+  jr nc,.roles   ; same files remain
+  ld a,(hl)
+
+.roles:
+  ld e,a
   ld d,0
   ld hl,Roles
   add hl,de
