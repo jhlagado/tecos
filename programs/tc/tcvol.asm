@@ -10,8 +10,8 @@
 ; it, or, asked first, in place of a
 ; listed volume on a drive other than
 ; A:, TC's own or the other panel's.
-; The list lives where TCEDIT.OVL loads
-; and lasts until F7 returns.
+; The list lives where a file's text
+; loads and lasts until F7 returns.
 
 volKey:
   xor a          ; from the first

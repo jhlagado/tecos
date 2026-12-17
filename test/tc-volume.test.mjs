@@ -15,7 +15,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createContainer } from "../tools/lib/container.mjs";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, OVL, TC, enter as enterTC, settle, bytes, inOverlay, launch, measure, press, quit, repeat, rows, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, TC, enter as enterTC, settle, bytes, inEditor, launch, measure, press, quit, repeat, rows, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const F7 = 0x1a; // Fn with 7
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -455,7 +455,7 @@ test("KE-482 with no drive left: a cancelled replacement after the probe leaves 
 test("KE-482 on TC's own drive: after the probe finds C: taken the next read from B:, the editor's, reads B:'s volume", () => {
   const extra = Array.from({ length: 12 }, (_, i) => ({ geometry: "G1M", label: `V${i}` }));
   const late = { geometry: "G1M", label: "LATE", mount: "C", files: { "L.TXT": bytes(128) } };
-  const own = { ...WORK, files: { ...files(3), "TCEDIT.OVL": OVL } };
+  const own = { ...WORK, files: files(3) };
   const m = tcMachine(card([SYSTEM, own, LONG, ...extra, late], { drives: 3, tcOn: "B" }));
   launch(m, "B:TC");
   press(m, KEY.TAB); // B: read last, so the BDOS is bound to it
@@ -475,7 +475,7 @@ test("KE-482 on TC's own drive: after the probe finds C: taken the next read fro
   enter(m);
   assert.equal(rows(m)[3], " No drive           ", "B: is TC's, C: not listed, D: has no slot");
   press(m, KEY.F3, KEY.FN, waiting);
-  assert.ok(inOverlay(m), `TCEDIT.OVL found on B: ${JSON.stringify(rows(m))}`);
+  assert.ok(inEditor(m), `a file of B: read: ${JSON.stringify(rows(m))}`);
   press(m, KEY.ESC);
   assert.deepEqual(mapping(m), [1, 2, 16, 0]);
   quit(m);
@@ -520,7 +520,6 @@ test("F7 also cancels, Shift with Left or Tab ends a range, a range starts afres
 test("F7 and the editor reuse the same memory without losing either panel", () => {
   const fresh = { ...NEW, files: { "ABC.TXT": textFile("on NEWVOL"), "DEF.TXT": textFile("second") } };
   const image = card([SYSTEM, WORK, fresh]);
-  volume(image, "A").write("TCEDIT.OVL", OVL);
   const original = image.slice();
   const m = tcMachine(image);
   const w = writes(m);
@@ -536,7 +535,7 @@ test("F7 and the editor reuse the same memory without losing either panel", () =
   const before = [panel(m, 0), panel(m, 1)];
   for (const k of [KEY.F4, KEY.F3]) {
     press(m, k, KEY.FN, waiting);
-    assert.ok(inOverlay(m));
+    assert.ok(inEditor(m));
     assert.equal(rows(m)[0], "on NEWVOL".padEnd(20));
     if (k === KEY.F4) {
       type(m, "x");

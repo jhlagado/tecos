@@ -1,4 +1,4 @@
-// Tec Commander's tests: TC.COM and TCEDIT.OVL built by TAS, cards for them
+// Tec Commander's tests: TC.COM built by TAS, cards for them
 // and a machine with the 20 x 4 LCD and the matrix keyboard, keys pressed on
 // the matrix, and counters for the SD card, the BDOS and the stack while TC
 // runs.
@@ -18,17 +18,8 @@ export const tcSym = (name) => {
   return v;
 };
 
-/** TCEDIT.OVL's padded bytes, and its symbol NAME's address. */
-export const OVL = TC.overlay.bytes;
-export const ovSym = (name) => {
-  const v = TC.overlay.symbols[name.toUpperCase()];
-  if (typeof v !== "number") throw new Error(`no TCEDIT symbol ${name}`);
-  return v;
-};
-
-/** TC.COM and TCEDIT.OVL with the test-only keys that return invalid results. */
-let test;
-export const testBuild = () => (test ??= tcBuild("tcedtst.asm"));
+/** The editor's symbol NAME's address: its console wait is EDCONIN in TC's image. */
+export const edSym = (name) => tcSym(name.toUpperCase() === "CONIN" ? "EDCONIN" : name);
 
 // Matrix keys, numbered row * 8 + bit as Tecos numbers them.
 export const KEY = { SHIFT: 0, CTRL: 1, FN: 2, UP: 3, DOWN: 4, LEFT: 5, RIGHT: 6, TAB: 9, ENTER: 10, ESC: 12, SPACE: 13, F10: 0x13, F3: 0x16, F4: 0x17 };
@@ -59,7 +50,7 @@ export function textFile(text, { eol = "\r\n", eof = true, pad = 0 } = {}) {
   return out;
 }
 
-/** The text TC passes the overlay for a file's BYTES: up to the first 1Ah. */
+/** The text TC passes the editor for a file's BYTES: up to the first 1Ah. */
 export const body = (bytes) => {
   const eof = bytes.indexOf(0x1a);
   return Buffer.from(eof < 0 ? bytes : bytes.subarray(0, eof)).toString("latin1");
@@ -96,14 +87,14 @@ export const cgram = (m) => Array.from(m.tec1g.state.lcdCtrl.lcdCgram);
  * Count what M does while F runs: SD block reads and writes, BDOS calls by
  * function, cycles, TC's lowest stack pointer anywhere in its workspace
  * below its stack's top, so an overflow out of the stack shows, and the
- * overlay's lowest in its own stack or the 32 bytes below it.
+ * editor's lowest in its own stack or the 32 bytes below it.
  */
 export function measure(m, f) {
   const sdRead = m.sym("SDREAD"), sdWrite = m.sym("SDWRITE");
   const bdos = m.read(6) | (m.read(7) << 8);
   const lo = tcSym("IMAGEEND"), hi = tcSym("STKTOP");
-  const olo = ovSym("STKLO"), ohi = ovSym("STACK");
-  const t = { reads: 0, writes: 0, bdos: {}, cycles: 0, sp: hi, ovSp: ohi };
+  const olo = edSym("STKLO"), ohi = edSym("STACK");
+  const t = { reads: 0, writes: 0, bdos: {}, cycles: 0, sp: hi, edSp: ohi };
   const step = m.step.bind(m);
   const start = m.cycles;
   m.step = () => {
@@ -112,8 +103,8 @@ export function measure(m, f) {
     else if (pc === sdWrite) t.writes += 1;
     else if (pc === bdos) t.bdos[m.cpu.cpu.c] = (t.bdos[m.cpu.cpu.c] ?? 0) + 1;
     const sp = m.cpu.cpu.sp;
-    if (sp >= lo && sp < t.sp) t.sp = sp;
-    else if (sp >= olo - 32 && sp < t.ovSp) t.ovSp = sp;
+    if (sp >= olo - 32 && sp <= ohi) t.edSp = Math.min(t.edSp, sp);
+    else if (sp >= lo && sp < t.sp) t.sp = sp;
     return step();
   };
   try {
@@ -128,11 +119,11 @@ export function measure(m, f) {
 /** True while TC waits for a key with every earlier key handled. */
 const polling = (m) => m.pc === tcSym("CONIN") && m.read(m.sym("KBLAST")) === 0xff;
 
-/** True while TC or the overlay waits for a key with every earlier key handled. */
-export const waiting = (m) => (m.pc === tcSym("CONIN") || m.pc === ovSym("CONIN")) && m.read(m.sym("KBLAST")) === 0xff;
+/** True while TC or the editor waits for a key with every earlier key handled. */
+export const waiting = (m) => (m.pc === tcSym("CONIN") || m.pc === edSym("CONIN")) && m.read(m.sym("KBLAST")) === 0xff;
 
-/** True while the overlay waits for a key. */
-export const inOverlay = (m) => m.pc === ovSym("CONIN");
+/** True while the editor waits for a key. */
+export const inEditor = (m) => m.pc === edSym("CONIN");
 
 /** Type LINE at M's prompt and run until TC's first instruction. */
 export function enter(m, line = "TC") {
@@ -193,7 +184,7 @@ export function press(m, key, mod, until = polling) {
   m.runUntil(() => until(m), 100_000_000, `TC after key ${key}`);
 }
 
-/** Type TEXT on the matrix, then run until TC or the overlay waits again, within BUDGET cycles. */
+/** Type TEXT on the matrix, then run until TC or the editor waits again, within BUDGET cycles. */
 export function type(m, text, budget = 100_000_000) {
   m.typeMatrix(text, budget);
   m.runUntil(() => waiting(m), budget, `TC after ${JSON.stringify(text)}`);
@@ -234,7 +225,7 @@ export function quit(m) {
   m.runUntil(() => m.ready(), 200_000_000, "the prompt after TC");
 }
 
-// KE-479's lowered vector, shared with the overlay's room checks.
+// KE-479's lowered vector, shared with the editor's room checks.
 
 export const GUARD = 0xa5;
 

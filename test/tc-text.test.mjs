@@ -1,4 +1,4 @@
-// Tec Commander's viewer and quick editor, TCEDIT.OVL, on real files. TC
+// Tec Commander's viewer and quick editor on real files. TC
 // reads the current file, checks its volume, its size against the panel's
 // listing and that it is text in one line-end convention, and passes the
 // text up to its 1Ah. F3 views and F4 edits: four rows, the cursor, fast
@@ -12,13 +12,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, OVL, body, launch, measure, inOverlay, ovSym, press, quit, rows, starter, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, body, launch, measure, inEditor, edSym, press, quit, rows, starter, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const blank = " ".repeat(20);
 const note = (text) => ` ${text}`.padEnd(20);
 const pad = (text) => text.padEnd(20);
 const expand = (line) => line.replace(/[^\t]*\t/g, (s) => s.slice(0, -1).padEnd((s.length + 7) & ~7));
-const RECS = OVL.length / 128, TEXT = tcSym("WSEND") + OVL.length;
+const TEXT = tcSym("WSEND");
 const cost = (what, t) => console.log(`TC text cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes, bdos: t.bdos })}`);
 const word = (m, at) => m.read(at) | (m.read(at + 1) << 8);
 const len = (m) => word(m, tcSym("LEN"));
@@ -31,13 +31,12 @@ const cursor = (m) => {
   return { on: c.lcdCursorOn, row, col: a - starts[row] };
 };
 
-/** A card with TC and its overlay on A:, A_FILES with them and B_FILES on B:. */
+/** A card with TC on A:, A_FILES with them and B_FILES on B:. */
 function card(a, b) {
   const image = tcCard([
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: a },
     { geometry: "G8M", label: "WORK", mount: "B", files: b },
   ]);
-  volume(image, "A").write("TCEDIT.OVL", OVL);
   return image;
 }
 
@@ -53,7 +52,7 @@ function pick(m, name) {
   return table + at * 14;
 }
 
-/** F3 or F4 on the current file, run until TC or the overlay waits, with its costs. */
+/** F3 or F4 on the current file, run until TC or the editor waits, with its costs. */
 const fkey = (m, key) => measure(m, () => press(m, key, KEY.FN, waiting));
 const key = (m, k, mod) => press(m, k, mod, waiting);
 
@@ -89,9 +88,9 @@ test("F4 takes text up to its 1Ah in either line-end convention and refuses anyt
   for (const [name, [, text]] of Object.entries(SYNTH)) {
     pick(m, name);
     const f = fkey(m, KEY.F4);
-    assert.ok(inOverlay(m), `${name} entered`);
+    assert.ok(inEditor(m), `${name} entered`);
     assert.equal(len(m), text.length, `${name}: its length`);
-    assert.equal(f.bdos[20], RECS + Math.ceil(SYNTH[name][0].length / 128), `${name}: every record read once`);
+    assert.equal(f.bdos[20] ?? 0, Math.ceil(SYNTH[name][0].length / 128), `${name}: every record read once`);
     const first = expand(text.split(/\r?\n/)[0]);
     assert.equal(rows(m)[0], pad(first.slice(0, 20)), `${name}: its first line`);
     key(m, KEY.ESC);
@@ -101,15 +100,15 @@ test("F4 takes text up to its 1Ah in either line-end convention and refuses anyt
   for (const name of Object.keys(REFUSE)) {
     pick(m, name);
     const f = fkey(m, KEY.F4);
-    assert.ok(!inOverlay(m), `${name} refused`);
+    assert.ok(!inEditor(m), `${name} refused`);
     assert.equal(rows(m)[3], note("Not text"), `${name}: not text`);
-    assert.equal(f.bdos[20], RECS + 1, `${name}: its record read once`);
+    assert.equal(f.bdos[20], 1, `${name}: its record read once`);
   }
   press(m, KEY.TAB);
   pick(m, "TBUG.HLP");
   const t = fkey(m, KEY.F4);
   cost("F4 refusing TBUG.HLP, a 1Ah before more data", t);
-  assert.ok(!inOverlay(m));
+  assert.ok(!inEditor(m));
   assert.equal(rows(m)[3], note("Not text"));
   assert.equal(digest(m), before, "the card unchanged");
   quit(m);
@@ -148,7 +147,7 @@ test("STARTUP.CMD views and cancels with every byte unchanged; CAVERNS.BAS and S
     const r = fkey(m, KEY.F4);
     cost(`F4 refusing ${name}`, r);
     assert.equal(rows(m)[3], note("No room"), name);
-    assert.equal(r.bdos[20], RECS, `${name}: none of its records read`);
+    assert.equal(r.bdos[20] ?? 0, 0, `${name}: none of its records read`);
   }
   assert.equal(digest(m), before);
   quit(m);
@@ -260,11 +259,12 @@ test("long lines: End, Home and Shift with Left and Right scroll every row toget
 // Edits and the save request: TC sees exactly the edited text with the
 // file's own line ends. Refused on a protected drive, it enters again where
 // the cursor was; saved, the card holds the text. The test reads the
-// request at TC's return point, ovDone.
+// request where the editor returns to TC.
 
-/** Run the save request: the status, the length and the text TC sees at ovDone. */
+/** Run the save request: the status, the length and the text TC sees when the editor returns. */
 function save(m) {
-  const at = tcSym("OVDONE");
+  const sp = m.read(tcSym("SP0")) | (m.read(tcSym("SP0") + 1) << 8);
+  const at = m.read(sp) | (m.read(sp + 1) << 8);
   let seen;
   const step = m.step.bind(m);
   m.step = () => {
@@ -324,7 +324,7 @@ for (const [eol, name] of [["\r\n", "CRLF.TXT"], ["\n", "LF.TXT"]]) {
     assert.deepEqual(rows(m), ["Read-only  check", `Old   B:${name}`, "", ""].map(pad), "refused");
     assert.equal(digest(m), before, "nothing written");
     key(m, KEY.SPACE);
-    assert.ok(inOverlay(m), "entered again");
+    assert.ok(inEditor(m), "entered again");
     assert.deepEqual(rows(m), ["alpha", "beta!ma", "", "Not saved: text kept"].map(pad));
     assert.deepEqual(cursor(m), { on: true, row: 2, col: 0 }, "the cursor where it was");
     key(m, KEY.ESC);
@@ -358,7 +358,7 @@ test("Ctrl-S on unchanged text returns Unchanged", () => {
   press(m, KEY.TAB);
   fkey(m, KEY.F4);
   type(m, "\x13");
-  assert.ok(!inOverlay(m));
+  assert.ok(!inEditor(m));
   assert.equal(rows(m)[3], note("Unchanged"));
   quit(m);
 });
@@ -377,9 +377,9 @@ for (const [what, poke] of [
     const entry = pick(m, "B.TXT");
     poke(m, entry);
     const f = fkey(m, KEY.F4);
-    assert.ok(!inOverlay(m));
+    assert.ok(!inEditor(m));
     assert.equal(rows(m)[3], note("Changed"));
-    assert.equal(f.bdos[20], RECS, "no record of the file read");
+    assert.equal(f.bdos[20] ?? 0, 0, "no record of the file read");
     assert.equal(f.writes, 0);
     quit(m);
     assert.deepEqual(m.violations, []);
@@ -406,7 +406,7 @@ for (const [n, want] of [[256, "Unchanged"], [257, "No room"], [385, "No room"]]
       key(m, KEY.ESC);
     }
     assert.equal(rows(m)[3], note(want));
-    assert.equal(f.bdos[20], RECS + (n > 384 ? 0 : Math.ceil((n + 1) / 128)), "records read");
+    assert.equal(f.bdos[20] ?? 0, n > 384 ? 0 : Math.ceil((n + 1) / 128), "records read");
     assert.deepEqual([m.read(ceiling), word(m, ceiling + 1)], [0xc3, bdos], "the jump at the ceiling intact");
     quit(m);
     assert.deepEqual(m.violations, []);
@@ -445,13 +445,13 @@ test("F3 and F4 refuse a literal question mark before opening a neighbouring fil
   for (const k of [KEY.F3, KEY.F4]) {
     const t = fkey(m, k);
     assert.equal(rows(m)[3], note("Bad name"));
-    assert.equal(inOverlay(m), false);
-    assert.equal(t.bdos[15], 1, "only the overlay opened");
+    assert.equal(inEditor(m), false);
+    assert.equal(t.bdos[15] ?? 0, 0, "nothing opened");
     assert.equal(t.writes, 0);
   }
   pick(m, "NOTE.TXT");
   fkey(m, KEY.F4);
-  assert.ok(inOverlay(m));
+  assert.ok(inEditor(m));
   assert.equal(rows(m)[0], pad("keep"));
   key(m, KEY.ESC);
   quit(m);

@@ -18,12 +18,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, OVL, cardWrites, inOverlay, launch, measure, ovSym, press, quit, rows, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
+import { KEY, cardWrites, inEditor, launch, measure, edSym, press, quit, rows, tcCard, tcMachine, tcSym, textFile, type, waiting } from "./lib/tc.mjs";
 
 const pad = (t) => t.padEnd(20);
 const note = (t) => ` ${t}`.padEnd(20);
 const KEPT = pad("Not saved: text kept");
-const TEXT = tcSym("WSEND") + OVL.length;
+const TEXT = tcSym("WSEND");
 const word = (m, at) => m.read(at) | (m.read(at + 1) << 8);
 const cost = (what, t) => console.log(`TC save cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes, bdos: t.bdos, sp: tcSym("STKTOP") - t.sp })}`);
 const KEEP = Uint8Array.from({ length: 640 }, (_, i) => (i * 11 + 5) & 0xff);
@@ -35,7 +35,6 @@ function card(b = {}, { a = {}, vol = {} } = {}) {
     { geometry: "G1M", label: "SYSTEM", mount: "A", files: a },
     { geometry: "G1M", label: "WORK", mount: "B", files: { "KEEP.DAT": KEEP, "OTHER.TXT": OTHER, ...b }, ...vol },
   ]);
-  volume(image, "A").write("TCEDIT.OVL", OVL);
   return image;
 }
 
@@ -156,7 +155,7 @@ for (const [eol, label] of [["\r\n", "CR LF"], ["\n", "LF"]]) {
     const text = old.replace(`${eol}beta`, `${eol}!beta`);
     const t = ctrlS(m);
     cost("Ctrl-S, one record to two", t);
-    assert.ok(!inOverlay(m), "back in TC");
+    assert.ok(!inEditor(m), "back in TC");
     const after = panel(m, 1);
     assert.equal(rows(m)[3], note("Saved"));
     assert.equal(size(after, "NOTE.TXT"), 2, "the new size listed");
@@ -188,7 +187,6 @@ for (const [eol, label] of [["\r\n", "CR LF"], ["\n", "LF"]]) {
 
 test("repeated saves on two panels showing one volume: both read again, sizes, cursors and marks kept, down to an empty text", () => {
   const image = tcCard([{ geometry: "G1M", label: "SYSTEM", mount: "A", files: { "KEEP.DAT": KEEP, "NOTE.TXT": textFile("one\n"), "OTHER.TXT": OTHER } }]);
-  volume(image, "A").write("TCEDIT.OVL", OVL);
   const m = tcMachine(image);
   launch(m);
   pick(m, "OTHER.TXT");
@@ -221,7 +219,7 @@ test("repeated saves on two panels showing one volume: both read again, sizes, c
       assert.equal(p.cursor, "NOTE.TXT", `save ${i + 1}: panel ${n}'s cursor`);
       assert.deepEqual(marked(p), marks[n], `save ${i + 1}: panel ${n}'s marks`);
     }
-    assert.deepEqual(Object.keys(filesOf(image, "A")).sort(), ["KEEP.DAT", "NOTE.TXT", "OTHER.TXT", "TC.COM", "TCEDIT.OVL"]);
+    assert.deepEqual(Object.keys(filesOf(image, "A")).sort(), ["KEEP.DAT", "NOTE.TXT", "OTHER.TXT", "TC.COM"]);
   }
   assert.equal(filesOf(image, "A")["NOTE.TXT"].length, 128, "an empty text keeps its 1Ah record");
   quit(m);
@@ -284,7 +282,8 @@ function limited(n, cap) {
   return { image, m, ceiling, bdos };
 }
 
-for (const cap of [4200, 4224]) {
+// The capacity is also the room a save needs for a panel's names: 5,760 bytes.
+for (const cap of [5800, 5888]) {
   test(`a text that fills a ${cap}-byte capacity exactly saves, and one more byte is refused`, () => {
     const { image, m, ceiling, bdos } = limited(cap - 1, cap);
     f4(m);
@@ -319,7 +318,7 @@ test("too little room above WsEnd to restore a panel's names refuses before a wr
       assert.deepEqual(rows(m), ["No room    check", "Old   B:T.TXT", "", ""].map(pad));
       assert.equal(w.blocks.length, 0, "nothing written");
       key(m, KEY.SPACE);
-      assert.ok(inOverlay(m));
+      assert.ok(inEditor(m));
       assert.equal(rows(m)[3], KEPT);
       key(m, KEY.ESC);
       type(m, "y");
@@ -360,7 +359,7 @@ for (const [what, files, opts, screen] of REFUSALS) {
     assert.deepEqual(rows(m), [...screen, "", "", ""].slice(0, 4).map(pad));
     assert.equal(w.blocks.length, 0, "nothing written");
     key(m, KEY.SPACE);
-    assert.ok(inOverlay(m), "the editor again");
+    assert.ok(inEditor(m), "the editor again");
     assert.deepEqual(rows(m), [pad("Qnote"), pad(""), pad(""), KEPT], "the text kept");
     key(m, KEY.ESC);
     type(m, "y");
@@ -451,7 +450,7 @@ test("a full disk: Disk full while writing, NOTE.$$$ deleted, then a shorter tex
   key(m, KEY.SPACE);
   assert.equal(rows(m)[3], KEPT);
   key(m, KEY.DOWN, KEY.SHIFT);
-  const length = () => word(m, ovSym("GAP")) - TEXT;
+  const length = () => word(m, edSym("GAP")) - TEXT;
   while (length() >= block) type(m, "\b".repeat(Math.min(48, length() - block + 1)));
   const text = length();
   assert.ok(text < block, `${text} bytes left`);
@@ -523,7 +522,7 @@ function refused(old, n) {
   const out = { image, m, w, t, screen, list: roles(screen) };
   if (screen[3] === note("Saved")) return out;
   key(m, KEY.SPACE);
-  assert.ok(inOverlay(m), "the editor again");
+  assert.ok(inEditor(m), "the editor again");
   assert.equal(rows(m)[3], KEPT, "the text kept");
   out.retry = measure(m, () => type(m, "\x13", 2_000_000_000));
   out.again = rows(m);
@@ -627,7 +626,7 @@ for (const refusal of ["Changed", "Read-only"]) {
     assert.equal(retry.writes, 0);
     assert.deepEqual(image, before);
     key(m, KEY.SPACE);
-    assert.ok(inOverlay(m));
+    assert.ok(inEditor(m));
     assert.equal(rows(m)[3], KEPT);
   });
 }

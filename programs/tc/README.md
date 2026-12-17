@@ -9,9 +9,8 @@ or move. Press Tab to see the destination.
 ## Standalone use
 
 Run `node tools/tc.mjs` from the Tecos checkout with its pinned inputs
-available. Put `build/tc/TC.COM` and `build/tc/TCEDIT.OVL` from the same
-build together in the same user area on a private card. Type `TC` at
-the prompt. The file browser works without the editor.
+available. Put `build/tc/TC.COM` on a private card and type `TC` at
+the prompt. The one file holds the file browser and the editor.
 
 Press Fn with a digit for a function key. Fn with 0 gives F10.
 

@@ -1,12 +1,11 @@
-; TC's editor loader, included by
+; TC's editor entry, included by
 ; tc.asm. F3 views and F4 edits the
-; current file through TCEDIT.OVL,
-; loaded at WsEnd from the drive and
-; user TC came from. TC reads the file
-; into the text after the overlay and
-; keeps all file I/O. A save request
-; goes to tcsave.asm. A failed save
-; reopens the editor with the text.
+; current file in the editor of
+; tced.inc. TC reads the file into
+; the text at WsEnd and keeps all file
+; I/O. A save request goes to
+; tcsave.asm. A failed save reopens
+; the editor with the text.
 ;
 ; Mode holds the mode in bit 0 and the
 ; file's form from the read: bit 7 a
@@ -23,8 +22,8 @@ f3Key:
 f4Key:
   ld a,OMEDIT
 
-; Load the overlay, read the file and
-; enter in mode A, then give DMA, user
+; Read the file and enter the editor
+; in mode A, then give DMA, user
 ; and glyphs back and show a note on
 ; the bottom row. After any write the
 ; saved volume's panels read again.
@@ -39,8 +38,8 @@ edit:
   ld (Wrote),a   ; nothing written
   ld (Own),a     ; no NAME.$$$ made
   ld (Pend),a    ; no rename to finish
-  call load      ; CY: A its note
-  call nc,file   ; CY: A its note
+  call user
+  call file      ; CY: A its note
   call nc,run    ; A: the result's note
   ld (Shown),a
   ld de,DEFDMA
@@ -59,157 +58,6 @@ user:
   ld e,a
   ld c,32
   jp dosCall
-
-; Read TCEDIT.OVL to WsEnd and check
-; it. NC: loaded, (Text) just past its
-; last record. CY: A a note.
-
-load:
-  call user
-  ld a,(ExeIx)
-  ld e,a
-  ld hl,ExeId
-  ld a,(ExeDrv)
-  call known
-  jr nz,.none    ; not TC's volume
-  ld a,(ExeDrv)
-  ld hl,OvName
-  call open
-  jr nc,.size
-  jr nz,.disk
-
-.none:
-  ld a,NNOED
-  jr .no
-
-; Read 1 is the end of the file before
-; the last record: short or a hole.
-
-.fault:
-  dec a
-  jr nz,.disk
-
-.bad:
-  ld a,NBADE
-  jr .no
-
-.disk:
-  ld a,(ExeDrv)
-  call reset     ; log in again next
-  ld a,NREAD
-  jr .no
-
-.room:
-  ld a,NROOM
-
-.no:
-  scf
-  ret
-
-; Every record, rounded up, and the
-; text's minimum must fit below
-; (0006h) before the first read.
-
-.size:
-  call count     ; HL records, DE bytes
-  jr c,.disk
-  jr nz,.room    ; 64K or more
-  ld a,h
-  or l
-  jr z,.bad      ; empty
-  ld (Recs),hl
-  ld hl,(BDOS+1)
-  ld bc,OvLeast
-  or a
-  sbc hl,bc
-  jr c,.room     ; not even the text
-  sbc hl,de
-  jr c,.room
-  ld de,WsEnd
-  ld bc,(Recs)
-
-.read:
-  push bc
-  push de
-  ld c,26        ; DMA at DE
-  call dosCall
-  ld de,Fcb
-  ld c,20        ; the next record
-  call dosCall
-  pop de
-  pop bc
-  or a
-  jr nz,.fault
-  ld hl,128
-  add hl,de
-  ex de,hl
-  dec bc
-  ld a,b
-  or c
-  jr nz,.read
-  ld (Text),de   ; past the last
-
-; Magic, version, identity and origin,
-; a length that needs every record and
-; holds the entry, then the checksum.
-
-check:
-  ld hl,WsEnd
-  ld de,OvHdr
-  ld b,OHSUM     ; and the exact length
-  call same
-  jr nz,.bad
-  ld hl,(OvLenW)
-  ld de,-(OHSIZE+1)
-  add hl,de
-  jr nc,.bad     ; no entry
-  ld hl,(OvLenW)
-  dec hl
-  add hl,hl      ; A:H (length-1)/128
-  ld a,0
-  rla
-  ld de,(Recs)
-  dec de
-  cp d
-  jr nz,.bad
-  ld a,h
-  cp e
-  jr nz,.bad     ; records not needed
-  ld hl,(Text)
-  ld de,OvEntry
-  or a
-  sbc hl,de
-  ld b,h
-  ld c,l         ; bytes after header
-  ld hl,0
-  ld de,OvEntry
-
-.sum:
-  ld a,(de)
-  add a,l
-  ld l,a
-  jr nc,.rot
-  inc h
-
-.rot:
-  add hl,hl      ; rotate left
-  jr nc,.on
-  inc l
-
-.on:
-  inc de
-  dec bc
-  ld a,b
-  or c
-  jr nz,.sum
-  ld de,(OvSumW)
-  sbc hl,de      ; CY clear from or
-  ret z
-
-.bad:
-  ld a,NBADE
-  scf
-  ret
 
 ; Open the file named by the 11 bytes
 ; at HL in user Usr on drive A. NC:
@@ -262,7 +110,7 @@ count:
   ret
 
 ; Read the current file of IX's panel
-; to (Text). It must be the file the
+; to WsEnd. It must be the file the
 ; panel listed, on the volume it
 ; listed, text in one convention that
 ; fits below (0006h). NC: Len its
@@ -337,11 +185,11 @@ file:
   jr nz,.gone    ; another size
   ld (Recs),bc
   ld hl,(BDOS+1)
-  ld de,(Text)
+  ld de,WsEnd
   or a
   sbc hl,de
   ld (TxtCap),hl
-  ld (OvLen),de  ; where text goes
+  ld (TxtEnd),de ; where text goes
   ld a,b
   or c
   jp z,.end      ; empty
@@ -443,7 +291,7 @@ file:
   ld (Mode),a
   ld c,e
   ld hl,(BDOS+1)
-  ld de,(OvLen)
+  ld de,(TxtEnd)
   or a
   sbc hl,de      ; the room left
   sbc hl,bc      ; B is zero
@@ -453,7 +301,7 @@ file:
   jr z,.skip     ; no text here
   ld hl,DEFDMA
   ldir
-  ld (OvLen),de
+  ld (TxtEnd),de
 
 .skip:
   ld hl,(Recs)
@@ -467,14 +315,14 @@ file:
   jp nz,.not     ; ends with a CR
 
 .end:
-  ld hl,(OvLen)
-  ld de,(Text)
+  ld hl,(TxtEnd)
+  ld de,WsEnd
   or a
   sbc hl,de
   ld (Len),hl
   ret            ; NC
 
-; Enter the overlay with the text and
+; Enter the editor with the text and
 ; the capacity to (0006h). A: the note
 ; for what it returns. A save request
 ; that fails enters it again.
@@ -483,59 +331,24 @@ run:
   ld a,(Mode)
   and 1          ; OMVIEW or OMEDIT
 
-
-ovCall:
-  ld hl,(Text)
+.enter:
+  ld hl,WsEnd
   ld bc,(Len)
   ld de,(TxtCap)
   push ix
-  ld (OvSp),sp
-  call OvEntry
-
-; The overlay returns here.
-
-ovDone:
-  ld (OvLen),bc
-  ld hl,0
-  add hl,sp
-  ld sp,(OvSp)
+  call edEntry   ; A status, BC length
   pop ix
-  ld de,(OvSp)
-  sbc hl,de      ; CY clear from add
-  ld b,a         ; its status
-  ld a,NBADR
-  ret nz         ; SP moved
-  ld a,b
   cp OSEDIT
   jr z,.edit
-  jr nc,.bad     ; no such status
   add a,NSAME    ; or NCANC
-  ld hl,(OvLen)
-  ld de,(Len)
-  sbc hl,de      ; CY clear from add
-  ret z          ; the length kept
-
-.bad:
-  ld a,NBADR
   ret
 
-; A save request only in edit mode and
-; within the capacity.
-
 .edit:
-  ld a,(Mode)
-  rra
-  jr nc,.bad     ; viewing
-  or a
-  ld hl,(TxtCap)
-  ld de,(OvLen)
-  sbc hl,de
-  jr c,.bad
-  ld (Len),de    ; what it returned
+  ld (Len),bc    ; what it returned
   call store     ; CY: failed, shown
   ret nc         ; A: Saved
   ld a,OMMORE
-  jr ovCall
+  jr .enter
 
 ; Z when container volume E is still
 ; the one with the id at HL, on drive
@@ -586,9 +399,3 @@ reset:
   ex de,hl
   ld c,37
   jp dosCall
-
-OvName:   DB    "TCEDIT  OVL"
-OvHdr:    DB    "TCE",OVVER
-BuildId:  DW    0
-  DW WsEnd
-BuildLen: DW    0

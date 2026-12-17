@@ -1,8 +1,9 @@
 ; TC's workspace, included last by
 ; tc.asm. It follows the image. The
-; stack sits below the two tables and
-; TCEDIT.OVL loads at WsEnd, where F7
-; keeps its list while it runs.
+; stack sits below the two tables. The
+; editor's text, a copy's records, the
+; saved names and F7's list use the
+; memory from WsEnd.
 
 ImageEnd:
 SavSp     EQU   ImageEnd
@@ -26,12 +27,10 @@ ExeIx     EQU   ExeDrv+1
 ExeId     EQU   ExeIx+1
 Mode      EQU   ExeId+4
 Recs      EQU   Mode+1
-Text      EQU   Recs+2
-Len       EQU   Text+2
+Len       EQU   Recs+2
 TxtCap    EQU   Len+2
-OvSp      EQU   TxtCap+2
-OvLen     EQU   OvSp+2
-Anc       EQU   OvLen+2
+TxtEnd    EQU   TxtCap+2
+Anc       EQU   TxtEnd+2
 AncOn     EQU   Anc+2
 Tgt       EQU   AncOn+1
 VList     EQU   Tgt+1
@@ -71,7 +70,33 @@ PNm       EQU   Pend+1
 PTmp      EQU   PNm+11
 PRecs     EQU   PTmp+11
 Place     EQU   PRecs+2
-LcdSave   EQU   Place+1
+
+; The editor's workspace. Its stack's
+; deepest measured use is 16.
+
+EdMode    EQU   Place+1
+Dirty     EQU   EdMode+1
+Vert      EQU   Dirty+1
+Eol       EQU   Vert+1
+Row       EQU   Eol+1
+Sp0       EQU   Row+1
+Buf       EQU   Sp0+2
+Lim       EQU   Buf+2
+Gap       EQU   Lim+2
+Tail      EQU   Gap+2
+Top       EQU   Tail+2
+EdLeft    EQU   Top+2
+EdStart   EQU   EdLeft+2
+Col       EQU   EdStart+2
+Want      EQU   Col+2
+Cur       EQU   Want+2
+Len0      EQU   Cur+2
+Msg       EQU   Len0+2
+Rows      EQU   Msg+2
+StkLo     EQU   Rows+80
+Stack     EQU   StkLo+32
+
+LcdSave   EQU   Stack
 CgBuf     EQU   LcdSave+81
 Scr       EQU   CgBuf+64
 VolL      EQU   Scr+80
@@ -86,11 +111,3 @@ Tab1      EQU   Mrk0+64
 Mrk1      EQU   Tab1+(CAP+1)*ESIZE
 WsEnd     EQU   Mrk1+64
 VolTab    EQU   WsEnd
-
-; TCEDIT.OVL's header fields, its entry
-; and the least the text needs.
-
-OvLenW    EQU   WsEnd+OHLEN
-OvSumW    EQU   WsEnd+OHSUM
-OvEntry   EQU   WsEnd+OHSIZE
-OvLeast   EQU   WsEnd+TXTMIN

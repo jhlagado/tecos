@@ -30,7 +30,7 @@
 ; kept. TC deletes only a NAME.$$$
 ; this edit made and has not checked.
 
-NSAVED    EQU   24
+NSAVED    EQU   21
 
 ; Save the editor's text over IX's
 ; current file. NC: saved, A NSAVED.
@@ -137,7 +137,7 @@ store:
   jr z,.write    ; no part record
   inc hl
   ld (Recs),hl
-  ld hl,(Text)
+  ld hl,WsEnd
   ld de,(Len)
   add hl,de      ; the text's end
   ld b,0
@@ -446,7 +446,7 @@ recAt:
   rra
   ld h,l
   ld l,a         ; BC times 128
-  ld de,(Text)
+  ld de,WsEnd
   add hl,de
   ret
 

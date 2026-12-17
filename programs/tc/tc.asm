@@ -9,8 +9,8 @@
 ; Tab swaps panels, Left and Right pick
 ; one. F7 picks a panel's volume. F3
 ; views and F4 edits the current file
-; through TCEDIT.OVL, where Ctrl-S
-; saves it. F2 renames a file, F5
+; in the editor, where Ctrl-S saves
+; it. F2 renames a file, F5
 ; copies and F6 moves the marked files
 ; or the current one to the other
 ; panel and F8 deletes them. F10
@@ -21,7 +21,6 @@
 ; Build it with node tools/tc.mjs.
 
 %INCLUDE "../../src/abi.inc"
-%INCLUDE "tcovl.inc"
 
 BDOS      EQU   $0005
 CURDSK    EQU   $0004
@@ -74,14 +73,11 @@ NREAD     EQU   2
 NSAME     EQU   3
 NCANC     EQU   4
 NSAVE     EQU   5
-NBADR     EQU   6
-NNOED     EQU   7
-NBADE     EQU   8
-NROOM     EQU   9
-NTEXT     EQU   10
-NGONE     EQU   11
-NNODRV    EQU   12
-NMAP      EQU   13
+NROOM     EQU   6
+NTEXT     EQU   7
+NGONE     EQU   8
+NNODRV    EQU   9
+NMAP      EQU   10
 
 ; A panel's record, from IX: its drive,
 ; container index (FFh none), flags,
@@ -1514,9 +1510,6 @@ Notes:    DB    "Reading   "
   DB "Unchanged "
   DB "Cancelled "
   DB "Not saved "
-  DB "Bad return"
-  DB "No editor "
-  DB "Bad editor"
   DB "No room   "
   DB "Not text  "
   DB "Changed   "
@@ -1538,4 +1531,6 @@ VolMsg:   DB    "TC: no volume"
 %INCLUDE "tcvol.asm"
 %INCLUDE "tcsave.asm"
 %INCLUDE "tcops.asm"
+%INCLUDE "tced.inc"
+  DB 0           ; the key table's end
 %INCLUDE "tcws.inc"

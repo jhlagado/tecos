@@ -1,66 +1,67 @@
-; TCEDIT.OVL's viewer and quick editor
-; on the 20 x 4 LCD, included after the
-; entry file's ORG. TC loads it at its
-; WsEnd and passes the text; the build
-; assembles it at that address. The
-; entry file ends the key table.
+; TC's viewer and quick editor on the
+; 20 x 4 LCD, included by tc.asm, which
+; ends the key table. F3 views the
+; current file's text and F4 also
+; edits it and asks TC to save.
+;
+; Entry: A mode, HL text, BC length,
+; DE capacity; text ends at (0006h).
+; The text is the file's up to its
+; first 1Ah: printable bytes and tabs
+; in lines that all end in CR LF or
+; all in LF. OMMORE enters again after
+; TC failed to save, with the text,
+; length and capacity returned.
+; Return: A status, BC the length,
+; SP as it came. IX may change. OSEDIT
+; asks TC to save BC bytes; OSSAME and
+; OSCANC return the length given.
 ;
 ; The text is a gap buffer from Buf to
 ; Lim. The cursor is the gap, from Gap
 ; to Tail. Every line ends in Eol
 ; bytes, CR LF or LF, and the cursor
 ; never sits between a CR and its LF.
-; Left is a multiple of 8, so tabs stop
-; at the same cells on every row.
+; EdLeft is a multiple of 8, so tabs
+; stop at the same cells on every row.
 
-BDOS      EQU   $0005
-TAB       EQU   9
-LF        EQU   10
-CR        EQU   13
-ESC       EQU   27
-SPACE     EQU   32
-DEL       EQU   $7F
+OMVIEW    EQU   0
+OMEDIT    EQU   1
+OMMORE    EQU   2
+OSSAME    EQU   0
+OSCANC    EQU   1
+OSEDIT    EQU   2
+
+DELCH     EQU   $7F
 
 ; Keys as key decodes them: an arrow
 ; is 80h + its final letter's offset
 ; from A, Shift adds 8.
 
-KUP       EQU   $80
-KDOWN     EQU   $81
-KRIGHT    EQU   $82
-KLEFT     EQU   $83
-KEND      EQU   $85
-KHOME     EQU   $87
-KSUP      EQU   $88
+EKHOME    EQU   $87
+EKSUP     EQU   $88
 KSDOWN    EQU   $89
 KSRIGHT   EQU   $8A
 KSLEFT    EQU   $8B
-KPGUP     EQU   $90
-KPGDN     EQU   $91
-KNONE     EQU   $FF
-
-Base:     DB    "TCE",OVVER
-  DW 0           ; identity: the build
-  DW Base        ; origin
-  DW Size        ; length
-  DW 0           ; checksum: the build
+EKPGUP    EQU   $90
+EKPGDN    EQU   $91
 
 ; A mode, HL text, BC length, DE
 ; capacity. A private stack, the LCD's
 ; cursor on, then the gap after the
 ; text and the cursor at its start.
 
-entry:
+edEntry:
   ld (Sp0),sp    ; TC's, for back
   ld sp,Stack
   push af
   ld a,$0E       ; underline cursor
-  call lcdOut    ; keeps BC
+  call edLcd     ; keeps BC
   pop af
   ld (Len0),bc   ; for Same or Cancel
   cp OMMORE
   jr z,again     ; a save declined
-  ld (Mode),a
+  ld (EdMode),a
   ld (Buf),hl
   ld (Top),hl    ; the first row
   push hl
@@ -75,11 +76,11 @@ entry:
   xor a
   ld (Dirty),a
   ld (Vert),a
-  ld (Left),a
-  ld (Left+1),a  ; column 0 at the left
+  ld (EdLeft),a
+  ld (EdLeft+1),a ; column 0 at the left
   call eolOf     ; the text's line end
   ld hl,HelpV
-  ld a,(Mode)
+  ld a,(EdMode)
   or a
   jr z,.help     ; viewing
   ld hl,HelpE
@@ -112,7 +113,7 @@ again:
 ; key, which still acts.
 
 loop:
-  call fix       ; Top, Left, the row
+  call fix       ; Top, EdLeft, row
   call show
   call key       ; A: the key
   ld hl,0
@@ -120,12 +121,12 @@ loop:
   call do
   jr loop
 
-; Run key A's handler from KeyTab with
+; Run key A's handler from EdKeys with
 ; A the key. Others are characters to
 ; insert, from space to 7Eh.
 
 do:
-  ld hl,KeyTab
+  ld hl,EdKeys
   ld b,a         ; B: the key
 
 .find:
@@ -147,7 +148,7 @@ do:
   ld a,b
   cp SPACE
   ret c          ; another control
-  cp DEL
+  cp DELCH
   ret nc         ; or an unknown key
 
 ; Insert character A.
@@ -155,7 +156,7 @@ do:
 insert:
   push af
   ld c,1         ; one byte of room
-  call room
+  call edRoom
   pop bc         ; B: the character
   ret c          ; refused
   ld a,b
@@ -177,7 +178,7 @@ changed:
 split:
   ld a,(Eol)
   ld c,a         ; room for the end
-  call room
+  call edRoom
   ret c
   ld a,(Eol)
   dec a          ; NZ: CR LF
@@ -190,7 +191,7 @@ split:
 
 rubout:
   ld c,0         ; no room needed
-  call room
+  call edRoom
   ret c          ; viewing
   call before    ; HL: where it starts
   ret z          ; at the start
@@ -202,9 +203,9 @@ rubout:
 
 delete:
   ld c,0
-  call room
+  call edRoom
   ret c
-  call after     ; HL: just past it
+  call edAfter   ; HL: just past it
   ret z          ; at the end
   ld (Tail),hl   ; into the gap
   jr changed
@@ -212,8 +213,8 @@ delete:
 ; NC when edits may add C bytes. CY:
 ; refused with a message.
 
-room:
-  ld a,(Mode)
+edRoom:
+  ld a,(EdMode)
   or a
   ld hl,ViewMsg
   jr z,.no       ; viewing
@@ -235,16 +236,16 @@ room:
 ; text. Unchanged, it returns.
 
 save:
-  ld a,(Mode)
+  ld a,(EdMode)
   or a
   ld hl,ViewMsg
   jr z,.view
   ld a,(Dirty)
   or a
   ld a,OSEDIT
-  jr nz,done     ; a save request
+  jr nz,edDone   ; a save request
   xor a          ; OSSAME
-  jr done
+  jr edDone
 
 .view:
   ld (Msg),hl
@@ -257,8 +258,8 @@ save:
 quit:
   ld a,(Dirty)
   or a
-  jr z,done      ; OSSAME
-  ld hl,AskMsg
+  jr z,edDone    ; OSSAME
+  ld hl,EdAsk
   ld (Msg),hl
   call show
   call key
@@ -273,7 +274,7 @@ quit:
 ; the length for a save request, else
 ; the length given.
 
-done:
+edDone:
   push af
   ld hl,(Gap)
   ld de,(Buf)
@@ -299,7 +300,7 @@ done:
 back:
   push af
   ld a,$0C       ; no cursor
-  call lcdOut
+  call edLcd
   pop af
   ld sp,(Sp0)
   ret
@@ -363,7 +364,7 @@ first:
   ld hl,(Buf)    ; Shift-Up
   jr goto
 
-last:
+edLast:
   ld hl,(Lim)    ; Shift-Down
   jr goto
 
@@ -373,7 +374,7 @@ goLeft:
   jr goto
 
 goRight:
-  call after
+  call edAfter
   ret z          ; at the end
   jr goto
 
@@ -587,7 +588,7 @@ before:
 ; HL = just past the character at the
 ; cursor, a line end as one. Z: none.
 
-after:
+edAfter:
   ld hl,(Tail)
   ld de,(Lim)
   or a
@@ -643,7 +644,7 @@ eolOf:
 fix:
   ld hl,(Gap)
   call lineSt
-  ld (Start),hl
+  ld (EdStart),hl
   ld de,0        ; DE: the column
 
 .col:
@@ -669,7 +670,7 @@ fix:
   xor a
   ld (Vert),a
   ex de,hl
-  ld de,(Left)
+  ld de,(EdLeft)
   or a
   sbc hl,de      ; HL: its cell
   jr c,.left     ; before the cells
@@ -694,14 +695,14 @@ fix:
   ld a,l
   and $F8        ; a multiple of 8
   ld l,a
-  ld (Left),hl
+  ld (EdLeft),hl
 
 ; Back up to three lines from the
 ; cursor's to find Top. Further than
 ; that puts the cursor on the last row.
 
 .rows:
-  ld hl,(Start)
+  ld hl,(EdStart)
   ld de,(Top)
   or a
   sbc hl,de
@@ -801,7 +802,7 @@ show:
   inc h          ; HL: its address
 
 .h:
-  ld a,(Left)
+  ld a,(EdLeft)
   ld b,a
   ld a,(Col)
   sub b          ; the cell, 0 to 19
@@ -811,7 +812,7 @@ show:
 ; ROM's record of the modes stays.
 ; Keeps BC.
 
-lcdOut:
+edLcd:
   push bc
   ld b,a
   ld c,0         ; 256 polls at most
@@ -834,7 +835,7 @@ lcdOut:
 ; line. CY: the text ended.
 
 line:
-  ld bc,(Left)
+  ld bc,(EdLeft)
   xor a
   sub c
   ld c,a
@@ -855,7 +856,7 @@ line:
   cp TAB
   jr nz,.draw
   push hl
-  ld hl,(Left)
+  ld hl,(EdLeft)
   add hl,bc      ; absolute column
   ld a,h
   pop hl
@@ -928,7 +929,7 @@ skip:
 ; unknown, ESC when alone.
 
 key:
-  call conIn
+  call edConIn
   cp ESC
   ret nz         ; a character
   call more
@@ -994,17 +995,17 @@ key:
   sub 5
   cp 2
   jr nc,.none    ; not a page key
-  add a,KPGUP
+  add a,EKPGUP
   ret
 
 ; Wait for a console byte.
 
-conIn:
+edConIn:
   ld e,$FF
   ld c,6
   call BDOS
   or a
-  jr z,conIn
+  jr z,edConIn
   ret
 
 ; The next byte of a sequence. CY when
@@ -1036,36 +1037,11 @@ HelpV:    DB    "View: Esc returns   "
 HelpE:    DB    "Edit: ^S saves, Esc "
 ViewMsg:  DB    "View only           "
 FullMsg:  DB    "Text full           "
-AskMsg:   DB    "Discard edits? Y/N  "
+EdAsk:    DB    "Discard edits? Y/N  "
 NotMsg:   DB    "Not saved: text kept"
 RowAt:    DB    $80,$C0,$94,$D4
 
-; The workspace, zero in the image. The
-; stack's deepest measured use is 16.
-
-Mode:     DS    1
-Dirty:    DS    1
-Vert:     DS    1
-Eol:      DS    1
-Row:      DS    1
-Sp0:      DS    2
-Buf:      DS    2
-Lim:      DS    2
-Gap:      DS    2
-Tail:     DS    2
-Top:      DS    2
-Left:     DS    2
-Start:    DS    2
-Col:      DS    2
-Want:     DS    2
-Cur:      DS    2
-Len0:     DS    2
-Msg:      DS    2
-Rows:     DS    80
-StkLo:    DS    32
-Stack:
-
-KeyTab:   DB    KUP
+EdKeys:   DB    KUP
   DW up
   DB KDOWN
   DW down
@@ -1073,18 +1049,18 @@ KeyTab:   DB    KUP
   DW goLeft
   DB KRIGHT
   DW goRight
-  DB KPGUP
+  DB EKPGUP
   DW pgUp
-  DB KPGDN
+  DB EKPGDN
   DW pgDown
-  DB KHOME
+  DB EKHOME
   DW toHome
   DB KEND
   DW toEnd
-  DB KSUP
+  DB EKSUP
   DW first
   DB KSDOWN
-  DW last
+  DW edLast
   DB KSLEFT
   DW fastL
   DB KSRIGHT
@@ -1095,7 +1071,7 @@ KeyTab:   DB    KUP
   DW insert
   DB 8
   DW rubout
-  DB DEL
+  DB DELCH
   DW rubout
   DB 7
   DW delete

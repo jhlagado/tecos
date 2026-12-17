@@ -29,21 +29,21 @@
   DB "Deleted   Renamed   "
   DB "Bad name  Too big   "
 
-NMANY     EQU   14
-NSAMEF    EQU   15
-NRO       EQU   16
-NEXIST    EQU   17
-NDIRF     EQU   18
-NFULL     EQU   19
-NWRIT     EQU   20
-NBAD      EQU   21
-NSPLIT    EQU   22
-NCOPY     EQU   23
-NMOVED    EQU   25
-NDELD     EQU   26
-NRENAM    EQU   27
-NBADN     EQU   28
-NBIG      EQU   29
+NMANY     EQU   11
+NSAMEF    EQU   12
+NRO       EQU   13
+NEXIST    EQU   14
+NDIRF     EQU   15
+NFULL     EQU   16
+NWRIT     EQU   17
+NBAD      EQU   18
+NSPLIT    EQU   19
+NCOPY     EQU   20
+NMOVED    EQU   22
+NDELD     EQU   23
+NRENAM    EQU   24
+NBADN     EQU   25
+NBIG      EQU   26
 
 ; Records the buffer at WsEnd must
 ; hold: the copy's chunks and later

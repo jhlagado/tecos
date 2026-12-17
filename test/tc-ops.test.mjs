@@ -13,8 +13,8 @@ import assert from "node:assert/strict";
 import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
 import {
-  FKEY, KEY, OVL, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, panel, plant,
-  press, protect, lowered, waiting, inOverlay, quit, reboot, rows, state, tcCard, tcMachine, tcSym, type,
+  FKEY, KEY, cardWrites, data, failReads, filesOf, hit, launch, marks, measure, names, noteRow, panel, plant,
+  press, protect, lowered, waiting, inEditor, quit, reboot, rows, state, tcCard, tcMachine, tcSym, type,
 } from "./lib/tc.mjs";
 
 const cost = (what, t) => console.log(`TC cost ${what}: ${JSON.stringify({ cycles: t.cycles, ms: +(t.cycles / 4000).toFixed(1), reads: t.reads, writes: t.writes, bdos: t.bdos, sp: tcSym("STKTOP") - t.sp })}`);
@@ -408,7 +408,7 @@ test("F8 on a volume not logged in resets it after a refused read, so its next u
   // A: and leaves its panel listed, so F8's delete logs it in.
   const more = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`F${i}.DAT`, data(128, i)]));
   const run = (at) => {
-    const image = card({ files: { "TCEDIT.OVL": OVL, ...more } });
+    const image = card({ files: more });
     const m = tcMachine(image);
     launch(m);
     const listed = names(m, 0);
@@ -422,7 +422,7 @@ test("F8 on a volume not logged in resets it after a refused read, so its next u
       rd = failReads(m, (n) => n > skip);
       hit(m, KEY.F3, KEY.FN);
       rd.heal();
-      if (inOverlay(m)) hit(m, KEY.ESC);
+      if (inEditor(m)) hit(m, KEY.ESC);
     }
     assert.deepEqual(names(m, 0), listed, "the panel still listed");
     f8(m);
