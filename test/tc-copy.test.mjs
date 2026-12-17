@@ -17,7 +17,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dirBlocks } from "./lib/coalesce.mjs";
 import { volume } from "./lib/fixtures.mjs";
-import { KEY, bytes, failReads, launch, measure, press, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
+import { KEY, bytes, enter, settle, failReads, launch, measure, press, quit, rows, tcCard, tcMachine, tcSym, waiting } from "./lib/tc.mjs";
 
 const F5 = 0x18; // Fn with 5
 const row = (mark, name, size) => `${mark}${name.padEnd(12)} ${String(size).padStart(6)}`;
@@ -366,4 +366,97 @@ test("F5 stops on a refused source read, and the other panel keeps its marks and
   assert.deepEqual(marks(m, 1).map((i) => names(m, 1)[i]), before.marks);
   assert.equal(names(m, 1)[panel(m, 1).cursor], before.cursor);
   intact(image);
+});
+
+const fullDirectory = () => Object.fromEntries(Array.from({ length: 512 }, (_, i) => [i + ".DAT", new Uint8Array(0)]));
+
+test("F5 review: software protection survives a refusal and retry", () => {
+  const image = card({ geometry: "G8M", files: fullDirectory() }), original = image.slice();
+  const m = tcMachine(image);
+  enter(m);
+  // Select B, protect it with BDOS 28 and reselect A before entering TC.
+  const code = [0x1e, 1, 0x0e, 14, 0xcd, 5, 0, 0x0e, 28, 0xcd, 5, 0,
+    0x1e, 0, 0x0e, 14, 0xcd, 5, 0, 0xc3, 0, 1];
+  code.forEach((v, i) => m.write(0x80 + i, v));
+  m.cpu.cpu.pc = 0x80;
+  settle(m);
+  assert.equal(m.read(m.sym("ROVEC")) & 2, 2);
+  for (let i = 0; i < 2; i++) {
+    const t = copy(m);
+    assert.equal(rows(m)[3], note("Read-only"));
+    assert.equal(t.writes, 0);
+    assert.equal(t.bdos[22], undefined);
+    assert.equal(m.read(m.sym("ROVEC")) & 2, 2);
+  }
+  const fault = failReads(m, () => true);
+  press(m, KEY.TAB);
+  fault.heal();
+  assert.ok(fault.failed > 0);
+  assert.equal(m.read(m.sym("ROVEC")) & 2, 0, "the failed scan reset B");
+  press(m, KEY.TAB);
+  const retry = copy(m);
+  assert.equal(rows(m)[3], note("Read-only"), "entry protection survives BDOS 37");
+  assert.equal(retry.writes, 0);
+  assert.deepEqual(image, original);
+  quit(m);
+});
+
+test("F5 review: the mark count cannot wrap at 256, 257 or 512", () => {
+  const files = fullDirectory();
+  const m = tcMachine(card({ geometry: "G8M", files }));
+  launch(m);
+  press(m, KEY.TAB);
+  assert.equal(names(m, 1).length, 512);
+  for (const count of [256, 257, 512]) {
+    // Isolate the counter from the cost of hundreds of matrix inputs.
+    for (let i = 0; i < 64; i++) m.write(tcSym("MRK1") + i, (1 << Math.max(0, Math.min(8, count - i * 8))) - 1);
+    f5(m);
+    assert.equal(rows(m)[3], note("Many marks"));
+    assert.equal(marks(m, 1).length, count);
+  }
+  quit(m);
+});
+
+test("F5 review: an existing dollar extension is distinct from the scratch file", () => {
+  const image = tcCard([
+    { geometry: "G1M", label: "SYSTEM", mount: "A", files: { "TEMP.$$$": KEEP } },
+    { geometry: "G1M", label: "WORK", mount: "B" },
+  ]);
+  const m = tcMachine(image);
+  launch(m);
+  copy(m);
+  assert.equal(rows(m)[3], note("Copied"));
+  quit(m);
+  assert.deepEqual(volume(image, "B").read("TEMP.$$$"), KEEP);
+  assert.equal(volume(image, "B").list().length, 1);
+});
+
+test("F5 rejects a mismatched final byte before publishing a copy", () => {
+  const image = card(), m = tcMachine(image);
+  launch(m);
+  press(m, KEY.DOWN);
+  press(m, KEY.DOWN);
+  press(m, KEY.SPACE); // BIN.DAT marked, cursor elsewhere
+  const step = m.step.bind(m), same = tcSym("SAME");
+  let records = 0;
+  // Fault in the comparison input, after BDOS has returned the data.
+  m.step = () => {
+    const cpu = m.cpu.cpu;
+    if (m.pc === same && cpu.b === 128 && cpu.d === 0 && cpu.e === 128 && ++records === 3)
+      m.write(0xff, m.read(0xff) ^ 1);
+    return step();
+  };
+  const t = copy(m);
+  m.step = step;
+  assert.equal(records, 3);
+  assert.equal(t.bdos[23], undefined);
+  assert.equal(rows(m)[3], note("Bad copy"));
+  assert.equal(rows(m)[2], "Left  B:BIN.$$$".padEnd(20));
+  assert.deepEqual(marks(m, 0), [2]);
+  quit(m);
+  reboot(m);
+  intact(image);
+  assert.equal(filesOf(image)["BIN.DAT"], undefined);
+  assert.ok(filesOf(image)["BIN.$$$"].equals(Buffer.from(SOURCE["BIN.DAT"])));
+  quit(m);
 });

@@ -1,5 +1,5 @@
-; TC.COM, Tec Commander's first cut: a
-; read-only browser for two volumes on
+; TC.COM, Tec Commander. F5 copies a
+; file between two volumes on
 ; the 20 x 4 LCD. Up and Down move. Fn
 ; with them pages, Fn with Left and
 ; Right goes to the first and last
@@ -155,6 +155,9 @@ start:
   ld c,32
   call BDOS
   ld (Usr),a     ; the user, kept
+  ld c,29
+  call BDOS
+  ld (InitRO),a
   call vols
   ld de,VolMsg
   ld a,(Pan0+PIDX)
@@ -1534,7 +1537,8 @@ NumV      EQU   RowPtr+2
 LenL      EQU   NumV+3
 DescIx    EQU   LenL+1
 Usr       EQU   DescIx+1
-ExeDrv    EQU   Usr+1
+InitRO    EQU   Usr+1
+ExeDrv    EQU   InitRO+1
 ExeIx     EQU   ExeDrv+1
 ExeId     EQU   ExeIx+1
 Mode      EQU   ExeId+4

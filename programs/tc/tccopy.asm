@@ -89,6 +89,8 @@ one:
   rra
   jr nc,.next
   inc c
+  bit 1,c
+  jr nz,.many    ; stop at two
   ld (Src),de    ; a marked file
 
 .next:
@@ -98,8 +100,11 @@ one:
   ld a,d
   cp CAP/256
   jr nz,.byte    ; all 64 bytes
-  ld a,c
-  cp 2           ; CY: none or one
+  scf            ; none or one
+  ret
+
+.many:
+  or a           ; NC
   ret
 
 ; Show the file, both volumes and the
@@ -183,9 +188,12 @@ copy:
   ld a,(ix+PDRV)
   ld (Dd),a
   call ident
-  jr nz,.gone
+  jp nz,.gone
   ld a,(Desc+13)
   rra            ; bit 0: read-only
+  ld a,NRO
+  ret c
+  call softRO
   ld a,NRO
   ret c
   call act
@@ -220,6 +228,19 @@ copy:
   ld (hl),a      ; NAME.$$$
   inc hl
   djnz .tmp
+
+; A file already named NAME.$$$
+; needs a different scratch name.
+
+  ld hl,Nm+8
+  ld de,Tmp+8
+  ld b,3
+  call same
+  jr nz,.open
+  ld a,'0'
+  ld (Tmp+10),a  ; NAME.$$0
+
+.open:
   call srcOpen
   pop hl
   ret c          ; A: its note
@@ -765,6 +786,23 @@ dstFcb:
   ex de,hl
   ld b,24
   jp zero
+
+; CY for software write protection.
+; Keep the entry mask too. BDOS 37
+; clears a bit on a failed scan.
+
+softRO:
+  ld c,29
+  call dosCall
+  ld hl,InitRO
+  or (hl)
+  ld b,(ix+PDRV)
+  inc b
+
+.bit:
+  rrca
+  djnz .bit
+  ret
 
 ; Z when IX's volume is still there.
 
