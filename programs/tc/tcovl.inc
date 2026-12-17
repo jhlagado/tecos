@@ -6,7 +6,7 @@
 ; +0  "TCE" and the contract version
 ; +4  build identity, set by the build
 ; +6  load origin: TC's WsEnd
-; +8  image length, unpadded
+; +8  exact unpadded length, also in TC
 ; +10 checksum of bytes 12 to the end
 ;     of the last record: add each
 ;     byte, then rotate the word left

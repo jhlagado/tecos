@@ -51,6 +51,7 @@ export async function tcBuild() {
   const id = createHash("sha256").update(tc.bytes).update(ovl).digest().readUInt16LE(0);
   const bytes = Uint8Array.from(tc.bytes);
   put(bytes, tc.symbols.BUILDID - 0x100, id);
+  put(bytes, tc.symbols.BUILDLEN - 0x100, length);
   put(ovl, OHID, id);
   put(ovl, OHSUM, ovlSum(ovl));
   return { bytes, symbols: tc.symbols, overlay: { bytes: ovl, symbols, id } };

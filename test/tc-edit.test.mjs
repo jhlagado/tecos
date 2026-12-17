@@ -158,6 +158,7 @@ const REFUSED = [
   ["damaged in its last record", altered((o) => (o[o.length - 1] ^= 0x40)), "Bad editor"],
   ["short by a record", OVL.slice(0, OVL.length - 128), "Bad editor"],
   ["oversized by a record", Uint8Array.from([...OVL, ...new Uint8Array(128)]), "Bad editor"],
+  ["with one changed length bit in the same record", altered((o) => (o[8] ^= 1)), "Bad editor"],
   ["claiming a length past its records", altered((o) => word(o, 8, OVL.length + 1)), "Bad editor"],
   ["claiming no entry", altered((o) => word(o, 8, 12)), "Bad editor"],
   ["empty", new Uint8Array(0), "Bad editor"],

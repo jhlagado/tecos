@@ -174,7 +174,7 @@ load:
 check:
   ld hl,WsEnd
   ld de,OvHdr
-  ld b,OHLEN
+  ld b,OHSUM       ; include exact length
   call same
   jr nz,.bad
   ld hl,(OvLenW)
@@ -324,3 +324,4 @@ OvName:   DB    "TCEDIT  OVL"
 OvHdr:    DB    "TCE",OVVER
 BuildId:  DW    0
   DW WsEnd
+BuildLen: DW    0
