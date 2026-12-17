@@ -13,7 +13,7 @@ test("capture follows named prompts after a drive change and CD A:, then GAMES's
   const out = execFileSync(process.execPath, [resolve(ROOT, "tools/capture.mjs"), "--", "B:", "A:", "CD A:GAMES", "@reset"], { encoding: "utf8", timeout: 120_000 });
   assert.match(out, /B:WORK>A:/);
   assert.match(out, /A:GAMES>\n/);
-  assert.match(out, /A: GAMES *\n[^]*A:GAMES>SHELL\.SVC\n[^]*A:GAMES>\n$/, "the reset keeps GAMES on A:, whose STARTUP.CMD loads the shell");
+  assert.match(out, /A: GAMES *\n[^]*A:GAMES>SHELL\.COM\n[^]*A:GAMES>\n$/, "the reset keeps GAMES on A:, whose STARTUP.CMD starts the transient shell");
 });
 
 test("@press sends a key and goes on without a prompt: D, I, R, then Return run DIR (KB-25)", () => {

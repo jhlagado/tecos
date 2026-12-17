@@ -44,6 +44,16 @@ function compileBasic(){
  return compiled;
 }
 function basicGame(){const image=card();volume(image,'A').write('CAVERNS.COM',compileBasic());const m=boot(image,{tms:true,matrix:true,width:80});keys(m,'con vdp 80');assert.equal(m.read(m.sym('VWID')),80);keys(m,'caverns',question(m));return m;}
+// RANDOMIZE takes the R register into the generator's top byte, so a fresh
+// game's seed follows the instructions run since reset, and the card's
+// startup path decides it. The quest starts from 444A1234h, the seed the
+// resident shell's startup gave before starter card 42 (KD-516), so its
+// fights stay the ones the route was written for.
+function seeded(m){
+ const game=compileBasic();let at=-1;
+ for(let i=0;i<game.length-12;i++)if(game[i]===0x21&&game[i+1]===0x34&&game[i+2]===0x12&&game[i+3]===0x22&&game[i+6]===0x21&&game[i+7]===0x4a&&game[i+8]===0x5a&&game[i+9]===0x22){assert.equal(at,-1,'one RNG initialiser');at=game[i+4]|game[i+5]<<8;}
+ assert.notEqual(at,-1);[0x34,0x12,0x4a,0x44].forEach((b,i)=>m.write(at+i,b));return m;
+}
 function noDeath(out){assert.doesNotMatch(out,/Another adventure|ERROR IN|killed|smashes your skull/i);}
 const tour=[['galar',16],['east',17],['look',17],['west',33],['north',29],['east',26],['east',25],['west',26],['south',27],['east',28],['get rope',28],['down with rope',35],['east',36],['north',39],['west',38],['north',43],['east',44]];
 
@@ -88,7 +98,7 @@ test('Caverns80 completes for 126 points, tours all 54 rooms and persists the wi
 });
 
 test('revised BASIC first-discovery quest banks all treasures, walks back from castle and visits all rooms',{timeout:300000},()=>{
- const m=basicGame(),visited=new Set([1]),events=[];
+ const m=seeded(basicGame()),visited=new Set([1]),events=[];
  const room=()=>integer(m,'A%'),obj=i=>element(m,'P%',i);
  function command(cmd){const before=room(),out=keys(m,cmd,question(m));if(cmd!=='quit')noDeath(out);if(before!==room())assert.ok(out.replace(/\s+/g,'').includes(json('test/caverns-refined-map.json').descriptions[room()].replace(/\s+/g,'')),`room ${room()} description`);visited.add(room());events.push({cmd,before,after:room(),out});return out;}
  function walk(...cmds){for(const c of cmds)command(c);}
