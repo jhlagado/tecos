@@ -96,7 +96,7 @@ holds the first copy's `JP`; a second `VDP.SVC` or `GLCD.SVC` fails at its
 line with the other display's console in effect, where it passes quietly as
 above.
 
-`SERVICES`, a built-in of `SHELL.SVC`, prints one line for each loaded service,
+`SERVICES`, a built-in of both shells, prints one line for each loaded service,
 the newest first: its name and its pages. It walks the owner list from the
 lowest owner the hook's `LINE` call names, so a service with no record is
 listed, and the ROM's LCD console, which has no pages, is not. With no shell

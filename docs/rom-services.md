@@ -383,7 +383,7 @@ Programs:
 | `XFER.COM` | Send and receive files over the serial port with checksums |
 | `CARDINFO.COM` | Show the container and volumes from raw card blocks |
 | `TUNE.COM`, `LEDS.COM`, `JOY.COM` | Speaker, LED and joystick tests and demos |
-| `TERM.COM`, `PROBE.COM` | Built from `test/programs`, no longer on the starter card; `COPY` is built into `SHELL.SVC` |
+| `TERM.COM`, `PROBE.COM` | Built from `test/programs`, no longer on the starter card. `COPY` is built into `SHELL.COM` |
 
 ## Next in the ROM
 

@@ -75,8 +75,7 @@ export function cardProblem(image, display) {
 // user never changed, and is replaced. Any other, the current one aside, is
 // one the user changed, or chose: it is kept, and the note says so. So is a
 // read-only one, the user's mark, which write refuses. STARTUP.CMD is
-// setDisplayLine's. SHELL.SVC is added only to a card from before the shell:
-// on a newer card, one the user erased stays erased. A card from before the
+// setDisplayLine's. Earlier resident shells are outside the current file set. A card from before the
 // shell also has its MON3.SVC on A:, the historical non-auto-entering build,
 // replaced, as a system file.
 
@@ -180,7 +179,7 @@ function plan(image, source) {
       const f = had.get(name);
       const at = { label, name, volume };
       if (!f) {
-        if (name !== "SHELL.SVC" || shell) out.added.push(at);
+        out.added.push(at);
         continue;
       }
       const bytes = volume.read(name);
@@ -254,8 +253,8 @@ function upgradedNote(p, image) {
   let replaced = unique(p.replaced);
   if (p.shell) {
     const later = startupLines(image).length > 2 ? ", so its later lines, which the ROM alone never ran, now run under the shell" : "";
-    const mine = ["SHELL.SVC", ...(replaced.includes("MON3.SVC") ? ["MON3.SVC"] : [])];
-    out.push(`This card is from before the shell: the page gave it the starter card's ${phrase(mine)}, and put SHELL.SVC first in STARTUP.CMD${later}.`);
+    const mine = ["SHELL.COM", ...(replaced.includes("MON3.SVC") ? ["MON3.SVC"] : [])];
+    out.push(`This card is from before the shell: the page gave it the starter card's ${phrase(mine)}, and put SHELL.COM first in STARTUP.CMD${later}.`);
     added = added.filter((n) => !mine.includes(n));
     replaced = replaced.filter((n) => !mine.includes(n));
   } else out.push("This card is from an older starter card.");
@@ -297,7 +296,7 @@ function hasDriveA(image) {
  * starter's files where it needs them (plan): those it lacks are added, those
  * of an earlier starter card replaced, and those its user changed, or marked
  * read-only, kept; the note names them all. A card from before the shell
- * also gets SHELL.SVC, first in STARTUP.CMD, and its MON3.SVC replaced. The
+ * also gets SHELL.COM, first in STARTUP.CMD, and its MON3.SVC replaced. The
  * display's file is checked after that, so a card from starter card 39 gets
  * the GLCD.SVC that CON GLCD loads. If the files can't be written, a full
  * volume or directory, the display's line is set alone, as for a card with no
@@ -328,11 +327,11 @@ export function prepareCard(image, display, width = 80, starter = null) {
     let changed;
     try {
       const label = findVolume(parseContainer(staged), "A").label;
-      const added = p?.added.filter(f => f.label === label) ?? [];
-      changed = setDisplayLine(staged, display, width, added.map(f => f.name)) || wrote;
+      const added = p?.added.some(f => f.label === label && f.name === "SHELL.COM");
+      changed = setDisplayLine(staged, display, width, { added, preShell: p?.shell }) || wrote;
       if (wrote) note = upgradedNote(p, staged);
     } catch (e) {
-      // SHELL.SVC needs its line first in STARTUP.CMD: without it, the card
+      // SHELL.COM needs its line first in STARTUP.CMD: without it, the card
       // gets the display's line alone. A card with the shell has the same line
       // either way, so it fails the same without its new files.
       if (!p?.shell || !(e instanceof CpmError)) throw e;
@@ -402,7 +401,7 @@ function withoutDisplay(lines) {
 }
 
 /** Preserve the selected shell when the available files change. */
-function shellPiece(lines, files, added) {
+function shellPiece(lines, files, installed) {
   let legacyChain = false;
   for (const line of lines) {
     for (const { text } of pieces(line)) {
@@ -411,7 +410,7 @@ function shellPiece(lines, files, added) {
       if (!SHELL_PIECE.test(piece)) continue;
       const name = piece.toUpperCase().replace(/^A:/, "");
       // A bare SHELL used to select the resident on a COM-less card.
-      if (name === "SHELL" && files.has("SHELL.SVC") && added.includes("SHELL.COM")) return piece + ".SVC";
+      if (name === "SHELL" && files.has("SHELL.SVC") && installed) return piece + ".SVC";
       if (name === "SHELL" && !files.has("SHELL.COM") && files.has("SHELL.SVC")) return piece;
       if (files.has(name === "SHELL.SVC" ? name : "SHELL.COM")) return piece;
     }
@@ -430,7 +429,7 @@ function shellPiece(lines, files, added) {
  * first keeps the resident shell the highest service, above the display's.
  * True if it changed.
  */
-export function setDisplayLine(image, display, width = 80, added = []) {
+export function setDisplayLine(image, display, width = 80, { added, preShell } = {}) {
   const a = driveA(image);
   const files = userZero(a);
   const had = files.some((f) => f.name === "STARTUP.CMD");
@@ -443,7 +442,7 @@ export function setDisplayLine(image, display, width = 80, added = []) {
   // way, or take the console from the LCD.
   const line = displayLine(display, width);
   const display1 = line ? [line] : [];
-  const named = added.includes("SHELL.SVC") ? "SHELL.SVC"
+  const named = added && preShell ? "SHELL.COM"
     : shellPiece(lines, new Set(files.map(f => f.name)), added);
   const first = named ? [named, ...display1] : display1;
   const text = [...first, ...rest].map((l) => `${l}\r\n`).join("");

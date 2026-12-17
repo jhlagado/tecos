@@ -3,8 +3,8 @@
 ## The transient shell
 
 The starter card's `STARTUP.CMD` starts `SHELL.COM` on every volume that
-can be on A: (starter card 42). It keeps `SHELL.SVC` for use
-by name. Cards from starter card 40 or 41 keep the resident shell they were
+can be mounted on drive A. From revision 43, `SHELL.COM` is the only shell supplied.
+Cards from revision 40 or 41 keep the resident shell they were
 saved with. `npm run transient` writes the built `SHELL.COM` and a copy of
 `dist/starter.img` to `build/transient/`. Given an earlier card, its tool
 `tools/transient.mjs` adds `SHELL.COM` and replaces each `SHELL.SVC` line.
@@ -77,7 +77,7 @@ handlers with the resident shell. Its directory table occupies
 1000h–313Fh with an FCB and stack above it. The directory table described
 below at 0100h belongs to the resident version.
 
-## The resident shell
+## The resident shell on older cards
 
 The CCP in ROM holds the primitives a prompt needs. It runs a `.COM`, a
 `.SVC` or a `.CMD` script, changes drive, and has the built-ins `DIR`, `CD`,
@@ -305,7 +305,7 @@ extension; an extensionless name has no trailing dot. The size is
 right-aligned in another eight columns. For example:
 
 ```
-SHELL.SVC       2944
+SHELL.COM       2176
 SAY.COM          128
 X.DAT         128128
 ```
