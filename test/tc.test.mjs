@@ -10,7 +10,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KEY, TC, bytes, cgram, enter, failReads, launch, measure, press, quit, repeat, rows, settle, tcCard, tcMachine, tcSym, visits } from "./lib/tc.mjs";
+import { KEY, TC, bytes, cgram, failReads, launch, lowered, measure, press, quit, repeat, returned, rows, settle, tcCard, tcMachine, tcSym, visits } from "./lib/tc.mjs";
 import { transient, withTransient } from "./lib/transient.mjs";
 
 /** A row as TC draws it: marker, NAME.EXT in twelve cells, a gap and the size in six. */
@@ -296,31 +296,7 @@ test("F10 gives back the screen, the prompt and every CGRAM byte the program bef
 // TPA. The BDOS vector is lowered to a jump to the real BDOS with guard bytes
 // around it: the refusal still prints through it.
 
-const GUARD = 0xa5;
 const image = () => TC.bytes;
-
-/**
- * Enter TC on M with (0006h) lowered to CEILING, where a jump to the real
- * BDOS now sits, and every byte from TC's image end to 32 past its
- * workspace a guard but that jump. Returns the entry SP, the return
- * address, the trampoline's visits and the guarded bytes as set.
- */
-function lowered(m, ceiling) {
-  enter(m);
-  const bdos = m.read(6) | (m.read(7) << 8);
-  const end = tcSym("IMAGEEND"), top = Math.max(tcSym("WSEND"), ceiling + 3) + 32;
-  for (let a = end; a < top; a += 1) m.write(a, GUARD);
-  [0xc3, bdos & 0xff, bdos >> 8].forEach((b, i) => m.write(ceiling + i, b));
-  m.write(6, ceiling & 0xff);
-  m.write(7, ceiling >> 8);
-  const sp = m.cpu.cpu.sp;
-  const back = m.read(sp) | (m.read(sp + 1) << 8);
-  const snap = () => Array.from({ length: top - 0x100 }, (_, i) => m.read(0x100 + i));
-  return { sp, back, top, before: snap(), snap, via: visits(m, [ceiling]) };
-}
-
-/** Run M until TC returns to its caller, with the caller's SP back. */
-const returned = (m, e) => m.runUntil(() => m.pc === e.back && m.cpu.cpu.sp === e.sp + 2, 5_000_000, "TC's return");
 
 for (const [what, at] of [
   ["the earliest ceiling the CCP could load it under", () => 0x100 + Math.ceil(image().length / 128) * 128],

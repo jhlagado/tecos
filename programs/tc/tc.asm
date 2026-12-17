@@ -5,16 +5,20 @@
 ; Right goes to the first and last
 ; file. Space marks and advances. Tab
 ; swaps panels, Left and Right pick
-; one. F10 quits. A directory that
-; fails to read shows Read error and
-; nothing of what was read. Picking
-; that panel again reads it again.
-; Build it with node tools/tc.mjs.
+; one. F3 views and F4 edits the
+; current file through TCEDIT.OVL.
+; F10 quits. A directory that fails to
+; read shows Read error and nothing of
+; what was read. Picking that panel
+; again reads it again. Build it with
+; node tools/tc.mjs.
 
 %INCLUDE "../../src/abi.inc"
+%INCLUDE "tcovl.inc"
 
 BDOS      EQU   $0005
 CURDSK    EQU   $0004
+LOADDRV   EQU   $0050
 DEFDMA    EQU   $0080
 LF        EQU   10
 CR        EQU   13
@@ -42,7 +46,23 @@ KEND      EQU   $85
 KPGUP     EQU   $86
 KPGDN     EQU   $87
 KF10      EQU   $88
+KF3       EQU   $89
+KF4       EQU   $8A
 KNONE     EQU   $FF
+
+; Notes, ten bytes each in Notes. A
+; panel's state picks one of the first
+; three for an empty panel. Shown 2
+; and up shows one on the bottom row.
+
+NREAD     EQU   2
+NSAME     EQU   3
+NCANC     EQU   4
+NSAVE     EQU   5
+NBADR     EQU   6
+NNOED     EQU   7
+NBADE     EQU   8
+NROOM     EQU   9
 
 ; A panel's record, from IX: its drive,
 ; container index (FFh none), flags,
@@ -66,7 +86,8 @@ PSIZE     EQU   29
   ORG $0100
 
 ; Check the ABI and the room before
-; any write or stack use, then find both
+; any write or stack use, then note
+; where TC came from, find both
 ; volumes, borrow the panel and its
 ; glyphs and read the first panel.
 
@@ -109,7 +130,24 @@ start:
 .fits:
   ld (SavSp),sp  ; the caller's stack
   ld sp,StkTop   ; a private stack
+  ld a,(LOADDRV)
+  dec a          ; 0 current, 1 A:
+  cp 16
+  jr c,.drv
+  ld a,(CURDSK)
+  and $0F
+
+.drv:
+  ld (ExeDrv),a
+  ld e,$FF
+  ld c,32
+  call BDOS
+  ld (Usr),a     ; the user, kept
   call vols
+  ld de,VolMsg
+  ld a,(Pan0+PIDX)
+  inc a
+  jp z,fail      ; current one unknown
   ld de,DEFDMA
   ld c,26        ; entries at 0080h
   call dosCall
@@ -147,7 +185,7 @@ start:
 main:
   call draw
   call getKey
-  ld hl,Overlay
+  ld hl,Shown
   ld (hl),0
   call dispatch
   jr main
@@ -212,7 +250,9 @@ dosCall:
 ; container: panel 0 on the current
 ; drive, panel 1 on the lowest other
 ; mounted drive, or a second view of
-; panel 0's volume when none is.
+; panel 0's volume when none is. Note
+; the identity of TC's own volume. A
+; failed read ends the list early.
 
 vols:
   ld hl,Pan0     ; both records
@@ -233,6 +273,7 @@ vols:
   ld (Pan0+PIDX),a
   ld (Pan1+PIDX),a
   ld (Pan1+PDRV),a
+  ld (ExeIx),a
   xor a
   ld (DescIx),a  ; container index 0
 
@@ -243,7 +284,19 @@ vols:
   ld c,TN_DESC
   call TEC_SVC   ; may change IX
   jr c,.last     ; past the last
+  ld hl,ExeDrv
   ld a,(Desc+14)    ; drive or FFh
+  cp (hl)
+  jr nz,.pan
+  ld a,(DescIx)
+  ld (ExeIx),a   ; TC's volume
+  ld hl,Desc
+  ld de,ExeId
+  ld bc,4
+  ldir
+  ld a,(Desc+14)
+
+.pan:
   ld ix,Pan0
   cp (ix+PDRV)
   jr z,.take
@@ -299,10 +352,12 @@ vols:
 spaces:
   ld b,11
 
-.sp:
+; B spaces at HL.
+
+fill:
   ld (hl),SPACE
   inc hl
-  djnz .sp
+  djnz fill
   ret
 
 ; Make panel A (0 or 1) active with its
@@ -331,7 +386,7 @@ pick:
 
 .on:
   ld a,1
-  ld (Overlay),a    ; orientation shown
+  ld (Shown),a   ; orientation shown
   ld a,(ix+PSCN)
   dec a
   ret z          ; cached
@@ -401,19 +456,8 @@ scan:
   xor a
   ld (ix+PCNT),a
   ld (ix+PCNT+1),a  ; nothing kept
-  ld hl,1
-  ld b,(ix+PDRV)
-  inc b
-  jr .bit
-
-.drive:
-  add hl,hl      ; its drive's bit
-
-.bit:
-  djnz .drive
-  ex de,hl
-  ld c,37        ; log in again next
-  call dosCall
+  ld a,(ix+PDRV)
+  call reset     ; log in again next
   ld a,2         ; failed
 
 .state:
@@ -791,33 +835,19 @@ less4:
   ret
 
 ; Build the four rows in Scr, add the
-; orientation when Overlay is set and
-; send them through TN_LCD.
+; orientation or a note as Shown says
+; and send them through TN_LCD.
 
 draw:
   ld hl,Scr
   ld b,80
-
-.clr:
-  ld (hl),SPACE
-  inc hl
-  djnz .clr
+  call fill
   ld a,(ix+PCNT)
   or (ix+PCNT+1)
   jr nz,.files
   ld a,(ix+PSCN)    ; no rows: its note
-  ld c,a
-  add a,a
-  add a,a
-  add a,c
-  add a,a        ; ten bytes each
-  ld e,a
-  ld d,0
-  ld hl,Notes
-  add hl,de
   ld de,Scr+1
-  ld bc,10
-  ldir
+  call note
   jr .over
 
 .files:
@@ -841,9 +871,21 @@ draw:
   djnz .row
 
 .over:
-  ld a,(Overlay)
+  ld a,(Shown)
+  cp NREAD
+  jr c,.ori
+  ld hl,Scr+60
+  ld b,20
+  call fill
+  ld de,Scr+61
+  call note      ; on the bottom row
+  jr .show
+
+.ori:
   or a
   call nz,orient
+
+.show:
   ld hl,Scr
   ld b,0
 
@@ -903,18 +945,7 @@ drawRow:
   call entAddr   ; HL: the file's entry
   pop de         ; DE: the name cells
   push hl
-  ld b,8
-  call copyNs    ; the name
-  ld a,(hl)
-  cp SPACE
-  jr z,.size     ; no type
-  ld a,'.'
-  ld (de),a
-  inc de
-  ld b,3
-  call copyNs
-
-.size:
+  call nameAt
   pop hl
   ld bc,11
   add hl,bc
@@ -1013,6 +1044,36 @@ div10:
   ld a,c
   ret
 
+; Ten bytes of note A to DE.
+
+note:
+  ld c,a
+  add a,a
+  add a,a
+  add a,c
+  add a,a        ; ten bytes each
+  ld l,a
+  ld h,0
+  ld bc,Notes
+  add hl,bc
+  ld bc,10
+  ldir
+  ret
+
+; NAME.EXT of the entry at HL to DE,
+; DE left past it.
+
+nameAt:
+  ld b,8
+  call copyNs    ; the name
+  ld a,(hl)
+  cp SPACE
+  ret z          ; no type
+  ld a,'.'
+  ld (de),a
+  inc de
+  ld b,3
+
 ; B bytes from HL to DE, spaces left
 ; out. HL moves on B.
 
@@ -1068,11 +1129,7 @@ orient:
 
 .rows:
   push hl
-
-.blank:
-  ld (hl),SPACE
-  inc hl
-  djnz .blank
+  call fill
   pop de         ; the left one's row
   ld hl,VolL
   push bc
@@ -1177,7 +1234,7 @@ getKey:
   jr nz,.none    ; later steps' keys
   ld a,b
   ld hl,FinTab
-  ld b,6
+  ld b,8
   cp '~'
   jr nz,.look
   ld a,(KeyNum)
@@ -1354,6 +1411,10 @@ KeyTab:   DB    KUP
   DW leftKey
   DB KRIGHT
   DW rightKey
+  DB KF3
+  DW f3Key
+  DB KF4
+  DW f4Key
   DB KF10
   DW quitKey
   DB 0
@@ -1361,26 +1422,39 @@ KeyTab:   DB    KUP
 FinTab:   DB    "A",KUP,"B",KDOWN
   DB "C",KRIGHT,"D",KLEFT
   DB "H",KHOME,"F",KEND
+  DB "R",KF3,"S",KF4
 TilTab:   DB    5,KPGUP,6,KPGDN
   DB 21,KF10
 Sig:      DB    "TNA"
 Notes:    DB    "Reading   "
   DB "No files  "
   DB "Read error"
+  DB "Unchanged "
+  DB "Cancelled "
+  DB "Not saved "
+  DB "Bad return"
+  DB "No editor "
+  DB "Bad editor"
+  DB "No room   "
 AbiMsg:   DB    "TC needs Tecos ABI 6.6"
   DB CR,LF,"$"
 MemMsg:   DB    "TC: not enough memory"
   DB CR,LF,"$"
 LcdMsg:   DB    "TC: LCD busy",CR,LF,"$"
+VolMsg:   DB    "TC: no volume"
+  DB CR,LF,"$"
+
+%INCLUDE "tcload.asm"
 
 ; The workspace follows the image. The
-; stack sits below the two tables.
+; stack sits below the two tables and
+; TCEDIT.OVL loads at WsEnd.
 
 ImageEnd:
 SavSp     EQU   ImageEnd
 Active    EQU   SavSp+2
-Overlay   EQU   Active+1
-KeyNum    EQU   Overlay+1
+Shown     EQU   Active+1
+KeyNum    EQU   Shown+1
 KeyMod    EQU   KeyNum+1
 Link      EQU   KeyMod+1
 Slot      EQU   Link+2
@@ -1388,7 +1462,18 @@ RowPtr    EQU   Slot+2
 NumV      EQU   RowPtr+2
 LenL      EQU   NumV+3
 DescIx    EQU   LenL+1
-Pan0      EQU   DescIx+1
+Usr       EQU   DescIx+1
+ExeDrv    EQU   Usr+1
+ExeIx     EQU   ExeDrv+1
+ExeId     EQU   ExeIx+1
+Mode      EQU   ExeId+4
+Recs      EQU   Mode+1
+Text      EQU   Recs+2
+Len       EQU   Text+2
+TxtCap    EQU   Len+2
+OvSp      EQU   TxtCap+2
+OvLen     EQU   OvSp+2
+Pan0      EQU   OvLen+2
 Pan1      EQU   Pan0+PSIZE
 Fcb       EQU   Pan1+PSIZE
 Desc      EQU   Fcb+36
@@ -1406,3 +1491,11 @@ Mrk0      EQU   Tab0+(CAP+1)*ESIZE
 Tab1      EQU   Mrk0+64
 Mrk1      EQU   Tab1+(CAP+1)*ESIZE
 WsEnd     EQU   Mrk1+64
+
+; TCEDIT.OVL's header fields, its entry
+; and the least the text needs.
+
+OvLenW    EQU   WsEnd+OHLEN
+OvSumW    EQU   WsEnd+OHSUM
+OvEntry   EQU   WsEnd+OHSIZE
+OvLeast   EQU   WsEnd+TXTMIN
