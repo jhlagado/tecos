@@ -384,6 +384,10 @@ function pieces(line) {
 function keepLine(line) {
   if (/^\s*;|^[ \t!]*&/.test(line)) return true;
   const parts = pieces(line);
+  // A shell followed only by unconditional display commands is a
+  // selector template. Keep its first shell ahead of later choices.
+  if (SHELL_PIECE.test(parts[0].text.trim()) &&
+      parts.slice(1).every(({ sep, text }) => sep === "!" && DISPLAY_PIECE.test(text.trim()))) return false;
   return parts.length > 1 && parts.some(({ text, sep }) =>
     SHELL_PIECE.test(text.trim()) || (sep === "&" && !/^\s*:/.test(text)));
 }

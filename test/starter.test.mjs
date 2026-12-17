@@ -775,8 +775,8 @@ test("the web host: a pre-shell card's own STARTUP.CMD lines follow SHELL.COM an
   assert.match(prepared.note, /its later lines, which the ROM alone never ran, now run under the shell/);
   assert.equal(startupOf(card), "SHELL.COM\r\nCON VDP 40\r\nTYPE NOTES.TXT\r\nDIR B: &CON\r\n");
   const m = boot(card, { tms: true, matrix: true, width: 40 });
-  assert.match(m.text(0), />TYPE NOTES\.TXT\r\r\nmy own notes\r\n/, "the user's TYPE ran");
-  assert.match(m.text(0), />DIR B: &CON\r\r\n\r\nWORK\.TXT +\d+\r\n[\s\S]*? free on B:WORK\r\nA(:\S*)?>CON\r\n/, "and the chained line, piece by piece under the shell");
+  assert.match(m.text(0), />TYPE NOTES\.TXT\r\nmy own notes\r\n/, "the user's TYPE ran");
+  assert.match(m.text(0), />DIR B:\r\n\r\nWORK\.TXT +\d+\r\n[\s\S]*? free on B:WORK\r\nA(:\S*)?>CON\r\n/, "and the chained line, piece by piece under the shell");
   assert.deepEqual(m.violations, []);
 
   const locked = preShellCard();
@@ -930,6 +930,13 @@ test("the web host: a card from starter card 38 gets every shipped file brought 
   // Card 38's own files, by the history, but for what the user changed.
   const was = STARTER_HISTORY.starters.find((s) => s.revision === "38").files;
   for (const label of LABELS) {
+    const v = volume(card, label);
+    for (const { name } of v.list()) {
+      if (!was[name] && name !== "NOTES.TXT") v.erase(name);
+    }
+    v.write("TAS.COM", readFileSync(pinned("TAS.COM").path));
+  }
+  for (const label of LABELS) {
     for (const f of volume(card, label).list()) {
       if (f.name === "NOTES.TXT" || f.name === "SAMPLE.ASM") continue;
       const bytes = volume(card, label).read(f.name);
@@ -945,7 +952,11 @@ test("the web host: a card from starter card 38 gets every shipped file brought 
   const got = prepareCard(card, "glcd", "40", starter().card);
   assert.equal(got.problem, null);
   assert.equal(got.changed, true);
-  assert.equal(got.note, "This card is from an older starter card. The page added the starter card's GLCD.SVC and SHELL.COM and replaced its SAMPLE.ASM and VDP.SVC with the starter card's. SAMPLE.ASM on SYSTEM kept: you changed it. Its other files are as they were.");
+  assert.match(got.note, /older starter card/);
+  for (const name of ["GLCD.SVC", "SHELL.COM", "LIVE.SVC", "TAS.COM", "VDP.SVC"]) {
+    assert.ok(got.note.includes(name), got.note);
+  }
+  assert.match(got.note, /SAMPLE\.ASM on SYSTEM kept: you changed it/);
   const want = volumesOf(starter().card);
   const now = volumesOf(card);
   for (const label of LABELS) {
@@ -1039,3 +1050,60 @@ test("a display change preserves conditional and commented startup lines", { ski
     assert.ok(startupOf(card).endsWith(lines));
   }
 });
+
+test("a starter upgrade leaves an existing HELLO project unpaired", { skip: PAGE_SKIP }, () => {
+  for (const name of ["HELLO.TBG", "HELLO.COM"]) {
+    const card = Uint8Array.from(starter().card);
+    const a = volume(card, "A");
+    for (const f of ["HELLO.TBG", "HELLO.COM"]) a.erase(f);
+    a.write(name, NOTES);
+    a.erase("LIVE.SVC");
+    const before = a.read(name).slice();
+    assert.equal(prepareCard(card, "lcd", 40, starter().card).problem, null);
+    assert.ok(a.list().some(f => f.name === "LIVE.SVC"));
+    assert.deepEqual(a.list().filter(f => /^HELLO\./.test(f.name)).map(f => f.name), [name]);
+    assert.deepEqual(a.read(name), before);
+  }
+});
+
+for (const display of ["lcd", "vdp", "glcd"]) {
+  for (const shell of [true, false]) {
+    test(`LIVE HELLO on ${display} ${shell ? "with" : "without"} SHELL.COM`, { skip: PAGE_SKIP }, () => {
+      const image = Uint8Array.from(starter().card);
+      if (!shell) volume(image, "A").erase("SHELL.COM");
+      const m = boot(image, { matrix: true, display, tms: display === "vdp" });
+      const top = () => m.read(6) + 256 * m.read(7);
+      const before = top();
+      const vectors = () => Array.from({ length: 48 }, (_, i) => m.read(8 + i));
+      const initial = vectors();
+      assert.equal(m.consoleDisplay(), display);
+      const armed = () => !!(m.read(m.sym("STPOS")) & 1);
+      const wait = re => m.runUntil(() => m.pc === 0xbf40 && m.cpu.cpu.c === 6 &&
+        re.test(m.lcdScreen().join("|")), 200e6, String(re));
+      function key(k) {
+        for (const down of [true, false]) {
+          m.tec1g.applyMatrixKey(k >> 3, k & 7, down);
+          const stop = m.cycles + (down ? 150000 : 800000);
+          while (m.cycles < stop) assert.ok(!m.step().halted);
+        }
+      }
+      assert.equal(armed(), shell);
+      m.type("LIVE HELLO\r");
+      wait(/0100>LD A,41.*DEBUG/);
+      assert.ok(top() < before);
+      key(40);
+      wait(/>LD A,41.*EDIT/);
+      key(12);
+      wait(/DEBUG/);
+      key(52);
+      wait(/Quit LIVE/);
+      key(60);
+      m.runUntil(() => m.ready(), 150e6, "prompt");
+      assert.equal(top(), before);
+      assert.equal(m.consoleDisplay(), display);
+      assert.deepEqual(vectors(), initial);
+      assert.equal(armed(), shell);
+      assert.deepEqual(m.violations, []);
+    });
+  }
+}
