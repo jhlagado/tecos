@@ -17,7 +17,7 @@ This branch is the Tecos release 1 candidate in Origo's release roadmap
   drives and six volumes (the card volumes proposal, approved 24 November
   2026): SYSTEM on A:, WORK (8 MiB) on B:, and the themed volumes ASM, BASIC,
   MON3 and GAMES for A:, with C: a spare. Every A: volume holds the core set,
-  `STARTUP.CMD`, `SHELL.SVC`, `VDP.SVC`, `TED.COM`, `TBUG.SVC`,
+  `STARTUP.CMD`, `SHELL.COM`, `SHELL.SVC`, `VDP.SVC`, `TED.COM`, `TBUG.SVC`,
   `TBUG.HLP` and `TAS.COM`. SYSTEM adds `BAZC.COM`, `BAZC.RTL`, `BAZ.COM`, `MON3.SVC`,
   `SAMPLE.ASM` and `TIMES.BAS`; ASM adds `DEMO.ASM` and `HELLO3.ASM`; BASIC
   adds `BOUNCE.BAS`, `CAVERNS.BAS` and `CAVERNS.TXT`; MON3 adds `SNAKE9.ASM`

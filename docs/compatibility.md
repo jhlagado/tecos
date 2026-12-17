@@ -10,8 +10,10 @@ four 64-byte vectors, a page, while a four-drive card with a G8M volume needs fo
 board has the same with nothing loaded: the LCD's console is in the ROM and
 its RAM in the BIOS's state (KD-488). The VDP's driver takes three pages
 under the stub's page and the GLCD's four. The
-starter card loads `SHELL.SVC`, which takes five pages there, leaving
-45,824, 45,056 with the VDP's driver too and 44,800 with the GLCD's. The CCP loads a `.COM` up to
+starter card starts the transient `SHELL.COM`, which takes no resident pages,
+leaving 47,157 bytes, 46,336 with the VDP's driver and 46,080 with the GLCD's.
+The resident `SHELL.SVC`, typed by name, takes five pages more, leaving 45,824,
+45,056 with the VDP's driver too and 44,800 with the GLCD's. The CCP loads a `.COM` up to
 the start of the page holding the word at `0006h`, so the largest it loads on
 the starter card with nothing loaded is 47,104 bytes (`0100h–B8FFh`), 53
 below the TPA: a program may use the rest. It reports version 2.2.
@@ -27,8 +29,8 @@ program, and it is 0 after a reset. The CCP clears it as it takes each
 command and sets it to FF00h when a command isn't found, won't load or is a
 built-in that fails. Function 47 is Tecos's chain, from CP/M 3's: the
 command at the DMA address, ended by a 0 within 128 bytes, becomes the next
-command line and the program ends by warm boot. With `SHELL.SVC` in, its pieces
-run under the shell's rules; with no shell the line runs whole, as one command,
+command line and the program ends by warm boot. With `SHELL.COM` or `SHELL.SVC`
+holding the prompt, its pieces run under the shell's rules; with no shell the line runs whole, as one command,
 so `TYPE X!TYPE Y` is `TYPE` with the tail `X!TYPE Y`. A string with no 0
 there, or holding a CR or LF, returns `A = FFh` and the program goes on. `E`
 is ignored. Function 45 is CP/M 3's error mode: with `E = FFh` a BDOS error
@@ -97,16 +99,18 @@ program leaves in another area cannot be listed, erased or run from the
 prompt. Named volumes and `CD` are the way to keep groups of files apart.
 `SUBMIT` is not supported; `.CMD` scripts are the ROM's.
 
-`SHELL.SVC`, a resident service on the starter card and the first line of its
-`STARTUP.CMD`, takes the prompt through the ROM's shell hook and adds what the
-ROM's CCP leaves to a power user's shell ([shell.md](shell.md)): `TYPE`,
+`SHELL.COM`, a transient program on the starter card and the first line of
+its `STARTUP.CMD`, takes the prompt between commands and keeps no resident
+pages. `SHELL.SVC`, also on the card, is the same shell as a resident service,
+which takes the prompt through the ROM's shell hook. Both add what the ROM's
+CCP leaves to a power user's shell ([shell.md](shell.md)): `TYPE`,
 `ERA`, `REN`, `COPY`, `DEL`, `SERVICES`, `DIR` with sizes and free space, and
 lines of several commands. The ROM's CCP itself runs `.CMD` scripts and every
 line of `STARTUP.CMD`, and keeps the editor, the history, the pager, `ECHO`,
 `PAUSE`, `CLS` and the volume in the prompt. With no shell, after a reset with
 a key held for one, `!` and `&` are ordinary characters, `TYPE`, `ERA` and
 `REN` are refused, and `COPY`, `DEL` and `SERVICES` are names like any other.
-Use the card's own `SHELL.SVC`. One from card 40 or earlier loads and runs on
+Use the card's own `SHELL.COM` and `SHELL.SVC`. A `SHELL.SVC` from card 40 or earlier loads and runs on
 this ROM, but it runs `STARTUP.CMD` itself while the ROM still holds the file
 open, so `CD` refuses every volume on A: until a reset.
 

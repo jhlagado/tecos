@@ -10,7 +10,7 @@ import { cardProblem } from "../host/card.mjs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { prepareCard } from "../host/card.mjs";
-import { displayFiles } from "../tools/lib/starter.mjs";
+import { RESIDENT_LINES, displayFiles, startupBytes } from "../tools/lib/starter.mjs";
 import { makeSvc } from "../tools/lib/svc.mjs";
 import { Machine } from "./lib/machine.mjs";
 import { screens } from "./lib/vdp-workload.mjs";
@@ -256,20 +256,25 @@ test("a scroll, then ESC[2@ keeps the row it opens", () => {
   assert.equal(shots.find((s) => s.name === "insert characters").screen.some((l) => l === "  abcdef"), true);
 });
 
-test("the starter card boots the shell and VDP.SVC on a board with the VDP, both displays or not, the shell and GLCD.SVC on a board with the GLCD alone, and the shell on the ROM's LCD console with neither", async () => {
+test("the starter card boots SHELL.COM and VDP.SVC on a board with the VDP, both displays or not, SHELL.COM and GLCD.SVC on a board with the GLCD alone, and nothing resident on the ROM's LCD console with neither; with the resident shell's lines, its five pages above", async () => {
   const files = await displayFiles(ROOT);
-  assert.deepEqual(files.map((f) => f.name), ["SHELL.SVC", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
+  assert.deepEqual(files.map((f) => f.name), ["SHELL.COM", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "STARTUP.CMD"]);
   const set = Object.fromEntries(files.map((f) => [f.name, f.bytes]));
+  const resident = { ...set, "STARTUP.CMD": startupBytes(RESIDENT_LINES) };
   const SHELL = 45568; // the shell's five pages under the stub's page, B300h (eight, B000h, before ABI 6.7; nine, AF00h, at ABI 5.6; eleven, AE00h, before)
   for (const [opts, kind, mode, tpa, why] of [
-    [{}, "vdp", CRT, SHELL - 0x300, "both: VDP.SVC's line first, its three pages under the shell's; GLCD.SVC's gives way"],
-    [{ glcd: false }, "vdp", CRT, SHELL - 0x300, "the VDP alone"],
-    [{ tms: false }, "glcd", UC1, SHELL - 0x400, "the GLCD alone: GLCD.SVC's four pages; VDP.SVC's line refused quietly"],
-    [{ tms: false, glcd: false }, "lcd", UC1, SHELL, "neither: the ROM's LCD console, the shell alone"],
+    [{}, "vdp", CRT, TPA_VDP, "both: VDP.SVC's line first, its three pages under the stub's; GLCD.SVC's gives way"],
+    [{ glcd: false }, "vdp", CRT, TPA_VDP, "the VDP alone"],
+    [{ tms: false }, "glcd", UC1, TPA_VDP - 0x100, "the GLCD alone: GLCD.SVC's four pages; VDP.SVC's line refused quietly"],
+    [{ tms: false, glcd: false }, "lcd", UC1, TPA_NONE, "neither: the ROM's LCD console, nothing resident"],
   ]) {
     const m = start(set, opts);
     assert.doesNotMatch(m.text(0), /SVC\?/, why);
     assert.deepEqual([m.consoleDisplay(), m.read(m0(m)), m.read(3) & 3, word(m, 6) - 0x100], [kind, mode, mode, tpa], why);
+    const r = start(resident, opts);
+    assert.doesNotMatch(r.text(0), /SVC\?/, `resident: ${why}`);
+    const below = kind === "lcd" ? SHELL : tpa - 0x500;
+    assert.deepEqual([r.consoleDisplay(), r.read(m0(r)), word(r, 6) - 0x100], [kind, mode, below], `resident: ${why}`);
   }
 });
 
@@ -935,7 +940,7 @@ test("the web host: the page's card boots on the board with both displays with n
     const image = standardCard();
     const a = volume(image, "A");
     for (const f of await displayFiles(ROOT)) a.write(f.name, f.bytes);
-    assert.equal(startupText(image), "SHELL.SVC\r\nVDP.SVC\r\nGLCD.SVC\r\n", "the starter's own lines, for a real board");
+    assert.equal(startupText(image), "SHELL.COM\r\nVDP.SVC\r\nGLCD.SVC\r\n", "the starter's own lines, for a real board");
     return image;
   };
   const run = (image) => {
@@ -948,20 +953,20 @@ test("the web host: the page's card boots on the board with both displays with n
 
   const tms = await card();
   assert.deepEqual(prepareCard(tms, "tms", "80"), { problem: null, note: null, changed: true });
-  assert.equal(startupText(tms), "SHELL.SVC\r\nCON VDP 80\r\n", "the page explicitly selects 80, after the shell");
+  assert.equal(startupText(tms), "SHELL.COM\r\nCON VDP 80\r\n", "the page explicitly selects 80, after the shell");
   const v = run(tms);
   assert.deepEqual([v.read(m0(v)), v.read(v.sym("VWID"))], [CRT, 80], "the page's VDP the console at its width");
   assert.ok(v.screen().some((l) => /^A(:\S*)?>$/.test(l.trim())), "the prompt on the VDP's screen");
 
   const glcd = await card();
   assert.deepEqual(prepareCard(glcd, "glcd", "80"), { problem: null, note: null, changed: true });
-  assert.equal(startupText(glcd), "SHELL.SVC\r\nCON GLCD\r\n", "the shell, then CON GLCD for GLCD.SVC");
+  assert.equal(startupText(glcd), "SHELL.COM\r\nCON GLCD\r\n", "the shell, then CON GLCD for GLCD.SVC");
   const g = run(glcd);
   assert.deepEqual([g.read(m0(g)), g.read(g.sym("VWID")), g.consoleDisplay()], [UC1, 21, "glcd"], "GLCD.SVC's console");
 
   const lcd = await card();
   assert.deepEqual(prepareCard(lcd, "lcd", "80"), { problem: null, note: null, changed: true });
-  assert.equal(startupText(lcd), "SHELL.SVC\r\n", "the shell alone: the LCD's console is the ROM's");
+  assert.equal(startupText(lcd), "SHELL.COM\r\n", "the shell alone: the LCD's console is the ROM's");
   const l = run(lcd);
   assert.deepEqual([l.read(m0(l)), l.consoleDisplay()], [UC1, "lcd"], "the ROM's LCD console");
 });

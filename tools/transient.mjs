@@ -1,26 +1,34 @@
-// Make a separate starter image so the normal recipe and its revision stay intact.
+// Put the transient shell on a starter card and select it on each bootable
+// volume. The normal starter card has carried SHELL.COM since revision 42,
+// so for dist/starter.img this checks that SHELL.COM and
+// copies the card unchanged. An earlier card, such as revision 41's, gets
+// SHELL.COM and a STARTUP.CMD with its SHELL.SVC line replaced. SHELL.SVC
+// stays on the card for use by name.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { assembleProgram } from "./lib/assemble.mjs";
 import { parseContainer, volumePayload } from "./lib/container.mjs";
 import { CpmVolume } from "./lib/cpmfs.mjs";
 import { isMain } from "./lib/main.mjs";
-import { STARTUP_LINES } from "./lib/starter.mjs";
+import { startupBytes, transientShell as assemble } from "./lib/starter.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 
-export async function transientShell() {
-  return (await assembleProgram(resolve(root, "programs/shell.asm"))).bytes;
-}
+export const transientShell = () => assemble(root);
+
+const same = (x, y) => x.length === y.length && x.every((b, i) => b === y[i]);
+/** The bytes of FILE as the card holds them, its last record padded with zeros. */
+const padded = (file) => Uint8Array.from({ length: Math.ceil(file.length / 128) * 128 }, (_, i) => file[i] ?? 0);
 
 export function transientStarter(image, shell) {
   const card = Uint8Array.from(image);
   for (const volume of parseContainer(card).volumes) {
     const disk = new CpmVolume(volumePayload(card, volume), volume.g);
     if (!disk.find("STARTUP.CMD")) continue;
-    const lines = STARTUP_LINES.map(line => line === "SHELL.SVC" ? "SHELL.COM" : line);
-    disk.write("SHELL.COM", shell);
-    disk.write("STARTUP.CMD", Buffer.from(lines.join("\n") + "\n"), { text: true });
+    const old = disk.read("STARTUP.CMD");
+    const lines = Buffer.from(old).toString("latin1").split("\x1a")[0].split(/\r?\n/).filter(Boolean);
+    const startup = startupBytes(lines.map(line => /^SHELL\.SVC$/i.test(line) ? "SHELL.COM" : line));
+    if (!disk.find("SHELL.COM") || !same(disk.read("SHELL.COM"), padded(shell))) disk.write("SHELL.COM", shell);
+    if (!same(old, padded(startup))) disk.write("STARTUP.CMD", startup);
   }
   return card;
 }

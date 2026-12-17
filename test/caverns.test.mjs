@@ -31,19 +31,25 @@ const integer=(m,n)=>word(m,basic.symbols[basic.stateSymbols?.[n]??n].address)<<
 const element=(m,n,i)=>{const b=word(m,basic.symbols[basic.stateSymbols?.[n+'()']??n+'()'].address);assert.equal(m.read(b),1);return word(m,b+4+2*i)<<16>>16;};
 let compiled;
 function compileBasic(){
- if(!compiled){
   assert.equal(sha(read('programs/CAVERNS.BAS')),basic.sourceSha256,'regenerate BASIC debug fixture after source edits');
   const bazc=pinned('BAZC.COM');check(bazc);
   assert.equal(sha(readFileSync(bazc.path)),basic.compilerSha256);
   const image=card(),m=boot(image,{tms:true,matrix:true,width:80});
-  assert.match(keys(m,'bazc caverns'),/COM written/,'compiles with the shell resident');
+  assert.match(keys(m,'bazc caverns'),/COM written/,'compiles on the starter card');
   compiled=volume(image,'A').read('CAVERNS.COM');
   assert.equal(sha(compiled),basic.comSha256);assert.ok(compiled.length<40000);
   assert.deepEqual(m.violations,[]);
- }
- return compiled;
+ return m;
 }
-function basicGame(){const image=card();volume(image,'A').write('CAVERNS.COM',compileBasic());const m=boot(image,{tms:true,matrix:true,width:80});keys(m,'con vdp 80');assert.equal(m.read(m.sym('VWID')),80);keys(m,'caverns',question(m));return m;}
+function basicGame(m){
+ if(!m){
+  if(!compiled)compileBasic();
+  const image=card();volume(image,'A').write('CAVERNS.COM',compiled);
+  m=boot(image,{tms:true,matrix:true,width:80});
+ }
+ keys(m,'con vdp 80');assert.equal(m.read(m.sym('VWID')),80);
+ keys(m,'caverns',question(m));return m;
+}
 function noDeath(out){assert.doesNotMatch(out,/Another adventure|ERROR IN|killed|smashes your skull/i);}
 const tour=[['galar',16],['east',17],['look',17],['west',33],['north',29],['east',26],['east',25],['west',26],['south',27],['east',28],['get rope',28],['down with rope',35],['east',36],['north',39],['west',38],['north',43],['east',44]];
 
@@ -88,7 +94,9 @@ test('Caverns80 completes for 126 points, tours all 54 rooms and persists the wi
 });
 
 test('revised BASIC first-discovery quest banks all treasures, walks back from castle and visits all rooms',{timeout:300000},()=>{
- const m=basicGame(),visited=new Set([1]),events=[];
+ // Run the quest at the prompt that compiled the game.
+ const m=basicGame(compileBasic());
+ const visited=new Set([1]),events=[];
  const room=()=>integer(m,'A%'),obj=i=>element(m,'P%',i);
  function command(cmd){const before=room(),out=keys(m,cmd,question(m));if(cmd!=='quit')noDeath(out);if(before!==room())assert.ok(out.replace(/\s+/g,'').includes(json('test/caverns-refined-map.json').descriptions[room()].replace(/\s+/g,'')),`room ${room()} description`);visited.add(room());events.push({cmd,before,after:room(),out});return out;}
  function walk(...cmds){for(const c of cmds)command(c);}

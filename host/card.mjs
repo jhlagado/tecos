@@ -23,6 +23,10 @@ import { STARTER_HISTORY } from "./starter-history.mjs";
 // user's CON VDP, CRT, LCD or UC1, which would override the selector's display.
 const DISPLAY_PIECE = /^:?((PICO(40|32)?|VDP|GLCD)\.(SVC|DRV)|CON +(PICO|VDP|CRT):? +\d+|CON +(VDP|CRT|GLCD|LCD|UC1):?)$/i;
 const OLD_DISPLAY = /^(PICO(40|32)?|VDP|GLCD)\.DRV$/;
+// A startup piece that starts a shell: the transient SHELL.COM, which the
+// starter card names from revision 42, or the resident
+// SHELL.SVC, which earlier cards name.
+const SHELL_PIECE = /^(A:)?SHELL\.(COM|SVC)$/i;
 
 /** A:'s volume, read-only as its descriptor says. Its files are user 0's: the ROM loads from there. */
 function driveA(image) {
@@ -372,9 +376,9 @@ function pieces(line) {
 }
 
 /**
- * STARTUP.CMD's lines without their display pieces and without SHELL.SVC, which
- * setDisplayLine writes first: the rest of each line kept and a line with
- * nothing left gone. A kept piece keeps the separator before it, so one that
+ * STARTUP.CMD's lines without their display pieces and without their shell
+ * pieces, which setDisplayLine writes first: the rest of each line kept and a
+ * line with nothing left gone. A kept piece keeps the separator before it, so one that
  * followed a removed piece by & still runs only on success; one that now starts
  * its line starts unconditionally. An older card's ":" before a kept piece
  * becomes &, its new form.
@@ -385,7 +389,7 @@ function withoutDisplay(lines) {
     const kept = [];
     for (const { sep, text } of pieces(line)) {
       const piece = text.trim().replace(/^:/, "");
-      if (piece === "" || DISPLAY_PIECE.test(piece) || /^SHELL\.SVC$/i.test(piece)) continue;
+      if (piece === "" || DISPLAY_PIECE.test(piece) || SHELL_PIECE.test(piece)) continue;
       const own = /^\s*:/.test(text) ? "&" : sep;
       const body = text.replace(/^(\s*):/, "$1");
       kept.push(kept.length === 0 ? body.trimStart() : `${/[ \t]$/.test(kept.at(-1)) || own === "!" ? "" : " "}${own}${body}`);
@@ -395,12 +399,27 @@ function withoutDisplay(lines) {
   return out;
 }
 
+/** The first shell piece of STARTUP.CMD's LINES, as written, or null. */
+function shellPiece(lines) {
+  for (const line of lines) {
+    for (const { text } of pieces(line)) {
+      const piece = text.trim().replace(/^:/, "");
+      if (SHELL_PIECE.test(piece)) return piece;
+    }
+  }
+  return null;
+}
+
 /**
- * Make STARTUP.CMD's first lines SHELL.SVC and DISPLAY's, leaving the rest:
- * none for the LCD, the ROM's console, CON GLCD for the GLCD and CON VDP WIDTH
- * for every VDP width.
- * The ROM runs every line (ABI 6.7); SHELL.SVC first keeps the shell the
- * highest service, above the display's. True if it changed.
+ * Make STARTUP.CMD's first lines the card's shell and DISPLAY's, leaving the
+ * rest: none for the LCD, the ROM's console, CON GLCD for the GLCD and CON VDP
+ * WIDTH for every VDP width. The shell is the one the file already names, so a
+ * card keeps the choice it was saved with: SHELL.COM on a starter card from
+ * revision 42, SHELL.SVC on an earlier one. A file that names none gets
+ * SHELL.SVC when the card holds it, as a card from before the shell does once
+ * the page has given it one. The ROM runs every line (ABI 6.7); SHELL.SVC
+ * first keeps the resident shell the highest service, above the display's.
+ * True if it changed.
  */
 export function setDisplayLine(image, display, width = 80) {
   const a = driveA(image);
@@ -408,13 +427,15 @@ export function setDisplayLine(image, display, width = 80) {
   const had = files.some((f) => f.name === "STARTUP.CMD");
   const shell = files.some((f) => f.name === "SHELL.SVC");
   const old = had ? toLatin1(a.read("STARTUP.CMD")).split("\x1a")[0] : "";
-  const rest = withoutDisplay(old.split(/\r?\n/));
+  const lines = old.split(/\r?\n/);
+  const rest = withoutDisplay(lines);
   // The chosen display's line alone: CON VDP and CON GLCD load their services
   // themselves, and the other's .SVC line on a board with both would only give
   // way, or take the console from the LCD.
   const line = displayLine(display, width);
   const display1 = line ? [line] : [];
-  const first = shell ? ["SHELL.SVC", ...display1] : display1;
+  const named = shellPiece(lines) ?? (shell ? "SHELL.SVC" : null);
+  const first = named ? [named, ...display1] : display1;
   const text = [...first, ...rest].map((l) => `${l}\r\n`).join("");
   if (text === old) return false;
   a.write("STARTUP.CMD", fromLatin1(`${text}\x1a`));

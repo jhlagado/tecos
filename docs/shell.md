@@ -2,13 +2,14 @@
 
 ## The transient shell
 
-Run `npm run transient` after [setting up the build](../README.md#build-and-test).
-Use `build/tecos/tecos.rom` with `build/transient/starter.img`. The usual
-`dist/starter.img` still starts the resident shell. Both cards include the
-same display drivers. The alternate card also keeps `SHELL.SVC` for use
-by name.
+The starter card's `STARTUP.CMD` starts `SHELL.COM` on every volume that
+can be on A: (starter card 42). It keeps `SHELL.SVC` for use
+by name. Cards from starter card 40 or 41 keep the resident shell they were
+saved with. `npm run transient` writes the built `SHELL.COM` and a copy of
+`dist/starter.img` to `build/transient/`. Given an earlier card, its tool
+`tools/transient.mjs` adds `SHELL.COM` and replaces each `SHELL.SVC` line.
 
-On the alternate card, try
+On the starter card, try
 
 ```text
 ECHO first!ECHO second
@@ -98,9 +99,10 @@ The ROM's editor, history, pager, scripts, `CLS` and prompt serve the shell
 too: it pages through `TN_PAGE`, shows its prompt through `TN_PRMPT` and
 reads each script line through `TN_SCRPT` (ABI 6.7).
 
-Every other command it hands back to the ROM to run. The starter card's
-`STARTUP.CMD` starts with `SHELL.SVC`, so the shell is in after every reset.
-A key held through reset skips `STARTUP.CMD`, and the bare prompt comes back.
+Every other command it hands back to the ROM to run. Typing `SHELL.SVC`
+installs it, and a `STARTUP.CMD` that starts with `SHELL.SVC`, as starter
+cards 40 and 41 have, puts it in after every reset. A key held through reset
+skips `STARTUP.CMD`, and the bare prompt comes back.
 
 `SHELL.SVC` occupies 5 pages: a 1,280-byte allocation holding its image, 1,021
 bytes, and 149 bytes of extra RAM. Its six commands are its overlay, read into
@@ -112,7 +114,8 @@ more than 36 (`test/shell.test.mjs` and `test/dir-aggregation.test.mjs`, which
 watch the stack pointer). It declares none of the BDOS's, BIOS's or CCP's
 stacks, so `VDP.SVC`, `GLCD.SVC` and `MON3.SVC` install beside it. With the
 shell alone the word at 0006h is B400h on the starter card, a TPA of 45,824
-bytes. It parses names with the ROM's `TN_PARSE`, and its `INIT` refuses a ROM
+bytes, five pages below the 47,157 bytes the starter card leaves with
+`SHELL.COM`. It parses names with the ROM's `TN_PARSE`, and its `INIT` refuses a ROM
 before ABI 6. On a ROM before 6.7, which has no `TN_SCRPT`, it runs no
 script lines.
 
@@ -275,11 +278,13 @@ next drive change or warm boot; nothing on the starter card does it.
 
 **`CD` on A:.** The commands found on A: follow its volume: after `CD A:WORK`,
 `SAY` is `SAY?`, and `CD A:SYSTEM` brings them back. A reset keeps the drives'
-selection, so after `CD A:` to a volume with no `SHELL.SVC` (`CD A:WORK` on
-the starter card) a reset gives the bare prompt on that volume, `A:WORK>`, and before a
-reset the shell's `DIR` is the ROM's and its other commands say `NO OVERLAY`,
-as their overlay is read from the file it was installed by. The ROM's `CD` remains available. Type `CD ?`, `CD A:SYSTEM` and `SHELL.SVC`
-to restore the shell.
+selection, so after `CD A:` to a volume with no `SHELL.COM` or `SHELL.SVC`
+(`CD A:WORK` on the starter card) a reset gives the bare prompt on that volume,
+`A:WORK>`. The transient shell is reloaded from A: for each prompt, so on such
+a volume the next prompt is the bare CCP's. With the resident shell, before a
+reset its `DIR` is the ROM's and its other commands say `NO OVERLAY`,
+as their overlay is read from the file it was installed by. The ROM's `CD` remains available. Type `CD ?`, `CD A:SYSTEM` and `SHELL.COM`,
+or `SHELL.SVC` for the resident shell, to restore the shell.
 Power off and on gives the card's own drives and the shell again; on the
 web page, Power cycle.
 

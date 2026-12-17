@@ -2,14 +2,14 @@
 
 ## Restoring SYSTEM from the bare prompt
 
-If A: presents GAMES rather than SYSTEM, a recognised reset keeps that
-selection and can leave the bare prompt, `A:GAMES>`, because GAMES has no shell startup.
+If A: presents WORK rather than SYSTEM, a recognised reset keeps that
+selection and can leave the bare prompt, `A:WORK>`, because WORK has no shell startup.
 The ROM now provides the same basic CD selection syntax as the shell:
 
 ```text
 A>CD ?
 A>CD A:SYSTEM
-A>SHELL.SVC
+A>SHELL.COM
 A:SYSTEM>
 ```
 
@@ -189,9 +189,9 @@ them, but a prompt after `Write pending` is not proof of completion. Resolve
 the write failure and wait for `Cache clear` before reset or removal.
 
 **`CD A:` and a reset.** A recognised reset keeps the drives' selection, so
-after `CD A:` to a volume without `SHELL.SVC` (`CD A:GAMES` on the starter
-card) a reset gives the bare prompt on that volume, `A:GAMES>`. Use `CD ?`, `CD A:SYSTEM`
-and `SHELL.SVC` to restore the shell, as above. Power off and on gives the
+after `CD A:` to a volume without a shell (`CD A:WORK` on the starter
+card) a reset gives the bare prompt on that volume, `A:WORK>`. Use `CD ?`, `CD A:SYSTEM`
+and `SHELL.COM` to restore the shell, as above. Power off and on gives the
 card's own drives and shell again; on the web page, Power cycle.
 
 ## A damaged directory

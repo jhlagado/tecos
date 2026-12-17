@@ -126,13 +126,26 @@ test("TAS assembles, runs and reopens a COM, then a failed build skips the old e
   assert.match(at(shellMachine(image.slice()), "GOOD"), /\nWORKING\r/);
 });
 
-test("the alternate starter boots without installing SHELL.SVC", () => {
-  const image = transientStarter(readFileSync(new URL("../dist/starter.img", import.meta.url)), shell);
+test("the starter boots without installing SHELL.SVC and npm run transient leaves it unchanged", () => {
+  const starter = readFileSync(new URL("../dist/starter.img", import.meta.url));
+  const image = transientStarter(starter, shell);
+  assert.ok(Buffer.from(image).equals(starter), "the standard card already selects SHELL.COM");
   const m = shellMachine(image);
   assert.ok(m.text(0).endsWith("A:SYSTEM>"));
   assert.deepEqual(owners(m), []);
   assert.doesNotMatch(m.text(0), /(?:GLCD|VDP)\.SVC\?/);
   assert.match(at(m, "TYPE MISSING.TXT !ECHO ready"), /\nready\r/);
+});
+
+test("the transient tool converts a resident-shell card on each volume with STARTUP.CMD", () => {
+  const image = standardCard([{ geometry: "G1M", label: "OTHER" }]);
+  for (const label of ["A", "OTHER"]) volume(image, label).write("STARTUP.CMD", startupFile("SHELL.SVC", "TYPE HELLO.TXT"));
+  const card = transientStarter(image, shell);
+  for (const label of ["A", "OTHER"]) {
+    assert.equal(Buffer.from(volume(card, label).read("STARTUP.CMD")).toString("latin1").split("\x1a")[0], "SHELL.COM\r\nTYPE HELLO.TXT\r\n", label);
+    assert.ok(Buffer.from(volume(card, label).read("SHELL.COM").subarray(0, shell.length)).equals(Buffer.from(shell)), label);
+  }
+  assert.ok(Buffer.from(transientStarter(card, shell)).equals(Buffer.from(card)), "a second pass changes nothing");
 });
 
 test("remounting A with a bad prompt abandons pending text and recovers to the CCP", () => {

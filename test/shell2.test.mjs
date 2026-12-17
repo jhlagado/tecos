@@ -999,7 +999,7 @@ test("S2-12 volumes", () => {
   for (let i = 0; i < 6; i += 1) assert.equal(card[descriptorAt(i) + 15], 0, `volume ${i}'s byte 15`);
   assert.deepEqual(volume(card, "B").list(), [], "B: empty");
   // Every A: volume holds the core set, and each its theme.
-  const core = ["STARTUP.CMD", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
+  const core = ["STARTUP.CMD", "SHELL.COM", "SHELL.SVC", "VDP.SVC", "GLCD.SVC", "TED.COM", "TBUG.SVC", "TBUG.HLP", "TAS.COM"];
   const theme = {
     SYSTEM: ["BAZC.COM", "BAZC.RTL", "BAZ.COM", "MON3.SVC", "MRUN.COM", "SAMPLE.ASM", "DIGTONE.INC", "TIMES.BAS"],
     ASM: ["SAMPLE.ASM", "DEMO.ASM", "DIGTONE.INC", "RTC.INC", "FILEREC.INC", "HELLO3.ASM"],
@@ -1015,14 +1015,14 @@ test("S2-12 no mount.com", () => {
   const names = volume(starterImage(), "A").list().map((f) => f.name);
   assert.ok(!names.includes("MOUNT.COM"));
   assert.ok(!starterRecipe().components.some((c) => c.name === "MOUNT.COM"));
-  for (const n of ["SHELL.SVC", "STARTUP.CMD", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM", "BAZC.COM", "MON3.SVC"]) assert.ok(names.includes(n), `A: still holds ${n}`);
+  for (const n of ["SHELL.COM", "SHELL.SVC", "STARTUP.CMD", "VDP.SVC", "GLCD.SVC", "TED.COM", "TAS.COM", "BAZC.COM", "MON3.SVC"]) assert.ok(names.includes(n), `A: still holds ${n}`);
   for (const label of ["ASM", "MON3"]) {
     const on = volume(starterImage(), label).list().map((f) => f.name);
     assert.ok(on.includes("HELLO3.ASM") && !on.includes("HELLO3.BIN"), `${label}: HELLO3 as source only`);
   }
   const basic = volume(starterImage(), "BASIC").list().map((f) => f.name);
   assert.ok(basic.includes("CAVERNS.BAS") && !basic.includes("CAVERNS.COM"), "BASIC: readers compile the supplied source");
-  assert.equal(names.length, 16); // with MRUN.COM and DIGTONE.INC, and GLCD.SVC from card 40
+  assert.equal(names.length, 17); // with MRUN.COM and DIGTONE.INC, GLCD.SVC from card 40 and SHELL.COM from card 42
 });
 
 test("S2-12 instruction", () => {
@@ -1045,7 +1045,9 @@ test("S2-12 tpa", () => {
   // five pages from ABI 6.7 (eight, 45,056, before).
   assert.equal(word(bare, 6) - 0x100, 47_157, "bare: four 64-byte allocation vectors");
   const m = shellMachine(starterImage());
-  assert.equal(word(m, 6) - 0x100, 45_824, "with the five-page startup shell");
+  assert.equal(word(m, 6) - 0x100, 47_157, "with the transient startup shell, SHELL.COM, in no resident page");
+  run(m, "SHELL.SVC");
+  assert.equal(word(m, 6) - 0x100, 45_824, "with the five-page resident shell, by name");
 });
 
 /** A card of the drives field's absence, built from the starter recipe without it: its machine under the shell. */
@@ -1077,7 +1079,7 @@ test("S2-12 old card upgraded", async () => {
   [old[20], old[21]] = [sum & 0xff, sum >> 8];
   const a = volume(old, "A");
   const s = volume(starter, "A");
-  for (const f of s.list()) if (!["SHELL.SVC", "STARTUP.CMD"].includes(f.name)) a.write(f.name, s.read(f.name));
+  for (const f of s.list()) if (!["SHELL.SVC", "SHELL.COM", "STARTUP.CMD"].includes(f.name)) a.write(f.name, s.read(f.name));
   const OLD_MON3 = JSON.parse(readFileSync(new URL("./fixtures/mon3-55f0171.json", import.meta.url), "utf8"));
   a.write("MON3.SVC", Buffer.from(OLD_MON3.file, "base64"));
   a.write("STARTUP.CMD", Buffer.from("CON PICO 40\r\n\x1a", "latin1"));
@@ -1136,11 +1138,14 @@ test("S2-13 docs", () => {
   const compat = flat("docs/compatibility.md");
   for (const s of ["47,157 bytes", "45,824", "45,056", "44,800"]) assert.ok(compat.includes(s), `compatibility.md: ${s}`);
   assert.doesNotMatch(compat, /46,564|45,568 is the least|47,152|47,038|44,288|44,032/, "the old ceiling's figures gone");
-  // The card's standalone MON3.SVC, twelve pages, under the five-page shell,
-  // and with VDP.SVC's three pages or GLCD.SVC's four too.
-  assert.match(flat("docs/mon3.md"), /from `B400h` to `A800h`, and the TPA from 45,824 bytes to \*\*42,752\*\*/);
-  assert.match(flat("docs/mon3.md"), /it is `A500h`, a TPA of \*\*41,984\*\*/);
-  assert.match(flat("docs/mon3.md"), /`A400h`, \*\*41,728\*\*/);
+  // The card's standalone MON3.SVC, twelve pages, under the transient
+  // shell's startup, and with VDP.SVC's three pages or GLCD.SVC's four too;
+  // then under the five-page resident shell.
+  assert.match(flat("docs/mon3.md"), /takes it to `AD00h` and the TPA from 47,157 bytes to \*\*44,032\*\*/);
+  assert.match(flat("docs/mon3.md"), /it is `AA00h`, a TPA of \*\*43,264\*\*/);
+  assert.match(flat("docs/mon3.md"), /`A900h`, \*\*43,008\*\*/);
+  assert.match(flat("docs/mon3.md"), /from `B400h` to `A800h` and the TPA from 45,824 bytes to 42,752/);
+  assert.match(flat("docs/mon3.md"), /`A500h`, 41,984, or `A400h`, 41,728/);
   // The figures are measured ones: no doc speaks of a projection or of a qualification still to come.
   for (const n of ["README.md", "docs/shell.md", "docs/compatibility.md", "docs/memory-map.md", "docs/mon3.md"])
     assert.doesNotMatch(flat(n), /\bprojects? (word|A400h|text|41,|these)|projected|projections?\b|pending (current )?runtime|qualification must confirm|to be confirmed/i, `${n}: measured figures, stated plainly`);
