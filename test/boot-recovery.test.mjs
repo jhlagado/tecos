@@ -778,10 +778,13 @@ function delayedStartup(syntheticNMI) {
     open: named("SOPEN"),
     name: Buffer.from(Array.from({ length: 11 }, (_, i) => byte(m.sym("SFCB") + 1 + i))).toString(),
     record: word(m.sym("SFCB") + 33),
+    offset: named("SOFF"),
+    loaded: named("SLOAD"),
   });
   const load = script();
   assert.notEqual(load.open, 0, "STARTUP.CMD is open, pending");
-  assert.deepEqual([load.name, load.record], ["STARTUP CMD", 0xffff], "and no line read yet");
+  // SCROPEN leaves the script at record 0, offset 0, with no record buffered.
+  assert.deepEqual([load.name, load.record, load.offset, load.loaded], ["STARTUP CMD", 0, 0, 0], "and no line read yet");
   assert.deepEqual(
     [
       counts.FNRESET,

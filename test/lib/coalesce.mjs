@@ -433,13 +433,14 @@ export const MUTANTS = {
   /** MNC: CKEY that never tests CANY, so every console read scans the 30 lines. */
   mnc: () =>
     mutant((b, at, put, sym) => {
-      expectAt(b, at("CKEY"), [0x3a, lo(sym("CANY")), hi(sym("CANY")), 0xb7, ...[0xca, lo(sym("CPOUT")), hi(sym("CPOUT"))]]);
-      put(at("CKEY"), [0, 0, 0, 0, 0, 0, 0]);
+      // LD A,(CANY); OR A; JR Z,CPOUT
+      expectAt(b, at("CKEY"), [0x3a, lo(sym("CANY")), hi(sym("CANY")), 0xb7, 0x28, sym("CPOUT") - sym("CKEY") - 6]);
+      put(at("CKEY"), [0, 0, 0, 0, 0, 0]);
     }),
   /** MTW: CKEY scanning the 30 lines twice, by a call to code in the font. */
   mtw: () =>
     mutant((b, at, put, sym) => {
-      const i = at("CKEY") + 11;
+      const i = at("CKEY") + 10;
       expectAt(b, i, [0x3e, sym("NLINES"), ...call(sym("CFLUSH"))]);
       const tail = at("FONT");
       // LD A,NLINES; CALL CFLUSH; LD A,NLINES; JP CFLUSH
