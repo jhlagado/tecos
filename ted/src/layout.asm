@@ -142,20 +142,22 @@ layCount:
 ; brought it to, and LayOriTo holds that
 ; Top whenever layTopup runs. layPre
 ; sets LayOriTo to Top after ensVie, and
-; nothing else moves LayOriTo without
-; setting LayTopLi to match. While bit 2
-; is clear, LayTopLi is neither read nor
-; written but where the bit is set with
-; it. ensVie's one-pass walk first
-; brings the cache to the old Top, adds
-; the lines it crossed and skips its own
-; layTopup, so no line counts twice; it
-; leaves LayOriTo alone, so layPre still
-; sees Top move and rebuilds. edTop, for
-; ^L and the start, sets LayTopLi and
-; LayOriTo together from the line it
-; knows, and clears the rows so that
-; layPre rebuilds them.
+; nothing else moves LayOriTo but as
+; below. While bit 2 is clear, LayTopLi
+; is neither read nor written but where
+; the bit is set with it. ensVie's
+; one-pass walk first brings the cache
+; to the old Top, adds the lines it
+; crossed and skips its own layTopup,
+; so no line counts twice; it sets
+; LayOriTo to the old Top, so that
+; layPre sees Top move and rebuilds,
+; setting LayOriTo to Top before any
+; layTopup runs. edTop, for ^L and the
+; start, sets LayTopLi and LayOriTo
+; together from the line it knows, and
+; clears the rows so that layPre
+; rebuilds them.
 ;@ROUTINE out A,carry,zero clobbers sign,parity,halfCarry,BC,DE,HL
 ; EditorLayoutUpdateTopLine
 

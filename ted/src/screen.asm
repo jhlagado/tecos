@@ -491,7 +491,10 @@ ensVie:
 ; past the lines from it to the new
 ; one, n less TexRows-1: those lines
 ; are counted once, and the layTopup
-; after .rowRe is skipped.
+; after .rowRe is skipped. LayBou now
+; holds the ring, so LayOriTo takes the
+; old Top, which the new one never is:
+; layPre always rebuilds the rows.
 
 .far:
   push de
@@ -507,6 +510,8 @@ ensVie:
   ld bc,(LayTopLi)
   add hl,bc
   ld (LayTopLi),hl
+  ld hl,(Top)
+  ld (LayOriTo),hl
   ld b,e         ; Its row.
   pop hl
   ld e,(hl)      ; The slot: the new
